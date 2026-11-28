@@ -14,6 +14,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 console.log(`\n=== ${FILE.split(/[\/]/).pop()} ===`);
 if (ev('typeof showToast') === 'function') ev('showToast = () => {}');
 ev('isConnected = true');
+if (ev('typeof seqSetCHome') === 'function') ev('seqSetCHome')('homed', 'test');   // the plunger is homed (G28 C, #284)
 ev('globalThis.__sent = []');
 // The fake firmware answers M114 with a position line whose C field is __posC (NaN = no C in the reply).
 // The line is fed before the 'ok' that drive() supplies, as on the wire.

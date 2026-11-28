@@ -56,6 +56,14 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
     if (motor_power::needs_rehome()) { SERIAL_ECHO_MSG("Move refused: re-home (G28) after motor power loss"); return; }
   #endif
 
+  #if HAS_K_AXIS
+    // RMR (#284): the syringe (K, letter C) homes only on a G28 that names C, and the
+    // soft endstops constrain only homed axes, so an unhomed C would move unconstrained. Refuse
+    // the whole line if it carries a C word while K was never homed (boot, motor-power loss).
+    // Checked before get_destination_from_command(), so a refused line changes nothing (not F).
+    if (parser.seen_test(AXIS6_NAME) && !axis_was_homed(K_AXIS)) { SERIAL_ECHO_MSG("Move refused: C not homed (G28 C)"); return; }
+  #endif
+
   TERN_(FULL_REPORT_TO_HOST_FEATURE, set_and_report_grblstate(M_RUNNING));
 
   #ifdef G0_FEEDRATE

@@ -238,7 +238,15 @@ void GcodeSuite::G28() {
   #endif
 
   // Home (O)nly if position is unknown
-  if (!axes_should_home() && parser.seen_test('O')) {
+  // RMR (#284): a G28 that does not name C never homes K, so judge 'needed' without K there;
+  // otherwise an unhomed syringe would make every G28 O run a full X Y Z A B home (and open
+  // the lid). A G28 O naming C still counts K.
+  #if HAS_K_AXIS
+    const main_axes_bits_t oMask = parser.seen_test(AXIS6_NAME) ? main_axes_mask : main_axes_bits_t(main_axes_mask & ~_BV(K_AXIS));
+  #else
+    const main_axes_bits_t oMask = main_axes_mask;
+  #endif
+  if (!axes_should_home(oMask) && parser.seen_test('O')) {
     if (DEBUGGING(LEVELING)) DEBUG_ECHOLNPGM("> homing not needed, skip");
     return;
   }
@@ -402,7 +410,9 @@ void GcodeSuite::G28() {
                ),
                NUM_AXIS_LIST(
                  doX = home_all || homeX, doY = home_all || homeY, doZ = home_all || homeZ,
-                 doI = home_all || homeI, doJ = home_all || homeJ, doK = home_all || homeK,
+                 // RMR (#284): K (syringe, letter C) homes only when the G28 names it.
+                 // A bare G28 must not retract the plunger. A G28 naming all six axes sets homeK.
+                 doI = home_all || homeI, doJ = home_all || homeJ, doK = homeK,
                  doU = home_all || homeU, doV = home_all || homeV, doW = home_all || homeW
                );
 
@@ -451,6 +461,7 @@ void GcodeSuite::G28() {
 
     // ============================================================
     //  RMR custom homing order: lid open, Z, Y, J(Syr.Ht), X, I(FiltFeed)
+    //  K (Syringe) homes last, and only when the G28 names C (#284).
     //  Lid open (servo 1 → 30°) and Z are handled above.
     //  Below we do: Y → J → gripper close → X → I
     // ============================================================
@@ -538,7 +549,7 @@ void GcodeSuite::G28() {
       SECONDARY_AXIS_CODE(
         NOOP, /* I — already homed */
         NOOP, /* J — already homed */
-        if (doK) homeaxis(K_AXIS),
+        if (doK) homeaxis(K_AXIS),   // only when the G28 named C (see doK above)
         if (doU) homeaxis(U_AXIS),
         if (doV) homeaxis(V_AXIS),
         if (doW) homeaxis(W_AXIS)
