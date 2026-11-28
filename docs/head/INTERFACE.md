@@ -339,7 +339,10 @@ No anchor point is set here. The existing chains' fixed and moving end positions
 - Moving cables are continuous-flex. Shields drain at the driver only.
 - The mated inline connectors park at the Y chain's fixed end.
 
-**The syringe block's cables are not in any chain.** B, C, C_MIN, C_MAX, the B switch, the P2 servo and the barrel temperature run fixed from the control box, because the block is fixed to the frame.
+**Syringe block cables.** The run from the control box to the block is fixed-install cable, because the block is fixed to the frame. On the block:
+- The B motor and the B switch stay on the fixed column, so their cable stays fixed.
+- The C motor (7), C_MIN (4), C_MAX (4), the tip cap P2 servo (4.5) and the barrel temperature probe (4) ride the B carriage over its 295 of travel: 23.5 laid flat (assumed ODs). They need continuous-flex cable and a short vertical chain or service loop on the block.
+- That loop's sweep belongs in the syringe-block obstacle. Its position is not known, so the obstacle does not include it yet; grow the obstacle once the block's cable entry point is measured (section 12, item 12).
 
 **Clearance:** the chains and their sweep stay outside every keep-out zone and outside the head's swept volume. The chains are not modelled yet, so no check covers this; add them as obstacles once their positions are measured.
 
@@ -378,3 +381,4 @@ No anchor point is set here. The existing chains' fixed and moving end positions
 9. **Front middle member's y position.**
 10. **Tip cap servo:** the real travel between S5 and S175, and the stall current at 5.4 V.
 11. **Cable chains:** each existing chain's fixed and moving end positions, its inner width, height and bend radius, and the gantry member positions at both ends. Also whether the Y motors and the Y2 switch ride the beam, and the real ODs of the cables in section 10.
+12. **The syringe block's cable entry point** in machine coordinates, where the fixed run from the box meets the block's moving loop.
