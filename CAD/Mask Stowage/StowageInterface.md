@@ -149,16 +149,22 @@ head lead (#274); no CAD geometry is copied.
 | Step | r | Height | Frame | Part | Note |
 |---|---|---|---|---|---|
 | Balls | 60.5 | -1.5 to 0 | above R | inner | `build_filter_cartridge.py`; they ride on the ring |
-| Ecoflex pad | 40.0 | 0 to 2.3 | above P | inner | the datum |
-| Legs (F to F+24) | 76.0 | 0 to 24 | above R | outer | rides on the ring; a full circle |
-| Racks and body (F+24 to F+67) | 88.0 | 27.8 to 70.8 | above P | outer | |
-| Top (F+67 to the head top) | 62.0 | 70.8 to 117.2 | above P | outer | the head top |
+| Ecoflex pad | 40.0 | 0 to 3.8 | above P | inner | the datum |
+| Legs | 76.0 | 3.8 to 25.7 | above P | outer | fixed to the head; a full circle |
+| Body and racks (extended) | 88.0 | 25.7 to 67.2 | above P | outer | |
+| Carriages | 62.0 | 67.2 to 117.2 | above P | outer | to the head top |
 | Z carriage | 50.0 | 117.2 to z 560 | above P | outer | `build_mask_stowage.py` HeadMastR, MastTop: ASSUMED |
 
-F is the seated ring face, 113.4 below the head top and 3.8 above the pad (head lead, #274). The band F to F+24
-rides on the ring and rises 2.1 in the raised state; the bands above it are fixed to the head. The radii are a
-conservative round-number envelope (storage lead, 2026-11-28) that covers the head lead's measured profile (#274)
-without reproducing it.
+The head tiers are fixed to the head, on the tier heights of the head interface (#278), with conservative round
+radii (storage lead, 2026-11-28). They cover the head lead's measured profile (#274) at every height without
+reproducing it: legs by at least 1.8, body and racks by 0.3 with the racks extended, carriages by 1.9. The ring's
+band rises 2.1 in the raised state (P + 5.9 to 29.9), which the wider body tier covers above P + 25.7. The ring's
+balls and the carried item ride on the ring; they are storage-side additions (`build_filter_cartridge.py`), not
+head tiers.
+
+Margins under this envelope (checks section 4, head grown by 2 mm, so each is on top of the 2 mm): the tightest is
+0.16 mm, the work volume at C against `CartridgeTower` (the legs tier over C's column top). Then 0.23 at A, 0.44 on
+the crossing plane, 0.50 at T2 against `CartridgeTower`, 0.90 at D and 1.31 at T1 against `CameraKeepIn`.
 
 The checks grow the head by 2 mm, radially and downward. A keep-in that touches `HeadSwept` keeps 2 mm to the
 real head.
@@ -510,7 +516,7 @@ head. The differences:
 | mask stowage | D bore and wall | 3.5 radial clearance, 2.5 wall | 1.5 and 2.0, as C's tube | issue 275; #272 |
 | mask stowage | transit | 377.0 for every straight move | 360.0 for every storage move | its 365 screw top is gone |
 | belt model | A to B transit | 354.0 (L-E) | 360.0 | one plane for every move (storage lead, 2026-11-28); at 354 the move relied on a plan gap to C's column |
-| mask stowage | head envelope | r 77.5 / 81 / 50 | round envelope r 76 / 88 / 62 over #274's profile | #274, pending its merge |
+| mask stowage | head envelope | r 77.5 / 81 / 50 | round envelope 40 / 76 / 88 / 62 on #278's tier heights | #274, pending its merge |
 | belt model | cage top rings A and B (references) | r 72, out to x -4.5 | three segments inside r 66 | BELT MODEL MUST CHANGE (S3 brief); its part issue does it |
 | belt model | cage top ring A against D's tube | they collide: 56.3 mm3 shared, 1.11 mm deep in plan at z 332.5 to 337 (axes 128.89 apart; r 72 and r 58) | three segments inside r 66 (S3 brief: 2.39 mm to D) | BELT MODEL MUST CHANGE; its part issue does it |
 | belt model | head envelope | `build_mask_stowage.py` HeadEnvelope | #274 steps | with the #274 steps every belt-model part clears the head (checks section 8) |
