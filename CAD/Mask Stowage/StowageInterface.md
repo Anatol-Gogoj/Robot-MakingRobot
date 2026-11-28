@@ -318,18 +318,24 @@ it reaches its route. The routes are drawn here from #276's rules and are pendin
 | `MotorCableRoute` | left-edge duct | x 2 to 32, y 162 to 419, z 0 to 30 | the U motor cable, clear of both spider posts |
 | `MotorCableRoute` | back channel | x 0 to 257.525, y 419 to 457.8, z 0 to 30 | the U motor cable, east to the ULM riser |
 | `MotorCableRoute` | ULM riser | x 238 to 257.525, y 365.9 to 457.8, z 0 to 215 | up the wall to ULM; the I motor cable reaches it along the cartridge worm stage |
-| `SensorCableRoute` | right-edge floor channel | x 238 to 257.525, y 1 to 186, z 0 to 30 | D's beam and C's beams |
-| `SensorCableRoute` | library band | x 80 to 257.525, y 176 to 186, z 0 to 30 | the library beams, under columns A and B, to the right edge |
+| `SensorCableRoute` | right-edge floor channel | x 238 to 257.525, y 1 to 222, z 0 to 30 | D's beam and C's beams, on to the library band under C's tube |
+| `SensorCableRoute` | library band | x 80 to 257.525, y 212 to 222, z 0 to 30 | the library beams, 42 mm north of the U motor band, under columns A and B and C's tube, to the right edge |
 | `SensorCableRoute` | beam drops | x 80 to 96, y 176 to 300, z 0 to 97 | beam A from column A, beam B beside B's spider post |
 | `SensorCableRoute` | UL riser | x 240 to 257.525, y 146 to 170, z 0 to 215 | up the wall to UL, between the C and D tubes; it reaches the front 9.8 mm of UL's hole |
 
-The routes cut the floor under C's column for x 144.5 and up (the bands) and at the right edge: the C and D tube
-supports stand clear of them.
+The routes cut the floor under C's column (the library band and the right-edge channel): the C and D tube supports
+stand clear of them.
 
-The two routes are 6 mm apart where the U motor band (y 162 to 170) runs beside the library beams' band (y 176 to
-186), over x 80 to 189, and at least 42 mm apart elsewhere. #276 asks for 50 where possible. Beside the library
-worm stage it is not possible: the U motor sits about 30 mm in y from UL's hole line, the spider post blocks the
-floor south of the worm stage, and the cartridge shaft and carriage C block a route north along x 196.
+The two routes are 6 mm apart where the U motor band (y 162 to 170) passes beam A's drop (x 80 to 96, from y 176),
+and at least 42 mm apart elsewhere. #276 asks for 50 where possible. Beside the library worm stage it is not
+possible:
+
+- the U motor sits about 30 mm in y from UL's hole line;
+- the spider post blocks the floor south of the worm stage;
+- the cartridge shaft and carriage C block a route north along x 196;
+- beam A must come down from column A, whose keep-in ends at y 178 to 183.
+
+The library beam band moved from y 176 to 186 to y 212 to 222 (storage lead, 2026-11-28) to shorten the stretch.
 
 The control box lead accepted the stretch (#276), on these conditions:
 
@@ -339,9 +345,8 @@ The control box lead accepted the stretch (#276), on these conditions:
 - No 90 deg crossing.
 - The stretch where the routes are under 42 mm apart is under 150 mm long.
 
-The generator measures that stretch along the U motor cable's path. It is 200 mm, over the limit: about 143 mm
-along the floor band and 55 mm up the U drop to the motor. This is open with the storage lead, and the routes are
-unchanged until it answers.
+The generator measures that stretch along the U motor cable's path. It is 98 mm, under the limit: the U motor band
+from x 39 to 137, beside beam A's drop. The beam cable's shield runs over beam A's drop and the band beside it.
 
 Pins 57 and 58 are U's limit inputs. If `M119` or a U home shows a false trigger, this stretch is the first
 suspect.

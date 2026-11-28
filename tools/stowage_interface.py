@@ -276,12 +276,13 @@ Pigtail = dict(Length=300.0, MotorConnector="GX16-4", SensorConnector="GX12",
                MotorConnectorEnvelope=(20.0, 60.0),    # diameter, mated length: ASSUMED (GX16 listings, not read)
                SensorConnectorEnvelope=(16.0, 50.0))   # ASSUMED (GX12 listings, not read)
 MinRouteSeparation = 50.0                # #276: motor and sensor routes at least 50 mm apart where possible
-# Beside the library worm stage the U motor band (y 162..170) and the library beam band (y 176..186) run 6 mm apart
-# over x 80..189. ACCEPTED by the control box lead (#276) with conditions: the beam cable is shielded over that
-# stretch, its shield drained at the box end only, to a PE terminal (USLKG 5) at the field rail's end by UL, never to
-# 0V-S or the shield bar; the U motor cable is shielded and drained at its driver; no 90 deg crossing; and the stretch
-# where the routes are under 42 mm apart is under 150 mm long (the generator measures it; section 6).
-CloseRouteStretch = dict(X=(80.0, 189.0), Y=(170.0, 176.0), Gap=6.0, MaxNearLength=150.0, NearGap=42.0,
+# Beside the library worm stage the U motor band (y 162..170) runs 6 mm from beam A's drop (x 80..96, from y 176), the
+# only part of the sensor route near it since the library beam band moved to y 212..222 (storage lead, 2026-11-28).
+# ACCEPTED by the control box lead (#276) with conditions: the beam cable is shielded over that stretch, its shield
+# drained at the box end only, to a PE terminal (USLKG 5) at the field rail's end by UL, never to 0V-S or the shield
+# bar; the U motor cable is shielded and drained at its driver; no 90 deg crossing; and the stretch where the routes
+# are under 42 mm apart is under 150 mm long (the generator measures it along the U motor cable's path: section 6).
+CloseRouteStretch = dict(X=(80.0, 96.0), Y=(170.0, 176.0), Gap=6.0, MaxNearLength=150.0, NearGap=42.0,
                          Shield="beam cable shielded over the stretch; drain at the box end only, to a PE terminal "
                                 "(USLKG 5) at the field rail's end by UL; never to 0V-S or the shield bar")
 
@@ -510,13 +511,13 @@ KeepIns = [
          Owner="storage lead in the strip; control box electronics lead at the wall (#276)",
          Status="drawn here from #276's rule (three beam cables through UL); route pending that lead's review",
          Adds=[
-             # floor channel along the strip's right edge, front part: D's beam and C's beams
-             ("box", 238.0, 257.525, 1.0, 186.0, 0.0, 30.0),
-             # library beams: a floor band north of the U motor band, under columns A and B, to the right edge; it
-             # cuts C's column floor for x >= 144.5
-             ("box", 80.0, 257.525, 176.0, 186.0, 0.0, 30.0),
-             # beam A's drop from column A (keep-in from z 97) and beam B's drop beside B's spider post (x 56..79)
-             # and clear of the shaft block at y 279..290 (x >= 97)
+             # floor channel along the strip's right edge, front part: D's beam and C's beams, on to the library band
+             ("box", 238.0, 257.525, 1.0, 222.0, 0.0, 30.0),
+             # library beams: a floor band 42 mm north of the U motor band (y <= 170), under columns A and B and C's
+             # tube, to the right edge (storage lead, 2026-11-28); it cuts C's column floor
+             ("box", 80.0, 257.525, 212.0, 222.0, 0.0, 30.0),
+             # beam A's drop from column A (keep-in from z 97, which ends at y 178..183 over x 80..96) and beam B's drop
+             # beside B's spider post (x 56..79) and clear of the shaft block at y 279..290 (x >= 97)
              ("box", 80.0, 96.0, 176.0, 300.0, 0.0, LowFloorTop),
              # riser up the box wall to UL (hole y 160.2..210.2, z 159.3..209.3), in the gap between the C and D
              # tubes; it reaches the front 9.8 mm of the hole. The parking volume is its top

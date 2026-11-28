@@ -22,7 +22,7 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
 2. Keep-ins and payload zones of different owners against each other (shared volume > 1e-03 mm^3)
   ok, no overlaps among 13 solids
   LibraryTower: its cuts (MotorCableRoute, SensorCableRoute) remove 987 of 12438703 mm^3, so it touches what cut it (gap 0.00 below)
-  CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, LibraryTower) remove 190766 of 10082838 mm^3, so it touches what cut it (gap 0.00 below)
+  CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, LibraryTower) remove 209640 of 10082838 mm^3, so it touches what cut it (gap 0.00 below)
   closest pairs (gap, mm):
     LibraryTower     CartridgeTower     0.00
     MotorCableRoute  CartridgeTower     0.00
@@ -106,7 +106,7 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   Payload_T1   against the top panel's driver vents (x 425.2..513.2, y 35.2..293.2): gap 13.70  ok
   Payload_T2   against the top panel's driver vents (x 425.2..513.2, y 35.2..293.2): gap 13.70  ok
   PrepTowers   against the top panel's driver vents (x 425.2..513.2, y 35.2..293.2): gap 19.20  ok
-  motor route to sensor route: 6.0 mm apart at the closest, beside the library worm stage (accepted by #276: beam cable shielded over the stretch; drain at the box end only, to a PE terminal (USLKG 5) at the field rail's end by UL; never to 0V-S or the shield bar); the U motor cable's path runs within 42 mm of the sensor route for 200 mm (limit 150): OVER THE LIMIT, reported to the storage lead, WARNING
+  motor route to sensor route: 6.0 mm apart at the closest, beside the library worm stage (accepted by #276: beam cable shielded over the stretch; drain at the box end only, to a PE terminal (USLKG 5) at the field rail's end by UL; never to 0V-S or the shield bar); the U motor cable's path runs within 42 mm of the sensor route for 98 mm (limit 150)  ok
   motor parking x 238.00..257.52 y 365.90..430.00 z 100.00..215.00: farthest corner 95 mm from ULM's center (pigtail 300), inside its route True  ok
   sensor parking x 240.00..257.52 y 146.00..170.00 z 60.00..215.00: farthest corner 132 mm from UL's center (pigtail 300), inside its route True  ok
   tower stand mass, solid PETG upper bound: 224 g (foot 73, post 2, seat 90 cm^3; G90 ring 16 g); armed mask 46 g (printed parts as PETG, balls, magnets and plate as steel); 0.27 kg static per tower
@@ -166,4 +166,4 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   belt_elevator head envelope                                           coarse 77.5/81/50 -> #274 steps   #274, pending its merge
   agree (31): mask_stowage axis A (L2) x; mask_stowage axis A (L2) y; mask_stowage axis B (L1) x; mask_stowage axis B (L1) y; mask_stowage axis C (C) x; mask_stowage axis C (C) y; mask_stowage axis D (D) x; mask_stowage axis D (D) y; mask_stowage axis T1 (T1) x; mask_stowage axis T1 (T1) y; mask_stowage axis T2 (T2) x; mask_stowage axis T2 (T2) y; mask_stowage C pick face; mask_stowage C tube rim; mask_stowage C capacity; mask_stowage D eject face; mask_stowage tower seat; mask_stowage tower pick; mask_stowage head X reach (assumed); mask_stowage head margin; belt_elevator S0; belt_elevator library ceiling; belt_elevator C pick; belt_elevator D eject; belt_elevator D landing top; belt_elevator library pad min; belt_elevator C pad max; belt_elevator D pad min; belt_elevator tube bore r - plate r; belt_elevator cartridges in C; belt_elevator masks in the library
 
-0 check(s) failed, 24 warning(s)
+0 check(s) failed, 23 warning(s)
