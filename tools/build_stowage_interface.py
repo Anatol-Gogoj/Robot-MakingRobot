@@ -755,8 +755,8 @@ def Main():
     Warn("  strip left edge at machine X %.0f (StripLeftMachineX) and head X reach to x %.0f: NOT MEASURED" % (
         SI.StripLeftMachineX, SI.Machine["HeadXMax"]))
     Warn("  which end of Y is Y0 in this frame: UNMEASURED (both mappings listed in section 5)")
-    Warn("  head envelope: conservative round radii (pad 40, legs 76, body 88, carriages 62) on the head interface's "
-         "tier heights (#278), over #274's measured profile; pending #274's merge")
+    Warn("  head envelope: the head interface's checked envelope (#278; pad 40, legs 74.2, body 87.7, carriages 60.1), "
+         "pending its merge; leg sectors are information only")
     Warn("  which ring state applies at each pick (raised or seated) is the head designer's open question: every "
          "check here covers both")
     Warn("  camera keep-in: PLACEHOLDER until the #240 mount study reports")
@@ -894,10 +894,10 @@ def Main():
     Row("mask_stowage", "tower pick", d["TowerPick"], SI.Faces["TowerPick"], "")
     Row("mask_stowage", "transit face for straight moves", 377.0, SI.Transit["Cross"]["Face"],
         "its ElevatorScrew (365) is gone in S3; 360 clears StorageCeiling with a combo and the margin")
-    Row("mask_stowage", "head low step r (face -1.5..+19.8)", L["HeadLowR"], 76.0, "round envelope over #274: legs r 76 at P+3.8..25.7")
-    Row("mask_stowage", "head mid step r (+19.8..+61.3)", L["HeadMidR"], 88.0,
-        "round envelope over #274: body r 88 at P+25.7..67.2, larger than the coarse 81")
-    Row("mask_stowage", "head top step r (+61.3..+111.3)", L["HeadTopR"], 62.0, "round envelope over #274: carriages r 62 to the head top")
+    Row("mask_stowage", "head low step r (face -1.5..+19.8)", L["HeadLowR"], 74.2, "#278 legs r 74.2 at P+3.8..25.7")
+    Row("mask_stowage", "head mid step r (+19.8..+61.3)", L["HeadMidR"], 87.7,
+        "#278 body r 87.7 (racks extended) at P+25.7..67.2, larger than the coarse 81")
+    Row("mask_stowage", "head top step r (+61.3..+111.3)", L["HeadTopR"], 60.1, "#278 carriages r 60.1 to the head top")
     Row("mask_stowage", "head X reach (assumed)", L["HeadXMax"], SI.Machine["HeadXMax"], "")
     Row("mask_stowage", "head margin", L["HeadMargin"], SI.HeadMargin, "")
     # build_belt_elevator.py (#272)

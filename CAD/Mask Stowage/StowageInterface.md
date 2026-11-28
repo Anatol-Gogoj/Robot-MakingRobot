@@ -150,21 +150,21 @@ head lead (#274); no CAD geometry is copied.
 |---|---|---|---|---|---|
 | Balls | 60.5 | -1.5 to 0 | above R | inner | `build_filter_cartridge.py`; they ride on the ring |
 | Ecoflex pad | 40.0 | 0 to 3.8 | above P | inner | the datum |
-| Legs | 76.0 | 3.8 to 25.7 | above P | outer | fixed to the head; a full circle |
-| Body and racks (extended) | 88.0 | 25.7 to 67.2 | above P | outer | |
-| Carriages | 62.0 | 67.2 to 117.2 | above P | outer | to the head top |
+| Legs | 74.2 | 3.8 to 25.7 | above P | outer | fixed to the head; a full circle. Sectors, information only (#274, #278): three legs at 60, 180 and 300 deg, about +-8 deg wide, reach r 74.2; elsewhere the ring reaches r 65.3 |
+| Body and racks (extended) | 87.7 | 25.7 to 67.2 | above P | outer | |
+| Carriages | 60.1 | 67.2 to 117.2 | above P | outer | to the head top |
 | Z carriage | 50.0 | 117.2 to z 560 | above P | outer | `build_mask_stowage.py` HeadMastR, MastTop: ASSUMED |
 
-The head tiers are fixed to the head, on the tier heights of the head interface (#278), with conservative round
-radii (storage lead, 2026-11-28). They cover the head lead's measured profile (#274) at every height without
-reproducing it: legs by at least 1.8, body and racks by 0.3 with the racks extended, carriages by 1.9. The ring's
-band rises 2.1 in the raised state (P + 5.9 to 29.9), which the wider body tier covers above P + 25.7. The ring's
-balls and the carried item ride on the ring; they are storage-side additions (`build_filter_cartridge.py`), not
-head tiers.
+The head tiers are the head interface's checked envelope (#278, which the head lead owns), fixed to the head. The
+radii are derived from the head's CAD by the head lead (#274); no CAD geometry is copied. They are published with
+the head designer's agreement (owner, 2026-11-28). The ring's band rises 2.1 in the raised state (P + 5.9 to 29.9),
+which the wider body tier covers above P + 25.7. The ring's balls and the carried item ride on the ring; they are
+storage-side additions (`build_filter_cartridge.py`), not head tiers.
 
-Margins under this envelope (checks section 4, head grown by 2 mm, so each is on top of the 2 mm): the tightest is
-0.16 mm, the work volume at C against `CartridgeTower` (the legs tier over C's column top). Then 0.23 at A, 0.44 on
-the crossing plane, 0.50 at T2 against `CartridgeTower`, 0.90 at D and 1.31 at T1 against `CameraKeepIn`.
+Margins (checks section 4, head grown by 2 mm, so each is on top of the 2 mm): the tightest is 0.16 mm, the work
+volume at C against `CartridgeTower`. Then 0.23 at A, 0.44 on the crossing plane, 0.80 at T2, 0.90 at D and 1.36 at
+T1. At C and A the gap is vertical: the legs tier, fixed to the head, starts at P + 3.8, which in the raised state
+is 2.1 below the ring face over C's and A's column tops.
 
 The checks grow the head by 2 mm, radially and downward. A keep-in that touches `HeadSwept` keeps 2 mm to the
 real head.
@@ -516,7 +516,7 @@ head. The differences:
 | mask stowage | D bore and wall | 3.5 radial clearance, 2.5 wall | 1.5 and 2.0, as C's tube | issue 275; #272 |
 | mask stowage | transit | 377.0 for every straight move | 360.0 for every storage move | its 365 screw top is gone |
 | belt model | A to B transit | 354.0 (L-E) | 360.0 | one plane for every move (storage lead, 2026-11-28); at 354 the move relied on a plan gap to C's column |
-| mask stowage | head envelope | r 77.5 / 81 / 50 | round envelope 40 / 76 / 88 / 62 on #278's tier heights | #274, pending its merge |
+| mask stowage | head envelope | r 77.5 / 81 / 50 | #278 tiers 40 / 74.2 / 87.7 / 60.1 | #278, pending its merge |
 | belt model | cage top rings A and B (references) | r 72, out to x -4.5 | three segments inside r 66 | BELT MODEL MUST CHANGE (S3 brief); its part issue does it |
 | belt model | cage top ring A against D's tube | they collide: 56.3 mm3 shared, 1.11 mm deep in plan at z 332.5 to 337 (axes 128.89 apart; r 72 and r 58) | three segments inside r 66 (S3 brief: 2.39 mm to D) | BELT MODEL MUST CHANGE; its part issue does it |
 | belt model | head envelope | `build_mask_stowage.py` HeadEnvelope | #274 steps | with the #274 steps every belt-model part clears the head (checks section 8) |

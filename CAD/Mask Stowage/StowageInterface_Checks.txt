@@ -57,19 +57,19 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
 4. Head swept volume (Gripper-B steps from #274, grown by 2.0) against the keep-ins and payload zones
    allowed by the interface: the work volume at stack K with K's payload; the inner work volume (balls, compliant pad, carried item) with K's owner, inside K's column only (K's footprint grown by 2)
    and LibraryPadRise with HeadWorkOuter_A, HeadWorkOuter_B, under the state rule: pad K at or below S0 - BarePitch (338.866) whenever the head is at K
-  HeadCross          x -90.00..435.00 y 3.69..383.69 z 350.44..560.00  ok; nearest Payload_C 0.44 mm
+  HeadCross          x -89.70..434.70 y 3.99..383.39 z 350.44..560.00  ok; nearest Payload_C 0.44 mm
   HeadWorkInner_A    x -1.64..136.64 y 19.19..182.19 z 338.87..360.00  ok; nearest CartridgeTower 1.50 mm
   HeadWorkInner_B    x -1.64..136.64 y 199.19..362.19 z 338.87..360.00  ok; nearest CartridgeTower 14.82 mm
   HeadWorkInner_C    x 133.50..258.50 y 151.19..276.19 z 345.24..360.00  ok; nearest LibraryPadRise 4.65 mm
   HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 337.50..360.00  ok; nearest LibraryTower 2.38 mm
   HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 302.57..360.00  ok; nearest CartridgeTower 33.63 mm
   HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 302.57..360.00  ok; nearest CartridgeTower 22.00 mm
-  HeadWorkOuter_A    x -22.50..157.50 y 3.69..203.69 z 340.23..560.00  ok; nearest CartridgeTower 0.23 mm
-  HeadWorkOuter_B    x -22.50..157.50 y 183.69..383.69 z 340.23..560.00  ok; nearest LibraryTower 3.23 mm
-  HeadWorkOuter_C    x 106.00..286.00 y 123.69..303.69 z 345.90..560.00  ok; nearest CartridgeTower 0.16 mm
-  HeadWorkOuter_D    x 106.00..286.00 y 3.69..183.69 z 350.90..560.00  ok; nearest Payload_C 0.90 mm
-  HeadWorkOuter_T1   x 255.00..435.00 y 183.69..383.69 z 303.94..560.00  ok; nearest CameraKeepIn 1.31 mm
-  HeadWorkOuter_T2   x 255.00..435.00 y 3.69..203.69 z 303.94..560.00  ok; nearest CartridgeTower 0.50 mm
+  HeadWorkOuter_A    x -22.20..157.20 y 3.99..203.39 z 340.23..560.00  ok; nearest CartridgeTower 0.23 mm
+  HeadWorkOuter_B    x -22.20..157.20 y 183.99..383.39 z 340.23..560.00  ok; nearest LibraryTower 3.23 mm
+  HeadWorkOuter_C    x 106.30..285.70 y 123.99..303.39 z 345.90..560.00  ok; nearest CartridgeTower 0.16 mm
+  HeadWorkOuter_D    x 106.30..285.70 y 3.99..183.39 z 350.90..560.00  ok; nearest Payload_C 0.90 mm
+  HeadWorkOuter_T1   x 255.30..434.70 y 183.99..383.39 z 303.94..560.00  ok; nearest PrepTowers 1.36 mm
+  HeadWorkOuter_T2   x 255.30..434.70 y 3.99..203.39 z 303.94..560.00  ok; nearest CartridgeTower 0.80 mm
   tightest head margin (grown by 2.0): 0.16 mm, HeadWorkOuter_C against CartridgeTower
 
 5. Poses, reach, travels and the pad (pad bottom P is the datum, machine Z = 390.8 - P; ring face R = P + 5.9 raised, P + 3.8 seated)
@@ -147,7 +147,7 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
 7. Open assumptions
   strip left edge at machine X 350 (StripLeftMachineX) and head X reach to x 420: NOT MEASURED, WARNING
   which end of Y is Y0 in this frame: UNMEASURED (both mappings listed in section 5), WARNING
-  head envelope: conservative round radii (pad 40, legs 76, body 88, carriages 62) on the head interface's tier heights (#278), over #274's measured profile; pending #274's merge, WARNING
+  head envelope: the head interface's checked envelope (#278; pad 40, legs 74.2, body 87.7, carriages 60.1), pending its merge; leg sectors are information only, WARNING
   which ring state applies at each pick (raised or seated) is the head designer's open question: every check here covers both, WARNING
   camera keep-in: PLACEHOLDER until the #240 mount study reports, WARNING
   the motor connector size (mated GX16-4, 22 x 60) is ASSUMED, WARNING
@@ -173,9 +173,9 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   mask_stowage  D bore radial clearance to the plate                           3.500 -> 1.500        issue 275: C and D bore = plate r + 1.5
   mask_stowage  D wall                                                         2.500 -> 2.000        #272: D gets C's tube
   mask_stowage  transit face for straight moves                              377.000 -> 360.000      its ElevatorScrew (365) is gone in S3; 360 clears StorageCeiling with a combo and the margin
-  mask_stowage  head low step r (face -1.5..+19.8)                            77.500 -> 76.000       round envelope over #274: legs r 76 at P+3.8..25.7
-  mask_stowage  head mid step r (+19.8..+61.3)                                81.000 -> 88.000       round envelope over #274: body r 88 at P+25.7..67.2, larger than the coarse 81
-  mask_stowage  head top step r (+61.3..+111.3)                               50.000 -> 62.000       round envelope over #274: carriages r 62 to the head top
+  mask_stowage  head low step r (face -1.5..+19.8)                            77.500 -> 74.200       #278 legs r 74.2 at P+3.8..25.7
+  mask_stowage  head mid step r (+19.8..+61.3)                                81.000 -> 87.700       #278 body r 87.7 (racks extended) at P+25.7..67.2, larger than the coarse 81
+  mask_stowage  head top step r (+61.3..+111.3)                               50.000 -> 60.100       #278 carriages r 60.1 to the head top
   belt_elevator A-B transit face                                             354.000 -> 360.000      one transit plane for every storage move (storage lead, 2026-11-28): at 354 the A-B move depended on a plan gap to C's column; the cost is in section 5
   belt_elevator cage top ring (reference) x min                               -4.500 -> 1.000        BELT MODEL MUST CHANGE: the top ring as three segments inside r 66 (S3 brief), which also removes this overhang
   belt_elevator cage top ring A x max (D's tube from x 138.0)                139.500 -> 136.500      BELT MODEL MUST CHANGE: ring A (r 72) and D's tube (r 58), axes 128.89 apart, collide 1.11 mm deep in plan at z 332.5..337 (section 8); the top ring as three segments inside r 66 (S3 brief)

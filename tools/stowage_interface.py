@@ -424,24 +424,28 @@ def MachineZ(padBottom):
 # Stepped envelope, a full circle per step about the head axis: (name, r, z0, z1, part, frame). frame "pad": z
 # relative to the pad bottom P (fixed to the head); frame "ring": z relative to the ring face R (rides on the ring).
 # part "inner" acts on the item being worked, inside the mask frame's reach; "outer" must clear every fixed part,
-# the worked stack's included. The head tiers are fixed to the head, on the tier heights of the head interface (#278),
-# with conservative round radii (storage lead, 2026-11-28) that cover the head lead's measured profile (#274) at
-# every height without reproducing it: pad r 40 (P+0..3.8), legs r 76 (P+3.8..25.7), body r 88 (P+25.7..67.2),
-# carriages r 62 (P+67.2..117.2), then the Z carriage. The ring's band rises 2.1 in the raised state (P+5.9..29.9),
-# which the wider body tier covers above P+25.7. The ring's balls and the carried item ride on the ring and are
+# the worked stack's included. The head tiers are the head interface's checked envelope (#278, which the head lead
+# owns), fixed to the head: pad r 40 (P+0..3.8), legs r 74.2 (P+3.8..25.7), body r 87.7 with the racks extended
+# (P+25.7..67.2), carriages r 60.1 (P+67.2..117.2), then the Z carriage. The radii are derived from the head's CAD by
+# the head lead (#274); no CAD geometry is copied (published with the head designer's agreement, owner, 2026-11-28).
+# The ring's band rises 2.1 in the raised state (P+5.9..29.9), which the wider body tier covers above P+25.7. The ring's balls and the carried item ride on the ring and are
 # storage-side additions (build_filter_cartridge.py), not head tiers.
 HeadSteps = [
     # the head's ball pairs ride on the ring, hanging BallProtrusion under it (build_filter_cartridge.py)
     ("Balls", Item["BallR"] + Item["BallD"] / 2, -Item["BallProtrusion"], 0.0, "inner", "ring"),
     # Ecoflex pad, the datum (#274)
     ("Pad", 40.0, 0.0, 3.8, "inner", "pad"),
-    # legs, a full circle, fixed to the head
-    ("Legs", 76.0, 3.8, 25.7, "outer", "pad"),
+    # legs, a full circle, fixed to the head (sectors: LegSectors, information only)
+    ("Legs", 74.2, 3.8, 25.7, "outer", "pad"),
     # body and racks (extended)
-    ("Body", 88.0, 25.7, 67.2, "outer", "pad"),
+    ("Body", 87.7, 25.7, 67.2, "outer", "pad"),
     # carriages, to the head top
-    ("Top", 62.0, 67.2, 117.2, "outer", "pad"),
+    ("Top", 60.1, 67.2, 117.2, "outer", "pad"),
 ]
+# Leg sectors, information only and in no check (#274, #278): three legs at 60, 180 and 300 deg, about +-8 deg wide,
+# reach r 74.2; elsewhere at that height the ring reaches r 65.3. The head's rotation against machine +X is not
+# confirmed, so every check uses the full circle.
+LegSectors = dict(Angles=(60.0, 180.0, 300.0), HalfWidthDeg=8.0, R=74.2, RElsewhere=65.3)
 # Above the head: the Z carriage, as build_mask_stowage.py HeadMastR and MastTop (ASSUMED)
 HeadMast = dict(R=50.0, Top=560.0)
 HeadMargin = 2.0                         # build_mask_stowage.py HeadMargin: the head is grown by this, radially and
