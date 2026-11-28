@@ -51,15 +51,27 @@ Each envelope is a stack of tiers. A tier is a cylinder about the head axis. Eac
 
 Source: the Share_CAD assembly `RMR210_full_assembly_STEP.zip` (v33 + v34b mask frame, 2026-11-16), measured read-only. Only these radii enter this repo, never the CAD. For each solid, its largest radius about the head axis is applied over its whole height, so each step is conservative.
 
-| Tier | r | z in head frame | h at Z0 | Source |
-| --- | --- | --- | --- | --- |
-| mast | 50.0 | 0 to +52.0 | 508.0 to 560.0 | UNMEAS: whatever moves with Z above the head top. Placeholder from `build_mask_stowage.py` (MastTop 560, HeadMastR 50) |
-| carriages | 60.1 | -50.0 to 0 | 458.0 to 508.0 | CAD: carriages, spring tubes, chord pins, servo jig (r 60.05) |
-| body | 87.7 | -91.5 to -50.0 | 416.5 to 458.0 | CAD: body r 86.89. Racks r 83.74 retracted, plus 4.0 extended (the file name says ext4.0), gives 87.7 |
-| legs | 74.2 | -113.4 to -91.5 | 394.6 to 416.5 | CAD: three legs at r 74.18 (sectors of about +-8 deg); the ring is r 65.27 elsewhere |
-| pad | 40.0 | -117.2 to -113.4 | 390.8 to 394.6 | CAD: Ecoflex pad, r 40.0 |
+**Checked envelope** (the generator's tiers; heights above the pad bottom, which is z = -117.2 in the head frame):
 
-The envelope covers every radius listed in issue #274 at its height (checked). The legs tier is checked as a full ring of r 74.2, because Wonjin's +x against machine +X is not confirmed.
+| Tier | r | Above the pad bottom | z in head frame | h at Z0 | Source |
+| --- | --- | --- | --- | --- | --- |
+| mast | 50.0 | 117.2 to 169.2 | 0 to +52.0 | 508.0 to 560.0 | UNMEAS: whatever moves with Z above the head top. Placeholder from `build_mask_stowage.py` (MastTop 560, HeadMastR 50) |
+| carriages | 60.1 | 67.2 to 117.2 | -50.0 to 0 | 458.0 to 508.0 | CAD: carriages, spring tubes, chord pins, servo jig (r 60.05) |
+| body | 87.7 | 25.7 to 67.2 | -91.5 to -50.0 | 416.5 to 458.0 | CAD: body r 86.89 over its whole height. Racks r 83.74 retracted, plus 4.0 extended (the file name says ext4.0), gives 87.7 |
+| legs | 74.2 | 3.8 to 25.7 | -113.4 to -91.5 | 394.6 to 416.5 | CAD: three legs at r 74.18 (sectors of about +-8 deg); the ring is r 65.27 elsewhere |
+| pad | 40.0 | 0 to 3.8 | -117.2 to -113.4 | 390.8 to 394.6 | CAD: Ecoflex pad, r 40.0 |
+
+**Measured profile** (issue #274's radii, F = the seated ring face = pad bottom + 3.8), for reference:
+
+| Band above the pad bottom | r | What |
+| --- | --- | --- |
+| 0 to 3.8 | 40.0 | pad |
+| 3.8 to 27.8 seated, 5.9 to 29.9 raised | 74.2 | ring and legs (the checks use r 74.2 as a full ring) |
+| 28.8 to 53.8 | 83.7 | racks, retracted (fixed to the head) |
+| 53.8 to 67.2 | 86.9 | body (fixed to the head) |
+| 67.2 to 117.2 | 60.0 | carriages, tubes, servo jig; top at the head top |
+
+The checked envelope covers this profile at every height, in both ring states (checked). It is wider where it is conservative: it applies each solid's largest radius over that solid's whole height, so the body's r 86.9 (plus 0.8 for extended racks) starts at pad + 25.7, and it has no gap at pad + 27.8 to 28.8. The legs tier is checked as a full ring of r 74.2, because Wonjin's +x against machine +X is not confirmed.
 
 **Leg sectors (informative only, not used in any check):** three legs at 60, 180 and 300 deg in Wonjin's frame, each about +-8 deg wide, reach r 74.18. Elsewhere at that height the ring reaches r 65.27.
 
@@ -69,6 +81,9 @@ The envelope covers every radius listed in issue #274 at its height (checked). T
 - Share_CAD `filter_mask/INTERFACE.md` was measured on a stack preview with the ring raised: the ring face is 111.3 below the head top, and the pad is 5.9 below it. The legs agree with this: 0.675 below the ring face there, 1.4 above it in the assembly.
 - The pad bottom is the same in both states: 113.4 + 3.8 = 111.3 + 5.9 = 117.2 below the head top. So the pad depth fixed to the head is 117.2. At Z0 that puts the pad bottom at 508.0 - 117.2 = 390.8 above the table.
 - **Which plane is F.** F is the ring's bottom face, which is also the face the cartridge plate sits against. Because the ring floats, F has two heights on the head: 113.4 below the head top when seated, 111.3 when raised.
+- **Open for Wonjin (raised by #275):**
+  - In the raised ring state the pad presses a bare mask's stencil by 0.94 mm, so bare mask picks are seated-only.
+  - The pad is r 40, but the cartridge's clamp sleeve bore is r 39. Either the pad shrinks to r 38 or less, or the bore grows to r 40.5 or more. Not decided.
 - **Correction to an input:** the 396.7 used for "ring face at Z0" (`build_mask_stowage.py` RingFaceAtZ0, issue #274) is the raised state, 508.0 - 111.3. With the ring seated, the ring face is at 394.6. Pick heights that couple at the ring face need the ring state settled with Wonjin. The generator's tower check shows the cost: in the raised state the pad reaches 0.44 below the prep tower seat top, and with the ring seated it stays 1.66 above. Share_CAD `INTERFACE.md` change 2 already asks for the pad to rise 2.0.
 
 ### Gripper-A
