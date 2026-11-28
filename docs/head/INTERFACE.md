@@ -47,6 +47,8 @@ Each envelope is a stack of tiers. A tier is a cylinder about the head axis. Eac
 
 ### Gripper-B (Wonjin Kim's v33, the size the owner will build)
 
+**Datum: the pad bottom.** Gripper-B's primary datum is the bottom of its Ecoflex pad. It is fixed to the head: 117.2 below the head top, so 390.8 above the table at Z0, and 390.8 - Z at position Z. The ring face is derived from it, per ring state (see below): 3.8 above the pad bottom when seated (394.6 at Z0) and 5.9 above it when raised (396.7 at Z0). Every Gripper-B pose and floor in this file is stated as a pad-bottom height, with the ring face alongside. The zone checks run every pose in both ring states.
+
 Source: the Share_CAD assembly `RMR210_full_assembly_STEP.zip` (v33 + v34b mask frame, 2026-11-16), measured read-only. Only these radii enter this repo, never the CAD. For each solid, its largest radius about the head axis is applied over its whole height, so each step is conservative.
 
 | Tier | r | z in head frame | h at Z0 | Source |
@@ -98,7 +100,7 @@ Mechanical Z travel is about 254 (10 in; MEAS, not exact).
   - `Margin` = 2.0 (`build_mask_stowage.py` HeadMargin).
   - With the placeholder H_chuck = 140: min(390.8 - 140.0, 254.0 - 2.0) = 250.8.
   - The pad reaches a bare chuck only if H_chuck >= 390.8 - 252.0 = 138.8. A lower chuck means the Z travel ends first, and Gripper-B cannot press on it.
-  - Every storage pick needs much less Z. The lowest ring face, at the prep tower, is 308.0, which is Z = 396.7 - 308.0 = 88.7. So the chuck press alone sets this limit.
+  - Every storage pick needs much less Z. The deepest is the prep tower: pad bottom 302.14 (ring face 308.04 raised), Z = 390.8 - 302.14 = 88.7. So the chuck press alone sets this limit.
 - **Selecting the head:** use a compile-time define, one build per head. `Z_MAX_POS` and the zone table both follow it. A runtime switch could be set wrong without any sign. The define's name is the #222 builder's choice.
 
 ## 5. B soft limit
@@ -128,22 +130,28 @@ Here tip = tip0 - B is the tip end's height, and tip0 = H_chuck + 281 (PHOTO, `d
 
 **The stacks are not obstacles.** L1, L2, T1, T2, C and D are pick targets: the head comes down onto them. Their approach belongs to the pick program, with heights from `build_mask_stowage.py` and `build_belt_elevator.py`. The generator checks Gripper-B at the prep tower picks against the lid, the tower seats and the middle member (section 11).
 
-**Storage (issue #275).** The storage interface gives these work faces as ring face heights in the stowage frame, in the frame of `RingFaceAtZ0` 396.7 (machine Z = 396.7 - face):
-- Library picks and places at A (67.5, 103.7) and B (67.5, 283.7), at 344.33, with a +-10 Y slide.
-- C pick (196.0, 213.7) at 350.0. D eject (196.0, 93.7) at 355.0.
-- Prep towers T1 (345.0, 283.7) and T2 (345.0, 103.7) at 308.04, with a +-10 slide.
-- One transit plane for every storage move, at ring face 360.0 (Z 36.7). Nothing in the strip rises above 350.0 (`StorageCeiling`).
+**Storage (issue #275).** The storage interface gives its work faces as ring face heights in the frame of `RingFaceAtZ0` 396.7, the raised ring. Here they are as pad-bottom heights (ring face - 5.9), with machine Z = 390.8 - pad bottom:
 
-Every work face is at Z 88.7 or less, so storage needs nothing from #222. The generator puts Gripper-B at every pose and runs the gate on each vertical approach to the transit plane and on every straight transit between stacks on it. It does this twice, with the ring seated and raised: 86 cases, all allowed. At the transit plane the pad bottom clears the storage ceiling by 4.1 (raised) or 6.2 (seated). The box zones do not cover T1 or T2: a tower pick is at Z 88.7, and the shallowest box zone, `box/pad`, starts at Z 101.2.
+| Pose (stowage x, y) | Pad bottom | Ring face (raised / seated) | Machine Z |
+| --- | --- | --- | --- |
+| A (67.5, 103.7) and B (67.5, 283.7), pick and place, +-10 Y slide | 338.43 | 344.33 / 342.23 | 52.37 |
+| C pick (196.0, 213.7) | 344.10 | 350.00 / 347.90 | 46.70 |
+| D eject (196.0, 93.7) | 349.10 | 355.00 / 352.90 | 41.70 |
+| T1 (345.0, 283.7) and T2 (345.0, 103.7), +-10 slide | 302.14 | 308.04 / 305.94 | 88.66 |
+| Transit plane, every storage move | 354.10 | 360.00 / 357.90 | 36.70 |
 
-**Floor zones over the stacks** (the storage lead's decision). With the head axis over a stack's footprint, the ring face may not go more than `FloorOver` below that stack's work face. Each floor is a box of the gate's own kind: the footprint's square in plan, and w from the floor down past the Z travel. They are Gripper-B zones only.
+Nothing in the strip rises above 350.0 (`StorageCeiling`). If the storage lead's faces mean the seated ring instead, every pad bottom and Z above moves by 2.1; the checks cover both.
 
-| Zone | Work face | Floor (ring face) | Floor (machine Z) | Footprint |
+Every work face is at Z 88.7 or less, so storage needs nothing from #222. The generator puts Gripper-B at every pose and runs the gate on each vertical approach to the transit plane and on every straight transit between stacks on it. It does this twice, with the ring seated and raised: 86 cases, all allowed. At the transit plane the pad bottom clears the storage ceiling by 4.1 (raised) or 6.2 (seated). The box zones do not cover T1 or T2: a tower pick is at Z 88.66 (pad bottom 302.14), and the shallowest box zone, `box/pad`, starts at Z 101.2.
+
+**Floor zones over the stacks** (the storage lead's decision). With the head axis over a stack's footprint, the pad bottom may not go more than `FloorOver` below its height at that stack's work face. Each floor is a box of the gate's own kind: the footprint's square in plan, and w from the floor down past the Z travel. They are Gripper-B zones only.
+
+| Zone | Floor, pad bottom | Floor, ring face (raised) | Floor, machine Z | Footprint |
 | --- | --- | --- | --- | --- |
-| floor/A, floor/B | 344.33 | 342.33 | 54.37 | mask frame r 66.5 |
-| floor/C | 350.00 | 348.00 | 48.70 | column tube r 58.0 |
-| floor/D | 355.00 | 353.00 | 43.70 | spent bin r 60.5 |
-| floor/T1, floor/T2 | 308.04 | 306.04 | 90.66 | tower seat r 60.0 |
+| floor/A, floor/B | 336.43 | 342.33 | 54.37 | mask frame r 66.5 |
+| floor/C | 342.10 | 348.00 | 48.70 | column tube r 58.0 |
+| floor/D | 347.10 | 353.00 | 43.70 | spent bin r 60.5 |
+| floor/T1, floor/T2 | 300.14 | 306.04 | 90.66 | tower seat r 60.0 |
 
 - **Proposed overtravel: `FloorOver` = 2.0.** This is the storage lead's starting figure. It is the same size as the ring's 2.1 float (section 3), so it can be made final only once the ring state at a pick is settled.
 - A floor bounds the depth only with the axis inside the footprint. Beside a stack, the head's clearance is the pick program's job, as before.
@@ -214,7 +222,9 @@ These lines were checked against claude.md gotcha 17. No token the UIs match tod
 
 The UI builder adds `/Move refused: keep-out/` to the sequencer's fault list (`seqFault`), as the motor-power line is today. That handler must not call `seqSetHomed(false)`. **The Program Runner must halt on it too.** A refused line still gets its `ok` (as in gotcha 25), so a runner that only waits for `ok` would send the next lines (an `M280`, an `M42`) with the head in the wrong place.
 
-**No off switch.** `M211 S0` turns off the soft endstops, not the gate. The gate has no M-code to disable it.
+**Default: compiled in, disabled.** The gate ships behind a `#define` left commented in `Configuration_adv.h`, the same pattern as `UV_LID_INTERLOCK` (gotcha 15). The name is the firmware builder's choice; `KEEPOUT_GATE` is suggested. It may be enabled only after the zone table has been regenerated from the measured machine. The reason: with today's placeholders, Gripper-A's filter picks (X 607 and 747, Y 143) fall inside `box/pad`, and its press pose (X 111, Y 23, Z 167) falls inside `syringe/mast` (section 6). An enabled gate would refuse the only process that runs today.
+
+**No runtime off switch.** Once enabled, `M211 S0` turns off the soft endstops, not the gate. There is no M-code to disable it.
 
 **Cost, estimated, not measured:**
 - Compute the three reciprocals of the segment's deltas once per move. Each zone then costs about six float multiplies and twelve compares.
@@ -222,8 +232,8 @@ The UI builder adds `/Move refused: keep-out/` to the sequencer's fault list (`s
 - Keep the table in PROGMEM: 56 zones x 6 floats x 4 B = 1.3 KB of flash, plus the names.
 
 **What the gate does not cover:**
-- **`G2`/`G3`.** `ARC_SUPPORT` is on (`Configuration_adv.h:2293`). No sender exists: a grep of both UIs, `pi-panel/`, every `.gcode` file and the tests finds no G2 or G3. **Recommendation:** disable `ARC_SUPPORT`. This saves about 3.2 KB of flash, and it closes the hole instead of gating curved segments. `BEZIER_CURVE_SUPPORT` (G5) is already off.
-- **`G28` travel.** The homing moves are not gated. Today's order is lid, Z, Y, B, gripper, X, A, C (`G28.cpp`). Y travels with B wherever it was, so a lowered syringe block can be in the head's path. Raising Z first can also drive a head that sits under the block up into it. **Recommendation:** home B first, then Z (B, Z, Y, X, A). Raising B only gains clearance below the block. What lies above the block at B0 (the lab shelf) is not measured (`dims.md` item 2). This is a `G28.cpp` change for the C-homing builder.
+- **`G2`/`G3`.** `ARC_SUPPORT` is on (`Configuration_adv.h:2293`). No sender exists: a grep of both UIs, `pi-panel/`, every `.gcode` file and the tests finds no G2 or G3. **Recommendation, for the owner:** disable `ARC_SUPPORT`. This saves about 3.2 KB of flash, and it closes the hole instead of gating curved segments. `BEZIER_CURVE_SUPPORT` (G5) is already off.
+- **`G28` travel.** The homing moves are not gated. Today's order is lid, Z, Y, B, gripper, X, A, C (`G28.cpp`). Y travels with B wherever it was, so a lowered syringe block can be in the head's path. Raising Z first can also drive a head that sits under the block up into it. **Proposal, for the owner to decide:** home B first, then Z (B, Z, Y, X, A, with C only on `G28 C`). The lid-open and gripper-close steps keep their places in `G28.cpp`. Raising B only gains clearance below the block. What lies above the block at B0 (the lab shelf) is not measured (`dims.md` item 2). If adopted, it is a `G28.cpp` change for the C-homing builder.
 - **Servo moves** (`M280`: gripper P0, lid P1, tip cap P2). The lid's sweep is not an obstacle yet (section 6).
 - **The spin coater** (`M750` to `M752` rotate the chuck).
 - **The stacks** (section 6), and anything not in the zone table.
@@ -233,7 +243,7 @@ The UI builder adds `/Move refused: keep-out/` to the sequencer's fault list (`s
 
 ## 9. C homing rule
 
-- A bare `G28` no longer homes C. Its order becomes B, Z, Y, X, A (section 8).
+- A bare `G28` no longer homes C (owner decision). Today's order without C is lid, Z, Y, B, gripper, X, A; section 8 proposes B, Z, Y, X, A for the owner to decide.
 - C homes only when the command names it: `G28 C`, during a syringe swap. A `G28` that names all six axes also homes it.
 - **Homed flags:**
   - The firmware already keeps a homed and trusted flag per axis.
@@ -311,8 +321,8 @@ Source: the control box lead's pin table, issue #276. The control box lead owns 
 
 1. **Z motor nameplate (holding torque), and the Z screw type.** These bound the thrust the head can put on a prep tower or the chuck (section 6). The control box lead sizes the lid hard points from it. Reading the label takes a minute.
 2. **Chuck top above the table (H_chuck), and the chuck axis in machine X and Y.** Jog Gripper-B or Gripper-A over the chuck and read `M114`; tape the height. This unblocks #222 (Gripper-B's `Z_MAX_POS`) and places the chuck, bowl and syringe zones.
-3. **What moves with Z above the head top, and the syringe block's lowest point at B0** (the tip end and the cap), both above the table. This decides whether the head can pass under the block at all (section 6) and sets the mast tier.
-4. **B at tip contact:** jog B down with a card on the chuck and read B (`dims.md` item 11). This sets `J_MAX_POS` (section 5).
+3. **What moves with Z above the head top, and the syringe block's lowest point at B0** (the tip end and the cap), both above the table. This decides whether the head can pass under the block at all (section 6) and sets the mast tier. It also settles a contradiction: the photo chain for the syringe block (tip 281 above the chuck at B0, X beam 70 below the tip) cannot be squared with the owner's head heights (it would make Gripper-A 25 mm tall or less, section 6).
+4. **The tip end's height above the chuck at B0, or B at tip contact** (jog B down with a card on the chuck and read B, `dims.md` item 11). This sets the B soft limit (section 5): `J_MAX_POS` is 295 today, against a photo dose B of 271 +-56.
 5. **Which basin and chuck will be fitted, the chuck's diameter, the rim's height above the chuck top, and the lid's hinge and open sweep.** These set the bowl and chuck zones and add the lid as an obstacle. At a press, Gripper-B's body (r 87.7) sits 25.7 above the chuck, below a rim 52 above it, so the body fits inside a rim of inner radius 87.7 + 2.0 = 89.7 or more. The planned basin (r 121) passes; today's bowl (r 95, PHOTO +-12.5) may not.
 6. **Machine X of the strip's left edge (#275's constant), the head's X reach over the strip, and which end of Y is Y_MIN.** These place the box, the member and the storage poses in machine coordinates.
 7. **Gripper-A as one STEP:** export `gripper assembly.SLDASM` with the fingers open. This replaces the placeholder radius 65.

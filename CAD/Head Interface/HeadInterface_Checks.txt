@@ -242,13 +242,13 @@ Storage poses (issue 275) left open by the Gripper-B zones, ring seated and rais
   ok    ring raised: pad bottom at the transit plane 354.1 clears the storage ceiling 350.0 by 4.1
   ok    ring seated: pad bottom at the transit plane 356.2 clears the storage ceiling 350.0 by 6.2
   ok    86 poses, approaches and transits pass the gate
-Floor zones (Gripper-B): ring face no lower than the work face less 2.0 with the axis over the footprint
-  floor/A   work face 344.33, floor 342.33 (machine Z 54.37), footprint mask frame r 66.5
-  floor/B   work face 344.33, floor 342.33 (machine Z 54.37), footprint mask frame r 66.5
-  floor/C   work face 350.00, floor 348.00 (machine Z 48.70), footprint column tube r 58.0
-  floor/D   work face 355.00, floor 353.00 (machine Z 43.70), footprint spent bin r 60.5
-  floor/T1  work face 308.04, floor 306.04 (machine Z 90.66), footprint tower seat r 60.0
-  floor/T2  work face 308.04, floor 306.04 (machine Z 90.66), footprint tower seat r 60.0
+Floor zones (Gripper-B): pad bottom no lower than at the work face less 2.0 with the axis over the footprint (pad bottom = raised ring face - 5.9)
+  floor/A   work face: pad 338.43 (ring 344.33); floor: pad 336.43 (ring 342.33), machine Z 54.37; footprint mask frame r 66.5
+  floor/B   work face: pad 338.43 (ring 344.33); floor: pad 336.43 (ring 342.33), machine Z 54.37; footprint mask frame r 66.5
+  floor/C   work face: pad 344.10 (ring 350.00); floor: pad 342.10 (ring 348.00), machine Z 48.70; footprint column tube r 58.0
+  floor/D   work face: pad 349.10 (ring 355.00); floor: pad 347.10 (ring 353.00), machine Z 43.70; footprint spent bin r 60.5
+  floor/T1  work face: pad 302.14 (ring 308.04); floor: pad 300.14 (ring 306.04), machine Z 90.66; footprint tower seat r 60.0
+  floor/T2  work face: pad 302.14 (ring 308.04); floor: pad 300.14 (ring 306.04), machine Z 90.66; footprint tower seat r 60.0
   ok    descent at T1 to 1 below its work face: allowed
   ok    descent at T1 to 3 below its work face: Move refused: keep-out floor/T1
 Today's Gripper-A poses against the Gripper-A zones (planned layout, placeholders)

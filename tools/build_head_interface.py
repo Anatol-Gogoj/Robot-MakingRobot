@@ -396,6 +396,11 @@ G["FloorOver"] = N("FloorOver", 2.0, "DERIV", "proposed overtravel below a stora
                    "the ring state first")
 
 
+def PadAtZ0():
+    """Gripper-B's datum: the pad bottom's height above the table at Z0."""
+    return G["HeadTopAtZ0"] - G["BPadDepth"]
+
+
 def FloorZones(d):
     """Floor zones over the storage stacks: with the head axis over a stack's footprint, the ring face may not go more
     than FloorOver below that stack's work face. A box of the gate's own kind: plan = the footprint's square, w from the
@@ -445,11 +450,13 @@ def PosesOpen(rep, d, zones):
                       "raised" if topAboveRing < G["BTopToRingSeated"] else "seated", padAtTransit,
                       G["StorageCeiling"], padAtTransit - G["StorageCeiling"]))
     rep.Check(not bad, "%d poses, approaches and transits pass the gate%s" % (n, "" if not bad else ": " + "; ".join(bad)))
-    rep("Floor zones (Gripper-B): ring face no lower than the work face less %.1f with the axis over the footprint" %
-        G["FloorOver"])
+    rep("Floor zones (Gripper-B): pad bottom no lower than at the work face less %.1f with the axis over the "
+        "footprint (pad bottom = raised ring face - %.1f)" % (G["FloorOver"], SL["RingFaceAtZ0"] - PadAtZ0()))
     for name, x, y, face, slides, r, src in StoragePoses:
-        rep("  floor/%-3s work face %.2f, floor %.2f (machine Z %.2f), footprint %s %.1f" % (
-            name, face, face - G["FloorOver"], SL["RingFaceAtZ0"] - face + G["FloorOver"], src, r))
+        zf = SL["RingFaceAtZ0"] - face + G["FloorOver"]
+        rep("  floor/%-3s work face: pad %.2f (ring %.2f); floor: pad %.2f (ring %.2f), machine Z %.2f; footprint %s "
+            "%.1f" % (name, PadAtZ0() - SL["RingFaceAtZ0"] + face, face, PadAtZ0() - zf, face - G["FloorOver"], zf,
+                      src, r))
     # a descent at T1 to 1 below the work face passes, to 3 below is refused (raised-ring conversion, as the floor)
     x, y = StoragePoses[4][1], StoragePoses[4][2]
     m = StowToMachine(x, x, y, y, d)
