@@ -34,12 +34,12 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
     LibraryTower     Payload_D          4.32
     LibraryPadRise   Payload_D          5.00
     SensorCableRoute Payload_C          5.01
+    MotorConnectorPark LibraryTower       5.50
     Payload_A        Payload_D          7.89
-    LibraryPadRise   Payload_C         11.92
 
 3. Every keep-in and payload zone inside the strip (x 1.0..257.525, y 1.0..457.787, z >= 0) or on the box lid (x 266.7..609.6, y 3.175..460.175, z >= 282.575)
   MotorCableRoute  x 1.00..257.52 y 157.50..457.79 z 0.00..215.00  in the strip
-  MotorConnectorPark x 200.00..257.52 y 395.00..457.50 z 215.00..245.00  in the strip
+  MotorConnectorPark x 160.00..257.52 y 380.00..440.00 z 215.00..245.00  in the strip
   SensorCableRoute x 80.00..257.52 y 1.00..300.00 z 0.00..215.00  in the strip
   LibraryTower     x 1.00..196.00 y 1.00..419.00 z 0.00..337.00  in the strip
   LibraryPadRise   x 1.00..136.50 y 23.69..363.69 z 337.00..344.00  in the strip
@@ -113,10 +113,13 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   MotorCableRoute against D's column (r 58.5, z 140 up, uncut): gap 43.38  ok
   SensorCableRoute against D's column (r 58.5, z 140 up, uncut): gap 9.86  ok
   sensor route at UL's hole (y 160.2..210.2, z 159.3..209.3): it reaches y 160.2..182.2, 22.0 mm of the hole's width  ok
-  hand path to P-ULM (100 x 100 from above, x 156.00..256.00 y 357.50..457.50 z 215.00..500.00): nearest tower solid LibraryTower 1.50  ok
+  hand path to P-ULM (100 x 100 from above, x 156.00..256.00 y 340.00..440.00 z 215.00..500.00): nearest tower solid LibraryTower 1.50  ok
   box slide path: every strip keep-in ends by x 257.525 (screw-head line 258.525 less 1.0); the largest is SensorCableRoute at 257.525  ok
-  motor park x 200.00..257.52 y 395.00..457.50 z 215.00..245.00: farthest corner 109 mm from ULM's center (pigtail 300), inside its keep-in True  ok
-  sensor park x 240.00..257.52 y 146.00..170.00 z 60.00..215.00: farthest corner 132 mm from UL's center (pigtail 300), inside its keep-in True  ok
+  UL on the box's upper left wall opens into the strip at y 160.2..210.2, z 159.3..209.3: allowed  ok
+  ULM on the box's upper left wall opens into the strip at y 368.2..418.2, z 159.3..209.3: allowed  ok
+  LL on the box's lower left wall opens into the strip at y 368.2..418.2, z 29.6..79.6: only UL and ULM may (#276); known failure until #276 moves it to the right wall or the back, WARNING
+  P-UL: inside the box, no strip volume (#276): the beam cables plug into terminal blocks behind UL
+  motor park x 160.00..257.52 y 380.00..440.00 z 215.00..245.00: farthest corner 129 mm from ULM's center (pigtail 300), inside its keep-in True  ok
   tower stand mass, solid PETG upper bound: 224 g (foot 73, post 2, seat 90 cm^3; G90 ring 16 g); armed mask 46 g (printed parts as PETG, balls, magnets and plate as steel); 0.27 kg static per tower
   tower design load: normal 3 N down; fault 1530 N down, PROVISIONAL (3 N m, eta 0.4, 5 mm lead); 980 N at 1.9 N m; 1900 to 2450 N for a multi-start trapezoidal screw and about 3400 N for a ball screw at 3 N m; up: the latch-magnet pull only (#226): a flat seat cannot be hooked; path: down through the foot onto the top panel over the member's 20 mm top face; the thumb screws carry none of it; #276: the 2040 carries 1530 N at about 68 MPa; limit loads 2480 N at yield and 1650 N with a 1.5 factor (A6063-T5), 4620 and 3080 N (A6N01-T5); lateral: about 100 N per thumb screw before the tower slides along the slot (UNMEASURED)
   open owner measurements for the tower fault load: Z motor's nameplate holding torque; Z driver current; Z screw's type, diameter and starts, WARNING
@@ -132,6 +135,8 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
     - Bare mask picks and places in the seated ring state only, until the pad conflicts are settled (storage lead, 2026-11-28; head lead and Wonjin Kim): raised, the pad presses a mask's stencil 0.94 mm.
     - While the head works at library column K, pad K is at or below S0 - BarePitch (state rule 1).
     - While the head is over a payload zone, the payload's top is at or below the zone's top (state rule 2).
+    - While the connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352 (its hand path crosses the head's crossing plane there).
+    - At a lift-out, the top panel comes off with the towers and the camera, the beam plugs are unplugged inside the box and the beam cables drawn out through UL; the motor connectors in P-ULM are unplugged and their box-side ends go back inside through ULM before the box slides (#276).
     - If M119 or a U home shows a false trigger on pins 57 or 58 (U's limit inputs), the stretch where the U motor cable runs beside the library beam cable is the first suspect (#276).
   interface conflicts, open with the head lead and Wonjin Kim:
     - bare mask picks in the raised ring state: the pad hangs 0.44 under the mask's bottom and presses its stencil 0.94 mm (rim 0.5 thick); interim: seated-only bare mask picks (OperatingRules)
@@ -144,7 +149,7 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   head steps from #274, pending its merge: legs as the full ring at r 74.2 riding on the ring (leg sectors are information only), the bands from F+25 fixed to the head from the pad bottom + 28.8, WARNING
   which ring state applies at each pick (raised or seated) is Wonjin's question (Share_CAD change 2): every check here covers both, WARNING
   camera keep-in: PLACEHOLDER until the #240 mount study reports, WARNING
-  the cable connector sizes (GX16-4, GX12) are ASSUMED from listings, WARNING
+  the motor connector size (mated GX16-4, 22 x 60) is ASSUMED, WARNING
   the box's front-to-back place (box x = strip y - 3.175, the frame PanelT behind the front lower member, #276) is ASSUMED; open owner measurement: between the lower members the box needs 463.35 against the strip's 458.79, which may shift every strip y, WARNING
   beam positions on the columns and the beams' NPN parts: not designed (wiring rule: NPN open collector only), WARNING
 
@@ -176,4 +181,4 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   belt_elevator head envelope                                           coarse 77.5/81/50 -> #274 steps   #274, pending its merge
   agree (31): mask_stowage axis A (L2) x; mask_stowage axis A (L2) y; mask_stowage axis B (L1) x; mask_stowage axis B (L1) y; mask_stowage axis C (C) x; mask_stowage axis C (C) y; mask_stowage axis D (D) x; mask_stowage axis D (D) y; mask_stowage axis T1 (T1) x; mask_stowage axis T1 (T1) y; mask_stowage axis T2 (T2) x; mask_stowage axis T2 (T2) y; mask_stowage C pick face; mask_stowage C tube rim; mask_stowage C capacity; mask_stowage D eject face; mask_stowage tower seat; mask_stowage tower pick; mask_stowage head X reach (assumed); mask_stowage head margin; belt_elevator S0; belt_elevator library ceiling; belt_elevator C pick; belt_elevator D eject; belt_elevator D landing top; belt_elevator library pad min; belt_elevator C pad max; belt_elevator D pad min; belt_elevator tube bore r - plate r; belt_elevator cartridges in C; belt_elevator masks in the library
 
-0 check(s) failed, 23 warning(s)
+0 check(s) failed, 24 warning(s)

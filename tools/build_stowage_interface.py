@@ -656,13 +656,24 @@ def Main():
     txt = "  box slide path: every strip keep-in ends by x %.3f (screw-head line %.3f less %.1f); the largest is %s at %.3f" % (
         line, SI.Frame["BoxLeft"], SI.BoxSlideClear, worst[1], worst[0])
     Line(txt + "  ok") if worst[0] <= line + 1e-6 else Fail(txt)
-    for kind, entry in (("Motor", "ULM"), ("Sensor", "UL")):
+    for key, e in SI.CableEntries.items():
+        if "left" not in e["Wall"]:
+            continue
+        txt = "  %s on the box's %s wall opens into the strip at y %.1f..%.1f, z %.1f..%.1f" % (
+            key, e["Wall"], e["Y"] - SI.GrommetHole / 2, e["Y"] + SI.GrommetHole / 2, e["Z"] - SI.GrommetHole / 2,
+            e["Z"] + SI.GrommetHole / 2)
+        if key in SI.StripEntries:
+            Line(txt + ": allowed  ok")
+        else:
+            Warn(txt + ": only UL and ULM may (#276); known failure until #276 moves it to the right wall or the back")
+    Line("  P-UL: inside the box, no strip volume (#276): the beam cables plug into terminal blocks behind UL")
+    for kind, entry in (("Motor", "ULM"),):
         pk = SI.CableParking[kind]
         e = SI.CableEntries[entry]
         x0, x1, y0, y1, z0, z1 = pk[1:7]
         far = max(math.dist((SI.Frame["StripW"] - SI.Frame["PanelT"], e["Y"], e["Z"]), (x, y, z))
                   for x in (x0, x1) for y in (y0, y1) for z in (z0, z1))
-        home = keep["MotorConnectorPark"] if kind == "Motor" else keep[kind + "CableRoute"]
+        home = keep["MotorConnectorPark"]
         inRoute = Shared(Box(*pk[1:7]), home) >= Box(*pk[1:7]).Volume - Tol
         txt = "  %s park %s: farthest corner %.0f mm from %s's center (pigtail %.0f), inside its keep-in %s" % (
             kind.lower(), BBText(Box(*pk[1:7]).BoundBox), far, entry, SI.Pigtail["Length"], inRoute)
@@ -741,7 +752,7 @@ def Main():
     Warn("  which ring state applies at each pick (raised or seated) is Wonjin's question (Share_CAD change 2): every "
          "check here covers both")
     Warn("  camera keep-in: PLACEHOLDER until the #240 mount study reports")
-    Warn("  the cable connector sizes (GX16-4, GX12) are ASSUMED from listings")
+    Warn("  the motor connector size (mated GX16-4, 22 x 60) is ASSUMED")
     Warn("  the box's front-to-back place (box x = strip y - %.3f, the frame PanelT behind the front lower member, "
          "#276) is ASSUMED; open owner measurement: between the lower members the box needs %.2f against the strip's "
          "%.2f, which may shift every strip y" % (

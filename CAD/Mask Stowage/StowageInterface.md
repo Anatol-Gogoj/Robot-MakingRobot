@@ -305,11 +305,11 @@ window runs from z 109.18 to 259.4, so v 96.7 is z 184.29.
 |---|---|---|---|---|
 | UL | upper left | 185.2 | 184.3 | the three beam cables |
 | ULM | upper left | 393.2 | 184.3 | both worm-stage motor cables, U and I |
-| LL | lower left | 393.2 | 54.6 | none (ODrive 24 V, Pi 5 V, screen 12 V, E-stop loop) |
+| LL | lower left | 393.2 | 54.6 | none (ODrive 24 V, Pi 5 V, screen 12 V, E-stop loop); moving to the right wall or the back (#276): only UL and ULM may open into the strip |
 | UR | upper right | 295.2 | 184.3 | none (the status tower). #276 moves U's motor cable to ULM, superseding ADR-0022's text |
 
-Every storage cable ends in an inline connector on a pigtail of about 300 mm from its grommet, GX16-4 for the
-motors and GX12 for the sensors, so the box lifts out unplugged. Each cable stays inside its tower's keep-in until
+The motor cables end in an inline GX16-4 connector on a pigtail of about 300 mm from ULM, parked in P-ULM, so the
+box lifts out unplugged. The beam cables plug into terminal blocks inside the box (P-UL below). Each cable stays inside its tower's keep-in until
 it reaches its route. The routes are drawn here from #276's rules and are pending that lead's review:
 
 | Route | Piece | Box | For |
@@ -354,10 +354,9 @@ suspect.
 
 ### Connector parks and hand paths
 
-Every cable through UL and ULM ends in a mated inline connector, so that the box lifts out unplugged (#276). Before
-the box slides out, the unplugged box-side ends go back inside through their grommets (the control box lead's
-lift-out procedure). Mated sizes are ASSUMED: a GX12 is about 20 across by 50 long, a GX16-4 about 22 by 60. Each
-park needs a hand path with a 100 x 100 mm hand-and-forearm section (ASSUMED, not from a standard):
+The motor cables through ULM end in a mated inline connector, so that the box lifts out unplugged (#276). Before
+the box slides out, the unplugged box-side ends go back inside through ULM (the control box lead's lift-out
+procedure). A mated GX16-4 is about 22 across by 60 long (ASSUMED). A park needs a hand path with a 100 x 100 mm hand-and-forearm section (ASSUMED, not from a standard):
 
 - from the strip's open front; or
 - from above, with the gantry parked clear and the towers off (a lift-out service step).
@@ -368,19 +367,29 @@ from above.
 
 | Park | Holds | Box | Hand path (from above) | Gaps |
 |---|---|---|---|---|
-| P-ULM (`MotorConnectorPark`) | 2 mated GX16-4, the U and I worm motors, lying along y side by side | x 200 to 257.525, y 395 to 457.5, z 215 to 245, on top of the ULM riser | x 156 to 256, y 357.5 to 457.5, from z 500 down to 215 | farthest corner 109 mm from ULM; the hand path keeps 1.5 mm to `LibraryTower` and clears every belt-model part at every state (carriage B stays at x <= 153.5, carriage C at y <= 318.7) |
-| P-UL | 8 mated GX12: the three beams and the strip-side field cables | not placed | none fits | see below |
+| P-ULM (`MotorConnectorPark`, adopted) | 2 mated GX16-4, the U and I worm motors | x 160 to 257.525, y 380 to 440, z 215 to 245, on top of the ULM riser | x 156 to 256, y 340 to 440, from z 500 down to 215 | farthest corner within the 300 mm pigtail (checks section 6); the hand path keeps 1.5 mm to `LibraryTower` and clears every belt-model part at every state (carriage B stays at x <= 153.5, carriage C at y <= 318.7) |
+| P-UL | the three library beam cables | inside the box; no strip volume (#276) | from inside the box, top panel off | their plugs (about 10 x 15 mm) pass UL's grommet slit |
 
-P-UL has no place with a hand path:
+P-UL is inside the box (control box lead, #276):
 
-- **Near UL:** the only floor room is between C and D at the wall, 19.5 x 70 x 30 (x 238 to 257.5, y 120 to 190).
-  That holds one mated GX12, and no hand path reaches it from above between the two tubes.
-- **In the back-right pocket beside P-ULM:** reachable from above, but the UL pigtails would run about 575 to 620 mm,
-  and their riser would stand 4 to 10 mm from the motor cables over far more than #276's 150 mm.
+- The library beam cables land on pluggable terminal blocks at the field rail's end behind UL.
+- At a lift-out the top panel comes off with the towers and the camera, the plugs are unplugged inside, and the
+  cables are drawn out through UL into the strip.
+- The strip-side beam cables carry no inline connector at the box, and the UL riser has no parking volume.
 
-The storage lead decides. The last resort is a connector at the device end (the beam), with the cable pulled back
-along its route. Until then the sensor parking stays in the top of the UL riser (x 240 to 257.525, y 146 to 170, z
-60 to 215, 132 mm from UL), which no hand path reaches.
+P-UL had no place in the strip: near UL the only floor room, between C and D, holds one connector, and the
+back-right pocket would have needed about 650 mm pigtails.
+
+Only UL and ULM may open into the strip (#276). LL is on the box's left wall today (strip y 368.2 to 418.2, z 29.6
+to 79.6). The checks list it as a known failure, a warning naming #276, until #276 moves it to the right wall or
+the back.
+
+Findings (storage lead, 2026-11-28):
+
+- The strip's front is closed in practice (the free runs above). Operator loading and service in the strip is from
+  above, with the towers off where needed.
+- No gantry cable path fits through the storage strip. A band stacked on the beam channel was rejected; the gantry
+  cables route outside the strip (control box lead).
 
 The box slides out forward with its left panel's screw heads at strip x 258.525. Every strip keep-in ends by x
 257.525, 1 mm inside that line, and the belt model's parts end by x 254.0 (checked).
@@ -475,7 +484,12 @@ plate as steel). That is 0.27 kg static per tower.
 2. Bare mask picks and places in the seated ring state only, until the pad conflicts are settled.
 3. While the head works at library column K, pad K is at or below 338.866 (state rule 1).
 4. While the head is over a payload zone, the payload's top is at or below the zone's top (state rule 2).
-5. If `M119` or a U home shows a false trigger on pins 57 or 58, the stretch where the U motor cable runs beside the
+5. While the connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352: P-ULM's hand path
+   crosses the head's crossing plane there.
+6. At a lift-out the top panel comes off with the towers and the camera. The beam plugs are unplugged inside the box,
+   and the beam cables drawn out through UL. The motor connectors in P-ULM are unplugged, and their box-side ends
+   go back inside through ULM before the box slides (#276).
+7. If `M119` or a U home shows a false trigger on pins 57 or 58, the stretch where the U motor cable runs beside the
    library beam cable is the first suspect.
 
 ## Mismatch report

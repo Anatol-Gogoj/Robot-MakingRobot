@@ -268,13 +268,16 @@ CableEntries = dict(
             Carries="the status tower (ADR-0022); U's motor cable moved to ULM (#276)"),
 )
 # CONFIRMED (control box lead, 2026-11-28, #276): both worm-stage motor cables, U and I, enter through ULM; the
-# three beam cables through UL. (ADR-0022's text sends U's cable through UR; #276 supersedes it.)
+# three beam cables through UL. LL, on the left wall today, is moving to the right wall or the back (#276). (ADR-0022's text sends U's cable through UR; #276 supersedes it.)
 StorageCableEntry = dict(UMotor="ULM", IMotor="ULM", Beams="UL")
-# Every storage cable ends in an inline connector on a pigtail of about 300 mm from its grommet, so the box
-# lifts out unplugged (#276). The mated pair rests in a parking volume (CableParking below).
-Pigtail = dict(Length=300.0, MotorConnector="GX16-4", SensorConnector="GX12",
-               MotorConnectorEnvelope=(20.0, 60.0),    # diameter, mated length: ASSUMED (GX16 listings, not read)
-               SensorConnectorEnvelope=(16.0, 50.0))   # ASSUMED (GX12 listings, not read)
+# The motor cables through ULM end in an inline connector on a pigtail of about 300 mm from the grommet, so the box
+# lifts out unplugged (#276); the mated pair rests in P-ULM (CableParking below). The beam cables through UL end on
+# pluggable terminal blocks inside the box instead (P-UL below).
+Pigtail = dict(Length=300.0, MotorConnector="GX16-4",
+               MotorConnectorEnvelope=(22.0, 60.0),    # diameter, mated length: ASSUMED (storage lead; not read)
+               BeamPlug=(10.0, 15.0))                  # about, control box lead (#276)
+# Only UL and ULM may open into the strip (control box lead, #276); any other grommet on the box's left wall fails.
+StripEntries = ("UL", "ULM")
 MinRouteSeparation = 50.0                # #276: motor and sensor routes at least 50 mm apart where possible
 # Beside the library worm stage the U motor band (y 162..170) runs 6 mm from beam A's drop (x 80..96, from y 176), the
 # only part of the sensor route near it since the library beam band moved to y 212..222 (storage lead, 2026-11-28).
@@ -285,10 +288,12 @@ MinRouteSeparation = 50.0                # #276: motor and sensor routes at leas
 # Hand paths (storage lead, 2026-11-28): a 100 x 100 mm hand-and-forearm section (ASSUMED, not from a standard), from
 # above with the gantry parked clear and the towers off (a lift-out service step), clear of every fixed storage part
 # and of the towers' moving parts at any travel position (carriage B stays at x <= 153.5 and carriage C at y <= 318.7).
-# The front of the strip is not open: the towers' front drive zones leave only x 1..74 and x 236..258 free at the
-# front edge up to the 337 ceiling.
+# Findings (storage lead, 2026-11-28): the strip's front is closed in practice (the towers' front drive zones leave
+# only x 1..74 and x 236..258 free at the front edge up to the 337 ceiling), so operator loading and service in the
+# strip is from above, with the towers off where needed. No gantry cable path fits through the storage strip (a band
+# stacked on the beam channel was rejected): the gantry cables route outside the strip (control box lead).
 AccessPaths = {
-    "P-ULM": ("box", 156.0, 256.0, 357.5, 457.5, 215.0, 500.0),
+    "P-ULM": ("box", 156.0, 256.0, 340.0, 440.0, 215.0, 500.0),
 }
 HandSection = 100.0
 # The box slides out forward along y with its left side panel's screw heads at strip x 258.525 (control box lead,
@@ -367,6 +372,11 @@ OperatingRules = [
     "2026-11-28; head lead and Wonjin Kim): raised, the pad presses a mask's stencil 0.94 mm.",
     "While the head works at library column K, pad K is at or below S0 - BarePitch (state rule 1).",
     "While the head is over a payload zone, the payload's top is at or below the zone's top (state rule 2).",
+    "While the connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352 (its hand path "
+    "crosses the head's crossing plane there).",
+    "At a lift-out, the top panel comes off with the towers and the camera, the beam plugs are unplugged inside the box "
+    "and the beam cables drawn out through UL; the motor connectors in P-ULM are unplugged and their box-side ends go "
+    "back inside through ULM before the box slides (#276).",
     "If M119 or a U home shows a false trigger on pins 57 or 58 (U's limit inputs), the stretch where the U motor "
     "cable runs beside the library beam cable is the first suspect (#276).",
 ]
@@ -490,21 +500,21 @@ LibColR = 80.0                           # riser center r 74 (LibRiserR), its 8 
 LibColXMax = 136.5                       # INTERFACE: between library stack zone A (x 134.0) and D's tube (x 138.0)
 CartColR = 58.5                          # tube r 58 (TubeBore 112 / 2 + TubeWall 2) + 0.5
 LowFloorTop = 97.0                       # both worm stages end at z 95.0 (Hz); 2 mm over them
-# Connector parks for the pigtails' mated connectors (#276; storage lead, 2026-11-28). Every cable through UL and ULM
-# ends in a mated inline connector (lift-out rule); before the box slides out, the unplugged box-side ends go back
-# inside through their grommets. Mated sizes ASSUMED: GX12 about 20 across by 50 long, GX16-4 about 22 by 60.
-# P-ULM: the U and I worm motors' 2 mated GX16-4, lying along y side by side, on top of the ULM riser (which ends at
-# z 215) in the free pocket at the back right; reached from ABOVE through AccessPaths["P-ULM"].
-# P-UL (8 mated GX12) has no place with a hand path: see StowageInterface.md; its vertical parking in the UL riser
-# stays until the storage lead decides.
+# Connector parks for the pigtails' mated connectors (#276; storage lead, 2026-11-28). The motor cables through ULM
+# end in a mated inline connector (lift-out rule); before the box slides out, the unplugged box-side ends go back
+# inside through ULM. Mated GX16-4 about 22 across by 60 long, ASSUMED.
+# P-ULM (adopted by the storage lead, 2026-11-28): the U and I worm motors' 2 mated GX16-4, on top of the ULM riser
+# (which ends at z 215) in the free pocket at the back right; reached from ABOVE through AccessPaths["P-ULM"].
+# P-UL: inside the box; no strip volume (control box lead, #276). The library beam cables land on pluggable terminal
+# blocks at the field rail's end behind UL; their plugs (about 10 x 15 mm) pass UL's grommet slit. At a lift-out the
+# top panel comes off with the towers and the camera, the plugs are unplugged inside, and the cables are drawn out
+# through UL into the strip. The strip-side beam cables carry no inline connector at the box.
 CableParking = dict(
-    Motor=("box", 200.0, 257.525, 395.0, 457.5, 215.0, 245.0),
-    # 3 x GX12 (16 x 50 mated, ASSUMED) standing along z, one above another; within 300 mm of UL (y 185.2, z 184.3)
-    Sensor=("box", 240.0, 257.525, 146.0, 170.0, 60.0, 215.0),
+    Motor=("box", 160.0, 257.525, 380.0, 440.0, 215.0, 245.0),
 )
 KeepIns = [
     # Cable routes (#276): motor and sensor routes apart. Each storage cable stays inside its tower's keep-in until
-    # it reaches its route. The parking volumes (CableParking) are the upper parts of the two risers.
+    # it reaches its route. The motor connector park (P-ULM) sits on top of the ULM riser.
     dict(Name="MotorCableRoute", Group="CableRoutes",
          Owner="storage lead in the strip; control box electronics lead at the wall (#276)",
          Status="drawn here from #276's rule (U and I motor cables through ULM); route pending that lead's review",
@@ -542,8 +552,7 @@ KeepIns = [
              # beside B's spider post (x 56..79) and clear of the shaft block at y 279..290 (x >= 97)
              ("box", 80.0, 96.0, 176.0, 300.0, 0.0, LowFloorTop),
              # riser up the box wall to UL (hole y 160.2..210.2, z 159.3..209.3), in the gap between the C and D
-             # tubes; it reaches the front 9.8 mm of the hole, and the jog below takes the cables into it. The parking
-             # volume is its top
+             # tubes; it reaches the front 9.8 mm of the hole, and the jog below takes the cables into it
              ("box", 240.0, 257.525, 146.0, 170.0, 0.0, 215.0),
              # jog at UL's height toward UL's center (storage lead, 2026-11-28; UL stays at box u 182, ADR-0010): an
              # 11 mm bundle of the three beam cables at x 246.5..257.525, up to y 182.2, where its corner keeps 1.0 to
