@@ -164,7 +164,7 @@ Nothing in the strip rises above 350.0 (`StorageCeiling`). If the storage lead's
 
 Every work face is at Z 88.7 or less, so storage needs nothing from #222. The generator puts Gripper-B at every pose and runs the gate on each vertical approach to the transit plane and on every straight transit between stacks on it. It does this twice, with the ring seated and raised: 86 cases, all allowed. At the transit plane the pad bottom clears the storage ceiling by 4.1 (raised) or 6.2 (seated). The box zones do not cover T1 or T2: a tower pick is at Z 88.66 (pad bottom 302.14), and the shallowest box zone, `box/pad`, starts at Z 101.2.
 
-**Storage pick margins (#278's own result; #279 holds the authoritative storage clearances).** The head's outer tiers, grown by the 2.0 margin, against the belt elevator's parts (`build_belt_elevator.py` as merged), with the ring face at the work face. The nearest part is the pad arm under the last item each time:
+**Storage pick margins (#278's part-to-part result).** #279 holds the authoritative interface clearances; its numbers are smaller because it checks against its CartridgeTower keep-in volume, not only the parts. Here, the head's outer tiers, grown by the 2.0 margin, against the belt elevator's parts (`build_belt_elevator.py` as merged), with the ring face at the work face. The nearest part is the pad arm under the last item each time:
 
 | Pick | Seated | Raised | Union (the gate's) |
 | --- | --- | --- | --- |
@@ -172,6 +172,7 @@ Every work face is at Z 88.7 or less, so storage needs nothing from #222. The ge
 | A, 1 mask (PadArmA) | 3.46 | 3.46 | 1.36 |
 
 - The union margins are tight but passing. They are failures only if they go negative.
+- The gate's 86 storage cases above do not include the pad arms. The stacks are pick targets, so they are not gate obstacles; the pick program owns their approach. This part-to-part check is the one that sees the arms.
 - C, for example: the grown legs reach R - 2.0, and the pad arm top is one cartridge pitch (4.762) below the ring face, so the gap is 4.762 - 2.0 = 2.76. Planned raised and run seated, the legs sit 2.1 lower, leaving 0.66.
 - The pad and balls work inside the stack and are reported apart, ungrown. Seated, the pad clears the pad arm by 0.96 at the C pick and by 1.66 at the A pick. Raised, it reaches 5.9 below the ring face, deeper than one cartridge (4.762), so with one item left it overlaps the arm. This is a warning: it joins the open item that bare mask picks are seated-only.
 
