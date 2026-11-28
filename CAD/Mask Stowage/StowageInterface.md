@@ -322,6 +322,7 @@ it reaches its route. The routes are drawn here from #276's rules and are pendin
 | `SensorCableRoute` | library band | x 80 to 257.525, y 212 to 222, z 0 to 30 | the library beams, 42 mm north of the U motor band, under columns A and B and C's tube, to the right edge |
 | `SensorCableRoute` | beam drops | x 80 to 96, y 176 to 300, z 0 to 97 | beam A from column A, beam B beside B's spider post |
 | `SensorCableRoute` | UL riser | x 240 to 257.525, y 146 to 170, z 0 to 215 | up the wall to UL, between the C and D tubes; it reaches the front 9.8 mm of UL's hole |
+| `SensorCableRoute` | UL jog | x 246.5 to 257.525, y 170 to 182.2, z 159.3 to 209.3 | at UL's height, the three beam cables bundled (11 mm across) into UL's hole, which the route then covers from y 160.2 to 182.2 (22 mm of its 50); its corner keeps 1.01 mm to C's column (checks section 6). A riser centered on UL (y 173.2 to 197.2 from x 240) would cross C's column by up to 12.1 mm; UL stays at box u 182 (ADR-0010) |
 
 The routes cut the floor under C's column (the library band and the right-edge channel): the C and D tube supports
 stand clear of them.

@@ -623,6 +623,25 @@ def Main():
            "#276: %s); the U motor cable's path runs within %.0f mm of the sensor route for %.0f mm (limit %.0f)" % (
                sep, cs["Shield"], cs["NearGap"], near, cs["MaxNearLength"]))
     Line(txt + "  ok") if near < cs["MaxNearLength"] else Warn(txt + ": OVER THE LIMIT, reported to the storage lead")
+    # the routes cut the cartridge keep-in, so check them here against C's and D's columns, uncut, where the tubes stand
+    for key in ("C", "D"):
+        cx, cy = SI.Axes[key]
+        col = Cyl(cx, cy, SI.CartColR, 140.0, SI.Faces["CRim"] + 1.5)
+        for rn in ("MotorCableRoute", "SensorCableRoute"):
+            v, g_ = Shared(keep[rn], col), Gap(keep[rn], col)
+            txt = "  %s against %s's column (r %.1f, z 140 up, uncut): gap %.2f" % (rn, key, SI.CartColR, g_)
+            Line(txt + "  ok") if v <= Tol and g_ >= 1.0 - 1e-6 else Fail(txt + ("  OVERLAP %.1f mm^3" % v if v > Tol else
+                                                                              "  UNDER 1 MM"))
+    ul = SI.CableEntries["UL"]
+    reach = keep["SensorCableRoute"].common(Box(240.0, 257.525, ul["Y"] - SI.GrommetHole / 2, ul["Y"] + SI.GrommetHole / 2,
+                                                ul["Z"] - SI.GrommetHole / 2, ul["Z"] + SI.GrommetHole / 2))
+    bb = reach.BoundBox if reach.Volume > Tol else None
+    txt = "  sensor route at UL's hole (y %.1f..%.1f, z %.1f..%.1f): it reaches y %s" % (
+        ul["Y"] - SI.GrommetHole / 2, ul["Y"] + SI.GrommetHole / 2, ul["Z"] - SI.GrommetHole / 2,
+        ul["Z"] + SI.GrommetHole / 2, ("%.1f..%.1f, %.1f mm of the hole's width" % (bb.YMin, bb.YMax,
+                                                                                   bb.YMax - max(bb.YMin, ul["Y"] - SI.GrommetHole / 2)))
+        if bb else "none")
+    Line(txt + "  ok") if bb and bb.YMax - max(bb.YMin, ul["Y"] - SI.GrommetHole / 2) >= 11.0 else Fail(txt)
     for kind, entry in (("Motor", "ULM"), ("Sensor", "UL")):
         pk = SI.CableParking[kind]
         e = SI.CableEntries[entry]

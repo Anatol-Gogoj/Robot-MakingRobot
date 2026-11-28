@@ -520,8 +520,14 @@ KeepIns = [
              # beside B's spider post (x 56..79) and clear of the shaft block at y 279..290 (x >= 97)
              ("box", 80.0, 96.0, 176.0, 300.0, 0.0, LowFloorTop),
              # riser up the box wall to UL (hole y 160.2..210.2, z 159.3..209.3), in the gap between the C and D
-             # tubes; it reaches the front 9.8 mm of the hole. The parking volume is its top
+             # tubes; it reaches the front 9.8 mm of the hole, and the jog below takes the cables into it. The parking
+             # volume is its top
              ("box", 240.0, 257.525, 146.0, 170.0, 0.0, 215.0),
+             # jog at UL's height toward UL's center (storage lead, 2026-11-28; UL stays at box u 182, ADR-0010): an
+             # 11 mm bundle of the three beam cables at x 246.5..257.525, up to y 182.2, where its corner keeps 1.0 to
+             # C's column keep-in (r 58.5 about (196, 213.69)); there UL's hole is still 41 mm tall. A riser centered on
+             # UL (y 173.2..197.2 from x 240) would cross C's keep-in by up to 12 mm
+             ("box", 246.5, 257.525, 170.0, 182.2, 159.3, 209.3),
          ],
          Cuts=[]),
     dict(Name="LibraryTower", Owner="storage lead; part builder of the belt model migration",
