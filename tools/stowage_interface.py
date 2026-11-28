@@ -282,6 +282,18 @@ MinRouteSeparation = 50.0                # #276: motor and sensor routes at leas
 # drained at the box end only, to a PE terminal (USLKG 5) at the field rail's end by UL, never to 0V-S or the shield
 # bar; the U motor cable is shielded and drained at its driver; no 90 deg crossing; and the stretch where the routes
 # are under 42 mm apart is under 150 mm long (the generator measures it along the U motor cable's path: section 6).
+# Hand paths (storage lead, 2026-11-28): a 100 x 100 mm hand-and-forearm section (ASSUMED, not from a standard), from
+# above with the gantry parked clear and the towers off (a lift-out service step), clear of every fixed storage part
+# and of the towers' moving parts at any travel position (carriage B stays at x <= 153.5 and carriage C at y <= 318.7).
+# The front of the strip is not open: the towers' front drive zones leave only x 1..74 and x 236..258 free at the
+# front edge up to the 337 ceiling.
+AccessPaths = {
+    "P-ULM": ("box", 156.0, 256.0, 357.5, 457.5, 215.0, 500.0),
+}
+HandSection = 100.0
+# The box slides out forward along y with its left side panel's screw heads at strip x 258.525 (control box lead,
+# #276): every storage part stays at least 1 mm inside that line over the whole slide (checked).
+BoxSlideClear = 1.0
 CloseRouteStretch = dict(X=(80.0, 96.0), Y=(170.0, 176.0), Gap=6.0, MaxNearLength=150.0, NearGap=42.0,
                          Shield="beam cable shielded over the stretch; drain at the box end only, to a PE terminal "
                                 "(USLKG 5) at the field rail's end by UL; never to 0V-S or the shield bar")
@@ -478,10 +490,15 @@ LibColR = 80.0                           # riser center r 74 (LibRiserR), its 8 
 LibColXMax = 136.5                       # INTERFACE: between library stack zone A (x 134.0) and D's tube (x 138.0)
 CartColR = 58.5                          # tube r 58 (TubeBore 112 / 2 + TubeWall 2) + 0.5
 LowFloorTop = 97.0                       # both worm stages end at z 95.0 (Hz); 2 mm over them
-# Parking volumes for the pigtails' mated connectors (#276), inside the risers of the two cable routes
+# Connector parks for the pigtails' mated connectors (#276; storage lead, 2026-11-28). Every cable through UL and ULM
+# ends in a mated inline connector (lift-out rule); before the box slides out, the unplugged box-side ends go back
+# inside through their grommets. Mated sizes ASSUMED: GX12 about 20 across by 50 long, GX16-4 about 22 by 60.
+# P-ULM: the U and I worm motors' 2 mated GX16-4, lying along y side by side, on top of the ULM riser (which ends at
+# z 215) in the free pocket at the back right; reached from ABOVE through AccessPaths["P-ULM"].
+# P-UL (8 mated GX12) has no place with a hand path: see StowageInterface.md; its vertical parking in the UL riser
+# stays until the storage lead decides.
 CableParking = dict(
-    # 2 x GX16-4 (20 x 60 mated, ASSUMED) lying along y, one above the other; within 300 mm of ULM (y 393.2, z 184.3)
-    Motor=("box", 238.0, 257.525, 365.9, 430.0, 100.0, 215.0),
+    Motor=("box", 200.0, 257.525, 395.0, 457.5, 215.0, 245.0),
     # 3 x GX12 (16 x 50 mated, ASSUMED) standing along z, one above another; within 300 mm of UL (y 185.2, z 184.3)
     Sensor=("box", 240.0, 257.525, 146.0, 170.0, 60.0, 215.0),
 )
@@ -506,6 +523,11 @@ KeepIns = [
              # along the cartridge worm stage (inside CartridgeTower, to x 238); the parking volume is its top
              ("box", 238.0, 257.525, 365.9, 457.7875, 0.0, 215.0),
          ],
+         Cuts=[]),
+    dict(Name="MotorConnectorPark", Group="CableRoutes",
+         Owner="storage lead in the strip; control box electronics lead for the connectors (#276)",
+         Status="P-ULM; connector sizes ASSUMED",
+         Adds=[CableParking["Motor"]],
          Cuts=[]),
     dict(Name="SensorCableRoute", Group="CableRoutes",
          Owner="storage lead in the strip; control box electronics lead at the wall (#276)",

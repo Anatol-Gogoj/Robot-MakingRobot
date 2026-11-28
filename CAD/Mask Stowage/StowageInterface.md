@@ -352,12 +352,38 @@ from x 39 to 137, beside beam A's drop. The beam cable's shield runs over beam A
 Pins 57 and 58 are U's limit inputs. If `M119` or a U home shows a false trigger, this stretch is the first
 suspect.
 
-Parking volumes for the mated connectors, the upper parts of the two risers:
+### Connector parks and hand paths
 
-| Parking | Box | Holds | Farthest corner from its grommet |
-|---|---|---|---|
-| motor | x 238 to 257.525, y 365.9 to 430, z 100 to 215 | 2 x GX16-4 (20 x 60 mated, ASSUMED) | 95 mm from ULM |
-| sensor | x 240 to 257.525, y 146 to 170, z 60 to 215 | 3 x GX12 (16 x 50 mated, ASSUMED), one above another | 132 mm from UL |
+Every cable through UL and ULM ends in a mated inline connector, so that the box lifts out unplugged (#276). Before
+the box slides out, the unplugged box-side ends go back inside through their grommets (the control box lead's
+lift-out procedure). Mated sizes are ASSUMED: a GX12 is about 20 across by 50 long, a GX16-4 about 22 by 60. Each
+park needs a hand path with a 100 x 100 mm hand-and-forearm section (ASSUMED, not from a standard):
+
+- from the strip's open front; or
+- from above, with the gantry parked clear and the towers off (a lift-out service step).
+
+The strip's front is not open in practice. At the front edge, up to the 337 tower ceiling, the towers' front drive
+zones leave only x 1 to 74 and x 236 to 258 free (checks: the hand path probes). So both parks have to be reached
+from above.
+
+| Park | Holds | Box | Hand path (from above) | Gaps |
+|---|---|---|---|---|
+| P-ULM (`MotorConnectorPark`) | 2 mated GX16-4, the U and I worm motors, lying along y side by side | x 200 to 257.525, y 395 to 457.5, z 215 to 245, on top of the ULM riser | x 156 to 256, y 357.5 to 457.5, from z 500 down to 215 | farthest corner 109 mm from ULM; the hand path keeps 1.5 mm to `LibraryTower` and clears every belt-model part at every state (carriage B stays at x <= 153.5, carriage C at y <= 318.7) |
+| P-UL | 8 mated GX12: the three beams and the strip-side field cables | not placed | none fits | see below |
+
+P-UL has no place with a hand path:
+
+- **Near UL:** the only floor room is between C and D at the wall, 19.5 x 70 x 30 (x 238 to 257.5, y 120 to 190).
+  That holds one mated GX12, and no hand path reaches it from above between the two tubes.
+- **In the back-right pocket beside P-ULM:** reachable from above, but the UL pigtails would run about 575 to 620 mm,
+  and their riser would stand 4 to 10 mm from the motor cables over far more than #276's 150 mm.
+
+The storage lead decides. The last resort is a connector at the device end (the beam), with the cable pulled back
+along its route. Until then the sensor parking stays in the top of the UL riser (x 240 to 257.525, y 146 to 170, z
+60 to 215, 132 mm from UL), which no hand path reaches.
+
+The box slides out forward with its left panel's screw heads at strip x 258.525. Every strip keep-in ends by x
+257.525, 1 mm inside that line, and the belt model's parts end by x 254.0 (checked).
 
 ## Axes and pins
 

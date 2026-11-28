@@ -642,14 +642,29 @@ def Main():
                                                                                    bb.YMax - max(bb.YMin, ul["Y"] - SI.GrommetHole / 2)))
         if bb else "none")
     Line(txt + "  ok") if bb and bb.YMax - max(bb.YMin, ul["Y"] - SI.GrommetHole / 2) >= 11.0 else Fail(txt)
+    # hand paths to the connector parks: clear of every keep-in and payload but the park and route they serve
+    for pn, prim in SI.AccessPaths.items():
+        hp = PrimShape(prim)
+        hits = [(n, Shared(hp, solid[n])) for n in names if owner[n] != "CableRoutes" and Shared(hp, solid[n]) > Tol]
+        near = min(((Gap(hp, solid[n]), n) for n in names if owner[n] != "CableRoutes"), default=(float("nan"), "-"))
+        txt = "  hand path to %s (%.0f x %.0f from above, %s): nearest tower solid %s %.2f" % (
+            pn, SI.HandSection, SI.HandSection, BBText(hp.BoundBox), near[1], near[0])
+        Line(txt + "  ok") if not hits else Fail(txt + "  HITS " + ", ".join("%s %.0f" % h for h in hits))
+    # the box's slide path: every strip keep-in at least BoxSlideClear inside the left panel's screw-head line
+    line = SI.Frame["BoxLeft"] - SI.BoxSlideClear
+    worst = max((solid[n].BoundBox.XMax, n) for n in names if n not in onLid)
+    txt = "  box slide path: every strip keep-in ends by x %.3f (screw-head line %.3f less %.1f); the largest is %s at %.3f" % (
+        line, SI.Frame["BoxLeft"], SI.BoxSlideClear, worst[1], worst[0])
+    Line(txt + "  ok") if worst[0] <= line + 1e-6 else Fail(txt)
     for kind, entry in (("Motor", "ULM"), ("Sensor", "UL")):
         pk = SI.CableParking[kind]
         e = SI.CableEntries[entry]
         x0, x1, y0, y1, z0, z1 = pk[1:7]
         far = max(math.dist((SI.Frame["StripW"] - SI.Frame["PanelT"], e["Y"], e["Z"]), (x, y, z))
                   for x in (x0, x1) for y in (y0, y1) for z in (z0, z1))
-        inRoute = Shared(Box(*pk[1:7]), keep[kind + "CableRoute"]) >= Box(*pk[1:7]).Volume - Tol
-        txt = "  %s parking %s: farthest corner %.0f mm from %s's center (pigtail %.0f), inside its route %s" % (
+        home = keep["MotorConnectorPark"] if kind == "Motor" else keep[kind + "CableRoute"]
+        inRoute = Shared(Box(*pk[1:7]), home) >= Box(*pk[1:7]).Volume - Tol
+        txt = "  %s park %s: farthest corner %.0f mm from %s's center (pigtail %.0f), inside its keep-in %s" % (
             kind.lower(), BBText(Box(*pk[1:7]).BoundBox), far, entry, SI.Pigtail["Length"], inRoute)
         Line(txt + "  ok") if far <= SI.Pigtail["Length"] and inRoute else Fail(txt)
     st = SI.PrepTowerStand
@@ -796,6 +811,18 @@ def Main():
             Warn("  %s and %s, reference parts of the merged #272 model, collide: %.1f mm^3 shared" % (a_, b_, v))
     Line("  %d part states checked (13 per tower and the two at the library state rule's limit); %d head checks skipped at library states the state rule excludes (pad K above "
          "%.3f while the head is at K)" % (len(items), skipped, padLimit))
+    slideLine = SI.Frame["BoxLeft"] - SI.BoxSlideClear
+    xmaxPart = max((it.Shape.BoundBox.XMax, it.Name) for it, _, _ in items)
+    txt = "  box slide path: the belt model's parts end by x %.2f (%s), against %.3f" % (xmaxPart[0], xmaxPart[1], slideLine)
+    Line(txt + "  ok") if xmaxPart[0] <= slideLine + 1e-6 else Fail(txt)
+    handHits = set()
+    for pn, prim in SI.AccessPaths.items():
+        hp = PrimShape(prim)
+        for it, state, _ in items:
+            if it.Role != "zone" and Shared(hp, it.Shape) > Tol:
+                handHits.add("%s: %s (%s)" % (pn, it.Name, state))
+    txt = "  hand paths against every belt-model part at every state"
+    Line(txt + "  ok, none") if not handHits else Fail(txt + ": " + "; ".join(sorted(handHits)[:10]))
     if outside:
         for n in sorted(outside):
             v, state, own, bb = outside[n]

@@ -20,7 +20,7 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   pitches PROVISIONAL until #247 reports: bare mask 5.1336, cartridge 4.7620, combo 5.4620, WARNING
 
 2. Keep-ins and payload zones of different owners against each other (shared volume > 1e-03 mm^3)
-  ok, no overlaps among 13 solids
+  ok, no overlaps among 14 solids
   LibraryTower: its cuts (MotorCableRoute, SensorCableRoute) remove 987 of 12438703 mm^3, so it touches what cut it (gap 0.00 below)
   CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, LibraryTower) remove 209640 of 10082838 mm^3, so it touches what cut it (gap 0.00 below)
   closest pairs (gap, mm):
@@ -39,6 +39,7 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
 
 3. Every keep-in and payload zone inside the strip (x 1.0..257.525, y 1.0..457.787, z >= 0) or on the box lid (x 266.7..609.6, y 3.175..460.175, z >= 282.575)
   MotorCableRoute  x 1.00..257.52 y 157.50..457.79 z 0.00..215.00  in the strip
+  MotorConnectorPark x 200.00..257.52 y 395.00..457.50 z 215.00..245.00  in the strip
   SensorCableRoute x 80.00..257.52 y 1.00..300.00 z 0.00..215.00  in the strip
   LibraryTower     x 1.00..196.00 y 1.00..419.00 z 0.00..337.00  in the strip
   LibraryPadRise   x 1.00..136.50 y 23.69..363.69 z 337.00..344.00  in the strip
@@ -112,8 +113,10 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   MotorCableRoute against D's column (r 58.5, z 140 up, uncut): gap 43.38  ok
   SensorCableRoute against D's column (r 58.5, z 140 up, uncut): gap 9.86  ok
   sensor route at UL's hole (y 160.2..210.2, z 159.3..209.3): it reaches y 160.2..182.2, 22.0 mm of the hole's width  ok
-  motor parking x 238.00..257.52 y 365.90..430.00 z 100.00..215.00: farthest corner 95 mm from ULM's center (pigtail 300), inside its route True  ok
-  sensor parking x 240.00..257.52 y 146.00..170.00 z 60.00..215.00: farthest corner 132 mm from UL's center (pigtail 300), inside its route True  ok
+  hand path to P-ULM (100 x 100 from above, x 156.00..256.00 y 357.50..457.50 z 215.00..500.00): nearest tower solid LibraryTower 1.50  ok
+  box slide path: every strip keep-in ends by x 257.525 (screw-head line 258.525 less 1.0); the largest is SensorCableRoute at 257.525  ok
+  motor park x 200.00..257.52 y 395.00..457.50 z 215.00..245.00: farthest corner 109 mm from ULM's center (pigtail 300), inside its keep-in True  ok
+  sensor park x 240.00..257.52 y 146.00..170.00 z 60.00..215.00: farthest corner 132 mm from UL's center (pigtail 300), inside its keep-in True  ok
   tower stand mass, solid PETG upper bound: 224 g (foot 73, post 2, seat 90 cm^3; G90 ring 16 g); armed mask 46 g (printed parts as PETG, balls, magnets and plate as steel); 0.27 kg static per tower
   tower design load: normal 3 N down; fault 1530 N down, PROVISIONAL (3 N m, eta 0.4, 5 mm lead); 980 N at 1.9 N m; 1900 to 2450 N for a multi-start trapezoidal screw and about 3400 N for a ball screw at 3 N m; up: the latch-magnet pull only (#226): a flat seat cannot be hooked; path: down through the foot onto the top panel over the member's 20 mm top face; the thumb screws carry none of it; #276: the 2040 carries 1530 N at about 68 MPa; limit loads 2480 N at yield and 1650 N with a 1.5 factor (A6063-T5), 4620 and 3080 N (A6N01-T5); lateral: about 100 N per thumb screw before the tower slides along the slot (UNMEASURED)
   open owner measurements for the tower fault load: Z motor's nameplate holding torque; Z driver current; Z screw's type, diameter and starts, WARNING
@@ -148,6 +151,8 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
 8. Today's tools/build_belt_elevator.py (v20261128-A) against the keep-ins and the head (13 states per tower)
   CageRingA and TubeD, reference parts of the merged #272 model, collide: 56.3 mm^3 shared, WARNING
   423 part states checked (13 per tower and the two at the library state rule's limit); 44 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
+  box slide path: the belt model's parts end by x 254.00 (TubeD), against 257.525  ok
+  hand paths against every belt-model part at every state  ok, none
   CageRingA                1289.76 mm^3 outside LibraryTower (ref), x -4.50..139.50 y 76.09..131.29 z 332.50..337.00, WARNING
   CageRingB                1289.76 mm^3 outside LibraryTower (ref), x -4.50..139.50 y 256.09..311.29 z 332.50..337.00, WARNING
   no part meets the head's swept volume (the inner work volume at its own tower excepted)
