@@ -102,6 +102,67 @@ odrivetool restore-config ~/odrive-backup-YYYYMMDD.json
 |---|---|---|
 | motor thermistor `enabled` | **`False`** (was `True`) | See below. |
 
+### Index search, DC bus, regen and watchdog (issue #201): not read yet
+
+These properties were added to `M754` in issue #201. Their values come from the next `M754` bench
+read; until then every cell is empty. Paths and units are from the ODrive 0.6.11 API reference.
+
+**Index search speed.** `ENCODER_INDEX_SEARCH` turns the motor open loop with
+`axis0.config.calibration_lockin`, which the API reference describes as the "open-loop lock-in
+parameters used for encoder offset calibration, hall calibration, and index search". `vel` is in
+electrical rev/s, so the chuck turns at `|vel| * 60 / 7` RPM with the D5312s's 7 pole pairs. The
+sign sets the direction. If `axis0.config.index_search_at_target_vel_only` is False, the search
+ends at the first index pulse, within one turn, so the chuck may not reach `vel` at all. If it is
+True, the name says index pulses count only once `vel` is reached (the API description was not
+checked), so the chuck reaches `vel` and can turn more than one turn. Either way `|vel|` is the top
+speed. ADR-0017 allows index searches with the lid open only if they stay below about
+120 RPM, which is `|vel|` below 14 erev/s.
+
+| Property | Value | Units | Notes |
+|---|---|---|---|
+| `axis0.config.calibration_lockin.vel` | | erev/s | Chuck RPM = \|vel\| x 60 / 7. |
+| `axis0.config.calibration_lockin.accel` | | erev/s^2 | |
+| `axis0.config.calibration_lockin.current` | | A | |
+| `axis0.config.calibration_lockin.ramp_time` | | units not documented | Documented as "UNUSED". |
+| `axis0.config.calibration_lockin.ramp_distance` | | units not documented | Documented as "UNUSED". |
+| `axis0.config.index_search_at_target_vel_only` | | bool | |
+| Measured index search speed (chuck mark, stopwatch or video) | | RPM | Bench step b of #201. |
+
+**DC bus and regen.** `M750` brakes actively in its ramp-down (default 5000 RPM to 0 in 1 s), the
+ODrive shares the 24 V supply with the stepper drivers and the DIN converters, and no brake
+resistor is known to be fitted. The API reference gives two trips for `DC_BUS_OVER_REGEN_CURRENT`:
+at board level when `ibus` is more negative than `config.dc_max_negative_current` (documented
+default "a conservative value of 10mA"), and at motor level when the axis's bus current is more
+negative than `axis0.config.I_bus_hard_min`. ODrive's hardware-config guide says a supply diode
+should only be used together with brake resistor control.
+
+| Property | Value | Units | Notes |
+|---|---|---|---|
+| `config.dc_max_positive_current` | | A | Max current the supply can source. |
+| `config.dc_max_negative_current` | | A | Max current the supply can sink. |
+| `config.max_regen_current` | | A | Bus current allowed back to the supply before the brake resistor shunts. |
+| `config.dc_bus_overvoltage_trip_level` | | V | |
+| `config.dc_bus_undervoltage_trip_level` | | V | |
+| `config.brake_resistor0.enable` | | bool | |
+| `config.brake_resistor0.resistance` | | ohm | |
+| `axis0.config.I_bus_hard_min` | | A | Motor-level regen trip. |
+| `axis0.config.I_bus_hard_max` | | A | |
+| `axis0.config.motor.current_soft_max` | | A | Caps the braking current. |
+| `vbus_voltage` | | V | Snapshot at rest. |
+| `ibus` | | A | Snapshot at rest; a peak needs a clamp meter or a scope. |
+| Peak bus voltage at the ODrive DC terminals, `M750 S5000 D10 A5 C1 H0` | | V | Bench step c of #201. |
+| Peak bus voltage at the 24 V PSU output terminals, same run | | V | Bench step c of #201. |
+| PSU dropped out during the ramp-down? | | yes / no | |
+| `axis0.active_errors` / `axis0.disarm_reason` after the run | | raw | From the `M754` after the run. |
+| 24 V PSU nameplate: make, model, rating, OVP | | | |
+
+**Watchdog** (for issue #81).
+
+| Property | Value | Units | Notes |
+|---|---|---|---|
+| `axis0.config.enable_watchdog` | | bool | |
+| `axis0.config.watchdog_timeout` | | s | |
+
 ---
 
 ## The thermistor change, and why
@@ -153,7 +214,7 @@ contradiction, and why the old `>1 turn` guard rejected a perfectly healthy mach
 
 ## What is NOT captured here
 
-Everything not listed above — motor calibration values, current limits, velocity limits, CAN
+Everything not listed above — motor calibration values, most current limits, velocity limits, CAN
 settings, GPIO modes other than 10, controller gains. Those were never read, so their values are
 unknown and this file cannot restore them.
 
@@ -186,7 +247,9 @@ M754
 ```
 
 `M754` covers the load-bearing subset and needs neither the ODrive's USB port nor a second tool. It
-was written because that USB link failed hard (#68) while the UART stayed healthy.
+was written because that USB link failed hard (#68) while the UART stayed healthy. Since issue #201
+it also reads the index search lock-in, the DC bus and regen limits, the last fault and the axis
+watchdog, one `echo:SPIN CFG: <property> = <raw reply>` line each.
 
 ---
 

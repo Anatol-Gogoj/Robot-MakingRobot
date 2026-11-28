@@ -629,9 +629,9 @@ Boots the ODrive if needed (`M751_M752.cpp:25-31`), then `doSetHome()` (`spincoa
 
 `M753.cpp` — **untouched by the entire PR stack.** Sends `r vbus_voltage\n` on Serial2 and dumps every byte for up to 2000 ms, printing `DIAG:` lines only. It uses raw `SPINCOATER_SERIAL` directly, does **not** go through the strict parsers, and emits no `STATE:`/`OK:`/`ERR:` tokens — so neither UI's spincoater panel reacts to it beyond logging. It calls `Spincoater::init()` only; it never boots, never touches the datum, never moves the chuck. **This makes it the correct first command on a cold bench.**
 
-##### M754 — encoder configuration dump (read-only)
+##### M754 — ODrive configuration dump (read-only)
 
-Merged with PR #70. Reads the ODrive properties that decide whether the encoder is index-referenced for *position* and prints them in one block of `echo:SPIN CFG:` lines (`M754.cpp`). It exists because the ODrive's native USB link failed on 2026-08-13 (`error -71`) while the Serial2 link stayed healthy, so run-sheet Task 2 — and with it issue #46 — can be answered over UART. It is read-only: it moves nothing and writes no datum. Neither UI parses `CFG:`; read the console.
+Merged with PR #70. Reads a fixed list of ODrive properties and prints them in one block, one `echo:SPIN CFG: <property> = <raw reply>` line each (`M754.cpp`). The list covers the encoder reference (whether the encoder is index-referenced for *position*), and since issue #201 also the index search lock-in (`axis0.config.calibration_lockin.*`; `vel` is in erev/s, so the chuck turns at `|vel| * 60 / 7` RPM, which is what ADR-0017's 120 RPM rule needs), the DC bus and regen limits (`config.dc_max_negative_current`, `config.max_regen_current`, the bus trip levels, `config.brake_resistor0.*`, `axis0.config.I_bus_hard_min`/`_max`, `axis0.config.motor.current_soft_max`, `vbus_voltage`, `ibus`), the last fault (`axis0.active_errors`, `axis0.disarm_reason`, never cleared) and the axis watchdog (`axis0.config.enable_watchdog`, `watchdog_timeout`, for #81). Lines starting `---` are section headings. Each query can wait 500 ms; on a healthy link the dump takes well under a second, and if the three firmware-version reads all go unanswered it stops there (1.5 s on a dead link); an intermittent link can cost up to 500 ms per property, about 18 s for all 37. It exists because the ODrive's native USB link failed on 2026-08-13 (`error -71`) while the Serial2 link stayed healthy, so run-sheet Task 2 — and with it issue #46 — can be answered over UART. It is read-only: it moves nothing, writes no datum and sends only `r` queries (`docs/adr/0004`). Neither UI parses `CFG:`; read the console. The values are recorded in `ODRIVE_CONFIG.md`.
 
 #### `reportFault()` output shape
 
@@ -917,7 +917,7 @@ Both UIs carry functionally equivalent — not byte-identical — spincoater par
 | M750.cpp | `Marlin/src/gcode/control/` | Spincoater spin cycle handler |
 | M751_M752.cpp | `Marlin/src/gcode/control/` | Spincoater datum set + index home |
 | M753.cpp | `Marlin/src/gcode/control/` | ODrive UART diagnostic (Serial2 probe) |
-| M754.cpp | `Marlin/src/gcode/control/` | ODrive encoder configuration dump over UART, read-only (`echo:SPIN CFG:` lines) — answers run-sheet Task 2 / issue #46 without the ODrive USB link |
+| M754.cpp | `Marlin/src/gcode/control/` | ODrive configuration dump over UART, read-only (`echo:SPIN CFG:` lines): the encoder reference (run-sheet Task 2 / issue #46 without the ODrive USB link), the index search lock-in, the DC bus and regen limits, the last fault and the axis watchdog (issue #201) |
 | spincoater.h | `Marlin/src/feature/` | ODrive raw ASCII communication namespace |
 | spincoater.cpp | `Marlin/src/feature/` | ODrive Serial2 communication implementation |
 | gcode.cpp | `Marlin/src/gcode/` | M-code dispatch (M750–M754 cases added, `:972-976`) |
