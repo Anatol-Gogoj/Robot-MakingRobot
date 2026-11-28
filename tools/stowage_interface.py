@@ -371,7 +371,7 @@ OperatingRules = [
     "tower slides along the lid member's slot above about 100 N per thumb screw, UNMEASURED).",
     "Every pick and place (bare masks, armed masks and cartridges) in the seated ring state only, until the pad "
     "conflicts are settled (storage lead, 2026-11-28; head lead and the Gripper-B designer). Seated means the head stops at ring contact: P = W - 3.8. Raised, the pad "
-    "presses a mask's stencil 0.94 mm, and even with either pad fix it presses the filter 1.52 mm.",
+    "presses a mask's stencil 0.94 mm, and even with the bore fix (#281) it presses the filter 1.52 mm.",
     "While the head works at library column K, pad K is at or below S0 - BarePitch (state rule 1).",
     "While the head is over a payload zone, the payload's top is at or below the zone's top (state rule 2).",
     "While the connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352 (its hand path "
@@ -382,6 +382,9 @@ OperatingRules = [
     "If M119 or a U home shows a false trigger on pins 57 or 58 (U's limit inputs), the stretch where the U motor "
     "cable runs beside the library beam cable is the first suspect (#276).",
 ]
+# The cartridge body's bore against the pad: the bore must be at least the pad's r 40 plus 0.5. The owner's fix
+# (2026-11-28) is a bore of r 41 (SleeveID 82), issue #281, after this interface merges; the pad stays at r 40.
+PadBore = dict(PadR=40.0, MinR=40.5, FixR=41.0, FixIssue=281)
 # Interface conflicts, open with the head lead (#274) and the Gripper-B designer:
 PadConflicts = [
     dict(What="bare mask picks in the raised ring state: the pad hangs 0.44 under the mask's bottom and presses its "
@@ -390,10 +393,15 @@ PadConflicts = [
     dict(What="the pad (r 40) is wider than the cartridge body's bore (r 39.0, build_filter_cartridge.py SleeveID 78.0, "
               "'proven bore'): at every cartridge and armed-mask pose the pad lands on the body's rim (0.762 under the "
               "ring face, compressing 3.04 seated, 5.14 raised) and, raised, reaches the filter",
-         Fixes="a pad of r 38 or less (Gripper-B's pad: the Gripper-B designer's model and #274's head interface), or a body bore of "
-               "r 40.5 or more (SleeveID 81 in tools/build_filter_cartridge.py, which also leaves the proven "
-               "FilterSandwich_v20260909 bore)"),
-    dict(What="with either fix of the conflict above (pad r 38 or bore r 40.5), the raised pad passes the bore and "
+         Fixes="closes with #281: bore r 41 (SleeveID 82 in tools/build_filter_cartridge.py), 1 mm radial clearance "
+               "to the pad, which stays at r 40 (owner, 2026-11-28). The minimum is r 40.5 (PadBore). It leaves the "
+               "proven FilterSandwich_v20260909 bore of 78. #281 must also move the body's roof notches "
+               "(RoofNotchR 40.0..44.2, which the r 41 bore cuts; build_filter_cartridge.py requires 0.8 of wall to "
+               "the bore and 1.0 to the plate ID r 46, so they fit only from r 41.8 to about r 44.46). The 1 mm "
+               "clearance is under HeadMargin 2, and the head's XY position is UNMEASURED",
+         Interim="until #281 lands, a seated cartridge or armed-mask pick still lands the pad 3.04 mm on the body's "
+                 "rim; this interface does not rule on whether that is acceptable (open with the storage lead)"),
+    dict(What="with the bore fix above (r 41, #281), the raised pad passes the bore and "
               "presses the filter 1.52 mm at every cartridge and armed-mask pose; seated it clears the filter by 0.58",
          Interim="seated-only cartridge and armed-mask picks, as for bare masks (OperatingRules)"),
 ]
@@ -445,16 +453,27 @@ HeadSteps = [
     ("Top", 60.1, 67.2, 117.2, "outer", "pad"),
 ]
 # How the checks place the ring: (lowest, highest) ring face above P. "Seated" and "Raised" are the two states, each
-# held through a pick. "Union" is #278's union of both, the gate: in the head's frame the ring-borne parts take every
+# held through a pick. "Union" is #278's union of both, which section 4 passes or fails as the ring-floor union (offline): in the
+# head's frame the ring-borne parts take every
 # height either state gives them (pad P..P+5.9, balls P+2.3..5.9, legs P+3.8..27.8), with P at its lowest at a work
 # pose (W - 5.9), and the ring-borne parts floored at W (RingFloorRule). That is what section 4 passes or fails;
 # the two states and the literal union (no floor) are reported as information.
 HeadModes = dict(Seated=(3.8, 3.8), Raised=(5.9, 5.9), Union=(3.8, 5.9))
-HeadGate = "Union"
+HeadPassFail = "Union"     # the ring-floor union (offline); not the firmware move gate (MoveGateNote)
 # Ring floor (storage lead, 2026-11-28): at a work pose the ring rests on the worked item, so its face cannot go
 # below the work face W. Every ring-borne part (balls, legs) takes R = max(P + 3.8, W) seated and max(P + 5.9, W)
-# raised, over the worked item only. On approaches and transits nothing supports the ring, and the union holds
+# raised, over the worked item only. Only where an item rests under the ring at W: at the D eject the held cartridge
+# hangs in air (DEject is 15.5 over the landing), so nothing lifts the ring there and the union holds, the carried
+# cartridge riding on the ring. On approaches and transits nothing supports the ring either, and the union holds
 # unchanged; head-fixed parts (pad, body, carriages, mast) take the union everywhere.
+RingFloorAt = ("A", "B", "C", "T1", "T2")
+# The firmware move gate (#274) checks only its own obstacle zones and does not model the storage stacks: they are
+# pick targets, and the pick program owns their approach. #278's 86 cases show the move gate leaves every storage
+# pose open. No margin in section 4 is a move gate number; each is a pick-program clearance checked offline here.
+MoveGateNote = ("the firmware move gate (#274) checks only its own obstacle zones and does not model the storage "
+                "stacks, which are pick targets whose approach the pick program owns; #278's 86 cases show it leaves "
+                "every storage pose open, so these margins are pick-program clearances checked offline, not move gate "
+                "numbers")
 RingFloorRule = "R = max(P + ring offset, W) for ring-borne parts over the worked item; the item carries the ring"
 # Leg sectors, information only and in no check (#274, #278): three legs at 60, 180 and 300 deg, about +-8 deg wide,
 # reach r 74.2; elsewhere at that height the ring reaches r 65.3. The head's rotation against machine +X is not

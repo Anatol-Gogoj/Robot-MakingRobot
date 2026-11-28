@@ -101,7 +101,7 @@ the head's reach band, so a pick can slide 10 mm either way (latch test, issue 2
 | C tube rim | 344.238 | one pitch and 1 mm under the pick |
 | D eject face | 355.0 | #233 |
 | D landing top and tube rim | 339.5 | #272 lane cart-d |
-| Released cartridge's bottom over D | 350.238; it falls 10.74, 15.5 from the eject face | #272 |
+| Released cartridge's bottom over D | 350.238; it falls 15.5 to 334.738, and clears the landed cartridge's top (339.5) by 10.74 | #272 |
 | Tower seat | 302.575 (20 above the top panel at 282.575) | `build_mask_stowage.py` |
 | Tower pick face | 308.037, bare or armed | `build_mask_stowage.py` |
 | Library pads | 179.726 to 344.0; pad A + pad B = 523.726 | L-E |
@@ -159,30 +159,40 @@ from the designer's assembly model, published with the designer's OK (2026-11-28
 
 How the checks place the ring (section 4):
 
-- The gate is #278's union of both ring states. Head-fixed parts (pad, body, carriages, mast) take it everywhere:
-  the pad P to P + 5.9, with P at its lowest at a work pose, W - 5.9.
-- Ring floor: at a work pose the ring rests on the worked item, so its face cannot go below the work face W. The
-  item carries the ring. Every ring-borne part (balls, legs) takes R = max(P + 3.8, W) seated and
-  R = max(P + 5.9, W) raised, over the worked item only. At P = W - 5.9 a seated ring would sit at W - 2.1,
+- The check that passes or fails is the ring-floor union (offline): #278's union of both ring states, with the
+  ring floor below. Head-fixed parts (pad, body, carriages, mast) take the union everywhere: the pad P to P + 5.9,
+  with P at its lowest at a work pose, W - 5.9.
+- Ring floor: at a work pose over A, B, C, T1 or T2 the ring rests on the worked item, so its face cannot go below
+  the work face W. The item carries the ring. Every ring-borne part (balls, legs) takes R = max(P + 3.8, W) seated
+  and R = max(P + 5.9, W) raised, over the worked item only. At P = W - 5.9 a seated ring would sit at W - 2.1,
   inside the item, so the item lifts it to W.
+- At the D eject the held cartridge hangs in air, 15.5 over the landing, so nothing lifts the ring: the union holds
+  there, and the carried cartridge rides on the ring.
 - On approaches and transits nothing supports the ring, and the union holds unchanged: R from P + 3.8 to P + 5.9.
 - The seated and raised states, and #278's literal union with no floor, are reported as information.
+- The firmware move gate (#274) checks only its own obstacle zones and does not model the storage stacks: they are
+  pick targets, and the pick program owns their approach. #278's 86 cases show the move gate leaves every storage
+  pose open. Neither the 1.34 mm literal-union ball hit at C nor the 0.44 crossing-plane margin is a move gate
+  number; both are pick-program clearances, checked offline here.
 
-Margins (head grown by 2 mm, so each is on top of the 2 mm), seated / raised / gate / literal union:
+Margins (head grown by 2 mm, so each is on top of the 2 mm), seated / raised / ring-floor union (offline) / literal
+union:
 
-| Volume | Seated | Raised | Gate | Literal union |
+| Volume | Seated | Raised | Ring-floor union (offline) | Literal union |
 |---|---|---|---|---|
 | Work, outer, C | 2.26 | 2.26 | 2.26 | 0.16 |
 | Work, outer, A | 2.33 | 2.33 | 2.33 | 0.23 |
 | Work, outer, B | 5.33 | 5.33 | 5.33 | 3.23 |
-| Work, outer, D | 3.00 | 3.00 | 3.00 | 0.90 |
+| Work, outer, D | 3.00 | 3.00 | 0.90 (no floor at D) | 0.90 |
 | Work, outer, T1 | 1.61 | 1.61 | 1.61 | 1.36 |
 | Work, outer, T2 | 0.80 | 0.80 | 0.80 | 0.80 |
 | Crossing plane | 0.44 | 1.61 | 0.44 | 0.44 |
 | Work, inner, C (balls, outside C's column) | 0.76 | 0.76 | 0.76 | hits `CartridgeTower` (1.34 into it) |
 
-- The gate's tightest margin is 0.44 on the crossing plane, against `Payload_C`. Then 0.76 for C's balls (grown bottom
-  346.5 over the keep-in's 345.738), 0.80 at T2 and 1.61 at T1.
+- The ring-floor union's tightest margin is 0.44 on the crossing plane, against `Payload_C`. Then 0.76 for C's balls
+  (grown bottom 346.5 over the keep-in's 345.738), 0.80 at T2, 0.90 at D (against `Payload_C`) and 1.61 at T1.
+- The inner volumes are measured to their own owner's keep-in outside their column only, against that keep-in with
+  the column cut away; the checks confirm that the cut adds up.
 - The literal union passes the legs 2.1 under the ring face over the worked item. That gives 0.16 at C and 0.23 at
   A, and it puts C's balls into `CartridgeTower`.
 - Keep-in allowances behind the margins at C and A. Both keep-ins are kept as they are:
@@ -190,8 +200,8 @@ Margins (head grown by 2 mm, so each is on top of the 2 mm), seated / raised / g
     the real pad arm C at its highest (345.238). Measured to the pad arm, C's margins are 0.5 larger
     (2.76 seated, as #274 gives).
   - At A the limit is D's column in `CartridgeTower`, top 340.0 (DLandTop + 0.5), 0.5 above D's real tube rim
-    (339.5). #274 measures A against A's own pad arm (338.866), which gives 3.46. Against D's real rim the gate
-    margin would be 2.83.
+    (339.5). #274 measures A against A's own pad arm (338.866), which gives 3.46. Against D's real rim the
+    ring-floor union's margin would be 2.83.
 
 Finer measured profile (#274), **informative, not checked**. The checks use the tiers above only.
 
@@ -228,6 +238,8 @@ The pad (r 40) against what lies under it, at every pose, in both ring states:
 - In the raised state the pad hangs 0.44 under a mask's bottom. It presses the stencil (0.5 thick at its rim)
   0.94 mm at every mask pick, and reaches the filter and the CNT film of a cartridge.
 - In the seated state it clears a bare mask's stencil by 1.16.
+- At D the held cartridge hangs in air, so nothing lifts the ring: the seated row applies unless the coupling
+  holds the ring raised.
 - The last item changes nothing. The library pad is a ring (r 47 to 58), outside the pad's r 40, so the pad never
   reaches it. At C the pad lands on the cartridge body before it reaches pad C. At D the landing is 9.6 below the
   held cartridge.
@@ -238,14 +250,20 @@ The pad (r 40) against what lies under it, at every pose, in both ring states:
 
 1. Bare mask picks in the raised state press the stencil 0.94 mm.
 2. The pad (r 40) against the cartridge bore (r 39.0) puts the pad on the body's rim and, raised, onto the filter.
-   The two fixes:
-   - a pad of r 38 or less: Gripper-B's pad, in the Gripper-B designer's model and #274's head interface;
-   - a body bore of r 40.5 or more: `SleeveID` 81 in `tools/build_filter_cartridge.py`, which also leaves the
-     proven FilterSandwich_v20260909 bore of 78.
-3. With either fix, the pad passes the bore. Raised, it then presses the filter 1.52 mm at every cartridge and
-   armed-mask pose; seated, it clears the filter by 0.58.
+   It closes with #281: bore r 41 (`SleeveID` 82 in `tools/build_filter_cartridge.py`), 1 mm radial clearance to
+   the pad, which stays at r 40 (owner, 2026-11-28). It leaves the proven FilterSandwich_v20260909 bore of 78. The
+   checks hold the bore to a minimum of r 40.5 (pad r 40 + 0.5); until #281 lands, the bore r 39.0 is a known
+   warning.
+   - #281 must also move the body's roof notches. `RoofNotchR` is 40.0 to 44.2, and the r 41 bore cuts them.
+     `build_filter_cartridge.py` asks for 0.8 of wall to the bore and 1.0 to the plate's ID (r 46), so the notches
+     fit only from r 41.8 to about r 44.46.
+   - The 1 mm clearance is under the interface's HeadMargin of 2, and the head's XY position is UNMEASURED.
+   - Until #281 lands, a seated cartridge or armed-mask pick still lands the pad 3.04 mm on the body's rim. This
+     interface does not rule on whether that is acceptable (open with the storage lead).
+3. With the bore at r 41, the pad passes the bore. Raised, it then presses the filter 1.52 mm at every cartridge
+   and armed-mask pose; seated, it clears the filter by 0.58. This one stays open.
 
-Interim operating rule, for all three: every pick and place, bare masks, armed masks and cartridges, in the seated
+Interim operating rule, for 1 and 3: every pick and place, bare masks, armed masks and cartridges, in the seated
 state only. Seated means the head stops at ring contact: P = W - 3.8.
 
 Rejected: a central relief in the tower seat (r 42, 1.94 deep). At a tower the raised pad bottom is 0.44 below the

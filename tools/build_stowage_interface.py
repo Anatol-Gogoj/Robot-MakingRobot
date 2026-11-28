@@ -194,11 +194,15 @@ def Strip3(pieces):
     return [(pc, z0, z1) for pc, z0, z1, _ in pieces]
 
 
+LABEL = "ring-floor union (offline)"   # section 4's pass/fail head check; not the firmware move gate
+
+
 def HeadVolumes(mode, ringFloor=True):
     """{name: solid} of the head's swept volume in one ring mode (SI.HeadModes), in parts the checks treat
     differently. A mode gives the lowest and highest ring face above the pad bottom, (lo, hi). At a work pose the
     pad bottom is W - hi. With ringFloor (the interface's rule, SI.RingFloorRule) the ring face R of every
-    ring-borne part is max(P + lo, W) over the worked item, because the item carries the ring; without it (#278's
+    ring-borne part is max(P + lo, W) over the worked item, where one rests under the ring (SI.RingFloorAt), because
+    the item carries the ring; without it (#278's
     literal union, information) the ring-borne parts reach W - hi + lo. Head-fixed parts take the mode as given. The
     carried item rests on its stack at W. On the crossing plane the pad bottom is at PadForRing(360, Raised) or higher
     in every mode, nothing supports the ring there, and it runs from lo to hi above the pad bottom."""
@@ -211,18 +215,22 @@ def HeadVolumes(mode, ringFloor=True):
         path = [(x, y - SI.SlideY), (x, y + SI.SlideY)] if SI.SlideAt[k] else [(x, y)]
         w = wp["Face"]
         padLow = w - hi
-        # R = max(P + lo, W) on the way down to W and up again: the lowest ring face over the sweep is W
-        ringLow, ringHigh = (max(padLow + lo, w) if ringFloor else padLow + lo), padCross + hi
+        # R = max(P + lo, W) on the way down to W and up again, where an item rests under the ring
+        # (SI.RingFloorAt): the lowest ring face over the sweep is W, and the carried item rests on its stack there
+        floored = ringFloor and k in SI.RingFloorAt
+        ringLow, ringHigh = (max(padLow + lo, w) if floored else padLow + lo), padCross + hi
         worked = "cartridge" if k in ("C", "D") else "mask"
         outer = Sweep(Strip3(HeadPieces("outer", "pad", hi)), path, padLow, padCross) + [Mast(path, padLow)]
         outer += Sweep(Strip3(HeadPieces("outer", "ring", hi)), path, ringLow, ringHigh)
         # the compliant pad ends at the worked item's bottom, where it presses (section 5 reports the contact)
         inner = Sweep(Strip3(HeadPieces("inner", "pad", hi)), path, padLow, padCross, floor=w - ItemPitch(worked))
         inner += Sweep(Strip3(HeadPieces("inner", "ring", hi)), path, ringLow, ringHigh)
-        inner += Sweep(CarryPieces(wp["Carry"], growDown=False), path, w, ringHigh)
+        # the carried item rides on the ring; where the ring is floored it rests on its stack at W
+        inner += Sweep(CarryPieces(wp["Carry"], growDown=not floored), path, w if floored else ringLow, ringHigh)
         if k == "D":
-            # the released cartridge falls from DRelease to the landing, inside D's bore
-            inner.append(Cyl(x, y, SI.Item["PlateR"] + Grow, SI.Faces["DLandTop"] - Grow, SI.Faces["DRelease"]))
+            # the released cartridge falls inside D's bore, from its release (bottom DRelease, top DEject) to the
+            # landing (bottom DPadMax, top DLandTop)
+            inner.append(Cyl(x, y, SI.Item["PlateR"] + Grow, SI.Travel["DPadMax"] - Grow, SI.Faces["DEject"]))
         vols["HeadWorkOuter_" + k] = FuseAll(outer)
         vols["HeadWorkInner_" + k] = FuseAll(inner)
     # crossing plane: the head axis anywhere over the strip's reach band, the pad at padCross or higher, the ring
@@ -231,8 +239,8 @@ def HeadVolumes(mode, ringFloor=True):
     path = [(c["XMin"], SI.Machine["ReachFront"]), (c["XMax"], SI.Machine["ReachFront"]),
             (c["XMax"], SI.Machine["ReachBack"]), (c["XMin"], SI.Machine["ReachBack"])]
     padTop = SI.HeadDatum["PadBottomAtZ0"]
-    pieces = Sweep(Strip3(HeadPieces("outer", "pad", hi) + HeadPieces("inner", "pad", hi)), path, padCross, padTop,
-                   floor=padCross + lo - SI.Item["ComboPitch"])
+    # the pad is not trimmed to a carried mask: empty moves cross here too
+    pieces = Sweep(Strip3(HeadPieces("outer", "pad", hi) + HeadPieces("inner", "pad", hi)), path, padCross, padTop)
     pieces += Sweep(Strip3(HeadPieces("inner", "ring", hi) + HeadPieces("outer", "ring", hi)) +
                     CarryPieces("combo", True), path, padCross + lo, padTop + hi)
     vols["HeadCross"] = FuseAll(pieces + [Mast(path, padCross)])
@@ -357,8 +365,8 @@ def Main():
     keep, cutVol = KeepInSolids()
     pay = {k: PayloadSolid(k) for k in SI.PayloadZones}
     heads = {mode: HeadVolumes(mode) for mode in SI.HeadModes}
-    heads["UnionLiteral"] = HeadVolumes(SI.HeadGate, ringFloor=False)
-    head = heads[SI.HeadGate]
+    heads["UnionLiteral"] = HeadVolumes(SI.HeadPassFail, ringFloor=False)
+    head = heads[SI.HeadPassFail]
     ownerOf = {k: SI.PayloadZones[k]["Owner"] for k in pay}
 
     # ---- 2. keep-ins and payload zones against each other
@@ -437,39 +445,51 @@ def Main():
             hs = hv[hn]
             k = hn.split("_")[1] if "_" in hn else None
             hits, near = [], (1e9, "")
+            outside = None
+            if k is not None and hn.startswith("HeadWorkInner"):
+                outside = hs.cut(column[k])          # only inside stack K's own column
+                vin = hs.common(column[k]).Volume
+                vout = 0.0 if outside.isNull() else outside.Volume
+                if abs(hs.Volume - vin - vout) > max(1.0, 1e-6 * hs.Volume):
+                    Fail("  %s: the cut by %s's column does not add up (%.1f = %.1f inside + %.1f outside?)" % (
+                        hn, k, hs.Volume, vin, vout))
             for n in names:
                 allowed = False
                 probe = hs
+                target = solid[n]
                 if k is not None:
                     if n == "Payload_" + k:
                         allowed = True
-                    elif hn.startswith("HeadWorkInner") and owner.get(n, n) == ownerOf[k]:
-                        probe = hs.cut(column[k])     # only inside stack K's own column
+                    elif outside is not None and owner.get(n, n) == ownerOf[k]:
+                        probe = outside
+                        target = solid[n].cut(column[k])   # the owner outside the column, not its material inside
                 if n in AllowHead and hn in AllowHead[n][0]:
                     allowed = True
                 v = Shared(probe, solid[n])
                 if v > Tol and not allowed:
                     hits.append("%s %.2f mm^3" % (n, v))
-                if not allowed and v <= Tol and not probe.isNull() and probe.Volume > Tol:
+                if (not allowed and v <= Tol and not probe.isNull() and probe.Volume > Tol and not target.isNull()
+                        and target.Volume > Tol):
                     # an inner volume is measured to its own owner outside K's column only
                     bbe = FreeCAD.BoundBox(probe.BoundBox)
                     bbe.enlarge(20.0)
-                    if bbe.intersect(solid[n].BoundBox):
-                        gv = Gap(probe, solid[n])
+                    if bbe.intersect(target.BoundBox):
+                        gv = Gap(probe, target)
                         if gv < near[0]:
                             near = (gv, n if probe is hs else n + " (outside its column)")
             out.append((hn, hs.BoundBox, hits, near))
         return out
 
     margins = {}
-    runs = [(SI.HeadGate, "union of both ring states, ring-borne parts floored at the worked item's ring face "
-                          "(R = max(P + lo, W)), the gate", True),
-            ("Seated", "seated, information; inside the gate, so it cannot hit what the gate clears", False),
-            ("Raised", "raised, information; inside the gate, so it cannot hit what the gate clears", False),
+    Line("   " + SI.MoveGateNote)
+    runs = [(SI.HeadPassFail, "%s: both ring states, ring-borne parts floored at the worked item's ring face "
+                              "(R = max(P + lo, W)) at %s, pass or fail" % (LABEL, ", ".join(SI.RingFloorAt)), True),
+            ("Seated", "seated, information; inside the %s, so it cannot hit what that clears" % LABEL, False),
+            ("Raised", "raised, information; inside the %s, so it cannot hit what that clears" % LABEL, False),
             ("UnionLiteral", "#278's literal union with no floor at the worked item, information: it puts the ring "
                              "below the item it rests on", False)]
     for mode, title, gate in runs:
-        lo, hi = SI.HeadModes[SI.HeadGate if mode == "UnionLiteral" else mode]
+        lo, hi = SI.HeadModes[SI.HeadPassFail if mode == "UnionLiteral" else mode]
         Line("  %s (ring face P + %.1f to P + %.1f):" % (title, lo, hi))
         tightest = (1e9, "", "")
         for hn, bb, hits, near in HeadCheck(heads[mode]):
@@ -485,10 +505,10 @@ def Main():
                     tightest = (near[0], hn, near[1])
         if tightest[0] < 1e8:
             Line("    tightest head margin, %s (grown by %.1f): %.2f mm, %s against %s" % (
-                "the gate" if gate else mode.lower(), Grow, tightest[0], tightest[1], tightest[2]))
-    Line("  head margins by pose (mm, grown by %.1f; seated / raised / gate / literal union):" % Grow)
+                LABEL if gate else mode.lower(), Grow, tightest[0], tightest[1], tightest[2]))
+    Line("  head margins by pose (mm, grown by %.1f; seated / raised / %s / literal union):" % (Grow, LABEL))
     for hn in sorted(head):
-        Line("    %-18s %s" % (hn, " / ".join(margins[(m_, hn)] for m_ in ("Seated", "Raised", SI.HeadGate,
+        Line("    %-18s %s" % (hn, " / ".join(margins[(m_, hn)] for m_ in ("Seated", "Raised", SI.HeadPassFail,
                                                                          "UnionLiteral"))))
     Line()
 
@@ -553,8 +573,9 @@ def Main():
         ("D holds %d >= %d layers" % (tr["DCapacity"], SI.Counts["DeviceLayers"]),
          tr["DCapacity"] >= SI.Counts["DeviceLayers"]),
         ("I travel %.1f within today's I axis travel 343 (Configuration.h)" % tr["I"], tr["I"] <= 343.0),
-        ("a released cartridge's bottom falls %.2f, from %.3f to the landing %.1f" % (
-            SI.Faces["DRelease"] - SI.Faces["DLandTop"], SI.Faces["DRelease"], SI.Faces["DLandTop"]),
+        ("a released cartridge falls %.2f (bottom %.3f to %.3f), and its bottom clears the landed cartridge's top "
+         "%.1f by %.2f" % (SI.Faces["DRelease"] - SI.Travel["DPadMax"], SI.Faces["DRelease"], SI.Travel["DPadMax"],
+                          SI.Faces["DLandTop"], SI.Faces["DRelease"] - SI.Faces["DLandTop"]),
          SI.Faces["DRelease"] > SI.Faces["DLandTop"]),
     ]
     for txt, ok in checks:
@@ -627,10 +648,13 @@ def Main():
                 res.append((pb - c_.BoundBox.ZMax, n))
         return sorted(res)
 
+    padR = [st[1] for st in SI.HeadSteps if st[0] == "Pad"][0]
+    if abs(SI.PadBore["PadR"] - padR) > 1e-9:
+        Fail("  PadBore PadR %.2f is not the head's pad r %.2f (HeadSteps)" % (SI.PadBore["PadR"], padR))
     for title, w, solids in cases:
         for st_ in SI.RingStates:
             pb = SI.PadForRing(w, st_)
-            res = PadUnder(solids, pb, w, 40.0)
+            res = PadUnder(solids, pb, w, padR)
             gap, what = res[0] if res else (float("inf"), "-")
             nice = Nice(what)
             fragile = [label.get(n.split(" ", 1)[-1], "") for g_, n in res if g_ < 0 and n.split(" ", 1)[-1] in
@@ -639,14 +663,16 @@ def Main():
             txt = "    %-42s %-6s P %.3f: nearest %s, gap %.2f%s" % (
                 title, st_.lower(), pb, nice, gap, ("; presses on " + ", ".join(sorted(set(fragile)))) if fragile else "")
             Warn(txt) if gap < 0 else Line(txt)
-    # the body-bore fix: a pad of r 38 (PadConflicts) passes through the body's bore; what does it meet then?
-    Line("  with the pad fix of r 38 (PadConflicts), at the cartridge poses (information):")
+    # the body-bore fix: with the bore at r 41 (#281) the pad (r 40) passes through it; what does it meet then?
+    Line("  with the bore fix of r %.1f (#%d; the pad stays r %.1f), at the cartridge poses (information):" % (
+        SI.PadBore["FixR"], SI.PadBore["FixIssue"], SI.PadBore["PadR"]))
     for title, w, solids in cases:
         if not any(n.endswith(("Body", "pad C", "D landing")) for n, _ in solids):
             continue
         for st_ in SI.RingStates:
             pb = SI.PadForRing(w, st_)
-            res = [rv for rv in PadUnder(solids, pb, w, 38.0) if not rv[1].endswith(("Body", "Collar"))]
+            # the body drops out (its bore is then wider than the pad); the collar's bore is r 45.3
+            res = [rv for rv in PadUnder(solids, pb, w, SI.PadBore["PadR"]) if not rv[1].endswith("Body")]
             gap, what = res[0] if res else (float("inf"), "-")
             txt = "    %-42s %-6s P %.3f: nearest %s, gap %.2f" % (title, st_.lower(), pb, Nice(what), gap)
             Warn(txt) if gap < 0 else Line(txt)
@@ -664,6 +690,12 @@ def Main():
             hi_ = mid
         else:
             lo_ = mid
+    txt = "  the cartridge body's bore r %.2f against the minimum r %.1f (pad r %.1f + 0.5)" % (
+        lo_, SI.PadBore["MinR"], SI.PadBore["PadR"])
+    if lo_ >= SI.PadBore["MinR"] - 1e-6:
+        Line(txt + "  ok")
+    else:
+        Warn(txt + ": known, closes with #%d (bore r %.1f)" % (SI.PadBore["FixIssue"], SI.PadBore["FixR"]))
     Line("  the cartridge body's bore is r %.2f, under the pad's r 40: the pad lands on the body's top rim (%.3f under "
          "the ring face) at every cartridge and armed-mask pose, in both ring states (head lead, #274)" % (
              lo_, levels["RingFace"] - body.BoundBox.ZMax))
@@ -810,7 +842,7 @@ def Main():
     Line("  interface conflicts, open with the head lead and the Gripper-B designer:")
     for c_ in SI.PadConflicts:
         Line("    - " + c_["What"] + ("; interim: " + c_["Interim"] if "Interim" in c_ else "") +
-             ("; fixes: " + c_["Fixes"] if "Fixes" in c_ else ""))
+             ("; " + c_["Fixes"] if "Fixes" in c_ else ""))
     used = ([SI.AxisMap["U"][k] for k in ("StepPin", "DirPin", "EnablePin")] +
             [SI.AxisMap["I"][k] for k in ("StepPin", "DirPin", "EnablePin")] + [b["Pin"] for b in SI.BeamPins.values()])
     txt = "  storage pins distinct from each other (against the whole board: tools/check_wiring_pins.py, #276): %s" % (

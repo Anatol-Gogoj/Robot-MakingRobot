@@ -57,27 +57,28 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
 4. Head swept volume (Gripper-B tiers from #278, grown by 2.0) against the keep-ins and payload zones
    allowed by the interface: the work volume at stack K with K's payload; the inner work volume (balls, compliant pad, carried item) with K's owner, inside K's column only (K's footprint grown by 2)
    and LibraryPadRise with HeadWorkOuter_A, HeadWorkOuter_B, under the state rule: pad K at or below S0 - BarePitch (338.866) whenever the head is at K
-  union of both ring states, ring-borne parts floored at the worked item's ring face (R = max(P + lo, W)), the gate (ring face P + 3.8 to P + 5.9):
+   the firmware move gate (#274) checks only its own obstacle zones and does not model the storage stacks, which are pick targets whose approach the pick program owns; #278's 86 cases show it leaves every storage pose open, so these margins are pick-program clearances checked offline, not move gate numbers
+  ring-floor union (offline): both ring states, ring-borne parts floored at the worked item's ring face (R = max(P + lo, W)) at A, B, C, T1, T2, pass or fail (ring face P + 3.8 to P + 5.9):
     HeadCross          x -89.70..434.70 y 3.99..383.39 z 350.44..560.00  ok; nearest Payload_C 0.44 mm
     HeadWorkInner_A    x -1.64..136.64 y 19.19..182.19 z 338.87..360.00  ok; nearest CartridgeTower 1.50 mm
     HeadWorkInner_B    x -1.64..136.64 y 199.19..362.19 z 338.87..360.00  ok; nearest CartridgeTower 14.82 mm
     HeadWorkInner_C    x 133.50..258.50 y 151.19..276.19 z 345.24..360.00  ok; nearest CartridgeTower (outside its column) 0.76 mm
-    HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 337.50..360.00  ok; nearest LibraryTower 2.38 mm
+    HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 332.74..360.00  ok; nearest LibraryTower 2.32 mm
     HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 302.57..360.00  ok; nearest CartridgeTower 33.63 mm
     HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 302.57..360.00  ok; nearest CartridgeTower 22.00 mm
     HeadWorkOuter_A    x -22.20..157.20 y 3.99..203.39 z 342.33..560.00  ok; nearest CartridgeTower 2.33 mm
     HeadWorkOuter_B    x -22.20..157.20 y 183.99..383.39 z 342.33..560.00  ok; nearest LibraryTower 5.33 mm
     HeadWorkOuter_C    x 106.30..285.70 y 123.99..303.39 z 348.00..560.00  ok; nearest CartridgeTower 2.26 mm
-    HeadWorkOuter_D    x 106.30..285.70 y 3.99..183.39 z 353.00..560.00  ok; nearest Payload_C 3.00 mm
+    HeadWorkOuter_D    x 106.30..285.70 y 3.99..183.39 z 350.90..560.00  ok; nearest Payload_C 0.90 mm
     HeadWorkOuter_T1   x 255.30..434.70 y 183.99..383.39 z 306.04..560.00  ok; nearest CameraKeepIn 1.61 mm
     HeadWorkOuter_T2   x 255.30..434.70 y 3.99..203.39 z 306.04..560.00  ok; nearest CartridgeTower 0.80 mm
-    tightest head margin, the gate (grown by 2.0): 0.44 mm, HeadCross against Payload_C
-  seated, information; inside the gate, so it cannot hit what the gate clears (ring face P + 3.8 to P + 3.8):
+    tightest head margin, ring-floor union (offline) (grown by 2.0): 0.44 mm, HeadCross against Payload_C
+  seated, information; inside the ring-floor union (offline), so it cannot hit what that clears (ring face P + 3.8 to P + 3.8):
     HeadCross          x -89.70..434.70 y 3.99..383.39 z 350.44..560.00  ok; nearest Payload_C 0.44 mm
     HeadWorkInner_A    x -1.64..136.64 y 19.19..182.19 z 338.87..357.90  ok; nearest CartridgeTower 1.50 mm
     HeadWorkInner_B    x -1.64..136.64 y 199.19..362.19 z 338.87..357.90  ok; nearest CartridgeTower 14.82 mm
     HeadWorkInner_C    x 133.50..258.50 y 151.19..276.19 z 345.24..357.90  ok; nearest CartridgeTower (outside its column) 0.76 mm
-    HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 337.50..357.90  ok; nearest LibraryTower 2.38 mm
+    HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 332.74..357.90  ok; nearest LibraryTower 2.32 mm
     HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 302.57..357.90  ok; nearest CartridgeTower 33.63 mm
     HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 302.57..357.90  ok; nearest CartridgeTower 22.00 mm
     HeadWorkOuter_A    x -22.20..157.20 y 3.99..203.39 z 342.33..560.00  ok; nearest CartridgeTower 2.33 mm
@@ -87,12 +88,12 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
     HeadWorkOuter_T1   x 255.30..434.70 y 183.99..383.39 z 306.04..560.00  ok; nearest CameraKeepIn 1.61 mm
     HeadWorkOuter_T2   x 255.30..434.70 y 3.99..203.39 z 306.04..560.00  ok; nearest CartridgeTower 0.80 mm
     tightest head margin, seated (grown by 2.0): 0.44 mm, HeadCross against Payload_C
-  raised, information; inside the gate, so it cannot hit what the gate clears (ring face P + 5.9 to P + 5.9):
-    HeadCross          x -89.70..434.70 y 3.99..383.39 z 352.54..560.00  ok; nearest CameraKeepIn 1.61 mm
+  raised, information; inside the ring-floor union (offline), so it cannot hit what that clears (ring face P + 5.9 to P + 5.9):
+    HeadCross          x -89.70..434.70 y 3.99..383.39 z 352.10..560.00  ok; nearest CameraKeepIn 1.61 mm
     HeadWorkInner_A    x -1.64..136.64 y 19.19..182.19 z 338.87..360.00  ok; nearest CartridgeTower 1.50 mm
     HeadWorkInner_B    x -1.64..136.64 y 199.19..362.19 z 338.87..360.00  ok; nearest CartridgeTower 14.82 mm
     HeadWorkInner_C    x 133.50..258.50 y 151.19..276.19 z 345.24..360.00  ok; nearest CartridgeTower (outside its column) 0.76 mm
-    HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 337.50..360.00  ok; nearest LibraryTower 2.38 mm
+    HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 332.74..360.00  ok; nearest LibraryTower 2.32 mm
     HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 302.57..360.00  ok; nearest CartridgeTower 33.63 mm
     HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 302.57..360.00  ok; nearest CartridgeTower 22.00 mm
     HeadWorkOuter_A    x -22.20..157.20 y 3.99..203.39 z 342.33..560.00  ok; nearest CartridgeTower 2.33 mm
@@ -104,12 +105,12 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
     tightest head margin, raised (grown by 2.0): 0.76 mm, HeadWorkInner_C against CartridgeTower (outside its column)
   #278's literal union with no floor at the worked item, information: it puts the ring below the item it rests on (ring face P + 3.8 to P + 5.9):
     HeadCross          x -89.70..434.70 y 3.99..383.39 z 350.44..560.00  ok; nearest Payload_C 0.44 mm
-    HeadWorkInner_A    x -1.64..136.64 y 19.19..182.19 z 338.73..360.00  ok; nearest CartridgeTower 1.50 mm
-    HeadWorkInner_B    x -1.64..136.64 y 199.19..362.19 z 338.73..360.00  ok; nearest CartridgeTower 14.82 mm
-    HeadWorkInner_C    x 133.50..258.50 y 151.19..276.19 z 344.40..360.00  hits CartridgeTower 1031.12 mm^3 (information)
-    HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 337.50..360.00  ok; nearest LibraryTower 2.38 mm
-    HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 302.44..360.00  ok; nearest CartridgeTower 33.63 mm
-    HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 302.44..360.00  ok; nearest CartridgeTower 22.00 mm
+    HeadWorkInner_A    x -1.64..136.64 y 19.19..182.19 z 334.77..360.00  ok; nearest CartridgeTower 1.50 mm
+    HeadWorkInner_B    x -1.64..136.64 y 199.19..362.19 z 334.77..360.00  ok; nearest CartridgeTower 14.82 mm
+    HeadWorkInner_C    x 133.50..258.50 y 151.19..276.19 z 341.14..360.00  hits CartridgeTower 1031.12 mm^3 (information)
+    HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 332.74..360.00  ok; nearest LibraryTower 2.32 mm
+    HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 298.48..360.00  ok; nearest CartridgeTower 33.63 mm
+    HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 298.48..360.00  ok; nearest CartridgeTower 22.00 mm
     HeadWorkOuter_A    x -22.20..157.20 y 3.99..203.39 z 340.23..560.00  ok; nearest CartridgeTower 0.23 mm
     HeadWorkOuter_B    x -22.20..157.20 y 183.99..383.39 z 340.23..560.00  ok; nearest LibraryTower 3.23 mm
     HeadWorkOuter_C    x 106.30..285.70 y 123.99..303.39 z 345.90..560.00  ok; nearest CartridgeTower 0.16 mm
@@ -117,18 +118,18 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
     HeadWorkOuter_T1   x 255.30..434.70 y 183.99..383.39 z 303.94..560.00  ok; nearest PrepTowers 1.36 mm
     HeadWorkOuter_T2   x 255.30..434.70 y 3.99..203.39 z 303.94..560.00  ok; nearest CartridgeTower 0.80 mm
     tightest head margin, unionliteral (grown by 2.0): 0.16 mm, HeadWorkOuter_C against CartridgeTower
-  head margins by pose (mm, grown by 2.0; seated / raised / gate / literal union):
+  head margins by pose (mm, grown by 2.0; seated / raised / ring-floor union (offline) / literal union):
     HeadCross          0.44 / 1.61 / 0.44 / 0.44
     HeadWorkInner_A    1.50 / 1.50 / 1.50 / 1.50
     HeadWorkInner_B    14.82 / 14.82 / 14.82 / 14.82
     HeadWorkInner_C    0.76 / 0.76 / 0.76 / HITS
-    HeadWorkInner_D    2.38 / 2.38 / 2.38 / 2.38
+    HeadWorkInner_D    2.32 / 2.32 / 2.32 / 2.32
     HeadWorkInner_T1   33.63 / 33.63 / 33.63 / 33.63
     HeadWorkInner_T2   22.00 / 22.00 / 22.00 / 22.00
     HeadWorkOuter_A    2.33 / 2.33 / 2.33 / 0.23
     HeadWorkOuter_B    5.33 / 5.33 / 5.33 / 3.23
     HeadWorkOuter_C    2.26 / 2.26 / 2.26 / 0.16
-    HeadWorkOuter_D    3.00 / 3.00 / 3.00 / 0.90
+    HeadWorkOuter_D    3.00 / 3.00 / 0.90 / 0.90
     HeadWorkOuter_T1   1.61 / 1.61 / 1.61 / 1.36
     HeadWorkOuter_T2   0.80 / 0.80 / 0.80 / 0.80
 
@@ -147,7 +148,7 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   travels (derived, so not checks): U 164.274 = 32 bare pitches, I 185.718 = 39 cartridge pitches, D pad 149.020..334.738
   D holds 40 >= 32 layers  ok
   I travel 185.7 within today's I axis travel 343 (Configuration.h)  ok
-  a released cartridge's bottom falls 10.74, from 350.238 to the landing 339.5  ok
+  a released cartridge falls 15.50 (bottom 350.238 to 334.738), and its bottom clears the landed cartridge's top 339.5 by 10.74  ok
   steps: 666.667 per mm (60T GT2 on a 50:1 worm, 1600 steps per motor turn ASSUMED); one mask 3422.4, one cartridge 3174.7 steps
   pad bottom against what lies under it (within r 40; gap > 0 clear, < 0 the pad presses that far):
     A, B: top bare mask, a mask under it       raised P 338.428: nearest worked stencil, gap -0.94; presses on stencil, WARNING
@@ -164,7 +165,7 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
     C: the last cartridge, on pad C            seated P 346.200: nearest worked cartridge body, gap -3.04, WARNING
     D: the held spent cartridge at the eject   raised P 349.100: nearest worked cartridge body, gap -5.14; presses on CNT film, filter, WARNING
     D: the held spent cartridge at the eject   seated P 351.200: nearest worked cartridge body, gap -3.04, WARNING
-  with the pad fix of r 38 (PadConflicts), at the cartridge poses (information):
+  with the bore fix of r 41.0 (#281; the pad stays r 40.0), at the cartridge poses (information):
     T1, T2: armed mask on the seat             raised P 302.137: nearest worked filter, gap -1.52, WARNING
     T1, T2: armed mask on the seat             seated P 304.237: nearest worked filter, gap 0.58
     C: top cartridge, a cartridge under it     raised P 344.100: nearest worked filter, gap -1.52, WARNING
@@ -174,6 +175,7 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
     D: the held spent cartridge at the eject   raised P 349.100: nearest worked filter, gap -1.52, WARNING
     D: the held spent cartridge at the eject   seated P 351.200: nearest worked filter, gap 0.58
   the seat alone: the raised pad bottom at a tower is 0.44 below the seat top, the seated one 1.66 above it. A relief would be radius 42 (pad 40 + 2) and 1.94 deep (+ 1.5), but the mask's stencil lies on the seat over it, so the pad reaches the stencil first (lines above): a relief would let the stencil bow, not protect it (REJECTED, storage lead)
+  the cartridge body's bore r 39.00 against the minimum r 40.5 (pad r 40.0 + 0.5): known, closes with #281 (bore r 41.0), WARNING
   the cartridge body's bore is r 39.00, under the pad's r 40: the pad lands on the body's top rim (0.762 under the ring face) at every cartridge and armed-mask pose, in both ring states (head lead, #274)
 
 6. Box lid, cable routes and prep tower mounts (control box interface #276)
@@ -206,7 +208,7 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   pins CONFIRMED (#276): U STEP 37, DIR 41, ENABLE 49, U_MAX 57 (beam A), U_MIN 58 (beam B); I STEP 2, DIR 9, ENABLE 12; C beams B1 15, B2 47; D beam 59 (optional)
   operating rules:
     - After any crash or any unplanned contact with T1 or T2, re-register both towers before the next run (#276: a tower slides along the lid member's slot above about 100 N per thumb screw, UNMEASURED).
-    - Every pick and place (bare masks, armed masks and cartridges) in the seated ring state only, until the pad conflicts are settled (storage lead, 2026-11-28; head lead and the Gripper-B designer). Seated means the head stops at ring contact: P = W - 3.8. Raised, the pad presses a mask's stencil 0.94 mm, and even with either pad fix it presses the filter 1.52 mm.
+    - Every pick and place (bare masks, armed masks and cartridges) in the seated ring state only, until the pad conflicts are settled (storage lead, 2026-11-28; head lead and the Gripper-B designer). Seated means the head stops at ring contact: P = W - 3.8. Raised, the pad presses a mask's stencil 0.94 mm, and even with the bore fix (#281) it presses the filter 1.52 mm.
     - While the head works at library column K, pad K is at or below S0 - BarePitch (state rule 1).
     - While the head is over a payload zone, the payload's top is at or below the zone's top (state rule 2).
     - While the connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352 (its hand path crosses the head's crossing plane there).
@@ -214,8 +216,8 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
     - If M119 or a U home shows a false trigger on pins 57 or 58 (U's limit inputs), the stretch where the U motor cable runs beside the library beam cable is the first suspect (#276).
   interface conflicts, open with the head lead and the Gripper-B designer:
     - bare mask picks in the raised ring state: the pad hangs 0.44 under the mask's bottom and presses its stencil 0.94 mm (rim 0.5 thick); interim: seated-only picks (OperatingRules)
-    - the pad (r 40) is wider than the cartridge body's bore (r 39.0, build_filter_cartridge.py SleeveID 78.0, 'proven bore'): at every cartridge and armed-mask pose the pad lands on the body's rim (0.762 under the ring face, compressing 3.04 seated, 5.14 raised) and, raised, reaches the filter; fixes: a pad of r 38 or less (Gripper-B's pad: the Gripper-B designer's model and #274's head interface), or a body bore of r 40.5 or more (SleeveID 81 in tools/build_filter_cartridge.py, which also leaves the proven FilterSandwich_v20260909 bore)
-    - with either fix of the conflict above (pad r 38 or bore r 40.5), the raised pad passes the bore and presses the filter 1.52 mm at every cartridge and armed-mask pose; seated it clears the filter by 0.58; interim: seated-only cartridge and armed-mask picks, as for bare masks (OperatingRules)
+    - the pad (r 40) is wider than the cartridge body's bore (r 39.0, build_filter_cartridge.py SleeveID 78.0, 'proven bore'): at every cartridge and armed-mask pose the pad lands on the body's rim (0.762 under the ring face, compressing 3.04 seated, 5.14 raised) and, raised, reaches the filter; interim: until #281 lands, a seated cartridge or armed-mask pick still lands the pad 3.04 mm on the body's rim; this interface does not rule on whether that is acceptable (open with the storage lead); closes with #281: bore r 41 (SleeveID 82 in tools/build_filter_cartridge.py), 1 mm radial clearance to the pad, which stays at r 40 (owner, 2026-11-28). The minimum is r 40.5 (PadBore). It leaves the proven FilterSandwich_v20260909 bore of 78. #281 must also move the body's roof notches (RoofNotchR 40.0..44.2, which the r 41 bore cuts; build_filter_cartridge.py requires 0.8 of wall to the bore and 1.0 to the plate ID r 46, so they fit only from r 41.8 to about r 44.46). The 1 mm clearance is under HeadMargin 2, and the head's XY position is UNMEASURED
+    - with the bore fix above (r 41, #281), the raised pad passes the bore and presses the filter 1.52 mm at every cartridge and armed-mask pose; seated it clears the filter by 0.58; interim: seated-only cartridge and armed-mask picks, as for bare masks (OperatingRules)
   storage pins distinct from each other (against the whole board: tools/check_wiring_pins.py, #276): [2, 9, 12, 15, 37, 41, 47, 49, 57, 58, 59]  ok
 
 7. Open assumptions
@@ -256,4 +258,4 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   belt_elevator head envelope                                           coarse 77.5/81/50 -> #274 steps   #274, pending its merge
   agree (31): mask_stowage axis A (L2) x; mask_stowage axis A (L2) y; mask_stowage axis B (L1) x; mask_stowage axis B (L1) y; mask_stowage axis C (C) x; mask_stowage axis C (C) y; mask_stowage axis D (D) x; mask_stowage axis D (D) y; mask_stowage axis T1 (T1) x; mask_stowage axis T1 (T1) y; mask_stowage axis T2 (T2) x; mask_stowage axis T2 (T2) y; mask_stowage C pick face; mask_stowage C tube rim; mask_stowage C capacity; mask_stowage D eject face; mask_stowage tower seat; mask_stowage tower pick; mask_stowage head X reach (assumed); mask_stowage head margin; belt_elevator S0; belt_elevator library ceiling; belt_elevator C pick; belt_elevator D eject; belt_elevator D landing top; belt_elevator library pad min; belt_elevator C pad max; belt_elevator D pad min; belt_elevator tube bore r - plate r; belt_elevator cartridges in C; belt_elevator masks in the library
 
-0 check(s) failed, 31 warning(s)
+0 check(s) failed, 32 warning(s)
