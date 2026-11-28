@@ -147,6 +147,17 @@ G["ColumnV"] = N("ColumnV", 48.0, "UNMEAS", "its half width")
 G["ColumnZ"] = N("ColumnZ", (-159.0, -99.0), "PHOTO", "dims.md: frame top front rail -330 to B column top plate "
                  "-270, against the tip at -171")
 G["USign"] = N("USign", 1, "UNMEAS", "+1 if the B post lies toward machine +Y from the syringe axis")
+# B chain: the cables that ride the B carriage (C motor, C_MIN, C_MAX, P2 servo, barrel probe), from the control box
+# lead through the head lead, 2026-11-28
+G["BChainR"] = N("BChainR", 75.0, "DERIV", "B chain bend radius: at least 10 x the motor cable OD (rule of thumb)")
+G["BChainH"] = N("BChainH", 15.0, "DERIV", "B chain link height (15 tall)")
+G["BChainW"] = N("BChainW", 32.0, "DERIV", "B chain inner width with a divider: 1.15 x 23.5 laid flat, plus the divider")
+G["BChainWall"] = N("BChainWall", 6.0, "UNMEAS", "B chain side plates, both sides together")
+G["BChainLen"] = N("BChainLen", G["BMax"] / 2 + math.pi * 75.0, "DERIV", "fixed end at mid-stroke: 295 / 2 + pi x 75 "
+                   "= 383 (rule of thumb)")
+G["BChainU"] = N("BChainU", 198.0, "UNMEAS", "near face of the chain's loop along u: placeholder, just past the B post")
+G["BChainTopAboveTip"] = N("BChainTopAboveTip", 200.0, "UNMEAS", "the chain's moving end above the tip end, on the "
+                           "carriage; placeholder")
 # Stowage frame to machine
 G["StripX0"] = N("StripX0", 350.0, "UNMEAS", "machine X of the strip's left edge, owner's belief 2026-11-19; "
                  "#275 publishes this constant: import it from there once it lands")
@@ -239,6 +250,15 @@ def Obstacles(d, chuckTop):
                         tip0 + G["PostZ"][0], tip0 + G["PostZ"][1], 1, "PHOTO"))
     obs.append(Obstacle("bcolumn", "fixed B column", *UV(*G["ColumnU"], G["ColumnV"]),
                         tip0 + G["ColumnZ"][0], tip0 + G["ColumnZ"][1], 0, "PHOTO z, UNMEAS plan"))
+    # B chain: its fixed end sits at mid-stroke, so the moving end ranges half the stroke either side of it and the
+    # loop reaches the bend radius below the lower run. The whole sweep is one fixed box (kB 0): from the moving end
+    # at B0 down to the loop's bottom at B max, 2R + the link height deep along u
+    hTop = tip0 + G["BChainTopAboveTip"]
+    hLow = hTop - G["BMax"] - G["BChainR"]
+    depth = 2 * G["BChainR"] + G["BChainH"]
+    obs.append(Obstacle("bchain", "B chain loop on the syringe block (its whole sweep)",
+                        *UV(G["BChainU"], G["BChainU"] + depth, (G["BChainW"] + G["BChainWall"]) / 2), hLow, hTop, 0,
+                        "DERIV size, UNMEAS place"))
     return obs
 
 

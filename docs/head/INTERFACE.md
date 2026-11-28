@@ -138,6 +138,7 @@ An obstacle is something the head must never touch. Each one is a plan box in ma
 | syringe | Syringe, shelf, C module, tip cap (rides with B) | u -48.5 to 178, v +-42.5; h from tip - 39.2 to tip + 507 | 2.0 | PHOTO (`dims.md`); CAD cap swing (TipCap `_Checks.txt`) |
 | bpost | B post and nut block (rides with B) | u 178 to 198, v +-20; h tip - 159 to tip + 342 | 2.0 | PHOTO |
 | bcolumn | Fixed B column | u 140 to 236, v +-48 (UNMEAS); h tip0 - 159 to tip0 - 99 | 2.0 | PHOTO z |
+| bchain | The B chain's loop, its whole sweep (section 10) | u 198 to 363 (2 x 75 + 15 deep), v +-19; h from tip0 + 200 down 295 + 75 | 2.0 | DERIV size; place UNMEAS (placeholder beside the post, moving end 200 above the tip) |
 
 The spin coater numbers are the planned basin's, because today's bowl (rim r 95 +-12.5, PHOTO) cannot hold the planned 220 mm chuck. If today's bowl stays, set `RimR` and `RimIn` back to it and regenerate. The generator checks that the chuck fits inside the wall.
 
@@ -202,7 +203,7 @@ The gate tests zones, not obstacles. A zone is the set of head positions at whic
   Both bounds are linear in Z and B, so a B move that lowers the block onto a parked head is caught in the same test.
 - **Bowl:** a tier may stand below the rim only inside it. The free circle is approximated by its inscribed square, of half width (r_in - r - m) / sqrt(2). The zone becomes four boxes around that square: `-n` and `-s` span the full width, and `-e` and `-w` span the full depth, overlapping them. Because the boxes are open, leaving `-e` and `-w` only as tall as the window would leave the seam plane in no zone. A test vector covers this.
 - **Naming:** `<obstacle>/<tier>`, plus the bowl suffix. For example `box/pad` or `syringe/legs`.
-- **Count:** 56 zones for Gripper-B (five tiers against six obstacles, the bowl counting four boxes, plus six floor zones) and 30 for Gripper-A (three tiers). `HeadInterface_Checks.txt` lists them as lines of the form `ZONE name, X0, X1, Y0, Y1, w0, w1, kB`, so a later script can turn them into a firmware table and a UI table.
+- **Count:** 61 zones for Gripper-B (five tiers against seven obstacles, the bowl counting four boxes, plus six floor zones) and 33 for Gripper-A (three tiers). `HeadInterface_Checks.txt` lists them as lines of the form `ZONE name, X0, X1, Y0, Y1, w0, w1, kB`, so a later script can turn them into a firmware table and a UI table.
 
 ## 8. Firmware gate contract (`G0_G1.cpp`)
 
@@ -247,8 +248,8 @@ The UI builder adds `/Move refused: keep-out/` to the sequencer's fault list (`s
 
 **Cost, estimated, not measured:**
 - Compute the three reciprocals of the segment's deltas once per move. Each zone then costs about six float multiplies and twelve compares.
-- At about 150 cycles per AVR float multiply, that is about 70 us per zone at 16 MHz, or about 3.9 ms for Gripper-B's 56 zones. Zones whose plan box the segment misses drop out after the first axis.
-- Keep the table in PROGMEM: 56 zones x 6 floats x 4 B = 1.3 KB of flash, plus the names.
+- At about 150 cycles per AVR float multiply, that is about 70 us per zone at 16 MHz, or about 4.3 ms for Gripper-B's 61 zones. Zones whose plan box the segment misses drop out after the first axis.
+- Keep the table in PROGMEM: 61 zones x 6 floats x 4 B = 1.5 KB of flash, plus the names.
 
 **What the gate does not cover:**
 - **`G2`/`G3`.** `ARC_SUPPORT` is on (`Configuration_adv.h:2293`). No sender exists: a grep of both UIs, `pi-panel/`, every `.gcode` file and the tests finds no G2 or G3. **Recommendation, for the owner:** disable `ARC_SUPPORT`. This saves about 3.2 KB of flash, and it closes the hole instead of gating curved segments. `BEZIER_CURVE_SUPPORT` (G5) is already off.
@@ -342,7 +343,11 @@ No anchor point is set here. The existing chains' fixed and moving end positions
 **Syringe block cables.** The run from the control box to the block is fixed-install cable, because the block is fixed to the frame. On the block:
 - The B motor and the B switch stay on the fixed column, so their cable stays fixed.
 - The C motor (7), C_MIN (4), C_MAX (4), the tip cap P2 servo (4.5) and the barrel temperature probe (4) ride the B carriage over its 295 of travel: 23.5 laid flat (assumed ODs). They need continuous-flex cable and a short vertical chain or service loop on the block.
-- That loop's sweep belongs in the syringe-block obstacle. Its position is not known, so the obstacle does not include it yet; grow the obstacle once the block's cable entry point is measured (section 12, item 12).
+- **B chain** (control box lead): inner width at least 32 with a divider (1.15 x 23.5 = 27.0, plus the divider), 15 tall, bend radius at least 75, continuous-flex, over B's 295 of travel.
+- Length, with the fixed end at mid-stroke: 295 / 2 + pi x 75 = 147.5 + 235.6 = 383 (rule of thumb).
+- The fixed-to-flex junction sits at the chain's fixed end on the block. That is the natural place for the block's service connectors.
+- The loop is 2 x 75 = 150 deep beside the block, 165 with the links. Its whole sweep is the `bchain` obstacle (section 6): the moving end ranges 147.5 either side of the fixed end, and the loop reaches 75 below the lower run, so the sweep is 295 + 75 = 370 tall. Its place is a placeholder until the block's cable entry point is measured (section 12, item 12).
+- If that zone turns out too big, a thinner continuous-flex cable on the C motor would allow a smaller bend radius, and so a smaller loop.
 
 **Clearance:** the chains and their sweep stay outside every keep-out zone and outside the head's swept volume. The chains are not modelled yet, so no check covers this; add them as obstacles once their positions are measured.
 
