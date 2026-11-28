@@ -48,7 +48,7 @@ coupled cartridge.
 |---|---|---|
 | Strip | x 0 to 266.7 (10.5 in), y 0 to 458.79 (18 1/16 in) | owner, 2026-11-16 |
 | Usable strip | x 1 to 257.525, y 1 to 457.79 | every strip keep-in is clipped 1 mm inside the strip's edges (storage lead); the box left panel's screw heads are at x 258.525. What stands past the strip's left edge and its walls is UNMEASURED; the head overhangs the left edge (owner, 2026-11-19) |
-| Control box | 457 x 342.9 x 279.4 frame (`draw_wiring.py` line 2968); box x = strip y - 0.894 and box y = strip x - 266.7, no axis flips. The 0.894 centers the frame (ASSUMED): with its front and back panels and screw heads the box is 473.35 deep against the strip's 458.79, so its front-to-back place is open with the control box lead (#276, whose ring table is authoritative once it lands) | `tools/draw_wiring.py` lines 2961-2969; `build_mask_stowage.py` line 286 |
+| Control box | 457 x 342.9 x 279.4 frame (`draw_wiring.py` line 2968); box x = strip y - 3.175 and box y = strip x - 266.7, no axis flips. The box's front and back panels bear on the front and back lower members, so the frame's front face sits PanelT behind the front lower member's inner face, taken as strip y 0 (ASSUMED). Open owner measurement: between the members the box needs 463.35 mm, but the strip's 18 1/16 in is 458.79, 4.56 short; the answer may shift every strip y. #276's ring table is authoritative once it lands | `tools/draw_wiring.py` lines 2961-2969; #276, ADR-0015 |
 | Box lid | x 266.7 to 609.6, top panel at z 282.575, screw heads to 287.575 | `tools/draw_wiring.py` BoxH, PanelT, HeadM5H |
 | Lift-out clearance | nothing on the lid above z 297.05 while the box comes out | ADR-0015: member at 335, lift 37.95 |
 | Machine X | X = StripLeftMachineX + x, StripLeftMachineX = 350 (one named constant; #274 references it) | owner's belief, 2026-11-19: ASSUMED, UNMEASURED |
@@ -71,7 +71,7 @@ the legacy Z limit. Gripper-B's own Z limit is still #222's.
 | `CameraKeepIn` | storage lead, for #240 | #240 camera mount study | PLACEHOLDER |
 | `MotorCableRoute`, `SensorCableRoute` | storage lead in the strip; control box electronics lead at the wall | both | drawn here from #276's rules; pending that lead's review |
 | `HeadSwept` | gantry head lead | #274 | from #274's body, pending its merge |
-| `LidCrossMemberRef` (reference only) | control box electronics lead | #276 | HFS5-2040 on edge in the lid ring (#276); its band, centered under the towers, is pending the #276 update |
+| `LidCrossMemberRef` (reference only) | control box electronics lead | #276 | HFS5-2040 on edge in the lid ring (#276); its band, centered under the towers, is confirmed (#276) |
 
 Hardware of an owner stays inside its keep-in at every state of its travel. The masks or cartridges it holds stay
 inside its payload zones.
@@ -298,15 +298,15 @@ and D from 149.02 to 339.5. T1 and T2 are the mask footprint from 302.575 to 308
 
 Source: the control box interface, #276 (CONFIRMED by the control box lead, 2026-11-28), from
 `tools/draw_wiring.py` CableEntries, GrommetAt() and PanelWindow(). The grommets are 50 mm holes halfway up their
-panel's window. Box u runs from the box's front face to the back, so strip y = 0.894 + u. The upper side panels'
+panel's window. Box u runs from the box's front face to the back, so strip y = 3.175 + u. The upper side panels'
 window runs from z 109.18 to 259.4, so v 96.7 is z 184.29.
 
 | Entry | Wall | Strip y | z | Storage cables |
 |---|---|---|---|---|
-| UL | upper left | 182.9 | 184.3 | the three beam cables |
-| ULM | upper left | 390.9 | 184.3 | both worm-stage motor cables, U and I |
-| LL | lower left | 390.9 | 54.6 | none (ODrive 24 V, Pi 5 V, screen 12 V, E-stop loop) |
-| UR | upper right | 292.9 | 184.3 | none (the status tower). #276 moves U's motor cable to ULM, superseding ADR-0022's text |
+| UL | upper left | 185.2 | 184.3 | the three beam cables |
+| ULM | upper left | 393.2 | 184.3 | both worm-stage motor cables, U and I |
+| LL | lower left | 393.2 | 54.6 | none (ODrive 24 V, Pi 5 V, screen 12 V, E-stop loop) |
+| UR | upper right | 295.2 | 184.3 | none (the status tower). #276 moves U's motor cable to ULM, superseding ADR-0022's text |
 
 Every storage cable ends in an inline connector on a pigtail of about 300 mm from its grommet, GX16-4 for the
 motors and GX12 for the sensors, so the box lifts out unplugged. Each cable stays inside its tower's keep-in until
@@ -321,7 +321,7 @@ it reaches its route. The routes are drawn here from #276's rules and are pendin
 | `SensorCableRoute` | right-edge floor channel | x 238 to 257.525, y 1 to 186, z 0 to 30 | D's beam and C's beams |
 | `SensorCableRoute` | library band | x 80 to 257.525, y 176 to 186, z 0 to 30 | the library beams, under columns A and B, to the right edge |
 | `SensorCableRoute` | beam drops | x 80 to 96, y 176 to 300, z 0 to 97 | beam A from column A, beam B beside B's spider post |
-| `SensorCableRoute` | UL riser | x 240 to 257.525, y 146 to 170, z 0 to 215 | up the wall to UL, between the C and D tubes; it reaches the front 12 mm of UL's hole |
+| `SensorCableRoute` | UL riser | x 240 to 257.525, y 146 to 170, z 0 to 215 | up the wall to UL, between the C and D tubes; it reaches the front 9.8 mm of UL's hole |
 
 The routes cut the floor under C's column for x 144.5 and up (the bands) and at the right edge: the C and D tube
 supports stand clear of them.
@@ -350,7 +350,7 @@ Parking volumes for the mated connectors, the upper parts of the two risers:
 
 | Parking | Box | Holds | Farthest corner from its grommet |
 |---|---|---|---|
-| motor | x 238 to 257.525, y 365.9 to 430, z 100 to 215 | 2 x GX16-4 (20 x 60 mated, ASSUMED) | 96 mm from ULM |
+| motor | x 238 to 257.525, y 365.9 to 430, z 100 to 215 | 2 x GX16-4 (20 x 60 mated, ASSUMED) | 95 mm from ULM |
 | sensor | x 240 to 257.525, y 146 to 170, z 60 to 215 | 3 x GX12 (16 x 50 mated, ASSUMED), one above another | 132 mm from UL |
 
 ## Axes and pins
@@ -385,7 +385,7 @@ That leaves about 9.4 mm over the top panel's M5 heads (z 287.6). Anything talle
 
 The prep towers (armed pick at 308.0) and the camera keep-in (to 450) are taller, so both follow the rule.
 
-The driver vents (`tools/draw_wiring.py` TopVents(), ADR-0022) are 24 slots at x 425.2 to 513.2, y 32.9 to 290.9
+The driver vents (`tools/draw_wiring.py` TopVents(), ADR-0022) are 24 slots at x 425.2 to 513.2, y 35.2 to 293.2
 in this frame. The generator checks every lid keep-in against them: the tower stands clear them by 19.2 mm, the
 armed masks by 13.7 mm and the camera keep-in by 100 mm.
 
@@ -396,7 +396,7 @@ armed masks by 13.7 mm and the camera keep-in by 100 mm.
 - It is end-tapped M5 into the front and back ring members, with no corner brackets, and lifts off with the lid
   module.
 - It is centered under the towers, which stay at strip x 345.0: box y 78.3, band 68.3 to 88.3 (strip x 335 to 355),
-  y 20.9 to 437.9. This is pending the #276 update: #276 first gave box y 86.5, which is strip x 353.2.
+  y 23.2 to 440.2 (box x 20 to 437), confirmed (#276). #276 first gave box y 86.5, which is strip x 353.2.
 - It is a reference solid in the envelope STEP (`LidCrossMemberRef`).
 
 **Hard points** (#276): knurled M5 thumb screws into roll-in T-nuts in the member's top slot, through the foot and
@@ -405,9 +405,9 @@ bears on the panel over the member's 20 mm top face.
 
 | What | Foot | Thumb screws (on the member's centreline, x 345) |
 |---|---|---|
-| T1 | x 290 to 400, y 228.69 to 338.69 | y 243.69 and 323.69 (tower axis +-40) |
-| T2 | x 290 to 400, y 48.69 to 158.69 | y 63.69 and 143.69 |
-| Camera mount (PLACEHOLDER) | inside `CameraKeepIn` | y 395 and 435 (short of the back ring member at 437.9) |
+| T1 | x 290 to 400, y 228.69 to 338.69 | y 243.69 and 323.69 (tower axis +-40; box x 240.5 and 320.5) |
+| T2 | x 290 to 400, y 48.69 to 158.69 | y 63.69 and 143.69 (box x 60.5 and 140.5) |
+| Camera mount (PLACEHOLDER) | inside `CameraKeepIn` | y 395 and 423.2 (box x 391.8 and 420; the back one 17 mm from the back ring member) |
 
 **Design load per tower** (storage lead and head lead, 2026-11-28):
 

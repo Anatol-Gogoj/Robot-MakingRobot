@@ -49,11 +49,14 @@ Frame = dict(
 )
 # Box coordinates (tools/draw_wiring.py lines 2961-2962: x = depth from the front, y = width from the left; BoxD,
 # BoxW of the 2020 frame, line 2968): box x = strip y - BoxY0 and box y = strip x - StripW, no axis flips (storage
-# lead, 2026-11-28). BoxY0 centres the 457 frame in the strip (build_mask_stowage.py line 286): ASSUMED, the
-# front-to-back placement is open with the control box lead (#276). With its front and back panels and their M5
-# heads outside the frame the box is 457 + 2 x 8.175 = 473.35 deep against the strip's 458.79, so centered it stands
-# 7.3 mm past both walls. #276's ring table is authoritative for the box once it lands.
-Frame["BoxY0"] = (Frame["StripD"] - Frame["BoxDepth"]) / 2               # 0.894, ASSUMED
+# lead, 2026-11-28). BoxY0 (control box lead, #276, ADR-0015, GantryChecks()): the box's front and back panels bear
+# on the front and back lower members, so the frame's front face (box x 0) sits PanelT behind the front lower
+# member's inner face, which is taken as strip y 0: ASSUMED. Open owner measurement: between the members the box
+# needs 457 + 2 x 3.175 = 463.35 mm, but the strip's measured 18 1/16 in is 458.79, 4.56 short. Either the strip's
+# walls are not the lower members' inner faces, or a number is wrong; the owner is measuring the gap between the
+# front and back lower members at the box, and the answer may shift every strip y. #276's ring table is authoritative
+# for the box once it lands.
+Frame["BoxY0"] = Frame["PanelT"]                                          # 3.175, ASSUMED (#276)
 Frame["BoxTop"] = Frame["BoxH"] + Frame["PanelT"]                         # 282.575: the top panel's surface
 Frame["BoxTopHeads"] = Frame["BoxTop"] + Frame["HeadM5H"]                 # 287.575: over its screw heads
 Frame["BoxLeft"] = Frame["StripW"] - Frame["PanelT"] - Frame["HeadM5H"]   # 258.525: the left panel's screw heads
@@ -63,7 +66,7 @@ Frame["BoxLeft"] = Frame["StripW"] - Frame["PanelT"] - Frame["HeadM5H"]   # 258.
 Frame["StripUseX"] = (Frame["StoragePlanMargin"], Frame["BoxLeft"] - Frame["StoragePlanMargin"])  # 1 .. 257.525
 Frame["StripUseY"] = (Frame["StoragePlanMargin"], Frame["StripD"] - Frame["StoragePlanMargin"])   # 1 .. 457.7875
 Frame["LidX"] = (Frame["StripW"], Frame["StripW"] + Frame["BoxW"])         # 266.7 .. 609.6
-Frame["LidY"] = (Frame["BoxY0"], Frame["BoxY0"] + Frame["BoxDepth"])       # 0.894 .. 457.894
+Frame["LidY"] = (Frame["BoxY0"], Frame["BoxY0"] + Frame["BoxDepth"])       # 3.175 .. 460.175
 Frame["LiftClearZ"] = Frame["MiddleMemberZ"] - Frame["BoxLift"]           # 297.05: nothing on the lid above
                                                                           # this during a lift-out (ADR-0015)
 
@@ -290,7 +293,7 @@ CloseRouteStretch = dict(X=(80.0, 189.0), Y=(170.0, 176.0), Gap=6.0, MaxNearLeng
 # Driver vents (tools/draw_wiring.py TopVents(), ADR-0022): 24 slots, 4 wide on an 8 pitch, three over each
 # TB6600, box x 32..290 (front to back) and box y 158.5..246.5 (from the left wall); in this frame:
 TopVents = dict(X=(Frame["StripW"] + 158.5, Frame["StripW"] + 246.5),        # 425.2 .. 513.2
-                Y=(Frame["BoxY0"] + 32.0, Frame["BoxY0"] + 290.0))          # 32.894 .. 290.894
+                Y=(Frame["BoxY0"] + 32.0, Frame["BoxY0"] + 290.0))          # 35.175 .. 293.175
 # Lid ring (tools/draw_wiring.py: 2020 members under the top panel, on the box's perimeter):
 LidRing = dict(Member=20.0,
                LeftX=(Frame["StripW"], Frame["StripW"] + 20.0),             # 266.7 .. 286.7
@@ -301,7 +304,7 @@ LidRing = dict(Member=20.0,
 # back along box x, its top flush with the lid ring's top (z BoxH, under the 1/8 in top panel), 20 wide and 40
 # deep, end-tapped M5 into the front and back ring members, no corner brackets; part of the lid module. The towers
 # and the camera mount stand on it. The towers stay at strip x 345.0 and the member is centered under them, at box y
-# 78.3, band 68.3..88.3 (storage lead, 2026-11-28: pending the #276 update; #276 first gave box y 86.5, which is
+# 78.3, band 68.3..88.3 (confirmed by the control box lead, #276, 2026-11-28; #276 first gave box y 86.5, which is
 # strip x 353.2 in draw_wiring.py's frame).
 LidMemberBoxY = (Axes["T1"][0] - Frame["StripW"] - 10.0, Axes["T1"][0] - Frame["StripW"] + 10.0)
 LidMember = dict(Section="HFS5-2040 on edge", X=(Frame["StripW"] + LidMemberBoxY[0], Frame["StripW"] + LidMemberBoxY[1]),
@@ -317,8 +320,9 @@ _Hx = (LidMember["X"][0] + LidMember["X"][1]) / 2
 HardPoints = dict(
     T1=[(_Hx, Axes["T1"][1] - 40.0), (_Hx, Axes["T1"][1] + 40.0)],
     T2=[(_Hx, Axes["T2"][1] - 40.0), (_Hx, Axes["T2"][1] + 40.0)],
-    Camera=[(_Hx, 395.0), (_Hx, 435.0)],          # INTERFACE: inside CameraKeepIn (PLACEHOLDER) and short of the
-                                                  # back ring member (y >= 437.9)
+    # INTERFACE, inside CameraKeepIn (PLACEHOLDER): box x 391.8 and 420.0, the back one 17 mm from the back lid ring
+    # member's inner face (box x 437) so a T-nut fits (storage lead, 2026-11-28)
+    Camera=[(_Hx, 395.0), (_Hx, Frame["BoxY0"] + 420.0)],
 )
 # Tower design load (storage lead, head lead and control box lead, 2026-11-28; #276):
 TowerLoads = dict(
@@ -475,9 +479,9 @@ CartColR = 58.5                          # tube r 58 (TubeBore 112 / 2 + TubeWal
 LowFloorTop = 97.0                       # both worm stages end at z 95.0 (Hz); 2 mm over them
 # Parking volumes for the pigtails' mated connectors (#276), inside the risers of the two cable routes
 CableParking = dict(
-    # 2 x GX16-4 (20 x 60 mated, ASSUMED) lying along y, one above the other; within 300 mm of ULM (y 390.9, z 184.3)
+    # 2 x GX16-4 (20 x 60 mated, ASSUMED) lying along y, one above the other; within 300 mm of ULM (y 393.2, z 184.3)
     Motor=("box", 238.0, 257.525, 365.9, 430.0, 100.0, 215.0),
-    # 3 x GX12 (16 x 50 mated, ASSUMED) standing along z, one above another; within 300 mm of UL (y 182.9, z 184.3)
+    # 3 x GX12 (16 x 50 mated, ASSUMED) standing along z, one above another; within 300 mm of UL (y 185.2, z 184.3)
     Sensor=("box", 240.0, 257.525, 146.0, 170.0, 60.0, 215.0),
 )
 KeepIns = [
@@ -497,7 +501,7 @@ KeepIns = [
              ("box", 2.0, 32.0, 162.0, 419.0, 0.0, 30.0),
              # back channel on the table behind the library, east to the ULM riser
              ("box", 1.0, 257.525, 419.0, 457.7875, 0.0, 30.0),
-             # riser up the box wall to ULM (y 390.9, z 184.3), joining the back channel; the I motor cable reaches it
+             # riser up the box wall to ULM (y 393.2, z 184.3), joining the back channel; the I motor cable reaches it
              # along the cartridge worm stage (inside CartridgeTower, to x 238); the parking volume is its top
              ("box", 238.0, 257.525, 365.9, 457.7875, 0.0, 215.0),
          ],
@@ -514,8 +518,8 @@ KeepIns = [
              # beam A's drop from column A (keep-in from z 97) and beam B's drop beside B's spider post (x 56..79)
              # and clear of the shaft block at y 279..290 (x >= 97)
              ("box", 80.0, 96.0, 176.0, 300.0, 0.0, LowFloorTop),
-             # riser up the box wall to UL (hole y 157.9..207.9, z 159.3..209.3), in the gap between the C and D
-             # tubes; it reaches the front 12 mm of the hole. The parking volume is its top
+             # riser up the box wall to UL (hole y 160.2..210.2, z 159.3..209.3), in the gap between the C and D
+             # tubes; it reaches the front 9.8 mm of the hole. The parking volume is its top
              ("box", 240.0, 257.525, 146.0, 170.0, 0.0, 215.0),
          ],
          Cuts=[]),
@@ -587,7 +591,7 @@ KeepIns = [
     dict(Name="CameraKeepIn", Owner="#240 camera mount study, through the storage lead",
          Status="PLACEHOLDER until the #240 mount study reports",
          # on the box lid behind the towers, outside the head's swept volume (head y <= 293.69 + 88.9 = 382.6) and
-         # off the driver vents (y <= 290.9); it sees the towers from behind
+         # off the driver vents (y <= 293.2); it sees the towers from behind
          Adds=[("box", 300.0, 390.0, 385.0, 455.0, Frame["BoxTopHeads"], 450.0)],
          Cuts=[]),
 ]

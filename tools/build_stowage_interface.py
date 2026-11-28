@@ -670,8 +670,8 @@ def Main():
     txt = "  camera mount thumb screws at %s, on the member's centerline and inside the camera keep-in" % (
         ", ".join("(%.1f, %.1f)" % q for q in SI.HardPoints["Camera"]))
     Line(txt + "  ok") if camOk else Fail(txt)
-    Warn("  lid member band x %.1f..%.1f (box y %.1f..%.1f), centered on the tower axes: pending the #276 update" % (
-        lm["X"][0], lm["X"][1], SI.LidMemberBoxY[0], SI.LidMemberBoxY[1]))
+    Line("  lid member band x %.1f..%.1f (box y %.1f..%.1f), centered on the tower axes: confirmed (#276; its record "
+         "there is being updated)" % (lm["X"][0], lm["X"][1], SI.LidMemberBoxY[0], SI.LidMemberBoxY[1]))
     Warn("  the tower stand is not sized for the %.0f N fault load: either it survives it, or it is a sacrificial part "
          "whose failure does not damage the lid (open item)" % tl["FaultDownN"])
     Warn("  box lift-out (ADR-0015, #276): nothing on the lid above z %.2f; an armed tower reaches %.3f and the camera "
@@ -708,10 +708,10 @@ def Main():
          "check here covers both")
     Warn("  camera keep-in: PLACEHOLDER until the #240 mount study reports")
     Warn("  the cable connector sizes (GX16-4, GX12) are ASSUMED from listings")
-    Warn("  the box's front-to-back place (box x = strip y - %.3f) is ASSUMED: with its panels the box is %.2f deep "
-         "against the strip's %.2f (#276's ring table is authoritative once it lands)" % (
-             SI.Frame["BoxY0"], SI.Frame["BoxDepth"] + 2 * (SI.Frame["PanelT"] + SI.Frame["HeadM5H"]),
-             SI.Frame["StripD"]))
+    Warn("  the box's front-to-back place (box x = strip y - %.3f, the frame PanelT behind the front lower member, "
+         "#276) is ASSUMED; open owner measurement: between the lower members the box needs %.2f against the strip's "
+         "%.2f, which may shift every strip y" % (
+             SI.Frame["BoxY0"], SI.Frame["BoxDepth"] + 2 * SI.Frame["PanelT"], SI.Frame["StripD"]))
     Warn("  beam positions on the columns and the beams' NPN parts: not designed (wiring rule: %s)" % (
         SI.BeamWiring["Output"].split(":")[0]))
     Line()
