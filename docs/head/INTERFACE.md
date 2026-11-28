@@ -58,8 +58,10 @@ Source: Gripper-B envelope measured from the designer's assembly model (2026-11-
 | mast | 50.0 | 117.2 to 169.2 | 0 to +52.0 | 508.0 to 560.0 | UNMEAS: whatever moves with Z above the head top. Placeholder from `build_mask_stowage.py` (MastTop 560, HeadMastR 50) |
 | carriages | 60.1 | 67.2 to 117.2 | -50.0 to 0 | 458.0 to 508.0 | CAD: carriages, spring tubes, chord pins, servo jig (r 60.05) |
 | body | 87.7 | 25.7 to 67.2 | -91.5 to -50.0 | 416.5 to 458.0 | CAD: body r 86.89 over its whole height. Racks r 83.74 retracted, plus 4.0 extended (as modelled), gives 87.7 |
-| legs | 74.2 | 3.8 to 25.7 | -113.4 to -91.5 | 394.6 to 416.5 | CAD: three legs at r 74.18 (sectors of about +-8 deg); the ring is r 65.27 elsewhere |
-| pad | 40.0 | 0 to 3.8 | -117.2 to -113.4 | 390.8 to 394.6 | CAD: Ecoflex pad, r 40.0 |
+| legs | 74.2 | 2.3 to 25.7 | -114.9 to -91.5 | 393.1 to 416.5 | CAD: three legs at r 74.18 (sectors of about +-8 deg); the ring is r 65.27 elsewhere. Starts at the ring's ball pairs, seated (below) |
+| pad | 40.0 | 0 to 2.3 | -117.2 to -114.9 | 390.8 to 393.1 | CAD: Ecoflex pad, r 40.0 |
+
+**The ring's ball pairs.** The lobe hold puts tangential pairs of 4 mm steel balls on the head's floating ring, at r 58.5 (r 56.5 to 60.5). They hang 1.5 below the ring face and ride with the ring (`build_filter_cartridge.py` BallR, BallD, BallProtrusion, its head floating ring). They are not in the designer's model, which has nothing but the pad below the ring face. Seated, they reach the pad bottom + 3.8 - 1.5 = + 2.3, so the legs tier (r 74.2) starts there and the pad tier ends there. Raised, they sit at + 4.4. The generator checks the tower picks with each state's own tiers.
 
 **Measured profile** (issue #274's radii, F = the seated ring face = pad bottom + 3.8), for reference:
 
@@ -361,7 +363,7 @@ No anchor point is set here. The existing chains' fixed and moving end positions
 
 `HeadInterface_Checks.txt` gives the full list. On this commit: 0 failures and 9 warnings, each warning an UNMEAS input or a finding above. The checks:
 - The Gripper-B envelope covers issue #274's radii, and its tiers are contiguous.
-- Gripper-B at both prep tower picks, at slides of 0 and +-10, stays clear of the lid's screw heads (18.4 above them) and of the tower seats (legs 3.4 above the seat top). The pad is compared with the seat with no margin; see section 3.
+- Gripper-B at both prep tower picks, at slides of 0 and +-10, in both ring states, stays clear of the lid's screw heads (19.0 above them) and of the tower seats (the ball pairs, the lowest part on the ring, 4.0 above the seat top). The pad is compared with the seat with no margin; see section 3.
 - Gripper-B at the front-most reach clears the front middle member by 6.0 in plan. The member's y is UNMEAS.
 - Every zone is wider than 1 mm on X, Y and w.
 - The syringe zone is non-degenerate at B0, at B_dose and at B max.

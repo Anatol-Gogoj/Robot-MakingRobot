@@ -14,8 +14,9 @@ Inputs
   BPadDepth          117.20           CAD    Ecoflex pad bottom below the head top: 113.4 + 3.8 (assembly) = 111.3 + 5.9 (preview); the same in both, so it is the number the Z limit uses
   BRTop              60.10            CAD    carriages, spring tubes, chord pins, servo jig: r 60.05
   BRBody             87.70            CAD    body r 86.89 over z 30.2..71.7 of the assembly; racks r 83.74 retracted, +4.0 extended (as modelled) = 87.7
-  BRLegs             74.20            CAD    three legs r 74.18 (sectors about +-8 deg), ring r 65.27 elsewhere
+  BRLegs             74.20            CAD    three legs r 74.18 (sectors about +-8 deg), ring r 65.27 elsewhere; down to the ring's ball pairs, seated (below)
   BRPad              40.00            CAD    Ecoflex pad, r 40.0
+  BBallsBelowRing    1.50             CAD    build_filter_cartridge.py BallProtrusion: the ring's ball pairs (r 60.5) hang this far below the ring face
   MastAbove          52.00            UNMEAS how far anything moving with Z (the Z extrusion, carriage) stands above the head top; placeholder build_mask_stowage.py MastTop 560 - 508; radius 50 from its HeadMastR
   APadR              58.70            CAD    RubberPadOvermold^gripper assembly_v20261022-A.STEP: disc r 46.6, tabs to r 58.7
   APadH              51.60            CAD    same file, y -1.6..50.0
@@ -63,8 +64,8 @@ Gripper-B envelope, radius by height (head frame: z from the head top, up +; hei
   mast       r   50.0   z    -0.0 ..    52.0   at Z0 h  508.0 ..  560.0
   carriages  r   60.1   z   -50.0 ..    -0.0   at Z0 h  458.0 ..  508.0
   body       r   87.7   z   -91.5 ..   -50.0   at Z0 h  416.5 ..  458.0
-  legs       r   74.2   z  -113.4 ..   -91.5   at Z0 h  394.6 ..  416.5
-  pad        r   40.0   z  -117.2 ..  -113.4   at Z0 h  390.8 ..  394.6
+  legs       r   74.2   z  -114.9 ..   -91.5   at Z0 h  393.1 ..  416.5
+  pad        r   40.0   z  -117.2 ..  -114.9   at Z0 h  390.8 ..  393.1
 Gripper-A envelope, radius by height (head frame: z from the head top, up +; height above the table at Z0 = 508.0 + z)
   mast       r   50.0   z     0.0 ..    52.0   at Z0 h  508.0 ..  560.0
   body       r   65.0   z  -130.4 ..     0.0   at Z0 h  377.6 ..  508.0
@@ -81,21 +82,36 @@ Envelope checks
   ok    issue 274 ring and legs band raised 2.1 (pad +5.9..pad +29.9) inside the envelope (least 74.2 there)
   ok    Gripper-B tiers are contiguous from the pad bottom (-117.2) to the mast top (52.0)
   ok    Gripper-A is taller than its measured pad
-Gripper-B at the prep tower picks (head top 419.34, ring face 308.04 raised, pad bottom 302.14)
-  ok    T1 slide +0: lowest tier above the pad (legs) 305.94 over the lid's screw heads 287.57: 18.36
-  ok    T1 slide +0: legs tier 3.36 over the tower seat top 302.57
-  WARN  T1: pad bottom -0.44 under the tower seat top in the raised-ring frame; seated (+2.1) it is 1.66. A pad 2.0 higher is an open question for the Gripper-B designer; the stowage pick heights need the ring state settled
-  ok    T1 slide +10: lowest tier above the pad (legs) 305.94 over the lid's screw heads 287.57: 18.36
-  ok    T1 slide +10: legs tier 3.36 over the tower seat top 302.57
-  ok    T1 slide -10: lowest tier above the pad (legs) 305.94 over the lid's screw heads 287.57: 18.36
-  ok    T1 slide -10: legs tier 3.36 over the tower seat top 302.57
-  ok    T2 slide +0: lowest tier above the pad (legs) 305.94 over the lid's screw heads 287.57: 18.36
-  ok    T2 slide +0: legs tier 3.36 over the tower seat top 302.57
-  WARN  T2: pad bottom -0.44 under the tower seat top in the raised-ring frame; seated (+2.1) it is 1.66. A pad 2.0 higher is an open question for the Gripper-B designer; the stowage pick heights need the ring state settled
-  ok    T2 slide +10: lowest tier above the pad (legs) 305.94 over the lid's screw heads 287.57: 18.36
-  ok    T2 slide +10: legs tier 3.36 over the tower seat top 302.57
-  ok    T2 slide -10: lowest tier above the pad (legs) 305.94 over the lid's screw heads 287.57: 18.36
-  ok    T2 slide -10: legs tier 3.36 over the tower seat top 302.57
+Gripper-B at the prep tower picks, ring raised (head top 419.34, ring face 308.04, pad bottom 302.14)
+  ok    T1 slide +0: lowest tier above the pad (legs) 306.54 over the lid's screw heads 287.57: 18.96
+  ok    T1 slide +0: legs tier 3.96 over the tower seat top 302.57
+  WARN  T1: pad bottom -0.44 under the tower seat top with the ring raised. A pad 2.0 higher is an open question for the Gripper-B designer; the stowage pick heights need the ring state settled
+  ok    T1 slide +10: lowest tier above the pad (legs) 306.54 over the lid's screw heads 287.57: 18.96
+  ok    T1 slide +10: legs tier 3.96 over the tower seat top 302.57
+  ok    T1 slide -10: lowest tier above the pad (legs) 306.54 over the lid's screw heads 287.57: 18.96
+  ok    T1 slide -10: legs tier 3.96 over the tower seat top 302.57
+  ok    T2 slide +0: lowest tier above the pad (legs) 306.54 over the lid's screw heads 287.57: 18.96
+  ok    T2 slide +0: legs tier 3.96 over the tower seat top 302.57
+  WARN  T2: pad bottom -0.44 under the tower seat top with the ring raised. A pad 2.0 higher is an open question for the Gripper-B designer; the stowage pick heights need the ring state settled
+  ok    T2 slide +10: lowest tier above the pad (legs) 306.54 over the lid's screw heads 287.57: 18.96
+  ok    T2 slide +10: legs tier 3.96 over the tower seat top 302.57
+  ok    T2 slide -10: lowest tier above the pad (legs) 306.54 over the lid's screw heads 287.57: 18.96
+  ok    T2 slide -10: legs tier 3.96 over the tower seat top 302.57
+Gripper-B at the prep tower picks, ring seated (head top 421.44, ring face 308.04, pad bottom 304.24)
+  ok    T1 slide +0: lowest tier above the pad (legs) 306.54 over the lid's screw heads 287.57: 18.96
+  ok    T1 slide +0: legs tier 3.96 over the tower seat top 302.57
+  ok    T1: pad bottom 1.66 above the tower seat top (no margin: the pad works inside the mask bore)
+  ok    T1 slide +10: lowest tier above the pad (legs) 306.54 over the lid's screw heads 287.57: 18.96
+  ok    T1 slide +10: legs tier 3.96 over the tower seat top 302.57
+  ok    T1 slide -10: lowest tier above the pad (legs) 306.54 over the lid's screw heads 287.57: 18.96
+  ok    T1 slide -10: legs tier 3.96 over the tower seat top 302.57
+  ok    T2 slide +0: lowest tier above the pad (legs) 306.54 over the lid's screw heads 287.57: 18.96
+  ok    T2 slide +0: legs tier 3.96 over the tower seat top 302.57
+  ok    T2: pad bottom 1.66 above the tower seat top (no margin: the pad works inside the mask bore)
+  ok    T2 slide +10: lowest tier above the pad (legs) 306.54 over the lid's screw heads 287.57: 18.96
+  ok    T2 slide +10: legs tier 3.96 over the tower seat top 302.57
+  ok    T2 slide -10: lowest tier above the pad (legs) 306.54 over the lid's screw heads 287.57: 18.96
+  ok    T2 slide -10: legs tier 3.96 over the tower seat top 302.57
   ok    front middle member: widest tier at the front-most reach clears its plan by 5.99 (member y -20..0 in the stowage frame, UNMEAS)
   box lift-out (ADR-0015): an armed tower would reach 346.0 against the member's underside 335, so the towers come off the lid first (as build_mask_stowage.py reports)
 
@@ -140,18 +156,18 @@ Zone table, Gripper-B (refuse a segment that enters X x Y x w, w = Z - kB * B; o
   ZONE box/mast, 556.5, 1019.8, -224.4, 353.0, 218.4, 562.0, 0
   ZONE box/carriages, 546.4, 1029.9, -234.5, 363.1, 168.4, 510.0, 0
   ZONE box/body, 518.8, 1057.5, -262.1, 390.7, 126.9, 460.0, 0
-  ZONE box/legs, 532.3, 1044.0, -248.6, 377.2, 105.0, 418.5, 0
-  ZONE box/pad, 566.5, 1009.8, -214.4, 343.0, 101.2, 396.6, 0
+  ZONE box/legs, 532.3, 1044.0, -248.6, 377.2, 103.5, 418.5, 0
+  ZONE box/pad, 566.5, 1009.8, -214.4, 343.0, 101.2, 395.1, 0
   ZONE member/mast, 98.0, 1211.6, 241.7, 365.7, 151.0, 227.0, 0
   ZONE member/carriages, 87.9, 1221.7, 231.6, 375.8, 101.0, 175.0, 0
   ZONE member/body, 60.3, 1249.3, 204.0, 403.4, 59.5, 125.0, 0
-  ZONE member/legs, 73.8, 1235.8, 217.5, 389.9, 37.6, 83.5, 0
-  ZONE member/pad, 108.0, 1201.6, 251.7, 355.7, 33.8, 61.6, 0
+  ZONE member/legs, 73.8, 1235.8, 217.5, 389.9, 36.1, 83.5, 0
+  ZONE member/pad, 108.0, 1201.6, 251.7, 355.7, 33.8, 60.1, 0
   ZONE chuck/mast, -51.0, 273.0, -139.0, 185.0, 366.0, 562.0, 0
   ZONE chuck/carriages, -61.1, 283.1, -149.1, 195.1, 316.0, 510.0, 0
   ZONE chuck/body, -88.7, 310.7, -176.7, 222.7, 274.5, 460.0, 0
-  ZONE chuck/legs, -75.2, 297.2, -163.2, 209.2, 252.6, 418.5, 0
-  ZONE chuck/pad, -41.0, 263.0, -129.0, 175.0, 250.8, 396.6, 0
+  ZONE chuck/legs, -75.2, 297.2, -163.2, 209.2, 251.1, 418.5, 0
+  ZONE chuck/pad, -41.0, 263.0, -129.0, 175.0, 250.8, 395.1, 0
   ZONE bowl/mast-n, -67.5, 289.5, 71.8, 201.5, 314.0, 562.0, 0
   ZONE bowl/mast-s, -67.5, 289.5, -155.5, -25.8, 314.0, 562.0, 0
   ZONE bowl/mast-e, 159.8, 289.5, -155.5, 201.5, 314.0, 562.0, 0
@@ -164,34 +180,34 @@ Zone table, Gripper-B (refuse a segment that enters X x Y x w, w = Z - kB * B; o
   ZONE bowl/body-s, -105.2, 327.2, -193.2, 0.9, 222.5, 460.0, 0
   ZONE bowl/body-e, 133.1, 327.2, -193.2, 239.2, 222.5, 460.0, 0
   ZONE bowl/body-w, -105.2, 88.9, -193.2, 239.2, 222.5, 460.0, 0
-  ZONE bowl/legs-n, -91.7, 313.7, 54.7, 225.7, 200.6, 418.5, 0
-  ZONE bowl/legs-s, -91.7, 313.7, -179.7, -8.7, 200.6, 418.5, 0
-  ZONE bowl/legs-e, 142.7, 313.7, -179.7, 225.7, 200.6, 418.5, 0
-  ZONE bowl/legs-w, -91.7, 79.3, -179.7, 225.7, 200.6, 418.5, 0
-  ZONE bowl/pad-n, -57.5, 279.5, 78.9, 191.5, 196.8, 396.6, 0
-  ZONE bowl/pad-s, -57.5, 279.5, -145.5, -32.9, 196.8, 396.6, 0
-  ZONE bowl/pad-e, 166.9, 279.5, -145.5, 191.5, 196.8, 396.6, 0
-  ZONE bowl/pad-w, -57.5, 55.1, -145.5, 191.5, 196.8, 396.6, 0
+  ZONE bowl/legs-n, -91.7, 313.7, 54.7, 225.7, 199.1, 418.5, 0
+  ZONE bowl/legs-s, -91.7, 313.7, -179.7, -8.7, 199.1, 418.5, 0
+  ZONE bowl/legs-e, 142.7, 313.7, -179.7, 225.7, 199.1, 418.5, 0
+  ZONE bowl/legs-w, -91.7, 79.3, -179.7, 225.7, 199.1, 418.5, 0
+  ZONE bowl/pad-n, -57.5, 279.5, 78.9, 191.5, 196.8, 395.1, 0
+  ZONE bowl/pad-s, -57.5, 279.5, -145.5, -32.9, 196.8, 395.1, 0
+  ZONE bowl/pad-e, 166.9, 279.5, -145.5, 191.5, 196.8, 395.1, 0
+  ZONE bowl/pad-w, -57.5, 55.1, -145.5, 191.5, 196.8, 395.1, 0
   ZONE syringe/mast, 16.5, 205.5, -77.5, 253.0, -422.0, 180.2, 1
   ZONE syringe/carriages, 6.4, 215.6, -87.6, 263.1, -472.0, 128.2, 1
   ZONE syringe/body, -21.2, 243.2, -115.2, 290.7, -513.5, 78.2, 1
-  ZONE syringe/legs, -7.7, 229.7, -101.7, 277.2, -535.4, 36.7, 1
-  ZONE syringe/pad, 26.5, 195.5, -67.5, 243.0, -539.2, 14.8, 1
+  ZONE syringe/legs, -7.7, 229.7, -101.7, 277.2, -536.9, 36.7, 1
+  ZONE syringe/pad, 26.5, 195.5, -67.5, 243.0, -539.2, 13.3, 1
   ZONE bpost/mast, 39.0, 183.0, 149.0, 273.0, -257.0, 300.0, 1
   ZONE bpost/carriages, 28.9, 193.1, 138.9, 283.1, -307.0, 248.0, 1
   ZONE bpost/body, 1.3, 220.7, 111.3, 310.7, -348.5, 198.0, 1
-  ZONE bpost/legs, 14.8, 207.2, 124.8, 297.2, -370.4, 156.5, 1
-  ZONE bpost/pad, 49.0, 173.0, 159.0, 263.0, -374.2, 134.6, 1
+  ZONE bpost/legs, 14.8, 207.2, 124.8, 297.2, -371.9, 156.5, 1
+  ZONE bpost/pad, 49.0, 173.0, 159.0, 263.0, -374.2, 133.1, 1
   ZONE bcolumn/mast, 11.0, 211.0, 111.0, 311.0, 184.0, 300.0, 0
   ZONE bcolumn/carriages, 0.9, 221.1, 100.9, 321.1, 134.0, 248.0, 0
   ZONE bcolumn/body, -26.7, 248.7, 73.3, 348.7, 92.5, 198.0, 0
-  ZONE bcolumn/legs, -13.2, 235.2, 86.8, 335.2, 70.6, 156.5, 0
-  ZONE bcolumn/pad, 21.0, 201.0, 121.0, 301.0, 66.8, 134.6, 0
+  ZONE bcolumn/legs, -13.2, 235.2, 86.8, 335.2, 69.1, 156.5, 0
+  ZONE bcolumn/pad, 21.0, 201.0, 121.0, 301.0, 66.8, 133.1, 0
   ZONE bchain/mast, 40.0, 182.0, 169.0, 438.0, -115.0, 311.0, 0
   ZONE bchain/carriages, 29.9, 192.1, 158.9, 448.1, -165.0, 259.0, 0
   ZONE bchain/body, 2.3, 219.7, 131.3, 475.7, -206.5, 209.0, 0
-  ZONE bchain/legs, 15.8, 206.2, 144.8, 462.2, -228.4, 167.5, 0
-  ZONE bchain/pad, 50.0, 172.0, 179.0, 428.0, -232.2, 145.6, 0
+  ZONE bchain/legs, 15.8, 206.2, 144.8, 462.2, -229.9, 167.5, 0
+  ZONE bchain/pad, 50.0, 172.0, 179.0, 428.0, -232.2, 144.1, 0
   ZONE floor/A, 351.0, 484.0, 123.5, 256.5, 54.4, 354.0, 0
   ZONE floor/B, 351.0, 484.0, -56.5, 76.5, 54.4, 354.0, 0
   ZONE floor/C, 488.0, 604.0, 22.0, 138.0, 48.7, 354.0, 0

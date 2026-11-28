@@ -90,10 +90,20 @@ BTiers = [  # (name, r, top of tier below head top, bottom of tier below head to
     ("carriages", N("BRTop", 60.1, "CAD", "carriages, spring tubes, chord pins, servo jig: r 60.05"), 0.0, 50.0),
     ("body", N("BRBody", 87.7, "CAD", "body r 86.89 over z 30.2..71.7 of the assembly; racks r 83.74 retracted, "
                                       "+4.0 extended (as modelled) = 87.7"), 50.0, 91.5),
-    ("legs", N("BRLegs", 74.2, "CAD", "three legs r 74.18 (sectors about +-8 deg), ring r 65.27 elsewhere"), 91.5,
-     113.4),
-    ("pad", N("BRPad", 40.0, "CAD", "Ecoflex pad, r 40.0"), 113.4, 117.2),
+    ("legs", N("BRLegs", 74.2, "CAD", "three legs r 74.18 (sectors about +-8 deg), ring r 65.27 elsewhere; down to "
+                                      "the ring's ball pairs, seated (below)"), 91.5, None),
+    ("pad", N("BRPad", 40.0, "CAD", "Ecoflex pad, r 40.0"), None, 117.2),
 ]
+# The ring's ball pairs (the lobe hold, build_filter_cartridge.py's head floating ring: BallR 58.5, BallD 4.0, so
+# r 56.5..60.5) hang BallProtrusion below the ring face and ride with it. They are not in the designer's model, which
+# has nothing but the pad below the ring face; they are the head-side half of the lobe hold coupling. Seated, they
+# reach P + 3.8 - 1.5 = P + 2.3, inside r 74.2, so the legs tier starts there and the pad tier ends there.
+G["BBallsBelowRing"] = N("BBallsBelowRing", Sto["CartP"]["BallProtrusion"], "CAD", "build_filter_cartridge.py "
+                         "BallProtrusion: the ring's ball pairs (r %.1f) hang this far below the ring face" % (
+                             Sto["CartP"]["BallR"] + Sto["CartP"]["BallD"] / 2))
+BLegsBottom = G["BTopToRingSeated"] + G["BBallsBelowRing"]      # 114.9 below the head top
+BTiers[-2] = BTiers[-2][:3] + (BLegsBottom,)
+BTiers[-1] = BTiers[-1][:2] + (BLegsBottom, BTiers[-1][3])
 G["MastAbove"] = N("MastAbove", SL["MastTop"] - 20.0 * 25.4, "UNMEAS",
                    "how far anything moving with Z (the Z extrusion, carriage) stands above the head top; placeholder "
                    "build_mask_stowage.py MastTop 560 - 508; radius 50 from its HeadMastR")
@@ -169,10 +179,29 @@ G["MemberZ"] = N("MemberZ", (SL["MiddleMemberZ"], SL["MiddleMemberZ"] + 20.0), "
 
 # ---------------------------------------------------------------- envelopes
 def EnvB():
-    """Gripper-B tiers as (name, r, z0, z1) in the head frame, z up from the head top (z <= 0 below it)."""
+    """Gripper-B tiers as (name, r, z0, z1) in the head frame, z up from the head top (z <= 0 below it). This is the
+    checked envelope: it covers both ring states."""
     out = []
     for name, r, a, b in BTiers:
         out.append((name, r, -b, -a))
+    return out
+
+
+def RingBelowTop(raised):
+    return G["BTopToRingSeated"] - (G["BRingFloat"] if raised else 0.0)
+
+
+def EnvBState(raised):
+    """Gripper-B tiers for one ring state: the ring's ball pairs ride with the ring, so with the ring raised the
+    legs tier ends 2.1 higher and the pad tier reaches up to it."""
+    bottom = RingBelowTop(raised) + G["BBallsBelowRing"]
+    out = []
+    for name, r, z0, z1 in EnvB():
+        if name == "legs":
+            z0 = -bottom
+        if name == "pad":
+            z1 = -bottom
+        out.append((name, r, z0, z1))
     return out
 
 
@@ -497,10 +526,19 @@ def StowageChecks(rep, d, tiers):
     frame (no machine placement needed). The ring face at a pick is the stowage's TowerPick, in its raised-ring frame
     (RingFaceAtZ0 396.7), so the head top stands 111.3 above it."""
     m = G["Margin"]
-    top = d["TowerPick"] + (G["BTopToRingSeated"] - G["BRingFloat"])
     fixtures = {it.Name: it for it in Sto["Fixtures"](d)}
-    rep("Gripper-B at the prep tower picks (head top %.2f, ring face %.2f raised, pad bottom %.2f)" % (
-        top, d["TowerPick"], top - G["BPadDepth"]))
+    for raised in (True, False):
+        StowageTowerState(rep, d, fixtures, raised, m)
+    StowageMember(rep, d, tiers, m)
+
+
+def StowageTowerState(rep, d, fixtures, raised, m):
+    """One ring state: the ring face at the pick is TowerPick in both states, so the head top stands the state's
+    ring height above it, and the tiers are the state's."""
+    tiers = EnvBState(raised)
+    top = d["TowerPick"] + RingBelowTop(raised)
+    rep("Gripper-B at the prep tower picks, ring %s (head top %.2f, ring face %.2f, pad bottom %.2f)" % (
+        "raised" if raised else "seated", top, d["TowerPick"], top - G["BPadDepth"]))
     for key in ("T1", "T2"):
         x, y = d[key]
         for dy in (0.0, SL["SlideY"], -SL["SlideY"]):
@@ -524,10 +562,12 @@ def StowageChecks(rep, d, tiers):
                     rep.Check(True, "%s: pad bottom %.2f above the tower seat top (no margin: the pad works inside the "
                               "mask bore)" % (key, padGap))
                 else:
-                    rep.Warning("%s: pad bottom %.2f under the tower seat top in the raised-ring frame; seated "
-                                "(+2.1) it is %.2f. A pad 2.0 higher is an open question for the Gripper-B "
-                                "designer; the stowage pick heights need the ring state settled" % (
-                                    key, padGap, padGap + G["BRingFloat"]))
+                    rep.Warning("%s: pad bottom %.2f under the tower seat top with the ring raised. A pad 2.0 higher "
+                                "is an open question for the Gripper-B designer; the stowage pick heights need the "
+                                "ring state settled" % (key, padGap))
+
+
+def StowageMember(rep, d, tiers, m):
     # front middle member: the head at its front-most reach
     yFront = d["ReachFront"]
     gap = yFront - max(t[1] for t in tiers) - G["MemberY"][1]
