@@ -917,7 +917,7 @@ Both UIs carry functionally equivalent — not byte-identical — spincoater par
 | M750.cpp | `Marlin/src/gcode/control/` | Spincoater spin cycle handler |
 | M751_M752.cpp | `Marlin/src/gcode/control/` | Spincoater datum set + index home |
 | M753.cpp | `Marlin/src/gcode/control/` | ODrive UART diagnostic (Serial2 probe) |
-| M754.cpp | `Marlin/src/gcode/control/` | ODrive encoder configuration dump over UART, read-only (`echo:SPIN CFG:` lines) — answers run-sheet Task 2 / issue #46 without the ODrive USB link |
+| M754.cpp | `Marlin/src/gcode/control/` | ODrive configuration dump over UART, read-only (`echo:SPIN CFG:` lines): the encoder reference (run-sheet Task 2 / issue #46 without the ODrive USB link), the index search lock-in, the DC bus and regen limits, the last fault and the axis watchdog (issue #201) |
 | spincoater.h | `Marlin/src/feature/` | ODrive raw ASCII communication namespace |
 | spincoater.cpp | `Marlin/src/feature/` | ODrive Serial2 communication implementation |
 | gcode.cpp | `Marlin/src/gcode/` | M-code dispatch (M750–M754 cases added, `:972-976`) |
