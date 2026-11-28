@@ -209,6 +209,7 @@ def HeadVolumes():
         padLow = SI.PadForRing(w, "Raised")
         worked = "cartridge" if k in ("C", "D") else "mask"
         outer = Sweep(Strip3(HeadPieces("outer", "pad")), path, padLow, padCross) + [Mast(path, padLow)]
+        outer += Sweep(Strip3(HeadPieces("outer", "ring")), path, w, cross)
         # the compliant pad ends at the worked item's bottom, where it presses (section 6 reports the contact)
         inner = Sweep(Strip3(HeadPieces("inner", "pad")), path, padLow, padCross, floor=w - ItemPitch(worked))
         inner += Sweep(Strip3(HeadPieces("inner", "ring")), path, w, cross)
@@ -227,7 +228,8 @@ def HeadVolumes():
     ringTop = padTop + SI.HeadDatum["RingAbovePad"]["Raised"]
     pieces = Sweep(Strip3(HeadPieces("outer", "pad") + HeadPieces("inner", "pad")), path, padCross, padTop,
                    floor=ringCrossLow - SI.Item["ComboPitch"])
-    pieces += Sweep(Strip3(HeadPieces("inner", "ring")) + CarryPieces("combo", True), path, ringCrossLow, ringTop)
+    pieces += Sweep(Strip3(HeadPieces("inner", "ring") + HeadPieces("outer", "ring")) + CarryPieces("combo", True),
+                    path, ringCrossLow, ringTop)
     vols["HeadCross"] = FuseAll(pieces + [Mast(path, padCross)])
     return vols
 
@@ -265,11 +267,16 @@ def KeepInSolids():
             if c not in out:
                 raise ValueError("%s cuts %s, which is not listed before it" % (k["Name"], c))
             s = s.cut(out[c])
+        if k["Name"] not in OnLid:
+            # every strip keep-in stays 1 mm inside the strip's edges
+            (x0, x1), (y0, y1) = SI.Frame["StripUseX"], SI.Frame["StripUseY"]
+            s = s.common(Box(x0, x1, y0, y1, -1.0, 2000.0))
         out[k["Name"]] = s
         cutVol[k["Name"]] = (v0, v0 - s.Volume)
     return out, cutVol
 
 
+OnLid = {"PrepTowers", "CameraKeepIn"}
 GroupOf = {k["Name"]: k.get("Group", k["Name"]) for k in SI.KeepIns}
 AllowHead = {k["Name"]: (k.get("AllowHead", []), k.get("Rule", "")) for k in SI.KeepIns}
 
@@ -480,6 +487,10 @@ def Main():
     txt = ("  lowest head point on the transit plane, both ring states, carrying an armed mask: %.2f grown (seated, "
            "the mask's bottom), against StorageCeiling %.1f" % (lowest, SI.StorageCeiling))
     Line(txt + "  ok") if lowest >= SI.StorageCeiling else Fail(txt)
+    need = SI.StorageCeiling + Grow + SI.Item["ComboPitch"] + (SI.HeadDatum["RingAbovePad"]["Raised"] -
+                                                                 SI.HeadDatum["RingAbovePad"]["Seated"])
+    Line("  lowest transit face that passes (information): %.2f raised, from the armed mask under a seated ring over "
+         "C's top, grown; 360.0 keeps %.2f" % (need, t["Face"] - need))
     low = min(wp["Face"] for wp in SI.WorkPoses.values())
     Line("  highest machine Z at a storage pose: %.2f (raised, at T1 and T2); the legacy Z_MAX_POS %.0f (information)"
          % (SI.MachineZ(SI.PadForRing(low, "Raised")), SI.Machine["ZMaxLegacy"]))
@@ -492,9 +503,9 @@ def Main():
     txt = ("  one transit plane: each descent or ascent at A or B grows from %.3f to %.3f mm; at %.0f mm/s^2 a "
            "triangular move takes %.3f against %.3f s (peak %.1f mm/s, under %.0f): %.3f s more per descent and ascent, "
            "%.3f s per pile move (a pick and a place), %.1f s on the worst layer (%d moves) and %.1f s on the mean "
-           "(%.1f), against a %.0f s spin and cure" % (
+           "(%.1f), against the %.0f s window (spin plus cure less the step in flight)" % (
                d0, d1, tc["ZAccel"], t1, t0, vpk, tc["ZFeed"], perTrip, perMove, perMove * tc["MaxMovesPerLayer"],
-               tc["MaxMovesPerLayer"], perMove * tc["MeanMovesPerLayer"], tc["MeanMovesPerLayer"], tc["SpinCureSeconds"]))
+               tc["MaxMovesPerLayer"], perMove * tc["MeanMovesPerLayer"], tc["MeanMovesPerLayer"], tc["WindowSeconds"]))
     Line(txt + "  ok") if vpk <= tc["ZFeed"] else Fail(txt + " (not triangular)")
     tr = SI.Travel
     Line("  travels (derived, so not checks): U %.3f = 32 bare pitches, I %.3f = 39 cartridge pitches, D pad %.3f..%.3f"
@@ -569,7 +580,7 @@ def Main():
     Line("  the seat alone: the raised pad bottom at a tower is %.2f below the seat top, the seated one %.2f above it. "
          "A relief would be radius 42 (pad 40 + 2) and %.2f deep (+ 1.5), but the mask's stencil lies on the seat over "
          "it, so the pad reaches the stencil first (lines above): a relief would let the stencil bow, not protect it "
-         "(proposed only, not adopted)" % (under, -(seatTop - SI.PadForRing(SI.Faces["TowerPick"], "Seated")),
+         "(REJECTED, storage lead)" % (under, -(seatTop - SI.PadForRing(SI.Faces["TowerPick"], "Seated")),
                                            under + 1.5))
     body = parts["Body"]
     lo_, hi_ = 0.0, 60.0
@@ -595,8 +606,23 @@ def Main():
             n, vx[0], vx[1], vy[0], vy[1], g_)
         Line(txt + "  ok") if v <= Tol else Fail(txt + "  COVERS VENTS")
     sep = Gap(keep["MotorCableRoute"], keep["SensorCableRoute"])
-    txt = "  motor route to sensor route: %.1f mm apart (at least %.0f where possible)" % (sep, SI.MinRouteSeparation)
-    Line(txt + "  ok") if sep >= SI.MinRouteSeparation else Warn(txt)
+    cs = SI.CloseRouteStretch
+    # the length of the U motor cable's path (its route's centerline: along the band, then up the drop to the motor)
+    # that runs within NearGap of the sensor route's keep-in, sampled every mm
+    poly = [(32.0, 166.0, 15.0), (182.0, 166.0, 15.0), (182.0, 163.75, 15.0), (182.0, 163.75, 97.0)]
+    near = 0.0
+    for (ax, ay, az), (bx, by, bz) in zip(poly[:-1], poly[1:]):
+        seg = math.dist((ax, ay, az), (bx, by, bz))
+        n_ = max(1, int(seg))
+        for i in range(n_):
+            f0 = (i + 0.5) / n_
+            pt = Part.Vertex(V(ax + (bx - ax) * f0, ay + (by - ay) * f0, az + (bz - az) * f0))
+            if pt.distToShape(keep["SensorCableRoute"])[0] < cs["NearGap"]:
+                near += seg / n_
+    txt = ("  motor route to sensor route: %.1f mm apart at the closest, beside the library worm stage (accepted by "
+           "#276: %s); the U motor cable's path runs within %.0f mm of the sensor route for %.0f mm (limit %.0f)" % (
+               sep, cs["Shield"], cs["NearGap"], near, cs["MaxNearLength"]))
+    Line(txt + "  ok") if near < cs["MaxNearLength"] else Warn(txt + ": OVER THE LIMIT, reported to the storage lead")
     for kind, entry in (("Motor", "ULM"), ("Sensor", "UL")):
         pk = SI.CableParking[kind]
         e = SI.CableEntries[entry]
@@ -604,7 +630,7 @@ def Main():
         far = max(math.dist((SI.Frame["StripW"] - SI.Frame["PanelT"], e["Y"], e["Z"]), (x, y, z))
                   for x in (x0, x1) for y in (y0, y1) for z in (z0, z1))
         inRoute = Shared(Box(*pk[1:7]), keep[kind + "CableRoute"]) >= Box(*pk[1:7]).Volume - Tol
-        txt = "  %s parking %s: farthest corner %.0f mm from %s's centre (pigtail %.0f), inside its route %s" % (
+        txt = "  %s parking %s: farthest corner %.0f mm from %s's center (pigtail %.0f), inside its route %s" % (
             kind.lower(), BBText(Box(*pk[1:7]).BoundBox), far, entry, SI.Pigtail["Length"], inRoute)
         Line(txt + "  ok") if far <= SI.Pigtail["Length"] and inRoute else Fail(txt)
     st = SI.PrepTowerStand
@@ -621,8 +647,11 @@ def Main():
          "armed mask %.0f g (printed parts as PETG, balls, magnets and plate as steel); %.2f kg static per tower" % (
              standG, foot / 1000, post / 1000, seat / 1000, ring * st["SteelDensity"], payG, (standG + payG) / 1000))
     tl = SI.TowerLoads
-    Line("  tower design load: normal %.0f N down; fault %.0f N down (Z to motor stall; PENDING the Z motor's nameplate); "
-         "up: %s; path: %s" % (tl["NormalN"], tl["FaultDownN"], tl["Up"], tl["Path"]))
+    Line("  tower design load: normal %.0f N down; fault %.0f N down, %s; up: %s; path: %s; %s; lateral: about %.0f N "
+         "per thumb screw before the tower slides along the slot (UNMEASURED)" % (
+             tl["NormalN"], tl["FaultDownN"], tl["FaultBasis"], tl["Up"], tl["Path"], tl["MemberLimits"],
+             tl["LateralSlipN"]))
+    Warn("  open owner measurements for the tower fault load: %s" % tl["OwnerMeasurements"])
     lm = SI.LidMember
     member = Box(lm["X"][0], lm["X"][1], lm["Y"][0], lm["Y"][1], lm["ZTop"] - lm["Depth"], lm["ZTop"])
     for k in ("T1", "T2"):
@@ -638,12 +667,11 @@ def Main():
     cam = keep["CameraKeepIn"].BoundBox
     camOk = all(lm["X"][0] < hx < lm["X"][1] and cam.XMin < hx < cam.XMax and cam.YMin < hy < cam.YMax and
                 lm["Y"][0] < hy < lm["Y"][1] for hx, hy in SI.HardPoints["Camera"])
-    txt = "  camera mount thumb screws at %s, on the member's centreline and inside the camera keep-in" % (
+    txt = "  camera mount thumb screws at %s, on the member's centerline and inside the camera keep-in" % (
         ", ".join("(%.1f, %.1f)" % q for q in SI.HardPoints["Camera"]))
     Line(txt + "  ok") if camOk else Fail(txt)
-    Warn("  lid member band x %.1f..%.1f centred on the tower axes: UNCONFIRMED (#276 gives box y 86.5, which "
-         "draw_wiring.py's frame puts at strip x %.1f; the tower axes are box y %.1f)" % (
-             lm["X"][0], lm["X"][1], SI.Frame["StripW"] + 86.5, SI.Axes["T1"][0] - SI.Frame["StripW"]))
+    Warn("  lid member band x %.1f..%.1f (box y %.1f..%.1f), centered on the tower axes: pending the #276 update" % (
+        lm["X"][0], lm["X"][1], SI.LidMemberBoxY[0], SI.LidMemberBoxY[1]))
     Warn("  the tower stand is not sized for the %.0f N fault load: either it survives it, or it is a sacrificial part "
          "whose failure does not damage the lid (open item)" % tl["FaultDownN"])
     Warn("  box lift-out (ADR-0015, #276): nothing on the lid above z %.2f; an armed tower reaches %.3f and the camera "
@@ -655,6 +683,13 @@ def Main():
              SI.AxisMap["U"]["MaxPin"], SI.AxisMap["U"]["MinPin"], SI.AxisMap["I"]["StepPin"],
              SI.AxisMap["I"]["DirPin"], SI.AxisMap["I"]["EnablePin"], SI.BeamPins["CB1"]["Pin"],
              SI.BeamPins["CB2"]["Pin"], SI.BeamPins["DOptional"]["Pin"]))
+    Line("  operating rules:")
+    for r_ in SI.OperatingRules:
+        Line("    - " + r_)
+    Line("  interface conflicts, open with the head lead and Wonjin Kim:")
+    for c_ in SI.PadConflicts:
+        Line("    - " + c_["What"] + ("; interim: " + c_["Interim"] if "Interim" in c_ else "") +
+             ("; fixes: " + c_["Fixes"] if "Fixes" in c_ else ""))
     used = ([SI.AxisMap["U"][k] for k in ("StepPin", "DirPin", "EnablePin")] +
             [SI.AxisMap["I"][k] for k in ("StepPin", "DirPin", "EnablePin")] + [b["Pin"] for b in SI.BeamPins.values()])
     txt = "  storage pins distinct from each other (against the whole board: tools/check_wiring_pins.py, #276): %s" % (
@@ -667,13 +702,16 @@ def Main():
     Warn("  strip left edge at machine X %.0f (StripLeftMachineX) and head X reach to x %.0f: NOT MEASURED" % (
         SI.StripLeftMachineX, SI.Machine["HeadXMax"]))
     Warn("  which end of Y is Y0 in this frame: UNMEASURED (both mappings listed in section 5)")
-    Warn("  head steps from #274's body, pending its merge: the full ring at r 74.2 (leg sectors are information "
-         "only); the body steps start 3.8 above the pad bottom, reading #274's F as the seated ring face (PENDING #274)")
+    Warn("  head steps from #274, pending its merge: legs as the full ring at r 74.2 riding on the ring (leg sectors "
+         "are information only), the bands from F+25 fixed to the head from the pad bottom + 28.8")
     Warn("  which ring state applies at each pick (raised or seated) is Wonjin's question (Share_CAD change 2): every "
          "check here covers both")
     Warn("  camera keep-in: PLACEHOLDER until the #240 mount study reports")
-    Warn("  cable routes drawn here from #276's rules: pending the control box lead's review; the connector sizes "
-         "(GX16-4, GX12) are ASSUMED from listings")
+    Warn("  the cable connector sizes (GX16-4, GX12) are ASSUMED from listings")
+    Warn("  the box's front-to-back place (box x = strip y - %.3f) is ASSUMED: with its panels the box is %.2f deep "
+         "against the strip's %.2f (#276's ring table is authoritative once it lands)" % (
+             SI.Frame["BoxY0"], SI.Frame["BoxDepth"] + 2 * (SI.Frame["PanelT"] + SI.Frame["HeadM5H"]),
+             SI.Frame["StripD"]))
     Warn("  beam positions on the columns and the beams' NPN parts: not designed (wiring rule: %s)" % (
         SI.BeamWiring["Output"].split(":")[0]))
     Line()
@@ -814,10 +852,11 @@ def Main():
     Row("belt_elevator", "masks in the library", P["NLib"], SI.Counts["LibMax"], "")
     cage = [it for it in refs if it.Name == "CageRingA"][0].Shape.BoundBox
     Row("belt_elevator", "cage top ring (reference) x min", cage.XMin, SI.Frame["StripUseX"][0],
-        "the strip ends at x 0: the ring (r 72 about x 67.5) needs a flat or a smaller radius on its -x side")
+        "BELT MODEL MUST CHANGE: the top ring as three segments inside r 66 (S3 brief), which also removes this "
+        "overhang")
     Row("belt_elevator", "cage top ring A x max (D's tube from x 138.0)", cage.XMax, SI.LibColXMax,
-        "ring A (r 72) and D's tube (r 58) have axes 128.89 apart: they collide, 1.11 mm deep in plan at z 332.5..337 "
-        "(section 8); the library stops at x 136.5")
+        "BELT MODEL MUST CHANGE: ring A (r 72) and D's tube (r 58), axes 128.89 apart, collide 1.11 mm deep in plan "
+        "at z 332.5..337 (section 8); the top ring as three segments inside r 66 (S3 brief)")
     Row("belt_elevator", "head envelope", "coarse 77.5/81/50", "#274 steps", "#274, pending its merge")
     width = max(len(r[1]) for r in rows)
     agree = [r for r in rows if r[4] == "agrees"]

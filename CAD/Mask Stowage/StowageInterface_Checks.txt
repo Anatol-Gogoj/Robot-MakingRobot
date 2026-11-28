@@ -21,8 +21,8 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
 
 2. Keep-ins and payload zones of different owners against each other (shared volume > 1e-03 mm^3)
   ok, no overlaps among 13 solids
-  LibraryTower: its cuts (MotorCableRoute, SensorCableRoute) remove 987 of 12494230 mm^3, so it touches what cut it (gap 0.00 below)
-  CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, LibraryTower) remove 190766 of 10096358 mm^3, so it touches what cut it (gap 0.00 below)
+  LibraryTower: its cuts (MotorCableRoute, SensorCableRoute) remove 987 of 12438703 mm^3, so it touches what cut it (gap 0.00 below)
+  CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, LibraryTower) remove 190766 of 10082838 mm^3, so it touches what cut it (gap 0.00 below)
   closest pairs (gap, mm):
     LibraryTower     CartridgeTower     0.00
     MotorCableRoute  CartridgeTower     0.00
@@ -37,12 +37,12 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
     Payload_A        Payload_D          7.89
     LibraryPadRise   Payload_C         11.92
 
-3. Every keep-in and payload zone inside the strip (x 0.0..257.525, y 0.0..458.787, z >= 0) or on the box lid (x 266.7..609.6, y 0.894..457.894, z >= 282.575)
-  MotorCableRoute  x 0.00..257.52 y 157.50..457.80 z 0.00..215.00  in the strip
+3. Every keep-in and payload zone inside the strip (x 1.0..257.525, y 1.0..457.787, z >= 0) or on the box lid (x 266.7..609.6, y 0.894..457.894, z >= 282.575)
+  MotorCableRoute  x 1.00..257.52 y 157.50..457.79 z 0.00..215.00  in the strip
   SensorCableRoute x 80.00..257.52 y 1.00..300.00 z 0.00..215.00  in the strip
-  LibraryTower     x 0.00..196.00 y 0.50..419.00 z 0.00..337.00  in the strip
-  LibraryPadRise   x 0.00..136.50 y 23.69..363.69 z 337.00..344.00  in the strip
-  CartridgeTower   x 113.50..256.00 y 0.50..374.00 z 0.00..345.74  in the strip
+  LibraryTower     x 1.00..196.00 y 1.00..419.00 z 0.00..337.00  in the strip
+  LibraryPadRise   x 1.00..136.50 y 23.69..363.69 z 337.00..344.00  in the strip
+  CartridgeTower   x 113.50..256.00 y 1.00..374.00 z 0.00..345.74  in the strip
   PrepTowers       x 284.00..406.00 y 42.69..344.69 z 282.57..302.57  on the lid
   CameraKeepIn     x 300.00..390.00 y 385.00..455.00 z 287.57..450.00  on the lid
   Payload_A        x 1.00..134.00 y 31.19..170.19 z 179.73..344.00  in the strip
@@ -63,12 +63,12 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 337.50..360.00  ok; nearest LibraryTower 2.38 mm
   HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 302.57..360.00  ok; nearest CartridgeTower 33.63 mm
   HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 302.57..360.00  ok; nearest CartridgeTower 22.00 mm
-  HeadWorkOuter_A    x -21.40..156.40 y 4.79..202.59 z 340.23..560.00  ok; nearest CartridgeTower 0.23 mm
-  HeadWorkOuter_B    x -21.40..156.40 y 184.79..382.59 z 340.23..560.00  ok; nearest LibraryTower 3.23 mm
-  HeadWorkOuter_C    x 107.10..284.90 y 124.79..302.59 z 345.90..560.00  ok; nearest CartridgeTower 0.16 mm
-  HeadWorkOuter_D    x 107.10..284.90 y 4.79..182.59 z 350.90..560.00  ok; nearest Payload_C 0.90 mm
-  HeadWorkOuter_T1   x 256.10..433.90 y 184.79..382.59 z 303.94..560.00  ok; nearest PrepTowers 1.36 mm
-  HeadWorkOuter_T2   x 256.10..433.90 y 4.79..202.59 z 303.94..560.00  ok; nearest PrepTowers 1.36 mm
+  HeadWorkOuter_A    x -21.40..156.40 y 4.79..202.59 z 342.33..560.00  ok; nearest CartridgeTower 2.33 mm
+  HeadWorkOuter_B    x -21.40..156.40 y 184.79..382.59 z 342.33..560.00  ok; nearest LibraryTower 5.33 mm
+  HeadWorkOuter_C    x 107.10..284.90 y 124.79..302.59 z 348.00..560.00  ok; nearest CartridgeTower 2.26 mm
+  HeadWorkOuter_D    x 107.10..284.90 y 4.79..182.59 z 353.00..560.00  ok; nearest Payload_C 3.00 mm
+  HeadWorkOuter_T1   x 256.10..433.90 y 184.79..382.59 z 306.04..560.00  ok; nearest CameraKeepIn 2.41 mm
+  HeadWorkOuter_T2   x 256.10..433.90 y 4.79..202.59 z 306.04..560.00  ok; nearest PrepTowers 3.46 mm
 
 5. Poses, reach, travels and the pad (pad bottom P is the datum, machine Z = 390.8 - P; ring face R = P + 5.9 raised, P + 3.8 seated)
   A   axis (67.50, 103.6875), ring face 344.328 at the item: raised P 338.428 Z 52.37; seated P 340.528 Z 50.27; machine X 417.5, Y 10.0 (Y0 front) or 190.0  ok
@@ -79,8 +79,9 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   T2  axis (345.00, 103.6875), ring face 308.037 at the item: raised P 302.137 Z 88.66; seated P 304.237 Z 86.56; machine X 695.0, Y 10.0 (Y0 front) or 190.0  ok
   transit plane: ring face 360.0 raised, pad bottom 354.1, ring face 357.9 seated at that height, machine Z 36.7  ok
   lowest head point on the transit plane, both ring states, carrying an armed mask: 350.44 grown (seated, the mask's bottom), against StorageCeiling 350.0  ok
+  lowest transit face that passes (information): 359.56 raised, from the armed mask under a seated ring over C's top, grown; 360.0 keeps 0.44
   highest machine Z at a storage pose: 88.66 (raised, at T1 and T2); the legacy Z_MAX_POS 186 (information)
-  one transit plane: each descent or ascent at A or B grows from 9.672 to 15.672 mm; at 100 mm/s^2 a triangular move takes 0.792 against 0.622 s (peak 39.6 mm/s, under 50): 0.340 s more per descent and ascent, 0.679 s per pile move (a pick and a place), 21.1 s on the worst layer (31 moves) and 7.4 s on the mean (10.9), against a 530 s spin and cure  ok
+  one transit plane: each descent or ascent at A or B grows from 9.672 to 15.672 mm; at 100 mm/s^2 a triangular move takes 0.792 against 0.622 s (peak 39.6 mm/s, under 50): 0.340 s more per descent and ascent, 0.679 s per pile move (a pick and a place), 21.1 s on the worst layer (31 moves) and 7.4 s on the mean (10.9), against the 475 s window (spin plus cure less the step in flight)  ok
   travels (derived, so not checks): U 164.274 = 32 bare pitches, I 185.718 = 39 cartridge pitches, D pad 149.020..334.738
   D holds 40 >= 32 layers  ok
   I travel 185.7 within today's I axis travel 343 (Configuration.h)  ok
@@ -97,7 +98,7 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
     C: top cartridge, a cartridge under it     seated P 346.200: nearest worked cartridge body, gap -3.04, WARNING
     D: the held spent cartridge at the eject   raised P 349.100: nearest worked cartridge body, gap -5.14; presses on CNT film, filter, WARNING
     D: the held spent cartridge at the eject   seated P 351.200: nearest worked cartridge body, gap -3.04, WARNING
-  the seat alone: the raised pad bottom at a tower is 0.44 below the seat top, the seated one 1.66 above it. A relief would be radius 42 (pad 40 + 2) and 1.94 deep (+ 1.5), but the mask's stencil lies on the seat over it, so the pad reaches the stencil first (lines above): a relief would let the stencil bow, not protect it (proposed only, not adopted)
+  the seat alone: the raised pad bottom at a tower is 0.44 below the seat top, the seated one 1.66 above it. A relief would be radius 42 (pad 40 + 2) and 1.94 deep (+ 1.5), but the mask's stencil lies on the seat over it, so the pad reaches the stencil first (lines above): a relief would let the stencil bow, not protect it (REJECTED, storage lead)
   the cartridge body's bore is r 39.00, under the pad's r 40: the pad lands on the body's top rim (0.762 under the ring face) at every cartridge and armed-mask pose, in both ring states (head lead, #274)
 
 6. Box lid, cable routes and prep tower mounts (control box interface #276)
@@ -105,34 +106,45 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   Payload_T1   against the top panel's driver vents (x 425.2..513.2, y 32.9..290.9): gap 13.70  ok
   Payload_T2   against the top panel's driver vents (x 425.2..513.2, y 32.9..290.9): gap 13.70  ok
   PrepTowers   against the top panel's driver vents (x 425.2..513.2, y 32.9..290.9): gap 19.20  ok
-  motor route to sensor route: 6.0 mm apart (at least 50 where possible), WARNING
-  motor parking x 238.00..257.52 y 365.90..430.00 z 100.00..215.00: farthest corner 96 mm from ULM's centre (pigtail 300), inside its route True  ok
-  sensor parking x 240.00..257.52 y 146.00..170.00 z 60.00..215.00: farthest corner 132 mm from UL's centre (pigtail 300), inside its route True  ok
+  motor route to sensor route: 6.0 mm apart at the closest, beside the library worm stage (accepted by #276: beam cable shielded over the stretch; drain at the box end only, to a PE terminal (USLKG 5) at the field rail's end by UL; never to 0V-S or the shield bar); the U motor cable's path runs within 42 mm of the sensor route for 200 mm (limit 150): OVER THE LIMIT, reported to the storage lead, WARNING
+  motor parking x 238.00..257.52 y 365.90..430.00 z 100.00..215.00: farthest corner 96 mm from ULM's center (pigtail 300), inside its route True  ok
+  sensor parking x 240.00..257.52 y 146.00..170.00 z 60.00..215.00: farthest corner 132 mm from UL's center (pigtail 300), inside its route True  ok
   tower stand mass, solid PETG upper bound: 224 g (foot 73, post 2, seat 90 cm^3; G90 ring 16 g); armed mask 46 g (printed parts as PETG, balls, magnets and plate as steel); 0.27 kg static per tower
-  tower design load: normal 3 N down; fault 980 N down (Z to motor stall; PENDING the Z motor's nameplate); up: the latch-magnet pull only (#226): a flat seat cannot be hooked; path: down through the foot onto the top panel over the member's 20 mm top face; the thumb screws carry none of it
+  tower design load: normal 3 N down; fault 1530 N down, PROVISIONAL (3 N m, eta 0.4, 5 mm lead); 980 N at 1.9 N m; 1900 to 2450 N for a multi-start trapezoidal screw and about 3400 N for a ball screw at 3 N m; up: the latch-magnet pull only (#226): a flat seat cannot be hooked; path: down through the foot onto the top panel over the member's 20 mm top face; the thumb screws carry none of it; #276: the 2040 carries 1530 N at about 68 MPa; limit loads 2480 N at yield and 1650 N with a 1.5 factor (A6063-T5), 4620 and 3080 N (A6N01-T5); lateral: about 100 N per thumb screw before the tower slides along the slot (UNMEASURED)
+  open owner measurements for the tower fault load: Z motor's nameplate holding torque; Z driver current; Z screw's type, diameter and starts, WARNING
   T1 foot x 290.0..400.0, y 228.69..338.69 bears on the lid member's top (x 335.0..355.0); thumb screws at (345.0, 243.69), (345.0, 323.69)  ok
   T2 foot x 290.0..400.0, y 48.69..158.69 bears on the lid member's top (x 335.0..355.0); thumb screws at (345.0, 63.69), (345.0, 143.69)  ok
-  camera mount thumb screws at (345.0, 395.0), (345.0, 435.0), on the member's centreline and inside the camera keep-in  ok
-  lid member band x 335.0..355.0 centred on the tower axes: UNCONFIRMED (#276 gives box y 86.5, which draw_wiring.py's frame puts at strip x 353.2; the tower axes are box y 78.3), WARNING
-  the tower stand is not sized for the 980 N fault load: either it survives it, or it is a sacrificial part whose failure does not damage the lid (open item), WARNING
+  camera mount thumb screws at (345.0, 395.0), (345.0, 435.0), on the member's centerline and inside the camera keep-in  ok
+  lid member band x 335.0..355.0 (box y 68.3..88.3), centered on the tower axes: pending the #276 update, WARNING
+  the tower stand is not sized for the 1530 N fault load: either it survives it, or it is a sacrificial part whose failure does not damage the lid (open item), WARNING
   box lift-out (ADR-0015, #276): nothing on the lid above z 297.05; an armed tower reaches 308.037 and the camera keep-in 450.0, so both come off by hand (thumb screws), WARNING
   pins CONFIRMED (#276): U STEP 37, DIR 41, ENABLE 49, U_MAX 57 (beam A), U_MIN 58 (beam B); I STEP 2, DIR 9, ENABLE 12; C beams B1 15, B2 47; D beam 59 (optional)
+  operating rules:
+    - After any crash or any unplanned contact with T1 or T2, re-register both towers before the next run (#276: a tower slides along the lid member's slot above about 100 N per thumb screw, UNMEASURED).
+    - Bare mask picks and places in the seated ring state only, until the pad conflicts are settled (storage lead, 2026-11-28; head lead and Wonjin Kim): raised, the pad presses a mask's stencil 0.94 mm.
+    - While the head works at library column K, pad K is at or below S0 - BarePitch (state rule 1).
+    - While the head is over a payload zone, the payload's top is at or below the zone's top (state rule 2).
+    - If M119 or a U home shows a false trigger on pins 57 or 58 (U's limit inputs), the stretch where the U motor cable runs beside the library beam cable is the first suspect (#276).
+  interface conflicts, open with the head lead and Wonjin Kim:
+    - bare mask picks in the raised ring state: the pad hangs 0.44 under the mask's bottom and presses its stencil 0.94 mm (rim 0.5 thick); interim: seated-only bare mask picks (OperatingRules)
+    - the pad (r 40) is wider than the cartridge body's bore (r 39.0, build_filter_cartridge.py SleeveID 78.0, 'proven bore'): at every cartridge and armed-mask pose the pad lands on the body's rim (0.762 under the ring face, compressing 3.04 seated, 5.14 raised) and, raised, reaches the filter; fixes: a pad of r 38 or less (Gripper-B's pad: Wonjin's head CAD and #274's head interface), or a body bore of r 40.5 or more (SleeveID 81 in tools/build_filter_cartridge.py, which also leaves the proven FilterSandwich_v20260909 bore)
   storage pins distinct from each other (against the whole board: tools/check_wiring_pins.py, #276): [2, 9, 12, 15, 37, 41, 47, 49, 57, 58, 59]  ok
 
 7. Open assumptions
   strip left edge at machine X 350 (StripLeftMachineX) and head X reach to x 420: NOT MEASURED, WARNING
   which end of Y is Y0 in this frame: UNMEASURED (both mappings listed in section 5), WARNING
-  head steps from #274's body, pending its merge: the full ring at r 74.2 (leg sectors are information only); the body steps start 3.8 above the pad bottom, reading #274's F as the seated ring face (PENDING #274), WARNING
+  head steps from #274, pending its merge: legs as the full ring at r 74.2 riding on the ring (leg sectors are information only), the bands from F+25 fixed to the head from the pad bottom + 28.8, WARNING
   which ring state applies at each pick (raised or seated) is Wonjin's question (Share_CAD change 2): every check here covers both, WARNING
   camera keep-in: PLACEHOLDER until the #240 mount study reports, WARNING
-  cable routes drawn here from #276's rules: pending the control box lead's review; the connector sizes (GX16-4, GX12) are ASSUMED from listings, WARNING
+  the cable connector sizes (GX16-4, GX12) are ASSUMED from listings, WARNING
+  the box's front-to-back place (box x = strip y - 0.894) is ASSUMED: with its panels the box is 473.35 deep against the strip's 458.79 (#276's ring table is authoritative once it lands), WARNING
   beam positions on the columns and the beams' NPN parts: not designed (wiring rule: NPN open collector only), WARNING
 
 8. Today's tools/build_belt_elevator.py (v20261128-A) against the keep-ins and the head (13 states per tower)
   CageRingA and TubeD, reference parts of the merged #272 model, collide: 56.3 mm^3 shared, WARNING
   423 part states checked (13 per tower and the two at the library state rule's limit); 44 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
-  CageRingA                1052.60 mm^3 outside LibraryTower (ref), x -4.50..139.50 y 78.63..128.74 z 332.50..337.00, WARNING
-  CageRingB                1052.60 mm^3 outside LibraryTower (ref), x -4.50..139.50 y 258.63..308.74 z 332.50..337.00, WARNING
+  CageRingA                1289.76 mm^3 outside LibraryTower (ref), x -4.50..139.50 y 76.09..131.29 z 332.50..337.00, WARNING
+  CageRingB                1289.76 mm^3 outside LibraryTower (ref), x -4.50..139.50 y 256.09..311.29 z 332.50..337.00, WARNING
   no part meets the head's swept volume (the inner work volume at its own tower excepted)
 
 9. Mismatch report: today's generators against the interface (the interface keeps its value; why)
@@ -149,9 +161,9 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   mask_stowage  head mid step r (+19.8..+61.3)                                81.000 -> 86.900       #274 racks r 83.7 (+24..+50) and body r 86.9 (+50..+63.4): larger than the coarse 81
   mask_stowage  head top step r (+61.3..+111.3)                               50.000 -> 60.000       #274 r 60.0 to +113.4
   belt_elevator A-B transit face                                             354.000 -> 360.000      one transit plane for every storage move (storage lead, 2026-11-28): at 354 the A-B move depended on a plan gap to C's column; the cost is in section 5
-  belt_elevator cage top ring (reference) x min                               -4.500 -> 0.000        the strip ends at x 0: the ring (r 72 about x 67.5) needs a flat or a smaller radius on its -x side
-  belt_elevator cage top ring A x max (D's tube from x 138.0)                139.500 -> 136.500      ring A (r 72) and D's tube (r 58) have axes 128.89 apart: they collide, 1.11 mm deep in plan at z 332.5..337 (section 8); the library stops at x 136.5
+  belt_elevator cage top ring (reference) x min                               -4.500 -> 1.000        BELT MODEL MUST CHANGE: the top ring as three segments inside r 66 (S3 brief), which also removes this overhang
+  belt_elevator cage top ring A x max (D's tube from x 138.0)                139.500 -> 136.500      BELT MODEL MUST CHANGE: ring A (r 72) and D's tube (r 58), axes 128.89 apart, collide 1.11 mm deep in plan at z 332.5..337 (section 8); the top ring as three segments inside r 66 (S3 brief)
   belt_elevator head envelope                                           coarse 77.5/81/50 -> #274 steps   #274, pending its merge
   agree (31): mask_stowage axis A (L2) x; mask_stowage axis A (L2) y; mask_stowage axis B (L1) x; mask_stowage axis B (L1) y; mask_stowage axis C (C) x; mask_stowage axis C (C) y; mask_stowage axis D (D) x; mask_stowage axis D (D) y; mask_stowage axis T1 (T1) x; mask_stowage axis T1 (T1) y; mask_stowage axis T2 (T2) x; mask_stowage axis T2 (T2) y; mask_stowage C pick face; mask_stowage C tube rim; mask_stowage C capacity; mask_stowage D eject face; mask_stowage tower seat; mask_stowage tower pick; mask_stowage head X reach (assumed); mask_stowage head margin; belt_elevator S0; belt_elevator library ceiling; belt_elevator C pick; belt_elevator D eject; belt_elevator D landing top; belt_elevator library pad min; belt_elevator C pad max; belt_elevator D pad min; belt_elevator tube bore r - plate r; belt_elevator cartridges in C; belt_elevator masks in the library
 
-0 check(s) failed, 23 warning(s)
+0 check(s) failed, 25 warning(s)

@@ -47,8 +47,8 @@ coupled cartridge.
 | Quantity | Value | Source |
 |---|---|---|
 | Strip | x 0 to 266.7 (10.5 in), y 0 to 458.79 (18 1/16 in) | owner, 2026-11-16 |
-| Usable strip | x 0 to 257.525, y 0 to 458.79 | box left panel's screw heads at x 258.525, less 1 mm |
-| Control box | 457 x 342.9 x 279.4 frame, centered in y (y 0.894 to 457.894) | `tools/draw_wiring.py`, ADR-0018 |
+| Usable strip | x 1 to 257.525, y 1 to 457.79 | every strip keep-in is clipped 1 mm inside the strip's edges (storage lead); the box left panel's screw heads are at x 258.525. What stands past the strip's left edge and its walls is UNMEASURED; the head overhangs the left edge (owner, 2026-11-19) |
+| Control box | 457 x 342.9 x 279.4 frame (`draw_wiring.py` line 2968); box x = strip y - 0.894 and box y = strip x - 266.7, no axis flips. The 0.894 centers the frame (ASSUMED): with its front and back panels and screw heads the box is 473.35 deep against the strip's 458.79, so its front-to-back place is open with the control box lead (#276, whose ring table is authoritative once it lands) | `tools/draw_wiring.py` lines 2961-2969; `build_mask_stowage.py` line 286 |
 | Box lid | x 266.7 to 609.6, top panel at z 282.575, screw heads to 287.575 | `tools/draw_wiring.py` BoxH, PanelT, HeadM5H |
 | Lift-out clearance | nothing on the lid above z 297.05 while the box comes out | ADR-0015: member at 335, lift 37.95 |
 | Machine X | X = StripLeftMachineX + x, StripLeftMachineX = 350 (one named constant; #274 references it) | owner's belief, 2026-11-19: ASSUMED, UNMEASURED |
@@ -71,7 +71,7 @@ the legacy Z limit. Gripper-B's own Z limit is still #222's.
 | `CameraKeepIn` | storage lead, for #240 | #240 camera mount study | PLACEHOLDER |
 | `MotorCableRoute`, `SensorCableRoute` | storage lead in the strip; control box electronics lead at the wall | both | drawn here from #276's rules; pending that lead's review |
 | `HeadSwept` | gantry head lead | #274 | from #274's body, pending its merge |
-| `LidCrossMemberRef` (reference only) | control box electronics lead | #276 | HFS5-2040 on edge in the lid ring; its band is UNCONFIRMED |
+| `LidCrossMemberRef` (reference only) | control box electronics lead | #276 | HFS5-2040 on edge in the lid ring (#276); its band, centered under the towers, is pending the #276 update |
 
 Hardware of an owner stays inside its keep-in at every state of its travel. The masks or cartridges it holds stay
 inside its payload zones.
@@ -149,15 +149,15 @@ Gripper-B, from #274 (head lead, 2026-11-28), pending its merge. Nothing comes f
 |---|---|---|---|---|---|
 | Balls | 60.5 | -1.5 to 0 | above R | inner | `build_filter_cartridge.py`; they ride on the ring |
 | Ecoflex pad | 40.0 | 0 to 2.3 | above P | inner | the datum |
-| Legs | 74.2 | 3.8 to 27.8 | above P | outer | the full ring (head lead's rule): Wonjin's frame is not confirmed against machine +X. The sectors (60, 180, 300 deg, about +-8 deg; r 65.3 elsewhere) are information only |
-| Racks, retracted | 83.7 | 27.8 to 53.8 | above P | outer | #274 gives F+25; F+24 to F+25 is not stated and takes the larger neighbor |
+| Legs | 74.2 | 0 to 24 | above R | outer | they ride on the ring; the full ring (head lead's rule): Wonjin's frame is not confirmed against machine +X. The sectors (60, 180, 300 deg, about +-8 deg; r 65.3 elsewhere) are information only |
+| Racks, retracted | 83.7 | 27.8 to 53.8 | above P | outer | #274 gives F+25 to F+50, which is P + 28.8 to 53.8; F+24 to F+25 is not stated and takes the racks' radius |
 | Body | 86.9 | 53.8 to 67.2 | above P | outer | |
 | Top | 60.0 | 67.2 to 117.2 | above P | outer | the head top |
 | Z carriage | 50.0 | 117.2 to z 560 | above P | outer | `build_mask_stowage.py` HeadMastR, MastTop: ASSUMED |
 
-#274 gives its radii above F with the head top at F + 113.4. With the head top 117.2 above the pad, that F is the
-seated ring face (P + 3.8), so the body steps start at P + 3.8. If #274 meant the raised face, the body is 2.1
-higher than modeled here. This is the conservative reading, PENDING #274.
+#274's F is the seated ring face, 113.4 below the head top and 3.8 above the pad (head lead, 2026-11-28). The legs
+(F to F+24) ride on the ring and rise 2.1 in the raised state. The bands from F+25 up are fixed to the head, from
+P + 28.8.
 
 The checks grow the head by 2 mm, radially and downward. A keep-in that touches `HeadSwept` keeps 2 mm to the
 real head.
@@ -185,12 +185,19 @@ The pad (r 40) against what lies under it, at every pose, in both ring states:
 - The cartridge body's bore is r 39.0, smaller than the pad's r 40. So at every cartridge and armed-mask pose,
   in both states, the pad lands on the body's top rim, 0.762 under the ring face. It compresses 3.04 mm seated
   and 5.14 mm raised.
-- These findings go to the head lead (#274).
+- These are interface conflicts, open with the head lead (#274) and Wonjin Kim:
 
-A seat relief does not fix this. At a tower the raised pad bottom is 0.44 below the seat top; the seated one is
-1.66 above it. A relief would be r 42 (pad 40 + 2) and 1.94 deep (0.44 + 1.5). But the mask's stencil lies on the
-seat over it, so the pad reaches the stencil first, and a relief would only let the stencil bow. The relief is
-proposed only, not adopted.
+1. Bare mask picks in the raised state press the stencil 0.94 mm. Interim operating rule: bare mask picks and places in
+   the seated state only.
+2. The pad (r 40) against the cartridge bore (r 39.0) puts the pad on the body's rim and, raised, onto the filter.
+   The two fixes:
+   - a pad of r 38 or less: Gripper-B's pad, in Wonjin's head CAD and #274's head interface;
+   - a body bore of r 40.5 or more: `SleeveID` 81 in `tools/build_filter_cartridge.py`, which also leaves the
+     proven FilterSandwich_v20260909 bore of 78.
+
+Rejected: a central relief in the tower seat (r 42, 1.94 deep). At a tower the raised pad bottom is 0.44 below the
+seat top; the seated one is 1.66 above it. But the mask's stencil lies on the seat over the relief, so the pad
+reaches the stencil first, and a relief would only let the stencil bow.
 
 ## Moves and transit plane
 
@@ -206,6 +213,8 @@ storage move, A to B and back included (storage lead, 2026-11-28):
   grown), so no move depends on a plan gap to C's column. #274 takes this one number.
 - **354 is dropped:** the A to B transit at 354 relied on a 1.5 mm plan gap to C's column.
 - **377 is dropped:** it came from `build_mask_stowage.py`'s lead-screw top (365), which S3 does not have.
+- **Lowest face that passes** (information): 359.56 raised, for an armed mask under a seated ring over C's top, grown.
+  Under the earlier ring-face model the values were 352.0 for A to B and 357.46 for the crossing.
 
 StorageCeiling is 350.0 (INTERFACE): no storage hardware or payload in the strip rises above it. C's top plate face
 is the highest item. The generator checks it against the head's lowest point on the plane in both ring states.
@@ -218,8 +227,11 @@ What the single plane costs:
 - That is 0.340 s more per descent and ascent. A pile move is a pick at one column and a place at the other, so it
   costs 0.679 s more.
 - The #233 search planner gives at most 31 pile moves per layer and, for its worst recipe, a mean of 10.9.
-- So a layer takes 21.1 s more at worst and 7.4 s more on the mean, against a 530 s spin and cure
-  (`build_mask_stowage.py` SpinCureSeconds).
+- So a layer takes 21.1 s more at worst and 7.4 s more on the mean, against a 475 s window.
+- The window comes from the 2026-11-20 storage study brief, section 2 (storage lead). `idle()` does not read serial
+  commands during `M750` (claude.md, Bench findings), so nothing moves during the spin. That leaves the 480 s cure,
+  less 5 s for the step in flight at UV-off.
+- `build_mask_stowage.py`'s `SpinCureSeconds` (530, spin plus cure) is wrong for this purpose.
 
 Every storage pose in three ways. The ring face at the item is the coupling height; the pad bottom and machine Z
 follow from the ring state:
@@ -267,6 +279,11 @@ tower, with about 1 mm or more of margin where the neighbors allow it.
 | `MotorCableRoute` | the U and I motor cables to ULM, and their parking | x 0 to 257.525, y 157.5 to 457.8, z 0 to 215 | none |
 | `SensorCableRoute` | the beam cables to UL, and their parking | x 80 to 257.525, y 1 to 300, z 0 to 215 | none |
 
+Every strip keep-in is clipped 1 mm inside the strip's edges. Columns A and B at r 80 about x 67.5 would reach
+x -12.5; clipped, they stop at x 1.0. Nothing of today's library hardware stands past x 1.0 except the reference
+cage top ring, which the belt model must change (see the mismatch report). The library cage's top ring is three
+segments inside r 66 (S3 brief, 2.39 mm to D).
+
 The column boundary at x 136.5 lies between library stack zone A (x 134.0) and D's tube (x 138.0). The library
 tower's columns start at z 97, over both worm stages (they end at z 95). The cartridge worm motor sits inside
 column B's circle below that height.
@@ -310,9 +327,24 @@ The routes cut the floor under C's column for x 144.5 and up (the bands) and at 
 supports stand clear of them.
 
 The two routes are 6 mm apart where the U motor band (y 162 to 170) runs beside the library beams' band (y 176 to
-186), and at least 42 mm apart elsewhere. #276 asks for 50 where possible. Beside the library worm stage it is not
-possible: the U motor sits about 30 mm in y from UL's hole line, the spider post blocks the floor south of the
-worm stage, and the cartridge shaft and carriage C block a route north along x 196.
+186), over x 80 to 189, and at least 42 mm apart elsewhere. #276 asks for 50 where possible. Beside the library
+worm stage it is not possible: the U motor sits about 30 mm in y from UL's hole line, the spider post blocks the
+floor south of the worm stage, and the cartridge shaft and carriage C block a route north along x 196.
+
+The control box lead accepted the stretch (#276), on these conditions:
+
+- The beam cable is shielded over the stretch, with its shield drained at the box end only, to a PE terminal
+  (USLKG 5) at the field rail's end by UL. Never drain it to 0V-S or to the shield bar.
+- The U motor cable is shielded and drained at its driver.
+- No 90 deg crossing.
+- The stretch where the routes are under 42 mm apart is under 150 mm long.
+
+The generator measures that stretch along the U motor cable's path. It is 200 mm, over the limit: about 143 mm
+along the floor band and 55 mm up the U drop to the motor. This is open with the storage lead, and the routes are
+unchanged until it answers.
+
+Pins 57 and 58 are U's limit inputs. If `M119` or a U home shows a false trigger, this stretch is the first
+suspect.
 
 Parking volumes for the mated connectors, the upper parts of the two risers:
 
@@ -363,9 +395,8 @@ armed masks by 13.7 mm and the camera keep-in by 100 mm.
   the top panel).
 - It is end-tapped M5 into the front and back ring members, with no corner brackets, and lifts off with the lid
   module.
-- The interface centers it on the tower axes: strip x 335 to 355, y 20.9 to 437.9. This is UNCONFIRMED. #276
-  gives box y 86.5 (band 76.5 to 96.5), but `draw_wiring.py`'s frame starts at strip x 266.7 (box y = strip x -
-  266.7). So box y 86.5 is strip x 353.2, and the tower axes are box y 78.3. The leads are confirming.
+- It is centered under the towers, which stay at strip x 345.0: box y 78.3, band 68.3 to 88.3 (strip x 335 to 355),
+  y 20.9 to 437.9. This is pending the #276 update: #276 first gave box y 86.5, which is strip x 353.2.
 - It is a reference solid in the envelope STEP (`LidCrossMemberRef`).
 
 **Hard points** (#276): knurled M5 thumb screws into roll-in T-nuts in the member's top slot, through the foot and
@@ -383,17 +414,37 @@ bears on the panel over the member's 20 mm top face.
 | Case | Load | Basis |
 |---|---|---|
 | Normal | 3 N down | stand and armed mask, the 0.27 kg upper bound below |
-| Fault | 980 N down, PENDING the Z motor's nameplate | Z driven into a tower to motor stall: F = 2 pi eta T / p, p = 5 mm, eta about 0.4. About 950 N for a NEMA 23 at 1.9 N m, about 230 N for a NEMA 17 at 0.45 N m, plus Z's moving weight under 30 N |
+| Fault | 1530 N down, PROVISIONAL (3 N m, eta 0.4, 5 mm lead) | Z (a NEMA 23 on a TB6600, owner) driven into a tower to motor stall: F = 2 pi eta T / p plus Z's moving weight under 30 N. At 3 N m, the top of the NEMA 23 range: 1508 + 30 N. An example NEMA 23 at 1.9 N m gives 980 N. At 3 N m a multi-start trapezoidal screw (eta 0.5 to 0.65) gives about 1900 to 2450 N, and a ball screw (eta about 0.9) about 3400 N |
 | Up | the latch-magnet pull only (#226) | a flat seat cannot be hooked |
+| Lateral | about 100 N per thumb screw, UNMEASURED | friction of a hand-tight thumb screw in a roll-in T-nut (#276). Above it the tower slides along the member's slot as a mechanical fuse: nothing breaks, but the pick pose is lost |
 
-The fault load goes down through the foot onto the panel over the member; the thumb screws carry none of it. #274's
+Open owner measurements: the Z motor's nameplate holding torque, the Z driver's current, and the Z screw's type,
+diameter and starts.
+
+The member carries 1530 N at about 68 MPa (#276). Its limit loads (#276):
+
+- A6063-T5: 2480 N at yield, 1650 N with a 1.5 factor;
+- A6N01-T5: 4620 N and 3080 N.
+
+The fault load goes down through the foot onto the panel over the member; the thumb screws carry none of it. The
+earlier finding that no foot lands on the lid ring is resolved by the member (#276). #274's
 firmware floor zone over T1 and T2 refuses commanded moves only, so it does not lower the design load. The control
-box lead sizes the member and hard points for it. The stand itself is not sized for 980 N, which is an open item:
+box lead sized the member for it. The stand itself is not sized for 1530 N, which is an open item:
 either it survives the load, or it is a sacrificial part whose failure does not damage the lid.
 
 Mass per tower, an upper bound: the stand is 224 g if printed solid in PETG (1.27 g/cm3, ASSUMED: foot 73, post 2,
 seat 90 cm3), with a 16 g G90 ring. An armed mask is about 46 g (its printed parts as PETG; its balls, magnets and
 plate as steel). That is 0.27 kg static per tower.
+
+## Operating rules
+
+1. After any crash or any unplanned contact with T1 or T2, re-register both towers before the next run. A tower
+   slides along the lid member's slot above about 100 N per thumb screw (UNMEASURED, #276).
+2. Bare mask picks and places in the seated ring state only, until the pad conflicts are settled.
+3. While the head works at library column K, pad K is at or below 338.866 (state rule 1).
+4. While the head is over a payload zone, the payload's top is at or below the zone's top (state rule 2).
+5. If `M119` or a U home shows a false trigger on pins 57 or 58, the stretch where the U motor cable runs beside the
+   library beam cable is the first suspect.
 
 ## Mismatch report
 
@@ -412,8 +463,8 @@ head. The differences:
 | mask stowage | transit | 377.0 for every straight move | 360.0 for every storage move | its 365 screw top is gone |
 | belt model | A to B transit | 354.0 (L-E) | 360.0 | one plane for every move (storage lead, 2026-11-28); at 354 the move relied on a plan gap to C's column |
 | mask stowage | head envelope | r 77.5 / 81 / 50 | #274 steps: 74.2 / 83.7 / 86.9 / 60 | #274, pending its merge |
-| belt model | cage top rings A and B (references) | r 72, out to x -4.5 | the strip ends at x 0 | the rings need a flat or a smaller radius on their -x side |
-| belt model | cage top ring A against D's tube | they collide: 56.3 mm3 shared, 1.11 mm deep in plan at z 332.5 to 337 (axes 128.89 apart; r 72 and r 58) | library stops at x 136.5, D's tube starts at 138.0 | ring A needs a flat on its +x side too |
+| belt model | cage top rings A and B (references) | r 72, out to x -4.5 | three segments inside r 66 | BELT MODEL MUST CHANGE (S3 brief); its part issue does it |
+| belt model | cage top ring A against D's tube | they collide: 56.3 mm3 shared, 1.11 mm deep in plan at z 332.5 to 337 (axes 128.89 apart; r 72 and r 58) | three segments inside r 66 (S3 brief: 2.39 mm to D) | BELT MODEL MUST CHANGE; its part issue does it |
 | belt model | head envelope | `build_mask_stowage.py` HeadEnvelope | #274 steps | with the #274 steps every belt-model part clears the head (checks section 8) |
 
 The two generators agree with the interface on 31 other values (a drift in any of them fails the checks), listed in the checks file: the six axes, S0, the
