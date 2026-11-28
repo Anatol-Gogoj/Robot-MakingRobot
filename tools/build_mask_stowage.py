@@ -128,17 +128,26 @@ L = dict(
     SpentFloor=4.0,
     EjectFace=355.0,
     DeviceLayers=32,        # D must take one spent cartridge per layer of the largest device
-    # Head envelope around the ring face H (coarse, conservative; from the Gripper-B v33
-    # preview: legs at r 65.5 hang 0.7 below the face, the carriage is r 81 wide above it; the
-    # head's ball pairs hang 1.5 below the face, build_filter_cartridge.py BallProtrusion).
-    HeadLowR=77.5,
+    # Head envelope around the ring face F, measured from Wonjin Kim's Gripper-B v33 assembly (Share_CAD,
+    # 2026-11-16, the head the owner will build; read 2026-11-28). F is the bottom of his magnet ring. Radii are the
+    # largest over each height band. The legs sit in three sectors at 60, 180 and 300 deg, ASSUMING his +x is
+    # machine +X (a flip in y maps the set onto itself). Was a coarse envelope (r 77.5 to F+19.8, r 81 to F+61.3,
+    # r 50 above), which was too small above F+25. The ball pairs of this repo's coupling hang 1.5 below the face
+    # (build_filter_cartridge.py BallProtrusion), inside the ring radius.
+    HeadPadR=40.0,          # v33 Ecoflex stamping pad, the only part under the ring; it stays inside the mask bore
+    HeadPadZ0=-3.8,
+    HeadLowR=65.3,          # v33 ring (65.27); the low band outside the leg sectors
     HeadLowZ0=-1.5,
-    HeadLowZ1=19.8,
-    HeadMidR=81.0,
-    HeadMidZ1=61.3,
-    HeadTopR=50.0,
-    HeadTopZ1=111.3,
-    HeadMastR=50.0,         # the Z carriage above the head, carried up to the top of the frame
+    HeadLowZ1=25.0,         # v33 racks start 25.0 above F
+    HeadLegR=74.2,          # v33 legs (74.18), their screws and nuts (72.6), up to F+59.6
+    HeadLegZ1=59.6,
+    HeadLegDeg=(60.0, 180.0, 300.0),
+    HeadLegHalfDeg=15.0,    # each leg spans about 45 to 74 deg; 15 deg either side of its centre covers it
+    HeadMidR=87.8,          # v33 body 86.9 and racks 83.7; the racks' file says ext 4.0, so +4 ASSUMED for tips out
+    HeadMidZ1=63.4,         # v33 body top
+    HeadTopR=60.1,          # v33 tip tubes, carriages and servo jig (60.05)
+    HeadTopZ1=113.4,        # v33 jig top
+    HeadMastR=50.0,         # the Z carriage above the head (not in the v33 model, ASSUMED), up to the frame top
     MastTop=560.0,
     # Margins
     PlanMargin=1.0,         # between stack footprints
@@ -364,7 +373,10 @@ def StackEnvelopes(d):
 
 
 def HeadEnvelope(x, y, face, margin=0.0):
-    parts = [(L["HeadLowR"] + margin, face + L["HeadLowZ0"] - margin, face + L["HeadLowZ1"]),
+    """The v33 head around (x, y) with its ring face at face, grown by margin radially and downward. Returns the
+    solid and its full-circle bands (r, z0, z1); the three leg sectors are in the solid only."""
+    parts = [(L["HeadPadR"] + margin, face + L["HeadPadZ0"] - margin, face + L["HeadLowZ0"] - margin),
+             (L["HeadLowR"] + margin, face + L["HeadLowZ0"] - margin, face + L["HeadLowZ1"]),
              (L["HeadMidR"] + margin, face + L["HeadLowZ1"], face + L["HeadMidZ1"]),
              (L["HeadTopR"] + margin, face + L["HeadMidZ1"], face + L["HeadTopZ1"]),
              (L["HeadMastR"] + margin, face + L["HeadTopZ1"], max(L["MastTop"], face + L["HeadTopZ1"] + 1))]
@@ -372,6 +384,11 @@ def HeadEnvelope(x, y, face, margin=0.0):
     for r, z0, z1 in parts:
         s = Cyl(r, z0, z1, x, y)
         shape = s if shape is None else shape.fuse(s)
+    z0, z1 = face + L["HeadLowZ0"] - margin, face + L["HeadLegZ1"]
+    for a in L["HeadLegDeg"]:
+        w = Part.makeCylinder(L["HeadLegR"] + margin, z1 - z0, V(x, y, z0), V(0, 0, 1), 2 * L["HeadLegHalfDeg"])
+        w.rotate(V(x, y, 0), V(0, 0, 1), a - L["HeadLegHalfDeg"])
+        shape = shape.fuse(w)
     return shape, parts
 
 
