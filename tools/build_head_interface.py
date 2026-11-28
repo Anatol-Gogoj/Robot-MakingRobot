@@ -377,53 +377,87 @@ def CoverCheck(rep, tiers):
                   % (r, a, b, worst))
 
 
-# Storage poses the zones must leave open (storage lead, issue 275, 2026-11-28), stowage frame: (x, y, ring face,
-# Y slides). Which transit height applies to which move is #275's to settle; both are tested here.
-StoragePoses = [("A pick/place", 67.5, 103.7, 344.0, (0.0, 10.0, -10.0)),
-                ("B pick/place", 67.5, 283.7, 344.0, (0.0, 10.0, -10.0)),
-                ("C pick", 196.0, 213.7, 350.0, (0.0,)),
-                ("D eject", 196.0, 93.7, 355.0, (0.0,)),
-                ("T1 pick", 345.0, 283.7, 308.0, (0.0, 10.0, -10.0)),
-                ("T2 pick", 345.0, 103.7, 308.0, (0.0, 10.0, -10.0))]
-TransitAB, TransitAll = 354.0, 377.0
+# Storage (storage lead, issue 275, 2026-11-28), stowage frame. Work faces are ring face heights, in the frame of
+# RingFaceAtZ0 396.7 (machine Z = 396.7 - face; the transit plane 360.0 is Z 36.7). (name, x, y, face, Y slides,
+# footprint radius for the floor zone and its source)
+StoragePoses = [("A", 67.5, 103.7, 344.33, (0.0, 10.0, -10.0), Sto["CartP"]["LobeEarOuterR"], "mask frame r"),
+                ("B", 67.5, 283.7, 344.33, (0.0, 10.0, -10.0), Sto["CartP"]["LobeEarOuterR"], "mask frame r"),
+                ("C", 196.0, 213.7, 350.0, (0.0,), SL["ColClear"] + SL["ColWall"] + Sto["CartP"]["PlateOD"] / 2,
+                 "column tube r"),
+                ("D", 196.0, 93.7, 355.0, (0.0,), SL["SpentClear"] + SL["SpentWall"] + Sto["CartP"]["PlateOD"] / 2,
+                 "spent bin r"),
+                ("T1", 345.0, 283.7, 308.04, (0.0, 10.0, -10.0), SL["TowerSeatOD"] / 2, "tower seat r"),
+                ("T2", 345.0, 103.7, 308.04, (0.0, 10.0, -10.0), SL["TowerSeatOD"] / 2, "tower seat r")]
+G["TransitPlane"] = N("TransitPlane", 360.0, "CAD", "issue 275: one transit plane, ring face 360.0, for every storage "
+                      "move")
+G["StorageCeiling"] = N("StorageCeiling", 350.0, "CAD", "issue 275: nothing in the strip rises above 350.0")
+G["FloorOver"] = N("FloorOver", 2.0, "DERIV", "proposed overtravel below a storage work face before a floor zone "
+                   "refuses: the storage lead's starting figure; the ring's 2.1 float is of the same size, so settle "
+                   "the ring state first")
+
+
+def FloorZones(d):
+    """Floor zones over the storage stacks: with the head axis over a stack's footprint, the ring face may not go more
+    than FloorOver below that stack's work face. A box of the gate's own kind: plan = the footprint's square, w from the
+    floor down past the Z travel. Gripper-B only."""
+    zones = []
+    for name, x, y, face, slides, r, src in StoragePoses:
+        m = StowToMachine(x - r, x + r, y - r, y + r, d)
+        zFloor = SL["RingFaceAtZ0"] - (face - G["FloorOver"])
+        zones.append(Zone("floor/%s" % name, m[0], m[1], m[2], m[3], zFloor, G["ZTravel"] + 100.0, 0))
+    return zones
 
 
 def PosesOpen(rep, d, zones):
-    """Every storage pose, the vertical approach from it to the transit height, and the straight transits between
-    stacks pass the gate. The ring face of a pose is converted with the head top 111.3 above it (raised ring, the frame
-    of RingFaceAtZ0 396.7) and again with 113.4 (seated), so either ring state is covered. Machine X and Y of the
-    stowage frame use the placeholders StripX0 and YZeroAtBack."""
+    """Every storage pose (with its Y slides), the vertical approach from it to the transit plane, and the straight
+    transits between stacks on that plane pass the gate. The ring face of a pose is converted with the head top 111.3
+    above it (raised ring, the frame of RingFaceAtZ0 396.7) and again with 113.4 (seated), so either ring state is
+    covered. Machine X and Y of the stowage frame use the placeholders StripX0 and YZeroAtBack."""
     rep("Storage poses (issue 275) left open by the Gripper-B zones, ring seated and raised")
     bad = []
     n = 0
+    tp = G["TransitPlane"]
     for topAboveRing in (G["BTopToRingSeated"] - G["BRingFloat"], G["BTopToRingSeated"]):
         def P(x, y, face):
             m = StowToMachine(x, x, y, y, d)
             return (m[0], m[2], G["HeadTopAtZ0"] - face - topAboveRing, 0.0)
 
         pts = []
-        for name, x, y, face, slides in StoragePoses:
+        for name, x, y, face, slides, r, src in StoragePoses:
             for dy in slides:
                 p = P(x, y + dy, face)
-                up = P(x, y + dy, TransitAll)
-                for a, b, what in ((p, p, "pose"), (p, up, "approach to %.0f" % TransitAll)):
+                up = P(x, y + dy, tp)
+                for a, b, what in ((p, p, "pose"), (p, up, "approach to %.0f" % tp)):
                     n += 1
                     got = Gate(a, b, zones)
                     if got is not None or any(Inside(a, z) for z in zones):
                         bad.append("%s slide %+.0f %s: %s" % (name, dy, what, got or "inside a zone"))
-            pts.append((name, P(x, y, TransitAll)))
+            pts.append((name, P(x, y, tp)))
         for i in range(len(pts)):
             for j in range(i + 1, len(pts)):
                 n += 1
                 got = Gate(pts[i][1], pts[j][1], zones)
                 if got is not None:
-                    bad.append("transit %s to %s at %.0f: %s" % (pts[i][0], pts[j][0], TransitAll, got))
-        a, b = P(67.5, 103.7, TransitAB), P(67.5, 283.7, TransitAB)
-        n += 1
-        got = Gate(a, b, zones)
-        if got is not None:
-            bad.append("A-B transit at %.0f: %s" % (TransitAB, got))
+                    bad.append("transit %s to %s at %.0f: %s" % (pts[i][0], pts[j][0], tp, got))
+        padAtTransit = tp + topAboveRing - G["BPadDepth"]
+        rep.Check(padAtTransit - G["StorageCeiling"] >= G["Margin"],
+                  "ring %s: pad bottom at the transit plane %.1f clears the storage ceiling %.1f by %.1f" % (
+                      "raised" if topAboveRing < G["BTopToRingSeated"] else "seated", padAtTransit,
+                      G["StorageCeiling"], padAtTransit - G["StorageCeiling"]))
     rep.Check(not bad, "%d poses, approaches and transits pass the gate%s" % (n, "" if not bad else ": " + "; ".join(bad)))
+    rep("Floor zones (Gripper-B): ring face no lower than the work face less %.1f with the axis over the footprint" %
+        G["FloorOver"])
+    for name, x, y, face, slides, r, src in StoragePoses:
+        rep("  floor/%-3s work face %.2f, floor %.2f (machine Z %.2f), footprint %s %.1f" % (
+            name, face, face - G["FloorOver"], SL["RingFaceAtZ0"] - face + G["FloorOver"], src, r))
+    # a descent at T1 to 1 below the work face passes, to 3 below is refused (raised-ring conversion, as the floor)
+    x, y = StoragePoses[4][1], StoragePoses[4][2]
+    m = StowToMachine(x, x, y, y, d)
+    zf = SL["RingFaceAtZ0"] - StoragePoses[4][3]
+    for under, want in ((1.0, None), (3.0, "floor/T1")):
+        got = Gate((m[0], m[2], zf - 20.0, 0.0), (m[0], m[2], zf + under, 0.0), zones)
+        ok = (got is None and want is None) or (got is not None and want is not None and want in got)
+        rep.Check(ok, "descent at T1 to %.0f below its work face: %s" % (under, got or "allowed"))
 
 
 def StowageChecks(rep, d, tiers):
@@ -634,7 +668,7 @@ def Main():
     chuckTop = G["ChuckTop"]
     tiersB, tiersA = EnvB(), EnvA(chuckTop)
     obs = Obstacles(d, chuckTop)
-    zonesB, zonesA = Zones(obs, tiersB), Zones(obs, tiersA)
+    zonesB, zonesA = Zones(obs, tiersB) + FloorZones(d), Zones(obs, tiersA)
 
     rep("Head and dispense interface (issue 274): checks")
     rep("Source tags: MEAS measured, CAD model or generator, PHOTO photo estimate, UNMEAS placeholder, DERIV derived")

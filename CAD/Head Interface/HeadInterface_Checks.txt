@@ -48,6 +48,9 @@ Inputs
   YZeroAtBack        True             UNMEAS Y_MIN at the head's rearmost reach (True) or its front one
   MemberY            (-20.0, 0.0)     UNMEAS front middle member in the stowage frame: a 2020 just in front of the inner front wall
   MemberZ            (335.0, 355.0)   CAD    ADR-0015: front middle member z 335 to 355
+  TransitPlane       360.00           CAD    issue 275: one transit plane, ring face 360.0, for every storage move
+  StorageCeiling     350.00           CAD    issue 275: nothing in the strip rises above 350.0
+  FloorOver          2.00             DERIV  proposed overtravel below a storage work face before a floor zone refuses: the storage lead's starting figure; the ring's 2.1 float is of the same size, so settle the ring state first
 
 Gripper-B envelope, radius by height (head frame: z from the head top, up +; height above the table at Z0 = 508.0 + z)
   mast       r   50.0   z    -0.0 ..    52.0   at Z0 h  508.0 ..  560.0
@@ -112,7 +115,7 @@ Syringe block (rides with B)
 
   ok    chuck r 110.0 inside the basin's wall r 121.0
 Zones (non-degenerate)
-  ok    80 zones, each wider than 1 mm on X, Y and w
+  ok    86 zones, each wider than 1 mm on X, Y and w
 
 Obstacles (machine X, Y; heights above the table at B0; kB 1 = rides with B)
   box      X   608.5..  967.8  Y  -172.4..  301.0  h    0.0.. 287.6  kB 0  CAD (stowage)                control box top panel, screw heads, driver vents (ADR-0022)
@@ -175,6 +178,12 @@ Zone table, Gripper-B (refuse a segment that enters X x Y x w, w = Z - kB * B; o
   ZONE bcolumn/body, -26.7, 248.7, 73.3, 348.7, 92.5, 198.0, 0
   ZONE bcolumn/legs, -13.2, 235.2, 86.8, 335.2, 70.6, 156.5, 0
   ZONE bcolumn/pad, 21.0, 201.0, 121.0, 301.0, 66.8, 134.6, 0
+  ZONE floor/A, 351.0, 484.0, 123.5, 256.5, 54.4, 354.0, 0
+  ZONE floor/B, 351.0, 484.0, -56.5, 76.5, 54.4, 354.0, 0
+  ZONE floor/C, 488.0, 604.0, 22.0, 138.0, 48.7, 354.0, 0
+  ZONE floor/D, 485.5, 606.5, 139.5, 260.5, 43.7, 354.0, 0
+  ZONE floor/T1, 635.0, 755.0, -50.0, 70.0, 90.7, 354.0, 0
+  ZONE floor/T2, 635.0, 755.0, 130.0, 250.0, 90.7, 354.0, 0
 
 Zone table, Gripper-A (refuse a segment that enters X x Y x w, w = Z - kB * B; open boxes)
   ZONE name, X0, X1, Y0, Y1, w0, w1, kB
@@ -230,7 +239,18 @@ Gate test vectors (X, Y, Z, B) -> expected, Gripper-B; the firmware port must gi
   ok    not homed, Z away from 0                       Move refused: keep-out not homed (G28)
   ok    not homed, X move                              Move refused: keep-out not homed (G28)
 Storage poses (issue 275) left open by the Gripper-B zones, ring seated and raised
-  ok    88 poses, approaches and transits pass the gate
+  ok    ring raised: pad bottom at the transit plane 354.1 clears the storage ceiling 350.0 by 4.1
+  ok    ring seated: pad bottom at the transit plane 356.2 clears the storage ceiling 350.0 by 6.2
+  ok    86 poses, approaches and transits pass the gate
+Floor zones (Gripper-B): ring face no lower than the work face less 2.0 with the axis over the footprint
+  floor/A   work face 344.33, floor 342.33 (machine Z 54.37), footprint mask frame r 66.5
+  floor/B   work face 344.33, floor 342.33 (machine Z 54.37), footprint mask frame r 66.5
+  floor/C   work face 350.00, floor 348.00 (machine Z 48.70), footprint column tube r 58.0
+  floor/D   work face 355.00, floor 353.00 (machine Z 43.70), footprint spent bin r 60.5
+  floor/T1  work face 308.04, floor 306.04 (machine Z 90.66), footprint tower seat r 60.0
+  floor/T2  work face 308.04, floor 306.04 (machine Z 90.66), footprint tower seat r 60.0
+  ok    descent at T1 to 1 below its work face: allowed
+  ok    descent at T1 to 3 below its work face: Move refused: keep-out floor/T1
 Today's Gripper-A poses against the Gripper-A zones (planned layout, placeholders)
   WARN  left filter pick (X 607 Y 143 Z 41) lies in box/pad
   WARN  right filter pick (X 747 Y 143 Z 43) lies in box/pad
