@@ -546,10 +546,13 @@ def GrownSolid(tiers, m):
 
 
 def StorageMargins(rep):
-    """Clearance from the grown Gripper-B envelope to the belt elevator's parts (build_belt_elevator.py, as merged)
-    at the library A picks and the C picks, for each ring state at that state's own pose, and for the union envelope
-    (the gate's) at either planned pose. The union margins are expected tight; only a negative gap (an overlap)
-    fails."""
+    """Part-to-part clearance from the grown Gripper-B envelope to the belt elevator's parts (build_belt_elevator.py,
+    as merged) at the library A picks and the C picks. #279 holds the authoritative interface clearances.
+    Ring-floor rule (offline checks at work poses): the ring rests on the worked item, so the ring-borne tiers sit at
+    R = max(P + 3.8, W) = W for either planned pad height P = W - 3.8 (seated) or W - 5.9 (raised); the head-fixed
+    tiers follow P. That is each state's tiers at its own pose, so the ring-floor union is the worse of the two.
+    The literal union (the gate's tiers, used for every move because the firmware does not know where the items are)
+    puts the ring 2.1 inside the item; it is reported too, and fails only if it overlaps."""
     Bel = LoadGenerator("build_belt_elevator.py")
     BP = Bel["P"]
     g = Bel["Layout"]()
@@ -565,7 +568,7 @@ def StorageMargins(rep):
 
     variants = [("seated", GrownSolid(Outer(EnvBState(False)), m), (False,)),
                 ("raised", GrownSolid(Outer(EnvBState(True)), m), (True,)),
-                ("union", GrownSolid(Outer(EnvB()), m), (False, True)),
+                ("literal union (the gate's)", GrownSolid(Outer(EnvB()), m), (False, True)),
                 ("pad and balls, seated", Inner(EnvBState(False)), (False,)),
                 ("pad and balls, raised", Inner(EnvBState(True)), (True,))]
     poses = []
@@ -597,23 +600,25 @@ def StorageMargins(rep):
                     k = (key, label)
                     if k not in best or gap < best[k][0]:
                         best[k] = (gap, "%s, %s, planned %s" % (name, o.Name, "raised" if raised else "seated"))
+    raisedPadHits = []
     for key in ("A", "C"):
-        for label in ("seated", "raised", "union"):
+        for label in ("seated", "raised", "literal union (the gate's)"):
             gap, where = best.get((key, label), (99.0, "no part within 10"))
             ok = gap >= 0.0
             text = "%s picks, %s: %s beyond the margin (%s)" % (key, label, "%.2f" % gap if gap >= 0 else "OVERLAP",
                                                                 where)
-            if label == "union" and ok and gap < m:
+            if label.startswith("literal") and ok and gap < m:
                 text += ", tight but passing"
             rep.Check(ok, text)
+        floor = min(best.get((key, "seated"), (99.0,))[0], best.get((key, "raised"), (99.0,))[0])
+        rep("  %s picks, union under the ring-floor rule (the worse state): %.2f beyond the margin" % (key, floor))
         for label in ("pad and balls, seated", "pad and balls, raised"):
             gap, where = best.get((key, label), (99.0, "no part within 10"))
-            text = "%s picks, %s, to the elevator's parts: %s (%s)" % (key, label, "%.2f" % gap if gap >= 0 else
-                                                                     "OVERLAP", where)
-            if gap >= 0:
-                rep("  " + text)
-            else:
-                rep.Warning(text + "; the pad works inside the stack, see the pad-versus-bore open item")
+            rep("  %s picks, %s, to the elevator's parts: %s (%s)" % (key, label, "%.2f" % gap if gap >= 0 else
+                                                                      "OVERLAP", where))
+            if gap < 0:
+                raisedPadHits.append(key)
+    return raisedPadHits
 
 
 def StowageChecks(rep, d, tiers):
@@ -658,9 +663,8 @@ def StowageTowerState(rep, d, fixtures, raised, m):
                     rep.Check(True, "%s: pad bottom %.2f above the tower seat top (no margin: the pad works inside the "
                               "mask bore)" % (key, padGap))
                 else:
-                    rep.Warning("%s: pad bottom %.2f under the tower seat top with the ring raised. A pad 2.0 higher "
-                                "is an open question for the Gripper-B designer; the stowage pick heights need the "
-                                "ring state settled" % (key, padGap))
+                    rep("  %s: pad bottom %.2f under the tower seat top with the ring raised (the seated-only "
+                        "picks open item)" % (key, padGap))
 
 
 def StowageMember(rep, d, tiers, m):
@@ -883,7 +887,11 @@ def Main():
         rep("")
     GateTests(rep, obs, tiersB)
     PosesOpen(rep, d, zonesB)
-    StorageMargins(rep)
+    hits = StorageMargins(rep)
+    rep.Warning("picks appear seated-only (the head stops at ring contact, P = W - 3.8): with the ring raised the pad "
+                "reaches 2.1 lower, under the tower seat top and into the elevator's arm with one item left at %s "
+                "here (and at B and D, #279). Open item for the Gripper-B designer: does the coupling need the 2.1 "
+                "ring overtravel to engage?" % ", ".join(hits or ["none"]))
     LegacyPoses(rep, zonesA)
     TokenCheck(rep)
     rep("")

@@ -90,14 +90,14 @@ Envelope checks
 Gripper-B at the prep tower picks, ring raised (head top 419.34, ring face 308.04, pad bottom 302.14)
   ok    T1 slide +0: lowest tier but the pad (balls) 306.54 over the lid's screw heads 287.57: 18.96
   ok    T1 slide +0: balls tier 3.96 over the tower seat top 302.57
-  WARN  T1: pad bottom -0.44 under the tower seat top with the ring raised. A pad 2.0 higher is an open question for the Gripper-B designer; the stowage pick heights need the ring state settled
+  T1: pad bottom -0.44 under the tower seat top with the ring raised (the seated-only picks open item)
   ok    T1 slide +10: lowest tier but the pad (balls) 306.54 over the lid's screw heads 287.57: 18.96
   ok    T1 slide +10: balls tier 3.96 over the tower seat top 302.57
   ok    T1 slide -10: lowest tier but the pad (balls) 306.54 over the lid's screw heads 287.57: 18.96
   ok    T1 slide -10: balls tier 3.96 over the tower seat top 302.57
   ok    T2 slide +0: lowest tier but the pad (balls) 306.54 over the lid's screw heads 287.57: 18.96
   ok    T2 slide +0: balls tier 3.96 over the tower seat top 302.57
-  WARN  T2: pad bottom -0.44 under the tower seat top with the ring raised. A pad 2.0 higher is an open question for the Gripper-B designer; the stowage pick heights need the ring state settled
+  T2: pad bottom -0.44 under the tower seat top with the ring raised (the seated-only picks open item)
   ok    T2 slide +10: lowest tier but the pad (balls) 306.54 over the lid's screw heads 287.57: 18.96
   ok    T2 slide +10: balls tier 3.96 over the tower seat top 302.57
   ok    T2 slide -10: lowest tier but the pad (balls) 306.54 over the lid's screw heads 287.57: 18.96
@@ -303,14 +303,17 @@ Floor zones (Gripper-B): pad bottom no lower than at the work face less 2.0 with
 Storage pick margins: the head's outer tiers grown by 2.0, to the belt elevator's parts, ring face at the work face; the pad and balls (inner, they work inside the stack) ungrown and reported apart
   ok    A picks, seated: 3.46 beyond the margin (A pick, 1 mask, slide +0, PadArmA, planned seated)
   ok    A picks, raised: 3.46 beyond the margin (A pick, 1 mask, slide +0, PadArmA, planned raised)
-  ok    A picks, union: 1.36 beyond the margin (A pick, 1 mask, slide +0, PadArmA, planned raised), tight but passing
+  ok    A picks, literal union (the gate's): 1.36 beyond the margin (A pick, 1 mask, slide +0, PadArmA, planned raised), tight but passing
+  A picks, union under the ring-floor rule (the worse state): 3.46 beyond the margin
   A picks, pad and balls, seated, to the elevator's parts: 1.66 (A pick, 1 mask, slide +10, PadArmA, planned seated)
-  WARN  A picks, pad and balls, raised, to the elevator's parts: OVERLAP (A pick, 1 mask, slide +10, PadArmA, planned raised); the pad works inside the stack, see the pad-versus-bore open item
+  A picks, pad and balls, raised, to the elevator's parts: OVERLAP (A pick, 1 mask, slide +10, PadArmA, planned raised)
   ok    C picks, seated: 2.76 beyond the margin (C pick, 1 cartridge, PadArmC, planned seated)
   ok    C picks, raised: 2.76 beyond the margin (C pick, 1 cartridge, PadArmC, planned raised)
-  ok    C picks, union: 0.66 beyond the margin (C pick, 1 cartridge, PadArmC, planned raised), tight but passing
+  ok    C picks, literal union (the gate's): 0.66 beyond the margin (C pick, 1 cartridge, PadArmC, planned raised), tight but passing
+  C picks, union under the ring-floor rule (the worse state): 2.76 beyond the margin
   C picks, pad and balls, seated, to the elevator's parts: 0.96 (C pick, 1 cartridge, PadArmC, planned seated)
-  WARN  C picks, pad and balls, raised, to the elevator's parts: OVERLAP (C pick, 1 cartridge, PadArmC, planned raised); the pad works inside the stack, see the pad-versus-bore open item
+  C picks, pad and balls, raised, to the elevator's parts: OVERLAP (C pick, 1 cartridge, PadArmC, planned raised)
+  WARN  picks appear seated-only (the head stops at ring contact, P = W - 3.8): with the ring raised the pad reaches 2.1 lower, under the tower seat top and into the elevator's arm with one item left at A, C here (and at B and D, #279). Open item for the Gripper-B designer: does the coupling need the 2.1 ring overtravel to engage?
 Today's Gripper-A poses against the Gripper-A zones (planned layout, placeholders)
   WARN  left filter pick (X 607 Y 143 Z 41) lies in box/pad
   WARN  right filter pick (X 747 Y 143 Z 43) lies in box/pad
@@ -324,4 +327,4 @@ Today's Gripper-A poses against the Gripper-A zones (planned layout, placeholder
 Not covered by the gate: G2/G3 (ARC_SUPPORT on; no sender found in the repo), G28 travel (today Y homes before B),
   servo moves (M280), the spin coater (M750 to M752), and stacks the head picks from (the pick program's job)
 
-0 check(s) failed, 11 warning(s)
+0 check(s) failed, 8 warning(s)
