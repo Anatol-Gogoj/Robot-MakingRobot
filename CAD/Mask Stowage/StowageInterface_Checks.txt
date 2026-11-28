@@ -117,7 +117,7 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   box slide path: every strip keep-in ends by x 257.525 (screw-head line 258.525 less 1.0); the largest is SensorCableRoute at 257.525  ok
   UL on the box's upper left wall opens into the strip at y 160.2..210.2, z 159.3..209.3: allowed  ok
   ULM on the box's upper left wall opens into the strip at y 368.2..418.2, z 159.3..209.3: allowed  ok
-  LL on the box's lower left wall opens into the strip at y 368.2..418.2, z 29.6..79.6: only UL and ULM may (#276); known failure until #276 moves it to the right wall or the back, WARNING
+  LL on the box's lower left wall opens into the strip at y 368.2..418.2, z 29.6..79.6: only UL and ULM may (#276); known failure until #277 lands (the operator panel feeds to a new front grommet LF, the ODrive feeds to a new back grommet LB), WARNING
   P-UL: inside the box, no strip volume (#276): the beam cables plug into terminal blocks behind UL
   motor park x 160.00..257.52 y 380.00..440.00 z 215.00..245.00: farthest corner 129 mm from ULM's center (pigtail 300), inside its keep-in True  ok
   tower stand mass, solid PETG upper bound: 224 g (foot 73, post 2, seat 90 cm^3; G90 ring 16 g); armed mask 46 g (printed parts as PETG, balls, magnets and plate as steel); 0.27 kg static per tower
