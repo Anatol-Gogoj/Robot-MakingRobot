@@ -157,7 +157,11 @@ Every work face is at Z 88.7 or less, so storage needs nothing from #222. The ge
 - A floor bounds the depth only with the axis inside the footprint. Beside a stack, the head's clearance is the pick program's job, as before.
 - Test vectors: at T1, a descent to 1 below the work face passes and 3 below is refused (`floor/T1`).
 
-**Tower load: UNMEASURED.** The fault bound is the Z axis's stall thrust, F = 2 pi eta T / p, with lead p = 5 mm (claude.md axis map) and T the Z motor's holding torque. The Z motor model is not known, and neither is its screw type, so eta is not known either. Even a ball screw (eta at most about 0.9) gives F <= 2 pi x 0.9 x T / 0.005 m = 1131 N for each N m of holding torque. The control box lead sizes the lid hard points from this, so the Z motor nameplate is item 1 of section 12.
+**Tower load: UNMEASURED.** The fault bound is the Z axis's stall thrust, F = 2 pi eta T / p, with lead p = 5 mm (claude.md axis map) and T the Z motor's holding torque.
+- The owner confirmed on 2026-11-28 that the Z motor is a NEMA 23. Its holding torque is not known, and neither is the screw's efficiency eta.
+- With eta = 0.4: F = 2 pi x 0.4 x 1.9 N m / 0.005 m = 955 N at 1.9 N m, and 1508 N at 3 N m.
+- Even a ball screw (eta at most about 0.9) gives no more than 1131 N for each N m of holding torque.
+- #275 and #276 carry 980 N per tower as a provisional figure. The control box lead sizes the lid hard points from it, so the Z motor's holding torque is item 1 of section 12.
 
 A prep-tower camera keep-in (#240) will come later as a zone of its own.
 
@@ -319,7 +323,7 @@ Source: the control box lead's pin table, issue #276. The control box lead owns 
 
 ## 12. Measurements for the owner, in the order they unblock work
 
-1. **Z motor nameplate (holding torque), and the Z screw type.** These bound the thrust the head can put on a prep tower or the chuck (section 6). The control box lead sizes the lid hard points from it. Reading the label takes a minute.
+1. **Z motor holding torque (nameplate; the motor is a NEMA 23), and the Z screw type.** These bound the thrust the head can put on a prep tower or the chuck (section 6). The control box lead sizes the lid hard points from it; 980 N per tower is provisional. Reading the label takes a minute.
 2. **Chuck top above the table (H_chuck), and the chuck axis in machine X and Y.** Jog Gripper-B or Gripper-A over the chuck and read `M114`; tape the height. This unblocks #222 (Gripper-B's `Z_MAX_POS`) and places the chuck, bowl and syringe zones.
 3. **What moves with Z above the head top, and the syringe block's lowest point at B0** (the tip end and the cap), both above the table. This decides whether the head can pass under the block at all (section 6) and sets the mast tier. It also settles a contradiction: the photo chain for the syringe block (tip 281 above the chuck at B0, X beam 70 below the tip) cannot be squared with the owner's head heights (it would make Gripper-A 25 mm tall or less, section 6).
 4. **The tip end's height above the chuck at B0, or B at tip contact** (jog B down with a card on the chuck and read B, `dims.md` item 11). This sets the B soft limit (section 5): `J_MAX_POS` is 295 today, against a photo dose B of 271 +-56.
