@@ -136,15 +136,14 @@ coupling is three-fold symmetric), so a mask's footprint is the r 66.5 circle an
 
 ## Head envelope and datum
 
-Gripper-B, from #274 (head lead, 2026-11-28), pending its merge. The radii are derived from the head's CAD by the
-head lead (#274); no CAD geometry is copied.
+Gripper-B, from #274 and #278 (head lead, 2026-11-28), pending their merge. The radii are measured from the designer's assembly model, published with the designer's OK (2026-11-28).
 
 - The datum is the pad bottom P, fixed to the head. It is 117.2 below the head top and 390.8 above the table at
   Z0, so machine Z = 390.8 - P.
 - The ring floats on the kc1 coupling, in one of two states:
   - raised: ring face R = P + 5.9 (396.7 at Z0);
   - seated: R = P + 3.8 (394.6 at Z0).
-- Which state applies at each pick is the head designer's open question. Every check here covers both.
+- Which state applies at each pick is the Gripper-B designer's open question. Every check here covers both.
 
 | Step | r | Height | Frame | Part | Note |
 |---|---|---|---|---|---|
@@ -156,8 +155,7 @@ head lead (#274); no CAD geometry is copied.
 | Z carriage | 50.0 | 117.2 to z 560 | above P | outer | `build_mask_stowage.py` HeadMastR, MastTop: ASSUMED |
 
 The head tiers are the head interface's checked envelope (#278, which the head lead owns), fixed to the head. The
-radii are derived from the head's CAD by the head lead (#274); no CAD geometry is copied. They are published with
-the head designer's agreement (owner, 2026-11-28). The ring's band rises 2.1 in the raised state (P + 5.9 to 29.9),
+radii are measured from the designer's assembly model, published with the designer's OK (2026-11-28). The ring's band rises 2.1 in the raised state (P + 5.9 to 29.9),
 which the wider body tier covers above P + 25.7. The ring's balls and the carried item ride on the ring; they are
 storage-side additions (`build_filter_cartridge.py`), not head tiers.
 
@@ -165,6 +163,16 @@ Margins (checks section 4, head grown by 2 mm, so each is on top of the 2 mm): t
 volume at C against `CartridgeTower`. Then 0.23 at A, 0.44 on the crossing plane, 0.80 at T2, 0.90 at D and 1.36 at
 T1. At C and A the gap is vertical: the legs tier, fixed to the head, starts at P + 3.8, which in the raised state
 is 2.1 below the ring face over C's and A's column tops.
+
+Finer measured profile (#274), **informative, not checked**. The checks use the tiers above only.
+
+| Band | r | Height | Frame |
+|---|---|---|---|
+| pad | 40.0 | 0 to 2.3 | above P |
+| legs | 74.2 | 0 to 24 | above R: they ride on the ring (P + 3.8 to 27.8 seated, P + 5.9 to 29.9 raised) |
+| racks, retracted | 83.7 | 28.8 to 53.8 | above P |
+| body | 86.9 | 53.8 to 67.2 | above P |
+| top | 60.0 | 67.2 to 117.2 | above P |
 
 The checks grow the head by 2 mm, radially and downward. A keep-in that touches `HeadSwept` keeps 2 mm to the
 real head.
@@ -192,13 +200,13 @@ The pad (r 40) against what lies under it, at every pose, in both ring states:
 - The cartridge body's bore is r 39.0, smaller than the pad's r 40. So at every cartridge and armed-mask pose,
   in both states, the pad lands on the body's top rim, 0.762 under the ring face. It compresses 3.04 mm seated
   and 5.14 mm raised.
-- These are interface conflicts, open with the head lead (#274) and the head designer:
+- These are interface conflicts, open with the head lead (#274) and the Gripper-B designer:
 
 1. Bare mask picks in the raised state press the stencil 0.94 mm. Interim operating rule: bare mask picks and places in
    the seated state only.
 2. The pad (r 40) against the cartridge bore (r 39.0) puts the pad on the body's rim and, raised, onto the filter.
    The two fixes:
-   - a pad of r 38 or less: Gripper-B's pad, in the head's CAD and #274's head interface;
+   - a pad of r 38 or less: Gripper-B's pad, in the Gripper-B designer's model and #274's head interface;
    - a body bore of r 40.5 or more: `SleeveID` 81 in `tools/build_filter_cartridge.py`, which also leaves the
      proven FilterSandwich_v20260909 bore of 78.
 

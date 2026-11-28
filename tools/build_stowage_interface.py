@@ -739,7 +739,7 @@ def Main():
     Line("  operating rules:")
     for r_ in SI.OperatingRules:
         Line("    - " + r_)
-    Line("  interface conflicts, open with the head lead and the head designer:")
+    Line("  interface conflicts, open with the head lead and the Gripper-B designer:")
     for c_ in SI.PadConflicts:
         Line("    - " + c_["What"] + ("; interim: " + c_["Interim"] if "Interim" in c_ else "") +
              ("; fixes: " + c_["Fixes"] if "Fixes" in c_ else ""))
@@ -757,7 +757,7 @@ def Main():
     Warn("  which end of Y is Y0 in this frame: UNMEASURED (both mappings listed in section 5)")
     Warn("  head envelope: the head interface's checked envelope (#278; pad 40, legs 74.2, body 87.7, carriages 60.1), "
          "pending its merge; leg sectors are information only")
-    Warn("  which ring state applies at each pick (raised or seated) is the head designer's open question: every "
+    Warn("  which ring state applies at each pick (raised or seated) is the Gripper-B designer's open question: every "
          "check here covers both")
     Warn("  camera keep-in: PLACEHOLDER until the #240 mount study reports")
     Warn("  the motor connector size (mated GX16-4, 22 x 60) is ASSUMED")

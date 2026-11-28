@@ -370,7 +370,7 @@ OperatingRules = [
     "After any crash or any unplanned contact with T1 or T2, re-register both towers before the next run (#276: a "
     "tower slides along the lid member's slot above about 100 N per thumb screw, UNMEASURED).",
     "Bare mask picks and places in the seated ring state only, until the pad conflicts are settled (storage lead, "
-    "2026-11-28; head lead and the head designer): raised, the pad presses a mask's stencil 0.94 mm.",
+    "2026-11-28; head lead and the Gripper-B designer): raised, the pad presses a mask's stencil 0.94 mm.",
     "While the head works at library column K, pad K is at or below S0 - BarePitch (state rule 1).",
     "While the head is over a payload zone, the payload's top is at or below the zone's top (state rule 2).",
     "While the connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352 (its hand path "
@@ -381,7 +381,7 @@ OperatingRules = [
     "If M119 or a U home shows a false trigger on pins 57 or 58 (U's limit inputs), the stretch where the U motor "
     "cable runs beside the library beam cable is the first suspect (#276).",
 ]
-# Interface conflicts, open with the head lead (#274) and the head designer:
+# Interface conflicts, open with the head lead (#274) and the Gripper-B designer:
 PadConflicts = [
     dict(What="bare mask picks in the raised ring state: the pad hangs 0.44 under the mask's bottom and presses its "
               "stencil 0.94 mm (rim 0.5 thick)",
@@ -389,7 +389,7 @@ PadConflicts = [
     dict(What="the pad (r 40) is wider than the cartridge body's bore (r 39.0, build_filter_cartridge.py SleeveID 78.0, "
               "'proven bore'): at every cartridge and armed-mask pose the pad lands on the body's rim (0.762 under the "
               "ring face, compressing 3.04 seated, 5.14 raised) and, raised, reaches the filter",
-         Fixes="a pad of r 38 or less (Gripper-B's pad: the head's CAD and #274's head interface), or a body bore of "
+         Fixes="a pad of r 38 or less (Gripper-B's pad: the Gripper-B designer's model and #274's head interface), or a body bore of "
                "r 40.5 or more (SleeveID 81 in tools/build_filter_cartridge.py, which also leaves the proven "
                "FilterSandwich_v20260909 bore)"),
 ]
@@ -406,8 +406,7 @@ PrepTowerStand = dict(FootW=110.0, FootT=6.0, PostW=20.0, SeatOD=120.0, SeatT=8.
 # Gripper-B (head lead, #274, 2026-11-28). The datum is the pad bottom P, fixed to the head: 117.2 below the head
 # top and 390.8 above the table at Z0, so machine Z = 390.8 - P. The ring floats on the kc1 coupling in one of two
 # states: raised (ring face R = P + 5.9; 396.7 at Z0) or seated (R = P + 3.8; 394.6 at Z0). Which state applies at
-# each pick is the head designer's open question; the interface checks both. The radii are derived from the
-# head's CAD by the head lead (#274); no CAD geometry is copied.
+# each pick is the Gripper-B designer's open question; the interface checks both. The radii are measured from the designer's assembly model, published with the designer's OK (2026-11-28).
 HeadDatum = dict(PadBottomAtZ0=390.8, HeadTopAbovePad=117.2, RingAbovePad=dict(Raised=5.9, Seated=3.8))
 RingStates = ("Raised", "Seated")
 
@@ -426,8 +425,7 @@ def MachineZ(padBottom):
 # part "inner" acts on the item being worked, inside the mask frame's reach; "outer" must clear every fixed part,
 # the worked stack's included. The head tiers are the head interface's checked envelope (#278, which the head lead
 # owns), fixed to the head: pad r 40 (P+0..3.8), legs r 74.2 (P+3.8..25.7), body r 87.7 with the racks extended
-# (P+25.7..67.2), carriages r 60.1 (P+67.2..117.2), then the Z carriage. The radii are derived from the head's CAD by
-# the head lead (#274); no CAD geometry is copied (published with the head designer's agreement, owner, 2026-11-28).
+# (P+25.7..67.2), carriages r 60.1 (P+67.2..117.2), then the Z carriage. The radii are measured from the designer's assembly model, published with the designer's OK (2026-11-28).
 # The ring's band rises 2.1 in the raised state (P+5.9..29.9), which the wider body tier covers above P+25.7. The ring's balls and the carried item ride on the ring and are
 # storage-side additions (build_filter_cartridge.py), not head tiers.
 HeadSteps = [
