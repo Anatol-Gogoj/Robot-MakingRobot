@@ -71,6 +71,7 @@ Envelope checks
   ok    issue 274 radius 83.7 at F+25.0..F+50.0 inside the envelope (least 87.7 there)
   ok    issue 274 radius 86.9 at F+50.0..F+63.4 inside the envelope (least 87.7 there)
   ok    issue 274 radius 60.0 at F+63.4..F+113.4 inside the envelope (least 60.1 there)
+  ok    issue 274 ring and legs band raised 2.1 (pad +5.9..pad +29.9) inside the envelope (least 74.2 there)
   ok    Gripper-B tiers are contiguous from the pad bottom (-117.2) to the mast top (52.0)
   ok    Gripper-A is taller than its measured pad
 Gripper-B at the prep tower picks (head top 419.34, ring face 308.04 raised, pad bottom 302.14)

@@ -375,6 +375,12 @@ def CoverCheck(rep, tiers):
         worst = min(t[1] for t in tiers if t[2] < zb - 1e-6 and t[3] > za + 1e-6)
         rep.Check(worst >= r - 0.05, "issue 274 radius %.1f at F%+.1f..F%+.1f inside the envelope (least %.1f there)"
                   % (r, a, b, worst))
+    # the ring and legs band rides 2.1 higher with the ring raised (pad + 5.9 .. pad + 29.9)
+    r, a, b = Issue274[1]
+    za, zb = f + a + G["BRingFloat"], f + b + G["BRingFloat"]
+    worst = min(t[1] for t in tiers if t[2] < zb - 1e-6 and t[3] > za + 1e-6)
+    rep.Check(worst >= r - 0.05, "issue 274 ring and legs band raised 2.1 (pad %+.1f..pad %+.1f) inside the envelope "
+              "(least %.1f there)" % (za + G["BPadDepth"], zb + G["BPadDepth"], worst))
 
 
 # Storage (storage lead, issue 275, 2026-11-28), stowage frame. Work faces are ring face heights, in the frame of
