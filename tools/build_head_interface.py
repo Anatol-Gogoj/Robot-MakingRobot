@@ -74,23 +74,22 @@ G["XMax"] = N("XMax", 770.0, "MEAS", "Configuration.h X_BED_SIZE")
 G["YMax"] = N("YMax", 200.0, "MEAS", "Configuration.h Y_BED_SIZE (150 unless X >= 350, claude.md)")
 G["Margin"] = N("Margin", SL["HeadMargin"], "CAD", "build_mask_stowage.py HeadMargin: zones grow by this, "
                 "radially and vertically")
-# Gripper-B (Wonjin Kim's v33, the size the owner will build). Radii measured on Share_CAD
-# assembly/RMR210_full_assembly_STEP.zip (v33 + v34b mask frame, 2026-11-16), per solid: each solid's largest radius
+# Gripper-B (the size the owner will build). Gripper-B envelope measured from the designer's assembly model
+# (2026-11-16), published with the designer's OK (2026-11-28), per solid: each solid's largest radius
 # about the head axis applied over its whole height, so the steps are conservative. Heights below the head top, which
 # is the top of the servo jig. Only these radii enter this repo, never the CAD.
-G["BTopToRingSeated"] = N("BTopToRingSeated", 113.4, "CAD", "v33 assembly: ring underside 113.4 below the head top, "
+G["BTopToRingSeated"] = N("BTopToRingSeated", 113.4, "CAD", "assembly model: ring underside 113.4 below the head top, "
                           "ring seated on the legs")
-G["BRingFloat"] = N("BRingFloat", 2.1, "CAD", "the ring sits 2.1 higher on the head in the stack preview that "
-                    "Share_CAD filter_mask/INTERFACE.md measured (pad 5.9 below the ring face there, 3.8 in the "
-                    "assembly; legs 0.675 below it there, 1.4 above it in the assembly); 396.7 = 508.0 - 111.3 is that "
-                    "raised state")
+G["BRingFloat"] = N("BRingFloat", 2.1, "CAD", "the ring sits 2.1 higher on the head in the designer's stacking "
+                    "preview (pad 5.9 below the ring face there, 3.8 in the assembly model; legs 0.675 below it there, "
+                    "1.4 above it in the assembly model); 396.7 = 508.0 - 111.3 is that raised state")
 G["BPadDepth"] = N("BPadDepth", 117.2, "CAD", "Ecoflex pad bottom below the head top: 113.4 + 3.8 (assembly) = "
                    "111.3 + 5.9 (preview); the same in both, so it is the number the Z limit uses")
 BTiers = [  # (name, r, top of tier below head top, bottom of tier below head top)
     ("mast", None, None, None),     # filled below from MastAbove
     ("carriages", N("BRTop", 60.1, "CAD", "carriages, spring tubes, chord pins, servo jig: r 60.05"), 0.0, 50.0),
     ("body", N("BRBody", 87.7, "CAD", "body r 86.89 over z 30.2..71.7 of the assembly; racks r 83.74 retracted, "
-                                      "+4.0 extended (file name ext4.0) = 87.7"), 50.0, 91.5),
+                                      "+4.0 extended (as modelled) = 87.7"), 50.0, 91.5),
     ("legs", N("BRLegs", 74.2, "CAD", "three legs r 74.18 (sectors about +-8 deg), ring r 65.27 elsewhere"), 91.5,
      113.4),
     ("pad", N("BRPad", 40.0, "CAD", "Ecoflex pad, r 40.0"), 113.4, 117.2),
@@ -526,8 +525,8 @@ def StowageChecks(rep, d, tiers):
                               "mask bore)" % (key, padGap))
                 else:
                     rep.Warning("%s: pad bottom %.2f under the tower seat top in the raised-ring frame; seated "
-                                "(+2.1) it is %.2f. Share_CAD filter_mask/INTERFACE.md change 2 asks for the pad to "
-                                "rise 2.0; the stowage pick heights need the ring state settled" % (
+                                "(+2.1) it is %.2f. A pad 2.0 higher is an open question for the Gripper-B "
+                                "designer; the stowage pick heights need the ring state settled" % (
                                     key, padGap, padGap + G["BRingFloat"]))
     # front middle member: the head at its front-most reach
     yFront = d["ReachFront"]

@@ -43,13 +43,13 @@ Every number carries one of these tags:
 
 ## 3. Head envelopes, radius by height
 
-Each envelope is a stack of tiers. A tier is a cylinder about the head axis. Each is axisymmetric, because the head's rotation about Z relative to the machine is not confirmed (Wonjin's +x against machine +X).
+Each envelope is a stack of tiers. A tier is a cylinder about the head axis. Each is axisymmetric, because the head's rotation about Z relative to the machine is not confirmed (the designer's +x against machine +X).
 
-### Gripper-B (Wonjin Kim's v33, the size the owner will build)
+### Gripper-B (the size the owner will build)
 
 **Datum: the pad bottom.** Gripper-B's primary datum is the bottom of its Ecoflex pad. It is fixed to the head: 117.2 below the head top, so 390.8 above the table at Z0, and 390.8 - Z at position Z. The ring face is derived from it, per ring state (see below): 3.8 above the pad bottom when seated (394.6 at Z0) and 5.9 above it when raised (396.7 at Z0). Every Gripper-B pose and floor in this file is stated as a pad-bottom height, with the ring face alongside. The zone checks run every pose in both ring states.
 
-Source: the Share_CAD assembly `RMR210_full_assembly_STEP.zip` (v33 + v34b mask frame, 2026-11-16), measured read-only. Only these radii enter this repo, never the CAD. For each solid, its largest radius about the head axis is applied over its whole height, so each step is conservative.
+Source: Gripper-B envelope measured from the designer's assembly model (2026-11-16), published with the designer's OK (2026-11-28). Only these radii enter this repo, never the CAD model. For each solid, its largest radius about the head axis is applied over its whole height, so each step is conservative.
 
 **Checked envelope** (the generator's tiers; heights above the pad bottom, which is z = -117.2 in the head frame):
 
@@ -57,7 +57,7 @@ Source: the Share_CAD assembly `RMR210_full_assembly_STEP.zip` (v33 + v34b mask 
 | --- | --- | --- | --- | --- | --- |
 | mast | 50.0 | 117.2 to 169.2 | 0 to +52.0 | 508.0 to 560.0 | UNMEAS: whatever moves with Z above the head top. Placeholder from `build_mask_stowage.py` (MastTop 560, HeadMastR 50) |
 | carriages | 60.1 | 67.2 to 117.2 | -50.0 to 0 | 458.0 to 508.0 | CAD: carriages, spring tubes, chord pins, servo jig (r 60.05) |
-| body | 87.7 | 25.7 to 67.2 | -91.5 to -50.0 | 416.5 to 458.0 | CAD: body r 86.89 over its whole height. Racks r 83.74 retracted, plus 4.0 extended (the file name says ext4.0), gives 87.7 |
+| body | 87.7 | 25.7 to 67.2 | -91.5 to -50.0 | 416.5 to 458.0 | CAD: body r 86.89 over its whole height. Racks r 83.74 retracted, plus 4.0 extended (as modelled), gives 87.7 |
 | legs | 74.2 | 3.8 to 25.7 | -113.4 to -91.5 | 394.6 to 416.5 | CAD: three legs at r 74.18 (sectors of about +-8 deg); the ring is r 65.27 elsewhere |
 | pad | 40.0 | 0 to 3.8 | -117.2 to -113.4 | 390.8 to 394.6 | CAD: Ecoflex pad, r 40.0 |
 
@@ -71,20 +71,20 @@ Source: the Share_CAD assembly `RMR210_full_assembly_STEP.zip` (v33 + v34b mask 
 | 53.8 to 67.2 | 86.9 | body (fixed to the head) |
 | 67.2 to 117.2 | 60.0 | carriages, tubes, servo jig; top at the head top |
 
-The checked envelope covers this profile at every height, in both ring states (checked). It is wider where it is conservative: it applies each solid's largest radius over that solid's whole height, so the body's r 86.9 (plus 0.8 for extended racks) starts at pad + 25.7, and it has no gap at pad + 27.8 to 28.8. The legs tier is checked as a full ring of r 74.2, because Wonjin's +x against machine +X is not confirmed.
+The checked envelope covers this profile at every height, in both ring states (checked). It is wider where it is conservative: it applies each solid's largest radius over that solid's whole height, so the body's r 86.9 (plus 0.8 for extended racks) starts at pad + 25.7, and it has no gap at pad + 27.8 to 28.8. The legs tier is checked as a full ring of r 74.2, because the designer's +x against machine +X is not confirmed.
 
-**Leg sectors (informative only, not used in any check):** three legs at 60, 180 and 300 deg in Wonjin's frame, each about +-8 deg wide, reach r 74.18. Elsewhere at that height the ring reaches r 65.27.
+**Leg sectors (informative only, not used in any check):** three legs at 60, 180 and 300 deg in the designer's frame, each about +-8 deg wide, reach r 74.18. Elsewhere at that height the ring reaches r 65.27.
 
 **The pad depth (3.8 or 5.9 below the ring face).** Both numbers are right. They describe two states of the ring.
 - The ring couples to the legs through the kc1 magnets, and it can sit 2.1 higher on the head.
 - In the assembly STEP the ring is seated: the ring underside is 113.4 below the head top, and the pad is 3.8 below the ring face.
-- Share_CAD `filter_mask/INTERFACE.md` was measured on a stack preview with the ring raised: the ring face is 111.3 below the head top, and the pad is 5.9 below it. The legs agree with this: 0.675 below the ring face there, 1.4 above it in the assembly.
+- The designer's stacking preview shows the ring raised: the ring face is 111.3 below the head top, and the pad is 5.9 below it. The legs agree with this: 0.675 below the ring face there, 1.4 above it in the assembly.
 - The pad bottom is the same in both states: 113.4 + 3.8 = 111.3 + 5.9 = 117.2 below the head top. So the pad depth fixed to the head is 117.2. At Z0 that puts the pad bottom at 508.0 - 117.2 = 390.8 above the table.
 - **Which plane is F.** F is the ring's bottom face, which is also the face the cartridge plate sits against. Because the ring floats, F has two heights on the head: 113.4 below the head top when seated, 111.3 when raised.
-- **Open for Wonjin (raised by #275):**
+- **Open for the Gripper-B designer (raised by #275):**
   - In the raised ring state the pad presses a bare mask's stencil by 0.94 mm, so bare mask picks are seated-only.
   - The pad is r 40, but the cartridge's clamp sleeve bore is r 39. Either the pad shrinks to r 38 or less, or the bore grows to r 40.5 or more. Not decided.
-- **Correction to an input:** the 396.7 used for "ring face at Z0" (`build_mask_stowage.py` RingFaceAtZ0, issue #274) is the raised state, 508.0 - 111.3. With the ring seated, the ring face is at 394.6. Pick heights that couple at the ring face need the ring state settled with Wonjin. The generator's tower check shows the cost: in the raised state the pad reaches 0.44 below the prep tower seat top, and with the ring seated it stays 1.66 above. Share_CAD `INTERFACE.md` change 2 already asks for the pad to rise 2.0.
+- **Correction to an input:** the 396.7 used for "ring face at Z0" (`build_mask_stowage.py` RingFaceAtZ0, issue #274) is the raised state, 508.0 - 111.3. With the ring seated, the ring face is at 394.6. Pick heights that couple at the ring face need the ring state settled with the Gripper-B designer. The generator's tower check shows the cost: in the raised state the pad reaches 0.44 below the prep tower seat top, and with the ring seated it stays 1.66 above. A pad 2.0 higher is already an open question for the designer.
 
 ### Gripper-A
 
@@ -331,7 +331,7 @@ No anchor point is set here. The existing chains' fixed and moving end positions
 | --- | --- |
 | Z motor | 7 |
 | Z switch | 4 |
-| Gripper-B servos, 3 x 4.5 (the count is Wonjin's) | 13.5 |
+| Gripper-B servos, 3 x 4.5 (the count is the Gripper-B designer's) | 13.5 |
 | Electrode probe, if #238 puts it on the head | 4 |
 | Laid flat | 28.5 |
 
@@ -388,7 +388,7 @@ No anchor point is set here. The existing chains' fixed and moving end positions
 5. **Which basin and chuck will be fitted, the chuck's diameter, the rim's height above the chuck top, and the lid's hinge and open sweep.** These set the bowl and chuck zones and add the lid as an obstacle. At a press, Gripper-B's body (r 87.7) sits 25.7 above the chuck, below a rim 52 above it, so the body fits inside a rim of inner radius 87.7 + 2.0 = 89.7 or more. The planned basin (r 121) passes; today's bowl (r 95, PHOTO +-12.5) may not.
 6. **Machine X of the strip's left edge (#275's constant), the head's X reach over the strip, and which end of Y is Y_MIN.** These place the box, the member and the storage poses in machine coordinates.
 7. **Gripper-A as one STEP:** export `gripper assembly.SLDASM` with the fingers open. This replaces the placeholder radius 65.
-8. **Gripper-B's ring state at a pick (seated or raised 2.1) and its rotation against machine +X** (ask Wonjin). These settle the pick heights (section 3) and the floor overtravel (section 6), and could narrow the legs tier to its sectors.
+8. **Gripper-B's ring state at a pick (seated or raised 2.1) and its rotation against machine +X** (ask the Gripper-B designer). These settle the pick heights (section 3) and the floor overtravel (section 6), and could narrow the legs tier to its sectors.
 9. **Front middle member's y position.**
 10. **Tip cap servo:** the real travel between S5 and S175, and the stall current at 5.4 V.
 11. **Cable chains:** each existing chain's fixed and moving end positions, its inner width, height and bend radius, and the gantry member positions at both ends. Also whether the Y motors and the Y2 switch ride the beam, and the real ODs of the cables in section 10.
