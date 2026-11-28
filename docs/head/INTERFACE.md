@@ -303,7 +303,7 @@ The tip cap rides with B, so its swing is part of the syringe obstacle: 39.2 bel
 | Commands | `M280 P2 S5` closed, `M280 P2 S175` open, each after `M400` (gotcha 10) | CAD; which way S grows is to be bench-checked |
 | Supply | The servo DDR-30G-5 at 5.4 V on F2-9 behind K2, so the servo is unpowered after an E-stop. 5.56 A rated, overload trip about 6.1 to 8.3 A. The servos move one at a time | ADR-0021, #276 |
 | Stall current | UNMEAS, and so are the gripper's and the lid's: the servo budget is unverified. ADR-0021 also lists the 15 A inrush against the 3 A fuse as open | |
-| Cable | 3 conductors (signal, 5.4 V, 0 V-S), out by grommet UL to the field rail's X terminals, with a GX12 inline connector on a pigtail of about 300 mm | #276 |
+| Cable | 3 conductors (signal, 5.4 V, 0 V-S), from the field rail's X terminals out by the new upper-back grommet UB, with a GX12 inline connector on a pigtail of about 300 mm | #276, #277 |
 
 ### New pins from the control box electronics lead
 
@@ -312,12 +312,18 @@ Source: the control box lead's pin table, issue #276. The control box lead owns 
 | Signal | Pin | Firmware | Notes |
 | --- | --- | --- | --- |
 | Tip cap servo P2 signal | 44 (PL5, OC5C) | `SERVO2_PIN 44` | With 3 servos on the Mega, the servo ISR runs on Timer4 (`HAL/AVR/ServoTimers.h:59-67`) and drives the pin digitally. Never `analogWrite` pin 44 and never send it `M42 ... S` above 1 |
-| C_MAX (K max) endstop | 64 (A10, plain GPIO) | `K_MAX_PIN 64`, `USE_KMAX_PLUG` | NO switch, COM to GND, internal pullup; 2 conductors, out by grommet UL, GX12 pigtail |
+| C_MAX (K max) endstop | 64 (A10, plain GPIO) | `K_MAX_PIN 64`, `USE_KMAX_PLUG` | NO switch, COM to GND, internal pullup; 2 conductors, out by grommet UB, GX12 pigtail |
 | Y2_MIN endstop (#7) | 65 (A11, PK3, plain GPIO) | `Y2_STOP_PIN 65` (or `Y2_MIN_PIN`), `Y_DUAL_ENDSTOPS` | Wired like the other endstops. Stock `pins_RAMPS.h` defines no Y2 stop. Whether `ENDSTOPPULLUPS` covers Y2 in this Marlin version is open for the #7 builder |
 
 ### Cable chains
 
 No anchor point is set here. The existing chains' fixed and moving end positions, their inner width, height and bend radius, and the gantry member positions at both ends are owner measurements (section 12, item 11).
+
+**Cable exits from the control box** (issue #277, owner-confirmed). Nothing leaves by the box's left wall, because the storage strip has no room for it.
+- Motor cables (X, Y1, Y2, Z, B, C) leave by grommet UR on the upper right wall.
+- Field cables leave by a new upper-back grommet, UB: every endstop (C_MIN, C_MAX and Y2_MIN included), the gripper and Gripper-B servos, the tip cap P2 servo, the barrel temperature probe and the electrode probe.
+- The Y chain's fixed end and the fixed run to the syringe block both start from the box's right or back wall.
+- The exact grommet positions are pending in #277, after #276.
 
 **X chain (beam to carriage)** carries the head's cables only. Cable ODs are assumed, not measured:
 
