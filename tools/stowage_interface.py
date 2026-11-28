@@ -372,6 +372,8 @@ OperatingRules = [
     "Every pick and place (bare masks, armed masks and cartridges) in the seated ring state only, until the pad "
     "conflicts are settled (storage lead, 2026-11-28; head lead and the Gripper-B designer). Seated means the head stops at ring contact: P = W - 3.8. Raised, the pad "
     "presses a mask's stencil 0.94 mm, and even with the bore fix (#281) it presses the filter 1.52 mm.",
+    "Until #281: cartridge and armed-mask picks with Gripper-B are not allowed; the pad would land 3.04 mm on the "
+    "body rim even seated (storage lead, 2026-11-28).",
     "While the head works at library column K, pad K is at or below S0 - BarePitch (state rule 1).",
     "While the head is over a payload zone, the payload's top is at or below the zone's top (state rule 2).",
     "While the connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352 (its hand path "
@@ -399,8 +401,8 @@ PadConflicts = [
                "(RoofNotchR 40.0..44.2, which the r 41 bore cuts; build_filter_cartridge.py requires 0.8 of wall to "
                "the bore and 1.0 to the plate ID r 46, so they fit only from r 41.8 to about r 44.46). The 1 mm "
                "clearance is under HeadMargin 2, and the head's XY position is UNMEASURED",
-         Interim="until #281 lands, a seated cartridge or armed-mask pick still lands the pad 3.04 mm on the body's "
-                 "rim; this interface does not rule on whether that is acceptable (open with the storage lead)"),
+         Interim="until #281: cartridge and armed-mask picks with Gripper-B are not allowed; the pad would land "
+                 "3.04 mm on the body rim even seated (OperatingRules)"),
     dict(What="with the bore fix above (r 41, #281), the raised pad passes the bore and "
               "presses the filter 1.52 mm at every cartridge and armed-mask pose; seated it clears the filter by 0.58",
          Interim="seated-only cartridge and armed-mask picks, as for bare masks (OperatingRules)"),

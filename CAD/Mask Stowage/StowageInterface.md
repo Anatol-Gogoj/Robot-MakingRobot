@@ -258,13 +258,14 @@ The pad (r 40) against what lies under it, at every pose, in both ring states:
      `build_filter_cartridge.py` asks for 0.8 of wall to the bore and 1.0 to the plate's ID (r 46), so the notches
      fit only from r 41.8 to about r 44.46.
    - The 1 mm clearance is under the interface's HeadMargin of 2, and the head's XY position is UNMEASURED.
-   - Until #281 lands, a seated cartridge or armed-mask pick still lands the pad 3.04 mm on the body's rim. This
-     interface does not rule on whether that is acceptable (open with the storage lead).
+   - Until #281: cartridge and armed-mask picks with Gripper-B are not allowed; the pad would land 3.04 mm on the
+     body rim even seated (operating rule 3; storage lead, 2026-11-28).
 3. With the bore at r 41, the pad passes the bore. Raised, it then presses the filter 1.52 mm at every cartridge
    and armed-mask pose; seated, it clears the filter by 0.58. This one stays open.
 
-Interim operating rule, for 1 and 3: every pick and place, bare masks, armed masks and cartridges, in the seated
-state only. Seated means the head stops at ring contact: P = W - 3.8.
+Interim operating rules: for 1 and 3, every pick and place, bare masks, armed masks and cartridges, in the seated
+state only; seated means the head stops at ring contact, P = W - 3.8. For 2, no cartridge or armed-mask pick with
+Gripper-B until #281 lands.
 
 Rejected: a central relief in the tower seat (r 42, 1.94 deep). At a tower the raised pad bottom is 0.44 below the
 seat top; the seated one is 1.66 above it. But the mask's stencil lies on the seat over the relief, so the pad
@@ -555,14 +556,16 @@ plate as steel). That is 0.27 kg static per tower.
    slides along the lid member's slot above about 100 N per thumb screw (UNMEASURED, #276).
 2. Every pick and place (bare masks, armed masks and cartridges) in the seated ring state only, until the pad
    conflicts are settled. Seated means the head stops at ring contact: P = W - 3.8.
-3. While the head works at library column K, pad K is at or below 338.866 (state rule 1).
-4. While the head is over a payload zone, the payload's top is at or below the zone's top (state rule 2).
-5. While the connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352: P-ULM's hand path
+3. Until #281: cartridge and armed-mask picks with Gripper-B are not allowed; the pad would land 3.04 mm on the
+   body rim even seated.
+4. While the head works at library column K, pad K is at or below 338.866 (state rule 1).
+5. While the head is over a payload zone, the payload's top is at or below the zone's top (state rule 2).
+6. While the connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352: P-ULM's hand path
    crosses the head's crossing plane there.
-6. At a lift-out the top panel comes off with the towers and the camera. The beam plugs are unplugged inside the box,
+7. At a lift-out the top panel comes off with the towers and the camera. The beam plugs are unplugged inside the box,
    and the beam cables drawn out through UL. The motor connectors in P-ULM are unplugged, and their box-side ends
    go back inside through ULM before the box slides (#276).
-7. If `M119` or a U home shows a false trigger on pins 57 or 58, the stretch where the U motor cable runs beside the
+8. If `M119` or a U home shows a false trigger on pins 57 or 58, the stretch where the U motor cable runs beside the
    library beam cable is the first suspect.
 
 ## Mismatch report
