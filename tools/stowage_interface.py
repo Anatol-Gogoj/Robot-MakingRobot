@@ -406,7 +406,8 @@ PrepTowerStand = dict(FootW=110.0, FootT=6.0, PostW=20.0, SeatOD=120.0, SeatT=8.
 # Gripper-B (head lead, #274, 2026-11-28). The datum is the pad bottom P, fixed to the head: 117.2 below the head
 # top and 390.8 above the table at Z0, so machine Z = 390.8 - P. The ring floats on the kc1 coupling in one of two
 # states: raised (ring face R = P + 5.9; 396.7 at Z0) or seated (R = P + 3.8; 394.6 at Z0). Which state applies at
-# each pick is Wonjin Kim's question (Share_CAD change 2); the interface checks both. Nothing here comes from his CAD.
+# each pick is Wonjin Kim's question (Share_CAD change 2); the interface checks both. The radii are derived from the
+# head's CAD by the head lead (#274); no CAD geometry is copied.
 HeadDatum = dict(PadBottomAtZ0=390.8, HeadTopAbovePad=117.2, RingAbovePad=dict(Raised=5.9, Seated=3.8))
 RingStates = ("Raised", "Seated")
 

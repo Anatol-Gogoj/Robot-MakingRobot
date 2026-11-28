@@ -136,7 +136,8 @@ coupling is three-fold symmetric), so a mask's footprint is the r 66.5 circle an
 
 ## Head envelope and datum
 
-Gripper-B, from #274 (head lead, 2026-11-28), pending its merge. Nothing comes from Wonjin Kim's CAD.
+Gripper-B, from #274 (head lead, 2026-11-28), pending its merge. The radii are derived from the head's CAD by the
+head lead (#274); no CAD geometry is copied.
 
 - The datum is the pad bottom P, fixed to the head. It is 117.2 below the head top and 390.8 above the table at
   Z0, so machine Z = 390.8 - P.
