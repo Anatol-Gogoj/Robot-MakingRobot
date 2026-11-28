@@ -147,22 +147,51 @@ Gripper-B, from #274 and #278 (head lead, 2026-11-28), pending their merge. The 
 
 | Step | r | Height | Frame | Part | Note |
 |---|---|---|---|---|---|
-| Balls | 60.5 | -1.5 to 0 | above R | inner | `build_filter_cartridge.py`; they ride on the ring |
-| Ecoflex pad | 40.0 | 0 to 3.8 | above P | inner | the datum |
-| Legs | 74.2 | 3.8 to 25.7 | above P | outer | fixed to the head; a full circle. Sectors, information only (#274, #278): three legs at 60, 180 and 300 deg, about +-8 deg wide, reach r 74.2; elsewhere the ring reaches r 65.3 |
-| Body and racks (extended) | 87.7 | 25.7 to 67.2 | above P | outer | |
-| Carriages | 60.1 | 67.2 to 117.2 | above P | outer | to the head top |
-| Z carriage | 50.0 | 117.2 to z 560 | above P | outer | `build_mask_stowage.py` HeadMastR, MastTop: ASSUMED |
+| Ball pairs | 60.5 | -1.5 to 0 | above R | inner | on the ring (#278; `build_filter_cartridge.py`) |
+| Ecoflex pad | 40.0 | 0 to R | above P | inner | the datum; fixed to the head, up to the ring face |
+| Legs | 74.2 | 0 to 21.9 | above R | outer | on the ring; a full circle. Sectors, information only (#274, #278): three legs at 60, 180 and 300 deg, about +-8 deg wide, reach r 74.2; elsewhere the ring reaches r 65.3 |
+| Body and racks (extended) | 87.7 | 25.7 to 67.2 | above P | outer | fixed to the head |
+| Carriages | 60.1 | 67.2 to 117.2 | above P | outer | fixed to the head, to the head top |
+| Z carriage | 50.0 | 117.2 to z 560 | above P | outer | `build_mask_stowage.py` HeadMastR, MastTop: ASSUMED. #278's placeholder ends at P + 169.2; this one is taller, so more conservative |
 
-The head tiers are the head interface's checked envelope (#278, which the head lead owns), fixed to the head. The
-radii are measured from the designer's assembly model, published with the designer's OK (2026-11-28). The ring's band rises 2.1 in the raised state (P + 5.9 to 29.9),
-which the wider body tier covers above P + 25.7. The ring's balls and the carried item ride on the ring; they are
-storage-side additions (`build_filter_cartridge.py`), not head tiers.
+The tiers are the head interface's final checked envelope (#278, which the head lead owns). The radii are measured
+from the designer's assembly model, published with the designer's OK (2026-11-28).
 
-Margins (checks section 4, head grown by 2 mm, so each is on top of the 2 mm): the tightest is 0.16 mm, the work
-volume at C against `CartridgeTower`. Then 0.23 at A, 0.44 on the crossing plane, 0.80 at T2, 0.90 at D and 1.36 at
-T1. At C and A the gap is vertical: the legs tier, fixed to the head, starts at P + 3.8, which in the raised state
-is 2.1 below the ring face over C's and A's column tops.
+How the checks place the ring (section 4):
+
+- The gate is #278's union of both ring states. Head-fixed parts (pad, body, carriages, mast) take it everywhere:
+  the pad P to P + 5.9, with P at its lowest at a work pose, W - 5.9.
+- Ring floor: at a work pose the ring rests on the worked item, so its face cannot go below the work face W. The
+  item carries the ring. Every ring-borne part (balls, legs) takes R = max(P + 3.8, W) seated and
+  R = max(P + 5.9, W) raised, over the worked item only. At P = W - 5.9 a seated ring would sit at W - 2.1,
+  inside the item, so the item lifts it to W.
+- On approaches and transits nothing supports the ring, and the union holds unchanged: R from P + 3.8 to P + 5.9.
+- The seated and raised states, and #278's literal union with no floor, are reported as information.
+
+Margins (head grown by 2 mm, so each is on top of the 2 mm), seated / raised / gate / literal union:
+
+| Volume | Seated | Raised | Gate | Literal union |
+|---|---|---|---|---|
+| Work, outer, C | 2.26 | 2.26 | 2.26 | 0.16 |
+| Work, outer, A | 2.33 | 2.33 | 2.33 | 0.23 |
+| Work, outer, B | 5.33 | 5.33 | 5.33 | 3.23 |
+| Work, outer, D | 3.00 | 3.00 | 3.00 | 0.90 |
+| Work, outer, T1 | 1.61 | 1.61 | 1.61 | 1.36 |
+| Work, outer, T2 | 0.80 | 0.80 | 0.80 | 0.80 |
+| Crossing plane | 0.44 | 1.61 | 0.44 | 0.44 |
+| Work, inner, C (balls, outside C's column) | 0.76 | 0.76 | 0.76 | hits `CartridgeTower` (1.34 into it) |
+
+- The gate's tightest margin is 0.44 on the crossing plane, against `Payload_C`. Then 0.76 for C's balls (grown bottom
+  346.5 over the keep-in's 345.738), 0.80 at T2 and 1.61 at T1.
+- The literal union passes the legs 2.1 under the ring face over the worked item. That gives 0.16 at C and 0.23 at
+  A, and it puts C's balls into `CartridgeTower`.
+- Keep-in allowances behind the margins at C and A. Both keep-ins are kept as they are:
+  - At C the limit is the `CartridgeTower` keep-in over C's column, top 345.738 (CRim + 1.5). That is 0.5 above
+    the real pad arm C at its highest (345.238). Measured to the pad arm, C's margins are 0.5 larger
+    (2.76 seated, as #274 gives).
+  - At A the limit is D's column in `CartridgeTower`, top 340.0 (DLandTop + 0.5), 0.5 above D's real tube rim
+    (339.5). #274 measures A against A's own pad arm (338.866), which gives 3.46. Against D's real rim the gate
+    margin would be 2.83.
 
 Finer measured profile (#274), **informative, not checked**. The checks use the tiers above only.
 
@@ -189,26 +218,35 @@ The pad (r 40) against what lies under it, at every pose, in both ring states:
 | Pose | Raised: pad bottom, nearest, gap | Seated: pad bottom, nearest, gap |
 |---|---|---|
 | A, B: top bare mask, a mask under it | 338.428, stencil, -0.94 | 340.528, stencil, +1.16 |
+| A, B: the last mask, on the library pad | 338.428, stencil, -0.94 | 340.528, stencil, +1.16 |
 | T1, T2: bare mask on the seat | 302.137, stencil, -0.94 | 304.237, stencil, +1.16 |
 | T1, T2: armed mask on the seat | 302.137, cartridge body, -5.14 (also on the filter, the CNT film and the stencil) | 304.237, cartridge body, -3.04 |
 | C: top cartridge, a cartridge under it | 344.100, cartridge body, -5.14 (also on the filter and the CNT film) | 346.200, cartridge body, -3.04 |
+| C: the last cartridge, on pad C | 344.100, cartridge body, -5.14 (also on the filter and the CNT film) | 346.200, cartridge body, -3.04 |
 | D: the held spent cartridge | 349.100, cartridge body, -5.14 (also on the filter and the CNT film) | 351.200, cartridge body, -3.04 |
 
 - In the raised state the pad hangs 0.44 under a mask's bottom. It presses the stencil (0.5 thick at its rim)
   0.94 mm at every mask pick, and reaches the filter and the CNT film of a cartridge.
 - In the seated state it clears a bare mask's stencil by 1.16.
+- The last item changes nothing. The library pad is a ring (r 47 to 58), outside the pad's r 40, so the pad never
+  reaches it. At C the pad lands on the cartridge body before it reaches pad C. At D the landing is 9.6 below the
+  held cartridge.
 - The cartridge body's bore is r 39.0, smaller than the pad's r 40. So at every cartridge and armed-mask pose,
   in both states, the pad lands on the body's top rim, 0.762 under the ring face. It compresses 3.04 mm seated
   and 5.14 mm raised.
 - These are interface conflicts, open with the head lead (#274) and the Gripper-B designer:
 
-1. Bare mask picks in the raised state press the stencil 0.94 mm. Interim operating rule: bare mask picks and places in
-   the seated state only.
+1. Bare mask picks in the raised state press the stencil 0.94 mm.
 2. The pad (r 40) against the cartridge bore (r 39.0) puts the pad on the body's rim and, raised, onto the filter.
    The two fixes:
    - a pad of r 38 or less: Gripper-B's pad, in the Gripper-B designer's model and #274's head interface;
    - a body bore of r 40.5 or more: `SleeveID` 81 in `tools/build_filter_cartridge.py`, which also leaves the
      proven FilterSandwich_v20260909 bore of 78.
+3. With either fix, the pad passes the bore. Raised, it then presses the filter 1.52 mm at every cartridge and
+   armed-mask pose; seated, it clears the filter by 0.58.
+
+Interim operating rule, for all three: every pick and place, bare masks, armed masks and cartridges, in the seated
+state only. Seated means the head stops at ring contact: P = W - 3.8.
 
 Rejected: a central relief in the tower seat (r 42, 1.94 deep). At a tower the raised pad bottom is 0.44 below the
 seat top; the seated one is 1.66 above it. But the mask's stencil lies on the seat over the relief, so the pad
@@ -497,7 +535,8 @@ plate as steel). That is 0.27 kg static per tower.
 
 1. After any crash or any unplanned contact with T1 or T2, re-register both towers before the next run. A tower
    slides along the lid member's slot above about 100 N per thumb screw (UNMEASURED, #276).
-2. Bare mask picks and places in the seated ring state only, until the pad conflicts are settled.
+2. Every pick and place (bare masks, armed masks and cartridges) in the seated ring state only, until the pad
+   conflicts are settled. Seated means the head stops at ring contact: P = W - 3.8.
 3. While the head works at library column K, pad K is at or below 338.866 (state rule 1).
 4. While the head is over a payload zone, the payload's top is at or below the zone's top (state rule 2).
 5. While the connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352: P-ULM's hand path
