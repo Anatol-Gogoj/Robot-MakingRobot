@@ -666,7 +666,8 @@ def Main():
             Line(txt + ": allowed  ok")
         else:
             Warn(txt + ": only UL and ULM may (#276); known failure until #277 lands (the operator panel feeds to a new "
-                       "front grommet LF, the ODrive feeds to a new back grommet LB)")
+                       "front grommet LF, the ODrive feeds to a new back grommet LB, the gantry field cables to "
+                       "UB)")
     Line("  P-UL: inside the box, no strip volume (#276): the beam cables plug into terminal blocks behind UL")
     for kind, entry in (("Motor", "ULM"),):
         pk = SI.CableParking[kind]

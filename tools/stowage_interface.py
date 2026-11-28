@@ -259,7 +259,7 @@ BeamWiring = dict(
 GrommetHole = 50.0
 CableEntries = dict(
     UL=dict(Wall="upper left", U=182.0, Y=Frame["BoxY0"] + 182.0, Z=184.29,
-            Carries="the storage beam cables only, 4 at most; the 5 gantry field cables leave elsewhere (#276, #277)"),
+            Carries="the storage beam cables only, 4 at most; the 5 gantry field cables leave through UB (#277)"),
     ULM=dict(Wall="upper left", U=390.0, Y=Frame["BoxY0"] + 390.0, Z=184.29,
              Carries="the motor cables' back run (draw_wiring) and both worm-stage motor cables, U and I (#276)"),
     LL=dict(Wall="lower left", U=390.0, Y=Frame["BoxY0"] + 390.0, Z=54.59,
@@ -269,7 +269,7 @@ CableEntries = dict(
 )
 # CONFIRMED (control box lead, 2026-11-28, #276): both worm-stage motor cables, U and I, enter through ULM; the
 # three beam cables through UL. LL, on the left wall today, leaves it in #277 (operator panel feeds to a new front grommet LF, ODrive feeds to a
-# new back grommet LB); after #277 the left wall carries only UL and ULM. (ADR-0022's text sends U's cable through UR; #276 supersedes it.)
+# new back grommet LB, gantry field cables to UB); after #277 the left wall carries only UL and ULM. (ADR-0022's text sends U's cable through UR; #276 supersedes it.)
 StorageCableEntry = dict(UMotor="ULM", IMotor="ULM", Beams="UL")
 # The motor cables through ULM end in an inline connector on a pigtail of about 300 mm from the grommet, so the box
 # lifts out unplugged (#276); the mated pair rests in P-ULM (CableParking below). The beam cables through UL end on

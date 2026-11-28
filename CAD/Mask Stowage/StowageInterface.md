@@ -303,9 +303,9 @@ window runs from z 109.18 to 259.4, so v 96.7 is z 184.29.
 
 | Entry | Wall | Strip y | z | Storage cables |
 |---|---|---|---|---|
-| UL | upper left | 185.2 | 184.3 | the storage beam cables only (4 at most); the 5 gantry field cables leave elsewhere (#277) |
+| UL | upper left | 185.2 | 184.3 | the storage beam cables only (4 at most); the 5 gantry field cables leave through UB (#277) |
 | ULM | upper left | 393.2 | 184.3 | both worm-stage motor cables, U and I |
-| LL | lower left | 393.2 | 54.6 | none (ODrive 24 V, Pi 5 V, screen 12 V, E-stop loop); leaves the left wall in #277 (operator panel feeds to a new front grommet LF, ODrive feeds to a new back grommet LB): only UL and ULM may open into the strip |
+| LL | lower left | 393.2 | 54.6 | none (ODrive 24 V, Pi 5 V, screen 12 V, E-stop loop); leaves the left wall in #277 (operator panel feeds to a new front grommet LF, ODrive feeds to a new back grommet LB, gantry field cables to UB): only UL and ULM may open into the strip |
 | UR | upper right | 295.2 | 184.3 | none (the status tower). #276 moves U's motor cable to ULM, superseding ADR-0022's text |
 
 The motor cables end in an inline GX16-4 connector on a pigtail of about 300 mm from ULM, parked in P-ULM, so the
@@ -382,7 +382,8 @@ back-right pocket would have needed about 650 mm pigtails.
 
 Only UL and ULM may open into the strip (#276). LL is on the box's left wall today (strip y 368.2 to 418.2, z 29.6
 to 79.6). The checks list it as a known failure, a warning naming #277, until #277 lands: the operator panel feeds
-move to a new front grommet LF and the ODrive feeds to a new back grommet LB.
+move to a new front grommet LF the ODrive feeds to a new back grommet LB, and the gantry field cables
+to UB.
 
 Findings (storage lead, 2026-11-28):
 
