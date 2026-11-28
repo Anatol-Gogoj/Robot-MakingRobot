@@ -179,6 +179,24 @@ Every work face is at Z 88.7 or less, so storage needs nothing from #222. The ge
 - C, for example: the grown legs reach R - 2.0, and the pad arm top is one cartridge pitch (4.762) below the ring face, so the gap is 4.762 - 2.0 = 2.76. Under the literal union, with a raised plan and a seated ring, the legs sit 2.1 lower, leaving 0.66.
 - The pad and balls work inside the stack and are reported apart, ungrown. Seated, the pad clears the pad arm by 0.96 at the C pick and by 1.66 at the A pick. Raised, it overlaps the arm with one item left (the seated-only open item in section 3).
 
+**#279's storage interface clearances (authoritative; #279 commit 1d9d294).** These are grown 2 mm, and identical in all three modes: seated, raised and the ring-floor union.
+
+| Stack | Outer tiers | Inner tiers (balls and pad) |
+| --- | --- | --- |
+| C | 2.26 | 0.76 |
+| A | 2.33 | 1.50 |
+| B | 5.33 | 14.82 |
+| D | 3.00 | 2.38 |
+| T1 | 1.61 | 33.63 |
+| T2 | 0.80 | 22.00 |
+
+- Crossing plane, against the carried armed mask over C's payload: 0.44.
+- Information only: under the literal union, which cannot happen at a work pose, C is 0.16, and the balls at C are 1.34 inside the tower keep-in.
+- **They agree with #278's part-to-part figures.** #279's keep-ins sit 0.5 above the real parts.
+  - At C: 2.76 - 0.5 = 2.26.
+  - At A, #279 is set by D's column keep-in (340.0), 0.5 above D's rim (339.5). In `build_belt_elevator.py` D's tube is a reference solid, not one of its parts, so #278's check does not see it and stops at PadArmA (3.46). Against the rim, A would be 344.33 - 2.0 - 339.5 = 2.83 = 2.33 + 0.5.
+- **None of these is a gate margin.** The firmware gate does not model the stacks: they are pick targets, so their approach is the pick program's job.
+
 **Floor zones over the stacks** (the storage lead's decision). With the head axis over a stack's footprint, the pad bottom may not go more than `FloorOver` below its height at that stack's work face. Each floor is a box of the gate's own kind: the footprint's square in plan, and w from the floor down past the Z travel. They are Gripper-B zones only.
 
 | Zone | Floor, pad bottom | Floor, ring face (raised) | Floor, machine Z | Footprint |
