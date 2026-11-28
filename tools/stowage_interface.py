@@ -269,7 +269,7 @@ MinRouteSeparation = 50.0                # #276: motor and sensor routes at leas
 # #276 and ADR-0015: during a lift-out the box rises 38 under the front middle member (underside z 335), which
 # leaves about 9.4 mm over the top panel's M5 heads (z 287.6). Anything taller on the lid comes off without tools,
 # sits on hard points through the top panel into the lid ring, and covers none of the top panel's driver vents.
-# The control box lead places the hard points from the tower footprints and masses below.
+# The towers and the camera mount stand on the lid cross member below.
 # Driver vents (tools/draw_wiring.py TopVents(), ADR-0022): 24 slots, 4 wide on an 8 pitch, three over each
 # TB6600, box x 32..290 (front to back) and box y 158.5..246.5 (from the left wall); in this frame:
 TopVents = dict(X=(Frame["StripW"] + 158.5, Frame["StripW"] + 246.5),        # 425.2 .. 513.2
@@ -280,34 +280,79 @@ LidRing = dict(Member=20.0,
                RightX=(Frame["StripW"] + Frame["BoxW"] - 20.0, Frame["StripW"] + Frame["BoxW"]),
                FrontY=(Frame["BoxY0"], Frame["BoxY0"] + 20.0),
                BackY=(Frame["BoxY0"] + Frame["BoxDepth"] - 20.0, Frame["BoxY0"] + Frame["BoxDepth"]))
+# Lid cross member (control box lead, #276, 2026-11-28): one HFS5-2040 on edge in the lid ring, running front to
+# back along box x, its top flush with the lid ring's top (z BoxH, under the 1/8 in top panel), 20 wide and 40
+# deep, end-tapped M5 into the front and back ring members, no corner brackets; part of the lid module. The towers
+# and the camera mount stand on it. Its band: centred on the tower axes at strip x 345.0, x 335..355 (UNCONFIRMED:
+# #276 gives box y 86.5 and a band 76.5..96.5, but in draw_wiring.py's frame box y = strip x - 266.7, so box y 86.5
+# is strip x 353.2 and the tower axes are box y 78.3; the leads are confirming).
+LidMember = dict(Section="HFS5-2040 on edge", X=(335.0, 355.0), Depth=40.0,
+                 Y=(Frame["BoxY0"] + 20.0, Frame["BoxY0"] + Frame["BoxDepth"] - 20.0),
+                 ZTop=Frame["BoxH"])
+# Hard points (#276): two knurled M5 thumb screws per tower into roll-in T-nuts in the member's top slot, on its
+# centreline at +-40 along box x from the tower axis, through the foot and the top panel; they hold a tower down
+# against the latch pull only, and a tower comes off by hand. The camera mount uses two on the same centreline.
+HardPoints = dict(
+    T1=[(345.0, Axes["T1"][1] - 40.0), (345.0, Axes["T1"][1] + 40.0)],
+    T2=[(345.0, Axes["T2"][1] - 40.0), (345.0, Axes["T2"][1] + 40.0)],
+    Camera=[(345.0, 395.0), (345.0, 435.0)],      # INTERFACE: inside CameraKeepIn (PLACEHOLDER) and short of the
+                                                  # back ring member (y >= 437.9)
+)
+# Tower design load (storage lead and head lead, 2026-11-28):
+TowerLoads = dict(
+    NormalN=3.0,             # static: stand and armed mask, the 0.27 kg upper bound below
+    # fault: Z driven into a tower to motor stall, F = 2 pi eta T / p with p = 5 mm (Z's lead screw) and eta about
+    # 0.4: about 950 N for a NEMA 23 at 1.9 N m, about 230 N for a NEMA 17 at 0.45 N m, plus Z's moving weight under
+    # 30 N. PENDING the Z motor's nameplate (the owner is asked)
+    FaultDownN=980.0,
+    Up="the latch-magnet pull only (#226): a flat seat cannot be hooked",
+    Path="down through the foot onto the top panel over the member's 20 mm top face; the thumb screws carry none of it",
+    Note="#274's firmware floor zone over T1 and T2 refuses commanded moves only, so it does not lower the design load",
+)
 # Prep tower stand (build_mask_stowage.py Stand(): foot 110 square x 6, post 20 square, seat OD 120 x 8 with a
-# G90 ring flush in its top; 20 tall on the top panel). Candidate hard points: the foot corners inset 10.
+# G90 ring flush in its top; 20 tall on the top panel). Not sized for TowerLoads FaultDownN: open item.
 PrepTowerStand = dict(FootW=110.0, FootT=6.0, PostW=20.0, SeatOD=120.0, SeatT=8.0, StandH=20.0,
-                      HardPointInset=10.0,
                       PetgDensity=1.27e-3,     # g/mm^3, ASSUMED (typical PETG datasheet value), solid print as an
                                                # upper bound
                       SteelDensity=7.85e-3)    # g/mm^3
 
 # ------------------------------------------------------------------------------------- head envelope
-# Gripper-B, stepped, radius by height above the ring face F. From #274's body (public), pending its merge;
-# the gantry head lead is confirming the ring-face reference and the legs' sector frame. Nothing here comes
-# from Wonjin Kim's CAD. Each step is a full circle about the head axis (conservative where #274 gives sectors).
-# (name, r, z0, z1, part) with z relative to F; part is "inner" (acts on the item being worked, inside the
-# mask frame's reach) or "outer" (must clear every fixed part, the worked stack's included).
+# Gripper-B (head lead, #274, 2026-11-28). The datum is the pad bottom P, fixed to the head: 117.2 below the head
+# top and 390.8 above the table at Z0, so machine Z = 390.8 - P. The ring floats on the kc1 coupling in one of two
+# states: raised (ring face R = P + 5.9; 396.7 at Z0) or seated (R = P + 3.8; 394.6 at Z0). Which state applies at
+# each pick is Wonjin Kim's question (Share_CAD change 2); the interface checks both. Nothing here comes from his CAD.
+HeadDatum = dict(PadBottomAtZ0=390.8, HeadTopAbovePad=117.2, RingAbovePad=dict(Raised=5.9, Seated=3.8))
+RingStates = ("Raised", "Seated")
+
+
+def PadForRing(face, state):
+    """Pad bottom P when the ring face is at face in the given ring state."""
+    return face - HeadDatum["RingAbovePad"][state]
+
+
+def MachineZ(padBottom):
+    return HeadDatum["PadBottomAtZ0"] - padBottom
+
+
+# Stepped envelope, a full circle per step about the head axis: (name, r, z0, z1, part, frame). frame "pad": z
+# relative to the pad bottom P (the head body); frame "ring": z relative to the ring face R (what rides on the
+# ring). part "inner" acts on the item being worked, inside the mask frame's reach; "outer" must clear every fixed
+# part, the worked stack's included. #274's radii are given above F with the head top at F + 113.4; with the head
+# top 117.2 above the pad, that F is the seated ring face (P + 3.8), so the body steps start at P + 3.8. If #274
+# meant the raised face, the body is 2.1 higher than modelled here (the conservative reading; PENDING #274).
 HeadSteps = [
-    # the head's ball pairs hang BallProtrusion under F (build_filter_cartridge.py), r 56.5..60.5
-    ("Balls", Item["BallR"] + Item["BallD"] / 2, -Item["BallProtrusion"], 0.0, "inner"),
-    # Ecoflex pad, r 40: #274 says it hangs 3.8 under F, #222 says 5.9; PENDING #274, the interface carries 5.9
-    ("Pad", 40.0, -5.9, -Item["BallProtrusion"], "inner"),
-    # legs: the full ring at r 74.2 over F..F+24 (head lead's rule, 2026-11-28; Wonjin's frame is not confirmed
-    # against machine +X). The sectors are information only: LegSectors below
-    ("Legs", 74.2, 0.0, 24.0, "outer"),
+    # the head's ball pairs ride on the ring, hanging BallProtrusion under it (build_filter_cartridge.py)
+    ("Balls", Item["BallR"] + Item["BallD"] / 2, -Item["BallProtrusion"], 0.0, "inner", "ring"),
+    # Ecoflex pad, r 40, the datum (#274)
+    ("Pad", 40.0, 0.0, 3.8 - Item["BallProtrusion"], "inner", "pad"),
+    # legs: the full ring at r 74.2 (head lead's rule: Wonjin's frame is not confirmed against machine +X); the
+    # sectors are information only (LegSectors)
+    ("Legs", 74.2, 3.8, 27.8, "outer", "pad"),
     # racks, retracted: #274 gives F+25..F+50; F+24..F+25 is not stated and takes the larger neighbor
-    ("Racks", 83.7, 24.0, 50.0, "outer"),
-    ("Body", 86.9, 50.0, 63.4, "outer"),
-    ("Top", 60.0, 63.4, 113.4, "outer"),
+    ("Racks", 83.7, 27.8, 53.8, "outer", "pad"),
+    ("Body", 86.9, 53.8, 67.2, "outer", "pad"),
+    ("Top", 60.0, 67.2, 117.2, "outer", "pad"),
 ]
-# F, the ring's bottom face, is the ring face (head lead, 2026-11-28). Leg sectors, information only (#274):
 LegSectors = dict(Angles=(60.0, 180.0, 300.0), HalfWidthDeg=8.0, R=74.2, RElsewhere=65.3)
 # Above the head: the Z carriage, as build_mask_stowage.py HeadMastR and MastTop (ASSUMED)
 HeadMast = dict(R=50.0, Top=560.0)
@@ -315,26 +360,30 @@ HeadMargin = 2.0                         # build_mask_stowage.py HeadMargin: the
                                          # downward, for every check; a keep-in touching it keeps 2 mm to the head
 
 # ------------------------------------------------------------------------------------ transit faces
-# One ring face per move, with its reason. Storage moves are vertical at a stack and straight at a transit
+# One transit plane for every move (storage lead, 2026-11-28), with its reason. Storage moves are vertical at a stack and straight at a transit
 # face between stacks; the tower moves during a transit, and the interface requires every payload top to be
 # at or below its zone's top (PayloadZones) whenever the head is over it.
 StorageCeiling = 350.0                   # INTERFACE: no storage hardware or payload in the strip rises above this
-                                         # (C's top plate face, the highest item); the head's crossing plane is
-                                         # set from it
+                                         # (C's top plate face, the highest item); checked against the head's lowest
+                                         # point on the crossing plane in both ring states
 Transit = dict(
-    AB=dict(Face=354.0, Carry="mask",
-            Moves="library column A to B and back: digging and restacking",
-            Why="build_belt_elevator.py TransitLib (L-E). The grown legs (r 76.2) overlap C's top cartridge in "
-                "plan by 2.2 mm at x 67.5 and stay 2.0 mm over it (350), so 352.0 is the lowest face that passes; "
-                "a carried mask over a column clears its stack top (S0) by 2.5 when grown; the transit's nearest "
-                "approach to any keep-in is in the checks file, section 4"),
-    Cross=dict(Face=360.0, Carry="combo",
-               Moves="every other storage move: A or B to T1 or T2 and back, C to T1 or T2, T1 or T2 to D, and "
-                     "crossing the strip toward the work area; empty moves too",
-               Why="clears StorageCeiling 350 with an armed mask (combo pitch 5.462) under the face and the "
-                   "2 mm head margin (352.54), with 2.5 to spare; one plane for the whole strip, so no move "
-                   "needs a path-specific height. Machine Z 36.7"),
+    Cross=dict(Face=360.0, State="Raised", Carry="combo",
+               Moves="every storage move, A to B and back included (storage lead, 2026-11-28), crossing toward the "
+                     "work area, and empty moves",
+               Why="ring face 360.0 in the raised state, pad bottom 354.1, machine Z 36.7 (seated, the ring face at "
+                   "the same height is 357.9). It clears StorageCeiling 350 with an armed mask under the ring, seated "
+                   "(352.44 nominal, 350.44 grown), and the legs stay 7.9 over C's top cartridge (5.9 grown), so no plan "
+                   "constraint is left; one plane for the whole strip, and one number for #274"),
 )
+# What dropping the 354.0 A to B transit costs (storage lead, 2026-11-28; checked in the generator): each descent
+# and ascent at A or B grows from 354.0 - LibFace = 9.672 to 15.672 mm. A triangular Z move of d at a takes
+# 2 sqrt(d / a); at Configuration.h's Z acceleration (100 mm/s^2, claude.md) and with the peak speed under Z's
+# 50 mm/s, that is 0.622 s against 0.792 s one way, 0.340 s more per descent and ascent. A pile move is a pick at
+# one column and a place at the other, so two of them: 0.680 s more per move. The #233 search planner
+# (build_mask_stowage.py, which these columns keep the move counts of) gives at most 31 and at worst a mean of
+# 10.9 pile moves per layer: 21.1 s and 7.4 s more, against a 530 s spin and cure (SpinCureSeconds).
+TransitCost = dict(OldFace=354.0, ZAccel=100.0, ZFeed=50.0, MaxMovesPerLayer=31, MeanMovesPerLayer=10.9,
+                   SpinCureSeconds=530.0)
 
 # ------------------------------------------------------------------------------------- keep-ins
 # A keep-in's Group is its owner's name (its own Name if absent); AllowHead lists head volumes that may share

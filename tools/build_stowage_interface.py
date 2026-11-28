@@ -144,18 +144,13 @@ def PieceAlong(piece, path, z0, z1):
     return Prism(Hull(pts), z0, z1)
 
 
-def HeadPieces(part, itemPitch=None):
-    """The head's stepped profile, grown by Grow radially and downward: [(piece, z0, z1, name)] relative to the
-    ring face F, for the 'inner' or 'outer' steps. The Ecoflex pad is compliant: with itemPitch (the pitch of the
-    item the head works or carries) it ends at that item's bottom, F - itemPitch, where it presses. The mast's
-    top is absolute and handled by the caller."""
+def HeadPieces(part, frame):
+    """The head's steps of one part ('inner' or 'outer') and one frame ('pad' or 'ring'), grown by Grow radially
+    and downward: [(piece, z0, z1, name)], z relative to the pad bottom (frame 'pad') or the ring face ('ring')."""
     out = []
-    for name, r, z0, z1, which in SI.HeadSteps:
-        if which == part:
-            zb = z0 - Grow
-            if name == "Pad" and itemPitch is not None:
-                zb = max(zb, -itemPitch)
-            out.append((("circle", 0.0, 0.0, r + Grow), zb, z1, name))
+    for name, r, z0, z1, which, fr in SI.HeadSteps:
+        if which == part and fr == frame:
+            out.append((("circle", 0.0, 0.0, r + Grow), z0 - Grow, z1, name))
     return out
 
 
@@ -165,7 +160,7 @@ def ItemPitch(carry):
 
 def CarryPieces(carry, orientationFree=False, growDown=True):
     """What the head carries, grown by Grow radially and, with growDown, downward: [(piece, z0, z1)] relative to
-    F. At a work pose the item rests on its stack, so it is not grown downward there."""
+    the ring face. At a work pose the item rests on its stack, so it is not grown downward there."""
     g = Grow if growDown else 0.0
     if carry in ("mask", "combo"):
         z0 = -SI.Item["ComboPitch"] - g
@@ -177,48 +172,63 @@ def CarryPieces(carry, orientationFree=False, growDown=True):
     return []
 
 
-def Sweep(pieces, path, faceLow, faceHigh):
-    """Pieces swept over a plan path and a range of ring faces."""
-    return [PieceAlong(pc, path, faceLow + z0, faceHigh + z1) for pc, z0, z1 in pieces]
+def Sweep(pieces, path, low, high, floor=None):
+    """Pieces swept over a plan path while their reference (pad bottom or ring face) runs from low to high;
+    floor, if given, is the lowest absolute z any piece may reach (the compliant pad on the worked item)."""
+    out = []
+    for pc, z0, z1 in pieces:
+        za = low + z0
+        if floor is not None:
+            za = max(za, floor)
+        out.append(PieceAlong(pc, path, za, high + z1))
+    return out
 
 
-def Mast(path, faceLow):
+def Mast(path, padLow):
     r = SI.HeadMast["R"] + Grow
-    top = SI.HeadSteps[-1][3]                 # the head's top step ends where the Z carriage starts
-    return PieceAlong(("circle", 0.0, 0.0, r), path, faceLow + top, SI.HeadMast["Top"])
+    return PieceAlong(("circle", 0.0, 0.0, r), path, padLow + SI.HeadDatum["HeadTopAbovePad"], SI.HeadMast["Top"])
+
+
+def Strip3(pieces):
+    return [(pc, z0, z1) for pc, z0, z1, _ in pieces]
 
 
 def HeadVolumes():
-    """{name: solid} of the head's swept volume, in parts the checks treat differently."""
+    """{name: solid} of the head's swept volume over both ring states, in parts the checks treat differently.
+    At a work pose the ring face is at the work face W, so the pad bottom is W - 5.9 (raised, the head body at its
+    lowest) or W - 3.8 (seated). On the crossing plane the pad bottom is at PadForRing(360, Raised) or higher, and
+    the ring rides from the seated to the raised face over it."""
     vols = {}
     cross = SI.Transit["Cross"]["Face"]
+    padCross = SI.PadForRing(cross, SI.Transit["Cross"]["State"])
+    ringCrossLow = padCross + SI.HeadDatum["RingAbovePad"]["Seated"]
     for k, wp in SI.WorkPoses.items():
         x, y = SI.Axes[k]
         path = [(x, y - SI.SlideY), (x, y + SI.SlideY)] if SI.SlideAt[k] else [(x, y)]
-        f = wp["Face"]
-        outer = Sweep([(pc, z0, z1) for pc, z0, z1, _ in HeadPieces("outer")], path, f, cross) + [Mast(path, f)]
+        w = wp["Face"]
+        padLow = SI.PadForRing(w, "Raised")
         worked = "cartridge" if k in ("C", "D") else "mask"
-        inner = Sweep([(pc, z0, z1) for pc, z0, z1, _ in HeadPieces("inner", ItemPitch(worked))], path, f, cross)
-        inner += Sweep(CarryPieces(wp["Carry"], growDown=False), path, f, cross)
+        outer = Sweep(Strip3(HeadPieces("outer", "pad")), path, padLow, padCross) + [Mast(path, padLow)]
+        # the compliant pad ends at the worked item's bottom, where it presses (section 6 reports the contact)
+        inner = Sweep(Strip3(HeadPieces("inner", "pad")), path, padLow, padCross, floor=w - ItemPitch(worked))
+        inner += Sweep(Strip3(HeadPieces("inner", "ring")), path, w, cross)
+        inner += Sweep(CarryPieces(wp["Carry"], growDown=False), path, w, cross)
         if k == "D":
             # the released cartridge falls from DRelease to the landing, inside D's bore
             inner.append(Cyl(x, y, SI.Item["PlateR"] + Grow, SI.Faces["DLandTop"] - Grow, SI.Faces["DRelease"]))
         vols["HeadWorkOuter_" + k] = FuseAll(outer)
         vols["HeadWorkInner_" + k] = FuseAll(inner)
-    # A to B transit, at its face, over the slide range of both ends
-    t = SI.Transit["AB"]["Face"]
-    xa, ya = SI.Axes["A"]
-    _, yb = SI.Axes["B"]
-    path = [(xa, ya - SI.SlideY), (xa, yb + SI.SlideY)]
-    pieces = [(pc, z0, z1) for pc, z0, z1, _ in HeadPieces("outer") + HeadPieces("inner", ItemPitch("mask"))]
-    vols["HeadTransitAB"] = FuseAll(Sweep(pieces + CarryPieces("mask"), path, t, t) + [Mast(path, t)])
-    # crossing plane: the head axis anywhere over the strip's reach band, at the crossing face or higher,
-    # with an armed mask in any orientation
+    # crossing plane: the head axis anywhere over the strip's reach band, the pad at padCross or higher, the ring
+    # from the seated face up, with an armed mask in any orientation; it covers the A to B moves too
     c = SI.CrossRegion
     path = [(c["XMin"], SI.Machine["ReachFront"]), (c["XMax"], SI.Machine["ReachFront"]),
             (c["XMax"], SI.Machine["ReachBack"]), (c["XMin"], SI.Machine["ReachBack"])]
-    top = SI.Machine["RingFaceAtZ0"]
-    vols["HeadCross"] = FuseAll(Sweep(pieces + CarryPieces("combo", True), path, cross, top) + [Mast(path, cross)])
+    padTop = SI.HeadDatum["PadBottomAtZ0"]
+    ringTop = padTop + SI.HeadDatum["RingAbovePad"]["Raised"]
+    pieces = Sweep(Strip3(HeadPieces("outer", "pad") + HeadPieces("inner", "pad")), path, padCross, padTop,
+                   floor=ringCrossLow - SI.Item["ComboPitch"])
+    pieces += Sweep(Strip3(HeadPieces("inner", "ring")) + CarryPieces("combo", True), path, ringCrossLow, ringTop)
+    vols["HeadCross"] = FuseAll(pieces + [Mast(path, padCross)])
     return vols
 
 
@@ -436,29 +446,56 @@ def Main():
             Line(txt + "  ok; nearest %s" % ("%s %.2f mm" % (near[1], near[0]) if near[0] < 1e8 else "over 20 mm"))
     Line()
 
-    # ---- 5. faces, reach, travels
-    Line("5. Faces, reach and travels")
-    fmin, fmax = SI.Machine["FaceMin"], SI.Machine["RingFaceAtZ0"]
+    # ---- 5. faces, reach, travels, the pad
+    Line("5. Poses, reach, travels and the pad (pad bottom P is the datum, machine Z = %.1f - P; ring face R = P + 5.9 "
+         "raised, P + 3.8 seated)" % SI.HeadDatum["PadBottomAtZ0"])
+    zmax = SI.Machine["ZTravel"]
     for k, wp in SI.WorkPoses.items():
         x, y = SI.Axes[k]
-        f = wp["Face"]
+        w = wp["Face"]
         ys = (y - SI.SlideY, y + SI.SlideY) if SI.SlideAt[k] else (y, y)
-        okZ = fmin <= f <= fmax
         okR = (x <= SI.Machine["HeadXMax"] and ys[0] >= SI.Machine["ReachFront"] - 1e-6
                and ys[1] <= SI.Machine["ReachBack"] + 1e-6)
-        X, Yf, Yb, Z = SI.MachineXYZ(x, y, f)
-        txt = "  %-3s axis (%.2f, %.4f) face %.3f: machine X %.1f, Y %.1f (Y0 front) or %.1f (Y0 back), Z %.2f" % (
-            k, x, y, f, X, Yf, Yb, Z)
+        parts_ = []
+        okZ = True
+        for st_ in SI.RingStates:
+            pb = SI.PadForRing(w, st_)
+            z_ = SI.MachineZ(pb)
+            okZ = okZ and 0.0 <= z_ <= zmax
+            parts_.append("%s P %.3f Z %.2f" % (st_.lower(), pb, z_))
+        X, Yf, Yb, _ = SI.MachineXYZ(x, y, w)
+        txt = "  %-3s axis (%.2f, %.4f), ring face %.3f at the item: %s; machine X %.1f, Y %.1f (Y0 front) or %.1f" % (
+            k, x, y, w, "; ".join(parts_), X, Yf, Yb)
         if okZ and okR:
             Line(txt + "  ok")
         else:
             Fail(txt + ("" if okZ else " OUT OF Z RANGE") + ("" if okR else " OUT OF REACH"))
-    for k, t in SI.Transit.items():
-        txt = "  transit %-5s face %.1f (machine Z %.1f), carrying %s" % (k, t["Face"], fmax - t["Face"], t["Carry"])
-        Line(txt + "  ok") if fmin <= t["Face"] <= fmax else Fail(txt + " OUT OF Z RANGE")
+    t = SI.Transit["Cross"]
+    pc = SI.PadForRing(t["Face"], t["State"])
+    seatedR = pc + SI.HeadDatum["RingAbovePad"]["Seated"]
+    txt = "  transit plane: ring face %.1f raised, pad bottom %.1f, ring face %.1f seated at that height, machine Z %.1f" % (
+        t["Face"], pc, seatedR, SI.MachineZ(pc))
+    Line(txt + "  ok") if 0.0 <= SI.MachineZ(pc) <= zmax else Fail(txt + " OUT OF Z RANGE")
+    lowest = min(pc, seatedR - SI.Item["ComboPitch"], seatedR - SI.Item["BallProtrusion"]) - Grow
+    txt = ("  lowest head point on the transit plane, both ring states, carrying an armed mask: %.2f grown (seated, "
+           "the mask's bottom), against StorageCeiling %.1f" % (lowest, SI.StorageCeiling))
+    Line(txt + "  ok") if lowest >= SI.StorageCeiling else Fail(txt)
     low = min(wp["Face"] for wp in SI.WorkPoses.values())
-    Line("  lowest storage work face %.3f: Z %.2f; the legacy Z_MAX_POS %.0f allows faces down to %.1f (information)"
-         % (low, fmax - low, SI.Machine["ZMaxLegacy"], SI.Machine["FaceMinLegacy"]))
+    Line("  highest machine Z at a storage pose: %.2f (raised, at T1 and T2); the legacy Z_MAX_POS %.0f (information)"
+         % (SI.MachineZ(SI.PadForRing(low, "Raised")), SI.Machine["ZMaxLegacy"]))
+    tc = SI.TransitCost
+    d0, d1 = tc["OldFace"] - SI.Faces["LibFace"], t["Face"] - SI.Faces["LibFace"]
+    t0, t1 = 2 * math.sqrt(d0 / tc["ZAccel"]), 2 * math.sqrt(d1 / tc["ZAccel"])
+    vpk = tc["ZAccel"] * t1 / 2
+    perTrip = 2 * (t1 - t0)
+    perMove = 2 * perTrip
+    txt = ("  one transit plane: each descent or ascent at A or B grows from %.3f to %.3f mm; at %.0f mm/s^2 a "
+           "triangular move takes %.3f against %.3f s (peak %.1f mm/s, under %.0f): %.3f s more per descent and ascent, "
+           "%.3f s per pile move (a pick and a place), %.1f s on the worst layer (%d moves) and %.1f s on the mean "
+           "(%.1f), against a %.0f s spin and cure" % (
+               d0, d1, tc["ZAccel"], t1, t0, vpk, tc["ZFeed"], perTrip, perMove, perMove * tc["MaxMovesPerLayer"],
+               tc["MaxMovesPerLayer"], perMove * tc["MeanMovesPerLayer"], tc["MeanMovesPerLayer"], tc["SpinCureSeconds"]))
+    Line(txt + "  ok") if vpk <= tc["ZFeed"] else Fail(txt + " (not triangular)")
     tr = SI.Travel
     Line("  travels (derived, so not checks): U %.3f = 32 bare pitches, I %.3f = 39 cartridge pitches, D pad %.3f..%.3f"
          % (tr["U"], tr["I"], tr["DPadMin"], tr["DPadMax"]))
@@ -466,8 +503,8 @@ def Main():
         ("D holds %d >= %d layers" % (tr["DCapacity"], SI.Counts["DeviceLayers"]),
          tr["DCapacity"] >= SI.Counts["DeviceLayers"]),
         ("I travel %.1f within today's I axis travel 343 (Configuration.h)" % tr["I"], tr["I"] <= 343.0),
-        ("a released cartridge's bottom falls %.2f, from %.3f to the landing %.1f" % (SI.Faces["DRelease"] - SI.Faces["DLandTop"],
-                                                           SI.Faces["DRelease"], SI.Faces["DLandTop"]),
+        ("a released cartridge's bottom falls %.2f, from %.3f to the landing %.1f" % (
+            SI.Faces["DRelease"] - SI.Faces["DLandTop"], SI.Faces["DRelease"], SI.Faces["DLandTop"]),
          SI.Faces["DRelease"] > SI.Faces["DLandTop"]),
     ]
     for txt, ok in checks:
@@ -475,6 +512,76 @@ def Main():
     Line("  steps: %.3f per mm (60T GT2 on a 50:1 worm, %d steps per motor turn ASSUMED); one mask %.1f, one cartridge "
          "%.1f steps" % (SI.StepsPerMm, SI.StepsPerMotorRev, SI.AxisMap["U"]["OnePickSteps"],
                          SI.AxisMap["I"]["OnePickSteps"]))
+    # the pad (r 40, ungrown) against every surface under it, at every pose, in both ring states
+    Line("  pad bottom against what lies under it (within r 40; gap > 0 clear, < 0 the pad presses that far):")
+    maskNames = ("Mask", "MaskBall1", "MaskBall2", "MaskBall3", "EarMagnet1", "EarMagnet2", "EarMagnet3", "LabelTag")
+    cartNames = ("Collar", "Body", "Plate", "Filter", "CntFilm")
+    label = {"Mask": "stencil", "CntFilm": "CNT film", "Filter": "filter", "Body": "cartridge body",
+             "Collar": "collar", "Plate": "plate"}
+
+    def Placed(names, top):
+        """Parts in the combo frame, moved so that their ring face (combo pitch above the mask bottom) is at top."""
+        out = []
+        for n in names:
+            if n in parts:
+                sh = parts[n].copy()
+                sh.translate(V(0, 0, top - levels["RingFace"]))
+                out.append((n, sh))
+        return out
+
+    seatTop = SI.Faces["TowerSeat"]
+    seatSolid = Cyl(0.0, 0.0, SI.PrepTowerStand["SeatOD"] / 2, seatTop - SI.PrepTowerStand["SeatT"], seatTop)
+    cases = [
+        ("A, B: top bare mask, a mask under it", SI.Faces["LibFace"],
+         [("worked " + n, sh) for n, sh in Placed(maskNames, SI.Faces["LibFace"])] +
+         [("next " + n, sh) for n, sh in Placed(maskNames, SI.Faces["LibFace"] - SI.Item["BarePitch"])]),
+        ("T1, T2: bare mask on the seat", SI.Faces["TowerPick"],
+         [("worked " + n, sh) for n, sh in Placed(maskNames, SI.Faces["TowerPick"])] + [("seat", seatSolid)]),
+        ("T1, T2: armed mask on the seat", SI.Faces["TowerPick"],
+         [("worked " + n, sh) for n, sh in Placed(maskNames + cartNames, SI.Faces["TowerPick"])] + [("seat", seatSolid)]),
+        ("C: top cartridge, a cartridge under it", SI.Faces["CPick"],
+         [("worked " + n, sh) for n, sh in Placed(cartNames, SI.Faces["CPick"])] +
+         [("next " + n, sh) for n, sh in Placed(cartNames, SI.Faces["CPick"] - SI.Item["CartPitch"])]),
+        ("D: the held spent cartridge at the eject", SI.Faces["DEject"],
+         [("worked " + n, sh) for n, sh in Placed(cartNames, SI.Faces["DEject"])]),
+    ]
+    padFind = {}
+    for title, w, solids in cases:
+        for st_ in SI.RingStates:
+            pb = SI.PadForRing(w, st_)
+            probe = Cyl(0.0, 0.0, 40.0, pb - 30.0, w)
+            res = []
+            for n, sh in solids:
+                c_ = sh.common(probe)
+                if c_.Volume > 1e-6:
+                    res.append((pb - c_.BoundBox.ZMax, n))
+            res.sort()
+            gap, what = res[0] if res else (float("inf"), "-")
+            base = what.split(" ", 1)[-1]
+            nice = what.split(" ", 1)[0] + " " + label.get(base, base) if what != "seat" else "seat top"
+            fragile = [label.get(n.split(" ", 1)[-1], "") for g_, n in res if g_ < 0 and n.split(" ", 1)[-1] in
+                       ("Mask", "CntFilm", "Filter")]
+            padFind[(title, st_)] = (gap, nice)
+            txt = "    %-42s %-6s P %.3f: nearest %s, gap %.2f%s" % (
+                title, st_.lower(), pb, nice, gap, ("; presses on " + ", ".join(sorted(set(fragile)))) if fragile else "")
+            Warn(txt) if gap < 0 else Line(txt)
+    under = seatTop - SI.PadForRing(SI.Faces["TowerPick"], "Raised")
+    Line("  the seat alone: the raised pad bottom at a tower is %.2f below the seat top, the seated one %.2f above it. "
+         "A relief would be radius 42 (pad 40 + 2) and %.2f deep (+ 1.5), but the mask's stencil lies on the seat over "
+         "it, so the pad reaches the stencil first (lines above): a relief would let the stencil bow, not protect it "
+         "(proposed only, not adopted)" % (under, -(seatTop - SI.PadForRing(SI.Faces["TowerPick"], "Seated")),
+                                           under + 1.5))
+    body = parts["Body"]
+    lo_, hi_ = 0.0, 60.0
+    for _ in range(30):
+        mid = (lo_ + hi_) / 2
+        if body.common(Cyl(0.0, 0.0, mid, -5.0, 15.0)).Volume > 1e-6:
+            hi_ = mid
+        else:
+            lo_ = mid
+    Line("  the cartridge body's bore is r %.2f, under the pad's r 40: the pad lands on the body's top rim (%.3f under "
+         "the ring face) at every cartridge and armed-mask pose, in both ring states (head lead, #274)" % (
+             lo_, levels["RingFace"] - body.BoundBox.ZMax))
     Line()
 
     # ---- 6. lid, cables, towers
@@ -513,19 +620,34 @@ def Main():
     Line("  tower stand mass, solid PETG upper bound: %.0f g (foot %.0f, post %.0f, seat %.0f cm^3; G90 ring %.0f g); "
          "armed mask %.0f g (printed parts as PETG, balls, magnets and plate as steel); %.2f kg static per tower" % (
              standG, foot / 1000, post / 1000, seat / 1000, ring * st["SteelDensity"], payG, (standG + payG) / 1000))
+    tl = SI.TowerLoads
+    Line("  tower design load: normal %.0f N down; fault %.0f N down (Z to motor stall; PENDING the Z motor's nameplate); "
+         "up: %s; path: %s" % (tl["NormalN"], tl["FaultDownN"], tl["Up"], tl["Path"]))
+    lm = SI.LidMember
+    member = Box(lm["X"][0], lm["X"][1], lm["Y"][0], lm["Y"][1], lm["ZTop"] - lm["Depth"], lm["ZTop"])
     for k in ("T1", "T2"):
         x, y = SI.Axes[k]
-        h = st["FootW"] / 2 - st["HardPointInset"]
-        pts = ", ".join("(%.1f, %.2f)" % (x + sx * h, y + sy * h) for sx in (-1, 1) for sy in (-1, 1))
-        Line("  %s foot x %.1f..%.1f, y %.2f..%.2f; candidate hard points (foot corners inset %.0f): %s" % (
-            k, x - st["FootW"] / 2, x + st["FootW"] / 2, y - st["FootW"] / 2, y + st["FootW"] / 2,
-            st["HardPointInset"], pts))
-    lx = SI.LidRing["LeftX"]
-    Warn("  no candidate hard point lands on the lid ring: its left member is x %.1f..%.1f, %.1f short of the feet; "
-         "the control box lead places the hard points (#276)" % (lx[0], lx[1],
-                                                                 SI.Axes["T1"][0] - st["FootW"] / 2 - lx[1]))
+        fx = (x - st["FootW"] / 2, x + st["FootW"] / 2)
+        fy = (y - st["FootW"] / 2, y + st["FootW"] / 2)
+        bears = fx[0] <= lm["X"][0] and fx[1] >= lm["X"][1] and lm["Y"][0] <= fy[0] and fy[1] <= lm["Y"][1]
+        hp = SI.HardPoints[k]
+        hpOk = all(lm["X"][0] < hx < lm["X"][1] and fx[0] < hx < fx[1] and fy[0] < hy < fy[1] for hx, hy in hp)
+        txt = "  %s foot x %.1f..%.1f, y %.2f..%.2f bears on the lid member's top (x %.1f..%.1f); thumb screws at %s" % (
+            k, fx[0], fx[1], fy[0], fy[1], lm["X"][0], lm["X"][1], ", ".join("(%.1f, %.2f)" % q for q in hp))
+        Line(txt + "  ok") if bears and hpOk else Fail(txt)
+    cam = keep["CameraKeepIn"].BoundBox
+    camOk = all(lm["X"][0] < hx < lm["X"][1] and cam.XMin < hx < cam.XMax and cam.YMin < hy < cam.YMax and
+                lm["Y"][0] < hy < lm["Y"][1] for hx, hy in SI.HardPoints["Camera"])
+    txt = "  camera mount thumb screws at %s, on the member's centreline and inside the camera keep-in" % (
+        ", ".join("(%.1f, %.1f)" % q for q in SI.HardPoints["Camera"]))
+    Line(txt + "  ok") if camOk else Fail(txt)
+    Warn("  lid member band x %.1f..%.1f centred on the tower axes: UNCONFIRMED (#276 gives box y 86.5, which "
+         "draw_wiring.py's frame puts at strip x %.1f; the tower axes are box y %.1f)" % (
+             lm["X"][0], lm["X"][1], SI.Frame["StripW"] + 86.5, SI.Axes["T1"][0] - SI.Frame["StripW"]))
+    Warn("  the tower stand is not sized for the %.0f N fault load: either it survives it, or it is a sacrificial part "
+         "whose failure does not damage the lid (open item)" % tl["FaultDownN"])
     Warn("  box lift-out (ADR-0015, #276): nothing on the lid above z %.2f; an armed tower reaches %.3f and the camera "
-         "keep-in %.1f, so both come off without tools, on hard points into the lid ring" % (
+         "keep-in %.1f, so both come off by hand (thumb screws)" % (
              SI.Frame["LiftClearZ"], SI.Faces["TowerPick"], keep["CameraKeepIn"].BoundBox.ZMax))
     Line("  pins CONFIRMED (#276): U STEP %d, DIR %d, ENABLE %d, U_MAX %d (beam A), U_MIN %d (beam B); I STEP %d, "
          "DIR %d, ENABLE %d; C beams B1 %d, B2 %d; D beam %d (optional)" % (
@@ -533,7 +655,8 @@ def Main():
              SI.AxisMap["U"]["MaxPin"], SI.AxisMap["U"]["MinPin"], SI.AxisMap["I"]["StepPin"],
              SI.AxisMap["I"]["DirPin"], SI.AxisMap["I"]["EnablePin"], SI.BeamPins["CB1"]["Pin"],
              SI.BeamPins["CB2"]["Pin"], SI.BeamPins["DOptional"]["Pin"]))
-    used = [SI.AxisMap["U"][k] for k in ("StepPin", "DirPin", "EnablePin")] +         [SI.AxisMap["I"][k] for k in ("StepPin", "DirPin", "EnablePin")] + [b["Pin"] for b in SI.BeamPins.values()]
+    used = ([SI.AxisMap["U"][k] for k in ("StepPin", "DirPin", "EnablePin")] +
+            [SI.AxisMap["I"][k] for k in ("StepPin", "DirPin", "EnablePin")] + [b["Pin"] for b in SI.BeamPins.values()])
     txt = "  storage pins distinct from each other (against the whole board: tools/check_wiring_pins.py, #276): %s" % (
         sorted(used))
     Line(txt + "  ok") if len(used) == len(set(used)) else Fail(txt)
@@ -544,12 +667,10 @@ def Main():
     Warn("  strip left edge at machine X %.0f (StripLeftMachineX) and head X reach to x %.0f: NOT MEASURED" % (
         SI.StripLeftMachineX, SI.Machine["HeadXMax"]))
     Warn("  which end of Y is Y0 in this frame: UNMEASURED (both mappings listed in section 5)")
-    Warn("  head steps from #274's body, pending its merge: the full ring at r 74.2 over F..F+24 (leg sectors are "
-         "information only)")
-    Warn("  Ecoflex pad drop PENDING #274: #274 says 3.8 under the ring face, #222 says 5.9; the interface carries 5.9 "
-         "and treats the pad as compliant, ending at the worked item's bottom. With 5.9 it must compress %.2f on a mask "
-         "(A, B, T1, T2) and %.2f on a cartridge (C, D); with 3.8 it hangs free" % (
-             5.9 - SI.Item["ComboPitch"], 5.9 - SI.Item["CartPitch"]))
+    Warn("  head steps from #274's body, pending its merge: the full ring at r 74.2 (leg sectors are information "
+         "only); the body steps start 3.8 above the pad bottom, reading #274's F as the seated ring face (PENDING #274)")
+    Warn("  which ring state applies at each pick (raised or seated) is Wonjin's question (Share_CAD change 2): every "
+         "check here covers both")
     Warn("  camera keep-in: PLACEHOLDER until the #240 mount study reports")
     Warn("  cable routes drawn here from #276's rules: pending the control box lead's review; the connector sizes "
          "(GX16-4, GX12) are ASSUMED from listings")
@@ -679,7 +800,9 @@ def Main():
     # build_belt_elevator.py (#272)
     Row("belt_elevator", "S0", P["S0"], SI.Faces["S0"], "")
     Row("belt_elevator", "library ceiling", P["LibCeiling"], SI.Faces["LibCeiling"], "")
-    Row("belt_elevator", "A-B transit face", P["TransitLib"], SI.Transit["AB"]["Face"], "")
+    Row("belt_elevator", "A-B transit face", P["TransitLib"], SI.Transit["Cross"]["Face"],
+        "one transit plane for every storage move (storage lead, 2026-11-28): at 354 the A-B move depended on a plan "
+        "gap to C's column; the cost is in section 5")
     Row("belt_elevator", "C pick", P["CPick"], SI.Faces["CPick"], "")
     Row("belt_elevator", "D eject", P["DEject"], SI.Faces["DEject"], "")
     Row("belt_elevator", "D landing top", g["DLandTop"], SI.Faces["DLandTop"], "")
@@ -724,6 +847,9 @@ def Main():
         o = doc.addObject("Part::Feature", n)
         o.Shape = solid[n]
         objs.append(o)
+    o = doc.addObject("Part::Feature", "LidCrossMemberRef")
+    o.Shape = member
+    objs.append(o)
     o = doc.addObject("Part::Feature", "HeadSwept")
     o.Shape = FuseAll(list(head.values()))
     objs.append(o)

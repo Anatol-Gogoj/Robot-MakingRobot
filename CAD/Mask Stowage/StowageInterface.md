@@ -55,10 +55,10 @@ coupled cartridge.
 | Head reach in x | to x 420 (X_MAX_POS 770 less 350) | ASSUMED, UNMEASURED |
 | Head reach in y | y 93.69 to 293.69 (200 mm of Y; the rear axis is 6.5 in from the back wall) | owner, 2026-11-16; Configuration.h |
 | Machine Y | Y = y - 93.69 if Y0 is at the front, Y = 293.69 - y if it is at the back | UNMEASURED: Y0's end is not known in this frame |
-| Machine Z | Z = 396.7 - ring face (Gripper-B's ring face is 396.7 above the table at Z0) | owner, 2026-11-16; #274's body, pending its merge |
+| Machine Z | Z = 390.8 - pad bottom (Gripper-B's pad bottom, the head datum, is 390.8 above the table at Z0); the ring face is 5.9 (raised) or 3.8 (seated) above the pad | head lead, #274, 2026-11-28 |
 | Ring face range | 142.7 to 396.7 (about 10 in of Z); 210.7 and up with the legacy Z_MAX_POS 186 | owner; Configuration.h |
 
-Every storage work face lies at 308.0 or higher, which is Z 88.7 or less. The storage towers need no change to
+Every storage pose is at machine Z 88.7 or less (see Moves and transit plane). The storage towers need no change to
 the legacy Z limit. Gripper-B's own Z limit is still #222's.
 
 ## Owners
@@ -71,6 +71,7 @@ the legacy Z limit. Gripper-B's own Z limit is still #222's.
 | `CameraKeepIn` | storage lead, for #240 | #240 camera mount study | PLACEHOLDER |
 | `MotorCableRoute`, `SensorCableRoute` | storage lead in the strip; control box electronics lead at the wall | both | drawn here from #276's rules; pending that lead's review |
 | `HeadSwept` | gantry head lead | #274 | from #274's body, pending its merge |
+| `LidCrossMemberRef` (reference only) | control box electronics lead | #276 | HFS5-2040 on edge in the lid ring; its band is UNCONFIRMED |
 
 Hardware of an owner stays inside its keep-in at every state of its travel. The masks or cartridges it holds stay
 inside its payload zones.
@@ -133,45 +134,110 @@ The pitches are PROVISIONAL: #247 studies a thinner cartridge. A mask can seat a
 coupling is three-fold symmetric), so a mask's footprint is the r 66.5 circle and the label ear at 270, 30 and
 150 deg.
 
-## Head envelope
+## Head envelope and datum
 
-Gripper-B, stepped, as radius by height above F, the ring's bottom face, which is the ring face (head lead,
-2026-11-28). The steps come from #274's body (public), pending its merge. Nothing comes from Wonjin Kim's CAD.
+Gripper-B, from #274 (head lead, 2026-11-28), pending its merge. Nothing comes from Wonjin Kim's CAD.
 
-| Step | r | From F | Part | Note |
-|---|---|---|---|---|
-| Balls | 60.5 | -1.5 to 0 | inner | `build_filter_cartridge.py` |
-| Ecoflex pad | 40.0 | -5.9 to -1.5 | inner | PENDING #274: #274 says 3.8 under F, #222 says 5.9; the larger is kept |
-| Legs | 74.2 | 0 to +24 | outer | the full ring (head lead's rule): Wonjin's frame is not confirmed against machine +X. The sectors (60, 180, 300 deg, about +-8 deg; r 65.3 elsewhere) are information only |
-| Racks, retracted | 83.7 | +24 to +50 | outer | #274 gives +25; +24 to +25 is not stated and takes the larger neighbor |
-| Body | 86.9 | +50 to +63.4 | outer | |
-| Top | 60.0 | +63.4 to +113.4 | outer | |
-| Z carriage | 50.0 | +113.4 to z 560 | outer | `build_mask_stowage.py` HeadMastR, MastTop: ASSUMED |
+- The datum is the pad bottom P, fixed to the head. It is 117.2 below the head top and 390.8 above the table at
+  Z0, so machine Z = 390.8 - P.
+- The ring floats on the kc1 coupling, in one of two states:
+  - raised: ring face R = P + 5.9 (396.7 at Z0);
+  - seated: R = P + 3.8 (394.6 at Z0).
+- Which state applies at each pick is Wonjin's question (Share_CAD change 2). Every check here covers both.
+
+| Step | r | Height | Frame | Part | Note |
+|---|---|---|---|---|---|
+| Balls | 60.5 | -1.5 to 0 | above R | inner | `build_filter_cartridge.py`; they ride on the ring |
+| Ecoflex pad | 40.0 | 0 to 2.3 | above P | inner | the datum |
+| Legs | 74.2 | 3.8 to 27.8 | above P | outer | the full ring (head lead's rule): Wonjin's frame is not confirmed against machine +X. The sectors (60, 180, 300 deg, about +-8 deg; r 65.3 elsewhere) are information only |
+| Racks, retracted | 83.7 | 27.8 to 53.8 | above P | outer | #274 gives F+25; F+24 to F+25 is not stated and takes the larger neighbor |
+| Body | 86.9 | 53.8 to 67.2 | above P | outer | |
+| Top | 60.0 | 67.2 to 117.2 | above P | outer | the head top |
+| Z carriage | 50.0 | 117.2 to z 560 | above P | outer | `build_mask_stowage.py` HeadMastR, MastTop: ASSUMED |
+
+#274 gives its radii above F with the head top at F + 113.4. With the head top 117.2 above the pad, that F is the
+seated ring face (P + 3.8), so the body steps start at P + 3.8. If #274 meant the raised face, the body is 2.1
+higher than modeled here. This is the conservative reading, PENDING #274.
 
 The checks grow the head by 2 mm, radially and downward. A keep-in that touches `HeadSwept` keeps 2 mm to the
-real head. The inner steps (balls and pad) and the carried item act on the stack being worked. At a stack K they
-may share volume with K's owner only inside K's column: K's footprint grown by 2 mm and swept over its latch
-slide. Their contact with the item itself is `build_filter_cartridge.py`'s to check. The Ecoflex pad is
-compliant, so the swept volume ends it at the worked item's bottom. With the 5.9 drop it must compress 0.44 mm on
-a mask and 1.14 mm on a cartridge; with #274's 3.8 it hangs free. The item resting on its stack at a work face is
-not grown downward there.
+real head.
 
-## Moves and transit faces
+The inner steps (balls and pad) and the carried item act on the stack being worked. At a stack K they may share
+volume with K's owner only inside K's column: K's footprint, grown by 2 mm and swept over its latch slide. The
+pad is Ecoflex, so the swept volume ends it at the worked item's bottom. The pad contacts are listed below. The
+item resting on its stack at a work face is not grown downward there.
 
-Storage moves go straight down at a stack and straight across at a transit face. There is one face per move:
+### Pad contacts (checks section 5)
 
-| Move | Face | Carries | Why |
+The pad (r 40) against what lies under it, at every pose, in both ring states:
+
+| Pose | Raised: pad bottom, nearest, gap | Seated: pad bottom, nearest, gap |
+|---|---|---|
+| A, B: top bare mask, a mask under it | 338.428, stencil, -0.94 | 340.528, stencil, +1.16 |
+| T1, T2: bare mask on the seat | 302.137, stencil, -0.94 | 304.237, stencil, +1.16 |
+| T1, T2: armed mask on the seat | 302.137, cartridge body, -5.14 (also on the filter, the CNT film and the stencil) | 304.237, cartridge body, -3.04 |
+| C: top cartridge, a cartridge under it | 344.100, cartridge body, -5.14 (also on the filter and the CNT film) | 346.200, cartridge body, -3.04 |
+| D: the held spent cartridge | 349.100, cartridge body, -5.14 (also on the filter and the CNT film) | 351.200, cartridge body, -3.04 |
+
+- In the raised state the pad hangs 0.44 under a mask's bottom. It presses the stencil (0.5 thick at its rim)
+  0.94 mm at every mask pick, and reaches the filter and the CNT film of a cartridge.
+- In the seated state it clears a bare mask's stencil by 1.16.
+- The cartridge body's bore is r 39.0, smaller than the pad's r 40. So at every cartridge and armed-mask pose,
+  in both states, the pad lands on the body's top rim, 0.762 under the ring face. It compresses 3.04 mm seated
+  and 5.14 mm raised.
+- These findings go to the head lead (#274).
+
+A seat relief does not fix this. At a tower the raised pad bottom is 0.44 below the seat top; the seated one is
+1.66 above it. A relief would be r 42 (pad 40 + 2) and 1.94 deep (0.44 + 1.5). But the mask's stencil lies on the
+seat over it, so the pad reaches the stencil first, and a relief would only let the stencil bow. The relief is
+proposed only, not adopted.
+
+## Moves and transit plane
+
+Storage moves go straight down at a stack and straight across at one transit plane. The plane serves every
+storage move, A to B and back included (storage lead, 2026-11-28):
+
+| | Ring face, raised | Pad bottom | Ring face, seated | Machine Z |
+|---|---|---|---|---|
+| Transit plane | 360.0 | 354.1 | 357.9 | 36.7 |
+
+- **Why 360:** it clears StorageCeiling 350 with an armed mask under the ring in either state. The lowest head
+  point is the seated mask's bottom, 352.44 (350.44 grown). The legs stay 7.9 over C's top cartridge (5.9
+  grown), so no move depends on a plan gap to C's column. #274 takes this one number.
+- **354 is dropped:** the A to B transit at 354 relied on a 1.5 mm plan gap to C's column.
+- **377 is dropped:** it came from `build_mask_stowage.py`'s lead-screw top (365), which S3 does not have.
+
+StorageCeiling is 350.0 (INTERFACE): no storage hardware or payload in the strip rises above it. C's top plate face
+is the highest item. The generator checks it against the head's lowest point on the plane in both ring states.
+
+What the single plane costs:
+
+- Each descent or ascent at A or B grows from 354.0 - 344.328 = 9.672 mm to 15.672 mm.
+- A triangular Z move of d takes 2 sqrt(d / a). At Z's 100 mm/s^2 (claude.md, Configuration.h) that is 0.622 s
+  against 0.792 s one way. The peak is 39.6 mm/s, under Z's 50.
+- That is 0.340 s more per descent and ascent. A pile move is a pick at one column and a place at the other, so it
+  costs 0.679 s more.
+- The #233 search planner gives at most 31 pile moves per layer and, for its worst recipe, a mean of 10.9.
+- So a layer takes 21.1 s more at worst and 7.4 s more on the mean, against a 530 s spin and cure
+  (`build_mask_stowage.py` SpinCureSeconds).
+
+Every storage pose in three ways. The ring face at the item is the coupling height; the pad bottom and machine Z
+follow from the ring state:
+
+| Stack | Ring face at the item | Raised: pad bottom, Z | Seated: pad bottom, Z |
 |---|---|---|---|
-| A to B and back (digging, restacking) | 354.0 (Z 42.7) | a bare mask | L-E's value, kept. The grown legs overlap C's top cartridge by 2.2 mm in plan and stay 2.0 mm over it, so 352.0 is the lowest face that passes. A carried mask, grown, clears a column's stack top (S0) by 2.5. The transit's nearest approach to any keep-in is 1.17 mm, to `CartridgeTower` (checks section 4) |
-| Every other storage move: A or B to T1 or T2 and back, C to T1 or T2, T1 or T2 to D, crossing the strip toward the work area, and empty moves | 360.0 (Z 36.7) | up to an armed mask | Clears StorageCeiling 350 with an armed mask (5.462) under the face and the 2 mm margin, with 2.5 to spare (357.46 is the lowest face that passes). One plane for the whole strip, so no move needs a height of its own. The old 377 came from `build_mask_stowage.py`'s lead-screw top (365), which S3 does not have |
+| A, B | 344.328 | 338.428, 52.37 | 340.528, 50.27 |
+| C | 350.000 | 344.100, 46.70 | 346.200, 44.60 |
+| D | 355.000 | 349.100, 41.70 | 351.200, 39.60 |
+| T1, T2 | 308.037 | 302.137, 88.66 | 304.237, 86.56 |
 
-StorageCeiling is 350.0 (INTERFACE). No storage hardware or payload in the strip rises above it. C's top plate
-face is the highest item.
+Every storage pose is at machine Z 88.7 or less. The storage towers need no change to the legacy Z limit;
+Gripper-B's own Z limit is still #222's. The tower floor zones are #274's. `HeadSwept` covers:
 
-The head comes down at each stack from 360 to its work face: 344.328 at A and B, 350.0 at C, 355.0 at D and
-308.037 at T1 and T2. `HeadSwept` covers each such descent with the latch slide, the A to B transit, and the
-crossing plane over the reach band (head axis x 0 to 345) from 360 up. West of x 0 (machine X under 350) Y reaches
-only 150 (claude.md), and the route there is the head lead's.
+- each descent from the transit plane to a work face, with the latch slide;
+- the crossing plane over the reach band (head axis x 0 to 345) from 360 up.
+
+West of x 0 (machine X under 350), Y reaches only 150 (claude.md), and that route is the head lead's.
 
 ## State rules
 
@@ -278,27 +344,56 @@ Beam wiring rule (CONFIRMED, #276):
 
 ## Box lid and prep tower mounts
 
-Rule (ADR-0015, #276): during a lift-out the box rises 38 under the front middle member (underside z 335), which
-leaves about 9.4 mm over the top panel's M5 heads (z 287.6). Anything taller on the lid comes off without tools,
-sits on hard points through the top panel into the lid ring, and covers none of the top panel's driver vents.
+**Rule** (ADR-0015, #276): during a lift-out the box rises 38 under the front middle member (underside z 335).
+That leaves about 9.4 mm over the top panel's M5 heads (z 287.6). Anything taller on the lid:
+
+- comes off by hand;
+- stands on hard points;
+- covers none of the top panel's driver vents.
+
 The prep towers (armed pick at 308.0) and the camera keep-in (to 450) are taller, so both follow the rule.
 
 The driver vents (`tools/draw_wiring.py` TopVents(), ADR-0022) are 24 slots at x 425.2 to 513.2, y 32.9 to 290.9
 in this frame. The generator checks every lid keep-in against them: the tower stands clear them by 19.2 mm, the
 armed masks by 13.7 mm and the camera keep-in by 100 mm.
 
-| Tower | Foot | Candidate hard points (foot corners inset 10) |
+**Lid cross member** (#276): one HFS5-2040 standing on edge in the lid ring.
+
+- It runs front to back along box x, 20 wide and 40 deep, its top flush with the lid ring's top (z 279.4, under
+  the top panel).
+- It is end-tapped M5 into the front and back ring members, with no corner brackets, and lifts off with the lid
+  module.
+- The interface centers it on the tower axes: strip x 335 to 355, y 20.9 to 437.9. This is UNCONFIRMED. #276
+  gives box y 86.5 (band 76.5 to 96.5), but `draw_wiring.py`'s frame starts at strip x 266.7 (box y = strip x -
+  266.7). So box y 86.5 is strip x 353.2, and the tower axes are box y 78.3. The leads are confirming.
+- It is a reference solid in the envelope STEP (`LidCrossMemberRef`).
+
+**Hard points** (#276): knurled M5 thumb screws into roll-in T-nuts in the member's top slot, through the foot and
+the top panel. They hold a tower down against the latch pull only, and a tower comes off by hand. Each tower's foot
+bears on the panel over the member's 20 mm top face.
+
+| What | Foot | Thumb screws (on the member's centreline, x 345) |
 |---|---|---|
-| T1 | x 290 to 400, y 228.69 to 338.69 | (300, 238.69), (300, 328.69), (390, 238.69), (390, 328.69) |
-| T2 | x 290 to 400, y 48.69 to 158.69 | (300, 58.69), (300, 148.69), (390, 58.69), (390, 148.69) |
+| T1 | x 290 to 400, y 228.69 to 338.69 | y 243.69 and 323.69 (tower axis +-40) |
+| T2 | x 290 to 400, y 48.69 to 158.69 | y 63.69 and 143.69 |
+| Camera mount (PLACEHOLDER) | inside `CameraKeepIn` | y 395 and 435 (short of the back ring member at 437.9) |
+
+**Design load per tower** (storage lead and head lead, 2026-11-28):
+
+| Case | Load | Basis |
+|---|---|---|
+| Normal | 3 N down | stand and armed mask, the 0.27 kg upper bound below |
+| Fault | 980 N down, PENDING the Z motor's nameplate | Z driven into a tower to motor stall: F = 2 pi eta T / p, p = 5 mm, eta about 0.4. About 950 N for a NEMA 23 at 1.9 N m, about 230 N for a NEMA 17 at 0.45 N m, plus Z's moving weight under 30 N |
+| Up | the latch-magnet pull only (#226) | a flat seat cannot be hooked |
+
+The fault load goes down through the foot onto the panel over the member; the thumb screws carry none of it. #274's
+firmware floor zone over T1 and T2 refuses commanded moves only, so it does not lower the design load. The control
+box lead sizes the member and hard points for it. The stand itself is not sized for 980 N, which is an open item:
+either it survives the load, or it is a sacrificial part whose failure does not damage the lid.
 
 Mass per tower, an upper bound: the stand is 224 g if printed solid in PETG (1.27 g/cm3, ASSUMED: foot 73, post 2,
 seat 90 cm3), with a 16 g G90 ring. An armed mask is about 46 g (its printed parts as PETG; its balls, magnets and
-plate as steel). That is 0.27 kg static per tower. The head's push during arming and stripping is not known here.
-
-No candidate hard point lands on the lid ring. Its left member is at x 266.7 to 286.7, 3.3 mm short of the feet,
-and its right member is at x 589.6 to 609.6. The control box lead places the hard points (a cross member, or feet
-that reach the left member).
+plate as steel). That is 0.27 kg static per tower.
 
 ## Mismatch report
 
@@ -314,14 +409,15 @@ head. The differences:
 | mask stowage | C elevator | I-axis lead screw, rods and screw at y + 95, screw top 365 | K1 belt drive, nothing in the strip over 350 | #272 |
 | mask stowage | D | fixed bin, rim 180, eject drop 175 | coupled column, landing 339.5, drop 15.5 | #272 lane cart-d |
 | mask stowage | D bore and wall | 3.5 radial clearance, 2.5 wall | 1.5 and 2.0, as C's tube | issue 275; #272 |
-| mask stowage | transit | 377.0 for every straight move | 354.0 (A to B) and 360.0 (the rest) | its 365 screw top is gone |
+| mask stowage | transit | 377.0 for every straight move | 360.0 for every storage move | its 365 screw top is gone |
+| belt model | A to B transit | 354.0 (L-E) | 360.0 | one plane for every move (storage lead, 2026-11-28); at 354 the move relied on a plan gap to C's column |
 | mask stowage | head envelope | r 77.5 / 81 / 50 | #274 steps: 74.2 / 83.7 / 86.9 / 60 | #274, pending its merge |
 | belt model | cage top rings A and B (references) | r 72, out to x -4.5 | the strip ends at x 0 | the rings need a flat or a smaller radius on their -x side |
 | belt model | cage top ring A against D's tube | they collide: 56.3 mm3 shared, 1.11 mm deep in plan at z 332.5 to 337 (axes 128.89 apart; r 72 and r 58) | library stops at x 136.5, D's tube starts at 138.0 | ring A needs a flat on its +x side too |
 | belt model | head envelope | `build_mask_stowage.py` HeadEnvelope | #274 steps | with the #274 steps every belt-model part clears the head (checks section 8) |
 
-The two generators agree with the interface on 32 other values (a drift in any of them fails the checks), listed in the checks file: the six axes, S0, the
-library ceiling, the A to B transit, the C pick, D's eject and landing, the pad ranges, the tube bore, the counts,
+The two generators agree with the interface on 31 other values (a drift in any of them fails the checks), listed in the checks file: the six axes, S0, the
+library ceiling, the C pick, D's eject and landing, the pad ranges, the tube bore, the counts,
 the tower seat and pick, the head reach and the head margin.
 
 ## Not covered
