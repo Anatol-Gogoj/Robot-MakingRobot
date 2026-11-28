@@ -51,17 +51,18 @@ Each envelope is a stack of tiers. A tier is a cylinder about the head axis. Eac
 
 Source: Gripper-B envelope measured from the designer's assembly model (2026-11-16), published with the designer's OK (2026-11-28). Only these radii enter this repo, never the CAD model. For each solid, its largest radius about the head axis is applied over its whole height, so each step is conservative.
 
-**Checked envelope** (the generator's tiers; heights above the pad bottom, which is z = -117.2 in the head frame):
+**Checked envelope** (the generator's tiers). P is the pad bottom, R the ring face: R = P + 3.8 seated, P + 5.9 raised. Some tiers are fixed to the head; the others ride on the ring and move with R.
 
-| Tier | r | Above the pad bottom | z in head frame | h at Z0 | Source |
-| --- | --- | --- | --- | --- | --- |
-| mast | 50.0 | 117.2 to 169.2 | 0 to +52.0 | 508.0 to 560.0 | UNMEAS: whatever moves with Z above the head top. Placeholder from `build_mask_stowage.py` (MastTop 560, HeadMastR 50) |
-| carriages | 60.1 | 67.2 to 117.2 | -50.0 to 0 | 458.0 to 508.0 | CAD: carriages, spring tubes, chord pins, servo jig (r 60.05) |
-| body | 87.7 | 25.7 to 67.2 | -91.5 to -50.0 | 416.5 to 458.0 | CAD: body r 86.89 over its whole height. Racks r 83.74 retracted, plus 4.0 extended (as modelled), gives 87.7 |
-| legs | 74.2 | 2.3 to 25.7 | -114.9 to -91.5 | 393.1 to 416.5 | CAD: three legs at r 74.18 (sectors of about +-8 deg); the ring is r 65.27 elsewhere. Starts at the ring's ball pairs, seated (below) |
-| pad | 40.0 | 0 to 2.3 | -117.2 to -114.9 | 390.8 to 393.1 | CAD: Ecoflex pad, r 40.0 |
+| Tier | Mount | r | Above the pad bottom | Source |
+| --- | --- | --- | --- | --- |
+| mast | head-fixed | 50.0 | 117.2 to 169.2 | UNMEAS: whatever moves with Z above the head top. Placeholder from `build_mask_stowage.py` (MastTop 560, HeadMastR 50) |
+| carriages | head-fixed | 60.1 | 67.2 to 117.2 | CAD: carriages, spring tubes, chord pins, servo jig (r 60.05) |
+| body | head-fixed | 87.7 | 25.7 to 67.2 | CAD: body r 86.89 over its whole height. Racks r 83.74 retracted, plus 4.0 extended (as modelled), gives 87.7 |
+| legs | ring-borne | 74.2 | R to R + 21.9 | CAD: three legs at r 74.18 (sectors of about +-8 deg); the ring is r 65.27 elsewhere. 21.9 = 113.4 - 91.5, the seated ring underside to the body's bottom |
+| balls | ring-borne | 60.5 | R - 1.5 to R | CAD: the lobe hold's tangential pairs of 4 mm steel balls on the head's floating ring, at r 58.5 (`build_filter_cartridge.py` BallR, BallD, BallProtrusion). They are not in the designer's model, which has nothing but the pad below the ring face |
+| pad | head-fixed | 40.0 | 0 to R | CAD: Ecoflex pad, r 40.0 |
 
-**The ring's ball pairs.** The lobe hold puts tangential pairs of 4 mm steel balls on the head's floating ring, at r 58.5 (r 56.5 to 60.5). They hang 1.5 below the ring face and ride with the ring (`build_filter_cartridge.py` BallR, BallD, BallProtrusion, its head floating ring). They are not in the designer's model, which has nothing but the pad below the ring face. Seated, they reach the pad bottom + 3.8 - 1.5 = + 2.3, so the legs tier (r 74.2) starts there and the pad tier ends there. Raised, they sit at + 4.4. The generator checks the tower picks with each state's own tiers.
+**The gate uses the union of the two ring states**, because the firmware cannot know which state the ring is in. A pose planned for one state must still clear if the ring is in the other. Union per tier, above the pad bottom: pad 0 to 5.9; balls 2.3 to 5.9; legs 3.8 to 27.8; the head-fixed tiers as above. In the head frame (z from the head top): legs -113.4 to -89.4, balls -114.9 to -111.3, pad -117.2 to -111.3. Planned clearance, as in the tower and storage pick checks, runs each ring state at that state's own pose.
 
 **Measured profile** (issue #274's radii, F = the seated ring face = pad bottom + 3.8), for reference:
 
@@ -85,6 +86,7 @@ The checked envelope covers this profile at every height, in both ring states (c
 - **Which plane is F.** F is the ring's bottom face, which is also the face the cartridge plate sits against. Because the ring floats, F has two heights on the head: 113.4 below the head top when seated, 111.3 when raised.
 - **Open for the Gripper-B designer (raised by #275):**
   - In the raised ring state the pad presses a bare mask's stencil by 0.94 mm, so bare mask picks are seated-only.
+  - With the ring raised, the pad hangs 5.9 below the ring face, deeper than one cartridge pitch (4.762). So at the C and A picks with one item left it overlaps the elevator's pad arm (section 6). Seated, it clears by 0.96 (C) and 1.66 (A).
   - The pad is r 40, but the cartridge's clamp sleeve bore is r 39. Either the pad shrinks to r 38 or less, or the bore grows to r 40.5 or more. Not decided.
 - **Correction to an input:** the 396.7 used for "ring face at Z0" (`build_mask_stowage.py` RingFaceAtZ0, issue #274) is the raised state, 508.0 - 111.3. With the ring seated, the ring face is at 394.6. Pick heights that couple at the ring face need the ring state settled with the Gripper-B designer. The generator's tower check shows the cost: in the raised state the pad reaches 0.44 below the prep tower seat top, and with the ring seated it stays 1.66 above. A pad 2.0 higher is already an open question for the designer.
 
@@ -161,6 +163,17 @@ Here tip = tip0 - B is the tip end's height, and tip0 = H_chuck + 281 (PHOTO, `d
 Nothing in the strip rises above 350.0 (`StorageCeiling`). If the storage lead's faces mean the seated ring instead, every pad bottom and Z above moves by 2.1; the checks cover both.
 
 Every work face is at Z 88.7 or less, so storage needs nothing from #222. The generator puts Gripper-B at every pose and runs the gate on each vertical approach to the transit plane and on every straight transit between stacks on it. It does this twice, with the ring seated and raised: 86 cases, all allowed. At the transit plane the pad bottom clears the storage ceiling by 4.1 (raised) or 6.2 (seated). The box zones do not cover T1 or T2: a tower pick is at Z 88.66 (pad bottom 302.14), and the shallowest box zone, `box/pad`, starts at Z 101.2.
+
+**Storage pick margins (#278's own result; #279 holds the authoritative storage clearances).** The head's outer tiers, grown by the 2.0 margin, against the belt elevator's parts (`build_belt_elevator.py` as merged), with the ring face at the work face. The nearest part is the pad arm under the last item each time:
+
+| Pick | Seated | Raised | Union (the gate's) |
+| --- | --- | --- | --- |
+| C, 1 cartridge (PadArmC) | 2.76 | 2.76 | 0.66 |
+| A, 1 mask (PadArmA) | 3.46 | 3.46 | 1.36 |
+
+- The union margins are tight but passing. They are failures only if they go negative.
+- C, for example: the grown legs reach R - 2.0, and the pad arm top is one cartridge pitch (4.762) below the ring face, so the gap is 4.762 - 2.0 = 2.76. Planned raised and run seated, the legs sit 2.1 lower, leaving 0.66.
+- The pad and balls work inside the stack and are reported apart, ungrown. Seated, the pad clears the pad arm by 0.96 at the C pick and by 1.66 at the A pick. Raised, it reaches 5.9 below the ring face, deeper than one cartridge (4.762), so with one item left it overlaps the arm. This is a warning: it joins the open item that bare mask picks are seated-only.
 
 **Floor zones over the stacks** (the storage lead's decision). With the head axis over a stack's footprint, the pad bottom may not go more than `FloorOver` below its height at that stack's work face. Each floor is a box of the gate's own kind: the footprint's square in plan, and w from the floor down past the Z travel. They are Gripper-B zones only.
 
@@ -361,12 +374,13 @@ No anchor point is set here. The existing chains' fixed and moving end positions
 
 ## 11. Checks the generator runs
 
-`HeadInterface_Checks.txt` gives the full list. On this commit: 0 failures and 9 warnings, each warning an UNMEAS input or a finding above. The checks:
+`HeadInterface_Checks.txt` gives the full list. On this commit: 0 failures and 11 warnings, each warning an UNMEAS input or a finding above. The checks:
 - The Gripper-B envelope covers issue #274's radii, and its tiers are contiguous.
-- Gripper-B at both prep tower picks, at slides of 0 and +-10, in both ring states, stays clear of the lid's screw heads (19.0 above them) and of the tower seats (the ball pairs, the lowest part on the ring, 4.0 above the seat top). The pad is compared with the seat with no margin; see section 3.
+- Gripper-B at both prep tower picks, at slides of 0 and +-10, in each ring state at its own pose, stays clear of the lid's screw heads (19.0 above them) and of the tower seats (the ball pairs, the lowest part on the ring, 4.0 above the seat top). The pad is compared with the seat with no margin; see section 3.
 - Gripper-B at the front-most reach clears the front middle member by 6.0 in plan. The member's y is UNMEAS.
 - Every zone is wider than 1 mm on X, Y and w.
 - The syringe zone is non-degenerate at B0, at B_dose and at B max.
+- The storage pick margins at the A and C picks, per ring state and for the union (section 6).
 - The chuck fits inside the basin wall.
 - 19 gate test vectors give the expected answers. They cover:
   - a descent onto the box and a slide over it;

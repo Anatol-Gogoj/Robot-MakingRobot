@@ -85,29 +85,28 @@ G["BRingFloat"] = N("BRingFloat", 2.1, "CAD", "the ring sits 2.1 higher on the h
                     "1.4 above it in the assembly model); 396.7 = 508.0 - 111.3 is that raised state")
 G["BPadDepth"] = N("BPadDepth", 117.2, "CAD", "Ecoflex pad bottom below the head top: 113.4 + 3.8 (assembly) = "
                    "111.3 + 5.9 (preview); the same in both, so it is the number the Z limit uses")
-BTiers = [  # (name, r, top of tier below head top, bottom of tier below head top)
-    ("mast", None, None, None),     # filled below from MastAbove
-    ("carriages", N("BRTop", 60.1, "CAD", "carriages, spring tubes, chord pins, servo jig: r 60.05"), 0.0, 50.0),
-    ("body", N("BRBody", 87.7, "CAD", "body r 86.89 over z 30.2..71.7 of the assembly; racks r 83.74 retracted, "
-                                      "+4.0 extended (as modelled) = 87.7"), 50.0, 91.5),
-    ("legs", N("BRLegs", 74.2, "CAD", "three legs r 74.18 (sectors about +-8 deg), ring r 65.27 elsewhere; down to "
-                                      "the ring's ball pairs, seated (below)"), 91.5, None),
-    ("pad", N("BRPad", 40.0, "CAD", "Ecoflex pad, r 40.0"), None, 117.2),
-]
+# Head-fixed tiers: (name, r, top of tier below the head top, bottom of tier below the head top)
+G["BRTop"] = N("BRTop", 60.1, "CAD", "carriages, spring tubes, chord pins, servo jig: r 60.05")
+G["BRBody"] = N("BRBody", 87.7, "CAD", "body r 86.89 over z 30.2..71.7 of the assembly; racks r 83.74 retracted, "
+                "+4.0 extended (as modelled) = 87.7")
+G["BRLegs"] = N("BRLegs", 74.2, "CAD", "three legs r 74.18 (sectors about +-8 deg), ring r 65.27 elsewhere; they ride "
+                "on the ring, from the ring face up 21.9 (113.4 - 91.5)")
+G["BLegsH"] = N("BLegsH", 21.9, "CAD", "legs band above the ring face (seated: ring underside 113.4 to the body's "
+                "bottom 91.5 below the head top)")
+G["BRPad"] = N("BRPad", 40.0, "CAD", "Ecoflex pad, r 40.0, head-fixed, up to the ring face")
 # The ring's ball pairs (the lobe hold, build_filter_cartridge.py's head floating ring: BallR 58.5, BallD 4.0, so
 # r 56.5..60.5) hang BallProtrusion below the ring face and ride with it. They are not in the designer's model, which
-# has nothing but the pad below the ring face; they are the head-side half of the lobe hold coupling. Seated, they
-# reach P + 3.8 - 1.5 = P + 2.3, inside r 74.2, so the legs tier starts there and the pad tier ends there.
+# has nothing but the pad below the ring face; they are the head-side half of the lobe hold coupling.
 G["BBallsBelowRing"] = N("BBallsBelowRing", Sto["CartP"]["BallProtrusion"], "CAD", "build_filter_cartridge.py "
-                         "BallProtrusion: the ring's ball pairs (r %.1f) hang this far below the ring face" % (
-                             Sto["CartP"]["BallR"] + Sto["CartP"]["BallD"] / 2))
-BLegsBottom = G["BTopToRingSeated"] + G["BBallsBelowRing"]      # 114.9 below the head top
-BTiers[-2] = BTiers[-2][:3] + (BLegsBottom,)
-BTiers[-1] = BTiers[-1][:2] + (BLegsBottom, BTiers[-1][3])
+                         "BallProtrusion: the ring's ball pairs hang this far below the ring face")
+G["BRBalls"] = N("BRBalls", Sto["CartP"]["BallR"] + Sto["CartP"]["BallD"] / 2, "CAD", "build_filter_cartridge.py "
+                 "BallR + BallD / 2: the ball pairs' outer radius")
 G["MastAbove"] = N("MastAbove", SL["MastTop"] - 20.0 * 25.4, "UNMEAS",
                    "how far anything moving with Z (the Z extrusion, carriage) stands above the head top; placeholder "
                    "build_mask_stowage.py MastTop 560 - 508; radius 50 from its HeadMastR")
-BTiers[0] = ("mast", SL["HeadMastR"], -G["MastAbove"], 0.0)
+BHeadFixed = [("mast", SL["HeadMastR"], -G["MastAbove"], 0.0),
+              ("carriages", G["BRTop"], 0.0, 50.0),
+              ("body", G["BRBody"], 50.0, 91.5)]
 # Issue 274's radii (from the same assembly, F = ring underside): the envelope must cover each of them
 Issue274 = [(40.0, -3.8, 0.0), (74.2, 0.0, 24.0), (83.7, 25.0, 50.0), (86.9, 50.0, 63.4), (60.0, 63.4, 113.4)]
 # Gripper-A: CAD/Gripper-A/ holds parts only, each in its own frame, and no assembly STEP; the base, mount, knuckle,
@@ -178,31 +177,40 @@ G["MemberZ"] = N("MemberZ", (SL["MiddleMemberZ"], SL["MiddleMemberZ"] + 20.0), "
 
 
 # ---------------------------------------------------------------- envelopes
-def EnvB():
-    """Gripper-B tiers as (name, r, z0, z1) in the head frame, z up from the head top (z <= 0 below it). This is the
-    checked envelope: it covers both ring states."""
-    out = []
-    for name, r, a, b in BTiers:
-        out.append((name, r, -b, -a))
-    return out
-
-
 def RingBelowTop(raised):
+    """The ring face below the head top: 113.4 seated, 111.3 raised."""
     return G["BTopToRingSeated"] - (G["BRingFloat"] if raised else 0.0)
 
 
 def EnvBState(raised):
-    """Gripper-B tiers for one ring state: the ring's ball pairs ride with the ring, so with the ring raised the
-    legs tier ends 2.1 higher and the pad tier reaches up to it."""
-    bottom = RingBelowTop(raised) + G["BBallsBelowRing"]
-    out = []
-    for name, r, z0, z1 in EnvB():
-        if name == "legs":
-            z0 = -bottom
-        if name == "pad":
-            z1 = -bottom
-        out.append((name, r, z0, z1))
+    """Gripper-B tiers (name, r, z0, z1) for one ring state, in the head frame (z up from the head top). Head-fixed:
+    mast, carriages, body, and the pad from its bottom up to the ring face. Ring-borne (they move with the ring face
+    zR): legs zR..zR + 21.9 and the ball pairs zR - 1.5..zR. The pad comes last (the chuck zone's top margin keys on
+    it)."""
+    zR = -RingBelowTop(raised)
+    out = [(n, r, -b, -a) for n, r, a, b in BHeadFixed]
+    out.append(("legs", G["BRLegs"], zR, zR + G["BLegsH"]))
+    out.append(("balls", G["BRBalls"], zR - G["BBallsBelowRing"], zR))
+    out.append(("pad", G["BRPad"], -G["BPadDepth"], zR))
     return out
+
+
+def EnvB():
+    """The checked envelope the gate uses: per tier, the union over the two ring states, because the firmware cannot
+    know the ring state."""
+    a, b = EnvBState(False), EnvBState(True)
+    return [(ta[0], ta[1], min(ta[2], tb[2]), max(ta[3], tb[3])) for ta, tb in zip(a, b)]
+
+
+def Covered(tiers):
+    """True if the tiers leave no vertical gap from the lowest bottom to the highest top."""
+    spans = sorted((t[2], t[3]) for t in tiers)
+    reach = spans[0][1]
+    for z0, z1 in spans[1:]:
+        if z0 > reach + 1e-6:
+            return False
+        reach = max(reach, z1)
+    return True
 
 
 def EnvA(chuckTop):
@@ -415,18 +423,28 @@ class Report:
         self.Lines.append("  WARN  %s" % text)
 
 
+def RadiusAt(tiers, z):
+    """The envelope's radius at height z of the head frame: the widest tier there (tiers may overlap)."""
+    rs = [t[1] for t in tiers if t[2] - 1e-6 <= z <= t[3] + 1e-6]
+    return max(rs) if rs else 0.0
+
+
+def LeastRadius(tiers, za, zb):
+    n = max(2, int((zb - za) / 0.05))
+    return min(RadiusAt(tiers, za + (zb - za) * k / n) for k in range(1, n))
+
+
 def CoverCheck(rep, tiers):
-    """Every radius of issue 274 lies inside the Gripper-B envelope at its heights (F = ring underside, seated)."""
+    """Every radius of issue 274 lies inside the Gripper-B envelope at its heights (F = ring underside, seated), and
+    the ring and legs band does so raised too."""
     f = -G["BTopToRingSeated"]
     for r, a, b in Issue274:
-        za, zb = f + a, f + b
-        worst = min(t[1] for t in tiers if t[2] < zb - 1e-6 and t[3] > za + 1e-6)
+        worst = LeastRadius(tiers, f + a, f + b)
         rep.Check(worst >= r - 0.05, "issue 274 radius %.1f at F%+.1f..F%+.1f inside the envelope (least %.1f there)"
                   % (r, a, b, worst))
-    # the ring and legs band rides 2.1 higher with the ring raised (pad + 5.9 .. pad + 29.9)
     r, a, b = Issue274[1]
     za, zb = f + a + G["BRingFloat"], f + b + G["BRingFloat"]
-    worst = min(t[1] for t in tiers if t[2] < zb - 1e-6 and t[3] > za + 1e-6)
+    worst = LeastRadius(tiers, za, zb)
     rep.Check(worst >= r - 0.05, "issue 274 ring and legs band raised 2.1 (pad %+.1f..pad %+.1f) inside the envelope "
               "(least %.1f there)" % (za + G["BPadDepth"], zb + G["BPadDepth"], worst))
 
@@ -521,6 +539,83 @@ def PosesOpen(rep, d, zones):
         rep.Check(ok, "descent at T1 to %.0f below its work face: %s" % (under, got or "allowed"))
 
 
+def GrownSolid(tiers, m):
+    """The envelope grown by m: every tier r + m and m lower (the Minkowski sum with a box of half size m, as the
+    zones), at the origin, head top at z = 0."""
+    return EnvSolid([(n, r + m, z0 - m, z1) for n, r, z0, z1 in tiers])
+
+
+def StorageMargins(rep):
+    """Clearance from the grown Gripper-B envelope to the belt elevator's parts (build_belt_elevator.py, as merged)
+    at the library A picks and the C picks, for each ring state at that state's own pose, and for the union envelope
+    (the gate's) at either planned pose. The union margins are expected tight; only a negative gap (an overlap)
+    fails."""
+    Bel = LoadGenerator("build_belt_elevator.py")
+    BP = Bel["P"]
+    g = Bel["Layout"]()
+    fixed = Bel["Fixed"](g)[0]
+    m = G["Margin"]
+    inner = ("pad", "balls")     # they work inside the stack, against its contents; reported apart, not grown
+
+    def Outer(tt):
+        return [t for t in tt if t[0] not in inner]
+
+    def Inner(tt):
+        return EnvSolid([t for t in tt if t[0] in inner])
+
+    variants = [("seated", GrownSolid(Outer(EnvBState(False)), m), (False,)),
+                ("raised", GrownSolid(Outer(EnvBState(True)), m), (True,)),
+                ("union", GrownSolid(Outer(EnvB()), m), (False, True)),
+                ("pad and balls, seated", Inner(EnvBState(False)), (False,)),
+                ("pad and balls, raised", Inner(EnvBState(True)), (True,))]
+    poses = []
+    cx, cy = g["Col"]["A"]
+    for n in (1, 2, 16, 31, 32):
+        pad = BP["S0"] - n * g["LibP"]
+        t = (pad - g["LibPMin"]) / (g["LibPMax"] - g["LibPMin"])
+        for dy in (0.0, SL["SlideY"], -SL["SlideY"]):
+            poses.append(("A", "A pick, %d mask%s, slide %+.0f" % (n, "s" if n > 1 else "", dy), cx, cy + dy,
+                          g["LibFace"], "lib", t))
+    cx, cy = g["Col"]["C"]
+    for n in (1, 2, 20, 39, 40):
+        pc = BP["CPick"] - n * g["CartP"]
+        t = (pc - g["CPMin"]) / (g["CPMax"] - g["CPMin"])
+        poses.append(("C", "C pick, %d cartridge%s" % (n, "s" if n > 1 else ""), cx, cy, BP["CPick"], "cart", t))
+    rep("Storage pick margins: the head's outer tiers grown by %.1f, to the belt elevator's parts, ring face at the "
+        "work face; the pad and balls (inner, they work inside the stack) ungrown and reported apart" % m)
+    best = {}
+    for key, name, x, y, face, tower, t in poses:
+        parts = fixed + Bel["Moving"](g, tower, t)[0] + Bel["Moving"](g, "cart" if tower == "lib" else "lib", 0.5)[0]
+        for label, shape, states in variants:
+            for raised in states:
+                env = shape.copy()
+                env.translate(V(x, y, face + RingBelowTop(raised)))
+                for o in parts:
+                    if not Bel["Near"](env, o.Shape, 10.0):
+                        continue
+                    gap = -1.0 if Bel["Overlap"](env, o.Shape) > 1e-3 else Bel["Gap"](env, o.Shape)
+                    k = (key, label)
+                    if k not in best or gap < best[k][0]:
+                        best[k] = (gap, "%s, %s, planned %s" % (name, o.Name, "raised" if raised else "seated"))
+    for key in ("A", "C"):
+        for label in ("seated", "raised", "union"):
+            gap, where = best.get((key, label), (99.0, "no part within 10"))
+            ok = gap >= 0.0
+            text = "%s picks, %s: %s beyond the margin (%s)" % (key, label, "%.2f" % gap if gap >= 0 else "OVERLAP",
+                                                                where)
+            if label == "union" and ok and gap < m:
+                text += ", tight but passing"
+            rep.Check(ok, text)
+        for label in ("pad and balls, seated", "pad and balls, raised"):
+            gap, where = best.get((key, label), (99.0, "no part within 10"))
+            text = "%s picks, %s, to the elevator's parts: %s (%s)" % (key, label, "%.2f" % gap if gap >= 0 else
+                                                                     "OVERLAP", where)
+            if gap >= 0:
+                rep("  " + text)
+            else:
+                rep.Warning(text + "; the pad works inside the stack, see the pad-versus-bore open item")
+
+
 def StowageChecks(rep, d, tiers):
     """Gripper-B at the prep tower picks against the box lid, the towers and the front middle member, in the stowage
     frame (no machine placement needed). The ring face at a pick is the stowage's TowerPick, in its raised-ring frame
@@ -543,16 +638,17 @@ def StowageTowerState(rep, d, fixtures, raised, m):
         x, y = d[key]
         for dy in (0.0, SL["SlideY"], -SL["SlideY"]):
             low = [t for t in tiers if t[0] != "pad"]
-            bottom = top + min(t[2] for t in low)
+            lowest = min(low, key=lambda t: t[2])
+            bottom = top + lowest[2]
             gapLid = bottom - d["BoxTopHeads"]
-            rep.Check(gapLid >= m, "%s slide %+.0f: lowest tier above the pad (%s) %.2f over the lid's screw heads "
-                      "%.2f: %.2f" % (key, dy, low[-1][0], bottom, d["BoxTopHeads"], gapLid))
+            rep.Check(gapLid >= m, "%s slide %+.0f: lowest tier but the pad (%s) %.2f over the lid's screw heads "
+                      "%.2f: %.2f" % (key, dy, lowest[0], bottom, d["BoxTopHeads"], gapLid))
             seat = fixtures[key + "Seat"].Geo
             for t in low:
                 plan = math.hypot(x - seat[0], y + dy - seat[1]) - t[1] - seat[3]
                 vert = top + t[2] - seat[5]
                 ok = plan >= m or vert >= m
-                if not ok or t is low[-1]:
+                if not ok or t is lowest:
                     rep.Check(ok, "%s slide %+.0f: %s tier %.2f over the tower seat top %.2f" % (
                         key, dy, t[0], vert, seat[5]))
             # the pad is inside the mask bore and meant to reach the filter; compare it with the seat without margin
@@ -760,9 +856,9 @@ def Main():
     rep("")
     rep("Envelope checks")
     CoverCheck(rep, tiersB)
-    ok = all(tiersB[i][2] == tiersB[i + 1][3] for i in range(len(tiersB) - 1))
-    rep.Check(ok, "Gripper-B tiers are contiguous from the pad bottom (%.1f) to the mast top (%.1f)" % (
-        tiersB[-1][2], tiersB[0][3]))
+    for label, tt in (("seated", EnvBState(False)), ("raised", EnvBState(True)), ("union (the gate's)", tiersB)):
+        rep.Check(Covered(tt), "Gripper-B tiers, %s, leave no gap from the pad bottom (%.1f) to the mast top (%.1f)" % (
+            label, min(t[2] for t in tt), max(t[3] for t in tt)))
     rep.Check(EnvA(chuckTop)[-1][2] < -G["APadH"], "Gripper-A is taller than its measured pad")
     StowageChecks(rep, d, tiersB)
     rep("")
@@ -787,6 +883,7 @@ def Main():
         rep("")
     GateTests(rep, obs, tiersB)
     PosesOpen(rep, d, zonesB)
+    StorageMargins(rep)
     LegacyPoses(rep, zonesA)
     TokenCheck(rep)
     rep("")
