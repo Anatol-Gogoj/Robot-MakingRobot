@@ -855,8 +855,8 @@ def Main():
     Warn("  strip left edge at machine X %.0f (StripLeftMachineX) and head X reach to x %.0f: NOT MEASURED" % (
         SI.StripLeftMachineX, SI.Machine["HeadXMax"]))
     Warn("  which end of Y is Y0 in this frame: UNMEASURED (both mappings listed in section 5)")
-    Warn("  head envelope: the head interface's checked envelope (#278; pad 40, legs 74.2, body 87.7, carriages 60.1), "
-         "pending its merge; leg sectors are information only")
+    Line("  head envelope: the head interface's checked envelope (docs/head/INTERFACE.md, #278, merged; pad 40, legs "
+         "74.2, body 87.7, carriages 60.1); leg sectors are information only")
     Warn("  which ring state applies at each pick (raised or seated) is the Gripper-B designer's open question: every "
          "check here covers both")
     Warn("  camera keep-in: PLACEHOLDER until the #240 mount study reports")
@@ -972,7 +972,7 @@ def Main():
         Row("mask_stowage", "axis %s (%s) x" % (k, src), d[src][0], SI.Axes[k][0], "")
         Row("mask_stowage", "axis %s (%s) y" % (k, src), d[src][1], SI.Axes[k][1], "")
     Row("mask_stowage", "library: fixed piles L1/L2, lowest pick face", d["LibFirst"], SI.Faces["LibFace"],
-        "S3: coupled columns put every pick and place at LibFace (ADR-0023)")
+        "S3: coupled columns put every pick and place at LibFace (ADR-0024)")
     Row("mask_stowage", "library: highest pick face", d["LibFullPick"], SI.Faces["LibFace"], "as above")
     Row("mask_stowage", "library stand top (bottom mask)", L["LibStandTop"], SI.Travel["LibPadMin"],
         "S3: pad A/B travel 179.73..344.0")
@@ -1021,7 +1021,7 @@ def Main():
     Row("belt_elevator", "cage top ring A x max (D's tube from x 138.0)", cage.XMax, SI.LibColXMax,
         "BELT MODEL MUST CHANGE: ring A (r 72) and D's tube (r 58), axes 128.89 apart, collide 1.11 mm deep in plan "
         "at z 332.5..337 (section 8); the top ring as three segments inside r 66 (S3 brief)")
-    Row("belt_elevator", "head envelope", "coarse 77.5/81/50", "#274 steps", "#274, pending its merge")
+    Row("belt_elevator", "head envelope", "coarse 77.5/81/50", "#278 tiers", "#278 (merged)")
     width = max(len(r[1]) for r in rows)
     agree = [r for r in rows if r[4] == "agrees"]
     for gen_, what, theirs, ours, why in rows:

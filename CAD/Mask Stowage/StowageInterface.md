@@ -12,7 +12,7 @@ freecadcmd tools/build_stowage_interface.py
 Every table below repeats the module. If a number here and the module differ, the module is right and this file
 is stale.
 
-The layout is S3 with the K1 belt and worm drive ([ADR-0023](../../docs/adr/0023-storage-s3-layout-with-k1-belt-drive.md)).
+The layout is S3 with the K1 belt and worm drive ([ADR-0024](../../docs/adr/0024-storage-s3-layout-with-k1-belt-drive.md)).
 Library columns A and B are coupled on a new U axis. The cartridge tower's columns C (fresh) and D (spent) are
 coupled on the I axis. The prep towers T1 and T2 stand on the control box lid.
 
@@ -70,7 +70,7 @@ the legacy Z limit. Gripper-B's own Z limit is still #222's.
 | `PrepTowers`, `Payload_T1`, `Payload_T2` | storage lead | mask stowage migration onto S3 | from `build_mask_stowage.py` |
 | `CameraKeepIn` | storage lead, for #240 | #240 camera mount study | PLACEHOLDER |
 | `MotorCableRoute`, `SensorCableRoute` | storage lead in the strip; control box electronics lead at the wall | both | drawn here from #276's rules; pending that lead's review |
-| `HeadSwept` | gantry head lead | #274 | from #274's body, pending its merge |
+| `HeadSwept` | gantry head lead | #274 | from the head interface's checked envelope (`docs/head/INTERFACE.md`, #278, merged) |
 | `LidCrossMemberRef` (reference only) | control box electronics lead | #276 | HFS5-2040 on edge in the lid ring (#276); its band, centered under the towers, is confirmed (#276) |
 
 Hardware of an owner stays inside its keep-in at every state of its travel. The masks or cartridges it holds stay
@@ -136,7 +136,7 @@ coupling is three-fold symmetric), so a mask's footprint is the r 66.5 circle an
 
 ## Head envelope and datum
 
-Gripper-B, from #274 and #278 (head lead, 2026-11-28), pending their merge. The radii are measured from the designer's assembly model, published with the designer's OK (2026-11-28).
+Gripper-B, from the head interface (`docs/head/INTERFACE.md`, #278, merged 2026-11-28; issue #274). The radii are measured from the designer's assembly model, published with the designer's OK (2026-11-28).
 
 - The datum is the pad bottom P, fixed to the head. It is 117.2 below the head top and 390.8 above the table at
   Z0, so machine Z = 390.8 - P.
@@ -574,14 +574,14 @@ head. The differences:
 
 | Generator | Quantity | Today | Interface | Why |
 |---|---|---|---|---|
-| mask stowage | library | fixed piles L1, L2; picks at 185.5 to 344.6 | coupled columns A, B; every pick and place at 344.328 | S3 (ADR-0023) |
+| mask stowage | library | fixed piles L1, L2; picks at 185.5 to 344.6 | coupled columns A, B; every pick and place at 344.328 | S3 (ADR-0024) |
 | mask stowage | library bottom | stand top 180.0 | pads 179.726 to 344.0 | S3 |
 | mask stowage | C elevator | I-axis lead screw, rods and screw at y + 95, screw top 365 | K1 belt drive, nothing in the strip over 350 | #272 |
 | mask stowage | D | fixed bin, rim 180, eject drop 175 | coupled column, landing 339.5, drop 15.5 | #272 lane cart-d |
 | mask stowage | D bore and wall | 3.5 radial clearance, 2.5 wall | 1.5 and 2.0, as C's tube | issue 275; #272 |
 | mask stowage | transit | 377.0 for every straight move | 360.0 for every storage move | its 365 screw top is gone |
 | belt model | A to B transit | 354.0 (L-E) | 360.0 | one plane for every move (storage lead, 2026-11-28); at 354 the move relied on a plan gap to C's column |
-| mask stowage | head envelope | r 77.5 / 81 / 50 | #278 tiers 40 / 74.2 / 87.7 / 60.1 | #278, pending its merge |
+| mask stowage | head envelope | r 77.5 / 81 / 50 | #278 tiers 40 / 74.2 / 87.7 / 60.1 | #278 (merged) |
 | belt model | cage top rings A and B (references) | r 72, out to x -4.5 | three segments inside r 66 | BELT MODEL MUST CHANGE (S3 brief); its part issue does it |
 | belt model | cage top ring A against D's tube | they collide: 56.3 mm3 shared, 1.11 mm deep in plan at z 332.5 to 337 (axes 128.89 apart; r 72 and r 58) | three segments inside r 66 (S3 brief: 2.39 mm to D) | BELT MODEL MUST CHANGE; its part issue does it |
 | belt model | head envelope | `build_mask_stowage.py` HeadEnvelope | #274 steps | with the #274 steps every belt-model part clears the head (checks section 8) |

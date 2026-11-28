@@ -223,7 +223,7 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
 7. Open assumptions
   strip left edge at machine X 350 (StripLeftMachineX) and head X reach to x 420: NOT MEASURED, WARNING
   which end of Y is Y0 in this frame: UNMEASURED (both mappings listed in section 5), WARNING
-  head envelope: the head interface's checked envelope (#278; pad 40, legs 74.2, body 87.7, carriages 60.1), pending its merge; leg sectors are information only, WARNING
+  head envelope: the head interface's checked envelope (docs/head/INTERFACE.md, #278, merged; pad 40, legs 74.2, body 87.7, carriages 60.1); leg sectors are information only
   which ring state applies at each pick (raised or seated) is the Gripper-B designer's open question: every check here covers both, WARNING
   camera keep-in: PLACEHOLDER until the #240 mount study reports, WARNING
   the motor connector size (mated GX16-4, 22 x 60) is ASSUMED, WARNING
@@ -240,7 +240,7 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   no part meets the head's swept volume (the inner work volume at its own tower excepted)
 
 9. Mismatch report: today's generators against the interface (the interface keeps its value; why)
-  mask_stowage  library: fixed piles L1/L2, lowest pick face                 185.462 -> 344.328      S3: coupled columns put every pick and place at LibFace (ADR-0023)
+  mask_stowage  library: fixed piles L1/L2, lowest pick face                 185.462 -> 344.328      S3: coupled columns put every pick and place at LibFace (ADR-0024)
   mask_stowage  library: highest pick face                                   344.603 -> 344.328      as above
   mask_stowage  library stand top (bottom mask)                              180.000 -> 179.726      S3: pad A/B travel 179.73..344.0
   mask_stowage  C elevator: I-axis lead screw, rods at y +95, screw top      365.000 -> 350.000      K1 belt drive (#272); nothing in the strip above StorageCeiling
@@ -255,7 +255,7 @@ Storage towers interface v20261128-A: checks (tools/build_stowage_interface.py f
   belt_elevator A-B transit face                                             354.000 -> 360.000      one transit plane for every storage move (storage lead, 2026-11-28): at 354 the A-B move depended on a plan gap to C's column; the cost is in section 5
   belt_elevator cage top ring (reference) x min                               -4.500 -> 1.000        BELT MODEL MUST CHANGE: the top ring as three segments inside r 66 (S3 brief), which also removes this overhang
   belt_elevator cage top ring A x max (D's tube from x 138.0)                139.500 -> 136.500      BELT MODEL MUST CHANGE: ring A (r 72) and D's tube (r 58), axes 128.89 apart, collide 1.11 mm deep in plan at z 332.5..337 (section 8); the top ring as three segments inside r 66 (S3 brief)
-  belt_elevator head envelope                                           coarse 77.5/81/50 -> #274 steps   #274, pending its merge
+  belt_elevator head envelope                                           coarse 77.5/81/50 -> #278 tiers   #278 (merged)
   agree (31): mask_stowage axis A (L2) x; mask_stowage axis A (L2) y; mask_stowage axis B (L1) x; mask_stowage axis B (L1) y; mask_stowage axis C (C) x; mask_stowage axis C (C) y; mask_stowage axis D (D) x; mask_stowage axis D (D) y; mask_stowage axis T1 (T1) x; mask_stowage axis T1 (T1) y; mask_stowage axis T2 (T2) x; mask_stowage axis T2 (T2) y; mask_stowage C pick face; mask_stowage C tube rim; mask_stowage C capacity; mask_stowage D eject face; mask_stowage tower seat; mask_stowage tower pick; mask_stowage head X reach (assumed); mask_stowage head margin; belt_elevator S0; belt_elevator library ceiling; belt_elevator C pick; belt_elevator D eject; belt_elevator D landing top; belt_elevator library pad min; belt_elevator C pad max; belt_elevator D pad min; belt_elevator tube bore r - plate r; belt_elevator cartridges in C; belt_elevator masks in the library
 
-0 check(s) failed, 32 warning(s)
+0 check(s) failed, 31 warning(s)

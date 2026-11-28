@@ -4,7 +4,7 @@
 # tools/build_stowage_interface.py builds the envelope STEP and the check report from it, and checks the
 # mask and cartridge numbers below against tools/build_filter_cartridge.py.
 #
-# Layout adopted by the owner on 2026-11-28 (docs/adr/0023): S3, library columns A and B coupled on a new
+# Layout adopted by the owner on 2026-11-28 (docs/adr/0024): S3, library columns A and B coupled on a new
 # U axis, cartridge tower C (fresh) and D (spent) coupled on the I axis, prep towers T1 and T2 on the
 # control box lid, both towers driven by the K1 belt and 50:1 dry worm stage merged in #272.
 #
@@ -84,7 +84,7 @@ Machine = dict(
     XMaxPos=770.0,                       # Configuration.h X_MAX_POS
     RearAxisFromBack=6.5 * IN,           # owner, 2026-11-16
     YTravel=200.0,                       # Configuration.h Y_MAX_POS (claude.md: 150 unless X >= 350)
-    RingFaceAtZ0=396.7,                  # owner, 2026-11-16: Gripper-B, from #274's body (pending its merge)
+    RingFaceAtZ0=396.7,                  # owner, 2026-11-16: Gripper-B, from the head interface (#278, merged)
     ZTravel=10 * IN,                     # owner, 2026-11-16: about 10 in, UNMEASURED
     ZMaxLegacy=186.0,                    # Configuration.h Z_MAX_POS, a Gripper-A value (#222)
 )
