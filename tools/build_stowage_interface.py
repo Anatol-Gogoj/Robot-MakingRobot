@@ -733,7 +733,7 @@ def Main():
     Line("  operating rules:")
     for r_ in SI.OperatingRules:
         Line("    - " + r_)
-    Line("  interface conflicts, open with the head lead and Wonjin Kim:")
+    Line("  interface conflicts, open with the head lead and the head designer:")
     for c_ in SI.PadConflicts:
         Line("    - " + c_["What"] + ("; interim: " + c_["Interim"] if "Interim" in c_ else "") +
              ("; fixes: " + c_["Fixes"] if "Fixes" in c_ else ""))
@@ -749,9 +749,9 @@ def Main():
     Warn("  strip left edge at machine X %.0f (StripLeftMachineX) and head X reach to x %.0f: NOT MEASURED" % (
         SI.StripLeftMachineX, SI.Machine["HeadXMax"]))
     Warn("  which end of Y is Y0 in this frame: UNMEASURED (both mappings listed in section 5)")
-    Warn("  head steps from #274, pending its merge: legs as the full ring at r 74.2 riding on the ring (leg sectors "
-         "are information only), the bands from F+25 fixed to the head from the pad bottom + 28.8")
-    Warn("  which ring state applies at each pick (raised or seated) is Wonjin's question (Share_CAD change 2): every "
+    Warn("  head envelope: a conservative round-number envelope over #274's profile (r 76 / 88 / 62), pending #274's "
+         "merge")
+    Warn("  which ring state applies at each pick (raised or seated) is the head designer's open question: every "
          "check here covers both")
     Warn("  camera keep-in: PLACEHOLDER until the #240 mount study reports")
     Warn("  the motor connector size (mated GX16-4, 22 x 60) is ASSUMED")
@@ -888,10 +888,10 @@ def Main():
     Row("mask_stowage", "tower pick", d["TowerPick"], SI.Faces["TowerPick"], "")
     Row("mask_stowage", "transit face for straight moves", 377.0, SI.Transit["Cross"]["Face"],
         "its ElevatorScrew (365) is gone in S3; 360 clears StorageCeiling with a combo and the margin")
-    Row("mask_stowage", "head low step r (face -1.5..+19.8)", L["HeadLowR"], 74.2, "#274 legs: the full ring r 74.2 over F..F+24")
-    Row("mask_stowage", "head mid step r (+19.8..+61.3)", L["HeadMidR"], 86.9,
-        "#274 racks r 83.7 (+24..+50) and body r 86.9 (+50..+63.4): larger than the coarse 81")
-    Row("mask_stowage", "head top step r (+61.3..+111.3)", L["HeadTopR"], 60.0, "#274 r 60.0 to +113.4")
+    Row("mask_stowage", "head low step r (face -1.5..+19.8)", L["HeadLowR"], 76.0, "round envelope over #274: r 76 over F..F+24")
+    Row("mask_stowage", "head mid step r (+19.8..+61.3)", L["HeadMidR"], 88.0,
+        "round envelope over #274: r 88 over F+24..F+67, larger than the coarse 81")
+    Row("mask_stowage", "head top step r (+61.3..+111.3)", L["HeadTopR"], 62.0, "round envelope over #274: r 62 to the head top")
     Row("mask_stowage", "head X reach (assumed)", L["HeadXMax"], SI.Machine["HeadXMax"], "")
     Row("mask_stowage", "head margin", L["HeadMargin"], SI.HeadMargin, "")
     # build_belt_elevator.py (#272)

@@ -370,7 +370,7 @@ OperatingRules = [
     "After any crash or any unplanned contact with T1 or T2, re-register both towers before the next run (#276: a "
     "tower slides along the lid member's slot above about 100 N per thumb screw, UNMEASURED).",
     "Bare mask picks and places in the seated ring state only, until the pad conflicts are settled (storage lead, "
-    "2026-11-28; head lead and Wonjin Kim): raised, the pad presses a mask's stencil 0.94 mm.",
+    "2026-11-28; head lead and the head designer): raised, the pad presses a mask's stencil 0.94 mm.",
     "While the head works at library column K, pad K is at or below S0 - BarePitch (state rule 1).",
     "While the head is over a payload zone, the payload's top is at or below the zone's top (state rule 2).",
     "While the connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352 (its hand path "
@@ -381,7 +381,7 @@ OperatingRules = [
     "If M119 or a U home shows a false trigger on pins 57 or 58 (U's limit inputs), the stretch where the U motor "
     "cable runs beside the library beam cable is the first suspect (#276).",
 ]
-# Interface conflicts, open with the head lead (#274) and Wonjin Kim (Share_CAD change 2):
+# Interface conflicts, open with the head lead (#274) and the head designer:
 PadConflicts = [
     dict(What="bare mask picks in the raised ring state: the pad hangs 0.44 under the mask's bottom and presses its "
               "stencil 0.94 mm (rim 0.5 thick)",
@@ -389,7 +389,7 @@ PadConflicts = [
     dict(What="the pad (r 40) is wider than the cartridge body's bore (r 39.0, build_filter_cartridge.py SleeveID 78.0, "
               "'proven bore'): at every cartridge and armed-mask pose the pad lands on the body's rim (0.762 under the "
               "ring face, compressing 3.04 seated, 5.14 raised) and, raised, reaches the filter",
-         Fixes="a pad of r 38 or less (Gripper-B's pad: Wonjin's head CAD and #274's head interface), or a body bore of "
+         Fixes="a pad of r 38 or less (Gripper-B's pad: the head's CAD and #274's head interface), or a body bore of "
                "r 40.5 or more (SleeveID 81 in tools/build_filter_cartridge.py, which also leaves the proven "
                "FilterSandwich_v20260909 bore)"),
 ]
@@ -406,7 +406,7 @@ PrepTowerStand = dict(FootW=110.0, FootT=6.0, PostW=20.0, SeatOD=120.0, SeatT=8.
 # Gripper-B (head lead, #274, 2026-11-28). The datum is the pad bottom P, fixed to the head: 117.2 below the head
 # top and 390.8 above the table at Z0, so machine Z = 390.8 - P. The ring floats on the kc1 coupling in one of two
 # states: raised (ring face R = P + 5.9; 396.7 at Z0) or seated (R = P + 3.8; 394.6 at Z0). Which state applies at
-# each pick is Wonjin Kim's question (Share_CAD change 2); the interface checks both. The radii are derived from the
+# each pick is the head designer's open question; the interface checks both. The radii are derived from the
 # head's CAD by the head lead (#274); no CAD geometry is copied.
 HeadDatum = dict(PadBottomAtZ0=390.8, HeadTopAbovePad=117.2, RingAbovePad=dict(Raised=5.9, Seated=3.8))
 RingStates = ("Raised", "Seated")
@@ -424,24 +424,22 @@ def MachineZ(padBottom):
 # Stepped envelope, a full circle per step about the head axis: (name, r, z0, z1, part, frame). frame "pad": z
 # relative to the pad bottom P (fixed to the head); frame "ring": z relative to the ring face R (rides on the ring).
 # part "inner" acts on the item being worked, inside the mask frame's reach; "outer" must clear every fixed part,
-# the worked stack's included. #274's F is the seated ring face, 113.4 below the head top and 3.8 above the pad
-# (head lead, 2026-11-28): the legs (F..F+24) ride on the ring and rise 2.1 when it is raised; the bands from F+25
-# up are fixed to the head, from P + 28.8.
+# the worked stack's included. F is the seated ring face, 113.4 below the head top and 3.8 above the pad
+# (head lead, #274): the band F..F+24 rides on the ring and rises 2.1 when it is raised; the bands above it are fixed
+# to the head. The radii are a conservative round-number envelope (storage lead, 2026-11-28) that covers the head
+# lead's measured profile (#274) without reproducing it: r 76 over F..F+24, r 88 over F+24..F+67, r 62 above.
 HeadSteps = [
     # the head's ball pairs ride on the ring, hanging BallProtrusion under it (build_filter_cartridge.py)
     ("Balls", Item["BallR"] + Item["BallD"] / 2, -Item["BallProtrusion"], 0.0, "inner", "ring"),
     # Ecoflex pad, r 40, the datum (#274)
     ("Pad", 40.0, 0.0, 3.8 - Item["BallProtrusion"], "inner", "pad"),
-    # legs: the full ring at r 74.2 (head lead's rule: Wonjin's frame is not confirmed against machine +X); the
-    # sectors are information only (LegSectors). They ride on the ring
-    ("Legs", 74.2, 0.0, 24.0, "outer", "ring"),
-    # racks, retracted: #274 gives F+25..F+50 = P + 28.8..53.8; F+24..F+25 (P + 27.8..28.8 seated) is not stated and
-    # takes the racks' radius
-    ("Racks", 83.7, 27.8, 53.8, "outer", "pad"),
-    ("Body", 86.9, 53.8, 67.2, "outer", "pad"),
-    ("Top", 60.0, 67.2, 117.2, "outer", "pad"),
+    # the band F..F+24 (legs), a full circle, riding on the ring
+    ("Legs", 76.0, 0.0, 24.0, "outer", "ring"),
+    # F+24..F+67 = P + 27.8..70.8 (racks and body), fixed to the head
+    ("Body", 88.0, 27.8, 70.8, "outer", "pad"),
+    # F+67 to the head top = P + 70.8..117.2
+    ("Top", 62.0, 70.8, 117.2, "outer", "pad"),
 ]
-LegSectors = dict(Angles=(60.0, 180.0, 300.0), HalfWidthDeg=8.0, R=74.2, RElsewhere=65.3)
 # Above the head: the Z carriage, as build_mask_stowage.py HeadMastR and MastTop (ASSUMED)
 HeadMast = dict(R=50.0, Top=560.0)
 HeadMargin = 2.0                         # build_mask_stowage.py HeadMargin: the head is grown by this, radially and

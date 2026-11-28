@@ -144,21 +144,21 @@ head lead (#274); no CAD geometry is copied.
 - The ring floats on the kc1 coupling, in one of two states:
   - raised: ring face R = P + 5.9 (396.7 at Z0);
   - seated: R = P + 3.8 (394.6 at Z0).
-- Which state applies at each pick is Wonjin's question (Share_CAD change 2). Every check here covers both.
+- Which state applies at each pick is the head designer's open question. Every check here covers both.
 
 | Step | r | Height | Frame | Part | Note |
 |---|---|---|---|---|---|
 | Balls | 60.5 | -1.5 to 0 | above R | inner | `build_filter_cartridge.py`; they ride on the ring |
 | Ecoflex pad | 40.0 | 0 to 2.3 | above P | inner | the datum |
-| Legs | 74.2 | 0 to 24 | above R | outer | they ride on the ring; the full ring (head lead's rule): Wonjin's frame is not confirmed against machine +X. The sectors (60, 180, 300 deg, about +-8 deg; r 65.3 elsewhere) are information only |
-| Racks, retracted | 83.7 | 27.8 to 53.8 | above P | outer | #274 gives F+25 to F+50, which is P + 28.8 to 53.8; F+24 to F+25 is not stated and takes the racks' radius |
-| Body | 86.9 | 53.8 to 67.2 | above P | outer | |
-| Top | 60.0 | 67.2 to 117.2 | above P | outer | the head top |
+| Legs (F to F+24) | 76.0 | 0 to 24 | above R | outer | rides on the ring; a full circle |
+| Racks and body (F+24 to F+67) | 88.0 | 27.8 to 70.8 | above P | outer | |
+| Top (F+67 to the head top) | 62.0 | 70.8 to 117.2 | above P | outer | the head top |
 | Z carriage | 50.0 | 117.2 to z 560 | above P | outer | `build_mask_stowage.py` HeadMastR, MastTop: ASSUMED |
 
-#274's F is the seated ring face, 113.4 below the head top and 3.8 above the pad (head lead, 2026-11-28). The legs
-(F to F+24) ride on the ring and rise 2.1 in the raised state. The bands from F+25 up are fixed to the head, from
-P + 28.8.
+F is the seated ring face, 113.4 below the head top and 3.8 above the pad (head lead, #274). The band F to F+24
+rides on the ring and rises 2.1 in the raised state; the bands above it are fixed to the head. The radii are a
+conservative round-number envelope (storage lead, 2026-11-28) that covers the head lead's measured profile (#274)
+without reproducing it.
 
 The checks grow the head by 2 mm, radially and downward. A keep-in that touches `HeadSwept` keeps 2 mm to the
 real head.
@@ -186,13 +186,13 @@ The pad (r 40) against what lies under it, at every pose, in both ring states:
 - The cartridge body's bore is r 39.0, smaller than the pad's r 40. So at every cartridge and armed-mask pose,
   in both states, the pad lands on the body's top rim, 0.762 under the ring face. It compresses 3.04 mm seated
   and 5.14 mm raised.
-- These are interface conflicts, open with the head lead (#274) and Wonjin Kim:
+- These are interface conflicts, open with the head lead (#274) and the head designer:
 
 1. Bare mask picks in the raised state press the stencil 0.94 mm. Interim operating rule: bare mask picks and places in
    the seated state only.
 2. The pad (r 40) against the cartridge bore (r 39.0) puts the pad on the body's rim and, raised, onto the filter.
    The two fixes:
-   - a pad of r 38 or less: Gripper-B's pad, in Wonjin's head CAD and #274's head interface;
+   - a pad of r 38 or less: Gripper-B's pad, in the head's CAD and #274's head interface;
    - a body bore of r 40.5 or more: `SleeveID` 81 in `tools/build_filter_cartridge.py`, which also leaves the
      proven FilterSandwich_v20260909 bore of 78.
 
@@ -510,7 +510,7 @@ head. The differences:
 | mask stowage | D bore and wall | 3.5 radial clearance, 2.5 wall | 1.5 and 2.0, as C's tube | issue 275; #272 |
 | mask stowage | transit | 377.0 for every straight move | 360.0 for every storage move | its 365 screw top is gone |
 | belt model | A to B transit | 354.0 (L-E) | 360.0 | one plane for every move (storage lead, 2026-11-28); at 354 the move relied on a plan gap to C's column |
-| mask stowage | head envelope | r 77.5 / 81 / 50 | #274 steps: 74.2 / 83.7 / 86.9 / 60 | #274, pending its merge |
+| mask stowage | head envelope | r 77.5 / 81 / 50 | round envelope r 76 / 88 / 62 over #274's profile | #274, pending its merge |
 | belt model | cage top rings A and B (references) | r 72, out to x -4.5 | three segments inside r 66 | BELT MODEL MUST CHANGE (S3 brief); its part issue does it |
 | belt model | cage top ring A against D's tube | they collide: 56.3 mm3 shared, 1.11 mm deep in plan at z 332.5 to 337 (axes 128.89 apart; r 72 and r 58) | three segments inside r 66 (S3 brief: 2.39 mm to D) | BELT MODEL MUST CHANGE; its part issue does it |
 | belt model | head envelope | `build_mask_stowage.py` HeadEnvelope | #274 steps | with the #274 steps every belt-model part clears the head (checks section 8) |
