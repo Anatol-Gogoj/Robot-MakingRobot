@@ -29,7 +29,7 @@ Robot-MakingRobot/
 │           │   ├── M750.cpp             # Spincoater spin cycle
 │           │   ├── M751_M752.cpp        # Spincoater home datum / index search
 │           │   ├── M753.cpp             # ODrive UART diagnostic
-│           │   └── M754.cpp             # ODrive encoder configuration dump (read-only)
+│           │   └── M754.cpp             # ODrive configuration dump (read-only)
 │           ├── MarlinCore.cpp           # Patched: spincoater stop in kill() and setup(), interlock idle tasks
 │           └── inc/SanityCheck.h        # Servo deactivation check bypass (patched)
 ├── SpincoaterStage/              # Benchtop test firmware (Nano RP2040, reference only)
@@ -158,7 +158,7 @@ A custom board `BOARD_RAMPS_14_RMR` (ID **1025**) inherits from stock RAMPS 1.4 
 | `Marlin/src/gcode/control/M750.cpp` | Spincoater spin cycle handler |
 | `Marlin/src/gcode/control/M751_M752.cpp` | Spincoater home datum / index search |
 | `Marlin/src/gcode/control/M753.cpp` | ODrive UART diagnostic |
-| `Marlin/src/gcode/control/M754.cpp` | ODrive encoder configuration dump (read-only) |
+| `Marlin/src/gcode/control/M754.cpp` | ODrive configuration dump (read-only): encoder, index search, bus and regen, watchdog |
 | `Marlin/src/gcode/gcode.cpp`, `gcode.h` | Dispatch and declarations for M750 to M754 |
 | `Marlin/src/feature/spincoater.h/.cpp` | ODrive S1 Serial2 raw ASCII communication layer |
 | `Marlin/src/feature/uv_interlock.h/.cpp` | UV lid interlock (`UV_LID_INTERLOCK`) |
@@ -197,7 +197,7 @@ M750 S5000 D30 A5 C1 H1   ; spin cycle: 5000 RPM, 30 s dwell, 5 s ramp-up, 1 s r
 M751                       ; set current position as the 0° home datum
 M752                       ; encoder index search, then move back to the saved datum
 M753                       ; UART diagnostic: probes the ODrive link, reports the raw response
-M754                       ; encoder configuration dump (read-only), answers the index-reference question over UART
+M754                       ; ODrive configuration dump (read-only): encoder reference, index search speed, bus and regen limits
 ```
 
 **M750** is a blocking spin cycle. `S` = RPM, `D` = dwell seconds, `A` = ramp-up **time in
@@ -240,7 +240,8 @@ This replaced the old `>1 turn from home datum` refusal, which fired on every po
 dumps raw bytes as `DIAG:` lines for up to 2 s. It does not boot the ODrive, does not touch
 the datum, and does not move anything, so it is the correct first command on a cold bench.
 
-**M754** reads the ODrive encoder settings and prints them as `CFG:` lines. Like M753 it only
+**M754** reads the ODrive's encoder, index search, bus and regen, and watchdog settings and prints
+them as `CFG:` lines. Like M753 it only
 calls `Spincoater::init()`, and it moves nothing.
 
 The ODrive *probe and boot* sequence is deferred to the first M750/M751/M752. Serial2 itself is
