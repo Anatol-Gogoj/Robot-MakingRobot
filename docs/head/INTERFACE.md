@@ -278,7 +278,7 @@ The UI builder adds `/Move refused: keep-out/` to the sequencer's fault list (`s
   - C_MAX is new: the same wiring and polarity, with `USE_KMAX_PLUG` and a pin from section 10.
   - Marlin reads endstops only while homing, unless `ENDSTOPS_ALWAYS_ON_DEFAULT` or `M120` is set. How C_MAX stops a C move outside homing is for the #4 builder to settle. The Z switch's EMI history (gotcha 9) argues against turning endstops on for every axis.
 
-## 10. Syringe block mounts, tip cap servo and pins
+## 10. Syringe block mounts, tip cap servo, pins and cable chains
 
 ### Mounts
 
@@ -314,6 +314,35 @@ Source: the control box lead's pin table, issue #276. The control box lead owns 
 | C_MAX (K max) endstop | 64 (A10, plain GPIO) | `K_MAX_PIN 64`, `USE_KMAX_PLUG` | NO switch, COM to GND, internal pullup; 2 conductors, out by grommet UL, GX12 pigtail |
 | Y2_MIN endstop (#7) | 65 (A11, PK3, plain GPIO) | `Y2_STOP_PIN 65` (or `Y2_MIN_PIN`), `Y_DUAL_ENDSTOPS` | Wired like the other endstops. Stock `pins_RAMPS.h` defines no Y2 stop. Whether `ENDSTOPPULLUPS` covers Y2 in this Marlin version is open for the #7 builder |
 
+### Cable chains
+
+No anchor point is set here. The existing chains' fixed and moving end positions, their inner width, height and bend radius, and the gantry member positions at both ends are owner measurements (section 12, item 11).
+
+**X chain (beam to carriage)** carries the head's cables only. Cable ODs are assumed, not measured:
+
+| Cable | OD |
+| --- | --- |
+| Z motor | 7 |
+| Z switch | 4 |
+| Gripper-B servos, 3 x 4.5 (the count is Wonjin's) | 13.5 |
+| Electrode probe, if #238 puts it on the head | 4 |
+| Laid flat | 28.5 |
+
+- Inner width at least 1.15 x 28.5 = 32.8, plus a divider: about 40.
+- With 20 % spare: 1.15 x 1.2 x 28.5 = 39.3, plus a divider: about 48.
+
+**Y chain (frame to beam):** the X chain's cables, plus the X motor and X switch. The Y motors and the Y2 switch join it if they ride the beam; the owner says which.
+
+**Rules** (control box lead):
+- Inner height at least 1.2 x the largest OD. Taking 15 as the largest gives 18.
+- Bend radius at least 10 x the motor cable OD: 70 for the assumed 7 mm Z motor cable, 75 for a 7.5 mm one. This is a rule of thumb; check it against the chosen cable's datasheet.
+- Moving cables are continuous-flex. Shields drain at the driver only.
+- The mated inline connectors park at the Y chain's fixed end.
+
+**The syringe block's cables are not in any chain.** B, C, C_MIN, C_MAX, the B switch, the P2 servo and the barrel temperature run fixed from the control box, because the block is fixed to the frame.
+
+**Clearance:** the chains and their sweep stay outside every keep-out zone and outside the head's swept volume. The chains are not modelled yet, so no check covers this; add them as obstacles once their positions are measured.
+
 ## 11. Checks the generator runs
 
 `HeadInterface_Checks.txt` gives the full list. On this commit: 0 failures and 9 warnings, each warning an UNMEAS input or a finding above. The checks:
@@ -348,3 +377,4 @@ Source: the control box lead's pin table, issue #276. The control box lead owns 
 8. **Gripper-B's ring state at a pick (seated or raised 2.1) and its rotation against machine +X** (ask Wonjin). These settle the pick heights (section 3) and the floor overtravel (section 6), and could narrow the legs tier to its sectors.
 9. **Front middle member's y position.**
 10. **Tip cap servo:** the real travel between S5 and S175, and the stall current at 5.4 V.
+11. **Cable chains:** each existing chain's fixed and moving end positions, its inner width, height and bend radius, and the gantry member positions at both ends. Also whether the Y motors and the Y2 switch ride the beam, and the real ODs of the cables in section 10.
