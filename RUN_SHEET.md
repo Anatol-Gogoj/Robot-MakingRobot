@@ -467,7 +467,7 @@ EEPROM button. Every reset erases `M201`, `M203` and `M92` changes. Do not send 
 > **WARNING — INJURY TO PERSONS**
 > Close the lid. The chuck turns freely after `M112`. It takes time to stop.
 
-**Step 6.1** — Send `M750 S1000 D30 A3 C3 H0`.
+**Step 6.1** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S1000 D30 A3 C3 H0`.
 
 **Step 6.2** — Send `M112` while the chuck turns. The chuck must turn freely and then stop.
 Marlin stops. This is correct.
@@ -504,7 +504,7 @@ Issue #81.
 > This change makes some failures loud that were silent before. You will see failures on
 > operations that looked correct before. This is the intended result. Do not report it as a new fault.
 
-**Step 7.1** — Send `M750 S1000 D10 A3 C3 H1`. Make sure that it ends with `OK: CYCLE_COMPLETE`.
+**Step 7.1** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S1000 D10 A3 C3 H1`. Make sure that it ends with `OK: CYCLE_COMPLETE`.
 
 **Step 7.2** — Send `M752` on a good machine. Make sure that it ends with `OK: INDEX_COMPLETE`.
 
@@ -521,7 +521,7 @@ Issue #81.
 - The chuck stops.
 - The datum does **not** change. Read the Home value before and after.
 
-**Step 7.6** — Send `M750 S1000 D10 A3 C3 H1` with the same failure. Make sure that the last line
+**Step 7.6** — Send `M280 P1 S115` to close the lid. Then send `M750 S1000 D10 A3 C3 H1` with the same failure. Make sure that the last line
 is `ERR: CYCLE_COMPLETE_NO_HOME`. Make sure that the datum does not change.
 
 **Step 7.7** — Connect the index wire again.
@@ -533,14 +533,14 @@ that a new `WARN:` line comes. The line tells you which type of datum the firmwa
 
 ## Task 8 — Test the bounded waits (pull request #57, issue #42)
 
-**Step 8.1** — Send `M750 S1000 D10 A3 C3 H1`. Make sure that it operates as before. This is the
+**Step 8.1** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S1000 D10 A3 C3 H1`. Make sure that it operates as before. This is the
 most important check of this task.
 
 **Step 8.2** — Disconnect the serial cable of the ODrive while the firmware measures the speed.
 Make sure that `MEASURE_LINK_LOST` comes in about 3 seconds. Make sure that **no** statistics
 block comes. A value of `MinRPM=1000000000` is a fault.
 
-**Step 8.3** — Connect the cable again. Send `M750 S1000 D10 A3 C3 H0`. Disconnect the cable
+**Step 8.3** — Connect the cable again. Send `M280 P1 S115` to close the lid. Then send `M750 S1000 D10 A3 C3 H0`. Disconnect the cable
 while the chuck slows down. Make sure that `DECEL_LINK_LOST` comes in about 3 seconds. Marlin
 must not stop for a long time.
 
@@ -564,7 +564,7 @@ All four steps pass. Pull request #57 is validated.
 
 **Step 9.1** — Remove all items from the chuck. Close the lid.
 
-**Step 9.2** — Send `M750 S5000 D30 A5 C1 H0`.
+**Step 9.2** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S5000 D30 A5 C1 H0`.
 
 **Step 9.3** — Use the stopwatch. Measure the time from the start of the slow-down to the stop of
 the chuck. Record the time in seconds.
@@ -578,11 +578,11 @@ today. The owner needs a real value.
 
 ## Task 10 — Test the strict parser (pull request #58, issue #44)
 
-**Step 10.1** — Send `M750 S1000 D10 A3 C3 H0`. Then send `M752` immediately after it. This is the
+**Step 10.1** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S1000 D10 A3 C3 H0`. Then send `M752` immediately after it. This is the
 most important check of this task. `M752` must complete correctly. It must **not** report
 `no consistent position read`.
 
-**Step 10.2** — Send `M750 S1000 D10 A3 C3 H1`. Make sure that it operates as before.
+**Step 10.2** — Send `M280 P1 S115` to close the lid. Then send `M750 S1000 D10 A3 C3 H1`. Make sure that it operates as before.
 
 **Step 10.3** — Send `M751`. Make sure that it operates as before.
 
