@@ -48,10 +48,10 @@ coupled cartridge.
 |---|---|---|
 | Strip | x 0 to 266.7 (10.5 in), y 0 to 458.79 (18 1/16 in) | owner, 2026-11-16 |
 | Usable strip | x 0 to 257.525, y 0 to 458.79 | box left panel's screw heads at x 258.525, less 1 mm |
-| Control box | 457 x 342.9 x 279.4 frame, centred in y (y 0.894 to 457.894) | `tools/draw_wiring.py`, ADR-0018 |
+| Control box | 457 x 342.9 x 279.4 frame, centered in y (y 0.894 to 457.894) | `tools/draw_wiring.py`, ADR-0018 |
 | Box lid | x 266.7 to 609.6, top panel at z 282.575, screw heads to 287.575 | `tools/draw_wiring.py` BoxH, PanelT, HeadM5H |
 | Lift-out clearance | nothing on the lid above z 297.05 while the box comes out | ADR-0015: member at 335, lift 37.95 |
-| Machine X | X = 350 + x | owner's belief, 2026-11-19: ASSUMED, UNMEASURED |
+| Machine X | X = StripLeftMachineX + x, StripLeftMachineX = 350 (one named constant; #274 references it) | owner's belief, 2026-11-19: ASSUMED, UNMEASURED |
 | Head reach in x | to x 420 (X_MAX_POS 770 less 350) | ASSUMED, UNMEASURED |
 | Head reach in y | y 93.69 to 293.69 (200 mm of Y; the rear axis is 6.5 in from the back wall) | owner, 2026-11-16; Configuration.h |
 | Machine Y | Y = y - 93.69 if Y0 is at the front, Y = 293.69 - y if it is at the back | UNMEASURED: Y0's end is not known in this frame |
@@ -69,7 +69,7 @@ the legacy Z limit. Gripper-B's own Z limit is still #222's.
 | `CartridgeTower`, `Payload_C`, `Payload_D` | storage lead | belt model migration; D bin (#37) | from `build_belt_elevator.py` v20261128-A |
 | `PrepTowers`, `Payload_T1`, `Payload_T2` | storage lead | mask stowage migration onto S3 | from `build_mask_stowage.py` |
 | `CameraKeepIn` | storage lead, for #240 | #240 camera mount study | PLACEHOLDER |
-| `CableRoutes` | storage lead in the strip; control box electronics lead at the wall | both | UNCONFIRMED |
+| `MotorCableRoute`, `SensorCableRoute` | storage lead in the strip; control box electronics lead at the wall | both | drawn here from #276's rules; pending that lead's review |
 | `HeadSwept` | gantry head lead | #274 | from #274's body, pending its merge |
 
 Hardware of an owner stays inside its keep-in at every state of its travel. The masks or cartridges it holds stay
@@ -135,23 +135,26 @@ coupling is three-fold symmetric), so a mask's footprint is the r 66.5 circle an
 
 ## Head envelope
 
-Gripper-B, stepped, as radius by height above the ring face F. The steps come from #274's body (public), pending
-its merge. The gantry head lead is confirming the ring-face reference and the legs' sector frame. Nothing comes
-from Wonjin Kim's CAD.
+Gripper-B, stepped, as radius by height above F, the ring's bottom face, which is the ring face (head lead,
+2026-11-28). The steps come from #274's body (public), pending its merge. Nothing comes from Wonjin Kim's CAD.
 
 | Step | r | From F | Part | Note |
 |---|---|---|---|---|
 | Balls | 60.5 | -1.5 to 0 | inner | `build_filter_cartridge.py` |
-| Ecoflex pad | 40.0 | -5.9 to -1.5 | inner | #274 says 3.8 under F, #222 says 5.9: UNRESOLVED, the larger is kept |
-| Legs | 74.2 | -0.7 to +24 | outer | three sectors of about +-8 deg; modelled as a full circle. The 0.7 drop is the Gripper-B v33 preview's |
+| Ecoflex pad | 40.0 | -5.9 to -1.5 | inner | PENDING #274: #274 says 3.8 under F, #222 says 5.9; the larger is kept |
+| Legs | 74.2 | 0 to +24 | outer | the full ring (head lead's rule): Wonjin's frame is not confirmed against machine +X. The sectors (60, 180, 300 deg, about +-8 deg; r 65.3 elsewhere) are information only |
 | Racks, retracted | 83.7 | +24 to +50 | outer | #274 gives +25; +24 to +25 is not stated and takes the larger neighbor |
 | Body | 86.9 | +50 to +63.4 | outer | |
 | Top | 60.0 | +63.4 to +113.4 | outer | |
 | Z carriage | 50.0 | +113.4 to z 560 | outer | `build_mask_stowage.py` HeadMastR, MastTop: ASSUMED |
 
 The checks grow the head by 2 mm, radially and downward. A keep-in that touches `HeadSwept` keeps 2 mm to the
-real head. The inner steps act on the stack being worked. Their contact with it is
-`build_filter_cartridge.py`'s to check, not this interface's.
+real head. The inner steps (balls and pad) and the carried item act on the stack being worked. At a stack K they
+may share volume with K's owner only inside K's column: K's footprint grown by 2 mm and swept over its latch
+slide. Their contact with the item itself is `build_filter_cartridge.py`'s to check. The Ecoflex pad is
+compliant, so the swept volume ends it at the worked item's bottom. With the 5.9 drop it must compress 0.44 mm on
+a mask and 1.14 mm on a cartridge; with #274's 3.8 it hangs free. The item resting on its stack at a work face is
+not grown downward there.
 
 ## Moves and transit faces
 
@@ -159,15 +162,16 @@ Storage moves go straight down at a stack and straight across at a transit face.
 
 | Move | Face | Carries | Why |
 |---|---|---|---|
-| A to B and back (digging, restacking) | 354.0 (Z 42.7) | a bare mask | L-E's value, kept. The grown legs overlap C's top cartridge by 2.2 mm in plan and stay 1.3 mm over it. A carried mask's grown footprint ends 1.5 mm short of C's column in plan, and it clears a column's stack top (S0) by 2.5 |
-| Every other storage move: A or B to T1 or T2 and back, C to T1 or T2, T1 or T2 to D, crossing the strip toward the work area, and empty moves | 360.0 (Z 36.7) | up to an armed mask | Clears StorageCeiling 350 with an armed mask (5.462) under the face and the 2 mm margin, with 2.5 to spare. One plane for the whole strip, so no move needs a height of its own |
+| A to B and back (digging, restacking) | 354.0 (Z 42.7) | a bare mask | L-E's value, kept. The grown legs overlap C's top cartridge by 2.2 mm in plan and stay 2.0 mm over it, so 352.0 is the lowest face that passes. A carried mask, grown, clears a column's stack top (S0) by 2.5. The transit's nearest approach to any keep-in is 1.17 mm, to `CartridgeTower` (checks section 4) |
+| Every other storage move: A or B to T1 or T2 and back, C to T1 or T2, T1 or T2 to D, crossing the strip toward the work area, and empty moves | 360.0 (Z 36.7) | up to an armed mask | Clears StorageCeiling 350 with an armed mask (5.462) under the face and the 2 mm margin, with 2.5 to spare (357.46 is the lowest face that passes). One plane for the whole strip, so no move needs a height of its own. The old 377 came from `build_mask_stowage.py`'s lead-screw top (365), which S3 does not have |
 
 StorageCeiling is 350.0 (INTERFACE). No storage hardware or payload in the strip rises above it. C's top plate
 face is the highest item.
 
 The head comes down at each stack from 360 to its work face: 344.328 at A and B, 350.0 at C, 355.0 at D and
 308.037 at T1 and T2. `HeadSwept` covers each such descent with the latch slide, the A to B transit, and the
-crossing plane over the reach band (head axis x -60 to 345) from 360 up. West of x 0 the head is the head lead's.
+crossing plane over the reach band (head axis x 0 to 345) from 360 up. West of x 0 (machine X under 350) Y reaches
+only 150 (claude.md), and the route there is the head lead's.
 
 ## State rules
 
@@ -189,74 +193,118 @@ tower, with about 1 mm or more of margin where the neighbors allow it.
 
 | Keep-in | What it holds | Bounds | Cut by |
 |---|---|---|---|
-| `LibraryTower` | columns A and B, r 80 from z 98 to the 337 ceiling, cut at x 136.5; spider posts; loop A, bracket A, carriage A and the bias plate in front of A; loop B, bracket B and carriage B behind B; the common shaft at x 114 and its pillow blocks; the worm stage | x 0 to 196, y 0.5 to 419, z 0 to 337 | `CableRoutes` |
+| `LibraryTower` | columns A and B, r 80 from z 97 to the 337 ceiling, cut at x 136.5; spider posts; loop A, bracket A, carriage A and the bias plate in front of A; loop B, bracket B and carriage B behind B; the common shaft at x 114 and its pillow blocks; the worm stage | x 0 to 196, y 0.5 to 419, z 0 to 337 | both cable routes |
 | `LibraryPadRise` | the pads and risers of A and B above the ceiling, to S0 | r 80 about A and B, x up to 136.5, z 337 to 344 | none; state rule 1 |
-| `CartridgeTower` | columns C and D, r 58.5 from the table to 345.74 (C) and 340 (D); loops, brackets and carriages of C and D; the risers and D's arm; the common shaft at x 196; the worm stage and the I motor cable along it | x 113.5 to 256, y 0.5 to 374, z 0 to 345.74 | `CableRoutes`, `LibraryTower` |
+| `CartridgeTower` | columns C and D, r 58.5 from the table to 345.74 (C) and 340 (D); loops, brackets and carriages of C and D; the risers and D's arm; the common shaft at x 196; the worm stage and the I motor cable along it | x 113.5 to 256, y 0.5 to 374, z 0 to 345.74 | both cable routes, `LibraryTower` |
 | `PrepTowers` | the two tower stands: foot, post, seat | 122 x 122 about each tower axis, z 282.575 to 302.575 | none |
-| `CameraKeepIn` | PLACEHOLDER for the #240 camera | x 436 to 516, y 168.69 to 218.69, z 287.575 to 450 | none |
-| `CableRoutes` | see below | x 0 to 257.525, y 1 to 457.8, z 0 to 215 | none |
+| `CameraKeepIn` | PLACEHOLDER for the #240 camera, behind the towers, off the driver vents | x 300 to 390, y 385 to 455, z 287.575 to 450 | none |
+| `MotorCableRoute` | the U and I motor cables to ULM, and their parking | x 0 to 257.525, y 157.5 to 457.8, z 0 to 215 | none |
+| `SensorCableRoute` | the beam cables to UL, and their parking | x 80 to 257.525, y 1 to 300, z 0 to 215 | none |
 
 The column boundary at x 136.5 lies between library stack zone A (x 134.0) and D's tube (x 138.0). The library
-tower's columns start at z 98, over both worm stages (they end at z 95). The cartridge worm motor sits inside
+tower's columns start at z 97, over both worm stages (they end at z 95). The cartridge worm motor sits inside
 column B's circle below that height.
 
-The C and D tubes' supports are not designed yet. They stand inside `CartridgeTower`'s columns. The cut by
-`CableRoutes` keeps the table under the tubes free for x 238 and up, to a height of 30.
+The C and D tubes' supports are not designed yet. They stand inside `CartridgeTower`'s columns, clear of the
+cable routes' cuts.
 
 Payload zones: A and B are the mask footprint from 179.726 to 344.0. C is the plate circle from 159.52 to 350.0,
 and D from 149.02 to 339.5. T1 and T2 are the mask footprint from 302.575 to 308.037.
 
-## Cable routes and entries (UNCONFIRMED)
+## Cable routes, entries and pigtails
 
-The control box's grommets are 50 mm holes halfway up their panel's window (`tools/draw_wiring.py`
-CableEntries, GrommetAt()). Box u runs from front to back, so strip y = 0.894 + u.
+Source: the control box interface, #276 (CONFIRMED by the control box lead, 2026-11-28), from
+`tools/draw_wiring.py` CableEntries, GrommetAt() and PanelWindow(). The grommets are 50 mm holes halfway up their
+panel's window. Box u runs from the box's front face to the back, so strip y = 0.894 + u. The upper side panels'
+window runs from z 109.18 to 259.4, so v 96.7 is z 184.29.
 
-| Entry | Wall | Strip y | z | Carries today |
+| Entry | Wall | Strip y | z | Storage cables |
 |---|---|---|---|---|
-| UL | upper left | 182.9 | 184.3 | field cables: endstops, servos, lid switch, valve, UV |
-| ULM | upper left | 390.9 | 184.3 | the motor cables' back run (7 of 8) |
-| LL | lower left | 390.9 | 54.6 | ODrive 24 V, Pi 5 V, screen 12 V, E-stop loop |
-| UR | upper right | 292.9 | 184.3 | U's motor cable and the status tower (ADR-0022) |
+| UL | upper left | 182.9 | 184.3 | the three beam cables |
+| ULM | upper left | 390.9 | 184.3 | both worm-stage motor cables, U and I |
+| LL | lower left | 390.9 | 54.6 | none (ODrive 24 V, Pi 5 V, screen 12 V, E-stop loop) |
+| UR | upper right | 292.9 | 184.3 | none (the status tower). #276 moves U's motor cable to ULM, superseding ADR-0022's text |
 
-Routes in the strip, proposed here:
+Every storage cable ends in an inline connector on a pigtail of about 300 mm from its grommet, GX16-4 for the
+motors and GX12 for the sensors, so the box lifts out unplugged. Each cable stays inside its tower's keep-in until
+it reaches its route. The routes are drawn here from #276's rules and are pending that lead's review:
 
-| Route | Box | For |
-|---|---|---|
-| Right channel | x 238 to 257.525, y 1 to 457.8, z 0 to 30 | every storage cable, along the table under the C and D tubes to the box wall |
-| Back channel | x 0 to 257.525, y 419 to 457.8, z 0 to 30 | the library's beam cables; the box's field and power cables on their way to the gantry |
-| UL riser | x 240 to 257.525, y 152.5 to 170, z 0 to 215 | up the wall to UL, in the gap between the C and D tubes |
-| ULM and LL riser | x 238 to 257.525, y 365.9 to 415.9, z 0 to 215 | up the wall to ULM and LL |
-| U motor run | x 196 to 240, y 146 to 162, z 50 to 97 | from the library worm motor's end over the cartridge shaft to the channel |
+| Route | Piece | Box | For |
+|---|---|---|---|
+| `MotorCableRoute` | U drop and band | x 175 to 189, y 157.5 to 170, z 30 to 97; then x 32 to 189, y 162 to 170, z 0 to 30 | the U motor cable, from the library worm motor's north face, between the housing and the cartridge shaft, west under column A |
+| `MotorCableRoute` | left-edge duct | x 2 to 32, y 162 to 419, z 0 to 30 | the U motor cable, clear of both spider posts |
+| `MotorCableRoute` | back channel | x 0 to 257.525, y 419 to 457.8, z 0 to 30 | the U motor cable, east to the ULM riser |
+| `MotorCableRoute` | ULM riser | x 238 to 257.525, y 365.9 to 457.8, z 0 to 215 | up the wall to ULM; the I motor cable reaches it along the cartridge worm stage |
+| `SensorCableRoute` | right-edge floor channel | x 238 to 257.525, y 1 to 186, z 0 to 30 | D's beam and C's beams |
+| `SensorCableRoute` | library band | x 80 to 257.525, y 176 to 186, z 0 to 30 | the library beams, under columns A and B, to the right edge |
+| `SensorCableRoute` | beam drops | x 80 to 96, y 176 to 300, z 0 to 97 | beam A from column A, beam B beside B's spider post |
+| `SensorCableRoute` | UL riser | x 240 to 257.525, y 146 to 170, z 0 to 215 | up the wall to UL, between the C and D tubes; it reaches the front 12 mm of UL's hole |
 
-The interface proposes that the U and I motor cables enter through ULM and the beam cables through UL. ADR-0022
-sends U's motor cable through UR, on the wall that faces away from the strip. The control box lead decides. The
-UL riser reaches only the front 12 mm of UL's hole, because C's tube stands behind it.
+The routes cut the floor under C's column for x 144.5 and up (the bands) and at the right edge: the C and D tube
+supports stand clear of them.
+
+The two routes are 6 mm apart where the U motor band (y 162 to 170) runs beside the library beams' band (y 176 to
+186), and at least 42 mm apart elsewhere. #276 asks for 50 where possible. Beside the library worm stage it is not
+possible: the U motor sits about 30 mm in y from UL's hole line, the spider post blocks the floor south of the
+worm stage, and the cartridge shaft and carriage C block a route north along x 196.
+
+Parking volumes for the mated connectors, the upper parts of the two risers:
+
+| Parking | Box | Holds | Farthest corner from its grommet |
+|---|---|---|---|
+| motor | x 238 to 257.525, y 365.9 to 430, z 100 to 215 | 2 x GX16-4 (20 x 60 mated, ASSUMED) | 96 mm from ULM |
+| sensor | x 240 to 257.525, y 146 to 170, z 60 to 215 | 3 x GX12 (16 x 50 mated, ASSUMED), one above another | 132 mm from UL |
 
 ## Axes and pins
 
 The belt drive gives 2.4 mm per motor turn: a 17HS08 into a 50:1 worm, with a GT2 60T pulley on the common shaft.
 At 1/8 step (1600 steps per turn, ASSUMED as for the other axes) that is 666.667 steps per mm.
 
-| Axis | Drives | Pins | Steps per item |
+| Axis | Drives | Pins and driver (CONFIRMED, #276) | Steps per item |
 |---|---|---|---|
-| U (new) | A up and B down by the same amount; +U raises A (INTERFACE) | STEP 37, DIR 41, ENABLE 49 (ADR-0022, firmware pending); home switch 57 (control box lead's draft, UNCONFIRMED) | 3422.4 per bare mask |
-| I (G-code letter A) | C up and D down by the same amount; A- raises C, as the filter feeder's jog does today (UNCONFIRMED for the belt drive) | STEP 2, DIR 9, ENABLE 12 (`pins_RAMPS_14_RMR.h`); home switch 15, today's I_MAX | 3174.7 per cartridge (1523.84 today at 320 per mm) |
+| U (new) | A up and B down by the same amount; +U raises A (INTERFACE) | STEP 37, DIR 41, ENABLE 49; U_MAX 57 (beam A), U_MIN 58 (beam B); eighth TB6600 on fuse F2-12, 1.0 A for the 17HS08-1004S | 3422.4 per bare mask |
+| I (G-code letter A) | C up and D down by the same amount; A- raises C, as the filter feeder's jog does today (UNCONFIRMED for the belt drive) | STEP 2, DIR 9, ENABLE 12; C's beam B1 on 15, today's I endstop pin; driver A on F2-5, its DIP switches set to 1.0 A on the bench | 3174.7 per cartridge (1523.84 today at 320 per mm); the steps/mm change is later firmware work |
 
-Beam sensors, all UNCONFIRMED. The control box lead assigns the pins.
+Beams (CONFIRMED, #276): library A on 57 (U_MAX), library B on 58 (U_MIN), C's B1 on 15 and B2 on 47, D's
+optional beam on 59. Where each beam sits on its column is not designed yet.
 
-| Beam | Pin (issue 275, from the 2026-11-20 study) | Conflict |
+Beam wiring rule (CONFIRMED, #276):
+
+- Supply: 24 V from FB1 F1-1 (3 A), which stays live through the motor-bus E-stop.
+- Outputs: NPN open collector only, with the Mega's internal pull-up plus 4.7 k to the Mega's 5 V. Never PNP or
+  push-pull, which would put 24 V on a 5 V pin.
+- Return: the beam's 0 V returns to 0V-S.
+- Choosing 5 V beams instead goes back through the control box lead.
+
+## Box lid and prep tower mounts
+
+Rule (ADR-0015, #276): during a lift-out the box rises 38 under the front middle member (underside z 335), which
+leaves about 9.4 mm over the top panel's M5 heads (z 287.6). Anything taller on the lid comes off without tools,
+sits on hard points through the top panel into the lid ring, and covers none of the top panel's driver vents.
+The prep towers (armed pick at 308.0) and the camera keep-in (to 450) are taller, so both follow the rule.
+
+The driver vents (`tools/draw_wiring.py` TopVents(), ADR-0022) are 24 slots at x 425.2 to 513.2, y 32.9 to 290.9
+in this frame. The generator checks every lid keep-in against them: the tower stands clear them by 19.2 mm, the
+armed masks by 13.7 mm and the camera keep-in by 100 mm.
+
+| Tower | Foot | Candidate hard points (foot corners inset 10) |
 |---|---|---|
-| Library A | 57 | the control box lead's draft reserves 57 (A3) for the U MIN endstop |
-| Library B | 58 | the draft reserves 58 (A4) for a C column top or elevator sensor |
-| C B1 | 15 | 15 is today's I_MAX endstop |
-| C B2 | 47 | the draft proposes 47 for the syringe's C (K) MAX endstop |
-| D, optional | 59 | none known: 59 (A5) is in the draft's free pool |
+| T1 | x 290 to 400, y 228.69 to 338.69 | (300, 238.69), (300, 328.69), (390, 238.69), (390, 328.69) |
+| T2 | x 290 to 400, y 48.69 to 158.69 | (300, 58.69), (300, 148.69), (390, 58.69), (390, 148.69) |
+
+Mass per tower, an upper bound: the stand is 224 g if printed solid in PETG (1.27 g/cm3, ASSUMED: foot 73, post 2,
+seat 90 cm3), with a 16 g G90 ring. An armed mask is about 46 g (its printed parts as PETG; its balls, magnets and
+plate as steel). That is 0.27 kg static per tower. The head's push during arming and stripping is not known here.
+
+No candidate hard point lands on the lid ring. Its left member is at x 266.7 to 286.7, 3.3 mm short of the feet,
+and its right member is at x 589.6 to 609.6. The control box lead places the hard points (a cross member, or feet
+that reach the left member).
 
 ## Mismatch report
 
-Section 8 of `StowageInterface_Checks.txt` lists every number where today's `tools/build_mask_stowage.py` or
+Section 9 of `StowageInterface_Checks.txt` lists every number where today's `tools/build_mask_stowage.py` or
 `tools/build_belt_elevator.py` differs from the interface. In every row the interface keeps its value, for the
-reason given there. Section 7 lists every part of today's belt model that leaves its owner's keep-in or meets the
+reason given there. Section 8 lists every part of today's belt model that leaves its owner's keep-in or meets the
 head. The differences:
 
 | Generator | Quantity | Today | Interface | Why |
@@ -269,17 +317,15 @@ head. The differences:
 | mask stowage | transit | 377.0 for every straight move | 354.0 (A to B) and 360.0 (the rest) | its 365 screw top is gone |
 | mask stowage | head envelope | r 77.5 / 81 / 50 | #274 steps: 74.2 / 83.7 / 86.9 / 60 | #274, pending its merge |
 | belt model | cage top rings A and B (references) | r 72, out to x -4.5 | the strip ends at x 0 | the rings need a flat or a smaller radius on their -x side |
-| belt model | cage top ring A against D's tube | overlap 1.5 mm in plan at z 332.5 to 337 (axes 128.5 apart; r 72 and r 58) | library stops at x 136.5, D's tube starts at 138.0 | ring A needs a flat on its +x side too |
-| belt model | head envelope | `build_mask_stowage.py` HeadEnvelope | #274 steps | with the #274 steps every belt-model part clears the head (checks section 7) |
+| belt model | cage top ring A against D's tube | they collide: 56.3 mm3 shared, 1.11 mm deep in plan at z 332.5 to 337 (axes 128.89 apart; r 72 and r 58) | library stops at x 136.5, D's tube starts at 138.0 | ring A needs a flat on its +x side too |
+| belt model | head envelope | `build_mask_stowage.py` HeadEnvelope | #274 steps | with the #274 steps every belt-model part clears the head (checks section 8) |
 
-The two generators agree with the interface on 32 other values, listed in the checks file: the six axes, S0, the
+The two generators agree with the interface on 32 other values (a drift in any of them fails the checks), listed in the checks file: the six axes, S0, the
 library ceiling, the A to B transit, the C pick, D's eject and landing, the pad ranges, the tube bore, the counts,
 the tower seat and pick, the head reach and the head margin.
 
 ## Not covered
 
-- The beams' positions and the home switches' places on the belt towers: not designed.
+- The beams' positions on the columns: not designed.
 - The C and D tube supports and the library cages' supports: inside their tower's keep-in, not drawn.
-- The top panel's driver vents (ADR-0022): the tower feet and the camera must not cover them. Their positions are
-  not checked here.
 - The head's route west of the strip, toward the spin coater: the head lead's.

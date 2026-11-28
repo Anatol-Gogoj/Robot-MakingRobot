@@ -11,10 +11,14 @@
 #   3. every keep-in and payload zone lies inside the strip or on the box lid
 #   4. the head's swept volume, grown by HeadMargin, shares volume with no keep-in or payload zone, except the
 #      pairs stowage_interface.py allows (the head at a stack, with that stack)
-#   5. every work face and transit face lies in the ring face range, every work pose in the head's reach,
-#      and the travels and counts are consistent
-# Warnings: every assumption still open, and every part of today's tools/build_belt_elevator.py that leaves its
-# owner's keep-in or meets the head. The mismatch report compares today's build_mask_stowage.py and
+#   5. every work face and transit face lies in the ring face range, every work pose in the head's reach, and D
+#      takes the largest device
+#   6. no lid keep-in covers the top panel's driver vents; the pigtail parking volumes lie inside their routes and
+#      within a pigtail of their grommet; the storage pins are distinct
+#   9. every value the interface shares with today's generators still agrees (a drift fails)
+# Warnings: every assumption still open, the motor and sensor routes' separation where it is under 50 mm, and every
+# part of today's tools/build_belt_elevator.py that leaves its owner's keep-in, meets the head or collides with
+# another (section 8). Section 9, the mismatch report, compares today's build_mask_stowage.py and
 # build_belt_elevator.py with the interface, value by value.
 #
 # Frame: tools/stowage_interface.py (x from the strip's left edge, y from the inner front wall, z above the table).
@@ -140,25 +144,36 @@ def PieceAlong(piece, path, z0, z1):
     return Prism(Hull(pts), z0, z1)
 
 
-def HeadPieces(part):
-    """The head's stepped profile, grown by Grow radially and downward: [(piece, z0, z1)] relative to the
-    ring face F, for the 'inner' or 'outer' steps. The mast's top is absolute and handled by the caller."""
+def HeadPieces(part, itemPitch=None):
+    """The head's stepped profile, grown by Grow radially and downward: [(piece, z0, z1, name)] relative to the
+    ring face F, for the 'inner' or 'outer' steps. The Ecoflex pad is compliant: with itemPitch (the pitch of the
+    item the head works or carries) it ends at that item's bottom, F - itemPitch, where it presses. The mast's
+    top is absolute and handled by the caller."""
     out = []
     for name, r, z0, z1, which in SI.HeadSteps:
         if which == part:
-            out.append((("circle", 0.0, 0.0, r + Grow), z0 - Grow, z1, name))
+            zb = z0 - Grow
+            if name == "Pad" and itemPitch is not None:
+                zb = max(zb, -itemPitch)
+            out.append((("circle", 0.0, 0.0, r + Grow), zb, z1, name))
     return out
 
 
-def CarryPieces(carry, orientationFree=False):
-    """What the head carries, grown by Grow: [(piece, z0, z1)] relative to F."""
+def ItemPitch(carry):
+    return SI.Item["CartPitch"] if carry == "cartridge" else SI.Item["ComboPitch"]
+
+
+def CarryPieces(carry, orientationFree=False, growDown=True):
+    """What the head carries, grown by Grow radially and, with growDown, downward: [(piece, z0, z1)] relative to
+    F. At a work pose the item rests on its stack, so it is not grown downward there."""
+    g = Grow if growDown else 0.0
     if carry in ("mask", "combo"):
-        z0 = -SI.Item["ComboPitch"] - Grow
+        z0 = -SI.Item["ComboPitch"] - g
         if orientationFree:
             return [(("circle", 0.0, 0.0, SI.Item["MaskMaxR"] + Grow), z0, 0.0)]
         return [(pc if pc[0] == "circle" else ("poly", pc[1]), z0, 0.0) for pc in SI.MaskFootprint(0.0, 0.0, Grow)]
     if carry == "cartridge":
-        return [(("circle", 0.0, 0.0, SI.Item["PlateR"] + Grow), -SI.Item["CartPitch"] - Grow, 0.0)]
+        return [(("circle", 0.0, 0.0, SI.Item["PlateR"] + Grow), -SI.Item["CartPitch"] - g, 0.0)]
     return []
 
 
@@ -182,8 +197,9 @@ def HeadVolumes():
         path = [(x, y - SI.SlideY), (x, y + SI.SlideY)] if SI.SlideAt[k] else [(x, y)]
         f = wp["Face"]
         outer = Sweep([(pc, z0, z1) for pc, z0, z1, _ in HeadPieces("outer")], path, f, cross) + [Mast(path, f)]
-        inner = Sweep([(pc, z0, z1) for pc, z0, z1, _ in HeadPieces("inner")], path, f, cross)
-        inner += Sweep(CarryPieces(wp["Carry"]), path, f, cross)
+        worked = "cartridge" if k in ("C", "D") else "mask"
+        inner = Sweep([(pc, z0, z1) for pc, z0, z1, _ in HeadPieces("inner", ItemPitch(worked))], path, f, cross)
+        inner += Sweep(CarryPieces(wp["Carry"], growDown=False), path, f, cross)
         if k == "D":
             # the released cartridge falls from DRelease to the landing, inside D's bore
             inner.append(Cyl(x, y, SI.Item["PlateR"] + Grow, SI.Faces["DLandTop"] - Grow, SI.Faces["DRelease"]))
@@ -194,7 +210,7 @@ def HeadVolumes():
     xa, ya = SI.Axes["A"]
     _, yb = SI.Axes["B"]
     path = [(xa, ya - SI.SlideY), (xa, yb + SI.SlideY)]
-    pieces = [(pc, z0, z1) for pc, z0, z1, _ in HeadPieces("outer") + HeadPieces("inner")]
+    pieces = [(pc, z0, z1) for pc, z0, z1, _ in HeadPieces("outer") + HeadPieces("inner", ItemPitch("mask"))]
     vols["HeadTransitAB"] = FuseAll(Sweep(pieces + CarryPieces("mask"), path, t, t) + [Mast(path, t)])
     # crossing plane: the head axis anywhere over the strip's reach band, at the crossing face or higher,
     # with an armed mask in any orientation
@@ -204,6 +220,19 @@ def HeadVolumes():
     top = SI.Machine["RingFaceAtZ0"]
     vols["HeadCross"] = FuseAll(Sweep(pieces + CarryPieces("combo", True), path, cross, top) + [Mast(path, cross)])
     return vols
+
+
+def PayloadColumn(key):
+    """Stack K's footprint grown by Grow and swept over K's latch slide, as a prism over every height: the only
+    place where the head's inner work volume at K (balls, pad, carried item) may share volume with K's owner."""
+    x, y = SI.Axes[key]
+    path = [(0.0, -SI.SlideY), (0.0, SI.SlideY)] if SI.SlideAt[key] else [(0.0, 0.0)]
+    path = [(x + px, y + py) for px, py in path]
+    if SI.PayloadZones[key]["Kind"] == "mask":
+        pieces = [pc if pc[0] == "circle" else ("poly", pc[1]) for pc in SI.MaskFootprint(0.0, 0.0, Grow)]
+    else:
+        pieces = [("circle", 0.0, 0.0, SI.Item["PlateR"] + Grow)]
+    return FuseAll([PieceAlong(pc, path, -10.0, 1000.0) for pc in pieces])
 
 
 def PayloadSolid(key):
@@ -236,6 +265,8 @@ AllowHead = {k["Name"]: (k.get("AllowHead", []), k.get("Rule", "")) for k in SI.
 
 
 def Shared(a, b):
+    if a.isNull() or b.isNull() or a.Volume <= Tol or b.Volume <= Tol:
+        return 0.0                              # an empty solid (a cut that removed everything) shares nothing
     if not a.BoundBox.intersect(b.BoundBox):
         return 0.0
     return a.common(b).Volume
@@ -369,27 +400,29 @@ def Main():
     # ---- 4. head swept volume
     Line("4. Head swept volume (Gripper-B steps from #274, grown by %.1f) against the keep-ins and payload zones" % Grow)
     Line("   allowed by the interface: the work volume at stack K with K's payload; the inner work volume (balls, "
-         "pad, carried item) with K's owner")
+         "compliant pad, carried item) with K's owner, inside K's column only (K's footprint grown by %.0f)" % Grow)
     for n, (heads, rule) in AllowHead.items():
         if heads:
             Line("   and %s with %s, under the state rule: %s" % (n, ", ".join(heads), rule))
+    column = {k: PayloadColumn(k) for k in pay}
     for hn in sorted(head):
         hs = head[hn]
         k = hn.split("_")[1] if "_" in hn else None
         hits, near = [], (1e9, "")
         for n in names:
             allowed = False
+            probe = hs
             if k is not None:
                 if n == "Payload_" + k:
                     allowed = True
-                if hn.startswith("HeadWorkInner") and owner.get(n, n) == ownerOf[k]:
-                    allowed = True
+                elif hn.startswith("HeadWorkInner") and owner.get(n, n) == ownerOf[k]:
+                    probe = hs.cut(column[k])     # only inside stack K's own column
             if n in AllowHead and hn in AllowHead[n][0]:
                 allowed = True
-            v = Shared(hs, solid[n])
+            v = Shared(probe, solid[n])
             if v > Tol and not allowed:
                 hits.append("%s %.2f mm^3" % (n, v))
-            if not allowed and v <= Tol:
+            if not allowed and v <= Tol and probe is hs:
                 bbe = FreeCAD.BoundBox(hs.BoundBox)
                 bbe.enlarge(20.0)
                 if bbe.intersect(solid[n].BoundBox):
@@ -424,17 +457,12 @@ def Main():
         txt = "  transit %-5s face %.1f (machine Z %.1f), carrying %s" % (k, t["Face"], fmax - t["Face"], t["Carry"])
         Line(txt + "  ok") if fmin <= t["Face"] <= fmax else Fail(txt + " OUT OF Z RANGE")
     low = min(wp["Face"] for wp in SI.WorkPoses.values())
-    Line("  lowest storage work face %.3f: Z %.2f, inside the legacy Z_MAX_POS %.0f (face >= %.1f) %s" % (
-        low, fmax - low, SI.Machine["ZMaxLegacy"], SI.Machine["FaceMinLegacy"],
-        "ok" if low >= SI.Machine["FaceMinLegacy"] else "NO"))
+    Line("  lowest storage work face %.3f: Z %.2f; the legacy Z_MAX_POS %.0f allows faces down to %.1f (information)"
+         % (low, fmax - low, SI.Machine["ZMaxLegacy"], SI.Machine["FaceMinLegacy"]))
     tr = SI.Travel
+    Line("  travels (derived, so not checks): U %.3f = 32 bare pitches, I %.3f = 39 cartridge pitches, D pad %.3f..%.3f"
+         % (tr["U"], tr["I"], tr["DPadMin"], tr["DPadMax"]))
     checks = [
-        ("library K = PA + PB constant", abs(tr["LibK"] - (tr["LibPadMin"] + tr["LibPadMax"])) < 1e-9),
-        ("U travel = 32 bare pitches (%.3f)" % tr["U"], abs(tr["U"] - SI.Counts["LibMax"] * SI.Item["BarePitch"]) < 1e-6),
-        ("I travel = 39 cartridge pitches (%.3f)" % tr["I"],
-         abs(tr["I"] - (SI.Counts["CartMax"] - 1) * SI.Item["CartPitch"]) < 1e-6),
-        ("D pad range mirrors C's (%.3f..%.3f)" % (tr["DPadMin"], tr["DPadMax"]),
-         abs((tr["DPadMax"] - tr["DPadMin"]) - tr["I"]) < 1e-6),
         ("D holds %d >= %d layers" % (tr["DCapacity"], SI.Counts["DeviceLayers"]),
          tr["DCapacity"] >= SI.Counts["DeviceLayers"]),
         ("I travel %.1f within today's I axis travel 343 (Configuration.h)" % tr["I"], tr["I"] <= 343.0),
@@ -449,31 +477,88 @@ def Main():
                          SI.AxisMap["I"]["OnePickSteps"]))
     Line()
 
+    # ---- 6. lid, cables, towers
+    Line("6. Box lid, cable routes and prep tower mounts (control box interface #276)")
+    vx, vy = SI.TopVents["X"], SI.TopVents["Y"]
+    vents = Box(vx[0], vx[1], vy[0], vy[1], SI.Frame["BoxTop"], SI.Frame["BoxTop"] + 300.0)
+    for n in sorted(onLid):
+        v = Shared(solid[n], vents)
+        g_ = Gap(solid[n], vents)
+        txt = "  %-12s against the top panel's driver vents (x %.1f..%.1f, y %.1f..%.1f): gap %.2f" % (
+            n, vx[0], vx[1], vy[0], vy[1], g_)
+        Line(txt + "  ok") if v <= Tol else Fail(txt + "  COVERS VENTS")
+    sep = Gap(keep["MotorCableRoute"], keep["SensorCableRoute"])
+    txt = "  motor route to sensor route: %.1f mm apart (at least %.0f where possible)" % (sep, SI.MinRouteSeparation)
+    Line(txt + "  ok") if sep >= SI.MinRouteSeparation else Warn(txt)
+    for kind, entry in (("Motor", "ULM"), ("Sensor", "UL")):
+        pk = SI.CableParking[kind]
+        e = SI.CableEntries[entry]
+        x0, x1, y0, y1, z0, z1 = pk[1:7]
+        far = max(math.dist((SI.Frame["StripW"] - SI.Frame["PanelT"], e["Y"], e["Z"]), (x, y, z))
+                  for x in (x0, x1) for y in (y0, y1) for z in (z0, z1))
+        inRoute = Shared(Box(*pk[1:7]), keep[kind + "CableRoute"]) >= Box(*pk[1:7]).Volume - Tol
+        txt = "  %s parking %s: farthest corner %.0f mm from %s's centre (pigtail %.0f), inside its route %s" % (
+            kind.lower(), BBText(Box(*pk[1:7]).BoundBox), far, entry, SI.Pigtail["Length"], inRoute)
+        Line(txt + "  ok") if far <= SI.Pigtail["Length"] and inRoute else Fail(txt)
+    st = SI.PrepTowerStand
+    foot = st["FootW"] ** 2 * st["FootT"]
+    post = st["PostW"] ** 2 * (st["StandH"] - st["FootT"] - st["SeatT"])
+    seat = math.pi * (st["SeatOD"] / 2) ** 2 * st["SeatT"]
+    ring = math.pi * (SI.Item["PlateR"] ** 2 - (p["PlateID"] / 2) ** 2) * p["PlateT"]
+    standG = (foot + post + seat - ring) * st["PetgDensity"] + ring * st["SteelDensity"]
+    steel = ("Plate", "MaskBall1", "MaskBall2", "MaskBall3", "EarMagnet1", "EarMagnet2", "EarMagnet3")
+    printed = ("Mask", "Collar", "Body")
+    payG = (sum(parts[n].Volume for n in printed if n in parts) * st["PetgDensity"] +
+            sum(parts[n].Volume for n in steel if n in parts) * st["SteelDensity"])
+    Line("  tower stand mass, solid PETG upper bound: %.0f g (foot %.0f, post %.0f, seat %.0f cm^3; G90 ring %.0f g); "
+         "armed mask %.0f g (printed parts as PETG, balls, magnets and plate as steel); %.2f kg static per tower" % (
+             standG, foot / 1000, post / 1000, seat / 1000, ring * st["SteelDensity"], payG, (standG + payG) / 1000))
+    for k in ("T1", "T2"):
+        x, y = SI.Axes[k]
+        h = st["FootW"] / 2 - st["HardPointInset"]
+        pts = ", ".join("(%.1f, %.2f)" % (x + sx * h, y + sy * h) for sx in (-1, 1) for sy in (-1, 1))
+        Line("  %s foot x %.1f..%.1f, y %.2f..%.2f; candidate hard points (foot corners inset %.0f): %s" % (
+            k, x - st["FootW"] / 2, x + st["FootW"] / 2, y - st["FootW"] / 2, y + st["FootW"] / 2,
+            st["HardPointInset"], pts))
+    lx = SI.LidRing["LeftX"]
+    Warn("  no candidate hard point lands on the lid ring: its left member is x %.1f..%.1f, %.1f short of the feet; "
+         "the control box lead places the hard points (#276)" % (lx[0], lx[1],
+                                                                 SI.Axes["T1"][0] - st["FootW"] / 2 - lx[1]))
+    Warn("  box lift-out (ADR-0015, #276): nothing on the lid above z %.2f; an armed tower reaches %.3f and the camera "
+         "keep-in %.1f, so both come off without tools, on hard points into the lid ring" % (
+             SI.Frame["LiftClearZ"], SI.Faces["TowerPick"], keep["CameraKeepIn"].BoundBox.ZMax))
+    Line("  pins CONFIRMED (#276): U STEP %d, DIR %d, ENABLE %d, U_MAX %d (beam A), U_MIN %d (beam B); I STEP %d, "
+         "DIR %d, ENABLE %d; C beams B1 %d, B2 %d; D beam %d (optional)" % (
+             SI.AxisMap["U"]["StepPin"], SI.AxisMap["U"]["DirPin"], SI.AxisMap["U"]["EnablePin"],
+             SI.AxisMap["U"]["MaxPin"], SI.AxisMap["U"]["MinPin"], SI.AxisMap["I"]["StepPin"],
+             SI.AxisMap["I"]["DirPin"], SI.AxisMap["I"]["EnablePin"], SI.BeamPins["CB1"]["Pin"],
+             SI.BeamPins["CB2"]["Pin"], SI.BeamPins["DOptional"]["Pin"]))
+    used = [SI.AxisMap["U"][k] for k in ("StepPin", "DirPin", "EnablePin")] +         [SI.AxisMap["I"][k] for k in ("StepPin", "DirPin", "EnablePin")] + [b["Pin"] for b in SI.BeamPins.values()]
+    txt = "  storage pins distinct from each other (against the whole board: tools/check_wiring_pins.py, #276): %s" % (
+        sorted(used))
+    Line(txt + "  ok") if len(used) == len(set(used)) else Fail(txt)
+    Line()
+
     # ---- warnings: open assumptions
-    Line("6. Open assumptions")
-    Warn("  strip left edge at machine X %.0f and head X reach to x %.0f: NOT MEASURED" % (
-        SI.Machine["MachineX0"], SI.Machine["HeadXMax"]))
+    Line("7. Open assumptions")
+    Warn("  strip left edge at machine X %.0f (StripLeftMachineX) and head X reach to x %.0f: NOT MEASURED" % (
+        SI.StripLeftMachineX, SI.Machine["HeadXMax"]))
     Warn("  which end of Y is Y0 in this frame: UNMEASURED (both mappings listed in section 5)")
-    Warn("  head steps from #274's body, pending its merge; leg sectors modelled as full circles")
-    Warn("  Ecoflex pad drop: #274 says 3.8 under the ring face, #222 says 5.9; the interface carries 5.9. With 5.9 the "
-         "pad's bottom is %.2f under a bare mask's bottom at every pick" % (5.9 - SI.Item["ComboPitch"]))
-    Warn("  box lift-out (ADR-0015): nothing on the lid above z %.2f; an armed tower reaches %.3f and the camera "
-         "keep-in %.1f, so both come off the lid first" % (SI.Frame["LiftClearZ"], SI.Faces["TowerPick"],
-                                                          keep["CameraKeepIn"].BoundBox.ZMax))
-    Warn("  the tower feet and the camera must not cover the top panel's driver vents (ADR-0022): vent positions "
-         "not checked here")
+    Warn("  head steps from #274's body, pending its merge: the full ring at r 74.2 over F..F+24 (leg sectors are "
+         "information only)")
+    Warn("  Ecoflex pad drop PENDING #274: #274 says 3.8 under the ring face, #222 says 5.9; the interface carries 5.9 "
+         "and treats the pad as compliant, ending at the worked item's bottom. With 5.9 it must compress %.2f on a mask "
+         "(A, B, T1, T2) and %.2f on a cartridge (C, D); with 3.8 it hangs free" % (
+             5.9 - SI.Item["ComboPitch"], 5.9 - SI.Item["CartPitch"]))
     Warn("  camera keep-in: PLACEHOLDER until the #240 mount study reports")
-    Warn("  cable routes and entries: UNCONFIRMED by the control box lead; ADR-0022 sends U's motor cable through "
-         "UR, on the wall away from the strip; the interface proposes ULM")
-    for nm, b in SI.BeamPins.items():
-        Warn("  beam %s on pin %d: UNCONFIRMED; %s" % (nm, b["Pin"], b["Conflict"]))
-    Warn("  U home switch pin %d (draft) and I home switch pin %d (today's I_MAX): UNCONFIRMED; the switches' "
-         "places on the belt towers are not designed" % (SI.AxisMap["U"]["HomeSwitchPin"],
-                                                         SI.AxisMap["I"]["HomeSwitchPin"]))
+    Warn("  cable routes drawn here from #276's rules: pending the control box lead's review; the connector sizes "
+         "(GX16-4, GX12) are ASSUMED from listings")
+    Warn("  beam positions on the columns and the beams' NPN parts: not designed (wiring rule: %s)" % (
+        SI.BeamWiring["Output"].split(":")[0]))
     Line()
 
     # ---- today's belt model against the interface
-    Line("7. Today's tools/build_belt_elevator.py (v20261128-A) against the keep-ins and the head (13 states per tower)")
+    Line("8. Today's tools/build_belt_elevator.py (v20261128-A) against the keep-ins and the head (13 states per tower)")
     bel = LoadGenerator("build_belt_elevator.py")
     g = bel["Layout"]()
     fixed, refs, _, _ = bel["Fixed"](g)
@@ -492,13 +577,16 @@ def Main():
         grp = GroupOf[n]
         groupSolid[grp] = sh if grp not in groupSolid else groupSolid[grp].fuse(sh)
     items = [(it, "fixed", None) for it in fixed] + [(it, "ref", None) for it in refs if it.Role != "zone"]
-    for tower in ("lib", "cart"):
-        for s in range(13):
-            mv, pads = bel["Moving"](g, tower, s / 12.0)
-            for it in mv:
-                items.append((it, "%s t %.2f" % (tower, s / 12.0), pads))
     # the state rule of LibraryPadRise: the head works at a library column only while its pad is at or below
     padLimit = SI.Faces["S0"] - SI.Item["BarePitch"] + 1e-6
+    span = g["LibPMax"] - g["LibPMin"]
+    states = [("lib", s_ / 12.0) for s_ in range(13)] + [("cart", s_ / 12.0) for s_ in range(13)]
+    # and the two states at the rule's limit: pad A at it, then pad B at it
+    states += [("lib", (padLimit - 1e-6 - g["LibPMin"]) / span), ("lib", (g["LibK"] - padLimit + 1e-6 - g["LibPMin"]) / span)]
+    for tower, t_ in states:
+        mv, pads = bel["Moving"](g, tower, t_)
+        for it in mv:
+            items.append((it, "%s t %.4f" % (tower, t_), pads))
     outside, headHits = {}, {}
     skipped = 0
     for it, state, pads in items:
@@ -514,14 +602,21 @@ def Main():
                 outside[it.Name] = (v, state, own, rest.BoundBox)
         for hn, hs in head.items():
             k = hn.split("_")[1] if "_" in hn else None
+            probe = hs
             if hn.startswith("HeadWorkInner") and k is not None and ownerOf[k] == own:
-                continue
+                probe = hs.cut(column[k])
             if k in ("A", "B") and pads is not None and k in pads and pads[k] > padLimit:
                 skipped += 1
                 continue
-            if Shared(hs, sh) > Tol:
+            if Shared(probe, sh) > Tol:
                 headHits.setdefault(it.Name, set()).add(hn)
-    Line("  %d part states checked; %d head checks skipped at library states the state rule excludes (pad K above "
+    for a_, b_ in (("CageRingA", "TubeD"), ("CageRingB", "TubeC"), ("CageRingA", "TubeC"), ("CageRingB", "TubeD")):
+        sa = [it for it in refs if it.Name == a_][0].Shape
+        sb = [it for it in refs if it.Name == b_][0].Shape
+        v = Shared(sa, sb)
+        if v > Tol:
+            Warn("  %s and %s, reference parts of the merged #272 model, collide: %.1f mm^3 shared" % (a_, b_, v))
+    Line("  %d part states checked (13 per tower and the two at the library state rule's limit); %d head checks skipped at library states the state rule excludes (pad K above "
          "%.3f while the head is at K)" % (len(items), skipped, padLimit))
     if outside:
         for n in sorted(outside):
@@ -537,7 +632,7 @@ def Main():
     Line()
 
     # ---- mismatch report
-    Line("8. Mismatch report: today's generators against the interface (the interface keeps its value; why)")
+    Line("9. Mismatch report: today's generators against the interface (the interface keeps its value; why)")
     sto = LoadGenerator("build_mask_stowage.py")
     L = sto["L"]
     P = bel["P"]
@@ -575,7 +670,7 @@ def Main():
     Row("mask_stowage", "tower pick", d["TowerPick"], SI.Faces["TowerPick"], "")
     Row("mask_stowage", "transit face for straight moves", 377.0, SI.Transit["Cross"]["Face"],
         "its ElevatorScrew (365) is gone in S3; 360 clears StorageCeiling with a combo and the margin")
-    Row("mask_stowage", "head low step r (face -1.5..+19.8)", L["HeadLowR"], 74.2, "#274 legs r 74.2, -0.7..+24")
+    Row("mask_stowage", "head low step r (face -1.5..+19.8)", L["HeadLowR"], 74.2, "#274 legs: the full ring r 74.2 over F..F+24")
     Row("mask_stowage", "head mid step r (+19.8..+61.3)", L["HeadMidR"], 86.9,
         "#274 racks r 83.7 (+24..+50) and body r 86.9 (+50..+63.4): larger than the coarse 81")
     Row("mask_stowage", "head top step r (+61.3..+111.3)", L["HeadTopR"], 60.0, "#274 r 60.0 to +113.4")
@@ -598,13 +693,16 @@ def Main():
     Row("belt_elevator", "cage top ring (reference) x min", cage.XMin, SI.Frame["StripUseX"][0],
         "the strip ends at x 0: the ring (r 72 about x 67.5) needs a flat or a smaller radius on its -x side")
     Row("belt_elevator", "cage top ring A x max (D's tube from x 138.0)", cage.XMax, SI.LibColXMax,
-        "ring A (r 72) and D's tube (r 58) are 128.5 apart: they overlap 1.5 mm in plan at z 332.5..337; "
-        "the library stops at x 136.5")
+        "ring A (r 72) and D's tube (r 58) have axes 128.89 apart: they collide, 1.11 mm deep in plan at z 332.5..337 "
+        "(section 8); the library stops at x 136.5")
     Row("belt_elevator", "head envelope", "coarse 77.5/81/50", "#274 steps", "#274, pending its merge")
     width = max(len(r[1]) for r in rows)
     agree = [r for r in rows if r[4] == "agrees"]
     for gen_, what, theirs, ours, why in rows:
         if why == "agrees":
+            continue
+        if why == "":
+            Fail("  %s %s: expected to agree, %r against %r" % (gen_, what, theirs, ours))
             continue
         tt = ("%.3f" % theirs) if isinstance(theirs, (int, float)) else str(theirs)
         oo = ("%.3f" % ours) if isinstance(ours, (int, float)) else str(ours)
