@@ -1,0 +1,247 @@
+Head and dispense interface (issue 274): checks
+Source tags: MEAS measured, CAD model or generator, PHOTO photo estimate, UNMEAS placeholder, DERIV derived
+
+Inputs
+  HeadTopAtZ0        508.00           MEAS   owner 2026-11-16: Gripper-A's C-collar on the Z extrusion, 20.0 in above the table at Z0; Gripper-B's top is assumed in the same place
+  ZTravel            254.00           MEAS   owner 2026-11-16: about 10 in of mechanical Z travel, not exact
+  ZMaxA              186.00           MEAS   Configuration.h Z_MAX_POS: Gripper-A's fingers bottom out in the spin coater
+  BMax               295.00           CAD    Configuration.h J_MAX_POS
+  XMax               770.00           MEAS   Configuration.h X_BED_SIZE
+  YMax               200.00           MEAS   Configuration.h Y_BED_SIZE (150 unless X >= 350, claude.md)
+  Margin             2.00             CAD    build_mask_stowage.py HeadMargin: zones grow by this, radially and vertically
+  BTopToRingSeated   113.40           CAD    v33 assembly: ring underside 113.4 below the head top, ring seated on the legs
+  BRingFloat         2.10             CAD    the ring sits 2.1 higher on the head in the stack preview that Share_CAD filter_mask/INTERFACE.md measured (pad 5.9 below the ring face there, 3.8 in the assembly; legs 0.675 below it there, 1.4 above it in the assembly); 396.7 = 508.0 - 111.3 is that raised state
+  BPadDepth          117.20           CAD    Ecoflex pad bottom below the head top: 113.4 + 3.8 (assembly) = 111.3 + 5.9 (preview); the same in both, so it is the number the Z limit uses
+  BRTop              60.10            CAD    carriages, spring tubes, chord pins, servo jig: r 60.05
+  BRBody             87.70            CAD    body r 86.89 over z 30.2..71.7 of the assembly; racks r 83.74 retracted, +4.0 extended (file name ext4.0) = 87.7
+  BRLegs             74.20            CAD    three legs r 74.18 (sectors about +-8 deg), ring r 65.27 elsewhere
+  BRPad              40.00            CAD    Ecoflex pad, r 40.0
+  MastAbove          52.00            UNMEAS how far anything moving with Z (the Z extrusion, carriage) stands above the head top; placeholder build_mask_stowage.py MastTop 560 - 508; radius 50 from its HeadMastR
+  APadR              58.70            CAD    RubberPadOvermold^gripper assembly_v20261022-A.STEP: disc r 46.6, tabs to r 58.7
+  APadH              51.60            CAD    same file, y -1.6..50.0
+  ATopR              53.60            CAD    gripper_top v18.STEP: 100 x 37 plate, corners r 53.6 from its bore
+  AR                 65.00            UNMEAS placeholder radius for the whole of Gripper-A above the pad: fingers, knuckles and servo have no STEP; 58.7 measured, rounded up with an allowance for the open fingers
+  ChuckTop           140.00           UNMEAS chuck top above the table; placeholder: the lowest height at which Gripper-B's pad reaches it within the Z travel less the margin, 508.0 - 117.2 - (254.0 - 2.0) = 138.8, rounded up
+  ChuckR             110.00           UNMEAS planned magnet chuck for a substrate up to about 220 (owner 2026-11-24, issue 251; the owner is unsure of the figure)
+  ChuckX             111.00           UNMEAS chuck axis X; placeholder: the Stamp block's press pose stSX in RMR_Controller.html; whether it matches the spin coater as placed now is not known
+  ChuckY             23.00            UNMEAS chuck axis Y; placeholder: the Stamp block's stSY
+  RimR               126.50           CAD    planned catch basin CAD/Spincoater/242mmCatchBasinSpincoater.STEP: wall outer r 126.5 from z 35 to its top (probed); today's bowl is r 95 +-12.5 (PHOTO, build_tip_cap.py BowlRimR)
+  RimIn              121.00           CAD    same file: wall inner r 121.0 (the 242 mm bore)
+  RimAboveChuck      52.00            PHOTO  build_tip_cap.py RimAboveChuck, today's bowl; for the planned basin it depends on the chuck's height on its post (UNMEAS)
+  PressOver          0.00             UNMEAS pad overtravel allowed at a bare chuck: 0 until the press force is characterised; anything on the chuck makes the press shallower
+  TipAboveChuckB0    281.00           PHOTO  tip end above the chuck at B0, dims.md (+-56)
+  DoseAboveChuck     10.00            PHOTO  build_tip_cap.py DispenseAboveChuck: tip end above the chuck top during a dose
+  UncapAboveChuck    63.00            CAD    TipCap_v20261124-B_Checks.txt: uncap and recap with the tip at least 63 above the chuck top
+  CapBelowTip        39.20            CAD    TipCap _Checks.txt: the cap's swing reaches 39.2 below the tip end
+  CapReach           76.20            CAD    TipCap _Checks.txt: parked open, at most 76.2 from the syringe axis
+  ShelfU             (-48.5, 178.0)   PHOTO  dims.md: shelf free end 48.5 past the barrel axis; the post (2 x 2020, centre u 188) starts at 178
+  ShelfV             42.50            PHOTO  dims.md: shelf rails 65 c-c, 2020: +-42.5 across
+  BlockTopAboveTip   507.00           PHOTO  dims.md: tip to Motor 2 top
+  PostU              (178.0, 198.0)   PHOTO  dims.md: B post centre u 188, 20 deep along u
+  PostV              20.00            PHOTO  2 x 2020 post, +-20 across
+  PostZ              (-159.0, 342.0)  PHOTO  dims.md: B nut block -330 and post top +171 against the tip at -171 (shelf frame)
+  ColumnU            (140.0, 236.0)   UNMEAS fixed B column around the post; placeholder 96 square
+  ColumnV            48.00            UNMEAS its half width
+  ColumnZ            (-159.0, -99.0)  PHOTO  dims.md: frame top front rail -330 to B column top plate -270, against the tip at -171
+  USign              1                UNMEAS +1 if the B post lies toward machine +Y from the syringe axis
+  StripX0            350.00           UNMEAS machine X of the strip's left edge, owner's belief 2026-11-19; #275 publishes this constant: import it from there once it lands
+  YZeroAtBack        True             UNMEAS Y_MIN at the head's rearmost reach (True) or its front one
+  MemberY            (-20.0, 0.0)     UNMEAS front middle member in the stowage frame: a 2020 just in front of the inner front wall
+  MemberZ            (335.0, 355.0)   CAD    ADR-0015: front middle member z 335 to 355
+
+Gripper-B envelope, radius by height (head frame: z from the head top, up +; height above the table at Z0 = 508.0 + z)
+  mast       r   50.0   z    -0.0 ..    52.0   at Z0 h  508.0 ..  560.0
+  carriages  r   60.1   z   -50.0 ..    -0.0   at Z0 h  458.0 ..  508.0
+  body       r   87.7   z   -91.5 ..   -50.0   at Z0 h  416.5 ..  458.0
+  legs       r   74.2   z  -113.4 ..   -91.5   at Z0 h  394.6 ..  416.5
+  pad        r   40.0   z  -117.2 ..  -113.4   at Z0 h  390.8 ..  394.6
+Gripper-A envelope, radius by height (head frame: z from the head top, up +; height above the table at Z0 = 508.0 + z)
+  mast       r   50.0   z     0.0 ..    52.0   at Z0 h  508.0 ..  560.0
+  body       r   65.0   z  -130.4 ..     0.0   at Z0 h  377.6 ..  508.0
+  pad        r   58.7   z  -182.0 ..  -130.4   at Z0 h  326.0 ..  377.6
+  Gripper-A above its pad is a placeholder (r 65, UNMEAS): its STEP files hold no assembly
+  WARN  Gripper-A envelope is UNMEAS above the pad: export the gripper assembly as one STEP from SolidWorks
+
+Envelope checks
+  ok    issue 274 radius 40.0 at F-3.8..F+0.0 inside the envelope (least 40.0 there)
+  ok    issue 274 radius 74.2 at F+0.0..F+24.0 inside the envelope (least 74.2 there)
+  ok    issue 274 radius 83.7 at F+25.0..F+50.0 inside the envelope (least 87.7 there)
+  ok    issue 274 radius 86.9 at F+50.0..F+63.4 inside the envelope (least 87.7 there)
+  ok    issue 274 radius 60.0 at F+63.4..F+113.4 inside the envelope (least 60.1 there)
+  ok    Gripper-B tiers are contiguous from the pad bottom (-117.2) to the mast top (52.0)
+  ok    Gripper-A is taller than its measured pad
+Gripper-B at the prep tower picks (head top 419.34, ring face 308.04 raised, pad bottom 302.14)
+  ok    T1 slide +0: lowest tier above the pad (legs) 305.94 over the lid's screw heads 287.57: 18.36
+  ok    T1 slide +0: legs tier 3.36 over the tower seat top 302.57
+  WARN  T1: pad bottom -0.44 under the tower seat top in the raised-ring frame; seated (+2.1) it is 1.66. Share_CAD filter_mask/INTERFACE.md change 2 asks for the pad to rise 2.0; the stowage pick heights need the ring state settled
+  ok    T1 slide +10: lowest tier above the pad (legs) 305.94 over the lid's screw heads 287.57: 18.36
+  ok    T1 slide +10: legs tier 3.36 over the tower seat top 302.57
+  ok    T1 slide -10: lowest tier above the pad (legs) 305.94 over the lid's screw heads 287.57: 18.36
+  ok    T1 slide -10: legs tier 3.36 over the tower seat top 302.57
+  ok    T2 slide +0: lowest tier above the pad (legs) 305.94 over the lid's screw heads 287.57: 18.36
+  ok    T2 slide +0: legs tier 3.36 over the tower seat top 302.57
+  WARN  T2: pad bottom -0.44 under the tower seat top in the raised-ring frame; seated (+2.1) it is 1.66. Share_CAD filter_mask/INTERFACE.md change 2 asks for the pad to rise 2.0; the stowage pick heights need the ring state settled
+  ok    T2 slide +10: lowest tier above the pad (legs) 305.94 over the lid's screw heads 287.57: 18.36
+  ok    T2 slide +10: legs tier 3.36 over the tower seat top 302.57
+  ok    T2 slide -10: lowest tier above the pad (legs) 305.94 over the lid's screw heads 287.57: 18.36
+  ok    T2 slide -10: legs tier 3.36 over the tower seat top 302.57
+  ok    front middle member: widest tier at the front-most reach clears its plan by 5.99 (member y -20..0 in the stowage frame, UNMEAS)
+  box lift-out (ADR-0015): an armed tower would reach 346.0 against the member's underside 335, so the towers come off the lid first (as build_mask_stowage.py reports)
+
+Z soft limits (native Z, down)
+  Gripper-A: Z_MAX_POS = 186 (MEAS: fingers bottom out in the spin coater); unchanged
+  Gripper-B: pad bottom at Z0 = 508.0 - 117.2 = 390.8 above the table
+    Z_MAX_POS = min(390.8 - (H_chuck - PressOver), ZTravel - Margin)
+             = min(390.8 - 140.0, 254.0 - 2.0) = 250.8 with the placeholder H_chuck 140.0
+  WARN  Gripper-B's Z_MAX_POS depends on H_chuck, which is UNMEAS; #222 waits for it
+B soft limit (native B, down)
+  B at a dose (tip 10 above the chuck) = 281 - 10 = 271 (PHOTO, +-56)
+  B at uncap / recap (tip 63 above the chuck) = 218
+  rule: J_MAX_POS = B_dose (tip 10 above the chuck); today J_MAX_POS = 295
+  WARN  J_MAX_POS 295 is 24 past the photo B_dose 271: with the photo chain the tip can be driven 14 into the chuck. Measure B at contact (dims.md item 11) and lower J_MAX_POS
+
+Syringe block (rides with B)
+  at B0 the zone's bottom (the cap's whole swing, conservative) is 381.8 above the table, 241.8 above the chuck top
+  ok    syringe zone non-degenerate at B0
+  at B dose 271 the zone's bottom (the cap's whole swing, conservative) is 110.8 above the table, -29.2 above the chuck top
+  ok    syringe zone non-degenerate at B dose 271
+  at B max 295 the zone's bottom (the cap's whole swing, conservative) is 86.8 above the table, -53.2 above the chuck top
+  ok    syringe zone non-degenerate at B max 295
+  during a dose the cap is parked and nothing comes closer than 15.1 to the chuck top (TipCap _Checks.txt)
+  WARN  with the placeholders the head at Z0 (top 560.0 with the mast) stands 178.2 into the syringe block's band at B0 (bottom 381.8): the head can reach the chuck only by moving in sideways below the block, at Z > 180.2. Measure the block's bottom at B0 and what moves with Z above the head
+
+  ok    chuck r 110.0 inside the basin's wall r 121.0
+Zones (non-degenerate)
+  ok    80 zones, each wider than 1 mm on X, Y and w
+
+Obstacles (machine X, Y; heights above the table at B0; kB 1 = rides with B)
+  box      X   608.5..  967.8  Y  -172.4..  301.0  h    0.0.. 287.6  kB 0  CAD (stowage)                control box top panel, screw heads, driver vents (ADR-0022)
+  member   X   150.0.. 1159.6  Y   293.7..  313.7  h  335.0.. 355.0  kB 0  CAD z, UNMEAS y              front middle member (box lift-out path, ADR-0015)
+  chuck    X     1.0..  221.0  Y   -87.0..  133.0  h    0.0.. 140.0  kB 0  MEAS r, UNMEAS place and height spin coater chuck top (a bare chuck: pad contact allowed, nothing deeper)
+  bowl     X   -15.5..  237.5  Y  -103.5..  149.5  h    0.0.. 192.0  kB 0  CAD r (planned basin), PHOTO height spin coater bowl rim and lid seat
+  syringe  X    68.5..  153.5  Y   -25.5..  201.0  h  381.8.. 928.0  kB 1  PHOTO, CAD cap               syringe, shelf, C module and tip cap (ride with B)
+  bpost    X    91.0..  131.0  Y   201.0..  221.0  h  262.0.. 763.0  kB 1  PHOTO                        B post and nut block (ride with B)
+  bcolumn  X    63.0..  159.0  Y   163.0..  259.0  h  262.0.. 322.0  kB 0  PHOTO z, UNMEAS plan         fixed B column
+
+Zone table, Gripper-B (refuse a segment that enters X x Y x w, w = Z - kB * B; open boxes)
+  ZONE name, X0, X1, Y0, Y1, w0, w1, kB
+  ZONE box/mast, 556.5, 1019.8, -224.4, 353.0, 218.4, 562.0, 0
+  ZONE box/carriages, 546.4, 1029.9, -234.5, 363.1, 168.4, 510.0, 0
+  ZONE box/body, 518.8, 1057.5, -262.1, 390.7, 126.9, 460.0, 0
+  ZONE box/legs, 532.3, 1044.0, -248.6, 377.2, 105.0, 418.5, 0
+  ZONE box/pad, 566.5, 1009.8, -214.4, 343.0, 101.2, 396.6, 0
+  ZONE member/mast, 98.0, 1211.6, 241.7, 365.7, 151.0, 227.0, 0
+  ZONE member/carriages, 87.9, 1221.7, 231.6, 375.8, 101.0, 175.0, 0
+  ZONE member/body, 60.3, 1249.3, 204.0, 403.4, 59.5, 125.0, 0
+  ZONE member/legs, 73.8, 1235.8, 217.5, 389.9, 37.6, 83.5, 0
+  ZONE member/pad, 108.0, 1201.6, 251.7, 355.7, 33.8, 61.6, 0
+  ZONE chuck/mast, -51.0, 273.0, -139.0, 185.0, 366.0, 562.0, 0
+  ZONE chuck/carriages, -61.1, 283.1, -149.1, 195.1, 316.0, 510.0, 0
+  ZONE chuck/body, -88.7, 310.7, -176.7, 222.7, 274.5, 460.0, 0
+  ZONE chuck/legs, -75.2, 297.2, -163.2, 209.2, 252.6, 418.5, 0
+  ZONE chuck/pad, -41.0, 263.0, -129.0, 175.0, 250.8, 396.6, 0
+  ZONE bowl/mast-n, -67.5, 289.5, 71.8, 201.5, 314.0, 562.0, 0
+  ZONE bowl/mast-s, -67.5, 289.5, -155.5, -25.8, 314.0, 562.0, 0
+  ZONE bowl/mast-e, 159.8, 289.5, -155.5, 201.5, 314.0, 562.0, 0
+  ZONE bowl/mast-w, -67.5, 62.2, -155.5, 201.5, 314.0, 562.0, 0
+  ZONE bowl/carriages-n, -77.6, 299.6, 64.6, 211.6, 264.0, 510.0, 0
+  ZONE bowl/carriages-s, -77.6, 299.6, -165.6, -18.6, 264.0, 510.0, 0
+  ZONE bowl/carriages-e, 152.6, 299.6, -165.6, 211.6, 264.0, 510.0, 0
+  ZONE bowl/carriages-w, -77.6, 69.4, -165.6, 211.6, 264.0, 510.0, 0
+  ZONE bowl/body-n, -105.2, 327.2, 45.1, 239.2, 222.5, 460.0, 0
+  ZONE bowl/body-s, -105.2, 327.2, -193.2, 0.9, 222.5, 460.0, 0
+  ZONE bowl/body-e, 133.1, 327.2, -193.2, 239.2, 222.5, 460.0, 0
+  ZONE bowl/body-w, -105.2, 88.9, -193.2, 239.2, 222.5, 460.0, 0
+  ZONE bowl/legs-n, -91.7, 313.7, 54.7, 225.7, 200.6, 418.5, 0
+  ZONE bowl/legs-s, -91.7, 313.7, -179.7, -8.7, 200.6, 418.5, 0
+  ZONE bowl/legs-e, 142.7, 313.7, -179.7, 225.7, 200.6, 418.5, 0
+  ZONE bowl/legs-w, -91.7, 79.3, -179.7, 225.7, 200.6, 418.5, 0
+  ZONE bowl/pad-n, -57.5, 279.5, 78.9, 191.5, 196.8, 396.6, 0
+  ZONE bowl/pad-s, -57.5, 279.5, -145.5, -32.9, 196.8, 396.6, 0
+  ZONE bowl/pad-e, 166.9, 279.5, -145.5, 191.5, 196.8, 396.6, 0
+  ZONE bowl/pad-w, -57.5, 55.1, -145.5, 191.5, 196.8, 396.6, 0
+  ZONE syringe/mast, 16.5, 205.5, -77.5, 253.0, -422.0, 180.2, 1
+  ZONE syringe/carriages, 6.4, 215.6, -87.6, 263.1, -472.0, 128.2, 1
+  ZONE syringe/body, -21.2, 243.2, -115.2, 290.7, -513.5, 78.2, 1
+  ZONE syringe/legs, -7.7, 229.7, -101.7, 277.2, -535.4, 36.7, 1
+  ZONE syringe/pad, 26.5, 195.5, -67.5, 243.0, -539.2, 14.8, 1
+  ZONE bpost/mast, 39.0, 183.0, 149.0, 273.0, -257.0, 300.0, 1
+  ZONE bpost/carriages, 28.9, 193.1, 138.9, 283.1, -307.0, 248.0, 1
+  ZONE bpost/body, 1.3, 220.7, 111.3, 310.7, -348.5, 198.0, 1
+  ZONE bpost/legs, 14.8, 207.2, 124.8, 297.2, -370.4, 156.5, 1
+  ZONE bpost/pad, 49.0, 173.0, 159.0, 263.0, -374.2, 134.6, 1
+  ZONE bcolumn/mast, 11.0, 211.0, 111.0, 311.0, 184.0, 300.0, 0
+  ZONE bcolumn/carriages, 0.9, 221.1, 100.9, 321.1, 134.0, 248.0, 0
+  ZONE bcolumn/body, -26.7, 248.7, 73.3, 348.7, 92.5, 198.0, 0
+  ZONE bcolumn/legs, -13.2, 235.2, 86.8, 335.2, 70.6, 156.5, 0
+  ZONE bcolumn/pad, 21.0, 201.0, 121.0, 301.0, 66.8, 134.6, 0
+
+Zone table, Gripper-A (refuse a segment that enters X x Y x w, w = Z - kB * B; open boxes)
+  ZONE name, X0, X1, Y0, Y1, w0, w1, kB
+  ZONE box/mast, 556.5, 1019.8, -224.4, 353.0, 218.4, 562.0, 0
+  ZONE box/body, 541.5, 1034.8, -239.4, 368.0, 88.0, 510.0, 0
+  ZONE box/pad, 547.8, 1028.5, -233.1, 361.7, 36.4, 379.6, 0
+  ZONE member/mast, 98.0, 1211.6, 241.7, 365.7, 151.0, 227.0, 0
+  ZONE member/body, 83.0, 1226.6, 226.7, 380.7, 20.6, 175.0, 0
+  ZONE member/pad, 89.3, 1220.3, 233.0, 374.4, -31.0, 44.6, 0
+  ZONE chuck/mast, -51.0, 273.0, -139.0, 185.0, 366.0, 562.0, 0
+  ZONE chuck/body, -66.0, 288.0, -154.0, 200.0, 235.6, 510.0, 0
+  ZONE chuck/pad, -59.7, 281.7, -147.7, 193.7, 186.0, 379.6, 0
+  ZONE bowl/mast-n, -67.5, 289.5, 71.8, 201.5, 314.0, 562.0, 0
+  ZONE bowl/mast-s, -67.5, 289.5, -155.5, -25.8, 314.0, 562.0, 0
+  ZONE bowl/mast-e, 159.8, 289.5, -155.5, 201.5, 314.0, 562.0, 0
+  ZONE bowl/mast-w, -67.5, 62.2, -155.5, 201.5, 314.0, 562.0, 0
+  ZONE bowl/body-n, -82.5, 304.5, 61.2, 216.5, 183.6, 510.0, 0
+  ZONE bowl/body-s, -82.5, 304.5, -170.5, -15.2, 183.6, 510.0, 0
+  ZONE bowl/body-e, 149.2, 304.5, -170.5, 216.5, 183.6, 510.0, 0
+  ZONE bowl/body-w, -82.5, 72.8, -170.5, 216.5, 183.6, 510.0, 0
+  ZONE bowl/pad-n, -76.2, 298.2, 65.6, 210.2, 132.0, 379.6, 0
+  ZONE bowl/pad-s, -76.2, 298.2, -164.2, -19.6, 132.0, 379.6, 0
+  ZONE bowl/pad-e, 153.6, 298.2, -164.2, 210.2, 132.0, 379.6, 0
+  ZONE bowl/pad-w, -76.2, 68.4, -164.2, 210.2, 132.0, 379.6, 0
+  ZONE syringe/mast, 16.5, 205.5, -77.5, 253.0, -422.0, 180.2, 1
+  ZONE syringe/body, 1.5, 220.5, -92.5, 268.0, -552.4, 128.2, 1
+  ZONE syringe/pad, 7.8, 214.2, -86.2, 261.7, -604.0, -2.2, 1
+  ZONE bpost/mast, 39.0, 183.0, 149.0, 273.0, -257.0, 300.0, 1
+  ZONE bpost/body, 24.0, 198.0, 134.0, 288.0, -387.4, 248.0, 1
+  ZONE bpost/pad, 30.3, 191.7, 140.3, 281.7, -439.0, 117.6, 1
+  ZONE bcolumn/mast, 11.0, 211.0, 111.0, 311.0, 184.0, 300.0, 0
+  ZONE bcolumn/body, -4.0, 226.0, 96.0, 326.0, 53.6, 248.0, 0
+  ZONE bcolumn/pad, 2.3, 219.7, 102.3, 319.7, 2.0, 117.6, 0
+
+Gate test vectors (X, Y, Z, B) -> expected, Gripper-B; the firmware port must give the same answers
+  ok    descend onto the box                           (788.1, 64.3, 96.2, 0.0) -> (788.1, 64.3, 121.2, 0.0): Move refused: keep-out box/pad
+  ok    slide over the box above its band              (738.1, 64.3, 96.2, 0.0) -> (838.1, 64.3, 96.2, 0.0): allowed
+  ok    inside the box zones, Z up the short way out   (788.1, 64.3, 121.2, 0.0) -> (788.1, 64.3, 96.2, 0.0): allowed
+  ok    inside the box zones, X move                   (788.1, 64.3, 121.2, 0.0) -> (789.1, 64.3, 121.2, 0.0): Move refused: keep-out box/legs (start inside)
+  ok    inside the box zones, Z deeper                 (788.1, 64.3, 121.2, 0.0) -> (788.1, 64.3, 126.2, 0.0): Move refused: keep-out box/legs (start inside)
+  ok    inside the box zones, X and Z together         (788.1, 64.3, 121.2, 0.0) -> (789.1, 64.3, 96.2, 0.0): Move refused: keep-out box/legs (start inside)
+  ok    pass into the syringe band sideways            (111.0, -401.7, 18.3, 0.0) -> (111.0, 87.8, 18.3, 0.0): Move refused: keep-out syringe/body
+  ok    B lowers the block onto a parked head          (111.0, 87.8, 190.2, 0.0) -> (111.0, 87.8, 190.2, 30.0): Move refused: keep-out syringe/mast
+  ok    B lowers 5 onto a head parked 10 under it      (111.0, 87.8, 190.2, 0.0) -> (111.0, 87.8, 190.2, 5.0): allowed
+  ok    head 5 into the block from below, Z down out   (111.0, 87.8, 175.2, 0.0) -> (111.0, 87.8, 181.2, 0.0): allowed
+  ok    head 5 into the block from below, Z up         (111.0, 87.8, 175.2, 0.0) -> (111.0, 87.8, 165.2, 0.0): Move refused: keep-out syringe/mast (start inside)
+  ok    pad along the bowl seam plane into the rim     (311.0, 78.9, 197.8, 0.0) -> (111.0, 78.9, 197.8, 0.0): Move refused: keep-out bowl/pad-e
+  ok    press straight down to the bare chuck top      (111.0, 23.0, 0.0, 0.0) -> (111.0, 23.0, 250.8, 0.0): allowed
+  ok    press 1 past the bare chuck top                (111.0, 23.0, 0.0, 0.0) -> (111.0, 23.0, 251.8, 0.0): Move refused: keep-out chuck/pad
+  ok    not homed, Z only, toward 0                    allowed
+  ok    not homed, B only, toward 0                    allowed
+  ok    not homed, Z and B together                    Move refused: keep-out not homed (G28)
+  ok    not homed, Z away from 0                       Move refused: keep-out not homed (G28)
+  ok    not homed, X move                              Move refused: keep-out not homed (G28)
+Storage poses (issue 275) left open by the Gripper-B zones, ring seated and raised
+  ok    88 poses, approaches and transits pass the gate
+Today's Gripper-A poses against the Gripper-A zones (planned layout, placeholders)
+  WARN  left filter pick (X 607 Y 143 Z 41) lies in box/pad
+  WARN  right filter pick (X 747 Y 143 Z 43) lies in box/pad
+  dispose (X 674 Y 0 Z 15): in no zone
+  WARN  press (X 111 Y 23 Z 167) lies in syringe/mast
+  ok    token 'Move refused: keep-out <zone>' contains no existing UI token
+  ok    token 'Move refused: keep-out not homed (G28)' contains no existing UI token
+  ok    token 'Move refused: keep-out <zone> (start inside)' contains no existing UI token
+  ok    token 'Move refused: C not homed (G28 C)' contains no existing UI token
+
+Not covered by the gate: G2/G3 (ARC_SUPPORT on; no sender found in the repo), G28 travel (today Y homes before B),
+  servo moves (M280), the spin coater (M750 to M752), and stacks the head picks from (the pick program's job)
+
+0 check(s) failed, 9 warning(s)
