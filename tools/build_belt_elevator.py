@@ -3278,8 +3278,9 @@ def CartStructure(g):
             "static fs %.2f (>= %.1f)" % (fs_, PC["IdBrgSF"]), "ok" if ok_ else "FAIL")
         rows.append(line_)
         out.append("  " + line_)
-        out.append("      %s: NSK MR105ZZMC3 C0r %.0f N; the belt runs centred, so the two share the load" % (
-            nm_, PC["IdBrgC0"]))
+        out.append("      %s: NSK MR105ZZMC3 C0r %.0f N; assumes the belt runs centred, so the two share the load (a belt "
+                   "riding one flange loads one bearing more; the belt tension and tracking check at assembly protects "
+                   "the margin)" % (nm_, PC["IdBrgC0"]))
     lev2 = (PC["DriveTeethX"][0] + PC["DriveTeethX"][1]) / 2 - (q["HousingX1"] - P["B608"][2] / 2)
     Row("drive shaft overhang", "S2", "%.0f N (both runs) at %.1f from the 608" % (2 * t2, lev2), None, 0,
         2 * t2 * lev2 / (math.pi * P["ShaftD"] ** 3 / 32), aSh)
