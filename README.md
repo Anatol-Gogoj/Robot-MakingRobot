@@ -62,7 +62,7 @@ Robot-MakingRobot/
 │   ├── spincoater/
 │   │   ├── ODRIVE_CONFIG.md         # ODrive S1 configuration as recorded 2026-08-13
 │   │   └── SpincoaterPinMap.jfif    # ODrive S1 J11 connector pinout image
-│   ├── storage/                     # Storage towers: the v4 capacity study (v4-capacity/)
+│   ├── storage/                     # Storage towers: INTERFACE.md and the v4 capacity study (v4-capacity/)
 │   └── wiring/                      # Control box drawings, cut files and BOMs (see its README)
 ├── AI_ATTRIBUTION.md             # AI assistance disclosure
 ├── CAD/                          # Printed-part CAD: FreeCAD and SolidWorks sources, STEP exports

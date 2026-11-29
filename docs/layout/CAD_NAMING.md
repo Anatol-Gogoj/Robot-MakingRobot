@@ -1,6 +1,6 @@
 # CAD file naming: plan
 
-Plan for issue #271, written 2026-11-25, updated 2026-11-28 with the owner's decisions of that day, and updated 2026-11-29 with two process tokens and the group 15 file set. Nothing has been renamed yet. Names are from `origin/main` at `42a174c` (#293), except group 15, which is from `59916da` (#306). Where each folder goes, and the order of the moves, is in `README.md` in this folder.
+Plan for issue #271, written 2026-11-25, updated 2026-11-28 with the owner's decisions of that day, and updated 2026-11-29 with two process tokens and the group 15 file set. Groups 10, 15 and 16 are renamed (#313, #312, #311); the other groups are not. Names are from `origin/main` at `42a174c` (#293), except group 15, which is from `59916da` (#306). Where each folder goes, and the order of the moves, is in `README.md` in this folder.
 
 ## 1. The convention
 

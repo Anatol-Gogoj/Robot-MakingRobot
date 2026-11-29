@@ -94,4 +94,4 @@ is Marlin's *documented* one (one `ok` per accepted command, in order). If the f
 breaks that contract, these checks pass and the bench fails.
 
 Treat a passing run as "the UI logic does what we think", never as "it works on the machine".
-Bench steps live in the PR bodies and in `RUN_SHEET.md`.
+Bench steps live in the PR bodies and in `docs/bench/RUN_SHEET.md`.

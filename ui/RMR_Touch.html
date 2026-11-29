@@ -3955,12 +3955,12 @@ const rmrLog = (function () {
       sequencer: Object.assign({}, SEQ_COMMON, { calMm: 100, calMl: 1, syrBarrelId: 0, syrVol: 0.05, syrPull: 0.005, syrFeed: 300, syrRetractFeed: 300 }),
     },
     // 150 mL catheter-tip syringe (40 mm barrel, 3.8 mm tip): 5 mL in 15 s, 2 s dwell, 0.018 mm retract
-    // (2 mm of tip bore), guards, 2 mL purge. Numbers and derivation: DISPENSE_150ML.md.
+    // (2 mm of tip bore), guards, 2 mL purge. Numbers and derivation: docs/head/DISPENSE_150ML.md.
     'CN9018 7.5% HDDA · 150 mL syringe': {
       material: 'CN9018 7.5% HDDA', materialType: 'Acrylic', thicknessUm: 70, thicknessTolUm: 10, targetLayers: 31,
       rpm: 1000, holdS: 50, cureS: 480, dispenseMl: 5, firstElectrode: 'P', feederPolarity: false, feederLeft: 'P',
       electrodeNote: 'hand press',
-      notes: '150 mL catheter-tip syringe, 40 mm barrel (0.7958 mm of plunger per mL). Dose 5 mL in 15 s, 2 s dwell, 0.018 mm retract. Purge 2 mL into a waste cup at the start of a run and after 5 min idle. Electrodes pressed by hand. See DISPENSE_150ML.md.',
+      notes: '150 mL catheter-tip syringe, 40 mm barrel (0.7958 mm of plunger per mL). Dose 5 mL in 15 s, 2 s dwell, 0.018 mm retract. Purge 2 mL into a waste cup at the start of a run and after 5 min idle. Electrodes pressed by hand. See docs/head/DISPENSE_150ML.md.',
       sequencer: Object.assign({}, SEQ_COMMON, { calMm: 0.7958, calMl: 1, syrBarrelId: 40, syrStroke: 120, syrVol: 5, syrPull: 0.0227, syrFeed: 15.9, syrRetractFeed: 1,
         syrDwell: 2, syrMaxDose: 4.18, syrMaxRetract: 2, syrPurgeVol: 2, syrPurgeFeed: 60, syrIdleLimit: 300 }),
     },

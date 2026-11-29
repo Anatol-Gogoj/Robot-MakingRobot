@@ -102,7 +102,7 @@ stale node behind, as after a firmware flash with the port still open in a brows
 the stale node is still registered, it carries the same serial as the new one, so no udev key can
 tell the two apart; whether it is still registered is not known yet (check with
 `udevadm info -q path -n /dev/ttyACM0` the next time it happens). Close every program holding the
-port before a flash; if the link is gone after one, `RUN_SHEET.md`'s note "the serial port stops
+port before a flash; if the link is gone after one, `docs/bench/RUN_SHEET.md`'s note "the serial port stops
 after you install firmware" unbinds and rebinds the Mega without unplugging it.
 
 ### 4. Test the bridge manually
