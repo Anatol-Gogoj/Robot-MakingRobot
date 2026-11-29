@@ -130,8 +130,7 @@ G["ChuckR"] = N("ChuckR", 110.0, "UNMEAS", "planned magnet chuck for a substrate
 G["ChuckX"] = N("ChuckX", 111.0, "UNMEAS", "chuck axis X; placeholder: the Stamp block's press pose stSX in "
                 "RMR_Controller.html; whether it matches the spin coater as placed now is not known")
 G["ChuckY"] = N("ChuckY", 23.0, "UNMEAS", "chuck axis Y; placeholder: the Stamp block's stSY")
-G["RimR"] = N("RimR", 126.5, "CAD", "planned catch basin "
-              "CAD/11_spin_coater/11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP: wall outer "
+G["RimR"] = N("RimR", 126.5, "CAD", "planned catch basin CAD/Spincoater/242mmCatchBasinSpincoater.STEP: wall outer "
               "r 126.5 from z 35 to its top (probed); today's bowl is r %.0f +-%.1f (PHOTO, build_tip_cap.py BowlRimR)"
               % (TP["BowlRimR"], TP["BowlRimUnc"]))
 G["RimIn"] = N("RimIn", 121.0, "CAD", "same file: wall inner r 121.0 (the 242 mm bore)")
@@ -143,10 +142,12 @@ G["PressOver"] = N("PressOver", 0.0, "UNMEAS", "pad overtravel allowed at a bare
 G["TipAboveChuckB0"] = N("TipAboveChuckB0", 281.0, "PHOTO", "tip end above the chuck at B0, dims.md (+-56)")
 G["DoseAboveChuck"] = N("DoseAboveChuck", TP["DispenseAboveChuck"], "PHOTO", "build_tip_cap.py DispenseAboveChuck: "
                         "tip end above the chuck top during a dose")
-G["UncapAboveChuck"] = N("UncapAboveChuck", 63.0, "CAD", "10-10_Tip_cap_v02_checks.txt: uncap and recap with the tip "
-                         "at least 63 above the chuck top")
-G["CapBelowTip"] = N("CapBelowTip", 39.2, "CAD", "tip cap _checks.txt: the cap's swing reaches 39.2 below the tip end")
-G["CapReach"] = N("CapReach", 76.2, "CAD", "tip cap _checks.txt: parked open, at most 76.2 from the syringe axis")
+G["UncapAboveChuck"] = N("UncapAboveChuck", 63.0, "CAD", "CAD/10_dispense/10-10_Tip_cap_v03_checks.txt: uncap and "
+                         "recap with the tip at least 63 above the chuck top")
+G["CapBelowTip"] = N("CapBelowTip", 39.2, "CAD", "10-10_Tip_cap_v03_checks.txt: the cap's swing reaches 39.2 below "
+                     "the tip end")
+G["CapReach"] = N("CapReach", 76.2, "CAD", "10-10_Tip_cap_v03_checks.txt: parked open, at most 76.2 from the "
+                  "syringe axis")
 G["ShelfU"] = N("ShelfU", (-48.5, 178.0), "PHOTO", "dims.md: shelf free end 48.5 past the barrel axis; the post "
                 "(2 x 2020, centre u 188) starts at 178")
 G["ShelfV"] = N("ShelfV", 42.5, "PHOTO", "dims.md: shelf rails 65 c-c, 2020: +-42.5 across")
@@ -736,7 +737,8 @@ def SyringeChecks(rep, obs, tiers, chuckTop, bDose):
         rep("  at %s the zone's bottom (the cap's whole swing, conservative) is %.1f above the table, %.1f above "
             "the chuck top" % (label, bottom, bottom - chuckTop))
         rep.Check(syr.H[1] - b > bottom + 1, "syringe zone non-degenerate at %s" % label)
-    rep("  during a dose the cap is parked and nothing comes closer than 15.1 to the chuck top (tip cap _checks.txt)")
+    rep("  during a dose the cap is parked and nothing comes closer than 15.1 to the chuck top "
+        "(10-10_Tip_cap_v03_checks.txt)")
     headTop = G["HeadTopAtZ0"] + max(t[3] for t in tiers)
     clear = syr.H[0] - headTop
     if clear < G["Margin"]:
