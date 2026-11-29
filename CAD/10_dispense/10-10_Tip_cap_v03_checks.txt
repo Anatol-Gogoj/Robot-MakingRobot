@@ -140,7 +140,7 @@ Printing (each STEP in its print orientation): bed contact, and flat faces facin
   HornTube   bed    26 mm2, overhang    2 mm2 (steeper than 45 deg)
   CapArm: +y face down, hub up. StopperCup: mouth up. CapYoke: upside down on its bridge and plate top,
     with a brim. StrutEye and StrutBody: standing on their spring seats, with a brim (small beds). HornTube:
-    standing on its horn end, with a brim. PETG.
+    standing on its horn end, with a brim. ASA.
 
 Parts and hardware (every pin is a dowel pin from the owner's 1.5 to 6 mm pin kit; no sleeves or bushings)
   stopper: size 00 solid silicone, the PUL FACTORY pack (any size 00; re-run with its sizes)

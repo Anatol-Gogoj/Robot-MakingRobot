@@ -1,12 +1,12 @@
 # Builds a screwless plunger clamp for the 150 mL syringe adapter (issues 241 and 246): a frame that
 # stays screwed to the acrylic C carriage, and a wedge slider pushed in by hand that lifts the
 # syringe's thumb pad against the carriage. It replaces the PlungerClamp of
-# CAD/150 mL Syringe Adapter/150mLSyringeAdapter_v20260916-A.FCStd, whose two thumbscrews are hard
+# CAD/10_dispense/10-00_Syringe_adapter_150mL_v04.FCStd, whose two thumbscrews are hard
 # to tighten (owner, 2026-11-20). The barrel clamp (CylinderBodyClamp) is unchanged.
 #
 # Run with FreeCAD's console:  freecadcmd tools/build_plunger_wedge.py
-# Writes CAD/150 mL Syringe Adapter/150mLSyringeAdapter_v20261123-A.FCStd, one STEP per printed
-# part, _Checks.txt and _Sketch.png.
+# Writes CAD/10_dispense/10-00_Syringe_adapter_150mL_v06.FCStd, one STEP per printed
+# part (10-03, 10-04), _checks.txt and _sketch.png.
 #
 # How it works. The thumb pad sits in a gap under the carriage. The rod passes through a channel
 # open to one side (today's channel, 29.0 mm wide). Under the pad rides the slider: flat on top,
@@ -36,7 +36,7 @@
 # the channel; the two carriage holes sit at v = +-32.5 (today's 65 mm hole spacing, Sketch004).
 # Slider parts are drawn in the slider's own u' (u' = u - p, where p is the slider offset).
 # Output is rotated 45 deg about z so that u lies along (1, 1) as in today's PlungerClamp, where the
-# holes are at (23, -23) and (-23, 23). Dimensions in mm. Values marked "from v20260916-A" were read
+# holes are at (23, -23) and (-23, 23). Dimensions in mm. Values marked "from 10-00 v04" were read
 # from today's file; everything else is a design value.
 
 import math
@@ -48,16 +48,19 @@ import Part
 V = FreeCAD.Vector
 Here = os.path.dirname(os.path.abspath(__file__))
 Root = os.path.dirname(Here)
-OutDir = os.path.join(Root, "CAD", "150 mL Syringe Adapter")
-Stem = "150mLSyringeAdapter_v20261123-A"
+OutDir = os.path.join(Root, "CAD", "10_dispense")
+Stem = "10-00_Syringe_adapter_150mL_v06"
+# print file per part: ID_Part_vNN_Npcs_process (issue 271 naming convention, group 10)
+PrintNames = {"WedgeFrame": "10-03_Plunger_wedge_frame_v02_1pcs_N0.4_PETG",
+              "WedgeSlider": "10-04_Plunger_wedge_slider_v02_1pcs_N0.4_PETG"}
 
 P = dict(
-    # Syringe (from v20260916-A, Sketch004 reference circle; pad thickness taken from the 2 mm
+    # Syringe (from 10-00 v04, Sketch004 reference circle; pad thickness taken from the 2 mm
     # spacer bosses there, NOT measured)
     PadD=36.75,
     PadT=2.0,
-    RodChannel=29.0,       # today's channel width (from v20260916-A: walls at v = +-14.50, measured by section)
-    # Carriage holes (from v20260916-A: Hole and Hole001 are 5.3 mm, 65 mm apart). The screws come up
+    RodChannel=29.0,       # today's channel width (from 10-00 v04: walls at v = +-14.50, measured by section)
+    # Carriage holes (from 10-00 v04: Hole and Hole001 are 5.3 mm, 65 mm apart). The screws come up
     # from below through the frame into the carriage, as today's thumbscrews do; their thread is not known
     HoleSpacing=65.0,
     HoleD=5.3,             # same as today's clamp
@@ -689,9 +692,9 @@ def Main():
     checks, bad = Checks(frame)
     print("\n".join(checks))
     os.makedirs(OutDir, exist_ok=True)
-    open(os.path.join(OutDir, Stem + "_Checks.txt"), "w", encoding="ascii", newline="\n").write(
+    open(os.path.join(OutDir, Stem + "_checks.txt"), "w", encoding="ascii", newline="\n").write(
         "\n".join(checks) + "\n\n%d check(s) failed\n" % bad)
-    Draw(frame, os.path.join(OutDir, Stem + "_Sketch.png"))
+    Draw(frame, os.path.join(OutDir, Stem + "_sketch.png"))
 
     rot = FreeCAD.Placement(V(0, 0, 0), FreeCAD.Rotation(V(0, 0, 1), 45))
     parts = {"WedgeFrame": frame, "WedgeSlider": Slider(0.0)}
@@ -715,7 +718,7 @@ def Main():
                 assert abs(r.multVec(a0).z - r.multVec(a1).z) < 1e-6, "frame bottom not level for printing"
             ps.translate(V(0, 0, -ps.optimalBoundingBox().ZMin))   # BoundBox is loose on rotated cylinders
             assert ps.isValid() and len(ps.Solids) == 1, "%s is not one valid solid" % name
-            ps.exportStep(os.path.join(OutDir, "%s-%s.step" % (Stem, name)))
+            ps.exportStep(os.path.join(OutDir, PrintNames[name] + ".step"))
     doc.recompute()
     doc.saveAs(os.path.join(OutDir, Stem + ".FCStd"))
     FreeCAD.closeDocument(doc.Name)

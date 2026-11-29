@@ -130,7 +130,7 @@ Mechanical Z travel is about 254 (10 in; MEAS, not exact).
 `J_MAX_POS = B_dose`, where B_dose puts the tip end 10 above the chuck top (PHOTO, `build_tip_cap.py` DispenseAboveChuck).
 - PHOTO: B_dose = TipAboveChuckB0 - 10 = 281 - 10 = 271, +-56.
 - **Today `J_MAX_POS` is 295.** If the photo chain is right, a B move to 295 drives the tip 14 mm into the chuck. Measure B at tip contact with a card on the chuck (section 12, item 4), then lower `J_MAX_POS`.
-- The tip cap uncaps and recaps only with the tip at least 63 above the chuck top (CAD, TipCap `_Checks.txt`): B_uncap = 281 - 63 = 218 (PHOTO). The #243 UI gates use B_uncap.
+- The tip cap uncaps and recaps only with the tip at least 63 above the chuck top (CAD, `10-10_Tip_cap_v03_checks.txt`): B_uncap = 281 - 63 = 218 (PHOTO). The #243 UI gates use B_uncap.
 
 ## 6. Obstacles
 
@@ -142,7 +142,7 @@ An obstacle is something the head must never touch. Each one is a plan box in ma
 | member | Front middle member and the box lift-out path (ADR-0015) | across the strip, h 335 to 355 | 2.0 | CAD z; y UNMEAS (a 2020 assumed in front of the inner front wall) |
 | chuck | Chuck top (pad contact is allowed, nothing deeper) | r 110 square at (ChuckX, ChuckY), h 0 to H_chuck | 2.0, but 0 on top for the lowest tier | UNMEAS: the planned chuck for a substrate up to about 220 (owner 2026-11-24, #251; the owner is unsure of the figure); place and height UNMEAS |
 | bowl | Basin wall and lid seat | wall r 121.0 inside, 126.5 outside; h 0 to H_chuck + 52 | 2.0 | CAD r: the planned basin `CAD/Spincoater/242mmCatchBasinSpincoater.STEP`, probed from z 35 to its top. PHOTO height (52 is today's bowl, `build_tip_cap.py` RimAboveChuck) |
-| syringe | Syringe, shelf, C module, tip cap (rides with B) | u -48.5 to 178, v +-42.5; h from tip - 39.2 to tip + 507 | 2.0 | PHOTO (`dims.md`); CAD cap swing (TipCap `_Checks.txt`) |
+| syringe | Syringe, shelf, C module, tip cap (rides with B) | u -48.5 to 178, v +-42.5; h from tip - 39.2 to tip + 507 | 2.0 | PHOTO (`dims.md`); CAD cap swing (`10-10_Tip_cap_v03_checks.txt`) |
 | bpost | B post and nut block (rides with B) | u 178 to 198, v +-20; h tip - 159 to tip + 342 | 2.0 | PHOTO |
 | bcolumn | Fixed B column | u 140 to 236, v +-48 (UNMEAS); h tip0 - 159 to tip0 - 99 | 2.0 | PHOTO z |
 | bchain | The B chain's loop, its whole sweep (section 10) | u 198 to 363 (2 x 75 + 15 deep), v +-19; h from tip0 + 200 down 295 + 75 | 2.0 | DERIV size; place UNMEAS (placeholder beside the post, moving end 200 above the tip) |
@@ -334,7 +334,7 @@ All of these are PHOTO from `dims.md`, or CAD from `build_tip_cap.py`, in the ti
 | B column | A 2 x 2020 post (468 long) on the B nut block, centre u 188 from the barrel axis. A fixed column top plate sits 99 below the tip at B0 | PHOTO |
 | Tip cap post | A 2020 aluminium post under the +v shelf rail on two 2020 corner brackets: x 48.5 to 68.5, y 23 to 43 in the cap frame, bottom 48 above the tip end. The yoke bolts to the post's -y slot with two M5 x 12 and drop-in T-nuts, and M5 washers set y. The rail's bottom is 151 above the tip end (PHOTO, +-7) | CAD `build_tip_cap.py` PostX, PostY, PostBottomZ, RailBottomZ |
 
-The tip cap rides with B, so its swing is part of the syringe obstacle: 39.2 below the tip end, and 76.2 from the syringe axis when parked open (CAD, TipCap `_Checks.txt`).
+The tip cap rides with B, so its swing is part of the syringe obstacle: 39.2 below the tip end, and 76.2 from the syringe axis when parked open (CAD, `10-10_Tip_cap_v03_checks.txt`).
 
 ### Tip cap servo P2
 
@@ -342,7 +342,7 @@ The tip cap rides with B, so its swing is part of the syringe obstacle: 39.2 bel
 | --- | --- | --- |
 | Servo | MG90S class, stall 0.18 N m at 4.8 V | seller listings (`build_tip_cap.py` StallNm) |
 | Firmware | `NUM_SERVOS 3`; `SERVO_DELAY { 2000, 2000, 2000 }`; `SERVO2_PIN 44` in `pins_RAMPS_14_RMR.h`, which today `#undef`s `SERVO2_PIN` | #276. The arm is bistable (the over-centre strut holds it with the servo limp), so `DEACTIVATE_SERVOS_AFTER_MOVE` may cut its PWM |
-| Travel | At least 164 deg of real travel between S-closed and S-open | CAD, TipCap `_Checks.txt`; bench-check |
+| Travel | At least 164 deg of real travel between S-closed and S-open | CAD, `10-10_Tip_cap_v03_checks.txt`; bench-check |
 | Commands | `M280 P2 S5` closed, `M280 P2 S175` open, each after `M400` (gotcha 10) | CAD; which way S grows is to be bench-checked |
 | Supply | The servo DDR-30G-5 at 5.4 V on F2-9 behind K2, so the servo is unpowered after an E-stop. 5.56 A rated, overload trip about 6.1 to 8.3 A. The servos move one at a time | ADR-0021, #276 |
 | Stall current | UNMEAS, and so are the gripper's and the lid's: the servo budget is unverified. ADR-0021 also lists the 15 A inrush against the 3 A fuse as open | |
