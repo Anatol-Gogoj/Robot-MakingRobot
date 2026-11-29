@@ -3,7 +3,8 @@
 This file states the interface between the storage towers, the prep towers, the control box and the gantry head
 (issue #275). The numbers live in [`tools/stowage_interface.py`](../../tools/stowage_interface.py), which imports
 nothing from FreeCAD. [`tools/build_stowage_interface.py`](../../tools/build_stowage_interface.py) builds
-`StowageInterface_Envelope.step` from it and writes `StowageInterface_Checks.txt`. Run it with FreeCAD's console:
+`CAD/15_storage_towers/15-01_Stowage_interface_v01_envelope_ref.step` from it and writes
+`15-01_Stowage_interface_v01_checks.txt` there. Run it with FreeCAD's console:
 
 ```
 freecadcmd tools/build_stowage_interface.py
@@ -646,7 +647,7 @@ plate as steel). That is 0.27 kg static per tower.
 
 ## Mismatch report
 
-Section 9 of `StowageInterface_Checks.txt` lists every number where today's `tools/build_mask_stowage.py` or
+Section 9 of `15-01_Stowage_interface_v01_checks.txt` lists every number where today's `tools/build_mask_stowage.py` or
 `tools/build_belt_elevator.py` differs from the interface. In every row the interface keeps its value, for the
 reason given there. Section 8 lists every part of today's belt model that leaves its owner's keep-in or meets the
 head. The differences:

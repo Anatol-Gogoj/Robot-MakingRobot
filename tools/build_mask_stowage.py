@@ -13,7 +13,8 @@
 # simulates the search (moves per layer) for a few device recipes.
 #
 # Run with FreeCAD's console:  freecadcmd tools/build_mask_stowage.py
-# Writes CAD/Mask Stowage/MaskStowage.FCStd, MaskStowage_Sketch.png and MaskStowage_Checks.txt.
+# Writes CAD/15_storage_towers/15-00_Mask_stowage_v01.FCStd, _sketch.png and _checks.txt (CAD group 15,
+# docs/layout/CAD_NAMING.md).
 #
 # Frame: x = mm from the strip's left edge (machine +X to the right), y = mm from the inner
 # front wall (toward the back), z = mm above the table. Every value below is a layout proposal
@@ -30,6 +31,7 @@ import Part
 V = FreeCAD.Vector
 Here = os.path.dirname(os.path.abspath(__file__))
 Root = os.path.dirname(Here)
+Stem = "15-00_Mask_stowage_v01"    # CAD group 15 file stem (docs/layout/CAD_NAMING.md)
 
 # ---- load the cartridge generator's parameters and builders without running its Main()
 Src = open(os.path.join(Here, "build_filter_cartridge.py"), encoding="utf-8").read()
@@ -770,7 +772,7 @@ def Draw(d, c, fixtures, envelopes, checks, path):
 
     ax = fig.add_subplot(gs[2, :])
     ax.axis("off")
-    ax.text(0.0, 1.0, "D  Checks (from MaskStowage_Checks.txt)\n\n" + "\n".join(checks), va="top", ha="left",
+    ax.text(0.0, 1.0, "D  Checks (from " + Stem + "_checks.txt)\n\n" + "\n".join(checks), va="top", ha="left",
             family="monospace", fontsize=8.2, transform=ax.transAxes)
     fig.savefig(path, dpi=100, bbox_inches="tight")
     plt.close(fig)
@@ -785,11 +787,11 @@ def Main():
     envelopes = StackEnvelopes(d)
     checks, bad, warn = Checks(d, fixtures, envelopes)
     print("\n".join(checks))
-    outDir = os.path.join(Root, "CAD", "Mask Stowage")
+    outDir = os.path.join(Root, "CAD", "15_storage_towers")
     os.makedirs(outDir, exist_ok=True)
-    open(os.path.join(outDir, "MaskStowage_Checks.txt"), "w", encoding="ascii", newline="\n").write(
+    open(os.path.join(outDir, Stem + "_checks.txt"), "w", encoding="ascii", newline="\n").write(
         "\n".join(checks) + "\n\n%d check(s) failed, %d warning(s)\n" % (bad, warn))
-    Draw(d, c, fixtures, envelopes, checks, os.path.join(outDir, "MaskStowage_Sketch.png"))
+    Draw(d, c, fixtures, envelopes, checks, os.path.join(outDir, Stem + "_sketch.png"))
 
     doc = FreeCAD.newDocument("MaskStowage")
     groups = {}
@@ -818,7 +820,7 @@ def Main():
     head, _ = HeadEnvelope(d["L1"][0], d["L1"][1], L["LibStandTop"] + (L["ShownL1"] + 1) * d["BarePitch"])
     Add("HeadEnvelopeAtL1", "Envelopes", head)
     doc.recompute()
-    doc.saveAs(os.path.join(outDir, "MaskStowage.FCStd"))
+    doc.saveAs(os.path.join(outDir, Stem + ".FCStd"))
     FreeCAD.closeDocument(doc.Name)
     print("\n%d check(s) failed, %d warning(s); wrote %s" % (bad, warn, outDir))
 
