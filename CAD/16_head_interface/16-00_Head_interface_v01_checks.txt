@@ -34,9 +34,9 @@ Inputs
   PressOver          0.00             UNMEAS pad overtravel allowed at a bare chuck: 0 until the press force is characterised; anything on the chuck makes the press shallower
   TipAboveChuckB0    281.00           PHOTO  tip end above the chuck at B0, dims.md (+-56)
   DoseAboveChuck     10.00            PHOTO  build_tip_cap.py DispenseAboveChuck: tip end above the chuck top during a dose
-  UncapAboveChuck    63.00            CAD    TipCap_v20261124-B_Checks.txt: uncap and recap with the tip at least 63 above the chuck top
-  CapBelowTip        39.20            CAD    TipCap _Checks.txt: the cap's swing reaches 39.2 below the tip end
-  CapReach           76.20            CAD    TipCap _Checks.txt: parked open, at most 76.2 from the syringe axis
+  UncapAboveChuck    63.00            CAD    CAD/10_dispense/10-10_Tip_cap_v03_checks.txt: uncap and recap with the tip at least 63 above the chuck top
+  CapBelowTip        39.20            CAD    10-10_Tip_cap_v03_checks.txt: the cap's swing reaches 39.2 below the tip end
+  CapReach           76.20            CAD    10-10_Tip_cap_v03_checks.txt: parked open, at most 76.2 from the syringe axis
   ShelfU             (-48.5, 178.0)   PHOTO  dims.md: shelf free end 48.5 past the barrel axis; the post (2 x 2020, centre u 188) starts at 178
   ShelfV             42.50            PHOTO  dims.md: shelf rails 65 c-c, 2020: +-42.5 across
   BlockTopAboveTip   507.00           PHOTO  dims.md: tip to Motor 2 top
@@ -139,7 +139,7 @@ Syringe block (rides with B)
   ok    syringe zone non-degenerate at B dose 271
   at B max 295 the zone's bottom (the cap's whole swing, conservative) is 86.8 above the table, -53.2 above the chuck top
   ok    syringe zone non-degenerate at B max 295
-  during a dose the cap is parked and nothing comes closer than 15.1 to the chuck top (TipCap _Checks.txt)
+  during a dose the cap is parked and nothing comes closer than 15.1 to the chuck top (10-10_Tip_cap_v03_checks.txt)
   WARN  with the placeholders the head at Z0 (top 560.0 with the mast) stands 178.2 into the syringe block's band at B0 (bottom 381.8): the head can reach the chuck only by moving in sideways below the block, at Z > 180.2. Measure the block's bottom at B0 and what moves with Z above the head
 
   ok    chuck r 110.0 inside the basin's wall r 121.0

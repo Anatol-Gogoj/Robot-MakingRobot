@@ -109,7 +109,7 @@ The version numbers in groups 6 to 8 come from the shared print list. #263 (the 
 
 Versions corrected on 2026-11-29 (#313): the first table missed `TipCap_v20261123-A` (`02fb0a0`) and `150mLSyringeAdapter_v20261120-A` (`19d16ad`), which rule 4 counts.
 
-| Now | Proposed | Process source | Refs |
+| Now | New | Process source | Refs |
 | --- | --- | --- | --- |
 | `150mLSyringeAdapter_v20260914-A` (.FCStd) | `10-00_Syringe_adapter_150mL_v01.FCStd` | model | none |
 | `..._v20260915-A`, `..._v20260916-A`, `..._v20261123-A` (.FCStd) | `10-00_..._v03`, `v04`, `v06` (0914-B has no FCStd but takes v02; 1120-A, in history only, takes v05) | | build_plunger_wedge.py (0916-A, 1123-A) |
@@ -119,7 +119,7 @@ Versions corrected on 2026-11-29 (#313): the first table missed `TipCap_v2026112
 | `..._v20261123-A-WedgeFrame` | `10-03_Plunger_wedge_frame_v02_1pcs_N0.4_PETG` | owner, 2026-11-28 | generator |
 | `..._v20261123-A-WedgeSlider` | `10-04_Plunger_wedge_slider_v02_1pcs_N0.4_PETG` | owner, 2026-11-28 | generator |
 | `Tip Cap/TipCap_v20261124-B` (.FCStd) | `10-10_Tip_cap_v03.FCStd` (1123-A and 1124-A are in history) | model | build_tip_cap.py |
-| `_Assembly`, `_AssemblyOpen`, `_Checks`, `_Sketch` | `10-10_Tip_cap_v03_assembly`, `_assembly_open`, `_checks`, `_sketch` | | generator; `build_head_interface.py:141` cites `TipCap_v20261124-B_Checks.txt` in a note |
+| `_Assembly`, `_AssemblyOpen`, `_Checks`, `_Sketch` | `10-10_Tip_cap_v03_assembly`, `_assembly_open`, `_checks`, `_sketch` | | generator; `build_head_interface.py` cites `CAD/10_dispense/10-10_Tip_cap_v03_checks.txt` in its notes (changed with group 16, #311) |
 | `-CapArm`, `-CapYoke`, `-HornTube`, `-StopperCup`, `-StrutBody`, `-StrutEye` | `10-11_Cap_arm`, `10-13_Cap_yoke`, `10-14_Horn_tube`, `10-15_Stopper_cup`, `10-16_Strut_body`, `10-17_Strut_eye`, each `_v03_1pcs_N0.4_ASA`, except `10-14_Horn_tube_v02` (first in 1124-A) | owner, 2026-11-28 (ASA replaces the PETG that `TipCap_v20261124-B_Checks.txt` names; the generator's text changes with the rename) | generator |
 | `-CapShim` | removed in B (no file on `main`); 10-12 stays unused | | |
 
@@ -243,7 +243,7 @@ For the owner: 23 rows are `TBD`: 15-11, 15-14, 15-15, 15-16, 15-17, 15-20, 15-2
 
 ### 16 Head interface
 
-| Now | Proposed | Refs |
+| Now | New | Refs |
 | --- | --- | --- |
 | `Head Interface/HeadInterface.FCStd`, `_Assembly.step`, `_Checks.txt` | `16-00_Head_interface_v01.FCStd`, `_assembly.step`, `_checks.txt` | build_head_interface.py, docs/head/INTERFACE.md |
 | `Head Interface/HeadInterface_GripperA.step` | `16-01_Envelope_GripperA_v01_ref.step` | same |
