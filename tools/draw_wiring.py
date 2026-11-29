@@ -92,6 +92,88 @@ EndstopPins = [("X", "3"), ("Y", "14"), ("Z", "40"), ("A", "15"), ("B", "23"), (
 OtherPins = {"servo gripper": "5", "servo lid": "6", "UV SSR": "4", "valve SSR": "42",
              "lid switch S5": "39", "motor power sense": "43", "ODrive TX2": "16",
              "ODrive RX2": "17"}
+MegaSerial0 = {"0": "USB serial RX0, the host link at 250000 baud", "1": "USB serial TX0, the host link"}
+# Pin reservations (issue #276): Mega pins another subsystem's lead asked for and the control box lead
+# granted, as board labels. Every new request goes through the control box lead (ADR-0029), which adds
+# a row here; docs/wiring/interface.md prints them and tools/check_wiring_pins.py checks each against the
+# firmware headers, the drawn pins and the other rows. (pin, use, lead, issue, state, firmware define or
+# None, the drawn pin it is or None), where state is
+#   "reserved": nothing uses the pin yet; the firmware must leave the define undefined or set it to the pin;
+#   "firmware": the define is already the pin in the headers, but the sheets do not draw it (or it is the
+#               drawn pin named in the last field, kept for a new use);
+#   "drawn":    a drawn pin of an axis in PendingAxes, with the firmware still to come.
+ReservedPins = [
+    ("44", "servo P2, the tip cap; needs NUM_SERVOS 3 and a third SERVO_DELAY entry, about 1000 ms provisional "
+           "(head lead, docs/head/INTERFACE.md)", "head and dispense", "#243", "reserved",
+     "SERVO2_PIN", None),
+    ("A10", "C_MAX (K max) endstop, the syringe swap", "head and dispense", "#284", "firmware", "K_MAX_PIN", None),
+    ("A11", "Y2_MIN endstop, for Y_DUAL_ENDSTOPS", "head and dispense", "#7", "reserved", "Y2_MIN_PIN", None),
+    ("A3", "U_MAX, library beam A", "mask library", "#275", "reserved", "U_MAX_PIN", None),
+    ("A4", "U_MIN, library beam B", "mask library", "#275", "reserved", "U_MIN_PIN", None),
+    ("47", "C column top beam B2", "mask library", "#275", "reserved", None, None),
+    ("A5", "D check beam (optional)", "mask library", "#275", "reserved", None, None),
+    ("15", "kept as the C column's top beam B1", "mask library", "#275", "firmware", "I_MAX_PIN",
+     "A endstop"),
+    ("37", "mask library elevator", "mask library", "#264", "drawn", "U_STEP_PIN", "U STEP"),
+    ("41", "mask library elevator", "mask library", "#264", "drawn", "U_DIR_PIN", "U DIR"),
+    ("49", "mask library elevator", "mask library", "#264", "drawn", "U_ENABLE_PIN", "U ENABLE"),
+]
+# Requests withdrawn, kept so the pin is not granted twice by mistake: (pin, use, lead, issue, why).
+WithdrawnPins = [("A3", "argon line pressure transducer", "spin coater", "#250",
+                  "goes to the sensor hub (#234), or asks again when #250 is unparked")]
+# Free pins, as the control box lead's survey of 2026-11-28 lists them (pins_RAMPS_14_RMR.h on top of
+# pins_RAMPS.h, no LCD, no SD card, TEMP_SENSOR_x 0). None of them is checked on the board.
+MegaFree = [("A12", "plain digital or analog"),
+            ("24", "old E0 ENABLE, -1 in the RMR file; not verified"),
+            ("26", "old E0 STEP, -1 in the RMR file; not verified"),
+            ("28", "old E0 DIR, -1 in the RMR file; not verified"),
+            ("8", "old heater MOSFET C (MOSFET_C_PIN -1): output only, not verified; OC4C, digital only"),
+            ("10", "old heater MOSFET A (MOSFET_A_PIN -1): output only, not verified"),
+            ("45", "OC5B (Timer5): a servo or digital only"),
+            ("A13", "stock thermistor input, free while every TEMP_SENSOR_x is 0: analog"),
+            ("A14", "stock thermistor input, free while every TEMP_SENSOR_x is 0: analog"),
+            ("A15", "stock thermistor input, free while every TEMP_SENSOR_x is 0: analog")]
+MegaAvoid = [("7", "stock SERVO0 alternate; OC4B, the servo timer"),
+             ("11", "OC1A: Timer1 runs Marlin's stepper ISR"),
+             ("18", "TX1: the old Z endstop's EMI history (claude.md gotcha 9)"),
+             ("32", "stock Z_MIN_PROBE_PIN"),
+             ("50", "SPI MISO: keep SPI whole"), ("51", "SPI MOSI: keep SPI whole"),
+             ("52", "SPI SCK: keep SPI whole"), ("53", "SPI SS: keep SPI whole")]
+# Pins whose timer Marlin needs, so they never take analogWrite: (compare output, what the timer runs).
+# Marlin's AVR servo ISR runs on Timer4 on the Mega 2560 (HAL/AVR/ServoTimers.h: _useTimer4, Timer3 only
+# above 12 servos); it drives the servo pins with digitalWrite, so any pad takes a servo. Timer1 runs the
+# stepper ISR. Timer0 runs millis() and, on compare A, the temperature ISR, which runs with no heaters too
+# (HAL/AVR/timers.h: TEMPERATURE_ISR_ENABLED() tests TIMSK0 OCIE0A). Pin 4 takes M42 S0/S1 only because of
+# the M42.cpp patch (gotcha 12); pin 13 is C STEP and sees only digitalWrite, but an M42 S2..254 on it would
+# be an analogWrite.
+NoAnalogWrite = {"4": ("OC0B", "Timer0, millis() and the temperature ISR (compare A)"),
+                 "13": ("OC0A", "Timer0, millis() and the temperature ISR (compare A)"),
+                 "6": ("OC4A", "Timer4, the servo ISR"),
+                 "7": ("OC4B", "Timer4, the servo ISR"), "8": ("OC4C", "Timer4, the servo ISR"),
+                 "11": ("OC1A", "Timer1, the stepper ISR")}
+MegaPins = 70                      # D0 to D69 (A0 = D54 ... A15 = D69)
+# Pi GPIO (BCM). "drawn" pins are on sheet 1 and in the operator panel's wiring list; "example" pins are
+# only in pi-panel/rmr_io.example.json. (BCM, use, wiring, state); tools/check_wiring_pins.py compares
+# the table with rmr_io.example.json.
+PiGpio = [("5", "status tower red", "SSR tower R input +", "drawn"),
+          ("6", "status tower amber", "SSR tower A input +", "drawn"),
+          ("13", "status tower green", "SSR tower G input +", "drawn"),
+          ("26", "buzzer", "SSR buzzer input +", "drawn"),
+          ("20", "E-stop sense: S2 NC2, closed = released", "NC2 to GND, 1 k to 3V3", "drawn"),
+          ("22", "home button (optional)", "NO to GND", "drawn"),
+          ("16", "S6 Start / Resume", "NO to GND", "drawn"),
+          ("25", "S7 Stop (M410)", "NO to GND", "drawn"),
+          ("17", "software E-stop button (M112)", "the example config only", "example"),
+          ("23", "UV off button", "the example config only", "example"),
+          ("24", "valve shut button", "the example config only", "example")]
+
+
+def Gpio(use):
+    """The BCM number of the PiGpio row whose use starts with this text."""
+    hits = [g for g, u, _, _ in PiGpio if u.startswith(use)]
+    if len(hits) != 1:
+        raise KeyError(use)
+    return hits[0]
 
 
 def Fmt(v):
@@ -837,7 +919,8 @@ def BuildSchematic():
     sh.Wire([(243, 170.6), (243, 172.6)], "lv")
     Tag(sh, 243, 174.0, "12 V DC-DC, F1-3", "lv", side="left", size=1.3)
     # tower SSRs
-    gp = [(170.0, "5", "red"), (174.0, "6", "amber"), (178.0, "13", "green"), (182.0, "26", "buzzer")]
+    gp = [(170.0, Gpio("status tower red"), "red"), (174.0, Gpio("status tower amber"), "amber"),
+          (178.0, Gpio("status tower green"), "green"), (182.0, Gpio("buzzer"), "buzzer")]
     sh.Rect(190, 168.0, 14, 16.0, "bx")
     sh.Text(197, 186.8, "SSR x 4", size=1.5, anchor="middle", weight="bold")
     sh.Rect(214, 168.0, 12, 16.0, "bx")
@@ -870,7 +953,7 @@ def BuildSchematic():
     sh.Wire([(158, 197.0), (158, 200.5)], "sg")
     ContactV(sh, 158, 200.5, "NC")
     sh.Wire([(158, 202.3), (158, 205.0), (174, 205.0), (174, pY1)], "sg")
-    sh.Text(158, pY1 - 0.8, "20", size=1.4, anchor="middle", weight="bold")
+    sh.Text(158, pY1 - 0.8, Gpio("E-stop sense"), size=1.4, anchor="middle", weight="bold")
     sh.Text(168, pY1 - 0.8, "3V3", size=1.4, anchor="middle", weight="bold")
     sh.Text(174, pY1 - 0.8, "GND", size=1.4, anchor="middle", weight="bold")
     sh.Text(156.2, 201.9, "S2 NC2", size=1.4, anchor="end", weight="bold")
@@ -879,13 +962,13 @@ def BuildSchematic():
     sh.Wire([(pX0, 191.0), (148, 191.0), (148, 196.0)], "sg")
     ContactV(sh, 148, 196.0, "NO")
     sh.Wire([(148, 197.8), (148, 205.0), (158, 205.0)], "sg")
-    sh.Text(pX0 + 0.4, 190.6, "22", size=1.4, weight="bold")
+    sh.Text(pX0 + 0.4, 190.6, Gpio("home button"), size=1.4, weight="bold")
     sh.Text(146.4, 196.6, "home", size=1.2, anchor="end")
     sh.Text(146.4, 198.2, "button", size=1.2, anchor="end")
     sh.Text(146.4, 199.8, "(optional)", size=1.2, anchor="end")
     # S6 Start / Resume (GPIO 16) and S7 Stop (GPIO 25), the panel's flush buttons (issue #218):
     # NO to GND, internal pull-ups, on the GND return the home button and S2 NC2 share
-    for gy, gx, pin, tag in ((191.0, 183.0, "16", "S6"), (187.0, 189.0, "25", "S7")):
+    for gy, gx, pin, tag in ((191.0, 183.0, Gpio("S6"), "S6"), (187.0, 189.0, Gpio("S7"), "S7")):
         sh.Wire([(pX1, gy), (gx, gy), (gx, 196.0)], "sg")
         sh.Text(pX1 - 0.4, gy + 0.5, pin, size=1.4, anchor="end", weight="bold")
         ContactV(sh, gx, 196.0, "NO")
@@ -896,10 +979,10 @@ def BuildSchematic():
     sh.Dot(183.0, 205.0)
     sh.Text(185.0, 199.6, "start", size=1.1)
     sh.Text(191.0, 199.6, "stop", size=1.1)
-    sh.Text(195.0, 197.4, "rmr_io.json: estop pin 20, nc true,", size=1.3)
-    sh.Text(195.0, 199.2, "cmd null (annunciate only); start 16", size=1.3)
-    sh.Text(195.0, 201.0, "(action start), stop 25 (cmd M410,", size=1.3)
-    sh.Text(195.0, 202.8, "action stop); tower 5/6/13/26 active high", size=1.3)
+    sh.Text(195.0, 197.4, "rmr_io.json: estop pin %s, nc true," % Gpio("E-stop sense"), size=1.3)
+    sh.Text(195.0, 199.2, "cmd null (annunciate only); start %s" % Gpio("S6"), size=1.3)
+    sh.Text(195.0, 201.0, "(action start), stop %s (cmd M410," % Gpio("S7"), size=1.3)
+    sh.Text(195.0, 202.8, "action stop); tower %s active high" % "/".join(PiTowerGpio), size=1.3)
 
     # ------------------------------------------------ legend, notes, title block
     lx, ly = 244.0, 21.0
@@ -933,7 +1016,7 @@ def BuildSchematic():
           "one COM wire per driver to 0V-S. Driver top: +V, 0V, A+, A-, B+, B-.",
           "F2-1 to F2-8 and F2-12 on 14 AWG copper. Motor shields to PE at the driver end only.",
           "Mega pins are board labels (A0 = D54, A2 = D56, A8 = D62, A9 = D63).",
-          "1 k pull-ups on pin 43 and GPIO 20: they read power contacts.",
+          "1 k pull-ups on pin 43 and GPIO %s: they read power contacts." % Gpio("E-stop sense"),
           "Servo, lid and UV wires cross the hinge: stranded, service loop,",
           "strain relief at both ends."]
     sh.Text(258, 165.0, dn[0], size=2.0, weight="bold")
@@ -1367,7 +1450,7 @@ def GroundBar(kind):
 
 SsrNames = ["SSR-UV", "SSR-valve", "tower R", "tower A", "tower G", "buzzer"]
 TowerSsr = ["tower R", "tower A", "tower G", "buzzer"]
-PiTowerGpio = ["5", "6", "13", "26"]
+PiTowerGpio = [Gpio(u) for u in ("status tower red", "status tower amber", "status tower green", "buzzer")]
 
 
 def SlotWires():
@@ -1944,6 +2027,12 @@ FuseUse = {"FB2": ["X", "Y1", "Y2", "Z", "A", "B", "C", "ODrive", "servo", "UV",
                    "spare"]}
 FuseAmps = {"FB2": ["5", "5", "5", "5", "5", "5", "5", "10", "3", "2", "2", "5"],
             "FB1": ["", "3", "3", "3", "3", "", "", "", "", "", "", ""]}
+# Spare fuse slots granted to another subsystem, not drawn yet: {(module, slot): (use, lead, issue)}. Each
+# must be a "spare" in FuseUse (InterfaceChecks()). FB1 stays live through the E-stop (K2 drops only FB2).
+ReservedFuses = {("FB1", 1): ("library beam supply, 24 V: NPN open-collector beams", "mask library", "#275")}
+# F3, the 3-pole trunk fuse holder (issue #205): (pole, amps, from, to), as sheet 1 and sheet 2C draw it.
+F3Poles = [("F3-1", "25", "PSU V+", "K2, then FB2 (cut by the E-stop)"), ("F3-2", "10", "PSU V+", "FB1 (always on)"),
+           ("F3-3", "", "", "spare")]
 
 
 def WireNotes(deck):
@@ -2052,8 +2141,9 @@ NameParts = [
         ("0V-S2", "second 0V-S group: SSR input returns, S5 return", "logic rail"),
         ("SSR-UV", "DC solid-state relay: Mega pin 4 switches the UV array", "SSR rail"),
         ("SSR-valve", "DC solid-state relay: Mega pin 42 switches the argon valve", "SSR rail"),
-        ("tower R A G", "DC SSRs: Pi GPIO 5, 6, 13 switch the red, amber, green lamps", "SSR rail"),
-        ("buzzer", "DC SSR: Pi GPIO 26 switches the tower's buzzer", "SSR rail"),
+        ("tower R A G", "DC SSRs: Pi GPIO %s switch the red, amber, green lamps" % ", ".join(PiTowerGpio[:3]),
+         "SSR rail"),
+        ("buzzer", "DC SSR: Pi GPIO %s switches the tower's buzzer" % Gpio("buzzer"), "SSR rail"),
         ("X ... C", "TB6600 drivers: X, Y1, Y2 (follows Y), Z, A (filter feed), B (syringe height), "
                     "C (syringe)", "drivers rail"),
         ("U", "TB6600 driver of the mask library elevator (U axis, issue #264), on F2-12", "drivers rail"),
@@ -2063,12 +2153,14 @@ NameParts = [
     ]),
     ("Outside the box (sheet 1)", [
         ("S1, H1", "panel knob that switches K1 on; H1 its lamp, lit while K1 is in", "operator panel"),
-        ("S2", "E-stop mushroom: NC1 drops K2, NC2 tells the Pi (GPIO 20)", "operator panel"),
+        ("S2", "E-stop mushroom: NC1 drops K2, NC2 tells the Pi (GPIO %s)" % Gpio("E-stop sense"), "operator panel"),
         ("S3", "Reset push button (NO): pulls K2 in after an E-stop", "operator panel"),
         ("S4", "lid switch in series with the UV array: closed = lid shut", "lid"),
         ("S5", "lid switch to Mega pin 39 (UV_LID_INTERLOCK, off for now)", "lid"),
-        ("S6", "Start / Resume push button (NO, green): Pi GPIO 16, Run All or resume a hold", "operator panel"),
-        ("S7", "Stop push button (NO, red): Pi GPIO 25, M410 and a soft stop of the run", "operator panel"),
+        ("S6", "Start / Resume push button (NO, green): Pi GPIO %s, Run All or resume a hold" % Gpio("S6"),
+         "operator panel"),
+        ("S7", "Stop push button (NO, red): Pi GPIO %s, M410 and a soft stop of the run" % Gpio("S7"),
+         "operator panel"),
         ("D1", "1N4007 across the argon valve's coil, band to +", "at the valve"),
         ("Pi", "Raspberry Pi 5 with the touch screen, runs rmr_bridge.py", "operator panel"),
         ("screen", "10.1 in touch screen: HDMI and USB from the Pi, 12 V from the DC-DC", "operator panel"),
@@ -2512,15 +2604,15 @@ OpWiring = [
     ("H1 lamp, in S1", "110 V", "X1 2 and X1 3 (N)", "110 V door cable"),
     ("panel PE", "", "PE 3", "110 V door cable"),
     ("S2 E-stop", "NC1", "X2 1 (+24 V), X2 2 (node X)", "E-stop loop (LL, slot 3)"),
-    ("S2 E-stop", "NC2", "Pi GPIO 20 and GND, 1 k to 3V3", "at the panel"),
+    ("S2 E-stop", "NC2", "Pi GPIO %s and GND, 1 k to 3V3" % Gpio("E-stop sense"), "at the panel"),
     ("S3 Reset", "NO", "X2 2 (node X) to X2 3 (node Y)", "E-stop loop (LL, slot 3)"),
-    ("S6 Start", "NO", "Pi GPIO 16 and GND", "at the panel"),
-    ("S7 Stop", "NO", "Pi GPIO 25 and GND", "at the panel"),
+    ("S6 Start", "NO", "Pi GPIO %s and GND" % Gpio("S6"), "at the panel"),
+    ("S7 Stop", "NO", "Pi GPIO %s and GND" % Gpio("S7"), "at the panel"),
     ("touch screen", "HDMI, USB", "Pi 5", "at the panel"),
     ("touch screen", "DC-12V jack", "12 V DC-DC (F1-3)", "12 V pigtail (LL)"),
     ("Pi 5", "5 V in", "5 V PSU (F1-2)", "5 V feed (LL)"),
     ("Pi 5", "USB", "Mega", "USB cable (UF)"),
-    ("Pi 5", "GPIO 5, 6, 13, 26", "tower SSRs (GND to their inputs -)", "tower inputs (UF)"),
+    ("Pi 5", "GPIO %s" % ", ".join(PiTowerGpio), "tower SSRs (GND to their inputs -)", "tower inputs (UF)"),
 ]
 OpDefs = """<defs>
 <linearGradient id="opHousing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4E4E4"/><stop offset="1" stop-color="#B8B8B8"/></linearGradient>
@@ -6862,6 +6954,473 @@ def BomCsv():
           "DDR-30G-5); shipping and tax extra" % (BomDate, ToolDate, WireDate, Dc12Date, DdrDate))
     return out.getvalue()
 
+# ---------------------------------------------------------------- the interface table (issue #276)
+
+# docs/wiring/interface.md: what the box offers the rest of the machine, written from the constants above so
+# it cannot drift from the sheets. Box coordinates: x front (operator) to back, 0 to BoxD; y left to right,
+# 0 to BoxW; z up, 0 at the base plate's underside, the feet below it. A point on a wall is given on the
+# frame's face behind its panel (the panel's inner face); the panel lies PanelThick() further out.
+InterfaceFile = "interface.md"
+# Every cable that leaves the box ends in an inline connector on a pigtail about this long, box side, so the
+# box lifts out by unplugging (ADR-0029). GX16-5 for motor cables, pin 5 the shield drain (control box lead,
+# 2026-11-28: a GX16-4 has no contact for it); GX12 for field and sensor cables, a spare pin as the drain of
+# a shielded one.
+PigtailL = 300.0
+ConnectorOf = {
+    "motor": "GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box",
+    "field": "GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin "
+             "carries the drain of a shielded cable",
+    "loop": "GX12 inline pair, keyed apart from the others; unplugged, it opens S2 NC1's loop and K2 drops, "
+            "as on an E-stop press",
+    "power": "inline pair, type open: rate its contacts for the fuse it hangs on",
+    "usb": "none: the USB cable unplugs at its far end and is pushed back through the grommet",
+    "plug": "the DC-DC's own plug pigtail, unchanged",
+    "pe": "a bolted ring lug for now; a connector with a PE contact that mates first and breaks last later",
+    "mains": "unchanged, no pigtail",
+}
+# What leaves at each entry, as sheet 2 draws it (ExitNotes), with the connector class of each cable.
+OdriveFuse = "F2-%d" % (FuseUse["FB2"].index("ODrive") + 1)
+EntryCables = {
+    "UL": [("X4: the endstops, a pair each", "field"), ("X5: the servos", "field"),
+           ("X6: the lid (S4 and the UV array, S5) and the argon valve", "field")],
+    "ULM": [("%s motor" % ax, "motor") for ax in DriveAxes if ax != ShieldUrAxis]
+           + [("gantry PE trunk", "pe")],
+    "UF": [("Mega USB, to the bench laptop or the Pi", "usb"), ("J11, the ODrive UART, to the spin coater base", "field"),
+           ("Pi GPIO, to the tower SSRs", "field")],
+    "UR": [("X7: the status tower", "field"), ("%s motor" % ShieldUrAxis, "motor")],
+    "LL": [("ODrive 24 V feed, %s and 0V-P 2" % OdriveFuse, "power"), ("Pi 5 V feed, the 5 V supply", "power"),
+           ("screen 12 V, the DC-DC's plug pigtail", "plug"), ("E-stop loop, from X2", "loop")],
+    "gland": [("110 VAC panel cable: X1 1-3 and PE", "mains")],
+    "inlet": [("mains: L, N, PE", "mains")],
+}
+# Issue #277 moves these entries after #276 merges (the storage strip on the box's left is full).
+Entry277 = {"UL": "keeps only the strip's field cables (the library beams), on pluggable terminal blocks inside",
+            "ULM": "keeps only the strip motors (U and the I/A worm stage)",
+            "UR": "takes the gantry and syringe block motor cables X, Y1, Y2, Z, B, C",
+            "UF": "keeps Mega USB and Pi GPIO; J11 moves to LB",
+            "LL": "replaced by LF, lower front: Pi 5 V, screen 12 V, E-stop loop"}
+New277 = [("UB", "upper back, outside the mains zone",
+           "gantry, syringe block and spin coater field cables, the head camera's USB extension pigtail (#240), the sensor "
+           "hub's cables (#234), the status tower"),
+          ("LB", "lower back, outside the mains zone", "ODrive 24 V and J11, to the spin coater"),
+          ("LF", "lower front", "Pi 5 V, screen 12 V, E-stop loop, to the operator panel")]
+# The sensor hub (#234, ADR-0027): a provisional slot on the logic rail, extended past its end; the carrier
+# takes at most SensorHubAlong of rail. Its USB leaves by UF. Not drawn yet (a later issue draws the block).
+SensorHubX = (252.0, 300.0)
+SensorHubAlong = 45.0
+# The storage strip left of the box was taken as 18 1/16 in between the inner front and back walls (owner's
+# measurement of the area for the box and the feeder, 2026-11-16); the box needs its own depth plus both lower
+# panels between the lower gantry members' inner faces. InterfaceOpen() reports the difference.
+StripDepth = (18 + 1 / 16) * 25.4
+MarlinAxisOf = {"X": "X", "Y1": "Y", "Y2": "Y2", "Z": "Z", "A": "I", "B": "J", "C": "K", "U": "U"}
+AxisRole = {"X": "gantry X", "Y1": "gantry Y, first motor", "Y2": "gantry Y, second motor", "Z": "gantry Z",
+            "A": "filter feed, the C column's lift", "B": "syringe height", "C": "syringe plunger",
+            "U": "mask library elevator"}
+
+
+def Exact(v):
+    """v to 4 decimals, trailing zeros dropped: a sheet thickness as bought (3.175, 1.5875)."""
+    s = ("%.4f" % v).rstrip("0").rstrip(".")
+    return s if s != "-0" else "0"
+
+
+def PanelThick(panel):
+    """The panel's thickness: the lower back is aluminum, the rest acrylic."""
+    return BasePlateT if PanelSpec(panel)[4] == "aluminum" else PanelT
+
+
+def BoxPoint(panel, u, v):
+    """(x, y, z) in box coordinates of a panel's point (u, v), on the frame's face behind the panel."""
+    wall, z0 = PanelWall[panel]
+    if wall == "top":
+        return (u, v, BoxH)
+    z = z0 + v
+    return {"left": (u, 0.0, z), "right": (u, BoxW, z), "front": (0.0, u, z), "back": (BoxD, u, z)}[wall]
+
+
+def BoxNeedsX():
+    """What the box needs front to back between the lower gantry members' inner faces: both lower panels and
+    the frame."""
+    return PanelThick(LowerPanelOf("front")) + BoxD + PanelThick(LowerPanelOf("back"))
+
+
+def LidLimit():
+    """How far an item may stand over the top panel's M5 heads and stay on the lid through a lift-out: the
+    room at the nominal lift less LiftMargin, rounded down to 0.1 mm, so the lift keeps LiftMargin at the feet
+    and at the front middle member (control box lead, 2026-11-28)."""
+    return math.floor((GantryChecks()["forward"] - LiftMargin) * 10 + 1e-6) / 10
+
+
+def MmDown(v):
+    """v rounded down to 0.1 mm, for a limit."""
+    return Mm(math.floor(v * 10 + 1e-6) / 10)
+
+
+def MegaLabel(d):
+    """The board label of digital pin d (A0 = D54)."""
+    return "A%d" % (d - 54) if d >= 54 else str(d)
+
+
+def MegaD(label):
+    return 54 + int(label[1:]) if label.startswith("A") else int(label)
+
+
+def DrawnPins():
+    """[(label, what)] of every Mega pin the sheets draw, named as tools/check_wiring_pins.py names them."""
+    out = []
+    for ax, labels in DriverPins.items():
+        out += [(lab, "%s %s" % (ax, kind)) for kind, lab in zip(("STEP", "DIR", "ENABLE"), labels)]
+    out += [(lab, "%s endstop" % ax) for ax, lab in EndstopPins]
+    out += [(lab, what) for what, lab in OtherPins.items()]
+    return out
+
+
+def HubConflicts():
+    """[(what, x0, x1)]: the upper deck solids the sensor hub's slot overlaps, the slot taken as the logic
+    rail's band from SensorHubX[0] to SensorHubX[1]."""
+    solids = [s for s in DeckSolids() if s["deck"] == "upper"]
+    rail = [s for s in solids if s["kind"] == "rail" and s["block"] == "LOGIC"][0]
+    y0, y1 = rail["box"][1], rail["box"][3]
+    out = []
+    for s in solids:
+        if s["block"] == "LOGIC":
+            continue
+        a0, b0, a1, b1 = s["box"]
+        if a0 < SensorHubX[1] and a1 > SensorHubX[0] and b0 < y1 and b1 > y0:
+            out.append(((s["label"] or s["key"] or s["kind"]), max(a0, SensorHubX[0]), min(a1, SensorHubX[1])))
+    return out
+
+
+def InterfaceChecks():
+    """Raise unless the interface table agrees with the drawings: each grommet's (u, v) is a GrommetHole in
+    PanelGeom() and a circle of that size in the nested panel DXF; its box (x, y) is the sheets' plan
+    position (StudyExits(), which sheet 2's exits and sheet 3's plans share); on the front and back, its
+    box (y, z) is sheet 5's flange centre (FaceProtrusions()); it sits inside its panel's window. Each
+    entry's cable list covers every entry and every motor once; each reserved fuse is a spare; the
+    reserved pins are board labels, used once. Returns the number of grommets checked."""
+    exits, dxf = StudyExits(), {}
+    for name, text in PanelDxfFiles().items():
+        dxf[name] = [c for c in ReadDxf(text)[1] if c[0] == "circle"]
+    keys = [k for _, _, _, k in CableEntries]
+    n = 0
+    for (panel, u, v, _), key in zip(GrommetAt(), keys):
+        if (u, v, GrommetHole) not in PanelGeom(panel)[1]:
+            raise ValueError("%s: no %s hole at (%s, %s) in PanelGeom()" % (key, Mm(GrommetHole), Fmt(u), Fmt(v)))
+        x, y, z = BoxPoint(panel, u, v)
+        ex = exits[key]
+        if abs(ex[0] - x) > 1e-6 or abs(ex[1] - y) > 1e-6 or ex[2] != ("upper" if z > UpPlate0 else "lower"):
+            raise ValueError("%s: box (%s, %s, %s) against the plans' %s" % (key, Fmt(x), Fmt(y), Fmt(z), ex))
+        wall, z0 = PanelWall[panel]
+        w0, w1, w2, w3 = PanelWindow(panel)
+        if not (w0 < u < w2 and w1 < v < w3):
+            raise ValueError("%s: (%s, %s) outside its panel's window" % (key, Fmt(u), Fmt(v)))
+        if wall in ("front", "back"):
+            r = GrommetFlange / 2
+            hits = [p for p in FaceProtrusions(wall) if p[0].startswith("grommet flange")
+                    and abs((p[1] + p[2]) / 2 - y) < 1e-6 and abs((p[3] + p[4]) / 2 - z) < 1e-6
+                    and abs(p[2] - p[1] - 2 * r) < 1e-6]
+            if len(hits) != 1:
+                raise ValueError("%s: sheet 5 has no flange centred at y %s, z %s" % (key, Fmt(y), Fmt(z)))
+        found = 0
+        for sheet, parts in NestPlan().items():
+            for name, px, py, pw, ph in parts:
+                if name != panel:
+                    continue
+                cx, cy = NestXform(name, px, py, pw, ph)(u, v)
+                file = "panels_%s.dxf" % sheet.replace(" ", "_")
+                found += sum(1 for c in dxf.get(file, []) if abs(c[1] - cx) < 1e-3 and abs(c[2] - cy) < 1e-3
+                             and abs(c[3] - GrommetHole / 2) < 1e-3)
+        if found != 1:
+            raise ValueError("%s: %d grommet circles in the panel DXFs, 1 wanted" % (key, found))
+        n += 1
+    if sorted(EntryCables) != sorted(keys + ["gland", "inlet"]):
+        raise ValueError("EntryCables covers %s, the entries are %s" % (sorted(EntryCables), sorted(keys)))
+    motors = sorted(c.split()[0] for cs in EntryCables.values() for c, k in cs if k == "motor")
+    if motors != sorted(DriveAxes):
+        raise ValueError("motor cables at the entries: %s, drivers: %s" % (motors, sorted(DriveAxes)))
+    if any(k not in ConnectorOf for cs in EntryCables.values() for _, k in cs):
+        raise ValueError("a cable class without a connector")
+    for (fb, slot), _ in ReservedFuses.items():
+        if FuseUse[fb][slot - 1] != "spare":
+            raise ValueError("F%s-%d is reserved but drawn as %s" % (fb[2], slot, FuseUse[fb][slot - 1]))
+    g = GantryChecks()
+    z = {(w, m): z0 for w, m, z0 in GantryMembers}
+    if LidLimit() < 0 or g["lift"] + g["box top"] + LidLimit() > z[("front", "middle")] - LiftMargin + 1e-6:
+        raise ValueError("the lid limit %s does not keep %s mm under the front middle member at the nominal lift"
+                         % (Mm(LidLimit()), Mm(LiftMargin)))
+    labels = [p for p, _, _, _, _, _, _ in ReservedPins]
+    for p in labels:
+        if not (p.isdigit() and int(p) < 54 or p.startswith("A") and p[1:].isdigit() and int(p[1:]) < 16):
+            raise ValueError("reserved pin %s is not a board label" % p)
+    if len(set(labels)) != len(labels):
+        raise ValueError("a pin is reserved twice: %s" % labels)
+    return n
+
+
+def InterfaceOpen():
+    """What the interface still waits on, computed: listed in interface.md."""
+    out = []
+    need = BoxNeedsX()
+    out.append("Front to back, the box needs %s mm between the lower gantry members' inner faces (front panel "
+               "%s, frame %s, aluminum back panel %s); the storage strip was taken as %s mm (18 1/16 in) between "
+               "the inner front and back walls, %s mm less. One of the two is wrong, or the walls are not the "
+               "members: measure at the box." % (Exact(need), Exact(PanelThick(LowerPanelOf("front"))), Fmt(BoxD),
+                                                  Exact(PanelThick(LowerPanelOf("back"))), Exact(StripDepth),
+                                                  Exact(need - StripDepth)))
+    hub = HubConflicts()
+    if hub:
+        out.append("Sensor hub slot: as drawn on main the logic rail ends at x %s, and the slot (x %s to %s) "
+                   "overlaps %s. The slot stays provisional until the layout moves them or the hub moves."
+                   % (Mm(UpperRails()["logic"]["a1"]), Mm(SensorHubX[0]), Mm(SensorHubX[1]),
+                      "; ".join("%s at x %s to %s" % (w, Mm(a), Mm(b)) for w, a, b in hub)))
+    out.append("UR's motor once U moves to ULM (ADR-0022, amended): one gantry motor on the machine's right, "
+               "the owner's choice, until #277 sends all six gantry and syringe block motor cables out by UR.")
+    out.append("The owner confirms GX16-5 for the motor cables before ordering: the owner chose GX16-4, which has "
+               "no contact for the shield drain.")
+    out.append("For the connectors issue: the power feeds at LL (%s) and the gantry PE trunk at ULM, which stays "
+               "a bolted ring lug until a connector with a PE contact that mates first and breaks last is chosen."
+               % ConnectorOf["power"])
+    return out
+
+
+def InterfaceMd():
+    """docs/wiring/interface.md."""
+    InterfaceChecks()
+    g = GantryChecks()
+    z = {(w, n): z0 for w, n, z0 in GantryMembers}
+    midZ = z[("front", "middle")]
+    L = []
+    A = L.append
+    A("# Control box interface")
+    A("")
+    A("Generated by `tools/draw_wiring.py` (`InterfaceMd()`) from the constants that draw the sheets; do not "
+      "edit by hand. Issue #276, ADR-0029. Pin and fuse reservations go through the control box lead.")
+    A("")
+    A("## Coordinates")
+    A("")
+    A("- Box x runs from the front (operator side) to the back, 0 to %s. Box y runs from left to right, 0 to %s. "
+      "Box z runs up, 0 at the base plate's underside; the rubber feet stand %s below it." % (Fmt(BoxD), Fmt(BoxW),
+                                                                                          Exact(FootH)))
+    A("- The frame is %s x %s x %s (x, y, z), 2020 with a %s mm slot. A point on a wall is on the frame's face "
+      "behind the panel; the panel lies outside it: %s acrylic, the lower back %s aluminum."
+      % (Fmt(BoxD), Fmt(BoxW), Fmt(BoxH), Mm(SlotOpen), Exact(PanelT), Exact(BasePlateT)))
+    A("- A wall panel's (u, v): v up from its bottom edge; u along x on the side walls (front edge at u = 0), "
+      "along y on the front and back walls (left edge at u = 0). On the top, u = x and v = y.")
+    A("- Front to back datum: the lower front panel rests against the front lower gantry member, so that "
+      "member's inner face is at x = -%s." % Exact(PanelThick(LowerPanelOf("front"))))
+    A("")
+    A("## Envelope and lift-out (ADR-0015)")
+    A("")
+    A("| What | Value |")
+    A("|---|---|")
+    A("| Frame | x 0 to %s, y 0 to %s, z 0 to %s |" % (Fmt(BoxD), Fmt(BoxW), Fmt(BoxH)))
+    A("| Over the panels | x -%s to %s, y -%s to %s; panel screw heads stand %s proud |"
+      % (Exact(PanelT), Exact(BoxD + max(PanelThick(p) for p, (w, _) in PanelWall.items() if w == "back")),
+         Exact(PanelT), Exact(BoxW + PanelT), Fmt(HeadM5H)))
+    A("| Top panel | z %s to %s; its M5 heads to z %s |" % (Fmt(BoxH), Exact(BoxH + PanelT), Exact(g["box top"])))
+    A("| Front middle gantry member, underside | z %s |" % Fmt(midZ))
+    A("| Lift to come out | %s nominal: the feet %s over a lower member's top face. At %s the feet just clear "
+      "it; at %s the heads touch the front middle member |"
+      % (Exact(g["lift"]), Mm(LiftMargin), Exact(g["lift band"][0]), Exact(g["lift band"][1])))
+    A("| Room over the top panel's heads, lifted %s, under the front middle member | %s |"
+      % (Exact(g["lift"]), Exact(g["forward"])))
+    A("| Room under the back center member at that lift (reported, not used) | %s |" % Fmt(g["back exit"]))
+    A("| Between the lower gantry members' inner faces | the box needs %s; the storage strip was taken as %s; "
+      "open, for the owner to measure |" % (Exact(BoxNeedsX()), Exact(StripDepth)))
+    A("")
+    A("**Lid rule.** Anything that stands more than %s mm over the top panel's M5 heads (above z %s) comes off "
+      "the lid without tools before a lift-out; the towers' knurled thumb screws come off with the towers. Nothing "
+      "on the lid covers a driver vent in the top panel. The limit keeps %s mm at both ends of the nominal %s "
+      "lift: the feet clear a lower member by %s, and an item %s mm tall passes the front middle member with %s. "
+      "Without that margin, an item would touch the member at %s over the heads."
+      % (Mm(LidLimit()), MmDown(g["box top"] + LidLimit()), Mm(LiftMargin), Exact(g["lift"]), Mm(LiftMargin),
+         Mm(LidLimit()), Exact(round(g["forward"] - LidLimit(), 4)), Exact(g["forward"])))
+    A("")
+    A("Lift-out (sheet 5): unplug the mains cord first. Free the 110 VAC panel cable at the operator panel "
+      "(S1, H1): it is wired to X1 inside, through the M20 gland, with no connector. Unplug every inline pair, push "
+      "the box-side pigtails back through their grommets, unplug the Mega USB at its far end, and free the gantry PE "
+      "trunk at the gantry bar. Take the lid's removable parts off and the 4 member-side bracket screws out; lift "
+      "%s and slide forward under the front middle member. The lid's hard points for the prep towers are a later "
+      "issue." % Exact(g["lift"]))
+    A("")
+    A("## Cable entries")
+    A("")
+    A("Each grommet is a %s mm hole halfway up its panel's window (flange %s across). x, y, z are the hole's "
+      "centre on the frame's face." % (Mm(GrommetHole), Mm(GrommetFlange)))
+    A("")
+    A("| Entry | Wall | u | v | x | y | z | Hole | Carries | #277 |")
+    A("|---|---|---|---|---|---|---|---|---|---|")
+    for (panel, u, v, cables), key in zip(GrommetAt(), [k for _, _, _, k in CableEntries]):
+        x, y, zz = BoxPoint(panel, u, v)
+        A("| %s | %s | %s | %s | %s | %s | %s | %s %s | %s | %s |"
+          % (key, panel.split(":")[0].lower(), Fmt(u), Fmt(v), Fmt(x), Fmt(y), Fmt(zz), Dia, Mm(GrommetHole),
+             cables, Entry277.get(key, "")))
+    _, w1, _, w3 = PanelWindow(BackPanel)
+    gv = (w1 + w3) / 2
+    x, y, zz = BoxPoint(BackPanel, DoorGland[0], gv)
+    A("| gland | lower back | %s | %s | %s | %s | %s | %s %s, M20 x 1.5 | the 110 VAC panel cable (ADR-0013) | |"
+      % (Fmt(DoorGland[0]), Fmt(gv), Fmt(x), Fmt(y), Fmt(zz), Dia, Mm(DoorGland[1])))
+    inlet = MainsCuts["IEC inlet with switch"]
+    if inlet is None:
+        A("| inlet | lower back | %s | not set | %s | %s | not set | cut-out not set (`MainsCuts`) | mains L, N, PE; "
+          "its switch is Q0 if 2-pole | |" % (Fmt(InletU), Fmt(BoxD), Fmt(InletU)))
+    else:
+        (uc, vc), _, _ = inlet
+        x, y, zz = BoxPoint(BackPanel, uc, vc)
+        A("| inlet | lower back | %s | %s | %s | %s | %s | as `MainsCuts` | mains L, N, PE | |"
+          % (Fmt(uc), Fmt(vc), Fmt(x), Fmt(y), Fmt(zz)))
+    if Q0Cut is None:
+        A("| Q0 | lower back | | | | | | none while the inlet's switch is 2-pole; else `Q0Cut`, not set | the main "
+          "switch | |")
+    else:
+        (uc, vc), _, _ = Q0Cut
+        x, y, zz = BoxPoint(BackPanel, uc, vc)
+        A("| Q0 | lower back | %s | %s | %s | %s | %s | as `Q0Cut` | the main switch | |"
+          % (Fmt(uc), Fmt(vc), Fmt(x), Fmt(y), Fmt(zz)))
+    A("")
+    A("New entries in #277, positions set by its layout: %s."
+      % "; ".join("%s (%s): %s" % (k, w, what) for k, w, what in New277))
+    A("")
+    A("## Connectors at the entries (ADR-0029)")
+    A("")
+    A("Every cable that leaves the box ends in an inline connector on a pigtail of about %s mm, box side: GX16-5 "
+      "for motor cables, pin 5 the shield drain (the owner confirms it before ordering), and GX12 for field and "
+      "sensor cables, a spare pin as the drain of a shielded one. No connector is mounted in a panel. The mains inlet "
+      "and the 110 VAC panel cable are unchanged. One pair per cable. Pairs that carry 24 V (the X6 lid and "
+      "valve feeds, the E-stop loop) and pairs that land on Mega pins (X4's endstops, X5's servos) are keyed "
+      "apart or have different pin counts, so no wrong mate puts 24 V on a Mega pin." % Mm(PigtailL))
+    A("")
+    A("| Entry | Cable | Connector |")
+    A("|---|---|---|")
+    for key in [k for _, _, _, k in CableEntries] + ["gland", "inlet"]:
+        for cable, kind in EntryCables[key]:
+            A("| %s | %s | %s |" % (key, cable, ConnectorOf[kind]))
+    A("")
+    A("ADR-0022, amended: U's motor cable takes the back run to ULM, and UR serves the gantry motor on the "
+      "machine's right (which one is open). The sheets still route %s by UR until #277 moves the entries."
+      % ShieldUrAxis)
+    A("")
+    A("## Driver slots (ADR-0022)")
+    A("")
+    rails = {s["block"]: s for s in DeckSolids() if s["deck"] == "upper" and s["kind"] == "rail"}
+    drv = {s["label"]: s["box"] for s in DeckSolids() if s["deck"] == "upper" and s["key"] == "TB6600"}
+    A("Eight TB6600 on the drivers' rail (x %s to %s at y %s), left edges at x = %s + %s i. Every slot is "
+      "used; there is no ninth: cable slot 1 starts at x %s, past the rail's end."
+      % (Mm(rails["DRV"]["box"][0]), Mm(rails["DRV"]["box"][2]), Fmt((rails["DRV"]["box"][1] + rails["DRV"]["box"][3]) / 2),
+         Fmt(DrvX[0]), Fmt(DrvX[1] - DrvX[0]), Mm(CableSlots[0][0])))
+    A("")
+    A("| Slot | Axis | Marlin axis | Role | x | y | Fuse | PUL, DIR, ENA |")
+    A("|---|---|---|---|---|---|---|---|")
+    for i, ax in enumerate(RowAxes):
+        x0, y0, x1, y1 = drv[ax]
+        f = FuseUse["FB2"].index(ax) + 1
+        A("| %d | %s | %s%s | %s | %s to %s | %s to %s | F2-%d, %s A | %s |"
+          % (i, ax, MarlinAxisOf[ax], ", firmware pending" if ax in PendingAxes else "", AxisRole[ax], Fmt(x0), Fmt(x1),
+             Fmt(y0), Fmt(y1), f, FuseAmps["FB2"][f - 1], ", ".join(DriverPins[ax])))
+    A("")
+    A("## Fuse slots")
+    A("")
+    A("FB2 is cut by the E-stop (K2); FB1 stays live through it. Both are 12-way modules.")
+    A("")
+    for fb in ("FB1", "FB2"):
+        A("| %s | Use | Fuse | Reserved |" % fb)
+        A("|---|---|---|---|")
+        for i, use in enumerate(FuseUse[fb]):
+            r = ReservedFuses.get((fb, i + 1))
+            A("| F%s-%d | %s | %s | %s |" % (fb[2], i + 1, use, (FuseAmps[fb][i] + " A") if FuseAmps[fb][i] else "",
+                                            "%s (%s, %s)" % r if r else ""))
+        A("")
+    A("| F3 | From | To | Fuse |")
+    A("|---|---|---|---|")
+    for pole, amps, a, b in F3Poles:
+        A("| %s | %s | %s | %s |" % (pole, a, b, (amps + " A") if amps else ""))
+    A("")
+    A("## Sensor hub slot (#234, ADR-0027), provisional")
+    A("")
+    A("On the logic rail at y %s, extended past its end at x %s: x %s to %s, at most %s mm of rail for the hub "
+      "and its ADC together. USB out by UF; sensor cables in with the field cables. The UV sensor cable's shield "
+      "is drained at the box end only, to a PE terminal at the hub's rail end, never to 0V-S (ADR-0027). Not "
+      "drawn yet."
+      % (Fmt(UpperRails()["logic"]["centre"]), Mm(UpperRails()["logic"]["a1"]), Mm(SensorHubX[0]),
+         Mm(SensorHubX[1]), Mm(SensorHubAlong)))
+    A("")
+    A("## Mega 2560 pins")
+    A("")
+    A("Board labels (A0 = D54). Axes by their drawn names (A = Marlin I, B = J, C = K). \"firmware\" means "
+      "the firmware headers define it (`pins_RAMPS_14_RMR.h` on top of the stock `pins_RAMPS.h`, and "
+      "`Configuration_adv.h` for the relays, the lid switch and the motor-power sense) and "
+      "`tools/check_wiring_pins.py` checked it. Never `analogWrite` %s: Marlin needs their timers."
+      % ", ".join("%s (%s, %s)" % ((k,) + NoAnalogWrite[k]) for k in sorted(NoAnalogWrite, key=int)))
+    A("")
+    A("| Pin | D | Use | Lead | State |")
+    A("|---|---|---|---|---|")
+    drawn = {}
+    for lab, what in DrawnPins():
+        drawn.setdefault(MegaD(lab), []).append(what)
+    res = {}
+    for p, use, lead, iss, state, define, same in ReservedPins:
+        res.setdefault(MegaD(p), []).append((use, lead, iss, state, define, same))
+    wd = {MegaD(p): (use, lead, iss, why) for p, use, lead, iss, why in WithdrawnPins}
+    free, avoid = {MegaD(p): w for p, w in MegaFree}, {MegaD(p): w for p, w in MegaAvoid}
+    for d in range(MegaPins):
+        lab = MegaLabel(d)
+        uses, leads, states = [], [], []
+        if str(d) in MegaSerial0:
+            uses.append(MegaSerial0[str(d)])
+            leads.append("control box")
+            states.append("fixed")
+        for what in drawn.get(d, []):
+            ax = what.split()[0]
+            pending = ax in PendingAxes
+            uses.append("%s (%s)" % (what, AxisRole[ax]) if ax in AxisRole else what)
+            leads.append("control box")
+            states.append("drawn, firmware pending" if pending else "firmware, drawn")
+        for use, lead, iss, state, define, same in res.get(d, []):
+            if same and same in drawn.get(d, []):
+                if use != AxisRole.get(same.split()[0]):
+                    uses[drawn[d].index(same) + (1 if str(d) in MegaSerial0 else 0)] += " = %s" % use
+                leads.append("%s (%s)" % (lead, iss))
+                continue
+            uses.append(use)
+            leads.append("%s (%s)" % (lead, iss))
+            states.append({"reserved": "reserved", "firmware": "firmware, not drawn",
+                           "drawn": "drawn, firmware pending"}[state] + (" (`%s`)" % define if define else ""))
+        if d in wd:
+            use, lead, iss, why = wd[d]
+            uses.append("withdrawn: %s (%s, %s): %s" % (use, lead, iss, why))
+        if d in free:
+            uses.append(free[d])
+            states.append("free")
+        if d in avoid:
+            uses.append(avoid[d])
+            states.append("avoid")
+        if not states:
+            uses.append("not assigned; stock RAMPS uses it only for options that are off; not verified")
+            states.append("unassigned")
+        if lab in NoAnalogWrite:
+            uses.append("no analogWrite (%s, %s)" % NoAnalogWrite[lab])
+        A("| %s | %d | %s | %s | %s |" % (lab, d, "; ".join(uses), ", ".join(dict.fromkeys(leads)),
+                                         ", ".join(dict.fromkeys(states))))
+    A("")
+    A("Mega I2C is not available (20 is K ENABLE, 21 is J STEP), and neither is Serial1 (19 is K DIR). "
+      "Logged sensors go to the sensor hub (ADR-0027).")
+    A("")
+    A("## Pi GPIO (BCM)")
+    A("")
+    A("| GPIO | Use | Wiring | State |")
+    A("|---|---|---|---|")
+    for gp, use, wiring, state in PiGpio:
+        A("| %s | %s | %s | %s |" % (gp, use, wiring, {"drawn": "drawn (sheet 1)",
+                                                        "example": "`rmr_io.example.json` only"}[state]))
+    A("")
+    A("The camera (#240) is a USB device on the Pi, mounted on the gantry head; it uses no GPIO.")
+    A("")
+    A("## Open")
+    A("")
+    for item in InterfaceOpen():
+        A("- %s" % item)
+    return "\n".join(L) + "\n"
+
 
 def Main():
     outDir = sys.argv[1] if len(sys.argv) > 1 else os.path.join("docs", "wiring")
@@ -6917,6 +7476,10 @@ def Main():
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(BomCsv())
     print("wrote", path)
+    path = os.path.join(outDir, InterfaceFile)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(InterfaceMd())
+    print("wrote %s: %d grommets checked against PanelGeom(), the panel DXFs and the sheets" % (path, InterfaceChecks()))
 
 
 if __name__ == "__main__":
