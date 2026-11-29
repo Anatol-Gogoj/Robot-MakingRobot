@@ -30,6 +30,36 @@
 #include "../../MarlinCore.h"  // idle()
 #include <math.h>
 
+// ── Lid gate (issue #192, docs/adr/0017) ──
+// Owner rule: the lid is closed before the spin coater spins above about
+// 120 RPM. M750 refuses a target S above SPINCOATER_LID_MAX_OPEN_RPM unless
+// servo 1 (the lid) was last commanded to LID_CLOSED_MIN_ANGLE or past it.
+// The lid closes at 115 deg and opens at 30 deg; 110 leaves margin below 115
+// without counting any open position as closed.
+//
+// This is a commanded-state check, not a sensor. servo[1].read() returns the
+// angle last written to the lid servo (HAL/shared/servo.cpp, read() maps the
+// stored ticks back to degrees), and that survives the 2 s detach of
+// DEACTIVATE_SERVOS_AFTER_MOVE. After a reset it reads the constructor's
+// DEFAULT_PULSE_WIDTH (1500 us, 93 deg), so the gate refuses until a close
+// command is sent. A lid pushed open by hand while the servo is limp still
+// reads closed; only the pin-39 lid switch (UV_LID_INTERLOCK) closes that gap.
+// Index searches (M752, the boot search, H1's search) are not gated: the
+// owner allows them with the lid open.
+#ifndef SPINCOATER_LID_MAX_OPEN_RPM
+  #define SPINCOATER_LID_MAX_OPEN_RPM 120   // highest target S allowed with the lid not commanded closed
+#endif
+#ifndef LID_CLOSED_MIN_ANGLE
+  #define LID_CLOSED_MIN_ANGLE 110          // deg; servo 1 at or past this counts as commanded closed
+#endif
+
+// The gate needs a lid servo. With fewer than two servos there is no servo 1
+// to read, so the build has no gate (and no lid to close).
+#if HAS_SERVOS && NUM_SERVOS > 1
+  #define SPINCOATER_LID_GATE 1
+  #include "../../module/servo.h"
+#endif
+
 // Telemetry rate limiting
 #define SPIN_TELEM_INTERVAL 200  // ms
 
@@ -186,6 +216,20 @@ void GcodeSuite::M750() {
     SERIAL_ECHOLNPGM("echo:SPIN ERR: All values must be > 0");
     return;
   }
+
+  // ── Lid gate (issue #192): before any boot(), ODrive traffic or motion ──
+  // rpm is the target S, or SPINCOATER_DEFAULT_RPM when S is omitted.
+  #ifdef SPINCOATER_LID_GATE
+    if (rpm > SPINCOATER_LID_MAX_OPEN_RPM) {
+      const int lidDeg = servo[1].read();
+      if (lidDeg < LID_CLOSED_MIN_ANGLE) {
+        SERIAL_ECHOPGM("echo:SPIN ERR: SPIN_LID_OPEN -- lid not commanded closed (servo 1 at ");
+        SERIAL_ECHO(lidDeg);
+        SERIAL_ECHOLNPGM(" deg); send M280 P1 S115 first");
+        return;
+      }
+    }
+  #endif
 
   TERN_(EMERGENCY_PARSER, Spincoater::abortRequested = false);  // RMR: clear any stale abort request
 
