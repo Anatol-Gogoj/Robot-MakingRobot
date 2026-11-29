@@ -103,18 +103,20 @@ The version numbers in groups 6 to 8 come from the shared print list. #263 (the 
 
 ### 10 Dispense
 
+Versions corrected on 2026-11-29 (#313): the first table missed `TipCap_v20261123-A` (`02fb0a0`) and `150mLSyringeAdapter_v20261120-A` (`19d16ad`), which rule 4 counts.
+
 | Now | Proposed | Process source | Refs |
 | --- | --- | --- | --- |
 | `150mLSyringeAdapter_v20260914-A` (.FCStd) | `10-00_Syringe_adapter_150mL_v01.FCStd` | model | none |
-| `..._v20260915-A`, `..._v20260916-A`, `..._v20261123-A` (.FCStd) | `10-00_..._v03`, `v04`, `v05` (0914-B has no FCStd but takes v02) | | build_plunger_wedge.py (0916-A, 1123-A) |
-| `..._v20261123-A_Checks.txt`, `_Sketch.png` | `10-00_Syringe_adapter_150mL_v05_checks.txt`, `_sketch.png` | | generator |
+| `..._v20260915-A`, `..._v20260916-A`, `..._v20261123-A` (.FCStd) | `10-00_..._v03`, `v04`, `v06` (0914-B has no FCStd but takes v02; 1120-A, in history only, takes v05) | | build_plunger_wedge.py (0916-A, 1123-A) |
+| `..._v20261123-A_Checks.txt`, `_Sketch.png` | `10-00_Syringe_adapter_150mL_v06_checks.txt`, `_sketch.png` | | generator |
 | `-CylinderBodyClamp` at 0914-A, 0914-B, 0915-A, 0916-A | `10-01_Barrel_clamp_v01_1pcs_N0.4_PLA` ... `v04_1pcs_N0.4_PLA` | owner, 2026-11-28 | none |
 | `-PlungerClamp` at 0914-A, 0914-B | `10-02_Plunger_clamp_v01_1pcs_N0.4_PLA`, `v02_...` (superseded by 10-03 and 10-04) | owner, 2026-11-28 | none |
-| `..._v20261123-A-WedgeFrame` | `10-03_Plunger_wedge_frame_v01_1pcs_N0.4_PETG` | owner, 2026-11-28 | generator |
-| `..._v20261123-A-WedgeSlider` | `10-04_Plunger_wedge_slider_v01_1pcs_N0.4_PETG` | owner, 2026-11-28 | generator |
-| `Tip Cap/TipCap_v20261124-B` (.FCStd) | `10-10_Tip_cap_v02.FCStd` (A is in history) | model | build_tip_cap.py |
-| `_Assembly`, `_AssemblyOpen`, `_Checks`, `_Sketch` | `10-10_Tip_cap_v02_assembly`, `_assembly_open`, `_checks`, `_sketch` | | generator; `build_head_interface.py:141` cites `TipCap_v20261124-B_Checks.txt` in a note |
-| `-CapArm`, `-CapYoke`, `-HornTube`, `-StopperCup`, `-StrutBody`, `-StrutEye` | `10-11_Cap_arm`, `10-13_Cap_yoke`, `10-14_Horn_tube`, `10-15_Stopper_cup`, `10-16_Strut_body`, `10-17_Strut_eye`, each `_v02_1pcs_N0.4_ASA` | owner, 2026-11-28 (ASA replaces the PETG that `TipCap_v20261124-B_Checks.txt` names; the generator's text changes with the rename) | generator |
+| `..._v20261123-A-WedgeFrame` | `10-03_Plunger_wedge_frame_v02_1pcs_N0.4_PETG` | owner, 2026-11-28 | generator |
+| `..._v20261123-A-WedgeSlider` | `10-04_Plunger_wedge_slider_v02_1pcs_N0.4_PETG` | owner, 2026-11-28 | generator |
+| `Tip Cap/TipCap_v20261124-B` (.FCStd) | `10-10_Tip_cap_v03.FCStd` (1123-A and 1124-A are in history) | model | build_tip_cap.py |
+| `_Assembly`, `_AssemblyOpen`, `_Checks`, `_Sketch` | `10-10_Tip_cap_v03_assembly`, `_assembly_open`, `_checks`, `_sketch` | | generator; `build_head_interface.py:141` cites `TipCap_v20261124-B_Checks.txt` in a note |
+| `-CapArm`, `-CapYoke`, `-HornTube`, `-StopperCup`, `-StrutBody`, `-StrutEye` | `10-11_Cap_arm`, `10-13_Cap_yoke`, `10-14_Horn_tube`, `10-15_Stopper_cup`, `10-16_Strut_body`, `10-17_Strut_eye`, each `_v03_1pcs_N0.4_ASA`, except `10-14_Horn_tube_v02` (first in 1124-A) | owner, 2026-11-28 (ASA replaces the PETG that `TipCap_v20261124-B_Checks.txt` names; the generator's text changes with the rename) | generator |
 | `-CapShim` | removed in B (no file on `main`); 10-12 stays unused | | |
 
 ### 11 Spin coater

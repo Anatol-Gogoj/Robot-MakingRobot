@@ -7,9 +7,9 @@
 # Owner 2026-11-23: the stopper's big end faces the tip; its small end sits in a tapered socket.
 #
 # Run with FreeCAD's console:  freecadcmd tools/build_tip_cap.py
-# Writes CAD/Tip Cap/TipCap_v20261124-B.FCStd, one STEP per printed part (print orientation),
-# _Checks.txt and _Sketch.png, and the whole assembly with its hardware, bracket and the machine's
-# reference parts: _Assembly.step (closed) and _AssemblyOpen.step (open, with the bowl at the dispense
+# Writes CAD/10_dispense/10-10_Tip_cap_v03.FCStd, one STEP per printed part (print orientation, 10-11 to 10-17),
+# _checks.txt and _sketch.png, and the whole assembly with its hardware, bracket and the machine's
+# reference parts: _assembly.step (closed) and _assembly_open.step (open, with the bowl at the dispense
 # pose). Run it in the FreeCAD GUI for the colours and the group tree in the STEP files (a headless run
 # writes them flat and grey); for example: freecad.exe with a macro that runs this file.
 #
@@ -51,8 +51,12 @@ import Part
 V = FreeCAD.Vector
 Here = os.path.dirname(os.path.abspath(__file__))
 Root = os.path.dirname(Here)
-OutDir = os.path.join(Root, "CAD", "Tip Cap")
-Stem = "TipCap_v20261124-B"
+OutDir = os.path.join(Root, "CAD", "10_dispense")
+Stem = "10-10_Tip_cap_v03"
+# print file per part: ID_Part_vNN_Npcs_process (issue 271 naming convention, group 10; 10-12 was the CapShim)
+PrintNames = {"CapArm": "10-11_Cap_arm_v03_1pcs_N0.4_ASA", "CapYoke": "10-13_Cap_yoke_v03_1pcs_N0.4_ASA",
+              "HornTube": "10-14_Horn_tube_v02_1pcs_N0.4_ASA", "StopperCup": "10-15_Stopper_cup_v03_1pcs_N0.4_ASA",
+              "StrutBody": "10-16_Strut_body_v03_1pcs_N0.4_ASA", "StrutEye": "10-17_Strut_eye_v03_1pcs_N0.4_ASA"}
 
 P = dict(
     # Syringe, measured by the owner with calipers (2026-11-24): the catheter tip is 6.60 OD at its end and 10.15
@@ -1222,7 +1226,7 @@ def Checks(parts):
         out.append("  %-10s bed %5.0f mm2, overhang %4.0f mm2 (steeper than 45 deg)%s" % (nm, ba, oh, Flag(ok)))
     out.append("  CapArm: +y face down, hub up. StopperCup: mouth up. CapYoke: upside down on its bridge and plate top,")
     out.append("    with a brim. StrutEye and StrutBody: standing on their spring seats, with a brim (small beds). HornTube:")
-    out.append("    standing on its horn end, with a brim. PETG.")
+    out.append("    standing on its horn end, with a brim. ASA.")
     out.append("")
     out.append("Parts and hardware (every pin is a dowel pin from the owner's 1.5 to 6 mm pin kit; no sleeves or bushings)")
     out.append("  stopper: size 00 solid silicone, the PUL FACTORY pack (any size 00; re-run with its sizes)")
@@ -1622,18 +1626,18 @@ def Main():
     bad += bad2
     print("\n".join(checks))
     os.makedirs(OutDir, exist_ok=True)
-    open(os.path.join(OutDir, Stem + "_Checks.txt"), "w", encoding="ascii", newline="\n").write(
+    open(os.path.join(OutDir, Stem + "_checks.txt"), "w", encoding="ascii", newline="\n").write(
         "\n".join(checks) + "\n\n%d check(s) failed\n" % bad)
-    Draw(parts, checks, os.path.join(OutDir, Stem + "_Sketch.png"))
+    Draw(parts, checks, os.path.join(OutDir, Stem + "_sketch.png"))
     for name, shp in parts.items():
-        PrintPose(name, shp).exportStep(os.path.join(OutDir, "%s-%s.step" % (Stem, name)))
+        PrintPose(name, shp).exportStep(os.path.join(OutDir, PrintNames[name] + ".step"))
     doc = FreeCAD.newDocument("TipCap")
     rc, oc = BuildAssembly(doc, "Tip cap closed", closed)
     ro, oo = BuildAssembly(doc, "Tip cap open at the dispense pose", opened, visible=False, suffix="_open")
     doc.recompute()
     doc.saveAs(os.path.join(OutDir, Stem + ".FCStd"))
-    ExportAssembly(rc, oc, os.path.join(OutDir, Stem + "_Assembly.step"))
-    ExportAssembly(ro, oo, os.path.join(OutDir, Stem + "_AssemblyOpen.step"))
+    ExportAssembly(rc, oc, os.path.join(OutDir, Stem + "_assembly.step"))
+    ExportAssembly(ro, oo, os.path.join(OutDir, Stem + "_assembly_open.step"))
     if not FreeCAD.GuiUp:
         FreeCAD.closeDocument(doc.Name)
     print("\n%d check(s) failed; wrote %s" % (bad, OutDir))
