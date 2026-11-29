@@ -71,7 +71,7 @@ Homing order (`G28`, via patched `G28.cpp`): **lid open (servo 1 → 30°) → Z
 
 `NUM_SERVOS 2`, `DEACTIVATE_SERVOS_AFTER_MOVE` enabled with 2-second hold (`SERVO_DELAY { 2000, 2000 }`) to prevent PWM jitter. Servo goes limp 2 s after each `M280` — gripper must be mechanically self-holding.
 
-**Servo timer:** on the Mega 2560 Marlin's servo ISR runs on **Timer4** (`HAL/AVR/ServoTimers.h`: `_useTimer4`; Timer3 is added only above 12 servos). The ISR drives each servo pin with `digitalWrite`, so a servo works on any pad, pin 44 included. Never `analogWrite` pins 6, 7 or 8 (OC4A, OC4B, OC4C): that reprograms Timer4 under the servo ISR. The same holds for pin 4 (OC0B, Timer0 runs `millis()`) and pin 11 (OC1A, Timer1 runs the stepper ISR).
+**Servo timer:** on the Mega 2560 Marlin's servo ISR runs on **Timer4** (`HAL/AVR/ServoTimers.h`: `_useTimer4`; Timer3 is added only above 12 servos). The ISR drives each servo pin with `digitalWrite`, so a servo works on any pad, pin 44 included. Never `analogWrite` pins 6, 7 or 8 (OC4A, OC4B, OC4C): that reprograms Timer4 under the servo ISR. The same holds for pins 4 and 13 (OC0B, OC0A: Timer0 runs `millis()` and the temperature ISR (compare A), which runs with no heaters too, `HAL/AVR/timers.h`) and pin 11 (OC1A, Timer1 runs the stepper ISR). Pin 13 is K STEP and sees only `digitalWrite`, but an `M42 P13 S2` to `S254` would be an `analogWrite`.
 
 **T parameter (timed ramp):** `M280 Px S<angle> T<ms>` performs a linear interpolation from the current angle to the target over T milliseconds (plus 250ms settle). Available on all servos (POLARGRAPH gate removed). When T=0 or omitted, falls through to normal `move()` with full SERVO_DELAY. Default lid ramp in the HTML UIs is 800ms.
 
@@ -85,7 +85,7 @@ Both modules share a dedicated 3.3 V buck converter rail (grounded to the Mega).
 
 | Function    | Pin | AVR Port | Timer Unit | Command (ON)    | Command (OFF)   | Notes |
 |-------------|-----|----------|------------|-----------------|-----------------|-------|
-| UV lamp     | 4   | PG5      | OC0B (Timer0) | `M42 P4 S1`  | `M42 P4 S0`  | RAMPS SERVO3 slot. Only safe with the M42.cpp patch because OC0B shares Timer0 with `millis()`. `UV_LAMP_PIN`. |
+| UV lamp     | 4   | PG5      | OC0B (Timer0) | `M42 P4 S1`  | `M42 P4 S0`  | RAMPS SERVO3 slot. Only safe with the M42.cpp patch because OC0B shares Timer0 with `millis()` and the temperature ISR (compare A). `UV_LAMP_PIN`. |
 | Solenoid valve | 42 | PL7      | **none**      | `M42 P42 S1` | `M42 P42 S0` | AUX2_08 header. Pure GPIO — no timer compare unit. Preferred for future relay expansion. `SOLENOID_VALVE_PIN`. |
 
 **Current modules (active-HIGH):** `S1` = energize (ON), `S0` = de-energize (OFF). The HTML UI uses explicit ON/OFF button pairs with hardcoded S values — no internal state tracking. The firmware also drives both relays to their OFF level at boot, on `M112` and on a motor-power loss (issue #131), using `UV_LAMP_OFF_LEVEL` / `SOLENOID_VALVE_OFF_LEVEL` in `Configuration_adv.h`, so a module swap must change those levels too.
@@ -190,7 +190,7 @@ Pins below are free in the current build (`pins_RAMPS.h` + custom `pins_RAMPS_14
 
 Used since this table was first written: 37, 41 and 49 (U axis, drawn), 39 (UV lid interlock switch, `UV_LID_INTERLOCK` disabled 2026-09-17 until the switch is wired), 42 (valve relay), 43 (motor-power sense), 63 and 64 (K endstops); reserved: 44, 47, 57, 58, 59, 65 (table above). Pins 25, 27, 29, 33 and 35 (AUX-4) are not assigned; stock RAMPS uses them only for LCD options, all off; not verified.
 
-**Recommendation for new relay / output channels:** Prefer pins with no timer compare unit at all (the "Timer? = none" rows above). Avoid any pin labeled `OCxY` in the Mega2560 datasheet (Timer compare outputs) unless you've verified the M42.cpp patch is present *and* that specific timer is not used by Marlin (Timer0 = `millis()`, Timer1 = stepper ISR, Timer4 = servo ISR, Timer3 too above 12 servos).
+**Recommendation for new relay / output channels:** Prefer pins with no timer compare unit at all (the "Timer? = none" rows above). Avoid any pin labeled `OCxY` in the Mega2560 datasheet (Timer compare outputs) unless you've verified the M42.cpp patch is present *and* that specific timer is not used by Marlin (Timer0 = `millis()` and the temperature ISR (compare A), Timer1 = stepper ISR, Timer4 = servo ISR, Timer3 too above 12 servos).
 
 **Before wiring to any "conditional" pin above:** verify the relevant `#define` is still off in `Configuration.h` — LCD displays, SDSUPPORT, and thermocouple temperature sensors are the three config changes that would reclaim pins in this table. Then ask the control box lead for the pin.
 

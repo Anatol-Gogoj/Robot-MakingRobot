@@ -142,8 +142,13 @@ MegaAvoid = [("7", "stock SERVO0 alternate; OC4B, the servo timer"),
 # Pins whose timer Marlin needs, so they never take analogWrite: (compare output, what the timer runs).
 # Marlin's AVR servo ISR runs on Timer4 on the Mega 2560 (HAL/AVR/ServoTimers.h: _useTimer4, Timer3 only
 # above 12 servos); it drives the servo pins with digitalWrite, so any pad takes a servo. Timer1 runs the
-# stepper ISR, and Timer0 millis(); pin 4 takes M42 S0/S1 only because of the M42.cpp patch (gotcha 12).
-NoAnalogWrite = {"4": ("OC0B", "Timer0, millis()"), "6": ("OC4A", "Timer4, the servo ISR"),
+# stepper ISR. Timer0 runs millis() and, on compare A, the temperature ISR, which runs with no heaters too
+# (HAL/AVR/timers.h: TEMPERATURE_ISR_ENABLED() tests TIMSK0 OCIE0A). Pin 4 takes M42 S0/S1 only because of
+# the M42.cpp patch (gotcha 12); pin 13 is C STEP and sees only digitalWrite, but an M42 S2..254 on it would
+# be an analogWrite.
+NoAnalogWrite = {"4": ("OC0B", "Timer0, millis() and the temperature ISR (compare A)"),
+                 "13": ("OC0A", "Timer0, millis() and the temperature ISR (compare A)"),
+                 "6": ("OC4A", "Timer4, the servo ISR"),
                  "7": ("OC4B", "Timer4, the servo ISR"), "8": ("OC4C", "Timer4, the servo ISR"),
                  "11": ("OC1A", "Timer1, the stepper ISR")}
 MegaPins = 70                      # D0 to D69 (A0 = D54 ... A15 = D69)

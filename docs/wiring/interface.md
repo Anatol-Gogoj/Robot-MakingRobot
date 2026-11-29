@@ -135,7 +135,7 @@ On the logic rail at y 110, extended past its end at x 255.8: x 252 to 300, at m
 
 ## Mega 2560 pins
 
-Board labels (A0 = D54). Axes by their drawn names (A = Marlin I, B = J, C = K). "firmware" means the firmware headers define it (`pins_RAMPS_14_RMR.h` on top of the stock `pins_RAMPS.h`, and `Configuration_adv.h` for the relays, the lid switch and the motor-power sense) and `tools/check_wiring_pins.py` checked it. Never `analogWrite` 4 (OC0B, Timer0, millis()), 6 (OC4A, Timer4, the servo ISR), 7 (OC4B, Timer4, the servo ISR), 8 (OC4C, Timer4, the servo ISR), 11 (OC1A, Timer1, the stepper ISR): Marlin needs their timers.
+Board labels (A0 = D54). Axes by their drawn names (A = Marlin I, B = J, C = K). "firmware" means the firmware headers define it (`pins_RAMPS_14_RMR.h` on top of the stock `pins_RAMPS.h`, and `Configuration_adv.h` for the relays, the lid switch and the motor-power sense) and `tools/check_wiring_pins.py` checked it. Never `analogWrite` 4 (OC0B, Timer0, millis() and the temperature ISR (compare A)), 6 (OC4A, Timer4, the servo ISR), 7 (OC4B, Timer4, the servo ISR), 8 (OC4C, Timer4, the servo ISR), 11 (OC1A, Timer1, the stepper ISR), 13 (OC0A, Timer0, millis() and the temperature ISR (compare A)): Marlin needs their timers.
 
 | Pin | D | Use | Lead | State |
 |---|---|---|---|---|
@@ -143,7 +143,7 @@ Board labels (A0 = D54). Axes by their drawn names (A = Marlin I, B = J, C = K).
 | 1 | 1 | USB serial TX0, the host link | control box | fixed |
 | 2 | 2 | A STEP (filter feed, the C column's lift) | control box | firmware, drawn |
 | 3 | 3 | X endstop (gantry X) | control box | firmware, drawn |
-| 4 | 4 | UV SSR; no analogWrite (OC0B, Timer0, millis()) | control box | firmware, drawn |
+| 4 | 4 | UV SSR; no analogWrite (OC0B, Timer0, millis() and the temperature ISR (compare A)) | control box | firmware, drawn |
 | 5 | 5 | servo gripper | control box | firmware, drawn |
 | 6 | 6 | servo lid; no analogWrite (OC4A, Timer4, the servo ISR) | control box | firmware, drawn |
 | 7 | 7 | stock SERVO0 alternate; OC4B, the servo timer; no analogWrite (OC4B, Timer4, the servo ISR) |  | avoid |
@@ -152,7 +152,7 @@ Board labels (A0 = D54). Axes by their drawn names (A = Marlin I, B = J, C = K).
 | 10 | 10 | old heater MOSFET A (MOSFET_A_PIN -1): output only, not verified |  | free |
 | 11 | 11 | OC1A: Timer1 runs Marlin's stepper ISR; no analogWrite (OC1A, Timer1, the stepper ISR) |  | avoid |
 | 12 | 12 | A ENABLE (filter feed, the C column's lift) | control box | firmware, drawn |
-| 13 | 13 | C STEP (syringe plunger) | control box | firmware, drawn |
+| 13 | 13 | C STEP (syringe plunger); no analogWrite (OC0A, Timer0, millis() and the temperature ISR (compare A)) | control box | firmware, drawn |
 | 14 | 14 | Y endstop | control box | firmware, drawn |
 | 15 | 15 | A endstop (filter feed, the C column's lift) = kept as the C column's top beam B1 | control box, mask library (#275) | firmware, drawn |
 | 16 | 16 | ODrive TX2 | control box | firmware, drawn |
