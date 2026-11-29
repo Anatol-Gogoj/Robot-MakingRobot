@@ -4,11 +4,12 @@
 // RMR_Touch.html's has none, so this check runs on the Controller alone.
 //
 // Until #187 the block sent M752 with a 40 s ok-timeout and accepted any 'ok'. M752's worst case
-// is about 130 s (a first-use boot() after a reset, then doIndexHome(); the sum is in the comment
-// above SPIN_INDEX_TIMEOUT_MS), so the first M752 after a reset, which includes every Web Serial
+// is about 130 s on today's firmware (a first-use boot() after a reset, then doIndexHome(); about
+// 95 s after #45, ADR-0026; the sums are in the comment above SPIN_INDEX_TIMEOUT_MS), so the first M752 after a reset, which includes every Web Serial
 // connect, could time out on a healthy machine and fail the run. And M752 answers 'ok' on
 // failure too (gotcha 25). The block now runs the M752 through the same step as the UV block
-// (#183): the 150 s bound, and a pass only on OK: INDEX_COMPLETE.
+// (#183): the 150 s bound, and a pass only on OK: INDEX_COMPLETE or, after #45, on
+// OK: FRAME_REFERENCED with a no-datum warning (#286).
 //
 // These checks drive the real runHomingBlock() through the real ok ledger and the real
 // seqAwaitOk() timer. A fake Marlin answers every written command in order. Time is compressed
@@ -49,13 +50,19 @@ const watch = () => ev("typeof uvIndexVerdict === 'undefined' ? undefined : uvIn
 const bound = () => ev("typeof SPIN_INDEX_TIMEOUT_MS === 'undefined' ? undefined : SPIN_INDEX_TIMEOUT_MS");
 
 const HOME = ['G28', 'M118 RMR:HOMED_ALL'];
-// The first M752 after a reset: boot() (M751_M752.cpp prints BOOTING), then doIndexHome().
+// The first M752 after a reset on today's firmware: boot() (M751_M752.cpp prints BOOTING), with its
+// index search and settle, then doIndexHome(). #45 removes the boot search (INDEX_REFERENCED below).
 const INDEX_FIRST = ['echo:SPIN STATE:BOOTING', 'echo:SPIN STATE:WAITING_ODRIVE', 'echo:SPIN DATA: Vbus=24.07V',
   'echo:SPIN STATE:INDEX_SEARCH_BOOT', 'echo:SPIN STATE:INDEX_SEARCH_ACTIVE', 'echo:SPIN STATE:INDEX_SETTLE_BOOT',
   'echo:SPIN DATA: BootSettleErr=0.30 deg', 'echo:SPIN DATA: InitialPos=0.38',
   'echo:SPIN WARN: datum established at the index mark on boot -- re-run M751 if layer registration matters',
   'echo:SPIN OK: READY', 'echo:SPIN STATE:HOMING', 'echo:SPIN STATE:INDEX_SEARCH_ACTIVE', 'echo:SPIN STATE:HOME_SETTLE',
   'echo:SPIN DATA: HomeSettleErr=0.22 deg', 'echo:SPIN OK: INDEX_COMPLETE'];
+// The first M752 after a reset once #45 is flashed (ADR-0026): boot() only brings the link up, and
+// with no datum the search references the frame and skips the settle.
+const INDEX_REFERENCED = ['echo:SPIN STATE:BOOTING', 'echo:SPIN STATE:WAITING_ODRIVE', 'echo:SPIN DATA: Vbus=24.07V',
+  'echo:SPIN OK: READY', 'echo:SPIN STATE:HOMING', 'echo:SPIN STATE:INDEX_SEARCH_ACTIVE',
+  'echo:SPIN WARN: Frame referenced, no datum; settle skipped, run M751 to set the zero', 'echo:SPIN OK: FRAME_REFERENCED'];
 const INDEX_FAILED = ['echo:SPIN STATE:HOMING', 'echo:SPIN STATE:INDEX_SEARCH_ACTIVE', 'echo:SPIN DATA: HomeSettle timeout (8s)',
   'echo:SPIN ERR: INDEX_INCOMPLETE -- datum not reached', 'echo:SPIN ERR: INDEX_HOME_FAILED'];
 const BOOT_FAILED = ['echo:SPIN STATE:BOOTING', 'echo:SPIN STATE:WAITING_ODRIVE',
@@ -153,6 +160,18 @@ el('homeSpin').checked = true;
   ok('the block failed on the M752 ok-timeout', ev('seqRunning') === false && /Error: no "ok" for "M752"/.test(status()), status());
   ok('no verdict watch left armed', watch() === null, watch());
 }
+
+// == 6: after #45, the first Run All after a connect ends OK: FRAME_REFERENCED ==
+console.log('\n6  after #45: a Run All whose Homing M752 ends OK: FRAME_REFERENCED completes');
+ev("globalThis.__isEnabledOrig = seqIsEnabled; seqIsEnabled = (id) => id === 'homing'");
+{
+  const cmds = await runHoming({ m752: INDEX_REFERENCED }, () => ev('seqRunAll')());
+  ok('G28, M118, M752', JSON.stringify(cmds) === JSON.stringify([...HOME, 'M752']), cmds);
+  ok('the run completed, not failed', ev('seqRunning') === false && !/Error:/.test(status()), status());
+  ok('it warns that no datum is set until M751', log.some(l => /^Homing: .*no datum is set \(OK: FRAME_REFERENCED\)/.test(l.m)), log);
+  ok('no verdict watch left armed', watch() === null, watch());
+}
+ev('seqIsEnabled = globalThis.__isEnabledOrig');
 
 if (ev('autoReportInterval')) clearInterval(ev('autoReportInterval'));
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');

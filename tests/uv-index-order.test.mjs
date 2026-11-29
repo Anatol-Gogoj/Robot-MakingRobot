@@ -201,6 +201,20 @@ for (const [what, m752, re] of [
   ok(what + ': no verdict watch left armed', watch() === null, watch());
 }
 
+// == 5b: after #45, an M752 with no datum ends OK: FRAME_REFERENCED: the block passes, warns, reopens ==
+console.log('\n5b after #45: OK: FRAME_REFERENCED passes the block with a no-datum warning, and the lid reopens');
+setUp({ index: true, argon: false, cure: 0.05 });
+{
+  ev('globalThis.__refMsgs = []; globalThis.__liRef = logInfo; logInfo = m => { globalThis.__refMsgs.push(String(m)); return globalThis.__liRef(m); }');
+  const cmds = await runUv({ m752: ['echo:SPIN STATE:HOMING', 'echo:SPIN STATE:INDEX_SEARCH_ACTIVE',
+    'echo:SPIN WARN: Frame referenced, no datum; settle skipped, run M751 to set the zero', 'echo:SPIN OK: FRAME_REFERENCED'] });
+  ev('logInfo = globalThis.__liRef');
+  ok('FRAME_REFERENCED: the block completed', ev('seqRunning') === false && /UV<\/b> complete/.test(status()), status());
+  ok('FRAME_REFERENCED: the lid reopens after the M752', cmds.indexOf(LID_OPEN) > cmds.indexOf('M752') && cmds.at(-1) === LID_OPEN, cmds);
+  ok('FRAME_REFERENCED: it warns that no datum is set', ev('__refMsgs').some(m => /^UV: .*no datum is set \(OK: FRAME_REFERENCED\)/.test(m)), ev('__refMsgs'));
+  ok('FRAME_REFERENCED: no verdict watch left armed', watch() === null, watch());
+}
+
 // == 6: a Stop during the M752 leaves the lid closed ==
 console.log('\n6  a Stop while the M752 runs ends the run and leaves the lid closed');
 setUp({ index: true, argon: false, cure: 0.05 });
