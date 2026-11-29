@@ -1,21 +1,40 @@
 # Stable /dev names for the RMR USB serial devices.
-# Install:  sudo cp 99-rmr-serial.rules /etc/udev/rules.d/
-#           sudo udevadm control --reload-rules && sudo udevadm trigger
 #
-# Both the Mega and the ODrive enumerate as /dev/ttyACM* and can swap order on
-# reboot, so pin them by USB VID:PID (and serial, if two identical boards).
-# Find yours with:   udevadm info -a -n /dev/ttyACM0 | grep -E 'idVendor|idProduct|serial'
-# or:                lsusb
-# then replace the idVendor/idProduct below.
+# The Mega, the ODrive and the sensor hub enumerate as /dev/ttyACM* (CH340 and FTDI
+# clones of the Mega as /dev/ttyUSB*) and can swap order on reboot, so each name is
+# pinned by USB VID:PID AND the board's own USB serial number (issue #65). A rule keyed
+# on VID:PID alone lets any other board with the same IDs claim the name, and two
+# devices claiming one SYMLINK make the result ambiguous (in #65 neither node got it).
+#
+# THE SERIALS BELOW ARE PLACEHOLDERS. A rule with a placeholder never matches, so its
+# /dev/rmr-* link does not appear until you fill in your board's serial.
+# Install, then edit ONLY the installed copy, so the real serials never land in the
+# git clone (it is a public repo, and a locally edited file can make a later `git pull` refuse):
+#     sudo cp 99-rmr-serial.rules /etc/udev/rules.d/
+#     sudo nano /etc/udev/rules.d/99-rmr-serial.rules
+#     sudo udevadm control --reload-rules && sudo udevadm trigger
+# For each board, plug it in alone and run (ttyUSB0 for a CH340 or FTDI clone):
+#     udevadm info -a -n /dev/ttyACM0 | grep -E 'looking at|KERNELS==|idVendor|idProduct|serial'
+# Use the ATTRS{serial} from the same "looking at parent device" block as the board's
+# idVendor and idProduct. The first block that has all three is the board; later
+# ATTRS{serial} lines belong to USB hubs and the host controller, not the board.
 #
 # --- Arduino Mega 2560 (Marlin) -> /dev/rmr-mega ---
 # Genuine Arduino Mega (ATmega16U2):        2341:0042  (older R3: 2341:0010)
-# CH340 clone:                              1a86:7523
+# CH340 clone:                              1a86:7523  (reports no USB serial; see below)
 # FTDI clone:                               0403:6001
-SUBSYSTEM=="tty", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="0042", SYMLINK+="rmr-mega"
-SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="rmr-mega"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="0042", ATTRS{serial}=="REPLACE_WITH_MEGA_SERIAL", SYMLINK+="rmr-mega"
+# A CH340 clone has no serial number to match. Pin it to the physical USB port instead:
+# take KERNELS from the block that holds idVendor 1a86 (for example "1-1.2"), uncomment,
+# and always plug the Mega into that port.
+#SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", KERNELS=="REPLACE_WITH_USB_PORT_PATH", SYMLINK+="rmr-mega"
 
 # --- ODrive S1 (USB, for odrivetool / debugging only) -> /dev/rmr-odrive ---
 # ODrive uses the pid.codes vendor id 0x1209; PID varies by firmware (e.g. 0d31/0d32).
-SUBSYSTEM=="tty", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="0d32", SYMLINK+="rmr-odrive"
-SUBSYSTEM=="tty", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="0d31", SYMLINK+="rmr-odrive"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="0d32", ATTRS{serial}=="REPLACE_WITH_ODRIVE_SERIAL", SYMLINK+="rmr-odrive"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="0d31", ATTRS{serial}=="REPLACE_WITH_ODRIVE_SERIAL", SYMLINK+="rmr-odrive"
+
+# --- Sensor hub (RP2040/RP2350, docs/sensors/SENSOR_HUB.md) -> /dev/rmr-sens ---
+# Raspberry Pi vendor id 0x2E8A. The PID depends on the hub firmware (its USB
+# descriptor), which is not written yet; read it with the udevadm command above.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2e8a", ATTRS{idProduct}=="REPLACE_WITH_HUB_PID", ATTRS{serial}=="REPLACE_WITH_HUB_SERIAL", SYMLINK+="rmr-sens"
