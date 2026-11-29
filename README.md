@@ -11,7 +11,7 @@ Start there.
 
 ```
 Robot-MakingRobot/
-├── Marlin-2.1.2.7/              # Full Marlin 2.1.2.7 source tree
+├── firmware/Marlin-2.1.2.7/     # Full Marlin 2.1.2.7 source tree (the PlatformIO project)
 │   └── Marlin/
 │       ├── Configuration.h          # Main firmware config (heavily customized)
 │       ├── Configuration_adv.h      # Advanced config: SPINCOATER, UV_LID_INTERLOCK, MOTOR_POWER_SENSE
@@ -43,7 +43,7 @@ Robot-MakingRobot/
 │       ├── SpincoaterStage/             # PlatformIO project: platformio.ini, src/main.cpp (v2.6),
 │       │                                #   SpincoaterDashboard.html, INTEGRATION_PLAN.md (stale, see below)
 │       └── SpincoaterStage.ino          # Original Arduino IDE spincoater sketch
-├── DemoProgram.gcode             # Demo pick-and-place cycle
+├── firmware/programs/DemoProgram.gcode  # Demo pick-and-place cycle
 ├── tests/                        # Node checks for the browser pages (see tests/README.md)
 ├── tools/
 │   ├── contrast_check.py            # WCAG contrast checker for the UI color themes
@@ -154,7 +154,7 @@ All switches are normally-open, wired common→GND and NO→signal, with interna
 
 ### Custom Board Definition
 
-A custom board `BOARD_RAMPS_14_RMR` (ID **1025**) inherits from stock RAMPS 1.4 and overrides pin assignments for the I, J and K linear axes. **ID 1020 is stock `BOARD_RAMPS_14_EFB`; using it silently selects the wrong pin file.** The following Marlin source files are modified:
+A custom board `BOARD_RAMPS_14_RMR` (ID **1025**) inherits from stock RAMPS 1.4 and overrides pin assignments for the I, J and K linear axes. **ID 1020 is stock `BOARD_RAMPS_14_EFB`; using it silently selects the wrong pin file.** The following Marlin source files are modified (paths relative to `firmware/Marlin-2.1.2.7/`):
 
 | File | Change |
 |------|--------|
@@ -269,7 +269,7 @@ The `archive/spincoater-nano/` directory contains the original standalone firmwa
 
 ### Build Steps
 
-1. Open the `Marlin-2.1.2.7/` directory in VS Code with PlatformIO.
+1. Open the `firmware/Marlin-2.1.2.7/` directory in VS Code with PlatformIO, or `cd` into it: it holds `platformio.ini`.
 2. Check that `platformio.ini` has `default_envs = mega2560`.
 3. Build: click the PlatformIO checkmark button, or run:
    ```
@@ -459,4 +459,4 @@ Portions of this project's documentation, firmware configuration, and supporting
 
 ## License
 
-The Marlin firmware is licensed under the GPL v3. See the `Marlin-2.1.2.7/` directory for full license text. Project-specific files (pin map, controller UI, configurations) are provided as-is for this specific machine build.
+The Marlin firmware is licensed under the GPL v3. See the `firmware/Marlin-2.1.2.7/` directory for full license text. Project-specific files (pin map, controller UI, configurations) are provided as-is for this specific machine build.

@@ -2,7 +2,7 @@
  * M750.cpp — Spincoater spin cycle
  *
  * Blocking M-code that runs a full spin cycle on the ODrive S1 via Serial2.
- * Ported from SpincoaterStage/src/main.cpp v2.6 runCycle() + measureSpeed().
+ * Ported from archive/spincoater-nano/SpincoaterStage/src/main.cpp v2.6 runCycle() + measureSpeed().
  *
  * Syntax:
  *   M750 [S<rpm>] [D<seconds>] [A<rise_seconds>] [C<sink_seconds>] [H<0|1>]

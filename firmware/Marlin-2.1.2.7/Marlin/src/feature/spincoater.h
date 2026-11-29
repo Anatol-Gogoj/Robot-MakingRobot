@@ -4,7 +4,7 @@
  * Talks to an ODrive S1 over SPINCOATER_SERIAL (Serial2 on Mega 2560)
  * using the ODrive ASCII protocol. No ODriveUART library dependency.
  *
- * Ported from SpincoaterStage/src/main.cpp v2.6 (Nano RP2040 test firmware).
+ * Ported from archive/spincoater-nano/SpincoaterStage/src/main.cpp v2.6 (Nano RP2040 test firmware).
  * Serial1 → SPINCOATER_SERIAL, Serial.print → Marlin SERIAL_ECHO macros.
  */
 

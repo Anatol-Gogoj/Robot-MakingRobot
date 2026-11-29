@@ -22,7 +22,7 @@ Root = os.path.dirname(Here)
 sys.path.insert(0, Here)
 import draw_wiring  # noqa: E402
 
-MarlinDir = os.path.join(Root, "Marlin-2.1.2.7", "Marlin")
+MarlinDir = os.path.join(Root, "firmware", "Marlin-2.1.2.7", "Marlin")
 RmrPins = os.path.join(MarlinDir, "src", "pins", "ramps", "pins_RAMPS_14_RMR.h")
 RampsPins = os.path.join(MarlinDir, "src", "pins", "ramps", "pins_RAMPS.h")
 ConfigAdv = os.path.join(MarlinDir, "Configuration_adv.h")
