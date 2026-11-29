@@ -4,7 +4,7 @@
 // argon-close where it still can, and the Run Log records the cure as cut short. With no run
 // going, the same lines change nothing.
 //
-//   node tests/seq-fault-on-reset.test.mjs RMR_Controller.html RMR_Touch.html
+//   node ui/tests/seq-fault-on-reset.test.mjs ui/RMR_Controller.html ui/RMR_Touch.html
 import { loadUI } from './harness.mjs';
 
 let fails = 0;

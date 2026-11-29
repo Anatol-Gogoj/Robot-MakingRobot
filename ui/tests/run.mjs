@@ -1,12 +1,12 @@
-// Runs every UI check against the HTML files in the repo root.
+// Runs every UI check against the HTML files in ui/, the folder above this one.
 //
-//   node tests/run.mjs
+//   node ui/tests/run.mjs
 //
 // A check whose target file is not on this branch is skipped, not failed.
 //
 // Running this on `main` is EXPECTED to report failures. The checks assert the
 // fixed behaviour, so on an unfixed branch they are the reproductions. See
-// tests/README.md.
+// ui/tests/README.md.
 import { existsSync } from 'fs';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';

@@ -110,7 +110,7 @@ after you install firmware" unbinds and rebinds the Mega without unplugging it.
 cd /home/pi/Robot-MakingRobot
 pi-panel/.venv/bin/python pi-panel/rmr_bridge.py \
     --port /dev/rmr-mega --baud 250000 \
-    --serve-dir "$PWD" --http-port 8000 --ws-port 8765
+    --serve-dir "$PWD/ui" --http-port 8000 --ws-port 8765
 ```
 You should see `[serial] opened /dev/rmr-mega @ 250000` and `[ws] listening on ws://0.0.0.0:8765`.
 Open a browser on the Pi at **`http://localhost:8000/RMR_Touch.html`**. The page detects HTTP and

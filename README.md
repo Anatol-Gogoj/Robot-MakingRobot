@@ -35,8 +35,11 @@ Robot-MakingRobot/
 │           │   └── M754.cpp             # ODrive configuration dump (read-only)
 │           ├── MarlinCore.cpp           # Patched: spincoater stop in kill() and setup(), interlock idle tasks
 │           └── inc/SanityCheck.h        # Servo deactivation check bypass (patched)
-├── RMR_Controller.html           # Web controller (click-optimized, for debugging and tuning)
-├── RMR_Touch.html                # Touchscreen web UI (for operation)
+├── ui/                           # The machine's two browser pages (see the note below)
+│   ├── RMR_Controller.html          # Web controller (click-optimized, for debugging and tuning)
+│   ├── RMR_Touch.html               # Touchscreen web UI (for operation)
+│   ├── RUN_LOG_PLAN.md              # Design notes for the Run Log tab
+│   └── tests/                       # Node checks for the two pages (see ui/tests/README.md)
 ├── archive/
 │   ├── e-axis-programs/             # Retired E-axis syringe programs and segment runner (reference only, see its README)
 │   └── spincoater-nano/             # Retired Nano RP2040 spincoater bring-up (reference only, see its README)
@@ -44,13 +47,11 @@ Robot-MakingRobot/
 │       │                                #   SpincoaterDashboard.html, INTEGRATION_PLAN.md (stale, see below)
 │       └── SpincoaterStage.ino          # Original Arduino IDE spincoater sketch
 ├── firmware/programs/DemoProgram.gcode  # Demo pick-and-place cycle
-├── tests/                        # Node checks for the browser pages (see tests/README.md)
 ├── tools/
 │   ├── contrast_check.py            # WCAG contrast checker for the UI color themes
 │   └── sync_runlog.py               # Copies the shared Run Log module from the Controller to the Touch UI
 ├── pi-panel/                     # Raspberry Pi touch-panel bridge, GPIO config, systemd unit, README
 ├── PIN_MAP.md                    # Consolidated pin map + wiring reference (authoritative bench doc)
-├── RUN_LOG_PLAN.md               # Design notes for the Run Log tab
 ├── docs/                         # Docs, one folder per subsystem (plan in docs/layout/README.md)
 │   ├── adr/                         # Architecture decision records (index in docs/adr/README.md)
 │   ├── bench/RUN_SHEET.md           # Bench run sheet (four lanes, Tasks 1 to 15) with dated results
@@ -395,7 +396,7 @@ M999             ; recover from "stopped" errors (NOT from M112; after M112, res
 
 ## Web Controller
 
-There are two UIs, both standalone browser pages: `RMR_Controller.html` (click-optimized, full
+There are two UIs, both standalone browser pages in `ui/`: `RMR_Controller.html` (click-optimized, full
 control, for debugging and tuning) and `RMR_Touch.html` (touchscreen-optimized, tabbed layout,
 for operation). Both speak the same serial contract, and their spincoater parsing is functionally
 equivalent but not identical (the Touch UI also raises toasts), so patch each file separately.
@@ -427,7 +428,7 @@ Override with `?transport=serial|ws` or `?ws=ws://host:port`. The Controller als
   - **Homing gate:** Syringe, UV and Stamp stay locked until a full home (a bare `G28`, which homes X Y Z A B, or one naming those five); dispense, purge and prime also need C homed by a `G28 C` has completed; Spin Coater and Homing are always available. See gotcha 17 for what re-locks it.
   - **Argon purge:** the UV block can open the argon solenoid a set number of seconds before UV-on and close it a set number of seconds after UV-off (negative values allowed). The lamp and solenoid always end off and closed, even on Stop.
   - UV progress is drawn on a canvas showing the argon / UV / argon segments. Click it to cycle bar → wave → snake.
-- **Run Log** tab: a per-device manufacturing log for multilayer DEAs that mirrors the MLDEA reference sheet. It has one row per dielectric layer (dispense time, volume, RPM set and settled, UV on, cure set and actual, nominal height) and one per electrode (P/N, filter pressed, hold, feeder side). The sequencer fills it in automatically, and every cell can be edited (the recorded value is kept underneath). **Hold** / **Break** buttons pause a run between commands at the end of the layer (or after the next cure or the current block) and record the pause as a row. It also has a **Log on/off** switch, manual "mark now" buttons (all filter pressing is by hand today), a journal of every event including re-runs, and Excel / CSV / JSON export; the `.xlsx` reproduces the reference sheet's layout and formulas. The log is saved in the browser and can also be auto-saved to a folder you pick. Design notes: `RUN_LOG_PLAN.md`
+- **Run Log** tab: a per-device manufacturing log for multilayer DEAs that mirrors the MLDEA reference sheet. It has one row per dielectric layer (dispense time, volume, RPM set and settled, UV on, cure set and actual, nominal height) and one per electrode (P/N, filter pressed, hold, feeder side). The sequencer fills it in automatically, and every cell can be edited (the recorded value is kept underneath). **Hold** / **Break** buttons pause a run between commands at the end of the layer (or after the next cure or the current block) and record the pause as a row. It also has a **Log on/off** switch, manual "mark now" buttons (all filter pressing is by hand today), a journal of every event including re-runs, and Excel / CSV / JSON export; the `.xlsx` reproduces the reference sheet's layout and formulas. The log is saved in the browser and can also be auto-saved to a folder you pick. Design notes: `ui/RUN_LOG_PLAN.md`
 - **Color themes** (header selector; Touch UI: Advanced tab): Auto, Midnight, Tol dark, Tol light and Tol high-contrast. They use Paul Tol's colorblind-safe palettes, and `tools/contrast_check.py` checks every text/surface pair against WCAG AA. Keyboard focus rings and reduced-motion support are included.
 
 `RMR_Touch.html` is the touch-panel variant of the same UI (large controls; Jog, Recipe, Log, Spin, Console, Program and Advanced tabs), with the same sequencer, Run Log, themes and Pi-bridge transport.

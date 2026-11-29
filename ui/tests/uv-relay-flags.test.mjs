@@ -13,10 +13,10 @@
 // inside the window. On the bridge the window has two parts: before the bridge's TX echo (the
 // network round trip) and after it, before Marlin's 'ok'.
 //
-//   node tests/uv-relay-flags.test.mjs RMR_Controller.html RMR_Touch.html
+//   node ui/tests/uv-relay-flags.test.mjs ui/RMR_Controller.html ui/RMR_Touch.html
 //
 // Given several pages, it runs itself once per page, each in its own process (its own vm and
-// timers), so one row in tests/run.mjs covers both.
+// timers), so one row in ui/tests/run.mjs covers both.
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { loadUI } from './harness.mjs';

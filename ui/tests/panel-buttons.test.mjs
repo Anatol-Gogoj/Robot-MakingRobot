@@ -5,7 +5,7 @@
 // when nothing runs, else does nothing. The bridge decides which page gets which action
 // (pi-panel/test_rmr_bridge.py); this test covers what a page does with it.
 //
-//   node tests/panel-buttons.test.mjs RMR_Controller.html RMR_Touch.html
+//   node ui/tests/panel-buttons.test.mjs ui/RMR_Controller.html ui/RMR_Touch.html
 import { loadUI } from './harness.mjs';
 
 let fails = 0;

@@ -10,7 +10,7 @@
 // G0_G1.cpp) is shown as an error and fails a running sequencer step or halts the Program Runner
 // before the refused line's own 'ok' can advance it, without clearing the full-home flag.
 //
-//   node tests/c-homing.test.mjs RMR_Controller.html RMR_Touch.html
+//   node ui/tests/c-homing.test.mjs ui/RMR_Controller.html ui/RMR_Touch.html
 import { loadUI } from './harness.mjs';
 
 let fails = 0;

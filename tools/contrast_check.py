@@ -11,14 +11,14 @@ against every surface it is drawn on:
 Run from the repo root (no dependencies):
 
     python tools/contrast_check.py                      # both UIs, exit 1 on any failure
-    python tools/contrast_check.py RMR_Touch.html -v    # one file, print every pair
+    python tools/contrast_check.py ui/RMR_Touch.html -v # one file, print every pair
 
 Edit a theme in the HTML, re-run, and keep every line green before committing.
 """
 import re
 import sys
 
-FILES = ['RMR_Controller.html', 'RMR_Touch.html']
+FILES = ['ui/RMR_Controller.html', 'ui/RMR_Touch.html']
 
 # (foreground token, background token, minimum ratio, what it is)
 PAIRS = [

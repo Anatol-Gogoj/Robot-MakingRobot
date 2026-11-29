@@ -17,7 +17,7 @@
 // fake Marlin's holds are given in machine seconds and shortened the same way, so a 90 s M752
 // takes 0.9 s here and still overruns the old 40 s bound (0.4 s).
 //
-//   node tests/homing-index.test.mjs RMR_Controller.html
+//   node ui/tests/homing-index.test.mjs ui/RMR_Controller.html
 import { loadUI } from './harness.mjs';
 
 const FILE = process.argv[2];
