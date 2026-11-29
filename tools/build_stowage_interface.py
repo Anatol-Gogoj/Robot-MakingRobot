@@ -799,9 +799,29 @@ def Main():
             imin = min(imin, d_)
             if d_ < cs["NearGap"]:
                 inear += seg / n_
-    txt = ("  the I motor cable's path runs within %.0f mm of the sensor route for %.0f mm (limit %.0f); nearest %.1f mm"
-           % (cs["NearGap"], inear, cs["MaxNearLength"], imin))
+    txt = ("  the I motor cable's centreline path runs within %.0f mm of the sensor route for %.0f mm (limit %.0f); nearest "
+           "%.1f mm" % (cs["NearGap"], inear, cs["MaxNearLength"], imin))
     Line(txt + "  ok") if inear < cs["MaxNearLength"] else Fail(txt)
+    # the same, box-based: the cable may lie anywhere in its route's box (MotorCableRoute's I motor piece, x 250..256.5,
+    # y 237..366, z 52..94) and, from the motor's +y face (y 234.5) to that box, anywhere in the same cross-section; each
+    # 1 mm slice of that cross-section counts as near if any point of it is within NearGap of SensorCableRoute
+    ibox = [p_ for p_ in SI.KeepIns if p_["Name"] == "MotorCableRoute"][0]["Adds"][0]
+    bnear, bmin, bwhere = 0.0, 1e9, None
+    y_ = 234.5
+    while y_ < ibox[4] - 1e-6:
+        sl_ = Box(ibox[1], ibox[2], y_, y_ + 1.0, ibox[5], ibox[6])
+        d_ = sl_.distToShape(keep["SensorCableRoute"])[0]
+        if d_ < bmin:
+            bmin, bwhere = d_, y_
+        if d_ < cs["NearGap"]:
+            bnear += 1.0
+        y_ += 1.0
+    near_ = keep["SensorCableRoute"].common(Box(ibox[1] - 60, ibox[2] + 60, bwhere - 60, bwhere + 60, 0, ibox[6] + 60))
+    txt = ("  the I motor route box (MotorCableRoute, x %.1f..%.1f, z %.0f..%.0f, from the motor's face at y 234.5 to y "
+           "%.0f), worst position in the box: within %.0f mm of the sensor route for %.0f mm (limit %.0f); nearest %.1f mm "
+           "at y %.0f, to the sensor route piece at %s" % (ibox[1], ibox[2], ibox[5], ibox[6], ibox[4], cs["NearGap"], bnear,
+                                                         cs["MaxNearLength"], bmin, bwhere, BBText(near_.BoundBox)))
+    Line(txt + "  ok") if bnear < cs["MaxNearLength"] else Fail(txt)
     # the box's slide path: every strip keep-in at least BoxSlideClear inside the left panel's screw-head line
     line = SI.Frame["BoxLeft"] - SI.BoxSlideClear
     worst = max((solid[n].BoundBox.XMax, n) for n in names if n not in onLid)
