@@ -1020,7 +1020,7 @@
             <div class="spin-stat-card"><div class="label">Max</div><div class="value" id="spinValMax">&mdash;</div><div class="unit">RPM</div></div>
             <div class="spin-stat-card"><div class="label">Samples</div><div class="value" id="spinValSamples">&mdash;</div><div class="unit">&nbsp;</div></div>
             <div class="spin-stat-card"><div class="label">Bus Voltage</div><div class="value" id="spinValVbus">&mdash;</div><div class="unit">V</div></div>
-            <div class="spin-stat-card" title="Home datum from DATA: HomePos (M751) or DATA: InitialPos (boot). The firmware sends it in ODrive turns to 0.01 turn, so this is the angle within one turn, good to 1.8 deg either way."><div class="label">Home Pos</div><div class="value" id="spinValHome">&mdash;</div><div class="unit">deg in turn &plusmn;1.8</div></div>
+            <div class="spin-stat-card" title="Home datum from DATA: HomePos (M751). The firmware sends it in ODrive turns to 0.01 turn, so this is the angle within one turn, good to 1.8 deg either way."><div class="label">Home Pos</div><div class="value" id="spinValHome">&mdash;</div><div class="unit">deg in turn &plusmn;1.8</div></div>
             <div class="spin-stat-card"><div class="label">Range</div><div class="value" id="spinValRange">&mdash;</div><div class="unit">RPM</div></div>
           </div>
         </div>
@@ -1400,7 +1400,7 @@
           <div class="seq-field full">
             <label class="seq-enable-lbl" style="text-transform:none"><input type="checkbox" id="uvLid" checked> Close lid during cure, reopen after</label>
           </div>
-          <div class="seq-field"><label>Lid closed angle</label><input type="number" id="uvLidClose" value="115" min="0" max="180"></div>
+          <div class="seq-field"><label>Lid closed angle</label><input type="number" id="uvLidClose" value="115" min="0" max="180" oninput="uvLidCloseCheck()"><span class="seq-hint bad" id="uvLidCloseWarn" role="status" hidden></span></div>
           <div class="seq-field"><label>Lid open angle</label><input type="number" id="uvLidOpen" value="30" min="0" max="180"></div>
           <div class="seq-field full" style="margin-top:4px">
             <label class="seq-enable-lbl" style="text-transform:none" title="Open the argon solenoid around the cure for an inert atmosphere"><input type="checkbox" id="uvArgon" onchange="uvArgonToggle()"> Argon purge (solenoid open around the cure)</label>
@@ -1755,8 +1755,9 @@ function processLine(line) {
       const state = spinMsg.substring(6).trim();
       const stateMap = {
         'BOOTING':['warn','Booting ODrive...'],'WAITING_ODRIVE':['warn','Waiting for ODrive...'],
-        'INDEX_SEARCH_BOOT':['warn','Boot index search...'],'INDEX_SEARCH_ACTIVE':['warn','Index search active...'],
-        'INDEX_SETTLE_BOOT':['warn','Settling to index...'],
+        // INDEX_SEARCH_BOOT and INDEX_SETTLE_BOOT went with boot()'s index search (ADR-0026, #45, #286). Until
+        // #45 is flashed the board still prints them, and they show as "State: <token>" like any unmapped state.
+        'INDEX_SEARCH_ACTIVE':['warn','Index search active...'],
         'CONNECTING':['warn','Connecting to ODrive...'],'ODRIVE_FOUND':['active','ODrive found'],
         'CALIBRATING':['warn','Calibrating...'],'FULL_CALIBRATION':['warn','Full calibration...'],
         'CLOSED_LOOP':['active','Closed-loop active'],'RAMP_UP':['active','Ramping up...'],
@@ -1773,7 +1774,7 @@ function processLine(line) {
       // begins with. The old loop took the first `includes` hit in insertion
       // order, which is why INDEX_SETTLE_BOOT had to be listed above
       // INDEX_SETTLE and why nobody noticed HOME_SET was doing the same thing to
-      // HOME_SETTLE one block down (#47).
+      // HOME_SETTLE (#47). Both INDEX_SETTLE keys are gone now (#47, #286).
       const hit = Object.keys(stateMap).filter(k => state.startsWith(k)).sort((a,b) => b.length - a.length)[0];
       // An unmapped state still says something. Falling through silently left
       // the previous phase on screen, which reads as "still running".
@@ -1788,7 +1789,10 @@ function processLine(line) {
       if (state === 'CONNECTING') spinClearStats();
       // BOOTING precedes boot(), which runs only until the first boot after a
       // reset succeeds, and the datum is RAM-only: whatever the Home card shows
-      // died with that reset. InitialPos refills it if boot() captures one.
+      // died with that reset. Only DATA: HomePos refills it (M751); the boot
+      // datum (DATA: InitialPos) is not the operator's zero, and #45 removes it
+      // (ADR-0026). After #132 and #54 a datum can outlive a boot, and then this
+      // blanking has to go.
       if (state === 'BOOTING') document.getElementById('spinValHome').textContent = '—';
     }
 
@@ -1812,17 +1816,24 @@ function processLine(line) {
         'INDEX_HOME_FAILED':      'Index homing failed',
         'INDEX_INCOMPLETE':       'Index search incomplete — datum not reached',
         'HOME_SET_FAILED':        'Could not set home datum',
+        // M750's lid gate (#192): printed before boot() and before any ODrive traffic, so
+        // the chuck did not turn, and M750 moved nothing. No terminal marker follows.
+        'SPIN_LID_OPEN':          'Spin refused: lid not closed',
       };
       const key = Object.keys(errMap).find(k => err.startsWith(k));
       // Catch-all: any ERR: is an error phase, mapped token or not.
       const label = key ? errMap[key] : (err.length > 58 ? err.slice(0, 57) + '…' : err);
       spinSetPhase('error', label);
       showToast(label, 'error');
+      if (key === 'SPIN_LID_OPEN') logInfo(spinLidRefusedMsg(err));
     }
     else if (spinMsg.startsWith('OK:')) {
       const tok = spinMsg.substring(3).trim();
       if      (tok.startsWith('CYCLE_COMPLETE')) { spinSetPhase('idle','Cycle complete'); showToast('Spin cycle complete', 'success'); }
       else if (tok.startsWith('INDEX_COMPLETE')) spinSetPhase('idle','Index search done');
+      // M752 with no datum, after #45 (ADR-0026): the search referenced the encoder frame and
+      // skipped the settle, so no angle is registered until M751.
+      else if (tok.startsWith('FRAME_REFERENCED')) spinSetPhase('warn','Frame referenced, no datum: run M751');
       else if (tok.startsWith('HOME_SET'))       spinSetPhase('idle','Home datum set');
       else if (tok.startsWith('READY'))          spinSetPhase('idle','ODrive ready');
       // M410 (the sequencer's Stop) honored by a running M750. STATE:STOPPED
@@ -1841,12 +1852,12 @@ function processLine(line) {
       if (key==='MaxRPM')     document.getElementById('spinValMax').textContent=num.toFixed(1);
       if (key==='Samples')    document.getElementById('spinValSamples').textContent=Math.round(num);
       if (key==='Vbus')       document.getElementById('spinValVbus').textContent=num.toFixed(1);
-      // HomePos (M751) and InitialPos (boot(), which re-datums to wherever the
-      // rotor is) are both the datum in absolute ODrive turns, a multi-turn
-      // float. Whole turns carry no angle, so the card shows the angle within
-      // one turn. It used to be keyed on DegFromHome too, which the firmware
-      // never emits (#47).
-      if (key==='HomePos' || key==='InitialPos') document.getElementById('spinValHome').textContent=spinTurnsToDeg(num);
+      // HomePos (M751; after #54 also a restore from EEPROM) is the datum in
+      // absolute ODrive turns, a multi-turn float. Whole turns carry no angle,
+      // so the card shows the angle within one turn. It used to be keyed on
+      // DegFromHome too, which the firmware never emits (#47), and on boot()'s
+      // InitialPos, which #45 removes with the boot index search (ADR-0026, #286).
+      if (key==='HomePos') document.getElementById('spinValHome').textContent=spinTurnsToDeg(num);
       if (key==='Range')      document.getElementById('spinValRange').textContent=num.toFixed(1);
     }
     const vbusAlt = spinMsg.match(/Vbus=([\d.]+)/);
@@ -2326,6 +2337,8 @@ async function spinStart() {
   // which Marlin sends once the T ramp has finished. Start Spin never reopens the lid: open it with the Lid button once the chuck has stopped.
   if (spinCmdRpm(cmd) > SPIN_LID_RPM) {
     const lid = lidAngles();
+    const low = lidCloseLowMsg();
+    if (low) logErr('Spin: ' + low);
     logInfo('Spin: closing the lid first (' + spinCmdRpm(cmd) + ' RPM is above ' + SPIN_LID_RPM + '); Start Spin does not reopen it');
     sendCmd('M400');
     await new Promise(resolve => sendCmd('M280 P1 S' + lid.closed + ' T' + lid.ms, { onOk: resolve }));
@@ -2376,11 +2389,14 @@ function spinSetPhase(state, text) {
 // under the phase bar and a warn toast. The row belongs to the command whose
 // verdict is on screen: a terminal marker closes that command, and the next
 // command's first line (anything but a WARN, a TELEM or another terminal
-// marker) clears it. OK: READY is not terminal, so the boot WARNs stay up for
-// the whole M75x that booted the ODrive. M750's abort paths end with no
+// marker) clears it. OK: READY is not terminal, so any WARN that boot() prints
+// stays up for the whole M75x that brought up the ODrive (after #45, boot()
+// runs no index search and prints none of today's boot WARNs, ADR-0026). M750's
+// abort paths, its lid-gate refusal (ERR: SPIN_LID_OPEN) included, end with no
 // terminal marker, so after a failed cycle the row stays up until a later
-// command closes with one. The \b keeps HOME_SET from matching a longer token.
-const SPIN_TERMINAL = /^(OK:\s*(CYCLE_COMPLETE|INDEX_COMPLETE|HOME_SET|ABORTED)|ERR:\s*(CYCLE_COMPLETE_NO_HOME|INDEX_HOME_FAILED|HOME_SET_FAILED))\b/;
+// command closes with one. OK: FRAME_REFERENCED is M752's marker when no datum
+// exists (#45). The \b keeps HOME_SET from matching a longer token.
+const SPIN_TERMINAL = /^(OK:\s*(CYCLE_COMPLETE|INDEX_COMPLETE|FRAME_REFERENCED|HOME_SET|ABORTED)|ERR:\s*(CYCLE_COMPLETE_NO_HOME|INDEX_HOME_FAILED|HOME_SET_FAILED))\b/;
 let spinWarnLines = [], spinWarnClosed = false;
 function spinWarnTrack(msg) {
   if (msg.startsWith('WARN:')) {
@@ -2506,7 +2522,7 @@ window.rmrLogHost = {
   // After the Run Log writes sequencer inputs (preset / device apply): re-run every derived display.
   seqRefresh: () => {
     try {
-      syrCalc(); spinPreview(); uvArgonToggle(); updateStampNext(); homeAllToggle();
+      syrCalc(); spinPreview(); uvArgonToggle(); uvLidCloseCheck(); updateStampNext(); homeAllToggle();
       ['syrPos', 'plungerPos'].forEach(id => { const e = document.getElementById(id), v = document.getElementById(id + 'Val'); if (e && v) v.textContent = (+e.value).toFixed(1); });
       document.querySelectorAll('.seq-enable').forEach(cb => seqEnableToggle(cb));
       document.querySelectorAll('.seq-check input, .seq-radio input').forEach(inp => { const l = inp.closest(inp.type === 'radio' ? '.seq-radio' : '.seq-check'); if (l) l.classList.toggle('checked', inp.checked); });
@@ -3085,6 +3101,10 @@ function syrCalFromBarrel() {
 // stopped, and the Syringe block refuses to lower B into a lid last commanded closed.
 const SPIN_LID_RPM = 120;
 const SPIN_DEFAULT_RPM = 5000;   // an M750 without S spins at SPINCOATER_DEFAULT_RPM (Configuration_adv.h)
+// The firmware's own gate (#192): M750 refuses a target above SPINCOATER_LID_MAX_OPEN_RPM (120, the same as
+// SPIN_LID_RPM) with ERR: SPIN_LID_OPEN unless servo 1 was last commanded to LID_CLOSED_MIN_ANGLE or past it
+// (M750.cpp). Keep this equal to LID_CLOSED_MIN_ANGLE.
+const LID_CLOSED_MIN_DEG = 110;
 // G28.cpp moves the lid to 30 deg before any axis on every G28, bare or partial; only a G28 O with nothing to
 // home returns before that. The lid OPEN button uses 30 deg too (servoConfig).
 const LID_HOME_DEG = 30;
@@ -3096,6 +3116,33 @@ let lidLastDeg = null;
 function lidAngles() {
   return { closed: Math.round(numv('uvLidClose', 115)), open: Math.round(numv('uvLidOpen', 30)),
            ms: parseInt(localStorage.getItem('rmr.lidMoveMs') || '800', 10) };
+}
+// Why the UV block's lid-close angle would make the firmware refuse every spin above SPIN_LID_RPM that the
+// Spin Coater block or Start Spin closes the lid for, or null (#286).
+function lidCloseLowMsg() {
+  const c = lidAngles().closed;
+  if (!(c < LID_CLOSED_MIN_DEG)) return null;
+  return 'Lid closed angle ' + c + ' deg is below the firmware\'s closed threshold of ' + LID_CLOSED_MIN_DEG +
+         ' deg, so the firmware will refuse every spin above ' + SPIN_LID_RPM + ' RPM from the Spin Coater block or Start Spin (ERR: SPIN_LID_OPEN). Set it to ' + LID_CLOSED_MIN_DEG + ' deg or more.';
+}
+// The warning under the UV block's "Lid closed angle" field.
+function uvLidCloseCheck() {
+  const w = document.getElementById('uvLidCloseWarn');
+  if (!w) return;
+  const low = lidCloseLowMsg() !== null;
+  w.textContent = low ? 'Below ' + LID_CLOSED_MIN_DEG + ' deg: the firmware refuses every spin above ' + SPIN_LID_RPM + ' RPM (ERR: SPIN_LID_OPEN).' : '';
+  w.hidden = !low;
+}
+// What the console says when M750 printed ERR: SPIN_LID_OPEN, from any sender (Start Spin, the Spin Coater
+// block, the console, the Program Runner). `err` is the line after "ERR:".
+function spinLidRefusedMsg(err) {
+  const m = /servo 1 at (-?\d+) deg/.exec(err);
+  return 'Spin refused by the firmware before it started (ERR: SPIN_LID_OPEN): the chuck did not turn and M750 moved nothing, so the lid stays where it was' +
+         (m ? ' (last commanded to ' + m[1] + ' deg)' : '') + '. The firmware spins above ' + SPIN_LID_RPM +
+         ' RPM only once the lid was last commanded to ' + LID_CLOSED_MIN_DEG + ' deg or more; ' +
+         (lidCloseLowMsg() ? 'set the UV block\'s Lid closed angle (now ' + lidAngles().closed + ' deg) to ' + LID_CLOSED_MIN_DEG +
+                             ' deg or more, since Start Spin and the Spin Coater block close the lid to it, then start the spin again.'
+                           : 'close it with the Lid button, then start the spin again.');
 }
 // Record the lid angle a write commands. A bridge button may write several lines at once.
 function lidTrackTx(cmd) {
@@ -3129,12 +3176,14 @@ function spinCmdRpm(cmd) {
 // and settled for 1 s (M750.cpp), and each is the last line it prints; the index search that H1 runs between the
 // ramp-down and the marker is allowed with the lid open. STATE:STOPPED proves nothing: on the M410 abort path it follows
 // setVelocity(0) at once, with the chuck still turning. '' while the Spin Coater block's M750 runs, 'complete'
-// or 'no home' once one of the two markers came, null otherwise.
+// or 'no home' once one of the two markers came, 'lid refused' after the firmware's lid gate refused it
+// (ERR: SPIN_LID_OPEN, #192: printed before boot(), and the last line that M750 prints), null otherwise.
 let spinLidVerdict = null;
 function spinLidRx(spinMsg) {
   if (spinLidVerdict === null) return;
   if (/^OK:\s*CYCLE_COMPLETE\b/.test(spinMsg))               spinLidVerdict = 'complete';
   else if (/^ERR:\s*CYCLE_COMPLETE_NO_HOME\b/.test(spinMsg)) spinLidVerdict = 'no home';
+  else if (/^ERR:\s*SPIN_LID_OPEN\b/.test(spinMsg))          spinLidVerdict = 'lid refused';
   else spinLidVerdict = '';   // a later line is this block's M750 starting after an earlier command's marker
 }
 async function runSpinBlock() {
@@ -3143,6 +3192,8 @@ async function runSpinBlock() {
   const cmd = 'M750 S' + rpm + ' D' + dur + ' A' + rise + ' C' + sink + ' H' + home;
   const lid = spinCmdRpm(cmd) > SPIN_LID_RPM ? lidAngles() : null;
   if (lid) {
+    const low = lidCloseLowMsg();
+    if (low) logErr('Spin: ' + low);
     seqSetStatus('Spin Coater — closing the lid (' + rpm + ' RPM is above ' + SPIN_LID_RPM + ')…');
     await seqCmd('M400');
     await seqCmd('M280 P1 S' + lid.closed + ' T' + lid.ms);   // the T ramp blocks until the lid is there
@@ -3160,6 +3211,13 @@ async function runSpinBlock() {
     throw e;
   }
   finally { spinLidVerdict = null; rlEvent('spin.done', { aborted: seqAbort, fault: seqFaultReason }); }
+  // The firmware's lid gate refused the M750 before it started (#192). Checked ahead of the lid test below:
+  // the gate is the firmware's, whatever this page thought of the lid.
+  if (verdict === 'lid refused')
+    throw new Error('the firmware refused the spin before it started (ERR: SPIN_LID_OPEN): the chuck did not turn, and the lid stays where it is. ' +
+                    (!lid ? 'Close the lid to ' + LID_CLOSED_MIN_DEG + ' deg or more before a spin above ' + SPIN_LID_RPM + ' RPM.'
+                     : lid.closed < LID_CLOSED_MIN_DEG ? 'The block closed it to ' + lid.closed + ' deg, below the firmware\'s ' + LID_CLOSED_MIN_DEG + ' deg; set the UV block\'s lid closed angle to ' + LID_CLOSED_MIN_DEG + ' deg or more.'
+                     : 'The block closed it to ' + lid.closed + ' deg, yet the firmware still read the lid as not closed; the refusal line in the console gives the angle it read.'));
   if (!lid) return;
   // Judged by the marker, not by the 'ok' (gotcha 25). Throwing ends a Run All here, so a later block (the UV
   // block reopens the lid after its cure) cannot open it either.
@@ -3241,9 +3299,14 @@ function uvProgressRender(p, tNow, uvOn, arOpen, mode) {
 // feedbackStable 2.1 = 66.4 s. doIndexHome(): liveness 6.1 + IDLE 3.8 + index start 5.1 (with its
 // fault report) + search 30.6 + result 0.8 + feedbackStable 1.35 + arm 2.5 + settle 8.25 +
 // feedbackStable 1.35 + unwind 3.6 + report 0.2 = 63.7 s. About 130 s in all; 150 s leaves margin.
+// After #45 (ADR-0026) boot() runs no index search: its term falls to about 16 s, and the coast
+// wait (up to 10 s) and the frame re-zero (about 5.6 s) join doIndexHome(), about 95 s in all.
+// 150 s covers both firmwares.
 const SPIN_INDEX_TIMEOUT_MS = 150000;
 // 'ok' says only that M752 was parsed; its terminal marker says whether the chuck reached the
-// datum. '' while a sequencer M752 step runs (until a marker arrives), null otherwise.
+// datum. '' while a sequencer M752 step runs (until a marker arrives), null otherwise. After #45,
+// an M752 with no datum ends OK: FRAME_REFERENCED ('referenced'): the frame is referenced but no
+// angle is registered until M751 (ADR-0026, D2).
 let uvIndexVerdict = null;
 function uvIndexRx(spinMsg) {
   if (uvIndexVerdict === null) return;
@@ -3251,11 +3314,13 @@ function uvIndexRx(spinMsg) {
   // (another client's M752, say) is not read as this one's.
   if (/^STATE:(BOOTING|HOMING)\b/.test(spinMsg))         uvIndexVerdict = '';
   else if (/^OK:\s*INDEX_COMPLETE\b/.test(spinMsg))      uvIndexVerdict = 'complete';
+  else if (/^OK:\s*FRAME_REFERENCED\b/.test(spinMsg))    uvIndexVerdict = 'referenced';
   else if (/^ERR:\s*INDEX_HOME_FAILED\b/.test(spinMsg))  uvIndexVerdict = 'failed';
   else if (/^ERR:\s*ODrive boot failed\b/.test(spinMsg)) uvIndexVerdict = 'boot failed';
 }
-// Sends M752 as a step that waits for its own 'ok', then passes only on OK: INDEX_COMPLETE (the
-// 'ok' comes on failure too, gotcha 25). `who` heads its console lines; `note` ends each message.
+// Sends M752 as a step that waits for its own 'ok', then passes only on OK: INDEX_COMPLETE or
+// OK: FRAME_REFERENCED (the 'ok' comes on failure too, gotcha 25). `who` heads its console lines;
+// `note` ends each message.
 async function seqIndexHome(who, note) {
   uvIndexVerdict = '';
   let verdict;
@@ -3267,9 +3332,14 @@ async function seqIndexHome(who, note) {
     throw e;
   } finally { uvIndexVerdict = null; }
   if (verdict === 'complete') { logInfo(who + ': spincoater at its datum (OK: INDEX_COMPLETE)'); return; }
+  if (verdict === 'referenced') {
+    logInfo(who + ': spincoater frame referenced, but no datum is set (OK: FRAME_REFERENCED), so chuck angles are not registered until M751 (Set Home).');
+    showToast('No spincoater datum: angles are not registered until M751 (Set Home)', 'warn');
+    return;
+  }
   throw new Error(verdict === 'failed'      ? 'spincoater index search failed (ERR: INDEX_HOME_FAILED): the chuck is not at its datum, see the console.' + note
                 : verdict === 'boot failed' ? 'spincoater index search did not run: the ODrive boot failed, check its power and the Serial2 link.' + note
-                :                             'M752 ended without OK: INDEX_COMPLETE or ERR: INDEX_HOME_FAILED, so the chuck may not be at its datum.' + note);
+                :                             'M752 ended without OK: INDEX_COMPLETE, OK: FRAME_REFERENCED or ERR: INDEX_HOME_FAILED, so the chuck may not be at its datum.' + note);
 }
 // Optional spincoater index search (M752), run AFTER the cure (#183). M752 blocks Marlin's
 // serial input until it returns, so sent during the cure it held back the lamp-off, the
@@ -3694,6 +3764,7 @@ function spinPresetDelete() {
   spinPresetsRefresh(); syrCalc(); spinPreview(); updateStampNext();
   uvCanvas.init();
   uvArgonToggle();      // also draws the idle progress bar + timeline preview
+  uvLidCloseCheck();    // the warning for a lid-close angle the firmware's lid gate refuses (#286)
   seqApplyHomeLock();   // everything but Homing / Spin Coater starts locked
   document.querySelectorAll('.seq-check input, .seq-radio input').forEach(inp => {
     inp.addEventListener('change', () => {
