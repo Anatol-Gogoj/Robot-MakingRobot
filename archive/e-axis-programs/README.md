@@ -1,6 +1,6 @@
 # Archived E-axis syringe programs
 
-These files are kept for reference only. They are not maintained, `tests/run.mjs` does not run
+These files are kept for reference only. They are not maintained, `ui/tests/run.mjs` does not run
 them, and nothing in the live repo reads them. Do not send them to the machine.
 
 ## What each file was
@@ -38,6 +38,6 @@ come from it.
 ## The moved tests do not run
 
 `tests/segment-runner.test.mjs` and `tests/layercycle-equivalence.test.mjs` import
-`./harness.mjs`, which lives in the repo's `tests/` folder. From here the import does not
+`./harness.mjs`, which lives in the repo's `ui/tests/` folder. From here the import does not
 resolve, and the runner and G-code paths they take as arguments have moved. To revive them, move
-the files back first.
+the files into `ui/tests/` first.

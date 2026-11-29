@@ -5,8 +5,8 @@ exist because PR bodies in this repo make quantitative claims, such as "13 of 17
 before this change", and a claim nobody can re-run is not evidence.
 
 ```bash
-node tests/run.mjs        # all checks against the HTML files in the repo root
-node tests/run.mjs -v     # the same, with each check's own output
+node ui/tests/run.mjs        # all checks against the HTML files in ui/
+node ui/tests/run.mjs -v     # the same, with each check's own output
 ```
 
 Node 18 or newer. No dependencies, no install step, nothing to build.
@@ -14,7 +14,7 @@ Node 18 or newer. No dependencies, no install step, nothing to build.
 On a Windows machine without Node, VS Code's bundled Electron runs the suite:
 
 ```bash
-ELECTRON_RUN_AS_NODE=1 "$LOCALAPPDATA/Programs/Microsoft VS Code/Code.exe" tests/run.mjs > out.txt 2>&1
+ELECTRON_RUN_AS_NODE=1 "$LOCALAPPDATA/Programs/Microsoft VS Code/Code.exe" ui/tests/run.mjs > out.txt 2>&1
 ```
 
 `Code.exe` is a GUI-subsystem program, so redirect its output or nothing prints. Write
@@ -49,7 +49,7 @@ to feed a line in. That is all of it: no browser, no headless Chrome, no mock fr
 
 ## Expected result on `main`
 
-**`node tests/run.mjs` reports 29 passed, 0 failed, 0 skipped** (measured 2026-11-28 with the
+**`node ui/tests/run.mjs` reports 29 passed, 0 failed, 0 skipped** (measured 2026-11-28 with the
 #286 lid-gate and frame-marker check added; 28 earlier that day with the #284 C-homing check added; 27 on 2026-11-11 with the #218 panel-button check added; it was 22 on 2026-10-20, after #48, #173, #182 and #183). Any
 failure, or a change in that count, is a regression.
 

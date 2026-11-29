@@ -116,8 +116,8 @@ both HTML files are patched, the Touch `seqCmd` / `seqAwaitOk` gained the Contro
 | `RMR_Controller.html` | Run Log tab (`#tabbtn-runlog` / `#tab-runlog` / `#rlRoot`), strip `#rlStrip` in the sequencer toolbar, `window.rmrLogHost`, shims `rlEvent` / `rlRx` / `rlHoldPoint`, hooks in the block runners / `seqRunAll` / `seqRunBlock` / `seqStop` / `seqFault` / `emergencyStop` / `processLine`, and the **canonical** `RMR-RUNLOG` block (≈1200 lines) before `</body>` |
 | `RMR_Touch.html` | Log tab (`tabNames` + button + `#tab-log`), the same glue and hooks, per-line try/catch in `readLoop`, `seqCmd` / `seqAwaitOk` timeouts (90 s default, `G28` 240 s, `M750` computed), and the synced copy of the block |
 | `tools/sync_runlog.py` | Controller → Touch block sync; `--check`; `--from FILE` |
-| `tests/harness.mjs` | runs every inline script of a page (the old first-script regex loaded only the theme applier) |
-| `tests/runlog.test.mjs`, `tests/runlog-sync.test.mjs`, `tests/run.mjs`, `tests/README.md` | new checks |
+| `ui/tests/harness.mjs` | runs every inline script of a page (the old first-script regex loaded only the theme applier) |
+| `ui/tests/runlog.test.mjs`, `ui/tests/runlog-sync.test.mjs`, `ui/tests/run.mjs`, `ui/tests/README.md` | new checks |
 | `claude.md`, `README.md` | Run Log section, gotcha #29, file inventory, to-do |
 
 ## 6. Gotchas (also in `claude.md` #29)
@@ -160,7 +160,7 @@ Marlin (`ok` after every command; `echo:SPIN STATE/DATA/OK` lines before the `M7
 ## 9. Before trusting it on the machine
 
 1. Run one real layer with logging armed and compare the dispense / spin / cure times with the console.
-2. Run `node tests/run.mjs` on a machine with Node 18+ (expect the pre-existing `#47` / `#48` failures
+2. Run `node ui/tests/run.mjs` on a machine with Node 18+ (expect the pre-existing `#47` / `#48` failures
    plus the three new `run log` checks passing).
 3. Open an exported `.xlsx` in Excel (formulas recalculate on load) and paste it beside the reference
    sheet.

@@ -4,7 +4,7 @@
 // until a reconnect. A connect brings the poll back while the Auto box is still ticked, so the
 // guard on seqEnd() does not leave the box ticked with no poll behind it.
 //
-//   node tests/seq-end-poll.test.mjs RMR_Controller.html RMR_Touch.html
+//   node ui/tests/seq-end-poll.test.mjs ui/RMR_Controller.html ui/RMR_Touch.html
 import { loadUI } from './harness.mjs';
 
 let fails = 0;

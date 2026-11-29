@@ -331,7 +331,7 @@ for (const [what, act] of [
 // == T19: the UV block's M752 ==
 // Since #183 the M752 runs after the lamp-off, as a step of its own (sent during the cure it
 // held the lamp-off back). A console command still unanswered when it goes out is answered
-// first, and that ok must not end the M752 step. tests/uv-index-order.test.mjs covers the rest.
+// first, and that ok must not end the M752 step. ui/tests/uv-index-order.test.mjs covers the rest.
 console.log("\nT19 sequencer: the UV block's M752 follows the lamp-off and waits for its own ok");
 await seqFresh();
 ev('seqSetHomed')(true, 'test');

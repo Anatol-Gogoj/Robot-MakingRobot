@@ -12,10 +12,10 @@
 // These checks drive the real blocks through the real ok ledger. A fake Marlin answers every
 // written command in order, printing the M750 lines taken verbatim from M750.cpp first.
 //
-//   node tests/lid-spin-rule.test.mjs RMR_Controller.html RMR_Touch.html
+//   node ui/tests/lid-spin-rule.test.mjs ui/RMR_Controller.html ui/RMR_Touch.html
 //
 // Given several pages, it runs itself once per page, each in its own process (its own vm and
-// timers), so one row in tests/run.mjs covers both.
+// timers), so one row in ui/tests/run.mjs covers both.
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { loadUI } from './harness.mjs';
