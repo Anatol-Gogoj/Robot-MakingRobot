@@ -6832,7 +6832,7 @@ def BomRows():
         ("Plates and panels", "printed", NotBought, "Printed DIN clips and carriers", "-",
          ", ".join("%s %d" % (clipNames[k], n) for k, n in clips.items()), sum(clips.values()), "-", 0, None,
          "the parts without DIN feet (PartSize mount clip), each %s mm over its rail" % Mm(Clip),
-         "Printed in house like CAD/PSU DIN mount, which is for the PSU standing: the flat 24 V PSU's "
+         "Printed in house like CAD/12_frame/12-07_PSU_DIN_mount_v01, which is for the PSU standing: the flat 24 V PSU's "
          "mount is not designed yet (ADR-0010)"),
         # ---- cutting the 2020 sticks
         ("Cutting tools", Amz, Optional, "Miter saw, 10 in, single bevel", "B0FBPB1MJ8",
