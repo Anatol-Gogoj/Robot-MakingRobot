@@ -1,0 +1,147 @@
+Storage towers v4 capacity study, calc (2026-11-28)
+====================================================================================================
+Inputs: SI = tools/stowage_interface.py v20261128-A; BE = tools/build_belt_elevator.py v20261128-D (v3 working
+copy, #282); BS = 2026-11-27 belt study; LE = 2026-11-20 L-E sim; ASSUMED and UNCONFIRMED as tagged in the script.
+
+1. The brief's rough ceiling (stacks down to z 40), checked
+  library: (S0 344.0 - 40) / 5.1336 = 59.22 -> 59 masks (brief: about 59): confirmed
+  cartridges: D lands 10.5 under C's pick, so D binds: (339.5 - 40) / 4.762 = 62.89 -> 62 (C alone would give 65;
+  brief: about 64): corrected to 62, since D's pad must reach as low as C's stroke takes it
+  But the floor is not what binds a coupled belt tower. A carriage clamps the run, so it travels the full stroke,
+  and the stroke plus the carriage's own height must fit between the loop's two turnarounds (section 2).
+
+2. What sets each column's lowest pad in v3 (Q1)
+  library: tab centre 75.5..261.5 (drive flanges at 61.5 + 2 + half the 24 mm tab; idler cheeks at 275.5), blocks
+    on rails 45.0..320.5, 69.5 above and 30.9 below the tab centre: centre 75.9..251.0, 175.1 of travel
+    -> at most 33 masks; v3 holds 32 (164.27, 10.8 spare). The 60T drive pulley at z 40 (flange top 61.5), the
+    93 mm clamp drop and the two-block carriage set the floor; the pad never reaches the worm stage (z 95), the
+    cable bands (z 30) or the table. The cage spiders (z 125..130) sit under the lowest pad (179.7) by choice.
+  cartridges: carriage 62.6 tall in 70.85..324.5 (2 over the base bar, which spans the 60T drive pulley; 2 under the
+    20T idlers at 336.5): 191.05 of travel -> at most 40; v3 holds 40 (185.72, 5.33 spare). The base bar over the 60T
+    and the 62.6 carriage set the floor. The webs do not: BE sizes each web from its column's lowest pad, so its
+    inner part ends 1.5 over the cartridge worm housing (CartGeom: Din = lowest pad - 96.5); the tubes start at z 140.
+
+3. Capacity by drive layout (Q2). Rule: N is the smaller of the window bound and the floor bound, each with
+   1 mm spare. Window bound: the clamp tab between the turnarounds and the blocks between the rail's ends,
+   their offset chosen by the carriage design. Floor bound: the pad's underside over what lies below it.
+  D1 lib (rec.)          N 44  (window 44, floor 46; tab 230.5, blocks 227.9; binds: block window; pad low 118.12; spare 2.06)
+  D1 lib, bands kept     N 40  (window 40, floor 46; tab 230.5, blocks 209.3; binds: block window; pad low 138.66; spare 3.95)
+  D1 lib, 20T drive      N 44  (window 44, floor 46; tab 234.0, blocks 227.9; binds: block window; pad low 118.12; spare 2.06)
+  D1 lib, 2 x MGN12C     N 44  (window 44, floor 46; tab 230.5, blocks 249.3; binds: tab window; pad low 118.12; spare 4.62)
+  D1 cart (rec.)         N 42  (window 42, floor C 48, D 46; travel 200.05; binds: carriage window; pads C 150.00, D 139.50; spare 4.81)
+  D1 cart, 2 x MGN7C     N 46  (window 46, floor C 48, D 46; travel 216.65; binds: carriage window; pads C 130.95, D 120.45; spare 2.36)
+  D1 cart, no base bar   N 44  (window 44, floor C 48, D 46; travel 207.40; binds: carriage window; pads C 140.47, D 129.97; spare 2.63)
+  D2 lib                 N 44  (window 44, floor 59; tab 244.5, blocks 227.9; binds: block window; pad low 118.12; spare 2.06)
+  D2 lib, 2 x MGN12C     N 47  (window 47, floor 59; tab 244.5, blocks 249.3; binds: tab window; pad low 102.72; spare 3.26)
+  D2 cart                N 45  (window 45, floor C 54, D 54; travel 214.09; binds: carriage window; pads C 135.71, D 125.21; spare 4.56)
+  D3 lib                 N 63  (window open below the table; binds: floor; pads 20.58; spare 4.70)
+  D3 cart                N 67  (window open below the table; binds: floor; pads C 30.95, D 20.45; spare 4.34)
+  D4 (drive on top, inverted loop): no plan room for a worm stage at z 240..337 beside either spine (the A-B gap
+    between the column keep-ins is 20 mm, the C-D wedge 17 to 21 mm), and nothing in the strip may rise above
+    StorageCeiling 350 (SI) under the 360 transit plane. Infeasible; not scored.
+  Window inputs: library tab 54.5 (30T flange top + 2) or 51.0 (20T) to 309.0 (20T top idler at axle 320); rails
+    12.35..332.09 (base plate + 6 mm stop; head plate 4.76 mm under the 337 ceiling); cartridge 61.85 (base bar over a
+    30T drive and 20T idler at z 40) to 324.5 (v3). D2 upper strand turnaround axle 29.5. D3 window open below the
+    table. Floor: pad underside 2 mm over the worm stages (SI LowFloorTop 97); the C and D webs are re-derived from
+    the new lowest pads as BE does (inner depth from the pad top: C 53.5, D 43.0 at 42; C 34.4, D 23.9 at 46), with a
+    20 mm minimum (ASSUMED); D3 on a 6.35 floor ring.
+  D3 needs the library tab window to start at -38.4 and the cartridge carriage window at -52.4, so the bottom
+    turnaround axles sit about 53 and 74 below the tabletop, and the worm stages (95 tall, 55 of it on one side
+    of the wheel axis, hung inverted) reach about 108 and 129 below it. The table, its thickness and what is under
+    it are UNMEASURED.
+
+  Pitch sensitivity of the recommended D1 windows (#247 thinner mask and cartridge), N:
+    bare mask pitch 5.134 / 4.8 / 4.6 / 4.4: 44 / 47 / 49 / 51 masks
+    cartridge pitch 4.762 / 4.512 / 4.262 / 3.762: 42 / 45 / 47 / 53 cartridges
+
+4. Scores (1 = worst, 5 = best; weights capacity 3, cost 1, stiffness 2, access 2, cable routes 1, unknowns 2)
+  D0 v3 as is (32/40)                                    Capa 1 Cost 5 Stif 4 Acce 4 Rout 3 Unkn 4  total 35 of 55
+  D1 drives stay under the pads, small pulleys (44/42)   Capa 3 Cost 4 Stif 4 Acce 4 Rout 3 Unkn 4  total 40 of 55
+  D2 drives at the back, floor omega (44..47/45)         Capa 3 Cost 2 Stif 2 Acce 3 Rout 3 Unkn 2  total 28 of 55
+  D3 through the tabletop (63/67)                        Capa 5 Cost 1 Stif 3 Acce 2 Rout 2 Unkn 1  total 30 of 55
+  with capacity weighted 5: D0 37, D1 46, D2 34, D3 40
+  with capacity weighted 7: D0 39, D1 52, D2 40, D3 50
+  D3 does not overtake D1 even at capacity weight 7. If the table is measured and a cut-out approved (D3's
+  unknowns 1 -> 4, +6), D3 ties D1 at capacity weight 5 and wins at 7.
+
+5. Loads with the bigger stacks (Q3), recommended D1: 30T drive pulleys, U and I drivers at 0.5 A
+  library           30T r 9.55: heavier side 22.8 N; S2 (110 N + that) 1.27 N.m on the wheel = 1.55x under KHK's 1.96
+                    at 0.5 A the 17HS08 holds about 8.0 N.cm: a stall pushes the pad with 94 N (S2 asks 110;
+                    ISO/TS 15066 hand 140, BS); lifting the 18.3 N one-way load needs 2.80 N.cm at mu 0.4:
+                    margin 2.3 on the lower listing (13 N.cm at 1 A, scaled to 0.5 A)
+  cartridge         30T r 9.55: heavier side 16.1 N; S2 (110 N + that) 1.20 N.m on the wheel = 1.63x under KHK's 1.96
+                    at 0.5 A the 17HS08 holds about 8.0 N.cm: a stall pushes the pad with 94 N (S2 asks 110;
+                    ISO/TS 15066 hand 140, BS); lifting the 13.3 N one-way load needs 2.03 N.cm at mu 0.4:
+                    margin 3.2 on the lower listing (13 N.cm at 1 A, scaled to 0.5 A)
+  library v3 (60T)  60T r 19.10: heavier side 19.6 N; S2 (110 N + that) 2.48 N.m on the wheel = 0.79x under KHK's 1.96
+  v3 for comparison: BE checks print 2.48 N.m at S2, 1.26x OVER the 1.96 life rating (an owner decision). With
+  30T pulleys the S2 torque halves and stays under the rating itself, so the 4037N133 wheel and the 17HS08 stay;
+  nothing is replaced. The price is half the speed per motor turn (1.2 mm) and a current set to 0.5 A.
+  Library bias: with B full (44 masks, 6.16 N) A must carry 1.45 N more steel (148 g) to keep the 6 N one-way load
+    (BE rule). Belt preload rule 1.25 x the heavier side: library 28.4 N against 30 (BE), cartridge 20.2 N against 25:
+    both ok. SDP/SI's working tension for 6 mm GT2 is about 21.5 N and Gates lists 169 N (BS cannot reconcile them);
+    v3 already runs above the SDP/SI figure.
+  Pad sag S1 (whole chain, scaled from BE's printed chains by the pad load): library 0.0334 mm, cartridge 0.0182 mm,
+    both under 0.05. The library blocks sit 46.4 apart instead of 55, and BE's pitch-couple share grows by
+    (55 / 46.4)^2 = 1.40; on BE's vertical S3 chain (0.0765 at B) that is at most +0.031: about 0.11, under 0.5.
+  Belt stretch: a full column sits at the bottom, next to the drive; 26 mm of belt under it gives 613 N/mm and
+    0.0101 mm for the whole library stack (loop about 588 mm).
+
+6. Process (Q4)
+  Seconds per layer (one mask swapped per layer, 200 random 32-layer devices; move times from the axis limits,
+  LE's dwells, RT's 0.4 s per leg and 0.6 s pick check, U at 10 mm/s and 50 mm/s^2 in series), against 475 s:
+  masks  policy     recipe                        moves      max    mean s     p95 s     max s      > 475 s
+  32     x column   random over the library        10.5       31     135.7     280.3     353.6     0 of 6200
+  32     x column   random over 32 of them         10.5       31     135.7     280.3     353.6     0 of 6200
+  32     shorter    random over the library        10.4       31     135.1     280.3     353.6     0 of 6200
+  32     shorter    random over 32 of them         10.4       31     135.1     280.3     353.6     0 of 6200
+  32     lookahead  random over the library        10.5       31     136.2     288.8     353.6     0 of 6200
+  32     lookahead  random over 32 of them         10.5       31     136.2     288.8     353.6     0 of 6200
+  44     x column   random over the library        14.3       43     176.0     374.8     479.8     1 of 6200
+  44     x column   random over 32 of them         14.0       42     173.3     384.2     469.4     0 of 6200
+  44     shorter    random over the library        14.2       43     175.3     374.8     479.8     1 of 6200
+  44     shorter    random over 32 of them         14.0       42     172.6     375.4     469.4     0 of 6200
+  44     lookahead  random over the library        14.3       43     176.7     376.1     479.8     3 of 6200
+  44     lookahead  random over 32 of them         14.1       43     174.2     384.3     478.7     1 of 6200
+  63     x column   random over the library        20.7       61     244.5     532.9     670.9   598 of 6200
+  63     x column   random over 32 of them         19.8       62     234.6     532.7     681.4   583 of 6200
+  63     shorter    random over the library        20.7       61     243.8     532.9     670.9   588 of 6200
+  63     shorter    random over 32 of them         19.8       62     233.9     532.3     681.4   576 of 6200
+  63     lookahead  random over the library        20.9       62     245.7     532.9     679.6   627 of 6200
+  63     lookahead  random over 32 of them         19.9       62     235.6     532.8     681.4   613 of 6200
+  A pile move is one U step of one pitch (0.71 s) whatever the depth: a deeper column costs only the masks above
+  the one wanted, so the mean grows with the library (136 s at 32, about 175 s at 44). Drawing a device's masks
+  from only 32 of the 44 barely helps, since the idle masks start shuffled among the working ones; sinking them
+  to the column bottoms once, when the library is loaded, is the cheap fix (not simulated).
+  D drop: coupled, so the landing stays at 339.5 and the drop at 15.5 mm for every count (SI); D's pad carries up
+    to 13.0 N (v3 12.4 N). The 10.74 mm unguided fall above D's rim is unchanged.
+  Mask magnets (#247): the pull acts between neighbours (0.57 N at today's pitch) and does not add up with height;
+    the bottom mask carries 6.0 N of stack on its three ears (v3 4.3). The double-pick knife edge and the keeper
+    under the bottom mask are #247's, unchanged by v4.
+  Loading from above, gantry parked (ASSUMED 8 s per mask by hand plus one U pitch; 15 s per cartridge swap, spent
+    off D and fresh onto C, plus one I pitch): library 6.4 min (v3 4.6), full cartridge exchange 11.0 min (v3 10.5).
+
+7. Interface values the recommended v4 changes (proposals to the storage lead; SI names)
+  Counts LibMax                32         -> 44
+  Counts CartMax               40         -> 42
+  Travel LibPadMin             179.726    -> 118.123
+  Travel LibK (PA + PB)        523.726    -> 462.123
+  Travel U                     164.274    -> 225.877
+  Travel CPadMin               159.52     -> 149.996
+  Travel CartK (PC + PD)       494.258    -> 484.734
+  Travel DPadMin               149.02     -> 139.496
+  Travel I                     185.718    -> 195.242
+  DriveMmPerMotorRev           2.4        -> 1.2
+  StepsPerMm (1/8 step)        666.667    -> 1333.333
+  steps per bare mask          3422.4     -> 6844.8
+  steps per cartridge          3174.7     -> 6349.3
+  U and I driver current       1.0 A      -> 0.5 A
+  payload zone A, B bottom     179.726    -> 118.123
+  payload zone C bottom        159.52     -> 149.996
+  payload zone D bottom        149.02     -> 139.496
+  Unchanged: column axes, faces (S0, CPick, DEject, DLandTop), transit 360, StorageCeiling 350, LowFloorTop 97,
+  pins, beams, the slide band. Keep-in changes: the library carriages now sweep to z 12.35 beside the spine, so the
+  U-motor floor band (y 162..170) and the library beam band (y 212..222) and beam A's drop (x 80..96) must leave
+  x 52..154, y 160..222 below z 97; kept, they hold the library to 40. D's tube reaches down to z <= 133.5 and C's
+  to <= 144.0 (v3: both from 140). Library cage spiders move from z 125..130 to under 107.6.
+

@@ -1,0 +1,68 @@
+# Builds the D1 study model in the FreeCAD GUI (colors, transparency) and writes the renders like v2's renders_v2:
+# overview iso, plan, front, right, each tower iso, each tower without its cages or tubes, the cartridge tower from
+# the rear. Run:  "C:\Program Files\FreeCAD 1.1\bin\freecad.exe" D1_render.FCMacro   (closes itself)
+import os
+import sys
+import traceback
+
+import FreeCAD as App
+import FreeCADGui as Gui
+
+# the folder holding this macro: D1_DIR if set, else the macro's path on the command line, else the working directory
+Here = os.environ.get("D1_DIR") or next((os.path.dirname(os.path.abspath(a)) for a in sys.argv
+                                         if a.endswith("D1_render.FCMacro")), os.getcwd())
+Out = os.path.join(Here, "renders_D1")
+os.makedirs(Out, exist_ok=True)
+Log = open(os.path.join(Out, "render.log"), "w", encoding="utf-8")
+sys.path.insert(0, Here)
+os.environ["D1_NO_AUTORUN"] = "1"
+V = App.Vector
+try:
+    import D1_model as M
+    doc = M.Build()
+    Gui.updateGui()
+    view = Gui.getDocument(doc.Name).activeView()
+    view.setAxisCross(False)
+    objs = [o for o in doc.Objects if o.TypeId == "Part::Feature"]
+    lib = ("Lib", "CageRodsA", "CageRodsB", "CageSpider", "CageTopRing", "MasksA", "MasksB")
+    cart = ("Cart", "TubeC", "TubeD", "CartridgesC", "CartridgesD")
+
+    def Show(keep=None, hide=()):
+        for o in objs:
+            vis = keep is None or o.Name.startswith(keep)
+            if o.Name.startswith(hide) or o.Name.startswith("ControlBoxRef"):
+                vis = False
+            o.ViewObject.Visibility = vis
+
+    def Shot(name, how, keep=None, hide=(), turn=0.0):
+        Show(keep, hide)
+        Gui.updateGui()
+        getattr(view, how)()
+        if turn:
+            q = view.getCameraOrientation()
+            view.setCameraOrientation(App.Rotation(V(0, 0, 1), turn).multiply(q))
+        view.fitAll()
+        Gui.updateGui()
+        view.saveImage(os.path.join(Out, name), 1800, 1350, "White")
+        Log.write("wrote %s\n" % name)
+
+    Shot("01_Overview_Iso.png", "viewIsometric")
+    Shot("02_Plan_Top.png", "viewTop")
+    Shot("03_Front.png", "viewFront")
+    Shot("04_Right.png", "viewRight")
+    Shot("05_LibraryTower_Iso.png", "viewIsometric", keep=lib)
+    Shot("06_LibraryTower_NoCages.png", "viewIsometric", keep=lib, hide=("Cage", "Masks"))
+    Shot("07_CartridgeTower_Iso.png", "viewIsometric", keep=cart)
+    Shot("08_CartridgeTower_NoTubes.png", "viewIsometric", keep=cart, hide=("Tube", "Cartridges"))
+    Shot("09_CartridgeTower_Rear.png", "viewIsometric", keep=cart, hide=("Tube", "Cartridges"), turn=180.0)
+    Shot("10_LibraryTower_Rear_NoCages.png", "viewIsometric", keep=lib, hide=("Cage", "Masks"), turn=180.0)
+    Show()
+    doc.save()
+    Log.write("RENDER DONE\n")
+except Exception:
+    Log.write(traceback.format_exc())
+    Log.write("RENDER FAILED\n")
+Log.close()
+for n in list(App.listDocuments().keys()):
+    App.closeDocument(n)
+Gui.getMainWindow().close()

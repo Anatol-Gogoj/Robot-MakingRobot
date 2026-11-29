@@ -1,0 +1,544 @@
+{
+ "Inputs": {
+  "BarePitch": 5.133573,
+  "CartPitch": 4.762,
+  "S0": 344.0,
+  "CPick": 350.0,
+  "DLand": 339.5,
+  "MaskN": 0.14,
+  "CartN": 0.31,
+  "LibToday": 32,
+  "CartToday": 40,
+  "V3LibTabCentre": [
+   75.5,
+   261.5
+  ],
+  "V3LibTabToBlockTop": 69.5,
+  "V3LibTabToBlockBot": 30.9,
+  "V3LibRail": [
+   45.0,
+   320.5
+  ],
+  "V3CartWindow": [
+   70.85,
+   324.5
+  ],
+  "CartCarriageH": 62.6,
+  "WormTop": 95.0,
+  "LowFloorTop": 97.0,
+  "BandTop": 30.0,
+  "ShaftZ": 40.0,
+  "BasePlateT": 6.35,
+  "RailStopH": 6.0,
+  "FlangeR": [
+   [
+    20,
+    9.0
+   ],
+   [
+    30,
+    12.5
+   ],
+   [
+    60,
+    21.5
+   ]
+  ],
+  "PulleyGap": 2.0,
+  "LibTopIdlerZ": 320.0,
+  "LibHeadPlateT": 4.76,
+  "LibCeiling": 337.0,
+  "LibTabH": 24.0,
+  "MGN12H_L": 45.4,
+  "MGN12C_L": 34.7,
+  "MGN7H_L": 30.8,
+  "MGN7C_L": 22.5,
+  "BlockGap": 1.0,
+  "LibPadDepth": 9.53,
+  "CartPadDepth": 4.76,
+  "CWebDepth": 58.3,
+  "DWebDepth": 47.8,
+  "PadLevelTongue": 5.0,
+  "MinSlack": 1.0
+ },
+ "V3": {
+  "LibTravel": 175.1,
+  "LibMax": 33,
+  "CartTravel": 191.05,
+  "CartMax": 40
+ },
+ "Variants": {
+  "D1 lib (rec.)": {
+   "N": 44,
+   "NWindow": 44,
+   "NFloor": 46,
+   "TabTravel": 230.5,
+   "BlockTravel": 227.94,
+   "Bind": "block window",
+   "PadLow": 118.12278799999999,
+   "Spare": 2.0627879999999834
+  },
+  "D1 lib, bands kept": {
+   "N": 40,
+   "NWindow": 40,
+   "NFloor": 46,
+   "TabTravel": 230.5,
+   "BlockTravel": 209.29000000000002,
+   "Bind": "block window",
+   "PadLow": 138.65708,
+   "Spare": 3.947080000000028
+  },
+  "D1 lib, 20T drive": {
+   "N": 44,
+   "NWindow": 44,
+   "NFloor": 46,
+   "TabTravel": 234.0,
+   "BlockTravel": 227.94,
+   "Bind": "block window",
+   "PadLow": 118.12278799999999,
+   "Spare": 2.0627879999999834
+  },
+  "D1 lib, 2 x MGN12C": {
+   "N": 44,
+   "NWindow": 44,
+   "NFloor": 46,
+   "TabTravel": 230.5,
+   "BlockTravel": 249.34,
+   "Bind": "tab window",
+   "PadLow": 118.12278799999999,
+   "Spare": 4.622787999999986
+  },
+  "D1 cart (rec.)": {
+   "N": 42,
+   "NWindow": 42,
+   "NFloorC": 48,
+   "NFloorD": 46,
+   "Travel": 200.04999999999998,
+   "Bind": "carriage window",
+   "CPadLow": 149.996,
+   "DPadLow": 139.496,
+   "Spare": 4.807999999999993
+  },
+  "D1 cart, 2 x MGN7C": {
+   "N": 46,
+   "NWindow": 46,
+   "NFloorC": 48,
+   "NFloorD": 46,
+   "Travel": 216.64999999999998,
+   "Bind": "carriage window",
+   "CPadLow": 130.948,
+   "DPadLow": 120.44800000000001,
+   "Spare": 2.359999999999985
+  },
+  "D1 cart, no base bar": {
+   "N": 44,
+   "NWindow": 44,
+   "NFloorC": 48,
+   "NFloorD": 46,
+   "Travel": 207.4,
+   "Bind": "carriage window",
+   "CPadLow": 140.472,
+   "DPadLow": 129.972,
+   "Spare": 2.6340000000000146
+  },
+  "D2 lib": {
+   "N": 44,
+   "NWindow": 44,
+   "NFloor": 59,
+   "TabTravel": 244.53520910529676,
+   "BlockTravel": 227.94,
+   "Bind": "block window",
+   "PadLow": 118.12278799999999,
+   "Spare": 2.0627879999999834
+  },
+  "D2 lib, 2 x MGN12C": {
+   "N": 47,
+   "NWindow": 47,
+   "NFloor": 59,
+   "TabTravel": 244.53520910529676,
+   "BlockTravel": 249.34,
+   "Bind": "tab window",
+   "PadLow": 102.722069,
+   "Spare": 3.2572781052967628
+  },
+  "D2 cart": {
+   "N": 45,
+   "NWindow": 45,
+   "NFloorC": 54,
+   "NFloorD": 54,
+   "Travel": 214.08520910529674,
+   "Bind": "carriage window",
+   "CPadLow": 135.71,
+   "DPadLow": 125.21000000000001,
+   "Spare": 4.557209105296749
+  },
+  "D3 lib": {
+   "N": 63,
+   "NWindow": 241,
+   "NFloor": 63,
+   "TabTravel": 1285.0,
+   "BlockTravel": 1240.2900000000002,
+   "Bind": "floor",
+   "PadLow": 20.584901000000002,
+   "Spare": 4.704901000000007
+  },
+  "D3 cart": {
+   "N": 67,
+   "NWindow": 265,
+   "NFloorC": 69,
+   "NFloorD": 67,
+   "Travel": 1261.9,
+   "Bind": "floor under D",
+   "CPadLow": 30.946000000000026,
+   "DPadLow": 20.446000000000026,
+   "Spare": 947.6080000000002
+  }
+ },
+ "Sensitivity": {
+  "lib 5.1336": 44,
+  "lib 4.8000": 47,
+  "lib 4.6000": 49,
+  "lib 4.4000": 51,
+  "cart 4.762": 42,
+  "cart 4.512": 45,
+  "cart 4.262": 47,
+  "cart 3.762": 53
+ },
+ "Scores": {
+  "D0 v3 as is (32/40)": {
+   "Capacity": 1,
+   "Cost": 5,
+   "Stiffness": 4,
+   "Access": 4,
+   "Routes": 3,
+   "Unknowns": 4
+  },
+  "D1 drives stay under the pads, small pulleys (44/42)": {
+   "Capacity": 3,
+   "Cost": 4,
+   "Stiffness": 4,
+   "Access": 4,
+   "Routes": 3,
+   "Unknowns": 4
+  },
+  "D2 drives at the back, floor omega (44..47/45)": {
+   "Capacity": 3,
+   "Cost": 2,
+   "Stiffness": 2,
+   "Access": 3,
+   "Routes": 3,
+   "Unknowns": 2
+  },
+  "D3 through the tabletop (63/67)": {
+   "Capacity": 5,
+   "Cost": 1,
+   "Stiffness": 3,
+   "Access": 2,
+   "Routes": 2,
+   "Unknowns": 1
+  }
+ },
+ "Totals": {
+  "D0 v3 as is (32/40)": 35,
+  "D1 drives stay under the pads, small pulleys (44/42)": 40,
+  "D2 drives at the back, floor omega (44..47/45)": 28,
+  "D3 through the tabletop (63/67)": 30
+ },
+ "Loads": {
+  "library": {
+   "Teeth": 30,
+   "HeavySideN": 22.75,
+   "S2WheelNm": 1.2676691217269465,
+   "S2VsRating": 1.5461447836876319,
+   "MotorNcmAtAmps": 8.0,
+   "StallPadN": 93.82890058721514,
+   "RunNeedNcm": 2.799089815145782,
+   "RunMargin": 2.3221834343538093
+  },
+  "cartridge": {
+   "Teeth": 30,
+   "HeavySideN": 16.12977,
+   "S2WheelNm": 1.204450581992631,
+   "S2VsRating": 1.6272979807584929,
+   "MotorNcmAtAmps": 8.0,
+   "StallPadN": 93.82890058721514,
+   "RunNeedNcm": 2.0282797620878363,
+   "RunMargin": 3.204686119487353
+  },
+  "library v3 (60T)": {
+   "Teeth": 60,
+   "HeavySideN": 19.62,
+   "S2WheelNm": 2.4755596468285774,
+   "S2VsRating": 0.791740163688216
+  }
+ },
+ "Sim": {
+  "32|x column|random over the library": {
+   "MovesMean": 10.471935483870968,
+   "MovesMax": 31,
+   "SecMean": 135.736226227201,
+   "SecP95": 280.2529353228797,
+   "SecMax": 353.56542314568003,
+   "OverWindow": 0.0,
+   "OverCount": 0,
+   "Layers": 6200
+  },
+  "32|x column|random over 32 of them": {
+   "MovesMean": 10.471935483870968,
+   "MovesMax": 31,
+   "SecMean": 135.736226227201,
+   "SecP95": 280.2529353228797,
+   "SecMax": 353.56542314568003,
+   "OverWindow": 0.0,
+   "OverCount": 0,
+   "Layers": 6200
+  },
+  "32|shorter|random over the library": {
+   "MovesMean": 10.40274193548387,
+   "MovesMax": 31,
+   "SecMean": 135.05640537359162,
+   "SecP95": 280.25293530534464,
+   "SecMax": 353.56542314568003,
+   "OverWindow": 0.0,
+   "OverCount": 0,
+   "Layers": 6200
+  },
+  "32|shorter|random over 32 of them": {
+   "MovesMean": 10.40274193548387,
+   "MovesMax": 31,
+   "SecMean": 135.05640537359162,
+   "SecP95": 280.25293530534464,
+   "SecMax": 353.56542314568003,
+   "OverWindow": 0.0,
+   "OverCount": 0,
+   "Layers": 6200
+  },
+  "32|lookahead|random over the library": {
+   "MovesMean": 10.519032258064517,
+   "MovesMax": 31,
+   "SecMean": 136.22241863579285,
+   "SecP95": 288.7718432061103,
+   "SecMax": 353.56542314568003,
+   "OverWindow": 0.0,
+   "OverCount": 0,
+   "Layers": 6200
+  },
+  "32|lookahead|random over 32 of them": {
+   "MovesMean": 10.519032258064517,
+   "MovesMax": 31,
+   "SecMean": 136.22241863579285,
+   "SecP95": 288.7718432061103,
+   "SecMax": 353.56542314568003,
+   "OverWindow": 0.0,
+   "OverCount": 0,
+   "Layers": 6200
+  },
+  "44|x column|random over the library": {
+   "MovesMean": 14.269354838709678,
+   "MovesMax": 43,
+   "SecMean": 175.9714822245647,
+   "SecP95": 374.79358914196155,
+   "SecMax": 479.83143881791455,
+   "OverWindow": 0.00016129032258064516,
+   "OverCount": 1,
+   "Layers": 6200
+  },
+  "44|x column|random over 32 of them": {
+   "MovesMean": 14.024516129032259,
+   "MovesMax": 42,
+   "SecMean": 173.2837277683114,
+   "SecP95": 384.2111147122753,
+   "SecMax": 469.44751205114426,
+   "OverWindow": 0.0,
+   "OverCount": 0,
+   "Layers": 6200
+  },
+  "44|shorter|random over the library": {
+   "MovesMean": 14.19774193548387,
+   "MovesMax": 43,
+   "SecMean": 175.27314523507226,
+   "SecP95": 374.7935891419595,
+   "SecMax": 479.83143881791455,
+   "OverWindow": 0.00016129032258064516,
+   "OverCount": 1,
+   "Layers": 6200
+  },
+  "44|shorter|random over 32 of them": {
+   "MovesMean": 13.951290322580645,
+   "MovesMax": 42,
+   "SecMean": 172.56679374342193,
+   "SecP95": 375.42902094960925,
+   "SecMax": 469.44751205114426,
+   "OverWindow": 0.0,
+   "OverCount": 0,
+   "Layers": 6200
+  },
+  "44|lookahead|random over the library": {
+   "MovesMean": 14.345161290322581,
+   "MovesMax": 43,
+   "SecMean": 176.74151744061226,
+   "SecP95": 376.13644484392876,
+   "SecMax": 479.83143881797605,
+   "OverWindow": 0.0004838709677419355,
+   "OverCount": 3,
+   "Layers": 6200
+  },
+  "44|lookahead|random over 32 of them": {
+   "MovesMean": 14.108387096774193,
+   "MovesMax": 43,
+   "SecMean": 174.1512592783455,
+   "SecP95": 384.31849119244225,
+   "SecMax": 478.6738437332649,
+   "OverWindow": 0.00016129032258064516,
+   "OverCount": 1,
+   "Layers": 6200
+  },
+  "63|x column|random over the library": {
+   "MovesMean": 20.74290322580645,
+   "MovesMax": 61,
+   "SecMean": 244.50281902569355,
+   "SecP95": 532.8982358098581,
+   "SecMax": 670.896967994966,
+   "OverWindow": 0.0964516129032258,
+   "OverCount": 598,
+   "Layers": 6200
+  },
+  "63|x column|random over 32 of them": {
+   "MovesMean": 19.821935483870966,
+   "MovesMax": 62,
+   "SecMean": 234.56019450611248,
+   "SecP95": 532.7070419496652,
+   "SecMax": 681.394163188895,
+   "OverWindow": 0.09403225806451612,
+   "OverCount": 583,
+   "Layers": 6200
+  },
+  "63|shorter|random over the library": {
+   "MovesMean": 20.669354838709676,
+   "MovesMax": 61,
+   "SecMean": 243.77725671920115,
+   "SecP95": 532.8982358098538,
+   "SecMax": 670.8969679949678,
+   "OverWindow": 0.09483870967741935,
+   "OverCount": 588,
+   "Layers": 6200
+  },
+  "63|shorter|random over 32 of them": {
+   "MovesMean": 19.759032258064515,
+   "MovesMax": 62,
+   "SecMean": 233.9382359230406,
+   "SecP95": 532.2628040975771,
+   "SecMax": 681.394163188895,
+   "OverWindow": 0.09290322580645162,
+   "OverCount": 576,
+   "Layers": 6200
+  },
+  "63|lookahead|random over the library": {
+   "MovesMean": 20.856129032258064,
+   "MovesMax": 62,
+   "SecMean": 245.6619223309336,
+   "SecP95": 532.8982358296789,
+   "SecMax": 679.6011363246234,
+   "OverWindow": 0.10112903225806452,
+   "OverCount": 627,
+   "Layers": 6200
+  },
+  "63|lookahead|random over 32 of them": {
+   "MovesMean": 19.924193548387098,
+   "MovesMax": 62,
+   "SecMean": 235.61846544782722,
+   "SecP95": 532.7908594843884,
+   "SecMax": 681.394163188895,
+   "OverWindow": 0.09887096774193549,
+   "OverCount": 613,
+   "Layers": 6200
+  }
+ },
+ "Interface": [
+  [
+   "Counts LibMax",
+   32,
+   44
+  ],
+  [
+   "Counts CartMax",
+   40,
+   42
+  ],
+  [
+   "Travel LibPadMin",
+   179.726,
+   118.123
+  ],
+  [
+   "Travel LibK (PA + PB)",
+   523.726,
+   462.123
+  ],
+  [
+   "Travel U",
+   164.274,
+   225.877
+  ],
+  [
+   "Travel CPadMin",
+   159.52,
+   149.996
+  ],
+  [
+   "Travel CartK (PC + PD)",
+   494.258,
+   484.734
+  ],
+  [
+   "Travel DPadMin",
+   149.02,
+   139.496
+  ],
+  [
+   "Travel I",
+   185.718,
+   195.242
+  ],
+  [
+   "DriveMmPerMotorRev",
+   2.4,
+   1.2
+  ],
+  [
+   "StepsPerMm (1/8 step)",
+   666.667,
+   1333.333
+  ],
+  [
+   "steps per bare mask",
+   3422.4,
+   6844.8
+  ],
+  [
+   "steps per cartridge",
+   3174.7,
+   6349.3
+  ],
+  [
+   "U and I driver current",
+   "1.0 A",
+   "0.5 A"
+  ],
+  [
+   "payload zone A, B bottom",
+   179.726,
+   118.123
+  ],
+  [
+   "payload zone C bottom",
+   159.52,
+   149.996
+  ],
+  [
+   "payload zone D bottom",
+   149.02,
+   139.496
+  ]
+ ]
+}
