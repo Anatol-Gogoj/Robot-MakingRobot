@@ -141,7 +141,7 @@ An obstacle is something the head must never touch. Each one is a plan box in ma
 | box | Control box top panel, its screw heads and driver vents (ADR-0022) | footprint from `build_mask_stowage.py`, h 0 to 287.6 | 2.0 | CAD (stowage), placement UNMEAS |
 | member | Front middle member and the box lift-out path (ADR-0015) | across the strip, h 335 to 355 | 2.0 | CAD z; y UNMEAS (a 2020 assumed in front of the inner front wall) |
 | chuck | Chuck top (pad contact is allowed, nothing deeper) | r 110 square at (ChuckX, ChuckY), h 0 to H_chuck | 2.0, but 0 on top for the lowest tier | UNMEAS: the planned chuck for a substrate up to about 220 (owner 2026-11-24, #251; the owner is unsure of the figure); place and height UNMEAS |
-| bowl | Basin wall and lid seat | wall r 121.0 inside, 126.5 outside; h 0 to H_chuck + 52 | 2.0 | CAD r: the planned basin `CAD/Spincoater/242mmCatchBasinSpincoater.STEP`, probed from z 35 to its top. PHOTO height (52 is today's bowl, `build_tip_cap.py` RimAboveChuck) |
+| bowl | Basin wall and lid seat | wall r 121.0 inside, 126.5 outside; h 0 to H_chuck + 52 | 2.0 | CAD r: the planned basin `CAD/11_spin_coater/11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP`, probed from z 35 to its top. PHOTO height (52 is today's bowl, `build_tip_cap.py` RimAboveChuck) |
 | syringe | Syringe, shelf, C module, tip cap (rides with B) | u -48.5 to 178, v +-42.5; h from tip - 39.2 to tip + 507 | 2.0 | PHOTO (`dims.md`); CAD cap swing (`10-10_Tip_cap_v03_checks.txt`) |
 | bpost | B post and nut block (rides with B) | u 178 to 198, v +-20; h tip - 159 to tip + 342 | 2.0 | PHOTO |
 | bcolumn | Fixed B column | u 140 to 236, v +-48 (UNMEAS); h tip0 - 159 to tip0 - 99 | 2.0 | PHOTO z |
