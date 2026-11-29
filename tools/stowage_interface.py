@@ -616,13 +616,14 @@ CableParking = dict(
 # it runs along that face at the motor's height to x 253.5, drops to the table at x 250..253.5, and runs north on the
 # table to the ULM riser at y 365.9. The first two pieces lie inside C's column keep-in, which this route cuts; the
 # floor piece starts at y 237, 0.3 mm outside C's keep-in at (250, 237) (r 58.8 against 58.5, tight, recorded). Its
-# top is z 30, under FloorZ1 (32.954), where the box slide allows x <= BoxSlideClear (257.525). Ties: at the motor
-# face, then screw-down tie mounts on the table at most RouteTieMax apart (at the foot of the drop, about y 300 and at
-# the riser). The route crosses no sensor route; its near length and closest approach are measured box-based in the
-# checks (section 6). The cable is tied taut at the motor face's +x end and at the drop's foot, so it does not bow
-# past FlexX over the untied 66 mm between them. The tie mounts are not modelled: a mount must fit inside the floor
-# run's 7.5 mm width, or the route grows (open item, #282). Pieces: (name, box, axis along which the cable runs: 0 x,
-# 1 y, 2 z)
+# top is z 30, under FloorZ1 (32.954), where the box slide allows x <= BoxSlideClear (257.525). Ties (control box
+# lead, #277): the first at the end of the motor face run, on the worm stage housing; no mount in the 7.5 mm stretch
+# beside C; floor mounts from y 270, where C's keep-in recedes, at most RouteTieMax apart (the first gap is about 85
+# mm along the cable: 52 drop + 33 floor). The tie bases are not modelled yet: the v4 builder widens the floor run
+# toward -x from y 270, models the screw-down tie bases (top under z 30, into the storage BoM) and adds a tie-spacing
+# check along the whole cable path (#282 open item). The route crosses no sensor route; its near length and closest
+# approach are measured box-based in the checks (section 6). Pieces: (name, box, axis along which the cable runs: 0
+# x, 1 y, 2 z)
 IMotorRoute = [
     ("motor face run", ("box", 218.0, 253.5, 232.5, 237.0, 52.0, 94.0), 0),   # along the motor's +y face
     ("drop", ("box", 250.0, 253.5, 232.5, 237.0, 0.0, 52.0), 2),              # the drop to the table

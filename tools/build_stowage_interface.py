@@ -864,10 +864,9 @@ def Main():
         fl_[6], SI.SlideBand["FloorZ1"], fl_[2], SI.Frame["BoxLeft"] - SI.BoxSlideClear)
     Line(txt + "  ok") if (fl_[6] <= SI.SlideBand["FloorZ1"] and
                            fl_[2] <= SI.Frame["BoxLeft"] - SI.BoxSlideClear + 1e-6) else Fail(txt)
-    nTie = int(math.ceil((fl_[4] - fl_[3]) / SI.RouteTieMax)) + 1
-    Line("  the I motor floor run, %.0f mm long: at least %d tie mounts on the table (at most %.0f apart); the mounts are "
-         "not modelled and must fit its %.1f mm width (open item)" % (fl_[4] - fl_[3], nTie, SI.RouteTieMax,
-                                                                    fl_[2] - fl_[1]))
+    Line("  the I motor floor run, %.0f mm long: first tie on the worm stage housing, floor tie mounts from y 270 at "
+         "most %.0f apart, none in the %.1f mm stretch beside C (control box lead, #277); the tie bases are not modelled "
+         "yet (open item, v4)" % (fl_[4] - fl_[3], SI.RouteTieMax, fl_[2] - fl_[1]))
     # crossings (control box lead, #277): wherever a motor route piece shares a point with a sensor route piece, the
     # two must run along different horizontal axes (a crossing at about 90 deg) and the motor piece must not run along
     # the sensor piece; a sensor piece runs along its longest side

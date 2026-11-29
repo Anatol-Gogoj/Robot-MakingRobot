@@ -201,7 +201,7 @@ Storage towers interface v20261128-B: checks (tools/build_stowage_interface.py f
   the U motor route's boxes (drop, band, duct, back channel, ULM riser), worst position in each: within 42 mm of the sensor route for 60 mm (limit 150); nearest 35.1 mm (band at x 75); nowhere closer than 6 mm  ok
   the I motor route's boxes (motor face run, drop, floor run), worst position in each: within 42 mm of the sensor route for 114 mm (motor face run 36, drop 52, floor run 27; limit 150); nearest 10.5 mm (drop at z 0); nowhere closer than 6 mm  ok
   the I motor floor run: top z 30.0 (FloorZ1 32.954), x to 257.525 (slide line 257.525)  ok
-  the I motor floor run, 129 mm long: at least 3 tie mounts on the table (at most 100 apart); the mounts are not modelled and must fit its 7.5 mm width (open item)
+  the I motor floor run, 129 mm long: first tie on the worm stage housing, floor tie mounts from y 270 at most 100 apart, none in the 7.5 mm stretch beside C (control box lead, #277); the tie bases are not modelled yet (open item, v4)
   motor routes crossing sensor routes: none (the pieces' nearest approach 10.5 mm); where a motor cable crosses a sensor route it crosses at about 90 deg (the two run along different axes) and never runs along it (control box lead, #277)  ok
   shields: motor and beam cables shielded; each shield drained at the box end only, never at the strip end (control box lead, #277)
   box slide path: every strip keep-in ends by x 257.525 (screw-head line 258.525 less 1.0); the largest is SensorCableRoute at 257.525  ok
