@@ -11,17 +11,17 @@ Session state is kept outside the repo: no handoff docs, session logs or status 
 ## Hardware
 
 ### Stepper Drivers
-All drivers are DM556T-style (external, optoisolated PUL/DIR/ENA inputs). They are driven directly from Mega GPIO pins — there is no RAMPS shield, but the pin mapping mirrors RAMPS 1.4 for the gantry axes.
+All drivers are TB6600 (external, optoisolated PUL/DIR/ENA inputs). They are driven directly from Mega GPIO pins — there is no RAMPS shield, but the pin mapping mirrors RAMPS 1.4 for the gantry axes.
 
-**Wiring convention:** PUL+ and DIR+ connect to Mega digital out. PUL- and DIR- connect to Mega GND. ENA is active-low (LOW = motor enabled).
+**Wiring convention (sheets 1 and 2B):** PUL+, DIR+ and ENA+ connect to Mega digital outputs. PUL-, DIR- and ENA- are jumpered at the driver (COM), and one COM wire per driver runs to 0V-S, the Mega's 0 V. ENA is active-low (LOW = motor enabled).
 
 ### Axis Map
 
 | Marlin Axis | G-Code Letter | Function | PUL Pin | DIR Pin | ENA Pin | Steps/mm | Notes |
 |---|---|---|---|---|---|---|---|
 | X | X | Gantry X | A0 (54) | A1 (55) | 38 | 57.14 | GT2-14 pulley (28 mm/rev), 1600 steps/rev (1/8 µstep) |
-| Y | Y | Gantry Y1 | A6 (60) | A7 (61) | A2 (56) | 57.14 | GT2-14 pulley — drives the first Y motor via its own DM556T |
-| Y2 | — | Gantry Y2 | 36 | 34 | 30 | (follows Y) | Second Y motor on its own DM556T; `Y2_DRIVER_TYPE` makes Marlin pulse this pin set in lockstep with Y |
+| Y | Y | Gantry Y1 | A6 (60) | A7 (61) | A2 (56) | 57.14 | GT2-14 pulley — drives the first Y motor via its own TB6600 |
+| Y2 | — | Gantry Y2 | 36 | 34 | 30 | (follows Y) | Second Y motor on its own TB6600; `Y2_DRIVER_TYPE` makes Marlin pulse this pin set in lockstep with Y |
 | Z | Z | Gantry Z | 46 | 48 | A8 (62) | 320 | 5 mm/rev lead screw, 1600 steps/rev (1/8 µstep) |
 | I | A | Filter Feed | 2 | 9 | 12 | 320 | 5 mm/rev lead screw — homeable linear axis (AXIS4_NAME='A') |
 | K | C | Syringe | 13 | 19 | 20 | 1600 | 1 mm/rev lead screw — homeable linear axis (AXIS6_NAME='C', was E0 extruder). Homes to MIN, `INVERT_K_DIR true` |
@@ -65,7 +65,7 @@ Two opto-isolated relay modules control the UV cure lamp and the dispense soleno
 **Why pin 42 and not pin 11 or pin 28:** pin 11 = OC1A collides with Marlin's stepper ISR (Timer1); `analogWrite(11, ...)` fights the stepper timer continuously. Pin 28 is `E0_DIR_PIN` and is actively driven by the stepper subsystem on every syringe move. Pin 42 (PL7) has no hardware timer compare unit and no stepper/endstop/servo claim. See gotcha #12 for the underlying M42.cpp bug that caused the initial pin-11 failure and the patch that fixes it.
 
 ### Dual-Y Configuration
-The two Y-axis motors are each on their own DM556T driver, with independent PUL/DIR/ENA signal sets coming from the Mega. Pin set Y (A6/A7/A2) drives the first Y motor and pin set Y2 (36/34/30) drives the second. `Y2_DRIVER_TYPE` is defined in `Configuration.h`, which is what tells Marlin to pulse both pin sets in lockstep so the motors stay synchronized — the synchronization happens in firmware, not by splicing the Mega outputs together externally. Because each motor has its own driver, auto-squaring (`Y_DUAL_ENDSTOPS`) is possible in principle, but only if a second Y endstop is added (currently only pin 14 / Y_MIN is populated).
+The two Y-axis motors are each on their own TB6600 driver, with independent PUL/DIR/ENA signal sets coming from the Mega. Pin set Y (A6/A7/A2) drives the first Y motor and pin set Y2 (36/34/30) drives the second. `Y2_DRIVER_TYPE` is defined in `Configuration.h`, which is what tells Marlin to pulse both pin sets in lockstep so the motors stay synchronized — the synchronization happens in firmware, not by splicing the Mega outputs together externally. Because each motor has its own driver, auto-squaring (`Y_DUAL_ENDSTOPS`) is possible in principle, but only if a second Y endstop is added (currently only pin 14 / Y_MIN is populated).
 
 ## Firmware Architecture
 
@@ -976,7 +976,7 @@ Both UIs carry functionally equivalent — not byte-identical — spincoater par
 ## What's Left To Do
 
 ### Gantry / Marlin
-- [ ] Confirm DIP switch settings on ALL DM556T drivers (verify 1600 steps/rev = 1/8 µstep on all drivers)
+- [ ] Confirm DIP switch settings on ALL TB6600 drivers (verify 1600 steps/rev = 1/8 µstep on all drivers)
 - [x] ~~Wire and assign lid servo GPIO~~ (pin 6, SERVO1_PIN enabled, 0–180° no clamp)
 - [x] ~~Choose and wire solenoid valve pin~~ (pin 42, current active-HIGH module on the 3.3 V buck rail — the original Bestep active-LOW part was replaced, see gotcha #13)
 - [x] ~~Wire UV lamp relay~~ (pin 4, current active-HIGH module on the 3.3 V buck rail — see gotcha #13)
