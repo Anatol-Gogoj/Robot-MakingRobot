@@ -103,7 +103,9 @@ MegaSerial0 = {"0": "USB serial RX0, the host link at 250000 baud", "1": "USB se
 #               drawn pin named in the last field, kept for a new use);
 #   "drawn":    a drawn pin of an axis in PendingAxes, with the firmware still to come.
 ReservedPins = [
-    ("44", "servo P2, the tip cap", "head and dispense", "#243", "reserved", "SERVO2_PIN", None),
+    ("44", "servo P2, the tip cap; the firmware also needs NUM_SERVOS 3 and a third SERVO_DELAY entry, or the "
+           "static_assert in HAL/shared/servo.cpp fails the build", "head and dispense", "#243", "reserved",
+     "SERVO2_PIN", None),
     ("A10", "C_MAX (K max) endstop, the syringe swap", "head and dispense", "#284", "firmware", "K_MAX_PIN", None),
     ("A11", "Y2_MIN endstop, for Y_DUAL_ENDSTOPS", "head and dispense", "#7", "reserved", "Y2_MIN_PIN", None),
     ("A3", "U_MAX, library beam A", "mask library", "#275", "reserved", "U_MAX_PIN", None),
@@ -6955,17 +6957,20 @@ def BomCsv():
 # frame's face behind its panel (the panel's inner face); the panel lies PanelThick() further out.
 InterfaceFile = "interface.md"
 # Every cable that leaves the box ends in an inline connector on a pigtail about this long, box side, so the
-# box lifts out by unplugging (ADR-0029). GX16-4 for motor cables, GX12 for field and sensor cables.
+# box lifts out by unplugging (ADR-0029). GX16-5 for motor cables, pin 5 the shield drain (control box lead,
+# 2026-11-28: a GX16-4 has no contact for it); GX12 for field and sensor cables, a spare pin as the drain of
+# a shielded one.
 PigtailL = 300.0
 ConnectorOf = {
-    "motor": "GX16-4 inline pair, one per motor cable; its shield drain needs a contact (see Open)",
-    "field": "GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above)",
+    "motor": "GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box",
+    "field": "GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin "
+             "carries the drain of a shielded cable",
     "loop": "GX12 inline pair, keyed apart from the others; unplugged, it opens S2 NC1's loop and K2 drops, "
             "as on an E-stop press",
     "power": "inline pair, type open: rate its contacts for the fuse it hangs on",
     "usb": "none: the USB cable unplugs at its far end and is pushed back through the grommet",
     "plug": "the DC-DC's own plug pigtail, unchanged",
-    "pe": "open: a PE contact that mates first and breaks last, or a bolted ring lug",
+    "pe": "a bolted ring lug for now; a connector with a PE contact that mates first and breaks last later",
     "mains": "unchanged, no pigtail",
 }
 # What leaves at each entry, as sheet 2 draws it (ExitNotes), with the connector class of each cable.
@@ -7026,6 +7031,19 @@ def BoxPoint(panel, u, v):
         return (u, v, BoxH)
     z = z0 + v
     return {"left": (u, 0.0, z), "right": (u, BoxW, z), "front": (0.0, u, z), "back": (BoxD, u, z)}[wall]
+
+
+def BoxNeedsX():
+    """What the box needs front to back between the lower gantry members' inner faces: both lower panels and
+    the frame."""
+    return PanelThick(LowerPanelOf("front")) + BoxD + PanelThick(LowerPanelOf("back"))
+
+
+def LidLimit():
+    """How far an item may stand over the top panel's M5 heads and stay on the lid through a lift-out: the
+    room at the nominal lift less LiftMargin, rounded down to 0.1 mm, so the lift keeps LiftMargin at the feet
+    and at the front middle member (control box lead, 2026-11-28)."""
+    return math.floor((GantryChecks()["forward"] - LiftMargin) * 10 + 1e-6) / 10
 
 
 def MmDown(v):
@@ -7120,6 +7138,11 @@ def InterfaceChecks():
     for (fb, slot), _ in ReservedFuses.items():
         if FuseUse[fb][slot - 1] != "spare":
             raise ValueError("F%s-%d is reserved but drawn as %s" % (fb[2], slot, FuseUse[fb][slot - 1]))
+    g = GantryChecks()
+    z = {(w, m): z0 for w, m, z0 in GantryMembers}
+    if LidLimit() < 0 or g["lift"] + g["box top"] + LidLimit() > z[("front", "middle")] - LiftMargin + 1e-6:
+        raise ValueError("the lid limit %s does not keep %s mm under the front middle member at the nominal lift"
+                         % (Mm(LidLimit()), Mm(LiftMargin)))
     labels = [p for p, _, _, _, _, _, _ in ReservedPins]
     for p in labels:
         if not (p.isdigit() and int(p) < 54 or p.startswith("A") and p[1:].isdigit() and int(p[1:]) < 16):
@@ -7132,7 +7155,7 @@ def InterfaceChecks():
 def InterfaceOpen():
     """What the interface still waits on, computed: listed in interface.md."""
     out = []
-    need = PanelThick(LowerPanelOf("front")) + BoxD + PanelThick(LowerPanelOf("back"))
+    need = BoxNeedsX()
     out.append("Front to back, the box needs %s mm between the lower gantry members' inner faces (front panel "
                "%s, frame %s, aluminum back panel %s); the storage strip was taken as %s mm (18 1/16 in) between "
                "the inner front and back walls, %s mm less. One of the two is wrong, or the walls are not the "
@@ -7147,11 +7170,11 @@ def InterfaceOpen():
                       "; ".join("%s at x %s to %s" % (w, Mm(a), Mm(b)) for w, a, b in hub)))
     out.append("UR's motor once U moves to ULM (ADR-0022, amended): one gantry motor on the machine's right, "
                "the owner's choice, until #277 sends all six gantry and syringe block motor cables out by UR.")
-    out.append("The motor cables' shield drains: a GX16-4 pair has no fifth contact, so past the pair the shield "
-               "is no longer tied to PE at the driver end. A GX16-5 pair, or a shell bonded through the pair, keeps "
-               "it; for the owner, since the GX16-4 was the owner's choice.")
-    out.append("Connectors for the power feeds at LL and for the gantry PE trunk at ULM are not chosen "
-               "(%s; %s)." % (ConnectorOf["power"], ConnectorOf["pe"]))
+    out.append("The owner confirms GX16-5 for the motor cables before ordering: the owner chose GX16-4, which has "
+               "no contact for the shield drain.")
+    out.append("For the connectors issue: the power feeds at LL (%s) and the gantry PE trunk at ULM, which stays "
+               "a bolted ring lug until a connector with a PE contact that mates first and breaks last is chosen."
+               % ConnectorOf["power"])
     return out
 
 
@@ -7197,16 +7220,16 @@ def InterfaceMd():
     A("| Room over the top panel's heads, lifted %s, under the front middle member | %s |"
       % (Exact(g["lift"]), Exact(g["forward"])))
     A("| Room under the back center member at that lift (reported, not used) | %s |" % Fmt(g["back exit"]))
+    A("| Between the lower gantry members' inner faces | the box needs %s; the storage strip was taken as %s; "
+      "open, for the owner to measure |" % (Exact(BoxNeedsX()), Exact(StripDepth)))
     A("")
     A("**Lid rule.** Anything that stands more than %s mm over the top panel's M5 heads (above z %s) comes off "
-      "the lid without tools before a lift-out, and nothing on the lid covers a driver vent in the top panel. "
-      "This limit has no margin: an item that tall must be lifted between %s and %s, which leaves the feet "
-      "and the item %s mm or less of play together. An item at most %s mm over the heads keeps %s mm at both "
-      "ends of the nominal lift, as the box top does."
-      % (MmDown(g["forward"]), MmDown(g["box top"] + g["forward"]), Exact(g["lift band"][0]),
-         Exact(midZ - g["box top"] - math.floor(g["forward"] * 10 + 1e-6) / 10),
-         Exact(round(midZ - g["box top"] - math.floor(g["forward"] * 10 + 1e-6) / 10 - g["lift band"][0], 4)),
-         MmDown(g["forward"] - LiftMargin), Mm(LiftMargin)))
+      "the lid without tools before a lift-out; the towers' knurled thumb screws come off with the towers. Nothing "
+      "on the lid covers a driver vent in the top panel. The limit keeps %s mm at both ends of the nominal %s "
+      "lift: the feet clear a lower member by %s, and an item %s mm tall passes the front middle member with %s. "
+      "Without that margin, an item would touch the member at %s over the heads."
+      % (Mm(LidLimit()), MmDown(g["box top"] + LidLimit()), Mm(LiftMargin), Exact(g["lift"]), Mm(LiftMargin),
+         Mm(LidLimit()), Exact(round(g["forward"] - LidLimit(), 4)), Exact(g["forward"])))
     A("")
     A("Lift-out (sheet 5): unplug the mains cord first. Free the 110 VAC panel cable at the operator panel "
       "(S1, H1): it is wired to X1 inside, through the M20 gland, with no connector. Unplug every inline pair, push "
@@ -7255,8 +7278,9 @@ def InterfaceMd():
     A("")
     A("## Connectors at the entries (ADR-0029)")
     A("")
-    A("Every cable that leaves the box ends in an inline connector on a pigtail of about %s mm, box side: GX16-4 "
-      "for motor cables, GX12 for field and sensor cables. No connector is mounted in a panel. The mains inlet "
+    A("Every cable that leaves the box ends in an inline connector on a pigtail of about %s mm, box side: GX16-5 "
+      "for motor cables, pin 5 the shield drain (the owner confirms it before ordering), and GX12 for field and "
+      "sensor cables, a spare pin as the drain of a shielded one. No connector is mounted in a panel. The mains inlet "
       "and the 110 VAC panel cable are unchanged. One pair per cable. Pairs that carry 24 V (the X6 lid and "
       "valve feeds, the E-stop loop) and pairs that land on Mega pins (X4's endstops, X5's servos) are keyed "
       "apart or have different pin counts, so no wrong mate puts 24 V on a Mega pin." % Mm(PigtailL))
