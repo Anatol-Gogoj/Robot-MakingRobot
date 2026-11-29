@@ -66,17 +66,44 @@ status tower and the E-stop sense) is already present in Raspberry Pi OS; withou
 runs with GPIO disabled.
 
 ### 3. Stable serial device names (udev)
-So the Mega is always `/dev/rmr-mega` regardless of USB enumeration order:
+So the Mega is always `/dev/rmr-mega`, the ODrive `/dev/rmr-odrive` and the sensor hub
+(`docs/sensors/SENSOR_HUB.md`) `/dev/rmr-sens`, regardless of USB enumeration order. Each rule
+matches the board's VID:PID **and** its own USB serial number (issue #65), so no other board with
+the same IDs can take the name. The shipped serials are placeholders, and a rule with a
+placeholder never matches: until you fill in each board's serial, its link does not appear, and
+`rmr-bridge.service` (default `--port /dev/rmr-mega`) cannot open the Mega. That also holds on a
+Pi that had working VID:PID-only rules: reinstalling this file removes `/dev/rmr-mega` until the
+serial is in.
 ```bash
-# find your board's USB IDs first:
-lsusb
-udevadm info -a -n /dev/ttyACM0 | grep -E 'idVendor|idProduct'
-# edit 99-rmr-serial.rules to match, then:
+# install first, then edit ONLY the installed copy (never the copy in the clone):
 sudo cp 99-rmr-serial.rules /etc/udev/rules.d/
+# plug in ONE board at a time and read its IDs and serial
+# (/dev/ttyUSB0 instead for a CH340 or FTDI clone of the Mega):
+lsusb
+udevadm info -a -n /dev/ttyACM0 | grep -E 'looking at|KERNELS==|idVendor|idProduct|serial'
+# use the ATTRS{serial} from the same "looking at parent device" block as the board's
+# idVendor/idProduct (later serial lines are USB hubs and the host controller), then
+# replace REPLACE_WITH_MEGA_SERIAL, REPLACE_WITH_ODRIVE_SERIAL, and for the hub
+# REPLACE_WITH_HUB_PID and REPLACE_WITH_HUB_SERIAL:
+sudo nano /etc/udev/rules.d/99-rmr-serial.rules
 sudo udevadm control --reload-rules && sudo udevadm trigger
+ls -l /dev/rmr-*
 ```
-The shipped rules cover a genuine Mega (2341:0042) and CH340 clones (1a86:7523); other IDs are
-listed as comments. Confirm that `ls -l /dev/rmr-mega` now points at the Mega.
+The real serials stay in `/etc/udev/rules.d/` on the Pi. The clone is of a public repo, so do not
+edit or commit them there; a locally edited tracked file can also make a later `git pull` refuse.
+The shipped rules cover a genuine Mega (2341:0042), the ODrive S1 (1209:0d31 and 0d32) and the hub
+(vendor 2e8a); other Mega IDs are listed as comments. A CH340 clone reports no serial, so its
+commented rule pins it to a physical USB port instead. Check each link: `ls -l /dev/rmr-*` must
+show every link pointing at its own board, and again after you move each board to a different
+USB port (except a port-pinned CH340, whose link by design follows only its port).
+
+The serial match keeps a different board off the name. It may not help when one board leaves a
+stale node behind, as after a firmware flash with the port still open in a browser (#65, #64). If
+the stale node is still registered, it carries the same serial as the new one, so no udev key can
+tell the two apart; whether it is still registered is not known yet (check with
+`udevadm info -q path -n /dev/ttyACM0` the next time it happens). Close every program holding the
+port before a flash; if the link is gone after one, `RUN_SHEET.md`'s note "the serial port stops
+after you install firmware" unbinds and rebinds the Mega without unplugging it.
 
 ### 4. Test the bridge manually
 ```bash
