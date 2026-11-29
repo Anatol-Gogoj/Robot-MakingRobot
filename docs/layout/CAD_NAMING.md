@@ -1,6 +1,6 @@
 # CAD file naming: plan
 
-Plan for issue #271, written 2026-11-25 and updated 2026-11-28 with the owner's decisions of that day. Nothing has been renamed yet. Names are from `origin/main` at `42a174c` (#293). Where each folder goes, and the order of the moves, is in `README.md` in this folder.
+Plan for issue #271, written 2026-11-25, updated 2026-11-28 with the owner's decisions of that day, and updated 2026-11-29 with two process tokens and the group 15 file set. Nothing has been renamed yet. Names are from `origin/main` at `42a174c` (#293), except group 15, which is from `59916da` (#306). Where each folder goes, and the order of the moves, is in `README.md` in this folder.
 
 ## 1. The convention
 
@@ -22,7 +22,11 @@ Every FFF print is on the 0.4 mm nozzle except PET-CF, which is printed on the 0
 | `N0.6_PET-CF` | PET-CF prints |
 | `N0.4` alone | FFF on the 0.4 mm nozzle, material open |
 | `cast_Ecoflex-00-10` | silicone cast in a printed mold (the Gripper-B pad, group 14) |
-| `laser` (`laser_engrave` for an engrave layer) | laser-cut parts |
+| `laser` (`laser_engrave` for an engrave layer) | laser-cut parts, and every profile-cut sheet part, SendCutSend metal included |
+| `machined` | a part with milled features |
+| `stock` | cut and drilled by hand from bought bar or tube |
+
+A profile-cut sheet part carries its material and thickness as feature tags and stays `laser`, as `6-04_Plate_G90_galvanized_0.030in_..._laser` does (owner, 2026-11-29).
 
 A process note follows the process when one part comes in several prints, for example `_N0.4_PLA_white` and `_N0.4_PLA_black` for the two colors of a two-color print.
 
@@ -47,7 +51,7 @@ Groups:
 | 12 | frame | `Endstops/`, `PowerSwitch2020Mount`, `PSU DIN mount` | `12_frame/` |
 | 13 | control box and operator panel | `Control Box/`, `Operator Panel/` | `13_control_box/` |
 | 14 | Gripper-A | `Gripper-A/` (SolidWorks: rename in SolidWorks) | `14_gripper_a/` |
-| 15 | storage towers | `Mask Stowage/` (with the `StowageInterface*` files of #279), `Belt Elevator/` | `15_storage_towers/` |
+| 15 | storage towers | `Mask Stowage/` (with the `StowageInterface` checks and envelope of #279; `StowageInterface.md` goes to `docs/storage/INTERFACE.md`), `Belt Elevator/` | `15_storage_towers/` |
 | 16 | head interface | `Head Interface/` | `16_head_interface/` |
 | 90 | superseded | `Filter Sandwich Subassembly/` (its files keep their 6-9x IDs) | `90_superseded/` |
 
@@ -64,7 +68,7 @@ Extensions stay. "Refs" lists the text files outside the CAD tree that name the 
 | `Print 0.4mm nozzle/FilterCartridge-CollarSpanner` | `6-03_Collar_spanner_v01_1pcs_N0.4` | same | generator |
 | `FilterCartridge-Plate-G90-0.030in.dxf` | `6-04_Plate_G90_galvanized_0.030in_v02_4pcs_laser` | same | generator, Latch test README |
 | `Print 0.4mm nozzle/FilterCartridge-PlateStandIn` | `6-05_Plate_standin_printed_fit_only_v02_1pcs_N0.4` | same | generator |
-| `Print 0.4mm nozzle/FilterCartridge-Mask` | no ID: retired (the `MaskHold="plate"` weak-magnet hold, a recorded dead end). A content PR stops exporting it before the group 6 to 8 move (`README.md`, section 5, step 3) | - | generator |
+| `Print 0.4mm nozzle/FilterCartridge-Mask` | no ID: retired (the `MaskHold="plate"` weak-magnet hold, a recorded dead end). A content PR stops exporting it before the group 6 to 8 move (`README.md`, section 5, step 8) | - | generator |
 | `FilterCartridge-Shim` | `6-06_Shim_v01`, no pcs or process: the owner does not use it, and the printed flange replaced it | owner, 2026-11-28 | none |
 | `Assembly jig/CartridgeAssemblyJig_White` / `_Black` | `6-07_Assembly_jig_v01_1pcs_N0.4_PLA_white` / `_black` | owner, 2026-11-28 | Assembly jig README |
 | `Assembly jig/CartridgeKnob_White` / `_Black` | `6-08_Assembly_jig_knob_v01_1pcs_N0.4_PLA_white` / `_black` | owner, 2026-11-28 | Assembly jig README |
@@ -180,11 +184,12 @@ Gripper-A keeps its SolidWorks version numbers. The pad overmold and its mold (1
 | Now | Proposed | Refs |
 | --- | --- | --- |
 | `Mask Stowage/MaskStowage` (.FCStd), `_Checks.txt`, `_Sketch.png` | `15-00_Mask_stowage_v01.FCStd`, `_checks.txt`, `_sketch.png` | build_mask_stowage.py |
-| `Mask Stowage/StowageInterface.md`, `_Checks.txt`, `_Envelope.step` | `15-01_Stowage_interface_v01.md`, `15-01_Stowage_interface_v01_checks.txt`, `15-01_Stowage_interface_v01_envelope_ref.step` (companions of the interface, #279) | build_stowage_interface.py, claude.md, ADR-0024 and the ADR index (dated, keep the old name) |
-| `Belt Elevator/BeltElevator_v20261128-A` (.FCStd, `_Assembly.step`, `_Checks.txt`) | `15-10_Belt_elevator_v01.FCStd`, `_assembly.step`, `_checks.txt` | build_belt_elevator.py |
-| `Belt Elevator/BeltElevator_v20261128-A-<Part>` (19 part STEPs) | `15-11` onward, one ID per part, with pcs and process | same |
+| `Mask Stowage/StowageInterface.md` | moves to `docs/storage/INTERFACE.md` (prose, not CAD; mirrors `docs/head/INTERFACE.md`) | build_stowage_interface.py, claude.md, ADR-0024 and the ADR index (dated, keep the old name) |
+| `Mask Stowage/StowageInterface_Checks.txt`, `_Envelope.step` | `15-01_Stowage_interface_v01_checks.txt`, `15-01_Stowage_interface_v01_envelope_ref.step` (companions of the interface, #279) | build_stowage_interface.py, claude.md |
+| `Belt Elevator/BeltElevator_v20261128-E` (.FCStd, `_Assembly.step`, `_Checks.txt`) | `15-10_Belt_elevator_v04.FCStd`, `_assembly.step`, `_checks.txt` (A, C, D and E are in `main`'s history, rule 4) | build_belt_elevator.py |
+| `Belt Elevator/BeltElevator_v20261128-E-<Part>` (39 part STEPs) | `15-11` onward, one ID per part, with version, pcs and process | same |
 
-Open PR #288 replaces the `-A` set with its own (39 part STEPs at `bba4f95`). The group 15 part list, with each part's ID, version, count and process, is recounted after #288 merges; until then the `-A` rows above are placeholders.
+The `-E` set is v4 (#300, merged as #306). The group 15 builder writes the per-part table: each part's ID, version, count and process, taken from the part's role in `build_belt_elevator.py` (printed, cut or steel). With the tokens above, a profile-cut 6061 or mild steel plate is `laser` with its material and thickness as tags, a milled 6061 part is `machined`, and a part cut from 1018 tube or bar is `stock`.
 
 ### 16 Head interface
 
