@@ -171,6 +171,9 @@ for (const st of ['INDEX_SETTLE', 'INDEX_FOUND_INSTANT']) {
 }
 r = feed('echo:SPIN STATE:INDEX_SETTLE_BOOT');
 ok('INDEX_SETTLE_BOOT maps after the dead keys went', lastPhase(r)[1] === 'Settling to index...', r.p);
+// Kept until #45 (ADR-0026; today's boot() still prints it); its removal is #296's.
+r = feed('echo:SPIN STATE:INDEX_SEARCH_BOOT');
+ok('INDEX_SEARCH_BOOT still maps until #45', lastPhase(r)[1] === 'Boot index search...', r.p);
 
 // 15. ERR: lines get error styling in the console
 ev('globalThis.__log = []; logErr = m => __log.push(["err", m]); logRx = m => __log.push(["rx", m])');
@@ -183,6 +186,41 @@ ok('a spincoater STATE: still goes to logRx', log.length === 1 && log[0][0] === 
 log.length = 0;
 feed(BOOT_WARN);
 ok('a spincoater WARN: still goes to logRx', log.length === 1 && log[0][0] === 'rx', log);
+
+// 16. the lid gate refusal (#192, #286): its own label, not cut off, from any sender
+const LID_REFUSAL = 'echo:SPIN ERR: SPIN_LID_OPEN -- lid not commanded closed (servo 1 at 93 deg); send M280 P1 S115 first';
+ev('globalThis.__info = []; logInfo = m => __info.push(String(m))');
+const info = ev('__info');
+log.length = 0;
+r = feed(LID_REFUSAL);
+ok('SPIN_LID_OPEN is an error phase', lastPhase(r)[0] === 'error', r.p);
+ok('SPIN_LID_OPEN has its own short label', lastPhase(r)[1] === 'Spin refused: lid not closed', r.p);
+ok('the label is not truncated', !/…$/.test(lastPhase(r)[1] || ''), r.p);
+ok('the line itself still goes to logErr', log.length === 1 && log[0][0] === 'err' && /SPIN_LID_OPEN/.test(log[0][1]), log);
+ok('the console says the spin was refused before it started, the chuck did not turn, the lid was not moved',
+   info.some(m => /refused by the firmware before it started/.test(m) && /chuck did not turn/.test(m) &&
+                  /lid stays where it was \(last commanded to 93 deg\)/.test(m) && /110 deg/.test(m)), info);
+if (IS_TOUCH) ok('the Touch page toasts the refusal', r.t.some(([k, t]) => k === 'error' && t === 'Spin refused: lid not closed'), r.t);
+// It is no terminal marker (M750 ends with none on this path) and no CYCLE marker
+ok('SPIN_LID_OPEN is not a terminal marker', ev('SPIN_TERMINAL').test('ERR: SPIN_LID_OPEN -- x') === false);
+
+// 17. OK: FRAME_REFERENCED (ADR-0026, after #45): a warn phase, and terminal
+ev('spinWarnLines = []; spinWarnClosed = false');
+r = feedAll(['echo:SPIN STATE:HOMING', 'echo:SPIN STATE:INDEX_SEARCH_ACTIVE',
+             'echo:SPIN WARN: Frame referenced, no datum; settle skipped, run M751 to set the zero',
+             'echo:SPIN OK: FRAME_REFERENCED']);
+ok('OK: FRAME_REFERENCED is a warn phase', lastPhase(r)[0] === 'warn', r.p);
+ok('OK: FRAME_REFERENCED says no datum, run M751', lastPhase(r)[1] === 'Frame referenced, no datum: run M751', r.p);
+ok('its label is not the INDEX_COMPLETE one', !/Index search done/.test(lastPhase(r)[1] || ''), r.p);
+ok('OK: FRAME_REFERENCED raises no success toast', !r.t.some(([k]) => k === 'success'), r.t);
+ok('the WARN stays in the row with its verdict', warnRow().text.includes('Frame referenced, no datum') && !warnRow().hidden, warnRow());
+feed('echo:SPIN STATE:CONNECTING');
+ok('FRAME_REFERENCED closes the command: the next one clears the row', warnRow().text === '' && warnRow().hidden, warnRow());
+// gotcha 17: neither marker claims the other
+ok('SPIN_TERMINAL takes FRAME_REFERENCED', ev('SPIN_TERMINAL').test('OK: FRAME_REFERENCED') === true);
+ok('SPIN_TERMINAL does not take a longer token that starts with it', ev('SPIN_TERMINAL').test('OK: FRAME_REFERENCED_X') === false);
+r = feed('echo:SPIN OK: INDEX_COMPLETE');
+ok('OK: INDEX_COMPLETE still reads "Index search done"', lastPhase(r)[1] === 'Index search done', r.p);
 
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');
 process.exit(fails ? 1 : 0);
