@@ -27,6 +27,7 @@ Robot-MakingRobot/
 ├── pi-panel/                     # Raspberry Pi touch-panel bridge, GPIO config, systemd unit, udev rules, README
 ├── CAD/                          # CAD sources (FreeCAD, SolidWorks) and STEP exports
 │   ├── 10_dispense/                 # 150 mL syringe adapter, plunger wedge clamp, tip cap
+│   ├── 11_spin_coater/              # Catch basin and the lid argon diffuser
 │   ├── 15_storage_towers/           # Mask stowage layout, storage interface, belt elevator
 │   ├── 16_head_interface/           # Gripper-A and Gripper-B envelopes and the head interface model
 │   ├── Control Box/                 # Control box block model
@@ -36,7 +37,6 @@ Robot-MakingRobot/
 │   ├── Filter Sandwich Subassembly/ # Filter sandwich lower and upper disks
 │   ├── Gripper-A/                   # Gripper-A assembly and pad overmold (SolidWorks)
 │   ├── Operator Panel/              # Operator panel model and its printed parts
-│   ├── Spincoater/                  # Catch basin and the lid argon diffuser (Lid Diffuser/)
 │   ├── PSU DIN mount.SLDPRT/.STEP   # DIN rail mount for the power supply
 │   └── PowerSwitch2020Mount.FCStd, PowerSwitch2020Mount-Body.step  # Power switch mount on 2020 extrusion
 ├── tools/
