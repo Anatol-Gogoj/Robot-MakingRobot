@@ -1020,7 +1020,7 @@
             <div class="spin-stat-card"><div class="label">Max</div><div class="value" id="spinValMax">&mdash;</div><div class="unit">RPM</div></div>
             <div class="spin-stat-card"><div class="label">Samples</div><div class="value" id="spinValSamples">&mdash;</div><div class="unit">&nbsp;</div></div>
             <div class="spin-stat-card"><div class="label">Bus Voltage</div><div class="value" id="spinValVbus">&mdash;</div><div class="unit">V</div></div>
-            <div class="spin-stat-card" title="Home datum from DATA: HomePos (M751). The firmware sends it in ODrive turns to 0.01 turn, so this is the angle within one turn, good to 1.8 deg either way."><div class="label">Home Pos</div><div class="value" id="spinValHome">&mdash;</div><div class="unit">deg in turn &plusmn;1.8</div></div>
+            <div class="spin-stat-card" title="Home datum from DATA: HomePos (M751) or DATA: InitialPos (boot, until #45). The firmware sends it in ODrive turns to 0.01 turn, so this is the angle within one turn, good to 1.8 deg either way."><div class="label">Home Pos</div><div class="value" id="spinValHome">&mdash;</div><div class="unit">deg in turn &plusmn;1.8</div></div>
             <div class="spin-stat-card"><div class="label">Range</div><div class="value" id="spinValRange">&mdash;</div><div class="unit">RPM</div></div>
           </div>
         </div>
@@ -1755,9 +1755,11 @@ function processLine(line) {
       const state = spinMsg.substring(6).trim();
       const stateMap = {
         'BOOTING':['warn','Booting ODrive...'],'WAITING_ODRIVE':['warn','Waiting for ODrive...'],
-        // INDEX_SEARCH_BOOT and INDEX_SETTLE_BOOT went with boot()'s index search (ADR-0026, #45, #286). Until
-        // #45 is flashed the board still prints them, and they show as "State: <token>" like any unmapped state.
-        'INDEX_SEARCH_ACTIVE':['warn','Index search active...'],
+        // INDEX_SEARCH_BOOT, INDEX_SETTLE_BOOT and DATA: InitialPos (below) go with boot()'s index search in #45
+        // (ADR-0026). They stay until #45 lands, since today's boot() prints them and sets a valid datum; after #45
+        // they never match. Their removal is #296's.
+        'INDEX_SEARCH_BOOT':['warn','Boot index search...'],'INDEX_SEARCH_ACTIVE':['warn','Index search active...'],
+        'INDEX_SETTLE_BOOT':['warn','Settling to index...'],
         'CONNECTING':['warn','Connecting to ODrive...'],'ODRIVE_FOUND':['active','ODrive found'],
         'CALIBRATING':['warn','Calibrating...'],'FULL_CALIBRATION':['warn','Full calibration...'],
         'CLOSED_LOOP':['active','Closed-loop active'],'RAMP_UP':['active','Ramping up...'],
@@ -1774,7 +1776,7 @@ function processLine(line) {
       // begins with. The old loop took the first `includes` hit in insertion
       // order, which is why INDEX_SETTLE_BOOT had to be listed above
       // INDEX_SETTLE and why nobody noticed HOME_SET was doing the same thing to
-      // HOME_SETTLE (#47). Both INDEX_SETTLE keys are gone now (#47, #286).
+      // HOME_SETTLE one block down (#47).
       const hit = Object.keys(stateMap).filter(k => state.startsWith(k)).sort((a,b) => b.length - a.length)[0];
       // An unmapped state still says something. Falling through silently left
       // the previous phase on screen, which reads as "still running".
@@ -1789,10 +1791,9 @@ function processLine(line) {
       if (state === 'CONNECTING') spinClearStats();
       // BOOTING precedes boot(), which runs only until the first boot after a
       // reset succeeds, and the datum is RAM-only: whatever the Home card shows
-      // died with that reset. Only DATA: HomePos refills it (M751); the boot
-      // datum (DATA: InitialPos) is not the operator's zero, and #45 removes it
-      // (ADR-0026). After #132 and #54 a datum can outlive a boot, and then this
-      // blanking has to go.
+      // died with that reset. InitialPos refills it if boot() captures one
+      // (until #45, ADR-0026). After #132 and #54 a datum can outlive a boot,
+      // and then this blanking has to go.
       if (state === 'BOOTING') document.getElementById('spinValHome').textContent = '—';
     }
 
@@ -1852,12 +1853,12 @@ function processLine(line) {
       if (key==='MaxRPM')     document.getElementById('spinValMax').textContent=num.toFixed(1);
       if (key==='Samples')    document.getElementById('spinValSamples').textContent=Math.round(num);
       if (key==='Vbus')       document.getElementById('spinValVbus').textContent=num.toFixed(1);
-      // HomePos (M751; after #54 also a restore from EEPROM) is the datum in
-      // absolute ODrive turns, a multi-turn float. Whole turns carry no angle,
-      // so the card shows the angle within one turn. It used to be keyed on
-      // DegFromHome too, which the firmware never emits (#47), and on boot()'s
-      // InitialPos, which #45 removes with the boot index search (ADR-0026, #286).
-      if (key==='HomePos') document.getElementById('spinValHome').textContent=spinTurnsToDeg(num);
+      // HomePos (M751; after #54 also a restore from EEPROM) and InitialPos
+      // (boot(), until #45 removes it with the boot index search, ADR-0026) are
+      // both the datum in absolute ODrive turns, a multi-turn float. Whole turns
+      // carry no angle, so the card shows the angle within one turn. It used to
+      // be keyed on DegFromHome too, which the firmware never emits (#47).
+      if (key==='HomePos' || key==='InitialPos') document.getElementById('spinValHome').textContent=spinTurnsToDeg(num);
       if (key==='Range')      document.getElementById('spinValRange').textContent=num.toFixed(1);
     }
     const vbusAlt = spinMsg.match(/Vbus=([\d.]+)/);
@@ -3968,7 +3969,8 @@ const rmrLog = (function () {
   const BLOCK_NAMES = { homing: 'Homing', syringe: 'Syringe', spin: 'Spin', uv: 'UV cure', stamp: 'Stamp', purge: 'Purge' };
 
   let host = null, idx = null, prefs = null, dev = null, presets = null;
-  let cap = null;             // open spin capture: {rowId, data, markers, states, at, implicit}
+  let cap = null;             // open spin capture: {rowId, data, markers, states, at, implicit, undo}
+  let refusedSpin = false;    // the last sequencer spin was refused by the firmware's lid gate (#286); cleared by spin.start
   let holdWaiter = null;      // {resolve, reject} while a running sequence is held
   let tickTimer = null, folderTimer = null;
   let folder = { handle: null, name: '', state: 'none', err: null, last: null };  // none | prompt | granted | error
@@ -4199,15 +4201,26 @@ const rmrLog = (function () {
         if (d.manual) setAuto(row, 'dispense.manual', true);
         journal('layer ' + row.layer + ' dispensed' + (d.mL != null ? ' ' + num(d.mL, 3) + ' mL' : '') + (d.manual ? ' (marked by hand)' : ''));
         break;
-      case 'spin.start':
+      case 'spin.start': {
+        // What the row was before this spin, so a spin the firmware refuses before it starts
+        // (ERR: SPIN_LID_OPEN, #192) can be taken back: see closeCapture().
+        const openBefore = dev.state.openLayer, startedBefore = dev.state.startedAt || null, rowsBefore = dev.rows.slice();
         row = layerFor('spin');
-        if (row.spin.result) { addFlag(row, 're-spun'); journal('layer ' + row.layer + ' re-spun', 'warn'); }
+        const hadResult = !!row.spin.result;
         closeCapture('new spin');
-        cap = { rowId: row.id, data: {}, markers: [], states: [], at: t, implicit: false };
+        refusedSpin = false;
+        // Taken after a stale capture closed, so a restore keeps what that capture recorded.
+        const spinEdits = {};
+        Object.keys(row.edits || {}).forEach(k => { if (k.startsWith('spin.')) spinEdits[k] = JSON.parse(JSON.stringify(row.edits[k])); });
+        const undo = { newRow: !rowsBefore.includes(row), openBefore, startedBefore,
+                       spin: JSON.parse(JSON.stringify(row.spin || {})), flags: (row.flags || []).slice(), spinEdits };
+        if (hadResult) { addFlag(row, 're-spun'); journal('layer ' + row.layer + ' re-spun', 'warn'); }
+        cap = { rowId: row.id, data: {}, markers: [], states: [], at: t, implicit: false, undo };
         setAuto(row, 'spin.at', t); setAuto(row, 'spin.rpmSet', d.rpm); setAuto(row, 'spin.dur', d.dur); setAuto(row, 'spin.rise', d.rise); setAuto(row, 'spin.sink', d.sink); setAuto(row, 'spin.home', d.home);
         ['meanRpm', 'stdRpm', 'samples', 'minRpm', 'maxRpm', 'result', 'endAt'].forEach(k => { if (!(row.edits && row.edits['spin.' + k])) delete row.spin[k]; });
         journal('layer ' + row.layer + ' spin started: ' + d.rpm + ' RPM × ' + d.dur + ' s');
         break;
+      }
       case 'spin.done': closeCapture(d.aborted ? 'aborted' : (d.fault ? 'fault' : null)); break;
       case 'uv.on':
         row = layerFor('uv');
@@ -4254,7 +4267,11 @@ const rmrLog = (function () {
   function abortOpen(why) {
     if (cap) closeCapture(why.startsWith('aborted') ? 'aborted' : 'fault');
     const row = openLayerRow();
-    if (row) {
+    // The Spin Coater block's failure on a refused spin (block.fail, then run.fail in a Run All)
+    // names the refusal: nothing ran, so the open layer, which may be a finished layer the refused
+    // spin's own row was removed from, gets no fault flag. Any other failure still flags it.
+    const refused = refusedSpin && /SPIN_LID_OPEN/.test(why);
+    if (row && !refused) {
       if (row.cure.onAt && !row.cure.offAt) { setAuto(row, 'cure.offAt', isoLocal()); setAuto(row, 'cure.actualS', Math.round(cureActual(row) * 10) / 10); setAuto(row, 'cure.aborted', true); }
       if (row.dispense.at || row.spin.at || row.cure.onAt) addFlag(row, why);
     }
@@ -4314,12 +4331,35 @@ const rmrLog = (function () {
     cap.markers.push(m.startsWith('OK:') ? 'OK:' + tok : 'ERR:' + tok);
     if (/^ERR:/.test(m)) journal('spincoater: ' + m, 'err');
     if (tok.startsWith('CYCLE_COMPLETE') || tok === 'ABORTED') closeCapture(null);
+    // M750's lid gate (#192) refuses before boot() and any motion, and it is the last line M750 prints.
+    // Only a sequencer capture (spin.start) can be taken back; an implicit one opens on CONNECTING or
+    // RAMP_UP, which a refused M750 never prints, so it belongs to an earlier spin and closes as usual.
+    else if (tok === 'SPIN_LID_OPEN') closeCapture(cap.undo ? 'refused' : null);
   }
   function closeCapture(why) {
     if (!cap) return;
     const c = cap; cap = null;
     const row = rowById(c.rowId);
-    if (row) {
+    if (row && why === 'refused' && c.undo) {
+      // The chuck never turned, so the layer keeps no spin time, result or RPM numbers: the row goes
+      // back to what it was before spin.start (its spin cells, flags and the recorded values under
+      // its edited spin cells), and a row that spin opened is removed again. A spin the operator then
+      // runs counts as this layer's first, not as a re-spin. The sequencer's block.fail / run.fail
+      // for this refusal do not flag the layer either (refusedSpin, abortOpen()).
+      if (c.undo.newRow) {
+        dev.rows = dev.rows.filter(x => x.id !== row.id);
+        dev.state.openLayer = c.undo.openBefore;
+        dev.state.startedAt = c.undo.startedBefore;
+      } else {
+        row.spin = c.undo.spin; row.flags = c.undo.flags;
+        if (!row.edits) row.edits = {};
+        Object.keys(row.edits).forEach(k => { if (k.startsWith('spin.')) delete row.edits[k]; });
+        Object.assign(row.edits, c.undo.spinEdits);
+      }
+      refusedSpin = true;
+      journal('layer ' + row.layer + ' spin refused by the firmware before it started (ERR: SPIN_LID_OPEN: the lid was not commanded closed); the chuck did not turn, nothing recorded' +
+              (c.undo.newRow ? ', and the layer row it opened is removed' : ''), 'warn');
+    } else if (row) {
       let result;
       if (c.markers.includes('OK:CYCLE_COMPLETE')) result = 'ok';
       else if (c.markers.some(x => x.startsWith('ERR:CYCLE_COMPLETE_NO_HOME'))) result = 'no home';

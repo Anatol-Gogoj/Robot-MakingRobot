@@ -160,6 +160,61 @@ ok('holdApplies: cured point with no UV block = any boundary', log.holdApplies('
   ev('seqAbort = false'); ev('seqRunning = false');
 }
 
+// 8b -- a spin the firmware refuses before it starts (ERR: SPIN_LID_OPEN, #192, #286) records nothing
+{
+  const REFUSAL = 'echo:SPIN ERR: SPIN_LID_OPEN -- lid not commanded closed (servo 1 at 93 deg); send M280 P1 S115 first';
+  const jtail = () => JSON.stringify(log.device.journal.slice(-6));
+  // What runSpinBlock throws on the refusal; seqRunBlock sends it as block.fail, Run All as run.fail.
+  const REASON = 'the firmware refused the spin before it started (ERR: SPIN_LID_OPEN): the chuck did not turn, and the lid stays where it is.';
+  const faulted = r => (r.flags || []).some(f => f.startsWith('fault'));
+  const open = () => log.device.rows.find(r => r.id === log.device.state.openLayer);
+  // (a) the open layer (dispensed, not spun yet)
+  const row = open(), nRows = log.device.rows.length;
+  ok('8b setup: an open layer, dispensed and not spun', !!row && !!row.dispense.at && !row.spin.result, row && row.spin);
+  log.event('spin.start', { rpm: 1000, dur: 10, rise: 3, sink: 3, home: 1 });
+  feed(REFUSAL);
+  ok('the refusal closes the capture at once', !log.capture, log.capture);
+  log.event('spin.done', { aborted: false, fault: null });
+  log.event('block.fail', { block: 'spin', reason: REASON, aborted: false });
+  log.event('run.fail', { reason: REASON, aborted: false });
+  ok('refused: block.fail and run.fail leave no fault flag on the layer', !faulted(row), row.flags);
+  ok('refused: no spin time, result or RPM numbers on the layer', !row.spin.at && !row.spin.result && row.spin.meanRpm === undefined && row.spin.rpmSet === undefined, row.spin);
+  ok('refused: no row added or removed', log.device.rows.length === nRows, log.device.rows.length);
+  ok('refused: the journal says why', /spin refused by the firmware before it started \(ERR: SPIN_LID_OPEN/.test(jtail()), jtail());
+  ok('refused: the layer still reads as next to spin', ev('rmrLog').device.rows.includes(row) && !row.spin.result);
+  // the spin after the operator closed the lid counts as this layer's first
+  log.event('spin.start', { rpm: 1000, dur: 10, rise: 3, sink: 3, home: 1 });
+  feed('echo:SPIN DATA: MeanRPM=1009.50'); feed('echo:SPIN DATA: Samples=99'); feed('echo:SPIN OK: CYCLE_COMPLETE');
+  log.event('spin.done', { aborted: false, fault: null });
+  ok('the next spin is recorded normally, not as a re-spin', row.spin.result === 'ok' && row.spin.meanRpm === 1009.5 && !(row.flags || []).includes('re-spun'), [row.spin, row.flags]);
+  // (b) a refused re-spin leaves the earlier spin's record as it was, edited cells included
+  row.edits['spin.rpmSet'] = { auto: 1000, at: log.isoLocal() }; row.spin.rpmSet = 1005;
+  const before = JSON.stringify(row.spin), beforeEdit = JSON.stringify(row.edits['spin.rpmSet']);
+  log.event('spin.start', { rpm: 2000, dur: 10, rise: 3, sink: 3, home: 1 });
+  feed(REFUSAL);
+  log.event('spin.done', { aborted: false, fault: null });
+  log.event('block.fail', { block: 'spin', reason: REASON, aborted: false });
+  ok('a refused re-spin restores the earlier spin and adds no re-spun flag', JSON.stringify(row.spin) === before && !(row.flags || []).includes('re-spun'), [row.spin, row.flags]);
+  ok("a refused re-spin leaves the edited cell's recorded value alone", JSON.stringify(row.edits['spin.rpmSet']) === beforeEdit, row.edits['spin.rpmSet']);
+  ok('and flags no fault', !faulted(row), row.flags);
+  // (c) after a cure a spin opens the next layer; refused, that row goes again
+  log.event('uv.on', { pin: 4, setS: 5, argon: false, lid: true });
+  log.event('uv.off', {});
+  const n = log.device.rows.length, openId = log.device.state.openLayer;
+  log.event('spin.start', { rpm: 1000, dur: 10, rise: 3, sink: 3, home: 1 });
+  ok('(c) setup: the spin opened a new layer row', log.device.rows.length === n + 1 && log.device.state.openLayer !== openId, [log.device.rows.length, n]);
+  feed(REFUSAL);
+  log.event('spin.done', { aborted: false, fault: null });
+  ok('refused: the row the spin opened is removed and the open layer restored', log.device.rows.length === n && log.device.state.openLayer === openId, [log.device.rows.length, n, log.device.state.openLayer, openId]);
+  ok('refused: the journal says the row was removed', /layer row it opened is removed/.test(jtail()), jtail());
+  log.event('block.fail', { block: 'spin', reason: REASON, aborted: false });
+  ok('refused: the cured layer the open pointer went back to gets no fault flag', !faulted(open()), open().flags);
+  // A control: any other failure still flags the open layer.
+  log.event('block.fail', { block: 'uv', reason: 'UV inhibited: lid open', aborted: false });
+  ok('another failure still flags the layer', faulted(open()), open().flags);
+  open().flags = open().flags.filter(f => !f.startsWith('fault'));
+}
+
 // 9 -- logging off: events are ignored, the gap is noted on re-arm
 log.setLogging(false);
 const before = log.device.rows.length;
