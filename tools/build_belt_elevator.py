@@ -308,7 +308,15 @@ LA = dict(
     BaseT=6.35,             # 6061 base plate on the table (SendCutSend), screwed down (screws not modelled)
     # MGN12 rail and MGN12H block: ASSUMED from memory of the HIWIN MGN table (rail 12 x 8; block 27 wide, 45.4 long,
     # 13 over the rail base, 3 under-clearance), not read
-    RailW=12.0, RailH=8.0, RailX=82.0, RailZ=(55.0, 320.5),
+    # CHANGED (v3, review): the rails start at z 54.8, on the stop under each rail's end (a block landing on it is wholly
+    # on its rail); the lowest block bottom is 55.83
+    RailW=12.0, RailH=8.0, RailX=82.0, RailZ=(54.8, 320.5),
+    # ADDED (v3, review): a solid 6061 foot under the tube, z 6.35..26.35, reaching to y 205; the tube stands on a
+    # spigot on its top (not drawn, 2 x M5 cross bolts). The library beam cables come down the tube's bore into a
+    # drilled channel (FootChanV, from the foot's top) and out of a second one through its +y face (FootChanH), so no
+    # hole cuts the tube where its torque is highest; they enter the tube through an oblong hole in the head plate
+    FootZ1=26.35, FootY1=205.0, FootChanV=(64.0, 80.0, 184.6, 197.4, 12.0), FootChanH=(76.0, 88.0, 12.0, 24.0),
+    HeadHole=(63.5, 80.5, 185.1, 196.9),
     BlockW=27.0, BlockL=45.4, BlockH=13.0, BlockH1=3.0,
     BlockPitch=55.0,        # block centre to centre, two per carriage
     BlockTopDrop=23.5,      # pad top to the upper block's top: blocks stay 2 mm under the head plate
@@ -341,9 +349,9 @@ LA = dict(
     # structural inputs (v2 brief, except where ASSUMED)
     StackN=32 * 0.14,       # full library stack
     BiasN=6.0,
-    # CHANGED (v3, #282 review): 20 -> 25 N, so it exceeds 1.25 x the heavier side's hanging weight (checked); a
+    # CHANGED (v3, #282 review): 20 -> 30 N, so it exceeds 1.25 x the heavier side's hanging weight (checked); a
     # GT2 6 mm belt is set to it with a tension gauge at assembly (the value is a design choice, not measured)
-    BeltT0=25.0,
+    BeltT0=30.0,
     StallN=110.0,
     HandN=20.0,
     EAl=69000.0, GAl=26000.0, ESt=200000.0, GSt=79000.0, EPetgS=1000.0, EPetgST=2000.0,
@@ -366,8 +374,9 @@ LA = dict(
 ST = dict(X=(138.0, 234.45), Y=(152.69, 154.69), T=2.0, Z=(300.0, 337.0),
           Arm=[(110.0, 164.15), (129.0, 164.15), (138.0, 158.0), (138.0, 150.0), (126.0, 150.0)],
           PeX=143.0, PeZ=318.5, PeR=4.0, PeH=6.0)
-# ADDED (v3): the library spine's PE lead (ADR-0009) on a tapped M5 hole in the base plate, screw and lug ASSUMED 6 mm
-LibPe = dict(X=93.5, Y=176.0, R=4.0, H=6.0)
+# ADDED (v3): the library spine's own PE lead (ADR-0009; not through fasteners) on an M5 rivet nut in the spine
+# tube's -y face, left of rail A and under carriage A's lowest blocks; screw and ring lug ASSUMED 5.5 mm proud
+LibPe = dict(X=60.0, Z=38.0, R=4.75, H=5.5)
 
 # ---- CHANGED, new (lane cart-fixed): the shared cartridge tower. Plan values are in the generator's frame; the loop
 # centre y (yL, midway between C and D, 153.69) is derived in CartGeom(). Every part here is new.
@@ -390,7 +399,7 @@ PC = dict(
     # flange (236.0); its -x face (195.0) stays 0.5 mm off the library worm motor (x <= 194.5). The housing's motor end
     # is 1.7 mm shorter (Hu1, 59 -> 57.3), so it ends at y 211.0, off the library beam band (y >= 212)
     WheelX=218.0, WormRot=90.0, Hv=(-17.5, 23.0), Hu1=57.3,
-    CarrierW=30.0,          # ADDED (v3): 6061 608 carrier plates, 30 wide along y, 7 thick (the 608's width)
+    CarrierW=30.0,          # ADDED (v3): 6061 608 carrier plates, 30 wide along the worm axis, 7 thick (the 608)
     HousingTop=95.0,        # = P["Hz"][1]; the webs stay above it where they pass over the housing
     # top turn: two 20T GT2 toothed idlers (two bearings each) on M5 axles cantilevered from the idler head.
     # Ooznest "20 Teeth 6mm GT 2MR Timing Belt Toothed Idler (5mm Bore)" (read 2026-11-28): 20 teeth, bore 5, tooth
@@ -403,13 +412,15 @@ PC = dict(
     # idler head: 6061 block on the spine's top end beside the idlers. CHANGED (v3): inside SlideX, no tie lug (the
     # StorageTie lands on the spine's -x face), top 341 (axle 336.5 + bore 2.5 + 2), and a tapped M5 PE hole in its top
     HeadX=(247.75, 253.5), HeadY=(135.0, 172.5), HeadZ1=341.0,
-    # spine. CHANGED (v3): a 3/4 in square low-carbon steel tube, 0.065 in wall (McMaster stock size ASSUMED, not
-    # read), 19.05 x 19.05, ID 15.75: hollow, so D's beam cable runs inside it. x 234.45..253.5 (its -x face carries
+    # spine. CHANGED (v3): a 3/4 in square low-carbon steel tube, 0.120 in wall (stock size ASSUMED, not read),
+    # 19.05 x 19.05, ID 12.95: hollow, so D's beam cable runs inside it. x 234.45..253.5 (its -x face carries
     # the StorageTie), y 144.16..163.21. It stands on a solid steel saddle from the base bar's top to z 96, 1 mm over
     # the worm housing (z 95), whose +x face (235.5) it would otherwise overlap; the saddle is x SaddleX0..253.5
-    SpineBX=19.05, SpineBY=19.05, SpineWall=1.651, SpineX1=253.5, SpineTop=326.5, SaddleZ1=96.0, SaddleX0=235.75,
+    # CHANGED (v3, review): the wall is 0.120 in (3.048), not 0.065: D's cable's two holes open the closed section over
+    # their height, and the thin wall's open-section twist there would have taken S3 over 0.5 (the open J is counted)
+    SpineBX=19.05, SpineBY=19.05, SpineWall=3.048, SpineX1=253.5, SpineTop=326.5, SaddleZ1=96.0, SaddleX0=235.75,
     # base: two 1/2 x 3/4 in 1018 bars standing on edge (12.7 in x, 19.05 in y) outside the drive flanges (y 132.19..
-    # 175.19), x BasePostX, kept at x <= 248.5 so C's beam riser (x 249..256.5) passes; a 1018 plate 1/4 in across them
+    # 175.19), x BasePostX, kept at x <= 248.5 so C's beam riser (x 250..256.5) passes; a 1018 plate 1/4 in across them
     # over the drive pulley (flange top 61.5), x 235.75..253.5 where the belt runs pass (slotted 1.5 mm round each
     # run) and x 235.75..248.5 over the C post, beside the riser
     BasePostY=((110.83, 129.88), (177.5, 196.55)), BasePostX=(235.8, 248.5), BasePostZ1=62.5, BaseBarT=6.35,
@@ -424,11 +435,12 @@ PC = dict(
     BlkScrew="M2", BlkScrewAs=2.07,  # M2 x 0.4 stress area (ISO 898-1), mm^2
     BlkB=12.0, BlkC=13.0,             # MGN7H mounting holes: B across the width, C along the length (p. 88)
     ScrewAccessR=2.25,
-    # carriage: 6061 plate 3/16 in on the blocks; each belt end sits in a toothed slot milled into the plate's end and
-    # is held by a 4 mm 6061 cap with 2 x M3 (ASSUMED); a 6061 web 3/8 in from the plate through the tube's slot into
-    # the bore under the pad. CHANGED (v3): PlateH 58.8 -> 62.6 for two MGN7H blocks (30.8 + 1 + 30.8); the belt ends
-    # are clamped in pockets milled into the plate's ends under flush caps (ClampH 0), since caps above and below the
-    # plate made the carriage 1.7 mm too tall for the travel between the base plate and the idler head
+    # carriage: 6061 plate 3/16 in on the blocks and a 6061 web 3/8 in from the plate through the tube's slot into
+    # the bore under the pad. CHANGED (v3): PlateH 58.8 -> 62.6 for two MGN7H blocks (30.8 + 1 + 30.8). The belt run
+    # passes through a slot in the plate (2.06 mm of plate in front of the belt, 1.32 behind it); each belt end is held
+    # in that slot by its teeth against a toothed slot wall and a tapered wedge driven from the plate's end face with
+    # one M2 (ASSUMED, not drawn), so nothing sits above or below the plate (ClampH 0): caps there made the carriage
+    # 1.7 mm too tall for the travel between the base plate and the idler head
     PlateT=4.76, PlateH=62.6, ClampH=0.0, ClampX=(239.5, 246.5),
     WebT=9.525, WebAimX=245.0, WebFar=-48.0, PadR=54.0, PadT=4.76,
     TubeKeep=59.5,          # plan radius from a column axis that the carriage plate stays outside (tube r 58 + 1.5)
@@ -437,10 +449,9 @@ PC = dict(
     # 1.0 mm inside the r the blocks' -x corners reach, so they keep MinGap; each leaves >= 1.5 mm of the 2 mm wall
     TubeFlatGap=1.0, TubeMinWall=1.5,
     BeltPreload=25.0,       # CHANGED (v3, #282 review) from 10 N: at 10 N the run carrying C (15.6 N full) went slack
-    # PE (ADR-0009): the spine gets its own home-run lead to the gantry's ground bar, on an M5 tapped hole in the idler
-    # head's top (screw and ring lug, ASSUMED 5.5 mm proud, to z 346.5), off every moving part and under the head's
-    # grown ball pairs at a C pick (346.5)
-    PeLugH=5.5, PeLugR=4.75, PeX=251.0,   # M5 ring lug OD 9.5 ASSUMED; above the slide band it may pass SlideX
+    # PE (ADR-0009): the spine gets its own home-run lead to the gantry's ground bar, on an M5 rivet nut in its -x face
+    # at z 290, under the StorageTie (z >= 300), off every moving part
+    PeLugH=5.0, PeLugR=4.75, PeZ=290.0,   # M5 ring lug OD 9.5 ASSUMED, on the spine's -x face under the tie
 )
 
 # ---- CHANGED, new (lane cart-fixed): materials for the structural checks (v2 brief)
@@ -650,16 +661,17 @@ def WormStage(g, tower):
     else:
         sx, wy, sign = PC["WheelX"], CartLoopY(g), 1
         ang = PC["WormRot"]
-        # ADDED (v3, #282 review): the drive shaft's two 608s sit in 6061 bearing carriers (7 mm plates in the
-        # housing's v walls, from the table to over the bearing), so the overhung pulley's sustained load does not go
-        # through PETG; a printed seat would creep about 0.05 mm under S1
+    if True:
+        # ADDED (v3, #282 review): in both stages the drive shaft's two 608s sit in 6061 bearing carriers (7 mm plates in
+        # the housing's v walls, from the table to 4 mm over the bearing, each held to the table with 2 x M4, ASSUMED),
+        # so the belt's sustained pull on the drive pulley goes through no PETG (see Creep)
         carrier = []
         for va in (v0, v1 - b608[2]):
             cpl_ = Box(-PC["CarrierW"] / 2, PC["CarrierW"] / 2, va, va + b608[2], z0, zs + b608[1] / 2 + 4.0).cut(
                 CylY(b608[1] / 2, va - 1, va + b608[2] + 1, 0, zs))
             carrier.append(cpl_)
         for n_, cpl_ in enumerate(carrier):
-            items.append(("BearingCarrier%d" % (n_ + 1), cpl_, "cut", TolBlue, "CartBearingCarrier"))
+            items.append(("BearingCarrier%d" % (n_ + 1), cpl_, "cut", TolBlue, "BearingCarrier"))
         for n_, it_ in enumerate(items):
             if it_[0] in ("HousingLower", "HousingUpper"):
                 cut_ = it_[1]
@@ -738,7 +750,8 @@ def ShaftAndBlocks(g, tower, pin, sx, wy, ang):
         blk = Box(sx - w, sx + w, yb, yb + t, z0, P["ShaftZ"] + b608[1] / 2 + 4).cut(
             CylY(b608[1] / 2, b0, b0 + b608[2], sx, P["ShaftZ"])).cut(
             CylY(P["ShaftD"] / 2 + 1, yb - 1, yb + t + 1, sx, P["ShaftZ"]))
-        items.append(Item("ShaftBlock%s_y%.0f" % (tower.capitalize(), yb), grp, blk, "printed", TolYellow, None,
+        # CHANGED (v3, review): the pillow block is 6061 (it carries the belt's sustained pull; PETG would creep)
+        items.append(Item("ShaftBlock%s_y%.0f" % (tower.capitalize(), yb), grp, blk, "cut", TolBlue, None,
                           "ShaftBlockLib"))
         items.append(Item("Shaft608%s_y%.0f" % (tower.capitalize(), yb), grp,
                           RingY(b608[0] / 2, b608[1] / 2, b0, b0 + b608[2], sx, P["ShaftZ"]), "bought",
@@ -806,7 +819,13 @@ def LibFixed(g):
     h, w = LA["SpineH"], LA["SpineWall"]
     z0, z1 = LA["SpineZ0"], LA["HeadZ0"]
     y0, y1 = yb - h / 2, yb + h / 2
-    tube = Box(x0, x1, y0, y1, z0, z1).cut(Box(x0 + w, x1 - w, y0 + w, y1 - w, z0 - 1, z1 + 1))
+    tube = Box(x0, x1, y0, y1, LA["FootZ1"], z1).cut(Box(x0 + w, x1 - w, y0 + w, y1 - w, z0 - 1, z1 + 1))
+    cv, chn = LA["FootChanV"], LA["FootChanH"]
+    foot = Box(x0, x1, y0, LA["FootY1"], z0, LA["FootZ1"]).cut(Box(cv[0], cv[1], cv[2], cv[3], cv[4], LA["FootZ1"] + 1))
+    foot = foot.cut(Box(chn[0], chn[1], cv[2], LA["FootY1"] + 1, chn[2], chn[3]))
+    items.append(Item("SpineFoot", grp, foot, "cut", TolBlue, None, "LibSpineFoot"))
+    # ADDED (v3): the hole for the PE lead's M5 rivet nut in the -y wall (LibPe)
+    tube = tube.cut(CylY(2.1, y0 - 1, y0 + w + 1, LibPe["X"], LibPe["Z"]))
     items.append(Item("SpineTube", grp, tube, "bought", TolGrey))
     # fin: polygon in the y-z plane on the spine's -x face
     ft, kz = LA["FinT"], LA["FinKneeZ"]
@@ -823,16 +842,15 @@ def LibFixed(g):
         ra, rb = YR(c["face"], c["railTop"])
         items.append(Item("Rail" + key, grp, Box(LA["RailX"] - LA["RailW"] / 2, LA["RailX"] + LA["RailW"] / 2, ra, rb,
                                                  LA["RailZ"][0], LA["RailZ"][1]), "bought", TolGrey))
-    # ADDED (v3, #282 review): a steel stop under each rail's lowest block position (2 x M4 into the spine tube,
-    # ASSUMED); it reaches past the block's inner face, so a block that runs past its travel lands on it. The head plate
-    # (2 mm over the blocks' highest top) is the top stop
-    lowBlk = g["LibPMin"] - LA["BlockTopDrop"] - LA["BlockPitch"] - LA["BlockL"]
+    # ADDED (v3, #282 review): a steel stop under each rail's end, on the tube face from the block's -x edge to the
+    # tube's +x edge (x 68.5..91, 10 tall, 5 deep, past the block's under-clearance H1), 2 x M3 into rivet nuts in the
+    # tube wall (ASSUMED); a block that runs past its travel lands on it while wholly on its rail. The head plate (over
+    # the blocks' highest top) is the top stop
     for key in ("A", "B"):
         c = LibCarriageY(key)
-        sa, sb_ = YR(c["face"], c["face"] + c["sign"] * (LA["BlockH"] - 2.0))
-        items.append(Item("RailStop" + key, grp, Box(LA["RailX"] - LA["BlockW"] / 2 + 2.0, LA["RailX"] + LA["BlockW"] / 2
-                                                      - 2.0, sa, sb_, lowBlk - 1.0 - 4.0, lowBlk - 1.0), "steel", Dark,
-                          None, "RailStopLib"))
+        sa, sb_ = YR(c["face"], c["face"] + c["sign"] * 5.0)
+        items.append(Item("RailStop" + key, grp, Box(LA["RailX"] - LA["BlockW"] / 2, x1, sa, sb_, LA["RailZ"][0] - 10.0,
+                                                     LA["RailZ"][0]), "steel", Dark, None, "RailStopLib"))
     # base plate: under the fin foot and the spine, clear of the worm housing (y <= 160 for x >= 77), and under the
     # pillow block
     bx0 = x0 - ft
@@ -863,6 +881,9 @@ def LibFixed(g):
     hz0, hz1 = z1, z1 + LA["HeadT"]
     head = Box(bx0, LA["HeadWideX"], LA["HeadNarrowY"][0], LA["HeadNarrowY"][1], hz0, hz1).fuse(
         Box(LA["HeadWideX"], LA["CheekX"][1], ch["hub"][0], ch["plain"][1], hz0, hz1)).removeSplitter()
+    # ADDED (v3, review): the library beam cables' entry into the tube, an oblong hole over its bore (edge trim 1.5)
+    hh = LA["HeadHole"]
+    head = head.cut(Box(hh[0], hh[1], hh[2], hh[3], hz0 - 1, hz1 + 1))
     # CHANGED (v3): the head plate grows an in-plane arm to the StorageTie (see ST)
     arm = Part.Face(Part.makePolygon([V(x, y, hz0) for x, y in ST["Arm"]] + [V(ST["Arm"][0][0], ST["Arm"][0][1], hz0)]))
     head = head.fuse(arm.extrude(V(0, 0, LA["HeadT"]))).removeSplitter()
@@ -875,8 +896,9 @@ def LibFixed(g):
                                                      ST["PeX"], ST["PeZ"]).cut(
         Box(ST["X"][0], ST["X"][1], ST["Y"][0], ST["Y"][1], ST["Z"][0], ST["Z"][1])).fuse(
         CylY(2.0, ST["Y"][0], ST["Y"][1], ST["PeX"], ST["PeZ"])), "bought", TolGreen))
-    items.append(Item("PeLugLib", grp, Cyl(LibPe["R"], LA["BaseT"], LA["BaseT"] + LibPe["H"], LibPe["X"], LibPe["Y"]),
-                      "bought", TolGreen))
+    yf = LA["LoopY"] - LA["SpineH"] / 2
+    items.append(Item("PeLugLib", grp, CylY(LibPe["R"], yf - LibPe["H"], yf, LibPe["X"], LibPe["Z"]).fuse(
+        CylY(2.0, yf, yf + LA["SpineWall"], LibPe["X"], LibPe["Z"])), "bought", TolGreen))
     geo = dict(slider=sl, cheek=ch, head=(hz0, hz1), dspan=dspan, ispan=ispan)
     return items, geo
 
@@ -1060,7 +1082,8 @@ def PlateSolid(g, q, key, z0, z1):
 
 
 def CartCarriage(g, key, pad):
-    """Carriage of C or D: plate and web (one machined 6061 part), pad, MGN9H block, two belt-end clamps."""
+    """Carriage of C or D: plate and web (one machined 6061 part, access holes over the block screws), pad, two MGN7H
+    blocks; the belt ends are held in the plate (see PC)."""
     q = CartGeom(g)
     zc = pad - ClampDrop(key)
     hp = PC["PlateH"] / 2
@@ -1158,18 +1181,13 @@ def CartFixed(g):
                                                                    yi, zi), "bought", TolGrey))
         items.append(Item("IdlerNutCD%d" % (n + 1), "LoopCD", RingX(PC["IdBoreR"], PC["AxleNutR"], PC["AxleNutX"][0],
                                                                    PC["AxleNutX"][1], yi, zi), "bought", Dark))
-    # idler head on the spine's top. CHANGED (v3): inside SlideX, no tie lug; a tapped M5 hole in its top takes the
-    # spine's PE lead (ADR-0009), modelled as the screw head and ring lug
+    # idler head on the spine's top. CHANGED (v3): inside SlideX, no tie lug; D's beam cable runs over its top
     hx0, hx1 = PC["HeadX"]
     hy0, hy1 = PC["HeadY"]
     head = Box(hx0, hx1, hy0, hy1, PC["SpineTop"], PC["HeadZ1"])
     for yi in (yd, yc):
         head = head.cut(CylX(PC["IdBoreR"], hx0 - 1, hx1 + 1, yi, zi))
-    pex, pey = PC["PeX"], yL
-    head = head.cut(Cyl(2.1, PC["HeadZ1"] - 8.0, PC["HeadZ1"] + 1, pex, pey))
     items.append(Item("IdlerHeadCD", "TowerCD", head.removeSplitter(), "cut", TolYellow, None, "IdlerHeadCD"))
-    items.append(Item("PeLugCD", "TowerCD", Cyl(2.0, PC["HeadZ1"] - 8.0, PC["HeadZ1"], pex, pey).fuse(
-        Cyl(PC["PeLugR"], PC["HeadZ1"], PC["HeadZ1"] + PC["PeLugH"], pex, pey)), "bought", TolGreen))
     # spine: CHANGED (v3): a hollow 3/4 in square steel tube on a solid steel saddle (see PC)
     sx0, sx1 = q["SpineX"]
     sy0, sy1 = q["SpineY"]
@@ -1177,12 +1195,14 @@ def CartFixed(g):
     w = PC["SpineWall"]
     tube = Box(sx0, sx1, sy0, sy1, PC["SaddleZ1"], PC["SpineTop"]).cut(
         Box(sx0 + w, sx1 - w, sy0 + w, sy1 - w, PC["SaddleZ1"] - 1, PC["SpineTop"] + 1))
-    # D's beam cable enters through the tube's open top end (between the idlers, beside the idler head) and leaves
-    # through a slot in the +x face inside UL's height band; the top edge and the slot take a 1.5 mm edge trim
-    # (ASSUMED), so the slot is drawn 3 mm over its opening
-    ex = CableExit(g)
-    tube = tube.cut(Box(sx1 - w - 1, sx1 + 1, ex["SlotY"][0], ex["SlotY"][1], ex["SlotZ"][0], ex["SlotZ"][1]))
+    # CHANGED (v3, review): no cable runs inside the spine (D's beam cable goes over the idler head and down C's riser),
+    # so its walls have no hole but the PE lead's: an M5 rivet nut in the -x face under the StorageTie (ADR-0009), with
+    # the screw and ring lug ASSUMED 5 mm proud
+    pz = PC["PeZ"]
+    tube = tube.cut(CylX(2.1, sx0 - 1, sx0 + w + 1, yL, pz))
     items.append(Item("CartSpine", "TowerCD", tube.removeSplitter(), "steel", Dark, None, "CartSpine"))
+    items.append(Item("PeLugCD", "TowerCD", CylX(PC["PeLugR"], sx0 - PC["PeLugH"], sx0, yL, pz).fuse(
+        CylX(2.0, sx0, sx0 + w, yL, pz)), "bought", TolGreen))
     items.append(Item("CartSaddle", "TowerCD", Box(PC["SaddleX0"], sx1, sy0, sy1, bt, PC["SaddleZ1"]), "steel", Dark,
                       None, "CartSaddle"))
     for k in "CD":
@@ -1190,22 +1210,20 @@ def CartFixed(g):
         ry0, ry1 = sorted((f, f + sg * PC["RailHR"]))
         items.append(Item("Rail" + k, "TowerCD", Box(PC["RailX"] - PC["RailWR"] / 2, PC["RailX"] + PC["RailWR"] / 2,
                                                      ry0, ry1, bt, PC["SpineTop"]), "bought", TolGrey))
-    # ADDED (v3, #282 review): a steel stop under each rail's lowest block position, on the saddle beside the rail
-    # (2 x M3 into the saddle, ASSUMED), reaching past the block's inner face; the idler head is the top stop
-    lowC = PadRange(g, "C")[0] - ClampDrop("C") - PC["BlkL"] - PC["BlkGap"] / 2
-    lowD = PadRange(g, "D")[0] - ClampDrop("D") - PC["BlkL"] - PC["BlkGap"] / 2
-    for k, low in (("C", lowC), ("D", lowD)):
-        f, sg = q["Face"][k], q["Sgn"][k]
-        ya, yb_ = sorted((f, f + sg * (PC["BlkH1"] + 1.5)))
-        items.append(Item("RailStop" + k, "TowerCD", Box(PC["RailX"] - PC["BlkW"] / 2, PC["RailX"] - PC["RailWR"] / 2 - 0.5,
-                                                         ya, yb_, low - 1.0 - 3.0, low - 1.0), "steel", Dark, None,
-                          "RailStopCart"))
+    # ADDED (v3, #282 review): the rails run from the base plate's top, so the base plate (under the blocks, between
+    # the belt slots) is each block's bottom stop while the block is still wholly on its rail; the idler head is the top
+    # stop (Joints prints both gaps)
     # base: CHANGED (v3): two posts at x <= 248.5 and a plate over the pulley, inside SlideX (see PC)
     px0, px1 = PC["BasePostX"]
     by0, by1 = PC["BasePostY"][0][0], PC["BasePostY"][1][1]
     for n, (y0, y1) in enumerate(PC["BasePostY"]):
-        items.append(Item("BasePostCD%d" % (n + 1), "TowerCD", Box(px0, px1, y0, y1, 0.0, PC["BasePostZ1"]), "steel",
-                          Dark, None, "BasePost"))
+        post = Box(px0, px1, y0, y1, 0.0, PC["BasePostZ1"])
+        if n == 1:
+            # ADDED (v3, interface revision B): the beam plugs' tie point, two 3.5 mm holes across the post near its +y
+            # face for a cable tie, beside the beam plug stow (OperatingRules)
+            for zt in (10.0, 22.0):
+                post = post.cut(CylX(1.75, px0 - 1, px1 + 1, y1 - 3.5, zt))
+        items.append(Item("BasePostCD%d" % (n + 1), "TowerCD", post, "steel", Dark, None, "BasePost%d" % (n + 1)))
     bar = Box(PC["SaddleX0"], sx1, by0, PC["BaseBarCY"], PC["BasePostZ1"], bt).fuse(
         Box(PC["SaddleX0"], px1, PC["BaseBarCY"], by1, PC["BasePostZ1"], bt))
     m = PC["SlotMargin"]
@@ -1214,21 +1232,6 @@ def CartFixed(g):
         bar = bar.cut(Box(bx0 - m, bx1 + m, y0 - m, y1 + m, PC["BasePostZ1"] - 1, bt + 1))
     items.append(Item("BaseBarCD", "TowerCD", bar.removeSplitter(), "steel", Dark, None, "BaseBar"))
     return items
-
-
-def CableExit(g):
-    """CHANGED, new (v3): D's beam cable through the cartridge spine. It drops into the tube's open top end through
-    the gap between the two idlers (EntryY) on the idler head's -x side (EntryX), and leaves through a slot in the +x
-    face inside UL's height band (tools/stowage_interface.py CableEntries UL). Slot opening 7 x 37 plus the trim's
-    1.5 mm all round. The cable is ASSUMED 5 mm across (the interface gives 11 mm for a bundle of three)."""
-    q = CartGeom(g)
-    sy0, sy1 = q["SpineY"]
-    ul = SI.CableEntries["UL"]
-    yc = (sy0 + sy1) / 2
-    trim = 1.5
-    return dict(Trim=trim, SlotY=(yc - 3.5 - trim, yc + 3.5 + trim), SlotZ=(ul["Z"] - 18.5 - trim, ul["Z"] + 18.5 + trim),
-                EntryX=(q["SpineX"][0] + PC["SpineWall"], PC["IdX"][0]),
-                EntryY=(q["IdlerY"]["D"] + PC["IdFlangeR"], q["IdlerY"]["C"] - PC["IdFlangeR"]), Cable=5.0)
 
 
 # ---------------------------------------------------------------------------------------------------- references
@@ -1467,40 +1470,44 @@ def SpineSection():
 
 
 def Creep(g):
-    """ADDED (v3, #282 review): sustained (S1) displacement of the printed and metal supports of each drive pulley, with
-    PETG at its sustained modulus. Each support is a column from the shaft down to the table plus its bearing seat in
-    compression (strain over half the bearing's OD). The pad moves by at most the pulley's drop (the idler is fixed and
-    the belt does not lengthen), which is added to each S1 chain. Returns {tower: (drop, text)}."""
+    """ADDED (v3, #282 review; CHANGED after the adversarial review): sustained (S1) displacement under the belt and the
+    stack, added to each S1 chain.
+    1. Drive pulley: it is the loop's lowest pulley, so both runs pull it UP, by at most 2 x the preload (the hanging
+    weights only reduce it). Its supports (both stages' 608 carriers and the library pillow block) are 6061 and held
+    down by screws, so the pull is taken by a 4 mm ligament over each 22 mm bore, in bending, and by the screws; the
+    pulley, and with it both pads, rises by at most the supports' lift. The same ligaments in PETG are shown.
+    2. Worm thrust: the worm holds the sustained wheel torque (the larger side's surplus weight at the pulley radius),
+    which pushes its 626s axially into the printed housing's end walls (8 mm). The wall is taken as a plate clamped on
+    three sides with stiffness 16 pi D / b^2 (D at PETG's sustained modulus, b the wall's free width; ASSUMED model).
+    The worm's axial shift turns the wheel and moves the belt by the shift times r_pulley / r_wheel.
+    Returns {tower: (pad movement, text)}."""
     b = P["B608"]
+    Ea, Ep = Mat["AlE"], LA["EPetgS"]
+    Ilig = b[2] * 4.0 ** 3 / 12.0
+
+    def Lift(F):
+        return F * b[1] ** 3 / (48 * Ea * Ilig)
+
+    rWheel = 50.1 / 2                                   # KHK PG1-50R1 pitch diameter 50.1 (catalog p. 345)
+    D = Ep * P["HLeftWall"] ** 3 / (12 * (1 - 0.36 ** 2))
     out = {}
-    # library: housing high-wall 608 and the printed pillow block carry the shaft; the pulley sits between them
-    F = 2 * LA["BeltT0"] + sum(Weight(it) for k in "AB" for it in LibCarriage(g, k, g["LibPMin"]) if it.Role != "belt") \
-        + 2 * LA["StackN"]
-    yh = P["LibWheelY"] + P["Hv"][1] - b[2] / 2
-    yp = P["LibShaftBlocks"][0] + LA["PillowT"] / 2
-    a_, b_ = LA["LoopY"] - yh, yp - LA["LoopY"]
-    Rp, Rh = F * a_ / (a_ + b_), F * b_ / (a_ + b_)
-    Ep = LA["EPetgS"]
-    dp = Rp * (P["ShaftZ"] - LA["BaseT"]) / (Ep * P["ShaftBlockW"] * LA["PillowT"]) + Rp / (b[1] * b[2]) / Ep * b[1] / 2
-    dh = Rh * P["ShaftZ"] / (Ep * P["HWallV"] * b[1]) + Rh / (b[1] * b[2]) / Ep * b[1] / 2
-    dl = (dp * a_ + dh * b_) / (a_ + b_)
-    out["lib"] = (dl, "pillow block (PETG) %.1f N -> %.4f, housing wall (PETG) %.1f N -> %.4f, pulley %.4f" % (
-        Rp, dp, Rh, dh, dl))
-    # cartridge: the overhung pulley on two 608s in 6061 carriers
-    hang = sum(sum(Weight(it) for it in CartCarriage(g, k, PadRange(g, k)[0]) if it.Role != "belt") for k in "CD")
-    Fc = 2 * PC["BeltPreload"] + hang + Mat["NCart"] * Mat["CartN"]
-    xn = PC["WheelX"] - PC["Hv"][0] - b[2] / 2
-    xf = PC["WheelX"] - PC["Hv"][1] + b[2] / 2
-    xp = PC["BeltX"]
-    Rn = Fc * (xp - xf) / (xn - xf)
-    Rf = Fc * (xp - xn) / (xn - xf)
-    Ea = Mat["AlE"]
-    A_ = PC["CarrierW"] * b[2]
-    dn = Rn * P["ShaftZ"] / (Ea * A_) + Rn / (b[1] * b[2]) / Ea * b[1] / 2
-    df = Rf * P["ShaftZ"] / (Ea * A_)
-    dc = dn + (dn + df) * (xp - xn) / (xn - xf)
-    out["cart"] = (dc, "near carrier (6061) %.1f N -> %.5f, far carrier %.1f N up -> %.5f, pulley %.5f (the same seats in "
-                       "PETG: %.4f)" % (Rn, dn, Rf, df, dc, dc * Ea / LA["EPetgS"]))
+    for tower, t0, hv, sides in (
+            ("lib", LA["BeltT0"], P["Hv"], [[it for it in LibCarriage(g, k, g["LibPMin"]) if it.Role != "belt"]
+                                            for k in "AB"]),
+            ("cart", PC["BeltPreload"], PC["Hv"], [[it for it in CartCarriage(g, k, PadRange(g, k)[0])
+                                                     if it.Role != "belt"] for k in "CD"])):
+        F = 2 * t0
+        dl = Lift(F)                                    # both supports share it; the larger share is under F
+        wS = [sum(Weight(it) for it in s) for s in sides]
+        stack = LA["StackN"] if tower == "lib" else Mat["NCart"] * Mat["CartN"]
+        surplus = max(wS[0] + stack - wS[1], wS[1] + stack - wS[0])
+        thrust = surplus * g["R"] / rWheel
+        bw = (hv[1] - hv[0]) - 2 * P["HWallV"]
+        kw = 16 * math.pi * D / bw ** 2
+        dw = thrust / kw * g["R"] / rWheel
+        out[tower] = (dl + dw, "drive supports (6061) lift %.5f under %.0f N up (in PETG %.4f); worm thrust %.1f N into the"
+                               " printed end wall (plate k %.0f N/mm, ASSUMED) -> %.4f at the belt" % (
+                                   dl, F, dl * Ea / Ep, thrust, kw, dw))
     return out
 
 
@@ -1603,7 +1610,7 @@ def LibStructural(g, fixed):
         Row("CarriagePlate%s (twist + bend)" % key, "S1", "%.2f N, %.0f N.mm" % (wh, T1), dPl, None,
             max(T1 * LA["PlateT"] / Jp, wh * Lx / (LA["PlateT"] * hP ** 2 / 6)), St)
         Row("PadArm%s twist (6061 6.35 x 30)" % key, "S1", "%.2f N at %.1f" % (wst / 2, abs(e)), dAT, None, None, None)
-        Row("Drive supports (PETG creep)", "S1", "pulley drop", crp, None, None, None, Creep(g)["lib"][1])
+        Row("Drive and worm (creep)", "S1", "pad movement", crp, None, None, None, Creep(g)["lib"][1])
         Row("PAD %s TOP, S1 CHAIN TOTAL" % key, "S1", "stack + carriage + creep", tot, LA["PadS1Limit"], None, None)
         # ---- S2: 110 N at the far rim
         F2 = LA["StallN"]
@@ -1689,8 +1696,8 @@ def LibStructural(g, fixed):
         Row("LibCommonShaft (steel 8)", case, "%.1f N, a %.1f b %.1f" % (F, a_, b_),
             F * a_ ** 2 * b_ ** 2 / (3 * Est * Iax * Ls_), dl, F * a_ * b_ / Ls_ / Zax, LA["SSt"])
         Rp = F * a_ / Ls_
-        Row("ShaftBlockLib (PETG)", case, "%.1f N" % Rp, None, None,
-            max(Rp / (22.0 * 7.0), Rp / (P["ShaftBlockW"] * LA["PillowT"])), Sp, "608 seat and section")
+        Row("ShaftBlockLib (6061)", case, "%.1f N" % Rp, None, None,
+            max(Rp / (22.0 * 7.0), Rp / (P["ShaftBlockW"] * LA["PillowT"])), Sa, "608 seat and section")
     # S3 at the head plate's corner and the cheek's bottom corner
     F3 = LA["HandN"]
     Lsp = geo["head"][1] - z0
@@ -1700,6 +1707,7 @@ def LibStructural(g, fixed):
     Row("LibHeadPlate corner, vertical", "S3", "20 N, L %.1f" % Lw, F3 * Lw ** 3 / (3 * E * Ih), S3L, F3 * Lw / Zh,
         LA["SAl"])
     dy = F3 * Lsp ** 3 / (3 * E * sp["Iw"]) + F3 * levX * Lsp / (G * sp["J"]) * levX
+    STR["LibTopY"] = dy
     Row("LibHeadPlate corner, y (spine)", "S3", "20 N at z %.1f" % geo["head"][1], dy, S3L,
         max(F3 * Lsp / sp["Zw"], F3 * levX / (2 * sp["Am"] * sp["t"])), LA["SAl"])
     dxh = F3 * Lsp ** 3 / (3 * E * sp["Is"]) + F3 * levY * Lsp / (G * sp["J"]) * levY
@@ -1715,16 +1723,15 @@ def LibStructural(g, fixed):
     b608 = P["B608"]
     rules = [("LibIdlerSlider (PETG)", min((LA["SliderW"] - b608[1]) / 2, (LA["SliderH"] - b608[1]) / 2),
               max(LA["SliderW"], LA["SliderH"]) / LA["SliderT"]),
-             ("ShaftBlockLib (PETG)", min((P["ShaftBlockW"] - b608[1]) / 2, 4.0,
-                                          P["ShaftZ"] - b608[1] / 2 - LA["BaseT"]),
-              (P["ShaftZ"] + b608[1] / 2 + 4 - LA["BaseT"]) / LA["PillowT"])]
+             ]
     for nm, wall, ratio in rules:
         ok = wall >= 4.0 - 1e-9 and ratio <= 6.0 + 1e-9
         nbad[0] += 0 if ok else 1
         out.append("    %-24s thinnest load-carrying wall %.2f mm (>= 4), length / smallest section %.1f (<= 6)  %s" % (
             nm, wall, ratio, "ok" if ok else "FAIL"))
     out.append("    printed belt flanges (1.5 mm) guide the belt sideways only and carry no structural load; the worm")
-    out.append("    housing is v1's, unchanged (thinnest wall HRoof %.0f mm)" % P["HRoof"])
+    out.append("    housing is v1's (thinnest wall HRoof %.0f mm); its drive 608s sit in 6061 carriers and the pillow block is"
+               " 6061 (v3)" % P["HRoof"])
     out.append("    guides: two MGN12 rails screwed to the spine tube along their whole length (z %.0f..%.1f); no rod"
                % LA["RailZ"])
     out.append("    anchoring: spine tube and fin stand on the 6.35 base plate (screwed to the table, not modelled); the")
@@ -2086,9 +2093,9 @@ def Checks(g, fixed, refs, brackets, notch):
         okW = marg >= 1.5
         bad += 0 if okW else 1
         Line("  mu %.1f: forward efficiency %.3f; a stalled 17HS08 (%.0f N.cm) puts %.2f N.m on the wheel (pad force %.0f N),"
-             " against 200%% of KHK's %.2f N.m (PG1-50R1): margin %.2f %s" % (
+             " against 200%% of KHK's %.2f N.m (PG1-50R1): margin %.2f %s; against the rating itself %.2f" % (
                  mu, eta, P["MotorTorqueNcm"], tq, tq / (g["R"] / 1000.0), P["WheelTorqueNm"], marg,
-                 "ok" if okW else "FAILED"))
+                 "ok" if okW else "FAILED", P["WheelTorqueNm"] / tq))
     # the run tensions' difference at the drive pulley: 110 N plus the heavier side's whole hanging weight (the preload
     # is on both runs and cancels); the other side is taken as weightless, which bounds it
     hangLib = sum(Weight(it) for it in LibCarriage(g, "A", g["LibPMin"]) if it.Role != "belt") + LA["StackN"]
@@ -2102,6 +2109,14 @@ def Checks(g, fixed, refs, brackets, notch):
     Line("  S2: 110 N at a pad plus the heavier side's hanging weight (library %.1f N, cartridge %.1f N) = %.1f N at the "
          "pulley, %.2f N.m on the wheel, against 200%% of %.2f: margin %.2f %s" % (
              hangLib, hangCart, s2N, s2, P["WheelTorqueNm"], marg, "ok" if okW else "FAILED"))
+    # ADDED (v3, review): KHK's 200% clause is about starting torque; a stalled, energised stepper holds its torque for
+    # as long as the move is commanded, on a dry nylon wheel. Against the life rating itself the stall is over 1, so
+    # this is the owner's decision (keep PG1-50R1, limit the stall's duration in firmware, or fit BG1-50R1 with grease)
+    warn += 1
+    Line("  OWNER DECISION, WARNING: against the life rating itself (1.96 N.m) the S2 stall is %.2fx and the motor-limited "
+         "stall %.2fx; the 200%% basis covers starting torque, not a held stall" % (
+             s2 / P["WheelTorqueNm"], (P["MotorTorqueNcm"] / 100.0 * 50 * math.tan(lam) / math.tan(
+                 lam + math.atan(P["MuDryLow"] / math.cos(math.radians(20.0))))) / P["WheelTorqueNm"]))
     # ADDED (v3, #282 review): with the worm locked, a hanging side takes up to its whole weight out of one span of
     # its loop, so each loop's preload must exceed the heavier side's hanging weight with the factor 1.25
     for name, t0, w in (("library", LA["BeltT0"], hangLib), ("cartridge", PC["BeltPreload"], hangCart)):
@@ -2184,31 +2199,40 @@ def Joints(g, fixed):
     la = abs(LibCarriageY("A")["plateOut"] - g["Col"]["A"][1]) + P["LibPadR1"]
     rows.append(("library pad arm to plate: 2 x M4, 20 apart in z", "M4", F2 * la / 20.0,
                  "110 N at the pad's far rim, %.0f out" % la))
-    rows.append(("library pad disc to arm: 3 x M4", "M4", F2 / 3, "shear"))
+    rows.append(("library pad disc to arm: 3 x M4", "M4", F2 / 3, "shear", "s"))
     rows.append(("library spine to base plate: 2 steel angles, 4 x M5, 30 apart", "M5", m2 / 30.0 / 2,
                  "the spine's S2 base moment"))
     rows.append(("library base plate to table: 4 x M5, 40 apart in y", "M5", m2 / 40.0 / 2, "the base moment"))
-    rows.append(("library head plate to spine top: 2 x M5 into an end plug", "M5", (2 * (LA["BeltT0"] + F2)) / 2,
-                 "the idler's S2 load in shear"))
+    rows.append(("library head plate to spine top: 2 steel angles, 4 x M4 in rivet nuts", "M4",
+                 (2 * (LA["BeltT0"] + F2)) / 4, "the idler's S2 load in shear (the tube's top stays open for the cables)",
+                 "s"))
     # cartridge
     q = CartGeom(g)
     f2c = Mat["StallN"] + Mat["NCart"] * Mat["CartN"] + 5.0
-    rows.append(("cartridge pad to web: 3 x M3", "M3", f2c / 3, "shear"))
-    rows.append(("cartridge saddle to base plate: 4 x M5, 12 apart in y", "M5", 8750.0 / 12.0 / 2,
-                 "the spine's S2 base moment (8.75 N.m)"))
-    rows.append(("cartridge spine tube on the saddle's spigot: 2 x M5 cross bolts", "M5", 8750.0 / 20.0 / 2,
-                 "the base moment as a couple over a 20 mm spigot"))
-    rows.append(("cartridge base plate to posts and posts to table: 2 x M5 each", "M5", 8750.0 / 47.6 / 2,
-                 "the base moment over the post spacing"))
+    rows.append(("cartridge pad to web: 3 x M3", "M3", f2c / 3, "shear", "s"))
+    mB = max(STR["CartBaseMx"], STR["CartBaseMy"])
+    rows.append(("cartridge saddle to base plate: 4 x M5, 12 apart in y", "M5", mB / 12.0 / 2,
+                 "the spine's S2 base moment (%.2f N.m)" % (mB / 1000.0)))
+    rows.append(("cartridge spine tube on the saddle's spigot: 2 x M5 cross bolts", "M5", mB / 20.0 / 2,
+                 "the base moment as a couple over a 20 mm spigot, in shear", "s"))
+    rows.append(("cartridge base plate to posts and posts to table: 2 x M5 each", "M5",
+                 mB / (PC["BasePostY"][1][0] - PC["BasePostY"][0][1]) / 2, "the base moment over the post spacing"))
     rows.append(("cartridge idler head to spine top: 2 x M4 into an end plug", "M4", (2 * (PC["BeltPreload"] + f2c)) / 2,
-                 "the idlers' S2 load in shear"))
-    rows.append(("StorageTie ends: a steel angle and 2 x M4 each end", "M4", 50.0 / 2,
-                 "the S2 prop force (42.5 N, rounded up)"))
-    for name, sz, force, why in rows:
+                 "the idlers' S2 load in shear (D's cable enters through the -x face)", "s"))
+    rows.append(("StorageTie ends: a steel angle and 2 x M4 each end", "M4", STR["TieS2"] / 2,
+                 "the S2 prop force %.1f N, in shear" % STR["TieS2"], "s"))
+    rows.append(("library spine tube on the foot's spigot: 2 x M5 cross bolts, 15 apart", "M5", m2 / 15.0 / 2,
+                 "the spine's S2 base moment as a couple, in shear", "s"))
+    aSh = aBo * 0.577
+    for row in rows:
+        name, sz, force, why = row[:4]
+        shear = len(row) > 4 and row[4] == "s"
         sig = force / As[sz]
-        ok = sig <= aBo
+        lim = aSh if shear else aBo
+        ok = sig <= lim
         bad += 0 if ok else 1
-        out.append("  %-62s %6.0f N per bolt  %6.1f MPa %s  (%s)" % (name, force, sig, "ok" if ok else "FAILED", why))
+        out.append("  %-62s %6.0f N per bolt  %6.1f MPa (<= %.0f, %s) %s  (%s)" % (
+            name, force, sig, lim, "shear" if shear else "tension", "ok" if ok else "FAILED", why))
     # reach of the block screws: a screw axis from the plate's outer face outward, head clearance r 3 (M3) or r 2 (M2),
     # 20 mm long for the key; blocked if another part of the same carriage is in it
     for key in ("A", "B"):
@@ -2256,8 +2280,55 @@ def Joints(g, fixed):
         out.append("  carriage %s block screws (8 x M2): %s" % (
             k, "all reachable from the plate's outer face" if ok else "UNDER THE WEB at " + "; ".join(sorted(set(blocked)))
             + "  FAILED"))
-    out.append("  tops: the library head plate is the blocks' top stop (2 mm over their highest top), the cartridge idler"
-               " head theirs; the bottom stops are drawn (RailStop parts)")
+    # stops: the gap from each block's extreme position to its stop, which must be at least MinGap and leave the block on
+    # its rail when it lands
+    libLow = g["LibPMin"] - LA["BlockTopDrop"] - LA["BlockPitch"] - LA["BlockL"]
+    libHigh = g["LibPMax"] - LA["BlockTopDrop"]
+    stopTop = LA["RailZ"][0]
+    headBot = LA["HeadZ0"]
+    q_ = CartGeom(g)
+    cLow = min(PadRange(g, k)[0] - ClampDrop(k) for k in "CD") - PC["BlkL"] - PC["BlkGap"] / 2
+    cHigh = max(PadRange(g, k)[1] - ClampDrop(k) for k in "CD") + PC["BlkL"] + PC["BlkGap"] / 2
+    for name, gapLow, gapHigh, onRail in (
+            ("library blocks", libLow - stopTop, headBot - libHigh, stopTop >= LA["RailZ"][0] - 1e-6),
+            ("cartridge blocks", cLow - q_["BaseTop"], PC["SpineTop"] - cHigh, True)):
+        ok = gapLow >= P["MinGap"] - 1e-6 and gapHigh >= P["MinGap"] - 1e-6 and onRail
+        bad += 0 if ok else 1
+        out.append("  %s: bottom stop %.2f below the lowest block, top stop %.2f over the highest, on the rail when "
+                   "stopped: %s  %s" % (name, gapLow, gapHigh, onRail, "ok" if ok else "FAILED"))
+    out.append("  stops: library, a steel stop under each rail's end (RailStop parts) and the head plate; cartridge, the "
+               "base plate and the idler head")
+    # MGN7H roll at S3: 20 N across the web at the pad's far edge, shared by two blocks, against MR
+    for k in "CD":
+        cx, cy = g["Col"][k]
+        th = q_["Theta"][k]
+        far = (cx - PC["PadR"] * math.cos(th), cy - PC["PadR"] * math.sin(th))
+        rpx, rpy = q_["RailPt"][k]
+        mz = 20.0 * math.hypot(far[0] - rpx, far[1] - rpy)
+        fs = PC["BlkMR"] / (mz / PC["BlkN"])
+        ok = fs >= Mat["BlkSF"]
+        bad += 0 if ok else 1
+        out.append("  MGN7H roll, carriage %s: S3 20 N at the pad's far edge, %.0f N.mm per block against MR %.0f: static "
+                   "fs %.1f %s" % (k, mz / PC["BlkN"], PC["BlkMR"], fs, "ok" if ok else "FAILED"))
+    # the StorageTie's 1.0 mm to each tube at x 196: under S3 the tie's ends move with the spines' tops in y and its
+    # middle bends by its own S3 deflection
+    # S2: the stalled carriage's moment bends each spine in y; at the tie's height (cantilever, the base moment held
+    # over the whole length: an upper bound)
+    hTie = (ST["Z"][0] + ST["Z"][1]) / 2
+    dLibS2 = m2 * (hTie - LA["SpineZ0"]) ** 2 / (2 * LA["EAl"] * sp["Iw"])
+    bx_, sw_ = PC["SpineBX"], PC["SpineWall"]
+    iCart = (bx_ ** 4 - (bx_ - 2 * sw_) ** 4) / 12
+    dCartS2 = STR["CartBaseMx"] * (hTie - q_["BaseTop"]) ** 2 / (2 * Mat["StE"] * iCart)
+    ok = max(dLibS2, dCartS2) < 1.0
+    bad += 0 if ok else 1
+    out.append("  StorageTie to the tubes at x 196 under S2: the spines' tops move at most %.3f in y (library %.3f, "
+               "cartridge %.3f) against 1.0  %s" % (max(dLibS2, dCartS2), dLibS2, dCartS2, "ok" if ok else "FAILED"))
+    dTie = max(STR["CartTopY"], STR["LibTopY"]) + STR["TieMidY"]
+    ok = dTie < 1.0
+    bad += 0 if ok else 1
+    out.append("  StorageTie to the tubes at x 196: 1.0 mm static; under S3 it moves at most %.3f (spine top %.3f, its own"
+               " bending %.3f)  %s" % (dTie, max(STR["CartTopY"], STR["LibTopY"]), STR["TieMidY"],
+                                      "ok" if ok else "FAILED"))
     out.append("")
     return out, bad
 
@@ -2310,7 +2381,7 @@ def InterfaceChecks(g, fixed, refs):
         groupSolid[grp] = s if grp not in groupSolid else groupSolid[grp].fuse(s)
     others = {n: s for n, s in keep.items() if IF["GroupOf"][n] not in ("LibraryTower", "CartridgeTower")}
     sb = SI.SlideBand
-    band = Box(sb["RigidX"], sb["RigidX"] + 50.0, -50.0, 600.0, sb["Z0"], sb["Z1"])
+    band = Box(sb["RigidX"], sb["RigidX"] + 50.0, -50.0, 600.0, sb["FloorZ1"], sb["Z1"])
     slideHits = {}
     head = IF["HeadVolumes"](SI.HeadPassFail)
     column = {k: IF["PayloadColumn"](k) for k in SI.PayloadZones}
@@ -2335,7 +2406,7 @@ def InterfaceChecks(g, fixed, refs):
                 if it.Name not in slideHits or xm > slideHits[it.Name][0]:
                     slideHits[it.Name] = (xm, state)
         for n, ks in others.items():
-            if IF["GroupOf"][n] == own:
+            if IF["GroupOf"][n] == own and (own != "CableRoutes" or n == "StowPoint"):
                 continue
             v = IF["Shared"](sh, ks)
             if v > tol:
@@ -2382,9 +2453,10 @@ def InterfaceChecks(g, fixed, refs):
         for n in sorted(slideHits):
             bad += 1
             Line("  %-24s reaches x %.2f inside the slide band z %.3f..%.3f (rigid parts x <= %.1f), %s  FAILED" % (
-                n, slideHits[n][0], sb["Z0"], sb["Z1"], sb["RigidX"], slideHits[n][1]))
+                n, slideHits[n][0], sb["FloorZ1"], sb["Z1"], sb["RigidX"], slideHits[n][1]))
     else:
-        Line("  every rigid part at x <= %.1f inside the slide band z %.3f..%.3f: ok" % (sb["RigidX"], sb["Z0"], sb["Z1"]))
+        Line("  every rigid part at x <= %.1f inside the slide band z %.3f..%.3f: ok" % (sb["RigidX"], sb["FloorZ1"],
+                                                                                          sb["Z1"]))
     slide = SI.Frame["BoxLeft"] - SI.BoxSlideClear
     xm = max((it.Shape.BoundBox.XMax, it.Name) for it, _, _ in items)
     okSlide = xm[0] <= slide + 1e-6
@@ -2409,16 +2481,20 @@ def RectJ(a, b):
     return a * b ** 3 * (1.0 / 3 - 0.21 * (b / a) * (1 - b ** 4 / (12.0 * a ** 4)))
 
 
-def SpineSolve(couples, forces, ei, ls, lp, cb, kp):
+def SpineSolve(couples, forces, ei, ls, lp, cb, kp, top=None):
     """Cantilever spine fixed through a base of rotational compliance cb (rad per N.mm), EI = ei up to ls, rigid
-    from ls to lp (the idler head), and an elastic prop kp (N/mm, 0 = none) at lp. couples: [(a, m)], forces:
-    [(a, F)] in the bending plane at height a over the base top. Returns (slope(a), v(a), M at the base, R)."""
-    n = 1200
-    dz = lp / n
+    above ls (the idler head), and an elastic prop kp (N/mm, 0 = none) at lp. couples: [(a, m)], forces: [(a, F)] in
+    the bending plane at height a over the base top. Returns (slope(a), v(a), M at the base, R).
+    CHANGED (v3, review): it integrates up to the highest of lp, ls and every load (or top), so a load or a read-out
+    above the prop is not clamped to it (v2's prop was the spine's top; v3's StorageTie sits below the idler head)."""
+    top = max([lp, ls] + [a for a, _ in couples] + [a for a, _ in forces] + ([top] if top else []))
+    n = 1600
+    dz = top / n
     zs = [i * dz for i in range(n + 1)]
+    iP = int(round(lp / dz))
 
     def Run(cp, fs, rUnit):
-        m0 = [sum(m for a, m in cp if a > z) + sum(f * (a - z) for a, f in fs if a > z) - rUnit * (lp - z)
+        m0 = [sum(m for a, m in cp if a > z) + sum(f * (a - z) for a, f in fs if a > z) - rUnit * max(lp - z, 0.0)
               for z in zs]
         th = [cb * m0[0]]
         for i in range(1, n + 1):
@@ -2433,8 +2509,8 @@ def SpineSolve(couples, forces, ei, ls, lp, cb, kp):
     r = 0.0
     if kp > 0:
         m1, th1, v1 = Run([], [], 1.0)
-        r = kp * v0[-1] / (1 - kp * v1[-1])
-        m0 = [a - r * (lp - z) for a, z in zip(m0, zs)]
+        r = kp * v0[iP] / (1 - kp * v1[iP])
+        m0 = [a - r * max(lp - z, 0.0) for a, z in zip(m0, zs)]
         th0 = [a + r * b for a, b in zip(th0, th1)]
         v0 = [a + r * b for a, b in zip(v0, v1)]
 
@@ -2442,6 +2518,9 @@ def SpineSolve(couples, forces, ei, ls, lp, cb, kp):
         i = max(0, min(n, int(round(a / dz))))
         return arr[i]
     return (lambda a: At(th0, a)), (lambda a: At(v0, a)), m0[0], r
+
+
+STR = {}     # ADDED (v3, review): worst structural values the Joints section reuses
 
 
 def CartStructure(g):
@@ -2630,9 +2709,9 @@ def CartStructure(g):
     for k in "CD":
         dd, n, nm, dRot, dWeb, dPad, fk = worst[k]
         Row("pad %s top (whole chain)" % k, "S1", "%.1f N stack+parts, C holds %d" % (fk, n), abs(dd) + crp, s1Max,
-            None, 0, "worst point %s: spine, base and block %.4f, web %.4f, pad plate %.4f, drive supports %.4f" % (
+            None, 0, "worst point %s: spine, base and block %.4f, web %.4f, pad plate %.4f, creep %.4f" % (
                 nm, dRot, dWeb, dPad, crp))
-    out.append("      drive supports: " + crpTxt)
+    out.append("      creep: " + crpTxt)
     # S1 stresses at the heaviest stack
     for k in "CD":
         w = Web(k)
@@ -2688,6 +2767,9 @@ def CartStructure(g):
             if worstSp is None or sSp > worstSp[0]:
                 worstSp = (sSp, my0, mx0, ry, tt)
         sSp, my0, mx0, ry, tt = worstSp
+        STR["CartBaseMx"] = max(STR.get("CartBaseMx", 0.0), abs(my0))
+        STR["CartBaseMy"] = max(STR.get("CartBaseMy", 0.0), abs(mx0))
+        STR["TieS2"] = max(STR.get("TieS2", 0.0), abs(ry))
         Row("spine at its base (%s)" % k, "S2", "%.0f N at %s's far edge, t %.1f" % (f2[k], k, tt), None, 0, sSp, aSt,
             "Mx %.2f, My %.2f N.m" % (my0 / 1000, mx0 / 1000))
         sBar = abs(my0) / 2 / barZs
@@ -2708,7 +2790,8 @@ def CartStructure(g):
     lev2 = (PC["DriveTeethX"][0] + PC["DriveTeethX"][1]) / 2 - (q["HousingX1"] - P["B608"][2] / 2)
     Row("drive shaft overhang", "S2", "%.0f N (both runs) at %.1f from the 608" % (2 * t2, lev2), None, 0,
         2 * t2 * lev2 / (math.pi * P["ShaftD"] ** 3 / 32), aSh)
-    Row("belt clamp screws 2 x M3", "S2", "%.0f N belt" % t2, None, 0, t2 / (2 * 5.03), aBo)
+    out.append("  belt clamp (toothed slot and wedge): the S2 run tension is %.0f N; the grip is the belt's own teeth in"
+               " shear, NOT CHECKED (the belt's tooth rating was not read)" % t2)
 
     # ---- S3: 20 N in any direction at the free ends
     fh = Mat["HandN"]
@@ -2745,6 +2828,8 @@ def CartStructure(g):
         dRoll = abs(mz) / kRoll * abs(mz) / fh
         spx = (q["SpineX"][0] + q["SpineX"][1]) / 2
         mzs = (pt[0] - spx) * ft[1] - (pt[1] - q["yL"]) * ft[0]
+        # CHANGED (v3, review): the spine's walls have no cable hole (only the PE rivet nut's 4.2 mm hole), so the
+        # closed section (Bredt) holds over its whole height
         dTor = abs(mzs) * a / (Gs * spJ) * abs(mzs) / fh
         d = ClampDrop(k)
         syy, vyy, _, _ = SpineSolve([(a, ft[1] * d)], [(a, ft[1])], Es * spIx, ls, lp, cbx, 0.0)
@@ -2766,6 +2851,7 @@ def CartStructure(g):
     hz = PC["HeadZ1"] - q["BaseTop"]
     syy, vyy, myb, ryy = SpineSolve([], [(hz, fh)], Es * spIx, ls, lp, cbx, 0.0)
     Row("idler head corner", "S3", "20 N in y (the spine alone)", vyy(hz), s3Max, abs(myb) / spZx, aSt)
+    STR["CartTopY"] = abs(SpineSolve([], [(lp, fh)], Es * spIx, ls, lp, cbx, 0.0)[1](lp))
     sxx, vxx, mxb, rxx = SpineSolve([], [(hz, fh)], Es * spIy, ls, lp, cby, kPropX)
     Row("idler head corner", "S3", "20 N in x (StorageTie)", vxx(hz), s3Max, abs(mxb) / spZy, aSt,
         "tie force %.1f N; free, without the tie: %.4f" % (
@@ -2774,6 +2860,7 @@ def CartStructure(g):
     hI = (PC["HeadX"][1] - PC["HeadX"][0]) * (PC["HeadZ1"] - PC["SpineTop"]) ** 3 / 12
     Row("idler head overhang", "S3", "20 N down at its -y corner, %.1f out" % ovL, fh * ovL ** 3 / (3 * Ea * hI),
         s3Max, fh * ovL / (hI / ((PC["HeadZ1"] - PC["SpineTop"]) / 2)), aAl)
+    STR["TieMidY"] = fh * tieL ** 3 / (48 * Es * tieH * tieT ** 3 / 12)
     Row("StorageTie mid-span", "S3", "20 N in y (across its %.1f)" % tieT,
         fh * tieL ** 3 / (48 * Es * tieH * tieT ** 3 / 12), s3Max, fh * tieL / 4 / (tieH * tieT ** 2 / 6), aSt,
         "simply supported, %.1f span" % tieL)

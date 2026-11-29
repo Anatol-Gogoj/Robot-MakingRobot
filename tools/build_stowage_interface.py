@@ -725,21 +725,23 @@ def Main():
             pt = Part.Vertex(V(ax + (bx - ax) * f0, ay + (by - ay) * f0, az + (bz - az) * f0))
             if pt.distToShape(keep["SensorCableRoute"])[0] < cs["NearGap"]:
                 near += seg / n_
-    txt = ("  motor route to sensor route: %.1f mm apart at the closest, beside the library worm stage (accepted by "
+    txt = ("  motor route to sensor route: %.1f mm apart at the closest (accepted by "
            "#276: %s); the U motor cable's path runs within %.0f mm of the sensor route for %.0f mm (limit %.0f)" % (
                sep, cs["Shield"], cs["NearGap"], near, cs["MaxNearLength"]))
     Line(txt + "  ok") if near < cs["MaxNearLength"] else Warn(txt + ": OVER THE LIMIT, reported to the storage lead")
     # the routes cut the cartridge keep-in, so check them here against C's and D's columns, uncut, where the tubes stand
     for key in ("C", "D"):
         cx, cy = SI.Axes[key]
-        col = Cyl(cx, cy, SI.CartColR, 140.0, SI.Faces["CRim"] + 1.5)
+        # revision B: each column at its own keep-in top (C to its rim + 1.5, D to its landing top + 0.5)
+        col = Cyl(cx, cy, SI.CartColR, 140.0, SI.Faces["CRim"] + 1.5 if key == "C" else SI.Faces["DLandTop"] + 0.5)
         for rn in ("MotorCableRoute", "SensorCableRoute"):
             v, g_ = Shared(keep[rn], col), Gap(keep[rn], col)
             txt = "  %s against %s's column (r %.1f, z 140 up, uncut): gap %.2f" % (rn, key, SI.CartColR, g_)
             Line(txt + "  ok") if v <= Tol and g_ >= 1.0 - 1e-6 else Fail(txt + ("  OVERLAP %.1f mm^3" % v if v > Tol else
                                                                               "  UNDER 1 MM"))
     ul = SI.CableEntries["UL"]
-    reach = keep["SensorCableRoute"].common(Box(240.0, 257.525, ul["Y"] - SI.GrommetHole / 2, ul["Y"] + SI.GrommetHole / 2,
+    # revision B: C's riser is the piece north of y 170, D's cable the piece south of it (each measured alone)
+    reach = keep["SensorCableRoute"].common(Box(240.0, 257.525, 170.0, ul["Y"] + SI.GrommetHole / 2,
                                                 ul["Z"] - SI.GrommetHole / 2, ul["Z"] + SI.GrommetHole / 2))
     bb = reach.BoundBox if reach.Volume > Tol else None
     txt = "  sensor route at UL's hole (y %.1f..%.1f, z %.1f..%.1f): it reaches y %s" % (
@@ -749,13 +751,14 @@ def Main():
         if bb else "none")
     # revision B (#282): C's riser carries two 5 mm cables side by side (10 mm); D's cable leaves the cartridge spine
     # through a slot in its +x face just in front of UL's hole and bends into it across the gap to the panel
-    Line(txt + "  ok") if bb and bb.YMax - max(bb.YMin, ul["Y"] - SI.GrommetHole / 2) >= 10.0 - 1e-6 else Fail(txt)
-    slot = keep["SensorCableRoute"].common(Box(SI.SlideBand["RigidX"], SI.Frame["StripUseX"][1], 140.0,
-                                               ul["Y"] - SI.GrommetHole / 2, ul["Z"] - SI.GrommetHole / 2,
-                                               ul["Z"] + SI.GrommetHole / 2))
-    txt = "  D's beam cable from the cartridge spine's slot to UL: %s" % (
-        BBText(slot.BoundBox) if slot.Volume > Tol else "no route")
-    Line(txt + "  ok") if slot.Volume > Tol else Fail(txt)
+    # C's riser carries two 5 mm cables side by side: 11 mm with 1 mm of play
+    Line(txt + "  ok") if bb and bb.YMax - max(bb.YMin, ul["Y"] - SI.GrommetHole / 2) >= 11.0 - 1e-6 else Fail(txt)
+    # D's cable comes down C's riser from over the idler head: the riser must run above UL's hole to meet it
+    over = keep["SensorCableRoute"].common(Box(240.0, 257.525, 170.0, ul["Y"] + SI.GrommetHole / 2,
+                                               ul["Z"] + SI.GrommetHole / 2, 400.0))
+    top = over.BoundBox.ZMax if over.Volume > Tol else 0.0
+    txt = "  D's beam cable: C's riser runs from UL's hole up to z %.1f, where the route over the idler head joins it" % top
+    Line(txt + "  ok") if top >= 341.5 else Fail(txt)
     # hand paths to the connector parks: clear of every keep-in and payload but the park and route they serve
     for pn, prim in SI.AccessPaths.items():
         hp = PrimShape(prim)
@@ -767,17 +770,38 @@ def Main():
     # revision B (#282): inside the box's slide band, rigid owners' keep-ins at x <= RigidX and cable routes at x <=
     # FlexX (the motor connector park is the operating volume; its halves are stowed at a lift-out, OperatingRules)
     sb = SI.SlideBand
-    band = Box(sb["RigidX"], 400.0, -10.0, 600.0, sb["Z0"], sb["Z1"])
+    band = Box(sb["RigidX"], 400.0, -10.0, 600.0, sb["FloorZ1"], sb["Z1"])
     for n in names:
         if n in onLid or n.startswith("Payload_") or n == "MotorConnectorPark":
             continue
-        lim = sb["FlexX"] if owner[n] == "CableRoutes" else sb["RigidX"]
+        lim = sb["FlexX"] if owner[n] == "CableRoutes" and n != "StowPoint" else sb["RigidX"]
         c_ = solid[n].common(band)
-        xm = c_.BoundBox.XMax if c_.Volume > Tol else sb["RigidX"]
+        if c_.Volume <= Tol:
+            continue
+        xm = c_.BoundBox.XMax
         txt = "  slide band z %.3f..%.3f: %-18s reaches x %.3f (limit %.1f, %s)" % (
-            sb["Z0"], sb["Z1"], n, xm, lim, "route" if owner[n] == "CableRoutes" else "rigid")
+            sb["FloorZ1"], sb["Z1"], n, xm, lim, "route" if owner[n] == "CableRoutes" else "rigid")
         Line(txt + "  ok") if xm <= lim + 1e-6 else Fail(txt)
     Line("  route rule in the slide band: " + SI.RouteRule)
+    for grp_, what_ in SI.AllowedInGroupOverlaps.items():
+        Line("  allowed inside the %s group only: %s" % (grp_, what_))
+    # revision B: the I motor cable's path (motor's +y face at the motor axis, along x to its route, along y to the ULM
+    # riser, up to ULM) against every sensor route piece
+    ipoly = [(218.0, 234.5, 73.0), (253.25, 234.5, 73.0), (253.25, 366.0, 73.0), (253.25, 393.2, 184.3)]
+    inear, imin = 0.0, 1e9
+    for (ax, ay, az), (bx, by, bz) in zip(ipoly[:-1], ipoly[1:]):
+        seg = math.dist((ax, ay, az), (bx, by, bz))
+        n_ = max(1, int(seg))
+        for i in range(n_):
+            f0 = (i + 0.5) / n_
+            pt = Part.Vertex(V(ax + (bx - ax) * f0, ay + (by - ay) * f0, az + (bz - az) * f0))
+            d_ = pt.distToShape(keep["SensorCableRoute"])[0]
+            imin = min(imin, d_)
+            if d_ < cs["NearGap"]:
+                inear += seg / n_
+    txt = ("  the I motor cable's path runs within %.0f mm of the sensor route for %.0f mm (limit %.0f); nearest %.1f mm"
+           % (cs["NearGap"], inear, cs["MaxNearLength"], imin))
+    Line(txt + "  ok") if inear < cs["MaxNearLength"] else Fail(txt)
     # the box's slide path: every strip keep-in at least BoxSlideClear inside the left panel's screw-head line
     line = SI.Frame["BoxLeft"] - SI.BoxSlideClear
     worst = max((solid[n].BoundBox.XMax, n) for n in names if n not in onLid)

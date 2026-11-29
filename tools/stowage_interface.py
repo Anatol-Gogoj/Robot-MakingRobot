@@ -305,7 +305,9 @@ BoxSlideClear = 1.0
 # box sweeps, from its lifted bottom to its lifted top (lift 37.954, box top 287.575 + lift), rigid parts (tubes,
 # risers, brackets, spines, the tie) stay at x <= RigidX and flexible routes and clipped cables at x <= FlexX. This
 # replaces BoxSlideClear (1.0 mm, x <= 257.525) in that band; below and above it BoxSlideClear still holds.
-SlideBand = dict(Z0=37.954, Z1=325.529, RigidX=253.5, FlexX=256.5)
+# FloorZ1: the raised box's bottom (Z0) less LiftMargin; below it the strip may use x up to BoxSlideClear (the floor
+# connector and the beam plug stow, z <= 30, control box lead 2026-11-28). The checks use FloorZ1..Z1 as the band.
+SlideBand = dict(Z0=37.954, Z1=325.529, FloorZ1=32.954, RigidX=253.5, FlexX=256.5)
 # Flexible routes inside the slide band (control box lead's conditions): tied flat to a rigid part at least every
 # 100 mm; no free loops; no clip heads or tie tails pointing toward the box, and tails cut flush.
 RouteRule = ("a cable inside the slide band (x > RigidX) is tied flat to a rigid part at least every 100 mm, has no free "
@@ -318,9 +320,9 @@ EdgeTrim = 1.5
 # the gantry's ground bar, on a PE stud or tapped hole on each (the library spine gets one too); cable drains stay
 # bonded at the box end only.
 PeRule = "cartridge spine, StorageTie and library spine: one PE home-run lead each to the gantry's ground bar (ADR-0009)"
-# Revision B: the library beam cables leave the library spine tube at its foot (x 80..90, y 200.5..212), 30.5 mm from
-# the U motor band; beam A's drop at y 176 is gone
-CloseRouteStretch = dict(X=(80.0, 90.0), Y=(170.0, 200.5), Gap=30.5, MaxNearLength=150.0, NearGap=42.0,
+# Revision B: the library beam cables leave the library spine's foot at x 76..88, y 205.1..212, 35.1 mm from the U
+# motor band; beam A's drop at y 176 is gone
+CloseRouteStretch = dict(X=(76.0, 88.0), Y=(170.0, 205.1), Gap=35.1, MaxNearLength=150.0, NearGap=42.0,
                          Shield="beam cable shielded over the stretch; drain at the box end only, to a PE terminal "
                                 "(USLKG 5) at the field rail's end by UL; never to 0V-S or the shield bar")
 
@@ -404,9 +406,11 @@ OperatingRules = [
     "If M119 or a U home shows a false trigger on pins 57 or 58 (U's limit inputs), the stretch where the U motor "
     "cable runs beside the library beam cable is the first suspect (#276).",
     "Revision B, at a lift-out: unplug the motor connectors in P-ULM, stow the strip-side halves on the stow point at "
-    "the park's -x side (StowPoint, x <= RigidX), push the box-side halves back through ULM; draw D's beam cable back "
-    "into the cartridge spine and the C and library beam cables back into their riser, so nothing flexible stays past "
-    "FlexX and nothing at all past RigidX in the slide band (#282, control box lead).",
+    "the park's -x side (StowPoint, x <= RigidX), push the box-side halves back through ULM (#282, control box lead).",
+    "Revision B, at a lift-out: when the beam cables are drawn out through UL, lay their terminal plugs (the library, "
+    "C and D beam cables) flat in the beam plug stow (floor, x 240 to 257.525, y 197 to 212, z <= 30) and tie them to "
+    "the tie point in the C-side base post, never hanging free; nothing flexible stays past FlexX in the slide band "
+    "(#282, control box lead).",
 ]
 # The cartridge body's bore against the pad: the bore must be at least the pad's r 40 plus 0.5. The owner's fix
 # (2026-11-28) is a bore of r 41 (SleeveID 82), issue #281, after this interface merges; the pad stays at r 40.
@@ -574,9 +578,12 @@ LowFloorTop = 97.0                       # both worm stages end at z 95.0 (Hz); 
 # arm of the library head plate to the cartridge spine. Every v1 loop, bracket, riser and shaft box is released.
 LibSpineY = (160.0, 222.0)               # between A's and B's column keep-ins; below z 30 only y 171..211 (U band <= 170,
 LibSpineFootY = (171.0, 211.0)           # library beam band >= 212)
-LibSpineX = (46.0, 148.0)                # x 148 keeps 1.1 to C's keep-in at y 180; above y 180 the box stops at x 137
-CartSpine = dict(X=(234.45, 253.5), Y=(125.0, 183.0), Z=(96.0, 346.5), SaddleX0=235.75, BaseY=(110.0, 197.0),
-                 BaseZ1=70.0)
+LibSpineX = (46.0, 148.0)                # the corner (148, 180) is 0.14 off C's keep-in (r 58.5), the parts there keep
+                                         # >= 1.1 (BiasBarA); above y 180 the box stops at x 137
+# CartSpine: next to C's riser (x >= 249.5) its +y edge is carriage C's plate (y 175.97) plus 1.0 (storage lead:
+# trim rather than an overlap with the riser); further -x it runs to y 183, where carriage C's web crosses to C's tube
+CartSpine = dict(X=(234.45, 253.5), Y=(125.0, 183.0), YRiser=177.0, Z=(96.0, 346.5), SaddleX0=235.75,
+                 BaseY=(110.0, 197.0), BaseZ1=70.0, BaseX1Riser=249.5)
 CartDrive = dict(X=(194.75, 235.75), Y=(114.0, 211.0), Z1=LowFloorTop)
 TieKeep = dict(X=(138.0, 234.45), Y=(152.69, 154.69), Z=(300.0, 337.0))
 StowPoint = ("box", 156.0, 190.0, 395.0, 415.0, 0.0, 214.0)   # ASSUMED size: a post and hook, the stowed halves hang
@@ -589,6 +596,14 @@ StowPoint = ("box", 156.0, 190.0, 395.0, 415.0, 0.0, 214.0)   # ASSUMED size: a 
 # blocks at the field rail's end behind UL; their plugs (about 10 x 15 mm) pass UL's grommet slit. At a lift-out the
 # top panel comes off with the towers and the camera, the plugs are unplugged inside, and the cables are drawn out
 # through UL into the strip. The strip-side beam cables carry no inline connector at the box.
+# Revision B (#282): overlaps between a tower's own boxes are allowed inside its group only: LibrarySpine with A's and
+# B's columns (LibraryTower); CartridgeSpine's base and saddle and CartridgeDrive with C's and D's columns
+# (CartridgeTower). Section 2 of the checks compares only keep-ins of different owners.
+# Cut-order overlaps (other owners): the library worm motor's box lies inside D's column circle below D's tube
+# (z 50..97; the tube starts at 140), and CartridgeTower is cut by LibraryTower there; every route cuts the towers it
+# crosses (the riser and the floor connector cut C's column floor). A tower part must stay outside the cut volumes.
+AllowedInGroupOverlaps = {"LibraryTower": "LibrarySpine and the StorageTie with columns A and B",
+                          "CartridgeTower": "CartridgeSpine, its saddle and base, and CartridgeDrive with columns C and D"}
 CableParking = dict(
     Motor=("box", 160.0, 257.525, 380.0, 440.0, 215.0, 245.0),
 )
@@ -614,8 +629,8 @@ KeepIns = [
              ("box", 1.0, 257.525, 419.0, 457.7875, 0.0, 30.0),
              # riser up the box wall to ULM (y 393.2, z 184.3), joining the back channel; the parking volume is its top.
              # Revision B: x <= FlexX inside the slide band
-             ("box", 238.0, 257.525, 365.9, 457.7875, 0.0, 37.954),
-             ("box", 238.0, 256.5, 365.9, 457.7875, 37.954, 215.0),
+             ("box", 238.0, 257.525, 365.9, 457.7875, 0.0, 32.954),
+             ("box", 238.0, 256.5, 365.9, 457.7875, 32.954, 215.0),
          ],
          Cuts=[]),
     dict(Name="StowPoint", Group="CableRoutes",
@@ -634,24 +649,29 @@ KeepIns = [
          Adds=[
              # Revision B (#282). Library beams: inside the library spine tube from its top to its foot, then out of a
              # hole in its +y face into the band; the band y 212..222 is unchanged (42 mm north of the U motor band)
-             ("box", 80.0, 90.0, 200.6, 212.0, 6.35, 30.0),
+             ("box", 76.0, 88.0, 205.1, 212.0, 6.35, 30.0),
              ("box", 80.0, 257.525, 212.0, 222.0, 0.0, 30.0),
-             # the band's east end to C's riser, under the slide band
+             # the band's east end to C's riser, under the slide band (top z 30, under FloorZ1 32.954)
              ("box", 250.0, 257.525, 188.0, 212.0, 0.0, 30.0),
-             # C's riser: C's beam cables and the library beam cables, up C's tube wall straight into UL (hole y
-             # 160.175..210.175, z 159.29..209.29); between carriage C's sweep (y <= 176.4) and C's column, 1.0 mm off its
-             # keep-in at (250, 188.0) (r 59.6); two 5 mm cables side by side along y, 6.5 deep
-             ("box", 250.0, 256.5, 178.0, 188.0, 0.0, 209.29),
-             # D's beam cable: from D's rim over to the cartridge spine's open top, between the two idlers, down inside
-             # the spine, and out of a slot in its +x face (y 148.7..158.7 with the trim) into UL. The beam's place on
-             # D is not designed; the route starts beside D's rim
-             ("box", 226.0, 239.5, 150.5, 157.0, 341.0, 344.0),
-             ("box", 236.2, 239.5, 150.5, 157.0, 326.5, 344.0),
-             ("box", 253.5, 256.5, 148.7, 158.7, 164.29, 204.29),
+             # beam plug stow: at a lift-out the library and C beam cables' terminal plugs (about 10 x 15) lie flat here,
+             # tied to the tie point in the C-side base post, never hanging free (OperatingRules)
+             ("box", 240.0, 257.525, 197.0, 212.0, 0.0, 30.0),
+             # C's riser: C's and the library beam cables up C's tube wall into UL (hole y 160.175..210.175,
+             # z 159.29..209.29), and D's cable down it from over the idler head; it never holds more than two 5 mm
+             # cables side by side at one height (11 wide, 6.5 deep), since each leaves into UL's 50 mm tall hole at its
+             # own height. Between carriage C's plate (y <= 175.97, 1.0 mm) and C's column (1.3 mm at (250, 188)).
+             # Clip points: the C-side base post and base plate to z 68.85, then C's tube from z 140: 71 mm apart,
+             # against RouteTieMax 100
+             ("box", 250.0, 256.5, 177.0, 188.0, 0.0, 346.0),
+             # D's beam cable: from beside D's rim over the cartridge idler head (tied to its top, z >= 341.5) to the
+             # top of C's riser. x >= 248 keeps 0.75 to the idlers' flanges and 2.2 to the head's inner work volume at
+             # D (r 56.5), x <= 254.5 keeps 0.8 to T2's swept body, y >= 121 keeps it over D's rim, z <= 346 keeps it
+             # under the head's grown ball pairs at a C pick (346.5). The beam's place on D is not designed
+             ("box", 248.0, 254.5, 121.0, 177.0, 341.5, 346.0),
          ],
          Cuts=[]),
     dict(Name="LibraryTower", Owner="storage lead; part builder of the belt model migration",
-         Status="from build_belt_elevator.py v20261128-A",
+         Status="revision B: from build_belt_elevator.py v20261128-D (#282)",
          Adds=[
              # columns A and B: cage, pad and pad arm, from the worm stages' top to the L-E ceiling
              ("cylclip", _A[0], _A[1], LibColR, LowFloorTop, Faces["LibCeiling"], 1.0, LibColXMax),
@@ -681,14 +701,14 @@ KeepIns = [
     # mask in K, and a place onto K sets K's top to S0 - BarePitch first (PA + PB = K), so the rule holds for
     # every library move; tools/build_stowage_interface.py checks it against the belt model.
     dict(Name="LibraryPadRise", Group="LibraryTower", Owner="storage lead; part builder of the belt model migration",
-         Status="from build_belt_elevator.py v20261128-A (PadArmA, PadArmB up to the pad top)",
+         Status="revision B: from build_belt_elevator.py v20261128-D (the pads up to the pad top)",
          Adds=[("cylclip", _A[0], _A[1], LibColR, Faces["LibCeiling"], Faces["S0"], 1.0, LibColXMax),
                ("cylclip", _B[0], _B[1], LibColR, Faces["LibCeiling"], Faces["S0"], 1.0, LibColXMax)],
          Cuts=[],
          AllowHead=["HeadWorkOuter_A", "HeadWorkOuter_B"],
          Rule="pad K at or below S0 - BarePitch (%.3f) whenever the head is at K" % (Faces["S0"] - Item["BarePitch"])),
     dict(Name="CartridgeTower", Owner="storage lead; part builder of the belt model migration and D bin (#37)",
-         Status="from build_belt_elevator.py v20261128-A",
+         Status="revision B: from build_belt_elevator.py v20261128-D (#282)",
          Adds=[
              # columns C and D: tube, pad and the arm inside the tube; the tube supports stand inside these. Revision
              # B: cut at x = RigidX, the tubes' slide flats (#282)
@@ -697,14 +717,19 @@ KeepIns = [
              # Revision B: CartridgeSpine (spine, saddle, rails, carriages, webs' roots, idlers, idler head and its PE
              # screw, up to z 347, under C's grown legs at 348), its base under the tubes, and CartridgeDrive (the turned
              # worm stage, shaft and drive pulley, the motor under C's tube)
-             ("box", CartSpine["X"][0], CartSpine["X"][1], CartSpine["Y"][0], CartSpine["Y"][1], CartSpine["Z"][0],
-              CartSpine["Z"][1]),
-             ("box", CartSpine["SaddleX0"], CartSpine["X"][1], CartSpine["Y"][0], CartSpine["Y"][1], CartSpine["BaseZ1"],
-              CartSpine["Z"][0]),
-             # over the slide band the idler head's PE lug may overhang to the strip's usable edge (BoxSlideClear);
-             # y 145..162 keeps it clear of T2's swept body with the +10 slide
-             ("box", 246.0, Frame["StripUseX"][1], 145.0, 162.0, 326.0, CartSpine["Z"][1]),
-             ("box", CartSpine["SaddleX0"], CartSpine["X"][1], CartSpine["BaseY"][0], CartSpine["BaseY"][1], 0.0,
+             ("box", CartSpine["X"][0], CartSpine["BaseX1Riser"], CartSpine["Y"][0], CartSpine["Y"][1],
+              CartSpine["Z"][0], CartSpine["Z"][1]),
+             ("box", CartSpine["BaseX1Riser"], CartSpine["X"][1], CartSpine["Y"][0], CartSpine["YRiser"],
+              CartSpine["Z"][0], CartSpine["Z"][1]),
+             ("box", CartSpine["SaddleX0"], CartSpine["BaseX1Riser"], CartSpine["Y"][0], CartSpine["Y"][1],
+              CartSpine["BaseZ1"], CartSpine["Z"][0]),
+             ("box", CartSpine["BaseX1Riser"], CartSpine["X"][1], CartSpine["Y"][0], CartSpine["YRiser"],
+              CartSpine["BaseZ1"], CartSpine["Z"][0]),
+             # the spine's PE lug on its -x face under the StorageTie
+             ("box", 228.5, CartSpine["X"][0], 148.0, 160.0, 284.0, 296.0),
+             ("box", CartSpine["SaddleX0"], CartSpine["X"][1], CartSpine["BaseY"][0], CartSpine["YRiser"], 0.0,
+              CartSpine["BaseZ1"]),
+             ("box", CartSpine["SaddleX0"], CartSpine["BaseX1Riser"], CartSpine["YRiser"], CartSpine["BaseY"][1], 0.0,
               CartSpine["BaseZ1"]),
              ("box", CartDrive["X"][0], CartDrive["X"][1], CartDrive["Y"][0], CartDrive["Y"][1], 0.0, CartDrive["Z1"]),
          ],
