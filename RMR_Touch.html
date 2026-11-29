@@ -1206,7 +1206,7 @@
       <div class="seq-title-main">Process Sequencer
         <small>Run any block alone, or Run All for the enabled blocks top-to-bottom.</small>
       </div>
-      <span class="seq-homed-chip locked" id="seqHomedChip" title="Syringe, UV and Stamp unlock after a full home (a bare G28)">&#128274; not homed</span>
+      <span class="seq-homed-chip locked" id="seqHomedChip" title="Syringe, UV and Stamp unlock after a full home (a bare G28 homes X Y Z A B); dispense, purge and prime also need C homed (G28 C, at a syringe swap)">&#128274; not homed</span>
       <label class="seq-repeat" title="Loop the whole Run All sequence">
         <input type="checkbox" id="seqRepeat"> Repeat
         <input type="number" id="seqCycles" value="1" min="0" max="9999" title="0 = repeat until Stop">
@@ -1653,7 +1653,7 @@ function handleWSMessage(data) {
         okLedgerLost('bridge: serial ' + m.serial, m.serial !== 'open', m.serial === 'open' ? null : 'the bridge lost the serial port during the run: ' + SEQ_RELAYS_UNKNOWN);
       }
       else if (m._rmr === 'button') { logInfo('Physical button: ' + m.name + (m.cmd ? ' → ' + m.cmd : '')); if (m.action) panelButton(m.action, m.cmd); }   // operator panel Start / Stop (#218)
-      else if (m._rmr === 'estop') { if (m.pressed) { logErr('*** PHYSICAL E-STOP PRESSED ***'); showToast('PHYSICAL E-STOP', 'error'); seqSetHomed(false, 'physical E-stop'); seqFault('physical E-stop pressed'); } else logInfo('Physical E-stop released'); }
+      else if (m._rmr === 'estop') { if (m.pressed) { logErr('*** PHYSICAL E-STOP PRESSED ***'); showToast('PHYSICAL E-STOP', 'error'); seqSetHomed(false, 'physical E-stop'); seqSetCHome('unknown', 'physical E-stop'); seqFault('physical E-stop pressed'); } else logInfo('Physical E-stop released'); }
       else if (m._rmr === 'error') {
         logErr('Bridge: ' + m.msg);
         if (/^start button ignored/.test(String(m.msg))) showToast('Start refused: ' + String(m.msg).replace(/^start button ignored: /, ''), 'warn');
@@ -1684,6 +1684,9 @@ async function disconnect() {
 function setConnected(state) {
   isConnected = state;
   seqSetHomed(false, state ? 'new connection — homing state unknown' : 'disconnected');
+  // C: a Web Serial connect resets the board (DTR), so K is unhomed; the bridge holds the port, so a
+  // bridge connect leaves the firmware as it was and the page cannot know. A disconnect changes nothing.
+  if (state) seqSetCHome(useWS ? 'unknown' : 'no', useWS ? 'bridge connect' : 'Web Serial connect resets the board');
   lidLastDeg = null;   // the lid angle is unknown until the next M280 P1 or G28 (#191)
   // Nothing outstanding on the old connection is answered on this one (#48). A disconnect also fails a running sequence (#182); a connect faults nothing.
   wsOwnPending = []; okLedgerLost(state ? 'new connection' : 'disconnected', true, state ? null : 'disconnected during the run: ' + SEQ_RELAYS_UNKNOWN);
@@ -1937,7 +1940,11 @@ function okLedgerAdd(cmd, onOk) {
   }
   return added;
 }
-function okLedgerOk() { const e = okLedger.shift(); if (e && e.onOk) e.onOk(); }   // an 'ok' belongs to the oldest unanswered command
+function okLedgerOk() {   // an 'ok' belongs to the oldest unanswered command
+  const e = okLedger.shift();
+  if (e && isCHomeCmd(e.cmd)) seqSetCHome('homed', e.cmd + ' complete');   // G28 answers only once homing is done
+  if (e && e.onOk) e.onOk();
+}
 // Bridge mode: the echo of a write the bridge made. A write it could not make is followed by an
 // {_rmr:'error'} message, which clears the ledger (handleWSMessage).
 function okLedgerEcho(cmd, source) {
@@ -2509,8 +2516,21 @@ window.rmrLogHost = {
 function numv(id, def) { const el = document.getElementById(id); if (!el) return def; const v = parseFloat(el.value); return isNaN(v) ? def : v; }
 
 // ─── Homing gate ───
-// Syringe / UV / Stamp are LOCKED until the machine has done a FULL home (a bare G28,
-// which homes every axis including the syringe). Homing and Spin Coater are never gated.
+// Syringe / UV / Stamp are LOCKED until the machine has done a FULL home: a bare G28, which
+// homes X Y Z A B (since #284 it no longer homes the syringe, C), or a G28 naming those five.
+// Homing and Spin Coater are never gated. C has its own three-valued state (seqCHome, #284):
+//   'homed'   the 'ok' of a G28 that names C, from any source (okLedgerOk).
+//   'no'      firmware evidence that K is not homed: the 'start' banner (a reset), a Web Serial
+//             connect (it resets the board), echo:MOTOR POWER LOST, the kill() line, and the
+//             firmware's own "Move refused: C not homed (G28 C)".
+//   'unknown' page load, a bridge connect, an M112 seen on the port (the kill line may never
+//             arrive), the physical E-stop event.
+// Only 'no' blocks the Syringe block's dispense, purge, prime and plunger jog. 'unknown' lets
+// the firmware decide, as an unknown lid state does in syrLidBlock: a wrong 'homed' costs a
+// refused move, which faults the run, while a wrong 'no' would force a G28 C, which retracts
+// the plunger mid-device. M18/M84, M999, a bridge reconnect and the re-home refusal leave it
+// alone: none of them unhomes K in the firmware. #290 is the firmware report that would
+// replace this inference.
 // The flag lives in the browser:
 //   set   → a full G28 completes. The sequencer awaits its 'ok'; a manual send (Home All
 //           button, console) is followed by `M118 RMR:HOMED_ALL`, which Marlin prints back
@@ -2519,16 +2539,29 @@ function numv(id, def) { const el = document.getElementById(id); if (!el) return
 //           M18/M84 (steppers off), a firmware restart ('start'), a physical E-stop, and
 //           the firmware's own MOTOR POWER LOST fault.
 let seqHomed = false;
+let seqCHome = 'unknown';      // C (syringe plunger): 'homed' | 'no' | 'unknown' (#284, see above)
 let seqFaultReason = null;      // set by a firmware line that must fail the running sequence at once
 let uvInterlockMsg = null;      // set when the firmware's UV lid interlock refuses / cuts the lamp
 const SEQ_NEEDS_HOME = { syringe: true, uv: true, stamp: true };
 const HOME_MARKER = 'RMR:HOMED_ALL';
 
+// The axis letters a G28 names, or null if the line is not a G28. A ';' comment is dropped first,
+// so the letters of a comment are never read as axes.
+function g28Axes(cmd) {
+  const u = String(cmd || '').replace(/;.*$/, '').trim().toUpperCase();
+  if (!/^G28(\s|$)/.test(u)) return null;
+  return u.slice(3).match(/[XYZABC]/g) || [];
+}
+// A full home: a bare G28 (X Y Z A B since #284), or a G28 naming those five (C optional).
 function isFullHomeCmd(cmd) {
-  const u = String(cmd || '').trim().toUpperCase();
-  if (!/^G28(\s|$)/.test(u)) return false;
-  const axes = u.slice(3).match(/[XYZABC]/g) || [];
-  return axes.length === 0 || ['X', 'Y', 'Z', 'A', 'B', 'C'].every(a => axes.includes(a));
+  const axes = g28Axes(cmd);
+  if (!axes) return false;
+  return axes.length === 0 || ['X', 'Y', 'Z', 'A', 'B'].every(a => axes.includes(a));
+}
+// A G28 that homes C: only one that names it (G28.cpp, #284). A bare G28 does not.
+function isCHomeCmd(cmd) {
+  const axes = g28Axes(cmd);
+  return !!axes && axes.includes('C');
 }
 function seqSetHomed(on, why) {
   const was = seqHomed;
@@ -2545,7 +2578,7 @@ function seqSetHomed(on, why) {
 function seqApplyHomeLock() {
   const chip = document.getElementById('seqHomedChip');
   if (chip) {
-    chip.textContent = seqHomed ? '✓ homed' : '🔒 not homed';
+    chip.textContent = (seqHomed ? '✓ homed' : '🔒 not homed') + (seqCHome === 'homed' ? ' · C ✓' : seqCHome === 'no' ? ' · C 🔒' : ' · C ?');
     chip.classList.toggle('ok', seqHomed);
     chip.classList.toggle('locked', !seqHomed);
   }
@@ -2569,6 +2602,33 @@ function seqHomeGate(what) {
   showToast('Home all axes first (G28)', 'warn');
   return false;
 }
+const C_HOME_STATES = { homed: 1, no: 1, unknown: 1 };
+function seqSetCHome(state, why) {
+  if (!C_HOME_STATES[state]) return;
+  const was = seqCHome;
+  seqCHome = state;
+  seqApplyHomeLock();
+  if (was === seqCHome) return;
+  const w = why ? ' (' + why + ')' : '';
+  if (state === 'homed') logInfo('Homing gate: C (syringe plunger) homed' + w + ' — dispense, purge and prime unlocked.');
+  else if (state === 'no') logInfo('Homing gate: C (syringe plunger) NOT homed' + w + ' — dispense, purge and prime need G28 C.');
+  else logInfo('Homing gate: C (syringe plunger) homing state unknown' + w + ' — the firmware refuses a C move if C is not homed.');
+}
+// null = go ahead (C homed, or unknown: the firmware decides); otherwise why the step is
+// refused. Nothing is sent either way.
+function syrCGate(what) {
+  if (seqCHome !== 'no') return null;
+  return (what || 'This step') + ' refused: C (the syringe plunger) is not homed. Home it with G28 C from the console,' +
+         ' at a syringe swap only: it retracts the plunger fully (a bare G28 no longer homes C).';
+}
+// The same for a button: logs the refusal and says so; true = OK to proceed.
+function syrCGateUi(what) {
+  const msg = syrCGate(what);
+  if (!msg) return true;
+  logErr(msg);
+  showToast('Home C first (G28 C)', 'warn');
+  return false;
+}
 function seqHomeAllNow() {
   const all = document.getElementById('homeAll');
   if (all && !all.checked) { all.checked = true; homeAllToggle(); }
@@ -2580,7 +2640,7 @@ function seqHomeAllNow() {
 // that invalidate the homed position.
 function homedTrackTx(cmd) {
   const u = String(cmd || '').trim().toUpperCase();
-  if (/^M112\b/.test(u)) seqSetHomed(false, 'emergency stop');
+  if (/^M112\b/.test(u)) { seqSetHomed(false, 'emergency stop'); seqSetCHome('unknown', 'M112 sent'); }   // the kill line may never arrive
   else if (/^M999\b/.test(u)) seqSetHomed(false, 'firmware reset');
   else if (/^M(18|84)\b/.test(u)) seqSetHomed(false, 'steppers disabled — the axes may have moved');
 }
@@ -2590,17 +2650,18 @@ function homedTrackTx(cmd) {
 // 'Unknown command' echo or a plain M118 do not clear a relay highlight.
 function homedTrackRx(line) {
   if (line.indexOf(HOME_MARKER) >= 0) { seqSetHomed(true, 'full G28 confirmed by the firmware'); return; }
-  if (line === 'start') { seqSetHomed(false, 'firmware (re)started'); relaysOffByFirmware(); lidLastDeg = null; return; }   // lid angle unknown again (#191)
+  if (line === 'start') { seqSetHomed(false, 'firmware (re)started'); seqSetCHome('no', 'firmware (re)started'); relaysOffByFirmware(); lidLastDeg = null; return; }   // lid angle unknown again (#191)
   if (/MOTOR POWER LOST/.test(line)) {
     seqSetHomed(false, 'motor power lost'); seqFault('MOTOR POWER LOST — the firmware halted motion; re-home (G28)');
-    if (/^echo:MOTOR POWER LOST/.test(line)) relaysOffByFirmware();
+    if (/^echo:MOTOR POWER LOST/.test(line)) { relaysOffByFirmware(); seqSetCHome('no', 'motor power lost'); }   // the firmware unhomed every axis
     return;
   }
   if (/Move refused: re-home/.test(line)) { seqSetHomed(false, 'the firmware refused a move'); seqFault('the firmware refused a move — re-home (G28) after the motor-power loss'); return; }
+  if (/Move refused: C not homed/.test(line)) { cNotHomedRx(); return; }
   if (/UV inhibited: lid open/.test(line)) { uvRefusedRx(false); return; }
   if (/UV cut: lid opened/.test(line)) { uvRefusedRx(true); return; }
   if (/^Error:/.test(line) && seqRunning) seqFault(line);
-  if (/^Error:Printer halted\. kill\(\) called!/.test(line)) relaysOffByFirmware();
+  if (/^Error:Printer halted\. kill\(\) called!/.test(line)) { relaysOffByFirmware(); seqSetCHome('no', 'firmware halted (kill)'); }   // only a reset recovers
 }
 // The firmware's UV lid interlock refused a UV-on ("UV inhibited: lid open") or cut the lamp
 // ("UV cut: lid opened"). Either way the lamp is OFF now, whatever button was pressed last:
@@ -2614,6 +2675,19 @@ function uvRefusedRx(cut) {
   logErr('UV: ' + uvInterlockMsg);
   showToast(cut ? 'UV CUT: the lid opened during the cure' : 'UV refused: the firmware lid interlock reads the lid as open', 'error');
   if (cut) seqFault(uvInterlockMsg);
+}
+// The firmware refused a G0/G1 with a C word because C was never homed (G0_G1.cpp, #284).
+// The line still gets its 'ok', so a sequencer step or a program line would carry on as if
+// the plunger had moved: fail the run and halt the program here, before that 'ok' arrives.
+// The full-home flag stays as it is (X Y Z A B are still homed); the C state follows the
+// firmware, which has just said C is not homed.
+function cNotHomedRx() {
+  const msg = 'the firmware refused a C move: C is not homed — home it with G28 C (at a syringe swap)';
+  logErr('Syringe: ' + msg);
+  showToast('C move refused: home C first (G28 C)', 'error');
+  seqSetCHome('no', 'the firmware refused a C move');
+  seqFault(msg);
+  if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
 }
 // Fail the running sequence immediately (instead of waiting out the 'ok' timeout).
 function seqFault(reason) {
@@ -2637,6 +2711,7 @@ function setBadge(id, cls, text) { const b = document.getElementById('badge-' + 
 function restoreBadge(id) {
   const en = seqIsEnabled(id);
   if (SEQ_NEEDS_HOME[id] && !seqHomed) { setBadge(id, 'lock', '🔒 home first'); return; }
+  if (id === 'syringe' && seqCHome === 'no') { setBadge(id, 'lock', '🔒 home C'); return; }
   setBadge(id, en ? 'on' : 'off', en ? 'enabled' : 'disabled');
 }
 function seqEnableToggle(cb) { const id = cb.dataset.block; seqBlockEl(id).classList.toggle('disabled', !cb.checked); restoreBadge(id); }
@@ -2728,6 +2803,7 @@ async function seqRunBlock(id) {
   if (!isConnected) { logErr('Not connected'); showToast('Connect first', 'warn'); return; }
   const blk = SEQ_BLOCKS.find(b => b.id === id); if (!blk) return;
   if (SEQ_NEEDS_HOME[id] && !seqHomeGate(blk.name)) return;
+  if (id === 'syringe' && !syrCGateUi(blk.name)) return;   // the plunger needs C homed (#284)
   seqBegin();
   const el = seqBlockEl(id); el.classList.add('running'); el.classList.remove('done');
   setBadge(id, 'run', 'running'); seqSetStatus('Running <b>' + blk.name + '</b>…');
@@ -2759,6 +2835,8 @@ async function seqRunAll() {
     showToast('Home all axes first (G28)', 'warn');
     return;
   }
+  // No block homes C (a bare G28 skips it, #284), so the Syringe block needs it homed already.
+  if (enabled.some(b => b.id === 'syringe') && !syrCGateUi('Run All')) return;
   const repeat = document.getElementById('seqRepeat').checked;
   let cycles = parseInt(document.getElementById('seqCycles').value, 10);
   if (!repeat) cycles = 1;
@@ -2811,7 +2889,7 @@ async function runHomingBlock() {
   const all = document.getElementById('homeAll').checked;
   const axes = all ? [] : Array.from(document.querySelectorAll('.home-axis:checked')).map(c => c.value);
   const cmd = axes.length ? ('G28 ' + axes.join(' ')) : 'G28';
-  await seqCmd(cmd, true, 240000);   // a full home (6 axes + bumps) can take a couple of minutes
+  await seqCmd(cmd, true, 240000);   // a full home (X Y Z A B + bumps) can take a couple of minutes
   if (isFullHomeCmd(cmd)) {
     seqSetHomed(true, 'G28 complete');
     await seqCmd('M118 ' + HOME_MARKER);   // let every other client on the bridge know, too
@@ -2827,6 +2905,8 @@ async function runSyringeBlock() {
   const eFeed = numv('syrFeed', 300);
   const rFeed = numv('syrRetractFeed', eFeed) || eFeed;
   const dwell = numv('syrDwell', 2);
+  const cMsg = syrCGate('Dispense');   // C must be homed before any plunger move (#284)
+  if (cMsg) throw new Error(cMsg);
   const lidMsg = syrLidBlock('Dispense');   // B lowers over the chuck: not into a closed lid (#191)
   if (lidMsg) throw new Error(lidMsg);
   await syrGuard(dispMm, pullMm, false);   // dose / retract caps (nothing sent), then the stroke check against a fresh M114 position
@@ -2925,6 +3005,8 @@ async function runSyringePurge(auto) {
   const pos = numv('syrPos', 0), posFeed = Math.round(numv('syrPosFeed', 1500));
   const pFeed = numv('syrPurgeFeed', 60) || 60, rFeed = numv('syrRetractFeed', numv('syrFeed', 300)) || 300;
   const dwell = numv('syrDwell', 2);
+  const cMsg = syrCGate('Purge');   // C must be homed before any plunger move (#284)
+  if (cMsg) throw new Error(cMsg);
   const lidMsg = syrLidBlock('Purge');   // B lowers over the chuck: not into a closed lid (#191)
   if (lidMsg) throw new Error(lidMsg);
   await syrGuard(mm, pullMm, true);
@@ -2949,6 +3031,7 @@ function syrPurgeNow() {
   if (!isConnected) { logErr('Not connected'); return; }
   if (seqRunning) { logErr('Sequencer is busy'); return; }
   if (!seqHomeGate('Purge')) return;
+  if (!syrCGateUi('Purge')) return;
   const lidMsg = syrLidBlock('Purge');   // refused before the confirm, not after it
   if (lidMsg) { logErr(lidMsg); showToast('Open the lid first', 'warn'); return; }
   if (!confirm('Purge ' + numv('syrPurgeVol', 0) + ' mL now? It dispenses onto whatever is under the tip — put a waste cup there first.')) return;
@@ -2964,6 +3047,8 @@ async function runSyringePrime() {
   const vol = numv('syrPrimeVol', 0);
   if (!(vol > 0)) throw new Error('prime increment is 0');
   const mm = vol * mmPerMl, pFeed = numv('syrPurgeFeed', 60) || 60;
+  const cMsg = syrCGate('Initial purge');   // C must be homed before any plunger move (#284)
+  if (cMsg) throw new Error(cMsg);
   await syrGuard(mm, 0, true);   // stroke guard only — against a fresh M114 position, so repeated presses cannot walk past the barrel
   seqSetStatus('Syringe — initial purge +' + vol + ' mL…');
   await syrRelative(async () => {
@@ -2977,6 +3062,7 @@ function syrPrimeNow() {
   if (!isConnected) { logErr('Not connected'); return; }
   if (seqRunning) { logErr('Sequencer is busy'); return; }
   if (!seqHomeGate('Initial purge')) return;
+  if (!syrCGateUi('Initial purge')) return;
   const vol = numv('syrPrimeVol', 0);
   seqBegin(); logInfo('Syringe: initial purge +' + vol + ' mL');
   runSyringePrime().then(() => { seqEnd('<b>Initial purge</b> +' + vol + ' mL done.'); },
@@ -3556,6 +3642,7 @@ function plungerMove() {
   if (!isConnected) { logErr('Not connected'); return; }
   if (seqRunning) { logErr('Sequencer is busy'); return; }
   if (!seqHomeGate('Plunger jog')) return;
+  if (!syrCGateUi('Plunger jog')) return;
   const pos = numv('plungerPos', 0), feed = Math.round(numv('plungerFeed', 300));
   sendCmd('G90');
   sendCmd('G1 C' + pos.toFixed(3) + ' F' + feed);

@@ -49,9 +49,9 @@ All endstops are NO (normally-open), wired **COM → Mega GND, NO → signal pin
 | J    | B      | 23  | `J_MIN_PIN`     | MIN (-1)       | **Moved from pin 17 (TX2) to free Serial2 for ODrive.** |
 | K    | C      | 63  | `K_MIN_PIN`     | MIN (-1)       | **Syringe fully-open (retracted) switch.** Pin 63 (A9, AUX-2 header). Converted from E0 extruder. `INVERT_K_DIR true` (flipped vs old E0 so `-C` homes toward the switch). |
 
-Homing order (`G28`, via patched `G28.cpp`): **lid open (servo 1 → 30°) → Z → Y → J → gripper close (servo 0 → 90°) → X → I → K (Syringe)**. `HOME_Z_FIRST` enabled, `Z_SAFE_HOMING` disabled.
+Homing order (`G28`, via patched `G28.cpp`): **lid open (servo 1 → 30°) → Z → Y → J → gripper close (servo 0 → 90°) → X → I**, then K (Syringe) only when the `G28` names C (#284). `HOME_Z_FIRST` enabled, `Z_SAFE_HOMING` disabled.
 
-**Note:** bare `G28` now homes the syringe (K) too, retracting the plunger fully open. To home the gantry *without* touching the syringe, use `G28 X Y Z A B`. The pin-63 switch must be wired before any bare `G28`, or K homing runs to its full soft-travel and halts.
+**Note:** since #284 a bare `G28` does not home the syringe (K); `G28 C` does, retracting the plunger fully open, at a syringe swap only. Until C is homed the firmware refuses any `G0`/`G1` with a C word. The pin-63 switch must be wired before any `G28 C`, or K homing runs to its full soft-travel and halts.
 
 ---
 
@@ -158,7 +158,7 @@ Pins below are verified free in the current build (`pins_RAMPS.h` + custom `pins
 | 58  | PF4 (A4) | none          | AUX1_07        | Free                 | — (label only in stock RAMPS) |
 | 59  | PF5 (A5) | none          | AUX2_03        | Free                 | — (label only in stock RAMPS) |
 | 63  | PK1 (A9) | none          | AUX2_04        | **Used: Syringe (K) endstop** | — |
-| 64  | PK2 (A10)| none          | AUX2_05        | Free                 | — (label only in stock RAMPS) |
+| 64  | PK2 (A10)| none          | AUX2_05        | **Used: Syringe (K) C_MAX endstop** (#284) | — (stock RAMPS uses it only for LCD/encoder/kill options, all off) |
 | 65  | PK3 (A11)| none          | AUX2_10        | Free                 | LCD defined with software-controllable backlight (stock RAMPS defines `LCD_BACKLIGHT_PIN -1` anyway) |
 | 66  | PK4 (A12)| none          | AUX2_09        | Free                 | `TEMP_SENSOR_0` set to a Max6675/Max31855 thermocouple type (becomes `TEMP_0_CS_PIN`) |
 

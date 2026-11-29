@@ -1,0 +1,709 @@
+# The storage towers interface (issue 275): every number the storage generators share, in one place.
+#
+# Numbers only: this module imports nothing from FreeCAD, so any script, test or notebook can read it.
+# tools/build_stowage_interface.py builds the envelope STEP and the check report from it, and checks the
+# mask and cartridge numbers below against tools/build_filter_cartridge.py.
+#
+# Layout adopted by the owner on 2026-11-28 (docs/adr/0024): S3, library columns A and B coupled on a new
+# U axis, cartridge tower C (fresh) and D (spent) coupled on the I axis, prep towers T1 and T2 on the
+# control box lid, both towers driven by the K1 belt and 50:1 dry worm stage merged in #272.
+#
+# Frame (as tools/build_mask_stowage.py): x = mm from the strip's left edge (machine +X to the right),
+# y = mm from the inner front wall toward the back, z = mm above the table. A head height is its ring
+# face: the plane of the head's coupling ring, equal to the top plate face of a coupled cartridge.
+#
+# Every value names its source. The tags mean:
+#   ASSUMED      a layout choice or an estimate nobody has measured
+#   UNMEASURED   a physical quantity that must be measured on the machine
+#   UNCONFIRMED  supplied by another lead and not yet confirmed by it
+#   PROVISIONAL  set by a study that is still running (the pitches wait on #247)
+#   PLACEHOLDER  a volume reserved for a study that has not reported (the camera, #240)
+#   INTERFACE    chosen here; the reason is in the comment
+#
+# Change rule: an interface value changes only through the storage lead (session "lead mask library and
+# cartridge"), by a PR that edits this file and reruns tools/build_stowage_interface.py. Part generators
+# read these values; they never redefine them.
+
+import math
+
+IN = 25.4
+Version = "v20261128-A"
+
+# ------------------------------------------------------------------------------------------------ frame
+Frame = dict(
+    # owner, 2026-11-16: the control box and feeder area is about 24 in in X by 18 1/16 in front to back;
+    # the 13.5 in box goes to the right and leaves 10.5 in (build_mask_stowage.py StripW, StripD)
+    StripW=10.5 * IN,                    # 266.7: to the box's frame
+    StripD=(18 + 1 / 16) * IN,           # 458.7875
+    BoxW=13.5 * IN,                      # 342.9 (ADR-0018)
+    BoxDepth=457.0,                      # tools/draw_wiring.py BoxD
+    BoxH=279.4,                          # tools/draw_wiring.py BoxH: the 2020 frame
+    PanelT=3.175,                        # tools/draw_wiring.py PanelT
+    HeadM5H=5.0,                         # tools/draw_wiring.py HeadM5H: panel screw heads stand 5 proud
+    # ADR-0015: the box comes out by lifting 37.95 (33.0 to 47.4) and sliding forward under the front
+    # middle member, whose underside is at z 335 (build_mask_stowage.py BoxLift, MiddleMemberZ)
+    BoxLift=37.95,
+    MiddleMemberZ=335.0,
+    StoragePlanMargin=1.0,               # build_mask_stowage.py PlanMargin and build_belt_elevator.py's 1 mm to
+                                         # the box's screw heads: the strip's usable right edge is BoxLeft - 1
+)
+# Box coordinates (tools/draw_wiring.py lines 2961-2962: x = depth from the front, y = width from the left; BoxD,
+# BoxW of the 2020 frame, line 2968): box x = strip y - BoxY0 and box y = strip x - StripW, no axis flips (storage
+# lead, 2026-11-28). BoxY0 (control box lead, #276, ADR-0015, GantryChecks()): the box's front and back panels bear
+# on the front and back lower members, so the frame's front face (box x 0) sits PanelT behind the front lower
+# member's inner face, which is taken as strip y 0: ASSUMED. Open owner measurement: between the members the box
+# needs 457 + 2 x 3.175 = 463.35 mm, but the strip's measured 18 1/16 in is 458.79, 4.56 short. Either the strip's
+# walls are not the lower members' inner faces, or a number is wrong; the owner is measuring the gap between the
+# front and back lower members at the box, and the answer may shift every strip y. #276's ring table is authoritative
+# for the box once it lands.
+Frame["BoxY0"] = Frame["PanelT"]                                          # 3.175, ASSUMED (#276)
+Frame["BoxTop"] = Frame["BoxH"] + Frame["PanelT"]                         # 282.575: the top panel's surface
+Frame["BoxTopHeads"] = Frame["BoxTop"] + Frame["HeadM5H"]                 # 287.575: over its screw heads
+Frame["BoxLeft"] = Frame["StripW"] - Frame["PanelT"] - Frame["HeadM5H"]   # 258.525: the left panel's screw heads
+# Every strip keep-in is clipped 1 mm inside the strip's edges (storage lead, 2026-11-28), as the library stack
+# zones are (build_belt_elevator.py: x 1.0..257.5). What stands past the strip's left edge (x 0, machine X 350) and
+# its front and back walls is not measured; the head overhangs the left edge, which the owner accepted (2026-11-19).
+Frame["StripUseX"] = (Frame["StoragePlanMargin"], Frame["BoxLeft"] - Frame["StoragePlanMargin"])  # 1 .. 257.525
+Frame["StripUseY"] = (Frame["StoragePlanMargin"], Frame["StripD"] - Frame["StoragePlanMargin"])   # 1 .. 457.7875
+Frame["LidX"] = (Frame["StripW"], Frame["StripW"] + Frame["BoxW"])         # 266.7 .. 609.6
+Frame["LidY"] = (Frame["BoxY0"], Frame["BoxY0"] + Frame["BoxDepth"])       # 3.175 .. 460.175
+Frame["LiftClearZ"] = Frame["MiddleMemberZ"] - Frame["BoxLift"]           # 297.05: nothing on the lid above
+                                                                          # this during a lift-out (ADR-0015)
+
+# Transform to machine coordinates.
+# X: machine X = MachineX0 + x. MachineX0 = 350 is the owner's belief (2026-11-19), NOT MEASURED.
+# Y: the head axis at the rearmost Y is 6.5 in from the inner back wall (owner, 2026-11-16) and Y travels
+#    200 mm (Configuration.h Y_MAX_POS); which end is Y0 is not known in this frame (Y homes to MIN), so
+#    both mappings are listed. UNMEASURED.
+# Z: Gripper-B's ring face is 396.7 above the table at Z0 and Z grows downward (owner, 2026-11-16), so
+#    machine Z = RingFaceAtZ0 - ring face.
+# The stowage-to-machine transform is this interface's (storage lead, 2026-11-28); #274 references this constant.
+StripLeftMachineX = 350.0                # ASSUMED, UNMEASURED: machine X of the strip's left edge (x = 0)
+Machine = dict(
+    MachineX0=StripLeftMachineX,
+    XMaxPos=770.0,                       # Configuration.h X_MAX_POS
+    RearAxisFromBack=6.5 * IN,           # owner, 2026-11-16
+    YTravel=200.0,                       # Configuration.h Y_MAX_POS (claude.md: 150 unless X >= 350)
+    RingFaceAtZ0=396.7,                  # owner, 2026-11-16: Gripper-B, from the head interface (#278, merged)
+    ZTravel=10 * IN,                     # owner, 2026-11-16: about 10 in, UNMEASURED
+    ZMaxLegacy=186.0,                    # Configuration.h Z_MAX_POS, a Gripper-A value (#222)
+)
+Machine["HeadXMax"] = Machine["XMaxPos"] - Machine["MachineX0"]                    # 420: ASSUMED reach in x
+Machine["ReachBack"] = Frame["StripD"] - Machine["RearAxisFromBack"]               # 293.6875
+Machine["ReachFront"] = Machine["ReachBack"] - Machine["YTravel"]                  # 93.6875
+Machine["FaceMin"] = Machine["RingFaceAtZ0"] - Machine["ZTravel"]                  # 142.7
+Machine["FaceMinLegacy"] = Machine["RingFaceAtZ0"] - Machine["ZMaxLegacy"]         # 210.7
+
+
+def MachineXYZ(x, y, face):
+    """Machine (X, Y if Y0 is at the front, Y if Y0 is at the back, Z) of a head axis at (x, y) with its
+    ring face at face. X and Y carry the UNMEASURED assumptions above."""
+    return (Machine["MachineX0"] + x, y - Machine["ReachFront"], Machine["ReachBack"] - y,
+            Machine["RingFaceAtZ0"] - face)
+
+
+# ---------------------------------------------------------------------- mask and cartridge (lobe hold)
+# Read from tools/build_filter_cartridge.py, lobe hold variant (LobeVariant: PrintedFlange, MaskHold lobe,
+# LabelEar), by building it (Build(); levels dict and part bounds, 2026-11-28 at d1bb4aa).
+# tools/build_stowage_interface.py rebuilds it and fails if any of these drifts by more than 0.001.
+Item = dict(
+    ComboPitch=5.462,                    # levels RingFace: mask bottom to the ring face, bare or armed
+    CartPitch=4.762,                     # levels StackPitch: cartridge bottom to its plate face
+    BarePitch=5.133573,                  # max ZMax of Mask, MaskBall1..3, EarMagnet1..3: one bare mask on another
+    CartridgeBottom=0.7,                 # levels CartridgeBottom: collar bottom above the mask bottom
+    MaskFrameR=56.0,                     # P FrameOD 112 / 2
+    MaskEarR=66.5,                       # P LobeEarOuterR: the three ball-lobe ears (0, 120, 240 deg)
+    MaskMaxR=72.769,                     # Mask solid's farthest vertex: the label ear's filleted corner
+    PlateR=54.5,                         # P PlateOD 109 / 2: the cartridge's widest part
+    BallR=58.5, BallD=4.0,               # P BallR, BallD: the head's ball pairs, r 56.5..60.5
+    BallProtrusion=1.5,                  # P BallProtrusion: the head's balls hang this far under the ring face
+    # Label ear (issue 240): P LabelTag 12, LabelPocketClear 0.25, LabelPocketR0 59, LabelWall 1, FrameID 101.4,
+    # LabelFillet 1, LabelAngle 270; LabelEarDims(): EarR0 = FrameID/2 + 1, EarR1 = R0 + side + wall,
+    # width = side + 2 wall
+    LabelEarR0=51.7,
+    LabelEarR1=72.5,
+    LabelEarW=14.5,
+    LabelAngle=270.0,
+)
+# The coupling is three-fold symmetric, so a mask loaded 120 deg off seats as well, and its label ear can
+# point at any of three angles until the tower camera reads it (build_mask_stowage.py LabelEarBoxes).
+LabelSeatings = tuple((Item["LabelAngle"] + 120.0 * k) % 360.0 for k in range(3))     # 270, 30, 150
+
+# Pitches wait on the thinner cartridge study (#247): PROVISIONAL
+PitchesProvisional = True
+
+
+def LabelEarCorners(x, y, angle, grow=0.0):
+    """Plan corners, counterclockwise, of the label ear's rectangle (unfilleted, so it covers the filleted
+    ear) of a mask centered at (x, y) with its ear at angle (deg), grown by grow on every side."""
+    a = math.radians(angle)
+    ca, sa = math.cos(a), math.sin(a)
+    w = Item["LabelEarW"] / 2 + grow
+    r0, r1 = Item["LabelEarR0"] - grow, Item["LabelEarR1"] + grow
+    return [(x + r * ca - s * w * sa, y + r * sa + s * w * ca) for r, s in ((r0, -1), (r1, -1), (r1, 1), (r0, 1))]
+
+
+def MaskFootprint(x, y, grow=0.0):
+    """A mask's plan footprint over its three seatings, grown by grow: ('circle', x, y, r) and
+    ('poly', corners) pieces."""
+    return ([("circle", x, y, Item["MaskEarR"] + grow)] +
+            [("poly", LabelEarCorners(x, y, a, grow)) for a in LabelSeatings])
+
+
+# ----------------------------------------------------------------------------------- column axes in plan
+# build_mask_stowage.py Layout() (L1 = back row, L2 = front row), as the merged check reports list them;
+# build_belt_elevator.py puts library column A at L2 and B at L1. The y rows sit SlideY inside the head's
+# reach band, so a library or tower pick can slide 10 mm either way.
+SlideY = 10.0                            # latch release slide in y, both directions (latch test, issue 226)
+_Back = Machine["ReachBack"] - SlideY    # 283.6875
+_Front = Machine["ReachFront"] + SlideY  # 103.6875
+Axes = dict(
+    A=(67.5, _Front),                    # library column A (build_mask_stowage.py PileX, L2)
+    B=(67.5, _Back),                     # library column B (L1)
+    C=(196.0, _Back - 70.0),             # fresh cartridges (ColX, ColYFromBackRow -70): (196.0, 213.6875)
+    D=(196.0, Machine["ReachFront"]),    # spent cartridges (SpentX, front edge of the reach band, no slide)
+    T1=(345.0, _Back),                   # prep tower 1, on the box lid (TowerX)
+    T2=(345.0, _Front),                  # prep tower 2
+)
+SlideAt = dict(A=True, B=True, C=False, D=False, T1=True, T2=True)
+
+# ------------------------------------------------------------------------------- faces, travels, counts
+Counts = dict(
+    LibMax=32,                           # masks in the library (build_mask_stowage.py LibMax, study library_size)
+    CartMax=40,                          # cartridges in C when full (ColCap; build_belt_elevator.py NCart)
+    DeviceLayers=32,                     # largest device: D takes one spent cartridge per layer
+)
+Faces = dict(
+    S0=344.0,                            # L-E study (build_belt_elevator.py S0): the library's placement surface,
+                                         # the top of a column's stack when all 32 masks are seated
+    LibCeiling=337.0,                    # L-E: library hardware stays below S0 - 7, outside the stacks
+    CPick=350.0,                         # #233 (both generators): ring face at a C pick = C's top plate face
+    DEject=355.0,                        # #233 (both generators): ring face at the eject over D
+    DLandTop=339.5,                      # #272 lane cart-d: plate face of a spent cartridge landed on a D at its
+                                         # highest, and D's tube rim
+    TowerStandH=20.0,                    # build_mask_stowage.py TowerStandH: tower seat above the top panel
+)
+Faces["LibFace"] = Faces["S0"] - Item["BarePitch"] + Item["ComboPitch"]   # 344.328: every library pick and place
+Faces["TowerSeat"] = Frame["BoxTop"] + Faces["TowerStandH"]               # 302.575
+Faces["TowerPick"] = Faces["TowerSeat"] + Item["ComboPitch"]              # 308.037, bare or armed
+Faces["CRim"] = Faces["CPick"] - Item["CartPitch"] - 1.0                  # 344.238: C's top cartridge stands free
+Faces["DRelease"] = Faces["DEject"] - Item["CartPitch"]                   # 350.238: a spent cartridge's bottom
+                                                                          # when the head lets go over D
+
+Travel = dict(
+    # library pads (top of the pad = bottom of the bottom mask); PA + PB = K, L-E
+    LibPadMin=Faces["S0"] - Counts["LibMax"] * Item["BarePitch"],         # 179.726
+    LibPadMax=Faces["S0"],                                                # 344.0
+    # cartridge pads; PC + PD = K (build_belt_elevator.py Layout CPMin, CPMax, DPMax)
+    CPadMin=Faces["CPick"] - Counts["CartMax"] * Item["CartPitch"],       # 159.52
+    CPadMax=Faces["CPick"] - Item["CartPitch"],                           # 345.238
+    DPadMax=Faces["DLandTop"] - Item["CartPitch"],                        # 334.738
+)
+Travel["LibK"] = Travel["LibPadMin"] + Travel["LibPadMax"]                # 523.726
+Travel["CartK"] = Travel["CPadMin"] + Travel["DPadMax"]                   # 494.258: C full and D empty
+Travel["DPadMin"] = Travel["CartK"] - Travel["CPadMax"]                   # 149.02
+Travel["U"] = Travel["LibPadMax"] - Travel["LibPadMin"]                   # 164.274: pad A's travel
+Travel["I"] = Travel["CPadMax"] - Travel["CPadMin"]                       # 185.718: pad C's travel
+Travel["DCapacity"] = int(round((Travel["DPadMax"] - Travel["DPadMin"]) / Item["CartPitch"])) + 1   # 40
+
+# ------------------------------------------------------------------------------------ axes and pins
+# Drive (build_belt_elevator.py): 17HS08 into a 50:1 worm, GT2 60T on the common shaft: 120 mm of belt per
+# wheel turn, so 2.4 mm per motor turn. TB6600 at 1/8 step (1600 steps per motor turn) is ASSUMED, as for
+# the other axes (claude.md axis map; the DIP switches are still to be confirmed on every driver).
+DriveMmPerMotorRev = 60 * 2.0 / 50.0                                      # 2.4
+StepsPerMotorRev = 200 * 8                                                # ASSUMED 1/8 step
+StepsPerMm = StepsPerMotorRev / DriveMmPerMotorRev                        # 666.667
+AxisMap = dict(
+    U=dict(
+        Drives="library tower: column A up and column B down by the same amount",
+        Position="u = pad A top - LibPadMin, 0 .. Travel U; +U raises A (INTERFACE, new axis)",
+        StepPin=37, DirPin=41, EnablePin=49,            # ADR-0022; CONFIRMED (control box lead, #276)
+        Driver="eighth TB6600 on the drivers' rail, fuse F2-12, set to 1.0 A for the 17HS08-1004S (#276)",
+        MaxPin=57, MinPin=58,                           # U_MAX = beam A, U_MIN = beam B: CONFIRMED (#276)
+        OnePickSteps=Item["BarePitch"] * StepsPerMm,    # 3422.4 steps per bare mask: absolute targets, no drift
+    ),
+    I=dict(
+        Drives="cartridge tower: column C up and column D down by the same amount",
+        Position="i = pad C top - CPadMin, 0 .. Travel I; A- raises C, as the filter feeder's jog does today "
+                 "(Configuration.h I_HOME_DIR 1, claude.md Stamp block). UNCONFIRMED for the belt drive",
+        StepPin=2, DirPin=9, EnablePin=12,              # pins_RAMPS_14_RMR.h, today's I axis (G-code letter A)
+        Driver="today's A (I) TB6600 on fuse F2-5; its DIP switches change to 1.0 A on the bench (#276)",
+        MaxPin=15,                                      # C's beam B1 on today's I endstop pin: CONFIRMED (#276)
+        OnePickSteps=Item["CartPitch"] * StepsPerMm,    # 3174.7 steps per cartridge (today 1523.84 at 320/mm); the
+                                                        # steps/mm change is later firmware work (#276)
+    ),
+)
+# Beam sensors: CONFIRMED (control box lead, 2026-11-28, #276). Where each beam sits on its column is not
+# designed yet.
+BeamPins = dict(
+    LibraryA=dict(Pin=57, Use="U_MAX"),
+    LibraryB=dict(Pin=58, Use="U_MIN"),
+    CB1=dict(Pin=15, Use="C's beam B1, on the I endstop pin"),
+    CB2=dict(Pin=47, Use="C's beam B2"),
+    DOptional=dict(Pin=59, Use="D's beam, optional"),
+)
+# Beam wiring rule: CONFIRMED (control box lead, #276). Choosing 5 V beams instead goes back through that lead.
+BeamWiring = dict(
+    Supply="24 V from FB1 F1-1 (3 A), which stays live through the motor-bus E-stop",
+    Output="NPN open collector only: the Mega's internal pull-up plus 4.7 k to the Mega's 5 V. Never PNP or "
+           "push-pull, which would put 24 V on a 5 V pin",
+    Return="the beam's 0 V returns to 0V-S",
+)
+
+# ---------------------------------------------------------------------------------------- cable entries
+# tools/draw_wiring.py CableEntries, GrommetAt() and PanelWindow() (main d1bb4aa), as the control box interface
+# (#276) gives them: 50 mm grommets halfway up their panel's window. Box u (front to back, from the box's front
+# face) maps to strip y = BoxY0 + u; the left wall is the strip's x = BoxLeft side. Heights: the upper side
+# panels start at z 87.59 (MidF0) and their window runs from v 21.59 to 171.81, so z 109.18 to 259.4, center
+# v 96.7 = z 184.29; the lower side panels' window runs from z 21.59 to 87.59, center 54.59.
+GrommetHole = 50.0
+CableEntries = dict(
+    UL=dict(Wall="upper left", U=182.0, Y=Frame["BoxY0"] + 182.0, Z=184.29,
+            Carries="the storage beam cables only, 4 at most; the 5 gantry field cables leave through UB (#277)"),
+    ULM=dict(Wall="upper left", U=390.0, Y=Frame["BoxY0"] + 390.0, Z=184.29,
+             Carries="the motor cables' back run (draw_wiring) and both worm-stage motor cables, U and I (#276)"),
+    LL=dict(Wall="lower left", U=390.0, Y=Frame["BoxY0"] + 390.0, Z=54.59,
+            Carries="ODrive 24 V, Pi 5 V, screen 12 V, E-stop loop (draw_wiring)"),
+    UR=dict(Wall="upper right", U=292.0, Y=Frame["BoxY0"] + 292.0, Z=184.29,
+            Carries="the status tower (ADR-0022); U's motor cable moved to ULM (#276)"),
+)
+# CONFIRMED (control box lead, 2026-11-28, #276): both worm-stage motor cables, U and I, enter through ULM; the
+# three beam cables through UL. LL, on the left wall today, leaves it in #277 (operator panel feeds to a new front grommet LF, ODrive feeds to a
+# new back grommet LB, gantry field cables to UB); after #277 the left wall carries only UL and ULM. (ADR-0022's text sends U's cable through UR; #276 supersedes it.)
+StorageCableEntry = dict(UMotor="ULM", IMotor="ULM", Beams="UL")
+# The motor cables through ULM end in an inline connector on a pigtail of about 300 mm from the grommet, so the box
+# lifts out unplugged (#276); the mated pair rests in P-ULM (CableParking below). The beam cables through UL end on
+# pluggable terminal blocks inside the box instead (P-UL below).
+Pigtail = dict(Length=300.0, MotorConnector="GX16-4",
+               MotorConnectorEnvelope=(22.0, 60.0),    # diameter, mated length: ASSUMED (storage lead; not read)
+               BeamPlug=(10.0, 15.0))                  # about, control box lead (#276)
+# Only UL and ULM may open into the strip (control box lead, #276); any other grommet on the box's left wall fails.
+StripEntries = ("UL", "ULM")
+MinRouteSeparation = 50.0                # #276: motor and sensor routes at least 50 mm apart where possible
+# Beside the library worm stage the U motor band (y 162..170) runs 6 mm from beam A's drop (x 80..96, from y 176), the
+# only part of the sensor route near it since the library beam band moved to y 212..222 (storage lead, 2026-11-28).
+# ACCEPTED by the control box lead (#276) with conditions: the beam cable is shielded over that stretch, its shield
+# drained at the box end only, to a PE terminal (USLKG 5) at the field rail's end by UL, never to 0V-S or the shield
+# bar; the U motor cable is shielded and drained at its driver; no 90 deg crossing; and the stretch where the routes
+# are under 42 mm apart is under 150 mm long (the generator measures it along the U motor cable's path: section 6).
+# Hand paths (storage lead, 2026-11-28): a 100 x 100 mm hand-and-forearm section (ASSUMED, not from a standard), from
+# above with the gantry parked clear and the towers off (a lift-out service step), clear of every fixed storage part
+# and of the towers' moving parts at any travel position (carriage B stays at x <= 153.5 and carriage C at y <= 318.7).
+# Findings (storage lead, 2026-11-28): the strip's front is closed in practice (the towers' front drive zones leave
+# only x 1..74 and x 236..258 free at the front edge up to the 337 ceiling), so operator loading and service in the
+# strip is from above, with the towers off where needed. No gantry cable path fits through the storage strip (a band
+# stacked on the beam channel was rejected): the gantry cables route outside the strip (control box lead).
+AccessPaths = {
+    "P-ULM": ("box", 156.0, 256.0, 340.0, 440.0, 215.0, 500.0),
+}
+HandSection = 100.0
+# The box slides out forward along y with its left side panel's screw heads at strip x 258.525 (control box lead,
+# #276): every storage part stays at least 1 mm inside that line over the whole slide (checked).
+BoxSlideClear = 1.0
+CloseRouteStretch = dict(X=(80.0, 96.0), Y=(170.0, 176.0), Gap=6.0, MaxNearLength=150.0, NearGap=42.0,
+                         Shield="beam cable shielded over the stretch; drain at the box end only, to a PE terminal "
+                                "(USLKG 5) at the field rail's end by UL; never to 0V-S or the shield bar")
+
+# ------------------------------------------------------------------------------------- box lid rule
+# #276 and ADR-0015: during a lift-out the box rises 38 under the front middle member (underside z 335), which
+# leaves about 9.4 mm over the top panel's M5 heads (z 287.6). Anything taller on the lid comes off without tools,
+# sits on hard points through the top panel into the lid ring, and covers none of the top panel's driver vents.
+# The towers and the camera mount stand on the lid cross member below.
+# Driver vents (tools/draw_wiring.py TopVents(), ADR-0022): 24 slots, 4 wide on an 8 pitch, three over each
+# TB6600, box x 32..290 (front to back) and box y 158.5..246.5 (from the left wall); in this frame:
+TopVents = dict(X=(Frame["StripW"] + 158.5, Frame["StripW"] + 246.5),        # 425.2 .. 513.2
+                Y=(Frame["BoxY0"] + 32.0, Frame["BoxY0"] + 290.0))          # 35.175 .. 293.175
+# Lid ring (tools/draw_wiring.py: 2020 members under the top panel, on the box's perimeter):
+LidRing = dict(Member=20.0,
+               LeftX=(Frame["StripW"], Frame["StripW"] + 20.0),             # 266.7 .. 286.7
+               RightX=(Frame["StripW"] + Frame["BoxW"] - 20.0, Frame["StripW"] + Frame["BoxW"]),
+               FrontY=(Frame["BoxY0"], Frame["BoxY0"] + 20.0),
+               BackY=(Frame["BoxY0"] + Frame["BoxDepth"] - 20.0, Frame["BoxY0"] + Frame["BoxDepth"]))
+# Lid cross member (control box lead, #276, 2026-11-28): one HFS5-2040 on edge in the lid ring, running front to
+# back along box x, its top flush with the lid ring's top (z BoxH, under the 1/8 in top panel), 20 wide and 40
+# deep, end-tapped M5 into the front and back ring members, no corner brackets; part of the lid module. The towers
+# and the camera mount stand on it. The towers stay at strip x 345.0 and the member is centered under them, at box y
+# 78.3, band 68.3..88.3 (confirmed by the control box lead, #276, 2026-11-28; #276 first gave box y 86.5, which is
+# strip x 353.2 in draw_wiring.py's frame).
+LidMemberBoxY = (Axes["T1"][0] - Frame["StripW"] - 10.0, Axes["T1"][0] - Frame["StripW"] + 10.0)
+LidMember = dict(Section="HFS5-2040 on edge", X=(Frame["StripW"] + LidMemberBoxY[0], Frame["StripW"] + LidMemberBoxY[1]),
+                 Depth=40.0,
+                 Y=(Frame["BoxY0"] + 20.0, Frame["BoxY0"] + Frame["BoxDepth"] - 20.0),
+                 ZTop=Frame["BoxH"])
+# Hard points (#276): two knurled M5 thumb screws per tower into roll-in T-nuts in the member's top slot, on its
+# centerline at +-40 along box x from the tower axis, through the foot and the top panel; they hold a tower down
+# against the latch pull only, and a tower comes off by hand. The camera mount uses two on the same centerline.
+# This replaces the earlier candidate corner points; the finding that no foot lands on the lid ring is resolved by
+# the member (#276).
+_Hx = (LidMember["X"][0] + LidMember["X"][1]) / 2
+HardPoints = dict(
+    T1=[(_Hx, Axes["T1"][1] - 40.0), (_Hx, Axes["T1"][1] + 40.0)],
+    T2=[(_Hx, Axes["T2"][1] - 40.0), (_Hx, Axes["T2"][1] + 40.0)],
+    # INTERFACE, inside CameraKeepIn (PLACEHOLDER): box x 391.8 and 420.0, the back one 17 mm from the back lid ring
+    # member's inner face (box x 437) so a T-nut fits (storage lead, 2026-11-28)
+    Camera=[(_Hx, 395.0), (_Hx, Frame["BoxY0"] + 420.0)],
+)
+# Tower design load (storage lead, head lead and control box lead, 2026-11-28; #276):
+TowerLoads = dict(
+    NormalN=3.0,             # static: stand and armed mask, the 0.27 kg upper bound below
+    # fault: Z (a NEMA 23 on a TB6600, owner) driven into a tower to motor stall, F = 2 pi eta T / p plus Z's moving
+    # weight under 30 N. PROVISIONAL at T = 3 N m (the top of the NEMA 23 range, about 0.5 to 3 N m), eta 0.4 and a
+    # 5 mm lead: 2 pi x 0.4 x 3 / 0.005 = 1508 N + 30 = 1530 N. At 1.9 N m (an example NEMA 23) it is 980 N; at 3 N m
+    # a multi-start trapezoidal screw (eta 0.5 to 0.65) gives about 1900 to 2450 N and a ball screw (eta about 0.9)
+    # about 3400 N
+    FaultDownN=1530.0,
+    FaultBasis="PROVISIONAL (3 N m, eta 0.4, 5 mm lead); 980 N at 1.9 N m; 1900 to 2450 N for a multi-start "
+               "trapezoidal screw and about 3400 N for a ball screw at 3 N m",
+    OwnerMeasurements="Z motor's nameplate holding torque; Z driver current; Z screw's type, diameter and starts",
+    Up="the latch-magnet pull only (#226): a flat seat cannot be hooked",
+    Path="down through the foot onto the top panel over the member's 20 mm top face; the thumb screws carry none of it",
+    MemberLimits="#276: the 2040 carries 1530 N at about 68 MPa; limit loads 2480 N at yield and 1650 N with a 1.5 "
+                 "factor (A6063-T5), 4620 and 3080 N (A6N01-T5)",
+    Note="#274's firmware floor zone over T1 and T2 refuses commanded moves only, so it does not lower the design load",
+    # lateral (#276): an XY crash into a tower is held only by the friction of the hand-tight thumb screws in their
+    # roll-in T-nuts, about 100 N per screw (estimated, UNMEASURED); above it the tower slides along the member's slot
+    # (box x) as a mechanical fuse: nothing breaks, but the pick pose is lost
+    LateralSlipN=100.0,
+)
+# Operating rules
+OperatingRules = [
+    "After any crash or any unplanned contact with T1 or T2, re-register both towers before the next run (#276: a "
+    "tower slides along the lid member's slot above about 100 N per thumb screw, UNMEASURED).",
+    "Every pick and place (bare masks, armed masks and cartridges) in the seated ring state only, until the pad "
+    "conflicts are settled (storage lead, 2026-11-28; head lead and the Gripper-B designer). Seated means the head stops at ring contact: P = W - 3.8. Raised, the pad "
+    "presses a mask's stencil 0.94 mm, and even with the bore fix (#281) it presses the filter 1.52 mm.",
+    "Until #281: cartridge and armed-mask picks with Gripper-B are not allowed; the pad would land 3.04 mm on the "
+    "body rim even seated (storage lead, 2026-11-28).",
+    "While the head works at library column K, pad K is at or below S0 - BarePitch (state rule 1).",
+    "While the head is over a payload zone, the payload's top is at or below the zone's top (state rule 2).",
+    "While the connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352 (its hand path "
+    "crosses the head's crossing plane there).",
+    "At a lift-out, the top panel comes off with the towers and the camera, the beam plugs are unplugged inside the box "
+    "and the beam cables drawn out through UL; the motor connectors in P-ULM are unplugged and their box-side ends go "
+    "back inside through ULM before the box slides (#276).",
+    "If M119 or a U home shows a false trigger on pins 57 or 58 (U's limit inputs), the stretch where the U motor "
+    "cable runs beside the library beam cable is the first suspect (#276).",
+]
+# The cartridge body's bore against the pad: the bore must be at least the pad's r 40 plus 0.5. The owner's fix
+# (2026-11-28) is a bore of r 41 (SleeveID 82), issue #281, after this interface merges; the pad stays at r 40.
+PadBore = dict(PadR=40.0, MinR=40.5, FixR=41.0, FixIssue=281)
+# Interface conflicts, open with the head lead (#274) and the Gripper-B designer:
+PadConflicts = [
+    dict(What="bare mask picks in the raised ring state: the pad hangs 0.44 under the mask's bottom and presses its "
+              "stencil 0.94 mm (rim 0.5 thick)",
+         Interim="seated-only picks (OperatingRules)"),
+    dict(What="the pad (r 40) is wider than the cartridge body's bore (r 39.0, build_filter_cartridge.py SleeveID 78.0, "
+              "'proven bore'): at every cartridge and armed-mask pose the pad lands on the body's rim (0.762 under the "
+              "ring face, compressing 3.04 seated, 5.14 raised) and, raised, reaches the filter",
+         Fixes="closes with #281: bore r 41 (SleeveID 82 in tools/build_filter_cartridge.py), 1 mm radial clearance "
+               "to the pad, which stays at r 40 (owner, 2026-11-28). The minimum is r 40.5 (PadBore). It leaves the "
+               "proven FilterSandwich_v20260909 bore of 78. #281 must also move the body's roof notches "
+               "(RoofNotchR 40.0..44.2, which the r 41 bore cuts; build_filter_cartridge.py requires 0.8 of wall to "
+               "the bore and 1.0 to the plate ID r 46, so they fit only from r 41.8 to about r 44.46). The 1 mm "
+               "clearance is under HeadMargin 2, and the head's XY position is UNMEASURED",
+         Interim="until #281: cartridge and armed-mask picks with Gripper-B are not allowed; the pad would land "
+                 "3.04 mm on the body rim even seated (OperatingRules)"),
+    dict(What="with the bore fix above (r 41, #281), the raised pad passes the bore and "
+              "presses the filter 1.52 mm at every cartridge and armed-mask pose; seated it clears the filter by 0.58",
+         Interim="seated-only cartridge and armed-mask picks, as for bare masks (OperatingRules)"),
+]
+# Rejected: a central relief in the tower seat under the pad (r 42, 1.94 deep). The mask's stencil lies on the seat
+# over it, so the pad reaches the stencil first, and a relief would only let the stencil bow (storage lead, 2026-11-28).
+# Prep tower stand (build_mask_stowage.py Stand(): foot 110 square x 6, post 20 square, seat OD 120 x 8 with a
+# G90 ring flush in its top; 20 tall on the top panel). Not sized for TowerLoads FaultDownN: open item.
+PrepTowerStand = dict(FootW=110.0, FootT=6.0, PostW=20.0, SeatOD=120.0, SeatT=8.0, StandH=20.0,
+                      PetgDensity=1.27e-3,     # g/mm^3, ASSUMED (typical PETG datasheet value), solid print as an
+                                               # upper bound
+                      SteelDensity=7.85e-3)    # g/mm^3
+
+# ------------------------------------------------------------------------------------- head envelope
+# Gripper-B (head lead, #274, 2026-11-28). The datum is the pad bottom P, fixed to the head: 117.2 below the head
+# top and 390.8 above the table at Z0, so machine Z = 390.8 - P. The ring floats on the kc1 coupling in one of two
+# states: raised (ring face R = P + 5.9; 396.7 at Z0) or seated (R = P + 3.8; 394.6 at Z0). Which state applies at
+# each pick is the Gripper-B designer's open question; the interface checks both. The radii are measured from the designer's assembly model, published with the designer's OK (2026-11-28).
+HeadDatum = dict(PadBottomAtZ0=390.8, HeadTopAbovePad=117.2, RingAbovePad=dict(Raised=5.9, Seated=3.8))
+RingStates = ("Raised", "Seated")
+
+
+def PadForRing(face, state):
+    """Pad bottom P when the ring face is at face in the given ring state."""
+    return face - HeadDatum["RingAbovePad"][state]
+
+
+def MachineZ(padBottom):
+    return HeadDatum["PadBottomAtZ0"] - padBottom
+
+
+# Stepped envelope, a full circle per step about the head axis: (name, r, z0, z1, part, frame). frame "pad": z
+# relative to the pad bottom P (fixed to the head); frame "ring": z relative to the ring face R (rides on the ring).
+# z1 "R" ends the step at the ring face, wherever the ring state puts it. part "inner" acts on the item being worked,
+# inside the mask frame's reach; "outer" must clear every fixed part, the worked stack's included. The tiers are the
+# head interface's final checked envelope (#278, which the head lead owns). Fixed to the head: pad r 40 (P..R), body
+# r 87.7 with the racks extended (P+25.7..67.2), carriages r 60.1 (P+67.2..117.2), then the Z carriage. On the ring:
+# legs r 74.2 (R..R+21.9) and the ball pairs r 60.5 (R-1.5..R). The radii are measured from the designer's assembly
+# model, published with the designer's OK (2026-11-28).
+HeadSteps = [
+    # the ball pairs ride on the ring, hanging BallProtrusion under it (build_filter_cartridge.py: r 60.5, 1.5; #278)
+    ("Balls", Item["BallR"] + Item["BallD"] / 2, -Item["BallProtrusion"], 0.0, "inner", "ring"),
+    # Ecoflex pad, the datum, up to the ring face
+    ("Pad", 40.0, 0.0, "R", "inner", "pad"),
+    # legs, a full circle, on the ring (sectors: LegSectors, information only)
+    ("Legs", 74.2, 0.0, 21.9, "outer", "ring"),
+    # body and racks (extended)
+    ("Body", 87.7, 25.7, 67.2, "outer", "pad"),
+    # carriages, to the head top
+    ("Top", 60.1, 67.2, 117.2, "outer", "pad"),
+]
+# How the checks place the ring: (lowest, highest) ring face above P. "Seated" and "Raised" are the two states, each
+# held through a pick. "Union" is #278's union of both, which section 4 passes or fails as the ring-floor union (offline): in the
+# head's frame the ring-borne parts take every
+# height either state gives them (pad P..P+5.9, balls P+2.3..5.9, legs P+3.8..27.8), with P at its lowest at a work
+# pose (W - 5.9), and the ring-borne parts floored at W (RingFloorRule). That is what section 4 passes or fails;
+# the two states and the literal union (no floor) are reported as information.
+HeadModes = dict(Seated=(3.8, 3.8), Raised=(5.9, 5.9), Union=(3.8, 5.9))
+HeadPassFail = "Union"     # the ring-floor union (offline); not the firmware move gate (MoveGateNote)
+# Ring floor (storage lead, 2026-11-28): at a work pose the ring rests on the worked item, so its face cannot go
+# below the work face W. Every ring-borne part (balls, legs) takes R = max(P + 3.8, W) seated and max(P + 5.9, W)
+# raised, over the worked item only. Only where an item rests under the ring at W: at the D eject the held cartridge
+# hangs in air (DEject is 15.5 over the landing), so nothing lifts the ring there and the union holds, the carried
+# cartridge riding on the ring. On approaches and transits nothing supports the ring either, and the union holds
+# unchanged; head-fixed parts (pad, body, carriages, mast) take the union everywhere.
+RingFloorAt = ("A", "B", "C", "T1", "T2")
+# The firmware move gate (#274) checks only its own obstacle zones and does not model the storage stacks: they are
+# pick targets, and the pick program owns their approach. #278's 86 cases show the move gate leaves every storage
+# pose open. No margin in section 4 is a move gate number; each is a pick-program clearance checked offline here.
+MoveGateNote = ("the firmware move gate (#274) checks only its own obstacle zones and does not model the storage "
+                "stacks, which are pick targets whose approach the pick program owns; #278's 86 cases show it leaves "
+                "every storage pose open, so these margins are pick-program clearances checked offline, not move gate "
+                "numbers")
+RingFloorRule = "R = max(P + ring offset, W) for ring-borne parts over the worked item; the item carries the ring"
+# Leg sectors, information only and in no check (#274, #278): three legs at 60, 180 and 300 deg, about +-8 deg wide,
+# reach r 74.2; elsewhere at that height the ring reaches r 65.3. The head's rotation against machine +X is not
+# confirmed, so every check uses the full circle.
+LegSectors = dict(Angles=(60.0, 180.0, 300.0), HalfWidthDeg=8.0, R=74.2, RElsewhere=65.3)
+# Above the head: the Z carriage, as build_mask_stowage.py HeadMastR and MastTop (ASSUMED). #278 gives a mast
+# placeholder of r 50 from P+117.2 to P+169.2; this one runs from P+117.2 to z 560 at every pose, which is taller and
+# so more conservative.
+HeadMast = dict(R=50.0, Top=560.0)
+HeadMargin = 2.0                         # build_mask_stowage.py HeadMargin: the head is grown by this, radially and
+                                         # downward, for every check; a keep-in touching it keeps 2 mm to the head
+
+# ------------------------------------------------------------------------------------ transit faces
+# One transit plane for every move (storage lead, 2026-11-28), with its reason. Storage moves are vertical at a stack and straight at a transit
+# face between stacks; the tower moves during a transit, and the interface requires every payload top to be
+# at or below its zone's top (PayloadZones) whenever the head is over it.
+StorageCeiling = 350.0                   # INTERFACE: no storage hardware or payload in the strip rises above this
+                                         # (C's top plate face, the highest item); checked against the head's lowest
+                                         # point on the crossing plane in both ring states
+Transit = dict(
+    Cross=dict(Face=360.0, State="Raised", Carry="combo",
+               Moves="every storage move, A to B and back included (storage lead, 2026-11-28), crossing toward the "
+                     "work area, and empty moves",
+               Why="ring face 360.0 in the raised state, pad bottom 354.1, machine Z 36.7 (seated, the ring face at "
+                   "the same height is 357.9). It clears StorageCeiling 350 with an armed mask under the ring, seated "
+                   "(352.44 nominal, 350.44 grown), and the legs stay 7.9 over C's top cartridge (5.9 grown), so no plan "
+                   "constraint is left; one plane for the whole strip, and one number for #274"),
+)
+# What dropping the 354.0 A to B transit costs (storage lead, 2026-11-28; checked in the generator): each descent
+# and ascent at A or B grows from 354.0 - LibFace = 9.672 to 15.672 mm. A triangular Z move of d at a takes
+# 2 sqrt(d / a); at Configuration.h's Z acceleration (100 mm/s^2, claude.md) and with the peak speed under Z's
+# 50 mm/s, that is 0.622 s against 0.792 s one way, 0.340 s more per descent and ascent. A pile move is a pick at
+# one column and a place at the other, so two of them: 0.680 s more per move. The #233 search planner
+# (build_mask_stowage.py, which these columns keep the move counts of) gives at most 31 and at worst a mean of
+# 10.9 pile moves per layer: 21.1 s and 7.4 s more, against a 475 s window. The window (storage lead, from the
+# 2026-11-20 storage study brief, section 2): idle() does not read serial commands during M750 (claude.md, Bench
+# findings), so nothing moves during the spin; that leaves the 480 s cure less 5 s for the step in flight at UV-off.
+# build_mask_stowage.py's SpinCureSeconds 530 (spin + cure) is wrong for this purpose.
+TransitCost = dict(OldFace=354.0, ZAccel=100.0, ZFeed=50.0, MaxMovesPerLayer=31, MeanMovesPerLayer=10.9,
+                   WindowSeconds=475.0)
+# Lowest transit faces that pass, for information (generator section 5): 359.56 for the whole strip under this head
+# model (an armed mask under a seated ring over C's top, grown); 352.0 and 357.46 were the A to B and crossing values
+# under the earlier ring-face model.
+
+# ------------------------------------------------------------------------------------- keep-ins
+# A keep-in's Group is its owner's name (its own Name if absent); AllowHead lists head volumes that may share
+# its volume under its Rule, a state rule the towers' controller must keep.
+# Primitives (all in the frame above):
+#   ("box", x0, x1, y0, y1, z0, z1)
+#   ("cyl", x, y, r, z0, z1)
+#   ("cylclip", x, y, r, z0, z1, x0, x1): a cylinder cut to x0 <= x <= x1
+#   ("bar", (xa, ya), (xb, yb), w, z0, z1): a straight bar of width w between two plan points
+# A keep-in is the union of its Adds, less every keep-in named in Cuts (taken in this list's order, so
+# Cuts may only name keep-ins listed earlier). Hardware of an owner stays inside its keep-in at every
+# state of its travel; its payload (the masks or cartridges it holds) stays inside its PayloadZones.
+# Each box was drawn around tools/build_belt_elevator.py's parts over their whole travel (13 states) with
+# about 1 mm or more of margin where the neighbors allow it; tools/build_stowage_interface.py lists every
+# belt-model part that leaves its owner's keep-in.
+_A, _B, _C, _D = Axes["A"], Axes["B"], Axes["C"], Axes["D"]
+# The library cage's top ring (L-E reference) as three segments inside r 66 (storage lead, 2026-11-28, from the S3
+# brief, which gives 2.39 mm to D): the merged #272 model's full ring (r 60..72) reaches x -4.5 and clashes with D's
+# tube. The belt model must change: its part issue does it, not this interface.
+LibraryCageTopRing = dict(Form="three segments", OuterR=66.0, Z=(332.5, 337.0))
+LibColR = 80.0                           # riser center r 74 (LibRiserR), its 8 x 8 section reaches r 79.66; cage ring r 72
+LibColXMax = 136.5                       # INTERFACE: between library stack zone A (x 134.0) and D's tube (x 138.0)
+CartColR = 58.5                          # tube r 58 (TubeBore 112 / 2 + TubeWall 2) + 0.5
+LowFloorTop = 97.0                       # both worm stages end at z 95.0 (Hz); 2 mm over them
+# Connector parks for the pigtails' mated connectors (#276; storage lead, 2026-11-28). The motor cables through ULM
+# end in a mated inline connector (lift-out rule); before the box slides out, the unplugged box-side ends go back
+# inside through ULM. Mated GX16-4 about 22 across by 60 long, ASSUMED.
+# P-ULM (adopted by the storage lead, 2026-11-28): the U and I worm motors' 2 mated GX16-4, on top of the ULM riser
+# (which ends at z 215) in the free pocket at the back right; reached from ABOVE through AccessPaths["P-ULM"].
+# P-UL: inside the box; no strip volume (control box lead, #276). The library beam cables land on pluggable terminal
+# blocks at the field rail's end behind UL; their plugs (about 10 x 15 mm) pass UL's grommet slit. At a lift-out the
+# top panel comes off with the towers and the camera, the plugs are unplugged inside, and the cables are drawn out
+# through UL into the strip. The strip-side beam cables carry no inline connector at the box.
+CableParking = dict(
+    Motor=("box", 160.0, 257.525, 380.0, 440.0, 215.0, 245.0),
+)
+KeepIns = [
+    # Cable routes (#276): motor and sensor routes apart. Each storage cable stays inside its tower's keep-in until
+    # it reaches its route. The motor connector park (P-ULM) sits on top of the ULM riser.
+    dict(Name="MotorCableRoute", Group="CableRoutes",
+         Owner="storage lead in the strip; control box electronics lead at the wall (#276)",
+         Status="drawn here from #276's rule (U and I motor cables through ULM); route pending that lead's review",
+         Adds=[
+             # U motor cable: from the library worm motor's north face (y 157.15) down to a floor band north of the
+             # worm stage (housing y <= 160), under column A (whose keep-in starts at z 97), west to the strip's
+             # left edge; the band cuts C's column floor for x >= 157
+             ("box", 32.0, 189.0, 162.0, 170.0, 0.0, 30.0),
+             ("box", 175.0, 189.0, 157.5, 170.0, 30.0, LowFloorTop),     # between the housing (x <= 173) and the
+                                                                        # cartridge shaft (x >= 190)
+             # duct along the strip's left edge, clear of both spider posts (x >= 56)
+             ("box", 2.0, 32.0, 162.0, 419.0, 0.0, 30.0),
+             # back channel on the table behind the library, east to the ULM riser
+             ("box", 1.0, 257.525, 419.0, 457.7875, 0.0, 30.0),
+             # riser up the box wall to ULM (y 393.2, z 184.3), joining the back channel; the I motor cable reaches it
+             # along the cartridge worm stage (inside CartridgeTower, to x 238); the parking volume is its top
+             ("box", 238.0, 257.525, 365.9, 457.7875, 0.0, 215.0),
+         ],
+         Cuts=[]),
+    dict(Name="MotorConnectorPark", Group="CableRoutes",
+         Owner="storage lead in the strip; control box electronics lead for the connectors (#276)",
+         Status="P-ULM; connector sizes ASSUMED",
+         Adds=[CableParking["Motor"]],
+         Cuts=[]),
+    dict(Name="SensorCableRoute", Group="CableRoutes",
+         Owner="storage lead in the strip; control box electronics lead at the wall (#276)",
+         Status="drawn here from #276's rule (three beam cables through UL); route pending that lead's review",
+         Adds=[
+             # floor channel along the strip's right edge, front part: D's beam and C's beams, on to the library band
+             ("box", 238.0, 257.525, 1.0, 222.0, 0.0, 30.0),
+             # library beams: a floor band 42 mm north of the U motor band (y <= 170), under columns A and B and C's
+             # tube, to the right edge (storage lead, 2026-11-28); it cuts C's column floor
+             ("box", 80.0, 257.525, 212.0, 222.0, 0.0, 30.0),
+             # beam A's drop from column A (keep-in from z 97, which ends at y 178..183 over x 80..96) and beam B's drop
+             # beside B's spider post (x 56..79) and clear of the shaft block at y 279..290 (x >= 97)
+             ("box", 80.0, 96.0, 176.0, 300.0, 0.0, LowFloorTop),
+             # riser up the box wall to UL (hole y 160.2..210.2, z 159.3..209.3), in the gap between the C and D
+             # tubes; it reaches the front 9.8 mm of the hole, and the jog below takes the cables into it
+             ("box", 240.0, 257.525, 146.0, 170.0, 0.0, 215.0),
+             # jog at UL's height toward UL's center (storage lead, 2026-11-28; UL stays at box u 182, ADR-0010): an
+             # 11 mm bundle of the three beam cables at x 246.5..257.525, up to y 182.2, where its corner keeps 1.0 to
+             # C's column keep-in (r 58.5 about (196, 213.69)); there UL's hole is still 41 mm tall. A riser centered on
+             # UL (y 173.2..197.2 from x 240) would cross C's keep-in by up to 12 mm
+             ("box", 246.5, 257.525, 170.0, 182.2, 159.3, 209.3),
+         ],
+         Cuts=[]),
+    dict(Name="LibraryTower", Owner="storage lead; part builder of the belt model migration",
+         Status="from build_belt_elevator.py v20261128-A",
+         Adds=[
+             # columns A and B: cage, pad and pad arm, from the worm stages' top to the L-E ceiling
+             ("cylclip", _A[0], _A[1], LibColR, LowFloorTop, Faces["LibCeiling"], 1.0, LibColXMax),
+             ("cylclip", _B[0], _B[1], LibColR, LowFloorTop, Faces["LibCeiling"], 1.0, LibColXMax),
+             # spider posts to the table (L-E: 20 x 20)
+             ("box", _A[0] - 11.5, _A[0] + 11.5, _A[1] - 11.5, _A[1] + 11.5, 0.0, LowFloorTop),
+             ("box", _B[0] - 11.5, _B[0] + 11.5, _B[1] - 11.5, _B[1] + 11.5, 0.0, LowFloorTop),
+             # loop A, its bracket, carriage A and the bias plate, in front of column A
+             ("box", 74.0, 154.5, 1.0, 52.0, 0.0, Faces["LibCeiling"]),
+             # loop B, its bracket and carriage B, behind column B (y >= 376 keeps 3.85 off the cartridge motor)
+             ("box", 74.0, 154.5, 376.0, 419.0, 0.0, Faces["LibCeiling"]),
+             # carriage B's jog to its riser and bracket B's front, over the cartridge worm stage
+             ("box", 74.0, 154.5, 343.0, 376.0, 100.0, Faces["LibCeiling"]),
+             # common shaft (x 114, z 40, d 8) and its pillow blocks at y 39.5, 280, 406
+             ("box", 108.0, 120.0, 1.0, 419.0, 34.0, 46.0),
+             ("box", 97.0, 131.0, 38.5, 49.5, 0.0, 56.0),
+             ("box", 97.0, 131.0, 279.0, 290.0, 0.0, 56.0),
+             ("box", 97.0, 131.0, 405.0, 416.0, 0.0, 56.0),
+             # worm stage: housing, then motor (17HS08, x 153..194.5, z 51.85..94.15)
+             ("box", 75.0, 175.0, 113.0, 162.0, 0.0, LowFloorTop),
+             ("box", 151.0, 196.0, 113.0, 159.0, 50.0, LowFloorTop),
+         ],
+         Cuts=["MotorCableRoute", "SensorCableRoute"]),
+    # The pad ring and its riser rise above the library ceiling, to S0, when a column is empty. The head's
+    # outer steps at that column may share this volume, because of the state rule: whenever the head is at
+    # column K's work pose, pad K is at or below S0 - BarePitch (338.866). A pick from K leaves at least one
+    # mask in K, and a place onto K sets K's top to S0 - BarePitch first (PA + PB = K), so the rule holds for
+    # every library move; tools/build_stowage_interface.py checks it against the belt model.
+    dict(Name="LibraryPadRise", Group="LibraryTower", Owner="storage lead; part builder of the belt model migration",
+         Status="from build_belt_elevator.py v20261128-A (PadArmA, PadArmB up to the pad top)",
+         Adds=[("cylclip", _A[0], _A[1], LibColR, Faces["LibCeiling"], Faces["S0"], 1.0, LibColXMax),
+               ("cylclip", _B[0], _B[1], LibColR, Faces["LibCeiling"], Faces["S0"], 1.0, LibColXMax)],
+         Cuts=[],
+         AllowHead=["HeadWorkOuter_A", "HeadWorkOuter_B"],
+         Rule="pad K at or below S0 - BarePitch (%.3f) whenever the head is at K" % (Faces["S0"] - Item["BarePitch"])),
+    dict(Name="CartridgeTower", Owner="storage lead; part builder of the belt model migration and D bin (#37)",
+         Status="from build_belt_elevator.py v20261128-A",
+         Adds=[
+             # columns C and D: tube, pad and the arm inside the tube; the tube supports stand inside these
+             ("cyl", _C[0], _C[1], CartColR, 0.0, Faces["CRim"] + 1.5),     # pad top 345.24 at its highest
+             ("cyl", _D[0], _D[1], CartColR, 0.0, Faces["DLandTop"] + 0.5),
+             # loop C, bracket C, carriage C and the shaft block at y 286
+             ("box", 156.0, 236.0, 286.0, 327.0, 0.0, 338.0),
+             # C's riser (196, 280) and arm through the tube slot
+             ("box", 190.0, 202.0, 268.0, 286.0, 90.0, Faces["CRim"] + 1.5),
+             # loop D, bracket D, carriage D
+             ("box", 156.0, 236.0, 1.0, 35.0, 0.0, 338.0),
+             # D's arm from the pad to its riser (250, 26), the riser and its jog to carriage D
+             ("bar", (_D[0], _D[1]), (250.0, 26.0), 12.0, 90.0, 336.0),
+             ("box", 234.0, 256.0, 18.0, 32.0, 66.0, 336.0),
+             # common shaft (x 196, z 40) and its blocks at y 30 and 286
+             ("box", 190.0, 202.0, 1.0, 371.0, 34.0, 46.0),
+             ("box", 180.0, 212.0, 29.0, 40.0, 0.0, 56.0),
+             # worm stage: housing (and the I motor's cable along it to the channel), then the motor
+             ("box", 135.0, 238.0, 325.0, 371.5, 0.0, LowFloorTop),
+             ("box", 113.5, 159.0, 327.0, 374.0, 50.0, LowFloorTop),
+         ],
+         Cuts=["MotorCableRoute", "SensorCableRoute", "LibraryTower"]),
+    dict(Name="PrepTowers", Owner="storage lead; part builder of the mask stowage migration",
+         Status="from build_mask_stowage.py (foot 110 square, seat OD 120, stand 20 on the top panel)",
+         Adds=[("box", Axes[k][0] - 61.0, Axes[k][0] + 61.0, Axes[k][1] - 61.0, Axes[k][1] + 61.0,
+                Frame["BoxTop"], Faces["TowerSeat"]) for k in ("T1", "T2")],
+         Cuts=[]),
+    dict(Name="CameraKeepIn", Owner="#240 camera mount study, through the storage lead",
+         Status="PLACEHOLDER until the #240 mount study reports",
+         # on the box lid behind the towers, outside the head's swept volume (head y <= 293.69 + 88.9 = 382.6) and
+         # off the driver vents (y <= 293.2); it sees the towers from behind
+         Adds=[("box", 300.0, 390.0, 385.0, 455.0, Frame["BoxTopHeads"], 450.0)],
+         Cuts=[]),
+]
+# Payload zones: where an owner's masks or cartridges can be, over every state. The head works inside the
+# payload zone of the stack it is at (and nowhere else). Mask zones use MaskFootprint (three seatings).
+PayloadZones = dict(
+    A=dict(Owner="LibraryTower", Kind="mask", Z=(Travel["LibPadMin"], Faces["S0"])),
+    B=dict(Owner="LibraryTower", Kind="mask", Z=(Travel["LibPadMin"], Faces["S0"])),
+    C=dict(Owner="CartridgeTower", Kind="cartridge", Z=(Travel["CPadMin"], Faces["CPick"])),
+    D=dict(Owner="CartridgeTower", Kind="cartridge", Z=(Travel["DPadMin"], Faces["DLandTop"])),
+    T1=dict(Owner="PrepTowers", Kind="mask", Z=(Faces["TowerSeat"], Faces["TowerPick"])),
+    T2=dict(Owner="PrepTowers", Kind="mask", Z=(Faces["TowerSeat"], Faces["TowerPick"])),
+)
+
+# Work poses: the head comes down at a stack from the crossing face to its work face, with the latch slide
+# where SlideAt says, carrying what it carries there. D's work includes the dropped cartridge's fall from
+# DRelease to DLandTop.
+WorkPoses = dict(
+    A=dict(Face=Faces["LibFace"], Carry="mask", What="library pick and place, any count"),
+    B=dict(Face=Faces["LibFace"], Carry="mask", What="library pick and place, any count"),
+    C=dict(Face=Faces["CPick"], Carry="cartridge", What="pick the top fresh cartridge"),
+    D=dict(Face=Faces["DEject"], Carry="cartridge", What="eject the spent cartridge; it drops 15.5 to the landing"),
+    T1=dict(Face=Faces["TowerPick"], Carry="combo", What="place or pick a mask, arm it, strip it, stamp from it"),
+    T2=dict(Face=Faces["TowerPick"], Carry="combo", What="as T1"),
+)
+CrossRegion = dict(XMin=0.0, XMax=Axes["T1"][0])    # INTERFACE: head axis x range of the crossing plane, from the
+                                                     # strip's left edge to the towers. West of x 0 (machine X < 350)
+                                                     # Y reaches only 150 (claude.md) and the route is the head lead's
+
+# Pairs of solids allowed to share volume, by design. Everything else must not overlap.
+#   (HeadWorkOuter_K, Payload_K): the head's outer steps over the stack it works
+#   (HeadWorkInner_K, Payload_K) and (HeadWorkInner_K, <owner of K>): the balls, the pad and the carried item
+#     act on the stack being worked; that contact is build_filter_cartridge.py's to check
+AllowedHeadOverlap = "work volume at stack K with K's payload; inner work volume with K's owner"

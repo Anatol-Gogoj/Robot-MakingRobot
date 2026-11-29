@@ -29,7 +29,7 @@ Robot-MakingRobot/
 │           │   ├── M750.cpp             # Spincoater spin cycle
 │           │   ├── M751_M752.cpp        # Spincoater home datum / index search
 │           │   ├── M753.cpp             # ODrive UART diagnostic
-│           │   └── M754.cpp             # ODrive encoder configuration dump (read-only)
+│           │   └── M754.cpp             # ODrive configuration dump (read-only)
 │           ├── MarlinCore.cpp           # Patched: spincoater stop in kill() and setup(), interlock idle tasks
 │           └── inc/SanityCheck.h        # Servo deactivation check bypass (patched)
 ├── SpincoaterStage/              # Benchtop test firmware (Nano RP2040, reference only)
@@ -137,8 +137,9 @@ All six homing axes have endstops:
 - I (Filter Feed) endstop on pin 15 (I_MAX, homes to the far end)
 - J (Syringe Height) endstop on pin 23 (J_MIN, moved from pin 17/TX2 to free Serial2 for the ODrive)
 - K (Syringe) endstop on pin 63 / A9 (K_MIN, the fully-open plunger end)
+- K (Syringe) C_MAX switch on pin 64 / A10 (K_MAX, the fully-pushed end; #284). Only `M119` reports it: it is no hard limit on a dispense
 
-All switches are normally-open, wired common→GND and NO→signal, with internal pullups enabled. A bare `G28` homes every axis including the syringe, so the pin-63 switch must be wired before you send it, and `INVERT_K_DIR` must be checked on first use (a `G1 C-5` jog must move toward fully open).
+All switches are normally-open, wired common→GND and NO→signal, with internal pullups enabled. A bare `G28` homes X Y Z A B and not the syringe (#284); `G28 C` homes the syringe, so the pin-63 switch must be wired before you send it, and `INVERT_K_DIR` must be checked on first use (a `G1 C-5` jog must move toward fully open).
 
 ## Firmware Details
 
@@ -151,14 +152,14 @@ A custom board `BOARD_RAMPS_14_RMR` (ID **1025**) inherits from stock RAMPS 1.4 
 | `Marlin/src/pins/ramps/pins_RAMPS_14_RMR.h` | Custom pin map, conflict resolution, J endstop on pin 23, K (syringe) pins and endstop on pin 63 |
 | `Marlin/src/core/boards.h` | Board ID `1025` registration (`boards.h:50`) |
 | `Marlin/src/pins/pins.h` | Routing `MB(RAMPS_14_RMR)` → pins file |
-| `Marlin/src/gcode/calibrate/G28.cpp` | Custom homing order: lid open, Z, Y, J, gripper close, X, I, K. A completed `G28` also clears the motor-power move lock |
-| `Marlin/src/gcode/motion/G0_G1.cpp` | Refuses moves after a motor-power loss until re-homed (`Move refused: re-home (G28) after motor power loss`) |
+| `Marlin/src/gcode/calibrate/G28.cpp` | Custom homing order: lid open, Z, Y, J, gripper close, X, I, then K only when the `G28` names C. A completed `G28` also clears the motor-power move lock |
+| `Marlin/src/gcode/motion/G0_G1.cpp` | Refuses moves after a motor-power loss until re-homed (`Move refused: re-home (G28) after motor power loss`), and any move with a C word until C is homed (`Move refused: C not homed (G28 C)`) |
 | `Marlin/src/gcode/control/M42.cpp` | Added a `pin_status <= 1` early return so digital-only writes skip `hal.set_pwm_duty()` on AVR (prevents Timer0/Timer1 conflicts); UV lid interlock hook |
 | `Marlin/src/gcode/control/M280.cpp` | Servo clamp removed (soft limits in the HTML only). POLARGRAPH gate on the T parameter removed, so `M280 Px S<angle> T<ms>` does timed linear interpolation on any servo |
 | `Marlin/src/gcode/control/M750.cpp` | Spincoater spin cycle handler |
 | `Marlin/src/gcode/control/M751_M752.cpp` | Spincoater home datum / index search |
 | `Marlin/src/gcode/control/M753.cpp` | ODrive UART diagnostic |
-| `Marlin/src/gcode/control/M754.cpp` | ODrive encoder configuration dump (read-only) |
+| `Marlin/src/gcode/control/M754.cpp` | ODrive configuration dump (read-only): encoder, index search, bus and regen, watchdog |
 | `Marlin/src/gcode/gcode.cpp`, `gcode.h` | Dispatch and declarations for M750 to M754 |
 | `Marlin/src/feature/spincoater.h/.cpp` | ODrive S1 Serial2 raw ASCII communication layer |
 | `Marlin/src/feature/uv_interlock.h/.cpp` | UV lid interlock (`UV_LID_INTERLOCK`) |
@@ -197,7 +198,7 @@ M750 S5000 D30 A5 C1 H1   ; spin cycle: 5000 RPM, 30 s dwell, 5 s ramp-up, 1 s r
 M751                       ; set current position as the 0° home datum
 M752                       ; encoder index search, then move back to the saved datum
 M753                       ; UART diagnostic: probes the ODrive link, reports the raw response
-M754                       ; encoder configuration dump (read-only), answers the index-reference question over UART
+M754                       ; ODrive configuration dump (read-only): encoder reference, index search speed, bus and regen limits
 ```
 
 **M750** is a blocking spin cycle. `S` = RPM, `D` = dwell seconds, `A` = ramp-up **time in
@@ -240,7 +241,8 @@ This replaced the old `>1 turn from home datum` refusal, which fired on every po
 dumps raw bytes as `DIAG:` lines for up to 2 s. It does not boot the ODrive, does not touch
 the datum, and does not move anything, so it is the correct first command on a cold bench.
 
-**M754** reads the ODrive encoder settings and prints them as `CFG:` lines. Like M753 it only
+**M754** reads the ODrive's encoder, index search, bus and regen, and watchdog settings and prints
+them as `CFG:` lines. Like M753 it only
 calls `Spincoater::init()`, and it moves nothing.
 
 The ODrive *probe and boot* sequence is deferred to the first M750/M751/M752. Serial2 itself is
@@ -282,11 +284,11 @@ Connect with the included `RMR_Controller.html` or `RMR_Touch.html` web UI, Pron
 ### Startup Sequence
 
 ```gcode
-G28              ; home all axes: lid open → Z → Y → J → gripper close → X → I → K (syringe)
-G28 X Y Z A B    ; home the gantry + aux axes WITHOUT retracting the syringe
+G28              ; home X Y Z A B: lid open → Z → Y → J → gripper close → X → I (not the syringe)
+G28 C            ; home the syringe only: retracts the plunger fully (syringe swap only)
 ```
 
-A bare `G28` also homes the syringe (Marlin K axis, G-code letter `C`) and leaves the plunger fully open at `C0`, so no `G92` reset is needed: the syringe is a homed absolute axis.
+`G28 C` homes the syringe (Marlin K axis, G-code letter `C`) and leaves the plunger fully open at `C0`, so no `G92` reset is needed: the syringe is a homed absolute axis. A bare `G28` no longer homes it (#284), and until it is homed the firmware refuses any `G0`/`G1` with a C word (`Move refused: C not homed (G28 C)`), after every reset and every motor-power loss.
 
 ### Moving the Gantry
 
@@ -413,7 +415,7 @@ Override with `?transport=serial|ws` or `?ws=ws://host:port`. The Controller als
 - Keyboard shortcuts (both UIs): arrow keys = XY, PgUp/PgDn = Z, Esc = E-Stop
 - **Process Sequencer** tab: Homing / Syringe / Spin Coater / UV / Stamp recipe blocks with per-block Run, Run All and Repeat. A `MOTOR POWER LOST`, `Move refused: re-home`, UV refusal or `Error:` line from the firmware fails the running sequence at once.
   - **Syringe block:** doses with a post-dose dwell (2 s default) before a pullback at its own feed (sized on the bench to stop the drip; the max-retract cap defaults to 2 mm), with dose, retract and barrel-stroke guards, a purge routine and an idle warning. The numbers for the 150 mL catheter-tip syringe are in `DISPENSE_150ML.md`.
-  - **Homing gate:** Syringe, UV and Stamp stay locked until a full home (a bare `G28`, or one naming all six axes) has completed; Spin Coater and Homing are always available. See gotcha 17 for what re-locks it.
+  - **Homing gate:** Syringe, UV and Stamp stay locked until a full home (a bare `G28`, which homes X Y Z A B, or one naming those five); dispense, purge and prime also need C homed by a `G28 C` has completed; Spin Coater and Homing are always available. See gotcha 17 for what re-locks it.
   - **Argon purge:** the UV block can open the argon solenoid a set number of seconds before UV-on and close it a set number of seconds after UV-off (negative values allowed). The lamp and solenoid always end off and closed, even on Stop.
   - UV progress is drawn on a canvas showing the argon / UV / argon segments. Click it to cycle bar → wave → snake.
 - **Run Log** tab: a per-device manufacturing log for multilayer DEAs that mirrors the MLDEA reference sheet. It has one row per dielectric layer (dispense time, volume, RPM set and settled, UV on, cure set and actual, nominal height) and one per electrode (P/N, filter pressed, hold, feeder side). The sequencer fills it in automatically, and every cell can be edited (the recorded value is kept underneath). **Hold** / **Break** buttons pause a run between commands at the end of the layer (or after the next cure or the current block) and record the pause as a row. It also has a **Log on/off** switch, manual "mark now" buttons (all filter pressing is by hand today), a journal of every event including re-runs, and Excel / CSV / JSON export; the `.xlsx` reproduces the reference sheet's layout and formulas. The log is saved in the browser and can also be auto-saved to a folder you pick. Design notes: `RUN_LOG_PLAN.md`
@@ -439,7 +441,7 @@ Override with `?transport=serial|ws` or `?ws=ws://host:port`. The Controller als
 14. **Spincoater failure tokens used to render as successes.** Until 2026-09-14 both UIs matched tokens by substring, so `ERR: CYCLE_COMPLETE_NO_HOME` showed a green "Cycle complete" and `ERR: HOME_SET_FAILED` showed "Home datum set". `main` now dispatches `ERR:` / `OK:` by message class (PR #84's commit, merged with #106): any `ERR:` sets the error phase, and the Touch UI toasts it. `STATE:` tokens match by longest key, the failure states (`MEASURE_LINK_LOST`, `DECEL_LINK_LOST`, `DECEL_STALL`) show as errors, and an unmapped state is shown by name. Still unhandled by the spincoater panel: `WARN:` lines (the Run Log journals them while logging is on), and `OK: ABORTED`, so after a Process Sequencer Stop the panel reads "Motor stopped", the same as a normal stop. Read the console.
 15. **The spincoater datum is RAM-only.** `_homePos` is not stored in EEPROM, so it is lost on every board reset, including the DTR reset the browser triggers when it connects and the reset that is the only recovery from `M112`. After any reconnect or E-stop, re-run `M751` before any layer that depends on angular registration.
 16. **`M112` disarms the spincoater; it does not brake it.** `kill()` requests ODrive IDLE, so the rotor **freewheels** to a stop. This is deliberate: there is no confirmed brake resistor, and regen from a high-RPM chuck could overvolt the DC bus. Coast-down time from full speed has never been measured on this machine.
-17. **Sequencer homing gate:** the web UIs track "all axes homed" in the browser. A manual bare `G28` is followed by `M118 RMR:HOMED_ALL`, which Marlin prints back only after the homing finishes; that line unlocks the Syringe, UV and Stamp blocks on every client of the Pi bridge. A `G28` naming all six axes counts as a full home too; partial homing (`G28 X Z`) does not unlock. E-stop (software or the physical one reported by the Pi bridge), `M999`, `M18`/`M84`, connect or disconnect, a firmware restart, `MOTOR POWER LOST` or `Move refused: re-home` re-locks.
+17. **Sequencer homing gate:** the web UIs track "all axes homed" in the browser. A manual bare `G28` is followed by `M118 RMR:HOMED_ALL`, which Marlin prints back only after the homing finishes; that line unlocks the Syringe, UV and Stamp blocks on every client of the Pi bridge. A `G28` naming X Y Z A B counts as a full home too, and C has its own state: homed after the `ok` of a `G28` naming C, not homed after a reset, a Web Serial connect, `MOTOR POWER LOST`, a kill or the firmware's C refusal, and unknown otherwise (only not homed blocks the syringe; #284); partial homing (`G28 X Z`) does not unlock. E-stop (software or the physical one reported by the Pi bridge), `M999`, `M18`/`M84`, connect or disconnect, a firmware restart, `MOTOR POWER LOST` or `Move refused: re-home` re-locks.
 18. **Pulling the USB cable mid-spin does not stop the chuck.** `M750` has no host-presence check, so the cycle runs to the end. Keep the master power switch within reach (issue #81).
 
 ## AI Attribution
