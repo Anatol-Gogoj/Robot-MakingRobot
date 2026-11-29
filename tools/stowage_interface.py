@@ -27,7 +27,9 @@
 import math
 
 IN = 25.4
-Version = "v20261128-B"     # B: interface revision for #282 (storage lead, 2026-11-28)
+Version = "v20261128-C"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
+                            # v4 (layout D1, owner 2026-11-28): counts 44 and 42, the 30T drives, new pad lows and
+                            # travels, the library carriage sweep below z 97, and the routes moved out of it
 
 # ------------------------------------------------------------------------------------------------ frame
 Frame = dict(
@@ -168,14 +170,19 @@ Axes = dict(
 SlideAt = dict(A=True, B=True, C=False, D=False, T1=True, T2=True)
 
 # ------------------------------------------------------------------------------- faces, travels, counts
+# Revision C (#300, layout D1, owner 2026-11-28; the 2026-11-28 v4 capacity study): the library takes 44 masks and the
+# cartridge tower 42. Revision B had 32 and 40 (build_mask_stowage.py LibMax and ColCap stay at their #233 values; the
+# check report lists them). 46 cartridges on two MGN7C per carriage were rejected: HIWIN G99TE24-2410 p. 88 gives the
+# MGN7C C0 1.24 kN, and two of them 23.5 apart take about 890 N each under S2, a static factor of about 1.40 (rule
+# 1.5). 44 without the cartridge base bar were rejected: the saddle and spine stand on that bar over the drive.
 Counts = dict(
-    LibMax=32,                           # masks in the library (build_mask_stowage.py LibMax, study library_size)
-    CartMax=40,                          # cartridges in C when full (ColCap; build_belt_elevator.py NCart)
+    LibMax=44,                           # masks in the library (revision B: 32)
+    CartMax=42,                          # cartridges in C when full (revision B: 40; build_belt_elevator.py NCart)
     DeviceLayers=32,                     # largest device: D takes one spent cartridge per layer
 )
 Faces = dict(
     S0=344.0,                            # L-E study (build_belt_elevator.py S0): the library's placement surface,
-                                         # the top of a column's stack when all 32 masks are seated
+                                         # the top of a column's stack when the whole library is seated in it
     LibCeiling=337.0,                    # L-E: library hardware stays below S0 - 7, outside the stacks
     CPick=350.0,                         # #233 (both generators): ring face at a C pick = C's top plate face
     DEject=355.0,                        # #233 (both generators): ring face at the eject over D
@@ -192,45 +199,52 @@ Faces["DRelease"] = Faces["DEject"] - Item["CartPitch"]                   # 350.
 
 Travel = dict(
     # library pads (top of the pad = bottom of the bottom mask); PA + PB = K, L-E
-    LibPadMin=Faces["S0"] - Counts["LibMax"] * Item["BarePitch"],         # 179.726
+    LibPadMin=Faces["S0"] - Counts["LibMax"] * Item["BarePitch"],         # 118.123 (revision B: 179.726)
     LibPadMax=Faces["S0"],                                                # 344.0
     # cartridge pads; PC + PD = K (build_belt_elevator.py Layout CPMin, CPMax, DPMax)
-    CPadMin=Faces["CPick"] - Counts["CartMax"] * Item["CartPitch"],       # 159.52
+    CPadMin=Faces["CPick"] - Counts["CartMax"] * Item["CartPitch"],       # 149.996 (revision B: 159.52)
     CPadMax=Faces["CPick"] - Item["CartPitch"],                           # 345.238
     DPadMax=Faces["DLandTop"] - Item["CartPitch"],                        # 334.738
 )
-Travel["LibK"] = Travel["LibPadMin"] + Travel["LibPadMax"]                # 523.726
-Travel["CartK"] = Travel["CPadMin"] + Travel["DPadMax"]                   # 494.258: C full and D empty
-Travel["DPadMin"] = Travel["CartK"] - Travel["CPadMax"]                   # 149.02
-Travel["U"] = Travel["LibPadMax"] - Travel["LibPadMin"]                   # 164.274: pad A's travel
-Travel["I"] = Travel["CPadMax"] - Travel["CPadMin"]                       # 185.718: pad C's travel
-Travel["DCapacity"] = int(round((Travel["DPadMax"] - Travel["DPadMin"]) / Item["CartPitch"])) + 1   # 40
+Travel["LibK"] = Travel["LibPadMin"] + Travel["LibPadMax"]                # 462.123 (revision B: 523.726)
+Travel["CartK"] = Travel["CPadMin"] + Travel["DPadMax"]                   # 484.734: C full and D empty (B: 494.258)
+Travel["DPadMin"] = Travel["CartK"] - Travel["CPadMax"]                   # 139.496 (revision B: 149.02)
+Travel["U"] = Travel["LibPadMax"] - Travel["LibPadMin"]                   # 225.877: pad A's travel (B: 164.274)
+Travel["I"] = Travel["CPadMax"] - Travel["CPadMin"]                       # 195.242: pad C's travel (B: 185.718)
+Travel["DCapacity"] = int(round((Travel["DPadMax"] - Travel["DPadMin"]) / Item["CartPitch"])) + 1   # 42
 
 # ------------------------------------------------------------------------------------ axes and pins
-# Drive (build_belt_elevator.py): 17HS08 into a 50:1 worm, GT2 60T on the common shaft: 120 mm of belt per
-# wheel turn, so 2.4 mm per motor turn. TB6600 at 1/8 step (1600 steps per motor turn) is ASSUMED, as for
-# the other axes (claude.md axis map; the DIP switches are still to be confirmed on every driver).
-DriveMmPerMotorRev = 60 * 2.0 / 50.0                                      # 2.4
+# Drive (build_belt_elevator.py): 17HS08 into a 50:1 worm. Revision C (#300): GT2 30T on the common shaft (revision B:
+# 60T): 60 mm of belt per wheel turn, so 1.2 mm per motor turn. TB6600 at 1/8 step (1600 steps per motor turn) is
+# ASSUMED, as for the other axes (claude.md axis map; the DIP switches are still to be confirmed on every driver). The
+# steps/mm change is later firmware work: Configuration.h is not edited by #300. The same later issue caps U and I at
+# MaxTowerFeed: KHK's sliding limit for a dry PG wheel, 1.0 m/s, is reached at 23.8 mm/s with the 16 mm worm.
+DriveTeeth = 30
+DriveMmPerMotorRev = DriveTeeth * 2.0 / 50.0                              # 1.2 (revision B: 2.4)
+MaxTowerFeed = 20.0                       # mm/s, U and I (revision C, #300): a firmware item for a later issue
 StepsPerMotorRev = 200 * 8                                                # ASSUMED 1/8 step
-StepsPerMm = StepsPerMotorRev / DriveMmPerMotorRev                        # 666.667
+StepsPerMm = StepsPerMotorRev / DriveMmPerMotorRev                        # 1333.333 (revision B: 666.667)
 AxisMap = dict(
     U=dict(
         Drives="library tower: column A up and column B down by the same amount",
         Position="u = pad A top - LibPadMin, 0 .. Travel U; +U raises A (INTERFACE, new axis)",
         StepPin=37, DirPin=41, EnablePin=49,            # ADR-0022; CONFIRMED (control box lead, #276)
-        Driver="eighth TB6600 on the drivers' rail, fuse F2-12, set to 1.0 A for the 17HS08-1004S (#276)",
+        Driver="eighth TB6600 on the drivers' rail, fuse F2-12, set to 0.5 A (owner decision 2026-11-28, #300: the "
+               "lowest setting on the common TB6600 DIP table, so a stall stays near 94 N at the pad with the 30T); a bench "
+               "step confirms 0.5 A on the installed units' printed table; the control box lead puts it on the wiring "
+               "sheets",
         MaxPin=57, MinPin=58,                           # U_MAX = beam A, U_MIN = beam B: CONFIRMED (#276)
-        OnePickSteps=Item["BarePitch"] * StepsPerMm,    # 3422.4 steps per bare mask: absolute targets, no drift
+        OnePickSteps=Item["BarePitch"] * StepsPerMm,    # 6844.8 steps per bare mask: absolute targets, no drift
     ),
     I=dict(
         Drives="cartridge tower: column C up and column D down by the same amount",
         Position="i = pad C top - CPadMin, 0 .. Travel I; A- raises C, as the filter feeder's jog does today "
                  "(Configuration.h I_HOME_DIR 1, claude.md Stamp block). UNCONFIRMED for the belt drive",
         StepPin=2, DirPin=9, EnablePin=12,              # pins_RAMPS_14_RMR.h, today's I axis (G-code letter A)
-        Driver="today's A (I) TB6600 on fuse F2-5; its DIP switches change to 1.0 A on the bench (#276)",
+        Driver="today's A (I) TB6600 on fuse F2-5, set to 0.5 A (owner decision 2026-11-28, #300), as U's",
         MaxPin=15,                                      # C's beam B1 on today's I endstop pin: CONFIRMED (#276)
-        OnePickSteps=Item["CartPitch"] * StepsPerMm,    # 3174.7 steps per cartridge (today 1523.84 at 320/mm); the
-                                                        # steps/mm change is later firmware work (#276)
+        OnePickSteps=Item["CartPitch"] * StepsPerMm,    # 6349.3 steps per cartridge (today 1523.84 at 320/mm); the
+                                                        # steps/mm change is later firmware work (#276, #300)
     ),
 )
 # Beam sensors: CONFIRMED (control box lead, 2026-11-28, #276). Where each beam sits on its column is not
@@ -287,6 +301,8 @@ MinRouteSeparation = 50.0                # #276: motor and sensor routes at leas
 # drained at the box end only, to a PE terminal (USLKG 5) at the field rail's end by UL, never to 0V-S or the shield
 # bar; the U motor cable is shielded and drained at its driver; no 90 deg crossing; and the stretch where the routes
 # are under 42 mm apart is under 150 mm long (the generator measures it along the U motor cable's path: section 6).
+# Revision C (#300): that stretch is gone. The U motor band moves to y 100..112 and the library beam cables leave the
+# spine foot's +x face (CloseRouteStretch); the shielding and drain conditions stay for both cables.
 # Hand paths (storage lead, 2026-11-28): a 100 x 100 mm hand-and-forearm section (ASSUMED, not from a standard), from
 # above with the gantry parked clear and the towers off (a lift-out service step), clear of every fixed storage part
 # and of the towers' moving parts at any travel position (carriage B stays at x <= 153.5 and carriage C at y <= 318.7).
@@ -322,10 +338,15 @@ EdgeTrim = 1.5
 # bonded at the box end only.
 PeRule = "cartridge spine, StorageTie and library spine: one PE home-run lead each to the gantry's ground bar (ADR-0009)"
 # Revision B: the library beam cables leave the library spine's foot at x 76..88, y 205.1..212, 35.1 mm from the U
-# motor band; beam A's drop at y 176 is gone
-CloseRouteStretch = dict(X=(76.0, 88.0), Y=(170.0, 205.1), Gap=35.1, MaxNearLength=150.0, NearGap=42.0,
-                         Shield="beam cable shielded over the stretch; drain at the box end only, to a PE terminal "
-                                "(USLKG 5) at the field rail's end by UL; never to 0V-S or the shield bar")
+# motor band; beam A's drop at y 176 is gone.
+# Revision C (#300): the library carriages sweep x 52..148, y 160..222 down to z 2 (pad low 118.123), so the U motor
+# band leaves it for y 100..112 (south of the library worm stage, under column A) and the library beam cables leave the
+# spine foot's +x face and run east under the drive pulley (y 181.5..197). The U motor route's boxes are then 59.0 mm from
+# the sensor route at the closest (its duct to the beam band's west end), and the U motor cable no longer runs beside a sensor cable; the near-length rule stays, enforced on every
+# motor route piece (build_stowage_interface.py section 6).
+CloseRouteStretch = dict(X=None, Y=None, Gap=None, MaxNearLength=150.0, NearGap=42.0,
+                         Shield="beam and motor cables shielded; drains at the box end only, the beam drains to a PE "
+                                "terminal (USLKG 5) at the field rail's end by UL; never to 0V-S or the shield bar")
 
 # ------------------------------------------------------------------------------------- box lid rule
 # #276 and ADR-0015: during a lift-out the box rises 38 under the front middle member (underside z 335), which
@@ -404,7 +425,9 @@ OperatingRules = [
     "At a lift-out, the top panel comes off with the towers and the camera, the beam plugs are unplugged inside the box "
     "and the beam cables drawn out through UL; the motor connectors in P-ULM are unplugged and their box-side ends go "
     "back inside through ULM before the box slides (#276).",
-    "If M119 or a U home shows a false trigger on pins 57 or 58 (U's limit inputs), the stretch where the U motor "
+    "Revision C (#300): if M119 or a U or I home shows a false trigger on pins 15, 47, 57 or 58 (the beams), the I "
+    "motor cable's drop, 7.9 mm from the library beam band, is the first suspect; the fallback is a rigid tie rail at x "
+    "<= RigidX. Revision B: if M119 or a U home shows a false trigger on pins 57 or 58 (U's limit inputs), the stretch where the U motor "
     "cable runs beside the library beam cable is the first suspect (#276).",
     "Revision B, at a lift-out: unplug the motor connectors in P-ULM, stow the strip-side halves on the stow point at "
     "the park's -x side (StowPoint, x <= RigidX), push the box-side halves back through ULM (#282, control box lead).",
@@ -413,8 +436,8 @@ OperatingRules = [
     "the tie point in the C-side base post, never hanging free; nothing flexible stays past FlexX in the slide band "
     "(#282, control box lead).",
     "After any elevator stall or crash, inspect the worm wheel's teeth (both towers' KHK PG1-50R1), and replace the "
-    "wheel if a tooth shows a step or flank wear (owner decision 2026-11-28, Accept, inspect after stall: the S2 stall "
-    "is 1.26x the wheel's life rating, inside KHK's 200% starting-torque clause; #282).",
+    "wheel if a tooth shows a step or flank wear (owner decision 2026-11-28, Accept, inspect after stall; #282). With "
+    "the 30T drives of revision C (#300) the S2 stall is under the wheel's life rating itself, and the rule stays.",
 ]
 # The cartridge body's bore against the pad: the bore must be at least the pad's r 40 plus 0.5. The owner's fix
 # (2026-11-28) is a bore of r 41 (SleeveID 82), issue #281, after this interface merges; the pad stays at r 40.
@@ -548,6 +571,11 @@ Transit = dict(
 # build_mask_stowage.py's SpinCureSeconds 530 (spin + cure) is wrong for this purpose.
 TransitCost = dict(OldFace=354.0, ZAccel=100.0, ZFeed=50.0, MaxMovesPerLayer=31, MeanMovesPerLayer=10.9,
                    WindowSeconds=475.0)
+# Revision C (#300): layer time at 44 masks, from the 2026-11-28 v4 capacity study's simulation (docs/storage/v4-capacity/,
+# PR #305; rerun for #300): 200 random 32-layer devices, U at 10 mm/s and 50 mm/s^2 (under MaxTowerFeed), the "x column"
+# policy. Mean 176 s, p95 375 s, worst 480 s; 1 of 6200 layers over the 475 s window (by 5 s, which delays the next step
+# and fails nothing). At 32 masks: p95 280 s, worst 354 s
+LayerTime = dict(Masks=44, MeanS=176.0, P95S=374.8, MaxS=479.8, OverWindow="1 of 6200", UFeed=10.0, UAccel=50.0)
 # Lowest transit faces that pass, for information (generator section 5): 359.56 for the whole strip under this head
 # model (an armed mask under a seated ring over C's top, grown); 352.0 and 357.46 were the A to B and crossing values
 # under the earlier ring-face model.
@@ -575,20 +603,35 @@ LibColR = 80.0                           # riser center r 74 (LibRiserR), its 8 
 LibColXMax = 136.5                       # INTERFACE: between library stack zone A (x 134.0) and D's tube (x 138.0)
 CartColR = 58.5                          # tube r 58 (TubeBore 112 / 2 + TubeWall 2) + 0.5
 LowFloorTop = 97.0                       # both worm stages end at z 95.0 (Hz); 2 mm over them
+# Revision C (#300): the library pads go down to 118.123, so the pad arms (6.35 x 30 under the pad) reach z 75.4 and
+# the library column keep-ins start at LibColZ0, beside the worm stage (x 69..75.35, 1.65 off its housing) and over it;
+# the cage spiders (reference, L-E) sit at z 97..102, a ring r 45..65.5 gapped at each pad arm, on three 10 mm square
+# legs at r 55 (the revision B posts on the column axes stood where the pad arms now pass)
+LibColZ0 = 74.0
+LibSpider = dict(Z=(97.0, 102.0), R=(45.0, 65.5), GapDeg=25.0, LegR=55.0, LegW=10.0,
+                 LegDeg=dict(A=(120.0, 240.0, 330.0), B=(30.0, 120.0, 240.0)))
+
+
+def SpiderLegXY(key):
+    """Plan centres of a library column's three spider legs."""
+    cx, cy = Axes[key]
+    return [(cx + LibSpider["LegR"] * math.cos(math.radians(a)), cy + LibSpider["LegR"] * math.sin(math.radians(a)))
+            for a in LibSpider["LegDeg"][key]]
 # Revision B (#282): the shared belt towers (one loop per pair, ADR-0024). Library: a spine between A and B
 # (LibrarySpine). Cartridge: a hollow steel spine in the +x wedge between C and D (CartridgeSpine), its base under the
 # tubes (they start at z 140), and the turned worm stage under the tubes (CartridgeDrive). StorageTie: a 2 mm steel
 # bar on edge through the gap between C's and D's keep-ins (0.5 mm to each, 1.0 mm to each real tube at x 196), from an
 # arm of the library head plate to the cartridge spine. Every v1 loop, bracket, riser and shaft box is released.
-LibSpineY = (160.0, 222.0)               # between A's and B's column keep-ins; below z 30 only y 171..211 (U band <= 170,
-LibSpineFootY = (171.0, 211.0)           # library beam band >= 212)
+LibSpineY = (160.0, 222.0)               # between A's and B's column keep-ins; revision C: the whole band below z 30 too
+LibSpineFootY = (171.0, 211.0)           # revision B's band below z 30 (U band <= 170, beam band >= 212); not used in C
 LibSpineX = (46.0, 148.0)                # the corner (148, 180) is 0.14 off C's keep-in (r 58.5), the parts there keep
                                          # >= 1.1 (BiasBarA); above y 180 the box stops at x 137
 # CartSpine: next to C's riser (x >= 249.5) its +y edge is carriage C's plate (y 175.97) plus 1.0 (storage lead:
 # trim rather than an overlap with the riser); further -x it runs to y 183, where carriage C's web crosses to C's tube
 CartSpine = dict(X=(234.45, 253.5), Y=(125.0, 183.0), YRiser=177.0, Z=(96.0, 346.5), SaddleX0=235.75,
                  BaseY=(110.0, 197.0), BaseZ1=70.0, BaseX1Riser=249.5)
-CartDrive = dict(X=(194.75, 235.75), Y=(114.0, 211.0), Z1=LowFloorTop)
+CartDrive = dict(X=(194.75, 235.75), Y=(106.0, 202.0), Z1=LowFloorTop)   # revision C: housing y 107.15..201.45
+                                                                          # (B: 114..211, the wheel at y 153.69)
 TieKeep = dict(X=(138.0, 234.45), Y=(152.69, 154.69), Z=(300.0, 337.0))
 StowPoint = ("box", 156.0, 190.0, 395.0, 415.0, 0.0, 214.0)   # ASSUMED size: a post and hook, the stowed halves hang
 # Connector parks for the pigtails' mated connectors (#276; storage lead, 2026-11-28). The motor cables through ULM
@@ -624,15 +667,85 @@ CableParking = dict(
 # check along the whole cable path (#282 open item). The route crosses no sensor route; its near length and closest
 # approach are measured box-based in the checks (section 6). Pieces: (name, box, axis along which the cable runs: 0
 # x, 1 y, 2 z)
+# Revision C (#300; routes approved by the control box lead, recorded on #277): the I motor cable's drop comes 7.9 mm
+# from the library beam band (y 215), the tightest motor-to-sensor approach in the strip (rule CloseRouteMin 6): TIGHT.
+# Its bench step (the I motor at maximum feed and acceleration while M119 is polled; beams A, B, B1 and B2 must stay
+# stable) stays in the PR's Testing, with a rigid tie rail at x <= RigidX as the fallback.
+# Revision C (#300): the cartridge worm stage's wheel axis moves to y 144.15 for the 30T drive, so the motor's +y face
+# is at y 222.95 (revision B: 232.5). The cable drops just past the motor's +x side (x 240..244) instead of at the
+# box's edge, onto a tie base on the table, and the floor run is widened toward -x over its whole length (x 236..257.525;
+# revision B: 250..257.525), which holds the screw-down tie bases (CableTies) beside the cable. The floor run still
+# starts inside C's column, under C's tube (which starts at z 140), and the route cuts that column there.
 IMotorRoute = [
-    ("motor face run", ("box", 218.0, 253.5, 232.5, 237.0, 52.0, 94.0), 0),   # along the motor's +y face
-    ("drop", ("box", 250.0, 253.5, 232.5, 237.0, 0.0, 52.0), 2),              # the drop to the table
-    ("floor run", ("box", 250.0, 257.525, 237.0, 365.9, 0.0, 30.0), 1),       # the floor run to the ULM riser
+    ("motor face run", ("box", 218.0, 244.0, 222.95, 227.45, 52.0, 94.0), 0),  # along the motor's +y face
+    ("drop", ("box", 240.0, 244.0, 222.95, 227.45, 0.0, 52.0), 2),             # the drop to the table
+    ("floor run", ("box", 236.0, 257.525, 227.45, 365.9, 0.0, 30.0), 1),       # the floor run to the ULM riser
 ]
 # Revision B (control box lead, #277): both storage cable kinds are shielded, each shield drained at the box end only.
 # The 42 / 150 / 6 mm near-length rule (CloseRoutes, CloseRouteMin) is the control box lead's judgment, not a
 # standard; the bench step in #282's Testing (the I motor at its maximum feed and acceleration while M119 is polled)
 # is the real test, with a rigid tie rail at x <= RigidX as the fallback
+# ------------------------------------------------------------------------------------- cable paths and ties
+# Revision C (#300; control box lead's rule, #277: ties every RouteTieMax or less): every storage cable's centreline as a
+# polyline, from its anchor at the strip end (the motor body, a drilled exit, a beam) to its grommet in the box's left
+# wall (x = StripW - PanelT), with the tie points along it. A stretch inside a closed tube (the library beam cables
+# inside the library spine, from the head plate's hole to the foot's channel exit) is a conduit and needs no tie. The
+# generator checks the spacing along each path, the drops included (build_stowage_interface.py section 6), and that
+# every tie point sits on a modelled part (build_belt_elevator.py). Tie hardware (ASSUMED sizes, not chosen):
+#   TieBase: a screw-down nylon cable tie mount, 12 x 12 x 6 mm, one M3 screw into the table or the library base plate,
+#            for 4.8 mm ties; it stands inside its route keep-in and is in the storage BoM
+#   RiserTiePost: a 12 mm square 1018 steel post welded to an 8 mm steel foot plate, 2 x M4 into the table, inside the
+#            ULM riser at x 239..251 (x <= RigidX), with tie holes at z 15, 100 and 185; the motor connector park
+#            (P-ULM, z 215..245) sits over it
+TieBase = dict(W=12.0, L=12.0, H=6.0, Screw="M3")     # ASSUMED: rerun with the real part's size once it is chosen; a
+                                                       # check keeps every base 6 mm off the other kind's route
+RiserTiePost = dict(PostX=(239.0, 251.0), PostY=(387.0, 399.0), Top=200.0, FootY=(381.0, 405.0), FootT=8.0,
+                    BoltY=(384.0, 402.0), HoleZ=(15.0, 100.0, 185.0))
+_WallX = Frame["StripW"] - Frame["PanelT"]                                   # 263.525: the box's left panel
+# tie points: (name, (x, y, z) of the tie, support). Support "base" is a TieBase whose top is under the tie (its centre
+# at the point's x, y, on the table, or on the library base plate where z0 is given); anything else names a part of
+# build_belt_elevator.py that the tie wraps (the point is on that part's face)
+CableTies = dict(
+    U=[("U1", (182.0, 106.0, 6.0), "base"), ("U2", (105.0, 106.0, 6.0), "base"), ("U3", (17.0, 106.0, 6.0), "base"),
+       ("U4", (17.0, 196.0, 6.0), "base"), ("U5", (17.0, 286.0, 6.0), "base"), ("U6", (17.0, 376.0, 6.0), "base"),
+       ("U7", (17.0, 438.0, 6.0), "base"), ("U8", (100.0, 438.0, 6.0), "base"), ("U9", (180.0, 438.0, 6.0), "base"),
+       ("U10", (250.0, 438.0, 6.0), "base"), ("U11", (251.0, 393.2, 15.0), "RiserTiePost"),
+       ("U12", (251.0, 393.2, 100.0), "RiserTiePost"), ("U13", (251.0, 393.2, 185.0), "RiserTiePost")],
+    I=[("I1", (242.0, 234.0, 6.0), "base"), ("I2", (251.0, 300.0, 6.0), "base"), ("I3", (251.0, 360.0, 6.0), "base"),
+       ("I4", (251.0, 372.0, 6.0), "base"), ("I5", (251.0, 391.0, 15.0), "RiserTiePost"),
+       ("I6", (251.0, 391.0, 100.0), "RiserTiePost"), ("I7", (251.0, 391.0, 185.0), "RiserTiePost")],
+    BeamLib=[("L1", (110.0, 189.0, 12.35), "base"), ("L2", (160.0, 189.0, 6.0), "base"),
+             ("L3", (187.0, 199.0, 6.0), "base"), ("L4", (220.0, 209.0, 6.0), "base"),
+             ("L5", (250.0, 209.0, 6.0), "base"), ("L6", (248.5, 182.5, 45.0), "BasePostCD2"),
+             ("L7", (248.13, 188.26, 142.0), "TubeC")],
+    BeamCD=[("D1", (251.25, 150.0, 341.0), "IdlerHeadCD"), ("D2", (248.13, 188.26, 320.0), "TubeC"),
+            ("D3", (248.13, 188.26, 230.0), "TubeC")],
+)
+TieBaseOnPlate = {"L1": 6.35}           # bases on the library base plate (z0); every other base stands on the table
+TieSupportReach = 10.0                  # a tie on C's tube uses a clip with a standoff up to this (ASSUMED): C's riser
+                                        # runs 5.1 to 8.9 mm off the tube's surface at y 177..188 (the cables at x 251).
+# Clips on C's tube stand on its wall at -26 deg from C's axis (x 248.13, y 188.26), above the edge of the slot for C's
+# web (the slot spans about -51.2..-27.4 deg): 13.3 mm from the web's plane, 8.6 from the web; the generator checks
+# that no tie point on a tube lies in its slot
+TieTubeSlotMargin = 1.0                 # a tube tie point at least this outside the slot's edge
+CablePaths = dict(
+    U=dict(Entry="ULM", Anchor="the library worm motor's cable exit, south face",
+           Points=[(182.0, 114.85, 73.0), (182.0, 106.0, 73.0), (182.0, 106.0, 9.0), (17.0, 106.0, 9.0),
+                   (17.0, 438.0, 9.0), (253.75, 438.0, 9.0), (253.75, 393.2, 9.0), (253.75, 393.2, 184.3),
+                   (_WallX, 393.2, 184.3)], Conduit=[]),
+    I=dict(Entry="ULM", Anchor="the cartridge worm motor's cable exit, +y face",
+           Points=[(218.0, 225.2, 73.0), (242.0, 225.2, 73.0), (242.0, 225.2, 9.0), (242.0, 234.0, 9.0),
+                   (254.0, 234.0, 9.0), (254.0, 391.0, 9.0), (254.0, 391.0, 184.3), (_WallX, 391.0, 184.3)],
+           Conduit=[]),
+    BeamLib=dict(Entry="UL", Anchor="the library beams (A and B, not placed yet) at the head plate's hole",
+                 Points=[(72.0, 191.0, 336.85), (72.0, 191.0, 18.0), (91.0, 189.0, 15.0), (130.0, 189.0, 15.0),
+                         (135.0, 189.0, 9.0), (187.0, 189.0, 9.0), (187.0, 209.0, 9.0), (251.0, 209.0, 9.0),
+                         (251.0, 182.5, 9.0), (251.0, 182.5, 184.3), (_WallX, 185.2, 184.3)],
+                 Conduit=[(0, 2)]),      # points 0..2: inside the spine and its foot; C's riser cable at x 251
+    BeamCD=dict(Entry="UL", Anchor="D's beam (not placed yet) beside D's rim; C's beams join it in C's riser",
+                Points=[(251.25, 121.0, 343.75), (251.25, 182.5, 343.75), (251.0, 182.5, 343.75),
+                        (251.0, 182.5, 184.3), (_WallX, 185.2, 184.3)], Conduit=[]),
+)
 ShieldRule = ("motor and beam cables shielded; each shield drained at the box end only, never at the strip end "
               "(control box lead, #277)")
 CrossingRule = ("where a motor cable crosses a sensor route it crosses at about 90 deg (the two run along different "
@@ -646,14 +759,14 @@ KeepIns = [
          Adds=[pc_[1] for pc_ in IMotorRoute] + [
              # Revision B: the riser's part in the slide band stops at FlexX; the I motor cable runs on the floor
              # (IMotorRoute above)
-             # U motor cable: from the library worm motor's north face (y 157.15) down to a floor band north of the
-             # worm stage (housing y <= 160), under column A (whose keep-in starts at z 97), west to the strip's
-             # left edge; the band cuts C's column floor for x >= 157
-             ("box", 32.0, 189.0, 162.0, 170.0, 0.0, 30.0),
-             ("box", 175.0, 189.0, 157.5, 170.0, 30.0, LowFloorTop),     # between the housing (x <= 173) and the
-                                                                        # cartridge shaft (x >= 190)
-             # duct along the strip's left edge, clear of both spider posts (x >= 56)
-             ("box", 2.0, 32.0, 162.0, 419.0, 0.0, 30.0),
+             # U motor cable. Revision C (#300): from the library worm motor's south face (y 114.85) down to a floor
+             # band south of the worm stage (its 608 carrier starts at y 118), under column A and D's column (both
+             # keep-ins are cut here; D's tube starts at z 133.5 and its web at 96.5), west to the strip's left edge.
+             # Revision B ran the band at y 162..170, north of the stage, where the library carriages now sweep
+             ("box", 32.0, 189.0, 100.0, 112.0, 0.0, 30.0),
+             ("box", 175.0, 189.0, 100.0, 114.5, 30.0, LowFloorTop),     # the drop, 0.35 off the motor's south face
+             # duct along the strip's left edge, clear of the library spider legs (x >= 34)
+             ("box", 2.0, 32.0, 100.0, 419.0, 0.0, 30.0),
              # back channel on the table behind the library, east to the ULM riser
              ("box", 1.0, 257.525, 419.0, 457.7875, 0.0, 30.0),
              # riser up the box wall to ULM (y 393.2, z 184.3), joining the back channel; the parking volume is its top.
@@ -677,12 +790,18 @@ KeepIns = [
          Owner="storage lead in the strip; control box electronics lead at the wall (#276)",
          Status="drawn here from #276's rule (three beam cables through UL); route pending that lead's review",
          Adds=[
-             # Revision B (#282). Library beams: inside the library spine tube from its top to its foot, then out of a
-             # hole in its +y face into the band; the band y 212..222 is unchanged (42 mm north of the U motor band)
-             ("box", 76.0, 88.0, 205.1, 212.0, 6.35, 30.0),
-             ("box", 80.0, 257.525, 212.0, 222.0, 0.0, 30.0),
+             # Revision B (#282). Library beams: inside the library spine tube from its top to its foot.
+             # Revision C (#300): the library carriages now run down beside the spine to z 13, so the cables leave a
+             # channel in the foot through its +x face (x 91), between the two carriages' blocks, and run east on the
+             # base plate and then the table under the drive pulley (its flanges' lowest point is z 27.5), north of
+             # carriage A's bias block (y <= 179) and south of the pillow block (y >= 199); past the library motor they
+             # turn north and run east under the cartridge worm motor (z >= 51.85), north of its housing (y <= 201.45)
+             ("box", 91.0, 130.0, 181.5, 197.0, 6.35, 27.0),
+             ("box", 130.0, 194.5, 181.5, 197.0, 0.0, 27.0),
+             ("box", 180.0, 194.5, 197.0, 215.0, 0.0, 28.0),
+             ("box", 180.0, 250.0, 203.0, 215.0, 0.0, 28.0),
              # the band's east end to C's riser, under the slide band (top z 30, under FloorZ1 32.954)
-             ("box", 250.0, 257.525, 188.0, 212.0, 0.0, 30.0),
+             ("box", 250.0, 257.525, 188.0, 215.0, 0.0, 30.0),
              # beam plug stow: at a lift-out the library and C beam cables' terminal plugs (about 10 x 15) lie flat here,
              # tied to the tie point in the C-side base post, never hanging free (OperatingRules)
              ("box", 240.0, 257.525, 197.0, 212.0, 0.0, 30.0),
@@ -701,26 +820,32 @@ KeepIns = [
          ],
          Cuts=[]),
     dict(Name="LibraryTower", Owner="storage lead; part builder of the belt model migration",
-         Status="revision B: from build_belt_elevator.py v20261128-D (#282)",
+         Status="revision C: from build_belt_elevator.py v20261128-E (#300; revision B: v20261128-D, #282)",
          Adds=[
-             # columns A and B: cage, pad and pad arm, from the worm stages' top to the L-E ceiling
-             ("cylclip", _A[0], _A[1], LibColR, LowFloorTop, Faces["LibCeiling"], 1.0, LibColXMax),
-             ("cylclip", _B[0], _B[1], LibColR, LowFloorTop, Faces["LibCeiling"], 1.0, LibColXMax),
-             # spider posts to the table (L-E: 20 x 20)
-             ("box", _A[0] - 11.5, _A[0] + 11.5, _A[1] - 11.5, _A[1] + 11.5, 0.0, LowFloorTop),
-             ("box", _B[0] - 11.5, _B[0] + 11.5, _B[1] - 11.5, _B[1] + 11.5, 0.0, LowFloorTop),
+             # columns A and B: cage, pad and pad arm, from the pad arms' lowest (revision C: LibColZ0; B: the worm
+             # stages' top) to the L-E ceiling
+             ("cylclip", _A[0], _A[1], LibColR, LibColZ0, Faces["LibCeiling"], 1.0, LibColXMax),
+             ("cylclip", _B[0], _B[1], LibColR, LibColZ0, Faces["LibCeiling"], 1.0, LibColXMax),
+             # Revision C: the spider legs to the table (revision B: one 20 x 20 post on each column axis)
+         ] + [("box", lx - LibSpider["LegW"] / 2 - 1.0, lx + LibSpider["LegW"] / 2 + 1.0,
+               ly - LibSpider["LegW"] / 2 - 1.0, ly + LibSpider["LegW"] / 2 + 1.0, 0.0, LibColZ0)
+              for k_ in ("A", "B") for lx, ly in SpiderLegXY(k_)] + [
              # Revision B: LibrarySpine, between A and B (spine, fin, rails, carriages, loop, idler, head plate, shaft
-             # and its pillow block); its overlaps with A's and B's column keep-ins are inside the LibraryTower group
+             # and its pillow block); its overlaps with A's and B's column keep-ins are inside the LibraryTower group.
+             # Revision C: below z 30 it takes the carriages' whole sweep (x 46..148, y 160..222; B: y 171..211, the
+             # band between the U motor band and the library beam band)
              ("box", LibSpineX[0], LibSpineX[1], LibSpineY[0], 180.0, 30.0, Faces["LibCeiling"]),
              ("box", LibSpineX[0], 137.0, 180.0, LibSpineY[1], 30.0, Faces["LibCeiling"]),
-             ("box", LibSpineX[0], 137.0, LibSpineFootY[0], LibSpineFootY[1], 0.0, 30.0),
+             ("box", LibSpineX[0], LibSpineX[1], LibSpineY[0], 180.0, 0.0, 30.0),
+             ("box", LibSpineX[0], 137.0, 180.0, LibSpineY[1], 0.0, 30.0),
              # worm stage: housing, then motor (17HS08, x 153..194.5, z 51.85..94.15); revision B: the motor box ends at
              # x 194.75, where CartridgeDrive starts
              ("box", 75.0, 175.0, 113.0, 162.0, 0.0, LowFloorTop),
              ("box", 151.0, CartDrive["X"][0], 113.0, 159.0, 50.0, LowFloorTop),
              # Revision B: StorageTie (owned here; its +x end meets CartridgeSpine at x 234.45): the head plate's arm
              # (outside A's column keep-in), the bar, and its PE screw near the arm
-             ("box", 120.0, 138.0, 150.0, 160.0, 320.0, 331.0),
+             ("box", 120.0, 138.0, 150.0, 160.0, 320.0, Faces["LibCeiling"]),     # revision C: the head plate at
+                                                                                    # z 332.09..336.85 (B: to 331)
              ("box", TieKeep["X"][0], TieKeep["X"][1], TieKeep["Y"][0], TieKeep["Y"][1], TieKeep["Z"][0], TieKeep["Z"][1]),
              ("box", 138.0, 148.0, 146.0, 161.0, 312.0, 325.0),
          ],
@@ -731,14 +856,14 @@ KeepIns = [
     # mask in K, and a place onto K sets K's top to S0 - BarePitch first (PA + PB = K), so the rule holds for
     # every library move; tools/build_stowage_interface.py checks it against the belt model.
     dict(Name="LibraryPadRise", Group="LibraryTower", Owner="storage lead; part builder of the belt model migration",
-         Status="revision B: from build_belt_elevator.py v20261128-D (the pads up to the pad top)",
+         Status="revision C: from build_belt_elevator.py v20261128-E (the pads up to the pad top)",
          Adds=[("cylclip", _A[0], _A[1], LibColR, Faces["LibCeiling"], Faces["S0"], 1.0, LibColXMax),
                ("cylclip", _B[0], _B[1], LibColR, Faces["LibCeiling"], Faces["S0"], 1.0, LibColXMax)],
          Cuts=[],
          AllowHead=["HeadWorkOuter_A", "HeadWorkOuter_B"],
          Rule="pad K at or below S0 - BarePitch (%.3f) whenever the head is at K" % (Faces["S0"] - Item["BarePitch"])),
     dict(Name="CartridgeTower", Owner="storage lead; part builder of the belt model migration and D bin (#37)",
-         Status="revision B: from build_belt_elevator.py v20261128-D (#282)",
+         Status="revision C: from build_belt_elevator.py v20261128-E (#300; revision B: v20261128-D, #282)",
          Adds=[
              # columns C and D: tube, pad and the arm inside the tube; the tube supports stand inside these. Revision
              # B: cut at x = RigidX, the tubes' slide flats (#282)

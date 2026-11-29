@@ -567,8 +567,8 @@ def Main():
                tc["MaxMovesPerLayer"], perMove * tc["MeanMovesPerLayer"], tc["MeanMovesPerLayer"], tc["WindowSeconds"]))
     Line(txt + "  ok") if vpk <= tc["ZFeed"] else Fail(txt + " (not triangular)")
     tr = SI.Travel
-    Line("  travels (derived, so not checks): U %.3f = 32 bare pitches, I %.3f = 39 cartridge pitches, D pad %.3f..%.3f"
-         % (tr["U"], tr["I"], tr["DPadMin"], tr["DPadMax"]))
+    Line("  travels (derived, so not checks): U %.3f = %d bare pitches, I %.3f = %d cartridge pitches, D pad %.3f..%.3f"
+         % (tr["U"], SI.Counts["LibMax"], tr["I"], SI.Counts["CartMax"] - 1, tr["DPadMin"], tr["DPadMax"]))
     checks = [
         ("D holds %d >= %d layers" % (tr["DCapacity"], SI.Counts["DeviceLayers"]),
          tr["DCapacity"] >= SI.Counts["DeviceLayers"]),
@@ -580,9 +580,14 @@ def Main():
     ]
     for txt, ok in checks:
         Line("  " + txt + "  ok") if ok else Fail("  " + txt)
-    Line("  steps: %.3f per mm (60T GT2 on a 50:1 worm, %d steps per motor turn ASSUMED); one mask %.1f, one cartridge "
-         "%.1f steps" % (SI.StepsPerMm, SI.StepsPerMotorRev, SI.AxisMap["U"]["OnePickSteps"],
-                         SI.AxisMap["I"]["OnePickSteps"]))
+    Line("  steps: %.3f per mm (%dT GT2 on a 50:1 worm, %d steps per motor turn ASSUMED); one mask %.1f, one cartridge "
+         "%.1f steps; U and I capped at %.0f mm/s (a firmware item, #300)" % (
+             SI.StepsPerMm, SI.DriveTeeth, SI.StepsPerMotorRev, SI.AxisMap["U"]["OnePickSteps"],
+             SI.AxisMap["I"]["OnePickSteps"], SI.MaxTowerFeed))
+    lt = SI.LayerTime
+    Line("  layer time at %d masks (the v4 capacity study's simulation, U at %.0f mm/s): mean %.0f s, p95 %.0f s, worst %.0f s "
+         "against the %.0f s window; %s layers over it (information)" % (lt["Masks"], lt["UFeed"], lt["MeanS"], lt["P95S"],
+                                                                         lt["MaxS"], tc["WindowSeconds"], lt["OverWindow"]))
     # the pad (r 40, ungrown) against every surface under it, at every pose, in both ring states
     Line("  pad bottom against what lies under it (within r 40; gap > 0 clear, < 0 the pad presses that far):")
     maskNames = ("Mask", "MaskBall1", "MaskBall2", "MaskBall3", "EarMagnet1", "EarMagnet2", "EarMagnet3", "LabelTag")
@@ -715,7 +720,8 @@ def Main():
     cs = SI.CloseRouteStretch
     # the length of the U motor cable's path (its route's centerline: along the band, then up the drop to the motor)
     # that runs within NearGap of the sensor route's keep-in, sampled every mm
-    poly = [(32.0, 166.0, 15.0), (182.0, 166.0, 15.0), (182.0, 163.75, 15.0), (182.0, 163.75, 97.0)]
+    # revision C (#300): the U motor cable's whole path (SI.CablePaths), motor to ULM
+    poly = SI.CablePaths["U"]["Points"]
     near = 0.0
     for (ax, ay, az), (bx, by, bz) in zip(poly[:-1], poly[1:]):
         seg = math.dist((ax, ay, az), (bx, by, bz))
@@ -725,18 +731,19 @@ def Main():
             pt = Part.Vertex(V(ax + (bx - ax) * f0, ay + (by - ay) * f0, az + (bz - az) * f0))
             if pt.distToShape(keep["SensorCableRoute"])[0] < cs["NearGap"]:
                 near += seg / n_
-    txt = ("  motor route to sensor route: %.1f mm apart at the closest (accepted by "
-           "#276: %s); the U motor cable's path runs within %.0f mm of the sensor route for %.0f mm (limit %.0f)" % (
-               sep, cs["Shield"], cs["NearGap"], near, cs["MaxNearLength"]))
+    txt = ("  motor route to sensor route: %.1f mm apart at the closest (rule: at least %.0f; %s); the U motor cable's path "
+           "runs within %.0f mm of the sensor route for %.0f mm (limit %.0f)" % (
+               sep, SI.CloseRouteMin, cs["Shield"], cs["NearGap"], near, cs["MaxNearLength"]))
     Line(txt + "  ok") if near < cs["MaxNearLength"] else Warn(txt + ": OVER THE LIMIT, reported to the storage lead")
     # the routes cut the cartridge keep-in, so check them here against C's and D's columns, uncut, where the tubes stand
     for key in ("C", "D"):
         cx, cy = SI.Axes[key]
         # revision B: each column at its own keep-in top (C to its rim + 1.5, D to its landing top + 0.5)
-        col = Cyl(cx, cy, SI.CartColR, 140.0, SI.Faces["CRim"] + 1.5 if key == "C" else SI.Faces["DLandTop"] + 0.5)
+        tz0 = {"C": 140.0, "D": 133.5}[key]          # revision C (#300): D's tube starts at z 133.5
+        col = Cyl(cx, cy, SI.CartColR, tz0, SI.Faces["CRim"] + 1.5 if key == "C" else SI.Faces["DLandTop"] + 0.5)
         for rn in ("MotorCableRoute", "SensorCableRoute"):
             v, g_ = Shared(keep[rn], col), Gap(keep[rn], col)
-            txt = "  %s against %s's column (r %.1f, z 140 up, uncut): gap %.2f" % (rn, key, SI.CartColR, g_)
+            txt = "  %s against %s's column (r %.1f, z %.1f up, uncut): gap %.2f" % (rn, key, SI.CartColR, tz0, g_)
             Line(txt + "  ok") if v <= Tol and g_ >= 1.0 - 1e-6 else Fail(txt + ("  OVERLAP %.1f mm^3" % v if v > Tol else
                                                                               "  UNDER 1 MM"))
     ul = SI.CableEntries["UL"]
@@ -787,8 +794,7 @@ def Main():
         Line("  allowed inside the %s group only: %s" % (grp_, what_))
     # revision B: the I motor cable's path (IMotorRoute: along the motor's +y face at the motor axis, down to the table,
     # north on the table to the ULM riser, up to ULM) against every sensor route piece
-    ipoly = [(218.0, 234.75, 73.0), (251.75, 234.75, 73.0), (251.75, 234.75, 15.0), (251.75, 365.9, 15.0),
-             (251.75, 393.2, 184.3)]
+    ipoly = SI.CablePaths["I"]["Points"]          # revision C (#300): from SI.CablePaths
     inear, imin = 0.0, 1e9
     for (ax, ay, az), (bx, by, bz) in zip(ipoly[:-1], ipoly[1:]):
         seg = math.dist((ax, ay, az), (bx, by, bz))
@@ -864,9 +870,64 @@ def Main():
         fl_[6], SI.SlideBand["FloorZ1"], fl_[2], SI.Frame["BoxLeft"] - SI.BoxSlideClear)
     Line(txt + "  ok") if (fl_[6] <= SI.SlideBand["FloorZ1"] and
                            fl_[2] <= SI.Frame["BoxLeft"] - SI.BoxSlideClear + 1e-6) else Fail(txt)
-    Line("  the I motor floor run, %.0f mm long: first tie on the worm stage housing, floor tie mounts from y 270 at "
-         "most %.0f apart, none in the %.1f mm stretch beside C (control box lead, #277); the tie bases are not modelled "
-         "yet (open item, v4)" % (fl_[4] - fl_[3], SI.RouteTieMax, fl_[2] - fl_[1]))
+    # revision C (#300): the tie spacing along every cable path (SI.CablePaths, SI.CableTies), the drops included: each
+    # tie is projected onto its path (it must lie within TieOffPath of it), and the free length between neighbouring
+    # ties, and from each end (the anchor at the strip end, the grommet at the box) to the nearest tie, must be at most
+    # RouteTieMax. A stretch inside a closed tube (Conduit) counts as held. build_belt_elevator.py checks that every tie
+    # point sits on a modelled support
+    TieOffPath = 8.0
+    for pn_, path_ in SI.CablePaths.items():
+        pts_ = path_["Points"]
+        cum_ = [0.0]
+        for a_, b_ in zip(pts_[:-1], pts_[1:]):
+            cum_.append(cum_[-1] + math.dist(a_, b_))
+        total_ = cum_[-1]
+
+        def Project(p_):
+            best_ = (1e9, 0.0)
+            for i_, (a_, b_) in enumerate(zip(pts_[:-1], pts_[1:])):
+                ab_ = [b_[k_] - a_[k_] for k_ in range(3)]
+                l2_ = sum(v_ * v_ for v_ in ab_)
+                t_ = 0.0 if l2_ == 0 else max(0.0, min(1.0, sum((p_[k_] - a_[k_]) * ab_[k_] for k_ in range(3)) / l2_))
+                q_ = [a_[k_] + t_ * ab_[k_] for k_ in range(3)]
+                d_ = math.dist(p_, q_)
+                if d_ < best_[0]:
+                    best_ = (d_, cum_[i_] + t_ * math.sqrt(l2_))
+            return best_
+
+        held_ = [(cum_[i_], cum_[j_]) for i_, j_ in path_["Conduit"]]
+        marks_ = [(0.0, "anchor"), (total_, "grommet " + path_["Entry"])]
+        off_ = []
+        for tn_, tp_, sup_ in SI.CableTies[pn_]:
+            d_, s_ = Project(tp_)
+            marks_.append((s_, tn_))
+            if d_ > TieOffPath:
+                off_.append("%s %.1f off the path" % (tn_, d_))
+        for a_, b_ in held_:
+            marks_ += [(a_, "conduit start"), (b_, "conduit end")]
+        marks_.sort()
+        gaps_ = []
+        for (sa_, na_), (sb_, nb_) in zip(marks_[:-1], marks_[1:]):
+            if any(a_ - 1e-6 <= sa_ and sb_ <= b_ + 1e-6 for a_, b_ in held_):
+                continue
+            gaps_.append((sb_ - sa_, na_, nb_))
+        gmax_ = max(gaps_)
+        txt = ("  ties along the %s cable (%s to %s, %.0f mm%s): %d ties, largest free length %.1f mm (%s to %s), limit "
+               "%.0f" % (pn_, path_["Anchor"], path_["Entry"], total_,
+                         "; %.0f mm in a conduit" % sum(b_ - a_ for a_, b_ in held_) if held_ else "",
+                         len(SI.CableTies[pn_]), gmax_[0], gmax_[1], gmax_[2], SI.RouteTieMax))
+        if off_:
+            Fail(txt + "; ties off the path: " + ", ".join(off_))
+        elif gmax_[0] <= SI.RouteTieMax + 1e-6:
+            Line(txt + "  ok")
+        else:
+            Fail(txt)
+    Line("  tie hardware: %d screw-down tie bases (%.0f x %.0f x %.0f, %s, ASSUMED) and the riser tie post (x %.0f..%.0f, "
+         "y %.0f..%.0f, to z %.0f), in the storage BoM; the I motor floor run, %.0f mm long, is %.1f wide (revision B: 7.5)"
+         % (sum(1 for v_ in SI.CableTies.values() for t_ in v_ if t_[2] == "base"), SI.TieBase["W"], SI.TieBase["L"],
+            SI.TieBase["H"], SI.TieBase["Screw"], SI.RiserTiePost["PostX"][0], SI.RiserTiePost["PostX"][1],
+            SI.RiserTiePost["PostY"][0], SI.RiserTiePost["PostY"][1], SI.RiserTiePost["Top"], fl_[4] - fl_[3],
+            fl_[2] - fl_[1]))
     # crossings (control box lead, #277): wherever a motor route piece shares a point with a sensor route piece, the
     # two must run along different horizontal axes (a crossing at about 90 deg) and the motor piece must not run along
     # the sensor piece; a sensor piece runs along its longest side
@@ -888,6 +949,49 @@ def Main():
     txt = "  motor routes crossing sensor routes: %s; %s" % (
         "; ".join(crossings) if crossings else "none (the pieces' nearest approach %.1f mm)" % gapMS, SI.CrossingRule)
     Line(txt + "  ok") if not bad_ else Fail(txt + "  NOT A 90 DEG CROSSING: " + "; ".join(bad_))
+    # revision C (#300, control box lead): every place where a motor route piece and a sensor route piece overlap in
+    # plan, whatever their heights (one passing under the other), listed with the angle between their runs: 90 deg when
+    # they run along different axes (a vertical drop over a floor band counts as 90), 0 when along the same axis (fails)
+    pc_, pbad_ = [], []
+    for mn_, mp_, ma_ in allM:
+        for sp_ in sPieces:
+            ox_ = min(mp_[2], sp_[2]) - max(mp_[1], sp_[1])
+            oy_ = min(mp_[4], sp_[4]) - max(mp_[3], sp_[3])
+            if ox_ <= 1e-6 or oy_ <= 1e-6:
+                continue
+            ext_ = [sp_[2] - sp_[1], sp_[4] - sp_[3], sp_[6] - sp_[5]]
+            sa_ = ext_.index(max(ext_))
+            ang_ = 0 if ma_ == sa_ else 90
+            pc_.append("%s (along %s, z %.0f..%.0f) over or under the sensor piece %s (along %s): %d deg" % (
+                mn_, "xyz"[ma_], mp_[5], mp_[6], BBText(Box(*sp_[1:7]).BoundBox), "xyz"[sa_], ang_))
+            if ang_ == 0:
+                pbad_.append(pc_[-1])
+    txt = ("  motor and sensor routes overlapping in plan (one passing over the other), with the angle between their runs:"
+           " %s" % ("; ".join(pc_) if pc_ else "none: no motor route piece passes over or under a sensor route piece, the "
+                    "library beam band's jog (x 180..194.5) and its run under the cartridge worm motor included (the motor "
+                    "is a tower part, z >= 51.85, not a route)"))
+    Line(txt + "  ok") if not pbad_ else Fail(txt + "  PARALLEL: " + "; ".join(pbad_))
+    # revision C (#300, control box lead): a tie base (SI.TieBase, its size one named value, ASSUMED until the part is
+    # chosen) with its 5 mm cable on top must keep a motor cable CloseRouteMin from every sensor route and a sensor cable
+    # CloseRouteMin from every motor route; rerun with the real part's size once it is chosen
+    tb_ = SI.TieBase
+    tworst_, tfail_ = (1e9, ""), []
+    for pn_, ties_ in SI.CableTies.items():
+        other_ = keep["SensorCableRoute"] if pn_ in ("U", "I") else keep["MotorCableRoute"]
+        for tn_, (tx_, ty_, tz_), sup_ in ties_:
+            if sup_ != "base":
+                continue
+            z0_ = SI.TieBaseOnPlate.get(tn_, 0.0)
+            b_ = Box(tx_ - tb_["W"] / 2, tx_ + tb_["W"] / 2, ty_ - tb_["L"] / 2, ty_ + tb_["L"] / 2, z0_,
+                     z0_ + tb_["H"] + 5.0)
+            d_ = b_.distToShape(other_)[0]
+            if d_ < tworst_[0]:
+                tworst_ = (d_, "%s %s" % (pn_, tn_))
+            if d_ < SI.CloseRouteMin - 1e-6:
+                tfail_.append("%s %s %.1f" % (pn_, tn_, d_))
+    txt = ("  tie bases (%.0f x %.0f x %.0f, ASSUMED) with a 5 mm cable on top, to the other kind's route: nearest %.1f mm (%s), "
+           "rule at least %.0f" % (tb_["W"], tb_["L"], tb_["H"], tworst_[0], tworst_[1], SI.CloseRouteMin))
+    Line(txt + "  ok") if not tfail_ else Fail(txt + "  UNDER: " + ", ".join(tfail_))
     Line("  shields: " + SI.ShieldRule)
     # the box's slide path: every strip keep-in at least BoxSlideClear inside the left panel's screw-head line
     line = SI.Frame["BoxLeft"] - SI.BoxSlideClear
@@ -1104,10 +1208,14 @@ def Main():
         "S3: coupled columns put every pick and place at LibFace (ADR-0024)")
     Row("mask_stowage", "library: highest pick face", d["LibFullPick"], SI.Faces["LibFace"], "as above")
     Row("mask_stowage", "library stand top (bottom mask)", L["LibStandTop"], SI.Travel["LibPadMin"],
-        "S3: pad A/B travel 179.73..344.0")
+        "S3: pad A/B travel %.2f..%.1f" % (SI.Travel["LibPadMin"], SI.Travel["LibPadMax"]))
+    Row("mask_stowage", "library capacity", L["LibMax"], SI.Counts["LibMax"],
+        "revision C (#300): the coupled library holds 44; build_mask_stowage.py's #233 piles keep 32, and its search "
+        "simulation runs with them (the 44-mask layer time is SI.LayerTime)")
     Row("mask_stowage", "C pick face", L["ColPick"], SI.Faces["CPick"], "")
     Row("mask_stowage", "C tube rim", d["ColRim"], SI.Faces["CRim"], "")
-    Row("mask_stowage", "C capacity", L["ColCap"], SI.Counts["CartMax"], "")
+    Row("mask_stowage", "C capacity", L["ColCap"], SI.Counts["CartMax"],
+        "revision C (#300): the coupled cartridge tower holds 42; build_mask_stowage.py's #233 column keeps its 40")
     Row("mask_stowage", "C elevator: I-axis lead screw, rods at y +95, screw top", L["ColPick"] + L["RodTopAbovePick"],
         SI.StorageCeiling, "K1 belt drive (#272); nothing in the strip above StorageCeiling")
     Row("mask_stowage", "D rim (fixed bin)", L["SpentRim"], SI.Faces["DLandTop"],
@@ -1141,8 +1249,11 @@ def Main():
     Row("belt_elevator", "C pad max", g["CPMax"], SI.Travel["CPadMax"], "")
     Row("belt_elevator", "D pad min", g["CartK"] - g["CPMax"], SI.Travel["DPadMin"], "")
     Row("belt_elevator", "tube bore r - plate r", P["TubeBore"] / 2 - SI.Item["PlateR"], 1.5, "")
-    Row("belt_elevator", "cartridges in C", P["NCart"], SI.Counts["CartMax"], "")
-    Row("belt_elevator", "masks in the library", P["NLib"], SI.Counts["LibMax"], "")
+    # revision C (review): the counts come from the belt model's own travels, not from P (which reads SI.Counts)
+    Row("belt_elevator", "cartridges in C, from its pad travel", int(round((g["CPMax"] - g["CPMin"]) / g["CartP"])) + 1,
+        SI.Counts["CartMax"], "")
+    Row("belt_elevator", "masks in the library, from its pad travel", int(round((g["LibPMax"] - g["LibPMin"]) / g["LibP"])),
+        SI.Counts["LibMax"], "")
     cage = [it for it in refs if it.Name == "CageRingA"][0].Shape.BoundBox
     Row("belt_elevator", "cage top ring (reference) x min", cage.XMin, SI.Frame["StripUseX"][0],
         "BELT MODEL MUST CHANGE: the top ring as three segments inside r 66 (S3 brief), which also removes this "
