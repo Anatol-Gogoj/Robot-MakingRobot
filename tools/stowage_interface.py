@@ -279,6 +279,7 @@ Pigtail = dict(Length=300.0, MotorConnector="GX16-4",
                BeamPlug=(10.0, 15.0))                  # about, control box lead (#276)
 # Only UL and ULM may open into the strip (control box lead, #276); any other grommet on the box's left wall fails.
 StripEntries = ("UL", "ULM")
+CloseRouteMin = 6.0                      # revision B (#277): a motor route never comes closer than this to a sensor route
 MinRouteSeparation = 50.0                # #276: motor and sensor routes at least 50 mm apart where possible
 # Beside the library worm stage the U motor band (y 162..170) runs 6 mm from beam A's drop (x 80..96, from y 176), the
 # only part of the sensor route near it since the library beam band moved to y 212..222 (storage lead, 2026-11-28).

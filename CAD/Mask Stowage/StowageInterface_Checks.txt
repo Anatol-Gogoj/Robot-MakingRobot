@@ -198,7 +198,8 @@ Storage towers interface v20261128-B: checks (tools/build_stowage_interface.py f
   allowed inside the LibraryTower group only: LibrarySpine and the StorageTie with columns A and B
   allowed inside the CartridgeTower group only: CartridgeSpine, its saddle and base, and CartridgeDrive with columns C and D
   the I motor cable's centreline path runs within 42 mm of the sensor route for 0 mm (limit 150); nearest 44.8 mm  ok
-  the I motor route box (MotorCableRoute, x 250.0..256.5, z 52..94, from the motor's face at y 234.5 to y 366), worst position in the box: within 42 mm of the sensor route for 24 mm (limit 150); nearest 25.3 mm at y 234, to the sensor route piece at x 190.00..257.52 y 177.00..222.00 z 0.00..154.00  ok
+  the I motor route box (MotorCableRoute, x 250.0..256.5, z 52..94, from the motor's face at y 234.5 to y 366), worst position in the box: within 42 mm of the sensor route for 24 mm (limit 150); nearest 25.3 mm at y 234, to the sensor route piece at x 190.00..257.52 y 177.00..222.00 z 0.00..154.00; nowhere closer than 6 mm  ok
+  the U motor route's boxes (drop, band, duct, back channel, ULM riser), worst position in each: within 42 mm of the sensor route for 60 mm (limit 150); nearest 35.1 mm (band at x 75); nowhere closer than 6 mm  ok
   box slide path: every strip keep-in ends by x 257.525 (screw-head line 258.525 less 1.0); the largest is SensorCableRoute at 257.525  ok
   UL on the box's upper left wall opens into the strip at y 160.2..210.2, z 159.3..209.3: allowed  ok
   ULM on the box's upper left wall opens into the strip at y 368.2..418.2, z 159.3..209.3: allowed  ok

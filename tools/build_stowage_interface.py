@@ -821,7 +821,42 @@ def Main():
            "%.0f), worst position in the box: within %.0f mm of the sensor route for %.0f mm (limit %.0f); nearest %.1f mm "
            "at y %.0f, to the sensor route piece at %s" % (ibox[1], ibox[2], ibox[5], ibox[6], ibox[4], cs["NearGap"], bnear,
                                                          cs["MaxNearLength"], bmin, bwhere, BBText(near_.BoundBox)))
-    Line(txt + "  ok") if bnear < cs["MaxNearLength"] else Fail(txt)
+    # the control box lead's rule (#277): near length under MaxNearLength and nowhere closer than CloseRouteMin
+    txt += "; nowhere closer than %.0f mm" % SI.CloseRouteMin
+    Line(txt + "  ok") if bnear < cs["MaxNearLength"] and bmin >= SI.CloseRouteMin else Fail(txt)
+    # the U motor cable, box-based the same way (the method the control box lead applies; the centreline figure above
+    # is information): its route's pieces in order, each sliced every 1 mm along the cable's direction
+    mAdds = [p_ for p_ in SI.KeepIns if p_["Name"] == "MotorCableRoute"][0]["Adds"]
+
+    def NearAlong(prim, axis):
+        """1 mm slices of a box primitive along axis (0 x, 1 y, 2 z): (near length, nearest gap, where)."""
+        lo_, hi_ = prim[1 + 2 * axis], prim[2 + 2 * axis]
+        n_, m_, w_ = 0.0, 1e9, None
+        v_ = lo_
+        while v_ < hi_ - 1e-6:
+            c_ = list(prim[1:7])
+            c_[2 * axis], c_[2 * axis + 1] = v_, min(v_ + 1.0, hi_)
+            d_ = Box(*c_).distToShape(keep["SensorCableRoute"])[0]
+            if d_ < m_:
+                m_, w_ = d_, v_
+            if d_ < cs["NearGap"]:
+                n_ += c_[2 * axis + 1] - v_
+            v_ += 1.0
+        return n_, m_, w_
+
+    # drop (z), band (x), left-edge duct (y), back channel (x), ULM riser below and above FloorZ1 (z)
+    uPieces = [("drop", mAdds[2], 2), ("band", mAdds[1], 0), ("duct", mAdds[3], 1), ("back channel", mAdds[4], 0),
+               ("ULM riser", mAdds[5], 2), ("ULM riser", mAdds[6], 2)]
+    unear, umin, uwhat = 0.0, 1e9, ""
+    for nm_, prim_, ax_ in uPieces:
+        n_, m_, w_ = NearAlong(prim_, ax_)
+        unear += n_
+        if m_ < umin:
+            umin, uwhat = m_, "%s at %s %.0f" % (nm_, "xyz"[ax_], w_)
+    txt = ("  the U motor route's boxes (drop, band, duct, back channel, ULM riser), worst position in each: within %.0f mm "
+           "of the sensor route for %.0f mm (limit %.0f); nearest %.1f mm (%s); nowhere closer than %.0f mm" % (
+               cs["NearGap"], unear, cs["MaxNearLength"], umin, uwhat, SI.CloseRouteMin))
+    Line(txt + "  ok") if unear < cs["MaxNearLength"] and umin >= SI.CloseRouteMin else Fail(txt)
     # the box's slide path: every strip keep-in at least BoxSlideClear inside the left panel's screw-head line
     line = SI.Frame["BoxLeft"] - SI.BoxSlideClear
     worst = max((solid[n].BoundBox.XMax, n) for n in names if n not in onLid)

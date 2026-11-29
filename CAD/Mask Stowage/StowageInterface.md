@@ -40,7 +40,7 @@ allow.
 | Slide band | every strip keep-in at x <= 257.525 (`BoxSlideClear`) | inside z 37.954..325.529 (`SlideBand`): rigid parts at x <= 253.5, routes and clipped cables at x <= 256.5 (`RouteRule`); `BoxSlideClear` holds elsewhere |
 | Edge trim | none | `EdgeTrim` 1.5 mm (ASSUMED) at every hole and tube end a cable passes |
 | Bonding | none | `PeRule`: the cartridge spine, the StorageTie and the library spine each get a PE home-run lead (ADR-0009) |
-| Close-route stretch | beam A's drop 6 mm from the U band; 98 mm within 42 mm | the library spine's exit 35.1 mm from the U band; the U motor cable 42 mm within 42 mm (limit 150); the I motor cable 0 mm on its centreline (nearest 44.8) and 24 mm at the worst position in its route box (nearest 25.3, to the library band), limit 150; the routes' closest approach 26.6 mm (the I motor route box to the library band) |
+| Close-route stretch | beam A's drop 6 mm from the U band; 98 mm within 42 mm | the library spine's exit 35.1 mm from the U band; the U motor cable 60 mm within 42 mm at the worst position in its route boxes (nearest 35.1; 42 mm on its centreline), limit 150, never closer than 6; the I motor cable 0 mm on its centreline (nearest 44.8) and 24 mm at the worst position in its route box (nearest 25.3, to the library band), limit 150; the routes' closest approach 26.6 mm (the I motor route box to the library band) |
 | Operating rules | | two added: the motor connectors' stow at a lift-out, and the beam cables' plugs tied flat in the beam plug stow |
 | Cut-order overlaps | | listed in `AllowedInGroupOverlaps` and its comment: in-group overlaps (spines, bases, drive with the columns) and the library worm motor box inside D's column circle below D's tube, which `LibraryTower` takes from `CartridgeTower`; a tower part stays outside every cut volume |
 
@@ -429,7 +429,7 @@ to 96, from y 176), and at least 42 mm apart elsewhere. Revision B takes beam A'
 inside the library spine tube. The routes' closest approach is now 26.6 mm, the I motor route to the library band (dy
 15, dz 22). The I motor cable's centreline stays 44.8 mm or more from every sensor route; taken anywhere in its route box
 (and in the same section from the motor's face), it comes within 42 mm of the library band for 24 mm, under the 150 mm
-limit (checks section 6). #276 asks for 50 where possible. Beside the library worm stage it is not
+limit, and no closer than 25.3 mm, over the 6 mm minimum (`CloseRouteMin`, control box lead, #277; checks section 6). #276 asks for 50 where possible. Beside the library worm stage it is not
 possible:
 
 - the U motor sits about 30 mm in y from UL's hole line;
@@ -447,7 +447,7 @@ The control box lead accepted the stretch (#276), on these conditions:
 - No 90 deg crossing.
 - The stretch where the routes are under 42 mm apart is under 150 mm long.
 
-The generator measures that stretch along the U motor cable's path. It is 42 mm in revision B (98 mm before),
+The generator measures that stretch along the U motor cable's path. It is 42 mm in revision B on the cable's centreline (98 mm before), and 60 mm with the cable anywhere in its route's boxes (nearest 35.1 mm), the method the control box lead applies;
 under the limit: the U motor band beside the library spine's foot exit. The beam cable's shield runs over the exit and the
 band beside it.
 
