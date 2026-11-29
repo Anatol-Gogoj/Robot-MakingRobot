@@ -785,9 +785,10 @@ def Main():
     Line("  route rule in the slide band: " + SI.RouteRule)
     for grp_, what_ in SI.AllowedInGroupOverlaps.items():
         Line("  allowed inside the %s group only: %s" % (grp_, what_))
-    # revision B: the I motor cable's path (motor's +y face at the motor axis, along x to its route, along y to the ULM
-    # riser, up to ULM) against every sensor route piece
-    ipoly = [(218.0, 234.5, 73.0), (253.25, 234.5, 73.0), (253.25, 366.0, 73.0), (253.25, 393.2, 184.3)]
+    # revision B: the I motor cable's path (IMotorRoute: along the motor's +y face at the motor axis, down to the table,
+    # north on the table to the ULM riser, up to ULM) against every sensor route piece
+    ipoly = [(218.0, 234.75, 73.0), (251.75, 234.75, 73.0), (251.75, 234.75, 15.0), (251.75, 365.9, 15.0),
+             (251.75, 393.2, 184.3)]
     inear, imin = 0.0, 1e9
     for (ax, ay, az), (bx, by, bz) in zip(ipoly[:-1], ipoly[1:]):
         seg = math.dist((ax, ay, az), (bx, by, bz))
@@ -802,28 +803,6 @@ def Main():
     txt = ("  the I motor cable's centreline path runs within %.0f mm of the sensor route for %.0f mm (limit %.0f); nearest "
            "%.1f mm" % (cs["NearGap"], inear, cs["MaxNearLength"], imin))
     Line(txt + "  ok") if inear < cs["MaxNearLength"] else Fail(txt)
-    # the same, box-based: the cable may lie anywhere in its route's box (MotorCableRoute's I motor piece, x 250..256.5,
-    # y 237..366, z 52..94) and, from the motor's +y face (y 234.5) to that box, anywhere in the same cross-section; each
-    # 1 mm slice of that cross-section counts as near if any point of it is within NearGap of SensorCableRoute
-    ibox = [p_ for p_ in SI.KeepIns if p_["Name"] == "MotorCableRoute"][0]["Adds"][0]
-    bnear, bmin, bwhere = 0.0, 1e9, None
-    y_ = 234.5
-    while y_ < ibox[4] - 1e-6:
-        sl_ = Box(ibox[1], ibox[2], y_, y_ + 1.0, ibox[5], ibox[6])
-        d_ = sl_.distToShape(keep["SensorCableRoute"])[0]
-        if d_ < bmin:
-            bmin, bwhere = d_, y_
-        if d_ < cs["NearGap"]:
-            bnear += 1.0
-        y_ += 1.0
-    near_ = keep["SensorCableRoute"].common(Box(ibox[1] - 60, ibox[2] + 60, bwhere - 60, bwhere + 60, 0, ibox[6] + 60))
-    txt = ("  the I motor route box (MotorCableRoute, x %.1f..%.1f, z %.0f..%.0f, from the motor's face at y 234.5 to y "
-           "%.0f), worst position in the box: within %.0f mm of the sensor route for %.0f mm (limit %.0f); nearest %.1f mm "
-           "at y %.0f, to the sensor route piece at %s" % (ibox[1], ibox[2], ibox[5], ibox[6], ibox[4], cs["NearGap"], bnear,
-                                                         cs["MaxNearLength"], bmin, bwhere, BBText(near_.BoundBox)))
-    # the control box lead's rule (#277): near length under MaxNearLength and nowhere closer than CloseRouteMin
-    txt += "; nowhere closer than %.0f mm" % SI.CloseRouteMin
-    Line(txt + "  ok") if bnear < cs["MaxNearLength"] and bmin >= SI.CloseRouteMin else Fail(txt)
     # the U motor cable, box-based the same way (the method the control box lead applies; the centreline figure above
     # is information): its route's pieces in order, each sliced every 1 mm along the cable's direction
     mAdds = [p_ for p_ in SI.KeepIns if p_["Name"] == "MotorCableRoute"][0]["Adds"]
@@ -844,9 +823,13 @@ def Main():
             v_ += 1.0
         return n_, m_, w_
 
-    # drop (z), band (x), left-edge duct (y), back channel (x), ULM riser below and above FloorZ1 (z)
-    uPieces = [("drop", mAdds[2], 2), ("band", mAdds[1], 0), ("duct", mAdds[3], 1), ("back channel", mAdds[4], 0),
-               ("ULM riser", mAdds[5], 2), ("ULM riser", mAdds[6], 2)]
+    # drop (z), band (x), left-edge duct (y), back channel (x), ULM riser below and above FloorZ1 (z); the I motor
+    # pieces come first in MotorCableRoute (SI.IMotorRoute)
+    uAdds = mAdds[len(SI.IMotorRoute):]
+    if len(uAdds) != 6:
+        raise ValueError("MotorCableRoute: expected 6 U motor pieces after IMotorRoute, found %d" % len(uAdds))
+    uPieces = [("drop", uAdds[1], 2), ("band", uAdds[0], 0), ("duct", uAdds[2], 1), ("back channel", uAdds[3], 0),
+               ("ULM riser", uAdds[4], 2), ("ULM riser", uAdds[5], 2)]
     unear, umin, uwhat = 0.0, 1e9, ""
     for nm_, prim_, ax_ in uPieces:
         n_, m_, w_ = NearAlong(prim_, ax_)
@@ -857,6 +840,56 @@ def Main():
            "of the sensor route for %.0f mm (limit %.0f); nearest %.1f mm (%s); nowhere closer than %.0f mm" % (
                cs["NearGap"], unear, cs["MaxNearLength"], umin, uwhat, SI.CloseRouteMin))
     Line(txt + "  ok") if unear < cs["MaxNearLength"] and umin >= SI.CloseRouteMin else Fail(txt)
+    # revision B (#282, control box lead on #277): the I motor cable on the floor (SI.IMotorRoute), box-based the same
+    # way: each piece sliced every 1 mm along the direction the cable runs in it, a slice near if any point of it is
+    # within NearGap of SensorCableRoute; enforced: under MaxNearLength and nowhere closer than CloseRouteMin
+    iNames = [pc_[0] for pc_ in SI.IMotorRoute]
+    inearB, iminB, iwhat = 0.0, 1e9, ""
+    parts_ = []
+    for nm_, prim_, ax_ in SI.IMotorRoute:
+        n_, m_, w_ = NearAlong(prim_, ax_)
+        inearB += n_
+        parts_.append("%s %.0f" % (nm_, n_))
+        if m_ < iminB:
+            iminB, iwhat = m_, "%s at %s %.0f" % (nm_, "xyz"[ax_], w_)
+    txt = ("  the I motor route's boxes (%s), worst position in each: within %.0f mm of the sensor route for %.0f mm "
+           "(%s; limit %.0f); nearest %.1f mm (%s); nowhere closer than %.0f mm" % (
+               ", ".join(iNames), cs["NearGap"], inearB, ", ".join(parts_), cs["MaxNearLength"], iminB, iwhat,
+               SI.CloseRouteMin))
+    Line(txt + "  ok") if inearB < cs["MaxNearLength"] and iminB >= SI.CloseRouteMin else Fail(txt)
+    # the I route's floor piece: top under FloorZ1 and x inside the box slide line (checked); the tie mounts are
+    # information (not modelled: the count that keeps them at most RouteTieMax apart)
+    fl_ = [pc_[1] for pc_ in SI.IMotorRoute if pc_[0] == "floor run"][0]
+    txt = "  the I motor floor run: top z %.1f (FloorZ1 %.3f), x to %.3f (slide line %.3f)" % (
+        fl_[6], SI.SlideBand["FloorZ1"], fl_[2], SI.Frame["BoxLeft"] - SI.BoxSlideClear)
+    Line(txt + "  ok") if (fl_[6] <= SI.SlideBand["FloorZ1"] and
+                           fl_[2] <= SI.Frame["BoxLeft"] - SI.BoxSlideClear + 1e-6) else Fail(txt)
+    nTie = int(math.ceil((fl_[4] - fl_[3]) / SI.RouteTieMax)) + 1
+    Line("  the I motor floor run, %.0f mm long: at least %d tie mounts on the table (at most %.0f apart); the mounts are "
+         "not modelled and must fit its %.1f mm width (open item)" % (fl_[4] - fl_[3], nTie, SI.RouteTieMax,
+                                                                    fl_[2] - fl_[1]))
+    # crossings (control box lead, #277): wherever a motor route piece shares a point with a sensor route piece, the
+    # two must run along different horizontal axes (a crossing at about 90 deg) and the motor piece must not run along
+    # the sensor piece; a sensor piece runs along its longest side
+    sPieces = [p_ for p_ in SI.KeepIns if p_["Name"] == "SensorCableRoute"][0]["Adds"]
+    allM = [("I " + nm_, prim_, ax_) for nm_, prim_, ax_ in SI.IMotorRoute] + [
+        ("U " + nm_, prim_, ax_) for nm_, prim_, ax_ in uPieces]
+    crossings, bad_ = [], []
+    for mn_, mp_, ma_ in allM:
+        for sp_ in sPieces:
+            if Box(*mp_[1:7]).distToShape(Box(*sp_[1:7]))[0] > 1e-6:
+                continue
+            ext_ = [sp_[2] - sp_[1], sp_[4] - sp_[3], sp_[6] - sp_[5]]
+            sa_ = ext_.index(max(ext_))
+            crossings.append("%s (along %s) with the sensor piece %s (along %s)" % (
+                mn_, "xyz"[ma_], BBText(Box(*sp_[1:7]).BoundBox), "xyz"[sa_]))
+            if ma_ == sa_:
+                bad_.append(crossings[-1])
+    gapMS = min(Box(*mp_[1:7]).distToShape(Box(*sp_[1:7]))[0] for _, mp_, _ in allM for sp_ in sPieces)
+    txt = "  motor routes crossing sensor routes: %s; %s" % (
+        "; ".join(crossings) if crossings else "none (the pieces' nearest approach %.1f mm)" % gapMS, SI.CrossingRule)
+    Line(txt + "  ok") if not bad_ else Fail(txt + "  NOT A 90 DEG CROSSING: " + "; ".join(bad_))
+    Line("  shields: " + SI.ShieldRule)
     # the box's slide path: every strip keep-in at least BoxSlideClear inside the left panel's screw-head line
     line = SI.Frame["BoxLeft"] - SI.BoxSlideClear
     worst = max((solid[n].BoundBox.XMax, n) for n in names if n not in onLid)

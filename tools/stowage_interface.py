@@ -412,6 +412,9 @@ OperatingRules = [
     "C and D beam cables) flat in the beam plug stow (floor, x 240 to 257.525, y 197 to 212, z <= 30) and tie them to "
     "the tie point in the C-side base post, never hanging free; nothing flexible stays past FlexX in the slide band "
     "(#282, control box lead).",
+    "After any elevator stall or crash, inspect the worm wheel's teeth (both towers' KHK PG1-50R1), and replace the "
+    "wheel if a tooth shows a step or flank wear (owner decision 2026-11-28, Accept, inspect after stall: the S2 stall "
+    "is 1.26x the wheel's life rating, inside KHK's 200% starting-torque clause; #282).",
 ]
 # The cartridge body's bore against the pad: the bore must be at least the pad's r 40 plus 0.5. The owner's fix
 # (2026-11-28) is a bore of r 41 (SleeveID 82), issue #281, after this interface merges; the pad stays at r 40.
@@ -608,16 +611,40 @@ AllowedInGroupOverlaps = {"LibraryTower": "LibrarySpine and the StorageTie with 
 CableParking = dict(
     Motor=("box", 160.0, 257.525, 380.0, 440.0, 215.0, 245.0),
 )
+# Revision B (#282; storage lead, and the control box lead on #277, 2026-11-28): the I motor cable on the floor. From
+# the cartridge worm motor's +y face (y 232.5, x 196.9..239.2, z 51.9..94.2, under C's tube, which starts at z 140)
+# it runs along that face at the motor's height to x 253.5, drops to the table at x 250..253.5, and runs north on the
+# table to the ULM riser at y 365.9. The first two pieces lie inside C's column keep-in, which this route cuts; the
+# floor piece starts at y 237, 0.3 mm outside C's keep-in at (250, 237) (r 58.8 against 58.5, tight, recorded). Its
+# top is z 30, under FloorZ1 (32.954), where the box slide allows x <= BoxSlideClear (257.525). Ties: at the motor
+# face, then screw-down tie mounts on the table at most RouteTieMax apart (at the foot of the drop, about y 300 and at
+# the riser). The route crosses no sensor route; its near length and closest approach are measured box-based in the
+# checks (section 6). The cable is tied taut at the motor face's +x end and at the drop's foot, so it does not bow
+# past FlexX over the untied 66 mm between them. The tie mounts are not modelled: a mount must fit inside the floor
+# run's 7.5 mm width, or the route grows (open item, #282). Pieces: (name, box, axis along which the cable runs: 0 x,
+# 1 y, 2 z)
+IMotorRoute = [
+    ("motor face run", ("box", 218.0, 253.5, 232.5, 237.0, 52.0, 94.0), 0),   # along the motor's +y face
+    ("drop", ("box", 250.0, 253.5, 232.5, 237.0, 0.0, 52.0), 2),              # the drop to the table
+    ("floor run", ("box", 250.0, 257.525, 237.0, 365.9, 0.0, 30.0), 1),       # the floor run to the ULM riser
+]
+# Revision B (control box lead, #277): both storage cable kinds are shielded, each shield drained at the box end only.
+# The 42 / 150 / 6 mm near-length rule (CloseRoutes, CloseRouteMin) is the control box lead's judgment, not a
+# standard; the bench step in #282's Testing (the I motor at its maximum feed and acceleration while M119 is polled)
+# is the real test, with a rigid tie rail at x <= RigidX as the fallback
+ShieldRule = ("motor and beam cables shielded; each shield drained at the box end only, never at the strip end "
+              "(control box lead, #277)")
+CrossingRule = ("where a motor cable crosses a sensor route it crosses at about 90 deg (the two run along different "
+                "axes) and never runs along it (control box lead, #277)")
 KeepIns = [
     # Cable routes (#276): motor and sensor routes apart. Each storage cable stays inside its tower's keep-in until
     # it reaches its route. The motor connector park (P-ULM) sits on top of the ULM riser.
     dict(Name="MotorCableRoute", Group="CableRoutes",
          Owner="storage lead in the strip; control box electronics lead at the wall (#276)",
          Status="drawn here from #276's rule (U and I motor cables through ULM); route pending that lead's review",
-         Adds=[
-             # Revision B: the riser's part in the slide band stops at FlexX; the I motor cable runs from the cartridge
-             # worm motor's +y face (y 232.5, under C's tube) along x 250..256.5 to the riser, clipped to C's tube
-             ("box", 250.0, 256.5, 237.0, 366.0, 52.0, 94.0),
+         Adds=[pc_[1] for pc_ in IMotorRoute] + [
+             # Revision B: the riser's part in the slide band stops at FlexX; the I motor cable runs on the floor
+             # (IMotorRoute above)
              # U motor cable: from the library worm motor's north face (y 157.15) down to a floor band north of the
              # worm stage (housing y <= 160), under column A (whose keep-in starts at z 97), west to the strip's
              # left edge; the band cuts C's column floor for x >= 157
@@ -636,7 +663,8 @@ KeepIns = [
          Cuts=[]),
     dict(Name="StowPoint", Group="CableRoutes",
          Owner="storage lead (the post and hook: part builder of #282); control box lead for the connectors",
-         Status="revision B (#282): stow point for the strip-side connector halves at a lift-out; size ASSUMED",
+         Status="revision B (#282): stow point for the strip-side connector halves at a lift-out; the post (12 mm square on a bolted foot "
+                "plate, build_belt_elevator.py SP) fits inside it",
          Adds=[StowPoint],
          Cuts=[]),
     dict(Name="MotorConnectorPark", Group="CableRoutes",

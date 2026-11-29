@@ -377,6 +377,14 @@ ST = dict(X=(138.0, 234.45), Y=(152.69, 154.69), T=2.0, Z=(300.0, 337.0),
 # ADDED (v3): the library spine's own PE lead (ADR-0009; not through fasteners) on an M5 rivet nut in the spine
 # tube's -y face, left of rail A and under carriage A's lowest blocks; screw and ring lug ASSUMED 5.5 mm proud
 LibPe = dict(X=60.0, Z=38.0, R=4.75, H=5.5)
+# ADDED (v3, storage lead): the stow point post. v3's first post (8 mm square, 210 tall, on the table with no foot)
+# moved 0.90 mm under S3's 20 N at its top; this one is 12 mm square 1018 steel, welded to the middle of a steel foot
+# plate held to the table by 2 x M4 socket head screws (no washers), one on each side of the post in x, all 0.5 inside
+# the StowPoint keep-in; the hook at the top runs 8 mm toward +x. The post is welded on its two y faces only (3 mm
+# fillets, 12 long), so the welds stay clear of the screw heads. The table is taken as rigid (ASSUMED). Weld
+# allowable: 0.3 x 480 MPa (E70 filler, AWS D1.1 shear on the throat, ASSUMED)
+SP = dict(PostW=12.0, FootX=(156.5, 189.5), FootY=(395.5, 414.5), FootT=8.0, BoltX=(161.0, 185.0), Bolt="M4",
+          BoltD=4.5, BoltHeadD=7.0, HookL=8.0, HookT=4.0, HookW=4.0, BoltGrip=13.0, WeldLeg=3.0, WeldAllow=144.0)
 
 # ---- CHANGED, new (lane cart-fixed): the shared cartridge tower. Plan values are in the generator's frame; the loop
 # centre y (yL, midway between C and D, 153.69) is derived in CartGeom(). Every part here is new.
@@ -401,6 +409,10 @@ PC = dict(
     WheelX=218.0, WormRot=90.0, Hv=(-17.5, 23.0), Hu1=57.3,
     CarrierW=30.0,          # ADDED (v3): 6061 608 carrier plates, 30 wide along the worm axis, 7 thick (the 608)
     HousingTop=95.0,        # = P["Hz"][1]; the webs stay above it where they pass over the housing
+    # ADDED (v3, storage lead): the housing's +x face (x 235.5) is trimmed 0.5 mm over the block zone (z from 56, over
+    # the bearing carriers' tops at 55; y within 30 of the loop centre), so the MGN7H blocks (x from 236.5) keep 1.5
+    # to it at the ends of travel instead of 1.0; the wall there stays 6.5 thick
+    HousingTrim=0.5, HousingTrimZ0=56.0, HousingTrimHalfY=30.0, MinPrintWall=4.0,   # storage lead: printed walls >= 4
     # top turn: two 20T GT2 toothed idlers (two bearings each) on M5 axles cantilevered from the idler head.
     # Ooznest "20 Teeth 6mm GT 2MR Timing Belt Toothed Idler (5mm Bore)" (read 2026-11-28): 20 teeth, bore 5, tooth
     # width 7, two bearings. Flange diameter 18 and flange thickness 0.75 are ASSUMED (not listed).
@@ -1144,6 +1156,12 @@ def CartFixed(g):
     yL, zs, zi = q["yL"], P["ShaftZ"], PC["IdlerZ"]
     items = []
     ws, pin, sx, wy, ang = WormStage(g, "cart")
+    hx1 = q["HousingX1"]
+    trim = Box(hx1 - PC["HousingTrim"], hx1 + 1.0, yL - PC["HousingTrimHalfY"], yL + PC["HousingTrimHalfY"],
+               PC["HousingTrimZ0"], PC["HousingTop"] + 1.0)
+    for it in ws:
+        if it.Name in ("CartHousingUpper", "CartHousingLower"):
+            it.Shape = it.Shape.cut(trim).removeSplitter()
     items += ws
     pinW = pin.copy()
     pinW.rotate(V(0, 0, 0), V(0, 0, 1), ang)
@@ -1340,12 +1358,18 @@ def Fixed(g):
     items += libItems
     items += CartFixed(g)
     brackets = {}
-    # ADDED (v3, interface revision B): the stow point for the strip-side motor connector halves at a lift-out: an
-    # 8 mm square steel post on the table with a hook at its top, inside x <= RigidX (size ASSUMED)
+    # ADDED (v3, interface revision B): the stow point for the strip-side motor connector halves at a lift-out: a
+    # steel post on a bolted foot plate with a hook at its top, inside x <= RigidX (SP; CHANGED, storage lead: 12 mm
+    # square on a foot plate, since the 8 mm post failed S3)
     sp_ = SI.StowPoint
-    px, py = sp_[1] + 4.0, (sp_[3] + sp_[4]) / 2
-    stow = Box(px - 4.0, px + 4.0, py - 4.0, py + 4.0, 0.0, sp_[6] - 4.0).fuse(
-        Box(px - 4.0, px + 16.0, py - 2.0, py + 2.0, sp_[6] - 4.0, sp_[6]))
+    px, py = (SP["FootX"][0] + SP["FootX"][1]) / 2, (sp_[3] + sp_[4]) / 2
+    hw, top = SP["PostW"] / 2, sp_[6]
+    foot = Box(SP["FootX"][0], SP["FootX"][1], SP["FootY"][0], SP["FootY"][1], 0.0, SP["FootT"])
+    for bx_ in SP["BoltX"]:
+        foot = foot.cut(Cyl(SP["BoltD"] / 2, -1.0, SP["FootT"] + 1.0, bx_, py))
+    stow = foot.fuse(Box(px - hw, px + hw, py - hw, py + hw, SP["FootT"], top - SP["HookT"])).fuse(
+        Box(px - hw, px + hw + SP["HookL"], py - SP["HookW"] / 2, py + SP["HookW"] / 2, top - SP["HookT"],
+            top)).removeSplitter()
     items.append(Item("StowPointPost", "StowPoint", stow, "steel", Dark, None, "StowPointPost"))
     refs = References(g) + StackZones(g)
     # CHANGED (lane cart-d): D's tube keeps its whole wall; the notch for D's idler bracket is gone (narrower bracket)
@@ -2109,12 +2133,13 @@ def Checks(g, fixed, refs, brackets, notch):
     Line("  S2: 110 N at a pad plus the heavier side's hanging weight (library %.1f N, cartridge %.1f N) = %.1f N at the "
          "pulley, %.2f N.m on the wheel, against 200%% of %.2f: margin %.2f %s" % (
              hangLib, hangCart, s2N, s2, P["WheelTorqueNm"], marg, "ok" if okW else "FAILED"))
-    # ADDED (v3, review): KHK's 200% clause is about starting torque; a stalled, energised stepper holds its torque for
-    # as long as the move is commanded, on a dry nylon wheel. Against the life rating itself the stall is over 1, so
-    # this is the owner's decision (keep PG1-50R1, limit the stall's duration in firmware, or fit BG1-50R1 with grease)
-    warn += 1
-    Line("  OWNER DECISION, WARNING: against the life rating itself (1.96 N.m) the S2 stall is %.2fx and the motor-limited "
-         "stall %.2fx; the 200%% basis covers starting torque, not a held stall" % (
+    # CHANGED (v3, owner decision 2026-11-28, "Accept, inspect after stall"): KHK's 200% clause is about starting
+    # torque, and a stalled, energised stepper holds its torque for as long as the move is commanded. The owner keeps
+    # the dry nylon PG1-50R1 on that basis and adds an inspection after every stall or crash (the operating rule in
+    # stowage_interface.py), so this is an information line, not a warning
+    Line("  owner decision 2026-11-28 (Accept, inspect after stall): the dry nylon PG1-50R1 stays; against the life "
+         "rating itself (1.96 N.m) the S2 stall is %.2fx and the motor-limited stall %.2fx, inside KHK's 200%% "
+         "starting-torque clause; after any elevator stall or crash the wheel's teeth are inspected (operating rule)" % (
              s2 / P["WheelTorqueNm"], (P["MotorTorqueNcm"] / 100.0 * 50 * math.tan(lam) / math.tan(
                  lam + math.atan(P["MuDryLow"] / math.cos(math.radians(20.0))))) / P["WheelTorqueNm"]))
     # ADDED (v3, #282 review): with the worm locked, a hanging side takes up to its whole weight out of one span of
@@ -2124,9 +2149,6 @@ def Checks(g, fixed, refs, brackets, notch):
         bad += 0 if okT else 1
         Line("  %s belt preload %.0f N per run against 1.25 x its heavier side %.1f N = %.1f N %s" % (
             name, t0, w, 1.25 * w, "ok" if okT else "FAILED (a span goes slack)"))
-    Line("  fallback if a stall must stay under the life rating itself: KHK BG1-50R1 phosphor bronze, 8.76 N.m (catalog"
-         " p. 329), the same bore 8, hub 30, face 10 and mounting distance 33; it needs grease (KHK's basis is an oil"
-         " bath), which the dry nylon wheel does not")
     # sliding speed: KHK lists 1 m/s for PG wheels without lubrication; the fastest storage move is ASSUMED at
     # Configuration.h's A (I) axis limit, 33 mm/s, through 2.4 mm of belt per motor turn
     rps = P["MaxFeedMmS"] / SI.DriveMmPerMotorRev
@@ -2329,6 +2351,69 @@ def Joints(g, fixed):
     out.append("  StorageTie to the tubes at x 196: 1.0 mm static; under S3 it moves at most %.3f (spine top %.3f, its own"
                " bending %.3f)  %s" % (dTie, max(STR["CartTopY"], STR["LibTopY"]), STR["TieMidY"],
                                       "ok" if ok else "FAILED"))
+    # ADDED (v3, storage lead): the cartridge housing's +x wall where it is trimmed for the blocks, measured on the
+    # built halves: a ray along x at the trim's mid height and on the loop centre from the cavity side; the wall is
+    # the housing's solid length along it, against the printed-wall rule (at least 4 mm)
+    wq = CartGeom(g)
+    wz = (PC["HousingTrimZ0"] + PC["HousingTop"]) / 2
+    walls = []
+    # probes inside the cavity's y and z range (the left wall ends at y yL - 29, the roof starts at z 91), so each ray
+    # crosses the +x wall alone
+    yc0, yc1 = wq["yL"] + P["Hu"][0] + P["HLeftWall"] + 1.0, wq["yL"] + PC["HousingTrimHalfY"] - 1.0
+    zc1 = P["Hz"][1] - P["HRoof"] - 1.0
+    for it in fixed:
+        if it.Name in ("CartHousingUpper", "CartHousingLower"):
+            for yw in (yc0, wq["yL"], yc1):
+                for zw_ in (PC["HousingTrimZ0"] + 1.0, wz, zc1):
+                    ray = Box(wq["HousingX1"] - 12.0, wq["HousingX1"] + 2.0, yw - 0.05, yw + 0.05, zw_ - 0.05, zw_ + 0.05)
+                    c_ = ray.common(it.Shape)
+                    if c_.Volume > 1e-6:
+                        walls.append((c_.Volume / 0.01, it.Name, yw, zw_))
+    wmin = min(walls) if walls else (0.0, "-", 0.0, 0.0)
+    ok = bool(walls) and wmin[0] >= PC["MinPrintWall"] - 1e-6
+    bad += 0 if ok else 1
+    out.append("  cartridge housing +x wall at the block trim (x face %.2f): thinnest %.2f mm (%s at y %.1f, z %.1f), "
+               "printed-wall rule %.1f  %s" % (wq["HousingX1"] - PC["HousingTrim"], wmin[0], wmin[1], wmin[2], wmin[3],
+                                                PC["MinPrintWall"], "ok" if ok else "FAILED"))
+    # ADDED (v3, storage lead): the stow point post under S3, 20 N at its top in x or y. The post is a cantilever from
+    # the foot plate's top; the foot tips about its edge on the bolts' stretch (bolt k = E As / grip). Worst direction:
+    # y, where both bolts sit on the post's line, 9.5 from the edge
+    hP = SI.StowPoint[6] - SP["FootT"]
+    iP = SP["PostW"] ** 4 / 12.0
+    dPost = Mat["HandN"] * hP ** 3 / (3 * Mat["StE"] * iP)
+    mP = Mat["HandN"] * SI.StowPoint[6]
+    pyc = (SI.StowPoint[3] + SI.StowPoint[4]) / 2
+    leverY = pyc - SP["FootY"][0]
+    fBy = mP / leverY / 2
+    lv = [abs(b - SP["FootX"][0]) for b in SP["BoltX"]]
+    fBx = mP * max(lv) / sum(v * v for v in lv)
+    aB = As[SP["Bolt"]]
+    kB = Mat["StE"] * aB / SP["BoltGrip"]
+    dTip = max(fBy / kB / leverY, fBx / kB / max(lv)) * SI.StowPoint[6]
+    sigP = mP / (SP["PostW"] ** 3 / 6.0)
+    # welds: two fillets on the post's y faces, throat 0.7 x leg, length PostW. A y bump: a couple over PostW in
+    # shear; an x bump: the two weld lines in bending about y (S = 2 t L^2 / 6)
+    tW = 0.7 * SP["WeldLeg"]
+    tauY = mP / SP["PostW"] / (tW * SP["PostW"])
+    tauX = mP / (2 * tW * SP["PostW"] ** 2 / 6.0)
+    tauW = max(tauX, tauY)
+    # room for the screw heads: to the post faces and the plate's x edges
+    px0 = (SP["FootX"][0] + SP["FootX"][1]) / 2 - SP["PostW"] / 2
+    roomPost = min(px0 - (SP["BoltX"][0] + SP["BoltHeadD"] / 2), (SP["BoltX"][1] - SP["BoltHeadD"] / 2) -
+                   (px0 + SP["PostW"]))
+    roomEdge = min(SP["BoltX"][0] - SP["BoltHeadD"] / 2 - SP["FootX"][0],
+                   SP["FootX"][1] - SP["BoltX"][1] - SP["BoltHeadD"] / 2)
+    dP = dPost + dTip
+    ok = (dP <= LA["S3Limit"] + 1e-9 and sigP <= Mat["StYield"] / Mat["YieldSF"] and max(fBx, fBy) / aB <= aBo
+          and tauW <= SP["WeldAllow"] and roomPost >= 1.0 - 1e-9 and roomEdge >= 0.0)
+    bad += 0 if ok else 1
+    out.append("  StowPointPost under S3 (%.0f N at its top, z %.0f): %.0f mm square steel post %.3f mm plus the foot "
+               "tipping on its 2 x %s %.3f = %.3f against %.1f; post %.1f MPa (<= %.0f), bolt %.0f N, %.1f MPa (<= %.0f);"
+               " welds (2 x %.0f mm fillet on the y faces) %.1f MPa (<= %.0f); screw heads %.2f from the post, %.2f inside "
+               "the plate's edge  %s" % (
+                   Mat["HandN"], SI.StowPoint[6], SP["PostW"], dPost, SP["Bolt"], dTip, dP, LA["S3Limit"], sigP,
+                   Mat["StYield"] / Mat["YieldSF"], max(fBx, fBy), max(fBx, fBy) / aB, aBo, SP["WeldLeg"], tauW,
+                   SP["WeldAllow"], roomPost, roomEdge, "ok" if ok else "FAILED"))
     out.append("")
     return out, bad
 
