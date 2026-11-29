@@ -10,8 +10,9 @@
 # its source or says ASSUMED. Changes this model makes to the study are marked CHANGED with the reason.
 #
 # Run with FreeCAD's console:  freecadcmd tools/build_belt_elevator.py
-# Writes CAD/Belt Elevator/: the FCStd (snapshot state, every part in a group tree), an assembly STEP, one STEP
-# per printed, cut or steel part (placed at the origin, in model orientation) and the check report.
+# Writes CAD/15_storage_towers/ (CAD group 15, docs/layout/CAD_NAMING.md): the FCStd (snapshot state, every part in
+# a group tree), an assembly STEP, one STEP per printed, cut or steel part (placed at the origin, in model
+# orientation, named by PartFiles) and the check report.
 #
 # Frame: as tools/build_mask_stowage.py: x = mm from the strip's left edge (machine +X to the right), y = mm from
 # the inner front wall (toward the back), z = mm above the table. Column positions come from that generator's
@@ -134,6 +135,54 @@ def LoadGenerator(name):
 IF = LoadGenerator("build_stowage_interface.py")
 
 Version = "v20261128-E"     # CHANGED (v4, #300): layout D1 on the storage interface, revision C (v3 was D)
+
+# Output files (issue #312, relayout #271): CAD group 15 names from docs/layout/CAD_NAMING.md. Version above stays the
+# design revision the checks print; the file names carry an integer version per part, counted over the -A, -C, -D
+# and -E sets in git history (CAD_NAMING.md rule 4). A print name is ID_Part_vNN_<material tags>_<N>pcs_<process>;
+# TBD marks a process the owner has not chosen yet. Every exported PartKey must have a row here.
+OutDir = ("CAD", "15_storage_towers")
+ModelStem = "15-10_Belt_elevator_v04"
+PartFiles = {
+    "LibSpineFoot": "15-11_Lib_spine_foot_v02_6061_1pcs_TBD",
+    "LibSpineFin": "15-12_Lib_spine_fin_v03_6061_4.76mm_1pcs_laser",
+    "LibBasePlate": "15-13_Lib_base_plate_v03_6061_6.35mm_1pcs_laser",
+    "LibHeadPlate": "15-14_Lib_head_plate_v03_6061_4.76mm_1pcs_TBD",
+    "LibIdlerCheek": "15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_TBD",
+    "ShaftBlockLib": "15-16_Lib_shaft_block_v03_6061_10mm_1pcs_TBD",
+    "RailStopLib": "15-17_Lib_rail_stop_v02_steel_2pcs_TBD",
+    "LibCarriagePlateA": "15-18_Lib_carriage_plate_A_v03_mild_steel_6.35mm_1pcs_laser",
+    "LibCarriagePlateB": "15-19_Lib_carriage_plate_B_v03_6061_6.35mm_1pcs_laser",
+    "LibBiasBar": "15-20_Lib_bias_bar_A_v03_steel_1pcs_TBD",
+    "LibTabA": "15-21_Lib_tab_A_v03_steel_6.35mm_1pcs_TBD",
+    "LibTabB": "15-22_Lib_tab_B_v03_6061_6.35mm_1pcs_TBD",
+    "LibPadArmA": "15-23_Lib_pad_arm_A_v02_mild_steel_6.35mm_1pcs_TBD",
+    "LibPadArmB": "15-24_Lib_pad_arm_B_v02_6061_6.35mm_1pcs_TBD",
+    "LibPadDiscA": "15-25_Lib_pad_disc_A_v02_mild_steel_9.53mm_1pcs_TBD",
+    "LibPadDiscB": "15-26_Lib_pad_disc_B_v02_6061_6.35mm_1pcs_TBD",
+    "LibPadRingA": "15-27_Lib_pad_ring_A_v02_mild_steel_3.18mm_1pcs_TBD",
+    "LibPadRingB": "15-28_Lib_pad_ring_B_v02_6061_3.18mm_1pcs_TBD",
+    "WormHousingLower": "15-29_Worm_housing_lower_lib_v04_1pcs_N0.4_PETG",
+    "WormHousingUpper": "15-30_Worm_housing_upper_lib_v04_1pcs_N0.4_PETG",
+    "BearingCarrier": "15-31_Bearing_carrier_lib_v02_6061_7mm_2pcs_TBD",
+    "FlangeHubSide": "15-32_Drive_flange_hub_side_v04_2pcs_N0.4_PETG",
+    "FlangePlainSide": "15-33_Drive_flange_plain_side_v04_2pcs_N0.4_PETG",
+    "WormHousingLowerCart": "15-34_Worm_housing_lower_cart_v03_1pcs_N0.4_PETG",
+    "WormHousingUpperCart": "15-35_Worm_housing_upper_cart_v03_1pcs_N0.4_PETG",
+    "BearingCarrierCart": "15-36_Bearing_carrier_cart_v02_6061_7mm_2pcs_TBD",
+    "CartSpine": "15-37_Cart_spine_v03_steel_tube_0.75in_0.120in_wall_1pcs_stock",
+    "CartSaddle": "15-38_Cart_saddle_v02_steel_1pcs_TBD",
+    "BasePost1": "15-39_Cart_base_post_1_v02_1018_bar_0.5x0.75in_1pcs_stock",
+    "BasePost2": "15-40_Cart_base_post_2_v02_1018_bar_0.5x0.75in_1pcs_stock",
+    "BaseBar": "15-41_Cart_base_bar_v03_1018_6.35mm_1pcs_TBD",
+    "IdlerBlockCD": "15-42_Cart_idler_block_v01_6061_1pcs_TBD",
+    "IdlerHeadCD": "15-43_Cart_idler_head_v03_6061_1pcs_TBD",
+    "CarriageArmC": "15-44_Cart_carriage_C_v03_6061_1pcs_machined",
+    "CarriageArmD": "15-45_Cart_carriage_D_v03_6061_1pcs_machined",
+    "PadCart": "15-46_Cart_pad_v03_6061_4.76mm_2pcs_TBD",
+    "StorageTie": "15-47_Storage_tie_v02_steel_flat_bar_2x37mm_1pcs_stock",
+    "StowPointPost": "15-48_Stow_point_post_v02_1018_bar_12mm_welded_1pcs_TBD",
+    "RiserTiePost": "15-49_Riser_tie_post_v01_1018_bar_12mm_welded_1pcs_TBD",
+}
 
 # CHANGED (v2): P keeps v1's values for the record, but no code reads these any more, since v1's per-column loops,
 # rod-and-LM8UU carriages, risers and bias plate are gone: CheekT, IdlerBearing, IdlerCheekT, SliderW, RodBlockHalfX,
@@ -3386,16 +3435,20 @@ def Main():
     fixed, refs, brackets, notch = Fixed(g)
     checks, bad, warn = Checks(g, fixed, refs, brackets, notch)
     print("\n".join(checks))
-    outDir = os.path.join(Root, "CAD", "Belt Elevator")
-    os.makedirs(outDir, exist_ok=True)
-    base = os.path.join(outDir, "BeltElevator_" + Version)
-    open(base + "_Checks.txt", "w", encoding="ascii", newline="\n").write(
-        "\n".join(checks) + "\n\n%d check(s) failed, %d warning(s)\n" % (bad, warn))
-
     # snapshot: library columns level (16 and 16), C full and D empty
     half = P["NLib"] // 2
     libT = ((P["S0"] - half * g["LibP"]) - g["LibPMin"]) / (g["LibPMax"] - g["LibPMin"])
     moving = Moving(g, "lib", libT)[0] + Moving(g, "cart", 0.0)[0]
+    # every exported part needs a PartFiles row and every row a part, checked before any file is written
+    keys = set(it.PartKey for it in fixed + moving if it.Role in ("printed", "steel", "cut") and it.PartKey)
+    assert keys == set(PartFiles), "PartFiles mismatch: no row for %s, no part for %s" % (
+        sorted(keys - set(PartFiles)), sorted(set(PartFiles) - keys))
+    outDir = os.path.join(Root, *OutDir)
+    os.makedirs(outDir, exist_ok=True)
+    base = os.path.join(outDir, ModelStem)
+    open(base + "_checks.txt", "w", encoding="ascii", newline="\n").write(
+        "\n".join(checks) + "\n\n%d check(s) failed, %d warning(s)\n" % (bad, warn))
+
     doc = FreeCAD.newDocument("BeltElevator")
     groups, objs = {}, []
 
@@ -3420,7 +3473,7 @@ def Main():
     doc.recompute()
     doc.saveAs(base + ".FCStd")
     import Import
-    Import.export(objs, base + "_Assembly.step")
+    Import.export(objs, base + "_assembly.step")
     # one STEP per printed or cut part, at the origin
     done = set()
     for it in fixed + moving:
@@ -3430,7 +3483,7 @@ def Main():
         s = it.Shape.copy()
         bb = s.BoundBox
         s.translate(V(-bb.XMin, -bb.YMin, -bb.ZMin))
-        s.exportStep(base + "-" + it.PartKey + ".step")
+        s.exportStep(os.path.join(outDir, PartFiles[it.PartKey] + ".step"))
     FreeCAD.closeDocument(doc.Name)
     print("\n%d check(s) failed, %d warning(s); wrote %s" % (bad, warn, outDir))
 
