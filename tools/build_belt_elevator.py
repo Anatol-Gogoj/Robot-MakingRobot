@@ -488,6 +488,11 @@ PC = dict(
     # width 7, two bearings. Flange diameter 18 and flange thickness 0.75 are ASSUMED (not listed).
     IdlerZ=336.5,           # axle height: flange top 345.5, 2.5 under C's grown legs at a C pick (348)
     IdToothR=6.112,         # 20T: pitch diameter 12.73, tip diameter 12.73 - 0.508 (GT2 pitch line offset, ASSUMED)
+    # ADDED (v4, storage lead: no load-carrying bearing stays unrated under S2): each of the cartridge tower's three 20T
+    # idlers runs on two MR105ZZ (5 x 10 x 4) inside it; NSK MR105ZZMC3, C0r 168 N, Cr 475 N (NSK engineering page,
+    # read 2026-11-28; distributors list the same 168 N). An idler is ordered built on two MR105ZZ (or 5 x 10 x 4
+    # bearings with C0r >= 168 N); the belt runs centred on it, so each bearing takes half its load
+    IdBrgC0=168.0, IdBrgN=2, IdBrgSF=1.5,
     IdToothW=7.0, IdFlangeR=9.0, IdFlangeT=0.75, IdBoreR=2.5,
     IdX=(238.75, 247.25),   # idler stack, centred on the belt
     AxleNutX=(236.0, 238.5), AxleNutR=4.0,  # thin M5 nut on the free end of each axle
@@ -2039,7 +2044,7 @@ def LibStructural(g, fixed):
         out.append("    %-24s thinnest load-carrying wall %.2f mm (>= 4), length / smallest section %.1f (<= 6)  %s" % (
             nm, wall, ratio, "ok" if ok else "FAIL"))
     out.append("    the 20T pulley turns on its shaft's two SKF 625-2Z (rated above); the cartridge tower's three 20T idlers")
-    out.append("    still run on their own small bearings, which the part's listing does not rate (NOT CHECKED, as in v3); the")
+    out.append("    run on two MR105ZZ each (rated in the cartridge section); the")
     out.append("    printed belt flanges (1.5 mm) guide the belt sideways only and carry no structural load; the worm")
     out.append("    housing is v1's (thinnest wall HRoof %.0f mm); its drive 608s sit in 6061 carriers and the pillow block is"
                " 6061 (v3)" % P["HRoof"])
@@ -3261,6 +3266,20 @@ def CartStructure(g):
         fB * levB / (math.pi * 4.019 ** 3 / 32), aBo, "minor diameter 4.019 (ISO 724 d3)")
     Row("bottom idler block bore", "S2", "the axle's moment over the %.2f thick block" % lB, None, 0,
         6 * fB * levB / (5.0 * lB ** 2) + fB / (5.0 * lB), aAl, "bearing on the M5 shank (6 M / d L^2 + F / d L)")
+    # ADDED (v4, storage lead): the idlers' own bearings (two MR105ZZ each, C0r 168 N, NSK), static factor under S2
+    for nm_, f_ in (("top idlers' bearings (2 x MR105ZZ each)", math.sqrt(2) * t2),
+                    ("bottom idler's bearings (2 x MR105ZZ)", fB)):
+        per_ = f_ / PC["IdBrgN"]
+        fs_ = PC["IdBrgC0"] / per_
+        ok_ = fs_ >= PC["IdBrgSF"] - 1e-9
+        bad[0] += 0 if ok_ else 1
+        line_ = "%-24s | %-2s | %-40s | %-21s | %-20s | %s" % (
+            nm_[:24], "S2", "%.0f N on the idler, %.0f N per bearing" % (f_, per_), "-",
+            "static fs %.2f (>= %.1f)" % (fs_, PC["IdBrgSF"]), "ok" if ok_ else "FAIL")
+        rows.append(line_)
+        out.append("  " + line_)
+        out.append("      %s: NSK MR105ZZMC3 C0r %.0f N; the belt runs centred, so the two share the load" % (
+            nm_, PC["IdBrgC0"]))
     lev2 = (PC["DriveTeethX"][0] + PC["DriveTeethX"][1]) / 2 - (q["HousingX1"] - P["B608"][2] / 2)
     Row("drive shaft overhang", "S2", "%.0f N (both runs) at %.1f from the 608" % (2 * t2, lev2), None, 0,
         2 * t2 * lev2 / (math.pi * P["ShaftD"] ** 3 / 32), aSh)
