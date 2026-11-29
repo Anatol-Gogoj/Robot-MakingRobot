@@ -399,9 +399,15 @@ LA = dict(
     # HeadNarrowY starts at 170.0 (was 169.5): carriage plate A (y <= 168.475) passed it by 1.03 mm
     # CHANGED (v4): HeadT 6.35 -> 4.76
     HeadT=4.76, HeadNarrowY=(170.0, 210.0), HeadWideX=97.0,
-    # CHANGED (v4): the 20T idler on an M5 axle (a socket screw from +y, tapped into the -y cheek; the belt is tensioned
-    # at a clamp tab, so the axle needs no take-up) in two 6061 cheeks 1.0 off its flanges; v3's printed sliders are gone
-    CheekT=6.35, CheekX=(104.0, 124.0), CheekBelowAxle=7.5, AxleHeadR=4.25, AxleHeadL=4.0,
+    # CHANGED (v4, storage lead after the review): the top turn is a GT2 20T pulley with a 5 mm bore, set-screwed to a
+    # 5 mm steel shaft that runs in two SKF 625-2Z (5 x 16 x 5; C0 0.38 kN, C 1.14 kN: SKF catalogue table, read through
+    # RS Components, 2026-11-28), one in each 6061 cheek. The idler parts first chosen carry their own small bearings,
+    # which their listing does not rate (a 5 mm bore that fits inside a 20T is MR105 class, C0 about 0.17 kN). The
+    # pulley's flange r 8, flange 1 thick, toothed width 7 and hub r 6.5 x 6.5 (toward +y) are ASSUMED (a common GT2 20T
+    # pulley, not read). The belt is tensioned at a clamp tab, so the shaft needs no take-up; v3's printed sliders are gone
+    CheekT=6.35, CheekX=(102.0, 126.0), CheekBelowAxle=10.0, CheekGapHub=0.75,
+    IdPul=dict(ToothW=7.0, FlangeR=8.0, FlangeT=1.0, HubR=6.5, HubL=6.5, BoreR=2.5),
+    Brg625=(5.0, 16.0, 5.0), Brg625C0=380.0, BrgSF=1.5,
     PillowT=10.0,           # CHANGED from 9 for the library block: 48.7 tall / 10 = 4.9, under the 6x rule
     # CHANGED (v4): the base plate steps round carriage A's bias bar (x > 95.0 only from y 180.5)
     BaseStepX=95.0, BaseStepY0=180.5,
@@ -642,7 +648,7 @@ def Layout():
     g["FlangeTopDrive"] = P["ShaftZ"] + P["FlangeOD"] / 2
     # CHANGED (v4): the library's top idler is a 20T (flange r PC IdFlangeR); its loop runs from the 30T's pitch circle
     # to the 20T's, each run tilted by the radii's difference over the centre distance
-    g["FlangeBotIdler"] = {t: z - PC["IdFlangeR"] for t, z in P["IdlerZ"].items()}
+    g["FlangeBotIdler"] = {t: z - LA["IdPul"]["FlangeR"] for t, z in P["IdlerZ"].items()}
     g["IdPD"] = 20 * 2.0 / math.pi
     zt = P["IdlerZ"]["lib"]
     g["LibTilt"] = math.atan2(g["R"] - g["IdPD"] / 2, zt - P["ShaftZ"])
@@ -945,24 +951,32 @@ def LibFixed(g):
     base = Box(bx0, LA["BaseStepX"], LA["FinFootY"][0], LA["FinFootY"][1], 0, LA["BaseT"]).fuse(
         Box(LA["BaseStepX"], xs + P["ShaftBlockW"] / 2, LA["BaseStepY0"], LA["FinFootY"][1], 0, LA["BaseT"]))
     items.append(Item("LibBasePlate", grp, base.removeSplitter(), "cut", TolYellow, None, "LibBasePlate"))
-    # CHANGED (v4): the top turn is a 20T toothed idler (PC's Ooznest part) on an M5 socket screw: tapped into the -y
-    # cheek, through the +y cheek with its head outside; the cheeks are 6061 under the head plate, 1.0 off the flanges
+    # CHANGED (v4): the top turn is a GT2 20T pulley on a 5 mm shaft in two SKF 625-2Z, one in each 6061 cheek under the
+    # head plate (see LA IdPul); the pulley's hub faces +y. Cheek "hub" is the -y cheek (0.75 off the -y flange, 1.15 off
+    # carriage A's bias bar), cheek "plain" the +y one (0.75 off the hub's end)
     zi = IdlerZ("AB")
     cz0, cz1 = CheekZ("AB")
-    tw, ftI = PC["IdToothW"], PC["IdFlangeT"]
+    ip = LA["IdPul"]
+    tw, ftI = ip["ToothW"], ip["FlangeT"]
     iy0, iy1 = yb - tw / 2 - ftI, yb + tw / 2 + ftI
-    idl = RingY(PC["IdBoreR"], PC["IdToothR"], yb - tw / 2, yb + tw / 2, xs, zi).fuse(
-        RingY(PC["IdBoreR"], PC["IdFlangeR"], iy0, yb - tw / 2, xs, zi)).fuse(
-        RingY(PC["IdBoreR"], PC["IdFlangeR"], yb + tw / 2, iy1, xs, zi)).removeSplitter()
+    hy1 = iy1 + ip["HubL"]
+    idl = RingY(ip["BoreR"], PC["IdToothR"], yb - tw / 2, yb + tw / 2, xs, zi).fuse(
+        RingY(ip["BoreR"], ip["FlangeR"], iy0, yb - tw / 2, xs, zi)).fuse(
+        RingY(ip["BoreR"], ip["FlangeR"], yb + tw / 2, iy1, xs, zi)).fuse(
+        RingY(ip["BoreR"], ip["HubR"], iy1, hy1, xs, zi)).removeSplitter()
     items.append(Item("PulleyIdlerAB", "LoopAB", idl, "bought", TolGrey))
-    ch = {"hub": (iy0 - 1.0 - LA["CheekT"], iy0 - 1.0), "plain": (iy1 + 1.0, iy1 + 1.0 + LA["CheekT"])}
+    gap = LA["CheekGapHub"]
+    ch = {"hub": (iy0 - gap - LA["CheekT"], iy0 - gap), "plain": (hy1 + gap, hy1 + gap + LA["CheekT"])}
+    b625 = LA["Brg625"]
     for side in ("hub", "plain"):
         ca, cb = ch[side]
-        cheek = Box(LA["CheekX"][0], LA["CheekX"][1], ca, cb, cz0, cz1).cut(CylY(PC["IdBoreR"], ca - 1, cb + 1, xs, zi))
+        cheek = Box(LA["CheekX"][0], LA["CheekX"][1], ca, cb, cz0, cz1).cut(CylY(b625[1] / 2, ca - 1, cb + 1, xs, zi))
         items.append(Item("IdlerCheek_" + side, grp, cheek, "cut", TolYellow, None, "LibIdlerCheek"))
-    ay1 = ch["plain"][1]
-    axle = CylY(PC["IdBoreR"], ch["hub"][0], ay1, xs, zi).fuse(CylY(LA["AxleHeadR"], ay1, ay1 + LA["AxleHeadL"], xs, zi))
-    items.append(Item("IdlerAxleAB", "LoopAB", axle, "bought", TolGrey))
+        bm = (ca + cb) / 2
+        items.append(Item("Idler625_" + side, "LoopAB", RingY(b625[0] / 2, b625[1] / 2, bm - b625[2] / 2,
+                                                              bm + b625[2] / 2, xs, zi), "bought", TolGrey))
+    shaft = CylY(ip["BoreR"], ch["hub"][0], ch["plain"][1], xs, zi)
+    items.append(Item("IdlerShaftAB", "LoopAB", shaft, "bought", TolGrey))
     # head plate: narrow over the spine and fin (clear of the carriage plates and B's label ear), wide over the cheeks
     hz0, hz1 = z1, z1 + LA["HeadT"]
     head = Box(bx0, LA["HeadWideX"], LA["HeadNarrowY"][0], LA["HeadNarrowY"][1], hz0, hz1).fuse(
@@ -1957,10 +1971,7 @@ def LibStructural(g, fixed):
     Ih, Zh = bH * LA["HeadT"] ** 3 / 12.0, bH * LA["HeadT"] ** 2 / 6.0
     Lh = xs - x1
     chg = geo["cheek"]
-    Lax = (chg["plain"][0] + chg["plain"][1]) / 2 - (chg["hub"][0] + chg["hub"][1]) / 2
-    dM5 = 4.019                                       # M5 x 0.8 external minor diameter d3 (ISO 724)
-    Iax5, Zax5 = math.pi * dM5 ** 4 / 64, math.pi * dM5 ** 3 / 32
-    aBolt = Mat["BoltYield"] / Mat["YieldSF"]
+    ySa, ySb = (chg["hub"][0] + chg["hub"][1]) / 2, (chg["plain"][0] + chg["plain"][1]) / 2
     Iax, Zax = math.pi * P["ShaftD"] ** 4 / 64, math.pi * P["ShaftD"] ** 3 / 32
     cw = LA["CheekX"][1] - LA["CheekX"][0]
     ecc = LA["CheekT"] / 2
@@ -1973,11 +1984,24 @@ def LibStructural(g, fixed):
         dl = LA["PadS1Limit"] if case == "S1" else None
         Row("LibHeadPlate (6061 %.2f)" % LA["HeadT"], case, "%.1f N idler, L %.1f" % (F, Lh), F * Lh ** 3 / (3 * E * Ih),
             dl, F * Lh / Zh, Sa)
-        Row("LibIdlerCheek x2 (6061 %.2f)" % LA["CheekT"], case, "%.1f N each" % (F / 2), None, None,
-            F / 2 / (cw * LA["CheekT"]) + F / 2 * ecc / (cw * LA["CheekT"] ** 2 / 6), Sa)
+        Row("LibIdlerCheek (6061 %.2f, 625 seat)" % LA["CheekT"], case, "%.1f N, the nearer cheek" % (
+            F * max(LA["LoopY"] - ySa, ySb - LA["LoopY"]) / (ySb - ySa)), None, None,
+            F / ((cw - LA["Brg625"][1]) * LA["CheekT"]) + F * ecc / ((cw - LA["Brg625"][1]) * LA["CheekT"] ** 2 / 6), Sa,
+            "the two walls beside the bearing seat")
         STR["LibIdler" + case] = F
-        Row("IdlerAxleAB (M5, 8.8)", case, "%.1f N, span %.1f" % (F, Lax), F * Lax ** 3 / (48 * Est * Iax5), dl,
-            F * Lax / 4 / Zax5, aBolt, "minor diameter %.3f" % dM5)
+        # CHANGED (v4): the 5 mm shaft between the two 625s, loaded at the pulley's teeth (off centre: the hub is on +y)
+        aS, bS = LA["LoopY"] - ySa, ySb - LA["LoopY"]
+        LS = aS + bS
+        Is5, Zs5 = math.pi * 5.0 ** 4 / 64, math.pi * 5.0 ** 3 / 32
+        Row("IdlerShaftAB (steel 5)", case, "%.1f N, a %.1f b %.1f" % (F, aS, bS),
+            F * aS ** 2 * bS ** 2 / (3 * Est * Is5 * LS), dl, F * aS * bS / LS / Zs5, Mat["ShaftYield"] / Mat["YieldSF"])
+        rMax = F * max(aS, bS) / LS
+        fs625 = LA["Brg625C0"] / rMax
+        Row("Idler 625-2Z pair (SKF)", case, "%.1f N on the nearer one" % rMax, None, None, None, None,
+            "static factor %.2f against C0 %.0f N (SKF), rule %.1f %s" % (
+                fs625, LA["Brg625C0"], LA["BrgSF"], "ok" if fs625 >= LA["BrgSF"] - 1e-9 else "UNDER THE RULE"))
+        if fs625 < LA["BrgSF"] - 1e-9:
+            nbad[0] += 1
         Row("Spine (idler load, eccentric)", case, "%.1f N at %.1f" % (F, xs - sp["xc"]), None, None,
             F / sp["A"] + F * (xs - sp["xc"]) / sp["Zs"], Sa)
         Row("LibCommonShaft (steel 8)", case, "%.1f N, a %.1f b %.1f" % (F, a_, b_),
@@ -2014,7 +2038,8 @@ def LibStructural(g, fixed):
         nbad[0] += 0 if ok else 1
         out.append("    %-24s thinnest load-carrying wall %.2f mm (>= 4), length / smallest section %.1f (<= 6)  %s" % (
             nm, wall, ratio, "ok" if ok else "FAIL"))
-    out.append("    the 20T idler's own bearings are NOT CHECKED (the part's bearings and ratings are not listed); the")
+    out.append("    the 20T pulley turns on its shaft's two SKF 625-2Z (rated above); the cartridge tower's three 20T idlers")
+    out.append("    still run on their own small bearings, which the part's listing does not rate (NOT CHECKED, as in v3); the")
     out.append("    printed belt flanges (1.5 mm) guide the belt sideways only and carry no structural load; the worm")
     out.append("    housing is v1's (thinnest wall HRoof %.0f mm); its drive 608s sit in 6061 carriers and the pillow block is"
                " 6061 (v3)" % P["HRoof"])
@@ -2520,11 +2545,10 @@ def Checks(g, fixed, refs, brackets, notch):
     # 0.17 kN each) is NOT READ here; on that assumption S2 would leave a static factor near 1.1. A warning until the
     # part's bearings are read (or a 20T idler with larger bearings is chosen)
     fI = STR.get("LibIdlerS2", 0.0)
-    warn += 1
-    Line("  WARNING: the library's 20T idler carries %.0f N under S2 (%.0f N under S1) on its own two bearings, not rated "
-         "(the listing gives none); with MR105-class bearings (C0 about 0.17 kN each, ASSUMED, not read) the S2 static "
-         "factor would be about %.1f: read the part's bearings before ordering" % (fI, STR.get("LibIdlerS1", 0.0),
-                                                                                    2 * 170.0 / fI if fI else 0.0))
+    Line("  library top idler: %.0f N under S2 (%.0f N under S1) on a 5 mm shaft in two SKF 625-2Z; checked in the library "
+         "structure section (static factor against SKF's C0 0.38 kN, rule 1.5); the 20T idler first chosen, on its own "
+         "unrated bearings (MR105 class, C0 about 0.17 kN each), would have left about %.1f" % (
+             fI, STR.get("LibIdlerS1", 0.0), 2 * 170.0 / fI if fI else 0.0))
     Line()
     # ---- CHANGED, new (lane cart-fixed): structural checks of the shared cartridge tower
     sl, rows, sb = CartStructure(g)

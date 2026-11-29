@@ -256,7 +256,7 @@ Storage towers interface v20261128-C: checks (tools/build_stowage_interface.py f
   beam positions on the columns and the beams' NPN parts: not designed (wiring rule: NPN open collector only), WARNING
 
 8. Today's tools/build_belt_elevator.py (v20261128-E) against the keep-ins and the head (13 states per tower)
-  490 part states checked (13 per tower and the two at the library state rule's limit); 64 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
+  492 part states checked (13 per tower and the two at the library state rule's limit); 64 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   box slide path: the belt model's parts end by x 257.00 (TieBase_I4), against 257.525  ok
   hand paths against every belt-model part at every state  ok, none
   every part inside its owner's keep-in at every state

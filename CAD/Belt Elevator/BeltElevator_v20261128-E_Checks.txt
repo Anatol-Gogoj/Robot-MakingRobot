@@ -5,8 +5,8 @@ Geometry
   30T drive pitch diameter 19.10; belt on the tooth tips r 9.295..10.675 (teeth not modelled); 20T idlers, tips r 6.112
   belt loops in the model: 2 (AB, CD), one per tower: ok
   library (one shared loop AB): plane y 191.0, 30T drive on a shaft along y at x 114.0, z 40.0; 20T idler axle z 320.0;
-    loop about 610.0 mm on the pitch lines (both ends in carriage A's and B's clamp tabs); idler flanges z 311.0..329.0 (r 9.0,
-    ASSUMED), idler cheeks z 312.5..332.1; spine x 52.9..91.0, y 181.47..200.53; head plate z 332.09..336.85
+    loop about 610.0 mm on the pitch lines (both ends in carriage A's and B's clamp tabs); idler flanges z 312.0..329.0 (r 9.0,
+    ASSUMED), idler cheeks z 310.0..332.1; spine x 52.9..91.0, y 181.47..200.53; head plate z 332.09..336.85
   library runs tilt 0.65 deg between the pulleys; clamp faces on the mean line, 7.704 from the loop axis; a run bends at most 6.3 deg at its clamp (B at pad 344.0), a side load on the tab of 3.3 N at the 30 N preload and 15.3 N under S2: the clamp's entry edges are rounded (r 2, ASSUMED, not drawn)
   cartridge (one shared loop): plane x 243.0, 30T drive on D's run at y 144.15 and a 20T idler on C's run at y 166.42, both on axles along x at z 40.0; two 20T top idlers
     at z 336.5 (y 140.97 and 166.42), runs at y 133.47..134.85 (D) and 172.53..173.91 (C); loop length about 686 mm
@@ -15,12 +15,12 @@ Geometry
   library pad top 118.12..344.00 (PA + PB = 462.12); C 150.00..345.24, D 139.50..334.74 (PC + PD = 484.73)
 
 Clamp window (centre of the clamped part = pad top - clamp drop, set per column)
-  library (clamp tab 24 tall): centre at least 66.50 (2 mm over the drive flanges) and at most 297.00 (2 mm
+  library (clamp tab 24 tall): centre at least 66.50 (2 mm over the drive flanges) and at most 296.00 (2 mm
   under the idler flanges and the cheeks); cartridge (carriage 62.6 tall): at least 93.15 (2 mm over the base
   bar) and at most 293.20 (2 mm under the idler flanges and the idler head)
   the study's 66 puts every carriage top into its idler pulley at the top of its travel: CHANGED
-    A pad 118.12..344.00, drop window 47.00..51.62, drop 49.3 ok -> carriage centre 68.82..294.70 inside
-    B pad 118.12..344.00, drop window 47.00..51.62, drop 49.3 ok -> carriage centre 68.82..294.70 inside
+    A pad 118.12..344.00, drop window 48.00..51.62, drop 49.3 ok -> carriage centre 68.82..294.70 inside
+    B pad 118.12..344.00, drop window 48.00..51.62, drop 49.3 ok -> carriage centre 68.82..294.70 inside
     C pad 150.00..345.24, drop window 52.04..56.85, drop 54.4 ok -> carriage centre 95.60..290.84 inside
     D pad 139.50..334.74, drop window 41.54..46.35, drop 43.9 ok -> carriage centre 95.60..290.84 inside
 
@@ -94,7 +94,7 @@ Library stack zones inside the strip, x 1.0..257.5, y 0..458.8 (ADDED: build_mas
   StackZoneB x 1.09..134.00, y 211.19..343.53  ok
 
 Storage interface (#279, tools/stowage_interface.py v20261128-C): keep-ins and the head's swept volume
-  490 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
+  492 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
   64 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   every part inside its owner's keep-in at every state: ok
   no part enters a cable route, a connector park, the prep towers or the camera keep-in: ok
@@ -181,23 +181,26 @@ Structure of the shared library tower (ADDED, lane lib-alt; v2 brief S1/S2/S3 an
   CarriagePlateB free corner, y      | S3   | 20 N, L 26.2           |   0.0921 mm |   3.25 MPa | ok (<= 0.50 mm) (<= 138 MPa)
   CarriageTabB tip, x                | S3   | 20 N, L 26.5           |   0.0035 mm |   3.29 MPa | ok (<= 0.50 mm) (<= 138 MPa)
   LibHeadPlate (6061 4.76)           | S1   | 93.3 N idler, L 23.0   |   0.0153 mm |  14.21 MPa | ok (<= 0.05 mm) (<= 138 MPa)
-  LibIdlerCheek x2 (6061 6.35)       | S1   | 46.7 N each            |           - |   1.47 MPa | ok (<= 138 MPa)
-  IdlerAxleAB (M5, 8.8)              | S1   | 93.3 N, span 16.9      |   0.0036 mm |  61.69 MPa | ok (<= 0.05 mm) (<= 427 MPa); minor diameter 4.019
+  LibIdlerCheek (6061 6.35, 625 seat) | S1   | 59.7 N, the nearer cheek |           - |   7.35 MPa | ok (<= 138 MPa); the two walls beside the bearing seat
+  IdlerShaftAB (steel 5)             | S1   | 93.3 N, a 8.4 b 14.9   |   0.0034 mm |  40.95 MPa | ok (<= 0.05 mm) (<= 233 MPa)
+  Idler 625-2Z pair (SKF)            | S1   | 59.7 N on the nearer one |           - |         - | ok; static factor 6.37 against C0 380 N (SKF), rule 1.5 ok
   Spine (idler load, eccentric)      | S1   | 93.3 N at 52.1         |           - |   1.86 MPa | ok (<= 138 MPa)
   LibCommonShaft (steel 8)           | S1   | 93.3 N, a 34.5 b 13.0  |   0.0033 mm |  17.53 MPa | ok (<= 0.05 mm) (<= 125 MPa)
   ShaftBlockLib (6061)               | S1   | 67.8 N                 |           - |   0.44 MPa | ok (<= 138 MPa); 608 seat and section
   LibHeadPlate (6061 4.76)           | S2   | 313.3 N idler, L 23.0  |   0.0512 mm |  47.71 MPa | ok (<= 138 MPa)
-  LibIdlerCheek x2 (6061 6.35)       | S2   | 156.7 N each           |           - |   4.93 MPa | ok (<= 138 MPa)
-  IdlerAxleAB (M5, 8.8)              | S2   | 313.3 N, span 16.9     |   0.0122 mm | 207.10 MPa | ok (<= 427 MPa); minor diameter 4.019
+  LibIdlerCheek (6061 6.35, 625 seat) | S2   | 200.3 N, the nearer cheek |           - |  24.67 MPa | ok (<= 138 MPa); the two walls beside the bearing seat
+  IdlerShaftAB (steel 5)             | S2   | 313.3 N, a 8.4 b 14.9  |   0.0115 mm | 137.49 MPa | ok (<= 233 MPa)
+  Idler 625-2Z pair (SKF)            | S2   | 200.3 N on the nearer one |           - |         - | ok; static factor 1.90 against C0 380 N (SKF), rule 1.5 ok
   Spine (idler load, eccentric)      | S2   | 313.3 N at 52.1        |           - |   6.24 MPa | ok (<= 138 MPa)
   LibCommonShaft (steel 8)           | S2   | 313.3 N, a 34.5 b 13.0 |   0.0110 mm |  58.86 MPa | ok (<= 125 MPa)
   ShaftBlockLib (6061)               | S2   | 227.6 N                |           - |   1.48 MPa | ok (<= 138 MPa); 608 seat and section
-  LibHeadPlate corner, vertical      | S3   | 20 N, L 33.0           |   0.0097 mm |   4.37 MPa | ok (<= 0.50 mm) (<= 138 MPa)
-  LibHeadPlate corner, y (spine)     | S3   | 20 N at z 336.9        |   0.1078 mm |   3.15 MPa | ok (<= 0.50 mm) (<= 138 MPa)
+  LibHeadPlate corner, vertical      | S3   | 20 N, L 35.0           |   0.0115 mm |   4.63 MPa | ok (<= 0.50 mm) (<= 138 MPa)
+  LibHeadPlate corner, y (spine)     | S3   | 20 N at z 336.9        |   0.1094 mm |   3.15 MPa | ok (<= 0.50 mm) (<= 138 MPa)
   LibHeadPlate corner, x (spine)     | S3   | 20 N at z 336.9        |   0.0651 mm |   2.32 MPa | ok (<= 0.50 mm) (<= 138 MPa)
-  LibIdlerCheek bottom corner, y     | S3   | 20 N, L 19.6           |   0.1095 mm |   2.91 MPa | ok (<= 0.50 mm) (<= 138 MPa)
+  LibIdlerCheek bottom corner, y     | S3   | 20 N, L 22.1           |   0.1114 mm |   2.74 MPa | ok (<= 0.50 mm) (<= 138 MPa)
   Rules (v2 brief)
-    the 20T idler's own bearings are NOT CHECKED (the part's bearings and ratings are not listed); the
+    the 20T pulley turns on its shaft's two SKF 625-2Z (rated above); the cartridge tower's three 20T idlers
+    still run on their own small bearings, which the part's listing does not rate (NOT CHECKED, as in v3); the
     printed belt flanges (1.5 mm) guide the belt sideways only and carry no structural load; the worm
     housing is v1's (thinnest wall HRoof 4 mm); its drive 608s sit in 6061 carriers and the pillow block is 6061 (v3)
     guides: two MGN12 rails screwed to the spine tube along their whole length (z 12..332.1); no rod
@@ -207,7 +210,7 @@ Structure of the shared library tower (ADDED, lane lib-alt; v2 brief S1/S2/S3 an
     cartridge spine (v3); in y the spine and fin stand alone and pass S3 (above).
   structural failures in this section: 0
 
-  WARNING: the library's 20T idler carries 313 N under S2 (93 N under S1) on its own two bearings, not rated (the listing gives none); with MR105-class bearings (C0 about 0.17 kN each, ASSUMED, not read) the S2 static factor would be about 1.1: read the part's bearings before ordering
+  library top idler: 313 N under S2 (93 N under S1) on a 5 mm shaft in two SKF 625-2Z; checked in the library structure section (static factor against SKF's C0 0.38 kN, rule 1.5); the 20T idler first chosen, on its own unrated bearings (MR105 class, C0 about 0.17 kN each), would have left about 1.1
 
 Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and rules)
   materials: 6061-T6 E 69 GPa, allowable 184 MPa (yield 276 / 1.5); 1018 steel E 200 GPa, allowable 247 MPa
@@ -336,4 +339,4 @@ Not modelled
   interface keep-ins); bearing retention; the worm's thrust path is drawn only as bores in the housing; the
   angle brackets at the StorageTie's ends
 
-0 check(s) failed, 1 warning(s)
+0 check(s) failed, 0 warning(s)
