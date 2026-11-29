@@ -1074,7 +1074,7 @@
 //#define USE_ZMAX_PLUG
 #define USE_IMAX_PLUG     // Filter Feed (Motor 1) endstop on pin 15 (far end)
 //#define USE_JMAX_PLUG
-//#define USE_KMAX_PLUG
+#define USE_KMAX_PLUG     // Syringe (K) C_MAX endstop at fully-pushed end, pin 64 (A10), #284
 //#define USE_UMAX_PLUG
 //#define USE_VMAX_PLUG
 //#define USE_WMAX_PLUG
@@ -1144,7 +1144,7 @@
 #define Z_MAX_ENDSTOP_INVERTING false // Set to true to invert the logic of the endstop.
 #define I_MAX_ENDSTOP_INVERTING true // NO switch, internal pullup: HIGH=untriggered, LOW=triggered
 #define J_MAX_ENDSTOP_INVERTING false // Set to true to invert the logic of the endstop.
-#define K_MAX_ENDSTOP_INVERTING false // Set to true to invert the logic of the endstop.
+#define K_MAX_ENDSTOP_INVERTING true // Syringe C_MAX NO switch, internal pullup: HIGH=untriggered, LOW=triggered
 #define U_MAX_ENDSTOP_INVERTING false // Set to true to invert the logic of the endstop.
 #define V_MAX_ENDSTOP_INVERTING false // Set to true to invert the logic of the endstop.
 #define W_MAX_ENDSTOP_INVERTING false // Set to true to invert the logic of the endstop.
