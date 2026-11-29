@@ -11,47 +11,43 @@ Start there.
 
 ```
 Robot-MakingRobot/
-├── firmware/Marlin-2.1.2.7/     # Full Marlin 2.1.2.7 source tree (the PlatformIO project)
-│   └── Marlin/
-│       ├── Configuration.h          # Main firmware config (heavily customized)
-│       ├── Configuration_adv.h      # Advanced config: SPINCOATER, UV_LID_INTERLOCK, MOTOR_POWER_SENSE
-│       └── src/
-│           ├── pins/ramps/
-│           │   └── pins_RAMPS_14_RMR.h  # Custom pin mapping (K syringe axis, J endstop on pin 23, Serial2 freed)
-│           ├── core/boards.h            # Board ID registration (patched)
-│           ├── pins/pins.h              # Board routing (patched)
-│           ├── feature/
-│           │   ├── spincoater.h/.cpp    # ODrive S1 raw ASCII protocol layer over Serial2
-│           │   ├── uv_interlock.h/.cpp  # UV lamp lid interlock (compiled out today, see below)
-│           │   └── motor_power.h/.cpp   # Motor-power (E-stop contactor) sense
-│           ├── gcode/calibrate/G28.cpp  # Custom homing order (patched)
-│           ├── gcode/motion/G0_G1.cpp   # Refuses moves after a motor-power loss until re-homed (patched)
-│           ├── gcode/control/
-│           │   ├── M42.cpp              # DIRECT_PIN_CONTROL (patched: S<=1 guard, UV interlock hook)
-│           │   ├── M280.cpp             # Servo handling (patched)
-│           │   ├── M750.cpp             # Spincoater spin cycle
-│           │   ├── M751_M752.cpp        # Spincoater home datum / index search
-│           │   ├── M753.cpp             # ODrive UART diagnostic
-│           │   └── M754.cpp             # ODrive configuration dump (read-only)
-│           ├── MarlinCore.cpp           # Patched: spincoater stop in kill() and setup(), interlock idle tasks
-│           └── inc/SanityCheck.h        # Servo deactivation check bypass (patched)
+├── firmware/
+│   ├── Marlin-2.1.2.7/              # Patched Marlin 2.1.2.7, the PlatformIO project (platformio.ini)
+│   │   └── Marlin/
+│   │       ├── Configuration.h          # Main firmware config (heavily customized)
+│   │       ├── Configuration_adv.h      # Advanced config: SPINCOATER, relays, UV_LID_INTERLOCK, MOTOR_POWER_SENSE
+│   │       └── src/                     # Patched Marlin files and the RMR features (list in claude.md)
+│   │           └── pins/ramps/pins_RAMPS_14_RMR.h  # RMR pin map (board ID 1025)
+│   └── programs/DemoProgram.gcode   # Demo pick-and-place cycle
 ├── ui/                           # The machine's two browser pages (see the note below)
 │   ├── RMR_Controller.html          # Web controller (click-optimized, for debugging and tuning)
 │   ├── RMR_Touch.html               # Touchscreen web UI (for operation)
 │   ├── RUN_LOG_PLAN.md              # Design notes for the Run Log tab
 │   └── tests/                       # Node checks for the two pages (see ui/tests/README.md)
-├── archive/
-│   ├── e-axis-programs/             # Retired E-axis syringe programs and segment runner (reference only, see its README)
-│   └── spincoater-nano/             # Retired Nano RP2040 spincoater bring-up (reference only, see its README)
-│       ├── SpincoaterStage/             # PlatformIO project: platformio.ini, src/main.cpp (v2.6),
-│       │                                #   SpincoaterDashboard.html, INTEGRATION_PLAN.md (stale, see below)
-│       └── SpincoaterStage.ino          # Original Arduino IDE spincoater sketch
-├── firmware/programs/DemoProgram.gcode  # Demo pick-and-place cycle
+├── pi-panel/                     # Raspberry Pi touch-panel bridge, GPIO config, systemd unit, udev rules, README
+├── CAD/                          # CAD sources (FreeCAD, SolidWorks) and STEP exports
+│   ├── 10_dispense/                 # 150 mL syringe adapter, plunger wedge clamp, tip cap
+│   ├── 15_storage_towers/           # Mask stowage layout, storage interface, belt elevator
+│   ├── 16_head_interface/           # Gripper-A and Gripper-B envelopes and the head interface model
+│   ├── Control Box/                 # Control box block model
+│   ├── Endstops/                    # Endstop mounts and bumpers
+│   ├── Exploratory Masks/           # Early resin and thin mask designs
+│   ├── Filter Cartridge/            # Filter cartridge and mask, print set, latch test, lobe hold, assembly jig
+│   ├── Filter Sandwich Subassembly/ # Filter sandwich lower and upper disks
+│   ├── Gripper-A/                   # Gripper-A assembly and pad overmold (SolidWorks)
+│   ├── Operator Panel/              # Operator panel model and its printed parts
+│   ├── Spincoater/                  # Catch basin and the lid argon diffuser (Lid Diffuser/)
+│   ├── PSU DIN mount.SLDPRT/.STEP   # DIN rail mount for the power supply
+│   └── PowerSwitch2020Mount.FCStd, PowerSwitch2020Mount-Body.step  # Power switch mount on 2020 extrusion
 ├── tools/
-│   ├── contrast_check.py            # WCAG contrast checker for the UI color themes
+│   ├── build_*.py                   # FreeCAD scripts that build or edit the CAD files (never edit their output by hand)
+│   ├── stowage_interface.py         # Storage towers numbers shared by the storage generators
+│   ├── draw_wiring.py               # Control box wiring sheets, cut files and BOMs in docs/wiring/
+│   ├── check_dxf.py, check_nest.py, check_wiring_pins.py  # Checks of the cut files and of the drawn Mega pins
+│   ├── draw_lid_diffuser.py         # Lid diffuser concept sheet in docs/spincoater/
+│   ├── layout_study/                # Control box packing study
+│   ├── contrast_check.py            # WCAG contrast check of the UI color themes
 │   └── sync_runlog.py               # Copies the shared Run Log module from the Controller to the Touch UI
-├── pi-panel/                     # Raspberry Pi touch-panel bridge, GPIO config, systemd unit, README
-├── PIN_MAP.md                    # Consolidated pin map + wiring reference (authoritative bench doc)
 ├── docs/                         # Docs, one folder per subsystem (plan in docs/layout/README.md)
 │   ├── adr/                         # Architecture decision records (index in docs/adr/README.md)
 │   ├── bench/RUN_SHEET.md           # Bench run sheet (four lanes, Tasks 1 to 15) with dated results
@@ -61,11 +57,18 @@ Robot-MakingRobot/
 │   ├── sensors/                     # USB sensor hub (SENSOR_HUB.md)
 │   ├── spincoater/
 │   │   ├── ODRIVE_CONFIG.md         # ODrive S1 configuration as recorded 2026-08-13
-│   │   └── SpincoaterPinMap.jfif    # ODrive S1 J11 connector pinout image
+│   │   ├── SpincoaterPinMap.jfif    # ODrive S1 J11 connector pinout image
+│   │   └── lid_diffuser_sketch.png/.svg  # Earlier lid diffuser concept sheet
 │   ├── storage/                     # Storage towers: INTERFACE.md and the v4 capacity study (v4-capacity/)
 │   └── wiring/                      # Control box drawings, cut files and BOMs (see its README)
+├── archive/
+│   ├── e-axis-programs/             # Retired E-axis syringe programs and segment runner (reference only, see its README)
+│   └── spincoater-nano/             # Retired Nano RP2040 spincoater bring-up (reference only, see its README)
+│       ├── SpincoaterStage/             # PlatformIO project: platformio.ini, src/main.cpp (v2.6),
+│       │                                #   SpincoaterDashboard.html, INTEGRATION_PLAN.md (stale, see below)
+│       └── SpincoaterStage.ino          # Original Arduino IDE spincoater sketch
+├── PIN_MAP.md                    # Consolidated pin map + wiring reference (authoritative bench doc)
 ├── AI_ATTRIBUTION.md             # AI assistance disclosure
-├── CAD/                          # Printed-part CAD: FreeCAD and SolidWorks sources, STEP exports
 ├── claude.md                     # Detailed firmware architecture and project docs
 └── README.md                     # This file
 ```
