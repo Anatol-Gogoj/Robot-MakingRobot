@@ -125,7 +125,7 @@ async function runManual(fn, opts) {
 console.log('\n0  LID_CLOSED_MIN_DEG equals LID_CLOSED_MIN_ANGLE in M750.cpp');
 {
   const here = dirname(fileURLToPath(import.meta.url));
-  const src = readFileSync(join(here, '..', 'Marlin-2.1.2.7', 'Marlin', 'src', 'gcode', 'control', 'M750.cpp'), 'utf8');
+  const src = readFileSync(join(here, '..', 'firmware', 'Marlin-2.1.2.7', 'Marlin', 'src', 'gcode', 'control', 'M750.cpp'), 'utf8');
   const m = /#define\s+LID_CLOSED_MIN_ANGLE\s+(\d+)/.exec(src);
   ok('M750.cpp defines LID_CLOSED_MIN_ANGLE', !!m, null);
   ok('the page uses the same angle', m && ev('LID_CLOSED_MIN_DEG') === +m[1], [m && m[1], ev('LID_CLOSED_MIN_DEG')]);

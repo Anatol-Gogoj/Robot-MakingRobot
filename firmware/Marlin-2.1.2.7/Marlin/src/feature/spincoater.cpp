@@ -1,7 +1,7 @@
 /**
  * spincoater.cpp — ODrive S1 raw ASCII communication layer
  *
- * Direct port of SpincoaterStage/src/main.cpp v2.6 ODrive wrappers.
+ * Direct port of archive/spincoater-nano/SpincoaterStage/src/main.cpp v2.6 ODrive wrappers.
  * All Serial1 calls → SPINCOATER_SERIAL, all Serial.print → Marlin serial macros.
  *
  * IMPORTANT: Every cycle-level blocking loop calls idle()/safe_delay() to

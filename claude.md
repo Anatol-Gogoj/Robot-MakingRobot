@@ -74,7 +74,7 @@ Custom board `BOARD_RAMPS_14_RMR` (ID **1025**) inherits from stock RAMPS 1.4 an
 
 > **Do not use 1020.** That ID is stock `BOARD_RAMPS_14_EFB` (`boards.h:45`). Registering RMR as 1020 is *not* a compile error — the macro names differ — so it fails silently: `pins.h` reaches its `RAMPS_14_EFB` branch before `#elif MB(RAMPS_14_RMR)`, and the board is flashed with stock RAMPS pin assignments instead of `pins_RAMPS_14_RMR.h`. The J endstop lands back on pin 17 (Serial2 TX to the ODrive) and heater/fan MOSFETs are driven where steppers should be.
 
-**Files that define the board:**
+**Files that define the board** (under `firmware/Marlin-2.1.2.7/`):
 - `Marlin/src/pins/ramps/pins_RAMPS_14_RMR.h` — pin overrides and conflict resolution
 - `Marlin/src/core/boards.h` — board ID registration (`boards.h:50`, `#define BOARD_RAMPS_14_RMR 1025`)
 - `Marlin/src/pins/pins.h` — routing `MB(RAMPS_14_RMR)` to the pins file
@@ -292,12 +292,12 @@ M999             # recover from "stopped" state (NOT from M112 — after M112, r
 - Baud rate: 250000 (Marlin default)
 
 ### Build Steps
-1. Clone Marlin 2.1.x
-2. Copy Configuration.h, Configuration_adv.h into `Marlin/`
-3. Copy pins_RAMPS_14_RMR.h into `Marlin/src/pins/ramps/`
-4. Add board ID to `Marlin/src/core/boards.h`
-5. Add routing to `Marlin/src/pins/pins.h`
-6. Build with PlatformIO (checkmark button or `pio run -e mega2560`)
+1. The patched Marlin 2.1.2.7 tree is vendored in `firmware/Marlin-2.1.2.7/`, the PlatformIO project (`platformio.ini`): open that folder in VS Code, or `cd` into it. Nothing is cloned or copied
+2. The RMR configuration is `Marlin/Configuration.h` and `Marlin/Configuration_adv.h`. Firmware paths in this file that start with `Marlin/` are relative to `firmware/Marlin-2.1.2.7/`
+3. The RMR pin map is `Marlin/src/pins/ramps/pins_RAMPS_14_RMR.h`
+4. Its board ID is registered in `Marlin/src/core/boards.h`
+5. Its routing is in `Marlin/src/pins/pins.h`
+6. Build with PlatformIO (checkmark button or `pio run -e mega2560`), from a short path: the AVR toolchain fails on paths over 260 characters (**Bench findings**)
 7. Upload (arrow button or `pio run -e mega2560 -t upload`)
 
 ### Serial Interface
@@ -905,6 +905,8 @@ Both UIs carry functionally equivalent — not byte-identical — spincoater par
 
 ## File Inventory
 
+Firmware locations that start with `Marlin/` are relative to `firmware/Marlin-2.1.2.7/`.
+
 | File | Location | Purpose |
 |------|----------|---------|
 | Configuration.h | `Marlin/` | Main firmware config |
@@ -929,7 +931,7 @@ Both UIs carry functionally equivalent — not byte-identical — spincoater par
 | gcode.cpp | `Marlin/src/gcode/` | M-code dispatch (M750–M754 cases added, `:972-976`) |
 | gcode.h | `Marlin/src/gcode/` | M-code declarations (M750–M754 added, `:1133-1137`) |
 | MarlinCore.cpp | `Marlin/src/` | Patched — `RmrRelays::allOff()` (`:914`), `Spincoater::safeStop()` (`:916`) then `Spincoater::emergencyStop()` (`:922`) in `kill()`; `RmrRelays::allOff()` again in `minkill()`; `RmrRelays::allOff()` at the top of `setup()` and `Spincoater::startupSafetyDisarm()` later in it (`:1308`); UV-lid and motor-power idle tasks. Issues #40, #98, #131 |
-| features.ini | `Marlin-2.1.2.7/ini/` | Build-src-filter registration: `SPINCOATER` (`:255`, spincoater.cpp + M750/M751_M752/M753/M754.cpp), `UV_LID_INTERLOCK` and `MOTOR_POWER_SENSE` (`:256-257`) |
+| features.ini | `firmware/Marlin-2.1.2.7/ini/` | Build-src-filter registration: `SPINCOATER` (`:255`, spincoater.cpp + M750/M751_M752/M753/M754.cpp), `UV_LID_INTERLOCK` and `MOTOR_POWER_SENSE` (`:256-257`) |
 | SanityCheck.h | `Marlin/src/inc/` | Patched — DEACTIVATE_SERVOS_AFTER_MOVE check bypassed |
 | PIN_MAP.md | repo root | Consolidated pin map + wiring reference (authoritative bench doc). **Not updated by this stack** — it does not yet reflect the e-stop / homing / bounded-wait / strict-parsing changes, and it contradicts this file on J11 logic power (see the UNVERIFIED note above) |
 | RMR_Controller.html | repo root | Unified Web Serial controller (gantry + spincoater) — click-optimized, full control, for debugging/tuning |
@@ -938,7 +940,7 @@ Both UIs carry functionally equivalent — not byte-identical — spincoater par
 | RUN_LOG_PLAN.md | repo root | Run Log design: what the reference sheet dictates, event sources, hold semantics, persistence/export, the owner's 2026-09-14 decisions, what was built |
 | DISPENSE_150ML.md | repo root | The 150 mL catheter-tip syringe retune: measured constants, derivation summary, how each item maps onto this machine's C/B axes, the sequencer fields it became, test plan |
 | archive/e-axis-programs/ | `archive/e-axis-programs/` | Reference only, not maintained and not run by `tests/run.mjs`. The retired programs that dispense through the E axis, which the firmware silently ignores (gotcha #1): `fullcode.gcode`, `LayerCycle.gcode`, `LayerCycle.segments.gcode`, `SpinCoatUVCure.gcode`, `RMR_SegmentRunner.html` and its two tests (`tests/segment-runner.test.mjs`, `tests/layercycle-equivalence.test.mjs`). Archived in #173 (2026-10-20); its `README.md` says why and what replaced them (the Process Sequencer and the Run Log device presets) |
-| DemoProgram.gcode | repo root | Demo pick-and-place cycle |
+| DemoProgram.gcode | `firmware/programs/` | Demo pick-and-place cycle |
 | tests/ | `tests/` | Stub-DOM harness for the browser pages (PR #87): `run.mjs`, `harness.mjs`, `syntax-check.mjs` and nineteen `*.test.mjs`, described in `tests/README.md`. Runs under Node 18+, or on Windows under VS Code's bundled Electron (`ELECTRON_RUN_AS_NODE=1`). On `main` (2026-11-28, with the #286 check added): **29 passed, 0 failed, 0 skipped**, and any failure is a regression. `harness.mjs` runs **every** inline script of a page in one vm scope (it used to pick the first one, the pre-paint theme script, so nothing worked) |
 | CAD/ | `CAD/` | Printed-part CAD: FreeCAD sources and STEP exports (endstops, 150 mL syringe adapter, filter sandwich, power-switch mount) and the SolidWorks Gripper-A assembly (#136). `CAD/Control Box/` holds the control box's 3D block model, built by `tools/build_box_model.py`; never edit it by hand. `CAD/Operator Panel/` holds the operator panel model (display, front plate, cradle, bracket), built by `tools/build_operator_panel.py` (issue #219); never edit it by hand either. The raw display scan stays local in `CAD/DisplayScan/` (gitignored). `CAD/Filter Cartridge/` (the filter cartridge, mask and head coupling, its 0.4 mm-nozzle print set, `Latch test/` for the combo-pile mask library, and `Lobe hold/` in both for the mask held by magnets in the head's ball lobes, issue #230) is generated by `tools/build_filter_cartridge.py` and `tools/build_latch_test.py`; never edit it by hand. `CAD/Mask Stowage/` (the layout of the device-agnostic mask library in two piles, the two prep towers on the control box lid, the fresh-cartridge column C on the reused I axis and the spent bin D, with its sketch sheet, check report and mask search simulation, issue #232) is generated by `tools/build_mask_stowage.py`; never edit it by hand either. In `CAD/150 mL Syringe Adapter/`, the `v20261123-A` files (a screwless plunger clamp: a frame screwed to the C carriage and a hand-pushed wedge slider under the thumb pad, issue #241, with a one-hand ratchet release, issue #246) are generated by `tools/build_plunger_wedge.py`; the older versions there are hand-made. `CAD/Tip Cap/` (the servo-driven bistable tip cap with a size 00 silicone stopper, issue #243) is generated by `tools/build_tip_cap.py`; never edit it by hand. `CAD/Spincoater/Lid Diffuser/` (the UV lid's argon diffuser, issue #251) is generated by `tools/build_lid_diffuser.py`; never edit it by hand. `CAD/Belt Elevator/` (the worm-and-belt drive of both storage towers, issue #267: the library columns A and B on a new U axis and the cartridge tower C and D on the I axis) is generated by `tools/build_belt_elevator.py`; never edit it by hand |
 | docs/adr/ | `docs/adr/` | Architecture decision records, one per durable decision, indexed in `docs/adr/README.md`. 0001 to 0006 came from the August handoffs (issue #129) |

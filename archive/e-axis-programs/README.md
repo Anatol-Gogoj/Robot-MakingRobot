@@ -32,7 +32,7 @@ The Process Sequencer in `RMR_Controller.html` and `RMR_Touch.html` runs the Hom
 Spin Coater, UV and Stamp blocks. Per-material values (dispense volume, spin recipe, cure time)
 live in the Run Log device presets, not in G-code. See `docs/adr/0005`.
 
-`DemoProgram.gcode` stays in the repo root: it has no E moves, and the Stamp block's defaults
+`DemoProgram.gcode` stays in use, in `firmware/programs/`: it has no E moves, and the Stamp block's defaults
 come from it.
 
 ## The moved tests do not run
