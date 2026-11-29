@@ -14,14 +14,14 @@ The partner head-CAD repo that shares the ID space names its print files `ID_Par
 
 ### Process tokens
 
-Every FFF print is on the 0.4 mm nozzle except PET-CF, which is printed on the 0.6 mm nozzle (owner, 2026-11-28).
+Every FFF print is on the 0.4 mm nozzle except PET-CF, which is printed on the 0.6 mm nozzle (owner, 2026-11-28). That includes the stencil masks of groups 7 and 8: their 0.1 mm first layer prints on the 0.4 mm nozzle.
 
 | Token | Use |
 | --- | --- |
 | `N0.4_PLA`, `N0.4_PETG`, `N0.4_ASA` | FFF prints on the 0.4 mm nozzle |
 | `N0.6_PET-CF` | PET-CF prints |
 | `N0.4` alone | FFF on the 0.4 mm nozzle, material open |
-| `N0.2` | the stencil masks of groups 7 and 8, as the shared print list names them: the ThinMask stencil needs a 0.1 mm first layer, which is a 0.2 mm nozzle setup (`CAD/Filter Cartridge/Latch test/README.md:25-27, 63, 309-311`) |
+| `cast_Ecoflex-00-10` | silicone cast in a printed mold (the Gripper-B pad, group 14) |
 | `laser` (`laser_engrave` for an engrave layer) | laser-cut parts |
 
 A process note follows the process when one part comes in several prints, for example `_N0.4_PLA_white` and `_N0.4_PLA_black` for the two colors of a two-color print.
@@ -81,7 +81,7 @@ Extensions stay. "Refs" lists the text files outside the CAD tree that name the 
 
 | Now | Proposed | Process source | Refs |
 | --- | --- | --- | --- |
-| `Lobe hold/FilterCartridge-Mask-LobeHold` | `7-02_Mask_ThinMask20261016_LobeHold_v03_1pcs_N0.2` | Latch test README:311 | generator, Latch test README |
+| `Lobe hold/FilterCartridge-Mask-LobeHold` | `7-02_Mask_ThinMask20261016_LobeHold_v03_1pcs_N0.4` | owner, 2026-11-28 (Latch test README:311 still says 0.2 mm) | generator, Latch test README |
 | `Exploratory Masks/ThinMask_20261016.STEP` | `7-90_Stencil_ThinMask20261016_v01_ref.STEP` | input pattern for every mask | **build_filter_cartridge.py:170 `StencilPattern`**, Latch test README; an external head build reads it through this generator |
 | `Exploratory Masks/ResinMask_20261016` (.SLDPRT, .STEP) | `7-91_Stencil_ResinMask20261016_v01_ref` | dead end (Form 4L masks warped) | none; rename the SLDPRT in SolidWorks |
 
@@ -89,17 +89,17 @@ Extensions stay. "Refs" lists the text files outside the CAD tree that name the 
 
 | Now | Proposed | Process source |
 | --- | --- | --- |
-| `LatchTest-Mask-Recess0.0` / `0.5` / `1.0` | `8-01/8-02/8-03_Latch_mask_recess0.0/0.5/1.0_v03_1pcs_N0.2` | Latch test README:25-27 |
+| `LatchTest-Mask-Recess0.0` / `0.5` / `1.0` | `8-01/8-02/8-03_Latch_mask_recess0.0/0.5/1.0_v03_1pcs_N0.4` | owner, 2026-11-28 (README:25-27 still say 0.2 mm) |
 | `LatchTest-PullTool` | `8-04_Pull_tool_v02_1pcs_N0.4` | README:28 |
 | `LatchTest-PileSeat` | `8-05_Pile_seat_v03_1pcs_N0.4` | README:29 |
 | `LatchTest-Base-acrylic-3mm` / `-engrave` (.dxf) | `8-06_Base_acrylic_3mm_v02_1pcs_laser` / `_laser_engrave` | README:30-31 |
 | `Lobe hold/LatchTest-LobeHold-PullTool` | `8-07_Pull_tool_LobeHold_v02_1pcs_N0.4` | README:310 |
-| `Lobe hold/LatchTest-LobeHold-Mask-Recess0.0/0.5/1.0` | `8-08/8-09/8-10_Latch_mask_LobeHold_recess0.0/0.5/1.0_v02_1pcs_N0.2` | README:309 |
+| `Lobe hold/LatchTest-LobeHold-Mask-Recess0.0/0.5/1.0` | `8-08/8-09/8-10_Latch_mask_LobeHold_recess0.0/0.5/1.0_v02_1pcs_N0.4` | owner, 2026-11-28 (README:309 still says 0.2 mm) |
 | `LatchTest.FCStd` | `8-00_Latch_test_model_v01.FCStd` | model |
 
 Refs: `build_latch_test.py` (writes every name, from line 393), `Latch test/README.md`.
 
-The version numbers in groups 6 to 8 come from the shared print list. #263 (the label ear, merged) changed the lobe-hold mask after that list was read, so its version is recounted in the group 6 to 8 PR. The seated ball pockets are on the unmerged `claude/ball-pocket-seats` branch, so RMR `main` may be one version behind on the masks. The group 6 to 8 PR checks with checksums which files are identical to the partner's.
+The version numbers in groups 6 to 8 come from the shared print list. #263 (the label ear, merged) changed the lobe-hold mask after that list was read, so its version is recounted in the group 6 to 8 PR. The seated ball pockets are on the unmerged `claude/ball-pocket-seats` branch, so RMR `main` may be one version behind on the masks. The group 6 to 8 PR checks with checksums which files are identical to the partner's. The shared print list and `Latch test/README.md` name the masks `N0.2`; the group 6 to 8 PR changes the README to the 0.4 mm nozzle and brings the shared print list's names in line with the partner head-CAD repo.
 
 ### 10 Dispense
 
@@ -153,7 +153,7 @@ Process: owner, 2026-11-28. No text refs except the PSU mount.
 
 ### 14 Gripper-A (SolidWorks: rename inside SolidWorks, then commit)
 
-Every printed part is PET-CF on the 0.6 mm nozzle, 1 piece each, except the finger nail and the gear rack, 2 pieces each (owner, 2026-11-28). The SLDPRT sources take `ID_Part_vNN`; their STEP print exports take the full name.
+Every printed part is PET-CF on the 0.6 mm nozzle, 1 piece each, except the finger nail and the gear rack, 2 pieces each (owner, 2026-11-28). The cast pad is the one part that is not printed. The SLDPRT sources take `ID_Part_vNN`; their STEP print exports take the full name.
 
 | Now | Proposed source | Proposed print export |
 | --- | --- | --- |
@@ -167,11 +167,11 @@ Every printed part is PET-CF on the 0.6 mm nozzle, 1 piece each, except the fing
 | `finger back v9` | `14-11_Finger_back_v09` | `14-11_Finger_back_v09_1pcs_N0.6_PET-CF` |
 | `finger front v6` | `14-12_Finger_front_v06` | `14-12_Finger_front_v06_1pcs_N0.6_PET-CF` |
 | `finger nail v10` | `14-13_Finger_nail_v10` | `14-13_Finger_nail_v10_2pcs_N0.6_PET-CF` |
-| `PadOvermoldBase_v01` ... `v04` | `14-20_Pad_overmold_base_v01` ... `v04` | `..._v04_1pcs_N0.6_PET-CF` (a printed mold, so it takes the same count and process) |
-| `RubberPadOvermold^gripper assembly` (+ `_20260921-A` ... `_v20261022-A`, 8 versions) | `14-21_Pad_overmold_v01` ... `v08` in date order (the undated one first) | the rubber pad is cast in 14-20, not printed; its token is set in the SolidWorks pass |
-| `stress ball`, `Servo v1 (not printed)`, `servo geared screw adapter v1 (not printed)` | `14-90_Stress_ball_ref`, `14-91_Servo_v01_ref`, `14-92_Servo_screw_adapter_v01_ref` | - |
+| `PadOvermoldBase_v01` ... `v04` | `14-20_Pad_overmold_base_v01` ... `v04` | `..._v04_1pcs_N0.6_PET-CF` (the printed mold for 14-21, so it takes the same count and process) |
+| `RubberPadOvermold^gripper assembly` (+ `_20260921-A` ... `_v20261022-A`, 8 versions) | `14-21_Pad_overmold_v01` ... `v08` in date order (the undated one first) | `..._v08_1pcs_cast_Ecoflex-00-10`: the Gripper-B pad, cast in 14-20, not printed |
+| `stress ball`, `Servo v1 (not printed)`, `servo geared screw adapter v1 (not printed)` | `14-90_Stress_ball_ref` (Gripper-A's pad, a bought stress ball), `14-91_Servo_v01_ref`, `14-92_Servo_screw_adapter_v01_ref` | - |
 
-Gripper-A keeps its SolidWorks version numbers. Refs: `build_head_interface.py:115,117` cite `RubberPadOvermold^gripper assembly_v20261022-A.STEP` and `gripper_top v18.STEP` in notes, and `docs/head/INTERFACE.md` the first of them.
+Gripper-A keeps its SolidWorks version numbers. The pad overmold and its mold (14-20, 14-21) are the Gripper-B pad, an Ecoflex 00-10 cast (owner, 2026-11-28). They stay in group 14 because they were made inside `gripper assembly.SLDASM` (the `^gripper assembly` in the name) and sit in its folder; Gripper-A's own pad was the stress ball (14-90). Refs: `build_head_interface.py:115,117` cite `RubberPadOvermold^gripper assembly_v20261022-A.STEP` and `gripper_top v18.STEP` in notes, and `docs/head/INTERFACE.md` the first of them.
 
 ### 15 Storage towers
 
