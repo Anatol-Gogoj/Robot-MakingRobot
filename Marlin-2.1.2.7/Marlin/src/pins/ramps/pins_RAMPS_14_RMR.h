@@ -158,6 +158,17 @@
 #undef  K_MIN_PIN
 #define K_MIN_PIN      63
 
+// K-axis (Syringe) C_MAX endstop: NO limit switch at the fully-pushed end (#284, #276).
+// Pin 64 (A10, AUX-2 header): plain GPIO, no timer unit, PCINT-capable (port K). Stock RAMPS
+// uses AUX2_05 (64) only for LCD/encoder/kill/TMC-SPI options, none of which this machine has.
+// Wire COM -> Mega GND, NO -> pin 64, NC unused; internal pullup via ENDSTOPPULLUPS.
+// Logic: untriggered = HIGH, triggered = LOW (K_MAX_ENDSTOP_INVERTING true).
+// K homes to MIN and ENDSTOPS_ALWAYS_ON_DEFAULT is off, so only M119 reports it: it is no hard
+// limit on a +C move (the soft endstop K_MAX_POS is). Stopping an over-push needs M120 or
+// always-on endstops, which would cover every axis, the EMI-prone Z switch too (#284).
+#undef  K_MAX_PIN
+#define K_MAX_PIN      64
+
 // ==========================================================
 //  Servo pins
 // ==========================================================
