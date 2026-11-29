@@ -1,0 +1,54 @@
+D1 study model (2026-11-28): checks
+==========================================================================================
+Study model built from D1_geom.py (positions: SI and BE v3; D1 changes: v4_calc.py). Not the generator:
+joints, fasteners, bias steel and belt clamps are not modelled.
+
+Clashes, moving parts against everything, 5 states per tower (designed contacts excepted):
+  ok: no overlap over 0.01 mm^3 at any checked state
+
+Gaps at the ends of travel:
+  A full, C full (pad A 118.12, pad C 150.00):
+    LibArmA              LibWormHousing            0.15 mm
+    LibPlateA            LibWormHousing            2.12 mm
+    LibBlocksA           LibRailStopA              1.03 mm
+    LibBlocksB           LibRailStopB            226.91 mm
+    LibTabA              LibDrive30T               4.67 mm
+    LibTabB              LibOutboardBearing      228.70 mm
+    LibBlocksA           LibHeadPlate            226.91 mm
+    LibTabA              LibIdlerCheek1          228.18 mm
+    LibPadA              CageSpiderA               6.59 mm
+    CartPlateC           CartBaseBar               4.45 mm
+    CartPlateD           CartBaseBar             199.69 mm
+    CartPlateC           CartBotIdler20T          15.76 mm
+    CartPlateD           CartDrive30T            207.18 mm
+    CartWebC             CartWormHousing           1.50 mm
+    CartWebD             CartWormHousing         164.54 mm
+    CartBlocksC          CartIdlerHead           199.60 mm
+    CartPlateC           CartTopIdler2           200.66 mm
+    CartPadD             LibWormHousing          234.98 mm
+    LibArmB              CageSpiderB             202.51 mm
+  B full, D full (pad A 344.00, pad C 345.24):
+    LibArmA              LibWormHousing          209.47 mm
+    LibPlateA            LibWormHousing          144.28 mm
+    LibBlocksA           LibRailStopA            226.91 mm
+    LibBlocksB           LibRailStopB              1.03 mm
+    LibTabA              LibDrive30T             230.22 mm
+    LibTabB              LibOutboardBearing        2.82 mm
+    LibBlocksA           LibHeadPlate              1.03 mm
+    LibTabA              LibIdlerCheek1            2.30 mm
+    LibPadA              CageSpiderA             232.47 mm
+    CartPlateC           CartBaseBar             199.69 mm
+    CartPlateD           CartBaseBar               4.45 mm
+    CartPlateC           CartBotIdler20T         210.59 mm
+    CartPlateD           CartDrive30T             13.08 mm
+    CartWebC             CartWormHousing         164.54 mm
+    CartWebD             CartWormHousing           1.50 mm
+    CartBlocksC          CartIdlerHead             4.36 mm
+    CartPlateC           CartTopIdler2             6.14 mm
+    CartPadD             LibWormHousing           39.74 mm
+    LibArmB              CageSpiderB               3.92 mm
+
+Snapshot state: A full (44 masks, pad 118.12), B empty; C full (42, pad 150.00), D empty
+Parts: 64; bounding box x 2.0..266.7, y 0.0..458.8, z 0.0..350.0
+Highest hardware: CartTopIdler2 at z 345.50 (StorageCeiling 350)
+Largest x of any part: CartTopIdler2 at 253.50 (rigid limit 253.5 in the slide band)
