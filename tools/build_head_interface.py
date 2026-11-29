@@ -9,9 +9,10 @@
 #   DERIV   derived here from the others (the arithmetic is in the note or the check report)
 #
 # Run with FreeCAD's console:  "C:\Program Files\FreeCAD 1.1\bin\freecadcmd.exe" tools/build_head_interface.py
-# Writes CAD/Head Interface/: HeadInterface.FCStd, HeadInterface_GripperA.step and _GripperB.step (each envelope in
-# the head frame), HeadInterface_Assembly.step (obstacles at B0 and the Gripper-B envelope at a tower pick, machine
-# frame) and HeadInterface_Checks.txt (inputs, envelopes, soft limits, the zone table, the gate tests, the checks).
+# Writes CAD/16_head_interface/: 16-00_Head_interface_v01.FCStd, 16-01_Envelope_GripperA_v01_ref.step and
+# 16-02_Envelope_GripperB_v01_ref.step (each envelope in the head frame), 16-00_Head_interface_v01_assembly.step
+# (obstacles at B0 and the Gripper-B envelope at a tower pick, machine frame) and 16-00_Head_interface_v01_checks.txt
+# (inputs, envelopes, soft limits, the zone table, the gate tests, the checks).
 # Exits non-zero if a check fails.
 #
 # Frames.
@@ -35,8 +36,11 @@ import Part
 V = FreeCAD.Vector
 Here = os.path.dirname(os.path.abspath(__file__))
 Root = os.path.dirname(Here)
-OutDir = os.path.join(Root, "CAD", "Head Interface")
-Stem = "HeadInterface"
+OutDir = os.path.join(Root, "CAD", "16_head_interface")
+Stem = "HeadInterface"  # FreeCAD document name
+ModelName = "16-00_Head_interface_v01"  # the FCStd, _assembly.step and _checks.txt
+EnvAName = "16-01_Envelope_GripperA_v01_ref.step"
+EnvBName = "16-02_Envelope_GripperB_v01_ref.step"
 
 
 def LoadGenerator(name):
@@ -138,10 +142,12 @@ G["PressOver"] = N("PressOver", 0.0, "UNMEAS", "pad overtravel allowed at a bare
 G["TipAboveChuckB0"] = N("TipAboveChuckB0", 281.0, "PHOTO", "tip end above the chuck at B0, dims.md (+-56)")
 G["DoseAboveChuck"] = N("DoseAboveChuck", TP["DispenseAboveChuck"], "PHOTO", "build_tip_cap.py DispenseAboveChuck: "
                         "tip end above the chuck top during a dose")
-G["UncapAboveChuck"] = N("UncapAboveChuck", 63.0, "CAD", "TipCap_v20261124-B_Checks.txt: uncap and recap with the tip "
-                         "at least 63 above the chuck top")
-G["CapBelowTip"] = N("CapBelowTip", 39.2, "CAD", "TipCap _Checks.txt: the cap's swing reaches 39.2 below the tip end")
-G["CapReach"] = N("CapReach", 76.2, "CAD", "TipCap _Checks.txt: parked open, at most 76.2 from the syringe axis")
+G["UncapAboveChuck"] = N("UncapAboveChuck", 63.0, "CAD", "CAD/10_dispense/10-10_Tip_cap_v03_checks.txt: uncap and "
+                         "recap with the tip at least 63 above the chuck top")
+G["CapBelowTip"] = N("CapBelowTip", 39.2, "CAD", "10-10_Tip_cap_v03_checks.txt: the cap's swing reaches 39.2 below "
+                     "the tip end")
+G["CapReach"] = N("CapReach", 76.2, "CAD", "10-10_Tip_cap_v03_checks.txt: parked open, at most 76.2 from the "
+                  "syringe axis")
 G["ShelfU"] = N("ShelfU", (-48.5, 178.0), "PHOTO", "dims.md: shelf free end 48.5 past the barrel axis; the post "
                 "(2 x 2020, centre u 188) starts at 178")
 G["ShelfV"] = N("ShelfV", 42.5, "PHOTO", "dims.md: shelf rails 65 c-c, 2020: +-42.5 across")
@@ -731,7 +737,8 @@ def SyringeChecks(rep, obs, tiers, chuckTop, bDose):
         rep("  at %s the zone's bottom (the cap's whole swing, conservative) is %.1f above the table, %.1f above "
             "the chuck top" % (label, bottom, bottom - chuckTop))
         rep.Check(syr.H[1] - b > bottom + 1, "syringe zone non-degenerate at %s" % label)
-    rep("  during a dose the cap is parked and nothing comes closer than 15.1 to the chuck top (TipCap _Checks.txt)")
+    rep("  during a dose the cap is parked and nothing comes closer than 15.1 to the chuck top "
+        "(10-10_Tip_cap_v03_checks.txt)")
     headTop = G["HeadTopAtZ0"] + max(t[3] for t in tiers)
     clear = syr.H[0] - headTop
     if clear < G["Margin"]:
@@ -902,13 +909,13 @@ def Main():
 
     os.makedirs(OutDir, exist_ok=True)
     text = "\n".join(rep.Lines) + "\n"
-    open(os.path.join(OutDir, Stem + "_Checks.txt"), "w", encoding="ascii", newline="\n").write(text)
+    open(os.path.join(OutDir, ModelName + "_checks.txt"), "w", encoding="ascii", newline="\n").write(text)
     print(text)
 
     # geometry
     envB, envA = EnvSolid(tiersB), EnvSolid(tiersA)
-    envB.exportStep(os.path.join(OutDir, Stem + "_GripperB.step"))
-    envA.exportStep(os.path.join(OutDir, Stem + "_GripperA.step"))
+    envB.exportStep(os.path.join(OutDir, EnvBName))
+    envA.exportStep(os.path.join(OutDir, EnvAName))
     doc = FreeCAD.newDocument(Stem)
     groups = {}
 
@@ -939,12 +946,12 @@ def Main():
     top = d["TowerPick"] + (G["BTopToRingSeated"] - G["BRingFloat"])
     objs.append(Add("GripperB_AtT1Pick", "MachineFrameB0", EnvSolid(tiersB, mx[0], mx[2], top)))
     doc.recompute()
-    doc.saveAs(os.path.join(OutDir, Stem + ".FCStd"))
+    doc.saveAs(os.path.join(OutDir, ModelName + ".FCStd"))
     for f in os.listdir(OutDir):
         if f.endswith(".FCBak"):
             os.remove(os.path.join(OutDir, f))
     import Import
-    Import.export(objs, os.path.join(OutDir, Stem + "_Assembly.step"))
+    Import.export(objs, os.path.join(OutDir, ModelName + "_assembly.step"))
     FreeCAD.closeDocument(doc.Name)
     print("wrote %s" % OutDir)
     if rep.Bad:

@@ -2,7 +2,7 @@
 
 Issue #274. This file is the contract between the gantry head (Gripper-A, Gripper-B), the fixed syringe block (B column, C plunger, tip cap) and everything that moves near them. Builders of #222 (Z limit), #243 (tip cap servo and UI), #7 (Y2 endstop), #4 (C endstops) and the keep-out gate read it. Changes to it go through the gantry head and dispense lead.
 
-`tools/build_head_interface.py` is the source of every number below. It writes `CAD/Head Interface/`: the two envelopes as STEP files, an assembly STEP, an FCStd file and `HeadInterface_Checks.txt`, which holds the inputs, the full zone tables and the gate test vectors. If this file and the generator disagree, the generator wins; regenerate and fix this file.
+`tools/build_head_interface.py` is the source of every number below. It writes `CAD/16_head_interface/`: the two envelopes as STEP files (`16-01_Envelope_GripperA_v01_ref.step`, `16-02_Envelope_GripperB_v01_ref.step`), an assembly STEP, an FCStd file and `16-00_Head_interface_v01_checks.txt`, which holds the inputs, the full zone tables and the gate test vectors. If this file and the generator disagree, the generator wins; regenerate and fix this file.
 
 Owner decisions this interface follows (2026-11-28, issue #274):
 - The syringe block is fixed to the frame over the spin coater chuck. Only B and C move.
@@ -240,7 +240,7 @@ The gate tests zones, not obstacles. A zone is the set of head positions at whic
   Both bounds are linear in Z and B, so a B move that lowers the block onto a parked head is caught in the same test.
 - **Bowl:** a tier may stand below the rim only inside it. The free circle is approximated by its inscribed square, of half width (r_in - r - m) / sqrt(2). The zone becomes four boxes around that square: `-n` and `-s` span the full width, and `-e` and `-w` span the full depth, overlapping them. Because the boxes are open, leaving `-e` and `-w` only as tall as the window would leave the seam plane in no zone. A test vector covers this.
 - **Naming:** `<obstacle>/<tier>`, plus the bowl suffix. For example `box/pad` or `syringe/legs`.
-- **Count:** 61 zones for Gripper-B (five tiers against seven obstacles, the bowl counting four boxes, plus six floor zones) and 33 for Gripper-A (three tiers). `HeadInterface_Checks.txt` lists them as lines of the form `ZONE name, X0, X1, Y0, Y1, w0, w1, kB`, so a later script can turn them into a firmware table and a UI table.
+- **Count:** 61 zones for Gripper-B (five tiers against seven obstacles, the bowl counting four boxes, plus six floor zones) and 33 for Gripper-A (three tiers). `16-00_Head_interface_v01_checks.txt` lists them as lines of the form `ZONE name, X0, X1, Y0, Y1, w0, w1, kB`, so a later script can turn them into a firmware table and a UI table.
 
 ## 8. Firmware gate contract (`G0_G1.cpp`)
 
@@ -255,7 +255,7 @@ The gate tests zones, not obstacles. A zone is the set of head positions at whic
 - Use p(t) = p0 + t (p1 - p0) for t in [0, 1]. The planner moves all axes together in a straight line in joint space, which here (a Cartesian machine with linear B) is the straight line in (X, Y, Z, B).
 - Each zone is open: touching a face is allowed, entering is refused.
 - If several zones are entered, name the one with the smallest entry t.
-- `tools/build_head_interface.py` `SegmentEntry()` and `Gate()` are the reference implementation. The firmware port must give the same answers as the test vectors in `HeadInterface_Checks.txt`.
+- `tools/build_head_interface.py` `SegmentEntry()` and `Gate()` are the reference implementation. The firmware port must give the same answers as the test vectors in `16-00_Head_interface_v01_checks.txt`.
 
 **Start inside a zone:** this means the zone table or the position is wrong. For each zone the start lies in, the move must leave that zone the short way, along one of the zone's coordinates (X, Y or w), through the face nearer the start. A move that does not change the zone's coordinates also passes (for example, a B move against a fixed zone). The move must also enter no other zone. Anything else is refused with `(start inside)`.
 - The rule cannot assume the obstacle is below the head. The syringe block hangs above it, so for a head 5 into the block from below, moving Z down (away from the block) passes and moving Z up is refused (test vectors).
@@ -402,7 +402,7 @@ No anchor point is set here. The existing chains' fixed and moving end positions
 
 ## 11. Checks the generator runs
 
-`HeadInterface_Checks.txt` gives the full list. On this commit: 0 failures and 8 warnings, each warning an UNMEAS input or a finding above. The checks:
+`16-00_Head_interface_v01_checks.txt` gives the full list. On this commit: 0 failures and 8 warnings, each warning an UNMEAS input or a finding above. The checks:
 - The Gripper-B envelope covers issue #274's radii, and its tiers are contiguous.
 - Gripper-B at both prep tower picks, at slides of 0 and +-10, in each ring state at its own pose, stays clear of the lid's screw heads (19.0 above them) and of the tower seats (the ball pairs, the lowest part on the ring, 4.0 above the seat top). The pad is compared with the seat with no margin; see section 3.
 - Gripper-B at the front-most reach clears the front middle member by 6.0 in plan. The member's y is UNMEAS.
