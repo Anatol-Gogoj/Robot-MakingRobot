@@ -424,7 +424,7 @@ Aggregate `main..HEAD`: 12 files, +811/−480. Firmware surface is `spincoater.{
 
 ### Overview
 
-The spin coater uses an ODrive S1 motor controller driving a D5312s-330kV motor with an AMT102 encoder. The Mega 2560 running Marlin drives the ODrive S1 directly over Serial2 — there is no second Arduino. `SpincoaterStage/` holds the retired Nano RP2040 bring-up firmware and its standalone dashboard; they are historical reference and are not part of the machine.
+The spin coater uses an ODrive S1 motor controller driving a D5312s-330kV motor with an AMT102 encoder. The Mega 2560 running Marlin drives the ODrive S1 directly over Serial2 — there is no second Arduino. `archive/spincoater-nano/` holds the retired Nano RP2040 bring-up firmware and its standalone dashboard; they are historical reference and are not part of the machine.
 
 ### Architecture
 
@@ -468,7 +468,7 @@ The ODriveUART library must be pulled from GitHub — the PlatformIO registry na
 #### Upload Method
 The Nano RP2040 uses UF2 drag-and-drop: double-tap the reset button, a `RPI-RP2` USB drive appears, drag `firmware.uf2` onto it. PlatformIO's `picotool` upload protocol is unreliable.
 
-### Reference firmware (SpincoaterStage/src/main.cpp — v2.6, retired)
+### Reference firmware (archive/spincoater-nano/SpincoaterStage/src/main.cpp — v2.6, retired)
 
 #### Serial Protocol (115200 baud, newline-terminated) — Nano only, NOT this machine
 
@@ -529,7 +529,7 @@ Web Serial dashboard (Chrome/Edge only, 115200 baud). Dark theme matching RMR_Co
 
 ### Marlin/Mega Integration (IMPLEMENTED — merged 2026-09-14; bench-verified only as far as the August sessions went)
 
-The spincoater is integrated into the Mega/Marlin firmware; the Nano RP2040 is eliminated. `SpincoaterStage/INTEGRATION_PLAN.md` holds the original design rationale, but **its parameter semantics are out of date and its M750 `A`/`C` table is wrong** (it documents them as rev/s² rates; they are seconds). Everything below is authoritative; that document is not.
+The spincoater is integrated into the Mega/Marlin firmware; the Nano RP2040 is eliminated. `archive/spincoater-nano/SpincoaterStage/INTEGRATION_PLAN.md` holds the original design rationale, but **its parameter semantics are out of date and its M750 `A`/`C` table is wrong** (it documents them as rev/s² rates; they are seconds). Everything below is authoritative; that document is not.
 
 #### Serial Port: Serial2 freed by relocating J endstop
 J endstop moved from pin 17 (TX2) to pin 23. Serial2 (pins 16/17) now connects to the ODrive S1 at 115200 baud.
@@ -936,24 +936,25 @@ Both UIs carry functionally equivalent — not byte-identical — spincoater par
 | RMR_Touch.html | repo root | Touchscreen-optimized Web Serial UI — for operation. Functionally equivalent (not byte-identical) spincoater parsing to the Controller — patch both files separately. Carries a byte-identical copy of the Run Log module (synced, never hand-edited) |
 | tools/sync_runlog.py | `tools/` | Copies the shared Run Log block from `RMR_Controller.html` into `RMR_Touch.html`; `--check` fails on drift (used by the tests) |
 | RUN_LOG_PLAN.md | repo root | Run Log design: what the reference sheet dictates, event sources, hold semantics, persistence/export, the owner's 2026-09-14 decisions, what was built |
-| DISPENSE_150ML.md | repo root | The 150 mL catheter-tip syringe retune: measured constants, derivation summary, how each item maps onto this machine's C/B axes, the sequencer fields it became, test plan |
+| DISPENSE_150ML.md | `docs/head/` | The 150 mL catheter-tip syringe retune: measured constants, derivation summary, how each item maps onto this machine's C/B axes, the sequencer fields it became, test plan |
 | archive/e-axis-programs/ | `archive/e-axis-programs/` | Reference only, not maintained and not run by `tests/run.mjs`. The retired programs that dispense through the E axis, which the firmware silently ignores (gotcha #1): `fullcode.gcode`, `LayerCycle.gcode`, `LayerCycle.segments.gcode`, `SpinCoatUVCure.gcode`, `RMR_SegmentRunner.html` and its two tests (`tests/segment-runner.test.mjs`, `tests/layercycle-equivalence.test.mjs`). Archived in #173 (2026-10-20); its `README.md` says why and what replaced them (the Process Sequencer and the Run Log device presets) |
 | DemoProgram.gcode | repo root | Demo pick-and-place cycle |
 | tests/ | `tests/` | Stub-DOM harness for the browser pages (PR #87): `run.mjs`, `harness.mjs`, `syntax-check.mjs` and nineteen `*.test.mjs`, described in `tests/README.md`. Runs under Node 18+, or on Windows under VS Code's bundled Electron (`ELECTRON_RUN_AS_NODE=1`). On `main` (2026-11-28, with the #286 check added): **29 passed, 0 failed, 0 skipped**, and any failure is a regression. `harness.mjs` runs **every** inline script of a page in one vm scope (it used to pick the first one, the pre-paint theme script, so nothing worked) |
 | CAD/ | `CAD/` | Printed-part CAD: FreeCAD sources and STEP exports (endstops, 150 mL syringe adapter, filter sandwich, power-switch mount) and the SolidWorks Gripper-A assembly (#136). `CAD/Control Box/` holds the control box's 3D block model, built by `tools/build_box_model.py`; never edit it by hand. `CAD/Operator Panel/` holds the operator panel model (display, front plate, cradle, bracket), built by `tools/build_operator_panel.py` (issue #219); never edit it by hand either. The raw display scan stays local in `CAD/DisplayScan/` (gitignored). `CAD/Filter Cartridge/` (the filter cartridge, mask and head coupling, its 0.4 mm-nozzle print set, `Latch test/` for the combo-pile mask library, and `Lobe hold/` in both for the mask held by magnets in the head's ball lobes, issue #230) is generated by `tools/build_filter_cartridge.py` and `tools/build_latch_test.py`; never edit it by hand. `CAD/Mask Stowage/` (the layout of the device-agnostic mask library in two piles, the two prep towers on the control box lid, the fresh-cartridge column C on the reused I axis and the spent bin D, with its sketch sheet, check report and mask search simulation, issue #232) is generated by `tools/build_mask_stowage.py`; never edit it by hand either. In `CAD/150 mL Syringe Adapter/`, the `v20261123-A` files (a screwless plunger clamp: a frame screwed to the C carriage and a hand-pushed wedge slider under the thumb pad, issue #241, with a one-hand ratchet release, issue #246) are generated by `tools/build_plunger_wedge.py`; the older versions there are hand-made. `CAD/Tip Cap/` (the servo-driven bistable tip cap with a size 00 silicone stopper, issue #243) is generated by `tools/build_tip_cap.py`; never edit it by hand. `CAD/Spincoater/Lid Diffuser/` (the UV lid's argon diffuser, issue #251) is generated by `tools/build_lid_diffuser.py`; never edit it by hand. `CAD/Belt Elevator/` (the worm-and-belt drive of both storage towers, issue #267: the library columns A and B on a new U axis and the cartridge tower C and D on the I axis) is generated by `tools/build_belt_elevator.py`; never edit it by hand |
 | docs/adr/ | `docs/adr/` | Architecture decision records, one per durable decision, indexed in `docs/adr/README.md`. 0001 to 0006 came from the August handoffs (issue #129) |
-| docs/layout/ | `docs/layout/` | Plan for the repository layout and the CAD file names (issue #271), with the owner's decisions of 2026-11-28: `README.md` (where each file goes, `docs/` split by subsystem, what each move breaks, the step order) and `CAD_NAMING.md` (the naming convention, CAD groups 6 to 16 and 90, process tokens, the per-file mapping with counts and processes). Nothing is moved yet; every move PR branches from it, and the last step's PR deletes the folder |
+| docs/layout/ | `docs/layout/` | Plan for the repository layout and the CAD file names (issue #271), with the owner's decisions of 2026-11-28 and 2026-11-29: `README.md` (where each file goes, `docs/` split by subsystem, what each move breaks, the step order) and `CAD_NAMING.md` (the naming convention, CAD groups 6 to 16 and 90, process tokens, the per-file mapping with counts and processes). Step 1a (#307) moved the root docs to `docs/spincoater/`, `docs/head/` and `docs/bench/` and the Nano code to `archive/spincoater-nano/`; every later move PR branches from the plan, and the last step's PR deletes the folder |
 | docs/storage/v4-capacity/ | `docs/storage/v4-capacity/` | Storage towers v4 capacity study (issue #304): `STUDY_BRIEF.md` and `v4_calc.py` compare drive layouts D0 to D3, and a FreeCAD study model of the owner-approved layout D1 (2026-11-28: 44 masks, 42 cartridges, worm stages kept under the pads) with its sketch, renders and clash check (`D1_geom.py`, `D1_model.py`, `D1_render.FCMacro`). Built from v3's positions, not by `tools/build_belt_elevator.py`; the generator supersedes it once #300 lands |
 | docs/sensors/SENSOR_HUB.md | `docs/sensors/` | The USB sensor hub that takes every logged sensor (ADR-0027, issue #234): hub hardware and pin map, the `RMRSENS` protocol v1, channels and the ADC plan, host paths (Web Serial now, `/dev/rmr-sens` on the bridge later), Run Log fields and checks, and ownership. Nothing in it is built yet |
-| RUN_SHEET.md | repo root | Bench run sheet (four lanes, Tasks 1–15) with dated results |
-| ODRIVE_CONFIG.md | repo root | The ODrive S1 configuration as recorded 2026-08-13 |
+| RUN_SHEET.md | `docs/bench/` | Bench run sheet (four lanes, Tasks 1–15) with dated results |
+| ODRIVE_CONFIG.md | `docs/spincoater/` | The ODrive S1 configuration as recorded 2026-08-13 |
 | AI_ATTRIBUTION.md | repo root | AI contribution record |
-| SpincoaterStage/platformio.ini | `SpincoaterStage/` | PlatformIO config for Nano RP2040 Connect (retired reference) |
-| SpincoaterStage/src/main.cpp | `SpincoaterStage/src/` | Spincoater test firmware v2.6 (Nano — retired reference) |
-| SpincoaterStage/SpincoaterDashboard.html | `SpincoaterStage/` | Standalone spincoater dashboard v2.5 (retired reference — speaks the Nano protocol, not Marlin's) |
-| SpincoaterStage/INTEGRATION_PLAN.md | `SpincoaterStage/` | Historical Marlin/Mega integration design doc. **Its §3 M750 parameter table is WRONG** — it documents A/C as rev/s² rates; they are seconds. Use this file, not that one |
-| SpincoaterStage.ino | repo root | Original Arduino IDE sketch (reference only, superseded) |
-| SpincoaterPinMap.jfif | repo root | ODrive S1 J11 connector pinout image (restored to the repo by #77, with a `.gitignore` exception) |
+| archive/spincoater-nano/ | `archive/spincoater-nano/` | Reference only, not maintained. The retired Nano RP2040 spincoater bring-up: the PlatformIO project `SpincoaterStage/` (rows below) and the Arduino IDE sketch. Its `README.md` says why it was retired and what replaced it (M750 to M754). Archived in #307 |
+| SpincoaterStage/platformio.ini | `archive/spincoater-nano/SpincoaterStage/` | PlatformIO config for Nano RP2040 Connect (retired reference) |
+| SpincoaterStage/src/main.cpp | `archive/spincoater-nano/SpincoaterStage/src/` | Spincoater test firmware v2.6 (Nano — retired reference) |
+| SpincoaterStage/SpincoaterDashboard.html | `archive/spincoater-nano/SpincoaterStage/` | Standalone spincoater dashboard v2.5 (retired reference — speaks the Nano protocol, not Marlin's) |
+| SpincoaterStage/INTEGRATION_PLAN.md | `archive/spincoater-nano/SpincoaterStage/` | Historical Marlin/Mega integration design doc. **Its §3 M750 parameter table is WRONG** — it documents A/C as rev/s² rates; they are seconds. Use this file, not that one |
+| SpincoaterStage.ino | `archive/spincoater-nano/` | Original Arduino IDE sketch (reference only, superseded) |
+| SpincoaterPinMap.jfif | `docs/spincoater/` | ODrive S1 J11 connector pinout image (restored to the repo by #77, with a `.gitignore` exception) |
 | pi-panel/rmr_bridge.py | `pi-panel/` | Pi touch-panel serial↔WebSocket bridge (+ optional static server, GPIO buttons, status tower, e-stop sense) |
 | pi-panel/test_rmr_bridge.py | `pi-panel/` | Unit tests for the bridge's operator panel button rules (issue #218): which client gets `start` / `stop`, loopback detection, config validation. Stubs pyserial and websockets: `python -m unittest pi-panel/test_rmr_bridge.py` |
 | pi-panel/rmr_io.example.json | `pi-panel/` | Example GPIO config: buttons + status tower/buzzer + e-stop sense (copy to `rmr_io.json`) |

@@ -4,6 +4,9 @@ Associated with https://arxiv.org/abs/2608.00369
 
 A custom 3-axis gantry robot driven by Marlin firmware on an Arduino Mega 2560. It is **not** a 3D printer. It is a pick-and-place and dispensing system with three auxiliary linear actuators (filter feed, syringe height, syringe plunger), two servos, a UV lamp, a solenoid valve and a spin coater. Marlin serves only as the motion controller, because it already provides G-code parsing, trapezoidal motion planning and multi-axis stepper coordination.
 
+On-site operator: the bench checklist is [`docs/bench/RUN_SHEET.md`](docs/bench/RUN_SHEET.md).
+Start there.
+
 ## Repository Structure
 
 ```
@@ -32,15 +35,14 @@ Robot-MakingRobot/
 │           │   └── M754.cpp             # ODrive configuration dump (read-only)
 │           ├── MarlinCore.cpp           # Patched: spincoater stop in kill() and setup(), interlock idle tasks
 │           └── inc/SanityCheck.h        # Servo deactivation check bypass (patched)
-├── SpincoaterStage/              # Benchtop test firmware (Nano RP2040, reference only)
-│   ├── platformio.ini               # PlatformIO config for the Nano RP2040 Connect
-│   ├── src/main.cpp                 # Standalone spincoater firmware v2.6
-│   ├── SpincoaterDashboard.html     # Standalone spincoater Web Serial dashboard
-│   └── INTEGRATION_PLAN.md          # Integration design rationale (stale, see the note below)
-├── SpincoaterStage.ino           # Original Arduino IDE spincoater sketch (reference only)
 ├── RMR_Controller.html           # Web controller (click-optimized, for debugging and tuning)
 ├── RMR_Touch.html                # Touchscreen web UI (for operation)
-├── archive/e-axis-programs/      # Retired E-axis syringe programs and segment runner (reference only, see its README)
+├── archive/
+│   ├── e-axis-programs/             # Retired E-axis syringe programs and segment runner (reference only, see its README)
+│   └── spincoater-nano/             # Retired Nano RP2040 spincoater bring-up (reference only, see its README)
+│       ├── SpincoaterStage/             # PlatformIO project: platformio.ini, src/main.cpp (v2.6),
+│       │                                #   SpincoaterDashboard.html, INTEGRATION_PLAN.md (stale, see below)
+│       └── SpincoaterStage.ino          # Original Arduino IDE spincoater sketch
 ├── DemoProgram.gcode             # Demo pick-and-place cycle
 ├── tests/                        # Node checks for the browser pages (see tests/README.md)
 ├── tools/
@@ -48,12 +50,19 @@ Robot-MakingRobot/
 │   └── sync_runlog.py               # Copies the shared Run Log module from the Controller to the Touch UI
 ├── pi-panel/                     # Raspberry Pi touch-panel bridge, GPIO config, systemd unit, README
 ├── PIN_MAP.md                    # Consolidated pin map + wiring reference (authoritative bench doc)
-├── SpincoaterPinMap.jfif         # ODrive S1 J11 connector pinout image
-├── ODRIVE_CONFIG.md              # ODrive S1 configuration as recorded 2026-08-13
-├── RUN_SHEET.md                  # Bench run sheet (four lanes, Tasks 1 to 15) with dated results
 ├── RUN_LOG_PLAN.md               # Design notes for the Run Log tab
-├── DISPENSE_150ML.md             # Constants and derivation for the 150 mL syringe retune
-├── docs/adr/                     # Architecture decision records (index in docs/adr/README.md)
+├── docs/                         # Docs, one folder per subsystem (plan in docs/layout/README.md)
+│   ├── adr/                         # Architecture decision records (index in docs/adr/README.md)
+│   ├── bench/RUN_SHEET.md           # Bench run sheet (four lanes, Tasks 1 to 15) with dated results
+│   ├── head/DISPENSE_150ML.md       # Constants and derivation for the 150 mL syringe retune
+│   ├── head/INTERFACE.md            # Head interface (Gripper-A and Gripper-B envelopes) in prose
+│   ├── layout/                      # Plan for the repository layout (#271), deleted when it is done
+│   ├── sensors/                     # USB sensor hub (SENSOR_HUB.md)
+│   ├── spincoater/
+│   │   ├── ODRIVE_CONFIG.md         # ODrive S1 configuration as recorded 2026-08-13
+│   │   └── SpincoaterPinMap.jfif    # ODrive S1 J11 connector pinout image
+│   ├── storage/                     # Storage towers: the v4 capacity study (v4-capacity/)
+│   └── wiring/                      # Control box drawings, cut files and BOMs (see its README)
 ├── AI_ATTRIBUTION.md             # AI assistance disclosure
 ├── CAD/                          # Printed-part CAD: FreeCAD and SolidWorks sources, STEP exports
 ├── claude.md                     # Detailed firmware architecture and project docs
@@ -63,7 +72,7 @@ Robot-MakingRobot/
 `RMR_Controller.html` and `RMR_Touch.html` **are** the machine's UI: the Controller for
 debugging and tuning, the Touch UI for operation. Do not start a third one.
 
-`SpincoaterStage/INTEGRATION_PLAN.md` is a historical design record, not a plan. Its M750
+`archive/spincoater-nano/SpincoaterStage/INTEGRATION_PLAN.md` is a historical design record, not a plan. Its M750
 parameter table is wrong: it documents `A`/`C` as accelerations in rev/s², but the firmware
 parses them as ramp *times* in seconds. Treat `claude.md` as authoritative.
 
@@ -82,7 +91,7 @@ below describes `main`.
 
 Session state is not kept in the repo; the August and September handoffs were moved out in
 issue #129. Durable decisions are in `docs/adr/`, durable bench findings are in `claude.md`, and
-`RUN_SHEET.md` is the bench checklist.
+[`docs/bench/RUN_SHEET.md`](docs/bench/RUN_SHEET.md) is the bench checklist.
 
 ## Hardware Overview
 
@@ -249,7 +258,7 @@ The ODrive *probe and boot* sequence is deferred to the first M750/M751/M752. Se
 opened during Marlin `setup()`, which transmits two ODrive IDLE requests on **every** board
 reset (startup safety disarm), so pin 16 is not idle at power-on.
 
-The `SpincoaterStage/` directory contains the original standalone firmware (Nano RP2040 Connect) and dashboard used for benchtop testing. They are reference files only. The machine uses the integrated Marlin M-codes, and none of the Nano's `SPIN`/`STOP`/`HOME` text commands exist in Marlin.
+The `archive/spincoater-nano/` directory contains the original standalone firmware (Nano RP2040 Connect) and dashboard used for benchtop testing. They are reference files only. The machine uses the integrated Marlin M-codes, and none of the Nano's `SPIN`/`STOP`/`HOME` text commands exist in Marlin.
 
 ## Building and Uploading
 
