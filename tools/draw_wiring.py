@@ -103,8 +103,8 @@ MegaSerial0 = {"0": "USB serial RX0, the host link at 250000 baud", "1": "USB se
 #               drawn pin named in the last field, kept for a new use);
 #   "drawn":    a drawn pin of an axis in PendingAxes, with the firmware still to come.
 ReservedPins = [
-    ("44", "servo P2, the tip cap; the firmware also needs NUM_SERVOS 3 and a third SERVO_DELAY entry, or the "
-           "static_assert in HAL/shared/servo.cpp fails the build", "head and dispense", "#243", "reserved",
+    ("44", "servo P2, the tip cap; needs NUM_SERVOS 3 and a third SERVO_DELAY entry, about 1000 ms provisional "
+           "(head lead, docs/head/INTERFACE.md)", "head and dispense", "#243", "reserved",
      "SERVO2_PIN", None),
     ("A10", "C_MAX (K max) endstop, the syringe swap", "head and dispense", "#284", "firmware", "K_MAX_PIN", None),
     ("A11", "Y2_MIN endstop, for Y_DUAL_ENDSTOPS", "head and dispense", "#7", "reserved", "Y2_MIN_PIN", None),

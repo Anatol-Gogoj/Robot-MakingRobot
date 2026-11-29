@@ -67,7 +67,7 @@ Homing order (`G28`, via patched `G28.cpp`): **lid open (servo 1 → 30°) → Z
 |-------|----------|-----|-----------------|---------------------------------------|-------|
 | 0     | Gripper  | 5   | `M280 P0 S<angle>` | 90° closed, 170° open (soft limits in HTML; firmware clamp removed) | Remapped from stock RAMPS SERVO2 slot to SERVO0 index. `M280.cpp` patched to allow full 0–180° via override textbox. |
 | 1     | Lid      | 6   | `M280 P1 S<angle>` | 0–180° (no soft limits)               | Stock RAMPS SERVO1 slot. Full 0–180° range; no firmware clamp. |
-| 2     | Tip cap  | 44  | `M280 P2 S<angle>` | —                                     | **Reserved, not in the firmware** (#243). Needs `NUM_SERVOS 3`, `SERVO2_PIN 44` and a third `SERVO_DELAY` entry (`HAL/shared/servo.cpp` asserts the array is `NUM_SERVOS` long); the RMR file `#undef`s `SERVO2_PIN` today. |
+| 2     | Tip cap  | 44  | `M280 P2 S<angle>` | —                                     | **Reserved, not in the firmware** (#243). Needs `NUM_SERVOS 3`, `SERVO2_PIN 44` and a third `SERVO_DELAY` entry, about 1000 ms provisional (head lead, `docs/head/INTERFACE.md`; `HAL/shared/servo.cpp` asserts the array is `NUM_SERVOS` long); the RMR file `#undef`s `SERVO2_PIN` today. |
 
 `NUM_SERVOS 2`, `DEACTIVATE_SERVOS_AFTER_MOVE` enabled with 2-second hold (`SERVO_DELAY { 2000, 2000 }`) to prevent PWM jitter. Servo goes limp 2 s after each `M280` — gripper must be mechanically self-holding.
 

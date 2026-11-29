@@ -183,7 +183,7 @@ Board labels (A0 = D54). Axes by their drawn names (A = Marlin I, B = J, C = K).
 | 41 | 41 | U DIR (mask library elevator) | control box, mask library (#264) | drawn, firmware pending |
 | 42 | 42 | valve SSR | control box | firmware, drawn |
 | 43 | 43 | motor power sense | control box | firmware, drawn |
-| 44 | 44 | servo P2, the tip cap; the firmware also needs NUM_SERVOS 3 and a third SERVO_DELAY entry, or the static_assert in HAL/shared/servo.cpp fails the build | head and dispense (#243) | reserved (`SERVO2_PIN`) |
+| 44 | 44 | servo P2, the tip cap; needs NUM_SERVOS 3 and a third SERVO_DELAY entry, about 1000 ms provisional (head lead, docs/head/INTERFACE.md) | head and dispense (#243) | reserved (`SERVO2_PIN`) |
 | 45 | 45 | OC5B (Timer5): a servo or digital only |  | free |
 | 46 | 46 | Z STEP (gantry Z) | control box | firmware, drawn |
 | 47 | 47 | C column top beam B2 | mask library (#275) | reserved |
