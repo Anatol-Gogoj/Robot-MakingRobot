@@ -747,7 +747,15 @@ def Main():
         ul["Z"] + SI.GrommetHole / 2, ("%.1f..%.1f, %.1f mm of the hole's width" % (bb.YMin, bb.YMax,
                                                                                    bb.YMax - max(bb.YMin, ul["Y"] - SI.GrommetHole / 2)))
         if bb else "none")
-    Line(txt + "  ok") if bb and bb.YMax - max(bb.YMin, ul["Y"] - SI.GrommetHole / 2) >= 11.0 else Fail(txt)
+    # revision B (#282): C's riser carries two 5 mm cables side by side (10 mm); D's cable leaves the cartridge spine
+    # through a slot in its +x face just in front of UL's hole and bends into it across the gap to the panel
+    Line(txt + "  ok") if bb and bb.YMax - max(bb.YMin, ul["Y"] - SI.GrommetHole / 2) >= 10.0 - 1e-6 else Fail(txt)
+    slot = keep["SensorCableRoute"].common(Box(SI.SlideBand["RigidX"], SI.Frame["StripUseX"][1], 140.0,
+                                               ul["Y"] - SI.GrommetHole / 2, ul["Z"] - SI.GrommetHole / 2,
+                                               ul["Z"] + SI.GrommetHole / 2))
+    txt = "  D's beam cable from the cartridge spine's slot to UL: %s" % (
+        BBText(slot.BoundBox) if slot.Volume > Tol else "no route")
+    Line(txt + "  ok") if slot.Volume > Tol else Fail(txt)
     # hand paths to the connector parks: clear of every keep-in and payload but the park and route they serve
     for pn, prim in SI.AccessPaths.items():
         hp = PrimShape(prim)
@@ -756,6 +764,20 @@ def Main():
         txt = "  hand path to %s (%.0f x %.0f from above, %s): nearest tower solid %s %.2f" % (
             pn, SI.HandSection, SI.HandSection, BBText(hp.BoundBox), near[1], near[0])
         Line(txt + "  ok") if not hits else Fail(txt + "  HITS " + ", ".join("%s %.0f" % h for h in hits))
+    # revision B (#282): inside the box's slide band, rigid owners' keep-ins at x <= RigidX and cable routes at x <=
+    # FlexX (the motor connector park is the operating volume; its halves are stowed at a lift-out, OperatingRules)
+    sb = SI.SlideBand
+    band = Box(sb["RigidX"], 400.0, -10.0, 600.0, sb["Z0"], sb["Z1"])
+    for n in names:
+        if n in onLid or n.startswith("Payload_") or n == "MotorConnectorPark":
+            continue
+        lim = sb["FlexX"] if owner[n] == "CableRoutes" else sb["RigidX"]
+        c_ = solid[n].common(band)
+        xm = c_.BoundBox.XMax if c_.Volume > Tol else sb["RigidX"]
+        txt = "  slide band z %.3f..%.3f: %-18s reaches x %.3f (limit %.1f, %s)" % (
+            sb["Z0"], sb["Z1"], n, xm, lim, "route" if owner[n] == "CableRoutes" else "rigid")
+        Line(txt + "  ok") if xm <= lim + 1e-6 else Fail(txt)
+    Line("  route rule in the slide band: " + SI.RouteRule)
     # the box's slide path: every strip keep-in at least BoxSlideClear inside the left panel's screw-head line
     line = SI.Frame["BoxLeft"] - SI.BoxSlideClear
     worst = max((solid[n].BoundBox.XMax, n) for n in names if n not in onLid)
@@ -870,18 +892,14 @@ def Main():
     Line()
 
     # ---- today's belt model against the interface
-    Line("8. Today's tools/build_belt_elevator.py (v20261128-A) against the keep-ins and the head (13 states per tower)")
+    Line("8. Today's tools/build_belt_elevator.py (%s) against the keep-ins and the head (13 states per tower)" %
+         bel["Version"])
     g = bel["Layout"]()
     fixed, refs, _, _ = bel["Fixed"](g)
-    libGroups = ("WormStageLib", "ShaftLib", "LoopA", "LoopB", "BracketA", "BracketB", "RefA", "RefB")
-    cartGroups = ("WormStageCart", "ShaftCart", "LoopC", "LoopD", "BracketC", "BracketD", "RefC", "RefD")
 
     def OwnerOfPart(it):
-        if it.Mover in ("A", "B") or it.Group in libGroups:
-            return "LibraryTower"
-        if it.Mover in ("C", "D") or it.Group in cartGroups:
-            return "CartridgeTower"
-        return None
+        # revision B (#282): the belt model names each part's keep-in owner itself (OwnerOf)
+        return bel["OwnerOf"](it)
 
     groupSolid = {}
     for n, sh in keep.items():

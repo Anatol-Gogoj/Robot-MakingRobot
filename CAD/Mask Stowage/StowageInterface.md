@@ -1,4 +1,4 @@
-# Storage towers interface (v20261128-A)
+# Storage towers interface (v20261128-B)
 
 This file states the interface between the storage towers, the prep towers, the control box and the gantry head
 (issue #275). The numbers live in [`tools/stowage_interface.py`](../../tools/stowage_interface.py), which imports
@@ -21,6 +21,27 @@ coupled on the I axis. The prep towers T1 and T2 stand on the control box lid.
 The storage lead owns this interface (session "lead mask library and cartridge"). A value changes only by a PR
 that edits `tools/stowage_interface.py` and reruns the generator, with 0 failed checks. Part generators read
 these values and never redefine them. A part builder who needs a different value asks the storage lead first.
+
+## Revision B (#282)
+
+Approved by the storage lead and, for the slide band, the cable routes, the edge trim and bonding, by the control
+box lead (2026-11-28). It fits the interface to the shared belt towers of #282 (one loop per elevator pair,
+`tools/build_belt_elevator.py` v20261128-D), which #279's keep-ins, drawn around the merged #272 model, did not
+allow.
+
+| Value | #279 (A) | Revision B |
+|---|---|---|
+| `LibraryTower` | v1's loop boxes in front of A (y 1..52) and behind B (y 343..419), the long shaft box (y 1..419) and three pillow blocks | released; `LibrarySpine` between A and B: x 46..148 at y 160..180 and x 46..137 at y 180..222 (both z 30..337), x 46..137 at y 171..211 below z 30; the library motor box ends at x 194.75 |
+| StorageTie | none | in `LibraryTower`: the head plate's arm x 120..138, y 150..160, z 320..331; the bar x 138..234.45, y 152.69..154.69, z 300..337 (0.5 mm to C's and D's keep-ins, 1.0 mm to their tubes at x 196); its PE screw x 138..148, y 146..161, z 312..325 |
+| `CartridgeTower` | v1's loops, brackets, risers, D's arm, the shaft box (x 190..202) and the worm stage at y 325..374 | released; columns C and D cut at x 253.5; `CartridgeSpine` x 234.45..253.5, y 125..183, z 96..346.5, the saddle x 235.75..253.5 from z 70, the base x 235.75..253.5, y 110..197, z 0..70, the idler head's PE lug x 246..257.525, y 145..162, z 326..346.5; `CartridgeDrive` x 194.75..235.75, y 114..211, z 0..97 |
+| `SensorCableRoute` | right-edge floor channel (x 238..257.525, y 1..222), beam drops (x 80..96, y 176..300, z 0..97), UL riser (x 240..257.525, y 146..170, z 0..215), UL jog | library beams inside the library spine tube, out at its foot (x 80..90, y 200.6..212, z 6.35..30) into the band (unchanged); a floor connector x 250..257.525, y 188..212, z 0..30; C's riser x 250..256.5, y 178..188, z 0..209.29 into UL; D's beam cable over to the cartridge spine's open top (x 226..239.5, y 150.5..157, z 341..344 and x 236.2..239.5, y 150.5..157, z 326.5..344), inside the spine, and out of its +x face slot into UL (x 253.5..256.5, y 148.7..158.7, z 164.29..204.29) |
+| `MotorCableRoute` | ULM riser to x 257.525 from the table to z 215 | x <= 256.5 above z 37.954; the I motor cable along x 250..256.5, y 237..366, z 52..94 |
+| `StowPoint` | none | x 156..190, y 395..415, z 0..214 (ASSUMED size): the post and hook for the strip-side connector halves at a lift-out |
+| Slide band | every strip keep-in at x <= 257.525 (`BoxSlideClear`) | inside z 37.954..325.529 (`SlideBand`): rigid parts at x <= 253.5, routes and clipped cables at x <= 256.5 (`RouteRule`); `BoxSlideClear` holds elsewhere |
+| Edge trim | none | `EdgeTrim` 1.5 mm (ASSUMED) at every hole and tube end a cable passes |
+| Bonding | none | `PeRule`: the cartridge spine, the StorageTie and the library spine each get a PE home-run lead (ADR-0009) |
+| Close-route stretch | beam A's drop 6 mm from the U band; 98 mm within 42 mm | the library spine's exit 30.5 mm from the U band; 58 mm within 42 mm (limit 150) |
+| Operating rules | | one added: the lift-out stow step and drawing the beam cables back |
 
 ## Source tags
 
@@ -343,13 +364,14 @@ tower, with about 1 mm or more of margin where the neighbors allow it.
 
 | Keep-in | What it holds | Bounds | Cut by |
 |---|---|---|---|
-| `LibraryTower` | columns A and B, r 80 from z 97 to the 337 ceiling, cut at x 136.5; spider posts; loop A, bracket A, carriage A and the bias plate in front of A; loop B, bracket B and carriage B behind B; the common shaft at x 114 and its pillow blocks; the worm stage | x 0 to 196, y 0.5 to 419, z 0 to 337 | both cable routes |
+| `LibraryTower` | columns A and B, r 80 from z 97 to the 337 ceiling, cut at x 136.5; spider posts; `LibrarySpine` between A and B (spine, fin, rails, carriages, loop, idler, head plate, shaft and pillow block); the worm stage; the StorageTie and the head plate's arm (revision B) | x 1 to 234.45, y 23.7 to 363.7, z 0 to 337 | both cable routes |
 | `LibraryPadRise` | the pads and risers of A and B above the ceiling, to S0 | r 80 about A and B, x up to 136.5, z 337 to 344 | none; state rule 1 |
-| `CartridgeTower` | columns C and D, r 58.5 from the table to 345.74 (C) and 340 (D); loops, brackets and carriages of C and D; the risers and D's arm; the common shaft at x 196; the worm stage and the I motor cable along it | x 113.5 to 256, y 0.5 to 374, z 0 to 345.74 | both cable routes, `LibraryTower` |
+| `CartridgeTower` | columns C and D, r 58.5 from the table to 345.74 (C) and 340 (D), cut at x 253.5; `CartridgeSpine` (spine, saddle, base, carriages, idlers, idler head); `CartridgeDrive` (the turned worm stage under the tubes) (revision B) | x 137.5 to 257.525, y 35.2 to 272.2, z 0 to 346.5 | both cable routes, `LibraryTower` |
 | `PrepTowers` | the two tower stands: foot, post, seat | 122 x 122 about each tower axis, z 282.575 to 302.575 | none |
 | `CameraKeepIn` | PLACEHOLDER for the #240 camera, behind the towers, off the driver vents | x 300 to 390, y 385 to 455, z 287.575 to 450 | none |
 | `MotorCableRoute` | the U and I motor cables to ULM, and their parking | x 0 to 257.525, y 157.5 to 457.8, z 0 to 215 | none |
-| `SensorCableRoute` | the beam cables to UL, and their parking | x 80 to 257.525, y 1 to 300, z 0 to 215 | none |
+| `SensorCableRoute` | the beam cables to UL (revision B) | x 80 to 257.525, y 148.7 to 222, z 0 to 344 | none |
+| `StowPoint` | the stow post and hook for the strip-side connector halves (revision B) | x 156 to 190, y 395 to 415, z 0 to 214 | none |
 
 Every strip keep-in is clipped 1 mm inside the strip's edges. Columns A and B at r 80 about x 67.5 would reach
 x -12.5; clipped, they stop at x 1.0. Nothing of today's library hardware stands past x 1.0 except the reference
@@ -389,18 +411,20 @@ it reaches its route. The routes are drawn here from #276's rules and are pendin
 | `MotorCableRoute` | U drop and band | x 175 to 189, y 157.5 to 170, z 30 to 97; then x 32 to 189, y 162 to 170, z 0 to 30 | the U motor cable, from the library worm motor's north face, between the housing and the cartridge shaft, west under column A |
 | `MotorCableRoute` | left-edge duct | x 2 to 32, y 162 to 419, z 0 to 30 | the U motor cable, clear of both spider posts |
 | `MotorCableRoute` | back channel | x 0 to 257.525, y 419 to 457.8, z 0 to 30 | the U motor cable, east to the ULM riser |
-| `MotorCableRoute` | ULM riser | x 238 to 257.525, y 365.9 to 457.8, z 0 to 215 | up the wall to ULM; the I motor cable reaches it along the cartridge worm stage |
-| `SensorCableRoute` | right-edge floor channel | x 238 to 257.525, y 1 to 222, z 0 to 30 | D's beam and C's beams, on to the library band under C's tube |
+| `MotorCableRoute` | ULM riser | x 238 to 257.525 below z 37.954, x 238 to 256.5 above, y 365.9 to 457.8, z 0 to 215 | up the wall to ULM |
+| `MotorCableRoute` | I motor cable (revision B) | x 250 to 256.5, y 237 to 366, z 52 to 94 | from the cartridge worm motor's +y face (under C's tube) to the ULM riser, clipped to C's tube |
+| `SensorCableRoute` | library spine exit (revision B) | x 80 to 90, y 200.6 to 212, z 6.35 to 30 | the library beams, inside the library spine tube from its top, out of a hole in its +y face at its foot |
 | `SensorCableRoute` | library band | x 80 to 257.525, y 212 to 222, z 0 to 30 | the library beams, 42 mm north of the U motor band, under columns A and B and C's tube, to the right edge |
-| `SensorCableRoute` | beam drops | x 80 to 96, y 176 to 300, z 0 to 97 | beam A from column A, beam B beside B's spider post |
-| `SensorCableRoute` | UL riser | x 240 to 257.525, y 146 to 170, z 0 to 215 | up the wall to UL, between the C and D tubes; it reaches the front 9.8 mm of UL's hole |
-| `SensorCableRoute` | UL jog | x 246.5 to 257.525, y 170 to 182.2, z 159.3 to 209.3 | at UL's height, the three beam cables bundled (11 mm across) into UL's hole, which the route then covers from y 160.2 to 182.2 (22 mm of its 50); its corner keeps 1.01 mm to C's column (checks section 6). A riser centered on UL (y 173.2 to 197.2 from x 240) would cross C's column by up to 12.1 mm; UL stays at box u 182 (ADR-0010) |
+| `SensorCableRoute` | floor connector (revision B) | x 250 to 257.525, y 188 to 212, z 0 to 30 | the band's east end to C's riser |
+| `SensorCableRoute` | C's riser (revision B) | x 250 to 256.5, y 178 to 188, z 0 to 209.29 | C's beams and the library beams, up C's tube wall straight into UL; 1.6 mm off carriage C's sweep, 1.0 mm off C's keep-in; two 5 mm cables side by side |
+| `SensorCableRoute` | D's cable (revision B) | x 226 to 239.5 at z 341 to 344, x 236.2 to 239.5 at z 326.5 to 344, both y 150.5 to 157; x 253.5 to 256.5, y 148.7 to 158.7, z 164.29 to 204.29 | from beside D's rim over to the cartridge spine's open top between the idlers, down inside the spine, and out of a slot in its +x face (edge trim 1.5) into UL across the gap to the panel |
 
-The routes cut the floor under C's column (the library band and the right-edge channel): the C and D tube supports
+The routes cut the floor under C's column (the library band and the floor connector): the C and D tube supports
 stand clear of them.
 
-The two routes are 6 mm apart where the U motor band (y 162 to 170) passes beam A's drop (x 80 to 96, from y 176),
-and at least 42 mm apart elsewhere. #276 asks for 50 where possible. Beside the library worm stage it is not
+Before revision B the two routes were 6 mm apart where the U motor band (y 162 to 170) passed beam A's drop (x 80
+to 96, from y 176), and at least 42 mm apart elsewhere. Revision B takes beam A's drop away: the library beams run
+inside the library spine tube, and the nearest point is now 26.6 mm (checks section 6). #276 asks for 50 where possible. Beside the library worm stage it is not
 possible:
 
 - the U motor sits about 30 mm in y from UL's hole line;
@@ -418,8 +442,9 @@ The control box lead accepted the stretch (#276), on these conditions:
 - No 90 deg crossing.
 - The stretch where the routes are under 42 mm apart is under 150 mm long.
 
-The generator measures that stretch along the U motor cable's path. It is 98 mm, under the limit: the U motor band
-from x 39 to 137, beside beam A's drop. The beam cable's shield runs over beam A's drop and the band beside it.
+The generator measures that stretch along the U motor cable's path. It is 58 mm in revision B (98 mm before),
+under the limit: the U motor band beside the library spine's exit. The beam cable's shield runs over the exit and the
+band beside it.
 
 Pins 57 and 58 are U's limit inputs. If `M119` or a U home shows a false trigger, this stretch is the first
 suspect.
@@ -465,7 +490,12 @@ Findings (storage lead, 2026-11-28):
   cables route outside the strip (control box lead).
 
 The box slides out forward with its left panel's screw heads at strip x 258.525. Every strip keep-in ends by x
-257.525, 1 mm inside that line, and the belt model's parts end by x 254.0 (checked).
+257.525, 1 mm inside that line. Revision B adds the control box lead's LiftMargin rule: inside the band the raised box
+sweeps (z 37.954 to 325.529), rigid parts stay at x <= 253.5 and routes and clipped cables at x <= 256.5, tied flat
+to a rigid part at least every 100 mm, with no free loops and no clip heads or tie tails toward the box (`RouteRule`,
+checks section 6). The motor connector park is the operating volume; at a lift-out its strip-side halves hang on the
+stow point (`StowPoint`), x <= 253.5. The belt model's parts end by x 253.5 in the band and by x 255.75 (the idler
+head's PE lug, above the band) everywhere (checked).
 
 ## Axes and pins
 
