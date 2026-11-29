@@ -290,7 +290,7 @@ The UI builder adds `/Move refused: keep-out/` to the sequencer's fault list (`s
 
 **What the gate does not cover:**
 - **`G2`/`G3`.** `ARC_SUPPORT` is on (`Configuration_adv.h:2293`). No sender exists: a grep of both UIs, `pi-panel/`, every `.gcode` file and the tests finds no G2 or G3. **Recommendation, for the owner:** disable `ARC_SUPPORT`. This saves about 3.2 KB of flash, and it closes the hole instead of gating curved segments. `BEZIER_CURVE_SUPPORT` (G5) is already off.
-- **`G28` travel.** The homing moves are not gated. Today's order is lid, Z, Y, B, gripper, X, A, C (`G28.cpp`). Y travels with B wherever it was, so a lowered syringe block can be in the head's path. Raising Z first can also drive a head that sits under the block up into it. **Proposal, for the owner to decide:** home B first, then Z (B, Z, Y, X, A, with C only on `G28 C`). The lid-open and gripper-close steps keep their places in `G28.cpp`. Raising B only gains clearance below the block. What lies above the block at B0 (the lab shelf) is not measured (`dims.md` item 2). If adopted, it is a `G28.cpp` change for the C-homing builder.
+- **`G28` travel.** The homing moves are not gated. The bare `G28` order is decided (owner, 2026-11-28, #284): today's order with C dropped, lid, Z, Y, B, gripper, X, A; C homes only on a `G28` that names it. The proposed B, Z, Y, X, A was not adopted. The risk stays: Y travels with B wherever it was, so a lowered syringe block can be in the head's path, and raising Z first can drive a head that sits under the block up into it.
 - **Servo moves** (`M280`: gripper P0, lid P1, tip cap P2). The lid's sweep is not an obstacle yet (section 6).
 - **The spin coater** (`M750` to `M752` rotate the chuck).
 - **The stacks** (section 6), and anything not in the zone table.
@@ -300,21 +300,27 @@ The UI builder adds `/Move refused: keep-out/` to the sequencer's fault list (`s
 
 ## 9. C homing rule
 
-- A bare `G28` no longer homes C (owner decision). Today's order without C is lid, Z, Y, B, gripper, X, A; section 8 proposes B, Z, Y, X, A for the owner to decide.
+- A bare `G28` no longer homes C (owner decision, #284). Its order is decided: lid, Z, Y, B, gripper, X, A (section 8).
 - C homes only when the command names it: `G28 C`, during a syringe swap. A `G28` that names all six axes also homes it.
 - **Homed flags:**
   - The firmware already keeps a homed and trusted flag per axis.
   - The UIs' full-home gate (`RMR:HOMED_ALL`, gotcha 28) then means X Y Z A B.
-  - C gets its own UI flag. It is set on the `ok` of a `G28` that named C, and cleared on every event that clears the full-home flag.
-  - The Syringe block needs both flags.
+  - C gets its own UI state, three-valued (#284):
+    - `homed`: the `ok` of a `G28` that named C, from any sender.
+    - `no`: firmware evidence that K is unhomed: the `start` banner (a reset), a Web Serial connect (it resets the board), `echo:MOTOR POWER LOST`, the kill() line, and `Move refused: C not homed`.
+    - `unknown`: page load, a bridge connect, an `M112` (the kill line may never arrive), the physical E-stop event.
+    - `M18`/`M84`, `M999`, a bridge reconnect, a page reload and the re-home refusal never set `no`: none of them unhomes K in the firmware.
+  - The Syringe block needs the full home, and refuses dispense, purge and prime only while C is `no`. `unknown` lets the firmware decide: a wrong `homed` costs a refused move, which faults the run, while a wrong `no` would force a `G28 C`, which retracts the plunger mid-device.
+  - The firmware homed-state report that would replace this inference is #290.
 - **Motor-power lock:**
   - Marlin's soft endstops constrain only homed axes (`motion.cpp` `apply_motion_limits()`), so an unhomed C would travel unconstrained.
   - So a G0 or G1 with a C word, while C has not been homed (`axis_was_homed()`), is refused with `Move refused: C not homed (G28 C)`. That covers boot and every motor-power loss.
   - That line contains none of the existing tokens, and `Move refused: re-home` is not a prefix of it (checked).
 - **Switches:**
   - C_MIN stays on pin 63 (A9; NO, COM to GND, pullup, `K_MIN_ENDSTOP_INVERTING true`).
-  - C_MAX is new: the same wiring and polarity, with `USE_KMAX_PLUG` and a pin from section 10.
-  - Marlin reads endstops only while homing, unless `ENDSTOPS_ALWAYS_ON_DEFAULT` or `M120` is set. How C_MAX stops a C move outside homing is for the #4 builder to settle. The Z switch's EMI history (gotcha 9) argues against turning endstops on for every axis.
+  - C_MAX is new: pin 64, the same wiring and polarity, with `USE_KMAX_PLUG` and `K_MAX_ENDSTOP_INVERTING true` (#284).
+  - C_MAX is reported by `M119` only and is not a hard limit: K homes to MIN and `ENDSTOPS_ALWAYS_ON_DEFAULT` is off. Once C is homed, the soft limit `K_MAX_POS` (125) protects; before that, C cannot move.
+  - **Open, for the owner:** C_MAX as a hard stop during moves. It needs `M120` around the dispense or `ENDSTOPS_ALWAYS_ON_DEFAULT`, and always-on covers every axis; the Z switch's EMI history (gotcha 9) argues against that.
 
 ## 10. Syringe block mounts, tip cap servo, pins and cable chains
 

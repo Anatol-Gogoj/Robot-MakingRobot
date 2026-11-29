@@ -25,6 +25,7 @@ ok('prefill sets Run All cycles to the remaining layers', el('seqCycles').value 
 
 // 2 -- the real Syringe block: dispense is recorded when the M400 after the push is acknowledged
 ev('isConnected = true');
+if (ev('typeof seqSetCHome') === 'function') ev('seqSetCHome')('homed', 'test');   // the plunger is homed (G28 C, #284)
 ev('writer = { write: async () => {} }');
 el('syrVol').value = '5'; el('syrPull').value = '0.0227'; el('calMm').value = '0.7958'; el('calMl').value = '1';   // the 150 mL syringe defaults
 el('syrDwell').value = '0.02';   // the post-dose dwell is a browser-side sleep; keep the test quick

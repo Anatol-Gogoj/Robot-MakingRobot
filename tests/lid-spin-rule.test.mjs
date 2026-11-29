@@ -124,6 +124,7 @@ function reset() {
   wire.length = 0; log.length = 0; msgs.length = 0;
   ev('okLedgerReset')(); ev('wsOwnPending = []');
   ev('seqSetHomed')(true, 'test');
+  if (ev('typeof seqSetCHome') === 'function') ev('seqSetCHome')('homed', 'test');   // the plunger is homed (G28 C, #284)
 }
 // Run one sequencer block from its Run button and wait for the sequencer to finish, then `after`
 // ms more, so a held answer that comes after a Stop or a timeout is delivered before the checks.
