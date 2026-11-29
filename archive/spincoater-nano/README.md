@@ -1,6 +1,6 @@
 # Archived Nano RP2040 spin coater bring-up
 
-These files are kept for reference only. They are not maintained, `tests/run.mjs` does not run
+These files are kept for reference only. They are not maintained, `ui/tests/run.mjs` does not run
 them, and nothing in the live repo builds or reads them. Do not flash them or connect the
 dashboard to the machine.
 

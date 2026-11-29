@@ -1,6 +1,6 @@
 # Archived E-axis syringe programs
 
-These files are kept for reference only. They are not maintained, `tests/run.mjs` does not run
+These files are kept for reference only. They are not maintained, `ui/tests/run.mjs` does not run
 them, and nothing in the live repo reads them. Do not send them to the machine.
 
 ## What each file was
@@ -32,12 +32,12 @@ The Process Sequencer in `RMR_Controller.html` and `RMR_Touch.html` runs the Hom
 Spin Coater, UV and Stamp blocks. Per-material values (dispense volume, spin recipe, cure time)
 live in the Run Log device presets, not in G-code. See `docs/adr/0005`.
 
-`DemoProgram.gcode` stays in the repo root: it has no E moves, and the Stamp block's defaults
+`DemoProgram.gcode` stays in use, in `firmware/programs/`: it has no E moves, and the Stamp block's defaults
 come from it.
 
 ## The moved tests do not run
 
 `tests/segment-runner.test.mjs` and `tests/layercycle-equivalence.test.mjs` import
-`./harness.mjs`, which lives in the repo's `tests/` folder. From here the import does not
+`./harness.mjs`, which lives in the repo's `ui/tests/` folder. From here the import does not
 resolve, and the runner and G-code paths they take as arguments have moved. To revive them, move
-the files back first.
+the files into `ui/tests/` first.

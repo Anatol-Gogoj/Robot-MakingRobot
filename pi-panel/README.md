@@ -102,7 +102,7 @@ stale node behind, as after a firmware flash with the port still open in a brows
 the stale node is still registered, it carries the same serial as the new one, so no udev key can
 tell the two apart; whether it is still registered is not known yet (check with
 `udevadm info -q path -n /dev/ttyACM0` the next time it happens). Close every program holding the
-port before a flash; if the link is gone after one, `RUN_SHEET.md`'s note "the serial port stops
+port before a flash; if the link is gone after one, `docs/bench/RUN_SHEET.md`'s note "the serial port stops
 after you install firmware" unbinds and rebinds the Mega without unplugging it.
 
 ### 4. Test the bridge manually
@@ -110,7 +110,7 @@ after you install firmware" unbinds and rebinds the Mega without unplugging it.
 cd /home/pi/Robot-MakingRobot
 pi-panel/.venv/bin/python pi-panel/rmr_bridge.py \
     --port /dev/rmr-mega --baud 250000 \
-    --serve-dir "$PWD" --http-port 8000 --ws-port 8765
+    --serve-dir "$PWD/ui" --http-port 8000 --ws-port 8765
 ```
 You should see `[serial] opened /dev/rmr-mega @ 250000` and `[ws] listening on ws://0.0.0.0:8765`.
 Open a browser on the Pi at **`http://localhost:8000/RMR_Touch.html`**. The page detects HTTP and

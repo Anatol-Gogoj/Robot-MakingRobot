@@ -1,8 +1,10 @@
 # Builds the storage towers interface's envelope (issue 275) from tools/stowage_interface.py and checks it.
 #
 # Run with FreeCAD's console:  freecadcmd tools/build_stowage_interface.py
-# Writes CAD/Mask Stowage/StowageInterface_Envelope.step (one keep-in solid per owner, the payload zones and
-# the head's swept volume over every storage pose and transit) and CAD/Mask Stowage/StowageInterface_Checks.txt.
+# Writes CAD/15_storage_towers/15-01_Stowage_interface_v01_envelope_ref.step (one keep-in solid per owner, the
+# payload zones and the head's swept volume over every storage pose and transit) and
+# CAD/15_storage_towers/15-01_Stowage_interface_v01_checks.txt (CAD group 15, docs/layout/CAD_NAMING.md). The
+# interface in prose is docs/storage/INTERFACE.md.
 #
 # Checks (a failure counts as failed):
 #   1. the mask and cartridge numbers in stowage_interface.py match tools/build_filter_cartridge.py's lobe hold
@@ -1279,9 +1281,10 @@ def Main():
     out.append("%d check(s) failed, %d warning(s)" % (bad, warn))
     text = "\n".join(out) + "\n"
     print(text)
-    outDir = os.path.join(Root, "CAD", "Mask Stowage")
+    outDir = os.path.join(Root, "CAD", "15_storage_towers")
     os.makedirs(outDir, exist_ok=True)
-    open(os.path.join(outDir, "StowageInterface_Checks.txt"), "w", encoding="ascii", newline="\n").write(text)
+    open(os.path.join(outDir, "15-01_Stowage_interface_v01_checks.txt"), "w", encoding="ascii",
+         newline="\n").write(text)
 
     # ---- envelope STEP: one solid per keep-in and payload zone, and the head's swept volume
     doc = FreeCAD.newDocument("StowageInterface")
@@ -1298,7 +1301,7 @@ def Main():
     objs.append(o)
     doc.recompute()
     import Import
-    Import.export(objs, os.path.join(outDir, "StowageInterface_Envelope.step"))
+    Import.export(objs, os.path.join(outDir, "15-01_Stowage_interface_v01_envelope_ref.step"))
     FreeCAD.closeDocument(doc.Name)
     print("%d check(s) failed, %d warning(s); wrote %s" % (bad, warn, outDir))
 

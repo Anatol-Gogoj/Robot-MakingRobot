@@ -2,7 +2,7 @@
 
 **Platform:** Arduino Mega 2560 running Marlin 2.1.2.7, custom board `BOARD_RAMPS_14_RMR` (ID 1025, `boards.h`). ID 1020 is stock `BOARD_RAMPS_14_EFB`; registering RMR as 1020 compiles, but `pins.h` then flashes the stock RAMPS pins.
 
-**Authoritative source:** `Marlin-2.1.2.7/Marlin/src/pins/ramps/pins_RAMPS_14_RMR.h` (plus inherited assignments from stock `pins_RAMPS.h`). This document consolidates and mirrors those headers for bench/wiring use. If the two disagree, the `.h` file wins — update this document.
+**Authoritative source:** `firmware/Marlin-2.1.2.7/Marlin/src/pins/ramps/pins_RAMPS_14_RMR.h` (plus inherited assignments from stock `pins_RAMPS.h`). This document consolidates and mirrors those headers for bench/wiring use. If the two disagree, the `.h` file wins — update this document.
 
 **Control box interface:** `docs/wiring/interface.md` holds every Mega pin (used, drawn, reserved, free, avoid), the Pi GPIO table, the driver and fuse slots and the cable entries. `tools/draw_wiring.py` writes it from `DriverPins`, `EndstopPins`, `OtherPins`, `ReservedPins` and `PiGpio`, and `tools/check_wiring_pins.py` checks those against the headers. Pin requests go through the control box lead (ADR-0029); add a reservation there, not here.
 
@@ -198,12 +198,12 @@ Used since this table was first written: 37, 41 and 49 (U axis, drawn), 39 (UV l
 
 ## Cross-references
 
-- Firmware pin overrides: `Marlin-2.1.2.7/Marlin/src/pins/ramps/pins_RAMPS_14_RMR.h`
-- Board registration: `Marlin-2.1.2.7/Marlin/src/core/boards.h` (ID 1025)
-- Board routing: `Marlin-2.1.2.7/Marlin/src/pins/pins.h`
-- Servo timers: `Marlin-2.1.2.7/Marlin/src/HAL/AVR/ServoTimers.h`
-- Main config: `Marlin-2.1.2.7/Marlin/Configuration.h`
-- Advanced config (SPINCOATER, DIRECT_PIN_CONTROL): `Marlin-2.1.2.7/Marlin/Configuration_adv.h`
+- Firmware pin overrides: `firmware/Marlin-2.1.2.7/Marlin/src/pins/ramps/pins_RAMPS_14_RMR.h`
+- Board registration: `firmware/Marlin-2.1.2.7/Marlin/src/core/boards.h` (ID 1025)
+- Board routing: `firmware/Marlin-2.1.2.7/Marlin/src/pins/pins.h`
+- Servo timers: `firmware/Marlin-2.1.2.7/Marlin/src/HAL/AVR/ServoTimers.h`
+- Main config: `firmware/Marlin-2.1.2.7/Marlin/Configuration.h`
+- Advanced config (SPINCOATER, DIRECT_PIN_CONTROL): `firmware/Marlin-2.1.2.7/Marlin/Configuration_adv.h`
 - Control box interface table (pins, Pi GPIO, entries, slots): `docs/wiring/interface.md`
 - Gotchas and bring-up notes: `claude.md`
 - User-facing usage: `README.md`

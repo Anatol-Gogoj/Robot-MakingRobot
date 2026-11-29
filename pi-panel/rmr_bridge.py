@@ -547,7 +547,7 @@ def parse_args():
     p.add_argument("--ws-host", default="0.0.0.0", help="WebSocket bind host")
     p.add_argument("--ws-port", type=int, default=8765, help="WebSocket port")
     p.add_argument("--serve-dir", default=None,
-                   help="if set, also serve this directory over HTTP (e.g. the repo root)")
+                   help="if set, also serve this directory over HTTP (e.g. the repo's ui/ folder)")
     p.add_argument("--http-port", type=int, default=8000, help="static HTTP port (with --serve-dir)")
     p.add_argument("--io", default=None,
                    help="path to a GPIO config JSON (buttons + status tower + e-stop sense)")

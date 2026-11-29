@@ -24,8 +24,8 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CONTROLLER = ROOT / "RMR_Controller.html"
-TOUCH = ROOT / "RMR_Touch.html"
+CONTROLLER = ROOT / "ui" / "RMR_Controller.html"
+TOUCH = ROOT / "ui" / "RMR_Touch.html"
 BEGIN = "<!-- RMR-RUNLOG:BEGIN -->"
 END = "<!-- RMR-RUNLOG:END -->"
 BLOCK_RE = re.compile(re.escape(BEGIN) + r".*?" + re.escape(END), re.S)
