@@ -127,7 +127,7 @@ Versions corrected on 2026-11-29 (#313): the first table missed `TipCap_v2026112
 
 | Now | Proposed | Process source | Refs |
 | --- | --- | --- | --- |
-| `242mmCatchBasinSpincoater` (.SLDPRT, .STEP) | `11-01_Catch_basin_242mm_v01.SLDPRT`, `11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP` | owner, 2026-11-28 | build_basin_no_argon.py (`OutDir`, `Stem`; `SourcePath` keeps the old path, since it is read at the source commit), `build_head_interface.py:133` (a note), `docs/head/INTERFACE.md`; rename the SLDPRT in SolidWorks |
+| `242mmCatchBasinSpincoater` (.SLDPRT, .STEP) | `11-01_Catch_basin_242mm_v01.SLDPRT`, `11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP` | owner, 2026-11-28 | build_basin_no_argon.py (`OutDir`, `Stem`; `SourcePath` keeps the old path, since it is read at the source commit), `build_head_interface.py:133` (a note), `docs/head/INTERFACE.md`. Done in #319: the SLDPRT is renamed with `git mv` (a standalone part: no SLDASM uses it) |
 | `242mmCatchBasinSpincoater_Checks.txt`, `_Sections.png` | `11-01_Catch_basin_242mm_v01_checks.txt`, `_sections.png` | | generator |
 | `Lid Diffuser/LidDiffuser_v20261124-B` (.FCStd) | `11-10_Lid_diffuser_v02.FCStd` | model | build_lid_diffuser.py |
 | `...-B-Cup` | `11-11_Lid_diffuser_cup_v02_1pcs_N0.4_ASA` | owner, 2026-11-28; LidDiffuser Checks.txt:1 "ASA by FFF, 0.4 mm nozzle" | generator |

@@ -1,6 +1,6 @@
 # Removes the floor-fed argon channel from the spin coater's catch basin (issue 251) and writes the edited STEP.
 #
-# The basin (CAD/11_spin_coater/242mmCatchBasinSpincoater.SLDPRT, made in SolidWorks) is a body of revolution about z, plus four
+# The basin (11-01_Catch_basin_242mm_v01.SLDPRT in OutDir, a SolidWorks part) is a body of revolution about z, plus four
 # 10 mm x 2.5 mm blind pockets on its underside at r 65, plus the argon path: a 14 mm rib with a 5 mm bore that runs on
 # the inside of the bowl from an outlet boss on the chimney's flank (x 0, y 43, z 18.4, 9 mm countersink, facing -x),
 # down to a low point at z -1.5 inside the floor, along the floor, up the funnel and through the wall to an inlet stub
