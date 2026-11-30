@@ -130,8 +130,9 @@ G["ChuckR"] = N("ChuckR", 110.0, "UNMEAS", "planned magnet chuck for a substrate
 G["ChuckX"] = N("ChuckX", 111.0, "UNMEAS", "chuck axis X; placeholder: the Stamp block's press pose stSX in "
                 "RMR_Controller.html; whether it matches the spin coater as placed now is not known")
 G["ChuckY"] = N("ChuckY", 23.0, "UNMEAS", "chuck axis Y; placeholder: the Stamp block's stSY")
-G["RimR"] = N("RimR", 126.5, "CAD", "planned catch basin CAD/Spincoater/242mmCatchBasinSpincoater.STEP: wall outer "
-              "r 126.5 from z 35 to its top (probed); today's bowl is r %.0f +-%.1f (PHOTO, build_tip_cap.py BowlRimR)"
+G["RimR"] = N("RimR", 126.5, "CAD", "planned catch basin "
+              "CAD/11_spin_coater/11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP: wall outer r 126.5 from z 35 "
+              "to its top (probed); today's bowl is r %.0f +-%.1f (PHOTO, build_tip_cap.py BowlRimR)"
               % (TP["BowlRimR"], TP["BowlRimUnc"]))
 G["RimIn"] = N("RimIn", 121.0, "CAD", "same file: wall inner r 121.0 (the 242 mm bore)")
 G["RimAboveChuck"] = N("RimAboveChuck", TP["RimAboveChuck"], "PHOTO", "build_tip_cap.py RimAboveChuck, today's bowl; "
