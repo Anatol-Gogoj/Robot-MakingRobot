@@ -1,4 +1,4 @@
-242mmCatchBasinSpincoater: argon channel removed (issue 251); profile from the half-plane at 225 deg, revolved 360 deg, 4 pockets 10 x 2.5 at r 65 cut again
+11-01_Catch_basin_242mm_v01: argon channel removed (issue 251); profile from the half-plane at 225 deg, revolved 360 deg, 4 pockets 10 x 2.5 at r 65 cut again
 Source: CAD/Spincoater/242mmCatchBasinSpincoater.STEP at 4fa124f446
   1 solid(s), 1 shell(s), 124 faces, volume 530530.3 mm^3, box x -130.97..130.97 y -130.97..130.97 z -5.00..95.00
 Result: 1 solid(s), 1 shell(s), 25 faces, volume 516352.1 mm^3, box x -130.97..130.97 y -130.97..130.97 z -5.00..95.00

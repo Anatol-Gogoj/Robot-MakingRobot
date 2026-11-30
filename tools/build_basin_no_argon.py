@@ -1,6 +1,6 @@
 # Removes the floor-fed argon channel from the spin coater's catch basin (issue 251) and writes the edited STEP.
 #
-# The basin (CAD/Spincoater/242mmCatchBasinSpincoater, made in SolidWorks) is a body of revolution about z, plus four
+# The basin (11-01_Catch_basin_242mm_v01.SLDPRT in OutDir, a SolidWorks part) is a body of revolution about z, plus four
 # 10 mm x 2.5 mm blind pockets on its underside at r 65, plus the argon path: a 14 mm rib with a 5 mm bore that runs on
 # the inside of the bowl from an outlet boss on the chimney's flank (x 0, y 43, z 18.4, 9 mm countersink, facing -x),
 # down to a low point at z -1.5 inside the floor, along the floor, up the funnel and through the wall to an inlet stub
@@ -16,7 +16,8 @@
 # Run with FreeCAD's console:  freecadcmd tools/build_basin_no_argon.py
 # If that prints nothing (seen with FreeCAD 1.1 on Windows, where the file is imported and its errors are swallowed):
 #   freecadcmd -c "import runpy; runpy.run_path(r'<full path>	oolsuild_basin_no_argon.py', run_name='__main__')"
-# Writes CAD/Spincoater/242mmCatchBasinSpincoater.STEP (overwrites it), _Checks.txt and _Sections.png beside it. It
+# Writes CAD/11_spin_coater/11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP (overwrites it), and _checks.txt and
+# _sections.png (stem 11-01_Catch_basin_242mm_v01) beside it. It
 # refuses to write anything when a check fails.
 #
 # Units mm, frame as in the source STEP: z up, z 0 at the bowl's flat floor, the basin's axis on z.
@@ -32,10 +33,11 @@ import Part
 V = FreeCAD.Vector
 Here = os.path.dirname(os.path.abspath(__file__))
 Root = os.path.dirname(Here)
-OutDir = os.path.join(Root, "CAD", "Spincoater")
-Stem = "242mmCatchBasinSpincoater"
+OutDir = os.path.join(Root, "CAD", "11_spin_coater")
+Stem = "11-01_Catch_basin_242mm_v01"
+StepName = Stem + "_1pcs_N0.6_PET-CF.STEP"
 SourceCommit = "4fa124f44656ea344c2ba78a3b81843e2efe2ff3"   # the commit that added the basin
-SourcePath = "CAD/Spincoater/242mmCatchBasinSpincoater.STEP"
+SourcePath = "CAD/Spincoater/242mmCatchBasinSpincoater.STEP"   # its path at SourceCommit, so it keeps the old folder
 
 ProfileAngleDeg = 225.0          # half-plane for the profile: clear of the argon path (13..90 deg) and the pockets
 CheckAnglesDeg = (135.0, 200.0, 250.0, 315.0)   # further clear half-planes; their sections must match the profile
@@ -312,7 +314,7 @@ def Main():
     Bad, Removed, Added = Check(Source, Prof, New)
     if Bad:
         raise SystemExit("basin checks failed: %s" % "; ".join(Bad))
-    StepPath = os.path.join(OutDir, Stem + ".STEP")
+    StepPath = os.path.join(OutDir, StepName)
     Fd, TmpStep = tempfile.mkstemp(suffix=".step")
     os.close(Fd)
     Doc = FreeCAD.newDocument("Basin")
@@ -328,8 +330,8 @@ def Main():
         raise SystemExit("the STEP round trip changed the solid; nothing written")
     os.replace(TmpStep, StepPath)
     Say("STEP round trip: 1 solid, volume %.1f mm^3" % Back.Volume)
-    Sections(Source, New, Removed, Added, os.path.join(OutDir, Stem + "_Sections.png"))
-    with open(os.path.join(OutDir, Stem + "_Checks.txt"), "w", newline="\n") as F:
+    Sections(Source, New, Removed, Added, os.path.join(OutDir, Stem + "_sections.png"))
+    with open(os.path.join(OutDir, Stem + "_checks.txt"), "w", newline="\n") as F:
         F.write("\n".join(Log) + "\n")
     print("Saved to", OutDir)
 

@@ -14,8 +14,9 @@
 # flange on the plate; the measured 30 mm LED pitch leaves no room for either, hence this layout.
 #
 # Run with FreeCAD's console:  freecadcmd tools/build_lid_diffuser.py
-# Writes CAD/Spincoater/Lid Diffuser/: one STEP per printed part in print orientation, the assembly with the LED
-# plate and the fitting (_Assembly.step), the FCStd, _Checks.txt and _Section.png. It refuses to write anything
+# Writes CAD/11_spin_coater/: one STEP per printed part in print orientation (11-11, 11-12), the assembly with the LED
+# plate and the fitting (_assembly.step), the FCStd, _checks.txt and _section.png, each named from the stem
+# 11-10_Lid_diffuser_v02. It refuses to write anything
 # when a check fails.
 #
 # Frame: z = 0 at the underside of the LED plate, z up; x and y along the LED rows; the axis is the plate's centre.
@@ -30,8 +31,10 @@ import Part
 V = FreeCAD.Vector
 Here = os.path.dirname(os.path.abspath(__file__))
 Root = os.path.dirname(Here)
-OutDir = os.path.join(Root, "CAD", "Spincoater", "Lid Diffuser")
-Stem = "LidDiffuser_v20261124-B"
+OutDir = os.path.join(Root, "CAD", "11_spin_coater")
+Stem = "11-10_Lid_diffuser_v02"
+PartFiles = {"Cup": "11-11_Lid_diffuser_cup_v02_1pcs_N0.4_ASA.step",
+             "FacePart": "11-12_Lid_diffuser_face_v02_1pcs_N0.4_ASA.step"}
 
 P = dict(
     # LED plate (owner, 2026-11-24): 1/16 in acrylic, 22.8 mm centre hole, LEDs on a 3 x 3 grid at 30 mm pitch
@@ -362,7 +365,7 @@ def Main():
     os.makedirs(OutDir, exist_ok=True)
     for name, s, flip in (("Cup", cup, True), ("FacePart", face, False)):
         pp = PrintPose(s, flip)
-        path = os.path.join(OutDir, "%s-%s.step" % (Stem, name))
+        path = os.path.join(OutDir, PartFiles[name])
         pp.exportStep(path)
         back = Part.read(path)
         if len(back.Solids) != 1 or abs(back.Volume - pp.Volume) > 1e-3 * pp.Volume:
@@ -376,12 +379,12 @@ def Main():
         objs.append(o)
     doc.recompute()
     import Import
-    Import.export(objs, os.path.join(OutDir, Stem + "_Assembly.step"))
+    Import.export(objs, os.path.join(OutDir, Stem + "_assembly.step"))
     doc.saveAs(os.path.join(OutDir, Stem + ".FCStd"))
     FreeCAD.closeDocument(doc.Name)
-    with open(os.path.join(OutDir, Stem + "_Checks.txt"), "w", encoding="ascii", newline="\n") as f:
+    with open(os.path.join(OutDir, Stem + "_checks.txt"), "w", encoding="ascii", newline="\n") as f:
         f.write("\n".join(log) + "\n")
-    Section(cup, face, plate, fitting, os.path.join(OutDir, Stem + "_Section.png"))
+    Section(cup, face, plate, fitting, os.path.join(OutDir, Stem + "_section.png"))
     print("Saved to", OutDir)
 
 

@@ -1,4 +1,4 @@
-LidDiffuser_v20261124-B: UV lid argon diffuser (issue 251), ASA by FFF, 0.4 mm nozzle
+11-10_Lid_diffuser_v02: UV lid argon diffuser (issue 251), ASA by FFF, 0.4 mm nozzle
   z: plate 1.5875 thick; spigot top 7.59, groove end 8.59, roof 11.99, baffle cap 9.79..10.99, tap 15.99..21.99
   thread: pitch 2.0, 90 deg, spigot crest r 11.10 root r 10.30; cup bore r 10.55 groove r 11.35
   ok   Cup: 1 solid, valid True, 9.2 cm^3
