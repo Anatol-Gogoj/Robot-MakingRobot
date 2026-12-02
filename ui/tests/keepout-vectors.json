@@ -1,0 +1,1771 @@
+{
+ "source": "CAD/16_head_interface/16-00_Head_interface_v01_checks.txt",
+ "cases": [
+  {
+   "name": "descend onto the box",
+   "head": "B",
+   "zones": [
+    "box/mast",
+    "box/carriages",
+    "box/body",
+    "box/legs",
+    "box/balls",
+    "box/pad"
+   ],
+   "p0": [
+    788.15,
+    64.29000000000002,
+    96.22,
+    0.0
+   ],
+   "p1": [
+    788.15,
+    64.29000000000002,
+    121.22,
+    0.0
+   ],
+   "homed": true,
+   "want": "Move refused: keep-out box/pad"
+  },
+  {
+   "name": "slide over the box above its band",
+   "head": "B",
+   "zones": [
+    "box/mast",
+    "box/carriages",
+    "box/body",
+    "box/legs",
+    "box/balls",
+    "box/pad"
+   ],
+   "p0": [
+    738.15,
+    64.29000000000002,
+    96.22,
+    0.0
+   ],
+   "p1": [
+    838.15,
+    64.29000000000002,
+    96.22,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "inside the box zones, Z up the short way out",
+   "head": "B",
+   "zones": [
+    "box/mast",
+    "box/carriages",
+    "box/body",
+    "box/legs",
+    "box/balls",
+    "box/pad"
+   ],
+   "p0": [
+    788.15,
+    64.29000000000002,
+    121.22,
+    0.0
+   ],
+   "p1": [
+    788.15,
+    64.29000000000002,
+    96.22,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "inside the box zones, X move",
+   "head": "B",
+   "zones": [
+    "box/mast",
+    "box/carriages",
+    "box/body",
+    "box/legs",
+    "box/balls",
+    "box/pad"
+   ],
+   "p0": [
+    788.15,
+    64.29000000000002,
+    121.22,
+    0.0
+   ],
+   "p1": [
+    789.15,
+    64.29000000000002,
+    121.22,
+    0.0
+   ],
+   "homed": true,
+   "want": "Move refused: keep-out box/legs (start inside)"
+  },
+  {
+   "name": "inside the box zones, Z deeper",
+   "head": "B",
+   "zones": [
+    "box/mast",
+    "box/carriages",
+    "box/body",
+    "box/legs",
+    "box/balls",
+    "box/pad"
+   ],
+   "p0": [
+    788.15,
+    64.29000000000002,
+    121.22,
+    0.0
+   ],
+   "p1": [
+    788.15,
+    64.29000000000002,
+    126.22,
+    0.0
+   ],
+   "homed": true,
+   "want": "Move refused: keep-out box/legs (start inside)"
+  },
+  {
+   "name": "inside the box zones, X and Z together",
+   "head": "B",
+   "zones": [
+    "box/mast",
+    "box/carriages",
+    "box/body",
+    "box/legs",
+    "box/balls",
+    "box/pad"
+   ],
+   "p0": [
+    788.15,
+    64.29000000000002,
+    121.22,
+    0.0
+   ],
+   "p1": [
+    789.15,
+    64.29000000000002,
+    96.22,
+    0.0
+   ],
+   "homed": true,
+   "want": "Move refused: keep-out box/legs (start inside)"
+  },
+  {
+   "name": "pass into the syringe band sideways",
+   "head": "B",
+   "zones": [
+    "syringe/mast",
+    "syringe/carriages",
+    "syringe/body",
+    "syringe/legs",
+    "syringe/balls",
+    "syringe/pad"
+   ],
+   "p0": [
+    111.0,
+    -401.7,
+    19.4,
+    0.0
+   ],
+   "p1": [
+    111.0,
+    87.75,
+    19.4,
+    0.0
+   ],
+   "homed": true,
+   "want": "Move refused: keep-out syringe/body"
+  },
+  {
+   "name": "B lowers the block onto a parked head",
+   "head": "B",
+   "zones": [
+    "syringe/mast",
+    "syringe/carriages",
+    "syringe/body",
+    "syringe/legs",
+    "syringe/balls",
+    "syringe/pad"
+   ],
+   "p0": [
+    111.0,
+    87.75,
+    190.2,
+    0.0
+   ],
+   "p1": [
+    111.0,
+    87.75,
+    190.2,
+    30.0
+   ],
+   "homed": true,
+   "want": "Move refused: keep-out syringe/mast"
+  },
+  {
+   "name": "B lowers 5 onto a head parked 10 under it",
+   "head": "B",
+   "zones": [
+    "syringe/mast",
+    "syringe/carriages",
+    "syringe/body",
+    "syringe/legs",
+    "syringe/balls",
+    "syringe/pad"
+   ],
+   "p0": [
+    111.0,
+    87.75,
+    190.2,
+    0.0
+   ],
+   "p1": [
+    111.0,
+    87.75,
+    190.2,
+    5.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "head 5 into the block from below, Z down out",
+   "head": "B",
+   "zones": [
+    "syringe/mast",
+    "syringe/carriages",
+    "syringe/body",
+    "syringe/legs",
+    "syringe/balls",
+    "syringe/pad"
+   ],
+   "p0": [
+    111.0,
+    87.75,
+    175.2,
+    0.0
+   ],
+   "p1": [
+    111.0,
+    87.75,
+    181.2,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "head 5 into the block from below, Z up",
+   "head": "B",
+   "zones": [
+    "syringe/mast",
+    "syringe/carriages",
+    "syringe/body",
+    "syringe/legs",
+    "syringe/balls",
+    "syringe/pad"
+   ],
+   "p0": [
+    111.0,
+    87.75,
+    175.2,
+    0.0
+   ],
+   "p1": [
+    111.0,
+    87.75,
+    165.2,
+    0.0
+   ],
+   "homed": true,
+   "want": "Move refused: keep-out syringe/mast (start inside)"
+  },
+  {
+   "name": "pad along the bowl seam plane into the rim",
+   "head": "B",
+   "zones": [
+    "bowl/mast-n",
+    "bowl/mast-s",
+    "bowl/mast-e",
+    "bowl/mast-w",
+    "bowl/carriages-n",
+    "bowl/carriages-s",
+    "bowl/carriages-e",
+    "bowl/carriages-w",
+    "bowl/body-n",
+    "bowl/body-s",
+    "bowl/body-e",
+    "bowl/body-w",
+    "bowl/legs-n",
+    "bowl/legs-s",
+    "bowl/legs-e",
+    "bowl/legs-w",
+    "bowl/balls-n",
+    "bowl/balls-s",
+    "bowl/balls-e",
+    "bowl/balls-w",
+    "bowl/pad-n",
+    "bowl/pad-s",
+    "bowl/pad-e",
+    "bowl/pad-w",
+    "chuck/mast",
+    "chuck/carriages",
+    "chuck/body",
+    "chuck/legs",
+    "chuck/balls",
+    "chuck/pad"
+   ],
+   "p0": [
+    311.0,
+    78.86,
+    197.8,
+    0.0
+   ],
+   "p1": [
+    111.0,
+    78.86,
+    197.8,
+    0.0
+   ],
+   "homed": true,
+   "want": "Move refused: keep-out bowl/pad-e"
+  },
+  {
+   "name": "press straight down to the bare chuck top",
+   "head": "B",
+   "zones": [
+    "bowl/mast-n",
+    "bowl/mast-s",
+    "bowl/mast-e",
+    "bowl/mast-w",
+    "bowl/carriages-n",
+    "bowl/carriages-s",
+    "bowl/carriages-e",
+    "bowl/carriages-w",
+    "bowl/body-n",
+    "bowl/body-s",
+    "bowl/body-e",
+    "bowl/body-w",
+    "bowl/legs-n",
+    "bowl/legs-s",
+    "bowl/legs-e",
+    "bowl/legs-w",
+    "bowl/balls-n",
+    "bowl/balls-s",
+    "bowl/balls-e",
+    "bowl/balls-w",
+    "bowl/pad-n",
+    "bowl/pad-s",
+    "bowl/pad-e",
+    "bowl/pad-w",
+    "chuck/mast",
+    "chuck/carriages",
+    "chuck/body",
+    "chuck/legs",
+    "chuck/balls",
+    "chuck/pad"
+   ],
+   "p0": [
+    111.0,
+    23.0,
+    0.0,
+    0.0
+   ],
+   "p1": [
+    111.0,
+    23.0,
+    250.8,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "press 1 past the bare chuck top",
+   "head": "B",
+   "zones": [
+    "bowl/mast-n",
+    "bowl/mast-s",
+    "bowl/mast-e",
+    "bowl/mast-w",
+    "bowl/carriages-n",
+    "bowl/carriages-s",
+    "bowl/carriages-e",
+    "bowl/carriages-w",
+    "bowl/body-n",
+    "bowl/body-s",
+    "bowl/body-e",
+    "bowl/body-w",
+    "bowl/legs-n",
+    "bowl/legs-s",
+    "bowl/legs-e",
+    "bowl/legs-w",
+    "bowl/balls-n",
+    "bowl/balls-s",
+    "bowl/balls-e",
+    "bowl/balls-w",
+    "bowl/pad-n",
+    "bowl/pad-s",
+    "bowl/pad-e",
+    "bowl/pad-w",
+    "chuck/mast",
+    "chuck/carriages",
+    "chuck/body",
+    "chuck/legs",
+    "chuck/balls",
+    "chuck/pad"
+   ],
+   "p0": [
+    111.0,
+    23.0,
+    0.0,
+    0.0
+   ],
+   "p1": [
+    111.0,
+    23.0,
+    251.8,
+    0.0
+   ],
+   "homed": true,
+   "want": "Move refused: keep-out chuck/pad"
+  },
+  {
+   "name": "not homed, Z only, toward 0",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    0,
+    0,
+    10,
+    0
+   ],
+   "p1": [
+    0,
+    0,
+    5,
+    0
+   ],
+   "homed": false,
+   "want": null
+  },
+  {
+   "name": "not homed, B only, toward 0",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    0,
+    0,
+    10,
+    20
+   ],
+   "p1": [
+    0,
+    0,
+    10,
+    5
+   ],
+   "homed": false,
+   "want": null
+  },
+  {
+   "name": "not homed, Z and B together",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    0,
+    0,
+    10,
+    20
+   ],
+   "p1": [
+    0,
+    0,
+    5,
+    5
+   ],
+   "homed": false,
+   "want": "Move refused: keep-out not homed (G28)"
+  },
+  {
+   "name": "not homed, Z away from 0",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    0,
+    0,
+    10,
+    0
+   ],
+   "p1": [
+    0,
+    0,
+    15,
+    0
+   ],
+   "homed": false,
+   "want": "Move refused: keep-out not homed (G28)"
+  },
+  {
+   "name": "not homed, X move",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    0,
+    0,
+    10,
+    0
+   ],
+   "p1": [
+    5,
+    0,
+    10,
+    0
+   ],
+   "homed": false,
+   "want": "Move refused: keep-out not homed (G28)"
+  },
+  {
+   "name": "not homed, no move of X, Y, Z or B (A or C only)",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    0,
+    0,
+    10,
+    0
+   ],
+   "p1": [
+    0,
+    0,
+    10,
+    0
+   ],
+   "homed": false,
+   "want": null
+  },
+  {
+   "name": "A slide +0 approach to 360, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    189.9875,
+    52.370000000000005,
+    0.0
+   ],
+   "p1": [
+    417.5,
+    189.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "A slide +10 approach to 360, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    179.9875,
+    52.370000000000005,
+    0.0
+   ],
+   "p1": [
+    417.5,
+    179.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "A slide -10 approach to 360, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    199.9875,
+    52.370000000000005,
+    0.0
+   ],
+   "p1": [
+    417.5,
+    199.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "B slide +0 approach to 360, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    9.987500000000011,
+    52.370000000000005,
+    0.0
+   ],
+   "p1": [
+    417.5,
+    9.987500000000011,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "B slide +10 approach to 360, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    -0.012499999999988631,
+    52.370000000000005,
+    0.0
+   ],
+   "p1": [
+    417.5,
+    -0.012499999999988631,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "B slide -10 approach to 360, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    19.98750000000001,
+    52.370000000000005,
+    0.0
+   ],
+   "p1": [
+    417.5,
+    19.98750000000001,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "C slide +0 approach to 360, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    546.0,
+    79.98750000000001,
+    46.69999999999999,
+    0.0
+   ],
+   "p1": [
+    546.0,
+    79.98750000000001,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "D slide +0 approach to 360, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    546.0,
+    199.9875,
+    41.69999999999999,
+    0.0
+   ],
+   "p1": [
+    546.0,
+    199.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "T1 slide +0 approach to 360, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    695.0,
+    9.987500000000011,
+    88.65999999999997,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    9.987500000000011,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "T1 slide +10 approach to 360, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    695.0,
+    -0.012499999999988631,
+    88.65999999999997,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    -0.012499999999988631,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "T1 slide -10 approach to 360, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    695.0,
+    19.98750000000001,
+    88.65999999999997,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    19.98750000000001,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "T2 slide +0 approach to 360, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    695.0,
+    189.9875,
+    88.65999999999997,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    189.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "T2 slide +10 approach to 360, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    695.0,
+    179.9875,
+    88.65999999999997,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    179.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "T2 slide -10 approach to 360, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    695.0,
+    199.9875,
+    88.65999999999997,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    199.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit A to B, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    189.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "p1": [
+    417.5,
+    9.987500000000011,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit A to C, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    189.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "p1": [
+    546.0,
+    79.98750000000001,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit A to D, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    189.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "p1": [
+    546.0,
+    199.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit A to T1, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    189.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    9.987500000000011,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit A to T2, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    189.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    189.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit B to C, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    9.987500000000011,
+    36.69999999999999,
+    0.0
+   ],
+   "p1": [
+    546.0,
+    79.98750000000001,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit B to D, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    9.987500000000011,
+    36.69999999999999,
+    0.0
+   ],
+   "p1": [
+    546.0,
+    199.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit B to T1, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    9.987500000000011,
+    36.69999999999999,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    9.987500000000011,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit B to T2, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    9.987500000000011,
+    36.69999999999999,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    189.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit C to D, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    546.0,
+    79.98750000000001,
+    36.69999999999999,
+    0.0
+   ],
+   "p1": [
+    546.0,
+    199.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit C to T1, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    546.0,
+    79.98750000000001,
+    36.69999999999999,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    9.987500000000011,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit C to T2, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    546.0,
+    79.98750000000001,
+    36.69999999999999,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    189.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit D to T1, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    546.0,
+    199.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    9.987500000000011,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit D to T2, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    546.0,
+    199.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    189.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit T1 to T2, top 111.3 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    695.0,
+    9.987500000000011,
+    36.69999999999999,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    189.9875,
+    36.69999999999999,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "A slide +0 approach to 360, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    189.9875,
+    50.27000000000001,
+    0.0
+   ],
+   "p1": [
+    417.5,
+    189.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "A slide +10 approach to 360, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    179.9875,
+    50.27000000000001,
+    0.0
+   ],
+   "p1": [
+    417.5,
+    179.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "A slide -10 approach to 360, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    199.9875,
+    50.27000000000001,
+    0.0
+   ],
+   "p1": [
+    417.5,
+    199.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "B slide +0 approach to 360, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    9.987500000000011,
+    50.27000000000001,
+    0.0
+   ],
+   "p1": [
+    417.5,
+    9.987500000000011,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "B slide +10 approach to 360, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    -0.012499999999988631,
+    50.27000000000001,
+    0.0
+   ],
+   "p1": [
+    417.5,
+    -0.012499999999988631,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "B slide -10 approach to 360, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    19.98750000000001,
+    50.27000000000001,
+    0.0
+   ],
+   "p1": [
+    417.5,
+    19.98750000000001,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "C slide +0 approach to 360, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    546.0,
+    79.98750000000001,
+    44.599999999999994,
+    0.0
+   ],
+   "p1": [
+    546.0,
+    79.98750000000001,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "D slide +0 approach to 360, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    546.0,
+    199.9875,
+    39.599999999999994,
+    0.0
+   ],
+   "p1": [
+    546.0,
+    199.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "T1 slide +0 approach to 360, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    695.0,
+    9.987500000000011,
+    86.55999999999997,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    9.987500000000011,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "T1 slide +10 approach to 360, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    695.0,
+    -0.012499999999988631,
+    86.55999999999997,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    -0.012499999999988631,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "T1 slide -10 approach to 360, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    695.0,
+    19.98750000000001,
+    86.55999999999997,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    19.98750000000001,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "T2 slide +0 approach to 360, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    695.0,
+    189.9875,
+    86.55999999999997,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    189.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "T2 slide +10 approach to 360, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    695.0,
+    179.9875,
+    86.55999999999997,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    179.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "T2 slide -10 approach to 360, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    695.0,
+    199.9875,
+    86.55999999999997,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    199.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit A to B, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    189.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "p1": [
+    417.5,
+    9.987500000000011,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit A to C, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    189.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "p1": [
+    546.0,
+    79.98750000000001,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit A to D, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    189.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "p1": [
+    546.0,
+    199.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit A to T1, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    189.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    9.987500000000011,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit A to T2, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    189.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    189.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit B to C, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    9.987500000000011,
+    34.599999999999994,
+    0.0
+   ],
+   "p1": [
+    546.0,
+    79.98750000000001,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit B to D, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    9.987500000000011,
+    34.599999999999994,
+    0.0
+   ],
+   "p1": [
+    546.0,
+    199.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit B to T1, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    9.987500000000011,
+    34.599999999999994,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    9.987500000000011,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit B to T2, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    417.5,
+    9.987500000000011,
+    34.599999999999994,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    189.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit C to D, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    546.0,
+    79.98750000000001,
+    34.599999999999994,
+    0.0
+   ],
+   "p1": [
+    546.0,
+    199.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit C to T1, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    546.0,
+    79.98750000000001,
+    34.599999999999994,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    9.987500000000011,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit C to T2, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    546.0,
+    79.98750000000001,
+    34.599999999999994,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    189.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit D to T1, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    546.0,
+    199.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    9.987500000000011,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit D to T2, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    546.0,
+    199.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    189.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "transit T1 to T2, top 113.4 above the ring",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    695.0,
+    9.987500000000011,
+    34.599999999999994,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    189.9875,
+    34.599999999999994,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "descent at T1 to 1 below its work face",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    695.0,
+    9.987500000000011,
+    68.65999999999997,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    9.987500000000011,
+    89.65999999999997,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "descent at T1 to 3 below its work face",
+   "head": "B",
+   "zones": null,
+   "p0": [
+    695.0,
+    9.987500000000011,
+    68.65999999999997,
+    0.0
+   ],
+   "p1": [
+    695.0,
+    9.987500000000011,
+    91.65999999999997,
+    0.0
+   ],
+   "homed": true,
+   "want": "Move refused: keep-out floor/T1"
+  },
+  {
+   "name": "Gripper-A left filter pick, descent from Z0",
+   "head": "A",
+   "zones": null,
+   "p0": [
+    607.0,
+    143.0,
+    0.0,
+    0.0
+   ],
+   "p1": [
+    607.0,
+    143.0,
+    41.0,
+    0.0
+   ],
+   "homed": true,
+   "want": "Move refused: keep-out box/pad"
+  },
+  {
+   "name": "Gripper-A right filter pick, descent from Z0",
+   "head": "A",
+   "zones": null,
+   "p0": [
+    747.0,
+    143.0,
+    0.0,
+    0.0
+   ],
+   "p1": [
+    747.0,
+    143.0,
+    43.0,
+    0.0
+   ],
+   "homed": true,
+   "want": "Move refused: keep-out box/pad"
+  },
+  {
+   "name": "Gripper-A dispose, descent from Z0",
+   "head": "A",
+   "zones": null,
+   "p0": [
+    674.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "p1": [
+    674.0,
+    0.0,
+    15.0,
+    0.0
+   ],
+   "homed": true,
+   "want": null
+  },
+  {
+   "name": "Gripper-A press, descent from Z0",
+   "head": "A",
+   "zones": null,
+   "p0": [
+    111.0,
+    23.0,
+    0.0,
+    0.0
+   ],
+   "p1": [
+    111.0,
+    23.0,
+    167.0,
+    0.0
+   ],
+   "homed": true,
+   "want": "Move refused: keep-out syringe/mast (start inside)"
+  }
+ ]
+}

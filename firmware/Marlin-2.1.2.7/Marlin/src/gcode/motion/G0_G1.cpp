@@ -27,6 +27,10 @@
   #include "../../feature/motor_power.h"
 #endif
 
+#if ENABLED(KEEPOUT_GATE)
+  #include "../../feature/keepout.h"
+#endif
+
 #include "../../MarlinCore.h"
 
 #if ALL(FWRETRACT, FWRETRACT_AUTORETRACT)
@@ -64,6 +68,11 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
     if (parser.seen_test(AXIS6_NAME) && !axis_was_homed(K_AXIS)) { SERIAL_ECHO_MSG("Move refused: C not homed (G28 C)"); return; }
   #endif
 
+  #if ENABLED(KEEPOUT_GATE)
+    // get_destination_from_command() takes the line's F word; a refused line restores it.
+    const feedRate_t keepout_entry_feedrate = feedrate_mm_s;
+  #endif
+
   TERN_(FULL_REPORT_TO_HOST_FEATURE, set_and_report_grblstate(M_RUNNING));
 
   #ifdef G0_FEEDRATE
@@ -77,6 +86,17 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
   #endif
 
   get_destination_from_command();                 // Get X Y [Z[I[J[K]]]] [E] F (and set cutter power)
+
+  #if ENABLED(KEEPOUT_GATE)
+    // RMR (#285, ADR-0023): refuse a move whose straight segment enters a keep-out zone. Checked
+    // here, before the G0 feedrate bookkeeping below, so a refused line changes nothing: the
+    // feedrate goes back to its value at entry and nothing is queued. Marlin still sends 'ok'.
+    if (keepout::refuses(destination)) {
+      feedrate_mm_s = keepout_entry_feedrate;
+      TERN_(FULL_REPORT_TO_HOST_FEATURE, report_current_grblstate_moving());
+      return;
+    }
+  #endif
 
   #ifdef G0_FEEDRATE
     if (fast_move) {

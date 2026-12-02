@@ -12,7 +12,10 @@
 # Writes CAD/16_head_interface/: 16-00_Head_interface_v01.FCStd, 16-01_Envelope_GripperA_v01_ref.step and
 # 16-02_Envelope_GripperB_v01_ref.step (each envelope in the head frame), 16-00_Head_interface_v01_assembly.step
 # (obstacles at B0 and the Gripper-B envelope at a tower pick, machine frame) and 16-00_Head_interface_v01_checks.txt
-# (inputs, envelopes, soft limits, the zone table, the gate tests, the checks).
+# (inputs, envelopes, soft limits, the zone table, the gate tests, the checks). Through tools/keepout_table.py it also
+# writes the zone table where the firmware gate and the UIs read it (issue 285): the PROGMEM header
+# firmware/Marlin-2.1.2.7/Marlin/src/feature/keepout_zones.h, the RMR-KEEPOUT block of ui/RMR_Controller.html and
+# ui/RMR_Touch.html, and ui/tests/keepout-vectors.json (the reference gate's answers, for the ports' tests).
 # Exits non-zero if a check fails.
 #
 # Frames.
@@ -32,6 +35,9 @@ import sys
 
 import FreeCAD
 import Part
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import keepout_table  # noqa: E402  (FreeCAD-free writer of the firmware and UI tables)
 
 V = FreeCAD.Vector
 Here = os.path.dirname(os.path.abspath(__file__))
@@ -59,6 +65,13 @@ Tip = LoadGenerator("build_tip_cap.py")
 TP = Tip["P"]
 
 Inputs = []     # (name, value, tag, note) for the report
+Vectors = []    # gate test vectors for the firmware and UI ports (keepout_table.py writes them)
+
+
+def Vector(name, head, zones, p0, p1, homed, got):
+    """Record a reference answer. zones: a list of zone names, or None for the head's whole table."""
+    Vectors.append({"name": name, "head": head, "zones": zones, "p0": list(p0), "p1": list(p1), "homed": homed,
+                    "want": got})
 
 
 def N(name, value, tag, note):
@@ -310,9 +323,15 @@ def Obstacles(d, chuckTop):
 # an obstacle when the plan circle overlaps its box grown by r (taken as the square, so conservative at the corners)
 # and HeadTop - Z + z1 > h0 - kB * B and HeadTop - Z + z0 < h1 - kB * B, both grown by the margin:
 #   Z - kB * B < HeadTop + z1 - h0 + m   and   Z - kB * B > HeadTop + z0 - h1 - m
+def RoundOut(lo, hi):
+    """A zone's bounds rounded outward to 0.01 mm, so the report, the firmware table and the UIs hold the same
+    numbers and the rounding only grows the zone."""
+    return math.floor(round(lo * 100.0, 6)) / 100.0, math.ceil(round(hi * 100.0, 6)) / 100.0
+
+
 class Zone:
     def __init__(self, name, x0, x1, y0, y1, w0, w1, kB):
-        self.Name, self.X, self.Y, self.W, self.KB = name, (x0, x1), (y0, y1), (w0, w1), kB
+        self.Name, self.X, self.Y, self.W, self.KB = name, RoundOut(x0, x1), RoundOut(y0, y1), RoundOut(w0, w1), kB
 
 
 def Zones(obs, tiers):
@@ -392,10 +411,13 @@ def ExitOk(p0, p1, z):
 
 def Gate(p0, p1, zones, homed=True):
     """Returns None (move allowed) or the refusal line the firmware prints.
-    - Not homed (X, Y, Z or B): only a single-axis move of B or Z toward 0 passes. Raising B only gains clearance
+    - No change of X, Y, Z or B (a move of only A or C): allowed, homed or not.
+    - Not homed (X, Y, Z or B; the firmware also counts an axis untrusted since M18/M84 as not homed): only a single-axis move of B or Z toward 0 passes. Raising B only gains clearance
       below the block; raising Z can still meet the block overhead, which the gate cannot know before homing.
     - Start inside a zone: the move must leave every zone it starts in by ExitOk(), and enter no other zone.
     - Otherwise: refused if the segment enters a zone, naming the one it enters first."""
+    if tuple(p1[:4]) == tuple(p0[:4]):
+        return None     # only A or C moves (or nothing): no zone depends on them, so the gate is skipped
     if not homed:
         moved = [k for k in range(4) if p1[k] != p0[k]]
         if len(moved) == 1 and moved[0] in (2, 3) and p1[moved[0]] < p0[moved[0]]:
@@ -514,6 +536,9 @@ def PosesOpen(rep, d, zones):
                 for a, b, what in ((p, p, "pose"), (p, up, "approach to %.0f" % tp)):
                     n += 1
                     got = Gate(a, b, zones)
+                    if what != "pose":
+                        Vector("%s slide %+.0f %s, top %.1f above the ring" % (name, dy, what, topAboveRing), "B", None,
+                               a, b, True, got)
                     if got is not None or any(Inside(a, z) for z in zones):
                         bad.append("%s slide %+.0f %s: %s" % (name, dy, what, got or "inside a zone"))
             pts.append((name, P(x, y, tp)))
@@ -521,6 +546,8 @@ def PosesOpen(rep, d, zones):
             for j in range(i + 1, len(pts)):
                 n += 1
                 got = Gate(pts[i][1], pts[j][1], zones)
+                Vector("transit %s to %s, top %.1f above the ring" % (pts[i][0], pts[j][0], topAboveRing), "B", None,
+                       pts[i][1], pts[j][1], True, got)
                 if got is not None:
                     bad.append("transit %s to %s at %.0f: %s" % (pts[i][0], pts[j][0], tp, got))
         padAtTransit = tp + topAboveRing - G["BPadDepth"]
@@ -542,6 +569,8 @@ def PosesOpen(rep, d, zones):
     zf = SL["RingFaceAtZ0"] - StoragePoses[4][3]
     for under, want in ((1.0, None), (3.0, "floor/T1")):
         got = Gate((m[0], m[2], zf - 20.0, 0.0), (m[0], m[2], zf + under, 0.0), zones)
+        Vector("descent at T1 to %.0f below its work face" % under, "B", None, (m[0], m[2], zf - 20.0, 0.0),
+               (m[0], m[2], zf + under, 0.0), True, got)
         ok = (got is None and want is None) or (got is not None and want is not None and want in got)
         rep.Check(ok, "descent at T1 to %.0f below its work face: %s" % (under, got or "allowed"))
 
@@ -580,14 +609,15 @@ def StorageMargins(rep):
                 ("pad and balls, raised", Inner(EnvBState(True)), (True,))]
     poses = []
     cx, cy = g["Col"]["A"]
-    for n in (1, 2, 16, 31, 32):
+    nLib, nCart = BP["NLib"], BP["NCart"]   # v4 (#300): 44 and 42; the counts follow the elevator's capacity
+    for n in (1, 2, nLib // 2, nLib - 1, nLib):
         pad = BP["S0"] - n * g["LibP"]
         t = (pad - g["LibPMin"]) / (g["LibPMax"] - g["LibPMin"])
         for dy in (0.0, SL["SlideY"], -SL["SlideY"]):
             poses.append(("A", "A pick, %d mask%s, slide %+.0f" % (n, "s" if n > 1 else "", dy), cx, cy + dy,
                           g["LibFace"], "lib", t))
     cx, cy = g["Col"]["C"]
-    for n in (1, 2, 20, 39, 40):
+    for n in (1, 2, nCart // 2, nCart - 1, nCart):
         pc = BP["CPick"] - n * g["CartP"]
         t = (pc - g["CPMin"]) / (g["CPMax"] - g["CPMin"])
         poses.append(("C", "C pick, %d cartridge%s" % (n, "s" if n > 1 else ""), cx, cy, BP["CPick"], "cart", t))
@@ -793,6 +823,7 @@ def GateTests(rep, obs, tiers):
     ]
     for name, zs, a, b, want in cases:
         got = Gate(a, b, zs)
+        Vector(name, "B", [z.Name for z in zs], a, b, True, got)
         ok = (got is None and want is None) or (got is not None and want is not None and
                                                  got.split("keep-out ")[1].startswith(want))
         rep.Check(ok, "%-46s (%.1f, %.1f, %.1f, %.1f) -> (%.1f, %.1f, %.1f, %.1f): %s" % (
@@ -802,8 +833,10 @@ def GateTests(rep, obs, tiers):
                              ("not homed, B only, toward 0", (0, 0, 10, 20), (0, 0, 10, 5), None),
                              ("not homed, Z and B together", (0, 0, 10, 20), (0, 0, 5, 5), "not homed"),
                              ("not homed, Z away from 0", (0, 0, 10, 0), (0, 0, 15, 0), "not homed"),
-                             ("not homed, X move", (0, 0, 10, 0), (5, 0, 10, 0), "not homed")):
+                             ("not homed, X move", (0, 0, 10, 0), (5, 0, 10, 0), "not homed"),
+                             ("not homed, no move of X, Y, Z or B (A or C only)", (0, 0, 10, 0), (0, 0, 10, 0), None)):
         got = Gate(a, b, allZones, homed=False)
+        Vector(name, "B", None, a, b, False, got)
         ok = (got is None and want is None) or (got is not None and want is not None and want in got)
         rep.Check(ok, "%-46s %s" % (name, got or "allowed"))
 
@@ -817,6 +850,9 @@ def LegacyPoses(rep, zonesA):
     poses = [("left filter pick", (607.0, 143.0, 41.0, 0.0)), ("right filter pick", (747.0, 143.0, 43.0, 0.0)),
              ("dispose", (674.0, 0.0, 15.0, 0.0)), ("press", (111.0, 23.0, 167.0, 0.0))]
     for name, p in poses:
+        # the descent onto the pose from Z0, for the ports' tests of the Gripper-A table
+        Vector("Gripper-A %s, descent from Z0" % name, "A", None, (p[0], p[1], 0.0, p[3]), p, True,
+               Gate((p[0], p[1], 0.0, p[3]), p, zonesA))
         hits = [z.Name for z in zonesA if Inside(p, z)]
         if hits:
             rep.Warning("%s (X %.0f Y %.0f Z %.0f) lies in %s" % (name, p[0], p[1], p[2], ", ".join(hits[:4]) +
@@ -891,7 +927,7 @@ def Main():
         rep("Zone table, %s (refuse a segment that enters X x Y x w, w = Z - kB * B; open boxes)" % label)
         rep("  ZONE name, X0, X1, Y0, Y1, w0, w1, kB")
         for z in zones:
-            rep("  ZONE %s, %.1f, %.1f, %.1f, %.1f, %.1f, %.1f, %d" % (z.Name, *z.X, *z.Y, *z.W, z.KB))
+            rep("  ZONE %s, %.2f, %.2f, %.2f, %.2f, %.2f, %.2f, %d" % (z.Name, *z.X, *z.Y, *z.W, z.KB))
         rep("")
     GateTests(rep, obs, tiersB)
     PosesOpen(rep, d, zonesB)
@@ -903,10 +939,18 @@ def Main():
     LegacyPoses(rep, zonesA)
     TokenCheck(rep)
     rep("")
-    rep("Not covered by the gate: G2/G3 (ARC_SUPPORT on; no sender found in the repo), G28 travel (today Y homes before B),")
+    rep("Not covered by the gate: G28 travel (today Y homes before B), G2/G3 (ARC_SUPPORT off since #285, owner 2026-12-02),")
     rep("  servo moves (M280), the spin coater (M750 to M752), and stacks the head picks from (the pick program's job)")
     rep("")
+    placeholders = sorted(name for name, value, tag, note in Inputs if tag in ("UNMEAS", "PHOTO"))
+    changed = keepout_table.Write(zonesA, zonesB, Vectors, "CAD/16_head_interface/%s_checks.txt" % ModelName,
+                                  placeholders)
+    rep("Keep-out table (issue 285): %d Gripper-A zones, %d Gripper-B zones, %d test vectors; %d inputs not measured"
+        % (len(zonesA), len(zonesB), len(Vectors), len(placeholders)))
+    rep("")
     rep("%d check(s) failed, %d warning(s)" % (rep.Bad, rep.Warn))
+    for p in changed:
+        print("wrote %s" % p)
 
     os.makedirs(OutDir, exist_ok=True)
     text = "\n".join(rep.Lines) + "\n"

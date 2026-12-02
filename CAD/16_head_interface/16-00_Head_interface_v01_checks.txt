@@ -158,114 +158,114 @@ Obstacles (machine X, Y; heights above the table at B0; kB 1 = rides with B)
 
 Zone table, Gripper-B (refuse a segment that enters X x Y x w, w = Z - kB * B; open boxes)
   ZONE name, X0, X1, Y0, Y1, w0, w1, kB
-  ZONE box/mast, 556.5, 1019.8, -224.4, 353.0, 218.4, 562.0, 0
-  ZONE box/carriages, 546.4, 1029.9, -234.5, 363.1, 168.4, 510.0, 0
-  ZONE box/body, 518.8, 1057.5, -262.1, 390.7, 126.9, 460.0, 0
-  ZONE box/legs, 532.3, 1044.0, -248.6, 377.2, 105.0, 420.6, 0
-  ZONE box/balls, 546.0, 1030.3, -234.9, 363.5, 103.5, 398.7, 0
-  ZONE box/pad, 566.5, 1009.8, -214.4, 343.0, 101.2, 398.7, 0
-  ZONE member/mast, 98.0, 1211.6, 241.7, 365.7, 151.0, 227.0, 0
-  ZONE member/carriages, 87.9, 1221.7, 231.6, 375.8, 101.0, 175.0, 0
-  ZONE member/body, 60.3, 1249.3, 204.0, 403.4, 59.5, 125.0, 0
-  ZONE member/legs, 73.8, 1235.8, 217.5, 389.9, 37.6, 85.6, 0
-  ZONE member/balls, 87.5, 1222.1, 231.2, 376.2, 36.1, 63.7, 0
-  ZONE member/pad, 108.0, 1201.6, 251.7, 355.7, 33.8, 63.7, 0
-  ZONE chuck/mast, -51.0, 273.0, -139.0, 185.0, 366.0, 562.0, 0
-  ZONE chuck/carriages, -61.1, 283.1, -149.1, 195.1, 316.0, 510.0, 0
-  ZONE chuck/body, -88.7, 310.7, -176.7, 222.7, 274.5, 460.0, 0
-  ZONE chuck/legs, -75.2, 297.2, -163.2, 209.2, 252.6, 420.6, 0
-  ZONE chuck/balls, -61.5, 283.5, -149.5, 195.5, 251.1, 398.7, 0
-  ZONE chuck/pad, -41.0, 263.0, -129.0, 175.0, 250.8, 398.7, 0
-  ZONE bowl/mast-n, -67.5, 289.5, 71.8, 201.5, 314.0, 562.0, 0
-  ZONE bowl/mast-s, -67.5, 289.5, -155.5, -25.8, 314.0, 562.0, 0
-  ZONE bowl/mast-e, 159.8, 289.5, -155.5, 201.5, 314.0, 562.0, 0
-  ZONE bowl/mast-w, -67.5, 62.2, -155.5, 201.5, 314.0, 562.0, 0
-  ZONE bowl/carriages-n, -77.6, 299.6, 64.6, 211.6, 264.0, 510.0, 0
-  ZONE bowl/carriages-s, -77.6, 299.6, -165.6, -18.6, 264.0, 510.0, 0
-  ZONE bowl/carriages-e, 152.6, 299.6, -165.6, 211.6, 264.0, 510.0, 0
-  ZONE bowl/carriages-w, -77.6, 69.4, -165.6, 211.6, 264.0, 510.0, 0
-  ZONE bowl/body-n, -105.2, 327.2, 45.1, 239.2, 222.5, 460.0, 0
-  ZONE bowl/body-s, -105.2, 327.2, -193.2, 0.9, 222.5, 460.0, 0
-  ZONE bowl/body-e, 133.1, 327.2, -193.2, 239.2, 222.5, 460.0, 0
-  ZONE bowl/body-w, -105.2, 88.9, -193.2, 239.2, 222.5, 460.0, 0
-  ZONE bowl/legs-n, -91.7, 313.7, 54.7, 225.7, 200.6, 420.6, 0
-  ZONE bowl/legs-s, -91.7, 313.7, -179.7, -8.7, 200.6, 420.6, 0
-  ZONE bowl/legs-e, 142.7, 313.7, -179.7, 225.7, 200.6, 420.6, 0
-  ZONE bowl/legs-w, -91.7, 79.3, -179.7, 225.7, 200.6, 420.6, 0
-  ZONE bowl/balls-n, -78.0, 300.0, 64.4, 212.0, 199.1, 398.7, 0
-  ZONE bowl/balls-s, -78.0, 300.0, -166.0, -18.4, 199.1, 398.7, 0
-  ZONE bowl/balls-e, 152.4, 300.0, -166.0, 212.0, 199.1, 398.7, 0
-  ZONE bowl/balls-w, -78.0, 69.6, -166.0, 212.0, 199.1, 398.7, 0
-  ZONE bowl/pad-n, -57.5, 279.5, 78.9, 191.5, 196.8, 398.7, 0
-  ZONE bowl/pad-s, -57.5, 279.5, -145.5, -32.9, 196.8, 398.7, 0
-  ZONE bowl/pad-e, 166.9, 279.5, -145.5, 191.5, 196.8, 398.7, 0
-  ZONE bowl/pad-w, -57.5, 55.1, -145.5, 191.5, 196.8, 398.7, 0
-  ZONE syringe/mast, 16.5, 205.5, -77.5, 253.0, -422.0, 180.2, 1
-  ZONE syringe/carriages, 6.4, 215.6, -87.6, 263.1, -472.0, 128.2, 1
-  ZONE syringe/body, -21.2, 243.2, -115.2, 290.7, -513.5, 78.2, 1
-  ZONE syringe/legs, -7.7, 229.7, -101.7, 277.2, -535.4, 38.8, 1
-  ZONE syringe/balls, 6.0, 216.0, -88.0, 263.5, -536.9, 16.9, 1
-  ZONE syringe/pad, 26.5, 195.5, -67.5, 243.0, -539.2, 16.9, 1
-  ZONE bpost/mast, 39.0, 183.0, 149.0, 273.0, -257.0, 300.0, 1
-  ZONE bpost/carriages, 28.9, 193.1, 138.9, 283.1, -307.0, 248.0, 1
-  ZONE bpost/body, 1.3, 220.7, 111.3, 310.7, -348.5, 198.0, 1
-  ZONE bpost/legs, 14.8, 207.2, 124.8, 297.2, -370.4, 158.6, 1
-  ZONE bpost/balls, 28.5, 193.5, 138.5, 283.5, -371.9, 136.7, 1
-  ZONE bpost/pad, 49.0, 173.0, 159.0, 263.0, -374.2, 136.7, 1
-  ZONE bcolumn/mast, 11.0, 211.0, 111.0, 311.0, 184.0, 300.0, 0
-  ZONE bcolumn/carriages, 0.9, 221.1, 100.9, 321.1, 134.0, 248.0, 0
-  ZONE bcolumn/body, -26.7, 248.7, 73.3, 348.7, 92.5, 198.0, 0
-  ZONE bcolumn/legs, -13.2, 235.2, 86.8, 335.2, 70.6, 158.6, 0
-  ZONE bcolumn/balls, 0.5, 221.5, 100.5, 321.5, 69.1, 136.7, 0
-  ZONE bcolumn/pad, 21.0, 201.0, 121.0, 301.0, 66.8, 136.7, 0
-  ZONE bchain/mast, 40.0, 182.0, 169.0, 438.0, -115.0, 311.0, 0
-  ZONE bchain/carriages, 29.9, 192.1, 158.9, 448.1, -165.0, 259.0, 0
-  ZONE bchain/body, 2.3, 219.7, 131.3, 475.7, -206.5, 209.0, 0
-  ZONE bchain/legs, 15.8, 206.2, 144.8, 462.2, -228.4, 169.6, 0
-  ZONE bchain/balls, 29.5, 192.5, 158.5, 448.5, -229.9, 147.7, 0
-  ZONE bchain/pad, 50.0, 172.0, 179.0, 428.0, -232.2, 147.7, 0
-  ZONE floor/A, 351.0, 484.0, 123.5, 256.5, 54.4, 354.0, 0
-  ZONE floor/B, 351.0, 484.0, -56.5, 76.5, 54.4, 354.0, 0
-  ZONE floor/C, 488.0, 604.0, 22.0, 138.0, 48.7, 354.0, 0
-  ZONE floor/D, 485.5, 606.5, 139.5, 260.5, 43.7, 354.0, 0
-  ZONE floor/T1, 635.0, 755.0, -50.0, 70.0, 90.7, 354.0, 0
-  ZONE floor/T2, 635.0, 755.0, 130.0, 250.0, 90.7, 354.0, 0
+  ZONE box/mast, 556.52, 1019.78, -224.39, 352.97, 218.42, 562.00, 0
+  ZONE box/carriages, 546.42, 1029.88, -234.49, 363.07, 168.42, 510.00, 0
+  ZONE box/body, 518.82, 1057.48, -262.09, 390.67, 126.92, 460.00, 0
+  ZONE box/legs, 532.32, 1043.98, -248.59, 377.17, 105.02, 420.60, 0
+  ZONE box/balls, 546.02, 1030.28, -234.89, 363.47, 103.52, 398.70, 0
+  ZONE box/pad, 566.52, 1009.78, -214.39, 342.97, 101.22, 398.70, 0
+  ZONE member/mast, 98.00, 1211.60, 241.68, 365.69, 151.00, 227.00, 0
+  ZONE member/carriages, 87.90, 1221.70, 231.58, 375.79, 101.00, 175.00, 0
+  ZONE member/body, 60.30, 1249.30, 203.98, 403.39, 59.50, 125.00, 0
+  ZONE member/legs, 73.80, 1235.80, 217.48, 389.89, 37.60, 85.60, 0
+  ZONE member/balls, 87.50, 1222.10, 231.18, 376.19, 36.10, 63.70, 0
+  ZONE member/pad, 108.00, 1201.60, 251.68, 355.69, 33.80, 63.70, 0
+  ZONE chuck/mast, -51.00, 273.00, -139.00, 185.00, 366.00, 562.00, 0
+  ZONE chuck/carriages, -61.10, 283.10, -149.10, 195.10, 316.00, 510.00, 0
+  ZONE chuck/body, -88.70, 310.70, -176.70, 222.70, 274.50, 460.00, 0
+  ZONE chuck/legs, -75.20, 297.20, -163.20, 209.20, 252.60, 420.60, 0
+  ZONE chuck/balls, -61.50, 283.50, -149.50, 195.50, 251.10, 398.70, 0
+  ZONE chuck/pad, -41.00, 263.00, -129.00, 175.00, 250.80, 398.70, 0
+  ZONE bowl/mast-n, -67.50, 289.50, 71.79, 201.50, 314.00, 562.00, 0
+  ZONE bowl/mast-s, -67.50, 289.50, -155.50, -25.79, 314.00, 562.00, 0
+  ZONE bowl/mast-e, 159.79, 289.50, -155.50, 201.50, 314.00, 562.00, 0
+  ZONE bowl/mast-w, -67.50, 62.21, -155.50, 201.50, 314.00, 562.00, 0
+  ZONE bowl/carriages-n, -77.60, 299.60, 64.64, 211.60, 264.00, 510.00, 0
+  ZONE bowl/carriages-s, -77.60, 299.60, -165.60, -18.64, 264.00, 510.00, 0
+  ZONE bowl/carriages-e, 152.64, 299.60, -165.60, 211.60, 264.00, 510.00, 0
+  ZONE bowl/carriages-w, -77.60, 69.36, -165.60, 211.60, 264.00, 510.00, 0
+  ZONE bowl/body-n, -105.20, 327.20, 45.13, 239.20, 222.50, 460.00, 0
+  ZONE bowl/body-s, -105.20, 327.20, -193.20, 0.87, 222.50, 460.00, 0
+  ZONE bowl/body-e, 133.13, 327.20, -193.20, 239.20, 222.50, 460.00, 0
+  ZONE bowl/body-w, -105.20, 88.87, -193.20, 239.20, 222.50, 460.00, 0
+  ZONE bowl/legs-n, -91.70, 313.70, 54.67, 225.70, 200.60, 420.60, 0
+  ZONE bowl/legs-s, -91.70, 313.70, -179.70, -8.67, 200.60, 420.60, 0
+  ZONE bowl/legs-e, 142.67, 313.70, -179.70, 225.70, 200.60, 420.60, 0
+  ZONE bowl/legs-w, -91.70, 79.33, -179.70, 225.70, 200.60, 420.60, 0
+  ZONE bowl/balls-n, -78.00, 300.00, 64.36, 212.00, 199.10, 398.70, 0
+  ZONE bowl/balls-s, -78.00, 300.00, -166.00, -18.36, 199.10, 398.70, 0
+  ZONE bowl/balls-e, 152.36, 300.00, -166.00, 212.00, 199.10, 398.70, 0
+  ZONE bowl/balls-w, -78.00, 69.64, -166.00, 212.00, 199.10, 398.70, 0
+  ZONE bowl/pad-n, -57.50, 279.50, 78.86, 191.50, 196.80, 398.70, 0
+  ZONE bowl/pad-s, -57.50, 279.50, -145.50, -32.86, 196.80, 398.70, 0
+  ZONE bowl/pad-e, 166.86, 279.50, -145.50, 191.50, 196.80, 398.70, 0
+  ZONE bowl/pad-w, -57.50, 55.14, -145.50, 191.50, 196.80, 398.70, 0
+  ZONE syringe/mast, 16.50, 205.50, -77.50, 253.00, -422.00, 180.20, 1
+  ZONE syringe/carriages, 6.40, 215.60, -87.60, 263.10, -472.00, 128.20, 1
+  ZONE syringe/body, -21.20, 243.20, -115.20, 290.70, -513.50, 78.20, 1
+  ZONE syringe/legs, -7.70, 229.70, -101.70, 277.20, -535.40, 38.80, 1
+  ZONE syringe/balls, 6.00, 216.00, -88.00, 263.50, -536.90, 16.90, 1
+  ZONE syringe/pad, 26.50, 195.50, -67.50, 243.00, -539.20, 16.90, 1
+  ZONE bpost/mast, 39.00, 183.00, 149.00, 273.00, -257.00, 300.00, 1
+  ZONE bpost/carriages, 28.90, 193.10, 138.90, 283.10, -307.00, 248.00, 1
+  ZONE bpost/body, 1.30, 220.70, 111.30, 310.70, -348.50, 198.00, 1
+  ZONE bpost/legs, 14.80, 207.20, 124.80, 297.20, -370.40, 158.60, 1
+  ZONE bpost/balls, 28.50, 193.50, 138.50, 283.50, -371.90, 136.70, 1
+  ZONE bpost/pad, 49.00, 173.00, 159.00, 263.00, -374.20, 136.70, 1
+  ZONE bcolumn/mast, 11.00, 211.00, 111.00, 311.00, 184.00, 300.00, 0
+  ZONE bcolumn/carriages, 0.90, 221.10, 100.90, 321.10, 134.00, 248.00, 0
+  ZONE bcolumn/body, -26.70, 248.70, 73.30, 348.70, 92.50, 198.00, 0
+  ZONE bcolumn/legs, -13.20, 235.20, 86.80, 335.20, 70.60, 158.60, 0
+  ZONE bcolumn/balls, 0.50, 221.50, 100.50, 321.50, 69.10, 136.70, 0
+  ZONE bcolumn/pad, 21.00, 201.00, 121.00, 301.00, 66.80, 136.70, 0
+  ZONE bchain/mast, 40.00, 182.00, 169.00, 438.00, -115.00, 311.00, 0
+  ZONE bchain/carriages, 29.90, 192.10, 158.90, 448.10, -165.00, 259.00, 0
+  ZONE bchain/body, 2.30, 219.70, 131.30, 475.70, -206.50, 209.00, 0
+  ZONE bchain/legs, 15.80, 206.20, 144.80, 462.20, -228.40, 169.60, 0
+  ZONE bchain/balls, 29.50, 192.50, 158.50, 448.50, -229.90, 147.70, 0
+  ZONE bchain/pad, 50.00, 172.00, 179.00, 428.00, -232.20, 147.70, 0
+  ZONE floor/A, 351.00, 484.00, 123.48, 256.49, 54.37, 354.00, 0
+  ZONE floor/B, 351.00, 484.00, -56.52, 76.49, 54.37, 354.00, 0
+  ZONE floor/C, 488.00, 604.00, 21.98, 137.99, 48.70, 354.00, 0
+  ZONE floor/D, 485.50, 606.50, 139.48, 260.49, 43.70, 354.00, 0
+  ZONE floor/T1, 635.00, 755.00, -50.02, 69.99, 90.66, 354.00, 0
+  ZONE floor/T2, 635.00, 755.00, 129.98, 249.99, 90.66, 354.00, 0
 
 Zone table, Gripper-A (refuse a segment that enters X x Y x w, w = Z - kB * B; open boxes)
   ZONE name, X0, X1, Y0, Y1, w0, w1, kB
-  ZONE box/mast, 556.5, 1019.8, -224.4, 353.0, 218.4, 562.0, 0
-  ZONE box/body, 541.5, 1034.8, -239.4, 368.0, 88.0, 510.0, 0
-  ZONE box/pad, 547.8, 1028.5, -233.1, 361.7, 36.4, 379.6, 0
-  ZONE member/mast, 98.0, 1211.6, 241.7, 365.7, 151.0, 227.0, 0
-  ZONE member/body, 83.0, 1226.6, 226.7, 380.7, 20.6, 175.0, 0
-  ZONE member/pad, 89.3, 1220.3, 233.0, 374.4, -31.0, 44.6, 0
-  ZONE chuck/mast, -51.0, 273.0, -139.0, 185.0, 366.0, 562.0, 0
-  ZONE chuck/body, -66.0, 288.0, -154.0, 200.0, 235.6, 510.0, 0
-  ZONE chuck/pad, -59.7, 281.7, -147.7, 193.7, 186.0, 379.6, 0
-  ZONE bowl/mast-n, -67.5, 289.5, 71.8, 201.5, 314.0, 562.0, 0
-  ZONE bowl/mast-s, -67.5, 289.5, -155.5, -25.8, 314.0, 562.0, 0
-  ZONE bowl/mast-e, 159.8, 289.5, -155.5, 201.5, 314.0, 562.0, 0
-  ZONE bowl/mast-w, -67.5, 62.2, -155.5, 201.5, 314.0, 562.0, 0
-  ZONE bowl/body-n, -82.5, 304.5, 61.2, 216.5, 183.6, 510.0, 0
-  ZONE bowl/body-s, -82.5, 304.5, -170.5, -15.2, 183.6, 510.0, 0
-  ZONE bowl/body-e, 149.2, 304.5, -170.5, 216.5, 183.6, 510.0, 0
-  ZONE bowl/body-w, -82.5, 72.8, -170.5, 216.5, 183.6, 510.0, 0
-  ZONE bowl/pad-n, -76.2, 298.2, 65.6, 210.2, 132.0, 379.6, 0
-  ZONE bowl/pad-s, -76.2, 298.2, -164.2, -19.6, 132.0, 379.6, 0
-  ZONE bowl/pad-e, 153.6, 298.2, -164.2, 210.2, 132.0, 379.6, 0
-  ZONE bowl/pad-w, -76.2, 68.4, -164.2, 210.2, 132.0, 379.6, 0
-  ZONE syringe/mast, 16.5, 205.5, -77.5, 253.0, -422.0, 180.2, 1
-  ZONE syringe/body, 1.5, 220.5, -92.5, 268.0, -552.4, 128.2, 1
-  ZONE syringe/pad, 7.8, 214.2, -86.2, 261.7, -604.0, -2.2, 1
-  ZONE bpost/mast, 39.0, 183.0, 149.0, 273.0, -257.0, 300.0, 1
-  ZONE bpost/body, 24.0, 198.0, 134.0, 288.0, -387.4, 248.0, 1
-  ZONE bpost/pad, 30.3, 191.7, 140.3, 281.7, -439.0, 117.6, 1
-  ZONE bcolumn/mast, 11.0, 211.0, 111.0, 311.0, 184.0, 300.0, 0
-  ZONE bcolumn/body, -4.0, 226.0, 96.0, 326.0, 53.6, 248.0, 0
-  ZONE bcolumn/pad, 2.3, 219.7, 102.3, 319.7, 2.0, 117.6, 0
-  ZONE bchain/mast, 40.0, 182.0, 169.0, 438.0, -115.0, 311.0, 0
-  ZONE bchain/body, 25.0, 197.0, 154.0, 453.0, -245.4, 259.0, 0
-  ZONE bchain/pad, 31.3, 190.7, 160.3, 446.7, -297.0, 128.6, 0
+  ZONE box/mast, 556.52, 1019.78, -224.39, 352.97, 218.42, 562.00, 0
+  ZONE box/body, 541.52, 1034.78, -239.39, 367.97, 88.02, 510.00, 0
+  ZONE box/pad, 547.82, 1028.48, -233.09, 361.67, 36.42, 379.60, 0
+  ZONE member/mast, 98.00, 1211.60, 241.68, 365.69, 151.00, 227.00, 0
+  ZONE member/body, 83.00, 1226.60, 226.68, 380.69, 20.60, 175.00, 0
+  ZONE member/pad, 89.30, 1220.30, 232.98, 374.39, -31.00, 44.60, 0
+  ZONE chuck/mast, -51.00, 273.00, -139.00, 185.00, 366.00, 562.00, 0
+  ZONE chuck/body, -66.00, 288.00, -154.00, 200.00, 235.60, 510.00, 0
+  ZONE chuck/pad, -59.70, 281.70, -147.70, 193.70, 186.00, 379.60, 0
+  ZONE bowl/mast-n, -67.50, 289.50, 71.79, 201.50, 314.00, 562.00, 0
+  ZONE bowl/mast-s, -67.50, 289.50, -155.50, -25.79, 314.00, 562.00, 0
+  ZONE bowl/mast-e, 159.79, 289.50, -155.50, 201.50, 314.00, 562.00, 0
+  ZONE bowl/mast-w, -67.50, 62.21, -155.50, 201.50, 314.00, 562.00, 0
+  ZONE bowl/body-n, -82.50, 304.50, 61.18, 216.50, 183.60, 510.00, 0
+  ZONE bowl/body-s, -82.50, 304.50, -170.50, -15.18, 183.60, 510.00, 0
+  ZONE bowl/body-e, 149.18, 304.50, -170.50, 216.50, 183.60, 510.00, 0
+  ZONE bowl/body-w, -82.50, 72.82, -170.50, 216.50, 183.60, 510.00, 0
+  ZONE bowl/pad-n, -76.20, 298.20, 65.63, 210.20, 132.00, 379.60, 0
+  ZONE bowl/pad-s, -76.20, 298.20, -164.20, -19.63, 132.00, 379.60, 0
+  ZONE bowl/pad-e, 153.63, 298.20, -164.20, 210.20, 132.00, 379.60, 0
+  ZONE bowl/pad-w, -76.20, 68.37, -164.20, 210.20, 132.00, 379.60, 0
+  ZONE syringe/mast, 16.50, 205.50, -77.50, 253.00, -422.00, 180.20, 1
+  ZONE syringe/body, 1.50, 220.50, -92.50, 268.00, -552.40, 128.20, 1
+  ZONE syringe/pad, 7.80, 214.20, -86.20, 261.70, -604.00, -2.20, 1
+  ZONE bpost/mast, 39.00, 183.00, 149.00, 273.00, -257.00, 300.00, 1
+  ZONE bpost/body, 24.00, 198.00, 134.00, 288.00, -387.40, 248.00, 1
+  ZONE bpost/pad, 30.30, 191.70, 140.30, 281.70, -439.00, 117.60, 1
+  ZONE bcolumn/mast, 11.00, 211.00, 111.00, 311.00, 184.00, 300.00, 0
+  ZONE bcolumn/body, -4.00, 226.00, 96.00, 326.00, 53.60, 248.00, 0
+  ZONE bcolumn/pad, 2.30, 219.70, 102.30, 319.70, 2.00, 117.60, 0
+  ZONE bchain/mast, 40.00, 182.00, 169.00, 438.00, -115.00, 311.00, 0
+  ZONE bchain/body, 25.00, 197.00, 154.00, 453.00, -245.40, 259.00, 0
+  ZONE bchain/pad, 31.30, 190.70, 160.30, 446.70, -297.00, 128.60, 0
 
 Gate test vectors (X, Y, Z, B) -> expected, Gripper-B; the firmware port must give the same answers
   ok    descend onto the box                           (788.1, 64.3, 96.2, 0.0) -> (788.1, 64.3, 121.2, 0.0): Move refused: keep-out box/pad
@@ -287,6 +287,7 @@ Gate test vectors (X, Y, Z, B) -> expected, Gripper-B; the firmware port must gi
   ok    not homed, Z and B together                    Move refused: keep-out not homed (G28)
   ok    not homed, Z away from 0                       Move refused: keep-out not homed (G28)
   ok    not homed, X move                              Move refused: keep-out not homed (G28)
+  ok    not homed, no move of X, Y, Z or B (A or C only) allowed
 Storage poses (issue 275) left open by the Gripper-B zones, ring seated and raised
   ok    ring raised: pad bottom at the transit plane 354.1 clears the storage ceiling 350.0 by 4.1
   ok    ring seated: pad bottom at the transit plane 356.2 clears the storage ceiling 350.0 by 6.2
@@ -324,7 +325,9 @@ Today's Gripper-A poses against the Gripper-A zones (planned layout, placeholder
   ok    token 'Move refused: keep-out <zone> (start inside)' contains no existing UI token
   ok    token 'Move refused: C not homed (G28 C)' contains no existing UI token
 
-Not covered by the gate: G2/G3 (ARC_SUPPORT on; no sender found in the repo), G28 travel (today Y homes before B),
+Not covered by the gate: G28 travel (today Y homes before B), G2/G3 (ARC_SUPPORT off since #285, owner 2026-12-02),
   servo moves (M280), the spin coater (M750 to M752), and stacks the head picks from (the pick program's job)
+
+Keep-out table (issue 285): 33 Gripper-A zones, 72 Gripper-B zones, 84 test vectors; 26 inputs not measured
 
 0 check(s) failed, 8 warning(s)
