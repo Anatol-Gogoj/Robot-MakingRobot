@@ -2058,10 +2058,10 @@ function earnsOk(line) {
 // Record the commands one write carries and return their entries. A bridge button may write
 // several lines at once (rmr_bridge.py writes cmd + '\n' as it is), so every line that earns
 // an 'ok' gets an entry; onOk goes on the last one.
-function okLedgerAdd(cmd, onOk) {
+function okLedgerAdd(cmd, onOk, own = true) {
   const lines = String(cmd).split(/[\r\n]/);
   if (lines.some(l => /^\s*M112\b/i.test(l.replace(/;.*$/, '')))) okLedgerLost('M112 sent', true);
-  const added = lines.filter(earnsOk).map(l => ({ cmd: l.trim(), onOk: null }));
+  const added = lines.filter(earnsOk).map(l => ({ cmd: l.trim(), onOk: null, own }));   // own: this page sent it
   if (added.length) added[added.length - 1].onOk = onOk || null;
   okLedger.push(...added);
   if (okLedger.length > OK_LEDGER_MAX) {
@@ -2084,7 +2084,7 @@ function okLedgerOk() {
 // an {_rmr:'error'} message, which clears the ledger (handleWSMessage).
 function okLedgerEcho(cmd, source) {
   const own = (source === 'ws' && wsOwnPending.length && wsOwnPending[0].cmd === cmd) ? wsOwnPending.shift() : null;
-  okLedgerAdd(cmd, own && own.onOk);
+  okLedgerAdd(cmd, own && own.onOk, !!own);
   return !!own;
 }
 
@@ -3031,25 +3031,43 @@ function uvRefusedRx(cut) {
   showToast(cut ? 'UV CUT: the lid opened during the cure' : 'UV refused: the firmware lid interlock reads the lid as open', 'error');
   if (cut) seqFault(uvInterlockMsg);
 }
+// Was the command the firmware just refused this page's own? A refusal line comes before that
+// command's 'ok', and Marlin answers in order, so the refused command is the oldest unanswered
+// ledger entry. On Web Serial this page is the only sender. On the bridge the entry says whose it
+// is (okLedgerEcho), and an empty ledger (a page that joined while another client's command ran)
+// counts as another client's. Owner, 2026-12-02 (#285): a refusal faults only the sender's run.
+function refusedIsOwn() {
+  if (!useWS) return true;
+  return !!(okLedger.length && okLedger[0].own);
+}
+// Another client's move was refused: log it and warn, and leave this page's run and program alone.
+function refusedOtherRx(what) {
+  logInfo("Another client's move was refused by the firmware: " + what + " (this page's run carries on)");
+  showToast("Another client's move refused: " + what, 'warn');
+}
 // The firmware refused a G0/G1 with a C word because C was never homed (G0_G1.cpp, #284).
 // The line still gets its 'ok', so a sequencer step or a program line would carry on as if
-// the plunger had moved: fail the run and halt the program here, before that 'ok' arrives.
-// The full-home flag stays as it is (X Y Z A B are still homed); the C state follows the
-// firmware, which has just said C is not homed.
+// the plunger had moved: fail the run and halt the program here, before that 'ok' arrives,
+// if the refused command was this page's (refusedIsOwn). The full-home flag stays as it is
+// (X Y Z A B are still homed); the C state follows the firmware, which has just said C is not
+// homed, on every page.
 function cNotHomedRx() {
+  seqSetCHome('no', 'the firmware refused a C move');
+  if (!refusedIsOwn()) { refusedOtherRx('C is not homed (G28 C)'); return; }
   const msg = 'the firmware refused a C move: C is not homed — home it with G28 C (at a syringe swap)';
   logErr('Syringe: ' + msg);
   showToast('C move refused: home C first (G28 C)', 'error');
-  seqSetCHome('no', 'the firmware refused a C move');
   seqFault(msg);
   if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
 }
 // The firmware's keep-out gate refused a G0/G1 (G0_G1.cpp, #285): "Move refused: keep-out <zone>",
 // "... <zone> (start inside)" or "... not homed (G28)". The line still gets its 'ok', so a sequencer
 // step or a program line would carry on with the head somewhere else: fail the run and halt the
-// program here, before that 'ok' arrives. The homed flags stay as they are: nothing was unhomed.
+// program here, before that 'ok' arrives, if the refused command was this page's (refusedIsOwn).
+// The homed flags stay as they are: nothing was unhomed.
 function keepoutRefusedRx(line) {
   const what = line.replace(/^echo:/, '').trim();
+  if (!refusedIsOwn()) { refusedOtherRx(what.replace(/^Move refused: /, '')); return; }
   const msg = 'the firmware refused a move: ' + what +
     (/not homed/.test(what) ? ' (home X, Y, Z and B first: G28)' : ' (its path enters a keep-out zone)');
   logErr('Keep-out: ' + msg);

@@ -13,6 +13,7 @@
 //    not know the position, G90/G91, the homing or the frame, the move goes out and the firmware decides.
 // 5  The firmware's refusal line is shown as an error, fails a running sequencer step before its 'ok',
 //    halts the Program Runner, and leaves the homed flags alone; the same for the page's own refusal.
+//    Over the bridge a refusal of another client's move only warns, and this page's step carries on.
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -263,6 +264,36 @@ for (const FILE of pages) {
     ok(`sequencer, ${what}: the step fails before any further command`, err && /keep-out/.test(err.message), err && err.message);
     ev('seqRunning = false'); ev('seqFaultReason = null');
     await p;
+  }
+
+  // Over the bridge a refusal faults only the run of the page that sent the refused command (owner, 2026-12-02)
+  {
+    fresh();
+    ev('KEEPOUT.enabled = false');
+    ev('useWS = true'); ev('ws = { readyState: 1, send: c => { globalThis.__wire.push(String(c)); } }'); ev('globalThis.WebSocket = { OPEN: 1 }');
+    const echo = cmd => ev('handleWSMessage')(JSON.stringify({ _rmr: 'tx', cmd, source: 'ws' }));
+    ev('seqRunning = true'); ev('seqAbort = false'); ev('seqFaultReason = null');
+    let err = null, done = false;
+    const p = ev('seqCmd')('G1 X1').then(() => { done = true; }, e => { err = e; });
+    await flush();
+    echo('G1 X2');   // another client's move, written before this page's step
+    echo('G1 X1');
+    rx(REFUSAL); rx('ok'); await flush();   // the firmware refuses the other client's move
+    ok("bridge, another client's move refused: this page's step is not failed", err === null && ev('seqRunning') === true && ev('seqFaultReason') === null, [err && err.message, ev('seqFaultReason')]);
+    ok('it is logged and warned, not shown as an error', toasts.some(t => t.k === 'warn' && /Another client's move refused: keep-out/.test(t.m)) && !errs.some(e => /^Keep-out:/.test(e)), [toasts, errs]);
+    rx('ok');
+    await until(() => done || err !== null, 500);
+    ok("its own step then completes on its own 'ok'", done && err === null, err && err.message);
+    err = null;
+    const p2 = ev('seqCmd')('G1 X3').catch(e => { err = e; });
+    await flush();
+    echo('G1 X3');
+    rx(REFUSAL);
+    await until(() => err !== null, 500);
+    ok("bridge, this page's own move refused: the step fails", err && /keep-out/.test(err.message), err && err.message);
+    ev('seqRunning = false'); ev('seqFaultReason = null');
+    await p; await p2;
+    ev('useWS = false'); ev('ws = null');
   }
 
   fresh();
