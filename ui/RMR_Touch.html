@@ -1645,7 +1645,7 @@ function handleWSMessage(data) {
   if (s.length && s[0] === '{') {
     let m = null; try { m = JSON.parse(s); } catch (e) { m = null; }
     if (m && m._rmr) {
-      if (m._rmr === 'tx') { okLedgerEcho(m.cmd, m.source); logTx(m.cmd + (m.source && m.source !== 'ws' ? '   [' + m.source + ']' : '')); homedTrackTx(m.cmd); lidTrackTx(m.cmd); }   // the write reached the port: it is owed an 'ok' (#48), and records the lid angle it commanded (#191)
+      if (m._rmr === 'tx') { const ownEcho = okLedgerEcho(m.cmd, m.source); logTx(m.cmd + (m.source && m.source !== 'ws' ? '   [' + m.source + ']' : '')); homedTrackTx(m.cmd); lidTrackTx(m.cmd); if (!ownEcho) kpTrackTx(m.cmd); }   // the write reached the port: it is owed an 'ok' (#48), and records the lid angle it commanded (#191)
       else if (m._rmr === 'status') {   // the Mega resets on open: nothing outstanding is answered. A close also fails a running sequence (#182); an open follows a close, or greets a new connection.
         logInfo('Bridge: serial ' + m.serial + (m.port ? ' (' + m.port + ')' : ''));
         bridgeCaps = Array.isArray(m.caps) ? m.caps : [];   // what this bridge reads from a page (#218)
@@ -1688,6 +1688,7 @@ function setConnected(state) {
   // bridge connect leaves the firmware as it was and the page cannot know. A disconnect changes nothing.
   if (state) seqSetCHome(useWS ? 'unknown' : 'no', useWS ? 'bridge connect' : 'Web Serial connect resets the board');
   lidLastDeg = null;   // the lid angle is unknown until the next M280 P1 or G28 (#191)
+  kpForget(); kpRel = null;   // the keep-out mirror's model (#285): a Web Serial connect's 'start' sets G90 again
   // Nothing outstanding on the old connection is answered on this one (#48). A disconnect also fails a running sequence (#182); a connect faults nothing.
   wsOwnPending = []; okLedgerLost(state ? 'new connection' : 'disconnected', true, state ? null : 'disconnected during the run: ' + SEQ_RELAYS_UNKNOWN);
   // A connect brings the auto-report poll back while the Auto box is still ticked: a disconnect cleared it, or a run it failed left it off (#188). Not mid-run, whose end restores it, and never on top of a running one.
@@ -1962,6 +1963,7 @@ function okLedgerOk() {   // an 'ok' belongs to the oldest unanswered command
 function okLedgerEcho(cmd, source) {
   const own = (source === 'ws' && wsOwnPending.length && wsOwnPending[0].cmd === cmd) ? wsOwnPending.shift() : null;
   okLedgerAdd(cmd, own && own.onOk);
+  return !!own;
 }
 // Firmware lines after which nothing outstanding will be answered, or the order is lost. 'start': the board
 // rebooted. kill(): it halted and answers nothing again. MOTOR POWER LOST: it cleared its command queue
@@ -1987,6 +1989,7 @@ function okLedgerReset(why) {
 // faulted the run already (E-STOP, kill(), MOTOR POWER LOST).
 function okLedgerLost(why, pollOff, runFault) {
   okLedgerReset(why);
+  kpForget();   // the keep-out mirror (#285): a write whose effect the model took may not have reached the board
   ['jogColXY','jogColZ','jogColAux'].forEach(id => document.getElementById(id).classList.remove('homing'));   // no G28 'ok' is coming to clear the indicator
   seqOkLost(why, runFault);
   if (!progRunning) return;
@@ -2000,17 +2003,21 @@ function okLedgerLost(why, pollOff, runFault) {
 // opts.onOk: run on this command's own 'ok' (okLedger), not on whichever 'ok' comes next.
 async function sendCmd(cmd, opts) {
   if (!isConnected) { logErr('Not connected'); return; }
+  const keepout = keepoutCheck(cmd);   // the keep-out mirror (#285): a move the firmware would refuse is not sent
+  if (keepout) { keepoutRefusedUi(keepout, cmd); return; }
   const tracked = !!(opts && opts.tracked), isHome = !!cmd.match(/^G28/i), progOk = (opts && opts.onOk) || null;
   const onOk = isHome ? () => { clearHomingState(); if (progOk) progOk(); } : progOk;   // the homing indicator clears on this G28's own 'ok'
   let unsent = null;   // ledger entries whose bytes are not out yet
   try {
     if (useWS) {
       if (!ws || ws.readyState !== WebSocket.OPEN) { logErr('Bridge not connected'); return; }
+      kpTrackTx(cmd);   // the keep-out model takes this page's write now, not at its echo (#285)
       ws.send(cmd);   // TX logged via the bridge's echo, so all clients + buttons stay in sync
       if (String(cmd).trim()) wsOwnPending.push({ cmd: String(cmd).trim(), onOk });   // its ledger entry comes from that echo (okLedgerEcho)
     } else {
       if (!writer) { logErr('Not connected'); return; }
       unsent = okLedgerAdd(cmd, onOk);   // before the write, so the ledger's order is the order the bytes leave in
+      kpTrackTx(cmd);   // before the await, so the next unawaited send is checked from here (#285)
       await writer.write(new TextEncoder().encode(cmd + '\n'));
       unsent = null;
       logTx(cmd);
@@ -2023,6 +2030,7 @@ async function sendCmd(cmd, opts) {
     if (!tracked && isFullHomeCmd(cmd)) await sendCmd('M118 ' + HOME_MARKER, { tracked: true });
   } catch (e) {
     if (unsent) okLedger = okLedger.filter(x => !unsent.includes(x));   // a failed write sent nothing, so no 'ok' is coming for it
+    kpForget();   // the keep-out model took a write that may not have gone out
     logErr('Send error: ' + e.message);
   }
 }
@@ -2666,6 +2674,7 @@ function homedTrackTx(cmd) {
 // relays (relaysOffByFirmware). Those two matches are anchored, so the words inside an
 // 'Unknown command' echo or a plain M118 do not clear a relay highlight.
 function homedTrackRx(line) {
+  kpTrackRx(line);   // the keep-out mirror's position model (#285)
   if (line.indexOf(HOME_MARKER) >= 0) { seqSetHomed(true, 'full G28 confirmed by the firmware'); return; }
   if (line === 'start') { seqSetHomed(false, 'firmware (re)started'); seqSetCHome('no', 'firmware (re)started'); relaysOffByFirmware(); lidLastDeg = null; return; }   // lid angle unknown again (#191)
   if (/MOTOR POWER LOST/.test(line)) {
@@ -2674,6 +2683,7 @@ function homedTrackRx(line) {
     return;
   }
   if (/Move refused: re-home/.test(line)) { seqSetHomed(false, 'the firmware refused a move'); seqFault('the firmware refused a move — re-home (G28) after the motor-power loss'); return; }
+  if (/Move refused: keep-out/.test(line)) { keepoutRefusedRx(line); return; }
   if (/Move refused: C not homed/.test(line)) { cNotHomedRx(); return; }
   if (/UV inhibited: lid open/.test(line)) { uvRefusedRx(false); return; }
   if (/UV cut: lid opened/.test(line)) { uvRefusedRx(true); return; }
@@ -2705,6 +2715,27 @@ function cNotHomedRx() {
   seqSetCHome('no', 'the firmware refused a C move');
   seqFault(msg);
   if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
+}
+// The firmware's keep-out gate refused a G0/G1 (G0_G1.cpp, #285): "Move refused: keep-out <zone>",
+// "... <zone> (start inside)" or "... not homed (G28)". The line still gets its 'ok', so a sequencer
+// step or a program line would carry on with the head somewhere else: fail the run and halt the
+// program here, before that 'ok' arrives. The homed flags stay as they are: nothing was unhomed.
+function keepoutRefusedRx(line) {
+  const what = line.replace(/^echo:/, '').trim();
+  const msg = 'the firmware refused a move: ' + what +
+    (/not homed/.test(what) ? ' (home X, Y, Z and B first: G28)' : ' (its path enters a keep-out zone)');
+  logErr('Keep-out: ' + msg);
+  showToast('Move refused: keep-out ' + what.replace(/^Move refused: keep-out /, ''), 'error');
+  seqFault(msg);
+  if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
+}
+// The page's own mirror refused a write before sending it: the same handling, nothing was sent.
+function keepoutRefusedUi(why, cmd) {
+  const msg = 'not sent: "' + String(cmd).trim() + '" would be refused by the firmware (' + why + ')';
+  logErr('Keep-out: ' + msg);
+  showToast('Move not sent: keep-out ' + why.replace(/^Move refused: keep-out /, ''), 'error');
+  seqFault('keep-out: ' + msg);
+  if (progRunning) { logErr('Program halted: keep-out: ' + msg); progStop(); }
 }
 // Fail the running sequence immediately (instead of waiting out the 'ok' timeout).
 function seqFault(reason) {
@@ -3154,6 +3185,114 @@ function lidTrackTx(cmd) {
       if (p && +p[1] === 1 && s && +s[1] >= 0) lidLastDeg = +s[1];   // a negative S detaches the servo (M280.cpp)
     } else if (/^G28(?!\d)/.test(u) && !/O/.test(u.slice(3))) lidLastDeg = LID_HOME_DEG;
   });
+}
+// --- Keep-out mirror (ADR-0023, #285) ---
+// The firmware gate in G0_G1.cpp is the authority. This page checks a G0/G1 before sending it, with
+// the same zone table and gate (the generated RMR-KEEPOUT block), so a move the firmware would refuse
+// is not sent. enabled, head and limits must match KEEPOUT_GATE and RMR_HEAD in Configuration_adv.h
+// and the soft endstops in Configuration.h (ui/tests/keepout.test.mjs checks them). Off while the
+// firmware gate is off: on 2026-12-02 the table is built from placeholders.
+const KEEPOUT = { enabled: false, head: 'A', limits: { X: [0, 770], Y: [0, 200], Z: [0, 186], B: [0, 295] } };
+// The page's model of the firmware's native current_position for X, Y, Z and B (null = unknown) and
+// of G90/G91 (null = unknown). It follows every G0/G1/G28 written to the port (kpTrackTx: this page's
+// writes on Web Serial, every client's through the bridge's TX echo) and is reset from M114 reports.
+// Wherever it is unknown the page sends the move and the firmware decides: the mirror never refuses
+// a move on a guess.
+const KP_AXES = ['X', 'Y', 'Z', 'B'];
+let kpPos = { X: null, Y: null, Z: null, B: null };
+let kpRel = null;
+let kpShift = new Set();   // axes a G92 shifted since they last homed: M114 reports them in another frame than the zones'
+let kpHomeOffset = false;  // an M206 since the last reset (RAM only, EEPROM is off), which shifts every report
+let kpNoClamp = false;     // M211 S0 turned the soft endstops off, so the firmware no longer clamps a move
+// The written lines whose effect the model follows; KP_KINDS also marks those read differently in lower case.
+const KP_KINDS = /^(G0*[01]|G28|G9[0-2]|M206|M211)(?!\d)/;
+function kpForget() { kpPos = { X: null, Y: null, Z: null, B: null }; }
+// One written line as Marlin reads it: comment, line number and checksum stripped, upper case.
+// A line with lower case comes back prefixed '?': GCODE_CASE_INSENSITIVE is off, so the firmware does not
+// read 'g1 x10' or 'G1 x10' as the move it looks like.
+function kpLine(raw) {
+  const s = String(raw).replace(/;.*$/, '').trim().replace(/^N\d+\s*/, '').replace(/\s*\*\d+$/, '');
+  return (/[a-z]/.test(s) ? '?' : '') + s.toUpperCase();
+}
+// Axis words of a G0/G1 line (upper case, comment stripped): { X: 10, Z: -2.5, ... }
+function kpWords(u) {
+  const w = {};
+  for (const m of u.replace(/^G0*[01]/, '').matchAll(/([A-Z])\s*([-+]?\d*\.?\d+)/g)) w[m[1]] = parseFloat(m[2]);
+  return w;
+}
+// The position a G0/G1 leaves the firmware at, from pos: relative or absolute, then clamped to the
+// soft endstops while the axes are homed (motion.cpp apply_motion_limits()). Unknown stays unknown.
+function kpMoveTo(pos, w, rel, clamp) {
+  const out = {};
+  for (const a of KP_AXES) {
+    let v = !(a in w) ? pos[a] : (rel === false ? w[a] : (rel === true && pos[a] !== null ? pos[a] + w[a] : null));
+    if (v !== null && clamp) v = Math.min(KEEPOUT.limits[a][1], Math.max(KEEPOUT.limits[a][0], v));
+    out[a] = v;
+  }
+  return out;
+}
+// Every line written to the port, from any sender. A write may hold several lines.
+function kpTrackTx(cmd) {
+  String(cmd || '').split(/[\r\n]/).forEach(raw => {
+    const u = kpLine(raw);
+    if (u[0] === '?') {   // lower case: the model cannot say what the firmware made of it
+      if (KP_KINDS.test(u.slice(1))) { kpForget(); if (/^G9[01](?!\d)/.test(u.slice(1))) kpRel = null; }
+      return;
+    }
+    if (/^G90(?!\d)/.test(u)) kpRel = false;
+    else if (/^G91(?!\d)/.test(u)) kpRel = true;
+    else if (/^G0*[01](?!\d)/.test(u)) kpPos = kpMoveTo(kpPos, kpWords(u), kpRel, seqHomed && !kpNoClamp);
+    else if (/^G28(?!\d)/.test(u)) {
+      // Every axis here homes to its minimum, 0 (Configuration.h *_HOME_DIR -1, *_MIN_POS 0), and homing
+      // clears the axis's G92 shift (motion.cpp set_axis_is_at_home()). A G28 that names no axis homes
+      // them all; one naming only A or C leaves these four alone. G28 O skips the axes already homed,
+      // so the page cannot tell which ones moved: they become unknown.
+      const rest = u.slice(3), named = rest.replace(/[^XYZABC]/g, ''), skip = rest.includes('O');
+      KP_AXES.forEach(a => {
+        if (named && !named.includes(a)) return;
+        kpPos[a] = skip ? null : 0;
+        if (!skip) kpShift.delete(a);
+      });
+    }
+    else if (/^G92(?!\d)/.test(u)) { const w = kpWords(u); KP_AXES.forEach(a => { if (a in w) kpShift.add(a); }); }
+    else if (/^M206(?!\d)/.test(u)) kpHomeOffset = true;
+    else if (/^M211(?!\d)/.test(u)) { const s = u.match(/S\s*([01])/); if (s) kpNoClamp = s[1] === '0'; }
+    else if (/^(M112|M410)(?!\d)/.test(u)) kpForget();   // a kill, or a quick stop that ends moves early
+  });
+}
+// Lines from the firmware: an M114 report sets the model; a reset, a motor-power loss or a refused
+// move (the model had already taken it) makes it unknown.
+function kpTrackRx(line) {
+  if (line === 'start') {   // Marlin boots in G90, with no shift, no home offset and the soft endstops on
+    kpForget(); kpRel = false; kpShift.clear(); kpHomeOffset = false; kpNoClamp = false; return;
+  }
+  if (/MOTOR POWER LOST|Move refused|^Error:/.test(line)) { kpForget(); return; }
+  const m = line.match(/^X:(-?[\d.]+)\s+Y:(-?[\d.]+)\s+Z:(-?[\d.]+)\s+A:-?[\d.]+\s+B:(-?[\d.]+)/);
+  if (!m) return;
+  // A move or home written after the M114 is still owed its 'ok', and the report predates it.
+  if (kpShift.size || kpHomeOffset || okLedger.some(e => /^(G0*[01]|G28|G92)(?!\d)/i.test(e.cmd))) return;
+  kpPos = { X: +m[1], Y: +m[2], Z: +m[3], B: +m[4] };
+}
+// The refusal the firmware would print for this write, or null. Null also wherever the page does not
+// know enough (gate off, axes not all homed, position or G90/G91 unknown, a shifted frame).
+function keepoutCheck(cmd) {
+  if (!KEEPOUT.enabled) return null;
+  let pos = kpPos, rel = kpRel;
+  for (const raw of String(cmd || '').split(/[\r\n]/)) {
+    const u = kpLine(raw);
+    if (u[0] === '?') { if (KP_KINDS.test(u.slice(1))) return null; continue; }
+    if (/^G90(?!\d)/.test(u)) { rel = false; continue; }
+    if (/^G91(?!\d)/.test(u)) { rel = true; continue; }
+    if (!/^G0*[01](?!\d)/.test(u)) { if (/^(G28|G92|M206|M211|M112|M410)(?!\d)/.test(u)) return null; continue; }
+    const w = kpWords(u);
+    if (!KP_AXES.some(a => a in w)) continue;   // a move of only A or C: no zone depends on them
+    if (!seqHomed || kpShift.size || kpHomeOffset || kpNoClamp || rel === null || KP_AXES.some(a => pos[a] === null)) return null;
+    const to = kpMoveTo(pos, w, rel, true);
+    const r = keepoutGate(KP_AXES.map(a => pos[a]), KP_AXES.map(a => to[a]), KEEPOUT_ZONES[KEEPOUT.head], true);
+    if (r) return r;
+    pos = to;
+  }
+  return null;
 }
 // The widest angle that still counts as open: the larger of the sequencer's open angle and LID_HOME_DEG.
 // Anything past it is at least partly over the chuck.
@@ -3832,6 +3971,166 @@ if (transportMode() === 'ws') {
 }
 logInfo('Keys: Arrows=XY, PgUp/Dn=Z, Esc=E-STOP');
 </script>
+<!-- RMR-KEEPOUT:BEGIN -->
+<script>
+// Keep-out zone table and gate (ADR-0023, #285). GENERATED by tools/build_head_interface.py
+// (tools/keepout_table.py) from the same zones as the firmware's keepout_zones.h; never edit by
+// hand. Each zone: [name, X0, X1, Y0, Y1, w0, w1, kB], an open box in (X, Y, w), w = Z - kB * B,
+// native machine coordinates. keepoutGate() ports the reference Gate() of the generator, as the
+// firmware's keepout_core.h does. Whether the page uses it, and with which head, is the page's
+// own KEEPOUT setting, which must match Configuration_adv.h (ui/tests/keepout.test.mjs).
+const KEEPOUT_ZONES = {
+  A: [   // Gripper-A
+    ['box/mast', 556.52, 1019.78, -224.39, 352.97, 218.42, 562, 0],
+    ['box/body', 541.52, 1034.78, -239.39, 367.97, 88.02, 510, 0],
+    ['box/pad', 547.82, 1028.48, -233.09, 361.67, 36.42, 379.6, 0],
+    ['member/mast', 98, 1211.6, 241.68, 365.69, 151, 227, 0],
+    ['member/body', 83, 1226.6, 226.68, 380.69, 20.6, 175, 0],
+    ['member/pad', 89.3, 1220.3, 232.98, 374.39, -31, 44.6, 0],
+    ['chuck/mast', -51, 273, -139, 185, 366, 562, 0],
+    ['chuck/body', -66, 288, -154, 200, 235.6, 510, 0],
+    ['chuck/pad', -59.7, 281.7, -147.7, 193.7, 186, 379.6, 0],
+    ['bowl/mast-n', -67.5, 289.5, 71.79, 201.5, 314, 562, 0],
+    ['bowl/mast-s', -67.5, 289.5, -155.5, -25.79, 314, 562, 0],
+    ['bowl/mast-e', 159.79, 289.5, -155.5, 201.5, 314, 562, 0],
+    ['bowl/mast-w', -67.5, 62.21, -155.5, 201.5, 314, 562, 0],
+    ['bowl/body-n', -82.5, 304.5, 61.18, 216.5, 183.6, 510, 0],
+    ['bowl/body-s', -82.5, 304.5, -170.5, -15.18, 183.6, 510, 0],
+    ['bowl/body-e', 149.18, 304.5, -170.5, 216.5, 183.6, 510, 0],
+    ['bowl/body-w', -82.5, 72.82, -170.5, 216.5, 183.6, 510, 0],
+    ['bowl/pad-n', -76.2, 298.2, 65.63, 210.2, 132, 379.6, 0],
+    ['bowl/pad-s', -76.2, 298.2, -164.2, -19.63, 132, 379.6, 0],
+    ['bowl/pad-e', 153.63, 298.2, -164.2, 210.2, 132, 379.6, 0],
+    ['bowl/pad-w', -76.2, 68.37, -164.2, 210.2, 132, 379.6, 0],
+    ['syringe/mast', 16.5, 205.5, -77.5, 253, -422, 180.2, 1],
+    ['syringe/body', 1.5, 220.5, -92.5, 268, -552.4, 128.2, 1],
+    ['syringe/pad', 7.8, 214.2, -86.2, 261.7, -604, -2.2, 1],
+    ['bpost/mast', 39, 183, 149, 273, -257, 300, 1],
+    ['bpost/body', 24, 198, 134, 288, -387.4, 248, 1],
+    ['bpost/pad', 30.3, 191.7, 140.3, 281.7, -439, 117.6, 1],
+    ['bcolumn/mast', 11, 211, 111, 311, 184, 300, 0],
+    ['bcolumn/body', -4, 226, 96, 326, 53.6, 248, 0],
+    ['bcolumn/pad', 2.3, 219.7, 102.3, 319.7, 2, 117.6, 0],
+    ['bchain/mast', 40, 182, 169, 438, -115, 311, 0],
+    ['bchain/body', 25, 197, 154, 453, -245.4, 259, 0],
+    ['bchain/pad', 31.3, 190.7, 160.3, 446.7, -297, 128.6, 0],
+  ],
+  B: [   // Gripper-B
+    ['box/mast', 556.52, 1019.78, -224.39, 352.97, 218.42, 562, 0],
+    ['box/carriages', 546.42, 1029.88, -234.49, 363.07, 168.42, 510, 0],
+    ['box/body', 518.82, 1057.48, -262.09, 390.67, 126.92, 460, 0],
+    ['box/legs', 532.32, 1043.98, -248.59, 377.17, 105.02, 420.6, 0],
+    ['box/balls', 546.02, 1030.28, -234.89, 363.47, 103.52, 398.7, 0],
+    ['box/pad', 566.52, 1009.78, -214.39, 342.97, 101.22, 398.7, 0],
+    ['member/mast', 98, 1211.6, 241.68, 365.69, 151, 227, 0],
+    ['member/carriages', 87.9, 1221.7, 231.58, 375.79, 101, 175, 0],
+    ['member/body', 60.3, 1249.3, 203.98, 403.39, 59.5, 125, 0],
+    ['member/legs', 73.8, 1235.8, 217.48, 389.89, 37.6, 85.6, 0],
+    ['member/balls', 87.5, 1222.1, 231.18, 376.19, 36.1, 63.7, 0],
+    ['member/pad', 108, 1201.6, 251.68, 355.69, 33.8, 63.7, 0],
+    ['chuck/mast', -51, 273, -139, 185, 366, 562, 0],
+    ['chuck/carriages', -61.1, 283.1, -149.1, 195.1, 316, 510, 0],
+    ['chuck/body', -88.7, 310.7, -176.7, 222.7, 274.5, 460, 0],
+    ['chuck/legs', -75.2, 297.2, -163.2, 209.2, 252.6, 420.6, 0],
+    ['chuck/balls', -61.5, 283.5, -149.5, 195.5, 251.1, 398.7, 0],
+    ['chuck/pad', -41, 263, -129, 175, 250.8, 398.7, 0],
+    ['bowl/mast-n', -67.5, 289.5, 71.79, 201.5, 314, 562, 0],
+    ['bowl/mast-s', -67.5, 289.5, -155.5, -25.79, 314, 562, 0],
+    ['bowl/mast-e', 159.79, 289.5, -155.5, 201.5, 314, 562, 0],
+    ['bowl/mast-w', -67.5, 62.21, -155.5, 201.5, 314, 562, 0],
+    ['bowl/carriages-n', -77.6, 299.6, 64.64, 211.6, 264, 510, 0],
+    ['bowl/carriages-s', -77.6, 299.6, -165.6, -18.64, 264, 510, 0],
+    ['bowl/carriages-e', 152.64, 299.6, -165.6, 211.6, 264, 510, 0],
+    ['bowl/carriages-w', -77.6, 69.36, -165.6, 211.6, 264, 510, 0],
+    ['bowl/body-n', -105.2, 327.2, 45.13, 239.2, 222.5, 460, 0],
+    ['bowl/body-s', -105.2, 327.2, -193.2, 0.87, 222.5, 460, 0],
+    ['bowl/body-e', 133.13, 327.2, -193.2, 239.2, 222.5, 460, 0],
+    ['bowl/body-w', -105.2, 88.87, -193.2, 239.2, 222.5, 460, 0],
+    ['bowl/legs-n', -91.7, 313.7, 54.67, 225.7, 200.6, 420.6, 0],
+    ['bowl/legs-s', -91.7, 313.7, -179.7, -8.67, 200.6, 420.6, 0],
+    ['bowl/legs-e', 142.67, 313.7, -179.7, 225.7, 200.6, 420.6, 0],
+    ['bowl/legs-w', -91.7, 79.33, -179.7, 225.7, 200.6, 420.6, 0],
+    ['bowl/balls-n', -78, 300, 64.36, 212, 199.1, 398.7, 0],
+    ['bowl/balls-s', -78, 300, -166, -18.36, 199.1, 398.7, 0],
+    ['bowl/balls-e', 152.36, 300, -166, 212, 199.1, 398.7, 0],
+    ['bowl/balls-w', -78, 69.64, -166, 212, 199.1, 398.7, 0],
+    ['bowl/pad-n', -57.5, 279.5, 78.86, 191.5, 196.8, 398.7, 0],
+    ['bowl/pad-s', -57.5, 279.5, -145.5, -32.86, 196.8, 398.7, 0],
+    ['bowl/pad-e', 166.86, 279.5, -145.5, 191.5, 196.8, 398.7, 0],
+    ['bowl/pad-w', -57.5, 55.14, -145.5, 191.5, 196.8, 398.7, 0],
+    ['syringe/mast', 16.5, 205.5, -77.5, 253, -422, 180.2, 1],
+    ['syringe/carriages', 6.4, 215.6, -87.6, 263.1, -472, 128.2, 1],
+    ['syringe/body', -21.2, 243.2, -115.2, 290.7, -513.5, 78.2, 1],
+    ['syringe/legs', -7.7, 229.7, -101.7, 277.2, -535.4, 38.8, 1],
+    ['syringe/balls', 6, 216, -88, 263.5, -536.9, 16.9, 1],
+    ['syringe/pad', 26.5, 195.5, -67.5, 243, -539.2, 16.9, 1],
+    ['bpost/mast', 39, 183, 149, 273, -257, 300, 1],
+    ['bpost/carriages', 28.9, 193.1, 138.9, 283.1, -307, 248, 1],
+    ['bpost/body', 1.3, 220.7, 111.3, 310.7, -348.5, 198, 1],
+    ['bpost/legs', 14.8, 207.2, 124.8, 297.2, -370.4, 158.6, 1],
+    ['bpost/balls', 28.5, 193.5, 138.5, 283.5, -371.9, 136.7, 1],
+    ['bpost/pad', 49, 173, 159, 263, -374.2, 136.7, 1],
+    ['bcolumn/mast', 11, 211, 111, 311, 184, 300, 0],
+    ['bcolumn/carriages', 0.9, 221.1, 100.9, 321.1, 134, 248, 0],
+    ['bcolumn/body', -26.7, 248.7, 73.3, 348.7, 92.5, 198, 0],
+    ['bcolumn/legs', -13.2, 235.2, 86.8, 335.2, 70.6, 158.6, 0],
+    ['bcolumn/balls', 0.5, 221.5, 100.5, 321.5, 69.1, 136.7, 0],
+    ['bcolumn/pad', 21, 201, 121, 301, 66.8, 136.7, 0],
+    ['bchain/mast', 40, 182, 169, 438, -115, 311, 0],
+    ['bchain/carriages', 29.9, 192.1, 158.9, 448.1, -165, 259, 0],
+    ['bchain/body', 2.3, 219.7, 131.3, 475.7, -206.5, 209, 0],
+    ['bchain/legs', 15.8, 206.2, 144.8, 462.2, -228.4, 169.6, 0],
+    ['bchain/balls', 29.5, 192.5, 158.5, 448.5, -229.9, 147.7, 0],
+    ['bchain/pad', 50, 172, 179, 428, -232.2, 147.7, 0],
+    ['floor/A', 351, 484, 123.48, 256.49, 54.37, 354, 0],
+    ['floor/B', 351, 484, -56.52, 76.49, 54.37, 354, 0],
+    ['floor/C', 488, 604, 21.98, 137.99, 48.7, 354, 0],
+    ['floor/D', 485.5, 606.5, 139.48, 260.49, 43.7, 354, 0],
+    ['floor/T1', 635, 755, -50.02, 69.99, 90.66, 354, 0],
+    ['floor/T2', 635, 755, 129.98, 249.99, 90.66, 354, 0],
+  ],
+};
+const KEEPOUT_EPS = 1e-4, KEEPOUT_TEPS = 1e-6;   // mm and t, as keepout_core.h
+function keepoutCoords(p, kb) { return [p[0], p[1], kb ? p[2] - p[3] : p[2]]; }
+// p0, p1: [X, Y, Z, B], native; p1 already clamped to the soft endstops. Returns null (allowed) or
+// the line the firmware prints for the same move, without its "echo:".
+function keepoutGate(p0, p1, zones, homed) {
+  if ([0, 1, 2, 3].every(k => p1[k] === p0[k])) return null;   // only A or C moves: no zone depends on them
+  if (!homed) {
+    const moved = [0, 1, 2, 3].filter(k => p1[k] !== p0[k]);
+    return (moved.length === 1 && (moved[0] === 2 || moved[0] === 3) && p1[moved[0]] < p0[moved[0]])
+      ? null : 'Move refused: keep-out not homed (G28)';
+  }
+  let first = null;
+  for (const z of zones) {
+    const a = keepoutCoords(p0, z[7]), b = keepoutCoords(p1, z[7]);
+    const lo = [z[1], z[3], z[5]], hi = [z[2], z[4], z[6]];
+    if (a.every((v, k) => lo[k] < v && v < hi[k])) {
+      // Start inside: leave the short way along one coordinate, or do not move in the zone's coordinates.
+      const moved = [0, 1, 2].filter(k => Math.abs(b[k] - a[k]) > KEEPOUT_EPS);
+      let out = moved.length === 0;
+      if (moved.length === 1) {
+        const k = moved[0];
+        out = (a[k] - lo[k] <= hi[k] - a[k]) ? b[k] <= lo[k] : b[k] >= hi[k];
+      }
+      if (!out) return 'Move refused: keep-out ' + z[0] + ' (start inside)';
+      continue;
+    }
+    let t0 = 0, t1 = 1, hit = true;
+    for (let k = 0; k < 3 && hit; k++) {
+      const d = b[k] - a[k];
+      if (Math.abs(d) < KEEPOUT_EPS) { if (a[k] <= lo[k] || a[k] >= hi[k]) hit = false; continue; }
+      let ta = (lo[k] - a[k]) / d, tb = (hi[k] - a[k]) / d;
+      if (ta > tb) { const s = ta; ta = tb; tb = s; }
+      t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
+      if (t1 - t0 <= KEEPOUT_TEPS) hit = false;
+    }
+    if (hit && (first === null || t0 < first[0])) first = [t0, z[0]];
+  }
+  return first === null ? null : 'Move refused: keep-out ' + first[1];
+}
+</script>
+<!-- RMR-KEEPOUT:END -->
 <!-- RMR-RUNLOG:BEGIN -->
 <!-- Run Log — shared module (DEA per-layer manufacturing log). The canonical copy lives in
      RMR_Controller.html; RMR_Touch.html carries a byte-identical copy. Edit the Controller's copy,
