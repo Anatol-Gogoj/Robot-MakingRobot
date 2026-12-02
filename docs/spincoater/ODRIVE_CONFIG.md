@@ -86,7 +86,7 @@ odrivetool restore-config ~/odrive-backup-YYYYMMDD.json
 
 | Property | Value | Notes |
 |---|---|---|
-| `startup_encoder_index_search` | `False` | The ODrive does **not** index-search on power-up, so the absolute position frame is undefined after every ODrive power cycle until something crosses the index. Marlin's `Spincoater::boot()` performs that search instead. |
+| `startup_encoder_index_search` | `False` | The ODrive does **not** index-search on power-up, so the absolute position frame is undefined after every ODrive power cycle until something crosses the index. Marlin runs that search only on `M752` or `M750 ... H1` (`Spincoater::doIndexHome()`); since #45 `boot()` brings up the link and runs no search (ADR-0026). |
 
 ### `inc_encoder0.config`
 

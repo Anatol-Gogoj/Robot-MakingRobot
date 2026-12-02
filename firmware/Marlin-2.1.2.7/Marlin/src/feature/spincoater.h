@@ -30,14 +30,15 @@ namespace Spincoater {
   void init();
 
   /**
-   * Full boot sequence: probe ODrive UART (15s timeout),
-   * auto encoder index search, trapezoidal settle to index mark,
-   * restore velocity control mode.
-   * Returns true if ODrive is ready for spin cycles.
+   * Bring the link up: flush, probe the ODrive UART (strict Vbus read, 15 s
+   * timeout), leave the axis IDLE in VELOCITY control / VEL_RAMP input mode,
+   * print OK: READY. Runs no index search and no settle, never moves the
+   * chuck, and never writes the datum or the frame flag (docs/adr/0026 D1,
+   * issue #45). Returns true if the ODrive answered.
    */
   bool boot();
 
-  /** True after successful boot(). */
+  /** True after a successful boot(): the link is up. Says nothing about the frame or a datum. */
   bool isReady();
 
   /**
@@ -146,16 +147,30 @@ namespace Spincoater {
    */
   bool ensureClosedLoop();
 
-  /**
-    * Encoder index search with trapezoidal settle back to the saved home datum.
-   * Does NOT reset the home datum (homePos).
-   * Calls idle() internally. Returns true on success.
-   */
-  bool doIndexHome();
+  /** The three ways doIndexHome() can end (docs/adr/0026, issue #45). */
+  enum class IndexHomeResult : uint8_t {
+    Settled,             // search completed, rotor settled on the datum
+    ReferencedNoDatum,   // search completed, no datum, settle skipped
+    Failed               // search failed, or the settle to the datum failed
+  };
 
   /**
-   * Set current encoder position as 0° datum.
-   * Returns true on success.
+   * Encoder index search, then a trapezoidal settle back to the saved datum.
+   * Clears the frame flag on entry and sets it once the search completes
+   * (procedure_result 0, or unreadable per docs/adr/0003), so a failed
+   * search leaves the frame unreferenced. Never sets or clears the datum
+   * (docs/adr/0002 rule 1): with no datum it skips the settle and returns
+   * ReferencedNoDatum. With a datum it drops whole turns from it before the
+   * settle (gotcha 20), which keeps its angle. Physically rotates the chuck.
+   * Calls idle() internally.
+   */
+  IndexHomeResult doIndexHome();
+
+  /**
+   * Set the current encoder position as the 0 deg datum (M751, and M750 H1's
+   * fallback). Refused while the frame is not index-referenced
+   * (ERR: Frame not referenced; run M752, then M751), on an unstable read,
+   * and on a moving axis. Returns true on success.
    */
   bool doSetHome();
 
@@ -183,14 +198,15 @@ namespace Spincoater {
   void safeStop();
 
   /**
-   * True once a real 0° datum has been established (M751, boot, or an adopted
-   * fallback). False means getHomePos() is only its 0.0f initial value.
+   * True once a real 0 deg datum has been established (M751, or M750 H1's
+   * fallback doSetHome() after a completed search found none; never boot()).
+   * False means getHomePos() is its 0.0f initial value or a stale leftover.
    *
-   * A failed doIndexHome() leaves any EXISTING datum untouched, so callers
-   * must not re-datum on failure unless this returns false — otherwise a
-   * failed home silently re-zeroes the machine on wherever the rotor stopped
-   * (typically the index mark, up to a full turn from the operator's datum).
-   * Issue #41.
+   * doIndexHome() leaves any EXISTING datum untouched, and since #45 nothing
+   * re-datums after a failed home. A caller that adopts a first datum (M750
+   * H1, after a completed search) must first check that this returns false:
+   * otherwise it would re-zero the machine on wherever the rotor stopped, up
+   * to a full turn from the operator's datum. Issue #41.
    */
   bool isDatumValid();
 
