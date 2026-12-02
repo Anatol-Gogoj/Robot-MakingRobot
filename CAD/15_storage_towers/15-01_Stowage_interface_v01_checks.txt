@@ -214,7 +214,6 @@ Storage towers interface v20261128-C: checks (tools/build_stowage_interface.py f
   box slide path: every strip keep-in ends by x 257.525 (screw-head line 258.525 less 1.0); the largest is SensorCableRoute at 257.525  ok
   UL on the box's upper left wall opens into the strip at y 160.2..210.2, z 159.3..209.3: allowed  ok
   ULM on the box's upper left wall opens into the strip at y 368.2..418.2, z 159.3..209.3: allowed  ok
-  LL on the box's lower left wall opens into the strip at y 368.2..418.2, z 29.6..79.6: only UL and ULM may (#276); known failure until #277 lands (the operator panel feeds to a new front grommet LF, the ODrive feeds to a new back grommet LB, the gantry field cables to UB), WARNING
   P-UL: inside the box, no strip volume (#276): the beam cables plug into terminal blocks behind UL
   motor park x 160.00..257.52 y 380.00..440.00 z 215.00..245.00: farthest corner 129 mm from ULM's center (pigtail 300), inside its keep-in True  ok
   tower stand mass, solid PETG upper bound: 224 g (foot 73, post 2, seat 90 cm^3; G90 ring 16 g); armed mask 46 g (printed parts as PETG, balls, magnets and plate as steel); 0.27 kg static per tower
@@ -251,7 +250,7 @@ Storage towers interface v20261128-C: checks (tools/build_stowage_interface.py f
   head envelope: the head interface's checked envelope (docs/head/INTERFACE.md, #278, merged; pad 40, legs 74.2, body 87.7, carriages 60.1); leg sectors are information only
   which ring state applies at each pick (raised or seated) is the Gripper-B designer's open question: every check here covers both, WARNING
   camera keep-in: PLACEHOLDER until the #240 mount study reports, WARNING
-  the motor connector size (mated GX16-4, 22 x 60) is ASSUMED, WARNING
+  the motor connector size (mated GX16-5, 22 x 60) is ASSUMED, WARNING
   the box's front-to-back place (box x = strip y - 3.175, the frame PanelT behind the front lower member, #276) is ASSUMED; open owner measurement: between the lower members the box needs 463.35 against the strip's 458.79, which may shift every strip y, WARNING
   beam positions on the columns and the beams' NPN parts: not designed (wiring rule: NPN open collector only), WARNING
 
@@ -283,4 +282,4 @@ Storage towers interface v20261128-C: checks (tools/build_stowage_interface.py f
   belt_elevator head envelope                                           coarse 77.5/81/50 -> #278 tiers   #278 (merged)
   agree (30): mask_stowage axis A (L2) x; mask_stowage axis A (L2) y; mask_stowage axis B (L1) x; mask_stowage axis B (L1) y; mask_stowage axis C (C) x; mask_stowage axis C (C) y; mask_stowage axis D (D) x; mask_stowage axis D (D) y; mask_stowage axis T1 (T1) x; mask_stowage axis T1 (T1) y; mask_stowage axis T2 (T2) x; mask_stowage axis T2 (T2) y; mask_stowage C pick face; mask_stowage C tube rim; mask_stowage D eject face; mask_stowage tower seat; mask_stowage tower pick; mask_stowage head X reach (assumed); mask_stowage head margin; belt_elevator S0; belt_elevator library ceiling; belt_elevator C pick; belt_elevator D eject; belt_elevator D landing top; belt_elevator library pad min; belt_elevator C pad max; belt_elevator D pad min; belt_elevator tube bore r - plate r; belt_elevator cartridges in C, from its pad travel; belt_elevator masks in the library, from its pad travel
 
-0 check(s) failed, 28 warning(s)
+0 check(s) failed, 27 warning(s)

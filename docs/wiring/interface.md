@@ -30,18 +30,20 @@ Lift-out (sheet 5): unplug the mains cord first. Free the 110 VAC panel cable at
 
 Each grommet is a 50 mm hole halfway up its panel's window (flange 59.9 across). x, y, z are the hole's centre on the frame's face.
 
-| Entry | Wall | u | v | x | y | z | Hole | Carries | #277 |
-|---|---|---|---|---|---|---|---|---|---|
-| UL | upper side, left | 182 | 96.7 | 182 | 0 | 184.29 | Ø 50 | the field cables | keeps only the strip's field cables (the library beams), on pluggable terminal blocks inside |
-| ULM | upper side, left | 390 | 96.7 | 390 | 0 | 184.29 | Ø 50 | most motor cables | keeps only the strip motors (U and the I/A worm stage) |
-| UF | upper front | 110 | 96.7 | 0 | 110 | 184.29 | Ø 50 | Mega USB, J11, Pi GPIO | keeps Mega USB and Pi GPIO; J11 moves to LB |
-| UR | upper side, right | 292 | 96.7 | 292 | 342.9 | 184.29 | Ø 50 | one motor cable, the tower | takes the gantry and syringe block motor cables X, Y1, Y2, Z, B, C |
-| LL | lower side, left | 390 | 54.59 | 390 | 0 | 54.59 | Ø 50 | ODrive 24 V feed, Pi 5 V feed, screen 12 V, E-stop loop | replaced by LF, lower front: Pi 5 V, screen 12 V, E-stop loop |
-| gland | lower back | 205 | 54.59 | 457 | 205 | 54.59 | Ø 20.5, M20 x 1.5 | the 110 VAC panel cable (ADR-0013) | |
-| inlet | lower back | 256.9 | not set | 457 | 256.9 | not set | cut-out not set (`MainsCuts`) | mains L, N, PE; its switch is Q0 if 2-pole | |
-| Q0 | lower back | | | | | | none while the inlet's switch is 2-pole; else `Q0Cut`, not set | the main switch | |
+| Entry | Wall | u | v | x | y | z | Hole | Carries |
+|---|---|---|---|---|---|---|---|---|
+| UL | upper side, left | 182 | 96.7 | 182 | 0 | 184.29 | Ø 50 | the strip's beam cables (P-UL) |
+| ULM | upper side, left | 390 | 96.7 | 390 | 0 | 184.29 | Ø 50 | the strip motors U and A |
+| UF | upper front | 110 | 96.7 | 0 | 110 | 184.29 | Ø 50 | Mega USB, Pi GPIO, camera USB |
+| UR | upper side, right | 120 | 96.7 | 120 | 342.9 | 184.29 | Ø 50 | the gantry and syringe block motors, gantry PE |
+| UB | upper back | 70 | 96.7 | 457 | 70 | 184.29 | Ø 50 | gantry, syringe block and spin coater field cables, the tower |
+| LF | lower front | 130 | 54.59 | 0 | 130 | 54.59 | Ø 50 | Pi 5 V feed, screen 12 V, E-stop loop |
+| LB | lower back | 80 | 54.59 | 457 | 80 | 54.59 | Ø 50 | ODrive 24 V feed, J11 |
+| gland | lower back | 205 | 54.59 | 457 | 205 | 54.59 | Ø 20.5, M20 x 1.5 | the 110 VAC panel cable (ADR-0013) |
+| inlet | lower back | 256.9 | not set | 457 | 256.9 | not set | cut-out not set (`MainsCuts`) | mains L, N, PE; its switch is Q0 if 2-pole |
+| Q0 | lower back | | | | | | none while the inlet's switch is 2-pole; else `Q0Cut`, not set | the main switch |
 
-New entries in #277, positions set by its layout: UB (upper back, outside the mains zone): gantry, syringe block and spin coater field cables, the head camera's USB extension pigtail (#240), the sensor hub's cables (#234), the status tower; LB (lower back, outside the mains zone): ODrive 24 V and J11, to the spin coater; LF (lower front): Pi 5 V, screen 12 V, E-stop loop, to the operator panel.
+Issue #277 (ADR-0031) set these entries: the left wall keeps only the storage strip's cables (UL, ULM), every gantry, syringe block and spin coater cable leaves by the right wall or the back, and the operator panel's by the front. UB, LB and LF keep their rings outside the back wall's mains span and the 110 VAC compartment's edge (y 183.9). Outside the box, a motor entry's hole stands at least 42 mm from a signal entry's, edge to edge (#275's near-length rule); the closest pair is ULM and UB at 61.6 mm.
 
 ## Connectors at the entries (ADR-0029)
 
@@ -49,45 +51,55 @@ Every cable that leaves the box ends in an inline connector on a pigtail of abou
 
 | Entry | Cable | Connector |
 |---|---|---|
-| UL | X4: the endstops, a pair each | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
-| UL | X5: the servos | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
-| UL | X6: the lid (S4 and the UV array, S5) and the argon valve | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
-| ULM | X motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
-| ULM | Y1 motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
-| ULM | Y2 motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
-| ULM | Z motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
+| UL | P-UL: the library A beam cable (pin 57, A3) | none: the cable lands on its pluggable block in P-UL inside the box; at a lift-out it is unplugged there and drawn out through UL into the strip |
+| UL | P-UL: the library B beam cable (pin 58, A4) | none: the cable lands on its pluggable block in P-UL inside the box; at a lift-out it is unplugged there and drawn out through UL into the strip |
+| UL | P-UL: the C's B1 beam cable (pin 15) | none: the cable lands on its pluggable block in P-UL inside the box; at a lift-out it is unplugged there and drawn out through UL into the strip |
+| UL | P-UL: the C's B2 beam cable (pin 47) | none: the cable lands on its pluggable block in P-UL inside the box; at a lift-out it is unplugged there and drawn out through UL into the strip |
 | ULM | A motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
-| ULM | B motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
-| ULM | C motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
-| ULM | gantry PE trunk | a bolted ring lug for now; a connector with a PE contact that mates first and breaks last later |
+| ULM | U motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
 | UF | Mega USB, to the bench laptop or the Pi | none: the USB cable unplugs at its far end and is pushed back through the grommet |
-| UF | J11, the ODrive UART, to the spin coater base | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
 | UF | Pi GPIO, to the tower SSRs | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
-| UR | X7: the status tower | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
-| UR | U motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
-| LL | ODrive 24 V feed, F2-8 and 0V-P 2 | inline pair, type open: rate its contacts for the fuse it hangs on |
-| LL | Pi 5 V feed, the 5 V supply | inline pair, type open: rate its contacts for the fuse it hangs on |
-| LL | screen 12 V, the DC-DC's plug pigtail | the DC-DC's own plug pigtail, unchanged |
-| LL | E-stop loop, from X2 | GX12 inline pair, keyed apart from the others; unplugged, it opens S2 NC1's loop and K2 drops, as on an E-stop press |
+| UF | camera USB extension, from the Pi (#240) | none: the USB cable unplugs at its far end and is pushed back through the grommet |
+| UF | sensor hub USB, to the host (#234) | none: the USB cable unplugs at its far end and is pushed back through the grommet |
+| UR | X motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
+| UR | Y1 motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
+| UR | Y2 motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
+| UR | Z motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
+| UR | B motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
+| UR | C motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
+| UR | gantry PE trunk | a bolted ring lug for now; a connector with a PE contact that mates first and breaks last later |
+| UB | X4: the gantry and syringe block endstops, a pair each | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
+| UB | X5: the servos | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
+| UB | X6: the lid (S4 and the UV array, S5) and the argon valve | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
+| UB | X7: the status tower | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
+| UB | the sensor hub's sensor cables (#234) | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
+| UB | camera USB extension, to the head camera (#240) | none: the USB cable unplugs at its far end and is pushed back through the grommet |
+| LF | Pi 5 V feed, the 5 V supply | inline pair, type open: rate its contacts for the fuse it hangs on |
+| LF | screen 12 V, the DC-DC's plug pigtail | the DC-DC's own plug pigtail, unchanged |
+| LF | E-stop loop, from X2 | GX12 inline pair, keyed apart from the others; unplugged, it opens S2 NC1's loop and K2 drops, as on an E-stop press |
+| LB | ODrive 24 V feed, F2-8 and 0V-P 2 | inline pair, type open: rate its contacts for the fuse it hangs on |
+| LB | J11, the ODrive UART, to the spin coater base | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
 | gland | 110 VAC panel cable: X1 1-3 and PE | unchanged, no pigtail |
 | inlet | mains: L, N, PE | unchanged, no pigtail |
 
-ADR-0022, amended: U's motor cable takes the back run to ULM, and UR serves the gantry motor on the machine's right (which one is open). The sheets still route U by UR until #277 moves the entries.
+ADR-0031 (amends ADR-0022): the strip motors' cables (A and U) take the back run to ULM; the other six leave the motor duct for UR in front of the shield bar, each drain on its own terminal of the shield bar.
 
 ## Driver slots (ADR-0022)
 
 Eight TB6600 on the drivers' rail (x 23 to 299 at y 202.5), left edges at x = 28 + 34 i. Every slot is used; there is no ninth: cable slot 1 starts at x 300, past the rail's end.
 
-| Slot | Axis | Marlin axis | Role | x | y | Fuse | PUL, DIR, ENA |
-|---|---|---|---|---|---|---|---|
-| 0 | X | X | gantry X | 28 to 56 | 154.5 to 250.5 | F2-1, 5 A | A0, A1, 38 |
-| 1 | Y1 | Y | gantry Y, first motor | 62 to 90 | 154.5 to 250.5 | F2-2, 5 A | A6, A7, A2 |
-| 2 | Y2 | Y2 | gantry Y, second motor | 96 to 124 | 154.5 to 250.5 | F2-3, 5 A | 36, 34, 30 |
-| 3 | Z | Z | gantry Z | 130 to 158 | 154.5 to 250.5 | F2-4, 5 A | 46, 48, A8 |
-| 4 | A | I | filter feed, the C column's lift | 164 to 192 | 154.5 to 250.5 | F2-5, 5 A | 2, 9, 12 |
-| 5 | B | J | syringe height | 198 to 226 | 154.5 to 250.5 | F2-6, 5 A | 21, 22, 31 |
-| 6 | C | K | syringe plunger | 232 to 260 | 154.5 to 250.5 | F2-7, 5 A | 13, 19, 20 |
-| 7 | U | U, firmware pending | mask library elevator | 266 to 294 | 154.5 to 250.5 | F2-12, 5 A | 37, 41, 49 |
+| Slot | Axis | Marlin axis | Role | x | y | Fuse | PUL, DIR, ENA | Current | Leaves by |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | X | X | gantry X | 28 to 56 | 154.5 to 250.5 | F2-1, 5 A | A0, A1, 38 | not set | UR |
+| 1 | Y1 | Y | gantry Y, first motor | 62 to 90 | 154.5 to 250.5 | F2-2, 5 A | A6, A7, A2 | not set | UR |
+| 2 | Y2 | Y2 | gantry Y, second motor | 96 to 124 | 154.5 to 250.5 | F2-3, 5 A | 36, 34, 30 | not set | UR |
+| 3 | Z | Z | gantry Z | 130 to 158 | 154.5 to 250.5 | F2-4, 5 A | 46, 48, A8 | not set | UR |
+| 4 | A | I | filter feed, the C column's lift | 164 to 192 | 154.5 to 250.5 | F2-5, 5 A | 2, 9, 12 | 0.5 A | ULM |
+| 5 | B | J | syringe height | 198 to 226 | 154.5 to 250.5 | F2-6, 5 A | 21, 22, 31 | not set | UR |
+| 6 | C | K | syringe plunger | 232 to 260 | 154.5 to 250.5 | F2-7, 5 A | 13, 19, 20 | not set | UR |
+| 7 | U | U, firmware pending | mask library elevator | 266 to 294 | 154.5 to 250.5 | F2-12, 5 A | 37, 41, 49 | 0.5 A | ULM |
+
+Driver current (`DriverAmps`): the TB6600's DIP setting, on each driver's label on sheet 2B. U and A drive the storage towers' worm stages at 0.5 A, the lowest setting of the common TB6600 table (owner, 2026-11-28, #300, ADR-0030); a bench step confirms it on the installed units' printed table. The others are not set on the sheets.
 
 ## Fuse slots
 
@@ -129,9 +141,9 @@ FB2 is cut by the E-stop (K2); FB1 stays live through it. Both are 12-way module
 | F3-2 | PSU V+ | FB1 (always on) | 10 A |
 | F3-3 |  | spare |  |
 
-## Sensor hub slot (#234, ADR-0027), provisional
+## Sensor hub (#234, ADR-0027)
 
-On the logic rail at y 110, extended past its end at x 255.8: x 252 to 300, at most 45 mm of rail for the hub and its ADC together. USB out by UF; sensor cables in with the field cables. The UV sensor cable's shield is drained at the box end only, to a PE terminal at the hub's rail end, never to 0V-S (ADR-0027). Not drawn yet.
+No slot is reserved (ADR-0031): ADR-0029's provisional slot on the logic rail met the SSRs, and the field rail holds no 45 mm past X8 once P-UL is on it. Its place is the control box lead's, after #277, on the field side away from the motor duct. Its sensor cables are to enter by UB and its USB to leave by UF. The UV sensor cable's shield is drained at the box end only, to a PE terminal, never to 0V-S (ADR-0027).
 
 ## Mega 2560 pins
 
@@ -233,7 +245,8 @@ The camera (#240) is a USB device on the Pi, mounted on the gantry head; it uses
 ## Open
 
 - Front to back, the box needs 461.7625 mm between the lower gantry members' inner faces (front panel 3.175, frame 457, aluminum back panel 1.5875); the storage strip was taken as 458.7875 mm (18 1/16 in) between the inner front and back walls, 2.975 mm less. One of the two is wrong, or the walls are not the members: measure at the box.
-- Sensor hub slot: as drawn on main the logic rail ends at x 255.8, and the slot (x 252 to 300) overlaps SSR-UV at x 273.8 to 300; SSR-valve at x 273.8 to 300; tower R at x 273.8 to 300; tower A at x 273.8 to 300; tower G at x 273.8 to 300; buzzer at x 273.8 to 300; SSR inputs at x 258.5 to 271.2. The slot stays provisional until the layout moves them or the hub moves.
-- UR's motor once U moves to ULM (ADR-0022, amended): one gantry motor on the machine's right, the owner's choice, until #277 sends all six gantry and syringe block motor cables out by UR.
+- Sensor hub place: control box lead, after #277.
+- P-UL: WAGO 2020-1201 carrier blocks, 3.5 mm wide by Standard Electric Supply's listing (WAGO's data sheet not read); the listing's 1.909 in (48.5 mm) height, if it is the size across the rail, is 6 mm more than the field rail's row: fit one on the rail before buying. D's optional beam (pin 59) has no block yet: its 3 poles take 10.5 mm and the rail has 10.5 mm to spare.
 - The owner confirms GX16-5 for the motor cables before ordering: the owner chose GX16-4, which has no contact for the shield drain.
-- For the connectors issue: the power feeds at LL (inline pair, type open: rate its contacts for the fuse it hangs on) and the gantry PE trunk at ULM, which stays a bolted ring lug until a connector with a PE contact that mates first and breaks last is chosen.
+- For the connectors issue: the power feeds at LF and LB (inline pair, type open: rate its contacts for the fuse it hangs on) and the gantry PE trunk at UR, which stays a bolted ring lug until a connector with a PE contact that mates first and breaks last is chosen.
+- The owner confirms the driver currents: U and A at 0.5 A (ADR-0030, #300); the others are not set on the sheets.

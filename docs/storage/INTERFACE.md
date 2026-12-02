@@ -73,6 +73,10 @@ and flexible routes at x <= 256.5 in the slide band, and floor routes with tops 
 | `RiserTiePost` | none | a 12 mm square steel post on an 8 mm foot plate (2 x M4), x 239..251, y 381..405, z 0..200, inside the ULM riser, with tie holes at z 15, 100 and 185; P-ULM sits over it |
 | Operating rules | the wheel inspection after any stall (the S2 stall 1.26x the life rating) | the same rule; with the 30T drives the S2 stall is under the rating (1.27 N.m library, 1.20 N.m cartridge, against 1.96) |
 
+History: #277 (2026-12-02, approved by the storage lead): LL leaves `CableEntries`, UR's text and u (120) and ULM's
+text change, the motor connector is GX16-5, and `tools/draw_wiring.py` checks UL, ULM and the connector against
+this module. No geometry changed; the revision stays C.
+
 ## Source tags
 
 | Tag | Meaning |
@@ -428,11 +432,10 @@ window runs from z 109.18 to 259.4, so v 96.7 is z 184.29.
 | Entry | Wall | Strip y | z | Storage cables |
 |---|---|---|---|---|
 | UL | upper left | 185.2 | 184.3 | the storage beam cables only (4 at most); the 5 gantry field cables leave through UB (#277) |
-| ULM | upper left | 393.2 | 184.3 | both worm-stage motor cables, U and I |
-| LL | lower left | 393.2 | 54.6 | none (ODrive 24 V, Pi 5 V, screen 12 V, E-stop loop); leaves the left wall in #277 (operator panel feeds to a new front grommet LF, ODrive feeds to a new back grommet LB, gantry field cables to UB): only UL and ULM may open into the strip |
-| UR | upper right | 295.2 | 184.3 | none (the status tower). #276 moves U's motor cable to ULM, superseding ADR-0022's text |
+| ULM | upper left | 393.2 | 184.3 | the worm-stage motor cables U and I only |
+| UR | upper right | 123.2 | 184.3 | none (the 6 gantry and syringe block motor cables and the gantry PE trunk; the status tower leaves through UB, #277) |
 
-The motor cables end in an inline GX16-4 connector on a pigtail of about 300 mm from ULM, parked in P-ULM, so the
+The motor cables end in an inline GX16-5 connector (pin 5 the shield drain) on a pigtail of about 300 mm from ULM, parked in P-ULM, so the
 box lifts out unplugged. The beam cables plug into terminal blocks inside the box (P-UL below). Each cable stays inside its tower's keep-in until
 it reaches its route. The routes are drawn here from #276's rules and are pending that lead's review:
 
@@ -490,7 +493,7 @@ suspect.
 
 The motor cables through ULM end in a mated inline connector, so that the box lifts out unplugged (#276). Before
 the box slides out, the unplugged box-side ends go back inside through ULM (the control box lead's lift-out
-procedure). A mated GX16-4 is about 22 across by 60 long (ASSUMED). A park needs a hand path with a 100 x 100 mm hand-and-forearm section (ASSUMED, not from a standard):
+procedure). A mated GX16-5 is about 22 across by 60 long (ASSUMED). A park needs a hand path with a 100 x 100 mm hand-and-forearm section (ASSUMED, not from a standard):
 
 - from the strip's open front; or
 - from above, with the gantry parked clear and the towers off (a lift-out service step).
@@ -501,7 +504,7 @@ from above.
 
 | Park | Holds | Box | Hand path (from above) | Gaps |
 |---|---|---|---|---|
-| P-ULM (`MotorConnectorPark`, adopted) | 2 mated GX16-4, the U and I worm motors | x 160 to 257.525, y 380 to 440, z 215 to 245, on top of the ULM riser | x 156 to 256, y 340 to 440, from z 500 down to 215 | farthest corner within the 300 mm pigtail (checks section 6); the hand path keeps 1.5 mm to `LibraryTower` and clears every belt-model part at every state (carriage B stays at x <= 153.5, carriage C at y <= 318.7) |
+| P-ULM (`MotorConnectorPark`, adopted) | 2 mated GX16-5, the U and I worm motors | x 160 to 257.525, y 380 to 440, z 215 to 245, on top of the ULM riser | x 156 to 256, y 340 to 440, from z 500 down to 215 | farthest corner within the 300 mm pigtail (checks section 6); the hand path keeps 1.5 mm to `LibraryTower` and clears every belt-model part at every state (carriage B stays at x <= 153.5, carriage C at y <= 318.7) |
 | P-UL | the three library beam cables | inside the box; no strip volume (#276) | from inside the box, top panel off | their plugs (about 10 x 15 mm) pass UL's grommet slit |
 
 P-UL is inside the box (control box lead, #276):
@@ -514,10 +517,9 @@ P-UL is inside the box (control box lead, #276):
 P-UL had no place in the strip: near UL the only floor room, between C and D, holds one connector, and the
 back-right pocket would have needed about 650 mm pigtails.
 
-Only UL and ULM may open into the strip (#276). LL is on the box's left wall today (strip y 368.2 to 418.2, z 29.6
-to 79.6). The checks list it as a known failure, a warning naming #277, until #277 lands: the operator panel feeds
-move to a new front grommet LF the ODrive feeds to a new back grommet LB, and the gantry field cables
-to UB.
+Only UL and ULM may open into the strip (#276). Since #277 they are the only grommets on the box's left wall: the
+operator panel feeds leave by the front grommet LF, the ODrive feeds by the back grommet LB, and the gantry field
+cables by the back grommet UB. The checks fail any other grommet on that wall.
 
 Findings (storage lead, 2026-11-28):
 
