@@ -1,6 +1,6 @@
 # CAD file naming: plan
 
-Plan for issue #271, written 2026-11-25, updated 2026-11-28 with the owner's decisions of that day, and updated 2026-11-29 with two process tokens and the group 15 file set. Groups 10, 11, 15 and 16 are renamed (#313, #319, #312, #311); the other groups are not. Names are from `origin/main` at `42a174c` (#293), except group 15, which is from `59916da` (#306). Where each folder goes, and the order of the moves, is in `README.md` in this folder.
+Plan for issue #271, written 2026-11-25, updated 2026-11-28 with the owner's decisions of that day, and updated 2026-11-29 with two process tokens and the group 15 file set. Groups 10, 11, 12, 15 and 16 are renamed (#313, #319, #317, #312, #311); the other groups are not, and group 90 will be renumbered by #324. Names are from `origin/main` at `42a174c` (#293), except group 15, which is from `59916da` (#306). Where each folder goes, and the order of the moves, is in `README.md` in this folder.
 
 ## 1. The convention
 
@@ -34,14 +34,16 @@ A process note follows the process when one part comes in several prints, for ex
 
 1. **One ID space with the partner head-CAD repo.** Groups 1 to 9 are taken: 1 to 5 by the head, 6 to 8 by the shared filter cartridge, mask and latch test, and 9 by the head proposal. RMR-only subsystems take groups 10 and up, so an ID never means two parts. The same part gets the same name in both repos (6-01 is 6-01 everywhere). The groups below are agreed with the partner head-CAD repo.
 2. **Print files** (STEP/STL/DXF that someone prints or cuts) take the full name, with `Npcs` and process.
-3. **Sources and companions** take `ID_Part_vNN` plus a role suffix and no pcs or process: `.FCStd`, `.SLDPRT`, `_assembly.step`, `_checks.txt`, `_sketch.png`, `_section.png`. Use group ID `-00` for a model that covers several parts. Use `_ref` for reference geometry nobody prints.
-4. **Versions become integers per part, numbered in git history order.** Date stamps go (git keeps the dates). Mappings: `v20260914-A` to `v01`, `-B` to `v02`, and so on. The tip cap and the lid diffuser each have an A in history (`01f7cec` and `4f2a1a2`), so their B becomes `v02`.
+3. **Sources and companions** take `ID_Part_vNN` plus a role suffix and no pcs or process: `.FCStd`, `.SLDPRT`, `_assembly.step`, `_checks.txt`, `_sketch.png`, `_section.png`. Use group ID `-00` for a model that covers several parts. Use `_ref` for reference geometry nobody prints. Two more conventions (owner, 2026-11-29):
+   - **A block of ten per subassembly.** A subassembly takes the next round ID of its group, and its parts take the IDs after it: 10-10 the tip cap, 11-10 the lid diffuser, 13-10 the operator panel, 14-10 the finger and 14-20 the pad mold. A subassembly with more than nine parts runs on through the next blocks: 15-10 the belt elevator, with its 39 parts at 15-11 to 15-49. The IDs a block leaves unused are intended gaps, not missing files.
+   - **`-9x` for a reference or superseded part inside a live group:** 7-90 and 7-91 (the stencils), 14-90 to 14-92 (Gripper-A's stress ball, servo and screw adapter). Group 90 holds whole superseded designs instead, with their own 90-xx IDs: the filter sandwich, first planned as 6-90 to 6-92, takes 90-00 to 90-02 (#324).
+4. **Versions become integers per part, numbered in git history order.** Date stamps go (git keeps the dates). Mappings: `v20260914-A` to `v01`, `-B` to `v02`, and so on. The lid diffuser has an A in history (`4f2a1a2`), so its B becomes `v02`. The tip cap has three versions in history, 1123-A (`02fb0a0`), 1124-A (`01f7cec`) and 1124-B (`144ff9a`), so its 1124-B becomes `v03`.
 5. **Folders move in the same PR as their files** (`README.md` in this folder, section 5), so each file is moved once and each generator is edited once.
 6. **SolidWorks files (Gripper-A, PSU DIN mount, the catch basin, ResinMask) are renamed inside SolidWorks only** (Rename in the FeatureManager, or Pack and Go). An SLDASM finds its parts by file name, so `git mv` would break `gripper assembly.SLDASM` and `finger assembly.SLDASM`.
 
 Groups:
 
-| Group | Holds | RMR folders today | Folder |
+| Group | Holds | RMR folders before the move | Folder |
 | --- | --- | --- | --- |
 | 6 | filter cartridge (shared) | `Filter Cartridge/` (cartridge, print set, `Assembly jig/`) | `6_filter_cartridge/` |
 | 7 | mask (shared) | `Filter Cartridge/Lobe hold/` mask, `Exploratory Masks/` (7-9x, reference) | `7_mask/` |
@@ -53,11 +55,11 @@ Groups:
 | 14 | Gripper-A | `Gripper-A/` (SolidWorks: rename in SolidWorks) | `14_gripper_a/` |
 | 15 | storage towers | `Mask Stowage/` (with the `StowageInterface` checks and envelope of #279; `StowageInterface.md` goes to `docs/storage/INTERFACE.md`), `Belt Elevator/` | `15_storage_towers/` |
 | 16 | head interface | `Head Interface/` | `16_head_interface/` |
-| 90 | superseded | `Filter Sandwich Subassembly/` (its files keep their 6-9x IDs) | `90_superseded/` |
+| 90 | superseded | `Filter Sandwich Subassembly/` (90-00 to 90-02, #324; rule 3) | `90_superseded/` |
 
 ## 3. Mapping (current stem, then proposed stem)
 
-Extensions stay. "Refs" lists the text files outside the CAD tree that name the file. Most part exports are composed by their generator (`"%s-%s.step" % (Stem, name)`), so they show no refs but still change with the generator.
+For the groups already moved, the first column is the name before the move. Extensions stay. "Refs" lists the text files outside the CAD tree that name the file. Most part exports are composed by their generator (`"%s-%s.step" % (Stem, name)`), so they show no refs but still change with the generator.
 
 ### 6 Filter cartridge (print names as in the shared print list)
 
@@ -76,10 +78,10 @@ Extensions stay. "Refs" lists the text files outside the CAD tree that name the 
 | `FilterCartridge.FCStd`, `-Body`, `-Collar`, `-Mask`, `-Plate` | `6-00_Cartridge_model_v01.FCStd`, `6-00_Cartridge_model_v01_Body.step`, ... | model exports, not prints | generator, both READMEs |
 | `FilterCartridgePrintedFlange` (+ `-Body/-Collar/-Mask/-Plate`) | `6-00_Cartridge_model_printed_flange_v01` (+ `_Body` ...) | model | generator |
 | `Lobe hold/FilterCartridgeLobeHold.FCStd` | `6-00_Cartridge_model_LobeHold_v01.FCStd` | model | generator |
-| `Filter Sandwich Subassembly/FilterSandwich_v20260908` (.FCStd) | `6-90_Filter_sandwich_v01` | superseded by the cartridge | none |
-| `FilterSandwich_v20260909` (.FCStd) | `6-90_Filter_sandwich_v02` | | comments in build_filter_cartridge.py:75 and stowage_interface.py:400 (the proven bore) |
-| `FilterSandwich_v20260908-00_LowerDisk`, `-01_UpperDisk` | `6-91_Sandwich_lower_disk_v01`, `6-92_Sandwich_upper_disk_v01`, no pcs or process (superseded) | owner, 2026-11-28 | none |
-| `FilterSandwich_v20260909-A-00/-01`, `-B-00/-01` | `6-91_..._v02` / `v03`, `6-92_..._v02` / `v03`, no pcs or process | same | none |
+| `Filter Sandwich Subassembly/FilterSandwich_v20260908` (.FCStd) | `90-00_Filter_sandwich_v01` (group 90, owner, 2026-11-29; first planned as 6-90) | superseded by the cartridge | none |
+| `FilterSandwich_v20260909` (.FCStd) | `90-00_Filter_sandwich_v02` | | comments in build_filter_cartridge.py:75 and stowage_interface.py:400 (the proven bore) |
+| `FilterSandwich_v20260908-00_LowerDisk`, `-01_UpperDisk` | `90-01_Sandwich_lower_disk_v01`, `90-02_Sandwich_upper_disk_v01`, no pcs or process (superseded) | owner, 2026-11-28 | none |
+| `FilterSandwich_v20260909-A-00/-01`, `-B-00/-01` | `90-01_..._v02` / `v03`, `90-02_..._v02` / `v03`, no pcs or process | same | none |
 
 ### 7 Mask
 
@@ -186,7 +188,7 @@ Moved for issue #312, from `59916da` (#306). The folder is `CAD/15_storage_tower
 | Now | New | Refs |
 | --- | --- | --- |
 | `Mask Stowage/MaskStowage` (.FCStd), `_Checks.txt`, `_Sketch.png` | `15-00_Mask_stowage_v01.FCStd`, `_checks.txt`, `_sketch.png` | build_mask_stowage.py |
-| `Mask Stowage/StowageInterface.md` | `docs/storage/INTERFACE.md` (prose, not CAD; mirrors `docs/head/INTERFACE.md`, owner, 2026-11-29) | build_stowage_interface.py (a comment), claude.md; ADR-0024 and the ADR index keep the old name (dated) |
+| `Mask Stowage/StowageInterface.md` | `docs/storage/INTERFACE.md` (prose, not CAD; mirrors `docs/head/INTERFACE.md`, owner, 2026-11-29) | build_stowage_interface.py (a comment), claude.md; the texts of ADR-0024, ADR-0028 and ADR-0030 keep the old name (dated records), and the ADR index gives the new path (owner, 2026-11-29) |
 | `Mask Stowage/StowageInterface_Checks.txt`, `_Envelope.step` | `15-01_Stowage_interface_v01_checks.txt`, `15-01_Stowage_interface_v01_envelope_ref.step` (companions of the interface, #279) | build_stowage_interface.py, claude.md, docs/storage/INTERFACE.md |
 | `Belt Elevator/BeltElevator_v20261128-E` (.FCStd, `_Assembly.step`, `_Checks.txt`) | `15-10_Belt_elevator_v04.FCStd`, `_assembly.step`, `_checks.txt` (A, C, D and E are in `main`'s history, rule 4) | build_belt_elevator.py, claude.md |
 | `Belt Elevator/BeltElevator_v20261128-E-<Part>` (39 part STEPs) | `15-11` to `15-49`, below | build_belt_elevator.py (`PartFiles`) |
@@ -252,7 +254,7 @@ For the owner: 23 rows are `TBD`: 15-11, 15-14, 15-15, 15-16, 15-17, 15-20, 15-2
 ## 4. What a group PR touches in RMR
 
 - **13 generators** (`tools/build_*.py`). Each `Stem`/`DocName` and each composed `"%s-%s.step"` becomes a per-part table (ID, name, version, pcs, process). Then rebuild each one and diff the geometry, not just the names.
-- **Docs:** `claude.md` (File Inventory: the CAD row, the generator rows), `docs/wiring/README.md`, `docs/head/INTERFACE.md`, `docs/wiring/bom_frame.csv`, `tools/draw_wiring.py` labels, `CAD/Filter Cartridge/Assembly jig/README.md`, `CAD/Filter Cartridge/Latch test/README.md`, `docs/storage/INTERFACE.md`, and the generated `*_Checks.txt`. ADRs are dated records and keep the old names.
+- **Docs:** `claude.md` (File Inventory: the CAD row, the generator rows), `docs/wiring/README.md`, `docs/head/INTERFACE.md`, `docs/wiring/bom_frame.csv`, `tools/draw_wiring.py` labels, `CAD/Filter Cartridge/Assembly jig/README.md`, `CAD/Filter Cartridge/Latch test/README.md`, `docs/storage/INTERFACE.md`, and the generated `*_Checks.txt`. ADR texts are dated records and keep the old names; the ADR index (`docs/adr/README.md`) gives the new paths.
 - **Notes in other generators:** `build_head_interface.py` cites catch basin, tip cap and Gripper-A files in its report notes (`README.md`, section 4); the group 10, 11 and 14 PRs edit those strings and rerun it.
 - **Cross-repo:** `build_filter_cartridge.py:170` reads `ThinMask_20261016.STEP`, and an external head build runs that generator. Rename both together, or keep the old path as an alias for one release.
 - **SolidWorks:** Gripper-A, PSU DIN mount, the catch basin and ResinMask are renamed in SolidWorks by the owner. Text refs to them get updated afterwards.
