@@ -51,7 +51,7 @@ Robot-MakingRobot/
 │   ├── bench/RUN_SHEET.md           # Bench run sheet (four lanes, Tasks 1 to 15) with dated results
 │   ├── head/DISPENSE_150ML.md       # Constants and derivation for the 150 mL syringe retune
 │   ├── head/INTERFACE.md            # Head interface (Gripper-A and Gripper-B envelopes) in prose
-│   ├── layout/                      # Plan for the repository layout (#271), deleted when it is done
+│   ├── layout/                      # Layout plan (#271); naming rules go to CAD/README.md, then deleted
 │   ├── sensors/                     # USB sensor hub (SENSOR_HUB.md)
 │   ├── spincoater/
 │   │   ├── ODRIVE_CONFIG.md         # ODrive S1 configuration as recorded 2026-08-13

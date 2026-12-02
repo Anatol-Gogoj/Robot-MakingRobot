@@ -2,6 +2,8 @@
 
 Plan for issue #271, written 2026-11-25, updated 2026-11-28 with the owner's decisions of that day, and updated 2026-11-29 with two process tokens and the group 15 file set. Groups 10, 11, 12, 15 and 16 are renamed (#313, #319, #317, #312, #311); the other groups are not, and group 90 will be renumbered by #324. Names are from `origin/main` at `42a174c` (#293), except group 15, which is from `59916da` (#306). Where each folder goes, and the order of the moves, is in `README.md` in this folder.
 
+Sections 1 and 2 (the convention, the process tokens, the rules and the group table) move to `CAD/README.md` in the last step of the plan, their permanent home (owner, 2026-12-02); the file mapping (section 3) and the notes for each group PR (section 4) are not moved, and git history keeps them.
+
 ## 1. The convention
 
 The partner head-CAD repo that shares the ID space names its print files `ID_Part_version_Npcs_process.step`. In full:
