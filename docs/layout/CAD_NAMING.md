@@ -53,6 +53,7 @@ Groups:
 | 14 | Gripper-A | `Gripper-A/` (SolidWorks: rename in SolidWorks) | `14_gripper_a/` |
 | 15 | storage towers | `Mask Stowage/` (with the `StowageInterface` checks and envelope of #279; `StowageInterface.md` goes to `docs/storage/INTERFACE.md`), `Belt Elevator/` | `15_storage_towers/` |
 | 16 | head interface | `Head Interface/` | `16_head_interface/` |
+| 17 | enclosure | (new) | `17_enclosure/` |
 | 90 | superseded | `Filter Sandwich Subassembly/` (its files keep their 6-9x IDs) | `90_superseded/` |
 
 ## 3. Mapping (current stem, then proposed stem)

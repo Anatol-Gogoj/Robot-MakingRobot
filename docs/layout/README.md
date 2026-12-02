@@ -50,10 +50,12 @@ Robot-MakingRobot/
 │   ├── 14_gripper_a/               Gripper-A/ (moved as one folder, see section 4)
 │   ├── 15_storage_towers/          Mask Stowage/ (with the StowageInterface checks and envelope), Belt Elevator/
 │   ├── 16_head_interface/          Head Interface/
+│   ├── 17_enclosure/               new (#332): the enclosure interface's envelope and checks
 │   └── 90_superseded/              Filter Sandwich Subassembly/
 ├── docs/                           one folder per subsystem
 │   ├── adr/                        unchanged
 │   ├── bench/                      RUN_SHEET.md (the root README.md links it for the on-site operator)
+│   ├── enclosure/                  new (#332): INTERFACE.md
 │   ├── head/                       INTERFACE.md (unchanged), DISPENSE_150ML.md
 │   ├── sensors/                    unchanged (SENSOR_HUB.md, #293)
 │   ├── spincoater/                 the lid diffuser sketch (unchanged), ODRIVE_CONFIG.md, SpincoaterPinMap.jfif

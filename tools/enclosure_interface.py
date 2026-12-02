@@ -1,0 +1,603 @@
+# The enclosure interface (issue 332): every number the enclosure part generators share, in one place.
+#
+# Numbers only: this module imports nothing from FreeCAD, so any script, test or notebook can read it.
+# tools/build_enclosure_interface.py builds the envelope STEP and the check report from it, and checks the head
+# numbers read here against tools/build_head_interface.py itself.
+#
+# Concept (owner, 2026-12-02; docs/adr/0032): rigid panels on the gantry's 2020 frame (front, rear, left, right)
+# from the bench to the top members, a softwall tent on 2020 posts above them for the tall parts, a fan through an
+# EN 1822 H13 HEPA filter as the only air supply (house compressed air is not used), displacement outflow of at
+# least 0.2 m/s through every opening, and the control box downstream with its PSU vent collared to the room.
+#
+# Frame (the storage interface's, extended): X = machine X (mm, + to the right), Y = mm from the front lower
+# member's inner face toward the back (the storage interface's strip y), h = mm above the table, where the table
+# is the plane of the gantry's lower members' and the control box's undersides (the head and storage interfaces
+# use the same h). The bench top is FootH below h 0.
+#
+# Every value carries a tag:
+#   MEAS       measured on the machine or the part (who and when in the source)
+#   CAD        read from another generator or interface module in tools/
+#   PHOTO      a photo estimate
+#   ASSUMED    an estimate or placeholder nobody has measured; OwedMeasurements lists what replaces it
+#   PROVISIONAL agreed with another lead, not final
+#   INTERFACE  chosen here; the reason is in the source
+#   DERIV      derived here from the others (the arithmetic is in the source)
+#
+# Change rule: a value changes only through the enclosure lead, by a PR that edits this file and reruns
+# tools/build_enclosure_interface.py. Part generators read these values; they never redefine them. The head numbers
+# are read from tools/build_head_interface.py, the storage numbers from tools/stowage_interface.py and the control
+# box numbers from tools/draw_wiring.py; none is retyped here.
+
+import ast
+import math
+import os
+import sys
+
+Here = os.path.dirname(os.path.abspath(__file__))
+Root = os.path.dirname(Here)
+if Here not in sys.path:
+    sys.path.insert(0, Here)
+
+import stowage_interface as Sto  # noqa: E402  (FreeCAD-free, revision C)
+
+IN = 25.4
+CFM = 0.3048 ** 3 / 60.0         # m^3/s per CFM
+Version = "v20261202-A"
+
+Inputs = []                       # (name, value, tag, source), in order, for the report
+Basis = {}                        # name: the inputs a DERIV or INTERFACE value is computed from
+Strength = ["MEAS", "CAD", "INTERFACE", "DERIV", "PROVISIONAL", "PHOTO", "ASSUMED"]   # strongest first
+
+
+def V(name, value, tag, source, basis=()):
+    """Record one interface value with its tag and source and return it. basis names the inputs it is computed
+    from: its effective tag is the weakest of its own and theirs (TagOf)."""
+    Inputs.append((name, value, tag, source))
+    if basis:
+        Basis[name] = tuple(basis)
+    return value
+
+
+def TagOf(name):
+    """The effective tag of an input: its own, or the weakest tag of its basis if that is weaker."""
+    tag = None
+    for n, _, t, _ in Inputs:
+        if n == name:
+            tag = t
+    if tag is None:
+        raise KeyError(name)
+    for b in Basis.get(name, ()):
+        bt = TagOf(b)
+        if Strength.index(bt) > Strength.index(tag):
+            tag = bt
+    return tag
+
+
+# ------------------------------------------------------------------------------------------- head numbers
+# Read from tools/build_head_interface.py without FreeCAD: its inputs are lines of the form
+#   G["Name"] = N("Name", <expression>, "TAG", <note>)
+# and every expression built from numbers, tuples and arithmetic is evaluated here; the rest (those that read other
+# generators) are left to tools/build_enclosure_interface.py, which loads the head generator and checks every value
+# read here against it.
+def _SafeEval(node):
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float, bool)):
+        return node.value
+    if isinstance(node, ast.Tuple):
+        return tuple(_SafeEval(e) for e in node.elts)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+        v = _SafeEval(node.operand)
+        return -v if isinstance(node.op, ast.USub) else v
+    if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub, ast.Mult, ast.Div)):
+        a, b = _SafeEval(node.left), _SafeEval(node.right)
+        if isinstance(node.op, ast.Add):
+            return a + b
+        if isinstance(node.op, ast.Sub):
+            return a - b
+        if isinstance(node.op, ast.Mult):
+            return a * b
+        return a / b
+    raise ValueError("not a plain number expression")
+
+
+def ReadHeadInputs(path=None):
+    """{name: (value, tag)} of every plain-number input of tools/build_head_interface.py."""
+    path = path or os.path.join(Here, "build_head_interface.py")
+    tree = ast.parse(open(path, encoding="utf-8").read())
+    out = {}
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "N"):
+            continue
+        if len(node.args) < 3 or not isinstance(node.args[0], ast.Constant) or not isinstance(node.args[2], ast.Constant):
+            continue
+        try:
+            out[node.args[0].value] = (_SafeEval(node.args[1]), node.args[2].value)
+        except (ValueError, TypeError, ZeroDivisionError):
+            pass
+    return out
+
+
+HeadIn = ReadHeadInputs()
+# The head interface's tags map onto these: MEAS, CAD and PHOTO stay; UNMEAS is ASSUMED here; DERIV stays.
+_HeadTagMap = {"MEAS": "MEAS", "CAD": "CAD", "PHOTO": "PHOTO", "UNMEAS": "ASSUMED", "DERIV": "DERIV"}
+
+
+def H(name):
+    """A head interface input, recorded with its head tag (UNMEAS becomes ASSUMED)."""
+    value, tag = HeadIn[name]
+    return V("Head." + name, value, _HeadTagMap.get(tag, "ASSUMED"),
+             "tools/build_head_interface.py G[%r] (%s there)" % (name, tag))
+
+
+Head = dict(
+    HeadTopAtZ0=H("HeadTopAtZ0"),         # 508.0: Gripper-A's C-collar at Z0
+    ZTravel=H("ZTravel"),                 # 254.0
+    XMax=H("XMax"),                       # 770
+    YMax=H("YMax"),                       # 200 (150 unless X >= 350)
+    BMax=H("BMax"),                       # 295
+    BRBody=H("BRBody"),                   # 87.7: the widest Gripper-B tier (body and extended racks)
+    ChuckTop=H("ChuckTop"),               # 140, ASSUMED
+    ChuckR=H("ChuckR"),
+    ChuckX=H("ChuckX"),                   # 111, ASSUMED (the Stamp block's press pose)
+    ChuckY=H("ChuckY"),                   # 23, ASSUMED
+    RimR=H("RimR"),                       # 126.5: the planned catch basin's wall outer radius
+    TipAboveChuckB0=H("TipAboveChuckB0"),  # 281, PHOTO
+    BlockTopAboveTip=H("BlockTopAboveTip"),  # 507, PHOTO: tip to the C motor's top
+    CapBelowTip=H("CapBelowTip"),
+    ShelfU=H("ShelfU"), ShelfV=H("ShelfV"), CapReach=H("CapReach"),
+    YZeroAtBack=H("YZeroAtBack"),         # True, ASSUMED
+)
+# The head's mast: the highest point that moves with Z, from the storage interface (which the head interface also
+# uses, build_mask_stowage.py MastTop and HeadMastR): h 560 at Z0, r 50 about the head axis.
+Head["MastTop"] = V("Head.MastTop", Sto.HeadMast["Top"], "ASSUMED",
+                    "tools/stowage_interface.py HeadMast Top (508 MEAS + 52 not measured)")
+Head["MastR"] = V("Head.MastR", Sto.HeadMast["R"], "ASSUMED", "tools/stowage_interface.py HeadMast R")
+# Syringe block top (the C motor) at B0: chuck top + tip above the chuck + tip to the motor top
+Head["SyringeTopB0"] = V("Head.SyringeTopB0", Head["ChuckTop"] + Head["TipAboveChuckB0"] + Head["BlockTopAboveTip"],
+                         "PHOTO", "DERIV: ChuckTop + TipAboveChuckB0 + BlockTopAboveTip = 140 + 281 + 507 = 928; "
+                         "a photo chain of low confidence (head lead, 2026-12-02): a direct tape reading is owed")
+Head["SyringeX"] = (Head["ChuckX"] - Head["ShelfV"], Head["ChuckX"] + Head["ShelfV"])   # 68.5 .. 153.5
+
+# Head axis Y range in this frame: the storage interface's reach band (the head axis at the rearmost Y is 6.5 in from
+# the inner back wall, owner 2026-11-16, and Y travels 200), whichever end Y0 is
+ReachFront, ReachBack = Sto.Machine["ReachFront"], Sto.Machine["ReachBack"]          # 93.6875, 293.6875
+
+
+def MachineYToFrameY(y):
+    """This frame's Y of a machine Y, with the head interface's YZeroAtBack (ASSUMED)."""
+    return ReachBack - y if Head["YZeroAtBack"] else y + ReachFront
+
+
+Head["ChuckFrameY"] = MachineYToFrameY(Head["ChuckY"])                                 # 270.69 with Y0 at the back
+
+# ------------------------------------------------------------------------------------------ the gantry frame
+Member = V("Member", 20.0, "MEAS", "owner, 2026-10-19 (ADR-0015): the gantry is 2020 with a 6 mm slot")
+InnerDepth = V("InnerDepth", Sto.Frame["StripD"], "PROVISIONAL",
+               "owner, 2026-11-16: 18 1/16 in between the front and back members (tools/stowage_interface.py StripD); "
+               "the box needs 463.35 there, an open owner measurement (ADR-0015)")
+StripLeftX = V("StripLeftX", Sto.StripLeftMachineX, "ASSUMED",
+               "tools/stowage_interface.py StripLeftMachineX: machine X of the storage strip's left edge, the owner's "
+               "belief (2026-11-19), not measured")
+OuterWidthX = V("OuterWidthX", 1000.0, "ASSUMED",
+                "owner via the enclosure lead, 2026-12-02: the gantry is about 1 m wide outside, read from photos")
+TentTopClear = V("TentTopClear", 50.0, "INTERFACE", "tent roof at least this far over the highest fixed or moving part")
+TentWallClear = V("TentWallClear", 25.0, "INTERFACE", "tent film at least this far from anything inside it: the film "
+                  "hangs free and moves in drafts; a reach-in hand moves it too")
+HeadSkinClear = V("HeadSkinClear", 10.0, "INTERFACE", "rigid skin and frame at least this far from the head's swept "
+                  "volume (the head interface's margin of 2 plus room for the X and Y homing overrun, not measured)")
+
+# Members, h bands (bottom, top). tools/draw_wiring.py GantryMembers (owner's tape readings 2026-10-19, the front
+# middle member raised to 335 by ADR-0015): front lower 0, middle 335, top 400; back lower 0, center 342, top 400.
+# The sides are ASSUMED like the front's lower and top members (owner, 2026-11-28: "like the front"); a side middle
+# member is not known.
+
+
+import draw_wiring as Dw  # noqa: E402  (FreeCAD-free; the cable entries of #330, ADR-0031)
+
+BoxSource = "tools/draw_wiring.py"
+if not {"UB", "LB", "UF", "LF"} <= {k for _, _, _, k in Dw.CableEntries}:
+    raise RuntimeError("tools/draw_wiring.py predates #330 (ADR-0031): no UB, LB, UF, LF cable entries")
+FootH = V("FootH", Dw.FootH, "CAD", "tools/draw_wiring.py FootH: the rubber feet (0.51 in) under the box and, by "
+          "ADR-0015, the gantry's lower members; the bench top is this far under h 0")
+
+MemberBands = dict(
+    front={n: (z, z + Member) for f, n, z in Dw.GantryMembers if f == "front"},
+    back={n: (z, z + Member) for f, n, z in Dw.GantryMembers if f == "back"},
+)
+MemberBands["left"] = dict(lower=(0.0, Member), top=MemberBands["front"]["top"])
+MemberBands["right"] = dict(lower=(0.0, Member), top=MemberBands["front"]["top"])
+V("MemberBands.front/back", "front %s; back %s" % (MemberBands["front"], MemberBands["back"]), "MEAS",
+  "tools/draw_wiring.py GantryMembers (tape readings, owner 2026-10-19; middle raised by ADR-0015)")
+V("MemberBands.left/right", "lower (0, 20), top %s; no middle member" % (MemberBands["front"]["top"],), "ASSUMED",
+  "owner, 2026-11-28: the right side has members like the front; the left is taken the same")
+TopMemberTop = MemberBands["front"]["top"][1]                                           # 420
+
+# The control box in this frame (tools/stowage_interface.py Frame: the box is BoxW wide at the right of the strip,
+# its frame's front face PanelT behind the front lower member's inner face)
+PanelT = Sto.Frame["PanelT"]                       # 3.175, the box's panels
+HeadM5H = Sto.Frame["HeadM5H"]                     # 5, its panel screw heads
+Box = dict(
+    X=(StripLeftX + Sto.Frame["StripW"], StripLeftX + Sto.Frame["StripW"] + Dw.BoxW),   # 616.7 .. 959.6 (frame)
+    Y=(Sto.Frame["BoxY0"], Sto.Frame["BoxY0"] + Dw.BoxD),                               # 3.175 .. 460.175
+    H=(0.0, Dw.BoxH),                                                                   # 0 .. 279.4
+    TopHeads=Sto.Frame["BoxTopHeads"],                                                  # 287.575
+    Lift=Sto.Frame["BoxLift"],                                                          # 37.95 (33.0 .. 47.4)
+    LiftMax=Dw.GantryChecks()["lift band"][1],                                          # 47.425, ADR-0015
+    MiddleMemberH=Sto.Frame["MiddleMemberZ"],                                           # 335
+)
+Box["OuterX"] = (Box["X"][0] - PanelT - HeadM5H, Box["X"][1] + PanelT + HeadM5H)        # with panels and screw heads
+Box["BackFace"] = Box["Y"][1] + PanelT                                                  # 463.35: the back panel's face
+Box["RightFace"] = Box["X"][1] + PanelT                                                 # 962.775
+V("BoxY0", Sto.Frame["BoxY0"], "ASSUMED", "tools/stowage_interface.py BoxY0: the box's front face PanelT behind the "
+  "front lower member's inner face (#276); the box needs 463.35 between the members against the measured 458.79")
+V("Box", "X %.3f..%.3f, Y %.3f..%.3f, h 0..%.1f" % (Box["X"] + Box["Y"] + (Box["H"][1],)), "CAD",
+  "tools/stowage_interface.py Frame (StripW, BoxW, BoxY0) and tools/draw_wiring.py BoxD, BoxH; the strip's machine X "
+  "is ASSUMED (StripLeftX)", basis=("StripLeftX", "BoxY0"))
+
+# The gantry's right members: ASSUMED to stand against the box's right panel's screw heads (the control box lead's
+# working assumption, 2026-11-28: the right member stands where the box's right face is). The box slides out along
+# Y, so nothing of the gantry may stand closer. The left side follows from OuterWidthX.
+RightInnerX = V("RightInnerX", Box["X"][1] + PanelT + HeadM5H, "ASSUMED",
+                "DERIV: box frame right face 959.6 + panel 3.175 + screw heads 5 = 967.775; where the box sits in X "
+                "against the gantry is an owner measurement")
+Frame = dict(
+    InnerX=(RightInnerX + Member - OuterWidthX + Member, RightInnerX),                  # 7.775 .. 967.775
+    OuterX=(RightInnerX + Member - OuterWidthX, RightInnerX + Member),                  # -12.225 .. 987.775
+    InnerY=(0.0, InnerDepth),
+    OuterY=(-Member, InnerDepth + Member),                                              # -20 .. 478.7875
+    TopH=TopMemberTop,
+)
+
+# ------------------------------------------------------------------------------------------ the rigid lower skin
+# Panels: 1/8 in clear cast acrylic (the owner's stock material for the box; McMaster 24 x 24 in sheets, laser bed
+# 18 x 32 in) screwed to the members' outer faces with M5 into roll-in T-nuts, on a closed-cell foam gasket tape.
+# The rear and right skins stand off on spacers to leave a cable chase behind and beside the box.
+SkinT = V("SkinT", 3.175, "INTERFACE", "1/8 in cast acrylic (3.18 nominal, up to 3.56: McMaster 8560K259)")
+GasketT = V("GasketT", 3.0, "ASSUMED", "closed-cell foam gasket tape between a panel and a member face or spacer, "
+            "compressed; the part is not chosen")
+ChaseClear = V("ChaseClear", 50.0, "PROVISIONAL",
+               "control box lead, 2026-12-02: clear depth from the box's back panel to the rear skin for UB and LB and "
+               "their inline connectors (grommet flange 2 + 6 x OD bend at 6 mm OD + cable); used for the right too")
+RearSpacer = V("RearSpacer", math.ceil(Box["BackFace"] + ChaseClear - Frame["OuterY"][1]), "INTERFACE",
+               "DERIV: box back face 463.35 + chase 50 - back members' outer face 478.79 = 34.56, rounded up to a "
+               "whole mm: the rear skin's spacers (standoffs from the back members' outer faces)",
+               basis=("ChaseClear", "InnerDepth", "BoxY0"))
+RightSpacer = V("RightSpacer", math.ceil(Box["RightFace"] + ChaseClear - Frame["OuterX"][1]), "INTERFACE",
+                "DERIV: box right face 962.775 + chase 50 - right members' outer face 987.775 = 25: the right skin's "
+                "spacers", basis=("ChaseClear", "RightInnerX"))
+# The skin's inner faces (the air side) and outer faces
+Skin = dict(
+    Front=(Frame["OuterY"][0] - GasketT, Frame["OuterY"][0] - GasketT - SkinT),          # inner, outer (Y)
+    Rear=(Frame["OuterY"][1] + RearSpacer, Frame["OuterY"][1] + RearSpacer + SkinT),
+    Left=(Frame["OuterX"][0] - GasketT, Frame["OuterX"][0] - GasketT - SkinT),
+    Right=(Frame["OuterX"][1] + RightSpacer, Frame["OuterX"][1] + RightSpacer + SkinT),
+    H=(-FootH, TopMemberTop),          # from the bench to the top members' top faces
+)
+Skin["PlanX"] = (Skin["Left"][1], Skin["Right"][1])      # outer footprint
+Skin["PlanY"] = (Skin["Front"][1], Skin["Rear"][1])
+Skin["InX"] = (Skin["Left"][0], Skin["Right"][0])        # inner faces
+Skin["InY"] = (Skin["Front"][0], Skin["Rear"][0])
+BottomSeal = V("BottomSeal", "foam or brush strip under each panel's bottom edge, on the bench", "INTERFACE",
+               "the panels run down to the bench (FootH under h 0); the gantry's feet are not sealed")
+
+# Panel zones per face: (name, kind, X or Y range along the face, h range). kind "fixed" is screwed; "hand" comes off
+# by hand (knurled M5 thumb screws into the same T-nuts, no tools). Each zone fits one panel (PanelMax), so a builder
+# need not split it; a builder may split a zone but never moves its edges.
+LaserBed = V("LaserBed", (18 * IN, 32 * IN), "MEAS", "owner: the laser bed is 18 x 32 in")
+Sheet = V("Sheet", (24 * IN, 24 * IN), "MEAS", "owner: McMaster 1/8 in clear acrylic, 24 x 24 in sheets, trimmed to "
+          "24 x 18 for the laser")
+PanelMax = V("PanelMax", (min(LaserBed[0], Sheet[0]), min(LaserBed[1], Sheet[1])), "DERIV",
+             "the largest one-piece panel: 457.2 x 609.6 (the bed's 18 in by the sheet's 24 in)")
+SyringeHand = V("SyringeHand", Sto.HandSection, "ASSUMED", "a hand and forearm, 100 x 100 mm, as the storage interface's "
+                "HandSection; from the front at any B, from both sides of the C carriage (head lead, 2026-12-02)")
+FrontSyringeX1 = V("FrontSyringeX1", Head["SyringeX"][1] + SyringeHand, "DERIV",
+                   "the syringe block's right side 153.5 + a hand 100 = 253.5: the front-left hand panel's right edge",
+                   basis=("Head.ShelfV", "Head.ChuckX", "SyringeHand"))
+FrontBoxX0 = V("FrontBoxX0", 590.0, "INTERFACE",
+               "the front-right hand panel's left edge, 18.5 left of the box's left panel screw heads (608.525), so the "
+               "whole box section comes off for the lift-out (ADR-0015) and the rear panel RL stays within one sheet")
+RearBoxX0 = V("RearBoxX0", 588.0, "INTERFACE", "the rear skin's hand panel over the chase starts here, so RL fits "
+               "one sheet with PanelKerf to spare")
+PanelKerf = V("PanelKerf", 2.0, "INTERFACE", "laser kerf and edge trim: a zone plus this fits one sheet")
+PanelZones = dict(
+    Front=[("FL", "hand", (Skin["PlanX"][0], FrontSyringeX1), Skin["H"], "syringe swap: the C carriage from the front"),
+           ("FC", "fixed", (FrontSyringeX1, FrontBoxX0), Skin["H"], "the storage strip's front, loaded from above; S-IN inside"),
+           ("FR", "hand", (FrontBoxX0, Skin["PlanX"][1]), Skin["H"], "the box's lift-out (ADR-0015); carries UF and LF")],
+    Rear=[("RL", "fixed", (Skin["PlanX"][0], RearBoxX0), Skin["H"], "carries the HEPA inlet, P-SENS, P-DP-PLEN and S-OUT"),
+          ("RR", "hand", (RearBoxX0, Skin["PlanX"][1]), Skin["H"], "the chase behind the box; carries the mains collar and P-DP-IN inside")],
+    Left=[("L", "fixed", Skin["PlanY"], Skin["H"], "carries P-AR, P-VALVE and P-EXT")],
+    Right=[("R", "fixed", Skin["PlanY"], Skin["H"], "carries the PSU vent collar, which comes off by hand")],
+)
+
+# ------------------------------------------------------------------------------------------ the tent
+# 2020 posts on the gantry's four corner posts, from the top members up to the roof ring, a 2020 ring at the top, and
+# clear anti-static film (part not chosen: its 365 to 405 nm transmission is owed) hung outside the posts in the frame's
+# outer faces. The film's bottom edge seals on a hook-and-loop strip along the top members' top faces (front, left)
+# and the chase caps (rear, right), which bridge the spacer gaps at h 420.
+GantryTallTop = V("GantryTallTop", 600.0, "ASSUMED", "the XY rails, X beam, carriages and the X and Y cable chains "
+                  "stay inside the frame's inner plan below this height (photos of 2026-11-08; not in the head "
+                  "interface: owed measurements)")
+TentTopH = V("TentTopH", 1000.0, "ASSUMED", "roof ring's top; must clear the syringe block top (928, PHOTO) by "
+             "TentTopClear; the overhead shelf above the C motor must clear it (owner: farther than it looks)")
+PostSection = V("PostSection", "2020, 6 mm slot", "INTERFACE", "the gantry's own extrusion and corner bracket kit")
+TentPlan = dict(X=Frame["OuterX"], Y=Frame["OuterY"])      # the film hangs in the frame's outer faces
+# posts stand on the frame's corner posts (Frame OuterX, OuterY corners), so every one has a member under it
+Posts = [(x, y) for x in (Frame["OuterX"][0], Frame["OuterX"][1] - Member)
+         for y in (Frame["OuterY"][0], Frame["OuterY"][1] - Member)]
+# Chase caps: a strip closing each chase's top at h 420, from the members' outer face to the skin (the film's seal
+# lies on it). Rear baffle: a strip at the back center member's height (h 342..362) from its outer face to the rear
+# skin, and a corner baffle closing the rear chase's right end from the bench to h 420, so the HEPA air in the rear
+# chase enters the work area only between the back lower and center members, below h 342, and cannot rise straight
+# to the roof (review finding: the open chase would short-circuit the supply).
+ChaseCapT = V("ChaseCapT", 3.175, "INTERFACE", "1/8 in acrylic strip, as the skin")
+RearBaffleH = V("RearBaffleH", MemberBands["back"]["center"], "CAD", "the back center member's h band (draw_wiring)")
+TentRingH = (TentTopH - Member, TentTopH)
+OverheadShelfH = V("OverheadShelfH", None, "ASSUMED", "the shelf over the syringe tower: height above h 0 not measured")
+# The rails and carriages that ride on the top members are guided along them: they may come to the frame's outer faces,
+# where the film hangs, but not past them (TallGuidedClear 0, instead of TentWallClear for free-moving parts). How far
+# the Y carriages stand out from the side members is owed.
+TallGuidedClear = V("TallGuidedClear", 0.0, "INTERFACE", "rails and carriages on the top members stay inside the "
+                    "frame's outer faces; free-moving parts keep TentWallClear")
+ParkPosition = V("ParkPosition", None, "ASSUMED", "where the gantry parks (X, Y, Z) for the P-ULM lift-out hand path "
+                 "and a syringe swap: not set (the storage interface says only 'the gantry parked clear')")
+
+# Tent openings, (name, face, along range, h range or Y range on the roof, closure, use)
+StorageOpen = V("StorageOpen", (StripLeftX, StripLeftX + Sto.Frame["BoxLeft"], 0.0, Sto.AccessPaths["P-ULM"][4]),
+                "CAD", "storage lead, 2026-12-02: loading and service from above only, over the strip from x 0 to the "
+                "box's left screw heads (BoxLeft 258.525) and y 0 to the P-ULM hand path's back edge (440)",
+                basis=("StripLeftX",))
+TentOpenings = [
+    dict(Name="F-STO", Face="front+roof", X=(StorageOpen[0], StorageOpen[1]), H=(TopMemberTop, TentTopH),
+         RoofY=(TentPlan["Y"][0], StorageOpen[3]), Closure="two-way zip, L-shaped flap rolled up to the roof ring",
+         Use="storage loading over the front top member and the lift-out hand path to P-ULM"),
+    dict(Name="F-SYR", Face="front", X=(Frame["InnerX"][0], FrontSyringeX1), H=(TopMemberTop, TentTopH), RoofY=None,
+         Closure="two-way zip, flap rolled up", Use="syringe swap above the rigid skin, with panel FL below it"),
+]
+
+# ------------------------------------------------------------------------------------------ air
+DesignFlowCfm = V("DesignFlowCfm", 40.0, "INTERFACE",
+                  "HEPA supply at the design point (enclosure lead's numbers, 2026-12-02): about 120 air changes per "
+                  "hour in about 0.55 m3 and 944 cm2 of openings at 0.2 m/s")
+MinOutflow = V("MinOutflow", 0.2, "INTERFACE",
+               "m/s through every opening: ISO 14644-4 Annex A displacement concept (> 0.2 m/s); the clause is not "
+               "checked against the standard yet")
+Rho = V("Rho", 1.2, "INTERFACE", "air density, kg/m3")
+Cp = V("Cp", 1005.0, "INTERFACE", "air specific heat, J/(kg K)")
+Cd = V("Cd", 0.61, "INTERFACE", "sharp-edged orifice discharge coefficient")
+PsuFanCfm = V("PsuFanCfm", 10.0, "ASSUMED", "the box's 24 V PSU fan's free-air flow, drawn from the work area and "
+              "blown to the room through the vent collar; not read (owner owes the fan's size, flow and direction)")
+PsuFanOut = V("PsuFanOut", True, "ASSUMED", "the PSU fan blows toward the right wall (ADR-0010 lays the fan face "
+              "toward it); if it blows in, the collar feeds room air into the box and the work area")
+InsideHeatW = V("InsideHeatW", 150.0, "ASSUMED", "heat released into the work area (motors, UV lamp, lid LEDs); the "
+                "box's own losses leave with its air through the PSU vent collar (#331)")
+StokesD = V("StokesD", 5e-6, "INTERFACE", "particle size for the settling estimate (ISO 14644-1 >= 5 um)")
+SubstrateD = V("SubstrateD", 0.220, "MEAS", "owner, 2026-11-24 (#251): substrates up to about 220 mm")
+
+# Inlet: the HEPA fan-filter unit stands outside the rear skin, low on the left half, and blows into the rear
+# chase, which spreads the air along the back between the back members (lower 0..20, center 342..362) as a low,
+# diffused inlet. Clean air rises past the spin coater and the storage first, then past the gantry's rails and
+# chains, and leaves at the roof: the gantry's own particles are carried away from the film, and the heat rises
+# with the flow. Top-down supply was rejected: it would carry the rails' and chains' particles down onto the film.
+Inlet = V("Inlet", dict(Face="Rear", X=(100.0, 400.0), H=(60.0, 300.0)), "INTERFACE",
+          "rear skin opening for the FFU's outlet, 300 x 240 mm: behind the spin coater and left of the box, between "
+          "the back lower and center members")
+FfuDepth = V("FfuDepth", 200.0, "ASSUMED", "the fan-filter unit's depth behind the rear skin; part not chosen")
+# Outlet: an open grille in a rigid frame in the roof film over the box's half, no flap (see Flap below). Its size is
+# set by the stack effect, not by the mean outflow: the warm air inside is lighter, so the inside-minus-room pressure
+# grows by g (rho_room - rho_in) per meter of height, and a large roof outlet would leave the low leaks drawing room
+# air in at film height (review finding). The generator solves the pressure by height and checks every opening.
+Outlet = V("Outlet", dict(Face="Roof", X=(700.0, 800.0), Y=(200.0, 300.0)), "INTERFACE",
+           "100 x 100 mm grille in the roof over the box's half, away from the storage flap and the syringe tower; "
+           "sized by the stack effect and by the FFU's flow margin: at 100 cm2 every opening keeps 0.2 m/s out down to "
+           "about 27 CFM from the FFU (a third under nominal, a loading filter), at about 1 Pa")
+RoomK = V("RoomK", 293.0, "ASSUMED", "room air temperature, K (20 C), for the stack effect")
+FlapFilmPa = V("FlapFilmPa", 1390.0 * 25e-6 * 9.81, "DERIV",
+               "a 0.025 mm PET flap lying on a level grille opens only above m g / A = 1390 x 25e-6 x 9.81 = 0.34 Pa")
+# Leaks, cm2, each ASSUMED until the skin is built and smoke-tested
+# Leaks: name: (area cm2, height h of its center), each ASSUMED until the skin is built and smoke-tested
+Leaks = V("Leaks", dict(BottomSeal=(16.0, -FootH), PassThroughSeals=(18.0, 120.0), PanelSeams=(5.0, 200.0),
+                        TentSeal=(30.0, 420.0), Zips=(10.0, 700.0)), "ASSUMED",
+          "bottom seal 0.5 mm over a 3.1 m perimeter at the bench; 3 split seals 5 each and 3 bulkheads and glands 1 "
+          "each, about h 120; gasketed panel seams 5; the film's seal on the top members 1 mm over 3 m at h 420; "
+          "zips 10")
+
+# ------------------------------------------------------------------------------------------ pass-throughs
+# Box entries from tools/draw_wiring.py (CableEntries, GrommetAt(), PanelWall, MainsSpan, PsuVentSpan, DoorGland,
+# BackPeStud). Face u runs from the box's left face on the front and back walls and from its front face on the side
+# walls (tools/draw_wiring.py, the comment above PanelWall); v is up from the panel's bottom.
+def BoxEntry(key):
+    for (panel, u, v, cables), (_, _, _, k) in zip(Dw.GrommetAt(), Dw.CableEntries):
+        if k == key:
+            wall, z0 = Dw.PanelWall[panel]
+            return dict(Key=key, Wall=wall, U=u, H=z0 + v, Cables=cables)
+    raise KeyError(key)
+
+
+Entries = {k: BoxEntry(k) for k in ("UF", "LF", "UB", "LB", "UR", "UL", "ULM")}
+for _k, _e in Entries.items():
+    _e["At"] = ((Box["X"][0] + _e["U"], _e["H"]) if _e["Wall"] in ("front", "back")
+                else (Box["Y"][0] + _e["U"], _e["H"]))
+V("Entries", ", ".join("%s %s u %.1f h %.2f" % (k, e["Wall"], e["U"], e["H"]) for k, e in Entries.items()), "CAD",
+  BoxSource)
+_wLo = Dw.PanelWindow(Dw.BackPanel)                                   # (u0, v0, u1, v1) of the lower back window
+_wRt = Dw.PanelWindow(Dw.PsuVentPanel)                                # the lower right panel's window
+MainsCollar = dict(U=tuple(Dw.MainsSpan), H=(_wLo[1], _wLo[3]))       # u 183.9..322.9, h 21.59..87.59
+PsuVentCollar = dict(U=tuple(Dw.PsuVentSpan), H=(_wRt[1], _wRt[3]))   # box x 23..263 on the lower right panel
+CollarWall = V("CollarWall", 1.2, "INTERFACE", "collar sleeve wall (printed or thin sheet); where the sleeve crosses a "
+               "lower member, it has no bottom wall: the member's top face, with a foam strip filling the gap to the "
+               "opening (1.59 today, up to GasketT), closes it, so no wall can cut into the member")
+V("MainsCollar", "u %.1f..%.1f, h %.2f..%.2f" % (MainsCollar["U"] + MainsCollar["H"]), "CAD",
+  BoxSource + ": MainsSpan and the lower back window; control box lead's recommendation, 2026-12-02")
+V("PsuVentCollar", "box x %.1f..%.1f, h %.2f..%.2f" % (PsuVentCollar["U"] + PsuVentCollar["H"]), "CAD",
+  BoxSource + ": PsuVentSpan on the lower right panel window")
+SplitSeal = V("SplitSeal", 50.0, "ASSUMED", "split cable-entry seal (a grommet plate that closes around cables with "
+              "connectors on), hole size; part not chosen")
+ArgonTube = V("ArgonTube", 4.0, "PROVISIONAL", "spin coater lead, 2026-12-02: one push-in bulkhead for 4 mm OD tube "
+              "on the -X side near the spin coater; 4 x 2 mm PTFE to the #251 diffuser, PU allowed at the hinge loop")
+ArgonFlowLpm = V("ArgonFlowLpm", (2.0, 5.0), "PROVISIONAL", "spin coater lead, 2026-12-02: 2 to 5 L/min")
+ArgonDeadVolMl = V("ArgonDeadVolMl", math.pi * 1.0 ** 2 * 2000.0 / 1000.0, "DERIV",
+                   "2 m of 4 x 2 mm PTFE: pi x 1^2 x 2000 = 6.28 mL, about 0.19 s at 2 L/min")
+# The argon solenoid (normally closed) has no mount today and sits loose on the table (owner via the enclosure lead,
+# 2026-12-02). It goes OUTSIDE the enclosure on the -X side, after the regulator, next to the bulkhead: line order
+# cylinder, regulator, valve, bulkhead, with room for the 4 mm push-in and a short tube. Its bracket is a later part
+# issue; its body size and port threads are owed (#251 asks for the outlet thread). Proposed by the spin coater lead;
+# the owner has not confirmed the valve outside.
+ValveZone = V("ValveZone", dict(Face="Left", Out=100.0, Y=(320.0, 440.0), H=(60.0, 200.0)), "ASSUMED",
+              "reserved volume outside the left skin for the valve and its fittings: 100 out from the skin, Y 320..440, "
+              "h 60..200 (body size not measured)")
+ValveGland = V("ValveGland", 16.0, "ASSUMED", "cable gland for the valve's coil cable (M16 hole), strain relief at the "
+               "skin; the cable runs from the pin 42 relay in the box out by UB, along the rear chase and out here")
+SensorBox = V("SensorBox", (41.0, 41.0, 12.0), "PROVISIONAL", "sensors lead, 2026-12-02: SPS30 about 41 x 41 x 12 from "
+              "its datasheet's mechanical drawing; the hub builder confirms; parts not bought")
+ExtractD = V("ExtractD", 50.0, "ASSUMED", "reserved extraction port, capped (2 in); connecting it to any exhaust is "
+             "not in this interface")
+
+PassThroughs = [
+    dict(Name="P-MAINS", Face="Rear", Kind="collar",
+         X=(Box["X"][0] + MainsCollar["U"][0], Box["X"][0] + MainsCollar["U"][1]), H=MainsCollar["H"],
+         Seal="gasketed collar from the rear skin to the box's lower back panel; room air inside it",
+         Carries="IEC inlet cord and Q0 (a hand reaches the switch), M20 door cable gland, the HEPA fan's feed "
+                 "(a new gland inside the span: control box lead), the back PE stud"),
+    dict(Name="P-PSU", Face="Right", Kind="collar",
+         Y=(Box["Y"][0] + PsuVentCollar["U"][0], Box["Y"][0] + PsuVentCollar["U"][1]), H=PsuVentCollar["H"],
+         Seal="gasketed collar from the right skin to the box's lower right panel; comes off from outside by hand",
+         Carries="the PSU fan's exhaust to the room (the box's heat)"),
+    dict(Name="P-UF", Face="Front", Kind="hole", X=Entries["UF"]["At"][0], H=Entries["UF"]["At"][1], D=SplitSeal,
+         Seal="split cable-entry seal in hand panel FR", Carries=Entries["UF"]["Cables"] + "; the bench laptop's USB"),
+    dict(Name="P-LF", Face="Front", Kind="hole", X=Entries["LF"]["At"][0], H=Entries["LF"]["At"][1], D=SplitSeal,
+         Seal="split cable-entry seal in hand panel FR", Carries=Entries["LF"]["Cables"]),
+    dict(Name="P-AR", Face="Left", Kind="hole", Y=340.0, H=120.0, D=10.0,
+         Seal="push-in bulkhead union for 4 mm OD tube (hole ASSUMED 10)",
+         Carries="argon from the valve outside to the #251 lid diffuser"),
+    dict(Name="P-VALVE", Face="Left", Kind="hole", Y=390.0, H=120.0, D=ValveGland,
+         Seal="cable gland with strain relief", Carries="the argon valve's coil cable from the pin 42 relay"),
+    dict(Name="P-SENS", Face="Rear", Kind="hole", X=500.0, H=120.0, D=SplitSeal,
+         Seal="split cable-entry seal", Carries="the outside SPS30 and T/RH cable (sensors issue #333)"),
+    dict(Name="P-DP-PLEN", Face="Rear", Kind="hole", X=430.0, H=260.0, D=10.0,
+         Seal="sealed bulkhead fitting for the dP tube",
+         Carries="the tube from the FFU's plenum tap (between its fan and its filter) to the SDP810 (#333)"),
+    dict(Name="P-EXT", Face="Left", Kind="hole", Y=Head["ChuckFrameY"], H=200.0, D=ExtractD,
+         Seal="capped duct stub", Carries="reserved: local extraction at the spin bowl; its inlet is low in the trough "
+                                          "wall, below the substrate plane, outside the 220 mm disk, tangential in the "
+                                          "spin direction (spin coater lead; ASSUMED until #302). It draws less than "
+                                          "MaxExtraction, and is off during a spin or below the argon bleed then"),
+]
+V("PassThroughs", ", ".join(p["Name"] for p in PassThroughs), "ASSUMED",
+  "positions of P-AR, P-VALVE, P-SENS, P-DP-PLEN and P-EXT are ASSUMED; P-MAINS, P-PSU, P-UF and P-LF follow the "
+  "box entries")
+
+# Sensing ports (sensors lead, 2026-12-02; issue #333): PROVISIONAL envelopes, parts not bought. Requirements:
+#   S-IN (inside SPS30): near the spin coater at about bowl-rim height, its nearest point 200 to 300 mm from the bowl's
+#     edge, out of the head's swept volume and the FFU's supply, its inlet not facing the bowl nor in line of sight of
+#     the open lid (resin spray), inlet and outlet unblocked. Cable to the hub (UART).
+#   S-OUT (outside SPS30): room air outside, near the FFU's intake, away from the outlet and the PSU collar's exhaust.
+#   dpfilt (sensors lead, 2026-12-02): the pressure across the HEPA filter, the FFU's plenum (between its fan and its
+#     filter) minus the work area, on an SDP810 on the hub; the -125Pa or -500Pa variant by the clean filter's drop at
+#     40 CFM. It replaces an enclosure-to-room dP, which at about 1 Pa (computed) is near the SDP810 0.08 Pa zero-point
+#     accuracy plus drafts. Low means the fan stopped or the flow dropped; rising means the filter is loading.
+#   P-DP-IN (the work-area tap): any still spot inside reachable from the rear chase, its opening across the local
+#     flow.
+#   Routing (control box lead via the sensors lead, 2026-12-02): UF and LF leave the box toward the operator panel
+#     outside the envelope, so every sensor cable and tube that starts inside enters the box through UB, by way of the
+#     rear chase.
+#   P-DP-PLEN: a tap in the FFU's plenum (the FFU part provides it), its tube through a sealed bulkhead in the rear
+#     skin. Both tubes run to the SDP810 in the box, about the same length (coil the shorter), no kinks.
+# Placement here: with the ASSUMED chuck (X 111, frame Y 270.7) the head's swept volume covers the whole interior plan
+# from Y 6 to 381 at rim height, and the 200 to 300 mm band misses the left skin, so the inside sensor and port go on
+# the inside face of the fixed front panel FC, in the 29 mm between the head's reach and the skin. Its cable stays out
+# of the box's lift-out sweep (h up to 335 over the box's width): along the front middle member's top face (h 355 to
+# 400), down the right chase (outside the sweep) and along the rear chase to UB. P-DP-IN sits in the rear chase behind
+# the box, still air away from the inlet, so its tube to UB is short.
+_Sb = SensorBox
+SensingPorts = [
+    dict(Name="S-IN", Box=(280.0, 280.0 + _Sb[0], Skin["Front"][0], Skin["Front"][0] + _Sb[2], 170.0, 170.0 + _Sb[1]),
+         Facing="+X (away from the bowl)", Mount="on the inside face of panel FC",
+         Cable="UART to UB, about 1.9 m: up FC's inside face to the front middle member's top (h 355..400) and along "
+               "it, down the right chase, through a split seal in the corner baffle, along the rear chase to UB; out of "
+               "the lift-out sweep"),
+    dict(Name="P-DP-IN", Box=(940.0, 960.0, Skin["Rear"][0] - 10.0, Skin["Rear"][0], 300.0, 320.0),
+         Facing="-X, along the skin and across the flow", Mount="tube end on a clip on panel RR's inside face, in the "
+                                                               "rear chase behind the box, above the box's top",
+         Cable="the dpfilt downstream tube to UB: about 0.45 m"),
+    dict(Name="S-OUT", Box=(440.0, 440.0 + _Sb[0], Skin["Rear"][1], Skin["Rear"][1] + _Sb[2], 160.0, 160.0 + _Sb[1]),
+         Facing="down", Mount="on the outside face of panel RL, beside the FFU",
+         Cable="UART through P-SENS and the rear chase to UB: about 0.4 m"),
+
+]
+SensorClear = V("SensorClear", dict(BowlMin=200.0, BowlMax=300.0, Inlet=300.0, Outlet=300.0), "PROVISIONAL",
+                "sensors lead, 2026-12-02: S-IN 200 to 300 from the bowl's edge; ports and S-IN at least 300 (INTERFACE) "
+                "from the HEPA inlet and the outlet")
+DpPlenTube = V("DpPlenTube", "about 0.35 m: the FFU's tap to P-DP-PLEN, then the rear chase to UB; coil it to match "
+               "the 0.45 m work-area tube", "ASSUMED", "the tap's place on the FFU waits on the part")
+
+# Air volume (DERIV in the generator from the solids) and the commissioning test
+IsoClass = V("IsoClass", 7, "INTERFACE", "target: about ISO 14644-1 class 7 inside (issue #332)")
+CounterLpm = V("CounterLpm", 0.1 * CFM * 60000.0, "INTERFACE",
+               "a borrowed 0.1 CFM particle counter: 0.1 x 28.317 = 2.83 L/min")
+
+# ------------------------------------------------------------------------------------------ neighbors
+NeighborRoom = V("NeighborRoom", None, "ASSUMED", "free room left, right and behind the skin's footprint: not "
+                  "measured (a dict Left, Rear, Right in mm once it is)")
+NeighborNeed = V("NeighborNeed", dict(Left=ValveZone["Out"] + 50.0, Rear=FfuDepth + 100.0, Right=100.0, Front=None),
+                  "DERIV",
+                  "room each side needs: left the valve zone and its fittings (the cylinder and regulator stand beyond); "
+                  "rear the FFU and a hand to Q0 in the mains collar; "
+                  "right the PSU collar's exhaust and a hand to free it; front the operator", basis=("ValveZone", "FfuDepth"))
+
+# ------------------------------------------------------------------------------------------ owed measurements
+OwedMeasurements = [
+    ("gantry outer size and position", "OuterWidthX, InnerDepth (outer), RightInnerX, StripLeftX",
+     "the gantry's outer X, Y and the machine X of its left and right inner faces at X0 and X 770"),
+    ("member heights on all four faces", "MemberBands", "every member's bottom and top face, left and right sides too"),
+    ("X beam, carriages, rails", "GantryTallTop", "their highest points and plan extents"),
+    ("X and Y chains", "GantryTallTop", "position, loop radius and highest point of each chain"),
+    ("C motor top at B0", "Head.SyringeTopB0", "a direct tape reading (photo chain of 928 today)"),
+    ("box X in the gantry", "RightInnerX", "gap from the box's right panel to the right members"),
+    ("neighbor clearance", "NeighborRoom", "free room left, right and behind the bench, and the overhead shelf"),
+    ("overhead shelf height", "OverheadShelfH", "the shelf over the syringe tower, above h 0"),
+    ("barrel removal path", "PanelZones FL, F-SYR", "how the barrel leaves the adapter; the owner shows it once"),
+    ("PSU fan", "PsuFanCfm, PsuFanOut", "direction (arrow), diameter and rated flow"),
+    ("IEC inlet part", "MainsCollar", "the inlet's flange and cut-out (draw_wiring MainsCuts is None)"),
+    ("rubber feet", "FootH", "confirm draw_wiring's 0.51 in under the gantry's lower members too"),
+    ("chuck place and height", "Head.ChuckX, Head.ChuckY, Head.ChuckTop", "the head interface's owed values"),
+    ("spin coater lid", "LidModel", "hinge side, lid diameter, the #236 UV sensor arm, what stands on it, from #302"),
+    ("argon valve", "ValveZone, ValveGland", "body size and port threads; the regulator outlet's tube size"),
+    ("Y carriages", "TallGuidedClear", "how far the Y carriages and rail ends stand out from the side top members"),
+    ("service park position", "ParkPosition", "the X beam's and head's park position clear of the P-ULM hand path"),
+    ("J_MAX_POS", "Head B sweep", "an action, not a reading: lower J_MAX_POS to the measured B at a dose (the head "
+     "interface's warning); until then B 295 drives the B post 24 mm lower than the swept volume here"),
+    ("tent film UV", "TentFilm", "transmission at 365 to 405 nm of the chosen film"),
+]
+
+# The spin coater lid's swing, ASSUMED until #302 lands (spin coater lead, 2026-12-02): reserve 30 to 135 deg plus the
+# swept volume of the #236 UV sensor arm, which deploys by servo overtravel to about 130 deg (provisional) while a cam
+# lowers it into the bowl. M280 has no clamp (0 to 180 deg), so the lid's mechanical stops are the real limit. A lid of
+# the basin's diameter hinged at its rim stays inside the rim's plan circle plus Thick and rises to its diameter over
+# the rim, plus what stands on it (the #251 diffuser and its line); the arm reaches down into the bowl, so the envelope
+# starts at the chuck's top.
+LidModel = V("LidModel", dict(Thick=20.0, AboveRimExtra=60.0, Deg=(30.0, 135.0), ArmDeg=130.0), "ASSUMED",
+             "lid and UV arm swing: plan r = RimR + Thick, from the chuck top to rim + 2 RimR + AboveRimExtra; to be "
+             "replaced from #302")
+# Open item (spin coater lead): argon is 1.38 times as dense as air and pools low if the fan stops. The fan-fail
+# signal (filt low, #333) closes the argon valve or at least annunciates: software only, category 2 at most. The firmware
+# already drops the valve relay on boot, M112 and a motor-power loss (#131). Not designed in this interface.
+ArgonFanFail = "filt low (#333) closes the argon valve or annunciates; software, category 2 at most; not designed here"
+TentFilm = V("TentFilm", "clear anti-static PVC, about 0.3 mm (part not chosen)", "ASSUMED",
+             "its UV transmission is owed before buying (issue #332)")
+MaxExtractionNote = "MaxExtraction: HEPA flow less the PSU fan's draw less what 0.2 m/s through the openings needs"
+
+
+def Summary():
+    """Plain-text table of every recorded input, for the report and the doc."""
+    rows = []
+    for name, value, tag, src in Inputs:
+        if isinstance(value, float):
+            value = "%.3f" % value
+        eff = TagOf(name)
+        shown = tag if eff == tag else "%s>%s" % (tag, eff)
+        rows.append("  %-26s %-28s %-11s %s" % (name, str(value)[:28], shown, src))
+    return "\n".join(rows)
+
+
+if __name__ == "__main__":
+    print("Enclosure interface %s, box numbers from %s" % (Version, BoxSource))
+    print(Summary())
