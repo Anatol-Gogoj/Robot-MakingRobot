@@ -8,7 +8,8 @@
 // Only 'no' makes the Syringe block refuse dispense, purge, prime and the plunger jog; 'unknown'
 // lets the firmware decide. The firmware's refusal line ("Move refused: C not homed (G28 C)",
 // G0_G1.cpp) is shown as an error and fails a running sequencer step or halts the Program Runner
-// before the refused line's own 'ok' can advance it, without clearing the full-home flag.
+// before the refused line's own 'ok' can advance it, without clearing the full-home flag. Over the
+// bridge another client's refused C move only warns here, and C still becomes 'no'.
 //
 //   node ui/tests/c-homing.test.mjs ui/RMR_Controller.html ui/RMR_Touch.html
 import { loadUI } from './harness.mjs';
@@ -210,6 +211,27 @@ for (const FILE of process.argv.slice(2)) {
   fresh({ full: true, c: 'homed' });
   rx(REFUSAL); await flush();
   ok("with nothing running the line is still shown as an error, and C becomes 'no'", errs.some(e => /refused a C move/.test(e)) && homed() === true && cState() === 'no', [errs, cState()]);
+
+  // Over the bridge the refusal faults only the run of the page that sent the C move (owner, 2026-12-02)
+  fresh({ full: true, c: 'homed' });
+  viaBridge();
+  ev('seqRunning = true'); ev('seqAbort = false'); ev('seqFaultReason = null');
+  {
+    let err = null, done = false;
+    const p = ev('seqCmd')('G1 X1').then(() => { done = true; }, e => { err = e; });
+    await flush();
+    bridge({ _rmr: 'tx', cmd: 'G1 C5', source: 'ws' });   // another client's C move, written first
+    bridge({ _rmr: 'tx', cmd: 'G1 X1', source: 'ws' });
+    rx(REFUSAL); rx('ok'); await flush();
+    ok("bridge, another client's C move refused: this page's step is not failed", err === null && ev('seqRunning') === true && ev('seqFaultReason') === null, [err && err.message, ev('seqFaultReason')]);
+    ok("it is warned, not shown as an error, and C is 'no' here too", toasts.some(t => t.k === 'warn' && /Another client's move refused: C is not homed/.test(t.m)) && !errs.some(e => /refused a C move/.test(e)) && cState() === 'no', [toasts, errs, cState()]);
+    rx('ok');
+    await until(() => done || err !== null, 500);
+    ok("its own step then completes on its own 'ok'", done && err === null, err && err.message);
+    ev('seqRunning = false'); ev('seqFaultReason = null');
+    await p;
+  }
+  webSerial();
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');

@@ -1010,9 +1010,7 @@ def Main():
         if key in SI.StripEntries:
             Line(txt + ": allowed  ok")
         else:
-            Warn(txt + ": only UL and ULM may (#276); known failure until #277 lands (the operator panel feeds to a new "
-                       "front grommet LF, the ODrive feeds to a new back grommet LB, the gantry field cables to "
-                       "UB)")
+            Fail(txt + ": only UL and ULM may (#276, #277)")
     Line("  P-UL: inside the box, no strip volume (#276): the beam cables plug into terminal blocks behind UL")
     for kind, entry in (("Motor", "ULM"),):
         pk = SI.CableParking[kind]
@@ -1099,7 +1097,7 @@ def Main():
     Warn("  which ring state applies at each pick (raised or seated) is the Gripper-B designer's open question: every "
          "check here covers both")
     Warn("  camera keep-in: PLACEHOLDER until the #240 mount study reports")
-    Warn("  the motor connector size (mated GX16-4, 22 x 60) is ASSUMED")
+    Warn("  the motor connector size (mated GX16-5, 22 x 60) is ASSUMED")
     Warn("  the box's front-to-back place (box x = strip y - %.3f, the frame PanelT behind the front lower member, "
          "#276) is ASSUMED; open owner measurement: between the lower members the box needs %.2f against the strip's "
          "%.2f, which may shift every strip y" % (
