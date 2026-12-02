@@ -206,8 +206,8 @@ Mega 2560 (Marlin + M750/M751/M752/M753/M754)  ──Serial2 (115200)──►  
 
 ```gcode
 M750 S5000 D30 A5 C1 H1   ; spin cycle: 5000 RPM, 30 s dwell, 5 s ramp-up, 1 s ramp-down, home after
-M751                       ; set current position as the 0° home datum
-M752                       ; encoder index search, then move back to the saved datum
+M751                       ; set current position as the 0° home datum (after an M752)
+M752                       ; encoder index search, then move back to the saved datum if one exists
 M753                       ; UART diagnostic: probes the ODrive link, reports the raw response
 M754                       ; ODrive configuration dump (read-only): encoder reference, index search speed, bus and regen limits
 ```
@@ -227,18 +227,22 @@ It can abort at several points, and every abort still returns a bare `ok` to the
 asks a running M750 to stop the rotor; it then prints `STATE:STOPPED` and `OK: ABORTED`. That
 path has not been run on hardware.
 
-**M751** sets the current encoder position as the 0° datum. It can fail: it refuses
-without two consistent position reads, and refuses if the axis is turning faster than about
-3 RPM. Success prints `OK: HOME_SET`; a failure *after the ODrive boots* prints a reason plus
+**M751** sets the current encoder position as the 0° datum. It can fail: it refuses until an
+index search (`M752`, or `M750 ... H1`) has referenced the encoder frame
+(`ERR: Frame not referenced; run M752, then M751`), so after every board reset the order is
+`M752`, then `M751`. It also refuses without two consistent position reads, and refuses if the
+axis is turning faster than about 3 RPM. Success prints `OK: HOME_SET`; a failure *after the ODrive boots* prints a reason plus
 `ERR: HOME_SET_FAILED`. If the deferred `boot()` itself fails, M751 prints only
 `ERR: ODrive boot failed` and emits **no terminal marker at all**.
 
-**M752** runs the ODrive encoder index search, verifies `axis0.procedure_result`, then
-re-arms closed loop and commands a slow trapezoidal move **back to the saved datum**
-(vel_limit 0.25 turns/s ≈ 15 RPM, 8 s watchdog). **The chuck physically rotates.** It never
-moves an existing datum, and with no datum it refuses the move (`ERR: No valid home datum -- refusing
-settle. Run M751 (Set Home).`). Success prints `OK: INDEX_COMPLETE`; any failure *after the
-ODrive boots* prints `ERR: INDEX_HOME_FAILED` (and, if the settle timed out,
+**M752** runs the ODrive encoder index search and verifies `axis0.procedure_result`. A completed
+search references the encoder frame. With a datum, M752 then re-arms closed loop and commands a
+slow trapezoidal move **back to the saved datum** (vel_limit 0.25 turns/s ≈ 15 RPM, 8 s watchdog)
+and prints `OK: INDEX_COMPLETE`. With no datum, which is the case after every board reset, it
+skips the move and prints `WARN: Frame referenced, no datum; settle skipped, run M751 to set the
+zero` and then `OK: FRAME_REFERENCED`. **The search itself physically rotates the chuck.** M752
+never moves or adopts a datum. Any failure *after the ODrive boots* prints
+`ERR: INDEX_HOME_FAILED` (and, if the settle timed out,
 `ERR: INDEX_INCOMPLETE -- datum not reached` immediately before it). If the deferred `boot()`
 itself fails (a dead link is the most likely bench failure), M752 prints only
 `ERR: ODrive boot failed` and emits **no terminal marker at all**.
@@ -256,7 +260,9 @@ the datum, and does not move anything, so it is the correct first command on a c
 them as `CFG:` lines. Like M753 it only
 calls `Spincoater::init()`, and it moves nothing.
 
-The ODrive *probe and boot* sequence is deferred to the first M750/M751/M752. Serial2 itself is
+The ODrive *probe and boot* sequence is deferred to the first M750/M751/M752. It only brings the
+link up (the Vbus probe and the velocity-mode writes, then `OK: READY`): it runs no index search,
+moves nothing and sets no datum (ADR-0026). Serial2 itself is
 opened during Marlin `setup()`, which transmits two ODrive IDLE requests on **every** board
 reset (startup safety disarm), so pin 16 is not idle at power-on.
 
@@ -347,8 +353,8 @@ The current relay modules are active-HIGH (S1 = energize, S0 = de-energize). The
 
 ```gcode
 M753                       ; UART diagnostic: safe first command, does not boot or move
-M752                       ; index search + return to datum: THE CHUCK ROTATES
-M751                       ; set current position as 0° datum (refuses if the rotor is moving)
+M752                       ; index search (+ return to datum, if set): THE CHUCK ROTATES
+M751                       ; set current position as 0° datum (needs the M752 first; refuses if the rotor is moving)
 M750 S3000 D10 A5 C1 H1    ; 3000 RPM, 10 s dwell, 5 s ramp-up, 1 s ramp-down, home after
 ```
 
@@ -368,10 +374,11 @@ the terminal line:
 |---------|---------|---------|
 | M750 | `OK: CYCLE_COMPLETE` | `ERR: CYCLE_COMPLETE_NO_HOME` (H1 home failed), or no terminal line at all on an earlier abort |
 | M751 | `OK: HOME_SET` | `ERR: HOME_SET_FAILED` |
-| M752 | `OK: INDEX_COMPLETE` | `ERR: INDEX_HOME_FAILED` |
+| M752 | `OK: INDEX_COMPLETE`, or `OK: FRAME_REFERENCED` when no datum exists | `ERR: INDEX_HOME_FAILED` |
 
-`WARN:` lines carry every datum-integrity message (datum preserved, datum established,
-"run M751"). Neither UI highlights them, so read them in the console.
+`WARN:` lines carry every datum-integrity message (datum preserved, frame referenced with no
+datum, a first datum adopted by `M750 ... H1`, "run M751"). Both UIs show them in a warning row under the
+spin phase, and the console keeps them.
 
 ### Runtime Tuning (no rebuild needed)
 
@@ -447,7 +454,7 @@ Override with `?transport=serial|ws` or `?ws=ws://host:port`. The Controller als
 9. **M42 hijacks hardware timers on AVR:** stock Marlin's `M42.cpp` always falls through to `hal.set_pwm_duty(pin, pin_status)` on AVR, which maps to `analogWrite()` and takes over the pin's hardware timer compare unit, even for `S0` and `S1`. On pins tied to Timer1 (for example pin 11 = OC1A, used by Marlin's stepper ISR) this causes intermittent pin-fighting where `M42` appears to work once and then stops. The patched `M42.cpp` adds a `pin_status <= 1` early return so digital-only writes always take the plain `digitalWrite` path. For relay pins, prefer GPIO pads with no timer compare unit (pin 42 = PL7 is used for the solenoid valve; pin 4 = OC0B is tolerable only because of the patch).
 10. **Relay module polarity:** the current relay modules are active-HIGH (`M42 Pxx S1` = energize, `M42 Pxx S0` = de-energize). The original Bestep JQC3F-03VDC-C modules were active-LOW (reversed polarity). The web UIs use explicit ON/OFF button pairs with hardcoded S values (ON = `S1`), which match the current active-HIGH modules. The firmware also drives both relays to their OFF level at boot, on `M112` and on a motor-power loss (issue #131), using `UV_LAMP_OFF_LEVEL` / `SOLENOID_VALVE_OFF_LEVEL` in `Configuration_adv.h`, so a module swap must change those levels too.
 11. **`Servo::move()` vs `Servo::write()` in interpolation loops:** `move()` calls `attach + safe_delay(SERVO_DELAY) + detach` on every call. With SERVO_DELAY=2000, that is 2 s per step. For tight ramp loops, use `write()` with a manual `attach(0)` before and `write(final)+safe_delay(250)+detach` after. The M280 T parameter uses this approach. The default lid ramp time in the web UIs is 800 ms.
-12. **M752 and `M750 ... H1` physically rotate the chuck.** After the index search the firmware re-arms closed loop and commands a slow trapezoidal move back to the saved datum, at up to about 15 RPM for up to 8 seconds. Do not run either with the lid open or with anything resting on the chuck.
+12. **M752 and `M750 ... H1` physically rotate the chuck.** After the index search the firmware re-arms closed loop and, when a datum exists, commands a slow trapezoidal move back to it, at up to about 15 RPM for up to 8 seconds. The owner allows the index search and the settle with the lid open, so the chuck alignment can be checked, but the lid must be closed before a spin above about 120 RPM (ADR-0017). Do not run either with anything resting on the chuck.
 13. **`ok` does not mean a spincoater command succeeded.** Every M750/M751/M752 failure path returns normally, so Marlin still emits `ok`. The Program Runner's wait-for-ok continues to the next layer after a failed home. Judge success only by the terminal marker (`OK: CYCLE_COMPLETE` / `OK: INDEX_COMPLETE` / `OK: HOME_SET`).
 14. **Spincoater failure tokens used to render as successes.** Until 2026-09-14 both UIs matched tokens by substring, so `ERR: CYCLE_COMPLETE_NO_HOME` showed a green "Cycle complete" and `ERR: HOME_SET_FAILED` showed "Home datum set". `main` now dispatches `ERR:` / `OK:` by message class (PR #84's commit, merged with #106): any `ERR:` sets the error phase, and the Touch UI toasts it. `STATE:` tokens match by longest key, the failure states (`MEASURE_LINK_LOST`, `DECEL_LINK_LOST`, `DECEL_STALL`) show as errors, and an unmapped state is shown by name. Still unhandled by the spincoater panel: `WARN:` lines (the Run Log journals them while logging is on), and `OK: ABORTED`, so after a Process Sequencer Stop the panel reads "Motor stopped", the same as a normal stop. Read the console.
 15. **The spincoater datum is RAM-only.** `_homePos` is not stored in EEPROM, so it is lost on every board reset, including the DTR reset the browser triggers when it connects and the reset that is the only recovery from `M112`. After any reconnect or E-stop, re-run `M751` before any layer that depends on angular registration.

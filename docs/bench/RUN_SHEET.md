@@ -90,7 +90,9 @@ Read this section before you touch the machine.
 5. Do not judge a spin cycle by the phase indicator of the UI. The phase indicator is not correct.
    Read the marker line.
 6. The word `ok` from Marlin does not mean that the command was a success. Read the marker line.
-7. The success markers are `OK: CYCLE_COMPLETE`, `OK: INDEX_COMPLETE` and `OK: HOME_SET`.
+7. The success markers are `OK: CYCLE_COMPLETE`, `OK: INDEX_COMPLETE` and `OK: HOME_SET`. Since
+   issue #45, `OK: FRAME_REFERENCED` is also a success marker of `M752`: the index search is done,
+   and no datum is set.
 8. The failure markers are `ERR: CYCLE_COMPLETE_NO_HOME`, `ERR: INDEX_HOME_FAILED`,
    `ERR: HOME_SET_FAILED` and `ERR: INDEX_INCOMPLETE`.
 9. Some failures write no marker. If no marker comes, this is also a failure. Record it.
@@ -194,6 +196,7 @@ Do these steps after the wiring inspection. Apply the power.
 |---|---|
 | `STATE:INDEX_SETTLE` | the production firmware (April 2026). This is expected. |
 | `STATE:HOME_SETTLE` | the new stack tip. Tell the owner immediately. |
+| no `STATE:INDEX_SEARCH_BOOT`, and `OK: FRAME_REFERENCED` at the end | the firmware of issue #45 (December 2026) or later. The first `M752` after a reset has no datum, so it writes no `SETTLE` line. Send `M751`, then `M752` again: the second `M752` writes `STATE:HOME_SETTLE`. |
 
 **Step 1.10** — Record the answer. Tell the owner before you start Lane B.
 
@@ -332,7 +335,8 @@ Step 2.6 is not done. It turns the motor and needs a person in the room.
 > **NOTE — the ODrive does not search for the index when it starts**
 > `startup_encoder_index_search` is `False`. Thus the ODrive does not know its absolute position
 > after each power cycle. It knows where the index mark is, but not where the motor is, until
-> something crosses the index mark. The firmware does this search in `boot()`.
+> something crosses the index mark. The firmware does this search only when you send `M752` or
+> `M750 ... H1`. Since issue #45 it does not do it in `boot()`.
 
 > **CAUTION — this configuration is in the ODrive only**
 > These values are in the memory of the ODrive. They are not in the repository. If somebody does a
@@ -504,9 +508,15 @@ Issue #81.
 > This change makes some failures loud that were silent before. You will see failures on
 > operations that looked correct before. This is the intended result. Do not report it as a new fault.
 
+> **NOTE — the firmware of issue #45 or later**
+> After each reset there is no datum. Before Step 7.1, send `M752` (it ends with
+> `OK: FRAME_REFERENCED`), then `M751` (it ends with `OK: HOME_SET`). Without the datum, Step 7.1
+> ends with `ERR: CYCLE_COMPLETE_NO_HOME` and Step 7.2 ends with `OK: FRAME_REFERENCED`.
+
 **Step 7.1** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S1000 D10 A3 C3 H1`. Make sure that it ends with `OK: CYCLE_COMPLETE`.
 
 **Step 7.2** — Send `M752` on a good machine. Make sure that it ends with `OK: INDEX_COMPLETE`.
+If no datum is set, it ends with `OK: FRAME_REFERENCED` (issue #45). That is also correct.
 
 **Step 7.3** — Record the value of `procedure_result` that the firmware writes.
 
@@ -528,6 +538,9 @@ is `ERR: CYCLE_COMPLETE_NO_HOME`. Make sure that the datum does not change.
 
 **Step 7.8** — Remove the power from the machine. Apply the power again. Send `M752`. Make sure
 that a new `WARN:` line comes. The line tells you which type of datum the firmware made.
+With the firmware of issue #45 or later, the firmware makes no datum: the `WARN:` line is
+`Frame referenced, no datum; settle skipped, run M751 to set the zero`, and the last line is
+`OK: FRAME_REFERENCED`.
 
 ---
 
@@ -757,6 +770,67 @@ Raspberry Pi bridge and the Process Sequencer, and #83 rebuilds the same code di
 question for the owner is still open. Whichever method is chosen must be written again on the current
 files. The Process Sequencer does not have this fault — it keeps one command in flight and stops the
 automatic `M114` report while it runs.
+
+---
+
+## Task 16 — Test the boot without an index search (issue #45, ADR-0026)
+
+Added 2026-12-02. Do this task after the firmware of issue #45 is installed. A person must be in the
+room: the index search turns the chuck. Put nothing on the chuck. The lid can stay open for the
+index searches (ADR-0017). Close the lid before each `M750` (`M280 P1 S115`).
+
+Make a mark on the chuck and a mark on the frame next to it before you start.
+
+**Step 16.1** — Reset the board (disconnect and connect the USB). Send `M752`. Make sure that:
+- The lines include `STATE:BOOTING`, `STATE:WAITING_ODRIVE`, `DATA: Vbus=` and `OK: READY`, and
+  there is **no** `STATE:INDEX_SEARCH_BOOT` and **no** `STATE:INDEX_SETTLE_BOOT`.
+- The chuck does not turn before `STATE:HOMING`.
+- There is only **one** `STATE:INDEX_SEARCH_ACTIVE` line.
+- The last two lines are `WARN: Frame referenced, no datum; settle skipped, run M751 to set the zero`
+  and `OK: FRAME_REFERENCED`. There is no `STATE:HOME_SETTLE`.
+- The chuck is stopped when `OK: FRAME_REFERENCED` comes. If it still turns, tell the owner: the
+  10-second coast wait was too short.
+Record the time from the `M752` to the last line.
+
+**Step 16.2** — Reset the board again. Send `M751` first. Make sure that the chuck does not turn and
+that the last two lines are `ERR: Frame not referenced; run M752, then M751` and
+`ERR: HOME_SET_FAILED`.
+
+**Step 16.3** — Send `M752`, then `M751`. Make sure that `M751` ends with `OK: HOME_SET`. Turn the
+chuck by hand a few turns. Send `M752`. Make sure that it writes `STATE:HOME_SETTLE` and ends with
+`OK: INDEX_COMPLETE`, and that the chuck mark stops at the frame mark. Record `HomeSettleErr`.
+
+**Step 16.4** — Reset the board. Close the lid. Send `M750 S1000 D10 A3 C3 H1`. Make sure that:
+- The chuck does not turn before `STATE:CONNECTING`.
+- After `STATE:STOPPED` the lines include
+  `WARN: Frame referenced, no datum; settle skipped, run M751 to set the zero` and
+  `WARN: Index search done, no datum; adopting a first datum at the rotor, run M751 to set your intended zero`.
+- Then `DATA: HomePos=`, `OK: HOME_SET` and `WARN: Fallback home set OK` come. The firmware waits
+  up to 10 seconds for the chuck to stop before it sets the datum. If the chuck still turns after
+  that, `ERR: Refusing to set home, axis moving at <n> RPM` and
+  `ERR: Fallback home failed — manual intervention required` come instead. Record which one, and
+  the time from `STATE:INDEX_SEARCH_ACTIVE` to `DATA: HomePos=`.
+- The last line is `ERR: CYCLE_COMPLETE_NO_HOME`.
+
+**Step 16.5** — Make a failed search: disconnect the index wire of the encoder. Send `M752`. Make
+sure that it ends with `ERR: INDEX_HOME_FAILED` and that the datum does not change. Send `M751`.
+Make sure that it ends with `ERR: Frame not referenced; run M752, then M751` and
+`ERR: HOME_SET_FAILED`. Close the lid. Send `M750 S1000 D10 A3 C3 H1`. Make sure that it writes
+`WARN: Index homing failed — datum PRESERVED at <n> turns (not re-datuming)` and ends with
+`ERR: CYCLE_COMPLETE_NO_HOME`. Connect the index wire again.
+
+**Step 16.6** — Do the T3 check of the mark: `M752`, `M751`, a photo of the mark, close the lid,
+`M750 S1000 D10 A3 C3 H0`, `M752`. Do not reset between these commands. The mark must come back
+within 1.08 deg. Record `HomeSettleErr`.
+
+**Step 16.7** — Remove the power from the machine (the Mega and the ODrive). Apply the power again
+and wait 30 seconds. Close the lid. Send `M750 S1000 D10 A3 C3 H0` before any `M752`. Before issue
+#45, `boot()` turned the chuck past the index mark before the first closed loop. Now nothing does.
+Record which lines come after `STATE:CALIBRATING`:
+- `STATE:CLOSED_LOOP` at once, and the spin runs. This is the expected result.
+- `STATE:FULL_CALIBRATION` first (the motor turns and makes a noise), then `STATE:CLOSED_LOOP`.
+- An `ERR:` line, for example `ERR: Axis will not arm after 2 full calibrations`.
+If it is not the first result, stop and tell the owner.
 
 ---
 

@@ -31,16 +31,35 @@
 // This helper sends just \n after a print().
 #define ODRIVE_NEWLINE() ODRIVE_SERIAL.write('\n')
 
+// Longest wait for the chuck to coast below 0.05 turns/s after an index
+// search that found no datum (docs/adr/0026, #80 step 1, brought forward by
+// #45 for the no-datum path only). PROVISIONAL: the coast-down time after the
+// search has never been measured (#201, gotcha 21); #80 measures it, replaces
+// this value and moves the define to Configuration_adv.h.
+#ifndef SPINCOATER_COAST_TIMEOUT_MS
+  #define SPINCOATER_COAST_TIMEOUT_MS 10000
+#endif
+
 // Module state
 static bool     _initialized = false;
 static bool     _ready       = false;
 static float    _homePos     = 0.0f;   // encoder position (turns) at last home datum
-// True once a real datum has been established (M751, boot, or an adopted
-// fallback). While false, _homePos is just its 0.0f initial value and is not a
-// meaningful reference. Callers use this to decide whether a failed home may
-// re-datum: an existing operator-set datum must never be silently overwritten
-// by whatever position a failed home happened to stop at. Issue #41.
+// True once a real datum has been established: by M751 (doSetHome()), or by
+// M750 H1's fallback doSetHome() after a completed index search found no
+// datum. boot() never sets it (docs/adr/0026, issue #45). While false,
+// _homePos is its 0.0f initial value or a stale leftover and is not a
+// meaningful reference. An existing operator-set datum must never be silently
+// overwritten by whatever position a failed home happened to stop at.
+// Issue #41, docs/adr/0002.
 static bool     _datumSet    = false;
+// True while the encoder frame is index-referenced, so that pos_estimate
+// modulo one turn means a fixed chuck angle (docs/adr/0026 D1). False after a
+// reset: the ODrive does not index-search on power-up. Set only by an index
+// search that completed (procedure_result 0, or unreadable per
+// docs/adr/0003); cleared when doIndexHome() starts, so a search that fails
+// leaves it false. Neither changes _homePos or _datumSet. doSetHome() (M751)
+// is refused while it is false. Issue #45.
+static bool     _frameValid  = false;
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  Strict numeric parsing  (issue #44)
@@ -160,186 +179,22 @@ bool Spincoater::boot() {
     return false;
   }
 
-  // ── Auto encoder index search ──
-  // AMT102 incremental encoder loses position on power cycle.
-  SERIAL_ECHOLNPGM("echo:SPIN STATE:INDEX_SEARCH_BOOT");
-
-  clearErrors();
-  setState(ODRIVE_STATE_IDLE);
-  safe_delay(200);
-
-  setState(ODRIVE_STATE_ENCODER_INDEX_SEARCH);
-
-  // Wait for search to start
-  const millis_t searchStart = millis();
-  bool searching = false;
-  while (millis() - searchStart < 5000) {
-    idle();
-    const int st = getState();
-    if (st == ODRIVE_STATE_ENCODER_INDEX_SEARCH) {
-      searching = true;
-      SERIAL_ECHOLNPGM("echo:SPIN STATE:INDEX_SEARCH_ACTIVE");
-      break;
-    }
-    if (millis() - searchStart > 1000 && st == ODRIVE_STATE_IDLE) {
-      clearErrors();
-      setState(ODRIVE_STATE_ENCODER_INDEX_SEARCH);
-    }
-    safe_delay(50);
-  }
-
-  bool bootHomed = false;
-  if (searching) {
-    bool reachedIdle = false;
-    const millis_t homeWait = millis();
-    while (millis() - homeWait < 30000) {
-      idle();
-      if (getState() == ODRIVE_STATE_IDLE) { reachedIdle = true; break; }
-      safe_delay(100);
-    }
-
-    if (!reachedIdle) {
-      SERIAL_ECHOLNPGM("echo:SPIN ERR: Index search timeout (30s)");
-      forceIdle();
-    }
-    else {
-      // Reaching IDLE proves NOTHING. The axis returns to IDLE after both
-      // success and failure; procedure_result is the only discriminator.
-      // This is the #43 trap. doIndexHome() was hardened against it in
-      // PR #56 and boot() was not.
-      //
-      // Observed 2026-08-13: a floating thermistor input disarmed the axis
-      // mid-search, the axis duly returned to IDLE, and boot() announced
-      // "datum established at the index mark" over a search that never
-      // happened. Issue #69.
-      const int pr = getProcedureResult();
-      if (pr == 0) {
-        bootHomed = true;
-      }
-      else if (pr < 0) {
-        // Unreadable means UNVERIFIED, not failed: an ODrive firmware
-        // lacking the property must not brick a working machine.
-        // docs/adr/0003-unreadable-procedure-result-is-unverified.md
-        SERIAL_ECHOLNPGM("echo:SPIN WARN: procedure_result unreadable -- boot index search UNVERIFIED");
-        bootHomed = true;
-      }
-      else {
-        SERIAL_ECHOPGM("echo:SPIN ERR: Boot index search failed, procedure_result=");
-        SERIAL_ECHOLN(pr);
-        reportFault("boot index search procedure_result != 0");
-        forceIdle();
-      }
-    }
-  } else {
-    SERIAL_ECHOLNPGM("echo:SPIN ERR: Could not start index search");
-  }
-
-  safe_delay(300);  // let encoder settle
-
-  // ── Trapezoidal settle to the nearest index-equivalent position ──
-  bool bootSettled = false;
-  if (bootHomed) {
-    SERIAL_ECHOLNPGM("echo:SPIN STATE:INDEX_SETTLE_BOOT");
-
-    writeRaw("axis0.controller.config.control_mode", 3.0f);  // POSITION
-    writeRaw("axis0.controller.config.input_mode", 5.0f);    // TRAP_TRAJ
-    writeRaw("axis0.trap_traj.config.vel_limit", 0.25f);     // 15 RPM
-    writeRaw("axis0.trap_traj.config.accel_limit", 0.5f);
-    writeRaw("axis0.trap_traj.config.decel_limit", 0.5f);
-    safe_delay(10);
-
-    setState(ODRIVE_STATE_CLOSED_LOOP_CONTROL);
-
-    // Bounded arm poll WITH an else. Previously a single sample 100 ms after
-    // the request and no failure branch, so a refused arm silently skipped
-    // the entire settle and boot() still declared a datum. Same shape as the
-    // bug PR #56 fixed in doIndexHome(). Issue #69.
-    bool armed = false;
-    const millis_t armStart = millis();
-    while (millis() - armStart < 2000) {
-      idle();
-      if (getState() == ODRIVE_STATE_CLOSED_LOOP_CONTROL) { armed = true; break; }
-      safe_delay(50);
-    }
-
-    if (!armed) {
-      SERIAL_ECHOLNPGM("echo:SPIN ERR: Could not arm for boot settle -- no datum established");
-      reportFault("closed-loop arm refused before boot settle");
-      forceIdle();
-    }
-    else {
-      // Target the NEAREST index-equivalent position, not absolute zero.
-      // The index search references position modulo one turn, and
-      // pos_estimate keeps accumulating turns (issue #55). After a spin the
-      // rotor can sit hundreds of turns from zero, so 't 0 0.0' would command
-      // a move of that many turns at vel_limit 0.25 turns/s -- minutes of
-      // crawling, guaranteed to be cut off by the 8 s watchdog below.
-      // With index_offset 0.0 the index marks sit at integer positions, so
-      // the nearest one is simply roundf(current).
-      float p0, v0;
-      float target = 0.0f;
-      if (feedbackStable(p0, v0)) target = roundf(p0);
-
-      while (ODRIVE_SERIAL.available()) ODRIVE_SERIAL.read();
-      ODRIVE_SERIAL.print("t 0 "); ODRIVE_SERIAL.print(target, 4); ODRIVE_NEWLINE();
-      ODRIVE_SERIAL.flush();
-
-      const millis_t settleStart = millis();
-      while (millis() - settleStart < 8000) {
-        idle();
-        float pos, vel;
-        if (feedback(pos, vel)) {
-          if (fabs(pos - target) < 0.003f && fabs(vel) < 0.05f) {
-            bootSettled = true;
-            SERIAL_ECHOPGM("echo:SPIN DATA: BootSettleErr=");
-            SERIAL_ECHO(fabs(pos - target) * 360.0f);
-            SERIAL_ECHOLNPGM(" deg");
-            break;
-          }
-        }
-        safe_delay(50);
-      }
-
-      // The 8 s timeout previously had no else at all: a settle that never
-      // converged fell straight through to "datum established". Issue #69.
-      if (!bootSettled)
-        SERIAL_ECHOLNPGM("echo:SPIN ERR: Boot settle did not converge in 8s -- no datum established");
-    }
-  }
-
-  // Return to IDLE, restore velocity control mode
+  // Link only (docs/adr/0026 D1, issue #45). boot() used to run an index
+  // search and a settle here and then write the datum from wherever the
+  // rotor stopped: a cold M751 turned the chuck to the index mark before it
+  // captured the operator's zero, and a cold M752 searched twice. It now
+  // runs no search and no settle, never moves the chuck, and never writes
+  // _homePos, _datumSet or _frameValid. Only doIndexHome() (M752, M750 H1)
+  // references the frame.
+  //
+  // Leave the axis IDLE in velocity mode. M750 never sets the input mode,
+  // and its "v" command sets only the control mode, so the VEL_RAMP write
+  // here is what makes the spin ramp.
   setState(ODRIVE_STATE_IDLE);
   safe_delay(100);
   writeRaw("axis0.controller.config.control_mode", 2.0f);  // VELOCITY
   writeRaw("axis0.controller.config.input_mode", 2.0f);    // VEL_RAMP
   safe_delay(10);
-
-  // Read initial position
-  float initPos, initVel;
-  // Stable read — this writes the datum. Issue #44.
-  if (feedbackStable(initPos, initVel)) {
-    _homePos = initPos;
-    // A datum is meaningful only if the index search completed AND the rotor
-    // actually reached the index mark. Either alone is not enough: without
-    // the search the AMT102 frame is anchored to wherever the rotor sat at
-    // ODrive power-up (#41), and without the settle the rotor is parked at
-    // an arbitrary angle no matter how good the reference is (#69).
-    _datumSet = bootHomed && bootSettled;
-    SERIAL_ECHOPGM("echo:SPIN DATA: InitialPos=");
-    SERIAL_ECHOLN(initPos);
-    if (_datumSet)
-      SERIAL_ECHOLNPGM("echo:SPIN WARN: datum established at the index mark on boot -- re-run M751 if layer registration matters");
-    else if (bootHomed)
-      SERIAL_ECHOLNPGM("echo:SPIN WARN: boot settle did not reach the index mark -- no valid datum, run M751 before relying on angles");
-    else
-      SERIAL_ECHOLNPGM("echo:SPIN WARN: boot index search did not complete -- no valid datum, run M751 before relying on angles");
-  }
-  else {
-    // Never leave a stale datum behind a failed read, and never let OK: READY
-    // be the only thing the operator sees when no datum was captured.
-    _datumSet = false;
-    SERIAL_ECHOLNPGM("echo:SPIN WARN: could not read a consistent initial position -- no datum, run M751 before relying on angles");
-  }
 
   SERIAL_ECHOLNPGM("echo:SPIN OK: READY");
   _ready = true;
@@ -616,11 +471,18 @@ bool Spincoater::ensureClosedLoop() {
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  Encoder index search with trapezoidal settle
-//  Does NOT reset home datum (_homePos)
+//  References the frame (_frameValid); never sets or clears the datum.
+//  It only drops whole turns from _homePos, which keeps its angle.
 // ═══════════════════════════════════════════════════════════════════════════
 
-bool Spincoater::doIndexHome() {
+Spincoater::IndexHomeResult Spincoater::doIndexHome() {
   init();  // ensure serial is up
+
+  // Fail closed (docs/adr/0026 D1): from here until the search is confirmed
+  // complete the frame is not trusted. Any exit before that point leaves it
+  // invalid, so M751 is refused until a search completes. A failed search
+  // may be an encoder fault or an ODrive reset that pin 43 did not see.
+  _frameValid = false;
 
   SERIAL_ECHOLNPGM("echo:SPIN STATE:HOMING");
 
@@ -630,7 +492,7 @@ bool Spincoater::doIndexHome() {
     idle();
     if (millis() - t0 > 5000) {
       SERIAL_ECHOLNPGM("echo:SPIN ERR: ODrive not responding");
-      return false;
+      return IndexHomeResult::Failed;
     }
     safe_delay(100);
   }
@@ -640,7 +502,7 @@ bool Spincoater::doIndexHome() {
     SERIAL_ECHOLNPGM("echo:SPIN STATE:ENTERING_IDLE");
     if (!forceIdle(3000)) {
       SERIAL_ECHOLNPGM("echo:SPIN ERR: Could not enter IDLE before index search");
-      return false;
+      return IndexHomeResult::Failed;
     }
     safe_delay(200);
   }
@@ -682,7 +544,7 @@ bool Spincoater::doIndexHome() {
     SERIAL_ECHOLN(getState());
     if (!faultReported) reportFault("index search never entered state 6");
     forceIdle();
-    return false;
+    return IndexHomeResult::Failed;
   }
 
   // Wait for completion. The axis returns to IDLE after BOTH a successful and
@@ -697,7 +559,7 @@ bool Spincoater::doIndexHome() {
       // The axis is STILL executing the search. Stop it before returning, or
       // the caller's fallback will take a datum from a rotating axis. #41.
       forceIdle();
-      return false;
+      return IndexHomeResult::Failed;
     }
     safe_delay(100);
   }
@@ -710,13 +572,48 @@ bool Spincoater::doIndexHome() {
       SERIAL_ECHOLN(pr);
       reportFault("index search procedure_result != 0");
       forceIdle();
-      return false;
+      return IndexHomeResult::Failed;
     }
     if (pr < 0)                      // unreadable → unverified, NOT failed
       SERIAL_ECHOLNPGM("echo:SPIN WARN: Could not read axis0.procedure_result -- index result unverified");
   }
 
+  // The search completed (or is unverified, docs/adr/0003): the frame is
+  // index-referenced. Nothing below clears it again, because whatever fails
+  // from here on fails after the reference was taken. Issue #45.
+  _frameValid = true;
+
   safe_delay(300);  // encoder settle
+
+  // No datum: the frame is referenced and there is nothing to settle to.
+  // Skip the settle and say so; never invent a datum from wherever the rotor
+  // sits (issue #41, docs/adr/0002 rule 1). M752 ends with
+  // OK: FRAME_REFERENCED, and M750 H1 adopts a first datum through
+  // doSetHome(). This replaced "ERR: No valid home datum -- refusing settle",
+  // which failed every cold M752 (docs/adr/0026 D2).
+  if (!isDatumValid()) {
+    SERIAL_ECHOLNPGM("echo:SPIN WARN: Frame referenced, no datum; settle skipped, run M751 to set the zero");
+
+    // The axis is IDLE after the search, so the chuck freewheels. With a
+    // datum the closed-loop settle below brakes it; here nothing does. Wait
+    // for it to coast below 0.05 turns/s (docs/adr/0002 rule 2), so that
+    // M750 H1's fallback doSetHome() meets a stopped chuck and M752 does not
+    // report success while it still turns. A failed read counts as "not yet
+    // stopped". On a timeout carry on: doSetHome() refuses a moving axis
+    // with its own ERR:, and M752 then ends OK: FRAME_REFERENCED with the
+    // chuck still turning. safe_delay()/idle() keep M112 dispatching.
+    // docs/adr/0026 #80 step 1, brought forward for this path by #45.
+    const millis_t coastStart = millis();
+    while (millis() - coastStart < SPINCOATER_COAST_TIMEOUT_MS) {
+      idle();
+      float coastPos, coastVel;
+      if (feedback(coastPos, coastVel) && fabs(coastVel) < 0.05f) break;
+      safe_delay(50);
+    }
+    // The search loop above already confirmed IDLE. A forceIdle() here could
+    // only add an ERR: line ahead of the OK: FRAME_REFERENCED success marker.
+    return IndexHomeResult::ReferencedNoDatum;
+  }
 
   // Bring the datum into the current encoder frame before settling to it.
   {
@@ -726,16 +623,7 @@ bool Spincoater::doIndexHome() {
     if (!feedbackStable(guard_pos, guard_vel)) {
       SERIAL_ECHOLNPGM("echo:SPIN ERR: No stable position read before settle -- refusing to move");
       forceIdle();
-      return false;
-    }
-
-    // Settling to a datum that does not exist would invent one from wherever
-    // the rotor happens to be sitting -- precisely the destructive behaviour
-    // issue #41 removed. Refuse instead.
-    if (!isDatumValid()) {
-      SERIAL_ECHOLNPGM("echo:SPIN ERR: No valid home datum -- refusing settle. Run M751 (Set Home).");
-      forceIdle();
-      return false;
+      return IndexHomeResult::Failed;
     }
 
     // The index search references position MODULO ONE TURN. It corrects the
@@ -804,7 +692,7 @@ bool Spincoater::doIndexHome() {
     SERIAL_ECHOLNPGM("echo:SPIN ERR: Could not enter closed loop -- return to datum skipped");
     reportFault("closed-loop arm refused before settle");
     idleAndRestoreVelocityMode();
-    return false;
+    return IndexHomeResult::Failed;
   }
 
   bool homed = true;   // gates OK: INDEX_COMPLETE and the return value
@@ -836,48 +724,27 @@ bool Spincoater::doIndexHome() {
     SERIAL_ECHOLNPGM("echo:SPIN DATA: HomeSettle timeout (8s)");
     homed = false;   // the axis did not reach the datum — say so
 
-    // An EXISTING datum is never moved by a failed settle. The original
-    // VanVersion fallback adopted the stop position unconditionally, which
-    // silently re-zeroed the machine on whatever angle the rotor happened to
-    // reach — destroying layer-to-layer registration on the most common
-    // failure path. A datum is only ESTABLISHED here when none exists yet, so
-    // the machine still ends up with a usable reference from a cold start.
-    // Refuses a MOVING axis either way: a datum captured mid-rotation is
-    // meaningless. Issue #41.
-    // Stable read: this branch either writes the datum or reports the miss a
-    // bench operator will use to diagnose the settle, so a single corrupted
-    // line must not decide either. Issue #44.
+    // The datum is never moved by a failed settle. The original VanVersion
+    // fallback adopted the stop position unconditionally, which silently
+    // re-zeroed the machine on whatever angle the rotor happened to reach,
+    // destroying layer-to-layer registration on the most common failure
+    // path (issue #41). A datum always exists here (the no-datum case
+    // returned before the settle), so this branch only reports the miss.
+    // Stable read: a bench operator will use the reported offset to
+    // diagnose the settle, so a single corrupted line must not decide it.
+    // Issue #44.
     float fallback_pos, fallback_vel;
-    const bool haveStable = feedbackStable(fallback_pos, fallback_vel);
-
-    if (_datumSet) {
-      if (haveStable) {
-        float off = fmod((fallback_pos - _homePos) * 360.0f, 360.0f);
-        if (off < 0) off += 360.0f;
-        SERIAL_ECHOPGM("echo:SPIN WARN: Settle failed — datum PRESERVED at ");
-        SERIAL_ECHO(_homePos);
-        SERIAL_ECHOPGM(" turns; rotor stopped ");
-        SERIAL_ECHO(off);
-        SERIAL_ECHOLNPGM(" deg away");
-      }
-      else {
-        SERIAL_ECHOLNPGM("echo:SPIN WARN: Settle failed — datum PRESERVED (rotor position unreadable)");
-      }
-    }
-    else if (!haveStable) {
-      SERIAL_ECHOLNPGM("echo:SPIN ERR: Could not read ODrive position after settle failure");
-    }
-    else if (fabs(fallback_vel) > 0.05f) {
-      SERIAL_ECHOPGM("echo:SPIN ERR: Refusing to establish datum, axis still moving at ");
-      SERIAL_ECHO(fallback_vel * 60.0f);
-      SERIAL_ECHOLNPGM(" RPM");
+    if (feedbackStable(fallback_pos, fallback_vel)) {
+      float off = fmod((fallback_pos - _homePos) * 360.0f, 360.0f);
+      if (off < 0) off += 360.0f;
+      SERIAL_ECHOPGM("echo:SPIN WARN: Settle failed — datum PRESERVED at ");
+      SERIAL_ECHO(_homePos);
+      SERIAL_ECHOPGM(" turns; rotor stopped ");
+      SERIAL_ECHO(off);
+      SERIAL_ECHOLNPGM(" deg away");
     }
     else {
-      _homePos = fallback_pos;
-      _datumSet = true;
-      SERIAL_ECHOPGM("echo:SPIN WARN: Settle failed and no datum existed — establishing one at pos=");
-      SERIAL_ECHOLN(fallback_pos);
-      SERIAL_ECHOLNPGM("echo:SPIN WARN: run M751 to set your intended zero");
+      SERIAL_ECHOLNPGM("echo:SPIN WARN: Settle failed — datum PRESERVED (rotor position unreadable)");
     }
   }
 
@@ -899,7 +766,7 @@ bool Spincoater::doIndexHome() {
 
   if (homed) SERIAL_ECHOLNPGM("echo:SPIN OK: INDEX_COMPLETE");
   else       SERIAL_ECHOLNPGM("echo:SPIN ERR: INDEX_INCOMPLETE -- datum not reached");
-  return homed;
+  return homed ? IndexHomeResult::Settled : IndexHomeResult::Failed;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -908,6 +775,15 @@ bool Spincoater::doIndexHome() {
 
 bool Spincoater::doSetHome() {
   init();
+
+  // A datum is an angle in the index-referenced frame. Before a completed
+  // index search the frame is anchored to wherever the rotor sat at ODrive
+  // power-up, so a datum taken there means nothing after the next search.
+  // Refuse; M751() then prints ERR: HOME_SET_FAILED. docs/adr/0026 D1, #45.
+  if (!_frameValid) {
+    SERIAL_ECHOLNPGM("echo:SPIN ERR: Frame not referenced; run M752, then M751");
+    return false;
+  }
 
   // Setting the datum is the single most consequential read in the subsystem:
   // one bad value silently redefines zero for every layer that follows. Use a
@@ -921,8 +797,8 @@ bool Spincoater::doSetHome() {
   }
 
   // Refuse to datum a moving axis. M750's H1 fallback calls this right
-  // after a failed index home, where the rotor may still be turning — a
-  // datum captured mid-rotation is meaningless. Issue #41.
+  // after an index search, where the rotor may still be coasting; a datum
+  // captured mid-rotation is meaningless. Issue #41.
   if (fabs(vel) > 0.05f) {
     SERIAL_ECHOPGM("echo:SPIN ERR: Refusing to set home, axis moving at ");
     SERIAL_ECHO(vel * 60.0f);
