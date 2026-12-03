@@ -1,5 +1,5 @@
 Head and dispense interface (issue 274): checks
-Source tags: MEAS measured, CAD model or generator, PHOTO photo estimate, UNMEAS placeholder, DERIV derived
+Source tags: MEAS measured, CAD model or generator, PHOTO photo estimate, UNMEAS placeholder, DERIV derived, LIST vendor listing
 
 Inputs
   HeadTopAtZ0        508.00           MEAS   owner 2026-11-16: Gripper-A's C-collar on the Z extrusion, 20.0 in above the table at Z0; Gripper-B's top is assumed in the same place
@@ -55,7 +55,7 @@ Inputs
   BChainU            198.00           UNMEAS near face of the chain's loop along u: placeholder, just past the B post
   BChainTopAboveTip  200.00           UNMEAS the chain's moving end above the tip end, on the carriage; placeholder
   StripX0            350.00           UNMEAS machine X of the strip's left edge, owner's belief 2026-11-19; #275 publishes this constant: import it from there once it lands
-  YZeroAtBack        True             UNMEAS Y_MIN at the head's rearmost reach (True) or its front one
+  YZeroAtBack        True             MEAS   owner 2026-12-03: seen from the operator's front, Y_MIN is at the machine's rear (X_MIN at its left), so Y_MIN is the head's rearmost reach
   MemberY            (-20.0, 0.0)     UNMEAS front middle member in the stowage frame: a 2020 just in front of the inner front wall
   MemberZ            (335.0, 355.0)   CAD    ADR-0015: front middle member z 335 to 355
   TransitPlane       360.00           CAD    issue 275: one transit plane, ring face 360.0, for every storage move
@@ -119,6 +119,43 @@ Gripper-B at the prep tower picks, ring seated (head top 421.44, ring face 308.0
   ok    T2 slide -10: balls tier 3.96 over the tower seat top 302.57
   ok    front middle member: widest tier at the front-most reach clears its plan by 5.99 (member y -20..0 in the stowage frame, UNMEAS)
   box lift-out (ADR-0015): an armed tower would reach 346.0 against the member's underside 335, so the towers come off the lid first (as build_mask_stowage.py reports)
+
+Head sensor zone and camera (issue 295; heights above the pad bottom P, designer-frame azimuths). Hard checks although LensH, BoardT and the LED are UNMEAS: a part that leaves the zone with the assumed sizes fails
+  SensorR        87.70              DERIV  the checked body tier's radius (section 3)
+  SensorAboveP   28.80              DERIV  F + 25, F the seated ring underside = P + 3.8; storage lead: the lowest storage pick has P = 302.14, so the zone stays above about h 330.9, and nothing in storage stands there inside r 89.7
+  AxisR          74.00              DERIV  head lead's fit to the Gripper-B v33 assembly model: optical axis radius
+  AxisAz         338.00             DERIV  designer-frame azimuth, the middle of the free sector 318..358 (owner 2026-12-03, #295)
+  FreeSector     (318.0, 358.0)     DERIV  free sector at r 75 in the designer's frame, clear of the legs (52..68, 172..188, 292..308), racks (18..22, 198..202), body bar ends (16..22, 196..202) and the label ear
+  LabelEarAz     270.00             DERIV  the held mask's label ear, toward machine -Y (#240)
+  LensFront      32.00              DERIV  lens front above P (F + 28.2)
+  OpticalCentre  35.00              DERIV  optical centre above P (head lead)
+  LensW          14.00              LIST   M12 lens barrel, 14 x 14 bounding square
+  LensH          25.00              UNMEAS board to lens front, 20 to 25 (12 mm M12 lens, not chosen): the upper end
+  BoardRad       24.00              LIST   Arducam B0262 board, 24 along the radius (B0452 discontinued, #295 2026-12-03)
+  BoardTan       25.00              LIST   the same board, 25 across the radius
+  BoardT         10.00              UNMEAS board thickness with its parts, about 10: ASSUMED until the mount drawing is in hand
+  BridgeR        74.30              DERIV  Arducam B0278 CSI-to-USB bridge on edge above the sensor board: centre radius
+  BridgeBottom   68.80              DERIV  bridge bottom above P (F + 65)
+  BridgeSize     (16.0, 38.0, 38.0) LIST   B0278 38 x 38 x 16: 16 along the radius, 38 across it, 38 tall
+  LedSize        (10.0, 10.0, 5.0)  UNMEAS amber LED (about 590 nm) on its holder: ASSUMED
+  LedR           74.00              UNMEAS LED centre radius: beside the lens, ASSUMED
+  LedTan         -13.00             UNMEAS LED centre across the radius, toward the lower azimuth: 7 (lens half width) + 1 + 5
+  ok    CamLens   r 81.30 (margin 6.40 to r 87.7), P+32.0..P+57.0 (floor P+28.8)
+  ok    CamLens   azimuth 332.0..344.0 inside the free sector 318..358
+  ok    CamBoard  r 86.90 (margin 0.80 to r 87.7), P+57.0..P+67.0 (floor P+28.8)
+  ok    CamBoard  azimuth 326.6..349.4 inside the free sector 318..358
+  ok    CamBridge r 84.46 (margin 3.24 to r 87.7), P+68.8..P+106.8 (floor P+28.8)
+  ok    CamBridge azimuth 322.0..354.0 inside the free sector 318..358
+  ok    CamLed    r 81.02 (margin 6.68 to r 87.7), P+32.0..P+37.0 (floor P+28.8)
+  ok    CamLed    azimuth 323.4..332.2 inside the free sector 318..358
+  ok    CamLens and CamBoard do not overlap (common volume 0.000)
+  ok    CamLens and CamBridge do not overlap (common volume 0.000)
+  ok    CamLens and CamLed do not overlap (common volume 0.000)
+  ok    CamBoard and CamBridge do not overlap (common volume 0.000)
+  ok    CamBoard and CamLed do not overlap (common volume 0.000)
+  ok    CamBridge and CamLed do not overlap (common volume 0.000)
+  optical axis: designer (68.61, -27.72), machine X -68.61 Y -27.72 from the head axis; 68 deg from the label ear; lens front P+32.0, optical centre P+35.0
+  WARN  camera parts outside the gate's checked envelope (the zone table does not cover them; growing Gripper-B's gate envelope over the sensor zone changes the zone table and both UIs: #341): CamBridge (r 84.5 at P+68.8..P+106.8)
 
 Z soft limits (native Z, down)
   Gripper-A: Z_MAX_POS = 186 (MEAS: fingers bottom out in the spin coater); unchanged
@@ -328,6 +365,6 @@ Today's Gripper-A poses against the Gripper-A zones (planned layout, placeholder
 Not covered by the gate: G28 travel (today Y homes before B), G2/G3 (ARC_SUPPORT off since #285, owner 2026-12-02),
   servo moves (M280), the spin coater (M750 to M752), and stacks the head picks from (the pick program's job)
 
-Keep-out table (issue 285): 33 Gripper-A zones, 72 Gripper-B zones, 84 test vectors; 26 inputs not measured
+Keep-out table (issue 285): 33 Gripper-A zones, 72 Gripper-B zones, 84 test vectors; 25 inputs not measured
 
-0 check(s) failed, 8 warning(s)
+0 check(s) failed, 9 warning(s)

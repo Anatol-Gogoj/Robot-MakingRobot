@@ -2,7 +2,7 @@
 
 Issue #274. This file is the contract between the gantry head (Gripper-A, Gripper-B), the fixed syringe block (B column, C plunger, tip cap) and everything that moves near them. Builders of #222 (Z limit), #243 (tip cap servo and UI), #7 (Y2 endstop), #4 (C endstops) and the keep-out gate read it. Changes to it go through the gantry head and dispense lead.
 
-`tools/build_head_interface.py` is the source of every number below. It writes `CAD/16_head_interface/`: the two envelopes as STEP files (`16-01_Envelope_GripperA_v01_ref.step`, `16-02_Envelope_GripperB_v01_ref.step`), an assembly STEP, an FCStd file and `16-00_Head_interface_v01_checks.txt`, which holds the inputs, the full zone tables and the gate test vectors. If this file and the generator disagree, the generator wins; regenerate and fix this file.
+`tools/build_head_interface.py` is the source of every number below. It writes `CAD/16_head_interface/`: the two envelopes as STEP files (`16-01_Envelope_GripperA_v01_ref.step`, `16-02_Envelope_GripperB_v01_ref.step`), an assembly STEP, the head camera (`16-03_Head_camera_v01_ref.step`, section 13), an FCStd file and `16-00_Head_interface_v01_checks.txt`, which holds the inputs, the full zone tables and the gate test vectors. If this file and the generator disagree, the generator wins; regenerate and fix this file.
 
 Owner decisions this interface follows (2026-11-28, issue #274):
 - The syringe block is fixed to the frame over the spin coater chuck. Only B and C move.
@@ -21,6 +21,7 @@ Every number carries one of these tags:
 | PHOTO | Photo estimate: the 2026-11-20 flip study (`dims.md`, kept local) or the machine values in `build_tip_cap.py`. |
 | UNMEAS | Not measured. A placeholder lets the geometry build, and the checks that depend on it only warn. |
 | DERIV | Derived from the others. The arithmetic is shown. |
+| LIST | Taken from a vendor listing or data sheet (the head camera's parts, section 13). |
 
 ## 2. Frames
 
@@ -32,9 +33,10 @@ Every number carries one of these tags:
   - The head top stands at `HeadTopAtZ0` = 508.0 at Z0. MEAS: the owner, 2026-11-16, measured 20.0 in to Gripper-A's C-collar on the Z extrusion.
   - At position Z the head top is at 508.0 - Z, and everything on the head moves with it.
   - Gripper-B's top is assumed to sit in the same place. UNMEAS.
-- **Head frame** (the envelope STEPs): the head axis is on z, and z = 0 at the head top. Parts below the head top have negative z.
+- **Head frame** (the envelope STEPs and the head camera STEP): the head axis is on z, and z = 0 at the head top. Parts below the head top have negative z. x and y are the Gripper-B designer's: +x is machine -X and +y is machine +Y (section 13). Only the camera STEP depends on them; the envelopes are axisymmetric.
 - **Stowage frame** (`build_mask_stowage.py`): x runs from the strip's left edge, and machine +X points right. y runs from the inner front wall toward the back. z = h.
-  - The storage interface (#275) owns the transform to machine coordinates, through its named strip-left-edge constant. Until that lands, the generator uses two local placeholders, `StripX0` = 350 and `YZeroAtBack` (both UNMEAS). Both go away when the generator imports #275's constant.
+  - The storage interface (#275) owns the transform to machine coordinates, through its named strip-left-edge constant. Until that lands, the generator uses the local placeholder `StripX0` = 350 (UNMEAS) and `YZeroAtBack` True. `StripX0` goes away when the generator imports #275's constant.
+  - `YZeroAtBack` is MEAS since 2026-12-03: the owner found, seen from the operator's front, Y_MIN at the machine's rear and X_MIN at its left. So machine +Y runs toward the front.
 - **Tip frame** (`build_tip_cap.py`, `dims.md`): the origin is the syringe tip end at B0.
   - u runs along the dispenser shelf toward the B post.
   - v runs across the shelf, along machine X.
@@ -43,7 +45,7 @@ Every number carries one of these tags:
 
 ## 3. Head envelopes, radius by height
 
-Each envelope is a stack of tiers. A tier is a cylinder about the head axis. Each is axisymmetric, because the head's rotation about Z relative to the machine is not confirmed (the designer's +x against machine +X).
+Each envelope is a stack of tiers. A tier is a cylinder about the head axis. Each is axisymmetric. The owner confirmed on 2026-12-03 that the designer's +x is machine -X (section 13); narrowing a tier to its sectors is not done yet.
 
 ### Gripper-B (the size the owner will build)
 
@@ -78,7 +80,7 @@ Source: Gripper-B envelope measured from the designer's assembly model (2026-11-
 | 53.8 to 67.2 | 86.9 | body (fixed to the head) |
 | 67.2 to 117.2 | 60.0 | carriages, tubes, servo jig; top at the head top |
 
-The checked envelope covers this profile at every height, in both ring states (checked). It is wider where it is conservative: it applies each solid's largest radius over that solid's whole height, so the body's r 86.9 (plus 0.8 for extended racks) starts at pad + 25.7, and it has no gap at pad + 27.8 to 28.8. The legs tier is checked as a full ring of r 74.2, because the designer's +x against machine +X is not confirmed.
+The checked envelope covers this profile at every height, in both ring states (checked). It is wider where it is conservative: it applies each solid's largest radius over that solid's whole height, so the body's r 86.9 (plus 0.8 for extended racks) starts at pad + 25.7, and it has no gap at pad + 27.8 to 28.8. The legs tier is checked as a full ring of r 74.2.
 
 **Leg sectors (informative only, not used in any check):** three legs at 60, 180 and 300 deg in the designer's frame, each about +-8 deg wide, reach r 74.18. Elsewhere at that height the ring reaches r 65.27.
 
@@ -376,7 +378,7 @@ No anchor point is set here. The existing chains' fixed and moving end positions
 - Motor cables (X, Y1, Y2, Z, B, C) leave by grommet UR on the upper right wall.
 - Field cables leave by a new upper-back grommet, UB: every endstop (C_MIN, C_MAX and Y2_MIN included), the gripper and Gripper-B servos, the tip cap P2 servo, the barrel temperature probe and the electrode probe.
 - The Y chain's fixed end and the fixed run to the syringe block both start from the box's right or back wall.
-- The exact grommet positions are pending in #277, after #276.
+- The grommet positions are in ADR-0031 (#277) and `tools/draw_wiring.py` `CableEntries`; `tools/stowage_interface.py` `CableEntries` copies UL, ULM and UR from there.
 
 **X chain (beam to carriage)** carries the head's cables only. Cable ODs are assumed, not measured:
 
@@ -387,6 +389,10 @@ No anchor point is set here. The existing chains' fixed and moving end positions
 | Gripper-B servos, 3 x 4.5 (the count is the Gripper-B designer's) | 13.5 |
 | Electrode probe, if #238 puts it on the head | 4 |
 | Laid flat | 28.5 |
+| Head camera USB 2.0 (section 13), to grommet UB | not chosen |
+| Thickness probe fiber (#235), continuous flex at a bend radius of 75 | not chosen |
+
+The camera USB and the probe fiber add their ODs to the laid-flat width once they are chosen. USB 2.0 allows 5 m in all; the route from the head through the X and Y chains to UB is about 4 m (estimate, not measured). Past 5 m it needs an active cable or a powered hub in the box (control box lead).
 
 - Inner width at least 1.15 x 28.5 = 32.8, plus a divider: about 40.
 - With 20 % spare: 1.15 x 1.2 x 28.5 = 39.3, plus a divider: about 48.
@@ -412,7 +418,7 @@ No anchor point is set here. The existing chains' fixed and moving end positions
 
 ## 11. Checks the generator runs
 
-`16-00_Head_interface_v01_checks.txt` gives the full list. On this commit: 0 failures and 8 warnings, each warning an UNMEAS input or a finding above. The checks:
+`16-00_Head_interface_v01_checks.txt` gives the full list. On this commit: 0 failures and 9 warnings, each warning an UNMEAS input or a finding above. The checks:
 - The Gripper-B envelope covers issue #274's radii, and its tiers are contiguous.
 - Gripper-B at both prep tower picks, at slides of 0 and +-10, in each ring state at its own pose, stays clear of the lid's screw heads (19.0 above them) and of the tower seats (the ball pairs, the lowest part on the ring, 4.0 above the seat top). The pad is compared with the seat with no margin; see section 3.
 - Gripper-B at the front-most reach clears the front middle member by 6.0 in plan. The member's y is UNMEAS.
@@ -431,8 +437,9 @@ No anchor point is set here. The existing chains' fixed and moving end positions
   - the not-homed rule, and a move of only A or C, which skips the gate.
 - Today's Gripper-A poses are listed against the Gripper-A zones (section 6). Three are inside, as warnings.
 - Every storage pose of #275, its vertical approach and every straight transit on the 360.0 plane pass the gate, with the ring seated and raised (86 cases). The pad clears the 350.0 storage ceiling at the transit plane in both ring states. The floor zone at T1 lets a descent reach 1 below the work face and refuses 3 below.
+- The head camera (section 13): each part inside r 87.7 and above P + 28.8, inside the free sector 318 to 358 deg, and apart from the others. A warning names each part outside the gate's checked envelope: today the bridge (#341).
 - None of the new refusal lines contains an existing UI token.
-- It writes the keep-out table where the firmware and the UIs read it (section 7) and reports the counts: on this commit 33 Gripper-A zones, 72 Gripper-B zones, 84 test vectors and 26 inputs not measured.
+- It writes the keep-out table where the firmware and the UIs read it (section 7) and reports the counts: on this commit 33 Gripper-A zones, 72 Gripper-B zones, 84 test vectors and 25 inputs not measured.
 
 ## 12. Measurements for the owner, in the order they unblock work
 
@@ -441,10 +448,79 @@ No anchor point is set here. The existing chains' fixed and moving end positions
 3. **What moves with Z above the head top, and the syringe block's lowest point at B0** (the tip end and the cap), both above the table. This decides whether the head can pass under the block at all (section 6) and sets the mast tier. It also settles a contradiction: the photo chain for the syringe block (tip 281 above the chuck at B0, X beam 70 below the tip) cannot be squared with the owner's head heights (it would make Gripper-A 25 mm tall or less, section 6).
 4. **The tip end's height above the chuck at B0, or B at tip contact** (jog B down with a card on the chuck and read B, `dims.md` item 11). This sets the B soft limit (section 5): `J_MAX_POS` is 295 today, against a photo dose B of 271 +-56.
 5. **Which basin and chuck will be fitted, the chuck's diameter, the rim's height above the chuck top, and the lid's hinge and open sweep.** These set the bowl and chuck zones and add the lid as an obstacle. At a press, Gripper-B's body (r 87.7) sits 25.7 above the chuck, below a rim 52 above it, so the body fits inside a rim of inner radius 87.7 + 2.0 = 89.7 or more. The planned basin (r 121) passes; today's bowl (r 95, PHOTO +-12.5) may not.
-6. **Machine X of the strip's left edge (#275's constant), the head's X reach over the strip, and which end of Y is Y_MIN.** These place the box, the member and the storage poses in machine coordinates.
+6. **Machine X of the strip's left edge (#275's constant) and the head's X reach over the strip.** Y_MIN is at the rear (owner, 2026-12-03). These place the box, the member and the storage poses in machine coordinates.
 7. **Gripper-A as one STEP:** export `gripper assembly.SLDASM` with the fingers open. This replaces the placeholder radius 65.
-8. **Gripper-B's ring state at a pick (seated or raised 2.1) and its rotation against machine +X** (ask the Gripper-B designer). These settle the pick heights (section 3) and the floor overtravel (section 6), and could narrow the legs tier to its sectors.
+8. **Gripper-B's ring state at a pick (seated or raised 2.1)** (ask the Gripper-B designer). It settles the pick heights (section 3) and the floor overtravel (section 6). The head's rotation is known: the designer's +x is machine -X (owner, 2026-12-03, section 13), which could narrow the legs tier to its sectors.
 9. **Front middle member's y position.**
 10. **Tip cap servo:** the real travel between S5 and S175, and the stall current at 5.4 V.
 11. **Cable chains:** each existing chain's fixed and moving end positions, its inner width, height and bend radius, and the gantry member positions at both ends. Also whether the Y motors and the Y2 switch ride the beam, and the real ODs of the cables in section 10.
 12. **The syringe block's cable entry point** in machine coordinates, where the fixed run from the box meets the block's moving loop.
+
+## 13. Head sensor zone
+
+Issue #295. The owner put the head camera (#240, #339) and the thickness probe (#235) on the gantry head (2026-11-28). This section is the zone they may use and the camera chosen for it. P is Gripper-B's pad bottom. F is the ring underside with the ring seated, F = P + 3.8 (section 3).
+
+### The rule
+
+- Sensors, their brackets and their cable exits stay inside r 87.7 about the head axis and above P + 28.8 (= F + 25).
+- They are fixed to the head through our adapter on the Z carriage, so they move with P. Nothing of them rides on the ring.
+- The storage lead's check: the lowest pad bottom at any storage pick is P = 302.14 (the prep towers, section 6). So the zone never goes below about h 330.9, and nothing in storage stands there inside r 89.7 (87.7 plus the 2.0 margin). The storage clearances therefore do not change.
+- **Not covered by the gate yet.** The checked envelope is r 87.7 only from P + 25.7 to P + 67.2 (the body tier). Above P + 67.2 the gate's tier is the carriages, r 60.1. A sensor part above P + 67.2 and outside r 60.1 (the camera's bridge board below) is outside the zone table. The generator reports it as a warning. Growing Gripper-B's gate envelope over the sensor zone changes the zone table, the firmware header and both UI pages; #341 does it (it needs the UI page slot, and the gate is off today).
+
+### Gripper-B's real profile
+
+The head lead's re-measurement of the Gripper-B v33 assembly model (2026-12-02): the largest radius at each height, by azimuth in the designer's frame. Its radii are slightly smaller than section 3's per-solid figures (for example the ring r 57.8 against 65.27; an earlier 65.3 did not reproduce), and section 3's tiers stay as they are. A sensor may use what the real head leaves free inside r 87.7.
+
+| Band | Largest radius |
+| --- | --- |
+| Below F | The pad, r 40. A held mask reaches r 66.5, and its label ear reaches r 72.7 toward machine -Y |
+| F to F + 25 | The legs, r 74.1 at 52 to 68, 172 to 188 and 292 to 308 deg; the ring, r 57.8, elsewhere |
+| F + 25 to F + 50 | The racks, r 83.5 at 18 to 22 and 198 to 202 deg; the legs, r 74.1 |
+| F + 50 to F + 63.4 | The body. It is lobed, not a disc: the bar ends reach r 86.6 at 16 to 22 and 196 to 202 deg, r 75 at the leg azimuths, and notches go down to r 33 at 78 to 110 and 248 to 282 deg |
+| Above F + 63.4 | r 59.6 or less up to F + 70; r 59.8 or less above |
+
+- **The body's top is F + 63.4** (P + 67.2), as in section 3 and the checked body tier (head lead's 0.5 mm voxel grid of the v33 model, 2026-12-03): F + 62.5 to 63.4 reaches r 86.6, and F + 63.4 to F + 70 reaches at most r 59.6. An earlier F + 65 was a 2.5 mm band edge.
+- **Body clearance to the camera board.** From the same grid: in a strip 12.5 either side of the 338 deg direction, over F + 50 to F + 65, the farthest head material is 59.7 out along 338 deg. The board's inner face is at r 62, so the gap is 2.3 between voxel centres, at least about 1.9 to the true surface. The generator does not hold the body model, so this is the head lead's figure, not a generator check. It stays open until a fit check on the printed head.
+
+**Frame mapping (owner, 2026-12-03, #295).** The designer's +x is machine -X, and the designer's +y is machine +Y. The owner also measured that Y_MIN is at the rear and X_MIN at the left, seen from the front where the operator stands. So machine +Y runs toward the front, and the label ear (machine -Y) is at 270 deg in the designer's frame. A point at radius a and designer azimuth t sits at machine X offset -a cos t and Y offset a sin t from the head axis.
+
+### The head camera
+
+The sensors lead chose a split camera, with the owner's OK of 2026-12-02. The head lead fitted it to the real profile above. Nothing is bought.
+
+| Part | What | Size | Status |
+| --- | --- | --- | --- |
+| Sensor board | Arducam B0262, the 12 MP IMX477 Mini HQ module: M12 mount, 22-pin CSI, 650 nm IR-cut filter. It replaces the B0452, which is discontinued (#295, 2026-12-03) | Board 24 x 25; 10 thick | Board from the listing; thickness ASSUMED until the mount drawing is in hand |
+| Lens | A 12 mm M12 lens. Field about 41 mm at 80 mm, about 0.010 mm per pixel, about 55 px per 0.564 mm module of the mask ID tag (#240) | 14 x 14, 20 to 25 from the board to the lens front | Not chosen. The generator uses 25 |
+| Bridge | Arducam B0278 CSI-to-USB UVC adapter, standing on edge directly above the sensor board, joined by a 22-pin ribbon of about 22 mm | 38 x 38 x 16 | Arducam lists the B0262 as compatible; a bench check on the first set is still needed |
+| Light | One off-axis amber LED, about 590 nm, beside the lens, angled in. Deep red is avoided because of the 650 nm IR-cut filter. No ring light: a 30 mm ring around the lens does not fit inside r 87.7 | 10 x 10 x 5 | Part and place ASSUMED |
+| Cable | USB 2.0 through the X and Y chains to the back grommet UB (ADR-0031) | | Section 10 |
+
+**Pose** (head-fixed):
+- The optical axis is vertical, looking down, at r 74.0 and designer azimuth 338 deg. That is machine X -68.6 and Y -27.7 from the head axis, toward the back on the head's -X side, 68 deg from the label ear.
+- The lens front is at P + 32.0 (F + 28.2), and the optical centre at P + 35.
+- The board stands 24 radially and 25 tangentially. Its outer corners reach sqrt((74.0 + 12)^2 + 12.5^2) = 86.9, 0.8 inside r 87.7.
+- The bridge's bottom is at F + 65 (P + 68.8). Its centre is at r 74.3, and its 38 x 38 face stands across the radius. As a 16 x 38 box squared to the radius its outer corners reach r 84.5; the head lead's fit gave r 87.2. Both are inside r 87.7.
+- Every part lies between 318 and 358 deg, the free sector at r 75 that is farthest from the label ear. The generator checks the azimuths; the clearance to the body inside that sector is the head lead's voxel figure (above).
+
+**What it sees.**
+- At Z0 the library tag is 84 mm from the optical centre, so the 80 mm image is taken about 4 mm below Z0.
+- A held mask cuts 4 % of the field width. Tags and stencils are imaged with no mask held.
+- The 75 mm stencil and the 220 mm substrate are larger than one field, so the gantry takes a mosaic.
+
+**Why not the one-board 38 mm camera.** A 38 mm square board keeps its corners inside r 87.7 only with its axis at r 66.6 or less: sqrt((66.6 + 19)^2 + 19^2) = 87.7. That axis is over the held mask's rim (r 66.5), so the held mask blocks its view at every pose.
+
+`tools/build_head_interface.py` (`WithCamera`, `CameraParts()`) builds the camera as four boxes. It writes them in the head frame to `16-03_Head_camera_v01_ref.step`, and at the T1 pick to the assembly STEP. It checks that every part stays inside r 87.7 and above P + 28.8, that the parts do not overlap each other, and that each part stays inside the free sector. These are hard checks although the lens height, the board thickness and the LED are UNMEAS: a part that leaves the zone with the assumed sizes fails, and the report says which sizes are assumed. It warns for each part outside the gate's checked envelope. The camera stays inside the zone rule, so the keep-out zone table does not change.
+
+### The thickness probe
+
+The probe tip stands at P + 28.8 or higher, so its working distance is at least about 30 mm plus the scan clearance. During a grid scan over the chuck, the body (r 87.7 from P + 25.7) must also stay above the bowl rim. With the photo estimates (the rim about 52 above the chuck, at about r 95) that gives P >= film + 28.3. The probe tip is then at least 57.1 above the film (#295, 2026-11-29). A shorter working distance needs a slim drop arm into the bowl, which changes the envelope.
+
+### Still open
+
+- The B0262's mount drawing and lens height (the lens sets the board's height).
+- The B0278 with the B0262, on the bench.
+- The LED part and its place.
+- The storage lead's re-check of the camera at every pick.
+- The bridge above P + 67.2 is outside the gate's zone table until #341.
+- The body clearance to the camera board (about 1.9, the head lead's voxel fit): a fit check on the printed head.
