@@ -145,6 +145,8 @@ Head = dict(
     CapBelowTip=H("CapBelowTip"),
     ShelfU=H("ShelfU"), ShelfV=H("ShelfV"), CapReach=H("CapReach"),
     YZeroAtBack=H("YZeroAtBack"),         # True, ASSUMED
+    USign=H("USign"),                     # +1: the B post toward machine +Y from the syringe axis, ASSUMED
+    AR=H("AR"),                           # 65: Gripper-A above its pad, placeholder radius, ASSUMED
 )
 # The head's mast: the highest point that moves with Z, from the storage interface (which the head interface also
 # uses, build_mask_stowage.py MastTop and HeadMastR): h 560 at Z0, r 50 about the head axis.
@@ -303,9 +305,13 @@ PanelZones = dict(
            ("FC", "fixed", (FrontSyringeX1, FrontBoxX0), Skin["H"], "the storage strip's front, loaded from above; S-IN inside"),
            ("FR", "hand", (FrontBoxX0, Skin["PlanX"][1]), Skin["H"], "the box's lift-out (ADR-0015); carries UF and LF")],
     Rear=[("RL", "fixed", (Skin["PlanX"][0], RearBoxX0), Skin["H"], "carries the HEPA inlet, P-SENS, P-DP-PLEN and S-OUT"),
-          ("RR", "hand", (RearBoxX0, Skin["PlanX"][1]), Skin["H"], "the chase behind the box; carries the mains collar and P-DP-IN inside")],
+          ("RR", "hand", (RearBoxX0, Skin["PlanX"][1]), Skin["H"], "the chase behind the box: UB's and LB's inline "
+           "pairs and two of the box's four bracket screws; carries the mains collar and P-DP-IN inside; off for a "
+           "lift-out (control box lead, 2026-12-02)")],
     Left=[("L", "fixed", Skin["PlanY"], Skin["H"], "carries P-AR, P-VALVE and P-EXT")],
-    Right=[("R", "fixed", Skin["PlanY"], Skin["H"], "carries the PSU vent collar, which comes off by hand")],
+    Right=[("R", "hand", Skin["PlanY"], Skin["H"], "the chase beside the box: UR's six GX16 motor pairs and the "
+            "gantry PE trunk (h about 184), out of reach through P-PSU; carries the PSU vent collar; off for a lift-out "
+            "(control box lead, 2026-12-02)")],
 )
 
 # ------------------------------------------------------------------------------------------ the tent
@@ -337,18 +343,31 @@ OverheadShelfH = V("OverheadShelfH", None, "ASSUMED", "the shelf over the syring
 # the Y carriages stand out from the side members is owed.
 TallGuidedClear = V("TallGuidedClear", 0.0, "INTERFACE", "rails and carriages on the top members stay inside the "
                     "frame's outer faces; free-moving parts keep TentWallClear")
-ParkPosition = V("ParkPosition", None, "ASSUMED", "where the gantry parks (X, Y, Z) for the P-ULM lift-out hand path "
-                 "and a syringe swap: not set (the storage interface says only 'the gantry parked clear')")
+ParkPosition = V("ParkPosition", None, "ASSUMED", "where the gantry parks (X, Y, Z) for the P-ULM lift-out hand path, "
+                 "a box lift-out and a syringe swap. The storage interface's rule covers the head only: 'While the "
+                 "connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352' "
+                 "(tools/stowage_interface.py). The X beam, rails and carriages (h 420..500) also need a Y clear of "
+                 "the P-ULM hand path and of the prep towers' plan: not set, owed jointly with the head lead")
 
 # Tent openings, (name, face, along range, h range or Y range on the roof, closure, use)
 StorageOpen = V("StorageOpen", (StripLeftX, StripLeftX + Sto.Frame["BoxLeft"], 0.0, Sto.AccessPaths["P-ULM"][4]),
                 "CAD", "storage lead, 2026-12-02: loading and service from above only, over the strip from x 0 to the "
                 "box's left screw heads (BoxLeft 258.525) and y 0 to the P-ULM hand path's back edge (440)",
                 basis=("StripLeftX",))
+_PrepTowers = [k for k in Sto.KeepIns if k["Name"] == "PrepTowers"][0]
+StorageFlap = V("StorageFlap", dict(X=(StorageOpen[0], Box["X"][1]),
+                                    RoofY1=max(StorageOpen[3], max(a[4] for a in _PrepTowers["Adds"]))), "INTERFACE",
+                "storage and control box leads, 2026-12-02: F-STO spans the strip and the box's top (its frame face, "
+                "959.6), so the two prep towers (seats h 302.6, pick faces 308) leave upward through it before the box "
+                "rises under the front middle member (underside h 335): the lift leaves only 9.4 over the top panel's "
+                "screw heads. The front part stays clear of the right front post (X 967.8); the roof part runs back to "
+                "the P-ULM hand path's back edge or the towers' back, whichever is farther",
+                basis=("StripLeftX", "RightInnerX"))
 TentOpenings = [
-    dict(Name="F-STO", Face="front+roof", X=(StorageOpen[0], StorageOpen[1]), H=(TopMemberTop, TentTopH),
-         RoofY=(TentPlan["Y"][0], StorageOpen[3]), Closure="two-way zip, L-shaped flap rolled up to the roof ring",
-         Use="storage loading over the front top member and the lift-out hand path to P-ULM"),
+    dict(Name="F-STO", Face="front+roof", X=StorageFlap["X"], H=(TopMemberTop, TentTopH),
+         RoofY=(TentPlan["Y"][0], StorageFlap["RoofY1"]), Closure="two-way zip, L-shaped flap rolled up to the roof ring",
+         Use="storage loading over the front top member, the lift-out hand path to P-ULM, and the prep towers out "
+             "upward before a box lift-out"),
     dict(Name="F-SYR", Face="front", X=(Frame["InnerX"][0], FrontSyringeX1), H=(TopMemberTop, TentTopH), RoofY=None,
          Closure="two-way zip, flap rolled up", Use="syringe swap above the rigid skin, with panel FL below it"),
 ]
@@ -381,12 +400,14 @@ Inlet = V("Inlet", dict(Face="Rear", X=(100.0, 400.0), H=(60.0, 300.0)), "INTERF
           "rear skin opening for the FFU's outlet, 300 x 240 mm: behind the spin coater and left of the box, between "
           "the back lower and center members")
 FfuDepth = V("FfuDepth", 200.0, "ASSUMED", "the fan-filter unit's depth behind the rear skin; part not chosen")
-# Outlet: an open grille in a rigid frame in the roof film over the box's half, no flap (see Flap below). Its size is
+# Outlet: an open grille in a rigid frame in the roof film left of the storage flap, no flap (see Flap below). Its size is
 # set by the stack effect, not by the mean outflow: the warm air inside is lighter, so the inside-minus-room pressure
 # grows by g (rho_room - rho_in) per meter of height, and a large roof outlet would leave the low leaks drawing room
 # air in at film height (review finding). The generator solves the pressure by height and checks every opening.
-Outlet = V("Outlet", dict(Face="Roof", X=(700.0, 800.0), Y=(200.0, 300.0)), "INTERFACE",
-           "100 x 100 mm grille in the roof over the box's half, away from the storage flap and the syringe tower; "
+Outlet = V("Outlet", dict(Face="Roof", X=(255.0, 330.0), Y=(183.0, 317.0)), "INTERFACE",
+           "75 x 134 mm grille (100.5 cm2) in the roof left of the storage flap F-STO (moved out of it when F-STO grew "
+           "over the box, control box lead, 2026-12-02), 20 clear of the flap and a hand's width right of the syringe "
+           "tower; "
            "sized by the stack effect and by the FFU's flow margin: at 100 cm2 every opening keeps 0.2 m/s out down to "
            "about 27 CFM from the FFU (a third under nominal, a loading filter), at about 1 Pa")
 RoomK = V("RoomK", 293.0, "ASSUMED", "room air temperature, K (20 C), for the stack effect")
@@ -479,7 +500,9 @@ PassThroughs = [
          Seal="capped duct stub", Carries="reserved: local extraction at the spin bowl; its inlet is low in the trough "
                                           "wall, below the substrate plane, outside the 220 mm disk, tangential in the "
                                           "spin direction (spin coater lead; ASSUMED until #302). It draws less than "
-                                          "MaxExtraction, and is off during a spin or below the argon bleed then"),
+                                          "MaxExtraction, and is off, or below the argon flow, whenever the argon "
+                                          "valve is open or the chuck spins (the argon window spans the UV cure, not "
+                                          "only the spin)"),
 ]
 V("PassThroughs", ", ".join(p["Name"] for p in PassThroughs), "ASSUMED",
   "positions of P-AR, P-VALVE, P-SENS, P-DP-PLEN and P-EXT are ASSUMED; P-MAINS, P-PSU, P-UF and P-LF follow the "
@@ -491,9 +514,12 @@ V("PassThroughs", ", ".join(p["Name"] for p in PassThroughs), "ASSUMED",
 #     the open lid (resin spray), inlet and outlet unblocked. Cable to the hub (UART).
 #   S-OUT (outside SPS30): room air outside, near the FFU's intake, away from the outlet and the PSU collar's exhaust.
 #   dpfilt (sensors lead, 2026-12-02): the pressure across the HEPA filter, the FFU's plenum (between its fan and its
-#     filter) minus the work area, on an SDP810 on the hub; the -125Pa or -500Pa variant by the clean filter's drop at
-#     40 CFM. It replaces an enclosure-to-room dP, which at about 1 Pa (computed) is near the SDP810 0.08 Pa zero-point
-#     accuracy plus drafts. Low means the fan stopped or the flow dropped; rising means the filter is loading.
+#     filter) minus the work area, on an SDP810 on the hub; the -125Pa or -500Pa variant chosen, with margin, from the
+#     plenum pressure at 26.7 CFM on the FFU's fan curve (dpFiltMax), so a loaded filter cannot saturate it. It
+#     replaces an enclosure-to-room dP, which at about 1 Pa (computed) is near the SDP810 0.08 Pa zero-point accuracy
+#     plus drafts. The same drop can mean a loaded filter or a weak fan, so filt low (dpFiltMin, the clean filter's
+#     drop at 26.7 CFM: a stopped or slowed fan) and filt high (dpFiltMax: a loaded filter) bound the flow together
+#     (#333). A weak fan on a partly loaded filter is caught only by the commissioning anemometer reading.
 #   P-DP-IN (the work-area tap): any still spot inside reachable from the rear chase, its opening across the local
 #     flow.
 #   Routing (control box lead via the sensors lead, 2026-12-02): UF and LF leave the box toward the operator panel
@@ -508,12 +534,19 @@ V("PassThroughs", ", ".join(p["Name"] for p in PassThroughs), "ASSUMED",
 # 400), down the right chase (outside the sweep) and along the rear chase to UB. P-DP-IN sits in the rear chase behind
 # the box, still air away from the inlet, so its tube to UB is short.
 _Sb = SensorBox
+TrhBox = V("TrhBox", (20.0, 20.0, 10.0), "ASSUMED", "sensors lead, 2026-12-02: the inside T/RH sensor (#239), about "
+           "20 x 20 x 10 (X, h, depth); part not chosen")
 SensingPorts = [
     dict(Name="S-IN", Box=(280.0, 280.0 + _Sb[0], Skin["Front"][0], Skin["Front"][0] + _Sb[2], 170.0, 170.0 + _Sb[1]),
          Facing="+X (away from the bowl)", Mount="on the inside face of panel FC",
          Cable="UART to UB, about 1.9 m: up FC's inside face to the front middle member's top (h 355..400) and along "
                "it, down the right chase, through a split seal in the corner baffle, along the rear chase to UB; out of "
                "the lift-out sweep"),
+    dict(Name="S-TRH", Box=(325.0, 325.0 + TrhBox[0], Skin["Front"][0], Skin["Front"][0] + TrhBox[2], 170.0,
+                            170.0 + TrhBox[1]),
+         Facing="+X (away from the bowl)", Mount="on the inside face of panel FC, beside S-IN",
+         Cable="the inside T/RH (#239 tenc and rh), bundled with S-IN's cable on the same route to UB, about 1.9 m "
+               "(too long for plain I2C0)"),
     dict(Name="P-DP-IN", Box=(940.0, 960.0, Skin["Rear"][0] - 10.0, Skin["Rear"][0], 300.0, 320.0),
          Facing="-X, along the skin and across the flow", Mount="tube end on a clip on panel RR's inside face, in the "
                                                                "rear chase behind the box, above the box's top",
@@ -551,6 +584,8 @@ OwedMeasurements = [
     ("X beam, carriages, rails", "GantryTallTop", "their highest points and plan extents"),
     ("X and Y chains", "GantryTallTop", "position, loop radius and highest point of each chain"),
     ("C motor top at B0", "Head.SyringeTopB0", "a direct tape reading (photo chain of 928 today)"),
+    ("Z above the head top", "Head.MastTop", "what moves with Z above the head top (the 52 over the C-collar is a "
+     "placeholder; a Z extrusion sliding through its carriage rises above the head at Z0): a roof-height driver"),
     ("box X in the gantry", "RightInnerX", "gap from the box's right panel to the right members"),
     ("neighbor clearance", "NeighborRoom", "free room left, right and behind the bench, and the overhead shelf"),
     ("overhead shelf height", "OverheadShelfH", "the shelf over the syringe tower, above h 0"),
@@ -558,29 +593,59 @@ OwedMeasurements = [
     ("PSU fan", "PsuFanCfm, PsuFanOut", "direction (arrow), diameter and rated flow"),
     ("IEC inlet part", "MainsCollar", "the inlet's flange and cut-out (draw_wiring MainsCuts is None)"),
     ("rubber feet", "FootH", "confirm draw_wiring's 0.51 in under the gantry's lower members too"),
+    ("h datum of the head", "Head.HeadTopAtZ0", "whether the owner's 20.0 in 'above the table' is from the bench top or "
+     "from the lower members' underside (h 0); from the bench, every head height here is 12.95 high (conservative for "
+     "the roof)"),
     ("chuck place and height", "Head.ChuckX, Head.ChuckY, Head.ChuckTop", "the head interface's owed values"),
-    ("spin coater lid", "LidModel", "hinge side, lid diameter, the #236 UV sensor arm, what stands on it, from #302"),
+    ("B post side", "Head.USign, Head.YZeroAtBack", "which side of the barrel the B post stands on, seen from the "
+     "front; the syringe swap from the front holds only with the post behind the barrel"),
+    ("spin coater lid", "LidModel", "lid diameter, the #236 UV sensor arm, what stands on it, from #302"),
+    ("lid hinge side", "LidHingeSide", "confirm the hinge is at the rear, and its machine Y sign (the owner believes "
+     "machine -Y; it follows YZeroAtBack)"),
+    ("lid open angle", "LidOpenDeg", "the lid's geometric angle at its stop, and its angle per servo degree (the "
+     "horn-to-lid linkage), from #302"),
     ("argon valve", "ValveZone, ValveGland", "body size and port threads; the regulator outlet's tube size"),
     ("Y carriages", "TallGuidedClear", "how far the Y carriages and rail ends stand out from the side top members"),
-    ("service park position", "ParkPosition", "the X beam's and head's park position clear of the P-ULM hand path"),
+    ("service park position", "ParkPosition", "the head per the storage rule (outside y < 382.6 above z 352 while "
+     "P-ULM is unplugged); the X beam, rails and carriages at a Y clear of the P-ULM hand path and of the prep towers' "
+     "plan (owed jointly with the head lead)"),
     ("J_MAX_POS", "Head B sweep", "an action, not a reading: lower J_MAX_POS to the measured B at a dose (the head "
      "interface's warning); until then B 295 drives the B post 24 mm lower than the swept volume here"),
     ("tent film UV", "TentFilm", "transmission at 365 to 405 nm of the chosen film"),
 ]
 
-# The spin coater lid's swing, ASSUMED until #302 lands (spin coater lead, 2026-12-02): reserve 30 to 135 deg plus the
-# swept volume of the #236 UV sensor arm, which deploys by servo overtravel to about 130 deg (provisional) while a cam
-# lowers it into the bowl. M280 has no clamp (0 to 180 deg), so the lid's mechanical stops are the real limit. A lid of
-# the basin's diameter hinged at its rim stays inside the rim's plan circle plus Thick and rises to its diameter over
-# the rim, plus what stands on it (the #251 diffuser and its line); the arm reaches down into the bowl, so the envelope
-# starts at the chuck's top.
-LidModel = V("LidModel", dict(Thick=20.0, AboveRimExtra=60.0, Deg=(30.0, 135.0), ArmDeg=130.0), "ASSUMED",
-             "lid and UV arm swing: plan r = RimR + Thick, from the chuck top to rim + 2 RimR + AboveRimExtra; to be "
-             "replaced from #302")
+# The spin coater lid's swing, ASSUMED until #302 lands (spin coater lead, 2026-12-02): reserve servo 30 to 135 deg
+# (M280 P1) plus the swept volume of the #236 UV sensor arm, which deploys by servo overtravel to about 130 (provisional)
+# while a cam lowers it into the bowl. These are SERVO degrees, not the lid's geometric angle: the horn-to-lid linkage
+# is not measured. M280 has no clamp (0 to 180), so the lid's mechanical stops are the real limit. The arm reaches down
+# into the bowl, so the envelope starts at the chuck's top and is RimR + Thick wide up to the rim. Above the rim the lid,
+# of the basin's diameter D and carrying T = Thick + AboveRimExtra (its plate, the #251 diffuser and its line), turns
+# about a hinge at the rim; past vertical it leans beyond the hinge line by D sin(a - 90) + T cos(a - 90), which is
+# (D + T) sin 45 at 135 deg (spin coater lead, 2026-12-02); even at 90 deg its top face stands T behind the hinge. The hinge is at the RMR's rear (owner, 2026-12-02), so the overhang is reserved toward the rear only,
+# capped at the back members' inner face: the machine opens its lid today with them in place.
+LidModel = V("LidModel", dict(Thick=20.0, AboveRimExtra=60.0, ServoDeg=(30.0, 135.0), ArmServoDeg=130.0), "ASSUMED",
+             "lid and UV arm: servo degrees (M280 P1), lid thickness and what stands on it; bowl and arm r = RimR + "
+             "Thick from the chuck top to the rim; to be replaced from #302")
+LidOpenDeg = V("LidOpenDeg", 135.0, "ASSUMED", "the lid's geometric open angle at its stop: taken equal to the 135 "
+               "servo degrees until the horn-to-lid linkage is measured (#302)")
+LidHingeSide = V("LidHingeSide", "rear", "ASSUMED", "owner, 2026-12-02: the hinge is at the RMR's rear, away from the "
+                 "operator (the rear skin and chase side); the owner thinks that is machine -Y but is not certain, so "
+                 "its machine sign follows Head.YZeroAtBack", basis=("Head.YZeroAtBack",))
 # Open item (spin coater lead): argon is 1.38 times as dense as air and pools low if the fan stops. The fan-fail
 # signal (filt low, #333) closes the argon valve or at least annunciates: software only, category 2 at most. The firmware
-# already drops the valve relay on boot, M112 and a motor-power loss (#131). Not designed in this interface.
+# drops the valve relay on boot and on kill() (M112) always, and on a motor-power loss only when the contactor's aux
+# contact is wired to pin 43 (gotcha 16, #131). Not designed in this interface.
 ArgonFanFail = "filt low (#333) closes the argon valve or annunciates; software, category 2 at most; not designed here"
+# Storage keep-ins left out of the checks here, with why
+StaleStorageKeepIns = V("StaleStorageKeepIns", dict(
+    CameraKeepIn="stale storage placeholder, to be removed (#240: the camera is on the head). Owner direction of "
+                 "2026-11-28, relayed by the sensors lead on 2026-11-29: 'The camera goes on the gantry head, not over "
+                 "the prep towers. The head lead mounts it.' It stays a host-side USB device; its cable runs in the X "
+                 "and Y chains to UB (#277), and the head lead's mounting rule keeps camera, bracket and cable exit "
+                 "inside the head envelope"), "INTERFACE", "enclosure lead, 2026-12-02")
+DoorCable = ("the 110 VAC door cable leaves through the M20 gland in P-MAINS and its collar, then runs outside the skin "
+             "from the rear around to the operator panel (S1, H1) at the front, clear of the FFU intake and the P-PSU "
+             "exhaust; its length and sheets are the control box lead's change")
 TentFilm = V("TentFilm", "clear anti-static PVC, about 0.3 mm (part not chosen)", "ASSUMED",
              "its UV transmission is owed before buying (issue #332)")
 MaxExtractionNote = "MaxExtraction: HEPA flow less the PSU fan's draw less what 0.2 m/s through the openings needs"

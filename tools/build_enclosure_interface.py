@@ -58,7 +58,7 @@ class Report:
             self.Lines.append("  PASS  " + text)
             return True
         soft = []
-        for d in deps:
+        for d in dict.fromkeys(deps):     # once each, though several failing axes may name it
             tag = d if d in ("ASSUMED", "PHOTO", "PROVISIONAL") else E.TagOf(d)
             if tag not in Firm:
                 soft.append("%s (%s)" % (d, tag))
@@ -154,8 +154,8 @@ def SkinFaces():
         out["Skin_%s_%s" % (zname, kind)] = Box3(a0, a1, s["Front"][1], s["Front"][0], h0, h1)
     for zname, kind, (a0, a1), _, _ in E.PanelZones["Rear"]:
         out["Skin_%s_%s" % (zname, kind)] = Box3(a0, a1, s["Rear"][0], s["Rear"][1], h0, h1)
-    out["Skin_L_fixed"] = Box3(s["Left"][1], s["Left"][0], s["PlanY"][0], s["PlanY"][1], h0, h1)
-    out["Skin_R_fixed"] = Box3(s["Right"][0], s["Right"][1], s["PlanY"][0], s["PlanY"][1], h0, h1)
+    out["Skin_L_%s" % E.PanelZones["Left"][0][1]] = Box3(s["Left"][1], s["Left"][0], s["PlanY"][0], s["PlanY"][1], h0, h1)
+    out["Skin_R_%s" % E.PanelZones["Right"][0][1]] = Box3(s["Right"][0], s["Right"][1], s["PlanY"][0], s["PlanY"][1], h0, h1)
     return out
 
 
@@ -329,6 +329,8 @@ def StorageKeepIns():
     so conservative)."""
     out = {}
     for k in Sto.KeepIns:
+        if k["Name"] in E.StaleStorageKeepIns:
+            continue
         bs = [StripToFrame(PrimBounds(p)) for p in k["Adds"]]
         b = (min(x[0] for x in bs), max(x[1] for x in bs), min(x[2] for x in bs), max(x[3] for x in bs),
              min(x[4] for x in bs), max(x[5] for x in bs))
@@ -347,14 +349,49 @@ def HandPath():
     return Box3(*b), b
 
 
+def LidReach(d, t, openDeg):
+    """(overhang, high, low) of a lid of length d and thickness t hinged at one end, swung from closed to openDeg: the
+    farthest it reaches beyond the hinge line, and its highest and lowest points against the hinge. Point (u, w) of the
+    lid (u along it from the hinge, w through it) sits at x = -u cos a + w sin a beyond the hinge and z = u sin a +
+    w cos a; both are linear in u and w, so the corners bound them, sampled every 0.25 deg. Past vertical the corner at
+    the hinge (u 0, w t) dips below the hinge (review finding)."""
+    over, high, low = 0.0, 0.0, 0.0
+    n = max(1, int(round(openDeg * 4)))
+    for i in range(n + 1):
+        a = math.radians(openDeg * i / n)
+        for u in (0.0, d):
+            for w in (0.0, t):
+                over = max(over, -u * math.cos(a) + w * math.sin(a))
+                z = u * math.sin(a) + w * math.cos(a)
+                high, low = max(high, z), min(low, z)
+    return over, high, low
+
+
 def LidSwing(Hd):
+    """(solid, [(label, bounds, deps)], info): the bowl and #236 UV arm (r RimR + Thick, chuck top to rim) and the
+    hinged lid's swing. The hinge is at the rear (LidHingeSide), so past vertical the lid leans toward +Y here by up to
+    `over` beyond the rim; that reach is capped at the back members' inner face, which the machine clears today with
+    its lid opening (enclosure lead, 2026-12-02), and the excess is reported as owed."""
     G = Hd["G"]
-    r = G["RimR"] + E.LidModel["Thick"]
-    rim = G["ChuckTop"] + G["RimAboveChuck"]
-    top = rim + 2 * G["RimR"] + E.LidModel["AboveRimExtra"]
-    low = G["ChuckTop"]                    # the #236 UV arm reaches down into the bowl
+    L = E.LidModel
     cx, cy = G["ChuckX"], E.Head["ChuckFrameY"]
-    return Part.makeCylinder(r, top - low, V(cx, cy, low)), (cx - r, cx + r, cy - r, cy + r, low, top)
+    rim = G["ChuckTop"] + G["RimAboveChuck"]
+    bot = G["ChuckTop"]                    # the #236 UV arm reaches down into the bowl
+    r0 = G["RimR"] + L["Thick"]
+    over, high, low = LidReach(2 * G["RimR"], L["Thick"] + L["AboveRimExtra"], E.LidOpenDeg)
+    assert E.LidHingeSide == "rear", E.LidHingeSide
+    hinge = cy + G["RimR"]
+    yFull = hinge + over
+    yCap = E.Frame["InnerY"][1]
+    y1 = max(cy + r0, min(yFull, yCap))
+    h0, top = rim + low, rim + high
+    bowl = Part.makeCylinder(r0, rim - bot, V(cx, cy, bot))
+    swing = Part.makeCylinder(r0, top - h0, V(cx, cy, h0)).fuse(Box3(cx - r0, cx + r0, cy, y1, h0, top))
+    parts = [("spin coater bowl and UV arm", (cx - r0, cx + r0, cy - r0, cy + r0, bot, rim), LidBowlDeps),
+             ("spin coater lid swing (hinge at the rear, reach to Y %.1f)" % y1,
+              (cx - r0, cx + r0, cy - r0, y1, h0, top), LidDeps)]
+    info = dict(Over=over, YFull=yFull, YCap=yCap, Low=low, High=high, Hinge=hinge, Rim=rim)
+    return bowl.fuse(swing).removeSplitter(), parts, info
 
 
 def BoxAndSlide():
@@ -369,7 +406,9 @@ def BoxAndSlide():
 
 # ------------------------------------------------------------------------------------------ checks
 Place = ["OuterWidthX", "RightInnerX", "StripLeftX"]
-LidDeps = ["LidModel", "Head.ChuckX", "Head.ChuckY", "Head.ChuckTop", "Head.YZeroAtBack"] + Place
+LidBowlDeps = ["LidModel", "Head.ChuckX", "Head.ChuckY", "Head.ChuckTop", "Head.YZeroAtBack"] + Place
+LidDeps = ["LidModel", "LidOpenDeg", "LidHingeSide", "Head.ChuckX", "Head.ChuckY", "Head.ChuckTop",
+           "Head.YZeroAtBack"] + Place
 
 
 def ObsDeps(name):
@@ -438,6 +477,13 @@ def FrameChecks(rep, swept, Hd):
              "the box and the right members makes it worse"
              % (lo, hi, off, E.OuterWidthX, sMin, sMax, E.StripLeftX, E.StripLeftX,
                 E.RightInnerX - lo + 2 * E.Member))
+    ar, br = E.Head["AR"], E.Head["BRBody"]
+    rep.Info("the machine homes to X0 today with Gripper-A (r %.0f in the head interface, UNMEAS), so the real frame's "
+             "left inner face is already at X <= about -%.0f. The model's left inner face at X %.1f contradicts a "
+             "working machine, so StripLeftX %.0f or the %.0f width is the wrong value, not the head. The open question "
+             "is Gripper-B only (r %.1f against %.0f, up to %.0f more), which the head lead takes under #222 "
+             "(X_MIN_POS or the endstop may move); the owed X measurement settles it (head lead, 2026-12-02)"
+             % (ar, ar, f["InnerX"][0], E.StripLeftX, E.OuterWidthX, br, ar, math.ceil(br - ar)))
 
 
 def TallChecks(rep, swept, obs, sto, lid):
@@ -458,7 +504,8 @@ def TallChecks(rep, swept, obs, sto, lid):
         items.append(("head obstacle " + n, b, (d, d, d), 0.0))
     for n, (_, b) in sto.items():
         items.append((n, b, (Place, ["InnerDepth"], []), 0.0))
-    items.append(("spin coater lid and UV arm", lid[1], (LidDeps, LidDeps, LidDeps), 0.0))
+    for label, b, ld in lid[1]:
+        items.append((label, b, (ld, ld, ld), 0.0))
     gt = (E.Frame["InnerX"][0], E.Frame["InnerX"][1], 0.0, E.Frame["InnerY"][1], E.TopMemberTop, E.GantryTallTop)
     items.append(("gantry rails, beam and chains (ASSUMED zone)", gt, (["GantryTallTop", "TallGuidedClear"],) * 3, None))
     for name, b, (dx, dy, dh), m in items:
@@ -486,9 +533,22 @@ def TallChecks(rep, swept, obs, sto, lid):
               "the tent's roof ring (h %.0f) stands under the overhead shelf" % E.TentTopH, ["OverheadShelfH"])
     rep.Info("tent posts stand on the frame's four corner posts (Posts is built from the frame's corners): %s"
              % ", ".join("X %.1f Y %.1f" % p for p in E.Posts))
+    li = lid[2]
+    rep.Check(li["YFull"] <= li["YCap"] + 1e-6,
+              "the lid, hinged at the rear (Y %.1f) and opened to %.0f deg geometric carrying %.0f, leans %.1f past its "
+              "hinge to Y %.1f, inside the back members' inner face (Y %.1f). The machine opens its lid today with them "
+              "in place, so the reserve is capped there: the lid's geometric angle at its stop, its angle per servo "
+              "degree and what stands on it are owed (#302), not a clash with the rear skin or chase"
+              % (li["Hinge"], E.LidOpenDeg, E.LidModel["Thick"] + E.LidModel["AboveRimExtra"], li["Over"],
+                 li["YFull"], li["YCap"]),
+              ["LidOpenDeg", "LidModel", "LidHingeSide", "Head.ChuckY", "Head.YZeroAtBack", "InnerDepth"])
+    rep.Info("past vertical the lid's corner at the hinge dips %.1f below the rim; the swing starts there (h %.1f)"
+             % (-li["Low"], li["Rim"] + li["Low"]))
+    for k, why in E.StaleStorageKeepIns.items():
+        rep.Info("storage keep-in %s is left out of the checks: %s" % (k, why))
 
 
-def AccessChecks(rep, solids, hand, boxes, Hd):
+def AccessChecks(rep, solids, hand, boxes, Hd, obs, sto):
     rep("")
     rep("Access and service paths")
     hs, hb = hand
@@ -499,7 +559,18 @@ def AccessChecks(rep, solids, hand, boxes, Hd):
     hits = [n for n, s in solids.items() if not n.startswith(("Open_", "Chase_", "Zone_")) and Meets(hs, s)]
     rep.Check(not hits, "the hand path meets no enclosure part (%s)" % (", ".join(hits) or "none"), ["StripLeftX"])
     rep.Check(E.ParkPosition is not None, "the hand path (to h %.0f) stays clear of the gantry's tall parts above h "
-              "%.0f at a set park position" % (hb[5], E.TopMemberTop), ["ParkPosition"])
+              "%.0f at a set park position: the storage rule parks the head (outside y < 382.6 above z 352 while "
+              "P-ULM is unplugged); the X beam, rails and carriages are not covered" % (hb[5], E.TopMemberTop),
+              ["ParkPosition"])
+    pt = sto.get("Storage_PrepTowers")
+    if pt:
+        b = pt[1]
+        rep.Check(b[0] >= so["X"][0] and b[1] <= so["X"][1] and b[2] >= so["RoofY"][0] and b[3] <= so["RoofY"][1],
+                  "the prep towers (X %.1f..%.1f, Y %.1f..%.1f) lie under F-STO's roof part (X %.1f..%.1f, Y to %.1f), "
+                  "so they leave upward before a box lift-out" % (b[0], b[1], b[2], b[3], so["X"][0], so["X"][1],
+                                                                  so["RoofY"][1]), ["StripLeftX"])
+    rep.Check(so["X"][1] <= E.Frame["InnerX"][1], "F-STO's front part (to X %.1f) stays clear of the right front post "
+              "(from X %.1f)" % (so["X"][1], E.Frame["InnerX"][1]), ["StripLeftX", "RightInnerX"])
     # syringe swap: a hand at the C carriage from the front, both sides, any B
     sx = E.Head["SyringeX"]
     need = (sx[0] - E.SyringeHand, sx[1] + E.SyringeHand)
@@ -507,8 +578,14 @@ def AccessChecks(rep, solids, hand, boxes, Hd):
     fsyr = E.TentOpenings[1]
     rep.Check(fl[1] == "hand" and fl[2][1] >= need[1] and fsyr["X"][1] >= need[1],
               "syringe swap: hand panel FL (X %.1f..%.1f) and flap F-SYR (to X %.1f) open the front over the syringe "
-              "block and a hand to its right (to X %.1f)" % (fl[2][0], fl[2][1], fsyr["X"][1], need[1]),
-              ["FrontSyringeX1"])
+              "block and a hand to its right (to X %.1f); it holds only with the B post behind the barrel (next "
+              "check)" % (fl[2][0], fl[2][1], fsyr["X"][1], need[1]), ["FrontSyringeX1"])
+    if "bpost" in obs:
+        pb = obs["bpost"][1]
+        axis = E.Head["ChuckFrameY"]       # the barrel's axis is the syringe tip frame's u 0, over the chuck
+        rep.Check(pb[2] >= axis, "the B post (Y %.1f..%.1f) stands behind the barrel's axis (Y %.1f) seen from the "
+                  "front, so a hand reaches the barrel past it" % (pb[2], pb[3], axis),
+                  ["Head.USign", "Head.YZeroAtBack"])
     rep.Check(need[0] >= E.Frame["InnerX"][0], "the left hand beside the syringe block (from X %.1f) clears the left "
               "members' inner face (X %.1f)" % (need[0], E.Frame["InnerX"][0]), Place + ["Head.ChuckX", "Head.ShelfV"])
     fb = E.MemberBands["front"]
@@ -520,18 +597,28 @@ def AccessChecks(rep, solids, hand, boxes, Hd):
     rep.Check(fr[1] == "hand" and fr[2][0] <= sb[0] and fr[2][1] >= sb[1] and fr[3][1] >= sb[5],
               "box lift-out: hand panel FR (X %.1f..%.1f, h to %.0f) opens the whole slide path (X %.1f..%.1f, h to "
               "%.1f)" % (fr[2][0], fr[2][1], fr[3][1], sb[0], sb[1], sb[5]), ["StripLeftX"])
+    rr = [z for z in E.PanelZones["Rear"] if z[0] == "RR"][0]
+    rz = [z for z in E.PanelZones["Right"] if z[0] == "R"][0]
+    rep.Check(rr[1] == "hand" and rr[2][0] <= bb[0] and rr[2][1] >= bb[1],
+              "box lift-out: hand panel RR (X %.1f..%.1f) opens the rear chase behind the whole box (X %.1f..%.1f): "
+              "UB's and LB's inline pairs and two of the four bracket screws" % (rr[2][0], rr[2][1], bb[0], bb[1]),
+              ["StripLeftX"])
+    rep.Check(rz[1] == "hand" and rz[2][0] <= bb[2] and rz[2][1] >= bb[3],
+              "box lift-out: hand panel R (Y %.1f..%.1f) opens the right chase beside the whole box (Y %.1f..%.1f): "
+              "UR's six GX16 pairs and the gantry PE trunk" % (rz[2][0], rz[2][1], bb[2], bb[3]), ["InnerDepth"])
     hits = []
     for n, s in solids.items():
-        if n.startswith(("Open_", "Chase_", "Zone_", "Skin_FR", "Collar_", "Pass_")):
+        if n.startswith(("Open_", "Chase_", "Zone_", "Skin_FR", "Skin_RR", "Skin_R_", "Collar_", "Pass_")):
             continue
         if Meets(ss, s):
             hits.append(n)
-    rep.Check(not hits, "the lift-out sweep meets no fixed enclosure part once FR and both collars are off (%s)"
+    rep.Check(not hits, "the lift-out sweep meets no fixed enclosure part once FR, RR, R and both collars are off (%s)"
               % (", ".join(hits) or "none"), ["StripLeftX", "RightInnerX"])
     for name in ("Collar_P-MAINS", "Collar_P-PSU"):
         rep.Info("%s touches the box at rest and comes off from outside by hand before a lift-out (it would drag on "
                  "the box's panel during the 38 mm lift)" % name)
     mc = [p for p in E.PassThroughs if p["Name"] == "P-MAINS"][0]
+    rep.Info("door cable: %s" % E.DoorCable)
     rep.Info("P-MAINS opens %.0f x %.0f to the room for the IEC cord and Q0; where Q0 sits in it is not known "
              "(draw_wiring MainsCuts is None), and a whole hand (%.0f square) does not fit"
              % (mc["X"][1] - mc["X"][0], mc["H"][1] - mc["H"][0], Sto.HandSection))
@@ -640,12 +727,15 @@ def PassChecks(rep):
               % (i["X"] + i["H"] + (", ".join(clash) or "none",)))
     rep.Check(i["X"][1] < E.RearBoxX0, "HEPA inlet stays in the fixed rear panel RL, off the box's chase panel")
     o = E.Outlet
-    rep.Check(o["X"][0] >= E.TentOpenings[0]["X"][1] + 20 and E.TentPlan["X"][0] < o["X"][0] and o["X"][1] < E.TentPlan["X"][1]
+    so = E.TentOpenings[0]
+    clearFlap = o["X"][0] >= so["X"][1] + 20 or o["X"][1] <= so["X"][0] - 20 or o["Y"][0] >= so["RoofY"][1] + 20
+    rep.Check(clearFlap and E.TentPlan["X"][0] < o["X"][0] and o["X"][1] < E.TentPlan["X"][1]
               and E.TentPlan["Y"][0] < o["Y"][0] and o["Y"][1] < E.TentPlan["Y"][1],
-              "outlet grille (roof, X %.0f..%.0f, Y %.0f..%.0f) inside the roof and clear of the storage flap"
-              % (o["X"] + o["Y"]))
+              "outlet grille (roof, X %.0f..%.0f, Y %.0f..%.0f) inside the roof and 20 clear of the storage flap's "
+              "roof part (X %.1f..%.1f)" % (o["X"] + o["Y"] + so["X"]), ["StripLeftX"])
     sx = E.Head["SyringeX"]
-    rep.Check(o["X"][0] > sx[1] + 100, "outlet not over the syringe tower", ["Head.ChuckX"])
+    rep.Check(o["X"][0] > sx[1] + 100, "outlet (from X %.0f) a hand's width (100) right of the syringe tower (to X "
+              "%.1f)" % (o["X"][0], sx[1]), ["Head.ChuckX", "Head.ShelfV"])
 
 
 def Flows(p0, dRhoG, opens, rho=None):
@@ -734,7 +824,7 @@ def AirChecks(rep, volume):
         mid = (lo4 + hi4) / 2
         lo4, hi4 = (lo4, mid) if MinVq(mid) >= E.MinOutflow else (mid, hi4)
     rep.Info("least FFU flow at which every opening still flows out at 0.2 m/s: %.1f CFM (%.0f %% of the design flow); "
-             "the filter dP alarm (filt low, #333) must trip above it" % (hi4 / E.CFM, 100.0 * hi4 / q))
+             "filt low and filt high (#333) bound the flow from below" % (hi4 / E.CFM, 100.0 * hi4 / q))
     rep.Info("with no heat inside: lowest outflow %.3f m/s" % MinV(heat=0.0))
     rep.Check(q > qBox, "HEPA supply %.0f CFM above the PSU fan's %.0f CFM (agreed with the control box lead)"
               % (E.DesignFlowCfm, E.PsuFanCfm), ["PsuFanCfm"])
@@ -833,7 +923,7 @@ def SensorChecks(rep, Hd, swept, sto):
     i, o = E.Inlet, E.Outlet
     inlet = (i["X"][0], i["X"][1], s["Rear"][0], s["Rear"][1], i["H"][0], i["H"][1])
     outlet = (o["X"][0], o["X"][1], o["Y"][0], o["Y"][1], E.TentTopH - 1, E.TentTopH)
-    for name in ("S-IN", "P-DP-IN"):
+    for name in ("S-IN", "S-TRH", "P-DP-IN"):
         bb = sp[name]["Box"]
         rep.Check(Inside(bb, skin), "%s inside the skin (%s)" % (name, Fmt(bb)), deps)
         gaps = ["%s %.1f" % (n, BoxGap(bb, hb) - E.HeadSkinClear) for n, (_, hb) in swept.items()
@@ -936,7 +1026,7 @@ def Main():
 
     FrameChecks(rep, swept, Hd)
     TallChecks(rep, swept, obs, sto, lid)
-    AccessChecks(rep, solids, hand, boxes, Hd)
+    AccessChecks(rep, solids, hand, boxes, Hd, obs, sto)
     ChaseChecks(rep)
     PassChecks(rep)
     SensorChecks(rep, Hd, swept, sto)

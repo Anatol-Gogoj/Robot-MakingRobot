@@ -8,7 +8,7 @@ This file states the interface of the RMR's filtered enclosure (issue #332, [ADR
 
 Every table below repeats the module. If a number here and the module differ, the module is right and this file is stale.
 
-**State:** every position rests on photo estimates and assumptions. The generator reports 0 failed checks and 35 owed: each owed check names the assumed value it rests on, and section 14 lists the measurements that settle them. No enclosure part is drawn until the owed checks of its face pass.
+**State:** every position rests on photo estimates and assumptions. The generator reports 0 failed checks and 37 owed: each owed check names the assumed value it rests on, and section 14 lists the measurements that settle them. No enclosure part is drawn until the owed checks of its face pass.
 
 ## 1. Change rule
 
@@ -48,7 +48,7 @@ A failed check reads **FAIL** when all its inputs are MEAS, CAD, INTERFACE or DE
 | Head swept volume, syringe block, chuck and bowl, B chain | gantry head and dispense lead | `tools/build_head_interface.py` (`EnvB()`, `Obstacles()`) |
 | Storage keep-ins, payload zones, the P-ULM hand path, the strip | storage lead | `tools/stowage_interface.py` (`KeepIns`, `PayloadZones`, `AccessPaths`) |
 | Control box, its entries, PSU vent, mains span, lift-out | control box lead | `tools/draw_wiring.py` through the module |
-| Lid and UV arm swing, argon line and valve, extraction port use | spin coater lead | `LidModel`, `ValveZone` here (ASSUMED until #302) |
+| Lid and UV arm swing, argon line and valve, extraction port use | spin coater lead | `LidModel`, `LidOpenDeg`, `LidHingeSide`, `ValveZone` here (ASSUMED until #302) |
 | Sensor probes, their cables and tubes | sensors lead | issue #333; envelopes in section 11 (PROVISIONAL) |
 
 ## 5. Envelope
@@ -93,9 +93,9 @@ Skin footprint outside: X -18.4 to 1015.9, Y -26.2 to 517.0.
 | FC | front | X 253.5..590 | fixed | the storage strip's front (storage loads from above); S-IN inside |
 | FR | front | X 590..1015.9 | hand | the box's lift-out (ADR-0015); carries P-UF and P-LF |
 | RL | rear | X -18.4..588 | fixed | the HEPA inlet, P-SENS, P-DP-PLEN, S-OUT |
-| RR | rear | X 588..1015.9 | hand | the chase behind the box; P-MAINS; P-DP-IN inside |
+| RR | rear | X 588..1015.9 | hand | the chase behind the box: UB's and LB's inline pairs (X4..X7, sensor cables, head camera USB, ODrive 24 V, J11) and two of the box's four bracket screws; P-MAINS; P-DP-IN inside; off for a lift-out |
 | L | left | Y -26.2..517.0 | fixed | P-AR, P-VALVE, P-EXT |
-| R | right | Y -26.2..517.0 | fixed | P-PSU, which comes off by hand |
+| R | right | Y -26.2..517.0 | hand | the chase beside the box: UR's six GX16 motor pairs and the gantry PE trunk at about h 184, out of reach through P-PSU (h 21.6..87.6); carries P-PSU; off for a lift-out |
 
 Each zone is 433 tall (h -12.95 to 420) and, with 2 mm for kerf and edges, fits one sheet. A hand panel holds with knurled M5 thumb screws in the same T-nuts: no tools. The skin takes seven 24 x 24 in sheets, one per zone; the caps and baffles come from the offcuts.
 
@@ -116,9 +116,9 @@ Each zone is 433 tall (h -12.95 to 420) and, with 2 mm for kerf and edges, fits 
 
 | Name | Where | Closure | Use |
 | --- | --- | --- | --- |
-| F-STO | front X 350..608.5, h 420..1000, and the roof over X 350..608.5 back to Y 440 (the strip to the box's screw heads, and the P-ULM hand path's back edge) | two-way zip, L-shaped flap rolled up to the ring | storage loading over the front top member; the lift-out hand path to P-ULM |
+| F-STO | front X 350..959.6, h 420..1000, and the roof over X 350..959.6 back to Y 440 (the strip and the box's top, clear of the right front post at X 967.8; the P-ULM hand path's back edge) | two-way zip, L-shaped flap rolled up to the ring | storage loading over the front top member; the lift-out hand path to P-ULM; the two prep towers out upward before a box lift-out (storage and control box leads, 2026-12-02) |
 | F-SYR | front X 7.8..253.5, h 420..1000 (clear of the corner post) | two-way zip | syringe swap above FL |
-| Outlet | roof X 700..800, Y 200..300 (100 cm2) | open grille in a rigid frame, no flap | the air's way out; sized by the stack effect (section 9) |
+| Outlet | roof X 255..330, Y 183..317 (75 x 134, 100.5 cm2): 20 clear of F-STO, a hand's width right of the syringe tower | open grille in a rigid frame, no flap | the air's way out; sized by the stack effect (section 9) |
 
 ## 6. Keep-ins and what the generator checks
 
@@ -130,22 +130,26 @@ Everything inside stays inside the skin's inner faces below h 420 and inside the
 | Syringe block, B post, B column, swept over B 0 to the head interface's B at a dose (271, PHOTO +-56) | head interface | pass, but only once J_MAX_POS (295 today) is lowered to the measured B at a dose, the head interface's warning; at 295 the B post's bottom reaches h -33, under the bench (section 14) |
 | B chain placeholder | head interface | OWED: Y -92 to 73 crosses the front skin (UNMEAS place) |
 | Chuck, bowl | head interface | the bowl reaches X -15.5 (chuck at X 111, ASSUMED) |
-| Spin coater lid and #236 UV arm: 30 to 135 deg reserved (the arm deploys by overtravel to about 130 and a cam lowers it into the bowl; M280 has no clamp, so the lid's stops are the limit); r 146.5 about the chuck, from the chuck top (h 140) to rim + 313 | `LidModel` (ASSUMED until #302) | OWED for the same reason |
-| Storage keep-ins and payload zones (bounding boxes, cuts ignored) | storage interface | all pass |
+| Spin coater bowl and #236 UV arm: r 146.5 about the chuck, from the chuck top (h 140) to the rim (h 192). The lid and arm move over servo 30 to 135 (M280 P1; the arm deploys by overtravel to about 130 and a cam lowers it into the bowl). These are servo degrees, not the lid's angle: the horn-to-lid linkage is not measured, and M280 has no clamp, so the lid's stops are the limit. | `LidModel` (ASSUMED until #302) | OWED: the bowl reaches X -35.5, past the left skin, with the chuck at X 111 (ASSUMED) |
+| Spin coater lid swing: a lid of the basin's diameter (D 253) carrying 80 (its plate, the #251 diffuser and its line) turns about a hinge at the rim to 135 deg, taken as its geometric angle at the stop. The hinge is at the RMR's rear (owner, 2026-12-02; the owner believes machine -Y, so its sign follows `YZeroAtBack`). Past vertical the lid leans toward the rear by D sin(a - 90) + T cos(a - 90) beyond the hinge line (Y 397.2), (253 + 80) sin 45 = 235.5 at 135 deg, and its corner at the hinge dips 56.6 below the rim. Even at 90 deg its top face stands 80 behind the hinge (Y 477.2), so the cap below already cuts the lid at vertical. Reserved: r 146.5 about the chuck from h 135.4 to h 457.3 (the lid's highest point, sqrt(253^2 + 80^2) over the rim), and toward the rear to the back members' inner face (Y 458.8) | `LidModel`, `LidOpenDeg`, `LidHingeSide` (ASSUMED until #302) | OWED: X, as the bowl |
+| The lid's full lean, uncapped, reaches Y 632.7, past the back members' inner face. The machine opens its lid today with the back members in place, so the reserve is capped there, and the lid's geometric angle at its stop, its angle per servo degree and what stands on it are owed (#302), not a clash with the rear skin or chase | `LidOpenDeg`, `LidModel` | OWED |
+| Storage keep-ins and payload zones (bounding boxes, cuts ignored); storage hardware stays under `StorageCeiling` 350 (`tools/stowage_interface.py`) | storage interface | all pass |
 | Control box and its lift-out sweep | box numbers | pass |
 | Gantry tall parts: inside the frame's inner plan up to h 600 | `GantryTallTop` (ASSUMED) | pass: rails and carriages guided on the top members may reach the frame's outer faces, where the film hangs, but not past them (`TallGuidedClear` 0); free-moving parts keep 25. How far the Y carriages stand out is owed |
-| Storage camera keep-in (placeholder up to h 450, Y to 455) | storage interface | OWED: 23.8 to the film at Y 478.8 (25 wanted); the camera has moved to the head |
+| Storage camera keep-in (`CameraKeepIn`, up to h 450) | storage interface | left out: a stale storage placeholder, to be removed (#240). Owner direction of 2026-11-28, relayed by the sensors lead on 2026-11-29: "The camera goes on the gantry head, not over the prep towers. The head lead mounts it." It stays a host-side USB device, its cable runs in the X and Y chains to UB (#277), and the head lead's mounting rule keeps camera, bracket and cable exit inside the head envelope |
 
-**The X conflict.** The head's swept volume needs the frame's inner faces at X -89.7 or less and X 859.7 or more (with the head interface's 2 mm margin). The box already touches the right members (their inner face at StripLeftX + 617.775), so a gap there only makes it worse. With the frame 1000 wide outside, the head fits only if the strip's machine X is 241.9 to 252.5, not 350; with StripLeftX 350, the frame must be at least 1097.5 wide outside. 28 of the 35 owed checks rest on these values. Measuring the gantry's outer size and the machine X of its inner faces (section 14, first item) settles them.
+**The X conflict.** The head's swept volume needs the frame's inner faces at X -89.7 or less and X 859.7 or more (with the head interface's 2 mm margin). The box already touches the right members (their inner face at StripLeftX + 617.775), so a gap there only makes it worse. With the frame 1000 wide outside, the head fits only if the strip's machine X is 241.9 to 252.5, not 350; with StripLeftX 350, the frame must be at least 1097.5 wide outside. 29 of the 37 owed checks rest on these values (some on other owed values too, such as the chuck's place). Measuring the gantry's outer size and the machine X of its inner faces (section 14, first item) settles the X conflict.
+
+**The machine says the model is wrong, not the head** (head lead, 2026-12-02). The machine homes to X0 today with Gripper-A (r 65 in the head interface, UNMEAS), so the real frame's left inner face is already at X -65 or less. The model's left inner face at X 7.8 contradicts a working machine, so `StripLeftX` 350 or the 1000 mm width is the wrong value. The open question is Gripper-B only (r 87.7 against 65, up to 23 more), which the head lead takes under #222 (`X_MIN_POS` or the endstop may move).
 
 ## 7. Access and service paths
 
 | Path | What opens | Check |
 | --- | --- | --- |
 | Storage loading | flap F-STO; the hand goes over the front top member (h 420) | pass |
-| Storage lift-out hand path to P-ULM (X 506..606, Y 340..440, h 215..500) | flap F-STO; the head parked clear | under the flap, meets no enclosure part: pass. It passes h 420..500, where the rails, X beam and chains are: OWED until a service park position is set |
-| Syringe swap: the C carriage from the front at any B, a hand (100) each side | panel FL below h 420, flap F-SYR above | open: pass. The hand reaches in between the front members (h 20..335 and 355..400 with FL off, above 420 with F-SYR open). The left hand (from X -31.5) passes the left members' inner face (X 7.8): OWED |
-| Box lift-out (lift 33 to 47.4, slide forward, ADR-0015) | panel FR, collars P-MAINS and P-PSU off | the sweep X 608.5..967.8, h to 335 meets nothing fixed: pass |
+| Storage lift-out hand path to P-ULM (X 506..606, Y 340..440, h 215..500) | flap F-STO; the gantry parked | under the flap, meets no enclosure part: pass. The storage interface parks the head: "While the connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352". That covers the head only; the X beam, rails and carriages between h 420 and 500 need a park Y clear of the hand path and of the prep towers' plan: OWED, jointly with the head lead |
+| Syringe swap: the C carriage from the front at any B, a hand (100) each side | panel FL below h 420, flap F-SYR above | open: pass, but only with the B post behind the barrel seen from the front. With today's placeholders (`USign`, `YZeroAtBack`, both UNMEAS) the post sits toward the front (Y 72.7..92.7), between the operator and the barrel's axis (Y 270.7): OWED. The hand reaches in between the front members (h 20..335 and 355..400 with FL off, above 420 with F-SYR open). The left hand (from X -31.5) passes the left members' inner face (X 7.8): OWED |
+| Box lift-out (lift 33 to 47.4, slide forward, ADR-0015) | the prep towers out upward through F-STO; hand panels RR, R and FR and collars P-MAINS and P-PSU off | the towers lie under F-STO's roof part, RR opens the rear chase behind the whole box, R the right chase beside it, and the sweep X 608.5..967.8, h to 335 meets nothing fixed: pass |
 | Mains switch Q0, the IEC cord | from the room, inside collar P-MAINS | the collar opens 139 x 66; where Q0 sits in it is not known (`MainsCuts` is None), and a whole hand does not fit |
 
 Barrel removal: how the barrel leaves the adapter is owed (section 14).
@@ -171,9 +175,10 @@ The positions of P-MAINS, P-PSU, P-UF and P-LF follow the box entries; P-AR, P-V
 Proposed by the spin coater lead; the owner has not confirmed the valve outside.
 - **Line order on the -X side:** cylinder, regulator, valve, bulkhead P-AR, with room for the 4 mm push-in and a short tube.
 - **The valve** (normally closed) has no mount today; it sits loose on the table. Its mount is reserved outside the left skin, next to P-AR: 100 out from the skin, Y 320..440, h 60..200 (`ValveZone`, ASSUMED). The bracket is a later part issue. Its body size and port threads are owed (#251 already asks for the outlet thread).
+- **Door cable** (control box lead): the 110 VAC door cable leaves through the M20 gland in P-MAINS and its collar, then runs outside the skin from the rear around to the operator panel (S1, H1) at the front, clear of the FFU intake and the P-PSU exhaust. Its length and sheets are the control box lead's change.
 - **Coil cable:** from the pin 42 relay in the box out by UB, along the rear chase (tied to the back members where it crosses the HEPA inlet's air) and out through P-VALVE, about 1.0 m.
 - **Inside:** 4 x 2 mm PTFE from P-AR along the left side to the back, then with UB's lid cables to the lid hinge, with a loop at the hinge axis; PU is acceptable at that crossing (#251). Flow 2 to 5 L/min. 2 m of tube holds pi x 1^2 x 2000 = 6.3 mL, about 0.19 s at 2 L/min.
-- **Open item, not designed here:** argon is 1.38 times as dense as air and pools low if the fan stops. The fan-fail signal (`filt low`, #333) closes the argon valve or at least annunciates: software only, category 2 at most. The firmware already drops the valve relay on boot, `M112` and a motor-power loss (#131).
+- **Open item, not designed here:** argon is 1.38 times as dense as air and pools low if the fan stops. The fan-fail signal (`filt low`, #333) closes the argon valve or at least annunciates: software only, category 2 at most. The firmware drops the valve relay on boot and on `kill()` (`M112`) always, and on a motor-power loss only when the contactor's aux contact is wired to pin 43 (gotcha 16, #131).
 
 ## 9. Air
 
@@ -188,18 +193,18 @@ Proposed by the spin coater lead; the owner has not confirmed the valve outside.
 | HEPA supply Q | 40 CFM = 0.01888 m3/s | INTERFACE |
 | Drawn by the box's PSU fan to the room | 10 CFM = 0.00472 m3/s | ASSUMED |
 | Heat inside | 150 W: the air warms 6.6 K, and the pressure grows 0.259 Pa per meter | ASSUMED |
-| Outlet grille, h 1000 | 100 cm2 (100 x 100) | INTERFACE |
+| Outlet grille, h 1000 | 100.5 cm2 (75 x 134) | INTERFACE |
 | Leaks (area, height) | bench seal 16 at h -13; split seals, bulkheads and glands 18 at h 120; panel seams 5 at h 200; the film's seal 30 at h 420; zips 10 at h 700 | ASSUMED |
-| Outflow | outlet 0.823 m/s; bench seal 0.718 m/s, the lowest | pass |
-| Pressure | about 0.83 Pa at the bench to 1.09 Pa at the outlet: computed, not measured, and no sensor reads it (section 11) | |
+| Outflow | outlet 0.821 m/s; bench seal 0.715 m/s, the lowest | pass |
+| Pressure | about 0.82 Pa at the bench to 1.09 Pa at the outlet: computed, not measured, and no sensor reads it (section 11) | |
 | Largest outlet at 150 W and 40 CFM | 264 cm2 | |
-| Most heat inside with every opening at 0.2 m/s | 995 W | |
-| Least FFU flow with every opening at 0.2 m/s | 26.6 CFM, 67 % of the design flow: the `filt low` alarm (#333) must trip above it | |
+| Most heat inside with every opening at 0.2 m/s | 986 W | |
+| Least FFU flow with every opening at 0.2 m/s | 26.7 CFM, 67 % of the design flow: `filt low` and `filt high` (#333) bound the flow from below; see section 11 | |
 
-- **The outlet's size** trades margin against pressure. At 196 cm2 the FFU could lose only 13 % of its flow before the bench seal fell under 0.2 m/s; at 100 cm2 it can lose a third (a loading filter, the FFU's own tolerance, a stronger PSU fan than assumed), and the pressure is still only about 1 Pa.
+- **The outlet's size** trades margin against pressure. At 196 cm2 the FFU could lose only 13 % of its flow before the bench seal fell under 0.2 m/s; at 100.5 cm2 it can lose a third (a loading filter, the FFU's own tolerance, a stronger PSU fan than assumed), and the pressure is still only about 1 Pa.
 - **No flap on the outlet.** A 0.025 mm PET flap on a level grille needs m g / A = 1390 x 25e-6 x 9.81 = 0.34 Pa to lift, against 1.09 Pa there: it would open, and its resistance would raise the pressure at the low leaks a little. It is left out because nothing comes in through an opening that flows out, and with the fan off no wet film is out.
-- **Storage flap open:** 2689 cm2 more, and room air comes in low (the lowest opening at -0.35 m/s). Open F-STO only with no wet film out.
-- **Reserved extraction port P-EXT:** at most 0.00737 m3/s (15.6 CFM) may be drawn there and still keep 0.2 m/s out of every opening. Its inlet sits low in the bowl's trough wall, below the substrate plane, outside the 220 mm disk, tangential in the spin direction (spin coater lead; ASSUMED until #302). It is off during a spin, or draws less than the argon bleed then. Connecting it to any exhaust is not in this interface.
+- **Storage flap open:** 6340 cm2 more (it now spans the box's top too), and room air comes in low (the lowest opening at -0.36 m/s). Open F-STO only with no wet film out.
+- **Reserved extraction port P-EXT:** at most 0.00735 m3/s (15.6 CFM) may be drawn there and still keep 0.2 m/s out of every opening. Its inlet sits low in the bowl's trough wall, below the substrate plane, outside the 220 mm disk, tangential in the spin direction (spin coater lead; ASSUMED until #302). It is off, or draws less than the argon flow, whenever the argon valve is open or the chuck spins (the argon window spans the UV cure, not only the spin). Connecting it to any exhaust is not in this interface.
 - **The box downstream** (agreed with the control box lead): the box draws work-area air through its top vents and cable slots; its PSU fan blows it to the room through P-PSU. The box is not the enclosure's relief. The HEPA fan runs from the box's switched mains after Q0, so it runs whenever the PSU fan does, and its flow stays above the PSU fan's. If the PSU fan blows into the box (`PsuFanOut`, ASSUMED out), P-PSU would feed room air into the work area: the owner reads the fan's arrow first.
 - **Leak flow for the record:** Q = Cd A sqrt(2 dP / rho). At 5 Pa that is 3.7 CFM per 10 cm2.
 
@@ -207,7 +212,7 @@ Proposed by the spin coater lead; the owner has not confirmed the valve outside.
 
 - 40 CFM carries rho cp Q = 1.2 x 1005 x 0.01888 = 22.8 W/K. 150 W inside (ASSUMED: motors, UV lamp, lid LEDs) warms the work-area air by 6.6 K. The box's own losses leave with its air through P-PSU. This is an input to the box's heat budget (#331).
 - Air volume 0.528 m3 (skin and tent, machine not subtracted): 129 air changes per hour. Well mixed, it clears 100x in ln(100) V / Q = 129 s after the tent is opened.
-- The heat bounds the outlet's size (section 9): with the 100 cm2 outlet the bench seal keeps 0.2 m/s out up to about 995 W inside; a 196 cm2 outlet would hold only to about 280 W.
+- The heat bounds the outlet's size (section 9): with the 100.5 cm2 outlet the bench seal keeps 0.2 m/s out up to about 986 W inside; a 196 cm2 outlet would hold only to about 280 W.
 
 ## 11. Cleanliness numbers and sensing ports
 
@@ -222,17 +227,18 @@ Proposed by the spin coater lead; the owner has not confirmed the valve outside.
 
 The sensors lead's requirements (issue #333). The envelopes are PROVISIONAL: the parts are not bought, and an SPS30 is taken as about 41 x 41 x 12 from its datasheet's drawing, for the hub builder to confirm.
 - **Inside SPS30 (S-IN):** near the spin coater at about bowl-rim height, its nearest point 200 to 300 mm from the bowl's edge; out of the head's swept volume and the FFU's supply; its inlet not facing the bowl and not in line of sight of the open lid (resin spray fouls its optics); inlet and outlet unblocked.
-- **Filter dP (`dpfilt`):** the pressure across the HEPA filter, the FFU's plenum (between its fan and its filter) minus the work area, on an SDP810 on the hub. Low means the fan stopped or the flow dropped; rising means the filter is loading. The -125Pa or -500Pa variant follows from the clean filter's drop at 40 CFM, from the FFU's datasheet.
+- **Filter dP (`dpfilt`):** the pressure across the HEPA filter, the FFU's plenum (between its fan and its filter) minus the work area, on an SDP810 on the hub. Low means the fan stopped or the flow dropped; rising means the filter is loading. The -125Pa or -500Pa variant is chosen, with margin, from the plenum pressure at 26.7 CFM on the FFU's fan curve (`dpFiltMax`), not from the clean drop at 40 CFM, so a loaded filter cannot saturate the -125Pa part. The same drop can mean a loaded filter or a weak fan, so `filt low` (`dpFiltMin`, the clean filter's drop at 26.7 CFM: a stopped or slowed fan) and `filt high` (`dpFiltMax`: a filter loaded until the flow falls under 26.7 CFM) bound the flow together; a weak fan on a partly loaded filter is caught only by the anemometer reading of section 15.
 - **Work-area tap (P-DP-IN):** any still spot inside reachable from the rear chase, its opening across the local flow.
 - **Routing (control box lead):** UF and LF leave the box toward the operator panel, outside the envelope. Every sensor cable and tube that starts inside enters the box through UB, by way of the rear chase.
 - **Plenum tap (P-DP-PLEN):** a tap on the FFU between its fan and its filter (the FFU part provides it); its tube passes the rear skin through a sealed bulkhead. Both tubes run to the SDP810 in the box, about the same length (coil the shorter), with no kinks.
 - **Outside SPS30 (S-OUT):** room air outside, near the FFU's intake, away from the outlet and the PSU exhaust.
 
-With the assumed chuck (X 111, Y 270.7), the head's swept volume covers the whole interior from Y 6 to 381 at rim height, and the 200 to 300 mm band misses the left skin. The inside sensor therefore goes on the inside face of the fixed front panel FC, in the 29 mm between the head's reach and the skin; it moves if the chuck's measured place moves the band. Its cable stays out of the box's lift-out sweep (up to h 335 across the box's width): up FC to the front middle member's top face (h 355 to 400), along it, down the right chase, through a split seal in the corner baffle and along the rear chase to UB. P-DP-IN sits in the rear chase behind the box, in still air away from the inlet, so its tube to UB is short.
+With the assumed chuck (X 111, Y 270.7), the head's swept volume covers the whole interior from Y 6 to 381 at rim height, and the 200 to 300 mm band misses the left skin. The inside sensor therefore goes on the inside face of the fixed front panel FC, in the 29 mm between the head's reach and the skin; it moves if the chuck's measured place moves the band. Its cable stays out of the box's lift-out sweep (up to h 335 across the box's width): up FC to the front middle member's top face (h 355 to 400), along it, down the right chase, through a split seal in the corner baffle and along the rear chase to UB. P-DP-IN sits in the rear chase behind the box, in still air away from the inlet, so its tube to UB is short; its dead end at about 0.26 m/s reads about 0.04 Pa of dynamic error, negligible against the filter's drop (control box lead).
 
 | Port | Envelope | Faces | Cable or tube | Check |
 | --- | --- | --- | --- | --- |
 | S-IN | X 280..321, Y -23..-11, h 170..211, on FC's inside face | +X, away from the bowl | UART to UB, about 1.9 m by the route above (the hub builder checks the length) | 202 from the bowl's edge (200..300); 10 clear of the head; 525 from the inlet |
+| S-TRH | X 325..345, Y -23..-13, h 170..190, on FC's inside face beside S-IN (about 20 x 20 x 10, ASSUMED: part not chosen) | +X, away from the bowl | the inside T/RH (#239 `tenc`, `rh`), bundled with S-IN's cable on the same route to UB, about 1.9 m (too long for plain I2C0) | 10 clear of the head; 527 from the inlet |
 | P-DP-IN | X 940..960, Y 503.8..513.8, h 300..320, a tube end clipped to RR's inside face in the rear chase, above the box | -X, along the skin, across the flow | dpfilt's downstream tube, about 0.45 m to UB | out of the lift-out sweep; 540 from the inlet |
 | S-OUT | X 440..481, on RL's outside face, h 160..201 | down | UART through P-SENS and the rear chase to UB, about 0.4 m | 20 from the FFU |
 | P-DP-PLEN | a tap on the FFU's plenum; bulkhead in RL at X 430, h 260 | | dpfilt's upstream tube, about 0.35 m to UB; coil it to match the 0.45 m work-area tube | 5 from the FFU zone |
@@ -247,7 +253,7 @@ The SPS30 is a trend sensor only: it cannot resolve class 7.
 | --- | --- | --- |
 | 1/8 in clear cast acrylic, 24 x 24 in | 7 sheets (1.37 m2 of skin; caps and baffles from the offcuts) | polycarbonate: dearer for no gain here; corrugated plastic: opaque, the operator watches the run |
 | Closed-cell foam gasket tape, about 3 mm compressed | the panels' edges on members and spacers | Misumi HSCP3H EPDM clamp: untested with 3.18 to 3.56 mm acrylic, needs each panel cut to its member window, price not read; HSCKF5 slot covers: the panels cover the outer slots |
-| M5 screws and roll-in T-nuts; knurled M5 thumb screws for FL, FR, RR | per panel | McMaster 4072N22 hangers and McMaster panel seals (made for 5 mm slots; seals go in before assembly) |
+| M5 screws and roll-in T-nuts; knurled M5 thumb screws for FL, FR, RR, R | per panel | McMaster 4072N22 hangers and McMaster panel seals (made for 5 mm slots; seals go in before assembly) |
 | Spacers 35 mm (rear) and 25 mm (right) | at the rear and right members' slots | a second frame behind the box: more 2020 for the same chase |
 | 2020 for posts and roof ring | 5.16 m, with corner brackets from the box's kit | steel rod: needs its own clamps and corners |
 | Anti-static clear film, about 0.3 mm | 2.24 m2 before hems, two zips | 6 mil polyethylene drop cloth: cheapest, but it charges and pulls dust onto itself; any film is bought only after its 365 to 405 nm transmission is known |
@@ -264,28 +270,30 @@ The SPS30 is a trend sensor only: it cannot resolve class 7.
 
 - The HEPA fan runs whenever the box has mains after Q0. No wet film is out with the fan off.
 - Open F-STO and F-SYR only with no wet film out.
-- Before a box lift-out: take off P-PSU and P-MAINS from outside and panel FR; unplug UF's and LF's inline connectors outside FR.
+- Box lift-out, in this order (control box lead, 2026-12-02; the box side is `docs/wiring/interface.md`): unplug the mains cord; free the 110 VAC door cable at the operator panel (S1, H1), since it is wired to X1 inside with no connector; take the two prep towers out upward through F-STO and unplug the UL and ULM beam plugs into the strip; take off RR and R, unplug the UB, LB and UR inline pairs and the gantry PE trunk, and take out the two back bracket screws; take off P-PSU, P-MAINS and FR, unplug UF's and LF's inline connectors outside FR and the Mega USB at its far end, and take out the two front bracket screws (ADR-0015: one bracket at each lower post, front and back); then lift 33 to 47.4 and slide the box forward under the front middle member.
 - After any panel or flap was open, wait 3 min (129 s for 100x, rounded up) before a wet step.
 - Nothing is stored on the tent's roof; the outlet stays clear.
 
 ## 14. Owed measurements, in the order they unblock work
 
-1. **The gantry's outer size and position:** outer X and Y, and the machine X of its left and right inner faces at X0 and X 770. Settles the X conflict (28 owed checks).
+1. **The gantry's outer size and position:** outer X and Y, and the machine X of its left and right inner faces at X0 and X 770. Settles the X conflict (29 owed checks rest on it). The owner has deferred this tape measurement; the frame's X values stay ASSUMED.
 2. **The box's X in the gantry:** the gap from the box's right panel to the right members.
 3. **Member heights on all four faces**, the left and right sides too, and any side middle member.
-4. **The C motor's top at B0** by tape (928 today from a photo chain), and **the overhead shelf's height**.
-5. **The X beam, carriages and rails**: their highest points and plan extents, and how far the Y carriages stand out from the side top members. **The X and Y chains**: position, loop radius, highest point. **A service park position** clear of the P-ULM hand path.
-6. **The chuck's place and height** (the head interface's owed values) and **the spin coater lid and UV arm**: hinge side, diameter, what stands on it, from #302. The inside sensor's place follows the chuck.
+4. **The C motor's top at B0** by tape (928 today from a photo chain), **what moves with Z above the head top** (the 52 over the C-collar is a placeholder; a Z extrusion sliding through its carriage rises above the head at Z0), and **the overhead shelf's height**: the roof's height drivers.
+5. **The X beam, carriages and rails**: their highest points and plan extents, and how far the Y carriages stand out from the side top members. **The X and Y chains**: position, loop radius, highest point. **A service park position** for the X beam, rails and carriages at a Y clear of the P-ULM hand path and of the prep towers' plan (the storage rule parks the head only); owed jointly with the head lead.
+6. **The chuck's place and height** (the head interface's owed values) and **the spin coater lid and UV arm**: the hinge's machine Y sign (at the rear, owner; machine -Y, the owner believes), the lid's geometric angle at its stop and its angle per servo degree (the horn-to-lid linkage), diameter, what stands on it, from #302. **Which side of the barrel the B post stands on**, seen from the front (`USign`, `YZeroAtBack`): the syringe swap's pass rests on it. The inside sensor's place follows the chuck.
 7. **The PSU fan**: direction, diameter, rated flow.
 8. **The IEC inlet part** (its flange and cut-out).
 9. **The argon valve**: body size and port threads, and the regulator outlet's tube size.
 10. **Free room** left, right and behind the bench (the left needs 150 for the valve zone, with the cylinder and regulator beyond; the rear 300 for the FFU and a hand at P-MAINS; the right 100).
-11. **The rubber feet**: confirm `draw_wiring.py`'s 0.51 in under the gantry's lower members too.
+11. **The rubber feet**: confirm `draw_wiring.py`'s 0.51 in under the gantry's lower members too. **The head's h datum:** whether the owner's 20.0 in "above the table" for the head top at Z0 is from the bench top or from the lower members' underside (h 0); from the bench, every head height here is 12.95 high (conservative for the roof).
 12. **The barrel's removal path**: the owner shows it once.
 13. **The tent film's** transmission at 365 to 405 nm.
 14. **An action, not a reading:** lower J_MAX_POS to the measured B at a dose (the head interface's warning); the syringe block's pass here holds only then.
 
 ## 15. Commissioning test (later, not in this interface)
+
+At commissioning and at every filter change, read the face velocity at the FFU's opening with a hand anemometer and record it. It catches a weak fan on a partly loaded filter, which `filt low` and `filt high` cannot tell apart (#333).
 
 One ISO 14644-1 classification with a borrowed 0.1 CFM (2.83 L/min) particle counter at >= 0.5 and >= 5 um, at rest and in operation. At class 7 and >= 5 um (2930 per m3, Table 1) each location needs at least 20 / 2930 m3 = 6.8 L (Annex A), 2.4 min. ISO 14644-1 Table A.1 sets the number of locations from the floor area (about 0.55 m2 here); check the table before the test.
 
@@ -293,12 +301,12 @@ One ISO 14644-1 classification with a borrowed 0.1 CFM (2.83 L/min) particle cou
 
 - The parser read the head numbers as the head generator holds them; the reach band, the mast and the strip's machine X agree across the head and storage interfaces.
 - The head's swept tiers inside the frame (the head interface's margin) and the skin (10).
-- Every keep-in inside the skin below h 420 and inside the tent above it; the roof under the overhead shelf.
-- The storage flap over the P-ULM hand path, and a park position for it; the syringe swap opening; the box's lift-out sweep against every fixed part.
+- Every keep-in inside the skin below h 420 and inside the tent above it, except the stale storage camera placeholder; the lid's rear lean against the back members; the roof under the overhead shelf.
+- The storage flap over the P-ULM hand path and the prep towers, clear of the right front post, and a park position for the hand path; the syringe swap opening and the B post's side of the barrel; RR and R over the chases; the box's lift-out sweep against every fixed part.
 - Chase depths at UB, LB and UR; where each box entry opens; the box's back panel against the back members (ADR-0015's open 4.56 mm).
 - Pass-throughs clear of the members and of each other (the collars' bottoms on the members, gasketed), each in one panel zone; the inlet and the outlet.
 - Every enclosure solid against every keep-in solid.
-- The sensing ports: S-IN's distance to the bowl and its height, S-IN and P-DP-IN out of the head and the storage keep-ins and away from the inlet and outlet, S-OUT near the FFU, P-DP-PLEN beside it.
+- The sensing ports: S-IN's distance to the bowl and its height, S-IN, S-TRH and P-DP-IN out of the head and the storage keep-ins and away from the inlet and outlet, S-OUT near the FFU, P-DP-PLEN beside it.
 - The outflow by height with the stack effect, the largest outlet, the heat limit, the least FFU flow, the extraction limit, the open storage flap, the PSU fan's direction, heat, recovery, settling, the commissioning sample.
 - Each panel zone in one panel with 2 mm kerf; the 2020, film and acrylic quantities.
 - Free room on each side.
