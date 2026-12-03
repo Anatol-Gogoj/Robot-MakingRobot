@@ -89,6 +89,21 @@ DriverPins = {  # drawn axis: (PUL+ = STEP, DIR+ = DIR, ENA+ = ENABLE)
 PendingAxes = ("U",)               # drawn, but not in the firmware yet
 SchDrvW, SchDrvPitch = 22.0, 25.0  # sheet 1: driver box width and pitch, eight in a row
 EndstopPins = [("X", "3"), ("Y", "14"), ("Z", "40"), ("A", "15"), ("B", "23"), ("C", "A9")]
+# The gantry's endstops on X4 (issue #277): A's pin 15 is the cartridge column's top beam B1 of the storage strip
+# (#276), so its cable lands on P-UL by UL with the other beam cables, not on X4.
+GantryEndstops = [(ax, p) for ax, p in EndstopPins if ax != "A"]
+# P-UL (issue #277, ADR-0031): one pluggable block of three poles (24 V from F1-1, 0 V to 0V-S, the beam's output)
+# per required beam of the storage strip, as tools/stowage_interface.py BeamPins confirms them: the library beams A
+# and B (pins 57, 58) and C's beams B1 and B2 (15, 47). StorageCrossCheck() reads BeamPins and fails if a required
+# beam has no block here. D's optional beam (59) has no block yet: a fifth cable needs 3 more poles, which the rail
+# would hold only with no room to spare (the control box lead's open item). (cable, label, Mega pin or None, wire
+# class). Only B1, on today's A endstop pin, and its 0 V are wired in; the rest wait on the storage firmware and F1-1.
+PulCables = (("library A", "A3"), ("library B", "A4"), ("C's B1", "15"), ("C's B2", "47"))
+PulPoles = [p for cable, pin in PulCables
+            for p in ((cable, "24", None, "va"), (cable, "0V", "0V" if pin == "15" else None, "zs"),
+                      (cable, pin, pin, "sg"))]
+FieldGroups = [("X2", 7), ("P-UL", None), ("X4", 2 * len(GantryEndstops)), ("X5", 6), ("X6", 6), ("X7", 5),
+               ("X8", 4)]
 OtherPins = {"servo gripper": "5", "servo lid": "6", "UV SSR": "4", "valve SSR": "42",
              "lid switch S5": "39", "motor power sense": "43", "ODrive TX2": "16",
              "ODrive RX2": "17"}
@@ -1448,6 +1463,7 @@ def GroundBar(kind):
     return (px - 6.0, py - 3.0, px + 6.0, py + 23.0) if kind == "base" else (px - 4.0, py - 6.0, px + 4.0, py + 24.0)
 
 
+LowerExits = ("LF", "LB")         # the lower deck's grommets (issue #277)
 SsrNames = ["SSR-UV", "SSR-valve", "tower R", "tower A", "tower G", "buzzer"]
 TowerSsr = ["tower R", "tower A", "tower G", "buzzer"]
 PiTowerGpio = [Gpio(u) for u in ("status tower red", "status tower amber", "status tower green", "buzzer")]
@@ -1455,8 +1471,8 @@ PiTowerGpio = [Gpio(u) for u in ("status tower red", "status tower amber", "stat
 
 def SlotWires():
     """[(slot, class, lower end, upper end, what)] for every conductor that changes deck, each once.
-    An end in a slot or a grommet is named by it; the door cable passes slot 3 to the lower left
-    grommet."""
+    An end in a slot or a grommet is named by it: the door cable passes slot 3 to the lower front grommet LF,
+    the screen's 12 V slot 2 to LF, and J11 slot 2 to the lower back grommet LB (issue #277)."""
     out = []
     for ax in DriveAxes:
         n = FuseUse["FB2"].index(ax) + 1
@@ -1475,8 +1491,11 @@ def SlotWires():
             (2, "pe", "bar.3", "bar.2", "lower ground bar to upper ground bar"),
             (2, "va", "FB1.3", "12 V DC-DC.+Vin", "F1-3 to the 12 V DC-DC +Vin (screen supply)"),
             (2, "zp", "Star S.P12", "12 V DC-DC.-Vin", "12 V DC-DC -Vin to star S"),
-            (2, "lv", "LL", "12 V DC-DC.+Vo", "screen +12 V: the plug's pigtail, via the lower left grommet"),
-            (2, "zl", "LL", "12 V DC-DC.-Vo", "screen 12 V return, isolated: the same pigtail"),
+            (2, "lv", "LF", "12 V DC-DC.+Vo", "screen +12 V: the plug's pigtail, via the lower front grommet"),
+            (2, "zl", "LF", "12 V DC-DC.-Vo", "screen 12 V return, isolated: the same pigtail"),
+            (2, "sg", "LB", "MEGA.17", "J11: Mega 17 (RX2) from the ODrive's TX, via the lower back grommet"),
+            (2, "sg", "LB", "MEGA.16", "J11: Mega 16 (TX2) to the ODrive's RX"),
+            (2, "zs", "LB", "0V-S.9b", "J11: 0V-S to the ODrive's J11 GND"),
             (3, "va", "FB1.5", "X2.1b", "F1-5 to X2 1 (E-stop latch)"),
             (3, "ve", "K2.5", "X2.3b", "K2 5 to X2 2b (seal-in, node X)"),
             (3, "ve", "K2.6", "X2.4b", "K2 6 to X2 3 (node Y)"),
@@ -1484,9 +1503,9 @@ def SlotWires():
             (3, "sg", "K2.7", "MEGA.43", "K2 7 to Mega 43 (motor power sense)"),
             (3, "zs", "K2.8", "0V-S.1a", "K2 8 to 0V-S"),
             (3, "zs", "Star S.0VS", "0V-S.4a", "star S to 0V-S: the Mega's 0 V reference (ADR-0021)"),
-            (3, "va", "LL", "X2.1a", "door cable: X2 1 to S2 NC1, via the lower left grommet"),
-            (3, "ve", "LL", "X2.2a", "door cable: NC1 and S3 (node X) to X2 2"),
-            (3, "ve", "LL", "X2.4a", "door cable: S3 (node Y) to X2 3")]
+            (3, "va", "LF", "X2.1a", "door cable: X2 1 to S2 NC1, via the lower front grommet"),
+            (3, "ve", "LF", "X2.2a", "door cable: NC1 and S3 (node X) to X2 2"),
+            (3, "ve", "LF", "X2.4a", "door cable: S3 (node Y) to X2 3")]
     return out
 
 
@@ -1502,7 +1521,7 @@ def LowerWiring(d):
     bay = (r24["a1"] + Chan, k2[1], r24["a1"] + Chan + 58.0, k2[1] + 63.0)
     bar = GroundBar("base")
     s1, s2, s3 = CableSlots
-    llu = [u for _, u, _, k in CableEntries if k == "LL"][0]
+    u = dict((k, uu) for _, uu, _, k in CableEntries)
     # lanes: the duct between the fuse rail and the 24 V row runs on (free) to the back ring; free
     # channels in front of the 24 V row, along its top, in the channel at its end, over the servo PSU,
     # and behind it round the base PE stud; the mains duct, and the strips each side of the 110 V rail
@@ -1518,12 +1537,15 @@ def LowerWiring(d):
     d.AddLane("mains front", (mains[2], PsuY0, Out, k1[1]), "x")
     d.AddLane("mains back", (mains[2], k1[3], Out, PsuY1), "x")
     d.AddLane("back", (Out, PsuY0, BoxD, PsuY1), "y")
-    d.AddLane("LL", (llu - GrommetHole / 2, 0.0, llu + GrommetHole / 2, low[1]), "y")
+    # issue #277: the operator panel's feeds leave by the lower front grommet, from the channel in front of the 24 V
+    # row; the ODrive's feed and J11 by the lower back one, at the back end of the lower duct
+    d.AddLane("LB", (BoxD - Frame - RingClear, u["LB"] - GrommetHole / 2, BoxD, u["LB"] + GrommetHole / 2), "y")
     d.Mains = ("mains front", "mains back", "back")
     d.InLane("S1", "over servo", x=(s1[0] + s1[2]) / 2)
     d.InLane("S2", "slot 2", x=min((s2[0] + s2[2]) / 2, bar[0] - 6.0))
     d.InLane("S3", "slot 3", x=(s3[0] + s3[2]) / 2)
-    d.InLane("LL", "LL", y=0.0)
+    d.Exit("LF", "front", "front", u["LF"] - 21.0, u["LF"] + 21.0)
+    d.Exit("LB", "LB", "back", u["LB"] - 21.0, u["LB"] + 21.0)
     d.Exit("inlet", "back", "back", InletU - 9.0, InletU + 9.0)
     d.Exit("gland", "back", "back", DoorGland[0] - 6.0, DoorGland[0] + 6.0)
 
@@ -1608,12 +1630,15 @@ def LowerWiring(d):
     W("ve", "FB2.9", "servo PSU.IN+")
     W("zp", "servo PSU.IN-", "Star S.SP")
     W("zl", "servo PSU.OUT-", "servo PSU.IN-")   # isolated DDR-30G-5: the servos' 0 V meets 0 V here
-    W("ve", "FB2.8", "LL")
-    W("zp", "0V-P 2.OD", "LL")
-    W("lv", "5 V PSU.OUT+", "LL")
-    W("zl", "5 V PSU.OUT-", "LL")
+    d.Out("ve", "FB2.8", "LB")
+    d.Out("zp", "0V-P 2.OD", "LB")
+    d.Out("lv", "5 V PSU.OUT+", "LF")
+    d.Out("zl", "5 V PSU.OUT-", "LF")
     for slot, cls, a, b, _ in SlotWires():
-        W(cls, a if a != "LL" else "S%d" % slot, "S%d" % slot if a != "LL" else "LL")
+        if a in LowerExits:
+            d.Out(cls, "S%d" % slot, a)
+        else:
+            W(cls, a, "S%d" % slot)
     return d
 
 
@@ -1623,7 +1648,7 @@ def UpperWiring(d):
     fd, sd, md = UpRows["field duct"], UpRows["signal duct"], UpRows["motor duct"]
     up = UpperRails()
     clamp = ShieldBarBox()
-    back0, back1 = BackRunX - DuctWide / 2, BackRunX + DuctWide / 2
+    back0, back1 = BackRunX - BackRunW / 2, BackRunX + BackRunW / 2
     feed = DuctBox("upper", "24 V feeds")
     ssrIn = DuctBox("upper", "SSR inputs")
     ssr = B["SSR-UV"]
@@ -1644,15 +1669,19 @@ def UpperWiring(d):
     # the 24 V feed duct's lane reaches up past slot 1 to slot 2's channel: the screen's 12 V pair runs in
     # the duct from the DC-DC's output toward slot 2 (issue #264)
     d.AddLane("feed duct", (feed[0], s2[3], feed[2], md[0]), "y")
-    # the shield bar lies beside the motor duct's back end (issue #264): the motor cables stay in the
-    # duct to the back run, and each cable's drain wire crosses from the duct to its own terminal on the
-    # bar. U's cable, nearest the upper right grommet, passes the bar's back end to the wall.
+    # the shield bar lies beside the motor duct's back end (issue #264), and each motor cable's drain wire crosses
+    # from the duct to its own terminal on it. Since issue #277 the strip motors A and U stay in the duct to the
+    # back run and ULM; the other six leave it in front of the bar for UR ("motor exit").
     d.AddLane("motor duct", (DrvX[0], md[0], back0, md[1]), "x")
     d.AddLane("drains", (clamp[0], md[1], clamp[2], clamp[1]), "x")
     d.AddLane("back run", (back0, 0.0, back1, md[1]), "y")
     d.AddLane("past bar", (clamp[2], md[1], back0, clamp[3]), "y")
     d.AddLane("right wall", (Frame + 1.0, clamp[3], back1, BoxW - 2.0), "x")
     d.AddLane("behind", (back1, In, bar[0] - 2.0, BoxW - 2.0), "y")
+    # issue #277: the six gantry and syringe block motor cables leave the motor duct in the free strip in front of
+    # the shield bar for UR; the field cables run along the left wall past the field rail's end, cross the strip
+    # motors' cables where those drop into ULM, and run behind the back run to UB
+    d.AddLane("motor exit", (DrvX[0], md[1], clamp[0] - 2.0, clamp[3]), "y")
     dc = B["12 V DC-DC"]
     d.InLane("S1", "feed duct", y=(s1[1] + s1[3]) / 2)
     d.InLane("S2", "slot 2", x=(s2[0] + s2[2]) / 2)
@@ -1661,16 +1690,24 @@ def UpperWiring(d):
     d.Exit("UL", "left wall", "left", u["UL"] - 21.0, u["UL"] + 21.0)
     d.Exit("UF", "front", "front", u["UF"] - 21.0, u["UF"] + 21.0)
     d.Exit("UR", "right wall", "right", u["UR"] - 21.0, u["UR"] + 21.0)
+    d.Exit("UB", "behind", "back", u["UB"] - 21.0, u["UB"] + 21.0)
 
     # field rail
+    ng = len(GantryEndstops)
     blocks = [("X2", ["1", "2", "2b", "3", "3b", "4", "5"], [(1, 2), (3, 4)], "E-stop"),
-              ("X4", ["3", "14", "40", "15", "23", "A9"] + ["C"] * 6, [(6, 11)], "endstops"),
+              ("X4", [p for _, p in GantryEndstops] + ["C"] * ng, [(ng, 2 * ng - 1)], "endstops"),
               ("X5", ["V+", "V+", "0V", "0V", "P0", "P1"], [(0, 1), (2, 3)], "servos"),
               ("X6", ["UV+", "UV-", "S5", "S5c", "V+", "V-"], [], "lid, valve"),
               ("X7", ["R", "A", "G", "Bz", "C"], [], "tower"),
               ("X8", ["-", "-", "-", "-"], [], "spare")]
     for key, labels, bridges, note in blocks:
         d.Block(key, B[key], labels, "left wall", "field duct", bridges=bridges, title=key, note=note)
+    # P-UL: the storage strip's beam cables on pluggable blocks, one per cable (issue #277), and the field rail's
+    # USLKG 5, which takes their drains, beside it by UL
+    d.Block("P-UL", B["P-UL"], [lab for _, lab, _, _ in PulPoles], "left wall", "field duct", title="P-UL",
+            note="beams", size=0.9)
+    d.Part("PE-UL", B["PE-UL"], [], dashed=True)
+    d.Face("PE-UL", "y0", "left wall", ["1"], [""])
     # logic rail
     d.Part("MEGA", B["Mega 2560"], ["Arduino Mega 2560", "screw-terminal shield", "on a DIN carrier",
                                            "USB from the Pi"], size=1.6, at=(0.5, 0.47))
@@ -1692,7 +1729,7 @@ def UpperWiring(d):
         d.Face(name, "x1", "SSR outputs", ["OUT+", "OUT-"], ["+", "-"], size=0.8, pad=0.05)
     # drivers and the shield bar
     for ax in RowAxes:
-        d.Part(ax, B[ax], [ax, "TB6600"] + (["mask library"] if ax == "U" else []), size=2.0)
+        d.Part(ax, B[ax], [ax, "TB6600", DriverAmps[ax]] + (["mask library"] if ax == "U" else []), size=2.0)
         d.Face(ax, "y0", "signal duct", ["SIG", "COM"], ["sig", "com"])
         d.Face(ax, "y1", "motor duct", ["+V", "0V", "M"], ["+V", "0V", "M"])
     d.Part("clamp", clamp, ["shield bar, EC2GB152: motor drain wires"], size=1.1, at=(0.5, 0.7), dashed=True)
@@ -1710,12 +1747,22 @@ def UpperWiring(d):
         W("sgc", "MEGA.g" + ax, ax + ".SIG")
         W("zs", ax + ".COM", "0V-S.%db" % (i + 1))
         W("pe", ax + ".M", "clamp." + ax)          # the cable's drain wire to the shield bar
-        if ax != ShieldUrAxis:
+        if ax in UlmAxes:
             W("cb", ax + ".M", "ULM", weight=2)
-    d.Out("cb", ShieldUrAxis + ".M", "UR", weight=2)
-    for i, (ax, pin) in enumerate(EndstopPins):
+        else:
+            d.Out("cb", ax + ".M", "UR", weight=2)
+    for i, (ax, pin) in enumerate(GantryEndstops):
         W("sg", "MEGA." + pin, "X4.%db" % (i + 1))
-    W("zs", "X4.7b", "0V-S.3a")
+    W("zs", "X4.%db" % (ng + 1), "0V-S.3a")
+    # P-UL: only B1, on today's A endstop pin 15, and its cable's 0 V are drawn (the rest wait on the storage
+    # firmware and F1-1)
+    for i, (cable, lab, pin, c) in enumerate(PulPoles):
+        if pin == "15":
+            W("sg", "MEGA.15", "P-UL.%db" % (i + 1))
+        elif pin == "0V":
+            W("zs", "P-UL.%db" % (i + 1), "0V-S.5a")
+        d.Out(c, "P-UL.%da" % (i + 1), "UL")
+    d.Out("pe", "PE-UL.1", "UL")
     W("zs", "MEGA.GND", "0V-S.2a")
     W("sg", "MEGA.5", "X5.5b")
     W("sg", "MEGA.6", "X5.6b")
@@ -1733,24 +1780,21 @@ def UpperWiring(d):
     for a, b in zip(TowerSsr, TowerSsr[1:]):
         W("va", a + ".OUT+", b + ".OUT+")
         W("sg", a + ".IN-", b + ".IN-")
-    # cables to the Pi and the ODrive at the operator panel and the spin coater, through the front
+    # cables to the Pi at the operator panel, through the front; J11 goes down slot 2 to LB (SlotWires())
     d.Out("sgc", "MEGA.USB", "UF")
-    d.Out("sg", "MEGA.17", "UF")
-    d.Out("sg", "MEGA.16", "UF")
-    d.Out("zs", "0V-S.9b", "UF")
     for name in TowerSsr:
         d.Out("sg", name + ".IN+", "UF")
     d.Out("sg", "tower R.IN-", "UF")
     # field cables
     fieldCls = {"X4": ["sg"] * 6 + ["zs"] * 6, "X5": ["lv", "lv", "zl", "zl", "sg", "sg"],
                 "X6": ["ve", "zp", "sg", "zs", "ve", "zp"]}
+    fieldCls["X4"] = ["sg"] * ng + ["zs"] * ng
+    fieldCls["X7"] = ["va", "va", "va", "va", "zp"]
     for key, cls in fieldCls.items():
         for i, c in enumerate(cls):
-            d.Out(c, "%s.%da" % (key, i + 1), "UL")
-    for i, c in enumerate(["va", "va", "va", "va", "zp"]):
-        d.Out(c, "X7.%da" % (i + 1), "UR")
+            d.Out(c, "%s.%da" % (key, i + 1), "UB")
     W("pe", "clamp.PE", "bar.1")
-    W("pe", "bar.3", "ULM")
+    d.Out("pe", "bar.3", "UR")
     for slot, cls, a, b, _ in SlotWires():
         W(cls, "S%d" % slot, b)
     return d
@@ -2011,16 +2055,15 @@ def MainsWireChecks(d):
 
 
 ExitNotes = {
-    "LL": ["Lower left grommet", "ODrive 24 V: F2-8 and 0V-P 2", "Pi 5 V: the 5 V PSU",
-           "screen 12 V: the DC-DC's plug pigtail", "E-stop loop: the door cable from X2"],
+    "LF": ["LF, lower front", "to the operator panel: Pi 5 V, screen 12 V,", "the E-stop loop (door cable from X2)"],
+    "LB": ["LB, lower back", "to the spin coater base:", "ODrive 24 V (F2-8, 0V-P 2), J11"],
     "inlet": ["IEC inlet with switch Q0", "L, N, PE"],
     "gland": ["M20 gland: door 110 V", "X1 1-3 and PE"],
-    "UL": ["Upper left grommet: field cables", "X4 to the endstops, a pair each; X5 to the servos;",
-           "X6 to the lid (S4 and UV array, S5) and the argon valve"],
-    "ULM": ["Upper left grommet 2", "7 motor cables, gantry PE trunk"],
-    "UF": ["Upper front grommet", "to the operator panel: Mega USB, Pi GPIO to the tower SSRs;",
-           "to the spin coater base: J11 (ODrive UART)"],
-    "UR": ["Upper right grommet", "X7 to the tower, U's motor cable"],
+    "UL": ["UL: the storage strip's beam cables", "on P-UL's pluggable blocks; drains to the USLKG 5"],
+    "ULM": ["ULM", "the strip motors A and U"],
+    "UF": ["UF, upper front", "to the operator panel: Mega USB, Pi GPIO", "to the tower SSRs, camera USB"],
+    "UR": ["UR: the gantry and syringe block motors", "X, Y1, Y2, Z, B, C; the gantry PE trunk"],
+    "UB": ["UB, upper back", "X4 to X7: endstops, servos, lid", "and valve, tower; sensor hub, camera"],
 }
 FuseUse = {"FB2": ["X", "Y1", "Y2", "Z", "A", "B", "C", "ODrive", "servo", "UV", "valve", "U"],
            "FB1": ["spare", "5 V PSU", "12 V DC-DC", "tower", "latch", "spare", "spare", "spare", "spare", "spare", "spare",
@@ -2056,14 +2099,18 @@ def WireNotes(deck):
             "Mains duct: a separator between the 110 VAC wires and the PSU's DC and PE leads. Every 110 VAC",
             "terminal finger-safe or covered (ADR-0013). Fuses: F3-1 25 A and F3-2 10 A (10 x 38 mm, DC),",
             "F2-1 to F2-7 and F2-12 5 A, F2-8 10 A, F2-9 3 A, F2-10 and F2-11 2 A; F1-2 to F1-5 3 A; F0 1 A T.",
-            "The PSU's terminal order is assumed."]
+            "The PSU's terminal order is assumed. J11 runs in this duct beside the 24 V feeds to LB (ADR-0031): a",
+            "shielded 3-core from slot 2, its drain to the lower ground bar at the box end only."]
     return common + [
         "Motor cables: each drain wire, spliced to a short 14 AWG green lead (the bar's setscrews take 14 to",
-        "4 AWG), to its own terminal of the shield bar (EC2GB152, size assumed). Seven leave by the upper left",
-        "grommet, U's by the upper right one.",
+        "4 AWG), to its own terminal of the shield bar (EC2GB152, size assumed). The strip motors A and U",
+        "leave by ULM through the back run; the other six by UR, in front of the shield bar (ADR-0031).",
         "Each TB6600: PUL-, DIR- and ENA- jumpered to COM at the driver.",
-        "The tower cable leaves X7 by the upper right grommet, as sheet 3 has it, so it crosses the deck",
-        "behind every rail; the upper left grommet, beside X7, would save most of that run.",
+        "Field cables X4 to X7 leave by UB: along the left wall past the field rail, across A's and U's cables",
+        "at ULM at right angles, then behind the back run. P-UL holds the strip's beam cables by UL; only",
+        "B1 (pin 15) is wired in; the beams' 24 V (F1-1) and pins 47, 57 and 58 wait on the storage firmware.",
+        "Until F1-1 feeds P-UL's 24 V poles, pin 15 stays A's NO switch to 0 V (sheet 1): never fit an NPN",
+        "beam there first, or it reads not triggered and A drives past its end on a G28.",
         "1 k from 5V to 43 and 100 nF from 40 to GND on the Mega's screw shield."]
 
 
@@ -2131,7 +2178,10 @@ NameParts = [
     ]),
     ("Upper deck: drives, logic, field terminals", [
         ("X2", "E-stop latch: the door cable from S2 and S3", "field rail"),
-        ("X4", "endstops: a signal and a common for each axis", "field rail"),
+        ("P-UL", "the storage strip's beam cables on pluggable blocks, one per cable: 24 V, 0 V and the "
+                 "beams' outputs; the USLKG 5 beside it takes their drains", "field rail, by UL"),
+        ("X4", "endstops X, Y, Z, B, C: a signal and a common for each axis (A's pin 15 is beam B1 on P-UL)",
+         "field rail"),
         ("X5", "servos: V+ (5.4 V), 0 V and signal for the gripper and lid", "field rail"),
         ("X6", "lid (UV array, switch S5) and the argon valve", "field rail"),
         ("X7", "status tower: red, amber, green, buzzer, common", "field rail"),
@@ -2170,15 +2220,17 @@ NameParts = [
 ]
 
 NameEntries = [
-    ("UL", "upper left grommet: field cables X4, X5, X6"),
-    ("ULM", "upper left grommet 2: 7 motor cables, gantry PE"),
-    ("UF", "upper front grommet: Mega USB, J11, Pi GPIO"),
-    ("UR", "upper right grommet: X7 tower, U's motor cable"),
-    ("LL", "lower left grommet: ODrive 24 V, Pi 5 V, screen 12 V, door cable"),
+    ("UL", "upper left grommet: the storage strip's beam cables (P-UL)"),
+    ("ULM", "upper left grommet 2: the strip motors A and U"),
+    ("UF", "upper front grommet: Mega USB, Pi GPIO, camera USB"),
+    ("UR", "upper right grommet: motors X, Y1, Y2, Z, B, C; gantry PE"),
+    ("UB", "upper back grommet: X4 to X7, sensor hub, camera"),
+    ("LF", "lower front grommet: Pi 5 V, screen 12 V, door cable"),
+    ("LB", "lower back grommet: ODrive 24 V, J11"),
     ("inlet", "IEC inlet with switch Q0, back panel"),
     ("gland", "M20 gland, back panel: door 110 V cable"),
     ("slot 1", "upper plate: driver +V and 0 V"),
-    ("slot 2", "upper plate: SSR feeds, returns, servo 5.4 V, PE link, 12 V DC-DC"),
+    ("slot 2", "upper plate: SSR feeds, returns, servo 5.4 V, PE link, 12 V DC-DC, J11"),
     ("slot 3", "upper plate: E-stop latch, pin 43, door cable"),
 ]
 
@@ -2195,9 +2247,12 @@ NameAbbrev = [
 
 # The field side of each terminal: what the cable meets outside the box, by (block, terminal).
 FieldUse = {}
-for _i, (_ax, _pin) in enumerate(EndstopPins):
+for _i, (_ax, _pin) in enumerate(GantryEndstops):
     FieldUse[("X4", _i + 1)] = "endstop %s signal" % _ax
-    FieldUse[("X4", _i + 7)] = "endstop %s common" % _ax
+    FieldUse[("X4", _i + 1 + len(GantryEndstops))] = "endstop %s common" % _ax
+for _i, (_cable, _lab, _pin, _c) in enumerate(PulPoles):
+    FieldUse[("P-UL", _i + 1)] = "%s beam cable: %s" % (_cable, {"24": "+24 V", "0V": "0 V"}.get(
+        _lab, "beam on pin %s" % _lab))
 FieldUse.update({
     ("X5", 1): "gripper servo +5.4 V", ("X5", 2): "lid servo +5.4 V", ("X5", 3): "gripper servo 0 V",
     ("X5", 4): "lid servo 0 V", ("X5", 5): "gripper servo signal", ("X5", 6): "lid servo signal",
@@ -2217,8 +2272,6 @@ def NameEnd(name):
     """A wire end as the terminal plan writes it."""
     if name in ("S1", "S2", "S3"):
         return "slot " + name[1]
-    if name == "LL":
-        return "LL"
     if name == "ULM":
         return "ULM"
     if "#" in name:
@@ -2247,7 +2300,8 @@ def NameEnd(name):
 
 
 # The terminal blocks of sheets 2A and 2B, in the order sheets 2C and 2E list them.
-TerminalBlocks = [("upper", "X2"), ("upper", "X4"), ("upper", "X5"), ("upper", "X6"), ("upper", "X7"),
+NonKitBlocks = ("P-UL",)           # pluggable, not the kits' UK 2.5 B: no color on sheet 2E
+TerminalBlocks = [("upper", "X2"), ("upper", "P-UL"), ("upper", "X4"), ("upper", "X5"), ("upper", "X6"), ("upper", "X7"),
                   ("upper", "X8"), ("upper", "0V-S"), ("upper", "0V-S2"), ("lower", "X0"), ("lower", "X1"),
                   ("lower", "PE")]
 
@@ -2257,7 +2311,7 @@ def TerminalPlan(d):
     grommet a wire passes, or ''. A wire to a slot is followed to its end on the other deck."""
     slotUp = dict(((s, b), a) for s, _, a, b, _ in SlotWires())
     slotLo = dict(((s, a), b) for s, _, a, b, _ in SlotWires())
-    slotWhat = dict(((s, b), what) for s, _, a, b, what in SlotWires() if a == "LL")
+    slotWhat = dict(((s, b), (a, what)) for s, _, a, b, what in SlotWires() if a in LowerExits)
     out = {}
     for w in d.Wires:
         for here, there in ((w["a"], w["b"]), (w["b"], w["a"])):
@@ -2267,9 +2321,12 @@ def TerminalPlan(d):
             if there in ("S1", "S2", "S3"):
                 s = int(there[1])
                 far = slotUp.get((s, here)) if d.Deck == "upper" else slotLo.get((s, here))
-                text = NameEnd(far) if far != "LL" else slotWhat[(s, here)].split(":")[0] + ", LL"
+                if far in LowerExits:
+                    text = slotWhat[(s, here)][1].split(":")[0] + ", " + far
+                else:
+                    text = NameEnd(far)
                 by = "slot %d" % s
-            elif "#" in there or there in ("LL", "ULM"):
+            elif "#" in there or there == "ULM":
                 text, by = None, NameEnd(there)
             else:
                 text, by = NameEnd(there), ""
@@ -2603,14 +2660,14 @@ OpWiring = [
     ("S1 power knob", "NO, 110 V", "X1 1 in, X1 2 out", "110 V door cable (M20 gland)"),
     ("H1 lamp, in S1", "110 V", "X1 2 and X1 3 (N)", "110 V door cable"),
     ("panel PE", "", "PE 3", "110 V door cable"),
-    ("S2 E-stop", "NC1", "X2 1 (+24 V), X2 2 (node X)", "E-stop loop (LL, slot 3)"),
+    ("S2 E-stop", "NC1", "X2 1 (+24 V), X2 2 (node X)", "E-stop loop (LF, slot 3)"),
     ("S2 E-stop", "NC2", "Pi GPIO %s and GND, 1 k to 3V3" % Gpio("E-stop sense"), "at the panel"),
-    ("S3 Reset", "NO", "X2 2 (node X) to X2 3 (node Y)", "E-stop loop (LL, slot 3)"),
+    ("S3 Reset", "NO", "X2 2 (node X) to X2 3 (node Y)", "E-stop loop (LF, slot 3)"),
     ("S6 Start", "NO", "Pi GPIO %s and GND" % Gpio("S6"), "at the panel"),
     ("S7 Stop", "NO", "Pi GPIO %s and GND" % Gpio("S7"), "at the panel"),
     ("touch screen", "HDMI, USB", "Pi 5", "at the panel"),
-    ("touch screen", "DC-12V jack", "12 V DC-DC (F1-3)", "12 V pigtail (LL)"),
-    ("Pi 5", "5 V in", "5 V PSU (F1-2)", "5 V feed (LL)"),
+    ("touch screen", "DC-12V jack", "12 V DC-DC (F1-3)", "12 V pigtail (LF)"),
+    ("Pi 5", "5 V in", "5 V PSU (F1-2)", "5 V feed (LF)"),
     ("Pi 5", "USB", "Mega", "USB cable (UF)"),
     ("Pi 5", "GPIO %s" % ", ".join(PiTowerGpio), "tower SSRs (GND to their inputs -)", "tower inputs (UF)"),
 ]
@@ -2857,7 +2914,7 @@ def TerminalColors(lo, up):
                 cls.setdefault(e, set()).add(w["cls"])
             if Real(w["a"]) and Real(w["b"]):
                 Union(w["a"], w["b"])
-        keys = [k for dk, k in TerminalBlocks if dk == deck]
+        keys = [k for dk, k in TerminalBlocks if dk == deck and k not in NonKitBlocks]
         for key in keys:
             labels, bridges = d.Labels[key]
             for n in range(1, len(labels) + 1):
@@ -2922,7 +2979,11 @@ def RailStrip(sh, rail, d, deck, colors, x0, y, title):
     sh.Rect(x0, y + 3.0, rail["a1"] - a0, 4.0, "rail")
     for key, label, b0, b1 in rail["run"]:
         x = x0 + b0 - a0
-        if key in ("Term", "PETerm"):
+        if key == "PETerm" and label not in d.Labels:
+            # a rail's own USLKG 5 ground block, not a block of the terminal plan (P-UL's drains, issue #277)
+            BlockChip(sh, x, y, "green-yellow", b1 - b0, H)
+            sh.Text(x + (b1 - b0) / 2, y - 0.9, "PE", size=1.35, anchor="middle")
+        elif key in ("Term", "PETerm"):
             w = PartSize[key][0]
             labels = d.Labels[label][0]
             for i, lab in enumerate(labels):
@@ -2970,10 +3031,11 @@ def BuildTerminalColors():
              (LowerRails()["110 V"], lo, "lower", "110 V rail, lower deck", 93.0)]
     for rail, d, deck, title, y in rails:
         RailStrip(sh, rail, d, deck, colors, 10.0, y, title)
-    sh.Text(300.0, 33.0, "Grey: end clamp", size=1.6)
-    sh.Text(300.0, 36.0, "White: end cover", size=1.6)
-    sh.Text(300.0, 39.0, "Dashed: not a terminal block", size=1.6)
-    sh.Text(300.0, 42.0, "Blocks 6.2 mm wide, printed at 100 %", size=1.6)
+    # below the field rail's strip, which reaches x 345 since issue #277
+    sh.Text(260.0, 60.0, "Grey: end clamp", size=1.6)
+    sh.Text(260.0, 63.0, "White: end cover", size=1.6)
+    sh.Text(260.0, 66.0, "Dashed: not a kit block (P-UL: pluggable, not chosen)", size=1.6)
+    sh.Text(260.0, 69.0, "Blocks 6.2 mm wide, printed at 100 %", size=1.6)
 
     # the rule, left
     x, y = 8.0, 116.0
@@ -3011,7 +3073,8 @@ def BuildTerminalColors():
         "The two kits hold 120 blocks in six colors; the listing does not give the split, but its",
         "photos show 10 of each per kit, 20 in all. The blue and grey packs in the BoM (issue #209)",
         "are the same GUETNEU block and cover those two; count the other colors before wiring.",
-        "The per-rail blocks are not placed on sheets 2A, 2B and 3 yet (ADR-0014)."], size=1.5, lead=2.15)
+        "The per-rail blocks are not placed on sheets 2A, 2B and 3 yet (ADR-0014), except the field",
+        "rail's, beside P-UL, which takes the storage strip's beam cable drains (ADR-0031)."], size=1.5, lead=2.15)
 
     # block by block, middle
     tx, ty = 128.0, 116.0
@@ -3023,6 +3086,8 @@ def BuildTerminalColors():
            % (Fmt(tx), Fmt(ty + 5.0), Fmt(tx + 122.0), Fmt(ty + 5.0)))
     yy = ty + 7.6
     for deck, key in TerminalBlocks:
+        if key in NonKitBlocks:
+            continue
         d = lo if deck == "lower" else up
         for j, (a, b, c, role) in enumerate(BlockRanges(colors, deck, key, len(d.Labels[key][0]))):
             if j == 0 and yy > ty + 8.0:
@@ -3111,6 +3176,13 @@ PartSize = {
     "Bar": (20.0, 78.0, 53.0, True, "rail"),     # uxcell 1 in 9 out, B07XB8DY7Z: 78 x 53 x 20
     "Term": (6.2, 42.5, 42.0, True, "incl"),     # UK 2.5 B (GUETNEU kit B0GYRMR3W9); Phoenix UK 2,5 B
                                                  # per Conrad: 42.5 x 6.2 x 42
+    "PlugTerm": (3.5, 42.5, 42.0, False, "incl"),  # P-UL's pole: WAGO 2020-1201 X-COM S-Mini 1-conductor/1-pin
+                                                 # carrier terminal block for 35 x 7.5 rail, push-in, 1 mm2, its
+                                                 # plug a WAGO 2020 female connector (issue #277). Width 0.138 in
+                                                 # (3.5 mm), as Standard Electric Supply's listing gives it; WAGO's
+                                                 # data sheet not read. That listing gives 1.909 in (48.5 mm) "H":
+                                                 # if that is across the rail it is 6 mm over the row (open item),
+                                                 # so the 42.5 x 42 here are the UK 2.5 B's, assumed
     "PETerm": (6.2, 42.5, 42.0, False, "incl"),  # Erayco USLKG5N ground block, B07M9LDK8F: 6.2 wide;
                                                  # depth and height assumed (issue #158)
     "Cover": (2.0, 42.5, 42.0, False, "incl"),   # end cover between terminal groups
@@ -3164,16 +3236,33 @@ HeadM5H = 5.0                      # and 5 tall (ISO 4762 k for M5), standing pr
 EntryEdge = 1.0                    # from a ring's edge to the rail behind the panel
 RingName = "Grommet ring"
 # One grommet per entry, halfway up its panel's window: (panel, u of the centre, what leaves there,
-# the packing study's name for the exit). The owner chose the walls; the study (layout 3b, ADR-0010)
-# moved each along its wall: upper left at the middle of the field rail and in the back corridor
-# past its end, where the motor cables' back run ends (RunChecks); upper front on the Mega's centre
-# line; upper right beside the shield bar; lower left past the fuse rail's end, in front of the
-# 5 V PSU (moved from 292 when FB1 became a 12-way and the fuse rail grew over it: issue #158).
-CableEntries = [("Upper side, left", 182.0, "the field cables", "UL"),
-                ("Upper side, left", 390.0, "most motor cables", "ULM"),
-                ("Upper front", 110.0, "Mega USB, J11, Pi GPIO", "UF"),
-                ("Upper side, right", 292.0, "one motor cable, the tower", "UR"),
-                ("Lower side, left", 390.0, "ODrive 24 V feed, Pi 5 V feed, screen 12 V, E-stop loop", "LL")]
+# the packing study's name for the exit). Issue #277 (ADR-0031): the storage strip left of the box is full
+# (#275), so the left wall keeps only the strip's own cables. UL (the library beams, on P-UL) and ULM (the
+# strip motors U and A, at the back run's end) stay where the storage interface (revision C) matches them.
+# UF stays on the Mega's centre line (Mega USB, Pi GPIO). UR carries the six gantry and syringe block motor
+# cables from the motor duct, in the free strip in front of the shield bar. UB (upper back) carries every
+# gantry, syringe block and spin coater field cable, the hub's sensor cables and the camera's USB; LB (lower
+# back) the ODrive's 24 V and J11, in line with the lower duct; LF (lower front, which replaces the lower left
+# LL) the operator panel's Pi 5 V, screen 12 V and E-stop loop. UB and LB stand clear of the back wall's
+# mains span (MainsSpan); RunChecks() and PanelChecks() hold each one.
+CableEntries = [("Upper side, left", 182.0, "the strip's beam cables (P-UL)", "UL"),
+                ("Upper side, left", 390.0, "the strip motors U and A", "ULM"),
+                ("Upper front", 110.0, "Mega USB, Pi GPIO, camera USB", "UF"),
+                ("Upper side, right", 120.0, "the gantry and syringe block motors, gantry PE", "UR"),
+                ("Upper back", 70.0, "gantry, syringe block and spin coater field cables, the tower", "UB"),
+                ("Lower front", 130.0, "Pi 5 V feed, screen 12 V, E-stop loop", "LF"),
+                ("Lower back: inlet and Q0", 80.0, "ODrive 24 V feed, J11", "LB")]
+# Driver current, each TB6600's DIP setting, on its label on sheet 2B and in interface.md: U and A drive the storage
+# towers' worm stages at 0.5 A (owner, 2026-11-28, #300, ADR-0030; tools/stowage_interface.py Axes); the others are
+# not set on the sheets.
+DriverAmps = {"X": "not set", "Y1": "not set", "Y2": "not set", "Z": "not set", "A": "0.5 A", "B": "not set",
+              "C": "not set", "U": "0.5 A"}
+# The motor cables by entry (ADR-0031): the strip motors leave by ULM through the back run, the rest by UR.
+UlmAxes = ("A", "U")
+UrAxes = tuple(ax for ax in ("X", "Y1", "Y2", "Z", "A", "B", "C", "U") if ax not in UlmAxes)
+# Motor and signal bundles outside the box keep this far apart (#275's near-length rule): a motor entry's
+# hole and a signal entry's hole at least this far apart, edge to edge (RunChecks()).
+BundleGap = 42.0
 
 # The lower bay, from the deck to the underside of the upper plate, is the larger of two needs: the
 # tallest lower part plus PartClear, which with the measured PSU lying flat (ADR-0010, issue #202) is
@@ -3446,11 +3535,17 @@ DrvX = [Frame + RingClear + 5.0 + 34.0 * i for i in range(len(RowAxes))]   # TB6
 # from the front ring to the DC-DC, and behind it the plate is over the 110 VAC compartment, so the feeds
 # can pass the row only there.
 ShieldGap = 2.0                    # from the shield bar's back end to the back run
-ShieldChan = 14.0                  # from the shield bar's wall side to RingClear: the upper right grommet's
-                                   # motor cable, the tower cable and the PE wires pass there
-ShieldUrAxis = "U"                 # the driver whose motor cable leaves by the upper right grommet: U's
-                                   # stands nearest it
+ShieldChan = 14.0                  # from the shield bar's wall side to RingClear: the PE wires pass there
 FeedGap = 1.0                      # from the 24 V feed duct to each rail end beside it
+# The back run carries only the strip motors' two cables to ULM since issue #277 (ADR-0031); it stays the 1 in duct.
+# The field rail may run to FieldEndGap in front of it (EntryChecks(), the control box lead's x 372): A's and U's
+# cables drop from the back run straight into ULM, whose hole spans the back run's whole width. The duct stops
+# BackRunCross short of the RingClear line along the left wall, a window through which the field cables bound for
+# UB cross the back run's line, at right angles to A's and U's cables dropping into ULM; about eleven field cables
+# of about 5 mm, two deep, need about 30 mm of the window's 20 x 38 mm.
+BackRunW = DuctWide
+BackRunCross = 20.0
+FieldEndGap = 5.0
 # What the study placed freely (tools/layout_study/layout3b_build.json); everything else follows
 # from a neighbour, a channel or the ring, and StudyMatch() holds every block centre to that file.
 FieldRail0 = 40.0                  # front end of the field terminal rail
@@ -4549,6 +4644,20 @@ def DinRun(alongX, centre, runEnd, block, fill, ext=5.0):
                 fill=fill)
 
 
+def FieldRun():
+    """The field rail's items from its front end (issue #277, ADR-0031): X2 by cable slot 3, then P-UL, the
+    storage strip's pluggable beam blocks, and the rail's own USLKG 5 ground block, which takes the beam
+    cables' drains, by UL; then the gantry's terminals X4 to X7 and the spare X8 toward the rail's back end,
+    by UB."""
+    items = [("Stop", "")]
+    for i, (label, n) in enumerate(FieldGroups):
+        if label == "P-UL":
+            items += [("Cover", ""), ("PlugTerm", "P-UL", len(PulPoles)), ("PETerm", "PE-UL", 1)]
+            continue
+        items += ([("Cover", "")] if i else []) + [("Term", label, n)]
+    return items + [("Stop", "")]
+
+
 def UpperRails():
     """{rail: DinRun()} on the upper deck: the field, logic and drivers' rails along x, and the SSR
     rail along y, one channel past the logic rail's end."""
@@ -4562,9 +4671,7 @@ def UpperRails():
                    "LOGIC", ZoneFill["fld"])
     ssr = [("SSR", s) for s in ("SSR-UV", "SSR-valve", "tower R", "tower A", "tower G", "buzzer")]
     return {
-        "field": DinRun(True, Row("terminals"),
-                        TerminalRun(FieldRail0 + 5.0, [("X2", 7), ("X4", 12), ("X5", 6), ("X6", 6),
-                                                       ("X7", 5), ("X8", 4)]), "FIELD", ZoneFill["fld"]),
+        "field": DinRun(True, Row("terminals"), RailRun(FieldRail0 + 5.0, FieldRun()), "FIELD", ZoneFill["fld"]),
         "logic": logic,
         "SSR": DinRun(False, logic["a1"] + Chan + PartSize["SSR"][1] / 2,
                       RailRun(UpRows["logic"][0] + 5.0, ssr), "SSR", ZoneFill["log"]),
@@ -4620,7 +4727,7 @@ def ShieldBarBox():
     """The motor shields' bar (issue #269): along x in the strip between the motor duct and the right wall,
     ShieldChan short of RingClear, its back end ShieldGap in front of the back run. Raises if it does not
     fit between the duct and that channel."""
-    x1 = BackRunX - DuctWide / 2 - ShieldGap
+    x1 = BackRunX - BackRunW / 2 - ShieldGap
     y1 = BoxW - Frame - RingClear - ShieldChan
     y0 = y1 - PartSize["ShieldBar"][1]
     if y0 < UpRows["motor duct"][1] - 1e-9:
@@ -4643,17 +4750,18 @@ def Ducts():
     which meet in tees. Upper deck: a narrow duct in each channel, one joining them between the logic
     rail's end and the SSRs, and one taking the driver 24 V from slot 1 to the motor duct between the
     drivers' rail and the 12 V DC-DC's; the motor duct behind the drivers, with the shield bar beside its
-    back end, and the back run, which carries the motor cables across the corridor behind every rail to the
-    upper left grommet. Lower deck: one
+    back end, and the back run, which carries the strip motors' cables (A, U) across the corridor behind every
+    rail to ULM, BackRunCross short of the left wall so the field cables cross under its end (issue #277).
+    Lower deck: one
     between the fuse rail and the 24 V rail, and one in the mains compartment between the PSU and
     the 110 V rail."""
     up, lo = UpperRails(), LowerRails()
-    n, w = DuctNarrow / 2, DuctWide / 2
+    n = DuctNarrow / 2
     fd, sd, md = UpRows["field duct"], UpRows["signal duct"], UpRows["motor duct"]
     drv0, drv1 = up["drivers"]["a0"], up["drivers"]["a1"]
     ssrX = (up["logic"]["a1"] + up["SSR"]["centre"] - PartSize["SSR"][1] / 2) / 2
     feedX = FeedX()
-    back0, back1 = BackRunX - w, BackRunX + w
+    back0, back1 = BackRunX - BackRunW / 2, BackRunX + BackRunW / 2
     lowY = (lo["fuses"]["centre"] + PartSize["FB2"][1] / 2 + lo["24 V"]["centre"] - PartSize["K2"][1] / 2) / 2
     mainsX = (PsuX0 + PartSize["PSU24"][0] + lo["110 V"]["a0"]) / 2
     return [
@@ -4665,8 +4773,8 @@ def Ducts():
         ("upper", (feedX - n, CableSlots[0][3] + 2.0, feedX + n, md[0]), DuctNarrow, "24 V feeds", False),
         ("upper", (DrvX[0], md[0], back0, md[1]), DuctWide,
          "duct 1 x 1 1/2 in: motor cables, driver 24 V", False),
-        ("upper", (back0, Frame + RingClear, back1, md[1]), DuctWide,
-         "duct 1 x 1 1/2 in: back run, motor cables to the upper left grommet", False),
+        ("upper", (back0, Frame + RingClear + BackRunCross, back1, md[1]), BackRunW,
+         "duct 1/2 x 1 in: back run, the strip motors' cables to ULM", False),
         ("lower", (Frame + RingClear, lowY - n, lo["fuses"]["a1"], lowY + n), DuctNarrow,
          "duct 1/2 x 1 in: 24 V feeds and 0V returns", False),
         ("lower", (mainsX - n, PsuY0, mainsX + n, PsuY1), DuctNarrow, "duct 1/2 x 1 in: mains", True),
@@ -4763,16 +4871,110 @@ def StudyMatch(tol=1.0):
     return study["expected_wire"]
 
 
-def StudyScore():
-    """(wire at the study's deck rise, wire at the drawn one), conductor-mm: layout_study.Score() on
-    the drawn block centres and exits, with the motor cables on their own grommet (ULM)."""
+# The cable-entry nets of the study (issue #277, ADR-0031), in the form of layout_study.Nets: the study's own list
+# keeps the old entries (UL, UR, LL, UF), so StudyNets() swaps every net that ends at an entry for these. The
+# conductor counts are the old ones moved with their cables: the ODrive feed (2) and J11 (3 of LOGIC-UF's 4) to LB;
+# the Pi feed (2), the screen's 12 V (2) and FIELD-LL's 5 to LF; the motor cables by their drivers, 4 conductors
+# each (UlmAxes to ULM, UrAxes to UR); X4 to X7 to UB at their terminals' count; P-UL's poles to UL.
+EntryNets = ([("RFB", "LB", 2), ("LOGIC", "LB", 3), ("LOGIC", "UF", 1), ("PS5", "LF", 2), ("PS12", "LF", 2),
+              ("FIELD", "LF", 5), ("SHIELD", "ULM", 4 * len(UlmAxes)), ("SHIELD", "UR", 4 * len(UrAxes)),
+              ("FIELD", "UB", 2 * len(GantryEndstops) + 6 + 6 + 5), ("FIELD", "UL", len(PulPoles))])
+
+
+def StudyNets():
+    """layout_study.Nets with its entry nets replaced by EntryNets."""
     if os.path.dirname(StudyFile) not in sys.path:
         sys.path.insert(0, os.path.dirname(StudyFile))
     import layout_study
-    nets = [(a, "ULM" if (a, b) == ("SHIELD", "UL") else b, n) for a, b, n in layout_study.Nets]
-    args = dict(exits=StudyExits(), nets=nets)
+    old = ("UL", "UR", "LL", "UF")
+    return [n for n in layout_study.Nets if n[0] not in old and n[1] not in old] + EntryNets
+
+
+def StudyScore():
+    """(wire at the study's deck rise, wire at the drawn one), conductor-mm: layout_study.Score() on
+    the drawn block centres and exits, with the entry nets of StudyNets()."""
+    if os.path.dirname(StudyFile) not in sys.path:
+        sys.path.insert(0, os.path.dirname(StudyFile))
+    import layout_study
+    args = dict(exits=StudyExits(), nets=StudyNets())
     study = layout_study.Score("B", StudyBlocks(), **args)["wire"]
     return study, layout_study.Score("B", StudyBlocks(), rise=LowBay + UpPlateT, **args)["wire"]
+
+
+def EntryChecks(up):
+    """Raise unless the cable entries keep their rules (issue #277, ADR-0031): the field rail ends FieldEndGap in
+    front of the back run, whose duct lies inside ULM's hole; UF is on the Mega's centre line; UR's hole is in front
+    of the shield bar, in the strip the motor cables leave by; UB's and LB's rings stand clear of the back wall's
+    mains span and LF's of the 110 VAC compartment's edge; LB's lane at the back wall meets the lower duct; only UL
+    and ULM are on the left wall; and every motor entry's hole keeps BundleGap from every signal entry's, edge to
+    edge (#275's near-length rule)."""
+    u = dict((k, uu) for _, uu, _, k in CableEntries)
+    back0, back1 = BackRunX - BackRunW / 2, BackRunX + BackRunW / 2
+    if up["field"]["a1"] > back0 - FieldEndGap + 1e-6:
+        raise ValueError("the field rail ends at x %s, within %s of the back run at x %s"
+                         % (Mm(up["field"]["a1"]), Mm(FieldEndGap), Mm(back0)))
+    if back0 < u["ULM"] - GrommetHole / 2 or back1 > u["ULM"] + GrommetHole / 2:
+        raise ValueError("the back run (x %s to %s) is not inside ULM's hole" % (Mm(back0), Mm(back1)))
+    if abs(u["UF"] - up["logic"]["centre"]) > 1e-6:
+        raise ValueError("the front grommet is off the Mega's centre line")
+    if u["UR"] + GrommetHole / 2 > ShieldBarBox()[0] - 1e-6:
+        raise ValueError("UR's hole reaches x %s, past the shield bar's front end at x %s"
+                         % (Mm(u["UR"] + GrommetHole / 2), Mm(ShieldBarBox()[0])))
+    for key in ("UB", "LB", "LF"):
+        if u[key] + RingOD / 2 > MainsZoneY + 1e-6:
+            raise ValueError("%s's ring reaches y %s, past the 110 VAC compartment's edge at y %s"
+                             % (key, Mm(u[key] + RingOD / 2), Mm(MainsZoneY)))
+    lowY = [b for d, b, _, label, _ in Ducts() if d == "lower" and label.startswith("duct 1/2 x 1 in: 24 V")][0]
+    if not (u["LB"] - GrommetHole / 2 < lowY[1] and lowY[3] < u["LB"] + GrommetHole / 2):
+        raise ValueError("LB's hole (y %s to %s) does not span the lower duct's end (y %s to %s)"
+                         % (Mm(u["LB"] - GrommetHole / 2), Mm(u["LB"] + GrommetHole / 2), Mm(lowY[1]), Mm(lowY[3])))
+    run = [r for r in up["field"]["run"] if r[0] not in ("Stop", "Cover")]
+    near = min(run, key=lambda r: abs((r[2] + r[3]) / 2 - u["ULM"]))
+    pul = [r for r in run if r[1] == "P-UL"][0]
+    if near[1] in ("P-UL", "PE-UL") or abs((pul[2] + pul[3]) / 2 - u["UL"]) > abs((pul[2] + pul[3]) / 2 - u["ULM"]):
+        raise ValueError("P-UL (x %s to %s) is not by UL, or is the field rail's group nearest ULM"
+                         % (Mm(pul[2]), Mm(pul[3])))
+    left = sorted(k for p, _, _, k in CableEntries if PanelWall[p][0] == "left")
+    if left != ["UL", "ULM"]:
+        raise ValueError("only UL and ULM may be on the left wall (the storage strip); it has %s" % left)
+    motor = MotorEntries()
+    for a in motor:
+        for b in u:
+            if b in motor:
+                continue
+            gap = EntryGap(a, b)
+            if gap < BundleGap - 1e-6:
+                raise ValueError("motor entry %s and signal entry %s are %s apart, edge to edge, under %s"
+                                 % (a, b, Mm(gap), Mm(BundleGap)))
+
+
+def MotorEntries():
+    return [k for _, _, _, k in CableEntries if any(kind == "motor" for _, kind in EntryCables[k])]
+
+
+def ClosestBundles():
+    """(gap, motor entry, signal entry): the nearest motor and signal entries outside the box (EntryGap())."""
+    motor = MotorEntries()
+    return min((EntryGap(a, b), a, b) for a in motor for _, _, _, b in CableEntries if b not in motor)
+
+
+def HoleRim(panel, u, v, n=720):
+    """n points on a grommet hole's edge, in box coordinates (on the frame's face behind the panel)."""
+    r = GrommetHole / 2
+    return [BoxPoint(panel, u + r * math.cos(2 * math.pi * k / n), v + r * math.sin(2 * math.pi * k / n))
+            for k in range(n)]
+
+
+def EntryGap(a, b):
+    """Edge-to-edge distance between two grommet holes in box coordinates: the least distance between their
+    rims, sampled every half degree (good to about 0.1 mm here), so it holds for holes on different walls."""
+    at = {}
+    for (panel, u, v, _), key in zip(GrommetAt(), [k for _, _, _, k in CableEntries]):
+        at[key] = (panel, u, v)
+    ra, rb = HoleRim(*at[a]), HoleRim(*at[b])
+    if math.dist(BoxPoint(*at[a]), BoxPoint(*at[b])) - GrommetHole > 3 * BundleGap:
+        return math.dist(BoxPoint(*at[a]), BoxPoint(*at[b])) - GrommetHole    # far apart: the bound will do
+    return min(math.dist(p, q) for p in ra for q in rb)
 
 
 def RunChecks():
@@ -4829,15 +5031,7 @@ def RunChecks():
                 raise ValueError("%s is on the wrong side of the 110 VAC compartment's edge, or a mains "
                                  "part within %s mm of it" % (Name(s), Mm(MainsGap)))
     up = UpperRails()
-    for _, u, _, key in CableEntries:
-        if key == "ULM" and u - GrommetHole / 2 < up["field"]["a1"] + 5.0:
-            raise ValueError("the motor grommet at x %s meets the field rail's end at x %s"
-                             % (Mm(u), Mm(up["field"]["a1"])))
-        if key == "UF" and abs(u - up["logic"]["centre"]) > 1e-6:
-            raise ValueError("the front grommet is off the Mega's centre line")
-        if key == "LL" and u - GrommetHole / 2 < LowerRails()["fuses"]["a1"] + 5.0:
-            raise ValueError("the lower left grommet at x %s meets the fuse rail's end at x %s"
-                             % (Mm(u), Mm(LowerRails()["fuses"]["a1"])))
+    EntryChecks(up)
     StudyMatch()
     return {name: r["run"][-1][3] - r["run"][0][2]
             for rails in (up, LowerRails()) for name, r in rails.items()}
@@ -4919,7 +5113,8 @@ def BuildPacking():
     upper = UpperRails()
     wireStudy, wireDrawn = StudyScore()
     room = TopIn - UpDeck - DrvH
-    short = {"UL": "field", "ULM": "motors", "UF": "USB, J11, GPIO", "UR": "motor, tower", "LL": "ODrive, Pi, screen, E-stop"}
+    short = {"UL": "beams", "ULM": "A, U", "UF": "USB, GPIO", "UR": "motors", "UB": "field",
+             "LF": "Pi, screen, E-stop", "LB": "ODrive, J11"}
 
     def Plan(v, deck):
         """Rails first, then ducts, parts and the clamp, each at its footprint."""
@@ -4942,6 +5137,10 @@ def BuildPacking():
                 v.Box(-2.0, u - r, 0.0, u + r, fill="#000", stroke=0.1)
                 sh.Text(v.X(F / 2) + 0.4, v.Y(u), short[key], size=1.0, anchor="middle", rot=-90, halo=True)
                 continue
+            if wall == "back":
+                v.Box(BoxD, u - r, BoxD + 2.0, u + r, fill="#000", stroke=0.1)
+                sh.Text(v.X(BoxD - F / 2) + 0.4, v.Y(u), short[key], size=1.0, anchor="middle", rot=-90, halo=True)
+                continue
             b = 0.0 if wall == "left" else BoxW
             v.Box(u - r, b - 2.0 if wall == "left" else b, u + r, b if wall == "left" else b + 2.0,
                   fill="#000", stroke=0.1)
@@ -4961,9 +5160,9 @@ def BuildPacking():
     up.Box(mega[2] - 6.0, yc - 9.5, mega[2], yc + 9.5, fill=ZoneFill["log"], stroke=0.2)
     sh.Text(up.X(mega[2] - 7.0), up.Y(yc + 12) + 0.4, "USB", size=1.0, anchor="end")
     fx0, fx1 = upper["field"]["a0"], upper["field"]["a1"]
-    sh.Text(up.X(fx1 + 3), up.Y(upper["field"]["centre"]) - 0.75, "field rail,", size=1.1)
-    sh.Text(up.X(fx1 + 3), up.Y(upper["field"]["centre"]) + 0.85, "%d mm" % round(lengths["field"]),
-            size=1.1)
+    # the field rail reaches the back run (issue #277), so its length is written in the field duct, at its back end
+    sh.Text(up.X(fx1 - 2), up.Y(sum(UpRows["field duct"]) / 2) + 0.4, "field rail %d mm" % round(lengths["field"]),
+            size=1.0, anchor="end", halo=True)
     for i, (a0, b0, a1, b1) in enumerate(CableSlots):
         up.Obround(a0, b0, a1, b1, stroke=0.35)
         sh.Text(up.X((a0 + a1) / 2), up.Y((b0 + b1) / 2) + 0.45, "slot %d" % (i + 1), size=1.05,
@@ -5108,7 +5307,7 @@ def BuildPacking():
     sh.Text(cx + 6.4, y, "dashed: size assumed, measure", size=1.5)
     at = {k: Mm(u) for _, u, _, k in CableEntries}
     if LowBayEntry > LowBayParts:
-        bay = ["The lower left grommet sets the lower bay:",
+        bay = ["The lower grommets set the lower bay:",
                "its %s mm ring needs a %s mm window between" % (Mm(RingOD), Mm(LowBayEntry - 2 * F)),
                "the bottom and mid rings. %s alone" % LowTallest,
                "would set %s, which leaves %s (ADR-0011)." % (Mm(LowBayParts), Mm(LowBayParts - 2 * F))]
@@ -5144,15 +5343,14 @@ def BuildPacking():
         ("Heat and cables", [
             "6 mm between drivers for air. The PSU fan",
             "blows into the vent in the lower right panel;",
-            "its slots wait for the fan's size. Five 50 mm",
-            "grommets: upper left at x %s (field) and" % at["UL"],
-            "x %s (motors, at the back run's end), upper" % at["ULM"],
-            "front (USB, J11, Pi GPIO), upper right (a",
-            "motor, the tower), lower left (ODrive 24 V,",
-            "Pi 5 V, E-stop). Mains in at the back wall in",
-            "line with the 110 V rail; the 110 V door cable",
-            "leaves beside it by an M20 gland; no wall",
-            "around the mains parts (ADR-0013)."]),
+            "its slots wait for the fan's size. Seven 50 mm",
+            "grommets (ADR-0031): upper left x %s (strip" % at["UL"],
+            "beams) and %s (A, U), upper front (USB, GPIO)," % at["ULM"],
+            "upper right (6 motors), upper back (field), lower",
+            "front (Pi, screen, E-stop), lower back (ODrive).",
+            "Mains in at the back wall in line with the 110 V",
+            "rail; the 110 V door cable leaves beside it by an",
+            "M20 gland; no wall round the mains (ADR-0013)."]),
         ("Sizes: along x across x high (mm)", [
             "TB6600 28 x 96 x 68 and 24 V PSU 240 x 126",
             "x 65, measured. From the listings: K1 HC1-63",
@@ -6677,7 +6875,7 @@ def BomRows():
         ("Cable duct", Mc, Buy, "Slotted wire duct 1 W x 1 1/2 H", "7578K14",
          "Slotted wire duct with snap-on cover, 1 1/2 in high x 1 in wide", "%d mm" % round(wideDuct),
          "3 1/4 ft length", math.ceil(wideDuct / (3.25 * 304.8)), 23.74,
-         "motor duct behind the drivers, and the back run to the upper left grommet",
+         "motor duct behind the drivers, and the back run to ULM",
          "McMaster price of 2026-10-15; gray or white"),
         # ---- PE bonding of the box
         ("PE bonding", Amz, Buy, "Ground bar kit, %d terminals" % BarTerminals, "B007ZZGSQI",
@@ -6798,7 +6996,7 @@ def BomRows():
          "Tensility 10-02226 (Digi-Key 839-10-02226-ND): 1830 mm of 2-conductor 18 AWG UL 2464, 300 V, 80 C, "
          "from a 5.5 x 2.5 mm right-angle DC plug (center red, sleeve black) to stripped, tinned leads; rated "
          "48 V, 7 A", 1, "each", 1, 6.57,
-         "screen 12 V: the DC-DC's output screws to the screen, out through the lower left grommet",
+         "screen 12 V: the DC-DC's output screws to the screen, out through the lower front grommet",
          "The screen's plug is 5.5 x 2.5 mm (owner, 2026-11-12). Red to +Vo, black to -Vo. Its 7 A rating (the "
          "maker's drawing) covers the DC-DC's current limit, at most 6.75 A. At the adapter's 3 A it drops "
          "%.2f V (%.1f %%); the DC-DC's output trims up to 13.2 V if the screen needs it. A longer run to the "
@@ -6966,8 +7164,9 @@ InterfaceFile = "interface.md"
 # 2026-11-28: a GX16-4 has no contact for it); GX12 for field and sensor cables, a spare pin as the drain of
 # a shielded one.
 PigtailL = 300.0
+MotorConnector = "GX16-5"          # tools/stowage_interface.py Pigtail["MotorConnector"] must name the same part
 ConnectorOf = {
-    "motor": "GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box",
+    "motor": MotorConnector + " inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box",
     "field": "GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin "
              "carries the drain of a shielded cable",
     "loop": "GX12 inline pair, keyed apart from the others; unplugged, it opens S2 NC1's loop and K2 drops, "
@@ -6975,38 +7174,34 @@ ConnectorOf = {
     "power": "inline pair, type open: rate its contacts for the fuse it hangs on",
     "usb": "none: the USB cable unplugs at its far end and is pushed back through the grommet",
     "plug": "the DC-DC's own plug pigtail, unchanged",
+    "beam": "none: the cable lands on its pluggable block in P-UL inside the box; at a lift-out it is unplugged "
+            "there and drawn out through UL into the strip",
     "pe": "a bolted ring lug for now; a connector with a PE contact that mates first and breaks last later",
     "mains": "unchanged, no pigtail",
 }
 # What leaves at each entry, as sheet 2 draws it (ExitNotes), with the connector class of each cable.
 OdriveFuse = "F2-%d" % (FuseUse["FB2"].index("ODrive") + 1)
 EntryCables = {
-    "UL": [("X4: the endstops, a pair each", "field"), ("X5: the servos", "field"),
-           ("X6: the lid (S4 and the UV array, S5) and the argon valve", "field")],
-    "ULM": [("%s motor" % ax, "motor") for ax in DriveAxes if ax != ShieldUrAxis]
-           + [("gantry PE trunk", "pe")],
-    "UF": [("Mega USB, to the bench laptop or the Pi", "usb"), ("J11, the ODrive UART, to the spin coater base", "field"),
-           ("Pi GPIO, to the tower SSRs", "field")],
-    "UR": [("X7: the status tower", "field"), ("%s motor" % ShieldUrAxis, "motor")],
-    "LL": [("ODrive 24 V feed, %s and 0V-P 2" % OdriveFuse, "power"), ("Pi 5 V feed, the 5 V supply", "power"),
-           ("screen 12 V, the DC-DC's plug pigtail", "plug"), ("E-stop loop, from X2", "loop")],
+    "UL": [("P-UL: the %s beam cable (pin %s)" % (cable, pin if not pin.startswith("A") else "%d, %s" % (
+        54 + int(pin[1:]), pin)), "beam") for cable, pin in PulCables],
+    "ULM": [("%s motor" % ax, "motor") for ax in UlmAxes],
+    "UF": [("Mega USB, to the bench laptop or the Pi", "usb"), ("Pi GPIO, to the tower SSRs", "field"),
+           ("camera USB extension, from the Pi (#240)", "usb"), ("sensor hub USB, to the host (#234)", "usb")],
+    "UR": [("%s motor" % ax, "motor") for ax in UrAxes] + [("gantry PE trunk", "pe")],
+    "UB": [("X4: the gantry and syringe block endstops, a pair each", "field"), ("X5: the servos", "field"),
+           ("X6: the lid (S4 and the UV array, S5) and the argon valve", "field"), ("X7: the status tower", "field"),
+           ("the sensor hub's sensor cables (#234)", "field"),
+           ("camera USB extension, to the head camera (#240)", "usb")],
+    "LF": [("Pi 5 V feed, the 5 V supply", "power"), ("screen 12 V, the DC-DC's plug pigtail", "plug"),
+           ("E-stop loop, from X2", "loop")],
+    "LB": [("ODrive 24 V feed, %s and 0V-P 2" % OdriveFuse, "power"),
+           ("J11, the ODrive UART, to the spin coater base", "field")],
     "gland": [("110 VAC panel cable: X1 1-3 and PE", "mains")],
     "inlet": [("mains: L, N, PE", "mains")],
 }
-# Issue #277 moves these entries after #276 merges (the storage strip on the box's left is full).
-Entry277 = {"UL": "keeps only the strip's field cables (the library beams), on pluggable terminal blocks inside",
-            "ULM": "keeps only the strip motors (U and the I/A worm stage)",
-            "UR": "takes the gantry and syringe block motor cables X, Y1, Y2, Z, B, C",
-            "UF": "keeps Mega USB and Pi GPIO; J11 moves to LB",
-            "LL": "replaced by LF, lower front: Pi 5 V, screen 12 V, E-stop loop"}
-New277 = [("UB", "upper back, outside the mains zone",
-           "gantry, syringe block and spin coater field cables, the head camera's USB extension pigtail (#240), the sensor "
-           "hub's cables (#234), the status tower"),
-          ("LB", "lower back, outside the mains zone", "ODrive 24 V and J11, to the spin coater"),
-          ("LF", "lower front", "Pi 5 V, screen 12 V, E-stop loop, to the operator panel")]
-# The sensor hub (#234, ADR-0027): a provisional slot on the logic rail, extended past its end; the carrier
-# takes at most SensorHubAlong of rail. Its USB leaves by UF. Not drawn yet (a later issue draws the block).
-SensorHubX = (252.0, 300.0)
+# The sensor hub (#234, ADR-0027) has no slot after issue #277 (ADR-0031): ADR-0029's on the logic rail met the SSRs,
+# the field rail has no room past X8, and the control box lead keeps it off the strip behind the back run, beside the
+# motor cables. Its place is the control box lead's, after #277; its sensor cables are to enter by UB.
 SensorHubAlong = 45.0
 # The storage strip left of the box was taken as 18 1/16 in between the inner front and back walls (owner's
 # measurement of the area for the box and the feeder, 2026-11-16); the box needs its own depth plus both lower
@@ -7075,22 +7270,6 @@ def DrawnPins():
     return out
 
 
-def HubConflicts():
-    """[(what, x0, x1)]: the upper deck solids the sensor hub's slot overlaps, the slot taken as the logic
-    rail's band from SensorHubX[0] to SensorHubX[1]."""
-    solids = [s for s in DeckSolids() if s["deck"] == "upper"]
-    rail = [s for s in solids if s["kind"] == "rail" and s["block"] == "LOGIC"][0]
-    y0, y1 = rail["box"][1], rail["box"][3]
-    out = []
-    for s in solids:
-        if s["block"] == "LOGIC":
-            continue
-        a0, b0, a1, b1 = s["box"]
-        if a0 < SensorHubX[1] and a1 > SensorHubX[0] and b0 < y1 and b1 > y0:
-            out.append(((s["label"] or s["key"] or s["kind"]), max(a0, SensorHubX[0]), min(a1, SensorHubX[1])))
-    return out
-
-
 def InterfaceChecks():
     """Raise unless the interface table agrees with the drawings: each grommet's (u, v) is a GrommetHole in
     PanelGeom() and a circle of that size in the nested panel DXF; its box (x, y) is the sheets' plan
@@ -7126,8 +7305,12 @@ def InterfaceChecks():
             for name, px, py, pw, ph in parts:
                 if name != panel:
                     continue
-                cx, cy = NestXform(name, px, py, pw, ph)(u, v)
-                file = "panels_%s.dxf" % sheet.replace(" ", "_")
+                if name == BackPanel:
+                    # the aluminum lower back panel is drilled through its template, origin at its (u, v) corner
+                    cx, cy, file = u, v, "panel_lower_back_template.dxf"
+                else:
+                    cx, cy = NestXform(name, px, py, pw, ph)(u, v)
+                    file = "panels_%s.dxf" % sheet.replace(" ", "_")
                 found += sum(1 for c in dxf.get(file, []) if abs(c[1] - cx) < 1e-3 and abs(c[2] - cy) < 1e-3
                              and abs(c[3] - GrommetHole / 2) < 1e-3)
         if found != 1:
@@ -7140,6 +7323,7 @@ def InterfaceChecks():
         raise ValueError("motor cables at the entries: %s, drivers: %s" % (motors, sorted(DriveAxes)))
     if any(k not in ConnectorOf for cs in EntryCables.values() for _, k in cs):
         raise ValueError("a cable class without a connector")
+    StorageCrossCheck()
     for (fb, slot), _ in ReservedFuses.items():
         if FuseUse[fb][slot - 1] != "spare":
             raise ValueError("F%s-%d is reserved but drawn as %s" % (fb[2], slot, FuseUse[fb][slot - 1]))
@@ -7157,6 +7341,39 @@ def InterfaceChecks():
     return n
 
 
+def StorageCrossCheck():
+    """Raise unless the storage interface (tools/stowage_interface.py, read, not copied) agrees with the box at
+    the strip wall (issue #277): UL and ULM at the same u and height, every grommet the storage interface lists on
+    the box's left wall is one of the box's left-wall entries, and the motor pigtails' connector is the same part.
+    Returns the number of strip entries."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import stowage_interface as SI
+    mine = {k: (p, u, v) for (p, u, v, _), (_, _, _, k) in zip(GrommetAt(), CableEntries)}
+    for key, e in SI.CableEntries.items():
+        if "left" not in e["Wall"]:
+            continue
+        if key not in mine or PanelWall[mine[key][0]][0] != "left":
+            raise ValueError("the storage interface has %s on the box's left wall; the box has no such entry" % key)
+        p, u, v = mine[key]
+        z = BoxPoint(p, u, v)[2]
+        if abs(e["U"] - u) > 1e-6 or abs(e["Z"] - z) > 0.01:
+            raise ValueError("%s: the storage interface has u %s, z %s; the box has u %s, z %s"
+                             % (key, Fmt(e["U"]), Fmt(e["Z"]), Fmt(u), Fmt(round(z, 2))))
+    for key in ("UL", "ULM"):
+        if key not in SI.CableEntries or key not in SI.StripEntries:
+            raise ValueError("the storage interface does not list %s as a strip entry" % key)
+    have = {MegaD(pin) for _, pin in PulCables}
+    for name, beam in SI.BeamPins.items():
+        if "optional" not in beam["Use"] and beam["Pin"] not in have:
+            raise ValueError("the storage interface's beam %s (pin %d) has no block on P-UL" % (name, beam["Pin"]))
+    if SI.Pigtail["MotorConnector"] != MotorConnector:
+        raise ValueError("motor connector: the storage interface has %s, the box %s"
+                         % (SI.Pigtail["MotorConnector"], MotorConnector))
+    return len(SI.StripEntries)
+
+
 def InterfaceOpen():
     """What the interface still waits on, computed: listed in interface.md."""
     out = []
@@ -7167,19 +7384,20 @@ def InterfaceOpen():
                "members: measure at the box." % (Exact(need), Exact(PanelThick(LowerPanelOf("front"))), Fmt(BoxD),
                                                   Exact(PanelThick(LowerPanelOf("back"))), Exact(StripDepth),
                                                   Exact(need - StripDepth)))
-    hub = HubConflicts()
-    if hub:
-        out.append("Sensor hub slot: as drawn on main the logic rail ends at x %s, and the slot (x %s to %s) "
-                   "overlaps %s. The slot stays provisional until the layout moves them or the hub moves."
-                   % (Mm(UpperRails()["logic"]["a1"]), Mm(SensorHubX[0]), Mm(SensorHubX[1]),
-                      "; ".join("%s at x %s to %s" % (w, Mm(a), Mm(b)) for w, a, b in hub)))
-    out.append("UR's motor once U moves to ULM (ADR-0022, amended): one gantry motor on the machine's right, "
-               "the owner's choice, until #277 sends all six gantry and syringe block motor cables out by UR.")
+    out.append("Sensor hub place: control box lead, after #277.")
+    room = BackRunX - BackRunW / 2 - FieldEndGap - UpperRails()["field"]["a1"]
+    out.append("P-UL: WAGO 2020-1201 carrier blocks, %s mm wide by Standard Electric Supply's listing (WAGO's data "
+               "sheet not read); the listing's 1.909 in (48.5 mm) height, if it is the size across the rail, is 6 mm "
+               "more than the field rail's row: fit one on the rail before buying. D's optional beam (pin 59) has no "
+               "block yet: its 3 poles take %s mm and the rail has %s mm to spare." % (
+                   Mm(PartSize["PlugTerm"][0]), Mm(3 * PartSize["PlugTerm"][0]), Mm(room)))
     out.append("The owner confirms GX16-5 for the motor cables before ordering: the owner chose GX16-4, which has "
                "no contact for the shield drain.")
-    out.append("For the connectors issue: the power feeds at LL (%s) and the gantry PE trunk at ULM, which stays "
-               "a bolted ring lug until a connector with a PE contact that mates first and breaks last is chosen."
-               % ConnectorOf["power"])
+    out.append("For the connectors issue: the power feeds at LF and LB (%s) and the gantry PE trunk at UR, which "
+               "stays a bolted ring lug until a connector with a PE contact that mates first and breaks last is "
+               "chosen." % ConnectorOf["power"])
+    out.append("The owner confirms the driver currents: U and A at %s (ADR-0030, #300); the others are not set on "
+               "the sheets." % DriverAmps["U"])
     return out
 
 
@@ -7248,38 +7466,42 @@ def InterfaceMd():
     A("Each grommet is a %s mm hole halfway up its panel's window (flange %s across). x, y, z are the hole's "
       "centre on the frame's face." % (Mm(GrommetHole), Mm(GrommetFlange)))
     A("")
-    A("| Entry | Wall | u | v | x | y | z | Hole | Carries | #277 |")
-    A("|---|---|---|---|---|---|---|---|---|---|")
+    A("| Entry | Wall | u | v | x | y | z | Hole | Carries |")
+    A("|---|---|---|---|---|---|---|---|---|")
     for (panel, u, v, cables), key in zip(GrommetAt(), [k for _, _, _, k in CableEntries]):
         x, y, zz = BoxPoint(panel, u, v)
-        A("| %s | %s | %s | %s | %s | %s | %s | %s %s | %s | %s |"
+        A("| %s | %s | %s | %s | %s | %s | %s | %s %s | %s |"
           % (key, panel.split(":")[0].lower(), Fmt(u), Fmt(v), Fmt(x), Fmt(y), Fmt(zz), Dia, Mm(GrommetHole),
-             cables, Entry277.get(key, "")))
+             cables))
     _, w1, _, w3 = PanelWindow(BackPanel)
     gv = (w1 + w3) / 2
     x, y, zz = BoxPoint(BackPanel, DoorGland[0], gv)
-    A("| gland | lower back | %s | %s | %s | %s | %s | %s %s, M20 x 1.5 | the 110 VAC panel cable (ADR-0013) | |"
+    A("| gland | lower back | %s | %s | %s | %s | %s | %s %s, M20 x 1.5 | the 110 VAC panel cable (ADR-0013) |"
       % (Fmt(DoorGland[0]), Fmt(gv), Fmt(x), Fmt(y), Fmt(zz), Dia, Mm(DoorGland[1])))
     inlet = MainsCuts["IEC inlet with switch"]
     if inlet is None:
         A("| inlet | lower back | %s | not set | %s | %s | not set | cut-out not set (`MainsCuts`) | mains L, N, PE; "
-          "its switch is Q0 if 2-pole | |" % (Fmt(InletU), Fmt(BoxD), Fmt(InletU)))
+          "its switch is Q0 if 2-pole |" % (Fmt(InletU), Fmt(BoxD), Fmt(InletU)))
     else:
         (uc, vc), _, _ = inlet
         x, y, zz = BoxPoint(BackPanel, uc, vc)
-        A("| inlet | lower back | %s | %s | %s | %s | %s | as `MainsCuts` | mains L, N, PE | |"
+        A("| inlet | lower back | %s | %s | %s | %s | %s | as `MainsCuts` | mains L, N, PE |"
           % (Fmt(uc), Fmt(vc), Fmt(x), Fmt(y), Fmt(zz)))
     if Q0Cut is None:
         A("| Q0 | lower back | | | | | | none while the inlet's switch is 2-pole; else `Q0Cut`, not set | the main "
-          "switch | |")
+          "switch |")
     else:
         (uc, vc), _, _ = Q0Cut
         x, y, zz = BoxPoint(BackPanel, uc, vc)
-        A("| Q0 | lower back | %s | %s | %s | %s | %s | as `Q0Cut` | the main switch | |"
+        A("| Q0 | lower back | %s | %s | %s | %s | %s | as `Q0Cut` | the main switch |"
           % (Fmt(uc), Fmt(vc), Fmt(x), Fmt(y), Fmt(zz)))
     A("")
-    A("New entries in #277, positions set by its layout: %s."
-      % "; ".join("%s (%s): %s" % (k, w, what) for k, w, what in New277))
+    A("Issue #277 (ADR-0031) set these entries: the left wall keeps only the storage strip's cables (UL, ULM), "
+      "every gantry, syringe block and spin coater cable leaves by the right wall or the back, and the operator "
+      "panel's by the front. UB, LB and LF keep their rings outside the back wall's mains span and the 110 VAC "
+      "compartment's edge (y %s). Outside the box, a motor entry's hole stands at least %s mm from a signal "
+      "entry's, edge to edge (#275's near-length rule); the closest pair is %s at %s mm."
+      % (Mm(MainsZoneY), Mm(BundleGap), "%s and %s" % ClosestBundles()[1:], Mm(ClosestBundles()[0])))
     A("")
     A("## Connectors at the entries (ADR-0029)")
     A("")
@@ -7296,9 +7518,9 @@ def InterfaceMd():
         for cable, kind in EntryCables[key]:
             A("| %s | %s | %s |" % (key, cable, ConnectorOf[kind]))
     A("")
-    A("ADR-0022, amended: U's motor cable takes the back run to ULM, and UR serves the gantry motor on the "
-      "machine's right (which one is open). The sheets still route %s by UR until #277 moves the entries."
-      % ShieldUrAxis)
+    A("ADR-0031 (amends ADR-0022): the strip motors' cables (%s) take the back run to ULM; the other six leave the "
+      "motor duct for UR in front of the shield bar, each drain on its own terminal of the shield bar."
+      % " and ".join(UlmAxes))
     A("")
     A("## Driver slots (ADR-0022)")
     A("")
@@ -7309,14 +7531,20 @@ def InterfaceMd():
       % (Mm(rails["DRV"]["box"][0]), Mm(rails["DRV"]["box"][2]), Fmt((rails["DRV"]["box"][1] + rails["DRV"]["box"][3]) / 2),
          Fmt(DrvX[0]), Fmt(DrvX[1] - DrvX[0]), Mm(CableSlots[0][0])))
     A("")
-    A("| Slot | Axis | Marlin axis | Role | x | y | Fuse | PUL, DIR, ENA |")
-    A("|---|---|---|---|---|---|---|---|")
+    A("| Slot | Axis | Marlin axis | Role | x | y | Fuse | PUL, DIR, ENA | Current | Leaves by |")
+    A("|---|---|---|---|---|---|---|---|---|---|")
     for i, ax in enumerate(RowAxes):
         x0, y0, x1, y1 = drv[ax]
         f = FuseUse["FB2"].index(ax) + 1
-        A("| %d | %s | %s%s | %s | %s to %s | %s to %s | F2-%d, %s A | %s |"
+        A("| %d | %s | %s%s | %s | %s to %s | %s to %s | F2-%d, %s A | %s | %s | %s |"
           % (i, ax, MarlinAxisOf[ax], ", firmware pending" if ax in PendingAxes else "", AxisRole[ax], Fmt(x0), Fmt(x1),
-             Fmt(y0), Fmt(y1), f, FuseAmps["FB2"][f - 1], ", ".join(DriverPins[ax])))
+             Fmt(y0), Fmt(y1), f, FuseAmps["FB2"][f - 1], ", ".join(DriverPins[ax]), DriverAmps[ax],
+             "ULM" if ax in UlmAxes else "UR"))
+    A("")
+    A("Driver current (`DriverAmps`): the TB6600's DIP setting, on each driver's label on sheet 2B. U and A drive the "
+      "storage towers' worm stages at 0.5 A, the lowest setting of the common TB6600 table (owner, 2026-11-28, #300, "
+      "ADR-0030); a bench step confirms it on the installed units' printed table. The others are not set on the "
+      "sheets.")
     A("")
     A("## Fuse slots")
     A("")
@@ -7335,14 +7563,12 @@ def InterfaceMd():
     for pole, amps, a, b in F3Poles:
         A("| %s | %s | %s | %s |" % (pole, a, b, (amps + " A") if amps else ""))
     A("")
-    A("## Sensor hub slot (#234, ADR-0027), provisional")
+    A("## Sensor hub (#234, ADR-0027)")
     A("")
-    A("On the logic rail at y %s, extended past its end at x %s: x %s to %s, at most %s mm of rail for the hub "
-      "and its ADC together. USB out by UF; sensor cables in with the field cables. The UV sensor cable's shield "
-      "is drained at the box end only, to a PE terminal at the hub's rail end, never to 0V-S (ADR-0027). Not "
-      "drawn yet."
-      % (Fmt(UpperRails()["logic"]["centre"]), Mm(UpperRails()["logic"]["a1"]), Mm(SensorHubX[0]),
-         Mm(SensorHubX[1]), Mm(SensorHubAlong)))
+    A("No slot is reserved (ADR-0031): ADR-0029's provisional slot on the logic rail met the SSRs, and the field rail "
+      "holds no %s mm past X8 once P-UL is on it. Its place is the control box lead's, after #277, on the field side "
+      "away from the motor duct. Its sensor cables are to enter by UB and its USB to leave by UF. The UV sensor "
+      "cable's shield is drained at the box end only, to a PE terminal, never to 0V-S (ADR-0027)." % Mm(SensorHubAlong))
     A("")
     A("## Mega 2560 pins")
     A("")

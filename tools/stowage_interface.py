@@ -275,20 +275,21 @@ CableEntries = dict(
     UL=dict(Wall="upper left", U=182.0, Y=Frame["BoxY0"] + 182.0, Z=184.29,
             Carries="the storage beam cables only, 4 at most; the 5 gantry field cables leave through UB (#277)"),
     ULM=dict(Wall="upper left", U=390.0, Y=Frame["BoxY0"] + 390.0, Z=184.29,
-             Carries="the motor cables' back run (draw_wiring) and both worm-stage motor cables, U and I (#276)"),
-    LL=dict(Wall="lower left", U=390.0, Y=Frame["BoxY0"] + 390.0, Z=54.59,
-            Carries="ODrive 24 V, Pi 5 V, screen 12 V, E-stop loop (draw_wiring)"),
-    UR=dict(Wall="upper right", U=292.0, Y=Frame["BoxY0"] + 292.0, Z=184.29,
-            Carries="the status tower (ADR-0022); U's motor cable moved to ULM (#276)"),
+             Carries="the worm-stage motor cables U and I only (#276, #277)"),
+    UR=dict(Wall="upper right", U=120.0, Y=Frame["BoxY0"] + 120.0, Z=184.29,
+            Carries="the 6 gantry and syringe block motor cables X, Y1, Y2, Z, B, C and the gantry PE trunk; the "
+                    "status tower leaves through UB (#277)"),
 )
 # CONFIRMED (control box lead, 2026-11-28, #276): both worm-stage motor cables, U and I, enter through ULM; the
-# three beam cables through UL. LL, on the left wall today, leaves it in #277 (operator panel feeds to a new front grommet LF, ODrive feeds to a
-# new back grommet LB, gantry field cables to UB); after #277 the left wall carries only UL and ULM. (ADR-0022's text sends U's cable through UR; #276 supersedes it.)
+# three beam cables through UL. Since #277 (ADR-0031) the box's left wall carries only UL and ULM: LL is gone (the
+# operator panel feeds leave by the front grommet LF, the ODrive feeds by the back grommet LB, the gantry field
+# cables by the back grommet UB). tools/draw_wiring.py InterfaceChecks() reads UL, ULM and the motor connector from
+# here and fails if the box disagrees.
 StorageCableEntry = dict(UMotor="ULM", IMotor="ULM", Beams="UL")
 # The motor cables through ULM end in an inline connector on a pigtail of about 300 mm from the grommet, so the box
 # lifts out unplugged (#276); the mated pair rests in P-ULM (CableParking below). The beam cables through UL end on
 # pluggable terminal blocks inside the box instead (P-UL below).
-Pigtail = dict(Length=300.0, MotorConnector="GX16-4",
+Pigtail = dict(Length=300.0, MotorConnector="GX16-5",   # pin 5 the shield drain (ADR-0029, #277)
                MotorConnectorEnvelope=(22.0, 60.0),    # diameter, mated length: ASSUMED (storage lead; not read)
                BeamPlug=(10.0, 15.0))                  # about, control box lead (#276)
 # Only UL and ULM may open into the strip (control box lead, #276); any other grommet on the box's left wall fails.
@@ -636,8 +637,8 @@ TieKeep = dict(X=(138.0, 234.45), Y=(152.69, 154.69), Z=(300.0, 337.0))
 StowPoint = ("box", 156.0, 190.0, 395.0, 415.0, 0.0, 214.0)   # ASSUMED size: a post and hook, the stowed halves hang
 # Connector parks for the pigtails' mated connectors (#276; storage lead, 2026-11-28). The motor cables through ULM
 # end in a mated inline connector (lift-out rule); before the box slides out, the unplugged box-side ends go back
-# inside through ULM. Mated GX16-4 about 22 across by 60 long, ASSUMED.
-# P-ULM (adopted by the storage lead, 2026-11-28): the U and I worm motors' 2 mated GX16-4, on top of the ULM riser
+# inside through ULM. Mated GX16-5 about 22 across by 60 long, ASSUMED.
+# P-ULM (adopted by the storage lead, 2026-11-28): the U and I worm motors' 2 mated GX16-5, on top of the ULM riser
 # (which ends at z 215) in the free pocket at the back right; reached from ABOVE through AccessPaths["P-ULM"].
 # P-UL: inside the box; no strip volume (control box lead, #276). The library beam cables land on pluggable terminal
 # blocks at the field rail's end behind UL; their plugs (about 10 x 15 mm) pass UL's grommet slit. At a lift-out the

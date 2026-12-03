@@ -44,7 +44,7 @@
 // DEFAULT_PULSE_WIDTH (1500 us, 93 deg), so the gate refuses until a close
 // command is sent. A lid pushed open by hand while the servo is limp still
 // reads closed; only the pin-39 lid switch (UV_LID_INTERLOCK) closes that gap.
-// Index searches (M752, the boot search, H1's search) are not gated: the
+// Index searches (M752, H1's search; boot() runs none since #45) are not gated: the
 // owner allows them with the lid open.
 #ifndef SPINCOATER_LID_MAX_OPEN_RPM
   #define SPINCOATER_LID_MAX_OPEN_RPM 120   // highest target S allowed with the lid not commanded closed
@@ -449,39 +449,55 @@ void GcodeSuite::M750() {
   SERIAL_ECHOLNPGM("echo:SPIN STATE:STOPPED");
 
   // ── Homing (optional) ──
+  // Three outcomes (docs/adr/0026, issue #45). Every case but "settled"
+  // ends ERR: CYCLE_COMPLETE_NO_HOME, so the UIs keep the lid closed
+  // (docs/adr/0017).
+  //
+  // Whether a datum exists is read with isDatumValid(), never by comparing
+  // _homePos before and after: doIndexHome() drops whole turns from the
+  // datum (gotcha 20) before a settle that can still fail, so the value
+  // changes while the datum stays the operator's. The old value comparison
+  // printed "a first datum was established" over a datum that was only
+  // normalised. doIndexHome() never sets or clears the datum, so that line
+  // is gone.
   bool homeFailed = false;
   if (home) {
-    // Snapshot the datum so we can tell truthfully whether it survived:
-    // doIndexHome()'s settle-timeout fallback may adopt a new one internally.
-    const float datumBefore = Spincoater::getHomePos();
-    bool ok = Spincoater::doIndexHome();
-    if (!ok) {
-      homeFailed = true;
-      const float datumAfter = Spincoater::getHomePos();
+    switch (Spincoater::doIndexHome()) {
+      case Spincoater::IndexHomeResult::Settled:
+        break;
 
-      if (datumAfter != datumBefore) {
-        // doIndexHome() only changes the datum when none existed, so this is
-        // a first datum being established rather than an operator zero moving.
-        SERIAL_ECHOPGM("echo:SPIN WARN: Index homing failed; a first datum was established at ");
-        SERIAL_ECHO(datumAfter);
-        SERIAL_ECHOLNPGM(" turns — run M751 to set your intended zero");
-      }
-      else if (Spincoater::isDatumValid()) {
-        // Re-datuming here would silently re-zero the machine on wherever the
-        // rotor stopped — typically the index mark, up to a full turn from the
-        // operator's M751 datum — destroying layer registration. Issue #41.
-        SERIAL_ECHOPGM("echo:SPIN WARN: Index homing failed — datum PRESERVED at ");
-        SERIAL_ECHO(datumAfter);
-        SERIAL_ECHOLNPGM(" turns (not re-datuming)");
-      }
-      else {
-        SERIAL_ECHOLNPGM("echo:SPIN WARN: Index homing failed and no datum set — attempting fallback set-home");
+      case Spincoater::IndexHomeResult::ReferencedNoDatum:
+        // The search referenced the frame and found no datum to settle to.
+        // This is the only path that adopts a first datum, and only when
+        // none exists (docs/adr/0002 rule 1). The rotor is not on any
+        // operator mark, so the run still ends NO_HOME.
+        homeFailed = true;
+        SERIAL_ECHOLNPGM("echo:SPIN WARN: Index search done, no datum; adopting a first datum at the rotor, run M751 to set your intended zero");
         if (Spincoater::doSetHome()) {
           SERIAL_ECHOLNPGM("echo:SPIN WARN: Fallback home set OK");
         } else {
           SERIAL_ECHOLNPGM("echo:SPIN ERR: Fallback home failed — manual intervention required");
         }
-      }
+        break;
+
+      case Spincoater::IndexHomeResult::Failed:
+        homeFailed = true;
+        if (Spincoater::isDatumValid()) {
+          // Re-datuming here would silently re-zero the machine on wherever
+          // the rotor stopped, typically the index mark, up to a full turn
+          // from the operator's M751 datum, destroying layer registration.
+          // Issue #41.
+          SERIAL_ECHOPGM("echo:SPIN WARN: Index homing failed — datum PRESERVED at ");
+          SERIAL_ECHO(Spincoater::getHomePos());
+          SERIAL_ECHOLNPGM(" turns (not re-datuming)");
+        }
+        else {
+          // No datum, and a search can fail with no datum only before it
+          // completed, which leaves the frame unreferenced: there is no
+          // fallback to attempt, since doSetHome() would refuse.
+          SERIAL_ECHOLNPGM("echo:SPIN ERR: Frame not referenced; run M752, then M751");
+        }
+        break;
     }
   }
 

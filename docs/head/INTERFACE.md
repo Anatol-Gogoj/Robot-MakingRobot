@@ -167,34 +167,33 @@ Nothing in the strip rises above 350.0 (`StorageCeiling`). If the storage lead's
 
 Every work face is at Z 88.7 or less, so storage needs nothing from #222. The generator puts Gripper-B at every pose and runs the gate on each vertical approach to the transit plane and on every straight transit between stacks on it. It does this twice, with the ring seated and raised: 86 cases, all allowed. At the transit plane the pad bottom clears the storage ceiling by 4.1 (raised) or 6.2 (seated). The box zones do not cover T1 or T2: a tower pick is at Z 88.66 (pad bottom 302.14), and the shallowest box zone, `box/pad`, starts at Z 101.2.
 
-**Storage pick margins (#278's part-to-part result).** These are part-to-part figures: the head's outer tiers, grown by the 2.0 margin, against the belt elevator's parts (`build_belt_elevator.py` as merged), with the ring face at the work face. #279's figures are interface clearances, and #279 holds the authoritative ones. Its numbers are smaller because they include keep-in allowances: at C it uses the CartridgeTower keep-in top (345.738), 0.5 over the real PadArmC (345.238), and at A it uses D's column keep-in (340.0), 0.5 over D's rim (339.5). The nearest part here is the pad arm under the last item each time:
+**Storage pick margins (#278's part-to-part result, storage v4).** These are part-to-part figures from `16-00_Head_interface_v01_checks.txt`: the head's outer tiers, grown by the 2.0 margin, against the belt elevator's parts (`build_belt_elevator.py` v4, #300 and #306), with the ring face at the work face. The generator checks the A picks with 1, 2, 22, 43 and 44 masks and the C picks with 1, 2, 21, 41 and 42 cartridges, v4's capacities (until #285 it used v3's 32 and 40). The nearest part is at the first item each time:
 
 | Pick | Seated | Raised | Ring-floor union | Literal union (the gate's tiers) |
 | --- | --- | --- | --- | --- |
-| C, 1 cartridge (PadArmC) | 2.76 | 2.76 | 2.76 | 0.66 |
-| A, 1 mask (PadArmA) | 3.46 | 3.46 | 3.46 | 1.36 |
+| C, 1 cartridge (IdlerPulleyCD2) | 2.50 | 2.50 | 2.50 | 0.40 |
+| A, 1 mask (PadRingA) | 3.46 | 3.46 | 3.46 | 1.36 |
 
 - The ring-floor union is the realistic figure at a work pose. The literal union is tight but passing; it fails only if it goes negative.
-- The gate's 86 storage cases above do not include the pad arms. The stacks are pick targets, so they are not gate obstacles; the pick program owns their approach. This part-to-part check is the one that sees the arms.
-- C, for example: the grown legs reach R - 2.0, and the pad arm top is one cartridge pitch (4.762) below the ring face, so the gap is 4.762 - 2.0 = 2.76. Under the literal union, with a raised plan and a seated ring, the legs sit 2.1 lower, leaving 0.66.
-- The pad and balls work inside the stack and are reported apart, ungrown. Seated, the pad clears the pad arm by 0.96 at the C pick and by 1.66 at the A pick. Raised, it overlaps the arm with one item left (the seated-only open item in section 3).
+- At both picks the literal union is 2.10 below the ring-floor union (2.50 - 0.40, 3.46 - 1.36): with a raised plan and a seated ring, the ring-borne tiers sit the ring's 2.1 float lower.
+- The gate's 86 storage cases above do not include the elevator's parts. The stacks are pick targets, so they are not gate obstacles; the pick program owns their approach. This part-to-part check is the one that sees the parts.
+- The pad and balls work inside the stack and are reported apart, ungrown. Seated, they clear the elevator's parts by 0.96 at the C pick (PadC) and by 1.66 at the A pick (PadRingA, slide +10). Raised, they overlap them with one item left (the seated-only open item in section 3).
+- Until storage v4 the nearest parts were the pad arms, PadArmC (2.76) and PadArmA (3.46).
 
-**#279's storage interface clearances (authoritative; #279 commit 1d9d294).** These are grown 2 mm, and identical in all three modes: seated, raised and the ring-floor union.
+**The storage interface's clearances (authoritative; `CAD/15_storage_towers/15-01_Stowage_interface_v01_checks.txt`, revision C, section 4).** These are grown 2 mm, against the interface's keep-ins and payload zones, which sit above the real parts:
 
-| Stack | Outer tiers | Inner tiers (balls and pad) |
+| Pose | Outer tiers: seated / raised / ring-floor union | Inner tiers (balls and pad): all three modes |
 | --- | --- | --- |
-| C | 2.26 | 0.76 |
-| A | 2.33 | 1.50 |
-| B | 5.33 | 14.82 |
-| D | 3.00 | 2.38 |
-| T1 | 1.61 | 33.63 |
-| T2 | 0.80 | 22.00 |
+| C | 1.50 / 1.50 / 1.50 | 0.00 (CartridgeTower, outside its column) |
+| A | 2.33 / 2.33 / 2.33 | 1.50 |
+| B | 5.33 / 5.33 / 5.33 | 14.82 |
+| D | 3.00 / 3.00 / 0.90 | 2.24 |
+| T1 | 1.61 / 1.61 / 1.61 | 54.69 |
+| T2 | 1.09 / 1.09 / 1.09 | 21.36 |
 
-- Crossing plane, against the carried armed mask over C's payload: 0.44.
-- Information only: under the literal union, which cannot happen at a work pose, C is 0.16, and the balls at C are 1.34 inside the tower keep-in.
-- **They agree with #278's part-to-part figures.** #279's keep-ins sit 0.5 above the real parts.
-  - At C: 2.76 - 0.5 = 2.26.
-  - At A, #279 is set by D's column keep-in (340.0), 0.5 above D's rim (339.5). In `build_belt_elevator.py` D's tube is a reference solid, not one of its parts, so #278's check does not see it and stops at PadArmA (3.46). Against the rim, A would be 344.33 - 2.0 - 339.5 = 2.83 = 2.33 + 0.5.
+- Crossing plane, against the carried armed mask over C's payload: 0.44 seated and under the ring-floor union, 1.61 raised.
+- Information only: the literal union, which cannot happen at a work pose, hits the CartridgeTower keep-in at C (outer and inner tiers) and leaves 0.23 at A.
+- The two reports measure different things: #278's against the elevator's parts as modelled, the interface's against its keep-ins. Until revision C the interface's figure at C was 2.26, 0.5 under #278's 2.76 to PadArmC; the two are not reconciled for v4 here.
 - **None of these is a gate margin.** The firmware gate does not model the stacks: they are pick targets, so their approach is the pick program's job.
 
 **Floor zones over the stacks** (the storage lead's decision). With the head axis over a stack's footprint, the pad bottom may not go more than `FloorOver` below its height at that stack's work face. Each floor is a box of the gate's own kind: the footprint's square in plan, and w from the floor down past the Z travel. They are Gripper-B zones only.
@@ -240,9 +239,12 @@ The gate tests zones, not obstacles. A zone is the set of head positions at whic
   Both bounds are linear in Z and B, so a B move that lowers the block onto a parked head is caught in the same test.
 - **Bowl:** a tier may stand below the rim only inside it. The free circle is approximated by its inscribed square, of half width (r_in - r - m) / sqrt(2). The zone becomes four boxes around that square: `-n` and `-s` span the full width, and `-e` and `-w` span the full depth, overlapping them. Because the boxes are open, leaving `-e` and `-w` only as tall as the window would leave the seam plane in no zone. A test vector covers this.
 - **Naming:** `<obstacle>/<tier>`, plus the bowl suffix. For example `box/pad` or `syringe/legs`.
-- **Count:** 61 zones for Gripper-B (five tiers against seven obstacles, the bowl counting four boxes, plus six floor zones) and 33 for Gripper-A (three tiers). `16-00_Head_interface_v01_checks.txt` lists them as lines of the form `ZONE name, X0, X1, Y0, Y1, w0, w1, kB`, so a later script can turn them into a firmware table and a UI table.
+- **Count:** 72 zones for Gripper-B (six tiers, the ring's ball pairs included, against seven obstacles, the bowl counting four boxes, plus six floor zones) and 33 for Gripper-A (three tiers). Each bound is rounded outward to 0.01 mm, so rounding only grows a zone.
+- **Where they go (#285):** `16-00_Head_interface_v01_checks.txt` lists them as lines of the form `ZONE name, X0, X1, Y0, Y1, w0, w1, kB`. The same run writes them, through `tools/keepout_table.py`, to the firmware's PROGMEM table `firmware/Marlin-2.1.2.7/Marlin/src/feature/keepout_zones.h` (one set per `RMR_HEAD`), to the RMR-KEEPOUT block of both UIs, and with the reference gate's answers to `ui/tests/keepout-vectors.json`. Never edit those by hand; `ui/tests/keepout.test.mjs` checks that all three equal the report.
 
 ## 8. Firmware gate contract (`G0_G1.cpp`)
+
+**Built (#285), disabled.** `G0_G1.cpp` calls `keepout::refuses()` (`src/feature/keepout.h`, `keepout.cpp`) right after `get_destination_from_command()`. The segment test is `src/feature/keepout_core.h`, plain C++ with no Marlin includes, and the zones are the generated `src/feature/keepout_zones.h`. All of it compiles only with `KEEPOUT_GATE`, which ships commented in `Configuration_adv.h`; `RMR_HEAD` there picks the zone set (Gripper-A today).
 
 **Where:** in `GcodeSuite::G0_G1()`, after `get_destination_from_command()`. The existing motor-power refusal comes before that call; the gate cannot, because it needs the destination.
 - The segment runs from `current_position` to `destination`, with `apply_motion_limits()` applied to a copy. Check the clamped endpoint, because the planner moves to it, not to the commanded point.
@@ -255,48 +257,56 @@ The gate tests zones, not obstacles. A zone is the set of head positions at whic
 - Use p(t) = p0 + t (p1 - p0) for t in [0, 1]. The planner moves all axes together in a straight line in joint space, which here (a Cartesian machine with linear B) is the straight line in (X, Y, Z, B).
 - Each zone is open: touching a face is allowed, entering is refused.
 - If several zones are entered, name the one with the smallest entry t.
-- `tools/build_head_interface.py` `SegmentEntry()` and `Gate()` are the reference implementation. The firmware port must give the same answers as the test vectors in `16-00_Head_interface_v01_checks.txt`.
+- `tools/build_head_interface.py` `SegmentEntry()` and `Gate()` are the reference implementation. The firmware port must give the same answers as the test vectors, which the generator also writes to `ui/tests/keepout-vectors.json` (84 today: its gate tests, the storage approaches and transits, the T1 floor descent, the not-homed rule and descents onto Gripper-A's poses). `python tools/keepout_host_test.py` compiles `keepout_core.h` with the generated table on a host compiler, in float as on the AVR, and runs them; `ui/tests/keepout.test.mjs` runs them through the UIs' port.
 
 **Start inside a zone:** this means the zone table or the position is wrong. For each zone the start lies in, the move must leave that zone the short way, along one of the zone's coordinates (X, Y or w), through the face nearer the start. A move that does not change the zone's coordinates also passes (for example, a B move against a fixed zone). The move must also enter no other zone. Anything else is refused with `(start inside)`.
 - The rule cannot assume the obstacle is below the head. The syringe block hangs above it, so for a head 5 into the block from below, moving Z down (away from the block) passes and moving Z up is refused (test vectors).
 - Leaving through the far face is refused, because that path crosses the obstacle.
 
-**Before homing:** the gate uses `axis_was_homed()` for X, Y, Z and B, not `axis_is_trusted()`.
-- With `DISABLE_IDLE_X` and `DISABLE_IDLE_Y` on (`Configuration_adv.h:1126-1128`, 120 s), Marlin marks X and Y untrusted whenever their drivers idle off. A trust-based gate would then refuse every plan move after a 480 s UV cure.
-- The price: a head pushed by hand while its X or Y driver is off keeps a wrong position that the gate trusts. **Recommendation:** turn off `DISABLE_IDLE_X` and `DISABLE_IDLE_Y` when the gate goes in. Z is already never released (its lead screw is not backdrivable), and neither is B.
+**Before homing:** the gate needs X, Y, Z and B both homed (`axis_was_homed()`) and trusted (`axis_is_trusted()`) (owner, 2026-12-02, #285).
+- ADR-0023 chose `axis_was_homed()` alone because `DISABLE_IDLE_X` and `DISABLE_IDLE_Y` (120 s) untrust X and Y whenever their drivers idle off, so a trust-based gate would refuse every plan move after a 480 s UV cure. They now go off with the gate: the `KEEPOUT_GATE` block in `Configuration_adv.h` undefines them, and `keepout.cpp` refuses to build with either on. Z is already never released (its lead screw is not backdrivable), and neither is B.
+- With idle release off, only `M18`/`M84` (the Controller's Disable Motors button) and a stepper release untrust an axis, and they leave its homed bit set. After them the head can be pushed by hand, so the gate treats the axis as not homed until the next `G28`, as the UIs already do (gotcha 28).
+- Cost: the X and Y drivers (and both Y motors) stay at holding current while the gate is on; the control box's heat budget does not include that yet.
 - If an axis was never homed (after a reset or a motor-power loss), only a single-axis move of Z or B toward 0 passes. Everything else is refused with `not homed`. This is stricter than today, where the operator can jog before homing.
 - Raising B only gains clearance under the block. Raising Z can still meet the block overhead, which the gate cannot know before homing. The operator owns that move.
 
-**Refusal lines.** Each is printed with `SERIAL_ECHO_MSG`, so the host sees `echo:` before it.
+**Refusal lines.** Each is printed after `SERIAL_ECHO_START()`, so the host sees `echo:` before it.
 
 | Line | When |
 | --- | --- |
 | `Move refused: keep-out <zone>` | The segment enters `<zone>` |
 | `Move refused: keep-out <zone> (start inside)` | The start lies inside `<zone>` and the move does not leave it the short way |
-| `Move refused: keep-out not homed (G28)` | X, Y, Z or B was never homed, and the move is not a single-axis move of Z or B toward 0 |
+| `Move refused: keep-out not homed (G28)` | X, Y, Z or B was never homed, or is untrusted since `M18`/`M84`, and the move is not a single-axis move of Z or B toward 0 |
 
 These lines were checked against claude.md gotcha 17. No token the UIs match today is a prefix or a substring of them: `Move refused: re-home`, `MOTOR POWER LOST`, `UV inhibited: lid open`, `UV cut: lid opened`, `Error:`, `RMR:HOMED_ALL`. The UIs' regex `/Move refused: re-home/` does not match them, so a keep-out refusal never clears the UIs' homed flag.
 
-The UI builder adds `/Move refused: keep-out/` to the sequencer's fault list (`seqFault`), as the motor-power line is today. That handler must not call `seqSetHomed(false)`. **The Program Runner must halt on it too.** A refused line still gets its `ok` (as in gotcha 25), so a runner that only waits for `ok` would send the next lines (an `M280`, an `M42`) with the head in the wrong place.
+Both UIs match `/Move refused: keep-out/` in `homedTrackRx()` (`keepoutRefusedRx()`, #285): the line is logged as an error with an error toast, a running sequencer step fails (`seqFault`) and a running Program Runner halts, both before the refused line's `ok` arrives, since a runner that only waits for `ok` would send the next lines (an `M280`, an `M42`) with the head in the wrong place (gotcha 25). The handler leaves the full-home flag and the C state alone: nothing was unhomed.
 
-**Default: compiled in, disabled.** The gate ships behind a `#define` left commented in `Configuration_adv.h`, the same pattern as `UV_LID_INTERLOCK` (gotcha 15). The name is the firmware builder's choice; `KEEPOUT_GATE` is suggested. It may be enabled only after the zone table has been regenerated from the measured machine. The reason: with today's placeholders, Gripper-A's filter picks (X 607 and 747, Y 143) fall inside `box/pad`, and its press pose (X 111, Y 23, Z 167) falls inside `syringe/mast` (section 6). An enabled gate would refuse the only process that runs today.
+**Default: compiled in, disabled.** The gate ships behind `//#define KEEPOUT_GATE` in `Configuration_adv.h`, the same pattern as `UV_LID_INTERLOCK` (gotcha 15). It may be enabled only after the zone table has been regenerated from the measured machine; while the generated table lists inputs that were not measured (`KEEPOUT_TABLE_PLACEHOLDERS`, 26 on 2026-12-02), an enabled build prints a `#warning` saying so. Enabling it also means setting `KEEPOUT.enabled` in both UIs, which `ui/tests/keepout.test.mjs` holds equal to the define. The reason: with today's placeholders, Gripper-A's filter picks (X 607 and 747, Y 143) fall inside `box/pad`, and its press pose (X 111, Y 23, Z 167) falls inside `syringe/mast` (section 6). An enabled gate would refuse the only process that runs today.
 
 **No runtime off switch.** Once enabled, `M211 S0` turns off the soft endstops, not the gate. There is no M-code to disable it.
 
-**Cost, estimated, not measured:**
-- Compute the three reciprocals of the segment's deltas once per move. Each zone then costs about six float multiplies and twelve compares.
-- At about 150 cycles per AVR float multiply, that is about 70 us per zone at 16 MHz, or about 4.3 ms for Gripper-B's 61 zones. Zones whose plan box the segment misses drop out after the first axis.
-- Keep the table in PROGMEM: 61 zones x 6 floats x 4 B = 1.5 KB of flash, plus the names.
+**Frame.** The zones are in native coordinates, and the gate reads native `current_position`. `G92` and `M206` shift only the logical frame on this build (workspace offsets on), so they cannot move the zones; `keepout.cpp` refuses to build with `NO_WORKSPACE_OFFSETS`, under which `G92` would rewrite the native position.
+
+**Cost.**
+- Time, estimated, not measured: the reciprocals of the segment's deltas are taken once per move, in both zone frames (kB 0 and 1). A zone then costs a 25-byte PROGMEM read, six float compares for the start-inside test, and per axis two subtractions, two multiplies and a few compares. At about 150 cycles per AVR float multiply and 100 per add, the worst case is about 2500 cycles, 155 us per zone at 16 MHz, and a zone whose X slab the segment misses drops out after one axis. That gives about 4 to 11 ms per gated move for Gripper-B's 72 zones, about half that for Gripper-A's 33. It matters only for a stream of moves each shorter than that, which this machine does not send. `KEEPOUT_GATE_TIMING` (commented in the `KEEPOUT_GATE` block) prints the measured time of every gated move on the bench.
+- Flash, measured (`pio run -e mega2560`, 2026-12-02): 72,446 bytes with the gate off and `ARC_SUPPORT` off, 76,886 with the gate on for Gripper-A (33 zones) and 78,442 for Gripper-B (72 zones), so the gate costs about 4.3 and 5.9 KB; RAM is unchanged (3,649 bytes, 5 fewer with `DISABLE_IDLE_X`/`Y` off).
 
 **What the gate does not cover:**
-- **`G2`/`G3`.** `ARC_SUPPORT` is on (`Configuration_adv.h:2293`). No sender exists: a grep of both UIs, `pi-panel/`, every `.gcode` file and the tests finds no G2 or G3. **Recommendation, for the owner:** disable `ARC_SUPPORT`. This saves about 3.2 KB of flash, and it closes the hole instead of gating curved segments. `BEZIER_CURVE_SUPPORT` (G5) is already off.
+- **`G2`/`G3`: closed.** `ARC_SUPPORT` is off (owner, 2026-12-02, #285): no sender exists (a grep of both UIs, `pi-panel/`, every `.gcode` file and the tests finds no G2 or G3), and an arc would bypass a gate in `G0_G1.cpp`. G2 and G3 now answer `echo:Unknown command`, and that line is no `Error:`: neither UI's Program Runner or sequencer, nor the bridge's status tower, halts on it, so a program with an arc would skip it and carry on. `keepout.cpp` refuses to build with `ARC_SUPPORT` on. `BEZIER_CURVE_SUPPORT` (G5) was already off.
 - **`G28` travel.** The homing moves are not gated. The bare `G28` order is decided (owner, 2026-11-28, #284): today's order with C dropped, lid, Z, Y, B, gripper, X, A; C homes only on a `G28` that names it. The proposed B, Z, Y, X, A was not adopted. The risk stays: Y travels with B wherever it was, so a lowered syringe block can be in the head's path, and raising Z first can drive a head that sits under the block up into it.
 - **Servo moves** (`M280`: gripper P0, lid P1, tip cap P2). The lid's sweep is not an obstacle yet (section 6).
 - **The spin coater** (`M750` to `M752` rotate the chuck).
 - **The stacks** (section 6), and anything not in the zone table.
 - **Moves while unhomed.** Only single-axis moves of Z or B toward 0 pass.
 
-**UI mirror:** both UIs load the same zone table and refuse a move before sending it, with the same zone name. The firmware stays the authority, because the UIs do not see moves sent by another client, a physical button or the Program Runner's raw lines.
+**UI mirror (#285).** Both UIs carry the same generated RMR-KEEPOUT block (the zone table and `keepoutGate()`, a port of the reference `Gate()`), and check every write in `sendCmd()` before it goes out. A move the firmware would refuse is not sent: it is logged as an error naming the firmware's refusal line, toasted, and fails a running sequencer step or halts the Program Runner, as the firmware's line does. The firmware stays the authority, so the mirror never refuses on a guess:
+- Each page's `KEEPOUT` setting (`enabled`, `head`, `limits`) must match `KEEPOUT_GATE`, `RMR_HEAD` and the soft endstops; the test checks it. It is off today.
+- The page models the firmware's `current_position` for X, Y, Z and B and its G90/G91 mode from every line written to the port (its own on Web Serial, every client's through the bridge's TX echo), clamps a move to the soft endstops as `apply_motion_limits()` does, sets the axes a `G28` homes to 0, and resets the model from each `M114` report. A report that arrives while a move or a home written after the `M114` is still owed its `ok` is ignored, since it predates that move.
+- The page records its own write as it sends it, so a burst of unawaited sends (a jog's `G91`, `G1`, `G90`) is checked in order; on the bridge its own echoes are then skipped and only other senders' writes come in through the echo.
+- Wherever the page does not know, the move goes out and the firmware decides: the full-home flag not set; the position or the mode unknown; an axis shifted by a `G92` since it last homed (a `G28` of the axis clears its shift, as `set_axis_is_at_home()` does); an `M206` since the last reset; the soft endstops off (`M211 S0`); or a lower-case line (`GCODE_CASE_INSENSITIVE` is off, so the firmware does not read `g1 x10` as a move). A firmware refusal, a reset, `MOTOR POWER LOST`, an `Error:` line, a cleared `ok` ledger, a failed write, a lower-case move, `G28 O`, `M112` and `M410` make the position unknown until the next `M114`.
+- Not seen: an `M206` sent before the page connected to the bridge (RAM only; a reset clears it).
+- The UIs still do not see moves sent while they were not connected, so the firmware gate remains the safety layer and the mirror only spares a round trip.
 
 ## 9. C homing rule
 
@@ -410,7 +420,7 @@ No anchor point is set here. The existing chains' fixed and moving end positions
 - The syringe zone is non-degenerate at B0, at B_dose and at B max.
 - The storage pick margins at the A and C picks, per ring state and for the union (section 6).
 - The chuck fits inside the basin wall.
-- 19 gate test vectors give the expected answers. They cover:
+- 20 gate test vectors give the expected answers. They cover:
   - a descent onto the box and a slide over it;
   - exits from inside a zone (the short way passes; X, deeper, or two axes are refused);
   - a sideways entry into the syringe band;
@@ -418,10 +428,11 @@ No anchor point is set here. The existing chains' fixed and moving end positions
   - a head under the block leaving downward (passes) and upward (refused);
   - the bowl's seam plane;
   - a press to the bare chuck top (passes) and 1 past it (refused);
-  - the not-homed rule.
+  - the not-homed rule, and a move of only A or C, which skips the gate.
 - Today's Gripper-A poses are listed against the Gripper-A zones (section 6). Three are inside, as warnings.
 - Every storage pose of #275, its vertical approach and every straight transit on the 360.0 plane pass the gate, with the ring seated and raised (86 cases). The pad clears the 350.0 storage ceiling at the transit plane in both ring states. The floor zone at T1 lets a descent reach 1 below the work face and refuses 3 below.
 - None of the new refusal lines contains an existing UI token.
+- It writes the keep-out table where the firmware and the UIs read it (section 7) and reports the counts: on this commit 33 Gripper-A zones, 72 Gripper-B zones, 84 test vectors and 26 inputs not measured.
 
 ## 12. Measurements for the owner, in the order they unblock work
 
