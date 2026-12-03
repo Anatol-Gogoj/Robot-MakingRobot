@@ -464,7 +464,7 @@ Issue #295. The owner put the head camera (#240, #339) and the thickness probe (
 
 - Sensors, their brackets and their cable exits stay inside r 87.7 about the head axis and above P + 28.8 (= F + 25).
 - They are fixed to the head through our adapter on the Z carriage, so they move with P. Nothing of them rides on the ring.
-- The storage lead's check: the lowest pad bottom at any storage pick is P = 302.14 (the prep towers, section 6). So the zone never goes below about h 330.9, and nothing in storage stands there inside r 89.7 (87.7 plus the 2.0 margin). The storage clearances therefore do not change.
+- The storage lead's check: the lowest pad bottom at any storage pick is P = 302.14 (the prep towers, section 6). So the zone never goes below about h 330.9, and nothing in storage stands there inside r 89.7 (87.7 plus the 2.0 margin). The storage clearances therefore do not change. Checked (storage lead, 2026-12-03): `tools/build_stowage_interface.py`, run from main `c419faa` with one added head tier, a full circle at r 87.7 from P + 67.2 to the head top (P + 117.2), fails 0 checks, and its report is byte-identical to main's.
 - **Not covered by the gate yet.** The checked envelope is r 87.7 only from P + 25.7 to P + 67.2 (the body tier). Above P + 67.2 the gate's tier is the carriages, r 60.1. A sensor part above P + 67.2 and outside r 60.1 (the camera's bridge board below) is outside the zone table. The generator reports it as a warning. Growing Gripper-B's gate envelope over the sensor zone changes the zone table, the firmware header and both UI pages; #341 does it (it needs the UI page slot, and the gate is off today).
 
 ### Gripper-B's real profile
@@ -521,6 +521,5 @@ The probe tip stands at P + 28.8 or higher, so its working distance is at least 
 - The B0262's mount drawing and lens height (the lens sets the board's height).
 - The B0278 with the B0262, on the bench.
 - The LED part and its place.
-- The storage lead's re-check of the camera at every pick.
 - The bridge above P + 67.2 is outside the gate's zone table until #341.
 - The body clearance to the camera board (about 1.9, the head lead's voxel fit): a fit check on the printed head.
