@@ -834,6 +834,85 @@ If it is not the first result, stop and tell the owner.
 
 ---
 
+## Task 17 — Test the frame after a motor-power loss (issue #132, ADR-0026)
+
+Added 2026-12-03. Do this task after the firmware of issue #132 is installed. A person must be in
+the room: the index search turns the chuck, and the E-stop stops the motors. Put nothing on the
+chuck. The lid can stay open for the index searches (ADR-0017). Close the lid before each `M750`
+(`M280 P1 S115`).
+
+You need the aux contact of the motor contactor wired to pin 43. Without it the firmware never
+sees a motor-power loss, and nothing in this task can pass. To check it, open the E-stop once
+after a reset: the line `MOTOR POWER LOST` must come. If it does not come, stop and tell the
+owner.
+
+After each time you close the E-stop again, wait 30 seconds before the next spin coater command.
+A cold ODrive sends garbage for about 30 seconds. If a command ends with
+`ERR: ODrive not detected (15s timeout)`, wait 30 seconds and send it again.
+
+Make a mark on the chuck and a mark on the frame next to it before you start.
+
+**Step 17.1** — This step tells the owner whether the datum stays correct after a motor-power
+loss. Send `M752`, then `M751`. Turn the chuck by hand until its mark is at the frame mark, and
+send `M751` again. Photograph the marks. Open the E-stop. Make sure that these two lines come, in
+this order, and each one only once:
+- `MOTOR POWER LOST — motion halted; re-home (G28) required`
+- `WARN: Frame invalidated by motor-power loss; run M752 before relying on DEG`
+
+Wait 10 seconds. Close the E-stop and wait 30 seconds. Send `M752`. Make sure that the lines
+include `STATE:BOOTING`, `STATE:WAITING_ODRIVE` and `OK: READY`, then `STATE:HOME_SETTLE`, and
+that the last line is `OK: INDEX_COMPLETE`. Record `HomeSettleErr`. Photograph the marks. Record
+how far the chuck mark is from the frame mark.
+- The chuck mark is at the frame mark (within 1.08 deg, about 2 mm at a radius of 100 mm): the
+  datum survives. Continue.
+- The chuck mark is not at the frame mark: stop and tell the owner. The firmware must then clear
+  the datum on a motor-power loss too.
+
+**Step 17.2** — Close the lid. Send `M750 S1000 D10 A3 C3 H1`. When `STATE:MEASURING` comes, open
+the E-stop. Make sure that:
+- `MOTOR POWER LOST` comes, then
+  `WARN: Frame invalidated by motor-power loss; run M752 before relying on DEG`.
+- About 3 seconds later `ERR: No ODrive telemetry for 3s during measure -- link lost` and
+  `STATE:MEASURE_LINK_LOST` come. There is no `OK: CYCLE_COMPLETE` and no
+  `ERR: CYCLE_COMPLETE_NO_HOME`.
+- The chuck coasts to a stop. Record the time.
+- The board stays alive: send `M115`, and it answers.
+
+**Step 17.3** — Close the E-stop and wait 30 seconds. Send `M751`. Make sure that the chuck does
+not turn and that the lines are `STATE:BOOTING`, `STATE:WAITING_ODRIVE`, `DATA: Vbus=`,
+`OK: READY`, `ERR: Frame not referenced; run M752, then M751` and `ERR: HOME_SET_FAILED`. Send
+`M752`. Make sure that there is no `STATE:BOOTING` this time, and that it ends with
+`OK: INDEX_COMPLETE` and the chuck mark at the frame mark (if step 17.1 passed). Send `M751`.
+Make sure that it ends with `OK: HOME_SET`.
+
+**Step 17.4** — Make sure that the warning comes only when the frame is referenced. Reset the
+board (disconnect and connect the USB). Do not send a spin coater command. Open the E-stop. Make
+sure that `MOTOR POWER LOST` comes and that **no** `WARN: Frame invalidated` line comes. Close the
+E-stop and wait 30 seconds. Send `M752`. Open the E-stop again: the `WARN: Frame invalidated`
+line comes once. Close the E-stop, wait 30 seconds, and open it again with no spin coater command
+between: only `MOTOR POWER LOST` comes. Close the E-stop and wait 30 seconds.
+
+**Step 17.5** — Make sure that `M750 ... H0` warns when the frame is not referenced. Reset the
+board. Close the lid. Send `M750 S100 D5 A2 C2 H0`. Make sure that
+`WARN: Frame not referenced; DEG is unreferenced until M752` comes after the `OK: Cycle` line and
+the `DATA: accel=` line, and that the cycle ends with `OK: CYCLE_COMPLETE`. Send `M752`. Close the
+lid. Send `M750 S100 D5 A2 C2 H0` again. Make sure that the warning does **not** come. Reset the
+board. Close the lid. Send `M750 S100 D5 A2 C2 H1`. Make sure that the warning does **not** come.
+
+**Step 17.6** — Make sure that a motor-power loss during an index search fails the search. Send
+`M752`, then `M751`. Send `M752`. When `STATE:INDEX_SEARCH_ACTIVE` comes, open the E-stop. Make
+sure that `MOTOR POWER LOST` comes and that **no** `WARN: Frame invalidated` line comes (the
+search cleared the frame when it started). Wait until `ERR: INDEX_HOME_FAILED` comes (up to about
+35 seconds; more `ERR:` lines can come before it). Close the E-stop and wait 30 seconds. Send
+`M751`. Make sure that it ends with `ERR: Frame not referenced; run M752, then M751` and
+`ERR: HOME_SET_FAILED`. Send `M752`. Make sure that it ends with `OK: INDEX_COMPLETE`.
+
+Do this step again, but close the E-stop within 5 seconds of opening it, while the search still
+waits. Record the lines. Make sure that the search still ends with `ERR: INDEX_HOME_FAILED`, and
+**never** with `OK: INDEX_COMPLETE` or `OK: FRAME_REFERENCED`.
+
+---
+
 ## 7. What to send to the owner
 
 Send one report for each task. Put this in each report:
@@ -867,6 +946,7 @@ Send an answer to each of these. The owner cannot continue without them.
 | 12 | Which firmware is on the Mega — `INDEX_SETTLE` or `HOME_SETTLE`? | 1 |
 | 13 | Which ODrive firmware version did the machine use during production? | 2 |
 | 14 | Does any record of the first ODrive setup exist anywhere? | 2 |
+| 15 | After a motor-power loss and one `M752`, does the chuck mark come back to the frame mark? | 17 |
 
 ---
 
