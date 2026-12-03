@@ -97,17 +97,17 @@ The checked envelope covers this profile at every height, in both ring states (c
 
 ### Gripper-A
 
-`CAD/Gripper-A/` holds parts only. Each is in its own frame, and there is no assembly STEP. The base, mount, knuckle, finger back and servo have no STEP at all. So only two numbers could be measured:
+`CAD/14_gripper_a/` holds parts only. Each is in its own frame, and there is no assembly STEP. The base, mount, knuckle, finger back and servo have no STEP at all. So only two numbers could be measured:
 
 | Tier | r | Height | Source |
 | --- | --- | --- | --- |
 | mast | 50.0 | head top to +52.0 | UNMEAS, as for Gripper-B |
-| body | 65.0 | pad top to head top | UNMEAS placeholder. The top plate (`gripper_top v18.STEP`) is r 53.6 about its bore; fingers, knuckles and servo are not modelled. 58.7 is rounded up with an allowance for the open fingers |
-| pad | 58.7 | bottom 51.6 | CAD: `RubberPadOvermold^gripper assembly_v20261022-A.STEP`, a disc of r 46.6 with tabs to r 58.7, 51.6 tall |
+| body | 65.0 | pad top to head top | UNMEAS placeholder. The top plate (`14-02_Top_v18_1pcs_N0.6_PET-CF.STEP`) is r 53.6 about its bore; fingers, knuckles and servo are not modelled. 58.7 is rounded up with an allowance for the open fingers |
+| pad | 58.7 | bottom 51.6 | CAD: `14-21_Pad_overmold_v08_1pcs_cast_Ecoflex-00-10.STEP`, a disc of r 46.6 with tabs to r 58.7, 51.6 tall |
 
 Gripper-A's height follows from its measured Z limit. At Z 186 its lowest point reaches the chuck, so it stands 508.0 - 186 - H_chuck = 322.0 - H_chuck tall. That is 182.0 with the placeholder H_chuck = 140.
 
-**To close this:** export `gripper assembly.SLDASM` from SolidWorks as one STEP, with the fingers open, into `CAD/Gripper-A/`. The generator then measures it the same way as Gripper-B.
+**To close this:** export `14-00_Gripper_A_assembly.SLDASM` from SolidWorks as one STEP, with the fingers open, into `CAD/14_gripper_a/`. The generator then measures it the same way as Gripper-B.
 
 ## 4. Z range and soft limits
 
@@ -449,7 +449,7 @@ The camera USB and the probe fiber add their ODs to the laid-flat width once the
 4. **The tip end's height above the chuck at B0, or B at tip contact** (jog B down with a card on the chuck and read B, `dims.md` item 11). This sets the B soft limit (section 5): `J_MAX_POS` is 295 today, against a photo dose B of 271 +-56.
 5. **Which basin and chuck will be fitted, the chuck's diameter, the rim's height above the chuck top, and the lid's hinge and open sweep.** These set the bowl and chuck zones and add the lid as an obstacle. At a press, Gripper-B's body (r 87.7) sits 25.7 above the chuck, below a rim 52 above it, so the body fits inside a rim of inner radius 87.7 + 2.0 = 89.7 or more. The planned basin (r 121) passes; today's bowl (r 95, PHOTO +-12.5) may not.
 6. **Machine X of the strip's left edge (#275's constant) and the head's X reach over the strip.** Y_MIN is at the rear (owner, 2026-12-03). These place the box, the member and the storage poses in machine coordinates.
-7. **Gripper-A as one STEP:** export `gripper assembly.SLDASM` with the fingers open. This replaces the placeholder radius 65.
+7. **Gripper-A as one STEP:** export `14-00_Gripper_A_assembly.SLDASM` with the fingers open. This replaces the placeholder radius 65.
 8. **Gripper-B's ring state at a pick (seated or raised 2.1)** (ask the Gripper-B designer). It settles the pick heights (section 3) and the floor overtravel (section 6). The head's rotation is known: the designer's +x is machine -X (owner, 2026-12-03, section 13), which could narrow the legs tier to its sectors.
 9. **Front middle member's y position.**
 10. **Tip cap servo:** the real travel between S5 and S175, and the stall current at 5.4 V.

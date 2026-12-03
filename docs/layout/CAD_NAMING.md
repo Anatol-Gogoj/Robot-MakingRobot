@@ -41,7 +41,7 @@ A process note follows the process when one part comes in several prints, for ex
    - **`-9x` for a reference or superseded part inside a live group:** 7-90 and 7-91 (the stencils), 14-90 to 14-92 (Gripper-A's stress ball, servo and screw adapter). Group 90 holds whole superseded designs instead, with their own 90-xx IDs: the filter sandwich, first planned as 6-90 to 6-92, takes 90-00 to 90-02 (#324).
 4. **Versions become integers per part, numbered in git history order.** Date stamps go (git keeps the dates). Mappings: `v20260914-A` to `v01`, `-B` to `v02`, and so on. The lid diffuser has an A in history (`4f2a1a2`), so its B becomes `v02`. The tip cap has three versions in history, 1123-A (`02fb0a0`), 1124-A (`01f7cec`) and 1124-B (`144ff9a`), so its 1124-B becomes `v03`.
 5. **Folders move in the same PR as their files** (`README.md` in this folder, section 5), so each file is moved once and each generator is edited once.
-6. **SolidWorks files (Gripper-A, PSU DIN mount, the catch basin, ResinMask) are renamed inside SolidWorks only** (Rename in the FeatureManager, or Pack and Go). An SLDASM finds its parts by file name, so `git mv` would break `gripper assembly.SLDASM` and `finger assembly.SLDASM`.
+6. **SolidWorks files are renamed with `git mv`, and an assembly is repointed to its renamed parts.** A file that no SLDASM references (the PSU DIN mount, the catch basin, ResinMask, every STEP) is moved with `git mv` only, so it stays byte-identical. An SLDASM finds its parts by file name, so a plain `git mv` breaks it. For an assembly: list the files it references through the SolidWorks API (COM, `ISldWorks.GetDocumentDependencies2`), `git mv` its parts and the SLDASM itself, and point the SLDASM at each new part path with `ISldWorks.ReplaceReferencedDocument`. Then open it through the API (`OpenDoc6`): it must report no missing references, and its dependency list must show only new paths. Only the SLDASM files change bytes. Group 14 was renamed this way (#323).
 
 Groups:
 
@@ -54,7 +54,7 @@ Groups:
 | 11 | spin coater | `Spincoater/`, `Spincoater/Lid Diffuser/` | `11_spin_coater/` |
 | 12 | frame | `Endstops/`, `PowerSwitch2020Mount`, `PSU DIN mount` | `12_frame/` |
 | 13 | control box and operator panel | `Control Box/`, `Operator Panel/` | `13_control_box/` |
-| 14 | Gripper-A | `Gripper-A/` (SolidWorks: rename in SolidWorks) | `14_gripper_a/` |
+| 14 | Gripper-A | `Gripper-A/` (SolidWorks assemblies, rule 6) | `14_gripper_a/` |
 | 15 | storage towers | `Mask Stowage/` (with the `StowageInterface` checks and envelope of #279; `StowageInterface.md` goes to `docs/storage/INTERFACE.md`), `Belt Elevator/` | `15_storage_towers/` |
 | 16 | head interface | `Head Interface/` | `16_head_interface/` |
 | 17 | enclosure | (new) | `17_enclosure/` |
@@ -92,7 +92,7 @@ For the groups already moved, the first column is the name before the move. Exte
 | --- | --- | --- | --- |
 | `Lobe hold/FilterCartridge-Mask-LobeHold` | `7-02_Mask_ThinMask20261016_LobeHold_v03_1pcs_N0.4` | owner, 2026-11-28 (Latch test README:311 still says 0.2 mm) | generator, Latch test README |
 | `Exploratory Masks/ThinMask_20261016.STEP` | `7-90_Stencil_ThinMask20261016_v01_ref.STEP` | input pattern for every mask | **build_filter_cartridge.py:170 `StencilPattern`**, Latch test README; an external head build reads it through this generator |
-| `Exploratory Masks/ResinMask_20261016` (.SLDPRT, .STEP) | `7-91_Stencil_ResinMask20261016_v01_ref` | dead end (Form 4L masks warped) | none; rename the SLDPRT in SolidWorks |
+| `Exploratory Masks/ResinMask_20261016` (.SLDPRT, .STEP) | `7-91_Stencil_ResinMask20261016_v01_ref` | dead end (Form 4L masks warped) | none; rename the SLDPRT with `git mv` (rule 6: no SLDASM uses it) |
 
 ### 8 Latch test
 
@@ -151,7 +151,7 @@ Process: owner, 2026-11-28. No text refs except the PSU mount.
 | `Endstops/Motor3EndStopMount`, `-Body` | `12-04_Endstop_mount_motor3_v01`, `..._v01_1pcs_N0.4_PLA` |
 | `Endstops/SyringeAxisEndstop`, `-Body` | `12-05_Endstop_syringe_axis_v01`, `..._v01_1pcs_N0.4_PLA` |
 | `PowerSwitch2020Mount` (.FCStd), `-Body.step` | `12-06_Power_switch_mount_2020_v01.FCStd`, `..._v01_1pcs_N0.4.step` (PLA or PETG) |
-| `PSU DIN mount` (.SLDPRT, .STEP) | `12-07_PSU_DIN_mount_v01.SLDPRT`, `..._v01_1pcs_N0.4.STEP` (PLA or PETG). Refs: `tools/draw_wiring.py:6743`, `docs/adr/0010`, `docs/wiring/bom_frame.csv`. Rename the SLDPRT in SolidWorks |
+| `PSU DIN mount` (.SLDPRT, .STEP) | `12-07_PSU_DIN_mount_v01.SLDPRT`, `..._v01_1pcs_N0.4.STEP` (PLA or PETG). Refs: `tools/draw_wiring.py:6743`, `docs/adr/0010`, `docs/wiring/bom_frame.csv`. Done in #323: the SLDPRT is renamed with `git mv` (a standalone part: no SLDASM uses it) |
 
 ### 13 Control box and operator panel
 
@@ -162,7 +162,7 @@ Process: owner, 2026-11-28. No text refs except the PSU mount.
 | `OperatorPanel_Bracket` | `13-11_Operator_panel_bracket_v01_1pcs_N0.4_PLA` | owner, 2026-11-28; to become PETG later (`build_operator_panel.py:444` says "all PETG") | claude.md |
 | `OperatorPanel_CradleLeft` / `_CradleRight` | `13-12_Operator_panel_cradle_left` / `13-13_..._right`, `_v01_1pcs_N0.4_PLA` | same | claude.md |
 
-### 14 Gripper-A (SolidWorks: rename inside SolidWorks, then commit)
+### 14 Gripper-A (done in #323)
 
 Every printed part is PET-CF on the 0.6 mm nozzle, 1 piece each, except the finger nail and the gear rack, 2 pieces each (owner, 2026-11-28). The cast pad is the one part that is not printed. The SLDPRT sources take `ID_Part_vNN`; their STEP print exports take the full name.
 
@@ -260,6 +260,6 @@ For the owner: 23 rows are `TBD`: 15-11, 15-14, 15-15, 15-16, 15-17, 15-20, 15-2
 - **Docs:** `claude.md` (File Inventory: the CAD row, the generator rows), `docs/wiring/README.md`, `docs/head/INTERFACE.md`, `docs/wiring/bom_frame.csv`, `tools/draw_wiring.py` labels, `CAD/Filter Cartridge/Assembly jig/README.md`, `CAD/Filter Cartridge/Latch test/README.md`, `docs/storage/INTERFACE.md`, and the generated `*_Checks.txt`. ADR texts are dated records and keep the old names; the ADR index (`docs/adr/README.md`) gives the new paths.
 - **Notes in other generators:** `build_head_interface.py` cites catch basin, tip cap and Gripper-A files in its report notes (`README.md`, section 4); the group 10, 11 and 14 PRs edit those strings and rerun it.
 - **Cross-repo:** `build_filter_cartridge.py:170` reads `ThinMask_20261016.STEP`, and an external head build runs that generator. Rename both together, or keep the old path as an alias for one release.
-- **SolidWorks:** Gripper-A, PSU DIN mount, the catch basin and ResinMask are renamed in SolidWorks by the owner. Text refs to them get updated afterwards.
+- **SolidWorks:** rule 6. A standalone SLDPRT (PSU DIN mount, the catch basin, ResinMask) is renamed with `git mv`. An assembly's parts are renamed with `git mv` and the SLDASM is repointed with `ReplaceReferencedDocument`, then opened through the API to check for missing references (#323). Text refs are updated in the same PR.
 - **History:** `git mv` per file. `git log --follow` keeps each file's history.
 - **Scope:** one issue, one branch, one PR per group, so each PR rebuilds one to three generators.

@@ -20,9 +20,9 @@ Inputs
   BBallsBelowRing    1.50             CAD    build_filter_cartridge.py BallProtrusion: the ring's ball pairs hang this far below the ring face
   BRBalls            60.50            CAD    build_filter_cartridge.py BallR + BallD / 2: the ball pairs' outer radius
   MastAbove          52.00            UNMEAS how far anything moving with Z (the Z extrusion, carriage) stands above the head top; placeholder build_mask_stowage.py MastTop 560 - 508; radius 50 from its HeadMastR
-  APadR              58.70            CAD    RubberPadOvermold^gripper assembly_v20261022-A.STEP: disc r 46.6, tabs to r 58.7
+  APadR              58.70            CAD    14-21_Pad_overmold_v08_1pcs_cast_Ecoflex-00-10.STEP: disc r 46.6, tabs to r 58.7
   APadH              51.60            CAD    same file, y -1.6..50.0
-  ATopR              53.60            CAD    gripper_top v18.STEP: 100 x 37 plate, corners r 53.6 from its bore
+  ATopR              53.60            CAD    14-02_Top_v18_1pcs_N0.6_PET-CF.STEP: 100 x 37 plate, corners r 53.6 from its bore
   AR                 65.00            UNMEAS placeholder radius for the whole of Gripper-A above the pad: fingers, knuckles and servo have no STEP; 58.7 measured, rounded up with an allowance for the open fingers
   ChuckTop           140.00           UNMEAS chuck top above the table; placeholder: the lowest height at which Gripper-B's pad reaches it within the Z travel less the margin, 508.0 - 117.2 - (254.0 - 2.0) = 138.8, rounded up
   ChuckR             110.00           UNMEAS planned magnet chuck for a substrate up to about 220 (owner 2026-11-24, issue 251; the owner is unsure of the figure)
