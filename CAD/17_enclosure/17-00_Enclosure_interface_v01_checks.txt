@@ -1,0 +1,418 @@
+Enclosure interface (issue 332) v20261202-A: checks
+Frame: X = machine X, Y from the front lower member's inner face toward the back, h above the table (the members' and the box's undersides); the bench top is FootH below h 0
+Tags: MEAS measured, CAD from another generator, PHOTO photo estimate, ASSUMED not measured, PROVISIONAL agreed with a lead, INTERFACE chosen here, DERIV derived. A failed check reads OWED when it rests on an ASSUMED, PHOTO or PROVISIONAL value, FAIL otherwise
+
+Inputs
+  Head.HeadTopAtZ0           508.000                      MEAS        tools/build_head_interface.py G['HeadTopAtZ0'] (MEAS there)
+  Head.ZTravel               254.000                      MEAS        tools/build_head_interface.py G['ZTravel'] (MEAS there)
+  Head.XMax                  770.000                      MEAS        tools/build_head_interface.py G['XMax'] (MEAS there)
+  Head.YMax                  200.000                      MEAS        tools/build_head_interface.py G['YMax'] (MEAS there)
+  Head.BMax                  295.000                      CAD         tools/build_head_interface.py G['BMax'] (CAD there)
+  Head.BRBody                87.700                       CAD         tools/build_head_interface.py G['BRBody'] (CAD there)
+  Head.ChuckTop              140.000                      ASSUMED     tools/build_head_interface.py G['ChuckTop'] (UNMEAS there)
+  Head.ChuckR                110.000                      ASSUMED     tools/build_head_interface.py G['ChuckR'] (UNMEAS there)
+  Head.ChuckX                111.000                      ASSUMED     tools/build_head_interface.py G['ChuckX'] (UNMEAS there)
+  Head.ChuckY                23.000                       ASSUMED     tools/build_head_interface.py G['ChuckY'] (UNMEAS there)
+  Head.RimR                  126.500                      CAD         tools/build_head_interface.py G['RimR'] (CAD there)
+  Head.TipAboveChuckB0       281.000                      PHOTO       tools/build_head_interface.py G['TipAboveChuckB0'] (PHOTO there)
+  Head.BlockTopAboveTip      507.000                      PHOTO       tools/build_head_interface.py G['BlockTopAboveTip'] (PHOTO there)
+  Head.CapBelowTip           39.200                       CAD         tools/build_head_interface.py G['CapBelowTip'] (CAD there)
+  Head.ShelfU                (-48.5, 178.0)               PHOTO       tools/build_head_interface.py G['ShelfU'] (PHOTO there)
+  Head.ShelfV                42.500                       PHOTO       tools/build_head_interface.py G['ShelfV'] (PHOTO there)
+  Head.CapReach              76.200                       CAD         tools/build_head_interface.py G['CapReach'] (CAD there)
+  Head.YZeroAtBack           True                         MEAS        owner, 2026-12-03, #295: seen from the front by the operator, X_MIN is at the left (+X runs right) and Y_MIN at the rear (+Y runs toward the front); tools/build_head_interface.py G['YZeroAtBack'] (UNMEAS there)
+  Head.USign                 1                            ASSUMED     tools/build_head_interface.py G['USign'] (UNMEAS there)
+  Head.AR                    65.000                       ASSUMED     tools/build_head_interface.py G['AR'] (UNMEAS there)
+  Head.MastTop               560.000                      ASSUMED     tools/stowage_interface.py HeadMast Top (508 MEAS + 52 not measured)
+  Head.MastR                 50.000                       ASSUMED     tools/stowage_interface.py HeadMast R
+  Head.SyringeTopB0          928.000                      PHOTO       DERIV: ChuckTop + TipAboveChuckB0 + BlockTopAboveTip = 140 + 281 + 507 = 928; a photo chain of low confidence (head lead, 2026-12-02): a direct tape reading is owed
+  Member                     20.000                       MEAS        owner, 2026-10-19 (ADR-0015): the gantry is 2020 with a 6 mm slot
+  InnerDepth                 458.787                      PROVISIONAL owner, 2026-11-16: 18 1/16 in between the front and back members (tools/stowage_interface.py StripD); the box needs 463.35 there, an open owner measurement (ADR-0015)
+  StripLeftX                 350.000                      ASSUMED     tools/stowage_interface.py StripLeftMachineX: machine X of the storage strip's left edge, the owner's belief (2026-11-19), not measured
+  OuterWidthX                1000.000                     ASSUMED     owner via the enclosure lead, 2026-12-02: the gantry is about 1 m wide outside, read from photos
+  TentTopClear               50.000                       INTERFACE   tent roof at least this far over the highest fixed or moving part
+  TentWallClear              25.000                       INTERFACE   tent film at least this far from anything inside it: the film hangs free and moves in drafts; a reach-in hand moves it too
+  HeadSkinClear              10.000                       INTERFACE   rigid skin and frame at least this far from the head's swept volume (the head interface's margin of 2 plus room for the X and Y homing overrun, not measured)
+  FootH                      12.954                       CAD         tools/draw_wiring.py FootH: the rubber feet (0.51 in) under the box and, by ADR-0015, the gantry's lower members; the bench top is this far under h 0
+  MemberBands.front/back     front {'lower': (0.0, 20.0), MEAS        tools/draw_wiring.py GantryMembers (tape readings, owner 2026-10-19; middle raised by ADR-0015)
+  MemberBands.left/right     lower (0, 20), top (400.0, 4 ASSUMED     owner, 2026-11-28: the right side has members like the front; the left is taken the same
+  BoxY0                      3.175                        ASSUMED     tools/stowage_interface.py BoxY0: the box's front face PanelT behind the front lower member's inner face (#276); the box needs 463.35 between the members against the measured 458.79
+  Box                        X 616.700..959.600, Y 3.175. CAD>ASSUMED tools/stowage_interface.py Frame (StripW, BoxW, BoxY0) and tools/draw_wiring.py BoxD, BoxH; the strip's machine X is ASSUMED (StripLeftX)
+  RightInnerX                967.775                      ASSUMED     DERIV: box frame right face 959.6 + panel 3.175 + screw heads 5 = 967.775; where the box sits in X against the gantry is an owner measurement
+  SkinT                      3.175                        INTERFACE   1/8 in cast acrylic (3.18 nominal, up to 3.56: McMaster 8560K259)
+  GasketT                    3.000                        ASSUMED     closed-cell foam gasket tape between a panel and a member face or spacer, compressed; the part is not chosen
+  ChaseClear                 50.000                       PROVISIONAL control box lead, 2026-12-02: clear depth from the box's back panel to the rear skin for UB and LB and their inline connectors (grommet flange 2 + 6 x OD bend at 6 mm OD + cable); used for the right too
+  RearSpacer                 35                           INTERFACE>ASSUMED DERIV: box back face 463.35 + chase 50 - back members' outer face 478.79 = 34.56, rounded up to a whole mm: the rear skin's spacers (standoffs from the back members' outer faces)
+  RightSpacer                25                           INTERFACE>ASSUMED DERIV: box right face 962.775 + chase 50 - right members' outer face 987.775 = 25: the right skin's spacers
+  BottomSeal                 foam or brush strip under ea INTERFACE   the panels run down to the bench (FootH under h 0); the gantry's feet are not sealed
+  LaserBed                   (457.2, 812.8)               MEAS        owner: the laser bed is 18 x 32 in
+  Sheet                      (609.5999999999999, 609.5999 MEAS        owner: McMaster 1/8 in clear acrylic, 24 x 24 in sheets, trimmed to 24 x 18 for the laser
+  PanelMax                   (457.2, 609.5999999999999)   DERIV       the largest one-piece panel: 457.2 x 609.6 (the bed's 18 in by the sheet's 24 in)
+  SyringeHand                100.000                      ASSUMED     a hand and forearm, 100 x 100 mm, as the storage interface's HandSection; from the front at any B, from both sides of the C carriage (head lead, 2026-12-02)
+  FrontSyringeX1             253.500                      DERIV>ASSUMED the syringe block's right side 153.5 + a hand 100 = 253.5: the front-left hand panel's right edge
+  FrontBoxX0                 590.000                      INTERFACE   the front-right hand panel's left edge, 18.5 left of the box's left panel screw heads (608.525), so the whole box section comes off for the lift-out (ADR-0015) and the rear panel RL stays within one sheet
+  RearBoxX0                  588.000                      INTERFACE   the rear skin's hand panel over the chase starts here, so RL fits one sheet with PanelKerf to spare
+  PanelKerf                  2.000                        INTERFACE   laser kerf and edge trim: a zone plus this fits one sheet
+  GantryTallTop              600.000                      ASSUMED     the XY rails, X beam, carriages and the X and Y cable chains stay inside the frame's inner plan below this height (photos of 2026-11-08; not in the head interface: owed measurements)
+  TentTopH                   1000.000                     ASSUMED     roof ring's top; must clear the syringe block top (928, PHOTO) by TentTopClear; the overhead shelf above the C motor must clear it (owner: farther than it looks)
+  PostSection                2020, 6 mm slot              INTERFACE   the gantry's own extrusion and corner bracket kit
+  ChaseCapT                  3.175                        INTERFACE   1/8 in acrylic strip, as the skin
+  RearBaffleH                (342.0, 362.0)               CAD         the back center member's h band (draw_wiring)
+  OverheadShelfH             None                         ASSUMED     the shelf over the syringe tower: height above h 0 not measured
+  TallGuidedClear            0.000                        INTERFACE   rails and carriages on the top members stay inside the frame's outer faces; free-moving parts keep TentWallClear
+  ParkPosition               None                         ASSUMED     where the gantry parks (X, Y, Z) for the P-ULM lift-out hand path, a box lift-out and a syringe swap. The storage interface's rule covers the head only: 'While the connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352' (tools/stowage_interface.py). The X beam, rails and carriages (h 420..500) also need a Y clear of the P-ULM hand path and of the prep towers' plan: not set, owed jointly with the head lead
+  StorageOpen                (350.0, 608.525, 0.0, 440.0) CAD>ASSUMED storage lead, 2026-12-02: loading and service from above only, over the strip from x 0 to the box's left screw heads (BoxLeft 258.525) and y 0 to the P-ULM hand path's back edge (440)
+  StorageFlap                {'X': (350.0, 959.6), 'RoofY INTERFACE>ASSUMED storage and control box leads, 2026-12-02: F-STO spans the strip and the box's top (its frame face, 959.6), so the two prep towers (seats h 302.6, pick faces 308) leave upward through it before the box rises under the front middle member (underside h 335): the lift leaves only 9.4 over the top panel's screw heads. The front part stays clear of the right front post (X 967.8); the roof part runs back to the P-ULM hand path's back edge or the towers' back, whichever is farther
+  DesignFlowCfm              40.000                       INTERFACE   HEPA supply at the design point (enclosure lead's numbers, 2026-12-02): about 120 air changes per hour in about 0.55 m3 and 944 cm2 of openings at 0.2 m/s
+  MinOutflow                 0.200                        INTERFACE   m/s through every opening: ISO 14644-4 Annex A displacement concept (> 0.2 m/s); the clause is not checked against the standard yet
+  Rho                        1.200                        INTERFACE   air density, kg/m3
+  Cp                         1005.000                     INTERFACE   air specific heat, J/(kg K)
+  Cd                         0.610                        INTERFACE   sharp-edged orifice discharge coefficient
+  PsuFanCfm                  10.000                       ASSUMED     the box's 24 V PSU fan's free-air flow, drawn from the work area and blown to the room through the vent collar; not read (owner owes the fan's size, flow and direction)
+  PsuFanOut                  True                         ASSUMED     the PSU fan blows toward the right wall (ADR-0010 lays the fan face toward it); if it blows in, the collar feeds room air into the box and the work area
+  InsideHeatW                150.000                      ASSUMED     heat released into the work area (motors, UV lamp, lid LEDs); the box's own losses leave with its air through the PSU vent collar (#331)
+  StokesD                    0.000                        INTERFACE   particle size for the settling estimate (ISO 14644-1 >= 5 um)
+  SubstrateD                 0.220                        MEAS        owner, 2026-11-24 (#251): substrates up to about 220 mm
+  Inlet                      {'Face': 'Rear', 'X': (100.0 INTERFACE   rear skin opening for the FFU's outlet, 300 x 240 mm: behind the spin coater and left of the box, between the back lower and center members
+  FfuDepth                   200.000                      ASSUMED     the fan-filter unit's depth behind the rear skin; part not chosen
+  Outlet                     {'Face': 'Roof', 'X': (255.0 INTERFACE   75 x 134 mm grille (100.5 cm2) in the roof left of the storage flap F-STO (moved out of it when F-STO grew over the box, control box lead, 2026-12-02), 20 clear of the flap and a hand's width right of the syringe tower; sized by the stack effect and by the FFU's flow margin: at 100 cm2 every opening keeps 0.2 m/s out down to about 27 CFM from the FFU (a third under nominal, a loading filter), at about 1 Pa
+  RoomK                      293.000                      ASSUMED     room air temperature, K (20 C), for the stack effect
+  FlapFilmPa                 0.341                        DERIV       a 0.025 mm PET flap lying on a level grille opens only above m g / A = 1390 x 25e-6 x 9.81 = 0.34 Pa
+  Leaks                      {'BottomSeal': (16.0, -12.95 ASSUMED     bottom seal 0.5 mm over a 3.1 m perimeter at the bench; 3 split seals 5 each and 3 bulkheads and glands 1 each, about h 120; gasketed panel seams 5; the film's seal on the top members 1 mm over 3 m at h 420; zips 10
+  Entries                    UF front u 110.0 h 184.29, L CAD         tools/draw_wiring.py
+  CollarWall                 1.200                        INTERFACE   collar sleeve wall (printed or thin sheet); where the sleeve crosses a lower member, it has no bottom wall: the member's top face, with a foam strip filling the gap to the opening (1.59 today, up to GasketT), closes it, so no wall can cut into the member
+  MainsCollar                u 183.9..322.9, h 21.59..87. CAD         tools/draw_wiring.py: MainsSpan and the lower back window; control box lead's recommendation, 2026-12-02
+  PsuVentCollar              box x 23.0..263.0, h 21.59.. CAD         tools/draw_wiring.py: PsuVentSpan on the lower right panel window
+  SplitSeal                  50.000                       ASSUMED     split cable-entry seal (a grommet plate that closes around cables with connectors on), hole size; part not chosen
+  ArgonTube                  4.000                        PROVISIONAL spin coater lead, 2026-12-02: one push-in bulkhead for 4 mm OD tube on the -X side near the spin coater; 4 x 2 mm PTFE to the #251 diffuser, PU allowed at the hinge loop
+  ArgonFlowLpm               (2.0, 5.0)                   PROVISIONAL spin coater lead, 2026-12-02: 2 to 5 L/min
+  ArgonDeadVolMl             6.283                        DERIV       2 m of 4 x 2 mm PTFE: pi x 1^2 x 2000 = 6.28 mL, about 0.19 s at 2 L/min
+  ValveZone                  {'Face': 'Left', 'Out': 100. ASSUMED     reserved volume outside the left skin for the valve and its fittings: 100 out from the skin, Y 320..440, h 60..200 (body size not measured)
+  ValveGland                 16.000                       ASSUMED     cable gland for the valve's coil cable (M16 hole), strain relief at the skin; the cable runs from the pin 42 relay in the box out by UB, along the rear chase and out here
+  SensorBox                  (41.0, 41.0, 12.0)           PROVISIONAL sensors lead, 2026-12-02: SPS30 about 41 x 41 x 12 from its datasheet's mechanical drawing; the hub builder confirms; parts not bought
+  ExtractD                   50.000                       ASSUMED     reserved extraction port, capped (2 in); connecting it to any exhaust is not in this interface
+  PassThroughs               P-MAINS, P-PSU, P-UF, P-LF,  ASSUMED     positions of P-AR, P-VALVE, P-SENS, P-DP-PLEN and P-EXT are ASSUMED; P-MAINS, P-PSU, P-UF and P-LF follow the box entries
+  TrhBox                     (20.0, 20.0, 10.0)           ASSUMED     sensors lead, 2026-12-02: the inside T/RH sensor (#239), about 20 x 20 x 10 (X, h, depth); part not chosen
+  SensorClear                {'BowlMin': 200.0, 'BowlMax' PROVISIONAL sensors lead, 2026-12-02: S-IN 200 to 300 from the bowl's edge; ports and S-IN at least 300 (INTERFACE) from the HEPA inlet and the outlet
+  DpPlenTube                 about 0.35 m: the FFU's tap  ASSUMED     the tap's place on the FFU waits on the part
+  IsoClass                   7                            INTERFACE   target: about ISO 14644-1 class 7 inside (issue #332)
+  CounterLpm                 2.832                        INTERFACE   a borrowed 0.1 CFM particle counter: 0.1 x 28.317 = 2.83 L/min
+  NeighborRoom               None                         ASSUMED     free room left, right and behind the skin's footprint: not measured (a dict Left, Rear, Right in mm once it is)
+  NeighborNeed               {'Left': 150.0, 'Rear': 300. DERIV>ASSUMED room each side needs: left the valve zone and its fittings (the cylinder and regulator stand beyond); rear the FFU and a hand to Q0 in the mains collar; right the PSU collar's exhaust and a hand to free it; front the operator
+  LidModel                   {'Thick': 20.0, 'AboveRimExt ASSUMED     lid and UV arm: servo degrees (M280 P1), lid thickness and what stands on it; bowl and arm r = RimR + Thick from the chuck top to the rim; to be replaced from #302
+  LidOpenDeg                 135.000                      ASSUMED     the lid's geometric open angle at its stop: taken equal to the 135 servo degrees until the horn-to-lid linkage is measured (#302)
+  LidHingeSide               rear                         ASSUMED     owner, 2026-12-02: the hinge is at the RMR's rear, away from the operator (the rear skin and chase side), which is machine -Y (Head.YZeroAtBack, measured 2026-12-03)
+  StaleStorageKeepIns        {'CameraKeepIn': "stale stor INTERFACE   enclosure lead, 2026-12-02
+  TentFilm                   clear anti-static PVC, about ASSUMED     its UV transmission is owed before buying (issue #332)
+
+  PASS  head reach band Y 93.69..293.69 is the same in the storage interface and build_mask_stowage.py
+Head numbers read without FreeCAD (tools/enclosure_interface.py) against tools/build_head_interface.py
+  PASS  the parser read 51 plain head inputs as the head generator holds them (none differ)
+  PASS  the mast (r 50 to h 560) is the same in the storage interface and build_mask_stowage.py
+  PASS  the head interface's StripX0 (350) equals the storage interface's StripLeftMachineX (350): head obstacles and storage keep-ins share one machine X
+  info  syringe block top at B0: h 928.0 (ChuckTop + TipAboveChuckB0 + BlockTopAboveTip)
+
+Frame and head
+  info  gantry frame: outer X -12.2..987.8, Y -20.0..478.8, h 0.0..420.0; inner X 7.8..967.8, Y 0.0..458.79; top members h 400..420
+  OWED  head mast (X -50.0..820.0 over h 254..560) inside the frame's inner X 7.8..967.8 with the head interface's margin 2 at the top members' height (-57.8 left, 147.8 right)
+        rests on OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED)
+  PASS  head mast (Y 43.7..343.7) inside the frame's inner Y with the margin 2 (43.7 front, 115.1 back)
+  OWED  head carriages (X -60.1..830.1 over h 204..508) inside the frame's inner X 7.8..967.8 with the head interface's margin 2 at the top members' height (-67.9 left, 137.7 right)
+        rests on OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED)
+  PASS  head carriages (Y 33.6..353.8) inside the frame's inner Y with the margin 2 (33.6 front, 105.0 back)
+  OWED  head body (X -87.7..857.7 over h 162..458) inside the frame's inner X 7.8..967.8 with the head interface's margin 2 at the top members' height (-95.5 left, 110.1 right)
+        rests on OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED)
+  PASS  head body (Y 6.0..381.4) inside the frame's inner Y with the margin 2 (6.0 front, 77.4 back)
+  OWED  head legs (X -74.2..844.2 over h 141..419) inside the frame's inner X 7.8..967.8 with the head interface's margin 2 at the top members' height (-82.0 left, 123.6 right)
+        rests on OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED)
+  PASS  head legs (Y 19.5..367.9) inside the frame's inner Y with the margin 2 (19.5 front, 90.9 back)
+  info  the head interface owns the head against the members (its member obstacle, MemberY UNMEAS); listed here because the skin follows the frame
+  info  the head needs the frame's inner faces at X <= -89.7 and X >= 859.7. With the box against the right members (inner face at StripLeftX + 617.775) and the frame 1000 wide outside, that holds only for StripLeftX from 241.9 to 252.5, not 350; at StripLeftX 350 the frame must be at least 1097.5 wide outside. A gap between the box and the right members makes it worse
+  info  the machine homes to X0 today with Gripper-A (r 65 in the head interface, UNMEAS), so the real frame's left inner face is already at X <= about -65. The model's left inner face at X 7.8 contradicts a working machine, so StripLeftX 350 or the 1000 width is the wrong value, not the head. The open question is Gripper-B only (r 87.7 against 65, up to 23 more), which the head lead takes under #222 (X_MIN_POS or the endstop may move); the owed X measurement settles it (head lead, 2026-12-02)
+
+Tent and skin containment (tent film in the frame's outer faces, roof h 1000)
+  OWED  head mast below h 420 inside the skin's inner faces by 10 (X -50.0..820.0, Y 43.7..343.7, h 254.0..420.0)
+        rests on OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED), Head.MastTop (ASSUMED)
+  OWED  head mast above h 420 inside the tent by 25 and 50 under its roof (X -50.0..820.0, Y 43.7..343.7, h 420.0..560.0; roof margin 440.0)
+        rests on OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED), Head.MastTop (ASSUMED)
+  OWED  head carriages below h 420 inside the skin's inner faces by 10 (X -60.1..830.1, Y 33.6..353.8, h 204.0..420.0)
+        rests on OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED)
+  OWED  head carriages above h 420 inside the tent by 25 and 50 under its roof (X -60.1..830.1, Y 33.6..353.8, h 420.0..508.0; roof margin 492.0)
+        rests on OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED)
+  OWED  head body below h 420 inside the skin's inner faces by 10 (X -87.7..857.7, Y 6.0..381.4, h 162.5..420.0)
+        rests on OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED)
+  OWED  head body above h 420 inside the tent by 25 and 50 under its roof (X -87.7..857.7, Y 6.0..381.4, h 420.0..458.0; roof margin 542.0)
+        rests on OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED)
+  OWED  head legs below h 420 inside the skin's inner faces by 10 (X -74.2..844.2, Y 19.5..367.9, h 140.6..418.6)
+        rests on OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED)
+  OWED  head balls below h 420 inside the skin's inner faces by 10 (X -60.5..830.5, Y 33.2..354.2, h 139.1..396.7)
+        rests on OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED)
+  OWED  head pad below h 420 inside the skin's inner faces by 10 (X -40.0..810.0, Y 53.7..333.7, h 136.8..396.7)
+        rests on OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED)
+  PASS  head obstacle chuck below h 420 inside the skin's inner faces (X 1.0..221.0, Y 160.7..380.7, h 0.0..140.0)
+  OWED  head obstacle bowl below h 420 inside the skin's inner faces (X -15.5..237.5, Y 144.2..397.2, h 0.0..192.0)
+        rests on Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED), Head.ChuckTop (ASSUMED)
+  PASS  head obstacle syringe below h 420 inside the skin's inner faces (X 68.5..153.5, Y 92.7..319.2, h 110.8..420.0)
+  PASS  head obstacle syringe above h 420 inside the tent by 25 and 50 under its roof (X 68.5..153.5, Y 92.7..319.2, h 420.0..928.0; roof margin 72.0)
+  PASS  head obstacle bpost below h 420 inside the skin's inner faces (X 91.0..131.0, Y 72.7..92.7, h -9.0..420.0)
+  PASS  head obstacle bpost above h 420 inside the tent by 25 and 50 under its roof (X 91.0..131.0, Y 72.7..92.7, h 420.0..763.0; roof margin 237.0)
+  PASS  head obstacle bcolumn below h 420 inside the skin's inner faces (X 63.0..159.0, Y 34.7..130.7, h 262.0..322.0)
+  OWED  head obstacle bchain below h 420 inside the skin's inner faces (X 92.0..130.0, Y -92.3..72.7, h 251.0..420.0)
+        rests on Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED), Head.SyringeTopB0 (PHOTO), Head.ShelfU (PHOTO)
+  OWED  head obstacle bchain above h 420 inside the tent by 25 and 50 under its roof (X 92.0..130.0, Y -92.3..72.7, h 420.0..621.0; roof margin 379.0)
+        rests on Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED), Head.SyringeTopB0 (PHOTO), Head.ShelfU (PHOTO)
+  PASS  Storage_MotorCableRoute below h 420 inside the skin's inner faces (X 351.0..607.5, Y 100.0..457.8, h 0.0..215.0)
+  PASS  Storage_StowPoint below h 420 inside the skin's inner faces (X 506.0..540.0, Y 395.0..415.0, h 0.0..214.0)
+  PASS  Storage_MotorConnectorPark below h 420 inside the skin's inner faces (X 510.0..607.5, Y 380.0..440.0, h 215.0..245.0)
+  PASS  Storage_SensorCableRoute below h 420 inside the skin's inner faces (X 441.0..607.5, Y 121.0..215.0, h 0.0..346.0)
+  PASS  Storage_LibraryTower below h 420 inside the skin's inner faces (X 351.0..584.5, Y 23.7..363.7, h 0.0..337.0)
+  PASS  Storage_LibraryPadRise below h 420 inside the skin's inner faces (X 351.0..486.5, Y 23.7..363.7, h 337.0..344.0)
+  PASS  Storage_CartridgeTower below h 420 inside the skin's inner faces (X 487.5..603.5, Y 35.2..272.2, h 0.0..346.5)
+  PASS  Storage_PrepTowers below h 420 inside the skin's inner faces (X 634.0..756.0, Y 42.7..344.7, h 282.6..302.6)
+  PASS  Payload_A below h 420 inside the skin's inner faces (X 344.7..490.3, Y 30.9..176.5, h 118.1..344.0)
+  PASS  Payload_B below h 420 inside the skin's inner faces (X 344.7..490.3, Y 210.9..356.5, h 118.1..344.0)
+  PASS  Payload_C below h 420 inside the skin's inner faces (X 491.5..600.5, Y 159.2..268.2, h 150.0..350.0)
+  PASS  Payload_D below h 420 inside the skin's inner faces (X 491.5..600.5, Y 39.2..148.2, h 139.5..339.5)
+  PASS  Payload_T1 below h 420 inside the skin's inner faces (X 622.2..767.8, Y 210.9..356.5, h 302.6..308.0)
+  PASS  Payload_T2 below h 420 inside the skin's inner faces (X 622.2..767.8, Y 30.9..176.5, h 302.6..308.0)
+  OWED  spin coater bowl and UV arm below h 420 inside the skin's inner faces (X -35.5..257.5, Y 124.2..417.2, h 140.0..192.0)
+        rests on LidModel (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), Head.ChuckTop (ASSUMED), OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED)
+  OWED  spin coater lid swing (hinge at the rear, reach to Y 458.8) below h 420 inside the skin's inner faces (X -35.5..257.5, Y 124.2..458.8, h 135.4..420.0)
+        rests on LidModel (ASSUMED), LidOpenDeg (ASSUMED), LidHingeSide (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), Head.ChuckTop (ASSUMED), OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED)
+  OWED  spin coater lid swing (hinge at the rear, reach to Y 458.8) above h 420 inside the tent by 25 and 50 under its roof (X -35.5..257.5, Y 124.2..458.8, h 420.0..457.3; roof margin 542.7)
+        rests on LidModel (ASSUMED), LidOpenDeg (ASSUMED), LidHingeSide (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), Head.ChuckTop (ASSUMED), OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED)
+  PASS  gantry rails, beam and chains (ASSUMED zone) above h 420 inside the tent by 0 and 50 under its roof (X 7.8..967.8, Y 0.0..458.8, h 420.0..600.0; roof margin 400.0)
+  OWED  the tent's roof ring (h 1000) stands under the overhead shelf
+        rests on OverheadShelfH (ASSUMED)
+  info  tent posts stand on the frame's four corner posts (Posts is built from the frame's corners): X -12.2 Y -20.0, X -12.2 Y 458.8, X 967.8 Y -20.0, X 967.8 Y 458.8
+  OWED  the lid, hinged at the rear (Y 397.2) and opened to 135 deg geometric carrying 80, leans 235.5 past its hinge to Y 632.7, inside the back members' inner face (Y 458.8). The machine opens its lid today with them in place, so the reserve is capped there: the lid's geometric angle at its stop, its angle per servo degree and what stands on it are owed (#302), not a clash with the rear skin or chase
+        rests on LidOpenDeg (ASSUMED), LidModel (ASSUMED), LidHingeSide (ASSUMED), Head.ChuckY (ASSUMED), InnerDepth (PROVISIONAL)
+  info  past vertical the lid's corner at the hinge dips 56.6 below the rim; the swing starts there (h 135.4)
+  info  storage keep-in CameraKeepIn is left out of the checks: stale storage placeholder, to be removed (#240: the camera is on the head). Owner direction of 2026-11-28, relayed by the sensors lead on 2026-11-29: 'The camera goes on the gantry head, not over the prep towers. The head lead mounts it.' It stays a host-side USB device; its cable runs in the X and Y chains to UB (#277), and the head lead's mounting rule keeps camera, bracket and cable exit inside the head envelope
+
+Access and service paths
+  PASS  storage lift-out hand path to P-ULM (X 506.0..606.0, Y 340.0..440.0, h 215.0..500.0) lies under the storage flap F-STO (X 350.0..959.6, roof to Y 440) and reaches up through it
+  PASS  the hand path meets no enclosure part (none)
+  OWED  the hand path (to h 500) stays clear of the gantry's tall parts above h 420 at a set park position: the storage rule parks the head (outside y < 382.6 above z 352 while P-ULM is unplugged); the X beam, rails and carriages are not covered
+        rests on ParkPosition (ASSUMED)
+  PASS  the prep towers (X 634.0..756.0, Y 42.7..344.7) lie under F-STO's roof part (X 350.0..959.6, Y to 440.0), so they leave upward before a box lift-out
+  PASS  F-STO's front part (to X 959.6) stays clear of the right front post (from X 967.8)
+  PASS  syringe swap: hand panel FL (X -18.4..253.5) and flap F-SYR (to X 253.5) open the front over the syringe block and a hand to its right (to X 253.5); it holds only with the B post behind the barrel (next check)
+  OWED  the B post (Y 72.7..92.7) stands behind the barrel's axis (Y 270.7) seen from the front, so a hand reaches the barrel past it
+        rests on Head.USign (ASSUMED)
+  OWED  the left hand beside the syringe block (from X -31.5) clears the left members' inner face (X 7.8)
+        rests on OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED), Head.ChuckX (ASSUMED), Head.ShelfV (PHOTO)
+  info  the hand reaches in between the front members: h 20..335 and 355..400 with FL off, and above h 420 with F-SYR open
+  PASS  box lift-out: hand panel FR (X 590.0..1015.9, h to 420) opens the whole slide path (X 608.5..967.8, h to 335.0)
+  PASS  box lift-out: hand panel RR (X 588.0..1015.9) opens the rear chase behind the whole box (X 608.5..967.8): UB's and LB's inline pairs and two of the four bracket screws
+  PASS  box lift-out: hand panel R (Y -26.2..517.0) opens the right chase beside the whole box (Y 0.0..463.4): UR's six GX16 pairs and the gantry PE trunk
+  PASS  the lift-out sweep meets no fixed enclosure part once FR, RR, R and both collars are off (none)
+  info  Collar_P-MAINS touches the box at rest and comes off from outside by hand before a lift-out (it would drag on the box's panel during the 38 mm lift)
+  info  Collar_P-PSU touches the box at rest and comes off from outside by hand before a lift-out (it would drag on the box's panel during the 38 mm lift)
+  info  door cable: the 110 VAC door cable leaves through the M20 gland in P-MAINS and its collar, then runs outside the skin from the rear around to the operator panel (S1, H1) at the front, clear of the FFU intake and the P-PSU exhaust; its length and sheets are the control box lead's change
+  info  P-MAINS opens 139 x 66 to the room for the IEC cord and Q0; where Q0 sits in it is not known (draw_wiring MainsCuts is None), and a whole hand (100 square) does not fit
+
+Chases and box entries
+  PASS  rear chase at UB (h 159.3..209.3, between the back members: yes): 50.44 clear from the box's back panel to the rear skin (>= 50)
+  PASS  rear chase at LB (h 29.6..79.6, between the back members: yes): 50.44 clear from the box's back panel to the rear skin (>= 50)
+  PASS  right chase at UR (h 159.3..209.3): 50.00 clear (>= 50)
+  info  at the members' heights the chases are only the spacers deep: 35 at the rear, 25 at the right
+  OWED  the box's back panel (Y 463.35) inside the back members' inner face (Y 458.79): the box needs 463.35 between the members wherever it sits (ADR-0015's open item)
+        rests on InnerDepth (PROVISIONAL)
+  info  the rear chase is capped at h 420, baffled at the back center member (h 342..362) and closed at its right end, so the HEPA air enters the work area only between the back lower and center members
+  info  UF (front wall, u 110.0, h 184.29; Mega USB, Pi GPIO, camera USB) opens into the front gap and out through pass-through P-UF
+  info  LF (front wall, u 130.0, h 54.59; Pi 5 V feed, screen 12 V, E-stop loop) opens into the front gap and out through pass-through P-LF
+  info  UB (back wall, u 70.0, h 184.29; gantry, syringe block and spin coater field cables, the tower) opens into the rear chase (inside the enclosure)
+  info  LB (back wall, u 80.0, h 54.59; ODrive 24 V feed, J11) opens into the rear chase (inside the enclosure)
+  info  UR (right wall, u 120.0, h 184.29; the gantry and syringe block motors, gantry PE) opens into the right chase (inside the enclosure)
+  info  UL (left wall, u 182.0, h 184.29; the strip's beam cables (P-UL)) opens into the storage strip (inside)
+  info  ULM (left wall, u 390.0, h 184.29; the strip motors U and A) opens into the storage strip (inside)
+  info  box numbers from tools/draw_wiring.py (cable entries of #330, ADR-0031)
+
+Pass-throughs, inlet and outlet
+  PASS  P-MAINS: the member under the opening (top h 20.00) closes the sleeve's bottom with a foam strip of 1.59 (<= 3.0)
+  PASS  P-MAINS (Rear, along 800.6..939.6, h 21.6..87.6) clear of the rear members (none): gasketed collar from the rear skin to the box's lower back panel; room air inside it
+  PASS  P-MAINS lies inside one panel zone with 10 of edge (RR)
+  PASS  P-PSU: the member under the opening (top h 20.00) closes the sleeve's bottom with a foam strip of 1.59 (<= 3.0)
+  PASS  P-PSU (Right, along 26.2..266.2, h 21.6..87.6) clear of the right members (none): gasketed collar from the right skin to the box's lower right panel; comes off from outside by hand
+  PASS  P-PSU inside the right skin
+  PASS  P-UF (Front, along 701.7..751.7, h 159.3..209.3) clear of the front members (none): split cable-entry seal in hand panel FR
+  PASS  P-UF lies inside one panel zone with 10 of edge (FR)
+  PASS  P-UF is in the box's hand panel FR, so it leaves with the panel
+  PASS  P-LF (Front, along 721.7..771.7, h 29.6..79.6) clear of the front members (none): split cable-entry seal in hand panel FR
+  PASS  P-LF lies inside one panel zone with 10 of edge (FR)
+  PASS  P-LF is in the box's hand panel FR, so it leaves with the panel
+  PASS  P-AR (Left, along 335.0..345.0, h 115.0..125.0) clear of the left members (none): push-in bulkhead union for 4 mm OD tube (hole ASSUMED 10)
+  PASS  P-AR inside the left skin
+  PASS  P-VALVE (Left, along 382.0..398.0, h 112.0..128.0) clear of the left members (none): cable gland with strain relief
+  PASS  P-VALVE inside the left skin
+  PASS  P-SENS (Rear, along 475.0..525.0, h 95.0..145.0) clear of the rear members (none): split cable-entry seal
+  PASS  P-SENS lies inside one panel zone with 10 of edge (RL)
+  PASS  P-DP-PLEN (Rear, along 425.0..435.0, h 255.0..265.0) clear of the rear members (none): sealed bulkhead fitting for the dP tube
+  PASS  P-DP-PLEN lies inside one panel zone with 10 of edge (RL)
+  PASS  P-EXT (Left, along 245.7..295.7, h 175.0..225.0) clear of the left members (none): capped duct stub
+  PASS  P-EXT inside the left skin
+  PASS  no two openings on a face come within 20 mm of each other (none)
+  PASS  HEPA inlet (rear, X 100..400, h 60..300) opens between the back members (none)
+  PASS  HEPA inlet stays in the fixed rear panel RL, off the box's chase panel
+  PASS  outlet grille (roof, X 255..330, Y 183..317) inside the roof and 20 clear of the storage flap's roof part (X 350.0..959.6)
+  PASS  outlet (from X 255) a hand's width (100) right of the syringe tower (to X 153.5)
+
+Sensing ports (sensors lead's requirements, issue #333; PROVISIONAL envelopes)
+  PASS  S-IN's nearest point 202.0 mm from the bowl's edge (r 126.5), within 200..300; it faces +X (away from the bowl)
+  PASS  S-IN (h 170..211) at about bowl-rim height (h 192.0, +-60)
+  PASS  S-IN inside the skin (X 280.0..321.0, Y -23.0..-11.0, h 170.0..211.0)
+  PASS  S-IN out of the head's swept volume by 10 (all clear)
+  PASS  S-IN out of the storage keep-ins (none)
+  PASS  S-IN 525 from the HEPA inlet and 812 from the outlet (>= 300)
+  PASS  S-TRH inside the skin (X 325.0..345.0, Y -23.0..-13.0, h 170.0..190.0)
+  PASS  S-TRH out of the head's swept volume by 10 (all clear)
+  PASS  S-TRH out of the storage keep-ins (none)
+  PASS  S-TRH 527 from the HEPA inlet and 832 from the outlet (>= 300)
+  PASS  P-DP-IN inside the skin (X 940.0..960.0, Y 503.8..513.8, h 300.0..320.0)
+  PASS  P-DP-IN out of the head's swept volume by 10 (all clear)
+  PASS  P-DP-IN out of the storage keep-ins (none)
+  PASS  P-DP-IN 540 from the HEPA inlet and 932 from the outlet (>= 300)
+  info  mean rise speed in the enclosure 0.034 m/s (Q over the plan area 0.552 m2): dynamic pressure 0.0007 Pa at a port facing the flow; across it, much less
+  info  the enclosure runs at about 1 Pa (computed, Air section), near the SDP810's 0.08 Pa zero-point accuracy plus drafts, so the dP channel (#333) reads the HEPA filter instead: the FFU's plenum minus P-DP-IN
+  PASS  S-OUT within 100 of the FFU (20), so it sees the filter's load
+  PASS  P-DP-PLEN 5 from the FFU (<= 50), so the plenum tube stays short
+  info  P-DP-PLEN tube: about 0.35 m: the FFU's tap to P-DP-PLEN, then the rear chase to UB; coil it to match the 0.45 m work-area tube
+  info  S-IN: on the inside face of panel FC; faces +X (away from the bowl); UART to UB, about 1.9 m: up FC's inside face to the front middle member's top (h 355..400) and along it, down the right chase, through a split seal in the corner baffle, along the rear chase to UB; out of the lift-out sweep
+  info  S-TRH: on the inside face of panel FC, beside S-IN; faces +X (away from the bowl); the inside T/RH (#239 tenc and rh), bundled with S-IN's cable on the same route to UB, about 1.9 m (too long for plain I2C0)
+  info  P-DP-IN: tube end on a clip on panel RR's inside face, in the rear chase behind the box, above the box's top; faces -X, along the skin and across the flow; the dpfilt downstream tube to UB: about 0.45 m
+  info  S-OUT: on the outside face of panel RL, beside the FFU; faces down; UART through P-SENS and the rear chase to UB: about 0.4 m
+  info  argon fan-fail item (open, not designed here): filt low (#333) closes the argon valve or annunciates; software, category 2 at most; not designed here
+
+Enclosure parts against the keep-ins
+  OWED  Head_mast meets no enclosure part (Skin_L_fixed (155036 mm3), Tent_Film (12469 mm3))
+        rests on StripLeftX (ASSUMED), OuterWidthX (ASSUMED), RightInnerX (ASSUMED), Head.MastTop (ASSUMED)
+  OWED  Head_carriages meets no enclosure part (Skin_L_fixed (213806 mm3), Tent_Film (8385 mm3))
+        rests on StripLeftX (ASSUMED), OuterWidthX (ASSUMED), RightInnerX (ASSUMED)
+  OWED  Head_body meets no enclosure part (Skin_L_fixed (298011 mm3), Tent_Film (4260 mm3))
+        rests on StripLeftX (ASSUMED), OuterWidthX (ASSUMED), RightInnerX (ASSUMED)
+  OWED  Head_legs meets no enclosure part (Skin_L_fixed (297864 mm3))
+        rests on StripLeftX (ASSUMED), OuterWidthX (ASSUMED), RightInnerX (ASSUMED)
+  OWED  Head_balls meets no enclosure part (Skin_L_fixed (252395 mm3))
+        rests on StripLeftX (ASSUMED), OuterWidthX (ASSUMED), RightInnerX (ASSUMED)
+  OWED  Head_pad meets no enclosure part (Skin_L_fixed (218679 mm3))
+        rests on StripLeftX (ASSUMED), OuterWidthX (ASSUMED), RightInnerX (ASSUMED)
+  PASS  Head_chuck meets no enclosure part (none)
+  OWED  Head_bowl meets no enclosure part (Skin_L_fixed (13121 mm3))
+        rests on Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED), Head.ChuckTop (ASSUMED)
+  PASS  Head_syringe meets no enclosure part (none)
+  PASS  Head_bpost meets no enclosure part (none)
+  PASS  Head_bcolumn meets no enclosure part (none)
+  OWED  Head_bchain meets no enclosure part (Skin_FL_hand (20390 mm3))
+        rests on Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED), Head.SyringeTopB0 (PHOTO), Head.ShelfU (PHOTO)
+  PASS  Storage_MotorCableRoute meets no enclosure part (none)
+  PASS  Storage_StowPoint meets no enclosure part (none)
+  PASS  Storage_MotorConnectorPark meets no enclosure part (none)
+  PASS  Storage_SensorCableRoute meets no enclosure part (none)
+  PASS  Storage_LibraryTower meets no enclosure part (none)
+  PASS  Storage_LibraryPadRise meets no enclosure part (none)
+  PASS  Storage_CartridgeTower meets no enclosure part (none)
+  PASS  Storage_PrepTowers meets no enclosure part (none)
+  PASS  Payload_A meets no enclosure part (none)
+  PASS  Payload_B meets no enclosure part (none)
+  PASS  Payload_C meets no enclosure part (none)
+  PASS  Payload_D meets no enclosure part (none)
+  PASS  Payload_T1 meets no enclosure part (none)
+  PASS  Payload_T2 meets no enclosure part (none)
+  OWED  SpinLid_swing meets no enclosure part (Skin_L_fixed (228382 mm3), Tent_Film (2993 mm3))
+        rests on LidModel (ASSUMED), LidOpenDeg (ASSUMED), LidHingeSide (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), Head.ChuckTop (ASSUMED), OuterWidthX (ASSUMED), RightInnerX (ASSUMED), StripLeftX (ASSUMED)
+  PASS  ControlBox meets no enclosure part (none)
+
+Air: displacement outflow by height (stack effect), heat, recovery
+  info  design flow 40 CFM = 0.01888 m3/s; the box's PSU fan draws 10 CFM of it to the room (ASSUMED); 150 W inside warms the air 6.6 K, so the inside-minus-room pressure grows 0.259 Pa per meter of height
+  info    outlet               100 cm2 at h   1000: +0.821 m/s, 0.00825 m3/s, +1.087 Pa
+  info    BottomSeal            16 cm2 at h    -13: +0.715 m/s, 0.00114 m3/s, +0.825 Pa
+  info    PassThroughSeals      18 cm2 at h    120: +0.730 m/s, 0.00131 m3/s, +0.859 Pa
+  info    PanelSeams             5 cm2 at h    200: +0.739 m/s, 0.00037 m3/s, +0.880 Pa
+  info    TentSeal              30 cm2 at h    420: +0.762 m/s, 0.00229 m3/s, +0.937 Pa
+  info    Zips                  10 cm2 at h    700: +0.791 m/s, 0.00079 m3/s, +1.010 Pa
+  PASS  every opening passes at least 0.2 m/s outward (lowest 0.715 m/s); pressure 0.824 Pa at the bench, 1.087 Pa at the outlet
+  info  largest outlet that keeps 0.2 m/s out of the bench seal at 150 W: 264 cm2 (this design 100)
+  info  most heat inside at which every opening still flows out at 0.2 m/s: 986 W
+  info  least FFU flow at which every opening still flows out at 0.2 m/s: 26.7 CFM (67 % of the design flow); filt low and filt high (#333) bound the flow from below
+  info  with no heat inside: lowest outflow 0.789 m/s
+  PASS  HEPA supply 40 CFM above the PSU fan's 10 CFM (agreed with the control box lead)
+  PASS  the PSU fan blows out to the room, so the box draws work-area air (box downstream)
+  info  MaxExtraction at the reserved port P-EXT: 0.00735 m3/s = 15.6 CFM, keeping 0.2 m/s out of every opening
+  info  with the storage flap open (6340 cm2 more) the lowest outflow is -0.357 m/s, so room air comes in: open it only with no wet film out
+  info  no flap on the outlet: a 0.025 mm PET flap on a level grille needs 0.34 Pa to lift, against 1.087 Pa there
+  info  HEPA inlet face velocity 0.262 m/s over 720 cm2, into the rear chase
+  info  heat: 22.8 W/K carried; 150 W inside (ASSUMED) warms the work-area air by 6.6 K (#331 input)
+  info  air volume 0.528 m3 (rigid skin and tent, machine not subtracted): 129 air changes per hour; 100x recovery (well mixed, ln 100 changes) 129 s
+  info  ISO class 9 at >= 5 um: 292511 per m3 by the formula; Stokes 0.75 mm/s; about 837.0 settle on a 220 mm substrate per 100 s of open wet film (lower bound)
+  info  ISO class 7 at >= 5 um: 2925 per m3 by the formula; Stokes 0.75 mm/s; about 8.4 settle on a 220 mm substrate per 100 s of open wet film (lower bound)
+  info  spin at 1000 RPM draws gas onto the film at 35 mm/s (von Karman, 0.886 sqrt(nu omega)): the lid gas (#251 argon) is what lands then
+  info  commissioning (later): ISO 14644-1 class 7 at >= 5 um, 2930 per m3 (Table 1), needs 6.8 L per location (20 / 2930 m3, Annex A), 2.4 min at 2.83 L/min
+
+Panels and tent parts
+  PASS  panel zone FL (Front, hand): 271.9 x 433.0 plus 2 kerf fits one 610 x 457 panel (syringe swap: the C carriage from the front)
+  PASS  panel zone FC (Front, fixed): 336.5 x 433.0 plus 2 kerf fits one 610 x 457 panel (the storage strip's front, loaded from above; S-IN inside)
+  PASS  panel zone FR (Front, hand): 425.9 x 433.0 plus 2 kerf fits one 610 x 457 panel (the box's lift-out (ADR-0015); carries UF and LF)
+  PASS  panel zone RL (Rear, fixed): 606.4 x 433.0 plus 2 kerf fits one 610 x 457 panel (carries the HEPA inlet, P-SENS, P-DP-PLEN and S-OUT)
+  PASS  panel zone RR (Rear, hand): 427.9 x 433.0 plus 2 kerf fits one 610 x 457 panel (the chase behind the box: UB's and LB's inline pairs and two of the box's four bracket screws; carries the mains collar and P-DP-IN inside; off for a lift-out (control box lead, 2026-12-02))
+  PASS  panel zone L (Left, fixed): 543.1 x 433.0 plus 2 kerf fits one 610 x 457 panel (carries P-AR, P-VALVE and P-EXT)
+  PASS  panel zone R (Right, hand): 543.1 x 433.0 plus 2 kerf fits one 610 x 457 panel (the chase beside the box: UR's six GX16 motor pairs and the gantry PE trunk (h about 184), out of reach through P-PSU; carries the PSU vent collar; off for a lift-out (control box lead, 2026-12-02))
+  info  2020 cut list: 4 posts of 560, 2 roof rails of 1000 and 2 of 459: 5.16 m
+  info  tent film: 2.24 m2 (four walls and the roof, before hems)
+  info  acrylic skin: 1.37 m2 of 1/8 in in 7 zones, one 24 x 24 in sheet each (7 sheets); the chase caps and baffles come from the offcuts
+
+Neighbors
+  OWED  free room on the left of the skin >= 150 mm
+        rests on NeighborRoom (ASSUMED)
+  OWED  free room on the rear of the skin >= 300 mm
+        rests on NeighborRoom (ASSUMED)
+  OWED  free room on the right of the skin >= 100 mm
+        rests on NeighborRoom (ASSUMED)
+
+Owed checks by the soft value they rest on
+   29  OuterWidthX (ASSUMED)
+   29  RightInnerX (ASSUMED)
+   29  StripLeftX (ASSUMED)
+   10  Head.ChuckX (ASSUMED)
+   10  Head.ChuckY (ASSUMED)
+    6  Head.ChuckTop (ASSUMED)
+    5  LidModel (ASSUMED)
+    4  LidOpenDeg (ASSUMED)
+    4  LidHingeSide (ASSUMED)
+    3  Head.MastTop (ASSUMED)
+    3  Head.SyringeTopB0 (PHOTO)
+    3  Head.ShelfU (PHOTO)
+    3  NeighborRoom (ASSUMED)
+    2  InnerDepth (PROVISIONAL)
+    1  OverheadShelfH (ASSUMED)
+    1  ParkPosition (ASSUMED)
+    1  Head.USign (ASSUMED)
+    1  Head.ShelfV (PHOTO)
+
+Owed measurements (each OWED check above names the values it rests on)
+  - gantry outer size and position: the gantry's outer X, Y and the machine X of its left and right inner faces at X0 and X 770 (replaces OuterWidthX, InnerDepth (outer), RightInnerX, StripLeftX)
+  - member heights on all four faces: every member's bottom and top face, left and right sides too (replaces MemberBands)
+  - X beam, carriages, rails: their highest points and plan extents (replaces GantryTallTop)
+  - X and Y chains: position, loop radius and highest point of each chain (replaces GantryTallTop)
+  - C motor top at B0: a direct tape reading (photo chain of 928 today) (replaces Head.SyringeTopB0)
+  - Z above the head top: what moves with Z above the head top (the 52 over the C-collar is a placeholder; a Z extrusion sliding through its carriage rises above the head at Z0): a roof-height driver (replaces Head.MastTop)
+  - box X in the gantry: gap from the box's right panel to the right members (replaces RightInnerX)
+  - neighbor clearance: free room left, right and behind the bench, and the overhead shelf (replaces NeighborRoom)
+  - overhead shelf height: the shelf over the syringe tower, above h 0 (replaces OverheadShelfH)
+  - barrel removal path: how the barrel leaves the adapter; the owner shows it once (replaces PanelZones FL, F-SYR)
+  - PSU fan: direction (arrow), diameter and rated flow (replaces PsuFanCfm, PsuFanOut)
+  - IEC inlet part: the inlet's flange and cut-out (draw_wiring MainsCuts is None) (replaces MainsCollar)
+  - rubber feet: confirm draw_wiring's 0.51 in under the gantry's lower members too (replaces FootH)
+  - h datum of the head: whether the owner's 20.0 in 'above the table' is from the bench top or from the lower members' underside (h 0); from the bench, every head height here is 12.95 high (conservative for the roof) (replaces Head.HeadTopAtZ0)
+  - chuck place and height: the head interface's owed values (replaces Head.ChuckX, Head.ChuckY, Head.ChuckTop)
+  - B post side: which side of the barrel the B post stands on, seen from the front; the syringe swap from the front holds only with the post behind the barrel (replaces Head.USign)
+  - spin coater lid: lid diameter, the #236 UV sensor arm, what stands on it, from #302 (replaces LidModel)
+  - lid hinge side: confirm the hinge is at the rear (the rear is machine -Y, measured: YZeroAtBack) (replaces LidHingeSide)
+  - lid open angle: the lid's geometric angle at its stop, and its angle per servo degree (the horn-to-lid linkage), from #302 (replaces LidOpenDeg)
+  - argon valve: body size and port threads; the regulator outlet's tube size (replaces ValveZone, ValveGland)
+  - Y carriages: how far the Y carriages and rail ends stand out from the side top members (replaces TallGuidedClear)
+  - service park position: the head per the storage rule (outside y < 382.6 above z 352 while P-ULM is unplugged); the X beam, rails and carriages at a Y clear of the P-ULM hand path and of the prep towers' plan (owed jointly with the head lead) (replaces ParkPosition)
+  - J_MAX_POS: an action, not a reading: lower J_MAX_POS to the measured B at a dose (the head interface's warning); until then B 295 drives the B post 24 mm lower than the swept volume here (replaces Head B sweep)
+  - tent film UV: transmission at 365 to 405 nm of the chosen film (replaces TentFilm)
+
+0 check(s) failed, 37 owed, 0 warning(s)
