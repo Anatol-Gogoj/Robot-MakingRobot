@@ -54,7 +54,7 @@ Inputs
   Frame                      outer X -101.6000..893.7625, DERIV       from ZToLeftOuter, ZToRightOuter, XZeroShift and Member (was outer -12.225..987.775, ASSUMED)
   SyringeAxisX               114.300                      DERIV       -ZToLeftOuter + XZeroShift + SyringeFromLeftOuter = -101.6 + 215.9 = 114.3
   YStepperZone               {'Y': (0.0, 458.787499999999 ASSUMED     Y sweep and h band of each Y end plate and motor, not measured (owner's photos of 2026-12-03: the plate reaches below the 2040)
-  SideOut                    101.200                      DERIV       YStepperOverhang + TentWallClear = 76.2 + 25 = 101.2: the side plane outside the frame's outer faces
+  SideOut                    106.200                      DERIV       max(YStepperOverhang + TentWallClear, YStepperOverhang + HeadSkinClear + Member) = max(101.2, 106.2) = 106.2: the side plane outside the frame's outer faces; the film stands 30 from the motor face, the posts' inner faces 10
   SkinT                      3.175                        INTERFACE   1/8 in cast acrylic (3.18 nominal, up to 3.56: McMaster 8560K259)
   GasketT                    3.000                        ASSUMED     closed-cell foam gasket tape between a panel and a member face or spacer, compressed; the part is not chosen
   ChaseClear                 50.000                       PROVISIONAL control box lead, 2026-12-02: clear depth from the box's back panel to the rear skin for UB and LB and their inline connectors (grommet flange 2 + 6 x OD bend at 6 mm OD + cable); used for the right too
@@ -95,7 +95,7 @@ Inputs
   Outlet                     {'Face': 'Roof', 'X': (255.0 INTERFACE   75 x 134 mm grille (100.5 cm2) in the roof left of the storage flap F-STO (moved out of it when F-STO grew over the box, control box lead, 2026-12-02), 20 clear of the flap and a hand's width right of the syringe tower; sized by the stack effect and by the FFU's flow margin: at 100 cm2 every opening keeps 0.2 m/s out down to about 27 CFM from the FFU (a third under nominal, a loading filter), at about 1 Pa
   RoomK                      293.000                      ASSUMED     room air temperature, K (20 C), for the stack effect
   FlapFilmPa                 0.341                        DERIV       a 0.025 mm PET flap lying on a level grille opens only above m g / A = 1390 x 25e-6 x 9.81 = 0.34 Pa
-  Leaks                      {'BottomSeal': (17.5, 0.0),  ASSUMED     bottom seal 0.5 mm over the skin's perimeter (3.49 m) at the bench; 3 split seals 5 each and 3 bulkheads and glands 1 each, about h 120; gasketed panel seams 5; the film's seal 1 mm over its bottom edge (3.39 m) at h 420; zips 10
+  Leaks                      {'BottomSeal': (17.6, 0.0),  ASSUMED     bottom seal 0.5 mm over the skin's perimeter (3.51 m) at the bench; 3 split seals 5 each and 3 bulkheads and glands 1 each, about h 120; gasketed panel seams 5; the film's seal 1 mm over its bottom edge (3.41 m) at h 420; zips 10
   Entries                    UF front u 110.0 h 184.29, L CAD         tools/draw_wiring.py
   CollarWall                 1.200                        INTERFACE   collar sleeve wall (printed or thin sheet); where the sleeve crosses a lower member, it has no bottom wall: the member's top face, with a foam strip filling the gap to the opening (1.59 today, up to GasketT), closes it, so no wall can cut into the member
   MainsCollar                u 183.9..322.9, h 21.59..87. CAD         tools/draw_wiring.py: MainsSpan and the lower back window; control box lead's recommendation, 2026-12-02
@@ -153,7 +153,7 @@ Frame and head
   OWED  the feet: FootH here 0.00 (owner decision 2026-12-03, no feet) equals tools/draw_wiring.py FootH 12.95; #350 sets draw_wiring's to 0, then this module reads it again
         rests on DwFootH (PROVISIONAL)
 
-Tent and skin containment (side walls in the side plane X -202.8 / 995.0, front and rear film in the frame's outer faces, roof h 1130.4)
+Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front and rear film in the frame's outer faces, roof h 1130.4)
   PASS  head mast below h 420 inside the skin's inner faces by 10 (X -50.0..820.0, Y 43.7..343.7, h 254.0..420.0)
   PASS  head mast above h 420 inside the tent by 25 and 50 under its roof (X -50.0..820.0, Y 43.7..343.7, h 420.0..560.0; roof margin 570.4)
   PASS  head carriages below h 420 inside the skin's inner faces by 10 (X -60.1..830.1, Y 33.6..353.8, h 204.0..420.0)
@@ -207,10 +207,12 @@ Tent and skin containment (side walls in the side plane X -202.8 / 995.0, front 
   OWED  the tent's roof ring (h 1130) stands under the overhead shelf
         rests on OverheadShelfH (ASSUMED)
   PASS  the roof ring's top (h 1130.4) stands 50 over the measured syringe tower top (h 1080.4)
-  info  tent posts: four outboard 2020 posts from the bench (h 0.00) to the roof ring in the side plane, at the frame's front and back outer corners, tied to the frame through the side 2040s (h 420..460) and the top members; they replace posts on the gantry's corners: X -202.8 Y -20.0, X -202.8 Y 458.8, X 975.0 Y -20.0, X 975.0 Y 458.8
-  OWED  Y stepper left (Y 0.0..458.8) stays 10 or more in Y from the outboard corner posts (Y to 0.0 and from 458.8): 0.0; in X the posts stand 5.0 outside the motor face
+  info  tent posts: four outboard 2020 posts from the bench (h 0.00) to the roof ring in the side plane, at the frame's front and back outer corners, tied to the frame through the side 2040s (h 420..460) and the top members; they replace posts on the gantry's corners: X -207.8 Y -20.0, X -207.8 Y 458.8, X 980.0 Y -20.0, X 980.0 Y 458.8
+  PASS  Y stepper left's motor face (X -177.8..-101.6) stands 10.0 in X from the outboard corner posts' inner faces (>= 10, HeadSkinClear, whatever the plate's Y extent)
+  OWED  Y stepper left (Y 0.0..458.8) also stays 10 or more in Y from the outboard corner posts (Y to 0.0 and from 458.8): 0.0
         rests on YStepperZone (ASSUMED)
-  OWED  Y stepper right (Y 0.0..458.8) stays 10 or more in Y from the outboard corner posts (Y to 0.0 and from 458.8): 0.0; in X the posts stand 5.0 outside the motor face
+  PASS  Y stepper right's motor face (X 893.8..970.0) stands 10.0 in X from the outboard corner posts' inner faces (>= 10, HeadSkinClear, whatever the plate's Y extent)
+  OWED  Y stepper right (Y 0.0..458.8) also stays 10 or more in Y from the outboard corner posts (Y to 0.0 and from 458.8): 0.0
         rests on YStepperZone (ASSUMED)
   OWED  the lid, hinged at the rear (Y 397.2) and opened to 122 deg geometric carrying 120, leans 235.3 past its hinge to Y 632.5, inside the back members' inner face (Y 458.8). The machine opens its lid today with them in place, so the reserve is capped there: the lid's geometric angle at its stop, its angle per servo degree and what stands on it are owed (#302), not a clash with the rear skin or chase
         rests on LidOpenDeg (ASSUMED), LidModel (ASSUMED), LidHingeSide (ASSUMED), Head.ChuckY (ASSUMED), InnerDepth (PROVISIONAL)
@@ -225,13 +227,13 @@ Access and service paths
   PASS  the prep towers (X 634.0..756.0, Y 42.7..344.7) lie under F-STO's roof part (X 350.0..959.6, Y to 440.0), so they leave upward before a box lift-out
   OWED  F-STO's front part (to X 959.6) stays clear of the right front post (from X 873.8)
         rests on StripLeftX (ASSUMED)
-  PASS  syringe swap: hand panel FL (X -206.0..253.5) and flap F-SYR (to X 253.5) open the front over the syringe block and a hand to its right (to X 253.5); it holds only with the B post behind the barrel (next check)
+  PASS  syringe swap: hand panel FL (X -211.0..253.5) and flap F-SYR (to X 253.5) open the front over the syringe block and a hand to its right (to X 253.5); it holds only with the B post behind the barrel (next check)
   OWED  the B post (Y 72.7..92.7) stands behind the barrel's axis (Y 270.7) seen from the front, so a hand reaches the barrel past it
         rests on Head.USign (ASSUMED)
   PASS  the left hand beside the syringe block (from X -31.5) clears the left members' inner face (X -81.6)
   info  the hand reaches in between the front members: h 20..335 and 355..400 with FL off, and above h 420 with F-SYR open
-  PASS  box lift-out: hand panel FR (X 590.0..998.1, h to 420) opens the whole slide path (X 608.5..967.8, h to 335.0)
-  PASS  box lift-out: hand panel RR (X 588.0..998.1) opens the rear chase behind the whole box (X 608.5..967.8): UB's and LB's inline pairs and two of the four bracket screws
+  PASS  box lift-out: hand panel FR (X 590.0..1003.1, h to 420) opens the whole slide path (X 608.5..967.8, h to 335.0)
+  PASS  box lift-out: hand panel RR (X 588.0..1003.1) opens the rear chase behind the whole box (X 608.5..967.8): UB's and LB's inline pairs and two of the four bracket screws
   PASS  box lift-out: hand panel R (Y -26.2..517.0) opens the right chase beside the whole box (Y 0.0..463.4): UR's six GX16 pairs and the gantry PE trunk
   PASS  the lift-out sweep meets no fixed enclosure part once FR, RR, R and both collars are off (none)
   info  Collar_P-MAINS touches the box at rest and comes off from outside by hand before a lift-out (it would drag on the box's panel during the 38 mm lift)
@@ -243,10 +245,10 @@ Access and service paths
 Chases and box entries
   PASS  rear chase at UB (h 159.3..209.3, between the back members: yes): 50.44 clear from the box's back panel to the rear skin (>= 50)
   PASS  rear chase at LB (h 29.6..79.6, between the back members: yes): 50.44 clear from the box's back panel to the rear skin (>= 50)
-  OWED  right chase at UR (h 159.3..209.3): 32.19 clear from the box's right panel to the right skin (>= 50; 126.20 with the box against the right members)
+  OWED  right chase at UR (h 159.3..209.3): 37.19 clear from the box's right panel to the right skin (>= 50; 131.20 with the box against the right members)
         rests on ChaseClear (PROVISIONAL), StripLeftX (ASSUMED), MemberBands.left/right (ASSUMED)
-  info  at the members' heights the chases are only the spacers deep: 35 at the rear, 101.2 at the left and right (the side plane, SideOut)
-  info  the left chase (X -202.8..-101.6) and the right chase beside the box have no cap: the side skin and film share one plane, so the film needs no ledge, the chases are open to the work area between the side members, and the Y end plates sweep through them from h 360 (ASSUMED band). Corner baffles close the rear chase's two ends from the bench to h 420, the rear cap its top and the rear baffle spans its whole width, so the HEPA air still enters low; strips at h 420 close the front film's bottom edge over each side chase. The side skins' spacers stand on the lower side members only (h 0..20), below the steppers' sweep
+  info  at the members' heights the chases are only the spacers deep: 35 at the rear, 106.2 at the left and right (the side plane, SideOut)
+  info  the left chase (X -207.8..-101.6) and the right chase beside the box have no cap: the side skin and film share one plane, so the film needs no ledge, the chases are open to the work area between the side members, and the Y end plates sweep through them from h 360 (ASSUMED band). Corner baffles close the rear chase's two ends from the bench to h 420, the rear cap its top and the rear baffle spans its whole width, so the HEPA air still enters low; strips at h 420 close the front film's bottom edge over each side chase. The side skins' spacers stand on the lower side members only (h 0..20), below the steppers' sweep
   OWED  the box's back panel (Y 463.35) inside the back members' inner face (Y 458.79): the box needs 463.35 between the members wherever it sits (ADR-0015's open item)
         rests on InnerDepth (PROVISIONAL)
   info  the rear chase is capped at h 420, baffled across its whole width at the back center member's height (h 342..362) and closed at both ends, so the HEPA air enters the work area only between the back lower and center members
@@ -303,7 +305,7 @@ Sensing ports (sensors lead's requirements, issue #333; PROVISIONAL envelopes)
   PASS  P-DP-IN out of the head's swept volume by 10 (all clear)
   PASS  P-DP-IN out of the storage keep-ins (none)
   PASS  P-DP-IN 540 from the HEPA inlet and 1031 from the outlet (>= 300)
-  info  mean rise speed in the enclosure 0.029 m/s (Q over the plan area 0.643 m2): dynamic pressure 0.0005 Pa at a port facing the flow; across it, much less
+  info  mean rise speed in the enclosure 0.029 m/s (Q over the plan area 0.648 m2): dynamic pressure 0.0005 Pa at a port facing the flow; across it, much less
   info  the enclosure runs at about 1 Pa (computed, Air section), near the SDP810's 0.08 Pa zero-point accuracy plus drafts, so the dP channel (#333) reads the HEPA filter instead: the FFU's plenum minus P-DP-IN
   PASS  S-OUT within 100 of the FFU (20), so it sees the filter's load
   PASS  P-DP-PLEN 5 from the FFU (<= 50), so the plenum tube stays short
@@ -350,42 +352,42 @@ Enclosure parts against the keep-ins
 
 Air: displacement outflow by height (stack effect), heat, recovery
   info  design flow 40 CFM = 0.01888 m3/s; the box's PSU fan draws 10 CFM of it to the room (ASSUMED); 150 W inside warms the air 6.6 K, so the inside-minus-room pressure grows 0.259 Pa per meter of height
-  info    outlet               100 cm2 at h   1130: +0.806 m/s, 0.00810 m3/s, +1.049 Pa
-  info    BottomSeal            18 cm2 at h      0: +0.685 m/s, 0.00120 m3/s, +0.756 Pa
-  info    PassThroughSeals      18 cm2 at h    120: +0.699 m/s, 0.00126 m3/s, +0.787 Pa
-  info    PanelSeams             5 cm2 at h    200: +0.708 m/s, 0.00035 m3/s, +0.808 Pa
-  info    TentSeal              34 cm2 at h    420: +0.732 m/s, 0.00248 m3/s, +0.865 Pa
-  info    Zips                  10 cm2 at h    700: +0.762 m/s, 0.00076 m3/s, +0.937 Pa
-  PASS  every opening passes at least 0.2 m/s outward (lowest 0.685 m/s); pressure 0.756 Pa at the bench, 1.049 Pa at the outlet
+  info    outlet               100 cm2 at h   1130: +0.805 m/s, 0.00809 m3/s, +1.046 Pa
+  info    BottomSeal            18 cm2 at h      0: +0.683 m/s, 0.00120 m3/s, +0.753 Pa
+  info    PassThroughSeals      18 cm2 at h    120: +0.697 m/s, 0.00126 m3/s, +0.784 Pa
+  info    PanelSeams             5 cm2 at h    200: +0.706 m/s, 0.00035 m3/s, +0.805 Pa
+  info    TentSeal              34 cm2 at h    420: +0.731 m/s, 0.00249 m3/s, +0.862 Pa
+  info    Zips                  10 cm2 at h    700: +0.761 m/s, 0.00076 m3/s, +0.934 Pa
+  PASS  every opening passes at least 0.2 m/s outward (lowest 0.683 m/s); pressure 0.753 Pa at the bench, 1.046 Pa at the outlet
   info  largest outlet that keeps 0.2 m/s out of the bench seal at 150 W: 249 cm2 (this design 100)
-  info  most heat inside at which every opening still flows out at 0.2 m/s: 866 W
+  info  most heat inside at which every opening still flows out at 0.2 m/s: 864 W
   info  least FFU flow at which every opening still flows out at 0.2 m/s: 27.4 CFM (68 % of the design flow); filt low and filt high (#333) bound the flow from below
-  info  with no heat inside: lowest outflow 0.766 m/s
+  info  with no heat inside: lowest outflow 0.764 m/s
   PASS  HEPA supply 40 CFM above the PSU fan's 10 CFM (agreed with the control box lead)
   PASS  the PSU fan blows out to the room, so the box draws work-area air (box downstream)
   info  MaxExtraction at the reserved port P-EXT: 0.00700 m3/s = 14.8 CFM, keeping 0.2 m/s out of every opening
   info  with the storage flap open (7135 cm2 more) the lowest outflow is -0.368 m/s, so room air comes in: open it only with no wet film out
-  info  no flap on the outlet: a 0.025 mm PET flap on a level grille needs 0.34 Pa to lift, against 1.049 Pa there
+  info  no flap on the outlet: a 0.025 mm PET flap on a level grille needs 0.34 Pa to lift, against 1.046 Pa there
   info  HEPA inlet face velocity 0.262 m/s over 720 cm2, into the rear chase
   info  heat: 22.8 W/K carried; 150 W inside (ASSUMED) warms the work-area air by 6.6 K (#331 input)
-  info  air volume 0.694 m3 (rigid skin and tent, machine not subtracted): 98 air changes per hour; 100x recovery (well mixed, ln 100 changes) 169 s
+  info  air volume 0.700 m3 (rigid skin and tent, machine not subtracted): 97 air changes per hour; 100x recovery (well mixed, ln 100 changes) 171 s
   info  ISO class 9 at >= 5 um: 292511 per m3 by the formula; Stokes 0.75 mm/s; about 837.0 settle on a 220 mm substrate per 100 s of open wet film (lower bound)
   info  ISO class 7 at >= 5 um: 2925 per m3 by the formula; Stokes 0.75 mm/s; about 8.4 settle on a 220 mm substrate per 100 s of open wet film (lower bound)
   info  spin at 1000 RPM draws gas onto the film at 35 mm/s (von Karman, 0.886 sqrt(nu omega)): the lid gas (#251 argon) is what lands then
   info  commissioning (later): ISO 14644-1 class 7 at >= 5 um, 2930 per m3 (Table 1), needs 6.8 L per location (20 / 2930 m3, Annex A), 2.4 min at 2.83 L/min
 
 Panels and tent parts
-  PASS  panel zone FL (Front, hand): 459.5 x 420.0 plus 2 kerf fits one 610 x 457 panel (syringe swap: the C carriage from the front)
+  PASS  panel zone FL (Front, hand): 464.5 x 420.0 plus 2 kerf fits one 610 x 457 panel (syringe swap: the C carriage from the front)
   PASS  panel zone FC (Front, fixed): 336.5 x 420.0 plus 2 kerf fits one 610 x 457 panel (the storage strip's front, loaded from above; S-IN inside)
-  PASS  panel zone FR (Front, hand): 408.1 x 420.0 plus 2 kerf fits one 610 x 457 panel (the box's lift-out (ADR-0015); carries UF and LF)
-  PASS  panel zone RL0 (Rear, fixed): 256.0 x 420.0 plus 2 kerf fits one 610 x 457 panel (behind the left chase and the spin coater)
+  PASS  panel zone FR (Front, hand): 413.1 x 420.0 plus 2 kerf fits one 610 x 457 panel (the box's lift-out (ADR-0015); carries UF and LF)
+  PASS  panel zone RL0 (Rear, fixed): 261.0 x 420.0 plus 2 kerf fits one 610 x 457 panel (behind the left chase and the spin coater)
   PASS  panel zone RL (Rear, fixed): 538.0 x 420.0 plus 2 kerf fits one 610 x 457 panel (carries the HEPA inlet, P-SENS, P-DP-PLEN and S-OUT)
-  PASS  panel zone RR (Rear, hand): 410.1 x 420.0 plus 2 kerf fits one 610 x 457 panel (the chase behind the box: UB's and LB's inline pairs and two of the box's four bracket screws; carries the mains collar and P-DP-IN inside; off for a lift-out (control box lead, 2026-12-02))
+  PASS  panel zone RR (Rear, hand): 415.1 x 420.0 plus 2 kerf fits one 610 x 457 panel (the chase behind the box: UB's and LB's inline pairs and two of the box's four bracket screws; carries the mains collar and P-DP-IN inside; off for a lift-out (control box lead, 2026-12-02))
   PASS  panel zone L (Left, fixed): 543.1 x 420.0 plus 2 kerf fits one 610 x 457 panel (carries P-AR, P-VALVE and P-EXT)
   PASS  panel zone R (Right, hand): 543.1 x 420.0 plus 2 kerf fits one 610 x 457 panel (the chase beside the box: UR's six GX16 motor pairs and the gantry PE trunk (h about 184), out of reach through P-PSU; carries the PSU vent collar; off for a lift-out (control box lead, 2026-12-02))
-  info  2020 cut list: 4 posts of 1110, 2 roof rails of 1198 and 2 of 459: 7.75 m
-  info  tent film: 3.01 m2 (four walls and the roof, before hems)
-  info  acrylic skin: 1.47 m2 of 1/8 in in 8 zones, one 24 x 24 in sheet each (8 sheets); the chase caps and baffles come from the offcuts
+  info  2020 cut list: 4 posts of 1110, 2 roof rails of 1208 and 2 of 459: 7.77 m
+  info  tent film: 3.03 m2 (four walls and the roof, before hems)
+  info  acrylic skin: 1.48 m2 of 1/8 in in 8 zones, one 24 x 24 in sheet each (8 sheets); the chase caps and baffles come from the offcuts
 
 Neighbors
   OWED  free room on the left of the skin >= 150 mm

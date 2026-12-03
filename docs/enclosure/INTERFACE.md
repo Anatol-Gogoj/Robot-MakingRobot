@@ -80,18 +80,18 @@ The storage strip starts at machine X 350 (`StripLeftMachineX`, the owner's beli
 
 1/8 in clear cast acrylic screwed with M5 into roll-in T-nuts, on a 3 mm foam gasket tape (ASSUMED part): the front panels on the front members' outer face, the rear panels on spacers off the back members, and the left and right panels in the side plane (below). It runs from the bench (h 0, no feet) to the top members' top face (h 420). A foam or brush strip under each bottom edge seals it to the bench. With no feet there is no gap under the members or the box, and no internal pocket under the box.
 
-**The side plane** (enclosure lead's decision, #348). The Y steppers stand 76.2 outside the frame's outer faces and ride the Y travel, where a film in the frame's faces would hang. So the left and right skin panels and the tent's side walls stand in one vertical plane `SideOut` = `YStepperOverhang` + `TentWallClear` = 76.2 + 25 = 101.2 outside the frame's outer faces, X -202.8 and 994.96: the film clears the motors by 25 and meets the skin with no ledge. The plane is derived from the overhang, so it moves back in by itself if the motors are ever mounted inboard. Four outboard 2020 corner posts carry it from the bench (section 5, Tent). The side chases this makes have no cap (below).
+**The side plane** (enclosure lead's decision, #348). The Y steppers stand 76.2 outside the frame's outer faces and ride the Y travel, where a film in the frame's faces would hang. So the left and right skin panels and the tent's side walls stand in one vertical plane `SideOut` outside the frame's outer faces, X -207.8 and 999.96. `SideOut` = max(`YStepperOverhang` + `TentWallClear`, `YStepperOverhang` + `HeadSkinClear` + `Member`) = max(101.2, 106.2) = 106.2: the rigid corner posts inside the film stand 10 from the motor face in X whatever the plate's Y extent at the travel ends (not known), and the film then clears the motors by 30 (25 wanted) and meets the skin with no ledge. The plane is derived from the overhang, so it moves back in by itself if the motors are ever mounted inboard. Four outboard 2020 corner posts carry it from the bench (section 5, Tent). The side chases this makes have no cap (below).
 
 | Face | Inner face | Mounting |
 | --- | --- | --- |
 | Front | Y -23 | on the front members' outer face |
 | Rear | Y 513.79 | on 35 mm spacers off the back members' outer face (478.79) |
-| Left | X -202.8 (was -15.2) | in the side plane: on the outboard corner posts and on 101.2 spacers off the left lower member's outer face (-101.6), h 0..20 only (`SideSpacerBand`): at the top members' height the Y steppers sweep through |
-| Right | X 994.96 (was 1012.8) | in the side plane: on the outboard corner posts and on 101.2 spacers off the right lower member's outer face (893.76), h 0..20 only |
+| Left | X -207.8 (was -15.2) | in the side plane: on the outboard corner posts and on 106.2 spacers off the left lower member's outer face (-101.6), h 0..20 only (`SideSpacerBand`): at the top members' height the Y steppers sweep through |
+| Right | X 999.96 (was 1012.8) | in the side plane: on the outboard corner posts and on 106.2 spacers off the right lower member's outer face (893.76), h 0..20 only |
 
-Skin footprint outside: X -206.0 to 998.1 (was -18.4 to 1015.9), Y -26.2 to 517.0.
+Skin footprint outside: X -211.0 to 1003.1 (was -18.4 to 1015.9), Y -26.2 to 517.0.
 
-**Chases.** The box's back panel (Y 463.35) faces the rear skin across 50.4 mm of clear chase (`ChaseClear` 50, PROVISIONAL, control box lead). The right chase beside the box runs from the box's right panel to the right skin: 126.2 with the box against the right members, but only 32.2 at today's `StripLeftX` 350, where the box overlaps the right members (OWED on `StripLeftX`). The depth holds at UB, LB and UR, which sit between the members; at the members' own heights the chases are the spacers deep (35 at the rear, 101.2 at the sides). UB, LB and UR open into the chases, so their cables stay inside the enclosure. The side plane makes a left chase as well, X -202.8 to -101.6, open to the work area between the left members.
+**Chases.** The box's back panel (Y 463.35) faces the rear skin across 50.4 mm of clear chase (`ChaseClear` 50, PROVISIONAL, control box lead). The right chase beside the box runs from the box's right panel to the right skin: 131.2 with the box against the right members, but only 37.2 at today's `StripLeftX` 350, where the box overlaps the right members (OWED on `StripLeftX`). The depth holds at UB, LB and UR, which sit between the members; at the members' own heights the chases are the spacers deep (35 at the rear, 106.2 at the sides). UB, LB and UR open into the chases, so their cables stay inside the enclosure. The side plane makes a left chase as well, X -207.8 to -101.6, open to the work area between the left members.
 
 **Chase caps and baffles.** The rear chase runs the full width and doubles as the HEPA inlet's plenum. A 1/8 in strip caps the rear chase's top at h 420, and the tent film seals on it. The side chases have no cap (enclosure lead, 2026-12-03): the side skin and the side film share one plane, so the film needs no ledge to seal on there; the side chases are open to the work area between the side members anyway (no side middle member); and the Y end plates and motors sweep through them from about h 360, so a cap at h 420 would cut their path. Above the side skins' top the side chases are part of the tent's volume. Over each side chase a strip at h 420 runs from the front skin to the corner post's back face (`ChaseCap_FrontLeft`, `ChaseCap_FrontRight`), so the front film's bottom edge seals there as it does on the front top member. In the rear chase a strip at the back center member's height (h 342..362, across the chase's whole width) and a strip closing each of its ends toward the side chases (bench to h 420) keep the HEPA air from rising straight to the roof: it enters the work area only between the back lower and center members, below h 342.
 
@@ -99,29 +99,29 @@ Skin footprint outside: X -206.0 to 998.1 (was -18.4 to 1015.9), Y -26.2 to 517.
 
 | Zone | Face | X or Y | Kind | Use |
 | --- | --- | --- | --- | --- |
-| FL | front | X -206.0..253.5 | hand | syringe swap: a hand each side of the C carriage, from the front |
+| FL | front | X -211.0..253.5 | hand | syringe swap: a hand each side of the C carriage, from the front |
 | FC | front | X 253.5..590 | fixed | the storage strip's front (storage loads from above); S-IN inside |
-| FR | front | X 590..998.1 | hand | the box's lift-out (ADR-0015); carries P-UF and P-LF |
-| RL0 | rear | X -206.0..50 | fixed | behind the left chase and the spin coater (split from RL at `RearSplitX` 50 since the skin grew by the left chase) |
+| FR | front | X 590..1003.1 | hand | the box's lift-out (ADR-0015); carries P-UF and P-LF |
+| RL0 | rear | X -211.0..50 | fixed | behind the left chase and the spin coater (split from RL at `RearSplitX` 50 since the skin grew by the left chase) |
 | RL | rear | X 50..588 | fixed | the HEPA inlet, P-SENS, P-DP-PLEN, S-OUT |
-| RR | rear | X 588..998.1 | hand | the chase behind the box: UB's and LB's inline pairs (X4..X7, sensor cables, head camera USB, ODrive 24 V, J11) and two of the box's four bracket screws; P-MAINS; P-DP-IN inside; off for a lift-out |
+| RR | rear | X 588..1003.1 | hand | the chase behind the box: UB's and LB's inline pairs (X4..X7, sensor cables, head camera USB, ODrive 24 V, J11) and two of the box's four bracket screws; P-MAINS; P-DP-IN inside; off for a lift-out |
 | L | left | Y -26.2..517.0 | fixed | P-AR, P-VALVE, P-EXT |
 | R | right | Y -26.2..517.0 | hand | the chase beside the box: UR's six GX16 motor pairs and the gantry PE trunk at about h 184, out of reach through P-PSU (h 21.6..87.6); carries P-PSU; off for a lift-out |
 
-Each zone is 420 tall (h 0 to 420) and, with 2 mm for kerf and edges, fits one sheet. A hand panel holds with knurled M5 thumb screws in the same T-nuts: no tools. The skin takes eight 24 x 24 in sheets (1.47 m2), one per zone; the caps and baffles come from the offcuts.
+Each zone is 420 tall (h 0 to 420) and, with 2 mm for kerf and edges, fits one sheet. A hand panel holds with knurled M5 thumb screws in the same T-nuts: no tools. The skin takes eight 24 x 24 in sheets (1.48 m2), one per zone; the caps and baffles come from the offcuts.
 
 ### Tent
 
 | Item | Value | Tag |
 | --- | --- | --- |
-| Posts | four outboard 2020 posts in the side plane at the frame's front and back outer corners (X -202.8..-182.8 and 975.0..995.0, Y -20..0 and 458.8..478.8), from the bench (h 0) to the roof ring (1110 long), tied to the frame through the side 2040s and the top members. They replace the posts on the gantry's corners; no post stands on the side 2040s, where the end plates' wheels run (#348). The generator checks that they stay 10 (`HeadSkinClear`) or more in Y from the Y steppers' sweep: OWED, since that sweep is taken as the whole inner depth | INTERFACE |
-| Roof ring | 2020 at h 1110.4..1130.4 over the side plane and the frame's front and back outer faces (2 x 1198, 2 x 459) | INTERFACE |
+| Posts | four outboard 2020 posts in the side plane at the frame's front and back outer corners (X -207.8..-187.8 and 980.0..1000.0, Y -20..0 and 458.8..478.8), from the bench (h 0) to the roof ring (1110 long), tied to the frame through the side 2040s and the top members. They replace the posts on the gantry's corners; no post stands on the side 2040s, where the end plates' wheels run (#348). The generator checks that their inner faces stand 10 (`HeadSkinClear`) from the motor face in X: pass; and, as a second line, 10 or more in Y from the Y steppers' sweep: OWED, since that sweep is taken as the whole inner depth | INTERFACE |
+| Roof ring | 2020 at h 1110.4..1130.4 over the side plane and the frame's front and back outer faces (2 x 1208, 2 x 459) | INTERFACE |
 | Roof height | h 1130.4 = `SyringeTowerTop` 1080.4 + `TentTopClear` 50 (was 1000, ASSUMED) | DERIV from MEAS; the overhead shelf must clear it (owed) |
 | Film | clear anti-static film, about 0.3 mm, outside the posts: the side walls in the side plane, the front and rear walls in the frame's outer faces, and over the roof. Its bottom edge seals on a hook-and-loop strip along the front top member's top face and the rear chase cap; on the sides it meets the side skin in one plane | ASSUMED part |
 | Clearances | film 25 from anything inside it, roof 50 over the highest part | INTERFACE |
 | Gantry tall parts | rails, X beam, carriages, X and Y chains: inside the frame's inner plan below h 600 | ASSUMED |
 
-2020 cut list: 7.75 m (was 5.16). Film: 3.01 m2 before hems (was 2.24).
+2020 cut list: 7.77 m (was 5.16). Film: 3.03 m2 before hems (was 2.24).
 
 **Openings in the tent:**
 
@@ -147,7 +147,7 @@ Everything inside stays inside the skin's inner faces below h 420 and inside the
 | Storage keep-ins and payload zones (bounding boxes, cuts ignored); storage hardware stays under `StorageCeiling` 350 (`tools/stowage_interface.py`) | storage interface | all pass |
 | Control box and its lift-out sweep | box numbers | meets no enclosure part: pass. Its right panel with screw heads (X 967.8) runs 94.0 past the right members' inner face (X 873.8) at today's `StripLeftX` 350: OWED until the storage interface's revision D |
 | Syringe tower at B0, measured top h 1080.4 | `SyringeTowerTop` (MEAS) | the roof (h 1130.4) stands 50 over it: pass. The head interface's syringe obstacle (top 928, photo chain) is kept as it is; the head lead adopts the measured value in #349 |
-| Y steppers: 76.2 outside each side's outer face, over the inner depth, h 360..520 | `YStepperOverhang` (MEAS), `YStepperZone` (ASSUMED) | 25 inside the side film: pass. Within 20 of the front and rear film (25 wanted) and 0 in Y from the outboard posts (10 wanted): OWED on the plate's Y sweep. They meet no enclosure part (the side chases have no cap) |
+| Y steppers: 76.2 outside each side's outer face, over the inner depth, h 360..520 | `YStepperOverhang` (MEAS), `YStepperZone` (ASSUMED) | 30 inside the side film and 10 in X from the outboard posts: pass. Within 20 of the front and rear film (25 wanted) and 0 in Y from the outboard posts (10 wanted): OWED on the plate's Y sweep. They meet no enclosure part (the side chases have no cap) |
 | Side 2040s, h 420..460 | `SideRailH` (MEAS), plan ASSUMED | fixed frame parts, inside the tent: pass |
 | Gantry tall parts: inside the frame's inner plan up to h 600 | `GantryTallTop` (ASSUMED) | pass: rails and carriages guided on the top members may reach the frame's outer faces, where the film hangs, but not past them (`TallGuidedClear` 0); free-moving parts keep 25. How far the Y carriages stand out is owed |
 | Storage camera keep-in (`CameraKeepIn`, up to h 450) | storage interface | left out: a stale storage placeholder, to be removed (#240). Owner direction of 2026-11-28, relayed by the sensors lead on 2026-11-29: "The camera goes on the gantry head, not over the prep towers. The head lead mounts it." It stays a host-side USB device, its cable runs in the X and Y chains to UB (#277), and the head lead's mounting rule keeps camera, bracket and cable exit inside the head envelope |
@@ -211,11 +211,11 @@ Proposed by the spin coater lead; the owner has not confirmed the valve outside.
 | Drawn by the box's PSU fan to the room | 10 CFM = 0.00472 m3/s | ASSUMED |
 | Heat inside | 150 W: the air warms 6.6 K, and the pressure grows 0.259 Pa per meter | ASSUMED |
 | Outlet grille, h 1130.4 | 100.5 cm2 (75 x 134) | INTERFACE |
-| Leaks (area, height) | bench seal 17.5 at h 0 (0.5 mm over the skin's 3.49 m perimeter); split seals, bulkheads and glands 18 at h 120; panel seams 5 at h 200; the film's seal 33.9 at h 420 (1 mm over its 3.39 m bottom edge); zips 10 at h 700 | ASSUMED |
-| Outflow | outlet 0.806 m/s; bench seal 0.685 m/s, the lowest | pass |
-| Pressure | about 0.76 Pa at the bench to 1.05 Pa at the outlet: computed, not measured, and no sensor reads it (section 11) | |
+| Leaks (area, height) | bench seal 17.6 at h 0 (0.5 mm over the skin's 3.51 m perimeter); split seals, bulkheads and glands 18 at h 120; panel seams 5 at h 200; the film's seal 34.1 at h 420 (1 mm over its 3.41 m bottom edge); zips 10 at h 700 | ASSUMED |
+| Outflow | outlet 0.805 m/s; bench seal 0.683 m/s, the lowest | pass |
+| Pressure | about 0.75 Pa at the bench to 1.05 Pa at the outlet: computed, not measured, and no sensor reads it (section 11) | |
 | Largest outlet at 150 W and 40 CFM | 249 cm2 | |
-| Most heat inside with every opening at 0.2 m/s | 866 W | |
+| Most heat inside with every opening at 0.2 m/s | 864 W | |
 | Least FFU flow with every opening at 0.2 m/s | 27.4 CFM, 68 % of the design flow: `filt low` and `filt high` (#333) bound the flow from below; see section 11 | |
 
 - **The outlet's size** trades margin against pressure. At 196 cm2 the FFU could lose only 13 % of its flow before the bench seal fell under 0.2 m/s; at 100.5 cm2 it can lose a third (a loading filter, the FFU's own tolerance, a stronger PSU fan than assumed), and the pressure is still only about 1 Pa.
@@ -228,8 +228,8 @@ Proposed by the spin coater lead; the owner has not confirmed the valve outside.
 ## 10. Heat and recovery
 
 - 40 CFM carries rho cp Q = 1.2 x 1005 x 0.01888 = 22.8 W/K. 150 W inside (ASSUMED: motors, UV lamp, lid LEDs) warms the work-area air by 6.6 K. The box's own losses leave with its air through P-PSU. This is an input to the box's heat budget (#331).
-- Air volume 0.694 m3 (skin and tent, machine not subtracted; was 0.528 before the side plane and the taller roof): 98 air changes per hour. Well mixed, it clears 100x in ln(100) V / Q = 169 s after the tent is opened.
-- The heat bounds the outlet's size (section 9): with the 100.5 cm2 outlet the bench seal keeps 0.2 m/s out up to about 866 W inside; a 196 cm2 outlet would hold only to about 280 W.
+- Air volume 0.700 m3 (skin and tent, machine not subtracted; was 0.528 before the side plane and the taller roof): 97 air changes per hour. Well mixed, it clears 100x in ln(100) V / Q = 171 s after the tent is opened.
+- The heat bounds the outlet's size (section 9): with the 100.5 cm2 outlet the bench seal keeps 0.2 m/s out up to about 864 W inside; a 196 cm2 outlet would hold only to about 280 W.
 
 ## 11. Cleanliness numbers and sensing ports
 
@@ -268,12 +268,12 @@ The SPS30 is a trend sensor only: it cannot resolve class 7.
 
 | Item | Quantity | Rejected and why |
 | --- | --- | --- |
-| 1/8 in clear cast acrylic, 24 x 24 in | 8 sheets (1.47 m2 of skin; the rear cap and baffles from the offcuts) | polycarbonate: dearer for no gain here; corrugated plastic: opaque, the operator watches the run |
+| 1/8 in clear cast acrylic, 24 x 24 in | 8 sheets (1.48 m2 of skin; the rear cap and baffles from the offcuts) | polycarbonate: dearer for no gain here; corrugated plastic: opaque, the operator watches the run |
 | Closed-cell foam gasket tape, about 3 mm compressed | the panels' edges on members and spacers | Misumi HSCP3H EPDM clamp: untested with 3.18 to 3.56 mm acrylic, needs each panel cut to its member window, price not read; HSCKF5 slot covers: the panels cover the outer slots |
 | M5 screws and roll-in T-nuts; knurled M5 thumb screws for FL, FR, RR, R | per panel | McMaster 4072N22 hangers and McMaster panel seals (made for 5 mm slots; seals go in before assembly) |
-| Spacers 35 mm (rear) and 101.2 mm (left and right, to the side plane) | at the rear and side members' slots | a second frame behind the box: more 2020 for the same chase |
-| 2020 for posts and roof ring | 7.75 m (four 1110 posts from the bench, roof ring 2 x 1198 and 2 x 459), with corner brackets from the box's kit and ties to the side 2040s | steel rod: needs its own clamps and corners |
-| Anti-static clear film, about 0.3 mm | 3.01 m2 before hems, two zips | 6 mil polyethylene drop cloth: cheapest, but it charges and pulls dust onto itself; any film is bought only after its 365 to 405 nm transmission is known |
+| Spacers 35 mm (rear) and 106.2 mm (left and right, to the side plane) | at the rear and side members' slots | a second frame behind the box: more 2020 for the same chase |
+| 2020 for posts and roof ring | 7.77 m (four 1110 posts from the bench, roof ring 2 x 1208 and 2 x 459), with corner brackets from the box's kit and ties to the side 2040s | steel rod: needs its own clamps and corners |
+| Anti-static clear film, about 0.3 mm | 3.03 m2 before hems, two zips | 6 mil polyethylene drop cloth: cheapest, but it charges and pulls dust onto itself; any film is bought only after its 365 to 405 nm transmission is known |
 | Hook-and-loop strip | about 3.4 m for the film's seal on the front top member, the rear chase cap and the side skins' top edges | magnetic strip: the members are aluminum |
 | Fan-filter unit, EN 1822 H13, about 40 CFM at its filter's pressure drop, 110 VAC | 1 | house compressed air (ADR-0032); a consumer purifier filter labeled H13 without an EN 1822 test |
 | Collars P-MAINS, P-PSU (printed or bent sheet, foam gasket) | 2 | |
@@ -288,7 +288,7 @@ The SPS30 is a trend sensor only: it cannot resolve class 7.
 - The HEPA fan runs whenever the box has mains after Q0. No wet film is out with the fan off.
 - Open F-STO and F-SYR only with no wet film out.
 - Box lift-out, in this order (control box lead, 2026-12-02; the box side is `docs/wiring/interface.md`): unplug the mains cord; free the 110 VAC door cable at the operator panel (S1, H1), since it is wired to X1 inside with no connector; take the two prep towers out upward through F-STO and unplug the UL and ULM beam plugs into the strip; take off RR and R, unplug the UB, LB and UR inline pairs and the gantry PE trunk, and take out the two back bracket screws; take off P-PSU, P-MAINS and FR, unplug UF's and LF's inline connectors outside FR and the Mega USB at its far end, and take out the two front bracket screws (ADR-0015: one bracket at each lower post, front and back); then lift 33 to 47.4 and slide the box forward under the front middle member.
-- After any panel or flap was open, wait 3 min (169 s for 100x, rounded up) before a wet step.
+- After any panel or flap was open, wait 3 min (171 s for 100x, rounded up) before a wet step.
 - Nothing is stored on the tent's roof; the outlet stays clear.
 
 ## 14. Owed measurements, in the order they unblock work

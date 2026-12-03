@@ -616,12 +616,16 @@ def TallChecks(rep, swept, obs, sto, lid, steppers):
                  E.Skin["H"][0], E.SideRailBand[0], E.SideRailBand[1], ", ".join("X %.1f Y %.1f" % p for p in E.Posts)))
     m = E.Member
     for side, (_, b) in steppers.items():
+        gx = min(max(px - b[1], b[0] - (px + m)) for px, _ in E.Posts)
+        rep.Check(gx >= E.HeadSkinClear - 1e-6,
+                  "Y stepper %s's motor face (X %.1f..%.1f) stands %.1f in X from the outboard corner posts' inner faces "
+                  "(>= %.0f, HeadSkinClear, whatever the plate's Y extent)" % (side.lower(), b[0], b[1], gx,
+                                                                               E.HeadSkinClear))
         gy = min(max(py - b[3], b[2] - (py + m)) for _, py in E.Posts)
         rep.Check(gy >= E.HeadSkinClear - 1e-6,
-                  "Y stepper %s (Y %.1f..%.1f) stays %.0f or more in Y from the outboard corner posts (Y to %.1f and "
-                  "from %.1f): %.1f; in X the posts stand %.1f outside the motor face"
-                  % (side.lower(), b[2], b[3], E.HeadSkinClear, E.Frame["OuterY"][0] + m, E.Frame["OuterY"][1] - m, gy,
-                     E.TentWallClear - m), ["YStepperZone"])
+                  "Y stepper %s (Y %.1f..%.1f) also stays %.0f or more in Y from the outboard corner posts (Y to %.1f "
+                  "and from %.1f): %.1f" % (side.lower(), b[2], b[3], E.HeadSkinClear, E.Frame["OuterY"][0] + m,
+                                            E.Frame["OuterY"][1] - m, gy), ["YStepperZone"])
     li = lid[2]
     rep.Check(li["YFull"] <= li["YCap"] + 1e-6,
               "the lid, hinged at the rear (Y %.1f) and opened to %.0f deg geometric carrying %.0f, leans %.1f past its "

@@ -332,12 +332,14 @@ YStepperZone = V("YStepperZone", dict(Y=(0.0, InnerDepth), H=(360.0, 520.0)), "A
                  "plate reaches below the 2040)")
 YSteppers = dict(Left=(LeftOuterX - YStepperOverhang, LeftOuterX), Right=(RightOuterX, RightOuterX + YStepperOverhang))
 # The side walls: the left and right skin panels and the tent's side walls stand in one plane SideOut outside the frame's
-# outer faces, so the film clears the Y steppers by TentWallClear and meets the skin with no ledge (enclosure lead's
-# decision, #348)
-SideOut = V("SideOut", YStepperOverhang + TentWallClear, "DERIV",
-            "YStepperOverhang + TentWallClear = 76.2 + 25 = 101.2: the side plane outside the frame's outer faces",
-            basis=("YStepperOverhang", "TentWallClear"))
-SidePlane = (Frame["OuterX"][0] - SideOut, Frame["OuterX"][1] + SideOut)                # -202.8 .. 994.9625
+# outer faces, so the film clears the Y steppers by TentWallClear and meets the skin with no ledge, and the rigid
+# corner posts inside the film stand HeadSkinClear from the motor face in X without relying on Y, since the plate's Y
+# extent at the travel ends is not known (enclosure lead's decisions, #348)
+SideOut = V("SideOut", max(YStepperOverhang + TentWallClear, YStepperOverhang + HeadSkinClear + Member), "DERIV",
+            "max(YStepperOverhang + TentWallClear, YStepperOverhang + HeadSkinClear + Member) = max(101.2, 106.2) = "
+            "106.2: the side plane outside the frame's outer faces; the film stands 30 from the motor face, the posts' "
+            "inner faces 10", basis=("YStepperOverhang", "TentWallClear", "HeadSkinClear", "Member"))
+SidePlane = (Frame["OuterX"][0] - SideOut, Frame["OuterX"][1] + SideOut)                # -207.8 .. 999.9625
 
 # ------------------------------------------------------------------------------------------ the rigid lower skin
 # Panels: 1/8 in clear cast acrylic (the owner's stock material for the box; McMaster 24 x 24 in sheets, laser bed
