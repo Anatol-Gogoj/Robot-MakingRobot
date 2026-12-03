@@ -11,14 +11,14 @@
  * Inputs that were not measured when this table was generated (UNMEAS or PHOTO):
  *   AR BChainTopAboveTip BChainU BChainWall BlockTopAboveTip ChuckR ChuckTop ChuckX ChuckY ColumnU
  *   ColumnV ColumnZ DoseAboveChuck MastAbove MemberY PostU PostV PostZ PressOver RimAboveChuck
- *   ShelfU ShelfV StripX0 TipAboveChuckB0 USign YZeroAtBack
+ *   ShelfU ShelfV StripX0 TipAboveChuckB0 USign
  * Enable KEEPOUT_GATE only with a table regenerated from the measured machine.
  */
 #pragma once
 
 #include "keepout_core.h"
 
-#define KEEPOUT_TABLE_PLACEHOLDERS 26
+#define KEEPOUT_TABLE_PLACEHOLDERS 25
 
 #if RMR_HEAD == RMR_HEAD_GRIPPER_A   // Gripper-A, 33 zones
   #define KEEPOUT_ZONE_COUNT 33
