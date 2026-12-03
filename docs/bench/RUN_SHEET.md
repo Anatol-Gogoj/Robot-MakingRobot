@@ -153,7 +153,7 @@ This is the authoritative pinout.
 connector. Compare the photograph with the table above.
 
 > **NOTE — a fault in three documents**
-> `PIN_MAP.md`, `claude.md` and `archive/spincoater-nano/SpincoaterStage/INTEGRATION_PLAN.md` all say that the UART is on
+> `docs/wiring/PIN_MAP.md`, `claude.md` and `archive/spincoater-nano/SpincoaterStage/INTEGRATION_PLAN.md` all say that the UART is on
 > J11 pin 3 and J11 pin 4. The pinout image shows CAN on pin 3 and pin 4. The image shows the
 > UART on pin 7 and pin 8.
 > The serial link operates on the machine today. Thus the wires are probably correct and the three

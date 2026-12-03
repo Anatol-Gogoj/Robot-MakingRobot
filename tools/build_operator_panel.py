@@ -30,7 +30,7 @@ plate now are; Clearances() cannot see a part that is not modelled.
 Run it inside FreeCAD 1.x, from the Python console or a macro:
     import runpy; runpy.run_path(r"<repo>/tools/build_operator_panel.py", run_name="__main__")
 It builds the document, checks the fits (Checks()) and refuses to save if one fails or two solids
-overlap, and writes CAD/Operator Panel/OperatorPanel.FCStd and OperatorPanel.step. Set RMR_CAD_OUT to
+overlap, and writes CAD/13_control_box/13-10_Operator_panel_v01.FCStd and .step. Set RMR_CAD_OUT to
 write somewhere else. Run headless (freecadcmd) it builds and checks the same solids, but its files
 carry no colors, so commit only what a GUI run wrote.
 """
@@ -50,8 +50,9 @@ import draw_wiring as W  # noqa: E402
 
 importlib.reload(W)        # take the layout as it is on disk now, not as an earlier run left it
 
-OutDir = os.environ.get("RMR_CAD_OUT") or os.path.join(os.path.dirname(Here), "CAD", "Operator Panel")
-DocName = "OperatorPanel"
+OutDir = os.environ.get("RMR_CAD_OUT") or os.path.join(os.path.dirname(Here), "CAD", "13_control_box")
+DocName = "OperatorPanel"            # FreeCAD document name
+Stem = "13-10_Operator_panel_v01"     # file name, docs/layout/CAD_NAMING.md group 13
 V = App.Vector
 
 # Paul Tol colors: Bright for the controls, Light for the printed parts, greys for the rest.
@@ -426,8 +427,8 @@ def Build():
 
 def Save(Doc, parts):
     os.makedirs(OutDir, exist_ok=True)
-    fcstd = os.path.join(OutDir, DocName + ".FCStd")
-    step = os.path.join(OutDir, DocName + ".step")
+    fcstd = os.path.join(OutDir, Stem + ".FCStd")
+    step = os.path.join(OutDir, Stem + ".step")
     Doc.saveAs(fcstd)
     objs = [Doc.getObject(n) for n, _, _, _ in parts]
     if App.GuiUp:
@@ -445,6 +446,10 @@ def Save(Doc, parts):
 # Every part lies on the face that leaves nothing overhanging: each cradle piece on the face its lap
 # tongue is part of, the bracket on its back face with its legs up.
 Printables = [("CradleLeft", "back"), ("CradleRight", "front"), ("Bracket", "back")]
+# Each printed part's file name, docs/layout/CAD_NAMING.md group 13.
+PrintFiles = {"Bracket": "13-11_Operator_panel_bracket_v01_1pcs_N0.4_PLA",
+              "CradleLeft": "13-12_Operator_panel_cradle_left_v01_1pcs_N0.4_PLA",
+              "CradleRight": "13-13_Operator_panel_cradle_right_v01_1pcs_N0.4_PLA"}
 
 
 def PrintPose(name, shape, down):
@@ -463,7 +468,7 @@ def PrintPose(name, shape, down):
 
 def SavePrintables(parts):
     """One STEP AP214 file per 3D-printed part (Printables), in print orientation, named
-    OperatorPanel_<part>.step. Refuses a file whose header names another schema or a part that does
+    PrintFiles[part] + .step. Refuses a file whose header names another schema or a part that does
     not fit the bed (OpPrintBed)."""
     App.ParamGet("User parameter:BaseApp/Preferences/Mod/Part/STEP").SetString("Scheme", "AP214IS")
     shapes = {n: s for n, s, _, _ in parts}
@@ -473,7 +478,7 @@ def SavePrintables(parts):
         if max(s.BoundBox.XLength, s.BoundBox.YLength) > W.OpPrintBed - 6.0:
             raise RuntimeError("%s is %.1f x %.1f mm: too big for the %.0f mm bed" % (
                 name, s.BoundBox.XLength, s.BoundBox.YLength, W.OpPrintBed))
-        path = os.path.join(OutDir, "%s_%s.step" % (DocName, name))
+        path = os.path.join(OutDir, PrintFiles[name] + ".step")
         s.exportStep(path)
         head = open(path, encoding="ascii", errors="replace").read(2000)
         if "10303 214" not in head:
