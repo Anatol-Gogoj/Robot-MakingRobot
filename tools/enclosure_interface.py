@@ -12,7 +12,8 @@
 # Frame (the storage interface's, extended): X = machine X (mm, + to the right), Y = mm from the front lower
 # member's inner face toward the back (the storage interface's strip y), h = mm above the table, where the table
 # is the plane of the gantry's lower members' and the control box's undersides (the head and storage interfaces
-# use the same h). The bench top is FootH below h 0.
+# use the same h). The bench top is FootH below h 0: 0, since nothing stands on feet (owner, 2026-12-03, #350).
+# FootH is the one constant the skin's bottom edge and the bench seal follow.
 #
 # Every value carries a tag:
 #   MEAS       measured on the machine or the part (who and when in the source)
@@ -42,11 +43,12 @@ import stowage_interface as Sto  # noqa: E402  (FreeCAD-free, revision C)
 
 IN = 25.4
 CFM = 0.3048 ** 3 / 60.0         # m^3/s per CFM
-Version = "v20261202-A"
+Version = "v20261203-A"
 
 Inputs = []                       # (name, value, tag, source), in order, for the report
 Basis = {}                        # name: the inputs a DERIV or INTERFACE value is computed from
 Strength = ["MEAS", "CAD", "INTERFACE", "DERIV", "PROVISIONAL", "PHOTO", "ASSUMED"]   # strongest first
+Soft = ("PROVISIONAL", "PHOTO", "ASSUMED")    # a failed check resting on one of these is OWED, not FAIL
 
 
 def V(name, value, tag, source, basis=()):
@@ -190,9 +192,40 @@ InnerDepth = V("InnerDepth", Sto.Frame["StripD"], "PROVISIONAL",
                "the box needs 463.35 there, an open owner measurement (ADR-0015)")
 StripLeftX = V("StripLeftX", Sto.StripLeftMachineX, "ASSUMED",
                "tools/stowage_interface.py StripLeftMachineX: machine X of the storage strip's left edge, the owner's "
-               "belief (2026-11-19), not measured")
-OuterWidthX = V("OuterWidthX", 1000.0, "ASSUMED",
-                "owner via the enclosure lead, 2026-12-02: the gantry is about 1 m wide outside, read from photos")
+               "belief (2026-11-19), not measured; with the box against the right members it would be about 256 (the "
+               "storage lead sets it in the storage interface's revision D, #281)")
+
+# The owner's tape readings of 2026-12-03 (issue #348): the head homed at X0 (owner-confirmed), tape in inches at 25.4.
+Tape = "owner, 2026-12-03 (#348), tape with the head homed at X0"
+XZeroShift = V("XZeroShift", 0.0, "INTERFACE",
+               "how far machine X0 has moved toward -X since the 2026-12-03 readings: 0, the X_MIN endstop is where it "
+               "was. The owner says it could probably move a few cm toward -X (not measured, not decided). If it moves "
+               "by s, set s here: the frame, the side plane, the skin's and tent's side faces and the posts move with "
+               "it. The positions chosen here in machine X (inlet, outlet, pass-throughs, sensing ports, the panel "
+               "zones' edges) and the head and storage numbers do not: their owners re-place them")
+ZToLeftOuter = V("ZToLeftOuter", 4.0 * IN, "MEAS", Tape + ": Z mast center to the frame's left outer edge, 4 in")
+ZToRightOuter = V("ZToRightOuter", (35.0 + 6.0 / 32.0) * IN, "MEAS",
+                  Tape + ": Z mast center to the frame's right outer edge, 35 6/32 in")
+TopMemberAboveTable = V("TopMemberAboveTable", 16.5 * IN, "MEAS",
+                        Tape + ": table to the top edge of the front top member, 16.5 in; a cross-check of the h 420 "
+                        "design frame (the members sit on the bench, no feet)")
+SideRailH = V("SideRailH", 40.0, "MEAS", Tape + ": two horizontal 2040s sit on the front and back top members at the "
+              "left and right; their top is 40 above the top member's top. The Y end plates run on them on V-wheels")
+SyringeAboveTopMember = V("SyringeAboveTopMember", 26.0 * IN, "MEAS",
+                          Tape + ": about 26 in from the front top member's top to the top of the syringe-height (B) "
+                          "block, Motor 2, at B0 (fully raised): its highest point (owner via the head lead)")
+SyringeFromLeftOuter = V("SyringeFromLeftOuter", 8.5 * IN, "MEAS",
+                         Tape + ": the syringe axis center 8.5 in from the frame's left outer edge")
+YStepperOverhang = V("YStepperOverhang", 3.0 * IN, "MEAS",
+                     Tape + ": the Y steppers stand exactly 3 in outside the frame's left and right outer faces; each "
+                     "sits on the outer face of a gantry end plate that rides the side 2040 over the Y travel (owner's "
+                     "photos of 2026-12-03). The side walls are derived from it, so they move back in by themselves if "
+                     "the motors are ever mounted inboard")
+OuterDepthTape = V("OuterDepthTape", 19.75 * IN, "MEAS",
+                   Tape + ": outer depth about 19 3/4 in; a cross-check of InnerDepth + 2 members, which stays")
+OuterWidthX = V("OuterWidthX", ZToLeftOuter + ZToRightOuter, "DERIV",
+                "ZToLeftOuter + ZToRightOuter = 101.6 + 893.7625 = 995.3625 (was 1000, ASSUMED from photos)",
+                basis=("ZToLeftOuter", "ZToRightOuter"))
 TentTopClear = V("TentTopClear", 50.0, "INTERFACE", "tent roof at least this far over the highest fixed or moving part")
 TentWallClear = V("TentWallClear", 25.0, "INTERFACE", "tent film at least this far from anything inside it: the film "
                   "hangs free and moves in drafts; a reach-in hand moves it too")
@@ -210,8 +243,14 @@ import draw_wiring as Dw  # noqa: E402  (FreeCAD-free; the cable entries of #330
 BoxSource = "tools/draw_wiring.py"
 if not {"UB", "LB", "UF", "LF"} <= {k for _, _, _, k in Dw.CableEntries}:
     raise RuntimeError("tools/draw_wiring.py predates #330 (ADR-0031): no UB, LB, UF, LF cable entries")
-FootH = V("FootH", Dw.FootH, "CAD", "tools/draw_wiring.py FootH: the rubber feet (0.51 in) under the box and, by "
-          "ADR-0015, the gantry's lower members; the bench top is this far under h 0")
+# No feet anywhere (owner decision, 2026-12-03): the gantry's lower members and the control box stand on the bench, so
+# h 0 is the bench. FootH is the one constant the skin's bottom edge, the bench seal and its leak follow.
+# tools/draw_wiring.py still holds the #158 feet (0.51 in) until the control box issue #350 lands; until then this value
+# is kept here and the generator reports the difference as owed (DwFootH). Once #350 is on main, read Dw.FootH again.
+FootH = V("FootH", 0.0, "MEAS", "owner decision 2026-12-03, no feet (control box issue #350): the gantry and the "
+          "control box stand on the bench")
+DwFootH = V("DwFootH", Dw.FootH, "PROVISIONAL", "tools/draw_wiring.py FootH (0.51 in, the #158 feet): stale against "
+            "the owner's no-feet decision until #350 sets it to 0")
 
 MemberBands = dict(
     front={n: (z, z + Member) for f, n, z in Dw.GantryMembers if f == "front"},
@@ -224,6 +263,18 @@ V("MemberBands.front/back", "front %s; back %s" % (MemberBands["front"], MemberB
 V("MemberBands.left/right", "lower (0, 20), top %s; no middle member" % (MemberBands["front"]["top"],), "ASSUMED",
   "owner, 2026-11-28: the right side has members like the front; the left is taken the same")
 TopMemberTop = MemberBands["front"]["top"][1]                                           # 420
+# The side 2040s: on the front and back top members at the left and right, 40 tall (MEAS). Their plan (over the side
+# members, along the frame's outer depth) is ASSUMED.
+SideRailBand = (TopMemberTop, TopMemberTop + SideRailH)                                 # h 420 .. 460
+V("SideRails", "h %.0f..%.0f over the side members, along the outer depth" % SideRailBand, "ASSUMED",
+  "height MEAS (SideRailH); plan read from the owner's photos of 2026-12-03, not measured", basis=("SideRailH",))
+# The syringe tower's top: the B block (Motor 2) at B0, measured from the front top member's top. It rides on the
+# gantry, so it moves with the feet. The tent roof uses it; the head interface's SyringeTopB0 chain is not overridden
+# here (the head lead adopts this value in #349; read it from there once #349 is on main)
+SyringeTowerTop = V("SyringeTowerTop", TopMemberTop + SyringeAboveTopMember, "MEAS",
+                    "TopMemberTop + SyringeAboveTopMember = 420 + 660.4 = 1080.4: the tallest syringe part at B0, its "
+                    "highest point (owner via the head lead, 2026-12-03); as B lowers the block drops by up to 295",
+                    basis=("SyringeAboveTopMember",))
 
 # The control box in this frame (tools/stowage_interface.py Frame: the box is BoxW wide at the right of the strip,
 # its frame's front face PanelT behind the front lower member's inner face)
@@ -247,24 +298,52 @@ V("Box", "X %.3f..%.3f, Y %.3f..%.3f, h 0..%.1f" % (Box["X"] + Box["Y"] + (Box["
   "tools/stowage_interface.py Frame (StripW, BoxW, BoxY0) and tools/draw_wiring.py BoxD, BoxH; the strip's machine X "
   "is ASSUMED (StripLeftX)", basis=("StripLeftX", "BoxY0"))
 
-# The gantry's right members: ASSUMED to stand against the box's right panel's screw heads (the control box lead's
-# working assumption, 2026-11-28: the right member stands where the box's right face is). The box slides out along
-# Y, so nothing of the gantry may stand closer. The left side follows from OuterWidthX.
-RightInnerX = V("RightInnerX", Box["X"][1] + PanelT + HeadM5H, "ASSUMED",
-                "DERIV: box frame right face 959.6 + panel 3.175 + screw heads 5 = 967.775; where the box sits in X "
-                "against the gantry is an owner measurement")
+# The gantry's side members, at machine X from the 2026-12-03 readings (head at X0, plus XZeroShift). The right inner
+# face is measured now, no longer derived from the box (it was 967.775 = the box's right face + panel + screw heads).
+LeftOuterX = -ZToLeftOuter + XZeroShift                                                 # -101.6
+RightOuterX = ZToRightOuter + XZeroShift                                                # 893.7625
+RightInnerX = V("RightInnerX", RightOuterX - Member, "DERIV",
+                "ZToRightOuter + XZeroShift - Member = 893.7625 - 20 = 873.7625 (was 967.775, ASSUMED against the box)",
+                basis=("ZToRightOuter", "XZeroShift", "Member"))
 Frame = dict(
-    InnerX=(RightInnerX + Member - OuterWidthX + Member, RightInnerX),                  # 7.775 .. 967.775
-    OuterX=(RightInnerX + Member - OuterWidthX, RightInnerX + Member),                  # -12.225 .. 987.775
+    InnerX=(LeftOuterX + Member, RightInnerX),                                          # -81.6 .. 873.7625
+    OuterX=(LeftOuterX, RightOuterX),                                                   # -101.6 .. 893.7625
     InnerY=(0.0, InnerDepth),
     OuterY=(-Member, InnerDepth + Member),                                              # -20 .. 478.7875
     TopH=TopMemberTop,
 )
+V("Frame", "outer X %.4f..%.4f, inner X %.4f..%.4f" % (Frame["OuterX"] + Frame["InnerX"]), "DERIV",
+  "from ZToLeftOuter, ZToRightOuter, XZeroShift and Member (was outer -12.225..987.775, ASSUMED)",
+  basis=("ZToLeftOuter", "ZToRightOuter", "XZeroShift"))
+# The syringe axis at machine X, against the head interface's ChuckX (111, ASSUMED there); the head lead adopts the
+# measured value in #349
+SyringeAxisX = V("SyringeAxisX", LeftOuterX + SyringeFromLeftOuter, "DERIV",
+                 "-ZToLeftOuter + XZeroShift + SyringeFromLeftOuter = -101.6 + 215.9 = 114.3",
+                 basis=("ZToLeftOuter", "SyringeFromLeftOuter", "XZeroShift"))
+# With the box against the right members (its right panel's screw heads at the right inner face), where the box and the
+# strip would stand (the storage lead's StripLeftMachineX, revision D)
+BoxAtRight = (RightInnerX - HeadM5H - PanelT - Dw.BoxW, RightInnerX - HeadM5H - PanelT)  # 522.69 .. 865.59
+StripLeftAtRight = BoxAtRight[0] - Sto.Frame["StripW"]                                  # about 256
+# The Y steppers: on the outer faces of the gantry's end plates, which ride the side 2040s over the Y travel. Only the
+# overhang is measured: the Y sweep and the height band of the plate and motor are owed (ASSUMED here: the inner depth,
+# which keeps them between the corner posts, and h 360 to 520, below and above the side 2040s).
+YStepperZone = V("YStepperZone", dict(Y=(0.0, InnerDepth), H=(360.0, 520.0)), "ASSUMED",
+                 "Y sweep and h band of each Y end plate and motor, not measured (owner's photos of 2026-12-03: the "
+                 "plate reaches below the 2040)")
+YSteppers = dict(Left=(LeftOuterX - YStepperOverhang, LeftOuterX), Right=(RightOuterX, RightOuterX + YStepperOverhang))
+# The side walls: the left and right skin panels and the tent's side walls stand in one plane SideOut outside the frame's
+# outer faces, so the film clears the Y steppers by TentWallClear and meets the skin with no ledge (enclosure lead's
+# decision, #348)
+SideOut = V("SideOut", YStepperOverhang + TentWallClear, "DERIV",
+            "YStepperOverhang + TentWallClear = 76.2 + 25 = 101.2: the side plane outside the frame's outer faces",
+            basis=("YStepperOverhang", "TentWallClear"))
+SidePlane = (Frame["OuterX"][0] - SideOut, Frame["OuterX"][1] + SideOut)                # -202.8 .. 994.9625
 
 # ------------------------------------------------------------------------------------------ the rigid lower skin
 # Panels: 1/8 in clear cast acrylic (the owner's stock material for the box; McMaster 24 x 24 in sheets, laser bed
 # 18 x 32 in) screwed to the members' outer faces with M5 into roll-in T-nuts, on a closed-cell foam gasket tape.
-# The rear and right skins stand off on spacers to leave a cable chase behind and beside the box.
+# The rear skin stands off on spacers to leave a cable chase behind the box; the left and right skins stand in the side
+# plane (SideOut), which leaves a chase beside the box and one on the left.
 SkinT = V("SkinT", 3.175, "INTERFACE", "1/8 in cast acrylic (3.18 nominal, up to 3.56: McMaster 8560K259)")
 GasketT = V("GasketT", 3.0, "ASSUMED", "closed-cell foam gasket tape between a panel and a member face or spacer, "
             "compressed; the part is not chosen")
@@ -275,23 +354,30 @@ RearSpacer = V("RearSpacer", math.ceil(Box["BackFace"] + ChaseClear - Frame["Out
                "DERIV: box back face 463.35 + chase 50 - back members' outer face 478.79 = 34.56, rounded up to a "
                "whole mm: the rear skin's spacers (standoffs from the back members' outer faces)",
                basis=("ChaseClear", "InnerDepth", "BoxY0"))
-RightSpacer = V("RightSpacer", math.ceil(Box["RightFace"] + ChaseClear - Frame["OuterX"][1]), "INTERFACE",
-                "DERIV: box right face 962.775 + chase 50 - right members' outer face 987.775 = 25: the right skin's "
-                "spacers", basis=("ChaseClear", "RightInnerX"))
+# The left and right skins stand in the side plane (SideOut), on the outboard corner posts and on spacers from the
+# side members like the rear's (#348). The side chases between them and the frame are not capped: skin and film share
+# one plane, so the film needs no ledge to seal on, the chases are open to the work area between the side members anyway,
+# and the Y end plates sweep through them (enclosure lead, 2026-12-03). The corner baffles at both ends of the rear
+# chase and the rear cap keep the HEPA air low. The right chase beside the box is now SideOut deep (it was 25).
 # The skin's inner faces (the air side) and outer faces
 Skin = dict(
     Front=(Frame["OuterY"][0] - GasketT, Frame["OuterY"][0] - GasketT - SkinT),          # inner, outer (Y)
     Rear=(Frame["OuterY"][1] + RearSpacer, Frame["OuterY"][1] + RearSpacer + SkinT),
-    Left=(Frame["OuterX"][0] - GasketT, Frame["OuterX"][0] - GasketT - SkinT),
-    Right=(Frame["OuterX"][1] + RightSpacer, Frame["OuterX"][1] + RightSpacer + SkinT),
-    H=(-FootH, TopMemberTop),          # from the bench to the top members' top faces
+    Left=(SidePlane[0], SidePlane[0] - SkinT),
+    Right=(SidePlane[1], SidePlane[1] + SkinT),
+    H=(0.0 - FootH, TopMemberTop),        # from the bench (FootH under h 0: 0, no feet) to the top members' top faces
 )
 Skin["PlanX"] = (Skin["Left"][1], Skin["Right"][1])      # outer footprint
 Skin["PlanY"] = (Skin["Front"][1], Skin["Rear"][1])
 Skin["InX"] = (Skin["Left"][0], Skin["Right"][0])        # inner faces
 Skin["InY"] = (Skin["Front"][0], Skin["Rear"][0])
 BottomSeal = V("BottomSeal", "foam or brush strip under each panel's bottom edge, on the bench", "INTERFACE",
-               "the panels run down to the bench (FootH under h 0); the gantry's feet are not sealed")
+               "the panels run down to the bench at h -FootH (0: no feet, so no gap under the members or the box "
+               "and no internal pocket under the box)")
+SideSpacerBand = V("SideSpacerBand", (0.0, Member), "INTERFACE", "the side skins' spacers stand on the lower side "
+                   "members only (h 0..20), and the skins on the corner posts: at the top members' height the Y end "
+                   "plates and steppers sweep through the side chases (review finding, #348)")
+SkinPerimeter = 2.0 * ((Skin["Right"][1] - Skin["Left"][1]) + (Skin["Rear"][1] - Skin["Front"][1]))   # mm
 
 # Panel zones per face: (name, kind, X or Y range along the face, h range). kind "fixed" is screwed; "hand" comes off
 # by hand (knurled M5 thumb screws into the same T-nuts, no tools). Each zone fits one panel (PanelMax), so a builder
@@ -306,17 +392,22 @@ SyringeHand = V("SyringeHand", Sto.HandSection, "ASSUMED", "a hand and forearm, 
 FrontSyringeX1 = V("FrontSyringeX1", Head["SyringeX"][1] + SyringeHand, "DERIV",
                    "the syringe block's right side 153.5 + a hand 100 = 253.5: the front-left hand panel's right edge",
                    basis=("Head.ShelfV", "Head.ChuckX", "SyringeHand"))
-FrontBoxX0 = V("FrontBoxX0", 590.0, "INTERFACE",
-               "the front-right hand panel's left edge, 18.5 left of the box's left panel screw heads (608.525), so the "
-               "whole box section comes off for the lift-out (ADR-0015) and the rear panel RL stays within one sheet")
-RearBoxX0 = V("RearBoxX0", 588.0, "INTERFACE", "the rear skin's hand panel over the chase starts here, so RL fits "
-               "one sheet with PanelKerf to spare")
+FrontBoxX0 = V("FrontBoxX0", Box["OuterX"][0] - 18.525, "INTERFACE",
+               "the front-right hand panel's left edge, 18.525 left of the box's left panel screw heads (590 at today's "
+               "StripLeftX), so the whole box section comes off for the lift-out (ADR-0015); it follows the box",
+               basis=("StripLeftX",))
+RearBoxX0 = V("RearBoxX0", Box["OuterX"][0] - 20.525, "INTERFACE", "the rear skin's hand panel over the chase starts "
+               "20.525 left of the box's left screw heads (588 at today's StripLeftX); it follows the box",
+               basis=("StripLeftX",))
+RearSplitX = V("RearSplitX", 50.0, "INTERFACE", "the rear skin's fixed part is split here into RL0 and RL, since it "
+               "grew by the left chase (#348): each fits one sheet, and the HEPA inlet (X 100..400) stays inside RL")
 PanelKerf = V("PanelKerf", 2.0, "INTERFACE", "laser kerf and edge trim: a zone plus this fits one sheet")
 PanelZones = dict(
     Front=[("FL", "hand", (Skin["PlanX"][0], FrontSyringeX1), Skin["H"], "syringe swap: the C carriage from the front"),
            ("FC", "fixed", (FrontSyringeX1, FrontBoxX0), Skin["H"], "the storage strip's front, loaded from above; S-IN inside"),
            ("FR", "hand", (FrontBoxX0, Skin["PlanX"][1]), Skin["H"], "the box's lift-out (ADR-0015); carries UF and LF")],
-    Rear=[("RL", "fixed", (Skin["PlanX"][0], RearBoxX0), Skin["H"], "carries the HEPA inlet, P-SENS, P-DP-PLEN and S-OUT"),
+    Rear=[("RL0", "fixed", (Skin["PlanX"][0], RearSplitX), Skin["H"], "behind the left chase and the spin coater"),
+          ("RL", "fixed", (RearSplitX, RearBoxX0), Skin["H"], "carries the HEPA inlet, P-SENS, P-DP-PLEN and S-OUT"),
           ("RR", "hand", (RearBoxX0, Skin["PlanX"][1]), Skin["H"], "the chase behind the box: UB's and LB's inline "
            "pairs and two of the box's four bracket screws; carries the mains collar and P-DP-IN inside; off for a "
            "lift-out (control box lead, 2026-12-02)")],
@@ -327,19 +418,26 @@ PanelZones = dict(
 )
 
 # ------------------------------------------------------------------------------------------ the tent
-# 2020 posts on the gantry's four corner posts, from the top members up to the roof ring, a 2020 ring at the top, and
-# clear anti-static film (part not chosen: its 365 to 405 nm transmission is owed) hung outside the posts in the frame's
-# outer faces. The film's bottom edge seals on a hook-and-loop strip along the top members' top faces (front, left)
-# and the chase caps (rear, right), which bridge the spacer gaps at h 420.
+# Four outboard 2020 corner posts from the bench up to the roof ring, in the side plane at the frame's front and back
+# outer faces, tied to the frame (through the side 2040s and the top members), a 2020 ring at the top, and clear
+# anti-static film (part not chosen: its 365 to 405 nm transmission is owed) hung outside the posts: the side walls in
+# the side plane (SideOut outside the frame, clear of the Y steppers), the front wall in the frame's front outer face,
+# the rear wall over the rear chase cap. The film's bottom edge seals on a hook-and-loop strip along the front top
+# member's top face, the rear chase cap at h 420 and, on the sides, the side skins' top edges in the same plane (#348:
+# these posts replace the posts on the gantry's corners; no post stands on the side 2040s, where the plates' wheels
+# run).
 GantryTallTop = V("GantryTallTop", 600.0, "ASSUMED", "the XY rails, X beam, carriages and the X and Y cable chains "
                   "stay inside the frame's inner plan below this height (photos of 2026-11-08; not in the head "
                   "interface: owed measurements)")
-TentTopH = V("TentTopH", 1000.0, "ASSUMED", "roof ring's top; must clear the syringe block top (928, PHOTO) by "
-             "TentTopClear; the overhead shelf above the C motor must clear it (owner: farther than it looks)")
+TentTopH = V("TentTopH", SyringeTowerTop + TentTopClear, "DERIV",
+             "SyringeTowerTop + TentTopClear = 1080.4 + 50 = 1130.4: the roof ring's top (was 1000, ASSUMED over the "
+             "photo value 928); the overhead shelf above the syringe tower must clear it (owner: farther than it looks)",
+             basis=("SyringeTowerTop", "TentTopClear"))
 PostSection = V("PostSection", "2020, 6 mm slot", "INTERFACE", "the gantry's own extrusion and corner bracket kit")
-TentPlan = dict(X=Frame["OuterX"], Y=Frame["OuterY"])      # the film hangs in the frame's outer faces
-# posts stand on the frame's corner posts (Frame OuterX, OuterY corners), so every one has a member under it
-Posts = [(x, y) for x in (Frame["OuterX"][0], Frame["OuterX"][1] - Member)
+TentPlan = dict(X=SidePlane, Y=Frame["OuterY"])            # the film hangs in the side plane and the frame's front face
+# the outboard corner posts stand on the bench in the side plane at the frame's front and back outer corners (between
+# them the Y steppers sweep, YStepperZone) and are tied to the frame
+Posts = [(x, y) for x in (TentPlan["X"][0], TentPlan["X"][1] - Member)
          for y in (Frame["OuterY"][0], Frame["OuterY"][1] - Member)]
 # Chase caps: a strip closing each chase's top at h 420, from the members' outer face to the skin (the film's seal
 # lies on it). Rear baffle: a strip at the back center member's height (h 342..362) from its outer face to the rear
@@ -353,8 +451,9 @@ OverheadShelfH = V("OverheadShelfH", None, "ASSUMED", "the shelf over the syring
 # The rails and carriages that ride on the top members are guided along them: they may come to the frame's outer faces,
 # where the film hangs, but not past them (TallGuidedClear 0, instead of TentWallClear for free-moving parts). How far
 # the Y carriages stand out from the side members is owed.
-TallGuidedClear = V("TallGuidedClear", 0.0, "INTERFACE", "rails and carriages on the top members stay inside the "
-                    "frame's outer faces; free-moving parts keep TentWallClear")
+TallGuidedClear = V("TallGuidedClear", 0.0, "INTERFACE", "fixed frame parts and the rails and carriages guided on "
+                    "the top members may reach the tent's faces but not pass them; free-moving parts keep TentWallClear. "
+                    "The Y end plates and steppers stand outside the frame and are checked on their own (YStepperZone)")
 ParkPosition = V("ParkPosition", None, "ASSUMED", "where the gantry parks (X, Y, Z) for the P-ULM lift-out hand path, "
                  "a box lift-out and a syringe swap. The storage interface's rule covers the head only: 'While the "
                  "connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352' "
@@ -370,11 +469,11 @@ _PrepTowers = [k for k in Sto.KeepIns if k["Name"] == "PrepTowers"][0]
 StorageFlap = V("StorageFlap", dict(X=(StorageOpen[0], Box["X"][1]),
                                     RoofY1=max(StorageOpen[3], max(a[4] for a in _PrepTowers["Adds"]))), "INTERFACE",
                 "storage and control box leads, 2026-12-02: F-STO spans the strip and the box's top (its frame face, "
-                "959.6), so the two prep towers (seats h 302.6, pick faces 308) leave upward through it before the box "
-                "rises under the front middle member (underside h 335): the lift leaves only 9.4 over the top panel's "
-                "screw heads. The front part stays clear of the right front post (X 967.8); the roof part runs back to "
-                "the P-ULM hand path's back edge or the towers' back, whichever is farther",
-                basis=("StripLeftX", "RightInnerX"))
+                "959.6 at today's StripLeftX), so the two prep towers (seats h 302.6, pick faces 308) leave upward through "
+                "it before the box rises under the front middle member (underside h 335): the lift leaves only 9.4 over "
+                "the top panel's screw heads. The front part stays clear of the gantry's right front post (from "
+                "RightInnerX); the roof part runs back to the P-ULM hand path's back edge or the towers' back, whichever "
+                "is farther", basis=("StripLeftX",))
 TentOpenings = [
     dict(Name="F-STO", Face="front+roof", X=StorageFlap["X"], H=(TopMemberTop, TentTopH),
          RoofY=(TentPlan["Y"][0], StorageFlap["RoofY1"]), Closure="two-way zip, L-shaped flap rolled up to the roof ring",
@@ -427,11 +526,13 @@ FlapFilmPa = V("FlapFilmPa", 1390.0 * 25e-6 * 9.81, "DERIV",
                "a 0.025 mm PET flap lying on a level grille opens only above m g / A = 1390 x 25e-6 x 9.81 = 0.34 Pa")
 # Leaks, cm2, each ASSUMED until the skin is built and smoke-tested
 # Leaks: name: (area cm2, height h of its center), each ASSUMED until the skin is built and smoke-tested
-Leaks = V("Leaks", dict(BottomSeal=(16.0, -FootH), PassThroughSeals=(18.0, 120.0), PanelSeams=(5.0, 200.0),
-                        TentSeal=(30.0, 420.0), Zips=(10.0, 700.0)), "ASSUMED",
-          "bottom seal 0.5 mm over a 3.1 m perimeter at the bench; 3 split seals 5 each and 3 bulkheads and glands 1 "
-          "each, about h 120; gasketed panel seams 5; the film's seal on the top members 1 mm over 3 m at h 420; "
-          "zips 10")
+TentPerimeter = 2.0 * ((TentPlan["X"][1] - TentPlan["X"][0]) + (TentPlan["Y"][1] - TentPlan["Y"][0]))   # mm
+Leaks = V("Leaks", dict(BottomSeal=(round(0.05 * SkinPerimeter / 10.0, 1), 0.0 - FootH), PassThroughSeals=(18.0, 120.0),
+                        PanelSeams=(5.0, 200.0), TentSeal=(round(0.1 * TentPerimeter / 10.0, 1), 420.0),
+                        Zips=(10.0, 700.0)), "ASSUMED",
+          "bottom seal 0.5 mm over the skin's perimeter (%.2f m) at the bench; 3 split seals 5 each and 3 bulkheads and "
+          "glands 1 each, about h 120; gasketed panel seams 5; the film's seal 1 mm over its bottom edge (%.2f m) at "
+          "h 420; zips 10" % (SkinPerimeter / 1000.0, TentPerimeter / 1000.0))
 
 # ------------------------------------------------------------------------------------------ pass-throughs
 # Box entries from tools/draw_wiring.py (CableEntries, GrommetAt(), PanelWall, MainsSpan, PsuVentSpan, DoorGland,
@@ -559,7 +660,8 @@ SensingPorts = [
          Facing="+X (away from the bowl)", Mount="on the inside face of panel FC, beside S-IN",
          Cable="the inside T/RH (#239 tenc and rh), bundled with S-IN's cable on the same route to UB, about 1.9 m "
                "(too long for plain I2C0)"),
-    dict(Name="P-DP-IN", Box=(940.0, 960.0, Skin["Rear"][0] - 10.0, Skin["Rear"][0], 300.0, 320.0),
+    dict(Name="P-DP-IN", Box=(Box["X"][1] - 19.6, Box["X"][1] + 0.4, Skin["Rear"][0] - 10.0, Skin["Rear"][0], 300.0,
+                              320.0),
          Facing="-X, along the skin and across the flow", Mount="tube end on a clip on panel RR's inside face, in the "
                                                                "rear chase behind the box, above the box's top",
          Cable="the dpfilt downstream tube to UB: about 0.45 m"),
@@ -581,7 +683,9 @@ CounterLpm = V("CounterLpm", 0.1 * CFM * 60000.0, "INTERFACE",
 
 # ------------------------------------------------------------------------------------------ neighbors
 NeighborRoom = V("NeighborRoom", None, "ASSUMED", "free room left, right and behind the skin's footprint: not "
-                  "measured (a dict Left, Rear, Right in mm once it is)")
+                  "measured (a dict Left, Rear, Right in mm once it is). The nearest neighbors (owner's photos of "
+                  "2026-12-03): an instrument cabinet on the left (Y2) side, the operator display's arm pole on the "
+                  "right (Y1) side")
 NeighborNeed = V("NeighborNeed", dict(Left=ValveZone["Out"] + 50.0, Rear=FfuDepth + 100.0, Right=100.0, Front=None),
                   "DERIV",
                   "room each side needs: left the valve zone and its fittings (the cylinder and regulator stand beyond); "
@@ -590,24 +694,38 @@ NeighborNeed = V("NeighborNeed", dict(Left=ValveZone["Out"] + 50.0, Rear=FfuDept
 
 # ------------------------------------------------------------------------------------------ owed measurements
 OwedMeasurements = [
-    ("gantry outer size and position", "OuterWidthX, InnerDepth (outer), RightInnerX, StripLeftX",
-     "the gantry's outer X, Y and the machine X of its left and right inner faces at X0 and X 770"),
+    ("storage strip X", "StripLeftX", "not a reading: the storage lead sets StripLeftMachineX to about 256 in the "
+     "storage interface's revision D (#281), which puts the box against the right members"),
+    ("box X in the gantry", "StripLeftX", "once the box is built: the gap from its right panel's screw heads to the "
+     "right members' inner face (reading 4)"),
     ("member heights on all four faces", "MemberBands", "every member's bottom and top face, left and right sides too"),
+    ("side 2040s' plan", "SideRails", "their X over the side members and their Y ends"),
+    ("Y steppers", "YStepperZone", "the bottom of each Y end plate and of its motor, and the plate's top, as heights; "
+     "the Y range the motor sweeps (whether it reaches the corner posts' Y)"),
+    ("syringe block in the head interface", "Head.SyringeTopB0, Head.ShelfU, Head.ShelfV",
+     "not a reading: the head lead adopts the measured top (SyringeTowerTop, 1080.4) and X (114.3) in #349; until "
+     "then the head's syringe obstacle stays the photo chain (928, X 111)"),
     ("X beam, carriages, rails", "GantryTallTop", "their highest points and plan extents"),
     ("X and Y chains", "GantryTallTop", "position, loop radius and highest point of each chain"),
-    ("C motor top at B0", "Head.SyringeTopB0", "a direct tape reading (photo chain of 928 today)"),
     ("Z above the head top", "Head.MastTop", "what moves with Z above the head top (the 52 over the C-collar is a "
      "placeholder; a Z extrusion sliding through its carriage rises above the head at Z0): a roof-height driver"),
-    ("box X in the gantry", "RightInnerX", "gap from the box's right panel to the right members"),
-    ("neighbor clearance", "NeighborRoom", "free room left, right and behind the bench, and the overhead shelf"),
-    ("overhead shelf height", "OverheadShelfH", "the shelf over the syringe tower, above h 0"),
+    ("neighbor clearance", "NeighborRoom", "free bench width beyond the left and right side planes (to the instrument "
+     "cabinet on the left, the display's arm pole on the right) and behind the bench"),
+    ("overhead shelf height", "OverheadShelfH", "the shelf over the syringe tower, above h 0, against the roof at "
+     "h 1130.4"),
     ("barrel removal path", "PanelZones FL, F-SYR", "how the barrel leaves the adapter; the owner shows it once"),
     ("PSU fan", "PsuFanCfm, PsuFanOut", "direction (arrow), diameter and rated flow"),
     ("IEC inlet part", "MainsCollar", "the inlet's flange and cut-out (draw_wiring MainsCuts is None)"),
-    ("rubber feet", "FootH", "confirm draw_wiring's 0.51 in under the gantry's lower members too"),
-    ("h datum of the head", "Head.HeadTopAtZ0", "whether the owner's 20.0 in 'above the table' is from the bench top or "
-     "from the lower members' underside (h 0); from the bench, every head height here is 12.95 high (conservative for "
-     "the roof)"),
+    ("draw_wiring feet", "DwFootH", "not a reading: the control box issue #350 sets tools/draw_wiring.py FootH to 0 "
+     "after the owner's no-feet decision; then this module reads it again"),
+    ("side 2040 inner face", "SideRails", "the left side 2040's inner face, measured from the Z center at X0, to confirm "
+     "that the post and the rail are flush (the Gripper-B warning rests on it)"),
+    ("X beam left end", "GantryTallTop", "the inboard X and the heights of the X beam's left-end hardware: its corner "
+     "brackets and the X endstop, above the side 2040 (Gripper-B's camera bridge band, h 461.7..499.7)"),
+    ("lid open stop", "LidOpenDeg", "yes or no: with a mechanical stop at open the lid reserve drops to the vertical "
+     "lid (T behind the hinge); without one M280 P1 S0 reaches about 122 deg"),
+    ("spin coater module", "access", "the module's size and lift height for its lift-out service path (straight up, "
+     "then out through a hand zone or F-SYR), from #302"),
     ("chuck place and height", "Head.ChuckX, Head.ChuckY, Head.ChuckTop", "the head interface's owed values"),
     ("B post side", "Head.USign", "which side of the barrel the B post stands on, seen from the "
      "front; the syringe swap from the front holds only with the post behind the barrel"),
@@ -626,20 +744,28 @@ OwedMeasurements = [
     ("tent film UV", "TentFilm", "transmission at 365 to 405 nm of the chosen film"),
 ]
 
-# The spin coater lid's swing, ASSUMED until #302 lands (spin coater lead, 2026-12-02): reserve servo 30 to 135 deg
-# (M280 P1) plus the swept volume of the #236 UV sensor arm, which deploys by servo overtravel to about 130 (provisional)
-# while a cam lowers it into the bowl. These are SERVO degrees, not the lid's geometric angle: the horn-to-lid linkage
-# is not measured. M280 has no clamp (0 to 180), so the lid's mechanical stops are the real limit. The arm reaches down
-# into the bowl, so the envelope starts at the chuck's top and is RimR + Thick wide up to the rim. Above the rim the lid,
-# of the basin's diameter D and carrying T = Thick + AboveRimExtra (its plate, the #251 diffuser and its line), turns
-# about a hinge at the rim; past vertical it leans beyond the hinge line by D sin(a - 90) + T cos(a - 90), which is
-# (D + T) sin 45 at 135 deg (spin coater lead, 2026-12-02); even at 90 deg its top face stands T behind the hinge. The hinge is at the RMR's rear (owner, 2026-12-02), so the overhang is reserved toward the rear only,
-# capped at the back members' inner face: the machine opens its lid today with them in place.
-LidModel = V("LidModel", dict(Thick=20.0, AboveRimExtra=60.0, ServoDeg=(30.0, 135.0), ArmServoDeg=130.0), "ASSUMED",
-             "lid and UV arm: servo degrees (M280 P1), lid thickness and what stands on it; bowl and arm r = RimR + "
-             "Thick from the chuck top to the rim; to be replaced from #302")
-LidOpenDeg = V("LidOpenDeg", 135.0, "ASSUMED", "the lid's geometric open angle at its stop: taken equal to the 135 "
-               "servo degrees until the horn-to-lid linkage is measured (#302)")
+# The spin coater lid's swing, ASSUMED until #302 lands (spin coater lead, 2026-12-02 and 2026-12-03, PHOTO grade from
+# the lab's arXiv preprint 2608.00369, fig. 2 B and D). The lid is two acrylic plates on standoffs with the relay boards,
+# terminal blocks and heatsinks between them, about 40 to 60 tall (Thick 60). The horn-to-lid linkage is about 1:1,
+# about 1.06 lid deg per servo deg; servo 30 (M280 P1) is the normal open, with the lid about vertical. The #236 cure
+# overtravel (servo 115 to about 130) is lost motion: the lid stays seated and only the UV sensor arm moves, while a cam
+# lowers it into the bowl, so it adds nothing outward. M280 has no clamp (0 to 180), so with no mechanical stop at open
+# the worst typed command, M280 P1 S0, opens the lid 30 servo deg past vertical: 90 + 1.06 x 30 = about 122 lid deg.
+# Whether the lid has an open stop is owed; with one, the reserve drops to the vertical lid (T behind the hinge).
+# The arm reaches down into the bowl, so the envelope starts at the chuck's top and is RimR + Thick wide up to the rim.
+# Above the rim the lid, of the basin's diameter D and carrying T = Thick + AboveRimExtra (the #251 diffuser
+# and its line), turns about a hinge at the rim; past vertical it leans beyond the hinge line by D sin(a - 90) +
+# T cos(a - 90); even at 90 deg its top face stands T behind the hinge. The hinge is at the RMR's rear (owner,
+# 2026-12-02), so the overhang is reserved toward the rear only, capped at the back members' inner face: the machine
+# opens its lid today with them in place.
+LidModel = V("LidModel", dict(Thick=60.0, AboveRimExtra=60.0, ServoDeg=(0.0, 130.0), ArmServoDeg=130.0), "ASSUMED",
+             "lid and UV arm: servo degrees (M280 P1), lid thickness (60, was 20: two plates on standoffs with the "
+             "boards between, spin coater lead 2026-12-03 from the preprint's fig. 2) and what stands on it; bowl and "
+             "arm r = RimR + Thick from the chuck top to the rim; to be replaced from #302")
+LidOpenDeg = V("LidOpenDeg", 90.0 + 1.06 * 30.0, "ASSUMED",
+               "the lid's geometric angle at the worst typed open, M280 P1 S0 with no stop: 90 + 1.06 x 30 = 121.8 (was "
+               "135, the servo degrees taken as lid degrees); spin coater lead 2026-12-03, about 1.06 lid deg per servo "
+               "deg, servo 30 = lid vertical; to be measured in #302")
 LidHingeSide = V("LidHingeSide", "rear", "ASSUMED", "owner, 2026-12-02: the hinge is at the RMR's rear, away from the "
                  "operator (the rear skin and chase side), which is machine -Y (Head.YZeroAtBack, measured "
                  "2026-12-03)", basis=("Head.YZeroAtBack",))
