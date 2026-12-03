@@ -29,13 +29,13 @@ Robot-MakingRobot/
 │   ├── 10_dispense/                 # 150 mL syringe adapter, plunger wedge clamp, tip cap
 │   ├── 11_spin_coater/              # Catch basin and the lid argon diffuser
 │   ├── 12_frame/                    # Endstop mounts and bumpers, power switch mount on 2020 extrusion, PSU DIN rail mount
+│   ├── 14_gripper_a/                # Gripper-A assembly and pad overmold (SolidWorks)
 │   ├── 15_storage_towers/           # Mask stowage layout, storage interface, belt elevator
 │   ├── 16_head_interface/           # Gripper-A and Gripper-B envelopes and the head interface model
 │   ├── Control Box/                 # Control box block model
 │   ├── Exploratory Masks/           # Early resin and thin mask designs
 │   ├── Filter Cartridge/            # Filter cartridge and mask, print set, latch test, lobe hold, assembly jig
 │   ├── Filter Sandwich Subassembly/ # Filter sandwich lower and upper disks
-│   ├── Gripper-A/                   # Gripper-A assembly and pad overmold (SolidWorks)
 │   └── Operator Panel/              # Operator panel model and its printed parts
 ├── tools/
 │   ├── build_*.py                   # FreeCAD scripts that build or edit the CAD files (never edit their output by hand)

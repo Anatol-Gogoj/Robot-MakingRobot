@@ -126,12 +126,12 @@ BHeadFixed = [("mast", SL["HeadMastR"], -G["MastAbove"], 0.0),
               ("body", G["BRBody"], 50.0, 91.5)]
 # Issue 274's radii (from the same assembly, F = ring underside): the envelope must cover each of them
 Issue274 = [(40.0, -3.8, 0.0), (74.2, 0.0, 24.0), (83.7, 25.0, 50.0), (86.9, 50.0, 63.4), (60.0, 63.4, 113.4)]
-# Gripper-A: CAD/Gripper-A/ holds parts only, each in its own frame, and no assembly STEP; the base, mount, knuckle,
-# finger back and servo have no STEP at all. Measured: the rubber pad overmold (v20261022-A) r 58.7 over 51.6 of height
+# Gripper-A: CAD/14_gripper_a/ holds parts only, each in its own frame, and no assembly STEP; the base, mount, knuckle,
+# finger back and servo have no STEP at all. Measured: the rubber pad overmold (14-21 v08) r 58.7 over 51.6 of height
 # at the bottom, the top plate (v18) r 53.6 about its bore.
-G["APadR"] = N("APadR", 58.7, "CAD", "RubberPadOvermold^gripper assembly_v20261022-A.STEP: disc r 46.6, tabs to r 58.7")
+G["APadR"] = N("APadR", 58.7, "CAD", "14-21_Pad_overmold_v08_1pcs_cast_Ecoflex-00-10.STEP: disc r 46.6, tabs to r 58.7")
 G["APadH"] = N("APadH", 51.6, "CAD", "same file, y -1.6..50.0")
-G["ATopR"] = N("ATopR", 53.6, "CAD", "gripper_top v18.STEP: 100 x 37 plate, corners r 53.6 from its bore")
+G["ATopR"] = N("ATopR", 53.6, "CAD", "14-02_Top_v18_1pcs_N0.6_PET-CF.STEP: 100 x 37 plate, corners r 53.6 from its bore")
 G["AR"] = N("AR", 65.0, "UNMEAS", "placeholder radius for the whole of Gripper-A above the pad: fingers, knuckles and "
             "servo have no STEP; 58.7 measured, rounded up with an allowance for the open fingers")
 # Spin coater and chuck
