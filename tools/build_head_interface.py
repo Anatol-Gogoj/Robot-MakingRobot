@@ -7,12 +7,14 @@
 #   PHOTO   photo estimate (2026-11-20 flip study, dims.md, or build_tip_cap.py's machine values)
 #   UNMEAS  not measured: a placeholder that lets the geometry build. Checks that depend on one say so and only warn
 #   DERIV   derived here from the others (the arithmetic is in the note or the check report)
+#   LIST    taken from a vendor listing or data sheet (the head camera's parts)
 #
 # Run with FreeCAD's console:  "C:\Program Files\FreeCAD 1.1\bin\freecadcmd.exe" tools/build_head_interface.py
 # Writes CAD/16_head_interface/: 16-00_Head_interface_v01.FCStd, 16-01_Envelope_GripperA_v01_ref.step and
 # 16-02_Envelope_GripperB_v01_ref.step (each envelope in the head frame), 16-00_Head_interface_v01_assembly.step
-# (obstacles at B0 and the Gripper-B envelope at a tower pick, machine frame) and 16-00_Head_interface_v01_checks.txt
-# (inputs, envelopes, soft limits, the zone table, the gate tests, the checks). Through tools/keepout_table.py it also
+# (obstacles at B0, the Gripper-B envelope and the head camera at a tower pick, machine frame),
+# 16-03_Head_camera_v01_ref.step (the head camera of issue 295 as boxes, head frame, designer's azimuths) and
+# 16-00_Head_interface_v01_checks.txt (inputs, envelopes, soft limits, the zone table, the gate tests, the checks). Through tools/keepout_table.py it also
 # writes the zone table where the firmware gate and the UIs read it (issue 285): the PROGMEM header
 # firmware/Marlin-2.1.2.7/Marlin/src/feature/keepout_zones.h, the RMR-KEEPOUT block of ui/RMR_Controller.html and
 # ui/RMR_Touch.html, and ui/tests/keepout-vectors.json (the reference gate's answers, for the ports' tests).
@@ -47,6 +49,7 @@ Stem = "HeadInterface"  # FreeCAD document name
 ModelName = "16-00_Head_interface_v01"  # the FCStd, _assembly.step and _checks.txt
 EnvAName = "16-01_Envelope_GripperA_v01_ref.step"
 EnvBName = "16-02_Envelope_GripperB_v01_ref.step"
+CamName = "16-03_Head_camera_v01_ref.step"
 
 
 def LoadGenerator(name):
@@ -189,11 +192,120 @@ G["BChainTopAboveTip"] = N("BChainTopAboveTip", 200.0, "UNMEAS", "the chain's mo
 # Stowage frame to machine
 G["StripX0"] = N("StripX0", 350.0, "UNMEAS", "machine X of the strip's left edge, owner's belief 2026-11-19; "
                  "#275 publishes this constant: import it from there once it lands")
-G["YZeroAtBack"] = N("YZeroAtBack", True, "UNMEAS", "Y_MIN at the head's rearmost reach (True) or its front one")
+G["YZeroAtBack"] = N("YZeroAtBack", True, "MEAS", "owner 2026-12-03: seen from the operator's front, Y_MIN is at "
+                     "the machine's rear (X_MIN at its left), so Y_MIN is the head's rearmost reach")
 G["MemberY"] = N("MemberY", (-20.0, 0.0), "UNMEAS", "front middle member in the stowage frame: a 2020 just in front "
                  "of the inner front wall")
 G["MemberZ"] = N("MemberZ", (SL["MiddleMemberZ"], SL["MiddleMemberZ"] + 20.0), "CAD",
                  "ADR-0015: front middle member z 335 to 355")
+
+
+# ---------------------------------------------------------------- head sensor zone and camera (issue 295)
+# The head sensor zone (docs/head/INTERFACE.md section 13): sensors, their brackets and cable exits stay inside
+# SensorR about the head axis and above P + SensorAboveP (P = Gripper-B's pad bottom), fixed to the head through our
+# adapter on the Z carriage. The camera is the sensors lead's split camera (owner OK 2026-12-02) at the head lead's
+# pose, in the designer's frame (owner 2026-12-03: designer +x = machine -X, designer +y = machine +Y). Its numbers
+# live in Cam, not in Inputs: Inputs feeds the placeholder list of the generated firmware header, and the camera
+# changes nothing in the zone table. Heights are above the pad bottom P.
+WithCamera = True   # False leaves the camera out of the checks and the CAD
+Cam = {}
+
+
+def CI(name, value, tag, note):
+    Cam[name] = (value, tag, note)
+    return value
+
+
+CI("SensorR", G["BRBody"], "DERIV", "the checked body tier's radius (section 3)")
+CI("SensorAboveP", G["BPadDepth"] - G["BTopToRingSeated"] + 25.0, "DERIV",
+   "F + 25, F the seated ring underside = P + 3.8; storage lead: the lowest storage pick has P = 302.14, so the zone "
+   "stays above about h 330.9, and nothing in storage stands there inside r 89.7")
+CI("AxisR", 74.0, "DERIV", "head lead's fit to the Gripper-B v33 assembly model: optical axis radius")
+CI("AxisAz", 338.0, "DERIV", "designer-frame azimuth, the middle of the free sector 318..358 (owner 2026-12-03, #295)")
+CI("FreeSector", (318.0, 358.0), "DERIV", "free sector at r 75 in the designer's frame, clear of the legs (52..68, "
+   "172..188, 292..308), racks (18..22, 198..202), body bar ends (16..22, 196..202) and the label ear")
+CI("LabelEarAz", 270.0, "DERIV", "the held mask's label ear, toward machine -Y (#240)")
+CI("LensFront", 32.0, "DERIV", "lens front above P (F + 28.2)")
+CI("OpticalCentre", 35.0, "DERIV", "optical centre above P (head lead)")
+CI("LensW", 14.0, "LIST", "M12 lens barrel, 14 x 14 bounding square")
+CI("LensH", 25.0, "UNMEAS", "board to lens front, 20 to 25 (12 mm M12 lens, not chosen): the upper end")
+CI("BoardRad", 24.0, "LIST", "Arducam B0262 board, 24 along the radius (B0452 discontinued, #295 2026-12-03)")
+CI("BoardTan", 25.0, "LIST", "the same board, 25 across the radius")
+CI("BoardT", 10.0, "UNMEAS", "board thickness with its parts, about 10: ASSUMED until the mount drawing is in hand")
+CI("BridgeR", 74.3, "DERIV", "Arducam B0278 CSI-to-USB bridge on edge above the sensor board: centre radius")
+CI("BridgeBottom", 68.8, "DERIV", "bridge bottom above P (F + 65)")
+CI("BridgeSize", (16.0, 38.0, 38.0), "LIST", "B0278 38 x 38 x 16: 16 along the radius, 38 across it, 38 tall")
+CI("LedSize", (10.0, 10.0, 5.0), "UNMEAS", "amber LED (about 590 nm) on its holder: ASSUMED")
+CI("LedR", 74.0, "UNMEAS", "LED centre radius: beside the lens, ASSUMED")
+CI("LedTan", -13.0, "UNMEAS", "LED centre across the radius, toward the lower azimuth: 7 (lens half width) + 1 + 5")
+
+
+def CameraParts(az, tanSign=1.0):
+    """The camera as boxes in the head frame (z from the head top, up +), head axis at the origin. Each box is built
+    with the radius along +x and turned to azimuth az. tanSign -1 mirrors the across-radius offsets, for a frame
+    mirrored in x (the machine frame: designer azimuth t becomes 180 - t)."""
+    p = -G["BPadDepth"]
+
+    def Box(r0, r1, t0, t1, z0, z1):
+        t0, t1 = sorted((tanSign * t0, tanSign * t1))
+        s = Part.makeBox(r1 - r0, t1 - t0, z1 - z0, V(r0, t0, p + z0))
+        s.rotate(V(0, 0, 0), V(0, 0, 1), az)
+        return s
+
+    a = Cam["AxisR"][0]
+    lw, lh = Cam["LensW"][0], Cam["LensH"][0]
+    lf = Cam["LensFront"][0]
+    br, bt = Cam["BoardRad"][0], Cam["BoardTan"][0]
+    bR = Cam["BridgeR"][0]
+    bRad, bTan, bH = Cam["BridgeSize"][0]
+    eRad, eTan, eH = Cam["LedSize"][0]
+    eR, eT = Cam["LedR"][0], Cam["LedTan"][0]
+    return [("CamLens", Box(a - lw / 2, a + lw / 2, -lw / 2, lw / 2, lf, lf + lh)),
+            ("CamBoard", Box(a - br / 2, a + br / 2, -bt / 2, bt / 2, lf + lh, lf + lh + Cam["BoardT"][0])),
+            ("CamBridge", Box(bR - bRad / 2, bR + bRad / 2, -bTan / 2, bTan / 2, Cam["BridgeBottom"][0],
+                              Cam["BridgeBottom"][0] + bH)),
+            ("CamLed", Box(eR - eRad / 2, eR + eRad / 2, eT - eTan / 2, eT + eTan / 2, lf, lf + eH))]
+
+
+def CameraChecks(rep, tiers):
+    """The camera inside the sensor zone, its parts apart, each part inside the free sector, and which parts stand
+    outside the gate's checked envelope (a warning: widening a tier changes the zone table). The zone checks are hard
+    checks although some camera sizes are UNMEAS (an exception to the rule at the top of this file): the assumed sizes
+    are the head lead's upper bounds, and a part that leaves the zone with them is a real conflict to resolve."""
+    rep("Head sensor zone and camera (issue 295; heights above the pad bottom P, designer-frame azimuths). Hard checks "
+        "although LensH, BoardT and the LED are UNMEAS: a part that leaves the zone with the assumed sizes fails")
+    for name, (value, tag, note) in Cam.items():
+        rep("  %-14s %-18s %-6s %s" % (name, value if not isinstance(value, float) else "%.2f" % value, tag, note))
+    p = -G["BPadDepth"]
+    rMax, zMin = Cam["SensorR"][0], Cam["SensorAboveP"][0]
+    parts = CameraParts(Cam["AxisAz"][0])
+    lo, hi = Cam["FreeSector"][0]
+    outside = []
+    for name, s in parts:
+        r = max(math.hypot(v.X, v.Y) for v in s.Vertexes)
+        z0, z1 = s.BoundBox.ZMin - p, s.BoundBox.ZMax - p
+        rep.Check(r <= rMax + 1e-6 and z0 >= zMin - 1e-6, "%-9s r %.2f (margin %.2f to r %.1f), P%+.1f..P%+.1f "
+                  "(floor P%+.1f)" % (name, r, rMax - r, rMax, z0, z1, zMin))
+        azs = [math.degrees(math.atan2(v.Y, v.X)) % 360.0 for v in s.Vertexes]
+        rep.Check(lo <= min(azs) and max(azs) <= hi, "%-9s azimuth %.1f..%.1f inside the free sector %.0f..%.0f"
+                  % (name, min(azs), max(azs), lo, hi))
+        if LeastRadius(tiers, s.BoundBox.ZMin, s.BoundBox.ZMax) < r - 1e-6:
+            outside.append("%s (r %.1f at P%+.1f..P%+.1f)" % (name, r, z0, z1))
+    for i in range(len(parts)):
+        for j in range(i + 1, len(parts)):
+            v = parts[i][1].common(parts[j][1]).Volume
+            rep.Check(v < 1e-6, "%s and %s do not overlap (common volume %.3f)" % (parts[i][0], parts[j][0], v))
+    a, t = Cam["AxisR"][0], math.radians(Cam["AxisAz"][0])
+    rep("  optical axis: designer (%.2f, %.2f), machine X %+.2f Y %+.2f from the head axis; %.0f deg from the "
+        "label ear; lens front P%+.1f, optical centre P%+.1f" % (
+            a * math.cos(t), a * math.sin(t), -a * math.cos(t), a * math.sin(t),
+            abs(Cam["AxisAz"][0] - Cam["LabelEarAz"][0]), Cam["LensFront"][0], Cam["OpticalCentre"][0]))
+    if outside:
+        rep.Warning("camera parts outside the gate's checked envelope (the zone table does not cover them; growing "
+                    "Gripper-B's gate envelope over the sensor zone changes the zone table and both UIs: #341): %s"
+                    % ", ".join(outside))
+    else:
+        rep("  every camera part lies inside the gate's checked envelope")
 
 
 # ---------------------------------------------------------------- envelopes
@@ -887,7 +999,8 @@ def Main():
     zonesB, zonesA = Zones(obs, tiersB) + FloorZones(d), Zones(obs, tiersA)
 
     rep("Head and dispense interface (issue 274): checks")
-    rep("Source tags: MEAS measured, CAD model or generator, PHOTO photo estimate, UNMEAS placeholder, DERIV derived")
+    rep("Source tags: MEAS measured, CAD model or generator, PHOTO photo estimate, UNMEAS placeholder, DERIV derived, "
+        "LIST vendor listing")
     rep("")
     rep("Inputs")
     for name, value, tag, note in Inputs:
@@ -910,6 +1023,9 @@ def Main():
     rep.Check(EnvA(chuckTop)[-1][2] < -G["APadH"], "Gripper-A is taller than its measured pad")
     StowageChecks(rep, d, tiersB)
     rep("")
+    if WithCamera:
+        CameraChecks(rep, tiersB)
+        rep("")
     SoftLimits(rep, chuckTop)
     bDose = BLimits(rep, chuckTop)
     rep("")
@@ -961,6 +1077,8 @@ def Main():
     envB, envA = EnvSolid(tiersB), EnvSolid(tiersA)
     envB.exportStep(os.path.join(OutDir, EnvBName))
     envA.exportStep(os.path.join(OutDir, EnvAName))
+    if WithCamera:
+        Part.makeCompound([s for _, s in CameraParts(Cam["AxisAz"][0])]).exportStep(os.path.join(OutDir, CamName))
     doc = FreeCAD.newDocument(Stem)
     groups = {}
 
@@ -990,6 +1108,11 @@ def Main():
     mx = StowToMachine(x, x, y, y, d)
     top = d["TowerPick"] + (G["BTopToRingSeated"] - G["BRingFloat"])
     objs.append(Add("GripperB_AtT1Pick", "MachineFrameB0", EnvSolid(tiersB, mx[0], mx[2], top)))
+    if WithCamera:
+        # the machine frame is the designer's mirrored in x: designer azimuth t is machine azimuth 180 - t
+        cam = Part.makeCompound([s for _, s in CameraParts(180.0 - Cam["AxisAz"][0], -1.0)])
+        Add("HeadCamera", "HeadFrame", Part.makeCompound([s for _, s in CameraParts(Cam["AxisAz"][0])]))
+        objs.append(Add("HeadCamera_AtT1Pick", "MachineFrameB0", cam.translated(V(mx[0], mx[2], top))))
     doc.recompute()
     doc.saveAs(os.path.join(OutDir, ModelName + ".FCStd"))
     for f in os.listdir(OutDir):
