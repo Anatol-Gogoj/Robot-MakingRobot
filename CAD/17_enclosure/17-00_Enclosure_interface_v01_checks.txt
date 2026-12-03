@@ -116,7 +116,7 @@ Inputs
   CounterLpm                 2.832                        INTERFACE   a borrowed 0.1 CFM particle counter: 0.1 x 28.317 = 2.83 L/min
   NeighborRoom               None                         ASSUMED     free room left, right and behind the skin's footprint: not measured (a dict Left, Rear, Right in mm once it is). The nearest neighbors (owner's photos of 2026-12-03): an instrument cabinet on the left (Y2) side, the operator display's arm pole on the right (Y1) side
   NeighborNeed               {'Left': 150.0, 'Rear': 300. DERIV>ASSUMED room each side needs: left the valve zone and its fittings (the cylinder and regulator stand beyond); rear the FFU and a hand to Q0 in the mains collar; right the PSU collar's exhaust and a hand to free it; front the operator
-  LidModel                   {'Thick': 60.0, 'AboveRimExt ASSUMED     lid and UV arm: servo degrees (M280 P1), lid thickness (60, was 20: two plates on standoffs with the boards between, spin coater lead 2026-12-03 from the preprint's fig. 2) and what stands on it; bowl and arm r = RimR + Thick from the chuck top to the rim; to be replaced from #302
+  LidModel                   {'Thick': 60.0, 'AboveRimExt ASSUMED     lid and UV arm: servo degrees (M280 P1), lid thickness (60, was 20: two plates on standoffs with the boards between, spin coater lead 2026-12-03 from the preprint's fig. 2) and what stands on it (0, was 60: the #251 diffuser, 33 to 36 with its fitting, sits between the plates and its line leaves sideways toward the hinge; if the line goes up through the top plate, about 25 to 30 more); bowl and arm r = RimR + Thick from the chuck top to the rim; to be replaced from #302
   LidOpenDeg                 121.800                      ASSUMED     the lid's geometric angle at the worst typed open, M280 P1 S0 with no stop: 90 + 1.06 x 30 = 121.8 (was 135, the servo degrees taken as lid degrees); spin coater lead 2026-12-03, about 1.06 lid deg per servo deg, servo 30 = lid vertical; to be measured in #302
   LidHingeSide               rear                         ASSUMED     owner, 2026-12-02: the hinge is at the RMR's rear, away from the operator (the rear skin and chase side), which is machine -Y (Head.YZeroAtBack, measured 2026-12-03)
   StaleStorageKeepIns        {'CameraKeepIn': "stale stor INTERFACE   enclosure lead, 2026-12-02
@@ -190,8 +190,8 @@ Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front
   PASS  Payload_T1 below h 420 inside the skin's inner faces (X 622.2..767.8, Y 210.9..356.5, h 302.6..308.0)
   PASS  Payload_T2 below h 420 inside the skin's inner faces (X 622.2..767.8, Y 30.9..176.5, h 302.6..308.0)
   PASS  spin coater bowl and UV arm below h 420 inside the skin's inner faces (X -75.5..297.5, Y 84.2..457.2, h 140.0..192.0)
-  PASS  spin coater lid swing (hinge at the rear, reach to Y 458.8) below h 420 inside the skin's inner faces (X -75.5..297.5, Y 84.2..458.8, h 128.8..420.0)
-  OWED  spin coater lid swing (hinge at the rear, reach to Y 458.8) above h 420 inside the tent by 25 and 50 under its roof (X -75.5..297.5, Y 84.2..458.8, h 420.0..472.0; roof margin 658.4)
+  PASS  spin coater lid swing (hinge at the rear, reach to Y 458.8) below h 420 inside the skin's inner faces (X -75.5..297.5, Y 84.2..458.8, h 160.4..420.0)
+  OWED  spin coater lid swing (hinge at the rear, reach to Y 458.8) above h 420 inside the tent by 25 and 50 under its roof (X -75.5..297.5, Y 84.2..458.8, h 420.0..452.0; roof margin 678.4)
         rests on LidModel (ASSUMED), LidOpenDeg (ASSUMED), LidHingeSide (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), Head.ChuckTop (ASSUMED)
   PASS  syringe tower at B0, measured top h 1080.4 (SyringeTowerTop) below h 420 inside the skin's inner faces (X 68.5..153.5, Y 92.7..319.2, h 110.8..420.0)
   PASS  syringe tower at B0, measured top h 1080.4 (SyringeTowerTop) above h 420 inside the tent by 25 and 50 under its roof (X 68.5..153.5, Y 92.7..319.2, h 420.0..1080.4; roof margin 50.0)
@@ -214,9 +214,9 @@ Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front
   PASS  Y stepper right's motor face (X 893.8..970.0) stands 10.0 in X from the outboard corner posts' inner faces (>= 10, HeadSkinClear, whatever the plate's Y extent)
   OWED  Y stepper right (Y 0.0..458.8) also stays 10 or more in Y from the outboard corner posts (Y to 0.0 and from 458.8): 0.0
         rests on YStepperZone (ASSUMED)
-  OWED  the lid, hinged at the rear (Y 397.2) and opened to 122 deg geometric carrying 120, leans 235.3 past its hinge to Y 632.5, inside the back members' inner face (Y 458.8). The machine opens its lid today with them in place, so the reserve is capped there: the lid's geometric angle at its stop, its angle per servo degree and what stands on it are owed (#302), not a clash with the rear skin or chase
+  OWED  the lid, hinged at the rear (Y 397.2) and opened to 122 deg geometric carrying 60, leans 184.3 past its hinge to Y 581.5, inside the back members' inner face (Y 458.8). The machine opens its lid today with them in place, so the reserve is capped there: the lid's geometric angle at its stop, its angle per servo degree and what stands on it are owed (#302), not a clash with the rear skin or chase
         rests on LidOpenDeg (ASSUMED), LidModel (ASSUMED), LidHingeSide (ASSUMED), Head.ChuckY (ASSUMED), InnerDepth (PROVISIONAL)
-  info  past vertical the lid's corner at the hinge dips 63.2 below the rim; the swing starts there (h 128.8)
+  info  past vertical the lid's corner at the hinge dips 31.6 below the rim; the swing starts there (h 160.4)
   info  storage keep-in CameraKeepIn is left out of the checks: stale storage placeholder, to be removed (#240: the camera is on the head). Owner direction of 2026-11-28, relayed by the sensors lead on 2026-11-29: 'The camera goes on the gantry head, not over the prep towers. The head lead mounts it.' It stays a host-side USB device; its cable runs in the X and Y chains to UB (#277), and the head lead's mounting rule keeps camera, bracket and cable exit inside the head envelope
 
 Access and service paths
@@ -436,6 +436,8 @@ Owed measurements (each OWED check above names the values it rests on)
   - draw_wiring feet: not a reading: the control box issue #350 sets tools/draw_wiring.py FootH to 0 after the owner's no-feet decision; then this module reads it again (replaces DwFootH)
   - side 2040 inner face: the left side 2040's inner face, measured from the Z center at X0, to confirm that the post and the rail are flush (the Gripper-B warning rests on it) (replaces SideRails)
   - X beam left end: the inboard X and the heights of the X beam's left-end hardware: its corner brackets and the X endstop, above the side 2040 (Gripper-B's camera bridge band, h 461.7..499.7) (replaces GantryTallTop)
+  - lid plate gap: the gap between the lid's two plates (the standoff length), from #302: the diffuser and its fitting must fit between them for T to stay 60 (replaces LidModel)
+  - diffuser fitting height: the PC4-M10 push-in fitting's height on the #251 diffuser cup, from #302 (replaces LidModel)
   - lid open stop: yes or no: with a mechanical stop at open the lid reserve drops to the vertical lid (T behind the hinge); without one M280 P1 S0 reaches about 122 deg (replaces LidOpenDeg)
   - spin coater module: the module's size and lift height for its lift-out service path (straight up, then out through a hand zone or F-SYR), from #302 (replaces access)
   - chuck place and height: the head interface's owed values (replaces Head.ChuckX, Head.ChuckY, Head.ChuckTop)

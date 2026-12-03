@@ -724,6 +724,9 @@ OwedMeasurements = [
      "that the post and the rail are flush (the Gripper-B warning rests on it)"),
     ("X beam left end", "GantryTallTop", "the inboard X and the heights of the X beam's left-end hardware: its corner "
      "brackets and the X endstop, above the side 2040 (Gripper-B's camera bridge band, h 461.7..499.7)"),
+    ("lid plate gap", "LidModel", "the gap between the lid's two plates (the standoff length), from #302: the diffuser "
+     "and its fitting must fit between them for T to stay 60"),
+    ("diffuser fitting height", "LidModel", "the PC4-M10 push-in fitting's height on the #251 diffuser cup, from #302"),
     ("lid open stop", "LidOpenDeg", "yes or no: with a mechanical stop at open the lid reserve drops to the vertical "
      "lid (T behind the hinge); without one M280 P1 S0 reaches about 122 deg"),
     ("spin coater module", "access", "the module's size and lift height for its lift-out service path (straight up, "
@@ -755,15 +758,21 @@ OwedMeasurements = [
 # the worst typed command, M280 P1 S0, opens the lid 30 servo deg past vertical: 90 + 1.06 x 30 = about 122 lid deg.
 # Whether the lid has an open stop is owed; with one, the reserve drops to the vertical lid (T behind the hinge).
 # The arm reaches down into the bowl, so the envelope starts at the chuck's top and is RimR + Thick wide up to the rim.
-# Above the rim the lid, of the basin's diameter D and carrying T = Thick + AboveRimExtra (the #251 diffuser
-# and its line), turns about a hinge at the rim; past vertical it leans beyond the hinge line by D sin(a - 90) +
+# Above the rim the lid, of the basin's diameter D and T = Thick + AboveRimExtra thick, turns about a hinge at the rim.
+# AboveRimExtra is 0 (spin coater lead, 2026-12-03): the #251 diffuser sits on the lower LED plate inside the two-plate
+# stack, its cup 20.4 above that plate (CAD/11_spin_coater/11-10_Lid_diffuser_v02_checks.txt) and about 33 to 36 with its
+# PC4-M10 fitting, and the PTFE line leaves sideways between the plates toward the hinge (ASSUMED, set in #302), so
+# nothing rises above the top plate. If the line goes up through the top plate instead, T grows by about 25 to 30 for
+# the tube's bend. The lid past vertical it leans beyond the hinge line by D sin(a - 90) +
 # T cos(a - 90); even at 90 deg its top face stands T behind the hinge. The hinge is at the RMR's rear (owner,
 # 2026-12-02), so the overhang is reserved toward the rear only, capped at the back members' inner face: the machine
 # opens its lid today with them in place.
-LidModel = V("LidModel", dict(Thick=60.0, AboveRimExtra=60.0, ServoDeg=(0.0, 130.0), ArmServoDeg=130.0), "ASSUMED",
+LidModel = V("LidModel", dict(Thick=60.0, AboveRimExtra=0.0, ServoDeg=(0.0, 130.0), ArmServoDeg=130.0), "ASSUMED",
              "lid and UV arm: servo degrees (M280 P1), lid thickness (60, was 20: two plates on standoffs with the "
-             "boards between, spin coater lead 2026-12-03 from the preprint's fig. 2) and what stands on it; bowl and "
-             "arm r = RimR + Thick from the chuck top to the rim; to be replaced from #302")
+             "boards between, spin coater lead 2026-12-03 from the preprint's fig. 2) and what stands on it (0, was 60: "
+             "the #251 diffuser, 33 to 36 with its fitting, sits between the plates and its line leaves sideways toward "
+             "the hinge; if the line goes up through the top plate, about 25 to 30 more); bowl and arm r = RimR + Thick "
+             "from the chuck top to the rim; to be replaced from #302")
 LidOpenDeg = V("LidOpenDeg", 90.0 + 1.06 * 30.0, "ASSUMED",
                "the lid's geometric angle at the worst typed open, M280 P1 S0 with no stop: 90 + 1.06 x 30 = 121.8 (was "
                "135, the servo degrees taken as lid degrees); spin coater lead 2026-12-03, about 1.06 lid deg per servo "
