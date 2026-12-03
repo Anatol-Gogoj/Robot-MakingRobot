@@ -132,7 +132,7 @@ setUp({ index: true, argon: true });
      on && off && on.at === cmds.indexOf(LAMP_ON) + 1 && off.at === cmds.indexOf(LAMP_OFF) + 1 && off.at <= cmds.indexOf('M752') && !off.d.aborted,
      rl.filter(e => /^uv\./.test(e.k)));
   const w = waits.find(x => x.label === 'M752');
-  ok('the M752 step allows at least the ~130 s worst case (first-use boot + index search)', w && w.ms >= 130000, w);
+  ok('the M752 step allows at least the ~95 s worst case (first-use boot + index search, #80 included)', w && w.ms >= 95000, w);
   ok('the block completed', ev('seqRunning') === false && /UV<\/b> complete/.test(status()), status());
   ok('no verdict watch left armed', watch() === null, watch());
 }

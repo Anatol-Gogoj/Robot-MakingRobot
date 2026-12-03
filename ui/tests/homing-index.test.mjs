@@ -4,9 +4,10 @@
 // RMR_Touch.html's has none, so this check runs on the Controller alone.
 //
 // Until #187 the block sent M752 with a 40 s ok-timeout and accepted any 'ok'. M752's worst case
-// is about 130 s on today's firmware (a first-use boot() after a reset, then doIndexHome(); about
-// 95 s after #45, ADR-0026; the sums are in the comment above SPIN_INDEX_TIMEOUT_MS), so the first M752 after a reset, which includes every Web Serial
-// connect, could time out on a healthy machine and fail the run. And M752 answers 'ok' on
+// is about 80 s since #45 (a first-use boot() after a reset, which only brings up the link, then
+// doIndexHome()) and about 95 s once #80 adds its coast wait and re-zero; before #45 it was about
+// 130 s. The sums are in the comment above SPIN_INDEX_TIMEOUT_MS. So the first M752 after a reset,
+// which includes every Web Serial connect, could time out on a healthy machine and fail the run. And M752 answers 'ok' on
 // failure too (gotcha 25). The block now runs the M752 through the same step as the UV block
 // (#183): the 150 s bound, and a pass only on OK: INDEX_COMPLETE or, after #45, on
 // OK: FRAME_REFERENCED with a no-datum warning (#286).
@@ -50,16 +51,14 @@ const watch = () => ev("typeof uvIndexVerdict === 'undefined' ? undefined : uvIn
 const bound = () => ev("typeof SPIN_INDEX_TIMEOUT_MS === 'undefined' ? undefined : SPIN_INDEX_TIMEOUT_MS");
 
 const HOME = ['G28', 'M118 RMR:HOMED_ALL'];
-// The first M752 after a reset on today's firmware: boot() (M751_M752.cpp prints BOOTING), with its
-// index search and settle, then doIndexHome(). #45 removes the boot search (INDEX_REFERENCED below).
-const INDEX_FIRST = ['echo:SPIN STATE:BOOTING', 'echo:SPIN STATE:WAITING_ODRIVE', 'echo:SPIN DATA: Vbus=24.07V',
-  'echo:SPIN STATE:INDEX_SEARCH_BOOT', 'echo:SPIN STATE:INDEX_SEARCH_ACTIVE', 'echo:SPIN STATE:INDEX_SETTLE_BOOT',
-  'echo:SPIN DATA: BootSettleErr=0.30 deg', 'echo:SPIN DATA: InitialPos=0.38',
-  'echo:SPIN WARN: datum established at the index mark on boot -- re-run M751 if layer registration matters',
+// An M752 that boots the link and settles to a datum: boot() (M751_M752.cpp prints BOOTING) only
+// brings the link up since #45 (ADR-0026), then doIndexHome() searches and settles. With a datum
+// set, this is the first M752 after #132's motor-power-loss re-probe, which keeps the RAM datum.
+const INDEX_DATUM = ['echo:SPIN STATE:BOOTING', 'echo:SPIN STATE:WAITING_ODRIVE', 'echo:SPIN DATA: Vbus=24.07V',
   'echo:SPIN OK: READY', 'echo:SPIN STATE:HOMING', 'echo:SPIN STATE:INDEX_SEARCH_ACTIVE', 'echo:SPIN STATE:HOME_SETTLE',
   'echo:SPIN DATA: HomeSettleErr=0.22 deg', 'echo:SPIN OK: INDEX_COMPLETE'];
-// The first M752 after a reset once #45 is flashed (ADR-0026): boot() only brings the link up, and
-// with no datum the search references the frame and skips the settle.
+// The first M752 after a reset (ADR-0026): boot() only brings the link up, and with no datum the
+// search references the frame and skips the settle.
 const INDEX_REFERENCED = ['echo:SPIN STATE:BOOTING', 'echo:SPIN STATE:WAITING_ODRIVE', 'echo:SPIN DATA: Vbus=24.07V',
   'echo:SPIN OK: READY', 'echo:SPIN STATE:HOMING', 'echo:SPIN STATE:INDEX_SEARCH_ACTIVE',
   'echo:SPIN WARN: Frame referenced, no datum; settle skipped, run M751 to set the zero', 'echo:SPIN OK: FRAME_REFERENCED'];
@@ -70,7 +69,7 @@ const BOOT_FAILED = ['echo:SPIN STATE:BOOTING', 'echo:SPIN STATE:WAITING_ODRIVE'
 
 // Fake Marlin: answers each written command in order with 'ok'. An M752 first prints `m752`;
 // `holdS[cmd]` machine seconds delays that command's answer, and everything behind it.
-function marlin({ m752 = INDEX_FIRST, holdS = {} } = {}) {
+function marlin({ m752 = INDEX_DATUM, holdS = {} } = {}) {
   let answered = 0, stop = false;
   (async () => {
     while (!stop) {
@@ -102,13 +101,13 @@ async function runHoming(opts, start = () => ev('seqRunBlock')('homing')) {
 el('homeAll').checked = true;
 
 // == 1: option on, a slow but healthy M752 ==
-console.log('\n1  option on: a first M752 after a reset that takes 90 s (over the old 40 s) passes');
+console.log('\n1  option on: an M752 that boots the link and takes 90 s (over the old 40 s) passes');
 el('homeSpin').checked = true;
 {
   const cmds = await runHoming({ holdS: { M752: 90 } });
   ok('order: G28, M118 RMR:HOMED_ALL, M752', JSON.stringify(cmds) === JSON.stringify([...HOME, 'M752']), cmds);
   const w = waits.find(x => x.label === 'M752');
-  ok('the M752 step allows at least the ~130 s worst case', w && w.ms >= 130000, w);
+  ok('the M752 step allows at least the ~95 s worst case (boot + index search, #80 included)', w && w.ms >= 95000, w);
   ok('it is the shared bound, SPIN_INDEX_TIMEOUT_MS', w && bound() !== undefined && w.ms === bound(), [w, bound()]);
   ok('the block completed', ev('seqRunning') === false && /Homing<\/b> complete/.test(status()), status());
   const lid = log.find(l => /M752/.test(l.m) && /lid open/.test(l.m));
