@@ -119,11 +119,23 @@ def ReadHeadInputs(path=None):
 HeadIn = ReadHeadInputs()
 # The head interface's tags map onto these: MEAS, CAD and PHOTO stay; UNMEAS is ASSUMED here; DERIV stays.
 _HeadTagMap = {"MEAS": "MEAS", "CAD": "CAD", "PHOTO": "PHOTO", "UNMEAS": "ASSUMED", "DERIV": "DERIV"}
+# Head inputs measured since the head interface last tagged them: {name: (measured value, source)}. The value is still
+# read from tools/build_head_interface.py and must equal the measured one; the tag here is MEAS.
+HeadMeasured = {
+    "YZeroAtBack": (True, "owner, 2026-12-03, #295: seen from the front by the operator, X_MIN is at the left (+X runs "
+                          "right) and Y_MIN at the rear (+Y runs toward the front)"),
+}
 
 
 def H(name):
-    """A head interface input, recorded with its head tag (UNMEAS becomes ASSUMED)."""
+    """A head interface input, recorded with its head tag (UNMEAS becomes ASSUMED), or MEAS when HeadMeasured has it."""
     value, tag = HeadIn[name]
+    if name in HeadMeasured:
+        measured, source = HeadMeasured[name]
+        if value != measured:
+            raise ValueError("head input %s is %r in tools/build_head_interface.py, measured %r" % (name, value, measured))
+        return V("Head." + name, value, "MEAS",
+                 "%s; tools/build_head_interface.py G[%r] (%s there)" % (source, name, tag))
     return V("Head." + name, value, _HeadTagMap.get(tag, "ASSUMED"),
              "tools/build_head_interface.py G[%r] (%s there)" % (name, tag))
 
@@ -144,7 +156,7 @@ Head = dict(
     BlockTopAboveTip=H("BlockTopAboveTip"),  # 507, PHOTO: tip to the C motor's top
     CapBelowTip=H("CapBelowTip"),
     ShelfU=H("ShelfU"), ShelfV=H("ShelfV"), CapReach=H("CapReach"),
-    YZeroAtBack=H("YZeroAtBack"),         # True, ASSUMED
+    YZeroAtBack=H("YZeroAtBack"),         # True, MEAS (owner, 2026-12-03, #295)
     USign=H("USign"),                     # +1: the B post toward machine +Y from the syringe axis, ASSUMED
     AR=H("AR"),                           # 65: Gripper-A above its pad, placeholder radius, ASSUMED
 )
@@ -165,7 +177,7 @@ ReachFront, ReachBack = Sto.Machine["ReachFront"], Sto.Machine["ReachBack"]     
 
 
 def MachineYToFrameY(y):
-    """This frame's Y of a machine Y, with the head interface's YZeroAtBack (ASSUMED)."""
+    """This frame's Y of a machine Y, with the head interface's YZeroAtBack (True, measured: Y_MIN at the rear)."""
     return ReachBack - y if Head["YZeroAtBack"] else y + ReachFront
 
 
@@ -597,11 +609,11 @@ OwedMeasurements = [
      "from the lower members' underside (h 0); from the bench, every head height here is 12.95 high (conservative for "
      "the roof)"),
     ("chuck place and height", "Head.ChuckX, Head.ChuckY, Head.ChuckTop", "the head interface's owed values"),
-    ("B post side", "Head.USign, Head.YZeroAtBack", "which side of the barrel the B post stands on, seen from the "
+    ("B post side", "Head.USign", "which side of the barrel the B post stands on, seen from the "
      "front; the syringe swap from the front holds only with the post behind the barrel"),
     ("spin coater lid", "LidModel", "lid diameter, the #236 UV sensor arm, what stands on it, from #302"),
-    ("lid hinge side", "LidHingeSide", "confirm the hinge is at the rear, and its machine Y sign (the owner believes "
-     "machine -Y; it follows YZeroAtBack)"),
+    ("lid hinge side", "LidHingeSide", "confirm the hinge is at the rear (the rear is machine -Y, measured: "
+     "YZeroAtBack)"),
     ("lid open angle", "LidOpenDeg", "the lid's geometric angle at its stop, and its angle per servo degree (the "
      "horn-to-lid linkage), from #302"),
     ("argon valve", "ValveZone, ValveGland", "body size and port threads; the regulator outlet's tube size"),
@@ -629,8 +641,8 @@ LidModel = V("LidModel", dict(Thick=20.0, AboveRimExtra=60.0, ServoDeg=(30.0, 13
 LidOpenDeg = V("LidOpenDeg", 135.0, "ASSUMED", "the lid's geometric open angle at its stop: taken equal to the 135 "
                "servo degrees until the horn-to-lid linkage is measured (#302)")
 LidHingeSide = V("LidHingeSide", "rear", "ASSUMED", "owner, 2026-12-02: the hinge is at the RMR's rear, away from the "
-                 "operator (the rear skin and chase side); the owner thinks that is machine -Y but is not certain, so "
-                 "its machine sign follows Head.YZeroAtBack", basis=("Head.YZeroAtBack",))
+                 "operator (the rear skin and chase side), which is machine -Y (Head.YZeroAtBack, measured "
+                 "2026-12-03)", basis=("Head.YZeroAtBack",))
 # Open item (spin coater lead): argon is 1.38 times as dense as air and pools low if the fan stops. The fan-fail
 # signal (filt low, #333) closes the argon valve or at least annunciates: software only, category 2 at most. The firmware
 # drops the valve relay on boot and on kill() (M112) always, and on a motor-power loss only when the contactor's aux
