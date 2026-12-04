@@ -49,7 +49,7 @@ A failed check reads **FAIL** when all its inputs are MEAS, CAD, INTERFACE or DE
 | Head swept volume, syringe block, chuck and bowl, B chain | gantry head and dispense lead | `tools/build_head_interface.py` (`EnvB()`, `Obstacles()`) |
 | Storage keep-ins, payload zones, the P-ULM hand path, the strip | storage lead | `tools/stowage_interface.py` (`KeepIns`, `PayloadZones`, `AccessPaths`) |
 | Control box, its entries, PSU vent, mains span, lift-out | control box lead | `tools/draw_wiring.py` through the module |
-| Lid and UV arm swing, argon line and valve, extraction port use | spin coater lead | `LidModel`, `LidOpenDeg`, `LidHingeSide`, `ValveZone` here (ASSUMED until #302) |
+| Lid and UV arm swing, argon line and valve, extraction port use | spin coater lead | `LidModel`, `LidOpenDeg`, `ValveZone` here (ASSUMED until #302); `LidD`, `LidPlateGap`, `LidHingeSide`, `LidNormalOpenDeg`, `SpinModule` (MEAS, owner 2026-12-04) |
 | Sensor probes, their cables and tubes | sensors lead | issue #333; envelopes in section 11 (PROVISIONAL) |
 
 ## 5. Envelope
