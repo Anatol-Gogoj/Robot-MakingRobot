@@ -405,9 +405,9 @@ def LidSwing(Hd):
     rim = G["ChuckTop"] + G["RimAboveChuck"]
     bot = G["ChuckTop"]                    # the #236 UV arm reaches down into the bowl
     r0 = G["RimR"] + L["Thick"]
-    over, high, low = LidReach(2 * G["RimR"], L["Thick"] + L["AboveRimExtra"], E.LidOpenDeg)
+    over, high, low = LidReach(E.LidD, L["Thick"] + L["AboveRimExtra"], E.LidOpenDeg)
     assert E.LidHingeSide == "rear", E.LidHingeSide
-    hinge = cy + G["RimR"]
+    hinge = cy + E.LidD / 2.0           # the hinge runs along the lid's rear edge (owner, 2026-12-04)
     yFull = hinge + over
     yCap = E.Frame["InnerY"][1]
     y1 = max(cy + r0, min(yFull, yCap))
@@ -712,9 +712,13 @@ def AccessChecks(rep, solids, hand, boxes, Hd, obs, sto):
                  "the box's panel during the 38 mm lift)" % name)
     mc = [p for p in E.PassThroughs if p["Name"] == "P-MAINS"][0]
     rep.Info("door cable: %s" % E.DoorCable)
-    rep.Info("spin coater service: the module (two stacked bays, the ODrive in the lower one, held by a magnetic catch) "
-             "lifts out whole, straight up, then out through a hand zone or F-SYR; its size and lift height are owed "
-             "(#302, spin coater lead 2026-12-03)")
+    rep.Info("spin coater service: the module (two stacked bays, the ODrive in the lower one, held by a magnetic catch; "
+             "%.1f across, %.1f tall from its base up to the basin, MEAS) lifts out whole, straight up, then out through "
+             "a hand zone or F-SYR (FL opens X %.1f..%.1f); its lift height is owed (#302)"
+             % (E.SpinModule["D"], E.SpinModule["H"], E.PanelZones["Front"][0][2][0], E.PanelZones["Front"][0][2][1]))
+    rep.Check(E.PanelZones["Front"][0][2][1] - E.PanelZones["Front"][0][2][0] >= E.SpinModule["D"],
+              "the spin coater module (%.1f across) fits through hand panel FL's opening (%.1f wide)"
+              % (E.SpinModule["D"], E.PanelZones["Front"][0][2][1] - E.PanelZones["Front"][0][2][0]))
     rep.Info("P-MAINS opens %.0f x %.0f to the room for the IEC cord and Q0; where Q0 sits in it is not known "
              "(draw_wiring MainsCuts is None), and a whole hand (%.0f square) does not fit"
              % (mc["X"][1] - mc["X"][0], mc["H"][1] - mc["H"][0], Sto.HandSection))
