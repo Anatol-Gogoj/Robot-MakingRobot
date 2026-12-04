@@ -390,9 +390,10 @@ def HandPath():
 
 def LidSwing(Hd):
     """(solid, [(label, bounds, deps)], info): the basin and #236 UV arm (the basin's envelope, chuck top to the rim) and
-    the lid's swept slab. The lid swings flat about a vertical pivot (LidPivotSide, rear): a horizontal slab of the lid's
-    thickness from the rim plus a running clearance, its centre on an arc of the arm about the pivot from the cure
-    position over 90 deg to the park side (LidParkSide, +X: the storage side), plus the over-swing past each end."""
+    the lid's swept slab. The lid swings flat about its measured vertical pivot (LidPivotSide, rear): a horizontal slab
+    of the lid's plates from its measured bottom, its centre on an arc of the measured arm about the pivot from the cure
+    position (the arm pointing at the head interface's chuck) to the open bump stop on the park side, plus the
+    over-swing past the cure end."""
     G = Hd["G"]
     cx, cy = G["ChuckX"], E.Head["ChuckFrameY"]
     rb = max(E.BasinD, E.SpinModule["D"]) / 2.0
@@ -403,10 +404,11 @@ def LidSwing(Hd):
     px, py, arm = E.LidPivot["X"], E.LidPivot["Y"], E.LidPivot["Arm"]
     r = E.LidD / 2.0
     h0, h1 = E.LidSlabH
-    # angle t of the arm from the cure position (the arm pointing from the pivot to the chuck, -Y here); t > 0 turns it
-    # toward +X (direction sin t, -cos t)
-    swing, over = E.LidNormalOpenDeg, E.LidOverSwingDeg
-    lo, hi = {"+X": (-over, swing + over), "-X": (-swing - over, over)}.get(E.LidParkSide, (-swing - over, swing + over))
+    # angle t of the arm in plan from the -Y direction (pivot toward the front), t > 0 toward +X (direction sin t,
+    # -cos t): from the cure position (the arm pointing at the chuck) to the open bump stop, which lies on the park side,
+    # plus the over-swing past the cure end (the open end has the stop)
+    cure, stop, over = E.LidCureDeg, E.LidStopDeg, E.LidOverSwingDeg
+    lo, hi = (cure - over, stop) if stop > cure else (stop, cure + over)
     half = (hi - lo) / 2.0
     base = V(px, py, h0)
     ring = Part.makeCylinder(arm + r, h1 - h0, base, V(0, 0, 1), hi - lo)
@@ -420,7 +422,7 @@ def LidSwing(Hd):
     slab = ring.fuse(ends[0]).fuse(ends[1]).removeSplitter()
     sb = Bb(slab)
     parts = [("spin coater basin and UV arm", (cx - rb, cx + rb, cy - rb, cy + rb, bot, rim), LidBowlDeps),
-             ("spin coater lid swept slab (pivot X %.1f Y %.1f, arm %.1f, %+.0f..%+.0f deg toward %s)"
+             ("spin coater lid swept slab (pivot X %.1f Y %.1f, arm %.1f, %+.1f..%+.1f deg, parking toward %s)"
               % (px, py, arm, lo, hi, E.LidParkSide), sb, LidDeps)]
     info = dict(Bowl=bowl, Slab=slab, Half=half, Lo=lo, Hi=hi, R=r, Rb=rb)
     return bowl.fuse(slab).removeSplitter(), parts, info
@@ -444,8 +446,8 @@ FramePlace = ["ZToLeftOuter", "ZToRightOuter", "XZeroShift"]
 StripPlace = ["StripLeftX"]
 Place = FramePlace
 LidBowlDeps = ["BasinD", "BasinRimH", "Head.ChuckX", "Head.ChuckY", "Head.ChuckTop", "Head.YZeroAtBack"] + Place
-LidDeps = ["LidModel", "LidOverSwingDeg", "LidPivot", "BasinRimH", "LidRunClear", "Head.ChuckX", "Head.ChuckY",
-           "Head.YZeroAtBack"] + Place
+LidDeps = ["LidModel", "LidOverSwingDeg", "LidPivot", "LidStowed", "LidBottomH", "LidBehindRear", "Head.ChuckX",
+           "Head.ChuckY", "Head.YZeroAtBack"] + Place
 
 
 def ObsDeps(name):
@@ -633,11 +635,20 @@ def TallChecks(rep, swept, obs, sto, lid, steppers):
                                             E.Frame["OuterY"][1] - m, gy), ["YStepperZone"])
     li = lid[2]
     slab = li["Slab"]
-    rep.Info("spin coater lid: %.1f across, %.0f thick (plates %.2f), swept flat at h %.1f..%.1f about a vertical pivot "
-             "at X %.1f, Y %.2f (ASSUMED, and physically wrong: the parked lid's centre lands on the back wall line), arm "
-             "%.1f, %.0f deg from cure to park toward %s (MEAS) plus %.0f past each end: plan %s"
-             % (E.LidD, E.LidModel["Thick"], E.LidStackT, E.LidSlabH[0], E.LidSlabH[1], E.LidPivot["X"],
-                E.LidPivot["Y"], E.LidPivot["Arm"], E.LidNormalOpenDeg, E.LidParkSide, E.LidOverSwingDeg, Fmt(Bb(slab))))
+    rep.Info("spin coater lid: %.1f across, %.2f thick (its plates; the parked lid passes under the back center "
+             "member), swept flat at h %.2f..%.2f about its measured vertical pivot at X %.1f, Y %.2f, arm %.1f: from "
+             "%.0f deg past cure (the arm at %.1f deg, pointing at the head interface's chuck) to the open bump stop "
+             "(%.1f deg), parking toward %s at %.1f deg; the swing from cure to the stowed centre is %.1f deg (the owner: "
+             "'just about 90'). Plan %s"
+             % (E.LidD, E.LidModel["Thick"], E.LidSlabH[0], E.LidSlabH[1], E.LidPivot["X"], E.LidPivot["Y"],
+                E.LidPivot["Arm"], E.LidOverSwingDeg, E.LidCureDeg, E.LidStopDeg, E.LidParkSide, E.LidStowDeg,
+                E.LidSwingDeg, Fmt(Bb(slab))))
+    rep.Info("cross-checks: the stowed lid's max X by its centre + LidD / 2 is %.2f against the measured %.1f; at the stop "
+             "the slab reaches Y %.2f, %.1f behind the rear exterior face (measured about %.1f); the lid's top (h %.2f) "
+             "passes %.2f under the back center member (h %.0f): parts above the top plate must stay in that (owed)"
+             % (E.LidStowed["X"] + li["R"], E.LidStowed["XMax"], Bb(slab)[3], Bb(slab)[3] - E.Frame["OuterY"][1],
+                E.LidBehindRear, E.LidSlabH[1], E.MemberBands["back"]["center"][0] - E.LidSlabH[1],
+                E.MemberBands["back"]["center"][0]))
     mem = ["%s (%.0f mm3)" % (n, Meets(slab, s_)) for n, s_ in FrameMembers() if Meets(slab, s_)]
     rep.Check(not mem, "the lid's swept slab meets no gantry member (%s)" % (", ".join(mem) or "none"), LidDeps)
     # the library against the lid at both strip positions: today's StripLeftX and the strip at the right members
@@ -661,11 +672,14 @@ def TallChecks(rep, swept, obs, sto, lid, steppers):
         nearTxt = "the library's nearest part in the band at X %.1f, %.1f in plan from the lid's +X edge over the chuck" % (
             near if near is not None else float("nan"), (near - edge) if near is not None else float("nan"))
         if E.LidParkSide == "+X":
-            # parked on the storage side the swing crosses the library whatever the pivot: a design conflict (#365)
+            # parked on the storage side the swing crosses the library: a design conflict (#365)
+            sb = Bb(slab)
             rep.Conflict(not hits, head + ". The lid parks toward +X, the storage side (owner, 2026-12-04), so its swing "
                          "crosses the library at lid height; the library's pads, payload and spine reach h 350. The "
-                         "extent of the overlap is ASSUMED (it rests on the assumed pivot and arm), the conflict is not. "
-                         "Parked toward -X instead, the lid over the chuck would have its +X edge at X %.1f (%.1f with "
+                         "swept slab is measured: X %.1f..%.1f, Y %.1f..%.1f (%.1f behind the rear exterior face to %.1f in "
+                         "from it), h %.1f..%.1f. Parked toward -X instead,"
+                         % (sb[0], sb[1], sb[2], sb[3], sb[3] - E.Frame["OuterY"][1], E.Frame["OuterY"][1] - sb[2],
+                            sb[4], sb[5]) + " the lid over the chuck would have its +X edge at X %.1f (%.1f with "
                          "the measured syringe X %.1f), %s, and would clear with no over-swing toward +X"
                          % (edge, E.SyringeAxisX + li["R"], E.SyringeAxisX, nearTxt), E.LidLibraryIssue)
         else:
@@ -1179,6 +1193,28 @@ def Main():
     TallChecks(rep, swept, obs, sto, lid, steppers)
     v = Meets(lid[2]["Slab"], boxes[0][0])
     rep.Check(not v, "the lid's swept slab stays clear of the control box (%.0f mm3 shared)" % v, LidDeps + StripPlace)
+    # the lid at its open stop sweeps behind the back members, under the back center member and past the FFU opening
+    slab = lid[2]["Slab"]
+    d = slab.distToShape(solids["ChaseBaffle_Rear"])[0]
+    rep.Check(d >= E.HeadSkinClear - 1e-6, "the rear baffle (h %.2f..%.0f, at the top of the back center member's band) "
+              "stands %.1f from the lid's swept slab (>= %.0f); a baffle at h 342 would leave %.1f"
+              % (E.RearBaffleH[0], E.RearBaffleH[1], d, E.HeadSkinClear, 342.0 - E.LidSlabH[1]), LidDeps)
+    for n in [k for k in solids if k.startswith(("Skin_RL", "Skin_RR"))]:
+        d = slab.distToShape(solids[n])[0]
+        rep.Check(d >= E.HeadSkinClear - 1e-6, "%s (rear skin on %.1f spacers) stands %.1f from the lid's swept slab "
+                  "(>= %.0f, HeadSkinClear)" % (n, E.RearSpacer, d, E.HeadSkinClear), LidDeps)
+    i = E.Inlet
+    sbb = Bb(slab)
+    behind = slab.common(Box3(-1e4, 1e4, E.Frame["OuterY"][1], 1e4, -1e4, 1e4))    # the part behind the back members
+    bbb = Bb(behind) if behind.Volume > 1e-3 else sbb
+    ox = (max(i["X"][0], bbb[0]), min(i["X"][1], bbb[1]))
+    oh = (max(i["H"][0], sbb[4]), min(i["H"][1], sbb[5]))
+    rep.Info("FFU opening (rear, X %.0f..%.0f, h %.0f..%.0f) against the lid's swept slab: overlap in plan X %.1f..%.1f "
+             "by the part of the lid behind the back members, and in height h %.2f..%.0f (%.2f); the lid passes it %.1f in front of the skin, so the opening's edge keeps "
+             "HeadSkinClear (checked above with the skin), and a lid parked in front of the opening's top %.1f mm blocks a "
+             "negligible share of the 300 x 240 opening's air"
+             % (i["X"][0], i["X"][1], i["H"][0], i["H"][1], ox[0], ox[1], oh[0], oh[1], max(0.0, oh[1] - oh[0]),
+                E.Skin["Rear"][0] - sbb[3], max(0.0, oh[1] - oh[0])))
     AccessChecks(rep, solids, hand, boxes, Hd, obs, sto)
     ChaseChecks(rep)
     PassChecks(rep)

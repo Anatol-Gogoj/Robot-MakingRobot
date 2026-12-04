@@ -1,7 +1,7 @@
 Enclosure interface (issue 332) v20261203-A: checks
-Result: 0 check(s) failed, 23 owed, 2 conflict(s), 0 warning(s)
-  CONFLICT (#365): with today's StripLeftX 350.0 the lid's swept slab (h 281.2..341.2) meets no storage keep-in or payload zone (Storage_LibraryTower (170446 mm3), Storage_Library...
-  CONFLICT (#365): with the strip at the right members, X 256.0 the lid's swept slab (h 281.2..341.2) meets no storage keep-in or payload zone (Storage_LibraryTower (922318 mm3), ...
+Result: 0 check(s) failed, 21 owed, 2 conflict(s), 0 warning(s)
+  CONFLICT (#365): with today's StripLeftX 350.0 the lid's swept slab (h 295.2..338.1) meets no storage keep-in or payload zone (Storage_LibraryTower (190789 mm3), Storage_Library...
+  CONFLICT (#365): with the strip at the right members, X 256.0 the lid's swept slab (h 295.2..338.1) meets no storage keep-in or payload zone (Storage_LibraryTower (811696 mm3), ...
 Frame: X = machine X, Y from the front lower member's inner face toward the back, h above the table (the members' and the box's undersides); the bench top is FootH below h 0 (0: no feet)
 Tags: MEAS measured, CAD from another generator, PHOTO photo estimate, ASSUMED not measured, PROVISIONAL agreed with a lead, INTERFACE chosen here, DERIV derived. A failed check reads OWED when it rests on an ASSUMED, PHOTO or PROVISIONAL value, FAIL otherwise
 
@@ -61,7 +61,8 @@ Inputs
   SkinT                      3.175                        INTERFACE   1/8 in cast acrylic (3.18 nominal, up to 3.56: McMaster 8560K259)
   GasketT                    3.000                        ASSUMED     closed-cell foam gasket tape between a panel and a member face or spacer, compressed; the part is not chosen
   ChaseClear                 50.000                       PROVISIONAL control box lead, 2026-12-02: clear depth from the box's back panel to the rear skin for UB and LB and their inline connectors (grommet flange 2 + 6 x OD bend at 6 mm OD + cable); used for the right too
-  RearSpacer                 35                           INTERFACE>ASSUMED DERIV: box back face 463.35 + chase 50 - back members' outer face 478.79 = 34.56, rounded up to a whole mm: the rear skin's spacers (standoffs from the back members' outer faces)
+  LidBehindRear              50.800                       MEAS        owner, 2026-12-04 (via the coordinator): at its open bump stop the lid reaches about 2 in behind the rear exterior extrusion face ('about')
+  RearSpacer                 60.800                       DERIV       max(box back face 463.35 + chase 50 - back members' outer face 478.79 = 34.56 rounded up to 35, LidBehindRear 50.8 + HeadSkinClear 10 = 60.8) = 60.8: the rear skin's spacers (standoffs from the back members' outer faces); the lid at its open stop sets it (enclosure lead, 2026-12-04; it was 35)
   BottomSeal                 foam or brush strip under ea INTERFACE   the panels run down to the bench at h -FootH (0: no feet, so no gap under the members or the box and no internal pocket under the box)
   SideSpacerBand             (0.0, 20.0)                  INTERFACE   the side skins' spacers stand on the lower side members only (h 0..20), and the skins on the corner posts: at the top members' height the Y end plates and steppers sweep through the side chases (review finding, #348)
   LaserBed                   (457.2, 812.8)               MEAS        owner: the laser bed is 18 x 32 in
@@ -77,7 +78,7 @@ Inputs
   TentTopH                   1130.400                     DERIV       SyringeTowerTop + TentTopClear = 1080.4 + 50 = 1130.4: the roof ring's top (was 1000, ASSUMED over the photo value 928); the overhead shelf above the syringe tower must clear it (owner: farther than it looks)
   PostSection                2020, 6 mm slot              INTERFACE   the gantry's own extrusion and corner bracket kit
   ChaseCapT                  3.175                        INTERFACE   1/8 in acrylic strip, as the skin
-  RearBaffleH                (342.0, 362.0)               CAD         the back center member's h band (draw_wiring)
+  RearBaffleH                (358.825, 362.0)             INTERFACE   a 1/8 in strip at the top of the back center member's h band (342..362, draw_wiring), its underside at h 358.8: the spin coater lid swings under the member behind the rear face at its open stop, and a baffle at h 342 would leave it 3.8 (enclosure lead, 2026-12-04)
   OverheadShelfH             None                         ASSUMED     the shelf over the syringe tower: height above h 0 not measured
   TallGuidedClear            0.000                        INTERFACE   fixed frame parts and the rails and carriages guided on the top members may reach the tent's faces but not pass them; free-moving parts keep TentWallClear. The Y end plates and steppers stand outside the frame and are checked on their own (YStepperZone)
   ParkPosition               None                         ASSUMED     where the gantry parks (X, Y, Z) for the P-ULM lift-out hand path, a box lift-out and a syringe swap. The storage interface's rule covers the head only: 'While the connectors in P-ULM are unplugged, the head is parked outside y < 382.6 above z 352' (tools/stowage_interface.py). The X beam, rails and carriages (h 420..500) also need a Y clear of the P-ULM hand path and of the prep towers' plan: not set, owed jointly with the head lead
@@ -98,7 +99,7 @@ Inputs
   Outlet                     {'Face': 'Roof', 'X': (255.0 INTERFACE   75 x 134 mm grille (100.5 cm2) in the roof left of the storage flap F-STO (moved out of it when F-STO grew over the box, control box lead, 2026-12-02), 20 clear of the flap and a hand's width right of the syringe tower; sized by the stack effect and by the FFU's flow margin: at 100 cm2 every opening keeps 0.2 m/s out down to about 27 CFM from the FFU (a third under nominal, a loading filter), at about 1 Pa
   RoomK                      293.000                      ASSUMED     room air temperature, K (20 C), for the stack effect
   FlapFilmPa                 0.341                        DERIV       a 0.025 mm PET flap lying on a level grille opens only above m g / A = 1390 x 25e-6 x 9.81 = 0.34 Pa
-  Leaks                      {'BottomSeal': (17.6, 0.0),  ASSUMED     bottom seal 0.5 mm over the skin's perimeter (3.51 m) at the bench; 3 split seals 5 each and 3 bulkheads and glands 1 each, about h 120; gasketed panel seams 5; the film's seal 1 mm over its bottom edge (3.41 m) at h 420; zips 10
+  Leaks                      {'BottomSeal': (17.8, 0.0),  ASSUMED     bottom seal 0.5 mm over the skin's perimeter (3.57 m) at the bench; 3 split seals 5 each and 3 bulkheads and glands 1 each, about h 120; gasketed panel seams 5; the film's seal 1 mm over its bottom edge (3.41 m) at h 420; zips 10
   Entries                    UF front u 110.0 h 184.29, L CAD         tools/draw_wiring.py
   CollarWall                 1.200                        INTERFACE   collar sleeve wall (printed or thin sheet); where the sleeve crosses a lower member, it has no bottom wall: the member's top face, with a foam strip filling the gap to the opening (1.59 today, up to GasketT), closes it, so no wall can cut into the member
   MainsCollar                u 183.9..322.9, h 21.59..87. CAD         tools/draw_wiring.py: MainsSpan and the lower back window; control box lead's recommendation, 2026-12-02
@@ -124,16 +125,21 @@ Inputs
   LidTopPlateT               3.175                        ASSUMED     the lid's top plate, taken as 1/8 in acrylic; not measured
   LidStackT                  42.862                       DERIV>ASSUMED LidPlateGap 38.1 + LidLedPlateT 1.5875 + LidTopPlateT 3.175 = 42.8625: the plates alone
   LidD                       241.300                      MEAS        owner, 2026-12-04: the lid is 9.5 in across
-  LidModel                   {'Thick': 60.0, 'ServoDeg':  ASSUMED     lid thickness 60 (spin coater lead, 2026-12-04: LidStackT 42.86 plus what stands on it; it was 42.86, and 60 from the preprint's fig. 2 before that), the servo's full range (M280 P1 has no clamp) and the #236 UV arm's overtravel; to be replaced from #302
-  LidNormalOpenDeg           90.000                       MEAS        owner, 2026-12-04: about 90 deg in plan between park (servo 30) and cure (servo 115), about the lid's vertical pivot axis
-  LidOverSwingDeg            32.000                       ASSUMED     reserved past each end of the 90 deg: a typed S0 or S above 115 at about 1.06 lid deg per servo deg (spin coater lead, 2026-12-04), unless stops exist
+  LidModel                   {'Thick': 42.86249999999999, ASSUMED     lid thickness = LidStackT 42.86, the plates alone, since the parked lid passes under the back center member (enclosure lead, 2026-12-04; it was 60, the plates plus what stands on them); the servo's full range (M280 P1 has no clamp) and the #236 UV arm's overtravel; to be replaced from #302
+  LidNormalOpenDeg           90.000                       MEAS        owner, 2026-12-04: 'just about 90' deg in plan between park (servo 30) and cure (servo 115), about the lid's vertical pivot axis; LidSwingDeg is the swing derived from the measured pivot and stowed centre
+  LidOverSwingDeg            32.000                       ASSUMED     reserved past the cure end only (the open end has a bump stop, MEAS): a typed S above 115 at about 1.06 lid deg per servo deg (spin coater lead, 2026-12-04), unless a stop exists there
   LidPivotSide               rear                         MEAS        owner, 2026-12-04: the lid swings about a vertical axis on a rear vertical member, at the RMR's rear, which is machine -Y (Head.YZeroAtBack, measured 2026-12-03)
   BasinD                     261.900                      PROVISIONAL spin coater lead, 2026-12-04: the basin's envelope diameter
   BasinRimH                  276.200                      ASSUMED     spin coater lead, 2026-12-04: the basin's rim at h 276.2 = the module's 176.2 to the basin (MEAS, SpinModule) + the basin's height, taking the basin on the module and the module on the table
-  LidRunClear                5.000                        ASSUMED     running clearance between the basin's rim and the lid's underside
-  LidSlabH                   h 281.2..341.2               DERIV>ASSUMED BasinRimH + LidRunClear, plus LidModel Thick
-  LidPivot                   X 111.0, Y 458.79, arm 188.1 ASSUMED     the lid's pivot, taken at the chuck's X on the back members' inner face behind the chuck, the arm (pivot to lid centre) that distance. Physically wrong: with it the parked lid's centre lands on the back wall line and half the lid sits inside the back wall. The storage lead has asked the owner for the parked lid's +X reach, its front and rear extent from the back wall and its bottom and top heights, which replace it; the pivot's X and Y, the arm and the stops are owed
-  LidParkSide                +X                           MEAS        owner, 2026-12-04 (via the storage lead): the lid parks toward +X, the storage side
+  LidPivot                   X 127.0, Y 446.99            MEAS>PROVISIONAL owner, 2026-12-04: the lid's vertical pivot axis at X 127.0 (9 in from the left outer face) and 31.8 in from the rear exterior face
+  LidStowed                  centre X 298.4, Y 389.89; ma MEAS>PROVISIONAL owner, 2026-12-04: the stowed lid's centre at X 298.4 and 88.9 in from the rear exterior face; its max X 419.9, which agrees with the centre + LidD / 2 = 419.05
+  LidArm                     180.661                      DERIV>PROVISIONAL pivot to the stowed lid's centre: hypot(171.4, 57.1) = 180.7
+  LidSwingDeg                76.761                       DERIV>ASSUMED the swing from cure (the arm pointing at the head interface's chuck, X 111, Y 270.7) to the stowed centre: about 76.8 deg; 75.6 with the chuck under the measured syringe X 114.3; the owner says 'just about 90'. The open bump stop is at 77.8 deg, where the lid reaches LidBehindRear
+  ChuckTopOwner              234.950                      MEAS        owner, 2026-12-04: the chuck top about h 235 (9 1/4 in); used here only for the lid's bottom (the head interface's ChuckTop, 140, changes in #349)
+  LidAboveChuck              60.300                       MEAS        owner, 2026-12-04: the lid's bottom 60.3 above the chuck top
+  LidBottomH                 295.250                      DERIV       ChuckTopOwner 234.95 + LidAboveChuck 60.3 = 295.25: the lid's bottom (it replaces BasinRimH + a running clearance)
+  LidSlabH                   h 295.2..338.1               DERIV>ASSUMED LidBottomH, plus LidModel Thick (LidStackT)
+  LidParkSide                +X                           MEAS        owner, 2026-12-04 (via the storage lead): the lid parks toward +X, the storage side; it follows the measured stowed centre against the pivot
   SpinModule                 {'D': 203.2, 'H': 176.212499 MEAS        owner, 2026-12-04: the spin coater module is 8 in across and 6 15/16 in tall from its base up to the basin (the newest basin is 11-01_Catch_basin_242mm_v01)
   StaleStorageKeepIns        {'CameraKeepIn': "stale stor INTERFACE   enclosure lead, 2026-12-02
   TentFilm                   clear anti-static PVC, about ASSUMED     its UV transmission is owed before buying (issue #332)
@@ -206,8 +212,7 @@ Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front
   PASS  Payload_T1 below h 420 inside the skin's inner faces (X 622.2..767.8, Y 210.9..356.5, h 302.6..308.0)
   PASS  Payload_T2 below h 420 inside the skin's inner faces (X 622.2..767.8, Y 30.9..176.5, h 302.6..308.0)
   PASS  spin coater basin and UV arm below h 420 inside the skin's inner faces (X -19.9..241.9, Y 139.7..401.6, h 140.0..276.2)
-  OWED  spin coater lid swept slab (pivot X 111.0 Y 458.8, arm 188.1, -32..+122 deg toward +X) below h 420 inside the skin's inner faces (X -109.3..419.7, Y 150.0..679.1, h 281.2..341.2)
-        rests on LidModel (ASSUMED), LidOverSwingDeg (ASSUMED), LidPivot (ASSUMED), BasinRimH (ASSUMED), LidRunClear (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED)
+  PASS  spin coater lid swept slab (pivot X 127.0 Y 447.0, arm 180.7, -37.2..+77.8 deg, parking toward +X) below h 420 inside the skin's inner faces (X -102.8..424.3, Y 145.7..529.6, h 295.2..338.1)
   PASS  syringe tower at B0, measured top h 1080.4 (SyringeTowerTop) below h 420 inside the skin's inner faces (X 68.5..153.5, Y 92.7..319.2, h 110.8..420.0)
   PASS  syringe tower at B0, measured top h 1080.4 (SyringeTowerTop) above h 420 inside the tent by 25 and 50 under its roof (X 68.5..153.5, Y 92.7..319.2, h 420.0..1080.4; roof margin 50.0)
   PASS  Y stepper left (overhang 76.2 MEAS, Y and h ASSUMED) below h 420 inside the skin's inner faces (X -177.8..-101.6, Y 0.0..458.8, h 360.0..420.0)
@@ -229,14 +234,20 @@ Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front
   PASS  Y stepper right's motor face (X 893.8..970.0) stands 10.0 in X from the outboard corner posts' inner faces (>= 10, HeadSkinClear, whatever the plate's Y extent)
   OWED  Y stepper right (Y 0.0..458.8) also stays 10 or more in Y from the outboard corner posts (Y to 0.0 and from 458.8): 0.0
         rests on YStepperZone (ASSUMED)
-  info  spin coater lid: 241.3 across, 60 thick (plates 42.86), swept flat at h 281.2..341.2 about a vertical pivot at X 111.0, Y 458.79 (ASSUMED, and physically wrong: the parked lid's centre lands on the back wall line), arm 188.1, 90 deg from cure to park toward +X (MEAS) plus 32 past each end: plan X -109.3..419.7, Y 150.0..679.1, h 281.2..341.2
+  info  spin coater lid: 241.3 across, 42.86 thick (its plates; the parked lid passes under the back center member), swept flat at h 295.25..338.11 about its measured vertical pivot at X 127.0, Y 446.99, arm 180.7: from 32 deg past cure (the arm at -5.2 deg, pointing at the head interface's chuck) to the open bump stop (77.8 deg), parking toward +X at 71.6 deg; the swing from cure to the stowed centre is 76.8 deg (the owner: 'just about 90'). Plan X -102.8..424.3, Y 145.7..529.6, h 295.2..338.1
+  info  cross-checks: the stowed lid's max X by its centre + LidD / 2 is 419.05 against the measured 419.9; at the stop the slab reaches Y 529.59, 50.8 behind the rear exterior face (measured about 50.8); the lid's top (h 338.11) passes 3.89 under the back center member (h 342): parts above the top plate must stay in that (owed)
   PASS  the lid's swept slab meets no gantry member (none)
-  CONFLICT  with today's StripLeftX 350.0 the lid's swept slab (h 281.2..341.2) meets no storage keep-in or payload zone (Storage_LibraryTower (170446 mm3), Storage_LibraryPadRise (12829 mm3), Payload_B (196476 mm3)). The lid parks toward +X, the storage side (owner, 2026-12-04), so its swing crosses the library at lid height; the library's pads, payload and spine reach h 350. The extent of the overlap is ASSUMED (it rests on the assumed pivot and arm), the conflict is not. Parked toward -X instead, the lid over the chuck would have its +X edge at X 231.6 (234.9 with the measured syringe X 114.3), the library's nearest part in the band at X 344.7, 113.1 in plan from the lid's +X edge over the chuck, and would clear with no over-swing toward +X
+  CONFLICT  with today's StripLeftX 350.0 the lid's swept slab (h 295.2..338.1) meets no storage keep-in or payload zone (Storage_LibraryTower (190789 mm3), Storage_LibraryPadRise (5084 mm3), Payload_B (206625 mm3)). The lid parks toward +X, the storage side (owner, 2026-12-04), so its swing crosses the library at lid height; the library's pads, payload and spine reach h 350. The swept slab is measured: X -102.8..424.3, Y 145.7..529.6 (50.8 behind the rear exterior face to 333.1 in from it), h 295.2..338.1. Parked toward -X instead, the lid over the chuck would have its +X edge at X 231.6 (234.9 with the measured syringe X 114.3), the library's nearest part in the band at X 344.7, 113.1 in plan from the lid's +X edge over the chuck, and would clear with no over-swing toward +X
         open design conflict, #365
-  CONFLICT  with the strip at the right members, X 256.0 the lid's swept slab (h 281.2..341.2) meets no storage keep-in or payload zone (Storage_LibraryTower (922318 mm3), Storage_LibraryPadRise (68560 mm3), Payload_B (950824 mm3)). The lid parks toward +X, the storage side (owner, 2026-12-04), so its swing crosses the library at lid height; the library's pads, payload and spine reach h 350. The extent of the overlap is ASSUMED (it rests on the assumed pivot and arm), the conflict is not. Parked toward -X instead, the lid over the chuck would have its +X edge at X 231.6 (234.9 with the measured syringe X 114.3), the library's nearest part in the band at X 250.7, 19.1 in plan from the lid's +X edge over the chuck, and would clear with no over-swing toward +X
+  CONFLICT  with the strip at the right members, X 256.0 the lid's swept slab (h 295.2..338.1) meets no storage keep-in or payload zone (Storage_LibraryTower (811696 mm3), Storage_LibraryPadRise (20756 mm3), Payload_A (819 mm3), Payload_B (757057 mm3)). The lid parks toward +X, the storage side (owner, 2026-12-04), so its swing crosses the library at lid height; the library's pads, payload and spine reach h 350. The swept slab is measured: X -102.8..424.3, Y 145.7..529.6 (50.8 behind the rear exterior face to 333.1 in from it), h 295.2..338.1. Parked toward -X instead, the lid over the chuck would have its +X edge at X 231.6 (234.9 with the measured syringe X 114.3), the library's nearest part in the band at X 250.7, 19.1 in plan from the lid's +X edge over the chuck, and would clear with no over-swing toward +X
         open design conflict, #365
   info  storage keep-in CameraKeepIn is left out of the checks: stale storage placeholder, to be removed (#240: the camera is on the head). Owner direction of 2026-11-28, relayed by the sensors lead on 2026-11-29: 'The camera goes on the gantry head, not over the prep towers. The head lead mounts it.' It stays a host-side USB device; its cable runs in the X and Y chains to UB (#277), and the head lead's mounting rule keeps camera, bracket and cable exit inside the head envelope
   PASS  the lid's swept slab stays clear of the control box (0 mm3 shared)
+  PASS  the rear baffle (h 358.82..362, at the top of the back center member's band) stands 20.7 from the lid's swept slab (>= 10); a baffle at h 342 would leave 3.9
+  PASS  Skin_RL0_fixed (rear skin on 60.8 spacers) stands 115.9 from the lid's swept slab (>= 10, HeadSkinClear)
+  PASS  Skin_RL_fixed (rear skin on 60.8 spacers) stands 10.0 from the lid's swept slab (>= 10, HeadSkinClear)
+  PASS  Skin_RR_hand (rear skin on 60.8 spacers) stands 192.3 from the lid's swept slab (>= 10, HeadSkinClear)
+  info  FFU opening (rear, X 100..400, h 60..300) against the lid's swept slab: overlap in plan X 205.2..400.0 by the part of the lid behind the back members, and in height h 295.25..300 (4.75); the lid passes it 10.0 in front of the skin, so the opening's edge keeps HeadSkinClear (checked above with the skin), and a lid parked in front of the opening's top 4.8 mm blocks a negligible share of the 300 x 240 opening's air
 
 Access and service paths
   PASS  storage lift-out hand path to P-ULM (X 506.0..606.0, Y 340.0..440.0, h 215.0..500.0) lies under the storage flap F-STO (X 350.0..959.6, roof to Y 440) and reaches up through it
@@ -253,7 +264,7 @@ Access and service paths
   info  the hand reaches in between the front members: h 20..335 and 355..400 with FL off, and above h 420 with F-SYR open
   PASS  box lift-out: hand panel FR (X 590.0..1003.1, h to 420) opens the whole slide path (X 608.5..967.8, h to 335.0)
   PASS  box lift-out: hand panel RR (X 588.0..1003.1) opens the rear chase behind the whole box (X 608.5..967.8): UB's and LB's inline pairs and two of the four bracket screws
-  PASS  box lift-out: hand panel R (Y -26.2..517.0) opens the right chase beside the whole box (Y 0.0..463.4): UR's six GX16 pairs and the gantry PE trunk
+  PASS  box lift-out: hand panel R (Y -26.2..542.8) opens the right chase beside the whole box (Y 0.0..463.4): UR's six GX16 pairs and the gantry PE trunk
   PASS  the lift-out sweep meets no fixed enclosure part once FR, RR, R and both collars are off (none)
   info  Collar_P-MAINS touches the box at rest and comes off from outside by hand before a lift-out (it would drag on the box's panel during the 38 mm lift)
   info  Collar_P-PSU touches the box at rest and comes off from outside by hand before a lift-out (it would drag on the box's panel during the 38 mm lift)
@@ -263,15 +274,15 @@ Access and service paths
   info  P-MAINS opens 139 x 66 to the room for the IEC cord and Q0; where Q0 sits in it is not known (draw_wiring MainsCuts is None), and a whole hand (100 square) does not fit
 
 Chases and box entries
-  PASS  rear chase at UB (h 159.3..209.3, between the back members: yes): 50.44 clear from the box's back panel to the rear skin (>= 50)
-  PASS  rear chase at LB (h 29.6..79.6, between the back members: yes): 50.44 clear from the box's back panel to the rear skin (>= 50)
+  PASS  rear chase at UB (h 159.3..209.3, between the back members: yes): 76.24 clear from the box's back panel to the rear skin (>= 50)
+  PASS  rear chase at LB (h 29.6..79.6, between the back members: yes): 76.24 clear from the box's back panel to the rear skin (>= 50)
   OWED  right chase at UR (h 159.3..209.3): 37.19 clear from the box's right panel to the right skin (>= 50; 131.20 with the box against the right members)
         rests on ChaseClear (PROVISIONAL), StripLeftX (ASSUMED), MemberBands.left/right (ASSUMED)
-  info  at the members' heights the chases are only the spacers deep: 35 at the rear, 106.2 at the left and right (the side plane, SideOut)
+  info  at the members' heights the chases are only the spacers deep: 61 at the rear, 106.2 at the left and right (the side plane, SideOut)
   info  the left chase (X -207.8..-101.6) and the right chase beside the box have no cap: the side skin and film share one plane, so the film needs no ledge, the chases are open to the work area between the side members, and the Y end plates sweep through them from h 360 (ASSUMED band). Corner baffles close the rear chase's two ends from the bench to h 420, the rear cap its top and the rear baffle spans its whole width, so the HEPA air still enters low; strips at h 420 close the front film's bottom edge over each side chase. The side skins' spacers stand on the lower side members only (h 0..20), below the steppers' sweep
   OWED  the box's back panel (Y 463.35) inside the back members' inner face (Y 458.79): the box needs 463.35 between the members wherever it sits (ADR-0015's open item)
         rests on InnerDepth (PROVISIONAL)
-  info  the rear chase is capped at h 420, baffled across its whole width at the back center member's height (h 342..362) and closed at both ends, so the HEPA air enters the work area only between the back lower and center members
+  info  the rear chase is capped at h 420, baffled across its whole width at the back center member's height (h 359..362) and closed at both ends, so the HEPA air enters the work area only between the back lower and center members
   info  UF (front wall, u 110.0, h 184.29; Mega USB, Pi GPIO, camera USB) opens into the front gap and out through pass-through P-UF
   info  LF (front wall, u 130.0, h 54.59; Pi 5 V feed, screen 12 V, E-stop loop) opens into the front gap and out through pass-through P-LF
   info  UB (back wall, u 70.0, h 184.29; gantry, syringe block and spin coater field cables, the tower) opens into the rear chase (inside the enclosure)
@@ -316,16 +327,16 @@ Sensing ports (sensors lead's requirements, issue #333; PROVISIONAL envelopes)
   PASS  S-IN inside the skin (X 280.0..321.0, Y -23.0..-11.0, h 170.0..211.0)
   PASS  S-IN out of the head's swept volume by 10 (all clear)
   PASS  S-IN out of the storage keep-ins (none)
-  PASS  S-IN 525 from the HEPA inlet and 939 from the outlet (>= 300)
+  PASS  S-IN 551 from the HEPA inlet and 939 from the outlet (>= 300)
   PASS  S-TRH inside the skin (X 325.0..345.0, Y -23.0..-13.0, h 170.0..190.0)
   PASS  S-TRH out of the head's swept volume by 10 (all clear)
   PASS  S-TRH out of the storage keep-ins (none)
-  PASS  S-TRH 527 from the HEPA inlet and 960 from the outlet (>= 300)
-  PASS  P-DP-IN inside the skin (X 940.0..960.0, Y 503.8..513.8, h 300.0..320.0)
+  PASS  S-TRH 553 from the HEPA inlet and 960 from the outlet (>= 300)
+  PASS  P-DP-IN inside the skin (X 940.0..960.0, Y 529.6..539.6, h 300.0..320.0)
   PASS  P-DP-IN out of the head's swept volume by 10 (all clear)
   PASS  P-DP-IN out of the storage keep-ins (none)
-  PASS  P-DP-IN 540 from the HEPA inlet and 1031 from the outlet (>= 300)
-  info  mean rise speed in the enclosure 0.029 m/s (Q over the plan area 0.648 m2): dynamic pressure 0.0005 Pa at a port facing the flow; across it, much less
+  PASS  P-DP-IN 540 from the HEPA inlet and 1036 from the outlet (>= 300)
+  info  mean rise speed in the enclosure 0.028 m/s (Q over the plan area 0.679 m2): dynamic pressure 0.0005 Pa at a port facing the flow; across it, much less
   info  the enclosure runs at about 1 Pa (computed, Air section), near the SDP810's 0.08 Pa zero-point accuracy plus drafts, so the dP channel (#333) reads the HEPA filter instead: the FFU's plenum minus P-DP-IN
   PASS  S-OUT within 100 of the FFU (20), so it sees the filter's load
   PASS  P-DP-PLEN 5 from the FFU (<= 50), so the plenum tube stays short
@@ -364,8 +375,7 @@ Enclosure parts against the keep-ins
   PASS  Payload_D meets no enclosure part (none)
   PASS  Payload_T1 meets no enclosure part (none)
   PASS  Payload_T2 meets no enclosure part (none)
-  OWED  SpinLid_swing meets no enclosure part (Skin_RL_fixed (34444 mm3))
-        rests on LidModel (ASSUMED), LidOverSwingDeg (ASSUMED), LidPivot (ASSUMED), BasinRimH (ASSUMED), LidRunClear (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED)
+  PASS  SpinLid_swing meets no enclosure part (none)
   OWED  ControlBox meets no enclosure part (Spacers_Right_zone (679120 mm3))
         rests on StripLeftX (ASSUMED)
   PASS  YStepper_Left meets no enclosure part (none)
@@ -373,25 +383,25 @@ Enclosure parts against the keep-ins
 
 Air: displacement outflow by height (stack effect), heat, recovery
   info  design flow 40 CFM = 0.01888 m3/s; the box's PSU fan draws 10 CFM of it to the room (ASSUMED); 150 W inside warms the air 6.6 K, so the inside-minus-room pressure grows 0.259 Pa per meter of height
-  info    outlet               100 cm2 at h   1130: +0.805 m/s, 0.00809 m3/s, +1.046 Pa
-  info    BottomSeal            18 cm2 at h      0: +0.683 m/s, 0.00120 m3/s, +0.753 Pa
-  info    PassThroughSeals      18 cm2 at h    120: +0.697 m/s, 0.00126 m3/s, +0.784 Pa
-  info    PanelSeams             5 cm2 at h    200: +0.706 m/s, 0.00035 m3/s, +0.805 Pa
-  info    TentSeal              34 cm2 at h    420: +0.731 m/s, 0.00249 m3/s, +0.862 Pa
-  info    Zips                  10 cm2 at h    700: +0.761 m/s, 0.00076 m3/s, +0.934 Pa
-  PASS  every opening passes at least 0.2 m/s outward (lowest 0.683 m/s); pressure 0.753 Pa at the bench, 1.046 Pa at the outlet
+  info    outlet               100 cm2 at h   1130: +0.805 m/s, 0.00809 m3/s, +1.044 Pa
+  info    BottomSeal            18 cm2 at h      0: +0.683 m/s, 0.00121 m3/s, +0.751 Pa
+  info    PassThroughSeals      18 cm2 at h    120: +0.697 m/s, 0.00125 m3/s, +0.782 Pa
+  info    PanelSeams             5 cm2 at h    200: +0.706 m/s, 0.00035 m3/s, +0.803 Pa
+  info    TentSeal              34 cm2 at h    420: +0.730 m/s, 0.00249 m3/s, +0.860 Pa
+  info    Zips                  10 cm2 at h    700: +0.760 m/s, 0.00076 m3/s, +0.932 Pa
+  PASS  every opening passes at least 0.2 m/s outward (lowest 0.683 m/s); pressure 0.751 Pa at the bench, 1.044 Pa at the outlet
   info  largest outlet that keeps 0.2 m/s out of the bench seal at 150 W: 249 cm2 (this design 100)
-  info  most heat inside at which every opening still flows out at 0.2 m/s: 864 W
+  info  most heat inside at which every opening still flows out at 0.2 m/s: 863 W
   info  least FFU flow at which every opening still flows out at 0.2 m/s: 27.4 CFM (68 % of the design flow); filt low and filt high (#333) bound the flow from below
   info  with no heat inside: lowest outflow 0.764 m/s
   PASS  HEPA supply 40 CFM above the PSU fan's 10 CFM (agreed with the control box lead)
   PASS  the PSU fan blows out to the room, so the box draws work-area air (box downstream)
-  info  MaxExtraction at the reserved port P-EXT: 0.00700 m3/s = 14.8 CFM, keeping 0.2 m/s out of every opening
+  info  MaxExtraction at the reserved port P-EXT: 0.00699 m3/s = 14.8 CFM, keeping 0.2 m/s out of every opening
   info  with the storage flap open (7135 cm2 more) the lowest outflow is -0.368 m/s, so room air comes in: open it only with no wet film out
-  info  no flap on the outlet: a 0.025 mm PET flap on a level grille needs 0.34 Pa to lift, against 1.046 Pa there
+  info  no flap on the outlet: a 0.025 mm PET flap on a level grille needs 0.34 Pa to lift, against 1.044 Pa there
   info  HEPA inlet face velocity 0.262 m/s over 720 cm2, into the rear chase
   info  heat: 22.8 W/K carried; 150 W inside (ASSUMED) warms the work-area air by 6.6 K (#331 input)
-  info  air volume 0.700 m3 (rigid skin and tent, machine not subtracted): 97 air changes per hour; 100x recovery (well mixed, ln 100 changes) 171 s
+  info  air volume 0.713 m3 (rigid skin and tent, machine not subtracted): 95 air changes per hour; 100x recovery (well mixed, ln 100 changes) 174 s
   info  ISO class 9 at >= 5 um: 292511 per m3 by the formula; Stokes 0.75 mm/s; about 837.0 settle on a 220 mm substrate per 100 s of open wet film (lower bound)
   info  ISO class 7 at >= 5 um: 2925 per m3 by the formula; Stokes 0.75 mm/s; about 8.4 settle on a 220 mm substrate per 100 s of open wet film (lower bound)
   info  spin at 1000 RPM draws gas onto the film at 35 mm/s (von Karman, 0.886 sqrt(nu omega)): the lid gas (#251 argon) is what lands then
@@ -404,11 +414,11 @@ Panels and tent parts
   PASS  panel zone RL0 (Rear, fixed): 261.0 x 420.0 plus 2 kerf fits one 610 x 457 panel (behind the left chase and the spin coater)
   PASS  panel zone RL (Rear, fixed): 538.0 x 420.0 plus 2 kerf fits one 610 x 457 panel (carries the HEPA inlet, P-SENS, P-DP-PLEN and S-OUT)
   PASS  panel zone RR (Rear, hand): 415.1 x 420.0 plus 2 kerf fits one 610 x 457 panel (the chase behind the box: UB's and LB's inline pairs and two of the box's four bracket screws; carries the mains collar and P-DP-IN inside; off for a lift-out (control box lead, 2026-12-02))
-  PASS  panel zone L (Left, fixed): 543.1 x 420.0 plus 2 kerf fits one 610 x 457 panel (carries P-AR, P-VALVE and P-EXT)
-  PASS  panel zone R (Right, hand): 543.1 x 420.0 plus 2 kerf fits one 610 x 457 panel (the chase beside the box: UR's six GX16 motor pairs and the gantry PE trunk (h about 184), out of reach through P-PSU; carries the PSU vent collar; off for a lift-out (control box lead, 2026-12-02))
+  PASS  panel zone L (Left, fixed): 568.9 x 420.0 plus 2 kerf fits one 610 x 457 panel (carries P-AR, P-VALVE and P-EXT)
+  PASS  panel zone R (Right, hand): 568.9 x 420.0 plus 2 kerf fits one 610 x 457 panel (the chase beside the box: UR's six GX16 motor pairs and the gantry PE trunk (h about 184), out of reach through P-PSU; carries the PSU vent collar; off for a lift-out (control box lead, 2026-12-02))
   info  2020 cut list: 4 posts of 1110, 2 roof rails of 1208 and 2 of 459: 7.77 m
   info  tent film: 3.03 m2 (four walls and the roof, before hems)
-  info  acrylic skin: 1.48 m2 of 1/8 in in 8 zones, one 24 x 24 in sheet each (8 sheets); the chase caps and baffles come from the offcuts
+  info  acrylic skin: 1.50 m2 of 1/8 in in 8 zones, one 24 x 24 in sheet each (8 sheets); the chase caps and baffles come from the offcuts
 
 Neighbors
   OWED  free room on the left of the skin >= 150 mm
@@ -419,19 +429,14 @@ Neighbors
         rests on NeighborRoom (ASSUMED)
 
 Owed checks by the soft value they rest on
-    6  Head.ChuckX (ASSUMED)
-    6  Head.ChuckY (ASSUMED)
     4  StripLeftX (ASSUMED)
+    4  Head.ChuckX (ASSUMED)
+    4  Head.ChuckY (ASSUMED)
     4  Head.SyringeTopB0 (PHOTO)
     4  Head.ShelfU (PHOTO)
     4  YStepperZone (ASSUMED)
     3  NeighborRoom (ASSUMED)
     2  MemberBands.left/right (ASSUMED)
-    2  LidModel (ASSUMED)
-    2  LidOverSwingDeg (ASSUMED)
-    2  LidPivot (ASSUMED)
-    2  BasinRimH (ASSUMED)
-    2  LidRunClear (ASSUMED)
     1  SideRails (ASSUMED)
     1  DwFootH (PROVISIONAL)
     1  OverheadShelfH (ASSUMED)
@@ -458,9 +463,10 @@ Owed measurements (each OWED check above names the values it rests on)
   - draw_wiring feet: not a reading: the control box issue #350 sets tools/draw_wiring.py FootH to 0 after the owner's no-feet decision; then this module reads it again (replaces DwFootH)
   - side 2040 inner face: the left side 2040's inner face, measured from the Z center at X0, to confirm that the post and the rail are flush (the Gripper-B warning rests on it) (replaces SideRails)
   - X beam left end: the inboard X and the heights of the X beam's left-end hardware: its corner brackets and the X endstop, above the side 2040 (Gripper-B's camera bridge band, h 461.7..499.7) (replaces GantryTallTop)
-  - lid top plate: the top plate's thickness (taken as 1/8 in), what stands above it (60 in all is taken), and the PC4-M10 push-in fitting's height on the #251 diffuser cup, from #302 (replaces LidModel)
-  - lid pivot: the lid pivot's X and Y against the chuck's axis, the arm length (pivot to lid centre) and the swing stops (without them about 32 deg past each end is reserved); the parked lid's +X reach, front and rear extent from the back wall, and bottom and top heights (asked by the storage lead) (replaces LidPivot, LidOverSwingDeg)
-  - basin rim height: the basin's rim above the table (276.2 taken from the module's 176.2 plus the basin, stacked), and the running clearance under the lid (replaces BasinRimH)
+  - lid top plate: the top plate's thickness (taken as 1/8 in) and the PC4-M10 push-in fitting's height on the #251 diffuser cup, from #302 (replaces LidModel)
+  - lid cure-end stop: whether the lid has a stop at the cure end (without one 32 deg past cure is reserved); the open end has a light bump stop (replaces LidOverSwingDeg)
+  - parts above the lid: parts above the lid's top plate must stay under h 342 where the lid passes under the back center member (3.8 left over the plates) (replaces LidModel)
+  - basin rim height: the basin's rim above the table (276.2 taken from the module's 176.2 plus the basin, stacked), for the basin envelope (replaces BasinRimH)
   - spin coater module: the module's lift height for its lift-out service path (straight up, then out through a hand zone or F-SYR; its 203.2 diameter and 176.2 height are measured), from #302 (replaces SpinModule)
   - chuck place and height: the head interface's owed values; the owner read the chuck top at about h 235 (9 1/4 in) on 2026-12-04, which the head lead adopts in #349. The bowl envelope's base moves with the head interface's ChuckTop (140 there today) once #349 lands (replaces Head.ChuckX, Head.ChuckY, Head.ChuckTop)
   - B post side: which side of the barrel the B post stands on, seen from the front; the syringe swap from the front holds only with the post behind the barrel (replaces Head.USign)
@@ -472,4 +478,4 @@ Owed measurements (each OWED check above names the values it rests on)
   - J_MAX_POS: an action, not a reading: lower J_MAX_POS to the measured B at a dose (the head interface's warning); until then B 295 drives the B post 24 mm lower than the swept volume here (replaces Head B sweep)
   - tent film UV: transmission at 365 to 405 nm of the chosen film (replaces TentFilm)
 
-0 check(s) failed, 23 owed, 2 conflict(s), 0 warning(s)
+0 check(s) failed, 21 owed, 2 conflict(s), 0 warning(s)
