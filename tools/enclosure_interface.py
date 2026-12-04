@@ -728,7 +728,8 @@ OwedMeasurements = [
     ("lid top plate", "LidModel", "the top plate's thickness (taken as 1/8 in), what stands above it (60 in all is taken), and the "
      "PC4-M10 push-in fitting's height on the #251 diffuser cup, from #302"),
     ("lid pivot", "LidPivot, LidOverSwingDeg", "the lid pivot's X and Y against the chuck's axis, the arm length (pivot "
-     "to lid centre), the park side, and the swing stops (without them about 32 deg past each end is reserved)"),
+     "to lid centre) and the swing stops (without them about 32 deg past each end is reserved); the parked lid's +X "
+     "reach, front and rear extent from the back wall, and bottom and top heights (asked by the storage lead)"),
     ("basin rim height", "BasinRimH", "the basin's rim above the table (276.2 taken from the module's 176.2 plus the "
      "basin, stacked), and the running clearance under the lid"),
     ("spin coater module", "SpinModule", "the module's lift height for its lift-out service path (straight up, then "
@@ -766,8 +767,9 @@ OwedMeasurements = [
 # along it, not as a hinge bend.
 # Swept volume: a horizontal slab from the basin's rim plus a running clearance up by the lid's thickness, swept in plan
 # about the pivot over 90 deg plus the over-swing at each end. The pivot's place, the arm (pivot to lid centre), the
-# park side and the stops are owed: until then the pivot is taken at the chuck's X on the back members' inner face, the
-# arm that distance, and the sector reserved on both sides of the cure position, since the park side is not known.
+# stops are owed: until then the pivot is taken at the chuck's X on the back members' inner face and the arm that distance,
+# which is physically wrong (the parked lid would sit half inside the back wall). The lid parks toward +X, the storage
+# side (owner, 2026-12-04), so its swing crosses the library: an open design conflict, issue #365.
 LidPlateGap = V("LidPlateGap", 1.5 * IN, "MEAS", "owner, 2026-12-04 (via the coordinator): the gap between the lid's "
                  "two plates, 1.5 in; the #251 diffuser cup with its fitting (about 33 to 36) fits in it")
 LidLedPlateT = V("LidLedPlateT", IN / 16.0, "MEAS", "the lid's LED plate, 1/16 in acrylic (#251, measured 2026-11-24)")
@@ -799,7 +801,13 @@ LidPivot = dict(X=Head["ChuckX"], Y=Frame["InnerY"][1])
 LidPivot["Arm"] = LidPivot["Y"] - Head["ChuckFrameY"]                                     # 188.1 with Y0 at the back
 V("LidPivot", "X %.1f, Y %.2f, arm %.1f" % (LidPivot["X"], LidPivot["Y"], LidPivot["Arm"]), "ASSUMED",
   "the lid's pivot, taken at the chuck's X on the back members' inner face behind the chuck, the arm (pivot to lid "
-  "centre) that distance; the pivot's X and Y, the arm, the park side and the stops are owed")
+  "centre) that distance. Physically wrong: with it the parked lid's centre lands on the back wall line and half the "
+  "lid sits inside the back wall. The storage lead has asked the owner for the parked lid's +X reach, its front and "
+  "rear extent from the back wall and its bottom and top heights, which replace it; the pivot's X and Y, the arm and "
+  "the stops are owed")
+LidParkSide = V("LidParkSide", "+X", "MEAS", "owner, 2026-12-04 (via the storage lead): the lid parks toward +X, the "
+                "storage side")
+LidLibraryIssue = "#365"    # the lid's swing against the library: an open design conflict (enclosure lead, 2026-12-04)
 # The spin coater module (owner, 2026-12-04): it lifts out whole for service, straight up, then out through a hand zone
 # or F-SYR. Its lift height is owed.
 SpinModule = V("SpinModule", dict(D=8.0 * IN, H=(6.0 + 15.0 / 16.0) * IN), "MEAS",

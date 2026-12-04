@@ -49,6 +49,7 @@ class Report:
     def __init__(self):
         self.Lines, self.Bad, self.Owed, self.Warn = [], 0, 0, 0
         self.OwedList = []
+        self.ConflictList = []            # (text, issue)
 
     def __call__(self, text=""):
         self.Lines.append(text)
@@ -71,6 +72,17 @@ class Report:
         else:
             self.Bad += 1
             self.Lines.append("  FAIL  " + text)
+        return False
+
+    def Conflict(self, ok, text, issue):
+        """A clash no pending measurement can remove: a known cross-lane design conflict waiting on an owner decision,
+        filed as issue. It is counted and listed at the top of the report, but only a FAIL exits non-zero."""
+        if ok:
+            self.Lines.append("  PASS  " + text)
+            return True
+        self.ConflictList.append((text, issue))
+        self.Lines.append("  CONFLICT  " + text)
+        self.Lines.append("        open design conflict, %s" % issue)
         return False
 
     def Info(self, text):
@@ -379,8 +391,8 @@ def HandPath():
 def LidSwing(Hd):
     """(solid, [(label, bounds, deps)], info): the basin and #236 UV arm (the basin's envelope, chuck top to the rim) and
     the lid's swept slab. The lid swings flat about a vertical pivot (LidPivotSide, rear): a horizontal slab of the lid's
-    thickness from the rim plus a running clearance, its centre on an arc of the arm about the pivot over 90 deg plus
-    the over-swing at each end, reserved on both sides of the cure position since the park side is not known."""
+    thickness from the rim plus a running clearance, its centre on an arc of the arm about the pivot from the cure
+    position over 90 deg to the park side (LidParkSide, +X: the storage side), plus the over-swing past each end."""
     G = Hd["G"]
     cx, cy = G["ChuckX"], E.Head["ChuckFrameY"]
     rb = max(E.BasinD, E.SpinModule["D"]) / 2.0
@@ -391,22 +403,26 @@ def LidSwing(Hd):
     px, py, arm = E.LidPivot["X"], E.LidPivot["Y"], E.LidPivot["Arm"]
     r = E.LidD / 2.0
     h0, h1 = E.LidSlabH
-    half = E.LidNormalOpenDeg + E.LidOverSwingDeg     # each side of the cure position
+    # angle t of the arm from the cure position (the arm pointing from the pivot to the chuck, -Y here); t > 0 turns it
+    # toward +X (direction sin t, -cos t)
+    swing, over = E.LidNormalOpenDeg, E.LidOverSwingDeg
+    lo, hi = {"+X": (-over, swing + over), "-X": (-swing - over, over)}.get(E.LidParkSide, (-swing - over, swing + over))
+    half = (hi - lo) / 2.0
     base = V(px, py, h0)
-    ring = Part.makeCylinder(arm + r, h1 - h0, base, V(0, 0, 1), 2.0 * half)
+    ring = Part.makeCylinder(arm + r, h1 - h0, base, V(0, 0, 1), hi - lo)
     if arm > r:
-        ring = ring.cut(Part.makeCylinder(arm - r, h1 - h0, base, V(0, 0, 1), 2.0 * half))
-    ring.rotate(base, V(0, 0, 1), -90.0 - half)       # the cure position is the arm pointing from the pivot to the chuck
+        ring = ring.cut(Part.makeCylinder(arm - r, h1 - h0, base, V(0, 0, 1), hi - lo))
+    ring.rotate(base, V(0, 0, 1), -90.0 + lo)       # the sector starts at t = lo (polar angle -90 + t)
     ends = []
-    for sgn in (-1.0, 1.0):
-        a = math.radians(sgn * half)
+    for t in (lo, hi):
+        a = math.radians(t)
         ends.append(Part.makeCylinder(r, h1 - h0, V(px + arm * math.sin(a), py - arm * math.cos(a), h0)))
     slab = ring.fuse(ends[0]).fuse(ends[1]).removeSplitter()
     sb = Bb(slab)
     parts = [("spin coater basin and UV arm", (cx - rb, cx + rb, cy - rb, cy + rb, bot, rim), LidBowlDeps),
-             ("spin coater lid swept slab (pivot X %.1f Y %.1f, arm %.1f, +-%.0f deg)" % (px, py, arm, half), sb,
-              LidDeps)]
-    info = dict(Bowl=bowl, Slab=slab, Half=half, R=r, Rb=rb)
+             ("spin coater lid swept slab (pivot X %.1f Y %.1f, arm %.1f, %+.0f..%+.0f deg toward %s)"
+              % (px, py, arm, lo, hi, E.LidParkSide), sb, LidDeps)]
+    info = dict(Bowl=bowl, Slab=slab, Half=half, Lo=lo, Hi=hi, R=r, Rb=rb)
     return bowl.fuse(slab).removeSplitter(), parts, info
 
 
@@ -618,13 +634,12 @@ def TallChecks(rep, swept, obs, sto, lid, steppers):
     li = lid[2]
     slab = li["Slab"]
     rep.Info("spin coater lid: %.1f across, %.0f thick (plates %.2f), swept flat at h %.1f..%.1f about a vertical pivot "
-             "at X %.1f, Y %.2f (ASSUMED), arm %.1f, %.0f deg between park and cure plus %.0f past each end, reserved on "
-             "both sides: plan %s" % (E.LidD, E.LidModel["Thick"], E.LidStackT, E.LidSlabH[0], E.LidSlabH[1],
-                                      E.LidPivot["X"], E.LidPivot["Y"], E.LidPivot["Arm"], E.LidNormalOpenDeg,
-                                      E.LidOverSwingDeg, Fmt(Bb(slab))))
+             "at X %.1f, Y %.2f (ASSUMED, and physically wrong: the parked lid's centre lands on the back wall line), arm "
+             "%.1f, %.0f deg from cure to park toward %s (MEAS) plus %.0f past each end: plan %s"
+             % (E.LidD, E.LidModel["Thick"], E.LidStackT, E.LidSlabH[0], E.LidSlabH[1], E.LidPivot["X"],
+                E.LidPivot["Y"], E.LidPivot["Arm"], E.LidNormalOpenDeg, E.LidParkSide, E.LidOverSwingDeg, Fmt(Bb(slab))))
     mem = ["%s (%.0f mm3)" % (n, Meets(slab, s_)) for n, s_ in FrameMembers() if Meets(slab, s_)]
-    rep.Check(not mem, "the lid's swept slab meets no gantry member (%s): with the pivot on the back members' inner "
-              "face, a swing past 90 deg toward the rear reaches behind it" % (", ".join(mem) or "none"), LidDeps)
+    rep.Check(not mem, "the lid's swept slab meets no gantry member (%s)" % (", ".join(mem) or "none"), LidDeps)
     # the library against the lid at both strip positions: today's StripLeftX and the strip at the right members
     # (StripLeftAtRight, the storage interface's revision D); the storage lead's split by park side (2026-12-04)
     h0, h1 = E.LidSlabH
@@ -641,14 +656,15 @@ def TallChecks(rep, swept, obs, sto, lid, steppers):
             v = Meets(slab, moved)
             if v:
                 hits.append("%s (%.0f mm3)" % (n, v))
-        rep.Check(not hits, "with %s the lid's swept slab (h %.1f..%.1f) meets no storage keep-in or payload zone (%s). "
-                  "Split by park side (storage lead, 2026-12-04): parked toward -X the lid over the chuck has its +X edge "
-                  "at X %.1f (%.1f with the measured syringe X %.1f) and the library's nearest part in the band is at X "
-                  "%.1f, %.1f in plan with no over-swing toward +X: it clears; parked toward +X the swing crosses the "
-                  "library at lid height, a real conflict that only a stop or parking on -X fixes"
-                  % (label, h0, h1, ", ".join(hits) or "none", edge, E.SyringeAxisX + li["R"], E.SyringeAxisX,
-                     near if near is not None else float("nan"),
-                     (near - edge) if near is not None else float("nan")), LidDeps + StripPlace)
+        rep.Conflict(not hits, "with %s the lid's swept slab (h %.1f..%.1f) meets no storage keep-in or payload zone "
+                     "(%s). The lid parks toward %s, the storage side (owner, 2026-12-04), so its swing crosses the "
+                     "library at lid height; the library's pads, payload and spine reach h 350. The extent of the overlap "
+                     "is ASSUMED (it rests on the assumed pivot and arm), the conflict is not. Parked toward -X instead, "
+                     "the lid over the chuck would have its +X edge at X %.1f (%.1f with the measured syringe X %.1f) "
+                     "against the library's nearest part in the band at X %.1f, %.1f in plan, and would clear"
+                     % (label, h0, h1, ", ".join(hits) or "none", E.LidParkSide, edge, E.SyringeAxisX + li["R"],
+                        E.SyringeAxisX, near if near is not None else float("nan"),
+                        (near - edge) if near is not None else float("nan")), E.LidLibraryIssue)
     for k, why in E.StaleStorageKeepIns.items():
         rep.Info("storage keep-in %s is left out of the checks: %s" % (k, why))
 
@@ -1204,7 +1220,12 @@ def Main():
     for what, values, how in E.OwedMeasurements:
         rep("  - %s: %s (replaces %s)" % (what, how, values))
     rep("")
-    rep("%d check(s) failed, %d owed, %d warning(s)" % (rep.Bad, rep.Owed, rep.Warn))
+    rep("%d check(s) failed, %d owed, %d conflict(s), %d warning(s)" % (rep.Bad, rep.Owed, len(rep.ConflictList), rep.Warn))
+    top = ["Result: %d check(s) failed, %d owed, %d conflict(s), %d warning(s)"
+           % (rep.Bad, rep.Owed, len(rep.ConflictList), rep.Warn)]
+    for text, issue in rep.ConflictList:
+        top.append("  CONFLICT (%s): %s" % (issue, text[:160] + ("..." if len(text) > 160 else "")))
+    rep.Lines[1:1] = top
 
     os.makedirs(OutDir, exist_ok=True)
     text = "\n".join(rep.Lines) + "\n"

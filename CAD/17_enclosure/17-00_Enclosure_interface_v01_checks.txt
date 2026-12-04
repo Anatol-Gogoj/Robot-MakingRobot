@@ -1,4 +1,7 @@
 Enclosure interface (issue 332) v20261203-A: checks
+Result: 0 check(s) failed, 23 owed, 2 conflict(s), 0 warning(s)
+  CONFLICT (#365): with today's StripLeftX 350.0 the lid's swept slab (h 281.2..341.2) meets no storage keep-in or payload zone (Storage_LibraryTower (170446 mm3), Storage_Library...
+  CONFLICT (#365): with the strip at the right members, X 256.0 the lid's swept slab (h 281.2..341.2) meets no storage keep-in or payload zone (Storage_LibraryTower (922318 mm3), ...
 Frame: X = machine X, Y from the front lower member's inner face toward the back, h above the table (the members' and the box's undersides); the bench top is FootH below h 0 (0: no feet)
 Tags: MEAS measured, CAD from another generator, PHOTO photo estimate, ASSUMED not measured, PROVISIONAL agreed with a lead, INTERFACE chosen here, DERIV derived. A failed check reads OWED when it rests on an ASSUMED, PHOTO or PROVISIONAL value, FAIL otherwise
 
@@ -129,7 +132,8 @@ Inputs
   BasinRimH                  276.200                      ASSUMED     spin coater lead, 2026-12-04: the basin's rim at h 276.2 = the module's 176.2 to the basin (MEAS, SpinModule) + the basin's height, taking the basin on the module and the module on the table
   LidRunClear                5.000                        ASSUMED     running clearance between the basin's rim and the lid's underside
   LidSlabH                   h 281.2..341.2               DERIV>ASSUMED BasinRimH + LidRunClear, plus LidModel Thick
-  LidPivot                   X 111.0, Y 458.79, arm 188.1 ASSUMED     the lid's pivot, taken at the chuck's X on the back members' inner face behind the chuck, the arm (pivot to lid centre) that distance; the pivot's X and Y, the arm, the park side and the stops are owed
+  LidPivot                   X 111.0, Y 458.79, arm 188.1 ASSUMED     the lid's pivot, taken at the chuck's X on the back members' inner face behind the chuck, the arm (pivot to lid centre) that distance. Physically wrong: with it the parked lid's centre lands on the back wall line and half the lid sits inside the back wall. The storage lead has asked the owner for the parked lid's +X reach, its front and rear extent from the back wall and its bottom and top heights, which replace it; the pivot's X and Y, the arm and the stops are owed
+  LidParkSide                +X                           MEAS        owner, 2026-12-04 (via the storage lead): the lid parks toward +X, the storage side
   SpinModule                 {'D': 203.2, 'H': 176.212499 MEAS        owner, 2026-12-04: the spin coater module is 8 in across and 6 15/16 in tall from its base up to the basin (the newest basin is 11-01_Catch_basin_242mm_v01)
   StaleStorageKeepIns        {'CameraKeepIn': "stale stor INTERFACE   enclosure lead, 2026-12-02
   TentFilm                   clear anti-static PVC, about ASSUMED     its UV transmission is owed before buying (issue #332)
@@ -202,7 +206,7 @@ Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front
   PASS  Payload_T1 below h 420 inside the skin's inner faces (X 622.2..767.8, Y 210.9..356.5, h 302.6..308.0)
   PASS  Payload_T2 below h 420 inside the skin's inner faces (X 622.2..767.8, Y 30.9..176.5, h 302.6..308.0)
   PASS  spin coater basin and UV arm below h 420 inside the skin's inner faces (X -19.9..241.9, Y 139.7..401.6, h 140.0..276.2)
-  OWED  spin coater lid swept slab (pivot X 111.0 Y 458.8, arm 188.1, +-122 deg) below h 420 inside the skin's inner faces (X -197.7..419.7, Y 150.0..679.1, h 281.2..341.2)
+  OWED  spin coater lid swept slab (pivot X 111.0 Y 458.8, arm 188.1, -32..+122 deg toward +X) below h 420 inside the skin's inner faces (X -109.3..419.7, Y 150.0..679.1, h 281.2..341.2)
         rests on LidModel (ASSUMED), LidOverSwingDeg (ASSUMED), LidPivot (ASSUMED), BasinRimH (ASSUMED), LidRunClear (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED)
   PASS  syringe tower at B0, measured top h 1080.4 (SyringeTowerTop) below h 420 inside the skin's inner faces (X 68.5..153.5, Y 92.7..319.2, h 110.8..420.0)
   PASS  syringe tower at B0, measured top h 1080.4 (SyringeTowerTop) above h 420 inside the tent by 25 and 50 under its roof (X 68.5..153.5, Y 92.7..319.2, h 420.0..1080.4; roof margin 50.0)
@@ -225,13 +229,12 @@ Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front
   PASS  Y stepper right's motor face (X 893.8..970.0) stands 10.0 in X from the outboard corner posts' inner faces (>= 10, HeadSkinClear, whatever the plate's Y extent)
   OWED  Y stepper right (Y 0.0..458.8) also stays 10 or more in Y from the outboard corner posts (Y to 0.0 and from 458.8): 0.0
         rests on YStepperZone (ASSUMED)
-  info  spin coater lid: 241.3 across, 60 thick (plates 42.86), swept flat at h 281.2..341.2 about a vertical pivot at X 111.0, Y 458.79 (ASSUMED), arm 188.1, 90 deg between park and cure plus 32 past each end, reserved on both sides: plan X -197.7..419.7, Y 150.0..679.1, h 281.2..341.2
-  OWED  the lid's swept slab meets no gantry member (post_-102_459 (24000 mm3)): with the pivot on the back members' inner face, a swing past 90 deg toward the rear reaches behind it
-        rests on LidModel (ASSUMED), LidOverSwingDeg (ASSUMED), LidPivot (ASSUMED), BasinRimH (ASSUMED), LidRunClear (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED)
-  OWED  with today's StripLeftX 350.0 the lid's swept slab (h 281.2..341.2) meets no storage keep-in or payload zone (Storage_LibraryTower (170446 mm3), Storage_LibraryPadRise (12829 mm3), Payload_B (196476 mm3)). Split by park side (storage lead, 2026-12-04): parked toward -X the lid over the chuck has its +X edge at X 231.6 (234.9 with the measured syringe X 114.3) and the library's nearest part in the band is at X 344.7, 113.1 in plan with no over-swing toward +X: it clears; parked toward +X the swing crosses the library at lid height, a real conflict that only a stop or parking on -X fixes
-        rests on LidModel (ASSUMED), LidOverSwingDeg (ASSUMED), LidPivot (ASSUMED), BasinRimH (ASSUMED), LidRunClear (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), StripLeftX (ASSUMED)
-  OWED  with the strip at the right members, X 256.0 the lid's swept slab (h 281.2..341.2) meets no storage keep-in or payload zone (Storage_LibraryTower (922318 mm3), Storage_LibraryPadRise (68560 mm3), Payload_B (950824 mm3)). Split by park side (storage lead, 2026-12-04): parked toward -X the lid over the chuck has its +X edge at X 231.6 (234.9 with the measured syringe X 114.3) and the library's nearest part in the band is at X 250.7, 19.1 in plan with no over-swing toward +X: it clears; parked toward +X the swing crosses the library at lid height, a real conflict that only a stop or parking on -X fixes
-        rests on LidModel (ASSUMED), LidOverSwingDeg (ASSUMED), LidPivot (ASSUMED), BasinRimH (ASSUMED), LidRunClear (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), StripLeftX (ASSUMED)
+  info  spin coater lid: 241.3 across, 60 thick (plates 42.86), swept flat at h 281.2..341.2 about a vertical pivot at X 111.0, Y 458.79 (ASSUMED, and physically wrong: the parked lid's centre lands on the back wall line), arm 188.1, 90 deg from cure to park toward +X (MEAS) plus 32 past each end: plan X -109.3..419.7, Y 150.0..679.1, h 281.2..341.2
+  PASS  the lid's swept slab meets no gantry member (none)
+  CONFLICT  with today's StripLeftX 350.0 the lid's swept slab (h 281.2..341.2) meets no storage keep-in or payload zone (Storage_LibraryTower (170446 mm3), Storage_LibraryPadRise (12829 mm3), Payload_B (196476 mm3)). The lid parks toward +X, the storage side (owner, 2026-12-04), so its swing crosses the library at lid height; the library's pads, payload and spine reach h 350. The extent of the overlap is ASSUMED (it rests on the assumed pivot and arm), the conflict is not. Parked toward -X instead, the lid over the chuck would have its +X edge at X 231.6 (234.9 with the measured syringe X 114.3) against the library's nearest part in the band at X 344.7, 113.1 in plan, and would clear
+        open design conflict, #365
+  CONFLICT  with the strip at the right members, X 256.0 the lid's swept slab (h 281.2..341.2) meets no storage keep-in or payload zone (Storage_LibraryTower (922318 mm3), Storage_LibraryPadRise (68560 mm3), Payload_B (950824 mm3)). The lid parks toward +X, the storage side (owner, 2026-12-04), so its swing crosses the library at lid height; the library's pads, payload and spine reach h 350. The extent of the overlap is ASSUMED (it rests on the assumed pivot and arm), the conflict is not. Parked toward -X instead, the lid over the chuck would have its +X edge at X 231.6 (234.9 with the measured syringe X 114.3) against the library's nearest part in the band at X 250.7, 19.1 in plan, and would clear
+        open design conflict, #365
   info  storage keep-in CameraKeepIn is left out of the checks: stale storage placeholder, to be removed (#240: the camera is on the head). Owner direction of 2026-11-28, relayed by the sensors lead on 2026-11-29: 'The camera goes on the gantry head, not over the prep towers. The head lead mounts it.' It stays a host-side USB device; its cable runs in the X and Y chains to UB (#277), and the head lead's mounting rule keeps camera, bracket and cable exit inside the head envelope
   PASS  the lid's swept slab stays clear of the control box (0 mm3 shared)
 
@@ -361,7 +364,7 @@ Enclosure parts against the keep-ins
   PASS  Payload_D meets no enclosure part (none)
   PASS  Payload_T1 meets no enclosure part (none)
   PASS  Payload_T2 meets no enclosure part (none)
-  OWED  SpinLid_swing meets no enclosure part (Skin_RL0_fixed (46200 mm3), Skin_RL_fixed (37144 mm3), Tent_Post2 (11681 mm3), ChaseBaffle_CornerLeft (18172 mm3), Spacers_Rear_zone (15740 mm3))
+  OWED  SpinLid_swing meets no enclosure part (Skin_RL_fixed (34444 mm3))
         rests on LidModel (ASSUMED), LidOverSwingDeg (ASSUMED), LidPivot (ASSUMED), BasinRimH (ASSUMED), LidRunClear (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED)
   OWED  ControlBox meets no enclosure part (Spacers_Right_zone (679120 mm3))
         rests on StripLeftX (ASSUMED)
@@ -416,19 +419,19 @@ Neighbors
         rests on NeighborRoom (ASSUMED)
 
 Owed checks by the soft value they rest on
-    9  Head.ChuckX (ASSUMED)
-    9  Head.ChuckY (ASSUMED)
-    6  StripLeftX (ASSUMED)
-    5  LidModel (ASSUMED)
-    5  LidOverSwingDeg (ASSUMED)
-    5  LidPivot (ASSUMED)
-    5  BasinRimH (ASSUMED)
-    5  LidRunClear (ASSUMED)
+    6  Head.ChuckX (ASSUMED)
+    6  Head.ChuckY (ASSUMED)
+    4  StripLeftX (ASSUMED)
     4  Head.SyringeTopB0 (PHOTO)
     4  Head.ShelfU (PHOTO)
     4  YStepperZone (ASSUMED)
     3  NeighborRoom (ASSUMED)
     2  MemberBands.left/right (ASSUMED)
+    2  LidModel (ASSUMED)
+    2  LidOverSwingDeg (ASSUMED)
+    2  LidPivot (ASSUMED)
+    2  BasinRimH (ASSUMED)
+    2  LidRunClear (ASSUMED)
     1  SideRails (ASSUMED)
     1  DwFootH (PROVISIONAL)
     1  OverheadShelfH (ASSUMED)
@@ -456,7 +459,7 @@ Owed measurements (each OWED check above names the values it rests on)
   - side 2040 inner face: the left side 2040's inner face, measured from the Z center at X0, to confirm that the post and the rail are flush (the Gripper-B warning rests on it) (replaces SideRails)
   - X beam left end: the inboard X and the heights of the X beam's left-end hardware: its corner brackets and the X endstop, above the side 2040 (Gripper-B's camera bridge band, h 461.7..499.7) (replaces GantryTallTop)
   - lid top plate: the top plate's thickness (taken as 1/8 in), what stands above it (60 in all is taken), and the PC4-M10 push-in fitting's height on the #251 diffuser cup, from #302 (replaces LidModel)
-  - lid pivot: the lid pivot's X and Y against the chuck's axis, the arm length (pivot to lid centre), the park side, and the swing stops (without them about 32 deg past each end is reserved) (replaces LidPivot, LidOverSwingDeg)
+  - lid pivot: the lid pivot's X and Y against the chuck's axis, the arm length (pivot to lid centre) and the swing stops (without them about 32 deg past each end is reserved); the parked lid's +X reach, front and rear extent from the back wall, and bottom and top heights (asked by the storage lead) (replaces LidPivot, LidOverSwingDeg)
   - basin rim height: the basin's rim above the table (276.2 taken from the module's 176.2 plus the basin, stacked), and the running clearance under the lid (replaces BasinRimH)
   - spin coater module: the module's lift height for its lift-out service path (straight up, then out through a hand zone or F-SYR; its 203.2 diameter and 176.2 height are measured), from #302 (replaces SpinModule)
   - chuck place and height: the head interface's owed values; the owner read the chuck top at about h 235 (9 1/4 in) on 2026-12-04, which the head lead adopts in #349. The bowl envelope's base moves with the head interface's ChuckTop (140 there today) once #349 lands (replaces Head.ChuckX, Head.ChuckY, Head.ChuckTop)
@@ -469,4 +472,4 @@ Owed measurements (each OWED check above names the values it rests on)
   - J_MAX_POS: an action, not a reading: lower J_MAX_POS to the measured B at a dose (the head interface's warning); until then B 295 drives the B post 24 mm lower than the swept volume here (replaces Head B sweep)
   - tent film UV: transmission at 365 to 405 nm of the chosen film (replaces TentFilm)
 
-0 check(s) failed, 26 owed, 0 warning(s)
+0 check(s) failed, 23 owed, 2 conflict(s), 0 warning(s)
