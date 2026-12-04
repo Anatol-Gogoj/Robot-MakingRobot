@@ -5689,7 +5689,8 @@ def BuildFrame():
         return y
 
     pieces, sticks = CutPieces(), NestSticks()
-    sh.Text(tx, 126.0, "Cut list: 2020, 6 mm slot, from 1000 mm sticks", size=1.7, weight="bold")
+    sh.Text(tx, 126.0, "Cut list: 2020, 6 mm slot, from %s mm sticks (shop copy: sheet 6)" % Mm(StickL),
+            size=1.7, weight="bold")
     y = Table(127.4, [27.0, 7.0, 11.0, 32.0], [["Part", "Qty", "Length", "Ends"]] +
               [[nm, str(n), Mm(L), ends] for nm, n, L, ends in pieces])
     plan = ["%d: %s" % (i + 1, " + ".join(Mm(L) for L in s)) for i, s in enumerate(sticks)]
@@ -6007,6 +6008,271 @@ def BuildGantry():
         "Views 1:5, detail C 1:1. Drawn 2026-10-19.",
         "Issue #158, part A. Design, not yet built.",
         "Gantry heights: owner's tape, 2026-10-19.",
+    ])
+    return sh
+
+
+# ---------------------------------------------------------------- sheet 6: the shop cut list
+
+# Sheet 6 (issue #360): every 2020 and DIN rail cut on one page for the shop. It draws on the same
+# functions as sheet 4's cut list, the BoM and the operator panel model: CutPieces() and NestSticks() for
+# the box frame, OpFrameCuts() and OpFrameSticks() for the operator panel's frame, NestDinRails() for the
+# DIN rails, with StickL, Kerf, EndTrim and DinRailStock. CutNests() repeats each first-fit nest with the
+# part names attached and refuses one that differs from the function it stands for, so the sheet and
+# sheet 4 cannot disagree. No length on the sheet is typed: each comes from those functions.
+CutRowFill = ("#99DDFF", "#EEDD88")   # Tol light: the cut groups of a stick alternate
+CutWasteFill = "#DDDDDD"              # Tol light pale grey: squaring cut and drop
+CutClampMin = 60.0                    # assumed: the shortest end the saw's vise holds; measure it on the saw
+
+
+def OpFrameEnds():
+    """End work of each OpFrameCuts() piece, by name, from the joints described above OpProfile."""
+    c = Mm(OpProfile / 2)
+    return {"rail (top, bottom)": "drill %s%s across, %s from each end, from the outer face (posts)"
+                                  % (Dia, Mm(HoleM5), c),
+            "post (left, right)": "tap M5 both ends",
+            "spine": "drill %s%s across, %s from each end, from the back face (risers)" % (Dia, Mm(HoleM5), c),
+            "riser": "tap M5 back end; front end on %d corner brackets" % OpRiserBrackets}
+
+
+def CutFirstFit(items, stock):
+    """First fit decreasing, as NestSticks() and NestDinRails(): items are (name, length, ends); returns
+    a list of sticks, each a list of items in cutting order. Each piece costs its length plus one Kerf,
+    and each stick loses EndTrim to its squaring cut."""
+    sticks = []
+    for it in sorted(items, key=lambda it: -it[1]):
+        for s in sticks:
+            if sum(p[1] + Kerf for p in s) + it[1] + Kerf <= stock - EndTrim:
+                s.append(it)
+                break
+        else:
+            sticks.append([it])
+    return sticks
+
+
+def CutDrop(stick, stock, kerf=None, trim=None):
+    """What is left of a stick after its squaring cut and every piece with its kerf."""
+    kerf = Kerf if kerf is None else kerf
+    trim = EndTrim if trim is None else trim
+    return stock - trim - sum(p[1] + kerf for p in stick)
+
+
+def CutNests():
+    """[(key, title, stock, tool, sticks)] for the three sections of sheet 6, each stick a list of
+    (name, length, ends) in cutting order. Raises if the box or DIN rail nest differs from NestSticks() or
+    NestDinRails(), if the operator panel nest takes another number of sticks than OpFrameSticks() or
+    other pieces than OpFrameCuts() (OpFrameSticks() returns only a count), if a count differs from
+    CutPieces(), or if the real blade could leave a shorter drop than the sheet lists."""
+    endDeg, sqDeg = CutToolChecks()
+    box = CutFirstFit([(nm, L, ends) for nm, n, L, ends in CutPieces() for _ in range(n)], StickL)
+    if [[p[1] for p in s] for s in box] != NestSticks():
+        raise ValueError("sheet 6's box frame nest differs from NestSticks()")
+    ends = OpFrameEnds()
+    if sorted(ends) != sorted(nm for nm, _, _ in OpFrameCuts()):
+        raise ValueError("OpFrameEnds() names %s, OpFrameCuts() %s"
+                         % (sorted(ends), sorted(nm for nm, _, _ in OpFrameCuts())))
+    op = CutFirstFit([(nm, L, ends[nm]) for nm, n, L in OpFrameCuts() for _ in range(n)], StickL)
+    if len(op) != OpFrameSticks():
+        raise ValueError("sheet 6's operator panel nest takes %d sticks, OpFrameSticks() %d"
+                         % (len(op), OpFrameSticks()))
+    if sorted((p[0], p[1]) for s in op for p in s) != sorted((nm, L) for nm, n, L in OpFrameCuts()
+                                                             for _ in range(n)):
+        raise ValueError("sheet 6's operator panel pieces differ from OpFrameCuts()")
+    din = []
+    for deck, rails in (("upper", UpperRails()), ("lower", LowerRails())):
+        for nm, r in rails.items():
+            din.append(("%s deck, %s rail" % (deck.capitalize(), nm), r["a1"] - r["a0"],
+                        "file square, deburr"))
+    din = CutFirstFit(din, DinRailStock)
+    want = NestDinRails()
+    if len(din) != len(want) or any(len(a) != len(b) or any(abs(p[1] - q) > 1e-6 for p, q in zip(a, b))
+                                    for a, b in zip(din, want)):
+        raise ValueError("sheet 6's DIN rail nest differs from NestDinRails()")
+    for s in box + op:
+        # the blade's own kerf and a squaring cut of a full kerf must not eat into the listed drop
+        if CutDrop(s, StickL, BladeKerf, max(EndTrim, BladeKerf)) < CutDrop(s, StickL) - 1e-9:
+            raise ValueError("with the blade's %.2f mm kerf, a stick of %s leaves less than listed"
+                             % (BladeKerf, " + ".join(Mm(p[1]) for p in s)))
+    for nm, n, L, _ in CutPieces():
+        got = sum(1 for s in box for p in s if p[0] == nm and p[1] == L)
+        if got != n:
+            raise ValueError("sheet 6 lists %d of %s, CutPieces() %d" % (got, nm, n))
+    return [("B", "Control box frame: 2020, 6 mm slot, from %s mm sticks" % Mm(StickL), StickL, "saw", box),
+            ("P", "Operator panel frame: 2020, from the same sticks", StickL, "saw", op),
+            ("R", "DIN rails: from the %d aluminum rails on hand, %s mm (%s in) each"
+             % (DinRailsOnHand, Mm(DinRailStock), Mm(DinRailStock / 25.4)), DinRailStock, "hacksaw", din)]
+
+
+def CutGroups(stick):
+    """A stick's pieces as [(name, length, ends, count)], neighbours of the same name and length merged."""
+    out = []
+    for nm, L, ends in stick:
+        if out and out[-1][0] == nm and out[-1][1] == L:
+            out[-1][3] += 1
+        else:
+            out.append([nm, L, ends, 1])
+    return out
+
+
+def CutBox(sh, x, y, w, h):
+    """An unfilled outline, as a path: a rect with a line class would be filled black."""
+    sh.Wire([(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)], "sg")
+
+
+def Inch(v):
+    return "%.2f" % (v / 25.4)
+
+
+def BuildCutList():
+    sh = Sheet("RMR control box: cut list, 2020 and DIN rails")
+    nests = CutNests()
+    endDeg, _ = CutToolChecks()
+    nBox = len(nests[0][4])
+    nOp = len(nests[1][4])
+    DrawFrame(sh, "RMR control box: cut list, 2020 extrusion and DIN rails",
+              "For the shop. Every length comes from tools/draw_wiring.py (CutPieces, NestSticks, OpFrameCuts, "
+              "NestDinRails), as on sheet 4 and in bom_frame.csv. Millimeters; inches beside them.")
+
+    # ------------------------------------------------ the three nests, left column
+    xs, xc, xq, xp, xmm, xin, xe = 10.0, 21.0, 27.5, 34.0, 99.0, 113.0, 117.0
+    barX, barW = 34.0, 96.0
+    size, lead = 2.2, 3.45
+    y = 22.0
+    for key, title, stock, tool, sticks in nests:
+        pieces = sum(len(s) for s in sticks)
+        total = sum(p[1] for s in sticks for p in s)
+        sh.Text(xs, y, "%s. %s" % (key, title), size=2.6, weight="bold")
+        y += 3.6
+        sh.Text(xs, y, "%d pieces, %s mm in all, from %d %s %s to %s%d. Kerf allowed %s mm a cut, squaring cut "
+                "%s mm a %s. Pieces in cutting order, longest first."
+                % (pieces, Mm(round(total)), len(sticks), "sticks" if tool == "saw" else "rails",
+                   key + "1", key, len(sticks), Mm(Kerf), Mm(EndTrim), "stick" if tool == "saw" else "rail"),
+                size=1.7)
+        y += 3.4
+        hy = y
+        for x, label, anchor in ((xs, "Stick" if tool == "saw" else "Rail", "start"), (xc, "Cut", "start"),
+                                 (xq, "Qty", "start"), (xp, "Part", "start"), (xmm, "mm", "end"),
+                                 (xin, "in", "end"), (xe, "End work and use" if key == "B" else "End work", "start")):
+            sh.Text(x, hy, label, size=1.8, weight="bold", anchor=anchor)
+        sh.Wire([(xs, hy + 0.9), (215.0, hy + 0.9)], "zl")
+        y = hy + 0.9
+        for i, s in enumerate(sticks):
+            # stick row: its name, a bar to scale, and the waste
+            y += lead
+            sh.Text(xs, y, "%s%d" % (key, i + 1), size=2.2, weight="bold")
+            sc = barW / stock
+            by, bh = y - 2.4, 2.9
+            bx = barX
+            sh.FillRect(bx, by, EndTrim * sc, bh, CutWasteFill)
+            bx += EndTrim * sc
+            groups = CutGroups(s)
+            for g, (nm, L, ends, n) in enumerate(groups):
+                for _ in range(n):
+                    sh.FillRect(bx, by, L * sc, bh, CutRowFill[g % 2])
+                    CutBox(sh, bx, by, L * sc, bh)
+                    if L * sc > 2.2:
+                        sh.Text(bx + L * sc / 2, by + 2.15, str(g + 1), size=1.6, anchor="middle")
+                    bx += (L + Kerf) * sc
+            drop = CutDrop(s, stock)
+            sh.FillRect(bx, by, barX + barW - bx, bh, CutWasteFill)
+            CutBox(sh, barX, by, barW, bh)
+            sh.Text(barX + barW + 2.0, y, "drop %s mm (%s in); squaring %s, kerf %d x %s"
+                    % (Mm(drop), Inch(drop), Mm(EndTrim), len(s), Mm(Kerf)), size=1.7)
+            for g, (nm, L, ends, n) in enumerate(groups):
+                y += lead
+                sh.FillRect(xc - 0.6, y - 2.2, 4.2, 2.9, CutRowFill[g % 2])
+                sh.Text(xc + 1.5, y, str(g + 1), size=size, anchor="middle")
+                sh.Text(xq, y, "%d x" % n, size=size)
+                sh.Text(xp, y, nm[:1].upper() + nm[1:], size=size)
+                sh.Text(xmm, y, Mm(L), size=size, anchor="end", weight="bold")
+                sh.Text(xin, y, Inch(L), size=size, anchor="end")
+                sh.Text(xe, y, ends, size=1.8)
+            sh.Wire([(xs, y + 1.0), (215.0, y + 1.0)], "sg")
+            y += 1.0
+        y += 5.0
+
+    # ------------------------------------------------ how to cut, stops, title: right column
+    rx, rw = 224.0, 124.0
+    tapDrill = 5.0 - ThreadPitch["M5"]
+    bonds = [(part, n) for _, part, n, land in BondPoints() if land.startswith("tapped")]
+    tight = min(((CutDrop(s, StickL), "%s%d" % (k, i + 1)) for k, _, _, _, ss in nests[:2]
+                 for i, s in enumerate(ss)))
+    short = ["%s%d (%s mm)" % (k, i + 1, Mm(CutDrop(s, StickL))) for k, _, _, _, ss in nests[:2]
+             for i, s in enumerate(ss) if CutDrop(s, StickL) < CutClampMin]
+    how = [
+        ("Saw", "The 10 in miter saw with the 100-tooth thin-aluminum blade and the try square (bom_frame.csv, "
+                "Cutting tools). The blade takes %s mm a cut against the %s mm allowed, so each drop comes out "
+                "at least as long as listed. Face shield over safety glasses."
+                % (Mm(round(BladeKerf, 1)), Mm(Kerf))),
+        ("Clamp", "Clamp the long side of the stick in the vise, on the side away from the stop; the piece "
+                  "rests on the stop. Let the blade stop before raising it, so a short piece between the blade "
+                  "and the stop is not thrown. %s"
+                  % ("On the last cut of %s the drop is under %s mm: clamp the piece against the stop and let "
+                     "the drop fall free." % (" and ".join(short), Mm(CutClampMin)) if short else "")),
+        ("Square", "Set the blade square to the table and to the fence with the try square, and check every cut "
+                   "end with it: within %s mm across the %s mm face (%.2f deg)."
+                   % (Mm(EndSquare), Mm(Frame), endDeg)),
+        ("Sticks", "Pull %d sticks: %d for the box (B), %d for the operator panel (P). Measure each one; the "
+                   "tightest, %s, needs %s mm of stick. Square one factory end first: the plan allows %s mm, and "
+                   "even a full %s mm kerf leaves each drop at least as listed."
+                   % (nBox + nOp, nBox, nOp, tight[1], Mm(StickL - tight[0]), Mm(EndTrim),
+                      Mm(round(BladeKerf, 1)))),
+        ("Stop", "A spare stick clamped to the bench in line with the fence, shimmed to the table, with a spare "
+                 "corner bracket on a T-nut in its top slot as the stop. Set it to the length from the blade's "
+                 "near face, cut one piece, measure it, adjust, then cut the rest."),
+        ("Order", "Work down the Stops table, longest first. Each stick lists its pieces longest first, so one "
+                  "stop setting serves every stick that carries that length. Cut equal parts against one stop: "
+                  "the plates set the squareness."),
+        ("Ends", "Deburr both ends and mark each piece with its part and stick. Tap M5: drill %s mm, then the "
+                 "M5 x %s hand tap. %s%s holes: the 7/32 in drill (bom_frame.csv, Tools)."
+                 % (Mm(tapDrill), Mm(ThreadPitch["M5"]), Dia, Mm(HoleM5))),
+        ("Bonds", "Box only, after cutting: one M5 bond hole, drilled and tapped through the slot floor into the "
+                  "core, in each %s (sheet 4, PE bonding)." % ", ".join("%s (%d)" % (p, n) for p, n in bonds)),
+        ("DIN rails", "Hacksaw. Square one factory end, mark each piece from the squared end with the try square, "
+                      "cut on the waste side of the line and file to it. A cut and its filing may take up to %s mm."
+                      % Mm(Kerf)),
+    ]
+    y = 22.0
+    sh.Text(rx, y, "How to cut", size=2.6, weight="bold")
+    y += 3.6
+    for head, text in how:
+        lines = textwrap.wrap(text, 88)
+        sh.Text(rx, y, head, size=1.9, weight="bold")
+        sh.Lines(rx + 14.0, y, lines, size=1.9, lead=2.5)
+        y += 2.5 * len(lines) + 0.9
+
+    # stops: every distinct 2020 length, longest first, with the sticks that carry it
+    y += 2.0
+    sh.Text(rx, y, "Stops, 2020 (B and P sticks), longest first", size=2.6, weight="bold")
+    y += 3.6
+    cols = [(rx, "Stop mm", "start"), (rx + 25.0, "in", "end"), (rx + 29.0, "Pieces", "start"),
+            (rx + 42.0, "Sticks", "start"), (rx + 64.0, "Part", "start")]
+    for x, label, anchor in cols:
+        sh.Text(x, y, label, size=1.8, weight="bold", anchor=anchor)
+    sh.Wire([(rx, y + 0.9), (rx + rw, y + 0.9)], "zl")
+    stops = {}
+    for k, _, _, _, ss in nests[:2]:
+        for i, s in enumerate(ss):
+            for nm, L, _ in s:
+                e = stops.setdefault((L, nm), [0, []])
+                e[0] += 1
+                if "%s%d" % (k, i + 1) not in e[1]:
+                    e[1].append("%s%d" % (k, i + 1))
+    for (L, nm), (n, where) in sorted(stops.items(), key=lambda kv: (-kv[0][0], kv[0][1])):
+        y += 2.9
+        sh.Text(rx + 16.0, y, Mm(L), size=1.9, anchor="end", weight="bold")
+        sh.Text(rx + 25.0, y, Inch(L), size=1.9, anchor="end")
+        sh.Text(rx + 29.0, y, str(n), size=1.9)
+        sh.Text(rx + 42.0, y, ", ".join(where), size=1.9)
+        sh.Text(rx + 64.0, y, nm[:1].upper() + nm[1:], size=1.9)
+    sh.Wire([(rx, y + 1.0), (rx + rw, y + 1.0)], "zl")
+
+    TitleBlock(sh, 288, 186, 60, 21.5, [
+        "Cut list, 2020 and DIN rails",
+        "Sheet 6. Legal, landscape, 100 %.",
+        "Bars to scale per stock length. Drawn 2026-12-04.",
+        "Issue #360. Design, not yet cut.",
+        "Same nests as sheet 4 and bom_frame.csv.",
     ])
     return sh
 
@@ -7659,7 +7925,8 @@ def Main():
               ("wiring_din_rails_colors_legal.svg", BuildTerminalColors()),
               ("packing_study_legal.svg", BuildPacking()),
               ("frame_plates_legal.svg", BuildFrame()),
-              ("gantry_mount_legal.svg", BuildGantry())]
+              ("gantry_mount_legal.svg", BuildGantry()),
+              ("cut_list_legal.svg", BuildCutList())]
     for name, sh in sheets:
         path = os.path.join(outDir, name)
         with open(path, "w", encoding="utf-8", newline="\n") as f:
