@@ -625,9 +625,30 @@ def TallChecks(rep, swept, obs, sto, lid, steppers):
     mem = ["%s (%.0f mm3)" % (n, Meets(slab, s_)) for n, s_ in FrameMembers() if Meets(slab, s_)]
     rep.Check(not mem, "the lid's swept slab meets no gantry member (%s): with the pivot on the back members' inner "
               "face, a swing past 90 deg toward the rear reaches behind it" % (", ".join(mem) or "none"), LidDeps)
-    hits = ["%s (%.0f mm3)" % (n, Meets(slab, ks)) for n, (ks, _) in sto.items() if Meets(slab, ks)]
-    rep.Check(not hits, "the lid's swept slab meets no storage keep-in or payload zone (%s)" % (", ".join(hits) or "none"),
-              LidDeps + StripPlace)
+    # the library against the lid at both strip positions: today's StripLeftX and the strip at the right members
+    # (StripLeftAtRight, the storage interface's revision D); the storage lead's split by park side (2026-12-04)
+    h0, h1 = E.LidSlabH
+    edge = E.Head["ChuckX"] + li["R"]                      # the lid's +X edge over the chuck
+    for label, dx in (("today's StripLeftX %.1f" % E.StripLeftX, 0.0),
+                      ("the strip at the right members, X %.1f" % E.StripLeftAtRight, E.StripLeftAtRight - E.StripLeftX)):
+        hits, near = [], None
+        for n, (ks, kb) in sto.items():
+            if kb[5] <= h0 or kb[4] >= h1:
+                continue                                   # not in the lid's height band
+            moved = ks.copy()
+            moved.translate(V(dx, 0, 0))
+            near = kb[0] + dx if near is None else min(near, kb[0] + dx)
+            v = Meets(slab, moved)
+            if v:
+                hits.append("%s (%.0f mm3)" % (n, v))
+        rep.Check(not hits, "with %s the lid's swept slab (h %.1f..%.1f) meets no storage keep-in or payload zone (%s). "
+                  "Split by park side (storage lead, 2026-12-04): parked toward -X the lid over the chuck has its +X edge "
+                  "at X %.1f (%.1f with the measured syringe X %.1f) and the library's nearest part in the band is at X "
+                  "%.1f, %.1f in plan with no over-swing toward +X: it clears; parked toward +X the swing crosses the "
+                  "library at lid height, a real conflict that only a stop or parking on -X fixes"
+                  % (label, h0, h1, ", ".join(hits) or "none", edge, E.SyringeAxisX + li["R"], E.SyringeAxisX,
+                     near if near is not None else float("nan"),
+                     (near - edge) if near is not None else float("nan")), LidDeps + StripPlace)
     for k, why in E.StaleStorageKeepIns.items():
         rep.Info("storage keep-in %s is left out of the checks: %s" % (k, why))
 

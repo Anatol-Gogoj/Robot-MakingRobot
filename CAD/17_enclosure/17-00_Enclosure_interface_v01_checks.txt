@@ -228,7 +228,9 @@ Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front
   info  spin coater lid: 241.3 across, 60 thick (plates 42.86), swept flat at h 281.2..341.2 about a vertical pivot at X 111.0, Y 458.79 (ASSUMED), arm 188.1, 90 deg between park and cure plus 32 past each end, reserved on both sides: plan X -197.7..419.7, Y 150.0..679.1, h 281.2..341.2
   OWED  the lid's swept slab meets no gantry member (post_-102_459 (24000 mm3)): with the pivot on the back members' inner face, a swing past 90 deg toward the rear reaches behind it
         rests on LidModel (ASSUMED), LidOverSwingDeg (ASSUMED), LidPivot (ASSUMED), BasinRimH (ASSUMED), LidRunClear (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED)
-  OWED  the lid's swept slab meets no storage keep-in or payload zone (Storage_LibraryTower (170446 mm3), Storage_LibraryPadRise (12829 mm3), Payload_B (196476 mm3))
+  OWED  with today's StripLeftX 350.0 the lid's swept slab (h 281.2..341.2) meets no storage keep-in or payload zone (Storage_LibraryTower (170446 mm3), Storage_LibraryPadRise (12829 mm3), Payload_B (196476 mm3)). Split by park side (storage lead, 2026-12-04): parked toward -X the lid over the chuck has its +X edge at X 231.6 (234.9 with the measured syringe X 114.3) and the library's nearest part in the band is at X 344.7, 113.1 in plan with no over-swing toward +X: it clears; parked toward +X the swing crosses the library at lid height, a real conflict that only a stop or parking on -X fixes
+        rests on LidModel (ASSUMED), LidOverSwingDeg (ASSUMED), LidPivot (ASSUMED), BasinRimH (ASSUMED), LidRunClear (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), StripLeftX (ASSUMED)
+  OWED  with the strip at the right members, X 256.0 the lid's swept slab (h 281.2..341.2) meets no storage keep-in or payload zone (Storage_LibraryTower (922318 mm3), Storage_LibraryPadRise (68560 mm3), Payload_B (950824 mm3)). Split by park side (storage lead, 2026-12-04): parked toward -X the lid over the chuck has its +X edge at X 231.6 (234.9 with the measured syringe X 114.3) and the library's nearest part in the band is at X 250.7, 19.1 in plan with no over-swing toward +X: it clears; parked toward +X the swing crosses the library at lid height, a real conflict that only a stop or parking on -X fixes
         rests on LidModel (ASSUMED), LidOverSwingDeg (ASSUMED), LidPivot (ASSUMED), BasinRimH (ASSUMED), LidRunClear (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), StripLeftX (ASSUMED)
   info  storage keep-in CameraKeepIn is left out of the checks: stale storage placeholder, to be removed (#240: the camera is on the head). Owner direction of 2026-11-28, relayed by the sensors lead on 2026-11-29: 'The camera goes on the gantry head, not over the prep towers. The head lead mounts it.' It stays a host-side USB device; its cable runs in the X and Y chains to UB (#277), and the head lead's mounting rule keeps camera, bracket and cable exit inside the head envelope
   PASS  the lid's swept slab stays clear of the control box (0 mm3 shared)
@@ -414,16 +416,16 @@ Neighbors
         rests on NeighborRoom (ASSUMED)
 
 Owed checks by the soft value they rest on
-    8  Head.ChuckX (ASSUMED)
-    8  Head.ChuckY (ASSUMED)
-    5  StripLeftX (ASSUMED)
+    9  Head.ChuckX (ASSUMED)
+    9  Head.ChuckY (ASSUMED)
+    6  StripLeftX (ASSUMED)
+    5  LidModel (ASSUMED)
+    5  LidOverSwingDeg (ASSUMED)
+    5  LidPivot (ASSUMED)
+    5  BasinRimH (ASSUMED)
+    5  LidRunClear (ASSUMED)
     4  Head.SyringeTopB0 (PHOTO)
     4  Head.ShelfU (PHOTO)
-    4  LidModel (ASSUMED)
-    4  LidOverSwingDeg (ASSUMED)
-    4  LidPivot (ASSUMED)
-    4  BasinRimH (ASSUMED)
-    4  LidRunClear (ASSUMED)
     4  YStepperZone (ASSUMED)
     3  NeighborRoom (ASSUMED)
     2  MemberBands.left/right (ASSUMED)
@@ -467,4 +469,4 @@ Owed measurements (each OWED check above names the values it rests on)
   - J_MAX_POS: an action, not a reading: lower J_MAX_POS to the measured B at a dose (the head interface's warning); until then B 295 drives the B post 24 mm lower than the swept volume here (replaces Head B sweep)
   - tent film UV: transmission at 365 to 405 nm of the chosen film (replaces TentFilm)
 
-0 check(s) failed, 25 owed, 0 warning(s)
+0 check(s) failed, 26 owed, 0 warning(s)
