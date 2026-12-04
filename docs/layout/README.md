@@ -51,6 +51,7 @@ Robot-MakingRobot/
 │   ├── 15_storage_towers/          Mask Stowage/ (with the StowageInterface checks and envelope), Belt Elevator/
 │   ├── 16_head_interface/          Head Interface/
 │   ├── 17_enclosure/               new (#332): the enclosure interface's envelope and checks
+│   ├── 18_machine_assembly/        new (#352): the master machine assembly, its views and checks
 │   └── 90_superseded/              Filter Sandwich Subassembly/
 ├── docs/                           one folder per subsystem
 │   ├── adr/                        unchanged
