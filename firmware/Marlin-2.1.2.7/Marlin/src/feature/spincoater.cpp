@@ -58,8 +58,18 @@ static bool     _datumSet    = false;
 // search that completed (procedure_result 0, or unreadable per
 // docs/adr/0003); cleared when doIndexHome() starts, so a search that fails
 // leaves it false. Neither changes _homePos or _datumSet. doSetHome() (M751)
-// is refused while it is false. Issue #45.
+// is refused while it is false. Issue #45. A motor-power loss also clears it
+// (invalidateFrame(), issue #132): the ODrive sits behind the motor
+// contactor, so the loss power-cycles it and its frame restarts unreferenced.
 static bool     _frameValid  = false;
+// Counts motor-power losses (invalidateFrame()). doIndexHome() snapshots it
+// when the search starts and references the frame only if it is unchanged
+// when the search completes: a loss during the search may have restarted the
+// ODrive, which then reports IDLE and a fresh procedure_result for a search it
+// never finished. docs/adr/0026 D1, issue #132. 16 bits: motor_power::task()
+// polls at 20 Hz, so even a chattering contact cannot wrap it back to the
+// snapshot within one search (under 45 s, 900 polls, 450 losses).
+static uint16_t _frameLossCount = 0;
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  Strict numeric parsing  (issue #44)
@@ -117,7 +127,7 @@ static bool parseStrictInt(const String &s, int &out) {
 
 volatile bool Spincoater::abortRequested = false;
 void Spincoater::requestAbort() { abortRequested = true; }
-void Spincoater::safeStop() { if (isReady()) setVelocity(0); }  // no-op if the ODrive serial was never begun
+void Spincoater::safeStop() { if (isReady()) setVelocity(0); }  // no-op before a boot, and after a motor-power loss until the next boot (#132); kill() still runs emergencyStop()
 
 void Spincoater::init() {
   if (_initialized) return;
@@ -202,6 +212,27 @@ bool Spincoater::boot() {
 }
 
 bool Spincoater::isReady() { return _ready; }
+
+bool Spincoater::isFrameValid() { return _frameValid; }
+
+// Called from motor_power::task(), that is from idle(), which the blocking
+// M750/M752 loops call. So: flags and one print only. No ODrive traffic (the
+// ODrive has just lost power, and an exchange here would nest inside the
+// caller's own), and no idle()/safe_delay(), which would re-enter
+// motor_power::task(). docs/adr/0026 D1, issue #132.
+void Spincoater::invalidateFrame() {
+  ++_frameLossCount;
+  // The next M750/M751/M752 re-probes the link through boot(), which since
+  // #45 writes no datum, so this re-datums nothing.
+  _ready = false;
+  if (_frameValid) {
+    _frameValid = false;
+    SERIAL_ECHOLNPGM("echo:SPIN WARN: Frame invalidated by motor-power loss; run M752 before relying on DEG");
+  }
+  // _homePos and _datumSet are kept: whether the datum's fraction of a turn
+  // survives an ODrive power cycle is #132's bench step 1. Only if it does
+  // not does a loss clear the datum too (the second WARN in the ADR).
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  Raw ASCII ODrive communication
@@ -483,6 +514,8 @@ Spincoater::IndexHomeResult Spincoater::doIndexHome() {
   // invalid, so M751 is refused until a search completes. A failed search
   // may be an encoder fault or an ODrive reset that pin 43 did not see.
   _frameValid = false;
+  // A motor-power loss from here on voids this search (issue #132).
+  const uint16_t lossSnapshot = _frameLossCount;
 
   SERIAL_ECHOLNPGM("echo:SPIN STATE:HOMING");
 
@@ -578,9 +611,20 @@ Spincoater::IndexHomeResult Spincoater::doIndexHome() {
       SERIAL_ECHOLNPGM("echo:SPIN WARN: Could not read axis0.procedure_result -- index result unverified");
   }
 
+  // A motor-power loss while the search ran restarted the ODrive, which then
+  // reports IDLE and a procedure_result for a search that did not reference
+  // this frame. Treat the search as failed and leave the frame unreferenced.
+  // The comparison and the write below run with no idle() between them:
+  // getProcedureResult() reads with readRaw(), which polls the UART only, so
+  // motor_power::task() cannot run in between (docs/adr/0026 D1, #132). The
+  // firmware's MOTOR POWER LOST line has already said why; the ODrive is
+  // IDLE (the loop above saw it), so there is nothing to stop.
+  if (_frameLossCount != lossSnapshot) return IndexHomeResult::Failed;
+
   // The search completed (or is unverified, docs/adr/0003): the frame is
-  // index-referenced. Nothing below clears it again, because whatever fails
-  // from here on fails after the reference was taken. Issue #45.
+  // index-referenced. From here on only a motor-power loss clears it again
+  // (invalidateFrame(), issue #132), and the exits below check for that, so
+  // a loss after this point cannot end in a success marker. Issue #45.
   _frameValid = true;
 
   safe_delay(300);  // encoder settle
@@ -612,6 +656,13 @@ Spincoater::IndexHomeResult Spincoater::doIndexHome() {
     }
     // The search loop above already confirmed IDLE. A forceIdle() here could
     // only add an ERR: line ahead of the OK: FRAME_REFERENCED success marker.
+    //
+    // A motor-power loss during the settle delay or the coast wait cleared
+    // the frame and printed its WARN (invalidateFrame()). The frame this
+    // search referenced is gone, so this is no longer a success: M752 must
+    // not print OK: FRAME_REFERENCED, and M750 H1 must not adopt a datum.
+    // Issue #132.
+    if (!_frameValid) return IndexHomeResult::Failed;
     return IndexHomeResult::ReferencedNoDatum;
   }
 
@@ -664,6 +715,12 @@ Spincoater::IndexHomeResult Spincoater::doIndexHome() {
     // After this, |_homePos - guard_pos| <= 0.5 by construction, so the
     // settle below is always a sub-turn move.
   }
+
+  // A motor-power loss since the search (the settle delay, the stable read)
+  // restarted the ODrive in an unreferenced frame: a settle to _homePos would
+  // turn the chuck to an arbitrary angle. Skip it. The ODrive is IDLE (it has
+  // just powered up, or the search left it there). Issue #132.
+  if (!_frameValid) return IndexHomeResult::Failed;
 
   // Step 3: Re-enter position mode and return to the saved home datum.
   SERIAL_ECHOLNPGM("echo:SPIN STATE:HOME_SETTLE");
@@ -764,6 +821,12 @@ Spincoater::IndexHomeResult Spincoater::doIndexHome() {
     SERIAL_ECHOLN(deg);
   }
 
+  // A motor-power loss during the arm or the settle (invalidateFrame() has
+  // printed its WARN): whatever the settle loop saw was measured in a frame
+  // that no longer holds, so the datum was not reached in any sense that
+  // matters. Issue #132.
+  if (!_frameValid) homed = false;
+
   if (homed) SERIAL_ECHOLNPGM("echo:SPIN OK: INDEX_COMPLETE");
   else       SERIAL_ECHOLNPGM("echo:SPIN ERR: INDEX_INCOMPLETE -- datum not reached");
   return homed ? IndexHomeResult::Settled : IndexHomeResult::Failed;
@@ -803,6 +866,15 @@ bool Spincoater::doSetHome() {
     SERIAL_ECHOPGM("echo:SPIN ERR: Refusing to set home, axis moving at ");
     SERIAL_ECHO(vel * 60.0f);
     SERIAL_ECHOLNPGM(" RPM");
+    return false;
+  }
+
+  // feedbackStable() calls idle(), so a motor-power loss may have cleared the
+  // frame since the check at the top (invalidateFrame(), issue #132). Check
+  // again: from here to the write below nothing calls idle(). Same refusal
+  // as a cold M751.
+  if (!_frameValid) {
+    SERIAL_ECHOLNPGM("echo:SPIN ERR: Frame not referenced; run M752, then M751");
     return false;
   }
 
