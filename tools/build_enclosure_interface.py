@@ -364,21 +364,25 @@ def HeadObstacles(Hd, d, bDeep):
 
 
 def StorageKeepIns():
-    """{name: (solid, bounds)}: every storage keep-in's and payload zone's bounding box in this frame (Cuts ignored,
-    so conservative)."""
+    """{name: (solid, bounds)}: every storage keep-in and payload zone in this frame, as the storage interface's own
+    generator builds them (tools/build_stowage_interface.py KeepInSolids() and PayloadSolid(): its primitives, cuts and
+    strip clip, the masks' real footprints), moved by StripLeftX. Until 2026-12-04 these were bounding boxes, whose
+    corners reached where the shapes do not (the lid's check showed a Payload_A overlap that was only a box corner)."""
+    St = LoadGenerator("build_stowage_interface.py")
+    keep = St["KeepInSolids"]()
+    keep = keep[0] if isinstance(keep, tuple) else keep
     out = {}
-    for k in Sto.KeepIns:
-        if k["Name"] in E.StaleStorageKeepIns:
+    shift = V(E.StripLeftX, 0, 0)
+    for name, solid in keep.items():
+        if name in E.StaleStorageKeepIns:
             continue
-        bs = [StripToFrame(PrimBounds(p)) for p in k["Adds"]]
-        b = (min(x[0] for x in bs), max(x[1] for x in bs), min(x[2] for x in bs), max(x[3] for x in bs),
-             min(x[4] for x in bs), max(x[5] for x in bs))
-        out["Storage_" + k["Name"]] = (Box3(*b), b)
-    for key, z in Sto.PayloadZones.items():
-        x, y = Sto.Axes[key]
-        r = Sto.Item["MaskMaxR"] if z["Kind"] == "mask" else Sto.Item["PlateR"]
-        b = StripToFrame((x - r, x + r, y - r, y + r, z["Z"][0], z["Z"][1]))
-        out["Payload_" + key] = (Box3(*b), b)
+        sh = solid.copy()
+        sh.translate(shift)
+        out["Storage_" + name] = (sh, Bb(sh))
+    for key in Sto.PayloadZones:
+        sh = St["PayloadSolid"](key).copy()
+        sh.translate(shift)
+        out["Payload_" + key] = (sh, Bb(sh))
     return out
 
 
@@ -649,6 +653,12 @@ def TallChecks(rep, swept, obs, sto, lid, steppers):
              % (E.LidStowed["X"] + li["R"], E.LidStowed["XMax"], Bb(slab)[3], Bb(slab)[3] - E.Frame["OuterY"][1],
                 E.LidBehindRear, E.LidSlabH[1], E.MemberBands["back"]["center"][0] - E.LidSlabH[1],
                 E.MemberBands["back"]["center"][0]))
+    reach = E.LidPivot["Arm"] + li["R"]
+    guard = Part.makeCylinder(reach + 0.01, E.LidSlabH[1] - E.LidSlabH[0] + 2.0,
+                              V(E.LidPivot["X"], E.LidPivot["Y"], E.LidSlabH[0] - 1.0))
+    stray = slab.cut(guard).Volume
+    rep.Check(stray < 1e-3, "geometry guard: the lid's swept slab stays within arm + r = %.2f of the pivot axis (%.3f mm3 "
+              "outside), whatever the angles" % (reach, stray))
     mem = ["%s (%.0f mm3)" % (n, Meets(slab, s_)) for n, s_ in FrameMembers() if Meets(slab, s_)]
     rep.Check(not mem, "the lid's swept slab meets no gantry member (%s)" % (", ".join(mem) or "none"), LidDeps)
     # the library against the lid at both strip positions: today's StripLeftX and the strip at the right members
