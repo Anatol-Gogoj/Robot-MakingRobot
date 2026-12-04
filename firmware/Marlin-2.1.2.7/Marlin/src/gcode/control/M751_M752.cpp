@@ -1,8 +1,9 @@
 /**
  * M751_M752.cpp — Spincoater datum and homing commands
  *
- * Both boot the link on first use (boot(): Vbus probe and mode writes only,
- * no search and no motion, docs/adr/0026 D1).
+ * Both boot the link on first use and again after a motor-power loss
+ * (boot(): Vbus probe and mode writes only, no search and no motion,
+ * docs/adr/0026 D1, issue #132).
  *
  * M751: Set current encoder position as 0° datum (Set Home)
  *   - Refused until an index search has referenced the frame:
