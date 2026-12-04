@@ -568,7 +568,8 @@ V("PsuVentCollar", "box x %.1f..%.1f, h %.2f..%.2f" % (PsuVentCollar["U"] + PsuV
 SplitSeal = V("SplitSeal", 50.0, "ASSUMED", "split cable-entry seal (a grommet plate that closes around cables with "
               "connectors on), hole size; part not chosen")
 ArgonTube = V("ArgonTube", 4.0, "PROVISIONAL", "spin coater lead, 2026-12-02: one push-in bulkhead for 4 mm OD tube "
-              "on the -X side near the spin coater; 4 x 2 mm PTFE to the #251 diffuser, PU allowed at the hinge loop")
+              "on the -X side near the spin coater; 4 x 2 mm PTFE to the #251 diffuser; it crosses the lid's vertical pivot as a "
+              "twist about that axis, with a service loop along it (PU allowed there)")
 ArgonFlowLpm = V("ArgonFlowLpm", (2.0, 5.0), "PROVISIONAL", "spin coater lead, 2026-12-02: 2 to 5 L/min")
 ArgonDeadVolMl = V("ArgonDeadVolMl", math.pi * 1.0 ** 2 * 2000.0 / 1000.0, "DERIV",
                    "2 m of 4 x 2 mm PTFE: pi x 1^2 x 2000 = 6.28 mL, about 0.19 s at 2 L/min")
@@ -724,20 +725,22 @@ OwedMeasurements = [
      "that the post and the rail are flush (the Gripper-B warning rests on it)"),
     ("X beam left end", "GantryTallTop", "the inboard X and the heights of the X beam's left-end hardware: its corner "
      "brackets and the X endstop, above the side 2040 (Gripper-B's camera bridge band, h 461.7..499.7)"),
-    ("lid top plate", "LidModel", "the top plate's thickness (taken as 1/8 in), anything standing above it, and the "
+    ("lid top plate", "LidModel", "the top plate's thickness (taken as 1/8 in), what stands above it (60 in all is taken), and the "
      "PC4-M10 push-in fitting's height on the #251 diffuser cup, from #302"),
-    ("lid open stop", "LidOpenDeg", "yes or no: with a mechanical stop at open the lid reserve drops to the vertical "
-     "lid (T behind the hinge); without one M280 P1 S0 reaches about 122 deg"),
+    ("lid pivot", "LidPivot, LidOverSwingDeg", "the lid pivot's X and Y against the chuck's axis, the arm length (pivot "
+     "to lid centre), the park side, and the swing stops (without them about 32 deg past each end is reserved)"),
+    ("basin rim height", "BasinRimH", "the basin's rim above the table (276.2 taken from the module's 176.2 plus the "
+     "basin, stacked), and the running clearance under the lid"),
     ("spin coater module", "SpinModule", "the module's lift height for its lift-out service path (straight up, then "
      "out through a hand zone or F-SYR; its 203.2 diameter and 176.2 height are measured), from #302"),
     ("chuck place and height", "Head.ChuckX, Head.ChuckY, Head.ChuckTop", "the head interface's owed values; the owner "
-     "read the chuck top at about h 235 (9 1/4 in) on 2026-12-04, which the head lead adopts in #349. The lid envelope's "
+     "read the chuck top at about h 235 (9 1/4 in) on 2026-12-04, which the head lead adopts in #349. The bowl envelope's "
      "base moves with the head interface's ChuckTop (140 there today) once #349 lands"),
     ("B post side", "Head.USign", "which side of the barrel the B post stands on, seen from the "
      "front; the syringe swap from the front holds only with the post behind the barrel"),
     ("spin coater lid", "LidModel", "the #236 UV sensor arm's swept volume, from #302"),
-    ("lid open angle", "LidOpenDeg", "the lid's geometric angle at its stop, and its angle per servo degree (the "
-     "horn-to-lid linkage), from #302"),
+    ("lid swing per servo degree", "LidOverSwingDeg", "the lid's plan angle per servo degree (the horn-to-lid "
+     "linkage, about 1.06), from #302"),
     ("argon valve", "ValveZone, ValveGland", "body size and port threads; the regulator outlet's tube size"),
     ("Y carriages", "TallGuidedClear", "how far the Y carriages and rail ends stand out from the side top members"),
     ("service park position", "ParkPosition", "the head per the storage rule (outside y < 382.6 above z 352 while "
@@ -748,49 +751,55 @@ OwedMeasurements = [
     ("tent film UV", "TentFilm", "transmission at 365 to 405 nm of the chosen film"),
 ]
 
-# The spin coater lid's swing (spin coater lead, 2026-12-02 and 2026-12-03, PHOTO grade from the lab's arXiv preprint
-# 2608.00369, fig. 2 B and D; owner's readings of 2026-12-04, h above the table top). The lid is two acrylic plates on
-# standoffs, 38.1 apart (MEAS), with the relay boards, terminal blocks and heatsinks between them: the 1/16 in LED plate
-# (MEAS, #251) below and a 1/8 in top plate (ASSUMED), 42.9 thick in all. It is 241.3 across (MEAS) and hinged along its
-# rear edge (MEAS). In normal use it swings about 90 deg (MEAS). The horn-to-lid linkage is about 1:1, about 1.06 lid
-# deg per servo deg; servo 30 (M280 P1) is the normal open, with the lid about vertical. The #236 cure
-# overtravel (servo 115 to about 130) is lost motion: the lid stays seated and only the UV sensor arm moves, while a cam
-# lowers it into the bowl, so it adds nothing outward. M280 has no clamp (0 to 180), so with no mechanical stop at open
-# the worst typed command, M280 P1 S0, opens the lid 30 servo deg past vertical: 90 + 1.06 x 30 = about 122 lid deg.
-# Whether the lid has an open stop is owed; with one, the reserve drops to the vertical lid (T behind the hinge).
-# The arm reaches down into the bowl, so the envelope starts at the chuck's top and is RimR + Thick wide up to the rim.
-# Above the rim the lid, D = LidD across and T = Thick + AboveRimExtra thick, turns about a hinge at the rim, along its
-# rear edge (D / 2 behind the chuck's axis).
-# AboveRimExtra is 0 (spin coater lead, 2026-12-03): the #251 diffuser sits on the lower LED plate inside the two-plate
-# stack, its cup 20.4 above that plate (CAD/11_spin_coater/11-10_Lid_diffuser_v02_checks.txt) and about 33 to 36 with its
-# PC4-M10 fitting, and the PTFE line leaves sideways between the plates toward the hinge (ASSUMED, set in #302), so
-# nothing rises above the top plate. If the line goes up through the top plate instead, T grows by about 25 to 30 for
-# the tube's bend. Past vertical the lid leans beyond the hinge line by D sin(a - 90) + T cos(a - 90);
-# even at 90 deg its top face stands T behind the hinge. The hinge is at the RMR's rear (owner, 2026-12-02 and
-# 2026-12-04), so the overhang is reserved toward the rear only, capped at the back members' inner face: the machine
-# opens its lid today with them in place.
+# The spin coater lid (owner, 2026-12-04, corrected the same day via the spin coater lead; earlier values: spin coater
+# lead, 2026-12-02 and 2026-12-03, PHOTO grade from the lab's arXiv preprint 2608.00369, fig. 2). The lid does not hinge
+# up: it swings flat, at one height, about a vertical axis on a rear vertical member. Servo 30 (M280 P1) parks it beside
+# the spin coater and servo 115 puts it over the chuck, about 90 deg apart in plan (MEAS). M280 has no clamp (0 to 180),
+# so at about 1.06 lid deg per servo deg a typed S0 or S above 115 can swing it past either end; without stops about 32
+# deg is reserved past each (ASSUMED). The #236 cure overtravel (servo 115 to about 130) is lost motion for the lid: only
+# the UV sensor arm moves, while a cam lowers it into the bowl.
+# The lid is two acrylic plates on standoffs 38.1 apart (MEAS) with the relay boards, terminal blocks and heatsinks
+# between them: the 1/16 in LED plate (MEAS, #251) below and a 1/8 in top plate (ASSUMED), 42.86 in all (LidStackT);
+# with what stands on it the spin coater lead takes it 60 thick (ASSUMED). The #251 diffuser (cup 20.4 above the LED
+# plate, CAD/11_spin_coater/11-10_Lid_diffuser_v02_checks.txt, about 33 to 36 with its PC4-M10 fitting) sits between the
+# plates. The argon line and the lid cables cross the pivot as a twist about the vertical axis, with a service loop
+# along it, not as a hinge bend.
+# Swept volume: a horizontal slab from the basin's rim plus a running clearance up by the lid's thickness, swept in plan
+# about the pivot over 90 deg plus the over-swing at each end. The pivot's place, the arm (pivot to lid centre), the
+# park side and the stops are owed: until then the pivot is taken at the chuck's X on the back members' inner face, the
+# arm that distance, and the sector reserved on both sides of the cure position, since the park side is not known.
 LidPlateGap = V("LidPlateGap", 1.5 * IN, "MEAS", "owner, 2026-12-04 (via the coordinator): the gap between the lid's "
                  "two plates, 1.5 in; the #251 diffuser cup with its fitting (about 33 to 36) fits in it")
 LidLedPlateT = V("LidLedPlateT", IN / 16.0, "MEAS", "the lid's LED plate, 1/16 in acrylic (#251, measured 2026-11-24)")
 LidTopPlateT = V("LidTopPlateT", IN / 8.0, "ASSUMED", "the lid's top plate, taken as 1/8 in acrylic; not measured")
-LidD = V("LidD", 9.5 * IN, "MEAS", "owner, 2026-12-04: the lid is 9.5 in across; its hinge runs along its rear edge")
-LidNormalOpenDeg = V("LidNormalOpenDeg", 90.0, "MEAS", "owner, 2026-12-04: the lid swings about 90 deg in normal use; "
-                     "the reserve stays at LidOpenDeg, since a typed M280 P1 S0 can drive it past 90 unless a stop "
-                     "exists")
-LidModel = V("LidModel", dict(Thick=LidPlateGap + LidLedPlateT + LidTopPlateT, AboveRimExtra=0.0,
-                              ServoDeg=(0.0, 130.0), ArmServoDeg=130.0), "ASSUMED",
-             "lid and UV arm: servo degrees (M280 P1), lid thickness (Thick = LidPlateGap 38.1 + LidLedPlateT 1.5875 + "
-             "LidTopPlateT 3.175 = 42.8625; it was 60 from the preprint's fig. 2) and what stands on it (0: the #251 "
-             "diffuser, 33 to 36 with its fitting, sits between the plates and its line leaves sideways toward the "
-             "hinge, ASSUMED; if the line goes up through the top plate, about 25 to 30 more); bowl and arm r = RimR + "
-             "Thick from the chuck top to the rim", basis=("LidPlateGap", "LidLedPlateT", "LidTopPlateT"))
-LidOpenDeg = V("LidOpenDeg", 90.0 + 1.06 * 30.0, "ASSUMED",
-               "the lid's geometric angle at the worst typed open, M280 P1 S0 with no stop: 90 + 1.06 x 30 = 121.8 (was "
-               "135, the servo degrees taken as lid degrees); spin coater lead 2026-12-03, about 1.06 lid deg per servo "
-               "deg, servo 30 = lid vertical; to be measured in #302")
-LidHingeSide = V("LidHingeSide", "rear", "MEAS", "owner, 2026-12-02 and 2026-12-04: the hinge runs along the lid's "
-                 "rear edge, at the RMR's rear, away from the operator (the rear skin and chase side), which is machine "
-                 "-Y (Head.YZeroAtBack, measured 2026-12-03)", basis=("Head.YZeroAtBack",))
+LidStackT = V("LidStackT", LidPlateGap + LidLedPlateT + LidTopPlateT, "DERIV",
+              "LidPlateGap 38.1 + LidLedPlateT 1.5875 + LidTopPlateT 3.175 = 42.8625: the plates alone",
+              basis=("LidPlateGap", "LidLedPlateT", "LidTopPlateT"))
+LidD = V("LidD", 9.5 * IN, "MEAS", "owner, 2026-12-04: the lid is 9.5 in across")
+LidModel = V("LidModel", dict(Thick=60.0, ServoDeg=(0.0, 180.0), ArmServoDeg=130.0), "ASSUMED",
+             "lid thickness 60 (spin coater lead, 2026-12-04: LidStackT 42.86 plus what stands on it; it was 42.86, and "
+             "60 from the preprint's fig. 2 before that), the servo's full range (M280 P1 has no clamp) and the #236 UV "
+             "arm's overtravel; to be replaced from #302")
+LidNormalOpenDeg = V("LidNormalOpenDeg", 90.0, "MEAS", "owner, 2026-12-04: about 90 deg in plan between park (servo "
+                     "30) and cure (servo 115), about the lid's vertical pivot axis")
+LidOverSwingDeg = V("LidOverSwingDeg", 32.0, "ASSUMED", "reserved past each end of the 90 deg: a typed S0 or S above "
+                    "115 at about 1.06 lid deg per servo deg (spin coater lead, 2026-12-04), unless stops exist")
+LidPivotSide = V("LidPivotSide", "rear", "MEAS", "owner, 2026-12-04: the lid swings about a vertical axis on a rear "
+                 "vertical member, at the RMR's rear, which is machine -Y (Head.YZeroAtBack, measured 2026-12-03)",
+                 basis=("Head.YZeroAtBack",))
+BasinD = V("BasinD", 261.9, "PROVISIONAL", "spin coater lead, 2026-12-04: the basin's envelope diameter")
+BasinRimH = V("BasinRimH", 276.2, "ASSUMED", "spin coater lead, 2026-12-04: the basin's rim at h 276.2 = the module's "
+              "176.2 to the basin (MEAS, SpinModule) + the basin's height, taking the basin on the module and the module "
+              "on the table")
+LidRunClear = V("LidRunClear", 5.0, "ASSUMED", "running clearance between the basin's rim and the lid's underside")
+LidSlabH = (BasinRimH + LidRunClear, BasinRimH + LidRunClear + LidModel["Thick"])        # h 281.2 .. 341.2
+V("LidSlabH", "h %.1f..%.1f" % LidSlabH, "DERIV", "BasinRimH + LidRunClear, plus LidModel Thick",
+  basis=("BasinRimH", "LidRunClear", "LidModel"))
+LidPivot = dict(X=Head["ChuckX"], Y=Frame["InnerY"][1])
+LidPivot["Arm"] = LidPivot["Y"] - Head["ChuckFrameY"]                                     # 188.1 with Y0 at the back
+V("LidPivot", "X %.1f, Y %.2f, arm %.1f" % (LidPivot["X"], LidPivot["Y"], LidPivot["Arm"]), "ASSUMED",
+  "the lid's pivot, taken at the chuck's X on the back members' inner face behind the chuck, the arm (pivot to lid "
+  "centre) that distance; the pivot's X and Y, the arm, the park side and the stops are owed")
 # The spin coater module (owner, 2026-12-04): it lifts out whole for service, straight up, then out through a hand zone
 # or F-SYR. Its lift height is owed.
 SpinModule = V("SpinModule", dict(D=8.0 * IN, H=(6.0 + 15.0 / 16.0) * IN), "MEAS",

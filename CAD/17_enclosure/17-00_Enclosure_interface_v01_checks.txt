@@ -101,7 +101,7 @@ Inputs
   MainsCollar                u 183.9..322.9, h 21.59..87. CAD         tools/draw_wiring.py: MainsSpan and the lower back window; control box lead's recommendation, 2026-12-02
   PsuVentCollar              box x 23.0..263.0, h 21.59.. CAD         tools/draw_wiring.py: PsuVentSpan on the lower right panel window
   SplitSeal                  50.000                       ASSUMED     split cable-entry seal (a grommet plate that closes around cables with connectors on), hole size; part not chosen
-  ArgonTube                  4.000                        PROVISIONAL spin coater lead, 2026-12-02: one push-in bulkhead for 4 mm OD tube on the -X side near the spin coater; 4 x 2 mm PTFE to the #251 diffuser, PU allowed at the hinge loop
+  ArgonTube                  4.000                        PROVISIONAL spin coater lead, 2026-12-02: one push-in bulkhead for 4 mm OD tube on the -X side near the spin coater; 4 x 2 mm PTFE to the #251 diffuser; it crosses the lid's vertical pivot as a twist about that axis, with a service loop along it (PU allowed there)
   ArgonFlowLpm               (2.0, 5.0)                   PROVISIONAL spin coater lead, 2026-12-02: 2 to 5 L/min
   ArgonDeadVolMl             6.283                        DERIV       2 m of 4 x 2 mm PTFE: pi x 1^2 x 2000 = 6.28 mL, about 0.19 s at 2 L/min
   ValveZone                  {'Face': 'Left', 'Out': 100. ASSUMED     reserved volume outside the left skin for the valve and its fittings: 100 out from the skin, Y 320..440, h 60..200 (body size not measured)
@@ -119,11 +119,17 @@ Inputs
   LidPlateGap                38.100                       MEAS        owner, 2026-12-04 (via the coordinator): the gap between the lid's two plates, 1.5 in; the #251 diffuser cup with its fitting (about 33 to 36) fits in it
   LidLedPlateT               1.587                        MEAS        the lid's LED plate, 1/16 in acrylic (#251, measured 2026-11-24)
   LidTopPlateT               3.175                        ASSUMED     the lid's top plate, taken as 1/8 in acrylic; not measured
-  LidD                       241.300                      MEAS        owner, 2026-12-04: the lid is 9.5 in across; its hinge runs along its rear edge
-  LidNormalOpenDeg           90.000                       MEAS        owner, 2026-12-04: the lid swings about 90 deg in normal use; the reserve stays at LidOpenDeg, since a typed M280 P1 S0 can drive it past 90 unless a stop exists
-  LidModel                   {'Thick': 42.86249999999999, ASSUMED     lid and UV arm: servo degrees (M280 P1), lid thickness (Thick = LidPlateGap 38.1 + LidLedPlateT 1.5875 + LidTopPlateT 3.175 = 42.8625; it was 60 from the preprint's fig. 2) and what stands on it (0: the #251 diffuser, 33 to 36 with its fitting, sits between the plates and its line leaves sideways toward the hinge, ASSUMED; if the line goes up through the top plate, about 25 to 30 more); bowl and arm r = RimR + Thick from the chuck top to the rim
-  LidOpenDeg                 121.800                      ASSUMED     the lid's geometric angle at the worst typed open, M280 P1 S0 with no stop: 90 + 1.06 x 30 = 121.8 (was 135, the servo degrees taken as lid degrees); spin coater lead 2026-12-03, about 1.06 lid deg per servo deg, servo 30 = lid vertical; to be measured in #302
-  LidHingeSide               rear                         MEAS        owner, 2026-12-02 and 2026-12-04: the hinge runs along the lid's rear edge, at the RMR's rear, away from the operator (the rear skin and chase side), which is machine -Y (Head.YZeroAtBack, measured 2026-12-03)
+  LidStackT                  42.862                       DERIV>ASSUMED LidPlateGap 38.1 + LidLedPlateT 1.5875 + LidTopPlateT 3.175 = 42.8625: the plates alone
+  LidD                       241.300                      MEAS        owner, 2026-12-04: the lid is 9.5 in across
+  LidModel                   {'Thick': 60.0, 'ServoDeg':  ASSUMED     lid thickness 60 (spin coater lead, 2026-12-04: LidStackT 42.86 plus what stands on it; it was 42.86, and 60 from the preprint's fig. 2 before that), the servo's full range (M280 P1 has no clamp) and the #236 UV arm's overtravel; to be replaced from #302
+  LidNormalOpenDeg           90.000                       MEAS        owner, 2026-12-04: about 90 deg in plan between park (servo 30) and cure (servo 115), about the lid's vertical pivot axis
+  LidOverSwingDeg            32.000                       ASSUMED     reserved past each end of the 90 deg: a typed S0 or S above 115 at about 1.06 lid deg per servo deg (spin coater lead, 2026-12-04), unless stops exist
+  LidPivotSide               rear                         MEAS        owner, 2026-12-04: the lid swings about a vertical axis on a rear vertical member, at the RMR's rear, which is machine -Y (Head.YZeroAtBack, measured 2026-12-03)
+  BasinD                     261.900                      PROVISIONAL spin coater lead, 2026-12-04: the basin's envelope diameter
+  BasinRimH                  276.200                      ASSUMED     spin coater lead, 2026-12-04: the basin's rim at h 276.2 = the module's 176.2 to the basin (MEAS, SpinModule) + the basin's height, taking the basin on the module and the module on the table
+  LidRunClear                5.000                        ASSUMED     running clearance between the basin's rim and the lid's underside
+  LidSlabH                   h 281.2..341.2               DERIV>ASSUMED BasinRimH + LidRunClear, plus LidModel Thick
+  LidPivot                   X 111.0, Y 458.79, arm 188.1 ASSUMED     the lid's pivot, taken at the chuck's X on the back members' inner face behind the chuck, the arm (pivot to lid centre) that distance; the pivot's X and Y, the arm, the park side and the stops are owed
   SpinModule                 {'D': 203.2, 'H': 176.212499 MEAS        owner, 2026-12-04: the spin coater module is 8 in across and 6 15/16 in tall from its base up to the basin (the newest basin is 11-01_Catch_basin_242mm_v01)
   StaleStorageKeepIns        {'CameraKeepIn': "stale stor INTERFACE   enclosure lead, 2026-12-02
   TentFilm                   clear anti-static PVC, about ASSUMED     its UV transmission is owed before buying (issue #332)
@@ -195,10 +201,9 @@ Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front
   PASS  Payload_D below h 420 inside the skin's inner faces (X 491.5..600.5, Y 39.2..148.2, h 139.5..339.5)
   PASS  Payload_T1 below h 420 inside the skin's inner faces (X 622.2..767.8, Y 210.9..356.5, h 302.6..308.0)
   PASS  Payload_T2 below h 420 inside the skin's inner faces (X 622.2..767.8, Y 30.9..176.5, h 302.6..308.0)
-  PASS  spin coater bowl and UV arm below h 420 inside the skin's inner faces (X -58.4..280.4, Y 101.3..440.0, h 140.0..192.0)
-  PASS  spin coater lid swing (hinge at the rear, reach to Y 458.8) below h 420 inside the skin's inner faces (X -58.4..280.4, Y 101.3..458.8, h 169.4..420.0)
-  OWED  spin coater lid swing (hinge at the rear, reach to Y 458.8) above h 420 inside the tent by 25 and 50 under its roof (X -58.4..280.4, Y 101.3..458.8, h 420.0..437.1; roof margin 693.3)
-        rests on LidModel (ASSUMED), LidOpenDeg (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), Head.ChuckTop (ASSUMED)
+  PASS  spin coater basin and UV arm below h 420 inside the skin's inner faces (X -19.9..241.9, Y 139.7..401.6, h 140.0..276.2)
+  OWED  spin coater lid swept slab (pivot X 111.0 Y 458.8, arm 188.1, +-122 deg) below h 420 inside the skin's inner faces (X -197.7..419.7, Y 150.0..679.1, h 281.2..341.2)
+        rests on LidModel (ASSUMED), LidOverSwingDeg (ASSUMED), LidPivot (ASSUMED), BasinRimH (ASSUMED), LidRunClear (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED)
   PASS  syringe tower at B0, measured top h 1080.4 (SyringeTowerTop) below h 420 inside the skin's inner faces (X 68.5..153.5, Y 92.7..319.2, h 110.8..420.0)
   PASS  syringe tower at B0, measured top h 1080.4 (SyringeTowerTop) above h 420 inside the tent by 25 and 50 under its roof (X 68.5..153.5, Y 92.7..319.2, h 420.0..1080.4; roof margin 50.0)
   PASS  Y stepper left (overhang 76.2 MEAS, Y and h ASSUMED) below h 420 inside the skin's inner faces (X -177.8..-101.6, Y 0.0..458.8, h 360.0..420.0)
@@ -220,10 +225,13 @@ Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front
   PASS  Y stepper right's motor face (X 893.8..970.0) stands 10.0 in X from the outboard corner posts' inner faces (>= 10, HeadSkinClear, whatever the plate's Y extent)
   OWED  Y stepper right (Y 0.0..458.8) also stays 10 or more in Y from the outboard corner posts (Y to 0.0 and from 458.8): 0.0
         rests on YStepperZone (ASSUMED)
-  OWED  the lid, hinged at the rear (Y 391.3) and opened to 122 deg geometric carrying 43, leans 163.6 past its hinge to Y 554.9, inside the back members' inner face (Y 458.8). The machine opens its lid today with them in place, so the reserve is capped there: the lid's geometric angle at its stop, its angle per servo degree and what stands on it are owed (#302), not a clash with the rear skin or chase
-        rests on LidOpenDeg (ASSUMED), LidModel (ASSUMED), Head.ChuckY (ASSUMED), InnerDepth (PROVISIONAL)
-  info  past vertical the lid's corner at the hinge dips 22.6 below the rim; the swing starts there (h 169.4)
+  info  spin coater lid: 241.3 across, 60 thick (plates 42.86), swept flat at h 281.2..341.2 about a vertical pivot at X 111.0, Y 458.79 (ASSUMED), arm 188.1, 90 deg between park and cure plus 32 past each end, reserved on both sides: plan X -197.7..419.7, Y 150.0..679.1, h 281.2..341.2
+  OWED  the lid's swept slab meets no gantry member (post_-102_459 (24000 mm3)): with the pivot on the back members' inner face, a swing past 90 deg toward the rear reaches behind it
+        rests on LidModel (ASSUMED), LidOverSwingDeg (ASSUMED), LidPivot (ASSUMED), BasinRimH (ASSUMED), LidRunClear (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED)
+  OWED  the lid's swept slab meets no storage keep-in or payload zone (Storage_LibraryTower (170446 mm3), Storage_LibraryPadRise (12829 mm3), Payload_B (196476 mm3))
+        rests on LidModel (ASSUMED), LidOverSwingDeg (ASSUMED), LidPivot (ASSUMED), BasinRimH (ASSUMED), LidRunClear (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), StripLeftX (ASSUMED)
   info  storage keep-in CameraKeepIn is left out of the checks: stale storage placeholder, to be removed (#240: the camera is on the head). Owner direction of 2026-11-28, relayed by the sensors lead on 2026-11-29: 'The camera goes on the gantry head, not over the prep towers. The head lead mounts it.' It stays a host-side USB device; its cable runs in the X and Y chains to UB (#277), and the head lead's mounting rule keeps camera, bracket and cable exit inside the head envelope
+  PASS  the lid's swept slab stays clear of the control box (0 mm3 shared)
 
 Access and service paths
   PASS  storage lift-out hand path to P-ULM (X 506.0..606.0, Y 340.0..440.0, h 215.0..500.0) lies under the storage flap F-STO (X 350.0..959.6, roof to Y 440) and reaches up through it
@@ -246,7 +254,7 @@ Access and service paths
   info  Collar_P-PSU touches the box at rest and comes off from outside by hand before a lift-out (it would drag on the box's panel during the 38 mm lift)
   info  door cable: the 110 VAC door cable leaves through the M20 gland in P-MAINS and its collar, then runs outside the skin from the rear around to the operator panel (S1, H1) at the front, clear of the FFU intake and the P-PSU exhaust; its length and sheets are the control box lead's change
   info  spin coater service: the module (two stacked bays, the ODrive in the lower one, held by a magnetic catch; 203.2 across, 176.2 tall from its base up to the basin, MEAS) lifts out whole, straight up, then out through a hand zone or F-SYR (FL opens X -211.0..253.5); its lift height is owed (#302)
-  PASS  the spin coater module (203.2 across) fits through hand panel FL's opening (464.5 wide)
+  PASS  the spin coater module with its basin (261.9 across, the larger of the module's 203.2 and the basin's 261.9) fits through hand panel FL's opening (464.5 wide)
   info  P-MAINS opens 139 x 66 to the room for the IEC cord and Q0; where Q0 sits in it is not known (draw_wiring MainsCuts is None), and a whole hand (100 square) does not fit
 
 Chases and box entries
@@ -351,7 +359,8 @@ Enclosure parts against the keep-ins
   PASS  Payload_D meets no enclosure part (none)
   PASS  Payload_T1 meets no enclosure part (none)
   PASS  Payload_T2 meets no enclosure part (none)
-  PASS  SpinLid_swing meets no enclosure part (none)
+  OWED  SpinLid_swing meets no enclosure part (Skin_RL0_fixed (46200 mm3), Skin_RL_fixed (37144 mm3), Tent_Post2 (11681 mm3), ChaseBaffle_CornerLeft (18172 mm3), Spacers_Rear_zone (15740 mm3))
+        rests on LidModel (ASSUMED), LidOverSwingDeg (ASSUMED), LidPivot (ASSUMED), BasinRimH (ASSUMED), LidRunClear (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED)
   OWED  ControlBox meets no enclosure part (Spacers_Right_zone (679120 mm3))
         rests on StripLeftX (ASSUMED)
   PASS  YStepper_Left meets no enclosure part (none)
@@ -405,24 +414,26 @@ Neighbors
         rests on NeighborRoom (ASSUMED)
 
 Owed checks by the soft value they rest on
-    6  Head.ChuckY (ASSUMED)
-    5  Head.ChuckX (ASSUMED)
-    4  StripLeftX (ASSUMED)
+    8  Head.ChuckX (ASSUMED)
+    8  Head.ChuckY (ASSUMED)
+    5  StripLeftX (ASSUMED)
     4  Head.SyringeTopB0 (PHOTO)
     4  Head.ShelfU (PHOTO)
+    4  LidModel (ASSUMED)
+    4  LidOverSwingDeg (ASSUMED)
+    4  LidPivot (ASSUMED)
+    4  BasinRimH (ASSUMED)
+    4  LidRunClear (ASSUMED)
     4  YStepperZone (ASSUMED)
     3  NeighborRoom (ASSUMED)
     2  MemberBands.left/right (ASSUMED)
-    2  LidModel (ASSUMED)
-    2  LidOpenDeg (ASSUMED)
-    2  InnerDepth (PROVISIONAL)
     1  SideRails (ASSUMED)
     1  DwFootH (PROVISIONAL)
-    1  Head.ChuckTop (ASSUMED)
     1  OverheadShelfH (ASSUMED)
     1  ParkPosition (ASSUMED)
     1  Head.USign (ASSUMED)
     1  ChaseClear (PROVISIONAL)
+    1  InnerDepth (PROVISIONAL)
 
 Owed measurements (each OWED check above names the values it rests on)
   - storage strip X: not a reading: the storage lead sets StripLeftMachineX to about 256 in the storage interface's revision D (#281), which puts the box against the right members (replaces StripLeftX)
@@ -442,17 +453,18 @@ Owed measurements (each OWED check above names the values it rests on)
   - draw_wiring feet: not a reading: the control box issue #350 sets tools/draw_wiring.py FootH to 0 after the owner's no-feet decision; then this module reads it again (replaces DwFootH)
   - side 2040 inner face: the left side 2040's inner face, measured from the Z center at X0, to confirm that the post and the rail are flush (the Gripper-B warning rests on it) (replaces SideRails)
   - X beam left end: the inboard X and the heights of the X beam's left-end hardware: its corner brackets and the X endstop, above the side 2040 (Gripper-B's camera bridge band, h 461.7..499.7) (replaces GantryTallTop)
-  - lid top plate: the top plate's thickness (taken as 1/8 in), anything standing above it, and the PC4-M10 push-in fitting's height on the #251 diffuser cup, from #302 (replaces LidModel)
-  - lid open stop: yes or no: with a mechanical stop at open the lid reserve drops to the vertical lid (T behind the hinge); without one M280 P1 S0 reaches about 122 deg (replaces LidOpenDeg)
+  - lid top plate: the top plate's thickness (taken as 1/8 in), what stands above it (60 in all is taken), and the PC4-M10 push-in fitting's height on the #251 diffuser cup, from #302 (replaces LidModel)
+  - lid pivot: the lid pivot's X and Y against the chuck's axis, the arm length (pivot to lid centre), the park side, and the swing stops (without them about 32 deg past each end is reserved) (replaces LidPivot, LidOverSwingDeg)
+  - basin rim height: the basin's rim above the table (276.2 taken from the module's 176.2 plus the basin, stacked), and the running clearance under the lid (replaces BasinRimH)
   - spin coater module: the module's lift height for its lift-out service path (straight up, then out through a hand zone or F-SYR; its 203.2 diameter and 176.2 height are measured), from #302 (replaces SpinModule)
-  - chuck place and height: the head interface's owed values; the owner read the chuck top at about h 235 (9 1/4 in) on 2026-12-04, which the head lead adopts in #349. The lid envelope's base moves with the head interface's ChuckTop (140 there today) once #349 lands (replaces Head.ChuckX, Head.ChuckY, Head.ChuckTop)
+  - chuck place and height: the head interface's owed values; the owner read the chuck top at about h 235 (9 1/4 in) on 2026-12-04, which the head lead adopts in #349. The bowl envelope's base moves with the head interface's ChuckTop (140 there today) once #349 lands (replaces Head.ChuckX, Head.ChuckY, Head.ChuckTop)
   - B post side: which side of the barrel the B post stands on, seen from the front; the syringe swap from the front holds only with the post behind the barrel (replaces Head.USign)
   - spin coater lid: the #236 UV sensor arm's swept volume, from #302 (replaces LidModel)
-  - lid open angle: the lid's geometric angle at its stop, and its angle per servo degree (the horn-to-lid linkage), from #302 (replaces LidOpenDeg)
+  - lid swing per servo degree: the lid's plan angle per servo degree (the horn-to-lid linkage, about 1.06), from #302 (replaces LidOverSwingDeg)
   - argon valve: body size and port threads; the regulator outlet's tube size (replaces ValveZone, ValveGland)
   - Y carriages: how far the Y carriages and rail ends stand out from the side top members (replaces TallGuidedClear)
   - service park position: the head per the storage rule (outside y < 382.6 above z 352 while P-ULM is unplugged); the X beam, rails and carriages at a Y clear of the P-ULM hand path and of the prep towers' plan (owed jointly with the head lead) (replaces ParkPosition)
   - J_MAX_POS: an action, not a reading: lower J_MAX_POS to the measured B at a dose (the head interface's warning); until then B 295 drives the B post 24 mm lower than the swept volume here (replaces Head B sweep)
   - tent film UV: transmission at 365 to 405 nm of the chosen film (replaces TentFilm)
 
-0 check(s) failed, 23 owed, 0 warning(s)
+0 check(s) failed, 25 owed, 0 warning(s)

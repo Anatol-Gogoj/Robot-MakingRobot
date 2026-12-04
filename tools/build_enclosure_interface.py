@@ -376,49 +376,38 @@ def HandPath():
     return Box3(*b), b
 
 
-def LidReach(d, t, openDeg):
-    """(overhang, high, low) of a lid of length d and thickness t hinged at one end, swung from closed to openDeg: the
-    farthest it reaches beyond the hinge line, and its highest and lowest points against the hinge. Point (u, w) of the
-    lid (u along it from the hinge, w through it) sits at x = -u cos a + w sin a beyond the hinge and z = u sin a +
-    w cos a; both are linear in u and w, so the corners bound them, sampled every 0.25 deg. Past vertical the corner at
-    the hinge (u 0, w t) dips below the hinge (review finding)."""
-    over, high, low = 0.0, 0.0, 0.0
-    n = max(1, int(round(openDeg * 4)))
-    for i in range(n + 1):
-        a = math.radians(openDeg * i / n)
-        for u in (0.0, d):
-            for w in (0.0, t):
-                over = max(over, -u * math.cos(a) + w * math.sin(a))
-                z = u * math.sin(a) + w * math.cos(a)
-                high, low = max(high, z), min(low, z)
-    return over, high, low
-
-
 def LidSwing(Hd):
-    """(solid, [(label, bounds, deps)], info): the bowl and #236 UV arm (r RimR + Thick, chuck top to rim) and the
-    hinged lid's swing. The hinge is at the rear (LidHingeSide), so past vertical the lid leans toward +Y here by up to
-    `over` beyond the rim; that reach is capped at the back members' inner face, which the machine clears today with
-    its lid opening (enclosure lead, 2026-12-02), and the excess is reported as owed."""
+    """(solid, [(label, bounds, deps)], info): the basin and #236 UV arm (the basin's envelope, chuck top to the rim) and
+    the lid's swept slab. The lid swings flat about a vertical pivot (LidPivotSide, rear): a horizontal slab of the lid's
+    thickness from the rim plus a running clearance, its centre on an arc of the arm about the pivot over 90 deg plus
+    the over-swing at each end, reserved on both sides of the cure position since the park side is not known."""
     G = Hd["G"]
-    L = E.LidModel
     cx, cy = G["ChuckX"], E.Head["ChuckFrameY"]
-    rim = G["ChuckTop"] + G["RimAboveChuck"]
+    rb = max(E.BasinD, E.SpinModule["D"]) / 2.0
     bot = G["ChuckTop"]                    # the #236 UV arm reaches down into the bowl
-    r0 = G["RimR"] + L["Thick"]
-    over, high, low = LidReach(E.LidD, L["Thick"] + L["AboveRimExtra"], E.LidOpenDeg)
-    assert E.LidHingeSide == "rear", E.LidHingeSide
-    hinge = cy + E.LidD / 2.0           # the hinge runs along the lid's rear edge (owner, 2026-12-04)
-    yFull = hinge + over
-    yCap = E.Frame["InnerY"][1]
-    y1 = max(cy + r0, min(yFull, yCap))
-    h0, top = rim + low, rim + high
-    bowl = Part.makeCylinder(r0, rim - bot, V(cx, cy, bot))
-    swing = Part.makeCylinder(r0, top - h0, V(cx, cy, h0)).fuse(Box3(cx - r0, cx + r0, cy, y1, h0, top))
-    parts = [("spin coater bowl and UV arm", (cx - r0, cx + r0, cy - r0, cy + r0, bot, rim), LidBowlDeps),
-             ("spin coater lid swing (hinge at the rear, reach to Y %.1f)" % y1,
-              (cx - r0, cx + r0, cy - r0, y1, h0, top), LidDeps)]
-    info = dict(Over=over, YFull=yFull, YCap=yCap, Low=low, High=high, Hinge=hinge, Rim=rim)
-    return bowl.fuse(swing).removeSplitter(), parts, info
+    rim = E.BasinRimH
+    bowl = Part.makeCylinder(rb, rim - bot, V(cx, cy, bot))
+    assert E.LidPivotSide == "rear", E.LidPivotSide
+    px, py, arm = E.LidPivot["X"], E.LidPivot["Y"], E.LidPivot["Arm"]
+    r = E.LidD / 2.0
+    h0, h1 = E.LidSlabH
+    half = E.LidNormalOpenDeg + E.LidOverSwingDeg     # each side of the cure position
+    base = V(px, py, h0)
+    ring = Part.makeCylinder(arm + r, h1 - h0, base, V(0, 0, 1), 2.0 * half)
+    if arm > r:
+        ring = ring.cut(Part.makeCylinder(arm - r, h1 - h0, base, V(0, 0, 1), 2.0 * half))
+    ring.rotate(base, V(0, 0, 1), -90.0 - half)       # the cure position is the arm pointing from the pivot to the chuck
+    ends = []
+    for sgn in (-1.0, 1.0):
+        a = math.radians(sgn * half)
+        ends.append(Part.makeCylinder(r, h1 - h0, V(px + arm * math.sin(a), py - arm * math.cos(a), h0)))
+    slab = ring.fuse(ends[0]).fuse(ends[1]).removeSplitter()
+    sb = Bb(slab)
+    parts = [("spin coater basin and UV arm", (cx - rb, cx + rb, cy - rb, cy + rb, bot, rim), LidBowlDeps),
+             ("spin coater lid swept slab (pivot X %.1f Y %.1f, arm %.1f, +-%.0f deg)" % (px, py, arm, half), sb,
+              LidDeps)]
+    info = dict(Bowl=bowl, Slab=slab, Half=half, R=r, Rb=rb)
+    return bowl.fuse(slab).removeSplitter(), parts, info
 
 
 def BoxAndSlide():
@@ -438,8 +427,8 @@ def BoxAndSlide():
 FramePlace = ["ZToLeftOuter", "ZToRightOuter", "XZeroShift"]
 StripPlace = ["StripLeftX"]
 Place = FramePlace
-LidBowlDeps = ["LidModel", "Head.ChuckX", "Head.ChuckY", "Head.ChuckTop", "Head.YZeroAtBack"] + Place
-LidDeps = ["LidModel", "LidOpenDeg", "LidHingeSide", "Head.ChuckX", "Head.ChuckY", "Head.ChuckTop",
+LidBowlDeps = ["BasinD", "BasinRimH", "Head.ChuckX", "Head.ChuckY", "Head.ChuckTop", "Head.YZeroAtBack"] + Place
+LidDeps = ["LidModel", "LidOverSwingDeg", "LidPivot", "BasinRimH", "LidRunClear", "Head.ChuckX", "Head.ChuckY",
            "Head.YZeroAtBack"] + Place
 
 
@@ -627,16 +616,18 @@ def TallChecks(rep, swept, obs, sto, lid, steppers):
                   "and from %.1f): %.1f" % (side.lower(), b[2], b[3], E.HeadSkinClear, E.Frame["OuterY"][0] + m,
                                             E.Frame["OuterY"][1] - m, gy), ["YStepperZone"])
     li = lid[2]
-    rep.Check(li["YFull"] <= li["YCap"] + 1e-6,
-              "the lid, hinged at the rear (Y %.1f) and opened to %.0f deg geometric carrying %.0f, leans %.1f past its "
-              "hinge to Y %.1f, inside the back members' inner face (Y %.1f). The machine opens its lid today with them "
-              "in place, so the reserve is capped there: the lid's geometric angle at its stop, its angle per servo "
-              "degree and what stands on it are owed (#302), not a clash with the rear skin or chase"
-              % (li["Hinge"], E.LidOpenDeg, E.LidModel["Thick"] + E.LidModel["AboveRimExtra"], li["Over"],
-                 li["YFull"], li["YCap"]),
-              ["LidOpenDeg", "LidModel", "LidHingeSide", "Head.ChuckY", "Head.YZeroAtBack", "InnerDepth"])
-    rep.Info("past vertical the lid's corner at the hinge dips %.1f below the rim; the swing starts there (h %.1f)"
-             % (-li["Low"], li["Rim"] + li["Low"]))
+    slab = li["Slab"]
+    rep.Info("spin coater lid: %.1f across, %.0f thick (plates %.2f), swept flat at h %.1f..%.1f about a vertical pivot "
+             "at X %.1f, Y %.2f (ASSUMED), arm %.1f, %.0f deg between park and cure plus %.0f past each end, reserved on "
+             "both sides: plan %s" % (E.LidD, E.LidModel["Thick"], E.LidStackT, E.LidSlabH[0], E.LidSlabH[1],
+                                      E.LidPivot["X"], E.LidPivot["Y"], E.LidPivot["Arm"], E.LidNormalOpenDeg,
+                                      E.LidOverSwingDeg, Fmt(Bb(slab))))
+    mem = ["%s (%.0f mm3)" % (n, Meets(slab, s_)) for n, s_ in FrameMembers() if Meets(slab, s_)]
+    rep.Check(not mem, "the lid's swept slab meets no gantry member (%s): with the pivot on the back members' inner "
+              "face, a swing past 90 deg toward the rear reaches behind it" % (", ".join(mem) or "none"), LidDeps)
+    hits = ["%s (%.0f mm3)" % (n, Meets(slab, ks)) for n, (ks, _) in sto.items() if Meets(slab, ks)]
+    rep.Check(not hits, "the lid's swept slab meets no storage keep-in or payload zone (%s)" % (", ".join(hits) or "none"),
+              LidDeps + StripPlace)
     for k, why in E.StaleStorageKeepIns.items():
         rep.Info("storage keep-in %s is left out of the checks: %s" % (k, why))
 
@@ -716,9 +707,12 @@ def AccessChecks(rep, solids, hand, boxes, Hd, obs, sto):
              "%.1f across, %.1f tall from its base up to the basin, MEAS) lifts out whole, straight up, then out through "
              "a hand zone or F-SYR (FL opens X %.1f..%.1f); its lift height is owed (#302)"
              % (E.SpinModule["D"], E.SpinModule["H"], E.PanelZones["Front"][0][2][0], E.PanelZones["Front"][0][2][1]))
-    rep.Check(E.PanelZones["Front"][0][2][1] - E.PanelZones["Front"][0][2][0] >= E.SpinModule["D"],
-              "the spin coater module (%.1f across) fits through hand panel FL's opening (%.1f wide)"
-              % (E.SpinModule["D"], E.PanelZones["Front"][0][2][1] - E.PanelZones["Front"][0][2][0]))
+    dm = max(E.SpinModule["D"], E.BasinD)
+    rep.Check(E.PanelZones["Front"][0][2][1] - E.PanelZones["Front"][0][2][0] >= dm,
+              "the spin coater module with its basin (%.1f across, the larger of the module's %.1f and the basin's %.1f) "
+              "fits through hand panel FL's opening (%.1f wide)"
+              % (dm, E.SpinModule["D"], E.BasinD, E.PanelZones["Front"][0][2][1] - E.PanelZones["Front"][0][2][0]),
+              ["BasinD"])
     rep.Info("P-MAINS opens %.0f x %.0f to the room for the IEC cord and Q0; where Q0 sits in it is not known "
              "(draw_wiring MainsCuts is None), and a whole hand (%.0f square) does not fit"
              % (mc["X"][1] - mc["X"][0], mc["H"][1] - mc["H"][0], Sto.HandSection))
@@ -1137,6 +1131,8 @@ def Main():
     steppers = YStepperSolids()
     FrameChecks(rep, swept, Hd)
     TallChecks(rep, swept, obs, sto, lid, steppers)
+    v = Meets(lid[2]["Slab"], boxes[0][0])
+    rep.Check(not v, "the lid's swept slab stays clear of the control box (%.0f mm3 shared)" % v, LidDeps + StripPlace)
     AccessChecks(rep, solids, hand, boxes, Hd, obs, sto)
     ChaseChecks(rep)
     PassChecks(rep)
