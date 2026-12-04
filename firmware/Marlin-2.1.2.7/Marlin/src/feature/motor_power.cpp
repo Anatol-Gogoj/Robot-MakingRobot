@@ -4,7 +4,8 @@
  * On the layered E-stop, the second contactor removes 24V from the drivers + ODrive
  * while logic (Mega, Pi, tower) stays live. This feature reads the contactor aux so the
  * firmware reacts in software: drive the UV lamp and valve relays OFF, abort motion, drop
- * the queue, mark axes unhomed, and block further moves until re-homed. See Configuration_adv.h (MOTOR_POWER_SENSE).
+ * the queue, mark axes unhomed, and block further moves until re-homed. With SPINCOATER it
+ * also invalidates the spin coater's encoder frame (issue #132). See Configuration_adv.h (MOTOR_POWER_SENSE).
  */
 #include "../inc/MarlinConfig.h"
 
@@ -15,6 +16,9 @@
 #include "../module/planner.h"
 #include "../module/motion.h"
 #include "../gcode/queue.h"
+#if ENABLED(SPINCOATER)
+  #include "spincoater.h"
+#endif
 
 namespace motor_power {
 
@@ -67,6 +71,10 @@ namespace motor_power {
       rehome = true;
       armed  = false;
       SERIAL_ECHO_MSG("MOTOR POWER LOST — motion halted; re-home (G28) required");
+      // The ODrive sits behind the motor contactor, so the loss power-cycled
+      // it and its encoder frame restarted unreferenced. Flags and one WARN
+      // line only, printed after the line above (issue #132, docs/adr/0026).
+      TERN_(SPINCOATER, Spincoater::invalidateFrame());
     }
   }
 

@@ -42,6 +42,25 @@ namespace Spincoater {
   bool isReady();
 
   /**
+   * True while the encoder frame is index-referenced (docs/adr/0026 D1):
+   * set by a completed index search, cleared on reset, when a search starts,
+   * and by a motor-power loss. DEG means a fixed chuck angle only while true.
+   */
+  bool isFrameValid();
+
+  /**
+   * Motor-power loss (issue #132): the ODrive behind the motor contactor has
+   * power-cycled. Clears the frame flag and the link flag, so the next
+   * M750/M751/M752 re-probes the link through boot(); bumps the loss counter
+   * that voids an index search in progress; prints
+   * WARN: Frame invalidated by motor-power loss; run M752 before relying on DEG
+   * if the frame was valid. Keeps the datum (_homePos, _datumSet).
+   * Called from motor_power::task(), so from idle(): flags and one print
+   * only, no ODrive traffic, no idle()/safe_delay().
+   */
+  void invalidateFrame();
+
+  /**
    * Read an ODrive property: sends "r <property>\n", returns response string.
    * Timeout 500ms. Returns empty string on failure.
    */
@@ -158,7 +177,10 @@ namespace Spincoater {
    * Encoder index search, then a trapezoidal settle back to the saved datum.
    * Clears the frame flag on entry and sets it once the search completes
    * (procedure_result 0, or unreadable per docs/adr/0003), so a failed
-   * search leaves the frame unreferenced. Never sets or clears the datum
+   * search leaves the frame unreferenced. A motor-power loss while it runs
+   * (invalidateFrame(), issue #132) fails it: before the search completes
+   * the frame is never set, after it no success is reported, no settle
+   * starts, and M750 H1's fallback doSetHome() is refused. Never sets or clears the datum
    * (docs/adr/0002 rule 1): with no datum it skips the settle and returns
    * ReferencedNoDatum. With a datum it drops whole turns from it before the
    * settle (gotcha 20), which keeps its angle. Physically rotates the chuck.
@@ -194,7 +216,9 @@ namespace Spincoater {
 
   /** Stop the rotor, but ONLY if the ODrive was initialised — safe to call from
    * kill(): if no spin ran this session the ODrive serial isn't begun and a
-   * setVelocity() would block forever in Serial.flush(). */
+   * setVelocity() would block forever in Serial.flush(). Also a no-op after a
+   * motor-power loss until the next boot() (invalidateFrame(), issue #132); the
+   * ODrive has no power then, and kill() still runs emergencyStop(). */
   void safeStop();
 
   /**
