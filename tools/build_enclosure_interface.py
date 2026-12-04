@@ -656,15 +656,24 @@ def TallChecks(rep, swept, obs, sto, lid, steppers):
             v = Meets(slab, moved)
             if v:
                 hits.append("%s (%.0f mm3)" % (n, v))
-        rep.Conflict(not hits, "with %s the lid's swept slab (h %.1f..%.1f) meets no storage keep-in or payload zone "
-                     "(%s). The lid parks toward %s, the storage side (owner, 2026-12-04), so its swing crosses the "
-                     "library at lid height; the library's pads, payload and spine reach h 350. The extent of the overlap "
-                     "is ASSUMED (it rests on the assumed pivot and arm), the conflict is not. Parked toward -X instead, "
-                     "the lid over the chuck would have its +X edge at X %.1f (%.1f with the measured syringe X %.1f) "
-                     "against the library's nearest part in the band at X %.1f, %.1f in plan, and would clear"
-                     % (label, h0, h1, ", ".join(hits) or "none", E.LidParkSide, edge, E.SyringeAxisX + li["R"],
-                        E.SyringeAxisX, near if near is not None else float("nan"),
-                        (near - edge) if near is not None else float("nan")), E.LidLibraryIssue)
+        head = "with %s the lid's swept slab (h %.1f..%.1f) meets no storage keep-in or payload zone (%s)" % (
+            label, h0, h1, ", ".join(hits) or "none")
+        nearTxt = "the library's nearest part in the band at X %.1f, %.1f in plan from the lid's +X edge over the chuck" % (
+            near if near is not None else float("nan"), (near - edge) if near is not None else float("nan"))
+        if E.LidParkSide == "+X":
+            # parked on the storage side the swing crosses the library whatever the pivot: a design conflict (#365)
+            rep.Conflict(not hits, head + ". The lid parks toward +X, the storage side (owner, 2026-12-04), so its swing "
+                         "crosses the library at lid height; the library's pads, payload and spine reach h 350. The "
+                         "extent of the overlap is ASSUMED (it rests on the assumed pivot and arm), the conflict is not. "
+                         "Parked toward -X instead, the lid over the chuck would have its +X edge at X %.1f (%.1f with "
+                         "the measured syringe X %.1f), %s, and would clear with no over-swing toward +X"
+                         % (edge, E.SyringeAxisX + li["R"], E.SyringeAxisX, nearTxt), E.LidLibraryIssue)
+        else:
+            # parked away from the storage side only the over-swing past cure toward the library can reach it, and a
+            # stop or the measured pivot and arm settle that: owed
+            rep.Check(not hits, head + ". The lid parks toward %s; over the chuck its +X edge is at X %.1f, %s, and the "
+                      "reserved over-swing of %.0f deg past cure toward +X carries the slab to X %.1f"
+                      % (E.LidParkSide, edge, nearTxt, E.LidOverSwingDeg, Bb(slab)[1]), LidDeps + StripPlace)
     for k, why in E.StaleStorageKeepIns.items():
         rep.Info("storage keep-in %s is left out of the checks: %s" % (k, why))
 
