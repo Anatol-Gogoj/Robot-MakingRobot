@@ -163,7 +163,7 @@ A custom board `BOARD_RAMPS_14_RMR` (ID **1025**) inherits from stock RAMPS 1.4 
 | `Marlin/src/pins/ramps/pins_RAMPS_14_RMR.h` | Custom pin map, conflict resolution, J endstop on pin 23, K (syringe) pins and endstop on pin 63 |
 | `Marlin/src/core/boards.h` | Board ID `1025` registration (`boards.h:50`) |
 | `Marlin/src/pins/pins.h` | Routing `MB(RAMPS_14_RMR)` → pins file |
-| `Marlin/src/gcode/calibrate/G28.cpp` | Custom homing order: lid open, Z, Y, J, gripper close, X, I, then K only when the `G28` names C. A completed `G28` also clears the motor-power move lock |
+| `Marlin/src/gcode/calibrate/G28.cpp` | Custom homing order: Z, lid open, Y, J, gripper close, X, I, then K only when the `G28` names C. A completed `G28` also clears the motor-power move lock |
 | `Marlin/src/gcode/motion/G0_G1.cpp` | Refuses moves after a motor-power loss until re-homed (`Move refused: re-home (G28) after motor power loss`), and any move with a C word until C is homed (`Move refused: C not homed (G28 C)`) |
 | `Marlin/src/gcode/control/M42.cpp` | Added a `pin_status <= 1` early return so digital-only writes skip `hal.set_pwm_duty()` on AVR (prevents Timer0/Timer1 conflicts); UV lid interlock hook |
 | `Marlin/src/gcode/control/M280.cpp` | Servo clamp removed (soft limits in the HTML only). POLARGRAPH gate on the T parameter removed, so `M280 Px S<angle> T<ms>` does timed linear interpolation on any servo |
@@ -190,7 +190,7 @@ Several stock RAMPS pins are reassigned to free GPIOs for the auxiliary motors (
 - All temperature sensors disabled (`TEMP_SENSOR_* 0`): there are no heaters on this machine
 - `EXTRUDE_MINTEMP 0`: moot with `EXTRUDERS 0`, since there is no E axis and no cold-extrusion check
 - `INVERT_Z_DIR`, `INVERT_I_DIR`, `INVERT_J_DIR` and `INVERT_K_DIR` all `true`. Z/I/J were verified by physical testing; K (syringe) is flipped so that `-C` homes toward the open end, which still needs checking on first use
-- Custom homing order: lid open (30°) → Z → Y → J (Syr.Ht) → gripper close (90°) → X → I (Filter Feed) → K (Syringe)
+- Custom homing order: Z → lid open (30°) → Y → J (Syr.Ht) → gripper close (90°) → X → I (Filter Feed), then K (Syringe) only when the `G28` names C
 - `DEACTIVATE_SERVOS_AFTER_MOVE` with a 2-second hold, to prevent servo jitter
 - `EEPROM_SETTINGS` disabled: runtime tuning is lost on every reset (see Runtime Tuning below)
 
@@ -301,7 +301,7 @@ Connect with the included `RMR_Controller.html` or `RMR_Touch.html` web UI, Pron
 ### Startup Sequence
 
 ```gcode
-G28              ; home X Y Z A B: lid open → Z → Y → J → gripper close → X → I (not the syringe)
+G28              ; home X Y Z A B: Z → lid open → Y → J → gripper close → X → I (not the syringe)
 G28 C            ; home the syringe only: retracts the plunger fully (syringe swap only)
 ```
 
