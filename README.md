@@ -29,14 +29,13 @@ Robot-MakingRobot/
 │   ├── 10_dispense/                 # 150 mL syringe adapter, plunger wedge clamp, tip cap
 │   ├── 11_spin_coater/              # Catch basin and the lid argon diffuser
 │   ├── 12_frame/                    # Endstop mounts and bumpers, power switch mount on 2020 extrusion, PSU DIN rail mount
+│   ├── 13_control_box/              # Control box block model, operator panel model and its printed parts
 │   ├── 14_gripper_a/                # Gripper-A assembly and pad overmold (SolidWorks)
 │   ├── 15_storage_towers/           # Mask stowage layout, storage interface, belt elevator
 │   ├── 16_head_interface/           # Gripper-A and Gripper-B envelopes and the head interface model
-│   ├── Control Box/                 # Control box block model
 │   ├── Exploratory Masks/           # Early resin and thin mask designs
 │   ├── Filter Cartridge/            # Filter cartridge and mask, print set, latch test, lobe hold, assembly jig
-│   ├── Filter Sandwich Subassembly/ # Filter sandwich lower and upper disks
-│   └── Operator Panel/              # Operator panel model and its printed parts
+│   └── Filter Sandwich Subassembly/ # Filter sandwich lower and upper disks
 ├── tools/
 │   ├── build_*.py                   # FreeCAD scripts that build or edit the CAD files (never edit their output by hand)
 │   ├── stowage_interface.py         # Storage towers numbers shared by the storage generators
@@ -59,13 +58,13 @@ Robot-MakingRobot/
 │   │   └── lid_diffuser_sketch.png/.svg  # Earlier lid diffuser concept sheet
 │   ├── storage/                     # Storage towers: INTERFACE.md and the v4 capacity study (v4-capacity/)
 │   └── wiring/                      # Control box drawings, cut files and BOMs (see its README)
+│       └── PIN_MAP.md               # Consolidated pin map + wiring reference (authoritative bench doc)
 ├── archive/
 │   ├── e-axis-programs/             # Retired E-axis syringe programs and segment runner (reference only, see its README)
 │   └── spincoater-nano/             # Retired Nano RP2040 spincoater bring-up (reference only, see its README)
 │       ├── SpincoaterStage/             # PlatformIO project: platformio.ini, src/main.cpp (v2.6),
 │       │                                #   SpincoaterDashboard.html, INTEGRATION_PLAN.md (stale, see below)
 │       └── SpincoaterStage.ino          # Original Arduino IDE spincoater sketch
-├── PIN_MAP.md                    # Consolidated pin map + wiring reference (authoritative bench doc)
 ├── AI_ATTRIBUTION.md             # AI assistance disclosure
 ├── claude.md                     # Detailed firmware architecture and project docs
 └── README.md                     # This file
@@ -229,8 +228,9 @@ path has not been run on hardware.
 
 **M751** sets the current encoder position as the 0° datum. It can fail: it refuses until an
 index search (`M752`, or `M750 ... H1`) has referenced the encoder frame
-(`ERR: Frame not referenced; run M752, then M751`), so after every board reset the order is
-`M752`, then `M751`. It also refuses without two consistent position reads, and refuses if the
+(`ERR: Frame not referenced; run M752, then M751`), so after every board reset and every
+motor-power loss (the ODrive behind the motor contactor restarts, #132) the order is `M752`, then
+`M751`. It also refuses without two consistent position reads, and refuses if the
 axis is turning faster than about 3 RPM. Success prints `OK: HOME_SET`; a failure *after the ODrive boots* prints a reason plus
 `ERR: HOME_SET_FAILED`. If the deferred `boot()` itself fails, M751 prints only
 `ERR: ODrive boot failed` and emits **no terminal marker at all**.
@@ -260,7 +260,8 @@ the datum, and does not move anything, so it is the correct first command on a c
 them as `CFG:` lines. Like M753 it only
 calls `Spincoater::init()`, and it moves nothing.
 
-The ODrive *probe and boot* sequence is deferred to the first M750/M751/M752. It only brings the
+The ODrive *probe and boot* sequence is deferred to the first M750/M751/M752, and runs again on
+the first one after a motor-power loss (#132). It only brings the
 link up (the Vbus probe and the velocity-mode writes, then `OK: READY`): it runs no index search,
 moves nothing and sets no datum (ADR-0026). Serial2 itself is
 opened during Marlin `setup()`, which transmits two ODrive IDLE requests on **every** board

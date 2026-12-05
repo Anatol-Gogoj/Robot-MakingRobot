@@ -255,6 +255,14 @@ void GcodeSuite::M750() {
   SERIAL_ECHOPGM("echo:SPIN DATA: accel="); SERIAL_ECHO(accel);
   SERIAL_ECHOPGM(" decel="); SERIAL_ECHO(decel); SERIAL_ECHOLNPGM(" rev/s2");
 
+  // An H0 cycle runs no index search, so its TELEM: DEG is measured in
+  // whatever frame the ODrive has: after a reset or a motor-power loss, one
+  // anchored to where the rotor sat at ODrive power-up. H1 is not warned: its
+  // search references the frame before the cycle ends, and DEG is aliased
+  // while the chuck spins anyway (docs/adr/0026, issue #132).
+  if (!home && !Spincoater::isFrameValid())
+    SERIAL_ECHOLNPGM("echo:SPIN WARN: Frame not referenced; DEG is unreferenced until M752");
+
   // Reset telemetry state
   lastTelemRPM  = 0.0f;
   lastTelemTime = 0;
@@ -492,9 +500,9 @@ void GcodeSuite::M750() {
           SERIAL_ECHOLNPGM(" turns (not re-datuming)");
         }
         else {
-          // No datum, and a search can fail with no datum only before it
-          // completed, which leaves the frame unreferenced: there is no
-          // fallback to attempt, since doSetHome() would refuse.
+          // No datum, and the frame is unreferenced: the search failed before
+          // it completed, or a motor-power loss voided it (issue #132). There
+          // is no fallback to attempt, since doSetHome() would refuse.
           SERIAL_ECHOLNPGM("echo:SPIN ERR: Frame not referenced; run M752, then M751");
         }
         break;

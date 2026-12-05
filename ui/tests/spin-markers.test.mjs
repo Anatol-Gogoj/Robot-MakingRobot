@@ -64,19 +64,23 @@ for (const [st, name] of [
   ok(`STATE:${name} is an error phase`, lastPhase(r)[0] === 'error', r.p);
 }
 
-// 7 -- the ordering hazard the old loop had to be hand-sorted around
-r = feed('echo:SPIN STATE:INDEX_SETTLE_BOOT');
-ok('INDEX_SETTLE_BOOT still maps correctly', lastPhase(r)[1] === 'Settling to index...', r.p);
+// 7 -- the boot tokens #45 removed (ADR-0026, #351): older firmware still prints
+// them, and they show as any unmapped state does
+for (const st of ['INDEX_SEARCH_BOOT', 'INDEX_SETTLE_BOOT']) {
+  r = feed('echo:SPIN STATE:' + st);
+  ok(`STATE:${st} is no longer a mapped key`, lastPhase(r)[1] === 'State: ' + st, r.p);
+}
 
 // 8 -- an unknown state must not leave the old phase on screen
 r = feed('echo:SPIN STATE:SOMETHING_NEW');
 ok('an unmapped STATE says so', lastPhase(r)[1] === 'State: SOMETHING_NEW', r.p);
 
-// 9 -- the stale Home card after a boot re-datum
-el('spinValHome').textContent = '—';
+// 9 -- DATA: InitialPos went with the boot index search in #45 (#351); an older
+// board's boot datum no longer reaches the Home card
+el('spinValHome').textContent = 'untouched';
 feed('echo:SPIN DATA: InitialPos=3433.00');
-ok('DATA: InitialPos updates the Home card',
-   el('spinValHome').textContent !== '—', el('spinValHome').textContent);
+ok('DATA: InitialPos no longer drives the Home card',
+   el('spinValHome').textContent === 'untouched', el('spinValHome').textContent);
 
 // The rest of #47: WARN lines, OK: ABORTED, stale stat cards, the Home card,
 // dead stateMap keys, ERR console styling. Lines are taken from the firmware
@@ -87,32 +91,35 @@ const warnRow = () => ({ text: el('spinWarn').textContent, hidden: el('spinWarn'
 const feedAll = lines => lines.map(feed).at(-1);
 ev('spinWarnLines = []; spinWarnClosed = false');   // earlier sections left a terminal marker behind
 
-// 10. WARN: shown in the panel, never as the verdict
-const BOOT_WARN = 'echo:SPIN WARN: datum established at the index mark on boot -- re-run M751 if layer registration matters';
-r = feed(BOOT_WARN);
+// 10. WARN: shown in the panel, never as the verdict. M750 H1's index search
+// (doIndexHome()) prints this one before the settle and the terminal marker.
+const INDEX_WARN = 'echo:SPIN WARN: Could not read axis0.procedure_result -- index result unverified';
+feedAll(['echo:SPIN STATE:STOPPED', 'echo:SPIN STATE:HOMING', 'echo:SPIN STATE:INDEX_SEARCH_ACTIVE']);
+r = feed(INDEX_WARN);
 ok('a WARN: never calls spinSetPhase', r.p.length === 0, r.p);
 ok('a WARN: shows in the warning row',
-   warnRow().text.includes('datum established at the index mark on boot') && !warnRow().hidden, warnRow());
+   warnRow().text.includes('index result unverified') && !warnRow().hidden, warnRow());
 if (IS_TOUCH) ok('a WARN: raises a warn toast on the Touch page',
-   r.t.some(([k, t]) => k === 'warn' && t.includes('datum established')), r.t);
-// Boot WARNs arrive before OK: READY and the cycle; they stay with that M750.
-r = feedAll(['echo:SPIN OK: READY', 'echo:SPIN OK: Cycle — RPM=1000 DUR=50s RISE=3.00s SINK=3.00s HOME=ON',
-             'echo:SPIN STATE:CONNECTING', 'echo:SPIN STATE:RAMP_UP', 'echo:SPIN OK: CYCLE_COMPLETE']);
+   r.t.some(([k, t]) => k === 'warn' && t.includes('index result unverified')), r.t);
+// The rest of that M750 follows; the WARN stays with its verdict.
+r = feedAll(['echo:SPIN STATE:HOME_SETTLE', 'echo:SPIN DATA: HomeSettleErr=0.22 deg', 'echo:SPIN OK: CYCLE_COMPLETE']);
 ok('a WARN leaves the success verdict alone', lastPhase(r)[1] === 'Cycle complete', r.p);
-ok('the boot WARN is still shown with that cycle\'s verdict',
-   warnRow().text.includes('datum established') && !warnRow().hidden, warnRow());
+ok('the WARN is still shown with that cycle\'s verdict',
+   warnRow().text.includes('index result unverified') && !warnRow().hidden, warnRow());
 feed('echo:SPIN TELEM: RPM=0.00 POS=12.38 DEG=0.00');
-ok('a TELEM after the verdict does not clear the row', warnRow().text.includes('datum established'), warnRow());
+ok('a TELEM after the verdict does not clear the row', warnRow().text.includes('index result unverified'), warnRow());
 feed('echo:SPIN STATE:HOMING');   // the next command (M752) starts
 ok('the next command clears the warning row', warnRow().text === '' && warnRow().hidden, warnRow());
-// M750 H1 fallback: OK: HOME_SET and a WARN come before the terminal ERR.
+// M750 H1 fallback (#45): the search completed with no datum, so the cycle
+// adopts one; OK: HOME_SET and the WARNs come before the terminal ERR.
 r = feedAll(['echo:SPIN STATE:STOPPED',
-             'echo:SPIN WARN: Index homing failed and no datum set — attempting fallback set-home',
+             'echo:SPIN WARN: Frame referenced, no datum; settle skipped, run M751 to set the zero',
+             'echo:SPIN WARN: Index search done, no datum; adopting a first datum at the rotor, run M751 to set your intended zero',
              'echo:SPIN DATA: HomePos=12.38', 'echo:SPIN OK: HOME_SET', 'echo:SPIN WARN: Fallback home set OK',
              'echo:SPIN ERR: CYCLE_COMPLETE_NO_HOME — rotor parked off datum, angular registration unverified']);
 ok('a WARN leaves the error verdict alone', lastPhase(r)[0] === 'error', r.p);
 ok('every WARN of the command is in the row',
-   warnRow().text.includes('attempting fallback set-home') && warnRow().text.includes('Fallback home set OK'), warnRow());
+   warnRow().text.includes('adopting a first datum') && warnRow().text.includes('Fallback home set OK'), warnRow());
 
 // 11. OK: ABORTED (M410) wins over the STATE:STOPPED before it
 r = feed('echo:SPIN STATE:STOPPED');
@@ -149,31 +156,50 @@ for (const [v, want] of [['1281.38', '136.8'], ['-0.25', '270.0'], ['3433.00', '
   feed('echo:SPIN DATA: HomePos=' + v);
   ok(`DATA: HomePos=${v} shows ${want} deg`, el('spinValHome').textContent === want, el('spinValHome').textContent);
 }
-feed('echo:SPIN DATA: InitialPos=10.3757');
-ok('DATA: InitialPos uses the same transform', el('spinValHome').textContent === '135.3', el('spinValHome').textContent);
-// A boot after a reset: the old datum is gone; with no stable read, boot()
-// emits no InitialPos, so the card must stay blank (spincoater.cpp:337-341).
-el('spinValHome').textContent = '136.8';
-feedAll(['echo:SPIN STATE:BOOTING',
-         'echo:SPIN WARN: could not read a consistent initial position -- no datum, run M751 before relying on angles',
-         'echo:SPIN OK: READY']);
-ok('STATE:BOOTING blanks the Home card until boot() reports a datum',
+// The Home card blanks on a board reset, not on STATE:BOOTING (#351). After
+// #132 a motor-power loss makes the next M75x re-probe the link through boot()
+// with the RAM datum kept (ADR-0026, Changed meaning).
+feed('echo:SPIN DATA: HomePos=1281.38');
+feedAll(['echo:SPIN STATE:BOOTING', 'echo:SPIN STATE:WAITING_ODRIVE', 'echo:SPIN DATA: Vbus=24.07V', 'echo:SPIN OK: READY']);
+ok('STATE:BOOTING (a re-probe that keeps the datum) leaves the Home card alone',
+   el('spinValHome').textContent === '136.8', el('spinValHome').textContent);
+feed('echo:SPIN DATA: HomePos=1281.38');
+feed('start');   // the firmware's banner after a reset: the RAM datum is gone
+ok("the firmware's 'start' banner (a reset) blanks the Home card",
    el('spinValHome').textContent === DASH, el('spinValHome').textContent);
+feed('echo:SPIN DATA: HomePos=1281.38');
+ok('the next DATA: HomePos refills it', el('spinValHome').textContent === '136.8', el('spinValHome').textContent);
+ev('useWS = false'); ev('setConnected')(true);   // a Web Serial connect resets the board (DTR)
+ok('a Web Serial connect blanks the Home card', el('spinValHome').textContent === DASH, el('spinValHome').textContent);
+feed('echo:SPIN DATA: HomePos=1281.38');
+ev('setConnected')(false);
+ok('a disconnect leaves it alone', el('spinValHome').textContent === '136.8', el('spinValHome').textContent);
+ev('useWS = true'); ev('setConnected')(true);   // the bridge holds the port: no reset
+ok('a bridge connect leaves it alone', el('spinValHome').textContent === '136.8', el('spinValHome').textContent);
+ev('setConnected')(false); ev('useWS = false');
+// A reset the page did not see (a bridge restart resets the board before the page reconnects):
+// the firmware's own no-datum lines blank the card (#351).
+r = feedAll(['echo:SPIN STATE:HOMING', 'echo:SPIN STATE:INDEX_SEARCH_ACTIVE',
+             'echo:SPIN WARN: Frame referenced, no datum; settle skipped, run M751 to set the zero']);
+ok('WARN: Frame referenced, no datum blanks the Home card', el('spinValHome').textContent === DASH, el('spinValHome').textContent);
+feed('echo:SPIN DATA: HomePos=1281.38');
+feed('echo:SPIN OK: FRAME_REFERENCED');
+ok('OK: FRAME_REFERENCED blanks it too', el('spinValHome').textContent === DASH, el('spinValHome').textContent);
+feed('echo:SPIN DATA: HomePos=1281.38');
+feed('echo:SPIN OK: INDEX_COMPLETE');
+ok('OK: INDEX_COMPLETE (settled to a datum) leaves it alone', el('spinValHome').textContent === '136.8', el('spinValHome').textContent);
 el('spinValHome').textContent = 'untouched';
 feed('echo:SPIN DATA: DegFromHome=12.5');
 ok('DegFromHome (never emitted) no longer drives the card', el('spinValHome').textContent === 'untouched',
    el('spinValHome').textContent);
 
-// 14. dead stateMap keys are gone; INDEX_SETTLE_BOOT still maps by longest key
+// 14. dead stateMap keys are gone (#47); the #45 boot keys are checked in section 7
 for (const st of ['INDEX_SETTLE', 'INDEX_FOUND_INSTANT']) {
   r = feed('echo:SPIN STATE:' + st);
   ok(`STATE:${st} is no longer a mapped key`, lastPhase(r)[1] === 'State: ' + st, r.p);
 }
-r = feed('echo:SPIN STATE:INDEX_SETTLE_BOOT');
-ok('INDEX_SETTLE_BOOT maps after the dead keys went', lastPhase(r)[1] === 'Settling to index...', r.p);
-// Kept until #45 (ADR-0026; today's boot() still prints it); its removal is #296's.
-r = feed('echo:SPIN STATE:INDEX_SEARCH_BOOT');
-ok('INDEX_SEARCH_BOOT still maps until #45', lastPhase(r)[1] === 'Boot index search...', r.p);
+r = feed('echo:SPIN STATE:INDEX_SEARCH_ACTIVE');
+ok('INDEX_SEARCH_ACTIVE still maps', lastPhase(r)[1] === 'Index search active...', r.p);
 
 // 15. ERR: lines get error styling in the console
 ev('globalThis.__log = []; logErr = m => __log.push(["err", m]); logRx = m => __log.push(["rx", m])');
@@ -184,7 +210,7 @@ log.length = 0;
 feed('echo:SPIN STATE:RAMP_UP');
 ok('a spincoater STATE: still goes to logRx', log.length === 1 && log[0][0] === 'rx', log);
 log.length = 0;
-feed(BOOT_WARN);
+feed(INDEX_WARN);
 ok('a spincoater WARN: still goes to logRx', log.length === 1 && log[0][0] === 'rx', log);
 
 // 16. the lid gate refusal (#192, #286): its own label, not cut off, from any sender
