@@ -132,10 +132,20 @@ PostName = {}
 for (px, py) in E.Posts:
     PostName[(px, py)] = ("L" if px < 0.5 * (X0 + X1) else "R") + ("F" if py < 0.5 * (Y0 + Y1) else "B")
 
-# the upper ties: top HeadSkinClear under the Y steppers' (ASSUMED) band, so the struts and their brackets never meet
-# the steppers' sweep, whatever its Y extent; the lower ties lie on the bench
-TieUp = (E.YStepperZone["H"][0] - E.HeadSkinClear - M, E.YStepperZone["H"][0] - E.HeadSkinClear)
-TieLow = (H0, H0 + M)
+# the tie struts are the interface's (E.TieStruts, #344 choice 3): the lower ties lie on the bench, the upper ones
+# HeadSkinClear under the Y steppers' (ASSUMED) band, so the struts and their brackets never meet the steppers' sweep,
+# whatever its Y extent
+TieLow, TieUp = sorted(set((b[4], b[5]) for b in E.TieStruts))
+TieOf = {}                              # (post, "low" or "up"): its tie box
+for b in E.TieStruts:
+    owner = [p for p in E.Posts
+             if abs(b[2] - p[1]) < 1e-9 and (abs(b[0] - (p[0] + M)) < 1e-9 or abs(b[1] - p[0]) < 1e-9)]
+    if len(owner) != 1:
+        raise ValueError("tools/enclosure_interface.py TieStruts box %r does not start at one outboard post" % (b,))
+    TieOf[(owner[0], "low" if (b[4], b[5]) == TieLow else "up")] = tuple(b)
+if len(TieOf) != 2 * len(E.Posts):
+    raise ValueError("tools/enclosure_interface.py TieStruts: %d ties for %d posts, want a low and an upper tie each"
+                     % (len(TieOf), len(E.Posts)))
 # the roof cross bar: right of the outlet, under the roof, from the front ring rail to the back one; it carries the
 # grille frame on its -X face and backs the roof film along F-STO's left zip
 Bar = (OUT["X"][1], OUT["X"][1] + M)
@@ -224,7 +234,10 @@ def Frame():
         gx = E.Frame["OuterX"][0] if sx > 0 else E.Frame["OuterX"][1]
         tx = (xi, gx) if sx > 0 else (gx, xi)
         for tag, (h0, h1) in (("low", TieLow), ("up", TieUp)):
-            out["Tie_%s_%s" % (n, tag)] = Box3(tx[0], tx[1], py, py + M, h0, h1)
+            tb = TieOf[((px, py), tag)]
+            if max(abs(u - w) for u, w in zip(tb, (tx[0], tx[1], py, py + M, h0, h1))) > 1e-9:
+                raise ValueError("tie %s %s: the interface's box %r is not the post-to-frame strut" % (n, tag, tb))
+            out["Tie_%s_%s" % (n, tag)] = Box3(*tb)
             hz, dz = (h1, 1) if tag == "low" else (h0, -1)      # brackets on top of the low tie, under the upper one
             brackets["Br_%s_tie%s_post" % (n, tag)] = Bracket((xi, py + M / 2, hz), (0, 0, dz), (sx, 0, 0), (0, 1, 0))
             brackets["Br_%s_tie%s_frame" % (n, tag)] = Bracket((gx, py + M / 2, hz), (0, 0, dz), (-sx, 0, 0),

@@ -1,4 +1,4 @@
-# Enclosure interface (v20261205-B)
+# Enclosure interface (v20261205-C)
 
 This file states the interface of the RMR's filtered enclosure (issue #332, [ADR-0032](../adr/0032-filtered-enclosure-rigid-skin-tent-and-hepa-displacement.md)). The numbers live in [`tools/enclosure_interface.py`](../../tools/enclosure_interface.py), which imports nothing from FreeCAD. [`tools/build_enclosure_interface.py`](../../tools/build_enclosure_interface.py) builds `CAD/17_enclosure/17-00_Enclosure_interface_v01_envelope_ref.step` from it and writes `17-00_Enclosure_interface_v01_checks.txt` there. Run it with FreeCAD's console:
 
@@ -119,6 +119,7 @@ Each zone is 420 tall (h 0 to 420) and, with 2 mm for kerf and edges, fits one s
 | Roof height | h 1130.4 = `SyringeTowerTop` 1080.4 + `TentTopClear` 50 (was 1000, ASSUMED) | DERIV from MEAS; the overhead shelf must clear it (owed) |
 | Film | clear anti-static film, about 0.3 mm, outside the posts: the side walls in the side plane, the front and rear walls in the frame's outer faces, and over the roof. Its bottom edge seals on a hook-and-loop strip along the front top member's top face and the rear chase cap; on the sides it meets the side skin in one plane | ASSUMED part |
 | Side seal band (`SideSealBand`) | the L and R skins' inner faces, Y 0..458.79 (between the outboard posts), h 390..420: the side film runs on below h 420 as a skirt inside the skin, on a hook strip on that band, so inside pressure presses it shut and film and skin stay in one plane. The skin builder keeps the band free of fasteners, spacers and labels; the generator checks that no pass-through and no spacer lies in it (tent builder and enclosure lead, 2026-12-05, #344) | INTERFACE |
+| Tie struts (`TieStruts`) | eight 2020 struts, one low and one upper per outboard post, in the post's front or back plane (Y -20..0 and 458.8..478.8) from its inner face to the gantry's corner post (X -187.8..-101.6 and 893.8..980.0): the low tie on the bench (h 0..20), the upper one `HeadSkinClear` 10 under the Y stepper band (h 330..350), so the struts and their brackets never meet the steppers' sweep. Boxes (x0, x1, y0, y1, h0, h1) post by post; the tent builds them and the skin keeps clear of them; the low front-left one backs FL (#344, choice 3) | DERIV from `YStepperZone` (ASSUMED) |
 | Clearances | film 25 from anything inside it, roof 50 over the highest part | INTERFACE |
 | Gantry tall parts | rails, X beam, carriages, X and Y chains: inside the frame's inner plan below h 600 | ASSUMED |
 

@@ -1,4 +1,4 @@
-Enclosure interface (issue 332) v20261205-B: checks
+Enclosure interface (issue 332) v20261205-C: checks
 Result: 0 check(s) failed, 23 owed, 1 conflict(s), 0 warning(s)
   CONFLICT (#365): as-built lid (+X park) vs library until the C2 bracket is built: its swing crosses the library at lid height (h 295.2..338.1; the library's pads, payload and sp...
 Frame: X = machine X, Y from the front lower member's inner face toward the back, h above the table (the members' and the box's undersides); the bench top is FootH below h 0 (0: no feet)
@@ -77,6 +77,7 @@ Inputs
   GantryTallTop              600.000                      ASSUMED     the XY rails, X beam, carriages and the X and Y cable chains stay inside the frame's inner plan below this height (photos of 2026-11-08; not in the head interface: owed measurements)
   TentTopH                   1130.400                     DERIV       SyringeTowerTop + TentTopClear = 1080.4 + 50 = 1130.4: the roof ring's top (was 1000, ASSUMED over the photo value 928); the overhead shelf above the syringe tower must clear it (owner: farther than it looks)
   PostSection                2020, 6 mm slot              INTERFACE   the gantry's own extrusion and corner bracket kit
+  TieStruts                  [(-187.79999999999998, -101. DERIV>ASSUMED issue #344 choice 3 (tent builder and enclosure lead, 2026-12-05): 2020 tie struts in the front and back planes between each outboard post and the gantry's corner post, the low tie on the bench (h 0..20) and the upper one HeadSkinClear under the Y stepper band (h 330..350); the low front-left one backs FL
   ChaseCapT                  3.175                        INTERFACE   1/8 in acrylic strip, as the skin
   RearBaffleH                (358.825, 362.0)             INTERFACE   a 1/8 in strip at the top of the back center member's h band (342..362, draw_wiring), its underside at h 358.8: the spin coater lid swings under the member behind the rear face at its open stop, and a baffle at h 342 would leave it 3.8 (enclosure lead, 2026-12-04)
   OverheadShelfH             None                         ASSUMED     the shelf over the syringe tower: height above h 0 not measured
