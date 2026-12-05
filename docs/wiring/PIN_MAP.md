@@ -55,7 +55,7 @@ All endstops are NO (normally-open), wired **COM → Mega GND, NO → signal pin
 | K    | C      | 63  | `K_MIN_PIN`     | MIN (-1)       | **Syringe fully-open (retracted) switch.** Pin 63 (A9, AUX-2 header). Converted from E0 extruder. `INVERT_K_DIR true` (flipped vs old E0 so `-C` homes toward the switch). |
 | K    | C      | 64  | `K_MAX_PIN`     | — (K homes to MIN) | **Syringe fully-pushed switch, C_MAX** (#284, ADR-0023). Pin 64 (A10, AUX-2 header), `USE_KMAX_PLUG`, `K_MAX_ENDSTOP_INVERTING true`. With `ENDSTOPS_ALWAYS_ON_DEFAULT` off it is reported by `M119` and stops nothing; the soft endstop `K_MAX_POS` limits a +C push. Not yet drawn on the wiring sheets. |
 
-Homing order (`G28`, via patched `G28.cpp`): **lid open (servo 1 → 30°) → Z → Y → J → gripper close (servo 0 → 90°) → X → I**, then K (Syringe) only when the `G28` names C (#284). `HOME_Z_FIRST` enabled, `Z_SAFE_HOMING` disabled.
+Homing order (`G28`, via patched `G28.cpp`): **Z → lid open (servo 1 → 30°) → Y → J → gripper close (servo 0 → 90°) → X → I**, then K (Syringe) only when the `G28` names C (#284). `HOME_Z_FIRST` enabled, `Z_SAFE_HOMING` disabled.
 
 **Note:** since #284 a bare `G28` does not home the syringe (K); `G28 C` does, retracting the plunger fully open, at a syringe swap only. Until C is homed the firmware refuses any `G0`/`G1` with a C word. The pin-63 switch must be wired before any `G28 C`, or K homing runs to its full soft-travel and halts.
 
