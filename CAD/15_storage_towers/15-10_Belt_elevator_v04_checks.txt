@@ -27,7 +27,7 @@ Clamp window (centre of the clamped part = pad top - clamp drop, set per column)
 D's landing (lane cart-d): eject face 355.0, landing top 339.50, so a spent cartridge drops 15.5 mm
   grown head envelope bottom at a library pick 340.83: D's top (landing top = tube rim) 1.33 under it ok
   grown head envelope bottom at a C pick 346.50: D's top (landing top = tube rim) 7.00 under it ok
-  fixed parts to D's whole tube (no notch): nearest StorageTie 1.00, IdlerNutCD1 3.76, IdlerAxleCD1 3.76, CartSpine 5.45 ok
+  fixed parts to D's whole tube (no notch): nearest StorageTie 1.00, BeamArmCB1Rx 1.10, BeamHolderCB1Rx 2.90, IdlerNutCD1 3.76 ok
   drop path (r 54.5, z 339.50..350.24, unguided above the rim): ok; nearest 3.16 (IdlerPulleyCD1 at t 0.00)
 
 Fixed parts against each other (snapshot; overlap volume > 0.01 mm^3)
@@ -93,18 +93,18 @@ Library stack zones inside the strip, x 1.0..257.5, y 0..458.8 (ADDED: build_mas
   StackZoneA x 1.09..134.00, y 31.19..163.53  ok
   StackZoneB x 1.09..134.00, y 211.19..343.53  ok
 
-Storage interface (#279, tools/stowage_interface.py v20261128-C): keep-ins and the head's swept volume
-  492 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
+Storage interface (#279, tools/stowage_interface.py v20261205-D): keep-ins and the head's swept volume
+  508 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
   64 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   every part inside its owner's keep-in at every state: ok
   no part enters a cable route, a connector park, the prep towers or the camera keep-in: ok
   no part meets the head's swept volume (the inner work volume at its own stack's column excepted): ok
   every rigid part at x <= 253.5 inside the slide band z 32.954..325.529: ok
   box slide path: parts end by x 257.00 (TieBase_I4), against 257.525  ok
-  highest part z 345.50, StorageCeiling 350.0  ok
+  highest part z 347.80, StorageCeiling 350.0  ok
 
 Bounds
-  all parts x 9.5..257.0 (strip 0..258.5 less 1 mm to the box's screw heads), y 39.7..444.0 (0..458.8), z 0.0..345.5  ok
+  all parts x 4.3..257.0 (strip 0..258.5 less 1 mm to the box's screw heads), y 39.7..444.0 (0..458.8), z 0.0..347.8  ok
   tallest library-side fixed part z 336.85: L-E ceiling 337.0 met; A-B transit legs with margin 350.5
 
 Worm stage
@@ -336,11 +336,61 @@ Cable ties (ADDED v4, interface revision C): every tie point on a modelled suppo
   every tie base inside its own cable kind's route keep-in (interface section above); its size SI.TieBase is ASSUMED until the part is chosen
   the spacing along each cable path is checked by tools/build_stowage_interface.py (section 6)
 
+Storage beams (#387): Adafruit 2167 IR break-beam sensor pair, 3 mm LEDs, $2.95 a pair; holders PETG, black, slit 0.5 tall
+  wiring: 5 V from the Mega's 5V pin through a 0.2 A PTC, live through the motor-bus E-stop (the Mega runs on the Pi's USB); FB1 F1-1 (24 V) no longer feeds the beams; output: NPN open collector only: the Mega's internal pull-up plus 4.7 k to the Mega's 5 V. Never PNP or push-pull; return: the beam's 0 V returns to 0V-S
+  sense: beam broken = triggered, for every beam (the receiver's output sinks, the pin reads LOW, *_ENDSTOP_INVERTING true as for the NO switches). A dark emitter reads triggered: in a move toward the beam it stops the axis, but a home that starts on a dark beam ends at once, in the wrong place, so every home and stack reference starts from a beam seen clear (OperatingRules). A cut or unplugged receiver cable reads untriggered, as an open NO switch does today: unplugging LibraryA's cable leaves pin 57 clear and darkens CB1's and CB2's emitters (they read triggered). Endstops act only while homing (ENDSTOPS_ALWAYS_ON_DEFAULT is off): outside a home the pick program reads the beams between short moves
+  LibraryA (pin 57, column A): U_MAX: blocked when A's top mask is at the pick height, clear one pitch lower; G28 U (+U raises A) homes on it
+    receiver (14.79, 166.50) at 130.0 deg r 82.0, emitter (142.01, 142.47) at 27.5 deg r 84.0, beam at z 339.90; chord 129.5 long, 51.94 from the column axis
+    length against the pair's bare range 250: ok; the range behind two 0.5 mm slits is not rated (bench step)
+    chord 51.94 from the axis, frame band r 50.70..56.00: ok (inside the frame wall)
+    pick state: frame 338.866..342.400 (frame 3.53 tall) holds the beam 339.65..340.15 with 0.78 to spare; one pitch lower its top 337.266 is 2.38 under it; balls and bosses there reach 338.866, 0.78 under it: ok
+    crossing the beam: no fixed part, reference or other beam's holder; over the travel its own column's PadDiscA (read as the stack's top, as a mask or cartridge would)
+  LibraryB (pin 58, column B): U_MIN: as LibraryA for B (U- raises B)
+    receiver (18.17, 213.24) at 235.0 deg r 86.0, emitter (140.80, 257.01) at 340.0 deg r 78.0, beam at z 339.90; chord 130.2 long, 49.76 from the column axis
+    length against the pair's bare range 250: ok; the range behind two 0.5 mm slits is not rated (bench step)
+    chord 49.76 from the axis, frame band r 50.70..56.00: ok (crossing the frame twice)
+    pick state: frame 338.866..342.400 (frame 3.53 tall) holds the beam 339.65..340.15 with 0.78 to spare; one pitch lower its top 337.266 is 2.38 under it; balls and bosses there reach 338.866, 0.78 under it: ok
+    crossing the beam: no fixed part, reference or other beam's holder; over the travel its own column's PadDiscB (read as the stack's top, as a mask or cartridge would)
+  CB1 (pin 15, column C): I_MAX (pin 15): blocked while C's top cartridge is at the pick face, clear after a pick (which proves it); the stack is raised in short steps until it blocks, then about 3.9 more brings the next top to the pick face (the trip point lies anywhere in the 0.5 beam: +-0.25). For a home on it, the U and I firmware issue must make a move toward I_MAX raise C (AxisMap I: A- raises C today, UNCONFIRMED for the belt drive)
+    receiver (222.79, 149.02) at 292.5 deg r 70.0, emitter (126.27, 207.59) at 185.0 deg r 70.0, beam at z 346.10; chord 112.9 long, 41.39 from the column axis
+    length against the pair's bare range 250: ok; the range behind two 0.5 mm slits is not rated (bench step)
+    chord 41.39 from the axis, inside the cartridge body (r 50.20 less the stack's 1.50 of play = 48.70): ok
+    stack top 350.000 standing: the beam 345.85..346.35 is under it by 3.65 (blocked); after a pick the top 345.238 is 0.61 under the beam (clear, which proves the pick): ok
+    C's tube rim 344.238, 1.61 under the beam: ok, the tube is not cut
+    crossing the beam: no fixed part, reference or other beam's holder; over the travel its own column's nothing (read as the stack's top, as a mask or cartridge would); an empty C (pad top at most 345.238) reads clear
+  CB2 (pin 47, column C): a second stack-top beam on its own chord at B1's height (pin 47, no firmware endstop); the host reads B1 and B2 after every short raise and stops on any disagreement, so a beam stuck clear costs at most one step past the pick face; both emitters hang on LibraryA's cable, so a dead feed darkens both and they agree: the start-from-clear rule catches that
+    receiver (238.00, 286.43) at 60.0 deg r 84.0, emitter (114.86, 191.95) at 195.0 deg r 84.0, beam at z 346.10; chord 155.2 long, 32.15 from the column axis
+    length against the pair's bare range 250: ok; the range behind two 0.5 mm slits is not rated (bench step)
+    chord 32.15 from the axis, inside the cartridge body (r 50.20 less the stack's 1.50 of play = 48.70): ok
+    stack top 350.000 standing: the beam 345.85..346.35 is under it by 3.65 (blocked); after a pick the top 345.238 is 0.61 under the beam (clear, which proves the pick): ok
+    C's tube rim 344.238, 1.61 under the beam: ok, the tube is not cut
+    crossing the beam: no fixed part, reference or other beam's holder; over the travel its own column's nothing (read as the stack's top, as a mask or cartridge would); an empty C (pad top at most 345.238) reads clear
+  holder tops under the head's swept volume (grown 2.0; the interface section above fails any overlap):
+    BeamHolderLibraryARx   top 341.60, 0.73 from HeadWorkOuter_A
+    BeamHolderLibraryATx   top 341.60, 2.02 from HeadWorkOuter_A
+    BeamHolderLibraryBRx   top 341.60, 0.73 from HeadWorkOuter_B
+    BeamHolderLibraryBTx   top 341.60, 0.73 from HeadWorkOuter_B
+    BeamHolderCB1Rx        top 347.80, 0.20 from HeadWorkOuter_C
+    BeamHolderCB1Tx        top 347.80, 0.20 from HeadWorkOuter_C
+    BeamHolderCB2Rx        top 347.80, 2.64 from HeadCross
+    BeamHolderCB2Tx        top 347.80, 2.64 from HeadCross
+  leads (element to splice; library ends and C's emitters to the library head plate hole, C's receivers to C's riser top): lying on a support where within 3 of one, free length at most 100 (the ties are not placed):
+    LibraryA Rx     74 mm along BeamArmLibraryARx and LibHeadPlate, longest free 5: ok
+    LibraryA Tx     96 mm along BeamArmLibraryATx and LibHeadPlate, longest free 9: ok
+    LibraryB Rx     69 mm along BeamArmLibraryBRx and LibHeadPlate, longest free 5: ok
+    LibraryB Tx    111 mm along BeamArmLibraryBTx and LibHeadPlate, longest free 5: ok
+    CB1 Rx          55 mm along BeamArmCB1Rx and IdlerHeadCD, longest free 20: ok
+    CB1 Tx          61 mm along BeamStandCB1Tx and LibHeadPlate, longest free 6: ok
+    CB2 Rx         128 mm along BeamArmCB2Rx and TubeC, longest free 9: ok
+    CB2 Tx          46 mm along BeamStandCB2Tx and LibHeadPlate, longest free 7: ok
+  feeds: LibraryA's emitter from LibraryA's cable at the library head plate hole; LibraryB's emitter from LibraryB's cable at the library head plate hole; CB1's emitter from LibraryA's cable at the library head plate hole (control box lead, 2026-12-05); CB2's emitter from LibraryA's cable at the library head plate hole (control box lead, 2026-12-05)
+  3 per beam at P-UL (5 V, 0 V, output); each emitter takes its 5 V and 0 V from a 2-core jumper off a beam cable at the column (BeamPlaces EmitterFeed); the D beam (pin 59) is not placed (no field rail room, PR #377)
+
 Not modelled
   belt teeth and the clamp pockets and caps; the screws themselves (Joints lists each joint's fasteners and
   checks them by hand formulas); the housings' joining screws; covers over the pulley nips and the worm mesh;
-  the tubes' and cages' supports; the beams B1/B2, the library beams and D's beam (their cables' routes are
-  interface keep-ins); bearing retention; the worm's thrust path is drawn only as bores in the housing; the
-  angle brackets at the StorageTie's ends
+  the tubes' and cages' supports; D's optional beam (not placed); the beam elements inside their holders, their
+  slits and leads (the leads are keep-in channels, checked above); bearing retention; the worm's thrust path is
+  drawn only as bores in the housing; the angle brackets at the StorageTie's ends
 
 0 check(s) failed, 0 warning(s)

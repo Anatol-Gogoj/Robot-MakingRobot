@@ -1102,8 +1102,9 @@ def Main():
          "#276) is ASSUMED; open owner measurement: between the lower members the box needs %.2f against the strip's "
          "%.2f, which may shift every strip y" % (
              SI.Frame["BoxY0"], SI.Frame["BoxDepth"] + 2 * SI.Frame["PanelT"], SI.Frame["StripD"]))
-    Warn("  beam positions on the columns and the beams' NPN parts: not designed (wiring rule: %s)" % (
-        SI.BeamWiring["Output"].split(":")[0]))
+    Warn("  beams (#387): %s %s placed (BeamPlaces); the elements' size out of their housings and the range behind "
+         "the 0.5 mm slits are bench steps (wiring rule: %s)" % (
+             SI.BeamPart["Vendor"], SI.BeamPart["PartNumber"], SI.BeamWiring["Output"].split(":")[0]))
     Line()
 
     # ---- today's belt model against the interface

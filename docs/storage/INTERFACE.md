@@ -1,4 +1,4 @@
-# Storage towers interface (v20261128-C)
+# Storage towers interface (v20261205-D)
 
 This file states the interface between the storage towers, the prep towers, the control box and the gantry head
 (issue #275). The numbers live in [`tools/stowage_interface.py`](../../tools/stowage_interface.py), which imports
@@ -76,6 +76,47 @@ and flexible routes at x <= 256.5 in the slide band, and floor routes with tops 
 History: #277 (2026-12-02, approved by the storage lead): LL leaves `CableEntries`, UR's text and u (120) and ULM's
 text change, the motor connector is GX16-5, and `tools/draw_wiring.py` checks UL, ULM and the connector against
 this module. No geometry changed; the revision stays C.
+
+## Revision D (#387)
+
+It places the four storage beams and chooses their part. The owner rejected a $414 laser retroreflective sensor
+(2026-12-05) and chose Adafruit's IR break-beam pair. The control box lead moved the beams to 5 V for it. No value of
+revision C moves; revision D adds the beams, their keep-ins and two operating rules.
+
+| Value | Revision C | Revision D |
+|---|---|---|
+| `BeamPart` | none | Adafruit 2167, IR break-beam pair with 3 mm LEDs, $2.95 a pair: 3.3 to 5.5 V, 20 mA emitter at 5 V, open-collector receiver (100 mA sink, no pull-up), under 2 ms, about 250 mm bare. Fallback: Adafruit 2168 (5 mm LEDs, about 500 mm) |
+| `BeamWiring` | 24 V from FB1 F1-1 | 5 V from the Mega's 5V pin through a 0.2 A PTC, live through the motor-bus E-stop (control box lead, 2026-12-05). Three poles per beam at P-UL. Sense: beam broken = triggered, for every beam |
+| `BeamHolder` | none | a printed holder (black PETG) that takes the element out of its Adafruit housing, with a 0.5 mm horizontal slit of black tape in front: L 10 along the beam, W 7, 1.7 over and 3.7 under the beam (ASSUMED until one pair is opened) |
+| `BeamZ` | none | library 339.9, C 346.1 (below) |
+| `BeamPlaces` | "not designed" | each beam a chord across its own column, both ends on the column's near side, found by a free-space search against the head's swept volumes, the stack zones, every other keep-in and every part at all states (table below) |
+| `BeamMounts` | none | library ends: a printed arm under the holder, a web up the library head plate's edge and a tab screwed onto its top; C's emitters: printed standoffs on the head plate's wide part; C's receivers: printed saddles bonded on C's tube below its rim (z 337.5 to 342.4) with an arm out under the holder |
+| `BeamLeads` | none | each element's own 230 mm lead runs on its mount to a splice: the library ends and C's emitters at the library head plate's hole (BeamLib's start), C's receivers at the top of C's riser (BeamCD's third point); C2's receiver lead runs round C's tube outside its keep-in, B1's over the cartridge idler head |
+| `LibraryBeams`, `CartridgeBeams` | none | keep-ins round every holder, mount and lead channel (0.5 in plan and down, 0.1 up), owned by the tower each end stands on: C's emitters stand on the library head plate, so they are `LibraryBeams` |
+| `OperatingRules` | 11 | 13: a first-power beam check (each pin clear, then triggered by a card; then LibraryA's cable unplugged: CB1 and CB2 read triggered, LibraryA clear), and every home or stack reference starts from a beam seen clear, with CB1 and CB2 agreeing |
+
+| Beam | Pin | Receiver (deg, r) | Emitter (deg, r) | Beam z | Chord D from axis | What it detects |
+|---|---|---|---|---|---|---|
+| LibraryA | 57 (U_MAX) | 130, 82 | 27.5, 84 | 339.9 | 51.94, inside the frame wall (r 50.7 to 56) | A's top mask at the pick height: its frame band (338.866 to 342.4) holds the 0.5 beam with 0.78 to spare; one pitch lower the frame top (337.27) is 2.38 under it and the balls and bosses (338.866) 0.78 |
+| LibraryB | 58 (U_MIN) | 235, 86 | 340, 78 | 339.9 | 49.76, crossing the frame twice | as LibraryA for B |
+| CB1 | 15 (I_MAX) | 292.5, 70 | 185, 70 | 346.1 | 41.39, inside the cartridge body (r 50.2 less 1.5 of play) | C's stack top: blocked while the top cartridge is at the pick face (3.65 to spare), clear after a pick (the next top, 345.238, is 0.61 under the beam), so it proves each pick; the stack is raised in short steps until it blocks, then about 3.9 more (+-0.25, the beam's height) to the pick face |
+| CB2 | 47 | 60, 84 | 195, 84 | 346.1 | 32.15 | a second stack-top beam at CB1's height on its own chord (no firmware endstop); the host reads CB1 and CB2 after every short raise and stops on any disagreement |
+
+The beams stop nothing by themselves outside a home: Marlin's endstops act only while homing
+(`ENDSTOPS_ALWAYS_ON_DEFAULT` is off, `claude.md` gotcha 1), so the pick program reads them between short moves.
+`G28 U` homes on LibraryA (+U raises A). For a home of I on CB1, the U and I firmware issue must make a move toward
+I_MAX raise C: `AxisMap` I says A- raises C today, UNCONFIRMED for the belt drive.
+
+The holders' tops stand 0.73 under the head's legs at A and B (grown 2.0) and 0.20 under them at C, inside the leg
+ring. That is the trick: a holder only 1.7 tall over its beam fits under the legs, so both ends of a chord can sit
+on the near side, and no lead goes round a column. C's beams pass 1.61 over its tube rim, so the tube is not cut. A
+library beam is also blocked by its own pad when the column is empty and the pad comes up, as a mask would be; C's
+pad tops out at 345.238, under C's beams. Nothing else crosses any beam over both towers' travel
+(`tools/build_belt_elevator.py`, Storage beams).
+
+The 2026-11-20 storage study put B2 at the second plate (z 344.4). In v4 that height lies 0.6 over C's tube rim, and
+the head's legs at C come down to 348 (grown), so B2 is now a second stack-top beam; a double pick still shows,
+because raising the stack after it takes two pitches before CB1 blocks. The owner has not confirmed this change yet.
 
 ## Source tags
 
@@ -406,6 +447,8 @@ tower, with about 1 mm or more of margin where the neighbors allow it.
 | `MotorCableRoute` | the U and I motor cables to ULM, their tie bases and the riser tie post (revision C) | x 1 to 257.525, y 100 to 457.8, z 0 to 215 | none |
 | `SensorCableRoute` | the beam cables to UL and their tie bases (revision B; revision C: the library band) | x 91 to 257.525, y 121 to 215, z 0 to 346 | none |
 | `StowPoint` | the stow post and hook for the strip-side connector halves (revision B) | x 156 to 190, y 395 to 415, z 0 to 214 | none |
+| `LibraryBeams` | the beam ends on the library tower: both ends of LibraryA and LibraryB and the emitters of CB1 and CB2, with their mounts and leads (revision D) | x 3.73 to 153.17, y 136.59 to 264.31, z 332.7 to 347.9 | both cable routes |
+| `CartridgeBeams` | the receivers of CB1 and CB2 on their saddles on C's tube, with their leads (revision D) | x 210.13 to 257.52, y 140.15 to 296.0, z 337.0 to 347.9 | both cable routes |
 
 Every strip keep-in is clipped 1 mm inside the strip's edges. Columns A and B at r 80 about x 67.5 would reach
 x -12.5; clipped, they stop at x 1.0. Nothing of today's library hardware stands past x 1.0 except the reference
@@ -550,15 +593,22 @@ is 1333.333 steps per mm. The firmware change is a later issue. That issue must 
 | I (G-code letter A) | C up and D down by the same amount; A- raises C, as the filter feeder's jog does today (UNCONFIRMED for the belt drive) | STEP 2, DIR 9, ENABLE 12; C's beam B1 on 15, today's I endstop pin; driver A on F2-5, 0.5 A, as U's | 6349.3 per cartridge (1523.84 today at 320 per mm); the steps/mm change is later firmware work |
 
 Beams (CONFIRMED, #276): library A on 57 (U_MAX), library B on 58 (U_MIN), C's B1 on 15 and B2 on 47, D's
-optional beam on 59. Where each beam sits on its column is not designed yet.
+optional beam on 59. Where each sits, and what it detects: revision D above (`BeamPlaces`). D's beam is not placed.
 
-Beam wiring rule (CONFIRMED, #276):
+Beam wiring rule (CONFIRMED, #276; supply changed by the control box lead on 2026-12-05, #387):
 
-- Supply: 24 V from FB1 F1-1 (3 A), which stays live through the motor-bus E-stop.
+- Supply: 5 V from the Mega's 5V pin through a 0.2 A PTC, live through the motor-bus E-stop (the Mega runs on the
+  Pi's USB). FB1 F1-1 (24 V) no longer feeds the beams; the box side follows in the control box lead's issue.
 - Outputs: NPN open collector only, with the Mega's internal pull-up plus 4.7 k to the Mega's 5 V. Never PNP or
-  push-pull, which would put 24 V on a 5 V pin.
+  push-pull.
 - Return: the beam's 0 V returns to 0V-S.
-- Choosing 5 V beams instead goes back through the control box lead.
+- Poles: three per beam at P-UL (5 V, 0 V, output). Each emitter takes its 5 V and 0 V off a beam cable at the
+  column: LibraryA's and LibraryB's off their own; CB1's and CB2's off LibraryA's (control box lead, 2026-12-05).
+- Sense: beam broken = triggered, for every beam. A dark emitter reads triggered: in a move toward the beam it
+  stops the axis, but a home that starts on a dark beam ends at once in the wrong place, so every home and stack
+  reference starts from the beam seen clear. A cut or unplugged receiver cable reads untriggered, as an open NO
+  switch does today. Unplugging LibraryA's cable leaves pin 57 clear (its receiver is off) and darkens CB1's and
+  CB2's emitters (they read triggered); CB1 == CB2 cannot catch that common feed, the start-from-clear rule does.
 
 ## Box lid and prep tower mounts
 
@@ -646,6 +696,16 @@ plate as steel). That is 0.27 kg static per tower.
 11. After any elevator stall or crash, inspect the worm wheel's teeth (both towers' KHK PG1-50R1), and replace the
     wheel if a tooth shows a step or flank wear (owner decision 2026-11-28, Accept, inspect after stall; #282). With
     revision C's 30T drives the S2 stall is under the wheel's life rating itself, and the rule stays.
+12. Revision D, before the first U or I move after any wiring work: read each beam's pin (`M119` for pin 15, the
+    host's pin read for 57, 58 and 47 until the U firmware maps them). Each must read clear, then triggered with a
+    card in its beam. Then unplug LibraryA's cable at P-UL: CB1 and CB2 must read triggered (their emitters hang on
+    it) and LibraryA reads clear (its receiver is unplugged). A beam that reads clear while blocked has a cut
+    receiver lead or cable: repair it before the axis moves.
+13. Revision D: every home on a beam (`G28 U`, and I once its firmware homes on CB1) and every C stack reference
+    starts from the beam seen clear: lower the stack (or drive U away) until it reads clear, within one pitch; if it
+    never clears, stop (a dark emitter, or LibraryA's cable unplugged). CB1 and CB2 must agree at every check of C's
+    stack; if they disagree, stop the cycle. The beams are unmodulated infrared: run them inside the enclosure, out of
+    direct sunlight.
 
 ## Mismatch report
 
@@ -674,6 +734,8 @@ the tower seat and pick, the head reach and the head margin.
 
 ## Not covered
 
-- The beams' positions on the columns: not designed.
+- The beams' range behind their 0.5 mm slits (Adafruit rates the bare pair only), the elements' size out of their
+  housings, and the threshold at which a partly covered beam switches: bench steps of #387.
+- D's optional beam (pin 59): not placed.
 - The C and D tube supports and the library cages' supports: inside their tower's keep-in, not drawn.
 - The head's route west of the strip, toward the spin coater: the head lead's.

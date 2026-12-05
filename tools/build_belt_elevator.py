@@ -184,6 +184,16 @@ PartFiles = {
     "StorageTie": "15-47_Storage_tie_v02_steel_flat_bar_2x37mm_1pcs_stock",
     "StowPointPost": "15-48_Stow_point_post_v02_1018_bar_12mm_welded_1pcs_TBD",
     "RiserTiePost": "15-49_Riser_tie_post_v01_1018_bar_12mm_welded_1pcs_TBD",
+    # ADDED (#387): the storage beams' printed holders and mounts (SI.BeamPlaces, SI.BeamMounts)
+    "BeamHolder": "15-50_Beam_holder_v01_8pcs_N0.4_PETG",
+    "BeamMountLibraryARx": "15-51_Beam_arm_A_rx_v01_1pcs_N0.4_PETG",
+    "BeamMountLibraryATx": "15-52_Beam_arm_A_tx_v01_1pcs_N0.4_PETG",
+    "BeamMountLibraryBRx": "15-53_Beam_arm_B_rx_v01_1pcs_N0.4_PETG",
+    "BeamMountLibraryBTx": "15-54_Beam_arm_B_tx_v01_1pcs_N0.4_PETG",
+    "BeamMountCB1Rx": "15-55_Beam_saddle_B1_rx_v01_1pcs_N0.4_PETG",
+    "BeamMountCB1Tx": "15-56_Beam_standoff_B1_tx_v01_1pcs_N0.4_PETG",
+    "BeamMountCB2Rx": "15-57_Beam_saddle_B2_rx_v01_1pcs_N0.4_PETG",
+    "BeamMountCB2Tx": "15-58_Beam_standoff_B2_tx_v01_1pcs_N0.4_PETG",
 }
 
 # CHANGED (v2): P keeps v1's values for the record, but no code reads these any more, since v1's per-column loops,
@@ -1621,6 +1631,7 @@ def Fixed(g):
             top)).removeSplitter()
     items.append(Item("StowPointPost", "StowPoint", stow, "steel", Dark, None, "StowPointPost"))
     items += CableTieParts()
+    items += BeamParts(g)          # ADDED (#387)
     refs = References(g) + StackZones(g)
     # CHANGED (lane cart-d): D's tube keeps its whole wall; the notch for D's idler bracket is gone (narrower bracket)
     notch = None
@@ -1659,6 +1670,192 @@ def CableTieParts():
         post = post.cut(CylY(1.75, py[0] - 1, py[1] + 1, px[1] - 3.5, hz))
     items.append(Item("RiserTiePost", "CableTies", post, "steel", Dark, None, "RiserTiePost"))
     return items
+
+
+def BeamParts(g):
+    """ADDED (#387): the beam holders and their mounts, built from the storage interface's own primitives
+    (SI.BeamHolderBar, SI.BeamMounts), so the model is exactly what the keep-ins were drawn around. A holder takes one
+    Adafruit 2167 element behind its slit; a library end's mount is an arm under the holder with a web up the library
+    head plate's edge and a tab screwed onto its top; C's emitters stand on the head plate on standoffs; C's receivers
+    sit on arms from saddles bonded on C's tube. Group BeamsLib (library tower) or BeamsCart (cartridge tower), as
+    SI.BeamEndsOn says where each end stands."""
+    items = []
+    onLib = set(SI.BeamEndsOn["LibraryTower"])
+    for key in SI.BeamPlaces:
+        for end in ("Rx", "Tx"):
+            grp = "BeamsLib" if (key, end) in onLib else "BeamsCart"
+            items.append(Item("BeamHolder%s%s" % (key, end), grp, IF["PrimShape"](SI.BeamHolderBar(key, end)),
+                              "printed", Dark, None, "BeamHolder"))
+            sol = None
+            for m in SI.BeamMounts[key][end]:
+                if m[0] == "arm":
+                    piece = IF["Bar"](m[1], m[2], m[3], m[4][0], m[4][1])
+                elif m[0] in ("box", "tab"):
+                    piece = Box(*m[1:7])
+                else:
+                    deg, half, (z0, z1) = m[1], m[2], m[3]
+                    r0, r1 = SI.BeamSaddle["R"]
+                    cx, cy = g["Col"]["C"]
+                    ring = Part.makeCylinder(r1, z1 - z0, V(cx, cy, z0), V(0, 0, 1), 2 * half).cut(
+                        Cyl(r0, z0 - 1, z1 + 1, cx, cy))
+                    ring.rotate(V(cx, cy, 0), V(0, 0, 1), deg - half)
+                    piece = ring
+                sol = piece if sol is None else sol.fuse(piece)
+            kind = "Stand" if all(m[0] == "box" for m in SI.BeamMounts[key][end]) else "Arm"
+            items.append(Item("Beam%s%s%s" % (kind, key, end), grp, sol.removeSplitter(), "printed", TolBlue, None,
+                              "BeamMount%s%s" % (key, end)))
+    return items
+
+
+def MaskFrameTop():
+    """Height of a bare mask's frame band over its bottom: the top of the mask solid in the annulus r 51..55 (inside
+    the frame, outside the ears' bosses and balls), from build_filter_cartridge.py through build_mask_stowage.py."""
+    parts, c = Sto["Build"](MaskP)
+    ring = Cyl(55.0, -1.0, 20.0, 0.0, 0.0).cut(Cyl(51.0, -2.0, 21.0, 0.0, 0.0))
+    return parts["Mask"].common(ring).BoundBox.ZMax
+
+
+def BeamChecks(g, fixed, refs):
+    """ADDED (#387): the storage beams. Each beam is a 0.5 x 1.0 box (the slit's height, a width for the beam's
+    straightness) from slit face to slit face. Checked: what crosses it, fixed and over both towers' travel (only its own
+    column's stack, pad or carriage may); the stack-top margins the beam's height gives; the chord's place in the frame
+    band or the cartridge body; the holders' height under the head; the leads' tie spacing; the wiring rule."""
+    out, bad = [], 0
+
+    def Line(s=""):
+        out.append(s)
+
+    bp, bh = SI.BeamPart, SI.BeamHolder
+    slitH, beamW = bh["Slit"][0], 1.0
+    Line("Storage beams (#387): %s %s %s, $%.2f a pair; holders %s, slit %.1f tall" % (
+        bp["Vendor"], bp["PartNumber"], bp["Name"], bp["PriceEach"], bh["Material"], slitH))
+    Line("  wiring: %s; output: %s; return: %s" % (SI.BeamWiring["Supply"], SI.BeamWiring["Output"],
+                                                    SI.BeamWiring["Return"]))
+    Line("  sense: %s" % SI.BeamWiring["Sense"])
+    byName = {it.Name: it for it in fixed + refs}
+    allBeams = {}
+    for key, b in SI.BeamPlaces.items():
+        p, q = b["RxXY"], b["TxXY"]
+        z = b["Z"]
+        allBeams[key] = IF["Bar"](p, q, beamW, z - slitH / 2, z + slitH / 2)
+    frameTop = MaskFrameTop()
+    lp, cp = g["LibP"], g["CartP"]
+    for key, b in SI.BeamPlaces.items():
+        col, z = b["Column"], b["Z"]
+        cx, cy = g["Col"][col]
+        (px, py), (qx, qy) = b["RxXY"], b["TxXY"]
+        L = math.hypot(qx - px, qy - py)
+        D = abs((px - cx) * (qy - py) - (py - cy) * (qx - px)) / L
+        Line("  %s (pin %d, column %s): %s" % (key, SI.BeamPins[key]["Pin"], col, b["Job"]))
+        Line("    receiver (%.2f, %.2f) at %.1f deg r %.1f, emitter (%.2f, %.2f) at %.1f deg r %.1f, beam at z %.2f; "
+             "chord %.1f long, %.2f from the column axis" % (px, py, b["Rx"][0], b["Rx"][1], qx, qy, b["Tx"][0],
+                                                            b["Tx"][1], z, L, D))
+        okR = L <= bp["RangeBare"]
+        bad += 0 if okR else 1
+        Line("    length against the pair's bare range %.0f: %s; the range behind two %.1f mm slits is not rated "
+             "(bench step)" % (bp["RangeBare"], "ok" if okR else "FAILED", slitH))
+        z0, z1 = z - slitH / 2, z + slitH / 2
+        if col in "AB":
+            # the frame band: inside the frame wall (r FrameID/2 .. FrameOD/2) or crossing it twice
+            fr0, fr1 = CartP["FrameID"] / 2, CartP["FrameOD"] / 2
+            okD = D <= fr1 - 2.0
+            pick0 = SI.Faces["S0"] - lp
+            pickBand = (pick0, pick0 + frameTop)
+            placeTop = pick0 - lp + frameTop
+            mBlk = min(z0 - pickBand[0], pickBand[1] - z1)
+            mClr = z0 - placeTop
+            mTop = z0 - pick0                       # one pitch lower the top mask's balls and bosses reach pick0
+            okM = mBlk >= 0.3 and mClr >= 0.3 and mTop >= 0.3
+            bad += 0 if (okD and okM) else 1
+            Line("    chord %.2f from the axis, frame band r %.2f..%.2f: %s (%s)" % (
+                D, fr0, fr1, "ok" if okD else "FAILED, under 2 mm inside the frame's edge",
+                "inside the frame wall" if D >= fr0 else "crossing the frame twice"))
+            Line("    pick state: frame %.3f..%.3f (frame %.2f tall) holds the beam %.2f..%.2f with %.2f to spare; one "
+                 "pitch lower its top %.3f is %.2f under it; balls and bosses there reach %.3f, %.2f under it: %s" % (
+                     pickBand[0], pickBand[1], frameTop, z0, z1, mBlk, placeTop, mClr, pick0, mTop,
+                     "ok" if okM else "FAILED (under 0.3)"))
+        else:
+            rb = CartP["BodyOD"] / 2 - (P["TubeBore"] - CartP["PlateOD"]) / 2
+            okD = D <= rb - 2.0
+            stand, after = P["CPick"], P["CPick"] - cp
+            mBlk = stand - z1
+            mClr = z0 - after
+            okM = mBlk >= 0.3 and mClr >= 0.3
+            bad += 0 if (okD and okM) else 1
+            Line("    chord %.2f from the axis, inside the cartridge body (r %.2f less the stack's %.2f of play = "
+                 "%.2f): %s" % (D, CartP["BodyOD"] / 2, (P["TubeBore"] - CartP["PlateOD"]) / 2, rb,
+                                "ok" if okD else "FAILED, under 2 mm inside"))
+            Line("    stack top %.3f standing: the beam %.2f..%.2f is under it by %.2f (blocked); after a pick the top "
+                 "%.3f is %.2f under the beam (clear, which proves the pick): %s" % (
+                     stand, z0, z1, mBlk, after, mClr, "ok" if okM else "FAILED (under 0.3)"))
+            rim = P["CPick"] - cp - 1.0
+            okRim = z0 >= rim + 0.5
+            bad += 0 if okRim else 1
+            Line("    C's tube rim %.3f, %.2f under the beam: %s" % (rim, z0 - rim, "ok, the tube is not cut" if okRim
+                                                                        else "FAILED"))
+        # what crosses the beam: fixed parts and references never; moving parts only of its own column
+        own = [k for k in "ABCD" if k == col]
+        holders = {"BeamHolder%sRx" % key, "BeamHolder%sTx" % key}
+        hitsF = sorted(it.Name for it in fixed + refs if it.Role != "zone" and it.Name not in holders and
+                       Overlap(allBeams[key], it.Shape) > 1e-4)
+        hitsM, ownM = set(), set()
+        tw = TowerOf(col)
+        other = "cart" if tw == "lib" else "lib"
+        for i in range(P["SweepSteps"] + 1):
+            t = i / float(P["SweepSteps"])
+            for to in (0.0, 1.0):
+                for m in Moving(g, tw, t)[0] + Moving(g, other, to)[0]:
+                    if Overlap(allBeams[key], m.Shape) > 1e-4:
+                        (ownM if m.Mover in own else hitsM).add(m.Name)
+        others = sorted(set(n for k2, sh in allBeams.items() if k2 != key for n in
+                            ("BeamHolder%sRx" % k2, "BeamHolder%sTx" % k2)
+                            if Overlap(allBeams[key], byName[n].Shape) > 1e-4))
+        okH = not hitsF and not hitsM and not others
+        bad += 0 if okH else 1
+        Line("    crossing the beam: %s; over the travel its own column's %s (read as the stack's top, as a mask or "
+             "cartridge would)%s" % (
+                 "no fixed part, reference or other beam's holder" if okH else "FAILED: " + ", ".join(
+                     hitsF + sorted(hitsM) + others), ", ".join(sorted(ownM)) if ownM else "nothing",
+                 "" if col in "AB" else "; an empty C (pad top at most %.3f) reads clear" % g["CPMax"]))
+    # the holders' tops under the head's lowest point over them
+    head = IF["HeadVolumes"](SI.HeadPassFail)
+    Line("  holder tops under the head's swept volume (grown %.1f; the interface section above fails any overlap):" %
+         SI.HeadMargin)
+    for key, b in SI.BeamPlaces.items():
+        for end in ("Rx", "Tx"):
+            it = byName["BeamHolder%s%s" % (key, end)]
+            gmin = min((it.Shape.distToShape(h)[0], n) for n, h in head.items())
+            Line("    %-22s top %.2f, %.2f from %s" % (it.Name, it.Shape.BoundBox.ZMax, gmin[0], gmin[1]))
+    # leads: tied every RouteTieMax or less to their supports (within TieSupportReach of a support counts as held)
+    Line("  leads (element to splice; library ends and C's emitters to the library head plate hole, C's receivers to "
+         "C's riser top): lying on a support where within %.0f of one, free length at most %.0f (the ties are not "
+         "placed):" % (SI.BeamLeadReach, SI.RouteTieMax))
+    for key in SI.BeamPlaces:
+        for end in ("Rx", "Tx"):
+            pts = SI.BeamLeads[key][end]
+            sup = [byName[n].Shape for n in SI.BeamLeadTies[key][end] if n in byName]
+            missing = [n for n in SI.BeamLeadTies[key][end] if n not in byName]
+            length, free, worst = 0.0, 0.0, 0.0
+            for a, b2 in zip(pts[:-1], pts[1:]):
+                seg = math.dist(a, b2)
+                n = max(1, int(seg // 2.0))
+                for i in range(n):
+                    t = (i + 0.5) / n
+                    v = V(*[a[k] + t * (b2[k] - a[k]) for k in range(3)])
+                    held = any(Part.Vertex(v).distToShape(sh)[0] <= SI.BeamLeadReach for sh in sup)
+                    free = 0.0 if held else free + seg / n
+                    worst = max(worst, free)
+                length += seg
+            ok = not missing and worst <= SI.RouteTieMax
+            bad += 0 if ok else 1
+            Line("    %-12s %5.0f mm along %s, longest free %.0f: %s" % (
+                key + " " + end, length, " and ".join(SI.BeamLeadTies[key][end]), worst,
+                "ok" if ok else "FAILED" + (" (no part %s)" % ", ".join(missing) if missing else "")))
+    Line("  feeds: " + "; ".join("%s's emitter from %s" % (k, b["EmitterFeed"]) for k, b in SI.BeamPlaces.items()))
+    Line("  %s; the D beam (pin %d) is not placed (no field rail room, PR #377)" % (
+        SI.BeamWiring["Poles"], SI.BeamPins["DOptional"]["Pin"]))
+    Line()
+    return out, bad
 
 
 def TieChecks(g, fixed, refs):
@@ -2624,12 +2821,15 @@ def Checks(g, fixed, refs, brackets, notch):
     tl, tb_ = TieChecks(g, fixed, refs)
     out += tl
     bad += tb_
+    bl, bb_ = BeamChecks(g, fixed, refs)        # ADDED (#387)
+    out += bl
+    bad += bb_
     Line("Not modelled")
     Line("  belt teeth and the clamp pockets and caps; the screws themselves (Joints lists each joint's fasteners and")
     Line("  checks them by hand formulas); the housings' joining screws; covers over the pulley nips and the worm mesh;")
-    Line("  the tubes' and cages' supports; the beams B1/B2, the library beams and D's beam (their cables' routes are")
-    Line("  interface keep-ins); bearing retention; the worm's thrust path is drawn only as bores in the housing; the")
-    Line("  angle brackets at the StorageTie's ends")
+    Line("  the tubes' and cages' supports; D's optional beam (not placed); the beam elements inside their holders, their")
+    Line("  slits and leads (the leads are keep-in channels, checked above); bearing retention; the worm's thrust path is")
+    Line("  drawn only as bores in the housing; the angle brackets at the StorageTie's ends")
     return out, bad, warn
 
 
@@ -2858,8 +3058,10 @@ def Joints(g, fixed):
 
 # ---------------------------------------------------------------------------------------------------- interface
 # ADDED (v3): the storage interface's checks (#279), with the interface's own solids.
-LibGroups = ("LibTower", "LoopAB", "ShaftLib", "WormStageLib", "RefA", "RefB", "MovingA", "MovingB", "StorageTie")
-CartGroups = ("TowerCD", "LoopCD", "ShaftCart", "WormStageCart", "RefC", "RefD", "MovingC", "MovingD")
+LibGroups = ("LibTower", "LoopAB", "ShaftLib", "WormStageLib", "RefA", "RefB", "MovingA", "MovingB", "StorageTie",
+             "BeamsLib")       # ADDED (#387): the beam ends on the library tower
+CartGroups = ("TowerCD", "LoopCD", "ShaftCart", "WormStageCart", "RefC", "RefD", "MovingC", "MovingD",
+              "BeamsCart")     # ADDED (#387): C's beam receivers on C's tube
 
 
 def OwnerOf(it):
@@ -3462,6 +3664,7 @@ BomCols = ("Line", "Group", "Part", "Library", "Cartridge", "Cables", "Qty", "Un
            "Process", "Vendor", "Part number", "Status", "Decide in", "Notes")
 BeltClampAllow = 60.0     # mm of belt per clamp: two ends of about 30 mm each held in it and trimmed (ASSUMED, #376)
 CableSlack = 1.15         # strip-side cable length over its CablePaths polyline, for bends and service loops (ASSUMED)
+BeamBoxSide = 500.0       # ADDED (#387): a beam cable's length inside the box, UL's grommet to P-UL (ASSUMED)
 ShaftStockL = 500.0       # Phidgets TRM4000_0: 8 mm ground shaft, 0.5 m (P ShaftD)
 
 # bought solids: (name pattern, BomBought key); the first match wins
@@ -3625,6 +3828,17 @@ def BomFasteners(g, n, items):
         ("tie bases: 1 x M3 each", 2, [("M3 screw", n["TieBase"])]),
         ("PE leads: library spine (rivet nut), StorageTie (tapped hole)", 0, [("M5 screw", 2), ("M5 rivet nut", 1)]),
         ("PE lead: cartridge spine (rivet nut)", 1, [("M5 screw", 1), ("M5 rivet nut", 1)]),
+        # ADDED (#387): the beam mounts (holes in the head plate tapped M3, not modelled)
+        ("beam arms' tabs to the library head plate: 1 x M3 each, tapped into the plate", 0,
+         [("M3 screw", sum(1 for k in SI.BeamMounts for e in ("Rx", "Tx") for m in SI.BeamMounts[k][e]
+                           if m[0] == "tab"))]),
+        ("beam standoffs to the library head plate: 2 x M3 button head (ISO 7380) each, tapped into the plate", 0,
+         [("M3 screw", 2 * sum(1 for k in SI.BeamMounts for e in ("Rx", "Tx")
+                               if all(m[0] == "box" for m in SI.BeamMounts[k][e])))]),
+        ("beam holders on the library tower to their mounts: 1 x M2 each", 0,
+         [("M2 screw", len(SI.BeamEndsOn["LibraryTower"]))]),
+        ("beam holders on C's tube to their saddles' arms: 1 x M2 each", 1,
+         [("M2 screw", len(SI.BeamEndsOn["CartridgeTower"]))]),
     ]
     return rows
 
@@ -3707,6 +3921,13 @@ def BomRows(g, fixed, moving):
     w = BomBought["Wheel"]
     spare = ["Spares", "Worm wheel, spare", "", "", "", 1, "pcs", "-", w[4], w[5], w[6], w[7], "CHOSEN", "-",
              "the wheel is inspected after any stall or crash (worm stage check); replace a worn one"]
+    # ADDED (#387): beam spares, and the 5 mm pair in case the 3 mm one is too weak behind its slits
+    bp_ = SI.BeamPart
+    spares = [spare,
+              ["Spares", "Beam sensor pair, spare", "", "", "", 2, "pairs", "-", "-", "bought", bp_["Vendor"],
+               bp_["PartNumber"], "CHOSEN", "-", "the first one is opened and measured before the holders are printed"],
+              ["Spares", "Beam sensor pair, 5 mm LEDs, range fallback", "", "", "", 2, "pairs", "-", "-", "bought",
+               bp_["Vendor"], "2168", "ASSUMED", "#387 bench", bp_["Fallback"]]]
 
     # belts: one GT2 loop per tower, bought as open belt by length
     lib = g["LoopLen"]["lib"]
@@ -3816,7 +4037,15 @@ def BomRows(g, fixed, moving):
     pins = ", ".join("%s pin %d" % (k, v["Pin"]) for k, v in SI.BeamPins.items())
     mLen = {k: BomPathLen(SI.CablePaths[k]["Points"]) * CableSlack for k in ("U", "I")}
     bLen = {k: BomPathLen(SI.CablePaths[k]["Points"]) * CableSlack for k in ("BeamLib", "BeamCD")}
+    # ADDED (#387): C's beam cables start at the top of C's riser (BeamCD from its third point), where the receivers'
+    # leads splice to them; the library cables start at the head plate's hole (BeamLib), where theirs do
+    bLen["C"] = BomPathLen(SI.CablePaths["BeamCD"]["Points"][2:]) * CableSlack
+    leadLen = {(k, e): BomPathLen(SI.BeamLeads[k][e]) * CableSlack for k in SI.BeamLeads for e in ("Rx", "Tx")}
+    longLead = max(leadLen.items(), key=lambda kv: kv[1])
+    assert longLead[1] <= SI.BeamPart["LeadLength"], "BoM: beam lead %s %s needs %.0f mm, the element has %.0f" % (
+        longLead[0] + (longLead[1], SI.BeamPart["LeadLength"]))
     nb = len(lib_beams) + len(cart_beams)
+    bp = SI.BeamPart
     electrics = [
         ["Electrics", "Stepper driver TB6600, U axis", 1, "", "", 1, "pcs", "96 x 68 x 28 mm (measured)", "-", "bought",
          "same model as the seven on hand", "TB6600", "CHOSEN", "ADR-0022",
@@ -3831,10 +4060,15 @@ def BomRows(g, fixed, moving):
          "bought", "-", SI.Pigtail["MotorConnector"], "ASSUMED", "ADR-0029: the owner confirms GX16-5",
          "pin 5 the shield drain; the box side is a %s mm pigtail from ULM; mated pair parks at P-ULM" %
          BomMm(SI.Pigtail["Length"])],
-        ["Electrics", "Beam sensor, NPN open collector, 24 V", len(lib_beams), len(cart_beams), "", nb, "pcs",
-         "not chosen", "-", "bought", "-", "-", "OPEN", "#387",
-         "%s (SI.BeamPins); the optional D beam is its own line; %s; %s; where each beam sits on its column is not "
-         "designed" % (pins, SI.BeamWiring["Output"], SI.BeamWiring["Supply"])],
+        # CHANGED (#387): chosen and placed (SI.BeamPart, SI.BeamPlaces)
+        ["Electrics", "Beam sensor, %s" % bp["Name"], len(lib_beams), len(cart_beams), "", nb, "pairs",
+         "elements moved into printed holders (CAD 15-50), leads %s mm" % BomMm(bp["LeadLength"]), "-", "bought",
+         bp["Vendor"], bp["PartNumber"], "CHOSEN", "-",
+         "$%.2f a pair (adafruit.com, read 2026-12-05); %s to %s V, %s, response under %.0f ms, about %.0f mm bare; %s "
+         "(SI.BeamPins); each beam is a chord across its own column with both ends on the column's near side "
+         "(SI.BeamPlaces); %s; %s" % (bp["PriceEach"], bp["Supply"][0], bp["Supply"][1], bp["Output"],
+                                      bp["ResponseMs"], bp["RangeBare"], pins, SI.BeamWiring["Supply"],
+                                      SI.BeamWiring["Sense"])],
         # ADDED (#376, coordinator 2026-12-05): D's optional beam, from SI.BeamPins, is not to be ordered: PR #377 (the
         # control box DIN nest) leaves 4.3 mm on the field rail where its 3-pole block needs 10.5 mm
         ["Electrics", "Beam sensor for D, optional (with its cable, pull-up and block)", "", "", "", 0, "pcs",
@@ -3842,19 +4076,40 @@ def BomRows(g, fixed, moving):
          "%s; not ordered: per PR #377 (control box DIN nest, open) its 3-pole terminal block (10.5 mm) no longer fits the "
          "field rail, which has 4.3 mm left; the control box lead keeps D's beam optional with no block" % ", ".join(
              "%s pin %d" % (k, SI.BeamPins[k]["Pin"]) for k in opt_beams)],
-        ["Electrics", "Beam cable, shielded, 3 conductors and drain", len(lib_beams), len(cart_beams), "", nb,
-         "cut piece", "A and B %s mm each from the library head plate's hole, B1 and B2 at most %s mm each (the path from D's "
-         "rim, which C's beams join in C's riser), to UL (paths x %.2f), plus each beam's own run to that start (not designed)" % (
-             BomMm(bLen["BeamLib"]), BomMm(bLen["BeamCD"]), CableSlack), "-", "bought", "-", "-",
-         "OPEN", "#387", "one per beam into UL (SI.CableEntries, 4 at most); the strip side has no inline "
-                                 "connector; " + SI.ShieldRule],
+        ["Electrics", "Beam cable, shielded, 3 x 22 AWG and drain, 5.06 mm OD", len(lib_beams), len(cart_beams), "",
+         nb, "cut piece", "A and B %s mm each from the library head plate's hole, B1 and B2 %s mm each from the top of "
+         "C's riser, to UL (paths x %.2f); order %d ft by the foot" % (
+             BomMm(bLen["BeamLib"]), BomMm(bLen["C"]), CableSlack,
+             int(math.ceil((2 * bLen["BeamLib"] + 2 * bLen["C"] + nb * BeamBoxSide) / 304.8)) + 1) +
+         " (with %s mm each inside the box to P-UL, ASSUMED, and 1 ft spare)" % BomMm(BeamBoxSide),
+         "copper, foil shield", "bought",
+         "Belden (Digi-Key 135-877106010000-DS-ND, by the foot)", "8771", "CHOSEN", "-",
+         "one per beam into UL (SI.CableEntries, 4 at most), plus the box side to P-UL; the strip side has no inline "
+         "connector; the elements' own leads (%s mm) splice to it: the library beams' and C's emitters' at the head "
+         "plate's hole, C's receivers' at the top of C's riser (longest lead %s mm, %s %s); " % (
+             BomMm(bp["LeadLength"]), BomMm(longLead[1]), longLead[0][0], longLead[0][1]) + SI.ShieldRule],
         ["Electrics", "Pull-up resistor 4.7 k, beam input", len(lib_beams), len(cart_beams), "", nb, "pcs", "-", "-",
          "bought", "-", "-", "CHOSEN", "-", "fitted in the control box, one per beam (SI.BeamWiring); none for "
                                            "D's optional beam (its own line)"],
-        ["Electrics", "Pluggable terminal block, beam cables at P-UL", len(lib_beams), len(cart_beams), "", nb, "pcs",
-         "plug about %s x %s mm" % tuple(BomMm(v) for v in SI.Pigtail["BeamPlug"]), "-", "bought", "-", "-", "OPEN",
-         "no issue yet (control box BoM)", "inside the box behind UL; in the control box's scope ('Pluggable inter-deck "
-                                     "terminals', not chosen in docs/wiring/bom_frame.csv)"],
+        ["Electrics", "Pluggable terminal block, beam cables at P-UL", len(lib_beams), len(cart_beams), "", nb,
+         "3-pole sets", "plug about %s x %s mm" % tuple(BomMm(v) for v in SI.Pigtail["BeamPlug"]), "-", "bought", "WAGO",
+         "2020-1201", "CHOSEN", "ADR-0031",
+         "inside the box behind UL, one pole per conductor: %s; chosen by the control box lead (ADR-0031: fit one on the "
+         "field rail before buying, its height is not checked) and ordered on the control box's list, not this one" %
+         SI.BeamWiring["Poles"]],
+        # ADDED (#387): what the beams need beside the pairs and the cable
+        ["Electrics", "Splices, beam leads to beam cables: solder and heat-shrink", 5 * len(lib_beams),
+         5 * len(cart_beams), "", 5 * nb, "joints", "-", "-", "in house", "-", "-", "ASSUMED", "-",
+         "per beam: 3 for the receiver's lead to its cable, 2 for the emitter's lead tapped off a cable's 5 V and 0 V "
+         "(%s)" % "; ".join("%s from %s" % (k, b["EmitterFeed"]) for k, b in SI.BeamPlaces.items())],
+        ["Electrics", "Cable tie, nylon, 2.5 mm, beam leads to their mounts, the head plate and C's tube",
+         2 * len(SI.BeamEndsOn["LibraryTower"]), 2 * len(SI.BeamEndsOn["CartridgeTower"]), "",
+         2 * (len(SI.BeamEndsOn["LibraryTower"]) + len(SI.BeamEndsOn["CartridgeTower"])), "pcs", "-", "nylon", "bought",
+         "-", "-", "ASSUMED", "-", "two per lead, not placed (SI.BeamLeadTies names the supports)"],
+        ["Electrics", "Black vinyl tape, beam slits", 1, "", "", 1, "roll", "-", "vinyl", "bought", "-", "-", "ASSUMED",
+         "-", SI.BeamHolder["SlitMaking"]],
+        ["Electrics", "Two-part epoxy, beam saddles on C's tube", "", 1, "", 1, "pack", "-", "-", "bought", "-", "-",
+         "ASSUMED", "-", SI.BeamSaddle["Bond"]],
     ]
 
     rows += [boughtRows[k] for k in BomBoughtOrder if BomBought[k][0] == "Drive"]
@@ -3863,7 +4118,7 @@ def BomRows(g, fixed, moving):
     rows += [boughtRows[k] for k in BomBoughtOrder if BomBought[k][0] == "Structure"]
     rows += madeRows + notDrawn + fastRows
     rows += [boughtRows[k] for k in BomBoughtOrder if BomBought[k][0] == "Cable hardware"] + cableHw
-    rows += electrics + [spare]
+    rows += electrics + spares
     for r in rows:
         assert len(r) == len(BomCols) - 1, "BoM: row %s has %d values" % (r[1], len(r))
         for v in r:
