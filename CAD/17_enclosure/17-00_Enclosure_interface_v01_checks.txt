@@ -1,4 +1,4 @@
-Enclosure interface (issue 332) v20261203-A: checks
+Enclosure interface (issue 332) v20261205-A: checks
 Result: 0 check(s) failed, 22 owed, 1 conflict(s), 0 warning(s)
   CONFLICT (#365): as-built lid (+X park) vs library until the C2 bracket is built: its swing crosses the library at lid height (h 295.2..338.1; the library's pads, payload and sp...
 Frame: X = machine X, Y from the front lower member's inner face toward the back, h above the table (the members' and the box's undersides); the bench top is FootH below h 0 (0: no feet)
@@ -64,6 +64,7 @@ Inputs
   RearSpacer                 60.800                       DERIV       max(box back face 463.35 + chase 50 - back members' outer face 478.79 = 34.56 rounded up to 35, LidBehindRear 50.8 + HeadSkinClear 10 = 60.8) = 60.8: the rear skin's spacers (standoffs from the back members' outer faces); the lid at its open stop sets it (enclosure lead, 2026-12-04; it was 35). Driven by the as-built lid; returns to 35 once the C2 bracket is built (#365), a one-line change (drop the LidBehindRear term)
   BottomSeal                 foam or brush strip under ea INTERFACE   the panels run down to the bench at h -FootH (0: no feet, so no gap under the members or the box and no internal pocket under the box)
   SideSpacerBand             (0.0, 20.0)                  INTERFACE   the side skins' spacers stand on the lower side members only (h 0..20), and the skins on the corner posts: at the top members' height the Y end plates and steppers sweep through the side chases (review finding, #348)
+  SideSealBand               {'Y': (0.0, 458.787499999999 INTERFACE>PROVISIONAL the L and R skins' inner faces between the outboard corner posts, h 390..420: the tent film's skirt and its hook strip; kept free of fasteners, spacers and labels (tent builder and enclosure lead, 2026-12-05, #344)
   LaserBed                   (457.2, 812.8)               MEAS        owner: the laser bed is 18 x 32 in
   Sheet                      (609.5999999999999, 609.5999 MEAS        owner: McMaster 1/8 in clear acrylic, 24 x 24 in sheets, trimmed to 24 x 18 for the laser
   PanelMax                   (457.2, 609.5999999999999)   DERIV       the largest one-piece panel: 457.2 x 609.6 (the bed's 18 in by the sheet's 24 in)
@@ -309,6 +310,7 @@ Chases and box entries
   info  box numbers from tools/draw_wiring.py (cable entries of #330, ADR-0031)
 
 Pass-throughs, inlet and outlet
+  PASS  the tent's side seal band (SideSealBand, the L and R skins' inner faces, Y 0..458.79, h 390..420) holds no pass-through (none) and no spacer (side spacers to h 20)
   PASS  P-MAINS: the member under the opening (top h 20.00) closes the sleeve's bottom with a foam strip of 1.59 (<= 3.0)
   PASS  P-MAINS (Rear, along 800.6..939.6, h 21.6..87.6) clear of the rear members (none): gasketed collar from the rear skin to the box's lower back panel; room air inside it
   PASS  P-MAINS lies inside one panel zone with 10 of edge (RR)

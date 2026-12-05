@@ -1,0 +1,203 @@
+Enclosure tent (issue 344) v01 from the enclosure interface v20261205-A: checks
+Result: 0 check(s) failed, 7 owed, 0 warning(s)
+Frame: X = machine X, Y from the front lower member's inner face toward the back, h above the bench (no feet)
+A failed check reads OWED when it rests on an ASSUMED, PHOTO or PROVISIONAL value (the interface's or this part's), FAIL otherwise; only a FAIL exits non-zero
+
+Part-design values (this generator; the interface values are in 17-00_Enclosure_interface_v01_checks.txt)
+  HookLoopT      4.000                  ASSUMED     engaged hook-and-loop pair, both tapes with their adhesive; part not chosen
+  HookW          20.000                 INTERFACE   hook-and-loop tape width, 3/4 in class, as wide as a 2020 face
+  FilmT          0.300                  ASSUMED     film thickness: the interface's 'about 0.3 mm'; the recommended McMaster 52365T54 static-control vinyl is 12 mil (0.30 mm)
+  FilmRho        1300.000               ASSUMED     film density, kg/m3, flexible PVC taken as 1.3 g/cm3; not read from a datasheet
+  SheetWL        (1524.0, 3048.0)       ASSUMED     film sheet: McMaster 52365T54 static-control vinyl curtain, 5 x 10 ft (the recommended film; part not bought)
+  SkirtL         30.000                 CAD         the side film's skirt inside the side skin: the interface's SideSealBand, h 390..420 (#344, 2026-12-05); room for a 20 mm hook strip with 5 mm each side
+  FlangeW        24.000                 DERIV       the rear wall's bottom flange: across the hook strip (20) from the film plane, which stands HookLoopT out from the 2020 faces
+  FrontSealY1    -4.013                 DERIV       the front seal's inner edge on the front top member: HeadSkinClear in front of the head's widest tier at its front reach (ReachFront - BRBody = 5.99), so the strip is 16.0 wide there (16 mm, 5/8 in tape)
+  FrontFlangeW   19.987                 DERIV       the front walls' and flaps' bottom flange: from the film plane (HookLoopT out from the 2020 faces) to FrontSealY1
+  TurnDown       24.000                 DERIV       the roof's edge turned down over the ring's outer faces (20) from the roof, which lies HookLoopT over the ring top
+  CornerWrap     20.000                 INTERFACE   the side walls wrap this far around each post onto its front or back face, under the front or rear wall: a taped lap seam on the post
+  HingeLap       25.000                 INTERFACE   the flaps' taped hinge laps
+  ZipW           32.000                 ASSUMED     a zip's two tapes together, across; part not chosen
+  ZipT           2.000                  ASSUMED     a zip's thickness over the film
+  RollTeff       1.000                  ASSUMED     effective thickness of a hand-rolled flap with its zip tapes (loose roll, about 3x the film)
+  RoofPull       20.000                 ASSUMED     roof film pretension when hooked to the ring, N per m of edge (a firm hand pull); an install instruction, not measured
+  StockL         1500.000               ASSUMED     2020 stock length (6 mm slot, the gantry's profile): 1500 mm sticks; the box's 1000 mm sticks (tools/draw_wiring.py StickL) are shorter than a post
+  BracketLeg     20.000                 CAD         cast 2020 corner bracket, 17 x 20 (tools/draw_wiring.py BracketW and the TOCLUX kit of its BoM)
+  BracketW       17.000                 CAD         tools/draw_wiring.py BracketW
+  OutletFlange   15.000                 INTERFACE   the grille frame's and clamp ring's flanges round the opening (front, back and left; on the right the cross bar backs the film)
+  OutletPlateT   3.000                  INTERFACE   printed plate thickness of the grille frame and the clamp ring
+  OutletBarW     2.500                  INTERFACE   grille bar width (2 along Y, 3 along X, and a rail OutletPlateT wide along the right edge, against the cross bar)
+  OutletBarD     4.000                  INTERFACE   grille bar depth, tops flush with the frame's top face
+  OutletBossD    8.000                  INTERFACE   M3 boss under the frame, with a hex nut pocket
+  OutletBossH    6.000                  INTERFACE   M3 boss depth under the plate, with the nut pocket at its bottom
+  OutletScrewL   12.000                 INTERFACE   M3 x 12 socket head through clamp ring, film, plate and boss into a hex nut in the boss's pocket
+  OutletNutAF    5.900                  INTERFACE   the nut pocket across flats: an M3 nut is 5.5, plus clearance for a print
+  OutletNutT     2.400                  CAD         M3 hex nut thickness (ISO 4032)
+
+Interface values used: posts LF (-207.8, -20.00), LB (-207.8, 458.79), RF (980.0, -20.00), RB (980.0, 458.79); side plane X -207.8 / 999.9625; film plan Y -20.00..478.7875; ring h 1110.4..1130.4; F-SYR X -81.6..253.5; F-STO X 350.0..959.6, roof to Y 440; outlet X 255..330, Y 183..317; TentWallClear 25, TentTopClear 50, TallGuidedClear 0, HeadSkinClear 10
+
+Frame against the interface
+  PASS  the four outboard 2020 posts stand at the interface's Posts, from the bench (h 0.0) to the ring (h 1110.4): 1110.4 long
+  PASS  the roof ring fills the film plan X -207.8..999.96, Y -20.00..478.79 at h 1110.4..1130.4 (TentRingH)
+  PASS  every post lies inside the film plan, so the film hangs outside the posts
+  PASS  the ties and brackets meet no gantry member: each tie butts the corner post's outer face (none)
+  info  ties: each post to the gantry's corner post on its side, in the front or back member plane, h 0..20 (on the bench) and h 330..350 (top 10 under the Y steppers' band from h 360, YStepperZone); 8 struts of 86.2
+  info  the front ties stand behind the front skin's FL and FR panels over the side chases (Y -20..0), so the skin builder (#343) may screw those panels to them at h 0..20 and 330..350
+  PASS  the interface's front chase caps are notched round the outboard posts (none overlap)
+  PASS  the fixed front wall between F-SYR (to X 253.5) and F-STO (from X 350.0) is 96.5 wide, room for both zips' fixed tapes (32 together)
+  PASS  the roof cross bar (X 330.0..350.0) lies between the outlet (to X 330) and F-STO (from X 350.0): it backs the roof film under F-STO's left zip and carries the grille frame
+
+Film cover: flat patterns and their place
+  PASS  panel ROOF (Roof): flat pattern 0.3912 m2 equals the cover's 0.3912 m2 in place, so the pattern folds onto the tent
+  PASS  panel WF1 (Front wall 1 (X -211.8..-81.6)): flat pattern 0.0937 m2 equals the cover's 0.0937 m2 in place, so the pattern folds onto the tent
+  PASS  panel WF2 (Front wall 2 (X 253.5..350.0)): flat pattern 0.0701 m2 equals the cover's 0.0701 m2 in place, so the pattern folds onto the tent
+  PASS  panel WF3 (Front wall 3 (X 959.6..1004.0)): flat pattern 0.0317 m2 equals the cover's 0.0317 m2 in place, so the pattern folds onto the tent
+  PASS  panel WB (Rear wall): flat pattern 0.8880 m2 equals the cover's 0.8876 m2 in place, so the pattern folds onto the tent
+  PASS  panel WL (Left side wall): flat pattern 0.4059 m2 equals the cover's 0.4059 m2 in place, so the pattern folds onto the tent
+  PASS  panel WR (Right side wall): flat pattern 0.4059 m2 equals the cover's 0.4059 m2 in place, so the pattern folds onto the tent
+  PASS  panel FSYR (F-SYR flap (X -81.6..253.5)): flat pattern 0.2434 m2 equals the cover's 0.2434 m2 in place, so the pattern folds onto the tent
+  PASS  panel FSTO (F-STO L-flap (X 350.0..959.6)): flat pattern 0.7429 m2 equals the cover's 0.7429 m2 in place, so the pattern folds onto the tent
+  PASS  every one of the 25 edges two pattern pieces share maps to one line on the tent (the pattern neither tears nor stretches at a fold; all 0.000)
+  PASS  taped laps at least 20: roof turn-down over the walls' tops on the ring 20; side walls' wraps under the front and rear walls 20; flaps' hinges 20
+  info  film: 3.27 m2 in the patterns with flanges, skirts, wraps, turn-downs and hinge laps, against 3.03 m2 for the four walls and the roof (the interface's count before hems)
+  PASS  F-SYR: no fixed film inside the opening (front X -81.6..253.5, h 420 to the ring's underside 1110.4), and its flap spans it exactly (X -81.6..253.5)
+  PASS  F-STO: no fixed film inside the opening (front X 350.0..959.6, h 420 to the ring's underside 1110.4, roof to Y 440), and its flap spans it exactly (X 350.0..959.6)
+  PASS  nothing of the tent stands on the roof over the outlet (X 255..330, Y 183..317), flaps rolled or not; only the grille frame's bars lie in it, their tops level with the roof (none)
+  PASS  the roof film is open over the whole outlet
+  PASS  F-STO's left zip (X 334.0..366.0, 32 across) clears the outlet's clamp ring (to X 330.0) and lies over the cross bar (X 330.0..350.0), which backs it
+  info  zips: F-SYR 2 x 710, F-STO 2 x 1178 (front 714, round the ring's front edge, roof 464), two-way; the interface budgets the zips' leaks as 10 cm2 at h 700 (Leaks)
+
+Bottom seal and holding strips
+  PASS  front seal: the flange's hook strips (1127.8) and the notches at the posts and the 2040 feet (80.0) cover the front's 1207.76
+  info  at each notch the film lies on the post's or the 2040's front face on its own hook strip (2040 ends: patches 20 x 40); the film's bottom edge meets the skin's top edge there
+  PASS  side seal: the skirt's hook strip on each side skin's inner face spans between the posts (Y 0.0..458.8), h 395..415; at the posts the film hooks to the post faces
+  info  hook-and-loop: 16 mm wide (5/8 in) 1.13 m on the front seal (front top member and front chase caps); 20 mm wide 2.21 m on the rest of the bottom seal (rear chase cap, side skins, 2040 ends; the whole seal 3.33 m, the interface: about 3.4 m) and 12.73 m holding the cover on the posts, the ring and the cross bar
+  info  the cover is one sealed bag of panels joined by taped lap seams (the side walls' corner wraps under the front and rear walls, the roof's turn-downs over the walls' tops, both hinges), so its only air paths are its bottom seal, the zips and the outlet: the interface's leak budget (Leaks: TentSeal 34.1 cm2 at h 420, Zips 10 cm2) stays complete
+
+Tent parts against the keep-ins (free film 25 from moving parts; rigid parts, hook strips and the film held on them 10; no overlap with fixed and guided parts)
+  PASS  Head_mast: free film and zips 67.7 away (Film_FSTO_free; >= 25), rigid parts, strips and held film 47.7 (Film_FSTO_flange; >= 10)
+  PASS  Head_carriages: free film and zips 57.6 away (Film_FSTO_free; >= 25), rigid parts, strips and held film 37.6 (Film_FSTO_flange; >= 10)
+  PASS  Head_body: free film and zips 30.0 away (Film_FSTO_free; >= 25), rigid parts, strips and held film 10.0 (Film_FSTO_flange; >= 10)
+  PASS  Head_legs: free film and zips 43.8 away (Film_FSTO_free; >= 25), rigid parts, strips and held film 23.5 (Hook_seal_front_member; >= 10)
+  PASS  Head_balls: free film and zips 27.3 away (Film_FSTO_free; >= 25), rigid parts, strips and held film 43.9 (Hook_seal_front_member; >= 10)
+  PASS  Head_pad: free film and zips 27.3 away (Film_FSTO_free; >= 25), rigid parts, strips and held film 62.2 (Hook_seal_front_member; >= 10)
+  PASS  Head_chuck: free film and zips 301.8 away (Film_WB_free; >= 25), rigid parts, strips and held film 128.9 (Tie_LB_low; >= 10)
+  PASS  Head_bowl: free film and zips 247.3 away (Film_WB_free; >= 25), rigid parts, strips and held film 105.9 (Tie_LB_low; >= 10)
+  PASS  Head_syringe: free film and zips 116.7 away (Film_FSYR_free; >= 25), rigid parts, strips and held film 96.7 (Film_FSYR_flange; >= 10)
+  PASS  Head_bpost: free film and zips 96.7 away (Film_FSYR_free; >= 25), rigid parts, strips and held film 76.7 (Film_FSYR_flange; >= 10)
+  PASS  Head_bcolumn: free film and zips 117.7 away (Film_FSYR_free; >= 25), rigid parts, strips and held film 105.4 (Hook_seal_front_member; >= 10)
+  OWED  Head_bchain: free film and zips 0.0 away (Film_FSYR_free; >= 25), rigid parts, strips and held film 0.0 (Film_FSYR_flange; >= 10)
+        rests on Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), Head.SyringeTopB0 (PHOTO), Head.ShelfU (PHOTO), HookLoopT (ASSUMED)
+  PASS  Storage_MotorCableRoute meets no tent part (none)
+  PASS  Storage_StowPoint meets no tent part (none)
+  PASS  Storage_MotorConnectorPark meets no tent part (none)
+  PASS  Storage_SensorCableRoute meets no tent part (none)
+  PASS  Storage_LibraryTower meets no tent part (none)
+  PASS  Storage_LibraryPadRise meets no tent part (none)
+  PASS  Storage_CartridgeTower meets no tent part (none)
+  PASS  Storage_PrepTowers meets no tent part (none)
+  PASS  Payload_A meets no tent part (none)
+  PASS  Payload_B meets no tent part (none)
+  PASS  Payload_C meets no tent part (none)
+  PASS  Payload_D meets no tent part (none)
+  PASS  Payload_T1 meets no tent part (none)
+  PASS  Payload_T2 meets no tent part (none)
+  PASS  SpinLid_C2_and_basin: free film and zips 83.8 away (Film_WL_free; >= 25), rigid parts, strips and held film 14.5 (Post_LB; >= 10)
+  PASS  SpinLid_asbuilt: free film and zips 85.9 away (Film_FSTO_free; >= 25), rigid parts, strips and held film 65.0 (Br_LB_tieup_post; >= 10)
+  OWED  YStepper_Left: free film and zips 24.0 away (Film_WB_free; >= 25), rigid parts, strips and held film 4.0 (Film_WF1_flange; >= 10)
+        rests on YStepperZone (ASSUMED), HookLoopT (ASSUMED)
+  OWED  YStepper_Right: free film and zips 24.0 away (Film_FSTO_free; >= 25), rigid parts, strips and held film 4.0 (Film_FSTO_flange; >= 10)
+        rests on YStepperZone (ASSUMED), HookLoopT (ASSUMED)
+  OWED  ControlBox meets no tent part (Tie_RB_low (6754 mm3), Br_RB_tielow_post (93 mm3), Br_RB_tielow_frame (613 mm3))
+        rests on StripLeftX (ASSUMED)
+  OWED  ControlBox_liftout meets no tent part (Tie_RF_up (7401 mm3), Tie_RB_up (1688 mm3), Br_RF_tielow_frame (422 mm3), Br_RF_tieup_post (519 mm3), Br_RF_tieup_frame (3400 mm3), Br_RB_tielow_frame (76 mm3), Br_RB_tieup_post (93 mm3), Br_RB_tieup_frame (612 mm3))
+        rests on StripLeftX (ASSUMED)
+  PASS  Storage_HandPath_P-ULM meets no tent part (none)
+  PASS  Gantry_tall_zone: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_front_lower: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_front_middle: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_front_top: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_back_lower: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_back_center: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_back_top: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_left_lower: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_left_top: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_right_lower: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_right_top: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_post_-102_-20: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_post_-102_459: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_post_874_-20: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_post_874_459: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_left_rail2040: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_right_rail2040: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  the interface's Skin_FL_hand: no tent part enters it; strips and flanges only lie on it (none)
+  PASS  the interface's Skin_FC_fixed: no tent part enters it; strips and flanges only lie on it (none)
+  PASS  the interface's Skin_FR_hand: no tent part enters it; strips and flanges only lie on it (none)
+  PASS  the interface's Skin_RL0_fixed: no tent part enters it; strips and flanges only lie on it (none)
+  PASS  the interface's Skin_RL_fixed: no tent part enters it; strips and flanges only lie on it (none)
+  PASS  the interface's Skin_RR_hand: no tent part enters it; strips and flanges only lie on it (none)
+  PASS  the interface's Skin_L_fixed: no tent part enters it; strips and flanges only lie on it (none)
+  PASS  the interface's Skin_R_hand: no tent part enters it; strips and flanges only lie on it (none)
+  PASS  the interface's ChaseCap_Rear: no tent part enters it; strips and flanges only lie on it (none)
+  PASS  the interface's ChaseBaffle_Rear: no tent part enters it; strips and flanges only lie on it (none)
+  PASS  the interface's ChaseCap_FrontLeft: no tent part enters it; strips and flanges only lie on it (none)
+  PASS  the interface's ChaseCap_FrontRight: no tent part enters it; strips and flanges only lie on it (none)
+  PASS  the interface's ChaseBaffle_CornerLeft: no tent part enters it; strips and flanges only lie on it (none)
+  PASS  the interface's ChaseBaffle_CornerRight: no tent part enters it; strips and flanges only lie on it (none)
+  OWED  the interface's Collar_P-MAINS: no tent part enters it; strips and flanges only lie on it (Br_RB_tielow_frame (318 mm3))
+        rests on StripLeftX (ASSUMED)
+  PASS  the interface's Collar_P-PSU: no tent part enters it; strips and flanges only lie on it (none)
+  PASS  roof film sag between the front and back ring rails (span 459): 5.0 mm at 20 N/m pretension under its own weight (3.8 N/m2), within 25 (the roof's 50 over the tallest part less the film's 25); it needs at least 4.0 N/m
+  info  inside pressure lifts the roof: about 1.24 Pa at the roof (the interface's air model with the grille's free area) against 3.8 Pa of film weight
+  PASS  Left skirt (hook strip and loop 4.0 + film 0.3 on the skin's inner face, h 390..420) stands 25.7 from the Y stepper's motor face (X -177.8, 30.0 inside the side plane; its band h 360..520 overlaps the skirt's), as free-moving film (>= 25)
+  PASS  Right skirt (hook strip and loop 4.0 + film 0.3 on the skin's inner face, h 390..420) stands 25.7 from the Y stepper's motor face (X 970.0, 30.0 inside the side plane; its band h 360..520 overlaps the skirt's), as free-moving film (>= 25)
+  PASS  the back-left upper strut and its brackets (Y 458.79..478.79, h 310..350) stand 14.5 from the design C2 lid's swept slab (h 295.2..338.1, parked at the rear left; >= 10)
+  PASS  the back-left upper strut and its brackets stand 65.0 from the as-built lid's swept slab (>= 10)
+  PASS  LeftSideBandClear (h 295..338, no left side member there): the back-left upper strut (h 330..350) lies in the back member plane (Y 458.79..478.79, behind the inner depth 458.79), not on the left side, so the C2 lid parks past its front face; the left struts add nothing to the left face between the posts
+  PASS  the hand panels (FL, FR, RR, R) come off outward, 150 clear, past no tent part: the struts stand behind the skin's inner faces (none)
+  info  panel R carries the right skirt's hook strip (SideSealBand): peel the skirt off before taking R off and press it back after; the struts meet the box's lift-out sweep only at today's StripLeftX (the ControlBox checks above)
+
+Access and the open flaps
+  PASS  the prep towers (X 634.0..756.0, Y 42.7..344.7) leave upward through F-STO with the flap rolled: no tent part, roll or zip above them (none)
+  PASS  the P-ULM hand path (X 506.0..606.0, Y 340.0..440.0, h 215.0..500.0) reaches up through F-STO with the flap rolled: no tent part above it but the flap itself (none)
+  info  F-STO rolled: a roll about 39 across (RollTeff) on the back ring rail, X 350.0..959.6, top h 1173.4; F-SYR rolled: about 30 across, hanging on the ring's front face from h 1100.2. F-STO is then clear from h 424 to the roof, F-SYR from h 424 to h 1100.2
+  OWED  the tent's highest part (h 1173.4, the rolled F-STO flap) stands under the overhead shelf
+        rests on OverheadShelfH (ASSUMED), RollTeff (ASSUMED)
+  info  syringe swap: F-SYR opens X -81.6..253.5 from h 420 to the ring; reaching F-STO's roll on the back rail takes a reach of about 503 from the front over the tent's top
+
+Roof outlet
+  PASS  the grille frame (X 240.0..330.0, Y 168.0..332.0, h 1112.4..1134.4) lies inside the ring, against the cross bar's -X face
+  PASS  the grille's opening is the interface's outlet: the frame's plate stands just outside its left, front and back edges and is open just inside them, X 255..330, Y 183..317 (100.5 cm2); its bars leave 84.8 cm2 free (84 %)
+  PASS  with the grille's free area every opening still flows out at 0.2 m/s or more: lowest 0.765 m/s, outlet 0.875 m/s, 0.943 Pa at the bench and 1.235 Pa at the roof (the interface's stack model)
+  PASS  FFU flow margin: with the grille every opening keeps 0.2 m/s out down to 25.9 CFM from the FFU (65 % of the 40 CFM design flow), against 27.4 CFM with the bare 100.5 cm2 opening: the grille keeps the interface's margin
+  PASS  outlet clamp: an M3 x 12 from the clamp ring's top (h 1137.7) ends at h 1125.7, through 2.1 of the 2.4 nut (its pocket h 1125.4..1127.8) and 0.0 past the boss
+  PASS  the grille frame and clamp ring meet no other tent part (none)
+
+Quantities
+  PASS  every 2020 piece fits a 1500 mm stick (longest 1207.8)
+  info  cut list 17-31 post                        1110.4 x 4
+  info  cut list 17-32 ring rail, front and back   1207.8 x 2
+  info  cut list 17-33 ring rail, left and right    458.8 x 2
+  info  cut list 17-34 roof cross bar               458.8 x 1
+  info  cut list 17-35 tie strut                     86.2 x 8
+  info  2020 total 8.92 m; 7 sticks of 1500 (kerf 3, end trim 2, tools/draw_wiring.py): [17-32 ring rail, front and back, 17-35 tie strut, 17-35 tie strut, 17-35 tie strut]; [17-32 ring rail, front and back, 17-35 tie strut, 17-35 tie strut, 17-35 tie strut]; [17-31 post, 17-35 tie strut, 17-35 tie strut]; [17-31 post]; [17-31 post]; [17-31 post]; [17-34 roof cross bar, 17-33 ring rail, left and right, 17-33 ring rail, left and right]
+  info  17-36 cast corner brackets: 30 (12 at the ring corners, 16 at the ties, 2 at the cross bar), each with 2 M5 screws and roll-in T-nuts; the box's 40-bracket kit has none to spare (tools/draw_wiring.py), so buy one more kit of the same type
+  PASS  every panel goes onto the sheet turned or not, never mirrored (the placement's determinant is +1 for all 9), so all are cut with the same face up
+  PASS  every panel fits across the film sheet (1524 wide)
+  info  the nest of all 9 panels needs 3038 of film 1524 wide: one 5 x 10 ft curtain
+  PASS  the DXF reads back: 9 panel outlines with the patterns' areas and 6 screw holes (layer CUT)
+  PASS  the roof read back from the DXF keeps the outlet screws' turning sense of the pattern (not mirrored)
+  info  film panels: ROOF Roof 1264 x 555; WF1 Front wall 1 (X -211.8..-81.6) 130 x 726; WF2 Front wall 2 (X 253.5..350.0) 96 x 726; WF3 Front wall 3 (X 959.6..1004.0) 44 x 726; WB Rear wall 1216 x 730; WL Left side wall 547 x 748; WR Right side wall 547 x 748; FSYR F-SYR flap (X -81.6..253.5) 335 x 726; FSTO F-STO L-flap (X 350.0..959.6) 610 x 1219
+  info  film choice: see the PR (#344): McMaster 52365T54 static-control vinyl, 12 mil; its 365 to 405 nm transmission is not published and stays owed (the interface's 'tent film UV')
+
+Owed checks by the soft value they rest on
+    3  HookLoopT (ASSUMED)
+    3  StripLeftX (ASSUMED)
+    2  YStepperZone (ASSUMED)
+    1  Head.ChuckX (ASSUMED)
+    1  Head.ChuckY (ASSUMED)
+    1  Head.SyringeTopB0 (PHOTO)
+    1  Head.ShelfU (PHOTO)
+    1  OverheadShelfH (ASSUMED)
+    1  RollTeff (ASSUMED)
+
+0 check(s) failed, 7 owed, 0 warning(s)

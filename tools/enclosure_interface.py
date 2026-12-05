@@ -43,7 +43,7 @@ import stowage_interface as Sto  # noqa: E402  (FreeCAD-free, revision C)
 
 IN = 25.4
 CFM = 0.3048 ** 3 / 60.0         # m^3/s per CFM
-Version = "v20261203-A"
+Version = "v20261205-A"
 
 Inputs = []                       # (name, value, tag, source), in order, for the report
 Basis = {}                        # name: the inputs a DERIV or INTERFACE value is computed from
@@ -388,6 +388,13 @@ BottomSeal = V("BottomSeal", "foam or brush strip under each panel's bottom edge
 SideSpacerBand = V("SideSpacerBand", (0.0, Member), "INTERFACE", "the side skins' spacers stand on the lower side "
                    "members only (h 0..20), and the skins on the corner posts: at the top members' height the Y end "
                    "plates and steppers sweep through the side chases (review finding, #348)")
+# The tent's side seal (issue #344, the tent builder and the enclosure lead, 2026-12-05): the side film runs on below
+# h 420 as a skirt inside the side skin, on a hook strip on the skin's inner face, so inside pressure presses it shut and
+# film and skin stay in one plane. The skin builder keeps this band of the L and R skins' inner faces free.
+SideSealBand = V("SideSealBand", dict(Y=(0.0, InnerDepth), H=(TopMemberTop - 30.0, TopMemberTop)), "INTERFACE",
+                 "the L and R skins' inner faces between the outboard corner posts, h 390..420: the tent film's skirt "
+                 "and its hook strip; kept free of fasteners, spacers and labels (tent builder and enclosure lead, "
+                 "2026-12-05, #344)", basis=("InnerDepth",))
 SkinPerimeter = 2.0 * ((Skin["Right"][1] - Skin["Left"][1]) + (Skin["Rear"][1] - Skin["Front"][1]))   # mm
 
 # Panel zones per face: (name, kind, X or Y range along the face, h range). kind "fixed" is screwed; "hand" comes off
