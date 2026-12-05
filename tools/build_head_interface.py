@@ -13,7 +13,7 @@
 # Writes CAD/16_head_interface/: 16-00_Head_interface_v01.FCStd, 16-01_Envelope_GripperA_v01_ref.step and
 # 16-02_Envelope_GripperB_v01_ref.step (each envelope in the head frame), 16-00_Head_interface_v01_assembly.step
 # (obstacles at B0, the Gripper-B envelope and the head camera at a tower pick, machine frame),
-# 16-03_Head_camera_v01_ref.step (the head camera of issue 295 as boxes, head frame, designer's azimuths) and
+# 16-03_Head_camera_v01_ref.step (the head camera of issue 295 as three boxes and the light as a prism, head frame, designer's azimuths) and
 # 16-00_Head_interface_v01_checks.txt (inputs, envelopes, soft limits, the zone table, the gate tests, the checks). Through tools/keepout_table.py it also
 # writes the zone table where the firmware gate and the UIs read it (issue 285): the PROGMEM header
 # firmware/Marlin-2.1.2.7/Marlin/src/feature/keepout_zones.h, the RMR-KEEPOUT block of ui/RMR_Controller.html and
@@ -124,8 +124,21 @@ G["BRBalls"] = N("BRBalls", Sto["CartP"]["BallR"] + Sto["CartP"]["BallD"] / 2, "
 G["MastAbove"] = N("MastAbove", SL["MastTop"] - 20.0 * 25.4, "UNMEAS",
                    "how far anything moving with Z (the Z extrusion, carriage) stands above the head top; placeholder "
                    "build_mask_stowage.py MastTop 560 - 508; radius 50 from its HeadMastR")
+# The head sensor zone (issue 295, docs/head/INTERFACE.md section 13): every sensor, bracket and cable exit on the head
+# stays inside SensorR about the head axis and above P + SensorAboveP. The gate is axisymmetric, so the envelope covers
+# the zone as a full circle, whatever the camera's azimuth (issue 341): the body tier (r BRBody = SensorR) covers it up
+# to the body's top, 50 below the head top, and the sensor tier covers it from there to the head top. The sensor tier
+# replaces the carriages tier (BRTop, r 60.1, the same heights), which lies inside it. It starts at the body's top, not
+# at the zone's floor, so the tiers stay disjoint and a refusal is named after the tier that causes it. SensorZoneCheck
+# checks the union. The zone runs on up to the Z carriage; above the head top the mast tier stands for that until the
+# Z carriage and X beam are measured (#349), so the sensor tier's top is provisional.
+G["SensorR"] = N("SensorR", G["BRBody"], "DERIV", "head sensor zone radius: the body tier's radius (issue 295)")
+G["SensorAboveP"] = N("SensorAboveP", G["BPadDepth"] - G["BTopToRingSeated"] + 25.0, "DERIV",
+                      "head sensor zone floor above the pad bottom P: F + 25, F the seated ring underside = P + 3.8 "
+                      "(issue 295); storage lead: the lowest storage pick has P = 302.14, so the zone stays above about "
+                      "h 330.9, and nothing in storage stands there inside r 89.7")
 BHeadFixed = [("mast", SL["HeadMastR"], -G["MastAbove"], 0.0),
-              ("carriages", G["BRTop"], 0.0, 50.0),
+              ("sensor", G["SensorR"], 0.0, 50.0),
               ("body", G["BRBody"], 50.0, 91.5)]
 # Issue 274's radii (from the same assembly, F = ring underside): the envelope must cover each of them
 Issue274 = [(40.0, -3.8, 0.0), (74.2, 0.0, 24.0), (83.7, 25.0, 50.0), (86.9, 50.0, 63.4), (60.0, 63.4, 113.4)]
@@ -206,7 +219,8 @@ G["MemberZ"] = N("MemberZ", (SL["MiddleMemberZ"], SL["MiddleMemberZ"] + 20.0), "
 # adapter on the Z carriage. The camera is the sensors lead's split camera (owner OK 2026-12-02) at the head lead's
 # pose, in the designer's frame (owner 2026-12-03: designer +x = machine -X, designer +y = machine +Y). Its numbers
 # live in Cam, not in Inputs: Inputs feeds the placeholder list of the generated firmware header, and the camera
-# changes nothing in the zone table. Heights are above the pad bottom P.
+# changes nothing in the zone table. The zone's own bounds (SensorR, SensorAboveP) are in Inputs since issue 341,
+# because the gate's sensor tier is built from them. Heights are above the pad bottom P.
 WithCamera = True   # False leaves the camera out of the checks and the CAD
 Cam = {}
 
@@ -216,13 +230,12 @@ def CI(name, value, tag, note):
     return value
 
 
-CI("SensorR", G["BRBody"], "DERIV", "the checked body tier's radius (section 3)")
-CI("SensorAboveP", G["BPadDepth"] - G["BTopToRingSeated"] + 25.0, "DERIV",
-   "F + 25, F the seated ring underside = P + 3.8; storage lead: the lowest storage pick has P = 302.14, so the zone "
-   "stays above about h 330.9, and nothing in storage stands there inside r 89.7")
+CI("SensorR", G["SensorR"], "DERIV", "Inputs SensorR: the checked body tier's radius (section 3)")
+CI("SensorAboveP", G["SensorAboveP"], "DERIV", "Inputs SensorAboveP: F + 25, F the seated ring underside = P + 3.8")
 CI("AxisR", 74.0, "DERIV", "head lead's fit to the Gripper-B v33 assembly model: optical axis radius")
-CI("AxisAz", 338.0, "DERIV", "designer-frame azimuth, the middle of the free sector 318..358 (owner 2026-12-03, #295)")
-CI("FreeSector", (318.0, 358.0), "DERIV", "free sector at r 75 in the designer's frame, clear of the legs (52..68, "
+CI("AxisAz", 121.0, "DERIV", "designer-frame azimuth, the middle of the free sector 80..162 (owner 2026-12-04, "
+   "#369; was 338, where the bridge hit the C2-parked UV lid while stamping, #365)")
+CI("FreeSector", (80.0, 162.0), "DERIV", "free sector at r 75 in the designer's frame (#369), clear of the legs (52..68, "
    "172..188, 292..308), racks (18..22, 198..202), body bar ends (16..22, 196..202) and the label ear")
 CI("LabelEarAz", 270.0, "DERIV", "the held mask's label ear, toward machine -Y (#240)")
 CI("LensFront", 32.0, "DERIV", "lens front above P (F + 28.2)")
@@ -235,13 +248,15 @@ CI("BoardT", 10.0, "UNMEAS", "board thickness with its parts, about 10: ASSUMED 
 CI("BridgeR", 74.3, "DERIV", "Arducam B0278 CSI-to-USB bridge on edge above the sensor board: centre radius")
 CI("BridgeBottom", 68.8, "DERIV", "bridge bottom above P (F + 65)")
 CI("BridgeSize", (16.0, 38.0, 38.0), "LIST", "B0278 38 x 38 x 16: 16 along the radius, 38 across it, 38 tall")
-CI("LedSize", (10.0, 10.0, 5.0), "UNMEAS", "amber LED (about 590 nm) on its holder: ASSUMED")
-CI("LedR", 74.0, "UNMEAS", "LED centre radius: beside the lens, ASSUMED")
-CI("LedTan", -13.0, "UNMEAS", "LED centre across the radius, toward the lower azimuth: 7 (lens half width) + 1 + 5")
+CI("LedR", 74.0, "DERIV", "amber light centre radius (owner 2026-12-04, #346); 13 deg from the axis, at CAD 108")
+CI("LedPlan", ((60.3, -34.1), (80.2, -34.1), (83.0, -10.3), (83.0, -8.1), (60.3, -8.1)), "CAD",
+   "the light's plan outline, (along, across) the radius: star, heat plate with its flange, diffuser cap and screw "
+   "heads of tools/build_camera_holder.py, rounded outward (#346); that generator checks its light stays inside")
+CI("LedAboveP", (29.3, 51.5), "CAD", "the light's height range above P: diffuser cap bottom to flange top (#346)")
 
 
 def CameraParts(az, tanSign=1.0):
-    """The camera as boxes in the head frame (z from the head top, up +), head axis at the origin. Each box is built
+    """The camera as boxes, and the light as a prism, in the head frame (z from the head top, up +), head axis at the origin. Each box is built
     with the radius along +x and turned to azimuth az. tanSign -1 mirrors the across-radius offsets, for a frame
     mirrored in x (the machine frame: designer azimuth t becomes 180 - t)."""
     p = -G["BPadDepth"]
@@ -258,29 +273,33 @@ def CameraParts(az, tanSign=1.0):
     br, bt = Cam["BoardRad"][0], Cam["BoardTan"][0]
     bR = Cam["BridgeR"][0]
     bRad, bTan, bH = Cam["BridgeSize"][0]
-    eRad, eTan, eH = Cam["LedSize"][0]
-    eR, eT = Cam["LedR"][0], Cam["LedTan"][0]
+    def Prism(plan, z0, z1):
+        pts = [V(r, tanSign * t, p + z0) for r, t in plan]
+        s = Part.Face(Part.makePolygon(pts + pts[:1])).extrude(V(0, 0, z1 - z0))
+        s.rotate(V(0, 0, 0), V(0, 0, 1), az)
+        return s
+
     return [("CamLens", Box(a - lw / 2, a + lw / 2, -lw / 2, lw / 2, lf, lf + lh)),
             ("CamBoard", Box(a - br / 2, a + br / 2, -bt / 2, bt / 2, lf + lh, lf + lh + Cam["BoardT"][0])),
             ("CamBridge", Box(bR - bRad / 2, bR + bRad / 2, -bTan / 2, bTan / 2, Cam["BridgeBottom"][0],
                               Cam["BridgeBottom"][0] + bH)),
-            ("CamLed", Box(eR - eRad / 2, eR + eRad / 2, eT - eTan / 2, eT + eTan / 2, lf, lf + eH))]
+            ("CamLed", Prism(Cam["LedPlan"][0], *Cam["LedAboveP"][0]))]
 
 
 def CameraChecks(rep, tiers):
-    """The camera inside the sensor zone, its parts apart, each part inside the free sector, and which parts stand
-    outside the gate's checked envelope (a warning: widening a tier changes the zone table). The zone checks are hard
-    checks although some camera sizes are UNMEAS (an exception to the rule at the top of this file): the assumed sizes
-    are the head lead's upper bounds, and a part that leaves the zone with them is a real conflict to resolve."""
+    """The camera inside the sensor zone, its parts apart, each part inside the free sector, and each part inside the
+    gate's checked envelope (issue 341: the sensor tier covers the zone, so a part outside the envelope is outside the
+    zone table). The zone checks are hard checks although some camera sizes are UNMEAS (an exception to the rule at
+    the top of this file): the assumed sizes are the head lead's upper bounds, and a part that leaves the zone with
+    them is a real conflict to resolve."""
     rep("Head sensor zone and camera (issue 295; heights above the pad bottom P, designer-frame azimuths). Hard checks "
-        "although LensH, BoardT and the LED are UNMEAS: a part that leaves the zone with the assumed sizes fails")
+        "although LensH and BoardT are UNMEAS: a part that leaves the zone with the assumed sizes fails")
     for name, (value, tag, note) in Cam.items():
         rep("  %-14s %-18s %-6s %s" % (name, value if not isinstance(value, float) else "%.2f" % value, tag, note))
     p = -G["BPadDepth"]
     rMax, zMin = Cam["SensorR"][0], Cam["SensorAboveP"][0]
     parts = CameraParts(Cam["AxisAz"][0])
     lo, hi = Cam["FreeSector"][0]
-    outside = []
     for name, s in parts:
         r = max(math.hypot(v.X, v.Y) for v in s.Vertexes)
         z0, z1 = s.BoundBox.ZMin - p, s.BoundBox.ZMax - p
@@ -289,8 +308,9 @@ def CameraChecks(rep, tiers):
         azs = [math.degrees(math.atan2(v.Y, v.X)) % 360.0 for v in s.Vertexes]
         rep.Check(lo <= min(azs) and max(azs) <= hi, "%-9s azimuth %.1f..%.1f inside the free sector %.0f..%.0f"
                   % (name, min(azs), max(azs), lo, hi))
-        if LeastRadius(tiers, s.BoundBox.ZMin, s.BoundBox.ZMax) < r - 1e-6:
-            outside.append("%s (r %.1f at P%+.1f..P%+.1f)" % (name, r, z0, z1))
+        env = LeastRadius(tiers, s.BoundBox.ZMin, s.BoundBox.ZMax)
+        rep.Check(env >= r - 1e-6, "%-9s inside the gate's checked envelope: least r %.2f over P%+.1f..P%+.1f, "
+                  "margin %.2f" % (name, env, z0, z1, env - r))
     for i in range(len(parts)):
         for j in range(i + 1, len(parts)):
             v = parts[i][1].common(parts[j][1]).Volume
@@ -300,12 +320,23 @@ def CameraChecks(rep, tiers):
         "label ear; lens front P%+.1f, optical centre P%+.1f" % (
             a * math.cos(t), a * math.sin(t), -a * math.cos(t), a * math.sin(t),
             abs(Cam["AxisAz"][0] - Cam["LabelEarAz"][0]), Cam["LensFront"][0], Cam["OpticalCentre"][0]))
-    if outside:
-        rep.Warning("camera parts outside the gate's checked envelope (the zone table does not cover them; growing "
-                    "Gripper-B's gate envelope over the sensor zone changes the zone table and both UIs: #341): %s"
-                    % ", ".join(outside))
-    else:
-        rep("  every camera part lies inside the gate's checked envelope")
+
+
+def SensorZoneCheck(rep, tiers):
+    """The gate's Gripper-B envelope covers the head sensor zone (issue 341): at least SensorR from P + SensorAboveP to
+    the head top, and the carriages (BRTop) that the sensor tier replaced lie inside it. The zone's top is
+    provisional: it runs on to the Z carriage, whose place above the head top is not measured (#349)."""
+    p = -G["BPadDepth"]
+    za = p + G["SensorAboveP"]
+    worst = LeastRadius(tiers, za, 0.0)
+    rep.Check(worst >= G["SensorR"] - 1e-6, "head sensor zone r %.1f from P%+.1f to the head top P%+.1f inside the "
+              "gate's envelope (least r %.2f there; issue 341)" % (G["SensorR"], G["SensorAboveP"], -p, worst))
+    worst = LeastRadius(tiers, -50.0, 0.0)
+    rep.Check(worst >= G["BRTop"] - 1e-6, "carriages r %.1f at P%+.1f..P%+.1f inside the envelope (least r %.2f)" % (
+        G["BRTop"], -p - 50.0, -p, worst))
+    rep.Warning("the sensor tier's top is PROVISIONAL: it stops at the head top P%+.1f, and the zone runs on to the Z "
+                "carriage, which the mast tier (r %.1f, UNMEAS) stands for until the Z carriage and X beam positions "
+                "above the head top are measured (#349)" % (-p, SL["HeadMastR"]))
 
 
 # ---------------------------------------------------------------- envelopes
@@ -316,9 +347,9 @@ def RingBelowTop(raised):
 
 def EnvBState(raised):
     """Gripper-B tiers (name, r, z0, z1) for one ring state, in the head frame (z up from the head top). Head-fixed:
-    mast, carriages, body, and the pad from its bottom up to the ring face. Ring-borne (they move with the ring face
-    zR): legs zR..zR + 21.9 and the ball pairs zR - 1.5..zR. The pad comes last (the chuck zone's top margin keys on
-    it)."""
+    mast, sensor (the head sensor zone, issue 341), body, and the pad from its bottom up to the ring face.
+    Ring-borne (they move with the ring face zR): legs zR..zR + 21.9 and the ball pairs zR - 1.5..zR. The pad comes
+    last (the chuck zone's top margin keys on it)."""
     zR = -RingBelowTop(raised)
     out = [(n, r, -b, -a) for n, r, a, b in BHeadFixed]
     out.append(("legs", G["BRLegs"], zR, zR + G["BLegsH"]))
@@ -1017,6 +1048,7 @@ def Main():
     rep("")
     rep("Envelope checks")
     CoverCheck(rep, tiersB)
+    SensorZoneCheck(rep, tiersB)
     for label, tt in (("seated", EnvBState(False)), ("raised", EnvBState(True)), ("union (the gate's)", tiersB)):
         rep.Check(Covered(tt), "Gripper-B tiers, %s, leave no gap from the pad bottom (%.1f) to the mast top (%.1f)" % (
             label, min(t[2] for t in tt), max(t[3] for t in tt)))

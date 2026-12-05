@@ -35,7 +35,7 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <rect x="20" y="183.95" width="9.21" height="8.05" fill="#BBBBBB" stroke="#000" stroke-width="0.25"/>
 <rect x="238.79" y="30" width="9.21" height="12.74" fill="#BBBBBB" stroke="#000" stroke-width="0.25"/>
 <rect x="238.79" y="183.95" width="9.21" height="8.05" fill="#BBBBBB" stroke="#000" stroke-width="0.25"/>
-<rect class="rail" x="38.42" y="46.24" width="152.78" height="14.08"/>
+<rect class="rail" x="38.42" y="46.24" width="156.49" height="14.08"/>
 <rect class="rail" x="37.49" y="79.06" width="100.27" height="14.08"/>
 <rect class="rail" x="158.87" y="75.44" width="20.14" height="18.75"/>
 <rect class="rail" x="30.59" y="120.84" width="127.6" height="14.08"/>
@@ -77,10 +77,7 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <path class="sym" d="M54.39 59.63 L57.24 59.63"/>
 <circle class="dot" cx="54.39" cy="59.63" r="0.28" fill="#000"/>
 <circle class="dot" cx="57.24" cy="59.63" r="0.28" fill="#000"/>
-<rect x="88.41" y="44.73" width="28.54" height="17.1" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="89.54" y="44.73" width="0.6" height="0.6"/>
-<rect class="symf" x="89.54" y="61.23" width="0.6" height="0.6"/>
-<path class="sym" d="M91.27 44.73 L91.27 61.83"/>
+<rect x="91.27" y="44.73" width="28.54" height="17.1" fill="#fff" stroke="#000" stroke-width=".25"/>
 <rect class="symf" x="92.39" y="44.73" width="0.6" height="0.6"/>
 <rect class="symf" x="92.39" y="61.23" width="0.6" height="0.6"/>
 <path class="sym" d="M94.12 44.73 L94.12 61.83"/>
@@ -107,16 +104,16 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <path class="sym" d="M114.1 44.73 L114.1 61.83"/>
 <rect class="symf" x="115.23" y="44.73" width="0.6" height="0.6"/>
 <rect class="symf" x="115.23" y="61.23" width="0.6" height="0.6"/>
-<path class="sym" d="M104.11 59.63 L115.53 59.63"/>
-<circle class="dot" cx="104.11" cy="59.63" r="0.28" fill="#000"/>
+<path class="sym" d="M116.96 44.73 L116.96 61.83"/>
+<rect class="symf" x="118.08" y="44.73" width="0.6" height="0.6"/>
+<rect class="symf" x="118.08" y="61.23" width="0.6" height="0.6"/>
+<path class="sym" d="M106.97 59.63 L118.38 59.63"/>
 <circle class="dot" cx="106.97" cy="59.63" r="0.28" fill="#000"/>
 <circle class="dot" cx="109.82" cy="59.63" r="0.28" fill="#000"/>
 <circle class="dot" cx="112.67" cy="59.63" r="0.28" fill="#000"/>
 <circle class="dot" cx="115.53" cy="59.63" r="0.28" fill="#000"/>
-<rect x="117.88" y="44.73" width="17.13" height="17.1" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="119" y="44.73" width="0.6" height="0.6"/>
-<rect class="symf" x="119" y="61.23" width="0.6" height="0.6"/>
-<path class="sym" d="M120.73 44.73 L120.73 61.83"/>
+<circle class="dot" cx="118.38" cy="59.63" r="0.28" fill="#000"/>
+<rect x="120.73" y="44.73" width="17.13" height="17.1" fill="#fff" stroke="#000" stroke-width=".25"/>
 <rect class="symf" x="121.86" y="44.73" width="0.6" height="0.6"/>
 <rect class="symf" x="121.86" y="61.23" width="0.6" height="0.6"/>
 <path class="sym" d="M123.59 44.73 L123.59 61.83"/>
@@ -131,49 +128,49 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <path class="sym" d="M132.15 44.73 L132.15 61.83"/>
 <rect class="symf" x="133.28" y="44.73" width="0.6" height="0.6"/>
 <rect class="symf" x="133.28" y="61.23" width="0.6" height="0.6"/>
-<path class="sym" d="M119.3 59.63 L122.16 59.63"/>
-<circle class="dot" cx="119.3" cy="59.63" r="0.28" fill="#000"/>
+<path class="sym" d="M135 44.73 L135 61.83"/>
+<rect class="symf" x="136.13" y="44.73" width="0.6" height="0.6"/>
+<rect class="symf" x="136.13" y="61.23" width="0.6" height="0.6"/>
+<path class="sym" d="M122.16 59.63 L125.01 59.63"/>
 <circle class="dot" cx="122.16" cy="59.63" r="0.28" fill="#000"/>
-<path class="sym" d="M125.01 59.63 L127.87 59.63"/>
 <circle class="dot" cx="125.01" cy="59.63" r="0.28" fill="#000"/>
+<path class="sym" d="M127.87 59.63 L130.72 59.63"/>
 <circle class="dot" cx="127.87" cy="59.63" r="0.28" fill="#000"/>
-<rect x="135.92" y="44.73" width="17.66" height="17.1" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="137.1" y="44.73" width="0.6" height="0.6"/>
-<rect class="symf" x="137.1" y="61.23" width="0.6" height="0.6"/>
-<path class="sym" d="M138.87 44.73 L138.87 61.83"/>
-<rect class="symf" x="140.04" y="44.73" width="0.6" height="0.6"/>
-<rect class="symf" x="140.04" y="61.23" width="0.6" height="0.6"/>
-<path class="sym" d="M141.81 44.73 L141.81 61.83"/>
-<rect class="symf" x="142.98" y="44.73" width="0.6" height="0.6"/>
-<rect class="symf" x="142.98" y="61.23" width="0.6" height="0.6"/>
-<path class="sym" d="M144.75 44.73 L144.75 61.83"/>
-<rect class="symf" x="145.93" y="44.73" width="0.6" height="0.6"/>
-<rect class="symf" x="145.93" y="61.23" width="0.6" height="0.6"/>
-<path class="sym" d="M147.7 44.73 L147.7 61.83"/>
-<rect class="symf" x="148.87" y="44.73" width="0.6" height="0.6"/>
-<rect class="symf" x="148.87" y="61.23" width="0.6" height="0.6"/>
-<path class="sym" d="M150.64 44.73 L150.64 61.83"/>
-<rect class="symf" x="151.81" y="44.73" width="0.6" height="0.6"/>
-<rect class="symf" x="151.81" y="61.23" width="0.6" height="0.6"/>
-<rect x="154.5" y="44.73" width="18.36" height="17.1" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="156.04" y="44.73" width="0.6" height="0.6"/>
-<rect class="symf" x="156.04" y="61.23" width="0.6" height="0.6"/>
-<path class="sym" d="M158.18 44.73 L158.18 61.83"/>
-<rect class="symf" x="159.71" y="44.73" width="0.6" height="0.6"/>
-<rect class="symf" x="159.71" y="61.23" width="0.6" height="0.6"/>
-<path class="sym" d="M161.85 44.73 L161.85 61.83"/>
-<rect class="symf" x="163.39" y="44.73" width="0.6" height="0.6"/>
-<rect class="symf" x="163.39" y="61.23" width="0.6" height="0.6"/>
-<path class="sym" d="M165.52 44.73 L165.52 61.83"/>
-<rect class="symf" x="167.06" y="44.73" width="0.6" height="0.6"/>
-<rect class="symf" x="167.06" y="61.23" width="0.6" height="0.6"/>
-<path class="sym" d="M169.2 44.73 L169.2 61.83"/>
-<rect class="symf" x="170.73" y="44.73" width="0.6" height="0.6"/>
-<rect class="symf" x="170.73" y="61.23" width="0.6" height="0.6"/>
-<rect x="173.79" y="44.73" width="11.42" height="17.1" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="174.92" y="44.73" width="0.6" height="0.6"/>
-<rect class="symf" x="174.92" y="61.23" width="0.6" height="0.6"/>
-<path class="sym" d="M176.64 44.73 L176.64 61.83"/>
+<circle class="dot" cx="130.72" cy="59.63" r="0.28" fill="#000"/>
+<rect x="138.78" y="44.73" width="17.66" height="17.1" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect class="symf" x="139.95" y="44.73" width="0.6" height="0.6"/>
+<rect class="symf" x="139.95" y="61.23" width="0.6" height="0.6"/>
+<path class="sym" d="M141.72 44.73 L141.72 61.83"/>
+<rect class="symf" x="142.89" y="44.73" width="0.6" height="0.6"/>
+<rect class="symf" x="142.89" y="61.23" width="0.6" height="0.6"/>
+<path class="sym" d="M144.66 44.73 L144.66 61.83"/>
+<rect class="symf" x="145.84" y="44.73" width="0.6" height="0.6"/>
+<rect class="symf" x="145.84" y="61.23" width="0.6" height="0.6"/>
+<path class="sym" d="M147.61 44.73 L147.61 61.83"/>
+<rect class="symf" x="148.78" y="44.73" width="0.6" height="0.6"/>
+<rect class="symf" x="148.78" y="61.23" width="0.6" height="0.6"/>
+<path class="sym" d="M150.55 44.73 L150.55 61.83"/>
+<rect class="symf" x="151.72" y="44.73" width="0.6" height="0.6"/>
+<rect class="symf" x="151.72" y="61.23" width="0.6" height="0.6"/>
+<path class="sym" d="M153.49 44.73 L153.49 61.83"/>
+<rect class="symf" x="154.67" y="44.73" width="0.6" height="0.6"/>
+<rect class="symf" x="154.67" y="61.23" width="0.6" height="0.6"/>
+<rect x="157.36" y="44.73" width="18.36" height="17.1" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect class="symf" x="158.9" y="44.73" width="0.6" height="0.6"/>
+<rect class="symf" x="158.9" y="61.23" width="0.6" height="0.6"/>
+<path class="sym" d="M161.03 44.73 L161.03 61.83"/>
+<rect class="symf" x="162.57" y="44.73" width="0.6" height="0.6"/>
+<rect class="symf" x="162.57" y="61.23" width="0.6" height="0.6"/>
+<path class="sym" d="M164.7 44.73 L164.7 61.83"/>
+<rect class="symf" x="166.24" y="44.73" width="0.6" height="0.6"/>
+<rect class="symf" x="166.24" y="61.23" width="0.6" height="0.6"/>
+<path class="sym" d="M168.38 44.73 L168.38 61.83"/>
+<rect class="symf" x="169.91" y="44.73" width="0.6" height="0.6"/>
+<rect class="symf" x="169.91" y="61.23" width="0.6" height="0.6"/>
+<path class="sym" d="M172.05 44.73 L172.05 61.83"/>
+<rect class="symf" x="173.59" y="44.73" width="0.6" height="0.6"/>
+<rect class="symf" x="173.59" y="61.23" width="0.6" height="0.6"/>
+<rect x="176.64" y="44.73" width="11.42" height="17.1" fill="#fff" stroke="#000" stroke-width=".25"/>
 <rect class="symf" x="177.77" y="44.73" width="0.6" height="0.6"/>
 <rect class="symf" x="177.77" y="61.23" width="0.6" height="0.6"/>
 <path class="sym" d="M179.5 44.73 L179.5 61.83"/>
@@ -182,6 +179,9 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <path class="sym" d="M182.35 44.73 L182.35 61.83"/>
 <rect class="symf" x="183.48" y="44.73" width="0.6" height="0.6"/>
 <rect class="symf" x="183.48" y="61.23" width="0.6" height="0.6"/>
+<path class="sym" d="M185.21 44.73 L185.21 61.83"/>
+<rect class="symf" x="186.33" y="44.73" width="0.6" height="0.6"/>
+<rect class="symf" x="186.33" y="61.23" width="0.6" height="0.6"/>
 <rect x="65.3" y="44.73" width="19.34" height="17.1" fill="#fff" stroke="#000" stroke-width=".25"/>
 <rect class="symf" x="65.81" y="44.73" width="0.6" height="0.6"/>
 <rect class="symf" x="65.81" y="61.23" width="0.6" height="0.6"/>
@@ -218,8 +218,9 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <path class="sym" d="M83.03 44.73 L83.03 61.83"/>
 <rect class="symf" x="83.53" y="44.73" width="0.6" height="0.6"/>
 <rect class="symf" x="83.53" y="61.23" width="0.6" height="0.6"/>
-<rect x="84.64" y="44.73" width="2.85" height="17.1" fill="#fff" stroke="#000" stroke-width=".25" stroke-dasharray="1.2 .7"/>
-<rect class="symf" x="85.76" y="44.73" width="0.6" height="0.6"/>
+<rect x="84.64" y="44.73" width="5.71" height="17.1" fill="#fff" stroke="#000" stroke-width=".25" stroke-dasharray="1.2 .7"/>
+<rect class="symf" x="86.05" y="44.73" width="0.6" height="0.6"/>
+<rect class="symf" x="88.33" y="44.73" width="0.6" height="0.6"/>
 <rect x="39.8" y="75.44" width="45.58" height="21.45" fill="#fff" stroke="#000" stroke-width=".25"/>
 <rect class="symf" x="45.46" y="75.44" width="0.6" height="0.6"/>
 <rect class="symf" x="48.26" y="75.44" width="0.6" height="0.6"/>
@@ -432,43 +433,44 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <path class="sgc" d="M73.07 96.89 L73.07 105.08 L146.71 105.08 L146.71 108.57"/>
 <path class="zs" d="M151.95 108.57 L151.95 102.08 L112.31 102.08 L112.31 94.65"/>
 <path class="pe" d="M152.83 147.18 L152.83 155.84 L199.75 155.84 L199.75 168.71 L183.4 168.71 L183.4 171.89"/>
-<path class="sg" d="M45.76 75.44 L45.76 67.34 L89.84 67.34 L89.84 61.83"/>
-<path class="sg" d="M48.56 75.44 L48.56 69.84 L92.69 69.84 L92.69 61.83"/>
-<path class="sg" d="M51.37 75.44 L51.37 70.34 L95.55 70.34 L95.55 61.83"/>
-<path class="sg" d="M56.98 75.44 L56.98 67.84 L98.4 67.84 L98.4 61.83"/>
-<path class="sg" d="M59.78 75.44 L59.78 69.34 L101.26 69.34 L101.26 61.83"/>
-<path class="zs" d="M104.11 61.83 L104.11 68.34 L98.03 68.34 L98.03 77.56"/>
-<path class="va" d="M66.11 44.73 L66.11 40.75 L94.86 40.75 L94.86 30"/>
-<path class="zs" d="M67.72 44.73 L67.72 34.75 L96.35 34.75 L96.35 30"/>
-<path class="sg" d="M69.33 44.73 L69.33 40.25 L97.84 40.25 L97.84 30"/>
-<path class="va" d="M70.94 44.73 L70.94 35.25 L99.33 35.25 L99.33 30"/>
-<path class="zs" d="M72.55 44.73 L72.55 39.75 L100.81 39.75 L100.81 30"/>
-<path class="sg" d="M74.16 44.73 L74.16 35.75 L102.3 35.75 L102.3 30"/>
-<path class="va" d="M75.77 44.73 L75.77 39.25 L103.79 39.25 L103.79 30"/>
+<path class="sg" d="M45.76 75.44 L45.76 69.84 L92.69 69.84 L92.69 61.83"/>
+<path class="sg" d="M48.56 75.44 L48.56 66.84 L95.55 66.84 L95.55 61.83"/>
+<path class="sg" d="M51.37 75.44 L51.37 70.34 L98.4 70.34 L98.4 61.83"/>
+<path class="sg" d="M56.98 75.44 L56.98 67.84 L101.26 67.84 L101.26 61.83"/>
+<path class="sg" d="M59.78 75.44 L59.78 69.34 L104.11 69.34 L104.11 61.83"/>
+<path class="zs" d="M106.97 61.83 L106.97 68.34 L98.03 68.34 L98.03 77.56"/>
+<path class="va" d="M66.11 44.73 L66.11 34.25 L94.81 34.25 L94.81 30"/>
+<path class="zs" d="M67.72 44.73 L67.72 40.75 L96.19 40.75 L96.19 30"/>
+<path class="sg" d="M69.33 44.73 L69.33 34.75 L97.57 34.75 L97.57 30"/>
+<path class="va" d="M70.94 44.73 L70.94 40.25 L98.96 40.25 L98.96 30"/>
+<path class="zs" d="M72.55 44.73 L72.55 35.25 L100.34 35.25 L100.34 30"/>
+<path class="sg" d="M74.16 44.73 L74.16 39.75 L101.72 39.75 L101.72 30"/>
+<path class="va" d="M75.77 44.73 L75.77 35.75 L103.1 35.75 L103.1 30"/>
 <path class="zs" d="M77.39 61.83 L77.39 68.84 L103.74 68.84 L103.74 77.56"/>
-<path class="zs" d="M77.39 44.73 L77.39 36.25 L105.28 36.25 L105.28 30"/>
+<path class="zs" d="M77.39 44.73 L77.39 39.25 L104.48 39.25 L104.48 30"/>
 <path class="sg" d="M54.17 75.44 L54.17 68.34 L79 68.34 L79 61.83"/>
-<path class="sg" d="M79 44.73 L79 38.75 L106.76 38.75 L106.76 30"/>
-<path class="va" d="M80.61 44.73 L80.61 36.75 L108.25 36.75 L108.25 30"/>
-<path class="zs" d="M82.22 44.73 L82.22 38.25 L109.74 38.25 L109.74 30"/>
-<path class="sg" d="M83.83 44.73 L83.83 37.25 L111.23 37.25 L111.23 30"/>
-<path class="pe" d="M86.06 44.73 L86.06 37.75 L112.71 37.75 L112.71 30"/>
+<path class="sg" d="M79 44.73 L79 36.25 L105.86 36.25 L105.86 30"/>
+<path class="va" d="M80.61 44.73 L80.61 38.75 L107.24 38.75 L107.24 30"/>
+<path class="zs" d="M82.22 44.73 L82.22 36.75 L108.62 36.75 L108.62 30"/>
+<path class="sg" d="M83.83 44.73 L83.83 38.25 L110 38.25 L110 30"/>
+<path class="pe" d="M86.35 44.73 L86.35 37.25 L111.39 37.25 L111.39 30"/>
+<path class="pe" d="M88.63 44.73 L88.63 37.75 L112.77 37.75 L112.77 30"/>
 <path class="zs" d="M62.59 75.44 L62.59 73.84 L95.18 73.84 L95.18 77.56"/>
-<path class="sg" d="M65.39 75.44 L65.39 70.84 L130.72 70.84 L130.72 61.83"/>
-<path class="sg" d="M68.19 75.44 L68.19 65.84 L133.58 65.84 L133.58 61.83"/>
-<path class="sg" d="M71 75.44 L71 65.34 L143.28 65.34 L143.28 61.83"/>
-<path class="zs" d="M146.23 61.83 L146.23 68.34 L127.5 68.34 L127.5 77.56"/>
+<path class="sg" d="M65.39 75.44 L65.39 70.84 L133.58 70.84 L133.58 61.83"/>
+<path class="sg" d="M68.19 75.44 L68.19 65.84 L136.43 65.84 L136.43 61.83"/>
+<path class="sg" d="M71 75.44 L71 65.34 L146.14 65.34 L146.14 61.83"/>
+<path class="zs" d="M149.08 61.83 L149.08 68.34 L127.5 68.34 L127.5 77.56"/>
 <path class="sg" d="M76.61 75.44 L76.61 71.84 L141.94 71.84 L141.94 78.13 L146.59 78.13"/>
 <path class="sg" d="M79.41 75.44 L79.41 72.34 L141.44 72.34 L141.44 80.58 L146.59 80.58"/>
 <path class="zs" d="M146.59 79.23 L140.44 79.23 L140.44 99.58 L121.79 99.58 L121.79 94.65"/>
 <path class="zs" d="M146.59 81.69 L142.94 81.69 L142.94 99.08 L124.64 99.08 L124.64 94.65"/>
 <path class="zs" d="M130.35 77.56 L130.35 73.84 L118.01 73.84 L118.01 77.56"/>
-<path class="ve" d="M191.24 79.23 L197.69 79.23 L197.69 66.34 L137.4 66.34 L137.4 61.83"/>
-<path class="ve" d="M191.24 81.69 L197.19 81.69 L197.19 66.84 L149.17 66.84 L149.17 61.83"/>
-<path class="va" d="M191.24 84.14 L198.19 84.14 L198.19 67.34 L156.34 67.34 L156.34 61.83"/>
-<path class="va" d="M191.24 86.6 L196.69 86.6 L196.69 69.34 L160.01 69.34 L160.01 61.83"/>
-<path class="va" d="M191.24 89.05 L196.19 89.05 L196.19 67.84 L163.69 67.84 L163.69 61.83"/>
-<path class="va" d="M191.24 91.5 L195.69 91.5 L195.69 68.84 L167.36 68.84 L167.36 61.83"/>
+<path class="ve" d="M191.24 79.23 L197.69 79.23 L197.69 66.34 L140.25 66.34 L140.25 61.83"/>
+<path class="ve" d="M191.24 81.69 L197.19 81.69 L197.19 66.84 L152.02 66.84 L152.02 61.83"/>
+<path class="va" d="M191.24 84.14 L198.19 84.14 L198.19 67.34 L159.2 67.34 L159.2 61.83"/>
+<path class="va" d="M191.24 86.6 L196.69 86.6 L196.69 69.34 L162.87 69.34 L162.87 61.83"/>
+<path class="va" d="M191.24 89.05 L196.19 89.05 L196.19 67.84 L166.54 67.84 L166.54 61.83"/>
+<path class="va" d="M191.24 91.5 L195.69 91.5 L195.69 68.84 L170.21 68.84 L170.21 61.83"/>
 <path class="va" d="M191.24 83.04 L191.69 83.04 L191.69 85.49 L191.24 85.49"/>
 <path class="sg" d="M146.59 84.14 L143.94 84.14 L143.94 86.6 L146.59 86.6"/>
 <path class="va" d="M191.24 85.49 L192.19 85.49 L192.19 87.95 L191.24 87.95"/>
@@ -481,33 +483,33 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <path class="sg" d="M146.59 87.95 L141.44 87.95 L141.44 106.08 L33.62 106.08 L33.62 90.33 L20 90.33"/>
 <path class="sg" d="M146.59 90.4 L141.94 90.4 L141.94 106.58 L33.12 106.58 L33.12 93.14 L20 93.14"/>
 <path class="sg" d="M146.59 84.14 L140.94 84.14 L140.94 63.84 L31.12 63.84 L31.12 81.88 L20 81.88"/>
-<path class="sg" d="M89.84 44.73 L89.84 31.25 L222.88 31.25 L222.88 55.62 L248 55.62"/>
-<path class="sg" d="M92.69 44.73 L92.69 31.75 L223.38 31.75 L223.38 56.48 L248 56.48"/>
-<path class="sg" d="M95.55 44.73 L95.55 32.25 L222.38 32.25 L222.38 57.35 L248 57.35"/>
-<path class="sg" d="M98.4 44.73 L98.4 32.75 L223.88 32.75 L223.88 58.21 L248 58.21"/>
-<path class="sg" d="M101.26 44.73 L101.26 33.25 L221.88 33.25 L221.88 59.07 L248 59.07"/>
-<path class="zs" d="M104.11 44.73 L104.11 33.75 L224.38 33.75 L224.38 59.93 L248 59.93"/>
-<path class="zs" d="M106.97 44.73 L106.97 34.25 L221.38 34.25 L221.38 60.79 L248 60.79"/>
-<path class="zs" d="M109.82 44.73 L109.82 34.75 L224.88 34.75 L224.88 61.65 L248 61.65"/>
-<path class="zs" d="M112.67 44.73 L112.67 35.25 L220.88 35.25 L220.88 62.52 L248 62.52"/>
-<path class="zs" d="M115.53 44.73 L115.53 35.75 L225.38 35.75 L225.38 63.38 L248 63.38"/>
-<path class="lv" d="M119.3 44.73 L119.3 36.25 L220.38 36.25 L220.38 64.24 L248 64.24"/>
-<path class="lv" d="M122.16 44.73 L122.16 36.75 L225.88 36.75 L225.88 65.1 L248 65.1"/>
-<path class="zl" d="M125.01 44.73 L125.01 37.25 L219.88 37.25 L219.88 65.96 L248 65.96"/>
-<path class="zl" d="M127.87 44.73 L127.87 37.75 L226.38 37.75 L226.38 66.83 L248 66.83"/>
-<path class="sg" d="M130.72 44.73 L130.72 38.25 L219.38 38.25 L219.38 67.69 L248 67.69"/>
-<path class="sg" d="M133.58 44.73 L133.58 38.75 L226.88 38.75 L226.88 68.55 L248 68.55"/>
-<path class="ve" d="M137.4 44.73 L137.4 39.25 L218.88 39.25 L218.88 69.41 L248 69.41"/>
-<path class="zp" d="M140.34 44.73 L140.34 39.75 L227.38 39.75 L227.38 70.27 L248 70.27"/>
-<path class="sg" d="M143.28 44.73 L143.28 40.25 L218.38 40.25 L218.38 71.14 L248 71.14"/>
-<path class="zs" d="M146.23 44.73 L146.23 40.75 L227.88 40.75 L227.88 72 L248 72"/>
-<path class="ve" d="M149.17 44.73 L149.17 41.25 L217.88 41.25 L217.88 72.86 L248 72.86"/>
-<path class="zp" d="M152.11 44.73 L152.11 41.75 L228.38 41.75 L228.38 73.72 L248 73.72"/>
-<path class="va" d="M156.34 44.73 L156.34 42.25 L217.38 42.25 L217.38 74.58 L248 74.58"/>
-<path class="va" d="M160.01 44.73 L160.01 42.75 L228.88 42.75 L228.88 75.44 L248 75.44"/>
-<path class="va" d="M163.69 44.73 L163.69 43.25 L216.88 43.25 L216.88 76.31 L248 76.31"/>
-<path class="va" d="M167.36 44.73 L167.36 43.75 L229.38 43.75 L229.38 77.17 L248 77.17"/>
-<path class="zp" d="M171.03 44.73 L171.03 44.25 L216.38 44.25 L216.38 78.03 L248 78.03"/>
+<path class="sg" d="M92.69 44.73 L92.69 31.25 L222.88 31.25 L222.88 55.62 L248 55.62"/>
+<path class="sg" d="M95.55 44.73 L95.55 31.75 L223.38 31.75 L223.38 56.48 L248 56.48"/>
+<path class="sg" d="M98.4 44.73 L98.4 32.25 L222.38 32.25 L222.38 57.35 L248 57.35"/>
+<path class="sg" d="M101.26 44.73 L101.26 32.75 L223.88 32.75 L223.88 58.21 L248 58.21"/>
+<path class="sg" d="M104.11 44.73 L104.11 33.25 L221.88 33.25 L221.88 59.07 L248 59.07"/>
+<path class="zs" d="M106.97 44.73 L106.97 33.75 L224.38 33.75 L224.38 59.93 L248 59.93"/>
+<path class="zs" d="M109.82 44.73 L109.82 34.25 L221.38 34.25 L221.38 60.79 L248 60.79"/>
+<path class="zs" d="M112.67 44.73 L112.67 34.75 L224.88 34.75 L224.88 61.65 L248 61.65"/>
+<path class="zs" d="M115.53 44.73 L115.53 35.25 L220.88 35.25 L220.88 62.52 L248 62.52"/>
+<path class="zs" d="M118.38 44.73 L118.38 35.75 L225.38 35.75 L225.38 63.38 L248 63.38"/>
+<path class="lv" d="M122.16 44.73 L122.16 36.25 L220.38 36.25 L220.38 64.24 L248 64.24"/>
+<path class="lv" d="M125.01 44.73 L125.01 36.75 L225.88 36.75 L225.88 65.1 L248 65.1"/>
+<path class="zl" d="M127.87 44.73 L127.87 37.25 L219.88 37.25 L219.88 65.96 L248 65.96"/>
+<path class="zl" d="M130.72 44.73 L130.72 37.75 L226.38 37.75 L226.38 66.83 L248 66.83"/>
+<path class="sg" d="M133.58 44.73 L133.58 38.25 L219.38 38.25 L219.38 67.69 L248 67.69"/>
+<path class="sg" d="M136.43 44.73 L136.43 38.75 L226.88 38.75 L226.88 68.55 L248 68.55"/>
+<path class="ve" d="M140.25 44.73 L140.25 39.25 L218.88 39.25 L218.88 69.41 L248 69.41"/>
+<path class="zp" d="M143.19 44.73 L143.19 39.75 L227.38 39.75 L227.38 70.27 L248 70.27"/>
+<path class="sg" d="M146.14 44.73 L146.14 40.25 L218.38 40.25 L218.38 71.14 L248 71.14"/>
+<path class="zs" d="M149.08 44.73 L149.08 40.75 L227.88 40.75 L227.88 72 L248 72"/>
+<path class="ve" d="M152.02 44.73 L152.02 41.25 L217.88 41.25 L217.88 72.86 L248 72.86"/>
+<path class="zp" d="M154.97 44.73 L154.97 41.75 L228.38 41.75 L228.38 73.72 L248 73.72"/>
+<path class="va" d="M159.2 44.73 L159.2 42.25 L217.38 42.25 L217.38 74.58 L248 74.58"/>
+<path class="va" d="M162.87 44.73 L162.87 42.75 L228.88 42.75 L228.88 75.44 L248 75.44"/>
+<path class="va" d="M166.54 44.73 L166.54 43.25 L216.88 43.25 L216.88 76.31 L248 76.31"/>
+<path class="va" d="M170.21 44.73 L170.21 43.75 L229.38 43.75 L229.38 77.17 L248 77.17"/>
+<path class="zp" d="M173.89 44.73 L173.89 44.25 L216.38 44.25 L216.38 78.03 L248 78.03"/>
 <path class="pe" d="M146.32 177.12 L146.32 183.57 L222.38 183.57 L222.38 165.97 L231.43 165.97"/>
 <path class="pe" d="M231.43 173.19 L222.88 173.19 L222.88 187.07 L83.53 187.07 L83.53 192"/>
 <path class="ve" d="M163.67 113.6 L163.67 164.34 L35.9 164.34 L35.9 147.18"/>
@@ -529,11 +531,11 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <path class="ve" d="M171.95 102.01 L199.19 102.01 L199.19 78.13 L191.24 78.13"/>
 <path class="ve" d="M171.95 99.51 L198.69 99.51 L198.69 80.58 L191.24 80.58"/>
 <path class="va" d="M171.95 102.51 L197.69 102.51 L197.69 83.04 L191.24 83.04"/>
-<path class="zp" d="M171.95 99.01 L199.69 99.01 L199.69 70.34 L140.34 70.34 L140.34 61.83"/>
-<path class="zp" d="M171.95 103.01 L195.19 103.01 L195.19 69.84 L152.11 69.84 L152.11 61.83"/>
-<path class="zp" d="M171.95 98.51 L200.19 98.51 L200.19 68.34 L171.03 68.34 L171.03 61.83"/>
-<path class="lv" d="M171.95 103.51 L194.69 103.51 L194.69 64.84 L119.3 64.84 L119.3 61.83"/>
-<path class="zl" d="M171.95 98.01 L200.69 98.01 L200.69 71.34 L125.01 71.34 L125.01 61.83"/>
+<path class="zp" d="M171.95 99.01 L199.69 99.01 L199.69 70.34 L143.19 70.34 L143.19 61.83"/>
+<path class="zp" d="M171.95 103.01 L195.19 103.01 L195.19 69.84 L154.97 69.84 L154.97 61.83"/>
+<path class="zp" d="M171.95 98.51 L200.19 98.51 L200.19 68.34 L173.89 68.34 L173.89 61.83"/>
+<path class="lv" d="M171.95 103.51 L194.69 103.51 L194.69 64.84 L122.16 64.84 L122.16 61.83"/>
+<path class="zl" d="M171.95 98.01 L200.69 98.01 L200.69 71.34 L127.87 71.34 L127.87 61.83"/>
 <path class="pe" d="M171.95 97.01 L204.69 97.01 L204.69 156.34 L203.75 156.34 L203.75 184.07 L223.38 184.07 L223.38 169.58 L231.43 169.58"/>
 <path class="va" d="M171.95 101.01 L177.64 101.01 L177.64 110.98"/>
 <path class="zp" d="M171.95 100.01 L187.68 100.01 L187.68 110.98"/>
@@ -546,7 +548,7 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <path class="ve" d="M32.62 81.28 L32.62 68.84 L51.54 68.84 L51.54 61.83"/>
 <path class="ve" d="M34.12 81.28 L34.12 67.84 L54.39 67.84 L54.39 61.83"/>
 <path class="ve" d="M32.12 81.28 L32.12 69.34 L57.24 69.34 L57.24 61.83"/>
-<path class="sg" d="M34.62 81.28 L34.62 66.84 L73.8 66.84 L73.8 75.44"/>
+<path class="sg" d="M34.62 81.28 L34.62 67.34 L73.8 67.34 L73.8 75.44"/>
 <path class="zs" d="M31.62 81.28 L31.62 66.34 L92.33 66.34 L92.33 77.56"/>
 <path class="zs" d="M35.12 81.28 L35.12 71.34 L100.89 71.34 L100.89 77.56"/>
 <path class="va" d="M35.62 81.28 L35.62 37.75 L45.83 37.75 L45.83 44.73"/>
@@ -686,78 +688,78 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <text x="62.95" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">7</text>
 <text x="54.39" y="58.92" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">X2</text>
 <text x="54.39" y="48.66" font-size="0.95" stroke="#fff" stroke-width="0.43" paint-order="stroke" text-anchor="middle">E-stop</text>
-<text x="89.84" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">3</text>
-<text x="89.84" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
-<text x="92.69" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">14</text>
-<text x="92.69" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">2</text>
-<text x="95.55" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">40</text>
-<text x="95.55" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">3</text>
-<text x="98.4" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">23</text>
-<text x="98.4" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">4</text>
-<text x="101.26" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">A9</text>
-<text x="101.26" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">5</text>
-<text x="104.11" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">C</text>
-<text x="104.11" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">6</text>
+<text x="92.69" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">3</text>
+<text x="92.69" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
+<text x="95.55" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">14</text>
+<text x="95.55" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">2</text>
+<text x="98.4" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">40</text>
+<text x="98.4" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">3</text>
+<text x="101.26" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">23</text>
+<text x="101.26" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">4</text>
+<text x="104.11" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">A9</text>
+<text x="104.11" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">5</text>
 <text x="106.97" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">C</text>
-<text x="106.97" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">7</text>
+<text x="106.97" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">6</text>
 <text x="109.82" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">C</text>
-<text x="109.82" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">8</text>
+<text x="109.82" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">7</text>
 <text x="112.67" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">C</text>
-<text x="112.67" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">9</text>
+<text x="112.67" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">8</text>
 <text x="115.53" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">C</text>
-<text x="115.53" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">10</text>
-<text x="102.68" y="58.92" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">X4</text>
-<text x="102.68" y="48.66" font-size="0.95" stroke="#fff" stroke-width="0.43" paint-order="stroke" text-anchor="middle">endstops</text>
-<text x="119.3" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">V+</text>
-<text x="119.3" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
+<text x="115.53" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">9</text>
+<text x="118.38" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">C</text>
+<text x="118.38" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">10</text>
+<text x="105.54" y="58.92" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">X4</text>
+<text x="105.54" y="48.66" font-size="0.95" stroke="#fff" stroke-width="0.43" paint-order="stroke" text-anchor="middle">endstops</text>
 <text x="122.16" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">V+</text>
-<text x="122.16" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">2</text>
-<text x="125.01" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">0V</text>
-<text x="125.01" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">3</text>
+<text x="122.16" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
+<text x="125.01" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">V+</text>
+<text x="125.01" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">2</text>
 <text x="127.87" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">0V</text>
-<text x="127.87" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">4</text>
-<text x="130.72" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">P0</text>
-<text x="130.72" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">5</text>
-<text x="133.58" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">P1</text>
-<text x="133.58" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">6</text>
-<text x="126.44" y="58.92" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">X5</text>
-<text x="126.44" y="48.66" font-size="0.95" stroke="#fff" stroke-width="0.43" paint-order="stroke" text-anchor="middle">servos</text>
-<text x="137.76" y="53.28" font-size="1" text-anchor="middle" font-weight="bold" transform="rotate(-90 137.76 53.28)">UV+</text>
-<text x="137.4" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
-<text x="140.7" y="53.28" font-size="1" text-anchor="middle" font-weight="bold" transform="rotate(-90 140.7 53.28)">UV-</text>
-<text x="140.34" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">2</text>
-<text x="143.28" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">S5</text>
-<text x="143.28" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">3</text>
-<text x="146.59" y="53.28" font-size="1" text-anchor="middle" font-weight="bold" transform="rotate(-90 146.59 53.28)">S5c</text>
-<text x="146.23" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">4</text>
-<text x="149.17" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">V+</text>
-<text x="149.17" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">5</text>
-<text x="152.11" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">V-</text>
-<text x="152.11" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">6</text>
-<text x="144.75" y="58.92" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">X6</text>
-<text x="144.75" y="48.66" font-size="0.95" stroke="#fff" stroke-width="0.43" paint-order="stroke" text-anchor="middle">lid, valve</text>
-<text x="156.34" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">R</text>
-<text x="156.34" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
-<text x="160.01" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">A</text>
-<text x="160.01" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">2</text>
-<text x="163.69" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">G</text>
-<text x="163.69" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">3</text>
-<text x="167.36" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">Bz</text>
-<text x="167.36" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">4</text>
-<text x="171.03" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">C</text>
-<text x="171.03" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">5</text>
-<text x="163.69" y="58.92" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">X7</text>
-<text x="163.69" y="48.66" font-size="0.95" stroke="#fff" stroke-width="0.43" paint-order="stroke" text-anchor="middle">tower</text>
-<text x="175.22" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">-</text>
-<text x="175.22" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
+<text x="127.87" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">3</text>
+<text x="130.72" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">0V</text>
+<text x="130.72" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">4</text>
+<text x="133.58" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">P0</text>
+<text x="133.58" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">5</text>
+<text x="136.43" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">P1</text>
+<text x="136.43" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">6</text>
+<text x="129.29" y="58.92" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">X5</text>
+<text x="129.29" y="48.66" font-size="0.95" stroke="#fff" stroke-width="0.43" paint-order="stroke" text-anchor="middle">servos</text>
+<text x="140.61" y="53.28" font-size="1" text-anchor="middle" font-weight="bold" transform="rotate(-90 140.61 53.28)">UV+</text>
+<text x="140.25" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
+<text x="143.55" y="53.28" font-size="1" text-anchor="middle" font-weight="bold" transform="rotate(-90 143.55 53.28)">UV-</text>
+<text x="143.19" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">2</text>
+<text x="146.14" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">S5</text>
+<text x="146.14" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">3</text>
+<text x="149.44" y="53.28" font-size="1" text-anchor="middle" font-weight="bold" transform="rotate(-90 149.44 53.28)">S5c</text>
+<text x="149.08" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">4</text>
+<text x="152.02" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">V+</text>
+<text x="152.02" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">5</text>
+<text x="154.97" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">V-</text>
+<text x="154.97" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">6</text>
+<text x="147.61" y="58.92" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">X6</text>
+<text x="147.61" y="48.66" font-size="0.95" stroke="#fff" stroke-width="0.43" paint-order="stroke" text-anchor="middle">lid, valve</text>
+<text x="159.2" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">R</text>
+<text x="159.2" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
+<text x="162.87" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">A</text>
+<text x="162.87" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">2</text>
+<text x="166.54" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">G</text>
+<text x="166.54" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">3</text>
+<text x="170.21" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">Bz</text>
+<text x="170.21" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">4</text>
+<text x="173.89" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">C</text>
+<text x="173.89" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">5</text>
+<text x="166.54" y="58.92" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">X7</text>
+<text x="166.54" y="48.66" font-size="0.95" stroke="#fff" stroke-width="0.43" paint-order="stroke" text-anchor="middle">tower</text>
 <text x="178.07" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">-</text>
-<text x="178.07" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">2</text>
+<text x="178.07" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
 <text x="180.93" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">-</text>
-<text x="180.93" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">3</text>
+<text x="180.93" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">2</text>
 <text x="183.78" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">-</text>
-<text x="183.78" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">4</text>
-<text x="179.5" y="58.92" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">X8</text>
-<text x="179.5" y="48.66" font-size="0.95" stroke="#fff" stroke-width="0.43" paint-order="stroke" text-anchor="middle">spare</text>
+<text x="183.78" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">3</text>
+<text x="186.63" y="53.63" font-size="1" text-anchor="middle" font-weight="bold">-</text>
+<text x="186.63" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">4</text>
+<text x="182.35" y="58.92" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">X8</text>
+<text x="182.35" y="48.66" font-size="0.95" stroke="#fff" stroke-width="0.43" paint-order="stroke" text-anchor="middle">spare</text>
 <text x="66.11" y="53.6" font-size="0.9" text-anchor="middle" font-weight="bold">24</text>
 <text x="66.11" y="46.83" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
 <text x="67.72" y="53.6" font-size="0.9" text-anchor="middle" font-weight="bold">0V</text>
@@ -967,7 +969,7 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <text x="87.76" y="195.8" font-size="1.15" stroke="#fff" stroke-width="0.52" paint-order="stroke">X, Y1, Y2, Z, B, C; the gantry PE trunk</text>
 <text x="250" y="66.83" font-size="1.1" text-anchor="middle" font-weight="bold" transform="rotate(-90 250 66.83)">UB, upper back</text>
 <text x="251.5" y="66.83" font-size="1.1" text-anchor="middle" transform="rotate(-90 251.5 66.83)">X4 to X7: endstops, servos, lid</text>
-<text x="253" y="66.83" font-size="1.1" text-anchor="middle" transform="rotate(-90 253 66.83)">and valve, tower; sensor hub, camera</text>
+<text x="253" y="66.83" font-size="1.1" text-anchor="middle" transform="rotate(-90 253 66.83)">and valve, tower; camera</text>
 <text x="256" y="30" font-size="2" font-weight="bold">Legend</text>
 <text x="262" y="33.2" font-size="1.3">110 VAC</text>
 <text x="309" y="33.2" font-size="1.3">+24 V always on (FB1)</text>
