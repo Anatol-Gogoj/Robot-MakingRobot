@@ -1,0 +1,293 @@
+Enclosure skin (issue 343) from the enclosure interface v20261203-A: checks
+Result: 0 check(s) failed, 5 owed, 0 conflict(s), 0 warning(s)
+Frame: the interface's (X = machine X, Y from the front lower member's inner face toward the back, h above the bench). Parts: 17-10_Enclosure_skin_v01, IDs 17-11 to 17-29 (docs/layout/CAD_NAMING.md group 17)
+A failed check reads OWED when it rests on an ASSUMED, PHOTO or PROVISIONAL interface value, FAIL otherwise; the part design values below are firm
+
+Interface values read (tools/enclosure_interface.py; tags as there)
+  SkinT            3.175                        INTERFACE
+  GasketT          3.0                          ASSUMED
+  Member           20.0                         MEAS
+  RearSpacer       60.8                         DERIV
+  SideOut          106.2                        DERIV
+  SideSpacerBand   (0.0, 20.0)                  INTERFACE
+  ChaseCapT        3.175                        INTERFACE
+  RearBaffleH      (358.825, 362.0)             INTERFACE
+  PanelKerf        2.0                          INTERFACE
+  PanelMax         (457.2, 609.5999999999999)   DERIV
+  HeadSkinClear    10.0                         INTERFACE
+  FootH            0.0                          MEAS
+  StripLeftX       350.0                        ASSUMED
+  InnerDepth       458.7875                     PROVISIONAL
+  PanelZones       FL hand -210.97..253.50; FC fixed 253.50..590.00; FR hand 590.00..1003.14; RL0 fixed -210.97..50.00; RL fixed 50.00..588.00; RR hand 588.00..1003.14; L fixed -26.18..542.76; R hand -26.18..542.76
+
+Pending interface values (#344; TODO read from tools/enclosure_interface.py once #344 lands)
+  SideSealBand {'Y': (0.0, 458.78749999999997), ' enclosure lead for #344, 2026-12-05: the tent's side film runs down as a 30 mm skirt inside the L and R skins on a hook strip on their inner faces, Y 0..InnerDepth, h 390..420; no fasteners, spacers or labels there
+  TieStruts    [(-187.79999999999998, -101.6, -20 enclosure lead for #344, 2026-12-05: 2020 tie struts in the front and back member planes, h 0..20 and 330..350, between each outboard post and the gantry's corner post (the h 0..20 front-left one backs FL)
+
+Part design values (this generator)
+  HoleD        5.5                                M5 clearance hole, ISO 273 medium
+  SlotPlay     2.0                                hand panels' holes are slots, +-2 along the face, so the edge seals' squeeze is set by hand (frame and tape tolerance about +-1)
+  HoleEdge     10.0                               least distance from a fastener hole's centre to a panel edge: web 7.25 at M5, and an M5 button head (9.5) stays on the panel
+  Pitch        {'fixed': 150.0, 'hand': 250.0}    largest fastener pitch along a row or column: fixed panels squeeze the gasket evenly, hand panels keep their thumb screws few
+  SpacerD      10.0                               round aluminium spacer OD, tapped M5 at both ends
+  SealFree     4.8                                the foam edge seal's free thickness (3/16 in; part not chosen): squeezed to GasketT 3.0 in the seams, corners and the bench seal, and to ChaseCapT 3.175 at the cap's, baffle's and front caps' edges
+  DepthTol     0.05                               an overlap thinner than this in every direction is a touch, not a clash (float noise where the interface places two faces flush)
+  PostClear    0.5                                the front chase caps stop this short of the posts at their ends
+  StripMax     440.0                              longest cap or baffle piece, so it nests in a sheet's offcut (451 long between margins); longer sections are cut in equal pieces and butt-welded on their panel
+  NestGap      3.0                                gap between nested parts and to the sheet's edges (check_nest wants 2)
+  Bracket      {'Leg': 20.0, 'T': 3.0}            2020 corner bracket from the box's kit, taken as 20 legs and 3 thick (not measured): two carry each front chase cap, on VHB tape
+  SpacerRows   member band centres                spacers and front screws sit on the slot centreline of each member band; posts carry columns at the same pitch
+
+Panels
+  PASS  panel FL (Front, hand) -210.97..252.00 x h 3.00..420.00 lies inside its zone -210.97..253.50 x h 0..420
+  PASS  panel FL inside the interface's skin solid for its zone (0.000 mm3 outside)
+  PASS  panel FL 463.0 x 417.0 fits one 609.6 x 457.2 sheet with 3 margins and the 813 x 457 bed
+  info  panel FL: 9 fastener holes (slots +-2, knurled M5 thumb screws), 0 pass-through cut(s); syringe swap: the C carriage from the front
+  PASS  panel FC (Front, fixed) 255.00..588.50 x h 3.00..420.00 lies inside its zone 253.50..590.00 x h 0..420
+  PASS  panel FC inside the interface's skin solid for its zone (0.000 mm3 outside)
+  PASS  panel FC 333.5 x 417.0 fits one 609.6 x 457.2 sheet with 3 margins and the 813 x 457 bed
+  info  panel FC: 12 fastener holes (M5 button head screws), 0 pass-through cut(s); the storage strip's front, loaded from above; S-IN inside
+  PASS  panel FR (Front, hand) 591.50..1003.14 x h 3.00..420.00 lies inside its zone 590.00..1003.14 x h 0..420
+  PASS  panel FR inside the interface's skin solid for its zone (0.000 mm3 outside)
+  PASS  panel FR 411.6 x 417.0 fits one 609.6 x 457.2 sheet with 3 margins and the 813 x 457 bed
+  info  panel FR: 9 fastener holes (slots +-2, knurled M5 thumb screws), 2 pass-through cut(s); the box's lift-out (ADR-0015); carries UF and LF
+  PASS  panel RL0 (Rear, fixed) -210.97..48.50 x h 3.00..420.00 lies inside its zone -210.97..50.00 x h 0..420
+  PASS  panel RL0 inside the interface's skin solid for its zone (0.000 mm3 outside)
+  PASS  panel RL0 259.5 x 417.0 fits one 609.6 x 457.2 sheet with 3 margins and the 813 x 457 bed
+  info  panel RL0: 9 fastener holes (M5 button head screws), 0 pass-through cut(s); behind the left chase and the spin coater
+  PASS  panel RL (Rear, fixed) 51.50..586.50 x h 3.00..420.00 lies inside its zone 50.00..588.00 x h 0..420
+  PASS  panel RL inside the interface's skin solid for its zone (0.000 mm3 outside)
+  PASS  panel RL 535.0 x 417.0 fits one 609.6 x 457.2 sheet with 3 margins and the 813 x 457 bed
+  info  panel RL: 14 fastener holes (M5 button head screws), 2 pass-through cut(s) and the HEPA inlet; carries the HEPA inlet, P-SENS, P-DP-PLEN and S-OUT
+  PASS  panel RR (Rear, hand) 589.50..1003.14 x h 3.00..420.00 lies inside its zone 588.00..1003.14 x h 0..420
+  PASS  panel RR inside the interface's skin solid for its zone (0.000 mm3 outside)
+  PASS  panel RR 413.6 x 417.0 fits one 609.6 x 457.2 sheet with 3 margins and the 813 x 457 bed
+  info  panel RR: 8 fastener holes (slots +-2, knurled M5 thumb screws), 1 pass-through cut(s); the chase behind the box: UB's and LB's inline pairs and two of the box's four bracket screws; carries the mains collar and P-DP-IN inside; off for a lift-out (control box lead, 2026-12-02)
+  PASS  panel L (Left, fixed) -20.00..536.59 x h 3.00..420.00 lies inside its zone -26.18..542.76 x h 0..420
+  PASS  panel L inside the interface's skin solid for its zone (0.000 mm3 outside)
+  PASS  panel L 556.6 x 417.0 fits one 609.6 x 457.2 sheet with 3 margins and the 813 x 457 bed
+  info  panel L: 12 fastener holes (M5 button head screws), 3 pass-through cut(s); carries P-AR, P-VALVE and P-EXT
+  PASS  panel R (Right, hand) -20.00..536.59 x h 3.00..420.00 lies inside its zone -26.18..542.76 x h 0..420
+  PASS  panel R inside the interface's skin solid for its zone (0.000 mm3 outside)
+  PASS  panel R 556.6 x 417.0 fits one 609.6 x 457.2 sheet with 3 margins and the 813 x 457 bed
+  info  panel R: 9 fastener holes (slots +-2, knurled M5 thumb screws), 1 pass-through cut(s); the chase beside the box: UR's six GX16 motor pairs and the gantry PE trunk (h about 184), out of reach through P-PSU; carries the PSU vent collar; off for a lift-out (control box lead, 2026-12-02)
+  PASS  pass-through P-MAINS (rear) is cut in exactly one panel (RR)
+  PASS  pass-through P-MAINS stands 18.6 from panel RR's edges (>= 10, the interface's section 8 rule)
+  PASS  pass-through P-PSU (right) is cut in exactly one panel (R)
+  PASS  pass-through P-PSU stands 18.6 from panel R's edges (>= 10, the interface's section 8 rule)
+  PASS  pass-through P-UF (front) is cut in exactly one panel (FR)
+  PASS  pass-through P-UF stands 110.2 from panel FR's edges (>= 10, the interface's section 8 rule)
+  PASS  pass-through P-LF (front) is cut in exactly one panel (FR)
+  PASS  pass-through P-LF stands 26.6 from panel FR's edges (>= 10, the interface's section 8 rule)
+  PASS  pass-through P-AR (left) is cut in exactly one panel (L)
+  PASS  pass-through P-AR stands 112.0 from panel L's edges (>= 10, the interface's section 8 rule)
+  PASS  pass-through P-VALVE (left) is cut in exactly one panel (L)
+  PASS  pass-through P-VALVE stands 109.0 from panel L's edges (>= 10, the interface's section 8 rule)
+  PASS  pass-through P-SENS (rear) is cut in exactly one panel (RL)
+  PASS  pass-through P-SENS stands 61.5 from panel RL's edges (>= 10, the interface's section 8 rule)
+  PASS  pass-through P-DP-PLEN (rear) is cut in exactly one panel (RL)
+  PASS  pass-through P-DP-PLEN stands 151.5 from panel RL's edges (>= 10, the interface's section 8 rule)
+  PASS  pass-through P-EXT (left) is cut in exactly one panel (L)
+  PASS  pass-through P-EXT stands 172.0 from panel L's edges (>= 10, the interface's section 8 rule)
+  PASS  the HEPA inlet (X 100..400) is cut in exactly one rear panel (RL)
+  info  no spacer at RL X 319.0, h 352: it would stand 8.9 from a lid's swept slab (< 10, HeadSkinClear)
+
+Fasteners on the slot centrelines
+  PASS  every fastener hole lies on a member's or post's slot centreline (all)
+  PASS  each panel screw without a spacer lands on its member or post (all 44)
+  PASS  each rear spacer's stud reaches a back member or a post (through its corner baffle's hole where one lies between) (all 33)
+  PASS  each side spacer's stud reaches a lower side member (all 7)
+  PASS  panel RL0, row h 10: largest gap between fasteners 130.1 (<= Pitch 150)
+  PASS  panel RL0, row h 352: largest gap between fasteners 130.1 (<= Pitch 150)
+  PASS  panel RL0, row h 410: largest gap between fasteners 130.1 (<= Pitch 150)
+  PASS  panel RL, row h 10: largest gap between fasteners 128.8 (<= Pitch 150)
+  OWED  panel RL, row h 352: largest gap between fasteners 257.5 (<= Pitch 150); spacers left out near the as-built lid's swept slab
+        rests on LidModel (ASSUMED), LidOverSwingDeg (ASSUMED), LidPivot (PROVISIONAL), LidStowed (PROVISIONAL), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED)
+  PASS  panel RL, row h 410: largest gap between fasteners 128.8 (<= Pitch 150)
+  PASS  panel RR, row h 10: largest gap between fasteners 142.1 (<= Pitch 250)
+  PASS  panel RR, row h 410: largest gap between fasteners 142.1 (<= Pitch 250)
+  PASS  the rear spacers stand on the back members' band centres (h 10, 352, 410)
+  PASS  the side spacers stand on the lower side members only, inside SideSpacerBand h 0..20 (the Y end plates and steppers sweep through the side chases above)
+  PASS  spacer lengths 57.625, 60.800, 106.200: RearSpacer 60.800, RearSpacer - ChaseCapT 57.625 over a corner baffle, SideOut 106.200
+  PASS  the side seal band (Y 0.0..458.8, h 390..420, 10 deep on the L and R skins' inner faces, #344's hook strip) holds no fastener, spacer or other skin part (none)
+
+Laser files (read back with tools/check_dxf.py and tools/check_nest.py)
+  PASS  check_dxf: 17-11_Panel_FL_acrylic_0.125in_v01_1pcs_laser.dxf: outline 463.0 x 417.0, 0 holes, 9 slots, PASS
+  PASS  check_dxf: 17-12_Panel_FC_acrylic_0.125in_v01_1pcs_laser.dxf: outline 333.5 x 417.0, 12 holes, 0 slots, PASS
+  PASS  check_dxf: 17-13_Panel_FR_acrylic_0.125in_v01_1pcs_laser.dxf: outline 411.6 x 417.0, 2 holes, 9 slots, PASS
+  PASS  check_dxf: 17-14_Panel_RL0_acrylic_0.125in_v01_1pcs_laser.dxf: outline 259.5 x 417.0, 9 holes, 0 slots, PASS
+  PASS  check_dxf: 17-15_Panel_RL_acrylic_0.125in_v01_1pcs_laser.dxf: outline 535.0 x 417.0, 16 holes, 1 slots, PASS
+  PASS  check_dxf: 17-16_Panel_RR_acrylic_0.125in_v01_1pcs_laser.dxf: outline 413.6 x 417.0, 0 holes, 9 slots, PASS
+  PASS  check_dxf: 17-17_Panel_L_acrylic_0.125in_v01_1pcs_laser.dxf: outline 556.6 x 417.0, 15 holes, 0 slots, PASS
+  PASS  check_dxf: 17-18_Panel_R_acrylic_0.125in_v01_1pcs_laser.dxf: outline 556.6 x 417.0, 0 holes, 10 slots, PASS
+  PASS  check_dxf: 17-19_Corner_baffle_acrylic_0.125in_v01_2pcs_laser.dxf: outline 126.2 x 413.8, 6 holes, 0 slots, PASS
+  PASS  check_dxf: 17-20_Front_chase_cap_acrylic_0.125in_v01_2pcs_laser.dxf: outline 85.2 x 20.0, 0 holes, 0 slots, PASS
+  PASS  check_dxf: 17-21_Rear_cap_RL0_acrylic_0.125in_v01_1pcs_laser.dxf: outline 256.3 x 57.6, 0 holes, 0 slots, PASS
+  PASS  check_dxf: 17-22_Rear_cap_RL_acrylic_0.125in_v01_2pcs_laser.dxf: outline 267.5 x 57.6, 0 holes, 0 slots, PASS
+  PASS  check_dxf: 17-23_Rear_cap_RR_acrylic_0.125in_v01_1pcs_laser.dxf: outline 410.5 x 57.6, 0 holes, 0 slots, PASS
+  PASS  check_dxf: 17-24_Rear_baffle_RL0_acrylic_0.125in_v01_1pcs_laser.dxf: outline 256.3 x 57.6, 0 holes, 0 slots, PASS
+  PASS  check_dxf: 17-25_Rear_baffle_RL_acrylic_0.125in_v01_2pcs_laser.dxf: outline 267.5 x 57.6, 0 holes, 0 slots, PASS
+  PASS  check_dxf: 17-26_Rear_baffle_RR_acrylic_0.125in_v01_1pcs_laser.dxf: outline 410.5 x 57.6, 0 holes, 0 slots, PASS
+  PASS  17-11_Panel_FL_acrylic_0.125in_v01_1pcs_laser.dxf read back: every pass-through (none) at the interface's position and size, and every fastener hole where the layout puts it
+  PASS  17-12_Panel_FC_acrylic_0.125in_v01_1pcs_laser.dxf read back: every pass-through (none) at the interface's position and size, and every fastener hole where the layout puts it
+  PASS  17-13_Panel_FR_acrylic_0.125in_v01_1pcs_laser.dxf read back: every pass-through (P-UF, P-LF) at the interface's position and size, and every fastener hole where the layout puts it
+  PASS  17-14_Panel_RL0_acrylic_0.125in_v01_1pcs_laser.dxf read back: every pass-through (none) at the interface's position and size, and every fastener hole where the layout puts it
+  PASS  17-15_Panel_RL_acrylic_0.125in_v01_1pcs_laser.dxf read back: every pass-through (P-SENS, P-DP-PLEN, HEPA inlet 300 x 240) at the interface's position and size, and every fastener hole where the layout puts it
+  PASS  17-16_Panel_RR_acrylic_0.125in_v01_1pcs_laser.dxf read back: every pass-through (P-MAINS) at the interface's position and size, and every fastener hole where the layout puts it
+  PASS  17-17_Panel_L_acrylic_0.125in_v01_1pcs_laser.dxf read back: every pass-through (P-AR, P-VALVE, P-EXT) at the interface's position and size, and every fastener hole where the layout puts it
+  PASS  17-18_Panel_R_acrylic_0.125in_v01_1pcs_laser.dxf read back: every pass-through (P-PSU) at the interface's position and size, and every fastener hole where the layout puts it
+  PASS  17-11_Panel_FL_acrylic_0.125in_v01_1pcs_laser.dxf: cut layer only, no text or engraving (the outer faces stay label-free)
+  PASS  17-12_Panel_FC_acrylic_0.125in_v01_1pcs_laser.dxf: cut layer only, no text or engraving (the outer faces stay label-free)
+  PASS  17-13_Panel_FR_acrylic_0.125in_v01_1pcs_laser.dxf: cut layer only, no text or engraving (the outer faces stay label-free)
+  PASS  17-14_Panel_RL0_acrylic_0.125in_v01_1pcs_laser.dxf: cut layer only, no text or engraving (the outer faces stay label-free)
+  PASS  17-15_Panel_RL_acrylic_0.125in_v01_1pcs_laser.dxf: cut layer only, no text or engraving (the outer faces stay label-free)
+  PASS  17-16_Panel_RR_acrylic_0.125in_v01_1pcs_laser.dxf: cut layer only, no text or engraving (the outer faces stay label-free)
+  PASS  17-17_Panel_L_acrylic_0.125in_v01_1pcs_laser.dxf: cut layer only, no text or engraving (the outer faces stay label-free)
+  PASS  17-18_Panel_R_acrylic_0.125in_v01_1pcs_laser.dxf: cut layer only, no text or engraving (the outer faces stay label-free)
+  PASS  17-19_Corner_baffle_acrylic_0.125in_v01_2pcs_laser.dxf: cut layer only, no text or engraving (the outer faces stay label-free)
+  PASS  17-20_Front_chase_cap_acrylic_0.125in_v01_2pcs_laser.dxf: cut layer only, no text or engraving (the outer faces stay label-free)
+  PASS  17-21_Rear_cap_RL0_acrylic_0.125in_v01_1pcs_laser.dxf: cut layer only, no text or engraving (the outer faces stay label-free)
+  PASS  17-22_Rear_cap_RL_acrylic_0.125in_v01_2pcs_laser.dxf: cut layer only, no text or engraving (the outer faces stay label-free)
+  PASS  17-23_Rear_cap_RR_acrylic_0.125in_v01_1pcs_laser.dxf: cut layer only, no text or engraving (the outer faces stay label-free)
+  PASS  17-24_Rear_baffle_RL0_acrylic_0.125in_v01_1pcs_laser.dxf: cut layer only, no text or engraving (the outer faces stay label-free)
+  PASS  17-25_Rear_baffle_RL_acrylic_0.125in_v01_2pcs_laser.dxf: cut layer only, no text or engraving (the outer faces stay label-free)
+  PASS  17-26_Rear_baffle_RR_acrylic_0.125in_v01_1pcs_laser.dxf: cut layer only, no text or engraving (the outer faces stay label-free)
+  PASS  every cap, baffle and corner piece nests in the panels' offcuts (all placed)
+  PASS  check_nest: 17-10_Enclosure_skin_v01_nest_sheet1.dxf: 4 parts, 0 rings, 15 cuts, extent 595.2 x 443.0, least web 4.07 mm: PASS
+  info    sheet 1: 17-11_Panel_FL, 17-19_Corner_baffle, 17-20_Front_chase_cap, 17-20_Front_chase_cap
+  PASS  check_nest: 17-10_Enclosure_skin_v01_nest_sheet2.dxf: 4 parts, 0 rings, 18 cuts, extent 587.0 x 420.0, least web 4.07 mm: PASS
+  info    sheet 2: 17-12_Panel_FC, 17-19_Corner_baffle, 17-23_Rear_cap_RR (turned), 17-26_Rear_baffle_RR (turned)
+  PASS  check_nest: 17-10_Enclosure_skin_v01_nest_sheet3.dxf: 4 parts, 0 rings, 11 cuts, extent 596.5 x 420.0, least web 4.25 mm: PASS
+  info    sheet 3: 17-13_Panel_FR, 17-22_Rear_cap_RL (turned), 17-22_Rear_cap_RL (turned), 17-25_Rear_baffle_RL (turned)
+  PASS  check_nest: 17-10_Enclosure_skin_v01_nest_sheet4.dxf: 4 parts, 0 rings, 9 cuts, extent 533.0 x 420.0, least web 4.25 mm: PASS
+  info    sheet 4: 17-14_Panel_RL0, 17-25_Rear_baffle_RL, 17-21_Rear_cap_RL0, 17-24_Rear_baffle_RL0
+  PASS  check_nest: 17-10_Enclosure_skin_v01_nest_sheet5.dxf: 1 parts, 0 rings, 17 cuts, extent 538.0 x 420.0, least web 4.25 mm: PASS
+  info    sheet 5: 17-15_Panel_RL
+  PASS  check_nest: 17-10_Enclosure_skin_v01_nest_sheet6.dxf: 1 parts, 0 rings, 9 cuts, extent 416.6 x 420.0, least web 4.25 mm: PASS
+  info    sheet 6: 17-16_Panel_RR
+  PASS  check_nest: 17-10_Enclosure_skin_v01_nest_sheet7.dxf: 1 parts, 0 rings, 15 cuts, extent 559.6 x 420.0, least web 4.25 mm: PASS
+  info    sheet 7: 17-17_Panel_L
+  PASS  check_nest: 17-10_Enclosure_skin_v01_nest_sheet8.dxf: 1 parts, 0 rings, 10 cuts, extent 559.6 x 420.0, least web 4.25 mm: PASS
+  info    sheet 8: 17-18_Panel_R
+
+Parts against each other, the frame and the interface
+  PASS  no two skin parts share volume (101 parts; none)
+  OWED  no skin part enters a gantry member, an outboard corner post, a tie strut or a collar (17-19_Corner_baffle_Right/Collar_P-MAINS 762.3)
+        rests on StripLeftX (ASSUMED)
+  PASS  every part between the bench (h 0) and the top members' top (h 420) (all)
+  PASS  every part inside the skin's footprint X -210.97..1003.14, Y -26.18..542.76 (all)
+  PASS  the cap pieces lie inside the interface's ChaseCap_Rear (0.000 mm3 outside)
+  PASS  the baffle pieces lie inside the interface's ChaseBaffle_Rear (0.000 mm3 outside)
+  PASS  the frontcap pieces lie inside the interface's ChaseCap_FrontLeft and ChaseCap_FrontRight (0.000 mm3 outside)
+  PASS  the corner baffles lie inside the interface's ChaseBaffle_CornerLeft and Right but for their lap of one member width (20) over the frame's back corner posts' rear faces (52103 mm3 there, 0.000 mm3 elsewhere)
+  info  deviation from the interface's solids, for the enclosure lead: the corner baffles run 20 further inward, over the frame's back corner posts' rear faces (X -101.6..-81.6 and 873.8..893.8), so the spacer studs clamp them there and the joint laps instead of butting a post's edge; the space is the rear chase's own, inside Spacers_Rear_zone
+
+Skin parts against the keep-ins (the interface's solids)
+  PASS  Head_mast meets no skin part (none)
+  PASS  Head_sensor meets no skin part (none)
+  PASS  Head_body meets no skin part (none)
+  PASS  Head_legs meets no skin part (none)
+  PASS  Head_balls meets no skin part (none)
+  PASS  Head_pad meets no skin part (none)
+  PASS  Head_chuck meets no skin part (none)
+  PASS  Head_bowl meets no skin part (none)
+  PASS  Head_syringe meets no skin part (none)
+  PASS  Head_bpost meets no skin part (none)
+  PASS  Head_bcolumn meets no skin part (none)
+  OWED  Head_bchain meets no skin part (17-11_Panel_FL (20390 mm3), Seal_Face_front_middle (2280 mm3), Seal_Face_front_top (2280 mm3))
+        rests on Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), Head.SyringeTopB0 (PHOTO), Head.ShelfU (PHOTO)
+  PASS  Storage_MotorCableRoute meets no skin part (none)
+  PASS  Storage_StowPoint meets no skin part (none)
+  PASS  Storage_MotorConnectorPark meets no skin part (none)
+  PASS  Storage_SensorCableRoute meets no skin part (none)
+  PASS  Storage_LibraryTower meets no skin part (none)
+  PASS  Storage_LibraryPadRise meets no skin part (none)
+  PASS  Storage_CartridgeTower meets no skin part (none)
+  PASS  Storage_PrepTowers meets no skin part (none)
+  PASS  Payload_A meets no skin part (none)
+  PASS  Payload_B meets no skin part (none)
+  PASS  Payload_C meets no skin part (none)
+  PASS  Payload_D meets no skin part (none)
+  PASS  Payload_T1 meets no skin part (none)
+  PASS  Payload_T2 meets no skin part (none)
+  PASS  SpinLid_swing meets no skin part (none)
+  PASS  SpinLid_asbuilt meets no skin part (none)
+  OWED  ControlBox meets no skin part (17-29_Spacer_Right_36 (5813 mm3), 17-29_Spacer_Right_37 (5813 mm3), 17-29_Spacer_Right_38 (5813 mm3))
+        rests on StripLeftX (ASSUMED)
+  PASS  YStepper_Left meets no skin part (none)
+  PASS  YStepper_Right meets no skin part (none)
+  PASS  the design C2 lid's swept slab stands 13.9 or more from every skin part (nearest 17-17_Panel_L; >= 10, HeadSkinClear)
+  PASS  the as-built lid's swept slab stands 10.0 or more from every skin part (nearest 17-15_Panel_RL; >= 10, HeadSkinClear)
+  PASS  Gripper-B's swept mast tier stands 63.7 or more from every skin part (nearest Seal_Face_front_middle; >= 10)
+  PASS  Gripper-B's swept sensor tier stands 26.0 or more from every skin part (nearest Seal_Face_front_middle; >= 10)
+  PASS  Gripper-B's swept body tier stands 26.0 or more from every skin part (nearest Seal_Face_front_middle; >= 10)
+  PASS  Gripper-B's swept legs tier stands 39.5 or more from every skin part (nearest Seal_Face_front_middle; >= 10)
+  PASS  Gripper-B's swept balls tier stands 53.2 or more from every skin part (nearest Seal_Face_front_middle; >= 10)
+  PASS  Gripper-B's swept pad tier stands 73.7 or more from every skin part (nearest Seal_Face_front_middle; >= 10)
+
+Access
+  PASS  hand panel FL holds with knurled M5 thumb screws only, no tools (9)
+  PASS  hand panel FL comes off straight forward (-Y) with its parts (Seal_Bench_FL) and meets nothing on the way (none)
+  PASS  hand panel FR holds with knurled M5 thumb screws only, no tools (9)
+  PASS  hand panel FR comes off straight forward (-Y) with its parts (Seal_Bench_FR) and meets nothing on the way (none)
+  PASS  hand panel RR holds with knurled M5 thumb screws only, no tools (8)
+  PASS  hand panel RR comes off straight back (+Y) with its parts (Seal_Bench_RR, 17-23_Rear_cap_RR_1, 17-26_Rear_baffle_RR_1, Seal_CapFront_RR, Seal_BaffleFront_RR) and meets nothing on the way (none)
+  PASS  hand panel R holds with knurled M5 thumb screws only, no tools (9)
+  PASS  hand panel R comes off straight out (+X) with its parts (Seal_Bench_R, Seal_Corner_R_front, Seal_Corner_R_rear) and meets nothing on the way (none)
+  OWED  box lift-out (docs/enclosure/INTERFACE.md section 13): with FR, RR and R off, the box's sweep (X 608.5..967.8, Y -76.2..463.4, h 33.0..335.0) meets no skin part left in place (Seal_Face_post_frame_right (18123 mm3))
+        rests on StripLeftX (ASSUMED)
+  info  lift-out order with the skin in place: unplug the mains cord; free the door cable at the operator panel (S1, H1); take the two prep towers out upward through F-STO and unplug the UL and ULM beam plugs into the strip; take off RR (with its cap and baffle sections) and R; unplug the UB, LB and UR inline pairs and the gantry PE trunk, take out the two back bracket screws; take off P-PSU, P-MAINS and FR; unplug UF's and LF's inline connectors outside FR and the Mega USB at its far end; take out the two front bracket screws; lift 33 to 47.4 and slide forward under the front middle member. FR, RR and R hold with thumb screws only, and their removal paths are checked above
+  PASS  with FL off the syringe swap opening runs to X 253.5 (FrontSyringeX1): no batten or mullion behind the FL|FC seam, only its edge seal, kept on FC
+
+Seals and welds
+  info  gasket tape on the front members' and posts' outer faces: 4.55 m of 20 wide strip (GasketT 3.0 compressed)
+  info  edge seals (the same tape, cut to the 3.2 edge, or a 3 mm closed-cell cord): 9.71 m, of which 3.36 m in the vertical seams and corners and 3.78 m under the bottom edges (the bench seal)
+  info  the interface budgets 5.0 cm2 for the panel seams (ASSUMED): over the 3.36 m of seams and corners that is a mean open gap of 0.149 mm; the bench seal's 17.8 cm2 is 0.50 mm over the 3.57 m perimeter
+  info  solvent welds: 2.40 m of cap and baffle edge to the rear panels' inner faces, and 2 butt joint(s) between pieces of one section
+  PASS  every cap and baffle section is welded to one rear panel and stays with it (RR's leave with RR)
+  info  the corner baffles and the front chase caps are internal dividers or the film's ledge: their joints are contact or edge-sealed, and leakage there only short-circuits a little of the HEPA air
+
+Bill of materials (1/8 in clear cast acrylic: the interface's SkinT, McMaster 8560K259)
+  8 sheets 24 x 24 in, each trimmed to 24 x 18 in for the bed; the 24 x 6 in trims are spare
+  17-11_Panel_FL_acrylic_0.125in_v01_1pcs_laser.dxf  1 pc   463.0 x 417.0
+  17-12_Panel_FC_acrylic_0.125in_v01_1pcs_laser.dxf  1 pc   333.5 x 417.0
+  17-13_Panel_FR_acrylic_0.125in_v01_1pcs_laser.dxf  1 pc   411.6 x 417.0
+  17-14_Panel_RL0_acrylic_0.125in_v01_1pcs_laser.dxf  1 pc   259.5 x 417.0
+  17-15_Panel_RL_acrylic_0.125in_v01_1pcs_laser.dxf  1 pc   535.0 x 417.0
+  17-16_Panel_RR_acrylic_0.125in_v01_1pcs_laser.dxf  1 pc   413.6 x 417.0
+  17-17_Panel_L_acrylic_0.125in_v01_1pcs_laser.dxf  1 pc   556.6 x 417.0
+  17-18_Panel_R_acrylic_0.125in_v01_1pcs_laser.dxf  1 pc   556.6 x 417.0
+  17-19_Corner_baffle_acrylic_0.125in_v01_2pcs_laser.dxf  2 pc   126.2 x 413.8
+  17-20_Front_chase_cap_acrylic_0.125in_v01_2pcs_laser.dxf  2 pc   85.2 x 20.0
+  17-21_Rear_cap_RL0_acrylic_0.125in_v01_1pcs_laser.dxf  1 pc   256.3 x 57.6
+  17-22_Rear_cap_RL_acrylic_0.125in_v01_2pcs_laser.dxf  2 pc   267.5 x 57.6
+  17-23_Rear_cap_RR_acrylic_0.125in_v01_1pcs_laser.dxf  1 pc   410.5 x 57.6
+  17-24_Rear_baffle_RL0_acrylic_0.125in_v01_1pcs_laser.dxf  1 pc   256.3 x 57.6
+  17-25_Rear_baffle_RL_acrylic_0.125in_v01_2pcs_laser.dxf  2 pc   267.5 x 57.6
+  17-26_Rear_baffle_RR_acrylic_0.125in_v01_1pcs_laser.dxf  1 pc   410.5 x 57.6
+  17-27_Spacer_rear_60.8mm_v01_21pcs_stock  10 OD aluminium round bar, cut to 60.800, tapped M5 both ends
+  17-28_Spacer_rear_corner_57.6mm_v01_12pcs_stock  10 OD aluminium round bar, cut to 57.625, tapped M5 both ends
+  17-29_Spacer_side_106.2mm_v01_7pcs_stock  10 OD aluminium round bar, cut to 106.200, tapped M5 both ends
+  roll-in M5 T-nuts for 2020 (6 mm slot): 88 (44 panel screws into members and posts, 40 spacers, 4 brackets)
+  M5 set screws as spacer studs, threadlocker on the spacer end so a spacer stays when its thumb screw comes out: 28 x 12, and 12 x 16 through a corner baffle
+  M5 button head screws (ISO 7380), with M5 washers: 12 x 12 over the front gasket, 35 x 10 on posts and spacers; M5 x 10 for the 4 brackets
+  knurled M5 thumb screws, with M5 washers: 18 x 12 (FL, FR, over the gasket), 17 x 10 (RR, R)
+  2020 corner brackets (the box's kit): 4, under the front chase caps; VHB tape pads, 20 x 20, 4 (the caps on the brackets: no screw heads on the film's ledge)
+  closed-cell foam gasket tape, about 4.8 free and 3.0 compressed: 4.5 m of 20 wide on the front faces, 9.7 m of edge seal
+  acrylic solvent cement: for 2.40 m of welds
+  totals: 47 button head and 35 thumb screw positions, 40 spacers
+
+Owed checks by the soft value they rest on
+    3  StripLeftX (ASSUMED)
+    2  Head.ChuckX (ASSUMED)
+    2  Head.ChuckY (ASSUMED)
+    1  LidModel (ASSUMED)
+    1  LidOverSwingDeg (ASSUMED)
+    1  LidPivot (PROVISIONAL)
+    1  LidStowed (PROVISIONAL)
+    1  Head.SyringeTopB0 (PHOTO)
+    1  Head.ShelfU (PHOTO)
+
+Not for cutting until the interface's owed measurements 1 to 3 are in (docs/enclosure/INTERFACE.md section 14): the storage strip's machine X (it moves FR, RR and the box's edges), draw_wiring's feet, and the Y steppers
+
+0 check(s) failed, 5 owed, 0 conflict(s), 0 warning(s)
