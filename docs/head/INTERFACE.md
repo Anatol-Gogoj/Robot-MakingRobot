@@ -296,7 +296,7 @@ Both UIs match `/Move refused: keep-out/` in `homedTrackRx()` (`keepoutRefusedRx
 
 **What the gate does not cover:**
 - **`G2`/`G3`: closed.** `ARC_SUPPORT` is off (owner, 2026-12-02, #285): no sender exists (a grep of both UIs, `pi-panel/`, every `.gcode` file and the tests finds no G2 or G3), and an arc would bypass a gate in `G0_G1.cpp`. G2 and G3 now answer `echo:Unknown command`, and that line is no `Error:`: neither UI's Program Runner or sequencer, nor the bridge's status tower, halts on it, so a program with an arc would skip it and carry on. `keepout.cpp` refuses to build with `ARC_SUPPORT` on. `BEZIER_CURVE_SUPPORT` (G5) was already off.
-- **`G28` travel.** The homing moves are not gated. The bare `G28` order is decided (owner, 2026-11-28, #284): today's order with C dropped, lid, Z, Y, B, gripper, X, A; C homes only on a `G28` that names it. The proposed B, Z, Y, X, A was not adopted. The risk stays: Y travels with B wherever it was, so a lowered syringe block can be in the head's path, and raising Z first can drive a head that sits under the block up into it.
+- **`G28` travel.** The homing moves are not gated. The bare `G28` order is decided (owner, 2026-11-28, #284): today's order with C dropped, lid, Z, Y, B, gripper, X, A; C homes only on a `G28` that names it. Since #364 (owner, 2026-12-04) Z homes before the lid opens: Z, lid, Y, B, gripper, X, A. The proposed B, Z, Y, X, A was not adopted. The risk stays: Y travels with B wherever it was, so a lowered syringe block can be in the head's path, and raising Z first can drive a head that sits under the block up into it.
 - **Servo moves** (`M280`: gripper P0, lid P1, tip cap P2). The lid's sweep is not an obstacle yet (section 6).
 - **The spin coater** (`M750` to `M752` rotate the chuck).
 - **The stacks** (section 6), and anything not in the zone table.
@@ -312,7 +312,7 @@ Both UIs match `/Move refused: keep-out/` in `homedTrackRx()` (`keepoutRefusedRx
 
 ## 9. C homing rule
 
-- A bare `G28` no longer homes C (owner decision, #284). Its order is decided: lid, Z, Y, B, gripper, X, A (section 8).
+- A bare `G28` no longer homes C (owner decision, #284). Its order is decided: Z, lid, Y, B, gripper, X, A since #364 (section 8).
 - C homes only when the command names it: `G28 C`, during a syringe swap. A `G28` that names all six axes also homes it.
 - **Homed flags:**
   - The firmware already keeps a homed and trusted flag per axis.
