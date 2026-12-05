@@ -1,0 +1,342 @@
+Machine assembly (issue 352) v20261203-A: checks
+Frame: X = machine X, Y from the front lower member's inner face toward the back (machine Y = 293.6875 - Y, YZeroAtBack measured), h above the table = the bench top (no feet, #350)
+Tags: MEAS measured, CAD from another generator, INTERFACE chosen by an interface, DERIV derived, PROVISIONAL agreed with a lead, PHOTO photo estimate, ASSUMED not measured. A clash rests on the values that place one part and not the other; it reads OWED when one of those is PROVISIONAL, PHOTO or ASSUMED, FAIL otherwise. DIFF: two sources disagree. RULE: a clash an operating rule avoids
+
+Sources
+  repo HEAD 5a99d70 2026-12-05 Merge origin/main into the machine assembly branch (#352)
+  working tree: clean
+  tools/enclosure_interface.py                                           last commit 9276e80 2026-12-04
+  tools/build_enclosure_interface.py                                     last commit 9276e80 2026-12-04
+  tools/stowage_interface.py                                             last commit 2d811fc 2026-12-02
+  tools/build_head_interface.py                                          last commit 35bf3a4 2026-12-05
+  tools/build_mask_stowage.py                                            last commit 2fc8354 2026-11-29
+  tools/build_lid_diffuser.py                                            last commit ec72588 2026-12-05
+  tools/draw_wiring.py                                                   last commit 638001e 2026-12-04
+  tools/build_machine_assembly.py                                        last commit 5a99d70 2026-12-05
+  CAD/10_dispense/10-10_Tip_cap_v03_assembly.step                        last commit dc01e01 2026-11-29
+  CAD/11_spin_coater/11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP   last commit bbea2a0 2026-11-29
+  CAD/11_spin_coater/11-10_Lid_diffuser_v02_assembly.step                last commit 693f73b 2026-11-29
+  CAD/15_storage_towers/15-10_Belt_elevator_v04_assembly.step            last commit 1253625 2026-11-29
+  CAD/13_control_box/13-00_Control_box_blocks_v01.step                   last commit 61f3f50 2026-12-05
+  CAD/13_control_box/13-10_Operator_panel_v01.step                       last commit a1b358d 2026-12-03
+  interface versions: enclosure v20261203-A, storage v20261128-C, belt elevator generator v20261128-E
+  pending upstream, picked up on a rerun with no edit here: #349 (head readings: syringe tower X and top), #281 (storage revision D, cartridge bore), #350 (no feet in tools/draw_wiring.py)
+
+Subsystems and their colors (Paul Tol bright); the provenance view colors each solid by its shape's source: MEAS #228833, CAD #4477AA, INTERFACE #66CCEE, DERIV #66CCEE, PROVISIONAL #AA3377, PHOTO #CCBB44, ASSUMED #EE6677
+  Frame       #BBBBBB  16 solids  gantry frame
+              shapes: MEAS 16; places: PROVISIONAL 10, ASSUMED 6
+  Head        #4477AA   2 solids  gantry head (Gripper-B envelope, Z carriage placeholder)
+              shapes: CAD 1, ASSUMED 1; places: ASSUMED 2
+  Syringe     #66CCEE  36 solids  syringe tower and tip cap
+              shapes: MEAS 1, CAD 30, PHOTO 5; places: ASSUMED 36
+  Storage     #228833 167 solids  storage towers and prep towers
+              shapes: CAD 167; places: ASSUMED 167
+  SpinCoater  #CCBB44   8 solids  spin coater: chuck, basin, lid, diffuser
+              shapes: MEAS 1, CAD 5, ASSUMED 2; places: ASSUMED 8
+  ControlBox  #AA3377 178 solids  control box and operator panel
+              shapes: CAD 178; places: ASSUMED 178
+  Enclosure   #EE6677  26 solids  enclosure skin, collars, tent
+              shapes: INTERFACE 22, PROVISIONAL 4; places: ASSUMED 26
+  Unplaced: CAD/13_control_box/13-10_Operator_panel_v01.step in its own frame (display front face centre at the origin): no source gives its machine position
+  head pose drawn: Gripper-B over T1 at X 695.00, Y 283.69, ring face (raised) at the transit plane, pad bottom h 354.10, head top h 471.30; the syringe block at B0
+  tip cap 10-10 turned -90 deg about z, tip end at (111.0, 270.69, h 421.0): USign +1 (UNMEAS)
+
+Where two sources disagree (DIFF lines: reported, nothing picked silently)
+  DIFF  bench plane: the owner decided on 2026-12-03 that the gantry and the box stand on the bench without feet (#350, FootH 0.00), so the bench is h 0 here. tools/draw_wiring.py still has FootH 12.95: the box model's feet reach h -12.95..0, inside the bench. #350 removes them
+  PASS  the head interface's StripX0 (350.0) equals the storage interface's StripLeftMachineX (350.0): one machine X for the head and the storage
+  DIFF  control box front to back: the head interface's box obstacle (tools/build_mask_stowage.py, centred in the strip) spans Y -7.28..466.07; the enclosure and storage interfaces' box (BoxY0 3.175, ASSUMED) with panels and screw heads spans Y -5.00..468.35
+  DIFF  gantry back members (gantry member, back lower, gantry member, back center, gantry member, back top): the box model puts their inner face at Y 461.76, against its own back panel; the enclosure interface at Y 458.79 (InnerDepth, PROVISIONAL, the owner's 18 1/16 in), 2.98 closer, so the box overlaps them (ADR-0015's open measurement). The enclosure interface also puts the box's back face at Y 463.35 (a PanelT 3.175 back panel), 1.59 behind the box model's
+  PASS  prep tower T1 seat at strip (345.00, 283.69) in tools/build_mask_stowage.py, at (345.00, 283.69) in the storage interface
+  PASS  prep tower T1 seat top h 302.575, storage interface TowerSeat 302.575
+  PASS  prep tower T2 seat at strip (345.00, 103.69) in tools/build_mask_stowage.py, at (345.00, 103.69) in the storage interface
+  PASS  prep tower T2 seat top h 302.575, storage interface TowerSeat 302.575
+  PASS  catch basin 11-01 within the radius of the head interface's bowl obstacle (wall r 126.5 + margin 2.0): basin r 126.00 (its tight bounding box)
+  DIFF  catch basin 11-01 on the module reaches h 176.2..276.2, above the head interface's rim at h 192.0 (ChuckTop + RimAboveChuck): its bowl obstacle does not cover the basin's upper 84.2
+  DIFF  catch basin diameter: the 11-01 STEP is 252.0 across (tight bounding box); the enclosure interface's BasinD is 261.9 (PROVISIONAL)
+  DIFF  chuck and rim height: the head interface has ChuckTop 140.0 (ASSUMED) and its rim at 192.0 (+ RimAboveChuck, PHOTO); the owner read the chuck top at h 234.9 (ChuckTopOwner, MEAS, the lid's datum) and the basin on the module puts the rim at h 276.2. #349 moves the head interface
+  DIFF  lid diffuser 11-10: tools/build_lid_diffuser.py puts its LED plate 16.5 over the substrate (GapToSubstrate ASSUMED + DiscT); the measured lid's bottom is 60.3 over the chuck top (LidAboveChuck, MEAS)
+  DIFF  tip cap 10-10 at B0 (turned -90 deg, tip end h 421.0) reaches outside the head interface's syringe obstacle (X 68.5..153.5, Y 92.7..319.2, h 381.8..928.0): Post_2020 (CAD, X 134.0..154.0, Y 202.2..222.2, h 469.0..572.0); ShelfRail_2020 (PHOTO, X 134.0..154.0, Y 122.2..332.2, h 572.0..592.0)
+  PASS  storage parts stay under StorageCeiling 350.0 (highest: Storage_IdlerPulleyCD1 at h 345.50)
+
+Every pair of subsystems: overlaps of physical solids (common volume over 1.0 mm3). Each rests on the values that place one solid and not the other
+  OWED  Frame_front_middle meets Syringe_bchain_placeholder: 15200 mm3 at X 92.0..130.0, Y -20.0..0.0, h 335.0..355.0
+        rests on InnerDepth (PROVISIONAL), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), Head.ChuckTop (ASSUMED), Head.TipAboveChuckB0 (PHOTO), Head.USign (ASSUMED), Head.BChainU (ASSUMED), Head.BChainTopAboveTip (ASSUMED)
+  OWED  Frame_front_top meets Syringe_bchain_placeholder: 15200 mm3 at X 92.0..130.0, Y -20.0..0.0, h 400.0..420.0
+        rests on InnerDepth (PROVISIONAL), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), Head.ChuckTop (ASSUMED), Head.TipAboveChuckB0 (PHOTO), Head.USign (ASSUMED), Head.BChainU (ASSUMED), Head.BChainTopAboveTip (ASSUMED)
+  OWED  Frame_back_lower meets Box_base plate, 1/16 in 5052: 610 mm3 at X 616.7..893.8, Y 458.8..460.2, h 0.0..1.6
+        rests on InnerDepth (PROVISIONAL), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_back_lower meets Box_lower post, back left: 358 mm3 at X 616.7..636.7, Y 458.8..460.2, h 1.6..20.0
+        rests on InnerDepth (PROVISIONAL), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_back_lower meets Box_bottom ring, short, back: 4427 mm3 at X 636.7..893.8, Y 458.8..460.2, h 1.6..20.0
+        rests on InnerDepth (PROVISIONAL), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_back_lower meets Box_Lower side, left: 88 mm3 at X 613.5..616.7, Y 458.8..460.2, h 0.0..20.0
+        rests on InnerDepth (PROVISIONAL), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_back_lower meets Box_Lower back: inlet and Q0: 8797 mm3 at X 616.7..893.8, Y 460.2..461.8, h 0.0..20.0
+        rests on InnerDepth (PROVISIONAL), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_base plate, 1/16 in 5052: 14415 mm3 at X 873.8..893.8, Y 3.2..458.8, h 0.0..1.6
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_bottom ring, short, front: 3643 mm3 at X 873.8..893.8, Y 3.2..23.2, h 1.6..20.0
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_bottom ring, short, back: 3299 mm3 at X 873.8..893.8, Y 440.2..458.8, h 1.6..20.0
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_DIN rail, 24 V PSU rail: 31208 mm3 at X 873.8..891.1, Y 26.2..266.2, h 1.6..9.1
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_24 V PSU [PSU24]: 4380 mm3 at X 873.8..893.8, Y 26.2..266.2, h 19.1..20.0
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_printed clip under 24 V PSU [PSU24]: 41610 mm3 at X 873.8..891.1, Y 26.2..266.2, h 9.1..19.1
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_DIN rail, 110 V rail: 20090 mm3 at X 873.8..891.1, Y 282.7..437.2, h 1.6..9.1
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_PE x4 [PETerm]: 5413 mm3 at X 873.8..893.8, Y 287.7..312.5, h 9.1..20.0
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_X1 x3 [Term]: 4059 mm3 at X 873.8..893.8, Y 316.5..335.1, h 9.1..20.0
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_K1 [K1]: 7879 mm3 at X 873.8..893.8, Y 339.1..375.2, h 9.1..20.0
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_F0 [F0]: 3928 mm3 at X 873.8..893.8, Y 379.2..397.2, h 9.1..20.0
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_X0 x5 [Term]: 6766 mm3 at X 873.8..893.8, Y 401.2..432.2, h 9.1..20.0
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_duct 1/2 x 1 in: mains: 4677 mm3 at X 873.8..893.8, Y 268.1..280.8, h 1.6..20.0
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_110 VAC zone: MainsGap outside the mains parts to the ring: 156138 mm3 at X 873.8..893.8, Y 16.2..440.2, h 1.6..20.0
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_Lower front: 1270 mm3 at X 873.8..893.8, Y 0.0..3.2, h 0.0..20.0
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_post_874_459 meets Box_base plate, 1/16 in 5052: 44 mm3 at X 873.8..893.8, Y 458.8..460.2, h 0.0..1.6
+        rests on InnerDepth (PROVISIONAL), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_post_874_459 meets Box_bottom ring, short, back: 389 mm3 at X 873.8..893.8, Y 458.8..460.2, h 1.6..21.6
+        rests on InnerDepth (PROVISIONAL), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_post_874_459 meets Box_Lower back: inlet and Q0: 2781 mm3 at X 873.8..893.8, Y 460.2..461.8, h 0.0..87.6
+        rests on InnerDepth (PROVISIONAL), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_post_874_459 meets Box_mid ring, short, back: 389 mm3 at X 873.8..893.8, Y 458.8..460.2, h 87.6..107.6
+        rests on InnerDepth (PROVISIONAL), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_post_874_459 meets Box_upper plate, 1/16 in 5052: 44 mm3 at X 873.8..893.8, Y 458.8..460.2, h 107.6..109.2
+        rests on InnerDepth (PROVISIONAL), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_post_874_459 meets Box_Upper back: 12180 mm3 at X 873.8..893.8, Y 460.2..463.4, h 87.6..279.4
+        rests on InnerDepth (PROVISIONAL), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_post_874_459 meets Box_lid ring, short, back: 389 mm3 at X 873.8..893.8, Y 458.8..460.2, h 259.4..279.4
+        rests on InnerDepth (PROVISIONAL), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_post_874_459 meets Box_Top, on the lid ring: 88 mm3 at X 873.8..893.8, Y 458.8..460.2, h 279.4..282.6
+        rests on InnerDepth (PROVISIONAL), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Syringe_bchain_placeholder meets Enc_Skin_FL_hand: 20390 mm3 at X 92.0..130.0, Y -26.2..-23.0, h 251.0..420.0
+        rests on Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), Head.ChuckTop (ASSUMED), Head.TipAboveChuckB0 (PHOTO), Head.USign (ASSUMED), Head.BChainU (ASSUMED), Head.BChainTopAboveTip (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Box_mount bracket, back, at the right post meets Enc_ChaseBaffle_CornerRight: 177 mm3 at X 941.1..958.1, Y 478.8..481.8, h 20.0..23.5
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  info  32 overlapping solid pair(s) between subsystems, each checked above
+
+Least gap between each pair of subsystems (pairs farther than 25 mm apart everywhere are not listed)
+  ControlBox-Enclosure         0.00  Box_mount bracket, back, at the right post / Enc_ChaseBaffle_CornerRight (overlap)
+  ControlBox-Frame             0.00  Frame_post_874_459 / Box_Top, on the lid ring (overlap)
+  ControlBox-Storage           0.00  Storage_PrepTower_T1Foot / Box_Top, on the lid ring
+  Enclosure-Frame              0.00  Frame_front_top / Enc_Tent_Film
+  Enclosure-Head             107.40  Head_GripperB_envelope / Enc_Tent_Film
+  Enclosure-Syringe            0.00  Syringe_bchain_placeholder / Enc_Skin_FL_hand (overlap)
+  Frame-Storage               14.79  Frame_back_lower / Storage_TieBase_U7
+  Frame-Syringe                0.00  Frame_front_top / Syringe_bchain_placeholder (overlap)
+  Head-Storage                36.05  Head_GripperB_envelope / Storage_TubeC
+  SpinCoater-Syringe          14.00  Syringe_bcolumn_placeholder / Spin_catch_basin_11-01
+
+Every solid pair of two subsystems closer than 5 mm without overlapping (0.00 is a touch: a part seated on another, such as a tent post on a corner post), with the values that place one and not the other
+    0.00  Frame_front_lower / Box_mount bracket, front, at the left post  (InnerDepth, StripLeftX, BoxY0)
+    0.00  Frame_front_top / Enc_Tent_Film  (GasketT)
+    0.00  Frame_front_top / Enc_ChaseCap_FrontLeft  (GasketT)
+    0.00  Frame_front_top / Enc_ChaseCap_FrontRight  (GasketT)
+    0.00  Frame_back_lower / Box_rubber foot, back left  (InnerDepth, StripLeftX, BoxY0, DwFootH)
+    0.00  Frame_back_lower / Box_mount bracket, back, at the left post  (InnerDepth, StripLeftX, BoxY0)
+    0.00  Frame_back_lower / Enc_ChaseBaffle_CornerLeft  (GasketT)
+    0.00  Frame_back_lower / Enc_ChaseBaffle_CornerRight  (GasketT)
+    0.00  Frame_back_center / Enc_ChaseBaffle_CornerLeft  (GasketT)
+    0.00  Frame_back_center / Enc_ChaseBaffle_CornerRight  (GasketT)
+    0.00  Frame_back_top / Enc_Tent_Film  (GasketT)
+    0.00  Frame_back_top / Enc_ChaseCap_Rear  (GasketT)
+    0.00  Frame_back_top / Enc_ChaseBaffle_CornerLeft  (GasketT)
+    0.00  Frame_back_top / Enc_ChaseBaffle_CornerRight  (GasketT)
+    0.00  Frame_left_top / Enc_ChaseCap_FrontLeft  (MemberBands.left/right, GasketT)
+    0.00  Frame_right_top / Enc_ChaseCap_FrontRight  (MemberBands.left/right, GasketT)
+    0.00  Frame_post_-102_-20 / Enc_Tent_Film  (GasketT)
+    0.00  Frame_post_-102_-20 / Enc_ChaseCap_FrontLeft  (GasketT)
+    0.00  Frame_post_-102_459 / Enc_Tent_Film  (GasketT)
+    0.00  Frame_post_-102_459 / Enc_ChaseCap_Rear  (GasketT)
+    0.00  Frame_post_-102_459 / Enc_ChaseBaffle_CornerLeft  (GasketT)
+    0.00  Frame_post_874_-20 / Box_Upper front  (InnerDepth, StripLeftX, BoxY0)
+    0.00  Frame_post_874_-20 / Enc_ChaseCap_FrontRight  (GasketT)
+    0.00  Frame_post_874_459 / Enc_Collar_P-MAINS  (GasketT, StripLeftX, BoxY0, ChaseClear)
+    0.00  Frame_post_874_459 / Enc_Tent_Film  (GasketT)
+    0.00  Frame_post_874_459 / Enc_ChaseBaffle_CornerRight  (GasketT)
+    0.00  Frame_left_rail2040 / Enc_Tent_Film  (MemberBands.left/right, GasketT)
+    0.00  Frame_left_rail2040 / Enc_ChaseCap_Rear  (MemberBands.left/right, GasketT)
+    0.00  Frame_left_rail2040 / Enc_ChaseCap_FrontLeft  (MemberBands.left/right, GasketT)
+    0.00  Frame_right_rail2040 / Enc_Tent_Film  (MemberBands.left/right, GasketT)
+    0.00  Frame_right_rail2040 / Enc_ChaseCap_FrontRight  (MemberBands.left/right, GasketT)
+    0.00  Storage_PrepTower_T1Foot / Box_Top, on the lid ring  (BoxY0)
+    0.00  Storage_PrepTower_T2Foot / Box_Top, on the lid ring  (BoxY0)
+    0.00  Box_Lower side, right / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
+    0.00  Box_Upper side, right / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
+    0.00  Box_Upper back / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    0.00  Frame_front_lower / Box_Lower front  (InnerDepth, StripLeftX, BoxY0)
+    0.00  Frame_post_874_-20 / Box_Lower front  (InnerDepth, StripLeftX, BoxY0)
+    0.00  Frame_post_874_459 / Enc_ChaseCap_Rear  (GasketT)
+    0.00  Frame_right_rail2040 / Enc_ChaseCap_Rear  (MemberBands.left/right, GasketT)
+    0.30  Box_mount bracket, back, at the right post / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    0.39  Frame_back_lower / Enc_Collar_P-MAINS  (GasketT, StripLeftX, BoxY0, ChaseClear)
+    1.39  Frame_right_lower / Box_Lower back: inlet and Q0  (InnerDepth, MemberBands.left/right, StripLeftX, BoxY0)
+    1.59  Box_Lower back: inlet and Q0 / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    1.59  Frame_back_lower / Box_bottom ring to lower post, back left, short rail  (InnerDepth, StripLeftX, BoxY0)
+    2.59  Frame_back_lower / Box_grommet ring, Lower back: inlet and Q0 at 80  (InnerDepth, StripLeftX, BoxY0)
+    3.00  Frame_front_lower / Enc_Skin_FL_hand  (GasketT)
+    3.00  Frame_front_lower / Enc_Skin_FC_fixed  (GasketT)
+    3.00  Frame_front_lower / Enc_Skin_FR_hand  (GasketT)
+    3.00  Frame_front_middle / Enc_Skin_FL_hand  (GasketT)
+    3.00  Frame_front_middle / Enc_Skin_FC_fixed  (GasketT)
+    3.00  Frame_front_middle / Enc_Skin_FR_hand  (GasketT)
+    3.00  Frame_front_top / Enc_Skin_FL_hand  (GasketT)
+    3.00  Frame_front_top / Enc_Skin_FC_fixed  (GasketT)
+    3.00  Frame_front_top / Enc_Skin_FR_hand  (GasketT)
+    3.00  Frame_post_-102_-20 / Enc_Skin_FL_hand  (GasketT)
+    3.00  Frame_post_874_-20 / Enc_Skin_FR_hand  (GasketT)
+    3.00  Frame_left_rail2040 / Enc_Skin_FL_hand  (MemberBands.left/right, GasketT)
+    3.00  Frame_right_rail2040 / Enc_Skin_FR_hand  (MemberBands.left/right, GasketT)
+    3.00  Box_mount bracket, front, at the left post / Enc_Skin_FR_hand  (StripLeftX, BoxY0, InnerDepth, GasketT)
+    3.00  Box_mount bracket, front, at the right post / Enc_Skin_FR_hand  (StripLeftX, BoxY0, InnerDepth, GasketT)
+    3.17  Frame_post_874_-20 / Box_Top, on the lid ring  (InnerDepth, StripLeftX, BoxY0)
+    3.17  Box_bottom ring, long, right / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
+    3.17  Box_mid ring, long, right / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
+    3.17  Frame_front_lower / Box_base plate, 1/16 in 5052  (InnerDepth, StripLeftX, BoxY0)
+    3.17  Frame_front_lower / Box_lower post, front left  (InnerDepth, StripLeftX, BoxY0)
+    3.17  Frame_front_lower / Box_bottom ring, short, front  (InnerDepth, StripLeftX, BoxY0)
+    3.17  Frame_front_lower / Box_Lower side, left  (InnerDepth, StripLeftX, BoxY0)
+    3.17  Frame_post_874_-20 / Box_base plate, 1/16 in 5052  (InnerDepth, StripLeftX, BoxY0)
+    3.17  Frame_post_874_-20 / Box_bottom ring, short, front  (InnerDepth, StripLeftX, BoxY0)
+    3.17  Frame_post_874_-20 / Box_mid ring, short, front  (InnerDepth, StripLeftX, BoxY0)
+    3.17  Frame_post_874_-20 / Box_upper plate, 1/16 in 5052  (InnerDepth, StripLeftX, BoxY0)
+    3.17  Frame_post_874_-20 / Box_lid ring, short, front  (InnerDepth, StripLeftX, BoxY0)
+    3.18  Frame_front_lower / Box_rubber foot, front left  (InnerDepth, StripLeftX, BoxY0, DwFootH)
+    3.18  Frame_back_center / Enc_ChaseBaffle_Rear  (GasketT)
+    3.18  Frame_post_-102_459 / Enc_ChaseBaffle_Rear  (GasketT)
+    3.18  Frame_post_874_459 / Enc_ChaseBaffle_Rear  (GasketT)
+    3.18  Frame_left_rail2040 / Enc_ChaseBaffle_CornerLeft  (MemberBands.left/right, GasketT)
+    3.18  Frame_right_rail2040 / Enc_ChaseBaffle_CornerRight  (MemberBands.left/right, GasketT)
+    3.18  Box_lower post, back right / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    3.18  Box_bottom ring, short, back / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    3.18  Box_mid ring, long, right / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    3.18  Box_mid ring, short, back / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    3.65  Box_lower post, front right / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
+    4.10  Frame_front_lower / Box_grommet ring, Lower front at 130  (InnerDepth, StripLeftX, BoxY0)
+    4.58  Frame_right_lower / Enc_Collar_P-MAINS  (MemberBands.left/right, GasketT, StripLeftX, BoxY0, ChaseClear)
+    4.58  Storage_PrepTower_T1Foot / Box_lid ring, long, left  (BoxY0)
+    4.58  Storage_PrepTower_T2Foot / Box_lid ring, long, left  (BoxY0)
+    4.62  Frame_front_lower / Box_grommet, Lower front at 130: Pi 5 V feed, screen 12 V, E-stop loop, sensor hub USB  (InnerDepth, StripLeftX, BoxY0)
+    4.62  Frame_back_lower / Box_grommet, Lower back: inlet and Q0 at 80: ODrive 24 V feed, J11, sensor hub cables, SDP810 tubes  (InnerDepth, StripLeftX, BoxY0)
+    4.67  Box_bottom ring to lower post, front right, long rail / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
+    4.67  Box_lower post to mid ring, front right, long rail / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
+    4.68  Box_bottom ring to lower post, back right, short rail / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    4.68  Box_lower post to mid ring, back right, short rail / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    4.94  Frame_front_lower / Box_bottom ring to lower post, front left, short rail  (InnerDepth, StripLeftX, BoxY0)
+
+Gripper-B's swept volume (each tier over X 0..XMax, the reach band Y 93.69..293.69 and the whole Z travel, both ring states) against every other subsystem
+  info  the part of a hit inside the head interface's obstacles (box, member, chuck, bowl, syringe, bpost, bcolumn, bchain, at B0; the bowl less its window) is the keep-out gate's, compiled in and disabled until its table is regenerated from the measured machine. The storage stacks are pick targets: the storage interface's checks (CAD/15_storage_towers/15-01_*_checks.txt) and the head interface's part-to-part margins cover them; here only storage parts above StorageCeiling 350 are checked
+  OWED  Frame_left_top lies in the head's swept volume (tiers sensor, body outside every obstacle; most: sensor 29665 mm3 at X -87.7..-81.6, Y 61.6..325.8, h 400.0..420.0)
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED)
+  OWED  Frame_left_rail2040 lies in the head's swept volume (tiers sensor, body outside every obstacle; most: sensor 59330 mm3 at X -87.7..-81.6, Y 61.6..325.8, h 420.0..460.0)
+        rests on InnerDepth (PROVISIONAL), MemberBands.left/right (ASSUMED)
+  OWED  Syringe_cap_Post_2020 lies in the head's swept volume (tiers mast, sensor outside every obstacle; most: mast 628 mm3 at X 153.5..154.0, Y 202.2..222.2, h 469.0..560.0)
+        rests on Head.MastTop (ASSUMED), Head.TipAboveChuckB0 (PHOTO), Head.USign (ASSUMED)
+  OWED  Spin_module_placeholder lies in the head's swept volume (tiers body, legs, balls, pad outside every obstacle; most: legs 1148681 mm3 at X 9.4..212.6, Y 169.1..367.9, h 140.6..176.2)
+        rests on Head.ChuckTop (ASSUMED)
+  OWED  Spin_catch_basin_11-01 lies in the head's swept volume (tiers mast, sensor, body, legs, balls, pad outside every obstacle; most: body 472917 mm3 at X -20.0..242.0, Y 139.7..396.7, h 176.2..276.2)
+        rests on Head.MastTop (ASSUMED), Head.ChuckTop (ASSUMED), BasinRimH (ASSUMED)
+  RULE  Spin_lid_closed_placeholder lies in the head's swept volume (tiers mast, sensor, body, legs, balls, pad outside every obstacle; most: sensor 1932601 mm3 at X -9.6..231.6, Y 150.0..381.4, h 295.2..338.1). The lid is no obstacle of the head interface ('Not yet an obstacle: the spin coater lid'): the head may enter the bowl only with the lid open, an operating rule until the lid becomes an obstacle (#302)
+  RULE  Spin_diffuser_Cup lies in the head's swept volume (tiers mast, sensor, body, legs, balls, pad outside every obstacle; most: mast 9157 mm3 at X 96.5..125.5, Y 256.2..285.2, h 296.5..317.2). The lid is no obstacle of the head interface ('Not yet an obstacle: the spin coater lid'): the head may enter the bowl only with the lid open, an operating rule until the lid becomes an obstacle (#302)
+  RULE  Spin_diffuser_FacePart lies in the head's swept volume (tiers mast, sensor, body, legs, balls, pad outside every obstacle; most: mast 2200 mm3 at X 97.0..125.0, Y 256.7..284.7, h 293.8..306.2). The lid is no obstacle of the head interface ('Not yet an obstacle: the spin coater lid'): the head may enter the bowl only with the lid open, an operating rule until the lid becomes an obstacle (#302)
+  RULE  Spin_diffuser_LedPlate lies in the head's swept volume (tiers mast, sensor, body, legs, balls, pad outside every obstacle; most: mast 7025 mm3 at X 66.0..156.0, Y 225.7..315.7, h 295.2..296.8). The lid is no obstacle of the head interface ('Not yet an obstacle: the spin coater lid'): the head may enter the bowl only with the lid open, an operating rule until the lid becomes an obstacle (#302)
+  RULE  Spin_diffuser_FittingPC4M10 lies in the head's swept volume (tiers mast, sensor, body, legs, balls, pad outside every obstacle; most: mast 816 mm3 at X 104.9..117.1, Y 263.7..277.7, h 311.7..321.2). The lid is no obstacle of the head interface ('Not yet an obstacle: the spin coater lid'): the head may enter the bowl only with the lid open, an operating rule until the lid becomes an obstacle (#302)
+  info  49 ControlBox part(s) meet the swept volume only inside the head interface's obstacles: upper post, front left, end clamp [Stop]002, X2 x7 [Term], end cover [Cover], P-UL [PlugTerm], PE-UL x2 [PETerm], end cover [Cover]001, X4 x10 [Term], end cover [Cover]002, X5 x6 [Term], end cover [Cover]003, X6 x6 [Term], end cover [Cover]004, X7 x5 [Term], end cover [Cover]005, X8 x4 [Term], end clamp [Stop]003, Mega 2560 [Mega], end clamp [Stop]004, 0V-S x10 [Term], end cover [Cover]006, 0V-S2 x4 [Term], end clamp [Stop]005, SSR-UV [SSR], SSR-valve [SSR], tower R [SSR], tower A [SSR], tower G [SSR], buzzer [SSR], X [TB6600], Y1 [TB6600], Y2 [TB6600], Z [TB6600], A [TB6600], B [TB6600], C [TB6600], U [TB6600], 12 V DC-DC [DDR12], Upper side, left, grommet, Upper side, left at 182: the strip's beam cables (P-UL), grommet ring, Upper side, left at 182, grommet, Upper side, left at 390: the strip motors U and A, grommet ring, Upper side, left at 390, grommet, Upper front at 110: Mega USB, Pi GPIO, camera USB, grommet ring, Upper front at 110, lid ring, long, left, lid ring, short, front, lid ring corner, front left, Top, on the lid ring
+  info  1 SpinCoater part(s) meet the swept volume only inside the head interface's obstacles: chuck_top_plane_placeholder
+  info  34 Syringe part(s) meet the swept volume only inside the head interface's obstacles: syringe_placeholder, bpost_placeholder, bcolumn_placeholder, bchain_placeholder, cap_CapArm, cap_StopperCup, cap_Stopper_size00, cap_CupScrews_M3x18, cap_CupScrews_M3x001, cap_CrankPin_4x16, cap_StrutEye, cap_GuideRod_4x30, cap_Spring_0p7x7x25, cap_CapYoke, cap_StrutBody, cap_AnchorPin_4x16_and_grub, cap_AnchorPin_4x16_and_grub001, cap_Dowel_4x16, cap_GrubScrew_M3x6, cap_Servo_MG90S, cap_Horn_and_M2x5, cap_HornTube, cap_HornPin_3x8, cap_CornerBrackets_2020, cap_CornerBrackets_2021, cap_YokeBolts_M5x12, cap_YokeBolts_M5x001, cap_YokeWashers_M5, cap_YokeWashers_M001, cap_YokeWashers_M002, cap_YokeWashers_M003, cap_TNuts_M5, cap_TNuts_M001, cap_Syringe_150mL
+  info  264 part(s) checked against the swept tiers; 5 meet them outside every obstacle
+
+Every physical part inside the enclosure: the skin's inner faces below h 420, the tent film less 25 (TentWallClear) and the roof less 50 (TentTopClear) above it
+  OWED  Frame_left_rail2040 reaches outside the enclosure's free volume: 40000 mm3 at X -101.6..-81.6, Y -20.0..478.8, h 420.0..460.0
+        rests on GasketT (ASSUMED), MemberBands.left/right (ASSUMED)
+  OWED  Frame_right_rail2040 reaches outside the enclosure's free volume: 40000 mm3 at X 873.8..893.8, Y -20.0..478.8, h 420.0..460.0
+        rests on GasketT (ASSUMED), MemberBands.left/right (ASSUMED)
+  OWED  Syringe_bchain_placeholder reaches outside the enclosure's free volume: 1188398 mm3 at X 92.0..130.0, Y -92.3..5.0, h 251.0..621.0
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), Head.ChuckTop (ASSUMED), Head.TipAboveChuckB0 (PHOTO), Head.USign (ASSUMED), Head.BChainU (ASSUMED), Head.BChainTopAboveTip (ASSUMED)
+  OWED  Box_rubber foot, front left reaches outside the enclosure's free volume: 4070 mm3 at X 616.7..636.7, Y 3.2..23.2, h -13.0..0.0
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED), DwFootH (PROVISIONAL)
+  OWED  Box_rubber foot, front right reaches outside the enclosure's free volume: 4070 mm3 at X 939.6..959.6, Y 3.2..23.2, h -13.0..0.0
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED), DwFootH (PROVISIONAL)
+  OWED  Box_rubber foot, back left reaches outside the enclosure's free volume: 4070 mm3 at X 616.7..636.7, Y 440.2..460.2, h -13.0..0.0
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED), DwFootH (PROVISIONAL)
+  OWED  Box_rubber foot, back right reaches outside the enclosure's free volume: 4070 mm3 at X 939.6..959.6, Y 440.2..460.2, h -13.0..0.0
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED), DwFootH (PROVISIONAL)
+  info  7 part(s) reach outside the enclosure's free volume, each checked above
+
+Owed checks by the soft value they rest on
+   39  InnerDepth (PROVISIONAL)
+   33  StripLeftX (ASSUMED)
+   33  BoxY0 (ASSUMED)
+   19  MemberBands.left/right (ASSUMED)
+    9  GasketT (ASSUMED)
+    6  Head.ChuckTop (ASSUMED)
+    5  Head.TipAboveChuckB0 (PHOTO)
+    5  Head.USign (ASSUMED)
+    4  Head.ChuckX (ASSUMED)
+    4  Head.ChuckY (ASSUMED)
+    4  Head.BChainU (ASSUMED)
+    4  Head.BChainTopAboveTip (ASSUMED)
+    4  DwFootH (PROVISIONAL)
+    2  Head.MastTop (ASSUMED)
+    1  BasinRimH (ASSUMED)
+
+Values this assembly rests on beyond tools/enclosure_interface.py's inputs
+  Head.BChainR               DERIV       tools/build_head_interface.py G['BChainR'] (DERIV): B chain bend radius: at least 10 x the motor cable OD (rule of thumb)
+  Head.BChainTopAboveTip     ASSUMED     tools/build_head_interface.py G['BChainTopAboveTip'] (UNMEAS): the chain's moving end above the tip end, on the carriage; placeholder
+  Head.BChainU               ASSUMED     tools/build_head_interface.py G['BChainU'] (UNMEAS): near face of the chain's loop along u: placeholder, just past the B post
+  Head.ColumnU               ASSUMED     tools/build_head_interface.py G['ColumnU'] (UNMEAS): fixed B column around the post; placeholder 96 square
+  Head.ColumnV               ASSUMED     tools/build_head_interface.py G['ColumnV'] (UNMEAS): its half width
+  Head.ColumnZ               PHOTO       tools/build_head_interface.py G['ColumnZ'] (PHOTO): dims.md: frame top front rail -330 to B column top plate -270, against the tip at -171
+  Head.PostU                 PHOTO       tools/build_head_interface.py G['PostU'] (PHOTO): dims.md: B post centre u 188, 20 deep along u
+  Head.PostV                 PHOTO       tools/build_head_interface.py G['PostV'] (PHOTO): 2 x 2020 post, +-20 across
+  Head.PostZ                 PHOTO       tools/build_head_interface.py G['PostZ'] (PHOTO): dims.md: B nut block -330 and post top +171 against the tip at -171 (shelf frame)
+  Lid.PlateAtLidBottom       ASSUMED     the 11-10 diffuser's plate (the LED plate) taken as the lid's lowest face, at LidBottomH: nothing of the lid is known to hang below the LED plate
+
+Owed measurements (the enclosure interface's list, plus what this assembly needs)
+  - storage strip X: not a reading: the storage lead sets StripLeftMachineX to about 256 in the storage interface's revision D (#281), which puts the box against the right members (replaces StripLeftX)
+  - box X in the gantry: once the box is built: the gap from its right panel's screw heads to the right members' inner face (reading 4) (replaces StripLeftX)
+  - member heights on all four faces: every member's bottom and top face, left and right sides too (replaces MemberBands)
+  - side 2040s' plan: their X over the side members and their Y ends (replaces SideRails)
+  - Y steppers: the bottom of each Y end plate and of its motor, and the plate's top, as heights; the Y range the motor sweeps (whether it reaches the corner posts' Y) (replaces YStepperZone)
+  - syringe block in the head interface: not a reading: the head lead adopts the measured top (SyringeTowerTop, 1080.4) and X (114.3) in #349; until then the head's syringe obstacle stays the photo chain (928, X 111) (replaces Head.SyringeTopB0, Head.ShelfU, Head.ShelfV)
+  - X beam, carriages, rails: their highest points and plan extents (replaces GantryTallTop)
+  - X and Y chains: position, loop radius and highest point of each chain (replaces GantryTallTop)
+  - Z above the head top: what moves with Z above the head top (the 52 over the C-collar is a placeholder; a Z extrusion sliding through its carriage rises above the head at Z0): a roof-height driver (replaces Head.MastTop)
+  - neighbor clearance: free bench width beyond the left and right side planes (to the instrument cabinet on the left, the display's arm pole on the right) and behind the bench (replaces NeighborRoom)
+  - overhead shelf height: the shelf over the syringe tower, above h 0, against the roof at h 1130.4 (replaces OverheadShelfH)
+  - barrel removal path: how the barrel leaves the adapter; the owner shows it once (replaces PanelZones FL, F-SYR)
+  - PSU fan: direction (arrow), diameter and rated flow (replaces PsuFanCfm, PsuFanOut)
+  - IEC inlet part: the inlet's flange and cut-out (draw_wiring MainsCuts is None) (replaces MainsCollar)
+  - draw_wiring feet: not a reading: the control box issue #350 sets tools/draw_wiring.py FootH to 0 after the owner's no-feet decision; then this module reads it again (replaces DwFootH)
+  - side 2040 inner face: the left side 2040's inner face, measured from the Z center at X0, to confirm that the post and the rail are flush (the Gripper-B warning rests on it) (replaces SideRails)
+  - X beam left end: the inboard X and the heights of the X beam's left-end hardware: its corner brackets and the X endstop, above the side 2040 (Gripper-B's camera bridge band, h 461.7..499.7) (replaces GantryTallTop)
+  - lid top plate: the top plate's thickness (taken as 1/8 in) and the PC4-M10 push-in fitting's height on the #251 diffuser cup, from #302 (replaces LidModel)
+  - C2 stops: C2 stops at both ends, rigid at the chuck end (#236): the design sweep runs from cure to park with no over-swing; the park stop at 65 deg is provisional (#302) (replaces LidC2)
+  - left side members (low priority): confirm with the owner's full machine scan that no left side member stands between h 295 and 338 (the rule moves any found out of the band) (replaces LeftSideBandClear)
+  - as-built lid: until the C2 bracket is built, the as-built lid (pivot X 127, parking toward +X) has its light bump stop at the open end and no known stop at the cure end (32 deg reserved) (replaces LidOverSwingDeg)
+  - parts above the lid: parts above the lid's top plate must stay under h 342 where the lid passes under the back center member (3.8 left over the plates) (replaces LidModel)
+  - basin rim height: the basin's rim above the table (276.2 taken from the module's 176.2 plus the basin, stacked), for the basin envelope (replaces BasinRimH)
+  - spin coater module: the module's lift height for its lift-out service path (straight up, then out through a hand zone or F-SYR; its 203.2 diameter and 176.2 height are measured), from #302 (replaces SpinModule)
+  - chuck place and height: the head interface's owed values; the owner read the chuck top at about h 235 (9 1/4 in) on 2026-12-04, which the head lead adopts in #349. The bowl envelope's base moves with the head interface's ChuckTop (140 there today) once #349 lands (replaces Head.ChuckX, Head.ChuckY, Head.ChuckTop)
+  - B post side: which side of the barrel the B post stands on, seen from the front; the syringe swap from the front holds only with the post behind the barrel (replaces Head.USign)
+  - spin coater lid: the #236 UV sensor arm's swept volume, from #302 (replaces LidModel)
+  - lid swing per servo degree: the lid's plan angle per servo degree (the horn-to-lid linkage, about 1.06), from #302 (replaces LidOverSwingDeg)
+  - argon valve: body size and port threads; the regulator outlet's tube size (replaces ValveZone, ValveGland)
+  - Y carriages: how far the Y carriages and rail ends stand out from the side top members (replaces TallGuidedClear)
+  - service park position: the head per the storage rule (outside y < 382.6 above z 352 while P-ULM is unplugged); the X beam, rails and carriages at a Y clear of the P-ULM hand path and of the prep towers' plan (owed jointly with the head lead) (replaces ParkPosition)
+  - J_MAX_POS: an action, not a reading: lower J_MAX_POS to the measured B at a dose (the head interface's warning); until then B 295 drives the B post 24 mm lower than the swept volume here (replaces Head B sweep)
+  - tent film UV: transmission at 365 to 405 nm of the chosen film (replaces TentFilm)
+  - operator panel: its machine position (no source places it; it is in the FCStd, unplaced)
+  - lid: whether anything hangs below the LED plate (the diffuser's plate is drawn at the lid's measured bottom)
+
+0 check(s) failed, 44 owed, 8 difference(s) between sources, 5 operating-rule conflict(s)

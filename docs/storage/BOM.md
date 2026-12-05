@@ -1,0 +1,62 @@
+# Storage towers: bill of materials
+
+The bill of materials of the two belt towers of the storage strip: the library tower (mask columns A and B, the new U axis) and the cartridge tower (columns C and D, the reused I axis). It covers design v4 (revision `v20261128-E`, layout D1, ADR-0030) on the storage interface's revision C.
+
+The BoM is the generated file [`CAD/15_storage_towers/15-10_Belt_elevator_v04_bom.csv`](../../CAD/15_storage_towers/15-10_Belt_elevator_v04_bom.csv). Never edit it by hand.
+
+## How the CSV is made
+
+`tools/build_belt_elevator.py` writes the CSV in the same run that writes the check report, from the same model:
+
+```
+"C:\Program Files\FreeCAD 1.1\bin\freecadcmd.exe" tools/build_belt_elevator.py
+```
+
+- **Made parts** (printed, laser cut, machined, stock, TBD) come from `PartFiles`. The run stops if a file name's count token (`1pcs`, `2pcs`) differs from the number of solids in the model. Material and process come from the file name.
+- **Bought parts and belts** come from the model's solids. The run stops if no BoM line claims a solid.
+- **Fasteners** come from the Joints section of the checks and from the parts' comments, summed by size. The run stops if Joints checks a joint that has no BoM row, or a joint whose fastener size the row does not list. Fastener lengths are not designed.
+- **Electrics and cable hardware** come from `tools/stowage_interface.py` (U driver, beam pins and wiring rule, cable paths, pigtail connectors, tie points). The generator reads these values and does not redefine them.
+- **Lengths:** rails, shafts and stock are cut lengths from the model. Each belt is its loop length on the pitch line plus 60 mm for each clamp, rounded up to 10 mm; how many pieces it is cut into depends on the clamps, which are not designed. Each strip-side cable is its path in `CablePaths` times 1.15. Both allowances are ASSUMED.
+
+Columns: `Library`, `Cartridge` and `Cables` (the stow point, riser post and tie bases) split the quantity, and `Qty` is the total. `Status` is one of:
+
+- **CHOSEN:** the source names the part, or the size of a standard part, and v4 fixes it.
+- **ASSUMED:** the source gives a size or a stand-in, but no part is chosen.
+- **OPEN:** no part is chosen at all.
+
+`Decide in` names the issue or ADR that settles a line. The CSV has no prices.
+
+## Order now
+
+Order the lines with `Status` CHOSEN and a process that is not TBD:
+
+- Drive: two 17HS08-1004S motors (StepperOnline), two McMaster 57545K633 worms, two McMaster 4037N133 wheels (KHK PG1-50R1) and one spare wheel, the 626, 608 and SKF 625-2Z bearings, one Phidgets TRM4000_0 8 mm shaft (both common shafts are cut from it), three Ooznest 20T toothed idlers (built on two MR105ZZ each, C0r at least 168 N).
+- Guides: HIWIN MGN12 rails with four MGN12H blocks (library), MGN7 rails with four MGN7H blocks (cartridge), each rail with its blocks as one set. The CSV gives no rail order codes. Read the MGN12 rail's section and hole pitch in HIWIN G99TE24-2410 first: the model takes them from memory.
+- Belt: about 1.5 m of GT2 6 mm open belt in all.
+- Made parts with a process: the laser-cut fin, base plate and carriage plates (15-12, 15-13, 15-18, 15-19, SendCutSend), the PETG prints (15-29, 15-30, 15-32 to 15-35), the machined cartridge carriages (15-44, 15-45), and the stock base posts and StorageTie (15-39, 15-40, 15-47). Check that 2 x 37 mm flat bar is stocked before ordering the tie, or cut it from 2 mm sheet.
+- Electrics: the U axis TB6600 (ADR-0022) and the 4.7 k beam pull-ups. The TB6600 is also a line in `docs/wiring/bom_frame.csv`, so order it once. The I axis reuses today's driver.
+
+## Decide first
+
+Lines with `Status` ASSUMED or OPEN, or with process TBD:
+
+| Decide in | Lines |
+|---|---|
+| #282 | ASSUMED: the GT2 30T drive pulleys (8 mm bore), the 5-to-6 mm couplers, the 8 mm collar, the library GT2 20T pulley and its 5 mm shaft, the 6 mm worm shafts, the roll pins, the cartridge idlers' M5 axles and thin nuts, the stock sizes of both spine tubes (15-37 and the library's 6061 tube), the library clamp plates, the cartridge belt wedges and spine end plug, the steel angles, the fasteners (sizes from Joints, lengths not designed), the tie mounts, ties, tube clips, PE lugs and PE leads, the edge trim for the cable holes, and the ground flats on the C and D tubes. OPEN: the fasteners the model does not count, and guards over the pulley nips and the worm mesh. |
+| #326 | Process TBD: 15-11, 15-14 to 15-17, 15-20 to 15-28, 15-31, 15-36, 15-38, 15-41 to 15-43, 15-46, 15-48, 15-49, and the three not-modelled parts above. |
+| ADR-0029 | The two GX16-5 motor pigtail connector pairs: the owner confirms GX16-5 before ordering. |
+| #387 | OPEN: the four beam sensors (NPN open collector, 24 V) and their cables (each beam's position on its column is not designed). |
+| No issue yet | OPEN: the pluggable terminal blocks at P-UL (control box scope). ASSUMED: the two shielded motor cables. |
+| Control box lead | OPEN, not ordered: D's optional fifth beam. Per PR #377 (open, not merged yet) its 3-pole block (10.5 mm) no longer fits the field rail, which has 4.3 mm left. A required D beam goes back to the control box lead as its own issue. |
+
+## Not in this BoM
+
+- The cartridge tubes, the library cages and spiders, the masks and cartridges: the model uses them as references only. The flats the towers need on the C and D tubes are a line.
+- The control box and its pigtails' box side, apart from the U driver, the beam pull-ups and the P-UL terminal blocks, which the storage beams need.
+- The firmware for the U axis and the new I steps per mm (1333.3 at 1/8 step) and the 20 mm/s feed cap: separate work.
+
+## Safety notes
+
+- The guards over the pulley nips and the worm mesh are OPEN. Fit guards before the towers run with people near them.
+- The worm holds both stacks with the motor unpowered. Inspect the nylon wheel after any stall or crash. The spare wheel is for that.
+- The beam sensors must be NPN open collector. A PNP or push-pull output would put 24 V on a 5 V Mega pin (`BeamWiring`).

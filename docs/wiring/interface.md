@@ -37,8 +37,8 @@ Each grommet is a 50 mm hole halfway up its panel's window (flange 59.9 across).
 | UF | upper front | 110 | 96.7 | 0 | 110 | 184.29 | Ø 50 | Mega USB, Pi GPIO, camera USB |
 | UR | upper side, right | 120 | 96.7 | 120 | 342.9 | 184.29 | Ø 50 | the gantry and syringe block motors, gantry PE |
 | UB | upper back | 70 | 96.7 | 457 | 70 | 184.29 | Ø 50 | gantry, syringe block and spin coater field cables, the tower |
-| LF | lower front | 130 | 54.59 | 0 | 130 | 54.59 | Ø 50 | Pi 5 V feed, screen 12 V, E-stop loop |
-| LB | lower back | 80 | 54.59 | 457 | 80 | 54.59 | Ø 50 | ODrive 24 V feed, J11 |
+| LF | lower front | 130 | 54.59 | 0 | 130 | 54.59 | Ø 50 | Pi 5 V feed, screen 12 V, E-stop loop, sensor hub USB |
+| LB | lower back | 80 | 54.59 | 457 | 80 | 54.59 | Ø 50 | ODrive 24 V feed, J11, sensor hub cables, SDP810 tubes |
 | gland | lower back | 205 | 54.59 | 457 | 205 | 54.59 | Ø 20.5, M20 x 1.5 | the 110 VAC panel cable (ADR-0013) |
 | inlet | lower back | 256.9 | not set | 457 | 256.9 | not set | cut-out not set (`MainsCuts`) | mains L, N, PE; its switch is Q0 if 2-pole |
 | Q0 | lower back | | | | | | none while the inlet's switch is 2-pole; else `Q0Cut`, not set | the main switch |
@@ -60,7 +60,6 @@ Every cable that leaves the box ends in an inline connector on a pigtail of abou
 | UF | Mega USB, to the bench laptop or the Pi | none: the USB cable unplugs at its far end and is pushed back through the grommet |
 | UF | Pi GPIO, to the tower SSRs | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
 | UF | camera USB extension, from the Pi (#240) | none: the USB cable unplugs at its far end and is pushed back through the grommet |
-| UF | sensor hub USB, to the host (#234) | none: the USB cable unplugs at its far end and is pushed back through the grommet |
 | UR | X motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
 | UR | Y1 motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
 | UR | Y2 motor | GX16-5 inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box |
@@ -72,13 +71,15 @@ Every cable that leaves the box ends in an inline connector on a pigtail of abou
 | UB | X5: the servos | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
 | UB | X6: the lid (S4 and the UV array, S5) and the argon valve | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
 | UB | X7: the status tower | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
-| UB | the sensor hub's sensor cables (#234) | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
 | UB | camera USB extension, to the head camera (#240) | none: the USB cable unplugs at its far end and is pushed back through the grommet |
 | LF | Pi 5 V feed, the 5 V supply | inline pair, type open: rate its contacts for the fuse it hangs on |
 | LF | screen 12 V, the DC-DC's plug pigtail | the DC-DC's own plug pigtail, unchanged |
 | LF | E-stop loop, from X2 | GX12 inline pair, keyed apart from the others; unplugged, it opens S2 NC1's loop and K2 drops, as on an E-stop press |
+| LF | sensor hub USB, to the host (#234, issue #336) | none: the USB cable unplugs at its far end and is pushed back through the grommet |
 | LB | ODrive 24 V feed, F2-8 and 0V-P 2 | inline pair, type open: rate its contacts for the fuse it hangs on |
 | LB | J11, the ODrive UART, to the spin coater base | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
+| LB | the sensor hub's 5 shielded sensor cables, on the hub's side of the hole (#234, issue #336) | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
+| LB | the SDP810's two tubes, to the FFU plenum and the work area (#333) | none: the tube comes off its fitting in the box and is drawn out through the grommet |
 | gland | 110 VAC panel cable: X1 1-3 and PE | unchanged, no pigtail |
 | inlet | mains: L, N, PE | unchanged, no pigtail |
 
@@ -143,7 +144,23 @@ FB2 is cut by the E-stop (K2); FB1 stays live through it. Both are 12-way module
 
 ## Sensor hub (#234, ADR-0027)
 
-No slot is reserved (ADR-0031): ADR-0029's provisional slot on the logic rail met the SSRs, and the field rail holds no 45 mm past X8 once P-UL is on it. Its place is the control box lead's, after #277, on the field side away from the motor duct. Its sensor cables are to enter by UB and its USB to leave by UF. The UV sensor cable's shield is drained at the box end only, to a PE terminal, never to 0V-S (ADR-0027).
+Issue #336: the hub has its own TS35 rail on the lower deck, against the left wall behind FB1. The upper deck has no band for it on the field side: the field rail holds no 45 mm past X8 once P-UL is on it, the logic rail ends at the SSR inputs' duct, and the strip behind the back run is beside the strip motors' cables. On the lower deck the motor duct, the TB6600 row and the SSR duct are all on the other deck, and the 110 VAC compartment's edge is at y 183.9. Its cables need no opening in the upper plate.
+
+| Item | Where |
+|---|---|
+| Deck | lower, on the base plate |
+| Rail | TS35 along x, x 346 to 434, centred at y 44.25 |
+| Parts | y 23 to 65.5 (42.5 mm across the rail), front to back: the slack, an end clamp, the hub, PE-H, an end clamp |
+| Hub carrier | x 363.6 to 408.6 as drawn, 45 x 42.5 x 40 mm (along, across, tall; across and tall assumed). It fits up to 49.6 mm along the rail (the slack used up), 45.4 mm across (keeping 5 mm of floor to the lower duct's line for the hub's cables), 86.6 mm over the rail's top face (3 mm under the sagged upper plate and the tails of the screws through it) |
+| Slack | 4.6 mm of rail in front of the front end clamp, past the 5 mm a rail keeps beyond its parts |
+| PE-H | 2 USLKG 5 at x 408.6 to 421, the hub's own rail end by LB: one clamp the rail's 12 AWG home run, the other 3 the sensor cables' drains, two to a clamp in twin ferrules, at the box end only; never 0V-S, never the #269 shield bar |
+| End clamps | x 355.6 to 363.6, x 421 to 429 |
+| Sensor cables | 5 shielded twisted pair in by LB, each on a GX12 pigtail at LB, at y 59 to 71 of the hole; the ODrive's 24 V feed and J11 at y 85 to 101, 14 mm away at the wall. From the lower duct's end (x 345) to LB the two run side by side across the floor: tie them apart, never in one bundle |
+| SDP810 tubes | both in by LB, from the rear chase (#333) |
+| USB | out by LF, to the host at the operator panel; not by cable slot 3 |
+| Mega pins | none |
+
+The hub's ground is the host's USB ground. Every analog cable's shield is drained at the box end only, to PE-H (ADR-0027). The hub is no block of the packing study (`StudyOmit`): it is wired to no other block.
 
 ## Mega 2560 pins
 
@@ -245,8 +262,8 @@ The camera (#240) is a USB device on the Pi, mounted on the gantry head; it uses
 ## Open
 
 - Front to back, the box needs 461.7625 mm between the lower gantry members' inner faces (front panel 3.175, frame 457, aluminum back panel 1.5875); the storage strip was taken as 458.7875 mm (18 1/16 in) between the inner front and back walls, 2.975 mm less. One of the two is wrong, or the walls are not the members: measure at the box.
-- Sensor hub place: control box lead, after #277.
-- P-UL: WAGO 2020-1201 carrier blocks, 3.5 mm wide by Standard Electric Supply's listing (WAGO's data sheet not read); the listing's 1.909 in (48.5 mm) height, if it is the size across the rail, is 6 mm more than the field rail's row: fit one on the rail before buying. D's optional beam (pin 59) has no block yet: its 3 poles take 10.5 mm and the rail has 10.5 mm to spare.
+- Sensor hub: its carrier's size across the rail (42.5 mm here) and its height are assumed; the band holds a carrier up to 49.6 mm along, 45.4 mm across and 86.6 mm over the rail. A Pico board is 51 x 21 mm, so it lies flat in the band neither across the rail (SENSOR_HUB.md's long axis) nor along it: stand it on edge, or bring a larger carrier to the control box lead. Fit the real carrier before it is built.
+- P-UL: WAGO 2020-1201 carrier blocks, 3.5 mm wide by Standard Electric Supply's listing (WAGO's data sheet not read); the listing's 1.909 in (48.5 mm) height, if it is the size across the rail, is 6 mm more than the field rail's row: fit one on the rail before buying. D's optional beam (pin 59) has no block yet: its 3 poles take 10.5 mm and the rail has 4.3 mm to spare.
 - The owner confirms GX16-5 for the motor cables before ordering: the owner chose GX16-4, which has no contact for the shield drain.
 - For the connectors issue: the power feeds at LF and LB (inline pair, type open: rate its contacts for the fuse it hangs on) and the gantry PE trunk at UR, which stays a bolted ring lug until a connector with a PE contact that mates first and breaks last is chosen.
 - The owner confirms the driver currents: U and A at 0.5 A (ADR-0030, #300); the others are not set on the sheets.

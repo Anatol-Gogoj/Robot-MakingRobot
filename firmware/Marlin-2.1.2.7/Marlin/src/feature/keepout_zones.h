@@ -101,19 +101,19 @@
 #elif RMR_HEAD == RMR_HEAD_GRIPPER_B   // Gripper-B, 72 zones
   #define KEEPOUT_ZONE_COUNT 72
   static const char KeepoutName0[] PROGMEM = "box/mast";
-  static const char KeepoutName1[] PROGMEM = "box/carriages";
+  static const char KeepoutName1[] PROGMEM = "box/sensor";
   static const char KeepoutName2[] PROGMEM = "box/body";
   static const char KeepoutName3[] PROGMEM = "box/legs";
   static const char KeepoutName4[] PROGMEM = "box/balls";
   static const char KeepoutName5[] PROGMEM = "box/pad";
   static const char KeepoutName6[] PROGMEM = "member/mast";
-  static const char KeepoutName7[] PROGMEM = "member/carriages";
+  static const char KeepoutName7[] PROGMEM = "member/sensor";
   static const char KeepoutName8[] PROGMEM = "member/body";
   static const char KeepoutName9[] PROGMEM = "member/legs";
   static const char KeepoutName10[] PROGMEM = "member/balls";
   static const char KeepoutName11[] PROGMEM = "member/pad";
   static const char KeepoutName12[] PROGMEM = "chuck/mast";
-  static const char KeepoutName13[] PROGMEM = "chuck/carriages";
+  static const char KeepoutName13[] PROGMEM = "chuck/sensor";
   static const char KeepoutName14[] PROGMEM = "chuck/body";
   static const char KeepoutName15[] PROGMEM = "chuck/legs";
   static const char KeepoutName16[] PROGMEM = "chuck/balls";
@@ -122,10 +122,10 @@
   static const char KeepoutName19[] PROGMEM = "bowl/mast-s";
   static const char KeepoutName20[] PROGMEM = "bowl/mast-e";
   static const char KeepoutName21[] PROGMEM = "bowl/mast-w";
-  static const char KeepoutName22[] PROGMEM = "bowl/carriages-n";
-  static const char KeepoutName23[] PROGMEM = "bowl/carriages-s";
-  static const char KeepoutName24[] PROGMEM = "bowl/carriages-e";
-  static const char KeepoutName25[] PROGMEM = "bowl/carriages-w";
+  static const char KeepoutName22[] PROGMEM = "bowl/sensor-n";
+  static const char KeepoutName23[] PROGMEM = "bowl/sensor-s";
+  static const char KeepoutName24[] PROGMEM = "bowl/sensor-e";
+  static const char KeepoutName25[] PROGMEM = "bowl/sensor-w";
   static const char KeepoutName26[] PROGMEM = "bowl/body-n";
   static const char KeepoutName27[] PROGMEM = "bowl/body-s";
   static const char KeepoutName28[] PROGMEM = "bowl/body-e";
@@ -143,25 +143,25 @@
   static const char KeepoutName40[] PROGMEM = "bowl/pad-e";
   static const char KeepoutName41[] PROGMEM = "bowl/pad-w";
   static const char KeepoutName42[] PROGMEM = "syringe/mast";
-  static const char KeepoutName43[] PROGMEM = "syringe/carriages";
+  static const char KeepoutName43[] PROGMEM = "syringe/sensor";
   static const char KeepoutName44[] PROGMEM = "syringe/body";
   static const char KeepoutName45[] PROGMEM = "syringe/legs";
   static const char KeepoutName46[] PROGMEM = "syringe/balls";
   static const char KeepoutName47[] PROGMEM = "syringe/pad";
   static const char KeepoutName48[] PROGMEM = "bpost/mast";
-  static const char KeepoutName49[] PROGMEM = "bpost/carriages";
+  static const char KeepoutName49[] PROGMEM = "bpost/sensor";
   static const char KeepoutName50[] PROGMEM = "bpost/body";
   static const char KeepoutName51[] PROGMEM = "bpost/legs";
   static const char KeepoutName52[] PROGMEM = "bpost/balls";
   static const char KeepoutName53[] PROGMEM = "bpost/pad";
   static const char KeepoutName54[] PROGMEM = "bcolumn/mast";
-  static const char KeepoutName55[] PROGMEM = "bcolumn/carriages";
+  static const char KeepoutName55[] PROGMEM = "bcolumn/sensor";
   static const char KeepoutName56[] PROGMEM = "bcolumn/body";
   static const char KeepoutName57[] PROGMEM = "bcolumn/legs";
   static const char KeepoutName58[] PROGMEM = "bcolumn/balls";
   static const char KeepoutName59[] PROGMEM = "bcolumn/pad";
   static const char KeepoutName60[] PROGMEM = "bchain/mast";
-  static const char KeepoutName61[] PROGMEM = "bchain/carriages";
+  static const char KeepoutName61[] PROGMEM = "bchain/sensor";
   static const char KeepoutName62[] PROGMEM = "bchain/body";
   static const char KeepoutName63[] PROGMEM = "bchain/legs";
   static const char KeepoutName64[] PROGMEM = "bchain/balls";
@@ -186,19 +186,19 @@
   static const keepout_core::Zone KeepoutZones[] PROGMEM = {
     //  X0, X1, Y0, Y1, w0, w1, kB
     { 556.52f, 1019.78f, -224.39f, 352.97f, 218.42f, 562.0f, 0 },  // box/mast
-    { 546.42f, 1029.88f, -234.49f, 363.07f, 168.42f, 510.0f, 0 },  // box/carriages
+    { 518.82f, 1057.48f, -262.09f, 390.67f, 168.42f, 510.0f, 0 },  // box/sensor
     { 518.82f, 1057.48f, -262.09f, 390.67f, 126.92f, 460.0f, 0 },  // box/body
     { 532.32f, 1043.98f, -248.59f, 377.17f, 105.02f, 420.6f, 0 },  // box/legs
     { 546.02f, 1030.28f, -234.89f, 363.47f, 103.52f, 398.7f, 0 },  // box/balls
     { 566.52f, 1009.78f, -214.39f, 342.97f, 101.22f, 398.7f, 0 },  // box/pad
     { 98.0f, 1211.6f, 241.68f, 365.69f, 151.0f, 227.0f, 0 },  // member/mast
-    { 87.9f, 1221.7f, 231.58f, 375.79f, 101.0f, 175.0f, 0 },  // member/carriages
+    { 60.3f, 1249.3f, 203.98f, 403.39f, 101.0f, 175.0f, 0 },  // member/sensor
     { 60.3f, 1249.3f, 203.98f, 403.39f, 59.5f, 125.0f, 0 },  // member/body
     { 73.8f, 1235.8f, 217.48f, 389.89f, 37.6f, 85.6f, 0 },  // member/legs
     { 87.5f, 1222.1f, 231.18f, 376.19f, 36.1f, 63.7f, 0 },  // member/balls
     { 108.0f, 1201.6f, 251.68f, 355.69f, 33.8f, 63.7f, 0 },  // member/pad
     { -51.0f, 273.0f, -139.0f, 185.0f, 366.0f, 562.0f, 0 },  // chuck/mast
-    { -61.1f, 283.1f, -149.1f, 195.1f, 316.0f, 510.0f, 0 },  // chuck/carriages
+    { -88.7f, 310.7f, -176.7f, 222.7f, 316.0f, 510.0f, 0 },  // chuck/sensor
     { -88.7f, 310.7f, -176.7f, 222.7f, 274.5f, 460.0f, 0 },  // chuck/body
     { -75.2f, 297.2f, -163.2f, 209.2f, 252.6f, 420.6f, 0 },  // chuck/legs
     { -61.5f, 283.5f, -149.5f, 195.5f, 251.1f, 398.7f, 0 },  // chuck/balls
@@ -207,10 +207,10 @@
     { -67.5f, 289.5f, -155.5f, -25.79f, 314.0f, 562.0f, 0 },  // bowl/mast-s
     { 159.79f, 289.5f, -155.5f, 201.5f, 314.0f, 562.0f, 0 },  // bowl/mast-e
     { -67.5f, 62.21f, -155.5f, 201.5f, 314.0f, 562.0f, 0 },  // bowl/mast-w
-    { -77.6f, 299.6f, 64.64f, 211.6f, 264.0f, 510.0f, 0 },  // bowl/carriages-n
-    { -77.6f, 299.6f, -165.6f, -18.64f, 264.0f, 510.0f, 0 },  // bowl/carriages-s
-    { 152.64f, 299.6f, -165.6f, 211.6f, 264.0f, 510.0f, 0 },  // bowl/carriages-e
-    { -77.6f, 69.36f, -165.6f, 211.6f, 264.0f, 510.0f, 0 },  // bowl/carriages-w
+    { -105.2f, 327.2f, 45.13f, 239.2f, 264.0f, 510.0f, 0 },  // bowl/sensor-n
+    { -105.2f, 327.2f, -193.2f, 0.87f, 264.0f, 510.0f, 0 },  // bowl/sensor-s
+    { 133.13f, 327.2f, -193.2f, 239.2f, 264.0f, 510.0f, 0 },  // bowl/sensor-e
+    { -105.2f, 88.87f, -193.2f, 239.2f, 264.0f, 510.0f, 0 },  // bowl/sensor-w
     { -105.2f, 327.2f, 45.13f, 239.2f, 222.5f, 460.0f, 0 },  // bowl/body-n
     { -105.2f, 327.2f, -193.2f, 0.87f, 222.5f, 460.0f, 0 },  // bowl/body-s
     { 133.13f, 327.2f, -193.2f, 239.2f, 222.5f, 460.0f, 0 },  // bowl/body-e
@@ -228,25 +228,25 @@
     { 166.86f, 279.5f, -145.5f, 191.5f, 196.8f, 398.7f, 0 },  // bowl/pad-e
     { -57.5f, 55.14f, -145.5f, 191.5f, 196.8f, 398.7f, 0 },  // bowl/pad-w
     { 16.5f, 205.5f, -77.5f, 253.0f, -422.0f, 180.2f, 1 },  // syringe/mast
-    { 6.4f, 215.6f, -87.6f, 263.1f, -472.0f, 128.2f, 1 },  // syringe/carriages
+    { -21.2f, 243.2f, -115.2f, 290.7f, -472.0f, 128.2f, 1 },  // syringe/sensor
     { -21.2f, 243.2f, -115.2f, 290.7f, -513.5f, 78.2f, 1 },  // syringe/body
     { -7.7f, 229.7f, -101.7f, 277.2f, -535.4f, 38.8f, 1 },  // syringe/legs
     { 6.0f, 216.0f, -88.0f, 263.5f, -536.9f, 16.9f, 1 },  // syringe/balls
     { 26.5f, 195.5f, -67.5f, 243.0f, -539.2f, 16.9f, 1 },  // syringe/pad
     { 39.0f, 183.0f, 149.0f, 273.0f, -257.0f, 300.0f, 1 },  // bpost/mast
-    { 28.9f, 193.1f, 138.9f, 283.1f, -307.0f, 248.0f, 1 },  // bpost/carriages
+    { 1.3f, 220.7f, 111.3f, 310.7f, -307.0f, 248.0f, 1 },  // bpost/sensor
     { 1.3f, 220.7f, 111.3f, 310.7f, -348.5f, 198.0f, 1 },  // bpost/body
     { 14.8f, 207.2f, 124.8f, 297.2f, -370.4f, 158.6f, 1 },  // bpost/legs
     { 28.5f, 193.5f, 138.5f, 283.5f, -371.9f, 136.7f, 1 },  // bpost/balls
     { 49.0f, 173.0f, 159.0f, 263.0f, -374.2f, 136.7f, 1 },  // bpost/pad
     { 11.0f, 211.0f, 111.0f, 311.0f, 184.0f, 300.0f, 0 },  // bcolumn/mast
-    { 0.9f, 221.1f, 100.9f, 321.1f, 134.0f, 248.0f, 0 },  // bcolumn/carriages
+    { -26.7f, 248.7f, 73.3f, 348.7f, 134.0f, 248.0f, 0 },  // bcolumn/sensor
     { -26.7f, 248.7f, 73.3f, 348.7f, 92.5f, 198.0f, 0 },  // bcolumn/body
     { -13.2f, 235.2f, 86.8f, 335.2f, 70.6f, 158.6f, 0 },  // bcolumn/legs
     { 0.5f, 221.5f, 100.5f, 321.5f, 69.1f, 136.7f, 0 },  // bcolumn/balls
     { 21.0f, 201.0f, 121.0f, 301.0f, 66.8f, 136.7f, 0 },  // bcolumn/pad
     { 40.0f, 182.0f, 169.0f, 438.0f, -115.0f, 311.0f, 0 },  // bchain/mast
-    { 29.9f, 192.1f, 158.9f, 448.1f, -165.0f, 259.0f, 0 },  // bchain/carriages
+    { 2.3f, 219.7f, 131.3f, 475.7f, -165.0f, 259.0f, 0 },  // bchain/sensor
     { 2.3f, 219.7f, 131.3f, 475.7f, -206.5f, 209.0f, 0 },  // bchain/body
     { 15.8f, 206.2f, 144.8f, 462.2f, -228.4f, 169.6f, 0 },  // bchain/legs
     { 29.5f, 192.5f, 158.5f, 448.5f, -229.9f, 147.7f, 0 },  // bchain/balls
