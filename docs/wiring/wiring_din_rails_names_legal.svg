@@ -94,305 +94,311 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="8" y="89.8" font-size="1.8" style="fill:#000" font-weight="bold">ground bar</text>
 <text x="26" y="89.8" font-size="1.8" style="fill:#000">lower PE bar on the base plate's PE stud</text>
 <text x="73" y="89.8" font-size="1.8" style="fill:#000">beside cable slot 2</text>
-<text x="8" y="93.4" font-size="2.3" font-weight="bold">Upper deck: drives, logic, field terminals</text>
-<text x="8" y="96.4" font-size="1.8" style="fill:#000" font-weight="bold">X2</text>
-<text x="26" y="96.4" font-size="1.8" style="fill:#000">E-stop latch: the door cable from S2 and S3</text>
-<text x="73" y="96.4" font-size="1.8" style="fill:#000">field rail</text>
-<text x="8" y="98.8" font-size="1.8" style="fill:#000" font-weight="bold">P-UL</text>
-<text x="26" y="98.8" font-size="1.8" style="fill:#000">the storage strip's beam cables on pluggable</text>
-<text x="26" y="101.2" font-size="1.8" style="fill:#000">blocks, one per cable: 24 V, 0 V and the beams'</text>
-<text x="26" y="103.6" font-size="1.8" style="fill:#000">outputs; the USLKG 5 beside it takes their</text>
-<text x="26" y="106" font-size="1.8" style="fill:#000">drains</text>
-<text x="73" y="98.8" font-size="1.8" style="fill:#000">field rail, by UL</text>
-<text x="8" y="108.4" font-size="1.8" style="fill:#000" font-weight="bold">X4</text>
-<text x="26" y="108.4" font-size="1.8" style="fill:#000">endstops X, Y, Z, B, C: a signal and a common</text>
-<text x="26" y="110.8" font-size="1.8" style="fill:#000">for each axis (A's pin 15 is beam B1 on P-UL)</text>
-<text x="73" y="108.4" font-size="1.8" style="fill:#000">field rail</text>
-<text x="8" y="113.2" font-size="1.8" style="fill:#000" font-weight="bold">X5</text>
-<text x="26" y="113.2" font-size="1.8" style="fill:#000">servos: V+ (5.4 V), 0 V and signal for the</text>
-<text x="26" y="115.6" font-size="1.8" style="fill:#000">gripper and lid</text>
-<text x="73" y="113.2" font-size="1.8" style="fill:#000">field rail</text>
-<text x="8" y="118" font-size="1.8" style="fill:#000" font-weight="bold">X6</text>
-<text x="26" y="118" font-size="1.8" style="fill:#000">lid (UV array, switch S5) and the argon valve</text>
-<text x="73" y="118" font-size="1.8" style="fill:#000">field rail</text>
-<text x="8" y="120.4" font-size="1.8" style="fill:#000" font-weight="bold">X7</text>
-<text x="26" y="120.4" font-size="1.8" style="fill:#000">status tower: red, amber, green, buzzer, common</text>
+<text x="8" y="92.2" font-size="1.8" style="fill:#000" font-weight="bold">sensor hub</text>
+<text x="26" y="92.2" font-size="1.8" style="fill:#000">USB sensor hub on its DIN carrier (ADR-0027):</text>
+<text x="26" y="94.6" font-size="1.8" style="fill:#000">sensor cables and SDP810 tubes by LB, USB by LF;</text>
+<text x="26" y="97" font-size="1.8" style="fill:#000">PE-H, two USLKG 5, takes their drains</text>
+<text x="73" y="92.2" font-size="1.8" style="fill:#000">hub rail, behind</text>
+<text x="73" y="94.6" font-size="1.8" style="fill:#000">FB1</text>
+<text x="8" y="100.6" font-size="2.3" font-weight="bold">Upper deck: drives, logic, field terminals</text>
+<text x="8" y="103.6" font-size="1.8" style="fill:#000" font-weight="bold">X2</text>
+<text x="26" y="103.6" font-size="1.8" style="fill:#000">E-stop latch: the door cable from S2 and S3</text>
+<text x="73" y="103.6" font-size="1.8" style="fill:#000">field rail</text>
+<text x="8" y="106" font-size="1.8" style="fill:#000" font-weight="bold">P-UL</text>
+<text x="26" y="106" font-size="1.8" style="fill:#000">the storage strip's beam cables on pluggable</text>
+<text x="26" y="108.4" font-size="1.8" style="fill:#000">blocks, one per cable: 24 V, 0 V and the beams'</text>
+<text x="26" y="110.8" font-size="1.8" style="fill:#000">outputs; the USLKG 5 beside it takes their</text>
+<text x="26" y="113.2" font-size="1.8" style="fill:#000">drains</text>
+<text x="73" y="106" font-size="1.8" style="fill:#000">field rail, by UL</text>
+<text x="8" y="115.6" font-size="1.8" style="fill:#000" font-weight="bold">X4</text>
+<text x="26" y="115.6" font-size="1.8" style="fill:#000">endstops X, Y, Z, B, C: a signal and a common</text>
+<text x="26" y="118" font-size="1.8" style="fill:#000">for each axis (A's pin 15 is beam B1 on P-UL)</text>
+<text x="73" y="115.6" font-size="1.8" style="fill:#000">field rail</text>
+<text x="8" y="120.4" font-size="1.8" style="fill:#000" font-weight="bold">X5</text>
+<text x="26" y="120.4" font-size="1.8" style="fill:#000">servos: V+ (5.4 V), 0 V and signal for the</text>
+<text x="26" y="122.8" font-size="1.8" style="fill:#000">gripper and lid</text>
 <text x="73" y="120.4" font-size="1.8" style="fill:#000">field rail</text>
-<text x="8" y="122.8" font-size="1.8" style="fill:#000" font-weight="bold">X8</text>
-<text x="26" y="122.8" font-size="1.8" style="fill:#000">spare (was the screen supply and the home</text>
-<text x="26" y="125.2" font-size="1.8" style="fill:#000">button)</text>
-<text x="73" y="122.8" font-size="1.8" style="fill:#000">field rail</text>
-<text x="8" y="127.6" font-size="1.8" style="fill:#000" font-weight="bold">Mega</text>
-<text x="26" y="127.6" font-size="1.8" style="fill:#000">Arduino Mega 2560 on a screw shield; runs on the</text>
-<text x="26" y="130" font-size="1.8" style="fill:#000">Pi's USB</text>
-<text x="73" y="127.6" font-size="1.8" style="fill:#000">logic rail</text>
-<text x="8" y="132.4" font-size="1.8" style="fill:#000" font-weight="bold">0V-S</text>
-<text x="26" y="132.4" font-size="1.8" style="fill:#000">signal 0 V bus, 10 linked: driver COMs, Mega</text>
-<text x="26" y="134.8" font-size="1.8" style="fill:#000">GND, endstops</text>
-<text x="73" y="132.4" font-size="1.8" style="fill:#000">logic rail</text>
-<text x="8" y="137.2" font-size="1.8" style="fill:#000" font-weight="bold">0V-S2</text>
-<text x="26" y="137.2" font-size="1.8" style="fill:#000">second 0V-S group: SSR input returns, S5 return</text>
-<text x="73" y="137.2" font-size="1.8" style="fill:#000">logic rail</text>
-<text x="8" y="139.6" font-size="1.8" style="fill:#000" font-weight="bold">SSR-UV</text>
-<text x="26" y="139.6" font-size="1.8" style="fill:#000">DC solid-state relay: Mega pin 4 switches the UV</text>
-<text x="26" y="142" font-size="1.8" style="fill:#000">array</text>
-<text x="73" y="139.6" font-size="1.8" style="fill:#000">SSR rail</text>
-<text x="8" y="144.4" font-size="1.8" style="fill:#000" font-weight="bold">SSR-valve</text>
-<text x="26" y="144.4" font-size="1.8" style="fill:#000">DC solid-state relay: Mega pin 42 switches the</text>
-<text x="26" y="146.8" font-size="1.8" style="fill:#000">argon valve</text>
-<text x="73" y="144.4" font-size="1.8" style="fill:#000">SSR rail</text>
-<text x="8" y="149.2" font-size="1.8" style="fill:#000" font-weight="bold">tower R A G</text>
-<text x="26" y="149.2" font-size="1.8" style="fill:#000">DC SSRs: Pi GPIO 5, 6, 13 switch the red, amber,</text>
-<text x="26" y="151.6" font-size="1.8" style="fill:#000">green lamps</text>
-<text x="73" y="149.2" font-size="1.8" style="fill:#000">SSR rail</text>
-<text x="8" y="154" font-size="1.8" style="fill:#000" font-weight="bold">buzzer</text>
-<text x="26" y="154" font-size="1.8" style="fill:#000">DC SSR: Pi GPIO 26 switches the tower's buzzer</text>
-<text x="73" y="154" font-size="1.8" style="fill:#000">SSR rail</text>
-<text x="8" y="156.4" font-size="1.8" style="fill:#000" font-weight="bold">X ... C</text>
-<text x="26" y="156.4" font-size="1.8" style="fill:#000">TB6600 drivers: X, Y1, Y2 (follows Y), Z, A</text>
-<text x="26" y="158.8" font-size="1.8" style="fill:#000">(filter feed), B (syringe height), C (syringe)</text>
-<text x="73" y="156.4" font-size="1.8" style="fill:#000">drivers rail</text>
-<text x="8" y="161.2" font-size="1.8" style="fill:#000" font-weight="bold">U</text>
-<text x="26" y="161.2" font-size="1.8" style="fill:#000">TB6600 driver of the mask library elevator (U</text>
-<text x="26" y="163.6" font-size="1.8" style="fill:#000">axis, issue #264), on F2-12</text>
-<text x="73" y="161.2" font-size="1.8" style="fill:#000">drivers rail</text>
-<text x="8" y="166" font-size="1.8" style="fill:#000" font-weight="bold">shield bar</text>
-<text x="26" y="166" font-size="1.8" style="fill:#000">Siemens EC2GB152: a terminal for each motor</text>
-<text x="26" y="168.4" font-size="1.8" style="fill:#000">cable's drain wire, bonded to PE</text>
-<text x="73" y="166" font-size="1.8" style="fill:#000">beside the motor</text>
-<text x="73" y="168.4" font-size="1.8" style="fill:#000">duct</text>
-<text x="8" y="170.8" font-size="1.8" style="fill:#000" font-weight="bold">ground bar</text>
-<text x="26" y="170.8" font-size="1.8" style="fill:#000">upper PE bar on the upper plate's PE stud</text>
-<text x="73" y="170.8" font-size="1.8" style="fill:#000">behind back run</text>
-<text x="8" y="173.2" font-size="1.8" style="fill:#000" font-weight="bold">12 V DC-DC</text>
-<text x="26" y="173.2" font-size="1.8" style="fill:#000">Mean Well DDR-60G-12, isolated: 12 V for the</text>
-<text x="26" y="175.6" font-size="1.8" style="fill:#000">screen, fed by F1-3</text>
-<text x="73" y="173.2" font-size="1.8" style="fill:#000">behind slot 2</text>
-<text x="8" y="179.2" font-size="2.3" font-weight="bold">Outside the box (sheet 1)</text>
-<text x="8" y="182.2" font-size="1.8" style="fill:#000" font-weight="bold">S1, H1</text>
-<text x="26" y="182.2" font-size="1.8" style="fill:#000">panel knob that switches K1 on; H1 its lamp, lit</text>
-<text x="26" y="184.6" font-size="1.8" style="fill:#000">while K1 is in</text>
-<text x="73" y="182.2" font-size="1.8" style="fill:#000">operator panel</text>
-<text x="8" y="187" font-size="1.8" style="fill:#000" font-weight="bold">S2</text>
-<text x="26" y="187" font-size="1.8" style="fill:#000">E-stop mushroom: NC1 drops K2, NC2 tells the Pi</text>
-<text x="26" y="189.4" font-size="1.8" style="fill:#000">(GPIO 20)</text>
-<text x="73" y="187" font-size="1.8" style="fill:#000">operator panel</text>
-<text x="8" y="191.8" font-size="1.8" style="fill:#000" font-weight="bold">S3</text>
-<text x="26" y="191.8" font-size="1.8" style="fill:#000">Reset push button (NO): pulls K2 in after an</text>
-<text x="26" y="194.2" font-size="1.8" style="fill:#000">E-stop</text>
-<text x="73" y="191.8" font-size="1.8" style="fill:#000">operator panel</text>
-<text x="8" y="196.6" font-size="1.8" style="fill:#000" font-weight="bold">S4</text>
-<text x="26" y="196.6" font-size="1.8" style="fill:#000">lid switch in series with the UV array: closed =</text>
-<text x="26" y="199" font-size="1.8" style="fill:#000">lid shut</text>
-<text x="73" y="196.6" font-size="1.8" style="fill:#000">lid</text>
-<text x="8" y="201.4" font-size="1.8" style="fill:#000" font-weight="bold">S5</text>
-<text x="26" y="201.4" font-size="1.8" style="fill:#000">lid switch to Mega pin 39 (UV_LID_INTERLOCK, off</text>
-<text x="26" y="203.8" font-size="1.8" style="fill:#000">for now)</text>
-<text x="73" y="201.4" font-size="1.8" style="fill:#000">lid</text>
-<text x="95" y="22" font-size="1.8" style="fill:#000" font-weight="bold">S6</text>
-<text x="113" y="22" font-size="1.8" style="fill:#000">Start / Resume push button (NO, green): Pi GPIO</text>
-<text x="113" y="24.4" font-size="1.8" style="fill:#000">16, Run All or resume a hold</text>
-<text x="160" y="22" font-size="1.8" style="fill:#000">operator panel</text>
-<text x="95" y="26.8" font-size="1.8" style="fill:#000" font-weight="bold">S7</text>
-<text x="113" y="26.8" font-size="1.8" style="fill:#000">Stop push button (NO, red): Pi GPIO 25, M410 and</text>
-<text x="113" y="29.2" font-size="1.8" style="fill:#000">a soft stop of the run</text>
-<text x="160" y="26.8" font-size="1.8" style="fill:#000">operator panel</text>
-<text x="95" y="31.6" font-size="1.8" style="fill:#000" font-weight="bold">D1</text>
-<text x="113" y="31.6" font-size="1.8" style="fill:#000">1N4007 across the argon valve's coil, band to +</text>
-<text x="160" y="31.6" font-size="1.8" style="fill:#000">at the valve</text>
-<text x="95" y="34" font-size="1.8" style="fill:#000" font-weight="bold">Pi</text>
-<text x="113" y="34" font-size="1.8" style="fill:#000">Raspberry Pi 5 with the touch screen, runs</text>
-<text x="113" y="36.4" font-size="1.8" style="fill:#000">rmr_bridge.py</text>
-<text x="160" y="34" font-size="1.8" style="fill:#000">operator panel</text>
-<text x="95" y="38.8" font-size="1.8" style="fill:#000" font-weight="bold">screen</text>
-<text x="113" y="38.8" font-size="1.8" style="fill:#000">10.1 in touch screen: HDMI and USB from the Pi,</text>
-<text x="113" y="41.2" font-size="1.8" style="fill:#000">12 V from the DC-DC</text>
-<text x="160" y="38.8" font-size="1.8" style="fill:#000">operator panel</text>
-<text x="95" y="43.6" font-size="1.8" style="fill:#000" font-weight="bold">ODrive</text>
-<text x="113" y="43.6" font-size="1.8" style="fill:#000">ODrive S1 spin coater drive; J11 is its UART</text>
-<text x="160" y="43.6" font-size="1.8" style="fill:#000">spin coater base</text>
-<text x="95" y="46" font-size="1.8" style="fill:#000" font-weight="bold">X, Y (nodes)</text>
-<text x="113" y="46" font-size="1.8" style="fill:#000">E-stop latch nodes: X after NC1, Y after S3</text>
-<text x="113" y="48.4" font-size="1.8" style="fill:#000">(sheet 1, rung B)</text>
-<text x="160" y="46" font-size="1.8" style="fill:#000"></text>
-<text x="95" y="52" font-size="2.3" font-weight="bold">Terminal plan</text>
-<text x="95" y="55" font-size="1.8" style="fill:#555" font-weight="bold">No.</text>
-<text x="100" y="55" font-size="1.8" style="fill:#555">label</text>
-<text x="107.5" y="55" font-size="1.8" style="fill:#555">in the box (by)</text>
-<text x="147" y="55" font-size="1.8" style="fill:#555">field side (by)</text>
-<text x="95" y="58.6" font-size="2.3" font-weight="bold">X2  (upper deck)</text>
-<text x="95" y="61.6" font-size="1.8" style="fill:#000" font-weight="bold">1</text>
-<text x="100" y="61.6" font-size="1.8" style="fill:#000">1</text>
-<text x="107.5" y="61.6" font-size="1.8" style="fill:#000">door cable, LF (slot 3); F1-5 (slot 3)</text>
-<text x="147" y="61.6" font-size="1.8" style="fill:#000">+24 V to S2 NC1</text>
-<text x="95" y="64" font-size="1.8" style="fill:#000" font-weight="bold">2</text>
-<text x="100" y="64" font-size="1.8" style="fill:#000">2</text>
-<text x="107.5" y="64" font-size="1.8" style="fill:#000">door cable, LF (slot 3)</text>
-<text x="147" y="64" font-size="1.8" style="fill:#000">NC1 out, S3 in (node X)</text>
-<text x="95" y="66.4" font-size="1.8" style="fill:#000" font-weight="bold">3</text>
-<text x="100" y="66.4" font-size="1.8" style="fill:#000">2b</text>
-<text x="107.5" y="66.4" font-size="1.8" style="fill:#000">K2 5 (slot 3)</text>
-<text x="147" y="66.4" font-size="1.8" style="fill:#000">-</text>
-<text x="95" y="68.8" font-size="1.8" style="fill:#000" font-weight="bold">4</text>
-<text x="100" y="68.8" font-size="1.8" style="fill:#000">3</text>
-<text x="107.5" y="68.8" font-size="1.8" style="fill:#000">door cable, LF (slot 3); K2 6 (slot 3)</text>
-<text x="147" y="68.8" font-size="1.8" style="fill:#000">S3 out (node Y)</text>
-<text x="95" y="71.2" font-size="1.8" style="fill:#000" font-weight="bold">5</text>
-<text x="100" y="71.2" font-size="1.8" style="fill:#000">3b</text>
-<text x="107.5" y="71.2" font-size="1.8" style="fill:#000">K2 A1 (slot 3)</text>
-<text x="147" y="71.2" font-size="1.8" style="fill:#000">-</text>
-<text x="95" y="73.6" font-size="1.8" style="fill:#000" font-weight="bold">6</text>
-<text x="100" y="73.6" font-size="1.8" style="fill:#000">4</text>
-<text x="107.5" y="73.6" font-size="1.8" style="fill:#000">-</text>
-<text x="147" y="73.6" font-size="1.8" style="fill:#000">spare: NC2 is wired at the panel</text>
-<text x="95" y="76" font-size="1.8" style="fill:#000" font-weight="bold">7</text>
-<text x="100" y="76" font-size="1.8" style="fill:#000">5</text>
-<text x="107.5" y="76" font-size="1.8" style="fill:#000">-</text>
-<text x="147" y="76" font-size="1.8" style="fill:#000">spare</text>
-<text x="95" y="79.6" font-size="2.3" font-weight="bold">P-UL  (upper deck)</text>
-<text x="95" y="82.6" font-size="1.8" style="fill:#000" font-weight="bold">1</text>
-<text x="100" y="82.6" font-size="1.8" style="fill:#000">24</text>
-<text x="107.5" y="82.6" font-size="1.8" style="fill:#000">-</text>
-<text x="147" y="82.6" font-size="1.8" style="fill:#000">library A beam cable: +24 V (UL)</text>
-<text x="95" y="85" font-size="1.8" style="fill:#000" font-weight="bold">2</text>
-<text x="100" y="85" font-size="1.8" style="fill:#000">0V</text>
-<text x="107.5" y="85" font-size="1.8" style="fill:#000">-</text>
-<text x="147" y="85" font-size="1.8" style="fill:#000">library A beam cable: 0 V (UL)</text>
-<text x="95" y="87.4" font-size="1.8" style="fill:#000" font-weight="bold">3</text>
-<text x="100" y="87.4" font-size="1.8" style="fill:#000">A3</text>
-<text x="107.5" y="87.4" font-size="1.8" style="fill:#000">-</text>
-<text x="147" y="87.4" font-size="1.8" style="fill:#000">library A beam cable: beam on pin</text>
-<text x="147" y="89.8" font-size="1.8" style="fill:#000">A3 (UL)</text>
-<text x="95" y="92.2" font-size="1.8" style="fill:#000" font-weight="bold">4</text>
+<text x="8" y="125.2" font-size="1.8" style="fill:#000" font-weight="bold">X6</text>
+<text x="26" y="125.2" font-size="1.8" style="fill:#000">lid (UV array, switch S5) and the argon valve</text>
+<text x="73" y="125.2" font-size="1.8" style="fill:#000">field rail</text>
+<text x="8" y="127.6" font-size="1.8" style="fill:#000" font-weight="bold">X7</text>
+<text x="26" y="127.6" font-size="1.8" style="fill:#000">status tower: red, amber, green, buzzer, common</text>
+<text x="73" y="127.6" font-size="1.8" style="fill:#000">field rail</text>
+<text x="8" y="130" font-size="1.8" style="fill:#000" font-weight="bold">X8</text>
+<text x="26" y="130" font-size="1.8" style="fill:#000">spare (was the screen supply and the home</text>
+<text x="26" y="132.4" font-size="1.8" style="fill:#000">button)</text>
+<text x="73" y="130" font-size="1.8" style="fill:#000">field rail</text>
+<text x="8" y="134.8" font-size="1.8" style="fill:#000" font-weight="bold">Mega</text>
+<text x="26" y="134.8" font-size="1.8" style="fill:#000">Arduino Mega 2560 on a screw shield; runs on the</text>
+<text x="26" y="137.2" font-size="1.8" style="fill:#000">Pi's USB</text>
+<text x="73" y="134.8" font-size="1.8" style="fill:#000">logic rail</text>
+<text x="8" y="139.6" font-size="1.8" style="fill:#000" font-weight="bold">0V-S</text>
+<text x="26" y="139.6" font-size="1.8" style="fill:#000">signal 0 V bus, 10 linked: driver COMs, Mega</text>
+<text x="26" y="142" font-size="1.8" style="fill:#000">GND, endstops</text>
+<text x="73" y="139.6" font-size="1.8" style="fill:#000">logic rail</text>
+<text x="8" y="144.4" font-size="1.8" style="fill:#000" font-weight="bold">0V-S2</text>
+<text x="26" y="144.4" font-size="1.8" style="fill:#000">second 0V-S group: SSR input returns, S5 return</text>
+<text x="73" y="144.4" font-size="1.8" style="fill:#000">logic rail</text>
+<text x="8" y="146.8" font-size="1.8" style="fill:#000" font-weight="bold">SSR-UV</text>
+<text x="26" y="146.8" font-size="1.8" style="fill:#000">DC solid-state relay: Mega pin 4 switches the UV</text>
+<text x="26" y="149.2" font-size="1.8" style="fill:#000">array</text>
+<text x="73" y="146.8" font-size="1.8" style="fill:#000">SSR rail</text>
+<text x="8" y="151.6" font-size="1.8" style="fill:#000" font-weight="bold">SSR-valve</text>
+<text x="26" y="151.6" font-size="1.8" style="fill:#000">DC solid-state relay: Mega pin 42 switches the</text>
+<text x="26" y="154" font-size="1.8" style="fill:#000">argon valve</text>
+<text x="73" y="151.6" font-size="1.8" style="fill:#000">SSR rail</text>
+<text x="8" y="156.4" font-size="1.8" style="fill:#000" font-weight="bold">tower R A G</text>
+<text x="26" y="156.4" font-size="1.8" style="fill:#000">DC SSRs: Pi GPIO 5, 6, 13 switch the red, amber,</text>
+<text x="26" y="158.8" font-size="1.8" style="fill:#000">green lamps</text>
+<text x="73" y="156.4" font-size="1.8" style="fill:#000">SSR rail</text>
+<text x="8" y="161.2" font-size="1.8" style="fill:#000" font-weight="bold">buzzer</text>
+<text x="26" y="161.2" font-size="1.8" style="fill:#000">DC SSR: Pi GPIO 26 switches the tower's buzzer</text>
+<text x="73" y="161.2" font-size="1.8" style="fill:#000">SSR rail</text>
+<text x="8" y="163.6" font-size="1.8" style="fill:#000" font-weight="bold">X ... C</text>
+<text x="26" y="163.6" font-size="1.8" style="fill:#000">TB6600 drivers: X, Y1, Y2 (follows Y), Z, A</text>
+<text x="26" y="166" font-size="1.8" style="fill:#000">(filter feed), B (syringe height), C (syringe)</text>
+<text x="73" y="163.6" font-size="1.8" style="fill:#000">drivers rail</text>
+<text x="8" y="168.4" font-size="1.8" style="fill:#000" font-weight="bold">U</text>
+<text x="26" y="168.4" font-size="1.8" style="fill:#000">TB6600 driver of the mask library elevator (U</text>
+<text x="26" y="170.8" font-size="1.8" style="fill:#000">axis, issue #264), on F2-12</text>
+<text x="73" y="168.4" font-size="1.8" style="fill:#000">drivers rail</text>
+<text x="8" y="173.2" font-size="1.8" style="fill:#000" font-weight="bold">shield bar</text>
+<text x="26" y="173.2" font-size="1.8" style="fill:#000">Siemens EC2GB152: a terminal for each motor</text>
+<text x="26" y="175.6" font-size="1.8" style="fill:#000">cable's drain wire, bonded to PE</text>
+<text x="73" y="173.2" font-size="1.8" style="fill:#000">beside the motor</text>
+<text x="73" y="175.6" font-size="1.8" style="fill:#000">duct</text>
+<text x="8" y="178" font-size="1.8" style="fill:#000" font-weight="bold">ground bar</text>
+<text x="26" y="178" font-size="1.8" style="fill:#000">upper PE bar on the upper plate's PE stud</text>
+<text x="73" y="178" font-size="1.8" style="fill:#000">behind back run</text>
+<text x="8" y="180.4" font-size="1.8" style="fill:#000" font-weight="bold">12 V DC-DC</text>
+<text x="26" y="180.4" font-size="1.8" style="fill:#000">Mean Well DDR-60G-12, isolated: 12 V for the</text>
+<text x="26" y="182.8" font-size="1.8" style="fill:#000">screen, fed by F1-3</text>
+<text x="73" y="180.4" font-size="1.8" style="fill:#000">behind slot 2</text>
+<text x="8" y="186.4" font-size="2.3" font-weight="bold">Outside the box (sheet 1)</text>
+<text x="8" y="189.4" font-size="1.8" style="fill:#000" font-weight="bold">S1, H1</text>
+<text x="26" y="189.4" font-size="1.8" style="fill:#000">panel knob that switches K1 on; H1 its lamp, lit</text>
+<text x="26" y="191.8" font-size="1.8" style="fill:#000">while K1 is in</text>
+<text x="73" y="189.4" font-size="1.8" style="fill:#000">operator panel</text>
+<text x="8" y="194.2" font-size="1.8" style="fill:#000" font-weight="bold">S2</text>
+<text x="26" y="194.2" font-size="1.8" style="fill:#000">E-stop mushroom: NC1 drops K2, NC2 tells the Pi</text>
+<text x="26" y="196.6" font-size="1.8" style="fill:#000">(GPIO 20)</text>
+<text x="73" y="194.2" font-size="1.8" style="fill:#000">operator panel</text>
+<text x="8" y="199" font-size="1.8" style="fill:#000" font-weight="bold">S3</text>
+<text x="26" y="199" font-size="1.8" style="fill:#000">Reset push button (NO): pulls K2 in after an</text>
+<text x="26" y="201.4" font-size="1.8" style="fill:#000">E-stop</text>
+<text x="73" y="199" font-size="1.8" style="fill:#000">operator panel</text>
+<text x="95" y="22" font-size="1.8" style="fill:#000" font-weight="bold">S4</text>
+<text x="113" y="22" font-size="1.8" style="fill:#000">lid switch in series with the UV array: closed =</text>
+<text x="113" y="24.4" font-size="1.8" style="fill:#000">lid shut</text>
+<text x="160" y="22" font-size="1.8" style="fill:#000">lid</text>
+<text x="95" y="26.8" font-size="1.8" style="fill:#000" font-weight="bold">S5</text>
+<text x="113" y="26.8" font-size="1.8" style="fill:#000">lid switch to Mega pin 39 (UV_LID_INTERLOCK, off</text>
+<text x="113" y="29.2" font-size="1.8" style="fill:#000">for now)</text>
+<text x="160" y="26.8" font-size="1.8" style="fill:#000">lid</text>
+<text x="95" y="31.6" font-size="1.8" style="fill:#000" font-weight="bold">S6</text>
+<text x="113" y="31.6" font-size="1.8" style="fill:#000">Start / Resume push button (NO, green): Pi GPIO</text>
+<text x="113" y="34" font-size="1.8" style="fill:#000">16, Run All or resume a hold</text>
+<text x="160" y="31.6" font-size="1.8" style="fill:#000">operator panel</text>
+<text x="95" y="36.4" font-size="1.8" style="fill:#000" font-weight="bold">S7</text>
+<text x="113" y="36.4" font-size="1.8" style="fill:#000">Stop push button (NO, red): Pi GPIO 25, M410 and</text>
+<text x="113" y="38.8" font-size="1.8" style="fill:#000">a soft stop of the run</text>
+<text x="160" y="36.4" font-size="1.8" style="fill:#000">operator panel</text>
+<text x="95" y="41.2" font-size="1.8" style="fill:#000" font-weight="bold">D1</text>
+<text x="113" y="41.2" font-size="1.8" style="fill:#000">1N4007 across the argon valve's coil, band to +</text>
+<text x="160" y="41.2" font-size="1.8" style="fill:#000">at the valve</text>
+<text x="95" y="43.6" font-size="1.8" style="fill:#000" font-weight="bold">Pi</text>
+<text x="113" y="43.6" font-size="1.8" style="fill:#000">Raspberry Pi 5 with the touch screen, runs</text>
+<text x="113" y="46" font-size="1.8" style="fill:#000">rmr_bridge.py</text>
+<text x="160" y="43.6" font-size="1.8" style="fill:#000">operator panel</text>
+<text x="95" y="48.4" font-size="1.8" style="fill:#000" font-weight="bold">screen</text>
+<text x="113" y="48.4" font-size="1.8" style="fill:#000">10.1 in touch screen: HDMI and USB from the Pi,</text>
+<text x="113" y="50.8" font-size="1.8" style="fill:#000">12 V from the DC-DC</text>
+<text x="160" y="48.4" font-size="1.8" style="fill:#000">operator panel</text>
+<text x="95" y="53.2" font-size="1.8" style="fill:#000" font-weight="bold">ODrive</text>
+<text x="113" y="53.2" font-size="1.8" style="fill:#000">ODrive S1 spin coater drive; J11 is its UART</text>
+<text x="160" y="53.2" font-size="1.8" style="fill:#000">spin coater base</text>
+<text x="95" y="55.6" font-size="1.8" style="fill:#000" font-weight="bold">X, Y (nodes)</text>
+<text x="113" y="55.6" font-size="1.8" style="fill:#000">E-stop latch nodes: X after NC1, Y after S3</text>
+<text x="113" y="58" font-size="1.8" style="fill:#000">(sheet 1, rung B)</text>
+<text x="160" y="55.6" font-size="1.8" style="fill:#000"></text>
+<text x="95" y="61.6" font-size="2.3" font-weight="bold">Terminal plan</text>
+<text x="95" y="64.6" font-size="1.8" style="fill:#555" font-weight="bold">No.</text>
+<text x="100" y="64.6" font-size="1.8" style="fill:#555">label</text>
+<text x="107.5" y="64.6" font-size="1.8" style="fill:#555">in the box (by)</text>
+<text x="147" y="64.6" font-size="1.8" style="fill:#555">field side (by)</text>
+<text x="95" y="68.2" font-size="2.3" font-weight="bold">X2  (upper deck)</text>
+<text x="95" y="71.2" font-size="1.8" style="fill:#000" font-weight="bold">1</text>
+<text x="100" y="71.2" font-size="1.8" style="fill:#000">1</text>
+<text x="107.5" y="71.2" font-size="1.8" style="fill:#000">door cable, LF (slot 3); F1-5 (slot 3)</text>
+<text x="147" y="71.2" font-size="1.8" style="fill:#000">+24 V to S2 NC1</text>
+<text x="95" y="73.6" font-size="1.8" style="fill:#000" font-weight="bold">2</text>
+<text x="100" y="73.6" font-size="1.8" style="fill:#000">2</text>
+<text x="107.5" y="73.6" font-size="1.8" style="fill:#000">door cable, LF (slot 3)</text>
+<text x="147" y="73.6" font-size="1.8" style="fill:#000">NC1 out, S3 in (node X)</text>
+<text x="95" y="76" font-size="1.8" style="fill:#000" font-weight="bold">3</text>
+<text x="100" y="76" font-size="1.8" style="fill:#000">2b</text>
+<text x="107.5" y="76" font-size="1.8" style="fill:#000">K2 5 (slot 3)</text>
+<text x="147" y="76" font-size="1.8" style="fill:#000">-</text>
+<text x="95" y="78.4" font-size="1.8" style="fill:#000" font-weight="bold">4</text>
+<text x="100" y="78.4" font-size="1.8" style="fill:#000">3</text>
+<text x="107.5" y="78.4" font-size="1.8" style="fill:#000">door cable, LF (slot 3); K2 6 (slot 3)</text>
+<text x="147" y="78.4" font-size="1.8" style="fill:#000">S3 out (node Y)</text>
+<text x="95" y="80.8" font-size="1.8" style="fill:#000" font-weight="bold">5</text>
+<text x="100" y="80.8" font-size="1.8" style="fill:#000">3b</text>
+<text x="107.5" y="80.8" font-size="1.8" style="fill:#000">K2 A1 (slot 3)</text>
+<text x="147" y="80.8" font-size="1.8" style="fill:#000">-</text>
+<text x="95" y="83.2" font-size="1.8" style="fill:#000" font-weight="bold">6</text>
+<text x="100" y="83.2" font-size="1.8" style="fill:#000">4</text>
+<text x="107.5" y="83.2" font-size="1.8" style="fill:#000">-</text>
+<text x="147" y="83.2" font-size="1.8" style="fill:#000">spare: NC2 is wired at the panel</text>
+<text x="95" y="85.6" font-size="1.8" style="fill:#000" font-weight="bold">7</text>
+<text x="100" y="85.6" font-size="1.8" style="fill:#000">5</text>
+<text x="107.5" y="85.6" font-size="1.8" style="fill:#000">-</text>
+<text x="147" y="85.6" font-size="1.8" style="fill:#000">spare</text>
+<text x="95" y="89.2" font-size="2.3" font-weight="bold">P-UL  (upper deck)</text>
+<text x="95" y="92.2" font-size="1.8" style="fill:#000" font-weight="bold">1</text>
 <text x="100" y="92.2" font-size="1.8" style="fill:#000">24</text>
 <text x="107.5" y="92.2" font-size="1.8" style="fill:#000">-</text>
-<text x="147" y="92.2" font-size="1.8" style="fill:#000">library B beam cable: +24 V (UL)</text>
-<text x="95" y="94.6" font-size="1.8" style="fill:#000" font-weight="bold">5</text>
+<text x="147" y="92.2" font-size="1.8" style="fill:#000">library A beam cable: +24 V (UL)</text>
+<text x="95" y="94.6" font-size="1.8" style="fill:#000" font-weight="bold">2</text>
 <text x="100" y="94.6" font-size="1.8" style="fill:#000">0V</text>
 <text x="107.5" y="94.6" font-size="1.8" style="fill:#000">-</text>
-<text x="147" y="94.6" font-size="1.8" style="fill:#000">library B beam cable: 0 V (UL)</text>
-<text x="95" y="97" font-size="1.8" style="fill:#000" font-weight="bold">6</text>
-<text x="100" y="97" font-size="1.8" style="fill:#000">A4</text>
+<text x="147" y="94.6" font-size="1.8" style="fill:#000">library A beam cable: 0 V (UL)</text>
+<text x="95" y="97" font-size="1.8" style="fill:#000" font-weight="bold">3</text>
+<text x="100" y="97" font-size="1.8" style="fill:#000">A3</text>
 <text x="107.5" y="97" font-size="1.8" style="fill:#000">-</text>
-<text x="147" y="97" font-size="1.8" style="fill:#000">library B beam cable: beam on pin</text>
-<text x="147" y="99.4" font-size="1.8" style="fill:#000">A4 (UL)</text>
-<text x="95" y="101.8" font-size="1.8" style="fill:#000" font-weight="bold">7</text>
+<text x="147" y="97" font-size="1.8" style="fill:#000">library A beam cable: beam on pin</text>
+<text x="147" y="99.4" font-size="1.8" style="fill:#000">A3 (UL)</text>
+<text x="95" y="101.8" font-size="1.8" style="fill:#000" font-weight="bold">4</text>
 <text x="100" y="101.8" font-size="1.8" style="fill:#000">24</text>
 <text x="107.5" y="101.8" font-size="1.8" style="fill:#000">-</text>
-<text x="147" y="101.8" font-size="1.8" style="fill:#000">C's B1 beam cable: +24 V (UL)</text>
-<text x="95" y="104.2" font-size="1.8" style="fill:#000" font-weight="bold">8</text>
+<text x="147" y="101.8" font-size="1.8" style="fill:#000">library B beam cable: +24 V (UL)</text>
+<text x="95" y="104.2" font-size="1.8" style="fill:#000" font-weight="bold">5</text>
 <text x="100" y="104.2" font-size="1.8" style="fill:#000">0V</text>
-<text x="107.5" y="104.2" font-size="1.8" style="fill:#000">0V-S</text>
-<text x="147" y="104.2" font-size="1.8" style="fill:#000">C's B1 beam cable: 0 V (UL)</text>
-<text x="95" y="106.6" font-size="1.8" style="fill:#000" font-weight="bold">9</text>
-<text x="100" y="106.6" font-size="1.8" style="fill:#000">15</text>
-<text x="107.5" y="106.6" font-size="1.8" style="fill:#000">Mega 15</text>
-<text x="147" y="106.6" font-size="1.8" style="fill:#000">C's B1 beam cable: beam on pin 15</text>
-<text x="147" y="109" font-size="1.8" style="fill:#000">(UL)</text>
-<text x="95" y="111.4" font-size="1.8" style="fill:#000" font-weight="bold">10</text>
+<text x="107.5" y="104.2" font-size="1.8" style="fill:#000">-</text>
+<text x="147" y="104.2" font-size="1.8" style="fill:#000">library B beam cable: 0 V (UL)</text>
+<text x="95" y="106.6" font-size="1.8" style="fill:#000" font-weight="bold">6</text>
+<text x="100" y="106.6" font-size="1.8" style="fill:#000">A4</text>
+<text x="107.5" y="106.6" font-size="1.8" style="fill:#000">-</text>
+<text x="147" y="106.6" font-size="1.8" style="fill:#000">library B beam cable: beam on pin</text>
+<text x="147" y="109" font-size="1.8" style="fill:#000">A4 (UL)</text>
+<text x="95" y="111.4" font-size="1.8" style="fill:#000" font-weight="bold">7</text>
 <text x="100" y="111.4" font-size="1.8" style="fill:#000">24</text>
 <text x="107.5" y="111.4" font-size="1.8" style="fill:#000">-</text>
-<text x="147" y="111.4" font-size="1.8" style="fill:#000">C's B2 beam cable: +24 V (UL)</text>
-<text x="95" y="113.8" font-size="1.8" style="fill:#000" font-weight="bold">11</text>
+<text x="147" y="111.4" font-size="1.8" style="fill:#000">C's B1 beam cable: +24 V (UL)</text>
+<text x="95" y="113.8" font-size="1.8" style="fill:#000" font-weight="bold">8</text>
 <text x="100" y="113.8" font-size="1.8" style="fill:#000">0V</text>
-<text x="107.5" y="113.8" font-size="1.8" style="fill:#000">-</text>
-<text x="147" y="113.8" font-size="1.8" style="fill:#000">C's B2 beam cable: 0 V (UL)</text>
-<text x="95" y="116.2" font-size="1.8" style="fill:#000" font-weight="bold">12</text>
-<text x="100" y="116.2" font-size="1.8" style="fill:#000">47</text>
-<text x="107.5" y="116.2" font-size="1.8" style="fill:#000">-</text>
-<text x="147" y="116.2" font-size="1.8" style="fill:#000">C's B2 beam cable: beam on pin 47</text>
+<text x="107.5" y="113.8" font-size="1.8" style="fill:#000">0V-S</text>
+<text x="147" y="113.8" font-size="1.8" style="fill:#000">C's B1 beam cable: 0 V (UL)</text>
+<text x="95" y="116.2" font-size="1.8" style="fill:#000" font-weight="bold">9</text>
+<text x="100" y="116.2" font-size="1.8" style="fill:#000">15</text>
+<text x="107.5" y="116.2" font-size="1.8" style="fill:#000">Mega 15</text>
+<text x="147" y="116.2" font-size="1.8" style="fill:#000">C's B1 beam cable: beam on pin 15</text>
 <text x="147" y="118.6" font-size="1.8" style="fill:#000">(UL)</text>
-<text x="95" y="122.2" font-size="2.3" font-weight="bold">X4  (upper deck)</text>
-<text x="95" y="125.2" font-size="1.8" style="fill:#000" font-weight="bold">1</text>
-<text x="100" y="125.2" font-size="1.8" style="fill:#000">3</text>
-<text x="107.5" y="125.2" font-size="1.8" style="fill:#000">Mega 3</text>
-<text x="147" y="125.2" font-size="1.8" style="fill:#000">endstop X signal (UB)</text>
-<text x="95" y="127.6" font-size="1.8" style="fill:#000" font-weight="bold">2</text>
-<text x="100" y="127.6" font-size="1.8" style="fill:#000">14</text>
-<text x="107.5" y="127.6" font-size="1.8" style="fill:#000">Mega 14</text>
-<text x="147" y="127.6" font-size="1.8" style="fill:#000">endstop Y signal (UB)</text>
-<text x="95" y="130" font-size="1.8" style="fill:#000" font-weight="bold">3</text>
-<text x="100" y="130" font-size="1.8" style="fill:#000">40</text>
-<text x="107.5" y="130" font-size="1.8" style="fill:#000">Mega 40</text>
-<text x="147" y="130" font-size="1.8" style="fill:#000">endstop Z signal (UB)</text>
-<text x="95" y="132.4" font-size="1.8" style="fill:#000" font-weight="bold">4</text>
-<text x="100" y="132.4" font-size="1.8" style="fill:#000">23</text>
-<text x="107.5" y="132.4" font-size="1.8" style="fill:#000">Mega 23</text>
-<text x="147" y="132.4" font-size="1.8" style="fill:#000">endstop B signal (UB)</text>
-<text x="95" y="134.8" font-size="1.8" style="fill:#000" font-weight="bold">5</text>
-<text x="100" y="134.8" font-size="1.8" style="fill:#000">A9</text>
-<text x="107.5" y="134.8" font-size="1.8" style="fill:#000">Mega A9</text>
-<text x="147" y="134.8" font-size="1.8" style="fill:#000">endstop C signal (UB)</text>
-<text x="95" y="137.2" font-size="1.8" style="fill:#000" font-weight="bold">6</text>
-<text x="100" y="137.2" font-size="1.8" style="fill:#000">C</text>
-<text x="107.5" y="137.2" font-size="1.8" style="fill:#000">0V-S</text>
-<text x="147" y="137.2" font-size="1.8" style="fill:#000">endstop X common (UB)</text>
-<text x="95" y="139.6" font-size="1.8" style="fill:#000" font-weight="bold">7</text>
-<text x="100" y="139.6" font-size="1.8" style="fill:#000">C</text>
-<text x="107.5" y="139.6" font-size="1.8" style="fill:#000">bridged to 6</text>
-<text x="147" y="139.6" font-size="1.8" style="fill:#000">endstop Y common (UB)</text>
-<text x="95" y="142" font-size="1.8" style="fill:#000" font-weight="bold">8</text>
-<text x="100" y="142" font-size="1.8" style="fill:#000">C</text>
-<text x="107.5" y="142" font-size="1.8" style="fill:#000">bridged to 6</text>
-<text x="147" y="142" font-size="1.8" style="fill:#000">endstop Z common (UB)</text>
-<text x="95" y="144.4" font-size="1.8" style="fill:#000" font-weight="bold">9</text>
-<text x="100" y="144.4" font-size="1.8" style="fill:#000">C</text>
-<text x="107.5" y="144.4" font-size="1.8" style="fill:#000">bridged to 6</text>
-<text x="147" y="144.4" font-size="1.8" style="fill:#000">endstop B common (UB)</text>
-<text x="95" y="146.8" font-size="1.8" style="fill:#000" font-weight="bold">10</text>
+<text x="95" y="121" font-size="1.8" style="fill:#000" font-weight="bold">10</text>
+<text x="100" y="121" font-size="1.8" style="fill:#000">24</text>
+<text x="107.5" y="121" font-size="1.8" style="fill:#000">-</text>
+<text x="147" y="121" font-size="1.8" style="fill:#000">C's B2 beam cable: +24 V (UL)</text>
+<text x="95" y="123.4" font-size="1.8" style="fill:#000" font-weight="bold">11</text>
+<text x="100" y="123.4" font-size="1.8" style="fill:#000">0V</text>
+<text x="107.5" y="123.4" font-size="1.8" style="fill:#000">-</text>
+<text x="147" y="123.4" font-size="1.8" style="fill:#000">C's B2 beam cable: 0 V (UL)</text>
+<text x="95" y="125.8" font-size="1.8" style="fill:#000" font-weight="bold">12</text>
+<text x="100" y="125.8" font-size="1.8" style="fill:#000">47</text>
+<text x="107.5" y="125.8" font-size="1.8" style="fill:#000">-</text>
+<text x="147" y="125.8" font-size="1.8" style="fill:#000">C's B2 beam cable: beam on pin 47</text>
+<text x="147" y="128.2" font-size="1.8" style="fill:#000">(UL)</text>
+<text x="95" y="131.8" font-size="2.3" font-weight="bold">X4  (upper deck)</text>
+<text x="95" y="134.8" font-size="1.8" style="fill:#000" font-weight="bold">1</text>
+<text x="100" y="134.8" font-size="1.8" style="fill:#000">3</text>
+<text x="107.5" y="134.8" font-size="1.8" style="fill:#000">Mega 3</text>
+<text x="147" y="134.8" font-size="1.8" style="fill:#000">endstop X signal (UB)</text>
+<text x="95" y="137.2" font-size="1.8" style="fill:#000" font-weight="bold">2</text>
+<text x="100" y="137.2" font-size="1.8" style="fill:#000">14</text>
+<text x="107.5" y="137.2" font-size="1.8" style="fill:#000">Mega 14</text>
+<text x="147" y="137.2" font-size="1.8" style="fill:#000">endstop Y signal (UB)</text>
+<text x="95" y="139.6" font-size="1.8" style="fill:#000" font-weight="bold">3</text>
+<text x="100" y="139.6" font-size="1.8" style="fill:#000">40</text>
+<text x="107.5" y="139.6" font-size="1.8" style="fill:#000">Mega 40</text>
+<text x="147" y="139.6" font-size="1.8" style="fill:#000">endstop Z signal (UB)</text>
+<text x="95" y="142" font-size="1.8" style="fill:#000" font-weight="bold">4</text>
+<text x="100" y="142" font-size="1.8" style="fill:#000">23</text>
+<text x="107.5" y="142" font-size="1.8" style="fill:#000">Mega 23</text>
+<text x="147" y="142" font-size="1.8" style="fill:#000">endstop B signal (UB)</text>
+<text x="95" y="144.4" font-size="1.8" style="fill:#000" font-weight="bold">5</text>
+<text x="100" y="144.4" font-size="1.8" style="fill:#000">A9</text>
+<text x="107.5" y="144.4" font-size="1.8" style="fill:#000">Mega A9</text>
+<text x="147" y="144.4" font-size="1.8" style="fill:#000">endstop C signal (UB)</text>
+<text x="95" y="146.8" font-size="1.8" style="fill:#000" font-weight="bold">6</text>
 <text x="100" y="146.8" font-size="1.8" style="fill:#000">C</text>
-<text x="107.5" y="146.8" font-size="1.8" style="fill:#000">bridged to 6</text>
-<text x="147" y="146.8" font-size="1.8" style="fill:#000">endstop C common (UB)</text>
-<text x="95" y="150.4" font-size="2.3" font-weight="bold">X5  (upper deck)</text>
-<text x="95" y="153.4" font-size="1.8" style="fill:#000" font-weight="bold">1</text>
-<text x="100" y="153.4" font-size="1.8" style="fill:#000">V+</text>
-<text x="107.5" y="153.4" font-size="1.8" style="fill:#000">servo PSU OUT+ (slot 2)</text>
-<text x="147" y="153.4" font-size="1.8" style="fill:#000">gripper servo +5.4 V (UB)</text>
-<text x="95" y="155.8" font-size="1.8" style="fill:#000" font-weight="bold">2</text>
-<text x="100" y="155.8" font-size="1.8" style="fill:#000">V+</text>
-<text x="107.5" y="155.8" font-size="1.8" style="fill:#000">bridged to 1</text>
-<text x="147" y="155.8" font-size="1.8" style="fill:#000">lid servo +5.4 V (UB)</text>
-<text x="95" y="158.2" font-size="1.8" style="fill:#000" font-weight="bold">3</text>
-<text x="100" y="158.2" font-size="1.8" style="fill:#000">0V</text>
-<text x="107.5" y="158.2" font-size="1.8" style="fill:#000">servo PSU OUT- (slot 2)</text>
-<text x="147" y="158.2" font-size="1.8" style="fill:#000">gripper servo 0 V (UB)</text>
-<text x="95" y="160.6" font-size="1.8" style="fill:#000" font-weight="bold">4</text>
-<text x="100" y="160.6" font-size="1.8" style="fill:#000">0V</text>
-<text x="107.5" y="160.6" font-size="1.8" style="fill:#000">bridged to 3</text>
-<text x="147" y="160.6" font-size="1.8" style="fill:#000">lid servo 0 V (UB)</text>
-<text x="95" y="163" font-size="1.8" style="fill:#000" font-weight="bold">5</text>
-<text x="100" y="163" font-size="1.8" style="fill:#000">P0</text>
-<text x="107.5" y="163" font-size="1.8" style="fill:#000">Mega 5</text>
-<text x="147" y="163" font-size="1.8" style="fill:#000">gripper servo signal (UB)</text>
-<text x="95" y="165.4" font-size="1.8" style="fill:#000" font-weight="bold">6</text>
-<text x="100" y="165.4" font-size="1.8" style="fill:#000">P1</text>
-<text x="107.5" y="165.4" font-size="1.8" style="fill:#000">Mega 6</text>
-<text x="147" y="165.4" font-size="1.8" style="fill:#000">lid servo signal (UB)</text>
-<text x="95" y="169" font-size="2.3" font-weight="bold">X6  (upper deck)</text>
-<text x="95" y="172" font-size="1.8" style="fill:#000" font-weight="bold">1</text>
-<text x="100" y="172" font-size="1.8" style="fill:#000">UV+</text>
-<text x="107.5" y="172" font-size="1.8" style="fill:#000">SSR-UV out -</text>
-<text x="147" y="172" font-size="1.8" style="fill:#000">S4, then the UV array + (UB)</text>
-<text x="95" y="174.4" font-size="1.8" style="fill:#000" font-weight="bold">2</text>
-<text x="100" y="174.4" font-size="1.8" style="fill:#000">UV-</text>
-<text x="107.5" y="174.4" font-size="1.8" style="fill:#000">0V-P 2 (slot 2)</text>
-<text x="147" y="174.4" font-size="1.8" style="fill:#000">UV array - (UB)</text>
-<text x="95" y="176.8" font-size="1.8" style="fill:#000" font-weight="bold">3</text>
-<text x="100" y="176.8" font-size="1.8" style="fill:#000">S5</text>
-<text x="107.5" y="176.8" font-size="1.8" style="fill:#000">Mega 39</text>
-<text x="147" y="176.8" font-size="1.8" style="fill:#000">lid switch S5 (UB)</text>
-<text x="95" y="179.2" font-size="1.8" style="fill:#000" font-weight="bold">4</text>
-<text x="100" y="179.2" font-size="1.8" style="fill:#000">S5c</text>
-<text x="107.5" y="179.2" font-size="1.8" style="fill:#000">0V-S2</text>
-<text x="147" y="179.2" font-size="1.8" style="fill:#000">S5's other side (UB)</text>
-<text x="95" y="181.6" font-size="1.8" style="fill:#000" font-weight="bold">5</text>
-<text x="100" y="181.6" font-size="1.8" style="fill:#000">V+</text>
-<text x="107.5" y="181.6" font-size="1.8" style="fill:#000">SSR-valve out -</text>
-<text x="147" y="181.6" font-size="1.8" style="fill:#000">argon valve + (D1 across) (UB)</text>
-<text x="95" y="184" font-size="1.8" style="fill:#000" font-weight="bold">6</text>
-<text x="100" y="184" font-size="1.8" style="fill:#000">V-</text>
+<text x="107.5" y="146.8" font-size="1.8" style="fill:#000">0V-S</text>
+<text x="147" y="146.8" font-size="1.8" style="fill:#000">endstop X common (UB)</text>
+<text x="95" y="149.2" font-size="1.8" style="fill:#000" font-weight="bold">7</text>
+<text x="100" y="149.2" font-size="1.8" style="fill:#000">C</text>
+<text x="107.5" y="149.2" font-size="1.8" style="fill:#000">bridged to 6</text>
+<text x="147" y="149.2" font-size="1.8" style="fill:#000">endstop Y common (UB)</text>
+<text x="95" y="151.6" font-size="1.8" style="fill:#000" font-weight="bold">8</text>
+<text x="100" y="151.6" font-size="1.8" style="fill:#000">C</text>
+<text x="107.5" y="151.6" font-size="1.8" style="fill:#000">bridged to 6</text>
+<text x="147" y="151.6" font-size="1.8" style="fill:#000">endstop Z common (UB)</text>
+<text x="95" y="154" font-size="1.8" style="fill:#000" font-weight="bold">9</text>
+<text x="100" y="154" font-size="1.8" style="fill:#000">C</text>
+<text x="107.5" y="154" font-size="1.8" style="fill:#000">bridged to 6</text>
+<text x="147" y="154" font-size="1.8" style="fill:#000">endstop B common (UB)</text>
+<text x="95" y="156.4" font-size="1.8" style="fill:#000" font-weight="bold">10</text>
+<text x="100" y="156.4" font-size="1.8" style="fill:#000">C</text>
+<text x="107.5" y="156.4" font-size="1.8" style="fill:#000">bridged to 6</text>
+<text x="147" y="156.4" font-size="1.8" style="fill:#000">endstop C common (UB)</text>
+<text x="95" y="160" font-size="2.3" font-weight="bold">X5  (upper deck)</text>
+<text x="95" y="163" font-size="1.8" style="fill:#000" font-weight="bold">1</text>
+<text x="100" y="163" font-size="1.8" style="fill:#000">V+</text>
+<text x="107.5" y="163" font-size="1.8" style="fill:#000">servo PSU OUT+ (slot 2)</text>
+<text x="147" y="163" font-size="1.8" style="fill:#000">gripper servo +5.4 V (UB)</text>
+<text x="95" y="165.4" font-size="1.8" style="fill:#000" font-weight="bold">2</text>
+<text x="100" y="165.4" font-size="1.8" style="fill:#000">V+</text>
+<text x="107.5" y="165.4" font-size="1.8" style="fill:#000">bridged to 1</text>
+<text x="147" y="165.4" font-size="1.8" style="fill:#000">lid servo +5.4 V (UB)</text>
+<text x="95" y="167.8" font-size="1.8" style="fill:#000" font-weight="bold">3</text>
+<text x="100" y="167.8" font-size="1.8" style="fill:#000">0V</text>
+<text x="107.5" y="167.8" font-size="1.8" style="fill:#000">servo PSU OUT- (slot 2)</text>
+<text x="147" y="167.8" font-size="1.8" style="fill:#000">gripper servo 0 V (UB)</text>
+<text x="95" y="170.2" font-size="1.8" style="fill:#000" font-weight="bold">4</text>
+<text x="100" y="170.2" font-size="1.8" style="fill:#000">0V</text>
+<text x="107.5" y="170.2" font-size="1.8" style="fill:#000">bridged to 3</text>
+<text x="147" y="170.2" font-size="1.8" style="fill:#000">lid servo 0 V (UB)</text>
+<text x="95" y="172.6" font-size="1.8" style="fill:#000" font-weight="bold">5</text>
+<text x="100" y="172.6" font-size="1.8" style="fill:#000">P0</text>
+<text x="107.5" y="172.6" font-size="1.8" style="fill:#000">Mega 5</text>
+<text x="147" y="172.6" font-size="1.8" style="fill:#000">gripper servo signal (UB)</text>
+<text x="95" y="175" font-size="1.8" style="fill:#000" font-weight="bold">6</text>
+<text x="100" y="175" font-size="1.8" style="fill:#000">P1</text>
+<text x="107.5" y="175" font-size="1.8" style="fill:#000">Mega 6</text>
+<text x="147" y="175" font-size="1.8" style="fill:#000">lid servo signal (UB)</text>
+<text x="95" y="178.6" font-size="2.3" font-weight="bold">X6  (upper deck)</text>
+<text x="95" y="181.6" font-size="1.8" style="fill:#000" font-weight="bold">1</text>
+<text x="100" y="181.6" font-size="1.8" style="fill:#000">UV+</text>
+<text x="107.5" y="181.6" font-size="1.8" style="fill:#000">SSR-UV out -</text>
+<text x="147" y="181.6" font-size="1.8" style="fill:#000">S4, then the UV array + (UB)</text>
+<text x="95" y="184" font-size="1.8" style="fill:#000" font-weight="bold">2</text>
+<text x="100" y="184" font-size="1.8" style="fill:#000">UV-</text>
 <text x="107.5" y="184" font-size="1.8" style="fill:#000">0V-P 2 (slot 2)</text>
-<text x="147" y="184" font-size="1.8" style="fill:#000">argon valve - (UB)</text>
+<text x="147" y="184" font-size="1.8" style="fill:#000">UV array - (UB)</text>
+<text x="95" y="186.4" font-size="1.8" style="fill:#000" font-weight="bold">3</text>
+<text x="100" y="186.4" font-size="1.8" style="fill:#000">S5</text>
+<text x="107.5" y="186.4" font-size="1.8" style="fill:#000">Mega 39</text>
+<text x="147" y="186.4" font-size="1.8" style="fill:#000">lid switch S5 (UB)</text>
+<text x="95" y="188.8" font-size="1.8" style="fill:#000" font-weight="bold">4</text>
+<text x="100" y="188.8" font-size="1.8" style="fill:#000">S5c</text>
+<text x="107.5" y="188.8" font-size="1.8" style="fill:#000">0V-S2</text>
+<text x="147" y="188.8" font-size="1.8" style="fill:#000">S5's other side (UB)</text>
+<text x="95" y="191.2" font-size="1.8" style="fill:#000" font-weight="bold">5</text>
+<text x="100" y="191.2" font-size="1.8" style="fill:#000">V+</text>
+<text x="107.5" y="191.2" font-size="1.8" style="fill:#000">SSR-valve out -</text>
+<text x="147" y="191.2" font-size="1.8" style="fill:#000">argon valve + (D1 across) (UB)</text>
+<text x="95" y="193.6" font-size="1.8" style="fill:#000" font-weight="bold">6</text>
+<text x="100" y="193.6" font-size="1.8" style="fill:#000">V-</text>
+<text x="107.5" y="193.6" font-size="1.8" style="fill:#000">0V-P 2 (slot 2)</text>
+<text x="147" y="193.6" font-size="1.8" style="fill:#000">argon valve - (UB)</text>
 <text x="182" y="22" font-size="2.3" font-weight="bold">X7  (upper deck)</text>
 <text x="182" y="25" font-size="1.8" style="fill:#000" font-weight="bold">1</text>
 <text x="187" y="25" font-size="1.8" style="fill:#000">R</text>
@@ -575,11 +581,11 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="268" y="32.2" font-size="1.8" style="fill:#000" font-weight="bold">UR</text>
 <text x="278" y="32.2" font-size="1.8" style="fill:#000">upper right grommet: motors X, Y1, Y2, Z, B, C; gantry PE</text>
 <text x="268" y="34.6" font-size="1.8" style="fill:#000" font-weight="bold">UB</text>
-<text x="278" y="34.6" font-size="1.8" style="fill:#000">upper back grommet: X4 to X7, sensor hub, camera</text>
+<text x="278" y="34.6" font-size="1.8" style="fill:#000">upper back grommet: X4 to X7, camera</text>
 <text x="268" y="37" font-size="1.8" style="fill:#000" font-weight="bold">LF</text>
-<text x="278" y="37" font-size="1.8" style="fill:#000">lower front grommet: Pi 5 V, screen 12 V, door cable</text>
+<text x="278" y="37" font-size="1.8" style="fill:#000">lower front grommet: Pi 5 V, screen 12 V, door cable, hub USB</text>
 <text x="268" y="39.4" font-size="1.8" style="fill:#000" font-weight="bold">LB</text>
-<text x="278" y="39.4" font-size="1.8" style="fill:#000">lower back grommet: ODrive 24 V, J11</text>
+<text x="278" y="39.4" font-size="1.8" style="fill:#000">lower back grommet: ODrive 24 V, J11, sensor hub cables, SDP810 tubes</text>
 <text x="268" y="41.8" font-size="1.8" style="fill:#000" font-weight="bold">inlet</text>
 <text x="278" y="41.8" font-size="1.8" style="fill:#000">IEC inlet with switch Q0, back panel</text>
 <text x="268" y="44.2" font-size="1.8" style="fill:#000" font-weight="bold">gland</text>

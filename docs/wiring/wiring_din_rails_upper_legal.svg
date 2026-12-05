@@ -967,7 +967,7 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <text x="87.76" y="195.8" font-size="1.15" stroke="#fff" stroke-width="0.52" paint-order="stroke">X, Y1, Y2, Z, B, C; the gantry PE trunk</text>
 <text x="250" y="66.83" font-size="1.1" text-anchor="middle" font-weight="bold" transform="rotate(-90 250 66.83)">UB, upper back</text>
 <text x="251.5" y="66.83" font-size="1.1" text-anchor="middle" transform="rotate(-90 251.5 66.83)">X4 to X7: endstops, servos, lid</text>
-<text x="253" y="66.83" font-size="1.1" text-anchor="middle" transform="rotate(-90 253 66.83)">and valve, tower; sensor hub, camera</text>
+<text x="253" y="66.83" font-size="1.1" text-anchor="middle" transform="rotate(-90 253 66.83)">and valve, tower; camera</text>
 <text x="256" y="30" font-size="2" font-weight="bold">Legend</text>
 <text x="262" y="33.2" font-size="1.3">110 VAC</text>
 <text x="309" y="33.2" font-size="1.3">+24 V always on (FB1)</text>
