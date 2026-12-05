@@ -248,10 +248,16 @@ def Tent():
     out["ChaseCap_Rear"] = Box3(s["InX"][0], s["InX"][1], fr["OuterY"][1], s["Rear"][0], top - c, top)
     out["ChaseBaffle_Rear"] = Box3(s["InX"][0], s["InX"][1], fr["OuterY"][1] + c, s["Rear"][0], *E.RearBaffleH)
     # the front film's bottom edge over each side chase: a strip at h 420 from the front skin to the corner post's back
-    # face, so the film seals there as on the front top member (review finding: without it a 3 mm slot opens to the room)
-    out["ChaseCap_FrontLeft"] = Box3(s["Left"][0], fr["OuterX"][0], s["InY"][0], fr["OuterY"][0] + E.Member, top - c, top)
-    out["ChaseCap_FrontRight"] = Box3(fr["OuterX"][1], s["Right"][0], s["InY"][0], fr["OuterY"][0] + E.Member, top - c,
-                                      top)
+    # face, so the film seals there as on the front top member (review finding: without it a 3 mm slot opens to the room).
+    # Each is notched round the outboard corner post's footprint (#344, 2026-12-05): the post runs from the bench to the
+    # ring through h 420
+    posts = [Box3(px, px + m, py, py + m, top - c - 1, top + 1) for px, py in E.Posts]
+    capL = Box3(s["Left"][0], fr["OuterX"][0], s["InY"][0], fr["OuterY"][0] + E.Member, top - c, top)
+    capR = Box3(fr["OuterX"][1], s["Right"][0], s["InY"][0], fr["OuterY"][0] + E.Member, top - c, top)
+    for p in posts:
+        capL, capR = capL.cut(p), capR.cut(p)
+    out["ChaseCap_FrontLeft"] = capL.removeSplitter()
+    out["ChaseCap_FrontRight"] = capR.removeSplitter()
     out["ChaseBaffle_CornerLeft"] = Box3(s["Left"][0], fr["OuterX"][0], fr["OuterY"][1], fr["OuterY"][1] + c,
                                          s["H"][0], top - c)
     out["ChaseBaffle_CornerRight"] = Box3(fr["OuterX"][1], s["Right"][0], fr["OuterY"][1], fr["OuterY"][1] + c,
@@ -868,6 +874,20 @@ def PassChecks(rep):
     rep("")
     rep("Pass-throughs, inlet and outlet")
     s = E.Skin
+    # the tent's side seal band on the L and R skins' inner faces (#344): no pass-through and no spacer in it
+    sb = E.SideSealBand
+    inBand = []
+    for p in E.PassThroughs:
+        if p["Face"] not in ("Left", "Right"):
+            continue
+        h = p["H"] if p["Kind"] == "collar" else (p["H"] - p["D"] / 2, p["H"] + p["D"] / 2)
+        y = p["Y"] if p["Kind"] == "collar" else (p["Y"] - p["D"] / 2, p["Y"] + p["D"] / 2)
+        if h[1] > sb["H"][0] and h[0] < sb["H"][1] and y[1] > sb["Y"][0] and y[0] < sb["Y"][1]:
+            inBand.append(p["Name"])
+    rep.Check(not inBand and E.SideSpacerBand[1] <= sb["H"][0],
+              "the tent's side seal band (SideSealBand, the L and R skins' inner faces, Y %.0f..%.2f, h %.0f..%.0f) holds "
+              "no pass-through (%s) and no spacer (side spacers to h %.0f)"
+              % (sb["Y"][0], sb["Y"][1], sb["H"][0], sb["H"][1], ", ".join(inBand) or "none", E.SideSpacerBand[1]))
     for p in E.PassThroughs:
         face = p["Face"]
         bands = E.MemberBands[{"Front": "front", "Rear": "back", "Left": "left", "Right": "right"}[face]]

@@ -1,5 +1,5 @@
-Enclosure interface (issue 332) v20261203-A: checks
-Result: 0 check(s) failed, 22 owed, 1 conflict(s), 0 warning(s)
+Enclosure interface (issue 332) v20261205-B: checks
+Result: 0 check(s) failed, 23 owed, 1 conflict(s), 0 warning(s)
   CONFLICT (#365): as-built lid (+X park) vs library until the C2 bracket is built: its swing crosses the library at lid height (h 295.2..338.1; the library's pads, payload and sp...
 Frame: X = machine X, Y from the front lower member's inner face toward the back, h above the table (the members' and the box's undersides); the bench top is FootH below h 0 (0: no feet)
 Tags: MEAS measured, CAD from another generator, PHOTO photo estimate, ASSUMED not measured, PROVISIONAL agreed with a lead, INTERFACE chosen here, DERIV derived. A failed check reads OWED when it rests on an ASSUMED, PHOTO or PROVISIONAL value, FAIL otherwise
@@ -64,6 +64,7 @@ Inputs
   RearSpacer                 60.800                       DERIV       max(box back face 463.35 + chase 50 - back members' outer face 478.79 = 34.56 rounded up to 35, LidBehindRear 50.8 + HeadSkinClear 10 = 60.8) = 60.8: the rear skin's spacers (standoffs from the back members' outer faces); the lid at its open stop sets it (enclosure lead, 2026-12-04; it was 35). Driven by the as-built lid; returns to 35 once the C2 bracket is built (#365), a one-line change (drop the LidBehindRear term)
   BottomSeal                 foam or brush strip under ea INTERFACE   the panels run down to the bench at h -FootH (0: no feet, so no gap under the members or the box and no internal pocket under the box)
   SideSpacerBand             (0.0, 20.0)                  INTERFACE   the side skins' spacers stand on the lower side members only (h 0..20), and the skins on the corner posts: at the top members' height the Y end plates and steppers sweep through the side chases (review finding, #348)
+  SideSealBand               {'Y': (0.0, 458.787499999999 INTERFACE>PROVISIONAL the L and R skins' inner faces between the outboard corner posts, h 390..420: the tent film's skirt and its hook strip; kept free of fasteners, spacers and labels (tent builder and enclosure lead, 2026-12-05, #344)
   LaserBed                   (457.2, 812.8)               MEAS        owner: the laser bed is 18 x 32 in
   Sheet                      (609.5999999999999, 609.5999 MEAS        owner: McMaster 1/8 in clear acrylic, 24 x 24 in sheets, trimmed to 24 x 18 for the laser
   PanelMax                   (457.2, 609.5999999999999)   DERIV       the largest one-piece panel: 457.2 x 609.6 (the bed's 18 in by the sheet's 24 in)
@@ -128,7 +129,7 @@ Inputs
   LidNormalOpenDeg           90.000                       MEAS        owner, 2026-12-04: 'just about 90' deg in plan between park (servo 30) and cure (servo 115), about the lid's vertical pivot axis; LidSwingDeg is the swing derived from the measured pivot and stowed centre
   LidOverSwingDeg            32.000                       ASSUMED     reserved past the cure end only (the open end has a bump stop, MEAS): a typed S above 115 at about 1.06 lid deg per servo deg (spin coater lead, 2026-12-04), unless a stop exists there
   LidPivotSide               rear                         MEAS        owner, 2026-12-04: the lid swings about a vertical axis on a rear vertical member, at the RMR's rear, which is machine -Y (Head.YZeroAtBack, measured 2026-12-03)
-  BasinD                     261.900                      PROVISIONAL spin coater lead, 2026-12-04: the basin's envelope diameter
+  BasinD                     252.000                      CAD         spin coater lead, 2026-12-05: tight bounding box of CAD/11_spin_coater/11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP, 252.0 x 252.0 x 100.0, max radius 126.0 at basin z 31.3; the prototype has the same footprint (owner). Was 261.9 PROVISIONAL, the loose box
   BasinRimH                  276.200                      ASSUMED     spin coater lead, 2026-12-04: the basin's rim at h 276.2 = the module's 176.2 to the basin (MEAS, SpinModule) + the basin's height, taking the basin on the module and the module on the table
   LidPivot                   X 127.0, Y 446.99            MEAS>PROVISIONAL owner, 2026-12-04: the lid's vertical pivot axis at X 127.0 (9 in from the left outer face) and 31.8 in from the rear exterior face
   LidStowed                  centre X 298.4, Y 389.89; ma MEAS>PROVISIONAL owner, 2026-12-04: the stowed lid's centre at X 298.4 and 88.9 in from the rear exterior face; its max X 419.9, which agrees with the centre + LidD / 2 = 419.05
@@ -161,8 +162,9 @@ Frame and head
   PASS  the measured top member (h 419.1 above the table) agrees with the design frame's h 420 within a tape tick (1/16 in): the gantry stands on no feet today
   PASS  head mast (X -50.0..820.0 over h 254..560) inside the frame's inner X -81.6..873.8 with the head interface's margin 2 at the top members' height (29.6 left, 51.8 right)
   PASS  head mast (Y 43.7..343.7) inside the frame's inner Y with the margin 2 (43.7 front, 115.1 back)
-  PASS  head carriages (X -60.1..830.1 over h 204..508) inside the frame's inner X -81.6..873.8 with the head interface's margin 2 at the top members' height (19.5 left, 41.7 right)
-  PASS  head carriages (Y 33.6..353.8) inside the frame's inner Y with the margin 2 (33.6 front, 105.0 back)
+  OWED  head sensor (X -87.7..857.7 over h 204..508) inside the frame's inner X -81.6..873.8 with the head interface's margin 2 at the top members' height (-8.1 left, 14.1 right). The round tier overstates the reach: Gripper-B does not rotate, and the head lead's voxel fit of v33 (#349) reaches toward -X, with the head at Z0 (ring face h 396.7), 78.2 at h 421.7..446.7, 80.8 at h 446.7..460.1 (the body) and about 83.4 at h 461.7..499.7 (the camera bridge). Against the side 2040's inner face (X -81.6, h 420..460) the first band clears by 3.4 and the body by 0.8, 1.2 under the 2 margin; the bridge band stands above the 2040, where the X beam's left-end hardware (not measured) is. The head lead takes it under #222 and #349: it needs machine X0 moved toward +X, not -X (the owner's endstop slack runs the other way), or the camera moved to the head's +X side
+        rests on MemberBands.left/right (ASSUMED), SideRails (ASSUMED)
+  PASS  head sensor (Y 6.0..381.4) inside the frame's inner Y with the margin 2 (6.0 front, 77.4 back)
   OWED  head body (X -87.7..857.7 over h 162..458) inside the frame's inner X -81.6..873.8 with the head interface's margin 2 at the top members' height (-8.1 left, 14.1 right). The round tier overstates the reach: Gripper-B does not rotate, and the head lead's voxel fit of v33 (#349) reaches toward -X, with the head at Z0 (ring face h 396.7), 78.2 at h 421.7..446.7, 80.8 at h 446.7..460.1 (the body) and about 83.4 at h 461.7..499.7 (the camera bridge). Against the side 2040's inner face (X -81.6, h 420..460) the first band clears by 3.4 and the body by 0.8, 1.2 under the 2 margin; the bridge band stands above the 2040, where the X beam's left-end hardware (not measured) is. The head lead takes it under #222 and #349: it needs machine X0 moved toward +X, not -X (the owner's endstop slack runs the other way), or the camera moved to the head's +X side
         rests on MemberBands.left/right (ASSUMED), SideRails (ASSUMED)
   PASS  head body (Y 6.0..381.4) inside the frame's inner Y with the margin 2 (6.0 front, 77.4 back)
@@ -180,8 +182,8 @@ Frame and head
 Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front and rear film in the frame's outer faces, roof h 1130.4)
   PASS  head mast below h 420 inside the skin's inner faces by 10 (X -50.0..820.0, Y 43.7..343.7, h 254.0..420.0)
   PASS  head mast above h 420 inside the tent by 25 and 50 under its roof (X -50.0..820.0, Y 43.7..343.7, h 420.0..560.0; roof margin 570.4)
-  PASS  head carriages below h 420 inside the skin's inner faces by 10 (X -60.1..830.1, Y 33.6..353.8, h 204.0..420.0)
-  PASS  head carriages above h 420 inside the tent by 25 and 50 under its roof (X -60.1..830.1, Y 33.6..353.8, h 420.0..508.0; roof margin 622.4)
+  PASS  head sensor below h 420 inside the skin's inner faces by 10 (X -87.7..857.7, Y 6.0..381.4, h 204.0..420.0)
+  PASS  head sensor above h 420 inside the tent by 25 and 50 under its roof (X -87.7..857.7, Y 6.0..381.4, h 420.0..508.0; roof margin 622.4)
   PASS  head body below h 420 inside the skin's inner faces by 10 (X -87.7..857.7, Y 6.0..381.4, h 162.5..420.0)
   PASS  head body above h 420 inside the tent by 25 and 50 under its roof (X -87.7..857.7, Y 6.0..381.4, h 420.0..458.0; roof margin 672.4)
   PASS  head legs below h 420 inside the skin's inner faces by 10 (X -74.2..844.2, Y 19.5..367.9, h 140.6..418.6)
@@ -213,7 +215,7 @@ Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front
   PASS  Payload_D below h 420 inside the skin's inner faces (X 491.5..600.5, Y 39.2..148.2, h 139.5..339.5)
   PASS  Payload_T1 below h 420 inside the skin's inner faces (X 628.5..761.5, Y 211.2..350.2, h 302.6..308.0)
   PASS  Payload_T2 below h 420 inside the skin's inner faces (X 628.5..761.5, Y 31.2..170.2, h 302.6..308.0)
-  PASS  spin coater basin and UV arm below h 420 inside the skin's inner faces (X -19.9..241.9, Y 139.7..401.6, h 140.0..276.2)
+  PASS  spin coater basin and UV arm below h 420 inside the skin's inner faces (X -15.0..237.0, Y 144.7..396.7, h 140.0..276.2)
   PASS  spin coater lid C2 swept slab (pivot X 64.5 Y 440.5, arm 180.7, -49.7..+15.3 deg, parking toward -X) below h 420 inside the skin's inner faces (X -193.9..232.9, Y 139.2..444.3, h 295.2..338.1)
   PASS  syringe tower at B0, measured top h 1080.4 (SyringeTowerTop) below h 420 inside the skin's inner faces (X 68.5..153.5, Y 92.7..319.2, h 110.8..420.0)
   PASS  syringe tower at B0, measured top h 1080.4 (SyringeTowerTop) above h 420 inside the tent by 25 and 50 under its roof (X 68.5..153.5, Y 92.7..319.2, h 420.0..1080.4; roof margin 50.0)
@@ -286,7 +288,7 @@ Access and service paths
   info  Collar_P-PSU touches the box at rest and comes off from outside by hand before a lift-out (it would drag on the box's panel during the 38 mm lift)
   info  door cable: the 110 VAC door cable leaves through the M20 gland in P-MAINS and its collar, then runs outside the skin from the rear around to the operator panel (S1, H1) at the front, clear of the FFU intake and the P-PSU exhaust; its length and sheets are the control box lead's change
   info  spin coater service: the module (two stacked bays, the ODrive in the lower one, held by a magnetic catch; 203.2 across, 176.2 tall from its base up to the basin, MEAS) lifts out whole, straight up, then out through a hand zone or F-SYR (FL opens X -211.0..253.5); its lift height is owed (#302)
-  PASS  the spin coater module with its basin (261.9 across, the larger of the module's 203.2 and the basin's 261.9) fits through hand panel FL's opening (464.5 wide)
+  PASS  the spin coater module with its basin (252.0 across, the larger of the module's 203.2 and the basin's 252.0) fits through hand panel FL's opening (464.5 wide)
   info  P-MAINS opens 139 x 66 to the room for the IEC cord and Q0; where Q0 sits in it is not known (draw_wiring MainsCuts is None), and a whole hand (100 square) does not fit
 
 Chases and box entries
@@ -300,15 +302,16 @@ Chases and box entries
         rests on InnerDepth (PROVISIONAL)
   info  the rear chase is capped at h 420, baffled across its whole width at the back center member's height (h 359..362) and closed at both ends, so the HEPA air enters the work area only between the back lower and center members
   info  UF (front wall, u 110.0, h 184.29; Mega USB, Pi GPIO, camera USB) opens into the front gap and out through pass-through P-UF
-  info  LF (front wall, u 130.0, h 54.59; Pi 5 V feed, screen 12 V, E-stop loop) opens into the front gap and out through pass-through P-LF
+  info  LF (front wall, u 130.0, h 54.59; Pi 5 V feed, screen 12 V, E-stop loop, sensor hub USB) opens into the front gap and out through pass-through P-LF
   info  UB (back wall, u 70.0, h 184.29; gantry, syringe block and spin coater field cables, the tower) opens into the rear chase (inside the enclosure)
-  info  LB (back wall, u 80.0, h 54.59; ODrive 24 V feed, J11) opens into the rear chase (inside the enclosure)
+  info  LB (back wall, u 80.0, h 54.59; ODrive 24 V feed, J11, sensor hub cables, SDP810 tubes) opens into the rear chase (inside the enclosure)
   info  UR (right wall, u 120.0, h 184.29; the gantry and syringe block motors, gantry PE) opens into the right chase (inside the enclosure)
   info  UL (left wall, u 182.0, h 184.29; the strip's beam cables (P-UL)) opens into the storage strip (inside)
   info  ULM (left wall, u 390.0, h 184.29; the strip motors U and A) opens into the storage strip (inside)
   info  box numbers from tools/draw_wiring.py (cable entries of #330, ADR-0031)
 
 Pass-throughs, inlet and outlet
+  PASS  the tent's side seal band (SideSealBand, the L and R skins' inner faces, Y 0..458.79, h 390..420) holds no pass-through (none) and no spacer (side spacers to h 20)
   PASS  P-MAINS: the member under the opening (top h 20.00) closes the sleeve's bottom with a foam strip of 1.59 (<= 3.0)
   PASS  P-MAINS (Rear, along 800.6..939.6, h 21.6..87.6) clear of the rear members (none): gasketed collar from the rear skin to the box's lower back panel; room air inside it
   PASS  P-MAINS lies inside one panel zone with 10 of edge (RR)
@@ -365,7 +368,7 @@ Sensing ports (sensors lead's requirements, issue #333; PROVISIONAL envelopes)
 
 Enclosure parts against the keep-ins
   PASS  Head_mast meets no enclosure part (none)
-  PASS  Head_carriages meets no enclosure part (none)
+  PASS  Head_sensor meets no enclosure part (none)
   PASS  Head_body meets no enclosure part (none)
   PASS  Head_legs meets no enclosure part (none)
   PASS  Head_balls meets no enclosure part (none)
@@ -452,9 +455,9 @@ Owed checks by the soft value they rest on
     4  Head.SyringeTopB0 (PHOTO)
     4  Head.ShelfU (PHOTO)
     4  YStepperZone (ASSUMED)
+    3  MemberBands.left/right (ASSUMED)
     3  NeighborRoom (ASSUMED)
-    2  MemberBands.left/right (ASSUMED)
-    1  SideRails (ASSUMED)
+    2  SideRails (ASSUMED)
     1  DwFootH (PROVISIONAL)
     1  OverheadShelfH (ASSUMED)
     1  LidModel (ASSUMED)
@@ -498,4 +501,4 @@ Owed measurements (each OWED check above names the values it rests on)
   - J_MAX_POS: an action, not a reading: lower J_MAX_POS to the measured B at a dose (the head interface's warning); until then B 295 drives the B post 24 mm lower than the swept volume here (replaces Head B sweep)
   - tent film UV: transmission at 365 to 405 nm of the chosen film (replaces TentFilm)
 
-0 check(s) failed, 22 owed, 1 conflict(s), 0 warning(s)
+0 check(s) failed, 23 owed, 1 conflict(s), 0 warning(s)
