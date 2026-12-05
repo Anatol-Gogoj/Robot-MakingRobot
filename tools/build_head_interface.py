@@ -221,8 +221,9 @@ CI("SensorAboveP", G["BPadDepth"] - G["BTopToRingSeated"] + 25.0, "DERIV",
    "F + 25, F the seated ring underside = P + 3.8; storage lead: the lowest storage pick has P = 302.14, so the zone "
    "stays above about h 330.9, and nothing in storage stands there inside r 89.7")
 CI("AxisR", 74.0, "DERIV", "head lead's fit to the Gripper-B v33 assembly model: optical axis radius")
-CI("AxisAz", 338.0, "DERIV", "designer-frame azimuth, the middle of the free sector 318..358 (owner 2026-12-03, #295)")
-CI("FreeSector", (318.0, 358.0), "DERIV", "free sector at r 75 in the designer's frame, clear of the legs (52..68, "
+CI("AxisAz", 121.0, "DERIV", "designer-frame azimuth, the middle of the free sector 80..162 (owner 2026-12-04, "
+   "#369; was 338, where the bridge hit the C2-parked UV lid while stamping, #365)")
+CI("FreeSector", (80.0, 162.0), "DERIV", "free sector at r 75 in the designer's frame (#369), clear of the legs (52..68, "
    "172..188, 292..308), racks (18..22, 198..202), body bar ends (16..22, 196..202) and the label ear")
 CI("LabelEarAz", 270.0, "DERIV", "the held mask's label ear, toward machine -Y (#240)")
 CI("LensFront", 32.0, "DERIV", "lens front above P (F + 28.2)")

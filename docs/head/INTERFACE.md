@@ -437,7 +437,7 @@ The camera USB and the probe fiber add their ODs to the laid-flat width once the
   - the not-homed rule, and a move of only A or C, which skips the gate.
 - Today's Gripper-A poses are listed against the Gripper-A zones (section 6). Three are inside, as warnings.
 - Every storage pose of #275, its vertical approach and every straight transit on the 360.0 plane pass the gate, with the ring seated and raised (86 cases). The pad clears the 350.0 storage ceiling at the transit plane in both ring states. The floor zone at T1 lets a descent reach 1 below the work face and refuses 3 below.
-- The head camera (section 13): each part inside r 87.7 and above P + 28.8, inside the free sector 318 to 358 deg, and apart from the others. A warning names each part outside the gate's checked envelope: today the bridge (#341).
+- The head camera (section 13): each part inside r 87.7 and above P + 28.8, inside the free sector 80 to 162 deg, and apart from the others. A warning names each part outside the gate's checked envelope: today the bridge (#341).
 - None of the new refusal lines contains an existing UI token.
 - It writes the keep-out table where the firmware and the UIs read it (section 7) and reports the counts: on this commit 33 Gripper-A zones, 72 Gripper-B zones, 84 test vectors and 25 inputs not measured.
 
@@ -480,7 +480,7 @@ The head lead's re-measurement of the Gripper-B v33 assembly model (2026-12-02):
 | Above F + 63.4 | r 59.6 or less up to F + 70; r 59.8 or less above |
 
 - **The body's top is F + 63.4** (P + 67.2), as in section 3 and the checked body tier (head lead's 0.5 mm voxel grid of the v33 model, 2026-12-03): F + 62.5 to 63.4 reaches r 86.6, and F + 63.4 to F + 70 reaches at most r 59.6. An earlier F + 65 was a 2.5 mm band edge.
-- **Body clearance to the camera board.** From the same grid: in a strip 12.5 either side of the 338 deg direction, over F + 50 to F + 65, the farthest head material is 59.7 out along 338 deg. The board's inner face is at r 62, so the gap is 2.3 between voxel centres, at least about 1.9 to the true surface. The generator does not hold the body model, so this is the head lead's figure, not a generator check. It stays open until a fit check on the printed head.
+- **Body clearance to the camera** (#369). From the same grid: in a strip 12.5 either side of the 121 deg direction, over F + 50 to F + 65, the farthest head material is 43.9 out along 121 deg. The board's inner face is at r 62, so the gap is 18 between voxel centres. In a strip 19 either side, the bridge's band clears by 18 or more. At the earlier 338 deg the board's gap was 2.3. The generator does not hold the body model, so these are the head lead's figures, not generator checks.
 
 **Frame mapping (owner, 2026-12-03, #295).** The designer's +x is machine -X, and the designer's +y is machine +Y. The owner also measured that Y_MIN is at the rear and X_MIN at the left, seen from the front where the operator stands. So machine +Y runs toward the front, and the label ear (machine -Y) is at 270 deg in the designer's frame. A point at radius a and designer azimuth t sits at machine X offset -a cos t and Y offset a sin t from the head axis.
 
@@ -497,11 +497,13 @@ The sensors lead chose a split camera, with the owner's OK of 2026-12-02. The he
 | Cable | USB 2.0 through the X and Y chains to the back grommet UB (ADR-0031) | | Section 10 |
 
 **Pose** (head-fixed):
-- The optical axis is vertical, looking down, at r 74.0 and designer azimuth 338 deg. That is machine X -68.6 and Y -27.7 from the head axis, toward the back on the head's -X side, 68 deg from the label ear.
+- The optical axis is vertical, looking down, at r 74.0 and designer azimuth 121 deg. That is machine X +38.1 and Y +63.4 from the head axis (X = -74.0 cos 121, Y = 74.0 sin 121), toward the front on the head's +X side, 149 deg from the label ear.
+- It was at 338 deg until #369 (owner, 2026-12-04). There the bridge pointed within 4.6 deg of the line from the chuck centre to the UV lid at its C2 park (#365) and hit the lid while the head stamped, and it was the part that reached farthest toward the left frame (about 83.4 toward -X at X0, past the 81.6 inner face). At 121 deg the bridge clears the parked lid at every site of a 210 mm substrate, by 124 over the chuck centre; the head body alone then limits stamping to about 59 % of the substrate (#365).
 - The lens front is at P + 32.0 (F + 28.2), and the optical centre at P + 35.
 - The board stands 24 radially and 25 tangentially. Its outer corners reach sqrt((74.0 + 12)^2 + 12.5^2) = 86.9, 0.8 inside r 87.7.
 - The bridge's bottom is at F + 65 (P + 68.8). Its centre is at r 74.3, and its 38 x 38 face stands across the radius. As a 16 x 38 box squared to the radius its outer corners reach r 84.5; the head lead's fit gave r 87.2. Both are inside r 87.7.
-- Every part lies between 318 and 358 deg, the free sector at r 75 that is farthest from the label ear. The generator checks the azimuths; the clearance to the body inside that sector is the head lead's voxel figure (above).
+- Every part lies between 80 and 162 deg, the free sector at r 75 between the legs at 52 to 68 and 172 to 188 deg; 121 deg is its middle. The generator checks the azimuths; the clearance to the body inside that sector is the head lead's voxel figure (above).
+- **Light (#346).** The light stands opposite the camera, so the glint of a glossy tag lands outside the image. The exact opposite, 301 deg, is on a leg (292 to 308 deg), so it goes at about 325 deg, r 74, in the free sector 318 to 358 deg. The camera and the light are then about 145 apart, and the glint lands about 72 off the image centre, outside the +-20.5 field. At lens height (about h 268 while stamping) it sits below the lid band. Until #346 settles it, the generator still models the LED beside the lens (`LedR`, `LedTan`, ASSUMED).
 
 **What it sees.**
 - At Z0 the library tag is 84 mm from the optical centre, so the 80 mm image is taken about 4 mm below Z0.
@@ -520,6 +522,5 @@ The probe tip stands at P + 28.8 or higher, so its working distance is at least 
 
 - The B0262's mount drawing and lens height (the lens sets the board's height).
 - The B0278 with the B0262, on the bench.
-- The LED part and its place.
+- The LED part and its place (#346: about 325 deg, opposite the camera).
 - The bridge above P + 67.2 is outside the gate's zone table until #341.
-- The body clearance to the camera board (about 1.9, the head lead's voxel fit): a fit check on the printed head.
