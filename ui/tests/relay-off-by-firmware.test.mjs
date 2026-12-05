@@ -10,6 +10,7 @@ import { loadUI } from './harness.mjs';
 
 const FILE = process.argv[2];
 const { ev, el } = loadUI(FILE);
+ev('homeQuery = () => {}');   // firmware without M756 (#290): this check counts the page's own writes and 'ok's; home-report.test.mjs covers the report
 const IS_TOUCH = /RMR_Touch\.html$/.test(FILE);
 const UV_ON = IS_TOUCH ? 'fabUvOn' : 'uvOnBtn', UV_OFF = IS_TOUCH ? 'fabUvOff' : 'uvOffBtn';
 const SOL_ON = IS_TOUCH ? 'fabSolOn' : 'solOnBtn', SOL_OFF = IS_TOUCH ? 'fabSolOff' : 'solOffBtn';

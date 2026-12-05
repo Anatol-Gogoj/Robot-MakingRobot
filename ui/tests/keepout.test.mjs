@@ -97,6 +97,7 @@ ok('the vectors cover both heads, refusals and allowed moves',
 
 for (const FILE of pages) {
   const { ev, el } = loadUI(FILE);
+  ev('homeQuery = () => {}');   // firmware without M756 (#290): this check counts the page's own writes and 'ok's; home-report.test.mjs covers the report
   console.log(`\n=== ${FILE.split(/[\\/]/).pop()} ===`);
   if (ev('typeof keepoutGate') !== 'function' || ev('typeof keepoutCheck') !== 'function') { ok('the page has the keep-out mirror', false, 'missing'); continue; }
   const page = ev('KEEPOUT_ZONES');

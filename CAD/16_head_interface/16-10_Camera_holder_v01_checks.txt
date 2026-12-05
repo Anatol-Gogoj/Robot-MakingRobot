@@ -1,0 +1,222 @@
+Head camera holder and amber light (issue 346): checks
+Tags: MEAS measured or decided by the owner or a lead, LIST vendor listing, DERIV derived, ASSUMED not measured, INTERFACE chosen here. OWED: needs a measurement or a check this generator cannot make
+Head interface read from tools/build_head_interface.py: camera at CAD 121.0 deg, r 74.0, lens front P+32.0 (F+28.2), board to lens front 25.0 (UNMEAS)
+
+  PASS  the head interface puts the camera at CAD 121 deg (#369, PR #371)
+  PASS  the light is on the -v side (CAD 108 deg), the side the arm, wing, tie bars and connector are laid out for
+Inputs
+  LedOffsetDeg  -13.00                 MEAS      owner 2026-12-04 (#346): the light 13 deg to one side of the camera; -13 puts it at CAD 108 deg, the deepest part of the body's notch, which the LED arm crosses beside the board (head lead's choice, 2026-12-04). The arm, wing, tie bars and connector are laid out for this side only
+  LedR          74.00                  DERIV     the LED centre radius of the head interface (r 74, owner 2026-12-04)
+  Standoff      80.00                  DERIV     image distance from the optical centre (section 13: field about 41 mm at 80 mm)
+  FieldHalf     20.50                  DERIV     half the field at the standoff (section 13)
+  ReadOffset    10.00                  MEAS      owner 2026-12-04 (#346): the tag sits about 10 from the image centre, on the far side from the glare
+  TagHalf       4.50                   DERIV     half the 12 mm TZe tag's Data Matrix, 16 modules of 0.564 (#240)
+  GlareFrac     0.50                   MEAS      owner 2026-12-04 (#346): the diffuser spreads the glare to a soft patch about half the diffuser's width
+  ZoneMargin    0.50                   INTERFACE kept inside r SensorR and above the zone floor
+  HeadGap       1.00                   INTERFACE least clearance to head material for a printed part
+  StarD         16.00                  MEAS      head lead 2026-12-04 (#346): a 16 mm metal-core star (a 20 mm one overlaps the lens)
+  StarT         1.60                   ASSUMED   aluminum MCPCB thickness of a typical 16 mm star
+  LedPkg        (3.5, 3.5, 1.4)        ASSUMED   LED package on the star (a 3535 size)
+  TapeT         0.25                   ASSUMED   thermal adhesive tape between the star and the plate (3M 8810 class)
+  TapeK         0.60                   ASSUMED   its conductivity, W/m K
+  PlateT        1.50                   INTERFACE 5052-H32 heat plate, 0.063 in sheet (5052 for the bend)
+  PlateA        (-16.0, 8.0)           INTERFACE plate extent along the camera direction from the star centre (- away from the lens; +8 keeps the plate inside the star's edge on the lens side)
+  PlateB        (-10.0, 10.0)          INTERFACE plate extent across that direction (+ outward)
+  PlateScrews   ((-11.5, -6.0), (-11.5, 4.0)) INTERFACE M3 x 6 button head screws through the plate into heat-set inserts in the arm's land block, clear of the star and of the pigtail between their heads
+  ScrewHead     (5.7, 1.65)            LIST      ISO 7380 M3 button head diameter and height
+  InsertWall    1.50                   INTERFACE least wall around a heat-set insert hole
+  ScrewHole     3.40                   INTERFACE M3 clearance hole in the plate
+  InsertHole    (4.0, 5.0)             ASSUMED   M3 heat-set insert hole diameter and depth
+  Flange        ((-12.0, 0.0), 16.0)   INTERFACE the plate's bent flange on its outer edge: extent along a, and outside height from the plate's underside (a 90 deg bend, so it leans 12 deg off vertical, away from the lens)
+  BendDeduction 2.60                   ASSUMED   90 deg bend in 1.5 mm 5052, inside radius 1.5, K 0.42 (flat pattern only; the cutter recomputes from the bent STEP)
+  Relief        (1.5, 3.0)             INTERFACE bend relief notches at the flange's ends: width along a, depth into the plate
+  CapOD         9.00                   INTERFACE diffuser cap outer diameter, inside the star's pad circle
+  CapID         6.50                   INTERFACE its bore around the LED package
+  CapGap        3.00                   INTERFACE star face to the diffuser window
+  CapWindow     0.80                   INTERFACE diffuser window thickness (natural ASA)
+  StarW         34.00                  INTERFACE the star's emitting face above P at its centre: the diffuser's lowest point stays above the zone floor and the LED die sits at about lens-front height
+  ArmA          (-16.0, -6.0)          INTERFACE the arm's land on the plate, along the camera direction
+  ArmB          (-10.0, 7.5)           INTERFACE the land across, 1 inside the flange
+  ArmBlock      7.00                   INTERFACE the land block's height along the plate normal: the 5 deep insert holes sit in it before the arm tapers to the wing
+  ArmTop        ((61.0, 65.0), (-28.0, -20.0), 72.0) INTERFACE the arm's top section (u, v, w) where it joins the spine's wing; v <= -20 keeps it 1 off the bridge (v >= -19)
+  PcbT          1.60                   ASSUMED   B0262 board thickness
+  BackClear     4.00                   ASSUMED   height of the B0262's back parts (its 22-pin FFC connector, about 2.5): the head interface's 10 mm board envelope is an upper bound; the foot sits inside its top
+  BackParts     ((66.0, 82.0), (-8.0, 8.0)) ASSUMED   plan of the B0262's back parts (u, v): kept in the foot's window
+  BoardHoles    (12.5, 21.0, 2.2)      LIST      Pi camera V2 hole pattern (12.5 along the radius x 21 across, M2), which the B0262 listing names; centred on the lens: ASSUMED until the B0262 drawing is in hand
+  PostR         2.00                   INTERFACE post radius under the foot (M2 thread-forming screws from below, pilot 1.7)
+  Pilot         1.70                   INTERFACE pilot hole for M2 thread-forming screws
+  BridgeHoles   32.00                  ASSUMED   B0278 hole square, M2, 3 from the 38 mm board's edges
+  BridgeBossR   2.25                   INTERFACE bridge boss radius
+  SpineU        (61.0, 65.0)           MEAS      issue 346: the spine's inner face at r 61 or more; 4 thick
+  FootT         3.00                   INTERFACE foot plate thickness
+  FootU1        85.50                  INTERFACE the foot's outer edge (the board reaches 86)
+  Window        ((65.5, 82.5), (-8.5, 8.5)) INTERFACE the foot's window over the back parts, for the FFC
+  RibH          2.70                   INTERFACE ribs on the foot's top edges, stopping 0.5 below the bridge
+  WingV         (-30.0, 21.0)          INTERFACE the spine's width above the body (the bridge needs +-19 and +-16 bosses; the -v side carries the cable)
+  AdapterH      25.00                  ASSUMED   how far the spine rises above the head top to bolt to our adapter on the Z carriage: owner measurement owed
+  AdapterHoles  ((-12.0, 133.0), (12.0, 133.0), 4.5) ASSUMED   two M4 clearance holes (v, w) through the spine into the adapter's face at r 61: owner measurement owed
+  TieBars       (77.0, 112.0, 136.0)   INTERFACE tie bar heights on the wing (w): below and above the connector and at the cable exit, for 2.5 to 3.6 mm ties
+  TieV          (-29.0, -22.0)         INTERFACE tie bars across v
+  Connector     ((66.0, 74.0), (-29.5, -21.5), (86.0, 106.0)) ASSUMED   2-pin inline connector, mated (a Micro-Fit 3.0 class pair)
+  CableD        4.00                   MEAS      two-conductor LED cable OD (#346, control box and sensors leads)
+  PigtailD      2.40                   ASSUMED   the star's pigtail, two 24 AWG wires
+  LedPower      (0.3, 0.5, 0.9)        MEAS      heat at the head, W: 0.5 W continuous is the design point (control box lead 2026-12-04, #373 caps the driver there; no auto-off, so the light may be left on); 0.9 W is 350 mA, for exposures only
+  DesignPower   0.50                   MEAS      continuous design point (#373)
+  ArmLimit      80.00                  INTERFACE highest plate temperature under the ASA arm (ASA heat deflection about 95 C)
+  Ambient       30.00                  ASSUMED   air around the head inside the enclosure, deg C
+  RjSp          10.00                  ASSUMED   LED junction to solder point, K/W (check the chosen LED's datasheet)
+  RDiel         2.00                   ASSUMED   the star's MCPCB dielectric, K/W
+  Emissivity    (0.85, 0.09)           ASSUMED   heat plate: black anodized or painted, and bare mill finish
+  PrintBed      256.00                 MEAS      Bambu P1S bed (tools/build_operator_panel.py)
+  Head profile (docs/head/INTERFACE.md section 13 (Gripper-B's real profile; the 121 deg strip from #369) and #346 (sensors lead, 2026-12-04: material on the 108 and 135 deg lines, 10 either side, below r 44 at lens height); head lead's voxel profile by sector for F+25..F+75 at 70..150 deg (#346, 2026-12-04)): RingR 57.8, LegR 74.1, LegSectors ((52, 68), (172, 188), (292, 308)), RackR 83.5, RackSectors ((18, 22), (198, 202)), BodyF (50.0, 63.4), BarR 86.6, BarSectors ((16, 22), (196, 202)), BodyLegR 75.0, NotchR 33.0, NotchSectors ((78, 110), (248, 282)), AboveBodyR 59.8, StripHalf 12.5, StripReach 43.9, StripF (50.0, 65.0), LensLineHalf 10.0, LensLineR 44.0, LensLineF (25.0, 40.0), LensLineAz (108.0, 135.0), Sectors (((25.0, 45.0), ((70, 150, 40.0),)), ((45.0, 50.0), ((70, 112, 26.1), (112, 122, 28.4), (122, 128, 30.7), (128, 132, 32.6), (132, 136, 34.7), (136, 140, 37.6))), ((50.0, 65.0), ((78, 110, 33.2), (110, 118, 35.2), (118, 124, 37.5), (124, 128, 39.6), (128, 132, 41.8), (132, 136, 44.9), (136, 140, 48.2))), ((65.0, 75.0), ((70, 110, 28.9), (110, 120, 31.2), (120, 126, 33.7), (126, 132, 36.5), (132, 136, 38.9), (136, 140, 42.2))))
+
+Pose
+  light at CAD 108.0 deg, r 74.0: local u 72.10 v -16.65, 16.75 from the optical axis in plan; machine X +22.9 Y +70.4 from the head axis
+  star's emitting face P+34.0 at its centre; diffuser face (the effective source) P+30.28; tilt 11.97 deg, aimed at the target 80 below the optical centre (P-45.0)
+  foot P+62.6..P+65.6 (F+58.8..F+61.8); board's lens face P+57.0; spine u 61..65 up to P+142.2 (25 above the head top)
+
+Sensor zone (r 87.7, above P+28.8; docs/head/INTERFACE.md section 13) and free sector
+  PASS  Holder     r 86.41 (<= 87.20), lowest P+33.96 (floor P+29.30, F+25.50)
+  PASS  Holder     azimuth 92.4..140.0 inside the free sector 80..162 (below the head top)
+  PASS  HeatPlate  r 87.11 (<= 87.20), lowest P+32.49 (floor P+29.30, F+25.50)
+  PASS  HeatPlate  azimuth 93.2..113.9 inside the free sector 80..162 (below the head top)
+  PASS  ScrewHeads r 82.91 (<= 87.20), lowest P+31.22 (floor P+29.30, F+25.50)
+  PASS  ScrewHeads azimuth 95.7..102.3 inside the free sector 80..162 (below the head top)
+  PASS  Star       r 82.04 (<= 87.20), lowest P+32.34 (floor P+29.30, F+25.50)
+  PASS  Star       azimuth 101.7..114.1 inside the free sector 80..162 (below the head top)
+  PASS  LedChip    r 75.95 (<= 87.20), lowest P+32.27 (floor P+29.30, F+25.50)
+  PASS  LedChip    azimuth 106.5..109.7 inside the free sector 80..162 (below the head top)
+  PASS  Cap        r 78.50 (<= 87.20), lowest P+29.35 (floor P+29.30, F+25.50)
+  PASS  Cap        azimuth 104.6..112.0 inside the free sector 80..162 (below the head top)
+  PASS  Pigtail    r 79.40 (<= 87.20), lowest P+29.61 (floor P+29.30, F+25.50)
+  PASS  Pigtail    azimuth 91.3..104.2 inside the free sector 80..162 (below the head top)
+  PASS  Connector  r 79.66 (<= 87.20), lowest P+86.00 (floor P+29.30, F+25.50)
+  PASS  Connector  azimuth 96.9..104.8 inside the free sector 80..162 (below the head top)
+  PASS  Lens       r 81.30 (<= 87.20), lowest P+32.00 (floor P+29.30, F+25.50)
+  PASS  Lens       azimuth 115.0..127.0 inside the free sector 80..162 (below the head top)
+  PASS  Board      r 86.90 (<= 87.20), lowest P+57.00 (floor P+29.30, F+25.50)
+  PASS  Board      azimuth 109.6..132.4 inside the free sector 80..162 (below the head top)
+  PASS  BoardBackParts r 82.39 (<= 87.20), lowest P+58.60 (floor P+29.30, F+25.50)
+  PASS  BoardBackParts azimuth 114.1..127.9 inside the free sector 80..162 (below the head top)
+  PASS  Bridge     r 84.46 (<= 87.20), lowest P+68.80 (floor P+29.30, F+25.50)
+  PASS  Bridge     azimuth 105.0..137.0 inside the free sector 80..162 (below the head top)
+  PASS  LedCable inside the zone radius up to its exit above the head top
+  PASS  HeatPlate  inside the head interface's light envelope CamLed (LedPlan, LedAboveP; volume outside 0.0000)
+  PASS  ScrewHeads inside the head interface's light envelope CamLed (LedPlan, LedAboveP; volume outside 0.0000)
+  PASS  Star       inside the head interface's light envelope CamLed (LedPlan, LedAboveP; volume outside 0.0000)
+  PASS  LedChip    inside the head interface's light envelope CamLed (LedPlan, LedAboveP; volume outside 0.0000)
+  PASS  Tape       inside the head interface's light envelope CamLed (LedPlan, LedAboveP; volume outside 0.0000)
+  PASS  Cap        inside the head interface's light envelope CamLed (LedPlan, LedAboveP; volume outside 0.0000)
+
+Head clearance against the published Gripper-B profile and the head lead's sector profile (sampled every 0.8 on the surfaces)
+  PASS  Holder     least clearance to the published head profile 1.2 (>= 1.0) at u 61.0 v 0.0 F+107.0, against radius 59.8
+  OWED  Holder     269025 surface samples where the published profile gives no radius: above the head top (the Z carriage and our adapter) (see Owed below)
+  PASS  HeatPlate  least clearance to the published head profile 23.5 (>= 1.0) at u 63.0 v -8.1 F+33.7, against radius 40.0
+  PASS  ScrewHeads least clearance to the published head profile 27.5 (>= 1.0) at u 62.2 v -26.2 F+28.2, against radius 40.0
+  PASS  Star       least clearance to the published head profile 26.0 (>= 1.0) at u 64.3 v -14.9 F+30.4, against radius 40.0
+  PASS  Cap        least clearance to the published head profile 29.4 (>= 1.0) at u 67.8 v -14.9 F+26.6, against radius 40.0
+  PASS  Pigtail    least clearance to the published head profile 12.4 (>= 0.5) at u 67.7 v -25.1 F+75.1, against radius 59.8
+  PASS  Connector  least clearance to the published head profile 9.6 (>= 1.0) at u 66.0 v -21.5 F+102.2, against radius 59.8
+  PASS  LedCable   least clearance to the published head profile 12.2 (>= 0.5) at u 67.6 v -24.8 F+112.9, against radius 59.8
+  OWED  LedCable   381768 surface samples where the published profile gives no radius: above the head top (the Z carriage and our adapter) (see Owed below)
+  WARN  outside the gate's checked envelope (#341 grows it over the sensor zone; the zone table does not change here): Holder (r 86.4), Holder above the head top (mast tier r 50), Bridge (r 84.5), Connector (r 79.7)
+
+Parts apart (least distance; 0 where they touch by design)
+  PASS  Holder and HeatPlate touch without overlap (common volume 0.000)
+  PASS  Holder and ScrewHeads touch without overlap (common volume 0.000)
+  PASS  Holder to Tape: 1.50 (>= 0.5)
+  PASS  Holder to Star: 1.75 (>= 0.5)
+  PASS  Holder to LedChip: 5.41 (>= 0.5)
+  PASS  Holder to Cap: 3.67 (>= 0.5)
+  PASS  Holder to Lens: 2.19 (>= 0.5)
+  PASS  Holder and Board touch without overlap (common volume 0.000)
+  PASS  Holder to BoardBackParts: 0.50 (>= 0.5)
+  PASS  Holder and Bridge touch without overlap (common volume 0.000)
+  PASS  Holder to Connector: 1.00 (>= 0.5)
+  PASS  Holder and Pigtail touch without overlap (common volume 0.000)
+  PASS  Holder and LedCable touch without overlap (common volume 0.000)
+  PASS  HeatPlate and ScrewHeads touch without overlap (common volume 0.000)
+  PASS  HeatPlate and Tape touch without overlap (common volume 0.000)
+  PASS  HeatPlate and Star touch without overlap (common volume 0.000)
+  PASS  HeatPlate to LedChip: 1.85 (>= 0.5)
+  PASS  HeatPlate to Cap: 1.85 (>= 0.5)
+  PASS  HeatPlate to Lens: 1.56 (>= 0.5)
+  PASS  HeatPlate to Board: 10.39 (>= 0.5)
+  PASS  HeatPlate and Pigtail touch without overlap (common volume 0.000)
+  PASS  ScrewHeads to Tape: 1.83 (>= 0.5)
+  PASS  ScrewHeads to Star: 1.33 (>= 0.5)
+  PASS  ScrewHeads to LedChip: 7.16 (>= 0.5)
+  PASS  ScrewHeads to Cap: 4.83 (>= 0.5)
+  PASS  ScrewHeads to Pigtail: 1.09 (>= 0.0)
+  PASS  Tape and Star touch without overlap (common volume 0.000)
+  PASS  Tape to LedChip: 1.60 (>= 0.5)
+  PASS  Tape to Cap: 1.60 (>= 0.5)
+  PASS  Tape to Lens: 2.64 (>= 0.5)
+  PASS  Tape to Pigtail: 1.69 (>= 0.0)
+  PASS  Star and LedChip touch without overlap (common volume 0.000)
+  PASS  Star and Cap touch without overlap (common volume 0.000)
+  PASS  Star to Lens: 1.82 (>= 0.5)
+  PASS  Star and Pigtail touch without overlap (common volume 0.000)
+  PASS  LedChip and Cap touch without overlap (common volume 0.000)
+  PASS  LedChip to Lens: 7.46 (>= 0.5)
+  PASS  LedChip to Pigtail: 3.55 (>= 0.0)
+  PASS  Cap to Lens: 4.53 (>= 0.5)
+  PASS  Cap and Pigtail touch without overlap (common volume 0.000)
+  PASS  Lens and Board touch without overlap (common volume 0.000)
+  PASS  Lens to BoardBackParts: 1.60 (>= 0.5)
+  PASS  Lens to Bridge: 11.80 (>= 0.5)
+  PASS  Lens to Pigtail: 14.36 (>= 0.0)
+  PASS  Board and BoardBackParts touch without overlap (common volume 0.000)
+  PASS  Board to Bridge: 10.20 (>= 0.5)
+  PASS  BoardBackParts to Bridge: 6.20 (>= 0.5)
+  PASS  Bridge to Connector: 2.50 (>= 0.5)
+  PASS  Bridge to Pigtail: 5.30 (>= 0.0)
+  PASS  Bridge to LedCable: 4.50 (>= 0.0)
+  PASS  holder without its posts and bosses to Board: 4.00 (>= 0.5)
+  PASS  holder without its posts and bosses to BoardBackParts: 0.50 (>= 0.5)
+  PASS  holder without its posts and bosses to Bridge: 0.50 (>= 0.5)
+  PASS  holder without its posts and bosses to Lens: 5.80 (>= 0.5)
+  PASS  heat plate away from the arm's land (its flange included) to the holder: 0.70 (>= 0.5)
+  PASS  insert hole at a -11.5 b -6.0 keeps 1.5 of wall in the arm (volume outside 0.0000)
+  PASS  insert hole at a -11.5 b 4.0 keeps 1.5 of wall in the arm (volume outside 0.0000)
+  the 16 mm star clears the lens by 1.82 (head lead's estimate 1.75 untilted; a 20 mm star would leave -0.18)
+
+Light
+  glint on a flat glossy target: 8.23 from the image centre toward the light (camera 80.0 and source 75.3 above the target); machine dX -7.5 dY +3.4
+  PASS  reading offset: tag centre 10.0 off centre on the far side spans 5.5..14.5 from the centre, inside the +-20.5 field; its near edge is 13.7 from the glint's centre and 11.5 clear of the glare patch (radius 2.25, half the diffuser's width)
+  the tag's offset from the image centre in machine axes: dX +9.1 dY -4.1 (a constant of the reading poses, #240)
+  irradiance over the +-20.5 field (Lambertian source at the diffuser, cos at the target, 1/d^2): least 63% of the brightest, corners 86%, 83%, 63%, 65%
+  PASS  light reaches the field's corners, edges and centre past the lens, board, holder and plate
+  PASS  the camera sees the whole field past the light, its plate and the holder (rays from the lens front's corners to the field's)
+
+Heat path: star on thermal tape on the 5052 plate and its flange, plate screwed to the printed arm
+  exposed area 1417 mm^2 (plate underside and star face, plate top less the arm's land, flange, edges, star rim); tape 2.1 K/W, MCPCB dielectric 2.0 K/W, junction to solder point 10.0 K/W; heat capacity 3.05 J/K
+  steady state, no credit for conduction into the arm (h_conv = 0.8 x 1.32 (dT/L)^0.25, L 20 mm; h_rad = 4 eps sigma T^3):
+    eps 0.85, 0.3 W: h 5.8 + 5.9 W/m^2K, 60 K/W, plate 48 C, junction 52 C
+    eps 0.85, 0.5 W: h 6.5 + 6.1 W/m^2K, 56 K/W, plate 58 C, junction 65 C
+    eps 0.85, 0.9 W: h 7.3 + 6.7 W/m^2K, 51 K/W, plate 75 C, junction 88 C
+    eps 0.09, 0.3 W: h 6.5 + 0.7 W/m^2K, 98 K/W, plate 59 C, junction 64 C
+    eps 0.09, 0.5 W: h 7.2 + 0.7 W/m^2K, 89 K/W, plate 74 C, junction 81 C
+    eps 0.09, 0.9 W: h 8.2 + 0.8 W/m^2K, 79 K/W, plate 101 C, junction 114 C
+  time constant 154 to 299 s; a 10 s exposure at 0.9 W warms the plate about 2.9 K
+  PASS  black plate at the 0.5 W continuous design point (light left on, no auto-off, #373) stays at or below 80 C under the ASA arm: 58 C, junction 65 C
+  PASS  bare (mill finish) plate at the 0.5 W continuous design point (light left on, no auto-off, #373) stays at or below 80 C under the ASA arm: 74 C, junction 81 C
+  note: at 0.9 W (eps 0.09) the plate passes 80 C after 293 s on; above the design point, for exposures only, and nothing enforces on-time
+
+Print and cut
+  PASS  holder lies on the spine's inner face (4141 mm^2 on the bed, nothing below it)
+  PASS  holder prints in 56.2 x 108.2 x 24.5 on the 256 bed (supports under the foot's posts and the arm)
+  PASS  holder is one valid solid (volume 20.7 cm^3)
+  PASS  heat plate is one valid solid
+  heat plate 24 x 20 x 1.5 5052-H32, a 12 x 16 flange bent up 90 deg on its outer edge, two 3.4 holes; anodize or paint black. DXF flat pattern with a 2.6 bend deduction (ASSUMED)
+  diffuser cap: window down on the bed, natural ASA, bonded to the star around the LED; its window is 0.8 thick
+
+Owed
+  OWED  our adapter on the Z carriage: the face the spine bolts to (here a vertical face at r 61, two M4 at v +-12, P+133) and how far it lets the spine rise above the head top (25): owner measurement
+  OWED  B0262 drawing: hole pattern and its place relative to the lens, lens holder footprint, back parts height (4.0 here), board to lens front (25 here, UNMEAS in the head interface)
+  OWED  B0278: hole pattern (32 square here) and which face carries its parts and USB socket
+  OWED  the LED part: 16 mm star's pad positions (the cap must clear them), junction to solder point resistance, the current for about 10 lm (#373 caps it at 0.5 W)
+  OWED  the fit above the head top, where neither the published profile nor the head lead's voxel model reaches (the Z carriage and our adapter are not modelled). Below it the head lead's voxel fit of 16-10_Camera_holder_v01_assembly.step against the Gripper-B v33 model passed on this geometry (2026-12-05: no head material inside 10.2 of the holder or 12 of the other parts); repeat it after any geometry change
+  OWED  bench: glint, uniformity and the reading offset with a real tag (#240); the shadow at the library pile
+
+0 FAIL, 1 WARN

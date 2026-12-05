@@ -1734,6 +1734,7 @@ function handleWSMessage(data) {
         // A close also fails a running sequence (#182); an open follows a close, or greets a new connection.
         okLedgerLost('bridge: serial ' + m.serial, m.serial !== 'open',
           m.serial === 'open' ? null : 'the bridge lost the serial port during the run: ' + SEQ_RELAYS_UNKNOWN);
+        if (homeReportGreet) { homeReportGreet = false; if (m.serial === 'open') homeQuery('bridge connect'); }   // a later open resets the board: its 'start' asks (#290)
       } else if (m._rmr === 'button') {
         logInfo('Physical button: ' + m.name + (m.cmd ? ' → ' + m.cmd : ''));
         if (m.action) panelButton(m.action, m.cmd);   // operator panel Start / Stop (#218)
@@ -1777,6 +1778,7 @@ function setConnected(state) {
   // bridge connect leaves the firmware as it was and the page cannot know. A disconnect changes nothing.
   if (state) seqSetCHome(useWS ? 'unknown' : 'no', useWS ? 'bridge connect' : 'Web Serial connect resets the board');
   lidLastDeg = null;   // the lid angle is unknown until the next M280 P1 or G28 (#191)
+  homeReport = 'unknown'; homeReportGreet = !!(state && useWS);   // the homed-state report (#290)
   if (state && !useWS) spinHomeForget();   // a Web Serial connect resets the board (DTR); a bridge connect does not (#351)
   kpForget(); kpRel = null;   // the keep-out mirror's model (#285): a Web Serial connect's 'start' sets G90 again
   // Nothing outstanding on the old connection will be answered on this one (#48). A disconnect
@@ -1841,6 +1843,7 @@ function processLine(line) {
   homedTrackRx(line);
   rlRx(line);   // Run Log observes every line (spin DATA:/OK:/ERR:, 'start', MOTOR POWER LOST)
   okLedgerRx(line);
+  homeQueryRx(line);   // after okLedgerRx, so the 'start' that clears the ledger keeps the query's own entry (#290)
 
 
   // ── Spincoater telemetry and data (from echo:SPIN lines) ──
@@ -2073,6 +2076,7 @@ function okLedgerAdd(cmd, onOk, own = true) {
 function okLedgerOk() {
   const e = okLedger.shift();
   if (e && isCHomeCmd(e.cmd)) seqSetCHome('homed', e.cmd + ' complete');   // G28 answers only once homing is done
+  if (e && /^(G28|M18|M84)(?!\d)/i.test(e.cmd)) homeQuery();   // the firmware's own bits now (#290)
   if (e && e.onOk) e.onOk();
 }
 
@@ -2896,13 +2900,13 @@ function numv(id, def) {
 // the firmware decide, as an unknown lid state does in syrLidBlock: a wrong 'homed' costs a
 // refused move, which faults the run, while a wrong 'no' would force a G28 C, which retracts
 // the plunger mid-device. M18/M84, M999, a bridge reconnect and the re-home refusal leave it
-// alone: none of them unhomes K in the firmware. #290 is the firmware report that would
-// replace this inference.
+// alone: none of them unhomes K in the firmware. Since #290 the firmware's M756 report sets this
+// state, and the full-home flag, wherever the page asks (the Homed-state report block below).
 // The flag lives in the browser:
 //   set   → a full G28 completes. The sequencer awaits its 'ok'; a manual send (Home All
 //           button, console) is followed by `M118 RMR:HOMED_ALL`, which Marlin prints back
 //           only AFTER the G28 has finished — and, on the Pi bridge, every client sees it.
-//   clear → anything that can invalidate the position: connect/disconnect, M112, M999,
+//   clear → anything that can invalidate the position: connect/disconnect, M112, M999 (only on firmware without M756),
 //           M18/M84 (steppers off), a firmware restart ('start'), a physical E-stop, and
 //           the firmware's own MOTOR POWER LOST fault.
 let seqHomed = false;
@@ -3003,12 +3007,77 @@ function seqHomeAllNow() {
   if (d) d.open = true;
   seqRunBlock('homing');
 }
+// Homed-state report (M756, #290)
+// The firmware prints its own homed and trusted bits, and the axes it releases by itself when
+// idle (DISABLE_IDLE_*, a build setting; src/gcode/control/M756.cpp):
+//   echo:RMR_HOMEBITS: homed=XYZAB- trusted=XYZAB- idle=XY----   one character per axis X Y Z A B C, '-' = clear
+// The page sends M756 where its inferred flags may be wrong or stale: a bridge connect (the board
+// is not reset, so the page cannot know), the firmware's 'start' (which also tells whether the
+// firmware has M756), and the 'ok' of any G28, M18 or M84, from any sender. Every page applies
+// every report it sees, whoever asked. M999 changes no homing bit in the firmware, so with the
+// report it no longer clears the full-home flag (homedTrackTx). It is not followed by a query:
+// it prints 'Resend:' and then two 'ok's that answer nothing the ledger holds, and an M756 sent
+// on 'Resend:' would take one of them, leaving its own 'ok' to a later command.
+//   full home  = X Y Z A B each homed, and trusted unless the firmware releases it when idle. M18/M84
+//                untrust every axis, so they lock. The idle release of X and Y (120 s with no move
+//                planned) falls in every UV cure longer than that, and does not: a report asked for
+//                by an unrelated event (a second page joining, a G28 C) must not fail a run that
+//                today's inference lets go on. Gap: after M18 X or M18 Y alone the report unlocks
+//                again. With KEEPOUT_GATE the idle release is off (idle=------) and the rule is the
+//                gate's own, homed and trusted (keepout.cpp); the keep-out mirror reads this flag.
+//   C          = the homed bit alone, the bit the firmware's C refusal reads (G0_G1.cpp): 'homed' or
+//                'no', never 'unknown'. M18 and the idle release leave it set, as in the firmware.
+// The inferred rules above stay: they act at once, and they are all there is on older firmware,
+// which answers 'echo:Unknown command: "M756"' (homeReport 'no', no more queries until a reset or
+// a connect). A Web Serial connect sends nothing: the board is resetting, and its 'start' asks.
+const HOME_REPORT_CMD = 'M756';
+const HOME_REPORT_AXES = ['X', 'Y', 'Z', 'A', 'B', 'C'];
+// Commands whose effect on homing a report written before them does not show yet.
+const HOME_EVENT_RE = /^(G28|M18|M84)(?!\d)/i;   // M112 earns no 'ok', so it is never in the ledger
+let homeReport = 'unknown';     // does the firmware answer M756? 'unknown' | 'yes' | 'no'
+let homeReportGreet = false;    // a bridge connect: query once its greeting says the port is open
+// The bits of a report line, or null if the line is not one.
+function homeReportParse(line) {
+  const F = '([X-][Y-][Z-][A-][B-][C-])';
+  const m = new RegExp('^echo:RMR_HOMEBITS: homed=' + F + ' trusted=' + F + ' idle=' + F + '\\s*$').exec(String(line || ''));
+  if (!m) return null;
+  const bits = s => Object.fromEntries(HOME_REPORT_AXES.map((a, i) => [a, s[i] === a]));
+  return { homed: bits(m[1]), trusted: bits(m[2]), idle: bits(m[3]) };
+}
+// Ask the firmware, unless it has said it cannot. Fire-and-forget: its 'ok' goes to its own
+// ledger entry (#48), so a running program or sequencer step is not advanced by it.
+function homeQuery(why) {
+  if (!isConnected || homeReport === 'no') return;
+  if (why) logInfo('Homing gate: asking the firmware (' + HOME_REPORT_CMD + ', ' + why + ')');
+  sendCmd(HOME_REPORT_CMD);
+}
+// After the firmware's 'start' (the board reset, and may run another build) the page asks.
+function homeQueryRx(line) {
+  if (line === 'start') { homeReport = 'unknown'; homeQuery('firmware started'); }
+}
+function homeReportRx(rep) {
+  if (homeReport !== 'yes') logInfo('Homing gate: the firmware reports its homed state (' + HOME_REPORT_CMD + '); the flags follow it from now on.');
+  homeReport = 'yes';
+  // Marlin answers in order, so the M756 that printed this is the oldest M756 still owed an 'ok'. A
+  // homing command behind it ran after the report: its own report follows, and this one is stale.
+  const i = okLedger.findIndex(e => /^M756(?!\d)/i.test(e.cmd));
+  if (okLedger.slice(i + 1).some(e => HOME_EVENT_RE.test(e.cmd))) return;
+  const five = HOME_REPORT_AXES.slice(0, 5);
+  const lost = five.filter(a => !rep.homed[a]);
+  const released = five.filter(a => rep.homed[a] && !rep.trusted[a]);
+  const loose = released.filter(a => !rep.idle[a]), idled = released.filter(a => rep.idle[a]);
+  const why = 'firmware report' + (lost.length ? ', not homed: ' + lost.join(' ') : '') +
+              (loose.length ? ', not trusted (steppers released): ' + loose.join(' ') : '') +
+              (idled.length ? ', released while idle (still counted homed): ' + idled.join(' ') : '');
+  seqSetHomed(!lost.length && !loose.length, why);
+  seqSetCHome(rep.homed.C ? 'homed' : 'no', 'firmware report');
+}
 // Commands (from this UI, or echoed by the bridge from another client / a physical button)
 // that invalidate the homed position.
 function homedTrackTx(cmd) {
   const u = String(cmd || '').trim().toUpperCase();
   if (/^M112\b/.test(u)) { seqSetHomed(false, 'emergency stop'); seqSetCHome('unknown', 'M112 sent'); }   // the kill line may never arrive
-  else if (/^M999\b/.test(u)) seqSetHomed(false, 'firmware reset');
+  else if (/^M999\b/.test(u)) { if (homeReport !== 'yes') seqSetHomed(false, 'firmware reset'); }   // the firmware keeps its homing through M999 (#290)
   else if (/^M(18|84)\b/.test(u)) seqSetHomed(false, 'steppers disabled — the axes may have moved');
 }
 // Firmware lines that confirm / invalidate homing, or that should fail a running sequence fast.
@@ -3017,6 +3086,12 @@ function homedTrackTx(cmd) {
 // 'Unknown command' echo or a plain M118 do not clear a relay highlight.
 function homedTrackRx(line) {
   kpTrackRx(line);   // the keep-out mirror's position model (#285)
+  const rep = homeReportParse(line);
+  if (rep) { homeReportRx(rep); return; }
+  if (/^echo:Unknown command: "M756(?!\d)/.test(line)) {   // older firmware: keep the inferred rules (#290)
+    if (homeReport !== 'no') logInfo('Homing gate: this firmware has no ' + HOME_REPORT_CMD + ' report; the flags stay inferred from the serial stream.');
+    homeReport = 'no'; return;
+  }
   if (line.indexOf(HOME_MARKER) >= 0) { seqSetHomed(true, 'full G28 confirmed by the firmware'); return; }
   if (line === 'start') { seqSetHomed(false, 'firmware (re)started'); seqSetCHome('no', 'firmware (re)started'); relaysOffByFirmware(); lidLastDeg = null; spinHomeForget(); return; }   // lid angle unknown again (#191); the RAM datum is gone (#351)
   if (/MOTOR POWER LOST/.test(line)) {

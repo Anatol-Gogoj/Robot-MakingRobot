@@ -15,6 +15,7 @@ const until = async (cond, limitMs = 1500) => { const t0 = Date.now(); while (!c
 
 for (const FILE of process.argv.slice(2)) {
   const { ev, el } = loadUI(FILE);
+  ev('homeQuery = () => {}');   // firmware without M756 (#290): this check counts the page's own writes and 'ok's; home-report.test.mjs covers the report
   console.log(`\n=== ${FILE.split(/[\\/]/).pop()} ===`);
 
   // Fake link: a Web Serial writer that appends to the wire.

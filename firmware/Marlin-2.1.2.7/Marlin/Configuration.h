@@ -1711,7 +1711,13 @@
  */
 //#define Z_IDLE_HEIGHT Z_HOME_POS
 
-//#define Z_HOMING_HEIGHT  4      // (mm) Minimal Z height before homing (G28) for Z clearance above the bed, clamps, ...
+// RMR (#367): Z0 is the top of travel and +Z moves the head DOWN, toward the chuck,
+// the storage tops and the syringe. Marlin's pre-homing Z clearance "raise" is a move
+// to Z = Z_HOMING_HEIGHT (do_z_clearance() in motion.cpp), so here it LOWERS the head,
+// blind when Z is unhomed after a reset. Left undefined, Conditionals_post.h sets it
+// from the unused probe setting Z_CLEARANCE_BETWEEN_PROBES (5 mm). 0 makes G28 skip
+// the clearance move, so G28 moves Z only to home it. Keep Z_AFTER_HOMING undefined too.
+#define Z_HOMING_HEIGHT  0      // (mm) Minimal Z height before homing (G28) for Z clearance above the bed, clamps, ...
                                   // Be sure to have this much clearance over your Z_MAX_POS to prevent grinding.
 
 //#define Z_AFTER_HOMING  10      // (mm) Height to move to after homing Z
