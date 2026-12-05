@@ -43,7 +43,7 @@ import stowage_interface as Sto  # noqa: E402  (FreeCAD-free, revision C)
 
 IN = 25.4
 CFM = 0.3048 ** 3 / 60.0         # m^3/s per CFM
-Version = "v20261205-B"
+Version = "v20261205-C"
 
 Inputs = []                       # (name, value, tag, source), in order, for the report
 Basis = {}                        # name: the inputs a DERIV or INTERFACE value is computed from
@@ -437,13 +437,13 @@ PanelZones = dict(
 
 # ------------------------------------------------------------------------------------------ the tent
 # Four outboard 2020 corner posts from the bench up to the roof ring, in the side plane at the frame's front and back
-# outer faces, tied to the frame (through the side 2040s and the top members), a 2020 ring at the top, and clear
-# anti-static film (part not chosen: its 365 to 405 nm transmission is owed) hung outside the posts: the side walls in
-# the side plane (SideOut outside the frame, clear of the Y steppers), the front wall in the frame's front outer face,
-# the rear wall over the rear chase cap. The film's bottom edge seals on a hook-and-loop strip along the front top
-# member's top face, the rear chase cap at h 420 and, on the sides, the side skins' top edges in the same plane (#348:
-# these posts replace the posts on the gantry's corners; no post stands on the side 2040s, where the plates' wheels
-# run).
+# outer faces, each tied to the gantry's corner post by two tie struts (TieStruts, below), a 2020 ring at the top, and
+# clear anti-static film (part not chosen: its 365 to 405 nm transmission is owed) hung outside the posts: the side
+# walls in the side plane (SideOut outside the frame, clear of the Y steppers), the front wall in the frame's front
+# outer face, the rear wall over the rear chase cap. The film's bottom edge seals on a hook-and-loop strip along the
+# front top member's top face, the rear chase cap at h 420 and, on the sides, the side skins' top edges in the same
+# plane (#348: these posts replace the posts on the gantry's corners; no post stands on the side 2040s, where the
+# plates' wheels run).
 GantryTallTop = V("GantryTallTop", 600.0, "ASSUMED", "the XY rails, X beam, carriages and the X and Y cable chains "
                   "stay inside the frame's inner plan below this height (photos of 2026-11-08; not in the head "
                   "interface: owed measurements)")
@@ -457,6 +457,19 @@ TentPlan = dict(X=SidePlane, Y=Frame["OuterY"])            # the film hangs in t
 # them the Y steppers sweep, YStepperZone) and are tied to the frame
 Posts = [(x, y) for x in (TentPlan["X"][0], TentPlan["X"][1] - Member)
          for y in (Frame["OuterY"][0], Frame["OuterY"][1] - Member)]
+# The tent's tie struts (issue #344, choice 3): one 2020 strut from each outboard post's inner face to the gantry's
+# corner post (the frame's outer X face) in the post's front or back plane, a low one on the bench and an upper one
+# HeadSkinClear under the Y steppers' band, so the struts and their brackets never meet the steppers' sweep. Boxes
+# (x0, x1, y0, y1, h0, h1), post by post in Posts order, the low tie first. The tent builds them; the skin keeps clear.
+TieBands = ((Skin["H"][0], Skin["H"][0] + Member),
+            (YStepperZone["H"][0] - HeadSkinClear - Member, YStepperZone["H"][0] - HeadSkinClear))
+TieStruts = V("TieStruts", [((px + Member, Frame["OuterX"][0]) if px < Frame["OuterX"][0] else (Frame["OuterX"][1], px))
+                            + (py, py + Member) + hb for (px, py) in Posts for hb in TieBands], "DERIV",
+              "issue #344 choice 3 (tent builder and enclosure lead, 2026-12-05): 2020 tie struts in the front and back "
+              "planes between each outboard post and the gantry's corner post, the low tie on the bench (h 0..20) and "
+              "the upper one HeadSkinClear under the Y stepper band (h 330..350); the low front-left one backs FL",
+              basis=("Member", "SideOut", "Frame", "InnerDepth", "FootH", "YStepperZone",
+                     "HeadSkinClear"))
 # Chase caps: a strip closing each chase's top at h 420, from the members' outer face to the skin (the film's seal
 # lies on it). Rear baffle: a strip at the back center member's height (h 342..362) from its outer face to the rear
 # skin, and a corner baffle closing the rear chase's right end from the bench to h 420, so the HEPA air in the rear

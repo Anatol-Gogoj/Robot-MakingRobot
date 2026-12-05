@@ -1,4 +1,4 @@
-Enclosure skin (issue 343) from the enclosure interface v20261203-A: checks
+Enclosure skin (issue 343) from the enclosure interface v20261205-C: checks
 Result: 0 check(s) failed, 5 owed, 0 conflict(s), 0 warning(s)
 Frame: the interface's (X = machine X, Y from the front lower member's inner face toward the back, h above the bench). Parts: 17-10_Enclosure_skin_v01, IDs 17-11 to 17-29 (docs/layout/CAD_NAMING.md group 17)
 A failed check reads OWED when it rests on an ASSUMED, PHOTO or PROVISIONAL interface value, FAIL otherwise; the part design values below are firm
@@ -18,11 +18,9 @@ Interface values read (tools/enclosure_interface.py; tags as there)
   FootH            0.0                          MEAS
   StripLeftX       350.0                        ASSUMED
   InnerDepth       458.7875                     PROVISIONAL
+  SideSealBand     Y 0.00..458.79 h 390..420 PROVISIONAL
+  TieStruts        X -187.80..-101.60 Y -20.00..0.00 h 0..20; X -187.80..-101.60 Y -20.00..0.00 h 330..350; X -187.80..-101.60 Y 458.79..478.79 h 0..20; X -187.80..-101.60 Y 458.79..478.79 h 330..350; X 893.76..979.96 Y -20.00..0.00 h 0..20; X 893.76..979.96 Y -20.00..0.00 h 330..350; X 893.76..979.96 Y 458.79..478.79 h 0..20; X 893.76..979.96 Y 458.79..478.79 h 330..350 ASSUMED
   PanelZones       FL hand -210.97..253.50; FC fixed 253.50..590.00; FR hand 590.00..1003.14; RL0 fixed -210.97..50.00; RL fixed 50.00..588.00; RR hand 588.00..1003.14; L fixed -26.18..542.76; R hand -26.18..542.76
-
-Pending interface values (#344; TODO read from tools/enclosure_interface.py once #344 lands)
-  SideSealBand {'Y': (0.0, 458.78749999999997), ' enclosure lead for #344, 2026-12-05: the tent's side film runs down as a 30 mm skirt inside the L and R skins on a hook strip on their inner faces, Y 0..InnerDepth, h 390..420; no fasteners, spacers or labels there
-  TieStruts    [(-187.79999999999998, -101.6, -20 enclosure lead for #344, 2026-12-05: 2020 tie struts in the front and back member planes, h 0..20 and 330..350, between each outboard post and the gantry's corner post (the h 0..20 front-left one backs FL)
 
 Part design values (this generator)
   HoleD        5.5                                M5 clearance hole, ISO 273 medium

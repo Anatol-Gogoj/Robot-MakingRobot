@@ -116,39 +116,7 @@ SpacerRows = Pv("SpacerRows", "member band centres", "spacers and front screws s
 
 F, S, M, G = E.Frame, E.Skin, E.Member, E.GasketT
 
-# Pending interface values: the tent builder (#344) adds these to tools/enclosure_interface.py in its PR (enclosure lead,
-# 2026-12-05). Until then they are held here, as the lead gave them, and read from the interface once it has them.
-# TODO(#344): drop these copies and read E.SideSealBand and E.TieStruts when #344 is on main.
-PendingValues = []
-
-
-def Pending(name, value, source, valid):
-    """The interface's value once it has one (refused unless valid() accepts its shape), else the lead's."""
-    if hasattr(E, name):
-        got = getattr(E, name)
-        if not valid(got):
-            raise ValueError("tools/enclosure_interface.py %s has a shape this generator does not read: %r" % (name, got))
-        PendingValues.append((name, got, "read from tools/enclosure_interface.py"))
-        return got
-    PendingValues.append((name, value, source))
-    return value
-
-
-SideSealBand = Pending("SideSealBand", dict(Y=(F["InnerY"][0], F["InnerY"][1]), H=(390.0, 420.0)),
-                       "enclosure lead for #344, 2026-12-05: the tent's side film runs down as a 30 mm skirt inside the "
-                       "L and R skins on a hook strip on their inner faces, Y 0..InnerDepth, h 390..420; no fasteners, "
-                       "spacers or labels there",
-                       lambda v: isinstance(v, dict) and len(v.get("Y", ())) == 2 and len(v.get("H", ())) == 2)
-TieStruts = Pending("TieStruts", [(x0, x1, y0, y1, h0, h1)
-                                  for x0, x1 in ((E.Posts[0][0] + E.Member, F["OuterX"][0]),
-                                                 (F["OuterX"][1], E.Posts[2][0]))
-                                  for y0, y1 in ((F["OuterY"][0], F["OuterY"][0] + E.Member),
-                                                 (F["InnerY"][1], F["OuterY"][1]))
-                                  for h0, h1 in ((0.0, 20.0), (330.0, 350.0))],
-                    "enclosure lead for #344, 2026-12-05: 2020 tie struts in the front and back member planes, h 0..20 "
-                    "and 330..350, between each outboard post and the gantry's corner post (the h 0..20 front-left one "
-                    "backs FL)",
-                    lambda v: isinstance(v, (list, tuple)) and all(len(b) == 6 for b in v))
+SideSealBand, TieStruts = E.SideSealBand, E.TieStruts
 C = E.ChaseCapT
 Top = E.TopMemberTop
 Bot = S["H"][0]                                      # the bench, h -FootH (0)
@@ -685,12 +653,12 @@ def Main():
               "PanelKerf", "PanelMax", "HeadSkinClear", "FootH", "StripLeftX", "InnerDepth"):
         v = getattr(E, n) if hasattr(E, n) else None
         rep("  %-16s %-28s %s" % (n, str(round(v, 4) if isinstance(v, float) else v)[:28], E.TagOf(n)))
+    rep("  %-16s Y %.2f..%.2f h %.0f..%.0f %s" % (("SideSealBand",) + SideSealBand["Y"] + SideSealBand["H"]
+                                                   + (E.TagOf("SideSealBand"),)))
+    rep("  %-16s %s %s" % ("TieStruts", "; ".join("X %.2f..%.2f Y %.2f..%.2f h %.0f..%.0f" % tuple(b)
+                                                  for b in TieStruts), E.TagOf("TieStruts")))
     rep("  %-16s %s" % ("PanelZones", "; ".join("%s %s %.2f..%.2f" % (z[0], z[1], z[2][0], z[2][1])
                                                 for f in Faces for z in E.PanelZones[f])))
-    rep("")
-    rep("Pending interface values (#344; TODO read from tools/enclosure_interface.py once #344 lands)")
-    for n, v, src in PendingValues:
-        rep("  %-12s %-34s %s" % (n, str(v)[:34], src))
     rep("")
     rep("Part design values (this generator)")
     for n, v, src in PartValues:
@@ -949,7 +917,7 @@ def Main():
         elif other.startswith(("Ref_Gantry_left_", "Ref_Gantry_right_")):
             deps += ["MemberBands.left/right"] if "rail2040" not in other else ["SideRails"]
         elif other.startswith("Ref_TieStrut_"):
-            deps += ["PROVISIONAL"]         # the lead's pending values for #344
+            deps += ["TieStruts"]           # placed under the Y steppers' (ASSUMED) band
     # a clash with a front or back member (MEAS) or a post (DERIV) adds nothing soft: it is a FAIL
     rep.Check(not clash, "no skin part enters a gantry member, an outboard corner post, a tie strut or a collar (%s)"
               % (", ".join(clash[:8]) or "none"), deps)
