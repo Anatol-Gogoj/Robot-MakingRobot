@@ -23,6 +23,7 @@ import { loadUI } from './harness.mjs';
 
 const FILE = process.argv[2];
 const { ev, el } = loadUI(FILE);
+ev('homeQuery = () => {}');   // firmware without M756 (#290): this check counts the page's own writes and 'ok's; home-report.test.mjs covers the report
 let fails = 0;
 const ok = (n, c, got) => { console.log((c ? '  PASS  ' : '  FAIL  ') + n + (c ? '' : `   [got ${JSON.stringify(got)}]`)); if (!c) fails++; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
