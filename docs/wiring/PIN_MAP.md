@@ -105,7 +105,7 @@ Both modules share a dedicated 3.3 V buck converter rail (grounded to the Mega).
 | GND             | GND      | J11 GND               | Common ground required |
 | (5 V logic)     | ?        | J11 5V / ISOVDD       | **UNVERIFIED.** This file used to say the ODrive supplies J11's logic side; `claude.md` says the Mega's 5 V feeds ISOVDD. J11 is the isolated connector, so the two wirings exclude each other, and the wrong one leaves the isolator unpowered. Confirm on the bench before wiring. |
 
-Motor: D5312s-330kV BLDC with AMT102 incremental encoder. G-codes: `M750` (spin cycle), `M751` (set home datum), `M752` (index search), `M753` (UART diagnostic). See `SpincoaterPinMap.jfif` for the J11 connector pinout image.
+Motor: D5312s-330kV BLDC with AMT102 incremental encoder. G-codes: `M750` (spin cycle), `M751` (set home datum), `M752` (index search), `M753` (UART diagnostic). See `docs/spincoater/SpincoaterPinMap.jfif` for the J11 connector pinout image.
 
 **ODrive protocol note:** On AVR, `Serial.println()` sends `\r\n` — the ODrive rejects the stray `\r`. All ODrive UART writes in `spincoater.cpp` use `print()` + `write('\n')` instead of `println()`. See gotcha #11 in `claude.md`.
 
@@ -206,5 +206,5 @@ Used since this table was first written: 37, 41 and 49 (U axis, drawn), 39 (UV l
 - Advanced config (SPINCOATER, DIRECT_PIN_CONTROL): `firmware/Marlin-2.1.2.7/Marlin/Configuration_adv.h`
 - Control box interface table (pins, Pi GPIO, entries, slots): `docs/wiring/interface.md`
 - Gotchas and bring-up notes: `claude.md`
-- User-facing usage: `README.md`
-- ODrive J11 connector pinout image: `SpincoaterPinMap.jfif`
+- User-facing usage: the root `README.md`
+- ODrive J11 connector pinout image: `docs/spincoater/SpincoaterPinMap.jfif`

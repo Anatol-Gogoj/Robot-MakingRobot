@@ -1,6 +1,6 @@
 # CAD file naming: plan
 
-Plan for issue #271, written 2026-11-25, updated 2026-11-28 with the owner's decisions of that day, and updated 2026-11-29 with two process tokens and the group 15 file set. Groups 10, 11, 12, 15 and 16 are renamed (#313, #319, #317, #312, #311); the other groups are not, and group 90 will be renumbered by #324. Names are from `origin/main` at `42a174c` (#293), except group 15, which is from `59916da` (#306). Where each folder goes, and the order of the moves, is in `README.md` in this folder.
+Plan for issue #271, written 2026-11-25, updated 2026-11-28 with the owner's decisions of that day, and updated 2026-11-29 with two process tokens and the group 15 file set. Groups 10 to 16 are renamed (#313, #319, #317, #335, #323, #312, #311); the other groups are not, and group 90 will be renumbered by #324. Names are from `origin/main` at `42a174c` (#293), except group 15, which is from `59916da` (#306). Where each folder goes, and the order of the moves, is in `README.md` in this folder.
 
 Sections 1 and 2 (the convention, the process tokens, the rules and the group table) move to `CAD/README.md` in the last step of the plan, their permanent home (owner, 2026-12-02); the file mapping (section 3) and the notes for each group PR (section 4) are not moved, and git history keeps them.
 
@@ -153,13 +153,13 @@ Process: owner, 2026-11-28. No text refs except the PSU mount.
 | `PowerSwitch2020Mount` (.FCStd), `-Body.step` | `12-06_Power_switch_mount_2020_v01.FCStd`, `..._v01_1pcs_N0.4.step` (PLA or PETG) |
 | `PSU DIN mount` (.SLDPRT, .STEP) | `12-07_PSU_DIN_mount_v01.SLDPRT`, `..._v01_1pcs_N0.4.STEP` (PLA or PETG). Refs: `tools/draw_wiring.py:6743`, `docs/adr/0010`, `docs/wiring/bom_frame.csv`. Done in #323: the SLDPRT is renamed with `git mv` (a standalone part: no SLDASM uses it) |
 
-### 13 Control box and operator panel
+### 13 Control box and operator panel (done in #335)
 
 | Now | Proposed | Process source | Refs |
 | --- | --- | --- | --- |
-| `Control Box/ControlBoxBlocks` (.FCStd, .step) | `13-00_Control_box_blocks_v01` | model | claude.md, docs/wiring/README.md, build_box_model.py |
+| `Control Box/ControlBoxBlocks` (.FCStd, .step) | `13-00_Control_box_blocks_v01` | model | claude.md, docs/wiring/README.md, docs/adr/README.md (scopes of 0018 to 0022), build_box_model.py |
 | `Operator Panel/OperatorPanel` (.FCStd, .step) | `13-10_Operator_panel_v01` | model | claude.md, build_operator_panel.py, draw_wiring.py |
-| `OperatorPanel_Bracket` | `13-11_Operator_panel_bracket_v01_1pcs_N0.4_PLA` | owner, 2026-11-28; to become PETG later (`build_operator_panel.py:444` says "all PETG") | claude.md |
+| `OperatorPanel_Bracket` | `13-11_Operator_panel_bracket_v01_1pcs_N0.4_PLA` | owner, 2026-11-28; to become PETG later (`build_operator_panel.py:445` says "all PETG") | claude.md |
 | `OperatorPanel_CradleLeft` / `_CradleRight` | `13-12_Operator_panel_cradle_left` / `13-13_..._right`, `_v01_1pcs_N0.4_PLA` | same | claude.md |
 
 ### 14 Gripper-A (done in #323)
