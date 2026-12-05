@@ -740,9 +740,9 @@ OwedMeasurements = [
     ("lid top plate", "LidModel", "the top plate's thickness (taken as 1/8 in) and the PC4-M10 push-in fitting's "
      "height on the #251 diffuser cup, from #302"),
     ("C2 stops", "LidC2", "C2 stops at both ends, rigid at the chuck end (#236): the design sweep runs from cure to "
-     "park with no over-swing (the park end has about 10 of margin to the left skin)"),
-    ("left side members", "MemberBands.left/right", "no left side member between h 295 and 338: the C2 lid parks "
-     "through the frame's left face there; a member at that height fails C2"),
+     "park with no over-swing; the park stop at 65 deg is provisional (#302)"),
+    ("left side members (low priority)", "LeftSideBandClear", "confirm with the owner's full machine scan that no "
+     "left side member stands between h 295 and 338 (the rule moves any found out of the band)"),
     ("as-built lid", "LidOverSwingDeg", "until the C2 bracket is built, the as-built lid (pivot X 127, parking toward +X) "
      "has its light bump stop at the open end and no known stop at the cure end (32 deg reserved)"),
     ("parts above the lid", "LidModel", "parts above the lid's top plate must stay under h 342 where the lid passes "
@@ -855,10 +855,11 @@ LidLibraryIssue = "#365"    # the as-built lid's swing against the library (encl
 # The design lid, C2 (owner decision, 2026-12-04, #365): the as-built lid above (pivot X 127, parking toward +X over the
 # library) is what the machine has until the C2 hinge bracket is built (on the rear mid-height member, designed under
 # #302). C2 moves the vertical pivot to X 64.5, 38.3 in from the rear exterior face, keeps the lid and its 180.7 arm,
-# and swings it 65 to 67.5 deg toward -X from over the chuck to park at the rear left (67.5, the worse case, here). It
+# and swings it 65 to 67.5 deg toward -X from over the chuck to park at the rear left (65 here, the spin coater lead's
+# provisional park stop for #302). It
 # needs a stop at both ends, rigid at the chuck end (#236), so the design sweep runs from cure to park with no
 # over-swing. Its lid band is the as-built one, h 295.25..338.11.
-LidC2 = dict(X=64.5 + XZeroShift, Y=_RearY(38.3), Arm=LidPivot["Arm"], SwingDeg=67.5)
+LidC2 = dict(X=64.5 + XZeroShift, Y=_RearY(38.3), Arm=LidPivot["Arm"], SwingDeg=65.0)
 LidC2["CureDeg"] = math.degrees(math.atan2(Head["ChuckX"] - LidC2["X"], LidC2["Y"] - Head["ChuckFrameY"]))
 LidC2["ParkDeg"] = LidC2["CureDeg"] - LidC2["SwingDeg"]
 LidC2["Park"] = (LidC2["X"] + LidC2["Arm"] * math.sin(math.radians(LidC2["ParkDeg"])),
@@ -866,10 +867,15 @@ LidC2["Park"] = (LidC2["X"] + LidC2["Arm"] * math.sin(math.radians(LidC2["ParkDe
 V("LidC2", "pivot X %.1f, Y %.2f; arm %.1f; swing %.1f deg toward -X, cure %.1f deg, park %.1f deg, parked centre X "
   "%.1f, Y %.1f" % (LidC2["X"], LidC2["Y"], LidC2["Arm"], LidC2["SwingDeg"], LidC2["CureDeg"], LidC2["ParkDeg"],
                     LidC2["Park"][0], LidC2["Park"][1]), "INTERFACE",
-  "owner decision C2, 2026-12-04, #365: pivot X 64.5, 38.3 in from the rear exterior face; the measured arm; 65 to 67.5 "
-  "deg toward -X from over the chuck (the head interface's chuck here), 67.5 taken; stops at both ends, so no "
-  "over-swing; the parked centre about (-76.9, 327.2) and the parked lid's reach about X -197.6 by the storage lead's "
-  "figures", basis=("LidStowed", "Head.ChuckX", "Head.ChuckY", "InnerDepth"))
+  "owner decision C2, 2026-12-04, #365: pivot X 64.5, 38.3 in from the rear exterior face (Y 440.49 here, from the rear "
+  "face as this interface defines it, InnerDepth + 2 members; the spin coater lead uses 439.7, 0.8 nearer the front); "
+  "the measured arm; 65 to 67.5 deg toward -X from over the chuck (the head interface's chuck here); stops at both ends, "
+  "so no over-swing. The park swing is 65 deg: spin coater lead, #302, provisional, 2026-12-04 (it keeps at least 10 to "
+  "the back-left post and the left skin with either chuck position, for about 4 points of stamping area; the bracket "
+  "design re-checks it against the owner's scan)", basis=("LidStowed", "Head.ChuckX", "Head.ChuckY", "InnerDepth"))
+LeftSideBandClear = V("LeftSideBandClear", (295.0, 338.0), "INTERFACE", "owner 2026-12-04, #365: no left side member "
+                      "recalled; any found is moved out of the lid band (h 295..338), where the C2 lid parks through the "
+                      "frame's left face")
 LidParkSide = V("LidParkSide", "+X" if LidC2["ParkDeg"] > LidC2["CureDeg"] else "-X", "INTERFACE",
                 "the design lid's park side, derived from C2's park angle against its cure angle (owner decision C2, "
                 "2026-12-04, #365); the lid as built parks toward +X (LidAsBuiltParkSide)", basis=("LidC2",))

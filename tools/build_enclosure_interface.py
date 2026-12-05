@@ -658,13 +658,17 @@ def TallChecks(rep, swept, obs, sto, lid, steppers):
              % (E.LidPivot["X"], E.LidPivot["Y"], E.LidPivot["Arm"], E.LidOverSwingDeg, E.LidCureDeg, E.LidStopDeg,
                 E.LidAsBuiltParkSide, E.LidStowDeg, E.LidSwingDeg, Fmt(Bb(asb))))
     rep.Info("cross-checks: the as-built stowed lid's max X by its centre + LidD / 2 is %.2f against the measured %.1f; at "
-             "its stop it reaches Y %.2f, %.1f behind the rear exterior face (measured about %.1f); the lid's top (h "
-             "%.2f) passes %.2f under the back center member (h %.0f): parts above the top plate must stay in that "
-             "(owed); the C2 parked centre is %.1f, %.1f from the storage lead's (-76.9, 327.2), since the head "
-             "interface's chuck (X %.1f) is the cure position here"
+             "its stop it reaches Y %.2f, %.1f behind the rear exterior face (measured about %.1f); the C2 lid's cure "
+             "position is the head interface's chuck (X %.1f, Y %.1f)"
              % (E.LidStowed["X"] + li["R"], E.LidStowed["XMax"], Bb(asb)[3], Bb(asb)[3] - E.Frame["OuterY"][1],
-                E.LidBehindRear, E.LidSlabH[1], E.MemberBands["back"]["center"][0] - E.LidSlabH[1],
-                E.MemberBands["back"]["center"][0], c2["Park"][0] + 76.9, c2["Park"][1] - 327.2, E.Head["ChuckX"]))
+                E.LidBehindRear, E.Head["ChuckX"], E.Head["ChuckFrameY"]))
+    # the back center member: the lid as built passes under it behind the rear face; the binding gap is vertical
+    gapV = E.MemberBands["back"]["center"][0] - E.LidSlabH[1]
+    rep.Check(gapV >= E.HeadSkinClear - 1e-6, "the lid's top (h %.2f, its plates) passes %.2f under the back center member "
+              "(from h %.0f), vertically, where the as-built lid swings under it behind the rear face: anything standing "
+              "above the top plate must fit in that (>= %.0f wanted)" % (E.LidSlabH[1], gapV,
+                                                                          E.MemberBands["back"]["center"][0],
+                                                                          E.HeadSkinClear), ["LidModel"])
     for name, sl, px, py, arm in (("design C2", slab, c2["X"], c2["Y"], c2["Arm"]),
                                   ("as-built", asb, E.LidPivot["X"], E.LidPivot["Y"], E.LidPivot["Arm"])):
         reach = arm + li["R"]
@@ -672,13 +676,19 @@ def TallChecks(rep, swept, obs, sto, lid, steppers):
         stray = sl.cut(guard).Volume
         rep.Check(stray < 1e-3, "geometry guard: the %s lid's swept slab stays within arm + r = %.2f of its pivot axis "
                   "(%.3f mm3 outside), whatever the angles" % (name, reach, stray))
-    near = sorted((sl_.distToShape(slab)[0], n) for n, sl_ in FrameMembers())
+    # the left side members: the C2 lid parks through the frame's left face, inside the band the interface rule keeps
+    # clear of them (LeftSideBandClear, owner 2026-12-04, #365)
+    band = E.LeftSideBandClear
+    inBand = [n for n, (b0, b1) in E.MemberBands["left"].items() if b0 < band[1] and b1 > band[0]]
+    rep.Check(not inBand, "no left side member stands in the C2 lid's band h %.0f..%.0f (LeftSideBandClear: no member "
+              "recalled there, and any found is moved out of it; %s)" % (band[0], band[1], ", ".join(inBand) or "none"),
+              ["LeftSideBandClear"])
+    near = sorted((sl_.distToShape(slab)[0], n) for n, sl_ in FrameMembers()
+                  if not n.startswith("left_") and n != "back_center")
     close = ["%s %.1f" % (n, d) for d, n in near if d < E.HeadSkinClear - 1e-6]
-    rep.Check(not close, "the design C2 lid's swept slab stands %.0f or more from every gantry member (nearest: %s); it "
-                         "parks through the frame's left face, where the left side members are ASSUMED to be the lower "
-                         "and top ones only (no member between h 295 and 338, owed)%s"
-              % (E.HeadSkinClear, ", ".join("%s %.1f" % (n, d) for d, n in near[:2]),
-                 (": too close: " + ", ".join(close)) if close else ""), LidC2Deps + ["MemberBands.left/right"])
+    rep.Check(not close, "the design C2 lid's swept slab stands %.0f or more from every other gantry member, the back "
+                         "center member's vertical gap reported above (nearest: %s)%s" % (E.HeadSkinClear, ", ".join("%s %.1f" % (n, d) for d, n in near[:2]),
+                                    (": too close: " + ", ".join(close)) if close else ""), LidC2Deps)
     mem = ["%s (%.0f mm3)" % (n, Meets(asb, s_)) for n, s_ in FrameMembers() if Meets(asb, s_)]
     rep.Check(not mem, "the as-built lid's swept slab meets no gantry member (%s)" % (", ".join(mem) or "none"), LidDeps)
     # the library against both lids at both strip positions: today's StripLeftX and the strip at the right members
@@ -1236,7 +1246,7 @@ def Main():
     slab = lid[2]["Slab"]
     d = slab.distToShape(solids["Skin_L_fixed"])[0]
     rep.Check(d >= E.HeadSkinClear - 1e-6, "the design C2 lid parked at the rear left stands %.1f from the left skin (X "
-              "%.1f; >= %.0f; the storage lead's figure 10.2)" % (d, E.Skin["Left"][0], E.HeadSkinClear), LidC2Deps)
+              "%.1f; >= %.0f; the spin coater lead's figure 18.1)" % (d, E.Skin["Left"][0], E.HeadSkinClear), LidC2Deps)
     posts = sorted((slab.distToShape(solids[n])[0], n) for n in solids if n.startswith("Tent_Post"))
     rep.Check(posts[0][0] >= E.HeadSkinClear - 1e-6, "the design C2 lid stands %.1f from the nearest outboard corner post "
               "(%s; >= %.0f)" % (posts[0][0], posts[0][1], E.HeadSkinClear), LidC2Deps)

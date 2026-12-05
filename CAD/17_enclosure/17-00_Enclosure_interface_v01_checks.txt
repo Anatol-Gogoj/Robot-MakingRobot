@@ -1,5 +1,5 @@
 Enclosure interface (issue 332) v20261203-A: checks
-Result: 0 check(s) failed, 23 owed, 1 conflict(s), 0 warning(s)
+Result: 0 check(s) failed, 22 owed, 1 conflict(s), 0 warning(s)
   CONFLICT (#365): as-built lid (+X park) vs library until the C2 bracket is built: its swing crosses the library at lid height (h 295.2..338.1; the library's pads, payload and sp...
 Frame: X = machine X, Y from the front lower member's inner face toward the back, h above the table (the members' and the box's undersides); the bench top is FootH below h 0 (0: no feet)
 Tags: MEAS measured, CAD from another generator, PHOTO photo estimate, ASSUMED not measured, PROVISIONAL agreed with a lead, INTERFACE chosen here, DERIV derived. A failed check reads OWED when it rests on an ASSUMED, PHOTO or PROVISIONAL value, FAIL otherwise
@@ -139,7 +139,8 @@ Inputs
   LidBottomH                 295.250                      DERIV       ChuckTopOwner 234.95 + LidAboveChuck 60.3 = 295.25: the lid's bottom (it replaces BasinRimH + a running clearance)
   LidSlabH                   h 295.2..338.1               DERIV>ASSUMED LidBottomH, plus LidModel Thick (LidStackT)
   LidAsBuiltParkSide         +X                           MEAS        owner, 2026-12-04 (via the storage lead): the lid as built parks toward +X, the storage side; it follows the measured stowed centre against the pivot
-  LidC2                      pivot X 64.5, Y 440.49; arm  INTERFACE>ASSUMED owner decision C2, 2026-12-04, #365: pivot X 64.5, 38.3 in from the rear exterior face; the measured arm; 65 to 67.5 deg toward -X from over the chuck (the head interface's chuck here), 67.5 taken; stops at both ends, so no over-swing; the parked centre about (-76.9, 327.2) and the parked lid's reach about X -197.6 by the storage lead's figures
+  LidC2                      pivot X 64.5, Y 440.49; arm  INTERFACE>ASSUMED owner decision C2, 2026-12-04, #365: pivot X 64.5, 38.3 in from the rear exterior face (Y 440.49 here, from the rear face as this interface defines it, InnerDepth + 2 members; the spin coater lead uses 439.7, 0.8 nearer the front); the measured arm; 65 to 67.5 deg toward -X from over the chuck (the head interface's chuck here); stops at both ends, so no over-swing. The park swing is 65 deg: spin coater lead, #302, provisional, 2026-12-04 (it keeps at least 10 to the back-left post and the left skin with either chuck position, for about 4 points of stamping area; the bracket design re-checks it against the owner's scan)
+  LeftSideBandClear          (295.0, 338.0)               INTERFACE   owner 2026-12-04, #365: no left side member recalled; any found is moved out of the lid band (h 295..338), where the C2 lid parks through the frame's left face
   LidParkSide                -X                           INTERFACE>ASSUMED the design lid's park side, derived from C2's park angle against its cure angle (owner decision C2, 2026-12-04, #365); the lid as built parks toward +X (LidAsBuiltParkSide)
   SpinModule                 {'D': 203.2, 'H': 176.212499 MEAS        owner, 2026-12-04: the spin coater module is 8 in across and 6 15/16 in tall from its base up to the basin (the newest basin is 11-01_Catch_basin_242mm_v01)
   StaleStorageKeepIns        {'CameraKeepIn': "stale stor INTERFACE   enclosure lead, 2026-12-02
@@ -213,7 +214,7 @@ Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front
   PASS  Payload_T1 below h 420 inside the skin's inner faces (X 628.5..761.5, Y 211.2..350.2, h 302.6..308.0)
   PASS  Payload_T2 below h 420 inside the skin's inner faces (X 628.5..761.5, Y 31.2..170.2, h 302.6..308.0)
   PASS  spin coater basin and UV arm below h 420 inside the skin's inner faces (X -19.9..241.9, Y 139.7..401.6, h 140.0..276.2)
-  PASS  spin coater lid C2 swept slab (pivot X 64.5 Y 440.5, arm 180.7, -52.2..+15.3 deg, parking toward -X) below h 420 inside the skin's inner faces (X -198.9..232.9, Y 139.2..450.4, h 295.2..338.1)
+  PASS  spin coater lid C2 swept slab (pivot X 64.5 Y 440.5, arm 180.7, -49.7..+15.3 deg, parking toward -X) below h 420 inside the skin's inner faces (X -193.9..232.9, Y 139.2..444.3, h 295.2..338.1)
   PASS  syringe tower at B0, measured top h 1080.4 (SyringeTowerTop) below h 420 inside the skin's inner faces (X 68.5..153.5, Y 92.7..319.2, h 110.8..420.0)
   PASS  syringe tower at B0, measured top h 1080.4 (SyringeTowerTop) above h 420 inside the tent by 25 and 50 under its roof (X 68.5..153.5, Y 92.7..319.2, h 420.0..1080.4; roof margin 50.0)
   PASS  Y stepper left (overhang 76.2 MEAS, Y and h ASSUMED) below h 420 inside the skin's inner faces (X -177.8..-101.6, Y 0.0..458.8, h 360.0..420.0)
@@ -235,13 +236,15 @@ Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front
   PASS  Y stepper right's motor face (X 893.8..970.0) stands 10.0 in X from the outboard corner posts' inner faces (>= 10, HeadSkinClear, whatever the plate's Y extent)
   OWED  Y stepper right (Y 0.0..458.8) also stays 10 or more in Y from the outboard corner posts (Y to 0.0 and from 458.8): 0.0
         rests on YStepperZone (ASSUMED)
-  info  spin coater lid, design C2 (owner decision 2026-12-04, #365): 241.3 across, 42.86 thick (its plates), swept flat at h 295.25..338.11 about a vertical pivot at X 64.5, Y 440.49 (INTERFACE), arm 180.7, from cure (the arm at 15.3 deg, pointing at the head interface's chuck) 67.5 deg toward -X to park at -52.2 deg, stops at both ends; parked centre X -78.2, Y 329.7, its left edge at X -198.9. Plan X -198.9..232.9, Y 139.2..450.4, h 295.2..338.1
+  info  spin coater lid, design C2 (owner decision 2026-12-04, #365): 241.3 across, 42.86 thick (its plates), swept flat at h 295.25..338.11 about a vertical pivot at X 64.5, Y 440.49 (INTERFACE), arm 180.7, from cure (the arm at 15.3 deg, pointing at the head interface's chuck) 65.0 deg toward -X to park at -49.7 deg, stops at both ends; parked centre X -73.3, Y 323.6, its left edge at X -193.9. Plan X -193.9..232.9, Y 139.2..444.3, h 295.2..338.1
   info  spin coater lid as built (until the C2 bracket is built): measured pivot X 127.0, Y 446.99, arm 180.7, from 32 deg past cure (-5.2 deg) to the open bump stop (77.8 deg), parking toward +X at 71.6 deg; 76.8 deg from cure to the stowed centre (the owner: 'just about 90'). Plan X -102.8..424.3, Y 145.7..529.6, h 295.2..338.1
-  info  cross-checks: the as-built stowed lid's max X by its centre + LidD / 2 is 419.05 against the measured 419.9; at its stop it reaches Y 529.59, 50.8 behind the rear exterior face (measured about 50.8); the lid's top (h 338.11) passes 3.89 under the back center member (h 342): parts above the top plate must stay in that (owed); the C2 parked centre is -1.3, 2.5 from the storage lead's (-76.9, 327.2), since the head interface's chuck (X 111.0) is the cure position here
+  info  cross-checks: the as-built stowed lid's max X by its centre + LidD / 2 is 419.05 against the measured 419.9; at its stop it reaches Y 529.59, 50.8 behind the rear exterior face (measured about 50.8); the C2 lid's cure position is the head interface's chuck (X 111.0, Y 270.7)
+  OWED  the lid's top (h 338.11, its plates) passes 3.89 under the back center member (from h 342), vertically, where the as-built lid swings under it behind the rear face: anything standing above the top plate must fit in that (>= 10 wanted)
+        rests on LidModel (ASSUMED)
   PASS  geometry guard: the design C2 lid's swept slab stays within arm + r = 301.31 of its pivot axis (0.000 mm3 outside), whatever the angles
   PASS  geometry guard: the as-built lid's swept slab stays within arm + r = 301.31 of its pivot axis (0.000 mm3 outside), whatever the angles
-  OWED  the design C2 lid's swept slab stands 10 or more from every gantry member (nearest: post_-102_459 8.5, back_center 9.3); it parks through the frame's left face, where the left side members are ASSUMED to be the lower and top ones only (no member between h 295 and 338, owed): too close: post_-102_459 8.5, back_center 9.3
-        rests on LidModel (ASSUMED), LidC2 (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED), MemberBands.left/right (ASSUMED)
+  PASS  no left side member stands in the C2 lid's band h 295..338 (LeftSideBandClear: no member recalled there, and any found is moved out of it; none)
+  PASS  the design C2 lid's swept slab stands 10 or more from every other gantry member, the back center member's vertical gap reported above (nearest: post_-102_459 14.8, back_top 63.6)
   PASS  the as-built lid's swept slab meets no gantry member (none)
   CONFLICT  as-built lid (+X park) vs library until the C2 bracket is built: its swing crosses the library at lid height (h 295.2..338.1; the library's pads, payload and spine reach h 350): with today's StripLeftX 350.0: Storage_LibraryTower (161523 mm3), Storage_LibraryPadRise (4304 mm3), Payload_B (118002 mm3); with the strip at the right members, X 256.0: Storage_LibraryTower (657761 mm3), Storage_LibraryPadRise (17513 mm3), Payload_B (538717 mm3). The owner decided C2 on 2026-12-04
         open design conflict, #365
@@ -249,18 +252,17 @@ Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front
   PASS  with the strip at the right members, X 256.0 the design C2 lid's swept slab meets no storage keep-in or payload zone (none); nearest 24.1 (the storage lead's FreeCAD check: clear, binding case the closed lid at 22.05)
   info  storage keep-in CameraKeepIn is left out of the checks: stale storage placeholder, to be removed (#240: the camera is on the head). Owner direction of 2026-11-28, relayed by the sensors lead on 2026-11-29: 'The camera goes on the gantry head, not over the prep towers. The head lead mounts it.' It stays a host-side USB device; its cable runs in the X and Y chains to UB (#277), and the head lead's mounting rule keeps camera, bracket and cable exit inside the head envelope
   PASS  the design C2 lid's swept slab stays clear of the control box (0 mm3 shared)
-  PASS  the rear baffle (h 358.82..362, at the top of the back center member's band) stands 37.8 from the design C2 lid's swept slab (>= 10); a baffle at h 342 would leave 3.9
-  PASS  Skin_RL0_fixed (rear skin on 60.8 spacers) stands 89.2 from the design C2 lid's swept slab (>= 10, HeadSkinClear)
-  PASS  Skin_RL_fixed (rear skin on 60.8 spacers) stands 125.3 from the design C2 lid's swept slab (>= 10, HeadSkinClear)
+  PASS  the rear baffle (h 358.82..362, at the top of the back center member's band) stands 43.0 from the design C2 lid's swept slab (>= 10); a baffle at h 342 would leave 3.9
+  PASS  Skin_RL0_fixed (rear skin on 60.8 spacers) stands 95.3 from the design C2 lid's swept slab (>= 10, HeadSkinClear)
+  PASS  Skin_RL_fixed (rear skin on 60.8 spacers) stands 128.0 from the design C2 lid's swept slab (>= 10, HeadSkinClear)
   PASS  Skin_RR_hand (rear skin on 60.8 spacers) stands 428.1 from the design C2 lid's swept slab (>= 10, HeadSkinClear)
   PASS  the as-built lid's swept slab stays clear of the control box (0 mm3 shared)
   PASS  the rear baffle (h 358.82..362, at the top of the back center member's band) stands 20.7 from the as-built lid's swept slab (>= 10); a baffle at h 342 would leave 3.9
   PASS  Skin_RL0_fixed (rear skin on 60.8 spacers) stands 115.9 from the as-built lid's swept slab (>= 10, HeadSkinClear)
   PASS  Skin_RL_fixed (rear skin on 60.8 spacers) stands 10.0 from the as-built lid's swept slab (>= 10, HeadSkinClear)
   PASS  Skin_RR_hand (rear skin on 60.8 spacers) stands 192.3 from the as-built lid's swept slab (>= 10, HeadSkinClear)
-  OWED  the design C2 lid parked at the rear left stands 8.9 from the left skin (X -207.8; >= 10; the storage lead's figure 10.2)
-        rests on LidModel (ASSUMED), LidC2 (ASSUMED), Head.ChuckX (ASSUMED), Head.ChuckY (ASSUMED)
-  PASS  the design C2 lid stands 48.7 from the nearest outboard corner post (Tent_Post2; >= 10)
+  PASS  the design C2 lid parked at the rear left stands 13.9 from the left skin (X -207.8; >= 10; the spin coater lead's figure 18.1)
+  PASS  the design C2 lid stands 56.5 from the nearest outboard corner post (Tent_Post2; >= 10)
   info  FFU opening (rear, X 100..400, h 60..300) against the as-built lid's swept slab (the C2 lid stays inside the frame): overlap in plan X 205.2..400.0 by the part of the lid behind the back members, and in height h 295.25..300 (4.75); the lid passes it 10.0 in front of the skin, so the opening's edge keeps HeadSkinClear (checked above with the skin), and a lid parked in front of the opening's top 4.8 mm blocks a negligible share of the 300 x 240 opening's air
 
 Access and service paths
@@ -444,19 +446,18 @@ Neighbors
         rests on NeighborRoom (ASSUMED)
 
 Owed checks by the soft value they rest on
-    6  Head.ChuckX (ASSUMED)
-    6  Head.ChuckY (ASSUMED)
     4  StripLeftX (ASSUMED)
+    4  Head.ChuckX (ASSUMED)
+    4  Head.ChuckY (ASSUMED)
     4  Head.SyringeTopB0 (PHOTO)
     4  Head.ShelfU (PHOTO)
     4  YStepperZone (ASSUMED)
-    3  MemberBands.left/right (ASSUMED)
     3  NeighborRoom (ASSUMED)
-    2  LidModel (ASSUMED)
-    2  LidC2 (ASSUMED)
+    2  MemberBands.left/right (ASSUMED)
     1  SideRails (ASSUMED)
     1  DwFootH (PROVISIONAL)
     1  OverheadShelfH (ASSUMED)
+    1  LidModel (ASSUMED)
     1  ParkPosition (ASSUMED)
     1  Head.USign (ASSUMED)
     1  ChaseClear (PROVISIONAL)
@@ -481,8 +482,8 @@ Owed measurements (each OWED check above names the values it rests on)
   - side 2040 inner face: the left side 2040's inner face, measured from the Z center at X0, to confirm that the post and the rail are flush (the Gripper-B warning rests on it) (replaces SideRails)
   - X beam left end: the inboard X and the heights of the X beam's left-end hardware: its corner brackets and the X endstop, above the side 2040 (Gripper-B's camera bridge band, h 461.7..499.7) (replaces GantryTallTop)
   - lid top plate: the top plate's thickness (taken as 1/8 in) and the PC4-M10 push-in fitting's height on the #251 diffuser cup, from #302 (replaces LidModel)
-  - C2 stops: C2 stops at both ends, rigid at the chuck end (#236): the design sweep runs from cure to park with no over-swing (the park end has about 10 of margin to the left skin) (replaces LidC2)
-  - left side members: no left side member between h 295 and 338: the C2 lid parks through the frame's left face there; a member at that height fails C2 (replaces MemberBands.left/right)
+  - C2 stops: C2 stops at both ends, rigid at the chuck end (#236): the design sweep runs from cure to park with no over-swing; the park stop at 65 deg is provisional (#302) (replaces LidC2)
+  - left side members (low priority): confirm with the owner's full machine scan that no left side member stands between h 295 and 338 (the rule moves any found out of the band) (replaces LeftSideBandClear)
   - as-built lid: until the C2 bracket is built, the as-built lid (pivot X 127, parking toward +X) has its light bump stop at the open end and no known stop at the cure end (32 deg reserved) (replaces LidOverSwingDeg)
   - parts above the lid: parts above the lid's top plate must stay under h 342 where the lid passes under the back center member (3.8 left over the plates) (replaces LidModel)
   - basin rim height: the basin's rim above the table (276.2 taken from the module's 176.2 plus the basin, stacked), for the basin envelope (replaces BasinRimH)
@@ -497,4 +498,4 @@ Owed measurements (each OWED check above names the values it rests on)
   - J_MAX_POS: an action, not a reading: lower J_MAX_POS to the measured B at a dose (the head interface's warning); until then B 295 drives the B post 24 mm lower than the swept volume here (replaces Head B sweep)
   - tent film UV: transmission at 365 to 405 nm of the chosen film (replaces TentFilm)
 
-0 check(s) failed, 23 owed, 1 conflict(s), 0 warning(s)
+0 check(s) failed, 22 owed, 1 conflict(s), 0 warning(s)
