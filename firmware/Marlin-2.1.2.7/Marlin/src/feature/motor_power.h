@@ -16,6 +16,7 @@ namespace motor_power {
   bool ok();             // true = motor power present
   bool needs_rehome();   // true = a loss occurred; re-home (G28) required before moving
   void clear_rehome();   // cleared by G28 once homing restores position
+  uint16_t loss_count(); // losses seen since reset; G28 compares it across its lid check (#362)
 }
 
 #endif // MOTOR_POWER_SENSE

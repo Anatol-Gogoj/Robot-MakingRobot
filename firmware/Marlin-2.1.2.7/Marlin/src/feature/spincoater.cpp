@@ -40,6 +40,25 @@
   #define SPINCOATER_COAST_TIMEOUT_MS 10000
 #endif
 
+// G28's chuck-stopped check before it moves the lid (issue #362, ADR-0017).
+// The stop threshold is M750's ramp-down exit, |RPM| <= 6 (0.1 rev/s), the
+// speed below which the UIs already reopen the lid after a spin (#191).
+#ifndef SPINCOATER_STOPPED_RPM
+  #define SPINCOATER_STOPPED_RPM 6.0f
+#endif
+// Longest G28 waits for a turning chuck to stop before it gives up and leaves
+// the lid where it is. PROVISIONAL: the coast-down from speed has never been
+// measured (gotcha 21, #80). The bound only trades a held lid against a longer
+// G28: at the bound the lid stays put (safe). The sequencer's G28 step allows
+// 240 s; a full X Y Z A B home from the far ends takes about 63 s (travel over
+// homing feedrate, 57 s, plus bumps and servo delays), so about 94 s with this
+// wait and a dead-link read.
+#ifndef SPINCOATER_G28_STOP_WAIT_MS
+  #define SPINCOATER_G28_STOP_WAIT_MS 30000UL
+#endif
+// Pause between speed checks while G28 waits.
+#define SPINCOATER_G28_POLL_MS 250
+
 // Module state
 static bool     _initialized = false;
 static bool     _ready       = false;
@@ -912,5 +931,64 @@ float Spincoater::getDegreesFromHome() {
 float Spincoater::getHomePos() { return _homePos; }
 
 bool Spincoater::isDatumValid() { return _datumSet; }
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  G28 lid check  (issue #362, ADR-0017)
+// ═══════════════════════════════════════════════════════════════════════════
+
+Spincoater::ChuckMotion Spincoater::readChuckMotion(float &rpm) {
+  // No boot(): its 15 s Vbus probe would land on every G28, and "f 0" needs no
+  // boot. Serial2 is normally open already (startupSafetyDisarm() in setup()).
+  init();
+  float pos, vel;
+  // Two consistent reads, so one corrupted but well-formed line cannot pass
+  // as a stopped chuck (issue #44). A failed read is never a zero (gotcha 24).
+  // feedbackStable() calls idle(), so motor_power::task() runs here: a
+  // motor-power loss during the read drops the relays at once (#131). G28
+  // compares motor_power::loss_count() across its check and kills on a loss,
+  // so a loss and a quick E-stop reset cannot leave Z unhomed under a
+  // cleared move lock.
+  if (!feedbackStable(pos, vel)) return ChuckMotion::Unreadable;
+  rpm = vel * 60.0f;
+  return fabs(rpm) <= SPINCOATER_STOPPED_RPM ? ChuckMotion::Stopped : ChuckMotion::Turning;
+}
+
+bool Spincoater::lidMayOpenForHoming(const int lidDeg) {
+  float rpm = 0;
+  ChuckMotion m = readChuckMotion(rpm);
+
+  if (m == ChuckMotion::Turning) {
+    SERIAL_ECHOLNPGM("echo:G28: chuck turning at ", rpm, " RPM; waiting up to ",
+                     (SPINCOATER_G28_STOP_WAIT_MS) / 1000UL, " s for it to stop before the lid moves");
+    const millis_t start = millis();
+    // Ends on Stopped, on Unreadable (feedbackStable() has already retried
+    // three times, so the link is gone: waiting on gains nothing), or at the
+    // bound. safe_delay() runs thermalManager.task() every 50 ms, which
+    // dispatches an M112 to kill(); feedback() also bails on M112 at once.
+    // The idle() inside feedbackStable() sends host keepalive and runs the
+    // motor-power watcher.
+    while (m == ChuckMotion::Turning && millis() - start < (SPINCOATER_G28_STOP_WAIT_MS)) {
+      safe_delay(SPINCOATER_G28_POLL_MS);
+      m = readChuckMotion(rpm);
+    }
+  }
+
+  switch (m) {
+    case ChuckMotion::Stopped:
+      return true;
+    case ChuckMotion::Turning:
+      SERIAL_ECHOLNPGM("echo:SPIN WARN: G28_LID_HELD: chuck still turning at ", rpm, " RPM after ",
+                       (SPINCOATER_G28_STOP_WAIT_MS) / 1000UL, " s; lid left at ", lidDeg,
+                       " deg. Open it with M280 P1 S30 once the chuck has stopped");
+      return false;
+    case ChuckMotion::Unreadable:
+    default:
+      // Owner decision (issue #362 PR): unreadable is not proof of a stopped
+      // chuck, so the lid stays where it is.
+      SERIAL_ECHOLNPGM("echo:SPIN WARN: G28_LID_HELD: chuck speed unreadable; lid left at ", lidDeg,
+                       " deg. Open it with M280 P1 S30 once the chuck is seen stopped");
+      return false;
+  }
+}
 
 #endif // SPINCOATER

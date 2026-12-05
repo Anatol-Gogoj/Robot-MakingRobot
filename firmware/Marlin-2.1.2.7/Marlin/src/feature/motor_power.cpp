@@ -25,6 +25,7 @@ namespace motor_power {
   static bool ready  = false;   // input configured yet?
   static bool armed  = false;   // have we confirmed motor power present at least once?
   static bool rehome = false;   // a loss happened → re-home required before moving
+  static uint16_t losses = 0;   // losses since reset (#362); wraps after 65535, compared for change only
 
   static void init() {
     SET_INPUT_PULLUP(MOTOR_POWER_SENSE_PIN);
@@ -38,6 +39,7 @@ namespace motor_power {
 
   bool needs_rehome() { return rehome; }
   void clear_rehome() { rehome = false; }
+  uint16_t loss_count() { return losses; }
 
   void task() {
     if (!ready) init();
@@ -70,6 +72,7 @@ namespace motor_power {
       set_all_unhomed();
       rehome = true;
       armed  = false;
+      ++losses;
       SERIAL_ECHO_MSG("MOTOR POWER LOST — motion halted; re-home (G28) required");
       // The ODrive sits behind the motor contactor, so the loss power-cycled
       // it and its encoder frame restarted unreferenced. Flags and one WARN

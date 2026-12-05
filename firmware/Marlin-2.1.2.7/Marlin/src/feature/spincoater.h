@@ -234,6 +234,38 @@ namespace Spincoater {
    */
   bool isDatumValid();
 
+  /** What readChuckMotion() found (issue #362). */
+  enum class ChuckMotion : uint8_t {
+    Stopped,     // two consistent reads, |speed| at or below SPINCOATER_STOPPED_RPM
+    Turning,     // two consistent reads, |speed| above it
+    Unreadable   // no consistent pair: link down, ODrive unpowered or booting. Never "stopped"
+  };
+
+  /**
+   * One chuck speed check: init(), then feedbackStable() (up to three tries of
+   * two feedback() reads, each bounded at 200 ms and bailing on M112, about
+   * 0.75 s on a dead link). Never runs boot(), so it adds no 15 s probe and
+   * writes nothing to the ODrive. Fills rpm (signed) only when the result is
+   * not Unreadable. Calls idle(), so a motor-power loss is handled during it
+   * (relays off, issue #131); G28 kills on a loss seen across its check.
+   * Issue #362.
+   */
+  ChuckMotion readChuckMotion(float &rpm);
+
+  /**
+   * G28's check before it moves the lid (issue #362, ADR-0017): returns true
+   * when the chuck reads stopped, at once or within SPINCOATER_G28_STOP_WAIT_MS
+   * (polled with idle()/safe_delay(), so M112 still kills). Returns false, after
+   * printing one
+   *   echo:SPIN WARN: G28_LID_HELD: ...
+   * line, when the chuck still turns at the bound or its speed cannot be read
+   * (owner decision recorded in the #362 PR). The caller then leaves the lid
+   * where it is. lidDeg is servo 1's last commanded angle (servo[1].read()),
+   * printed as "lid left at <n> deg" so the UIs' lid tracking (lidTrackTx,
+   * which sets 30 deg on every G28 TX) can take the real angle from the line.
+   */
+  bool lidMayOpenForHoming(const int lidDeg);
+
 } // namespace Spincoater
 
 #endif // SPINCOATER
