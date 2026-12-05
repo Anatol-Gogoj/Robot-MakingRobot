@@ -20,6 +20,8 @@ Inputs
   BBallsBelowRing    1.50             CAD    build_filter_cartridge.py BallProtrusion: the ring's ball pairs hang this far below the ring face
   BRBalls            60.50            CAD    build_filter_cartridge.py BallR + BallD / 2: the ball pairs' outer radius
   MastAbove          52.00            UNMEAS how far anything moving with Z (the Z extrusion, carriage) stands above the head top; placeholder build_mask_stowage.py MastTop 560 - 508; radius 50 from its HeadMastR
+  SensorR            87.70            DERIV  head sensor zone radius: the body tier's radius (issue 295)
+  SensorAboveP       28.80            DERIV  head sensor zone floor above the pad bottom P: F + 25, F the seated ring underside = P + 3.8 (issue 295); storage lead: the lowest storage pick has P = 302.14, so the zone stays above about h 330.9, and nothing in storage stands there inside r 89.7
   APadR              58.70            CAD    14-21_Pad_overmold_v08_1pcs_cast_Ecoflex-00-10.STEP: disc r 46.6, tabs to r 58.7
   APadH              51.60            CAD    same file, y -1.6..50.0
   ATopR              53.60            CAD    14-02_Top_v18_1pcs_N0.6_PET-CF.STEP: 100 x 37 plate, corners r 53.6 from its bore
@@ -64,7 +66,7 @@ Inputs
 
 Gripper-B envelope, radius by height (head frame: z from the head top, up +; height above the table at Z0 = 508.0 + z)
   mast       r   50.0   z    -0.0 ..    52.0   at Z0 h  508.0 ..  560.0
-  carriages  r   60.1   z   -50.0 ..    -0.0   at Z0 h  458.0 ..  508.0
+  sensor     r   87.7   z   -50.0 ..    -0.0   at Z0 h  458.0 ..  508.0
   body       r   87.7   z   -91.5 ..   -50.0   at Z0 h  416.5 ..  458.0
   legs       r   74.2   z  -113.4 ..   -89.4   at Z0 h  394.6 ..  418.6
   balls      r   60.5   z  -114.9 ..  -111.3   at Z0 h  393.1 ..  396.7
@@ -81,8 +83,11 @@ Envelope checks
   ok    issue 274 radius 74.2 at F+0.0..F+24.0 inside the envelope (least 74.2 there)
   ok    issue 274 radius 83.7 at F+25.0..F+50.0 inside the envelope (least 87.7 there)
   ok    issue 274 radius 86.9 at F+50.0..F+63.4 inside the envelope (least 87.7 there)
-  ok    issue 274 radius 60.0 at F+63.4..F+113.4 inside the envelope (least 60.1 there)
+  ok    issue 274 radius 60.0 at F+63.4..F+113.4 inside the envelope (least 87.7 there)
   ok    issue 274 ring and legs band raised 2.1 (pad +5.9..pad +29.9) inside the envelope (least 74.2 there)
+  ok    head sensor zone r 87.7 from P+28.8 to the head top P+117.2 inside the gate's envelope (least r 87.70 there; issue 341)
+  ok    carriages r 60.1 at P+67.2..P+117.2 inside the envelope (least r 87.70)
+  WARN  the sensor tier's top is PROVISIONAL: it stops at the head top P+117.2, and the zone runs on to the Z carriage, which the mast tier (r 50.0, UNMEAS) stands for until the Z carriage and X beam positions above the head top are measured (#349)
   ok    Gripper-B tiers, seated, leave no gap from the pad bottom (-117.2) to the mast top (52.0)
   ok    Gripper-B tiers, raised, leave no gap from the pad bottom (-117.2) to the mast top (52.0)
   ok    Gripper-B tiers, union (the gate's), leave no gap from the pad bottom (-117.2) to the mast top (52.0)
@@ -121,8 +126,8 @@ Gripper-B at the prep tower picks, ring seated (head top 421.44, ring face 308.0
   box lift-out (ADR-0015): an armed tower would reach 346.0 against the member's underside 335, so the towers come off the lid first (as build_mask_stowage.py reports)
 
 Head sensor zone and camera (issue 295; heights above the pad bottom P, designer-frame azimuths). Hard checks although LensH, BoardT and the LED are UNMEAS: a part that leaves the zone with the assumed sizes fails
-  SensorR        87.70              DERIV  the checked body tier's radius (section 3)
-  SensorAboveP   28.80              DERIV  F + 25, F the seated ring underside = P + 3.8; storage lead: the lowest storage pick has P = 302.14, so the zone stays above about h 330.9, and nothing in storage stands there inside r 89.7
+  SensorR        87.70              DERIV  Inputs SensorR: the checked body tier's radius (section 3)
+  SensorAboveP   28.80              DERIV  Inputs SensorAboveP: F + 25, F the seated ring underside = P + 3.8
   AxisR          74.00              DERIV  head lead's fit to the Gripper-B v33 assembly model: optical axis radius
   AxisAz         121.00             DERIV  designer-frame azimuth, the middle of the free sector 80..162 (owner 2026-12-04, #369; was 338, where the bridge hit the C2-parked UV lid while stamping, #365)
   FreeSector     (80.0, 162.0)      DERIV  free sector at r 75 in the designer's frame (#369), clear of the legs (52..68, 172..188, 292..308), racks (18..22, 198..202), body bar ends (16..22, 196..202) and the label ear
@@ -142,12 +147,16 @@ Head sensor zone and camera (issue 295; heights above the pad bottom P, designer
   LedTan         -13.00             UNMEAS LED centre across the radius, toward the lower azimuth: 7 (lens half width) + 1 + 5
   ok    CamLens   r 81.30 (margin 6.40 to r 87.7), P+32.0..P+57.0 (floor P+28.8)
   ok    CamLens   azimuth 115.0..127.0 inside the free sector 80..162
+  ok    CamLens   inside the gate's checked envelope: least r 87.70 over P+32.0..P+57.0, margin 6.40
   ok    CamBoard  r 86.90 (margin 0.80 to r 87.7), P+57.0..P+67.0 (floor P+28.8)
   ok    CamBoard  azimuth 109.6..132.4 inside the free sector 80..162
+  ok    CamBoard  inside the gate's checked envelope: least r 87.70 over P+57.0..P+67.0, margin 0.80
   ok    CamBridge r 84.46 (margin 3.24 to r 87.7), P+68.8..P+106.8 (floor P+28.8)
   ok    CamBridge azimuth 105.0..137.0 inside the free sector 80..162
+  ok    CamBridge inside the gate's checked envelope: least r 87.70 over P+68.8..P+106.8, margin 3.24
   ok    CamLed    r 81.02 (margin 6.68 to r 87.7), P+32.0..P+37.0 (floor P+28.8)
   ok    CamLed    azimuth 106.4..115.2 inside the free sector 80..162
+  ok    CamLed    inside the gate's checked envelope: least r 87.70 over P+32.0..P+37.0, margin 6.68
   ok    CamLens and CamBoard do not overlap (common volume 0.000)
   ok    CamLens and CamBridge do not overlap (common volume 0.000)
   ok    CamLens and CamLed do not overlap (common volume 0.000)
@@ -155,7 +164,6 @@ Head sensor zone and camera (issue 295; heights above the pad bottom P, designer
   ok    CamBoard and CamLed do not overlap (common volume 0.000)
   ok    CamBridge and CamLed do not overlap (common volume 0.000)
   optical axis: designer (-38.11, 63.43), machine X +38.11 Y +63.43 from the head axis; 149 deg from the label ear; lens front P+32.0, optical centre P+35.0
-  WARN  camera parts outside the gate's checked envelope (the zone table does not cover them; growing Gripper-B's gate envelope over the sensor zone changes the zone table and both UIs: #341): CamBridge (r 84.5 at P+68.8..P+106.8)
 
 Z soft limits (native Z, down)
   Gripper-A: Z_MAX_POS = 186 (MEAS: fingers bottom out in the spin coater); unchanged
@@ -196,19 +204,19 @@ Obstacles (machine X, Y; heights above the table at B0; kB 1 = rides with B)
 Zone table, Gripper-B (refuse a segment that enters X x Y x w, w = Z - kB * B; open boxes)
   ZONE name, X0, X1, Y0, Y1, w0, w1, kB
   ZONE box/mast, 556.52, 1019.78, -224.39, 352.97, 218.42, 562.00, 0
-  ZONE box/carriages, 546.42, 1029.88, -234.49, 363.07, 168.42, 510.00, 0
+  ZONE box/sensor, 518.82, 1057.48, -262.09, 390.67, 168.42, 510.00, 0
   ZONE box/body, 518.82, 1057.48, -262.09, 390.67, 126.92, 460.00, 0
   ZONE box/legs, 532.32, 1043.98, -248.59, 377.17, 105.02, 420.60, 0
   ZONE box/balls, 546.02, 1030.28, -234.89, 363.47, 103.52, 398.70, 0
   ZONE box/pad, 566.52, 1009.78, -214.39, 342.97, 101.22, 398.70, 0
   ZONE member/mast, 98.00, 1211.60, 241.68, 365.69, 151.00, 227.00, 0
-  ZONE member/carriages, 87.90, 1221.70, 231.58, 375.79, 101.00, 175.00, 0
+  ZONE member/sensor, 60.30, 1249.30, 203.98, 403.39, 101.00, 175.00, 0
   ZONE member/body, 60.30, 1249.30, 203.98, 403.39, 59.50, 125.00, 0
   ZONE member/legs, 73.80, 1235.80, 217.48, 389.89, 37.60, 85.60, 0
   ZONE member/balls, 87.50, 1222.10, 231.18, 376.19, 36.10, 63.70, 0
   ZONE member/pad, 108.00, 1201.60, 251.68, 355.69, 33.80, 63.70, 0
   ZONE chuck/mast, -51.00, 273.00, -139.00, 185.00, 366.00, 562.00, 0
-  ZONE chuck/carriages, -61.10, 283.10, -149.10, 195.10, 316.00, 510.00, 0
+  ZONE chuck/sensor, -88.70, 310.70, -176.70, 222.70, 316.00, 510.00, 0
   ZONE chuck/body, -88.70, 310.70, -176.70, 222.70, 274.50, 460.00, 0
   ZONE chuck/legs, -75.20, 297.20, -163.20, 209.20, 252.60, 420.60, 0
   ZONE chuck/balls, -61.50, 283.50, -149.50, 195.50, 251.10, 398.70, 0
@@ -217,10 +225,10 @@ Zone table, Gripper-B (refuse a segment that enters X x Y x w, w = Z - kB * B; o
   ZONE bowl/mast-s, -67.50, 289.50, -155.50, -25.79, 314.00, 562.00, 0
   ZONE bowl/mast-e, 159.79, 289.50, -155.50, 201.50, 314.00, 562.00, 0
   ZONE bowl/mast-w, -67.50, 62.21, -155.50, 201.50, 314.00, 562.00, 0
-  ZONE bowl/carriages-n, -77.60, 299.60, 64.64, 211.60, 264.00, 510.00, 0
-  ZONE bowl/carriages-s, -77.60, 299.60, -165.60, -18.64, 264.00, 510.00, 0
-  ZONE bowl/carriages-e, 152.64, 299.60, -165.60, 211.60, 264.00, 510.00, 0
-  ZONE bowl/carriages-w, -77.60, 69.36, -165.60, 211.60, 264.00, 510.00, 0
+  ZONE bowl/sensor-n, -105.20, 327.20, 45.13, 239.20, 264.00, 510.00, 0
+  ZONE bowl/sensor-s, -105.20, 327.20, -193.20, 0.87, 264.00, 510.00, 0
+  ZONE bowl/sensor-e, 133.13, 327.20, -193.20, 239.20, 264.00, 510.00, 0
+  ZONE bowl/sensor-w, -105.20, 88.87, -193.20, 239.20, 264.00, 510.00, 0
   ZONE bowl/body-n, -105.20, 327.20, 45.13, 239.20, 222.50, 460.00, 0
   ZONE bowl/body-s, -105.20, 327.20, -193.20, 0.87, 222.50, 460.00, 0
   ZONE bowl/body-e, 133.13, 327.20, -193.20, 239.20, 222.50, 460.00, 0
@@ -238,25 +246,25 @@ Zone table, Gripper-B (refuse a segment that enters X x Y x w, w = Z - kB * B; o
   ZONE bowl/pad-e, 166.86, 279.50, -145.50, 191.50, 196.80, 398.70, 0
   ZONE bowl/pad-w, -57.50, 55.14, -145.50, 191.50, 196.80, 398.70, 0
   ZONE syringe/mast, 16.50, 205.50, -77.50, 253.00, -422.00, 180.20, 1
-  ZONE syringe/carriages, 6.40, 215.60, -87.60, 263.10, -472.00, 128.20, 1
+  ZONE syringe/sensor, -21.20, 243.20, -115.20, 290.70, -472.00, 128.20, 1
   ZONE syringe/body, -21.20, 243.20, -115.20, 290.70, -513.50, 78.20, 1
   ZONE syringe/legs, -7.70, 229.70, -101.70, 277.20, -535.40, 38.80, 1
   ZONE syringe/balls, 6.00, 216.00, -88.00, 263.50, -536.90, 16.90, 1
   ZONE syringe/pad, 26.50, 195.50, -67.50, 243.00, -539.20, 16.90, 1
   ZONE bpost/mast, 39.00, 183.00, 149.00, 273.00, -257.00, 300.00, 1
-  ZONE bpost/carriages, 28.90, 193.10, 138.90, 283.10, -307.00, 248.00, 1
+  ZONE bpost/sensor, 1.30, 220.70, 111.30, 310.70, -307.00, 248.00, 1
   ZONE bpost/body, 1.30, 220.70, 111.30, 310.70, -348.50, 198.00, 1
   ZONE bpost/legs, 14.80, 207.20, 124.80, 297.20, -370.40, 158.60, 1
   ZONE bpost/balls, 28.50, 193.50, 138.50, 283.50, -371.90, 136.70, 1
   ZONE bpost/pad, 49.00, 173.00, 159.00, 263.00, -374.20, 136.70, 1
   ZONE bcolumn/mast, 11.00, 211.00, 111.00, 311.00, 184.00, 300.00, 0
-  ZONE bcolumn/carriages, 0.90, 221.10, 100.90, 321.10, 134.00, 248.00, 0
+  ZONE bcolumn/sensor, -26.70, 248.70, 73.30, 348.70, 134.00, 248.00, 0
   ZONE bcolumn/body, -26.70, 248.70, 73.30, 348.70, 92.50, 198.00, 0
   ZONE bcolumn/legs, -13.20, 235.20, 86.80, 335.20, 70.60, 158.60, 0
   ZONE bcolumn/balls, 0.50, 221.50, 100.50, 321.50, 69.10, 136.70, 0
   ZONE bcolumn/pad, 21.00, 201.00, 121.00, 301.00, 66.80, 136.70, 0
   ZONE bchain/mast, 40.00, 182.00, 169.00, 438.00, -115.00, 311.00, 0
-  ZONE bchain/carriages, 29.90, 192.10, 158.90, 448.10, -165.00, 259.00, 0
+  ZONE bchain/sensor, 2.30, 219.70, 131.30, 475.70, -165.00, 259.00, 0
   ZONE bchain/body, 2.30, 219.70, 131.30, 475.70, -206.50, 209.00, 0
   ZONE bchain/legs, 15.80, 206.20, 144.80, 462.20, -228.40, 169.60, 0
   ZONE bchain/balls, 29.50, 192.50, 158.50, 448.50, -229.90, 147.70, 0
@@ -311,7 +319,7 @@ Gate test vectors (X, Y, Z, B) -> expected, Gripper-B; the firmware port must gi
   ok    inside the box zones, X move                   (788.1, 64.3, 121.2, 0.0) -> (789.1, 64.3, 121.2, 0.0): Move refused: keep-out box/legs (start inside)
   ok    inside the box zones, Z deeper                 (788.1, 64.3, 121.2, 0.0) -> (788.1, 64.3, 126.2, 0.0): Move refused: keep-out box/legs (start inside)
   ok    inside the box zones, X and Z together         (788.1, 64.3, 121.2, 0.0) -> (789.1, 64.3, 96.2, 0.0): Move refused: keep-out box/legs (start inside)
-  ok    pass into the syringe band sideways            (111.0, -401.7, 19.4, 0.0) -> (111.0, 87.8, 19.4, 0.0): Move refused: keep-out syringe/body
+  ok    pass into the syringe band sideways            (111.0, -401.7, 19.4, 0.0) -> (111.0, 87.8, 19.4, 0.0): Move refused: keep-out syringe/sensor
   ok    B lowers the block onto a parked head          (111.0, 87.8, 190.2, 0.0) -> (111.0, 87.8, 190.2, 30.0): Move refused: keep-out syringe/mast
   ok    B lowers 5 onto a head parked 10 under it      (111.0, 87.8, 190.2, 0.0) -> (111.0, 87.8, 190.2, 5.0): allowed
   ok    head 5 into the block from below, Z down out   (111.0, 87.8, 175.2, 0.0) -> (111.0, 87.8, 181.2, 0.0): allowed
