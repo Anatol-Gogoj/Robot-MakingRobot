@@ -6014,7 +6014,8 @@ def BuildGantry():
 
 # ---------------------------------------------------------------- sheet 6: the shop cut list
 
-# Sheet 6 (issue #360): every 2020 and DIN rail cut on one page for the shop. It draws on the same
+# Sheet 6 (issue #360): every 2020 and DIN rail cut for the shop, on both sides of one US Letter sheet,
+# with a check box for each cut. It draws on the same
 # functions as sheet 4's cut list, the BoM and the operator panel model: CutPieces() and NestSticks() for
 # the box frame, OpFrameCuts() and OpFrameSticks() for the operator panel's frame, NestDinRails() for the
 # DIN rails, with StickL, Kerf, EndTrim and DinRailStock. CutNests() repeats each first-fit nest with the
@@ -6023,6 +6024,13 @@ def BuildGantry():
 CutRowFill = ("#99DDFF", "#EEDD88")   # Tol light: the cut groups of a stick alternate
 CutWasteFill = "#DDDDDD"              # Tol light pale grey: squaring cut and drop
 CutClampMin = 60.0                    # assumed: the shortest end the saw's vise holds; measure it on the saw
+CutPage = (215.9, 279.4)              # US Letter, portrait: sheet 6 prints on both sides of one sheet
+CutPages = 2                          # its front and back
+CutMargin = 10.0                      # paper edge to the border, on the top, the bottom and the free side
+CutGutter = 19.0                      # on the bound side (front left, back right): room for a 3-hole punch
+CutCheck = 4.0                        # side of a check box on paper: big enough to tick with a pen
+CutCheckGap = 1.6                     # between two check boxes in a row
+CutRow = 6.6                          # pitch of the rows that carry check boxes
 
 
 def OpFrameEnds():
@@ -6119,80 +6127,141 @@ def CutBox(sh, x, y, w, h):
     sh.Wire([(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)], "sg")
 
 
+def CutCheckBox(sh, x, yc):
+    """An empty check box, CutCheck square, its left edge at x and centred on yc."""
+    h = CutCheck / 2
+    sh.Wire([(x, yc - h), (x + CutCheck, yc - h), (x + CutCheck, yc + h), (x, yc + h), (x, yc - h)], "ck")
+
+
 def Inch(v):
     return "%.2f" % (v / 25.4)
 
 
+def CutWrap(text, width, size):
+    """The lines of text that fit width mm at a font size, from Arial's mean advance of about 0.52 of
+    the size. An estimate, not a bound: digits and capitals are wider, so it is set with room to
+    spare and the rendered pages are checked by eye."""
+    return textwrap.wrap(text, max(10, int(width / (0.52 * size))))
+
+
+def CutFrame(sh, page, title):
+    """Border, heading and footer of one side of sheet 6. Returns (x0, x1, yTop, yEnd), the space inside.
+    The bound edge, CutGutter wide, is the front's left and the back's right, so the two borders line up
+    when the sheet is printed on both sides and flipped on its long edge."""
+    x0 = CutGutter if page == 1 else CutMargin
+    x1 = sh.W - (CutMargin if page == 1 else CutGutter)
+    sh.Rect(x0, CutMargin, x1 - x0, sh.H - 2 * CutMargin, "frame")
+    sh.Text(x0 + 4.0, CutMargin + 7.0, title, size=4.2, weight="bold")
+    yb = sh.H - CutMargin - 3.0
+    outer, oa = (x1 - 4.0, "end") if page == 1 else (x0 + 4.0, "start")
+    inner, ia = (x0 + 4.0, "start") if page == 1 else (x1 - 4.0, "end")
+    sh.Wire([(x0, yb - 4.2), (x1, yb - 4.2)], "sg")
+    sh.Text(outer, yb, "Page %d of %d" % (page, CutPages), size=2.8, weight="bold", anchor=oa)
+    sh.Text(inner, yb, "RMR control box, sheet 6: cut list, 2020 and DIN rails. %s"
+            % ("Continued overleaf." if page < CutPages else "Issue #360."), size=2.1, anchor=ia)
+    return x0 + 4.0, x1 - 4.0, CutMargin + 12.0, yb - 6.5
+
+
+def CutSection(sh, x0, x1, y, nest):
+    """One nest of CutNests() from y down: its heading, then per stick a row with a bar to scale, a check
+    box for its squaring cut and its drop, and under it a row per cut group with one check box a piece.
+    Returns the y under the section."""
+    key, title, stock, tool, sticks = nest
+    unit = "stick" if tool == "saw" else "rail"
+    xc, xq, xp, xmm, xin, xk, xe = (x0 + 9.0, x0 + 15.5, x0 + 22.5, x0 + 84.0, x0 + 96.0, x0 + 99.0,
+                                    x0 + 124.0)
+    room = int((xe - 2.0 - xk + CutCheckGap) // (CutCheck + CutCheckGap))   # boxes the Done column holds
+    pieces = sum(len(s) for s in sticks)
+    total = sum(p[1] for s in sticks for p in s)
+    sh.Text(x0, y, "%s. %s" % (key, title), size=3.0, weight="bold")
+    y += 4.2
+    intro = ("%d pieces, %s mm in all, from %d %ss, %s1 to %s%d. Kerf allowed %s mm a cut, squaring cut %s mm "
+             "a %s. Pieces in cutting order, longest first; the bar draws each %s to scale."
+             % (pieces, Mm(round(total)), len(sticks), unit, key, key, len(sticks), Mm(Kerf), Mm(EndTrim),
+                unit, unit))
+    for ln in CutWrap(intro, x1 - x0, 2.2):
+        sh.Text(x0, y, ln, size=2.2)
+        y += 2.8
+    y += 1.4
+    for x, label, anchor in ((x0, unit.capitalize(), "start"), (xc, "Cut", "start"), (xq, "Qty", "start"),
+                             (xp, "Part", "start"), (xmm, "mm", "end"), (xin, "in", "end"),
+                             (xk, "Done", "start"), (xe, "End work and use" if key == "B" else "End work",
+                                                     "start")):
+        sh.Text(x, y, label, size=2.3, weight="bold", anchor=anchor)
+    y += 1.3
+    sh.Wire([(x0, y), (x1, y)], "zl")
+    for i, s in enumerate(sticks):
+        # the stick's own row: a bar to scale, the squaring cut's box and the drop
+        yc = y + CutRow / 2
+        sh.Text(x0, yc + 1.1, "%s%d" % (key, i + 1), size=3.0, weight="bold")
+        sc = (xin - xp) / stock
+        by, bh = yc - 1.7, 3.4
+        bx = xp
+        sh.FillRect(bx, by, EndTrim * sc, bh, CutWasteFill)
+        bx += EndTrim * sc
+        groups = CutGroups(s)
+        for g, (nm, L, ends, n) in enumerate(groups):
+            for _ in range(n):
+                sh.FillRect(bx, by, L * sc, bh, CutRowFill[g % 2])
+                CutBox(sh, bx, by, L * sc, bh)
+                if L * sc > 2.4:
+                    sh.Text(bx + L * sc / 2, by + 2.5, str(g + 1), size=2.0, anchor="middle")
+                bx += (L + Kerf) * sc
+        drop = CutDrop(s, stock)
+        sh.FillRect(bx, by, xin - bx, bh, CutWasteFill)
+        CutBox(sh, xp, by, xin - xp, bh)
+        CutCheckBox(sh, xk, yc)
+        sh.Text(xk + CutCheck + 1.2, yc + 0.8, "squaring cut", size=2.1)
+        sh.Text(xe, yc + 0.8, "drop %s mm (%s in); kerf %d x %s" % (Mm(drop), Inch(drop), len(s), Mm(Kerf)),
+                size=2.1)
+        y += CutRow
+        for g, (nm, L, ends, n) in enumerate(groups):
+            yc = y + CutRow / 2
+            if n > room:
+                raise ValueError("sheet 6: %d x %s needs %d check boxes, the Done column holds %d"
+                                 % (n, nm, n, room))
+            sh.FillRect(xc - 0.6, yc - 1.9, 4.6, 3.8, CutRowFill[g % 2])
+            sh.Text(xc + 1.7, yc + 0.9, str(g + 1), size=2.5, anchor="middle")
+            sh.Text(xq, yc + 0.9, "%d x" % n, size=2.5)
+            sh.Text(xp, yc + 0.9, nm[:1].upper() + nm[1:], size=2.5)
+            sh.Text(xmm, yc + 0.9, Mm(L), size=2.7, anchor="end", weight="bold")
+            sh.Text(xin, yc + 0.9, Inch(L), size=2.5, anchor="end")
+            for j in range(n):
+                CutCheckBox(sh, xk + j * (CutCheck + CutCheckGap), yc)
+            lines = CutWrap(ends, x1 - xe, 2.0)
+            if len(lines) > 2:
+                raise ValueError("sheet 6: the end work of %s takes %d lines, a row holds 2" % (nm, len(lines)))
+            for k, ln in enumerate(lines):
+                sh.Text(xe, yc + (0.7 if len(lines) == 1 else -0.5 + 2.4 * k), ln, size=2.0)
+            y += CutRow
+        sh.Wire([(x0, y), (x1, y)], "sg")
+    return y
+
+
 def BuildCutList():
-    sh = Sheet("RMR control box: cut list, 2020 and DIN rails")
+    """Sheet 6 as two Sheets, the front and the back of one US Letter sheet. Raises if either side's
+    content runs into its footer."""
     nests = CutNests()
     endDeg, _ = CutToolChecks()
     nBox = len(nests[0][4])
     nOp = len(nests[1][4])
-    DrawFrame(sh, "RMR control box: cut list, 2020 extrusion and DIN rails",
-              "For the shop. Every length comes from tools/draw_wiring.py (CutPieces, NestSticks, OpFrameCuts, "
-              "NestDinRails), as on sheet 4 and in bom_frame.csv. Millimeters; inches beside them.")
+    sides = []
+    for page in range(1, CutPages + 1):
+        sh = Sheet("RMR control box: cut list, 2020 and DIN rails, page %d of %d" % (page, CutPages), CutPage)
+        sh.CssExtra = ".ck{fill:none;stroke:#000;stroke-width:.35}"
+        sides.append(sh)
+    front, back = sides
 
-    # ------------------------------------------------ the three nests, left column
-    xs, xc, xq, xp, xmm, xin, xe = 10.0, 21.0, 27.5, 34.0, 99.0, 113.0, 117.0
-    barX, barW = 34.0, 96.0
-    size, lead = 2.2, 3.45
-    y = 22.0
-    for key, title, stock, tool, sticks in nests:
-        pieces = sum(len(s) for s in sticks)
-        total = sum(p[1] for s in sticks for p in s)
-        sh.Text(xs, y, "%s. %s" % (key, title), size=2.6, weight="bold")
-        y += 3.6
-        sh.Text(xs, y, "%d pieces, %s mm in all, from %d %s %s to %s%d. Kerf allowed %s mm a cut, squaring cut "
-                "%s mm a %s. Pieces in cutting order, longest first."
-                % (pieces, Mm(round(total)), len(sticks), "sticks" if tool == "saw" else "rails",
-                   key + "1", key, len(sticks), Mm(Kerf), Mm(EndTrim), "stick" if tool == "saw" else "rail"),
-                size=1.7)
-        y += 3.4
-        hy = y
-        for x, label, anchor in ((xs, "Stick" if tool == "saw" else "Rail", "start"), (xc, "Cut", "start"),
-                                 (xq, "Qty", "start"), (xp, "Part", "start"), (xmm, "mm", "end"),
-                                 (xin, "in", "end"), (xe, "End work and use" if key == "B" else "End work", "start")):
-            sh.Text(x, hy, label, size=1.8, weight="bold", anchor=anchor)
-        sh.Wire([(xs, hy + 0.9), (215.0, hy + 0.9)], "zl")
-        y = hy + 0.9
-        for i, s in enumerate(sticks):
-            # stick row: its name, a bar to scale, and the waste
-            y += lead
-            sh.Text(xs, y, "%s%d" % (key, i + 1), size=2.2, weight="bold")
-            sc = barW / stock
-            by, bh = y - 2.4, 2.9
-            bx = barX
-            sh.FillRect(bx, by, EndTrim * sc, bh, CutWasteFill)
-            bx += EndTrim * sc
-            groups = CutGroups(s)
-            for g, (nm, L, ends, n) in enumerate(groups):
-                for _ in range(n):
-                    sh.FillRect(bx, by, L * sc, bh, CutRowFill[g % 2])
-                    CutBox(sh, bx, by, L * sc, bh)
-                    if L * sc > 2.2:
-                        sh.Text(bx + L * sc / 2, by + 2.15, str(g + 1), size=1.6, anchor="middle")
-                    bx += (L + Kerf) * sc
-            drop = CutDrop(s, stock)
-            sh.FillRect(bx, by, barX + barW - bx, bh, CutWasteFill)
-            CutBox(sh, barX, by, barW, bh)
-            sh.Text(barX + barW + 2.0, y, "drop %s mm (%s in); squaring %s, kerf %d x %s"
-                    % (Mm(drop), Inch(drop), Mm(EndTrim), len(s), Mm(Kerf)), size=1.7)
-            for g, (nm, L, ends, n) in enumerate(groups):
-                y += lead
-                sh.FillRect(xc - 0.6, y - 2.2, 4.2, 2.9, CutRowFill[g % 2])
-                sh.Text(xc + 1.5, y, str(g + 1), size=size, anchor="middle")
-                sh.Text(xq, y, "%d x" % n, size=size)
-                sh.Text(xp, y, nm[:1].upper() + nm[1:], size=size)
-                sh.Text(xmm, y, Mm(L), size=size, anchor="end", weight="bold")
-                sh.Text(xin, y, Inch(L), size=size, anchor="end")
-                sh.Text(xe, y, ends, size=1.8)
-            sh.Wire([(xs, y + 1.0), (215.0, y + 1.0)], "sg")
-            y += 1.0
-        y += 5.0
-
-    # ------------------------------------------------ how to cut, stops, title: right column
-    rx, rw = 224.0, 124.0
+    # ------------------------------------------------ front: how to cut, the stops, the box frame
+    x0, x1, y, yEnd = CutFrame(front, 1, "Cut list: 2020 extrusion and DIN rails")
+    lead = ("For the shop. Every length comes from tools/draw_wiring.py (CutPieces, NestSticks, OpFrameCuts, "
+            "NestDinRails), as on sheet 4 and in bom_frame.csv. Millimeters, inches beside them. Tick a box as "
+            "each cut is made: on a stick's own row for its squaring cut, one box a piece on the rows under "
+            "it. Print at 100 %, both sides, flipped on the long edge.")
+    for ln in CutWrap(lead, x1 - x0, 2.3):
+        front.Text(x0, y, ln, size=2.3)
+        y += 2.9
+    y += 3.0
     tapDrill = 5.0 - ThreadPitch["M5"]
     bonds = [(part, n) for _, part, n, land in BondPoints() if land.startswith("tapped")]
     tight = min(((CutDrop(s, StickL), "%s%d" % (k, i + 1)) for k, _, _, _, ss in nests[:2]
@@ -6212,9 +6281,9 @@ def BuildCutList():
         ("Square", "Set the blade square to the table and to the fence with the try square, and check every cut "
                    "end with it: within %s mm across the %s mm face (%.2f deg)."
                    % (Mm(EndSquare), Mm(Frame), endDeg)),
-        ("Sticks", "Pull %d sticks: %d for the box (B), %d for the operator panel (P). Measure each one; the "
-                   "tightest, %s, needs %s mm of stick. Square one factory end first: the plan allows %s mm, and "
-                   "even a full %s mm kerf leaves each drop at least as listed."
+        ("Sticks", "Pull %d sticks: %d for the box (B), %d for the operator panel (P, overleaf). Measure each "
+                   "one; the tightest, %s, needs %s mm of stick. Square one factory end first: the plan allows "
+                   "%s mm, and even a full %s mm kerf leaves each drop at least as listed."
                    % (nBox + nOp, nBox, nOp, tight[1], Mm(StickL - tight[0]), Mm(EndTrim),
                       Mm(round(BladeKerf, 1)))),
         ("Stop", "A spare stick clamped to the bench in line with the fence, shimmed to the table, with a spare "
@@ -6222,34 +6291,33 @@ def BuildCutList():
                  "near face, cut one piece, measure it, adjust, then cut the rest."),
         ("Order", "Work down the Stops table, longest first. Each stick lists its pieces longest first, so one "
                   "stop setting serves every stick that carries that length. Cut equal parts against one stop: "
-                  "the plates set the squareness."),
+                  "the plates set the squareness. Tick each piece's box as it comes off the saw."),
         ("Ends", "Deburr both ends and mark each piece with its part and stick. Tap M5: drill %s mm, then the "
                  "M5 x %s hand tap. %s%s holes: the 7/32 in drill (bom_frame.csv, Tools)."
                  % (Mm(tapDrill), Mm(ThreadPitch["M5"]), Dia, Mm(HoleM5))),
         ("Bonds", "Box only, after cutting: one M5 bond hole, drilled and tapped through the slot floor into the "
                   "core, in each %s (sheet 4, PE bonding)." % ", ".join("%s (%d)" % (p, n) for p, n in bonds)),
-        ("DIN rails", "Hacksaw. Square one factory end, mark each piece from the squared end with the try square, "
-                      "cut on the waste side of the line and file to it. A cut and its filing may take up to %s mm."
-                      % Mm(Kerf)),
+        ("DIN rails", "Overleaf. Hacksaw. Square one factory end, mark each piece from the squared end with the "
+                      "try square, cut on the waste side of the line and file to it. A cut and its filing may "
+                      "take up to %s mm." % Mm(Kerf)),
     ]
-    y = 22.0
-    sh.Text(rx, y, "How to cut", size=2.6, weight="bold")
-    y += 3.6
+    front.Text(x0, y, "How to cut", size=3.0, weight="bold")
+    y += 4.4
     for head, text in how:
-        lines = textwrap.wrap(text, 88)
-        sh.Text(rx, y, head, size=1.9, weight="bold")
-        sh.Lines(rx + 14.0, y, lines, size=1.9, lead=2.5)
-        y += 2.5 * len(lines) + 0.9
+        lines = CutWrap(text, x1 - x0 - 18.0, 2.25)
+        front.Text(x0, y, head, size=2.25, weight="bold")
+        front.Lines(x0 + 18.0, y, lines, size=2.25, lead=2.85)
+        y += 2.85 * len(lines) + 1.0
 
     # stops: every distinct 2020 length, longest first, with the sticks that carry it
-    y += 2.0
-    sh.Text(rx, y, "Stops, 2020 (B and P sticks), longest first", size=2.6, weight="bold")
-    y += 3.6
-    cols = [(rx, "Stop mm", "start"), (rx + 25.0, "in", "end"), (rx + 29.0, "Pieces", "start"),
-            (rx + 42.0, "Sticks", "start"), (rx + 64.0, "Part", "start")]
-    for x, label, anchor in cols:
-        sh.Text(x, y, label, size=1.8, weight="bold", anchor=anchor)
-    sh.Wire([(rx, y + 0.9), (rx + rw, y + 0.9)], "zl")
+    y += 3.0
+    front.Text(x0, y, "Stops, 2020 (B and P sticks), longest first", size=3.0, weight="bold")
+    y += 4.4
+    for x, label, anchor in ((x0, "Stop mm", "start"), (x0 + 28.0, "in", "end"), (x0 + 33.0, "Pieces", "start"),
+                             (x0 + 48.0, "Sticks", "start"), (x0 + 72.0, "Part", "start")):
+        front.Text(x, y, label, size=2.3, weight="bold", anchor=anchor)
+    front.Wire([(x0, y + 1.2), (x1, y + 1.2)], "zl")
+    y += 1.2
     stops = {}
     for k, _, _, _, ss in nests[:2]:
         for i, s in enumerate(ss):
@@ -6259,22 +6327,33 @@ def BuildCutList():
                 if "%s%d" % (k, i + 1) not in e[1]:
                     e[1].append("%s%d" % (k, i + 1))
     for (L, nm), (n, where) in sorted(stops.items(), key=lambda kv: (-kv[0][0], kv[0][1])):
-        y += 2.9
-        sh.Text(rx + 16.0, y, Mm(L), size=1.9, anchor="end", weight="bold")
-        sh.Text(rx + 25.0, y, Inch(L), size=1.9, anchor="end")
-        sh.Text(rx + 29.0, y, str(n), size=1.9)
-        sh.Text(rx + 42.0, y, ", ".join(where), size=1.9)
-        sh.Text(rx + 64.0, y, nm[:1].upper() + nm[1:], size=1.9)
-    sh.Wire([(rx, y + 1.0), (rx + rw, y + 1.0)], "zl")
+        y += 3.3
+        front.Text(x0 + 17.0, y, Mm(L), size=2.4, anchor="end", weight="bold")
+        front.Text(x0 + 28.0, y, Inch(L), size=2.4, anchor="end")
+        front.Text(x0 + 33.0, y, str(n), size=2.4)
+        front.Text(x0 + 48.0, y, ", ".join(where), size=2.4)
+        front.Text(x0 + 72.0, y, nm[:1].upper() + nm[1:], size=2.4)
+    y += 1.3
+    front.Wire([(x0, y), (x1, y)], "zl")
+    y = CutSection(front, x0, x1, y + 8.0, nests[0])
+    if y > yEnd:
+        raise ValueError("sheet 6, page 1: the content runs %.1f mm into the footer" % (y - yEnd))
 
-    TitleBlock(sh, 288, 186, 60, 21.5, [
+    # ------------------------------------------------ back: the operator panel frame, the DIN rails, title
+    x0, x1, y, yEnd = CutFrame(back, 2, "Cut list, continued")
+    y = CutSection(back, x0, x1, y + 2.0, nests[1])
+    y = CutSection(back, x0, x1, y + 8.0, nests[2])
+    tw, th = 70.0, 21.5
+    if y + 6.0 > yEnd - th:
+        raise ValueError("sheet 6, page 2: the content runs %.1f mm into the title block" % (y + 6.0 - yEnd + th))
+    TitleBlock(back, x1 - tw, yEnd - th, tw, th, [
         "Cut list, 2020 and DIN rails",
-        "Sheet 6. Legal, landscape, 100 %.",
+        "Sheet 6. US Letter, portrait, 100 %, both sides.",
         "Bars to scale per stock length. Drawn 2026-12-04.",
         "Issue #360. Design, not yet cut.",
         "Same nests as sheet 4 and bom_frame.csv.",
     ])
-    return sh
+    return front, back
 
 
 # ---------------------------------------------------------------- shop drawings of the deck plates
@@ -7917,6 +7996,7 @@ def InterfaceMd():
 def Main():
     outDir = sys.argv[1] if len(sys.argv) > 1 else os.path.join("docs", "wiring")
     os.makedirs(outDir, exist_ok=True)
+    cutFront, cutBack = BuildCutList()
     sheets = [("wiring_schematic_legal.svg", BuildSchematic()),
               ("wiring_din_rails_lower_legal.svg", BuildDeckWiring("lower")),
               ("wiring_din_rails_upper_legal.svg", BuildDeckWiring("upper")),
@@ -7926,7 +8006,8 @@ def Main():
               ("packing_study_legal.svg", BuildPacking()),
               ("frame_plates_legal.svg", BuildFrame()),
               ("gantry_mount_legal.svg", BuildGantry()),
-              ("cut_list_legal.svg", BuildCutList())]
+              ("cut_list_front_letter.svg", cutFront),
+              ("cut_list_back_letter.svg", cutBack)]
     for name, sh in sheets:
         path = os.path.join(outDir, name)
         with open(path, "w", encoding="utf-8", newline="\n") as f:
