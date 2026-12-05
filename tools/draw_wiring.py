@@ -6137,6 +6137,18 @@ def Inch(v):
     return "%.2f" % (v / 25.4)
 
 
+def Inch32(v):
+    """v in mm as inches to the nearest 1/32, the fraction reduced: "17 31/32", "3 3/8", "18", "21/32".
+    The rounding is at most 1/64 in (0.40 mm), so the millimeter value stays the one to cut to."""
+    n = int(round(v / 25.4 * 32))
+    whole, num = divmod(n, 32)
+    if not num:
+        return str(whole)
+    g = math.gcd(num, 32)
+    frac = "%d/%d" % (num // g, 32 // g)
+    return "%d %s" % (whole, frac) if whole else frac
+
+
 def CutWrap(text, width, size):
     """The lines of text that fit width mm at a font size, from Arial's mean advance of about 0.52 of
     the size. An estimate, not a bound: digits and capitals are wider, so it is set with room to
@@ -6168,8 +6180,8 @@ def CutSection(sh, x0, x1, y, nest):
     Returns the y under the section."""
     key, title, stock, tool, sticks = nest
     unit = "stick" if tool == "saw" else "rail"
-    xc, xq, xp, xmm, xin, xk, xe = (x0 + 9.0, x0 + 15.5, x0 + 22.5, x0 + 84.0, x0 + 96.0, x0 + 99.0,
-                                    x0 + 124.0)
+    xc, xq, xp, xmm, xin, xf, xk, xe = (x0 + 9.0, x0 + 15.5, x0 + 22.5, x0 + 76.0, x0 + 88.0, x0 + 104.0,
+                                        x0 + 107.0, x0 + 132.0)
     room = int((xe - 2.0 - xk + CutCheckGap) // (CutCheck + CutCheckGap))   # boxes the Done column holds
     pieces = sum(len(s) for s in sticks)
     total = sum(p[1] for s in sticks for p in s)
@@ -6185,6 +6197,7 @@ def CutSection(sh, x0, x1, y, nest):
     y += 1.4
     for x, label, anchor in ((x0, unit.capitalize(), "start"), (xc, "Cut", "start"), (xq, "Qty", "start"),
                              (xp, "Part", "start"), (xmm, "mm", "end"), (xin, "in", "end"),
+                             (xf, "1/32 in", "end"),
                              (xk, "Done", "start"), (xe, "End work and use" if key == "B" else "End work",
                                                      "start")):
         sh.Text(x, y, label, size=2.3, weight="bold", anchor=anchor)
@@ -6194,7 +6207,7 @@ def CutSection(sh, x0, x1, y, nest):
         # the stick's own row: a bar to scale, the squaring cut's box and the drop
         yc = y + CutRow / 2
         sh.Text(x0, yc + 1.1, "%s%d" % (key, i + 1), size=3.0, weight="bold")
-        sc = (xin - xp) / stock
+        sc = (xf - xp) / stock
         by, bh = yc - 1.7, 3.4
         bx = xp
         sh.FillRect(bx, by, EndTrim * sc, bh, CutWasteFill)
@@ -6208,8 +6221,8 @@ def CutSection(sh, x0, x1, y, nest):
                     sh.Text(bx + L * sc / 2, by + 2.5, str(g + 1), size=2.0, anchor="middle")
                 bx += (L + Kerf) * sc
         drop = CutDrop(s, stock)
-        sh.FillRect(bx, by, xin - bx, bh, CutWasteFill)
-        CutBox(sh, xp, by, xin - xp, bh)
+        sh.FillRect(bx, by, xf - bx, bh, CutWasteFill)
+        CutBox(sh, xp, by, xf - xp, bh)
         CutCheckBox(sh, xk, yc)
         sh.Text(xk + CutCheck + 1.2, yc + 0.8, "squaring cut", size=2.1)
         sh.Text(xe, yc + 0.8, "drop %s mm (%s in); kerf %d x %s" % (Mm(drop), Inch(drop), len(s), Mm(Kerf)),
@@ -6226,6 +6239,7 @@ def CutSection(sh, x0, x1, y, nest):
             sh.Text(xp, yc + 0.9, nm[:1].upper() + nm[1:], size=2.5)
             sh.Text(xmm, yc + 0.9, Mm(L), size=2.7, anchor="end", weight="bold")
             sh.Text(xin, yc + 0.9, Inch(L), size=2.5, anchor="end")
+            sh.Text(xf, yc + 0.9, Inch32(L), size=2.5, anchor="end")
             for j in range(n):
                 CutCheckBox(sh, xk + j * (CutCheck + CutCheckGap), yc)
             lines = CutWrap(ends, x1 - xe, 2.0)
@@ -6255,7 +6269,8 @@ def BuildCutList():
     # ------------------------------------------------ front: how to cut, the stops, the box frame
     x0, x1, y, yEnd = CutFrame(front, 1, "Cut list: 2020 extrusion and DIN rails")
     lead = ("For the shop. Every length comes from tools/draw_wiring.py (CutPieces, NestSticks, OpFrameCuts, "
-            "NestDinRails), as on sheet 4 and in bom_frame.csv. Millimeters, inches beside them. Tick a box as "
+            "NestDinRails), as on sheet 4 and in bom_frame.csv. Millimeters, then inches to 0.01 and to the nearest "
+            "1/32 in (within 0.4 mm; cut to the millimeters). Tick a box as "
             "each cut is made: on a stick's own row for its squaring cut, one box a piece on the rows under "
             "it. Print at 100 %, both sides, flipped on the long edge.")
     for ln in CutWrap(lead, x1 - x0, 2.3):
@@ -6313,8 +6328,9 @@ def BuildCutList():
     y += 3.0
     front.Text(x0, y, "Stops, 2020 (B and P sticks), longest first", size=3.0, weight="bold")
     y += 4.4
-    for x, label, anchor in ((x0, "Stop mm", "start"), (x0 + 28.0, "in", "end"), (x0 + 33.0, "Pieces", "start"),
-                             (x0 + 48.0, "Sticks", "start"), (x0 + 72.0, "Part", "start")):
+    for x, label, anchor in ((x0, "Stop mm", "start"), (x0 + 28.0, "in", "end"), (x0 + 45.0, "1/32 in", "end"),
+                             (x0 + 50.0, "Pieces", "start"), (x0 + 65.0, "Sticks", "start"),
+                             (x0 + 89.0, "Part", "start")):
         front.Text(x, y, label, size=2.3, weight="bold", anchor=anchor)
     front.Wire([(x0, y + 1.2), (x1, y + 1.2)], "zl")
     y += 1.2
@@ -6330,9 +6346,10 @@ def BuildCutList():
         y += 3.3
         front.Text(x0 + 17.0, y, Mm(L), size=2.4, anchor="end", weight="bold")
         front.Text(x0 + 28.0, y, Inch(L), size=2.4, anchor="end")
-        front.Text(x0 + 33.0, y, str(n), size=2.4)
-        front.Text(x0 + 48.0, y, ", ".join(where), size=2.4)
-        front.Text(x0 + 72.0, y, nm[:1].upper() + nm[1:], size=2.4)
+        front.Text(x0 + 45.0, y, Inch32(L), size=2.4, anchor="end")
+        front.Text(x0 + 50.0, y, str(n), size=2.4)
+        front.Text(x0 + 65.0, y, ", ".join(where), size=2.4)
+        front.Text(x0 + 89.0, y, nm[:1].upper() + nm[1:], size=2.4)
     y += 1.3
     front.Wire([(x0, y), (x1, y)], "zl")
     y = CutSection(front, x0, x1, y + 8.0, nests[0])
