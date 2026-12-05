@@ -45,7 +45,8 @@ Lines with `Status` ASSUMED or OPEN, or with process TBD:
 | #282 | ASSUMED: the GT2 30T drive pulleys (8 mm bore), the 5-to-6 mm couplers, the 8 mm collar, the library GT2 20T pulley and its 5 mm shaft, the 6 mm worm shafts, the roll pins, the cartridge idlers' M5 axles and thin nuts, the stock sizes of both spine tubes (15-37 and the library's 6061 tube), the library clamp plates, the cartridge belt wedges and spine end plug, the steel angles, the fasteners (sizes from Joints, lengths not designed), the tie mounts, ties, tube clips, PE lugs and PE leads, the edge trim for the cable holes, and the ground flats on the C and D tubes. OPEN: the fasteners the model does not count, and guards over the pulley nips and the worm mesh. |
 | #326 | Process TBD: 15-11, 15-14 to 15-17, 15-20 to 15-28, 15-31, 15-36, 15-38, 15-41 to 15-43, 15-46, 15-48, 15-49, and the three not-modelled parts above. |
 | ADR-0029 | The two GX16-5 motor pigtail connector pairs: the owner confirms GX16-5 before ordering. |
-| No issue yet | OPEN: the four beam sensors (NPN open collector, 24 V), their cables (each beam's position on its column is not designed) and the pluggable terminal blocks at P-UL (control box scope). ASSUMED: the two shielded motor cables. |
+| #387 | OPEN: the four beam sensors (NPN open collector, 24 V) and their cables (each beam's position on its column is not designed). |
+| No issue yet | OPEN: the pluggable terminal blocks at P-UL (control box scope). ASSUMED: the two shielded motor cables. |
 | Control box lead | OPEN, not ordered: D's optional fifth beam. Per PR #377 (open, not merged yet) its 3-pole block (10.5 mm) no longer fits the field rail, which has 4.3 mm left. A required D beam goes back to the control box lead as its own issue. |
 
 ## Not in this BoM

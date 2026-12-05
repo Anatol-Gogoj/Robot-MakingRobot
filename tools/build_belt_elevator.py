@@ -3832,7 +3832,7 @@ def BomRows(g, fixed, moving):
          "pin 5 the shield drain; the box side is a %s mm pigtail from ULM; mated pair parks at P-ULM" %
          BomMm(SI.Pigtail["Length"])],
         ["Electrics", "Beam sensor, NPN open collector, 24 V", len(lib_beams), len(cart_beams), "", nb, "pcs",
-         "not chosen", "-", "bought", "-", "-", "OPEN", "no issue yet",
+         "not chosen", "-", "bought", "-", "-", "OPEN", "#387",
          "%s (SI.BeamPins); the optional D beam is its own line; %s; %s; where each beam sits on its column is not "
          "designed" % (pins, SI.BeamWiring["Output"], SI.BeamWiring["Supply"])],
         # ADDED (#376, coordinator 2026-12-05): D's optional beam, from SI.BeamPins, is not to be ordered: PR #377 (the
@@ -3846,7 +3846,7 @@ def BomRows(g, fixed, moving):
          "cut piece", "A and B %s mm each from the library head plate's hole, B1 and B2 at most %s mm each (the path from D's "
          "rim, which C's beams join in C's riser), to UL (paths x %.2f), plus each beam's own run to that start (not designed)" % (
              BomMm(bLen["BeamLib"]), BomMm(bLen["BeamCD"]), CableSlack), "-", "bought", "-", "-",
-         "OPEN", "no issue yet", "one per beam into UL (SI.CableEntries, 4 at most); the strip side has no inline "
+         "OPEN", "#387", "one per beam into UL (SI.CableEntries, 4 at most); the strip side has no inline "
                                  "connector; " + SI.ShieldRule],
         ["Electrics", "Pull-up resistor 4.7 k, beam input", len(lib_beams), len(cart_beams), "", nb, "pcs", "-", "-",
          "bought", "-", "-", "CHOSEN", "-", "fitted in the control box, one per beam (SI.BeamWiring); none for "
