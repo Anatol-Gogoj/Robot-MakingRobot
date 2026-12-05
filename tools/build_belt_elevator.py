@@ -3992,7 +3992,7 @@ def BomRows(g, fixed, moving):
     bp_ = SI.BeamPart
     spares = [spare,
               ["Spares", "Beam sensor pair, spare", "", "", "", 2, "pairs", "-", "-", "bought", bp_["Vendor"],
-               bp_["PartNumber"], "CHOSEN", "-", "the first one is opened and measured before the holders are printed"],
+               bp_["PartNumber"], "CHOSEN", "-", "one is opened and checked against SI.BeamHolder at assembly (no gate before printing: owner, 2026-12-05)"],
               ["Spares", "Beam sensor pair, 5 mm LEDs, range fallback", "", "", "", 2, "pairs", "-", "-", "bought",
                bp_["Vendor"], "2168", "ASSUMED", "#387 bench", bp_["Fallback"]]]
 

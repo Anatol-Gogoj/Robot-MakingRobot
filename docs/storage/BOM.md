@@ -35,7 +35,7 @@ Order the lines with `Status` CHOSEN and a process that is not TBD:
 - Belt: about 1.5 m of GT2 6 mm open belt in all.
 - Made parts with a process: the laser-cut fin, base plate and carriage plates (15-12, 15-13, 15-18, 15-19, SendCutSend), the PETG prints (15-29, 15-30, 15-32 to 15-35), the machined cartridge carriages (15-44, 15-45), and the stock base posts and StorageTie (15-39, 15-40, 15-47). Check that 2 x 37 mm flat bar is stocked before ordering the tie, or cut it from 2 mm sheet.
 - Electrics: the U axis TB6600 (ADR-0022) and the 4.7 k beam pull-ups. The TB6600 is also a line in `docs/wiring/bom_frame.csv`, so order it once. The I axis reuses today's driver.
-- Beams (#387): six Adafruit 2167 IR break-beam pairs, 3 mm LEDs, $2.95 a pair (four beams and two spares; the first spare is opened and measured before the holders are printed), and about 15 ft of Belden 8771 (3 x 22 AWG, foil shield and drain, 5.06 mm OD, by the foot). The holders, arms, standoffs and saddles (15-50 to 15-58) are PETG prints. The P-UL terminal blocks (WAGO 2020-1201, ADR-0031) and the beams' 0.2 A PTC are on the control box's list, not this one.
+- Beams (#387): six Adafruit 2167 IR break-beam pairs, 3 mm LEDs, $2.95 a pair (four beams and two spares; the holders are printed without a bench gate, owner 2026-12-05, and a spare is opened and checked against them at assembly), and about 15 ft of Belden 8771 (3 x 22 AWG, foil shield and drain, 5.06 mm OD, by the foot). The holders, arms, standoffs and saddles (15-50 to 15-58) are PETG prints. The P-UL terminal blocks (WAGO 2020-1201, ADR-0031) and the beams' 0.2 A PTC are on the control box's list, not this one.
 
 ## Decide first
 

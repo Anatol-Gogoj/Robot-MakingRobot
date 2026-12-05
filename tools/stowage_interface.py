@@ -295,7 +295,8 @@ BeamPart = dict(
     Ambient="unmodulated: the Learn guide warns that sunlight's infrared upsets it; it works inside the enclosure",
 )
 # The holder: a printed block (black PETG) that takes the element out of the Adafruit housing, with a horizontal slit
-# in front of it so the beam is about as tall as the slit. ASSUMED until one pair is opened and measured (Testing):
+# in front of it so the beam is about as tall as the slit. ASSUMED, designed around without a bench gate (owner,
+# 2026-12-05, relayed by the coordinator); one pair is opened and checked at assembly (Testing):
 # a 3 mm element with a 3.8 flange, the slit 1.0 over the element's center (so the holder rises only 1.7 over the
 # beam), 0.8 walls. Each holder is L along the beam from its slit face, W across, Up over and Down under the beam.
 BeamHolder = dict(L=10.0, W=7.0, Up=1.7, Down=3.7, Slit=(0.5, 3.0), Material="PETG, black", Process="printed",

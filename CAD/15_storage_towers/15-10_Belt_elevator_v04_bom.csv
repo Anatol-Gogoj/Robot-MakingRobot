@@ -104,5 +104,5 @@ Line,Group,Part,Library,Cartridge,Cables,Qty,Unit,Size or length,Material,Proces
 103,Electrics,"Black vinyl tape, beam slits",1,,,1,roll,-,vinyl,bought,-,-,ASSUMED,-,"two strips of black vinyl tape on the holder's face, 0.5 apart (ASSUMED; bench-tuned)"
 104,Electrics,"Two-part epoxy, beam saddles on C's tube",,1,,1,pack,-,-,bought,-,-,ASSUMED,-,"epoxy on the tube's outer wall, below its rim (ASSUMED)"
 105,Spares,"Worm wheel, spare",,,,1,pcs,-,nylon,bought,McMaster-Carr,4037N133,CHOSEN,-,the wheel is inspected after any stall or crash (worm stage check); replace a worn one
-106,Spares,"Beam sensor pair, spare",,,,2,pairs,-,-,bought,Adafruit,2167,CHOSEN,-,the first one is opened and measured before the holders are printed
+106,Spares,"Beam sensor pair, spare",,,,2,pairs,-,-,bought,Adafruit,2167,CHOSEN,-,"one is opened and checked against SI.BeamHolder at assembly (no gate before printing: owner, 2026-12-05)"
 107,Spares,"Beam sensor pair, 5 mm LEDs, range fallback",,,,2,pairs,-,-,bought,Adafruit,2168,ASSUMED,#387 bench,"Adafruit 2168 (5 mm LEDs, about 50 cm bare, $5.95), if the 3 mm pair is too weak behind the slits"
