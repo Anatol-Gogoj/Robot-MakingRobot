@@ -75,7 +75,7 @@ Bottom seal and holding strips
 
 Tent parts against the keep-ins (free film 25 from moving parts; rigid parts, hook strips and the film held on them 10; no overlap with fixed and guided parts)
   PASS  Head_mast: free film and zips 67.7 away (Film_FSTO_free; >= 25), rigid parts, strips and held film 47.7 (Film_FSTO_flange; >= 10)
-  PASS  Head_carriages: free film and zips 57.6 away (Film_FSTO_free; >= 25), rigid parts, strips and held film 37.6 (Film_FSTO_flange; >= 10)
+  PASS  Head_sensor: free film and zips 30.0 away (Film_FSTO_free; >= 25), rigid parts, strips and held film 10.0 (Film_FSTO_flange; >= 10)
   PASS  Head_body: free film and zips 30.0 away (Film_FSTO_free; >= 25), rigid parts, strips and held film 10.0 (Film_FSTO_flange; >= 10)
   PASS  Head_legs: free film and zips 43.8 away (Film_FSTO_free; >= 25), rigid parts, strips and held film 23.5 (Hook_seal_front_member; >= 10)
   PASS  Head_balls: free film and zips 27.3 away (Film_FSTO_free; >= 25), rigid parts, strips and held film 43.9 (Hook_seal_front_member; >= 10)
