@@ -228,8 +228,9 @@ path has not been run on hardware.
 
 **M751** sets the current encoder position as the 0° datum. It can fail: it refuses until an
 index search (`M752`, or `M750 ... H1`) has referenced the encoder frame
-(`ERR: Frame not referenced; run M752, then M751`), so after every board reset the order is
-`M752`, then `M751`. It also refuses without two consistent position reads, and refuses if the
+(`ERR: Frame not referenced; run M752, then M751`), so after every board reset and every
+motor-power loss (the ODrive behind the motor contactor restarts, #132) the order is `M752`, then
+`M751`. It also refuses without two consistent position reads, and refuses if the
 axis is turning faster than about 3 RPM. Success prints `OK: HOME_SET`; a failure *after the ODrive boots* prints a reason plus
 `ERR: HOME_SET_FAILED`. If the deferred `boot()` itself fails, M751 prints only
 `ERR: ODrive boot failed` and emits **no terminal marker at all**.
@@ -259,7 +260,8 @@ the datum, and does not move anything, so it is the correct first command on a c
 them as `CFG:` lines. Like M753 it only
 calls `Spincoater::init()`, and it moves nothing.
 
-The ODrive *probe and boot* sequence is deferred to the first M750/M751/M752. It only brings the
+The ODrive *probe and boot* sequence is deferred to the first M750/M751/M752, and runs again on
+the first one after a motor-power loss (#132). It only brings the
 link up (the Vbus probe and the velocity-mode writes, then `OK: READY`): it runs no index search,
 moves nothing and sets no datum (ADR-0026). Serial2 itself is
 opened during Marlin `setup()`, which transmits two ODrive IDLE requests on **every** board

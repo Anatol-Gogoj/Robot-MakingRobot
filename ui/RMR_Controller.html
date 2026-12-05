@@ -1126,7 +1126,7 @@
             <div class="value" id="spinValVbus">&mdash;</div>
             <div class="unit">V</div>
           </div>
-          <div class="spin-stat-card" title="Home datum from DATA: HomePos (M751) or DATA: InitialPos (boot, until #45). The firmware sends it in ODrive turns to 0.01 turn, so this is the angle within one turn, good to 1.8 deg either way.">
+          <div class="spin-stat-card" title="Home datum from DATA: HomePos (M751). Blank after a board reset, which loses the datum. The firmware sends it in ODrive turns to 0.01 turn, so this is the angle within one turn, good to 1.8 deg either way.">
             <div class="label">Home Pos</div>
             <div class="value" id="spinValHome">&mdash;</div>
             <div class="unit">deg in turn &plusmn;1.8</div>
@@ -1777,6 +1777,7 @@ function setConnected(state) {
   // bridge connect leaves the firmware as it was and the page cannot know. A disconnect changes nothing.
   if (state) seqSetCHome(useWS ? 'unknown' : 'no', useWS ? 'bridge connect' : 'Web Serial connect resets the board');
   lidLastDeg = null;   // the lid angle is unknown until the next M280 P1 or G28 (#191)
+  if (state && !useWS) spinHomeForget();   // a Web Serial connect resets the board (DTR); a bridge connect does not (#351)
   kpForget(); kpRel = null;   // the keep-out mirror's model (#285): a Web Serial connect's 'start' sets G90 again
   // Nothing outstanding on the old connection will be answered on this one (#48). A disconnect
   // also fails a running sequence (#182); a connect faults nothing.
@@ -1848,6 +1849,7 @@ function processLine(line) {
     spinWarnTrack(spinMsg);   // WARN: row under the phase bar; never touches the verdict
     uvIndexRx(spinMsg);       // the verdict of a sequencer M752 step, if one is running
     spinLidRx(spinMsg);       // whether the Spin Coater block's M750 showed the chuck stopped (#191)
+    spinHomeRx(spinMsg);      // the firmware saying no datum exists blanks the Home card (#351)
 
     // Telemetry: "TELEM: RPM=... POS=... DEG=..."
     if (spinMsg.startsWith('TELEM:')) {
@@ -1864,12 +1866,10 @@ function processLine(line) {
       const stateMap = {
         'BOOTING':              ['warn',   'Booting ODrive...'],
         'WAITING_ODRIVE':       ['warn',   'Waiting for ODrive...'],
-        // INDEX_SEARCH_BOOT, INDEX_SETTLE_BOOT and DATA: InitialPos (below) go with boot()'s index
-        // search in #45 (ADR-0026). They stay until #45 lands, since today's boot() prints them
-        // and sets a valid datum; after #45 they never match. Their removal is #296's.
-        'INDEX_SEARCH_BOOT':    ['warn',   'Boot index search...'],
+        // INDEX_SEARCH_BOOT and INDEX_SETTLE_BOOT went with boot()'s index search in #45
+        // (ADR-0026, #351). A board still on older firmware prints them, and they show as
+        // "State: <token>" like any unmapped state.
         'INDEX_SEARCH_ACTIVE':  ['warn',   'Index search active...'],
-        'INDEX_SETTLE_BOOT':    ['warn',   'Settling to index...'],
         'CONNECTING':           ['warn',   'Connecting to ODrive...'],
         'ODRIVE_FOUND':         ['active', 'ODrive found'],
         'CALIBRATING':          ['warn',   'Calibrating...'],
@@ -1891,9 +1891,8 @@ function processLine(line) {
       };
       // Longest match wins, so a token can never be claimed by a shorter one it
       // begins with. The old loop took the first `includes` hit in insertion
-      // order, which is why INDEX_SETTLE_BOOT had to be listed above
-      // INDEX_SETTLE and why nobody noticed HOME_SET was doing the same thing to
-      // HOME_SETTLE one block down (#47).
+      // order, which once made the order of the INDEX_SETTLE keys matter and
+      // let HOME_SET do the same thing to HOME_SETTLE one block down (#47).
       const hit = Object.keys(stateMap).filter(k => state.startsWith(k)).sort((a, b) => b.length - a.length)[0];
       // An unmapped state still says something. Falling through silently left
       // the previous phase on screen, which reads as "still running".
@@ -1906,12 +1905,10 @@ function processLine(line) {
       // exit that can leave the stat block partial. Vbus and the Home card are
       // not cycle results, so they stay.
       if (state === 'CONNECTING') spinClearStats();
-      // BOOTING precedes boot(), which runs only until the first boot after a
-      // reset succeeds, and the datum is RAM-only: whatever the Home card shows
-      // died with that reset. InitialPos refills it if boot() captures one
-      // (until #45, ADR-0026). After #132 and #54 a datum can outlive a boot,
-      // and then this blanking has to go.
-      if (state === 'BOOTING') document.getElementById('spinValHome').textContent = '—';
+      // STATE:BOOTING does not blank the Home card: after #132 a motor-power
+      // loss makes the next M75x re-probe the link through boot() with the RAM
+      // datum kept (ADR-0026, Changed meaning). A board reset loses the datum,
+      // and spinHomeForget() blanks the card for it ('start', a Web Serial connect).
     }
 
     // ── Terminal markers: OK: / ERR: ──
@@ -1973,14 +1970,13 @@ function processLine(line) {
       if (key === 'MaxRPM')     document.getElementById('spinValMax').textContent      = num.toFixed(1);
       if (key === 'Samples')    document.getElementById('spinValSamples').textContent  = Math.round(num);
       if (key === 'Vbus')       document.getElementById('spinValVbus').textContent     = num.toFixed(1);
-      // HomePos (M751, doSetHome(); after #54 also a restore from EEPROM) and
-      // InitialPos (boot(), which re-datums to wherever the rotor is, until #45
-      // removes it with the boot index search, ADR-0026) are both the datum in
-      // absolute ODrive turns, a multi-turn float that grows by hundreds of turns
-      // a cycle. Whole turns carry no angle, so the card shows the angle within
-      // one turn. The card used to be keyed on DegFromHome as well, which the
-      // firmware never emits (#47).
-      if (key === 'HomePos' || key === 'InitialPos') document.getElementById('spinValHome').textContent = spinTurnsToDeg(num);
+      // HomePos (M751, doSetHome(); after #54 also a restore from EEPROM) is the
+      // datum in absolute ODrive turns, a multi-turn float that grows by hundreds
+      // of turns a cycle. Whole turns carry no angle, so the card shows the angle
+      // within one turn. The card used to be keyed on DegFromHome as well, which
+      // the firmware never emits (#47), and on boot()'s InitialPos until #45 took
+      // the boot index search out (ADR-0026, #351).
+      if (key === 'HomePos')    document.getElementById('spinValHome').textContent = spinTurnsToDeg(num);
       if (key === 'Range')      document.getElementById('spinValRange').textContent    = num.toFixed(1);
     }
     const vbusAlt = spinMsg.match(/Vbus=([\d.]+)/);
@@ -2677,6 +2673,25 @@ function spinResetStale() {
   }, 2000);
 }
 
+// The Home card is blanked when the board resets (#351): the datum is RAM-only (until #54), so
+// the firmware's 'start' banner and a Web Serial connect (DTR resets the board) both mean it is
+// gone. STATE:BOOTING is no reset: after #132 a motor-power loss re-probes the link through boot()
+// with the datum kept. A bridge connect is not blanked either: the bridge holds the port, so a
+// websocket reconnect leaves the board and its datum as they were, and a blank card there could
+// prompt an M751 that moves a zero still in use. The next DATA: HomePos refills the card.
+function spinHomeForget() {
+  const el = document.getElementById('spinValHome');
+  if (el) el.textContent = '—';
+}
+// The firmware's own word that no datum exists also blanks it: doIndexHome() prints the WARN when
+// a search completes with none (M752 then ends OK: FRAME_REFERENCED; M750 H1 adopts one and its
+// DATA: HomePos refills the card). That catches a reset whose 'start' the page missed, such as a
+// bridge restart that resets the board before the page reconnects, and stays right after #132 and
+// #54, when a datum can outlive a boot (ADR-0026).
+function spinHomeRx(spinMsg) {
+  if (/^WARN:\s*Frame referenced, no datum\b/.test(spinMsg) || /^OK:\s*FRAME_REFERENCED\b/.test(spinMsg)) spinHomeForget();
+}
+
 function spinSetPhase(state, text) {
   const dot = document.getElementById('spinPhaseDot');
   dot.className = 'spin-phase-dot';
@@ -2687,15 +2702,14 @@ function spinSetPhase(state, text) {
 }
 
 // echo:SPIN WARN: lines (#47). A WARN is the firmware saying "done, but": the
-// boot datum is the index mark and not the operator's zero, an index result
-// could not be verified, a datum was kept rather than reached. It never changes
+// frame is referenced and no datum exists, an index result could not be
+// verified, a datum was kept rather than reached. It never changes
 // the verdict, so it never goes through spinSetPhase(); it gets its own row
 // under the phase bar. The row belongs to the command whose verdict is on
 // screen: a terminal marker closes that command, and the next command's first
 // line (anything but a WARN, a TELEM or another terminal marker) clears it.
-// OK: READY is not terminal, so any WARN that boot() prints stays up for the whole
-// M75x that brought up the ODrive (after #45, boot() runs no index search and
-// prints none of today's boot WARNs, ADR-0026). M750's abort paths, its lid-gate
+// OK: READY is not terminal: boot() only brings up the link and prints no WARN
+// since #45 (ADR-0026), so the row stays with the M75x that called it. M750's abort paths, its lid-gate
 // refusal (ERR: SPIN_LID_OPEN) included, end with no terminal marker, so after a
 // failed cycle the row stays up until a later command closes with one.
 // OK: FRAME_REFERENCED is M752's marker when no datum exists (#45). The \b keeps
@@ -3004,7 +3018,7 @@ function homedTrackTx(cmd) {
 function homedTrackRx(line) {
   kpTrackRx(line);   // the keep-out mirror's position model (#285)
   if (line.indexOf(HOME_MARKER) >= 0) { seqSetHomed(true, 'full G28 confirmed by the firmware'); return; }
-  if (line === 'start') { seqSetHomed(false, 'firmware (re)started'); seqSetCHome('no', 'firmware (re)started'); relaysOffByFirmware(); lidLastDeg = null; return; }   // lid angle unknown again (#191)
+  if (line === 'start') { seqSetHomed(false, 'firmware (re)started'); seqSetCHome('no', 'firmware (re)started'); relaysOffByFirmware(); lidLastDeg = null; spinHomeForget(); return; }   // lid angle unknown again (#191); the RAM datum is gone (#351)
   if (/MOTOR POWER LOST/.test(line)) {
     seqSetHomed(false, 'motor power lost'); seqFault('MOTOR POWER LOST — the firmware halted motion; re-home (G28)');
     if (/^echo:MOTOR POWER LOST/.test(line)) { relaysOffByFirmware(); seqSetCHome('no', 'motor power lost'); }   // the firmware unhomed every axis
@@ -3849,14 +3863,14 @@ function uvProgressRender(p, tNow, uvOn, arOpen, mode) {
 //
 // Timeout: M752's worst case, summed from the bounded waits in spincoater.cpp with every ODrive
 // reply at its limit (readRaw 0.5 s, feedback 0.2 s, feedbackStable 1.35 s, reportFault 1.5 s,
-// forceIdle 3.6 s). A first-use boot() after a reset: Vbus probe 15.5 + index start 5.6 + index
-// search 30.6 + result 0.5 + arm 2.5 + feedbackStable 1.35 + settle 8.25 + dwells and the closing
-// feedbackStable 2.1 = 66.4 s. doIndexHome(): liveness 6.1 + IDLE 3.8 + index start 5.1 (with its
-// fault report) + search 30.6 + result 0.8 + feedbackStable 1.35 + arm 2.5 + settle 8.25 +
-// feedbackStable 1.35 + unwind 3.6 + report 0.2 = 63.7 s. About 130 s in all; 150 s leaves margin.
-// After #45 (ADR-0026) boot() runs no index search: its term falls to about 16 s, and the coast
-// wait (up to 10 s) and the frame re-zero (about 5.6 s) join doIndexHome(), about 95 s in all.
-// 150 s covers both firmwares.
+// forceIdle 3.6 s). A first-use boot() after a reset brings up the link only (#45, ADR-0026):
+// Vbus probe 15.5 + flush, IDLE and mode-write dwells 0.2 = about 16 s. doIndexHome() with a
+// datum: liveness 6.1 + IDLE 3.8 + index start 5.1 (with its fault report) + search 30.6 +
+// result 0.8 + feedbackStable 1.35 + arm 2.5 + settle 8.25 + feedbackStable 1.35 + unwind 3.6 +
+// report 0.2 = 63.7 s; with no datum it skips the settle for a coast wait of at most 10 s and
+// ends sooner. About 80 s in all today. #80 adds a coast wait and a frame re-zero of up to about
+// 16 s to every completed search, about 95 s in all. 150 s leaves margin. Until #45 boot() also
+// ran its own index search and settle, 66 s, about 130 s in all.
 const SPIN_INDEX_TIMEOUT_MS = 150000;
 // 'ok' says only that M752 was parsed; its terminal marker says whether the chuck reached the
 // datum. '' while a sequencer M752 step runs (until a marker arrives), null otherwise. After #45,
