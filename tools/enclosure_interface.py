@@ -437,13 +437,13 @@ PanelZones = dict(
 
 # ------------------------------------------------------------------------------------------ the tent
 # Four outboard 2020 corner posts from the bench up to the roof ring, in the side plane at the frame's front and back
-# outer faces, tied to the frame (through the side 2040s and the top members), a 2020 ring at the top, and clear
-# anti-static film (part not chosen: its 365 to 405 nm transmission is owed) hung outside the posts: the side walls in
-# the side plane (SideOut outside the frame, clear of the Y steppers), the front wall in the frame's front outer face,
-# the rear wall over the rear chase cap. The film's bottom edge seals on a hook-and-loop strip along the front top
-# member's top face, the rear chase cap at h 420 and, on the sides, the side skins' top edges in the same plane (#348:
-# these posts replace the posts on the gantry's corners; no post stands on the side 2040s, where the plates' wheels
-# run).
+# outer faces, each tied to the gantry's corner post by two tie struts (TieStruts, below), a 2020 ring at the top, and
+# clear anti-static film (part not chosen: its 365 to 405 nm transmission is owed) hung outside the posts: the side
+# walls in the side plane (SideOut outside the frame, clear of the Y steppers), the front wall in the frame's front
+# outer face, the rear wall over the rear chase cap. The film's bottom edge seals on a hook-and-loop strip along the
+# front top member's top face, the rear chase cap at h 420 and, on the sides, the side skins' top edges in the same
+# plane (#348: these posts replace the posts on the gantry's corners; no post stands on the side 2040s, where the
+# plates' wheels run).
 GantryTallTop = V("GantryTallTop", 600.0, "ASSUMED", "the XY rails, X beam, carriages and the X and Y cable chains "
                   "stay inside the frame's inner plan below this height (photos of 2026-11-08; not in the head "
                   "interface: owed measurements)")

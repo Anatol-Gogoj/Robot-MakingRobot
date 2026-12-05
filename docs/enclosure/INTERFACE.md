@@ -8,7 +8,7 @@ This file states the interface of the RMR's filtered enclosure (issue #332, [ADR
 
 Every table below repeats the module. If a number here and the module differ, the module is right and this file is stale.
 
-**State:** the gantry frame's X position and width, the side 2040s' height, the syringe tower's top and X and the Y steppers' overhang are measured (owner, 2026-12-03, #348); much else still rests on assumptions. The generator reports 0 failed checks, 22 owed (Gripper-B against the left members among them, section 6) and 1 conflict (the as-built spin coater lid's swing against the storage library until the owner's option C2 is built, issue #365): each owed check names the value it rests on, and section 14 lists the measurements and decisions that settle them. No enclosure part is drawn until the owed checks of its face pass.
+**State:** the gantry frame's X position and width, the side 2040s' height, the syringe tower's top and X and the Y steppers' overhang are measured (owner, 2026-12-03, #348); much else still rests on assumptions. The generator (v20261205-C) reports 0 failed checks, 23 owed (Gripper-B against the left members among them, section 6) and 1 conflict (the as-built spin coater lid's swing against the storage library until the owner's option C2 is built, issue #365): each owed check names the value it rests on, and section 14 lists the measurements and decisions that settle them. No enclosure part is drawn until the owed checks of its face pass.
 
 ## 1. Change rule
 
