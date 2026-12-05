@@ -13,7 +13,7 @@
 # Writes CAD/16_head_interface/: 16-00_Head_interface_v01.FCStd, 16-01_Envelope_GripperA_v01_ref.step and
 # 16-02_Envelope_GripperB_v01_ref.step (each envelope in the head frame), 16-00_Head_interface_v01_assembly.step
 # (obstacles at B0, the Gripper-B envelope and the head camera at a tower pick, machine frame),
-# 16-03_Head_camera_v01_ref.step (the head camera of issue 295 as boxes, head frame, designer's azimuths) and
+# 16-03_Head_camera_v01_ref.step (the head camera of issue 295 as three boxes and the light as a prism, head frame, designer's azimuths) and
 # 16-00_Head_interface_v01_checks.txt (inputs, envelopes, soft limits, the zone table, the gate tests, the checks). Through tools/keepout_table.py it also
 # writes the zone table where the firmware gate and the UIs read it (issue 285): the PROGMEM header
 # firmware/Marlin-2.1.2.7/Marlin/src/feature/keepout_zones.h, the RMR-KEEPOUT block of ui/RMR_Controller.html and
@@ -236,13 +236,15 @@ CI("BoardT", 10.0, "UNMEAS", "board thickness with its parts, about 10: ASSUMED 
 CI("BridgeR", 74.3, "DERIV", "Arducam B0278 CSI-to-USB bridge on edge above the sensor board: centre radius")
 CI("BridgeBottom", 68.8, "DERIV", "bridge bottom above P (F + 65)")
 CI("BridgeSize", (16.0, 38.0, 38.0), "LIST", "B0278 38 x 38 x 16: 16 along the radius, 38 across it, 38 tall")
-CI("LedSize", (10.0, 10.0, 5.0), "UNMEAS", "amber LED (about 590 nm) on its holder: ASSUMED")
-CI("LedR", 74.0, "UNMEAS", "LED centre radius: beside the lens, ASSUMED")
-CI("LedTan", -13.0, "UNMEAS", "LED centre across the radius, toward the lower azimuth: 7 (lens half width) + 1 + 5")
+CI("LedR", 74.0, "DERIV", "amber light centre radius (owner 2026-12-04, #346); 13 deg from the axis, at CAD 108")
+CI("LedPlan", ((60.3, -34.1), (80.2, -34.1), (83.0, -10.3), (83.0, -8.1), (60.3, -8.1)), "CAD",
+   "the light's plan outline, (along, across) the radius: star, heat plate with its flange, diffuser cap and screw "
+   "heads of tools/build_camera_holder.py, rounded outward (#346); that generator checks its light stays inside")
+CI("LedAboveP", (29.3, 51.5), "CAD", "the light's height range above P: diffuser cap bottom to flange top (#346)")
 
 
 def CameraParts(az, tanSign=1.0):
-    """The camera as boxes in the head frame (z from the head top, up +), head axis at the origin. Each box is built
+    """The camera as boxes, and the light as a prism, in the head frame (z from the head top, up +), head axis at the origin. Each box is built
     with the radius along +x and turned to azimuth az. tanSign -1 mirrors the across-radius offsets, for a frame
     mirrored in x (the machine frame: designer azimuth t becomes 180 - t)."""
     p = -G["BPadDepth"]
@@ -259,13 +261,17 @@ def CameraParts(az, tanSign=1.0):
     br, bt = Cam["BoardRad"][0], Cam["BoardTan"][0]
     bR = Cam["BridgeR"][0]
     bRad, bTan, bH = Cam["BridgeSize"][0]
-    eRad, eTan, eH = Cam["LedSize"][0]
-    eR, eT = Cam["LedR"][0], Cam["LedTan"][0]
+    def Prism(plan, z0, z1):
+        pts = [V(r, tanSign * t, p + z0) for r, t in plan]
+        s = Part.Face(Part.makePolygon(pts + pts[:1])).extrude(V(0, 0, z1 - z0))
+        s.rotate(V(0, 0, 0), V(0, 0, 1), az)
+        return s
+
     return [("CamLens", Box(a - lw / 2, a + lw / 2, -lw / 2, lw / 2, lf, lf + lh)),
             ("CamBoard", Box(a - br / 2, a + br / 2, -bt / 2, bt / 2, lf + lh, lf + lh + Cam["BoardT"][0])),
             ("CamBridge", Box(bR - bRad / 2, bR + bRad / 2, -bTan / 2, bTan / 2, Cam["BridgeBottom"][0],
                               Cam["BridgeBottom"][0] + bH)),
-            ("CamLed", Box(eR - eRad / 2, eR + eRad / 2, eT - eTan / 2, eT + eTan / 2, lf, lf + eH))]
+            ("CamLed", Prism(Cam["LedPlan"][0], *Cam["LedAboveP"][0]))]
 
 
 def CameraChecks(rep, tiers):
@@ -274,7 +280,7 @@ def CameraChecks(rep, tiers):
     checks although some camera sizes are UNMEAS (an exception to the rule at the top of this file): the assumed sizes
     are the head lead's upper bounds, and a part that leaves the zone with them is a real conflict to resolve."""
     rep("Head sensor zone and camera (issue 295; heights above the pad bottom P, designer-frame azimuths). Hard checks "
-        "although LensH, BoardT and the LED are UNMEAS: a part that leaves the zone with the assumed sizes fails")
+        "although LensH and BoardT are UNMEAS: a part that leaves the zone with the assumed sizes fails")
     for name, (value, tag, note) in Cam.items():
         rep("  %-14s %-18s %-6s %s" % (name, value if not isinstance(value, float) else "%.2f" % value, tag, note))
     p = -G["BPadDepth"]
