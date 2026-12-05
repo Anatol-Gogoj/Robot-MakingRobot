@@ -83,8 +83,8 @@ DriverPins = {  # drawn axis: (PUL+ = STEP, DIR+ = DIR, ENA+ = ENABLE)
     "X": ("A0", "A1", "38"), "Y1": ("A6", "A7", "A2"), "Y2": ("36", "34", "30"),
     "Z": ("46", "48", "A8"), "A": ("2", "9", "12"), "B": ("21", "22", "31"),
     "C": ("13", "19", "20"),
-    # U, the mask library elevator (issue #264): the storage study's pin plan. PIN_MAP.md lists 37, 41 and 49
-    # as free in the current build; the firmware has no U axis yet (tools/check_wiring_pins.py: PENDING)
+    # U, the mask library elevator (issue #264): the storage study's pin plan. docs/wiring/PIN_MAP.md lists 37,
+    # 41 and 49 as free in the current build; the firmware has no U axis yet (tools/check_wiring_pins.py: PENDING)
     "U": ("37", "41", "49")}
 PendingAxes = ("U",)               # drawn, but not in the firmware yet
 SchDrvW, SchDrvPitch = 22.0, 25.0  # sheet 1: driver box width and pitch, eight in a row
@@ -2461,7 +2461,7 @@ OpScale = 1.75                                     # real mm per paper mm
 OpNav = (34.0, 24.0, 28.0)                         # future pad: key pitch, arrow key side, select key diameter
 
 # The operator panel's layout (issue #219), shared by sheet 2D and tools/build_operator_panel.py, which
-# builds the FreeCAD model in CAD/Operator Panel. Millimetres, origin at the centre of the display's
+# builds the FreeCAD model in CAD/13_control_box. Millimetres, origin at the centre of the display's
 # front face, x to the right and y up as the operator sees the panel.
 # The display, from the owner's 3D scan of 2026-11-11 (CR-Scan Otter, 0.27 mm voxels; the scan stays
 # out of git in CAD/DisplayScan), taken face down on a table whose plane fits to 0.11 mm rms, so the
@@ -2687,7 +2687,7 @@ def BuildOperatorPanel():
     sh = Sheet("RMR operator panel")
     DrawFrame(sh, "RMR control panel: operator panel",
               "Sheet 2D: the operator panel from the front at 1:1.75 (plate, window and display as modelled in "
-              "CAD/Operator Panel; the controls' sizes assumed), and what each control wires to. The dashed outline "
+              "CAD/13_control_box; the controls' sizes assumed), and what each control wires to. The dashed outline "
               "is the panel as it may grow.")
     sh.Add(OpDefs)
     X0, Y0, S = 14.0, 27.0, OpScale
@@ -2834,7 +2834,7 @@ def BuildOperatorPanel():
             "S2's base clamps with two angled screws whose round tips bear on the",
             "plate's back: keep the back flat and bare round its hole.",
             "Screen: VESA %.0f x %.0f on its back, from the scan of 2026-11-11." % (OpVesa, OpVesa),
-            "Model (issue #219): CAD/Operator Panel, plate %.0f x %.0f x %.2f," % (OpPlate[0], OpPlate[1], OpPlateT),
+            "Model (issue #219): CAD/13_control_box, plate %.0f x %.0f x %.2f," % (OpPlate[0], OpPlate[1], OpPlateT),
             "window %.1f x %.1f onto a %.1f x %.1f display; a 2020 ring" % (OpWindow[0], OpWindow[1], OpDisplay[0],
                                                                          OpDisplay[1]),
             "behind it, and two spines for a monitor arm (VESA %.0f)." % OpArmVesa]):
