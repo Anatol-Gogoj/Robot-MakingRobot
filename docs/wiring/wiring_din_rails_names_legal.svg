@@ -107,8 +107,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="8" y="106" font-size="1.8" style="fill:#000" font-weight="bold">P-UL</text>
 <text x="26" y="106" font-size="1.8" style="fill:#000">the storage strip's beam cables on pluggable</text>
 <text x="26" y="108.4" font-size="1.8" style="fill:#000">blocks, one per cable: 24 V, 0 V and the beams'</text>
-<text x="26" y="110.8" font-size="1.8" style="fill:#000">outputs; the USLKG 5 beside it takes their</text>
-<text x="26" y="113.2" font-size="1.8" style="fill:#000">drains</text>
+<text x="26" y="110.8" font-size="1.8" style="fill:#000">outputs; PE-UL beside it, two USLKG 5, takes</text>
+<text x="26" y="113.2" font-size="1.8" style="fill:#000">their drains</text>
 <text x="73" y="106" font-size="1.8" style="fill:#000">field rail, by UL</text>
 <text x="8" y="115.6" font-size="1.8" style="fill:#000" font-weight="bold">X4</text>
 <text x="26" y="115.6" font-size="1.8" style="fill:#000">endstops X, Y, Z, B, C: a signal and a common</text>

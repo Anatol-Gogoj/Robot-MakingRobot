@@ -96,12 +96,15 @@ GantryEndstops = [(ax, p) for ax, p in EndstopPins if ax != "A"]
 # per required beam of the storage strip, as tools/stowage_interface.py BeamPins confirms them: the library beams A
 # and B (pins 57, 58) and C's beams B1 and B2 (15, 47). StorageCrossCheck() reads BeamPins and fails if a required
 # beam has no block here. D's optional beam (59) has no block yet: a fifth cable needs 3 more poles, which the rail
-# would hold only with no room to spare (the control box lead's open item). (cable, label, Mega pin or None, wire
+# no longer holds since PE-UL took a second block (issue #336; the control box lead's open item). (cable, label, Mega pin or None, wire
 # class). Only B1, on today's A endstop pin, and its 0 V are wired in; the rest wait on the storage firmware and F1-1.
 PulCables = (("library A", "A3"), ("library B", "A4"), ("C's B1", "15"), ("C's B2", "47"))
 PulPoles = [p for cable, pin in PulCables
             for p in ((cable, "24", None, "va"), (cable, "0V", "0V" if pin == "15" else None, "zs"),
                       (cable, pin, pin, "sg"))]
+# PE-UL: two USLKG 5 by UL, as PE-H (issue #336 review): one clamp takes the field rail's 12 AWG home run
+# (BondPoints()), the other three the beam cables' drains, two to a clamp in twin ferrules.
+PulPeBlocks = 2
 FieldGroups = [("X2", 7), ("P-UL", None), ("X4", 2 * len(GantryEndstops)), ("X5", 6), ("X6", 6), ("X7", 5),
                ("X8", 4)]
 OtherPins = {"servo gripper": "5", "servo lid": "6", "UV SSR": "4", "valve SSR": "42",
@@ -1725,8 +1728,9 @@ def UpperWiring(d):
     # USLKG 5, which takes their drains, beside it by UL
     d.Block("P-UL", B["P-UL"], [lab for _, lab, _, _ in PulPoles], "left wall", "field duct", title="P-UL",
             note="beams", size=0.9)
+    pulDrains = ["D%d" % (i + 1) for i in range((len(PulCables) + 1) // 2)]
     d.Part("PE-UL", B["PE-UL"], [], dashed=True)
-    d.Face("PE-UL", "y0", "left wall", ["1"], [""])
+    d.Face("PE-UL", "y0", "left wall", pulDrains, [""] * len(pulDrains))
     # logic rail
     d.Part("MEGA", B["Mega 2560"], ["Arduino Mega 2560", "screw-terminal shield", "on a DIN carrier",
                                            "USB from the Pi"], size=1.6, at=(0.5, 0.47))
@@ -1781,7 +1785,8 @@ def UpperWiring(d):
         elif pin == "0V":
             W("zs", "P-UL.%db" % (i + 1), "0V-S.5a")
         d.Out(c, "P-UL.%da" % (i + 1), "UL")
-    d.Out("pe", "PE-UL.1", "UL")
+    for dr in pulDrains:
+        d.Out("pe", "PE-UL." + dr, "UL")
     W("zs", "MEGA.GND", "0V-S.2a")
     W("sg", "MEGA.5", "X5.5b")
     W("sg", "MEGA.6", "X5.6b")
@@ -2206,7 +2211,7 @@ NameParts = [
     ("Upper deck: drives, logic, field terminals", [
         ("X2", "E-stop latch: the door cable from S2 and S3", "field rail"),
         ("P-UL", "the storage strip's beam cables on pluggable blocks, one per cable: 24 V, 0 V and the "
-                 "beams' outputs; the USLKG 5 beside it takes their drains", "field rail, by UL"),
+                 "beams' outputs; PE-UL beside it, two USLKG 5, takes their drains", "field rail, by UL"),
         ("X4", "endstops X, Y, Z, B, C: a signal and a common for each axis (A's pin 15 is beam B1 on P-UL)",
          "field rail"),
         ("X5", "servos: V+ (5.4 V), 0 V and signal for the gripper and lid", "field rail"),
@@ -2973,13 +2978,14 @@ def TerminalColors(lo, up):
 
 def BlocksNeeded(colors):
     """{color: blocks needed}: one per terminal of the plan (TerminalColors()), and for green-yellow one
-    more per DIN rail but the 110 V one, whose PE bar has its own, and PE-H's second. Raises if the kits and the
+    more per DIN rail but the 110 V one, whose PE bar has its own, and PE-H's and PE-UL's second. Raises if the
+    kits and the
     color packs hold fewer blocks of a color than that."""
     need = {}
     for c, _ in colors.values():
         need[c] = need.get(c, 0) + 1
     need["green-yellow"] = (need.get("green-yellow", 0) + len([s for s in DeckSolids() if s["kind"] == "rail"]) - 1
-                            + HubPeBlocks - 1)
+                            + HubPeBlocks - 1 + PulPeBlocks - 1)
     for c, n in need.items():
         have = KitEach + ColorPacks.get(c, ("", 0, 0.0))[1]
         if c != "green-yellow" and n > have:
@@ -2990,7 +2996,8 @@ def BlocksNeeded(colors):
 def PeBlocksNeeded():
     """Green-yellow grounding blocks: one per DIN rail (the 110 V rail's is one of its PE bar's), the rest
     of the PE bar, and X0's PE terminal."""
-    return len([s for s in DeckSolids() if s["kind"] == "rail"]) - 1 + PeBarTerms + 1 + HubPeBlocks - 1
+    return (len([s for s in DeckSolids() if s["kind"] == "rail"]) - 1 + PeBarTerms + 1 + HubPeBlocks - 1
+            + PulPeBlocks - 1)
 
 
 def BlockChip(sh, x, y, color, w=3.0, h=2.2):
@@ -3094,8 +3101,9 @@ def BuildTerminalColors():
         BlockChip(sh, x, yy - 1.8, c)
         sh.Text(x + 4.2, yy, c, size=1.7)
         sh.Text(x + 34.0, yy, str(need[c]), size=1.7, anchor="end")
-        sh.Text(x + 37.0, yy, ("USLKG 5 or the kits' grounding blocks, %d of them one per other DIN rail"
-                               % perRail) if c == "green-yellow" else
+        sh.Text(x + 37.0, yy, ("USLKG 5 or the kits' grounding blocks, %d of them one per other DIN rail, %d the "
+                               "second of PE-UL and PE-H" % (perRail, HubPeBlocks + PulPeBlocks - 2))
+                if c == "green-yellow" else
                 ("the kits and a %d-pack" % ColorPacks[c][1]) if c in ColorPacks else "the kits", size=1.5)
     sh.Lines(x, y + 23.0, [
         "The two kits hold 120 blocks in six colors; the listing does not give the split, but its",
@@ -4696,7 +4704,7 @@ def FieldRun():
     items = [("Stop", "")]
     for i, (label, n) in enumerate(FieldGroups):
         if label == "P-UL":
-            items += [("Cover", ""), ("PlugTerm", "P-UL", len(PulPoles)), ("PETerm", "PE-UL", 1)]
+            items += [("Cover", ""), ("PlugTerm", "P-UL", len(PulPoles)), ("PETerm", "PE-UL", PulPeBlocks)]
             continue
         items += ([("Cover", "")] if i else []) + [("Term", label, n)]
     return items + [("Stop", "")]
@@ -7377,8 +7385,8 @@ def BomRows():
          "Erayco USLKG5N DIN rail ground terminal blocks: 6.2 mm wide, 24 to 10 AWG (0.2 to 4 mm2), 600 V "
          "30 A, 20 pcs", peBlocks, "pack of 20", 1, 21.99,
          "one per DIN rail (%d), %d more in the %d-way PE bar on the 110 V rail, %d more in PE-H for the sensor "
-         "hub's drains, and X0's PE terminal (sheet 2E); each jumper lands bare"
-         % (len(dinRails), PeBarTerms - 1, PeBarTerms, HubPeBlocks - 1),
+         "hub's drains, %d more in PE-UL for the beam cables' drains, and X0's PE terminal (sheet 2E); each jumper "
+         "lands bare" % (len(dinRails), PeBarTerms - 1, PeBarTerms, HubPeBlocks - 1, PulPeBlocks - 1),
          "In place of the terminal kits' 8 ground blocks, kept as spares: a 2.5 mm2 block takes 12 AWG (3.31 "
          "mm2) at its limit at best, this one mid-range. The rails are aluminum: meter each block to its rail. "
          + read),

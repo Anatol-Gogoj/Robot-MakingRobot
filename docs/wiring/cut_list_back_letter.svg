@@ -79,11 +79,11 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="sg" d="M14 82.7 L192.9 82.7"/>
 <path class="zl" d="M14 103.2 L192.9 103.2"/>
 <rect x="36.5" y="104.8" width="0.36" height="3.4" fill="#DDDDDD" stroke="none"/>
-<rect x="36.86" y="104.8" width="57.4" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M36.86 104.8 L94.26 104.8 L94.26 108.2 L36.86 108.2 L36.86 104.8"/>
-<rect x="94.79" y="104.8" width="15.69" height="3.4" fill="#EEDD88" stroke="none"/>
-<path class="sg" d="M94.79 104.8 L110.48 104.8 L110.48 108.2 L94.79 108.2 L94.79 104.8"/>
-<rect x="111.01" y="104.8" width="6.99" height="3.4" fill="#DDDDDD" stroke="none"/>
+<rect x="36.86" y="104.8" width="58.47" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M36.86 104.8 L95.33 104.8 L95.33 108.2 L36.86 108.2 L36.86 104.8"/>
+<rect x="95.86" y="104.8" width="15.69" height="3.4" fill="#EEDD88" stroke="none"/>
+<path class="sg" d="M95.86 104.8 L111.55 104.8 L111.55 108.2 L95.86 108.2 L95.86 104.8"/>
+<rect x="112.08" y="104.8" width="5.92" height="3.4" fill="#DDDDDD" stroke="none"/>
 <path class="sg" d="M36.5 104.8 L118 104.8 L118 108.2 L36.5 108.2 L36.5 104.8"/>
 <path class="ck" d="M121 104.5 L125 104.5 L125 108.5 L121 108.5 L121 104.5"/>
 <rect x="22.4" y="111.2" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
@@ -92,13 +92,13 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="ck" d="M121 117.7 L125 117.7 L125 121.7 L121 121.7 L121 117.7"/>
 <path class="sg" d="M14 123 L192.9 123"/>
 <rect x="36.5" y="124.6" width="0.36" height="3.4" fill="#DDDDDD" stroke="none"/>
-<rect x="36.86" y="124.6" width="57.36" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M36.86 124.6 L94.22 124.6 L94.22 128 L36.86 128 L36.86 124.6"/>
-<rect x="94.76" y="124.6" width="10.96" height="3.4" fill="#EEDD88" stroke="none"/>
-<path class="sg" d="M94.76 124.6 L105.72 124.6 L105.72 128 L94.76 128 L94.76 124.6"/>
-<rect x="106.25" y="124.6" width="8.31" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M106.25 124.6 L114.56 124.6 L114.56 128 L106.25 128 L106.25 124.6"/>
-<rect x="115.09" y="124.6" width="2.91" height="3.4" fill="#DDDDDD" stroke="none"/>
+<rect x="36.86" y="124.6" width="57.4" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M36.86 124.6 L94.26 124.6 L94.26 128 L36.86 128 L36.86 124.6"/>
+<rect x="94.79" y="124.6" width="10.96" height="3.4" fill="#EEDD88" stroke="none"/>
+<path class="sg" d="M94.79 124.6 L105.75 124.6 L105.75 128 L94.79 128 L94.79 124.6"/>
+<rect x="106.29" y="124.6" width="8.31" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M106.29 124.6 L114.6 124.6 L114.6 128 L106.29 128 L106.29 124.6"/>
+<rect x="115.13" y="124.6" width="2.87" height="3.4" fill="#DDDDDD" stroke="none"/>
 <path class="sg" d="M36.5 124.6 L118 124.6 L118 128 L36.5 128 L36.5 124.6"/>
 <path class="ck" d="M121 124.3 L125 124.3 L125 128.3 L121 128.3 L121 124.3"/>
 <rect x="22.4" y="131" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
@@ -223,7 +223,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="146" y="78.9" font-size="2">tap M5 back end; front end on 2 corner</text>
 <text x="146" y="81.3" font-size="2">brackets</text>
 <text x="14" y="90.7" font-size="3" font-weight="bold">R. DIN rails: from the 5 aluminum rails on hand, 457.2 mm (18 in) each</text>
-<text x="14" y="94.9" font-size="2.2">12 pieces, 1991 mm in all, from 5 rails, R1 to R5. Kerf allowed 3 mm a cut, squaring cut 2 mm a rail. Pieces in cutting order, longest first; the bar draws</text>
+<text x="14" y="94.9" font-size="2.2">12 pieces, 1998 mm in all, from 5 rails, R1 to R5. Kerf allowed 3 mm a cut, squaring cut 2 mm a rail. Pieces in cutting order, longest first; the bar draws</text>
 <text x="14" y="97.7" font-size="2.2">each rail to scale.</text>
 <text x="14" y="101.9" font-size="2.3" font-weight="bold">Rail</text>
 <text x="23" y="101.9" font-size="2.3" font-weight="bold">Cut</text>
@@ -235,16 +235,16 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="121" y="101.9" font-size="2.3" font-weight="bold">Done</text>
 <text x="146" y="101.9" font-size="2.3" font-weight="bold">End work</text>
 <text x="14" y="107.6" font-size="3" font-weight="bold">R1</text>
-<text x="65.56" y="107.3" font-size="2" text-anchor="middle">1</text>
-<text x="102.63" y="107.3" font-size="2" text-anchor="middle">2</text>
+<text x="66.09" y="107.3" font-size="2" text-anchor="middle">1</text>
+<text x="103.7" y="107.3" font-size="2" text-anchor="middle">2</text>
 <text x="126.2" y="107.3" font-size="2.1">squaring cut</text>
-<text x="146" y="107.3" font-size="2.1">drop 39.2 mm (1.54 in); kerf 2 x 3</text>
+<text x="146" y="107.3" font-size="2.1">drop 33.2 mm (1.31 in); kerf 2 x 3</text>
 <text x="24.7" y="114" font-size="2.5" text-anchor="middle">1</text>
 <text x="29.5" y="114" font-size="2.5">1 x</text>
-<text x="36.5" y="114" font-size="2.5">Lower deck, fuses rail</text>
-<text x="90" y="114" font-size="2.7" text-anchor="end" font-weight="bold">322</text>
-<text x="102" y="114" font-size="2.5" text-anchor="end">12.68</text>
-<text x="118" y="114" font-size="2.5" text-anchor="end">12 11/16</text>
+<text x="36.5" y="114" font-size="2.5">Upper deck, field rail</text>
+<text x="90" y="114" font-size="2.7" text-anchor="end" font-weight="bold">328</text>
+<text x="102" y="114" font-size="2.5" text-anchor="end">12.91</text>
+<text x="118" y="114" font-size="2.5" text-anchor="end">12 29/32</text>
 <text x="146" y="113.8" font-size="2">file square, deburr</text>
 <text x="24.7" y="120.6" font-size="2.5" text-anchor="middle">2</text>
 <text x="29.5" y="120.6" font-size="2.5">1 x</text>
@@ -254,17 +254,17 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="118" y="120.6" font-size="2.5" text-anchor="end">3 15/32</text>
 <text x="146" y="120.4" font-size="2">file square, deburr</text>
 <text x="14" y="127.4" font-size="3" font-weight="bold">R2</text>
-<text x="65.54" y="127.1" font-size="2" text-anchor="middle">1</text>
-<text x="100.24" y="127.1" font-size="2" text-anchor="middle">2</text>
-<text x="110.41" y="127.1" font-size="2" text-anchor="middle">3</text>
+<text x="65.56" y="127.1" font-size="2" text-anchor="middle">1</text>
+<text x="100.27" y="127.1" font-size="2" text-anchor="middle">2</text>
+<text x="110.44" y="127.1" font-size="2" text-anchor="middle">3</text>
 <text x="126.2" y="127.1" font-size="2.1">squaring cut</text>
-<text x="146" y="127.1" font-size="2.1">drop 16.3 mm (0.64 in); kerf 3 x 3</text>
+<text x="146" y="127.1" font-size="2.1">drop 16.1 mm (0.63 in); kerf 3 x 3</text>
 <text x="24.7" y="133.8" font-size="2.5" text-anchor="middle">1</text>
 <text x="29.5" y="133.8" font-size="2.5">1 x</text>
-<text x="36.5" y="133.8" font-size="2.5">Upper deck, field rail</text>
-<text x="90" y="133.8" font-size="2.7" text-anchor="end" font-weight="bold">321.8</text>
-<text x="102" y="133.8" font-size="2.5" text-anchor="end">12.67</text>
-<text x="118" y="133.8" font-size="2.5" text-anchor="end">12 21/32</text>
+<text x="36.5" y="133.8" font-size="2.5">Lower deck, fuses rail</text>
+<text x="90" y="133.8" font-size="2.7" text-anchor="end" font-weight="bold">322</text>
+<text x="102" y="133.8" font-size="2.5" text-anchor="end">12.68</text>
+<text x="118" y="133.8" font-size="2.5" text-anchor="end">12 11/16</text>
 <text x="146" y="133.6" font-size="2">file square, deburr</text>
 <text x="24.7" y="140.4" font-size="2.5" text-anchor="middle">2</text>
 <text x="29.5" y="140.4" font-size="2.5">1 x</text>
