@@ -273,7 +273,10 @@ BeamWiring = dict(
           "home and stack reference starts from a beam seen clear (OperatingRules). A cut or unplugged receiver cable "
           "reads untriggered, as an open NO switch does today: unplugging LibraryA's cable leaves pin 57 clear and "
           "darkens CB1's and CB2's emitters (they read triggered). Endstops act only while homing "
-          "(ENDSTOPS_ALWAYS_ON_DEFAULT is off): outside a home the pick program reads the beams between short moves",
+          "(ENDSTOPS_ALWAYS_ON_DEFAULT is off): outside a home the pick program reads the beams between short moves. "
+          "On main only pin 15 has a reader (M119); pins 57, 58 and 47 have none (PINS_DEBUGGING is off, so M43 is not "
+          "compiled): the U and I firmware issue must add one (M119 entries or an M756-style report) before any U move "
+          "or beam-checked C pick",
 )
 
 # ------------------------------------------------------------------------------------------ beams (#387)
@@ -338,9 +341,10 @@ BeamPlaces = dict(
              EmitterFeed="LibraryA's cable at the library head plate hole (control box lead, 2026-12-05)"),
     CB2=dict(Column="C", Z=BeamZ["Cart"], Rx=(60.0, 84.0), Tx=(195.0, 84.0),
              Job="a second stack-top beam on its own chord at B1's height (pin 47, no firmware endstop); the host "
-                 "reads B1 and B2 after every short raise and stops on any disagreement, so a beam stuck clear costs "
-                 "at most one step past the pick face; both emitters hang on LibraryA's cable, so a dead feed darkens "
-                 "both and they agree: the start-from-clear rule catches that",
+                 "reads B1 and B2 after every short raise and stops on any disagreement, so a beam stuck clear (a cut "
+                 "receiver lead reads clear) costs at most one step past the pick face; both emitters hang on "
+                 "LibraryA's cable, so a dead feed darkens both and they agree: the start-from-clear rule catches "
+                 "that. Pin 47 has no reader on main: the U and I firmware issue adds one first (BeamWiring Sense)",
              EmitterFeed="LibraryA's cable at the library head plate hole (control box lead, 2026-12-05)"),
 )
 for _k, _b in BeamPlaces.items():
@@ -669,8 +673,9 @@ OperatingRules = [
     "wheel if a tooth shows a step or flank wear (owner decision 2026-11-28, Accept, inspect after stall; #282). With "
     "the 30T drives of revision C (#300) the S2 stall is under the wheel's life rating itself, and the rule stays.",
     "Revision D (#387): every beam reads triggered when its beam is broken (BeamWiring Sense). Before the first U or I "
-    "move after any wiring work, read each beam's pin (M119 for pin 15; the host's pin read for 57, 58 and 47 until the "
-    "U firmware maps them): clear, then triggered with a card in the beam. Then unplug LibraryA's cable at P-UL: CB1 "
+    "move after any wiring work, read each beam's pin (M119 for pin 15; pins 57, 58 and 47 have no reader on main, so "
+    "the U and I firmware issue's reader comes first): clear, then triggered with a card in the beam. Then unplug "
+    "LibraryA's cable at P-UL: CB1 "
     "and CB2 must read triggered (their emitters hang on it) and LibraryA reads clear (its own receiver is "
     "unplugged). A beam that reads clear while blocked has a cut receiver lead or cable, as an open NO switch would: "
     "repair it before the axis moves.",
@@ -679,6 +684,10 @@ OperatingRules = [
     "if it never clears, stop (a dark emitter or LibraryA's cable unplugged). CB1 and CB2 must agree at every check of "
     "C's stack; if they disagree, stop the cycle. The beams are unmodulated infrared: run them inside the enclosure, "
     "out of direct sunlight.",
+    "Revision D (#387, storage lead): LibraryA and LibraryB are single beams, and a cut receiver lead reads clear. Every "
+    "stack seek on a library beam stops at the last trip position plus one pitch plus 1 mm; a seek that reaches that "
+    "bound without a trip stops the cycle. G28 U runs only with the head parked outside both library columns' plan. The "
+    "U firmware issue limits U's homing distance to one column's stroke, not Marlin's 1.5 x travel.",
 ]
 # The cartridge body's bore against the pad: the bore must be at least the pad's r 40 plus 0.5. The owner's fix
 # (2026-11-28) is a bore of r 41 (SleeveID 82), issue #281, after this interface merges; the pad stays at r 40.

@@ -1707,12 +1707,65 @@ def BeamParts(g):
     return items
 
 
+_ItemParts = {}
+
+
+def ItemParts():
+    """The mask and cartridge solids of build_filter_cartridge.py (lobe hold variant, through build_mask_stowage.py),
+    built once: the bare mask at the origin, bottom at z 0, and the cartridge seated in it."""
+    if not _ItemParts:
+        parts, c = Sto["Build"](MaskP)
+        _ItemParts.update(parts)
+    return _ItemParts
+
+
 def MaskFrameTop():
     """Height of a bare mask's frame band over its bottom: the top of the mask solid in the annulus r 51..55 (inside
     the frame, outside the ears' bosses and balls), from build_filter_cartridge.py through build_mask_stowage.py."""
-    parts, c = Sto["Build"](MaskP)
     ring = Cyl(55.0, -1.0, 20.0, 0.0, 0.0).cut(Cyl(51.0, -2.0, 21.0, 0.0, 0.0))
-    return parts["Mask"].common(ring).BoundBox.ZMax
+    return ItemParts()["Mask"].common(ring).BoundBox.ZMax
+
+
+def BeamThroughItems(g):
+    """ADDED (#387, storage lead): each beam against the real item it must see, not a solid ring. The beam is nine rays
+    (three heights over its 0.5 slit, three offsets over 1.0 across it). Library: the printed mask alone (no balls,
+    magnets or tag, so a pocket counts as open), its bottom at the pick height (S0 - BarePitch), at its three seatings
+    (0, 120, 240 deg). C: the cartridge's collar, body and plate, its top face at the pick face, every 5 deg round a full
+    turn (a cartridge can take any angle in the tube). Returns [(key, angles, shortest blocked length, rays that miss)]."""
+    parts = ItemParts()
+    mask = parts["Mask"]
+    cart = parts["Collar"].fuse(parts["Body"]).fuse(parts["Plate"])
+    capTop = parts["Plate"].BoundBox.ZMax
+    out = []
+    for key, b in SI.BeamPlaces.items():
+        col = b["Column"]
+        cx, cy = g["Col"][col]
+        if col in "AB":
+            solid, z0, angles = mask, SI.Faces["S0"] - g["LibP"], (0.0, 120.0, 240.0)
+        else:
+            solid, z0, angles = cart, P["CPick"] - capTop, [5.0 * i for i in range(72)]
+        p = (b["RxXY"][0] - cx, b["RxXY"][1] - cy)
+        q = (b["TxXY"][0] - cx, b["TxXY"][1] - cy)
+        L = math.dist(p, q)
+        nx, ny = -(q[1] - p[1]) / L, (q[0] - p[0]) / L
+        zr = b["Z"] - z0
+        h = SI.BeamHolder["Slit"][0] / 2 - 0.05
+        shortest, misses = 1e9, []
+        for a in angles:
+            ca, sa = math.cos(math.radians(-a)), math.sin(math.radians(-a))
+            for dz in (-h, 0.0, h):
+                for dl in (-0.45, 0.0, 0.45):
+                    pa = (p[0] + nx * dl, p[1] + ny * dl)
+                    qa = (q[0] + nx * dl, q[1] + ny * dl)
+                    pr = (pa[0] * ca - pa[1] * sa, pa[0] * sa + pa[1] * ca)
+                    qr = (qa[0] * ca - qa[1] * sa, qa[0] * sa + qa[1] * ca)
+                    c = solid.common(Part.makeLine(V(pr[0], pr[1], zr + dz), V(qr[0], qr[1], zr + dz)))
+                    length = sum(e.Length for e in c.Edges) if not c.isNull() else 0.0
+                    shortest = min(shortest, length)
+                    if length < 0.5:
+                        misses.append("%.0f deg, dz %+.2f, across %+.2f" % (a, dz, dl))
+        out.append((key, len(angles), shortest, misses, zr))
+    return out
 
 
 def BeamChecks(g, fixed, refs):
@@ -1817,6 +1870,20 @@ def BeamChecks(g, fixed, refs):
                  "no fixed part, reference or other beam's holder" if okH else "FAILED: " + ", ".join(
                      hitsF + sorted(hitsM) + others), ", ".join(sorted(ownM)) if ownM else "nothing",
                  "" if col in "AB" else "; an empty C (pad top at most %.3f) reads clear" % g["CPMax"]))
+    # ADDED (#387, storage lead): the beam through the real mask and cartridge solids at every angle they can take
+    Line("  each beam through the real item (build_filter_cartridge.py solids, not a solid ring; nine rays over the 0.5 "
+         "slit and 1.0 across, each must cross at least 0.5 of material):")
+    for key, nAng, shortest, misses, zr in BeamThroughItems(g):
+        okI = not misses
+        bad += 0 if okI else 1
+        what = ("the printed mask alone (balls, magnets and tag left out, so pockets count as open), %.2f..%.2f over "
+                "its bottom, at its 3 seatings" % (zr - SI.BeamHolder["Slit"][0] / 2, zr + SI.BeamHolder["Slit"][0] / 2)
+                if key.startswith("Library") else
+                "the cartridge's collar, body and plate, %.2f..%.2f under its top face, at %d angles (every 5 deg)" % (
+                    P["CPick"] - (SI.BeamPlaces[key]["Z"] + SI.BeamHolder["Slit"][0] / 2),
+                    P["CPick"] - (SI.BeamPlaces[key]["Z"] - SI.BeamHolder["Slit"][0] / 2), nAng))
+        Line("    %-9s %s: shortest blocked length %.1f mm, %s" % (
+            key, what, shortest, "ok" if okI else "FAILED, rays that miss: " + "; ".join(misses[:6])))
     # the holders' tops under the head's lowest point over them
     head = IF["HeadVolumes"](SI.HeadPassFail)
     Line("  holder tops under the head's swept volume (grown %.1f; the interface section above fails any overlap):" %

@@ -81,7 +81,8 @@ this module. No geometry changed; the revision stays C.
 
 It places the four storage beams and chooses their part. The owner rejected a $414 laser retroreflective sensor
 (2026-12-05) and chose Adafruit's IR break-beam pair. The control box lead moved the beams to 5 V for it. No value of
-revision C moves; revision D adds the beams, their keep-ins and two operating rules.
+revision C moves; revision D adds the beams, their keep-ins and three operating rules. The storage lead approved
+it on 2026-12-05 (geometry, keep-ins and B2), with the reader, seek-bound and real-solid changes below.
 
 | Value | Revision C | Revision D |
 |---|---|---|
@@ -93,7 +94,7 @@ revision C moves; revision D adds the beams, their keep-ins and two operating ru
 | `BeamMounts` | none | library ends: a printed arm under the holder, a web up the library head plate's edge and a tab screwed onto its top; C's emitters: printed standoffs on the head plate's wide part; C's receivers: printed saddles bonded on C's tube below its rim (z 337.5 to 342.4) with an arm out under the holder |
 | `BeamLeads` | none | each element's own 230 mm lead runs on its mount to a splice: the library ends and C's emitters at the library head plate's hole (BeamLib's start), C's receivers at the top of C's riser (BeamCD's third point); C2's receiver lead runs round C's tube outside its keep-in, B1's over the cartridge idler head |
 | `LibraryBeams`, `CartridgeBeams` | none | keep-ins round every holder, mount and lead channel (0.5 in plan and down, 0.1 up), owned by the tower each end stands on: C's emitters stand on the library head plate, so they are `LibraryBeams` |
-| `OperatingRules` | 11 | 13: a first-power beam check (each pin clear, then triggered by a card; then LibraryA's cable unplugged: CB1 and CB2 read triggered, LibraryA clear), and every home or stack reference starts from a beam seen clear, with CB1 and CB2 agreeing |
+| `OperatingRules` | 11 | 14: a first-power beam check (each pin clear, then triggered by a card; then LibraryA's cable unplugged: CB1 and CB2 read triggered, LibraryA clear); every home or stack reference starts from a beam seen clear, with CB1 and CB2 agreeing; and a bound on every library stack seek (last trip plus one pitch plus 1 mm), `G28 U` only with the head outside both library columns, U's homing distance one column's stroke (storage lead) |
 
 | Beam | Pin | Receiver (deg, r) | Emitter (deg, r) | Beam z | Chord D from axis | What it detects |
 |---|---|---|---|---|---|---|
@@ -103,7 +104,9 @@ revision C moves; revision D adds the beams, their keep-ins and two operating ru
 | CB2 | 47 | 60, 84 | 195, 84 | 346.1 | 32.15 | a second stack-top beam at CB1's height on its own chord (no firmware endstop); the host reads CB1 and CB2 after every short raise and stops on any disagreement |
 
 The beams stop nothing by themselves outside a home: Marlin's endstops act only while homing
-(`ENDSTOPS_ALWAYS_ON_DEFAULT` is off, `claude.md` gotcha 1), so the pick program reads them between short moves.
+(`ENDSTOPS_ALWAYS_ON_DEFAULT` is off, `claude.md` gotcha 1), so the pick program reads them between short moves. On
+main only pin 15 has a reader (`M119`); pins 57, 58 and 47 have none (`PINS_DEBUGGING` is off, so `M43` is not
+compiled), and the U and I firmware issue must add one before any U move or beam-checked C pick.
 `G28 U` homes on LibraryA (+U raises A). For a home of I on CB1, the U and I firmware issue must make a move toward
 I_MAX raise C: `AxisMap` I says A- raises C today, UNCONFIRMED for the belt drive.
 
@@ -696,9 +699,10 @@ plate as steel). That is 0.27 kg static per tower.
 11. After any elevator stall or crash, inspect the worm wheel's teeth (both towers' KHK PG1-50R1), and replace the
     wheel if a tooth shows a step or flank wear (owner decision 2026-11-28, Accept, inspect after stall; #282). With
     revision C's 30T drives the S2 stall is under the wheel's life rating itself, and the rule stays.
-12. Revision D, before the first U or I move after any wiring work: read each beam's pin (`M119` for pin 15, the
-    host's pin read for 57, 58 and 47 until the U firmware maps them). Each must read clear, then triggered with a
-    card in its beam. Then unplug LibraryA's cable at P-UL: CB1 and CB2 must read triggered (their emitters hang on
+12. Revision D, before the first U or I move after any wiring work: read each beam's pin (`M119` for pin 15; pins
+    57, 58 and 47 have no reader on main, since `PINS_DEBUGGING` is off and `M43` is not compiled, so the U and I
+    firmware issue adds one, an `M119` entry or an `M756`-style report, before any U move or beam-checked C pick).
+    Each must read clear, then triggered with a card in its beam. Then unplug LibraryA's cable at P-UL: CB1 and CB2 must read triggered (their emitters hang on
     it) and LibraryA reads clear (its receiver is unplugged). A beam that reads clear while blocked has a cut
     receiver lead or cable: repair it before the axis moves.
 13. Revision D: every home on a beam (`G28 U`, and I once its firmware homes on CB1) and every C stack reference
@@ -706,6 +710,10 @@ plate as steel). That is 0.27 kg static per tower.
     never clears, stop (a dark emitter, or LibraryA's cable unplugged). CB1 and CB2 must agree at every check of C's
     stack; if they disagree, stop the cycle. The beams are unmodulated infrared: run them inside the enclosure, out of
     direct sunlight.
+14. Revision D (storage lead): LibraryA and LibraryB are single beams, and a cut receiver lead reads clear. Every
+    stack seek on a library beam stops at the last trip position plus one pitch plus 1 mm, and a seek that reaches that
+    bound without a trip stops the cycle. `G28 U` runs only with the head parked outside both library columns' plan.
+    The U firmware issue limits U's homing distance to one column's stroke, not Marlin's 1.5 x travel.
 
 ## Mismatch report
 
