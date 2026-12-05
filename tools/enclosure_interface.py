@@ -737,8 +737,12 @@ OwedMeasurements = [
      "brackets and the X endstop, above the side 2040 (Gripper-B's camera bridge band, h 461.7..499.7)"),
     ("lid top plate", "LidModel", "the top plate's thickness (taken as 1/8 in) and the PC4-M10 push-in fitting's "
      "height on the #251 diffuser cup, from #302"),
-    ("lid cure-end stop", "LidOverSwingDeg", "whether the lid has a stop at the cure end (without one 32 deg past cure "
-     "is reserved); the open end has a light bump stop"),
+    ("C2 stops", "LidC2", "C2 stops at both ends, rigid at the chuck end (#236): the design sweep runs from cure to "
+     "park with no over-swing (the park end has about 10 of margin to the left skin)"),
+    ("left side members", "MemberBands.left/right", "no left side member between h 295 and 338: the C2 lid parks "
+     "through the frame's left face there; a member at that height fails C2"),
+    ("as-built lid", "LidOverSwingDeg", "until the C2 bracket is built, the as-built lid (pivot X 127, parking toward +X) "
+     "has its light bump stop at the open end and no known stop at the cure end (32 deg reserved)"),
     ("parts above the lid", "LidModel", "parts above the lid's top plate must stay under h 342 where the lid passes "
      "under the back center member (3.8 left over the plates)"),
     ("basin rim height", "BasinRimH", "the basin's rim above the table (276.2 taken from the module's 176.2 plus the "
@@ -842,10 +846,31 @@ LidBottomH = V("LidBottomH", ChuckTopOwner + LidAboveChuck, "DERIV", "ChuckTopOw
 LidSlabH = (LidBottomH, LidBottomH + LidModel["Thick"])                       # h 295.3 .. 338.1
 V("LidSlabH", "h %.1f..%.1f" % LidSlabH, "DERIV", "LidBottomH, plus LidModel Thick (LidStackT)",
   basis=("LidBottomH", "LidModel"))
-LidParkSide = V("LidParkSide", "+X" if LidStowed["X"] > LidPivot["X"] else "-X", "MEAS",
-                "owner, 2026-12-04 (via the storage lead): the lid parks toward +X, the storage side; it follows the "
-                "measured stowed centre against the pivot")
-LidLibraryIssue = "#365"    # the lid's swing against the library: an open design conflict (enclosure lead, 2026-12-04)
+LidAsBuiltParkSide = V("LidAsBuiltParkSide", "+X" if LidStowed["X"] > LidPivot["X"] else "-X", "MEAS",
+                       "owner, 2026-12-04 (via the storage lead): the lid as built parks toward +X, the storage side; it "
+                       "follows the measured stowed centre against the pivot")
+LidLibraryIssue = "#365"    # the as-built lid's swing against the library (enclosure lead, 2026-12-04)
+# The design lid, C2 (owner decision, 2026-12-04, #365): the as-built lid above (pivot X 127, parking toward +X over the
+# library) is what the machine has until the C2 hinge bracket is built (on the rear mid-height member, designed under
+# #302). C2 moves the vertical pivot to X 64.5, 38.3 in from the rear exterior face, keeps the lid and its 180.7 arm,
+# and swings it 65 to 67.5 deg toward -X from over the chuck to park at the rear left (67.5, the worse case, here). It
+# needs a stop at both ends, rigid at the chuck end (#236), so the design sweep runs from cure to park with no
+# over-swing. Its lid band is the as-built one, h 295.25..338.11.
+LidC2 = dict(X=64.5 + XZeroShift, Y=_RearY(38.3), Arm=LidPivot["Arm"], SwingDeg=67.5)
+LidC2["CureDeg"] = math.degrees(math.atan2(Head["ChuckX"] - LidC2["X"], LidC2["Y"] - Head["ChuckFrameY"]))
+LidC2["ParkDeg"] = LidC2["CureDeg"] - LidC2["SwingDeg"]
+LidC2["Park"] = (LidC2["X"] + LidC2["Arm"] * math.sin(math.radians(LidC2["ParkDeg"])),
+                 LidC2["Y"] - LidC2["Arm"] * math.cos(math.radians(LidC2["ParkDeg"])))
+V("LidC2", "pivot X %.1f, Y %.2f; arm %.1f; swing %.1f deg toward -X, cure %.1f deg, park %.1f deg, parked centre X "
+  "%.1f, Y %.1f" % (LidC2["X"], LidC2["Y"], LidC2["Arm"], LidC2["SwingDeg"], LidC2["CureDeg"], LidC2["ParkDeg"],
+                    LidC2["Park"][0], LidC2["Park"][1]), "INTERFACE",
+  "owner decision C2, 2026-12-04, #365: pivot X 64.5, 38.3 in from the rear exterior face; the measured arm; 65 to 67.5 "
+  "deg toward -X from over the chuck (the head interface's chuck here), 67.5 taken; stops at both ends, so no "
+  "over-swing; the parked centre about (-76.9, 327.2) and the parked lid's reach about X -197.6 by the storage lead's "
+  "figures", basis=("LidStowed", "Head.ChuckX", "Head.ChuckY", "InnerDepth"))
+LidParkSide = V("LidParkSide", "+X" if LidC2["ParkDeg"] > LidC2["CureDeg"] else "-X", "INTERFACE",
+                "the design lid's park side, derived from C2's park angle against its cure angle (owner decision C2, "
+                "2026-12-04, #365); the lid as built parks toward +X (LidAsBuiltParkSide)", basis=("LidC2",))
 # The spin coater module (owner, 2026-12-04): it lifts out whole for service, straight up, then out through a hand zone
 # or F-SYR. Its lift height is owed.
 SpinModule = V("SpinModule", dict(D=8.0 * IN, H=(6.0 + 15.0 / 16.0) * IN), "MEAS",
