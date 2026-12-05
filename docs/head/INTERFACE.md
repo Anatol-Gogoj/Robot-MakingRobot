@@ -388,14 +388,15 @@ No anchor point is set here. The existing chains' fixed and moving end positions
 | Z switch | 4 |
 | Gripper-B servos, 3 x 4.5 (the count is the Gripper-B designer's) | 13.5 |
 | Electrode probe, if #238 puts it on the head | 4 |
-| Laid flat | 28.5 |
+| Head camera light, a two-conductor cable to the LED driver in the control box (section 13, #346, #373) | 4 |
+| Laid flat | 32.5 |
 | Head camera USB 2.0 (section 13), to grommet UB | not chosen |
 | Thickness probe fiber (#235), continuous flex at a bend radius of 75 | not chosen |
 
 The camera USB and the probe fiber add their ODs to the laid-flat width once they are chosen. USB 2.0 allows 5 m in all; the route from the head through the X and Y chains to UB is about 4 m (estimate, not measured). Past 5 m it needs an active cable or a powered hub in the box (control box lead).
 
-- Inner width at least 1.15 x 28.5 = 32.8, plus a divider: about 40.
-- With 20 % spare: 1.15 x 1.2 x 28.5 = 39.3, plus a divider: about 48.
+- Inner width at least 1.15 x 32.5 = 37.4, plus a divider: about 45.
+- With 20 % spare: 1.15 x 1.2 x 32.5 = 44.9, plus a divider: about 53.
 
 **Y chain (frame to beam):** the X chain's cables, plus the X motor and X switch. The Y motors and the Y2 switch join it if they ride the beam; the owner says which.
 
@@ -493,7 +494,7 @@ The sensors lead chose a split camera, with the owner's OK of 2026-12-02. The he
 | Sensor board | Arducam B0262, the 12 MP IMX477 Mini HQ module: M12 mount, 22-pin CSI, 650 nm IR-cut filter. It replaces the B0452, which is discontinued (#295, 2026-12-03) | Board 24 x 25; 10 thick | Board from the listing; thickness ASSUMED until the mount drawing is in hand |
 | Lens | A 12 mm M12 lens. Field about 41 mm at 80 mm, about 0.010 mm per pixel, about 55 px per 0.564 mm module of the mask ID tag (#240) | 14 x 14, 20 to 25 from the board to the lens front | Not chosen. The generator uses 25 |
 | Bridge | Arducam B0278 CSI-to-USB UVC adapter, standing on edge directly above the sensor board, joined by a 22-pin ribbon of about 22 mm | 38 x 38 x 16 | Arducam lists the B0262 as compatible; a bench check on the first set is still needed |
-| Light | One off-axis amber LED, about 590 nm, beside the lens, angled in. Deep red is avoided because of the 650 nm IR-cut filter. No ring light: a 30 mm ring around the lens does not fit inside r 87.7 | 10 x 10 x 5 | Part and place ASSUMED |
+| Light | One off-axis amber LED, about 590 nm (direct-emission AlInGaP), on a 16 mm metal-core star beside the lens, tilted in. Deep red is avoided because of the 650 nm IR-cut filter. No ring light: a 30 mm ring around the lens does not fit inside r 87.7 | Star 16, on a 24 x 20 x 1.5 aluminum plate with a 12 x 16 flange; envelope 22.7 x 26.0 in plan, P + 29.3 to P + 51.5 | Place and holder from #346 (below); the LED part is not chosen |
 | Cable | USB 2.0 through the X and Y chains to the back grommet UB (ADR-0031) | | Section 10 |
 
 **Pose** (head-fixed):
@@ -503,7 +504,7 @@ The sensors lead chose a split camera, with the owner's OK of 2026-12-02. The he
 - The board stands 24 radially and 25 tangentially. Its outer corners reach sqrt((74.0 + 12)^2 + 12.5^2) = 86.9, 0.8 inside r 87.7.
 - The bridge's bottom is at F + 65 (P + 68.8). Its centre is at r 74.3, and its 38 x 38 face stands across the radius. As a 16 x 38 box squared to the radius its outer corners reach r 84.5; the head lead's fit gave r 87.2. Both are inside r 87.7.
 - Every part lies between 80 and 162 deg, the free sector at r 75 between the legs at 52 to 68 and 172 to 188 deg; 121 deg is its middle. The generator checks the azimuths; the clearance to the body inside that sector is the head lead's voxel figure (above).
-- **Light (#346, owner 2026-12-04).** One diffused amber LED beside the lens, about 13 deg to one side of the camera: CAD 108 or 135 deg, r 74, at lens height, tilted about 16 deg in (atan(18 / 80)). The holder design picks the side. Glare is handled by a fixed reading offset: on a flat glossy target the specular spot lands about 9 off the image centre on the LED's side, and the head stops so the tag sits about 10 off centre on the far side. Crossed polarizers or matte-laminated TZe are the fallbacks. The generator models the LED beside the lens (`LedR`, `LedTan`, ASSUMED).
+- **Light (#346, owner 2026-12-04).** One diffused amber LED 13 deg to one side of the camera, at CAD 108 deg (head lead's choice: the deepest part of the body's notch), r 74, 16.75 from the optical axis. Its star is tilted 12.0 deg in, so the diffuser points at the target under the optical axis, 80 below the optical centre. Glare is handled by a fixed reading offset: on a flat glossy target the specular spot lands 8.2 off the image centre on the light's side (machine dX -7.5, dY +3.4), and the head stops so the tag sits 10 off centre on the far side (machine dX +9.1, dY -4.1). Crossed polarizers or matte-laminated TZe are the fallbacks. The light's envelope here (`LedPlan`, `LedAboveP`) is the holder generator's light rounded outward; the holder generator checks that its light stays inside it.
 
 **What it sees.**
 - At Z0 the library tag is 84 mm from the optical centre, so the 80 mm image is taken about 4 mm below Z0.
@@ -512,7 +513,24 @@ The sensors lead chose a split camera, with the owner's OK of 2026-12-02. The he
 
 **Why not the one-board 38 mm camera.** A 38 mm square board keeps its corners inside r 87.7 only with its axis at r 66.6 or less: sqrt((66.6 + 19)^2 + 19^2) = 87.7. That axis is over the held mask's rim (r 66.5), so the held mask blocks its view at every pose.
 
-`tools/build_head_interface.py` (`WithCamera`, `CameraParts()`) builds the camera as four boxes. It writes them in the head frame to `16-03_Head_camera_v01_ref.step`, and at the T1 pick to the assembly STEP. It checks that every part stays inside r 87.7 and above P + 28.8, that the parts do not overlap each other, and that each part stays inside the free sector. These are hard checks although the lens height, the board thickness and the LED are UNMEAS: a part that leaves the zone with the assumed sizes fails, and the report says which sizes are assumed. It warns for each part outside the gate's checked envelope. The camera stays inside the zone rule, so the keep-out zone table does not change.
+`tools/build_head_interface.py` (`WithCamera`, `CameraParts()`) builds the camera as three boxes and the light as a prism (its plan outline `LedPlan`, extruded over `LedAboveP`). It writes them in the head frame to `16-03_Head_camera_v01_ref.step`, and at the T1 pick to the assembly STEP. It checks that every part stays inside r 87.7 and above P + 28.8, that the parts do not overlap each other, and that each part stays inside the free sector. The light's envelope reaches r 87.15 (the heat plate's flange), 0.55 inside r 87.7. These are hard checks although the lens height and the board thickness are UNMEAS: a part that leaves the zone with the assumed sizes fails, and the report says which sizes are assumed. It warns for each part outside the gate's checked envelope. The camera stays inside the zone rule, so the keep-out zone table does not change.
+
+### The camera holder and light
+
+`tools/build_camera_holder.py` (#346) generates the holder, the light, the cable path and their checks, and writes `CAD/16_head_interface/16-10_Camera_holder_v01` (FCStd, `_assembly.step`, `_checks.txt`, `_sketch.png`) and the parts `16-11` to `16-13`. It reads the camera pose and the sensor zone from this generator, loaded up to its `Main()`; it never retypes them.
+
+| Part | What | Status |
+| --- | --- | --- |
+| Holder, `16-11` | One ASA print. A spine with its inner face at r 61 along 121 deg rises 25 above the head top and bolts to our Z carriage adapter with two M4. A foot over the B0262 at P + 62.6 to P + 65.6 carries the board on four posts (M2 thread-forming, the Pi V2 hole pattern), with a window for the 22-pin FFC. Four bosses on the spine's outer face carry the B0278 on edge, its bottom at F + 65. A wing carries three cable tie bars, and an arm reaches down to the light | The adapter face is ASSUMED (owner measurement); the B0262 and B0278 hole patterns are ASSUMED |
+| Heat plate, `16-12` | 5052-H32, 24 x 20 x 1.5, with one 12 x 16 flange bent up on its outer edge, held by two M3 button heads into heat-set inserts in the arm's land block. Laser-cut flat (`.dxf`) and bent; anodize or paint it black | The flange's outer top corner reaches r 87.11, 0.59 inside the zone: the bend tolerance must hold it there. In the model it has 0.09 left before the holder generator's 0.5 zone margin fails, and about 0.02 before it leaves `LedPlan`: a design change that moves it out must also widen `LedPlan` |
+| Diffuser cap, `16-13` | Natural ASA, OD 9, 0.8 mm window, bonded to the star around the LED. Its lowest point is P + 29.35, above the zone floor at P + 28.8 | |
+| Cable | The star's pigtail, a 2-pin inline connector on the wing (P + 86 to P + 106), and the 4 mm two-conductor cable to the chains (section 10). The top tie bar is the strain relief at the cable exit. Only the star and the connector are at the head: the constant-current driver and the SSR are in the control box, switched from Pi GPIO BCM 12 (#373) | |
+
+**Heat.** The design point is 0.5 W continuous: #373 caps the driver there, and nothing turns the light off. Steady state at 30 C ambient, by natural convection and radiation from 1417 mm^2 of plate, flange and star, with no credit for conduction into the arm: a black plate runs at 58 C (junction 65 C), a bare one at 74 C (junction 81 C). Both stay at or below 80 C under the ASA arm, which the generator checks; ASA's heat deflection temperature is about 95 C.
+
+**Optics.** Over the +-20.5 field the irradiance is 63 % to 100 % of its peak, for a Lambertian source at the diffuser. The star clears the lens by 1.8. The light reaches the whole field, and the camera sees the whole field past the light.
+
+**Fit to the head.** The generator samples every surface every 0.8 and checks it against the published profile above and the head lead's sector profile (F + 25 to F + 75, 70 to 150 deg); the least clearance is 1.2, from the spine's inner face to the r 59.8 tier above F + 75. The head lead's voxel fit of the assembly STEP against the Gripper-B v33 model passed (2026-12-05): no head material within 10.2 of the holder or 12 of the other parts. Above the head top neither covers it, because the Z carriage and our adapter are not modelled. Above P + 67.2 the holder, the bridge and the connector stand outside the gate's checked envelope until #341.
 
 ### The thickness probe
 
@@ -522,5 +540,7 @@ The probe tip stands at P + 28.8 or higher, so its working distance is at least 
 
 - The B0262's mount drawing and lens height (the lens sets the board's height).
 - The B0278 with the B0262, on the bench.
-- The LED part, its side (108 or 135 deg) and the reading offset (#346, #240).
+- The LED part: its pad positions against the diffuser cap, junction to solder point, and the current for about 10 lm (#346, #373).
+- The Z carriage adapter's face and holes, and how far above the head top the holder may rise (#346).
+- On the bench: the plate temperature at 0.5 W, the glint and the reading offset with a glossy tag (#346, #240).
 - The bridge above P + 67.2 is outside the gate's zone table until #341.

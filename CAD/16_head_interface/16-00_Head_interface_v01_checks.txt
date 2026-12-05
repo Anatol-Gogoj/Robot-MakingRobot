@@ -120,7 +120,7 @@ Gripper-B at the prep tower picks, ring seated (head top 421.44, ring face 308.0
   ok    front middle member: widest tier at the front-most reach clears its plan by 5.99 (member y -20..0 in the stowage frame, UNMEAS)
   box lift-out (ADR-0015): an armed tower would reach 346.0 against the member's underside 335, so the towers come off the lid first (as build_mask_stowage.py reports)
 
-Head sensor zone and camera (issue 295; heights above the pad bottom P, designer-frame azimuths). Hard checks although LensH, BoardT and the LED are UNMEAS: a part that leaves the zone with the assumed sizes fails
+Head sensor zone and camera (issue 295; heights above the pad bottom P, designer-frame azimuths). Hard checks although LensH and BoardT are UNMEAS: a part that leaves the zone with the assumed sizes fails
   SensorR        87.70              DERIV  the checked body tier's radius (section 3)
   SensorAboveP   28.80              DERIV  F + 25, F the seated ring underside = P + 3.8; storage lead: the lowest storage pick has P = 302.14, so the zone stays above about h 330.9, and nothing in storage stands there inside r 89.7
   AxisR          74.00              DERIV  head lead's fit to the Gripper-B v33 assembly model: optical axis radius
@@ -137,17 +137,17 @@ Head sensor zone and camera (issue 295; heights above the pad bottom P, designer
   BridgeR        74.30              DERIV  Arducam B0278 CSI-to-USB bridge on edge above the sensor board: centre radius
   BridgeBottom   68.80              DERIV  bridge bottom above P (F + 65)
   BridgeSize     (16.0, 38.0, 38.0) LIST   B0278 38 x 38 x 16: 16 along the radius, 38 across it, 38 tall
-  LedSize        (10.0, 10.0, 5.0)  UNMEAS amber LED (about 590 nm) on its holder: ASSUMED
-  LedR           74.00              UNMEAS LED centre radius: beside the lens, ASSUMED
-  LedTan         -13.00             UNMEAS LED centre across the radius, toward the lower azimuth: 7 (lens half width) + 1 + 5
+  LedR           74.00              DERIV  amber light centre radius (owner 2026-12-04, #346); 13 deg from the axis, at CAD 108
+  LedPlan        ((60.3, -34.1), (80.2, -34.1), (83.0, -10.3), (83.0, -8.1), (60.3, -8.1)) CAD    the light's plan outline, (along, across) the radius: star, heat plate with its flange, diffuser cap and screw heads of tools/build_camera_holder.py, rounded outward (#346); that generator checks its light stays inside
+  LedAboveP      (29.3, 51.5)       CAD    the light's height range above P: diffuser cap bottom to flange top (#346)
   ok    CamLens   r 81.30 (margin 6.40 to r 87.7), P+32.0..P+57.0 (floor P+28.8)
   ok    CamLens   azimuth 115.0..127.0 inside the free sector 80..162
   ok    CamBoard  r 86.90 (margin 0.80 to r 87.7), P+57.0..P+67.0 (floor P+28.8)
   ok    CamBoard  azimuth 109.6..132.4 inside the free sector 80..162
   ok    CamBridge r 84.46 (margin 3.24 to r 87.7), P+68.8..P+106.8 (floor P+28.8)
   ok    CamBridge azimuth 105.0..137.0 inside the free sector 80..162
-  ok    CamLed    r 81.02 (margin 6.68 to r 87.7), P+32.0..P+37.0 (floor P+28.8)
-  ok    CamLed    azimuth 106.4..115.2 inside the free sector 80..162
+  ok    CamLed    r 87.15 (margin 0.55 to r 87.7), P+29.3..P+51.5 (floor P+28.8)
+  ok    CamLed    azimuth 91.5..115.4 inside the free sector 80..162
   ok    CamLens and CamBoard do not overlap (common volume 0.000)
   ok    CamLens and CamBridge do not overlap (common volume 0.000)
   ok    CamLens and CamLed do not overlap (common volume 0.000)

@@ -1,8 +1,8 @@
 Head camera holder and amber light (issue 346): checks
 Tags: MEAS measured or decided by the owner or a lead, LIST vendor listing, DERIV derived, ASSUMED not measured, INTERFACE chosen here. OWED: needs a measurement or a check this generator cannot make
-Head interface read from a copy of #371's tools/build_head_interface.py: camera at CAD 121.0 deg, r 74.0, lens front P+32.0 (F+28.2), board to lens front 25.0 (UNMEAS)
+Head interface read from tools/build_head_interface.py: camera at CAD 121.0 deg, r 74.0, lens front P+32.0 (F+28.2), board to lens front 25.0 (UNMEAS)
 
-  PASS  the head interface puts the camera at CAD 121 deg (#369, PR #371); on an older main set RMR_HEAD_INTERFACE to #371's copy
+  PASS  the head interface puts the camera at CAD 121 deg (#369, PR #371)
   PASS  the light is on the -v side (CAD 108 deg), the side the arm, wing, tie bars and connector are laid out for
 Inputs
   LedOffsetDeg  -13.00                 MEAS      owner 2026-12-04 (#346): the light 13 deg to one side of the camera; -13 puts it at CAD 108 deg, the deepest part of the body's notch, which the LED arm crosses beside the board (head lead's choice, 2026-12-04). The arm, wing, tie bars and connector are laid out for this side only
@@ -101,10 +101,16 @@ Sensor zone (r 87.7, above P+28.8; docs/head/INTERFACE.md section 13) and free s
   PASS  Bridge     r 84.46 (<= 87.20), lowest P+68.80 (floor P+29.30, F+25.50)
   PASS  Bridge     azimuth 105.0..137.0 inside the free sector 80..162 (below the head top)
   PASS  LedCable inside the zone radius up to its exit above the head top
+  PASS  HeatPlate  inside the head interface's light envelope CamLed (LedPlan, LedAboveP; volume outside 0.0000)
+  PASS  ScrewHeads inside the head interface's light envelope CamLed (LedPlan, LedAboveP; volume outside 0.0000)
+  PASS  Star       inside the head interface's light envelope CamLed (LedPlan, LedAboveP; volume outside 0.0000)
+  PASS  LedChip    inside the head interface's light envelope CamLed (LedPlan, LedAboveP; volume outside 0.0000)
+  PASS  Tape       inside the head interface's light envelope CamLed (LedPlan, LedAboveP; volume outside 0.0000)
+  PASS  Cap        inside the head interface's light envelope CamLed (LedPlan, LedAboveP; volume outside 0.0000)
 
 Head clearance against the published Gripper-B profile and the head lead's sector profile (sampled every 0.8 on the surfaces)
   PASS  Holder     least clearance to the published head profile 1.2 (>= 1.0) at u 61.0 v 0.0 F+107.0, against radius 59.8
-  OWED  Holder     269025 surface samples where the published profile gives no radius: above the head top (the Z carriage and our adapter); head lead's voxel fit of the assembly STEP
+  OWED  Holder     269025 surface samples where the published profile gives no radius: above the head top (the Z carriage and our adapter) (see Owed below)
   PASS  HeatPlate  least clearance to the published head profile 23.5 (>= 1.0) at u 63.0 v -8.1 F+33.7, against radius 40.0
   PASS  ScrewHeads least clearance to the published head profile 27.5 (>= 1.0) at u 62.2 v -26.2 F+28.2, against radius 40.0
   PASS  Star       least clearance to the published head profile 26.0 (>= 1.0) at u 64.3 v -14.9 F+30.4, against radius 40.0
@@ -112,7 +118,7 @@ Head clearance against the published Gripper-B profile and the head lead's secto
   PASS  Pigtail    least clearance to the published head profile 12.4 (>= 0.5) at u 67.7 v -25.1 F+75.1, against radius 59.8
   PASS  Connector  least clearance to the published head profile 9.6 (>= 1.0) at u 66.0 v -21.5 F+102.2, against radius 59.8
   PASS  LedCable   least clearance to the published head profile 12.2 (>= 0.5) at u 67.6 v -24.8 F+112.9, against radius 59.8
-  OWED  LedCable   381768 surface samples where the published profile gives no radius: above the head top (the Z carriage and our adapter); head lead's voxel fit of the assembly STEP
+  OWED  LedCable   381768 surface samples where the published profile gives no radius: above the head top (the Z carriage and our adapter) (see Owed below)
   WARN  outside the gate's checked envelope (#341 grows it over the sensor zone; the zone table does not change here): Holder (r 86.4), Holder above the head top (mast tier r 50), Bridge (r 84.5), Connector (r 79.7)
 
 Parts apart (least distance; 0 where they touch by design)
@@ -210,7 +216,7 @@ Owed
   OWED  B0262 drawing: hole pattern and its place relative to the lens, lens holder footprint, back parts height (4.0 here), board to lens front (25 here, UNMEAS in the head interface)
   OWED  B0278: hole pattern (32 square here) and which face carries its parts and USB socket
   OWED  the LED part: 16 mm star's pad positions (the cap must clear them), junction to solder point resistance, the current for about 10 lm (#373 caps it at 0.5 W)
-  OWED  the head lead's voxel fit of 16-10_Camera_holder_v01_assembly.step (head frame) against the Gripper-B v33 model, where the published profile gives no radius (above); done 2026-12-04 on the first version (head lead: no head material inside 10 of the holder or 12 of the other parts), to repeat on this one
+  OWED  the fit above the head top, where neither the published profile nor the head lead's voxel model reaches (the Z carriage and our adapter are not modelled). Below it the head lead's voxel fit of 16-10_Camera_holder_v01_assembly.step against the Gripper-B v33 model passed on this geometry (2026-12-05: no head material inside 10.2 of the holder or 12 of the other parts); repeat it after any geometry change
   OWED  bench: glint, uniformity and the reading offset with a real tag (#240); the shadow at the library pile
 
 0 FAIL, 1 WARN

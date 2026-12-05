@@ -11,10 +11,9 @@
 #   the control box (Pi GPIO BCM 12); a two-conductor cable of about 4 mm runs through the Y and X chains.
 #
 # Run with FreeCAD's console:  freecadcmd tools/build_camera_holder.py
-# The camera pose is read from tools/build_head_interface.py (loaded up to its Main(), never retyped). Until #371
-# (camera to CAD 121 deg) is on main, point RMR_HEAD_INTERFACE at that branch's copy of the file:
-#   git show origin/claude/369-head-camera-121deg:tools/build_head_interface.py > <tmp>/bhi.py
-#   RMR_HEAD_INTERFACE=<tmp>/bhi.py freecadcmd tools/build_camera_holder.py
+# The camera pose is read from tools/build_head_interface.py (loaded up to its Main(), never retyped); set
+# RMR_HEAD_INTERFACE to run against another copy of that file. The head interface's light envelope (LedPlan,
+# LedAboveP) is this generator's light rounded outward: a check here keeps the light inside it.
 #
 # Writes CAD/16_head_interface/ (stem 16-10_Camera_holder_v01): the FCStd, _assembly.step (holder, light, camera
 # boards, cables and the Gripper-B envelope as reference, head frame), _checks.txt, _sketch.png, one STEP per part in
@@ -561,8 +560,8 @@ def ProfileCheck(rep, name, shape, gap):
         if az:
             g[1].append(float(az.split()[0]))
     for key, (n, azs, _) in sorted(groups.items()):
-        rep.Owed("%-10s %d surface samples where the published profile gives no radius: %s%s; head lead's voxel "
-                 "fit of the assembly STEP" % (name, n, key, " at %.0f..%.0f deg" % (min(azs), max(azs)) if azs else ""))
+        rep.Owed("%-10s %d surface samples where the published profile gives no radius: %s%s (see Owed "
+                 "below)" % (name, n, key, " at %.0f..%.0f deg" % (min(azs), max(azs)) if azs else ""))
     return worst, unknown
 
 
@@ -815,12 +814,11 @@ def Main():
     rep("Tags: MEAS measured or decided by the owner or a lead, LIST vendor listing, DERIV derived, ASSUMED not "
         "measured, INTERFACE chosen here. OWED: needs a measurement or a check this generator cannot make")
     rep("Head interface read from %s: camera at CAD %.1f deg, r %.1f, lens front P%+.1f (F%+.1f), board to lens "
-        "front %.1f (%s)" % (os.path.relpath(HeadSource, Root) if HeadSource.startswith(Root) else
-                             "a copy of #371's tools/build_head_interface.py", A, C("AxisR"), C("LensFront"),
+        "front %.1f (%s)" % (os.path.relpath(HeadSource, Root).replace(os.sep, "/") if HeadSource.startswith(Root) else
+                             HeadSource, A, C("AxisR"), C("LensFront"),
                              C("LensFront") - FOff, C("LensH"), Cam["LensH"][1]))
     rep("")
-    if not rep.Check(abs(A - 121.0) < 1e-6, "the head interface puts the camera at CAD 121 deg (#369, PR #371); on "
-                     "an older main set RMR_HEAD_INTERFACE to #371's copy") or \
+    if not rep.Check(abs(A - 121.0) < 1e-6, "the head interface puts the camera at CAD 121 deg (#369, PR #371)") or \
             not rep.Check(H["LedOffsetDeg"] < 0, "the light is on the -v side (CAD %.0f deg), the side the arm, wing, tie "
                           "bars and connector are laid out for" % (A + H["LedOffsetDeg"])):
         print("\n".join(rep.Lines))
@@ -863,6 +861,11 @@ def Main():
         ZoneChecks(rep, name, head[name])
     rep.Check(max(math.hypot(p[0], p[1]) for p in SurfacePoints(head["LedCable"], 2.0)) <= C("SensorR")
               - H["ZoneMargin"], "LedCable inside the zone radius up to its exit above the head top")
+    camLed = dict(Hd["CameraParts"](A))["CamLed"]
+    for name in ("HeatPlate", "ScrewHeads", "Star", "LedChip", "Tape", "Cap"):
+        out = head[name].cut(camLed).Volume
+        rep.Check(out < 1e-3, "%-10s inside the head interface's light envelope CamLed (LedPlan, LedAboveP; volume "
+                              "outside %.4f)" % (name, out))
     rep("")
 
     rep("Head clearance against the published Gripper-B profile and the head lead's sector profile (sampled every "
@@ -1038,9 +1041,11 @@ def Main():
               "B0278: hole pattern (32 square here) and which face carries its parts and USB socket",
               "the LED part: 16 mm star's pad positions (the cap must clear them), junction to solder point "
               "resistance, the current for about 10 lm (#373 caps it at %.1f W)" % H["DesignPower"],
-              "the head lead's voxel fit of %s_assembly.step (head frame) against the Gripper-B v33 model, where "
-              "the published profile gives no radius (above); done 2026-12-04 on the first version (head lead: no "
-              "head material inside 10 of the holder or 12 of the other parts), to repeat on this one" % Stem,
+              "the fit above the head top, where neither the published profile nor the head lead's voxel model "
+              "reaches (the Z carriage and our adapter are not modelled). Below it the head lead's voxel fit of "
+              "%s_assembly.step against the Gripper-B v33 model passed on this geometry (2026-12-05: no head "
+              "material inside 10.2 of the holder or 12 of the other parts); repeat it after any geometry change"
+              % Stem,
               "bench: glint, uniformity and the reading offset with a real tag (#240); the shadow at the library "
               "pile"):
         rep.Owed(t)
