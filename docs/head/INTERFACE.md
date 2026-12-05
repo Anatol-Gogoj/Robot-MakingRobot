@@ -296,7 +296,7 @@ Both UIs match `/Move refused: keep-out/` in `homedTrackRx()` (`keepoutRefusedRx
 
 **What the gate does not cover:**
 - **`G2`/`G3`: closed.** `ARC_SUPPORT` is off (owner, 2026-12-02, #285): no sender exists (a grep of both UIs, `pi-panel/`, every `.gcode` file and the tests finds no G2 or G3), and an arc would bypass a gate in `G0_G1.cpp`. G2 and G3 now answer `echo:Unknown command`, and that line is no `Error:`: neither UI's Program Runner or sequencer, nor the bridge's status tower, halts on it, so a program with an arc would skip it and carry on. `keepout.cpp` refuses to build with `ARC_SUPPORT` on. `BEZIER_CURVE_SUPPORT` (G5) was already off.
-- **`G28` travel.** The homing moves are not gated. The bare `G28` order is decided (owner, 2026-11-28, #284): today's order with C dropped, lid, Z, Y, B, gripper, X, A; C homes only on a `G28` that names it. The proposed B, Z, Y, X, A was not adopted. The risk stays: Y travels with B wherever it was, so a lowered syringe block can be in the head's path, and raising Z first can drive a head that sits under the block up into it.
+- **`G28` travel.** The homing moves are not gated. The bare `G28` order is decided (owner, 2026-11-28, #284): today's order with C dropped, lid, Z, Y, B, gripper, X, A; C homes only on a `G28` that names it. Since #364 (owner, 2026-12-04) Z homes before the lid opens: Z, lid, Y, B, gripper, X, A. The proposed B, Z, Y, X, A was not adopted. The risk stays: Y travels with B wherever it was, so a lowered syringe block can be in the head's path, and raising Z first can drive a head that sits under the block up into it.
 - **Servo moves** (`M280`: gripper P0, lid P1, tip cap P2). The lid's sweep is not an obstacle yet (section 6).
 - **The spin coater** (`M750` to `M752` rotate the chuck).
 - **The stacks** (section 6), and anything not in the zone table.
@@ -312,7 +312,7 @@ Both UIs match `/Move refused: keep-out/` in `homedTrackRx()` (`keepoutRefusedRx
 
 ## 9. C homing rule
 
-- A bare `G28` no longer homes C (owner decision, #284). Its order is decided: lid, Z, Y, B, gripper, X, A (section 8).
+- A bare `G28` no longer homes C (owner decision, #284). Its order is decided: Z, lid, Y, B, gripper, X, A since #364 (section 8).
 - C homes only when the command names it: `G28 C`, during a syringe swap. A `G28` that names all six axes also homes it.
 - **Homed flags:**
   - The firmware already keeps a homed and trusted flag per axis.
@@ -323,7 +323,7 @@ Both UIs match `/Move refused: keep-out/` in `homedTrackRx()` (`keepoutRefusedRx
     - `unknown`: page load, a bridge connect, an `M112` (the kill line may never arrive), the physical E-stop event.
     - `M18`/`M84`, `M999`, a bridge reconnect, a page reload and the re-home refusal never set `no`: none of them unhomes K in the firmware.
   - The Syringe block needs the full home, and refuses dispense, purge and prime only while C is `no`. `unknown` lets the firmware decide: a wrong `homed` costs a refused move, which faults the run, while a wrong `no` would force a `G28 C`, which retracts the plunger mid-device.
-  - The firmware homed-state report that would replace this inference is #290.
+  - Since #290 the firmware's `M756` homed-state report sets both flags wherever the UIs ask; the inference stays as the instant update and as the fallback for older firmware (claude.md gotcha 28).
 - **Motor-power lock:**
   - Marlin's soft endstops constrain only homed axes (`motion.cpp` `apply_motion_limits()`), so an unhomed C would travel unconstrained.
   - So a G0 or G1 with a C word, while C has not been homed (`axis_was_homed()`), is refused with `Move refused: C not homed (G28 C)`. That covers boot and every motor-power loss.
@@ -437,7 +437,7 @@ The camera USB and the probe fiber add their ODs to the laid-flat width once the
   - the not-homed rule, and a move of only A or C, which skips the gate.
 - Today's Gripper-A poses are listed against the Gripper-A zones (section 6). Three are inside, as warnings.
 - Every storage pose of #275, its vertical approach and every straight transit on the 360.0 plane pass the gate, with the ring seated and raised (86 cases). The pad clears the 350.0 storage ceiling at the transit plane in both ring states. The floor zone at T1 lets a descent reach 1 below the work face and refuses 3 below.
-- The head camera (section 13): each part inside r 87.7 and above P + 28.8, inside the free sector 318 to 358 deg, and apart from the others. A warning names each part outside the gate's checked envelope: today the bridge (#341).
+- The head camera (section 13): each part inside r 87.7 and above P + 28.8, inside the free sector 80 to 162 deg, and apart from the others. A warning names each part outside the gate's checked envelope: today the bridge (#341).
 - None of the new refusal lines contains an existing UI token.
 - It writes the keep-out table where the firmware and the UIs read it (section 7) and reports the counts: on this commit 33 Gripper-A zones, 72 Gripper-B zones, 84 test vectors and 25 inputs not measured.
 
@@ -480,7 +480,7 @@ The head lead's re-measurement of the Gripper-B v33 assembly model (2026-12-02):
 | Above F + 63.4 | r 59.6 or less up to F + 70; r 59.8 or less above |
 
 - **The body's top is F + 63.4** (P + 67.2), as in section 3 and the checked body tier (head lead's 0.5 mm voxel grid of the v33 model, 2026-12-03): F + 62.5 to 63.4 reaches r 86.6, and F + 63.4 to F + 70 reaches at most r 59.6. An earlier F + 65 was a 2.5 mm band edge.
-- **Body clearance to the camera board.** From the same grid: in a strip 12.5 either side of the 338 deg direction, over F + 50 to F + 65, the farthest head material is 59.7 out along 338 deg. The board's inner face is at r 62, so the gap is 2.3 between voxel centres, at least about 1.9 to the true surface. The generator does not hold the body model, so this is the head lead's figure, not a generator check. It stays open until a fit check on the printed head.
+- **Body clearance to the camera** (#369). From the same grid: in a strip 12.5 either side of the 121 deg direction, over F + 50 to F + 65, the farthest head material is 43.9 out along 121 deg. The board's inner face is at r 62, so the gap is 18 between voxel centres. In a strip 19 either side, the bridge's band clears by 18 or more. At the earlier 338 deg the board's gap was 2.3. The generator does not hold the body model, so these are the head lead's figures, not generator checks.
 
 **Frame mapping (owner, 2026-12-03, #295).** The designer's +x is machine -X, and the designer's +y is machine +Y. The owner also measured that Y_MIN is at the rear and X_MIN at the left, seen from the front where the operator stands. So machine +Y runs toward the front, and the label ear (machine -Y) is at 270 deg in the designer's frame. A point at radius a and designer azimuth t sits at machine X offset -a cos t and Y offset a sin t from the head axis.
 
@@ -497,11 +497,13 @@ The sensors lead chose a split camera, with the owner's OK of 2026-12-02. The he
 | Cable | USB 2.0 through the X and Y chains to the back grommet UB (ADR-0031) | | Section 10 |
 
 **Pose** (head-fixed):
-- The optical axis is vertical, looking down, at r 74.0 and designer azimuth 338 deg. That is machine X -68.6 and Y -27.7 from the head axis, toward the back on the head's -X side, 68 deg from the label ear.
+- The optical axis is vertical, looking down, at r 74.0 and designer azimuth 121 deg. That is machine X +38.1 and Y +63.4 from the head axis (X = -74.0 cos 121, Y = 74.0 sin 121), toward the front on the head's +X side, 149 deg from the label ear.
+- It was at 338 deg until #369 (owner, 2026-12-04). There the bridge pointed within 4.6 deg of the line from the chuck centre to the UV lid at its C2 park (#365) and hit the lid while the head stamped, and it was the part that reached farthest toward the left frame (about 83.4 toward -X at X0, past the 81.6 inner face). At 121 deg the bridge clears the parked lid at every site of a 210 mm substrate, by 124 over the chuck centre; the head body alone then limits stamping to about 59 % of the substrate (#365).
 - The lens front is at P + 32.0 (F + 28.2), and the optical centre at P + 35.
 - The board stands 24 radially and 25 tangentially. Its outer corners reach sqrt((74.0 + 12)^2 + 12.5^2) = 86.9, 0.8 inside r 87.7.
 - The bridge's bottom is at F + 65 (P + 68.8). Its centre is at r 74.3, and its 38 x 38 face stands across the radius. As a 16 x 38 box squared to the radius its outer corners reach r 84.5; the head lead's fit gave r 87.2. Both are inside r 87.7.
-- Every part lies between 318 and 358 deg, the free sector at r 75 that is farthest from the label ear. The generator checks the azimuths; the clearance to the body inside that sector is the head lead's voxel figure (above).
+- Every part lies between 80 and 162 deg, the free sector at r 75 between the legs at 52 to 68 and 172 to 188 deg; 121 deg is its middle. The generator checks the azimuths; the clearance to the body inside that sector is the head lead's voxel figure (above).
+- **Light (#346, owner 2026-12-04).** One diffused amber LED beside the lens, about 13 deg to one side of the camera: CAD 108 or 135 deg, r 74, at lens height, tilted about 16 deg in (atan(18 / 80)). The holder design picks the side. Glare is handled by a fixed reading offset: on a flat glossy target the specular spot lands about 9 off the image centre on the LED's side, and the head stops so the tag sits about 10 off centre on the far side. Crossed polarizers or matte-laminated TZe are the fallbacks. The generator models the LED beside the lens (`LedR`, `LedTan`, ASSUMED).
 
 **What it sees.**
 - At Z0 the library tag is 84 mm from the optical centre, so the 80 mm image is taken about 4 mm below Z0.
@@ -520,6 +522,5 @@ The probe tip stands at P + 28.8 or higher, so its working distance is at least 
 
 - The B0262's mount drawing and lens height (the lens sets the board's height).
 - The B0278 with the B0262, on the bench.
-- The LED part and its place.
+- The LED part, its side (108 or 135 deg) and the reading offset (#346, #240).
 - The bridge above P + 67.2 is outside the gate's zone table until #341.
-- The body clearance to the camera board (about 1.9, the head lead's voxel fit): a fit check on the printed head.

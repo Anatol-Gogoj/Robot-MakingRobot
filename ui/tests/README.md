@@ -49,8 +49,8 @@ to feed a line in. That is all of it: no browser, no headless Chrome, no mock fr
 
 ## Expected result on `main`
 
-**`node ui/tests/run.mjs` reports 30 passed, 0 failed, 0 skipped** (measured 2026-12-02 with the
-#285 keep-out check added; 29 on 2026-11-28 with the #286 lid-gate and frame-marker check added; 28 earlier that day with the #284 C-homing check added; 27 on 2026-11-11 with the #218 panel-button check added; it was 22 on 2026-10-20, after #48, #173, #182 and #183). Any
+**`node ui/tests/run.mjs` reports 31 passed, 0 failed, 0 skipped** (measured 2026-12-04 with the
+#290 homed-state report check added; 30 on 2026-12-02 with the #285 keep-out check added; 29 on 2026-11-28 with the #286 lid-gate and frame-marker check added; 28 earlier that day with the #284 C-homing check added; 27 on 2026-11-11 with the #218 panel-button check added; it was 22 on 2026-10-20, after #48, #173, #182 and #183). Any
 failure, or a change in that count, is a regression.
 
 Until #48 was fixed, `ok attribution: Controller`, `ok attribution: Touch` and
