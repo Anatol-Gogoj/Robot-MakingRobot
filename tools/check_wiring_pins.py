@@ -105,7 +105,7 @@ def Main():
     # Axes drawn but not in the firmware yet (issue #264: U, the mask library elevator): each pin must be
     # free of every other drawn pin, and the firmware must either leave the axis's pins undefined or
     # define them as drawn. A pin the stock RAMPS file gives only to an LCD or SD card (none fitted) is
-    # not caught here; PIN_MAP.md's known-free list is the source for those.
+    # not caught here; docs/wiring/PIN_MAP.md's known-free list is the source for those.
     # A define may name another macro (#define U_STEP_PIN AUX4_07): resolve it through the numeric
     # defines of both pin files; one that does not resolve is a FAIL, never a silent PEND.
     rawRe = re.compile(r"^\s*#define\s+(\w+)\s+(\w+)\b")

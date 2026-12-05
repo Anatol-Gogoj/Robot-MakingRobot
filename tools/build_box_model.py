@@ -15,7 +15,7 @@ Y. X then runs left to right and Y front to back, and FreeCAD's Front view shows
 Run it inside FreeCAD 1.x, from the Python console or a macro:
     import runpy; runpy.run_path(r"<repo>/tools/build_box_model.py", run_name="__main__")
 It builds the document, refuses to save it if two solids overlap (Overlaps()), and writes
-CAD/Control Box/ControlBoxBlocks.FCStd and ControlBoxBlocks.step. Run headless (freecadcmd, with
+CAD/13_control_box/13-00_Control_box_blocks_v01.FCStd and .step. Run headless (freecadcmd, with
 stdin closed) it builds and checks the same solids, but its files carry no fills and its STEP has no
 module tree, so commit only what a GUI run wrote.
 """
@@ -34,8 +34,9 @@ import draw_wiring as W  # noqa: E402
 
 importlib.reload(W)        # take the generator as it is on disk now, not as an earlier run left it
 
-OutDir = os.path.join(os.path.dirname(Here), "CAD", "Control Box")
-DocName = "ControlBoxBlocks"
+OutDir = os.path.join(os.path.dirname(Here), "CAD", "13_control_box")
+DocName = "ControlBoxBlocks"           # FreeCAD document name
+Stem = "13-00_Control_box_blocks_v01"   # file name, docs/layout/CAD_NAMING.md group 13
 V = App.Vector
 
 BracketW = W.BracketW              # cast corner bracket across, from the generator (the kit's listing)
@@ -573,8 +574,8 @@ def Clearances():
 
 def Save(root, solids):
     os.makedirs(OutDir, exist_ok=True)
-    fcstd = os.path.join(OutDir, DocName + ".FCStd")
-    step = os.path.join(OutDir, DocName + ".step")
+    fcstd = os.path.join(OutDir, Stem + ".FCStd")
+    step = os.path.join(OutDir, Stem + ".step")
     Doc.saveAs(fcstd)
     if App.GuiUp:
         import ImportGui

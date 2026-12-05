@@ -50,6 +50,7 @@ const checks = [
   { issue: '#284', name: 'C homes only on G28 C: both pages', script: 'c-homing.test.mjs',        args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#286', name: 'lid gate refusal and frame marker: both pages', script: 'spin-lid-gate-frame.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#285', name: 'keep-out table and mirror: both pages', script: 'keepout.test.mjs',             args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#290', name: 'firmware homed-state report: both pages', script: 'home-report.test.mjs',     args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
 ];
 
 const verbose = process.argv.includes('-v');

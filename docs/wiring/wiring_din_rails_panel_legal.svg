@@ -114,7 +114,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <circle cx="281.43" cy="72.71" r="8" fill="#228833" stroke="#000" stroke-width="0.25" fill-opacity=".4" stroke-dasharray="1 .7"/>
 <rect class="bx" x="256" y="186" width="92" height="21.5"/>
 <text x="8" y="11.2" font-size="4.2" font-weight="bold">RMR control panel: operator panel</text>
-<text x="8" y="15.4" font-size="2.1">Sheet 2D: the operator panel from the front at 1:1.75 (plate, window and display as modelled in CAD/Operator Panel; the controls' sizes assumed), and what each control wires to. The dashed outline is the panel as it may grow.</text>
+<text x="8" y="15.4" font-size="2.1">Sheet 2D: the operator panel from the front at 1:1.75 (plate, window and display as modelled in CAD/13_control_box; the controls' sizes assumed), and what each control wires to. The dashed outline is the panel as it may grow.</text>
 <text x="81.23" y="58.23" font-size="1.7" style="fill:#FFFFFF" text-anchor="middle" font-weight="bold">RMR Touch</text>
 <text x="178.2" y="58.06" font-size="1.3" style="fill:#FFFFFF" text-anchor="middle" font-weight="bold">Connected</text>
 <text x="139.91" y="58.23" font-size="1.2" style="fill:#BBCCEE" text-anchor="middle">X 385.00  Y 120.00  Z 10.00</text>
@@ -169,7 +169,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="168" y="178.35" font-size="1.3">S2's base clamps with two angled screws whose round tips bear on the</text>
 <text x="168" y="180.5" font-size="1.3">plate's back: keep the back flat and bare round its hole.</text>
 <text x="168" y="182.65" font-size="1.3">Screen: VESA 75 x 75 on its back, from the scan of 2026-11-11.</text>
-<text x="168" y="184.8" font-size="1.3">Model (issue #219): CAD/Operator Panel, plate 408 x 228 x 3.17,</text>
+<text x="168" y="184.8" font-size="1.3">Model (issue #219): CAD/13_control_box, plate 408 x 228 x 3.17,</text>
 <text x="168" y="186.95" font-size="1.3">window 222.7 x 141.7 onto a 244.7 x 159.7 display; a 2020 ring</text>
 <text x="168" y="189.1" font-size="1.3">behind it, and two spines for a monitor arm (VESA 100).</text>
 <text x="14" y="164" font-size="2.1" font-weight="bold">Behind the panel</text>

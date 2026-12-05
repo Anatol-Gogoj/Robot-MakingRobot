@@ -4,7 +4,7 @@ This project used **Claude** (Anthropic) as its main AI development tool, and Gi
 
 ## What Claude Was Used For
 
-- **Documentation**: README.md, claude.md (project reference), PIN_MAP.md (wiring reference), RUN_SHEET.md, ui/RUN_LOG_PLAN.md, DISPENSE_150ML.md and the decision records under `docs/adr/` were drafted and/or edited with Claude's assistance.
+- **Documentation**: README.md, claude.md (project reference), docs/wiring/PIN_MAP.md (wiring reference), RUN_SHEET.md, ui/RUN_LOG_PLAN.md, DISPENSE_150ML.md and the decision records under `docs/adr/` were drafted and/or edited with Claude's assistance.
 - **Firmware configuration**: Configuration.h and Configuration_adv.h values (steps/mm, feedrates, acceleration, travel limits) were reviewed and updated in collaboration with Claude. Claude translated known hardware parameters into Marlin configuration values. It did not choose the hardware.
 - **Custom pin mapping**: pins_RAMPS_14_RMR.h conflict resolution and pin assignments were developed with Claude's assistance.
 - **Firmware features and patches**: the conversion of the syringe from the E0 extruder to the homeable K (`C`) axis, the UV lid interlock and motor-power sense features, the M280 timed servo ramp, and the August spincoater fixes (e-stop disarm, bounded waits, strict ODrive reply parsing, datum preservation) were written with Claude.
