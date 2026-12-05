@@ -85,7 +85,7 @@ The storage strip starts at machine X 350 (`StripLeftMachineX`, the owner's beli
 | Face | Inner face | Mounting |
 | --- | --- | --- |
 | Front | Y -23 | on the front members' outer face |
-| Rear | Y 539.59 (was 513.79) | on 60.8 mm spacers off the back members' outer face (478.79): `RearSpacer` = max(35 for the chase behind the box, `LidBehindRear` 50.8 + `HeadSkinClear` 10), since the spin coater lid at its open bump stop sweeps about 50.8 behind that face (enclosure lead, 2026-12-04) |
+| Rear | Y 539.59 (was 513.79) | on 60.8 mm spacers off the back members' outer face (478.79): `RearSpacer` = max(35 for the chase behind the box, `LidBehindRear` 50.8 + `HeadSkinClear` 10), since the spin coater lid as built sweeps about 50.8 behind that face at its open bump stop (enclosure lead, 2026-12-04); it stays so because the skin may be cut before the C2 bracket is built, and returns to 35 once it is (#365), a one-line change |
 | Left | X -207.8 (was -15.2) | in the side plane: on the outboard corner posts and on 106.2 spacers off the left lower member's outer face (-101.6), h 0..20 only (`SideSpacerBand`): at the top members' height the Y steppers sweep through |
 | Right | X 999.96 (was 1012.8) | in the side plane: on the outboard corner posts and on 106.2 spacers off the right lower member's outer face (893.76), h 0..20 only |
 

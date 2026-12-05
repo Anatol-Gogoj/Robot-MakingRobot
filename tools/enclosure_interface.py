@@ -359,7 +359,9 @@ LidBehindRear = V("LidBehindRear", 2.0 * IN, "MEAS", "owner, 2026-12-04 (via the
 RearSpacer = V("RearSpacer", max(math.ceil(Box["BackFace"] + ChaseClear - Frame["OuterY"][1]), LidBehindRear + HeadSkinClear),
                "DERIV", "max(box back face 463.35 + chase 50 - back members' outer face 478.79 = 34.56 rounded up to 35, "
                "LidBehindRear 50.8 + HeadSkinClear 10 = 60.8) = 60.8: the rear skin's spacers (standoffs from the back "
-               "members' outer faces); the lid at its open stop sets it (enclosure lead, 2026-12-04; it was 35)",
+               "members' outer faces); the lid at its open stop sets it (enclosure lead, 2026-12-04; it was 35). Driven "
+               "by the as-built lid; returns to 35 once the C2 bracket is built (#365), a one-line change (drop the "
+               "LidBehindRear term)",
                basis=(("LidBehindRear", "HeadSkinClear")
                       if LidBehindRear + HeadSkinClear >= math.ceil(Box["BackFace"] + ChaseClear - Frame["OuterY"][1])
                       else ("ChaseClear", "InnerDepth", "BoxY0")))
