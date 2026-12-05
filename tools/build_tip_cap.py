@@ -8,8 +8,8 @@
 #
 # Run with FreeCAD's console:  freecadcmd tools/build_tip_cap.py
 # Writes CAD/10_dispense/10-10_Tip_cap_v03.FCStd, one STEP per printed part (print orientation, 10-11 to 10-17),
-# _checks.txt and _sketch.png, and the whole assembly with its hardware, bracket and the machine's
-# reference parts: _assembly.step (closed) and _assembly_open.step (open, with the bowl at the dispense
+# _checks.txt, _sketch.png, the order list _bom.csv (issue 378), and the whole assembly with its
+# hardware, bracket and the machine's reference parts: _assembly.step (closed) and _assembly_open.step (open, with the bowl at the dispense
 # pose). Run it in the FreeCAD GUI for the colours and the group tree in the STEP files (a headless run
 # writes them flat and grey); for example: freecad.exe with a macro that runs this file.
 #
@@ -1613,6 +1613,121 @@ def PrintPose(name, shp):
     return s
 
 
+# ---------------------------------------------------------------- bill of materials
+
+# The order list (issue 378). Every size and count comes from P and the check report's hardware section above, so the
+# list cannot drift from the model. Columns: what the section is, the part, how many to have on the bench (spares
+# included), its size, where it comes from, a part number where one is known, its status and what to do about it now.
+#   status: ON HAND (the owner has it: the 1.5 to 6 mm dowel pin kit, the Pianrui K-P-051-300 spring kit, 2020 stock),
+#           CHOSEN (the part is chosen; order it), ASSUMED (a choice or a stock item nobody has confirmed),
+#           OPEN (not decided; the note says what decides it)
+#   order:  NOW, STOCK FIRST (take it from the lab's or the control box build's stock, order only what is missing),
+#           ON HAND, PRINT, LATER
+BomColumns = ("section", "part", "qty", "size", "vendor", "part number", "status", "order", "notes")
+BomSpares = dict(StopperPacks=1, Servos=1)   # one spare stopper pack and one spare servo: the stopper is a wear part,
+                                             # and a micro servo with stripped gears stops every run
+
+
+def BomRows():
+    postL = P["RailBottomZ"] - P["PostBottomZ"]
+    gaps = (1, 2, 3)                                   # the washer stacks the check report allows (1 to 3 in the gap)
+    washers = 2 * max(g + HeadWashers(g) for g in gaps)
+    nomWashers = 2 * (P["GapWashers"] + HeadWashers())
+    seatMax = 3                                        # the check report's seat washer table runs 0 to 3 washers
+    rows = [
+        ("HARDWARE", "Stopper pack, size 00 solid silicone", 1 + BomSpares["StopperPacks"],
+         "%.0f / %.0f x %.0f mm (big end / small end x length)" % (P["StopBigD"], P["StopSmallD"], P["StopL"]),
+         "Amazon", "B074RHKP62", "CHOSEN", "NOW",
+         "qty counts packs: one to use and %d spare; PUL FACTORY size 00 listing; Amazon refuses agents, so search 'size 00 solid "
+         "silicone stopper'. Pack count not read. Measure the delivered sizes and re-run tools/build_tip_cap.py with them"
+         % BomSpares["StopperPacks"]),
+        ("HARDWARE", "Micro servo, MG90S class, metal gear, with its single-arm horn", 1 + BomSpares["Servos"],
+         "%.1f x %.1f x %.1f mm body (catalogue, not measured)" % (P["ServoL"], P["ServoW"], P["ServoH"]),
+         "Amazon", "-", "CHOSEN", "NOW",
+         "one to use and %d spare; search 'MG90S metal gear micro servo'. Its two M2 ear screws and horn screw come "
+         "with it. Runs on servo output P2 (pin 44, reserved): needs NUM_SERVOS 3 and a third SERVO_DELAY entry in the "
+         "firmware, not done yet. Measure the body, the horn's holes and its seat height before printing"
+         % BomSpares["Servos"]),
+        ("HARDWARE", "2020 aluminium extrusion, the drop post", 1, "cut square to %.0f mm" % postL,
+         "stock", "-", "ON HAND", "ON HAND",
+         "from the 2020 stock (the control box build has spare sticks); its -y slot takes the yoke's T-nuts, its x "
+         "slots the corner brackets'"),
+        ("HARDWARE", "Corner bracket for 2020", 2, "cast, 20 series", "stock", "-", "ASSUMED", "STOCK FIRST",
+         "assumed from the control box frame's bracket kit (docs/wiring/bom_frame.csv lists 36 spare); one on each x "
+         "face of the post"),
+        ("HARDWARE", "Socket head cap screw M5 x 10", 4, "M5 x 0.8 x 10", "stock", "-", "ASSUMED", "STOCK FIRST",
+         "the corner brackets to the rail and the post; the bracket kit's screws if they are 10 long, else the M5 "
+         "assortment"),
+        ("HARDWARE", "T-nut M5, roll-in spring type", 4, "M5, 2020 slot", "stock", "-", "ASSUMED",
+         "STOCK FIRST",
+         "two in the shelf rail's bottom slot, one in each of the post's x slots; it drops into a standing rail. Check the shelf rail's slot width "
+         "(5 or 6 mm) against the nut before fitting"),
+        ("HARDWARE", "Socket head cap screw M5 x %.0f" % P["BoltL"], 2, "M5 x 0.8 x %.0f" % P["BoltL"], "stock", "-",
+         "ASSUMED", "STOCK FIRST", "the yoke to the post, at %.1f N m" % P["BoltTorque"]),
+        ("HARDWARE", "T-nut M5, roll-in spring type", 2, "M5, 2020 slot", "stock", "-", "ASSUMED", "STOCK FIRST",
+         "in the post's -y slot under the yoke's plate; the roll-in spring T-nuts of the control box build serve"),
+        ("HARDWARE", "Flat washer M5, DIN 125 (form A)", washers,
+         "%.1f x %.0f x %.1f mm" % (P["WasherID"], P["WasherOD"], P["WasherT"]), "stock", "-", "ASSUMED",
+         "STOCK FIRST",
+         "%d nominally (%d in the gap and %d under the head on each bolt); %d to set 3 in the gap"
+         % (nomWashers, P["GapWashers"], HeadWashers(), washers)),
+        ("HARDWARE", "Set screw M3 x 6, cup point", 2, "M3 x 0.5 x 6", "McMaster", "-", "CHOSEN", "STOCK FIRST",
+         "the pivot dowel (from below) and the anchor pin (from the boss block's top); tap both holes M3"),
+        ("HARDWARE", "Button head screw M3 x 18, ISO 7380", 2, "M3 x 0.5 x 18, head 5.7 x 1.65", "McMaster", "-", "CHOSEN",
+         "STOCK FIRST",
+         "the stopper cup to the arm, heads on +y; the model's clearances use the button head (CupScrews): a socket "
+         "head stands 1.35 taller"),
+        ("HARDWARE", "Hex nut M3", 2, "M3 x 0.5", "McMaster", "-", "CHOSEN", "STOCK FIRST", "on the two M3 x 18"),
+        ("HARDWARE", "Thread-forming screw for plastic M2 x %.0f" % P["HornScrewL"], 1, "M2 x %.0f" % P["HornScrewL"],
+         "McMaster", "-", "CHOSEN", "STOCK FIRST",
+         "the horn tube to the horn, through the horn's hole at r %.0f opened to 2.2; a servo's spare horn screw of this "
+         "length also serves" % P["HornHoleR"]),
+        ("HARDWARE", "Flat washer M4, DIN 433 (small OD)", seatMax,
+         "%.1f x %.0f x %.1f mm" % (4.3, P["SeatWasherOD"], P["SeatWasherT"]), "McMaster", "-", "CHOSEN",
+         "STOCK FIRST",
+         "spring seat washers, only if the measured spring needs more preload (the check report's table allows up to "
+         "%d); a DIN 125 M4 (9 OD) does not fit the %.1f seat" % (seatMax, P["SeatD"])),
+        ("HARDWARE", "Dowel pin %.0f x 16" % P["DowelD"], 1, "%.0f x 16 mm" % P["DowelD"], "stock", "-", "ON HAND",
+         "ON HAND", "from the owner's 1.5 to 6 mm pin kit: the pivot, a slip fit"),
+        ("HARDWARE", "Dowel pin %.0f x 16" % P["PinD"], 2, "%.0f x 16 mm" % P["PinD"], "stock", "-", "ON HAND",
+         "ON HAND", "from the owner's pin kit: the crank and the anchor, pressed"),
+        ("HARDWARE", "Dowel pin %.0f x %.0f" % (P["RodD"], P["RodL"]), 1, "%.0f x %.0f mm" % (P["RodD"], P["RodL"]),
+         "stock", "-", "ON HAND", "ON HAND", "the strut's guide rod, pressed into the eye, used as delivered"),
+        ("HARDWARE", "Dowel pin %.0f x %.0f" % (P["HornPinD"], P["HornPinL"]), 1,
+         "%.0f x %.0f mm" % (P["HornPinD"], P["HornPinL"]), "stock", "-", "ON HAND", "ON HAND",
+         "the horn pin, pressed into the horn tube"),
+        ("HARDWARE", "Compression spring", 1,
+         "wire %.1f, OD %.0f, free length %.0f mm, %d laps" % (P["WireD"], P["SpringOD"], P["SpringLf"], P["SpringLaps"]),
+         "stock", "Pianrui K-P-051-300", "ON HAND", "ON HAND",
+         "from the owner's spring kit; measure its free length, coils, end type and rate before fitting"),
+        ("TOOL", "Drill bits %.1f and %.1f mm" % (P["PivotHoleD"], P["RodD"] + 0.2), 1, "-", "shop", "-", "ASSUMED",
+         "STOCK FIRST",
+         "the strut body's rod bore to %.1f; the eye's, the body's and the yoke's pivot and anchor holes to %.1f (they "
+         "print undersize)" % (P["RodD"] + 0.2, P["PivotHoleD"])),
+        ("TOOL", "Tap M3 x 0.5", 1, "-", "shop", "-", "ASSUMED", "STOCK FIRST", "the two grub screw holes"),
+    ]
+    for key in ("CapArm", "CapYoke", "HornTube", "StopperCup", "StrutBody", "StrutEye"):
+        rows.append(("PRINT", key, 1, "ASA, 0.4 mm nozzle", "print", PrintNames[key] + ".step", "CHOSEN", "PRINT",
+                     "print pose as written; Bambu P1S"))
+    rows += [
+        ("OPEN", "Servo cable, pin 44 and the servo supply to the tip cap", 1, "3-wire servo lead", "-", "-", "OPEN",
+         "LATER",
+         "the route and length from the control box to the syringe tower are not designed (pin 44 is a reservation in "
+         "docs/wiring/interface.md); the control box lead owns it"),
+    ]
+    return [dict(zip(BomColumns, r)) for r in rows]
+
+
+def WriteBom(path):
+    import csv
+    rows = BomRows()
+    with open(path, "w", encoding="ascii", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=BomColumns, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    return len(rows)
+
+
 def Main():
     parts = {"CapArm": Arm(), "StopperCup": Cup(), "CapYoke": Yoke(), "StrutEye": StrutEye(), "StrutBody": StrutBody(),
              "HornTube": HornTube()}
@@ -1629,6 +1744,7 @@ def Main():
     open(os.path.join(OutDir, Stem + "_checks.txt"), "w", encoding="ascii", newline="\n").write(
         "\n".join(checks) + "\n\n%d check(s) failed\n" % bad)
     Draw(parts, checks, os.path.join(OutDir, Stem + "_sketch.png"))
+    print("  wrote %s (%d lines)" % (Stem + "_bom.csv", WriteBom(os.path.join(OutDir, Stem + "_bom.csv"))))
     for name, shp in parts.items():
         PrintPose(name, shp).exportStep(os.path.join(OutDir, PrintNames[name] + ".step"))
     doc = FreeCAD.newDocument("TipCap")

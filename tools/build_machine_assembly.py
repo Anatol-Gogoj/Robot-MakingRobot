@@ -12,15 +12,15 @@
 # The assembly keeps the shared frame instead of machine Y, because a frame with +Y toward the operator, X to the right
 # and h up is left-handed: every STEP part would have to be mirrored.
 # No feet (owner, 2026-12-03, #350): the gantry and the control box stand on the bench, so the bench top is h 0. Until
-# #350 lands, tools/draw_wiring.py still has FootH 12.95: the box model's feet and the enclosure skin reach below h 0,
-# and the checks report lists that.
+# #350 lands, tools/draw_wiring.py still has feet: the box model's feet reach below h 0, and the checks report lists
+# that.
 #
 # Sources, read and never retyped (the checks report names the commit of each):
 #   tools/enclosure_interface.py (E) and tools/build_enclosure_interface.py (its builders: skin, collars, tent, frame
 #     members, head sweep, head obstacles, storage keep-ins, lid swing, box lift-out),
 #   tools/stowage_interface.py (Sto), tools/build_head_interface.py (envelopes, obstacles, tiers, its tagged inputs) and
 #     through it tools/build_mask_stowage.py (the prep tower stands),
-#   tools/build_lid_diffuser.py (the plate's gap to the substrate),
+#   tools/build_lid_diffuser.py (the plate's gap to the substrate, compared with the measured lid),
 #   the generated STEP files named in InputFiles below. The operator panel's STEP is read, but no source places it.
 # Gripper-B is drawn only as the envelope the head interface publishes (its tiers); never from the designer's CAD.
 #
@@ -59,19 +59,15 @@ if Here not in sys.path:
     sys.path.insert(0, Here)
 
 # Every generated file this assembly reads, by its path on main (relative to the repo root). Each entry lists the
-# paths tried in order. The control box and operator panel move to CAD/13_control_box/ in #335; once that merges,
-# the old paths are dropped here (repo reorg lead, 2026-12-03).
+# paths tried in order. The control box and operator panel are in CAD/13_control_box/ since #335.
 InputFiles = dict(
     TipCap=["CAD/10_dispense/10-10_Tip_cap_v03_assembly.step"],
     Basin=["CAD/11_spin_coater/11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP"],
     Diffuser=["CAD/11_spin_coater/11-10_Lid_diffuser_v02_assembly.step"],
     Elevator=["CAD/15_storage_towers/15-10_Belt_elevator_v04_assembly.step"],
-    ControlBox=["CAD/13_control_box/13-00_Control_box_blocks_v01.step", "CAD/Control Box/ControlBoxBlocks.step"],
-    OperatorPanel=["CAD/13_control_box/13-10_Operator_panel_v01.step", "CAD/Operator Panel/OperatorPanel.step"],
+    ControlBox=["CAD/13_control_box/13-00_Control_box_blocks_v01.step"],
+    OperatorPanel=["CAD/13_control_box/13-10_Operator_panel_v01.step"],
 )
-# The lab's preprint on the earlier design (arXiv 2608.00369, "A Robotic System for Automated Manufacturing of
-# Dielectric Elastomer Actuators"): only shapes are taken from it, never a dimension (coordinator, 2026-12-03)
-Preprint = "arXiv 2608.00369"
 
 import enclosure_interface as E  # noqa: E402
 import stowage_interface as Sto  # noqa: E402
@@ -111,11 +107,8 @@ Firm = ("MEAS", "CAD", "INTERFACE", "DERIV")
 # Values this assembly rests on that tools/enclosure_interface.py does not record: the head interface's other inputs
 # ("Head.<name>", filled in Main from its own tagged Inputs) and the few placements no source states
 Extra = {
-    "Basin.Height": ("ASSUMED", "no source places the catch basin's height: its top is drawn at the head interface's "
-                                "rim, ChuckTop + RimAboveChuck"),
-    "Lid.GapToSubstrate": ("ASSUMED", "tools/build_lid_diffuser.py P GapToSubstrate, ASSUMED there"),
-    "Preprint.Fig2B": ("PHOTO", Preprint + " fig. 2B (the earlier coater: a drum about the bowl's diameter to the "
-                                           "floor): the body's shape only"),
+    "Lid.PlateAtLidBottom": ("ASSUMED", "the 11-10 diffuser's plate (the LED plate) taken as the lid's lowest face, "
+                                        "at LidBottomH: nothing of the lid is known to hang below the LED plate"),
 }
 _HeadTagMap = {"MEAS": "MEAS", "CAD": "CAD", "PHOTO": "PHOTO", "UNMEAS": "ASSUMED", "DERIV": "DERIV"}
 
@@ -132,9 +125,9 @@ def Weakest(tags):
 
 # What places each kind of part (see the header: a clash rests on the values that place one part and not the other)
 ChuckD = ["Head.ChuckX", "Head.ChuckY", "Head.ChuckTop", "Head.YZeroAtBack"]
-# the frame: its right members stand against the box (RightInnerX, from the box's X, so it moves with StripLeftX), its
-# width is OuterWidthX, its depth InnerDepth
-FrameD = ["StripLeftX", "RightInnerX", "OuterWidthX", "InnerDepth"]
+# the frame: placed in machine X by the 2026-12-03 tape readings (the enclosure generator's FramePlace, checked in Main),
+# 2020 members, its depth InnerDepth
+FrameD = ["ZToLeftOuter", "ZToRightOuter", "XZeroShift", "Member", "InnerDepth"]
 BoxD = ["StripLeftX", "BoxY0"]
 StorageD = ["StripLeftX"]
 HeadPoseD = ["StripLeftX", "Head.HeadTopAtZ0"]     # the drawn pose is over T1, a strip position
@@ -144,7 +137,7 @@ ObstacleD = dict(syringe=["Head.BlockTopAboveTip", "Head.ShelfU", "Head.ShelfV",
                  bpost=["Head.PostU", "Head.PostV", "Head.PostZ"],
                  bcolumn=["Head.ColumnU", "Head.ColumnV", "Head.ColumnZ"],
                  bchain=["Head.BChainU", "Head.BChainTopAboveTip", "Head.BChainR"])
-EnclosureD = FrameD + ["GasketT", "RearSpacer", "RightSpacer", "FootH", "TentTopH"]
+EnclosureD = FrameD + ["GasketT", "RearSpacer", "SideOut", "FootH", "TentTopH"]
 
 
 class Item:
@@ -375,57 +368,52 @@ def BuildStorage(Hd, d):
     return out
 
 
-def BuildSpinCoater(Enc, Hd, Lid):
-    """The chuck's top plane (placeholder), the 11-01 catch basin with its top at the rim height the head interface
-    uses, the coater body under it (placeholder), a closed lid of the basin's diameter and what stands on it
-    (placeholders, LidModel), the 11-10 diffuser with its plate at the diffuser generator's gap over the substrate, and
-    the lid's swing volume."""
+def BuildSpinCoater(Enc, Hd):
+    """The chuck's top plane at the head interface's ChuckTop (placeholder), the measured spin coater module (a drum of
+    SpinModule D and H on the bench, placeholder), the 11-01 catch basin standing on the module (the enclosure
+    interface's BasinRimH stacking), the closed lid over the chuck (LidD, LidSlabH: the plates alone), the 11-10 diffuser
+    with its plate as the lid's bottom face, and the lid's C2 swing with the bowl (the enclosure generator's LidSwing)."""
     G = Hd["G"]
     cx, cy = G["ChuckX"], E.Head["ChuckFrameY"]
     top = G["ChuckTop"]
-    rim = top + G["RimAboveChuck"]
+    xyD = ["Head.ChuckX", "Head.ChuckY", "Head.YZeroAtBack"]
     Add("Spin_chuck_top_plane_placeholder", "SpinCoater", Part.makeCylinder(G["ChuckR"], 2.0, V(cx, cy, top - 2.0)),
         "placeholder", "ASSUMED", ChuckD + ["Head.ChuckR"], "only the chuck's top plane is placed (r ChuckR at h "
-        "ChuckTop, 2 mm drawn); what stands under it is not modelled")
-    out = dict(Rim=rim)
+        "ChuckTop of the head interface, 2 mm drawn)")
+    sm = E.SpinModule
+    modH = sm["H"]
+    Add("Spin_module_placeholder", "SpinCoater", Part.makeCylinder(sm["D"] / 2.0, modH, V(cx, cy, 0.0)),
+        "placeholder", "MEAS", xyD + ["SpinModule"], "the spin coater module (motor, ODrive, chuck) as a drum of the "
+        "measured SpinModule D %.1f and H %.1f on the bench, centred on the chuck" % (sm["D"], modH))
+    out = dict(ModuleTop=modH)
     path, rel, solids = Input("Basin")
     if solids:
         basinShape = Part.makeCompound([s for _, s in solids])
-        dz = rim - basinShape.optimalBoundingBox().ZMax    # the plain BoundBox of its spline faces is loose
+        bb0 = basinShape.optimalBoundingBox()    # the plain BoundBox of its spline faces is loose
+        dz = modH - bb0.ZMin
         basin = Add("Spin_catch_basin_11-01", "SpinCoater", Moved(basinShape, cx, cy, dz), "part", "CAD",
-                    ChuckD + ["Head.RimAboveChuck", "Basin.Height"], "%s; its top at the rim, ChuckTop + RimAboveChuck "
-                    "(PHOTO, today's bowl): the basin's height on the machine is not stated anywhere" % rel)
-        out.update(Basin=basin, BasinRel=rel, BasinDz=dz, BasinSolids=len(solids))
-        # the body under the basin: the preprint's earlier coater (fig. 2B) is a drum of about the bowl's diameter
-        # down to the floor, with the ODrive bay in its lower half. Only that shape is taken from the figure; its size
-        # is the basin's own (CAD), down to the bench.
-        bb = basin.Shape.optimalBoundingBox()
-        if bb.ZMin > 1.0:
-            Add("Spin_body_drum_placeholder", "SpinCoater",
-                Part.makeCylinder(max(bb.XLength, bb.YLength) / 2, bb.ZMin, V(cx, cy, 0.0)), "placeholder", "PHOTO",
-                ChuckD + ["Head.RimAboveChuck", "Basin.Height", "Preprint.Fig2B"], "the coater body (motor, ODrive "
-                "bay) under the basin: a drum of the basin's outer radius from the bench to its bottom; shape from %s "
-                "fig. 2B" % Preprint)
-    lt = E.LidModel["Thick"]
-    lidD = ChuckD + ["Head.RimAboveChuck", "LidModel"]
-    Add("Spin_lid_closed_placeholder", "SpinCoater", Part.makeCylinder(G["RimR"], lt, V(cx, cy, rim)), "placeholder",
-        "ASSUMED", lidD, "a lid of the basin's diameter (2 RimR) and LidModel Thick, closed on the rim")
-    Add("Spin_lid_top_envelope_placeholder", "SpinCoater",
-        Part.makeCylinder(G["RimR"], E.LidModel["AboveRimExtra"], V(cx, cy, rim + lt)), "placeholder", "ASSUMED", lidD,
-        "what stands on the lid (LidModel AboveRimExtra: LED plates on standoffs, their drivers, the #251 diffuser's "
-        "line); %s fig. 2D shows the earlier lid as acrylic plates on standoffs" % Preprint)
+                    xyD + ["SpinModule", "BasinRimH"], "%s; standing on the module (SpinModule H, MEAS), the stacking "
+                    "the enclosure interface's BasinRimH takes (ASSUMED)" % rel)
+        out.update(Basin=basin, BasinRel=rel, BasinDz=dz, BasinSolids=len(solids), Rim=bb0.ZMax + dz,
+                   BasinR=max(bb0.XLength, bb0.YLength) / 2.0)
+    h0, h1 = E.LidSlabH
+    lidD = xyD + ["LidD", "LidModel", "LidBottomH"]
+    Add("Spin_lid_closed_placeholder", "SpinCoater", Part.makeCylinder(E.LidD / 2.0, h1 - h0, V(cx, cy, h0)),
+        "placeholder", "ASSUMED", lidD, "the closed lid over the chuck: LidD %.1f across, its plates from LidBottomH to "
+        "LidBottomH + LidModel Thick (h %.1f..%.1f, the plates alone; parts above the top plate are owed)"
+        % (E.LidD, h0, h1))
     path, rel, solids = Input("Diffuser")
     if solids:
-        P = Lid["P"]
-        plate = top + P["GapToSubstrate"] + P["DiscT"]      # the plate's underside over the substrate (chuck top)
+        plate = h0      # the 11-10 frame's z 0 is the LED plate's underside, here the lid's bottom face
         for label, s in solids:
             Add("Spin_diffuser_" + label, "SpinCoater", Moved(s, cx, cy, plate), "part", "CAD",
-                ChuckD + ["Lid.GapToSubstrate"], "%s; plate underside at ChuckTop + GapToSubstrate + DiscT "
-                "(tools/build_lid_diffuser.py)" % rel)
+                xyD + ["LidBottomH", "Lid.PlateAtLidBottom"], "%s; its plate underside at LidBottomH" % rel)
         out.update(Plate=plate, DiffRel=rel)
     swing, parts, info = Enc["LidSwing"](Hd)
-    Add("Keep_Spin_lid_swing", "SpinCoater", swing, "volume", "ASSUMED", lidD + ["LidOpenDeg", "LidHingeSide"],
-        "bowl, UV arm and lid swing (tools/build_enclosure_interface.py LidSwing)")
+    Add("Keep_Spin_lid_swing", "SpinCoater", swing, "volume", "ASSUMED",
+        sorted(set(Enc["LidBowlDeps"]) | set(Enc["LidC2Deps"])),
+        "bowl, UV arm and the design lid's C2 swing, %.1f..%.1f deg (tools/build_enclosure_interface.py LidSwing, "
+        "#365)" % (info["Lo"], info["Hi"]))
     return out
 
 
@@ -442,7 +430,8 @@ def BuildControlBox(Enc):
         if label.startswith("gantry member"):
             out["Members"].append((label, m))
             continue
-        Add("Box_" + label, "ControlBox", m, "part", "CAD", BoxD, rel)
+        Add("Box_" + label, "ControlBox", m, "part", "CAD",
+            BoxD + (["DwFootH"] if label.startswith("rubber foot") else []), rel)
     path, rel, solids = Input("OperatorPanel")
     out["PanelRel"] = rel
     for label, s in solids:
@@ -464,7 +453,7 @@ def BuildEnclosure(Enc):
     for n, s in skin.items():
         Add("Enc_" + n, "Enclosure", s, "enclosure", "INTERFACE", EnclosureD)
     for n, s in Enc["Collars"]().items():
-        Add("Enc_" + n, "Enclosure", s, "enclosure", "INTERFACE", EnclosureD + ["BoxY0", "ChaseClear"])
+        Add("Enc_" + n, "Enclosure", s, "enclosure", "INTERFACE", EnclosureD + BoxD + ["ChaseClear"])
     for n, s in Enc["Tent"]().items():
         Add("Enc_" + n, "Enclosure", s, "enclosure", "INTERFACE", EnclosureD)
     for sp in E.SensingPorts:
@@ -487,21 +476,21 @@ def Sources(rep, rels):
             rep("  %-70s last commit %s" % (r, Git("log", "-1", "--format=%h %cs", "--", r) or "none (untracked)"))
     rep("  interface versions: enclosure %s, storage %s, belt elevator generator %s" % (
         E.Version, Sto.Version, ReadVersion("build_belt_elevator.py")))
-    rep("  pending upstream, picked up on a rerun with no edit here: #348 (enclosure readings of 2026-12-03), #349 "
+    rep("  pending upstream, picked up on a rerun with no edit here: #349 "
         "(head readings: syringe tower X and top), #281 (storage revision D, cartridge bore), #350 (no feet in "
-        "tools/draw_wiring.py), #335 (control box files to CAD/13_control_box/; both paths are read)")
+        "tools/draw_wiring.py)")
     for key, what in Missing:
         rep.Check(False, "input %s missing: %s" % (key, what))
 
 
-def CrossSource(rep, Hd, obs, sto, spin, box, cap):
+def CrossSource(rep, Hd, obs, sto, spin, box, cap, Lid):
     rep("")
     rep("Where two sources disagree (DIFF lines: reported, nothing picked silently)")
     G = Hd["G"]
-    rep.Diff("bench plane: the owner decided on 2026-12-03 that the gantry and the box stand on the bench without "
-             "feet (#350), so the bench is h 0 here. tools/draw_wiring.py still has FootH %.2f: the box model's feet "
-             "reach h %.2f..0 (inside the bench here) and the enclosure skin runs from h %.2f. #350 removes both"
-             % (E.FootH, -E.FootH, E.Skin["H"][0]))
+    if abs(E.DwFootH - E.FootH) > 1e-9:
+        rep.Diff("bench plane: the owner decided on 2026-12-03 that the gantry and the box stand on the bench without "
+                 "feet (#350, FootH %.2f), so the bench is h 0 here. tools/draw_wiring.py still has FootH %.2f: the box "
+                 "model's feet reach h %.2f..0, inside the bench. #350 removes them" % (E.FootH, E.DwFootH, -E.DwFootH))
     rep.Check(abs(G["StripX0"] - E.StripLeftX) < 1e-9, "the head interface's StripX0 (%.1f) equals the storage "
               "interface's StripLeftMachineX (%.1f): one machine X for the head and the storage" % (G["StripX0"],
                                                                                                      E.StripLeftX))
@@ -553,21 +542,36 @@ def CrossSource(rep, Hd, obs, sto, spin, box, cap):
         ring = Part.makeCylinder(500.0, bb.ZLength + 2, V(cx, cy, bb.ZMin - 1)).cut(
             Part.makeCylinder(G["RimR"] + G["Margin"], bb.ZLength + 4, V(cx, cy, bb.ZMin - 2)))
         v, c = Common(bs, ring)
-        rep.Check(not v, "catch basin 11-01 inside the head interface's bowl obstacle (wall r %.1f + margin %.1f): "
-                  "basin r %.2f (its tight bounding box)%s" % (G["RimR"], G["Margin"], bb.XLength / 2,
-                                                             "; outside: %.0f mm3 at %s" % (v, Fmt(c.BoundBox)) if v
-                                                             else ""))
+        rep.Check(not v, "catch basin 11-01 within the radius of the head interface's bowl obstacle (wall r %.1f + "
+                  "margin %.1f): basin r %.2f (its tight bounding box)%s" % (G["RimR"], G["Margin"], bb.XLength / 2,
+                                                                          "; outside: %.0f mm3 at %s"
+                                                                          % (v, Fmt(c.BoundBox)) if v else ""))
+        hr = G["ChuckTop"] + G["RimAboveChuck"]
+        if bb.ZMax > hr + 0.5:
+            rep.Diff("catch basin 11-01 on the module reaches h %.1f..%.1f, above the head interface's rim at h %.1f "
+                     "(ChuckTop + RimAboveChuck): its bowl obstacle does not cover the basin's upper %.1f"
+                     % (bb.ZMin, bb.ZMax, hr, bb.ZMax - max(hr, bb.ZMin)))
         if spin.get("BasinSolids", 1) != 1:
             rep.Diff("catch basin STEP holds %d solids; the head interface probes one" % spin["BasinSolids"])
-        rep.Diff("catch basin height: no source places it. Its top is drawn at the head interface's rim, ChuckTop + "
-                 "RimAboveChuck = %.1f (PHOTO, today's bowl), so its floor (its z 0) sits at h %.1f, %.1f under the "
-                 "chuck top (ASSUMED %.1f)" % (spin["Rim"], spin["BasinDz"], G["ChuckTop"] - spin["BasinDz"],
-                                               G["ChuckTop"]))
+        rim = spin["Rim"]
+        if abs(rim - E.BasinRimH) > 0.5:
+            rep.Diff("catch basin rim: on the module (SpinModule H %.1f, MEAS) the 11-01 STEP's top is at h %.1f; the "
+                     "enclosure interface's BasinRimH is %.1f (ASSUMED)" % (spin["ModuleTop"], rim, E.BasinRimH))
+        if abs(2.0 * spin["BasinR"] - E.BasinD) > 0.5:
+            rep.Diff("catch basin diameter: the 11-01 STEP is %.1f across (tight bounding box); the enclosure "
+                     "interface's BasinD is %.1f (PROVISIONAL)" % (2.0 * spin["BasinR"], E.BasinD))
+        hr = G["ChuckTop"] + G["RimAboveChuck"]
+        if abs(G["ChuckTop"] - E.ChuckTopOwner) > 0.5 or abs(hr - rim) > 0.5:
+            rep.Diff("chuck and rim height: the head interface has ChuckTop %.1f (ASSUMED) and its rim at %.1f "
+                     "(+ RimAboveChuck, PHOTO); the owner read the chuck top at h %.1f (ChuckTopOwner, MEAS, the "
+                     "lid's datum) and the basin on the module puts the rim at h %.1f. #349 moves the head interface"
+                     % (G["ChuckTop"], hr, E.ChuckTopOwner, rim))
     if spin.get("Plate") is not None:
+        P = Lid["P"]
+        gen = P["GapToSubstrate"] + P["DiscT"]
         rep.Diff("lid diffuser 11-10: tools/build_lid_diffuser.py puts its LED plate %.1f over the substrate "
-                 "(GapToSubstrate ASSUMED + DiscT), h %.1f, %.1f below the rim at h %.1f where the enclosure interface's "
-                 "LidModel closes the lid: the lid's plate hangs into the bowl, or one of the two is wrong (#302)"
-                 % (spin["Plate"] - G["ChuckTop"], spin["Plate"], spin["Rim"] - spin["Plate"], spin["Rim"]))
+                 "(GapToSubstrate ASSUMED + DiscT); the measured lid's bottom is %.1f over the chuck top "
+                 "(LidAboveChuck, MEAS)" % (gen, E.LidAboveChuck))
     # the tip cap against the head interface's syringe obstacle
     if cap:
         sb = obs["syringe"][1]
@@ -672,6 +676,7 @@ def SweptChecks(rep, Hd):
     rep("")
     rep("Gripper-B's swept volume (each tier over X 0..XMax, the reach band Y %.2f..%.2f and the whole Z travel, both "
         "ring states) against every other subsystem" % (E.ReachFront, E.ReachBack))
+    G = Hd["G"]
     prot, names = Protected(Hd)
     rep.Info("the part of a hit inside the head interface's obstacles (%s, at B0; the bowl less its window) is the "
              "keep-out gate's, compiled in and disabled until its table is regenerated from the measured machine. The "
@@ -713,7 +718,10 @@ def SweptChecks(rep, Hd):
                      "operating rule until the lid becomes an obstacle (#302)" % (it.Name, what))
             continue
         bad += 1
-        deps = Relative(SweptD + (["Head.MastTop"] if any(h[1] == "mast" for h in hits) else []), it.Deps)
+        near = any(math.hypot((h[2].XMin + h[2].XMax) / 2 - G["ChuckX"], (h[2].YMin + h[2].YMax) / 2 -
+                              E.Head["ChuckFrameY"]) < G["RimR"] + G["Margin"] + 1.0 for h in hits)
+        deps = Relative(SweptD + (["Head.MastTop"] if any(h[1] == "mast" for h in hits) else []) +
+                        (ChuckD if near else []), it.Deps)
         rep.Check(False, "%s lies in the head's swept volume (%s)" % (it.Name, what), deps)
     for sub, names in sorted(gated.items()):
         rep.Info("%d %s part(s) meet the swept volume only inside the head interface's obstacles: %s" % (
@@ -824,6 +832,7 @@ def Main():
     Enc = LoadGenerator("build_enclosure_interface.py")
     Hd = Enc["LoadGenerator"]("build_head_interface.py")
     Lid = LoadGenerator("build_lid_diffuser.py")
+    assert set(Enc["FramePlace"]) <= set(FrameD), "the enclosure frame now rests on %s" % (Enc["FramePlace"],)
     known = {n for n, _, _, _ in E.Inputs}
     for name, value, tag, note in Hd["Inputs"]:
         if "Head." + name not in known:
@@ -844,7 +853,7 @@ def Main():
     BuildHead(Hd)
     cap = BuildSyringe(Enc, Hd, obs)
     sto = BuildStorage(Hd, d)
-    spin = BuildSpinCoater(Enc, Hd, Lid)
+    spin = BuildSpinCoater(Enc, Hd)
     box = BuildControlBox(Enc)
     BuildEnclosure(Enc)
 
@@ -881,7 +890,7 @@ def Main():
     if cap:
         rep("  tip cap 10-10 turned %.0f deg about z, tip end at (%.1f, %.2f, h %.1f): USign %+d (UNMEAS)" % (
             cap[1], Hd["G"]["ChuckX"], E.Head["ChuckFrameY"], cap[2], Hd["G"]["USign"]))
-    CrossSource(rep, Hd, obs, sto, spin, box, cap)
+    CrossSource(rep, Hd, obs, sto, spin, box, cap, Lid)
     PairChecks(rep)
     SweptChecks(rep, Hd)
     EnclosureChecks(rep)
@@ -903,8 +912,8 @@ def Main():
     for what, values, how in E.OwedMeasurements:
         rep("  - %s: %s (replaces %s)" % (what, how, values))
     rep("  - operator panel: its machine position (no source places it; it is in the FCStd, unplaced)")
-    rep("  - catch basin: its height on the machine (drawn with its top at the head interface's rim)")
-    rep("  - lid: where the LED plate sits against the rim (the diffuser generator and LidModel disagree)")
+    rep("  - lid: whether anything hangs below the LED plate (the diffuser's plate is drawn at the lid's measured "
+        "bottom)")
     rep("")
     rep("%d check(s) failed, %d owed, %d difference(s) between sources, %d operating-rule conflict(s)"
         % (rep.Bad, rep.Owed, rep.Diffs, rep.Rules))

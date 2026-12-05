@@ -15,7 +15,8 @@
 #
 # Run with FreeCAD's console:  freecadcmd tools/build_lid_diffuser.py
 # Writes CAD/11_spin_coater/: one STEP per printed part in print orientation (11-11, 11-12), the assembly with the LED
-# plate and the fitting (_assembly.step), the FCStd, _checks.txt and _section.png, each named from the stem
+# plate and the fitting (_assembly.step), the FCStd, _checks.txt, _section.png and the argon purge's order list
+# _bom.csv (issue 378, the tube length from tools/enclosure_interface.py), each named from the stem
 # 11-10_Lid_diffuser_v02. It refuses to write anything
 # when a check fails.
 #
@@ -348,6 +349,126 @@ def Section(cup, face, plate, fitting, path):
     plt.close(fig)
 
 
+# ---------------------------------------------------------------- bill of materials
+
+# The argon purge's order list (issue 378): the diffuser's own parts, the line from the regulator to the lid, and the
+# prints. The tube length comes from the enclosure interface (tools/enclosure_interface.py, FreeCAD-free): the P-AR
+# bulkhead on the left skin, the valve zone outside it, the lid's vertical pivot and arm, and the lid's plate gap.
+# Columns and status values as in tools/build_tip_cap.py's list:
+#   status: ON HAND, CHOSEN, ASSUMED, OPEN;  order: NOW, STOCK FIRST, ON HAND, PRINT, LATER, AFTER MEASURING
+BomColumns = ("section", "part", "qty", "size", "vendor", "part number", "status", "order", "notes")
+Tube = dict(
+    ValveToBulkhead=150.0,   # ASSUMED: the valve zone stands 100 out from the skin (ValveZone Out); 150 with a bend
+    LoopD=100.0,             # ASSUMED: one horizontal service loop of 100 mm diameter at the pivot (bend radius 50)
+    LoopClampR=50.0,         # ASSUMED: the tube clamped to the lid this far from the pivot axis
+    LidEntry=100.0,          # ASSUMED: up through the lid's top plate and down into the fitting (#302 sets the route;
+                             # the fitting's top is within about 5 of the top plate, too close to bend in the gap)
+    Routing=1.25,            # ASSUMED: clips, bends and trims on the measured path
+    SpareM=1,                # one metre more for a remake or the regulator-to-valve jumper
+)
+# The valve outlet's and the regulator outlet's threads are owed measurements (enclosure interface owed item 11): one
+# line per likely thread, so the owner reads the thread and orders that line. Each is a straight push-in male connector
+# for 4 mm OD tube; most pneumatic sellers name it PC4-<thread code> (PC = straight male, 4 = tube OD), but the codes
+# for G and NPT threads vary by seller, so each line gives the thread to search for and the listing to check against.
+ThreadCandidates = (
+    ("M5 x 0.8", "51065K712", "McMaster 316 stainless with an FKM face gasket (read 2026-12-05); or search 'PC4-M5'"),
+    ("M6 x 1", "-", "search 'PC4-M6'"),
+    ("G 1/8 (BSPP, parallel)", "-", "search '4 mm push to connect G1/8 male'; seals on a face gasket or O-ring: an R 1/8 "
+     "taper does not seal in a G port"),
+    ("R 1/8 (BSPT, taper)", "-", "search 'PC4-01'; thread sealant or PTFE tape"),
+    ("1/8 NPT", "-", "search '4 mm push to connect 1/8 NPT male'; thread sealant or PTFE tape"),
+    ("G 1/4 (BSPP, parallel)", "-", "search '4 mm push to connect G1/4 male'; face gasket or O-ring"),
+    ("R 1/4 (BSPT, taper)", "-", "search 'PC4-02'; thread sealant or PTFE tape"),
+    ("1/4 NPT", "-", "search '4 mm push to connect 1/4 NPT male'; thread sealant or PTFE tape"),
+)
+
+
+def TubeRoute():
+    """The 4 x 2 PTFE line from the valve outlet to the diffuser's fitting: the worst of the as-built lid (pivot X 127,
+    parks toward +X) and the C2 design lid (pivot X 64.5, parks toward -X), with the service loop sized against the
+    larger swing. Returns (length mm, order metres, text lines)."""
+    import sys
+    if Here not in sys.path:
+        sys.path.insert(0, Here)
+    import enclosure_interface as E
+    pa = [p for p in E.PassThroughs if p["Name"] == "P-AR"][0]
+    start = (E.SidePlane[0], pa["Y"], pa["H"])                  # the bulkhead in the left skin
+    gapMid = E.LidBottomH + E.LidLedPlateT + E.LidPlateGap / 2  # the tube runs between the lid's plates
+    swings = (("as built", E.LidPivot, E.LidStopDeg - (E.LidCureDeg - E.LidOverSwingDeg)),
+              ("C2", E.LidC2, E.LidC2["SwingDeg"]))
+    out, worst = [], 0.0
+    for name, piv, swing in swings:
+        plan = abs(piv["X"] - start[0]) + abs(piv["Y"] - start[1])
+        rise = gapMid - start[2]
+        loop = math.pi * Tube["LoopD"]
+        take = Tube["LoopClampR"] * math.radians(swing)
+        path = Tube["ValveToBulkhead"] + plan + rise + loop + piv["Arm"] + Tube["LidEntry"]
+        out.append("%s lid: valve %.0f + plan %.0f + rise %.0f + loop %.0f + arm %.0f + lid entry %.0f = %.0f mm; the "
+                   "swing draws %.0f of path through the loop (%.0f deg at r %.0f)" % (
+                       name, Tube["ValveToBulkhead"], plan, rise, loop, piv["Arm"], Tube["LidEntry"], path, take,
+                       swing, Tube["LoopClampR"]))
+        if take > loop / 2:            # a length budget only: the loop's bend radius under twist is not checked
+            raise SystemExit("service loop too small for the %s lid's swing" % name)
+        worst = max(worst, path)
+    orderM = math.ceil(worst * Tube["Routing"] / 1000.0) + Tube["SpareM"]
+    return worst, orderM, out, E.Version
+
+
+def BomRows():
+    worst, orderM, route, encVer = TubeRoute()
+    deadMl = math.pi * 1.0 ** 2 * worst / 1000.0
+    rows = [
+        ("HARDWARE", "Push-in fitting PC4-M10 for 4 mm OD PTFE tube", 2, "M10 x 1 male, 4 mm tube", "Amazon", "PC4-M10",
+         "CHOSEN", "NOW",
+         "one in the cup (tap it M10 x 1 after printing) and one spare; the 3D printer Bowden coupler; search 'PC4-M10 "
+         "push fit connector 4 mm PTFE'"),
+        ("HARDWARE", "PTFE tube 4 mm OD x 2 mm ID", orderM, "metres", "Amazon", "-", "CHOSEN", "NOW",
+         "route %.2f m (worst lid, below) x %.2f for routing, rounded up, + %d m spare; search 'PTFE tube 4 mm OD 2 mm "
+         "ID'. Line volume %.1f mL at the route length. Route: %s"
+         % (worst / 1000.0, Tube["Routing"], Tube["SpareM"], deadMl, "; ".join(route))),
+        ("HARDWARE", "Bulkhead union, push-in, 4 mm OD tube", 1, "4 mm both sides, panel nut", "-", "-", "ASSUMED",
+         "LATER",
+         "P-AR in the enclosure's left skin (hole ASSUMED 10); order with the enclosure (#332). Until then the tube "
+         "runs straight from the valve to the lid"),
+        ("HARDWARE", "Tube clips for 4 mm tube", 6, "adhesive or screw-down", "stock", "-", "ASSUMED", "STOCK FIRST",
+         "along the rear run and on the lid, one at the loop's clamp radius"),
+    ]
+    for thread, code, note in ThreadCandidates:
+        rows.append(("VALVE OUTLET", "Push-in male connector, 4 mm tube, %s" % thread, 1, thread,
+                     "McMaster" if code != "-" else "Amazon", code, "OPEN", "AFTER MEASURING",
+                     "order this line only if the solenoid valve's outlet is %s; %s. Replaces the barb, which is too "
+                     "large. Pneumatic push-ins are rated for nylon and PU tube; PTFE is harder and slipperier, so "
+                     "tug-test the joint" % (thread, note)))
+    rows += [
+        ("REGULATOR", "Regulator outlet to valve inlet: fittings and a jumper", 1, "-", "-", "-", "OPEN",
+         "AFTER MEASURING",
+         "read the regulator outlet's and the valve inlet's threads; if both take a 4 mm push-in (a line above, one per "
+         "port), the jumper comes from the spare metre of PTFE"),
+        ("OPEN", "Argon flow measurement (#250)", 1, "-", "-", "-", "OPEN", "LATER",
+         "dosing by volume needs a flow measurement that is not designed: #250 proposes a choked orifice after the "
+         "valve and a 0.5 to 4.5 V pressure transducer on A3; nothing chosen"),
+        ("PRINT", "Cup", 1, "ASA, 0.4 mm nozzle", "print", PartFiles["Cup"], "CHOSEN", "PRINT",
+         "prints top face down, no support; tap M10 x 1 for the fitting"),
+        ("PRINT", "FacePart", 1, "ASA, 0.4 mm nozzle", "print", PartFiles["FacePart"], "CHOSEN", "PRINT",
+         "prints disc down, no support; drill the face holes through with a %.1f bit" % P["HoleD"]),
+        ("PRINT", "Catch basin, no floor argon channel", 1, "PET-CF, 0.6 mm nozzle", "print",
+         "11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP", "CHOSEN", "PRINT",
+         "written by tools/build_basin_no_argon.py"),
+        ("TOOL", "Tap M10 x 1", 1, "-", "shop", "-", "ASSUMED", "STOCK FIRST", "the cup's fitting hole"),
+    ]
+    return [dict(zip(BomColumns, r)) for r in rows], encVer
+
+
+def WriteBom(path, bom):
+    import csv
+    rows, encVer = bom
+    with open(path, "w", encoding="ascii", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=BomColumns, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    return len(rows), encVer
+
+
 def Main():
     holes = FaceHoles()
     face = BuildFace(holes)
@@ -362,6 +483,7 @@ def Main():
     print("\n".join(log))
     if bad:
         raise SystemExit("lid diffuser checks failed")
+    bom = BomRows()                    # before any file is written: a failed route stops the run with nothing written
     os.makedirs(OutDir, exist_ok=True)
     for name, s, flip in (("Cup", cup, True), ("FacePart", face, False)):
         pp = PrintPose(s, flip)
@@ -385,6 +507,8 @@ def Main():
     with open(os.path.join(OutDir, Stem + "_checks.txt"), "w", encoding="ascii", newline="\n") as f:
         f.write("\n".join(log) + "\n")
     Section(cup, face, plate, fitting, os.path.join(OutDir, Stem + "_section.png"))
+    n, encVer = WriteBom(os.path.join(OutDir, Stem + "_bom.csv"), bom)
+    print("  wrote %s (%d lines; tube route from the enclosure interface %s)" % (Stem + "_bom.csv", n, encVer))
     print("Saved to", OutDir)
 
 

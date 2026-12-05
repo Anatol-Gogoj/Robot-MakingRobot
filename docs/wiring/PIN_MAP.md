@@ -55,7 +55,7 @@ All endstops are NO (normally-open), wired **COM → Mega GND, NO → signal pin
 | K    | C      | 63  | `K_MIN_PIN`     | MIN (-1)       | **Syringe fully-open (retracted) switch.** Pin 63 (A9, AUX-2 header). Converted from E0 extruder. `INVERT_K_DIR true` (flipped vs old E0 so `-C` homes toward the switch). |
 | K    | C      | 64  | `K_MAX_PIN`     | — (K homes to MIN) | **Syringe fully-pushed switch, C_MAX** (#284, ADR-0023). Pin 64 (A10, AUX-2 header), `USE_KMAX_PLUG`, `K_MAX_ENDSTOP_INVERTING true`. With `ENDSTOPS_ALWAYS_ON_DEFAULT` off it is reported by `M119` and stops nothing; the soft endstop `K_MAX_POS` limits a +C push. Not yet drawn on the wiring sheets. |
 
-Homing order (`G28`, via patched `G28.cpp`): **lid open (servo 1 → 30°) → Z → Y → J → gripper close (servo 0 → 90°) → X → I**, then K (Syringe) only when the `G28` names C (#284). `HOME_Z_FIRST` enabled, `Z_SAFE_HOMING` disabled.
+Homing order (`G28`, via patched `G28.cpp`): **Z → lid open (servo 1 → 30°) → Y → J → gripper close (servo 0 → 90°) → X → I**, then K (Syringe) only when the `G28` names C (#284). `HOME_Z_FIRST` enabled, `Z_SAFE_HOMING` disabled.
 
 **Note:** since #284 a bare `G28` does not home the syringe (K); `G28 C` does, retracting the plunger fully open, at a syringe swap only. Until C is homed the firmware refuses any `G0`/`G1` with a C word. The pin-63 switch must be wired before any `G28 C`, or K homing runs to its full soft-travel and halts.
 
@@ -105,7 +105,7 @@ Both modules share a dedicated 3.3 V buck converter rail (grounded to the Mega).
 | GND             | GND      | J11 GND               | Common ground required |
 | (5 V logic)     | ?        | J11 5V / ISOVDD       | **UNVERIFIED.** This file used to say the ODrive supplies J11's logic side; `claude.md` says the Mega's 5 V feeds ISOVDD. J11 is the isolated connector, so the two wirings exclude each other, and the wrong one leaves the isolator unpowered. Confirm on the bench before wiring. |
 
-Motor: D5312s-330kV BLDC with AMT102 incremental encoder. G-codes: `M750` (spin cycle), `M751` (set home datum), `M752` (index search), `M753` (UART diagnostic). See `SpincoaterPinMap.jfif` for the J11 connector pinout image.
+Motor: D5312s-330kV BLDC with AMT102 incremental encoder. G-codes: `M750` (spin cycle), `M751` (set home datum), `M752` (index search), `M753` (UART diagnostic). See `docs/spincoater/SpincoaterPinMap.jfif` for the J11 connector pinout image.
 
 **ODrive protocol note:** On AVR, `Serial.println()` sends `\r\n` — the ODrive rejects the stray `\r`. All ODrive UART writes in `spincoater.cpp` use `print()` + `write('\n')` instead of `println()`. See gotcha #11 in `claude.md`.
 
@@ -206,5 +206,5 @@ Used since this table was first written: 37, 41 and 49 (U axis, drawn), 39 (UV l
 - Advanced config (SPINCOATER, DIRECT_PIN_CONTROL): `firmware/Marlin-2.1.2.7/Marlin/Configuration_adv.h`
 - Control box interface table (pins, Pi GPIO, entries, slots): `docs/wiring/interface.md`
 - Gotchas and bring-up notes: `claude.md`
-- User-facing usage: `README.md`
-- ODrive J11 connector pinout image: `SpincoaterPinMap.jfif`
+- User-facing usage: the root `README.md`
+- ODrive J11 connector pinout image: `docs/spincoater/SpincoaterPinMap.jfif`
