@@ -119,7 +119,8 @@ pad tops out at 345.238, under C's beams. Nothing else crosses any beam over bot
 
 The 2026-11-20 storage study put B2 at the second plate (z 344.4). In v4 that height lies 0.6 over C's tube rim, and
 the head's legs at C come down to 348 (grown), so B2 is now a second stack-top beam; a double pick still shows,
-because raising the stack after it takes two pitches before CB1 blocks. The owner has not confirmed this change yet.
+because raising the stack after it takes two pitches before CB1 blocks. The owner accepted this on 2026-12-05, on the storage lead's
+approval: it is the only thing that catches a cut receiver lead on C.
 
 ## Source tags
 
