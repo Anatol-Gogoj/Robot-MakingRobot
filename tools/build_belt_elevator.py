@@ -96,8 +96,10 @@
 #   motor floor run widened toward -x, screw-down tie bases and a tie post in the ULM riser (CableTies), and a check
 #   that every tie point sits on a part.
 
+import csv
 import math
 import os
+import re
 
 import FreeCAD
 import Part
@@ -1208,6 +1210,16 @@ def CartLoopY(g):
     return (g["Col"]["C"][1] + g["Col"]["D"][1]) / 2
 
 
+def CartLoopLen(g):
+    """The cartridge loop's length on the pitch lines (mm): a quarter wrap on the 30T drive, the two vertical runs, a
+    quarter wrap on the bottom 20T idler and on each top 20T idler (3/4 of a 20T circle in all), the top span between
+    the top idlers and the strand between the bottom pulleys. Moved here from Checks() by #376."""
+    q = CartGeom(g)
+    rI = (2 * PC["IdToothR"] + 0.508) / 2
+    return (math.pi * g["R"] / 2 + 2 * (PC["IdlerZ"] - P["ShaftZ"]) + 3 * math.pi * rI / 2
+            + (q["IdlerY"]["C"] - q["IdlerY"]["D"]) + math.hypot(PC["BotIdlerY"] - PC["DriveY"], g["R"] - rI))
+
+
 def CartGeom(g):
     """Derived plan and height values of the shared tower, and the web profile of each column."""
     q = {}
@@ -2148,9 +2160,7 @@ def Checks(g, fixed, refs, brackets, notch):
              (LA["BeltT0"] + LA["StallN"]) * math.sin(math.radians(kink))))
     # CHANGED (lane cart-fixed): the shared cartridge tower
     q = CartGeom(g)
-    rI = (2 * PC["IdToothR"] + 0.508) / 2
-    loop = (math.pi * g["R"] / 2 + 2 * (PC["IdlerZ"] - P["ShaftZ"]) + 3 * math.pi * rI / 2
-            + (q["IdlerY"]["C"] - q["IdlerY"]["D"]) + math.hypot(PC["BotIdlerY"] - PC["DriveY"], g["R"] - rI))
+    loop = CartLoopLen(g)     # CHANGED (#376): a function, so the BoM reads the same loop length
     Line("  cartridge (one shared loop): plane x %.1f, 30T drive on D's run at y %.2f and a 20T idler on C's run at y "
          "%.2f, both on axles along x at z %.1f; two 20T top idlers" % (PC["BeltX"], PC["DriveY"], PC["BotIdlerY"],
                                                                       P["ShaftZ"]))
@@ -2671,6 +2681,7 @@ def Joints(g, fixed):
                  "the S2 prop force %.1f N, in shear" % STR["TieS2"], "s"))
     rows.append(("library spine tube on the foot's spigot: 2 x M5 cross bolts, 15 apart", "M5", m2 / 15.0 / 2,
                  "the spine's S2 base moment as a couple, in shear", "s"))
+    JointLabels[:] = [(row[0], row[1]) for row in rows]    # ADDED (#376): the BoM needs fasteners for every joint
     aSh = aBo * 0.577
     for row in rows:
         name, sz, force, why = row[:4]
@@ -3429,6 +3440,445 @@ def CartStructure(g):
     return out, rows, bad[0]
 
 
+# ---------------------------------------------------------------------------------------------------- BoM
+# ADDED (#376): the towers' bill of materials, CAD/15_storage_towers/15-10_Belt_elevator_v04_bom.csv, written from the
+# same snapshot the checks run on, so it cannot drift from the CAD (it is written even when a check fails, as the other
+# outputs are: read the check report first). Every solid of the snapshot is counted:
+#   - a made part (role printed, steel or cut) by its PartFiles row; the row's count token (Npcs) must equal the number
+#     of solids in the model, and its material and process come from the row's name;
+#   - a bought part or a belt by BomBoughtMatch; a solid that no pattern claims stops the run.
+# Joints() records each joint it checks as (label, size) in JointLabels. Every label needs a row in BomFasteners() whose
+# kinds include that size; a joint's fastener count is in its label's text, so a changed count changes the label and
+# trips the check. Parts the model does not draw (fasteners, cable ties, the electrics of the storage interface) are
+# listed from the values that set them, read from stowage_interface.py (SI) and the dicts above where they exist; the
+# few counts with no value anywhere (the steel angles, the PE screws and rivet nuts) are typed in BomFasteners() from
+# the comments that state them.
+# Status: CHOSEN (the source names the part, or the size of a standard part, and v4 fixes it), ASSUMED (the source gives a
+# size or a stand-in but no part is chosen), OPEN (no part is chosen at all). "Decide in" names the issue or ADR that
+# settles an ASSUMED or OPEN line, or a TBD process (#326). No prices: none are read from vendor pages here.
+JointLabels = []          # filled by Joints()
+BomFile = ModelStem + "_bom.csv"
+BomCols = ("Line", "Group", "Part", "Library", "Cartridge", "Cables", "Qty", "Unit", "Size or length", "Material",
+           "Process", "Vendor", "Part number", "Status", "Decide in", "Notes")
+BeltClampAllow = 60.0     # mm of belt per clamp: two ends of about 30 mm each held in it and trimmed (ASSUMED, #376)
+CableSlack = 1.15         # strip-side cable length over its CablePaths polyline, for bends and service loops (ASSUMED)
+ShaftStockL = 500.0       # Phidgets TRM4000_0: 8 mm ground shaft, 0.5 m (P ShaftD)
+
+# bought solids: (name pattern, BomBought key); the first match wins
+BomBoughtMatch = [
+    (r"^(Lib|Cart)Motor17HS08$", "Motor"), (r"^(Lib|Cart)Worm$", "Worm"), (r"^(Lib|Cart)Wheel$", "Wheel"),
+    (r"^(Lib|Cart)WormShaft$", "WormShaft"), (r"^(Lib|Cart)Coupler$", "Coupler"), (r"^(Lib|Cart)RollPin$", "RollPin"),
+    (r"^(Lib|Cart)Bearing626", "B626"), (r"^(Lib|Cart)Bearing608|^Shaft608", "B608"), (r"^Idler625_", "B625"),
+    (r"^(Lib|Cart)CommonShaft$", "Shaft8"), (r"^PulleyDrive", "Pulley30T"), (r"^CollarDrive", "Collar8"),
+    (r"^PulleyIdlerAB$", "Idler20TLib"), (r"^IdlerShaftAB$", "Shaft5"), (r"^IdlerPulleyCD", "Idler20TCart"),
+    (r"^IdlerAxleCD", "AxleM5"), (r"^IdlerNutCD", "NutM5Thin"),
+    (r"^Rail[AB]$", "RailMGN12"), (r"^Block[AB]\d$", "BlockMGN12H"), (r"^Rail[CD]$", "RailMGN7"),
+    (r"^Block[CD]\d$", "BlockMGN7H"), (r"^SpineTube$", "LibTube"), (r"^PeLug", "PeLug"), (r"^TieBase_", "TieBase"),
+]
+# BomBought: group, part, unit, length ("cut": the solids' lengths are the size), material, process, vendor, part
+# number, status, decide in, notes. Sources are the P, LA and PC comments named in each note.
+BomBought = {
+    "Motor": ("Drive", "Stepper motor, NEMA 17 pancake, 1.0 A", "pcs", False, "-", "bought", "StepperOnline",
+              "17HS08-1004S", "CHOSEN", "-",
+              "42 x 42 x 21.5 body, 5 mm shaft 20 long (listing read 2026-11-28; the model draws 42.3); U and I drivers "
+              "at 0.5 A (P)"),
+    "Worm": ("Drive", "Worm, steel, 16 mm pitch diameter, 6 mm bore", "pcs", False, "steel", "bought", "McMaster-Carr",
+             "57545K633", "CHOSEN", "-", "OD 18, length 32 (P); runs dry against the nylon wheel"),
+    "Wheel": ("Drive", "Worm wheel, nylon, 50:1 with the worm, 8 mm bore", "pcs", False, "nylon", "bought",
+              "McMaster-Carr", "4037N133", "CHOSEN", "-",
+              "= KHK PG1-50R1, mounting distance 33 (P); OD 53, hub 30 x 10, pinned to the shaft; a spare is its own line"),
+    "WormShaft": ("Drive", "Worm shaft, 6 mm steel", "cut piece", "cut", "steel", "bought, cut to length", "-", "-",
+                  "ASSUMED", "#282", "no part named; through the worm, both 626 and half the coupler (P WormBore)"),
+    "Coupler": ("Drive", "Shaft coupler, 5 mm to 6 mm, 14 x 20", "pcs", False, "-", "bought", "-", "-", "ASSUMED",
+                "#282", "size ASSUMED in P (CouplerD, CouplerL); motor 5 mm to worm shaft 6 mm"),
+    "RollPin": ("Drive", "Roll pin, 2 mm, wheel hub to common shaft", "pcs", "length", "steel", "bought", "-", "-",
+                "ASSUMED", "#282", "P RollPinD, through the wheel hub (30 across)"),
+    "B626": ("Drive", "Ball bearing 626, 6 x 19 x 6", "pcs", False, "steel", "bought", "-", "626", "CHOSEN", "-",
+             "worm shaft, in the housing's left wall and rib (P B626); standard size, no brand named"),
+    "B608": ("Drive", "Ball bearing 608, 8 x 22 x 7", "pcs", False, "steel", "bought", "-", "608", "CHOSEN", "-",
+             "common shafts: two per stage in the 6061 carriers, one in the library pillow block (P B608); standard "
+             "size, no brand named"),
+    "B625": ("Drive", "Ball bearing 625-2Z, 5 x 16 x 5", "pcs", False, "steel", "bought", "SKF", "625-2Z", "CHOSEN",
+             "-", "library top idler shaft, one per 6061 cheek; C0 0.38 kN (SKF table read through RS Components, "
+             "2026-11-28, LA Brg625)"),
+    "Shaft8": ("Drive", "Common shaft, 8 mm ground", "cut piece", "cut", "steel", "bought, cut to length", "Phidgets",
+               "TRM4000_0", "CHOSEN", "-", None),
+    "Pulley30T": ("Drive", "GT2 30T drive pulley, 8 mm bore, set screws", "pcs", False, "-", "bought", "-", "-",
+                  "ASSUMED", "#282",
+                  "part not chosen (P PulleyTeeth): toothed width 11 as v3's Phidgets TRM4105_0, hub 16 x 5 ASSUMED"),
+    "Collar8": ("Drive", "Shaft collar, 8 mm, set screw", "pcs", False, "steel", "bought", "-", "-", "ASSUMED", "#282",
+                "16 OD x 8 ASSUMED, not read (P CollarOD); library drive shaft, past the pillow block"),
+    "Idler20TLib": ("Drive", "GT2 20T pulley, 5 mm bore, flanged, set screws", "pcs", False, "-", "bought", "-", "-",
+                    "ASSUMED", "#282", "library top turn, set-screwed to its 5 mm shaft; a common GT2 20T, not read "
+                    "(LA IdPul: toothed width 7, flange r 8, hub r 6.5 x 6.5)"),
+    "Shaft5": ("Drive", "Idler shaft, 5 mm steel", "cut piece", "cut", "steel", "bought, cut to length", "-", "-",
+               "ASSUMED", "#282", "library top idler, in two SKF 625-2Z (LA); no part named"),
+    "Idler20TCart": ("Drive", "GT2 20T toothed idler, 5 mm bore, 6 mm belt, two bearings", "pcs", False, "-", "bought",
+                     "Ooznest", "20 Teeth 6mm GT 2MR Timing Belt Toothed Idler (5mm Bore)", "CHOSEN", "-",
+                     "order built on two MR105ZZ (NSK MR105ZZMC3, C0r 168 N) or 5 x 10 x 4 bearings with C0r >= 168 N "
+                     "(PC IdBrgC0); flange 18 x 0.75 ASSUMED; two top idlers and the bottom idler"),
+    "AxleM5": ("Drive", "Idler axle, M5", "pcs", "length", "steel", "bought", "-", "-", "ASSUMED", "#282",
+               "cartridge idlers, cantilevered from the idler head and the bottom idler block; an M5 screw or a 5 mm axle "
+               "threaded at its free end, not chosen"),
+    "NutM5Thin": ("Drive", "Thin nut, M5", "pcs", False, "steel", "bought", "-", "-", "ASSUMED", "#282",
+                  "on the free end of each cartridge idler axle (PC AxleNutX)"),
+    "RailMGN12": ("Guides", "Linear rail, MGN12, cut to length", "cut piece", "cut", "steel", "bought, cut to length",
+                  "HIWIN", "-", "CHOSEN", "-",
+                  "the rail of the MGN12H blocks, on the library spine tube's y faces; its section (12 x 8) and hole "
+                  "pitch are ASSUMED from memory of the HIWIN table, not read (LA): read them and the order code in "
+                  "HIWIN G99TE24-2410 before ordering; buy each rail with its two blocks as one set"),
+    "BlockMGN12H": ("Guides", "Linear block, MGN12H", "pcs", False, "steel", "bought", "HIWIN", "MGN12H", "CHOSEN", "-",
+                    "two per library carriage; C0 5.88 kN, MR 38.22 N.m (HIWIN G99TE24-2410 p. 88, read 2026-11-28); "
+                    "preload Z0"),
+    "RailMGN7": ("Guides", "Linear rail, MGN7, cut to length", "cut piece", "cut", "steel", "bought, cut to length",
+                 "HIWIN", "-", "CHOSEN", "-",
+                 "the rail of the MGN7H blocks, on the cartridge spine's y faces, WR 7 x HR 4.8, M2 at pitch 15 (PC, "
+                 "HIWIN G99TE24-2410 p. 88); order code not read; buy each rail with its two blocks as one set"),
+    "BlockMGN7H": ("Guides", "Linear block, MGN7H", "pcs", False, "steel", "bought", "HIWIN", "MGN7H", "CHOSEN", "-",
+                   "two per cartridge carriage; C0 1.96 kN, MR 7.64 N.m (HIWIN G99TE24-2410 p. 88, read 2026-11-28); "
+                   "preload Z0"),
+    "LibTube": ("Structure", "Library spine, 6061-T6 rectangular tube 1.5 x 0.75 x 0.125 in", "cut piece", "cut",
+                "6061-T6", "stock, cut to length", "McMaster-Carr", "-", "ASSUMED", "#282",
+                "stock size ASSUMED, not read (LA SpineX); drilled for the PE rivet nut and the spigot's cross bolts"),
+    "PeLug": ("Cable hardware", "Ring lug, M5, for a PE home-run lead", "pcs", False, "copper", "bought", "-", "-",
+              "ASSUMED", "#282", "one per PE point (SI.PeRule, ADR-0009): library spine, StorageTie, cartridge spine; "
+              "OD 9.5 on the spines, 8 on the StorageTie (PC PeLugR, ST PeR), ASSUMED"),
+    "TieBase": ("Cable hardware", "Cable tie mount, screw-down, 12 x 12 x 6, one M3, for 4.8 mm ties", "pcs", False,
+                "nylon", "bought", "-", "-", "ASSUMED", "#282",
+                "SI.TieBase, size ASSUMED until a part is chosen; the checks rerun with the real size"),
+}
+BomBoughtOrder = list(BomBought)
+BomMadeVendor = {"LibSpineFin": "SendCutSend", "LibBasePlate": "SendCutSend", "LibCarriagePlateA": "SendCutSend",
+                 "LibCarriagePlateB": "SendCutSend"}    # LA FinT, BaseT and PlateT name SendCutSend
+# made parts whose status is not CHOSEN: (status, decide in, note)
+BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon steel tube, 0.120 in wall: stock size "
+                                                  "ASSUMED, not read (PC SpineWall)"),
+                 "StorageTie": ("CHOSEN", "-", "the process token says stock; 37 mm is not a common flat bar width, so "
+                                               "check the stock before ordering (or cut it from 2 mm sheet)")}
+
+
+def BomMm(v):
+    """A length in mm to one decimal, without a trailing .0."""
+    s = "%.1f" % (round(v, 6) + 1e-9)
+    return s[:-2] if s.endswith(".0") else s
+
+
+def BomDims(it):
+    bb = it.Shape.BoundBox
+    return sorted((bb.XLength, bb.YLength, bb.ZLength), reverse=True)
+
+
+def BomPathLen(pts):
+    return sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+
+
+def BomTower(it):
+    """The BoM column a solid counts in: Library, Cartridge or Cables (stow point, riser post, tie bases)."""
+    return {"LibraryTower": 0, "CartridgeTower": 1, "CableRoutes": 2}[OwnerOf(it)]
+
+
+def BomFasteners(g, n, items):
+    """Fasteners by joint: (label, column, [(kind, count)]). The labels of the Joints() rows are copied exactly (each
+    must be here); the rest come from the parts' comments. Counts per joint are the Joints rows' own counts times the
+    model's part counts; sizes are the Joints sizes (ASSUMED where no part is chosen); lengths are not designed."""
+    railLen = {k[-1]: max(BomDims(it)) for k, it in items.items() if re.match(r"^Rail[A-D]$", k)}
+    rows = [
+        ("library blocks: 4 x M3 per MGN12H into the plate", 0, [("M3 screw", 4 * n["BlockMGN12H"])]),
+        ("library belt clamp tab: 2 x M3 cap", 0, [("M3 screw", 2 * n["LibTab"])]),
+        ("library pad arm to plate: 2 x M4, 20 apart in z", 0, [("M4 screw", 2 * n["LibPadArm"])]),
+        ("library pad disc to arm: 3 x M4", 0, [("M4 screw", 3 * n["LibPadDisc"])]),
+        ("library spine to base plate: 2 steel angles, 4 x M5, 30 apart", 0, [("steel angle", 2), ("M5 screw", 4)]),
+        ("library base plate to table: 4 x M5, 40 apart in y", 0, [("M5 screw", 4)]),
+        ("library head plate to spine top: 2 steel angles, 4 x M4 in rivet nuts", 0,
+         [("steel angle", 2), ("M4 screw", 4), ("M4 rivet nut", 4)]),
+        ("cartridge pad to web: 3 x M3", 1, [("M3 screw", 3 * n["PadCart"])]),
+        ("cartridge saddle to base plate: 4 x M5, 12 apart in y", 1, [("M5 screw", 4)]),
+        ("cartridge spine tube on the saddle's spigot: 2 x M5 cross bolts", 1, [("M5 screw", 2), ("M5 nut", 2)]),
+        ("cartridge base plate to posts and posts to table: 2 x M5 each", 1, [("M5 screw", 2 * 2 * n["BasePost"])]),
+        ("cartridge idler head to spine top: 2 x M4 into an end plug", 1, [("M4 screw", 2)]),
+        ("cartridge bottom idler block: 2 x M4 into the table, the base bar on its top (2 x M4)", 1,
+         [("M4 screw", 4)]),
+        ("StorageTie ends: a steel angle and 2 x M4 each end", 0, [("steel angle", 2), ("M4 screw", 4)]),
+        ("library spine tube on the foot's spigot: 2 x M5 cross bolts, 15 apart", 0, [("M5 screw", 2), ("M5 nut", 2)]),
+    ]
+    labels = dict(JointLabels)
+    missing = sorted(set(labels) - set(r[0] for r in rows))
+    stale = sorted(set(r[0] for r in rows) - set(labels))
+    assert not missing and not stale, "BoM fasteners and Joints() disagree: no BoM row for %s, no joint for %s" % (
+        missing, stale)
+    for label, col, kinds in rows:
+        assert any(k.startswith(labels[label] + " ") for k, c in kinds), "BoM: joint %r is %s, its BoM row is %s" % (
+            label, labels[label], kinds)
+    rows += [
+        ("motor to worm housing: 4 x M3 per NEMA 17 face", None, [("M3 screw", 4)]),
+        ("MGN12 rails to the spine tube: M3 at a 25 pitch (pitch ASSUMED, HIWIN table not read)", 0,
+         [("M3 screw", sum(int(railLen[k] // 25.0) + 1 for k in "AB"))]),
+        ("MGN7 rails to the spine and saddle: M2 at a 15 pitch", 1,
+         [("M2 screw", sum(int(railLen[k] // 15.0) + 1 for k in "CD"))]),
+        ("MGN7H blocks into the carriage plates: 4 x M2 per block", 1, [("M2 screw", 4 * n["BlockMGN7H"])]),
+        ("library rail stops into the foot: 2 x M3 each", 0, [("M3 screw", 2 * n["RailStopLib"])]),
+        ("library 608 bearing carriers to the table: 2 x M4 each", 0, [("M4 screw", 2 * n["BearingCarrier"])]),
+        ("cartridge 608 bearing carriers to the table: 2 x M4 each", 1, [("M4 screw", 2 * n["BearingCarrierCart"])]),
+        ("cartridge belt ends: one M2 per wedge, two wedges per carriage", 1, [("M2 screw", 2 * n["CartCarriage"])]),
+        ("stow point post foot to the table: 2 x M4", 2, [("M4 screw", 2)]),
+        ("riser tie post foot to the table: 2 x M4", 2, [("M4 screw", len(SI.RiserTiePost["BoltY"]))]),
+        ("tie bases: 1 x M3 each", 2, [("M3 screw", n["TieBase"])]),
+        ("PE leads: library spine (rivet nut), StorageTie (tapped hole)", 0, [("M5 screw", 2), ("M5 rivet nut", 1)]),
+        ("PE lead: cartridge spine (rivet nut)", 1, [("M5 screw", 1), ("M5 rivet nut", 1)]),
+    ]
+    return rows
+
+
+def BomRows(g, fixed, moving):
+    """Every BoM line as a list of the BomCols values after Line."""
+    rows = []
+    snap = fixed + moving
+    byName = {it.Name: it for it in snap}
+
+    def Cols(q):
+        return ["" if not v else v for v in q] + [sum(q)]
+
+    # ---- made parts: one line per PartFiles row
+    made = {}
+    for it in snap:
+        if it.Role in ("printed", "steel", "cut"):
+            assert it.PartKey, "BoM: made part %s has no PartKey" % it.Name
+            made.setdefault(it.PartKey, []).append(it)
+    madeRows = []
+    for key, stem in sorted(PartFiles.items(), key=lambda kv: kv[1]):
+        its = made[key]
+        m = re.match(r"^(\d+-\d+)_(.+?)_v(\d+)_(?:(.*)_)?(\d+)pcs_(.+)$", stem)
+        assert m, "BoM: PartFiles name %s does not parse" % stem
+        cid, part, ver, mat, npcs, proc = m.groups()
+        assert int(npcs) == len(its), "BoM: %s says %s pcs, the model has %d" % (stem, npcs, len(its))
+        q = [0, 0, 0]
+        for it in its:
+            q[BomTower(it)] += 1
+        d = BomDims(its[0])
+        if proc.startswith("N0.4_"):
+            mat, proc = proc[len("N0.4_"):], "printed (FFF, 0.4 mm nozzle)"
+            vendor = "in house"
+        else:
+            mat = mat.replace("_", " ").replace("6061", "6061-T6")
+            vendor = BomMadeVendor.get(key, "-")
+            proc = {"laser": "laser cut", "stock": "stock, cut to length"}.get(proc, proc)
+        size = ("cut length %s mm (section %s x %s)" % (BomMm(d[0]), BomMm(d[1]), BomMm(d[2])) if "stock" in proc
+                else "%s x %s x %s mm (bounding box)" % tuple(BomMm(v) for v in d))
+        st, dec, note = BomMadeStatus.get(key, ("CHOSEN", "-", ""))
+        if proc == "TBD":
+            dec = "#326" if dec == "-" else dec + ", #326"
+        note = ("; ".join(x for x in (note, "STEP: %s.step" % stem) if x))
+        madeRows.append(["Made", part.replace("_", " ")] + Cols(q) +
+                        ["pcs", size, mat, proc, vendor, "CAD %s v%s" % (cid, ver), st, dec, note])
+
+    # ---- bought parts and belts
+    got = {}
+    belts = {0: [], 1: []}
+    for it in snap:
+        if it.Role == "belt":
+            belts[BomTower(it)].append(it)
+            continue
+        if it.Role in ("printed", "steel", "cut"):
+            continue
+        assert it.Role == "bought", "BoM: %s has role %s" % (it.Name, it.Role)
+        key = next((k for pat, k in BomBoughtMatch if re.search(pat, it.Name)), None)
+        assert key, "BoM: no BomBought line claims %s" % it.Name
+        got.setdefault(key, []).append(it)
+    assert set(got) == set(BomBought), "BoM: BomBought lines without a part: %s" % sorted(set(BomBought) - set(got))
+    boughtRows = {}
+    for key in BomBoughtOrder:
+        grp, part, unit, cut, mat, proc, vendor, pn, st, dec, note = BomBought[key]
+        its = sorted(got[key], key=lambda it: (BomTower(it), it.Name))
+        q = [0, 0, 0]
+        for it in its:
+            q[BomTower(it)] += 1
+        if cut:
+            size = cut + " " + " + ".join(BomMm(BomDims(it)[0]) for it in its) + " mm"
+        else:
+            size = "-"
+        if key == "Shaft8":
+            total = sum(BomDims(it)[0] for it in its)
+            note = ("cuts %s; order %d x %s mm (P ShaftD)" % (
+                ", ".join("%s %s" % (("library", "cartridge")[BomTower(it)], BomMm(BomDims(it)[0])) for it in its),
+                int(math.ceil(total / ShaftStockL)), BomMm(ShaftStockL)))
+        boughtRows[key] = [grp, part] + Cols(q) + [unit, size, mat, proc, vendor, pn, st, dec, note]
+
+    # spare worm wheel: the wheel is inspected after any stall or crash (checks, worm stage)
+    w = BomBought["Wheel"]
+    spare = ["Spares", "Worm wheel, spare", "", "", "", 1, "pcs", "-", w[4], w[5], w[6], w[7], "CHOSEN", "-",
+             "the wheel is inspected after any stall or crash (worm stage check); replace a worn one"]
+
+    # belts: one GT2 loop per tower, bought as open belt by length
+    lib = g["LoopLen"]["lib"]
+    cart = CartLoopLen(g)
+    assert len(belts[0]) and len(belts[1]), "BoM: a tower has no belt"
+    beltRows = []
+    allLen = 0.0
+    for col, name, loop, pre in ((0, "library loop AB", lib, LA["BeltT0"]), (1, "cartridge loop CD", cart,
+                                                                        PC["BeltPreload"])):
+        cutL = loop + 2 * BeltClampAllow
+        allLen += cutL
+        q = [0, 0, 0]
+        q[col] = 1
+        beltRows.append(["Belts", "GT2 belt, 2 mm pitch, 6 mm wide, open, " + name] + Cols(q) +
+                        ["length", "%s mm in all (loop %s on the pitch line + 2 clamps x %s = %s, rounded up to 10 mm)"
+                         % (BomMm(math.ceil(cutL / 10.0) * 10.0), BomMm(loop), BomMm(BeltClampAllow), BomMm(cutL)),
+                         "-", "bought, cut to length", "-", "GT2 6 mm", "CHOSEN", "-",
+                         "both runs clamped at the two carriages; how many pieces the belt is cut into depends on the "
+                         "clamps, which are not designed (%s mm per clamp covers two ends in it); set to %.0f N per run "
+                         "with a tension gauge" % (BomMm(BeltClampAllow), pre)])
+    beltRows[-1][-1] += "; both loops: %s m of belt in all" % BomMm(allLen / 1000.0)
+
+    # ---- counts for the fastener table
+    n = {k: len(v) for k, v in got.items()}
+    n.update({k: len(v) for k, v in made.items()})
+    n["BasePost"] = n["BasePost1"] + n["BasePost2"]
+    n["CartCarriage"] = n["CarriageArmC"] + n["CarriageArmD"]
+    n["LibTab"] = n["LibTabA"] + n["LibTabB"]
+    n["LibPadArm"] = n["LibPadArmA"] + n["LibPadArmB"]
+    n["LibPadDisc"] = n["LibPadDiscA"] + n["LibPadDiscB"]
+    fast = {}
+    uses = {}
+    for label, col, kinds in BomFasteners(g, n, byName):
+        for kind, cnt in kinds:
+            q = fast.setdefault(kind, [0, 0, 0])
+            cols = (0, 1) if col is None else (col,)
+            for c in cols:
+                q[c] += cnt
+            uses.setdefault(kind, []).append("%d %s" % (cnt * len(cols), label))
+    fastRows = []
+    order = ("M2 screw", "M3 screw", "M4 screw", "M5 screw", "M5 nut", "M4 rivet nut", "M5 rivet nut", "steel angle")
+    assert set(fast) <= set(order), "BoM: fastener kind not ordered: %s" % sorted(set(fast) - set(order))
+    for kind in order:
+        if kind not in fast:
+            continue
+        if kind == "steel angle":
+            fastRows.append(["Fasteners", "Steel angle bracket, bolted"] + Cols(fast[kind]) +
+                             ["pcs", "not designed", "steel", "bought", "-", "-", "ASSUMED", "#282",
+                              "; ".join(uses[kind])])
+            continue
+        fastRows.append(["Fasteners", kind[0].upper() + kind[1:] + ("" if "nut" in kind else ", socket head")] +
+                        Cols(fast[kind]) + ["pcs", "length not designed" if "screw" in kind else "-",
+                                            "steel 8.8" if "screw" in kind else "steel", "bought", "-", "-", "ASSUMED",
+                                            "#282", "sizes from Joints and the parts' comments, ASSUMED where no part is "
+                                                    "chosen; used in: " + "; ".join(uses[kind])])
+    fastRows.append(["Fasteners", "Fasteners the model does not count", "", "", "", 0, "-", "-", "-", "-", "-", "-",
+                     "OPEN", "#282", "the fin to the spine tube, the idler cheeks to the head plate, the pillow block "
+                     "to the base plate, the carriage plates to their tabs, bias bar and arms, the "
+                     "worm housing halves to each other, the worm's set screws and the bearings' retention"])
+
+    # ---- parts the model does not draw
+    notDrawn = [
+        ["Not modelled", "Library belt clamp plate", n["LibTab"], "", "", n["LibTab"], "pcs", "not designed", "-",
+         "TBD", "-", "-", "ASSUMED", "#282, #326", "one on each clamp tab, with the tab's 2 x M3 (LA TabT: clamp plate "
+                                                   "and screws not modelled)"],
+        ["Not modelled", "Cartridge belt wedge, tapered", "", 2 * n["CartCarriage"], "", 2 * n["CartCarriage"], "pcs",
+         "not designed", "-", "TBD", "-", "-", "ASSUMED", "#282, #326",
+         "holds a belt end against the toothed slot wall in a carriage plate, driven with one M2 (PC PlateH)"],
+        ["Not modelled", "Cartridge spine end plug, tapped 2 x M4", "", 1, "", 1, "pcs",
+         "fits the tube's %.2f bore" % (PC["SpineBX"] - 2 * PC["SpineWall"]),
+         "steel", "TBD", "-", "-", "ASSUMED", "#282, #326", "takes the idler head's 2 x M4 (Joints)"],
+        ["Not modelled", "Guards over the pulley nips and the worm mesh", "", "", "", 0, "-", "not designed", "-", "-",
+         "-", "-", "OPEN", "#282", "listed under Not modelled in the checks; a pinch point at each pulley and the worm"],
+        ["Not modelled", "Ground flats on the C and D tubes, two per tube", "", 2, "", 2, "tubes", "-", "-", "machined",
+         "-", "-", "ASSUMED", "#282", "one flat at x = %s (the box's slide) and one facing the spine, each leaving at least "
+         "%s mm of the tube's wall (PC TubeFlatGap, TubeMinWall); done by the tube's supplier or in the lab (ASSUMED); "
+         "the tubes themselves are not in this BoM" % (BomMm(PC["SlideX"]), BomMm(PC["TubeMinWall"]))],
+    ]
+
+    # ---- cable hardware and electrics, from the storage interface
+    nTies = sum(len(v) for v in SI.CableTies.values())
+    nClips = sum(1 for v in SI.CableTies.values() for t in v if t[2].startswith("Tube"))
+    peQ = [0, 0, 0]
+    for it in got["PeLug"]:
+        peQ[BomTower(it)] += 1
+    hh, fx = LA["HeadHole"], LA["FootChanX"]
+    cableHw = [
+        ["Cable hardware", "Cable tie, nylon, 4.8 mm", "", "", nTies, nTies, "pcs", "-", "nylon", "bought", "-", "-",
+         "ASSUMED", "#282", "one per tie point of SI.CableTies (bases, posts, the idler head and C's tube)"],
+        ["Cable hardware", "Cable clip with a standoff, on C's tube", "", "", nClips, nClips, "pcs",
+         "standoff up to %s mm" % BomMm(SI.TieSupportReach), "-", "bought", "-", "-", "ASSUMED", "#282",
+         "SI.TieSupportReach; on the tube's wall, clear of the web's slot"],
+        ["Cable hardware", "PE home-run lead, green-yellow"] + Cols(peQ) + ["pcs", "length not designed", "copper",
+                                                                           "bought", "-", "-", "ASSUMED", "#282",
+                                                                           SI.PeRule],
+        ["Cable hardware", "Edge trim for cable holes", 2, "", "", 2, "pieces",
+         "about %s mm (library head plate's hole) + %s mm (the foot's channel exit)" % (
+             BomMm(2 * (hh[1] - hh[0] + hh[3] - hh[2])), BomMm(2 * (fx[2] - fx[1] + fx[4] - fx[3]))),
+         "-", "bought", "-", "-", "ASSUMED", "#282",
+         "SI.EdgeTrim: a %s mm trim or grommet wherever a cable passes a hole or a tube end; the hole perimeters are LA "
+         "HeadHole and FootChanX" % BomMm(SI.EdgeTrim)],
+    ]
+    assert "TB6600" in SI.AxisMap["U"]["Driver"] and "0.5 A" in SI.AxisMap["U"]["Driver"]
+    lib_beams = [k for k in SI.BeamPins if k.startswith("Library")]
+    cart_beams = [k for k in SI.BeamPins if not k.startswith("Library") and "Optional" not in k]
+    opt_beams = [k for k in SI.BeamPins if "Optional" in k]
+    pins = ", ".join("%s pin %d" % (k, v["Pin"]) for k, v in SI.BeamPins.items())
+    mLen = {k: BomPathLen(SI.CablePaths[k]["Points"]) * CableSlack for k in ("U", "I")}
+    bLen = {k: BomPathLen(SI.CablePaths[k]["Points"]) * CableSlack for k in ("BeamLib", "BeamCD")}
+    nb = len(lib_beams) + len(cart_beams)
+    electrics = [
+        ["Electrics", "Stepper driver TB6600, U axis", 1, "", "", 1, "pcs", "96 x 68 x 28 mm (measured)", "-", "bought",
+         "same model as the seven on hand", "TB6600", "CHOSEN", "ADR-0022",
+         "eighth driver on the drivers' rail, fuse F2-12, set to 0.5 A (SI.AxisMap); also a line of "
+         "docs/wiring/bom_frame.csv: order it once. The I axis reuses today's A (I) TB6600"],
+        ["Electrics", "Motor cable, shielded, 4 conductors and drain", 1, 1, "", 2, "cut piece",
+         "U %s mm, I %s mm (path x %.2f)" % (BomMm(mLen["U"]), BomMm(mLen["I"]), CableSlack), "-", "bought", "-", "-",
+         "ASSUMED", "no issue yet (control box lead)",
+         "motor to the GX16-5 at the ULM grommet (SI.CablePaths); " + SI.ShieldRule],
+        ["Electrics", "Inline connector pair GX16-5, motor pigtail", 1, 1, "", 2, "mated pairs",
+         "about %s across, %s mated (ASSUMED)" % tuple(BomMm(v) for v in SI.Pigtail["MotorConnectorEnvelope"]), "-",
+         "bought", "-", SI.Pigtail["MotorConnector"], "ASSUMED", "ADR-0029: the owner confirms GX16-5",
+         "pin 5 the shield drain; the box side is a %s mm pigtail from ULM; mated pair parks at P-ULM" %
+         BomMm(SI.Pigtail["Length"])],
+        ["Electrics", "Beam sensor, NPN open collector, 24 V", len(lib_beams), len(cart_beams), "", nb, "pcs",
+         "not chosen", "-", "bought", "-", "-", "OPEN", "no issue yet",
+         "%s (SI.BeamPins); the optional D beam is its own line; %s; %s; where each beam sits on its column is not "
+         "designed" % (pins, SI.BeamWiring["Output"], SI.BeamWiring["Supply"])],
+        # ADDED (#376, coordinator 2026-12-05): D's optional beam, from SI.BeamPins, is not to be ordered: PR #377 (the
+        # control box DIN nest) leaves 4.3 mm on the field rail where its 3-pole block needs 10.5 mm
+        ["Electrics", "Beam sensor for D, optional (with its cable, pull-up and block)", "", "", "", 0, "pcs",
+         "not chosen", "-", "-", "-", "-", "OPEN", "a new issue to the control box lead, if D's beam is required",
+         "%s; not ordered: per PR #377 (control box DIN nest, open) its 3-pole terminal block (10.5 mm) no longer fits the "
+         "field rail, which has 4.3 mm left; the control box lead keeps D's beam optional with no block" % ", ".join(
+             "%s pin %d" % (k, SI.BeamPins[k]["Pin"]) for k in opt_beams)],
+        ["Electrics", "Beam cable, shielded, 3 conductors and drain", len(lib_beams), len(cart_beams), "", nb,
+         "cut piece", "A and B %s mm each from the library head plate's hole, B1 and B2 at most %s mm each (the path from D's "
+         "rim, which C's beams join in C's riser), to UL (paths x %.2f), plus each beam's own run to that start (not designed)" % (
+             BomMm(bLen["BeamLib"]), BomMm(bLen["BeamCD"]), CableSlack), "-", "bought", "-", "-",
+         "OPEN", "no issue yet", "one per beam into UL (SI.CableEntries, 4 at most); the strip side has no inline "
+                                 "connector; " + SI.ShieldRule],
+        ["Electrics", "Pull-up resistor 4.7 k, beam input", len(lib_beams), len(cart_beams), "", nb, "pcs", "-", "-",
+         "bought", "-", "-", "CHOSEN", "-", "fitted in the control box, one per beam (SI.BeamWiring); none for "
+                                           "D's optional beam (its own line)"],
+        ["Electrics", "Pluggable terminal block, beam cables at P-UL", len(lib_beams), len(cart_beams), "", nb, "pcs",
+         "plug about %s x %s mm" % tuple(BomMm(v) for v in SI.Pigtail["BeamPlug"]), "-", "bought", "-", "-", "OPEN",
+         "no issue yet (control box BoM)", "inside the box behind UL; in the control box's scope ('Pluggable inter-deck "
+                                     "terminals', not chosen in docs/wiring/bom_frame.csv)"],
+    ]
+
+    rows += [boughtRows[k] for k in BomBoughtOrder if BomBought[k][0] == "Drive"]
+    rows += beltRows
+    rows += [boughtRows[k] for k in BomBoughtOrder if BomBought[k][0] == "Guides"]
+    rows += [boughtRows[k] for k in BomBoughtOrder if BomBought[k][0] == "Structure"]
+    rows += madeRows + notDrawn + fastRows
+    rows += [boughtRows[k] for k in BomBoughtOrder if BomBought[k][0] == "Cable hardware"] + cableHw
+    rows += electrics + [spare]
+    for r in rows:
+        assert len(r) == len(BomCols) - 1, "BoM: row %s has %d values" % (r[1], len(r))
+        for v in r:
+            str(v).encode("ascii")
+    return rows
+
+
+def WriteBom(path, rows):
+    with open(path, "w", encoding="ascii", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(BomCols)
+        for i, r in enumerate(rows, 1):
+            w.writerow([i] + r)
+
+
 # ---------------------------------------------------------------------------------------------------- output
 def Main():
     g = Layout()
@@ -3448,6 +3898,10 @@ def Main():
     base = os.path.join(outDir, ModelStem)
     open(base + "_checks.txt", "w", encoding="ascii", newline="\n").write(
         "\n".join(checks) + "\n\n%d check(s) failed, %d warning(s)\n" % (bad, warn))
+    # ADDED (#376): the BoM, from the same snapshot (docs/storage/BOM.md)
+    bom = BomRows(g, fixed, moving)
+    WriteBom(os.path.join(outDir, BomFile), bom)
+    print("BoM: %d lines -> %s" % (len(bom), BomFile))
 
     doc = FreeCAD.newDocument("BeltElevator")
     groups, objs = {}, []
