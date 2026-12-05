@@ -594,8 +594,8 @@ def GateWarning(rep, named):
         if s.BoundBox.ZMax > 0.0:
             out.append("%s above the head top (mast tier r %.0f)" % (name, Hd["SL"]["HeadMastR"]))
     if out:
-        rep.Warning("outside the gate's checked envelope (#341 grows it over the sensor zone; the zone table does not "
-                    "change here): " + ", ".join(out))
+        rep.Warning("outside the gate's checked envelope (below the head top it covers the sensor zone since #341; "
+                    "above it the mast tier is a placeholder until #385): " + ", ".join(out))
 
 
 # ---------------------------------------------------------------- optics and heat

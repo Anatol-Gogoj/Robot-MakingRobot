@@ -119,7 +119,7 @@ Head clearance against the published Gripper-B profile and the head lead's secto
   PASS  Connector  least clearance to the published head profile 9.6 (>= 1.0) at u 66.0 v -21.5 F+102.2, against radius 59.8
   PASS  LedCable   least clearance to the published head profile 12.2 (>= 0.5) at u 67.6 v -24.8 F+112.9, against radius 59.8
   OWED  LedCable   381768 surface samples where the published profile gives no radius: above the head top (the Z carriage and our adapter) (see Owed below)
-  WARN  outside the gate's checked envelope (#341 grows it over the sensor zone; the zone table does not change here): Holder (r 86.4), Holder above the head top (mast tier r 50), Bridge (r 84.5), Connector (r 79.7)
+  WARN  outside the gate's checked envelope (below the head top it covers the sensor zone since #341; above it the mast tier is a placeholder until #385): Holder above the head top (mast tier r 50)
 
 Parts apart (least distance; 0 where they touch by design)
   PASS  Holder and HeatPlate touch without overlap (common volume 0.000)
