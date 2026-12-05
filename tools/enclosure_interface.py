@@ -43,7 +43,7 @@ import stowage_interface as Sto  # noqa: E402  (FreeCAD-free, revision C)
 
 IN = 25.4
 CFM = 0.3048 ** 3 / 60.0         # m^3/s per CFM
-Version = "v20261205-A"
+Version = "v20261205-B"
 
 Inputs = []                       # (name, value, tag, source), in order, for the report
 Basis = {}                        # name: the inputs a DERIV or INTERFACE value is computed from
@@ -817,7 +817,9 @@ LidOverSwingDeg = V("LidOverSwingDeg", 32.0, "ASSUMED", "reserved past the cure 
 LidPivotSide = V("LidPivotSide", "rear", "MEAS", "owner, 2026-12-04: the lid swings about a vertical axis on a rear "
                  "vertical member, at the RMR's rear, which is machine -Y (Head.YZeroAtBack, measured 2026-12-03)",
                  basis=("Head.YZeroAtBack",))
-BasinD = V("BasinD", 261.9, "PROVISIONAL", "spin coater lead, 2026-12-04: the basin's envelope diameter")
+BasinD = V("BasinD", 252.0, "CAD", "spin coater lead, 2026-12-05: tight bounding box of "
+           "CAD/11_spin_coater/11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP, 252.0 x 252.0 x 100.0, max radius "
+           "126.0 at basin z 31.3; the prototype has the same footprint (owner). Was 261.9 PROVISIONAL, the loose box")
 BasinRimH = V("BasinRimH", 276.2, "ASSUMED", "spin coater lead, 2026-12-04: the basin's rim at h 276.2 = the module's "
               "176.2 to the basin (MEAS, SpinModule) + the basin's height, taking the basin on the module and the module "
               "on the table")

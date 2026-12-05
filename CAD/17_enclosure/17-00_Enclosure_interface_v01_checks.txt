@@ -1,4 +1,4 @@
-Enclosure interface (issue 332) v20261205-A: checks
+Enclosure interface (issue 332) v20261205-B: checks
 Result: 0 check(s) failed, 22 owed, 1 conflict(s), 0 warning(s)
   CONFLICT (#365): as-built lid (+X park) vs library until the C2 bracket is built: its swing crosses the library at lid height (h 295.2..338.1; the library's pads, payload and sp...
 Frame: X = machine X, Y from the front lower member's inner face toward the back, h above the table (the members' and the box's undersides); the bench top is FootH below h 0 (0: no feet)
@@ -129,7 +129,7 @@ Inputs
   LidNormalOpenDeg           90.000                       MEAS        owner, 2026-12-04: 'just about 90' deg in plan between park (servo 30) and cure (servo 115), about the lid's vertical pivot axis; LidSwingDeg is the swing derived from the measured pivot and stowed centre
   LidOverSwingDeg            32.000                       ASSUMED     reserved past the cure end only (the open end has a bump stop, MEAS): a typed S above 115 at about 1.06 lid deg per servo deg (spin coater lead, 2026-12-04), unless a stop exists there
   LidPivotSide               rear                         MEAS        owner, 2026-12-04: the lid swings about a vertical axis on a rear vertical member, at the RMR's rear, which is machine -Y (Head.YZeroAtBack, measured 2026-12-03)
-  BasinD                     261.900                      PROVISIONAL spin coater lead, 2026-12-04: the basin's envelope diameter
+  BasinD                     252.000                      CAD         spin coater lead, 2026-12-05: tight bounding box of CAD/11_spin_coater/11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP, 252.0 x 252.0 x 100.0, max radius 126.0 at basin z 31.3; the prototype has the same footprint (owner). Was 261.9 PROVISIONAL, the loose box
   BasinRimH                  276.200                      ASSUMED     spin coater lead, 2026-12-04: the basin's rim at h 276.2 = the module's 176.2 to the basin (MEAS, SpinModule) + the basin's height, taking the basin on the module and the module on the table
   LidPivot                   X 127.0, Y 446.99            MEAS>PROVISIONAL owner, 2026-12-04: the lid's vertical pivot axis at X 127.0 (9 in from the left outer face) and 31.8 in from the rear exterior face
   LidStowed                  centre X 298.4, Y 389.89; ma MEAS>PROVISIONAL owner, 2026-12-04: the stowed lid's centre at X 298.4 and 88.9 in from the rear exterior face; its max X 419.9, which agrees with the centre + LidD / 2 = 419.05
@@ -214,7 +214,7 @@ Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front
   PASS  Payload_D below h 420 inside the skin's inner faces (X 491.5..600.5, Y 39.2..148.2, h 139.5..339.5)
   PASS  Payload_T1 below h 420 inside the skin's inner faces (X 628.5..761.5, Y 211.2..350.2, h 302.6..308.0)
   PASS  Payload_T2 below h 420 inside the skin's inner faces (X 628.5..761.5, Y 31.2..170.2, h 302.6..308.0)
-  PASS  spin coater basin and UV arm below h 420 inside the skin's inner faces (X -19.9..241.9, Y 139.7..401.6, h 140.0..276.2)
+  PASS  spin coater basin and UV arm below h 420 inside the skin's inner faces (X -15.0..237.0, Y 144.7..396.7, h 140.0..276.2)
   PASS  spin coater lid C2 swept slab (pivot X 64.5 Y 440.5, arm 180.7, -49.7..+15.3 deg, parking toward -X) below h 420 inside the skin's inner faces (X -193.9..232.9, Y 139.2..444.3, h 295.2..338.1)
   PASS  syringe tower at B0, measured top h 1080.4 (SyringeTowerTop) below h 420 inside the skin's inner faces (X 68.5..153.5, Y 92.7..319.2, h 110.8..420.0)
   PASS  syringe tower at B0, measured top h 1080.4 (SyringeTowerTop) above h 420 inside the tent by 25 and 50 under its roof (X 68.5..153.5, Y 92.7..319.2, h 420.0..1080.4; roof margin 50.0)
@@ -287,7 +287,7 @@ Access and service paths
   info  Collar_P-PSU touches the box at rest and comes off from outside by hand before a lift-out (it would drag on the box's panel during the 38 mm lift)
   info  door cable: the 110 VAC door cable leaves through the M20 gland in P-MAINS and its collar, then runs outside the skin from the rear around to the operator panel (S1, H1) at the front, clear of the FFU intake and the P-PSU exhaust; its length and sheets are the control box lead's change
   info  spin coater service: the module (two stacked bays, the ODrive in the lower one, held by a magnetic catch; 203.2 across, 176.2 tall from its base up to the basin, MEAS) lifts out whole, straight up, then out through a hand zone or F-SYR (FL opens X -211.0..253.5); its lift height is owed (#302)
-  PASS  the spin coater module with its basin (261.9 across, the larger of the module's 203.2 and the basin's 261.9) fits through hand panel FL's opening (464.5 wide)
+  PASS  the spin coater module with its basin (252.0 across, the larger of the module's 203.2 and the basin's 252.0) fits through hand panel FL's opening (464.5 wide)
   info  P-MAINS opens 139 x 66 to the room for the IEC cord and Q0; where Q0 sits in it is not known (draw_wiring MainsCuts is None), and a whole hand (100 square) does not fit
 
 Chases and box entries

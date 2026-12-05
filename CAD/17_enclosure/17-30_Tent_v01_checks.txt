@@ -1,4 +1,4 @@
-Enclosure tent (issue 344) v01 from the enclosure interface v20261205-A: checks
+Enclosure tent (issue 344) v01 from the enclosure interface v20261205-B: checks
 Result: 0 check(s) failed, 7 owed, 0 warning(s)
 Frame: X = machine X, Y from the front lower member's inner face toward the back, h above the bench (no feet)
 A failed check reads OWED when it rests on an ASSUMED, PHOTO or PROVISIONAL value (the interface's or this part's), FAIL otherwise; only a FAIL exits non-zero
