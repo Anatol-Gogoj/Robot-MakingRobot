@@ -36,6 +36,10 @@
   #include "../../feature/motor_power.h"
 #endif
 
+#if ENABLED(SPINCOATER)
+  #include "../../feature/spincoater.h"  // RMR (#362): chuck-stopped check before the lid moves
+#endif
+
 #if HAS_HOMING_CURRENT
   #include "../../module/motion.h" // for set/restore_homing_current
 #endif
@@ -436,12 +440,32 @@ void GcodeSuite::G28() {
     // A G28 that does not home Z opens it before any axis moves, as before #364. A G28 O with
     // nothing to home returned above and does not move the lid. A Z home that fails
     // (VALIDATE_HOMING_ENDSTOPS) calls kill() before this point, so the lid stays where it was.
+    // RMR (#362): with SPINCOATER, the lid moves only once the chuck reads stopped (<= 6 RPM),
+    // at once or within a bounded wait (Spincoater::lidMayOpenForHoming(), ADR-0017). A chuck
+    // still turning at the bound, or a speed that cannot be read, leaves the lid where it is
+    // with one "echo:SPIN WARN: G28_LID_HELD: ... lid left at <n> deg ..." line (n = servo 1's
+    // last commanded angle), and the other axes still home.
     #if HAS_SERVOS && NUM_SERVOS > 1
       #if DISABLED(HOME_Z_FIRST)
         #error "RMR (#364): G28 opens the lid after Z only with HOME_Z_FIRST enabled."
       #endif
-      servo[1].move(30);
-      safe_delay(300);  // Wait for the lid to open before any other axis moves
+      #if ENABLED(SPINCOATER)
+        // The check calls idle(), so the motor-power watcher runs during it. A loss there has
+        // already unhomed every axis (set_all_unhomed()); homing on would end in clear_rehome()
+        // with Z unhomed if the E-stop were reset within the check. Kill instead, as a loss
+        // during a homing move does (#364, #362).
+        TERN_(MOTOR_POWER_SENSE, const uint16_t lossesBefore = motor_power::loss_count());
+        const bool lidMayOpen = Spincoater::lidMayOpenForHoming(servo[1].read());
+        #if ENABLED(MOTOR_POWER_SENSE)
+          if (motor_power::loss_count() != lossesBefore) kill(GET_TEXT_F(MSG_KILL_HOMING_FAILED));
+        #endif
+      #else
+        constexpr bool lidMayOpen = true;
+      #endif
+      if (lidMayOpen) {
+        servo[1].move(30);
+        safe_delay(300);  // Wait for the lid to open before any other axis moves
+      }
     #endif
 
     // 'R' to specify a specific raise. 'R0' indicates no raise, e.g., for recovery.resume
