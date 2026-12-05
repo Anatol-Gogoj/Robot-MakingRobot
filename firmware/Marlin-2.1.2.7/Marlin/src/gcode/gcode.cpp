@@ -976,6 +976,10 @@ void GcodeSuite::process_parsed_command(const bool no_ok/*=false*/) {
         case 754: M754(); break;                                  // M754: Spincoater encoder config dump
       #endif
 
+      #if ENABLED(RMR_HOME_REPORT)
+        case 756: M756(); break;                                  // M756: RMR homed-state report (#290)
+      #endif
+
       #if ENABLED(GCODE_MACROS)
         case 810: case 811: case 812: case 813: case 814:
         case 815: case 816: case 817: case 818: case 819:
