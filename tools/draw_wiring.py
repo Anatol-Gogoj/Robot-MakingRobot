@@ -96,12 +96,15 @@ GantryEndstops = [(ax, p) for ax, p in EndstopPins if ax != "A"]
 # per required beam of the storage strip, as tools/stowage_interface.py BeamPins confirms them: the library beams A
 # and B (pins 57, 58) and C's beams B1 and B2 (15, 47). StorageCrossCheck() reads BeamPins and fails if a required
 # beam has no block here. D's optional beam (59) has no block yet: a fifth cable needs 3 more poles, which the rail
-# would hold only with no room to spare (the control box lead's open item). (cable, label, Mega pin or None, wire
+# no longer holds since PE-UL took a second block (issue #336; the control box lead's open item). (cable, label, Mega pin or None, wire
 # class). Only B1, on today's A endstop pin, and its 0 V are wired in; the rest wait on the storage firmware and F1-1.
 PulCables = (("library A", "A3"), ("library B", "A4"), ("C's B1", "15"), ("C's B2", "47"))
 PulPoles = [p for cable, pin in PulCables
             for p in ((cable, "24", None, "va"), (cable, "0V", "0V" if pin == "15" else None, "zs"),
                       (cable, pin, pin, "sg"))]
+# PE-UL: two USLKG 5 by UL, as PE-H (issue #336 review): one clamp takes the field rail's 12 AWG home run
+# (BondPoints()), the other three the beam cables' drains, two to a clamp in twin ferrules.
+PulPeBlocks = 2
 FieldGroups = [("X2", 7), ("P-UL", None), ("X4", 2 * len(GantryEndstops)), ("X5", 6), ("X6", 6), ("X7", 5),
                ("X8", 4)]
 OtherPins = {"servo gripper": "5", "servo lid": "6", "UV SSR": "4", "valve SSR": "42",
@@ -1540,12 +1543,18 @@ def LowerWiring(d):
     # issue #277: the operator panel's feeds leave by the lower front grommet, from the channel in front of the 24 V
     # row; the ODrive's feed and J11 by the lower back one, at the back end of the lower duct
     d.AddLane("LB", (BoxD - Frame - RingClear, u["LB"] - GrommetHole / 2, BoxD, u["LB"] + GrommetHole / 2), "y")
+    # issue #336: the sensor hub's own lane, between the hub and the lower duct's line, to LB; and a link down the gap
+    # between the fuse rail and the hub's rail to the lower duct, for the hub's USB to LF
+    hub, hubRail = B["sensor hub"], lo["sensor hub"]
+    d.AddLane("hub", (lo["fuses"]["a1"], hub[3], BoxD - Frame, low[1]), "x")
+    d.AddLane("hub link", (B["FB1"][2], hub[3], hubRail["a0"], low[3]), "y")
     d.Mains = ("mains front", "mains back", "back")
     d.InLane("S1", "over servo", x=(s1[0] + s1[2]) / 2)
     d.InLane("S2", "slot 2", x=min((s2[0] + s2[2]) / 2, bar[0] - 6.0))
     d.InLane("S3", "slot 3", x=(s3[0] + s3[2]) / 2)
     d.Exit("LF", "front", "front", u["LF"] - 21.0, u["LF"] + 21.0)
-    d.Exit("LB", "LB", "back", u["LB"] - 21.0, u["LB"] + 21.0)
+    d.Exit("LB", "LB", "back", u["LB"] + LbOdriveSpan[0], u["LB"] + LbOdriveSpan[1])
+    d.Exit("LB-h", "LB", "back", u["LB"] + LbHubSpan[0], u["LB"] + LbHubSpan[1])
     d.Exit("inlet", "back", "back", InletU - 9.0, InletU + 9.0)
     d.Exit("gland", "back", "back", DoorGland[0] - 6.0, DoorGland[0] + 6.0)
 
@@ -1592,6 +1601,12 @@ def LowerWiring(d):
             title="X0", note="mains in")
     d.Part("bar", bar, ["ground bar"], size=1.1, rot=-90, dashed=True)
     d.Face("bar", "x0", "behind servo", ["1", "2", "3"], ["", "", ""])
+    sens = ["S%d" % (i + 1) for i in range(HubCables)]
+    d.Part("hub", hub, ["sensor hub", "DIN carrier", "(ADR-0027)"], size=1.3, dashed=not PartSize["Hub"][3])
+    d.Face("hub", "y1", "hub", sens + ["USB"], [s[1:] for s in sens] + ["USB"])
+    drains = ["D%d" % (i + 1) for i in range((HubCables + 1) // 2)]
+    d.Part("PE-H", B["PE-H"], [], dashed=True)
+    d.Face("PE-H", "y1", "hub", drains, [""] * len(drains))
 
     # 110 VAC
     W = d.W
@@ -1634,6 +1649,13 @@ def LowerWiring(d):
     d.Out("zp", "0V-P 2.OD", "LB")
     d.Out("lv", "5 V PSU.OUT+", "LF")
     d.Out("zl", "5 V PSU.OUT-", "LF")
+    # the sensor hub (issue #336): its sensor cables in by LB on their own side of the hole, their drains to PE-H at
+    # the box end only, its USB out by LF to the host
+    for s in sens:
+        d.Out("sgc", "hub." + s, "LB-h")
+    for dr in drains:
+        d.Out("pe", "PE-H." + dr, "LB-h")
+    d.Out("sgc", "hub.USB", "LF")
     for slot, cls, a, b, _ in SlotWires():
         if a in LowerExits:
             d.Out(cls, "S%d" % slot, a)
@@ -1706,8 +1728,9 @@ def UpperWiring(d):
     # USLKG 5, which takes their drains, beside it by UL
     d.Block("P-UL", B["P-UL"], [lab for _, lab, _, _ in PulPoles], "left wall", "field duct", title="P-UL",
             note="beams", size=0.9)
+    pulDrains = ["D%d" % (i + 1) for i in range((len(PulCables) + 1) // 2)]
     d.Part("PE-UL", B["PE-UL"], [], dashed=True)
-    d.Face("PE-UL", "y0", "left wall", ["1"], [""])
+    d.Face("PE-UL", "y0", "left wall", pulDrains, [""] * len(pulDrains))
     # logic rail
     d.Part("MEGA", B["Mega 2560"], ["Arduino Mega 2560", "screw-terminal shield", "on a DIN carrier",
                                            "USB from the Pi"], size=1.6, at=(0.5, 0.47))
@@ -1762,7 +1785,8 @@ def UpperWiring(d):
         elif pin == "0V":
             W("zs", "P-UL.%db" % (i + 1), "0V-S.5a")
         d.Out(c, "P-UL.%da" % (i + 1), "UL")
-    d.Out("pe", "PE-UL.1", "UL")
+    for dr in pulDrains:
+        d.Out("pe", "PE-UL." + dr, "UL")
     W("zs", "MEGA.GND", "0V-S.2a")
     W("sg", "MEGA.5", "X5.5b")
     W("sg", "MEGA.6", "X5.6b")
@@ -2055,15 +2079,17 @@ def MainsWireChecks(d):
 
 
 ExitNotes = {
-    "LF": ["LF, lower front", "to the operator panel: Pi 5 V, screen 12 V,", "the E-stop loop (door cable from X2)"],
-    "LB": ["LB, lower back", "to the spin coater base:", "ODrive 24 V (F2-8, 0V-P 2), J11"],
+    "LF": ["LF, lower front", "to the operator panel: Pi 5 V, screen 12 V,", "the E-stop loop (door cable from X2),",
+           "sensor hub USB"],
+    "LB": ["LB, lower back", "spin coater base: ODrive 24 V (F2-8, 0V-P 2), J11;",
+           "rear chase: sensor hub cables, SDP810 tubes"],
     "inlet": ["IEC inlet with switch Q0", "L, N, PE"],
     "gland": ["M20 gland: door 110 V", "X1 1-3 and PE"],
     "UL": ["UL: the storage strip's beam cables", "on P-UL's pluggable blocks; drains to the USLKG 5"],
     "ULM": ["ULM", "the strip motors A and U"],
     "UF": ["UF, upper front", "to the operator panel: Mega USB, Pi GPIO", "to the tower SSRs, camera USB"],
     "UR": ["UR: the gantry and syringe block motors", "X, Y1, Y2, Z, B, C; the gantry PE trunk"],
-    "UB": ["UB, upper back", "X4 to X7: endstops, servos, lid", "and valve, tower; sensor hub, camera"],
+    "UB": ["UB, upper back", "X4 to X7: endstops, servos, lid", "and valve, tower; camera"],
 }
 FuseUse = {"FB2": ["X", "Y1", "Y2", "Z", "A", "B", "C", "ODrive", "servo", "UV", "valve", "U"],
            "FB1": ["spare", "5 V PSU", "12 V DC-DC", "tower", "latch", "spare", "spare", "spare", "spare", "spare", "spare",
@@ -2100,7 +2126,11 @@ def WireNotes(deck):
             "terminal finger-safe or covered (ADR-0013). Fuses: F3-1 25 A and F3-2 10 A (10 x 38 mm, DC),",
             "F2-1 to F2-7 and F2-12 5 A, F2-8 10 A, F2-9 3 A, F2-10 and F2-11 2 A; F1-2 to F1-5 3 A; F0 1 A T.",
             "The PSU's terminal order is assumed. J11 runs in this duct beside the 24 V feeds to LB (ADR-0031): a",
-            "shielded 3-core from slot 2, its drain to the lower ground bar at the box end only."]
+            "shielded 3-core from slot 2, its drain to the lower ground bar at the box end only.",
+            "Sensor hub (ADR-0027, issue #336, size assumed): on its own rail behind FB1. Its %d shielded sensor"
+            % HubCables,
+            "cables come in by LB on the hub's side of the hole, tied apart from the ODrive feed, the drains two",
+            "to a clamp of PE-H (2 x USLKG 5) at the box end only, never to 0V-S or the shield bar. USB by LF."]
     return common + [
         "Motor cables: each drain wire, spliced to a short 14 AWG green lead (the bar's setscrews take 14 to",
         "4 AWG), to its own terminal of the shield bar (EC2GB152, size assumed). The strip motors A and U",
@@ -2175,11 +2205,13 @@ NameParts = [
         ("servo PSU", "Mean Well DDR-30G-5 at 5.4 V for the gripper and lid servos, -Vo tied to -Vin", "24 V row, back"),
         ("5 V PSU", "Mean Well DDR-30G-5, set for 5.1 V at the Pi: feeds the Pi at the operator panel", "24 V row, back"),
         ("ground bar", "lower PE bar on the base plate's PE stud", "beside cable slot 2"),
+        ("sensor hub", "USB sensor hub on its DIN carrier (ADR-0027): sensor cables and SDP810 tubes by LB, USB "
+                       "by LF; PE-H, two USLKG 5, takes their drains", "hub rail, behind FB1"),
     ]),
     ("Upper deck: drives, logic, field terminals", [
         ("X2", "E-stop latch: the door cable from S2 and S3", "field rail"),
         ("P-UL", "the storage strip's beam cables on pluggable blocks, one per cable: 24 V, 0 V and the "
-                 "beams' outputs; the USLKG 5 beside it takes their drains", "field rail, by UL"),
+                 "beams' outputs; PE-UL beside it, two USLKG 5, takes their drains", "field rail, by UL"),
         ("X4", "endstops X, Y, Z, B, C: a signal and a common for each axis (A's pin 15 is beam B1 on P-UL)",
          "field rail"),
         ("X5", "servos: V+ (5.4 V), 0 V and signal for the gripper and lid", "field rail"),
@@ -2224,9 +2256,9 @@ NameEntries = [
     ("ULM", "upper left grommet 2: the strip motors A and U"),
     ("UF", "upper front grommet: Mega USB, Pi GPIO, camera USB"),
     ("UR", "upper right grommet: motors X, Y1, Y2, Z, B, C; gantry PE"),
-    ("UB", "upper back grommet: X4 to X7, sensor hub, camera"),
-    ("LF", "lower front grommet: Pi 5 V, screen 12 V, door cable"),
-    ("LB", "lower back grommet: ODrive 24 V, J11"),
+    ("UB", "upper back grommet: X4 to X7, camera"),
+    ("LF", "lower front grommet: Pi 5 V, screen 12 V, door cable, hub USB"),
+    ("LB", "lower back grommet: ODrive 24 V, J11, sensor hub cables, SDP810 tubes"),
     ("inlet", "IEC inlet with switch Q0, back panel"),
     ("gland", "M20 gland, back panel: door 110 V cable"),
     ("slot 1", "upper plate: driver +V and 0 V"),
@@ -2946,12 +2978,14 @@ def TerminalColors(lo, up):
 
 def BlocksNeeded(colors):
     """{color: blocks needed}: one per terminal of the plan (TerminalColors()), and for green-yellow one
-    more per DIN rail but the 110 V one, whose PE bar has its own. Raises if the kits and the color packs
-    hold fewer blocks of a color than that."""
+    more per DIN rail but the 110 V one, whose PE bar has its own, and PE-H's and PE-UL's second. Raises if the
+    kits and the
+    color packs hold fewer blocks of a color than that."""
     need = {}
     for c, _ in colors.values():
         need[c] = need.get(c, 0) + 1
-    need["green-yellow"] = need.get("green-yellow", 0) + len([s for s in DeckSolids() if s["kind"] == "rail"]) - 1
+    need["green-yellow"] = (need.get("green-yellow", 0) + len([s for s in DeckSolids() if s["kind"] == "rail"]) - 1
+                            + HubPeBlocks - 1 + PulPeBlocks - 1)
     for c, n in need.items():
         have = KitEach + ColorPacks.get(c, ("", 0, 0.0))[1]
         if c != "green-yellow" and n > have:
@@ -2962,7 +2996,8 @@ def BlocksNeeded(colors):
 def PeBlocksNeeded():
     """Green-yellow grounding blocks: one per DIN rail (the 110 V rail's is one of its PE bar's), the rest
     of the PE bar, and X0's PE terminal."""
-    return len([s for s in DeckSolids() if s["kind"] == "rail"]) - 1 + PeBarTerms + 1
+    return (len([s for s in DeckSolids() if s["kind"] == "rail"]) - 1 + PeBarTerms + 1 + HubPeBlocks - 1
+            + PulPeBlocks - 1)
 
 
 def BlockChip(sh, x, y, color, w=3.0, h=2.2):
@@ -3066,8 +3101,9 @@ def BuildTerminalColors():
         BlockChip(sh, x, yy - 1.8, c)
         sh.Text(x + 4.2, yy, c, size=1.7)
         sh.Text(x + 34.0, yy, str(need[c]), size=1.7, anchor="end")
-        sh.Text(x + 37.0, yy, ("USLKG 5 or the kits' grounding blocks, %d of them one per other DIN rail"
-                               % perRail) if c == "green-yellow" else
+        sh.Text(x + 37.0, yy, ("USLKG 5 or the kits' grounding blocks, %d of them one per other DIN rail, %d the "
+                               "second of PE-UL and PE-H" % (perRail, HubPeBlocks + PulPeBlocks - 2))
+                if c == "green-yellow" else
                 ("the kits and a %d-pack" % ColorPacks[c][1]) if c in ColorPacks else "the kits", size=1.5)
     sh.Lines(x, y + 23.0, [
         "The two kits hold 120 blocks in six colors; the listing does not give the split, but its",
@@ -3157,6 +3193,9 @@ Clip = 10.0
 PartClear = 3.0                    # from the top of a part to the plate or ring over it
 RingClear = 3.0                    # from a rail end or a part to the inside of the frame ring
 
+# The sensor hub's DIN carrier (#234, ADR-0027): a Pico-class board and its ADC, long axis across the rail, at most
+# this long along it (the sensors lead); a wider carrier goes back to the control box lead before it is built.
+SensorHubAlong = 45.0
 # Part sizes in mm: (along its DIN rail, across it, listed height, sourced, mount). A sourced size
 # is measured or read from a datasheet or a listing's dimension drawing (listings read 2026-10-17)
 # and is drawn solid; an assumed size is drawn dashed. The parts are the ones the 2026-10-06 panel
@@ -3210,6 +3249,9 @@ PartSize = {
     "ShieldBar": (216.0, 13.0, 13.0, False, "plate"),  # the motor shields' bar, a Siemens EC2GB152 like the PE
                                                  # bars (issue #269); not measured: 216 long is its package's
                                                  # 8.50 in (Menards, EC2GB15PU), 13 its 0.50 in depth
+    "Hub": (SensorHubAlong, 42.5, 40.0, False, "rail"),  # the sensor hub's DIN carrier (ADR-0027, issue #336): not
+                                                 # built. Along the rail the sensors lead's limit; across it the
+                                                 # field row's 42.5, and 40 tall, both assumed (HubBand())
 }
 
 
@@ -3241,17 +3283,17 @@ RingName = "Grommet ring"
 # strip motors U and A, at the back run's end) stay where the storage interface (revision C) matches them.
 # UF stays on the Mega's centre line (Mega USB, Pi GPIO). UR carries the six gantry and syringe block motor
 # cables from the motor duct, in the free strip in front of the shield bar. UB (upper back) carries every
-# gantry, syringe block and spin coater field cable, the hub's sensor cables and the camera's USB; LB (lower
-# back) the ODrive's 24 V and J11, in line with the lower duct; LF (lower front, which replaces the lower left
-# LL) the operator panel's Pi 5 V, screen 12 V and E-stop loop. UB and LB stand clear of the back wall's
-# mains span (MainsSpan); RunChecks() and PanelChecks() hold each one.
+# gantry, syringe block and spin coater field cable and the camera's USB; LB (lower back) the ODrive's 24 V and
+# J11, in line with the lower duct, and the sensor hub's cables (issue #336); LF (lower front, which replaces the
+# lower left LL) the operator panel's Pi 5 V, screen 12 V and E-stop loop, and the hub's USB. UB and LB stand clear
+# of the back wall's mains span (MainsSpan); RunChecks() and PanelChecks() hold each one.
 CableEntries = [("Upper side, left", 182.0, "the strip's beam cables (P-UL)", "UL"),
                 ("Upper side, left", 390.0, "the strip motors U and A", "ULM"),
                 ("Upper front", 110.0, "Mega USB, Pi GPIO, camera USB", "UF"),
                 ("Upper side, right", 120.0, "the gantry and syringe block motors, gantry PE", "UR"),
                 ("Upper back", 70.0, "gantry, syringe block and spin coater field cables, the tower", "UB"),
-                ("Lower front", 130.0, "Pi 5 V feed, screen 12 V, E-stop loop", "LF"),
-                ("Lower back: inlet and Q0", 80.0, "ODrive 24 V feed, J11", "LB")]
+                ("Lower front", 130.0, "Pi 5 V feed, screen 12 V, E-stop loop, sensor hub USB", "LF"),
+                ("Lower back: inlet and Q0", 80.0, "ODrive 24 V feed, J11, sensor hub cables, SDP810 tubes", "LB")]
 # Driver current, each TB6600's DIP setting, on its label on sheet 2B and in interface.md: U and A drive the storage
 # towers' worm stages at 0.5 A (owner, 2026-11-28, #300, ADR-0030; tools/stowage_interface.py Axes); the others are
 # not set on the sheets.
@@ -3271,7 +3313,7 @@ BundleGap = 42.0
 # of both rails, 66 tall, so a 106 bay. At 85.5 that window is 45.5 tall: no 50 mm grommet fits a lower
 # wall, and the flat PSU's 65 mm fan face sits partly behind the rings. ADR-0011 records the change
 # from ADR-0010's 78.6.
-LowerKeys = ("K1", "K2", "FB1", "FB2", "Bar", "Term", "PETerm", "F0", "PSU24", "PSU6", "PSU5")
+LowerKeys = ("K1", "K2", "FB1", "FB2", "Bar", "Term", "PETerm", "F0", "PSU24", "PSU6", "PSU5", "Hub")
 LowBayParts = max(MountedH(k) for k in LowerKeys) + PartClear
 LowTallest = {"PSU24": "The 24 V PSU"}.get(max(LowerKeys, key=MountedH), max(LowerKeys, key=MountedH))
 LowBayEntry = (RingOD + 2 * EntryEdge + 2 * Frame
@@ -3560,6 +3602,16 @@ Dc12RailEnd = 7.0                  # rail past its back end, for the ground bloc
 Dc12X0 = 316.0                     # front end of the DC-DC itself; its rail starts 15 mm past the drivers'
 DcDcBlockEnd = 6.5                 # rail past one end of each DDR-30G-5 for its USLKG 5 (6.2 wide), ADR-0021
 DcDcGap = 0.5                      # between the servo converter's rail and the Pi converter's
+HubRailGap = 1.0                   # from the fuse rail's back end to the sensor hub's rail (issue #336)
+# PE-H: two USLKG 5 (issue #336 review). A block has two clamps, each taken as one conductor, or two drains in a twin
+# ferrule: one clamp takes the rail's 12 AWG home run (BondPoints()), three take the drains of up to six cables.
+HubPeBlocks = 2
+HubLaneMin = 5.0                   # free floor kept between the hub and the lower duct's line, for the hub's cables
+# LB carries the hub's sensor cables beside the ODrive's 24 V feed and J11 (issue #336): each group keeps to its own
+# side of the hole, the sensors on the hub's side (spans in y from LB's centre, sheet 2A's exits), HubLbGap apart.
+LbHubSpan, LbOdriveSpan, HubLbGap = (-21.0, -9.0), (5.0, 21.0), 12.0
+HubCables = 5                      # shielded twisted-pair sensor cables, GX12 pigtails at LB (ADR-0027)
+HubDrainClamps = (2 * HubPeBlocks - 1) * 2   # drains PE-H takes, two to a clamp in twin ferrules
 R24Rail0 = 32.0                    # front end of the 24 V rail: F3, K2, Star S, the 0V-P bars. F3
                                    # (issue #205) clears cable slot 3 by 1 mm; the study had 87
 # The front face of the 24 V PSU, RingClear from the front ring. The study put it at 46.5 for a 215 mm
@@ -4430,7 +4482,7 @@ def BondPoints():
     rails = {d: sum(1 for s in DeckSolids() if s["kind"] == "rail" and s["deck"] == d) for d in ("lower", "upper")}
     return [("lower", "lower post", 4, "tapped bond hole, ring lug"),
             ("lower", "bottom ring rail", 4, "tapped bond hole, ring lug"),
-            ("lower", "DIN rail: fuses, 24 V, 110 V, three PSUs", rails["lower"], "its PE terminal"),
+            ("lower", "DIN rail: fuses, 24 V, 110 V, three PSUs, sensor hub", rails["lower"], "its PE terminal"),
             ("lower", "aluminum lower back panel", 1, "M5 stud, ring lug"),
             ("lower", "PE bar on rail 1 (inlet PE, PSU FG)", 1, "bar to bar"),
             ("lower", "link to the upper module", 1, "unclamp to lift the module"),
@@ -4652,7 +4704,7 @@ def FieldRun():
     items = [("Stop", "")]
     for i, (label, n) in enumerate(FieldGroups):
         if label == "P-UL":
-            items += [("Cover", ""), ("PlugTerm", "P-UL", len(PulPoles)), ("PETerm", "PE-UL", 1)]
+            items += [("Cover", ""), ("PlugTerm", "P-UL", len(PulPoles)), ("PETerm", "PE-UL", PulPeBlocks)]
             continue
         items += ([("Cover", "")] if i else []) + [("Term", label, n)]
     return items + [("Stop", "")]
@@ -4712,8 +4764,18 @@ def LowerRails():
     servo["a0"] -= DcDcBlockEnd
     pi = DinRun(True, yK + PartSize["PSU5"][1] / 2, RailRun(pi0, [("PSU5", "5 V PSU")]), "PS5", ZoneFill["24"], 0.0)
     pi["a1"] += DcDcBlockEnd
+    # The sensor hub (#234, ADR-0027, issue #336): its own short rail along x against the left wall, behind FB1, from
+    # HubRailGap past the fuse rail's end to the RingClear line at the back ring. An end clamp, the hub, its two
+    # USLKG 5 (PE-H: the rail's home run and the sensor cables' drains) and an end clamp stand at the back end, by LB;
+    # the rail in front of them is the hub's slack.
+    hubItems = [("Stop", ""), ("Hub", "sensor hub"), ("PETerm", "PE-H", HubPeBlocks), ("Stop", "")]
+    hubEnd = BoxD - Frame - RingClear - 5.0
+    hub = DinRun(True, y0 + PartSize["Hub"][1] / 2, RailRun(hubEnd - RailRun(0.0, hubItems)[1], hubItems), "HUB",
+                 ZoneFill["log"])
+    hub["a0"] = fuses["a1"] + HubRailGap
     return {
         "fuses": fuses,
+        "sensor hub": hub,
         "24 V": k2,
         "servo PSU": servo,
         "5 V PSU": pi,
@@ -4721,6 +4783,52 @@ def LowerRails():
         "110 V": DinRun(True, yM, RailRun(BoxD - Frame - RingClear - 5.0 - RailRun(0.0, mains)[1], mains),
                         "R110", ZoneFill["110"]),
     }
+
+
+def HubBand():
+    """The sensor hub's band (issue #336, ADR-0027) as interface.md reports it: {rail: (x0, x1), centre: y, parts:
+    (y0, y1), hub: (x0, x1), pe: (x0, x1), clamps: [(x0, x1)], slack: the free rail in front of the front clamp,
+    past the 5 mm a rail keeps beyond its parts, along: the longest carrier that fits, across: the widest one that
+    keeps HubLaneMin to the lower duct's line, height: the tallest over the rail's top face, PartClear under the
+    sagged upper plate and the tails of the screws through it (TailRoom(), ThroughScrews), lb: (sensor span, ODrive
+    span) in y at the back wall, gap: between the two}. Raises if the carrier does not fit its rail, is wider or
+    taller than that, or the sensor cables' span in LB comes within HubLbGap of the ODrive's."""
+    r = LowerRails()["sensor hub"]
+    run = dict((label, (a0, a1)) for _, label, a0, a1 in r["run"])
+    clamps = [(a0, a1) for key, _, a0, a1 in r["run"] if key == "Stop"]
+    half = PartSize["Hub"][1] / 2
+    slack = clamps[0][0] - (r["a0"] + 5.0)
+    if slack < -1e-6:
+        raise ValueError("the sensor hub (%s mm along its rail) does not fit its rail" % Mm(PartSize["Hub"][0]))
+    lowDuct = [b for d, b, _, label, _ in Ducts() if d == "lower" and label.startswith("duct 1/2 x 1 in: 24 V")][0]
+    across = lowDuct[1] - HubLaneMin - (Frame + RingClear)
+    if PartSize["Hub"][1] > across + 1e-6:
+        raise ValueError("the sensor hub is %s mm across its rail; the band holds %s and keeps %s mm to the lower "
+                         "duct's line" % (Mm(PartSize["Hub"][1]), Mm(across), Mm(HubLaneMin)))
+    sag = PlateSag(E5052, Nu5052, UpPlateT)
+    hubBox = (run["sensor hub"][0], r["centre"] - half, run["sensor hub"][1], r["centre"] + half)
+    top = LowBay - sag - PartClear
+    for _, _, length, stack, kind in ThroughScrews:
+        tail = length - sum(stack) - UpPlateT
+        for u in DeckSolids():
+            if u["deck"] == "upper" and u["kind"] == kind:
+                fp = RunFootprint(u, NylocAcross / 2, kind == "rail")
+                if fp[0] < hubBox[2] and hubBox[0] < fp[2] and fp[1] < hubBox[3] and hubBox[1] < fp[3]:
+                    top = min(top, LowBay - sag - tail - PartClear)
+    height = top - DinRailH
+    if PartSize["Hub"][2] > height + 1e-6:
+        raise ValueError("the sensor hub stands %s mm over its rail; the bay holds %s" % (Mm(PartSize["Hub"][2]),
+                                                                                       Mm(height)))
+    if HubCables > HubDrainClamps:
+        raise ValueError("PE-H takes %d drains, under the hub's %d cables" % (HubDrainClamps, HubCables))
+    u = dict((k, uu) for _, uu, _, k in CableEntries)["LB"]
+    lb = tuple((u + a, u + b) for a, b in (LbHubSpan, LbOdriveSpan))
+    if lb[1][0] - lb[0][1] < HubLbGap - 1e-6 or lb[0][0] < u - GrommetHole / 2 or lb[1][1] > u + GrommetHole / 2:
+        raise ValueError("LB's sensor span y %s to %s and the ODrive's y %s to %s are not %s mm apart inside the hole"
+                         % (Mm(lb[0][0]), Mm(lb[0][1]), Mm(lb[1][0]), Mm(lb[1][1]), Mm(HubLbGap)))
+    return dict(rail=(r["a0"], r["a1"]), centre=r["centre"], parts=(r["centre"] - half, r["centre"] + half),
+                hub=run["sensor hub"], pe=run["PE-H"], clamps=clamps, slack=slack, along=PartSize["Hub"][0] + slack,
+                across=across, height=height, lb=lb, gap=lb[1][0] - lb[0][1])
 
 
 def ShieldBarBox():
@@ -4822,6 +4930,9 @@ def DeckSolids():
 # layout as drawn with layout_study.Score(), which needs no solver.
 StudyFile = os.path.join(os.path.dirname(os.path.abspath(__file__)), "layout_study", "layout3b_build.json")
 HandWire = 57478                   # the 2026-10-17 hand layout, results_2026-10-17.json
+# Blocks the study does not place: the sensor hub (issue #336) is wired to no other block, only to LB, LF and its own
+# PE-H, so it changes no net the study scores, and layout_study.Blocks has no size for it.
+StudyOmit = ("HUB",)
 
 
 def StudyBlocks():
@@ -4830,7 +4941,7 @@ def StudyBlocks():
     so that its length runs along y."""
     ext = {}
     for s in DeckSolids():
-        if s["block"]:
+        if s["block"] and s["block"] not in StudyOmit:
             e = ext.setdefault(s["block"], list(s["box"]))
             e[:] = [min(e[0], s["box"][0]), min(e[1], s["box"][1]), max(e[2], s["box"][2]),
                     max(e[3], s["box"][3])]
@@ -5114,7 +5225,7 @@ def BuildPacking():
     wireStudy, wireDrawn = StudyScore()
     room = TopIn - UpDeck - DrvH
     short = {"UL": "beams", "ULM": "A, U", "UF": "USB, GPIO", "UR": "motors", "UB": "field",
-             "LF": "Pi, screen, E-stop", "LB": "ODrive, J11"}
+             "LF": "Pi, screen, E-stop, hub USB", "LB": "ODrive, J11, hub"}
 
     def Plan(v, deck):
         """Rails first, then ducts, parts and the clamp, each at its footprint."""
@@ -5347,7 +5458,8 @@ def BuildPacking():
             "grommets (ADR-0031): upper left x %s (strip" % at["UL"],
             "beams) and %s (A, U), upper front (USB, GPIO)," % at["ULM"],
             "upper right (6 motors), upper back (field), lower",
-            "front (Pi, screen, E-stop), lower back (ODrive).",
+            "front (Pi, screen, E-stop, hub USB), lower back",
+            "(ODrive, the sensor hub's cables).",
             "Mains in at the back wall in line with the 110 V",
             "rail; the 110 V door cable leaves beside it by an",
             "M20 gland; no wall round the mains (ADR-0013)."]),
@@ -5359,9 +5471,9 @@ def BuildPacking():
             "53; SSR 6.1 x 88 x 71 (41F-1Z socket);",
             "UK 2.5 B 6.2 x 42.5 x 42; 5 V and servo DDR-30G-5",
             "35 x 90 x 54.5 (datasheet); Mega 99 x 53 (A000067);",
-            "12 V DC-DC 52.5 x 90 x 54.5 (datasheet).",
-            "Assumed (dashed): F0, F3, PE blocks, end clamps,",
-            "the shield bar, Mega height. Heights add the rail."]),
+            "12 V DC-DC 52.5 x 90 x 54.5 (datasheet). Assumed",
+            "(dashed): F0, F3, PE blocks, end clamps, the shield",
+            "bar, Mega height, sensor hub. Heights add the rail."]),
         ("Layout 3b (ADR-0010)", [
             "From the CP-SAT packing study: %s" % "{:,}".format(wireDrawn),
             "conductor-mm as drawn (%s at the study's" % "{:,}".format(wireStudy),
@@ -7272,8 +7384,9 @@ def BomRows():
         ("PE bonding", Amz, Buy, "Ground terminal block USLKG 5, green-yellow, 20", "B07M9LDK8F",
          "Erayco USLKG5N DIN rail ground terminal blocks: 6.2 mm wide, 24 to 10 AWG (0.2 to 4 mm2), 600 V "
          "30 A, 20 pcs", peBlocks, "pack of 20", 1, 21.99,
-         "one per DIN rail (%d), %d more in the %d-way PE bar on the 110 V rail, and X0's PE terminal "
-         "(sheet 2E); each jumper lands bare" % (len(dinRails), PeBarTerms - 1, PeBarTerms),
+         "one per DIN rail (%d), %d more in the %d-way PE bar on the 110 V rail, %d more in PE-H for the sensor "
+         "hub's drains, %d more in PE-UL for the beam cables' drains, and X0's PE terminal (sheet 2E); each jumper "
+         "lands bare" % (len(dinRails), PeBarTerms - 1, PeBarTerms, HubPeBlocks - 1, PulPeBlocks - 1),
          "In place of the terminal kits' 8 ground blocks, kept as spares: a 2.5 mm2 block takes 12 AWG (3.31 "
          "mm2) at its limit at best, this one mid-range. The rails are aluminum: meter each block to its rail. "
          + read),
@@ -7535,6 +7648,7 @@ ConnectorOf = {
             "as on an E-stop press",
     "power": "inline pair, type open: rate its contacts for the fuse it hangs on",
     "usb": "none: the USB cable unplugs at its far end and is pushed back through the grommet",
+    "tube": "none: the tube comes off its fitting in the box and is drawn out through the grommet",
     "plug": "the DC-DC's own plug pigtail, unchanged",
     "beam": "none: the cable lands on its pluggable block in P-UL inside the box; at a lift-out it is unplugged "
             "there and drawn out through UL into the strip",
@@ -7548,23 +7662,21 @@ EntryCables = {
         54 + int(pin[1:]), pin)), "beam") for cable, pin in PulCables],
     "ULM": [("%s motor" % ax, "motor") for ax in UlmAxes],
     "UF": [("Mega USB, to the bench laptop or the Pi", "usb"), ("Pi GPIO, to the tower SSRs", "field"),
-           ("camera USB extension, from the Pi (#240)", "usb"), ("sensor hub USB, to the host (#234)", "usb")],
+           ("camera USB extension, from the Pi (#240)", "usb")],
     "UR": [("%s motor" % ax, "motor") for ax in UrAxes] + [("gantry PE trunk", "pe")],
     "UB": [("X4: the gantry and syringe block endstops, a pair each", "field"), ("X5: the servos", "field"),
            ("X6: the lid (S4 and the UV array, S5) and the argon valve", "field"), ("X7: the status tower", "field"),
-           ("the sensor hub's sensor cables (#234)", "field"),
            ("camera USB extension, to the head camera (#240)", "usb")],
     "LF": [("Pi 5 V feed, the 5 V supply", "power"), ("screen 12 V, the DC-DC's plug pigtail", "plug"),
-           ("E-stop loop, from X2", "loop")],
+           ("E-stop loop, from X2", "loop"), ("sensor hub USB, to the host (#234, issue #336)", "usb")],
     "LB": [("ODrive 24 V feed, %s and 0V-P 2" % OdriveFuse, "power"),
-           ("J11, the ODrive UART, to the spin coater base", "field")],
+           ("J11, the ODrive UART, to the spin coater base", "field"),
+           ("the sensor hub's %d shielded sensor cables, on the hub's side of the hole (#234, issue #336)" % HubCables,
+            "field"),
+           ("the SDP810's two tubes, to the FFU plenum and the work area (#333)", "tube")],
     "gland": [("110 VAC panel cable: X1 1-3 and PE", "mains")],
     "inlet": [("mains: L, N, PE", "mains")],
 }
-# The sensor hub (#234, ADR-0027) has no slot after issue #277 (ADR-0031): ADR-0029's on the logic rail met the SSRs,
-# the field rail has no room past X8, and the control box lead keeps it off the strip behind the back run, beside the
-# motor cables. Its place is the control box lead's, after #277; its sensor cables are to enter by UB.
-SensorHubAlong = 45.0
 # The storage strip left of the box was taken as 18 1/16 in between the inner front and back walls (owner's
 # measurement of the area for the box and the feeder, 2026-11-16); the box needs its own depth plus both lower
 # panels between the lower gantry members' inner faces. InterfaceOpen() reports the difference.
@@ -7746,7 +7858,12 @@ def InterfaceOpen():
                "members: measure at the box." % (Exact(need), Exact(PanelThick(LowerPanelOf("front"))), Fmt(BoxD),
                                                   Exact(PanelThick(LowerPanelOf("back"))), Exact(StripDepth),
                                                   Exact(need - StripDepth)))
-    out.append("Sensor hub place: control box lead, after #277.")
+    hb = HubBand()
+    out.append("Sensor hub: its carrier's size across the rail (%s mm here) and its height are assumed; the band "
+               "holds a carrier up to %s mm along, %s mm across and %s mm over the rail. A Pico board is 51 x 21 mm, "
+               "so it lies flat in the band neither across the rail (SENSOR_HUB.md's long axis) nor along it: stand "
+               "it on edge, or bring a larger carrier to the control box lead. Fit the real carrier before it is built."
+               % (Mm(PartSize["Hub"][1]), Mm(hb["along"]), Mm(hb["across"]), Mm(hb["height"])))
     room = BackRunX - BackRunW / 2 - FieldEndGap - UpperRails()["field"]["a1"]
     out.append("P-UL: WAGO 2020-1201 carrier blocks, %s mm wide by Standard Electric Supply's listing (WAGO's data "
                "sheet not read); the listing's 1.909 in (48.5 mm) height, if it is the size across the rail, is 6 mm "
@@ -7927,10 +8044,44 @@ def InterfaceMd():
     A("")
     A("## Sensor hub (#234, ADR-0027)")
     A("")
-    A("No slot is reserved (ADR-0031): ADR-0029's provisional slot on the logic rail met the SSRs, and the field rail "
-      "holds no %s mm past X8 once P-UL is on it. Its place is the control box lead's, after #277, on the field side "
-      "away from the motor duct. Its sensor cables are to enter by UB and its USB to leave by UF. The UV sensor "
-      "cable's shield is drained at the box end only, to a PE terminal, never to 0V-S (ADR-0027)." % Mm(SensorHubAlong))
+    hb = HubBand()
+    A("Issue #336: the hub has its own TS35 rail on the lower deck, against the left wall behind FB1. The upper deck "
+      "has no band for it on the field side: the field rail holds no %s mm past X8 once P-UL is on it, the logic "
+      "rail ends at the SSR inputs' duct, and the strip behind the back run is beside the strip motors' cables. On "
+      "the lower deck the motor duct, the TB6600 row and the SSR duct are all on the other deck, and the 110 VAC "
+      "compartment's edge is at y %s. Its cables need no opening in the upper plate." % (Mm(SensorHubAlong),
+                                                                                        Mm(MainsZoneY)))
+    A("")
+    A("| Item | Where |")
+    A("|---|---|")
+    A("| Deck | lower, on the base plate |")
+    A("| Rail | TS35 along x, x %s to %s, centred at y %s |"
+      % (Mm(hb["rail"][0]), Mm(hb["rail"][1]), Fmt(hb["centre"])))
+    A("| Parts | y %s to %s (%s mm across the rail), front to back: the slack, an end clamp, the hub, PE-H, an end "
+      "clamp |" % (Mm(hb["parts"][0]), Mm(hb["parts"][1]), Mm(hb["parts"][1] - hb["parts"][0])))
+    A("| Hub carrier | x %s to %s as drawn, %s x %s x %s mm (along, across, tall; across and tall assumed). It fits "
+      "up to %s mm along the rail (the slack used up), %s mm across (keeping %s mm of floor to the lower duct's line "
+      "for the hub's cables), %s mm over the rail's top face (%s mm under the sagged upper plate and the tails of "
+      "the screws through it) |"
+      % (Mm(hb["hub"][0]), Mm(hb["hub"][1]), Mm(PartSize["Hub"][0]), Mm(PartSize["Hub"][1]), Mm(PartSize["Hub"][2]),
+         Mm(hb["along"]), Mm(hb["across"]), Mm(HubLaneMin), Mm(hb["height"]), Mm(PartClear)))
+    A("| Slack | %s mm of rail in front of the front end clamp, past the 5 mm a rail keeps beyond its parts |"
+      % Mm(hb["slack"]))
+    A("| PE-H | %d USLKG 5 at x %s to %s, the hub's own rail end by LB: one clamp the rail's 12 AWG home run, the "
+      "other %d the sensor cables' drains, two to a clamp in twin ferrules, at the box end only; never 0V-S, never "
+      "the #269 shield bar |" % (HubPeBlocks, Mm(hb["pe"][0]), Mm(hb["pe"][1]), 2 * HubPeBlocks - 1))
+    A("| End clamps | %s |" % ", ".join("x %s to %s" % (Mm(a), Mm(b)) for a, b in hb["clamps"]))
+    A("| Sensor cables | %d shielded twisted pair in by LB, each on a GX12 pigtail at LB, at y %s to %s of the hole; "
+      "the ODrive's 24 V feed and J11 at y %s to %s, %s mm away at the wall. From the lower duct's end (x %s) to LB "
+      "the two run side by side across the floor: tie them apart, never in one bundle |"
+      % (HubCables, Mm(hb["lb"][0][0]), Mm(hb["lb"][0][1]), Mm(hb["lb"][1][0]), Mm(hb["lb"][1][1]), Mm(hb["gap"]),
+         Mm(LowerRails()["fuses"]["a1"])))
+    A("| SDP810 tubes | both in by LB, from the rear chase (#333) |")
+    A("| USB | out by LF, to the host at the operator panel; not by cable slot 3 |")
+    A("| Mega pins | none |")
+    A("")
+    A("The hub's ground is the host's USB ground. Every analog cable's shield is drained at the box end only, to "
+      "PE-H (ADR-0027). The hub is no block of the packing study (`StudyOmit`): it is wired to no other block.")
     A("")
     A("## Mega 2560 pins")
     A("")

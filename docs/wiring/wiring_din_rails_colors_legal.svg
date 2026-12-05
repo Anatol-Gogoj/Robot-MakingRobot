@@ -31,7 +31,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="0" y="0" width="355.6" height="215.9" fill="#fff"/>
 <rect class="frame" x="4.5" y="4.5" width="346.6" height="206.9"/>
 <defs><pattern id="tbGreenYellow" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="2" fill="#228833"/><rect width="1" height="2" fill="#CCBB44"/></pattern></defs>
-<rect class="rail" x="10" y="36" width="321.8" height="4"/>
+<rect class="rail" x="10" y="36" width="328" height="4"/>
 <rect x="15" y="34.5" width="8" height="7" fill="#888888" stroke="#000" stroke-width=".2"/>
 <rect x="23" y="33" width="6.2" height="10" fill="#CC3311" stroke="#000" stroke-width=".2"/>
 <rect x="29.2" y="33" width="6.2" height="10" fill="#CC3311" stroke="#000" stroke-width=".2"/>
@@ -43,49 +43,49 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="sym" d="M23.3 29.8 L23.3 29.3 L66.1 29.3 L66.1 29.8"/>
 <rect x="66.4" y="32.4" width="2" height="11.2" fill="#fff" stroke="#000" stroke-width=".2"/>
 <rect x="68.4" y="33" width="42" height="10" fill="#fff" stroke="#000" stroke-width=".2" stroke-dasharray="1 .6"/>
-<rect x="110.4" y="33" width="6.2" height="10" fill="url(#tbGreenYellow)" stroke="#000" stroke-width=".2"/>
-<rect x="116.6" y="32.4" width="2" height="11.2" fill="#fff" stroke="#000" stroke-width=".2"/>
-<rect x="118.6" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
+<rect x="110.4" y="33" width="12.4" height="10" fill="url(#tbGreenYellow)" stroke="#000" stroke-width=".2"/>
+<rect x="122.8" y="32.4" width="2" height="11.2" fill="#fff" stroke="#000" stroke-width=".2"/>
 <rect x="124.8" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
 <rect x="131" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
 <rect x="137.2" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
 <rect x="143.4" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
-<rect x="149.6" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
+<rect x="149.6" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
 <rect x="155.8" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
 <rect x="162" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
 <rect x="168.2" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
 <rect x="174.4" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
-<path class="sym" d="M118.9 29.8 L118.9 29.3 L180.3 29.3 L180.3 29.8"/>
-<rect x="180.6" y="32.4" width="2" height="11.2" fill="#fff" stroke="#000" stroke-width=".2"/>
-<rect x="182.6" y="33" width="6.2" height="10" fill="#EECC66" stroke="#000" stroke-width=".2"/>
+<rect x="180.6" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
+<path class="sym" d="M125.1 29.8 L125.1 29.3 L186.5 29.3 L186.5 29.8"/>
+<rect x="186.8" y="32.4" width="2" height="11.2" fill="#fff" stroke="#000" stroke-width=".2"/>
 <rect x="188.8" y="33" width="6.2" height="10" fill="#EECC66" stroke="#000" stroke-width=".2"/>
-<rect x="195" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
+<rect x="195" y="33" width="6.2" height="10" fill="#EECC66" stroke="#000" stroke-width=".2"/>
 <rect x="201.2" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
-<rect x="207.4" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
+<rect x="207.4" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
 <rect x="213.6" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
-<path class="sym" d="M182.9 29.8 L182.9 29.3 L219.5 29.3 L219.5 29.8"/>
-<rect x="219.8" y="32.4" width="2" height="11.2" fill="#fff" stroke="#000" stroke-width=".2"/>
-<rect x="221.8" y="33" width="6.2" height="10" fill="#CC3311" stroke="#000" stroke-width=".2"/>
-<rect x="228" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
-<rect x="234.2" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
-<rect x="240.4" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
-<rect x="246.6" y="33" width="6.2" height="10" fill="#CC3311" stroke="#000" stroke-width=".2"/>
-<rect x="252.8" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
-<path class="sym" d="M222.1 29.8 L222.1 29.3 L258.7 29.3 L258.7 29.8"/>
-<rect x="259" y="32.4" width="2" height="11.2" fill="#fff" stroke="#000" stroke-width=".2"/>
-<rect x="261" y="33" width="6.2" height="10" fill="#CC3311" stroke="#000" stroke-width=".2"/>
+<rect x="219.8" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
+<path class="sym" d="M189.1 29.8 L189.1 29.3 L225.7 29.3 L225.7 29.8"/>
+<rect x="226" y="32.4" width="2" height="11.2" fill="#fff" stroke="#000" stroke-width=".2"/>
+<rect x="228" y="33" width="6.2" height="10" fill="#CC3311" stroke="#000" stroke-width=".2"/>
+<rect x="234.2" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
+<rect x="240.4" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
+<rect x="246.6" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
+<rect x="252.8" y="33" width="6.2" height="10" fill="#CC3311" stroke="#000" stroke-width=".2"/>
+<rect x="259" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
+<path class="sym" d="M228.3 29.8 L228.3 29.3 L264.9 29.3 L264.9 29.8"/>
+<rect x="265.2" y="32.4" width="2" height="11.2" fill="#fff" stroke="#000" stroke-width=".2"/>
 <rect x="267.2" y="33" width="6.2" height="10" fill="#CC3311" stroke="#000" stroke-width=".2"/>
 <rect x="273.4" y="33" width="6.2" height="10" fill="#CC3311" stroke="#000" stroke-width=".2"/>
 <rect x="279.6" y="33" width="6.2" height="10" fill="#CC3311" stroke="#000" stroke-width=".2"/>
-<rect x="285.8" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
-<path class="sym" d="M261.3 29.8 L261.3 29.3 L291.7 29.3 L291.7 29.8"/>
-<rect x="292" y="32.4" width="2" height="11.2" fill="#fff" stroke="#000" stroke-width=".2"/>
-<rect x="294" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
+<rect x="285.8" y="33" width="6.2" height="10" fill="#CC3311" stroke="#000" stroke-width=".2"/>
+<rect x="292" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
+<path class="sym" d="M267.5 29.8 L267.5 29.3 L297.9 29.3 L297.9 29.8"/>
+<rect x="298.2" y="32.4" width="2" height="11.2" fill="#fff" stroke="#000" stroke-width=".2"/>
 <rect x="300.2" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
 <rect x="306.4" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
 <rect x="312.6" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
-<path class="sym" d="M294.3 29.8 L294.3 29.3 L318.5 29.3 L318.5 29.8"/>
-<rect x="318.8" y="34.5" width="8" height="7" fill="#888888" stroke="#000" stroke-width=".2"/>
+<rect x="318.8" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
+<path class="sym" d="M300.5 29.8 L300.5 29.3 L324.7 29.3 L324.7 29.8"/>
+<rect x="325" y="34.5" width="8" height="7" fill="#888888" stroke="#000" stroke-width=".2"/>
 <rect class="rail" x="10" y="66" width="217.8" height="4"/>
 <rect x="15" y="63" width="99" height="10" fill="#fff" stroke="#000" stroke-width=".2" stroke-dasharray="1 .6"/>
 <rect x="118" y="64.5" width="8" height="7" fill="#888888" stroke="#000" stroke-width=".2"/>
@@ -176,7 +176,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect class="bx" x="256" y="186" width="92" height="21.5"/>
 <text x="8" y="11.2" font-size="4.2" font-weight="bold">RMR control panel: terminal block colors</text>
 <text x="8" y="15.4" font-size="2.1">Sheet 2E: the color of every terminal block, read from the wire lists that draw sheets 2A and 2B, so it follows the terminal plan. Each rail at 1:1 along its length, front of the box at the left.</text>
-<text x="10" y="24.4" font-size="2.2" font-weight="bold">Field rail, upper deck: 321.8 mm</text>
+<text x="10" y="24.4" font-size="2.2" font-weight="bold">Field rail, upper deck: 328 mm</text>
 <text x="26.1" y="32.1" font-size="1.35" text-anchor="middle">1</text>
 <text x="26.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">1</text>
 <text x="32.3" y="32.1" font-size="1.35" text-anchor="middle">2</text>
@@ -193,74 +193,74 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="63.3" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">7</text>
 <text x="44.7" y="28.4" font-size="2" text-anchor="middle" font-weight="bold">X2</text>
 <text x="89.4" y="38.6" font-size="1.6" style="fill:#444444" text-anchor="middle">P-UL</text>
-<text x="113.5" y="32.1" font-size="1.35" text-anchor="middle">PE</text>
-<text x="121.7" y="32.1" font-size="1.35" text-anchor="middle">3</text>
-<text x="121.7" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">1</text>
-<text x="127.9" y="32.1" font-size="1.35" text-anchor="middle">14</text>
-<text x="127.9" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">2</text>
-<text x="134.1" y="32.1" font-size="1.35" text-anchor="middle">40</text>
-<text x="134.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">3</text>
-<text x="140.3" y="32.1" font-size="1.35" text-anchor="middle">23</text>
-<text x="140.3" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">4</text>
-<text x="146.5" y="32.1" font-size="1.35" text-anchor="middle">A9</text>
-<text x="146.5" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">5</text>
-<text x="152.7" y="32.1" font-size="1.35" text-anchor="middle">C</text>
-<text x="152.7" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">6</text>
+<text x="116.6" y="32.1" font-size="1.35" text-anchor="middle">PE</text>
+<text x="127.9" y="32.1" font-size="1.35" text-anchor="middle">3</text>
+<text x="127.9" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">1</text>
+<text x="134.1" y="32.1" font-size="1.35" text-anchor="middle">14</text>
+<text x="134.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">2</text>
+<text x="140.3" y="32.1" font-size="1.35" text-anchor="middle">40</text>
+<text x="140.3" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">3</text>
+<text x="146.5" y="32.1" font-size="1.35" text-anchor="middle">23</text>
+<text x="146.5" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">4</text>
+<text x="152.7" y="32.1" font-size="1.35" text-anchor="middle">A9</text>
+<text x="152.7" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">5</text>
 <text x="158.9" y="32.1" font-size="1.35" text-anchor="middle">C</text>
-<text x="158.9" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">7</text>
+<text x="158.9" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">6</text>
 <text x="165.1" y="32.1" font-size="1.35" text-anchor="middle">C</text>
-<text x="165.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">8</text>
+<text x="165.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">7</text>
 <text x="171.3" y="32.1" font-size="1.35" text-anchor="middle">C</text>
-<text x="171.3" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">9</text>
+<text x="171.3" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">8</text>
 <text x="177.5" y="32.1" font-size="1.35" text-anchor="middle">C</text>
-<text x="177.5" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">10</text>
-<text x="149.6" y="28.4" font-size="2" text-anchor="middle" font-weight="bold">X4</text>
-<text x="185.7" y="32.1" font-size="1.35" text-anchor="middle">V+</text>
-<text x="185.7" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">1</text>
+<text x="177.5" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">9</text>
+<text x="183.7" y="32.1" font-size="1.35" text-anchor="middle">C</text>
+<text x="183.7" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">10</text>
+<text x="155.8" y="28.4" font-size="2" text-anchor="middle" font-weight="bold">X4</text>
 <text x="191.9" y="32.1" font-size="1.35" text-anchor="middle">V+</text>
-<text x="191.9" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">2</text>
-<text x="198.1" y="32.1" font-size="1.35" text-anchor="middle">0V</text>
-<text x="198.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">3</text>
+<text x="191.9" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">1</text>
+<text x="198.1" y="32.1" font-size="1.35" text-anchor="middle">V+</text>
+<text x="198.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">2</text>
 <text x="204.3" y="32.1" font-size="1.35" text-anchor="middle">0V</text>
-<text x="204.3" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">4</text>
-<text x="210.5" y="32.1" font-size="1.35" text-anchor="middle">P0</text>
-<text x="210.5" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">5</text>
-<text x="216.7" y="32.1" font-size="1.35" text-anchor="middle">P1</text>
-<text x="216.7" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">6</text>
-<text x="201.2" y="28.4" font-size="2" text-anchor="middle" font-weight="bold">X5</text>
-<text x="224.9" y="32.1" font-size="1.35" text-anchor="middle">UV+</text>
-<text x="224.9" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">1</text>
-<text x="231.1" y="32.1" font-size="1.35" text-anchor="middle">UV-</text>
-<text x="231.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">2</text>
-<text x="237.3" y="32.1" font-size="1.35" text-anchor="middle">S5</text>
-<text x="237.3" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">3</text>
-<text x="243.5" y="32.1" font-size="1.35" text-anchor="middle">S5c</text>
-<text x="243.5" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">4</text>
-<text x="249.7" y="32.1" font-size="1.35" text-anchor="middle">V+</text>
-<text x="249.7" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">5</text>
-<text x="255.9" y="32.1" font-size="1.35" text-anchor="middle">V-</text>
-<text x="255.9" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">6</text>
-<text x="240.4" y="28.4" font-size="2" text-anchor="middle" font-weight="bold">X6</text>
-<text x="264.1" y="32.1" font-size="1.35" text-anchor="middle">R</text>
-<text x="264.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">1</text>
-<text x="270.3" y="32.1" font-size="1.35" text-anchor="middle">A</text>
-<text x="270.3" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">2</text>
-<text x="276.5" y="32.1" font-size="1.35" text-anchor="middle">G</text>
-<text x="276.5" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">3</text>
-<text x="282.7" y="32.1" font-size="1.35" text-anchor="middle">Bz</text>
-<text x="282.7" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">4</text>
-<text x="288.9" y="32.1" font-size="1.35" text-anchor="middle">C</text>
-<text x="288.9" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">5</text>
-<text x="276.5" y="28.4" font-size="2" text-anchor="middle" font-weight="bold">X7</text>
-<text x="297.1" y="32.1" font-size="1.35" text-anchor="middle">-</text>
-<text x="297.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">1</text>
+<text x="204.3" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">3</text>
+<text x="210.5" y="32.1" font-size="1.35" text-anchor="middle">0V</text>
+<text x="210.5" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">4</text>
+<text x="216.7" y="32.1" font-size="1.35" text-anchor="middle">P0</text>
+<text x="216.7" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">5</text>
+<text x="222.9" y="32.1" font-size="1.35" text-anchor="middle">P1</text>
+<text x="222.9" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">6</text>
+<text x="207.4" y="28.4" font-size="2" text-anchor="middle" font-weight="bold">X5</text>
+<text x="231.1" y="32.1" font-size="1.35" text-anchor="middle">UV+</text>
+<text x="231.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">1</text>
+<text x="237.3" y="32.1" font-size="1.35" text-anchor="middle">UV-</text>
+<text x="237.3" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">2</text>
+<text x="243.5" y="32.1" font-size="1.35" text-anchor="middle">S5</text>
+<text x="243.5" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">3</text>
+<text x="249.7" y="32.1" font-size="1.35" text-anchor="middle">S5c</text>
+<text x="249.7" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">4</text>
+<text x="255.9" y="32.1" font-size="1.35" text-anchor="middle">V+</text>
+<text x="255.9" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">5</text>
+<text x="262.1" y="32.1" font-size="1.35" text-anchor="middle">V-</text>
+<text x="262.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">6</text>
+<text x="246.6" y="28.4" font-size="2" text-anchor="middle" font-weight="bold">X6</text>
+<text x="270.3" y="32.1" font-size="1.35" text-anchor="middle">R</text>
+<text x="270.3" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">1</text>
+<text x="276.5" y="32.1" font-size="1.35" text-anchor="middle">A</text>
+<text x="276.5" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">2</text>
+<text x="282.7" y="32.1" font-size="1.35" text-anchor="middle">G</text>
+<text x="282.7" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">3</text>
+<text x="288.9" y="32.1" font-size="1.35" text-anchor="middle">Bz</text>
+<text x="288.9" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">4</text>
+<text x="295.1" y="32.1" font-size="1.35" text-anchor="middle">C</text>
+<text x="295.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">5</text>
+<text x="282.7" y="28.4" font-size="2" text-anchor="middle" font-weight="bold">X7</text>
 <text x="303.3" y="32.1" font-size="1.35" text-anchor="middle">-</text>
-<text x="303.3" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">2</text>
+<text x="303.3" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">1</text>
 <text x="309.5" y="32.1" font-size="1.35" text-anchor="middle">-</text>
-<text x="309.5" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">3</text>
+<text x="309.5" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">2</text>
 <text x="315.7" y="32.1" font-size="1.35" text-anchor="middle">-</text>
-<text x="315.7" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">4</text>
-<text x="306.4" y="28.4" font-size="2" text-anchor="middle" font-weight="bold">X8</text>
+<text x="315.7" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">3</text>
+<text x="321.9" y="32.1" font-size="1.35" text-anchor="middle">-</text>
+<text x="321.9" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">4</text>
+<text x="312.6" y="28.4" font-size="2" text-anchor="middle" font-weight="bold">X8</text>
 <text x="10" y="54.4" font-size="2.2" font-weight="bold">Logic rail, upper deck: 217.8 mm</text>
 <text x="64.5" y="68.6" font-size="1.6" style="fill:#444444" text-anchor="middle">Mega 2560</text>
 <text x="129.1" y="62.1" font-size="1.35" text-anchor="middle">X</text>
@@ -353,8 +353,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="42" y="164.2" font-size="1.7" text-anchor="end">2</text>
 <text x="45" y="164.2" font-size="1.5">the kits</text>
 <text x="12.2" y="167.1" font-size="1.7">green-yellow</text>
-<text x="42" y="167.1" font-size="1.7" text-anchor="end">15</text>
-<text x="45" y="167.1" font-size="1.5">USLKG 5 or the kits' grounding blocks, 10 of them one per other DIN rail</text>
+<text x="42" y="167.1" font-size="1.7" text-anchor="end">18</text>
+<text x="45" y="167.1" font-size="1.5">USLKG 5 or the kits' grounding blocks, 11 of them one per other DIN rail, 2 the second of PE-UL and PE-H</text>
 <text x="8" y="172" font-size="1.5">The two kits hold 120 blocks in six colors; the listing does not give the split, but its</text>
 <text x="8" y="174.15" font-size="1.5">photos show 10 of each per kit, 20 in all. The blue and grey packs in the BoM (issue #209)</text>
 <text x="8" y="176.3" font-size="1.5">are the same GUETNEU block and cover those two; count the other colors before wiring.</text>
