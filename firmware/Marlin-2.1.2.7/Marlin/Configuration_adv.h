@@ -3585,6 +3585,18 @@
 #endif
 
 /**
+ * Homed-state report (RMR, issue #290)
+ *
+ * M756 prints Marlin's homed and trusted bits of X Y Z A B C, and the axes this build
+ * releases when idle (DISABLE_IDLE_*), on one line:
+ *   echo:RMR_HOMEBITS: homed=XYZAB- trusted=XYZAB- idle=XY----
+ * ('-' = bit clear). The UIs read it on connect and after every event that can change
+ * homing, so their homed flags (full home, C) come from the board instead of being
+ * inferred from the serial stream (gotcha 28). Read-only. Source: src/gcode/control/M756.cpp.
+ */
+#define RMR_HOME_REPORT
+
+/**
  * Head fitted to the Z axis (RMR)
  *
  * Selects the keep-out zone set below (and, with #222, Gripper-B's Z_MAX_POS).
