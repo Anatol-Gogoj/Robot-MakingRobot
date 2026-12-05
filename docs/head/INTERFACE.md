@@ -503,7 +503,7 @@ The sensors lead chose a split camera, with the owner's OK of 2026-12-02. The he
 - The board stands 24 radially and 25 tangentially. Its outer corners reach sqrt((74.0 + 12)^2 + 12.5^2) = 86.9, 0.8 inside r 87.7.
 - The bridge's bottom is at F + 65 (P + 68.8). Its centre is at r 74.3, and its 38 x 38 face stands across the radius. As a 16 x 38 box squared to the radius its outer corners reach r 84.5; the head lead's fit gave r 87.2. Both are inside r 87.7.
 - Every part lies between 80 and 162 deg, the free sector at r 75 between the legs at 52 to 68 and 172 to 188 deg; 121 deg is its middle. The generator checks the azimuths; the clearance to the body inside that sector is the head lead's voxel figure (above).
-- **Light (#346).** The light stands opposite the camera, so the glint of a glossy tag lands outside the image. The exact opposite, 301 deg, is on a leg (292 to 308 deg), so it goes at about 325 deg, r 74, in the free sector 318 to 358 deg. The camera and the light are then about 145 apart, and the glint lands about 72 off the image centre, outside the +-20.5 field. At lens height (about h 268 while stamping) it sits below the lid band. Until #346 settles it, the generator still models the LED beside the lens (`LedR`, `LedTan`, ASSUMED).
+- **Light (#346, owner 2026-12-04).** One diffused amber LED beside the lens, about 13 deg to one side of the camera: CAD 108 or 135 deg, r 74, at lens height, tilted about 16 deg in (atan(18 / 80)). The holder design picks the side. Glare is handled by a fixed reading offset: on a flat glossy target the specular spot lands about 9 off the image centre on the LED's side, and the head stops so the tag sits about 10 off centre on the far side. Crossed polarizers or matte-laminated TZe are the fallbacks. The generator models the LED beside the lens (`LedR`, `LedTan`, ASSUMED).
 
 **What it sees.**
 - At Z0 the library tag is 84 mm from the optical centre, so the 80 mm image is taken about 4 mm below Z0.
@@ -522,5 +522,5 @@ The probe tip stands at P + 28.8 or higher, so its working distance is at least 
 
 - The B0262's mount drawing and lens height (the lens sets the board's height).
 - The B0278 with the B0262, on the bench.
-- The LED part and its place (#346: about 325 deg, opposite the camera).
+- The LED part, its side (108 or 135 deg) and the reading offset (#346, #240).
 - The bridge above P + 67.2 is outside the gate's zone table until #341.
