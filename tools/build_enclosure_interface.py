@@ -1,5 +1,5 @@
 # Builds the enclosure interface of issue 332 from tools/enclosure_interface.py: the rigid lower skin on the gantry
-# frame, the tent above it, the rear and right chases with their collars, the openings and pass-throughs, the HEPA
+# frame, the tent above it, the rear and side chases with their collars, the openings and pass-throughs, the HEPA
 # inlet and the outlet, and every keep-in they must respect, read from their owners' generators:
 #   the head's swept volume and the syringe block (tools/build_head_interface.py, loaded and run up to its Main()),
 #   the storage keep-ins, payload zones and the lift-out hand path (tools/stowage_interface.py),
@@ -11,8 +11,9 @@
 # and per keep-in, in the interface frame) and 17-00_Enclosure_interface_v01_checks.txt.
 #
 # A check that fails reads FAIL when every input it rests on is measured, read from CAD or chosen here, and OWED when
-# at least one is ASSUMED or a photo estimate: the report then names the measurement that settles it. The run exits
-# non-zero on a FAIL only.
+# at least one is ASSUMED, PROVISIONAL or a photo estimate: the report then names the measurement or decision that
+# settles it.
+# The run exits non-zero on a FAIL only.
 
 import math
 import os
@@ -48,6 +49,7 @@ class Report:
     def __init__(self):
         self.Lines, self.Bad, self.Owed, self.Warn = [], 0, 0, 0
         self.OwedList = []
+        self.ConflictList = []            # (text, issue)
 
     def __call__(self, text=""):
         self.Lines.append(text)
@@ -59,7 +61,7 @@ class Report:
             return True
         soft = []
         for d in dict.fromkeys(deps):     # once each, though several failing axes may name it
-            tag = d if d in ("ASSUMED", "PHOTO", "PROVISIONAL") else E.TagOf(d)
+            tag = d if d in E.Soft else E.TagOf(d)
             if tag not in Firm:
                 soft.append("%s (%s)" % (d, tag))
         if soft:
@@ -70,6 +72,17 @@ class Report:
         else:
             self.Bad += 1
             self.Lines.append("  FAIL  " + text)
+        return False
+
+    def Conflict(self, ok, text, issue):
+        """A clash no pending measurement can remove: a known cross-lane design conflict waiting on an owner decision,
+        filed as issue. It is counted and listed at the top of the report, but only a FAIL exits non-zero."""
+        if ok:
+            self.Lines.append("  PASS  " + text)
+            return True
+        self.ConflictList.append((text, issue))
+        self.Lines.append("  CONFLICT  " + text)
+        self.Lines.append("        open design conflict, %s" % issue)
         return False
 
     def Info(self, text):
@@ -203,8 +216,8 @@ def Collars():
 
 
 def Tent():
-    """{name: solid}: the four 2020 posts on the frame's corner posts, the 2020 roof ring, the film (0.3 thick) with
-    its openings, and the chase caps and baffles."""
+    """{name: solid}: the four outboard 2020 corner posts from the bench, the 2020 roof ring, the film (0.3 thick) with
+    its openings, and the rear chase's cap and baffles."""
     s = E.Skin
     m = E.Member
     out = {}
@@ -212,7 +225,7 @@ def Tent():
     y0, y1 = E.TentPlan["Y"]
     h0, h1 = E.TopMemberTop, E.TentTopH
     for i, (px, py) in enumerate(E.Posts):
-        out["Tent_Post%d" % (i + 1)] = Box3(px, px + m, py, py + m, h0, h1 - m)
+        out["Tent_Post%d" % (i + 1)] = Box3(px, px + m, py, py + m, s["H"][0], h1 - m)
     ring = Box3(x0, x1, y0, y1, h1 - m, h1).cut(Box3(x0 + m, x1 - m, y0 + m, y1 - m, h1 - m - 1, h1 + 1))
     out["Tent_RoofRing"] = ring
     t = 0.3
@@ -231,11 +244,18 @@ def Tent():
     out["Tent_Film"] = f.removeSplitter()
     fr, c = E.Frame, E.ChaseCapT
     top = E.TopMemberTop
+    # the side chases have no cap (skin and film share one plane; the Y end plates sweep through them, #348)
     out["ChaseCap_Rear"] = Box3(s["InX"][0], s["InX"][1], fr["OuterY"][1], s["Rear"][0], top - c, top)
-    out["ChaseCap_Right"] = Box3(fr["OuterX"][1], s["Right"][0], s["InY"][0], fr["OuterY"][1], top - c, top)
-    out["ChaseBaffle_Rear"] = Box3(s["InX"][0], fr["OuterX"][1], fr["OuterY"][1], s["Rear"][0], *E.RearBaffleH)
-    out["ChaseBaffle_Corner"] = Box3(fr["OuterX"][1], s["Right"][0], fr["OuterY"][1], fr["OuterY"][1] + c, s["H"][0],
-                                     top - c)
+    out["ChaseBaffle_Rear"] = Box3(s["InX"][0], s["InX"][1], fr["OuterY"][1] + c, s["Rear"][0], *E.RearBaffleH)
+    # the front film's bottom edge over each side chase: a strip at h 420 from the front skin to the corner post's back
+    # face, so the film seals there as on the front top member (review finding: without it a 3 mm slot opens to the room)
+    out["ChaseCap_FrontLeft"] = Box3(s["Left"][0], fr["OuterX"][0], s["InY"][0], fr["OuterY"][0] + E.Member, top - c, top)
+    out["ChaseCap_FrontRight"] = Box3(fr["OuterX"][1], s["Right"][0], s["InY"][0], fr["OuterY"][0] + E.Member, top - c,
+                                      top)
+    out["ChaseBaffle_CornerLeft"] = Box3(s["Left"][0], fr["OuterX"][0], fr["OuterY"][1], fr["OuterY"][1] + c,
+                                         s["H"][0], top - c)
+    out["ChaseBaffle_CornerRight"] = Box3(fr["OuterX"][1], s["Right"][0], fr["OuterY"][1], fr["OuterY"][1] + c,
+                                          s["H"][0], top - c)
     return out
 
 
@@ -263,10 +283,16 @@ def Openings():
 def Chases():
     s, b, f = E.Skin, E.Box, E.Frame
     return {"Chase_Rear": Box3(s["InX"][0], s["InX"][1], b["BackFace"], s["Rear"][0], s["H"][0], s["H"][1]),
-            "Chase_Right": Box3(b["RightFace"], s["Right"][0], s["InY"][0], s["InY"][1], s["H"][0], s["H"][1]),
-            "Spacers_Rear_zone": Box3(s["PlanX"][0], s["PlanX"][1], f["OuterY"][1], s["Rear"][0], s["H"][0], s["H"][1])
-            .cut(Box3(s["PlanX"][0] + E.Member, s["PlanX"][1] - E.Member, f["OuterY"][1] - 1, s["Rear"][0] + 1,
-                      s["H"][0] - 1, s["H"][1] + 1))}
+            "Chase_Left": Box3(s["Left"][0], f["OuterX"][0], s["InY"][0], f["OuterY"][1], s["H"][0], s["H"][1]),
+            "Chase_Right": Box3(b["RightFace"], s["Right"][0], s["InY"][0], f["OuterY"][1], s["H"][0], s["H"][1]),
+            "Spacers_Rear_zone": Box3(s["InX"][0], s["InX"][1], f["OuterY"][1], s["Rear"][0], s["H"][0], s["H"][1])
+            .cut(Box3(s["InX"][0] + E.Member, s["InX"][1] - E.Member, f["OuterY"][1] - 1, s["Rear"][0] + 1,
+                      s["H"][0] - 1, s["H"][1] + 1)),
+            # the side skins' spacers: on the lower side members only (and the corner posts), below the Y steppers' sweep
+            "Spacers_Left_zone": Box3(s["Left"][0], f["OuterX"][0], f["InnerY"][0], f["InnerY"][1],
+                                      *E.SideSpacerBand),
+            "Spacers_Right_zone": Box3(f["OuterX"][1], s["Right"][0], f["InnerY"][0], f["InnerY"][1],
+                                       *E.SideSpacerBand)}
 
 
 def FrameMembers():
@@ -287,6 +313,19 @@ def FrameMembers():
     for x in (f["OuterX"][0], f["InnerX"][1]):
         for y in (f["OuterY"][0], f["InnerY"][1]):
             out.append(("post_%d_%d" % (round(x), round(y)), Box3(x, x + E.Member, y, y + E.Member, 0.0, f["TopH"])))
+    # the side 2040s on the front and back top members (height MEAS, plan ASSUMED over the side members)
+    out.append(("left_rail2040", Box3(f["OuterX"][0], f["InnerX"][0], f["OuterY"][0], f["OuterY"][1], *E.SideRailBand)))
+    out.append(("right_rail2040", Box3(f["InnerX"][1], f["OuterX"][1], f["OuterY"][0], f["OuterY"][1], *E.SideRailBand)))
+    return out
+
+
+def YStepperSolids():
+    """{side: (solid, bounds)}: each Y end plate's motor overhang swept over the ASSUMED Y range and h band."""
+    z = E.YStepperZone
+    out = {}
+    for side, (x0, x1) in E.YSteppers.items():
+        b = (x0, x1, z["Y"][0], z["Y"][1], z["H"][0], z["H"][1])
+        out[side] = (Box3(*b), b)
     return out
 
 
@@ -325,21 +364,25 @@ def HeadObstacles(Hd, d, bDeep):
 
 
 def StorageKeepIns():
-    """{name: (solid, bounds)}: every storage keep-in's and payload zone's bounding box in this frame (Cuts ignored,
-    so conservative)."""
+    """{name: (solid, bounds)}: every storage keep-in and payload zone in this frame, as the storage interface's own
+    generator builds them (tools/build_stowage_interface.py KeepInSolids() and PayloadSolid(): its primitives, cuts and
+    strip clip, the masks' real footprints), moved by StripLeftX. Until 2026-12-04 these were bounding boxes, whose
+    corners reached where the shapes do not (the lid's check showed a Payload_A overlap that was only a box corner)."""
+    St = LoadGenerator("build_stowage_interface.py")
+    keep = St["KeepInSolids"]()
+    keep = keep[0] if isinstance(keep, tuple) else keep
     out = {}
-    for k in Sto.KeepIns:
-        if k["Name"] in E.StaleStorageKeepIns:
+    shift = V(E.StripLeftX, 0, 0)
+    for name, solid in keep.items():
+        if name in E.StaleStorageKeepIns:
             continue
-        bs = [StripToFrame(PrimBounds(p)) for p in k["Adds"]]
-        b = (min(x[0] for x in bs), max(x[1] for x in bs), min(x[2] for x in bs), max(x[3] for x in bs),
-             min(x[4] for x in bs), max(x[5] for x in bs))
-        out["Storage_" + k["Name"]] = (Box3(*b), b)
-    for key, z in Sto.PayloadZones.items():
-        x, y = Sto.Axes[key]
-        r = Sto.Item["MaskMaxR"] if z["Kind"] == "mask" else Sto.Item["PlateR"]
-        b = StripToFrame((x - r, x + r, y - r, y + r, z["Z"][0], z["Z"][1]))
-        out["Payload_" + key] = (Box3(*b), b)
+        sh = solid.copy()
+        sh.translate(shift)
+        out["Storage_" + name] = (sh, Bb(sh))
+    for key in Sto.PayloadZones:
+        sh = St["PayloadSolid"](key).copy()
+        sh.translate(shift)
+        out["Payload_" + key] = (sh, Bb(sh))
     return out
 
 
@@ -349,49 +392,48 @@ def HandPath():
     return Box3(*b), b
 
 
-def LidReach(d, t, openDeg):
-    """(overhang, high, low) of a lid of length d and thickness t hinged at one end, swung from closed to openDeg: the
-    farthest it reaches beyond the hinge line, and its highest and lowest points against the hinge. Point (u, w) of the
-    lid (u along it from the hinge, w through it) sits at x = -u cos a + w sin a beyond the hinge and z = u sin a +
-    w cos a; both are linear in u and w, so the corners bound them, sampled every 0.25 deg. Past vertical the corner at
-    the hinge (u 0, w t) dips below the hinge (review finding)."""
-    over, high, low = 0.0, 0.0, 0.0
-    n = max(1, int(round(openDeg * 4)))
-    for i in range(n + 1):
-        a = math.radians(openDeg * i / n)
-        for u in (0.0, d):
-            for w in (0.0, t):
-                over = max(over, -u * math.cos(a) + w * math.sin(a))
-                z = u * math.sin(a) + w * math.cos(a)
-                high, low = max(high, z), min(low, z)
-    return over, high, low
+def SweptSlab(px, py, arm, r, lo, hi, h0, h1):
+    """A lid of radius r swept flat from h0 to h1 about a vertical pivot (px, py) with its centre on an arc of radius
+    arm, over plan angles lo..hi (deg, from the -Y direction, positive toward +X: direction sin t, -cos t)."""
+    base = V(px, py, h0)
+    ring = Part.makeCylinder(arm + r, h1 - h0, base, V(0, 0, 1), hi - lo)
+    if arm > r:
+        ring = ring.cut(Part.makeCylinder(arm - r, h1 - h0, base, V(0, 0, 1), hi - lo))
+    ring.rotate(base, V(0, 0, 1), -90.0 + lo)       # the sector starts at t = lo (polar angle -90 + t)
+    ends = []
+    for t in (lo, hi):
+        a = math.radians(t)
+        ends.append(Part.makeCylinder(r, h1 - h0, V(px + arm * math.sin(a), py - arm * math.cos(a), h0)))
+    return ring.fuse(ends[0]).fuse(ends[1]).removeSplitter()
 
 
 def LidSwing(Hd):
-    """(solid, [(label, bounds, deps)], info): the bowl and #236 UV arm (r RimR + Thick, chuck top to rim) and the
-    hinged lid's swing. The hinge is at the rear (LidHingeSide), so past vertical the lid leans toward +Y here by up to
-    `over` beyond the rim; that reach is capped at the back members' inner face, which the machine clears today with
-    its lid opening (enclosure lead, 2026-12-02), and the excess is reported as owed."""
+    """(solid, [(label, bounds, deps)], info): the basin and #236 UV arm (the basin's envelope, chuck top to the rim) and
+    the design lid's swept slab (C2, owner decision 2026-12-04, #365): from cure to park toward -X about the C2 pivot,
+    stops at both ends. info also holds the as-built lid's slab: about its measured pivot from 32 deg past cure to the
+    open bump stop toward +X, which the machine has until the C2 bracket is built."""
     G = Hd["G"]
-    L = E.LidModel
     cx, cy = G["ChuckX"], E.Head["ChuckFrameY"]
-    rim = G["ChuckTop"] + G["RimAboveChuck"]
+    rb = max(E.BasinD, E.SpinModule["D"]) / 2.0
     bot = G["ChuckTop"]                    # the #236 UV arm reaches down into the bowl
-    r0 = G["RimR"] + L["Thick"]
-    over, high, low = LidReach(2 * G["RimR"], L["Thick"] + L["AboveRimExtra"], E.LidOpenDeg)
-    assert E.LidHingeSide == "rear", E.LidHingeSide
-    hinge = cy + G["RimR"]
-    yFull = hinge + over
-    yCap = E.Frame["InnerY"][1]
-    y1 = max(cy + r0, min(yFull, yCap))
-    h0, top = rim + low, rim + high
-    bowl = Part.makeCylinder(r0, rim - bot, V(cx, cy, bot))
-    swing = Part.makeCylinder(r0, top - h0, V(cx, cy, h0)).fuse(Box3(cx - r0, cx + r0, cy, y1, h0, top))
-    parts = [("spin coater bowl and UV arm", (cx - r0, cx + r0, cy - r0, cy + r0, bot, rim), LidBowlDeps),
-             ("spin coater lid swing (hinge at the rear, reach to Y %.1f)" % y1,
-              (cx - r0, cx + r0, cy - r0, y1, h0, top), LidDeps)]
-    info = dict(Over=over, YFull=yFull, YCap=yCap, Low=low, High=high, Hinge=hinge, Rim=rim)
-    return bowl.fuse(swing).removeSplitter(), parts, info
+    rim = E.BasinRimH
+    bowl = Part.makeCylinder(rb, rim - bot, V(cx, cy, bot))
+    assert E.LidPivotSide == "rear", E.LidPivotSide
+    r = E.LidD / 2.0
+    h0, h1 = E.LidSlabH
+    # the design lid, C2: cure to park, no over-swing (stops at both ends)
+    c2 = E.LidC2
+    lo, hi = sorted((c2["CureDeg"], c2["ParkDeg"]))
+    slab = SweptSlab(c2["X"], c2["Y"], c2["Arm"], r, lo, hi, h0, h1)
+    # the as-built lid: from the cure position, plus the over-swing past it, to the open bump stop on its park side
+    cure, stop, over = E.LidCureDeg, E.LidStopDeg, E.LidOverSwingDeg
+    alo, ahi = (cure - over, stop) if stop > cure else (stop, cure + over)
+    asBuilt = SweptSlab(E.LidPivot["X"], E.LidPivot["Y"], E.LidPivot["Arm"], r, alo, ahi, h0, h1)
+    parts = [("spin coater basin and UV arm", (cx - rb, cx + rb, cy - rb, cy + rb, bot, rim), LidBowlDeps),
+             ("spin coater lid C2 swept slab (pivot X %.1f Y %.1f, arm %.1f, %+.1f..%+.1f deg, parking toward %s)"
+              % (c2["X"], c2["Y"], c2["Arm"], lo, hi, E.LidParkSide), Bb(slab), LidC2Deps)]
+    info = dict(Bowl=bowl, Slab=slab, Lo=lo, Hi=hi, R=r, Rb=rb, AsBuilt=asBuilt, ALo=alo, AHi=ahi)
+    return bowl.fuse(slab).removeSplitter(), parts, info
 
 
 def BoxAndSlide():
@@ -405,10 +447,16 @@ def BoxAndSlide():
 
 
 # ------------------------------------------------------------------------------------------ checks
-Place = ["OuterWidthX", "RightInnerX", "StripLeftX"]
-LidBowlDeps = ["LidModel", "Head.ChuckX", "Head.ChuckY", "Head.ChuckTop", "Head.YZeroAtBack"] + Place
-LidDeps = ["LidModel", "LidOpenDeg", "LidHingeSide", "Head.ChuckX", "Head.ChuckY", "Head.ChuckTop",
-           "Head.YZeroAtBack"] + Place
+# What a machine-X placement rests on: the measured frame (FramePlace) for the head, its obstacles and the lid against
+# the frame, skin and tent; the storage strip's machine X (StripPlace, ASSUMED) only for the storage keep-ins, the box and
+# what is placed from them
+FramePlace = ["ZToLeftOuter", "ZToRightOuter", "XZeroShift"]
+StripPlace = ["StripLeftX"]
+Place = FramePlace
+LidBowlDeps = ["BasinD", "BasinRimH", "Head.ChuckX", "Head.ChuckY", "Head.ChuckTop", "Head.YZeroAtBack"] + Place
+LidC2Deps = ["LidModel", "LidC2", "LidBottomH", "Head.ChuckX", "Head.ChuckY", "Head.YZeroAtBack"] + Place
+LidDeps = ["LidModel", "LidOverSwingDeg", "LidPivot", "LidStowed", "LidBottomH", "LidBehindRear", "Head.ChuckX",
+           "Head.ChuckY", "Head.YZeroAtBack"] + Place
 
 
 def ObsDeps(name):
@@ -437,7 +485,12 @@ def HeadDrift(rep, Hd):
     rep.Check(abs(G["StripX0"] - E.StripLeftX) < 1e-9, "the head interface's StripX0 (%.0f) equals the storage "
               "interface's StripLeftMachineX (%.0f): head obstacles and storage keep-ins share one machine X"
               % (G["StripX0"], E.StripLeftX))
-    rep.Info("syringe block top at B0: h %.1f (ChuckTop + TipAboveChuckB0 + BlockTopAboveTip)" % E.Head["SyringeTopB0"])
+    rep.Info("syringe block top at B0 in the head interface: h %.1f (ChuckTop + TipAboveChuckB0 + BlockTopAboveTip, a "
+             "photo chain); measured 2026-12-03: h %.1f (SyringeTowerTop), %.1f higher. The roof here uses the "
+             "measured value; the head lead adopts it in #349" % (E.Head["SyringeTopB0"], E.SyringeTowerTop,
+                                                                E.SyringeTowerTop - E.Head["SyringeTopB0"]))
+    rep.Info("syringe axis X: measured %.1f (SyringeAxisX), head interface %.1f (ChuckX, ASSUMED there): %.1f apart; the "
+             "head lead adopts the measured value in #349" % (E.SyringeAxisX, G["ChuckX"], E.SyringeAxisX - G["ChuckX"]))
 
 
 def FrameChecks(rep, swept, Hd):
@@ -448,49 +501,76 @@ def FrameChecks(rep, swept, Hd):
     rep.Info("gantry frame: outer %s; inner X %.1f..%.1f, Y %.1f..%.2f; top members h %.0f..%.0f"
              % (Fmt(f["OuterX"] + f["OuterY"] + (0.0, f["TopH"])), f["InnerX"][0], f["InnerX"][1], f["InnerY"][0],
                 f["InnerY"][1], f["TopH"] - E.Member, f["TopH"]))
+    rep.Info("measured 2026-12-03 with the head at X0 (XZeroShift %.1f): Z center %.1f to the left outer edge, %.4f to "
+             "the right; outer width %.4f (was 1000, ASSUMED)" % (E.XZeroShift, E.ZToLeftOuter, E.ZToRightOuter,
+                                                                 E.OuterWidthX))
+    rep.Info("cross-checks: the front top member's top %.1f above the table against the design frame's h %.0f (%.1f, one "
+             "tape tick: the members sit on the bench, no feet); outer depth %.2f by tape against InnerDepth + 2 members "
+             "%.2f (%.2f, InnerDepth stays)" % (E.TopMemberAboveTable, E.TopMemberTop, E.TopMemberTop -
+                                               E.TopMemberAboveTable, E.OuterDepthTape, f["OuterY"][1] - f["OuterY"][0],
+                                               E.OuterDepthTape - (f["OuterY"][1] - f["OuterY"][0])))
+    rep.Check(abs(E.TopMemberTop - E.TopMemberAboveTable) <= 1.6,
+              "the measured top member (h %.1f above the table) agrees with the design frame's h %.0f within a tape tick "
+              "(1/16 in): the gantry stands on no feet today" % (E.TopMemberAboveTable, E.TopMemberTop))
     band = (f["TopH"] - E.Member, f["TopH"])
     for name, (s, b) in swept.items():
         if b[5] <= band[0] or b[4] >= band[1]:
             continue
-        rep.Check(b[0] >= f["InnerX"][0] + m and b[1] <= f["InnerX"][1] - m,
-                  "head %s (X %.1f..%.1f over h %.0f..%.0f) inside the frame's inner X %.1f..%.1f with the head "
-                  "interface's margin %.0f at the top members' height (%.1f left, %.1f right)"
-                  % (name, b[0], b[1], b[4], b[5], f["InnerX"][0], f["InnerX"][1], m,
-                     b[0] - f["InnerX"][0], f["InnerX"][1] - b[1]), Place)
+        xOk = b[0] >= f["InnerX"][0] + m - 1e-6 and b[1] <= f["InnerX"][1] - m + 1e-6
+        text = ("head %s (X %.1f..%.1f over h %.0f..%.0f) inside the frame's inner X %.1f..%.1f with the head "
+                "interface's margin %.0f at the top members' height (%.1f left, %.1f right)"
+                % (name, b[0], b[1], b[4], b[5], f["InnerX"][0], f["InnerX"][1], m,
+                   b[0] - m - f["InnerX"][0], f["InnerX"][1] - b[1] - m))
+        # the frame's X is measured, Gripper-B's radius is CAD and X_MAX firmware, but the band it is tested in rests on
+        # the side members' heights and the side 2040's inner face being flush with them (both ASSUMED): a miss is OWED.
+        # No skin or tent change can settle it; the head lead owns the head against the members (#222, #349)
+        if xOk:
+            rep.Check(True, text)
+        else:
+            rep.Check(False, text + ". The round tier overstates the reach: Gripper-B does not rotate, and the head lead's "
+                        "voxel fit of v33 (#349) reaches toward -X, with the head at Z0 (ring face h 396.7), 78.2 at h "
+                        "421.7..446.7, 80.8 at h 446.7..460.1 (the body) and about 83.4 at h 461.7..499.7 (the camera "
+                        "bridge). Against the side 2040's inner face (X %.1f, h %.0f..%.0f) the first band clears by "
+                        "3.4 and the body by 0.8, 1.2 under the %.0f margin; the bridge band stands above the 2040, "
+                        "where the X beam's left-end hardware (not measured) is. The head lead takes it under #222 and "
+                        "#349: it needs machine X0 moved toward +X, not -X (the owner's endstop slack runs the other "
+                        "way), or the camera moved to the head's +X side"
+                        % (f["InnerX"][0], E.SideRailBand[0], E.SideRailBand[1], m),
+                      ["MemberBands.left/right", "SideRails"])
         rep.Check(b[2] >= f["InnerY"][0] + m and b[3] <= f["InnerY"][1] - m,
                   "head %s (Y %.1f..%.1f) inside the frame's inner Y with the margin %.0f (%.1f front, %.1f back)"
                   % (name, b[2], b[3], m, b[2] - f["InnerY"][0], f["InnerY"][1] - b[3]), ["InnerDepth"])
-    rep.Info("the head interface owns the head against the members (its member obstacle, MemberY UNMEAS); listed here "
-             "because the skin follows the frame")
-    lo = min(b[0] for _, b in swept.values()) - m
-    hi = max(b[1] for _, b in swept.values()) + m
-    # the frame's inner X runs from RightInnerX - (OuterWidthX - 2 Member) to RightInnerX, and RightInnerX =
-    # StripLeftX + StripW + BoxW + PanelT + HeadM5H: the box already touches the right members, so a measured gap
-    # there only moves the frame right
-    span = E.OuterWidthX - 2 * E.Member
-    off = E.RightInnerX - E.StripLeftX
-    sMax = lo + span - off
-    sMin = hi - off
-    rep.Info("the head needs the frame's inner faces at X <= %.1f and X >= %.1f. With the box against the right members "
-             "(inner face at StripLeftX + %.3f) and the frame %.0f wide outside, that holds only for StripLeftX from "
-             "%.1f to %.1f, not %.0f; at StripLeftX %.0f the frame must be at least %.1f wide outside. A gap between "
-             "the box and the right members makes it worse"
-             % (lo, hi, off, E.OuterWidthX, sMin, sMax, E.StripLeftX, E.StripLeftX,
-                E.RightInnerX - lo + 2 * E.Member))
-    ar, br = E.Head["AR"], E.Head["BRBody"]
-    rep.Info("the machine homes to X0 today with Gripper-A (r %.0f in the head interface, UNMEAS), so the real frame's "
-             "left inner face is already at X <= about -%.0f. The model's left inner face at X %.1f contradicts a "
-             "working machine, so StripLeftX %.0f or the %.0f width is the wrong value, not the head. The open question "
-             "is Gripper-B only (r %.1f against %.0f, up to %.0f more), which the head lead takes under #222 "
-             "(X_MIN_POS or the endstop may move); the owed X measurement settles it (head lead, 2026-12-02)"
-             % (ar, ar, f["InnerX"][0], E.StripLeftX, E.OuterWidthX, br, ar, math.ceil(br - ar)))
+    rep.Info("the head interface owns the head against the members (its member obstacle; #349 adds the measured inner "
+             "faces); listed here because the skin follows the frame")
+    ar = E.Head["AR"]
+    rep.Info("Gripper-A (r %.0f in the head interface, UNMEAS) at X0 clears the measured left inner face (X %.1f) by "
+             "%.1f with the margin: consistent with the machine homing there today" % (ar, f["InnerX"][0],
+                                                                                     -ar - m - f["InnerX"][0]))
+    # the box: placed from the storage strip (StripLeftX, ASSUMED), it must stand inside the right members
+    rep.Check(E.Box["OuterX"][1] <= f["InnerX"][1] + 1e-6,
+              "the control box's right panel with its screw heads (to X %.3f) inside the right members' inner face (X "
+              "%.3f): %.1f past it at today's StripLeftX %.0f. Against the right members the box would stand at X "
+              "%.1f..%.1f and the storage strip's left edge at X %.1f (the storage lead's revision D)"
+              % (E.Box["OuterX"][1], f["InnerX"][1], E.Box["OuterX"][1] - f["InnerX"][1], E.StripLeftX,
+                 E.BoxAtRight[0], E.BoxAtRight[1], E.StripLeftAtRight), ["StripLeftX"])
+    rep.Check(E.Box["OuterX"][0] >= f["InnerX"][0] - 1e-6,
+              "the control box's left panel with its screw heads (from X %.3f) inside the left members' inner face (X "
+              "%.1f)" % (E.Box["OuterX"][0], f["InnerX"][0]), ["StripLeftX"])
+    rep.Info("X_MIN endstop: the owner says it could probably move a few cm toward -X (not measured, not decided). If it "
+             "moves, set XZeroShift: the frame, the side plane and the posts move with it. The positions chosen here in "
+             "machine X (inlet, outlet, pass-throughs, sensing ports, panel zone edges) and the head and storage numbers "
+             "do not; their owners re-place them")
+    rep.Check(abs(E.FootH - E.DwFootH) < 1e-9,
+              "the feet: FootH here %.2f (owner decision 2026-12-03, no feet) equals tools/draw_wiring.py FootH %.2f; "
+              "#350 sets draw_wiring's to 0, then this module reads it again" % (E.FootH, E.DwFootH), ["DwFootH"])
 
 
-def TallChecks(rep, swept, obs, sto, lid):
+def TallChecks(rep, swept, obs, sto, lid, steppers):
     """Everything above the top members stays inside the tent by TentWallClear and under the roof by TentTopClear;
     everything below stays inside the rigid skin's inner faces. A failed axis names only the inputs it rests on."""
     rep("")
-    rep("Tent and skin containment (tent film in the frame's outer faces, roof h %.0f)" % E.TentTopH)
+    rep("Tent and skin containment (side walls in the side plane X %.1f / %.1f, front and rear film in the frame's "
+        "outer faces, roof h %.1f)" % (E.TentPlan["X"][0], E.TentPlan["X"][1], E.TentTopH))
     s = E.Skin
     tent = (E.TentPlan["X"][0], E.TentPlan["X"][1], E.TentPlan["Y"][0], E.TentPlan["Y"][1], E.TopMemberTop,
             E.TentTopH)
@@ -503,9 +583,21 @@ def TallChecks(rep, swept, obs, sto, lid):
         d = ObsDeps(n)
         items.append(("head obstacle " + n, b, (d, d, d), 0.0))
     for n, (_, b) in sto.items():
-        items.append((n, b, (Place, ["InnerDepth"], []), 0.0))
+        items.append((n, b, (StripPlace, ["InnerDepth"], []), 0.0))
     for label, b, ld in lid[1]:
         items.append((label, b, (ld, ld, ld), 0.0))
+    if "syringe" in obs:
+        sb = obs["syringe"][1]
+        d = ObsDeps("syringe")
+        items.append(("syringe tower at B0, measured top h %.1f (SyringeTowerTop)" % E.SyringeTowerTop,
+                      (sb[0], sb[1], sb[2], sb[3], sb[4], E.SyringeTowerTop), (d, d, ["SyringeTowerTop"]), 0.0))
+    for side, (_, b) in steppers.items():
+        items.append(("Y stepper %s (overhang %.1f MEAS, Y and h ASSUMED)" % (side.lower(), E.YStepperOverhang), b,
+                      (["YStepperZone"],) * 3, 0.0))
+    f = E.Frame
+    for side, (x0, x1) in (("left", (f["OuterX"][0], f["InnerX"][0])), ("right", (f["InnerX"][1], f["OuterX"][1]))):
+        items.append(("side 2040 %s" % side, (x0, x1, f["OuterY"][0], f["OuterY"][1]) + E.SideRailBand,
+                      (["SideRails"],) * 3, None))       # a fixed frame part: it may reach the film's plane
     gt = (E.Frame["InnerX"][0], E.Frame["InnerX"][1], 0.0, E.Frame["InnerY"][1], E.TopMemberTop, E.GantryTallTop)
     items.append(("gantry rails, beam and chains (ASSUMED zone)", gt, (["GantryTallTop", "TallGuidedClear"],) * 3, None))
     for name, b, (dx, dy, dh), m in items:
@@ -531,19 +623,108 @@ def TallChecks(rep, swept, obs, sto, lid):
                       deps)
     rep.Check(E.OverheadShelfH is not None and E.TentTopH < E.OverheadShelfH,
               "the tent's roof ring (h %.0f) stands under the overhead shelf" % E.TentTopH, ["OverheadShelfH"])
-    rep.Info("tent posts stand on the frame's four corner posts (Posts is built from the frame's corners): %s"
-             % ", ".join("X %.1f Y %.1f" % p for p in E.Posts))
+    rep.Check(E.SyringeTowerTop + E.TentTopClear <= E.TentTopH + 1e-6,
+              "the roof ring's top (h %.1f) stands %.0f over the measured syringe tower top (h %.1f)"
+              % (E.TentTopH, E.TentTopClear, E.SyringeTowerTop))
+    rep.Info("tent posts: four outboard 2020 posts from the bench (h %.2f) to the roof ring in the side plane, at the "
+             "frame's front and back outer corners, tied to the frame through the side 2040s (h %.0f..%.0f) and the top "
+             "members; they replace posts on the gantry's corners: %s" % (
+                 E.Skin["H"][0], E.SideRailBand[0], E.SideRailBand[1], ", ".join("X %.1f Y %.1f" % p for p in E.Posts)))
+    m = E.Member
+    for side, (_, b) in steppers.items():
+        gx = min(max(px - b[1], b[0] - (px + m)) for px, _ in E.Posts)
+        rep.Check(gx >= E.HeadSkinClear - 1e-6,
+                  "Y stepper %s's motor face (X %.1f..%.1f) stands %.1f in X from the outboard corner posts' inner faces "
+                  "(>= %.0f, HeadSkinClear, whatever the plate's Y extent)" % (side.lower(), b[0], b[1], gx,
+                                                                               E.HeadSkinClear))
+        gy = min(max(py - b[3], b[2] - (py + m)) for _, py in E.Posts)
+        rep.Check(gy >= E.HeadSkinClear - 1e-6,
+                  "Y stepper %s (Y %.1f..%.1f) also stays %.0f or more in Y from the outboard corner posts (Y to %.1f "
+                  "and from %.1f): %.1f" % (side.lower(), b[2], b[3], E.HeadSkinClear, E.Frame["OuterY"][0] + m,
+                                            E.Frame["OuterY"][1] - m, gy), ["YStepperZone"])
     li = lid[2]
-    rep.Check(li["YFull"] <= li["YCap"] + 1e-6,
-              "the lid, hinged at the rear (Y %.1f) and opened to %.0f deg geometric carrying %.0f, leans %.1f past its "
-              "hinge to Y %.1f, inside the back members' inner face (Y %.1f). The machine opens its lid today with them "
-              "in place, so the reserve is capped there: the lid's geometric angle at its stop, its angle per servo "
-              "degree and what stands on it are owed (#302), not a clash with the rear skin or chase"
-              % (li["Hinge"], E.LidOpenDeg, E.LidModel["Thick"] + E.LidModel["AboveRimExtra"], li["Over"],
-                 li["YFull"], li["YCap"]),
-              ["LidOpenDeg", "LidModel", "LidHingeSide", "Head.ChuckY", "Head.YZeroAtBack", "InnerDepth"])
-    rep.Info("past vertical the lid's corner at the hinge dips %.1f below the rim; the swing starts there (h %.1f)"
-             % (-li["Low"], li["Rim"] + li["Low"]))
+    slab, asb = li["Slab"], li["AsBuilt"]
+    c2 = E.LidC2
+    rep.Info("spin coater lid, design C2 (owner decision 2026-12-04, #365): %.1f across, %.2f thick (its plates), swept "
+             "flat at h %.2f..%.2f about a vertical pivot at X %.1f, Y %.2f (INTERFACE), arm %.1f, from cure (the arm at "
+             "%.1f deg, pointing at the head interface's chuck) %.1f deg toward %s to park at %.1f deg, stops at both "
+             "ends; parked centre X %.1f, Y %.1f, its left edge at X %.1f. Plan %s"
+             % (E.LidD, E.LidModel["Thick"], E.LidSlabH[0], E.LidSlabH[1], c2["X"], c2["Y"], c2["Arm"], c2["CureDeg"],
+                c2["SwingDeg"], E.LidParkSide, c2["ParkDeg"], c2["Park"][0], c2["Park"][1], c2["Park"][0] - li["R"],
+                Fmt(Bb(slab))))
+    rep.Info("spin coater lid as built (until the C2 bracket is built): measured pivot X %.1f, Y %.2f, arm %.1f, from "
+             "%.0f deg past cure (%.1f deg) to the open bump stop (%.1f deg), parking toward %s at %.1f deg; %.1f deg "
+             "from cure to the stowed centre (the owner: 'just about 90'). Plan %s"
+             % (E.LidPivot["X"], E.LidPivot["Y"], E.LidPivot["Arm"], E.LidOverSwingDeg, E.LidCureDeg, E.LidStopDeg,
+                E.LidAsBuiltParkSide, E.LidStowDeg, E.LidSwingDeg, Fmt(Bb(asb))))
+    rep.Info("cross-checks: the as-built stowed lid's max X by its centre + LidD / 2 is %.2f against the measured %.1f; at "
+             "its stop it reaches Y %.2f, %.1f behind the rear exterior face (measured about %.1f); the C2 lid's cure "
+             "position is the head interface's chuck (X %.1f, Y %.1f)"
+             % (E.LidStowed["X"] + li["R"], E.LidStowed["XMax"], Bb(asb)[3], Bb(asb)[3] - E.Frame["OuterY"][1],
+                E.LidBehindRear, E.Head["ChuckX"], E.Head["ChuckFrameY"]))
+    # the back center member: the lid as built passes under it behind the rear face; the binding gap is vertical
+    gapV = E.MemberBands["back"]["center"][0] - E.LidSlabH[1]
+    rep.Check(gapV >= E.HeadSkinClear - 1e-6, "the lid's top (h %.2f, its plates) passes %.2f under the back center member "
+              "(from h %.0f), vertically, where the as-built lid swings under it behind the rear face: anything standing "
+              "above the top plate must fit in that (>= %.0f wanted)" % (E.LidSlabH[1], gapV,
+                                                                          E.MemberBands["back"]["center"][0],
+                                                                          E.HeadSkinClear), ["LidModel"])
+    for name, sl, px, py, arm in (("design C2", slab, c2["X"], c2["Y"], c2["Arm"]),
+                                  ("as-built", asb, E.LidPivot["X"], E.LidPivot["Y"], E.LidPivot["Arm"])):
+        reach = arm + li["R"]
+        guard = Part.makeCylinder(reach + 0.01, E.LidSlabH[1] - E.LidSlabH[0] + 2.0, V(px, py, E.LidSlabH[0] - 1.0))
+        stray = sl.cut(guard).Volume
+        rep.Check(stray < 1e-3, "geometry guard: the %s lid's swept slab stays within arm + r = %.2f of its pivot axis "
+                  "(%.3f mm3 outside), whatever the angles" % (name, reach, stray))
+    # the left side members: the C2 lid parks through the frame's left face, inside the band the interface rule keeps
+    # clear of them (LeftSideBandClear, owner 2026-12-04, #365)
+    band = E.LeftSideBandClear
+    inBand = [n for n, (b0, b1) in E.MemberBands["left"].items() if b0 < band[1] and b1 > band[0]]
+    rep.Check(not inBand, "no left side member stands in the C2 lid's band h %.0f..%.0f (LeftSideBandClear: no member "
+              "recalled there, and any found is moved out of it; %s)" % (band[0], band[1], ", ".join(inBand) or "none"),
+              ["LeftSideBandClear"])
+    near = sorted((sl_.distToShape(slab)[0], n) for n, sl_ in FrameMembers()
+                  if not n.startswith("left_") and n != "back_center")
+    close = ["%s %.1f" % (n, d) for d, n in near if d < E.HeadSkinClear - 1e-6]
+    rep.Check(not close, "the design C2 lid's swept slab stands %.0f or more from every other gantry member, the back "
+                         "center member's vertical gap reported above (nearest: %s)%s" % (E.HeadSkinClear, ", ".join("%s %.1f" % (n, d) for d, n in near[:2]),
+                                    (": too close: " + ", ".join(close)) if close else ""), LidC2Deps)
+    mem = ["%s (%.0f mm3)" % (n, Meets(asb, s_)) for n, s_ in FrameMembers() if Meets(asb, s_)]
+    rep.Check(not mem, "the as-built lid's swept slab meets no gantry member (%s)" % (", ".join(mem) or "none"), LidDeps)
+    # the library against both lids at both strip positions: today's StripLeftX and the strip at the right members
+    # (StripLeftAtRight, the storage interface's revision D)
+    h0, h1 = E.LidSlabH
+    strips = (("today's StripLeftX %.1f" % E.StripLeftX, 0.0),
+              ("the strip at the right members, X %.1f" % E.StripLeftAtRight, E.StripLeftAtRight - E.StripLeftX))
+
+    def Library(sl, dx):
+        hits, gap = [], None
+        for n, (ks, kb) in sto.items():
+            if kb[5] <= h0 or kb[4] >= h1:
+                continue                                   # not in the lid's height band
+            moved = ks.copy()
+            moved.translate(V(dx, 0, 0))
+            v = Meets(sl, moved)
+            if v:
+                hits.append("%s (%.0f mm3)" % (n, v))
+            d = sl.distToShape(moved)[0]
+            gap = d if gap is None else min(gap, d)
+        return hits, gap
+
+    rows = []
+    for label, dx in strips:
+        hits, gap = Library(asb, dx)
+        rows.append("with %s: %s" % (label, ", ".join(hits) or "none"))
+    rep.Conflict(all(r_.endswith(": none") for r_ in rows),
+                 "as-built lid (+X park) vs library until the C2 bracket is built: its swing crosses the library at lid "
+                 "height (h %.1f..%.1f; the library's pads, payload and spine reach h 350): %s. The owner decided C2 on "
+                 "2026-12-04" % (h0, h1, "; ".join(rows)), E.LidLibraryIssue)
+    for label, dx in strips:
+        hits, gap = Library(slab, dx)
+        rep.Check(not hits, "with %s the design C2 lid's swept slab meets no storage keep-in or payload zone (%s); nearest "
+                  "%.1f (the storage lead's FreeCAD check: clear, binding case the closed lid at 22.05)"
+                  % (label, ", ".join(hits) or "none", gap if gap is not None else float("nan")),
+                  LidC2Deps + StripPlace)
     for k, why in E.StaleStorageKeepIns.items():
         rep.Info("storage keep-in %s is left out of the checks: %s" % (k, why))
 
@@ -619,6 +800,16 @@ def AccessChecks(rep, solids, hand, boxes, Hd, obs, sto):
                  "the box's panel during the 38 mm lift)" % name)
     mc = [p for p in E.PassThroughs if p["Name"] == "P-MAINS"][0]
     rep.Info("door cable: %s" % E.DoorCable)
+    rep.Info("spin coater service: the module (two stacked bays, the ODrive in the lower one, held by a magnetic catch; "
+             "%.1f across, %.1f tall from its base up to the basin, MEAS) lifts out whole, straight up, then out through "
+             "a hand zone or F-SYR (FL opens X %.1f..%.1f); its lift height is owed (#302)"
+             % (E.SpinModule["D"], E.SpinModule["H"], E.PanelZones["Front"][0][2][0], E.PanelZones["Front"][0][2][1]))
+    dm = max(E.SpinModule["D"], E.BasinD)
+    rep.Check(E.PanelZones["Front"][0][2][1] - E.PanelZones["Front"][0][2][0] >= dm,
+              "the spin coater module with its basin (%.1f across, the larger of the module's %.1f and the basin's %.1f) "
+              "fits through hand panel FL's opening (%.1f wide)"
+              % (dm, E.SpinModule["D"], E.BasinD, E.PanelZones["Front"][0][2][1] - E.PanelZones["Front"][0][2][0]),
+              ["BasinD"])
     rep.Info("P-MAINS opens %.0f x %.0f to the room for the IEC cord and Q0; where Q0 sits in it is not known "
              "(draw_wiring MainsCuts is None), and a whole hand (%.0f square) does not fit"
              % (mc["X"][1] - mc["X"][0], mc["H"][1] - mc["H"][0], Sto.HandSection))
@@ -639,17 +830,27 @@ def ChaseChecks(rep):
     e = E.Entries["UR"]
     h = (e["H"] - Sto.GrommetHole / 2, e["H"] + Sto.GrommetHole / 2)
     clash = [n for n, (b0, b1) in E.MemberBands["right"].items() if h[0] < b1 and h[1] > b0]
-    rep.Check(right >= E.ChaseClear - 1e-6 and not clash, "right chase at UR (h %.1f..%.1f): %.2f clear (>= %.0f)"
-              % (h[0], h[1], right, E.ChaseClear), ["ChaseClear", "RightInnerX", "MemberBands.left/right"])
-    rep.Info("at the members' heights the chases are only the spacers deep: %.0f at the rear, %.0f at the right"
-             % (E.RearSpacer, E.RightSpacer))
+    rep.Check(right >= E.ChaseClear - 1e-6 and not clash, "right chase at UR (h %.1f..%.1f): %.2f clear from the box's "
+              "right panel to the right skin (>= %.0f; %.2f with the box against the right members)"
+              % (h[0], h[1], right, E.ChaseClear, s["Right"][0] - E.BoxAtRight[1] - E.PanelT),
+              ["ChaseClear", "StripLeftX", "MemberBands.left/right"])
+    rep.Info("at the members' heights the chases are only the spacers deep: %.0f at the rear, %.1f at the left and right "
+             "(the side plane, SideOut)" % (E.RearSpacer, E.SideOut))
+    rep.Info("the left chase (X %.1f..%.1f) and the right chase beside the box have no cap: the side skin and film share "
+             "one plane, so the film needs no ledge, the chases are open to the work area between the side members, and "
+             "the Y end plates sweep through them from h %.0f (ASSUMED band). Corner baffles close the rear chase's two "
+             "ends from the bench to h %.0f, the rear cap its top and the rear baffle spans its whole width, so the HEPA "
+             "air still enters low; strips at h %.0f close the front film's bottom edge over each side chase. The side "
+             "skins' spacers stand on the lower side members only (h %.0f..%.0f), below the steppers' sweep"
+             % (s["Left"][0], E.Frame["OuterX"][0], E.YStepperZone["H"][0], E.TopMemberTop, E.TopMemberTop,
+                E.SideSpacerBand[0], E.SideSpacerBand[1]))
     rep.Check(b["BackFace"] <= E.Frame["InnerY"][1] + 1e-6,
               "the box's back panel (Y %.2f) inside the back members' inner face (Y %.2f): the box needs %.2f between "
               "the members wherever it sits (ADR-0015's open item)"
               % (b["BackFace"], E.Frame["InnerY"][1], b["BackFace"] - b["Y"][0] + E.PanelT), ["InnerDepth"])
-    rep.Info("the rear chase is capped at h %.0f, baffled at the back center member (h %.0f..%.0f) and closed at its "
-             "right end, so the HEPA air enters the work area only between the back lower and center members"
-             % (E.TopMemberTop, E.RearBaffleH[0], E.RearBaffleH[1]))
+    rep.Info("the rear chase is capped at h %.0f, baffled across its whole width at the back center member's height (h "
+             "%.0f..%.0f) and closed at both ends, so the HEPA air enters the work area only between the back lower and "
+             "center members" % (E.TopMemberTop, E.RearBaffleH[0], E.RearBaffleH[1]))
     for k, e in E.Entries.items():
         if e["Wall"] == "back":
             where = "the rear chase (inside the enclosure)" if b["BackFace"] < s["Rear"][0] else "the room"
@@ -793,7 +994,7 @@ def AirChecks(rep, volume):
             name, a * 1e4, h, v, f, p0 + g * h / 1000.0))
     vMin = min(v for _, v, _ in fl)
     rep.Check(vMin >= E.MinOutflow, "every opening passes at least %.1f m/s outward (lowest %.3f m/s); pressure %.3f Pa "
-              "at the bench, %.3f Pa at the outlet" % (E.MinOutflow, vMin, p0 + g * (-15.0) / 1000.0,
+              "at the bench, %.3f Pa at the outlet" % (E.MinOutflow, vMin, p0 + g * (0.0 - E.FootH) / 1000.0,
                                                     p0 + g * E.TentTopH / 1000.0),
               ["Leaks", "PsuFanCfm", "InsideHeatW"])
 
@@ -882,7 +1083,7 @@ def PanelChecks(rep):
             rep.Check(dims[0] + k <= bed[0] and dims[1] + k <= bed[1], "panel zone %s (%s, %s): %.1f x %.1f plus %.0f "
                       "kerf fits one %.0f x %.0f panel (%s)" % (name, face, kind, a1 - a0, h1 - h0, k, bed[1], bed[0], use),
                       ["OuterWidthX", "FootH"])
-    p = E.TentTopH - E.TopMemberTop - E.Member
+    p = E.TentTopH - E.Member - E.Skin["H"][0]       # the outboard posts run from the bench to the roof ring
     x = E.TentPlan["X"][1] - E.TentPlan["X"][0]
     y = E.TentPlan["Y"][1] - E.TentPlan["Y"][0]
     rep.Info("2020 cut list: 4 posts of %.0f, 2 roof rails of %.0f and 2 of %.0f: %.2f m" % (
@@ -911,7 +1112,7 @@ def SensorChecks(rep, Hd, swept, sto):
     nx = min(max(cx, b[0]), b[1])
     ny = min(max(cy, b[2]), b[3])
     edge = math.hypot(nx - cx, ny - cy) - G["RimR"]
-    deps = ["Head.ChuckX", "Head.ChuckY", "Head.YZeroAtBack", "SensorBox"] + Place
+    deps = ["Head.ChuckX", "Head.ChuckY", "Head.YZeroAtBack", "SensorBox"] + Place + StripPlace
     c = E.SensorClear
     rep.Check(c["BowlMin"] <= edge <= c["BowlMax"], "S-IN's nearest point %.1f mm from the bowl's edge (r %.1f), within "
               "%.0f..%.0f; it faces %s" % (edge, G["RimR"], c["BowlMin"], c["BowlMax"], sp["S-IN"]["Facing"]), deps)
@@ -979,7 +1180,7 @@ def Main():
 
     rep("Enclosure interface (issue 332) %s: checks" % E.Version)
     rep("Frame: X = machine X, Y from the front lower member's inner face toward the back, h above the table "
-        "(the members' and the box's undersides); the bench top is FootH below h 0")
+        "(the members' and the box's undersides); the bench top is FootH below h 0 (0: no feet)")
     rep("Tags: MEAS measured, CAD from another generator, PHOTO photo estimate, ASSUMED not measured, PROVISIONAL "
         "agreed with a lead, INTERFACE chosen here, DERIV derived. A failed check reads OWED when it rests on an "
         "ASSUMED, PHOTO or PROVISIONAL value, FAIL otherwise")
@@ -1024,8 +1225,44 @@ def Main():
         if p["Kind"] != "collar":
             solids["Pass_" + p["Name"]] = Hole(p)
 
+    steppers = YStepperSolids()
     FrameChecks(rep, swept, Hd)
-    TallChecks(rep, swept, obs, sto, lid)
+    TallChecks(rep, swept, obs, sto, lid, steppers)
+    for name, sl, deps in (("design C2", lid[2]["Slab"], LidC2Deps), ("as-built", lid[2]["AsBuilt"], LidDeps)):
+        v = Meets(sl, boxes[0][0])
+        rep.Check(not v, "the %s lid's swept slab stays clear of the control box (%.0f mm3 shared)" % (name, v),
+                  deps + StripPlace)
+        # the as-built lid at its open stop sweeps behind the back members, under the back center member and past the
+        # FFU opening: the rear skin and baffle keep HeadSkinClear from both lids
+        d = sl.distToShape(solids["ChaseBaffle_Rear"])[0]
+        rep.Check(d >= E.HeadSkinClear - 1e-6, "the rear baffle (h %.2f..%.0f, at the top of the back center member's "
+                  "band) stands %.1f from the %s lid's swept slab (>= %.0f); a baffle at h 342 would leave %.1f"
+                  % (E.RearBaffleH[0], E.RearBaffleH[1], d, name, E.HeadSkinClear, 342.0 - E.LidSlabH[1]), deps)
+        for n in [k for k in solids if k.startswith(("Skin_RL", "Skin_RR"))]:
+            d = sl.distToShape(solids[n])[0]
+            rep.Check(d >= E.HeadSkinClear - 1e-6, "%s (rear skin on %.1f spacers) stands %.1f from the %s lid's swept "
+                      "slab (>= %.0f, HeadSkinClear)" % (n, E.RearSpacer, d, name, E.HeadSkinClear), deps)
+    # the design C2 lid parks at the rear left: the left skin and the outboard corner posts keep HeadSkinClear
+    slab = lid[2]["Slab"]
+    d = slab.distToShape(solids["Skin_L_fixed"])[0]
+    rep.Check(d >= E.HeadSkinClear - 1e-6, "the design C2 lid parked at the rear left stands %.1f from the left skin (X "
+              "%.1f; >= %.0f; the spin coater lead's figure 18.1)" % (d, E.Skin["Left"][0], E.HeadSkinClear), LidC2Deps)
+    posts = sorted((slab.distToShape(solids[n])[0], n) for n in solids if n.startswith("Tent_Post"))
+    rep.Check(posts[0][0] >= E.HeadSkinClear - 1e-6, "the design C2 lid stands %.1f from the nearest outboard corner post "
+              "(%s; >= %.0f)" % (posts[0][0], posts[0][1], E.HeadSkinClear), LidC2Deps)
+    slab = lid[2]["AsBuilt"]
+    i = E.Inlet
+    sbb = Bb(slab)
+    behind = slab.common(Box3(-1e4, 1e4, E.Frame["OuterY"][1], 1e4, -1e4, 1e4))    # the part behind the back members
+    bbb = Bb(behind) if behind.Volume > 1e-3 else sbb
+    ox = (max(i["X"][0], bbb[0]), min(i["X"][1], bbb[1]))
+    oh = (max(i["H"][0], sbb[4]), min(i["H"][1], sbb[5]))
+    rep.Info("FFU opening (rear, X %.0f..%.0f, h %.0f..%.0f) against the as-built lid's swept slab (the C2 lid stays inside the frame): overlap in plan X %.1f..%.1f "
+             "by the part of the lid behind the back members, and in height h %.2f..%.0f (%.2f); the lid passes it %.1f in front of the skin, so the opening's edge keeps "
+             "HeadSkinClear (checked above with the skin), and a lid parked in front of the opening's top %.1f mm blocks a "
+             "negligible share of the 300 x 240 opening's air"
+             % (i["X"][0], i["X"][1], i["H"][0], i["H"][1], ox[0], ox[1], oh[0], oh[1], max(0.0, oh[1] - oh[0]),
+                E.Skin["Rear"][0] - sbb[3], max(0.0, oh[1] - oh[0])))
     AccessChecks(rep, solids, hand, boxes, Hd, obs, sto)
     ChaseChecks(rep)
     PassChecks(rep)
@@ -1037,12 +1274,18 @@ def Main():
     keep.update({"Head_" + n: s for n, (s, _, _) in obs.items()})
     keep.update({n: s for n, (s, _) in sto.items()})
     keep["SpinLid_swing"] = lid[0]
+    keep["SpinLid_asbuilt"] = lid[2]["AsBuilt"]
     keep["ControlBox"] = boxes[0][0]
+    keep.update({"YStepper_" + n: s for n, (s, _) in steppers.items()})
     hard = [n for n in solids if not n.startswith(("Open_", "Chase_", "Zone_", "Pass_"))]
     for kn, ks in keep.items():
         hits = ["%s (%.0f mm3)" % (n, Meets(ks, solids[n])) for n in hard if Meets(ks, solids[n])]
-        deps = ["StripLeftX", "OuterWidthX", "RightInnerX"]
-        if kn == "SpinLid_swing":
+        deps = StripPlace if (kn.startswith(("Storage_", "Payload_")) or kn == "ControlBox") else list(FramePlace)
+        if kn.startswith("YStepper_"):
+            deps = ["YStepperZone"]
+        elif kn == "SpinLid_swing":
+            deps = LidC2Deps
+        elif kn == "SpinLid_asbuilt":
             deps = LidDeps
         elif kn.startswith("Head_") and kn[5:] in obs:
             deps = ObsDeps(kn[5:])
@@ -1073,7 +1316,12 @@ def Main():
     for what, values, how in E.OwedMeasurements:
         rep("  - %s: %s (replaces %s)" % (what, how, values))
     rep("")
-    rep("%d check(s) failed, %d owed, %d warning(s)" % (rep.Bad, rep.Owed, rep.Warn))
+    rep("%d check(s) failed, %d owed, %d conflict(s), %d warning(s)" % (rep.Bad, rep.Owed, len(rep.ConflictList), rep.Warn))
+    top = ["Result: %d check(s) failed, %d owed, %d conflict(s), %d warning(s)"
+           % (rep.Bad, rep.Owed, len(rep.ConflictList), rep.Warn)]
+    for text, issue in rep.ConflictList:
+        top.append("  CONFLICT (%s): %s" % (issue, text[:160] + ("..." if len(text) > 160 else "")))
+    rep.Lines[1:1] = top
 
     os.makedirs(OutDir, exist_ok=True)
     text = "\n".join(rep.Lines) + "\n"

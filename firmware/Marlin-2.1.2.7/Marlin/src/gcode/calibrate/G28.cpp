@@ -29,7 +29,7 @@
 #include "../../module/stepper.h" // for various
 
 #if HAS_SERVOS
-  #include "../../module/servo.h"  // RMR: close gripper before X homing
+  #include "../../module/servo.h"  // RMR: open the lid after Z (#364), close the gripper before X
 #endif
 
 #if ENABLED(MOTOR_POWER_SENSE)
@@ -425,14 +425,24 @@ void GcodeSuite::G28() {
       #endif
     #endif
 
-    // RMR: Open lid (servo 1 → 30°) as the very first homing action
-    #if HAS_SERVOS && NUM_SERVOS > 1
-      servo[1].move(30);
-      safe_delay(300);  // Wait for lid to open before any axis motion
-    #endif
-
     // Z may home first, e.g., when homing away from the bed
+    // RMR (#364): Z homes before the lid opens. Z0 is the top of travel, so homing Z lifts a
+    // head left low over the chuck toward the top, away from the lid, which swings flat about a
+    // vertical axis at about the spin coater rim's height (#361). The head's clearance over the
+    // lid at Z0 is not measured for Gripper-A (#361).
     TERN_(HOME_Z_FIRST, if (doZ) homeaxis(Z_AXIS));
+
+    // RMR (#364): Open the lid (servo 1 -> 30 deg) right after Z and before any other axis moves.
+    // A G28 that does not home Z opens it before any axis moves, as before #364. A G28 O with
+    // nothing to home returned above and does not move the lid. A Z home that fails
+    // (VALIDATE_HOMING_ENDSTOPS) calls kill() before this point, so the lid stays where it was.
+    #if HAS_SERVOS && NUM_SERVOS > 1
+      #if DISABLED(HOME_Z_FIRST)
+        #error "RMR (#364): G28 opens the lid after Z only with HOME_Z_FIRST enabled."
+      #endif
+      servo[1].move(30);
+      safe_delay(300);  // Wait for the lid to open before any other axis moves
+    #endif
 
     // 'R' to specify a specific raise. 'R0' indicates no raise, e.g., for recovery.resume
     // When 'R0' is used, there should already be adequate clearance, e.g., from homing Z to max.
@@ -460,10 +470,10 @@ void GcodeSuite::G28() {
     TERN_(QUICK_HOME, if (doX && doY) quick_home_xy());
 
     // ============================================================
-    //  RMR custom homing order: lid open, Z, Y, J(Syr.Ht), X, I(FiltFeed)
+    //  RMR custom homing order: Z, lid open, Y, J(Syr.Ht), gripper close, X, I(FiltFeed)
     //  K (Syringe) homes last, and only when the G28 names C (#284).
-    //  Lid open (servo 1 → 30°) and Z are handled above.
-    //  Below we do: Y → J → gripper close → X → I
+    //  Z, then the lid open (servo 1 -> 30 deg), are handled above (#364).
+    //  Below we do: Y -> J -> gripper close -> X -> I
     // ============================================================
 
     #if HAS_Y_AXIS
