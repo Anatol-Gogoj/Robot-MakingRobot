@@ -323,7 +323,7 @@ Both UIs match `/Move refused: keep-out/` in `homedTrackRx()` (`keepoutRefusedRx
     - `unknown`: page load, a bridge connect, an `M112` (the kill line may never arrive), the physical E-stop event.
     - `M18`/`M84`, `M999`, a bridge reconnect, a page reload and the re-home refusal never set `no`: none of them unhomes K in the firmware.
   - The Syringe block needs the full home, and refuses dispense, purge and prime only while C is `no`. `unknown` lets the firmware decide: a wrong `homed` costs a refused move, which faults the run, while a wrong `no` would force a `G28 C`, which retracts the plunger mid-device.
-  - The firmware homed-state report that would replace this inference is #290.
+  - Since #290 the firmware's `M756` homed-state report sets both flags wherever the UIs ask; the inference stays as the instant update and as the fallback for older firmware (claude.md gotcha 28).
 - **Motor-power lock:**
   - Marlin's soft endstops constrain only homed axes (`motion.cpp` `apply_motion_limits()`), so an unhomed C would travel unconstrained.
   - So a G0 or G1 with a C word, while C has not been homed (`axis_was_homed()`), is refused with `Move refused: C not homed (G28 C)`. That covers boot and every motor-power loss.
