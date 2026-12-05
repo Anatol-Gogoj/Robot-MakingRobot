@@ -124,8 +124,8 @@ Head sensor zone and camera (issue 295; heights above the pad bottom P, designer
   SensorR        87.70              DERIV  the checked body tier's radius (section 3)
   SensorAboveP   28.80              DERIV  F + 25, F the seated ring underside = P + 3.8; storage lead: the lowest storage pick has P = 302.14, so the zone stays above about h 330.9, and nothing in storage stands there inside r 89.7
   AxisR          74.00              DERIV  head lead's fit to the Gripper-B v33 assembly model: optical axis radius
-  AxisAz         338.00             DERIV  designer-frame azimuth, the middle of the free sector 318..358 (owner 2026-12-03, #295)
-  FreeSector     (318.0, 358.0)     DERIV  free sector at r 75 in the designer's frame, clear of the legs (52..68, 172..188, 292..308), racks (18..22, 198..202), body bar ends (16..22, 196..202) and the label ear
+  AxisAz         121.00             DERIV  designer-frame azimuth, the middle of the free sector 80..162 (owner 2026-12-04, #369; was 338, where the bridge hit the C2-parked UV lid while stamping, #365)
+  FreeSector     (80.0, 162.0)      DERIV  free sector at r 75 in the designer's frame (#369), clear of the legs (52..68, 172..188, 292..308), racks (18..22, 198..202), body bar ends (16..22, 196..202) and the label ear
   LabelEarAz     270.00             DERIV  the held mask's label ear, toward machine -Y (#240)
   LensFront      32.00              DERIV  lens front above P (F + 28.2)
   OpticalCentre  35.00              DERIV  optical centre above P (head lead)
@@ -141,20 +141,20 @@ Head sensor zone and camera (issue 295; heights above the pad bottom P, designer
   LedR           74.00              UNMEAS LED centre radius: beside the lens, ASSUMED
   LedTan         -13.00             UNMEAS LED centre across the radius, toward the lower azimuth: 7 (lens half width) + 1 + 5
   ok    CamLens   r 81.30 (margin 6.40 to r 87.7), P+32.0..P+57.0 (floor P+28.8)
-  ok    CamLens   azimuth 332.0..344.0 inside the free sector 318..358
+  ok    CamLens   azimuth 115.0..127.0 inside the free sector 80..162
   ok    CamBoard  r 86.90 (margin 0.80 to r 87.7), P+57.0..P+67.0 (floor P+28.8)
-  ok    CamBoard  azimuth 326.6..349.4 inside the free sector 318..358
+  ok    CamBoard  azimuth 109.6..132.4 inside the free sector 80..162
   ok    CamBridge r 84.46 (margin 3.24 to r 87.7), P+68.8..P+106.8 (floor P+28.8)
-  ok    CamBridge azimuth 322.0..354.0 inside the free sector 318..358
+  ok    CamBridge azimuth 105.0..137.0 inside the free sector 80..162
   ok    CamLed    r 81.02 (margin 6.68 to r 87.7), P+32.0..P+37.0 (floor P+28.8)
-  ok    CamLed    azimuth 323.4..332.2 inside the free sector 318..358
+  ok    CamLed    azimuth 106.4..115.2 inside the free sector 80..162
   ok    CamLens and CamBoard do not overlap (common volume 0.000)
   ok    CamLens and CamBridge do not overlap (common volume 0.000)
   ok    CamLens and CamLed do not overlap (common volume 0.000)
   ok    CamBoard and CamBridge do not overlap (common volume 0.000)
   ok    CamBoard and CamLed do not overlap (common volume 0.000)
   ok    CamBridge and CamLed do not overlap (common volume 0.000)
-  optical axis: designer (68.61, -27.72), machine X -68.61 Y -27.72 from the head axis; 68 deg from the label ear; lens front P+32.0, optical centre P+35.0
+  optical axis: designer (-38.11, 63.43), machine X +38.11 Y +63.43 from the head axis; 149 deg from the label ear; lens front P+32.0, optical centre P+35.0
   WARN  camera parts outside the gate's checked envelope (the zone table does not cover them; growing Gripper-B's gate envelope over the sensor zone changes the zone table and both UIs: #341): CamBridge (r 84.5 at P+68.8..P+106.8)
 
 Z soft limits (native Z, down)
