@@ -114,7 +114,7 @@ Each zone is 420 tall (h 0 to 420) and, with 2 mm for kerf and edges, fits one s
 
 | Item | Value | Tag |
 | --- | --- | --- |
-| Posts | four outboard 2020 posts in the side plane at the frame's front and back outer corners (X -207.8..-187.8 and 980.0..1000.0, Y -20..0 and 458.8..478.8), from the bench (h 0) to the roof ring (1110 long), tied to the frame through the side 2040s and the top members. They replace the posts on the gantry's corners; no post stands on the side 2040s, where the end plates' wheels run (#348). The generator checks that their inner faces stand 10 (`HeadSkinClear`) from the motor face in X: pass; and, as a second line, 10 or more in Y from the Y steppers' sweep: OWED, since that sweep is taken as the whole inner depth | INTERFACE |
+| Posts | four outboard 2020 posts in the side plane at the frame's front and back outer corners (X -207.8..-187.8 and 980.0..1000.0, Y -20..0 and 458.8..478.8), from the bench (h 0) to the roof ring (1110 long), each tied to the gantry's corner post by two tie struts (`TieStruts`, below). They replace the posts on the gantry's corners; no post stands on the side 2040s, where the end plates' wheels run (#348). The generator checks that their inner faces stand 10 (`HeadSkinClear`) from the motor face in X: pass; and, as a second line, 10 or more in Y from the Y steppers' sweep: OWED, since that sweep is taken as the whole inner depth | INTERFACE |
 | Roof ring | 2020 at h 1110.4..1130.4 over the side plane and the frame's front and back outer faces (2 x 1208, 2 x 459) | INTERFACE |
 | Roof height | h 1130.4 = `SyringeTowerTop` 1080.4 + `TentTopClear` 50 (was 1000, ASSUMED) | DERIV from MEAS; the overhead shelf must clear it (owed) |
 | Film | clear anti-static film, about 0.3 mm, outside the posts: the side walls in the side plane, the front and rear walls in the frame's outer faces, and over the roof. Its bottom edge seals on a hook-and-loop strip along the front top member's top face and the rear chase cap; on the sides it meets the side skin in one plane | ASSUMED part |
@@ -123,7 +123,7 @@ Each zone is 420 tall (h 0 to 420) and, with 2 mm for kerf and edges, fits one s
 | Clearances | film 25 from anything inside it, roof 50 over the highest part | INTERFACE |
 | Gantry tall parts | rails, X beam, carriages, X and Y chains: inside the frame's inner plan below h 600 | ASSUMED |
 
-2020 cut list: 7.77 m (was 5.16). Film: 3.03 m2 before hems (was 2.24).
+2020 cut list: 8.92 m (was 7.77 before the tie struts and the roof cross bar were counted, 5.16 before that): seven 1500 sticks. Film: 3.03 m2 before hems (was 2.24).
 
 **Openings in the tent:**
 
@@ -274,7 +274,7 @@ The SPS30 is a trend sensor only: it cannot resolve class 7.
 | Closed-cell foam gasket tape, about 3 mm compressed | the panels' edges on members and spacers | Misumi HSCP3H EPDM clamp: untested with 3.18 to 3.56 mm acrylic, needs each panel cut to its member window, price not read; HSCKF5 slot covers: the panels cover the outer slots |
 | M5 screws and roll-in T-nuts; knurled M5 thumb screws for FL, FR, RR, R | per panel | McMaster 4072N22 hangers and McMaster panel seals (made for 5 mm slots; seals go in before assembly) |
 | Spacers 60.8 mm (rear) and 106.2 mm (left and right, to the side plane) | at the rear and side members' slots | a second frame behind the box: more 2020 for the same chase |
-| 2020 for posts and roof ring | 7.77 m (four 1110 posts from the bench, roof ring 2 x 1208 and 2 x 459), with corner brackets from the box's kit and ties to the side 2040s | steel rod: needs its own clamps and corners |
+| 2020 for posts, roof ring, roof cross bar and tie struts | 8.92 m in seven 1500 sticks: four 1110.4 posts from the bench, roof ring 2 x 1207.8 and 2 x 458.8, one 458.8 roof cross bar and eight 86.2 tie struts to the gantry's corner posts (`TieStruts`), as the tent's cut list 17-31 to 17-35; with corner brackets from the box's kit | steel rod: needs its own clamps and corners |
 | Anti-static clear film, about 0.3 mm | 3.03 m2 before hems, two zips | 6 mil polyethylene drop cloth: cheapest, but it charges and pulls dust onto itself; any film is bought only after its 365 to 405 nm transmission is known |
 | Hook-and-loop strip | about 3.4 m for the film's seal on the front top member, the rear chase cap and the side skins' top edges | magnetic strip: the members are aluminum |
 | Fan-filter unit, EN 1822 H13, about 40 CFM at its filter's pressure drop, 110 VAC | 1 | house compressed air (ADR-0032); a consumer purifier filter labeled H13 without an EN 1822 test |
