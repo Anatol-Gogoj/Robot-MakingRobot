@@ -1519,9 +1519,15 @@ def LowerWiring(d):
     mains = DuctBox("lower", "duct 1/2 x 1 in: mains")
     lo = LowerRails()
     r24, sp, k2, k1 = lo["24 V"], B["servo PSU"], B["K2"], B["K1"]
-    # the lanes keep the bounds they had round the old servo PSU (58 x 63, one channel past the 24 V
-    # rail); since ADR-0021 that floor is free, and the servo converter stands at the back of the row
-    bay = (r24["a1"] + Chan, k2[1], r24["a1"] + Chan + 58.0, k2[1] + 63.0)
+    r24a0, r24a1 = r24["a0"], r24["a1"]   # the rail as cut (issue #395): 47.9 mm longer at the back than its parts
+    # The bay is the floor of the old servo PSU (58 x 63, one channel past the 24 V rail's parts); since
+    # ADR-0021 it holds no part, and the servo converter stands at the back of the row. Its back edge stays
+    # there (x 288.1), so the lanes behind it and slot 2's keep their room. Since issue #395 the 24 V rail as
+    # cut ends 47.9 further back, its channel follows it into the bay, and 10.1 mm of the bay is left.
+    bay = (r24a1 + Chan, k2[1], r24["need"][1] + Chan + 58.0, k2[1] + 63.0)
+    if bay[2] <= bay[0]:
+        raise ValueError("lower deck: the 24 V rail, cut to %s mm, leaves %s mm of the bay behind its channel"
+                         % (Mm(r24a1 - r24a0), Mm(bay[2] - bay[0])))
     bar = GroundBar("base")
     s1, s2, s3 = CableSlots
     u = dict((k, uu) for _, uu, _, k in CableEntries)
@@ -1529,11 +1535,11 @@ def LowerWiring(d):
     # channels in front of the 24 V row, along its top, in the channel at its end, over the servo PSU,
     # and behind it round the base PE stud; the mains duct, and the strips each side of the 110 V rail
     d.AddLane("duct", (In, low[1], BoxD - Frame, low[3]), "x")
-    d.AddLane("front", (In, low[3], r24["a0"], MainsZoneY), "y")
-    d.AddLane("slot 3", (In, s3[1], r24["a0"], s3[3]), "x")
-    d.AddLane("top", (In, k2[3], r24["a1"], MainsZoneY), "x")
-    d.AddLane("channel", (r24["a1"], low[3], bay[0], MainsZoneY), "y")
-    d.AddLane("over servo", (r24["a1"], bay[3], bar[0] - 2.0, MainsZoneY), "x")
+    d.AddLane("front", (In, low[3], r24a0, MainsZoneY), "y")
+    d.AddLane("slot 3", (In, s3[1], r24a0, s3[3]), "x")
+    d.AddLane("top", (In, k2[3], r24a1, MainsZoneY), "x")
+    d.AddLane("channel", (r24a1, low[3], bay[0], MainsZoneY), "y")
+    d.AddLane("over servo", (r24a1, bay[3], bar[0] - 2.0, MainsZoneY), "x")
     d.AddLane("behind servo", (bay[2], low[3], bar[0] - 2.0, MainsZoneY), "y")
     d.AddLane("slot 2", (bay[2], s2[1], bar[0] - 2.0, s2[3]), "x")
     d.AddLane("mains duct", (mains[0], bay[3], mains[2], mains[3]), "y")
@@ -3007,11 +3013,18 @@ def BlockChip(sh, x, y, color, w=3.0, h=2.2):
 
 def RailStrip(sh, rail, d, deck, colors, x0, y, title):
     """One DIN rail at 1:1 along its length from x0: its terminal blocks in their colors with the label
-    above and the number below each, end clamps grey, end covers white, other parts dashed."""
-    a0 = rail["a0"]
+    above and the number below each, end clamps grey, end covers white, other parts dashed. The rail is drawn
+    from end to end as its parts set them (rail["need"]): a piece cut longer (issue #395) has bare rail past
+    them, which the title gives, since the field rail as cut, 347 mm, is longer than the sheet's frame."""
+    a0, a1 = rail.get("need", (rail["a0"], rail["a1"]))
     H = 10.0
-    sh.Text(x0, y - 8.6, "%s: %s mm" % (title, Mm(rail["a1"] - a0)), size=2.2, weight="bold")
-    sh.Rect(x0, y + 3.0, rail["a1"] - a0, 4.0, "rail")
+    bare = (a0 - rail["a0"], rail["a1"] - a1)
+    sh.Text(x0, y - 8.6, "%s: %s mm%s" % (title, Mm(rail["a1"] - rail["a0"]),
+                                          ", drawn %s: the rail past the drawn ends, %s mm at the front end and %s "
+                                          "at the back, is not drawn" % (Mm(a1 - a0), Mm(bare[0]),
+                                                                                Mm(bare[1]))
+                                          if sum(bare) > DinCutTol else ""), size=2.2, weight="bold")
+    sh.Rect(x0, y + 3.0, a1 - a0, 4.0, "rail")
     for key, label, b0, b1 in rail["run"]:
         x = x0 + b0 - a0
         if key == "PETerm" and label not in d.Labels:
@@ -3184,8 +3197,8 @@ BasePlateT = 1.5875                # 1/16 in 5052-H32 aluminum
 UpPlateT = 1.5875                  # the same sheet stock
 PanelT = 3.175                     # 1/8 in cast acrylic side and top panels, nominal
 # Every part stands on a 35 mm top-hat DIN rail screwed to its deck. EN 60715 makes that rail 7.5 or
-# 15 mm tall; the rails on hand measure 7.5 (owner, 2026-10-17): five 18 in slotted aluminum rails
-# from the 2026-09-14 order (B0BFFSMBC7, "7.5mm High"; issue #158). Parts without
+# 15 mm tall; the rails on hand measure 7.5 (owner, 2026-10-17): slotted aluminum rails from the 2026-09-14
+# order (B0BFFSMBC7, "7.5mm High"; issue #158), four 17.75 in and four 12.5 in (DinStock, issue #395). Parts without
 # DIN feet (TB6600s, the 24 V PSU, the Mega) sit on a printed clip that adds Clip over the rail's top
 # face (the 2026-10-15 assumption; measure the first printed clip).
 DinRailH = 7.5
@@ -3653,6 +3666,12 @@ Dia = "\u00d8"
 def Mm(v):
     s = "%.1f" % v
     return s[:-2] if s.endswith(".0") else s
+
+
+def Mm2(v):
+    """v to 0.01, trailing zeros dropped: the DIN stock (17.75 in = 450.85 mm) and its drops (issue #395)."""
+    s = ("%.2f" % v).rstrip("0")
+    return s[:-1] if s.endswith(".") else s
 
 
 Envelope = "%s x %s x %s in" % tuple(Mm(v / 25.4) for v in (BoxD, BoxW, BoxH))   # depth x width x height
@@ -4722,7 +4741,7 @@ def UpperRails():
                                                    lead=[("Mega", "Mega 2560"), 4.0]),
                    "LOGIC", ZoneFill["fld"])
     ssr = [("SSR", s) for s in ("SSR-UV", "SSR-valve", "tower R", "tower A", "tower G", "buzzer")]
-    return {
+    return DinAsCut("upper", {
         "field": DinRun(True, Row("terminals"), RailRun(FieldRail0 + 5.0, FieldRun()), "FIELD", ZoneFill["fld"]),
         "logic": logic,
         "SSR": DinRun(False, logic["a1"] + Chan + PartSize["SSR"][1] / 2,
@@ -4731,7 +4750,7 @@ def UpperRails():
         "12 V DC-DC": DinRun(True, UpRows["drivers"][1] - PartSize["DDR12"][1] / 2,
                              RailRun(Dc12X0, [("DDR12", "12 V DC-DC"), Dc12RailEnd - Dc12RailFront]), "PS12",
                              ZoneFill["24"], Dc12RailFront),
-    }
+    })
 
 
 def LowerRails():
@@ -4773,7 +4792,7 @@ def LowerRails():
     hub = DinRun(True, y0 + PartSize["Hub"][1] / 2, RailRun(hubEnd - RailRun(0.0, hubItems)[1], hubItems), "HUB",
                  ZoneFill["log"])
     hub["a0"] = fuses["a1"] + HubRailGap
-    return {
+    return DinAsCut("lower", {
         "fuses": fuses,
         "sensor hub": hub,
         "24 V": k2,
@@ -4782,7 +4801,7 @@ def LowerRails():
         "24 V PSU": DinRun(True, yM, RailRun(PsuX0, [("PSU24", "24 V PSU")]), "PSU", ZoneFill["110"], 0.0),
         "110 V": DinRun(True, yM, RailRun(BoxD - Frame - RingClear - 5.0 - RailRun(0.0, mains)[1], mains),
                         "R110", ZoneFill["110"]),
-    }
+    })
 
 
 def HubBand():
@@ -4907,7 +4926,8 @@ def DeckSolids():
             def Box(a0, a1, half):
                 return (a0, c - half, a1, c + half) if ax else (c - half, a0, c + half, a1)
 
-            out.append(dict(deck=deck, kind="rail", box=Box(r["a0"], r["a1"], 17.5), key=None, label="",
+            out.append(dict(deck=deck, kind="rail", box=Box(r["a0"], r["a1"], 17.5),
+                            need=Box(*r.get("need", (r["a0"], r["a1"])), 17.5), key=None, label="",
                             fill=RailPlanFill, block=r["block"], mount="plate", top=DinRailH,
                             dashed=False, alongX=ax, mains=mains))
             for key, label, a0, a1 in r["run"]:
@@ -4942,9 +4962,11 @@ def StudyBlocks():
     ext = {}
     for s in DeckSolids():
         if s["block"] and s["block"] not in StudyOmit:
-            e = ext.setdefault(s["block"], list(s["box"]))
-            e[:] = [min(e[0], s["box"][0]), min(e[1], s["box"][1]), max(e[2], s["box"][2]),
-                    max(e[3], s["box"][3])]
+            # a rail counts at the ends its parts set (issue #395): bare rail cut longer carries no wire, so it
+            # must not move a block's centre and change the score
+            b = s.get("need", s["box"])
+            e = ext.setdefault(s["block"], list(b))
+            e[:] = [min(e[0], b[0]), min(e[1], b[1]), max(e[2], b[2]), max(e[3], b[3])]
     ext["DRV"][3] = UpRows["motor duct"][1]
     rot = {"SSR": 1}
     return {b: ((e[0] + e[2]) / 2, (e[1] + e[3]) / 2, rot.get(b, 0)) for b, e in ext.items()}
@@ -5148,7 +5170,95 @@ def RunChecks():
             for rails in (up, LowerRails()) for name, r in rails.items()}
 
 
-DinRailStock, DinRailsOnHand = 18 * 25.4, 5   # the 18 in aluminum rails on hand (issue #158)
+# The aluminum DIN rails on hand (owner, 2026-12-05, issue #395): four 17.75 in and four 12.5 in, all uncut,
+# not the five 18 in rails of issue #158. {stock key: (length mm, rails on hand)}.
+DinStock = {"L": (17.75 * 25.4, 4), "S": (12.5 * 25.4, 4)}
+# The cut plan (control box lead, confirmed 2026-12-06, issue #395): one line per stock rail in cutting order,
+# (rail id, stock key, [(deck, drawn rail, length as cut)]). Each piece is cut longer than its parts need, or
+# equal, never shorter, so the drawn rail grows to it (DinAsCut) and no part moves. A rail with no pieces stays
+# whole as a spare. Kerf per piece and EndTrim per rail as in the 2020 cut list.
+DinCutPlan = [
+    ("L1", "L", [("upper", "field", 347.0), ("lower", "sensor hub", 88.0)]),
+    ("L2", "L", [("lower", "fuses", 322.0), ("upper", "SSR", 52.7), ("lower", "5 V PSU", 41.5)]),
+    ("L3", "L", [("upper", "drivers", 276.0), ("lower", "110 V", 154.5)]),
+    ("L4", "L", [("lower", "24 V PSU", 240.0), ("upper", "12 V DC-DC", 61.5), ("lower", "servo PSU", 41.5)]),
+    ("S1", "S", [("lower", "24 V", 228.0)]),
+    ("S2", "S", [("upper", "logic", 217.8)]),
+    ("S3", "S", []),
+    ("S4", "S", []),
+]
+# Where a rail's extra length goes, by DinAsCutGrow: "ring", it starts at the RingClear line at the front ring
+# and reaches back from there (control box lead, 2026-12-05: the field rail "front to the ring"); a number, its
+# a1 end is put there and it grows toward a0; any other rail keeps its a0 end and grows past a1. The SSR rail,
+# along y, has 55.15 mm between the field signals duct (y 80.85) and cable slot 2 (y 136): grown 6.1 toward +y
+# it would run 0.2 onto the slot, and toward -y 0.85 into the duct (issue #395), so it ends SsrSlotGap short of
+# the slot, 1.45 clear of the duct. The 24 V rail keeps its front end at x 32 and grows to the back, so the
+# operator panel's feeds to LF cross bare plate in the front lane, not the rail's cut end (control box lead,
+# 2026-12-06). The deck's clearance checks then hold each grown rail to its neighbors.
+SsrSlotGap = 1.0
+DinAsCutGrow = {("upper", "field"): "ring", ("upper", "SSR"): CableSlots[1][1] - SsrSlotGap}
+DinCutTol = 0.05                   # a plan length this much under the drawn need is the same piece, rounded
+
+
+def DinPlanChecks():
+    """Raise unless the cut plan uses each stock rail on hand exactly once and each rail's pieces, kerfs and
+    squaring cut fit its length. Returns {(deck, rail): length as cut}."""
+    for key, (L, n) in DinStock.items():
+        used = sum(1 for _, k, _ in DinCutPlan if k == key)
+        if used != n:
+            raise ValueError("the DIN cut plan lists %d rails of %s mm, %d on hand" % (used, Mm2(L), n))
+    if len({rid for rid, _, _ in DinCutPlan}) != len(DinCutPlan):
+        raise ValueError("the DIN cut plan names a stock rail twice")
+    cut = {}
+    for rid, key, pieces in DinCutPlan:
+        stock = DinStock[key][0]
+        need = EndTrim + sum(L + Kerf for _, _, L in pieces) if pieces else 0.0
+        if need > stock + 1e-9:
+            raise ValueError("DIN rail %s: %s needs %s mm with kerfs and the squaring cut, the rail is %s mm"
+                             % (rid, " + ".join(Mm(L) for _, _, L in pieces), Mm2(need), Mm2(stock)))
+        if [L for _, _, L in pieces] != sorted((L for _, _, L in pieces), reverse=True):
+            raise ValueError("DIN rail %s: sheet 6 cuts longest first, the plan lists %s"
+                             % (rid, " + ".join(Mm(L) for _, _, L in pieces)))
+        for deck, nm, L in pieces:
+            if (deck, nm) in cut:
+                raise ValueError("the DIN cut plan cuts the %s deck's %s rail twice" % (deck, nm))
+            cut[(deck, nm)] = L
+    return cut
+
+
+def DinAsCut(deck, rails):
+    """The drawn rails of one deck grown to their lengths in DinCutPlan, each the way DinAsCutGrow says. Raises,
+    naming the
+    rail and the shortfall, if a piece is shorter than its parts need, and if a drawn rail is not in the plan or
+    a planned one is not drawn. Each rail keeps the ends its parts set as "need", for sheet 2's lanes."""
+    cut = DinPlanChecks()
+    planned = sorted(nm for d, nm in cut if d == deck)
+    if planned != sorted(rails):
+        raise ValueError("the %s deck draws the rails %s, the DIN cut plan cuts %s"
+                         % (deck, sorted(rails), planned))
+    for nm, r in rails.items():
+        r["need"] = (r["a0"], r["a1"])   # where the rail would end if cut to its parts: sheet 2's lanes
+        L, need = cut[(deck, nm)], r["a1"] - r["a0"]
+        if L < need - DinCutTol:
+            raise ValueError("the %s deck's %s rail is cut %s mm, its parts need %s: %s mm short"
+                             % (deck, nm, Mm(L), Mm(round(need, 2)), Mm(round(need - L, 2))))
+        if L <= need + DinCutTol:
+            continue               # cut to the drawn length, within the plan's rounding
+        grow = DinAsCutGrow.get((deck, nm))
+        if isinstance(grow, float):
+            if grow < r["a1"] - 1e-9 or grow - L > r["a0"] + 1e-9:
+                raise ValueError("the %s deck's %s rail, cut %s mm and ending at %s, leaves its parts"
+                                 % (deck, nm, Mm(L), Mm(grow)))
+            r["a0"], r["a1"] = grow - L, grow
+        else:
+            if grow == "ring":
+                r["a0"] = Frame + RingClear
+            r["a1"] = r["a0"] + L
+        if r["a0"] > r["need"][0] + 1e-9 or r["a1"] < r["need"][1] - 1e-9:
+            raise ValueError("the %s deck's %s rail, cut %s mm and placed at %s to %s, does not reach its parts' "
+                             "ends %s to %s" % (deck, nm, Mm(L), Mm(r["a0"]), Mm(r["a1"]),
+                                                Mm(r["need"][0]), Mm(r["need"][1])))
+    return rails
 PeBarTerms = 4                     # USLKG blocks in the PE bar on the 110 V rail (sheet 2A)
 # The aluminum rails are stiff enough once screwed down (issue #158): a TS35 x 7.5 rail of 1.0 mm sheet
 # (roughly the EN 60715 outline: a 27 mm base, two 6.5 mm webs, two 4 mm lips) lies on its plate, so gravity
@@ -5168,22 +5278,24 @@ def DinRailBend(E):
 
 
 def NestDinRails():
-    """Every drawn DIN rail cut from the rails on hand, first fit decreasing with the 2020 cut list's
-    kerf and squaring cut: a list of the lengths cut from each. Raises if they need more rails."""
-    pieces = sorted(((s["box"][2] - s["box"][0]) if s["alongX"] else (s["box"][3] - s["box"][1])
-                     for s in DeckSolids() if s["kind"] == "rail"), reverse=True)
-    rails = []
-    for L in pieces:
-        for r in rails:
-            if sum(p + Kerf for p in r) + L + Kerf <= DinRailStock - EndTrim:
-                r.append(L)
-                break
-        else:
-            rails.append([L])
-    if len(rails) > DinRailsOnHand:
-        raise ValueError("the DIN rails need %d rails of %s mm, %d on hand"
-                         % (len(rails), Mm(DinRailStock), DinRailsOnHand))
-    return rails
+    """The DIN rails cut from the rails on hand by DinCutPlan: [(rail id, stock length, [lengths in cutting
+    order])], spares with no lengths. Raises unless every drawn rail is one piece of the plan at its length."""
+    cut = DinPlanChecks()
+    drawn = {}
+    for s in DeckSolids():
+        if s["kind"] == "rail":
+            drawn.setdefault(s["deck"], []).append((s["box"][2] - s["box"][0]) if s["alongX"]
+                                                   else (s["box"][3] - s["box"][1]))
+    for deck in ("upper", "lower"):
+        got = sorted(round(L, 3) for L in drawn.get(deck, []))
+        want = sorted(round(r["a1"] - r["a0"], 3) for r in (UpperRails() if deck == "upper"
+                                                             else LowerRails()).values())
+        plan = sorted(round(L, 3) for (d, _), L in cut.items() if d == deck)
+        if len(got) != len(plan) or any(abs(a - b) > DinCutTol for a, b in zip(got, want)) \
+                or any(abs(a - b) > DinCutTol for a, b in zip(want, plan)):
+            raise ValueError("the %s deck draws DIN rails of %s mm, the cut plan cuts %s"
+                             % (deck, ", ".join(Mm(L) for L in got), ", ".join(Mm(L) for L in plan)))
+    return [(rid, DinStock[key][0], [L for _, _, L in pieces]) for rid, key, pieces in DinCutPlan]
 
 
 def PlanLabel(s):
@@ -6130,9 +6242,9 @@ def BuildGantry():
 # with a check box for each cut. It draws on the same
 # functions as sheet 4's cut list, the BoM and the operator panel model: CutPieces() and NestSticks() for
 # the box frame, OpFrameCuts() and OpFrameSticks() for the operator panel's frame, NestDinRails() for the
-# DIN rails, with StickL, Kerf, EndTrim and DinRailStock. CutNests() repeats each first-fit nest with the
-# part names attached and refuses one that differs from the function it stands for, so the sheet and
-# sheet 4 cannot disagree. No length on the sheet is typed: each comes from those functions.
+# DIN rails (DinCutPlan on DinStock, issue #395), with StickL, Kerf and EndTrim. CutNests() repeats each nest
+# with the part names attached and refuses one that differs from the function it stands for, so the sheet
+# and sheet 4 cannot disagree. No length on the sheet is typed: each comes from those functions.
 CutRowFill = ("#99DDFF", "#EEDD88")   # Tol light: the cut groups of a stick alternate
 CutWasteFill = "#DDDDDD"              # Tol light pale grey: squaring cut and drop
 CutClampMin = 60.0                    # assumed: the shortest end the saw's vise holds; measure it on the saw
@@ -6178,8 +6290,10 @@ def CutDrop(stick, stock, kerf=None, trim=None):
 
 
 def CutNests():
-    """[(key, title, stock, tool, sticks)] for the three sections of sheet 6, each stick a list of
-    (name, length, ends) in cutting order. Raises if the box or DIN rail nest differs from NestSticks() or
+    """[(key, title, stock, tool, sticks, ids)] for the three sections of sheet 6, each stick a list of
+    (name, length, ends) in cutting order. stock is one length for every stick, or a list with one per stick;
+    ids names each stick, or is None for key + number. Raises if the box or DIN rail nest differs from
+    NestSticks() or
     NestDinRails(), if the operator panel nest takes another number of sticks than OpFrameSticks() or
     other pieces than OpFrameCuts() (OpFrameSticks() returns only a count), if a count differs from
     CutPieces(), or if the real blade could leave a shorter drop than the sheet lists."""
@@ -6198,16 +6312,16 @@ def CutNests():
     if sorted((p[0], p[1]) for s in op for p in s) != sorted((nm, L) for nm, n, L in OpFrameCuts()
                                                              for _ in range(n)):
         raise ValueError("sheet 6's operator panel pieces differ from OpFrameCuts()")
-    din = []
-    for deck, rails in (("upper", UpperRails()), ("lower", LowerRails())):
-        for nm, r in rails.items():
-            din.append(("%s deck, %s rail" % (deck.capitalize(), nm), r["a1"] - r["a0"],
-                        "file square, deburr"))
-    din = CutFirstFit(din, DinRailStock)
-    want = NestDinRails()
-    if len(din) != len(want) or any(len(a) != len(b) or any(abs(p[1] - q) > 1e-6 for p, q in zip(a, b))
-                                    for a, b in zip(din, want)):
-        raise ValueError("sheet 6's DIN rail nest differs from NestDinRails()")
+    shown = {"5 V PSU": "5 V DDR-30G-5", "servo PSU": "servo DDR-30G-5"}   # the converters of ADR-0021
+    din = [[("%s deck, %s rail" % (deck.capitalize(), shown.get(nm, nm)), L, "file square, deburr")
+            for deck, nm, L in pieces] for _, _, pieces in DinCutPlan]
+    want = NestDinRails()          # checks every drawn rail against the plan the sheet lists
+    dinStock = [L for _, L, _ in want]
+    for s, L in zip(din, dinStock):
+        # a hacksaw cut filed square may take the full Kerf, and the squaring cut its EndTrim: the plan's
+        # drop is what is left of the rail after both (CutDrop), so it must not be negative
+        if s and CutDrop(s, L) < -1e-9:
+            raise ValueError("sheet 6: a %s mm DIN rail cannot give %s" % (Mm(L), " + ".join(Mm(p[1]) for p in s)))
     for s in box + op:
         # the blade's own kerf and a squaring cut of a full kerf must not eat into the listed drop
         if CutDrop(s, StickL, BladeKerf, max(EndTrim, BladeKerf)) < CutDrop(s, StickL) - 1e-9:
@@ -6217,10 +6331,12 @@ def CutNests():
         got = sum(1 for s in box for p in s if p[0] == nm and p[1] == L)
         if got != n:
             raise ValueError("sheet 6 lists %d of %s, CutPieces() %d" % (got, nm, n))
-    return [("B", "Control box frame: 2020, 6 mm slot, from %s mm sticks" % Mm(StickL), StickL, "saw", box),
-            ("P", "Operator panel frame: 2020, from the same sticks", StickL, "saw", op),
-            ("R", "DIN rails: from the %d aluminum rails on hand, %s mm (%s in) each"
-             % (DinRailsOnHand, Mm(DinRailStock), Mm(DinRailStock / 25.4)), DinRailStock, "hacksaw", din)]
+    stocks = " and ".join("%d x %s mm (%s in)" % (n, Mm2(L), Mm2(L / 25.4))
+                          for L, n in sorted(DinStock.values(), reverse=True))
+    return [("B", "Control box frame: 2020, 6 mm slot, from %s mm sticks" % Mm(StickL), StickL, "saw", box, None),
+            ("P", "Operator panel frame: 2020, from the same sticks", StickL, "saw", op, None),
+            ("R", "DIN rails: from the aluminum rails on hand, %s" % stocks, dinStock, "hacksaw", din,
+             [rid for rid, _, _ in want])]
 
 
 def CutGroups(stick):
@@ -6282,7 +6398,7 @@ def CutFrame(sh, page, title):
     sh.Wire([(x0, yb - 4.2), (x1, yb - 4.2)], "sg")
     sh.Text(outer, yb, "Page %d of %d" % (page, CutPages), size=2.8, weight="bold", anchor=oa)
     sh.Text(inner, yb, "RMR control box, sheet 6: cut list, 2020 and DIN rails. %s"
-            % ("Continued overleaf." if page < CutPages else "Issue #360."), size=2.1, anchor=ia)
+            % ("Continued overleaf." if page < CutPages else "Issues #360 and #395."), size=2.1, anchor=ia)
     return x0 + 4.0, x1 - 4.0, CutMargin + 12.0, yb - 6.5
 
 
@@ -6290,7 +6406,9 @@ def CutSection(sh, x0, x1, y, nest):
     """One nest of CutNests() from y down: its heading, then per stick a row with a bar to scale, a check
     box for its squaring cut and its drop, and under it a row per cut group with one check box a piece.
     Returns the y under the section."""
-    key, title, stock, tool, sticks = nest
+    key, title, stock, tool, sticks, ids = nest
+    stocks = stock if isinstance(stock, list) else [stock] * len(sticks)
+    ids = ids or ["%s%d" % (key, i + 1) for i in range(len(sticks))]
     unit = "stick" if tool == "saw" else "rail"
     xc, xq, xp, xmm, xin, xf, xk, xe = (x0 + 9.0, x0 + 15.5, x0 + 22.5, x0 + 76.0, x0 + 88.0, x0 + 104.0,
                                         x0 + 107.0, x0 + 132.0)
@@ -6299,10 +6417,23 @@ def CutSection(sh, x0, x1, y, nest):
     total = sum(p[1] for s in sticks for p in s)
     sh.Text(x0, y, "%s. %s" % (key, title), size=3.0, weight="bold")
     y += 4.2
-    intro = ("%d pieces, %s mm in all, from %d %ss, %s1 to %s%d. Kerf allowed %s mm a cut, squaring cut %s mm "
-             "a %s. Pieces in cutting order, longest first; the bar draws each %s to scale."
-             % (pieces, Mm(round(total)), len(sticks), unit, key, key, len(sticks), Mm(Kerf), Mm(EndTrim),
-                unit, unit))
+    used = [r for r, s in zip(ids, sticks) if s]
+    spare = [r for r, s in zip(ids, sticks) if not s]
+    if isinstance(stock, list):
+        intro = ("%d pieces, %s mm in all, from %d %ss, %s; %s stay%s whole as spare%s. Kerf allowed %s mm a cut, "
+                 "squaring cut %s mm a %s. Pieces in cutting order, longest first; the bars draw every %s to one "
+                 "scale, so a short %s draws short."
+                 % (pieces, Mm(total), len(used), unit, ", ".join(used), " and ".join(spare),
+                    "" if len(spare) > 1 else "s", "s" if len(spare) > 1 else "", Mm(Kerf), Mm(EndTrim), unit,
+                    unit, unit) if spare else
+                 "%d pieces, %s mm in all, from %d %ss, %s. Kerf allowed %s mm a cut, squaring cut %s mm a %s. "
+                 "Pieces in cutting order, longest first; the bars draw every %s to one scale."
+                 % (pieces, Mm(total), len(used), unit, ", ".join(used), Mm(Kerf), Mm(EndTrim), unit, unit))
+    else:
+        intro = ("%d pieces, %s mm in all, from %d %ss, %s1 to %s%d. Kerf allowed %s mm a cut, squaring cut %s mm "
+                 "a %s. Pieces in cutting order, longest first; the bar draws each %s to scale."
+                 % (pieces, Mm(round(total)), len(sticks), unit, key, key, len(sticks), Mm(Kerf), Mm(EndTrim),
+                    unit, unit))
     for ln in CutWrap(intro, x1 - x0, 2.2):
         sh.Text(x0, y, ln, size=2.2)
         y += 2.8
@@ -6318,10 +6449,22 @@ def CutSection(sh, x0, x1, y, nest):
     for i, s in enumerate(sticks):
         # the stick's own row: a bar to scale, the squaring cut's box and the drop
         yc = y + CutRow / 2
-        sh.Text(x0, yc + 1.1, "%s%d" % (key, i + 1), size=3.0, weight="bold")
-        sc = (xf - xp) / stock
+        sh.Text(x0, yc + 1.1, ids[i], size=3.0, weight="bold")
+        sc = (xf - xp) / max(stocks)
+        xr = xp + stocks[i] * sc          # the bar's end: this stick's own length at the section's scale
         by, bh = yc - 1.7, 3.4
         bx = xp
+        if not s:
+            # a spare: its whole length, uncut, and no box to tick
+            sh.FillRect(xp, by, xr - xp, bh, "#ffffff")
+            CutBox(sh, xp, by, xr - xp, bh)
+            sh.Text((xp + xr) / 2, by + 2.5, "spare, %s mm (%s in): do not cut" % (Mm2(stocks[i]),
+                                                                              Mm2(stocks[i] / 25.4)),
+                    size=2.0, anchor="middle")
+            sh.Text(xk, yc + 0.8, "keep whole", size=2.1)
+            y += CutRow
+            sh.Wire([(x0, y), (x1, y)], "sg")
+            continue
         sh.FillRect(bx, by, EndTrim * sc, bh, CutWasteFill)
         bx += EndTrim * sc
         groups = CutGroups(s)
@@ -6332,13 +6475,17 @@ def CutSection(sh, x0, x1, y, nest):
                 if L * sc > 2.4:
                     sh.Text(bx + L * sc / 2, by + 2.5, str(g + 1), size=2.0, anchor="middle")
                 bx += (L + Kerf) * sc
-        drop = CutDrop(s, stock)
-        sh.FillRect(bx, by, xf - bx, bh, CutWasteFill)
-        CutBox(sh, xp, by, xf - xp, bh)
+        drop = CutDrop(s, stocks[i])
+        sh.FillRect(bx, by, xr - bx, bh, CutWasteFill)
+        CutBox(sh, xp, by, xr - xp, bh)
         CutCheckBox(sh, xk, yc)
         sh.Text(xk + CutCheck + 1.2, yc + 0.8, "squaring cut", size=2.1)
-        sh.Text(xe, yc + 0.8, "drop %s mm (%s in); kerf %d x %s" % (Mm(drop), Inch(drop), len(s), Mm(Kerf)),
-                size=2.1)
+        if isinstance(stock, list):        # DIN rails of two lengths: name the stock, drop to 0.01
+            note = "%s in rail; drop %s mm (%s in); kerf %d x %s" % (Mm2(stocks[i] / 25.4), Mm2(drop), Inch(drop),
+                                                                     len(s), Mm(Kerf))
+        else:
+            note = "drop %s mm (%s in); kerf %d x %s" % (Mm(drop), Inch(drop), len(s), Mm(Kerf))
+        sh.Text(xe, yc + 0.8, note, size=2.1)
         y += CutRow
         for g, (nm, L, ends, n) in enumerate(groups):
             yc = y + CutRow / 2
@@ -6391,9 +6538,9 @@ def BuildCutList():
     y += 3.0
     tapDrill = 5.0 - ThreadPitch["M5"]
     bonds = [(part, n) for _, part, n, land in BondPoints() if land.startswith("tapped")]
-    tight = min(((CutDrop(s, StickL), "%s%d" % (k, i + 1)) for k, _, _, _, ss in nests[:2]
+    tight = min(((CutDrop(s, StickL), "%s%d" % (k, i + 1)) for k, _, _, _, ss, _ in nests[:2]
                  for i, s in enumerate(ss)))
-    short = ["%s%d (%s mm)" % (k, i + 1, Mm(CutDrop(s, StickL))) for k, _, _, _, ss in nests[:2]
+    short = ["%s%d (%s mm)" % (k, i + 1, Mm(CutDrop(s, StickL))) for k, _, _, _, ss, _ in nests[:2]
              for i, s in enumerate(ss) if CutDrop(s, StickL) < CutClampMin]
     how = [
         ("Saw", "The 10 in miter saw with the 100-tooth thin-aluminum blade and the try square (bom_frame.csv, "
@@ -6447,7 +6594,7 @@ def BuildCutList():
     front.Wire([(x0, y + 1.2), (x1, y + 1.2)], "zl")
     y += 1.2
     stops = {}
-    for k, _, _, _, ss in nests[:2]:
+    for k, _, _, _, ss, _ in nests[:2]:
         for i, s in enumerate(ss):
             for nm, L, _ in s:
                 e = stops.setdefault((L, nm), [0, []])
@@ -6471,15 +6618,15 @@ def BuildCutList():
     # ------------------------------------------------ back: the operator panel frame, the DIN rails, title
     x0, x1, y, yEnd = CutFrame(back, 2, "Cut list, continued")
     y = CutSection(back, x0, x1, y + 2.0, nests[1])
-    y = CutSection(back, x0, x1, y + 8.0, nests[2])
+    y = CutSection(back, x0, x1, y + 5.0, nests[2])   # 5, not 8: R's eight rails fill the page (issue #395)
     tw, th = 70.0, 21.5
     if y + 6.0 > yEnd - th:
         raise ValueError("sheet 6, page 2: the content runs %.1f mm into the title block" % (y + 6.0 - yEnd + th))
     TitleBlock(back, x1 - tw, yEnd - th, tw, th, [
         "Cut list, 2020 and DIN rails",
         "Sheet 6. US Letter, portrait, 100 %, both sides.",
-        "Bars to scale per stock length. Drawn 2026-12-04.",
-        "Issue #360. Design, not yet cut.",
+        "Bars to scale per section. Drawn 2026-12-06.",
+        "Issues #360, #395 (DIN stock). Not yet cut.",
         "Same nests as sheet 4 and bom_frame.csv.",
     ])
     return front, back
@@ -7553,12 +7700,19 @@ def BomRows():
          "K1 and K2, two 12-way fuse modules (FB1, FB2), two terminal kits with 8 USLKG 2.5 ground blocks, five "
          "uxcell 1-in 9-out blocks (Star S and 0V-P use 3), SSRs, buttons, E-stop, tower with buzzer, 20 AWG "
          "copper-clad aluminum wire (below), ferrules and crimper", "", "-", 0, None, "", ""),
-        ("Not in this BoM", "on hand", NotBought, "Aluminum DIN rails, 18 in, slotted", "B0BFFSMBC7",
-         "International Connector T&G 35 x 7.5 mm slotted aluminum, %d on hand (ordered 2026-09-14)"
-         % DinRailsOnHand, len(dinCuts), "each", 0, None,
-         "%d rail pieces, %d mm: %s" % (len(dinRails), round(sum(dinLen)),
-                                       "; ".join(" + ".join(Mm(L) for L in r) for r in dinCuts)),
-         "Cut with a hacksaw, first fit with a 3 mm kerf (NestDinRails). No steel rail needed: screwed down "
+        ("Not in this BoM", "on hand", NotBought, "Aluminum DIN rails, %s, slotted"
+         % " and ".join("%s in" % Mm2(L / 25.4) for L, _ in sorted(DinStock.values(), reverse=True)), "B0BFFSMBC7",
+         "International Connector T&G 35 x 7.5 mm slotted aluminum (ordered 2026-09-14); on hand %s, uncut "
+         "(owner, 2026-12-05)" % " and ".join("%d x %s in" % (n, Mm2(L / 25.4))
+                                            for L, n in sorted(DinStock.values(), reverse=True)),
+         sum(1 for _, _, r in dinCuts if r), "each", 0, None,
+         "%d rail pieces, %s mm: %s; %s spare" % (len(dinRails), Mm(sum(dinLen)),
+                                               "; ".join("%s %s" % (rid, " + ".join(Mm(L) for L in r))
+                                                         for rid, _, r in dinCuts if r),
+                                               " and ".join(rid for rid, _, r in dinCuts if not r)),
+         "Cut with a hacksaw to the cut plan, " + Mm(Kerf) + " mm kerf a piece and " + Mm(EndTrim)
+         + " mm squaring cut a rail (DinCutPlan, sheet 6); each piece is as long as or longer than its parts "
+         "need. No steel rail needed: screwed down "
          "every %s mm, a pull of %d N between two screws bends the rail %.2f mm (I = %d mm4; steel %.2f)"
          % (Mm(RailSpan), round(RailPull), bendAl, round(railI), DinRailBend(ESteel)[0])),
         ("Not in this BoM", "on hand", NotBought, "Brother PT-D220 label maker", "-",
@@ -7864,12 +8018,17 @@ def InterfaceOpen():
                "so it lies flat in the band neither across the rail (SENSOR_HUB.md's long axis) nor along it: stand "
                "it on edge, or bring a larger carrier to the control box lead. Fit the real carrier before it is built."
                % (Mm(PartSize["Hub"][1]), Mm(hb["along"]), Mm(hb["across"]), Mm(hb["height"])))
-    room = BackRunX - BackRunW / 2 - FieldEndGap - UpperRails()["field"]["a1"]
+    field = UpperRails()["field"]
+    room = BackRunX - BackRunW / 2 - FieldEndGap - field["a1"]
+    slack = (field["need"][0] - field["a0"], field["a1"] - field["need"][1])   # free rail as cut (issue #395)
     out.append("P-UL: WAGO 2020-1201 carrier blocks, %s mm wide by Standard Electric Supply's listing (WAGO's data "
                "sheet not read); the listing's 1.909 in (48.5 mm) height, if it is the size across the rail, is 6 mm "
                "more than the field rail's row: fit one on the rail before buying. D's optional beam (pin 59) has no "
-               "block yet: its 3 poles take %s mm and the rail has %s mm to spare." % (
-                   Mm(PartSize["PlugTerm"][0]), Mm(3 * PartSize["PlugTerm"][0]), Mm(room)))
+               "block yet: its 3 poles take %s mm. Past P-UL's end of the rail there are %s mm of rail and %s more of "
+               "floor before the back run, %s in all, too little; the rail as cut has %s mm free at its front end, by "
+               "X2, so the block fits only if the whole field run slides that far forward." % (
+                   Mm(PartSize["PlugTerm"][0]), Mm(3 * PartSize["PlugTerm"][0]), Mm(slack[1]), Mm(room),
+                   Mm(slack[1] + room), Mm(slack[0])))
     out.append("The owner confirms GX16-5 for the motor cables before ordering: the owner chose GX16-4, which has "
                "no contact for the shield drain.")
     out.append("For the connectors issue: the power feeds at LF and LB (%s) and the gantry PE trunk at UR, which "

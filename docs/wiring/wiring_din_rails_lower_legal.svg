@@ -30,322 +30,322 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{stroke-width:0.28}svg.deck .va{stroke-width:0.26}svg.deck .ve{stroke-width:0.26}svg.deck .lv{stroke-width:0.25}svg.deck .zs{stroke-width:0.23}svg.deck .pe{stroke-width:0.23}svg.deck .mo{stroke-width:0.25}svg.deck .zl{stroke-width:0.2}svg.deck .sg{stroke-width:0.14}svg.deck .cb{stroke-width:0.62}svg.deck .pe{stroke-dasharray:1.2 .4 .3 .4}</style>
 <rect x="0" y="0" width="355.6" height="215.9" fill="#fff"/>
 <rect x="20" y="30" width="228" height="162" fill="#fff" stroke="#000" stroke-width="0.35"/>
-<rect x="20" y="30" width="228" height="8.34" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
-<rect x="20" y="183.66" width="228" height="8.34" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
-<rect x="20" y="38.34" width="9.6" height="145.32" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
-<rect x="238.4" y="38.34" width="9.6" height="145.32" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
-<rect x="20" y="30" width="9.6" height="8.34" fill="#BBBBBB" stroke="#000" stroke-width="0.25"/>
-<rect x="20" y="183.66" width="9.6" height="8.34" fill="#BBBBBB" stroke="#000" stroke-width="0.25"/>
-<rect x="238.4" y="30" width="9.6" height="8.34" fill="#BBBBBB" stroke="#000" stroke-width="0.25"/>
-<rect x="238.4" y="183.66" width="9.6" height="8.34" fill="#BBBBBB" stroke="#000" stroke-width="0.25"/>
-<rect class="rail" x="31.04" y="42.26" width="163.23" height="14.59"/>
-<rect class="rail" x="194.74" y="41.15" width="42.22" height="14.59"/>
-<rect class="rail" x="40.19" y="89" width="86.41" height="17.93"/>
-<rect class="rail" x="196.9" y="90.02" width="19.91" height="17.97"/>
-<rect class="rail" x="217.05" y="90.02" width="19.91" height="17.97"/>
-<rect class="rail" x="31.04" y="148.84" width="123.88" height="14.59"/>
-<rect class="rail" x="162.83" y="148.84" width="74.13" height="14.59"/>
-<rect class="duct" x="31.04" y="62.04" width="163.23" height="15.4"/>
-<rect class="duct" x="155.83" y="129.87" width="6.09" height="52.54"/>
-<rect x="172.67" y="109.95" width="6.24" height="10.86" rx="3.12" fill="none" stroke="#EE7733" stroke-width=".35" stroke-dasharray="1 .6"/>
-<rect x="167.87" y="98.23" width="28.79" height="8.8" rx="4.4" fill="none" stroke="#EE7733" stroke-width=".35" stroke-dasharray="1 .6"/>
-<rect x="31.04" y="79.05" width="11.07" height="6.67" rx="3.34" fill="none" stroke="#EE7733" stroke-width=".35" stroke-dasharray="1 .6"/>
-<circle class="symf" cx="187.06" cy="107.44" r="0.9"/>
-<path class="ac" d="M26.24 183.66 L26.24 125.7 L238.4 125.7" stroke-dasharray="2 1"/>
-<rect x="36.12" y="39.59" width="75.56" height="20.87" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="45.7" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="50.35" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="55" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="59.65" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="64.3" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="68.95" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="73.6" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="78.25" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="82.9" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="87.55" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="92.2" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="96.85" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="101.5" y="59.87" width="0.6" height="0.6"/>
-<rect x="114.56" y="39.59" width="77.31" height="20.87" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="124.37" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="129.12" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="133.88" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="138.64" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="143.4" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="148.15" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="152.91" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="157.67" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="162.42" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="167.18" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="171.94" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="176.7" y="59.87" width="0.6" height="0.6"/>
-<rect class="symf" x="181.45" y="59.87" width="0.6" height="0.6"/>
-<rect x="70.41" y="78.55" width="17.32" height="38.86" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="73.23" y="78.55" width="0.6" height="0.6"/>
-<rect class="symf" x="76" y="78.55" width="0.6" height="0.6"/>
-<rect class="symf" x="78.78" y="78.55" width="0.6" height="0.6"/>
-<rect class="symf" x="81.55" y="78.55" width="0.6" height="0.6"/>
-<rect class="symf" x="84.32" y="78.55" width="0.6" height="0.6"/>
-<rect class="symf" x="73.23" y="116.81" width="0.6" height="0.6"/>
-<rect class="symf" x="76" y="116.81" width="0.6" height="0.6"/>
-<rect class="symf" x="78.78" y="116.81" width="0.6" height="0.6"/>
-<rect class="symf" x="81.55" y="116.81" width="0.6" height="0.6"/>
-<rect class="symf" x="84.32" y="116.81" width="0.6" height="0.6"/>
-<rect x="42.59" y="79.2" width="25.91" height="37.57" fill="#fff" stroke="#000" stroke-width=".25" stroke-dasharray="1.2 .7"/>
-<rect class="symf" x="48.33" y="79.2" width="0.6" height="0.6"/>
-<rect class="symf" x="55.24" y="79.2" width="0.6" height="0.6"/>
-<rect class="symf" x="62.15" y="79.2" width="0.6" height="0.6"/>
-<rect class="symf" x="48.33" y="116.16" width="0.6" height="0.6"/>
-<rect class="symf" x="55.24" y="116.16" width="0.6" height="0.6"/>
-<rect class="symf" x="62.15" y="116.16" width="0.6" height="0.6"/>
-<rect x="90.61" y="80.03" width="9.6" height="35.9" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="92.04" y="80.03" width="0.6" height="0.6"/>
-<rect class="symf" x="93.58" y="80.03" width="0.6" height="0.6"/>
-<rect class="symf" x="95.11" y="80.03" width="0.6" height="0.6"/>
-<rect class="symf" x="96.65" y="80.03" width="0.6" height="0.6"/>
-<rect class="symf" x="98.18" y="80.03" width="0.6" height="0.6"/>
-<rect class="symf" x="93.19" y="115.33" width="0.6" height="0.6"/>
-<rect class="symf" x="97.03" y="115.33" width="0.6" height="0.6"/>
-<rect x="103.09" y="80.03" width="9.6" height="35.9" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="105.03" y="80.03" width="0.6" height="0.6"/>
-<rect class="symf" x="107.59" y="80.03" width="0.6" height="0.6"/>
-<rect class="symf" x="110.15" y="80.03" width="0.6" height="0.6"/>
-<rect class="symf" x="104.3" y="115.33" width="0.6" height="0.6"/>
-<rect class="symf" x="105.39" y="115.33" width="0.6" height="0.6"/>
-<rect class="symf" x="106.49" y="115.33" width="0.6" height="0.6"/>
-<rect class="symf" x="107.59" y="115.33" width="0.6" height="0.6"/>
-<rect class="symf" x="108.68" y="115.33" width="0.6" height="0.6"/>
-<rect class="symf" x="109.78" y="115.33" width="0.6" height="0.6"/>
-<rect class="symf" x="110.88" y="115.33" width="0.6" height="0.6"/>
-<rect x="114.61" y="80.03" width="9.6" height="35.9" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="117.18" y="80.03" width="0.6" height="0.6"/>
-<rect class="symf" x="121.02" y="80.03" width="0.6" height="0.6"/>
-<rect class="symf" x="116.22" y="115.33" width="0.6" height="0.6"/>
-<rect class="symf" x="118.14" y="115.33" width="0.6" height="0.6"/>
-<rect class="symf" x="120.06" y="115.33" width="0.6" height="0.6"/>
-<rect class="symf" x="121.98" y="115.33" width="0.6" height="0.6"/>
-<rect x="200.02" y="78.55" width="16.79" height="42.92" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="203.08" y="78.55" width="0.6" height="0.6"/>
-<rect class="symf" x="206.44" y="78.55" width="0.6" height="0.6"/>
-<rect class="symf" x="209.8" y="78.55" width="0.6" height="0.6"/>
-<rect class="symf" x="213.15" y="78.55" width="0.6" height="0.6"/>
-<rect x="217.05" y="78.55" width="16.79" height="42.92" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="220.11" y="78.55" width="0.6" height="0.6"/>
-<rect class="symf" x="223.47" y="78.55" width="0.6" height="0.6"/>
-<rect class="symf" x="226.83" y="78.55" width="0.6" height="0.6"/>
-<rect class="symf" x="230.19" y="78.55" width="0.6" height="0.6"/>
-<rect x="31.04" y="129.87" width="123.88" height="52.54" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="154.32" y="137.82" width="0.6" height="0.6"/>
-<rect class="symf" x="154.32" y="143.83" width="0.6" height="0.6"/>
-<rect class="symf" x="154.32" y="149.83" width="0.6" height="0.6"/>
-<rect class="symf" x="154.32" y="155.84" width="0.6" height="0.6"/>
-<rect class="symf" x="154.32" y="161.84" width="0.6" height="0.6"/>
-<rect class="symf" x="154.32" y="167.85" width="0.6" height="0.6"/>
-<rect class="symf" x="154.32" y="173.85" width="0.6" height="0.6"/>
-<rect x="189.9" y="139.04" width="17.32" height="34.19" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="193.64" y="139.04" width="0.6" height="0.6"/>
-<rect class="symf" x="198.26" y="139.04" width="0.6" height="0.6"/>
-<rect class="symf" x="202.87" y="139.04" width="0.6" height="0.6"/>
-<rect class="symf" x="193.64" y="172.64" width="0.6" height="0.6"/>
-<rect class="symf" x="198.26" y="172.64" width="0.6" height="0.6"/>
-<rect class="symf" x="202.87" y="172.64" width="0.6" height="0.6"/>
-<rect x="209.14" y="139.46" width="8.64" height="33.36" fill="#fff" stroke="#000" stroke-width=".25" stroke-dasharray="1.2 .7"/>
-<rect class="symf" x="213.15" y="139.46" width="0.6" height="0.6"/>
-<rect class="symf" x="213.15" y="172.22" width="0.6" height="0.6"/>
-<rect x="165.23" y="147.28" width="11.9" height="17.72" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="166.42" y="147.28" width="0.6" height="0.6"/>
-<rect class="symf" x="166.42" y="164.4" width="0.6" height="0.6"/>
-<path class="sym" d="M168.21 147.28 L168.21 165"/>
-<rect class="symf" x="169.4" y="147.28" width="0.6" height="0.6"/>
-<rect class="symf" x="169.4" y="164.4" width="0.6" height="0.6"/>
-<path class="sym" d="M171.18 147.28 L171.18 165"/>
-<rect class="symf" x="172.37" y="147.28" width="0.6" height="0.6"/>
-<rect class="symf" x="172.37" y="164.4" width="0.6" height="0.6"/>
-<path class="sym" d="M174.16 147.28 L174.16 165"/>
-<rect class="symf" x="175.35" y="147.28" width="0.6" height="0.6"/>
-<rect class="symf" x="175.35" y="164.4" width="0.6" height="0.6"/>
-<rect x="179.05" y="147.28" width="8.92" height="17.72" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="180.24" y="147.28" width="0.6" height="0.6"/>
-<rect class="symf" x="180.24" y="164.4" width="0.6" height="0.6"/>
-<path class="sym" d="M182.03 147.28 L182.03 165"/>
-<rect class="symf" x="183.21" y="147.28" width="0.6" height="0.6"/>
-<rect class="symf" x="183.21" y="164.4" width="0.6" height="0.6"/>
-<path class="sym" d="M185 147.28 L185 165"/>
-<rect class="symf" x="186.19" y="147.28" width="0.6" height="0.6"/>
-<rect class="symf" x="186.19" y="164.4" width="0.6" height="0.6"/>
-<rect x="219.69" y="147.28" width="14.87" height="17.72" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect class="symf" x="220.88" y="147.28" width="0.6" height="0.6"/>
-<rect class="symf" x="220.88" y="164.4" width="0.6" height="0.6"/>
-<path class="sym" d="M222.67 147.28 L222.67 165"/>
-<rect class="symf" x="223.85" y="147.28" width="0.6" height="0.6"/>
-<rect class="symf" x="223.85" y="164.4" width="0.6" height="0.6"/>
-<path class="sym" d="M225.64 147.28 L225.64 165"/>
-<rect class="symf" x="226.83" y="147.28" width="0.6" height="0.6"/>
-<rect class="symf" x="226.83" y="164.4" width="0.6" height="0.6"/>
-<path class="sym" d="M228.62 147.28 L228.62 165"/>
-<rect class="symf" x="229.8" y="147.28" width="0.6" height="0.6"/>
-<rect class="symf" x="229.8" y="164.4" width="0.6" height="0.6"/>
-<path class="sym" d="M231.59 147.28 L231.59 165"/>
-<rect class="symf" x="232.78" y="147.28" width="0.6" height="0.6"/>
-<rect class="symf" x="232.78" y="164.4" width="0.6" height="0.6"/>
-<path class="sym" d="M221.18 162.8 L224.15 162.8"/>
-<circle class="dot" cx="221.18" cy="162.8" r="0.28" fill="#000"/>
-<circle class="dot" cx="224.15" cy="162.8" r="0.28" fill="#000"/>
-<path class="sym" d="M227.13 162.8 L230.1 162.8"/>
-<circle class="dot" cx="227.13" cy="162.8" r="0.28" fill="#000"/>
-<circle class="dot" cx="230.1" cy="162.8" r="0.28" fill="#000"/>
-<rect x="184.19" y="105.67" width="5.76" height="11.36" fill="#fff" stroke="#000" stroke-width=".25" stroke-dasharray="1.2 .7"/>
-<rect class="symf" x="184.19" y="108.03" width="0.6" height="0.6"/>
-<rect class="symf" x="184.19" y="111.06" width="0.6" height="0.6"/>
-<rect class="symf" x="184.19" y="114.08" width="0.6" height="0.6"/>
-<rect x="203.19" y="39.59" width="21.59" height="17.72" fill="#fff" stroke="#000" stroke-width=".25" stroke-dasharray="1.2 .7"/>
-<rect class="symf" x="206.48" y="56.71" width="0.6" height="0.6"/>
-<rect class="symf" x="209.36" y="56.71" width="0.6" height="0.6"/>
-<rect class="symf" x="212.24" y="56.71" width="0.6" height="0.6"/>
-<rect class="symf" x="215.12" y="56.71" width="0.6" height="0.6"/>
-<rect class="symf" x="218" y="56.71" width="0.6" height="0.6"/>
-<rect class="symf" x="220.88" y="56.71" width="0.6" height="0.6"/>
-<rect x="224.78" y="39.59" width="5.95" height="17.72" fill="#fff" stroke="#000" stroke-width=".25" stroke-dasharray="1.2 .7"/>
-<rect class="symf" x="225.87" y="56.71" width="0.6" height="0.6"/>
-<rect class="symf" x="227.45" y="56.71" width="0.6" height="0.6"/>
-<rect class="symf" x="229.04" y="56.71" width="0.6" height="0.6"/>
-<path class="ac" d="M221.18 147.28 L221.18 137.32 L193.94 137.32 L193.94 139.04"/>
-<path class="ac" d="M227.13 147.28 L227.13 136.82 L198.56 136.82 L198.56 139.04"/>
-<path class="ac" d="M224.15 147.28 L224.15 138.32 L213.45 138.32 L213.45 139.46"/>
-<path class="ac" d="M213.45 172.82 L213.45 174.19 L180.54 174.19 L180.54 165"/>
-<path class="ac" d="M183.51 165 L183.51 173.69 L203.17 173.69 L203.17 173.24"/>
-<path class="ac" d="M230.1 165 L230.1 174.69 L186.49 174.69 L186.49 165"/>
-<path class="ac" d="M230.1 147.28 L230.1 137.82 L203.17 137.82 L203.17 139.04"/>
-<path class="ac" d="M193.94 173.24 L193.94 177.19 L158.78 177.19 L158.78 174.15 L154.92 174.15"/>
-<path class="ac" d="M198.56 173.24 L198.56 178.19 L158.28 178.19 L158.28 168.15 L154.92 168.15"/>
-<path class="ac" d="M221.18 165 L221.18 178.19 L242.91 178.19 L242.91 153.64 L248 153.64"/>
-<path class="ac" d="M227.13 165 L227.13 177.19 L241.91 177.19 L241.91 156.14 L248 156.14"/>
-<path class="pe" d="M233.08 165 L233.08 177.69 L242.41 177.69 L242.41 158.64 L248 158.64"/>
-<path class="ac" d="M180.54 147.28 L180.54 134.82 L242.41 134.82 L242.41 132.62 L248 132.62"/>
-<path class="ac" d="M183.51 147.28 L183.51 133.82 L241.91 133.82 L241.91 133.87 L248 133.87"/>
-<path class="ac" d="M186.49 147.28 L186.49 134.32 L242.91 134.32 L242.91 135.12 L248 135.12"/>
-<path class="pe" d="M172.67 147.28 L172.67 133.32 L241.41 133.32 L241.41 136.37 L248 136.37"/>
-<path class="pe" d="M233.08 147.28 L233.08 136.32 L166.72 136.32 L166.72 147.28"/>
-<path class="pe" d="M154.92 162.14 L159.28 162.14 L159.28 177.69 L169.7 177.69 L169.7 165"/>
-<path class="pe" d="M175.65 147.28 L175.65 134.32 L158.28 134.32 L158.28 116.65 L174.41 116.65 L174.41 108.33 L184.19 108.33"/>
-<path class="pe" d="M97.33 115.93 L97.33 118.36 L132.55 118.36 L132.55 111.65 L175.41 111.65 L175.41 111.36 L184.19 111.36"/>
-<path class="va" d="M154.92 138.12 L158.78 138.12 L158.78 117.15 L133.05 117.15 L133.05 117.86 L55.54 117.86 L55.54 116.76"/>
-<path class="va" d="M55.54 79.2 L55.54 68.99 L124.67 68.99 L124.67 60.47"/>
-<path class="va" d="M154.92 144.13 L159.28 144.13 L159.28 116.15 L132.05 116.15 L132.05 124.86 L48.63 124.86 L48.63 116.76"/>
-<path class="va" d="M48.63 79.2 L48.63 76.99 L31.49 76.99 L31.49 121.36 L73.53 121.36 L73.53 117.41"/>
-<path class="va" d="M73.53 78.55 L73.53 76.49 L39.49 76.49 L39.49 120.86 L76.3 120.86 L76.3 117.41"/>
-<path class="ve" d="M76.3 78.55 L76.3 69.49 L101.8 69.49 L101.8 60.47"/>
-<path class="zp" d="M154.92 150.13 L157.78 150.13 L157.78 117.65 L133.55 117.65 L133.55 124.36 L93.49 124.36 L93.49 115.93"/>
-<path class="zp" d="M92.34 80.03 L92.34 76.99 L105.33 76.99 L105.33 80.03"/>
-<path class="zp" d="M110.45 80.03 L110.45 76.99 L117.48 76.99 L117.48 80.03"/>
-<path class="zp" d="M84.62 78.55 L84.62 76.49 L107.89 76.49 L107.89 80.03"/>
-<path class="va" d="M134.18 60.47 L134.18 67.49 L220.41 67.49 L220.41 78.55"/>
-<path class="zp" d="M223.77 78.55 L223.77 73.99 L93.88 73.99 L93.88 80.03"/>
-<path class="ve" d="M83.2 60.47 L83.2 65.99 L203.38 65.99 L203.38 78.55"/>
-<path class="zp" d="M206.74 78.55 L206.74 74.49 L95.41 74.49 L95.41 80.03"/>
-<path class="zl" d="M213.45 78.55 L213.45 76.99 L206.74 76.99 L206.74 78.55"/>
-<path class="ve" d="M78.55 60.47 L78.55 63.99 L244.41 63.99 L244.41 76.81 L248 76.81"/>
-<path class="zp" d="M121.32 80.03 L121.32 73.49 L239.91 73.49 L239.91 78.33 L248 78.33"/>
-<path class="lv" d="M227.13 78.55 L227.13 63.49 L37.49 63.49 L37.49 90.89 L20 90.89"/>
-<path class="zl" d="M230.49 78.55 L230.49 62.99 L32.99 62.99 L32.99 93.5 L20 93.5"/>
-<path class="sgc" d="M206.78 57.31 L206.78 61.26 L240.41 61.26 L240.41 54.98 L248 54.98"/>
-<path class="sgc" d="M209.66 57.31 L209.66 57.76 L243.91 57.76 L243.91 55.72 L248 55.72"/>
-<path class="sgc" d="M212.54 57.31 L212.54 60.76 L240.91 60.76 L240.91 56.47 L248 56.47"/>
-<path class="sgc" d="M215.42 57.31 L215.42 58.26 L243.41 58.26 L243.41 57.22 L248 57.22"/>
-<path class="sgc" d="M218.3 57.31 L218.3 60.26 L242.41 60.26 L242.41 57.97 L248 57.97"/>
-<path class="pe" d="M226.17 57.31 L226.17 58.76 L241.91 58.76 L241.91 58.71 L248 58.71"/>
-<path class="pe" d="M227.75 57.31 L227.75 59.76 L242.91 59.76 L242.91 59.46 L248 59.46"/>
-<path class="pe" d="M229.34 57.31 L229.34 59.26 L241.41 59.26 L241.41 60.21 L248 60.21"/>
-<path class="sgc" d="M221.18 57.31 L221.18 59.26 L192.81 59.26 L192.81 64.49 L33.49 64.49 L33.49 88.28 L20 88.28"/>
-<path class="ve" d="M46 60.47 L46 72.49 L136.55 72.49 L136.55 115.65 L175.79 115.65"/>
-<path class="ve" d="M50.65 60.47 L50.65 71.99 L128.55 71.99 L128.55 118.15 L175.79 118.15"/>
-<path class="ve" d="M55.3 60.47 L55.3 71.49 L137.05 71.49 L137.05 115.15 L175.79 115.15"/>
-<path class="ve" d="M59.95 60.47 L59.95 67.99 L128.05 67.99 L128.05 118.65 L175.79 118.65"/>
-<path class="ve" d="M64.6 60.47 L64.6 70.99 L137.55 70.99 L137.55 114.65 L175.79 114.65"/>
-<path class="ve" d="M69.25 60.47 L69.25 68.49 L127.55 68.49 L127.55 119.15 L175.79 119.15"/>
-<path class="ve" d="M73.9 60.47 L73.9 70.49 L138.05 70.49 L138.05 114.15 L175.79 114.15"/>
-<path class="ve" d="M97.15 60.47 L97.15 69.99 L127.05 69.99 L127.05 119.65 L175.79 119.65"/>
-<path class="zp" d="M104.6 115.93 L104.6 123.86 L131.55 123.86 L131.55 113.65 L175.79 113.65"/>
-<path class="zp" d="M105.69 115.93 L105.69 118.86 L134.05 118.86 L134.05 120.15 L175.79 120.15"/>
-<path class="zp" d="M106.79 115.93 L106.79 123.36 L131.05 123.36 L131.05 113.15 L175.79 113.15"/>
-<path class="zp" d="M107.89 115.93 L107.89 119.36 L134.55 119.36 L134.55 120.65 L175.79 120.65"/>
-<path class="zp" d="M108.98 115.93 L108.98 122.86 L130.55 122.86 L130.55 112.65 L175.79 112.65"/>
-<path class="zp" d="M110.08 115.93 L110.08 119.86 L135.05 119.86 L135.05 121.15 L175.79 121.15"/>
-<path class="zp" d="M111.18 115.93 L111.18 122.36 L130.05 122.36 L130.05 112.15 L175.79 112.15"/>
-<path class="zp" d="M122.28 115.93 L122.28 121.36 L135.55 121.36 L135.55 121.65 L175.79 121.65"/>
-<path class="ve" d="M87.85 60.47 L87.85 66.49 L174.41 66.49 L174.41 102.18 L181.31 102.18"/>
-<path class="ve" d="M92.5 60.47 L92.5 66.99 L175.41 66.99 L175.41 102.68 L181.31 102.68"/>
-<path class="va" d="M143.7 60.47 L143.7 69.49 L176.41 69.49 L176.41 101.68 L181.31 101.68"/>
-<path class="zp" d="M116.52 115.93 L116.52 120.36 L129.55 120.36 L129.55 122.15 L173.91 122.15 L173.91 103.18 L181.31 103.18"/>
-<path class="zp" d="M118.44 115.93 L118.44 121.86 L136.05 121.86 L136.05 111.15 L175.91 111.15 L175.91 101.18 L181.31 101.18"/>
-<path class="zp" d="M120.36 115.93 L120.36 120.86 L129.05 120.86 L129.05 122.65 L173.41 122.65 L173.41 103.68 L181.31 103.68"/>
-<path class="lv" d="M210.1 78.55 L210.1 76.49 L172.91 76.49 L172.91 100.68 L181.31 100.68"/>
-<path class="zl" d="M213.45 78.55 L213.45 75.99 L176.91 75.99 L176.91 104.18 L181.31 104.18"/>
-<path class="pe" d="M184.19 114.38 L174.91 114.38 L174.91 100.18 L181.31 100.18"/>
-<path class="va" d="M138.94 60.47 L138.94 68.99 L172.41 68.99 L172.41 104.68 L181.31 104.68"/>
-<path class="zp" d="M96.95 80.03 L96.95 75.49 L177.41 75.49 L177.41 99.68 L181.31 99.68"/>
-<path class="lv" d="M181.31 105.18 L171.91 105.18 L171.91 65.49 L37.99 65.49 L37.99 103.95 L20 103.95"/>
-<path class="zl" d="M181.31 99.18 L177.91 99.18 L177.91 64.99 L32.49 64.99 L32.49 106.56 L20 106.56"/>
-<path class="sg" d="M181.31 105.68 L171.41 105.68 L171.41 69.99 L244.91 69.99 L244.91 79.84 L248 79.84"/>
-<path class="sg" d="M181.31 98.68 L178.41 98.68 L178.41 70.49 L239.41 70.49 L239.41 81.36 L248 81.36"/>
-<path class="zs" d="M181.31 106.18 L170.91 106.18 L170.91 68.49 L245.41 68.49 L245.41 82.88 L248 82.88"/>
-<path class="va" d="M148.45 60.47 L148.45 72.99 L34.49 72.99 L34.49 82 L37.65 82"/>
-<path class="ve" d="M79.08 117.41 L79.08 121.86 L38.49 121.86 L38.49 82.5 L37.65 82.5"/>
-<path class="ve" d="M79.08 78.55 L79.08 75.99 L36.49 75.99 L36.49 81.5 L37.65 81.5"/>
-<path class="ve" d="M84.62 117.41 L84.62 122.36 L31.99 122.36 L31.99 83 L37.65 83"/>
-<path class="sg" d="M81.85 117.41 L81.85 120.36 L38.99 120.36 L38.99 81 L37.65 81"/>
-<path class="zs" d="M81.85 78.55 L81.85 75.49 L33.99 75.49 L33.99 83.5 L37.65 83.5"/>
-<path class="zs" d="M98.48 80.03 L98.48 74.99 L36.99 74.99 L36.99 80.5 L37.65 80.5"/>
-<path class="va" d="M37.65 84 L35.49 84 L35.49 96.11 L20 96.11"/>
-<path class="ve" d="M37.65 80 L34.99 80 L34.99 98.72 L20 98.72"/>
-<path class="ve" d="M37.65 84.5 L35.99 84.5 L35.99 101.33 L20 101.33"/>
-<circle class="dot" cx="175.79" cy="115.65" r="0.17" fill="#EE3377"/>
-<circle class="dot" cx="175.79" cy="118.15" r="0.17" fill="#EE3377"/>
-<circle class="dot" cx="175.79" cy="115.15" r="0.17" fill="#EE3377"/>
-<circle class="dot" cx="175.79" cy="118.65" r="0.17" fill="#EE3377"/>
-<circle class="dot" cx="175.79" cy="114.65" r="0.17" fill="#EE3377"/>
-<circle class="dot" cx="175.79" cy="119.15" r="0.17" fill="#EE3377"/>
-<circle class="dot" cx="175.79" cy="114.15" r="0.17" fill="#EE3377"/>
-<circle class="dot" cx="175.79" cy="119.65" r="0.17" fill="#EE3377"/>
-<circle class="dot" cx="175.79" cy="113.65" r="0.17" fill="#000"/>
-<circle class="dot" cx="175.79" cy="120.15" r="0.17" fill="#000"/>
-<circle class="dot" cx="175.79" cy="113.15" r="0.17" fill="#000"/>
-<circle class="dot" cx="175.79" cy="120.65" r="0.17" fill="#000"/>
-<circle class="dot" cx="175.79" cy="112.65" r="0.17" fill="#000"/>
-<circle class="dot" cx="175.79" cy="121.15" r="0.17" fill="#000"/>
-<circle class="dot" cx="175.79" cy="112.15" r="0.17" fill="#000"/>
-<circle class="dot" cx="175.79" cy="121.65" r="0.17" fill="#000"/>
-<circle class="dot" cx="181.31" cy="102.18" r="0.17" fill="#EE3377"/>
-<circle class="dot" cx="181.31" cy="102.68" r="0.17" fill="#EE3377"/>
-<circle class="dot" cx="181.31" cy="101.68" r="0.17" fill="#0077BB"/>
-<circle class="dot" cx="181.31" cy="103.18" r="0.17" fill="#000"/>
-<circle class="dot" cx="181.31" cy="101.18" r="0.17" fill="#000"/>
-<circle class="dot" cx="181.31" cy="103.68" r="0.17" fill="#000"/>
-<circle class="dot" cx="181.31" cy="100.68" r="0.17" fill="#EE7733"/>
-<circle class="dot" cx="181.31" cy="104.18" r="0.17" fill="#000"/>
-<circle class="dot" cx="181.31" cy="100.18" r="0.17" fill="#009988"/>
-<circle class="dot" cx="181.31" cy="104.68" r="0.17" fill="#0077BB"/>
-<circle class="dot" cx="181.31" cy="99.68" r="0.17" fill="#000"/>
-<circle class="dot" cx="181.31" cy="105.18" r="0.17" fill="#EE7733"/>
-<circle class="dot" cx="181.31" cy="99.18" r="0.17" fill="#000"/>
-<circle class="dot" cx="181.31" cy="105.68" r="0.17" fill="#000"/>
-<circle class="dot" cx="181.31" cy="98.68" r="0.17" fill="#000"/>
-<circle class="dot" cx="181.31" cy="106.18" r="0.17" fill="#33BBEE"/>
-<circle class="dot" cx="37.65" cy="82" r="0.17" fill="#0077BB"/>
-<circle class="dot" cx="37.65" cy="82.5" r="0.17" fill="#EE3377"/>
-<circle class="dot" cx="37.65" cy="81.5" r="0.17" fill="#EE3377"/>
-<circle class="dot" cx="37.65" cy="83" r="0.17" fill="#EE3377"/>
-<circle class="dot" cx="37.65" cy="81" r="0.17" fill="#000"/>
-<circle class="dot" cx="37.65" cy="83.5" r="0.17" fill="#33BBEE"/>
-<circle class="dot" cx="37.65" cy="80.5" r="0.17" fill="#33BBEE"/>
-<circle class="dot" cx="37.65" cy="84" r="0.17" fill="#0077BB"/>
-<circle class="dot" cx="37.65" cy="80" r="0.17" fill="#EE3377"/>
-<circle class="dot" cx="37.65" cy="84.5" r="0.17" fill="#EE3377"/>
+<rect x="20" y="30" width="228" height="8.33" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
+<rect x="20" y="183.67" width="228" height="8.33" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
+<rect x="20" y="38.33" width="9.59" height="145.33" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
+<rect x="238.41" y="38.33" width="9.59" height="145.33" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
+<rect x="20" y="30" width="9.59" height="8.33" fill="#BBBBBB" stroke="#000" stroke-width="0.25"/>
+<rect x="20" y="183.67" width="9.59" height="8.33" fill="#BBBBBB" stroke="#000" stroke-width="0.25"/>
+<rect x="238.41" y="30" width="9.59" height="8.33" fill="#BBBBBB" stroke="#000" stroke-width="0.25"/>
+<rect x="238.41" y="183.67" width="9.59" height="8.33" fill="#BBBBBB" stroke="#000" stroke-width="0.25"/>
+<rect class="rail" x="31.03" y="42.25" width="163.24" height="14.59"/>
+<rect class="rail" x="194.75" y="41.15" width="42.21" height="14.59"/>
+<rect class="rail" x="40.18" y="89.02" width="109.37" height="17.94"/>
+<rect class="rail" x="196.91" y="90.04" width="19.91" height="17.98"/>
+<rect class="rail" x="217.06" y="90.04" width="19.91" height="17.98"/>
+<rect class="rail" x="31.03" y="148.87" width="120.62" height="14.59"/>
+<rect class="rail" x="162.86" y="148.87" width="74.11" height="14.59"/>
+<rect class="duct" x="31.03" y="62.03" width="163.24" height="15.44"/>
+<rect class="duct" x="152.98" y="129.91" width="8.88" height="52.51"/>
+<rect x="172.69" y="109.98" width="6.24" height="10.86" rx="3.12" fill="none" stroke="#EE7733" stroke-width=".35" stroke-dasharray="1 .6"/>
+<rect x="167.89" y="98.25" width="28.78" height="8.81" rx="4.41" fill="none" stroke="#EE7733" stroke-width=".35" stroke-dasharray="1 .6"/>
+<rect x="31.03" y="79.08" width="11.07" height="6.67" rx="3.33" fill="none" stroke="#EE7733" stroke-width=".35" stroke-dasharray="1 .6"/>
+<circle class="symf" cx="187.08" cy="107.48" r="0.9"/>
+<path class="ac" d="M26.24 183.67 L26.24 125.74 L238.41 125.74" stroke-dasharray="2 1"/>
+<rect x="36.12" y="39.58" width="75.54" height="20.87" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect class="symf" x="45.69" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="50.34" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="54.99" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="59.64" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="64.29" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="68.94" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="73.59" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="78.23" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="82.88" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="87.53" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="92.18" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="96.83" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="101.48" y="59.85" width="0.6" height="0.6"/>
+<rect x="114.53" y="39.58" width="77.34" height="20.87" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect class="symf" x="124.35" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="129.11" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="133.87" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="138.63" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="143.39" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="148.15" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="152.91" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="157.66" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="162.42" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="167.18" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="171.94" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="176.7" y="59.85" width="0.6" height="0.6"/>
+<rect class="symf" x="181.46" y="59.85" width="0.6" height="0.6"/>
+<rect x="70.4" y="78.58" width="17.32" height="38.86" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect class="symf" x="73.22" y="78.58" width="0.6" height="0.6"/>
+<rect class="symf" x="75.99" y="78.58" width="0.6" height="0.6"/>
+<rect class="symf" x="78.76" y="78.58" width="0.6" height="0.6"/>
+<rect class="symf" x="81.53" y="78.58" width="0.6" height="0.6"/>
+<rect class="symf" x="84.3" y="78.58" width="0.6" height="0.6"/>
+<rect class="symf" x="73.22" y="116.84" width="0.6" height="0.6"/>
+<rect class="symf" x="75.99" y="116.84" width="0.6" height="0.6"/>
+<rect class="symf" x="78.76" y="116.84" width="0.6" height="0.6"/>
+<rect class="symf" x="81.53" y="116.84" width="0.6" height="0.6"/>
+<rect class="symf" x="84.3" y="116.84" width="0.6" height="0.6"/>
+<rect x="42.58" y="79.22" width="25.9" height="37.57" fill="#fff" stroke="#000" stroke-width=".25" stroke-dasharray="1.2 .7"/>
+<rect class="symf" x="48.32" y="79.22" width="0.6" height="0.6"/>
+<rect class="symf" x="55.23" y="79.22" width="0.6" height="0.6"/>
+<rect class="symf" x="62.14" y="79.22" width="0.6" height="0.6"/>
+<rect class="symf" x="48.32" y="116.19" width="0.6" height="0.6"/>
+<rect class="symf" x="55.23" y="116.19" width="0.6" height="0.6"/>
+<rect class="symf" x="62.14" y="116.19" width="0.6" height="0.6"/>
+<rect x="90.6" y="80.06" width="9.59" height="35.9" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect class="symf" x="92.02" y="80.06" width="0.6" height="0.6"/>
+<rect class="symf" x="93.56" y="80.06" width="0.6" height="0.6"/>
+<rect class="symf" x="95.09" y="80.06" width="0.6" height="0.6"/>
+<rect class="symf" x="96.63" y="80.06" width="0.6" height="0.6"/>
+<rect class="symf" x="98.16" y="80.06" width="0.6" height="0.6"/>
+<rect class="symf" x="93.18" y="115.36" width="0.6" height="0.6"/>
+<rect class="symf" x="97.01" y="115.36" width="0.6" height="0.6"/>
+<rect x="103.07" y="80.06" width="9.59" height="35.9" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect class="symf" x="105.01" y="80.06" width="0.6" height="0.6"/>
+<rect class="symf" x="107.57" y="80.06" width="0.6" height="0.6"/>
+<rect class="symf" x="110.12" y="80.06" width="0.6" height="0.6"/>
+<rect class="symf" x="104.28" y="115.36" width="0.6" height="0.6"/>
+<rect class="symf" x="105.37" y="115.36" width="0.6" height="0.6"/>
+<rect class="symf" x="106.47" y="115.36" width="0.6" height="0.6"/>
+<rect class="symf" x="107.57" y="115.36" width="0.6" height="0.6"/>
+<rect class="symf" x="108.66" y="115.36" width="0.6" height="0.6"/>
+<rect class="symf" x="109.76" y="115.36" width="0.6" height="0.6"/>
+<rect class="symf" x="110.86" y="115.36" width="0.6" height="0.6"/>
+<rect x="114.58" y="80.06" width="9.59" height="35.9" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect class="symf" x="117.16" y="80.06" width="0.6" height="0.6"/>
+<rect class="symf" x="121" y="80.06" width="0.6" height="0.6"/>
+<rect class="symf" x="116.2" y="115.36" width="0.6" height="0.6"/>
+<rect class="symf" x="118.12" y="115.36" width="0.6" height="0.6"/>
+<rect class="symf" x="120.04" y="115.36" width="0.6" height="0.6"/>
+<rect class="symf" x="121.96" y="115.36" width="0.6" height="0.6"/>
+<rect x="200.03" y="78.58" width="16.79" height="42.93" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect class="symf" x="203.09" y="78.58" width="0.6" height="0.6"/>
+<rect class="symf" x="206.45" y="78.58" width="0.6" height="0.6"/>
+<rect class="symf" x="209.8" y="78.58" width="0.6" height="0.6"/>
+<rect class="symf" x="213.16" y="78.58" width="0.6" height="0.6"/>
+<rect x="217.06" y="78.58" width="16.79" height="42.93" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect class="symf" x="220.12" y="78.58" width="0.6" height="0.6"/>
+<rect class="symf" x="223.48" y="78.58" width="0.6" height="0.6"/>
+<rect class="symf" x="226.83" y="78.58" width="0.6" height="0.6"/>
+<rect class="symf" x="230.19" y="78.58" width="0.6" height="0.6"/>
+<rect x="31.03" y="129.91" width="120.62" height="52.51" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect class="symf" x="151.05" y="137.86" width="0.6" height="0.6"/>
+<rect class="symf" x="151.05" y="143.86" width="0.6" height="0.6"/>
+<rect class="symf" x="151.05" y="149.86" width="0.6" height="0.6"/>
+<rect class="symf" x="151.05" y="155.86" width="0.6" height="0.6"/>
+<rect class="symf" x="151.05" y="161.86" width="0.6" height="0.6"/>
+<rect class="symf" x="151.05" y="167.86" width="0.6" height="0.6"/>
+<rect class="symf" x="151.05" y="173.86" width="0.6" height="0.6"/>
+<rect x="189.91" y="139.08" width="17.32" height="34.17" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect class="symf" x="193.65" y="139.08" width="0.6" height="0.6"/>
+<rect class="symf" x="198.27" y="139.08" width="0.6" height="0.6"/>
+<rect class="symf" x="202.89" y="139.08" width="0.6" height="0.6"/>
+<rect class="symf" x="193.65" y="172.65" width="0.6" height="0.6"/>
+<rect class="symf" x="198.27" y="172.65" width="0.6" height="0.6"/>
+<rect class="symf" x="202.89" y="172.65" width="0.6" height="0.6"/>
+<rect x="209.15" y="139.49" width="8.63" height="33.34" fill="#fff" stroke="#000" stroke-width=".25" stroke-dasharray="1.2 .7"/>
+<rect class="symf" x="213.16" y="139.49" width="0.6" height="0.6"/>
+<rect class="symf" x="213.16" y="172.23" width="0.6" height="0.6"/>
+<rect x="165.25" y="147.31" width="11.9" height="17.71" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect class="symf" x="166.44" y="147.31" width="0.6" height="0.6"/>
+<rect class="symf" x="166.44" y="164.42" width="0.6" height="0.6"/>
+<path class="sym" d="M168.23 147.31 L168.23 165.02"/>
+<rect class="symf" x="169.41" y="147.31" width="0.6" height="0.6"/>
+<rect class="symf" x="169.41" y="164.42" width="0.6" height="0.6"/>
+<path class="sym" d="M171.2 147.31 L171.2 165.02"/>
+<rect class="symf" x="172.39" y="147.31" width="0.6" height="0.6"/>
+<rect class="symf" x="172.39" y="164.42" width="0.6" height="0.6"/>
+<path class="sym" d="M174.18 147.31 L174.18 165.02"/>
+<rect class="symf" x="175.36" y="147.31" width="0.6" height="0.6"/>
+<rect class="symf" x="175.36" y="164.42" width="0.6" height="0.6"/>
+<rect x="179.07" y="147.31" width="8.92" height="17.71" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect class="symf" x="180.26" y="147.31" width="0.6" height="0.6"/>
+<rect class="symf" x="180.26" y="164.42" width="0.6" height="0.6"/>
+<path class="sym" d="M182.04 147.31 L182.04 165.02"/>
+<rect class="symf" x="183.23" y="147.31" width="0.6" height="0.6"/>
+<rect class="symf" x="183.23" y="164.42" width="0.6" height="0.6"/>
+<path class="sym" d="M185.02 147.31 L185.02 165.02"/>
+<rect class="symf" x="186.2" y="147.31" width="0.6" height="0.6"/>
+<rect class="symf" x="186.2" y="164.42" width="0.6" height="0.6"/>
+<rect x="219.7" y="147.31" width="14.87" height="17.71" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect class="symf" x="220.89" y="147.31" width="0.6" height="0.6"/>
+<rect class="symf" x="220.89" y="164.42" width="0.6" height="0.6"/>
+<path class="sym" d="M222.67 147.31 L222.67 165.02"/>
+<rect class="symf" x="223.86" y="147.31" width="0.6" height="0.6"/>
+<rect class="symf" x="223.86" y="164.42" width="0.6" height="0.6"/>
+<path class="sym" d="M225.65 147.31 L225.65 165.02"/>
+<rect class="symf" x="226.83" y="147.31" width="0.6" height="0.6"/>
+<rect class="symf" x="226.83" y="164.42" width="0.6" height="0.6"/>
+<path class="sym" d="M228.62 147.31 L228.62 165.02"/>
+<rect class="symf" x="229.81" y="147.31" width="0.6" height="0.6"/>
+<rect class="symf" x="229.81" y="164.42" width="0.6" height="0.6"/>
+<path class="sym" d="M231.59 147.31 L231.59 165.02"/>
+<rect class="symf" x="232.78" y="147.31" width="0.6" height="0.6"/>
+<rect class="symf" x="232.78" y="164.42" width="0.6" height="0.6"/>
+<path class="sym" d="M221.19 162.82 L224.16 162.82"/>
+<circle class="dot" cx="221.19" cy="162.82" r="0.28" fill="#000"/>
+<circle class="dot" cx="224.16" cy="162.82" r="0.28" fill="#000"/>
+<path class="sym" d="M227.13 162.82 L230.11 162.82"/>
+<circle class="dot" cx="227.13" cy="162.82" r="0.28" fill="#000"/>
+<circle class="dot" cx="230.11" cy="162.82" r="0.28" fill="#000"/>
+<rect x="184.2" y="105.7" width="5.76" height="11.36" fill="#fff" stroke="#000" stroke-width=".25" stroke-dasharray="1.2 .7"/>
+<rect class="symf" x="184.2" y="108.05" width="0.6" height="0.6"/>
+<rect class="symf" x="184.2" y="111.08" width="0.6" height="0.6"/>
+<rect class="symf" x="184.2" y="114.11" width="0.6" height="0.6"/>
+<rect x="203.2" y="39.58" width="21.59" height="17.71" fill="#fff" stroke="#000" stroke-width=".25" stroke-dasharray="1.2 .7"/>
+<rect class="symf" x="206.49" y="56.7" width="0.6" height="0.6"/>
+<rect class="symf" x="209.37" y="56.7" width="0.6" height="0.6"/>
+<rect class="symf" x="212.25" y="56.7" width="0.6" height="0.6"/>
+<rect class="symf" x="215.13" y="56.7" width="0.6" height="0.6"/>
+<rect class="symf" x="218.01" y="56.7" width="0.6" height="0.6"/>
+<rect class="symf" x="220.89" y="56.7" width="0.6" height="0.6"/>
+<rect x="224.78" y="39.58" width="5.95" height="17.71" fill="#fff" stroke="#000" stroke-width=".25" stroke-dasharray="1.2 .7"/>
+<rect class="symf" x="225.87" y="56.7" width="0.6" height="0.6"/>
+<rect class="symf" x="227.46" y="56.7" width="0.6" height="0.6"/>
+<rect class="symf" x="229.04" y="56.7" width="0.6" height="0.6"/>
+<path class="ac" d="M221.19 147.31 L221.19 137.36 L193.95 137.36 L193.95 139.08"/>
+<path class="ac" d="M227.13 147.31 L227.13 136.86 L198.57 136.86 L198.57 139.08"/>
+<path class="ac" d="M224.16 147.31 L224.16 138.36 L213.46 138.36 L213.46 139.49"/>
+<path class="ac" d="M213.46 172.83 L213.46 174.2 L180.56 174.2 L180.56 165.02"/>
+<path class="ac" d="M183.53 165.02 L183.53 173.7 L203.19 173.7 L203.19 173.25"/>
+<path class="ac" d="M230.11 165.02 L230.11 174.7 L186.5 174.7 L186.5 165.02"/>
+<path class="ac" d="M230.11 147.31 L230.11 137.86 L203.19 137.86 L203.19 139.08"/>
+<path class="ac" d="M193.95 173.25 L193.95 177.2 L156.93 177.2 L156.93 174.16 L151.65 174.16"/>
+<path class="ac" d="M198.57 173.25 L198.57 178.2 L157.43 178.2 L157.43 168.16 L151.65 168.16"/>
+<path class="ac" d="M221.19 165.02 L221.19 178.2 L242.92 178.2 L242.92 153.66 L248 153.66"/>
+<path class="ac" d="M227.13 165.02 L227.13 177.2 L241.92 177.2 L241.92 156.16 L248 156.16"/>
+<path class="pe" d="M233.08 165.02 L233.08 177.7 L242.42 177.7 L242.42 158.66 L248 158.66"/>
+<path class="ac" d="M180.56 147.31 L180.56 134.86 L242.42 134.86 L242.42 132.66 L248 132.66"/>
+<path class="ac" d="M183.53 147.31 L183.53 133.86 L241.92 133.86 L241.92 133.91 L248 133.91"/>
+<path class="ac" d="M186.5 147.31 L186.5 134.36 L242.92 134.36 L242.92 135.16 L248 135.16"/>
+<path class="pe" d="M172.69 147.31 L172.69 133.36 L241.42 133.36 L241.42 136.41 L248 136.41"/>
+<path class="pe" d="M233.08 147.31 L233.08 136.36 L166.74 136.36 L166.74 147.31"/>
+<path class="pe" d="M151.65 162.16 L156.43 162.16 L156.43 177.7 L169.71 177.7 L169.71 165.02"/>
+<path class="pe" d="M175.66 147.31 L175.66 134.36 L157.43 134.36 L157.43 121.68 L174.43 121.68 L174.43 108.35 L184.2 108.35"/>
+<path class="pe" d="M97.31 115.96 L97.31 118.39 L155.5 118.39 L155.5 111.68 L175.43 111.68 L175.43 111.38 L184.2 111.38"/>
+<path class="va" d="M151.65 138.16 L156.93 138.16 L156.93 116.68 L156 116.68 L156 117.89 L55.53 117.89 L55.53 116.79"/>
+<path class="va" d="M55.53 79.22 L55.53 69.98 L124.65 69.98 L124.65 60.45"/>
+<path class="va" d="M151.65 144.16 L156.43 144.16 L156.43 117.18 L155 117.18 L155 124.89 L48.62 124.89 L48.62 116.79"/>
+<path class="va" d="M48.62 79.22 L48.62 76.98 L31.48 76.98 L31.48 121.39 L73.52 121.39 L73.52 117.44"/>
+<path class="va" d="M73.52 78.58 L73.52 76.48 L39.48 76.48 L39.48 120.89 L76.29 120.89 L76.29 117.44"/>
+<path class="ve" d="M76.29 78.58 L76.29 69.48 L101.78 69.48 L101.78 60.45"/>
+<path class="zp" d="M151.65 150.16 L157.93 150.16 L157.93 116.18 L156.5 116.18 L156.5 124.39 L93.48 124.39 L93.48 115.96"/>
+<path class="zp" d="M92.32 80.06 L92.32 76.98 L105.31 76.98 L105.31 80.06"/>
+<path class="zp" d="M110.42 80.06 L110.42 76.98 L117.46 76.98 L117.46 80.06"/>
+<path class="zp" d="M84.6 78.58 L84.6 76.48 L107.87 76.48 L107.87 80.06"/>
+<path class="va" d="M134.17 60.45 L134.17 70.98 L220.42 70.98 L220.42 78.58"/>
+<path class="zp" d="M223.78 78.58 L223.78 73.98 L93.86 73.98 L93.86 80.06"/>
+<path class="ve" d="M83.18 60.45 L83.18 65.98 L203.39 65.98 L203.39 78.58"/>
+<path class="zp" d="M206.75 78.58 L206.75 74.48 L95.39 74.48 L95.39 80.06"/>
+<path class="zl" d="M213.46 78.58 L213.46 76.98 L206.75 76.98 L206.75 78.58"/>
+<path class="ve" d="M78.53 60.45 L78.53 63.98 L244.42 63.98 L244.42 76.83 L248 76.83"/>
+<path class="zp" d="M121.3 80.06 L121.3 73.48 L239.92 73.48 L239.92 78.35 L248 78.35"/>
+<path class="lv" d="M227.13 78.58 L227.13 63.48 L37.48 63.48 L37.48 90.91 L20 90.91"/>
+<path class="zl" d="M230.49 78.58 L230.49 62.98 L32.98 62.98 L32.98 93.53 L20 93.53"/>
+<path class="sgc" d="M206.79 57.3 L206.79 61.25 L240.42 61.25 L240.42 54.96 L248 54.96"/>
+<path class="sgc" d="M209.67 57.3 L209.67 57.75 L243.92 57.75 L243.92 55.71 L248 55.71"/>
+<path class="sgc" d="M212.55 57.3 L212.55 60.75 L240.92 60.75 L240.92 56.46 L248 56.46"/>
+<path class="sgc" d="M215.43 57.3 L215.43 58.25 L243.42 58.25 L243.42 57.21 L248 57.21"/>
+<path class="sgc" d="M218.31 57.3 L218.31 60.25 L242.42 60.25 L242.42 57.95 L248 57.95"/>
+<path class="pe" d="M226.17 57.3 L226.17 58.75 L241.92 58.75 L241.92 58.7 L248 58.7"/>
+<path class="pe" d="M227.76 57.3 L227.76 59.75 L242.92 59.75 L242.92 59.45 L248 59.45"/>
+<path class="pe" d="M229.34 57.3 L229.34 59.25 L241.42 59.25 L241.42 60.2 L248 60.2"/>
+<path class="sgc" d="M221.19 57.3 L221.19 59.25 L192.83 59.25 L192.83 64.48 L33.48 64.48 L33.48 88.3 L20 88.3"/>
+<path class="ve" d="M45.99 60.45 L45.99 66.48 L159.5 66.48 L159.5 117.68 L175.81 117.68"/>
+<path class="ve" d="M50.64 60.45 L50.64 72.48 L151.5 72.48 L151.5 115.68 L175.81 115.68"/>
+<path class="ve" d="M55.29 60.45 L55.29 66.98 L160 66.98 L160 118.18 L175.81 118.18"/>
+<path class="ve" d="M59.94 60.45 L59.94 71.98 L151 71.98 L151 115.18 L175.81 115.18"/>
+<path class="ve" d="M64.59 60.45 L64.59 67.48 L160.5 67.48 L160.5 118.68 L175.81 118.68"/>
+<path class="ve" d="M69.24 60.45 L69.24 68.48 L150.5 68.48 L150.5 114.68 L175.81 114.68"/>
+<path class="ve" d="M73.89 60.45 L73.89 70.48 L161 70.48 L161 119.18 L175.81 119.18"/>
+<path class="ve" d="M97.13 60.45 L97.13 68.98 L150 68.98 L150 114.18 L175.81 114.18"/>
+<path class="zp" d="M104.58 115.96 L104.58 123.89 L154.5 123.89 L154.5 119.68 L175.81 119.68"/>
+<path class="zp" d="M105.67 115.96 L105.67 118.89 L157 118.89 L157 113.68 L175.81 113.68"/>
+<path class="zp" d="M106.77 115.96 L106.77 123.39 L154 123.39 L154 120.18 L175.81 120.18"/>
+<path class="zp" d="M107.87 115.96 L107.87 119.39 L157.5 119.39 L157.5 113.18 L175.81 113.18"/>
+<path class="zp" d="M108.96 115.96 L108.96 122.89 L153.5 122.89 L153.5 120.68 L175.81 120.68"/>
+<path class="zp" d="M110.06 115.96 L110.06 119.89 L158 119.89 L158 112.68 L175.81 112.68"/>
+<path class="zp" d="M111.16 115.96 L111.16 122.39 L153 122.39 L153 121.18 L175.81 121.18"/>
+<path class="zp" d="M122.26 115.96 L122.26 121.39 L158.5 121.39 L158.5 112.18 L175.81 112.18"/>
+<path class="ve" d="M87.83 60.45 L87.83 71.48 L174.43 71.48 L174.43 102.2 L181.32 102.2"/>
+<path class="ve" d="M92.48 60.45 L92.48 67.98 L175.43 67.98 L175.43 102.7 L181.32 102.7"/>
+<path class="va" d="M143.69 60.45 L143.69 69.48 L176.43 69.48 L176.43 101.7 L181.32 101.7"/>
+<path class="zp" d="M116.5 115.96 L116.5 120.39 L152.5 120.39 L152.5 122.18 L173.93 122.18 L173.93 103.2 L181.32 103.2"/>
+<path class="zp" d="M118.42 115.96 L118.42 121.89 L159 121.89 L159 111.18 L175.93 111.18 L175.93 101.2 L181.32 101.2"/>
+<path class="zp" d="M120.34 115.96 L120.34 120.89 L152 120.89 L152 122.68 L173.43 122.68 L173.43 103.7 L181.32 103.7"/>
+<path class="lv" d="M210.1 78.58 L210.1 76.48 L172.93 76.48 L172.93 100.7 L181.32 100.7"/>
+<path class="zl" d="M213.46 78.58 L213.46 75.98 L176.93 75.98 L176.93 104.2 L181.32 104.2"/>
+<path class="pe" d="M184.2 114.41 L174.93 114.41 L174.93 100.2 L181.32 100.2"/>
+<path class="va" d="M138.93 60.45 L138.93 69.98 L172.43 69.98 L172.43 104.7 L181.32 104.7"/>
+<path class="zp" d="M96.93 80.06 L96.93 75.48 L177.43 75.48 L177.43 99.7 L181.32 99.7"/>
+<path class="lv" d="M181.32 105.2 L171.93 105.2 L171.93 65.48 L37.98 65.48 L37.98 103.98 L20 103.98"/>
+<path class="zl" d="M181.32 99.2 L177.93 99.2 L177.93 64.98 L32.48 64.98 L32.48 106.59 L20 106.59"/>
+<path class="sg" d="M181.32 105.7 L171.43 105.7 L171.43 68.98 L244.92 68.98 L244.92 79.87 L248 79.87"/>
+<path class="sg" d="M181.32 98.7 L178.43 98.7 L178.43 70.48 L239.42 70.48 L239.42 81.38 L248 81.38"/>
+<path class="zs" d="M181.32 106.2 L170.93 106.2 L170.93 68.48 L245.42 68.48 L245.42 82.9 L248 82.9"/>
+<path class="va" d="M148.45 60.45 L148.45 72.98 L34.48 72.98 L34.48 82.03 L37.64 82.03"/>
+<path class="ve" d="M79.06 117.44 L79.06 121.89 L38.48 121.89 L38.48 82.53 L37.64 82.53"/>
+<path class="ve" d="M79.06 78.58 L79.06 75.98 L36.48 75.98 L36.48 81.53 L37.64 81.53"/>
+<path class="ve" d="M84.6 117.44 L84.6 122.39 L31.98 122.39 L31.98 83.03 L37.64 83.03"/>
+<path class="sg" d="M81.83 117.44 L81.83 120.39 L38.98 120.39 L38.98 81.03 L37.64 81.03"/>
+<path class="zs" d="M81.83 78.58 L81.83 75.48 L33.98 75.48 L33.98 83.53 L37.64 83.53"/>
+<path class="zs" d="M98.46 80.06 L98.46 74.98 L36.98 74.98 L36.98 80.53 L37.64 80.53"/>
+<path class="va" d="M37.64 84.03 L35.48 84.03 L35.48 96.14 L20 96.14"/>
+<path class="ve" d="M37.64 80.03 L34.98 80.03 L34.98 98.75 L20 98.75"/>
+<path class="ve" d="M37.64 84.53 L35.98 84.53 L35.98 101.36 L20 101.36"/>
+<circle class="dot" cx="175.81" cy="117.68" r="0.17" fill="#EE3377"/>
+<circle class="dot" cx="175.81" cy="115.68" r="0.17" fill="#EE3377"/>
+<circle class="dot" cx="175.81" cy="118.18" r="0.17" fill="#EE3377"/>
+<circle class="dot" cx="175.81" cy="115.18" r="0.17" fill="#EE3377"/>
+<circle class="dot" cx="175.81" cy="118.68" r="0.17" fill="#EE3377"/>
+<circle class="dot" cx="175.81" cy="114.68" r="0.17" fill="#EE3377"/>
+<circle class="dot" cx="175.81" cy="119.18" r="0.17" fill="#EE3377"/>
+<circle class="dot" cx="175.81" cy="114.18" r="0.17" fill="#EE3377"/>
+<circle class="dot" cx="175.81" cy="119.68" r="0.17" fill="#000"/>
+<circle class="dot" cx="175.81" cy="113.68" r="0.17" fill="#000"/>
+<circle class="dot" cx="175.81" cy="120.18" r="0.17" fill="#000"/>
+<circle class="dot" cx="175.81" cy="113.18" r="0.17" fill="#000"/>
+<circle class="dot" cx="175.81" cy="120.68" r="0.17" fill="#000"/>
+<circle class="dot" cx="175.81" cy="112.68" r="0.17" fill="#000"/>
+<circle class="dot" cx="175.81" cy="121.18" r="0.17" fill="#000"/>
+<circle class="dot" cx="175.81" cy="112.18" r="0.17" fill="#000"/>
+<circle class="dot" cx="181.32" cy="102.2" r="0.17" fill="#EE3377"/>
+<circle class="dot" cx="181.32" cy="102.7" r="0.17" fill="#EE3377"/>
+<circle class="dot" cx="181.32" cy="101.7" r="0.17" fill="#0077BB"/>
+<circle class="dot" cx="181.32" cy="103.2" r="0.17" fill="#000"/>
+<circle class="dot" cx="181.32" cy="101.2" r="0.17" fill="#000"/>
+<circle class="dot" cx="181.32" cy="103.7" r="0.17" fill="#000"/>
+<circle class="dot" cx="181.32" cy="100.7" r="0.17" fill="#EE7733"/>
+<circle class="dot" cx="181.32" cy="104.2" r="0.17" fill="#000"/>
+<circle class="dot" cx="181.32" cy="100.2" r="0.17" fill="#009988"/>
+<circle class="dot" cx="181.32" cy="104.7" r="0.17" fill="#0077BB"/>
+<circle class="dot" cx="181.32" cy="99.7" r="0.17" fill="#000"/>
+<circle class="dot" cx="181.32" cy="105.2" r="0.17" fill="#EE7733"/>
+<circle class="dot" cx="181.32" cy="99.2" r="0.17" fill="#000"/>
+<circle class="dot" cx="181.32" cy="105.7" r="0.17" fill="#000"/>
+<circle class="dot" cx="181.32" cy="98.7" r="0.17" fill="#000"/>
+<circle class="dot" cx="181.32" cy="106.2" r="0.17" fill="#33BBEE"/>
+<circle class="dot" cx="37.64" cy="82.03" r="0.17" fill="#0077BB"/>
+<circle class="dot" cx="37.64" cy="82.53" r="0.17" fill="#EE3377"/>
+<circle class="dot" cx="37.64" cy="81.53" r="0.17" fill="#EE3377"/>
+<circle class="dot" cx="37.64" cy="83.03" r="0.17" fill="#EE3377"/>
+<circle class="dot" cx="37.64" cy="81.03" r="0.17" fill="#000"/>
+<circle class="dot" cx="37.64" cy="83.53" r="0.17" fill="#33BBEE"/>
+<circle class="dot" cx="37.64" cy="80.53" r="0.17" fill="#33BBEE"/>
+<circle class="dot" cx="37.64" cy="84.03" r="0.17" fill="#0077BB"/>
+<circle class="dot" cx="37.64" cy="80.03" r="0.17" fill="#EE3377"/>
+<circle class="dot" cx="37.64" cy="84.53" r="0.17" fill="#EE3377"/>
 <rect class="frame" x="4.5" y="4.5" width="346.6" height="206.9"/>
-<rect x="19.1" y="85.31" width="0.9" height="24.22" fill="#000" stroke="none"/>
-<rect x="248" y="52.93" width="0.9" height="32.37" fill="#000" stroke="none"/>
-<rect x="248" y="151.13" width="0.9" height="10.01" fill="#000" stroke="none"/>
-<rect x="248" y="130.22" width="0.9" height="8.55" fill="#000" stroke="none"/>
+<rect x="19.1" y="85.33" width="0.9" height="24.23" fill="#000" stroke="none"/>
+<rect x="248" y="52.92" width="0.9" height="32.41" fill="#000" stroke="none"/>
+<rect x="248" y="151.16" width="0.9" height="10" fill="#000" stroke="none"/>
+<rect x="248" y="130.26" width="0.9" height="8.54" fill="#000" stroke="none"/>
 <path class="ac" d="M256 32.75 L261 32.75"/>
 <path class="va" d="M303 32.75 L308 32.75"/>
 <path class="ve" d="M256 35.05 L261 35.05"/>
@@ -406,162 +406,162 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <path class="ve" d="M256.4 126.25 L259.4 126.25"/>
 <path class="ve" d="M256.4 127.8 L259.4 127.8"/>
 <rect class="bx" x="256" y="186" width="92" height="21.5"/>
-<text x="179.71" y="111.55" font-size="1.2" style="fill:#CC3311" stroke="#fff" stroke-width="0.54" paint-order="stroke" font-weight="bold">slot 1</text>
-<text x="197.46" y="99.83" font-size="1.2" style="fill:#CC3311" stroke="#fff" stroke-width="0.54" paint-order="stroke" font-weight="bold">slot 2</text>
-<text x="31.44" y="87.52" font-size="1.2" style="fill:#CC3311" stroke="#fff" stroke-width="0.54" paint-order="stroke" font-weight="bold">slot 3</text>
-<text x="188.26" y="106.54" font-size="1" stroke="#fff" stroke-width="0.45" paint-order="stroke">PE stud</text>
-<text x="27.24" y="128.1" font-size="1.15" style="fill:#CC3311" stroke="#fff" stroke-width="0.52" paint-order="stroke" font-weight="bold">110 VAC compartment: no wall (ADR-0013); mains parts 10 mm inside this line, low voltage outside it</text>
+<text x="179.72" y="111.58" font-size="1.2" style="fill:#CC3311" stroke="#fff" stroke-width="0.54" paint-order="stroke" font-weight="bold">slot 1</text>
+<text x="197.47" y="99.85" font-size="1.2" style="fill:#CC3311" stroke="#fff" stroke-width="0.54" paint-order="stroke" font-weight="bold">slot 2</text>
+<text x="31.43" y="87.54" font-size="1.2" style="fill:#CC3311" stroke="#fff" stroke-width="0.54" paint-order="stroke" font-weight="bold">slot 3</text>
+<text x="188.28" y="106.58" font-size="1" stroke="#fff" stroke-width="0.45" paint-order="stroke">PE stud</text>
+<text x="27.24" y="128.14" font-size="1.15" style="fill:#CC3311" stroke="#fff" stroke-width="0.52" paint-order="stroke" font-weight="bold">110 VAC compartment: no wall (ADR-0013); mains parts 10 mm inside this line, low voltage outside it</text>
 <text x="21" y="28.8" font-size="1.4" stroke="#fff" stroke-width="0.63" paint-order="stroke" font-weight="bold">LEFT WALL</text>
 <text x="21" y="194.6" font-size="1.4" stroke="#fff" stroke-width="0.63" paint-order="stroke" font-weight="bold">RIGHT WALL</text>
 <text x="18.8" y="111" font-size="1.4" text-anchor="middle" font-weight="bold" transform="rotate(-90 18.8 111)">FRONT</text>
 <text x="250.4" y="111" font-size="1.4" text-anchor="middle" font-weight="bold" transform="rotate(-90 250.4 111)">BACK</text>
-<text x="73.9" y="47.93" font-size="1.7" text-anchor="middle" font-weight="bold">FB2  12-way</text>
-<text x="73.9" y="49.84" font-size="1.33" text-anchor="middle">+24 V cut by the E-stop (K2)</text>
-<text x="101.8" y="59.62" font-size="1" text-anchor="middle">IN</text>
-<text x="153.21" y="47.93" font-size="1.7" text-anchor="middle" font-weight="bold">FB1  12-way</text>
-<text x="153.21" y="49.84" font-size="1.33" text-anchor="middle">+24 V always on</text>
-<text x="124.67" y="59.62" font-size="1" text-anchor="middle">IN</text>
-<text x="79.08" y="96.62" font-size="1.6" text-anchor="middle" font-weight="bold">K2</text>
-<text x="79.08" y="98.42" font-size="1.25" text-anchor="middle">BMC7-25U</text>
-<text x="79.08" y="100.34" font-size="1.25" text-anchor="middle">coil 24 V</text>
-<text x="73.53" y="80.05" font-size="1" text-anchor="middle">2</text>
-<text x="76.3" y="80.05" font-size="1" text-anchor="middle">4</text>
-<text x="79.08" y="80.05" font-size="1" text-anchor="middle">6</text>
-<text x="81.85" y="80.05" font-size="1" text-anchor="middle">8</text>
-<text x="84.62" y="80.05" font-size="1" text-anchor="middle">A2</text>
-<text x="73.53" y="116.56" font-size="1" text-anchor="middle">1</text>
-<text x="76.3" y="116.56" font-size="1" text-anchor="middle">3</text>
-<text x="79.08" y="116.56" font-size="1" text-anchor="middle">5</text>
-<text x="81.85" y="116.56" font-size="1" text-anchor="middle">7</text>
-<text x="84.62" y="116.56" font-size="1" text-anchor="middle">A1</text>
-<text x="55.54" y="96.79" font-size="1.4" text-anchor="middle" font-weight="bold">F3</text>
-<text x="55.54" y="98.36" font-size="1.09" text-anchor="middle">RT18-32</text>
-<text x="55.54" y="100.04" font-size="1.09" text-anchor="middle">3-pole</text>
-<text x="48.63" y="80.7" font-size="1" text-anchor="middle">1</text>
-<text x="55.54" y="80.7" font-size="1" text-anchor="middle">2</text>
-<text x="62.45" y="80.7" font-size="1" text-anchor="middle">3</text>
-<text x="48.63" y="115.91" font-size="1" text-anchor="middle">1</text>
-<text x="55.54" y="115.91" font-size="1" text-anchor="middle">2</text>
-<text x="62.45" y="115.91" font-size="1" text-anchor="middle">3</text>
-<text x="95.08" y="97.98" font-size="1.35" text-anchor="middle" font-weight="bold" transform="rotate(-90 95.08 97.98)">Star S</text>
-<text x="96.59" y="97.98" font-size="1.05" text-anchor="middle" transform="rotate(-90 96.59 97.98)">uxcell</text>
-<text x="93.49" y="115.08" font-size="1" text-anchor="middle">in</text>
-<text x="107.55" y="97.98" font-size="1.35" text-anchor="middle" font-weight="bold" transform="rotate(-90 107.55 97.98)">0V-P 1</text>
-<text x="109.07" y="97.98" font-size="1.05" text-anchor="middle" transform="rotate(-90 109.07 97.98)">linked to 0V-P 2</text>
-<text x="105.33" y="81.53" font-size="1" text-anchor="middle">in</text>
-<text x="119.88" y="97.98" font-size="1.35" text-anchor="middle" font-weight="bold" transform="rotate(-90 119.88 97.98)">0V-P 2</text>
-<text x="117.48" y="81.53" font-size="1" text-anchor="middle">in</text>
-<text x="208.42" y="98.91" font-size="1.3" text-anchor="middle" font-weight="bold">Servo PSU</text>
-<text x="208.42" y="100.37" font-size="1.01" text-anchor="middle">DDR-30G-5</text>
-<text x="208.42" y="101.93" font-size="1.01" text-anchor="middle">5.4 V</text>
-<text x="203.38" y="80.05" font-size="1" text-anchor="middle">+24</text>
-<text x="206.74" y="80.05" font-size="1" text-anchor="middle">0V</text>
-<text x="210.1" y="80.05" font-size="1" text-anchor="middle">+5.4V</text>
-<text x="213.45" y="80.05" font-size="1" text-anchor="middle">0V</text>
-<text x="225.45" y="103.2" font-size="1.3" text-anchor="middle" font-weight="bold">5 V PSU</text>
-<text x="225.45" y="104.66" font-size="1.01" text-anchor="middle">DDR-30G-5</text>
-<text x="225.45" y="106.22" font-size="1.01" text-anchor="middle">for the Pi</text>
-<text x="220.41" y="80.05" font-size="1" text-anchor="middle">+24</text>
-<text x="223.77" y="80.05" font-size="1" text-anchor="middle">0V</text>
-<text x="227.13" y="80.05" font-size="1" text-anchor="middle">+5V</text>
-<text x="230.49" y="80.05" font-size="1" text-anchor="middle">0V</text>
-<text x="92.98" y="154.69" font-size="1.7" text-anchor="middle" font-weight="bold">24 V PSU 1200 W, lying flat</text>
-<text x="92.98" y="156.6" font-size="1.33" text-anchor="middle">terminals toward the mains duct,</text>
-<text x="92.98" y="158.64" font-size="1.33" text-anchor="middle">fan toward the right wall</text>
-<text x="154.02" y="138.47" font-size="1" text-anchor="end">+V</text>
-<text x="154.02" y="144.48" font-size="1" text-anchor="end">+V</text>
-<text x="154.02" y="150.48" font-size="1" text-anchor="end">-V</text>
-<text x="154.02" y="156.49" font-size="1" text-anchor="end">-V</text>
-<text x="154.02" y="162.49" font-size="1" text-anchor="end">FG</text>
-<text x="154.02" y="168.5" font-size="1" text-anchor="end">N</text>
-<text x="154.02" y="174.5" font-size="1" text-anchor="end">L</text>
-<text x="198.56" y="154.86" font-size="1.5" text-anchor="middle" font-weight="bold">K1</text>
-<text x="198.56" y="156.55" font-size="1.17" text-anchor="middle">HC1-63</text>
-<text x="198.56" y="158.35" font-size="1.17" text-anchor="middle">coil 110 VAC</text>
-<text x="193.94" y="140.54" font-size="1" text-anchor="middle">1</text>
-<text x="198.56" y="140.54" font-size="1" text-anchor="middle">3</text>
-<text x="203.17" y="140.54" font-size="1" text-anchor="middle">A2</text>
-<text x="193.94" y="172.39" font-size="1" text-anchor="middle">2</text>
-<text x="198.56" y="172.39" font-size="1" text-anchor="middle">4</text>
-<text x="203.17" y="172.39" font-size="1" text-anchor="middle">A1</text>
-<text x="213.13" y="156.14" font-size="1.3" text-anchor="middle" font-weight="bold" transform="rotate(-90 213.13 156.14)">F0</text>
-<text x="214.59" y="156.14" font-size="1.01" text-anchor="middle" transform="rotate(-90 214.59 156.14)">1 A T</text>
-<text x="166.72" y="156.49" font-size="1" text-anchor="middle" font-weight="bold">PE</text>
-<text x="166.72" y="149.38" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
-<text x="169.7" y="156.49" font-size="1" text-anchor="middle" font-weight="bold">PE</text>
-<text x="169.7" y="149.38" font-size="0.8" style="fill:#555" text-anchor="middle">2</text>
-<text x="172.67" y="156.49" font-size="1" text-anchor="middle" font-weight="bold">PE</text>
-<text x="172.67" y="149.38" font-size="0.8" style="fill:#555" text-anchor="middle">3</text>
-<text x="175.65" y="156.49" font-size="1" text-anchor="middle" font-weight="bold">PE</text>
-<text x="175.65" y="149.38" font-size="0.8" style="fill:#555" text-anchor="middle">4</text>
-<text x="171.18" y="161.99" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">PE</text>
-<text x="180.54" y="156.49" font-size="1" text-anchor="middle" font-weight="bold">1</text>
-<text x="180.54" y="149.38" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
-<text x="183.51" y="156.49" font-size="1" text-anchor="middle" font-weight="bold">2</text>
-<text x="183.51" y="149.38" font-size="0.8" style="fill:#555" text-anchor="middle">2</text>
-<text x="186.49" y="156.49" font-size="1" text-anchor="middle" font-weight="bold">3</text>
-<text x="186.49" y="149.38" font-size="0.8" style="fill:#555" text-anchor="middle">3</text>
-<text x="183.51" y="161.99" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">X1</text>
-<text x="183.51" y="151.35" font-size="0.95" stroke="#fff" stroke-width="0.43" paint-order="stroke" text-anchor="middle">door 110 V</text>
-<text x="221.18" y="156.49" font-size="1" text-anchor="middle" font-weight="bold">L</text>
-<text x="221.18" y="149.38" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
-<text x="224.15" y="156.49" font-size="1" text-anchor="middle" font-weight="bold">L</text>
-<text x="224.15" y="149.38" font-size="0.8" style="fill:#555" text-anchor="middle">2</text>
-<text x="227.13" y="156.49" font-size="1" text-anchor="middle" font-weight="bold">N</text>
-<text x="227.13" y="149.38" font-size="0.8" style="fill:#555" text-anchor="middle">3</text>
-<text x="230.1" y="156.49" font-size="1" text-anchor="middle" font-weight="bold">N</text>
-<text x="230.1" y="149.38" font-size="0.8" style="fill:#555" text-anchor="middle">4</text>
-<text x="233.08" y="156.49" font-size="1" text-anchor="middle" font-weight="bold">PE</text>
-<text x="233.08" y="149.38" font-size="0.8" style="fill:#555" text-anchor="middle">5</text>
-<text x="227.13" y="161.99" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">X0</text>
-<text x="227.13" y="151.35" font-size="0.95" stroke="#fff" stroke-width="0.43" paint-order="stroke" text-anchor="middle">mains in</text>
-<text x="187.45" y="111.36" font-size="1.1" text-anchor="middle" font-weight="bold" transform="rotate(-90 187.45 111.36)">ground bar</text>
-<text x="213.98" y="47.35" font-size="1.3" text-anchor="middle" font-weight="bold">sensor hub</text>
-<text x="213.98" y="48.81" font-size="1.01" text-anchor="middle">DIN carrier</text>
-<text x="213.98" y="50.37" font-size="1.01" text-anchor="middle">(ADR-0027)</text>
-<text x="206.78" y="56.46" font-size="1" text-anchor="middle">1</text>
-<text x="209.66" y="56.46" font-size="1" text-anchor="middle">2</text>
-<text x="212.54" y="56.46" font-size="1" text-anchor="middle">3</text>
-<text x="215.42" y="56.46" font-size="1" text-anchor="middle">4</text>
-<text x="218.3" y="56.46" font-size="1" text-anchor="middle">5</text>
-<text x="221.18" y="56.46" font-size="1" text-anchor="middle">USB</text>
+<text x="73.89" y="47.92" font-size="1.7" text-anchor="middle" font-weight="bold">FB2  12-way</text>
+<text x="73.89" y="49.83" font-size="1.33" text-anchor="middle">+24 V cut by the E-stop (K2)</text>
+<text x="101.78" y="59.6" font-size="1" text-anchor="middle">IN</text>
+<text x="153.21" y="47.92" font-size="1.7" text-anchor="middle" font-weight="bold">FB1  12-way</text>
+<text x="153.21" y="49.83" font-size="1.33" text-anchor="middle">+24 V always on</text>
+<text x="124.65" y="59.6" font-size="1" text-anchor="middle">IN</text>
+<text x="79.06" y="96.65" font-size="1.6" text-anchor="middle" font-weight="bold">K2</text>
+<text x="79.06" y="98.44" font-size="1.25" text-anchor="middle">BMC7-25U</text>
+<text x="79.06" y="100.36" font-size="1.25" text-anchor="middle">coil 24 V</text>
+<text x="73.52" y="80.08" font-size="1" text-anchor="middle">2</text>
+<text x="76.29" y="80.08" font-size="1" text-anchor="middle">4</text>
+<text x="79.06" y="80.08" font-size="1" text-anchor="middle">6</text>
+<text x="81.83" y="80.08" font-size="1" text-anchor="middle">8</text>
+<text x="84.6" y="80.08" font-size="1" text-anchor="middle">A2</text>
+<text x="73.52" y="116.59" font-size="1" text-anchor="middle">1</text>
+<text x="76.29" y="116.59" font-size="1" text-anchor="middle">3</text>
+<text x="79.06" y="116.59" font-size="1" text-anchor="middle">5</text>
+<text x="81.83" y="116.59" font-size="1" text-anchor="middle">7</text>
+<text x="84.6" y="116.59" font-size="1" text-anchor="middle">A1</text>
+<text x="55.53" y="96.82" font-size="1.4" text-anchor="middle" font-weight="bold">F3</text>
+<text x="55.53" y="98.39" font-size="1.09" text-anchor="middle">RT18-32</text>
+<text x="55.53" y="100.07" font-size="1.09" text-anchor="middle">3-pole</text>
+<text x="48.62" y="80.72" font-size="1" text-anchor="middle">1</text>
+<text x="55.53" y="80.72" font-size="1" text-anchor="middle">2</text>
+<text x="62.44" y="80.72" font-size="1" text-anchor="middle">3</text>
+<text x="48.62" y="115.94" font-size="1" text-anchor="middle">1</text>
+<text x="55.53" y="115.94" font-size="1" text-anchor="middle">2</text>
+<text x="62.44" y="115.94" font-size="1" text-anchor="middle">3</text>
+<text x="95.06" y="98.01" font-size="1.35" text-anchor="middle" font-weight="bold" transform="rotate(-90 95.06 98.01)">Star S</text>
+<text x="96.57" y="98.01" font-size="1.05" text-anchor="middle" transform="rotate(-90 96.57 98.01)">uxcell</text>
+<text x="93.48" y="115.11" font-size="1" text-anchor="middle">in</text>
+<text x="107.53" y="98.01" font-size="1.35" text-anchor="middle" font-weight="bold" transform="rotate(-90 107.53 98.01)">0V-P 1</text>
+<text x="109.05" y="98.01" font-size="1.05" text-anchor="middle" transform="rotate(-90 109.05 98.01)">linked to 0V-P 2</text>
+<text x="105.31" y="81.56" font-size="1" text-anchor="middle">in</text>
+<text x="119.85" y="98.01" font-size="1.35" text-anchor="middle" font-weight="bold" transform="rotate(-90 119.85 98.01)">0V-P 2</text>
+<text x="117.46" y="81.56" font-size="1" text-anchor="middle">in</text>
+<text x="208.43" y="98.94" font-size="1.3" text-anchor="middle" font-weight="bold">Servo PSU</text>
+<text x="208.43" y="100.4" font-size="1.01" text-anchor="middle">DDR-30G-5</text>
+<text x="208.43" y="101.96" font-size="1.01" text-anchor="middle">5.4 V</text>
+<text x="203.39" y="80.08" font-size="1" text-anchor="middle">+24</text>
+<text x="206.75" y="80.08" font-size="1" text-anchor="middle">0V</text>
+<text x="210.1" y="80.08" font-size="1" text-anchor="middle">+5.4V</text>
+<text x="213.46" y="80.08" font-size="1" text-anchor="middle">0V</text>
+<text x="225.45" y="103.23" font-size="1.3" text-anchor="middle" font-weight="bold">5 V PSU</text>
+<text x="225.45" y="104.69" font-size="1.01" text-anchor="middle">DDR-30G-5</text>
+<text x="225.45" y="106.25" font-size="1.01" text-anchor="middle">for the Pi</text>
+<text x="220.42" y="80.08" font-size="1" text-anchor="middle">+24</text>
+<text x="223.78" y="80.08" font-size="1" text-anchor="middle">0V</text>
+<text x="227.13" y="80.08" font-size="1" text-anchor="middle">+5V</text>
+<text x="230.49" y="80.08" font-size="1" text-anchor="middle">0V</text>
+<text x="91.34" y="154.72" font-size="1.7" text-anchor="middle" font-weight="bold">24 V PSU 1200 W, lying flat</text>
+<text x="91.34" y="156.63" font-size="1.33" text-anchor="middle">terminals toward the mains duct,</text>
+<text x="91.34" y="158.67" font-size="1.33" text-anchor="middle">fan toward the right wall</text>
+<text x="150.75" y="138.51" font-size="1" text-anchor="end">+V</text>
+<text x="150.75" y="144.51" font-size="1" text-anchor="end">+V</text>
+<text x="150.75" y="150.51" font-size="1" text-anchor="end">-V</text>
+<text x="150.75" y="156.51" font-size="1" text-anchor="end">-V</text>
+<text x="150.75" y="162.51" font-size="1" text-anchor="end">FG</text>
+<text x="150.75" y="168.51" font-size="1" text-anchor="end">N</text>
+<text x="150.75" y="174.51" font-size="1" text-anchor="end">L</text>
+<text x="198.57" y="154.89" font-size="1.5" text-anchor="middle" font-weight="bold">K1</text>
+<text x="198.57" y="156.57" font-size="1.17" text-anchor="middle">HC1-63</text>
+<text x="198.57" y="158.37" font-size="1.17" text-anchor="middle">coil 110 VAC</text>
+<text x="193.95" y="140.58" font-size="1" text-anchor="middle">1</text>
+<text x="198.57" y="140.58" font-size="1" text-anchor="middle">3</text>
+<text x="203.19" y="140.58" font-size="1" text-anchor="middle">A2</text>
+<text x="193.95" y="172.4" font-size="1" text-anchor="middle">2</text>
+<text x="198.57" y="172.4" font-size="1" text-anchor="middle">4</text>
+<text x="203.19" y="172.4" font-size="1" text-anchor="middle">A1</text>
+<text x="213.14" y="156.16" font-size="1.3" text-anchor="middle" font-weight="bold" transform="rotate(-90 213.14 156.16)">F0</text>
+<text x="214.6" y="156.16" font-size="1.01" text-anchor="middle" transform="rotate(-90 214.6 156.16)">1 A T</text>
+<text x="166.74" y="156.51" font-size="1" text-anchor="middle" font-weight="bold">PE</text>
+<text x="166.74" y="149.41" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
+<text x="169.71" y="156.51" font-size="1" text-anchor="middle" font-weight="bold">PE</text>
+<text x="169.71" y="149.41" font-size="0.8" style="fill:#555" text-anchor="middle">2</text>
+<text x="172.69" y="156.51" font-size="1" text-anchor="middle" font-weight="bold">PE</text>
+<text x="172.69" y="149.41" font-size="0.8" style="fill:#555" text-anchor="middle">3</text>
+<text x="175.66" y="156.51" font-size="1" text-anchor="middle" font-weight="bold">PE</text>
+<text x="175.66" y="149.41" font-size="0.8" style="fill:#555" text-anchor="middle">4</text>
+<text x="171.2" y="162.01" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">PE</text>
+<text x="180.56" y="156.51" font-size="1" text-anchor="middle" font-weight="bold">1</text>
+<text x="180.56" y="149.41" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
+<text x="183.53" y="156.51" font-size="1" text-anchor="middle" font-weight="bold">2</text>
+<text x="183.53" y="149.41" font-size="0.8" style="fill:#555" text-anchor="middle">2</text>
+<text x="186.5" y="156.51" font-size="1" text-anchor="middle" font-weight="bold">3</text>
+<text x="186.5" y="149.41" font-size="0.8" style="fill:#555" text-anchor="middle">3</text>
+<text x="183.53" y="162.01" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">X1</text>
+<text x="183.53" y="151.38" font-size="0.95" stroke="#fff" stroke-width="0.43" paint-order="stroke" text-anchor="middle">door 110 V</text>
+<text x="221.19" y="156.51" font-size="1" text-anchor="middle" font-weight="bold">L</text>
+<text x="221.19" y="149.41" font-size="0.8" style="fill:#555" text-anchor="middle">1</text>
+<text x="224.16" y="156.51" font-size="1" text-anchor="middle" font-weight="bold">L</text>
+<text x="224.16" y="149.41" font-size="0.8" style="fill:#555" text-anchor="middle">2</text>
+<text x="227.13" y="156.51" font-size="1" text-anchor="middle" font-weight="bold">N</text>
+<text x="227.13" y="149.41" font-size="0.8" style="fill:#555" text-anchor="middle">3</text>
+<text x="230.11" y="156.51" font-size="1" text-anchor="middle" font-weight="bold">N</text>
+<text x="230.11" y="149.41" font-size="0.8" style="fill:#555" text-anchor="middle">4</text>
+<text x="233.08" y="156.51" font-size="1" text-anchor="middle" font-weight="bold">PE</text>
+<text x="233.08" y="149.41" font-size="0.8" style="fill:#555" text-anchor="middle">5</text>
+<text x="227.13" y="162.01" font-size="1.25" stroke="#fff" stroke-width="0.56" paint-order="stroke" text-anchor="middle" font-weight="bold">X0</text>
+<text x="227.13" y="151.38" font-size="0.95" stroke="#fff" stroke-width="0.43" paint-order="stroke" text-anchor="middle">mains in</text>
+<text x="187.46" y="111.38" font-size="1.1" text-anchor="middle" font-weight="bold" transform="rotate(-90 187.46 111.38)">ground bar</text>
+<text x="213.99" y="47.33" font-size="1.3" text-anchor="middle" font-weight="bold">sensor hub</text>
+<text x="213.99" y="48.79" font-size="1.01" text-anchor="middle">DIN carrier</text>
+<text x="213.99" y="50.35" font-size="1.01" text-anchor="middle">(ADR-0027)</text>
+<text x="206.79" y="56.45" font-size="1" text-anchor="middle">1</text>
+<text x="209.67" y="56.45" font-size="1" text-anchor="middle">2</text>
+<text x="212.55" y="56.45" font-size="1" text-anchor="middle">3</text>
+<text x="215.43" y="56.45" font-size="1" text-anchor="middle">4</text>
+<text x="218.31" y="56.45" font-size="1" text-anchor="middle">5</text>
+<text x="221.19" y="56.45" font-size="1" text-anchor="middle">USB</text>
 <text x="8" y="11.2" font-size="4.2" font-weight="bold">RMR control panel: lower deck wiring</text>
 <text x="8" y="15.4" font-size="2.1">Lower deck, on the base plate: 110 VAC and 24 V power. Sheet 1's circuits on the parts of sheet 3, every wire from terminal to terminal.</text>
-<text x="12.9" y="97.42" font-size="1.15" text-anchor="middle" font-weight="bold" transform="rotate(-90 12.9 97.42)">LF, lower front</text>
-<text x="14.4" y="97.42" font-size="1.15" text-anchor="middle" transform="rotate(-90 14.4 97.42)">to the operator panel: Pi 5 V, screen 12 V,</text>
-<text x="15.9" y="97.42" font-size="1.15" text-anchor="middle" transform="rotate(-90 15.9 97.42)">the E-stop loop (door cable from X2),</text>
-<text x="17.4" y="97.42" font-size="1.15" text-anchor="middle" transform="rotate(-90 17.4 97.42)">sensor hub USB</text>
+<text x="12.9" y="97.44" font-size="1.15" text-anchor="middle" font-weight="bold" transform="rotate(-90 12.9 97.44)">LF, lower front</text>
+<text x="14.4" y="97.44" font-size="1.15" text-anchor="middle" transform="rotate(-90 14.4 97.44)">to the operator panel: Pi 5 V, screen 12 V,</text>
+<text x="15.9" y="97.44" font-size="1.15" text-anchor="middle" transform="rotate(-90 15.9 97.44)">the E-stop loop (door cable from X2),</text>
+<text x="17.4" y="97.44" font-size="1.15" text-anchor="middle" transform="rotate(-90 17.4 97.44)">sensor hub USB</text>
 <text x="250" y="69.12" font-size="1.1" text-anchor="middle" font-weight="bold" transform="rotate(-90 250 69.12)">LB, lower back</text>
 <text x="251.5" y="69.12" font-size="1.1" text-anchor="middle" transform="rotate(-90 251.5 69.12)">spin coater base: ODrive 24 V (F2-8, 0V-P 2), J11;</text>
 <text x="253" y="69.12" font-size="1.1" text-anchor="middle" transform="rotate(-90 253 69.12)">rear chase: sensor hub cables, SDP810 tubes</text>
-<text x="250" y="156.14" font-size="1.1" text-anchor="middle" font-weight="bold" transform="rotate(-90 250 156.14)">IEC inlet with switch Q0</text>
-<text x="251.5" y="156.14" font-size="1.1" text-anchor="middle" transform="rotate(-90 251.5 156.14)">L, N, PE</text>
-<text x="250" y="134.5" font-size="1.1" text-anchor="middle" font-weight="bold" transform="rotate(-90 250 134.5)">M20 gland: door 110 V</text>
-<text x="251.5" y="134.5" font-size="1.1" text-anchor="middle" transform="rotate(-90 251.5 134.5)">X1 1-3 and PE</text>
-<text x="46.33" y="59.27" font-size="0.95" transform="rotate(-90 46.33 59.27)">F2-1  X  5 A</text>
-<text x="50.98" y="59.27" font-size="0.95" transform="rotate(-90 50.98 59.27)">F2-2  Y1  5 A</text>
-<text x="55.63" y="59.27" font-size="0.95" transform="rotate(-90 55.63 59.27)">F2-3  Y2  5 A</text>
-<text x="60.28" y="59.27" font-size="0.95" transform="rotate(-90 60.28 59.27)">F2-4  Z  5 A</text>
-<text x="64.93" y="59.27" font-size="0.95" transform="rotate(-90 64.93 59.27)">F2-5  A  5 A</text>
-<text x="69.58" y="59.27" font-size="0.95" transform="rotate(-90 69.58 59.27)">F2-6  B  5 A</text>
-<text x="74.23" y="59.27" font-size="0.95" transform="rotate(-90 74.23 59.27)">F2-7  C  5 A</text>
-<text x="78.88" y="59.27" font-size="0.95" transform="rotate(-90 78.88 59.27)">F2-8  ODrive  10 A</text>
-<text x="83.53" y="59.27" font-size="0.95" transform="rotate(-90 83.53 59.27)">F2-9  servo  3 A</text>
-<text x="88.18" y="59.27" font-size="0.95" transform="rotate(-90 88.18 59.27)">F2-10  UV  2 A</text>
-<text x="92.83" y="59.27" font-size="0.95" transform="rotate(-90 92.83 59.27)">F2-11  valve  2 A</text>
-<text x="97.48" y="59.27" font-size="0.95" transform="rotate(-90 97.48 59.27)">F2-12  U  5 A</text>
-<text x="129.75" y="59.27" font-size="0.95" style="fill:#555" transform="rotate(-90 129.75 59.27)">F1-1  spare</text>
-<text x="134.51" y="59.27" font-size="0.95" transform="rotate(-90 134.51 59.27)">F1-2  5 V PSU  3 A</text>
-<text x="139.27" y="59.27" font-size="0.95" transform="rotate(-90 139.27 59.27)">F1-3  12 V DC-DC  3 A</text>
-<text x="144.03" y="59.27" font-size="0.95" transform="rotate(-90 144.03 59.27)">F1-4  tower  3 A</text>
-<text x="148.78" y="59.27" font-size="0.95" transform="rotate(-90 148.78 59.27)">F1-5  latch  3 A</text>
-<text x="153.54" y="59.27" font-size="0.95" style="fill:#555" transform="rotate(-90 153.54 59.27)">F1-6  spare</text>
-<text x="158.3" y="59.27" font-size="0.95" style="fill:#555" transform="rotate(-90 158.3 59.27)">F1-7  spare</text>
-<text x="163.05" y="59.27" font-size="0.95" style="fill:#555" transform="rotate(-90 163.05 59.27)">F1-8  spare</text>
-<text x="167.81" y="59.27" font-size="0.95" style="fill:#555" transform="rotate(-90 167.81 59.27)">F1-9  spare</text>
-<text x="172.57" y="59.27" font-size="0.95" style="fill:#555" transform="rotate(-90 172.57 59.27)">F1-10  spare</text>
-<text x="177.33" y="59.27" font-size="0.95" style="fill:#555" transform="rotate(-90 177.33 59.27)">F1-11  spare</text>
-<text x="182.08" y="59.27" font-size="0.95" style="fill:#555" transform="rotate(-90 182.08 59.27)">F1-12  spare</text>
+<text x="250" y="156.16" font-size="1.1" text-anchor="middle" font-weight="bold" transform="rotate(-90 250 156.16)">IEC inlet with switch Q0</text>
+<text x="251.5" y="156.16" font-size="1.1" text-anchor="middle" transform="rotate(-90 251.5 156.16)">L, N, PE</text>
+<text x="250" y="134.53" font-size="1.1" text-anchor="middle" font-weight="bold" transform="rotate(-90 250 134.53)">M20 gland: door 110 V</text>
+<text x="251.5" y="134.53" font-size="1.1" text-anchor="middle" transform="rotate(-90 251.5 134.53)">X1 1-3 and PE</text>
+<text x="46.32" y="59.25" font-size="0.95" transform="rotate(-90 46.32 59.25)">F2-1  X  5 A</text>
+<text x="50.97" y="59.25" font-size="0.95" transform="rotate(-90 50.97 59.25)">F2-2  Y1  5 A</text>
+<text x="55.62" y="59.25" font-size="0.95" transform="rotate(-90 55.62 59.25)">F2-3  Y2  5 A</text>
+<text x="60.27" y="59.25" font-size="0.95" transform="rotate(-90 60.27 59.25)">F2-4  Z  5 A</text>
+<text x="64.92" y="59.25" font-size="0.95" transform="rotate(-90 64.92 59.25)">F2-5  A  5 A</text>
+<text x="69.57" y="59.25" font-size="0.95" transform="rotate(-90 69.57 59.25)">F2-6  B  5 A</text>
+<text x="74.22" y="59.25" font-size="0.95" transform="rotate(-90 74.22 59.25)">F2-7  C  5 A</text>
+<text x="78.86" y="59.25" font-size="0.95" transform="rotate(-90 78.86 59.25)">F2-8  ODrive  10 A</text>
+<text x="83.51" y="59.25" font-size="0.95" transform="rotate(-90 83.51 59.25)">F2-9  servo  3 A</text>
+<text x="88.16" y="59.25" font-size="0.95" transform="rotate(-90 88.16 59.25)">F2-10  UV  2 A</text>
+<text x="92.81" y="59.25" font-size="0.95" transform="rotate(-90 92.81 59.25)">F2-11  valve  2 A</text>
+<text x="97.46" y="59.25" font-size="0.95" transform="rotate(-90 97.46 59.25)">F2-12  U  5 A</text>
+<text x="129.74" y="59.25" font-size="0.95" style="fill:#555" transform="rotate(-90 129.74 59.25)">F1-1  spare</text>
+<text x="134.5" y="59.25" font-size="0.95" transform="rotate(-90 134.5 59.25)">F1-2  5 V PSU  3 A</text>
+<text x="139.26" y="59.25" font-size="0.95" transform="rotate(-90 139.26 59.25)">F1-3  12 V DC-DC  3 A</text>
+<text x="144.02" y="59.25" font-size="0.95" transform="rotate(-90 144.02 59.25)">F1-4  tower  3 A</text>
+<text x="148.78" y="59.25" font-size="0.95" transform="rotate(-90 148.78 59.25)">F1-5  latch  3 A</text>
+<text x="153.54" y="59.25" font-size="0.95" style="fill:#555" transform="rotate(-90 153.54 59.25)">F1-6  spare</text>
+<text x="158.29" y="59.25" font-size="0.95" style="fill:#555" transform="rotate(-90 158.29 59.25)">F1-7  spare</text>
+<text x="163.05" y="59.25" font-size="0.95" style="fill:#555" transform="rotate(-90 163.05 59.25)">F1-8  spare</text>
+<text x="167.81" y="59.25" font-size="0.95" style="fill:#555" transform="rotate(-90 167.81 59.25)">F1-9  spare</text>
+<text x="172.57" y="59.25" font-size="0.95" style="fill:#555" transform="rotate(-90 172.57 59.25)">F1-10  spare</text>
+<text x="177.33" y="59.25" font-size="0.95" style="fill:#555" transform="rotate(-90 177.33 59.25)">F1-11  spare</text>
+<text x="182.09" y="59.25" font-size="0.95" style="fill:#555" transform="rotate(-90 182.09 59.25)">F1-12  spare</text>
 <text x="256" y="30" font-size="2" font-weight="bold">Legend</text>
 <text x="262" y="33.2" font-size="1.3">110 VAC</text>
 <text x="309" y="33.2" font-size="1.3">+24 V always on (FB1)</text>
