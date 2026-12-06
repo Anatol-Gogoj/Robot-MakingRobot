@@ -42,8 +42,9 @@ ID | title | status | scope
 0032 | The RMR gets a filtered enclosure: rigid acrylic panels on the gantry frame, a softwall tent on 2020 posts above them, and one fan through an H13 HEPA filter that keeps at least 0.2 m/s flowing out of every opening; the control box stays downstream | Proposed (concept: owner, 2026-12-02; issue #332) | `tools/enclosure_interface.py`, `tools/build_enclosure_interface.py`, `docs/enclosure/INTERFACE.md`, `CAD/17_enclosure/`; later the enclosure part generators
 0033 | The storage beams are Adafruit IR break-beam pairs on short chords with both ends on each column's near side (holders 1.7 over the beam fit under the head's legs), on 5 V from the Mega through a 0.2 A PTC; B2 a second stack-top beam | Proposed | storage interface beams, belt elevator beam parts and checks, CAD 15-50 to 15-58
 0034 | The storage towers keep the pad frame through a home: a beam home is followed by a count-setting M-code that applies computed trip offsets, a beam counts as clear only over ClearRun, and the tower drivers run at 1/4 step | Proposed (issue #396); supersedes ADR-0030's 1/8 step | storage interface revision E (home frame, steps), belt elevator trip and clear-run checks, firmware #393
+0035 | Control box DIN rails: the real stock (4 x 17.75 in, 4 x 12.5 in) and an explicit cut plan; each drawn rail at its as-cut length, grown away from the feed lanes, and scored at its parts' ends | Proposed (issue #395) | `tools/draw_wiring.py` (DIN stock and cut plan, as-cut rails, packing study blocks), sheet 6 section R, sheets 2 and 3, `docs/wiring/bom_frame.csv`
 
-Numbers: 0007 was skipped, and no ADR carries it. The next number is 0035.
+Numbers: 0007 was skipped, and no ADR carries it. The next number is 0036.
 
 Paths: the scope column gives each file's path today, so it follows the moves of issue #271 (owner,
 2026-11-29). The ADR texts are dated records and keep the paths of their date.
