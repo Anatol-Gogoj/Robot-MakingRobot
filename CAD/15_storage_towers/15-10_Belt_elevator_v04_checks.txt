@@ -93,7 +93,7 @@ Library stack zones inside the strip, x 1.0..257.5, y 0..458.8 (ADDED: build_mas
   StackZoneA x 1.09..134.00, y 31.19..163.53  ok
   StackZoneB x 1.09..134.00, y 211.19..343.53  ok
 
-Storage interface (#279, tools/stowage_interface.py v20261205-D): keep-ins and the head's swept volume
+Storage interface (#279, tools/stowage_interface.py v20261205-E): keep-ins and the head's swept volume
   508 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
   64 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   every part inside its owner's keep-in at every state: ok
@@ -370,6 +370,13 @@ Storage beams (#387): Adafruit 2167 IR break-beam sensor pair, 3 mm LEDs, $2.95 
     LibraryB  the printed mask alone (balls, magnets and tag left out, so pockets count as open), 0.78..1.28 over its bottom, at its 3 seatings: shortest blocked length 30.7 mm, ok
     CB1       the cartridge's collar, body and plate, 3.65..4.15 under its top face, at 72 angles (every 5 deg): shortest blocked length 42.3 mm, ok
     CB2       the cartridge's collar, body and plate, 3.65..4.15 under its top face, at 72 angles (every 5 deg): shortest blocked length 26.1 mm, ok
+  trip offsets (#396; home frame, SI.HomeU): the highest mask, ball, magnet or tag material on each library beam's three rays, over the mask's bottom, by seating (label ear angle); TripBelowPick = its height at the pick pose less the beam's centre (+-0.25, the beam band):
+    LibraryA  seating 30: top 3.534, trip 2.500, seating 150: top 3.534, trip 2.500, seating 270: top 3.534, trip 2.500; interface TripBelowPick A 2.500: ok (0 < trip < BarePitch, COMPUTED; bench-calibrated)
+    LibraryB  seating 30: top 3.534, trip 2.500, seating 150: top 3.534, trip 2.500, seating 270: top 3.534, trip 2.500; interface TripBelowPick B 2.500: ok (0 < trip < BarePitch, COMPUTED; bench-calibrated)
+    CB1, CB2  TripBelowPick C 3.900 (CPick - BeamZ Cart); empty pads: EmptyTripU 221.777 (A's pad ring top at the pad datum, LibCarriage), an empty C clear of CB1 by 0.612; beam B check within 1.00
+  clear runs (#396; rule: seen clear = clear over a continuous lowering of at least ClearRun): the largest z gap with not all three rays on material, inside four stacked items, plus the beam's 0.5 and 0.5 margin:
+    Library LibraryA gap 1.600 (worst at 270 deg), LibraryB gap 1.600 (worst at 270 deg); ClearRun 2.600 against the interface's 2.600, under the pitch 5.134: ok (COMPUTED)
+    Cart    CB1 gap 0.000 (worst at 0 deg), CB2 gap 0.000 (worst at 0 deg); ClearRun 1.000 against the interface's 1.000, under the pitch 4.762: ok (COMPUTED)
   holder tops under the head's swept volume (grown 2.0; the interface section above fails any overlap):
     BeamHolderLibraryARx   top 341.60, 0.73 from HeadWorkOuter_A
     BeamHolderLibraryATx   top 341.60, 2.02 from HeadWorkOuter_A
