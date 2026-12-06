@@ -3,23 +3,23 @@ Frame: X = machine X, Y from the front lower member's inner face toward the back
 Tags: MEAS measured, CAD from another generator, INTERFACE chosen by an interface, DERIV derived, PROVISIONAL agreed with a lead, PHOTO photo estimate, ASSUMED not measured. A clash rests on the values that place one part and not the other; it reads OWED when one of those is PROVISIONAL, PHOTO or ASSUMED, FAIL otherwise. DIFF: two sources disagree. RULE: a clash an operating rule avoids
 
 Sources
-  repo HEAD 5a99d70 2026-12-05 Merge origin/main into the machine assembly branch (#352)
+  repo HEAD 3719f1b 2026-12-06 Rebuild 13-00 with the as-cut DIN rails of #400 (#402)
   working tree: clean
-  tools/enclosure_interface.py                                           last commit 9276e80 2026-12-04
-  tools/build_enclosure_interface.py                                     last commit 9276e80 2026-12-04
-  tools/stowage_interface.py                                             last commit 2d811fc 2026-12-02
+  tools/enclosure_interface.py                                           last commit d9cfc65 2026-12-05
+  tools/build_enclosure_interface.py                                     last commit ba6d956 2026-12-05
+  tools/stowage_interface.py                                             last commit 883bacc 2026-12-05
   tools/build_head_interface.py                                          last commit 35bf3a4 2026-12-05
   tools/build_mask_stowage.py                                            last commit 2fc8354 2026-11-29
   tools/build_lid_diffuser.py                                            last commit ec72588 2026-12-05
-  tools/draw_wiring.py                                                   last commit 638001e 2026-12-04
+  tools/draw_wiring.py                                                   last commit ac7c821 2026-12-06
   tools/build_machine_assembly.py                                        last commit 5a99d70 2026-12-05
   CAD/10_dispense/10-10_Tip_cap_v03_assembly.step                        last commit dc01e01 2026-11-29
   CAD/11_spin_coater/11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP   last commit bbea2a0 2026-11-29
   CAD/11_spin_coater/11-10_Lid_diffuser_v02_assembly.step                last commit 693f73b 2026-11-29
-  CAD/15_storage_towers/15-10_Belt_elevator_v04_assembly.step            last commit 1253625 2026-11-29
-  CAD/13_control_box/13-00_Control_box_blocks_v01.step                   last commit 61f3f50 2026-12-05
+  CAD/15_storage_towers/15-10_Belt_elevator_v04_assembly.step            last commit a1c04cd 2026-12-05
+  CAD/13_control_box/13-00_Control_box_blocks_v01.step                   last commit 3719f1b 2026-12-06
   CAD/13_control_box/13-10_Operator_panel_v01.step                       last commit a1b358d 2026-12-03
-  interface versions: enclosure v20261203-A, storage v20261128-C, belt elevator generator v20261128-E
+  interface versions: enclosure v20261205-C, storage v20261205-E, belt elevator generator v20261128-E
   pending upstream, picked up on a rerun with no edit here: #349 (head readings: syringe tower X and top), #281 (storage revision D, cartridge bore), #350 (no feet in tools/draw_wiring.py)
 
 Subsystems and their colors (Paul Tol bright); the provenance view colors each solid by its shape's source: MEAS #228833, CAD #4477AA, INTERFACE #66CCEE, DERIV #66CCEE, PROVISIONAL #AA3377, PHOTO #CCBB44, ASSUMED #EE6677
@@ -29,8 +29,8 @@ Subsystems and their colors (Paul Tol bright); the provenance view colors each s
               shapes: CAD 1, ASSUMED 1; places: ASSUMED 2
   Syringe     #66CCEE  36 solids  syringe tower and tip cap
               shapes: MEAS 1, CAD 30, PHOTO 5; places: ASSUMED 36
-  Storage     #228833 167 solids  storage towers and prep towers
-              shapes: CAD 167; places: ASSUMED 167
+  Storage     #228833 183 solids  storage towers and prep towers
+              shapes: CAD 183; places: ASSUMED 183
   SpinCoater  #CCBB44   8 solids  spin coater: chuck, basin, lid, diffuser
               shapes: MEAS 1, CAD 5, ASSUMED 2; places: ASSUMED 8
   ControlBox  #AA3377 178 solids  control box and operator panel
@@ -52,11 +52,10 @@ Where two sources disagree (DIFF lines: reported, nothing picked silently)
   PASS  prep tower T2 seat top h 302.575, storage interface TowerSeat 302.575
   PASS  catch basin 11-01 within the radius of the head interface's bowl obstacle (wall r 126.5 + margin 2.0): basin r 126.00 (its tight bounding box)
   DIFF  catch basin 11-01 on the module reaches h 176.2..276.2, above the head interface's rim at h 192.0 (ChuckTop + RimAboveChuck): its bowl obstacle does not cover the basin's upper 84.2
-  DIFF  catch basin diameter: the 11-01 STEP is 252.0 across (tight bounding box); the enclosure interface's BasinD is 261.9 (PROVISIONAL)
   DIFF  chuck and rim height: the head interface has ChuckTop 140.0 (ASSUMED) and its rim at 192.0 (+ RimAboveChuck, PHOTO); the owner read the chuck top at h 234.9 (ChuckTopOwner, MEAS, the lid's datum) and the basin on the module puts the rim at h 276.2. #349 moves the head interface
   DIFF  lid diffuser 11-10: tools/build_lid_diffuser.py puts its LED plate 16.5 over the substrate (GapToSubstrate ASSUMED + DiscT); the measured lid's bottom is 60.3 over the chuck top (LidAboveChuck, MEAS)
   DIFF  tip cap 10-10 at B0 (turned -90 deg, tip end h 421.0) reaches outside the head interface's syringe obstacle (X 68.5..153.5, Y 92.7..319.2, h 381.8..928.0): Post_2020 (CAD, X 134.0..154.0, Y 202.2..222.2, h 469.0..572.0); ShelfRail_2020 (PHOTO, X 134.0..154.0, Y 122.2..332.2, h 572.0..592.0)
-  PASS  storage parts stay under StorageCeiling 350.0 (highest: Storage_IdlerPulleyCD1 at h 345.50)
+  PASS  storage parts stay under StorageCeiling 350.0 (highest: Storage_BeamHolderCB1Rx at h 347.80)
 
 Every pair of subsystems: overlaps of physical solids (common volume over 1.0 mm3). Each rests on the values that place one solid and not the other
   OWED  Frame_front_middle meets Syringe_bchain_placeholder: 15200 mm3 at X 92.0..130.0, Y -20.0..0.0, h 335.0..355.0
@@ -134,7 +133,7 @@ Least gap between each pair of subsystems (pairs farther than 25 mm apart everyw
   Enclosure-Syringe            0.00  Syringe_bchain_placeholder / Enc_Skin_FL_hand (overlap)
   Frame-Storage               14.79  Frame_back_lower / Storage_TieBase_U7
   Frame-Syringe                0.00  Frame_front_top / Syringe_bchain_placeholder (overlap)
-  Head-Storage                36.05  Head_GripperB_envelope / Storage_TubeC
+  Head-Storage                25.97  Head_GripperB_envelope / Storage_BeamHolderCB2Rx
   SpinCoater-Syringe          14.00  Syringe_bcolumn_placeholder / Spin_catch_basin_11-01
 
 Every solid pair of two subsystems closer than 5 mm without overlapping (0.00 is a touch: a part seated on another, such as a tent post on a corner post), with the values that place one and not the other
@@ -339,4 +338,4 @@ Owed measurements (the enclosure interface's list, plus what this assembly needs
   - operator panel: its machine position (no source places it; it is in the FCStd, unplaced)
   - lid: whether anything hangs below the LED plate (the diffuser's plate is drawn at the lid's measured bottom)
 
-0 check(s) failed, 44 owed, 8 difference(s) between sources, 5 operating-rule conflict(s)
+0 check(s) failed, 44 owed, 7 difference(s) between sources, 5 operating-rule conflict(s)
