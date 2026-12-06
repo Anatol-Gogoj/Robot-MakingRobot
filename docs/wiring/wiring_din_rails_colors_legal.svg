@@ -176,7 +176,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect class="bx" x="256" y="186" width="92" height="21.5"/>
 <text x="8" y="11.2" font-size="4.2" font-weight="bold">RMR control panel: terminal block colors</text>
 <text x="8" y="15.4" font-size="2.1">Sheet 2E: the color of every terminal block, read from the wire lists that draw sheets 2A and 2B, so it follows the terminal plan. Each rail at 1:1 along its length, front of the box at the left.</text>
-<text x="10" y="24.4" font-size="2.2" font-weight="bold">Field rail, upper deck: 328 mm</text>
+<text x="10" y="24.4" font-size="2.2" font-weight="bold">Field rail, upper deck: 347 mm, drawn 328: the rail past the drawn ends, 17 mm at the front end and 2 at the back, is not drawn</text>
 <text x="26.1" y="32.1" font-size="1.35" text-anchor="middle">1</text>
 <text x="26.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">1</text>
 <text x="32.3" y="32.1" font-size="1.35" text-anchor="middle">2</text>
