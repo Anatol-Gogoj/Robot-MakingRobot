@@ -27,9 +27,11 @@
 import math
 
 IN = 25.4
-Version = "v20261128-C"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
+Version = "v20261205-E"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
                             # v4 (layout D1, owner 2026-11-28): counts 44 and 42, the 30T drives, new pad lows and
-                            # travels, the library carriage sweep below z 97, and the routes moved out of it
+                            # travels, the library carriage sweep below z 97, and the routes moved out of it; D: for
+                            # #387, the beams placed (BeamPlaces) and their keep-ins, and the beams on 5 V; E: for
+                            # #396, the tower drives at 1/4 step (#393) and the home frame rule (HomeU, HomeI)
 
 # ------------------------------------------------------------------------------------------------ frame
 Frame = dict(
@@ -215,15 +217,19 @@ Travel["DCapacity"] = int(round((Travel["DPadMax"] - Travel["DPadMin"]) / Item["
 
 # ------------------------------------------------------------------------------------ axes and pins
 # Drive (build_belt_elevator.py): 17HS08 into a 50:1 worm. Revision C (#300): GT2 30T on the common shaft (revision B:
-# 60T): 60 mm of belt per wheel turn, so 1.2 mm per motor turn. TB6600 at 1/8 step (1600 steps per motor turn) is
-# ASSUMED, as for the other axes (claude.md axis map; the DIP switches are still to be confirmed on every driver). The
-# steps/mm change is later firmware work: Configuration.h is not edited by #300. The same later issue caps U and I at
-# MaxTowerFeed: KHK's sliding limit for a dry PG wheel, 1.0 m/s, is reached at 23.8 mm/s with the 16 mm worm.
+# 60T): 60 mm of belt per wheel turn, so 1.2 mm per motor turn. Revision E (#396): both tower TB6600s run at 1/4 step
+# (800 steps per motor turn), owner decision 2026-12-05 in #393, relayed by the firmware lead: with U enabled the
+# Mega's stepper ISR budget is about 23.3 kHz (Marlin 2.1.2.7 stepper.h cycle counts, 7 axes, 128x multistepping);
+# 1/8 step at MaxTowerFeed needs 26.7 kHz and does not fit, 1/4 step needs 13.3 kHz. The other axes stay at 1/8
+# step (claude.md axis map; the DIP switches are still to be confirmed on every driver, and the tower drivers' 1/4
+# setting goes on the wiring sheets through the control box lead). The firmware is #393. MaxTowerFeed is KHK's
+# sliding limit for a dry PG wheel, 1.0 m/s, reached at 23.8 mm/s with the 16 mm worm.
 DriveTeeth = 30
 DriveMmPerMotorRev = DriveTeeth * 2.0 / 50.0                              # 1.2 (revision B: 2.4)
-MaxTowerFeed = 20.0                       # mm/s, U and I (revision C, #300): a firmware item for a later issue
-StepsPerMotorRev = 200 * 8                                                # ASSUMED 1/8 step
-StepsPerMm = StepsPerMotorRev / DriveMmPerMotorRev                        # 1333.333 (revision B: 666.667)
+MaxTowerFeed = 20.0                       # mm/s, U and I (revision C, #300); the firmware is #393
+StepsPerMotorRev = 200 * 4                                                # 1/4 step: owner 2026-12-05, #393
+StepsPerMm = StepsPerMotorRev / DriveMmPerMotorRev                        # 666.667 (revisions C, D: 1333.333)
+MaxTowerStepRate = MaxTowerFeed * StepsPerMm                              # 13333 steps/s (C, D: 26667)
 AxisMap = dict(
     U=dict(
         Drives="library tower: column A up and column B down by the same amount",
@@ -234,7 +240,7 @@ AxisMap = dict(
                "step confirms 0.5 A on the installed units' printed table; the control box lead puts it on the wiring "
                "sheets",
         MaxPin=57, MinPin=58,                           # U_MAX = beam A, U_MIN = beam B: CONFIRMED (#276)
-        OnePickSteps=Item["BarePitch"] * StepsPerMm,    # 6844.8 steps per bare mask: absolute targets, no drift
+        OnePickSteps=Item["BarePitch"] * StepsPerMm,    # 3422.4 steps per bare mask: absolute targets, no drift
     ),
     I=dict(
         Drives="cartridge tower: column C up and column D down by the same amount",
@@ -243,26 +249,363 @@ AxisMap = dict(
         StepPin=2, DirPin=9, EnablePin=12,              # pins_RAMPS_14_RMR.h, today's I axis (G-code letter A)
         Driver="today's A (I) TB6600 on fuse F2-5, set to 0.5 A (owner decision 2026-11-28, #300), as U's",
         MaxPin=15,                                      # C's beam B1 on today's I endstop pin: CONFIRMED (#276)
-        OnePickSteps=Item["CartPitch"] * StepsPerMm,    # 6349.3 steps per cartridge (today 1523.84 at 320/mm); the
-                                                        # steps/mm change is later firmware work (#276, #300)
+        OnePickSteps=Item["CartPitch"] * StepsPerMm,    # 3174.7 steps per cartridge (today 1523.84 at 320/mm); the
+                                                        # steps/mm change is the firmware's (#393)
     ),
 )
-# Beam sensors: CONFIRMED (control box lead, 2026-11-28, #276). Where each beam sits on its column is not
-# designed yet.
+# Beam sensors: pins CONFIRMED (control box lead, 2026-11-28, #276). Where each beam sits: BeamPlaces below (#387).
 BeamPins = dict(
-    LibraryA=dict(Pin=57, Use="U_MAX"),
-    LibraryB=dict(Pin=58, Use="U_MIN"),
-    CB1=dict(Pin=15, Use="C's beam B1, on the I endstop pin"),
-    CB2=dict(Pin=47, Use="C's beam B2"),
+    LibraryA=dict(Pin=57, Use="U_MAX: A's stack top at the pick height"),
+    LibraryB=dict(Pin=58, Use="U_MIN: B's stack top at the pick height"),
+    CB1=dict(Pin=15, Use="C's beam B1, on the I endstop pin: C's stack top"),
+    CB2=dict(Pin=47, Use="C's beam B2: C's stack top, a second beam that must agree with B1"),
     DOptional=dict(Pin=59, Use="D's beam, optional"),
 )
-# Beam wiring rule: CONFIRMED (control box lead, #276). Choosing 5 V beams instead goes back through that lead.
+# Beam wiring rule: CONFIRMED (control box lead, #276; supply changed to 5 V by that lead on 2026-12-05 for #387,
+# when the owner chose the Adafruit 2167 break-beams, whose supply is 3.3 to 5.5 V). The box side (P-UL pole labels,
+# ReservedFuses F1-1, the wiring sheets) follows in the control box lead's own issue.
 BeamWiring = dict(
-    Supply="24 V from FB1 F1-1 (3 A), which stays live through the motor-bus E-stop",
+    Supply="5 V from the Mega's 5V pin through a 0.2 A PTC, live through the motor-bus E-stop (the Mega runs on the "
+           "Pi's USB); FB1 F1-1 (24 V) no longer feeds the beams",
     Output="NPN open collector only: the Mega's internal pull-up plus 4.7 k to the Mega's 5 V. Never PNP or "
-           "push-pull, which would put 24 V on a 5 V pin",
+           "push-pull",
     Return="the beam's 0 V returns to 0V-S",
+    Poles="3 per beam at P-UL (5 V, 0 V, output); each emitter takes its 5 V and 0 V from a 2-core jumper off a "
+          "beam cable at the column (BeamPlaces EmitterFeed)",
+    Sense="beam broken = triggered, for every beam (the receiver's output sinks, the pin reads LOW, "
+          "*_ENDSTOP_INVERTING true as for the NO switches). A dark emitter reads triggered: in a move toward the "
+          "beam it stops the axis, but a home that starts on a dark beam ends at once, in the wrong place, so every "
+          "home and stack reference starts from a beam seen clear (OperatingRules). A cut or unplugged receiver cable "
+          "reads untriggered, as an open NO switch does today: unplugging LibraryA's cable leaves pin 57 clear and "
+          "darkens CB1's and CB2's emitters (they read triggered). Endstops act only while homing "
+          "(ENDSTOPS_ALWAYS_ON_DEFAULT is off): outside a home the pick program reads the beams between short moves. "
+          "On main only pin 15 has a reader (M119); pins 57, 58 and 47 have none (PINS_DEBUGGING is off, so M43 is not "
+          "compiled): the U and I firmware issue must add one (M119 entries or an M756-style report) before any U move "
+          "or beam-checked C pick",
 )
+
+# ------------------------------------------------------------------------------------------ beams (#387)
+# The part (owner, 2026-12-05: the SICK laser retroreflective at $414 each is too expensive; use a cheap break-beam).
+# Vendor lines read 2026-12-05 from adafruit.com/product/2167 and its datasheet C2916.pdf (HD-DS25CM-3MM).
+BeamPart = dict(
+    Name="IR break-beam sensor pair, 3 mm LEDs", Vendor="Adafruit", PartNumber="2167", PriceEach=2.95,
+    Supply=(3.3, 5.5),                   # "Power Voltage: 3.3 - 5.5VDC"
+    EmitterMa=20.0,                      # "Emitter Current Draw: 10mA @ 3.3V, 20mA @ 5V"
+    Output="open collector transistor output, 100 mA sink; no pull-up in the receiver",
+    ResponseMs=2.0,                      # "Response Time: <2 ms"
+    RangeBare=250.0,                     # "Sensing Distance: Approx 25cm / 10"", bare, no aperture
+    Housing=(20.0, 10.0, 8.0),           # "Dimensions: 20mm x 10mm x 8mm"; not used: the elements move to BeamHolder
+    LeadLength=230.0,                    # "Cable Length: 230mm"
+    Fallback="Adafruit 2168 (5 mm LEDs, about 50 cm bare, $5.95), if the 3 mm pair is too weak behind the slits",
+    Ambient="unmodulated: the Learn guide warns that sunlight's infrared upsets it; it works inside the enclosure",
+)
+# The holder: a printed block (black PETG) that takes the element out of the Adafruit housing, with a horizontal slit
+# in front of it so the beam is about as tall as the slit. ASSUMED, designed around without a bench gate (owner,
+# 2026-12-05, relayed by the coordinator); one pair is opened and checked at assembly (Testing):
+# a 3 mm element with a 3.8 flange, the slit 1.0 over the element's center (so the holder rises only 1.7 over the
+# beam), 0.8 walls. Each holder is L along the beam from its slit face, W across, Up over and Down under the beam.
+BeamHolder = dict(L=10.0, W=7.0, Up=1.7, Down=3.7, Slit=(0.5, 3.0), Material="PETG, black", Process="printed",
+                  SlitMaking="two strips of black vinyl tape on the holder's face, 0.5 apart (ASSUMED; bench-tuned)")
+# Beam heights (INTERFACE, #387):
+#   library: the top mask at the pick height has its frame at S0 - BarePitch .. + 3.53 (338.866..342.40); one pitch
+#   lower its frame top is at 337.27 and its balls and bosses reach 338.866. A 0.5 beam at 339.9 is inside the first
+#   with 0.78 below it, 2.38 over the lower frame and 0.78 over the balls and bosses. The holder's top (341.6) stays
+#   under the head's legs (342.33 grown) inside the leg ring.
+#   C: the stack top is at CPick (350) standing and at CPick - CartPitch (345.238) after a pick. A 0.5 beam at 346.1
+#   is blocked by the first with 3.65 above it and clear of the second by 0.61, so the beam alone proves a pick. The
+#   holder's top (347.8) stays under the legs at C (348 grown). The beam passes over C's tube rim (344.238), so the
+#   tube is not cut.
+BeamZ = dict(Library=339.9, Cart=346.1)
+
+
+def _Polar(col, deg, r):
+    x0, y0 = Axes[col]
+    return (round(x0 + r * math.cos(math.radians(deg)), 3), round(y0 + r * math.sin(math.radians(deg)), 3))
+
+
+# Where each beam sits (INTERFACE, #387): a chord across its own column, both ends on the column's near side, so both
+# ends are wired from that side; no cable goes round a column. Ends are (column angle deg, radius), the angle from
+# machine +x counterclockwise, the radius to the slit face. Found by a free-space search against the head's swept
+# volumes, the stack zones, every other keep-in and every part at all states (tools/build_belt_elevator.py checks it).
+# The chord's distance from the column axis is D: a library chord within the frame band (r 50.7..56: 51.9 for A is
+# inside the frame wall, 49.8 for B crosses it twice) and a C chord inside the cartridge body (r 50.2 less 1.5 of
+# play), so every item in the stack blocks it, not only the 0.76 plates.
+BeamPlaces = dict(
+    LibraryA=dict(Column="A", Z=BeamZ["Library"], Rx=(130.0, 82.0), Tx=(27.5, 84.0),
+                  Job="U_MAX: blocked when A's top mask is at the pick height, clear one pitch lower; G28 U (+U "
+                      "raises A) homes on it",
+                  EmitterFeed="LibraryA's cable at the library head plate hole"),
+    LibraryB=dict(Column="B", Z=BeamZ["Library"], Rx=(235.0, 86.0), Tx=(340.0, 78.0),
+                  Job="U_MIN: as LibraryA for B (U- raises B)",
+                  EmitterFeed="LibraryB's cable at the library head plate hole"),
+    CB1=dict(Column="C", Z=BeamZ["Cart"], Rx=(292.5, 70.0), Tx=(185.0, 70.0),
+             Job="I_MAX (pin 15): blocked while C's top cartridge is at the pick face, clear after a pick (which "
+                 "proves it); the stack is raised in short steps until it blocks, then about %.1f more brings the "
+                 "next top to the pick face (the trip point lies anywhere in the 0.5 beam: +-0.25). For a home on it, "
+                 "the U and I firmware issue must make a move toward I_MAX raise C (AxisMap I: A- raises C today, "
+                 "UNCONFIRMED for the belt drive)" % (Faces["CPick"] - BeamZ["Cart"]),
+             EmitterFeed="LibraryA's cable at the library head plate hole (control box lead, 2026-12-05)"),
+    CB2=dict(Column="C", Z=BeamZ["Cart"], Rx=(60.0, 84.0), Tx=(195.0, 84.0),
+             Job="a second stack-top beam on its own chord at B1's height (pin 47, no firmware endstop); the host "
+                 "reads B1 and B2 after every short raise and stops on any disagreement, so a beam stuck clear (a cut "
+                 "receiver lead reads clear) costs at most one step past the pick face; both emitters hang on "
+                 "LibraryA's cable, so a dead feed darkens both and they agree: the start-from-clear rule catches "
+                 "that. Pin 47 has no reader on main: the U and I firmware issue adds one first (BeamWiring Sense)",
+             EmitterFeed="LibraryA's cable at the library head plate hole (control box lead, 2026-12-05)"),
+)
+for _k, _b in BeamPlaces.items():
+    _b["RxXY"] = _Polar(_b["Column"], *_b["Rx"])
+    _b["TxXY"] = _Polar(_b["Column"], *_b["Tx"])
+# The optional fifth beam on D (pin 59) is not placed: the field rail has no room for its block (PR #377).
+
+# ----------------------------------------------------------------------------------- home frame (#396, #393)
+# The storage lead's answer to #393 (2026-12-05), revision E. The native frame stays the pad frame of AxisMap
+# (u = pad A top - LibPadMin, i = pad C top - CPadMin), so the soft endstops 0 .. Travel stay true; they stay on for U
+# and I. Beam A, beam B and CB1 find a stack's top, never a pad, so a home alone cannot set that frame:
+#   beam A trips at u = Travel U - nA * BarePitch - TripBelowPick A
+#   beam B trips at u = nB * BarePitch + TripBelowPick B
+#   CB1 trips at i = Travel I - (nC - 1) * CartPitch - TripBelowPick C
+# The first term of each is the pose with the stack's top item at the pick height. A beam trips while its stack rises
+# into it from below, before that pose, by TripBelowPick: the height of the top item's highest material on the beam's
+# rays at the pick pose less the beam's centre (BeamZ), +- BeamHalfBand (one convention for every beam, storage lead
+# 2026-12-05). The storage lead's first wording in #393 put each trip at the pick pose; corrected here.
+# HOMING (the firmware is #393; the count-setting M-code's number is the firmware lead's):
+#   - G28 U homes on beam A, G28 A on CB1. A bare G28 does not home the towers. Homing order when named: Z, lid, Y, B,
+#     gripper, X, U, A, then C (owner, 2026-12-05, #393).
+#   - Right after G28 U (G28 A) the host sends nA (nC), and an RMR M-code, never G92, sets the native position from it
+#     (HomeU, HomeI), so the soft endstops stay true. It refuses unless that axis homed since the last reset or
+#     motor-power loss and has not moved since; it refuses nA outside 0 .. HomeMax U (0: EmptyTripU below) and nC
+#     outside 1 .. HomeMax I, the only counts a home can give (a full column cannot trip its beam, so a full count right
+#     after a home is a miscount). It moves nothing; a refusal prints one line and still answers ok (claude.md gotcha
+#     25). The host's own counts still go to LibMax and CartMax afterwards.
+#   - A home needs a free slot, nA <= LibMax - 1 (G28 U) or nC <= CartMax - 1 (G28 A), and starts from the beam seen
+#     clear: a full column's top stands at the pick height at the bottom of its travel (S0, CPick) and above it
+#     everywhere else, so its beam never sees the top come up from below. Capacity stays 44 and 42: the frame is the
+#     pad frame, so adding or removing an item changes only the host's count, never u or i (OperatingRules has the
+#     procedures).
+#   - Seen clear (storage lead, 2026-12-05): inside a library stack only the mask frames (0 .. 3.534 over each mask's
+#     bottom) are on the rays, so the beam reads clear in the 1.6 gap of every pitch. A miscounted stack lowered until
+#     the beam first reads clear can stop in such a gap and home on a lower frame, off by whole pitches, with masks
+#     above the pick face at the home pose. So the beam counts as seen clear only once it has read clear over a
+#     continuous lowering of at least ClearRun (the largest clear gap inside a stacked column, plus the beam's 0.5 and
+#     ClearRunMargin; COMPUTED by tools/build_belt_elevator.py ClearRuns, which fails on a drift over 0.001 or a
+#     ClearRun not under a pitch, so a top is always found).
+#   - The host keeps nA, nB, nC and nD across resets: the worm stages are self-locking (#282), so a reset moves no
+#     stack. After a hand load the operator enters the counts.
+#   - Check: after the count, a bounded move toward beam B must trip at u = BeamBTripU(nB) within BeamBCheckTol, or the
+#     cycle stops for a recount; only with nA + nB <= BeamBCheckMaxSum (42). At the home pose HomeU(nA) - BeamBTripU(nB)
+#     = (LibMax - nA - nB) * BarePitch - TripA - TripB: -5.0 with 44 masks (B already blocked: the two tops sum to
+#     2 * S0, so with a full library one beam is always blocked) and +0.13 with 43, inside the bands. Never move +U past
+#     A's trip to clear B: A's top would rise over S0, out of its payload zone, and nothing here checks that. With 43
+#     or 44 masks the operator lifts masks off the tops by hand until the sum is 42, runs the check, puts them back and
+#     enters the counts (storage lead, 2026-12-05). The tolerance carries A's
+#     band (A's trip set u), B's band and 0.5, under a fifth of BarePitch, so a count off by one mask fails. It catches
+#     a wrong sum nA + nB, not a wrong split (a mask counted in the wrong column), so the beams and the seek bound
+#     (OperatingRules, revision D) stay the primary limit.
+# Empty columns: an empty C never trips CB1 (its pad top is at most CPadMax, under the beam's lower edge by
+# CEmptyClear), so G28 A needs nC >= 1. An empty A trips beam A on its own pad (BeamPlaces: the pad is read as the
+# stack's top): the top of A's pad parts is the pad ring's top face, at the pad datum itself
+# (tools/build_belt_elevator.py LibCarriage: the ring r 47..58 from pad - PadRingT to pad, on the disc; both library
+# chords, 51.94 and 49.76 from the axis, cross it), so LibPadTopOverDatum is 0. EmptyTripU is the u at which that face
+# reaches beam A's centre.
+BeamHalfBand = BeamHolder["Slit"][0] / 2.0                                    # 0.25: the trip lies anywhere in the slit
+LibPadTopOverDatum = 0.0                  # CAD: tools/build_belt_elevator.py LibCarriage, pad ring top = pad
+CartPadTopOverDatum = 0.0                 # CAD: tools/build_belt_elevator.py, C's pad cylinder pad - PadT .. pad
+TripBelowPick = dict(
+    # A and B: COMPUTED by tools/build_belt_elevator.py (LibTripHeights): the highest mask, ball, magnet or tag material
+    # on the beam's three rays at the ear-to-front seating (label ear at 270, the owner's loading rule of 2026-12-04,
+    # #240), at the pick pose, less BeamZ Library. It fails on a drift over 0.001 and reports the 30 and 150 seatings.
+    # Bench-calibrated per beam (#396 Testing); 0 < trip < BarePitch.
+    A=2.500,                                        # COMPUTED: frame top 3.534 at all three seatings
+    B=2.500,                                        # COMPUTED: frame top 3.534 at all three seatings
+    C=Faces["CPick"] - BeamZ["Cart"],                                                   # 3.900 (BeamPlaces CB1)
+)
+EmptyTripU = BeamZ["Library"] - LibPadTopOverDatum - Travel["LibPadMin"]                 # 221.777
+CEmptyClear = BeamZ["Cart"] - BeamHalfBand - (Travel["CPadMax"] + CartPadTopOverDatum)    # 0.612
+BeamBCheckTol = 2.0 * BeamHalfBand + 0.5                                      # 1.0: A's band, B's band and 0.5
+BeamBCheckMaxSum = Counts["LibMax"] - 2                                       # 42: nA + nB at most for the B check
+ClearRunMargin = 0.5
+ClearRun = dict(                          # COMPUTED by tools/build_belt_elevator.py ClearRuns: largest clear gap
+    Library=2.600,                    # inside a stacked column + the beam's 0.5 + ClearRunMargin: library gap 1.600
+    Cart=1.000,                       # C gap 0.000: stacked cartridges are continuous on the rays
+)
+
+
+HomeMax = dict(U=Counts["LibMax"] - 1, I=Counts["CartMax"] - 1)           # 43 and 41: the most a column holds at a home
+
+
+def HomeU(nA):
+    """Native u the count-setting M-code sets after G28 U with nA masks in column A (0 .. HomeMax U)."""
+    if not 0 <= nA <= HomeMax["U"]:
+        raise ValueError("nA outside 0 .. HomeMax U")
+    return EmptyTripU if nA == 0 else Travel["U"] - nA * Item["BarePitch"] - TripBelowPick["A"]
+
+
+def HomeI(nC):
+    """Native i the count-setting M-code sets after G28 A with nC cartridges in column C (1 .. HomeMax I)."""
+    if not 1 <= nC <= HomeMax["I"]:
+        raise ValueError("nC outside 1 .. HomeMax I")
+    return Travel["I"] - (nC - 1) * Item["CartPitch"] - TripBelowPick["C"]
+
+
+def BeamBTripU(nB):
+    """Native u at which beam B should trip with nB masks in column B (the recount check). With B empty its own pad
+    ring trips it: B's pad top is LibK - (u + LibPadMin) = LibPadMax - u, so u = LibPadMax - BeamZ - pad top (4.100)."""
+    if nB == 0:
+        return Travel["LibPadMax"] - (BeamZ["Library"] - LibPadTopOverDatum)
+    return nB * Item["BarePitch"] + TripBelowPick["B"]
+
+
+AxisMap["U"]["Home"] = ("G28 U on beam A (U_MAX) with nA <= 43, then the count-setting M-code with nA sets u = HomeU(nA); "
+                        "never G92. Soft endstops on, 0 .. Travel U. Not in a bare G28 (#393, #396)")
+AxisMap["I"]["Home"] = ("G28 A on CB1 (I_MAX) with 1 <= nC <= 41, then the count-setting M-code with nC sets "
+                        "i = HomeI(nC); never G92. Soft endstops on, 0 .. Travel I. Not in a bare G28 (#393, #396)")
+HomingOrder = ("Z", "lid", "Y", "B", "gripper", "X", "U", "A", "C")   # owner, 2026-12-05 (#393); U, A and C only when named
+
+
+def BeamEnd(key, end):
+    """(slit face point, unit vector along the beam toward the other end) of one end ('Rx' or 'Tx') of a beam."""
+    b = BeamPlaces[key]
+    p, q = b[end + "XY"], b[("Tx" if end == "Rx" else "Rx") + "XY"]
+    n = math.dist(p, q)
+    return p, ((q[0] - p[0]) / n, (q[1] - p[1]) / n)
+
+
+def BeamHolderBar(key, end, grow=0.0):
+    """The holder of one beam end as a ("bar", a, b, w, z0, z1) primitive: from its slit face back L along the beam."""
+    (x, y), (ux, uy) = BeamEnd(key, end)
+    h, z = BeamHolder, BeamPlaces[key]["Z"]
+    a = (x + ux * grow, y + uy * grow)
+    b = (x - ux * (h["L"] + grow), y - uy * (h["L"] + grow))
+    return ("bar", a, b, h["W"] + 2 * grow, z - h["Down"] - grow, z + h["Up"] + grow)
+
+
+# Mounts and leads of the beam ends (INTERFACE, #387; the part generator builds the mounts from these). Library ends:
+# a printed arm under the holder (z ArmZ) to the library head plate's edge, a web up its edge and a tab screwed onto
+# its top (TabZ, under the head's inner volume at 338.87 grown). C's emitters: a printed standoff on the head plate's
+# wide part. C's receivers: a printed saddle bonded on C's tube below its rim and an arm out under the holder.
+# Leads: each element's own leads run along its mount to the library head plate hole (library ends and C's emitters,
+# which splice there to the beam cables) or, for C's receivers, over the cartridge idler head (B1) or round C's tube
+# outside its keep-in (B2) to the top of C's riser, where they splice to B1's and B2's cables.
+_LibArmZ = (BeamZ["Library"] - BeamHolder["Down"] - 3.0, BeamZ["Library"] - BeamHolder["Down"])     # 333.2..336.2
+_TabZ = (Faces["LibCeiling"] - 0.15, Faces["LibCeiling"] - 0.15 + 1.5)                             # 336.85..338.35
+_CArmZ = (BeamZ["Cart"] - BeamHolder["Down"] - 4.0, BeamZ["Cart"] - BeamHolder["Down"])            # 338.4..342.4
+_FlangeZ1 = _TabZ[0] + 2.5                                                                        # 339.35
+_SaddleZ = (Faces["LibCeiling"] + 0.5, _CArmZ[1])   # 337.5..342.4: over the StorageTie's keep-in (to 337), under C's rim
+BeamMounts = dict(
+    LibraryA=dict(
+        Rx=[("arm", (9.88, 167.43), (45.6, 174.0), 6.0, _LibArmZ),
+            ("box", 45.6, 48.1, 170.5, 177.5, _LibArmZ[0], _TabZ[1]),
+            ("tab", 48.1, 56.1, 170.0, 178.0, _TabZ[0], _TabZ[1])],
+        Tx=[("arm", (146.92, 141.54), (140.5, 150.8), 6.0, _LibArmZ),
+            ("box", 138.0, 140.5, 149.5, 152.0, _LibArmZ[0], _TabZ[1]),
+            ("tab", 131.0, 138.0, 150.0, 157.0, _TabZ[0], _TabZ[1])]),
+    LibraryB=dict(
+        Rx=[("arm", (13.46, 211.56), (45.6, 206.0), 6.0, _LibArmZ),
+            ("box", 45.6, 48.1, 202.5, 209.5, _LibArmZ[0], _TabZ[1]),
+            ("tab", 48.1, 56.1, 202.0, 210.0, _TabZ[0], _TabZ[1])],
+        Tx=[("arm", (145.51, 258.69), (109.0, 212.5), 8.0, _LibArmZ),
+            ("box", 105.5, 112.5, 209.1, 212.5, _LibArmZ[0], _TabZ[1]),
+            ("tab", 105.0, 113.0, 201.0, 209.1, _TabZ[0], _TabZ[1])]),
+    CB1=dict(
+        Rx=[("saddle", 294.8, 10.0, _SaddleZ),
+            # 1.8 thick: its underside stays 1.1 over D's tube rim (339.5), which it passes 3.2 off in plan
+            ("arm", (220.69, 160.11), (227.07, 146.43), 8.0, (_CArmZ[1] - 1.8, _CArmZ[1]))],
+        # a column under the holder on a 2.5 flange; 2 x M3 button heads (1.65 tall, ISO 7380) in the flange at
+        # (116.5, 201.5) and (123.0, 201.5), their tops 1.4 under the holder; the holder goes on after them
+        Tx=[("box", 114.0, 125.5, 199.0, 209.0, _TabZ[0], _FlangeZ1),
+            ("box", 118.0, 125.0, 205.0, 209.0, _TabZ[0], _CArmZ[1])]),
+    CB2=dict(
+        Rx=[("saddle", 58.8, 10.0, _SaddleZ),
+            ("arm", (226.6, 264.2), (241.97, 289.48), 6.0, _CArmZ)],
+        # as CB1's: 2 x M3 button heads in the flange at (105.5, 186.0) and (115.5, 186.0)
+        Tx=[("box", 103.0, 118.0, 182.0, 193.0, _TabZ[0], _FlangeZ1),
+            ("box", 107.0, 114.0, 185.0, 192.0, _TabZ[0], _CArmZ[1])]),
+)
+BeamSaddle = dict(R=(58.0, 60.5), Bond="epoxy on the tube's outer wall, below its rim (ASSUMED)")
+# Lead polylines (x, y, z), element to splice. The library head plate hole is LA HeadHole (63.5..80.5, 185.1..196.9);
+# the leads splice there to the beam cables (SI.CablePaths BeamLib starts there). C's riser top is the BeamCD point
+# (251.0, 182.5, 343.75).
+_PlateZ = _TabZ[0] + 0.7       # a lead lying on the head plate, 1.4 tall
+_Hole = (72.0, 191.0, _PlateZ)
+_Riser = (251.0, 182.5, 343.75)
+BeamLeads = dict(
+    LibraryA=dict(Rx=[(4.97, 168.36, 336.6), (45.6, 174.0, 335.5), (52.0, 174.0, _PlateZ), (63.5, 186.0, _PlateZ),
+                      _Hole],
+                  Tx=[(151.83, 140.61, 336.6), (140.5, 150.8, 335.5), (134.0, 154.0, _PlateZ), (110.0, 164.0, _PlateZ),
+                      (97.0, 172.0, _PlateZ), (80.5, 186.0, _PlateZ), _Hole]),
+    LibraryB=dict(Rx=[(8.75, 209.88, 336.6), (45.6, 206.0, 335.5), (52.0, 206.0, _PlateZ), (63.5, 196.0, _PlateZ),
+                      _Hole],
+                  Tx=[(150.22, 260.37, 336.6), (109.0, 212.5, 335.5), (109.0, 205.0, _PlateZ), (85.0, 200.0, _PlateZ),
+                      _Hole]),
+    CB1=dict(Rx=[(231.34, 143.83, 345.9), (236.0, 146.0, 345.9), (246.0, 149.5, 345.9), (248.0, 149.5, 345.4),
+                 (251.0, 150.0, 342.0), (251.0, 177.0, 342.0), _Riser],
+             Tx=[(117.72, 212.78, 343.0), (121.5, 207.0, _PlateZ), (100.0, 200.0, _PlateZ), _Hole]),
+    CB2=dict(Rx=[(245.93, 292.52, 343.0), (226.6, 264.2, 342.6), (239.3, 256.1, 342.6), (249.2, 243.4, 342.6),
+                 (255.3, 228.9, 342.6), (255.6, 213.7, 342.6), (254.2, 197.5, 342.6), _Riser],
+             Tx=[(106.93, 185.86, 343.0), (110.5, 188.5, _PlateZ), (85.0, 190.0, _PlateZ), _Hole]),
+)
+# The supports each lead lies on (generator part names). The generator checks that every stretch of a lead farther
+# than BeamLeadReach from all of them is at most RouteTieMax long; the ties themselves (2.5 mm nylon, two per lead,
+# ASSUMED) are not placed.
+BeamLeadReach = 3.0
+BeamLeadTies = dict(
+    LibraryA=dict(Rx=["BeamArmLibraryARx", "LibHeadPlate"], Tx=["BeamArmLibraryATx", "LibHeadPlate"]),
+    LibraryB=dict(Rx=["BeamArmLibraryBRx", "LibHeadPlate"], Tx=["BeamArmLibraryBTx", "LibHeadPlate"]),
+    CB1=dict(Rx=["BeamArmCB1Rx", "IdlerHeadCD"], Tx=["BeamStandCB1Tx", "LibHeadPlate"]),
+    CB2=dict(Rx=["BeamArmCB2Rx", "TubeC"], Tx=["BeamStandCB2Tx", "LibHeadPlate"]),
+)
+# Which tower each beam end stands on (its owner in the keep-ins): C's emitters stand on the library head plate
+BeamEndsOn = dict(LibraryTower=[("LibraryA", "Rx"), ("LibraryA", "Tx"), ("LibraryB", "Rx"), ("LibraryB", "Tx"),
+                                ("CB1", "Tx"), ("CB2", "Tx")],
+                  CartridgeTower=[("CB1", "Rx"), ("CB2", "Rx")])
+BeamLeadW, BeamLeadH = 3.0, 1.4      # a lead's width and height: 3 x 26 AWG side by side (ASSUMED)
+
+
+def BeamSaddleBar(deg, half, z, grow=0.0):
+    """A saddle on C's tube as a ("bar", ...) primitive that covers its arc: radially from R0 - grow to R1 + grow."""
+    r0, r1 = BeamSaddle["R"][0] - grow, BeamSaddle["R"][1] + grow
+    w = 2 * BeamSaddle["R"][1] * math.sin(math.radians(half)) + 2 * grow
+    return ("bar", _Polar("C", deg, r0), _Polar("C", deg, r1), w, z[0] - grow, z[1] + grow)
+
+
+def BeamMountPrims(key, end, grow=0.0, growUp=None):
+    """The mount of one beam end as keep-in primitives, grown by grow (growUp upward, default grow)."""
+    up = grow if growUp is None else growUp
+    out = []
+    for m in BeamMounts[key][end]:
+        if m[0] == "arm":
+            out.append(("bar", m[1], m[2], m[3] + 2 * grow, m[4][0] - grow, m[4][1] + up))
+        elif m[0] in ("box", "tab"):
+            out.append(("box", m[1] - grow, m[2] + grow, m[3] - grow, m[4] + grow, m[5] - grow, m[6] + up))
+        elif m[0] == "saddle":
+            s = BeamSaddleBar(m[1], m[2], m[3], grow)
+            out.append(s[:5] + (m[3][1] + up,))
+    return out
+
+
+def BeamKeepAdds(ends):
+    """Keep-in primitives for the beam ends in ends, (key, "Rx" or "Tx") pairs: every holder, mount and lead channel,
+    holders and mounts grown 0.5 in plan and downward and 0.1 upward (C's holders stand 0.2 under the head's grown
+    legs), lead channels BeamLeadW + 1 wide and BeamLeadH + 0.4 tall (on the head plate they start at its top). A lead
+    channel stops where the lead enters an existing cable route (C's riser, the D beam route over the cartridge idler
+    head) or the library spine's hole."""
+    out = []
+    for k, end in ends:
+        out.append(BeamHolderBar(k, end, 0.5)[:5] + (BeamPlaces[k]["Z"] + BeamHolder["Up"] + 0.1,))
+        out += BeamMountPrims(k, end, 0.5, 0.1)
+        pts = BeamLeads[k][end]
+        for a, b in zip(pts[:-1], pts[1:]):
+            if b == pts[-1] and k.startswith("CB") and end == "Rx":
+                break                      # the last stretch is inside C's riser route
+            if k == "CB1" and end == "Rx" and a[0] >= 248.0:
+                break                      # from x 248 it is in the D beam route over the idler head
+            h = BeamLeadH / 2 + 0.2
+            z0, z1 = min(a[2], b[2]) - h, max(a[2], b[2]) + h
+            if z0 < _TabZ[0] < z1 and max(a[2], b[2]) < _TabZ[1]:
+                z0 = _TabZ[0]              # a lead on the head plate's top lies on it
+            out.append(("bar", (a[0], a[1]), (b[0], b[1]), BeamLeadW + 1.0, z0, z1))
+    return out
 
 # ---------------------------------------------------------------------------------------- cable entries
 # tools/draw_wiring.py CableEntries, GrommetAt() and PanelWindow() (main d1bb4aa), as the control box interface
@@ -439,6 +782,51 @@ OperatingRules = [
     "After any elevator stall or crash, inspect the worm wheel's teeth (both towers' KHK PG1-50R1), and replace the "
     "wheel if a tooth shows a step or flank wear (owner decision 2026-11-28, Accept, inspect after stall; #282). With "
     "the 30T drives of revision C (#300) the S2 stall is under the wheel's life rating itself, and the rule stays.",
+    "Revision D (#387): every beam reads triggered when its beam is broken (BeamWiring Sense). Before the first U or I "
+    "move after any wiring work, read each beam's pin (M119 for pin 15; pins 57, 58 and 47 have no reader on main, so "
+    "the U and I firmware issue's reader comes first): clear, then triggered with a card in the beam. Then unplug "
+    "LibraryA's cable at P-UL: CB1 "
+    "and CB2 must read triggered (their emitters hang on it) and LibraryA reads clear (its own receiver is "
+    "unplugged). A beam that reads clear while blocked has a cut receiver lead or cable, as an open NO switch would: "
+    "repair it before the axis moves.",
+    "Revision D (#387): every home on a beam (G28 U, and I once its firmware homes on B1) and every C stack reference "
+    "starts from the beam seen clear: lower the stack (or drive U away) until the beam reads clear, within one pitch; "
+    "if it never clears, stop (a dark emitter or LibraryA's cable unplugged). CB1 and CB2 must agree at every check of "
+    "C's stack; if they disagree, stop the cycle. The beams are unmodulated infrared: run them inside the enclosure, "
+    "out of direct sunlight.",
+    "Revision D (#387, storage lead): LibraryA and LibraryB are single beams, and a cut receiver lead reads clear. Every "
+    "stack seek on a library beam stops at the last trip position plus one pitch plus 1 mm; a seek that reaches that "
+    "bound without a trip stops the cycle. G28 U runs only with the head parked outside both library columns' plan. The "
+    "U firmware issue limits U's homing distance to one column's stroke, not Marlin's 1.5 x travel.",
+    "Revision E (#396, storage lead's answer to #393): the native frame is the pad frame (AxisMap), and the soft "
+    "endstops stay on for U (0 .. Travel U) and I (0 .. Travel I). The beams find stack tops only: after G28 U the "
+    "host sends nA, after G28 A it sends nC, and the RMR count-setting M-code (never G92) sets u = HomeU(nA) or "
+    "i = HomeI(nC). The M-code refuses unless that axis homed since the last reset or motor-power loss and has not "
+    "moved since, and refuses nA outside 0 .. 43 or nC outside 1 .. 41 (HomeMax: a home needs a free slot); nA = 0 "
+    "sets u = EmptyTripU (A's empty pad trips beam A). The host's own counts still go to 44 and 42 afterwards.",
+    "Revision E (#396): rule 13's 'seen clear' means clear over a continuous lowering of at least ClearRun (library "
+    "and C); a shorter clear reading is a gap between items, and the lowering goes on. Every home and stack reference "
+    "starts that way.",
+    "Revision E (#396): the host keeps nA, nB, nC and nD across resets; the worm stages are self-locking, so a reset "
+    "moves no stack. After a hand load the operator enters the counts. Before trusting a count, the host makes a "
+    "bounded move toward beam B, which must trip at u = BeamBTripU(nB) within BeamBCheckTol (1.0); otherwise the "
+    "cycle stops for a recount. Run it only with nA + nB <= 42, and never move +U past A's trip to clear B: with 43 "
+    "or 44 masks, lift masks off the tops by hand until the sum is 42, run the check, put them back and enter the "
+    "counts. It catches a wrong sum nA + nB, not a wrong split, so the beams and the seek bound above stay the primary "
+    "limit.",
+    "Revision E (#396), a fresh C load: with at least one cartridge in C, G28 A and send nC; then lower C to its load "
+    "position in the known frame, load by hand up to CartMax, and enter the new count. No home is needed while the "
+    "board stays up.",
+    "Revision E (#396), a full A or a full C after a reset or a motor-power loss: lift the top item off by hand, "
+    "wherever it stands; lower the column in short steps until its beam reads clear over ClearRun, within the last "
+    "known u (or i) / pitch + 1 pitches, or the whole travel when the host has no last position, and for the library "
+    "stop at once if beam B reads blocked during the lowering (B's pad ring on an empty B); home with the count one "
+    "less and send that count; lower the column one pitch, put the item back on top and enter the count plus one. A "
+    "full B (A empty) is the same: take one mask off B, then home; its beam B check follows the rule above.",
+    "Revision E (#396): load every mask with its label ear to the front (the owner's rule of 2026-12-04, #240): "
+    "TripBelowPick A and B are computed at that seating (build_belt_elevator.py report, trip offsets).",
+    "Revision E (#396, owner 2026-12-05 in #393): a bare G28 does not home the towers; G28 U and G28 A only. The "
+    "homing order when named is Z, lid, Y, B, gripper, X, U, A, then C (HomingOrder).",
 ]
 # The cartridge body's bore against the pad: the bore must be at least the pad's r 40 plus 0.5. The owner's fix
 # (2026-11-28) is a bore of r 41 (SleeveID 82), issue #281, after this interface merges; the pad stays at r 40.
@@ -738,12 +1126,16 @@ CablePaths = dict(
            Points=[(218.0, 225.2, 73.0), (242.0, 225.2, 73.0), (242.0, 225.2, 9.0), (242.0, 234.0, 9.0),
                    (254.0, 234.0, 9.0), (254.0, 391.0, 9.0), (254.0, 391.0, 184.3), (_WallX, 391.0, 184.3)],
            Conduit=[]),
-    BeamLib=dict(Entry="UL", Anchor="the library beams (A and B, not placed yet) at the head plate's hole",
+    BeamLib=dict(Entry="UL",
+                 Anchor="the splice at the library head plate's hole, where the library beams' leads join their "
+                        "cables (BeamLeads, #387)",
                  Points=[(72.0, 191.0, 336.85), (72.0, 191.0, 18.0), (91.0, 189.0, 15.0), (130.0, 189.0, 15.0),
                          (135.0, 189.0, 9.0), (187.0, 189.0, 9.0), (187.0, 209.0, 9.0), (251.0, 209.0, 9.0),
                          (251.0, 182.5, 9.0), (251.0, 182.5, 184.3), (_WallX, 185.2, 184.3)],
                  Conduit=[(0, 2)]),      # points 0..2: inside the spine and its foot; C's riser cable at x 251
-    BeamCD=dict(Entry="UL", Anchor="D's beam (not placed yet) beside D's rim; C's beams join it in C's riser",
+    BeamCD=dict(Entry="UL",
+                Anchor="D's optional beam (not placed) beside D's rim; C's beam cables start at the riser top, where "
+                       "C's receivers' leads splice to them (BeamLeads, #387)",
                 Points=[(251.25, 121.0, 343.75), (251.25, 182.5, 343.75), (251.0, 182.5, 343.75),
                         (251.0, 182.5, 184.3), (_WallX, 185.2, 184.3)], Conduit=[]),
 )
@@ -890,6 +1282,16 @@ KeepIns = [
              ("box", CartDrive["X"][0], CartDrive["X"][1], CartDrive["Y"][0], CartDrive["Y"][1], 0.0, CartDrive["Z1"]),
          ],
          Cuts=["MotorCableRoute", "SensorCableRoute", "LibraryTower"]),
+    # #387: the beams' holders, mounts and leads (BeamPlaces, BeamMounts, BeamLeads), owned with their tower
+    dict(Name="LibraryBeams", Group="LibraryTower", Owner="storage lead; #387 builder",
+         Status="#387: the beam ends on the library tower: both ends of LibraryA and LibraryB (arms on the library head "
+                "plate) and the emitters of CB1 and CB2 (standoffs on its wide part)",
+         Adds=BeamKeepAdds(BeamEndsOn["LibraryTower"]),
+         Cuts=["MotorCableRoute", "SensorCableRoute"]),
+    dict(Name="CartridgeBeams", Group="CartridgeTower", Owner="storage lead; #387 builder",
+         Status="#387: the beam ends on the cartridge tower: the receivers of CB1 and CB2, on saddles bonded on C's tube",
+         Adds=BeamKeepAdds(BeamEndsOn["CartridgeTower"]),
+         Cuts=["MotorCableRoute", "SensorCableRoute"]),
     dict(Name="PrepTowers", Owner="storage lead; part builder of the mask stowage migration",
          Status="from build_mask_stowage.py (foot 110 square, seat OD 120, stand 20 on the top panel)",
          Adds=[("box", Axes[k][0] - 61.0, Axes[k][0] + 61.0, Axes[k][1] - 61.0, Axes[k][1] + 61.0,

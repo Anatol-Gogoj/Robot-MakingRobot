@@ -582,10 +582,10 @@ def Main():
     ]
     for txt, ok in checks:
         Line("  " + txt + "  ok") if ok else Fail("  " + txt)
-    Line("  steps: %.3f per mm (%dT GT2 on a 50:1 worm, %d steps per motor turn ASSUMED); one mask %.1f, one cartridge "
-         "%.1f steps; U and I capped at %.0f mm/s (a firmware item, #300)" % (
+    Line("  steps: %.3f per mm (%dT GT2 on a 50:1 worm, %d steps per motor turn, 1/4 step: owner 2026-12-05, #393); "
+         "one mask %.1f, one cartridge %.1f steps; U and I capped at %.0f mm/s, %.0f steps/s (firmware #393)" % (
              SI.StepsPerMm, SI.DriveTeeth, SI.StepsPerMotorRev, SI.AxisMap["U"]["OnePickSteps"],
-             SI.AxisMap["I"]["OnePickSteps"], SI.MaxTowerFeed))
+             SI.AxisMap["I"]["OnePickSteps"], SI.MaxTowerFeed, SI.MaxTowerStepRate))
     lt = SI.LayerTime
     Line("  layer time at %d masks (the v4 capacity study's simulation, U at %.0f mm/s): mean %.0f s, p95 %.0f s, worst %.0f s "
          "against the %.0f s window; %s layers over it (information)" % (lt["Masks"], lt["UFeed"], lt["MeanS"], lt["P95S"],
@@ -1102,8 +1102,9 @@ def Main():
          "#276) is ASSUMED; open owner measurement: between the lower members the box needs %.2f against the strip's "
          "%.2f, which may shift every strip y" % (
              SI.Frame["BoxY0"], SI.Frame["BoxDepth"] + 2 * SI.Frame["PanelT"], SI.Frame["StripD"]))
-    Warn("  beam positions on the columns and the beams' NPN parts: not designed (wiring rule: %s)" % (
-        SI.BeamWiring["Output"].split(":")[0]))
+    Warn("  beams (#387): %s %s placed (BeamPlaces); the elements' size out of their housings and the range behind "
+         "the 0.5 mm slits are bench steps (wiring rule: %s)" % (
+             SI.BeamPart["Vendor"], SI.BeamPart["PartNumber"], SI.BeamWiring["Output"].split(":")[0]))
     Line()
 
     # ---- today's belt model against the interface

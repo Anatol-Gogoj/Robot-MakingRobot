@@ -35,6 +35,7 @@ Order the lines with `Status` CHOSEN and a process that is not TBD:
 - Belt: about 1.5 m of GT2 6 mm open belt in all.
 - Made parts with a process: the laser-cut fin, base plate and carriage plates (15-12, 15-13, 15-18, 15-19, SendCutSend), the PETG prints (15-29, 15-30, 15-32 to 15-35), the machined cartridge carriages (15-44, 15-45), and the stock base posts and StorageTie (15-39, 15-40, 15-47). Check that 2 x 37 mm flat bar is stocked before ordering the tie, or cut it from 2 mm sheet.
 - Electrics: the U axis TB6600 (ADR-0022) and the 4.7 k beam pull-ups. The TB6600 is also a line in `docs/wiring/bom_frame.csv`, so order it once. The I axis reuses today's driver.
+- Beams (#387): six Adafruit 2167 IR break-beam pairs, 3 mm LEDs, $2.95 a pair (four beams and two spares; the holders are printed without a bench gate, owner 2026-12-05, and a spare is opened and checked against them at assembly), and about 15 ft of Belden 8771 (3 x 22 AWG, foil shield and drain, 5.06 mm OD, by the foot). The holders, arms, standoffs and saddles (15-50 to 15-58) are PETG prints. The P-UL terminal blocks (WAGO 2020-1201, ADR-0031) and the beams' 0.2 A PTC are on the control box's list, not this one.
 
 ## Decide first
 
@@ -45,18 +46,19 @@ Lines with `Status` ASSUMED or OPEN, or with process TBD:
 | #282 | ASSUMED: the GT2 30T drive pulleys (8 mm bore), the 5-to-6 mm couplers, the 8 mm collar, the library GT2 20T pulley and its 5 mm shaft, the 6 mm worm shafts, the roll pins, the cartridge idlers' M5 axles and thin nuts, the stock sizes of both spine tubes (15-37 and the library's 6061 tube), the library clamp plates, the cartridge belt wedges and spine end plug, the steel angles, the fasteners (sizes from Joints, lengths not designed), the tie mounts, ties, tube clips, PE lugs and PE leads, the edge trim for the cable holes, and the ground flats on the C and D tubes. OPEN: the fasteners the model does not count, and guards over the pulley nips and the worm mesh. |
 | #326 | Process TBD: 15-11, 15-14 to 15-17, 15-20 to 15-28, 15-31, 15-36, 15-38, 15-41 to 15-43, 15-46, 15-48, 15-49, and the three not-modelled parts above. |
 | ADR-0029 | The two GX16-5 motor pigtail connector pairs: the owner confirms GX16-5 before ordering. |
-| #387 | OPEN: the four beam sensors (NPN open collector, 24 V) and their cables (each beam's position on its column is not designed). |
-| No issue yet | OPEN: the pluggable terminal blocks at P-UL (control box scope). ASSUMED: the two shielded motor cables. |
+| #387 bench | ASSUMED: two Adafruit 2168 pairs (5 mm LEDs) as a range fallback, needed only if the 3 mm pair is too weak behind its 0.5 mm slits; the slit tape, the saddles' epoxy and the lead splices. |
+| No issue yet | ASSUMED: the two shielded motor cables. |
 | Control box lead | OPEN, not ordered: D's optional fifth beam. Per PR #377 (open, not merged yet) its 3-pole block (10.5 mm) no longer fits the field rail, which has 4.3 mm left. A required D beam goes back to the control box lead as its own issue. |
 
 ## Not in this BoM
 
 - The cartridge tubes, the library cages and spiders, the masks and cartridges: the model uses them as references only. The flats the towers need on the C and D tubes are a line.
-- The control box and its pigtails' box side, apart from the U driver, the beam pull-ups and the P-UL terminal blocks, which the storage beams need.
-- The firmware for the U axis and the new I steps per mm (1333.3 at 1/8 step) and the 20 mm/s feed cap: separate work.
+- The control box and its pigtails' box side, apart from the U driver, the beam pull-ups and the P-UL terminal blocks (CHOSEN, WAGO 2020-1201, ordered on the control box's list), which the storage beams need. The beams' 0.2 A PTC on the Mega's 5V pin is the control box lead's.
+- The firmware for the U axis and the new I steps per mm (666.7 at 1/4 step, #396) and the 20 mm/s feed cap: separate work (#393).
 
 ## Safety notes
 
 - The guards over the pulley nips and the worm mesh are OPEN. Fit guards before the towers run with people near them.
 - The worm holds both stacks with the motor unpowered. Inspect the nylon wheel after any stall or crash. The spare wheel is for that.
-- The beam sensors must be NPN open collector. A PNP or push-pull output would put 24 V on a 5 V Mega pin (`BeamWiring`).
+- The beam sensors must be NPN open collector (`BeamWiring`); the Adafruit 2167 receiver is. The beams run on 5 V, so no 24 V conductor shares a cable with a Mega input.
+- Every beam reads triggered when broken, so a dark emitter stops its axis. A cut receiver cable reads clear, as an open switch does: check every beam before the first move after wiring work (`OperatingRules`).

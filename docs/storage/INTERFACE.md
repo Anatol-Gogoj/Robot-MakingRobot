@@ -1,4 +1,4 @@
-# Storage towers interface (v20261128-C)
+# Storage towers interface (v20261205-E)
 
 This file states the interface between the storage towers, the prep towers, the control box and the gantry head
 (issue #275). The numbers live in [`tools/stowage_interface.py`](../../tools/stowage_interface.py), which imports
@@ -76,6 +76,142 @@ and flexible routes at x <= 256.5 in the slide band, and floor routes with tops 
 History: #277 (2026-12-02, approved by the storage lead): LL leaves `CableEntries`, UR's text and u (120) and ULM's
 text change, the motor connector is GX16-5, and `tools/draw_wiring.py` checks UL, ULM and the connector against
 this module. No geometry changed; the revision stays C.
+
+## Revision D (#387)
+
+It places the four storage beams and chooses their part. The owner rejected a $414 laser retroreflective sensor
+(2026-12-05) and chose Adafruit's IR break-beam pair. The control box lead moved the beams to 5 V for it. No value of
+revision C moves; revision D adds the beams, their keep-ins and three operating rules. The storage lead approved
+it on 2026-12-05 (geometry, keep-ins and B2), with the reader, seek-bound and real-solid changes below.
+
+| Value | Revision C | Revision D |
+|---|---|---|
+| `BeamPart` | none | Adafruit 2167, IR break-beam pair with 3 mm LEDs, $2.95 a pair: 3.3 to 5.5 V, 20 mA emitter at 5 V, open-collector receiver (100 mA sink, no pull-up), under 2 ms, about 250 mm bare. Fallback: Adafruit 2168 (5 mm LEDs, about 500 mm) |
+| `BeamWiring` | 24 V from FB1 F1-1 | 5 V from the Mega's 5V pin through a 0.2 A PTC, live through the motor-bus E-stop (control box lead, 2026-12-05). Three poles per beam at P-UL. Sense: beam broken = triggered, for every beam |
+| `BeamHolder` | none | a printed holder (black PETG) that takes the element out of its Adafruit housing, with a 0.5 mm horizontal slit of black tape in front: L 10 along the beam, W 7, 1.7 over and 3.7 under the beam (ASSUMED; the owner chose on 2026-12-05 to print without a bench gate, and one pair is opened and checked at assembly) |
+| `BeamZ` | none | library 339.9, C 346.1 (below) |
+| `BeamPlaces` | "not designed" | each beam a chord across its own column, both ends on the column's near side, found by a free-space search against the head's swept volumes, the stack zones, every other keep-in and every part at all states (table below) |
+| `BeamMounts` | none | library ends: a printed arm under the holder, a web up the library head plate's edge and a tab screwed onto its top; C's emitters: printed standoffs on the head plate's wide part; C's receivers: printed saddles bonded on C's tube below its rim (z 337.5 to 342.4) with an arm out under the holder |
+| `BeamLeads` | none | each element's own 230 mm lead runs on its mount to a splice: the library ends and C's emitters at the library head plate's hole (BeamLib's start), C's receivers at the top of C's riser (BeamCD's third point); C2's receiver lead runs round C's tube outside its keep-in, B1's over the cartridge idler head |
+| `LibraryBeams`, `CartridgeBeams` | none | keep-ins round every holder, mount and lead channel (0.5 in plan and down, 0.1 up), owned by the tower each end stands on: C's emitters stand on the library head plate, so they are `LibraryBeams` |
+| `OperatingRules` | 11 | 14: a first-power beam check (each pin clear, then triggered by a card; then LibraryA's cable unplugged: CB1 and CB2 read triggered, LibraryA clear); every home or stack reference starts from a beam seen clear, with CB1 and CB2 agreeing; and a bound on every library stack seek (last trip plus one pitch plus 1 mm), `G28 U` only with the head outside both library columns, U's homing distance one column's stroke (storage lead) |
+
+| Beam | Pin | Receiver (deg, r) | Emitter (deg, r) | Beam z | Chord D from axis | What it detects |
+|---|---|---|---|---|---|---|
+| LibraryA | 57 (U_MAX) | 130, 82 | 27.5, 84 | 339.9 | 51.94, inside the frame wall (r 50.7 to 56) | A's top mask at the pick height: its frame band (338.866 to 342.4) holds the 0.5 beam with 0.78 to spare; one pitch lower the frame top (337.27) is 2.38 under it and the balls and bosses (338.866) 0.78 |
+| LibraryB | 58 (U_MIN) | 235, 86 | 340, 78 | 339.9 | 49.76, crossing the frame twice | as LibraryA for B |
+| CB1 | 15 (I_MAX) | 292.5, 70 | 185, 70 | 346.1 | 41.39, inside the cartridge body (r 50.2 less 1.5 of play) | C's stack top: blocked while the top cartridge is at the pick face (3.65 to spare), clear after a pick (the next top, 345.238, is 0.61 under the beam), so it proves each pick; the stack is raised in short steps until it blocks, then about 3.9 more (+-0.25, the beam's height) to the pick face |
+| CB2 | 47 | 60, 84 | 195, 84 | 346.1 | 32.15 | a second stack-top beam at CB1's height on its own chord (no firmware endstop); the host reads CB1 and CB2 after every short raise and stops on any disagreement |
+
+The beams stop nothing by themselves outside a home: Marlin's endstops act only while homing
+(`ENDSTOPS_ALWAYS_ON_DEFAULT` is off, `claude.md` gotcha 1), so the pick program reads them between short moves. On
+main only pin 15 has a reader (`M119`); pins 57, 58 and 47 have none (`PINS_DEBUGGING` is off, so `M43` is not
+compiled), and the U and I firmware issue must add one before any U move or beam-checked C pick.
+`G28 U` homes on LibraryA (+U raises A). For a home of I on CB1, the U and I firmware issue must make a move toward
+I_MAX raise C: `AxisMap` I says A- raises C today, UNCONFIRMED for the belt drive.
+
+The holders' tops stand 0.73 under the head's legs at A and B (grown 2.0) and 0.20 under them at C, inside the leg
+ring. That is the trick: a holder only 1.7 tall over its beam fits under the legs, so both ends of a chord can sit
+on the near side, and no lead goes round a column. C's beams pass 1.61 over its tube rim, so the tube is not cut. A
+library beam is also blocked by its own pad when the column is empty and the pad comes up, as a mask would be; C's
+pad tops out at 345.238, under C's beams. Nothing else crosses any beam over both towers' travel
+(`tools/build_belt_elevator.py`, Storage beams).
+
+The 2026-11-20 storage study put B2 at the second plate (z 344.4). In v4 that height lies 0.6 over C's tube rim, and
+the head's legs at C come down to 348 (grown), so B2 is now a second stack-top beam; a double pick still shows,
+because raising the stack after it takes two pitches before CB1 blocks. The owner accepted this on 2026-12-05, on the storage lead's
+approval: it is the only thing that catches a cut receiver lead on C.
+
+## Revision E (#396)
+
+It sets the tower drives' step mode and the home frame, so the U and I firmware (#393) builds on settled numbers.
+No geometry moves. The storage lead approved the home frame wording on 2026-12-05 ([ADR-0034](../adr/0034-storage-home-frame-trip-offsets-and-quarter-step.md)).
+
+| Value | Revision D | Revision E |
+|---|---|---|
+| `StepsPerMotorRev` | 1600, 1/8 step, ASSUMED | 800, 1/4 step: owner decision 2026-12-05 in #393. With U enabled, Marlin 2.1.2.7's AVR stepper ISR budget is about 23.3 kHz (7 axes, 128x multistepping); 1/8 step at 20 mm/s needs 26.7 kHz, 1/4 step 13.3 kHz |
+| `StepsPerMm` | 1333.333 | 666.667 (1.2 mm per motor turn) |
+| `MaxTowerStepRate` | none | 13333 steps/s at `MaxTowerFeed` 20 mm/s (revision D: 26667) |
+| `OnePickSteps` | 6844.8 per bare mask, 6349.3 per cartridge | 3422.4 per bare mask, 3174.7 per cartridge |
+| `TripBelowPick` | none | how far under the pick pose each beam trips as its stack rises into it, measured to the beam's center, +-0.25: A 2.50 and B 2.50 (COMPUTED from the mask solids at the ear-to-front seating, bench-calibrated), C 3.9 |
+| `ClearRun`, `ClearRunMargin` | none | the run a lowering must read clear before a beam counts as seen clear: the largest clear gap inside a stacked column plus the beam's 0.5 and 0.5 of margin. library 2.600 (a 1.600 gap between frames), C 1.000 (stacked cartridges leave no gap on the rays); COMPUTED, under a pitch |
+| `EmptyTripU` | none | 221.777: the u at which A's empty pad reaches beam A's center |
+| `CEmptyClear` | none | 0.612: an empty C's pad top (at most 345.238) under CB1's lower edge, so an empty C never trips CB1 |
+| `BeamBCheckTol`, `BeamBCheckMaxSum` | none | 1.0 (A's 0.25 band, B's 0.25 band and 0.5); the check runs only with nA + nB <= 42 |
+| `HomeMax` | none | 43 masks in A for `G28 U`, 41 cartridges in C for `G28 A`: the count-setting M-code's ranges |
+| `HomeU()`, `HomeI()`, `BeamBTripU()` | none | the native position the count-setting M-code sets, and where beam B must trip in the recount check |
+| `HomingOrder` | none | Z, lid, Y, B, gripper, X, U, A, then C (owner, 2026-12-05, #393) |
+| `OperatingRules` | 14 | 21: the home frame, seen clear over `ClearRun`, the counts and the beam B check, a fresh C load, a full column after a reset, masks ear to the front, and no tower home in a bare `G28` |
+
+### Home frame
+
+The storage lead's answer to #393 (2026-12-05). The native frame is the pad frame of `AxisMap`: u = pad A top -
+`LibPadMin`, i = pad C top - `CPadMin`. The soft endstops stay on, 0 to 225.877 for U and 0 to 195.242 for I. Beam A,
+beam B and CB1 find a stack's top, never a pad, so a home alone cannot set that frame. With nA, nB and nC items in
+columns A, B and C:
+
+- Beam A trips at u = 225.877 - nA x 5.134 - `TripBelowPick` A.
+- Beam B trips at u = nB x 5.134 + `TripBelowPick` B. With B empty its own pad ring trips it, at
+  u = 344 - 339.9 = 4.100.
+- CB1 trips at i = 195.242 - (nC - 1) x 4.762 - `TripBelowPick` C.
+
+The first terms are the poses with the stack's top item at the pick height. A beam trips while its stack rises into
+it from below, before that pose. `TripBelowPick` is the height of the top item's highest material on the beam's rays
+at the pick pose, less the beam's center, +-0.25. The lead's first wording in #393 put each trip at the pick pose.
+
+- CB1: the cartridge's top face, 350 at the pick face, against the beam at 346.1: 3.9.
+- Beam A and beam B: `tools/build_belt_elevator.py` (`LibTripHeights`) finds the highest point of the mask, its
+  balls, its magnets and its tag on each beam's three rays at the 270 seating, with the label ear to the front (the
+  owner's loading rule of 2026-12-04, #240). The interface carries that value, and the generator fails on a drift
+  over 0.001. Its report also gives the 30 and 150 seatings. Today the highest material on both beams' rays is the
+  mask frame's top, 3.534 over the mask's bottom, at all three seatings, so A and B are 2.50. Balls, magnets and the
+  tag stay off the rays. The values are calibrated at the bench (Testing of #396).
+
+Seen clear. Inside a library stack only the mask frames are on the rays, so the beam reads clear in the gap of every
+pitch. A miscounted stack lowered until the beam first reads clear can stop in such a gap and home on a lower frame.
+The home is then off by whole pitches, with masks above the pick face at the home pose. So a beam counts as seen
+clear only after it has read clear over a continuous lowering of at least `ClearRun`. `ClearRun` is the largest clear
+gap inside a stacked column, plus the beam's 0.5 and 0.5 of margin. `tools/build_belt_elevator.py` (`ClearRuns`)
+computes it through four stacked items: library at its three seatings, C every 15 deg. It fails on a drift over 0.001
+or a `ClearRun` not under a pitch, so a top is always found. Library: 2.600, from the 1.600 gap between frames
+(5.134 - 3.534). C: 1.000, since stacked cartridges leave no gap on the rays.
+
+The firmware is #393:
+
+- `G28 U` homes on beam A, and `G28 A` on CB1. A bare `G28` does not home the towers. The homing order when named
+  is Z, lid, Y, B, gripper, X, U, A, then C.
+- Right after the home the host sends the count, and an RMR M-code from the firmware lead, never `G92`, sets
+  u = `HomeU(nA)` or i = `HomeI(nC)`. The soft endstops stay true.
+- The M-code refuses unless that axis homed since the last reset or motor-power loss and has not moved since. It
+  refuses nA outside 0 to 43 and nC outside 1 to 41 (`HomeMax`). Those are the only counts a home can give: a full
+  column cannot trip its beam, so a full count right after a home is a miscount. The host's own counts still go to
+  44 and 42 afterwards. The M-code moves nothing, and a refusal prints one line and still answers `ok` (`claude.md`
+  gotcha 25).
+- A home needs a free slot, and it starts from the beam seen clear. A full column's top stands at the pick height at
+  the bottom of its travel (`S0`, `CPick`) and above it everywhere else. With nC = 42 the trip would fall at
+  i = -3.9. Capacity stays 44 and 42. The frame is the pad frame, so adding or removing an item changes only the
+  host's count, never u or i. Operating rules 18 and 19 give the procedures.
+- Empty columns: with A empty, A's own pad trips beam A. The top of A's pad parts is the pad ring's top face, at the
+  pad datum itself (`tools/build_belt_elevator.py` `LibCarriage`: the ring r 47 to 58 runs from pad - `PadRingT` to
+  pad, on the disc, and both library chords cross it). So nA = 0 sets u = `EmptyTripU`, 221.777. An empty C never
+  trips CB1 (`CEmptyClear`), so `G28 A` needs nC >= 1.
+
+The host (a UI follow-up):
+
+- It keeps nA, nB, nC and nD across resets. The worm stages are self-locking, so a reset moves no stack. After a
+  hand load the operator enters the counts.
+- After the count it makes a bounded move toward beam B. Beam B must trip at u = `BeamBTripU(nB)` within 1.0, or the
+  cycle stops for a recount. The tolerance holds A's band (A's trip set u), B's band and 0.5. That is under a fifth
+  of a pitch, so a count off by one mask still fails. It catches a wrong sum nA + nB, not a wrong split, so the beams
+  and the seek bound (operating rule 14) stay the primary limit.
+- The check runs only with nA + nB <= 42. At the home pose the gap to B's trip is (44 - nA - nB) x 5.134 - 5.0:
+  -5.0 with a full library (the two tops sum to 2 x `S0`, so one beam is always blocked) and +0.13 with 43, inside
+  the bands. Never move +U past A's trip to clear B: A's top would rise over `S0`, out of its payload zone, and
+  nothing in this interface checks that. With 43 or 44 masks the operator lifts masks off the tops by hand until the
+  sum is 42, runs the check, puts them back and enters the counts.
+
+Considered, not taken (storage lead, 2026-12-05): homing a full column from a D or pad-low reference, and one pitch
+more bottom travel on the pads. The lead raises the second at the post-scan tower revision.
 
 ## Source tags
 
@@ -406,6 +542,8 @@ tower, with about 1 mm or more of margin where the neighbors allow it.
 | `MotorCableRoute` | the U and I motor cables to ULM, their tie bases and the riser tie post (revision C) | x 1 to 257.525, y 100 to 457.8, z 0 to 215 | none |
 | `SensorCableRoute` | the beam cables to UL and their tie bases (revision B; revision C: the library band) | x 91 to 257.525, y 121 to 215, z 0 to 346 | none |
 | `StowPoint` | the stow post and hook for the strip-side connector halves (revision B) | x 156 to 190, y 395 to 415, z 0 to 214 | none |
+| `LibraryBeams` | the beam ends on the library tower: both ends of LibraryA and LibraryB and the emitters of CB1 and CB2, with their mounts and leads (revision D) | x 3.73 to 153.17, y 136.59 to 264.31, z 332.7 to 347.9 | both cable routes |
+| `CartridgeBeams` | the receivers of CB1 and CB2 on their saddles on C's tube, with their leads (revision D) | x 210.13 to 257.52, y 140.15 to 296.0, z 337.0 to 347.9 | both cable routes |
 
 Every strip keep-in is clipped 1 mm inside the strip's edges. Columns A and B at r 80 about x 67.5 would reach
 x -12.5; clipped, they stop at x 1.0. Nothing of today's library hardware stands past x 1.0 except the reference
@@ -539,26 +677,39 @@ head's PE lug, above the band) everywhere (checked).
 ## Axes and pins
 
 The belt drive gives 1.2 mm per motor turn (revision C; revision B: 2.4 with a 60T): a 17HS08 into a 50:1 worm,
-with a GT2 30T pulley on the common shaft. At 1/8 step (1600 steps per turn, ASSUMED as for the other axes) that
-is 1333.333 steps per mm. The firmware change is a later issue. That issue must also cap U and I at 20 mm/s: at
-23.8 mm/s the worm slides at KHK's limit for a dry PG wheel, 1.0 m/s, and Configuration.h gives the A (I) axis
-33 mm/s today.
+with a GT2 30T pulley on the common shaft. Both tower TB6600s run at 1/4 step (800 steps per turn; owner decision
+2026-12-05 in #393, revision E), so 666.667 steps per mm. The other axes stay at 1/8 step. The firmware is #393, which
+also caps U and I at 20 mm/s (`MaxTowerFeed`): at 23.8 mm/s the worm slides at KHK's limit for a dry PG wheel,
+1.0 m/s, and Configuration.h gives the A (I) axis 33 mm/s today. At 20 mm/s a tower steps at 13.3 kHz. 1/8 step would
+need 26.7 kHz, over the Mega's stepper ISR budget of about 23.3 kHz with U enabled. The tower drivers' 1/4 step
+setting goes on the wiring sheets through the control box lead.
 
 | Axis | Drives | Pins and driver (CONFIRMED, #276) | Steps per item |
 |---|---|---|---|
-| U (new) | A up and B down by the same amount; +U raises A (INTERFACE) | STEP 37, DIR 41, ENABLE 49; U_MAX 57 (beam A), U_MIN 58 (beam B); eighth TB6600 on fuse F2-12, 0.5 A (owner decision 2026-11-28, revision C) | 6844.8 per bare mask |
-| I (G-code letter A) | C up and D down by the same amount; A- raises C, as the filter feeder's jog does today (UNCONFIRMED for the belt drive) | STEP 2, DIR 9, ENABLE 12; C's beam B1 on 15, today's I endstop pin; driver A on F2-5, 0.5 A, as U's | 6349.3 per cartridge (1523.84 today at 320 per mm); the steps/mm change is later firmware work |
+| U (new) | A up and B down by the same amount; +U raises A (INTERFACE) | STEP 37, DIR 41, ENABLE 49; U_MAX 57 (beam A), U_MIN 58 (beam B); eighth TB6600 on fuse F2-12, 0.5 A (owner decision 2026-11-28, revision C) | 3422.4 per bare mask |
+| I (G-code letter A) | C up and D down by the same amount; A- raises C, as the filter feeder's jog does today (UNCONFIRMED for the belt drive) | STEP 2, DIR 9, ENABLE 12; C's beam B1 on 15, today's I endstop pin; driver A on F2-5, 0.5 A, as U's | 3174.7 per cartridge (1523.84 today at 320 per mm); the steps/mm change is #393 |
+
+Homes (revision E, #396): `G28 U` on beam A and `G28 A` on CB1, each followed by the count-setting M-code
+(`HomeU`, `HomeI`, counts 0 to 43 and 1 to 41), never `G92`; soft endstops on for both; neither axis homes in a bare `G28`. The home frame
+section of revision E has the rule.
 
 Beams (CONFIRMED, #276): library A on 57 (U_MAX), library B on 58 (U_MIN), C's B1 on 15 and B2 on 47, D's
-optional beam on 59. Where each beam sits on its column is not designed yet.
+optional beam on 59. Where each sits, and what it detects: revision D above (`BeamPlaces`). D's beam is not placed.
 
-Beam wiring rule (CONFIRMED, #276):
+Beam wiring rule (CONFIRMED, #276; supply changed by the control box lead on 2026-12-05, #387):
 
-- Supply: 24 V from FB1 F1-1 (3 A), which stays live through the motor-bus E-stop.
+- Supply: 5 V from the Mega's 5V pin through a 0.2 A PTC, live through the motor-bus E-stop (the Mega runs on the
+  Pi's USB). FB1 F1-1 (24 V) no longer feeds the beams; the box side follows in the control box lead's issue.
 - Outputs: NPN open collector only, with the Mega's internal pull-up plus 4.7 k to the Mega's 5 V. Never PNP or
-  push-pull, which would put 24 V on a 5 V pin.
+  push-pull.
 - Return: the beam's 0 V returns to 0V-S.
-- Choosing 5 V beams instead goes back through the control box lead.
+- Poles: three per beam at P-UL (5 V, 0 V, output). Each emitter takes its 5 V and 0 V off a beam cable at the
+  column: LibraryA's and LibraryB's off their own; CB1's and CB2's off LibraryA's (control box lead, 2026-12-05).
+- Sense: beam broken = triggered, for every beam. A dark emitter reads triggered: in a move toward the beam it
+  stops the axis, but a home that starts on a dark beam ends at once in the wrong place, so every home and stack
+  reference starts from the beam seen clear. A cut or unplugged receiver cable reads untriggered, as an open NO
+  switch does today. Unplugging LibraryA's cable leaves pin 57 clear (its receiver is off) and darkens CB1's and
+  CB2's emitters (they read triggered); CB1 == CB2 cannot catch that common feed, the start-from-clear rule does.
 
 ## Box lid and prep tower mounts
 
@@ -646,6 +797,50 @@ plate as steel). That is 0.27 kg static per tower.
 11. After any elevator stall or crash, inspect the worm wheel's teeth (both towers' KHK PG1-50R1), and replace the
     wheel if a tooth shows a step or flank wear (owner decision 2026-11-28, Accept, inspect after stall; #282). With
     revision C's 30T drives the S2 stall is under the wheel's life rating itself, and the rule stays.
+12. Revision D, before the first U or I move after any wiring work: read each beam's pin (`M119` for pin 15; pins
+    57, 58 and 47 have no reader on main, since `PINS_DEBUGGING` is off and `M43` is not compiled, so the U and I
+    firmware issue adds one, an `M119` entry or an `M756`-style report, before any U move or beam-checked C pick).
+    Each must read clear, then triggered with a card in its beam. Then unplug LibraryA's cable at P-UL: CB1 and CB2 must read triggered (their emitters hang on
+    it) and LibraryA reads clear (its receiver is unplugged). A beam that reads clear while blocked has a cut
+    receiver lead or cable: repair it before the axis moves.
+13. Revision D: every home on a beam (`G28 U`, and I once its firmware homes on CB1) and every C stack reference
+    starts from the beam seen clear: lower the stack (or drive U away) until it reads clear, within one pitch; if it
+    never clears, stop (a dark emitter, or LibraryA's cable unplugged). CB1 and CB2 must agree at every check of C's
+    stack; if they disagree, stop the cycle. The beams are unmodulated infrared: run them inside the enclosure, out of
+    direct sunlight.
+14. Revision D (storage lead): LibraryA and LibraryB are single beams, and a cut receiver lead reads clear. Every
+    stack seek on a library beam stops at the last trip position plus one pitch plus 1 mm, and a seek that reaches that
+    bound without a trip stops the cycle. `G28 U` runs only with the head parked outside both library columns' plan.
+    The U firmware issue limits U's homing distance to one column's stroke, not Marlin's 1.5 x travel.
+15. Revision E (#396, the storage lead's answer to #393): the native frame is the pad frame, and the soft endstops
+    stay on for U and I. After `G28 U` the host sends nA, and after `G28 A` it sends nC. The RMR count-setting M-code
+    (never `G92`) then sets u = `HomeU(nA)` or i = `HomeI(nC)`. It refuses unless that axis homed since the last reset
+    or motor-power loss and has not moved since. It refuses nA outside 0 to 43 and nC outside 1 to 41, since a home
+    needs a free slot. nA = 0 sets u = `EmptyTripU`. The host's own counts still go to 44 and 42 afterwards.
+16. Revision E: rule 13's "seen clear" means clear over a continuous lowering of at least `ClearRun`. A shorter clear
+    reading is a gap between items, and the lowering goes on. Every home and stack reference starts that way.
+17. Revision E: the host keeps nA, nB, nC and nD across resets (the worm stages are self-locking). After a hand load
+    the operator enters the counts. Before trusting a count, the host makes a bounded move toward beam B, which must
+    trip at u = `BeamBTripU(nB)` within 1.0; otherwise the cycle stops for a recount. Run it only with nA + nB <= 42.
+    Never move +U past A's trip to clear B. With 43 or 44 masks, lift masks off the tops by hand until the sum is 42,
+    run the check, put them back and enter the counts. It catches a wrong sum, not a wrong split, so rule 14 stays the
+    primary limit.
+18. Revision E, a fresh C load: with at least one cartridge in C, run `G28 A` and send nC. Then lower C to its load
+    position in the known frame, load by hand up to 42, and enter the new count. No home is needed while the board
+    stays up.
+19. Revision E, a full A or a full C after a reset or a motor-power loss:
+    1. Lift the top item off by hand, wherever it stands.
+    2. Lower the column in short steps until its beam reads clear over `ClearRun`. Bound the lowering by the last
+       known u (or i) / pitch + 1 pitches, or by the whole travel when the host has no last position. For the library,
+       stop at once if beam B reads blocked during the lowering (B's pad ring on an empty B).
+    3. Home with the count one less, and send that count.
+    4. Lower the column one pitch, put the item back on top, and enter the count plus one.
+
+    A full B (A empty) is the same: take one mask off B, then home. Its beam B check follows rule 17.
+20. Revision E: load every mask with its label ear to the front (the owner's rule of 2026-12-04, #240).
+    `TripBelowPick` A and B are computed at that seating (the trip offsets in `15-10_Belt_elevator_v04_checks.txt`).
+21. Revision E (owner, 2026-12-05, #393): a bare `G28` does not home the towers; `G28 U` and `G28 A` only. The homing
+    order when named is Z, lid, Y, B, gripper, X, U, A, then C.
 
 ## Mismatch report
 
@@ -674,6 +869,8 @@ the tower seat and pick, the head reach and the head margin.
 
 ## Not covered
 
-- The beams' positions on the columns: not designed.
+- The beams' range behind their 0.5 mm slits (Adafruit rates the bare pair only), the elements' size out of their
+  housings, and the threshold at which a partly covered beam switches: bench steps of #387.
+- D's optional beam (pin 59): not placed.
 - The C and D tube supports and the library cages' supports: inside their tower's keep-in, not drawn.
 - The head's route west of the strip, toward the spin coater: the head lead's.
