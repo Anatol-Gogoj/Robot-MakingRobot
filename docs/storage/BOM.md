@@ -54,7 +54,7 @@ Lines with `Status` ASSUMED or OPEN, or with process TBD:
 
 - The cartridge tubes, the library cages and spiders, the masks and cartridges: the model uses them as references only. The flats the towers need on the C and D tubes are a line.
 - The control box and its pigtails' box side, apart from the U driver, the beam pull-ups and the P-UL terminal blocks (CHOSEN, WAGO 2020-1201, ordered on the control box's list), which the storage beams need. The beams' 0.2 A PTC on the Mega's 5V pin is the control box lead's.
-- The firmware for the U axis and the new I steps per mm (1333.3 at 1/8 step) and the 20 mm/s feed cap: separate work.
+- The firmware for the U axis and the new I steps per mm (666.7 at 1/4 step, #396) and the 20 mm/s feed cap: separate work (#393).
 
 ## Safety notes
 

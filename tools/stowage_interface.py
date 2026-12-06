@@ -27,10 +27,11 @@
 import math
 
 IN = 25.4
-Version = "v20261205-D"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
+Version = "v20261205-E"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
                             # v4 (layout D1, owner 2026-11-28): counts 44 and 42, the 30T drives, new pad lows and
                             # travels, the library carriage sweep below z 97, and the routes moved out of it; D: for
-                            # #387, the beams placed (BeamPlaces) and their keep-ins, and the beams on 5 V
+                            # #387, the beams placed (BeamPlaces) and their keep-ins, and the beams on 5 V; E: for
+                            # #396, the tower drives at 1/4 step (#393) and the home frame rule (HomeU, HomeI)
 
 # ------------------------------------------------------------------------------------------------ frame
 Frame = dict(
@@ -216,15 +217,19 @@ Travel["DCapacity"] = int(round((Travel["DPadMax"] - Travel["DPadMin"]) / Item["
 
 # ------------------------------------------------------------------------------------ axes and pins
 # Drive (build_belt_elevator.py): 17HS08 into a 50:1 worm. Revision C (#300): GT2 30T on the common shaft (revision B:
-# 60T): 60 mm of belt per wheel turn, so 1.2 mm per motor turn. TB6600 at 1/8 step (1600 steps per motor turn) is
-# ASSUMED, as for the other axes (claude.md axis map; the DIP switches are still to be confirmed on every driver). The
-# steps/mm change is later firmware work: Configuration.h is not edited by #300. The same later issue caps U and I at
-# MaxTowerFeed: KHK's sliding limit for a dry PG wheel, 1.0 m/s, is reached at 23.8 mm/s with the 16 mm worm.
+# 60T): 60 mm of belt per wheel turn, so 1.2 mm per motor turn. Revision E (#396): both tower TB6600s run at 1/4 step
+# (800 steps per motor turn), owner decision 2026-12-05 in #393, relayed by the firmware lead: with U enabled the
+# Mega's stepper ISR budget is about 23.3 kHz (Marlin 2.1.2.7 stepper.h cycle counts, 7 axes, 128x multistepping);
+# 1/8 step at MaxTowerFeed needs 26.7 kHz and does not fit, 1/4 step needs 13.3 kHz. The other axes stay at 1/8
+# step (claude.md axis map; the DIP switches are still to be confirmed on every driver, and the tower drivers' 1/4
+# setting goes on the wiring sheets through the control box lead). The firmware is #393. MaxTowerFeed is KHK's
+# sliding limit for a dry PG wheel, 1.0 m/s, reached at 23.8 mm/s with the 16 mm worm.
 DriveTeeth = 30
 DriveMmPerMotorRev = DriveTeeth * 2.0 / 50.0                              # 1.2 (revision B: 2.4)
-MaxTowerFeed = 20.0                       # mm/s, U and I (revision C, #300): a firmware item for a later issue
-StepsPerMotorRev = 200 * 8                                                # ASSUMED 1/8 step
-StepsPerMm = StepsPerMotorRev / DriveMmPerMotorRev                        # 1333.333 (revision B: 666.667)
+MaxTowerFeed = 20.0                       # mm/s, U and I (revision C, #300); the firmware is #393
+StepsPerMotorRev = 200 * 4                                                # 1/4 step: owner 2026-12-05, #393
+StepsPerMm = StepsPerMotorRev / DriveMmPerMotorRev                        # 666.667 (revisions C, D: 1333.333)
+MaxTowerStepRate = MaxTowerFeed * StepsPerMm                              # 13333 steps/s (C, D: 26667)
 AxisMap = dict(
     U=dict(
         Drives="library tower: column A up and column B down by the same amount",
@@ -235,7 +240,7 @@ AxisMap = dict(
                "step confirms 0.5 A on the installed units' printed table; the control box lead puts it on the wiring "
                "sheets",
         MaxPin=57, MinPin=58,                           # U_MAX = beam A, U_MIN = beam B: CONFIRMED (#276)
-        OnePickSteps=Item["BarePitch"] * StepsPerMm,    # 6844.8 steps per bare mask: absolute targets, no drift
+        OnePickSteps=Item["BarePitch"] * StepsPerMm,    # 3422.4 steps per bare mask: absolute targets, no drift
     ),
     I=dict(
         Drives="cartridge tower: column C up and column D down by the same amount",
@@ -244,8 +249,8 @@ AxisMap = dict(
         StepPin=2, DirPin=9, EnablePin=12,              # pins_RAMPS_14_RMR.h, today's I axis (G-code letter A)
         Driver="today's A (I) TB6600 on fuse F2-5, set to 0.5 A (owner decision 2026-11-28, #300), as U's",
         MaxPin=15,                                      # C's beam B1 on today's I endstop pin: CONFIRMED (#276)
-        OnePickSteps=Item["CartPitch"] * StepsPerMm,    # 6349.3 steps per cartridge (today 1523.84 at 320/mm); the
-                                                        # steps/mm change is later firmware work (#276, #300)
+        OnePickSteps=Item["CartPitch"] * StepsPerMm,    # 3174.7 steps per cartridge (today 1523.84 at 320/mm); the
+                                                        # steps/mm change is the firmware's (#393)
     ),
 )
 # Beam sensors: pins CONFIRMED (control box lead, 2026-11-28, #276). Where each beam sits: BeamPlaces below (#387).
@@ -352,6 +357,110 @@ for _k, _b in BeamPlaces.items():
     _b["RxXY"] = _Polar(_b["Column"], *_b["Rx"])
     _b["TxXY"] = _Polar(_b["Column"], *_b["Tx"])
 # The optional fifth beam on D (pin 59) is not placed: the field rail has no room for its block (PR #377).
+
+# ----------------------------------------------------------------------------------- home frame (#396, #393)
+# The storage lead's answer to #393 (2026-12-05), revision E. The native frame stays the pad frame of AxisMap
+# (u = pad A top - LibPadMin, i = pad C top - CPadMin), so the soft endstops 0 .. Travel stay true; they stay on for U
+# and I. Beam A, beam B and CB1 find a stack's top, never a pad, so a home alone cannot set that frame:
+#   beam A trips at u = Travel U - nA * BarePitch - TripBelowPick A
+#   beam B trips at u = nB * BarePitch + TripBelowPick B
+#   CB1 trips at i = Travel I - (nC - 1) * CartPitch - TripBelowPick C
+# The first term of each is the pose with the stack's top item at the pick height. A beam trips while its stack rises
+# into it from below, before that pose, by TripBelowPick: the height of the top item's highest material on the beam's
+# rays at the pick pose less the beam's centre (BeamZ), +- BeamHalfBand (one convention for every beam, storage lead
+# 2026-12-05). The storage lead's first wording in #393 put each trip at the pick pose; corrected here.
+# HOMING (the firmware is #393; the count-setting M-code's number is the firmware lead's):
+#   - G28 U homes on beam A, G28 A on CB1. A bare G28 does not home the towers. Homing order when named: Z, lid, Y, B,
+#     gripper, X, U, A, then C (owner, 2026-12-05, #393).
+#   - Right after G28 U (G28 A) the host sends nA (nC), and an RMR M-code, never G92, sets the native position from it
+#     (HomeU, HomeI), so the soft endstops stay true. It refuses unless that axis homed since the last reset or
+#     motor-power loss and has not moved since; it refuses nA outside 0 .. HomeMax U (0: EmptyTripU below) and nC
+#     outside 1 .. HomeMax I, the only counts a home can give (a full column cannot trip its beam, so a full count right
+#     after a home is a miscount). It moves nothing; a refusal prints one line and still answers ok (claude.md gotcha
+#     25). The host's own counts still go to LibMax and CartMax afterwards.
+#   - A home needs a free slot, nA <= LibMax - 1 (G28 U) or nC <= CartMax - 1 (G28 A), and starts from the beam seen
+#     clear: a full column's top stands at the pick height at the bottom of its travel (S0, CPick) and above it
+#     everywhere else, so its beam never sees the top come up from below. Capacity stays 44 and 42: the frame is the
+#     pad frame, so adding or removing an item changes only the host's count, never u or i (OperatingRules has the
+#     procedures).
+#   - Seen clear (storage lead, 2026-12-05): inside a library stack only the mask frames (0 .. 3.534 over each mask's
+#     bottom) are on the rays, so the beam reads clear in the 1.6 gap of every pitch. A miscounted stack lowered until
+#     the beam first reads clear can stop in such a gap and home on a lower frame, off by whole pitches, with masks
+#     above the pick face at the home pose. So the beam counts as seen clear only once it has read clear over a
+#     continuous lowering of at least ClearRun (the largest clear gap inside a stacked column, plus the beam's 0.5 and
+#     ClearRunMargin; COMPUTED by tools/build_belt_elevator.py ClearRuns, which fails on a drift over 0.001 or a
+#     ClearRun not under a pitch, so a top is always found).
+#   - The host keeps nA, nB, nC and nD across resets: the worm stages are self-locking (#282), so a reset moves no
+#     stack. After a hand load the operator enters the counts.
+#   - Check: after the count, a bounded move toward beam B must trip at u = BeamBTripU(nB) within BeamBCheckTol, or the
+#     cycle stops for a recount; only with nA + nB <= BeamBCheckMaxSum (42). At the home pose HomeU(nA) - BeamBTripU(nB)
+#     = (LibMax - nA - nB) * BarePitch - TripA - TripB: -5.0 with 44 masks (B already blocked: the two tops sum to
+#     2 * S0, so with a full library one beam is always blocked) and +0.13 with 43, inside the bands. Never move +U past
+#     A's trip to clear B: A's top would rise over S0, out of its payload zone, and nothing here checks that. With 43
+#     or 44 masks the operator lifts masks off the tops by hand until the sum is 42, runs the check, puts them back and
+#     enters the counts (storage lead, 2026-12-05). The tolerance carries A's
+#     band (A's trip set u), B's band and 0.5, under a fifth of BarePitch, so a count off by one mask fails. It catches
+#     a wrong sum nA + nB, not a wrong split (a mask counted in the wrong column), so the beams and the seek bound
+#     (OperatingRules, revision D) stay the primary limit.
+# Empty columns: an empty C never trips CB1 (its pad top is at most CPadMax, under the beam's lower edge by
+# CEmptyClear), so G28 A needs nC >= 1. An empty A trips beam A on its own pad (BeamPlaces: the pad is read as the
+# stack's top): the top of A's pad parts is the pad ring's top face, at the pad datum itself
+# (tools/build_belt_elevator.py LibCarriage: the ring r 47..58 from pad - PadRingT to pad, on the disc; both library
+# chords, 51.94 and 49.76 from the axis, cross it), so LibPadTopOverDatum is 0. EmptyTripU is the u at which that face
+# reaches beam A's centre.
+BeamHalfBand = BeamHolder["Slit"][0] / 2.0                                    # 0.25: the trip lies anywhere in the slit
+LibPadTopOverDatum = 0.0                  # CAD: tools/build_belt_elevator.py LibCarriage, pad ring top = pad
+CartPadTopOverDatum = 0.0                 # CAD: tools/build_belt_elevator.py, C's pad cylinder pad - PadT .. pad
+TripBelowPick = dict(
+    # A and B: COMPUTED by tools/build_belt_elevator.py (LibTripHeights): the highest mask, ball, magnet or tag material
+    # on the beam's three rays at the ear-to-front seating (label ear at 270, the owner's loading rule of 2026-12-04,
+    # #240), at the pick pose, less BeamZ Library. It fails on a drift over 0.001 and reports the 30 and 150 seatings.
+    # Bench-calibrated per beam (#396 Testing); 0 < trip < BarePitch.
+    A=2.500,                                        # COMPUTED: frame top 3.534 at all three seatings
+    B=2.500,                                        # COMPUTED: frame top 3.534 at all three seatings
+    C=Faces["CPick"] - BeamZ["Cart"],                                                   # 3.900 (BeamPlaces CB1)
+)
+EmptyTripU = BeamZ["Library"] - LibPadTopOverDatum - Travel["LibPadMin"]                 # 221.777
+CEmptyClear = BeamZ["Cart"] - BeamHalfBand - (Travel["CPadMax"] + CartPadTopOverDatum)    # 0.612
+BeamBCheckTol = 2.0 * BeamHalfBand + 0.5                                      # 1.0: A's band, B's band and 0.5
+BeamBCheckMaxSum = Counts["LibMax"] - 2                                       # 42: nA + nB at most for the B check
+ClearRunMargin = 0.5
+ClearRun = dict(                          # COMPUTED by tools/build_belt_elevator.py ClearRuns: largest clear gap
+    Library=2.600,                    # inside a stacked column + the beam's 0.5 + ClearRunMargin: library gap 1.600
+    Cart=1.000,                       # C gap 0.000: stacked cartridges are continuous on the rays
+)
+
+
+HomeMax = dict(U=Counts["LibMax"] - 1, I=Counts["CartMax"] - 1)           # 43 and 41: the most a column holds at a home
+
+
+def HomeU(nA):
+    """Native u the count-setting M-code sets after G28 U with nA masks in column A (0 .. HomeMax U)."""
+    if not 0 <= nA <= HomeMax["U"]:
+        raise ValueError("nA outside 0 .. HomeMax U")
+    return EmptyTripU if nA == 0 else Travel["U"] - nA * Item["BarePitch"] - TripBelowPick["A"]
+
+
+def HomeI(nC):
+    """Native i the count-setting M-code sets after G28 A with nC cartridges in column C (1 .. HomeMax I)."""
+    if not 1 <= nC <= HomeMax["I"]:
+        raise ValueError("nC outside 1 .. HomeMax I")
+    return Travel["I"] - (nC - 1) * Item["CartPitch"] - TripBelowPick["C"]
+
+
+def BeamBTripU(nB):
+    """Native u at which beam B should trip with nB masks in column B (the recount check). With B empty its own pad
+    ring trips it: B's pad top is LibK - (u + LibPadMin) = LibPadMax - u, so u = LibPadMax - BeamZ - pad top (4.100)."""
+    if nB == 0:
+        return Travel["LibPadMax"] - (BeamZ["Library"] - LibPadTopOverDatum)
+    return nB * Item["BarePitch"] + TripBelowPick["B"]
+
+
+AxisMap["U"]["Home"] = ("G28 U on beam A (U_MAX) with nA <= 43, then the count-setting M-code with nA sets u = HomeU(nA); "
+                        "never G92. Soft endstops on, 0 .. Travel U. Not in a bare G28 (#393, #396)")
+AxisMap["I"]["Home"] = ("G28 A on CB1 (I_MAX) with 1 <= nC <= 41, then the count-setting M-code with nC sets "
+                        "i = HomeI(nC); never G92. Soft endstops on, 0 .. Travel I. Not in a bare G28 (#393, #396)")
+HomingOrder = ("Z", "lid", "Y", "B", "gripper", "X", "U", "A", "C")   # owner, 2026-12-05 (#393); U, A and C only when named
 
 
 def BeamEnd(key, end):
@@ -689,6 +798,35 @@ OperatingRules = [
     "stack seek on a library beam stops at the last trip position plus one pitch plus 1 mm; a seek that reaches that "
     "bound without a trip stops the cycle. G28 U runs only with the head parked outside both library columns' plan. The "
     "U firmware issue limits U's homing distance to one column's stroke, not Marlin's 1.5 x travel.",
+    "Revision E (#396, storage lead's answer to #393): the native frame is the pad frame (AxisMap), and the soft "
+    "endstops stay on for U (0 .. Travel U) and I (0 .. Travel I). The beams find stack tops only: after G28 U the "
+    "host sends nA, after G28 A it sends nC, and the RMR count-setting M-code (never G92) sets u = HomeU(nA) or "
+    "i = HomeI(nC). The M-code refuses unless that axis homed since the last reset or motor-power loss and has not "
+    "moved since, and refuses nA outside 0 .. 43 or nC outside 1 .. 41 (HomeMax: a home needs a free slot); nA = 0 "
+    "sets u = EmptyTripU (A's empty pad trips beam A). The host's own counts still go to 44 and 42 afterwards.",
+    "Revision E (#396): rule 13's 'seen clear' means clear over a continuous lowering of at least ClearRun (library "
+    "and C); a shorter clear reading is a gap between items, and the lowering goes on. Every home and stack reference "
+    "starts that way.",
+    "Revision E (#396): the host keeps nA, nB, nC and nD across resets; the worm stages are self-locking, so a reset "
+    "moves no stack. After a hand load the operator enters the counts. Before trusting a count, the host makes a "
+    "bounded move toward beam B, which must trip at u = BeamBTripU(nB) within BeamBCheckTol (1.0); otherwise the "
+    "cycle stops for a recount. Run it only with nA + nB <= 42, and never move +U past A's trip to clear B: with 43 "
+    "or 44 masks, lift masks off the tops by hand until the sum is 42, run the check, put them back and enter the "
+    "counts. It catches a wrong sum nA + nB, not a wrong split, so the beams and the seek bound above stay the primary "
+    "limit.",
+    "Revision E (#396), a fresh C load: with at least one cartridge in C, G28 A and send nC; then lower C to its load "
+    "position in the known frame, load by hand up to CartMax, and enter the new count. No home is needed while the "
+    "board stays up.",
+    "Revision E (#396), a full A or a full C after a reset or a motor-power loss: lift the top item off by hand, "
+    "wherever it stands; lower the column in short steps until its beam reads clear over ClearRun, within the last "
+    "known u (or i) / pitch + 1 pitches, or the whole travel when the host has no last position, and for the library "
+    "stop at once if beam B reads blocked during the lowering (B's pad ring on an empty B); home with the count one "
+    "less and send that count; lower the column one pitch, put the item back on top and enter the count plus one. A "
+    "full B (A empty) is the same: take one mask off B, then home; its beam B check follows the rule above.",
+    "Revision E (#396): load every mask with its label ear to the front (the owner's rule of 2026-12-04, #240): "
+    "TripBelowPick A and B are computed at that seating (build_belt_elevator.py report, trip offsets).",
+    "Revision E (#396, owner 2026-12-05 in #393): a bare G28 does not home the towers; G28 U and G28 A only. The "
+    "homing order when named is Z, lid, Y, B, gripper, X, U, A, then C (HomingOrder).",
 ]
 # The cartridge body's bore against the pad: the bore must be at least the pad's r 40 plus 0.5. The owner's fix
 # (2026-11-28) is a bore of r 41 (SleeveID 82), issue #281, after this interface merges; the pad stays at r 40.

@@ -77,7 +77,7 @@
 #   Counts); 44 without the cartridge base bar leave the spine nothing to stand on over the drive.
 #   Drives. GT2 30T drive pulleys on both towers' shafts at z 40 (v3 60T), so the S2 torque on the worm wheel is under
 #   KHK's rating itself and v3's stall decision is retired (its after-stall inspection rule stays). 1.2 mm of belt per
-#   motor turn, 1333.3 steps per mm at 1/8 step (firmware is a later issue). The U and I drivers run at 0.5 A (owner
+#   motor turn, 666.7 steps per mm at 1/4 step (#396; firmware #393). The U and I drivers run at 0.5 A (owner
 #   decision 2026-11-28, the lowest setting on the common TB6600 DIP table: a 94 N stall at the pad).
 #   Library. A 20T toothed idler on an M5 axle at z 320 in two 6061 cheeks (v3: a 60T in printed 608 sliders at 299.5)
 #   under a 4.76 head plate at z 332.09; the spine and the MGN12 rails run from z 12.35 to the head plate. Each carriage
@@ -1768,6 +1768,113 @@ def BeamThroughItems(g):
     return out
 
 
+def LibTripHeights(g):
+    """ADDED (#396, storage lead): where a library beam trips. The stack rises into its beam from below, so the beam
+    trips when the highest mask-borne material on its rays reaches it. For each library beam and each seating (0, 120,
+    240 deg: the label ear at 270, 30 and 150), the highest point of the mask, its balls, its magnets and its tag on the
+    beam's three rays across (+-0.45, vertical planes along the chord), over the mask's bottom. Returns
+    {key: {seating label angle: height}}."""
+    parts = ItemParts()
+    names = [n for n in parts if n == "Mask" or n.startswith(("MaskBall", "EarMagnet")) or n == "LabelTag"]
+    out = {}
+    for key, b in SI.BeamPlaces.items():
+        col = b["Column"]
+        if col not in "AB":
+            continue
+        cx, cy = g["Col"][col]
+        p = (b["RxXY"][0] - cx, b["RxXY"][1] - cy)
+        q = (b["TxXY"][0] - cx, b["TxXY"][1] - cy)
+        L = math.dist(p, q)
+        nx, ny = -(q[1] - p[1]) / L, (q[0] - p[0]) / L
+        res = {}
+        for a in (0.0, 120.0, 240.0):
+            ca, sa = math.cos(math.radians(-a)), math.sin(math.radians(-a))
+            top = None
+            for dl in (-0.45, 0.0, 0.45):
+                pa = (p[0] + nx * dl, p[1] + ny * dl)
+                qa = (q[0] + nx * dl, q[1] + ny * dl)
+                pr = (pa[0] * ca - pa[1] * sa, pa[0] * sa + pa[1] * ca)
+                qr = (qa[0] * ca - qa[1] * sa, qa[0] * sa + qa[1] * ca)
+                face = Part.Face(Part.makePolygon([V(pr[0], pr[1], -1.0), V(qr[0], qr[1], -1.0),
+                                                   V(qr[0], qr[1], 20.0), V(pr[0], pr[1], 20.0),
+                                                   V(pr[0], pr[1], -1.0)]))
+                for n in names:
+                    c = parts[n].common(face)
+                    if not c.isNull() and c.Area > 1e-6:
+                        top = c.BoundBox.ZMax if top is None else max(top, c.BoundBox.ZMax)
+            res[(SI.Item["LabelAngle"] + a) % 360.0] = top
+        out[key] = res
+    return out
+
+
+def ClearRuns(g):
+    """ADDED (#396, storage lead): the longest run over which a beam reads clear inside a stacked column. Four items are
+    stacked one pitch apart (library: the mask with its balls, magnets and tag; C: the cartridge's collar, body and
+    plate) and each of the beam's three rays across (+-0.45) is a vertical plane along the chord. At a height z the
+    beam is taken as blocked only where all three rays meet material (each connected section of a plane spans one z
+    interval); every other z inside two pitches of the stack counts as clear. Library at its three seatings, C every
+    15 deg. Returns {key: (largest clear gap, worst angle)}."""
+    parts = ItemParts()
+    maskNames = [n for n in parts if n == "Mask" or n.startswith(("MaskBall", "EarMagnet")) or n == "LabelTag"]
+    mask = Part.makeCompound([parts[n] for n in maskNames])
+    cart = Part.makeCompound([parts["Collar"], parts["Body"], parts["Plate"]])
+    out = {}
+    for key, b in SI.BeamPlaces.items():
+        col = b["Column"]
+        lib = col in "AB"
+        item, pitch = (mask, g["LibP"]) if lib else (cart, g["CartP"])
+        angles = (0.0, 120.0, 240.0) if lib else [15.0 * i for i in range(24)]
+        z0 = item.BoundBox.ZMin
+        stack = []
+        for k in range(4):
+            s = item.copy()
+            s.translate(V(0, 0, k * pitch - z0))
+            stack.append(s)
+        stack = Part.makeCompound(stack)
+        w0, w1 = pitch, 3.0 * pitch                # two whole pitches inside the stack, clear of its ends
+        cx, cy = g["Col"][col]
+        p = (b["RxXY"][0] - cx, b["RxXY"][1] - cy)
+        q = (b["TxXY"][0] - cx, b["TxXY"][1] - cy)
+        L = math.dist(p, q)
+        nx, ny = -(q[1] - p[1]) / L, (q[0] - p[0]) / L
+        worst = (-1.0, None)
+        for a in angles:
+            ca, sa = math.cos(math.radians(-a)), math.sin(math.radians(-a))
+            cover = None
+            for dl in (-0.45, 0.0, 0.45):
+                pa = (p[0] + nx * dl, p[1] + ny * dl)
+                qa = (q[0] + nx * dl, q[1] + ny * dl)
+                pr = (pa[0] * ca - pa[1] * sa, pa[0] * sa + pa[1] * ca)
+                qr = (qa[0] * ca - qa[1] * sa, qa[0] * sa + qa[1] * ca)
+                face = Part.Face(Part.makePolygon([V(pr[0], pr[1], -1.0), V(qr[0], qr[1], -1.0),
+                                                   V(qr[0], qr[1], 5.0 * pitch), V(pr[0], pr[1], 5.0 * pitch),
+                                                   V(pr[0], pr[1], -1.0)]))
+                c = stack.common(face)
+                ivs = sorted((f.BoundBox.ZMin, f.BoundBox.ZMax) for f in c.Faces if f.Area > 1e-6)
+                merged = []
+                for lo, hi in ivs:
+                    if merged and lo <= merged[-1][1] + 1e-6:
+                        merged[-1][1] = max(merged[-1][1], hi)
+                    else:
+                        merged.append([lo, hi])
+                cover = merged if cover is None else [
+                    [max(x0, y0), min(x1, y1)] for x0, x1 in cover for y0, y1 in merged if min(x1, y1) > max(x0, y0)]
+            cover = sorted(cover)
+            gap, zc = 0.0, w0
+            for lo, hi in cover:
+                if hi <= w0:
+                    continue
+                if lo >= w1:
+                    break
+                gap = max(gap, max(lo, w0) - zc)
+                zc = max(zc, hi)
+            gap = max(gap, w1 - zc)
+            if gap > worst[0]:
+                worst = (gap, ((SI.Item["LabelAngle"] + a) % 360.0) if lib else a)
+        out[key] = worst
+    return out
+
+
 def BeamChecks(g, fixed, refs):
     """ADDED (#387): the storage beams. Each beam is a 0.5 x 1.0 box (the slit's height, a width for the beam's
     straightness) from slit face to slit face. Checked: what crosses it, fixed and over both towers' travel (only its own
@@ -1884,6 +1991,50 @@ def BeamChecks(g, fixed, refs):
                     P["CPick"] - (SI.BeamPlaces[key]["Z"] - SI.BeamHolder["Slit"][0] / 2), nAng))
         Line("    %-9s %s: shortest blocked length %.1f mm, %s" % (
             key, what, shortest, "ok" if okI else "FAILED, rays that miss: " + "; ".join(misses[:6])))
+    # ADDED (#396, storage lead): the home frame's trip offsets. A library beam trips when the highest mask-borne
+    # material on its rays reaches the beam's centre; at the pick height that material stands TripBelowPick over it.
+    # The interface carries the value at the ear-to-front seating (270, the owner's loading rule of 2026-12-04, #240)
+    # and fails here on a drift over 0.001; CB1's is CPick - BeamZ Cart, computed in the interface.
+    Line("  trip offsets (#396; home frame, SI.HomeU): the highest mask, ball, magnet or tag material on each library "
+         "beam's three rays, over the mask's bottom, by seating (label ear angle); TripBelowPick = its height at the "
+         "pick pose less the beam's centre (+-%.2f, the beam band):" % SI.BeamHalfBand)
+    pick0 = SI.Faces["S0"] - g["LibP"]
+    for key, res in LibTripHeights(g).items():
+        col = SI.BeamPlaces[key]["Column"]
+        trips = {s: (None if h is None else pick0 + h - SI.BeamZ["Library"]) for s, h in res.items()}
+        front = trips[SI.Item["LabelAngle"]]
+        have = SI.TripBelowPick[col]
+        ok = front is not None and 0.0 < front < g["LibP"] and abs(front - have) <= 0.001
+        bad += 0 if ok else 1
+        Line("    %-9s %s; interface TripBelowPick %s %.3f: %s" % (
+            key, ", ".join("seating %.0f: %s" % (s, "no material on the rays" if h is None else
+                                                  "top %.3f, trip %.3f" % (h, trips[s]))
+                           for s, h in sorted(res.items())), col, have,
+            "ok (0 < trip < BarePitch, COMPUTED; bench-calibrated)" if ok else
+            "FAILED (computed %s; must be 0 < trip < %.3f and match the interface within 0.001)" % (
+                "none" if front is None else "%.3f" % front, g["LibP"])))
+        spread = [abs(v - front) for v in trips.values() if v is not None and front is not None]
+        if spread and max(spread) > 0.001:
+            Line("      a mask loaded at another seating than ear to the front (OperatingRules, #240) trips this beam "
+                 "up to %.3f away, and shifts the frame by that much" % max(spread))
+    Line("    CB1, CB2  TripBelowPick C %.3f (CPick - BeamZ Cart); empty pads: EmptyTripU %.3f (A's pad ring top at the "
+         "pad datum, LibCarriage), an empty C clear of CB1 by %.3f; beam B check within %.2f" % (
+             SI.TripBelowPick["C"], SI.EmptyTripU, SI.CEmptyClear, SI.BeamBCheckTol))
+    # ADDED (#396, storage lead): ClearRun, the run a lowering must read clear before the beam counts as "seen clear"
+    # (OperatingRules): the largest clear gap inside a stacked column, plus the beam's height and 0.5 of margin.
+    Line("  clear runs (#396; rule: seen clear = clear over a continuous lowering of at least ClearRun): the largest "
+         "z gap with not all three rays on material, inside four stacked items, plus the beam's %.1f and %.1f margin:"
+         % (SI.BeamHolder["Slit"][0], SI.ClearRunMargin))
+    runs = ClearRuns(g)
+    for kind, keys, pitch in (("Library", ("LibraryA", "LibraryB"), g["LibP"]), ("Cart", ("CB1", "CB2"), g["CartP"])):
+        gapMax = max(runs[k][0] for k in keys)
+        need = gapMax + SI.BeamHolder["Slit"][0] + SI.ClearRunMargin
+        have = SI.ClearRun[kind]
+        ok = need < pitch and abs(need - have) <= 0.001
+        bad += 0 if ok else 1
+        Line("    %-7s %s; ClearRun %.3f against the interface's %.3f, under the pitch %.3f: %s" % (
+            kind, ", ".join("%s gap %.3f (worst at %.0f deg)" % (k, runs[k][0], runs[k][1]) for k in keys), need, have,
+            pitch, "ok (COMPUTED)" if ok else "FAILED (must match within 0.001 and stay under a pitch)"))
     # the holders' tops under the head's lowest point over them
     head = IF["HeadVolumes"](SI.HeadPassFail)
     Line("  holder tops under the head's swept volume (grown %.1f; the interface section above fails any overlap):" %
