@@ -392,6 +392,7 @@
   }
   .toggle-btn.on { background: var(--green); color: var(--on-green); }
 
+  .beam-val.broken { text-decoration: underline; }   /* a broken storage beam (M757, #394); the text says it too */
   /* Position readout */
   .pos-grid {
     display: grid;
@@ -893,14 +894,14 @@
   <div class="panel">
     <h2>Auxiliary Axes</h2>
     <div class="ext-row">
-      <label>A - Filter Feed</label>
+      <label>Cartridge tower (A)</label>
       <button class="jog-btn" onclick="jogAxis('A',-1)">&#9664;</button>
       <button class="jog-btn" onclick="jogAxis('A',1)">&#9654;</button>
-      <button class="jog-btn home-btn" onclick="sendCmd('G28 A')" title="Home Filter Feed">&#8962;</button>
-      <input type="range" id="aFeed" min="10" max="2000" value="2000" step="10"
+      <button class="jog-btn home-btn" onclick="sendCmd('G28 A')" title="Home the cartridge tower (G28 A); the firmware then needs its stack count (M758 A)">&#8962;</button>
+      <input type="range" id="aFeed" min="10" max="1200" value="1200" step="10"
              oninput="document.getElementById('aFeedVal').textContent=this.value"
              style="flex:1;margin-left:6px">
-      <span class="feed-val" id="aFeedVal">2000</span><span class="feed-val"> mm/min</span>
+      <span class="feed-val" id="aFeedVal">1200</span><span class="feed-val"> mm/min</span>
     </div>
     <div class="ext-row">
       <label>C - Syringe</label>
@@ -983,7 +984,7 @@
       <span class="feed-val" id="accelZVal">100</span>
       <button class="toggle-btn" onclick="sendCmd('M201 Z'+document.getElementById('accelZ').value)">Set</button>
 
-      <label>A - Filter Feed</label>
+      <label>A - Cartridge tower</label>
       <input type="range" id="accelA" min="50" max="5000" value="150" step="50"
              oninput="document.getElementById('accelAVal').textContent=this.value">
       <span class="feed-val" id="accelAVal">150</span>
@@ -1150,13 +1151,23 @@
       <div class="pos-cell"><div class="axis-label">X (mm)</div><div class="axis-val" id="posX">---</div></div>
       <div class="pos-cell"><div class="axis-label">Y (mm)</div><div class="axis-val" id="posY">---</div></div>
       <div class="pos-cell"><div class="axis-label">Z (mm)</div><div class="axis-val" id="posZ">---</div></div>
-      <div class="pos-cell"><div class="axis-label">A Filter</div><div class="axis-val" id="posA">---</div></div>
+      <div class="pos-cell"><div class="axis-label">A Cart. tower</div><div class="axis-val" id="posA">---</div></div>
       <div class="pos-cell"><div class="axis-label">C Syringe</div><div class="axis-val" id="posE">---</div></div>
       <div class="pos-cell"><div class="axis-label">B Syr.Ht</div><div class="axis-val" id="posB">---</div></div>
     </div>
     <div class="pos-limits" style="margin-top:6px; font-size:12px; color:var(--text-dim)">
       Firmware travel limits: X 0&ndash;770 &middot; Y 0&ndash;200 &middot; Z 0&ndash;186 &middot; A 0&ndash;343 &middot; B 0&ndash;295 &middot; C 0&ndash;125 mm.
       <b>Y above 150 only on the right half (X &ge; 350)</b> &mdash; the left half fouls at high Y.
+    </div>
+    <div class="beam-row" id="beamRow" style="margin-top:8px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:12px; color:var(--text-dim)"
+         title="Storage tower light beams (M757): 1 = broken, 0 = clear. A dark emitter or an unplugged feed also reads 1. Read-only.">
+      <span>Storage beams (M757):</span>
+      <span>A <b class="beam-val" id="beamA">&ndash;</b></span>
+      <span>B <b class="beam-val" id="beamB">&ndash;</b></span>
+      <span>C1 <b class="beam-val" id="beamC1">&ndash;</b></span>
+      <span>C2 <b class="beam-val" id="beamC2">&ndash;</b></span>
+      <span id="beamStatus">no report yet</span>
+      <button class="toggle-btn" onclick="beamQuery('Read button', true)">Read beams</button>
     </div>
     <div style="margin-top:8px; display:flex; gap:8px; align-items:center;">
       <button class="toggle-btn" onclick="sendCmd('M114')">Report Position</button>
@@ -1217,7 +1228,7 @@
         <label>Z:</label><input type="number" id="stepsZ" value="1280">
       </div>
       <div class="setting-row">
-        <label>A(FiltFeed):</label><input type="number" id="stepsA" value="320">
+        <label>A(CartTwr):</label><input type="number" id="stepsA" value="" placeholder="firmware" title="The cartridge tower's steps/mm (#393). Empty: Apply M92 leaves A at the firmware's value.">
         <label>C(Syringe):</label><input type="number" id="stepsE" value="1600">
         <label>B(SyrHt):</label><input type="number" id="stepsB" value="320">
         <button onclick="applySteps()">Apply M92</button>
@@ -1230,7 +1241,7 @@
         <label>Z:</label><input type="number" id="frZ" value="50">
       </div>
       <div class="setting-row">
-        <label>A:</label><input type="number" id="frA" value="33">
+        <label>A:</label><input type="number" id="frA" value="20" title="The cartridge tower: 20 mm/s at most (owner, 2026-12-05)">
         <label>C:</label><input type="number" id="frE" value="8">
         <label>B:</label><input type="number" id="frB" value="50">
         <button onclick="applyFeedrates()">Apply M203</button>
@@ -1291,7 +1302,7 @@
       <div class="seq-title-main">Process Sequencer
         <small>Run any block on its own, or Run All to execute the enabled blocks top-to-bottom.</small>
       </div>
-      <span class="seq-homed-chip locked" id="seqHomedChip" title="Syringe, UV and Stamp unlock after a full home (a bare G28 homes X Y Z A B); dispense, purge and prime also need C homed (G28 C, at a syringe swap)">&#128274; not homed</span>
+      <span class="seq-homed-chip locked" id="seqHomedChip" title="Syringe, UV and Stamp unlock after a full home of X Y Z B (a bare G28); dispense, purge and prime also need C homed (G28 C, at a syringe swap). A (cartridge tower) and U (library tower) are shown on their own: ? unknown, &#128274; not homed, &#8962; homed, &#10003; referenced (stack count set), &#9888; not referenced.">&#128274; not homed</span>
       <label class="seq-repeat" title="Loop the whole Run All sequence">
         <input type="checkbox" id="seqRepeat"> Repeat
         <input type="number" id="seqCycles" value="1" min="0" max="9999" title="Number of cycles (0 = repeat until Stop)">
@@ -1306,7 +1317,7 @@
     <!-- Homing gate banner (hidden once all axes are homed) -->
     <div class="seq-lock-banner" id="seqLockBanner" role="status">
       <span aria-hidden="true" style="font-size:20px">&#128274;</span>
-      <div class="seq-lock-text"><b>Machine not homed.</b> Syringe, UV and Stamp are locked until every axis has been homed
+      <div class="seq-lock-text"><b>Machine not homed.</b> Syringe, UV and Stamp are locked until X, Y, Z and B have been homed
         (a full <b>G28</b>). Spin Coater and Homing are always available. Homing is required again after an E-stop, a firmware
         reset, motors-off, or a motor-power loss.</div>
       <button class="seq-btn run" id="seqHomeNowBtn" onclick="seqHomeAllNow()">&#8962; Home all axes</button>
@@ -1316,13 +1327,13 @@
     <details class="seq-block" id="seqBlock-homing" open>
       <summary>Homing <span class="seq-badge on" id="badge-homing">enabled</span></summary>
       <div class="seq-body">
-        <p class="seq-hint">Home all axes with <b>G28</b> &mdash; this is what unlocks the Syringe / UV / Stamp blocks &mdash; or tick individual axes to home only those (e.g. <b>G28 X Z</b>; partial homing does <i>not</i> unlock them).</p>
+        <p class="seq-hint">All axes sends a bare <b>G28</b>, which homes X Y Z B &mdash; this is what unlocks the Syringe / UV / Stamp blocks &mdash; or tick individual axes to home only those (e.g. <b>G28 X Z</b>; only a set that holds X Y Z B unlocks them). The storage towers (A, U) home only when named, and the syringe (C) only with <b>G28 C</b>.</p>
         <div class="seq-checks" style="margin-top:10px" id="homeChecks">
           <label class="seq-check checked"><input type="checkbox" id="homeAll" checked onchange="homeAllToggle()"> All axes</label>
           <label class="seq-check"><input type="checkbox" class="home-axis" value="X" disabled> X</label>
           <label class="seq-check"><input type="checkbox" class="home-axis" value="Y" disabled> Y</label>
           <label class="seq-check"><input type="checkbox" class="home-axis" value="Z" disabled> Z</label>
-          <label class="seq-check"><input type="checkbox" class="home-axis" value="A" disabled> A &middot; Filter Feed</label>
+          <label class="seq-check"><input type="checkbox" class="home-axis" value="A" disabled> A &middot; Cartridge tower</label>
           <label class="seq-check"><input type="checkbox" class="home-axis" value="B" disabled> B &middot; Syringe Ht</label>
           <label class="seq-check checked" title="Index-search the spincoater (M752) after homing. It references the encoder frame and, with a datum set, turns the chuck back to it; with no datum it ends OK: FRAME_REFERENCED and the sequencer warns that M751 is still owed. The first M752 after a reset also brings up the ODrive link."><input type="checkbox" id="homeSpin" checked onchange="this.closest('.seq-check').classList.toggle('checked', this.checked)"> Spincoater index</label>
         </div>
@@ -1517,31 +1528,18 @@
       <summary>Stamp &middot; Filter Pick &amp; Press <span class="seq-badge on" id="badge-stamp">enabled</span></summary>
       <div class="seq-body">
         <div class="seq-grid">
-          <div class="seq-field"><label>Stack height / cycle (mm)</label><input type="number" id="stampStack" value="4" min="0" step="0.1"><span class="seq-hint">feeder A advances this per pick (once per L/R pair when alternating)</span></div>
           <div class="seq-field"><label>Grab &rarr; move delay (s)</label><input type="number" id="stampGrabDelay" value="1" min="0" step="0.1"><span class="seq-hint">dwell after grip, before transit</span></div>
           <div class="seq-field"><label>Press hold time (s)</label><input type="number" id="stampHold" value="2" min="0" step="0.1"><span class="seq-hint">held against elastomer</span></div>
           <div class="seq-field"><label>Press force &mdash; Z depth (mm)</label><input type="number" id="stampForce" value="167" min="0" max="186" step="0.5"><span class="seq-hint">deeper = more force</span></div>
           <div class="seq-field"><label>Post-press lift Z &mdash; abs (mm)</label><input type="number" id="stampLiftZ" value="75" min="0" max="186" step="1"><span class="seq-hint">raise to this absolute Z after press, then Y homes to the limit switch (clears the spincoater, stays below the stowed lid)</span></div>
           <div class="seq-field full">
-            <label>Filter feeder side</label>
+            <label>Pick side (left / right stack)</label>
             <div class="seq-radio-row" id="stampSideRow">
               <label class="seq-radio checked"><input type="radio" name="stampSide" value="alt" checked> Alternating L / R</label>
               <label class="seq-radio"><input type="radio" name="stampSide" value="left"> Left only</label>
               <label class="seq-radio"><input type="radio" name="stampSide" value="right"> Right only</label>
               <span class="seq-hint" style="align-self:center">next pick: <b id="stampNext">Left</b></span>
             </div>
-          </div>
-          <div class="seq-field full">
-            <label>Filter feeder jog (axis A)</label>
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
-              <input type="number" id="feedJogMm" value="4" min="0" step="0.5" style="width:78px">
-              <span class="seq-hint">mm</span>
-              <input type="number" id="feedJogFeed" value="2000" min="10" step="10" style="width:90px">
-              <span class="seq-hint">mm/min</span>
-              <button class="seq-run-btn" style="border-color:var(--blue);color:var(--blue)" onclick="feederJog(1)">Advance &#9650;</button>
-              <button class="seq-run-btn" style="border-color:var(--blue);color:var(--blue)" onclick="feederJog(-1)">Retract &#9660;</button>
-            </div>
-            <span class="seq-hint">Advance raises the stack toward the gripper (A-); Retract lowers it (A+).</span>
           </div>
         </div>
 
@@ -1565,7 +1563,6 @@
             <div class="seq-field"><label>XY feed (mm/min)</label><input type="number" id="stXYF" value="24000"></div>
             <div class="seq-field"><label>Z feed (mm/min)</label><input type="number" id="stZF" value="3000"></div>
             <div class="seq-field"><label>Press feed (mm/min)</label><input type="number" id="stPF" value="300"></div>
-            <div class="seq-field"><label>Feeder A feed (mm/min)</label><input type="number" id="stAF" value="2000"></div>
           </div>
         </details>
 
@@ -1734,12 +1731,12 @@ function handleWSMessage(data) {
         // A close also fails a running sequence (#182); an open follows a close, or greets a new connection.
         okLedgerLost('bridge: serial ' + m.serial, m.serial !== 'open',
           m.serial === 'open' ? null : 'the bridge lost the serial port during the run: ' + SEQ_RELAYS_UNKNOWN);
-        if (homeReportGreet) { homeReportGreet = false; if (m.serial === 'open') homeQuery('bridge connect'); }   // a later open resets the board: its 'start' asks (#290)
+        if (homeReportGreet) { homeReportGreet = false; if (m.serial === 'open') homeQuery('bridge connect', true); }   // a later open resets the board: its 'start' asks (#290)
       } else if (m._rmr === 'button') {
         logInfo('Physical button: ' + m.name + (m.cmd ? ' → ' + m.cmd : ''));
         if (m.action) panelButton(m.action, m.cmd);   // operator panel Start / Stop (#218)
       } else if (m._rmr === 'estop') {
-        if (m.pressed) { logErr('*** PHYSICAL E-STOP PRESSED ***'); seqSetHomed(false, 'physical E-stop'); seqSetCHome('unknown', 'physical E-stop'); seqFault('physical E-stop pressed'); }
+        if (m.pressed) { logErr('*** PHYSICAL E-STOP PRESSED ***'); seqSetHomed(false, 'physical E-stop'); seqSetCHome('unknown', 'physical E-stop'); towerSetAll('unknown', 'physical E-stop'); seqFault('physical E-stop pressed'); }
         else logInfo('Physical E-stop released');
       } else if (m._rmr === 'error') {
         logErr('Bridge: ' + m.msg);
@@ -1779,6 +1776,8 @@ function setConnected(state) {
   if (state) seqSetCHome(useWS ? 'unknown' : 'no', useWS ? 'bridge connect' : 'Web Serial connect resets the board');
   lidLastDeg = null;   // the lid angle is unknown until the next M280 P1 or G28 (#191)
   homeReport = 'unknown'; homeReportGreet = !!(state && useWS);   // the homed-state report (#290)
+  beamReport = 'unknown'; beamValues = null; beamRender();          // the storage beam report (#394)
+  if (state) towerSetAll(useWS ? 'unknown' : 'no', useWS ? 'bridge connect' : 'Web Serial connect resets the board');
   if (state && !useWS) spinHomeForget();   // a Web Serial connect resets the board (DTR); a bridge connect does not (#351)
   kpForget(); kpRel = null;   // the keep-out mirror's model (#285): a Web Serial connect's 'start' sets G90 again
   // Nothing outstanding on the old connection will be answered on this one (#48). A disconnect
@@ -2076,7 +2075,8 @@ function okLedgerAdd(cmd, onOk, own = true) {
 function okLedgerOk() {
   const e = okLedger.shift();
   if (e && isCHomeCmd(e.cmd)) seqSetCHome('homed', e.cmd + ' complete');   // G28 answers only once homing is done
-  if (e && /^(G28|M18|M84)(?!\d)/i.test(e.cmd)) homeQuery();   // the firmware's own bits now (#290)
+  if (e) towerHomeAxes(e.cmd).forEach(a => towerSet(a, 'homed', e.cmd + ' complete'));   // a stack count (M758) is owed (#393)
+  if (e && /^(G28|M18|M84)(?!\d)/i.test(e.cmd)) homeQuery(null, towerHomeAxes(e.cmd).length > 0);   // the firmware's own bits now (#290); the beams after a tower home (#394)
   if (e && e.onOk) e.onOk();
 }
 
@@ -2224,7 +2224,7 @@ function jog(axis, dir) {
   sendCmd('G90'); // back to absolute
 }
 
-// Jog A (Filter Feed) or B (Syringe Height) — true linear axes
+// Jog A (cartridge tower, #394; the firmware refuses it until G28 A and M758 A) or B (Syringe Height)
 function jogAxis(axis, dir) {
   const dist = stepSize * dir;
   const feedId = axis === 'A' ? 'aFeed' : 'bFeed';
@@ -2342,7 +2342,9 @@ function applySteps() {
   const a = document.getElementById('stepsA').value;
   const e = document.getElementById('stepsE').value;
   const b = document.getElementById('stepsB').value;
-  sendCmd(`M92 X${x} Y${y} Z${z} A${a} B${b} C${e}`);
+  // An empty field is left out, so the firmware keeps its own value: A (the cartridge tower, #394)
+  // has no default here, because the retired filter feeder's 320 would make every tower move short.
+  sendCmd('M92 ' + [['X', x], ['Y', y], ['Z', z], ['A', a], ['B', b], ['C', e]].filter(([, v]) => String(v).trim() !== '').map(([k, v]) => k + v).join(' '));
   logInfo('Steps/mm updated. RAM only: lost on every controller reset, including the reset on connect (EEPROM disabled).');
 }
 
@@ -2887,8 +2889,10 @@ function numv(id, def) {
 }
 
 // ─── Homing gate ───
-// Syringe / UV / Stamp are LOCKED until the machine has done a FULL home: a bare G28, which
-// homes X Y Z A B (since #284 it no longer homes the syringe, C), or a G28 naming those five.
+// Syringe / UV / Stamp are LOCKED until the machine has done a FULL home: X Y Z B (#394, owner
+// 2026-12-05): a bare G28, or a G28 naming those four. A bare G28 has not homed the syringe (C)
+// since #284, and with #393's firmware it homes neither storage tower (A, U); today's firmware
+// still homes A in a bare G28, which the rule does not need.
 // Homing and Spin Coater are never gated. C has its own three-valued state (seqCHome, #284):
 //   'homed'   the 'ok' of a G28 that names C, from any source (okLedgerOk).
 //   'no'      firmware evidence that K is not homed: the 'start' banner (a reset), a Web Serial
@@ -2903,7 +2907,7 @@ function numv(id, def) {
 // alone: none of them unhomes K in the firmware. Since #290 the firmware's M756 report sets this
 // state, and the full-home flag, wherever the page asks (the Homed-state report block below).
 // The flag lives in the browser:
-//   set   → a full G28 completes. The sequencer awaits its 'ok'; a manual send (Home All
+//   set   → a full G28 completes (X Y Z B). The sequencer awaits its 'ok'; a manual send (Home All
 //           button, console) is followed by `M118 RMR:HOMED_ALL`, which Marlin prints back
 //           only AFTER the G28 has finished — and, on the Pi bridge, every client sees it.
 //   clear → anything that can invalidate the position: connect/disconnect, M112, M999 (only on firmware without M756),
@@ -2921,13 +2925,21 @@ const HOME_MARKER = 'RMR:HOMED_ALL';
 function g28Axes(cmd) {
   const u = String(cmd || '').replace(/;.*$/, '').trim().toUpperCase();
   if (!/^G28(\s|$)/.test(u)) return null;
-  return u.slice(3).match(/[XYZABC]/g) || [];
+  return u.slice(3).match(/[XYZABCU]/g) || [];
 }
-// A full home: a bare G28 (X Y Z A B since #284), or a G28 naming those five (C optional).
+// The axes a full home needs (#394): X Y Z B. A (the cartridge tower), C (the syringe plunger) and
+// U (the library tower) each have their own state and are not part of it.
+const FULL_HOME_AXES = ['X', 'Y', 'Z', 'B'];
+// A full home: a bare G28, or a G28 naming X Y Z B (A, C and U optional).
 function isFullHomeCmd(cmd) {
   const axes = g28Axes(cmd);
   if (!axes) return false;
-  return axes.length === 0 || ['X', 'Y', 'Z', 'A', 'B'].every(a => axes.includes(a));
+  return axes.length === 0 || FULL_HOME_AXES.every(a => axes.includes(a));
+}
+// A G28 that homes a storage tower: only one that names it (#393). Returns the towers it names.
+function towerHomeAxes(cmd) {
+  const axes = g28Axes(cmd);
+  return axes ? TOWER_AXES.filter(a => axes.includes(a)) : [];
 }
 // A G28 that homes C: only one that names it (G28.cpp, #284). A bare G28 does not.
 function isCHomeCmd(cmd) {
@@ -2949,7 +2961,11 @@ function seqSetHomed(on, why) {
 function seqApplyHomeLock() {
   const chip = document.getElementById('seqHomedChip');
   if (chip) {
-    chip.textContent = (seqHomed ? '✓ homed' : '🔒 not homed') + (seqCHome === 'homed' ? ' · C ✓' : seqCHome === 'no' ? ' · C 🔒' : ' · C ?');
+    chip.textContent = (seqHomed ? '✓ homed' : '🔒 not homed') + (seqCHome === 'homed' ? ' · C ✓' : seqCHome === 'no' ? ' · C 🔒' : ' · C ?') +
+      TOWER_AXES.map(a => ' · ' + a + ' ' + TOWER_MARKS[towerState[a]]).join('');
+    if (seqChipTitle === null) seqChipTitle = chip.title || '';   // the page's own explanation, kept in front
+    chip.title = seqChipTitle + ' Now: X Y Z B ' + (seqHomed ? 'homed' : 'not homed') + '. C (syringe plunger): ' + seqCHome +
+      '. ' + TOWER_AXES.map(a => a + ' (' + TOWER_NAMES[a] + '): ' + TOWER_TEXT[towerState[a]]).join('. ') + '.';
     chip.classList.toggle('ok', seqHomed);
     chip.classList.toggle('locked', !seqHomed);
   }
@@ -3000,6 +3016,102 @@ function syrCGateUi(what) {
   showToast('Home C first (G28 C)', 'warn');
   return false;
 }
+// ─── Storage tower state (#394, the serial contract of #393) ───
+// The cartridge tower (A, Marlin's I axis, formerly the filter feeder) and the library tower (U)
+// home only when a G28 names them, and a move on either needs a home and then a stack count
+// (M758), since the last reset or motor-power loss. Each has a state, shown in the homed chip:
+//   'unknown' page load, a bridge connect, an M112 sent, the physical E-stop event; U also on a
+//             6-character M756 report (firmware without U).
+//   'no'      not homed: its M756 bit clear, the firmware's 'start', a Web Serial connect,
+//             echo:MOTOR POWER LOST, the kill() line.
+//   'homed'   homed, no stack count seen since: its M756 bit set, or the 'ok' of a G28 naming it.
+//   'ref'     the firmware accepted a stack count: echo:RMR_STACK: axis=<U|A> n=<n> pos=<mm>.
+//   'unref'   the firmware refused a move: "Move refused: <U|A> not referenced (G28 <U|A>, then
+//             M758 <U|A><n>)". Handled like the C refusal: an error and a fault for the page that
+//             sent it, a warn toast on every other page (gotcha 30).
+// An M756 report with the bit set moves 'no' and 'unknown' to 'homed' and leaves 'homed', 'ref' and
+// 'unref' alone: the report does not show the stack count. These pages send no M758 and decide
+// nothing on the state: it is shown only. M18, M84 and the idle release leave it alone.
+const TOWER_AXES = ['A', 'U'];
+const TOWER_NAMES = { A: 'cartridge tower', U: 'library tower' };
+const TOWER_STATES = { unknown: 1, no: 1, homed: 1, ref: 1, unref: 1 };
+const TOWER_MARKS = { unknown: '?', no: '🔒', homed: '⌂', ref: '✓', unref: '⚠' };
+const TOWER_TEXT = { unknown: 'state unknown', no: 'not homed', homed: 'homed, stack count (M758) not seen',
+                     ref: 'homed and referenced (stack count set)', unref: 'not referenced (the firmware refused a move)' };
+const towerState = { A: 'unknown', U: 'unknown' };
+let seqChipTitle = null;
+function towerSet(axis, state, why) {
+  if (!TOWER_STATES[state] || !(axis in towerState)) return;
+  const was = towerState[axis];
+  towerState[axis] = state;
+  seqApplyHomeLock();
+  if (was !== state) logInfo('Storage: ' + axis + ' (' + TOWER_NAMES[axis] + ') ' + TOWER_TEXT[state] + (why ? ' (' + why + ')' : '') + '.');
+}
+function towerSetAll(state, why) { TOWER_AXES.forEach(a => towerSet(a, state, why)); }
+// The firmware refused a G0/G1 with a U or A word: that tower has no home and stack count (#393,
+// contract item 4). The line still gets its 'ok', so fail the run and halt the program here, before
+// that 'ok' arrives, if the refused command was this page's (refusedIsOwn), as the C refusal does.
+// The full-home flag and the C state stay as they are.
+function towerNotRefRx(axis) {
+  towerSet(axis, 'unref', 'the firmware refused a move');
+  const what = axis + ' is not referenced (G28 ' + axis + ', then M758 ' + axis + '<n>)';
+  if (!refusedIsOwn()) { refusedOtherRx(what); return; }
+  const msg = 'the firmware refused a ' + axis + ' move: ' + what;
+  logErr('Storage: ' + msg);
+  showToast(axis + ' move refused: ' + TOWER_NAMES[axis] + ' not referenced', 'error');
+  seqFault(msg);
+  if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
+}
+// The firmware set a tower's stack count (M758, sent by the operator or a later pick sequence).
+function towerStackRx(line) {
+  const m = /^echo:RMR_STACK: axis=([AU]) n=(\d+) pos=(-?\d+(?:\.\d+)?)\s*$/.exec(line);
+  if (!m) return false;
+  towerSet(m[1], 'ref', 'stack count ' + m[2] + ', position ' + m[3] + ' mm');
+  return true;
+}
+
+// ─── Storage beam report (M757, #394) ───
+// echo:RMR_BEAMS: A=0 B=0 C1=0 C2=0, keys always in that order, 1 = broken (pin LOW), 0 = clear.
+// A dark emitter or an unplugged feed also reads 1 (ADR-0033), so the page shows the values and
+// decides nothing on them. Asked on a bridge connect, on the firmware's 'start' and after the 'ok'
+// of a G28 naming U or A (homeQuery), and by the Read button. Firmware without M757 answers
+// 'echo:Unknown command: "M757"': no more queries until the next connect or 'start'.
+const BEAM_REPORT_CMD = 'M757';
+const BEAM_KEYS = ['A', 'B', 'C1', 'C2'];
+let beamReport = 'unknown';     // does the firmware answer M757? 'unknown' | 'yes' | 'no'
+let beamValues = null;          // the last report: { A, B, C1, C2 } as 0 / 1, or null
+function beamReportParse(line) {
+  const m = /^echo:RMR_BEAMS: A=([01]) B=([01]) C1=([01]) C2=([01])\s*$/.exec(String(line || ''));
+  if (!m) return null;
+  return { A: +m[1], B: +m[2], C1: +m[3], C2: +m[4] };
+}
+function beamQuery(why, manual) {
+  if (!isConnected) { if (manual) logErr('Not connected'); return; }
+  if (beamReport === 'no' && !manual) return;
+  if (why) logInfo('Storage: asking the beams (' + BEAM_REPORT_CMD + ', ' + why + ')');
+  sendCmd(BEAM_REPORT_CMD);
+}
+function beamRender() {
+  BEAM_KEYS.forEach(k => {
+    const e = document.getElementById('beam' + k);
+    if (!e) return;
+    const v = beamValues ? beamValues[k] : null;
+    e.textContent = v === null ? '–' : v ? '1 broken' : '0 clear';
+    e.classList.toggle('broken', v === 1);
+  });
+  const s = document.getElementById('beamStatus');
+  if (s) s.textContent = beamReport === 'no' ? 'this firmware has no M757' : beamValues ? 'last report' : 'no report yet';
+}
+function beamTrackRx(line) {
+  const b = beamReportParse(line);
+  if (b) { beamReport = 'yes'; beamValues = b; beamRender(); return true; }
+  if (/^echo:Unknown command: "M757(?!\d)/.test(line)) {
+    if (beamReport !== 'no') logInfo('Storage: this firmware has no ' + BEAM_REPORT_CMD + ' beam report.');
+    beamReport = 'no'; beamValues = null; beamRender(); return true;
+  }
+  return false;
+}
+
 function seqHomeAllNow() {
   const all = document.getElementById('homeAll');
   if (all && !all.checked) { all.checked = true; homeAllToggle(); }
@@ -3010,7 +3122,8 @@ function seqHomeAllNow() {
 // Homed-state report (M756, #290)
 // The firmware prints its own homed and trusted bits, and the axes it releases by itself when
 // idle (DISABLE_IDLE_*, a build setting; src/gcode/control/M756.cpp):
-//   echo:RMR_HOMEBITS: homed=XYZAB- trusted=XYZAB- idle=XY----   one character per axis X Y Z A B C, '-' = clear
+//   echo:RMR_HOMEBITS: homed=XYZABCU trusted=XYZABCU idle=XY-----   one character per axis X Y Z A B C U, '-' = clear
+// Firmware without the library tower (U) prints six characters, X Y Z A B C; U is then unknown (#394).
 // The page sends M756 where its inferred flags may be wrong or stale: a bridge connect (the board
 // is not reset, so the page cannot know), the firmware's 'start' (which also tells whether the
 // firmware has M756), and the 'ok' of any G28, M18 or M84, from any sender. Every page applies
@@ -3018,7 +3131,7 @@ function seqHomeAllNow() {
 // report it no longer clears the full-home flag (homedTrackTx). It is not followed by a query:
 // it prints 'Resend:' and then two 'ok's that answer nothing the ledger holds, and an M756 sent
 // on 'Resend:' would take one of them, leaving its own 'ok' to a later command.
-//   full home  = X Y Z A B each homed, and trusted unless the firmware releases it when idle. M18/M84
+//   full home  = X Y Z B each homed, and trusted unless the firmware releases it when idle (#394). M18/M84
 //                untrust every axis, so they lock. The idle release of X and Y (120 s with no move
 //                planned) falls in every UV cure longer than that, and does not: a report asked for
 //                by an unrelated event (a second page joining, a G28 C) must not fail a run that
@@ -3027,33 +3140,44 @@ function seqHomeAllNow() {
 //                gate's own, homed and trusted (keepout.cpp); the keep-out mirror reads this flag.
 //   C          = the homed bit alone, the bit the firmware's C refusal reads (G0_G1.cpp): 'homed' or
 //                'no', never 'unknown'. M18 and the idle release leave it set, as in the firmware.
+//   A, U       = the towers' homed bits (towerSet): a clear bit is 'no'; a set bit makes 'no' or 'unknown'
+//                'homed' and leaves the rest alone. A 6-character report sets U 'unknown'.
 // The inferred rules above stay: they act at once, and they are all there is on older firmware,
 // which answers 'echo:Unknown command: "M756"' (homeReport 'no', no more queries until a reset or
 // a connect). A Web Serial connect sends nothing: the board is resetting, and its 'start' asks.
 const HOME_REPORT_CMD = 'M756';
-const HOME_REPORT_AXES = ['X', 'Y', 'Z', 'A', 'B', 'C'];
+const HOME_REPORT_AXES = ['X', 'Y', 'Z', 'A', 'B', 'C', 'U'];
 // Commands whose effect on homing a report written before them does not show yet.
 const HOME_EVENT_RE = /^(G28|M18|M84)(?!\d)/i;   // M112 earns no 'ok', so it is never in the ledger
 let homeReport = 'unknown';     // does the firmware answer M756? 'unknown' | 'yes' | 'no'
 let homeReportGreet = false;    // a bridge connect: query once its greeting says the port is open
-// The bits of a report line, or null if the line is not one.
+// The bits of a report line, or null if the line is not one. Every field has seven characters
+// (X Y Z A B C U) or every field six (firmware without U): then U's bits are null (unknown).
 function homeReportParse(line) {
-  const F = '([X-][Y-][Z-][A-][B-][C-])';
-  const m = new RegExp('^echo:RMR_HOMEBITS: homed=' + F + ' trusted=' + F + ' idle=' + F + '\\s*$').exec(String(line || ''));
-  if (!m) return null;
-  const bits = s => Object.fromEntries(HOME_REPORT_AXES.map((a, i) => [a, s[i] === a]));
-  return { homed: bits(m[1]), trusted: bits(m[2]), idle: bits(m[3]) };
+  const s = String(line || '');
+  for (const n of [7, 6]) {
+    const F = '(' + HOME_REPORT_AXES.slice(0, n).map(a => '[' + a + '-]').join('') + ')';
+    const m = new RegExp('^echo:RMR_HOMEBITS: homed=' + F + ' trusted=' + F + ' idle=' + F + '\\s*$').exec(s);
+    if (!m) continue;
+    const bits = f => Object.fromEntries(HOME_REPORT_AXES.map((a, i) => [a, i < n ? f[i] === a : null]));
+    return { homed: bits(m[1]), trusted: bits(m[2]), idle: bits(m[3]), hasU: n === 7 };
+  }
+  return null;
 }
 // Ask the firmware, unless it has said it cannot. Fire-and-forget: its 'ok' goes to its own
 // ledger entry (#48), so a running program or sequencer step is not advanced by it.
-function homeQuery(why) {
-  if (!isConnected || homeReport === 'no') return;
-  if (why) logInfo('Homing gate: asking the firmware (' + HOME_REPORT_CMD + ', ' + why + ')');
-  sendCmd(HOME_REPORT_CMD);
+// With beams, the storage beam report (M757) is asked right after it (#394).
+function homeQuery(why, beams) {
+  if (!isConnected) return;
+  if (homeReport !== 'no') {
+    if (why) logInfo('Homing gate: asking the firmware (' + HOME_REPORT_CMD + ', ' + why + ')');
+    sendCmd(HOME_REPORT_CMD);
+  }
+  if (beams) beamQuery();
 }
 // After the firmware's 'start' (the board reset, and may run another build) the page asks.
 function homeQueryRx(line) {
-  if (line === 'start') { homeReport = 'unknown'; homeQuery('firmware started'); }
+  if (line === 'start') { homeReport = 'unknown'; beamReport = 'unknown'; beamValues = null; beamRender(); homeQuery('firmware started', true); }
 }
 function homeReportRx(rep) {
   if (homeReport !== 'yes') logInfo('Homing gate: the firmware reports its homed state (' + HOME_REPORT_CMD + '); the flags follow it from now on.');
@@ -3062,21 +3186,25 @@ function homeReportRx(rep) {
   // homing command behind it ran after the report: its own report follows, and this one is stale.
   const i = okLedger.findIndex(e => /^M756(?!\d)/i.test(e.cmd));
   if (okLedger.slice(i + 1).some(e => HOME_EVENT_RE.test(e.cmd))) return;
-  const five = HOME_REPORT_AXES.slice(0, 5);
-  const lost = five.filter(a => !rep.homed[a]);
-  const released = five.filter(a => rep.homed[a] && !rep.trusted[a]);
+  const lost = FULL_HOME_AXES.filter(a => !rep.homed[a]);
+  const released = FULL_HOME_AXES.filter(a => rep.homed[a] && !rep.trusted[a]);
   const loose = released.filter(a => !rep.idle[a]), idled = released.filter(a => rep.idle[a]);
   const why = 'firmware report' + (lost.length ? ', not homed: ' + lost.join(' ') : '') +
               (loose.length ? ', not trusted (steppers released): ' + loose.join(' ') : '') +
               (idled.length ? ', released while idle (still counted homed): ' + idled.join(' ') : '');
   seqSetHomed(!lost.length && !loose.length, why);
   seqSetCHome(rep.homed.C ? 'homed' : 'no', 'firmware report');
+  TOWER_AXES.forEach(a => {
+    if (rep.homed[a] === null) towerSet(a, 'unknown', 'the firmware reports no ' + a + ' axis');
+    else if (!rep.homed[a]) towerSet(a, 'no', 'firmware report');
+    else if (towerState[a] === 'no' || towerState[a] === 'unknown') towerSet(a, 'homed', 'firmware report');
+  });
 }
 // Commands (from this UI, or echoed by the bridge from another client / a physical button)
 // that invalidate the homed position.
 function homedTrackTx(cmd) {
   const u = String(cmd || '').trim().toUpperCase();
-  if (/^M112\b/.test(u)) { seqSetHomed(false, 'emergency stop'); seqSetCHome('unknown', 'M112 sent'); }   // the kill line may never arrive
+  if (/^M112\b/.test(u)) { seqSetHomed(false, 'emergency stop'); seqSetCHome('unknown', 'M112 sent'); towerSetAll('unknown', 'M112 sent'); }   // the kill line may never arrive
   else if (/^M999\b/.test(u)) { if (homeReport !== 'yes') seqSetHomed(false, 'firmware reset'); }   // the firmware keeps its homing through M999 (#290)
   else if (/^M(18|84)\b/.test(u)) seqSetHomed(false, 'steppers disabled — the axes may have moved');
 }
@@ -3092,20 +3220,23 @@ function homedTrackRx(line) {
     if (homeReport !== 'no') logInfo('Homing gate: this firmware has no ' + HOME_REPORT_CMD + ' report; the flags stay inferred from the serial stream.');
     homeReport = 'no'; return;
   }
+  if (beamTrackRx(line)) return;     // the storage beam report (M757, #394)
+  if (towerStackRx(line)) return;    // a stack count the firmware accepted (M758, #393)
   if (line.indexOf(HOME_MARKER) >= 0) { seqSetHomed(true, 'full G28 confirmed by the firmware'); return; }
-  if (line === 'start') { seqSetHomed(false, 'firmware (re)started'); seqSetCHome('no', 'firmware (re)started'); relaysOffByFirmware(); lidLastDeg = null; spinHomeForget(); return; }   // lid angle unknown again (#191); the RAM datum is gone (#351)
+  if (line === 'start') { seqSetHomed(false, 'firmware (re)started'); seqSetCHome('no', 'firmware (re)started'); towerSetAll('no', 'firmware (re)started'); relaysOffByFirmware(); lidLastDeg = null; spinHomeForget(); return; }   // lid angle unknown again (#191); the RAM datum is gone (#351)
   if (/MOTOR POWER LOST/.test(line)) {
     seqSetHomed(false, 'motor power lost'); seqFault('MOTOR POWER LOST — the firmware halted motion; re-home (G28)');
-    if (/^echo:MOTOR POWER LOST/.test(line)) { relaysOffByFirmware(); seqSetCHome('no', 'motor power lost'); }   // the firmware unhomed every axis
+    if (/^echo:MOTOR POWER LOST/.test(line)) { relaysOffByFirmware(); seqSetCHome('no', 'motor power lost'); towerSetAll('no', 'motor power lost'); }   // the firmware unhomed every axis
     return;
   }
   if (/Move refused: re-home/.test(line)) { seqSetHomed(false, 'the firmware refused a move'); seqFault('the firmware refused a move — re-home (G28) after the motor-power loss'); return; }
   if (/Move refused: keep-out/.test(line)) { keepoutRefusedRx(line); return; }
   if (/Move refused: C not homed/.test(line)) { cNotHomedRx(); return; }
+  { const t = /Move refused: ([AU]) not referenced/.exec(line); if (t) { towerNotRefRx(t[1]); return; } }   // #393
   if (/UV inhibited: lid open/.test(line)) { uvRefusedRx(false); return; }
   if (/UV cut: lid opened/.test(line)) { uvRefusedRx(true); return; }
   if (/^Error:/.test(line) && seqRunning) seqFault(line);
-  if (/^Error:Printer halted\. kill\(\) called!/.test(line)) { relaysOffByFirmware(); seqSetCHome('no', 'firmware halted (kill)'); }   // only a reset recovers
+  if (/^Error:Printer halted\. kill\(\) called!/.test(line)) { relaysOffByFirmware(); seqSetCHome('no', 'firmware halted (kill)'); towerSetAll('no', 'firmware halted (kill)'); }   // only a reset recovers
 }
 // The firmware's UV lid interlock refused a UV-on ("UV inhibited: lid open") or cut the lamp
 // ("UV cut: lid opened"). Either way the lamp is OFF now, whatever button was pressed last:
@@ -3138,7 +3269,7 @@ function refusedOtherRx(what) {
 // The line still gets its 'ok', so a sequencer step or a program line would carry on as if
 // the plunger had moved: fail the run and halt the program here, before that 'ok' arrives,
 // if the refused command was this page's (refusedIsOwn). The full-home flag stays as it is
-// (X Y Z A B are still homed); the C state follows the firmware, which has just said C is not
+// (X Y Z B are still homed); the C state follows the firmware, which has just said C is not
 // homed, on every page.
 function cNotHomedRx() {
   seqSetCHome('no', 'the firmware refused a C move');
@@ -3413,7 +3544,7 @@ async function runHomingBlock() {
   const all = document.getElementById('homeAll').checked;
   const axes = all ? [] : Array.from(document.querySelectorAll('.home-axis:checked')).map(c => c.value);
   const cmd = axes.length ? ('G28 ' + axes.join(' ')) : 'G28';
-  await seqCmd(cmd, true, 240000);   // a full home (X Y Z A B + bumps) can take a couple of minutes
+  await seqCmd(cmd, true, 240000);   // a full home (X Y Z B + bumps; today's firmware adds A) can take a couple of minutes
   if (isFullHomeCmd(cmd)) {
     seqSetHomed(true, 'G28 complete');
     await seqCmd('M118 ' + HOME_MARKER);   // let every other client on the bridge know, too
@@ -3736,9 +3867,9 @@ function kpTrackTx(cmd) {
     else if (/^G28(?!\d)/.test(u)) {
       // Every axis here homes to its minimum, 0 (Configuration.h *_HOME_DIR -1, *_MIN_POS 0), and homing
       // clears the axis's G92 shift (motion.cpp set_axis_is_at_home()). A G28 that names no axis homes
-      // them all; one naming only A or C leaves these four alone. G28 O skips the axes already homed,
+      // them all; one naming only A, C or U leaves these four alone. G28 O skips the axes already homed,
       // so the page cannot tell which ones moved: they become unknown.
-      const rest = u.slice(3), named = rest.replace(/[^XYZABC]/g, ''), skip = rest.includes('O');
+      const rest = u.slice(3), named = rest.replace(/[^XYZABCU]/g, ''), skip = rest.includes('O');   // U: a G28 U homes only the library tower (#393)
       KP_AXES.forEach(a => {
         if (named && !named.includes(a)) return;
         kpPos[a] = skip ? null : 0;
@@ -4225,7 +4356,6 @@ const uvCanvas = (function () {
 
 // ─── Block: Stamp (filter pick & press) ───
 let stampAltNext = 'left';   // side used on the next 'alternating' cycle
-let stampAltPick = 0;        // pick counter within alternating mode (for once-per-pair feed)
 
 function updateStampNext() {
   const sel = document.querySelector('input[name="stampSide"]:checked');
@@ -4253,7 +4383,6 @@ function stampGuard(liftZ, pressZ, approachZ) {
 }
 
 async function runStampBlock() {
-  const mode   = document.querySelector('input[name="stampSide"]:checked').value;
   const pressZ = numv('stampForce', 167);
   const approachZ = numv('stApproachZ', 150);
   const liftZ = numv('stampLiftZ', 75);   // post-press clearance: absolute Z that clears the spincoater (smaller Z = higher)
@@ -4265,8 +4394,6 @@ async function runStampBlock() {
   const xyF = Math.round(numv('stXYF', 24000));
   const zF  = Math.round(numv('stZF', 3000));
   const pF  = Math.round(numv('stPF', 300));
-  const aF  = Math.round(numv('stAF', 2000));
-  const stack = numv('stampStack', 0);
   const grabDelay = numv('stampGrabDelay', 0);
   const hold = numv('stampHold', 0);
   const spinX = numv('stSX', 111), spinY = numv('stSY', 23);
@@ -4284,21 +4411,8 @@ async function runStampBlock() {
   await seqCmd('G1 Y' + pickY + ' F' + xyF);
   await seqCmd('M400');                 // M280 acts when parsed, not when the XY moves finish (gotcha #10)
   await seqCmd('M280 P0 S' + gOpen);   // open now that the arm is over the pick
-  // Advance feeder by one stack height (relative).
-  // A single shared carriage (axis A) lifts BOTH the L and R stacks together, so
-  // one L + one R pick lowers both columns by one filter → the carriage should rise
-  // by one `stack` per L+R PAIR. Advancing every pick (correct for left-/right-only)
-  // double-raises in alternating mode, so there we advance only once every two picks.
-  let advanceFeed = stack > 0;
-  if (mode === 'alt') {
-    stampAltPick = (stampAltPick + 1) % 2;
-    advanceFeed = advanceFeed && (stampAltPick === 0);   // only on completion of a pair
-  }
-  if (advanceFeed) {
-    await seqCmd('G91');
-    await seqCmd('G1 A-' + stack.toFixed(3) + ' F' + aF);   // feeder homes to MAX (343); advance = A- (A+ is clamped at the max soft-endstop)
-    await seqCmd('G90');
-  }
+  // No stack advance (#394): the filter feeder that raised the stacks on A is retired, and A is
+  // the cartridge tower now, which moves only with a home and a stack count (M758, #393).
   await seqCmd('M400');
   // Descend & grab
   await seqCmd('G1 Z' + grabZ + ' F' + zF);
@@ -4373,19 +4487,6 @@ function plungerMove() {
   const pos = numv('plungerPos', 0), feed = Math.round(numv('plungerFeed', 300));
   sendCmd('G90');
   sendCmd('G1 C' + pos.toFixed(3) + ' F' + feed);
-}
-// Relative jog for the filter feeder (axis A). dir +1 = advance/raise the stack
-// toward the gripper (A-), dir -1 = retract (A+). A homes to MAX (343), so A+ is
-// clamped at the max soft-endstop; advancing is always A-.
-function feederJog(dir) {
-  if (!isConnected) { logErr('Not connected'); return; }
-  if (seqRunning) { logErr('Sequencer is busy'); return; }
-  if (!seqHomeGate('Feeder jog')) return;
-  const amt = numv('feedJogMm', 4), feed = Math.round(numv('feedJogFeed', 2000));
-  const signed = (dir > 0 ? -amt : amt);
-  sendCmd('G91');
-  sendCmd('G1 A' + signed.toFixed(3) + ' F' + feed);
-  sendCmd('G90');
 }
 // Convert the hand-measured mm-per-mL into the read-only mm displays.
 function syrCalc() {
@@ -5335,8 +5436,8 @@ const rmrLog = (function () {
     'syrBarrelId', 'syrStroke', 'syrMaxDose', 'syrMaxRetract', 'syrPurgeVol', 'syrPurgeFeed', 'syrIdleLimit', 'syrPurgeOnRun', 'syrPrimeVol',
     'seqSpinRPM', 'seqSpinDur', 'seqSpinRise', 'seqSpinSink', 'seqSpinHome',
     'uvTime', 'uvSeqPin', 'uvLid', 'uvSpinHome', 'uvLidClose', 'uvLidOpen', 'uvArgon', 'uvArgonLead', 'uvArgonLag', 'uvArgonPin',
-    'stampStack', 'stampGrabDelay', 'stampHold', 'stampForce', 'stampLiftZ',
-    'stLX', 'stLY', 'stLZ', 'stRX', 'stRY', 'stRZ', 'stSX', 'stSY', 'stApproachZ', 'stDX', 'stDZ', 'stSafeZ', 'stGOpen', 'stGClose', 'stXYF', 'stZF', 'stPF', 'stAF'];
+    'stampGrabDelay', 'stampHold', 'stampForce', 'stampLiftZ',
+    'stLX', 'stLY', 'stLZ', 'stRX', 'stRY', 'stRZ', 'stSX', 'stSY', 'stApproachZ', 'stDX', 'stDZ', 'stSafeZ', 'stGOpen', 'stGClose', 'stXYF', 'stZF', 'stPF'];
   function seqSnapshot() {
     const o = {};
     SEQ_IDS.forEach(id => { const e = el(id); if (!e || (!e.type && e.value === undefined)) return; o[id] = (e.type === 'checkbox') ? !!e.checked : e.value; });

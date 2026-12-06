@@ -4,7 +4,7 @@
 // per axis X Y Z A B C, '-' = bit clear; idle = the axes the build releases when idle;
 // src/gcode/control/M756.cpp). Each page:
 //   - parses only that exact shape (homeReportParse);
-//   - sets the full-home flag from X Y Z A B homed, and trusted unless the axis is in idle (M18/M84
+//   - sets the full-home flag from X Y Z B homed (#394; A, C and U are not part of it), and trusted unless the axis is in idle (M18/M84
 //     lock, the idle release during a long UV cure does not; with KEEPOUT_GATE idle is empty and the
 //     rule is the gate's own), and the C state from the homed bit alone ('homed' or 'no', the bit
 //     G0_G1.cpp's C refusal reads);
@@ -86,15 +86,17 @@ for (const FILE of process.argv.slice(2)) {
   ok('the connect alone: not homed, C unknown, nothing sent yet', homed() === false && cState() === 'unknown' && wire.length === 0, [homed(), cState(), [...wire]]);
   bridge({ _rmr: 'status', serial: 'open', port: '/dev/rmr-mega', caps: ['state'] });
   const gcode = () => wire.filter(w => w[0] !== '{');   // the page's {_rmr:'state'} to the bridge is no G-code
-  ok('the greeting (port open) sends one M756', gcode().length === 1 && gcode()[0] === 'M756', [...wire]);
+  ok('the greeting (port open) sends M756, then the beam report M757 (#394)', JSON.stringify(gcode()) === '["M756","M757"]', [...wire]);
   bridge({ _rmr: 'tx', cmd: 'M756', source: 'ws' });   // the bridge's echo of this page's write
-  ok('its echo puts it in the ok ledger', JSON.stringify(ledger()) === '["M756"]', ledger());
+  bridge({ _rmr: 'tx', cmd: 'M757', source: 'ws' });
+  ok('their echoes put them in the ok ledger', JSON.stringify(ledger()) === '["M756","M757"]', ledger());
   await answer(ALL);
+  await answer('echo:RMR_BEAMS: A=0 B=0 C1=0 C2=0');
   ok('the report restores the full-home flag and C', homed() === true && cState() === 'homed', [homed(), cState()]);
   ok('the chip says so', /homed/.test(chip()) && /C \u2713/.test(chip()), chip());
-  ok('and the M756 was answered by its own ok', ledger().length === 0, ledger());
+  ok('and the M756 and M757 were answered by their own oks', ledger().length === 0, ledger());
   bridge({ _rmr: 'status', serial: 'open', port: '/dev/rmr-mega' });
-  ok('a later port open sends nothing (the board resets; its start asks)', queries() === 1, [...wire]);
+  ok('a later port open sends nothing (the board resets; its start asks)', queries() === 1 && gcode().length === 2, [...wire]);
 
   fresh({ full: false, c: 'unknown' });
   viaBridge(); ev('setConnected')(true); wire.length = 0;
@@ -103,7 +105,7 @@ for (const FILE of process.argv.slice(2)) {
   webSerial();
 
   // == 3: what the bits mean ==
-  console.log('\n3  full home = X Y Z A B homed, and trusted unless idle-released; C = the homed bit');
+  console.log('\n3  full home = X Y Z B homed, and trusted unless idle-released; C = the homed bit');
   const cases = [
     ['everything homed and trusted', ALL, true, 'homed'],
     ['a bare G28: C never homed', REPORT('XYZAB-', 'XYZAB-'), true, 'no'],
@@ -111,7 +113,11 @@ for (const FILE of process.argv.slice(2)) {
     ['X and Y released, a build with no idle release (KEEPOUT_GATE, idle=------)', REPORT('XYZABC', '--ZABC', '------'), false, 'homed'],
     ['Z released (no idle axis): not a full home', REPORT('XYZABC', 'XY-ABC'), false, 'homed'],
     ['after M18: all released, C stays homed', REPORT('XYZABC', '------'), false, 'homed'],
-    ['A never homed', REPORT('XYZ-BC', 'XYZ-BC'), false, 'homed'],
+    ['A never homed (a tower, not part of a full home since #394)', REPORT('XYZ-BC', 'XYZ-BC'), true, 'homed'],
+    ['B never homed', REPORT('XYZA-C', 'XYZA-C'), false, 'homed'],
+    ['7 characters: everything homed', REPORT('XYZABCU', 'XYZABCU', 'XY-----'), true, 'homed'],
+    ['7 characters: a bare G28 of #393 (X Y Z B)', REPORT('XYZ-B--', 'XYZ-B--', 'XY-----'), true, 'no'],
+    ['7 characters: Z released, U homed', REPORT('XYZABCU', 'XY-ABCU', 'XY-----'), false, 'homed'],
     ['after a reset: nothing homed', REPORT('------', '------'), false, 'no'],
   ];
   for (const [what, line, wantFull, wantC] of cases) {
@@ -144,9 +150,10 @@ for (const FILE of process.argv.slice(2)) {
   fresh({ full: true, c: 'homed' });
   await ev('sendCmd')('G1 X5');
   rx('start'); await flush();
-  ok("'start': the old ledger is gone, the M756 is the only entry", JSON.stringify(ledger()) === '["M756"]' && wire.at(-1) === 'M756', [ledger(), [...wire]]);
+  ok("'start': the old ledger is gone, M756 and the beam report M757 are the only entries", JSON.stringify(ledger()) === '["M756","M757"]' && wire.at(-1) === 'M757', [ledger(), [...wire]]);
   ok("'start': the inferred flags first (not homed, C no)", homed() === false && cState() === 'no', [homed(), cState()]);
   await answer(REPORT('------', '------'));
+  await answer('echo:RMR_BEAMS: A=0 B=0 C1=0 C2=0');
   ok("'start': the report agrees", homed() === false && cState() === 'no' && ledger().length === 0, [homed(), cState(), ledger()]);
 
   for (const [support, want] of [['yes', true], ['unknown', false], ['no', false]]) {
@@ -211,7 +218,7 @@ for (const FILE of process.argv.slice(2)) {
   // == 8: whole runs against a fake firmware that answers every line, M756 included ==
   console.log("\n8  a Homing block and a program run to the end with the queries in between");
   // Answers each written line in order, as Marlin does: G28 homes and trusts the axes it names (a
-  // bare G28: X Y Z A B), M18/M84 untrust every axis, M756 prints the report, M118 echoes its text.
+  // bare G28 of today's firmware: X Y Z A B), M18/M84 untrust every axis, M756 prints the report, M118 echoes its text.
   function fakeMarlin(state) {
     let seen = wire.length, stop = false;
     (async () => {

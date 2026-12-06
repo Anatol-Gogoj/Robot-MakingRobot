@@ -51,6 +51,7 @@ const checks = [
   { issue: '#286', name: 'lid gate refusal and frame marker: both pages', script: 'spin-lid-gate-frame.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#285', name: 'keep-out table and mirror: both pages', script: 'keepout.test.mjs',             args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#290', name: 'firmware homed-state report: both pages', script: 'home-report.test.mjs',     args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#394', name: 'storage towers, full home X Y Z B, beams: both pages', script: 'storage-towers.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
 ];
 
 const verbose = process.argv.includes('-v');
