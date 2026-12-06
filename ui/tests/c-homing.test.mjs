@@ -1,6 +1,6 @@
 // Issue #284: a bare G28 no longer homes C, and C has its own three-valued UI state.
 //
-// Drives the shipped pages, both from one row. The full-home gate means X Y Z A B. The C state
+// Drives the shipped pages, both from one row. The full-home gate means X Y Z B (#394). The C state
 // (seqCHome) is 'homed' on the 'ok' of a G28 that names C, whoever sent it; 'no' only on firmware
 // evidence that K is unhomed (the 'start' banner, a Web Serial connect, echo:MOTOR POWER LOST, the
 // kill() line, the firmware's own C refusal); 'unknown' on page load, a bridge connect, an M112 and
@@ -61,7 +61,7 @@ for (const FILE of process.argv.slice(2)) {
   async function stopRun() { if (ev('seqRunning')) { ev('seqStop')(); await until(() => !ev('seqRunning')); } }
 
   // == 1: which G28 is a full home, which homes C ==
-  console.log('\n1  a full home means X Y Z A B; only a G28 naming C homes C');
+  console.log('\n1  a full home means X Y Z B (#394); only a G28 naming C homes C');
   const full = c => ev('isFullHomeCmd')(c), homesC = c => ev('isCHomeCmd')(c);
   ok('bare G28 is a full home and does not home C', full('G28') && !homesC('G28'));
   ok('G28 X Y Z A B is a full home', full('G28 X Y Z A B') && !homesC('G28 X Y Z A B'));
