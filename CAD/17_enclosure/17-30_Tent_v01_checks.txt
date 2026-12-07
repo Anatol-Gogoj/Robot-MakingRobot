@@ -1,4 +1,4 @@
-Enclosure tent (issue 344) v01 from the enclosure interface v20261205-C: checks
+Enclosure tent (issue 344) v01 from the enclosure interface v20261207-A: checks
 Result: 0 check(s) failed, 7 owed, 0 warning(s)
 Frame: X = machine X, Y from the front lower member's inner face toward the back, h above the bench (no feet)
 A failed check reads OWED when it rests on an ASSUMED, PHOTO or PROVISIONAL value (the interface's or this part's), FAIL otherwise; only a FAIL exits non-zero
@@ -94,6 +94,8 @@ Tent parts against the keep-ins (free film 25 from moving parts; rigid parts, ho
   PASS  Storage_LibraryTower meets no tent part (none)
   PASS  Storage_LibraryPadRise meets no tent part (none)
   PASS  Storage_CartridgeTower meets no tent part (none)
+  PASS  Storage_LibraryBeams meets no tent part (none)
+  PASS  Storage_CartridgeBeams meets no tent part (none)
   PASS  Storage_PrepTowers meets no tent part (none)
   PASS  Payload_A meets no tent part (none)
   PASS  Payload_B meets no tent part (none)
@@ -107,9 +109,9 @@ Tent parts against the keep-ins (free film 25 from moving parts; rigid parts, ho
         rests on YStepperZone (ASSUMED), HookLoopT (ASSUMED)
   OWED  YStepper_Right: free film and zips 24.0 away (Film_FSTO_free; >= 25), rigid parts, strips and held film 4.0 (Film_FSTO_flange; >= 10)
         rests on YStepperZone (ASSUMED), HookLoopT (ASSUMED)
-  OWED  ControlBox meets no tent part (Tie_RB_low (6754 mm3), Br_RB_tielow_post (93 mm3), Br_RB_tielow_frame (613 mm3))
+  OWED  ControlBox meets no tent part (Tie_RF_low (1828 mm3), Tie_RB_low (4926 mm3), Br_RB_tielow_post (56 mm3), Br_RB_tielow_frame (366 mm3))
         rests on StripLeftX (ASSUMED)
-  OWED  ControlBox_liftout meets no tent part (Tie_RF_up (7401 mm3), Tie_RB_up (1688 mm3), Br_RF_tielow_frame (422 mm3), Br_RF_tieup_post (519 mm3), Br_RF_tieup_frame (3400 mm3), Br_RB_tielow_frame (76 mm3), Br_RB_tieup_post (93 mm3), Br_RB_tieup_frame (612 mm3))
+  OWED  ControlBox_liftout meets no tent part (Tie_RF_up (7401 mm3), Tie_RB_up (1231 mm3), Br_RF_tielow_post (519 mm3), Br_RF_tielow_frame (3400 mm3), Br_RF_tieup_post (519 mm3), Br_RF_tieup_frame (3400 mm3), Br_RB_tielow_post (56 mm3), Br_RB_tielow_frame (365 mm3), Br_RB_tieup_post (56 mm3), Br_RB_tieup_frame (365 mm3))
         rests on StripLeftX (ASSUMED)
   PASS  Storage_HandPath_P-ULM meets no tent part (none)
   PASS  Gantry_tall_zone: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
@@ -122,6 +124,7 @@ Tent parts against the keep-ins (free film 25 from moving parts; rigid parts, ho
   PASS  Gantry_left_lower: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
   PASS  Gantry_left_top: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
   PASS  Gantry_right_lower: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
+  PASS  Gantry_right_middle: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
   PASS  Gantry_right_top: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
   PASS  Gantry_post_-102_-20: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
   PASS  Gantry_post_-102_459: no tent part enters it (the film and the flanges may touch, TallGuidedClear 0; none)
@@ -143,11 +146,11 @@ Tent parts against the keep-ins (free film 25 from moving parts; rigid parts, ho
   PASS  the interface's ChaseCap_FrontRight: no tent part enters it; strips and flanges only lie on it (none)
   PASS  the interface's ChaseBaffle_CornerLeft: no tent part enters it; strips and flanges only lie on it (none)
   PASS  the interface's ChaseBaffle_CornerRight: no tent part enters it; strips and flanges only lie on it (none)
-  OWED  the interface's Collar_P-MAINS: no tent part enters it; strips and flanges only lie on it (Br_RB_tielow_frame (318 mm3))
+  OWED  the interface's Collar_P-MAINS: no tent part enters it; strips and flanges only lie on it (Br_RB_tielow_frame (110 mm3))
         rests on StripLeftX (ASSUMED)
   PASS  the interface's Collar_P-PSU: no tent part enters it; strips and flanges only lie on it (none)
   PASS  roof film sag between the front and back ring rails (span 459): 5.0 mm at 20 N/m pretension under its own weight (3.8 N/m2), within 25 (the roof's 50 over the tallest part less the film's 25); it needs at least 4.0 N/m
-  info  inside pressure lifts the roof: about 1.24 Pa at the roof (the interface's air model with the grille's free area) against 3.8 Pa of film weight
+  info  inside pressure lifts the roof: about 1.21 Pa at the roof (the interface's air model with the grille's free area) against 3.8 Pa of film weight
   PASS  Left skirt (hook strip and loop 4.0 + film 0.3 on the skin's inner face, h 390..420) stands 25.7 from the Y stepper's motor face (X -177.8, 30.0 inside the side plane; its band h 360..520 overlaps the skirt's), as free-moving film (>= 25)
   PASS  Right skirt (hook strip and loop 4.0 + film 0.3 on the skin's inner face, h 390..420) stands 25.7 from the Y stepper's motor face (X 970.0, 30.0 inside the side plane; its band h 360..520 overlaps the skirt's), as free-moving film (>= 25)
   PASS  the back-left upper strut and its brackets (Y 458.79..478.79, h 310..350) stand 14.5 from the design C2 lid's swept slab (h 295.2..338.1, parked at the rear left; >= 10)
@@ -167,8 +170,8 @@ Access and the open flaps
 Roof outlet
   PASS  the grille frame (X 240.0..330.0, Y 168.0..332.0, h 1112.4..1134.4) lies inside the ring, against the cross bar's -X face
   PASS  the grille's opening is the interface's outlet: the frame's plate stands just outside its left, front and back edges and is open just inside them, X 255..330, Y 183..317 (100.5 cm2); its bars leave 84.8 cm2 free (84 %)
-  PASS  with the grille's free area every opening still flows out at 0.2 m/s or more: lowest 0.765 m/s, outlet 0.875 m/s, 0.943 Pa at the bench and 1.235 Pa at the roof (the interface's stack model)
-  PASS  FFU flow margin: with the grille every opening keeps 0.2 m/s out down to 25.9 CFM from the FFU (65 % of the 40 CFM design flow), against 27.4 CFM with the bare 100.5 cm2 opening: the grille keeps the interface's margin
+  PASS  with the grille's free area every opening still flows out at 0.2 m/s or more: lowest 0.755 m/s, outlet 0.867 m/s, 0.918 Pa at the bench and 1.211 Pa at the roof (the interface's stack model)
+  PASS  FFU flow margin: with the grille every opening keeps 0.2 m/s out down to 26.0 CFM from the FFU (65 % of the 40 CFM design flow), against 27.5 CFM with the bare 100.5 cm2 opening: the grille keeps the interface's margin
   PASS  outlet clamp: an M3 x 12 from the clamp ring's top (h 1137.7) ends at h 1125.7, through 2.1 of the 2.4 nut (its pocket h 1125.4..1127.8) and 0.0 past the boss
   PASS  the grille frame and clamp ring meet no other tent part (none)
 
