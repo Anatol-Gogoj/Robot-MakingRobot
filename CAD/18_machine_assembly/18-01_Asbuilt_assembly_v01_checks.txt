@@ -1,0 +1,620 @@
+As-built machine assembly (issue 406) v20261207-A: checks
+Frame: X = machine X, Y from the front lower member's inner face toward the back (machine Y = 293.6875 - Y), h above the bench; the interfaces' shared frame, as 18-00
+Tags: MEAS measured (the scan's values are MEAS with their report section), CAD from another generator, INTERFACE chosen (the owner's approved moves are INTERFACE), DERIV derived, PROVISIONAL agreed with a lead, PHOTO photo estimate, ASSUMED not measured. A clash rests on the values that place one part and not the other; it reads OWED when one of those is PROVISIONAL, PHOTO or ASSUMED, FAIL otherwise. A part drawn as the box of its scan points rests on Scan.Env.<part> (ASSUMED). DIFF: two sources disagree. RULE: a clash an operating rule avoids
+
+Scan inputs (local, never in the repo): scans (local)/analysis/scan_measurements_2026-12-05.md (local, git-excluded); scans (local)/analysis/RMR_scan_machine_frame_3mm_raw.ply (local, git-excluded)
+Not modelled: the dismantled filter-feed pole in the box space and the tripod light (clutter, owner 2026-12-05), loose bench items, hanging cables, the room. The Z carriage between the head's band 100 and the Z column's bottom (h 432..520) is not separated from the X beam in the scan and is not drawn
+
+Sources
+  repo HEAD 34723b8 2026-12-07 Merge pull request #403 from Anatol-Gogoj/claude/402-regen-13-18-3a5ea9
+  working tree: uncommitted changes, so a file's last commit below may not be what was read: ?? tools/build_asbuilt_assembly.py
+  tools/enclosure_interface.py                                           last commit d9cfc65 2026-12-05
+  tools/build_enclosure_interface.py                                     last commit ba6d956 2026-12-05
+  tools/stowage_interface.py                                             last commit 883bacc 2026-12-05
+  tools/build_head_interface.py                                          last commit 35bf3a4 2026-12-05
+  tools/build_mask_stowage.py                                            last commit 2fc8354 2026-11-29
+  tools/draw_wiring.py                                                   last commit ac7c821 2026-12-06
+  tools/build_machine_assembly.py                                        last commit 5a99d70 2026-12-05
+  tools/build_asbuilt_assembly.py                                        last commit none (untracked)
+  CAD/10_dispense/10-10_Tip_cap_v03_assembly.step                        last commit dc01e01 2026-11-29
+  CAD/11_spin_coater/11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP   last commit bbea2a0 2026-11-29
+  CAD/11_spin_coater/11-10_Lid_diffuser_v02_assembly.step                last commit 693f73b 2026-11-29
+  CAD/15_storage_towers/15-10_Belt_elevator_v04_assembly.step            last commit a1c04cd 2026-12-05
+  CAD/13_control_box/13-00_Control_box_blocks_v01.step                   last commit 3719f1b 2026-12-06
+  CAD/13_control_box/13-10_Operator_panel_v01.step                       last commit a1b358d 2026-12-03
+  interface versions: enclosure v20261205-C, storage v20261205-E, belt elevator generator v20261128-E
+  pending upstream, picked up on a rerun with no edit here: #349 (head readings: syringe tower X and top), #281 (storage revision D, cartridge bore), #350 (no feet in tools/draw_wiring.py)
+
+Scan against the interfaces: every quantity both state, scan minus interface (mm). The scan's outer faces read about 1.5 proud (report, Mesh quality note), so a top face up to about +1.5 may be the mesh. DIFF: more than 1 mm apart
+  quantity                                                    scan interface     diff  interface value (tag)
+  DIFF  inner depth between the lower members                      461.6     458.8     +2.8  InnerDepth (PROVISIONAL)
+  info  front lower member top h                                    20.1      20.0     +0.1  MemberBands.front/back (MEAS)
+  DIFF  front middle member bottom h                               249.5     335.0    -85.5  MemberBands.front/back (MEAS)
+  DIFF  front middle member top h                                  270.9     355.0    -84.1  MemberBands.front/back (MEAS)
+  DIFF  front top member top h                                     421.1     420.0     +1.1  MemberBands.front/back (MEAS)
+  info  back lower member top h                                     20.9      20.0     +0.9  MemberBands.front/back (MEAS)
+  info  back centre member top h                                   362.4     362.0     +0.4  MemberBands.front/back (MEAS)
+  DIFF  back top member top h                                      422.1     420.0     +2.1  MemberBands.front/back (MEAS)
+  DIFF  left side 2040 top h                                       461.7     460.0     +1.7  SideRailH (MEAS)
+  DIFF  right side 2040 top h                                      461.9     460.0     +1.9  SideRailH (MEAS)
+  DIFF  side 2040 front end Y                                      -24.9     -20.0     -4.9  SideRails (ASSUMED)
+  DIFF  side 2040 back end Y                                       492.1     478.8    +13.3  SideRails (ASSUMED)
+  info  right inner face X (corrected)                             873.6     873.8     -0.1  RightInnerX (DERIV)
+  DIFF  chuck axis X (corrected)                                   107.4     111.0     -3.6  Head.ChuckX (ASSUMED)
+  DIFF  chuck axis Y                                               262.4     270.7     -8.3  Head.ChuckY (ASSUMED)
+  DIFF  chuck top h (head interface)                               227.7     140.0    +87.7  Head.ChuckTop (ASSUMED)
+  DIFF  chuck top h (owner's tape)                                 227.7     234.9     -7.2  ChuckTopOwner (MEAS)
+  DIFF  spin coater module diameter                                200.0     203.2     -3.2  SpinModule (MEAS)
+  DIFF  spin coater module top h (scan medium)                     185.0     176.2     +8.8  SpinModule (MEAS)
+  DIFF  basin rim h (scanned basin vs the 11-01 stacking)          270.9     276.2     -5.3  BasinRimH (ASSUMED)
+  DIFF  basin outer diameter (scanned basin vs 11-01)              245.5     252.0     -6.5  BasinD (CAD)
+  info  lid parked centre X (corrected)                            297.7     298.4     -0.7  LidStowed (PROVISIONAL)
+  DIFF  lid parked centre Y                                        398.0     389.9     +8.1  LidStowed (PROVISIONAL)
+  DIFF  syringe tip h at B0                                        568.3     421.0   +147.3  Head.TipAboveChuckB0 (PHOTO)
+  DIFF  syringe axis X (corrected)                                 117.5     114.3     +3.2  SyringeAxisX (DERIV)
+  DIFF  syringe axis X against the head interface's chuck          117.5     111.0     +6.5  Head.ChuckX (ASSUMED)
+  info  syringe axis Y against the head interface's chuck          271.0     270.7     +0.3  Head.ChuckY (ASSUMED)
+  info  syringe tower top h (B block)                             1079.9    1080.4     -0.5  SyringeTowerTop (MEAS)
+  DIFF  syringe tower top h against the head interface's chain    1079.9     928.0   +151.9  Head.SyringeTopB0 (PHOTO)
+  DIFF  syringe tip to the tower top                               511.6     507.0     +4.6  Head.BlockTopAboveTip (PHOTO)
+  DIFF  syringe tower left X above h 425 (corrected)                61.3      68.5     -7.2  Head.ShelfV (PHOTO)
+  DIFF  syringe tower right X above h 425 (corrected)              165.2     153.5    +11.7  Head.ShelfV (PHOTO)
+  DIFF  shelf rear end behind the tip axis                          53.5      48.5     +5.0  Head.ShelfU (PHOTO)
+  DIFF  Gripper-A reach from the pad axis, bands 0..100            138.6      65.0    +73.6  Head.AR (ASSUMED)
+  DIFF  Z column reach from the pad axis (plan)                    105.9      50.0    +55.9  Head.MastR (ASSUMED)
+  DIFF  Z column top h (at the scan's Z)                           789.7     560.0   +229.7  Head.MastTop (ASSUMED)
+  DIFF  left Y stepper overhang (corrected)                         55.1      76.2    -21.1  YStepperOverhang (MEAS)
+  DIFF  right Y stepper overhang (corrected, low confidence)        80.6      76.2     +4.4  YStepperOverhang (MEAS)
+  DIFF  Y end plate lowest h                                       305.0     360.0    -55.0  YStepperZone (ASSUMED)
+  DIFF  Y end plate back end Y (at Y_MIN)                          510.0     458.8    +51.2  YStepperZone (ASSUMED)
+  DIFF  head axis Y at Y_MIN                                       300.0     293.7     +6.3  ReachBack (tools/stowage_interface.py Machine) (not tagged)
+  DIFF  left side middle member h                              250.8..270.9      none  present  MemberBands.left/right (ASSUMED)
+  DIFF  right side middle member h                             252.0..272.2      none  present  MemberBands.left/right (ASSUMED)
+  info  the scanned basin is not the 11-01 part (the report: inner rim d 241.2, the 11-01 STEP is 262 x 100); the planned state draws 11-01
+  info  the X beam (top h 507.9) and the X chain (up to h 558.0) stay under GantryTallTop 600 (ASSUMED)
+
+====================================================================================================
+State: as scanned on 2026-12-05 (scanned parts only; keep-ins of the parts not built yet)
+====================================================================================================
+  Frame       #BBBBBB  25 solids  gantry frame and the moving gantry (X beam, its left end, X chain, Y end plates and steppers)
+  Head        #4477AA   2 solids  Gripper-A and the Z column as scanned (Gripper-B's envelope: a hidden volume)
+  Syringe     #66CCEE   8 solids  syringe tower (scan boxes); the tip cap in the planned state
+  SpinCoater  #CCBB44   4 solids  spin coater module, hub, basin and lid; the 11-01 basin and the 11-10 diffuser in the planned state
+  head pose drawn: Gripper-A as scanned, pad axis X 500.4, Y 299.99 (machine Y -6.3), pad bottom h 332.2 at the scan's Z
+
+Every pair of subsystems: overlaps of physical solids (common volume over 1.0 mm3). Each rests on the values that place one solid and not the other
+  info  0 overlapping solid pair(s) between subsystems, each checked above
+
+Least gap between each pair of subsystems (pairs farther than 25 mm apart everywhere are not listed)
+  Frame-Head                   5.70  Frame_gantry_Xbeam / Head_GripperA_scan
+  Frame-SpinCoater             7.80  Frame_back_center / Spin_lid_parked_scan
+  Frame-Syringe                0.00  Frame_front_top / Syringe_Front_post_scan
+  Head-SpinCoater             42.32  Head_GripperA_scan / Spin_lid_parked_scan
+
+Every solid pair of two subsystems closer than 5 mm without overlapping (0.00 is a touch: a part seated on another, such as a tent post on a corner post), with the values that place one and not the other
+    0.00  Frame_front_top / Syringe_Front_post_scan  (Scan.Env.Syringe_Front_post)
+    0.50  Frame_front_middle / Syringe_Bchain_loop_scan  (Scan.Env.Syringe_Bchain_loop)
+    0.50  Frame_front_top / Syringe_Base_inner_scan  (Scan.Env.Syringe_Base_inner)
+
+Swept volumes against every other subsystem: the scanned Gripper-A body and Z column (over X 0..XMax, Y_MIN as scanned and YMax toward the front, Z from the scan's Z down by ZMaxA; owed on Scan.Zs). The moving gantry is not checked here: it moves with the head in Y
+  info  3 SpinCoater part(s) meet a swept volume: the keep-out gate's zones, regenerated from the measured machine in #349 (gate off until then): module_scan, basin_scan, hub_scan
+  info  6 Syringe part(s) meet a swept volume: the keep-out gate's zones, regenerated from the measured machine in #349 (gate off until then): Bchain_loop_scan, Base_inner_scan, Front_post_scan, Upper_column_scan, Shelf_scan, Barrel_scan
+  info  29 part(s) checked against the swept volumes; 0 meet them and are checked above
+
+The head's X run at Y_MIN at the scan's Z (Gripper-A and the Z column as scanned, over X 0..XMax) against the syringe tower and the spin coater
+  OWED  Syringe_Shelf_scan meets the Z column (scan, X run at Y_MIN): 58676 mm3 at X 65.7..144.2, Y 317.0..324.5, h 690.0..789.7 (7.5 deep in Y)
+        rests on Scan.Zs (ASSUMED), Scan.Env.Column (ASSUMED), Scan.Env.Syringe_Shelf (ASSUMED)
+  info  Syringe_Barrel_scan clears the X run by 7.6 (Z column (scan, X run at Y_MIN))
+  OWED  Spin_lid_parked_scan meets the Gripper-A body (scan, X run at Y_MIN): 25196 mm3 at X 185.2..410.2, Y 277.4..354.5, h 332.2..334.2 (77.1 deep in Y)
+        rests on Scan.Zs (ASSUMED)
+
+Keep-ins against the scanned machine: the storage keep-ins (payload zones excluded), the control box at its drawn place and its lift-out sweep, against every physical part of another owner (the frame, the moving gantry, the syringe tower and the spin coater). The head against the storage keep-ins is the storage interface's check (CAD/15_storage_towers/15-01_*_checks.txt), on Gripper-B
+  OWED  Spin_lid_parked_scan meets the storage keep-in Storage_LibraryTower: 111312 mm3 at X 351.0..413.3, Y 289.8..363.6, h 285.0..334.2
+        rests on StripLeftX (ASSUMED)
+  OWED  Frame_back_lower meets the control box (panels, screw heads): 10428 mm3 at X 608.5..893.6, Y 461.6..463.4, h 0.0..20.9
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
+  OWED  Frame_right_lower meets the control box (panels, screw heads): 185563 mm3 at X 873.6..893.6, Y 0.0..461.6, h 0.0..20.1
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED), Scan.SideLikeFront (ASSUMED)
+  OWED  Frame_right_middle meets the control box (panels, screw heads): 186486 mm3 at X 873.6..893.6, Y 0.0..461.6, h 252.0..272.2
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
+  OWED  Frame_post_874_462 meets the control box (panels, screw heads): 10065 mm3 at X 873.6..893.6, Y 461.6..463.4, h 0.0..287.6
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
+  OWED  Frame_front_middle meets the control box lift-out sweep (ADR-0015): 122025 mm3 at X 608.5..893.6, Y -20.0..0.0, h 249.5..270.9
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
+  OWED  Frame_right_middle meets the control box lift-out sweep (ADR-0015): 186486 mm3 at X 873.6..893.6, Y 0.0..461.6, h 252.0..272.2
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
+  OWED  Frame_post_874_-20 meets the control box lift-out sweep (ADR-0015): 120820 mm3 at X 873.6..893.6, Y -20.0..0.0, h 33.0..335.0
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
+  OWED  Frame_post_874_462 meets the control box lift-out sweep (ADR-0015): 10572 mm3 at X 873.6..893.6, Y 461.6..463.4, h 33.0..335.0
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
+  OWED  Frame_gantry_Ystepper_right meets the control box lift-out sweep (ADR-0015): 133612 mm3 at X 907.3..967.8, Y 334.0..399.0, h 301.0..335.0
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED), Scan.Env.Gantry_Ystepper_right (ASSUMED)
+  OWED  Frame_gantry_Yplate_right meets the control box lift-out sweep (ADR-0015): 57551 mm3 at X 893.7..905.6, Y 302.0..463.4, h 305.0..335.0
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED), Scan.Env.Gantry_Yplate_right (ASSUMED)
+  info  11 keep-in overlap(s), each checked above
+
+The moving gantry as scanned at Y_MIN, swept 200 toward the front (Y_MAX), against the enclosure's free volume and the enclosure, storage and control box parts
+  OWED  Frame_gantry_Xbeam_left_end swept over Y reaches outside the enclosure's free volume: 166534 mm3 at X -127.8..-1.9, Y 453.8..469.0, h 420.0..507.0
+        rests on Scan.Env.Gantry_Xbeam_left_end (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Xchain swept over Y reaches outside the enclosure's free volume: 6676876 mm3 at X 102.1..712.4, Y 453.8..560.0, h 455.0..558.0
+        rests on Scan.Env.Gantry_Xchain (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Ystepper_left swept over Y reaches outside the enclosure's free volume: 732 mm3 at X -156.7..-111.1, Y 453.8..454.0, h 420.0..495.6
+        rests on Scan.Env.Gantry_Ystepper_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_left swept over Y reaches outside the enclosure's free volume: 51368 mm3 at X -111.7..-101.0, Y 453.8..510.0, h 420.0..505.4
+        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_right swept over Y reaches outside the enclosure's free volume: 34354 mm3 at X 893.7..905.6, Y 453.8..487.0, h 420.0..507.0
+        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  info  5 gantry sweep hit(s), each checked above
+
+Every physical part inside the enclosure: the skin's inner faces below h 420, the tent film less 25 (TentWallClear) and the roof less 50 (TentTopClear) above it; the frame's members and posts and the moving gantry are left out (see above)
+  OWED  Frame_left_rail2040 reaches outside the enclosure's free volume: 55389 mm3 at X -101.6..-81.6, Y -24.9..492.1, h 421.1..461.7
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_right_rail2040 reaches outside the enclosure's free volume: 55090 mm3 at X 873.6..893.6, Y -24.2..492.1, h 421.1..461.9
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), Scan.RightRailBackEnd (ASSUMED)
+  OWED  Syringe_Base_inner_scan reaches outside the enclosure's free volume: 814 mm3 at X 28.5..193.0, Y 0.5..5.0, h 420.0..421.1
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), Scan.Env.Syringe_Base_inner (ASSUMED)
+  OWED  Syringe_Front_post_scan reaches outside the enclosure's free volume: 198539 mm3 at X 41.7..186.3, Y -20.0..5.0, h 421.1..476.0
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), Scan.Env.Syringe_Front_post (ASSUMED)
+  info  4 part(s) reach outside the enclosure's free volume, each checked above
+
+Owed checks of this state by the soft value they rest on
+   11  StripLeftX (ASSUMED)
+   10  BoxY0 (ASSUMED)
+   10  Box (ASSUMED)
+    9  InnerDepth (PROVISIONAL)
+    9  GasketT (ASSUMED)
+    2  Scan.Zs (ASSUMED)
+    2  Scan.Env.Gantry_Yplate_right (ASSUMED)
+    1  Scan.Env.Column (ASSUMED)
+    1  Scan.Env.Syringe_Shelf (ASSUMED)
+    1  Scan.SideLikeFront (ASSUMED)
+    1  Scan.Env.Gantry_Ystepper_right (ASSUMED)
+    1  Scan.Env.Gantry_Xbeam_left_end (ASSUMED)
+    1  Scan.Env.Gantry_Xchain (ASSUMED)
+    1  Scan.Env.Gantry_Ystepper_left (ASSUMED)
+    1  Scan.Env.Gantry_Yplate_left (ASSUMED)
+    1  Scan.RightRailBackEnd (ASSUMED)
+    1  Scan.Env.Syringe_Base_inner (ASSUMED)
+    1  Scan.Env.Syringe_Front_post (ASSUMED)
+
+State scanned: 0 check(s) failed, 22 owed, 0 difference(s) between sources, 0 operating-rule conflict(s)
+
+====================================================================================================
+State: the scanned machine with the owner's approved moves, and every part with CAD
+====================================================================================================
+  Frame       #BBBBBB  25 solids  gantry frame and the moving gantry (X beam, its left end, X chain, Y end plates and steppers)
+  Head        #4477AA   2 solids  Gripper-A and the Z column as scanned (Gripper-B's envelope: a hidden volume)
+  Syringe     #66CCEE  40 solids  syringe tower (scan boxes); the tip cap in the planned state
+  Storage     #228833 183 solids  storage towers and prep towers
+  SpinCoater  #CCBB44   9 solids  spin coater module, hub, basin and lid; the 11-01 basin and the 11-10 diffuser in the planned state
+  ControlBox  #AA3377 178 solids  control box and operator panel
+  Enclosure   #EE6677  26 solids  enclosure skin, collars, tent
+  head pose drawn: Gripper-A as scanned, pad axis X 500.4, Y 299.99 (machine Y -6.3), pad bottom h 332.2 at the scan's Z
+  approved moves: syringe from h 700 up and the syringe slid 20 toward machine +Y (tip at X 117.5, Y 251.0, h 568.3), shelf rear trimmed 14; chuck axis X 116.0, Y 251.0, top h 227.7; front middle member at h 335..355; basin 11-01; lid on the C2 pivot, closed over the chuck; control box at its drawn place (X 616.7..959.6)
+  DIFF  lid C2: the pivot (X 64.5, Y 440.49) is 196.4 from the planned chuck, its arm 180.7: C2 on main is drawn for the head interface's chuck (X 111.0, Y 270.69); the lid is drawn closed over the planned chuck and its swing about the C2 pivot, so the swing's closed end is 15.7 off the drawn lid. The spin coater lead's rerun of C2 for the planned chuck is not on main
+  info  lid bottom h 295.25 (LidBottomH: the owner's chuck top 234.95 + LidAboveChuck 60.3) stands 67.6 above the scanned hub top 227.7; whether the owner's chuck top and the scanned hub are the same surface is owed (report, Surprise 8). The lid and the diffuser are drawn at LidBottomH
+  info  36 operator panel solid(s) not placed and not drawn: CAD/13_control_box/13-10_Operator_panel_v01.step in its own frame (display front face centre at the origin): no source gives its machine position
+  info  11-01 on the module: rim h 276.2, 19.0 under the lid bottom (LidBottomH 295.2)
+  info  tip cap 10-10 turned -90 deg, its tip end at X 117.5, Y 251.0, h 568.3
+
+Every pair of subsystems: overlaps of physical solids (common volume over 1.0 mm3). Each rests on the values that place one solid and not the other
+  OWED  Frame_front_lower meets Box_mount bracket, front, at the left post: 34 mm3 at X 618.2..635.2, Y -20.0..0.0, h 20.0..20.1
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_back_lower meets Box_Lower back: inlet and Q0: 941 mm3 at X 616.7..893.6, Y 461.6..461.8, h 0.0..20.9
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_back_lower meets Box_mount bracket, back, at the left post: 304 mm3 at X 618.2..635.2, Y 461.8..481.6, h 20.0..20.9
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_back_lower meets Enc_Collar_P-MAINS: 724 mm3 at X 799.4..893.6, Y 463.4..481.6, h 20.4..20.9
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED), ChaseClear (PROVISIONAL)
+  OWED  Frame_back_top meets Enc_Tent_Film: 627 mm3 at X -101.6..893.6, Y 478.8..479.1, h 420.0..422.1
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_back_top meets Enc_ChaseCap_Rear: 8887 mm3 at X -101.6..893.6, Y 478.8..481.6, h 416.8..420.0
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_left_rail2040 meets Enc_Tent_Film: 487 mm3 at X -101.6..-81.6, Y -20.3..479.1, h 421.1..461.7
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_right_lower meets Box_base plate, 1/16 in 5052: 14459 mm3 at X 873.6..893.6, Y 3.2..460.2, h 0.0..1.6
+        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_bottom ring, short, front: 3671 mm3 at X 873.6..893.6, Y 3.2..23.2, h 1.6..20.1
+        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_bottom ring, short, back: 3671 mm3 at X 873.6..893.6, Y 440.2..460.2, h 1.6..20.1
+        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_DIN rail, 24 V PSU rail: 31445 mm3 at X 873.6..891.1, Y 26.2..266.2, h 1.6..9.1
+        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_24 V PSU [PSU24]: 4860 mm3 at X 873.6..893.6, Y 26.2..266.2, h 19.1..20.1
+        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_printed clip under 24 V PSU [PSU24]: 41927 mm3 at X 873.6..891.1, Y 26.2..266.2, h 9.1..19.1
+        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_DIN rail, 110 V rail: 20243 mm3 at X 873.6..891.1, Y 282.7..437.2, h 1.6..9.1
+        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_PE x4 [PETerm]: 5462 mm3 at X 873.6..893.6, Y 287.7..312.5, h 9.1..20.1
+        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_X1 x3 [Term]: 4097 mm3 at X 873.6..893.6, Y 316.5..335.1, h 9.1..20.1
+        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_K1 [K1]: 7951 mm3 at X 873.6..893.6, Y 339.1..375.2, h 9.1..20.1
+        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_F0 [F0]: 3965 mm3 at X 873.6..893.6, Y 379.2..397.2, h 9.1..20.1
+        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_X0 x5 [Term]: 6828 mm3 at X 873.6..893.6, Y 401.2..432.2, h 9.1..20.1
+        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_duct 1/2 x 1 in: mains: 4702 mm3 at X 873.6..893.6, Y 268.1..280.8, h 1.6..20.1
+        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_110 VAC zone: MainsGap outside the mains parts to the ring: 156986 mm3 at X 873.6..893.6, Y 16.2..440.2, h 1.6..20.1
+        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_Lower front: 1276 mm3 at X 873.6..893.6, Y 0.0..3.2, h 0.0..20.1
+        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_lower meets Box_Lower back: inlet and Q0: 573 mm3 at X 873.6..893.6, Y 460.2..461.6, h 0.0..20.1
+        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_middle meets Box_Upper front: 1283 mm3 at X 873.6..893.6, Y 0.0..3.2, h 252.0..272.2
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_middle meets Box_Upper back: 576 mm3 at X 873.6..893.6, Y 460.2..461.6, h 252.0..272.2
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_middle meets Box_lid ring, short, front: 2492 mm3 at X 873.6..893.6, Y 3.2..23.2, h 259.4..272.2
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_middle meets Box_lid ring, short, back: 2492 mm3 at X 873.6..893.6, Y 440.2..460.2, h 259.4..272.2
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_right_rail2040 meets Enc_Tent_Film: 245 mm3 at X 873.6..893.6, Y 478.8..479.1, h 421.1..461.9
+        rests on Scan.RightRailBackEnd (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_post_-102_462 meets Enc_Tent_Film: 13 mm3 at X -101.6..-81.6, Y 478.8..479.1, h 420.0..422.1
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_post_-102_462 meets Enc_ChaseCap_Rear: 179 mm3 at X -101.6..-81.6, Y 478.8..481.6, h 416.8..420.0
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_post_874_462 meets Box_Lower back: inlet and Q0: 285 mm3 at X 873.6..893.6, Y 461.6..461.8, h 0.0..87.6
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_post_874_462 meets Box_Upper back: 6713 mm3 at X 873.6..893.6, Y 461.6..463.4, h 87.6..279.4
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
+  OWED  Frame_post_874_462 meets Enc_Collar_P-MAINS: 140 mm3 at X 873.6..893.6, Y 463.4..481.6, h 20.4..88.8
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED), ChaseClear (PROVISIONAL)
+  OWED  Frame_post_874_462 meets Enc_Tent_Film: 13 mm3 at X 873.6..893.6, Y 478.8..479.1, h 420.0..422.1
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_post_874_462 meets Enc_ChaseCap_Rear: 179 mm3 at X 873.6..893.6, Y 478.8..481.6, h 416.8..420.0
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Xchain meets Enc_Tent_Film: 18859 mm3 at X 102.1..712.4, Y 478.8..479.1, h 455.0..558.0
+        rests on Scan.Env.Gantry_Xchain (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_left meets Enc_Tent_Film: 274 mm3 at X -111.7..-101.0, Y 478.8..479.1, h 420.0..505.4
+        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_left meets Enc_ChaseCap_Rear: 1060 mm3 at X -111.7..-101.0, Y 478.8..510.0, h 416.8..420.0
+        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_left meets Enc_ChaseBaffle_Rear: 953 mm3 at X -111.7..-101.0, Y 482.0..510.0, h 358.8..362.0
+        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_left meets Enc_ChaseBaffle_CornerLeft: 3508 mm3 at X -111.7..-101.6, Y 478.8..482.0, h 307.5..416.8
+        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_right meets Enc_Tent_Film: 310 mm3 at X 893.7..905.6, Y 478.8..479.1, h 420.0..507.0
+        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_right meets Enc_ChaseCap_Rear: 310 mm3 at X 893.7..905.6, Y 478.8..487.0, h 416.8..420.0
+        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_right meets Enc_ChaseBaffle_Rear: 190 mm3 at X 893.7..905.6, Y 482.0..487.0, h 358.8..362.0
+        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_right meets Enc_ChaseBaffle_CornerRight: 4214 mm3 at X 893.8..905.6, Y 478.8..482.0, h 305.0..416.8
+        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Head_GripperA_scan meets Storage_BeamHolderLibraryBTx: 378 mm3 at X 489.6..501.4, Y 253.7..263.7, h 336.2..341.6
+        rests on StripLeftX (ASSUMED)
+  OWED  Head_GripperA_scan meets Storage_BeamArmLibraryBTx: 184 mm3 at X 485.7..498.6, Y 252.7..261.2, h 333.2..336.2
+        rests on StripLeftX (ASSUMED)
+  OWED  Head_GripperA_scan meets Storage_CageRodB_000m: 8 mm3 at X 477.0..483.0, Y 272.9..278.9, h 332.2..332.5
+        rests on StripLeftX (ASSUMED)
+  OWED  Head_GripperA_scan meets Storage_CageRodB_000p: 8 mm3 at X 477.0..483.0, Y 288.4..294.4, h 332.2..332.5
+        rests on StripLeftX (ASSUMED)
+  OWED  Head_GripperA_scan meets Storage_CageRingB: 232 mm3 at X 459.8..468.1, Y 322.3..334.4, h 332.5..337.0
+        rests on StripLeftX (ASSUMED)
+  OWED  Head_GripperA_scan meets Storage_TubeC: 1084 mm3 at X 497.4..546.0, Y 245.4..271.7, h 332.2..344.2
+        rests on StripLeftX (ASSUMED)
+  OWED  Box_mount bracket, back, at the right post meets Enc_ChaseBaffle_CornerRight: 177 mm3 at X 941.1..958.1, Y 478.8..481.8, h 20.0..23.5
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  info  51 overlapping solid pair(s) between subsystems, each checked above
+
+Least gap between each pair of subsystems (pairs farther than 25 mm apart everywhere are not listed)
+  ControlBox-Enclosure         0.00  Box_mount bracket, back, at the right post / Enc_ChaseBaffle_CornerRight (overlap)
+  ControlBox-Frame             0.00  Frame_post_874_462 / Box_Upper back (overlap)
+  ControlBox-Storage           0.00  Storage_PrepTower_T1Foot / Box_Top, on the lid ring
+  Enclosure-Frame              0.00  Frame_gantry_Yplate_right / Enc_ChaseBaffle_CornerRight (overlap)
+  Enclosure-Head              69.70  Head_GripperA_scan / Enc_Tent_Film
+  Enclosure-Syringe            3.20  Syringe_Front_post_scan / Enc_Skin_FL_hand
+  Frame-Head                   5.70  Frame_gantry_Xbeam / Head_GripperA_scan
+  Frame-Storage               17.60  Frame_back_lower / Storage_TieBase_U7
+  Frame-Syringe                0.00  Frame_front_top / Syringe_Front_post_scan
+  Head-Storage                 0.00  Head_GripperA_scan / Storage_TubeC (overlap)
+
+Every solid pair of two subsystems closer than 5 mm without overlapping (0.00 is a touch: a part seated on another, such as a tent post on a corner post), with the values that place one and not the other
+    0.00  Frame_front_top / Syringe_Front_post_scan  (Scan.Env.Syringe_Front_post)
+    0.00  Frame_front_top / Enc_Tent_Film  (InnerDepth, GasketT)
+    0.00  Frame_front_top / Enc_ChaseCap_FrontLeft  (InnerDepth, GasketT)
+    0.00  Frame_back_lower / Enc_ChaseBaffle_CornerLeft  (InnerDepth, GasketT)
+    0.00  Frame_back_center / Enc_ChaseBaffle_CornerLeft  (InnerDepth, GasketT)
+    0.00  Frame_back_top / Enc_ChaseBaffle_CornerLeft  (InnerDepth, GasketT)
+    0.00  Frame_left_top / Enc_ChaseCap_FrontLeft  (Scan.SideLikeFront, InnerDepth, GasketT)
+    0.00  Frame_post_-102_-20 / Enc_Tent_Film  (InnerDepth, GasketT)
+    0.00  Frame_post_-102_-20 / Enc_ChaseCap_FrontLeft  (InnerDepth, GasketT)
+    0.00  Frame_post_-102_462 / Enc_ChaseBaffle_CornerLeft  (InnerDepth, GasketT)
+    0.00  Frame_post_874_-20 / Box_Upper front  (StripLeftX, BoxY0)
+    0.00  Storage_PrepTower_T1Foot / Box_Top, on the lid ring  (BoxY0)
+    0.00  Storage_PrepTower_T2Foot / Box_Top, on the lid ring  (BoxY0)
+    0.00  Box_Lower side, right / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
+    0.00  Box_Upper side, right / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
+    0.00  Box_Upper back / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    0.00  Frame_front_lower / Box_Lower front  (StripLeftX, BoxY0)
+    0.00  Frame_post_874_-20 / Box_Lower front  (StripLeftX, BoxY0)
+    0.13  Frame_front_top / Enc_ChaseCap_FrontRight  (InnerDepth, GasketT)
+    0.13  Frame_back_lower / Enc_ChaseBaffle_CornerRight  (InnerDepth, GasketT)
+    0.13  Frame_back_center / Enc_ChaseBaffle_CornerRight  (InnerDepth, GasketT)
+    0.13  Frame_back_top / Enc_ChaseBaffle_CornerRight  (InnerDepth, GasketT)
+    0.13  Frame_right_top / Enc_ChaseCap_FrontRight  (Scan.SideLikeFront, InnerDepth, GasketT)
+    0.13  Frame_post_874_-20 / Enc_ChaseCap_FrontRight  (InnerDepth, GasketT)
+    0.13  Frame_post_874_462 / Enc_ChaseBaffle_CornerRight  (InnerDepth, GasketT)
+    0.30  Box_mount bracket, back, at the right post / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    0.36  Frame_back_center / Enc_ChaseBaffle_Rear  (InnerDepth, GasketT)
+    0.36  Frame_post_-102_462 / Enc_ChaseBaffle_Rear  (InnerDepth, GasketT)
+    0.36  Frame_post_874_462 / Enc_ChaseBaffle_Rear  (InnerDepth, GasketT)
+    0.50  Frame_front_middle / Syringe_Bchain_loop_scan  (Scan.Env.Syringe_Bchain_loop)
+    0.50  Frame_front_top / Syringe_Base_inner_scan  (Scan.Env.Syringe_Base_inner)
+    1.10  Frame_left_rail2040 / Enc_Skin_FL_hand  (InnerDepth, GasketT)
+    1.10  Frame_left_rail2040 / Enc_ChaseCap_Rear  (InnerDepth, GasketT)
+    1.10  Frame_left_rail2040 / Enc_ChaseCap_FrontLeft  (InnerDepth, GasketT)
+    1.10  Frame_right_rail2040 / Enc_Skin_FR_hand  (Scan.RightRailBackEnd, InnerDepth, GasketT)
+    1.10  Frame_right_rail2040 / Enc_ChaseCap_Rear  (Scan.RightRailBackEnd, InnerDepth, GasketT)
+    1.11  Frame_right_rail2040 / Enc_ChaseCap_FrontRight  (Scan.RightRailBackEnd, InnerDepth, GasketT)
+    1.43  Frame_back_lower / Box_rubber foot, back left  (StripLeftX, BoxY0, DwFootH)
+    1.43  Frame_back_lower / Box_base plate, 1/16 in 5052  (StripLeftX, BoxY0)
+    1.43  Frame_back_lower / Box_lower post, back left  (StripLeftX, BoxY0)
+    1.43  Frame_back_lower / Box_bottom ring, short, back  (StripLeftX, BoxY0)
+    1.43  Frame_back_lower / Box_Lower side, left  (StripLeftX, BoxY0)
+    1.43  Frame_post_874_462 / Box_base plate, 1/16 in 5052  (StripLeftX, BoxY0)
+    1.43  Frame_post_874_462 / Box_bottom ring, short, back  (StripLeftX, BoxY0)
+    1.43  Frame_post_874_462 / Box_mid ring, short, back  (StripLeftX, BoxY0)
+    1.43  Frame_post_874_462 / Box_upper plate, 1/16 in 5052  (StripLeftX, BoxY0)
+    1.43  Frame_post_874_462 / Box_lid ring, short, back  (StripLeftX, BoxY0)
+    1.43  Frame_post_874_462 / Box_Top, on the lid ring  (StripLeftX, BoxY0)
+    1.59  Box_Lower back: inlet and Q0 / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    1.77  Frame_right_lower / Enc_Collar_P-MAINS  (Scan.SideLikeFront, InnerDepth, GasketT, StripLeftX, BoxY0, ChaseClear)
+    2.21  Frame_back_lower / Box_grommet ring, Lower back: inlet and Q0 at 80  (StripLeftX, BoxY0)
+    3.00  Frame_front_lower / Enc_Skin_FL_hand  (InnerDepth, GasketT)
+    3.00  Frame_front_lower / Enc_Skin_FC_fixed  (InnerDepth, GasketT)
+    3.00  Frame_front_lower / Enc_Skin_FR_hand  (InnerDepth, GasketT)
+    3.00  Frame_front_middle / Enc_Skin_FL_hand  (InnerDepth, GasketT)
+    3.00  Frame_front_middle / Enc_Skin_FC_fixed  (InnerDepth, GasketT)
+    3.00  Frame_front_middle / Enc_Skin_FR_hand  (InnerDepth, GasketT)
+    3.00  Frame_front_top / Enc_Skin_FL_hand  (InnerDepth, GasketT)
+    3.00  Frame_front_top / Enc_Skin_FC_fixed  (InnerDepth, GasketT)
+    3.00  Frame_front_top / Enc_Skin_FR_hand  (InnerDepth, GasketT)
+    3.00  Frame_post_-102_-20 / Enc_Skin_FL_hand  (InnerDepth, GasketT)
+    3.00  Frame_post_874_-20 / Enc_Skin_FR_hand  (InnerDepth, GasketT)
+    3.00  Box_mount bracket, front, at the left post / Enc_Skin_FR_hand  (StripLeftX, BoxY0, InnerDepth, GasketT)
+    3.00  Box_mount bracket, front, at the right post / Enc_Skin_FR_hand  (StripLeftX, BoxY0, InnerDepth, GasketT)
+    3.00  Frame_back_lower / Box_bottom ring to lower post, back left, short rail  (StripLeftX, BoxY0)
+    3.17  Frame_post_874_-20 / Box_Top, on the lid ring  (StripLeftX, BoxY0)
+    3.17  Box_bottom ring, long, right / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
+    3.17  Box_mid ring, long, right / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
+    3.17  Frame_front_lower / Box_base plate, 1/16 in 5052  (StripLeftX, BoxY0)
+    3.17  Frame_front_lower / Box_lower post, front left  (StripLeftX, BoxY0)
+    3.17  Frame_front_lower / Box_bottom ring, short, front  (StripLeftX, BoxY0)
+    3.17  Frame_front_lower / Box_Lower side, left  (StripLeftX, BoxY0)
+    3.17  Frame_post_874_-20 / Box_base plate, 1/16 in 5052  (StripLeftX, BoxY0)
+    3.17  Frame_post_874_-20 / Box_bottom ring, short, front  (StripLeftX, BoxY0)
+    3.17  Frame_post_874_-20 / Box_mid ring, short, front  (StripLeftX, BoxY0)
+    3.17  Frame_post_874_-20 / Box_upper plate, 1/16 in 5052  (StripLeftX, BoxY0)
+    3.17  Frame_post_874_-20 / Box_lid ring, short, front  (StripLeftX, BoxY0)
+    3.18  Frame_front_lower / Box_rubber foot, front left  (StripLeftX, BoxY0, DwFootH)
+    3.18  Box_lower post, back right / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    3.18  Box_bottom ring, short, back / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    3.18  Box_mid ring, long, right / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    3.18  Box_mid ring, short, back / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    3.20  Syringe_Front_post_scan / Enc_Skin_FL_hand  (Scan.Env.Syringe_Front_post, InnerDepth, GasketT)
+    3.65  Box_lower post, front right / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
+    3.72  Frame_back_lower / Box_grommet, Lower back: inlet and Q0 at 80: ODrive 24 V feed, J11, sensor hub cables, SDP810 tubes  (StripLeftX, BoxY0)
+    4.03  Frame_front_lower / Box_grommet ring, Lower front at 130  (StripLeftX, BoxY0)
+    4.28  Frame_left_rail2040 / Enc_ChaseBaffle_CornerLeft  (InnerDepth, GasketT)
+    4.28  Frame_right_rail2040 / Enc_ChaseBaffle_CornerRight  (Scan.RightRailBackEnd, InnerDepth, GasketT)
+    4.52  Frame_front_lower / Box_grommet, Lower front at 130: Pi 5 V feed, screen 12 V, E-stop loop, sensor hub USB  (StripLeftX, BoxY0)
+    4.58  Storage_PrepTower_T1Foot / Box_lid ring, long, left  (BoxY0)
+    4.58  Storage_PrepTower_T2Foot / Box_lid ring, long, left  (BoxY0)
+    4.67  Box_bottom ring to lower post, front right, long rail / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
+    4.67  Box_lower post to mid ring, front right, long rail / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
+    4.68  Box_bottom ring to lower post, back right, short rail / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    4.68  Box_lower post to mid ring, back right, short rail / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
+    4.91  Frame_front_lower / Box_bottom ring to lower post, front left, short rail  (StripLeftX, BoxY0)
+
+Swept volumes against every other subsystem: the scanned Gripper-A body and Z column (over X 0..XMax, Y_MIN as scanned and YMax toward the front, Z from the scan's Z down by ZMaxA; owed on Scan.Zs), and Gripper-B's tiers (the head interface's, over X 0..XMax, the reach band Y 93.69..293.69 and the Z travel, as in 18-00). The moving gantry is not checked here: it moves with the head in Y
+  OWED  Frame_left_top lies in a swept volume (Gripper-B tier sensor, Gripper-B tier body; most: Gripper-B tier sensor 32038 mm3 at X -87.7..-81.6, Y 61.6..325.8, h 399.5..421.1)
+        rests on Scan.SideLikeFront (ASSUMED)
+  info  Gripper-B (BRBody r 87.7) at X 0 reaches X -87.7; the scanned left inner face is at X -81.6. Open question: whether X_MIN moves, and whether the gate keeps Gripper-B off X 0
+  FAIL  Frame_left_middle lies in a swept volume (Gripper-B tier sensor, Gripper-B tier body; most: Gripper-B tier sensor 29813 mm3 at X -87.7..-81.6, Y 61.6..325.8, h 250.8..270.9)
+  info  Gripper-B (BRBody r 87.7) at X 0 reaches X -87.7; the scanned left inner face is at X -81.6. Open question: whether X_MIN moves, and whether the gate keeps Gripper-B off X 0
+  FAIL  Frame_left_rail2040 lies in a swept volume (Gripper-B tier sensor, Gripper-B tier body; most: Gripper-B tier sensor 60220 mm3 at X -87.7..-81.6, Y 61.6..325.8, h 421.1..461.7)
+  info  Gripper-B (BRBody r 87.7) at X 0 reaches X -87.7; the scanned left inner face is at X -81.6. Open question: whether X_MIN moves, and whether the gate keeps Gripper-B off X 0
+  RULE  Spin_lid_closed_placeholder lies in a swept volume (Gripper-B tier mast, Gripper-B tier sensor, Gripper-B tier body, Gripper-B tier legs, Gripper-B tier balls, Gripper-B tier pad, Gripper-A body (scan), Z column (scan); most: Gripper-B tier sensor 1960117 mm3 at X -4.6..236.6, Y 130.4..371.6, h 295.2..338.1): the head enters the bowl only with the lid open (an operating rule until the lid becomes an obstacle, #302)
+  RULE  Spin_diffuser_Cup lies in a swept volume (Gripper-B tier mast, Gripper-B tier sensor, Gripper-B tier body, Gripper-B tier legs, Gripper-B tier balls, Gripper-B tier pad, Gripper-A body (scan); most: Gripper-B tier mast 9157 mm3 at X 101.5..130.5, Y 236.5..265.5, h 296.5..317.2): the head enters the bowl only with the lid open (an operating rule until the lid becomes an obstacle, #302)
+  RULE  Spin_diffuser_FacePart lies in a swept volume (Gripper-B tier mast, Gripper-B tier sensor, Gripper-B tier body, Gripper-B tier legs, Gripper-B tier balls, Gripper-B tier pad, Gripper-A body (scan); most: Gripper-B tier mast 2200 mm3 at X 102.0..130.0, Y 237.0..265.0, h 293.8..306.2): the head enters the bowl only with the lid open (an operating rule until the lid becomes an obstacle, #302)
+  RULE  Spin_diffuser_LedPlate lies in a swept volume (Gripper-B tier mast, Gripper-B tier sensor, Gripper-B tier body, Gripper-B tier legs, Gripper-B tier balls, Gripper-B tier pad, Gripper-A body (scan); most: Gripper-B tier mast 7025 mm3 at X 71.0..161.0, Y 206.0..296.0, h 295.2..296.8): the head enters the bowl only with the lid open (an operating rule until the lid becomes an obstacle, #302)
+  RULE  Spin_diffuser_FittingPC4M10 lies in a swept volume (Gripper-B tier mast, Gripper-B tier sensor, Gripper-B tier body, Gripper-B tier legs, Gripper-B tier balls, Gripper-B tier pad, Gripper-A body (scan); most: Gripper-B tier mast 816 mm3 at X 109.9..122.1, Y 244.0..258.0, h 311.7..321.2): the head enters the bowl only with the lid open (an operating rule until the lid becomes an obstacle, #302)
+  info  49 ControlBox part(s) meet a swept volume: the keep-out gate's zones, regenerated from the measured machine in #349 (gate off until then): upper post, front left, end clamp [Stop]002, X2 x7 [Term], end cover [Cover], P-UL [PlugTerm], PE-UL x2 [PETerm], end cover [Cover]001, X4 x10 [Term], end cover [Cover]002, X5 x6 [Term], end cover [Cover]003, X6 x6 [Term], end cover [Cover]004, X7 x5 [Term], end cover [Cover]005, X8 x4 [Term], end clamp [Stop]003, Mega 2560 [Mega], end clamp [Stop]004, 0V-S x10 [Term], end cover [Cover]006, 0V-S2 x4 [Term], end clamp [Stop]005, SSR-UV [SSR], SSR-valve [SSR], tower R [SSR], tower A [SSR], tower G [SSR], buzzer [SSR], X [TB6600], Y1 [TB6600], Y2 [TB6600], Z [TB6600], A [TB6600], B [TB6600], C [TB6600], U [TB6600], 12 V DC-DC [DDR12], Upper side, left, grommet, Upper side, left at 182: the strip's beam cables (P-UL), grommet ring, Upper side, left at 182, grommet, Upper side, left at 390: the strip motors U and A, grommet ring, Upper side, left at 390, grommet, Upper front at 110: Mega USB, Pi GPIO, camera USB, grommet ring, Upper front at 110, lid ring, long, left, lid ring, short, front, lid ring corner, front left, Top, on the lid ring
+  info  4 SpinCoater part(s) meet a swept volume: the keep-out gate's zones, regenerated from the measured machine in #349 (gate off until then): module_scan, hub_scan, chuck_top_plane_placeholder, catch_basin_11-01
+  info  39 Syringe part(s) meet a swept volume: the keep-out gate's zones, regenerated from the measured machine in #349 (gate off until then): Bchain_loop_scan, Base_inner_scan, Front_post_scan, Bpost_lower_scan, Upper_column_scan, Shelf_scan, Barrel_scan, cap_CapArm, cap_StopperCup, cap_Stopper_size00, cap_CupScrews_M3x18, cap_CupScrews_M3x001, cap_CrankPin_4x16, cap_StrutEye, cap_GuideRod_4x30, cap_Spring_0p7x7x25, cap_CapYoke, cap_StrutBody, cap_AnchorPin_4x16_and_grub, cap_AnchorPin_4x16_and_grub001, cap_Dowel_4x16, cap_GrubScrew_M3x6, cap_Servo_MG90S, cap_Horn_and_M2x5, cap_HornTube, cap_HornPin_3x8, cap_Post_2020, cap_CornerBrackets_2020, cap_CornerBrackets_2021, cap_YokeBolts_M5x12, cap_YokeBolts_M5x001, cap_YokeWashers_M5, cap_YokeWashers_M001, cap_YokeWashers_M002, cap_YokeWashers_M003, cap_TNuts_M5, cap_TNuts_M001, cap_Syringe_150mL, cap_ShelfRail_2020
+  info  271 part(s) checked against the swept volumes; 3 meet them and are checked above
+
+The head's X run at Y_MIN at the scan's Z (Gripper-A and the Z column as scanned, over X 0..XMax) against the syringe tower and the spin coater
+  info  Syringe_Shelf_scan clears the X run by 26.5 (Z column (scan, X run at Y_MIN))
+  info  Syringe_Barrel_scan clears the X run by 27.6 (Z column (scan, X run at Y_MIN))
+  info  Syringe_cap_Syringe_150mL clears the X run by 43.5 (Z column (scan, X run at Y_MIN))
+  info  Syringe_cap_ShelfRail_2020 clears the X run by 4.5 (Z column (scan, X run at Y_MIN))
+  RULE  Spin_lid_closed_placeholder, closed over the chuck, meets the Gripper-A body (scan, X run at Y_MIN) (124264 mm3 at X -4.6..236.6, Y 252.7..354.5, h 332.2..338.1): the head runs in X only with the lid parked
+  info  Spin_diffuser_Cup clears the X run by 15.0 (Gripper-A body (scan, X run at Y_MIN))
+  info  Spin_diffuser_FacePart clears the X run by 26.0 (Gripper-A body (scan, X run at Y_MIN))
+  info  Spin_diffuser_LedPlate clears the X run by 35.4 (Gripper-A body (scan, X run at Y_MIN))
+  info  Spin_diffuser_FittingPC4M10 clears the X run by 11.0 (Gripper-A body (scan, X run at Y_MIN))
+
+Keep-ins against the scanned machine: the storage keep-ins (payload zones excluded), the control box at its drawn place and its lift-out sweep, against every physical part of another owner (the frame, the moving gantry, the syringe tower and the spin coater). The head against the storage keep-ins is the storage interface's check (CAD/15_storage_towers/15-01_*_checks.txt), on Gripper-B
+  OWED  Frame_back_lower meets the control box (panels, screw heads): 10428 mm3 at X 608.5..893.6, Y 461.6..463.4, h 0.0..20.9
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
+  OWED  Frame_right_lower meets the control box (panels, screw heads): 185563 mm3 at X 873.6..893.6, Y 0.0..461.6, h 0.0..20.1
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED), Scan.SideLikeFront (ASSUMED)
+  OWED  Frame_right_middle meets the control box (panels, screw heads): 186486 mm3 at X 873.6..893.6, Y 0.0..461.6, h 252.0..272.2
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
+  OWED  Frame_post_874_462 meets the control box (panels, screw heads): 10065 mm3 at X 873.6..893.6, Y 461.6..463.4, h 0.0..287.6
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
+  OWED  Frame_right_middle meets the control box lift-out sweep (ADR-0015): 186486 mm3 at X 873.6..893.6, Y 0.0..461.6, h 252.0..272.2
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
+  OWED  Frame_post_874_-20 meets the control box lift-out sweep (ADR-0015): 120820 mm3 at X 873.6..893.6, Y -20.0..0.0, h 33.0..335.0
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
+  OWED  Frame_post_874_462 meets the control box lift-out sweep (ADR-0015): 10572 mm3 at X 873.6..893.6, Y 461.6..463.4, h 33.0..335.0
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
+  OWED  Frame_gantry_Ystepper_right meets the control box lift-out sweep (ADR-0015): 133612 mm3 at X 907.3..967.8, Y 334.0..399.0, h 301.0..335.0
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED), Scan.Env.Gantry_Ystepper_right (ASSUMED)
+  OWED  Frame_gantry_Yplate_right meets the control box lift-out sweep (ADR-0015): 57551 mm3 at X 893.7..905.6, Y 302.0..463.4, h 305.0..335.0
+        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED), Scan.Env.Gantry_Yplate_right (ASSUMED)
+  info  9 keep-in overlap(s), each checked above
+
+The C2 lid's swing against every physical part of another subsystem (the head is checked by its sweeps; the moving gantry swept over its Y travel)
+  OWED  Frame_gantry_Ystepper_left swept over Y meets the Lid C2 swing (pivot X 64.5, Y 440.49, arm 180.7, -49.8..+15.2 deg): 361836 mm3 at X -156.7..-111.1, Y 195.6..438.5, h 300.8..338.1
+        rests on LidModel (ASSUMED), LidC2 (ASSUMED), Scan.Env.Gantry_Ystepper_left (ASSUMED)
+  OWED  Frame_gantry_Yplate_left swept over Y meets the Lid C2 swing (pivot X 64.5, Y 440.49, arm 180.7, -49.8..+15.2 deg): 81098 mm3 at X -111.7..-101.0, Y 188.7..441.3, h 307.5..338.1
+        rests on LidModel (ASSUMED), LidC2 (ASSUMED), Scan.Env.Gantry_Yplate_left (ASSUMED)
+  info  2 part(s) meet the Lid C2 swing (pivot X 64.5, Y 440.49, arm 180.7, -49.8..+15.2 deg)
+
+The moving gantry as scanned at Y_MIN, swept 200 toward the front (Y_MAX), against the enclosure's free volume and the enclosure, storage and control box parts
+  OWED  Frame_gantry_Xbeam_left_end swept over Y reaches outside the enclosure's free volume: 166534 mm3 at X -127.8..-1.9, Y 453.8..469.0, h 420.0..507.0
+        rests on Scan.Env.Gantry_Xbeam_left_end (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Xchain swept over Y reaches outside the enclosure's free volume: 6676876 mm3 at X 102.1..712.4, Y 453.8..560.0, h 455.0..558.0
+        rests on Scan.Env.Gantry_Xchain (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Xchain swept over Y meets Enc_Tent_Film: 18859 mm3 at X 102.1..712.4, Y 478.8..479.1, h 455.0..558.0
+        rests on Scan.Env.Gantry_Xchain (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Ystepper_left swept over Y reaches outside the enclosure's free volume: 732 mm3 at X -156.7..-111.1, Y 453.8..454.0, h 420.0..495.6
+        rests on Scan.Env.Gantry_Ystepper_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_left swept over Y reaches outside the enclosure's free volume: 51368 mm3 at X -111.7..-101.0, Y 453.8..510.0, h 420.0..505.4
+        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_left swept over Y meets Enc_Tent_Film: 274 mm3 at X -111.7..-101.0, Y 478.8..479.1, h 420.0..505.4
+        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_left swept over Y meets Enc_ChaseCap_Rear: 1060 mm3 at X -111.7..-101.0, Y 478.8..510.0, h 416.8..420.0
+        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_left swept over Y meets Enc_ChaseBaffle_Rear: 953 mm3 at X -111.7..-101.0, Y 482.0..510.0, h 358.8..362.0
+        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_left swept over Y meets Enc_ChaseBaffle_CornerLeft: 3508 mm3 at X -111.7..-101.6, Y 478.8..482.0, h 307.5..416.8
+        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_right swept over Y reaches outside the enclosure's free volume: 34354 mm3 at X 893.7..905.6, Y 453.8..487.0, h 420.0..507.0
+        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_right swept over Y meets Enc_Tent_Film: 310 mm3 at X 893.7..905.6, Y 478.8..479.1, h 420.0..507.0
+        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_right swept over Y meets Enc_ChaseCap_Rear: 310 mm3 at X 893.7..905.6, Y 478.8..487.0, h 416.8..420.0
+        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_right swept over Y meets Enc_ChaseBaffle_Rear: 190 mm3 at X 893.7..905.6, Y 482.0..487.0, h 358.8..362.0
+        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_gantry_Yplate_right swept over Y meets Enc_ChaseBaffle_CornerRight: 4214 mm3 at X 893.8..905.6, Y 478.8..482.0, h 305.0..416.8
+        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  info  14 gantry sweep hit(s), each checked above
+
+Every physical part inside the enclosure: the skin's inner faces below h 420, the tent film less 25 (TentWallClear) and the roof less 50 (TentTopClear) above it; the frame's members and posts and the moving gantry are left out (see above)
+  OWED  Frame_left_rail2040 reaches outside the enclosure's free volume: 55389 mm3 at X -101.6..-81.6, Y -24.9..492.1, h 421.1..461.7
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  Frame_right_rail2040 reaches outside the enclosure's free volume: 55090 mm3 at X 873.6..893.6, Y -24.2..492.1, h 421.1..461.9
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), Scan.RightRailBackEnd (ASSUMED)
+  OWED  Syringe_Base_inner_scan reaches outside the enclosure's free volume: 814 mm3 at X 28.5..193.0, Y 0.5..5.0, h 420.0..421.1
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), Scan.Env.Syringe_Base_inner (ASSUMED)
+  OWED  Syringe_Front_post_scan reaches outside the enclosure's free volume: 198539 mm3 at X 41.7..186.3, Y -20.0..5.0, h 421.1..476.0
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), Scan.Env.Syringe_Front_post (ASSUMED)
+  OWED  Box_rubber foot, front left reaches outside the enclosure's free volume: 4070 mm3 at X 616.7..636.7, Y 3.2..23.2, h -13.0..0.0
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED), DwFootH (PROVISIONAL)
+  OWED  Box_rubber foot, front right reaches outside the enclosure's free volume: 4070 mm3 at X 939.6..959.6, Y 3.2..23.2, h -13.0..0.0
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED), DwFootH (PROVISIONAL)
+  OWED  Box_rubber foot, back left reaches outside the enclosure's free volume: 4070 mm3 at X 616.7..636.7, Y 440.2..460.2, h -13.0..0.0
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED), DwFootH (PROVISIONAL)
+  OWED  Box_rubber foot, back right reaches outside the enclosure's free volume: 4070 mm3 at X 939.6..959.6, Y 440.2..460.2, h -13.0..0.0
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED), DwFootH (PROVISIONAL)
+  info  8 part(s) reach outside the enclosure's free volume, each checked above
+
+Owed checks of this state by the soft value they rest on
+   47  StripLeftX (ASSUMED)
+   42  InnerDepth (PROVISIONAL)
+   42  GasketT (ASSUMED)
+   41  BoxY0 (ASSUMED)
+   18  Scan.SideLikeFront (ASSUMED)
+   10  Scan.Env.Gantry_Yplate_left (ASSUMED)
+   10  Scan.Env.Gantry_Yplate_right (ASSUMED)
+    9  Box (ASSUMED)
+    4  DwFootH (PROVISIONAL)
+    3  Scan.Env.Gantry_Xchain (ASSUMED)
+    2  ChaseClear (PROVISIONAL)
+    2  Scan.RightRailBackEnd (ASSUMED)
+    2  LidModel (ASSUMED)
+    2  LidC2 (ASSUMED)
+    2  Scan.Env.Gantry_Ystepper_left (ASSUMED)
+    1  Scan.Env.Gantry_Ystepper_right (ASSUMED)
+    1  Scan.Env.Gantry_Xbeam_left_end (ASSUMED)
+    1  Scan.Env.Syringe_Base_inner (ASSUMED)
+    1  Scan.Env.Syringe_Front_post (ASSUMED)
+
+State planned: 2 check(s) failed, 85 owed, 1 difference(s) between sources, 6 operating-rule conflict(s)
+
+Values this assembly rests on beyond tools/enclosure_interface.py's inputs
+  Head.BPadDepth                     CAD        tools/build_head_interface.py G['BPadDepth'] (CAD): Ecoflex pad bottom below the head top: 113.4 + 3.8 (assembly) = 111.3 + 5.9 (preview); the same in both, so 
+  Head.ZMaxA                         MEAS       tools/build_head_interface.py G['ZMaxA'] (MEAS): Configuration.h Z_MAX_POS: Gripper-A's fingers bottom out in the spin coater
+  Lid.PlateAtLidBottom               ASSUMED    the 11-10 diffuser's plate (the LED plate) taken as the lid's lowest face, at LidBottomH: nothing of the lid is known to hang below the LED plate
+  Plan.Basin1101                     INTERFACE  owner, 2026-12-05 (#406): the 11-01 PET-CF basin replaces the scanned one
+  Plan.ChuckUnderTip                 INTERFACE  owner, 2026-12-05 (#406): the chuck centred under the slid tip in Y (machine Y 42.7), its top at the scanned hub, h 227.7
+  Plan.ChuckX                        INTERFACE  owner and head lead, 2026-12-06 (#406): chuck axis at X 116.0, set by the closed lid's 20 to the library tower
+  Plan.FrontMiddleRaised             INTERFACE  owner, 2026-12-06 (#406): the front middle member raised to h >= 335, the ADR-0015 place tools/draw_wiring.py GantryMembers draws
+  Plan.LidC2                         INTERFACE  owner, 2026-12-04 and #406: the lid on the C2 pivot (tools/enclosure_interface.py LidC2), closed over the chuck
+  Plan.ShelfTrim                     INTERFACE  owner, 2026-12-05 (#406): the shelf's rear overhang trimmed by 14
+  Plan.SyringeSlide                  INTERFACE  owner, 2026-12-06 (#406): everything of the syringe tower from h 700 up and the syringe slide 20 toward machine +Y (frame Y -20)
+  Scan.Bands                         MEAS       scan 2026-12-05, report, Measurements: front lower, middle, top; back lower, centre, top members
+  Scan.BasinFloor                    MEAS       scan 2026-12-05, report, Measurements: basin floor
+  Scan.BasinInD                      MEAS       scan 2026-12-05, report, Measurements: basin rim inner edge
+  Scan.BasinOutD                     MEAS       scan 2026-12-05, report, Measurements: basin outer wall (sigma 3.2)
+  Scan.BasinRim                      MEAS       scan 2026-12-05, report, Measurements: basin rim top
+  Scan.ChuckAxis                     MEAS       scan 2026-12-05, report, Measurements: chuck axis (module wall fit; X corrected)
+  Scan.Column                        MEAS       scan 2026-12-05, report, Measurements: Z column and motor top (moves with X, Y and Z)
+  Scan.Env.Column                    ASSUMED    the Z column drawn as the box of its scan points
+  Scan.Env.Gantry_Xbeam              ASSUMED    drawn as the box of its scan points (report, Measurements: X beam (X between the Y end plates' inner faces))
+  Scan.Env.Gantry_Xbeam_left_end     ASSUMED    drawn as the box of its scan points (report, Measurements: X beam left end hardware)
+  Scan.Env.Gantry_Xchain             ASSUMED    drawn as the box of its scan points (report, Measurements: X cable chain (X from the cloud, crop Y 510..525, h 430..520))
+  Scan.Env.Gantry_Yplate_left        ASSUMED    drawn as the box of its scan points (report, Measurements: left Y end plate)
+  Scan.Env.Gantry_Yplate_right       ASSUMED    drawn as the box of its scan points (report, Measurements: right Y end plate)
+  Scan.Env.Gantry_Ystepper_left      ASSUMED    drawn as the box of its scan points (report, Measurements: left Y stepper)
+  Scan.Env.Gantry_Ystepper_right     ASSUMED    drawn as the box of its scan points (report, Measurements: right Y stepper (low confidence, cluttered))
+  Scan.Env.Syringe_Barrel            ASSUMED    drawn as the box of its scan points (cloud, crop X 30..200, Y 241..340, h 568..690; tip h 568.3 from the report)
+  Scan.Env.Syringe_Base_inner        ASSUMED    drawn as the box of its scan points (cloud, crop X 25..200, Y 0.5..70, h 390..421)
+  Scan.Env.Syringe_Bchain_loop       ASSUMED    drawn as the box of its scan points (cloud, crop X 25..200, Y 0.5..70, h 240..390)
+  Scan.Env.Syringe_Bpost_lower       ASSUMED    drawn as the box of its scan points (cloud, crop X 30..200, Y 40..140, h 476..700)
+  Scan.Env.Syringe_Front_post        ASSUMED    drawn as the box of its scan points (report, Measurements: syringe front post)
+  Scan.Env.Syringe_Shelf             ASSUMED    drawn as the box of its scan points (cloud, crop X 30..200, Y 241..340, h 690..840)
+  Scan.Env.Syringe_Top_block         ASSUMED    drawn as the box of its scan points (cloud, crop h 1020..1080; top h 1079.9 from the report (syringe tower top))
+  Scan.Env.Syringe_Upper_column      ASSUMED    drawn as the box of its scan points (cloud, crop X 30..200, Y 60..241, h 700..1020)
+  Scan.Gantry.Xbeam                  MEAS       scan 2026-12-05, report, Measurements: X beam (X between the Y end plates' inner faces)
+  Scan.Gantry.Xbeam_left_end         MEAS       scan 2026-12-05, report, Measurements: X beam left end hardware
+  Scan.Gantry.Xchain                 MEAS       scan 2026-12-05, report, Measurements: X cable chain (X from the cloud, crop Y 510..525, h 430..520)
+  Scan.Gantry.Yplate_left            MEAS       scan 2026-12-05, report, Measurements: left Y end plate
+  Scan.Gantry.Yplate_right           MEAS       scan 2026-12-05, report, Measurements: right Y end plate
+  Scan.Gantry.Ystepper_left          MEAS       scan 2026-12-05, report, Measurements: left Y stepper
+  Scan.Gantry.Ystepper_right         MEAS       scan 2026-12-05, report, Measurements: right Y stepper (low confidence, cluttered)
+  Scan.GripperABands                 MEAS       scan 2026-12-05, head lead's Gripper-A lower profile of the cloud, 2026-12-06: bands 0..100 above the pad bottom
+  Scan.HubD                          MEAS       scan 2026-12-05, report, Measurements: chuck top, the hub plateau
+  Scan.HubTop                        MEAS       scan 2026-12-05, report, Measurements: chuck top, the hub plateau (d 69.8)
+  Scan.InnerDepth                    MEAS       scan 2026-12-05, report, Measurements: lower member inner-face gap, box left end: two sessions agree (461.5); 457.4 if the scan were 0.93 % long in Y too
+  Scan.LidCentre                     MEAS       scan 2026-12-05, report, Measurements: lid centre parked (X corrected, Y +-5)
+  Scan.LidH                          MEAS       scan 2026-12-05, report, Measurements: storage strip row (the parked lid to h 285..334) and lid heights (standoff tops to 334.2)
+  Scan.ModuleD                       MEAS       scan 2026-12-05, report, Measurements: spin coater module diameter
+  Scan.PadAxisMachineY               MEAS       scan 2026-12-05, head lead's analysis of the cloud, 2026-12-05: the pad axis at Y_MIN, 37.6 behind the chuck axis (machine Y 31.3)
+  Scan.PadAxisX                      MEAS       scan 2026-12-05, report, Measurements: head position (X corrected; raw about 505)
+  Scan.PadBottomH                    MEAS       scan 2026-12-05, head lead's analysis of the cloud, 2026-12-06: Gripper-A pad bottom at the scan's Z (the report's lowest head point 331.1)
+  Scan.Rails                         MEAS       scan 2026-12-05, report, Measurements: side 2040 rails (tops, front ends, the left back end)
+  Scan.RightRailBackEnd              ASSUMED    the right side 2040's back end is occluded in the scan (seen to Y 459.6); taken at the left rail's back end
+  Scan.SideLikeFront                 ASSUMED    the side lower and top members, not measured in the scan, taken at the front members' scanned heights (as tools/enclosure_interface.py takes them)
+  Scan.SideMiddle                    MEAS       scan 2026-12-05, report, Measurements and Surprise 2: left and right middle members
+  Scan.Syringe.Barrel                MEAS       scan 2026-12-05, cloud, crop X 30..200, Y 241..340, h 568..690; tip h 568.3 from the report
+  Scan.Syringe.Base_inner            MEAS       scan 2026-12-05, cloud, crop X 25..200, Y 0.5..70, h 390..421
+  Scan.Syringe.Bchain_loop           MEAS       scan 2026-12-05, cloud, crop X 25..200, Y 0.5..70, h 240..390
+  Scan.Syringe.Bpost_lower           MEAS       scan 2026-12-05, cloud, crop X 30..200, Y 40..140, h 476..700
+  Scan.Syringe.Front_post            MEAS       scan 2026-12-05, report, Measurements: syringe front post
+  Scan.Syringe.Shelf                 MEAS       scan 2026-12-05, cloud, crop X 30..200, Y 241..340, h 690..840
+  Scan.Syringe.Top_block             MEAS       scan 2026-12-05, cloud, crop h 1020..1080; top h 1079.9 from the report (syringe tower top)
+  Scan.Syringe.Upper_column          MEAS       scan 2026-12-05, cloud, crop X 30..200, Y 60..241, h 700..1020
+  Scan.SyringeTip                    MEAS       scan 2026-12-05, report, Measurements: syringe tip (raw X 119.5)
+  Scan.XOrigin                       MEAS       scan 2026-12-05, report, Registration 3: X origin: the left outer face at X -101.6 (ZToLeftOuter)
+  Scan.XScale                        MEAS       scan 2026-12-05, report, Scale check: X reads 0.93 % long against the owner's width tape
+  Scan.Zs                            ASSUMED    the scan's Z position Zs, taken as 0 here: the head was not at Z0 (owner, 2026-12-07); owed by the owner's tape H, the Gripper-A pad bottom above the bench at Z
+
+Owed measurements this assembly adds to the enclosure interface's list
+  - H: the Gripper-A pad bottom above the bench at Z0 (gives Scan.Zs; every scanned head sweep rests on it)
+  - the spin coater module's top h (SpinModule H 176.2 by tape, the scan about 185) and how 11-01 seats on it
+  - the lid C2 pivot for the planned chuck (spin coater lead's rerun, not on main)
+  - the right Y stepper and the right side 2040's back end (occluded or cluttered in the scan)
+  - the inner depth by tape at both ends of the box (the scan cannot settle 1 mm: 461.6 raw, 457.4 if Y reads long as X does)
+
+Total: 2 check(s) failed, 107 owed, 37 difference(s) between sources, 6 operating-rule conflict(s) (as scanned: 0 failed, 22 owed; planned: 2 failed, 85 owed)
