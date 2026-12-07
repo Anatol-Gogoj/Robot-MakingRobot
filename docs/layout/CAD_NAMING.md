@@ -231,7 +231,7 @@ Each part's version counts the sets in `main`'s history that exported a STEP und
 | 15-34 | WormHousingLowerCart | `15-34_Worm_housing_lower_cart_v04_1pcs_N0.4_PETG` | v04 (C, D, E, #430) | 1 | N0.4_PETG | printed: the cartridge worm stage's lower housing, with a 1.5 deep relief round the bottom idler axle's nut over its tension travel (#430) |
 | 15-35 | WormHousingUpperCart | `15-35_Worm_housing_upper_cart_v03_1pcs_N0.4_PETG` | v03 (C, D, E) | 1 | N0.4_PETG | printed: its upper housing |
 | 15-36 | BearingCarrierCart | `15-36_Bearing_carrier_cart_v02_6061_7mm_2pcs_machined` | v02 (D, E) | 2 | machined | as 15-31, in the cartridge stage |
-| 15-37 | CartSpine | `15-37_Cart_spine_v04_steel_tube_0.75in_0.120in_wall_1pcs_stock` | v04 (C, D, E, #430) | 1 | stock | "a 3/4 in square low-carbon steel tube, 0.120 in wall (stock size ASSUMED, not read)", one M5 rivet nut hole, the idler head's 12.0 slot down its +x wall and 2 x M4 tapped in its -x wall (#430) |
+| 15-37 | CartSpine | `15-37_Cart_spine_v04_steel_tube_0.75in_0.120in_wall_1pcs_stock` | v04 (C, D, E, #430) | 1 | stock | "a 3/4 in square low-carbon steel tube, 0.120 in wall (stock size ASSUMED, not read)", one M5 rivet nut hole, the idler head's 12.0 slot milled down its +x wall and 2 x M4 tapped in its -x wall (#430) |
 | 15-38 | CartSaddle | `15-38_Cart_saddle_v02_steel_1pcs_TBD` | v02 (D, E) | 1 | TBD | steel: the solid saddle under the spine; no bar size named |
 | 15-39 | BasePost1 | `15-39_Cart_base_post_1_v02_1018_bar_0.5x0.75in_1pcs_stock` | v02 (D, E) | 1 | stock | "two 1/2 x 3/4 in 1018 bars standing on edge" |
 | 15-40 | BasePost2 | `15-40_Cart_base_post_2_v02_1018_bar_0.5x0.75in_1pcs_stock` | v02 (D, E) | 1 | stock | the second bar, with the cable tie holes |

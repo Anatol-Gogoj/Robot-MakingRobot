@@ -1222,10 +1222,11 @@ KeepIns = [
              # against RouteTieMax 100
              ("box", 250.0, 256.5, 177.0, 188.0, 0.0, 346.0),
              # D's beam cable: from beside D's rim over the cartridge idler head (tied to its top, z >= 341.5) to the
-             # top of C's riser. x >= 248 keeps 0.75 to the idlers' flanges and 2.2 to the head's inner work volume at
-             # D (r 56.5), x <= 254.5 keeps 0.8 to T2's swept body, y >= 121 keeps it over D's rim, z <= 346 keeps it
-             # under the head's grown ball pairs at a C pick (346.5). The beam's place on D is not designed
-             ("box", 248.0, 254.5, 121.0, 177.0, 341.5, 346.0),
+             # top of C's riser. x >= 249 keeps 1.0 to the 3693N11's +x flange (#430; was 248, 0.75 to the Ooznest
+             # idler's) and 2.2 to the head's inner work volume at D (r 56.5), x <= 254.5 keeps 0.8 to T2's swept body,
+             # y >= 121 keeps it over D's rim, z <= 346 keeps it under the head's grown ball pairs at a C pick (346.5).
+             # The beam's place on D is not designed
+             ("box", 249.0, 254.5, 121.0, 177.0, 341.5, 346.0),
          ],
          Cuts=[]),
     dict(Name="LibraryTower", Owner="storage lead; part builder of the belt model migration",

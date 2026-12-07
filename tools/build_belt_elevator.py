@@ -115,7 +115,7 @@
 #   plate and a 0.5 shim under its nut, so the nuts move 1.0 toward -x.
 #   head (15-43 v04) and bottom block (15-42 v02): 6061 .187 (4.75), laser, x 248.5..253.25, 0.5 off the idlers' +x
 #   flange, filled by a shim). No joint is tapped into a plate's edge.
-#   head: a tongue drops into a 12.0 slot cut down the spine's +x wall (15-37 v04); 2 x M4 flat head go through the
+#   head: a tongue drops into a 12.0 slot milled down the spine's +x wall (15-37 v04); 2 x M4 flat head go through the
 #   tongue's countersunk holes and two aluminum spacers across the bore into holes tapped in the spine's -x wall.
 #   The head's bottom edge bears on the spine's y walls (the slot runs 1.0 under the tongue), so the idlers' load
 #   reaches the spine in bearing; the screws take its moment. The end plug is gone.
@@ -667,7 +667,7 @@ PC = dict(
     # CHANGED (#430): 6061 .187 (4.75), laser, x 248.5..253.25 (0.5 off the 3693N11's +x flange). v4 stood on an end
     # plug in the spine's bore with 2 x M4 tapped up into its bottom edge, and overlapped the bore by only 2.7 in x.
     # Now a tongue (HeadTongueHalfY either side of the spine's center, down to HeadTongueZ0) drops into a slot
-    # (SpineSlotHalfY) cut down the spine's +x wall and through the tube's inner corner radii to x HeadX[0]; 2 x M4
+    # (SpineSlotHalfY) milled down the spine's +x wall and through the tube's inner corner radii to x HeadX[0]; 2 x M4
     # flat head (ISO 10642) at HeadScrewZ go through the tongue's countersunk holes, two aluminum spacers across the
     # bore (SpacerR, 11.0 long, ASSUMED) and holes tapped in the spine's -x wall, the screw tips 0.8 inside its -x face,
     # where the StorageTie's end lands (M4 x 20 cut to 18). The head's bottom edge bears on the spine's y walls; the slot
@@ -4350,7 +4350,8 @@ BomMadeVendor.update({k: "SendCutSend" for k, v in PartFiles.items() if v.endswi
 # made parts whose status is not CHOSEN: (status, decide in, note)
 BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon steel tube, 0.120 in wall: stock size "
                                                   "ASSUMED, not read (PC SpineWall); the idler head's 12.0 slot down "
-                                                  "its +x wall and 2 x M4 tapped in its -x wall, by hand (#430)"),
+                                                  "its +x wall on the mill (a straight, square edge for the tongue), "
+                                                  "2 x M4 drilled and tapped in its -x wall (#430)"),
                  # ADDED (#430): the cartridge idler mounts
                  "IdlerHeadCD": ("CHOSEN", "-", "two M5 holes for the idler axles, drilled 4.2 and tapped after the "
                                                 "laser (under the sheet's thickness), and two 4.8 holes countersunk 90 "
