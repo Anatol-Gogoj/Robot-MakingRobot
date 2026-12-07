@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="11in" height="8.5in" viewBox="0 0 279.4 215.9">
+<title>RMR operator panel assembly, page 2 of 6</title>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#000}
+path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
+.ac{stroke:#CC3311;stroke-width:.6}
+.va{stroke:#0077BB;stroke-width:.5}
+.ve{stroke:#EE3377;stroke-width:.5}
+.zp{stroke:#000;stroke-width:.55}
+.zs{stroke:#33BBEE;stroke-width:.5}
+.pe{stroke:#009988;stroke-width:.45;stroke-dasharray:2.4 .7 .5 .7}
+.lv{stroke:#EE7733;stroke-width:.42}
+.sg{stroke:#000;stroke-width:.22}
+.zl{stroke:#000;stroke-width:.3}
+.cb{stroke:#000;stroke-width:.85}
+.sgc{stroke:#000;stroke-width:.5}
+.mo{stroke:#000;stroke-width:.3}
+.un{stroke-dasharray:1.1 .8}
+.mech{stroke:#000;stroke-width:.2;stroke-dasharray:.8 .6}
+.sym{stroke:#000;stroke-width:.32;fill:none}
+.symf{stroke:#000;stroke-width:.32;fill:#fff}
+.bx{fill:#fff;stroke:#000;stroke-width:.3}
+.bxl{fill:#fff;stroke:#000;stroke-width:.22}
+.frame{fill:none;stroke:#000;stroke-width:.4}
+.zone{fill:none;stroke:#888;stroke-width:.2;stroke-dasharray:1.5 1}
+.rail{fill:#d9d9d9;stroke:#666;stroke-width:.2}
+.duct{fill:#f3f3f3;stroke:#999;stroke-width:.2}
+.dot{stroke:none}
+</style>
+<rect x="0" y="0" width="279.4" height="215.9" fill="#fff"/>
+<rect class="frame" x="4" y="4" width="271.4" height="207.9"/>
+<path class="zl" d="M4 202.4 L275.4 202.4"/>
+<path class="zl" d="M8 27.8 L170 27.8"/>
+<path class="zl" d="M8 31.3 L170 31.3"/>
+<path class="sg" d="M8 37.4 L170 37.4"/>
+<path class="sg" d="M8 46.1 L170 46.1"/>
+<path class="sg" d="M8 54.8 L170 54.8"/>
+<path class="sg" d="M8 60.9 L170 60.9"/>
+<path class="sg" d="M8 67 L170 67"/>
+<path class="sg" d="M8 73.1 L170 73.1"/>
+<path class="sg" d="M8 76.6 L170 76.6"/>
+<path class="sg" d="M8 82.7 L170 82.7"/>
+<path class="sg" d="M8 88.8 L170 88.8"/>
+<path class="sg" d="M8 92.3 L170 92.3"/>
+<path class="sg" d="M8 98.4 L170 98.4"/>
+<path class="sg" d="M8 104.5 L170 104.5"/>
+<path class="sg" d="M8 110.6 L170 110.6"/>
+<path class="sg" d="M8 116.7 L170 116.7"/>
+<path class="sg" d="M8 122.8 L170 122.8"/>
+<path class="zl" d="M8 128.9 L170 128.9"/>
+<path class="zl" d="M172 27.8 L267 27.8"/>
+<path class="zl" d="M172 31.05 L267 31.05"/>
+<path class="sg" d="M172 36.65 L267 36.65"/>
+<path class="sg" d="M172 42.25 L267 42.25"/>
+<path class="sg" d="M172 47.85 L267 47.85"/>
+<path class="sg" d="M172 53.45 L267 53.45"/>
+<path class="sg" d="M172 59.05 L267 59.05"/>
+<path class="sg" d="M172 64.65 L267 64.65"/>
+<path class="sg" d="M172 70.25 L267 70.25"/>
+<path class="zl" d="M172 73.5 L267 73.5"/>
+<path class="zl" d="M172 78.9 L267 78.9"/>
+<path class="zl" d="M172 82.15 L267 82.15"/>
+<path class="sg" d="M172 87.75 L267 87.75"/>
+<path class="sg" d="M172 91 L267 91"/>
+<path class="sg" d="M172 96.6 L267 96.6"/>
+<path class="sg" d="M172 102.2 L267 102.2"/>
+<path class="sg" d="M172 105.45 L267 105.45"/>
+<path class="sg" d="M172 108.7 L267 108.7"/>
+<path class="sg" d="M172 114.3 L267 114.3"/>
+<path class="zl" d="M172 117.55 L267 117.55"/>
+<rect x="8" y="142.16" width="160" height="30.58" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<rect x="172" y="126.55" width="95" height="23.66" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR operator panel assembly: parts and fasteners</text>
+<text x="8" y="207.5" font-size="2">Sheet 8, operator panel assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets for the shop. Drawn 2026-12-07, issue #437, from tools/draw_operator_panel_assembly.py (numbers from draw_wiring.py's Op* layout and build_operator_panel.py).</text>
+<text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 2 of 6</text>
+<text x="8" y="26" font-size="2.9" font-weight="bold">A  Parts</text>
+<text x="15.2" y="30.05" font-size="2.15" text-anchor="end" font-weight="bold">Item</text>
+<text x="16.8" y="30.05" font-size="2.15" font-weight="bold">Part</text>
+<text x="50.8" y="30.05" font-size="2.15" font-weight="bold">Size, mm (in)</text>
+<text x="89.2" y="30.05" font-size="2.15" text-anchor="end" font-weight="bold">Qty</text>
+<text x="90.8" y="30.05" font-size="2.15" font-weight="bold">Material, source, file</text>
+<text x="15.2" y="33.55" font-size="2.15" text-anchor="end">1</text>
+<text x="16.8" y="33.55" font-size="2.15">Front plate</text>
+<text x="50.8" y="33.55" font-size="2.15">408 x 228</text>
+<text x="50.8" y="36.15" font-size="2.15">3.175 (1/8) thick</text>
+<text x="89.2" y="33.55" font-size="2.15" text-anchor="end">1</text>
+<text x="90.8" y="33.55" font-size="2.15">cast acrylic; laser operator_plate.dxf, front face up:</text>
+<text x="90.8" y="36.15" font-size="2.15">window 222.7 x 141.7, 5 x Ø22.3, 8 x Ø3.4 (M3), 14 x Ø5.5 (M5)</text>
+<text x="15.2" y="39.65" font-size="2.15" text-anchor="end">2</text>
+<text x="16.8" y="39.65" font-size="2.15">Cradle, left half</text>
+<text x="50.8" y="39.65" font-size="2.15">172.65 x 180.7</text>
+<text x="50.8" y="42.25" font-size="2.15">7 deep</text>
+<text x="89.2" y="39.65" font-size="2.15" text-anchor="end">1</text>
+<text x="90.8" y="39.65" font-size="2.15">PETG print, back face down:</text>
+<text x="90.8" y="42.25" font-size="2.15">13-12_Operator_panel_cradle_left_v01_1pcs_N0.4_PLA.step</text>
+<text x="90.8" y="44.85" font-size="2.15">4 inserts in its front face, 4 in its back face</text>
+<text x="15.2" y="48.35" font-size="2.15" text-anchor="end">3</text>
+<text x="16.8" y="48.35" font-size="2.15">Cradle, right half</text>
+<text x="50.8" y="48.35" font-size="2.15">116.65 x 180.7</text>
+<text x="50.8" y="50.95" font-size="2.15">7 deep</text>
+<text x="89.2" y="48.35" font-size="2.15" text-anchor="end">1</text>
+<text x="90.8" y="48.35" font-size="2.15">PETG print, front face down:</text>
+<text x="90.8" y="50.95" font-size="2.15">13-13_Operator_panel_cradle_right_v01_1pcs_N0.4_PLA.step</text>
+<text x="90.8" y="53.55" font-size="2.15">4 inserts in its front face, 0 in its back face</text>
+<text x="15.2" y="57.05" font-size="2.15" text-anchor="end">4</text>
+<text x="16.8" y="57.05" font-size="2.15">Touch display, 10.1 in</text>
+<text x="50.8" y="57.05" font-size="2.15">244.7 x 159.7 face</text>
+<text x="50.8" y="59.65" font-size="2.15">40.5 deep</text>
+<text x="89.2" y="57.05" font-size="2.15" text-anchor="end">1</text>
+<text x="90.8" y="57.05" font-size="2.15">bought; envelope from the owner's scan of 2026-11-11</text>
+<text x="90.8" y="59.65" font-size="2.15">(its VESA 75 holes stay empty)</text>
+<text x="15.2" y="63.15" font-size="2.15" text-anchor="end">5</text>
+<text x="16.8" y="63.15" font-size="2.15">Display bracket</text>
+<text x="50.8" y="63.15" font-size="2.15">pad 95 square, 5 thick</text>
+<text x="50.8" y="65.75" font-size="2.15">legs 30 wide</text>
+<text x="89.2" y="63.15" font-size="2.15" text-anchor="end">1</text>
+<text x="90.8" y="63.15" font-size="2.15">PETG print, back face down, legs up:</text>
+<text x="90.8" y="65.75" font-size="2.15">13-11_Operator_panel_bracket_v01_1pcs_N0.4_PLA.step</text>
+<text x="15.2" y="69.25" font-size="2.15" text-anchor="end">6</text>
+<text x="16.8" y="69.25" font-size="2.15">2020 rail (top, bottom)</text>
+<text x="50.8" y="69.25" font-size="2.15">408 (16 1/16)</text>
+<text x="89.2" y="69.25" font-size="2.15" text-anchor="end">2</text>
+<text x="90.8" y="69.25" font-size="2.15">2020, 6 mm slot; drill Ø5.5 across, 10 from each end, from</text>
+<text x="90.8" y="71.85" font-size="2.15">the outer face (posts)</text>
+<text x="15.2" y="75.35" font-size="2.15" text-anchor="end">7</text>
+<text x="16.8" y="75.35" font-size="2.15">2020 post (left, right)</text>
+<text x="50.8" y="75.35" font-size="2.15">188 (7 13/32)</text>
+<text x="89.2" y="75.35" font-size="2.15" text-anchor="end">2</text>
+<text x="90.8" y="75.35" font-size="2.15">2020, 6 mm slot; tap M5 both ends</text>
+<text x="15.2" y="78.85" font-size="2.15" text-anchor="end">8</text>
+<text x="16.8" y="78.85" font-size="2.15">2020 spine</text>
+<text x="50.8" y="78.85" font-size="2.15">228 (8 31/32)</text>
+<text x="89.2" y="78.85" font-size="2.15" text-anchor="end">2</text>
+<text x="90.8" y="78.85" font-size="2.15">2020, 6 mm slot; drill Ø5.5 across, 10 from each end, from</text>
+<text x="90.8" y="81.45" font-size="2.15">the back face (risers)</text>
+<text x="15.2" y="84.95" font-size="2.15" text-anchor="end">9</text>
+<text x="16.8" y="84.95" font-size="2.15">2020 riser</text>
+<text x="50.8" y="84.95" font-size="2.15">42 (1 21/32)</text>
+<text x="89.2" y="84.95" font-size="2.15" text-anchor="end">4</text>
+<text x="90.8" y="84.95" font-size="2.15">2020, 6 mm slot; tap M5 back end; front end on 2 corner</text>
+<text x="90.8" y="87.55" font-size="2.15">brackets</text>
+<text x="15.2" y="91.05" font-size="2.15" text-anchor="end">10</text>
+<text x="16.8" y="91.05" font-size="2.15">Cast corner bracket</text>
+<text x="50.8" y="91.05" font-size="2.15">17 wide (kit listing)</text>
+<text x="89.2" y="91.05" font-size="2.15" text-anchor="end">8</text>
+<text x="90.8" y="91.05" font-size="2.15">2 per riser; the frame's bracket kit, 2 screws and 2 sliding T-nuts each</text>
+<text x="15.2" y="94.55" font-size="2.15" text-anchor="end">11</text>
+<text x="16.8" y="94.55" font-size="2.15">VESA 100 mount plate</text>
+<text x="50.8" y="94.55" font-size="2.15">120 square, 3 thick ASSUMED</text>
+<text x="89.2" y="94.55" font-size="2.15" text-anchor="end">1</text>
+<text x="90.8" y="94.55" font-size="2.15">the panel's mount: the tilt bracket bolts to it;</text>
+<text x="90.8" y="97.15" font-size="2.15">bracket not designed yet (#438)</text>
+<text x="15.2" y="100.65" font-size="2.15" text-anchor="end">12</text>
+<text x="16.8" y="100.65" font-size="2.15">S2 E-stop</text>
+<text x="50.8" y="100.65" font-size="2.15">Ø22.3 hole</text>
+<text x="89.2" y="100.65" font-size="2.15" text-anchor="end">1</text>
+<text x="90.8" y="100.65" font-size="2.15">22 mm device, size ASSUMED; collar Ø21.8 measured.</text>
+<text x="90.8" y="103.25" font-size="2.15">With its legend plate, Ø60 x 1.5 ASSUMED, under the collar.</text>
+<text x="15.2" y="106.75" font-size="2.15" text-anchor="end">13</text>
+<text x="16.8" y="106.75" font-size="2.15">S3 Reset</text>
+<text x="50.8" y="106.75" font-size="2.15">Ø22.3 hole</text>
+<text x="89.2" y="106.75" font-size="2.15" text-anchor="end">1</text>
+<text x="90.8" y="106.75" font-size="2.15">22 mm device, size ASSUMED; collar Ø21.8 measured.</text>
+<text x="90.8" y="109.35" font-size="2.15">Collar nut with it.</text>
+<text x="15.2" y="112.85" font-size="2.15" text-anchor="end">14</text>
+<text x="16.8" y="112.85" font-size="2.15">S1 power knob</text>
+<text x="50.8" y="112.85" font-size="2.15">Ø22.3 hole</text>
+<text x="89.2" y="112.85" font-size="2.15" text-anchor="end">1</text>
+<text x="90.8" y="112.85" font-size="2.15">22 mm device, size ASSUMED; collar Ø21.8 measured.</text>
+<text x="90.8" y="115.45" font-size="2.15">Collar nut with it.</text>
+<text x="15.2" y="118.95" font-size="2.15" text-anchor="end">15</text>
+<text x="16.8" y="118.95" font-size="2.15">S6 Start</text>
+<text x="50.8" y="118.95" font-size="2.15">Ø22.3 hole</text>
+<text x="89.2" y="118.95" font-size="2.15" text-anchor="end">1</text>
+<text x="90.8" y="118.95" font-size="2.15">22 mm device, size ASSUMED; collar Ø21.8 measured.</text>
+<text x="90.8" y="121.55" font-size="2.15">Collar nut with it.</text>
+<text x="15.2" y="125.05" font-size="2.15" text-anchor="end">16</text>
+<text x="16.8" y="125.05" font-size="2.15">S7 Stop</text>
+<text x="50.8" y="125.05" font-size="2.15">Ø22.3 hole</text>
+<text x="89.2" y="125.05" font-size="2.15" text-anchor="end">1</text>
+<text x="90.8" y="125.05" font-size="2.15">22 mm device, size ASSUMED; collar Ø21.8 measured.</text>
+<text x="90.8" y="127.65" font-size="2.15">Collar nut with it.</text>
+<text x="8" y="131.9" font-size="2.15">2020 lengths: inches to the nearest 1/32, cut to the millimetres; 2 sticks of the frame's 1000 mm stock, sheet</text>
+<text x="8" y="134.65" font-size="2.15">6, section P. The plate's DXF is written by draw_wiring.py (OpPlateDxf()); the print STEPs and the model by</text>
+<text x="8" y="137.4" font-size="2.15">build_operator_panel.py.</text>
+<text x="172" y="26" font-size="2.9" font-weight="bold">B  Fasteners</text>
+<text x="172.8" y="29.8" font-size="1.9" font-weight="bold">Fastener</text>
+<text x="207.2" y="29.8" font-size="1.9" text-anchor="end" font-weight="bold">Qty</text>
+<text x="208.8" y="29.8" font-size="1.9" font-weight="bold">Where</text>
+<text x="172.8" y="33.05" font-size="1.9">Heat-set insert M3,</text>
+<text x="172.8" y="35.4" font-size="1.9">4 long, 5 OD</text>
+<text x="207.2" y="33.05" font-size="1.9" text-anchor="end">12</text>
+<text x="208.8" y="33.05" font-size="1.9">cradle ring: 8 in its front face (plate screws),</text>
+<text x="208.8" y="35.4" font-size="1.9">4 in its back face at x ±8 (bracket feet)</text>
+<text x="172.8" y="38.65" font-size="1.9">M3 x 8 pan head</text>
+<text x="207.2" y="38.65" font-size="1.9" text-anchor="end">8</text>
+<text x="208.8" y="38.65" font-size="1.9">through the plate into the ring's front inserts:</text>
+<text x="208.8" y="41" font-size="1.9">4 in the left half, 4 in the right</text>
+<text x="172.8" y="44.25" font-size="1.9">M3 x 10 socket head</text>
+<text x="207.2" y="44.25" font-size="1.9" text-anchor="end">4</text>
+<text x="208.8" y="44.25" font-size="1.9">down each bracket foot into the ring's back</text>
+<text x="208.8" y="46.6" font-size="1.9">inserts, head through the Ø6.2 counterbore</text>
+<text x="172.8" y="49.85" font-size="1.9">M5 x 8 socket head,</text>
+<text x="172.8" y="52.2" font-size="1.9">M5 roll-in T-nut</text>
+<text x="207.2" y="49.85" font-size="1.9" text-anchor="end">14</text>
+<text x="208.8" y="49.85" font-size="1.9">through the plate into the ring's front slot:</text>
+<text x="208.8" y="52.2" font-size="1.9">2 up each post, 5 along each rail</text>
+<text x="172.8" y="55.45" font-size="1.9">M5 x 30, DIN 125 washer</text>
+<text x="207.2" y="55.45" font-size="1.9" text-anchor="end">8</text>
+<text x="208.8" y="55.45" font-size="1.9">4 post ends (tapped M5) through the rails,</text>
+<text x="208.8" y="57.8" font-size="1.9">4 riser back ends (tapped M5) through the spines</text>
+<text x="172.8" y="61.05" font-size="1.9">Kit screw and sliding T-nut</text>
+<text x="207.2" y="61.05" font-size="1.9" text-anchor="end">16 + 16</text>
+<text x="208.8" y="61.05" font-size="1.9">2 per corner bracket: the riser's side slot</text>
+<text x="208.8" y="63.4" font-size="1.9">and the rail's back slot</text>
+<text x="172.8" y="66.65" font-size="1.9">M4 x 8 socket head,</text>
+<text x="172.8" y="69" font-size="1.9">M4 roll-in T-nut</text>
+<text x="207.2" y="66.65" font-size="1.9" text-anchor="end">4</text>
+<text x="208.8" y="66.65" font-size="1.9">the VESA 100 mount plate to the spines'</text>
+<text x="208.8" y="69" font-size="1.9">back slots, 2 per spine</text>
+<text x="172.8" y="72.25" font-size="1.9">Collar nut</text>
+<text x="207.2" y="72.25" font-size="1.9" text-anchor="end">5</text>
+<text x="208.8" y="72.25" font-size="1.9">one with each control</text>
+<text x="172" y="77.5" font-size="2.9" font-weight="bold">C  Fits and steps</text>
+<text x="172.8" y="80.9" font-size="1.9" font-weight="bold">Fastener</text>
+<text x="199.8" y="80.9" font-size="1.9" font-weight="bold">Fit</text>
+<text x="266.2" y="80.9" font-size="1.9" text-anchor="end" font-weight="bold">Step</text>
+<text x="172.8" y="84.15" font-size="1.9">Heat-set insert M3,</text>
+<text x="172.8" y="86.5" font-size="1.9">4 long, 5 OD</text>
+<text x="199.8" y="84.15" font-size="1.9">hole Ø4.2 x 6 deep; set flush</text>
+<text x="266.2" y="84.15" font-size="1.9" text-anchor="end">1</text>
+<text x="172.8" y="89.75" font-size="1.9">M3 x 8 pan head</text>
+<text x="199.8" y="89.75" font-size="1.9">tip 4.83 deep in the 6 deep hole</text>
+<text x="266.2" y="89.75" font-size="1.9" text-anchor="end">1</text>
+<text x="172.8" y="93" font-size="1.9">M3 x 10 socket head</text>
+<text x="199.8" y="93" font-size="1.9">tip 3 from the ring's front face,</text>
+<text x="199.8" y="95.35" font-size="1.9">in the 6 deep hole</text>
+<text x="266.2" y="93" font-size="1.9" text-anchor="end">3</text>
+<text x="172.8" y="98.6" font-size="1.9">M5 x 8 socket head,</text>
+<text x="172.8" y="100.95" font-size="1.9">M5 roll-in T-nut</text>
+<text x="199.8" y="98.6" font-size="1.9">tip 4.83 past the slot face</text>
+<text x="199.8" y="100.95" font-size="1.9">(4.2 to 5.5)</text>
+<text x="266.2" y="98.6" font-size="1.9" text-anchor="end">4</text>
+<text x="172.8" y="104.2" font-size="1.9">M5 x 30, DIN 125 washer</text>
+<text x="199.8" y="104.2" font-size="1.9">Ø5.5 holes drilled across</text>
+<text x="266.2" y="104.2" font-size="1.9" text-anchor="end">4</text>
+<text x="172.8" y="107.45" font-size="1.9">Kit screw and sliding T-nut</text>
+<text x="199.8" y="107.45" font-size="1.9">slide the nuts in before the joint closes</text>
+<text x="266.2" y="107.45" font-size="1.9" text-anchor="end">4</text>
+<text x="172.8" y="110.7" font-size="1.9">M4 x 8 socket head,</text>
+<text x="172.8" y="113.05" font-size="1.9">M4 roll-in T-nut</text>
+<text x="199.8" y="110.7" font-size="1.9">tip 5 past the slot face</text>
+<text x="199.8" y="113.05" font-size="1.9">(3.9 to 5.5), plate ASSUMED</text>
+<text x="266.2" y="110.7" font-size="1.9" text-anchor="end">6</text>
+<text x="172.8" y="116.3" font-size="1.9">Collar nut</text>
+<text x="199.8" y="116.3" font-size="1.9">clamps 5 at most (measured)</text>
+<text x="266.2" y="116.3" font-size="1.9" text-anchor="end">5</text>
+<text x="172" y="120.15" font-size="1.9">Slot screw tips by the rule of draw_wiring.py's</text>
+<text x="172" y="122.58" font-size="1.9">ScrewFits(): 3 threads or more into the T-nut, 0.5</text>
+<text x="172" y="125.01" font-size="1.9">short of the slot floor.</text>
+<text x="10" y="146.36" font-size="2.4" font-weight="bold">ASSUMED: not measured when this sheet was drawn</text>
+<text x="10" y="150.16" font-size="2">-</text>
+<text x="12" y="150.16" font-size="2">The controls' bodies behind the plate and their parts in front of it (OpRearBody, OpFront): sizes assumed, drawn translucent in the model. Measured: the</text>
+<text x="12" y="152.72" font-size="2">collars, Ø21.8 across, and the thickest plate a collar nut clamps, 5 (owner, 2026-11-11).</text>
+<text x="10" y="155.88" font-size="2">-</text>
+<text x="12" y="155.88" font-size="2">The Ø22.3 control hole is the usual 22 mm device hole, not read off these parts' listings: cut one test hole first.</text>
+<text x="10" y="159.04" font-size="2">-</text>
+<text x="12" y="159.04" font-size="2">S2's legend plate (Ø60 x 1.5) and the VESA mount plate (120 square, 3 thick): assumed.</text>
+<text x="10" y="162.2" font-size="2">-</text>
+<text x="12" y="162.2" font-size="2">The corner bracket's size is the kit's listing; the 2020 slot's depth and lip, which set the screw tips, are the brand's table: measure them on the</text>
+<text x="12" y="164.76" font-size="2">first piece.</text>
+<text x="10" y="167.92" font-size="2">-</text>
+<text x="12" y="167.92" font-size="2">The room the display's HDMI and USB plugs need at the housing's left end is assumed in the model.</text>
+<text x="10" y="171.08" font-size="2">-</text>
+<text x="12" y="171.08" font-size="2">The fan grilles are about Ø40 across (the scan; the owner's photo, scaled by the VESA pitch, reads less).</text>
+<text x="174" y="130.75" font-size="2.4" font-weight="bold">OPEN</text>
+<text x="174" y="134.55" font-size="2">-</text>
+<text x="176" y="134.55" font-size="2">The Pi 5 has no place yet: the wiring sheets put it behind the display, where the spines</text>
+<text x="176" y="137.11" font-size="2">and the VESA mount plate now are. The model's clearance checks cannot see it.</text>
+<text x="174" y="140.27" font-size="2">-</text>
+<text x="176" y="140.27" font-size="2">The print files are named _PLA, but build_operator_panel.py prints all three parts in</text>
+<text x="176" y="142.83" font-size="2">PETG.</text>
+<text x="174" y="145.99" font-size="2">-</text>
+<text x="176" y="145.99" font-size="2">#438: the tilt bracket that holds the panel, its 2020 to the RMR frame, the panel's</text>
+<text x="176" y="148.55" font-size="2">position and the cables' service loop are not designed yet.</text>
+</svg>
