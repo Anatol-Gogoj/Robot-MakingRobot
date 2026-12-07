@@ -26,7 +26,7 @@ Line,Group,Part,Library,Cartridge,Cables,Qty,Unit,Size or length,Material,Proces
 25,Made,Lib spine foot,1,,,1,pcs,38.1 x 20 x 19.1 mm (bounding box),6061-T6,TBD,-,CAD 15-11 v02,CHOSEN,#326,STEP: 15-11_Lib_spine_foot_v02_6061_1pcs_TBD.step
 26,Made,Lib spine fin,1,,,1,pcs,325.7 x 59.5 x 4.8 mm (bounding box),6061-T6 4.76mm,laser cut,SendCutSend,CAD 15-12 v03,CHOSEN,-,STEP: 15-12_Lib_spine_fin_v03_6061_4.76mm_1pcs_laser.step
 27,Made,Lib base plate,1,,,1,pcs,80.9 x 40 x 6.4 mm (bounding box),6061-T6 6.35mm,laser cut,SendCutSend,CAD 15-13 v03,CHOSEN,-,STEP: 15-13_Lib_base_plate_v03_6061_6.35mm_1pcs_laser.step
-28,Made,Lib head plate,1,,,1,pcs,89.9 x 60 x 4.8 mm (bounding box),6061-T6 4.76mm,TBD,-,CAD 15-14 v03,CHOSEN,#326,STEP: 15-14_Lib_head_plate_v03_6061_4.76mm_1pcs_TBD.step
+28,Made,Lib head plate,1,,,1,pcs,89.9 x 60 x 4.8 mm (bounding box),6061-T6 4.76mm,TBD,-,CAD 15-14 v04,CHOSEN,#326,STEP: 15-14_Lib_head_plate_v04_6061_4.76mm_1pcs_TBD.step
 29,Made,Lib idler cheek,2,,,2,pcs,24 x 22.1 x 6.4 mm (bounding box),6061-T6 6.35mm,TBD,-,CAD 15-15 v03,CHOSEN,#326,STEP: 15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_TBD.step
 30,Made,Lib shaft block,1,,,1,pcs,48.7 x 30 x 10 mm (bounding box),6061-T6 10mm,TBD,-,CAD 15-16 v03,CHOSEN,#326,STEP: 15-16_Lib_shaft_block_v03_6061_10mm_1pcs_TBD.step
 31,Made,Lib rail stop,2,,,2,pcs,22.5 x 6 x 5 mm (bounding box),steel,TBD,-,CAD 15-17 v02,CHOSEN,#326,STEP: 15-17_Lib_rail_stop_v02_steel_2pcs_TBD.step
