@@ -28,7 +28,7 @@ Columns: `Library`, `Cartridge` and `Cables` (the stow point, riser post and tie
 
 ## Order now
 
-The priced order list, one table per vendor with the prices read on 2026-12-07, is [`ORDER_2026-12-07.md`](ORDER_2026-12-07.md), and the study of making parts in house is [`COST_STUDY_2026-12-07.md`](COST_STUDY_2026-12-07.md) (#407). Where they differ from the lines below, they are newer. [`COST_DOWN_2026-12-07.md`](COST_DOWN_2026-12-07.md) (#426) proposes printed, laser-cut and stock routes that bring the order to about $1,000; its changes need generator edits before they are ordered.
+The priced order list, one table per vendor with the prices read on 2026-12-07, is [`ORDER_2026-12-07.md`](ORDER_2026-12-07.md), and the study of making parts in house is [`COST_STUDY_2026-12-07.md`](COST_STUDY_2026-12-07.md) (#407). Where they differ from the lines below, they are newer. [`COST_DOWN_2026-12-07.md`](COST_DOWN_2026-12-07.md) (#426) proposes printed, laser-cut and stock routes, reviewed by the storage lead, that bring the order to about $1,110; its changes need generator edits before they are ordered.
 
 Order the lines with `Status` CHOSEN and a process that is not TBD:
 
