@@ -680,7 +680,8 @@ def PartRows():
                           "%d inserts in its front face, %d in its back face" % (f, b)]])
         elif kind == "display":
             rows.append([str(i), lab, ["%s x %s face" % (Mm(BW), Mm(BH)), "%s deep" % Mm(HT)], "1",
-                         ["bought; envelope from the owner's scan of 2026-11-11", "(its VESA %s holes stay empty)"
+                         ["bought; envelope from the owner's scan of 2026-11-11;", "the Pi 5 sits inside its housing "
+                          "(owner, 2026-12-07); VESA %s holes stay empty"
                           % Mm(W.OpVesa)]])
         elif kind == "bracket":
             rows.append([str(i), lab, ["pad %s square, %s thick" % (Mm(BrSide), Mm(BrT)), "legs %s wide" % Mm(BrArm)],
@@ -763,8 +764,6 @@ Assumed = [
 ]
 
 OpenItems = [
-    "The Pi 5 has no place yet: the wiring sheets put it behind the display, where the spines and the VESA mount "
-    "plate now are. The model's clearance checks cannot see it.",
     "The print files are named _PLA, but build_operator_panel.py prints all three parts in PETG.",
     "#438: the tilt bracket that holds the panel, its 2020 to the RMR frame, the panel's position and the cables' "
     "service loop are not designed yet.",

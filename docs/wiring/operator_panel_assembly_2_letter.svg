@@ -70,7 +70,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="sg" d="M172 114.3 L267 114.3"/>
 <path class="zl" d="M172 117.55 L267 117.55"/>
 <rect x="8" y="142.16" width="160" height="30.58" fill="#fff" stroke="#000" stroke-width="0.4"/>
-<rect x="172" y="126.55" width="95" height="23.66" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<rect x="172" y="126.55" width="95" height="17.94" fill="#fff" stroke="#000" stroke-width="0.4"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR operator panel assembly: parts and fasteners</text>
 <text x="8" y="207.5" font-size="2">Sheet 8, operator panel assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets for the shop. Drawn 2026-12-07, issue #437, from tools/draw_operator_panel_assembly.py (numbers from draw_wiring.py's Op* layout and build_operator_panel.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 2 of 6</text>
@@ -108,8 +108,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="50.8" y="57.05" font-size="2.15">244.7 x 159.7 face</text>
 <text x="50.8" y="59.65" font-size="2.15">40.5 deep</text>
 <text x="89.2" y="57.05" font-size="2.15" text-anchor="end">1</text>
-<text x="90.8" y="57.05" font-size="2.15">bought; envelope from the owner's scan of 2026-11-11</text>
-<text x="90.8" y="59.65" font-size="2.15">(its VESA 75 holes stay empty)</text>
+<text x="90.8" y="57.05" font-size="2.15">bought; envelope from the owner's scan of 2026-11-11;</text>
+<text x="90.8" y="59.65" font-size="2.15">the Pi 5 sits inside its housing (owner, 2026-12-07); VESA 75 holes stay empty</text>
 <text x="15.2" y="63.15" font-size="2.15" text-anchor="end">5</text>
 <text x="16.8" y="63.15" font-size="2.15">Display bracket</text>
 <text x="50.8" y="63.15" font-size="2.15">pad 95 square, 5 thick</text>
@@ -276,12 +276,9 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="12" y="171.08" font-size="2">The fan grilles are about Ø40 across (the scan; the owner's photo, scaled by the VESA pitch, reads less).</text>
 <text x="174" y="130.75" font-size="2.4" font-weight="bold">OPEN</text>
 <text x="174" y="134.55" font-size="2">-</text>
-<text x="176" y="134.55" font-size="2">The Pi 5 has no place yet: the wiring sheets put it behind the display, where the spines</text>
-<text x="176" y="137.11" font-size="2">and the VESA mount plate now are. The model's clearance checks cannot see it.</text>
+<text x="176" y="134.55" font-size="2">The print files are named _PLA, but build_operator_panel.py prints all three parts in</text>
+<text x="176" y="137.11" font-size="2">PETG.</text>
 <text x="174" y="140.27" font-size="2">-</text>
-<text x="176" y="140.27" font-size="2">The print files are named _PLA, but build_operator_panel.py prints all three parts in</text>
-<text x="176" y="142.83" font-size="2">PETG.</text>
-<text x="174" y="145.99" font-size="2">-</text>
-<text x="176" y="145.99" font-size="2">#438: the tilt bracket that holds the panel, its 2020 to the RMR frame, the panel's</text>
-<text x="176" y="148.55" font-size="2">position and the cables' service loop are not designed yet.</text>
+<text x="176" y="140.27" font-size="2">#438: the tilt bracket that holds the panel, its 2020 to the RMR frame, the panel's</text>
+<text x="176" y="142.83" font-size="2">position and the cables' service loop are not designed yet.</text>
 </svg>
