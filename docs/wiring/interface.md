@@ -215,7 +215,7 @@ Board labels (A0 = D54). Axes by their drawn names (A = Marlin I, B = J, C = K).
 | 44 | 44 | servo P2, the tip cap; needs NUM_SERVOS 3 and a third SERVO_DELAY entry, about 1000 ms provisional (head lead, docs/head/INTERFACE.md) | head and dispense (#243) | reserved (`SERVO2_PIN`) |
 | 45 | 45 | OC5B (Timer5): a servo or digital only |  | free |
 | 46 | 46 | Z STEP (gantry Z) | control box | firmware, drawn |
-| 47 | 47 | C column top beam B2 | mask library (#275) | reserved |
+| 47 | 47 | C column top beam B2 | mask library (#275) | firmware, not drawn (`RMR_BEAM_C2_PIN`) |
 | 48 | 48 | Z DIR (gantry Z) | control box | firmware, drawn |
 | 49 | 49 | U ENABLE (mask library elevator) | control box, mask library (#264) | drawn, firmware pending |
 | 50 | 50 | SPI MISO: keep SPI whole |  | avoid |

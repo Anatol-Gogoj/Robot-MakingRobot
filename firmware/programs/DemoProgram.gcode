@@ -10,7 +10,7 @@
 ; ============================================
 
 ; --- PreDemo: Home all axes ---
-G28                       ; home all (Z → Y → J → X → I)
+G28                       ; home X Y Z B (Z → lid → Y → B → gripper → X); not the towers or C (#393)
 
 ; --- Hover over left filters ---
 G1 Z0 F3000
@@ -18,7 +18,7 @@ G1 X607 F24000
 G1 Y143 F24000
 M400                      ; wait for XY move to complete
 M280 P0 S170              ; gripper open
-G1 A26 F2000              ; advance filter feed to first row
+; (no filter feed advance: A is the cartridge tower since #393 and moves only after G28 A and M758 A)
 
 ; --- Grab left filter ---
 G1 Z41 F3000
@@ -56,7 +56,7 @@ M280 P0 S170              ; gripper open (confirm)
 G1 Z0 F3000
 G1 X747 F24000
 G1 Y143 F24000
-G1 A26 F2000              ; advance filter feed to first row
+; (no filter feed advance: A is the cartridge tower since #393 and moves only after G28 A and M758 A)
 
 ; --- Grab right filter ---
 G1 Z43 F3000

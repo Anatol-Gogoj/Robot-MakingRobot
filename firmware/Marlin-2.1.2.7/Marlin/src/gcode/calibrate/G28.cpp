@@ -40,6 +40,10 @@
   #include "../../feature/spincoater.h"  // RMR (#362): chuck-stopped check before the lid moves
 #endif
 
+#if ENABLED(RMR_STORAGE_TOWERS)
+  #include "../../feature/rmr_towers.h"  // RMR (#393): tower homes (clear run, then one approach)
+#endif
+
 #if HAS_HOMING_CURRENT
   #include "../../module/motion.h" // for set/restore_homing_current
 #endif
@@ -243,12 +247,16 @@ void GcodeSuite::G28() {
 
   // Home (O)nly if position is unknown
   // RMR (#284): a G28 that does not name C never homes K, so judge 'needed' without K there;
-  // otherwise an unhomed syringe would make every G28 O run a full X Y Z A B home (and open
-  // the lid). A G28 O naming C still counts K.
+  // otherwise an unhomed syringe would make every G28 O run a full X Y Z B home (and open
+  // the lid). A G28 O naming C still counts K. RMR (#393): the same for the storage towers,
+  // U and I (letter A), which home only when named.
+  main_axes_bits_t oMask = main_axes_mask;
   #if HAS_K_AXIS
-    const main_axes_bits_t oMask = parser.seen_test(AXIS6_NAME) ? main_axes_mask : main_axes_bits_t(main_axes_mask & ~_BV(K_AXIS));
-  #else
-    const main_axes_bits_t oMask = main_axes_mask;
+    if (!parser.seen_test(AXIS6_NAME)) oMask &= ~_BV(K_AXIS);
+  #endif
+  #if ENABLED(RMR_STORAGE_TOWERS)
+    if (!parser.seen_test(AXIS7_NAME)) oMask &= ~_BV(U_AXIS);
+    if (!parser.seen_test(AXIS4_NAME)) oMask &= ~_BV(I_AXIS);
   #endif
   if (!axes_should_home(oMask) && parser.seen_test('O')) {
     if (DEBUGGING(LEVELING)) DEBUG_ECHOLNPGM("> homing not needed, skip");
@@ -416,8 +424,10 @@ void GcodeSuite::G28() {
                  doX = home_all || homeX, doY = home_all || homeY, doZ = home_all || homeZ,
                  // RMR (#284): K (syringe, letter C) homes only when the G28 names it.
                  // A bare G28 must not retract the plunger. A G28 naming all six axes sets homeK.
-                 doI = home_all || homeI, doJ = home_all || homeJ, doK = homeK,
-                 doU = home_all || homeU, doV = home_all || homeV, doW = home_all || homeW
+                 // RMR (#393, owner 2026-12-05): the storage towers I (letter A) and U home only when
+                 // the G28 names them, so a bare G28 homes X Y Z B. A G28 naming every axis sets them.
+                 doI = homeI, doJ = home_all || homeJ, doK = homeK,
+                 doU = homeU, doV = home_all || homeV, doW = home_all || homeW
                );
 
     #if HAS_Z_AXIS
@@ -494,10 +504,11 @@ void GcodeSuite::G28() {
     TERN_(QUICK_HOME, if (doX && doY) quick_home_xy());
 
     // ============================================================
-    //  RMR custom homing order: Z, lid open, Y, J(Syr.Ht), gripper close, X, I(FiltFeed)
-    //  K (Syringe) homes last, and only when the G28 names C (#284).
+    //  RMR custom homing order (owner 2026-12-05, #393): Z, lid open, Y, J(B, Syr.Ht),
+    //  gripper close, X, U (library tower), I (A, cartridge tower), then K (C, syringe).
+    //  U, I and K home only when the G28 names them (#393, #284).
     //  Z, then the lid open (servo 1 -> 30 deg), are handled above (#364).
-    //  Below we do: Y -> J -> gripper close -> X -> I
+    //  Below we do: Y -> J -> gripper close -> X -> U -> I
     // ============================================================
 
     #if HAS_Y_AXIS
@@ -545,8 +556,12 @@ void GcodeSuite::G28() {
       #endif
     }
 
-    // Home I (Filter Feed) — after X
-    #if HAS_I_AXIS
+    // Home U (library tower), then I (letter A, cartridge tower): after X, only when named (#393).
+    // Each lowers to a clear run of its stack-top beam, then makes one approach (rmr_towers.cpp).
+    #if ENABLED(RMR_STORAGE_TOWERS)
+      if (doU) rmr_towers::home(U_AXIS);
+      if (doI) rmr_towers::home(I_AXIS);
+    #elif HAS_I_AXIS
       if (doI) homeaxis(I_AXIS);
     #endif
 
@@ -579,12 +594,12 @@ void GcodeSuite::G28() {
         }
       #endif
 
-      // I and J already homed above in RMR custom order — skip SECONDARY_AXIS_CODE for I/J
+      // I, J and (with RMR_STORAGE_TOWERS) U already homed above in RMR custom order
       SECONDARY_AXIS_CODE(
         NOOP, /* I — already homed */
         NOOP, /* J — already homed */
         if (doK) homeaxis(K_AXIS),   // only when the G28 named C (see doK above)
-        if (doU) homeaxis(U_AXIS),
+        if (TERN1(RMR_STORAGE_TOWERS, false) && doU) homeaxis(U_AXIS),   // U homed above (#393)
         if (doV) homeaxis(V_AXIS),
         if (doW) homeaxis(W_AXIS)
       );

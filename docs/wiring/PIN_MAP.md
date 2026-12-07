@@ -20,7 +20,7 @@
 
 ---
 
-## Stepper drivers (1/8 microstepping, 1600 steps/rev)
+## Stepper drivers (1/8 microstepping, 1600 steps/rev; the storage towers I and U at 1/4, 800 steps/rev)
 
 Pin columns show the Mega GPIO number in decimal. For analog pins, the `Ax` alias is shown first with the digital-equivalent number in parentheses (e.g. `A0 (54)`). The slot is the driver's place on the control box's drivers' rail (`docs/wiring/interface.md`).
 
@@ -30,12 +30,12 @@ Pin columns show the Mega GPIO number in decimal. For analog pins, the `Ax` alia
 | Y           | Y             | Gantry Y1       | 1    | A6 (60)   | A7 (61)   | A2 (56)   | 57.14    | 200         | GT2-14 pulley. Drives the first Y motor. `Y_BED_SIZE 200`. |
 | Y2          | —             | Gantry Y2       | 2    | 36        | 34        | 30        | (follows Y) | —        | Second Y motor on its **own** driver with its own PUL/DIR/ENA signal set. `Y2_DRIVER_TYPE` is defined in `Configuration.h` so Marlin pulses this pin set in lockstep with the Y pin set — step/direction signals are synchronized by the firmware, not by a splicing the Mega outputs together. Auto-squaring (`Y_DUAL_ENDSTOPS`) needs a second Y endstop; pin 65 (A11) is reserved for it as `Y2_MIN_PIN`. |
 | Z           | Z             | Gantry Z        | 3    | 46        | 48        | A8 (62)   | 320      | 186         | 5 mm/rev lead screw. `INVERT_Z_DIR true`. |
-| I           | A             | Filter Feed     | 4    | 2         | 9         | 12        | 320      | 343         | 5 mm/rev lead screw. `AXIS4_NAME='A'`. Homes to MAX. `INVERT_I_DIR true`. |
+| I           | A             | Filter Feed     | 4    | 2         | 9         | 12        | 666.667  | 343         | 5 mm/rev lead screw. `AXIS4_NAME='A'`. Homes to MAX. `INVERT_I_DIR true`. |
 | J           | B             | Syringe Height  | 5    | 21        | 22        | 31        | 320      | 295         | 5 mm/rev lead screw. `AXIS5_NAME='B'`. `INVERT_J_DIR true`. |
 | K           | C             | Syringe         | 6    | 13        | 19        | 20        | 1600     | 125         | 1 mm/rev lead screw (→ 1600 steps/mm). `AXIS6_NAME='C'`, `EXTRUDERS 0`. Homeable linear axis (was E0 extruder). `INVERT_K_DIR true`, homes to MIN. Stroke ~135 mm, travel limit capped at 125 mm. Pins unchanged (13/19/20). |
 | U           | —             | Mask library elevator | 7 | 37     | 41        | 49        | —        | —           | **Drawn, not in the firmware yet** (issue #264, ADR-0022). `U_STEP_PIN`, `U_DIR_PIN` and `U_ENABLE_PIN` are undefined; `tools/check_wiring_pins.py` reports them as PENDING. |
 
-Steps/mm derivation: `(motor_steps_per_rev × microstepping) ÷ linear_travel_per_rev` = `(200 × 8) ÷ travel_per_rev`.
+Steps/mm derivation: `(motor_steps_per_rev × microstepping) ÷ linear_travel_per_rev` = `(200 × 8) ÷ travel_per_rev`. The storage towers' TB6600s (I, G-code A, and U) run at 1/4 step (owner 2026-12-05, #393, ADR-0034): `(200 × 4) ÷ 1.2` = 666.667 steps/mm, 1.2 mm of belt per motor turn (GT2 30T on a 50:1 worm, `tools/stowage_interface.py` `StepsPerMm`).
 
 The old E0 pins of stock RAMPS (STEP 26, DIR 28, ENABLE 24) are set to -1 in `pins_RAMPS_14_RMR.h`, so nothing drives them; they are free but not verified on the board.
 

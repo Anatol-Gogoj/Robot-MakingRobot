@@ -980,6 +980,11 @@ void GcodeSuite::process_parsed_command(const bool no_ok/*=false*/) {
         case 756: M756(); break;                                  // M756: RMR homed-state report (#290)
       #endif
 
+      #if ENABLED(RMR_STORAGE_TOWERS)
+        case 757: M757(); break;                                  // M757: RMR storage beam report (#393)
+        case 758: M758(); break;                                  // M758: RMR storage stack count (#393)
+      #endif
+
       #if ENABLED(GCODE_MACROS)
         case 810: case 811: case 812: case 813: case 814:
         case 815: case 816: case 817: case 818: case 819:

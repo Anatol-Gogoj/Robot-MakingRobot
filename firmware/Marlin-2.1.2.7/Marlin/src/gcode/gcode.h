@@ -274,7 +274,9 @@
  * M751 - Spincoater set home datum (Requires SPINCOATER)
  * M752 - Spincoater encoder index search (Requires SPINCOATER)
  * M754 - Spincoater encoder configuration dump, read-only (Requires SPINCOATER)
- * M756 - RMR homed-state report: homed and trusted bits of X Y Z A B C, read-only (Requires RMR_HOME_REPORT)
+ * M756 - RMR homed-state report: homed and trusted bits of X Y Z A B C U, read-only (Requires RMR_HOME_REPORT)
+ * M757 - RMR storage beam report: beams A, B, C1, C2, read-only (Requires RMR_STORAGE_TOWERS)
+ * M758 - RMR storage stack count: M758 U<nA> or M758 A<nC> after G28 U / G28 A (Requires RMR_STORAGE_TOWERS)
  * M808 - Set or Goto a Repeat Marker (Requires GCODE_REPEAT_MARKERS)
  * M810-M819 - Define/execute a G-code macro (Requires GCODE_MACROS)
  * M851 - Set Z probe's XYZ offsets in current units. (Negative values: X=left, Y=front, Z=below)
@@ -1140,6 +1142,11 @@ private:
 
   #if ENABLED(RMR_HOME_REPORT)
     static void M756();
+  #endif
+
+  #if ENABLED(RMR_STORAGE_TOWERS)
+    static void M757();
+    static void M758();
   #endif
 
   #if ENABLED(GCODE_REPEAT_MARKERS)

@@ -879,9 +879,15 @@
 
 //#define SENSORLESS_BACKOFF_MM  { 2, 2, 0 }  // (linear=mm, rotational=°) Backoff from endstops before sensorless homing
 
-//                               X  Y  Z   I  J
-#define HOMING_BUMP_MM      { 5, 5, 10, 2, 2, 2 }   // (linear=mm) Backoff after first bump (X,Y,Z,I,J,K)
-#define HOMING_BUMP_DIVISOR { 2, 2, 4,  4, 4, 4 }   // Re-Bump Speed Divisor (X,Y,Z,I,J,K)
+// RMR (#393): no bump on the storage towers I (A) and U; the tower home (src/feature/rmr_towers.cpp)
+// lowers to a clear run first and then makes one approach at 10 mm/s. On U the back-off (-U) would
+// raise column B, whose top beam B could trip, and a U_MIN hit left over from it would let
+// validate_homing_move() pass the re-approach without a trip. A single approach costs little: the
+// endstop noise filter (7 polls) adds a constant overshoot of about 0.07 mm at 10 mm/s, against the
+// beam's 0.25 mm half band. I uses the same setting.
+//                               X  Y  Z   I  J  K  U
+#define HOMING_BUMP_MM      { 5, 5, 10, 0, 2, 2, 0 }   // (linear=mm) Backoff after first bump (X,Y,Z,I,J,K,U)
+#define HOMING_BUMP_DIVISOR { 2, 2, 4,  4, 4, 4, 4 }   // Re-Bump Speed Divisor (X,Y,Z,I,J,K,U)
 
 //#define HOMING_BACKOFF_POST_MM { 2, 2, 2 }  // (linear=mm, rotational=°) Backoff from endstops after homing
 //#define XY_COUNTERPART_BACKOFF_MM 0         // (mm) Backoff X after homing Y, and vice-versa
@@ -1100,8 +1106,8 @@
 
 // @section motion
 
-//                               E      X      Y      Z      I(FiltFeed) J(SyrHt)
-#define AXIS_RELATIVE_MODES { false, false, false, false, false,       false }
+// One entry per logical axis (X Y Z I J K U, EXTRUDERS 0)
+#define AXIS_RELATIVE_MODES { false, false, false, false, false, false, false }
 
 // Add a Duplicate option for well-separated conjoined nozzles
 //#define MULTI_NOZZLE_DUPLICATION
@@ -1127,10 +1133,10 @@
 #define DISABLE_IDLE_X
 #define DISABLE_IDLE_Y
 //#define DISABLE_IDLE_Z    // Disabled — lead-screw Z is not backdrivable; re-enable glitch caused phantom Z steps on XY moves
-//#define DISABLE_IDLE_I
+//#define DISABLE_IDLE_I    // Keep off: the cartridge tower (#393); M756 reports idle from these
 //#define DISABLE_IDLE_J
 //#define DISABLE_IDLE_K
-//#define DISABLE_IDLE_U
+//#define DISABLE_IDLE_U    // Keep off: the library tower (#393)
 //#define DISABLE_IDLE_V
 //#define DISABLE_IDLE_W
 #define DISABLE_IDLE_E    // Shut down all idle extruders
@@ -3587,14 +3593,74 @@
 /**
  * Homed-state report (RMR, issue #290)
  *
- * M756 prints Marlin's homed and trusted bits of X Y Z A B C, and the axes this build
+ * M756 prints Marlin's homed and trusted bits of X Y Z A B C U, and the axes this build
  * releases when idle (DISABLE_IDLE_*), on one line:
- *   echo:RMR_HOMEBITS: homed=XYZAB- trusted=XYZAB- idle=XY----
- * ('-' = bit clear). The UIs read it on connect and after every event that can change
- * homing, so their homed flags (full home, C) come from the board instead of being
- * inferred from the serial stream (gotcha 28). Read-only. Source: src/gcode/control/M756.cpp.
+ *   echo:RMR_HOMEBITS: homed=XYZ-B-- trusted=XYZ-B-- idle=XY-----
+ * ('-' = bit clear; U is the seventh character since #393). The UIs read it on connect and
+ * after every event that can change homing, so their homed flags (full home, C, the towers)
+ * come from the board instead of being inferred from the serial stream (gotcha 28).
+ * Read-only. Source: src/gcode/control/M756.cpp.
  */
 #define RMR_HOME_REPORT
+
+/**
+ * Storage towers (RMR, issue #393; ADR-0023, ADR-0033, ADR-0034)
+ *
+ * The library tower is the U axis (columns A and B on one belt; beam A on U_MAX, beam B on
+ * U_MIN) and the cartridge tower is the I axis, G-code A (columns C and D; beam CB1 on I_MAX).
+ * Every beam is a stack-top IR break-beam: a home finds a stack's top, never a pad. So:
+ *   - G28 U / G28 A home a tower only when named (a bare G28 homes X Y Z B). Each tower home
+ *     first lowers the tower (-U, -A), at most RMR_LOWER_MAX_U / _I, until its beam has read
+ *     clear over a continuous run of at least RMR_CLEAR_RUN_*, then makes one approach (no
+ *     bump) to the trip, bounded to one column stroke. While U lowers, beam B (U_MIN) stops it
+ *     at once. A controlled stop refuses: echo:Home refused: <U|A> <reason> (<what to do>), the
+ *     axis left unhomed and G28 going on with the other axes it names (beam B broken before or
+ *     during the U lowering, no clear run within the bound). An approach with no trip (it ends
+ *     at the top stop), a motor-power loss and an M410 during the lowering call kill(), as any
+ *     failed home does (VALIDATE_HOMING_ENDSTOPS).
+ *   - After the home the axis is homed but not referenced. M758 U<nA> / M758 A<nC> sets the
+ *     native position from the column count (never G92):
+ *       u = RMR_TRAVEL_U - nA * RMR_BARE_PITCH - RMR_TRIP_BELOW_PICK_A, or RMR_EMPTY_TRIP_U for nA = 0
+ *       a = RMR_TRAVEL_I - (nC - 1) * RMR_CART_PITCH - RMR_TRIP_BELOW_PICK_C
+ *     and prints echo:RMR_STACK: axis=U n=<n> pos=<mm>. It refuses (echo:Stack refused: ...)
+ *     unless the axis homed since the last reset or motor-power loss and has not moved since.
+ *   - G0/G1 with a U (A) word is refused until G28 U (A) and then M758 U (A) completed:
+ *     echo:Move refused: U not referenced (G28 U, then M758 U<n>). M18/M84 keep the reference
+ *     (the worm stages are self-locking); a reset or a motor-power loss clears it.
+ *   - M757 prints the four beams: echo:RMR_BEAMS: A=0 B=0 C1=0 C2=0 (1 = broken = pin LOW).
+ * Sources: src/feature/rmr_towers.*, src/gcode/control/M757.cpp, M758.cpp; the G28.cpp,
+ * G0_G1.cpp and motion.cpp (homeaxis approach length) patches.
+ *
+ * The numbers are the storage interface's (tools/stowage_interface.py, revision E, at main
+ * 0c5412d). tools/check_tower_constants.py compares each one with it and fails on a drift over
+ * 0.001; change them only through the storage lead.
+ */
+#define RMR_STORAGE_TOWERS
+#if ENABLED(RMR_STORAGE_TOWERS)
+  #define RMR_TRAVEL_U            225.877   // Travel["U"]: pad A's travel = U_MAX_POS
+  #define RMR_TRAVEL_I            195.242   // Travel["I"]: pad C's travel = I_MAX_POS
+  #define RMR_BARE_PITCH          5.133573  // Item["BarePitch"]: one bare mask on another
+  #define RMR_CART_PITCH          4.762     // Item["CartPitch"]: one cartridge on another
+  #define RMR_TRIP_BELOW_PICK_A   2.500     // TripBelowPick["A"]: beam A trips this far under the pick pose
+  #define RMR_TRIP_BELOW_PICK_C   3.900     // TripBelowPick["C"]: CB1 trips this far under the pick pose
+  #define RMR_EMPTY_TRIP_U        221.777   // EmptyTripU: u at which A's empty pad ring trips beam A
+  #define RMR_HOME_MAX_U          43        // HomeMax["U"]: the most masks column A holds at a home
+  #define RMR_HOME_MAX_I          41        // HomeMax["I"]: the most cartridges column C holds at a home
+  #define RMR_CLEAR_RUN_U         2.600     // ClearRun["Library"]: a clear reading shorter than this is a gap
+  #define RMR_CLEAR_RUN_I         1.000     // ClearRun["Cart"]
+  #define RMR_BEAM_HALF_BAND      0.25      // BeamHalfBand: half the 0.5 mm slit, where a trip may lie
+  // The lowering bound (storage lead, 2026-12-07): a stack top never stands above its pick face, so
+  // the beam reads clear after TripBelowPick + the half band, and the run needs ClearRun; 1.0 margin.
+  // U 6.35, I 6.15 (inside the 9.21 mm of cartridge overtravel to the base plate).
+  #define RMR_LOWER_MARGIN        1.0
+  #define RMR_LOWER_MAX_U ((RMR_TRIP_BELOW_PICK_A) + (RMR_BEAM_HALF_BAND) + (RMR_CLEAR_RUN_U) + (RMR_LOWER_MARGIN))
+  #define RMR_LOWER_MAX_I ((RMR_TRIP_BELOW_PICK_C) + (RMR_BEAM_HALF_BAND) + (RMR_CLEAR_RUN_I) + (RMR_LOWER_MARGIN))
+  // The clear-run search (rmr_towers.cpp): the tower lowers at RMR_TOWER_CLEAR_FEED while the beam pin
+  // is polled from idle(); a poll interval longer than RMR_TOWER_SAMPLE_GAP_MS (0.2 mm at 4 mm/s, under
+  // the 0.5 mm beam slit) restarts the run, so a short blocked stretch can never be missed.
+  #define RMR_TOWER_CLEAR_FEED    4.0       // (mm/s) lowering feed during the clear-run search
+  #define RMR_TOWER_SAMPLE_GAP_MS 50        // (ms)
+#endif
 
 /**
  * Head fitted to the Z axis (RMR)
