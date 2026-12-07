@@ -1,7 +1,7 @@
 ISO-10303-21;
 HEADER;
 FILE_DESCRIPTION(('FreeCAD Model'),'2;1');
-FILE_NAME('Open CASCADE Shape Model','2026-11-28T22:42:54',('FreeCAD'),(
+FILE_NAME('Open CASCADE Shape Model','2026-12-07T15:38:40',('FreeCAD'),(
     'FreeCAD'),'Open CASCADE STEP processor 7.8','FreeCAD','Unknown');
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
 ENDSEC;
@@ -14,8 +14,8 @@ DATA;
 #4 = PRODUCT_DEFINITION_SHAPE('','',#5);
 #5 = PRODUCT_DEFINITION('design','',#6,#9);
 #6 = PRODUCT_DEFINITION_FORMATION('','',#7);
-#7 = PRODUCT('Open CASCADE STEP translator 7.8 32',
-  'Open CASCADE STEP translator 7.8 32','',(#8));
+#7 = PRODUCT('Open CASCADE STEP translator 7.8 41',
+  'Open CASCADE STEP translator 7.8 41','',(#8));
 #8 = PRODUCT_CONTEXT('',#2,'mechanical');
 #9 = PRODUCT_DEFINITION_CONTEXT('part definition',#2,'design');
 #10 = ADVANCED_BREP_SHAPE_REPRESENTATION('',(#11,#15),#107);
@@ -31,10 +31,10 @@ DATA;
 #20 = ORIENTED_EDGE('',*,*,#21,.F.);
 #21 = EDGE_CURVE('',#22,#22,#24,.T.);
 #22 = VERTEX_POINT('',#23);
-#23 = CARTESIAN_POINT('',(116.,58.,3.18));
+#23 = CARTESIAN_POINT('',(116.,58.,3.43));
 #24 = CIRCLE('',#25,58.);
 #25 = AXIS2_PLACEMENT_3D('',#26,#27,#28);
-#26 = CARTESIAN_POINT('',(58.,58.,3.18));
+#26 = CARTESIAN_POINT('',(58.,58.,3.43));
 #27 = DIRECTION('',(0.,0.,1.));
 #28 = DIRECTION('',(1.,0.,-0.));
 #29 = ORIENTED_EDGE('',*,*,#30,.F.);
@@ -67,15 +67,15 @@ DATA;
 #56 = ORIENTED_EDGE('',*,*,#57,.F.);
 #57 = EDGE_CURVE('',#58,#58,#60,.T.);
 #58 = VERTEX_POINT('',#59);
-#59 = CARTESIAN_POINT('',(105.,58.,3.18));
+#59 = CARTESIAN_POINT('',(105.,58.,3.43));
 #60 = CIRCLE('',#61,47.);
 #61 = AXIS2_PLACEMENT_3D('',#62,#63,#64);
-#62 = CARTESIAN_POINT('',(58.,58.,3.18));
+#62 = CARTESIAN_POINT('',(58.,58.,3.43));
 #63 = DIRECTION('',(0.,0.,1.));
 #64 = DIRECTION('',(1.,0.,-0.));
 #65 = PLANE('',#66);
 #66 = AXIS2_PLACEMENT_3D('',#67,#68,#69);
-#67 = CARTESIAN_POINT('',(58.,58.,3.18));
+#67 = CARTESIAN_POINT('',(58.,58.,3.43));
 #68 = DIRECTION('',(0.,0.,1.));
 #69 = DIRECTION('',(1.,0.,-0.));
 #70 = ADVANCED_FACE('',(#71,#74),#85,.F.);

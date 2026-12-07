@@ -8,7 +8,7 @@ Line,Group,Part,Library,Cartridge,Cables,Qty,Unit,Size or length,Material,Proces
 7,Drive,"Ball bearing 626, 6 x 19 x 6",2,2,,4,pcs,-,steel,bought,-,626,CHOSEN,-,"worm shaft, in the housing's left wall and rib (P B626); standard size, no brand named"
 8,Drive,"Ball bearing 608, 8 x 22 x 7",3,2,,5,pcs,-,steel,bought,-,608,CHOSEN,-,"common shafts: two per stage in the 6061 carriers, one in the library pillow block (P B608); standard size, no brand named"
 9,Drive,"Ball bearing 625-2Z, 5 x 16 x 5",2,,,2,pcs,-,steel,bought,SKF,625-2Z,CHOSEN,-,"library top idler shaft, one per 6061 cheek; C0 0.38 kN (SKF table read through RS Components, 2026-11-28, LA Brg625)"
-10,Drive,"Common shaft, 8 mm ground",1,1,,2,cut piece,cut 101.5 + 57.8 mm,steel,"bought, cut to length",Phidgets,TRM4000_0,CHOSEN,-,"cuts library 101.5, cartridge 57.8; order 1 x 500 mm (P ShaftD)"
+10,Drive,"Common shaft, 8 mm hardened linear shaft",1,1,,2,cut piece,cut 101.5 + 57.8 mm,steel,"bought, cut to length",McMaster-Carr,6112K44,CHOSEN,-,"cuts library 101.5, cartridge 57.8; order 1 x 200 mm (P ShaftD)"
 11,Drive,"GT2 30T drive pulley, 8 mm bore, set screws",1,1,,2,pcs,-,-,bought,-,-,ASSUMED,#282,"part not chosen (P PulleyTeeth): toothed width 11 as v3's Phidgets TRM4105_0, hub 16 x 5 ASSUMED"
 12,Drive,"Shaft collar, 8 mm, set screw",1,,,1,pcs,-,steel,bought,-,-,ASSUMED,#282,"16 OD x 8 ASSUMED, not read (P CollarOD); library drive shaft, past the pillow block"
 13,Drive,"GT2 20T pulley, 5 mm bore, flanged, set screws",1,,,1,pcs,-,-,bought,-,-,ASSUMED,#282,"library top turn, set-screwed to its 5 mm shaft; a common GT2 20T, not read (LA IdPul: toothed width 7, flange r 8, hub r 6.5 x 6.5)"
@@ -26,40 +26,40 @@ Line,Group,Part,Library,Cartridge,Cables,Qty,Unit,Size or length,Material,Proces
 25,Made,Lib spine foot,1,,,1,pcs,38.1 x 20 x 19.1 mm (bounding box),6061-T6,TBD,-,CAD 15-11 v02,CHOSEN,#326,STEP: 15-11_Lib_spine_foot_v02_6061_1pcs_TBD.step
 26,Made,Lib spine fin,1,,,1,pcs,325.7 x 59.5 x 4.8 mm (bounding box),6061-T6 4.76mm,laser cut,SendCutSend,CAD 15-12 v03,CHOSEN,-,STEP: 15-12_Lib_spine_fin_v03_6061_4.76mm_1pcs_laser.step
 27,Made,Lib base plate,1,,,1,pcs,80.9 x 40 x 6.4 mm (bounding box),6061-T6 6.35mm,laser cut,SendCutSend,CAD 15-13 v03,CHOSEN,-,STEP: 15-13_Lib_base_plate_v03_6061_6.35mm_1pcs_laser.step
-28,Made,Lib head plate,1,,,1,pcs,89.9 x 60 x 4.8 mm (bounding box),6061-T6 4.76mm,TBD,-,CAD 15-14 v04,CHOSEN,#326,STEP: 15-14_Lib_head_plate_v04_6061_4.76mm_1pcs_TBD.step
-29,Made,Lib idler cheek,2,,,2,pcs,24 x 22.1 x 6.4 mm (bounding box),6061-T6 6.35mm,TBD,-,CAD 15-15 v03,CHOSEN,#326,STEP: 15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_TBD.step
+28,Made,Lib head plate,1,,,1,pcs,89.9 x 60 x 4.8 mm (bounding box),6061-T6 4.76mm,laser cut,SendCutSend,CAD 15-14 v04,CHOSEN,-,STEP: 15-14_Lib_head_plate_v04_6061_4.76mm_1pcs_laser.step
+29,Made,Lib idler cheek,2,,,2,pcs,24 x 22.1 x 6.4 mm (bounding box),6061-T6 6.35mm,laser cut,SendCutSend,CAD 15-15 v03,CHOSEN,-,STEP: 15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_laser.step
 30,Made,Lib shaft block,1,,,1,pcs,48.7 x 30 x 10 mm (bounding box),6061-T6 10mm,TBD,-,CAD 15-16 v03,CHOSEN,#326,STEP: 15-16_Lib_shaft_block_v03_6061_10mm_1pcs_TBD.step
-31,Made,Lib rail stop,2,,,2,pcs,22.5 x 6 x 5 mm (bounding box),steel,TBD,-,CAD 15-17 v02,CHOSEN,#326,STEP: 15-17_Lib_rail_stop_v02_steel_2pcs_TBD.step
+31,Made,Lib rail stop,2,,,2,pcs,22.5 x 6 x 4.8 mm (bounding box),mild steel 4.75mm,laser cut,SendCutSend,CAD 15-17 v03,CHOSEN,-,STEP: 15-17_Lib_rail_stop_v03_mild_steel_4.75mm_2pcs_laser.step
 32,Made,Lib carriage plate A,1,,,1,pcs,103.4 x 79 x 6.4 mm (bounding box),mild steel 6.35mm,laser cut,SendCutSend,CAD 15-18 v03,CHOSEN,-,STEP: 15-18_Lib_carriage_plate_A_v03_mild_steel_6.35mm_1pcs_laser.step
 33,Made,Lib carriage plate B,1,,,1,pcs,93.1 x 53.2 x 6.4 mm (bounding box),6061-T6 6.35mm,laser cut,SendCutSend,CAD 15-19 v03,CHOSEN,-,STEP: 15-19_Lib_carriage_plate_B_v03_6061_6.35mm_1pcs_laser.step
-34,Made,Lib bias bar A,1,,,1,pcs,102.5 x 51 x 9.8 mm (bounding box),steel,TBD,-,CAD 15-20 v03,CHOSEN,#326,STEP: 15-20_Lib_bias_bar_A_v03_steel_1pcs_TBD.step
-35,Made,Lib tab A,1,,,1,pcs,24 x 16.8 x 6.4 mm (bounding box),steel 6.35mm,TBD,-,CAD 15-21 v03,CHOSEN,#326,STEP: 15-21_Lib_tab_A_v03_steel_6.35mm_1pcs_TBD.step
-36,Made,Lib tab B,1,,,1,pcs,26.5 x 24 x 6.4 mm (bounding box),6061-T6 6.35mm,TBD,-,CAD 15-22 v03,CHOSEN,#326,STEP: 15-22_Lib_tab_B_v03_6061_6.35mm_1pcs_TBD.step
-37,Made,Lib pad arm A,1,,,1,pcs,98.4 x 30 x 6.4 mm (bounding box),mild steel 6.35mm,TBD,-,CAD 15-23 v02,CHOSEN,#326,STEP: 15-23_Lib_pad_arm_A_v02_mild_steel_6.35mm_1pcs_TBD.step
-38,Made,Lib pad arm B,1,,,1,pcs,103.8 x 30 x 6.4 mm (bounding box),6061-T6 6.35mm,TBD,-,CAD 15-24 v02,CHOSEN,#326,STEP: 15-24_Lib_pad_arm_B_v02_6061_6.35mm_1pcs_TBD.step
-39,Made,Lib pad disc A,1,,,1,pcs,116 x 116 x 9.5 mm (bounding box),mild steel 9.53mm,TBD,-,CAD 15-25 v02,CHOSEN,#326,STEP: 15-25_Lib_pad_disc_A_v02_mild_steel_9.53mm_1pcs_TBD.step
-40,Made,Lib pad disc B,1,,,1,pcs,116 x 116 x 6.4 mm (bounding box),6061-T6 6.35mm,TBD,-,CAD 15-26 v02,CHOSEN,#326,STEP: 15-26_Lib_pad_disc_B_v02_6061_6.35mm_1pcs_TBD.step
-41,Made,Lib pad ring A,1,,,1,pcs,116 x 116 x 3.2 mm (bounding box),mild steel 3.18mm,TBD,-,CAD 15-27 v02,CHOSEN,#326,STEP: 15-27_Lib_pad_ring_A_v02_mild_steel_3.18mm_1pcs_TBD.step
-42,Made,Lib pad ring B,1,,,1,pcs,116 x 116 x 3.2 mm (bounding box),6061-T6 3.18mm,TBD,-,CAD 15-28 v02,CHOSEN,#326,STEP: 15-28_Lib_pad_ring_B_v02_6061_3.18mm_1pcs_TBD.step
+34,Made,Lib bias bar A,1,,,1,pcs,102.5 x 51 x 9.5 mm (bounding box),mild steel 9.53mm,laser cut,SendCutSend,CAD 15-20 v04,CHOSEN,-,STEP: 15-20_Lib_bias_bar_A_v04_mild_steel_9.53mm_1pcs_laser.step
+35,Made,Lib tab A,1,,,1,pcs,24 x 17 x 6.4 mm (bounding box),steel 6.35mm,laser cut,SendCutSend,CAD 15-21 v04,CHOSEN,-,STEP: 15-21_Lib_tab_A_v04_steel_6.35mm_1pcs_laser.step
+36,Made,Lib tab B,1,,,1,pcs,26.5 x 24 x 6.4 mm (bounding box),6061-T6 6.35mm,laser cut,SendCutSend,CAD 15-22 v03,CHOSEN,-,STEP: 15-22_Lib_tab_B_v03_6061_6.35mm_1pcs_laser.step
+37,Made,Lib pad arm A,1,,,1,pcs,98.4 x 30 x 6.4 mm (bounding box),mild steel 6.35mm,laser cut,SendCutSend,CAD 15-23 v02,CHOSEN,-,STEP: 15-23_Lib_pad_arm_A_v02_mild_steel_6.35mm_1pcs_laser.step
+38,Made,Lib pad arm B,1,,,1,pcs,103.8 x 30 x 6.4 mm (bounding box),6061-T6 6.35mm,laser cut,SendCutSend,CAD 15-24 v02,CHOSEN,-,STEP: 15-24_Lib_pad_arm_B_v02_6061_6.35mm_1pcs_laser.step
+39,Made,Lib pad disc A,1,,,1,pcs,116 x 116 x 9.5 mm (bounding box),mild steel 9.53mm,laser cut,SendCutSend,CAD 15-25 v02,CHOSEN,-,STEP: 15-25_Lib_pad_disc_A_v02_mild_steel_9.53mm_1pcs_laser.step
+40,Made,Lib pad disc B,1,,,1,pcs,116 x 116 x 6.4 mm (bounding box),6061-T6 6.35mm,laser cut,SendCutSend,CAD 15-26 v02,CHOSEN,-,STEP: 15-26_Lib_pad_disc_B_v02_6061_6.35mm_1pcs_laser.step
+41,Made,Lib pad ring A,1,,,1,pcs,116 x 116 x 3.4 mm (bounding box),mild steel 3.43mm,laser cut,SendCutSend,CAD 15-27 v03,CHOSEN,-,STEP: 15-27_Lib_pad_ring_A_v03_mild_steel_3.43mm_1pcs_laser.step
+42,Made,Lib pad ring B,1,,,1,pcs,116 x 116 x 3.2 mm (bounding box),6061-T6 3.18mm,laser cut,SendCutSend,CAD 15-28 v02,CHOSEN,-,STEP: 15-28_Lib_pad_ring_B_v02_6061_3.18mm_1pcs_laser.step
 43,Made,Worm housing lower lib,1,,,1,pcs,96 x 95 x 42 mm (bounding box),PETG,"printed (FFF, 0.4 mm nozzle)",in house,CAD 15-29 v04,CHOSEN,-,STEP: 15-29_Worm_housing_lower_lib_v04_1pcs_N0.4_PETG.step
 44,Made,Worm housing upper lib,1,,,1,pcs,87 x 42 x 22 mm (bounding box),PETG,"printed (FFF, 0.4 mm nozzle)",in house,CAD 15-30 v04,CHOSEN,-,STEP: 15-30_Worm_housing_upper_lib_v04_1pcs_N0.4_PETG.step
-45,Made,Bearing carrier lib,2,,,2,pcs,55 x 30 x 7 mm (bounding box),6061-T6 7mm,TBD,-,CAD 15-31 v02,CHOSEN,#326,STEP: 15-31_Bearing_carrier_lib_v02_6061_7mm_2pcs_TBD.step
+45,Made,Bearing carrier lib,2,,,2,pcs,55 x 30 x 7 mm (bounding box),6061-T6 7mm,machined,-,CAD 15-31 v02,CHOSEN,-,"machined: the carriers locate the drive shafts' 608s and so set the worm-to-wheel mesh, which a laser-cut seat (+-0.127, kerf taper) does not hold; one setup with 15-36; STEP: 15-31_Bearing_carrier_lib_v02_6061_7mm_2pcs_machined.step"
 46,Made,Drive flange hub side,1,1,,2,pcs,25 x 25 x 1.5 mm (bounding box),PETG,"printed (FFF, 0.4 mm nozzle)",in house,CAD 15-32 v04,CHOSEN,-,STEP: 15-32_Drive_flange_hub_side_v04_2pcs_N0.4_PETG.step
 47,Made,Drive flange plain side,1,1,,2,pcs,25 x 25 x 1.5 mm (bounding box),PETG,"printed (FFF, 0.4 mm nozzle)",in house,CAD 15-33 v04,CHOSEN,-,STEP: 15-33_Drive_flange_plain_side_v04_2pcs_N0.4_PETG.step
 48,Made,Worm housing lower cart,,1,,1,pcs,95 x 94.3 x 40.5 mm (bounding box),PETG,"printed (FFF, 0.4 mm nozzle)",in house,CAD 15-34 v03,CHOSEN,-,STEP: 15-34_Worm_housing_lower_cart_v03_1pcs_N0.4_PETG.step
 49,Made,Worm housing upper cart,,1,,1,pcs,85.3 x 40.5 x 22 mm (bounding box),PETG,"printed (FFF, 0.4 mm nozzle)",in house,CAD 15-35 v03,CHOSEN,-,STEP: 15-35_Worm_housing_upper_cart_v03_1pcs_N0.4_PETG.step
-50,Made,Bearing carrier cart,,2,,2,pcs,55 x 30 x 7 mm (bounding box),6061-T6 7mm,TBD,-,CAD 15-36 v02,CHOSEN,#326,STEP: 15-36_Bearing_carrier_cart_v02_6061_7mm_2pcs_TBD.step
+50,Made,Bearing carrier cart,,2,,2,pcs,55 x 30 x 7 mm (bounding box),6061-T6 7mm,machined,-,CAD 15-36 v02,CHOSEN,-,machined: the carriers locate the drive shaft's 608s and so set the worm-to-wheel mesh; at 7.95 (.313 sheet) the hub-side carrier would meet the wheel hub or the library worm motor; STEP: 15-36_Bearing_carrier_cart_v02_6061_7mm_2pcs_machined.step
 51,Made,Cart spine,,1,,1,pcs,cut length 230.5 mm (section 19.1 x 19.1),steel tube 0.75in 0.120in wall,"stock, cut to length",-,CAD 15-37 v03,ASSUMED,#282,"3/4 in square low-carbon steel tube, 0.120 in wall: stock size ASSUMED, not read (PC SpineWall); STEP: 15-37_Cart_spine_v03_steel_tube_0.75in_0.120in_wall_1pcs_stock.step"
 52,Made,Cart saddle,,1,,1,pcs,36.2 x 19.1 x 17.8 mm (bounding box),steel,TBD,-,CAD 15-38 v02,CHOSEN,#326,STEP: 15-38_Cart_saddle_v02_steel_1pcs_TBD.step
 53,Made,Cart base post 1,,1,,1,pcs,cut length 53.5 mm (section 19.1 x 12.7),1018 bar 0.5x0.75in,"stock, cut to length",-,CAD 15-39 v02,CHOSEN,-,STEP: 15-39_Cart_base_post_1_v02_1018_bar_0.5x0.75in_1pcs_stock.step
 54,Made,Cart base post 2,,1,,1,pcs,cut length 53.5 mm (section 19.1 x 12.7),1018 bar 0.5x0.75in,"stock, cut to length",-,CAD 15-40 v02,CHOSEN,-,STEP: 15-40_Cart_base_post_2_v02_1018_bar_0.5x0.75in_1pcs_stock.step
-55,Made,Cart base bar,,1,,1,pcs,85.7 x 17.8 x 6.4 mm (bounding box),1018 6.35mm,TBD,-,CAD 15-41 v03,CHOSEN,#326,STEP: 15-41_Cart_base_bar_v03_1018_6.35mm_1pcs_TBD.step
+55,Made,Cart base bar,,1,,1,pcs,85.7 x 17.8 x 6.4 mm (bounding box),1018 6.35mm,laser cut,SendCutSend,CAD 15-41 v03,CHOSEN,-,STEP: 15-41_Cart_base_bar_v03_1018_6.35mm_1pcs_laser.step
 56,Made,Cart idler block,,1,,1,pcs,53.5 x 18 x 5.3 mm (bounding box),6061-T6,TBD,-,CAD 15-42 v01,CHOSEN,#326,STEP: 15-42_Cart_idler_block_v01_6061_1pcs_TBD.step
 57,Made,Cart idler head,,1,,1,pcs,37.5 x 14.5 x 5.8 mm (bounding box),6061-T6,TBD,-,CAD 15-43 v03,CHOSEN,#326,STEP: 15-43_Cart_idler_head_v03_6061_1pcs_TBD.step
 58,Made,Cart carriage C,,1,,1,pcs,97.7 x 80.9 x 76.6 mm (bounding box),6061-T6,machined,-,CAD 15-44 v03,CHOSEN,-,STEP: 15-44_Cart_carriage_C_v03_6061_1pcs_machined.step
 59,Made,Cart carriage D,,1,,1,pcs,97.7 x 76.6 x 70.4 mm (bounding box),6061-T6,machined,-,CAD 15-45 v03,CHOSEN,-,STEP: 15-45_Cart_carriage_D_v03_6061_1pcs_machined.step
-60,Made,Cart pad,,2,,2,pcs,108 x 108 x 4.8 mm (bounding box),6061-T6 4.76mm,TBD,-,CAD 15-46 v03,CHOSEN,#326,STEP: 15-46_Cart_pad_v03_6061_4.76mm_2pcs_TBD.step
-61,Made,Storage tie,1,,,1,pcs,cut length 96.5 mm (section 37 x 2),steel flat bar 2x37mm,"stock, cut to length",-,CAD 15-47 v02,CHOSEN,-,"the process token says stock; 37 mm is not a common flat bar width, so check the stock before ordering (or cut it from 2 mm sheet); STEP: 15-47_Storage_tie_v02_steel_flat_bar_2x37mm_1pcs_stock.step"
+60,Made,Cart pad,,2,,2,pcs,108 x 108 x 4.8 mm (bounding box),6061-T6 4.76mm,laser cut,SendCutSend,CAD 15-46 v03,CHOSEN,-,STEP: 15-46_Cart_pad_v03_6061_4.76mm_2pcs_laser.step
+61,Made,Storage tie,1,,,1,pcs,96.5 x 37 x 1.9 mm (bounding box),mild steel 1.88mm,laser cut,SendCutSend,CAD 15-47 v03,CHOSEN,-,STEP: 15-47_Storage_tie_v03_mild_steel_1.88mm_1pcs_laser.step
 62,Made,Stow point post,,,1,1,pcs,214 x 33 x 19 mm (bounding box),1018 bar 12mm welded,TBD,-,CAD 15-48 v02,CHOSEN,#326,STEP: 15-48_Stow_point_post_v02_1018_bar_12mm_welded_1pcs_TBD.step
 63,Made,Riser tie post,,,1,1,pcs,200 x 24 x 12 mm (bounding box),1018 bar 12mm welded,TBD,-,CAD 15-49 v01,CHOSEN,#326,STEP: 15-49_Riser_tie_post_v01_1018_bar_12mm_welded_1pcs_TBD.step
 64,Made,Beam holder,6,2,,8,pcs,11.1 x 8.7 x 5.4 mm (bounding box),PETG,"printed (FFF, 0.4 mm nozzle)",in house,CAD 15-50 v01,CHOSEN,-,STEP: 15-50_Beam_holder_v01_8pcs_N0.4_PETG.step

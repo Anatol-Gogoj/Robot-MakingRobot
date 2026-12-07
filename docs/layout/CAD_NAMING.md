@@ -208,44 +208,44 @@ Each part's version counts the sets in `main`'s history that exported a STEP und
 | 15-11 | LibSpineFoot | `15-11_Lib_spine_foot_v02_6061_1pcs_TBD` | v02 (D, E) | 1 | TBD | cut: a solid 6061 foot under the library spine tube, with drilled cable channels, the rail stops' M3 and a spigot for the tube (not drawn); no bar size named |
 | 15-12 | LibSpineFin | `15-12_Lib_spine_fin_v03_6061_4.76mm_1pcs_laser` | v03 (C, D, E) | 1 | laser | "4.76 mm 6061 plate (SendCutSend)" |
 | 15-13 | LibBasePlate | `15-13_Lib_base_plate_v03_6061_6.35mm_1pcs_laser` | v03 (C, D, E) | 1 | laser | "6061 base plate on the table (SendCutSend)" |
-| 15-14 | LibHeadPlate | `15-14_Lib_head_plate_v04_6061_4.76mm_1pcs_TBD` | v04 (#417; v03 was C, D, E) | 1 | TBD | cut: 4.76 6061 head plate with an oblong cable hole and the StorageTie arm; no supplier named |
-| 15-15 | LibIdlerCheek | `15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_TBD` | v03 (C, D, E) | 2 | TBD | cut: two 6.35 6061 cheeks (hub side, plain side), one SKF 625-2Z each |
+| 15-14 | LibHeadPlate | `15-14_Lib_head_plate_v04_6061_4.76mm_1pcs_laser` | v04 (#417; v03 was C, D, E) | 1 | laser | 4.76 6061 head plate with an oblong cable hole and the StorageTie arm; SendCutSend .187 (#410) |
+| 15-15 | LibIdlerCheek | `15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_laser` | v03 (C, D, E) | 2 | laser | two 6.35 6061 cheeks (hub side, plain side), one SKF 625-2Z each; SendCutSend .250 (#410) |
 | 15-16 | ShaftBlockLib | `15-16_Lib_shaft_block_v03_6061_10mm_1pcs_TBD` | v03 (C, D, E) | 1 | TBD | cut: a 10 mm 6061 pillow block with a 608 seat |
-| 15-17 | RailStopLib | `15-17_Lib_rail_stop_v02_steel_2pcs_TBD` | v02 (D, E) | 2 | TBD | steel: one stop under each MGN12 rail, 2 x M3 into the foot |
+| 15-17 | RailStopLib | `15-17_Lib_rail_stop_v03_mild_steel_4.75mm_2pcs_laser` | v03 (D, E, #410) | 2 | laser | steel: one stop under each MGN12 rail, 2 x M3 into the foot; 4.75 deep (.187, #410) |
 | 15-18 | LibCarriagePlateA | `15-18_Lib_carriage_plate_A_v03_mild_steel_6.35mm_1pcs_laser` | v03 (C, D, E) | 1 | laser | "A 6.35 mild steel ... both SendCutSend" |
 | 15-19 | LibCarriagePlateB | `15-19_Lib_carriage_plate_B_v03_6061_6.35mm_1pcs_laser` | v03 (C, D, E) | 1 | laser | "B 6.35 6061; both SendCutSend" |
-| 15-20 | LibBiasBar | `15-20_Lib_bias_bar_A_v03_steel_1pcs_TBD` | v03 (C, D, E) | 1 | TBD | steel: the bias bar on plate A's +y face, notched over the drive shaft |
-| 15-21 | LibTabA | `15-21_Lib_tab_A_v03_steel_6.35mm_1pcs_TBD` | v03 (C, D, E) | 1 | TBD | steel: carriage A's 6.35 belt clamp tab |
-| 15-22 | LibTabB | `15-22_Lib_tab_B_v03_6061_6.35mm_1pcs_TBD` | v03 (C, D, E) | 1 | TBD | cut: carriage B's 6.35 6061 belt clamp tab |
-| 15-23 | LibPadArmA | `15-23_Lib_pad_arm_A_v02_mild_steel_6.35mm_1pcs_TBD` | v02 (D, E) | 1 | TBD | steel: A's 6.35 x 30 pad arm ("A's pad parts are mild steel") |
-| 15-24 | LibPadArmB | `15-24_Lib_pad_arm_B_v02_6061_6.35mm_1pcs_TBD` | v02 (D, E) | 1 | TBD | cut: B's 6.35 x 30 6061 pad arm |
-| 15-25 | LibPadDiscA | `15-25_Lib_pad_disc_A_v02_mild_steel_9.53mm_1pcs_TBD` | v02 (D, E) | 1 | TBD | steel: A's 9.53 pad disc, r 58, hole r 30 |
-| 15-26 | LibPadDiscB | `15-26_Lib_pad_disc_B_v02_6061_6.35mm_1pcs_TBD` | v02 (D, E) | 1 | TBD | cut: B's 6.35 6061 pad disc, r 58, hole r 30 |
-| 15-27 | LibPadRingA | `15-27_Lib_pad_ring_A_v02_mild_steel_3.18mm_1pcs_TBD` | v02 (D, E) | 1 | TBD | steel: A's 3.18 pad ring, r 47 to 58 |
-| 15-28 | LibPadRingB | `15-28_Lib_pad_ring_B_v02_6061_3.18mm_1pcs_TBD` | v02 (D, E) | 1 | TBD | cut: B's 3.18 6061 pad ring, r 47 to 58 |
+| 15-20 | LibBiasBar | `15-20_Lib_bias_bar_A_v04_mild_steel_9.53mm_1pcs_laser` | v04 (C, D, E, #410) | 1 | laser | steel: the bias bar on plate A's +y face, notched over the drive shaft; 9.53 (.375, #410) |
+| 15-21 | LibTabA | `15-21_Lib_tab_A_v04_steel_6.35mm_1pcs_laser` | v04 (C, D, E, #410) | 1 | laser | steel: carriage A's 6.35 belt clamp tab; 17.0 deep from the thinner bias bar's face (#410) |
+| 15-22 | LibTabB | `15-22_Lib_tab_B_v03_6061_6.35mm_1pcs_laser` | v03 (C, D, E) | 1 | laser | cut: carriage B's 6.35 6061 belt clamp tab |
+| 15-23 | LibPadArmA | `15-23_Lib_pad_arm_A_v02_mild_steel_6.35mm_1pcs_laser` | v02 (D, E) | 1 | laser | steel: A's 6.35 x 30 pad arm ("A's pad parts are mild steel") |
+| 15-24 | LibPadArmB | `15-24_Lib_pad_arm_B_v02_6061_6.35mm_1pcs_laser` | v02 (D, E) | 1 | laser | cut: B's 6.35 x 30 6061 pad arm |
+| 15-25 | LibPadDiscA | `15-25_Lib_pad_disc_A_v02_mild_steel_9.53mm_1pcs_laser` | v02 (D, E) | 1 | laser | steel: A's 9.53 pad disc, r 58, hole r 30 |
+| 15-26 | LibPadDiscB | `15-26_Lib_pad_disc_B_v02_6061_6.35mm_1pcs_laser` | v02 (D, E) | 1 | laser | cut: B's 6.35 6061 pad disc, r 58, hole r 30 |
+| 15-27 | LibPadRingA | `15-27_Lib_pad_ring_A_v03_mild_steel_3.43mm_1pcs_laser` | v03 (D, E, #410) | 1 | laser | steel: A's pad ring, r 47 to 58; 3.43 (.135, #410) |
+| 15-28 | LibPadRingB | `15-28_Lib_pad_ring_B_v02_6061_3.18mm_1pcs_laser` | v02 (D, E) | 1 | laser | cut: B's 3.18 6061 pad ring, r 47 to 58 |
 | 15-29 | WormHousingLower | `15-29_Worm_housing_lower_lib_v04_1pcs_N0.4_PETG` | v04 (A, C, D, E) | 1 | N0.4_PETG | printed: the library worm stage's lower housing |
 | 15-30 | WormHousingUpper | `15-30_Worm_housing_upper_lib_v04_1pcs_N0.4_PETG` | v04 (A, C, D, E) | 1 | N0.4_PETG | printed: its upper housing |
-| 15-31 | BearingCarrier | `15-31_Bearing_carrier_lib_v02_6061_7mm_2pcs_TBD` | v02 (D, E) | 2 | TBD | cut: 7 mm 6061 plates, one per drive shaft 608, 2 x M4 into the table |
+| 15-31 | BearingCarrier | `15-31_Bearing_carrier_lib_v02_6061_7mm_2pcs_machined` | v02 (D, E) | 2 | machined | 7 mm 6061 plates, one per drive shaft 608, 2 x M4 into the table; machined, since the 608 seat sets the worm mesh (#410) |
 | 15-32 | FlangeHubSide | `15-32_Drive_flange_hub_side_v04_2pcs_N0.4_PETG` | v04 (A, C, D, E) | 2 | N0.4_PETG | printed: the hub-side belt flange of each tower's drive pulley |
 | 15-33 | FlangePlainSide | `15-33_Drive_flange_plain_side_v04_2pcs_N0.4_PETG` | v04 (A, C, D, E) | 2 | N0.4_PETG | printed: the plain-side flange of each drive pulley |
 | 15-34 | WormHousingLowerCart | `15-34_Worm_housing_lower_cart_v03_1pcs_N0.4_PETG` | v03 (C, D, E) | 1 | N0.4_PETG | printed: the cartridge worm stage's lower housing |
 | 15-35 | WormHousingUpperCart | `15-35_Worm_housing_upper_cart_v03_1pcs_N0.4_PETG` | v03 (C, D, E) | 1 | N0.4_PETG | printed: its upper housing |
-| 15-36 | BearingCarrierCart | `15-36_Bearing_carrier_cart_v02_6061_7mm_2pcs_TBD` | v02 (D, E) | 2 | TBD | cut: as 15-31, in the cartridge stage |
+| 15-36 | BearingCarrierCart | `15-36_Bearing_carrier_cart_v02_6061_7mm_2pcs_machined` | v02 (D, E) | 2 | machined | as 15-31, in the cartridge stage |
 | 15-37 | CartSpine | `15-37_Cart_spine_v03_steel_tube_0.75in_0.120in_wall_1pcs_stock` | v03 (C, D, E) | 1 | stock | "a 3/4 in square low-carbon steel tube, 0.120 in wall (stock size ASSUMED, not read)", one M5 rivet nut hole |
 | 15-38 | CartSaddle | `15-38_Cart_saddle_v02_steel_1pcs_TBD` | v02 (D, E) | 1 | TBD | steel: the solid saddle under the spine; no bar size named |
 | 15-39 | BasePost1 | `15-39_Cart_base_post_1_v02_1018_bar_0.5x0.75in_1pcs_stock` | v02 (D, E) | 1 | stock | "two 1/2 x 3/4 in 1018 bars standing on edge" |
 | 15-40 | BasePost2 | `15-40_Cart_base_post_2_v02_1018_bar_0.5x0.75in_1pcs_stock` | v02 (D, E) | 1 | stock | the second bar, with the cable tie holes |
-| 15-41 | BaseBar | `15-41_Cart_base_bar_v03_1018_6.35mm_1pcs_TBD` | v03 (C, D, E) | 1 | TBD | steel: "a 1018 plate 1/4 in across them", slotted round both belt runs |
-| 15-42 | IdlerBlockCD | `15-42_Cart_idler_block_v01_6061_1pcs_TBD` | v01 (E) | 1 | TBD | cut: the 6061 block for the bottom idler's M5 axle |
-| 15-43 | IdlerHeadCD | `15-43_Cart_idler_head_v03_6061_1pcs_TBD` | v03 (C, D, E) | 1 | TBD | cut: the 6061 idler head on the spine top, two M5 axles and a tapped M5 PE hole |
+| 15-41 | BaseBar | `15-41_Cart_base_bar_v03_1018_6.35mm_1pcs_laser` | v03 (C, D, E) | 1 | laser | steel: "a 1018 plate 1/4 in across them", slotted round both belt runs |
+| 15-42 | IdlerBlockCD | `15-42_Cart_idler_block_v01_6061_1pcs_TBD` | v01 (E) | 1 | TBD | cut: the 6061 block for the bottom idler's M5 axle; cannot be made as drawn (edge M4 joints, the idler's width), #430 |
+| 15-43 | IdlerHeadCD | `15-43_Cart_idler_head_v03_6061_1pcs_TBD` | v03 (C, D, E) | 1 | TBD | cut: the 6061 idler head on the spine top, two M5 axles; cannot be made as drawn (edge M4 joints, the idler's width), #430 |
 | 15-44 | CarriageArmC | `15-44_Cart_carriage_C_v03_6061_1pcs_machined` | v03 (C, D, E) | 1 | machined | "one machined 6061 part": a 3/16 in plate and a 3/8 in web |
 | 15-45 | CarriageArmD | `15-45_Cart_carriage_D_v03_6061_1pcs_machined` | v03 (C, D, E) | 1 | machined | the same, for D |
-| 15-46 | PadCart | `15-46_Cart_pad_v03_6061_4.76mm_2pcs_TBD` | v03 (C, D, E) | 2 | TBD | cut: the 3/16 in 6061 pad disc of carriages C and D, r 54 |
-| 15-47 | StorageTie | `15-47_Storage_tie_v02_steel_flat_bar_2x37mm_1pcs_stock` | v02 (D, E) | 1 | stock | "A steel flat bar on edge, 2 x 37", a tapped M5 PE hole |
+| 15-46 | PadCart | `15-46_Cart_pad_v03_6061_4.76mm_2pcs_laser` | v03 (C, D, E) | 2 | laser | cut: the 3/16 in 6061 pad disc of carriages C and D, r 54 |
+| 15-47 | StorageTie | `15-47_Storage_tie_v03_mild_steel_1.88mm_1pcs_laser` | v03 (D, E, #410) | 1 | laser | a steel bar on edge, 1.88 x 37 (.074, #410), cut from sheet, with a 5.5 clearance hole for its PE screw |
 | 15-48 | StowPointPost | `15-48_Stow_point_post_v02_1018_bar_12mm_welded_1pcs_TBD` | v02 (D, E) | 1 | TBD | steel: a 12 mm square 1018 post welded to a steel foot plate |
 | 15-49 | RiserTiePost | `15-49_Riser_tie_post_v01_1018_bar_12mm_welded_1pcs_TBD` | v01 (E) | 1 | TBD | steel: the same build (`stowage_interface.py` `RiserTiePost`) |
 
-For the owner: 23 rows are `TBD`: 15-11, 15-14, 15-15, 15-16, 15-17, 15-20, 15-21, 15-22, 15-23, 15-24, 15-25, 15-26, 15-27, 15-28, 15-31, 15-36, 15-38, 15-41, 15-42, 15-43, 15-46, 15-48, 15-49. The process token in each name changes when the owner picks one; the ID, name, version, tags and pcs stay.
+For the owner: 7 rows are `TBD`: 15-11, 15-16, 15-38, 15-48, 15-49 (none is a flat part), and 15-42 and 15-43, which cannot be made as drawn (#430). #410 set the other flat parts to `laser` at SendCutSend stock thicknesses, or to `machined` (the 608 carriers). The process token in each name changes when the owner picks one; the ID, name, version, tags and pcs stay.
 
 ### 16 Head interface
 
