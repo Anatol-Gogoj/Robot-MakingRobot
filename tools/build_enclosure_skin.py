@@ -119,7 +119,7 @@ F, S, M, G = E.Frame, E.Skin, E.Member, E.GasketT
 SideSealBand, TieStruts = E.SideSealBand, E.TieStruts
 C = E.ChaseCapT
 Top = E.TopMemberTop
-Bot = S["H"][0]                                      # the bench, h -FootH (0)
+Bot = S["H"][0]                                      # the bench, h -GantryFootH (0)
 CapH = (Top - C, Top)
 PanelH = (Bot + G, S["H"][1])                        # the panels stand GasketT above the bench on the bench seal
 Faces = ("Front", "Rear", "Left", "Right")
@@ -650,7 +650,7 @@ def Main():
     rep("")
     rep("Interface values read (tools/enclosure_interface.py; tags as there)")
     for n in ("SkinT", "GasketT", "Member", "RearSpacer", "SideOut", "SideSpacerBand", "ChaseCapT", "RearBaffleH",
-              "PanelKerf", "PanelMax", "HeadSkinClear", "FootH", "StripLeftX", "InnerDepth"):
+              "PanelKerf", "PanelMax", "HeadSkinClear", "GantryFootH", "BoxFootH", "StripLeftX", "InnerDepth"):
         v = getattr(E, n) if hasattr(E, n) else None
         rep("  %-16s %-28s %s" % (n, str(round(v, 4) if isinstance(v, float) else v)[:28], E.TagOf(n)))
     rep("  %-16s Y %.2f..%.2f h %.0f..%.0f %s" % (("SideSealBand",) + SideSealBand["Y"] + SideSealBand["H"]
@@ -1135,7 +1135,8 @@ def Main():
         rep("  %3d  %s" % (n, s))
     rep("")
     rep("Not for cutting until the interface's owed measurements 1 to 3 are in (docs/enclosure/INTERFACE.md section 14): "
-        "the storage strip's machine X (it moves FR, RR and the box's edges), draw_wiring's feet, and the Y steppers")
+        "the storage strip's machine X (it moves FR, RR and the box's edges), the right middle member as set (P-PSU's "
+        "collar), and the Y steppers")
     rep("")
     rep("%d check(s) failed, %d owed, %d conflict(s), %d warning(s)" % (rep.Bad, rep.Owed, len(rep.ConflictList), rep.Warn))
     rep.Lines[1:1] = ["Result: %d check(s) failed, %d owed, %d conflict(s), %d warning(s)"
