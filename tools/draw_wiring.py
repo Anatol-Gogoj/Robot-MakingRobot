@@ -128,7 +128,7 @@ ReservedPins = [
     ("A11", "Y2_MIN endstop, for Y_DUAL_ENDSTOPS", "head and dispense", "#7", "reserved", "Y2_MIN_PIN", None),
     ("A3", "U_MAX, library beam A", "mask library", "#275", "reserved", "U_MAX_PIN", None),
     ("A4", "U_MIN, library beam B", "mask library", "#275", "reserved", "U_MIN_PIN", None),
-    ("47", "C column top beam B2", "mask library", "#275", "reserved", None, None),
+    ("47", "C column top beam B2", "mask library", "#275", "firmware", "RMR_BEAM_C2_PIN", None),
     ("A5", "D check beam (optional)", "mask library", "#275", "reserved", None, None),
     ("15", "kept as the C column's top beam B1", "mask library", "#275", "firmware", "I_MAX_PIN",
      "A endstop"),

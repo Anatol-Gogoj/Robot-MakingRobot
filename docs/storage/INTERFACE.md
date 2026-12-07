@@ -105,10 +105,11 @@ it on 2026-12-05 (geometry, keep-ins and B2), with the reader, seek-bound and re
 
 The beams stop nothing by themselves outside a home: Marlin's endstops act only while homing
 (`ENDSTOPS_ALWAYS_ON_DEFAULT` is off, `claude.md` gotcha 1), so the pick program reads them between short moves. On
-main only pin 15 has a reader (`M119`); pins 57, 58 and 47 have none (`PINS_DEBUGGING` is off, so `M43` is not
-compiled), and the U and I firmware issue must add one before any U move or beam-checked C pick.
-`G28 U` homes on LibraryA (+U raises A). For a home of I on CB1, the U and I firmware issue must make a move toward
-I_MAX raise C: `AxisMap` I says A- raises C today, UNCONFIRMED for the belt drive.
+main every beam has a reader since #393: `M757` prints `echo:RMR_BEAMS: A=<0|1> B=<0|1> C1=<0|1> C2=<0|1>` from
+pins 57, 58, 15 and 47 (1 = broken), and `M119` reports the three endstops (U_MAX, U_MIN, I_MAX).
+`G28 U` homes on LibraryA (+U raises A) and `G28 A` on CB1 (+A raises C: the firmware homes I to I_MAX, so a move
+toward I_MAX must raise C). Both directions are UNCONFIRMED on the belt drive (`INVERT_U_DIR`, `INVERT_I_DIR`):
+the first bench step of #393 jogs each tower a few mm and corrects them.
 
 The holders' tops stand 0.73 under the head's legs at A and B (grown 2.0) and 0.20 under them at C, inside the leg
 ring. That is the trick: a holder only 1.7 tall over its beam fits under the legs, so both ends of a chord can sit
@@ -179,9 +180,16 @@ or a `ClearRun` not under a pitch, so a top is always found. Library: 2.600, fro
 The firmware is #393:
 
 - `G28 U` homes on beam A, and `G28 A` on CB1. A bare `G28` does not home the towers. The homing order when named
-  is Z, lid, Y, B, gripper, X, U, A, then C.
-- Right after the home the host sends the count, and an RMR M-code from the firmware lead, never `G92`, sets
-  u = `HomeU(nA)` or i = `HomeI(nC)`. The soft endstops stay true.
+  is Z, lid, Y, B, gripper, X, U, A, then C. Each tower home first lowers the tower until its beam reads clear over
+  `ClearRun` (rule 16), at most `TripBelowPick` + `BeamHalfBand` + `ClearRun` + 1.0 (U 6.35, A 6.15), stopping at
+  once on beam B while U lowers, then makes one approach with no bump, bounded to one column stroke. A tower accepts
+  a trip only in that approach, after the clear run. A beam B stop or no clear run within the bound refuses the home
+  (`echo:Home refused: ...`, the axis left unhomed); an approach that never trips (an empty C, a cut receiver lead)
+  ends at the top stop and kills the firmware, as a failed home does.
+- Right after the home the host sends the count, and `M758 U<nA>` or `M758 A<nC>`, never `G92`, sets
+  u = `HomeU(nA)` or i = `HomeI(nC)` and prints `echo:RMR_STACK: axis=U n=<n> pos=<mm>`. The soft endstops stay
+  true. A `G0` or `G1` with a U (A) word is refused until both have run since the last reset or motor-power loss:
+  `echo:Move refused: U not referenced (G28 U, then M758 U<n>)`.
 - The M-code refuses unless that axis homed since the last reset or motor-power loss and has not moved since. It
   refuses nA outside 0 to 43 and nC outside 1 to 41 (`HomeMax`). Those are the only counts a home can give: a full
   column cannot trip its beam, so a full count right after a home is a miscount. The host's own counts still go to
@@ -678,16 +686,17 @@ head's PE lug, above the band) everywhere (checked).
 
 The belt drive gives 1.2 mm per motor turn (revision C; revision B: 2.4 with a 60T): a 17HS08 into a 50:1 worm,
 with a GT2 30T pulley on the common shaft. Both tower TB6600s run at 1/4 step (800 steps per turn; owner decision
-2026-12-05 in #393, revision E), so 666.667 steps per mm. The other axes stay at 1/8 step. The firmware is #393, which
-also caps U and I at 20 mm/s (`MaxTowerFeed`): at 23.8 mm/s the worm slides at KHK's limit for a dry PG wheel,
-1.0 m/s, and Configuration.h gives the A (I) axis 33 mm/s today. At 20 mm/s a tower steps at 13.3 kHz. 1/8 step would
+2026-12-05 in #393, revision E), so 666.667 steps per mm. The other axes stay at 1/8 step. The firmware (#393)
+sets 666.667 steps per mm on both and caps U and I at 20 mm/s (`MaxTowerFeed`): at 23.8 mm/s the worm slides at KHK's
+limit for a dry PG wheel, 1.0 m/s. Before #393 Configuration.h gave the A (I) axis 33 mm/s. At 20 mm/s a tower steps
+at 13.3 kHz. 1/8 step would
 need 26.7 kHz, over the Mega's stepper ISR budget of about 23.3 kHz with U enabled. The tower drivers' 1/4 step
 setting goes on the wiring sheets through the control box lead.
 
 | Axis | Drives | Pins and driver (CONFIRMED, #276) | Steps per item |
 |---|---|---|---|
 | U (new) | A up and B down by the same amount; +U raises A (INTERFACE) | STEP 37, DIR 41, ENABLE 49; U_MAX 57 (beam A), U_MIN 58 (beam B); eighth TB6600 on fuse F2-12, 0.5 A (owner decision 2026-11-28, revision C) | 3422.4 per bare mask |
-| I (G-code letter A) | C up and D down by the same amount; A- raises C, as the filter feeder's jog does today (UNCONFIRMED for the belt drive) | STEP 2, DIR 9, ENABLE 12; C's beam B1 on 15, today's I endstop pin; driver A on F2-5, 0.5 A, as U's | 3174.7 per cartridge (1523.84 today at 320 per mm); the steps/mm change is #393 |
+| I (G-code letter A) | C up and D down by the same amount; A- raises C, as the filter feeder's jog does today (UNCONFIRMED for the belt drive) | STEP 2, DIR 9, ENABLE 12; C's beam B1 on 15, today's I endstop pin; driver A on F2-5, 0.5 A, as U's | 3174.7 per cartridge (1523.84 at the old 320 per mm); 666.667 per mm in the firmware since #393 |
 
 Homes (revision E, #396): `G28 U` on beam A and `G28 A` on CB1, each followed by the count-setting M-code
 (`HomeU`, `HomeI`, counts 0 to 43 and 1 to 41), never `G92`; soft endstops on for both; neither axis homes in a bare `G28`. The home frame
@@ -797,9 +806,8 @@ plate as steel). That is 0.27 kg static per tower.
 11. After any elevator stall or crash, inspect the worm wheel's teeth (both towers' KHK PG1-50R1), and replace the
     wheel if a tooth shows a step or flank wear (owner decision 2026-11-28, Accept, inspect after stall; #282). With
     revision C's 30T drives the S2 stall is under the wheel's life rating itself, and the rule stays.
-12. Revision D, before the first U or I move after any wiring work: read each beam's pin (`M119` for pin 15; pins
-    57, 58 and 47 have no reader on main, since `PINS_DEBUGGING` is off and `M43` is not compiled, so the U and I
-    firmware issue adds one, an `M119` entry or an `M756`-style report, before any U move or beam-checked C pick).
+12. Revision D, before the first U or I move after any wiring work: read each beam's pin with `M757` (#393: one
+    line, `A`, `B`, `C1`, `C2`, 1 = broken).
     Each must read clear, then triggered with a card in its beam. Then unplug LibraryA's cable at P-UL: CB1 and CB2 must read triggered (their emitters hang on
     it) and LibraryA reads clear (its receiver is unplugged). A beam that reads clear while blocked has a cut
     receiver lead or cable: repair it before the axis moves.
@@ -811,7 +819,8 @@ plate as steel). That is 0.27 kg static per tower.
 14. Revision D (storage lead): LibraryA and LibraryB are single beams, and a cut receiver lead reads clear. Every
     stack seek on a library beam stops at the last trip position plus one pitch plus 1 mm, and a seek that reaches that
     bound without a trip stops the cycle. `G28 U` runs only with the head parked outside both library columns' plan.
-    The U firmware issue limits U's homing distance to one column's stroke, not Marlin's 1.5 x travel.
+    The firmware (#393) limits each tower's approach to one column's stroke, not Marlin's 1.5 x travel, and its
+    lowering to rule 16's bound.
 15. Revision E (#396, the storage lead's answer to #393): the native frame is the pad frame, and the soft endstops
     stay on for U and I. After `G28 U` the host sends nA, and after `G28 A` it sends nC. The RMR count-setting M-code
     (never `G92`) then sets u = `HomeU(nA)` or i = `HomeI(nC)`. It refuses unless that axis homed since the last reset
@@ -819,6 +828,10 @@ plate as steel). That is 0.27 kg static per tower.
     needs a free slot. nA = 0 sets u = `EmptyTripU`. The host's own counts still go to 44 and 42 afterwards.
 16. Revision E: rule 13's "seen clear" means clear over a continuous lowering of at least `ClearRun`. A shorter clear
     reading is a gap between items, and the lowering goes on. Every home and stack reference starts that way.
+    `G28 U` and `G28 A` do this lowering themselves (#393), since a tower that is not referenced refuses every
+    `G0`/`G1`. The firmware bounds it at `TripBelowPick` + `BeamHalfBand` + `ClearRun` + 1.0 (U 6.35, A 6.15, storage
+    lead 2026-12-07), which holds because a stack top never stands above its pick face; a lowering that reaches the
+    bound without a clear run refuses the home (a dark emitter, or a stack above its pick face: check `M757`, recount).
 17. Revision E: the host keeps nA, nB, nC and nD across resets (the worm stages are self-locking). After a hand load
     the operator enters the counts. Before trusting a count, the host makes a bounded move toward beam B, which must
     trip at u = `BeamBTripU(nB)` within 1.0; otherwise the cycle stops for a recount. Run it only with nA + nB <= 42.

@@ -1,17 +1,22 @@
 /**
  * M756.cpp - homed-state report for the RMR UIs (issue #290)
  *
- * Prints one line with Marlin's own homed and trusted bits of the six axes, and
+ * Prints one line with Marlin's own homed and trusted bits of the seven axes, and
  * which axes the firmware releases by itself when idle:
  *
- *   echo:RMR_HOMEBITS: homed=XYZABC trusted=XYZABC idle=XY----
+ *   echo:RMR_HOMEBITS: homed=XYZABCU trusted=XYZABCU idle=XY-----
  *
- * Each field has one character per axis, always in the order X Y Z A B C (the
- * Marlin axes X Y Z I J K, printed with their G-code letters). An axis whose bit
- * is set shows its letter, an axis whose bit is clear shows '-'. Example: after
- * a bare G28 (X Y Z A B, not C) and an idle release of X and Y:
+ * Each field has one character per axis, always in the order X Y Z A B C U (the
+ * Marlin axes X Y Z I J K U, printed with their G-code letters). An axis whose bit
+ * is set shows its letter, an axis whose bit is clear shows '-'. U, the library
+ * tower, is the seventh character since #393 (serial contract item 1); the first
+ * six keep their meaning. Example: after a bare G28 (X Y Z B; not A, C or U since
+ * #393) and an idle release of X and Y:
  *
- *   echo:RMR_HOMEBITS: homed=XYZAB- trusted=--ZAB- idle=XY----
+ *   echo:RMR_HOMEBITS: homed=XYZ-B-- trusted=--Z-B-- idle=XY-----
+ *
+ * The towers' "referenced" state (G28 U / G28 A, then M758) is not in this line:
+ * the UIs take it from echo:RMR_STACK and the move refusals (gotcha 28).
  *
  * WHAT THE BITS ARE (module/motion.h)
  *   homed   axis_was_homed(): set when the axis homes (set_axis_is_at_home), and
@@ -29,7 +34,7 @@
  *   - C homed: G0_G1.cpp refuses a C move on !axis_was_homed(K_AXIS), so the
  *     UIs' C state follows the homed bit, never the trusted bit. A wrong "not
  *     homed" there would force a G28 C, which retracts the plunger (ADR-0023).
- *   - Full home: X Y Z A B homed, and trusted unless the firmware releases the
+ *   - Full home: X Y Z B homed (since #393; X Y Z A B before), and trusted unless the firmware releases the
  *     axis by itself when idle. M18/M84 untrust every axis, so they still lock;
  *     the idle release, which falls in every UV cure longer than the timeout,
  *     does not, so a report asked for by an unrelated event cannot fail a run.
@@ -54,14 +59,15 @@
 #include "../gcode.h"
 #include "../../module/motion.h"
 
-#if NUM_AXES != 6
-  #error "RMR_HOME_REPORT prints six axes (X Y Z A B C); NUM_AXES differs."
+#if NUM_AXES != 7
+  #error "RMR_HOME_REPORT prints seven axes (X Y Z A B C U); NUM_AXES differs."
 #endif
 
 // The axes the firmware disables, and so untrusts, by itself after the idle timeout.
 static constexpr bool idleReleased[NUM_AXES] = {
   ENABLED(DISABLE_IDLE_X), ENABLED(DISABLE_IDLE_Y), ENABLED(DISABLE_IDLE_Z),
-  ENABLED(DISABLE_IDLE_I), ENABLED(DISABLE_IDLE_J), ENABLED(DISABLE_IDLE_K)
+  ENABLED(DISABLE_IDLE_I), ENABLED(DISABLE_IDLE_J), ENABLED(DISABLE_IDLE_K),
+  ENABLED(DISABLE_IDLE_U)
 };
 
 void GcodeSuite::M756() {

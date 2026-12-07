@@ -2031,7 +2031,14 @@ void prepare_line_to_destination() {
     //
     // Fast move towards endstop until triggered
     //
-    const float move_length = 1.5f * max_length(TERN(DELTA, Z_AXIS, axis)) * axis_home_dir;
+    #if ENABLED(RMR_STORAGE_TOWERS)
+      // RMR (#393): a storage tower's approach is bounded to one column stroke, not 1.5x: the clear-run
+      // lowering before it (rmr_towers.cpp) is itself at most one stroke, and the trip lies inside the
+      // pad's travel. A tower that has not tripped by then fails the home (VALIDATE_HOMING_ENDSTOPS).
+      const float move_length = ((axis == U_AXIS || axis == I_AXIS) ? 1.0f : 1.5f) * max_length(TERN(DELTA, Z_AXIS, axis)) * axis_home_dir;
+    #else
+      const float move_length = 1.5f * max_length(TERN(DELTA, Z_AXIS, axis)) * axis_home_dir;
+    #endif
     if (DEBUGGING(LEVELING)) DEBUG_ECHOLNPGM("Home Fast: ", move_length, "mm");
     do_homing_move(axis, move_length, 0.0, !use_probe_bump);
 

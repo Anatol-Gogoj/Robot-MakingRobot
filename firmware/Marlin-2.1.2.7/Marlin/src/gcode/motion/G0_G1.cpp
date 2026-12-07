@@ -31,6 +31,10 @@
   #include "../../feature/keepout.h"
 #endif
 
+#if ENABLED(RMR_STORAGE_TOWERS)
+  #include "../../feature/rmr_towers.h"
+#endif
+
 #include "../../MarlinCore.h"
 
 #if ALL(FWRETRACT, FWRETRACT_AUTORETRACT)
@@ -66,6 +70,15 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
     // the whole line if it carries a C word while K was never homed (boot, motor-power loss).
     // Checked before get_destination_from_command(), so a refused line changes nothing (not F).
     if (parser.seen_test(AXIS6_NAME) && !axis_was_homed(K_AXIS)) { SERIAL_ECHO_MSG("Move refused: C not homed (G28 C)"); return; }
+  #endif
+
+  #if ENABLED(RMR_STORAGE_TOWERS)
+    // RMR (#393, ADR-0034): a storage tower moves only once it is referenced: G28 U (A) found its stack
+    // top and M758 U (A) set the pad frame from the column count, with no reset or motor-power loss
+    // since. Before that the soft endstops are off by the count times the pitch. Refuse the whole line
+    // if it carries a U (A) word for a tower that is not referenced; checked, like the C refusal,
+    // before get_destination_from_command(), so a refused line changes nothing (not F).
+    if (rmr_towers::refusesMove()) return;
   #endif
 
   #if ENABLED(KEEPOUT_GATE)

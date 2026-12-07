@@ -169,10 +169,10 @@
 //#define Z2_DRIVER_TYPE A4988
 //#define Z3_DRIVER_TYPE A4988 
 //#define Z4_DRIVER_TYPE A4988
-#define I_DRIVER_TYPE  A4988   // Filter Feed (Motor 1) — homeable linear axis
+#define I_DRIVER_TYPE  A4988   // Cartridge tower (columns C and D), G-code 'A'; was the Filter Feed (#393)
 #define J_DRIVER_TYPE  A4988   // Syringe Height (Motor 3) — homeable linear axis
 #define K_DRIVER_TYPE  A4988   // Syringe (Motor 2) — homeable linear axis 'C' (was E0 extruder)
-//#define U_DRIVER_TYPE  A4988
+#define U_DRIVER_TYPE  A4988   // Library tower (columns A and B), G-code 'U' (#393, ADR-0024, ADR-0034)
 //#define V_DRIVER_TYPE  A4988
 //#define W_DRIVER_TYPE  A4988
 //#define E0_DRIVER_TYPE A4988  // Disabled — Syringe is now the K axis; no extruder
@@ -202,8 +202,8 @@
  * Regardless of these settings the axes are internally named I, J, K, U, V, W.
  */
 #ifdef I_DRIVER_TYPE
-  #define AXIS4_NAME 'A' // :['A', 'B', 'C', 'U', 'V', 'W'] — Filter Feed (G1 A_ in G-code)
-  //#define AXIS4_ROTATES   // Linear axis (Filter Feed lead screw)
+  #define AXIS4_NAME 'A' // :['A', 'B', 'C', 'U', 'V', 'W'] — Cartridge tower (G1 A_ in G-code; #393)
+  //#define AXIS4_ROTATES   // Linear axis (belt tower on a worm stage)
 #endif
 #ifdef J_DRIVER_TYPE
   #define AXIS5_NAME 'B' // :['B', 'C', 'U', 'V', 'W'] — Syringe Height (G1 B_ in G-code)
@@ -214,8 +214,8 @@
   //#define AXIS6_ROTATES   // Linear axis (Syringe lead screw, mm) — NOT rotational
 #endif
 #ifdef U_DRIVER_TYPE
-  #define AXIS7_NAME 'U' // :['U', 'V', 'W']
-  //#define AXIS7_ROTATES
+  #define AXIS7_NAME 'U' // :['U', 'V', 'W'] — Library tower (G1 U_ in G-code; #393)
+  //#define AXIS7_ROTATES   // Linear axis (belt tower on a worm stage)
 #endif
 #ifdef V_DRIVER_TYPE
   #define AXIS8_NAME 'V' // :['V', 'W']
@@ -1066,16 +1066,16 @@
 //#define USE_IMIN_PLUG     // Filter Feed endstop moved to MAX side
 #define USE_JMIN_PLUG     // Syringe Height (Motor 3) endstop on pin 17
 #define USE_KMIN_PLUG     // Syringe (K) endstop at fully-open end — pin 63 (A9)
-//#define USE_UMIN_PLUG
+#define USE_UMIN_PLUG     // Library beam B on pin 58 (A4): column B's stack top (#393, ADR-0033)
 //#define USE_VMIN_PLUG
 //#define USE_WMIN_PLUG
 //#define USE_XMAX_PLUG
 //#define USE_YMAX_PLUG   // Pin 15 repurposed for I_MIN
 //#define USE_ZMAX_PLUG
-#define USE_IMAX_PLUG     // Filter Feed (Motor 1) endstop on pin 15 (far end)
+#define USE_IMAX_PLUG     // Cartridge tower: C's beam B1 (CB1) on pin 15, C's stack top (#393, ADR-0033)
 //#define USE_JMAX_PLUG
 #define USE_KMAX_PLUG     // Syringe (K) C_MAX endstop at fully-pushed end, pin 64 (A10), #284
-//#define USE_UMAX_PLUG
+#define USE_UMAX_PLUG     // Library beam A on pin 57 (A3): column A's stack top (#393, ADR-0033)
 //#define USE_VMAX_PLUG
 //#define USE_WMAX_PLUG
 
@@ -1136,16 +1136,16 @@
 #define I_MIN_ENDSTOP_INVERTING true // NO switch, internal pullup: HIGH=untriggered, LOW=triggered
 #define J_MIN_ENDSTOP_INVERTING true // NO switch, internal pullup: HIGH=untriggered, LOW=triggered
 #define K_MIN_ENDSTOP_INVERTING true // Syringe NO switch, internal pullup: HIGH=untriggered, LOW=triggered
-#define U_MIN_ENDSTOP_INVERTING false // Set to true to invert the logic of the endstop.
+#define U_MIN_ENDSTOP_INVERTING true // Beam B: open collector + pullup, broken = LOW = triggered (ADR-0033)
 #define V_MIN_ENDSTOP_INVERTING false // Set to true to invert the logic of the endstop.
 #define W_MIN_ENDSTOP_INVERTING false // Set to true to invert the logic of the endstop.
 #define X_MAX_ENDSTOP_INVERTING false // Set to true to invert the logic of the endstop.
 #define Y_MAX_ENDSTOP_INVERTING true // Set to true to invert the logic of the endstop.
 #define Z_MAX_ENDSTOP_INVERTING false // Set to true to invert the logic of the endstop.
-#define I_MAX_ENDSTOP_INVERTING true // NO switch, internal pullup: HIGH=untriggered, LOW=triggered
+#define I_MAX_ENDSTOP_INVERTING true // Beam CB1: open collector + pullup, broken = LOW = triggered (ADR-0033)
 #define J_MAX_ENDSTOP_INVERTING false // Set to true to invert the logic of the endstop.
 #define K_MAX_ENDSTOP_INVERTING true // Syringe C_MAX NO switch, internal pullup: HIGH=untriggered, LOW=triggered
-#define U_MAX_ENDSTOP_INVERTING false // Set to true to invert the logic of the endstop.
+#define U_MAX_ENDSTOP_INVERTING true // Beam A: open collector + pullup, broken = LOW = triggered (ADR-0033)
 #define V_MAX_ENDSTOP_INVERTING false // Set to true to invert the logic of the endstop.
 #define W_MAX_ENDSTOP_INVERTING false // Set to true to invert the logic of the endstop.
 #define Z_MIN_PROBE_ENDSTOP_INVERTING false // Set to true to invert the logic of the probe.
@@ -1196,17 +1196,23 @@
  * Override with M92
  * X, Y, Z [, I [, J [, K...]]], E0 [, E1[, E2...]]
  */
-//                                        X        Y       Z     I(FiltFeed) J(SyrHt)  K(Syringe 'C')
-#define DEFAULT_AXIS_STEPS_PER_UNIT   { 57.1425, 57.1425, 320,  320,        320,      1600 }
+// I (A) and U are the storage towers at 1/4 step (owner 2026-12-05, #393, ADR-0034): 200 x 4 steps per
+// motor turn over 1.2 mm of belt per motor turn (GT2 30T, 50:1 worm) = 666.667 steps/mm, the value of
+// tools/stowage_interface.py StepsPerMm (tools/check_tower_constants.py compares them). Every other
+// axis is at 1/8 step.
+//                                        X        Y       Z     I(A, tower) J(SyrHt)  K(Syringe 'C') U(tower)
+#define DEFAULT_AXIS_STEPS_PER_UNIT   { 57.1425, 57.1425, 320,  666.667,    320,      1600,          666.667 }
 
 /**
  * Default Max Feed Rate (linear=mm/s, rotational=°/s)
  * Override with M203
  * X, Y, Z [, I [, J [, K...]]], E0 [, E1[, E2...]]
  */
-//                                        X    Y    Z   I   J   K
-// Values in mm/s.  mm/min equivalents: X=24000 Y=20000 Z=3000 I=2000 J=3000 K=480
-#define DEFAULT_MAX_FEEDRATE          { 400, 333, 50, 33, 50, 8 }
+//                                        X    Y    Z   I   J   K  U
+// Values in mm/s.  mm/min equivalents: X=24000 Y=20000 Z=3000 I=1200 J=3000 K=480 U=1200
+// I (A) and U: the towers' cap, tools/stowage_interface.py MaxTowerFeed 20 mm/s (13.3 kHz at 1/4 step;
+// KHK's dry sliding limit for the worm is reached at 23.8 mm/s), #393.
+#define DEFAULT_MAX_FEEDRATE          { 400, 333, 50, 20, 50, 8, 20 }
 
 //#define LIMITED_MAX_FR_EDITING        // Limit edit via M203 or LCD to DEFAULT_MAX_FEEDRATE * 2
 #if ENABLED(LIMITED_MAX_FR_EDITING)
@@ -1219,9 +1225,10 @@
  * Override with M201
  * X, Y, Z [, I [, J [, K...]]], E0 [, E1[, E2...]]
  */
-//                                        X     Y     Z    I    J    K
-//                                        X    Y    Z    I(A)  J(B)  K(C)
-#define DEFAULT_MAX_ACCELERATION      { 500, 200, 100, 150,  50,   500 }
+// I (A) and U: 50 mm/s^2, the value the storage lead's layer-time simulation used
+// (tools/stowage_interface.py LayerTime UAccel), #393. PROVISIONAL until a bench run.
+//                                        X    Y    Z    I(A)  J(B)  K(C)  U
+#define DEFAULT_MAX_ACCELERATION      { 500, 200, 100,  50,  50,   500,  50 }
 
 //#define LIMITED_MAX_ACCEL_EDITING     // Limit edit via M201 or LCD to DEFAULT_MAX_ACCELERATION * 2
 #if ENABLED(LIMITED_MAX_ACCEL_EDITING)
@@ -1648,7 +1655,7 @@
 #define I_ENABLE_ON 0   // Active-low enable (DM556T)
 #define J_ENABLE_ON 0   // Active-low enable (DM556T)
 #define K_ENABLE_ON 0   // Active-low enable (DM556T) — Syringe
-//#define U_ENABLE_ON 0
+#define U_ENABLE_ON 0   // Active-low enable (TB6600, as the other axes) — Library tower
 //#define V_ENABLE_ON 0
 //#define W_ENABLE_ON 0
 
@@ -1678,12 +1685,16 @@
 #define INVERT_X_DIR false
 #define INVERT_Y_DIR true
 #define INVERT_Z_DIR true   // Verified: was moving away from endstop during homing
-#define INVERT_I_DIR true   // Verified: was moving away from endstop during homing
+#define INVERT_I_DIR true   // UNCONFIRMED for the cartridge tower (#393): verified only for the retired
+                            // Filter Feed. +A must RAISE column C (toward CB1, I_MAX). An unreferenced
+                            // tower cannot be jogged: the first G28 A is the test (column C must go DOWN).
 #define INVERT_J_DIR true   // Verified: was moving away from endstop during homing
 #define INVERT_K_DIR true    // Syringe: flipped vs old INVERT_E0_DIR(false) so -C homes toward OPEN switch
                              // (DispenseCureDemo1 shows -E=push/close; matches I/J which also needed true).
                              // Still VERIFY on first test: `G1 C-5` must move toward fully-open.
-//#define INVERT_U_DIR false
+#define INVERT_U_DIR false  // UNCONFIRMED (#393): +U must RAISE column A (toward beam A, U_MAX) and lower
+                            // column B. Never run on hardware. An unreferenced tower cannot be jogged: the
+                            // first G28 U is the test (its first motion must lower column A).
 //#define INVERT_V_DIR false
 //#define INVERT_W_DIR false
 
@@ -1727,10 +1738,10 @@
 #define X_HOME_DIR -1
 #define Y_HOME_DIR -1
 #define Z_HOME_DIR -1 // Home to Z_MIN endstop (pin 18)
-#define I_HOME_DIR 1    // Filter Feed homes to I_MAX (pin 15) — endstop moved to far end
+#define I_HOME_DIR 1    // Cartridge tower homes to I_MAX: C's stack top rising into beam CB1 (pin 15), #393
 #define J_HOME_DIR -1   // Syringe Height homes to J_MIN (pin 17)
 #define K_HOME_DIR -1   // Syringe homes to K_MIN (fully-open / retracted end)
-//#define U_HOME_DIR -1
+#define U_HOME_DIR 1    // Library tower homes to U_MAX: A's stack top rising into beam A (pin 57), #393
 //#define V_HOME_DIR -1
 //#define W_HOME_DIR -1
 
@@ -1748,14 +1759,14 @@
 #define Y_MAX_POS Y_BED_SIZE
 #define Z_MAX_POS 186    // Measured travel limit
 #define I_MIN_POS 0
-#define I_MAX_POS 343    // Filter Feed measured travel limit (mm)
+#define I_MAX_POS 195.242 // Cartridge tower: pad C's travel, tools/stowage_interface.py Travel["I"] (#393)
 #define J_MIN_POS 0
 #define J_MAX_POS 295    // Syringe Height travel limit (mm) — capped at 295
 #define K_MIN_POS 0
 #define K_MAX_POS 125   // Syringe plunger stroke (mm) — travel limit capped at 125 (screw measures ~135 full open→closed, 1 mm/rev).
                         // Soft-endstop-enforced.
-//#define U_MIN_POS 0
-//#define U_MAX_POS 50
+#define U_MIN_POS 0
+#define U_MAX_POS 225.877 // Library tower: pad A's travel, tools/stowage_interface.py Travel["U"] (#393)
 //#define V_MIN_POS 0
 //#define V_MAX_POS 50
 //#define W_MIN_POS 0
@@ -2145,7 +2156,8 @@
 
 // Homing speeds (linear=mm/min, rotational=°/min)
 //                                X        Y        Z        I(A)      J(B)
-#define HOMING_FEEDRATE_MM_M { (50*60), (50*60), (15*60), (25*60), (25*60), (5*60) }
+// I (A) and U: 10 mm/s, under the towers' 20 mm/s cap; one approach, no bump (HOMING_BUMP_MM, #393)
+#define HOMING_FEEDRATE_MM_M { (50*60), (50*60), (15*60), (10*60), (25*60), (5*60), (10*60) }
 
 // Validate that endstops are triggered on homing moves
 #define VALIDATE_HOMING_ENDSTOPS

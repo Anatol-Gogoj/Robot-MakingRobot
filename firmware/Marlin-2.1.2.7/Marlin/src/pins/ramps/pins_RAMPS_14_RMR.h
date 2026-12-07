@@ -8,9 +8,10 @@
  *   Gantry Y:        Y axis   (PUL=A6, DIR=A7, ENA=A2)    endstop: pin 14 (Y_MIN)
  *   Gantry Y2:       Y2 clone (PUL=36, DIR=34, ENA=30)    (follows Y)
  *   Gantry Z:        Z axis   (PUL=46, DIR=48, ENA=A8)    endstop: pin 40 (Z_MIN)
- *   Filter Feed:     I axis   (PUL=2,  DIR=9,  ENA=12)    endstop: pin 15 (I_MIN)
- *   Syringe:         E0       (PUL=13, DIR=19, ENA=20)    no endstop
- *   Syringe Height:  J axis   (PUL=21, DIR=22, ENA=31)    endstop: pin 17 (J_MIN)
+ *   Cartridge tower: I axis   (PUL=2,  DIR=9,  ENA=12)    beam CB1: pin 15 (I_MAX), CB2: pin 47 (read only)
+ *   Syringe:         K axis   (PUL=13, DIR=19, ENA=20)    endstops: pin 63 (K_MIN), pin 64 (K_MAX)
+ *   Syringe Height:  J axis   (PUL=21, DIR=22, ENA=31)    endstop: pin 23 (J_MIN)
+ *   Library tower:   U axis   (PUL=37, DIR=41, ENA=49)    beam A: pin 57 (U_MAX), beam B: pin 58 (U_MIN)
  *   Gripper:         Servo 0 on GPIO 5
  *   Lid:             Servo 1 on GPIO 6 (TBD — placeholder)
  *   Solenoid:        Use M42 at runtime on your chosen pin
@@ -18,10 +19,11 @@
  * G-code quick-ref (AXIS4_NAME='A', AXIS5_NAME='B'):
  *   G1 X_ Y_ F_      gantry XY
  *   G1 Z_ F_          gantry Z
- *   G1 A_ F_          filter feed      (was: T0, G1 E_)
- *   G1 E_ F_          syringe          (was: T1, G1 E_)
- *   G1 B_ F_          syringe height   (was: T2, G1 E_)
- *   G28 X Y Z A B     home all axes with endstops
+ *   G1 A_ F_          cartridge tower  (after G28 A and M758 A<n>, #393)
+ *   G1 C_ F_          syringe          (after G28 C)
+ *   G1 B_ F_          syringe height
+ *   G1 U_ F_          library tower    (after G28 U and M758 U<n>, #393)
+ *   G28               home X Y Z B; G28 U, G28 A and G28 C home the towers and the syringe
  *
  * Install path:  Marlin/src/pins/ramps/pins_RAMPS_14_RMR.h
  */
@@ -54,8 +56,8 @@
 #define Y2_ENABLE_PIN  30   // Stock RAMPS E1 ENABLE slot
 
 // ==========================================================
-//  I-axis: Filter Feed (Motor 1)
-//  Formerly E0 — now a homeable linear axis
+//  I-axis: Cartridge tower (G-code 'A'), columns C and D (#393)
+//  Was the Filter Feed; same driver slot and pins
 // ==========================================================
 #define I_STEP_PIN      2    // PUL  (stock RAMPS: X_MAX — conflict resolved below)
 #define I_DIR_PIN       9    // DIR  (stock RAMPS: FAN — disabled via MOSFET_B above)
@@ -144,7 +146,8 @@
 #undef  Y_MAX_PIN
 #define Y_MAX_PIN      -1
 
-// I-axis (Filter Feed) endstop: pin 15 on RAMPS Y+ header — endstop at far end
+// I-axis (cartridge tower) MAX endstop: pin 15 on the RAMPS Y+ header, C's stack-top beam B1 (CB1),
+// an open-collector IR break-beam receiver, broken = LOW = triggered (ADR-0033, #393).
 #define I_MAX_PIN      15
 
 // J-axis (Syringe Height) endstop: moved from pin 17 (TX2) to free Serial2 for ODrive
@@ -168,6 +171,30 @@
 // always-on endstops, which would cover every axis, the EMI-prone Z switch too (#284).
 #undef  K_MAX_PIN
 #define K_MAX_PIN      64
+
+// ==========================================================
+//  U-axis: Library tower (G-code 'U'), columns A and B (#393)
+//  Eighth TB6600 on the drivers' rail (ADR-0022); pins granted by the
+//  control box lead (#276, tools/draw_wiring.py DriverPins U).
+// ==========================================================
+#undef  U_STEP_PIN
+#undef  U_DIR_PIN
+#undef  U_ENABLE_PIN
+#define U_STEP_PIN     37    // PUL  (AUX4_09; stock RAMPS uses it only for LCD beepers)
+#define U_DIR_PIN      41    // DIR  (AUX4_07; stock RAMPS uses it only for LCD encoders)
+#define U_ENABLE_PIN   49    // ENA  (AUX3_02; stock RAMPS uses it only for an LCD SD detect)
+
+// Library beams (ADR-0033): open-collector IR break-beam receivers, internal pullup plus 4.7 k to 5 V,
+// broken = LOW = triggered (U_MIN/U_MAX_ENDSTOP_INVERTING true). Beam A sees column A's stack top
+// rising (+U), beam B sees column B's stack top rising (-U).
+#undef  U_MIN_PIN
+#undef  U_MAX_PIN
+#define U_MAX_PIN      57    // A3 (AUX1_05): library beam A
+#define U_MIN_PIN      58    // A4 (AUX1_07): library beam B
+
+// C's second stack-top beam B2 (CB2): no endstop, read only by M757 with INPUT_PULLUP (#393, ADR-0033).
+// The host requires it to agree with CB1 (pin 15). Pin 47 is AUX4_04, plain GPIO (PL2).
+#define RMR_BEAM_C2_PIN 47
 
 // ==========================================================
 //  Servo pins
