@@ -74,7 +74,7 @@ Owner, 2026-12-07: tap the spine walls and drop the rivet nuts and their tool ($
 
 ## Belt
 
-Phidgets lists TRM4218_0's working tension as 27 N, under the design's 30 N preload per run (LA BeltT0) and far under the S2 run tension of 151 N. Phidgets' figure may follow a conservative life rule; this study did not read the belt's break strength or tooth rating, and the generator's belt clamp check says the tooth rating was not read either. Before ordering, read the rating of one 6 mm GT2 belt with a stated break strength (glass or steel cord), or accept the Phidgets belt and check it at the first stall. Owner's decision (2026-12-07): the Phidgets belt, inspected after the first stall.
+Phidgets lists TRM4218_0's working tension as 27 N, under the design's 30 N preload per run (LA BeltT0) and far under the S2 run tension of 151 N. Phidgets' figure may follow a conservative life rule; this study did not read the belt's break strength or tooth rating, and the generator's belt clamp check says the tooth rating was not read either. Before ordering, read the rating of one 6 mm GT2 belt with a stated break strength (glass or steel cord), or accept the Phidgets belt and check it at the first stall. Owner's decision (2026-12-07): the Phidgets belt, inspected after the first stall. The owner then moved the belt to McMaster 3682N1 (GT2, 6 mm, fiberglass-reinforced neoprene, same day); its working tension was not read, and the inspect-after-the-first-stall rule stays.
 
 ## Summary
 
