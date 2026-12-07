@@ -95,6 +95,20 @@
 #   Routes (interface revision C): the U motor band at y 100..112, the library beam cables east under the drive, the I
 #   motor floor run widened toward -x, screw-down tie bases and a tie post in the ULM riser (CableTies), and a check
 #   that every tie point sits on a part.
+#
+# Stock thicknesses (#410, 2026-12-07, storage lead's OK): the flat parts whose process was TBD (#326) are cut by
+# SendCutSend at a thickness it stocks (materials pages read 2026-12-07: mild steel .030 .048 .059 .074 .104 .119 .135
+# .187 .250 .313 .375 .500 in; 6061-T6 .040 .063 .080 .100 .125 .187 .250 .313 .375 .500 .625 .750 in; laser +-.005 in)
+# or are machined. CHANGED: the rail stops 5.0 -> 4.75 (.187), the bias bar 9.775 -> 9.525 (.375), pad ring A 3.18 ->
+# 3.43 (.135; ring B stays 3.18, 6061 .125), tab A 16.75 -> 17.0 deep (it starts at the bias bar's face), and the
+# StorageTie 2.0 -> 1.88 (.074, centred in the C-D gap) with a 5.5 clearance hole for its PE screw (was tapped M5). The
+# four 608 bearing carriers stay 7.0 and are machined: they locate the drive shafts' 608s, and a laser-cut seat
+# (+-0.127 with kerf taper) is not where that tolerance belongs; at 7.95 the cartridge's hub-side carrier also comes
+# 0.05 off the wheel hub (grown inward) or into the library worm motor (grown outward). NOT CHANGED: the cartridge
+# idler block (15-42) and head (15-43) keep 5.25 and 5.75 with process TBD. They cannot be made as drawn: their M4
+# joints go through the plates' edges (0.97 and 1.22 walls around a 3.3 tap drill), the head overlaps the spine's bore
+# by 2.7 in x where its 2 x M4 go into an end plug, and the idlers ordered (McMaster 3693N11, 10 wide) do not fit
+# between the axle nut and the plate (9.25 at the head). Blocked on #430; do not order them.
 
 import csv
 import math
@@ -148,40 +162,40 @@ PartFiles = {
     "LibSpineFoot": "15-11_Lib_spine_foot_v02_6061_1pcs_TBD",
     "LibSpineFin": "15-12_Lib_spine_fin_v03_6061_4.76mm_1pcs_laser",
     "LibBasePlate": "15-13_Lib_base_plate_v03_6061_6.35mm_1pcs_laser",
-    "LibHeadPlate": "15-14_Lib_head_plate_v04_6061_4.76mm_1pcs_TBD",     # CHANGED (#417): v04, the web joins the arm
-    "LibIdlerCheek": "15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_TBD",
+    "LibHeadPlate": "15-14_Lib_head_plate_v04_6061_4.76mm_1pcs_laser",     # CHANGED (#417): v04, the web joins the arm
+    "LibIdlerCheek": "15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_laser",
     "ShaftBlockLib": "15-16_Lib_shaft_block_v03_6061_10mm_1pcs_TBD",
-    "RailStopLib": "15-17_Lib_rail_stop_v02_steel_2pcs_TBD",
+    "RailStopLib": "15-17_Lib_rail_stop_v03_mild_steel_4.75mm_2pcs_laser",
     "LibCarriagePlateA": "15-18_Lib_carriage_plate_A_v03_mild_steel_6.35mm_1pcs_laser",
     "LibCarriagePlateB": "15-19_Lib_carriage_plate_B_v03_6061_6.35mm_1pcs_laser",
-    "LibBiasBar": "15-20_Lib_bias_bar_A_v03_steel_1pcs_TBD",
-    "LibTabA": "15-21_Lib_tab_A_v03_steel_6.35mm_1pcs_TBD",
-    "LibTabB": "15-22_Lib_tab_B_v03_6061_6.35mm_1pcs_TBD",
-    "LibPadArmA": "15-23_Lib_pad_arm_A_v02_mild_steel_6.35mm_1pcs_TBD",
-    "LibPadArmB": "15-24_Lib_pad_arm_B_v02_6061_6.35mm_1pcs_TBD",
-    "LibPadDiscA": "15-25_Lib_pad_disc_A_v02_mild_steel_9.53mm_1pcs_TBD",
-    "LibPadDiscB": "15-26_Lib_pad_disc_B_v02_6061_6.35mm_1pcs_TBD",
-    "LibPadRingA": "15-27_Lib_pad_ring_A_v02_mild_steel_3.18mm_1pcs_TBD",
-    "LibPadRingB": "15-28_Lib_pad_ring_B_v02_6061_3.18mm_1pcs_TBD",
+    "LibBiasBar": "15-20_Lib_bias_bar_A_v04_mild_steel_9.53mm_1pcs_laser",
+    "LibTabA": "15-21_Lib_tab_A_v04_steel_6.35mm_1pcs_laser",     # CHANGED (#410): v04, 17.0 deep (bias bar face)
+    "LibTabB": "15-22_Lib_tab_B_v03_6061_6.35mm_1pcs_laser",
+    "LibPadArmA": "15-23_Lib_pad_arm_A_v02_mild_steel_6.35mm_1pcs_laser",
+    "LibPadArmB": "15-24_Lib_pad_arm_B_v02_6061_6.35mm_1pcs_laser",
+    "LibPadDiscA": "15-25_Lib_pad_disc_A_v02_mild_steel_9.53mm_1pcs_laser",
+    "LibPadDiscB": "15-26_Lib_pad_disc_B_v02_6061_6.35mm_1pcs_laser",
+    "LibPadRingA": "15-27_Lib_pad_ring_A_v03_mild_steel_3.43mm_1pcs_laser",
+    "LibPadRingB": "15-28_Lib_pad_ring_B_v02_6061_3.18mm_1pcs_laser",
     "WormHousingLower": "15-29_Worm_housing_lower_lib_v04_1pcs_N0.4_PETG",
     "WormHousingUpper": "15-30_Worm_housing_upper_lib_v04_1pcs_N0.4_PETG",
-    "BearingCarrier": "15-31_Bearing_carrier_lib_v02_6061_7mm_2pcs_TBD",
+    "BearingCarrier": "15-31_Bearing_carrier_lib_v02_6061_7mm_2pcs_machined",
     "FlangeHubSide": "15-32_Drive_flange_hub_side_v04_2pcs_N0.4_PETG",
     "FlangePlainSide": "15-33_Drive_flange_plain_side_v04_2pcs_N0.4_PETG",
     "WormHousingLowerCart": "15-34_Worm_housing_lower_cart_v03_1pcs_N0.4_PETG",
     "WormHousingUpperCart": "15-35_Worm_housing_upper_cart_v03_1pcs_N0.4_PETG",
-    "BearingCarrierCart": "15-36_Bearing_carrier_cart_v02_6061_7mm_2pcs_TBD",
+    "BearingCarrierCart": "15-36_Bearing_carrier_cart_v02_6061_7mm_2pcs_machined",
     "CartSpine": "15-37_Cart_spine_v03_steel_tube_0.75in_0.120in_wall_1pcs_stock",
     "CartSaddle": "15-38_Cart_saddle_v02_steel_1pcs_TBD",
     "BasePost1": "15-39_Cart_base_post_1_v02_1018_bar_0.5x0.75in_1pcs_stock",
     "BasePost2": "15-40_Cart_base_post_2_v02_1018_bar_0.5x0.75in_1pcs_stock",
-    "BaseBar": "15-41_Cart_base_bar_v03_1018_6.35mm_1pcs_TBD",
+    "BaseBar": "15-41_Cart_base_bar_v03_1018_6.35mm_1pcs_laser",
     "IdlerBlockCD": "15-42_Cart_idler_block_v01_6061_1pcs_TBD",
     "IdlerHeadCD": "15-43_Cart_idler_head_v03_6061_1pcs_TBD",
     "CarriageArmC": "15-44_Cart_carriage_C_v03_6061_1pcs_machined",
     "CarriageArmD": "15-45_Cart_carriage_D_v03_6061_1pcs_machined",
-    "PadCart": "15-46_Cart_pad_v03_6061_4.76mm_2pcs_TBD",
-    "StorageTie": "15-47_Storage_tie_v02_steel_flat_bar_2x37mm_1pcs_stock",
+    "PadCart": "15-46_Cart_pad_v03_6061_4.76mm_2pcs_laser",
+    "StorageTie": "15-47_Storage_tie_v03_mild_steel_1.88mm_1pcs_laser",
     "StowPointPost": "15-48_Stow_point_post_v02_1018_bar_12mm_welded_1pcs_TBD",
     "RiserTiePost": "15-49_Riser_tie_post_v01_1018_bar_12mm_welded_1pcs_TBD",
     # ADDED (#387): the storage beams' printed holders and mounts (SI.BeamPlaces, SI.BeamMounts)
@@ -220,8 +234,8 @@ P = dict(
     DLandGap=15.5,
     # ---- drive shaft and pulleys
     ShaftZ=40.0,            # belt study: common shaft axis
-    ShaftD=8.0,             # Phidgets TRM4000_0 8 mm ground shaft, 0.5 m (belt study parts table); each common shaft
-                            # (library 404, cartridge 367) and the idler axles are cut from it
+    ShaftD=8.0,             # 8 mm shaft (study: Phidgets TRM4000_0; #410: McMaster 6112K44); both common shafts are
+                            # cut from it (the BoM's Shaft8 line gives the cuts)
     # CHANGED (v4, #300): GT2 30T drive pulleys, 8 mm bore (part not chosen): toothed width 11 as v3's TRM4105_0, tip
     # diameter = pitch diameter 19.099 less GT2's 0.508 (ASSUMED), hub 16 x 5 (ASSUMED). v3: Phidgets TRM4105_0 60T
     PulleyTeeth=SI.DriveTeeth,
@@ -419,6 +433,7 @@ LA = dict(
     # on its rail); the lowest block bottom is 55.83
     # CHANGED (v4): the rails run from a 6 mm stop on the base plate (z 12.35) to the head plate (v3 54.8..320.5)
     RailW=12.0, RailH=8.0, RailX=82.0, RailZ=(12.35, SI.Faces["LibCeiling"] - 0.15 - 4.76), RailStopH=6.0,
+    RailStopT=4.75,         # CHANGED (#410): mild steel .187 (SendCutSend), was 5
     # ADDED (v3, review): a solid 6061 foot under the tube, z 6.35..26.35, reaching to y 205; the tube stands on a
     # spigot on its top (not drawn, 2 x M5 cross bolts). The library beam cables come down the tube's bore into a
     # drilled channel (FootChanV, from the foot's top) and out of a second one through its +y face (FootChanH), so no
@@ -449,14 +464,20 @@ LA = dict(
     # bias bar on its +y face (x 96.5..147.5, y to 178.25: 1.15 off the idler's -y cheek, 2.25 off the drive hub) run from
     # 13.5 under the pad (1.59 under the head plate at the highest pad) to 116 under it (2.1 over the table at the
     # lowest), notched over the drive shaft (x 108.5..119.5 up to 72.5 under the pad: 1.6 over the shaft at the lowest)
-    BiasX=(96.5, 147.5), BiasY1=178.25, BiasTopDrop=13.5, BiasBotDrop=116.0, NotchX=(108.5, 119.5), NotchTopDrop=72.5,
+    # CHANGED (#410): the bias bar is mild steel .375 = 9.525 thick (SendCutSend), so it ends at y 178.0, not
+    # 178.25: 1.40 off the idler's -y cheek and 2.50 off the drive hub; carriage A's steel is 2 g lighter, offset by
+    # pad ring A. Tab A starts at the bar's face and keeps its belt face, so it grows 16.75 -> 17.0 in y (v04)
+    BiasX=(96.5, 147.5),
+    BiasY1=168.475 + 9.525, BiasTopDrop=13.5, BiasBotDrop=116.0, NotchX=(108.5, 119.5), NotchTopDrop=72.5,
     TabT=6.35, TabH=24.0,   # belt clamp tab, on the run's inner face (clamp plate and screws not modelled)
     # CHANGED (v4): x 70.5..76.85 -> 69.0..75.35, 1.65 off the library worm housing (x 77), which the arm passes at the
     # low pads (arm bottom 75.4)
     ArmX=(69.0, 75.35),
     ArmD=30.0, ArmReach=40.0,
     # CHANGED (v4): A's pad disc is 9.53 steel (bias), B's 6.35 6061 (v3: both 6.35)
-    PadDiscT={"A": 9.53, "B": 6.35}, PadRingT=3.18, PadHoleR=30.0,
+    # CHANGED (#410): ring A is mild steel .135 = 3.43 (SendCutSend has no .125 mild steel), ring B 6061 .125 = 3.18;
+    # the ring tops stay the pad tops, so the stacks and the beams' trip heights do not move
+    PadDiscT={"A": 9.53, "B": 6.35}, PadRingT={"A": 3.43, "B": 3.18}, PadHoleR=30.0,
     # HeadNarrowY starts at 170.0 (was 169.5): carriage plate A (y <= 168.475) passed it by 1.03 mm
     # CHANGED (v4): HeadT 6.35 -> 4.76
     HeadT=4.76, HeadNarrowY=(170.0, 210.0), HeadWideX=97.0,
@@ -497,10 +518,13 @@ LA = dict(
 # not carry force round its bend). The arm keeps r >= 73.5 from A's axis wherever it is not between A's ears, so it
 # stays outside A's stack. A tapped M5 hole near its -x end takes its own PE lead (ADR-0009), screw and ring lug
 # ASSUMED 6 mm proud each side.
+# CHANGED (#410): mild steel .074 = 1.88 (SendCutSend), laser cut, centred in the gap (1.06 to each tube at x 196); the
+# PE hole is a 5.5 clearance hole for an M5 screw and nut (1.88 of thread would be 2.3 turns). TubeFaceY: the C and D
+# tubes' nearest faces at x 196, in y (1.0 off v3's 2.0 tie at y 152.69..154.69)
 # CHANGED (#417): a bridge joins the arm to the plate's wide part (HeadWeb, the storage lead's pick). v4's narrow and
 # wide parts no longer reached the arm, so from v4 to #417 the arm was a separate solid and the prop force had no path
 # into the spine top.
-ST = dict(X=(138.0, 234.45), Y=(152.69, 154.69), T=2.0, Z=(300.0, 337.0),
+ST = dict(X=(138.0, 234.45), Y=(152.75, 154.63), T=1.88, TubeFaceY=(151.69, 155.69), Z=(300.0, 337.0),
           Arm=[(110.0, 164.15), (129.0, 164.15), (138.0, 158.0), (138.0, 150.0), (126.0, 150.0)],
           PeX=143.0, PeZ=318.5, PeR=4.0, PeH=6.0,
           # ADDED (#417): the bridge from the arm to the plate's wide part (HeadWeb) laps this far into each
@@ -545,7 +569,7 @@ PC = dict(
     DriveHubX=(248.5, 253.5),       # its hub (24 x 5) toward +x, ending at SlideX
     DrivePlainFlangeX=(236.0, 237.5),
     DriveHubFlangeX=(248.5, 250.0),
-    ShaftX=(195.75, 253.5),  # 8 mm shaft from inside the housing's far 608 to the hub end, cut from TRM4000_0
+    ShaftX=(195.75, 253.5),  # 8 mm shaft from inside the housing's far 608 to the hub end, cut from ShaftStockL
     # worm stage: v1's parts (WormStage), turned +90 deg about z, so the wheel axis runs along x and the motor sits
     # toward +y; its housing is 1.5 mm narrower along the wheel axis than v1's (P["Hv"] -18..24).
     # CHANGED (v3): WheelX 218.75 -> 218.0, so the housing's +x face (235.5) stays 0.5 mm off the drive pulley's plain
@@ -577,7 +601,7 @@ PC = dict(
     IdX=(238.75, 247.25),   # idler stack, centred on the belt
     AxleNutX=(236.0, 238.5), AxleNutR=4.0,  # thin M5 nut on the free end of each axle
     # idler head: 6061 block on the spine's top end beside the idlers. CHANGED (v3): inside SlideX, no tie lug (the
-    # StorageTie lands on the spine's -x face), top 341 (axle 336.5 + bore 2.5 + 2), and a tapped M5 PE hole in its top
+    # StorageTie lands on the spine's -x face), top 341 (axle 336.5 + bore 2.5 + 2); its PE lead is on the spine (PeZ)
     HeadX=(247.75, 253.5), HeadY=(135.0, 172.5), HeadZ1=341.0,
     # spine. CHANGED (v3): a 3/4 in square low-carbon steel tube, 0.120 in wall (stock size ASSUMED, not read),
     # 19.05 x 19.05, ID 12.95: hollow, so D's beam cable runs inside it. x 234.45..253.5 (its -x face carries
@@ -1024,21 +1048,22 @@ def LibFixed(g):
     # ADDED (v3, #282 review): a steel stop under each rail's end, from the block's -x edge to the tube's +x edge, 5 deep
     # (past the block's under-clearance H1); a block that runs past its travel lands on it while wholly on its rail. The
     # head plate is the top stop. CHANGED (v4): 6 tall on the base plate, screwed (2 x M3, ASSUMED) into the foot's face
+    # CHANGED (#410): 4.75 deep (mild steel .187, SendCutSend), was 5
     for key in ("A", "B"):
         c = LibCarriageY(key)
-        sa, sb_ = YR(c["face"], c["face"] + c["sign"] * 5.0)
+        sa, sb_ = YR(c["face"], c["face"] + c["sign"] * LA["RailStopT"])
         items.append(Item("RailStop" + key, grp, Box(LA["RailX"] - LA["BlockW"] / 2, x1, sa, sb_,
                                                      LA["RailZ"][0] - LA["RailStopH"], LA["RailZ"][0]), "steel", Dark,
                           None, "RailStopLib"))
     # base plate: under the fin foot, the spine and the pillow block. CHANGED (v4): east of x 95.0 it starts at y 180.5,
-    # off carriage A's bias bar (y <= 178.25), which now hangs to 2 mm over the table
+    # off carriage A's bias bar (y <= 178.0 since #410), which now hangs to 2 mm over the table
     bx0 = x0 - ft
     base = Box(bx0, LA["BaseStepX"], LA["FinFootY"][0], LA["FinFootY"][1], 0, LA["BaseT"]).fuse(
         Box(LA["BaseStepX"], xs + P["ShaftBlockW"] / 2, LA["BaseStepY0"], LA["FinFootY"][1], 0, LA["BaseT"]))
     items.append(Item("LibBasePlate", grp, base.removeSplitter(), "cut", TolYellow, None, "LibBasePlate"))
     # CHANGED (v4): the top turn is a GT2 20T pulley on a 5 mm shaft in two SKF 625-2Z, one in each 6061 cheek under the
-    # head plate (see LA IdPul); the pulley's hub faces +y. Cheek "hub" is the -y cheek (0.75 off the -y flange, 1.15 off
-    # carriage A's bias bar), cheek "plain" the +y one (0.75 off the hub's end)
+    # head plate (see LA IdPul); the pulley's hub faces +y. Cheek "hub" is the -y cheek (0.75 off the -y flange, 1.40
+    # off carriage A's bias bar since #410), cheek "plain" the +y one (0.75 off the hub's end)
     zi = IdlerZ("AB")
     cz0, cz1 = CheekZ("AB")
     ip = LA["IdPul"]
@@ -1081,7 +1106,7 @@ def LibFixed(g):
     items.append(Item("LibHeadPlate", grp, head, "cut", TolYellow, None, "LibHeadPlate"))
     # ADDED (v3): the StorageTie (group StorageTie, owned by the LibraryTower keep-in) and its PE screw
     tie = Box(ST["X"][0], ST["X"][1], ST["Y"][0], ST["Y"][1], ST["Z"][0], ST["Z"][1])
-    tie = tie.cut(CylY(2.1, ST["Y"][0] - 1, ST["Y"][1] + 1, ST["PeX"], ST["PeZ"]))
+    tie = tie.cut(CylY(2.75, ST["Y"][0] - 1, ST["Y"][1] + 1, ST["PeX"], ST["PeZ"]))
     items.append(Item("StorageTie", "StorageTie", tie, "steel", Dark, None, "StorageTie"))
     items.append(Item("PeLugTie", "StorageTie", CylY(ST["PeR"], ST["Y"][0] - ST["PeH"], ST["Y"][1] + ST["PeH"],
                                                      ST["PeX"], ST["PeZ"]).cut(
@@ -1150,14 +1175,15 @@ def LibCarriage(g, key, pad):
         tab = Box(tx0, tx1, yBelt0 - 1.0, c["plateIn"], tz0, tz1)
     items.append(Item("CarriageTab" + key, grp, tab, "steel" if key == "A" else "cut", TolBlue, key, "LibTab" + key))
     # arm (y-z plane) from the plate's outer face to past the pad centre, under the pad disc
-    padT = LA["PadDiscT"][key] + LA["PadRingT"]
+    padT = LA["PadDiscT"][key] + LA["PadRingT"][key]
     ay = (cy - LA["ArmReach"], c["plateOut"]) if key == "A" else (c["plateOut"], cy + LA["ArmReach"])
     arm = Box(LA["ArmX"][0], LA["ArmX"][1], ay[0], ay[1], pad - padT - LA["ArmD"], pad - padT)
     padRole = "steel" if key == "A" else "cut"          # CHANGED (v3): A's pad parts are mild steel (bias)
     items.append(Item("PadArm" + key, grp, arm, padRole, TolGreen, key, "LibPadArm" + key))
-    disc = Cyl(P["LibPadR1"], pad - padT, pad - LA["PadRingT"], cx, cy).cut(
+    disc = Cyl(P["LibPadR1"], pad - padT, pad - LA["PadRingT"][key], cx, cy).cut(
         Cyl(LA["PadHoleR"], pad - padT - 1, pad + 1, cx, cy))
-    ring = Cyl(P["LibPadR1"], pad - LA["PadRingT"], pad, cx, cy).cut(Cyl(P["LibPadR0"], pad - padT, pad + 1, cx, cy))
+    ring = Cyl(P["LibPadR1"], pad - LA["PadRingT"][key], pad, cx, cy).cut(
+        Cyl(P["LibPadR0"], pad - padT, pad + 1, cx, cy))
     items.append(Item("PadDisc" + key, grp, disc, padRole, TolGreen, key, "LibPadDisc" + key))
     items.append(Item("PadRing" + key, grp, ring, padRole, TolGreen, key, "LibPadRing" + key))
     return items
@@ -3239,9 +3265,10 @@ def Joints(g, fixed):
     dTie = max(STR["CartTopY"], STR["LibTopY"]) + STR["TieMidY"]
     ok = dTie < 1.0
     bad += 0 if ok else 1
-    out.append("  StorageTie to the tubes at x 196: 1.0 mm static; under S3 it moves at most %.3f (spine top %.3f, its own"
-               " bending %.3f)  %s" % (dTie, max(STR["CartTopY"], STR["LibTopY"]), STR["TieMidY"],
-                                      "ok" if ok else "FAILED"))
+    out.append("  StorageTie to the tubes at x 196: %.2f mm static; under S3 it moves at most %.3f (spine top %.3f, "
+               "its own bending %.3f)  %s" % (
+                   min(ST["Y"][0] - ST["TubeFaceY"][0], ST["TubeFaceY"][1] - ST["Y"][1]), dTie,
+                   max(STR["CartTopY"], STR["LibTopY"]), STR["TieMidY"], "ok" if ok else "FAILED"))
     # ADDED (v3, storage lead): the cartridge housing's +x wall where it is trimmed for the blocks, measured on the
     # built halves: a ray along x at the trim's mid height and on the loop centre from the cavity side; the wall is
     # the housing's solid length along it, against the printed-wall rule (at least 4 mm)
@@ -3657,7 +3684,7 @@ def CartStructure(g):
     out.append("  spine steel tube %.2f x %.2f x %.3f (I %.0f mm^4, J %.0f, Bredt), %.1f long over the base top, on a"
                " solid saddle to z %.0f; base plate %.2f x %.2f spanning %.2f between posts %.1f x %.2f" % (
                    bx, by, sw, spIx, spJ, ls, PC["SaddleZ1"], bw, t, lb, pX, pY))
-    out.append("  StorageTie steel %.1f x %.1f, %.1f long, props the top in x at z %.1f: %.0f N/mm (tie %.0f, library "
+    out.append("  StorageTie steel %.2f x %.1f, %.1f long, props the top in x at z %.1f: %.0f N/mm (tie %.0f, library "
                "spine in x %.0f, head plate arm and bridge %.0f); nothing props it in y" % (
                    tieT, tieH, tieL, lp + q["BaseTop"], kPropX, kTie, kLibX, kHead))
     out.append("  guide: %d MGN7H %.1f apart on MGN7, radial stiffness %.0f N/um each (HIWIN, Z0); pitch and yaw %.2e"
@@ -3884,7 +3911,7 @@ def CartStructure(g):
     Row("idler head overhang", "S3", "20 N down at its -y corner, %.1f out" % ovL, fh * ovL ** 3 / (3 * Ea * hI),
         s3Max, fh * ovL / (hI / ((PC["HeadZ1"] - PC["SpineTop"]) / 2)), aAl)
     STR["TieMidY"] = fh * tieL ** 3 / (48 * Es * tieH * tieT ** 3 / 12)
-    Row("StorageTie mid-span", "S3", "20 N in y (across its %.1f)" % tieT,
+    Row("StorageTie mid-span", "S3", "20 N in y (across its %.2f)" % tieT,
         fh * tieL ** 3 / (48 * Es * tieH * tieT ** 3 / 12), s3Max, fh * tieL / 4 / (tieH * tieT ** 2 / 6), aSt,
         "simply supported, %.1f span" % tieL)
     Row("StorageTie mid-span", "S3", "20 N in z", fh * tieL ** 3 / (48 * Es * tieT * tieH ** 3 / 12), s3Max,
@@ -3932,7 +3959,9 @@ BomCols = ("Line", "Group", "Part", "Library", "Cartridge", "Cables", "Qty", "Un
 BeltClampAllow = 60.0     # mm of belt per clamp: two ends of about 30 mm each held in it and trimmed (ASSUMED, #376)
 CableSlack = 1.15         # strip-side cable length over its CablePaths polyline, for bends and service loops (ASSUMED)
 BeamBoxSide = 500.0       # ADDED (#387): a beam cable's length inside the box, UL's grommet to P-UL (ASSUMED)
-ShaftStockL = 500.0       # Phidgets TRM4000_0: 8 mm ground shaft, 0.5 m (P ShaftD)
+# CHANGED (#410, owner 2026-12-07: "move Phidgets to McMaster"): McMaster 6112K44, 8 mm hardened linear shaft (HRC 59),
+# 200 mm, cut with an abrasive cut-off (was Phidgets TRM4000_0, 0.5 m)
+ShaftStockL = 200.0
 
 # bought solids: (name pattern, BomBought key); the first match wins
 BomBoughtMatch = [
@@ -3971,8 +4000,8 @@ BomBought = {
     "B625": ("Drive", "Ball bearing 625-2Z, 5 x 16 x 5", "pcs", False, "steel", "bought", "SKF", "625-2Z", "CHOSEN",
              "-", "library top idler shaft, one per 6061 cheek; C0 0.38 kN (SKF table read through RS Components, "
              "2026-11-28, LA Brg625)"),
-    "Shaft8": ("Drive", "Common shaft, 8 mm ground", "cut piece", "cut", "steel", "bought, cut to length", "Phidgets",
-               "TRM4000_0", "CHOSEN", "-", None),
+    "Shaft8": ("Drive", "Common shaft, 8 mm hardened linear shaft", "cut piece", "cut", "steel",
+               "bought, cut to length", "McMaster-Carr", "6112K44", "CHOSEN", "-", None),
     "Pulley30T": ("Drive", "GT2 30T drive pulley, 8 mm bore, set screws", "pcs", False, "-", "bought", "-", "-",
                   "ASSUMED", "#282",
                   "part not chosen (P PulleyTeeth): toothed width 11 as v3's Phidgets TRM4105_0, hub 16 x 5 ASSUMED"),
@@ -4020,11 +4049,19 @@ BomBought = {
 BomBoughtOrder = list(BomBought)
 BomMadeVendor = {"LibSpineFin": "SendCutSend", "LibBasePlate": "SendCutSend", "LibCarriagePlateA": "SendCutSend",
                  "LibCarriagePlateB": "SendCutSend"}    # LA FinT, BaseT and PlateT name SendCutSend
+# ADDED (#410): every part whose file name says laser is cut by SendCutSend at one of its stock thicknesses
+BomMadeVendor.update({k: "SendCutSend" for k, v in PartFiles.items() if v.endswith("_laser")})
 # made parts whose status is not CHOSEN: (status, decide in, note)
 BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon steel tube, 0.120 in wall: stock size "
                                                   "ASSUMED, not read (PC SpineWall)"),
-                 "StorageTie": ("CHOSEN", "-", "the process token says stock; 37 mm is not a common flat bar width, so "
-                                               "check the stock before ordering (or cut it from 2 mm sheet)")}
+                 # CHANGED (#410): the StorageTie is laser cut from .074 mild steel (no 37 mm flat bar question); the
+                 # four 608 carriers are machined (storage lead, 2026-12-07)
+                 "BearingCarrier": ("CHOSEN", "-", "machined: the carriers locate the drive shafts' 608s and so set "
+                                                   "the worm-to-wheel mesh, which a laser-cut seat (+-0.127, kerf "
+                                                   "taper) does not hold; one setup with 15-36"),
+                 "BearingCarrierCart": ("CHOSEN", "-", "machined: the carriers locate the drive shaft's 608s and so "
+                                                       "set the worm-to-wheel mesh; at 7.95 (.313 sheet) the hub-side "
+                                                       "carrier would meet the wheel hub or the library worm motor")}
 
 
 def BomMm(v):
