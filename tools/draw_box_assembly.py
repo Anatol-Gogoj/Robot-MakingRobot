@@ -1,12 +1,13 @@
 """Draw the control box assembly drawing (issue #408): the 2020 frame, the plates, the DIN rails and the
-panels, step by step, and the box's fit between the gantry's lower members.
+panels, step by step, and the box's fit in the gantry (issue #350, ADR-0036).
 
 Every number comes from tools/draw_wiring.py (imported, never changed) and tools/build_box_model.py
 (imported without FreeCAD: its frame, bracket and gantry member functions are pure geometry once its
 one Part call, BracketSolid, is swapped for one that returns the bracket's corner and axes). Nothing
-here retypes a dimension. The few screw lengths that draw_wiring.py holds only as sheet text (the lid
-screws, the foot screws) are read back from sheet 4's own text (SheetFourScrews), so they cannot drift
-from it.
+here retypes a dimension: the feet (FootH, FootScrew), the lid screw (LidScrew), the trimmed lower front
+and back panels (LowerTrim, LowEndScrewZ), the right mount (RightMidTopH, MountBrackets(), MountSpacer(),
+MountSpacerBoxes(), MountPanelScrew()), the lift (LiftL) and the measured gap between the lower members
+(LowerGapResidual) are draw_wiring.py's named constants and functions.
 
 Writes six US Letter landscape pages to docs/wiring (box_assembly_1_letter.svg to
 box_assembly_6_letter.svg) and, with --pdf, prints them through headless Edge into
@@ -72,7 +73,7 @@ NewFill = "#77AADD"                # Tol light, light blue
 OldFill = "#DDDDDD"                # Tol light, light grey
 KindFill = {"rail": "#DDDDDD", "bracket": "#EE8866", "plate": "#BBBBBB", "acrylic": "#99DDFF",
             "aluminum": "#BBBBBB", "stud": "#555555", "din": "#44BB99", "shim": "#EEDD88",
-            "member": "#BBBBBB"}
+            "member": "#BBBBBB", "foot": "#555555"}
 ShadeRight, ShadeFront = 0.14, 0.30   # black overlay on a box's right and front faces; the top is plain
 AcrylicOpacity = 0.35
 TextS, SmallS, TitleS, BalloonR = 2.4, 2.15, 2.9, 2.7
@@ -91,13 +92,14 @@ def ItemTable():
     studs, DIN rails and the shims."""
     keys = ([("cut", nm) for nm in CutNames] + [("plate", "base"), ("plate", "upper")]
             + [("panel", nm) for nm in PanelNames]
-            + [("bracket", None), ("stud", None), ("din", None), ("shim", None)])
+            + [("bracket", None), ("stud", None), ("din", None), ("shim", None), ("foot", None)])
     out = []
     for i, k in enumerate(keys):
         kind, nm = k
         label = {"cut": nm, "plate": "%s plate" % (nm or "").capitalize(), "panel": nm,
                  "bracket": "Corner bracket, cast", "stud": "Locating stud, M5 x %s rod" % W.Mm(W.StudL),
-                 "din": "DIN rail, as cut", "shim": "Spacer, back mount bracket"}[kind]
+                 "din": "DIN rail, as cut", "shim": "Spacer, right mount bracket",
+                 "foot": "Rubber foot"}[kind]
         out.append((i + 1, k, label))
     return out
 
@@ -208,6 +210,11 @@ def Parts():
     for label, (p, a, b, w) in B.MountBracketSolids():
         for box in BracketBoxes(p, a, b, w):
             Add("mount", ItemOf[("bracket", None)], "bracket", box, label)
+    for wall, u, box in W.MountSpacerBoxes():
+        Add("mount", ItemOf[("shim", None)], "shim", box, "mount spacer, %s, u %s" % (wall, W.Mm(u)))
+    r = W.FootD / 2
+    for x, y in W.FootCentres:
+        Add("feet", ItemOf[("foot", None)], "foot", (x - r, y - r, -W.FootH, x + r, y + r, 0.0), "rubber foot")
     for kind, z0, t in (("base", 0.0, W.BasePlateT), ("upper", W.UpPlate0, W.UpPlateT)):
         outline = W.PlateGeom(kind)[0]
         xs, ys = [p[0] for p in outline], [p[1] for p in outline]
@@ -219,7 +226,7 @@ def Parts():
         Add("din_" + deck, ItemOf[("din", None)], "din", DinBox(deck, r), "%s %s %s" % (rid, nm, W.Mm(L)))
     for name in PanelNames:
         wall, z0 = W.PanelWall[name]
-        grp = "panel_top" if wall == "top" else "panels_low" if z0 == 0.0 else "panels_up"
+        grp = "panel_top" if wall == "top" else "panels_low" if W.IsLower(name) else "panels_up"
         Add(grp, ItemOf[("panel", name)], W.PanelSpec(name)[4], PanelBox(name), name)
     return out
 
@@ -454,7 +461,7 @@ def NewSheet(page, title):
     sh.Text(Margin, Margin + 6.2, "RMR control box assembly: " + title, size=4.4, weight="bold")
     sh.Wire([(Margin / 2, PaperH - 13.5), (PaperW - Margin / 2, PaperH - 13.5)], "zl")
     sh.Text(Margin, PaperH - 8.4, "Sheet %d, box assembly. US Letter, landscape, print at 100 %%. Millimetres, "
-            "inches in brackets where the shop works in inches. Drawn %s, issue #408, from "
+            "inches in brackets where the shop works in inches. Drawn %s, issues #408 and #350, from "
             "tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py)."
             % (SheetNo, Drawn), size=2.0)
     sh.Text(PaperW - Margin, PaperH - 8.2, "Page %d of %d" % (page, Pages), size=3.2, anchor="end", weight="bold")
@@ -506,6 +513,12 @@ def Mm3(v):
     return t[:-1] if t.endswith(".") else t
 
 
+def FootText():
+    """'12.95 (0.51 in)': the feet's height to 0.01 mm and 0.01 in. MmIn() rounds to 1/32 in, which turns
+    0.51 in into 1/2."""
+    return "%s (%s in)" % (Mm3(round(W.FootH, 2)), Mm3(round(W.FootH / 25.4, 2)))
+
+
 def MmIn(v):
     """'457 (18)': millimetres, then inches to the nearest 1/32 (sheet 6's Inch32)."""
     return "%s (%s)" % (W.Mm(v), W.Inch32(v))
@@ -514,15 +527,9 @@ def MmIn(v):
 # ---------------------------------------------------------------- checks and sheet 4's screw text
 
 def SheetFourScrews():
-    """{'lid': 'M5 x 35'}, read from sheet 4's own text ("Lid M5 x 35 needs ..."): draw_wiring.py holds the
-    lid screw length only as text, so it is read, not retyped. The control
-    box lead accepts this until #350's builder makes the lid screw length a constant (2026-12-07); then read
-    that constant instead. The foot screw goes with the feet (#350) and is not printed here."""
-    svg = W.BuildFrame().Svg()
-    m = re.search(r"Lid (M5 x \d+) needs", svg)
-    if not m:
-        raise ValueError("sheet 4 no longer says the lid screw length; update SheetFourScrews()")
-    return {"lid": m.group(1)}
+    """{'lid': ..., 'foot': ...}: draw_wiring.py's LidScrew and FootScrew as sheet text (#350); the foot
+    screw reads 'M5 (length owed)' until a foot is calipered (FootStack)."""
+    return {"lid": W.ScrewName(W.LidScrew), "foot": W.ScrewName(W.FootScrew)}
 
 
 def Checks():
@@ -544,7 +551,7 @@ def Checks():
     if int(m4x6[6]) != 2 * len(W.RingHoles()):
         raise ValueError("the BoM's plate screw count %s is not 2 x %d" % (m4x6[6], len(W.RingHoles())))
     # the M5 panel and mount screws and their roll-in nuts, against the BoM's "used for" text
-    acr, alu, mount = PanelScrewCounts()
+    acr, alu, mount, button = PanelScrewCounts()
     m5x8 = [r for k, r in bom.items() if k.startswith("Socket head M5 x 8")][0][10]
     m = re.search(r"panels (\d+), mount brackets to the gantry (\d+)", m5x8)
     if not m or (int(m.group(1)), int(m.group(2))) != (acr + alu, len(W.MountBrackets())):
@@ -552,9 +559,9 @@ def Checks():
                          % (m5x8, acr + alu, len(W.MountBrackets())))
     nuts = [r for k, r in bom.items() if k.startswith("Roll-in spring T-nut M5")][0][10]
     m = re.search(r"panels (\d+), gantry mount (\d+)", nuts)
-    if not m or (int(m.group(1)), int(m.group(2))) != (acr + alu + mount, len(W.MountBrackets())):
+    if not m or (int(m.group(1)), int(m.group(2))) != (acr + alu + mount + button, len(W.MountBrackets())):
         raise ValueError("the BoM's M5 roll-in nut use (%s) is not %d panel + %d mount" % (
-            nuts, acr + alu + mount, len(W.MountBrackets())))
+            nuts, acr + alu + mount + button, len(W.MountBrackets())))
     return {j: (scr, tip, caught) for j, scr, tip, caught in fits}
 
 
@@ -588,19 +595,25 @@ def KitCount(kit):
 
 
 def PanelScrewCounts():
-    """(acrylic M5 x 8, aluminum M5 x 8 with a washer, mount bracket panel screws): from PanelScrews();
-    a lower front or back panel screw at GantryScrewV goes through a mount bracket instead."""
-    acr = alu = mount = 0
+    """(acrylic M5 x 8, aluminum M5 x 8 with a washer, mount bracket panel screws, button head M5 x 8):
+    from PanelScrews(); a panel's screw at a mount bracket (MountBrackets()) goes through the bracket
+    instead, and one beside the mount member is a button head (ButtonScrews())."""
+    acr = alu = mount = button = 0
+    buttons = W.ButtonScrews()
     for name, n, _, _, mat, _ in PanelRows:
         wall, z0 = W.PanelWall[name]
         for u, v in W.PanelScrews(name):
-            if wall in ("front", "back") and z0 == 0.0 and abs(v - W.GantryScrewV) < 1e-6:
+            if any(w == wall and name == W.MountPanelOf(w) and abs(u - mu) < 1e-6 and abs(z0 + v - mz) < 1e-6
+                   for w, mu, mz in W.MountBrackets()):
                 mount += n
+                continue
+            if (name, round(u, 3), round(v, 3)) in buttons:
+                button += n
             elif mat == "aluminum":
                 alu += n
             else:
                 acr += n
-    return acr, alu, mount
+    return acr, alu, mount, button
 
 
 Fits = Checks()
@@ -656,7 +669,7 @@ def BuildExploded():
     sh = NewSheet(1, "exploded view")
     sh.Text(Margin, Margin + 11.6, "Left: the frame, plates, studs and DIN rails pulled apart along the lines they go "
             "together on. Right: the panels. Not to scale. The numbers are the items on page 2.", size=TextS)
-    frameGroups = [g for g in Groups if not g.startswith("panel") and g != "mount"]
+    frameGroups = [g for g in Groups if not g.startswith("panel") and g not in ("mount", "feet")]
     sc = Scene()
     for p in AllParts:
         if p["group"] in frameGroups:
@@ -667,7 +680,7 @@ def BuildExploded():
     P, order = sc.Draw(sh, (area[0] + area[2]) / 2, (area[1] + area[3]) / 2, scale)
     want = set(p["item"] for p in AllParts if p["group"] in frameGroups)
     PlaceBalloons(sh, Balloon(sc, P, order, scale, want), area[0] - 3.0, area[2] + 3.0, area[1] + 2, area[3] - 2)
-    sh.Text(area[0] - 3.0, area[3] + 1.5, "Mount brackets and back spacers: page 6.", size=SmallS)
+    sh.Text(area[0] - 3.0, area[3] + 1.5, "Feet: page 3. Mount brackets and their spacers: page 6.", size=SmallS)
 
     # the panels, pulled off the assembled frame
     px0, px1 = 184.0, PaperW - Margin - 3.5
@@ -712,9 +725,9 @@ def JointRows():
     br = "corner bracket (%s)" % ItemNo("bracket")
     m4n, m5n = "M4 roll-in T-nut", "M5 roll-in T-nut"
     din = DinRails()
-    acr, alu, mount = PanelScrewCounts()
+    acr, alu, mount, button = PanelScrewCounts()
     nRing, nPost = len(W.RingHoles()), len(W.PostCentres)
-    walls = [wall for wall, _ in W.MountBrackets()]
+    walls = [wall for wall, _, _ in W.MountBrackets()]
 
     def F(j):
         return Fits[j][0]
@@ -725,22 +738,27 @@ def JointRows():
     bp, up, leg = ("base plate to bottom ring, from below", "upper plate to mid ring",
                    "upper-post bracket leg through the upper plate")
     acrJ, aluJ = "acrylic panel to the frame", "aluminum back panel to the frame"
-    mf, mg = "mount bracket over the acrylic front panel", "mount bracket to a gantry member"
+    mr, mg = W.MountJoint("right"), "mount bracket to a gantry member"
+    bj = "button head panel screw beside the mount member"
+    _, _, headW = W.MountPanelScrew("right")
+    spT = W.MountSpacer(W.MountPlay["right"])
     ring = ["1 bracket, 2 kit M5 screws,", "2 kit sliding T-nuts"]
     return [
         ("Bottom ring to lower posts", KitCount("bottom ring to lower post"), ring + ["(slide the nuts in first)"],
          StepNo["bottom ring"], [(br, 1), (kit, 2), (nut, 2)]),
         ("Base plate to bottom ring", nRing,
-         ["fastener per #350 (sheet 4: %s" % F(bp), "from below into an M4 roll-in T-nut)"],
-         StepNo["base plate"], [("%s, base plate (#350 may change the type)" % F(bp), 1), (m4n, 1)]),
-        ("Base plate to lower posts", nPost, ["fastener per #350, into the post's", "tapped M5 end"],
-         StepNo["base plate"], [("base plate fastener per #350", 1)]),
+         ["%s from below into an M4" % F(bp), "roll-in T-nut, " + Tip(bp)],
+         StepNo["base plate"], [(F(bp), 1), (m4n, 1)]),
+        ("Feet, through the plate", len(W.FootCentres),
+         ["1 rubber foot (%s), %s through" % (ItemNo("foot"), Screws4["foot"]),
+          "it and the plate into an M5 roll-in", "T-nut in the long bottom rail"],
+         StepNo["base plate"], [("rubber foot (%s)" % ItemNo("foot"), 1), ("foot screw, %s" % Screws4["foot"], 1),
+                                (m5n, 1)]),
         ("Locating studs", nPost, ["%s into the lower post top," % W.Mm(W.StudLow), "blue threadlocker"],
          StepNo["base plate"], [("M5 x %s threaded rod" % W.Mm(W.StudL), 1)]),
         ("DIN rails, lower deck", sum(DinScrews(L) for d, _, _, L, _ in din if d == "lower"),
-         ["fastener per #350 (sheet 4: %s" % DinScrew, "and an M4 nyloc under the plate)"], StepNo["lower rails"],
-         [("%s, lower deck (#350 may change the type)" % DinScrew, 1),
-          ("M4 nyloc, lower deck (#350 may change the type)", 1)]),
+         ["%s down through the plate," % DinScrew, "M4 nyloc under it"], StepNo["lower rails"],
+         [(DinScrew, 1), ("M4 nyloc", 1)]),
         ("Mid ring corners", KitCount("mid ring corner"), ring, StepNo["mid ring"], [(br, 1), (kit, 2), (nut, 2)]),
         ("Upper plate to mid ring", nRing, ["%s, M4 roll-in T-nut," % F(up), Tip(up)], StepNo["upper plate"],
          [(F(up), 1), (m4n, 1)]),
@@ -761,11 +779,14 @@ def JointRows():
          [(F(acrJ), 1), (m5n, 1)]),
         ("Aluminum back panel", alu, ["%s and a flat washer, M5" % F(aluJ), "roll-in T-nut, " + Tip(aluJ)],
          StepNo["panels"], [(F(aluJ), 1), ("M5 flat washer, back panel screws", 1), (m5n, 1)]),
-        ("Mount brackets, front panel leg", walls.count("front"),
-         ["%s through leg and acrylic" % F(mf), "into the post's M5 roll-in T-nut"], "p. 6", [(F(mf), 1), (m5n, 1)]),
-        ("Mount brackets, back panel leg", walls.count("back"),
-         ["M5 x 10 or x 12 through leg, spacer", "and aluminum; screw per spacer (page 6)"], "p. 6",
-         [("M5 x 10 or 12, per page 6", 1), ("spacer (%s), per #380" % ItemNo("shim"), 1), (m5n, 1)]),
+        ("Button heads by the member", button, ["%s, button head ISO 7380, into" % F(bj),
+                                                "an M5 roll-in T-nut, " + Tip(bj), "(never a socket head)"],
+         StepNo["panels"], [("%s button head, ISO 7380" % F(bj), 1), (m5n, 1)]),
+        ("Mount brackets, right panel leg", walls.count("right"),
+         ["%s, %d flat washer%s under the" % (F(mr), headW, "" if headW == 1 else "s"),
+          "head, through leg, %s spacer (%s)" % (W.Mm(spT), ItemNo("shim")),
+          "and acrylic into the post's M5 roll-in", "T-nut, " + Tip(mr)], "p. 6",
+         [(F(mr), 1), ("M5 flat washer, mount screws", headW), ("spacer (%s)" % ItemNo("shim"), 1), (m5n, 1)]),
         ("Mount brackets, gantry leg", len(walls),
          ["1 bracket, %s into an M5" % F(mg), "roll-in T-nut in the member"], "p. 6",
          [(br, 1), (F(mg), 1), (m5n, 1)]),
@@ -773,11 +794,13 @@ def JointRows():
 
 
 OpenItems = [
-    "#350, no feet: every fastener through the base plate (plate to bottom ring, plate to lower posts, the lower "
-    "deck's DIN rail, duct and ground bar screws). Nothing may stand below the plate. The posts' bottom M5 tap "
-    "stays as cut.",
-    "#380, tape A: the back spacers and the back mount brackets' panel screws (page 6), from the caliper readings.",
-    "#380 B: the cast bracket's leg thickness (%s assumed) and hole positions. Measure the first bracket before "
+    "#350: caliper one rubber foot, from its steel washer to its bottom face: it sets the foot screws' length "
+    "(FootStack in draw_wiring.py; until then %s)." % Screws4["foot"],
+    "#350: the right middle member's inner face, taped from the right panels' outer face, sets the spacers (%s "
+    "nominal, PROVISIONAL) and may change the mount's panel screw (page 6)." % W.Mm(W.MountSpacer(W.MountPlay["right"])),
+    "#350: " + W.ButtonText(W.GantryChecks()) + ". Tape both members' inner faces; measure a loaded foot's settling "
+    "(%s assumed)." % W.Mm(W.FootSettle),
+    "The cast bracket's leg thickness (%s assumed) and hole positions. Measure the first bracket before "
     "tightening any joint." % W.Mm(W.BracketLegT)]
 
 
@@ -827,10 +850,14 @@ def BuildTables():
             rows.append([str(i), lab, W.Mm(W.StudL), str(len(W.PostCentres)), "304; blue threadlocker"])
         elif kind == "din":
             rows.append([str(i), lab, "pages 3 and 4", str(len(din)), "aluminum TS35 x 7.5; sheet 6, section R"])
+        elif kind == "shim":
+            rows.append([str(i), lab, "%s x %s, %s thick" % (W.Mm(B.BracketW), W.Mm(W.MountSpacerH),
+                                                            W.Mm(W.MountSpacer(W.MountPlay["right"]))),
+                         str(len(W.MountSpacerBoxes())), "5052 or printed, %s%s hole; thickness per the tape, "
+                         "page 6" % (W.Dia, W.Mm(W.HoleM5))])
         else:
-            nBack = sum(1 for wall, _ in W.MountBrackets() if wall == "back")
-            rows.append([str(i), lab, "per tape A (#380)", str(nBack),
-                         "M5 flat washers or 5052 / shim stock; page 6"])
+            rows.append([str(i), lab, "%s across, %s tall" % (W.Mm(W.FootD), W.Mm(W.FootH)), str(len(W.FootCentres)),
+                         "B08B87SRRG, on hand; under the long bottom rails, page 3"])
     y = Table(sh, x, 27.8, [8.0, 40.0, 29.0, 8.0, 64.0], rows, size=SmallS, aligns=["r", "l", "l", "r", "l"])
     y = Para(sh, x, y + 3.2, "2020 lengths and their sticks: sheet 6, section B (inches to the nearest 1/32; cut to "
              "the millimetres). Panels: panels_acrylic_1.dxf to _3.dxf and the back panel template.", 92, size=SmallS)
@@ -980,7 +1007,7 @@ RailNotes = ("Piece: the rail's mark on sheet 6, section R. From, To and Centre 
 
 def BuildLowerSteps():
     sh = NewSheet(3, "lower module (steps 1 to 3)")
-    lowGroups = ("posts_low", "ring_bottom", "br_bottom", "plate_base", "studs", "din_lower")
+    lowGroups = ("posts_low", "ring_bottom", "br_bottom", "plate_base", "studs", "din_lower", "feet")
     scale = FitScale(StepScene(lowGroups, ()), 112.0, 62.0)
     n, L, _ = Cut["Lower post"]
     _, Lb, _ = Cut["Bottom ring, long"]
@@ -995,14 +1022,20 @@ def BuildLowerSteps():
              "%d brackets (%s) on the ring's top face, one along each rail at each post. Slide each kit T-nut into "
              "its slot before the joint closes; square each corner with the try square, then tighten."
              % (KitCount("bottom ring to lower post"), ItemNo("bracket"))], scale, width=70)
-    IsoCell(sh, 144.0, 26.0, 128.0, 62.0, "base plate", "Base plate, studs",
-            ("posts_low", "ring_bottom", "br_bottom"), ("plate_base", "studs"),
+    IsoCell(sh, 144.0, 26.0, 128.0, 62.0, "base plate", "Base plate, feet, studs",
+            ("posts_low", "ring_bottom", "br_bottom"), ("plate_base", "studs", "feet"),
             ["Set the frame on the base plate (%s), turned so its PE stud hole is toward the %s (x %s, y %s), "
-             "its %d ring holes under the slot centre lines. No feet: the fasteners into the ring and into the posts "
-             "are per #350, with nothing below the plate (sheet 4 had %s from below into M4 roll-in T-nuts)."
+             "its %d ring holes under the slot centre lines: %d x %s from below into M4 roll-in T-nuts. First drop "
+             "those nuts and the feet's %d M5 roll-in T-nuts into the bottom ring's bottom slots at the plate's "
+             "holes: none goes in once the frame stands on the plate. Feet "
+             "(%s): %d, under the long bottom rails %s from their ends, each %s through the foot's washer and the "
+             "plate's foot hole into an M5 roll-in T-nut in the rail's bottom slot. They stand %s, so every head and "
+             "nyloc under the plate clears the bench, and stay inside the frame's front and back faces (ADR-0036)."
              % (ItemNo("plate", "base"), Side(W.PeStud["base"]),
-                W.Mm(W.PeStud["base"][0]), W.Mm(W.PeStud["base"][1]), len(W.RingHoles()),
-                Fits["base plate to bottom ring, from below"][0]),
+                W.Mm(W.PeStud["base"][0]), W.Mm(W.PeStud["base"][1]), len(W.RingHoles()), len(W.RingHoles()),
+                Fits["base plate to bottom ring, from below"][0], len(W.FootCentres), ItemNo("foot"),
+                len(W.FootCentres),
+                W.Mm(W.FootRailIn), Screws4["foot"], FootText()),
              "Ground bar on the base plate's PE stud (sheet 4).",
              "Studs (%s): %s into each lower post top with blue threadlocker, %s standing above it."
              % (ItemNo("stud"), W.Mm(W.StudLow), W.Mm(W.StudL - W.StudLow))], scale, width=70)
@@ -1010,9 +1043,10 @@ def BuildLowerSteps():
     tx = 101.0
     y = Table(sh, tx, 126.5, [9.0, 11.0, 19.0, 11.0, 11.0, 12.0, 12.0, 14.0, 13.0], rows, size=SmallS,
               aligns=["l", "l", "l", "r", "l", "r", "r", "r", "r"])
-    Para(sh, tx, y + 3.4, RailNotes + " On the base plate the screws and nuts are per #350: nothing may stand "
-         "below the plate. Wire the lower deck (sheet 2A) before step %d, every 110 VAC terminal finger-safe or "
-         "covered (ADR-0013); bond each part to PE and measure it (sheet 4)." % StepNo["join"], 118, size=SmallS)
+    Para(sh, tx, y + 3.4, RailNotes + " Under the base plate the nylocs and tails stand clear of the bench on "
+         "the feet (NutFits, sheet 4). Wire the lower deck (sheet 2A) before step %d, every 110 VAC terminal "
+         "finger-safe or covered (ADR-0013); bond each part to PE and measure it (sheet 4)." % StepNo["join"], 118,
+         size=SmallS)
     return sh
 
 
@@ -1098,7 +1132,7 @@ def BuildFinalSteps():
              % (KitCount("lower post to mid ring"), ItemNo("bracket")),
              "Plug the inter-deck terminals, clamp the PE link, measure each part to PE (sheet 4)."],
             scale, width=70, lift=upper, arrows=arrows)
-    acr, alu, mount = PanelScrewCounts()
+    acr, alu, mount, button = PanelScrewCounts()
     acrItems = sorted(int(ItemNo("panel", n)) for n in PanelNames if W.PanelSpec(n)[4] == "acrylic")
     seated = tuple(g for g in frame if g != "studs")   # inside the posts once seated; they would only tangle the order
     IsoCell(sh, 144.0, 26.0, 128.0, 128.0, "panels", "Panels", seated + ("br_joint",),
@@ -1107,17 +1141,19 @@ def BuildFinalSteps():
              "%d x %s with a flat washer. Snug the acrylic by hand." % (
                  ", ".join(str(i) for i in acrItems), acr, Fits["acrylic panel to the frame"][0],
                  ItemNo("panel", W.BackPanel), alu, Fits["aluminum back panel to the frame"][0]),
-             "The lower front and back panels' bottom post holes are %s x %s slots: those %d screws go in with the "
-             "mount brackets, in the gantry (page 6)." % (W.Mm(W.HoleM5), W.Mm(W.MountSlotL), mount),
+             "The lower front and back panels start at z %s, over the bottom ring, with their bottom screws at z %s. "
+             "The %s's bottom post holes are %s x %s slots: those %d screws go in with the mount brackets, in the "
+             "gantry (page 6). The %d screws beside the right gantry member are ISO 7380 button heads, never "
+             "socket heads (page 6)." % (W.Mm(W.LowerTrim), W.Mm(W.LowEndScrewZ), W.MountPanelOf("right").lower(),
+                                        W.Mm(W.HoleM5), W.Mm(W.MountSlotL), mount, button),
              "Top (%s) last: %d x %s into the lid ring only, so the lid comes off alone."
              % (ItemNo("panel", W.TopPanel), len(W.PanelScrews(W.TopPanel)), Fits["acrylic panel to the frame"][0])],
             scale, width=70)
     return sh
 
 
-# ---------------------------------------------------------------- page 6: fit to the gantry
+# ---------------------------------------------------------------- page 6: fit in the gantry
 
-PlayDrawn = 2.0                    # the back play as drawn here, to show where the spacer goes: per tape A (#380)
 SpacerTol = 0.5                    # control box lead, 2026-12-07: |play - spacer| <= this; play <= this, no spacer
 
 
@@ -1127,175 +1163,186 @@ def TipRange():
     return W.SlotLip + 3 * W.ThreadPitch["M5"], W.SlotDepth - 0.5
 
 
-def BracketL(v, xc, sg, X, F, t):
-    """A mount bracket seen from the side: inside corner at (xc, F), horizontal leg toward sg."""
-    v.Poly([(X(xc), F), (X(xc + sg * F), F), (X(xc + sg * F), F + t), (X(xc + sg * t), F + t),
-            (X(xc + sg * t), 2 * F), (X(xc), 2 * F)], fill=KindFill["bracket"], stroke=0.2)
-
-
 def BuildGantryFit():
-    sh = NewSheet(6, "fit between the gantry's lower members")
+    sh = NewSheet(6, "fit in the gantry")
     F, t, tb, tf = W.Frame, W.BracketLegT, W.BasePlateT, W.PanelT
-    front = [b for nm, b in B.GantryRails() if nm == "front lower"][0]
-    back = [b for nm, b in B.GantryRails() if nm == "back lower"][0]
-    if abs(back[0] - (W.BoxD + tb)) > 1e-6 or abs(front[3] + tf) > 1e-6:
-        raise ValueError("the gantry members no longer stand on the panels' outer faces")
-    p = PlayDrawn
-    backFace = back[0] + p         # the back member's inner face, the play behind the back panel
-    gapDesign = tf + W.BoxD + tb
-    nSpacer = sum(1 for wall, _ in W.MountBrackets() if wall == "back")
+    g = W.GantryChecks()
+    rails = dict(B.GantryRails())
+    front, back, rMid, rLow = rails["front lower"], rails["back lower"], rails["right middle"], rails["right lower"]
+    zm = W.MountScrewZ - W.BracketHoleIn            # the right middle member's top face, box z
+    if abs(rMid[5] - zm) > 1e-6:
+        raise ValueError("build_box_model's right middle member is not at the mount's top face")
+    spT = W.MountSpacer(W.MountPlay["right"])
+    thread, Lp, headW = W.MountPanelScrew("right")
+    scrP = "%s x %d" % (thread, Lp)
+    scrM = Fits["mount bracket to a gantry member"][0]
     lo, hi = TipRange()
-    sp = ItemNo("shim")
+    sp, ft = ItemNo("shim"), ItemNo("foot")
+    zB = -W.FootH                                   # the bench
 
-    # ------------------------------------------------ A: right side, lower module
+    # ------------------------------------------------ A: right side, lower module, in the gantry
     S = 4.2
     A0 = front[0] - 6.0
-    aSpan = backFace + F + 6.0 - A0
+    aSpan = back[3] + 6.0 - A0
     X = lambda x: x - A0           # noqa: E731
-    sh.Text(Margin, 27.0, "A  From the right side, lower module (1:%s)" % W.Fmt(S), size=TitleS, weight="bold")
-    va = W.View(sh, Margin + 2.0, 31.0, aSpan, W.UpPlate0 + 4.0, S)
-    va.Box(X(front[0]), 0, X(front[3]), F, fill=KindFill["member"], stroke=0.2)
-    va.Box(X(backFace), 0, X(backFace + F), F, fill=KindFill["member"], stroke=0.2)
-    va.Box(X(-tf), 0, X(0), W.LowerPanelH, fill=KindFill["acrylic"], stroke=0.2)
-    va.Box(X(W.BoxD), 0, X(W.BoxD + tb), W.LowerPanelH, fill=KindFill["aluminum"], stroke=0.2)
-    va.Box(X(W.BoxD + tb), F, X(backFace), 2 * F, fill=KindFill["shim"], stroke=0.2)
+    sh.Text(Margin, 27.0, "A  From the right side, lower module and the mount (1:%s)" % W.Fmt(S), size=TitleS,
+            weight="bold")
+    va = W.View(sh, Margin + 2.0, 31.0, aSpan, max(W.UpPlate0, zm + F) + 4.0 - zB, S, b0=zB)
+    va.Line([(X(A0), zB), (X(back[3] + 6.0), zB)], "zl")
+    va.Box(X(front[0]), front[2], X(front[3]), front[5], fill=KindFill["member"], stroke=0.2)
+    va.Box(X(back[0]), back[2], X(back[3]), back[5], fill=KindFill["member"], stroke=0.2)
+    va.Box(X(-tf), W.LowerTrim, X(0), W.LowerPanelH, fill=KindFill["acrylic"], stroke=0.2)
+    va.Box(X(W.BoxD), W.LowerTrim, X(W.BoxD + tb), W.LowerPanelH, fill=KindFill["aluminum"], stroke=0.2)
     va.Box(X(0), 0, X(W.BoxD), tb, fill=KindFill["plate"], stroke=0.15)
     for a0 in (0.0, W.BoxD - F):
         va.Box(X(a0), W.LoDeck, X(a0 + F), W.MidF0, fill=KindFill["rail"], stroke=0.2)
     va.Box(X(F), W.LoDeck, X(W.BoxD - F), W.LoDeck + F, fill=KindFill["rail"], stroke=0.2)
     va.Box(X(0), W.MidF0, X(W.BoxD), W.UpPlate0, fill=KindFill["rail"], stroke=0.2)
-    BracketL(va, -tf, -1, X, F, t)
-    BracketL(va, backFace, 1, X, F, t)
+    for x in sorted(set(x for x, _ in W.FootCentres)):
+        va.Box(X(x - W.FootD / 2), zB, X(x + W.FootD / 2), 0, fill=KindFill["foot"], stroke=0.15)
+    va.Box(X(rMid[0]), rMid[2], X(rMid[3]), rMid[5], fill="none", dashed=True, stroke=0.3)
+    for _, u, _ in W.MountBrackets():
+        va.Box(X(u - B.BracketW / 2), zm, X(u + B.BracketW / 2), zm + F, fill=KindFill["bracket"], stroke=0.2)
     sh.Text(va.X(X(W.BoxD / 2)), va.Y(W.LoDeck + F / 2) + 0.8, "bottom ring", size=2.0, anchor="middle")
     sh.Text(va.X(X(W.BoxD / 2)), va.Y(W.MidF0 + F / 2) + 0.8, "mid ring", size=2.0, anchor="middle")
-    sh.Text(va.X(X(front[0])), va.Y(0) + 3.4, "front lower member: the datum", size=2.0)
-    sh.Text(va.X(X(backFace + F)), va.Y(0) + 3.4, "back lower member", size=2.0, anchor="end")
-    yd = va.Y(0) + 9.0
-    xa, xb = va.X(X(-tf)), va.X(X(backFace))
+    sh.Text(va.X(X(W.BoxD / 2)), va.Y((rMid[2] + rMid[5]) / 2) + 0.8,
+            "right middle member (dashed, in front), top face h %s" % Mm3(round(W.RightMidTopH, 2)), size=2.0,
+            anchor="middle", halo=True)
+    sh.Text(va.X(X(front[0])), va.Y(zB) + 3.4, "front lower member", size=2.0)
+    sh.Text(va.X(X(back[3])), va.Y(zB) + 3.4, "back lower member", size=2.0, anchor="end")
+    yd = va.Y(zB) + 9.0
+    xa, xb = va.X(X(front[3])), va.X(X(back[0]))
     for xx in (xa, xb):
         sh.Wire([(xx, yd - 1.3), (xx, yd + 1.3)], "sg")
     sh.Wire([(xa, yd), (xb, yd)], "sg")
-    sh.Text((xa + xb) / 2, yd - 0.7, "measured gap = %s + play" % W.Mm2(gapDesign), size=2.2,
-            anchor="middle", halo=True, weight="bold")
-    sh.Text((xa + xb) / 2, yd + 3.2, "= front acrylic %s (1/8 in) + frame %s + aluminum back %s (1/16 in) + play"
-            % (Mm3(tf), W.Mm(W.BoxD), Mm3(tb)), size=2.0, anchor="middle")
+    sh.Text((xa + xb) / 2, yd - 0.7, "measured between the lower members: %s + %s to %s" % (
+        W.Mm(W.BoxD), Mm3(W.LowerGapResidual[0]), Mm3(W.LowerGapResidual[1])), size=2.2, anchor="middle",
+        halo=True, weight="bold")
+    sh.Text((xa + xb) / 2, yd + 3.2, "below the members' top faces (h %s): the %s frame and its feet, %s front to "
+            "back; the lower front and back panels start at h %s, over them" % (
+                W.Mm(F), W.Mm(W.BoxD), Mm3(round(g["feet span"], 2)), Mm3(W.LowerTrim + W.FootH)), size=2.0, anchor="middle")
 
-    # ------------------------------------------------ B: plan through the members
-    b0, b1 = -12.0, W.BoxW + 12.0
+    # ------------------------------------------------ B: plan through the right members
+    b0, b1 = W.BoxW - 60.0, rMid[4] + 8.0
     Y = lambda y: y - b0           # noqa: E731
-    yB = 81.0
-    sh.Text(Margin, yB - 3.0, "B  From above, a section through the members (1:%s)" % W.Fmt(S), size=TitleS,
+    yB = va.Y(zB) + 22.0
+    sh.Text(Margin, yB - 3.0, "B  From above, the right side at the mount (1:%s)" % W.Fmt(S), size=TitleS,
             weight="bold")
     vb = W.View(sh, Margin + 2.0, yB, aSpan, b1 - b0, S, down=True)
     vb.Box(X(front[0]), Y(b0), X(front[3]), Y(b1), fill=KindFill["member"], stroke=0.2)
-    vb.Box(X(backFace), Y(b0), X(backFace + F), Y(b1), fill=KindFill["member"], stroke=0.2)
-    vb.Box(X(-tf), Y(0), X(0), Y(W.BoxW), fill=KindFill["acrylic"], stroke=0.2)
-    vb.Box(X(W.BoxD), Y(0), X(W.BoxD + tb), Y(W.BoxW), fill=KindFill["aluminum"], stroke=0.2)
-    for nm in PanelNames:
-        wall, z0 = W.PanelWall[nm]
-        if z0 == 0.0 and wall in ("left", "right"):
-            bx = PanelBox(nm)
-            vb.Box(X(bx[0]), Y(bx[1]), X(bx[3]), Y(bx[4]), fill=KindFill["acrylic"], stroke=0.2)
+    vb.Box(X(back[0]), Y(b0), X(back[3]), Y(b1), fill=KindFill["member"], stroke=0.2)
+    vb.Box(X(rMid[0]), Y(rMid[1]), X(rMid[3]), Y(rMid[4]), fill=KindFill["member"], stroke=0.2)
+    bx = PanelBox("Lower side, right")
+    vb.Box(X(bx[0]), Y(bx[1]), X(bx[3]), Y(bx[4]), fill=KindFill["acrylic"], stroke=0.2)
     for _, box in B.RingRails(W.LoDeck, False):
-        vb.Box(X(box[0]), Y(box[1]), X(box[3]), Y(box[4]), fill=KindFill["rail"], stroke=0.15)
+        if box[4] > b0:
+            vb.Box(X(box[0]), Y(max(box[1], b0)), X(box[3]), Y(box[4]), fill=KindFill["rail"], stroke=0.15)
     for _, box in B.Posts(W.LoDeck, W.MidF0):
-        vb.Box(X(box[0]), Y(box[1]), X(box[3]), Y(box[4]), fill="#BBBBBB", stroke=0.2)
-    for wall, u in W.MountBrackets():
-        xc = -tf if wall == "front" else backFace
-        sg = -1 if wall == "front" else 1
-        vb.Box(X(min(xc, xc + sg * F)), Y(u - B.BracketW / 2), X(max(xc, xc + sg * F)), Y(u + B.BracketW / 2),
+        if box[4] > b0:
+            vb.Box(X(box[0]), Y(box[1]), X(box[3]), Y(box[4]), fill="#BBBBBB", stroke=0.2)
+    for _, u, (x0, y0, _, x1, y1, _) in W.MountSpacerBoxes():
+        vb.Box(X(x0), Y(y0), X(x1), Y(y1), fill=KindFill["shim"], stroke=0.25)
+    for _, u, _ in W.MountBrackets():
+        vb.Box(X(u - B.BracketW / 2), Y(W.BoxW + tf + spT), X(u + B.BracketW / 2), Y(W.BoxW + tf + spT + F),
                fill="none", dashed=True, stroke=0.25)
-        if wall == "back":
-            vb.Box(X(W.BoxD + tb), Y(u - B.BracketW / 2), X(backFace), Y(u + B.BracketW / 2),
-                   fill=KindFill["shim"], dashed=True, stroke=0.25)
-            sh.Text(vb.X(X(backFace + F)) + 1.5, vb.Y(Y(u)) + 0.8, "spacer (%s)" % sp, size=2.2, weight="bold")
-    sh.Text(vb.X(X(W.BoxD / 2)), vb.Y(Y(W.BoxW / 2)) - 1.5, "box: front at the left,", size=2.2, anchor="middle")
-    sh.Text(vb.X(X(W.BoxD / 2)), vb.Y(Y(W.BoxW / 2)) + 1.5, "left wall at the top", size=2.2, anchor="middle")
-    sh.Text(vb.X(X(front[0])) - 1.0, vb.Y(Y(W.BoxW / 2)), "front lower member", size=2.0, anchor="middle",
-            rot=-90)
-    sh.Text(vb.X(X(backFace + F)) + 1.4, vb.Y(Y(W.BoxW / 2)), "back lower member", size=2.0, anchor="middle",
-            rot=90)
-    sh.Text(Margin, vb.Y(Y(b1)) + 4.0, "Dashed: the %d mount brackets and the %d spacers, above this section."
-            % (len(W.MountBrackets()), nSpacer), size=SmallS)
+        sh.Text(vb.X(X(u)) + (3.0 if u < W.BoxD / 2 else -3.0), vb.Y(Y(b1)) + 3.2,
+                "bracket, spacer (%s)" % sp, size=2.0, anchor="start" if u < W.BoxD / 2 else "end")
+    sh.Text(vb.X(X(W.BoxD / 2)), vb.Y(Y((rMid[1] + rMid[4]) / 2)) + 0.8, "right middle member", size=2.0,
+            anchor="middle", halo=True)
+    sh.Text(vb.X(X(W.BoxD / 2)), vb.Y(Y(W.BoxW - 30)) + 0.8, "box: front at the left, right wall at the bottom",
+            size=2.0, anchor="middle")
+    sh.Text(Margin, vb.Y(Y(b1)) + 7.0, "Dashed: the %d mount brackets' horizontal legs, on the member." %
+            len(W.MountBrackets()), size=SmallS)
 
-    # ------------------------------------------------ C: detail at the back right post
-    dx0, dx1, dz0, dz1 = W.BoxD - 26.0, backFace + F + 3.0, -1.0, 2 * F + 8.0
-    C = lambda x: x - dx0          # noqa: E731
+    # ------------------------------------------------ C: detail at a right post, 1:1
+    dy0, dy1, dz0, dz1 = W.BoxW - 24.0, rMid[4] + 4.0, zm - 24.0, zm + F + 10.0
+    C = lambda y: y - dy0          # noqa: E731
     Z = lambda z: z - dz0          # noqa: E731
     xC, yC = 180.0, 34.0
-    sh.Text(150.0, 27.0, "C  Back right post, member and spacer (1:1)", size=TitleS, weight="bold")
-    sh.Text(150.0, 30.6, "a section on the post's screw line, seen from the right", size=2.0)
-    vc = W.View(sh, xC, yC, dx1 - dx0, dz1 - dz0, 1.0)
-    vc.Box(C(dx0), Z(0), C(W.BoxD), Z(tb), fill=KindFill["plate"], stroke=0.2)
-    vc.Box(C(W.BoxD - F), Z(W.LoDeck), C(W.BoxD), Z(dz1), fill=KindFill["rail"], stroke=0.25)
-    vc.Box(C(dx0), Z(W.LoDeck), C(W.BoxD - F), Z(W.LoDeck + F), fill=KindFill["rail"], stroke=0.25)
-    vc.Box(C(W.BoxD), Z(0), C(W.BoxD + tb), Z(dz1), fill=KindFill["aluminum"], stroke=0.25)
-    vc.Box(C(W.BoxD + tb), Z(F), C(backFace), Z(2 * F), fill=KindFill["shim"], stroke=0.3)
-    vc.Box(C(W.BoxD + tb), Z(0), C(backFace), Z(F), fill="none", dashed=True, stroke=0.2)
-    vc.Poly([(C(backFace + u), Z(F - v)) for u, v in W.RailProfile()], fill=KindFill["member"], stroke=0.25)
-    xc = backFace
-    vc.Poly([(C(xc), Z(F)), (C(xc + F), Z(F)), (C(xc + F), Z(F + t)), (C(xc + t), Z(F + t)), (C(xc + t), Z(2 * F)),
-             (C(xc), Z(2 * F))], fill=KindFill["bracket"], stroke=0.3)
-    zs = W.GantryScrewV
-    lMem = int(re.search(r"x (\d+)", Fits["mount bracket to a gantry member"][0]).group(1))
-    vc.Box(C(xc + t), Z(zs - W.HeadM5 / 2), C(xc + t + W.HeadM5H), Z(zs + W.HeadM5 / 2), fill="#BBBBBB", stroke=0.2)
-    vc.Box(C(W.BoxD - hi), Z(zs - 2.5), C(xc + t), Z(zs + 2.5), fill="#888888", stroke=0.15)
+    sh.Text(150.0, 27.0, "C  Right post, spacer, bracket and member (1:1)", size=TitleS, weight="bold")
+    sh.Text(150.0, 30.6, "a section on the post's screw line, seen from the front", size=2.0)
+    vc = W.View(sh, xC, yC, dy1 - dy0, dz1 - dz0, 1.0)
+    face = W.BoxW + tf
+    for b0, b1, kind in ((W.LoDeck, W.MidF0, "rail"), (W.MidF0, W.UpPlate0, "rail"), (W.UpPlate0, W.UpDeck, "plate"),
+                         (W.UpDeck, W.TopIn, "rail")):
+        if b1 > dz0 and b0 < dz1:
+            vc.Box(C(W.BoxW - F), Z(max(b0, dz0)), C(W.BoxW), Z(min(b1, dz1)), fill=KindFill[kind], stroke=0.25)
+    vc.Box(C(W.BoxW), Z(dz0), C(face), Z(min(dz1, W.LowerPanelH)), fill=KindFill["acrylic"], stroke=0.25)
+    if dz1 > W.LowerPanelH:
+        vc.Box(C(W.BoxW), Z(W.LowerPanelH), C(face), Z(dz1), fill=KindFill["acrylic"], stroke=0.25)
+    zs = W.MountScrewZ
+    vc.Box(C(face), Z(zs - W.MountSpacerH / 2), C(face + spT), Z(zs + W.MountSpacerH / 2), fill=KindFill["shim"],
+           stroke=0.3)
+    vc.Poly([(C(rMid[1] + u), Z(zm - v)) for u, v in W.RailProfile()], fill=KindFill["member"], stroke=0.25)
+    xc = face + spT
+    vc.Poly([(C(xc), Z(zm)), (C(xc + F), Z(zm)), (C(xc + F), Z(zm + t)), (C(xc + t), Z(zm + t)),
+             (C(xc + t), Z(zm + F)), (C(xc), Z(zm + F))], fill=KindFill["bracket"], stroke=0.3)
+    hw = headW * W.WasherM5
+    vc.Box(C(W.BoxW - hi), Z(zs - 2.5), C(xc + t + hw), Z(zs + 2.5), fill="#888888", stroke=0.15)
+    vc.Box(C(xc + t + hw), Z(zs - W.HeadM5 / 2), C(xc + t + hw + W.HeadM5H), Z(zs + W.HeadM5 / 2),
+           fill="#BBBBBB", stroke=0.2)
+    if hw:
+        vc.Box(C(xc + t), Z(zs - 5.0), C(xc + t + hw), Z(zs + 5.0), fill="#DDDDDD", stroke=0.15)
+    lMem = int(re.search(r"x (\d+)", scrM).group(1))
     xm = xc + W.BracketHoleIn
-    vc.Box(C(xm - W.HeadM5 / 2), Z(F + t), C(xm + W.HeadM5 / 2), Z(F + t + W.HeadM5H), fill="#BBBBBB", stroke=0.2)
-    vc.Box(C(xm - 2.5), Z(F + t - lMem), C(xm + 2.5), Z(F + t), fill="#888888", stroke=0.15)
+    vc.Box(C(xm - W.HeadM5 / 2), Z(zm + t), C(xm + W.HeadM5 / 2), Z(zm + t + W.HeadM5H), fill="#BBBBBB", stroke=0.2)
+    vc.Box(C(xm - 2.5), Z(zm + t - lMem), C(xm + 2.5), Z(zm + t), fill="#888888", stroke=0.15)
 
-    def Call(xr, zr, lines, tx, ty, anchor="start"):
-        px, py = vc.X(C(xr)), vc.Y(Z(zr))
+    def Call(yr, zr, lines, tx, ty, anchor="start"):
+        px, py = vc.X(C(yr)), vc.Y(Z(zr))
         ex = tx + (-0.6 if anchor == "start" else 0.6)
         sh.Add('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#000" stroke-width="0.15"/>'
                % (W.Fmt(px), W.Fmt(py), W.Fmt(ex), W.Fmt(ty - 0.7)))
         sh.Add('<circle cx="%s" cy="%s" r="0.35" fill="#000"/>' % (W.Fmt(px), W.Fmt(py)))
         sh.Lines(tx, ty, lines, size=2.0, lead=2.4, anchor=anchor, halo=True)
 
-    lx, rx = vc.X(C(dx0)) - 3.0, vc.X(C(dx1)) + 3.0
-    Call(W.BoxD - F / 2, dz1 - 8, ["lower post (%s)" % ItemNo("cut", "Lower post")], lx, vc.Y(Z(dz1)) + 4.0, "end")
-    Call(W.BoxD - F - 3, W.LoDeck + F / 2, ["bottom ring (%s)" % ItemNo("cut", "Bottom ring, long")], lx,
-         vc.Y(Z(W.LoDeck + F)) + 2.0, "end")
-    Call(W.BoxD - 12, tb / 2, ["base plate (%s)" % ItemNo("plate", "base")], lx, vc.Y(Z(0)) + 3.0, "end")
+    lx, rx = vc.X(C(dy0)) - 3.0, vc.X(C(dy1)) + 3.0
     top = vc.Y(Z(dz1))
-    Call(W.BoxD + tb / 2, dz1 - 3, ["aluminum back panel (%s)" % ItemNo("panel", W.BackPanel)], rx, top + 1.0)
-    Call(xc + t + W.HeadM5H / 2, zs + W.HeadM5 / 2,
-         ["panel screw: M5 x 10 or x 12,", "washer under the head as", "needed; tip %s..%s past the"
-          % (W.Mm(round(lo, 1)), W.Mm(hi)), "post face (ScrewFits)"], rx, top + 6.0)
-    Call((W.BoxD + tb + backFace) / 2, F + 4,
-         ["spacer (%s): M5 washers or" % sp, "5052 / shim plate, %s%s hole," % (W.Dia, W.Mm(W.HoleM5)),
-          "per tape A readings (#380)"], rx, top + 17.0)
-    Call(xm + 2, F + t + W.HeadM5H, ["%s into the member's T-nut" % Fits["mount bracket to a gantry member"][0]],
-         rx, top + 26.0)
-    Call(xc + F - 3, F + t / 2, ["mount bracket (%s)" % ItemNo("bracket")], rx, top + 30.0)
-    Call((W.BoxD + tb + backFace) / 2, F * 0.4, ["optional strip against rattle"], rx, top + 34.0)
-    Call(backFace + F - 2, 3, ["back lower member"], rx, top + 41.0)
-    OpenBox(sh, Margin, vb.Y(Y(b1)) + 7.0, 132.0)
+    upper = zs > W.UpDeck
+    Call(W.BoxW - F / 2, dz1 - 4, ["%s post (%s)" % (("upper", ItemNo("cut", "Upper post")) if upper else
+                                                     ("lower", ItemNo("cut", "Lower post")))], lx, top + 4.0, "end")
+    Call(W.BoxW - F / 2, (max(W.MidF0, dz0) + min(W.UpPlate0, dz1)) / 2, ["mid ring"], lx, top + 14.0, "end")
+    Call(W.BoxW + tf / 2, zs + 8, ["%s (%s)," % (W.MountPanelOf("right").lower(), ItemNo("panel", W.MountPanelOf("right"))),
+                                   "%s x %s slot" % (W.Mm(W.HoleM5), W.Mm(W.MountSlotL))], lx, top + 30.0, "end")
+    Call(xc + t + hw + W.HeadM5H / 2, zs + W.HeadM5 / 2,
+         ["%s, %d flat washer%s under" % (scrP, headW, "" if headW == 1 else "s"),
+          "the head; tip %s..%s past the" % (W.Mm(round(lo, 1)), W.Mm(hi)), "post face (ScrewFits)"], rx, top + 1.0)
+    Call(face + spT / 2, zs - W.MountSpacerH / 2 + 1, ["spacer (%s), %s nominal:" % (sp, W.Mm(spT)),
+                                                       "5052 or printed, %s%s hole" % (W.Dia, W.Mm(W.HoleM5))],
+         rx, top + 10.0)
+    Call(xm + 2, zm + t + W.HeadM5H, ["%s into the member's T-nut" % scrM], rx, top + 17.0)
+    Call(xc + F - 3, zm + t / 2, ["mount bracket (%s)" % ItemNo("bracket")], rx, top + 21.0)
+    Call(rMid[4] - 3, zm - 3, ["right middle member,", "top face h %s" % Mm3(round(W.RightMidTopH, 2))], rx, top + 26.0)
+    OpenBox(sh, Margin, vb.Y(Y(b1)) + 10.0, 132.0)
     yN = vc.Y(Z(dz0)) + 9.0
-    sh.Text(150.0, yN, "Play drawn %s, to show where the spacer goes. The two socket heads overlap in the corner, "
-            "as on sheet 5." % W.Mm(PlayDrawn), size=2.0)
+    sh.Text(150.0, yN, "Spacer drawn at its nominal %s; the two socket heads overlap in the corner, as on sheet 5."
+            % W.Mm(spT), size=2.0)
 
     # ------------------------------------------------ notes
     nx = 150.0
     sh.Text(nx, yN + 6.0, "Fit, in order", size=TitleS, weight="bold")
     Bullets(sh, nx, yN + 10.0, [
-        "Measure first, at each box end: a loose %s rail on the bench, one end pressed against the front member's "
-        "inner face; caliper the residual to the back member's inner face (0.1 mm). Caliper the front acrylic and "
-        "the 5052. Play = residual - acrylic - aluminum (tape A, #380)." % W.Mm(W.BoxD),
-        "The box stands on the bench between the lower front and back members (ADR-0015); no feet (#350).",
-        "Front, the datum: the lower front acrylic panel (%s) hard against the front member's inner face; the front "
-        "mount brackets as on sheet 5, no spacer." % ItemNo("panel", "Lower front"),
-        "Back: at each back mount bracket, a spacer (%s) under the vertical leg = that end's play, so |play - "
-        "spacer| <= %s: M5 flat washers (measure them) or 5052 or shim plate with a round %s hole. Play %s or less: "
-        "none. Play below 0: stop, send the readings to the control box lead. An optional strip in the gap at z 0 "
-        "to %s only stops rattle." % (sp, W.Mm(SpacerTol), W.Mm(W.HoleM5), W.Mm(SpacerTol), W.Mm(F)),
-        "That panel screw goes through leg, spacer and panel: M5 x 10 or x 12, with a washer under the head where "
-        "needed, so its tip ends %s to %s past the post face (ScrewFits)." % (W.Mm(round(lo, 1)), W.Mm(hi)),
-        "Horizontal legs on the members' top faces: %s into a roll-in T-nut in the member. Front vertical legs: %s "
-        "through the panel's %s x %s slot into the post's roll-in T-nut. No slotted hole in any bracket." % (
-            Fits["mount bracket to a gantry member"][0], Fits["mount bracket over the acrylic front panel"][0],
-            W.Mm(W.HoleM5), W.Mm(W.MountSlotL)),
-        "Taking the box out: unplug the mains cord first, then sheet 5."],
+        "Measure first, at both box ends: the right middle member's inner face from the right panels' outer face "
+        "line (the play), and the %s's acrylic with calipers. Make the %d spacers (%s), one block "
+        "each, to the play within %s (%s nominal, PROVISIONAL); play %s or less: none. Play below 0: stop, send the "
+        "readings to the control box lead." % (W.MountPanelOf("right").lower(), len(W.MountSpacerBoxes()), sp,
+                                               W.Mm(SpacerTol), W.Mm(spT),
+                                               W.Mm(SpacerTol)),
+        "Set the right middle member's top face to %s, over the bench at both ends (the slot takes %s%s)."
+        % (W.MidTopText(), "\u00b1", W.Mm((W.MountSlotL - W.HoleM5) / 2)),
+        "The box stands on its %d feet (%s, %s) on the bench between the lower front and back members (ADR-0036). "
+        "Centre the frame front to back (about %s each side, feeler or shim card) before tightening the right "
+        "brackets: their T-nuts' clamp on the member is all that holds Y, inside the %s the lower members leave. "
+        "The mount locates the box; it is not structural." % (len(W.FootCentres), ft, FootText(),
+                                                              Mm3(W.BoxFrontGap), Mm3(round(g["frame gap"], 2))),
+        "At each right post: the spacer under the vertical leg, %s with %d flat washer%s under the head "
+        "(nominal) through leg, spacer and the panel's %s x %s slot into the post's roll-in T-nut; the horizontal "
+        "leg on the member, %s into a roll-in T-nut in the member. Washers: %s." % (
+            scrP, headW, "" if headW == 1 else "s", W.Mm(W.HoleM5), W.Mm(W.MountSlotL), scrM,
+            W.MountWasherText("right")),
+        "Taking the box out: unplug the mains cord first, take both brackets off, lift %s and slide it forward "
+        "under the front middle member (its underside at h %s or more); sheet 5." % (
+            W.Mm(W.LiftL), Mm3(round(g["front middle least h"], 3)))],
         98, size=2.1)
     return sh
 
@@ -1367,7 +1414,7 @@ def CheckPdf(pdf):
     if doc.page_count != Pages:
         raise ValueError("%s has %d pages, %d expected" % (pdf, doc.page_count, Pages))
     titles = ["exploded view", "parts and fasteners", "lower module", "upper module", "join the modules",
-              "fit between the gantry"]
+              "fit in the gantry"]
     for i, p in enumerate(doc):
         if abs(p.rect.width - 792) > 1 or abs(p.rect.height - 612) > 1:
             raise ValueError("page %d is %.0f x %.0f pt, not Letter landscape" % (i + 1, p.rect.width, p.rect.height))
@@ -1379,7 +1426,7 @@ def CheckPdf(pdf):
     for nm in CutNames:
         if nm not in t2:
             raise ValueError("page 2 does not read back the part %r" % nm)
-    if "per tape A readings (#380)" not in doc[5].get_text() or "OPEN" not in doc[1].get_text():
+    if "to the play within" not in doc[5].get_text() or "OPEN" not in doc[1].get_text():
         raise ValueError("pages 2 and 6 do not read back the spacer note and the open items")
     # numbers: every 2020 cut length with its inches, the bracket total, and the gap between the members
     words = set(t2.replace("(", " ").replace(")", " ").split())
@@ -1388,8 +1435,11 @@ def CheckPdf(pdf):
             raise ValueError("page 2 does not read back %s's %s mm (%s in)" % (nm, W.Mm(L), W.Inch32(L)))
     if str(len(B.Brackets()) + len(B.MountBracketSolids())) not in words:
         raise ValueError("page 2 does not read back the bracket count")
-    if W.Mm2(W.PanelT + W.BoxD + W.BasePlateT) not in doc[5].get_text():
-        raise ValueError("page 6 does not read back the gap between the members")
+    t6 = doc[5].get_text()
+    for want in ("%s + %s to %s" % (W.Mm(W.BoxD), Mm3(W.LowerGapResidual[0]), Mm3(W.LowerGapResidual[1])),
+                 "h %s" % Mm3(round(W.RightMidTopH, 2))):
+        if want not in t6:
+            raise ValueError("page 6 does not read back %r" % want)
     return doc.page_count
 
 
