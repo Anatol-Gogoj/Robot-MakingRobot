@@ -228,24 +228,25 @@ Each part's version counts the sets in `main`'s history that exported a STEP und
 | 15-31 | BearingCarrier | `15-31_Bearing_carrier_lib_v02_6061_7mm_2pcs_machined` | v02 (D, E) | 2 | machined | 7 mm 6061 plates, one per drive shaft 608, 2 x M4 into the table; machined, since the 608 seat sets the worm mesh (#410) |
 | 15-32 | FlangeHubSide | `15-32_Drive_flange_hub_side_v04_2pcs_N0.4_PETG` | v04 (A, C, D, E) | 2 | N0.4_PETG | printed: the hub-side belt flange of each tower's drive pulley |
 | 15-33 | FlangePlainSide | `15-33_Drive_flange_plain_side_v04_2pcs_N0.4_PETG` | v04 (A, C, D, E) | 2 | N0.4_PETG | printed: the plain-side flange of each drive pulley |
-| 15-34 | WormHousingLowerCart | `15-34_Worm_housing_lower_cart_v03_1pcs_N0.4_PETG` | v03 (C, D, E) | 1 | N0.4_PETG | printed: the cartridge worm stage's lower housing |
+| 15-34 | WormHousingLowerCart | `15-34_Worm_housing_lower_cart_v04_1pcs_N0.4_PETG` | v04 (C, D, E, #430) | 1 | N0.4_PETG | printed: the cartridge worm stage's lower housing, with a 1.5 deep relief round the bottom idler axle's nut over its tension travel (#430) |
 | 15-35 | WormHousingUpperCart | `15-35_Worm_housing_upper_cart_v03_1pcs_N0.4_PETG` | v03 (C, D, E) | 1 | N0.4_PETG | printed: its upper housing |
 | 15-36 | BearingCarrierCart | `15-36_Bearing_carrier_cart_v02_6061_7mm_2pcs_machined` | v02 (D, E) | 2 | machined | as 15-31, in the cartridge stage |
-| 15-37 | CartSpine | `15-37_Cart_spine_v03_steel_tube_0.75in_0.120in_wall_1pcs_stock` | v03 (C, D, E) | 1 | stock | "a 3/4 in square low-carbon steel tube, 0.120 in wall (stock size ASSUMED, not read)", one M5 rivet nut hole |
+| 15-37 | CartSpine | `15-37_Cart_spine_v04_steel_tube_0.75in_0.120in_wall_1pcs_stock` | v04 (C, D, E, #430) | 1 | stock | "a 3/4 in square low-carbon steel tube, 0.120 in wall (stock size ASSUMED, not read)", one M5 rivet nut hole, the idler head's 12.0 slot down its +x wall and 2 x M4 tapped in its -x wall (#430) |
 | 15-38 | CartSaddle | `15-38_Cart_saddle_v02_steel_1pcs_TBD` | v02 (D, E) | 1 | TBD | steel: the solid saddle under the spine; no bar size named |
 | 15-39 | BasePost1 | `15-39_Cart_base_post_1_v02_1018_bar_0.5x0.75in_1pcs_stock` | v02 (D, E) | 1 | stock | "two 1/2 x 3/4 in 1018 bars standing on edge" |
 | 15-40 | BasePost2 | `15-40_Cart_base_post_2_v02_1018_bar_0.5x0.75in_1pcs_stock` | v02 (D, E) | 1 | stock | the second bar, with the cable tie holes |
-| 15-41 | BaseBar | `15-41_Cart_base_bar_v03_1018_6.35mm_1pcs_laser` | v03 (C, D, E) | 1 | laser | steel: "a 1018 plate 1/4 in across them", slotted round both belt runs |
-| 15-42 | IdlerBlockCD | `15-42_Cart_idler_block_v01_6061_1pcs_TBD` | v01 (E) | 1 | TBD | cut: the 6061 block for the bottom idler's M5 axle; cannot be made as drawn (edge M4 joints, the idler's width), #430 |
-| 15-43 | IdlerHeadCD | `15-43_Cart_idler_head_v03_6061_1pcs_TBD` | v03 (C, D, E) | 1 | TBD | cut: the 6061 idler head on the spine top, two M5 axles; cannot be made as drawn (edge M4 joints, the idler's width), #430 |
+| 15-41 | BaseBar | `15-41_Cart_base_bar_v04_1018_6.35mm_1pcs_laser` | v04 (C, D, E, #430) | 1 | laser | steel: "a 1018 plate 1/4 in across them", slotted round both belt runs, one M4 tapped hole for the bottom idler's jack screw (#430) |
+| 15-42 | IdlerBlockCD | `15-42_Cart_idler_block_v02_6061_4.75mm_1pcs_laser` | v02 (E, #430) | 1 | laser | 6061 .187, the bottom idler's M5 axle (tapped), 2 x M4 tapped for its guide screws in the angle 15-59; slides in z as the cartridge belt's tensioner (#430, #439) |
+| 15-43 | IdlerHeadCD | `15-43_Cart_idler_head_v04_6061_4.75mm_1pcs_laser` | v04 (C, D, E, #430) | 1 | laser | 6061 .187, two M5 axles (tapped), a tongue into the spine's slot with 2 x M4 countersunk (#430) |
 | 15-44 | CarriageArmC | `15-44_Cart_carriage_C_v03_6061_1pcs_machined` | v03 (C, D, E) | 1 | machined | "one machined 6061 part": a 3/16 in plate and a 3/8 in web |
 | 15-45 | CarriageArmD | `15-45_Cart_carriage_D_v03_6061_1pcs_machined` | v03 (C, D, E) | 1 | machined | the same, for D |
 | 15-46 | PadCart | `15-46_Cart_pad_v03_6061_4.76mm_2pcs_laser` | v03 (C, D, E) | 2 | laser | cut: the 3/16 in 6061 pad disc of carriages C and D, r 54 |
 | 15-47 | StorageTie | `15-47_Storage_tie_v03_mild_steel_1.88mm_1pcs_laser` | v03 (D, E, #410) | 1 | laser | a steel bar on edge, 1.88 x 37 (.074, #410), cut from sheet, with a 5.5 clearance hole for its PE screw |
 | 15-48 | StowPointPost | `15-48_Stow_point_post_v02_1018_bar_12mm_welded_1pcs_TBD` | v02 (D, E) | 1 | TBD | steel: a 12 mm square 1018 post welded to a steel foot plate |
 | 15-49 | RiserTiePost | `15-49_Riser_tie_post_v01_1018_bar_12mm_welded_1pcs_TBD` | v01 (E) | 1 | TBD | steel: the same build (`stowage_interface.py` `RiserTiePost`) |
+| 15-59 | IdlerBlockAngleCD | `15-59_Cart_idler_block_angle_v01_steel_angle_1x1x0.125in_1pcs_stock` | v01 (#430) | 1 | stock | a steel angle 1 x 1 x 1/8 in cut 19 long (stock size ASSUMED), one slot open at its leg's top for 15-42's guide screws over the tension travel, its foot bolted to the table (#430) |
 
-For the owner: 7 rows are `TBD`: 15-11, 15-16, 15-38, 15-48, 15-49 (none is a flat part), and 15-42 and 15-43, which cannot be made as drawn (#430). #410 set the other flat parts to `laser` at SendCutSend stock thicknesses, or to `machined` (the 608 carriers). The process token in each name changes when the owner picks one; the ID, name, version, tags and pcs stay.
+For the owner: 5 rows are `TBD`: 15-11, 15-16, 15-38, 15-48, 15-49 (none is a flat part). #430 made 15-42 and 15-43 `laser` around the 3693N11 idler. #410 set the other flat parts to `laser` at SendCutSend stock thicknesses, or to `machined` (the 608 carriers). The process token in each name changes when the owner picks one; the ID, name, version, tags and pcs stay.
 
 ### 16 Head interface
 
