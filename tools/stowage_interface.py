@@ -27,11 +27,13 @@
 import math
 
 IN = 25.4
-Version = "v20261205-E"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
+Version = "v20261207-F"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
                             # v4 (layout D1, owner 2026-11-28): counts 44 and 42, the 30T drives, new pad lows and
                             # travels, the library carriage sweep below z 97, and the routes moved out of it; D: for
                             # #387, the beams placed (BeamPlaces) and their keep-ins, and the beams on 5 V; E: for
-                            # #396, the tower drives at 1/4 step (#393) and the home frame rule (HomeU, HomeI)
+                            # #396, the tower drives at 1/4 step (#393) and the home frame rule (HomeU, HomeI); F:
+                            # for #421, the control box on 12.954 feet (#350): the lid and the tower seats rise
+                            # 12.954, the lift-out lift is 25 and SlideBand is derived (unchanged)
 
 # ------------------------------------------------------------------------------------------------ frame
 Frame = dict(
@@ -44,9 +46,16 @@ Frame = dict(
     BoxH=279.4,                          # tools/draw_wiring.py BoxH: the 2020 frame
     PanelT=3.175,                        # tools/draw_wiring.py PanelT
     HeadM5H=5.0,                         # tools/draw_wiring.py HeadM5H: panel screw heads stand 5 proud
-    # ADR-0015: the box comes out by lifting 37.95 (33.0 to 47.4) and sliding forward under the front
-    # middle member, whose underside is at z 335 (build_mask_stowage.py BoxLift, MiddleMemberZ)
-    BoxLift=37.95,
+    # #350 (owner and control box lead, 2026-12-07): the control box stands on rubber feet 0.51 in tall (the
+    # owner's 1 in feet; tools/draw_wiring.py FootH), the gantry and this strip stay on the bench, so z here is
+    # from the bench and the box's bottom is at FootH
+    FootH=0.51 * IN,                     # 12.954
+    # ADR-0015 as revised by #350 (control box lead, 2026-12-07): the box comes out by lifting 25 and sliding
+    # forward under the front middle member. Its underside is at z 335 (owner, scan answers 2026-12-05); the
+    # lift-out needs it at 330.529 or higher (box top heads 300.529 + lift 25 + LiftMargin 5, control box lead,
+    # #350), and the lifted box's top heads at 325.529 leave 9.47 under it. build_mask_stowage.py BoxLift,
+    # MiddleMemberZ
+    BoxLift=25.0,
     MiddleMemberZ=335.0,
     StoragePlanMargin=1.0,               # build_mask_stowage.py PlanMargin and build_belt_elevator.py's 1 mm to
                                          # the box's screw heads: the strip's usable right edge is BoxLeft - 1
@@ -61,8 +70,8 @@ Frame = dict(
 # front and back lower members at the box, and the answer may shift every strip y. #276's ring table is authoritative
 # for the box once it lands.
 Frame["BoxY0"] = Frame["PanelT"]                                          # 3.175, ASSUMED (#276)
-Frame["BoxTop"] = Frame["BoxH"] + Frame["PanelT"]                         # 282.575: the top panel's surface
-Frame["BoxTopHeads"] = Frame["BoxTop"] + Frame["HeadM5H"]                 # 287.575: over its screw heads
+Frame["BoxTop"] = Frame["FootH"] + Frame["BoxH"] + Frame["PanelT"]        # 295.529: the top panel's surface
+Frame["BoxTopHeads"] = Frame["BoxTop"] + Frame["HeadM5H"]                 # 300.529: over its screw heads
 Frame["BoxLeft"] = Frame["StripW"] - Frame["PanelT"] - Frame["HeadM5H"]   # 258.525: the left panel's screw heads
 # Every strip keep-in is clipped 1 mm inside the strip's edges (storage lead, 2026-11-28), as the library stack
 # zones are (build_belt_elevator.py: x 1.0..257.5). What stands past the strip's left edge (x 0, machine X 350) and
@@ -71,7 +80,7 @@ Frame["StripUseX"] = (Frame["StoragePlanMargin"], Frame["BoxLeft"] - Frame["Stor
 Frame["StripUseY"] = (Frame["StoragePlanMargin"], Frame["StripD"] - Frame["StoragePlanMargin"])   # 1 .. 457.7875
 Frame["LidX"] = (Frame["StripW"], Frame["StripW"] + Frame["BoxW"])         # 266.7 .. 609.6
 Frame["LidY"] = (Frame["BoxY0"], Frame["BoxY0"] + Frame["BoxDepth"])       # 3.175 .. 460.175
-Frame["LiftClearZ"] = Frame["MiddleMemberZ"] - Frame["BoxLift"]           # 297.05: nothing on the lid above
+Frame["LiftClearZ"] = Frame["MiddleMemberZ"] - Frame["BoxLift"]           # 310.0: nothing on the lid above
                                                                           # this during a lift-out (ADR-0015)
 
 # Transform to machine coordinates.
@@ -193,8 +202,8 @@ Faces = dict(
     TowerStandH=20.0,                    # build_mask_stowage.py TowerStandH: tower seat above the top panel
 )
 Faces["LibFace"] = Faces["S0"] - Item["BarePitch"] + Item["ComboPitch"]   # 344.328: every library pick and place
-Faces["TowerSeat"] = Frame["BoxTop"] + Faces["TowerStandH"]               # 302.575
-Faces["TowerPick"] = Faces["TowerSeat"] + Item["ComboPitch"]              # 308.037, bare or armed
+Faces["TowerSeat"] = Frame["BoxTop"] + Faces["TowerStandH"]               # 315.529
+Faces["TowerPick"] = Faces["TowerSeat"] + Item["ComboPitch"]              # 320.991, bare or armed
 Faces["CRim"] = Faces["CPick"] - Item["CartPitch"] - 1.0                  # 344.238: C's top cartridge stands free
 Faces["DRelease"] = Faces["DEject"] - Item["CartPitch"]                   # 350.238: a spent cartridge's bottom
                                                                           # when the head lets go over D
@@ -663,12 +672,17 @@ HandSection = 100.0
 BoxSlideClear = 1.0
 # Revision B (#282; control box lead via the storage lead, 2026-11-28): the box's lift-out wants LiftMargin (5 mm,
 # tools/draw_wiring.py GantryChecks()) at its left panel's screw heads over the whole slide, so in the band the raised
-# box sweeps, from its lifted bottom to its lifted top (lift 37.954, box top 287.575 + lift), rigid parts (tubes,
+# box sweeps, from its lifted bottom to its lifted top (feet 12.954 + lift 25, box top heads 300.529 + lift; until
+# #421 no feet and lift 37.954, the same band), rigid parts (tubes,
 # risers, brackets, spines, the tie) stay at x <= RigidX and flexible routes and clipped cables at x <= FlexX. This
 # replaces BoxSlideClear (1.0 mm, x <= 257.525) in that band; below and above it BoxSlideClear still holds.
 # FloorZ1: the raised box's bottom (Z0) less LiftMargin; below it the strip may use x up to BoxSlideClear (the floor
 # connector and the beam plug stow, z <= 30, control box lead 2026-11-28). The checks use FloorZ1..Z1 as the band.
-SlideBand = dict(Z0=37.954, Z1=325.529, FloorZ1=32.954, RigidX=253.5, FlexX=256.5)
+# #421: derived from the feet and the lift; the band is where it was before the feet (asserted).
+SlideBand = dict(Z0=Frame["FootH"] + Frame["BoxLift"], Z1=Frame["BoxTopHeads"] + Frame["BoxLift"],
+                 FloorZ1=Frame["FootH"] + Frame["BoxLift"] - 5.0, RigidX=253.5, FlexX=256.5)  # 5: LiftMargin
+assert all(abs(SlideBand[k] - v) < 1e-6 for k, v in (("Z0", 37.954), ("Z1", 325.529), ("FloorZ1", 32.954))), \
+    "SlideBand moved: %r" % (SlideBand,)
 # Flexible routes inside the slide band (control box lead's conditions): tied flat to a rigid part at least every
 # 100 mm; no free loops; no clip heads or tie tails pointing toward the box, and tails cut flush.
 RouteRule = ("a cable inside the slide band (x > RigidX) is tied flat to a rigid part at least every 100 mm, has no free "
@@ -693,8 +707,9 @@ CloseRouteStretch = dict(X=None, Y=None, Gap=None, MaxNearLength=150.0, NearGap=
                                 "terminal (USLKG 5) at the field rail's end by UL; never to 0V-S or the shield bar")
 
 # ------------------------------------------------------------------------------------- box lid rule
-# #276 and ADR-0015: during a lift-out the box rises 38 under the front middle member (underside z 335), which
-# leaves about 9.4 mm over the top panel's M5 heads (z 287.6). Anything taller on the lid comes off without tools,
+# #276 and ADR-0015 (lift revised by #350): during a lift-out the box rises 25 under the front middle member
+# (underside z 335), which leaves 9.47 mm over the top panel's M5 heads (z 300.529, on the feet).
+# Anything taller on the lid comes off without tools,
 # sits on hard points through the top panel into the lid ring, and covers none of the top panel's driver vents.
 # The towers and the camera mount stand on the lid cross member below.
 # Driver vents (tools/draw_wiring.py TopVents(), ADR-0022): 24 slots, 4 wide on an 8 pitch, three over each
@@ -708,7 +723,8 @@ LidRing = dict(Member=20.0,
                FrontY=(Frame["BoxY0"], Frame["BoxY0"] + 20.0),
                BackY=(Frame["BoxY0"] + Frame["BoxDepth"] - 20.0, Frame["BoxY0"] + Frame["BoxDepth"]))
 # Lid cross member (control box lead, #276, 2026-11-28): one HFS5-2040 on edge in the lid ring, running front to
-# back along box x, its top flush with the lid ring's top (z BoxH, under the 1/8 in top panel), 20 wide and 40
+# back along box x, its top flush with the lid ring's top (box z BoxH, under the 1/8 in top panel; z FootH + BoxH
+# here, #421), 20 wide and 40
 # deep, end-tapped M5 into the front and back ring members, no corner brackets; part of the lid module. The towers
 # and the camera mount stand on it. The towers stay at strip x 345.0 and the member is centered under them, at box y
 # 78.3, band 68.3..88.3 (confirmed by the control box lead, #276, 2026-11-28; #276 first gave box y 86.5, which is
@@ -717,7 +733,7 @@ LidMemberBoxY = (Axes["T1"][0] - Frame["StripW"] - 10.0, Axes["T1"][0] - Frame["
 LidMember = dict(Section="HFS5-2040 on edge", X=(Frame["StripW"] + LidMemberBoxY[0], Frame["StripW"] + LidMemberBoxY[1]),
                  Depth=40.0,
                  Y=(Frame["BoxY0"] + 20.0, Frame["BoxY0"] + Frame["BoxDepth"] - 20.0),
-                 ZTop=Frame["BoxH"])
+                 ZTop=Frame["FootH"] + Frame["BoxH"])
 # Hard points (#276): two knurled M5 thumb screws per tower into roll-in T-nuts in the member's top slot, on its
 # centerline at +-40 along box x from the tower axis, through the foot and the top panel; they hold a tower down
 # against the latch pull only, and a tower comes off by hand. The camera mount uses two on the same centerline.
