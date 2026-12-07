@@ -631,10 +631,10 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <circle cx="60.12" cy="134.84" r="0.45" fill="#000"/>
 <circle cx="10.7" cy="134.84" r="2.7" fill="#fff" stroke="#000" stroke-width="0.25"/>
 <path d="M216.07 60.84 L264.55 88.83 L264.78 88.7 L216.29 60.71 Z" style="fill:#77AADD;fill-opacity:1" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
-<path d="M264.55 103.13 L264.78 103 L264.78 88.7 L264.55 88.83 Z" style="fill:#77AADD;fill-opacity:1" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
-<path d="M264.55 103.13 L264.78 103 L264.78 88.7 L264.55 88.83 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
-<path d="M216.07 75.14 L264.55 103.13 L264.55 88.83 L216.07 60.84 Z" style="fill:#77AADD;fill-opacity:1" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
-<path d="M216.07 75.14 L264.55 103.13 L264.55 88.83 L216.07 60.84 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
+<path d="M264.55 101.33 L264.78 101.2 L264.78 88.7 L264.55 88.83 Z" style="fill:#77AADD;fill-opacity:1" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M264.55 101.33 L264.78 101.2 L264.78 88.7 L264.55 88.83 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
+<path d="M216.07 73.34 L264.55 101.33 L264.55 88.83 L216.07 60.84 Z" style="fill:#77AADD;fill-opacity:1" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M216.07 73.34 L264.55 101.33 L264.55 88.83 L216.07 60.84 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
 <path d="M151 97.88 L151.45 98.14 L216.07 60.84 L215.62 60.58 Z" style="fill:#77AADD;fill-opacity:0.35" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
 <path d="M151.45 112.44 L216.07 75.14 L216.07 60.84 L151.45 98.14 Z" style="fill:#77AADD;fill-opacity:0.35" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
 <path d="M151.45 112.44 L216.07 75.14 L216.07 60.84 L151.45 98.14 Z" style="fill:#000;fill-opacity:0.05" stroke="none"/>
@@ -981,10 +981,10 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path d="M199.93 140.44 L200.38 140.69 L200.38 126.39 L199.93 126.14 Z" style="fill:#77AADD;fill-opacity:0.35" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
 <path d="M199.93 140.44 L200.38 140.69 L200.38 126.39 L199.93 126.14 Z" style="fill:#000;fill-opacity:0.1" stroke="none"/>
 <path d="M151 98.4 L199.48 126.39 L199.93 126.14 L151.45 98.14 Z" style="fill:#77AADD;fill-opacity:0.35" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
-<path d="M199.48 140.69 L199.93 140.44 L199.93 126.14 L199.48 126.39 Z" style="fill:#77AADD;fill-opacity:0.35" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
-<path d="M199.48 140.69 L199.93 140.44 L199.93 126.14 L199.48 126.39 Z" style="fill:#000;fill-opacity:0.05" stroke="none"/>
-<path d="M151 112.7 L199.48 140.69 L199.48 126.39 L151 98.4 Z" style="fill:#77AADD;fill-opacity:0.35" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
-<path d="M151 112.7 L199.48 140.69 L199.48 126.39 L151 98.4 Z" style="fill:#000;fill-opacity:0.1" stroke="none"/>
+<path d="M199.48 138.9 L199.93 138.64 L199.93 126.14 L199.48 126.39 Z" style="fill:#77AADD;fill-opacity:0.35" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M199.48 138.9 L199.93 138.64 L199.93 126.14 L199.48 126.39 Z" style="fill:#000;fill-opacity:0.05" stroke="none"/>
+<path d="M151 110.91 L199.48 138.9 L199.48 126.39 L151 98.4 Z" style="fill:#77AADD;fill-opacity:0.35" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M151 110.91 L199.48 138.9 L199.48 126.39 L151 98.4 Z" style="fill:#000;fill-opacity:0.1" stroke="none"/>
 <path d="M199.44 119.56 L199.93 119.85 L202.76 118.22 L202.27 117.93 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M199.93 122.62 L202.76 120.99 L202.76 118.22 L199.93 119.85 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M199.93 122.62 L202.76 120.99 L202.76 118.22 L199.93 119.85 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
@@ -1257,9 +1257,9 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <line x1="149.4" y1="105.16" x2="151.22" y2="105.16" stroke="#000" stroke-width="0.15"/>
 <circle cx="151.22" cy="105.16" r="0.45" fill="#000"/>
 <circle cx="146.7" cy="105.16" r="2.7" fill="#fff" stroke="#000" stroke-width="0.25"/>
-<line x1="149.4" y1="119.55" x2="175.24" y2="119.55" stroke="#000" stroke-width="0.15"/>
-<circle cx="175.24" cy="119.55" r="0.45" fill="#000"/>
-<circle cx="146.7" cy="119.55" r="2.7" fill="#fff" stroke="#000" stroke-width="0.25"/>
+<line x1="149.4" y1="118.65" x2="175.24" y2="118.65" stroke="#000" stroke-width="0.15"/>
+<circle cx="175.24" cy="118.65" r="0.45" fill="#000"/>
+<circle cx="146.7" cy="118.65" r="2.7" fill="#fff" stroke="#000" stroke-width="0.25"/>
 <line x1="149.4" y1="133.41" x2="200.16" y2="133.41" stroke="#000" stroke-width="0.15"/>
 <circle cx="200.16" cy="133.41" r="0.45" fill="#000"/>
 <circle cx="146.7" cy="133.41" r="2.7" fill="#fff" stroke="#000" stroke-width="0.25"/>
@@ -1269,11 +1269,11 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <line x1="266.6" y1="76.29" x2="232.47" y2="76.29" stroke="#000" stroke-width="0.15"/>
 <circle cx="232.47" cy="76.29" r="0.45" fill="#000"/>
 <circle cx="269.3" cy="76.29" r="2.7" fill="#fff" stroke="#000" stroke-width="0.25"/>
-<line x1="266.6" y1="95.91" x2="264.66" y2="95.91" stroke="#000" stroke-width="0.15"/>
-<circle cx="264.66" cy="95.91" r="0.45" fill="#000"/>
-<circle cx="269.3" cy="95.91" r="2.7" fill="#fff" stroke="#000" stroke-width="0.25"/>
+<line x1="266.6" y1="95.02" x2="264.66" y2="95.02" stroke="#000" stroke-width="0.15"/>
+<circle cx="264.66" cy="95.02" r="0.45" fill="#000"/>
+<circle cx="269.3" cy="95.02" r="2.7" fill="#fff" stroke="#000" stroke-width="0.25"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: join the modules, panels (steps 9 and 10)</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-07, issue #408, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-07, issues #408 and #350, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 5 of 6</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">9  Upper module onto the lower one</text>
 <text x="10.7" y="135.79" font-size="2.6" text-anchor="middle" font-weight="bold">17</text>
@@ -1297,20 +1297,23 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="146.7" y="68.8" font-size="2.6" text-anchor="middle" font-weight="bold">12</text>
 <text x="146.7" y="81.9" font-size="2.6" text-anchor="middle" font-weight="bold">14</text>
 <text x="146.7" y="106.11" font-size="2.6" text-anchor="middle" font-weight="bold">8</text>
-<text x="146.7" y="120.5" font-size="2.6" text-anchor="middle" font-weight="bold">10</text>
+<text x="146.7" y="119.6" font-size="2.6" text-anchor="middle" font-weight="bold">10</text>
 <text x="146.7" y="134.36" font-size="2.6" text-anchor="middle" font-weight="bold">9</text>
 <text x="269.3" y="60.12" font-size="2.6" text-anchor="middle" font-weight="bold">15</text>
 <text x="269.3" y="77.24" font-size="2.6" text-anchor="middle" font-weight="bold">13</text>
-<text x="269.3" y="96.86" font-size="2.6" text-anchor="middle" font-weight="bold">11</text>
+<text x="269.3" y="95.97" font-size="2.6" text-anchor="middle" font-weight="bold">11</text>
 <text x="144" y="160.5" font-size="2.15">-</text>
 <text x="146" y="160.5" font-size="2.15">M5 roll-in T-nuts first, at the panel holes. Acrylic (8, 9, 10, 12,</text>
-<text x="146" y="163.25" font-size="2.15">13, 14, 15, 16): 44 x M5 x 8; the aluminum lower back (11): 2 x M5 x</text>
+<text x="146" y="163.25" font-size="2.15">13, 14, 15, 16): 36 x M5 x 8; the aluminum lower back (11): 4 x M5 x</text>
 <text x="146" y="166" font-size="2.15">8 with a flat washer. Snug the acrylic by hand.</text>
 <text x="144" y="169.26" font-size="2.15">-</text>
-<text x="146" y="169.26" font-size="2.15">The lower front and back panels' bottom post holes are 5.5 x 10</text>
-<text x="146" y="172.01" font-size="2.15">slots: those 4 screws go in with the mount brackets, in the gantry</text>
-<text x="146" y="174.76" font-size="2.15">(page 6).</text>
-<text x="144" y="178.01" font-size="2.15">-</text>
-<text x="146" y="178.01" font-size="2.15">Top (16) last: 8 x M5 x 8 into the lid ring only, so the lid comes</text>
-<text x="146" y="180.76" font-size="2.15">off alone.</text>
+<text x="146" y="169.26" font-size="2.15">The lower front and back panels start at z 11, over the bottom ring,</text>
+<text x="146" y="172.01" font-size="2.15">with their bottom screws at z 16. The upper side, right's bottom</text>
+<text x="146" y="174.76" font-size="2.15">post holes are 5.5 x 12 slots: those 2 screws go in with the mount</text>
+<text x="146" y="177.51" font-size="2.15">brackets, in the gantry (page 6). The 8 screws beside the right</text>
+<text x="146" y="180.26" font-size="2.15">gantry member are ISO 7380 button heads, never socket heads (page</text>
+<text x="146" y="183.02" font-size="2.15">6).</text>
+<text x="144" y="186.27" font-size="2.15">-</text>
+<text x="146" y="186.27" font-size="2.15">Top (16) last: 8 x M5 x 8 into the lid ring only, so the lid comes</text>
+<text x="146" y="189.02" font-size="2.15">off alone.</text>
 </svg>

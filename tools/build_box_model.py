@@ -41,8 +41,8 @@ V = App.Vector
 
 BracketW = W.BracketW              # cast corner bracket across, from the generator (the kit's listing)
 GantryOverhang = 60.0              # the gantry members are drawn this far past the box on each side
+FootD = W.FootD                    # rubber foot diameter, from the generator (the BoM's foot)
 # What the generator does not size. Each is drawn and flagged SizeSource = assumed.
-FootD = 20.0                       # rubber foot diameter; sheet 4 draws the feet 20 wide
 StudD, StudH = 5.0, 15.0           # M5 PE stud and how far it stands off its plate or panel
 GrommetTall = 0.83 * 25.4          # grommet with its flange, from the listing's drawing (draw_wiring)
 SleeveIn = 16.0                    # sleeve standing inside a 3 mm wall (draw_wiring)
@@ -235,24 +235,48 @@ def Brackets():
 
 
 def MountBracketSolids():
-    """[(label, shape)]: the four gantry mount brackets (MountBrackets()), each with its inside corner
-    on its panel's outer face at a lower member's top face, the horizontal leg out over the member and
-    the vertical leg up the panel."""
+    """[(label, shape)]: the gantry mount brackets (MountBrackets(), ADR-0036). Each bracket's inside corner
+    lies on its spacer (MountSpacer()), the spacer on the mount panel's outer face (MountPanelOf()), at the right middle
+    member's top face; the horizontal leg runs out over the member and the vertical leg up the panel."""
     out = []
-    for wall, u in W.MountBrackets():
-        face, out_ = (-W.PanelT, -1) if wall == "front" else (W.BoxD + W.BasePlateT, 1)
-        out.append(("mount bracket, %s, at the %s post" % (wall, "left" if u < W.BoxW / 2 else "right"),
-                    BracketSolid((face, u, W.Frame), (out_, 0, 0), (0, 0, 1), (0, 1, 0))))
+    face = W.BoxW + W.PanelT
+    for wall, u, zs in W.MountBrackets():
+        if wall != "right":
+            raise ValueError("the model draws mount brackets on the right wall only, not %s" % wall)
+        sp = W.MountSpacer(W.MountPlay[wall])
+        out.append(("mount bracket, right, at the %s post" % ("front" if u < W.BoxD / 2 else "back"),
+                    BracketSolid((u, face + sp, zs - W.BracketHoleIn), (0, 1, 0), (0, 0, 1), (1, 0, 0))))
+    return out
+
+
+def MountSpacerSolids():
+    """[(label, shape)]: each mount bracket's spacer block (MountSpacerBoxes()) with its 5.5 hole."""
+    out = []
+    for wall, u, (x0, y0, z0, x1, y1, z1) in W.MountSpacerBoxes():
+        zs = (z0 + z1) / 2
+        block = Part.makeBox(y1 - y0, x1 - x0, z1 - z0, Fc(x0, y0, z0))
+        block = block.cut(Part.makeCylinder(W.HoleM5 / 2, y1 - y0 + 2, Fc(u, y0 - 1, zs), Fc(0, 1, 0)))
+        out.append(("mount spacer, %s thick, %s, at the %s post" % (W.Mm(y1 - y0), wall,
+                                                                    "front" if u < W.BoxD / 2 else "back"), block))
     return out
 
 
 def GantryRails():
-    """[(label, box)]: the gantry members of GantryMembers, in the planes of the box's front and back
-    faces (the lower panels' outer faces), drawn GantryOverhang past the box on each side."""
+    """[(label, box)]: the gantry members of GantryMembers in box coordinates (z = h - FootH): the front and
+    back ones in the planes of the box's front and back faces, drawn GantryOverhang past the box on each side,
+    the right ones beside its right face at their play (MountPlay, the lower one HeadM5H out), between the front
+    and back members' inner faces. The front lower member's inner face is BoxFrontGap ahead of the frame (the
+    frame centred in the measured gap), the back one the measured gap less that behind it."""
     F = W.Frame
+    back = W.BoxD + sum(W.LowerGapResidual) / 2 - W.BoxFrontGap
     out = []
-    for wall, name, z0 in W.GantryMembers:
-        x0 = -W.PanelT - F if wall == "front" else W.BoxD + W.BasePlateT
+    for wall, name, h in W.GantryMembers:
+        z0 = h - W.FootH
+        if wall == "right":
+            y0 = W.BoxW + W.PanelT + (W.MountPlay["right"] if name == "middle" else W.HeadM5H)
+            out.append(("%s %s" % (wall, name), (-W.BoxFrontGap, y0, z0, back, y0 + F, z0 + F)))
+            continue
+        x0 = -W.BoxFrontGap - F if wall == "front" else back
         out.append(("%s %s" % (wall, name),
                     (x0, -GantryOverhang, z0, x0 + F, W.BoxW + GantryOverhang, z0 + F)))
     return out
@@ -459,9 +483,9 @@ def Build():
     lower = Group(root, "Lower module: 110 VAC and 24 V power", "App::Part")
     feet = Group(lower, "Feet")
     for name, i, j in Corners:
-        x, y = W.PostCentres[2 * i + j]
+        x, y = W.FootCentres[2 * i + j]
         AddShape(feet, "Foot", "rubber foot, " + name, Part.makeCylinder(FootD / 2, W.FootH, Fc(x, y, -W.FootH)),
-                 RubberFill, Kind="foot", SizeSource="assumed")
+                 RubberFill, Kind="foot", SizeSource="sourced")
     AddShape(lower, "Plate", "base plate, 1/16 in 5052", PlateSolid("base", 0.0, W.BasePlateT), W.PlateFill,
              Kind="deck plate", SizeSource="sourced")
     PeStud(lower, "base", W.LoDeck)
@@ -473,10 +497,12 @@ def Build():
     AddBox(zone, "Zone", "110 VAC zone: MainsGap outside the mains parts to the ring",
            (W.MainsZoneX, W.MainsZoneY, W.LoDeck, D - F, Wd - F, W.UpPlate0), W.ZoneFill["110"], ZoneTransp,
            Kind="zone", SizeSource="sourced")
-    PanelGroup(lower, [n for n, wz in W.PanelWall.items() if wz[1] == 0.0])
-    mounts = Group(lower, "Gantry mount brackets (come out with the box)")
+    PanelGroup(lower, [n for n in W.PanelWall if W.IsLower(n)])
+    mounts = Group(lower, "Gantry mount brackets and spacers (off before the lift-out)")
     for label, shape in MountBracketSolids():
         AddShape(mounts, "Bracket", label, shape, W.BracketFill, Kind="corner bracket", SizeSource="assumed")
+    for label, shape in MountSpacerSolids():
+        AddShape(mounts, "Spacer", label, shape, StudFill, Kind="spacer block", SizeSource="assumed")
 
     BracketGroup(root, "Module joint: lower posts to mid ring", ("lower post to mid ring",))
 
@@ -489,7 +515,7 @@ def Build():
     FrameGroup(upper, "Upper posts", Posts(W.UpDeck, W.TopIn), W.PostFill)
     BracketGroup(upper, "Upper post brackets", ("upper post on the upper plate",))
     DeckGroups(upper, "upper")
-    PanelGroup(upper, [n for n, wz in W.PanelWall.items() if 0.0 < wz[1] < W.BoxH])
+    PanelGroup(upper, [n for n, wz in W.PanelWall.items() if not W.IsLower(n) and wz[0] != "top"])
     lid = Group(upper, "Lid: off alone with 4 screws", "App::Part")
     FrameGroup(lid, "Lid ring", RingRails(W.TopIn, True), W.LidFill)
     BracketGroup(lid, "Lid ring brackets", ("lid ring corner",))
@@ -521,15 +547,17 @@ def NotesText():
         "SizeSource. Acrylic panels are drawn 80 % transparent, the aluminum back panel opaque.",
         "The pink volume is the 110 VAC zone of ADR-0013, not a part.",
         "",
-        "Assumed here, not in the generator: foot diameter %s, PE stud %s long,"
-        % (W.Mm(FootD), W.Mm(StudH)),
+        "Assumed here, not in the generator: PE stud %s long,"
+        % W.Mm(StudH),
         "grommet sleeve wall %s, door gland body and locknut size." % W.Mm(GrommetWall),
         "",
-        "The gantry (sheet 5, issue #158): its members in the box's face planes, %s past the box on each"
+        "The gantry (sheet 5, issue #158, ADR-0036) stands on the bench, the box on its feet: the front and back",
+        "members in the box's face planes, %s past the box on each side, the right ones beside its right"
         % W.Mm(GantryOverhang),
-        "side, at the owner's heights of 2026-10-19 with the front middle member raised to %s over the"
+        "face, at the owner's heights with the front middle member raised to %s over the lower one and the"
         % W.Mm(W.GantryMidGap),
-        "lower one; the four mount brackets belong to the lower module and come out with the box.",
+        "right middle member set to h %s for the 2 mount brackets, which come off before the lift-out."
+        % W.Mm(round(W.RightMidTopH, 1)),
         "Not modeled: wires, screws, T-nuts, nuts and tails under the plates, the locating studs,",
         "ground bars, the IEC inlet and the PSU vent (both still open in PanelOpen()).",
     ])
