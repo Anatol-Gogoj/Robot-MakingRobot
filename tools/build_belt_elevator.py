@@ -148,7 +148,7 @@ PartFiles = {
     "LibSpineFoot": "15-11_Lib_spine_foot_v02_6061_1pcs_TBD",
     "LibSpineFin": "15-12_Lib_spine_fin_v03_6061_4.76mm_1pcs_laser",
     "LibBasePlate": "15-13_Lib_base_plate_v03_6061_6.35mm_1pcs_laser",
-    "LibHeadPlate": "15-14_Lib_head_plate_v03_6061_4.76mm_1pcs_TBD",
+    "LibHeadPlate": "15-14_Lib_head_plate_v04_6061_4.76mm_1pcs_TBD",     # CHANGED (#417): v04, the web joins the arm
     "LibIdlerCheek": "15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_TBD",
     "ShaftBlockLib": "15-16_Lib_shaft_block_v03_6061_10mm_1pcs_TBD",
     "RailStopLib": "15-17_Lib_rail_stop_v02_steel_2pcs_TBD",
@@ -491,15 +491,34 @@ LA = dict(
 
 # ---- ADDED (v3, interface revision): the StorageTie. A steel flat bar on edge, 2 x 37, straight along x through the
 # 3 mm gap between C's and D's keep-ins (0.5 mm to each keep-in, 1.0 mm to each real tube at x 196, both tight). Its
-# -x end meets the end face of an in-plane arm of the library head plate (6.35 6061), its +x end the cartridge spine's
+# -x end meets the end face of an in-plane arm of the library head plate (4.76 6061), its +x end the cartridge spine's
 # -x face; both joints are bolted angles (2 x M4 each, ASSUMED, not modelled). It braces both towers' tops in x; a
 # bar this thin has no stiffness across its plane, so in y each spine stands alone (the dogleg first approved could
 # not carry force round its bend). The arm keeps r >= 73.5 from A's axis wherever it is not between A's ears, so it
 # stays outside A's stack. A tapped M5 hole near its -x end takes its own PE lead (ADR-0009), screw and ring lug
 # ASSUMED 6 mm proud each side.
+# CHANGED (#417): a bridge joins the arm to the plate's wide part (HeadWeb, the storage lead's pick). v4's narrow and
+# wide parts no longer reached the arm, so from v4 to #417 the arm was a separate solid and the prop force had no path
+# into the spine top.
 ST = dict(X=(138.0, 234.45), Y=(152.69, 154.69), T=2.0, Z=(300.0, 337.0),
           Arm=[(110.0, 164.15), (129.0, 164.15), (138.0, 158.0), (138.0, 150.0), (126.0, 150.0)],
-          PeX=143.0, PeZ=318.5, PeR=4.0, PeH=6.0)
+          PeX=143.0, PeZ=318.5, PeR=4.0, PeH=6.0,
+          # ADDED (#417): the bridge from the arm to the plate's wide part (HeadWeb) laps this far into each
+          WebLap=1.0)
+
+
+def HeadWeb(ch):
+    """ADDED (#417, storage lead's pick): the plan outline (x, y) of the head plate's bridge, from the arm's top edge
+    (ST Arm, y 164.15) to the wide part over the cheeks (from y ch["hub"][0], x HeadWideX..CheekX[1]), over x from the
+    arm's -x top corner (110) to the wide part's +x edge (CheekX[1], 126). Its -x corner is the arm's own, so the arm's
+    r >= 73.5 from A's axis still holds; it laps WebLap into the arm (inside the arm's sloped -x edge) and into the wide
+    part, so the fuse makes one solid."""
+    lap = ST["WebLap"]
+    xa, ya = ST["Arm"][0]
+    yw, xc = ch["hub"][0], LA["CheekX"][1]
+    return [(xa, ya), (xa + 2 * lap, ya - lap), (xc, ya - lap), (xc, yw + lap), (xa, yw + lap)]
+
+
 # ADDED (v3): the library spine's own PE lead (ADR-0009; not through fasteners) on an M5 rivet nut in the spine
 # tube's -y face, left of rail A and under carriage A's lowest blocks; screw and ring lug ASSUMED 5.5 mm proud
 LibPe = dict(X=60.0, Z=38.0, R=4.75, H=5.5)
@@ -1052,7 +1071,13 @@ def LibFixed(g):
     head = head.cut(Box(hh[0], hh[1], hh[2], hh[3], hz0 - 1, hz1 + 1))
     # CHANGED (v3): the head plate grows an in-plane arm to the StorageTie (see ST)
     arm = Part.Face(Part.makePolygon([V(x, y, hz0) for x, y in ST["Arm"]] + [V(ST["Arm"][0][0], ST["Arm"][0][1], hz0)]))
-    head = head.fuse(arm.extrude(V(0, 0, LA["HeadT"]))).removeSplitter()
+    head = head.fuse(arm.extrude(V(0, 0, LA["HeadT"])))
+    # ADDED (#417): the bridge that joins the arm to the plate (see ST, HeadWeb). v4 moved the narrow part to y 170 and
+    # the wide part to the -y cheek (y 179.4), which left the arm 14.26 off the plate: the part STEP held two solids and
+    # the arm carried nothing. The bridge lies over carriage A's plate and bias bar, which stay under the head plate at
+    # the highest pad (the travel sweep checks it)
+    web = Part.Face(Part.makePolygon([V(x, y, hz0) for x, y in HeadWeb(ch)] + [V(*HeadWeb(ch)[0], hz0)]))
+    head = head.fuse(web.extrude(V(0, 0, LA["HeadT"]))).removeSplitter()
     items.append(Item("LibHeadPlate", grp, head, "cut", TolYellow, None, "LibHeadPlate"))
     # ADDED (v3): the StorageTie (group StorageTie, owned by the LibraryTower keep-in) and its PE screw
     tie = Box(ST["X"][0], ST["X"][1], ST["Y"][0], ST["Y"][1], ST["Z"][0], ST["Z"][1])
@@ -3076,9 +3101,20 @@ def Joints(g, fixed):
     rows.append(("library spine to base plate: 2 steel angles, 4 x M5, 30 apart", "M5", m2 / 30.0 / 2,
                  "the spine's S2 base moment"))
     rows.append(("library base plate to table: 4 x M5, 40 apart in y", "M5", m2 / 40.0 / 2, "the base moment"))
+    # CHANGED (#417, storage lead): the StorageTie's prop reaches the spine top through the head plate's arm and
+    # bridge, so this joint also takes the prop force along x and its moment about z (lever: the tie line to the spine
+    # tube's centroid in y). The angles are not designed, so the four bolts are taken at the tube's plan corners
+    # (ASSUMED); the moment loads them as a torque on a 4-bolt group. The worst bolt adds the x shear and its torque
+    # share as if aligned (conservative) to the idler's shear in z, at right angles
+    tieF = STR["TieS2"]
+    tieM = tieF * abs(sp["yc"] - (ST["Y"][0] + ST["Y"][1]) / 2)
+    rBolt = math.hypot((LA["SpineX"][1] - LA["SpineX"][0]) / 2, LA["SpineH"] / 2)
+    fzB = (2 * (LA["BeltT0"] + F2)) / 4
+    fxB = tieF / 4 + tieM / (4 * rBolt)
     rows.append(("library head plate to spine top: 2 steel angles, 4 x M4 in rivet nuts", "M4",
-                 (2 * (LA["BeltT0"] + F2)) / 4, "the idler's S2 load in shear (the tube's top stays open for the cables)",
-                 "s"))
+                 math.hypot(fzB, fxB), "the idler's S2 load %.0f N per bolt in z, with the StorageTie's prop "
+                 "%.1f N and %.2f N.m about z, %.1f N per bolt in x (bolts ASSUMED at the tube's corners, r %.1f), "
+                 "in shear (the tube's top stays open for the cables)" % (fzB, tieF, tieM / 1000.0, fxB, rBolt), "s"))
     # cartridge
     q = CartGeom(g)
     f2c = Mat["StallN"] + Mat["NCart"] * Mat["CartN"] + 5.0
@@ -3514,13 +3550,19 @@ def CartStructure(g):
     cbx = lb / (12 * Es * barI)                               # central couple on a simply supported bar
     cby = 1.0 / (4 * Gs * barJs / lb) + hPost / (2 * Es * postI)  # CHANGED (v3): twisting through the slotted section
     # StorageTie prop in x at the tie line: the tie's axial stiffness in series with the library spine tube's x
-    # bending at the head plate (6061 tube alone; the fin adds nothing in x); the head plate's arm is in its own plane
+    # bending at the head plate (6061 tube alone; the fin adds nothing in x). CHANGED (#417): and with the head
+    # plate's arm and bridge in their own plane, a cantilever from the wide part (the hub cheek's -y face) to the tie
+    # line at the bridge's width over its whole length (conservative: the arm is wider), in bending and shear (k 5/6).
+    # The angles that join the tie and the plate to the spine are not modelled
     tieL, tieT, tieH = ST["X"][1] - ST["X"][0], ST["T"], ST["Z"][1] - ST["Z"][0]
     tieA = tieT * tieH
     kTie = Es * tieA / tieL
     lsx = SpineSection()
     kLibX = 3 * Ea * lsx["IsTube"] / (LA["HeadZ0"] - LA["SpineZ0"]) ** 3
-    kPropX = 1.0 / (1.0 / kTie + 1.0 / kLibX)
+    hw = HeadWeb(g["LibGeo"]["cheek"])
+    hb, hL, hT = hw[2][0] - hw[0][0], g["LibGeo"]["cheek"]["hub"][0] - (ST["Y"][0] + ST["Y"][1]) / 2, LA["HeadT"]
+    kHead = 1.0 / (hL ** 3 / (3 * Ea * hT * hb ** 3 / 12) + hL / (5.0 / 6.0 * Ga * hb * hT))
+    kPropX = 1.0 / (1.0 / kTie + 1.0 / kLibX + 1.0 / kHead)
     nb, sb = PC["BlkN"], PC["BlkL"] + PC["BlkGap"]
     zb = BlockZ(0.0)
     # pitch and yaw: the blocks as springs k at their centres plus each block's own tilt (k L1^2 / 12); roll: k
@@ -3616,7 +3658,8 @@ def CartStructure(g):
                " solid saddle to z %.0f; base plate %.2f x %.2f spanning %.2f between posts %.1f x %.2f" % (
                    bx, by, sw, spIx, spJ, ls, PC["SaddleZ1"], bw, t, lb, pX, pY))
     out.append("  StorageTie steel %.1f x %.1f, %.1f long, props the top in x at z %.1f: %.0f N/mm (tie %.0f, library "
-               "spine in x %.0f); nothing props it in y" % (tieT, tieH, tieL, lp + q["BaseTop"], kPropX, kTie, kLibX))
+               "spine in x %.0f, head plate arm and bridge %.0f); nothing props it in y" % (
+                   tieT, tieH, tieL, lp + q["BaseTop"], kPropX, kTie, kLibX, kHead))
     out.append("  guide: %d MGN7H %.1f apart on MGN7, radial stiffness %.0f N/um each (HIWIN, Z0); pitch and yaw %.2e"
                " N.mm/rad," % (nb, sb, PC["BlkK"] / 1000, kBlk))
     out.append("  roll %.2e (moment stiffness models ASSUMED: HIWIN gives none); moving mass C %.0f g, D %.0f g"
@@ -3725,6 +3768,12 @@ def CartStructure(g):
         Row("base posts (%s)" % k, "S2", "half the twisting moment each", None, 0, abs(mx0) / 2 / postZ, aSt)
         pcr = math.pi ** 2 * Es * (tieH * tieT ** 3 / 12) / tieL ** 2
         Row("StorageTie (%s)" % k, "S2", "prop force %.1f N (Euler %.0f N)" % (ry, pcr), None, 0, abs(ry) / tieA, aSt)
+        # ADDED (#417): the head plate's bridge carries the prop force from the arm into the wide part. The force runs
+        # along x on the tie's centre line; the bridge's section where it meets the wide part (width hb, lever hL from
+        # the tie line) takes it in shear and in-plane bending. The arm's sections are wider at shorter levers
+        Row("LibHeadPlate bridge (%s)" % k, "S2", "prop force %.1f N, lever %.1f" % (ry, hL), None, 0,
+            abs(ry) * hL / (hT * hb ** 2 / 6) + abs(ry) / (hb * hT), LA["SAl"],
+            "section %.1f x %.2f at y %.2f: in-plane bending plus shear, added" % (hb, hT, hw[3][1] - ST["WebLap"]))
         if abs(ry) * 3 > pcr:
             bad[0] += 1
             out.append("      FAIL: the tie's Euler load is under 3 x its force")
@@ -4366,6 +4415,34 @@ def Main():
     keys = set(it.PartKey for it in fixed + moving if it.Role in ("printed", "steel", "cut") and it.PartKey)
     assert keys == set(PartFiles), "PartFiles mismatch: no row for %s, no part for %s" % (
         sorted(keys - set(PartFiles)), sorted(set(PartFiles) - keys))
+    # ADDED (#417): every part STEP holds exactly one solid. A vendor reads two as an assembly (SendCutSend refused
+    # 15-14 so, 2026-12-07), and two solids in one part mean a feature that does not touch it. Checked before any file
+    # is written: every part item (a part made twice on each copy) is one valid solid in one shell, and the first copy,
+    # which is the one exported, is written to a scratch folder and read back as one solid
+    parts = {}
+    for it in fixed + moving:
+        if it.Role in ("printed", "steel", "cut") and it.PartKey and it.PartKey not in parts:
+            sh = it.Shape.copy()
+            bb = sh.BoundBox
+            sh.translate(V(-bb.XMin, -bb.YMin, -bb.ZMin))
+            parts[it.PartKey] = sh
+    multi = sorted(set("%s (%d solids, %d shells%s)" % (
+        PartFiles[it.PartKey], len(it.Shape.Solids), len(it.Shape.Shells), "" if it.Shape.isValid() else ", invalid")
+        for it in fixed + moving if it.Role in ("printed", "steel", "cut") and it.PartKey and not (
+            len(it.Shape.Solids) == 1 and len(it.Shape.Shells) == 1 and it.Shape.isValid())))
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        for key, sh in sorted(parts.items()):
+            fn = os.path.join(tmp, key + ".step")
+            sh.exportStep(fn)
+            n = len(Part.read(fn).Solids)
+            if n != 1:
+                multi.append("%s (%d solids as written)" % (PartFiles[key], n))
+    assert not multi, "part STEP not one solid, nothing written: %s" % ", ".join(multi)
+    lines = ["Part files", "  every part STEP holds exactly one valid solid, also as written and read back (a vendor "
+             "reads more as an assembly): %d parts ok" % len(parts), ""]
+    at = checks.index("Not modelled") if "Not modelled" in checks else len(checks)
+    checks[at:at] = lines
     outDir = os.path.join(Root, *OutDir)
     os.makedirs(outDir, exist_ok=True)
     base = os.path.join(outDir, ModelStem)
@@ -4401,16 +4478,9 @@ def Main():
     doc.saveAs(base + ".FCStd")
     import Import
     Import.export(objs, base + "_assembly.step")
-    # one STEP per printed or cut part, at the origin
-    done = set()
-    for it in fixed + moving:
-        if it.Role not in ("printed", "steel", "cut") or not it.PartKey or it.PartKey in done:   # CHANGED: cut plates
-            continue
-        done.add(it.PartKey)
-        s = it.Shape.copy()
-        bb = s.BoundBox
-        s.translate(V(-bb.XMin, -bb.YMin, -bb.ZMin))
-        s.exportStep(os.path.join(outDir, PartFiles[it.PartKey] + ".step"))
+    # one STEP per printed or cut part, at the origin (CHANGED, #417: the shapes checked above)
+    for key, sh in parts.items():
+        sh.exportStep(os.path.join(outDir, PartFiles[key] + ".step"))
     FreeCAD.closeDocument(doc.Name)
     print("\n%d check(s) failed, %d warning(s); wrote %s" % (bad, warn, outDir))
 
