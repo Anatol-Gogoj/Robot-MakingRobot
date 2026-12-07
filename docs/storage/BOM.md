@@ -28,10 +28,12 @@ Columns: `Library`, `Cartridge` and `Cables` (the stow point, riser post and tie
 
 ## Order now
 
+The priced order list, one table per vendor with the prices read on 2026-12-07, is [`ORDER_2026-12-07.md`](ORDER_2026-12-07.md), and the study of making parts in house is [`COST_STUDY_2026-12-07.md`](COST_STUDY_2026-12-07.md) (#407). Where they differ from the lines below, they are newer.
+
 Order the lines with `Status` CHOSEN and a process that is not TBD:
 
 - Drive: two 17HS08-1004S motors (StepperOnline), two McMaster 57545K633 worms, two McMaster 4037N133 wheels (KHK PG1-50R1) and one spare wheel, the 626, 608 and SKF 625-2Z bearings, one Phidgets TRM4000_0 8 mm shaft (both common shafts are cut from it), three Ooznest 20T toothed idlers (built on two MR105ZZ each, C0r at least 168 N).
-- Guides: HIWIN MGN12 rails with four MGN12H blocks (library), MGN7 rails with four MGN7H blocks (cartridge), each rail with its blocks as one set. The CSV gives no rail order codes. Read the MGN12 rail's section and hole pitch in HIWIN G99TE24-2410 first: the model takes them from memory.
+- Guides: HIWIN MGN12 rails with four MGN12H blocks (library), MGN7 rails with four MGN7H blocks (cartridge), each rail with its blocks as one set. The CSV gives no rail order codes. HIWIN G99TE24-2410 p. 88 (read 2026-12-07) confirms the model's MGN12 rail: 12 x 8, M3 x 8 bolts at a 25 mm pitch, end distance 10. Genuine HIWIN costs about four times the generic sets, so by the owner's 25 % rule the order is generic (#407).
 - Belt: about 1.5 m of GT2 6 mm open belt in all.
 - Made parts with a process: the laser-cut fin, base plate and carriage plates (15-12, 15-13, 15-18, 15-19, SendCutSend), the PETG prints (15-29, 15-30, 15-32 to 15-35), the machined cartridge carriages (15-44, 15-45), and the stock base posts and StorageTie (15-39, 15-40, 15-47). Check that 2 x 37 mm flat bar is stocked before ordering the tie, or cut it from 2 mm sheet.
 - Electrics: the U axis TB6600 (ADR-0022) and the 4.7 k beam pull-ups. The TB6600 is also a line in `docs/wiring/bom_frame.csv`, so order it once. The I axis reuses today's driver.
