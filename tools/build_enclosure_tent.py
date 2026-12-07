@@ -120,7 +120,7 @@ X0, X1 = E.TentPlan["X"]               # the side plane
 Y0, Y1 = E.TentPlan["Y"]               # the frame's front and back outer faces
 M = E.Member
 W = Htop - T                           # wall height, 710.4
-H0 = E.Skin["H"][0]                    # the bench, h 0 (FootH 0)
+H0 = E.Skin["H"][0]                    # the bench, h 0 (GantryFootH 0)
 FSYR = [o for o in E.TentOpenings if o["Name"] == "F-SYR"][0]
 FSTO = [o for o in E.TentOpenings if o["Name"] == "F-STO"][0]
 OUT = E.Outlet

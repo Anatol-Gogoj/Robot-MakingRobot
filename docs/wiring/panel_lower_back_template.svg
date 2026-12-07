@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="17in" height="11in" viewBox="0 0 431.8 279.4">
+<title>RMR lower back panel template</title>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#000}
+path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
+.ac{stroke:#CC3311;stroke-width:.6}
+.va{stroke:#0077BB;stroke-width:.5}
+.ve{stroke:#EE3377;stroke-width:.5}
+.zp{stroke:#000;stroke-width:.55}
+.zs{stroke:#33BBEE;stroke-width:.5}
+.pe{stroke:#009988;stroke-width:.45;stroke-dasharray:2.4 .7 .5 .7}
+.lv{stroke:#EE7733;stroke-width:.42}
+.sg{stroke:#000;stroke-width:.22}
+.zl{stroke:#000;stroke-width:.3}
+.cb{stroke:#000;stroke-width:.85}
+.sgc{stroke:#000;stroke-width:.5}
+.mo{stroke:#000;stroke-width:.3}
+.un{stroke-dasharray:1.1 .8}
+.mech{stroke:#000;stroke-width:.2;stroke-dasharray:.8 .6}
+.sym{stroke:#000;stroke-width:.32;fill:none}
+.symf{stroke:#000;stroke-width:.32;fill:#fff}
+.bx{fill:#fff;stroke:#000;stroke-width:.3}
+.bxl{fill:#fff;stroke:#000;stroke-width:.22}
+.frame{fill:none;stroke:#000;stroke-width:.4}
+.zone{fill:none;stroke:#888;stroke-width:.2;stroke-dasharray:1.5 1}
+.rail{fill:#d9d9d9;stroke:#666;stroke-width:.2}
+.duct{fill:#f3f3f3;stroke:#999;stroke-width:.2}
+.dot{stroke:none}
+</style>
+<rect x="0" y="0" width="431.8" height="279.4" fill="#fff"/>
+<rect x="10" y="10" width="411.8" height="259.4" fill="none" stroke="#000" stroke-width=".7"/>
+<path d="M44.45 116.59 L387.35 116.59 L387.35 40 L44.45 40 Z" style="fill:#fff" stroke="#000" stroke-width="0.5"/>
+<circle cx="54.45" cy="111.59" r="2.75" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<path class="sg" d="M49.7 111.59 L59.2 111.59"/>
+<path class="sg" d="M54.45 106.84 L54.45 116.34"/>
+<circle cx="54.45" cy="50" r="2.75" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<path class="sg" d="M49.7 50 L59.2 50"/>
+<path class="sg" d="M54.45 45.25 L54.45 54.75"/>
+<circle cx="124.45" cy="73" r="25" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<path class="sg" d="M118.45 73 L130.45 73"/>
+<path class="sg" d="M124.45 67 L124.45 79"/>
+<circle cx="249.45" cy="73" r="10.25" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<path class="sg" d="M243.45 73 L255.45 73"/>
+<path class="sg" d="M249.45 67 L249.45 79"/>
+<circle cx="334.45" cy="94" r="2.75" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<path class="sg" d="M329.7 94 L339.2 94"/>
+<path class="sg" d="M334.45 89.25 L334.45 98.75"/>
+<circle cx="377.35" cy="111.59" r="2.75" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<path class="sg" d="M372.6 111.59 L382.1 111.59"/>
+<path class="sg" d="M377.35 106.84 L377.35 116.34"/>
+<circle cx="377.35" cy="50" r="2.75" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<path class="sg" d="M372.6 50 L382.1 50"/>
+<path class="sg" d="M377.35 45.25 L377.35 54.75"/>
+<rect x="228.35" y="40" width="139" height="66" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7"/>
+<path class="sg" d="M44.45 122.59 L387.35 122.59"/>
+<path class="sg" d="M44.45 121.69 L44.45 123.49"/>
+<path class="sg" d="M387.35 121.69 L387.35 123.49"/>
+<path class="sg" d="M392.35 116.59 L392.35 40"/>
+<path class="sg" d="M391.45 116.59 L393.25 116.59"/>
+<path class="sg" d="M391.45 40 L393.25 40"/>
+<path class="zl" d="M18 132.59 L118 132.59"/>
+<path class="sg" d="M18 130.59 L18 132.59"/>
+<path class="sg" d="M28 131.59 L28 132.59"/>
+<path class="sg" d="M38 131.59 L38 132.59"/>
+<path class="sg" d="M48 131.59 L48 132.59"/>
+<path class="sg" d="M58 131.59 L58 132.59"/>
+<path class="sg" d="M68 130.59 L68 132.59"/>
+<path class="sg" d="M78 131.59 L78 132.59"/>
+<path class="sg" d="M88 131.59 L88 132.59"/>
+<path class="sg" d="M98 131.59 L98 132.59"/>
+<path class="sg" d="M108 131.59 L108 132.59"/>
+<path class="sg" d="M118 130.59 L118 132.59"/>
+<path class="zl" d="M18 143.99 L413.8 143.99"/>
+<text x="16" y="20" font-size="5" font-weight="bold">Lower back panel (aluminum): template, 1:1</text>
+<text x="16" y="26" font-size="3">Print at 100 % on 17 x 11 in and check the 100 mm bar before using it. The DXF panel_lower_back_template.dxf governs.</text>
+<text x="59.8" y="109.99" font-size="2.5" font-weight="bold">H1</text>
+<text x="59.8" y="48.4" font-size="2.5" font-weight="bold">H2</text>
+<text x="124.45" y="46.8" font-size="2.5" text-anchor="middle" font-weight="bold">H3</text>
+<text x="249.45" y="61.55" font-size="2.5" text-anchor="middle" font-weight="bold">H4</text>
+<text x="339.8" y="92.4" font-size="2.5" font-weight="bold">H5</text>
+<text x="382.7" y="109.99" font-size="2.5" font-weight="bold">H6</text>
+<text x="382.7" y="48.4" font-size="2.5" font-weight="bold">H7</text>
+<text x="297.85" y="43.5" font-size="2.2" text-anchor="middle">110 VAC span (MainsSpan)</text>
+<text x="215.9" y="122.09" font-size="1.35" stroke="#fff" stroke-width="0.61" paint-order="stroke" text-anchor="middle">342.9</text>
+<text x="392.95" y="78.29" font-size="1.35" stroke="#fff" stroke-width="0.61" paint-order="stroke" text-anchor="middle" transform="rotate(-90 392.95 78.29)">76.6</text>
+<text x="120" y="133.59" font-size="3">100 mm check bar</text>
+<text x="18" y="142.59" font-size="3" font-weight="bold">Tag</text>
+<text x="36" y="142.59" font-size="3" font-weight="bold">u</text>
+<text x="60" y="142.59" font-size="3" font-weight="bold">v</text>
+<text x="84" y="142.59" font-size="3" font-weight="bold">Dia</text>
+<text x="108" y="142.59" font-size="3" font-weight="bold">What</text>
+<text x="18" y="148.99" font-size="3">H1</text>
+<text x="36" y="148.99" font-size="3">10.00</text>
+<text x="60" y="148.99" font-size="3">5.00</text>
+<text x="84" y="148.99" font-size="3">5.5</text>
+<text x="108" y="148.99" font-size="3">M5 panel screw into a lower post</text>
+<text x="18" y="153.99" font-size="3">H2</text>
+<text x="36" y="153.99" font-size="3">10.00</text>
+<text x="60" y="153.99" font-size="3">66.59</text>
+<text x="84" y="153.99" font-size="3">5.5</text>
+<text x="108" y="153.99" font-size="3">M5 panel screw into a lower post</text>
+<text x="18" y="158.99" font-size="3">H3</text>
+<text x="36" y="158.99" font-size="3">80.00</text>
+<text x="60" y="158.99" font-size="3">43.59</text>
+<text x="84" y="158.99" font-size="3">50.0</text>
+<text x="108" y="158.99" font-size="3">grommet LB (ODrive 24 V feed, J11, sensor hub cables, SDP810 tubes)</text>
+<text x="18" y="163.99" font-size="3">H4</text>
+<text x="36" y="163.99" font-size="3">205.00</text>
+<text x="60" y="163.99" font-size="3">43.59</text>
+<text x="84" y="163.99" font-size="3">20.5</text>
+<text x="108" y="163.99" font-size="3">door cable gland, M20 x 1.5</text>
+<text x="18" y="168.99" font-size="3">H5</text>
+<text x="36" y="168.99" font-size="3">290.00</text>
+<text x="60" y="168.99" font-size="3">22.59</text>
+<text x="84" y="168.99" font-size="3">5.5</text>
+<text x="108" y="168.99" font-size="3">PE stud (M5, bonded, bare metal both faces)</text>
+<text x="18" y="173.99" font-size="3">H6</text>
+<text x="36" y="173.99" font-size="3">332.90</text>
+<text x="60" y="173.99" font-size="3">5.00</text>
+<text x="84" y="173.99" font-size="3">5.5</text>
+<text x="108" y="173.99" font-size="3">M5 panel screw into a lower post</text>
+<text x="18" y="178.99" font-size="3">H7</text>
+<text x="36" y="178.99" font-size="3">332.90</text>
+<text x="60" y="178.99" font-size="3">66.59</text>
+<text x="84" y="178.99" font-size="3">5.5</text>
+<text x="108" y="178.99" font-size="3">M5 panel screw into a lower post</text>
+<text x="18" y="187.99" font-size="3">1. 1/16 in (1.5875) 5052-H32, sheared from the aluminum sheet beside the base plate (sheet 4, aluminum 1): 342.9 x 76.6. u from the box's left wall, v</text>
+<text x="18" y="192.19" font-size="3">up from the bottom edge: this is the inner face; seen from behind the box, u = 0 is at the right.</text>
+<text x="18" y="197.39" font-size="3">2. The panel starts at box z 11, h 23.954 over the bench on the feet, so its bottom edge clears the back lower member's top face by 3.954 (ADR-0036).</text>
+<text x="18" y="201.59" font-size="3">Below it the bottom ring's back rail is the wall.</text>
+<text x="18" y="206.79" font-size="3">3. Sizes +0.2/-0. Deburr every hole. Leave both faces bare at the PE stud; the panel is bonded there.</text>
+<text x="18" y="211.99" font-size="3">4. NOT FOR CUTTING YET: the IEC inlet with switch cut-out is a placeholder until the owner's readings (MainsCuts, #350). Drilling the holes above now</text>
+<text x="18" y="216.19" font-size="3">is fine; the inlet opening follows in a later revision.</text>
+</svg>

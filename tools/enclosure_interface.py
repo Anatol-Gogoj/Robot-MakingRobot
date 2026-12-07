@@ -11,9 +11,10 @@
 #
 # Frame (the storage interface's, extended): X = machine X (mm, + to the right), Y = mm from the front lower
 # member's inner face toward the back (the storage interface's strip y), h = mm above the table, where the table
-# is the plane of the gantry's lower members' and the control box's undersides (the head and storage interfaces
-# use the same h). The bench top is FootH below h 0: 0, since nothing stands on feet (owner, 2026-12-03, #350).
-# FootH is the one constant the skin's bottom edge and the bench seal follow.
+# is the plane of the gantry's lower members' undersides (the head and storage interfaces use the same h). The gantry
+# stands on the bench (GantryFootH 0), so h 0 is the bench; the skin's bottom edge and the bench seal follow it. The
+# control box stands on its own rubber feet (BoxFootH, owner 2026-12-07, #350), so every box height here is a box z
+# (from its base plate's underside) plus BoxFootH.
 #
 # Every value carries a tag:
 #   MEAS       measured on the machine or the part (who and when in the source)
@@ -43,7 +44,7 @@ import stowage_interface as Sto  # noqa: E402  (FreeCAD-free, revision C)
 
 IN = 25.4
 CFM = 0.3048 ** 3 / 60.0         # m^3/s per CFM
-Version = "v20261205-C"
+Version = "v20261207-A"
 
 Inputs = []                       # (name, value, tag, source), in order, for the report
 Basis = {}                        # name: the inputs a DERIV or INTERFACE value is computed from
@@ -243,25 +244,33 @@ import draw_wiring as Dw  # noqa: E402  (FreeCAD-free; the cable entries of #330
 BoxSource = "tools/draw_wiring.py"
 if not {"UB", "LB", "UF", "LF"} <= {k for _, _, _, k in Dw.CableEntries}:
     raise RuntimeError("tools/draw_wiring.py predates #330 (ADR-0031): no UB, LB, UF, LF cable entries")
-# No feet anywhere (owner decision, 2026-12-03): the gantry's lower members and the control box stand on the bench, so
-# h 0 is the bench. FootH is the one constant the skin's bottom edge, the bench seal and its leak follow.
-# tools/draw_wiring.py still holds the #158 feet (0.51 in) until the control box issue #350 lands; until then this value
-# is kept here and the generator reports the difference as owed (DwFootH). Once #350 is on main, read Dw.FootH again.
-FootH = V("FootH", 0.0, "MEAS", "owner decision 2026-12-03, no feet (control box issue #350): the gantry and the "
-          "control box stand on the bench")
-DwFootH = V("DwFootH", Dw.FootH, "PROVISIONAL", "tools/draw_wiring.py FootH (0.51 in, the #158 feet): stale against "
-            "the owner's no-feet decision until #350 sets it to 0")
+# The gantry stands on the bench with no feet (owner, 2026-12-03), so h 0 is the bench: GantryFootH is the one constant
+# the skin's bottom edge, the bench seal and its leak follow. The control box stands on its own rubber feet (owner,
+# 2026-12-07, control box issue #350, ADR-0036): tools/draw_wiring.py FootH is the height of its base plate's underside
+# over the bench, read here as BoxFootH, and every box height below is its box z plus BoxFootH.
+GantryFootH = V("GantryFootH", 0.0, "MEAS", "owner, 2026-12-03 and 2026-12-07 (#350): the gantry's lower members "
+                "stand on the bench, no feet")
+BoxFootH = V("BoxFootH", Dw.FootH, "CAD", "tools/draw_wiring.py FootH: the control box's rubber feet, its base "
+             "plate's underside over the bench (owner 2026-12-07, #350, ADR-0036)")
 
 MemberBands = dict(
     front={n: (z, z + Member) for f, n, z in Dw.GantryMembers if f == "front"},
     back={n: (z, z + Member) for f, n, z in Dw.GantryMembers if f == "back"},
 )
 MemberBands["left"] = dict(lower=(0.0, Member), top=MemberBands["front"]["top"])
-MemberBands["right"] = dict(lower=(0.0, Member), top=MemberBands["front"]["top"])
+# The right side: tools/draw_wiring.py's right members (#350: the lower one and the middle one, the box's mount, two
+# brackets, owner 2026-12-07), and a top member like the front's
+MemberBands["right"] = {n: (z, z + Member) for f, n, z in Dw.GantryMembers if f == "right"}
+if "lower" not in MemberBands["right"]:
+    raise RuntimeError("tools/draw_wiring.py predates #350: no right members in GantryMembers")
+MemberBands["right"]["top"] = MemberBands["front"]["top"]
 V("MemberBands.front/back", "front %s; back %s" % (MemberBands["front"], MemberBands["back"]), "MEAS",
   "tools/draw_wiring.py GantryMembers (tape readings, owner 2026-10-19; middle raised by ADR-0015)")
-V("MemberBands.left/right", "lower (0, 20), top %s; no middle member" % (MemberBands["front"]["top"],), "ASSUMED",
-  "owner, 2026-11-28: the right side has members like the front; the left is taken the same")
+V("MemberBands.left/right", "left: lower (0, 20), top %s, no middle member; right: %s"
+  % (MemberBands["front"]["top"], ", ".join("%s (%.2f, %.2f)" % (n, b[0], b[1]) for n, b in MemberBands["right"].items())),
+  "ASSUMED", "owner, 2026-11-28: the side members like the front's; the left is taken the same. The right middle "
+  "member is tools/draw_wiring.py's (#350): the owner sets it to that height, and its inner face stands about "
+  "MountPlay off the box's right panels, PROVISIONAL until taped")
 TopMemberTop = MemberBands["front"]["top"][1]                                           # 420
 # The side 2040s: on the front and back top members at the left and right, 40 tall (MEAS). Their plan (over the side
 # members, along the frame's outer depth) is ASSUMED.
@@ -282,21 +291,35 @@ PanelT = Sto.Frame["PanelT"]                       # 3.175, the box's panels
 HeadM5H = Sto.Frame["HeadM5H"]                     # 5, its panel screw heads
 Box = dict(
     X=(StripLeftX + Sto.Frame["StripW"], StripLeftX + Sto.Frame["StripW"] + Dw.BoxW),   # 616.7 .. 959.6 (frame)
-    Y=(Sto.Frame["BoxY0"], Sto.Frame["BoxY0"] + Dw.BoxD),                               # 3.175 .. 460.175
-    H=(0.0, Dw.BoxH),                                                                   # 0 .. 279.4
-    TopHeads=Sto.Frame["BoxTopHeads"],                                                  # 287.575
-    Lift=Sto.Frame["BoxLift"],                                                          # 37.95 (33.0 .. 47.4)
-    LiftMax=Dw.GantryChecks()["lift band"][1],                                          # 47.425, ADR-0015
+    Y=(Dw.BoxFrontGap, Dw.BoxFrontGap + Dw.BoxD),                                       # 1.94 .. 458.94
+    H=(BoxFootH, BoxFootH + Dw.BoxH),                                                   # 12.954 .. 292.354
+    TopHeads=BoxFootH + Dw.BoxH + Dw.PanelT + Dw.HeadM5H,                               # 300.529
+    Lift=Dw.LiftL,                                                                      # 25.0 (#350)
+    LiftMax=Dw.GantryChecks()["lift band"][1],                                          # 34.471, ADR-0015, ADR-0036
     MiddleMemberH=Sto.Frame["MiddleMemberZ"],                                           # 335
 )
 Box["OuterX"] = (Box["X"][0] - PanelT - HeadM5H, Box["X"][1] + PanelT + HeadM5H)        # with panels and screw heads
 Box["BackFace"] = Box["Y"][1] + PanelT                                                  # 463.35: the back panel's face
 Box["RightFace"] = Box["X"][1] + PanelT                                                 # 962.775
-V("BoxY0", Sto.Frame["BoxY0"], "ASSUMED", "tools/stowage_interface.py BoxY0: the box's front face PanelT behind the "
-  "front lower member's inner face (#276); the box needs 463.35 between the members against the measured 458.79")
-V("Box", "X %.3f..%.3f, Y %.3f..%.3f, h 0..%.1f" % (Box["X"] + Box["Y"] + (Box["H"][1],)), "CAD",
-  "tools/stowage_interface.py Frame (StripW, BoxW, BoxY0) and tools/draw_wiring.py BoxD, BoxH; the strip's machine X "
-  "is ASSUMED (StripLeftX)", basis=("StripLeftX", "BoxY0"))
+# In the right middle member's band the box's right panels carry only button-head screws, ButtonM5H proud (the
+# brackets and their spacers at the two right lower posts aside): control box lead, 2026-12-07, #350
+Box["RightHeadsInBand"] = V("BoxRightHeadsInBand", Dw.ButtonM5H, "CAD", "tools/draw_wiring.py ButtonM5H (#350): within "
+                            "the right middle member's band nothing on the box's right panels stands more than this proud "
+                            "(button-head screws), except the mount brackets and spacers at the two posts; every right-face "
+                            "protrusion is read from FaceProtrusions('right') and checked against P-PSU")
+StorageFeet = V("StorageFeet", Sto.Frame.get("FootH"), "CAD" if "FootH" in Sto.Frame else "PROVISIONAL",
+                  "tools/stowage_interface.py Frame FootH: its heights are from the bench with the box on its feet "
+                  "after the storage lead's feet revision (#421, PR #422); before it (None) its box top, lift, lid band "
+                  "and the keep-ins on the box's lid are box z, BoxFootH under the box here")
+V("BoxY0", Dw.BoxFrontGap, "CAD", "tools/draw_wiring.py BoxFrontGap (#350): the box frame's front face behind the front "
+  "lower member's inner face, centred in the measured gap (residuals 3.85..3.90, owner 2026-12-07). "
+  "tools/stowage_interface.py BoxY0 still reads %.3f until the storage lead's revision" % Sto.Frame["BoxY0"])
+V("Box", "X %.3f..%.3f, Y %.3f..%.3f, h %.3f..%.3f" % (Box["X"] + Box["Y"] + Box["H"]), "CAD",
+  "tools/stowage_interface.py Frame (StripW, BoxW) and tools/draw_wiring.py BoxD, BoxH, BoxFrontGap and FootH; the "
+  "strip's machine X is ASSUMED (StripLeftX)", basis=("StripLeftX", "BoxY0", "BoxFootH"))
+V("BoxLift", Box["Lift"], "CAD", "tools/draw_wiring.py LiftL (#350): the lift-out lift, inside the lift band %.2f..%.2f "
+  "(the feet over the lower members' top faces, the top heads under the front middle member); it keeps the lifted "
+  "box's top heads at h %.3f" % (Dw.GantryChecks()["lift band"] + (Box["TopHeads"] + Box["Lift"],)))
 
 # The gantry's side members, at machine X from the 2026-12-03 readings (head at X0, plus XZeroShift). The right inner
 # face is measured now, no longer derived from the box (it was 967.775 = the box's right face + panel + screw heads).
@@ -376,15 +399,31 @@ Skin = dict(
     Rear=(Frame["OuterY"][1] + RearSpacer, Frame["OuterY"][1] + RearSpacer + SkinT),
     Left=(SidePlane[0], SidePlane[0] - SkinT),
     Right=(SidePlane[1], SidePlane[1] + SkinT),
-    H=(0.0 - FootH, TopMemberTop),        # from the bench (FootH under h 0: 0, no feet) to the top members' top faces
+    H=(0.0 - GantryFootH, TopMemberTop),  # from the bench (GantryFootH under h 0: 0, no feet) to the top members' top faces
 )
 Skin["PlanX"] = (Skin["Left"][1], Skin["Right"][1])      # outer footprint
 Skin["PlanY"] = (Skin["Front"][1], Skin["Rear"][1])
 Skin["InX"] = (Skin["Left"][0], Skin["Right"][0])        # inner faces
 Skin["InY"] = (Skin["Front"][0], Skin["Rear"][0])
 BottomSeal = V("BottomSeal", "foam or brush strip under each panel's bottom edge, on the bench", "INTERFACE",
-               "the panels run down to the bench at h -FootH (0: no feet, so no gap under the members or the box "
-               "and no internal pocket under the box)")
+               "the panels run down to the bench at h -GantryFootH (0: the gantry has no feet, so no gap under the "
+               "members). The control box stands on its feet (BoxFootH), which leaves a pocket under it, open to the "
+               "work area on every side no lower member backs: BoxBrushSeal closes it")
+# The pocket under the control box (#350): its front and back stand over the front and back lower members (the
+# frame BoxFrontGap from the front one's inner face; its lower front and back panels are trimmed to start above the
+# members' top faces) and its right panels' screw heads at the right lower member's inner face, so only the left side
+# is open. A nylon brush or pile strip in a thin holder on the box's left panel, bristles straight down to the bench,
+# closes it. In the lower members' band only the box's 2020 frame stands between them, so the strip runs the frame's
+# depth and must fit between the members' inner faces. The holder stays inside the panel's screw-head envelope
+# (HeadM5H out from its outer face), since the storage floor routes (h 30 or lower) run up to 1 mm from that envelope.
+# The right side gets one too only if the box ends up more than a few mm from the right lower member.
+BoxBrushSeal = V("BoxBrushSeal", dict(Side="left", Out=4.0, Y=(Dw.BoxFrontGap, Dw.BoxFrontGap + Dw.BoxD),
+                                      H=(0.0, BoxFootH + 15.0), Gap=1.0), "INTERFACE",
+                 "enclosure lead, 2026-12-07 (#419): a nylon brush or pile strip (strip brush, about 4 deep with its "
+                 "holder) screwed to the left lower panel's outer face along the box frame's depth (between the lower "
+                 "members), its holder from the panel's bottom edge to 15 above it, the bristles hanging straight down "
+                 "to the bench (h 0), at most 1 short of it once worn. Outward it stays inside the screw-head envelope "
+                 "(HeadM5H). Operating rule: vacuum under the box at every lift-out")
 SideSpacerBand = V("SideSpacerBand", (0.0, Member), "INTERFACE", "the side skins' spacers stand on the lower side "
                    "members only (h 0..20), and the skins on the corner posts: at the top members' height the Y end "
                    "plates and steppers sweep through the side chases (review finding, #348)")
@@ -468,7 +507,7 @@ TieStruts = V("TieStruts", [((px + Member, Frame["OuterX"][0]) if px < Frame["Ou
               "issue #344 choice 3 (tent builder and enclosure lead, 2026-12-05): 2020 tie struts in the front and back "
               "planes between each outboard post and the gantry's corner post, the low tie on the bench (h 0..20) and "
               "the upper one HeadSkinClear under the Y stepper band (h 330..350); the low front-left one backs FL",
-              basis=("Member", "SideOut", "Frame", "InnerDepth", "FootH", "YStepperZone",
+              basis=("Member", "SideOut", "Frame", "InnerDepth", "GantryFootH", "YStepperZone",
                      "HeadSkinClear"))
 # Chase caps: a strip closing each chase's top at h 420, from the members' outer face to the skin (the film's seal
 # lies on it). Rear baffle: a strip at the back center member's height (h 342..362) from its outer face to the rear
@@ -561,12 +600,16 @@ FlapFilmPa = V("FlapFilmPa", 1390.0 * 25e-6 * 9.81, "DERIV",
 # Leaks, cm2, each ASSUMED until the skin is built and smoke-tested
 # Leaks: name: (area cm2, height h of its center), each ASSUMED until the skin is built and smoke-tested
 TentPerimeter = 2.0 * ((TentPlan["X"][1] - TentPlan["X"][0]) + (TentPlan["Y"][1] - TentPlan["Y"][0]))   # mm
-Leaks = V("Leaks", dict(BottomSeal=(round(0.05 * SkinPerimeter / 10.0, 1), 0.0 - FootH), PassThroughSeals=(18.0, 120.0),
+Leaks = V("Leaks", dict(BottomSeal=(round(0.05 * SkinPerimeter / 10.0, 1), 0.0 - GantryFootH),
+                        PassThroughSeals=(18.0, 120.0),
                         PanelSeams=(5.0, 200.0), TentSeal=(round(0.1 * TentPerimeter / 10.0, 1), 420.0),
-                        Zips=(10.0, 700.0)), "ASSUMED",
+                        Zips=(10.0, 700.0), PsuCollarMember=(2.0, 100.0)), "ASSUMED",
           "bottom seal 0.5 mm over the skin's perimeter (%.2f m) at the bench; 3 split seals 5 each and 3 bulkheads and "
           "glands 1 each, about h 120; gasketed panel seams 5; the film's seal 1 mm over its bottom edge (%.2f m) at "
-          "h 420; zips 10" % (SkinPerimeter / 1000.0, TentPerimeter / 1000.0))
+          "h 420; zips 10; where P-PSU passes under the right middle member: its foam strip on the member's bottom "
+          "face over a slot cover and the foam strip closing the gap from the member to the box, 0.5 mm over about "
+          "0.25 m (1.2), and the member's T-slot ends past the foam, 4 of 0.2 (0.8), about h 100"
+          % (SkinPerimeter / 1000.0, TentPerimeter / 1000.0))
 
 # ------------------------------------------------------------------------------------------ pass-throughs
 # Box entries from tools/draw_wiring.py (CableEntries, GrommetAt(), PanelWall, MainsSpan, PsuVentSpan, DoorGland,
@@ -576,7 +619,7 @@ def BoxEntry(key):
     for (panel, u, v, cables), (_, _, _, k) in zip(Dw.GrommetAt(), Dw.CableEntries):
         if k == key:
             wall, z0 = Dw.PanelWall[panel]
-            return dict(Key=key, Wall=wall, U=u, H=z0 + v, Cables=cables)
+            return dict(Key=key, Wall=wall, U=u, H=BoxFootH + z0 + v, Cables=cables)
     raise KeyError(key)
 
 
@@ -586,13 +629,49 @@ for _k, _e in Entries.items():
                 else (Box["Y"][0] + _e["U"], _e["H"]))
 V("Entries", ", ".join("%s %s u %.1f h %.2f" % (k, e["Wall"], e["U"], e["H"]) for k, e in Entries.items()), "CAD",
   BoxSource)
+# A panel window's v runs up from the panel's bottom edge, which stands PanelWall's box z over the base plate's
+# underside (the lower front and back panels are trimmed to start at box z LowerTrim, #350): h = BoxFootH + z0 + v
 _wLo = Dw.PanelWindow(Dw.BackPanel)                                   # (u0, v0, u1, v1) of the lower back window
 _wRt = Dw.PanelWindow(Dw.PsuVentPanel)                                # the lower right panel's window
-MainsCollar = dict(U=tuple(Dw.MainsSpan), H=(_wLo[1], _wLo[3]))       # u 183.9..322.9, h 21.59..87.59
-PsuVentCollar = dict(U=tuple(Dw.PsuVentSpan), H=(_wRt[1], _wRt[3]))   # box x 23..263 on the lower right panel
-CollarWall = V("CollarWall", 1.2, "INTERFACE", "collar sleeve wall (printed or thin sheet); where the sleeve crosses a "
-               "lower member, it has no bottom wall: the member's top face, with a foam strip filling the gap to the "
-               "opening (1.59 today, up to GasketT), closes it, so no wall can cut into the member")
+_zLo, _zRt = BoxFootH + Dw.PanelWall[Dw.BackPanel][1], BoxFootH + Dw.PanelWall[Dw.PsuVentPanel][1]
+MainsCollar = dict(U=tuple(Dw.MainsSpan), H=(_zLo + _wLo[1], _zLo + _wLo[3]))         # u 183.9..322.9, h 34.54..100.54
+PsuVentCollar = dict(U=tuple(Dw.PsuVentSpan), H=(_zRt + _wRt[1], _zRt + _wRt[3]))     # box x 23..263, h 34.54..100.54
+CollarWall = V("CollarWall", 1.2, "INTERFACE", "collar sleeve wall (printed or thin sheet), a closed tube from the skin "
+               "to the box. Where a member can come closer to the sleeve's top or bottom edge than a wall plus "
+               "CollarWallClear, over its setting band and the box's foot settle (P-PSU under the right middle member: "
+               "1.59 from the window's top to the member's bottom face at least, #350), the sleeve has no wall there, "
+               "from the box's panel out to the member's outer face: the member's face, with a foam strip over a slot "
+               "cover (CollarEdgeFoam), closes it, so no wall can reach the member, and the sleeve still slides out "
+               "outward past it. A foam strip on the member's inner face (CollarFoam) closes "
+               "the gap from the member to the box. P-MAINS no longer sits on the back lower member (its bottom is "
+               "BoxFootH + 21.59 over it, the member's top at 20), so it has a bottom wall. A sleeve crossing a "
+               "member's band in the middle of its window is not built: the notched design for that case is parked "
+               "(enclosure lead, 2026-12-07)")
+CollarWallClear = V("CollarWallClear", 1.0, "INTERFACE", "least clearance from a collar sleeve's wall to a member, "
+                     "for print tolerance and a seal: closer than a wall plus this, the member closes the edge instead "
+                     "(a closed top wall under the right middle member would leave 0.39: enclosure lead, 2026-12-07)")
+CollarEdgeFoam = V("CollarEdgeFoam", 6.0, "ASSUMED", "6 mm metric closed-cell sponge tape (no part chosen) on a member's "
+                   "face over a slot cover, where the member closes a collar's edge: it fills the gap from the sleeve's "
+                   "side walls to the member over the member's setting band and the box's foot settle, 1.59..4.09 at "
+                   "P-PSU, inside the sponge's working compression (CollarEdgeFoamWork): it must be 4.09 / 0.80 = 5.11 "
+                   "or thicker and 1.59 / 0.25 = 6.36 or thinner. Enclosure lead, 2026-12-07: 6 mm runs 32..74 %; "
+                   "1/4 in (6.35) sits on the 75 % limit, 3/16 in (4.76) falls to 14 %")
+CollarFoam = V("CollarFoam", 8.0, "INTERFACE", "uncompressed thickness of the soft foam strip that closes the gap from "
+               "the right middle member's inner face to the box's right panel over P-PSU's width; it wipes the panel "
+               "during a lift-out (enclosure lead, 2026-12-07)")
+RightMemberMount = V("RightMemberMount", tuple(Dw.RightMidTopTol), "CAD",
+                     "tools/draw_wiring.py RightMidTopTol, agreed by the control box and enclosure leads, 2026-12-07 "
+                     "(#350's assembly sheets 5 and 7): the right middle member is what floats in the mount brackets' "
+                     "slots, so it is set 0 to 1.5 above its drawn height, never lower")
+BoxFootSettle = V("BoxFootSettle", Dw.FootSettle, "CAD",
+                  "tools/draw_wiring.py FootSettle (#350): the box may sit up to this much lower than drawn as its "
+                  "rubber feet settle; the gantry's members stand on the bench and do not move with it")
+CollarEdgeFoamWork = V("CollarEdgeFoamWork", (0.20, 0.75), "ASSUMED", "working compression of a soft PU or EPDM sponge "
+                       "strip (no part chosen); 75 % stands for its compression-set limit until a part's datasheet "
+                       "gives one")
+MountPlayRange = V("MountPlayRange", (5.4, 6.09), "PROVISIONAL", "control box lead, 2026-12-07: the right middle "
+                   "member's inner face 5.9 out from the box's right panels (tools/draw_wiring.py MountPlay), low end "
+                   "5.4, until the owner's tape; the 2026-12-05 scan reads 5.95 to 6.09")
 V("MainsCollar", "u %.1f..%.1f, h %.2f..%.2f" % (MainsCollar["U"] + MainsCollar["H"]), "CAD",
   BoxSource + ": MainsSpan and the lower back window; control box lead's recommendation, 2026-12-02")
 V("PsuVentCollar", "box x %.1f..%.1f, h %.2f..%.2f" % (PsuVentCollar["U"] + PsuVentCollar["H"]), "CAD",
@@ -751,8 +830,8 @@ OwedMeasurements = [
     ("barrel removal path", "PanelZones FL, F-SYR", "how the barrel leaves the adapter; the owner shows it once"),
     ("PSU fan", "PsuFanCfm, PsuFanOut", "direction (arrow), diameter and rated flow"),
     ("IEC inlet part", "MainsCollar", "the inlet's flange and cut-out (draw_wiring MainsCuts is None)"),
-    ("draw_wiring feet", "DwFootH", "not a reading: the control box issue #350 sets tools/draw_wiring.py FootH to 0 "
-     "after the owner's no-feet decision; then this module reads it again"),
+    ("right middle member", "MemberBands.left/right, BoxRightHeadsInBand", "its inner face from the box's right "
+     "panels (MountPlay, 5.9 PROVISIONAL) and its height as set, once the owner has moved it (#350)"),
     ("side 2040 inner face", "SideRails", "the left side 2040's inner face, measured from the Z center at X0, to confirm "
      "that the post and the rail are flush (the Gripper-B warning rests on it)"),
     ("X beam left end", "GantryTallTop", "the inboard X and the heights of the X beam's left-end hardware: its corner "

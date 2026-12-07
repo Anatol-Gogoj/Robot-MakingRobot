@@ -1,4 +1,4 @@
-Storage towers interface v20261205-E: checks (tools/build_stowage_interface.py from tools/stowage_interface.py)
+Storage towers interface v20261207-F: checks (tools/build_stowage_interface.py from tools/stowage_interface.py)
 ====================================================================================================
 
 1. Mask and cartridge numbers against tools/build_filter_cartridge.py (lobe hold variant, rebuilt)
@@ -38,7 +38,7 @@ Storage towers interface v20261205-E: checks (tools/build_stowage_interface.py f
     LibraryTower     Payload_C          4.14
     LibraryTower     Payload_D          4.50
 
-3. Every keep-in and payload zone inside the strip (x 1.0..257.525, y 1.0..457.787, z >= 0) or on the box lid (x 266.7..609.6, y 3.175..460.175, z >= 282.575)
+3. Every keep-in and payload zone inside the strip (x 1.0..257.525, y 1.0..457.787, z >= 0) or on the box lid (x 266.7..609.6, y 3.175..460.175, z >= 295.529)
   MotorCableRoute  x 1.00..257.52 y 100.00..457.79 z 0.00..215.00  in the strip
   StowPoint        x 156.00..190.00 y 395.00..415.00 z 0.00..214.00  in the strip
   MotorConnectorPark x 160.00..257.52 y 380.00..440.00 z 215.00..245.00  in the strip
@@ -48,14 +48,14 @@ Storage towers interface v20261205-E: checks (tools/build_stowage_interface.py f
   CartridgeTower   x 137.50..253.50 y 35.19..272.19 z 0.00..346.50  in the strip
   LibraryBeams     x 3.73..153.17 y 136.59..264.31 z 332.70..347.90  in the strip
   CartridgeBeams   x 210.13..257.52 y 140.15..296.00 z 337.00..347.90  in the strip
-  PrepTowers       x 284.00..406.00 y 42.69..344.69 z 282.57..302.57  on the lid
-  CameraKeepIn     x 300.00..390.00 y 385.00..455.00 z 287.57..450.00  on the lid
+  PrepTowers       x 284.00..406.00 y 42.69..344.69 z 295.53..315.53  on the lid
+  CameraKeepIn     x 300.00..390.00 y 385.00..455.00 z 300.53..450.00  on the lid
   Payload_A        x 1.00..134.00 y 31.19..170.19 z 118.12..344.00  in the strip
   Payload_B        x 1.00..134.00 y 211.19..350.19 z 118.12..344.00  in the strip
   Payload_C        x 141.50..250.50 y 159.19..268.19 z 150.00..350.00  in the strip
   Payload_D        x 141.50..250.50 y 39.19..148.19 z 139.50..339.50  in the strip
-  Payload_T1       x 278.50..411.50 y 211.19..350.19 z 302.57..308.04  on the lid
-  Payload_T2       x 278.50..411.50 y 31.19..170.19 z 302.57..308.04  on the lid
+  Payload_T1       x 278.50..411.50 y 211.19..350.19 z 315.53..320.99  on the lid
+  Payload_T2       x 278.50..411.50 y 31.19..170.19 z 315.53..320.99  on the lid
   highest storage solid in the strip z 350.000, StorageCeiling 350.0  ok
 
 4. Head swept volume (Gripper-B tiers from #278, grown by 2.0) against the keep-ins and payload zones
@@ -68,14 +68,14 @@ Storage towers interface v20261205-E: checks (tools/build_stowage_interface.py f
     HeadWorkInner_B    x -1.64..136.64 y 199.19..362.19 z 338.87..360.00  ok; nearest CartridgeTower 14.82 mm
     HeadWorkInner_C    x 133.50..258.50 y 151.19..276.19 z 345.24..360.00  ok; nearest CartridgeTower (outside its column) 0.00 mm
     HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 332.74..360.00  ok; nearest CartridgeBeams (outside its column) 1.50 mm
-    HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 302.57..360.00  ok; nearest CartridgeBeams 27.73 mm
-    HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 302.57..360.00  ok; nearest SensorCableRoute 21.36 mm
+    HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 315.53..360.00  ok; nearest CartridgeBeams 27.73 mm
+    HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 315.53..360.00  ok; nearest SensorCableRoute 21.36 mm
     HeadWorkOuter_A    x -22.20..157.20 y 3.99..203.39 z 342.33..560.00  ok; nearest LibraryBeams 0.63 mm
     HeadWorkOuter_B    x -22.20..157.20 y 183.99..383.39 z 342.33..560.00  ok; nearest LibraryBeams 0.63 mm
     HeadWorkOuter_C    x 106.30..285.70 y 123.99..303.39 z 348.00..560.00  ok; nearest LibraryBeams 0.10 mm
     HeadWorkOuter_D    x 106.30..285.70 y 3.99..183.39 z 350.90..560.00  ok; nearest Payload_C 0.90 mm
-    HeadWorkOuter_T1   x 255.30..434.70 y 183.99..383.39 z 306.04..560.00  ok; nearest CameraKeepIn 1.61 mm
-    HeadWorkOuter_T2   x 255.30..434.70 y 3.99..203.39 z 306.04..560.00  ok; nearest SensorCableRoute 1.09 mm
+    HeadWorkOuter_T1   x 255.30..434.70 y 183.99..383.39 z 318.99..560.00  ok; nearest CameraKeepIn 1.61 mm
+    HeadWorkOuter_T2   x 255.30..434.70 y 3.99..203.39 z 318.99..560.00  ok; nearest SensorCableRoute 1.09 mm
     tightest head margin, ring-floor union (offline) (grown by 2.0): 0.00 mm, HeadWorkInner_C against CartridgeTower (outside its column)
   seated, information; inside the ring-floor union (offline), so it cannot hit what that clears (ring face P + 3.8 to P + 3.8):
     HeadCross          x -89.70..434.70 y 3.99..383.39 z 350.44..560.00  ok; nearest Payload_C 0.44 mm
@@ -83,14 +83,14 @@ Storage towers interface v20261205-E: checks (tools/build_stowage_interface.py f
     HeadWorkInner_B    x -1.64..136.64 y 199.19..362.19 z 338.87..357.90  ok; nearest CartridgeTower 14.82 mm
     HeadWorkInner_C    x 133.50..258.50 y 151.19..276.19 z 345.24..357.90  ok; nearest CartridgeTower (outside its column) 0.00 mm
     HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 332.74..357.90  ok; nearest SensorCableRoute 2.24 mm
-    HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 302.57..357.90  ok; nearest CartridgeBeams 27.73 mm
-    HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 302.57..357.90  ok; nearest SensorCableRoute 21.36 mm
+    HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 315.53..357.90  ok; nearest CartridgeBeams 27.73 mm
+    HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 315.53..357.90  ok; nearest SensorCableRoute 21.36 mm
     HeadWorkOuter_A    x -22.20..157.20 y 3.99..203.39 z 342.33..560.00  ok; nearest LibraryBeams 0.63 mm
     HeadWorkOuter_B    x -22.20..157.20 y 183.99..383.39 z 342.33..560.00  ok; nearest LibraryBeams 0.63 mm
     HeadWorkOuter_C    x 106.30..285.70 y 123.99..303.39 z 348.00..560.00  ok; nearest LibraryBeams 0.10 mm
     HeadWorkOuter_D    x 106.30..285.70 y 3.99..183.39 z 353.00..560.00  ok; nearest Payload_C 3.00 mm
-    HeadWorkOuter_T1   x 255.30..434.70 y 183.99..383.39 z 306.04..560.00  ok; nearest CameraKeepIn 1.61 mm
-    HeadWorkOuter_T2   x 255.30..434.70 y 3.99..203.39 z 306.04..560.00  ok; nearest SensorCableRoute 1.09 mm
+    HeadWorkOuter_T1   x 255.30..434.70 y 183.99..383.39 z 318.99..560.00  ok; nearest CameraKeepIn 1.61 mm
+    HeadWorkOuter_T2   x 255.30..434.70 y 3.99..203.39 z 318.99..560.00  ok; nearest SensorCableRoute 1.09 mm
     tightest head margin, seated (grown by 2.0): 0.00 mm, HeadWorkInner_C against CartridgeTower (outside its column)
   raised, information; inside the ring-floor union (offline), so it cannot hit what that clears (ring face P + 5.9 to P + 5.9):
     HeadCross          x -89.70..434.70 y 3.99..383.39 z 352.10..560.00  ok; nearest CameraKeepIn 1.61 mm
@@ -98,14 +98,14 @@ Storage towers interface v20261205-E: checks (tools/build_stowage_interface.py f
     HeadWorkInner_B    x -1.64..136.64 y 199.19..362.19 z 338.87..360.00  ok; nearest CartridgeTower 14.82 mm
     HeadWorkInner_C    x 133.50..258.50 y 151.19..276.19 z 345.24..360.00  ok; nearest CartridgeTower (outside its column) 0.00 mm
     HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 332.74..360.00  ok; nearest SensorCableRoute 2.24 mm
-    HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 302.57..360.00  ok; nearest CartridgeBeams 27.73 mm
-    HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 302.57..360.00  ok; nearest SensorCableRoute 21.36 mm
+    HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 315.53..360.00  ok; nearest CartridgeBeams 27.73 mm
+    HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 315.53..360.00  ok; nearest SensorCableRoute 21.36 mm
     HeadWorkOuter_A    x -22.20..157.20 y 3.99..203.39 z 342.33..560.00  ok; nearest LibraryBeams 0.63 mm
     HeadWorkOuter_B    x -22.20..157.20 y 183.99..383.39 z 342.33..560.00  ok; nearest LibraryBeams 0.63 mm
     HeadWorkOuter_C    x 106.30..285.70 y 123.99..303.39 z 348.00..560.00  ok; nearest LibraryBeams 0.10 mm
     HeadWorkOuter_D    x 106.30..285.70 y 3.99..183.39 z 353.00..560.00  ok; nearest Payload_C 3.00 mm
-    HeadWorkOuter_T1   x 255.30..434.70 y 183.99..383.39 z 306.04..560.00  ok; nearest CameraKeepIn 1.61 mm
-    HeadWorkOuter_T2   x 255.30..434.70 y 3.99..203.39 z 306.04..560.00  ok; nearest SensorCableRoute 1.09 mm
+    HeadWorkOuter_T1   x 255.30..434.70 y 183.99..383.39 z 318.99..560.00  ok; nearest CameraKeepIn 1.61 mm
+    HeadWorkOuter_T2   x 255.30..434.70 y 3.99..203.39 z 318.99..560.00  ok; nearest SensorCableRoute 1.09 mm
     tightest head margin, raised (grown by 2.0): 0.00 mm, HeadWorkInner_C against CartridgeTower (outside its column)
   #278's literal union with no floor at the worked item, information: it puts the ring below the item it rests on (ring face P + 3.8 to P + 5.9):
     HeadCross          x -89.70..434.70 y 3.99..383.39 z 350.44..560.00  ok; nearest Payload_C 0.44 mm
@@ -113,14 +113,14 @@ Storage towers interface v20261205-E: checks (tools/build_stowage_interface.py f
     HeadWorkInner_B    x -1.64..136.64 y 199.19..362.19 z 334.77..360.00  ok; nearest CartridgeTower 14.82 mm
     HeadWorkInner_C    x 133.50..258.50 y 151.19..276.19 z 341.14..360.00  hits SensorCableRoute 14.36 mm^3; CartridgeTower 1147.90 mm^3 (information)
     HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 332.74..360.00  ok; nearest CartridgeBeams (outside its column) 1.50 mm
-    HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 298.48..360.00  ok; nearest CartridgeBeams 27.73 mm
-    HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 298.48..360.00  ok; nearest SensorCableRoute 21.36 mm
+    HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 311.43..360.00  ok; nearest CartridgeBeams 27.73 mm
+    HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 311.43..360.00  ok; nearest SensorCableRoute 21.36 mm
     HeadWorkOuter_A    x -22.20..157.20 y 3.99..203.39 z 340.23..560.00  hits LibraryBeams 27.82 mm^3 (information)
     HeadWorkOuter_B    x -22.20..157.20 y 183.99..383.39 z 340.23..560.00  hits LibraryBeams 21.15 mm^3 (information)
     HeadWorkOuter_C    x 106.30..285.70 y 123.99..303.39 z 345.90..560.00  hits SensorCableRoute 17.37 mm^3; CartridgeTower 297.65 mm^3; LibraryBeams 127.47 mm^3; CartridgeBeams 127.48 mm^3 (information)
     HeadWorkOuter_D    x 106.30..285.70 y 3.99..183.39 z 350.90..560.00  ok; nearest Payload_C 0.90 mm
-    HeadWorkOuter_T1   x 255.30..434.70 y 183.99..383.39 z 303.94..560.00  ok; nearest PrepTowers 1.36 mm
-    HeadWorkOuter_T2   x 255.30..434.70 y 3.99..203.39 z 303.94..560.00  ok; nearest SensorCableRoute 1.09 mm
+    HeadWorkOuter_T1   x 255.30..434.70 y 183.99..383.39 z 316.89..560.00  ok; nearest PrepTowers 1.36 mm
+    HeadWorkOuter_T2   x 255.30..434.70 y 3.99..203.39 z 316.89..560.00  ok; nearest SensorCableRoute 1.09 mm
     tightest head margin, unionliteral (grown by 2.0): 0.44 mm, HeadCross against Payload_C
   head margins by pose (mm, grown by 2.0; seated / raised / ring-floor union (offline) / literal union):
     HeadCross          0.44 / 1.61 / 0.44 / 0.44
@@ -142,12 +142,12 @@ Storage towers interface v20261205-E: checks (tools/build_stowage_interface.py f
   B   axis (67.50, 283.6875), ring face 344.328 at the item: raised P 338.428 Z 52.37; seated P 340.528 Z 50.27; machine X 417.5, Y 190.0 (Y0 front) or 10.0  ok
   C   axis (196.00, 213.6875), ring face 350.000 at the item: raised P 344.100 Z 46.70; seated P 346.200 Z 44.60; machine X 546.0, Y 120.0 (Y0 front) or 80.0  ok
   D   axis (196.00, 93.6875), ring face 355.000 at the item: raised P 349.100 Z 41.70; seated P 351.200 Z 39.60; machine X 546.0, Y 0.0 (Y0 front) or 200.0  ok
-  T1  axis (345.00, 283.6875), ring face 308.037 at the item: raised P 302.137 Z 88.66; seated P 304.237 Z 86.56; machine X 695.0, Y 190.0 (Y0 front) or 10.0  ok
-  T2  axis (345.00, 103.6875), ring face 308.037 at the item: raised P 302.137 Z 88.66; seated P 304.237 Z 86.56; machine X 695.0, Y 10.0 (Y0 front) or 190.0  ok
+  T1  axis (345.00, 283.6875), ring face 320.991 at the item: raised P 315.091 Z 75.71; seated P 317.191 Z 73.61; machine X 695.0, Y 190.0 (Y0 front) or 10.0  ok
+  T2  axis (345.00, 103.6875), ring face 320.991 at the item: raised P 315.091 Z 75.71; seated P 317.191 Z 73.61; machine X 695.0, Y 10.0 (Y0 front) or 190.0  ok
   transit plane: ring face 360.0 raised, pad bottom 354.1, ring face 357.9 seated at that height, machine Z 36.7  ok
   lowest head point on the transit plane, both ring states, carrying an armed mask: 350.44 grown (seated, the mask's bottom), against StorageCeiling 350.0  ok
   lowest transit face that passes (information): 359.56 raised, from the armed mask under a seated ring over C's top, grown; 360.0 keeps 0.44
-  highest machine Z at a storage pose: 88.66 (raised, at T1 and T2); the legacy Z_MAX_POS 186 (information)
+  highest machine Z at a storage pose: 75.71 (raised, at T1 and T2); the legacy Z_MAX_POS 186 (information)
   one transit plane: each descent or ascent at A or B grows from 9.672 to 15.672 mm; at 100 mm/s^2 a triangular move takes 0.792 against 0.622 s (peak 39.6 mm/s, under 50): 0.340 s more per descent and ascent, 0.679 s per pile move (a pick and a place), 21.1 s on the worst layer (31 moves) and 7.4 s on the mean (10.9), against the 475 s window (spin plus cure less the step in flight)  ok
   travels (derived, so not checks): U 225.877 = 44 bare pitches, I 195.242 = 41 cartridge pitches, D pad 139.496..334.738
   D holds 42 >= 32 layers  ok
@@ -158,10 +158,10 @@ Storage towers interface v20261205-E: checks (tools/build_stowage_interface.py f
   pad bottom against what lies under it (within r 40; gap > 0 clear, < 0 the pad presses that far):
     A, B: top bare mask, a mask under it       raised P 338.428: nearest worked stencil, gap -0.94; presses on stencil, WARNING
     A, B: top bare mask, a mask under it       seated P 340.528: nearest worked stencil, gap 1.16
-    T1, T2: bare mask on the seat              raised P 302.137: nearest worked stencil, gap -0.94; presses on stencil, WARNING
-    T1, T2: bare mask on the seat              seated P 304.237: nearest worked stencil, gap 1.16
-    T1, T2: armed mask on the seat             raised P 302.137: nearest worked cartridge body, gap -5.14; presses on CNT film, filter, stencil, WARNING
-    T1, T2: armed mask on the seat             seated P 304.237: nearest worked cartridge body, gap -3.04, WARNING
+    T1, T2: bare mask on the seat              raised P 315.091: nearest worked stencil, gap -0.94; presses on stencil, WARNING
+    T1, T2: bare mask on the seat              seated P 317.191: nearest worked stencil, gap 1.16
+    T1, T2: armed mask on the seat             raised P 315.091: nearest worked cartridge body, gap -5.14; presses on CNT film, filter, stencil, WARNING
+    T1, T2: armed mask on the seat             seated P 317.191: nearest worked cartridge body, gap -3.04, WARNING
     A, B: the last mask, on the library pad    raised P 338.428: nearest worked stencil, gap -0.94; presses on stencil, WARNING
     A, B: the last mask, on the library pad    seated P 340.528: nearest worked stencil, gap 1.16
     C: top cartridge, a cartridge under it     raised P 344.100: nearest worked cartridge body, gap -5.14; presses on CNT film, filter, WARNING
@@ -171,8 +171,8 @@ Storage towers interface v20261205-E: checks (tools/build_stowage_interface.py f
     D: the held spent cartridge at the eject   raised P 349.100: nearest worked cartridge body, gap -5.14; presses on CNT film, filter, WARNING
     D: the held spent cartridge at the eject   seated P 351.200: nearest worked cartridge body, gap -3.04, WARNING
   with the bore fix of r 41.0 (#281; the pad stays r 40.0), at the cartridge poses (information):
-    T1, T2: armed mask on the seat             raised P 302.137: nearest worked filter, gap -1.52, WARNING
-    T1, T2: armed mask on the seat             seated P 304.237: nearest worked filter, gap 0.58
+    T1, T2: armed mask on the seat             raised P 315.091: nearest worked filter, gap -1.52, WARNING
+    T1, T2: armed mask on the seat             seated P 317.191: nearest worked filter, gap 0.58
     C: top cartridge, a cartridge under it     raised P 344.100: nearest worked filter, gap -1.52, WARNING
     C: top cartridge, a cartridge under it     seated P 346.200: nearest worked filter, gap 0.58
     C: the last cartridge, on pad C            raised P 344.100: nearest worked filter, gap -1.52, WARNING
@@ -227,7 +227,7 @@ Storage towers interface v20261205-E: checks (tools/build_stowage_interface.py f
   camera mount thumb screws at (345.0, 395.0), (345.0, 423.2), on the member's centerline and inside the camera keep-in  ok
   lid member band x 335.0..355.0 (box y 68.3..88.3), centered on the tower axes: confirmed (#276; its record there is being updated)
   the tower stand is not sized for the 1530 N fault load: either it survives it, or it is a sacrificial part whose failure does not damage the lid (open item), WARNING
-  box lift-out (ADR-0015, #276): nothing on the lid above z 297.05; an armed tower reaches 308.037 and the camera keep-in 450.0, so both come off by hand (thumb screws), WARNING
+  box lift-out (ADR-0015, #276): nothing on the lid above z 310.00; an armed tower reaches 320.991 and the camera keep-in 450.0, so both come off by hand (thumb screws), WARNING
   pins CONFIRMED (#276): U STEP 37, DIR 41, ENABLE 49, U_MAX 57 (beam A), U_MIN 58 (beam B); I STEP 2, DIR 9, ENABLE 12; C beams B1 15, B2 47; D beam 59 (optional)
   operating rules:
     - After any crash or any unplanned contact with T1 or T2, re-register both towers before the next run (#276: a tower slides along the lid member's slot above about 100 N per thumb screw, UNMEASURED).

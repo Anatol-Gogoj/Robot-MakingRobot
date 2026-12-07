@@ -652,10 +652,10 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <circle cx="94" cy="168.27" r="0.45" fill="#000"/>
 <circle cx="171" cy="168.27" r="2.7" fill="#fff" stroke="#000" stroke-width="0.25"/>
 <path d="M234.93 51.39 L259.15 65.38 L259.26 65.31 L235.04 51.33 Z" style="fill:#BBBBBB;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M259.15 72.52 L259.26 72.46 L259.26 65.31 L259.15 65.38 Z" style="fill:#BBBBBB;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M259.15 72.52 L259.26 72.46 L259.26 65.31 L259.15 65.38 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
-<path d="M234.93 58.54 L259.15 72.52 L259.15 65.38 L234.93 51.39 Z" style="fill:#BBBBBB;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M234.93 58.54 L259.15 72.52 L259.15 65.38 L234.93 51.39 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
+<path d="M259.15 71.62 L259.26 71.56 L259.26 65.31 L259.15 65.38 Z" style="fill:#BBBBBB;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M259.15 71.62 L259.26 71.56 L259.26 65.31 L259.15 65.38 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
+<path d="M234.93 57.64 L259.15 71.62 L259.15 65.38 L234.93 51.39 Z" style="fill:#BBBBBB;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M234.93 57.64 L259.15 71.62 L259.15 65.38 L234.93 51.39 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
 <path d="M192.53 69.9 L192.75 70.03 L225.04 51.39 L224.81 51.26 Z" style="fill:#99DDFF;fill-opacity:0.35" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M192.75 77.18 L225.04 58.54 L225.04 51.39 L192.75 70.03 Z" style="fill:#99DDFF;fill-opacity:0.35" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M192.75 77.18 L225.04 58.54 L225.04 51.39 L192.75 70.03 Z" style="fill:#000;fill-opacity:0.05" stroke="none"/>
@@ -877,10 +877,10 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path d="M226.86 96.87 L227.09 97 L227.09 89.86 L226.86 89.73 Z" style="fill:#99DDFF;fill-opacity:0.35" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M226.86 96.87 L227.09 97 L227.09 89.86 L226.86 89.73 Z" style="fill:#000;fill-opacity:0.1" stroke="none"/>
 <path d="M192.53 75.87 L216.75 89.86 L216.97 89.73 L192.75 75.74 Z" style="fill:#99DDFF;fill-opacity:0.35" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M216.75 97 L216.97 96.87 L216.97 89.73 L216.75 89.86 Z" style="fill:#99DDFF;fill-opacity:0.35" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M216.75 97 L216.97 96.87 L216.97 89.73 L216.75 89.86 Z" style="fill:#000;fill-opacity:0.05" stroke="none"/>
-<path d="M192.53 83.01 L216.75 97 L216.75 89.86 L192.53 75.87 Z" style="fill:#99DDFF;fill-opacity:0.35" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M192.53 83.01 L216.75 97 L216.75 89.86 L192.53 75.87 Z" style="fill:#000;fill-opacity:0.1" stroke="none"/>
+<path d="M216.75 96.1 L216.97 95.97 L216.97 89.73 L216.75 89.86 Z" style="fill:#99DDFF;fill-opacity:0.35" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M216.75 96.1 L216.97 95.97 L216.97 89.73 L216.75 89.86 Z" style="fill:#000;fill-opacity:0.05" stroke="none"/>
+<path d="M192.53 82.12 L216.75 96.1 L216.75 89.86 L192.53 75.87 Z" style="fill:#99DDFF;fill-opacity:0.35" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M192.53 82.12 L216.75 96.1 L216.75 89.86 L192.53 75.87 Z" style="fill:#000;fill-opacity:0.1" stroke="none"/>
 <path d="M222.03 90.4 L223.23 91.09 L224.64 90.28 L223.44 89.58 Z" style="fill:#FFFFFF;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M223.23 91.38 L224.64 90.56 L224.64 90.28 L223.23 91.09 Z" style="fill:#FFFFFF;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M223.23 91.38 L224.64 90.56 L224.64 90.28 L223.23 91.09 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
@@ -1147,8 +1147,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <line x1="265.2" y1="64.82" x2="243.12" y2="64.82" stroke="#000" stroke-width="0.15"/>
 <circle cx="243.12" cy="64.82" r="0.45" fill="#000"/>
 <circle cx="267.9" cy="64.82" r="2.7" fill="#fff" stroke="#000" stroke-width="0.25"/>
-<line x1="265.2" y1="71.02" x2="259.2" y2="68.92" stroke="#000" stroke-width="0.15"/>
-<circle cx="259.2" cy="68.92" r="0.45" fill="#000"/>
+<line x1="265.2" y1="71.02" x2="259.2" y2="68.47" stroke="#000" stroke-width="0.15"/>
+<circle cx="259.2" cy="68.47" r="0.45" fill="#000"/>
 <circle cx="267.9" cy="71.02" r="2.7" fill="#fff" stroke="#000" stroke-width="0.25"/>
 <line x1="265.2" y1="80.47" x2="243.12" y2="80.47" stroke="#000" stroke-width="0.15"/>
 <circle cx="243.12" cy="80.47" r="0.45" fill="#000"/>
@@ -1174,15 +1174,16 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="sg" d="M180 165.7 L242 165.7"/>
 <path class="sg" d="M180 169.05 L242 169.05"/>
 <path class="sg" d="M180 172.4 L242 172.4"/>
-<path class="zl" d="M180 175.75 L242 175.75"/>
-<rect x="180" y="178.75" width="4.5" height="2.8" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
-<rect x="208" y="178.75" width="4.5" height="2.8" fill="#EE8866" stroke="#000" stroke-width="0.15"/>
-<rect x="236" y="178.75" width="4.5" height="2.8" fill="#BBBBBB" stroke="#000" stroke-width="0.15"/>
-<rect x="180" y="182.75" width="4.5" height="2.8" fill="#99DDFF" stroke="#000" stroke-width="0.15"/>
-<rect x="208" y="182.75" width="4.5" height="2.8" fill="#44BB99" stroke="#000" stroke-width="0.15"/>
-<rect x="236" y="182.75" width="4.5" height="2.8" fill="#555555" stroke="#000" stroke-width="0.15"/>
+<path class="sg" d="M180 175.75 L242 175.75"/>
+<path class="zl" d="M180 179.1 L242 179.1"/>
+<rect x="180" y="182.1" width="4.5" height="2.8" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
+<rect x="208" y="182.1" width="4.5" height="2.8" fill="#EE8866" stroke="#000" stroke-width="0.15"/>
+<rect x="236" y="182.1" width="4.5" height="2.8" fill="#BBBBBB" stroke="#000" stroke-width="0.15"/>
+<rect x="180" y="186.1" width="4.5" height="2.8" fill="#99DDFF" stroke="#000" stroke-width="0.15"/>
+<rect x="208" y="186.1" width="4.5" height="2.8" fill="#44BB99" stroke="#000" stroke-width="0.15"/>
+<rect x="236" y="186.1" width="4.5" height="2.8" fill="#555555" stroke="#000" stroke-width="0.15"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: exploded view</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-07, issue #408, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-07, issues #408 and #350, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 1 of 6</text>
 <text x="8" y="19.6" font-size="2.4">Left: the frame, plates, studs and DIN rails pulled apart along the lines they go together on. Right: the panels. Not to scale. The numbers are the items on page 2.</text>
 <text x="17" y="72.94" font-size="2.6" text-anchor="middle" font-weight="bold">4</text>
@@ -1195,7 +1196,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="171" y="68.61" font-size="2.6" text-anchor="middle" font-weight="bold">5</text>
 <text x="171" y="161.73" font-size="2.6" text-anchor="middle" font-weight="bold">3</text>
 <text x="171" y="169.22" font-size="2.6" text-anchor="middle" font-weight="bold">6</text>
-<text x="17" y="201.4" font-size="2.15">Mount brackets and back spacers: page 6.</text>
+<text x="17" y="201.4" font-size="2.15">Feet: page 3. Mount brackets and their spacers: page 6.</text>
 <text x="180" y="28" font-size="2.9" font-weight="bold">Panels</text>
 <text x="184" y="45.95" font-size="2.6" text-anchor="middle" font-weight="bold">12</text>
 <text x="184" y="68.1" font-size="2.6" text-anchor="middle" font-weight="bold">14</text>
@@ -1248,11 +1249,13 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="187.2" y="171.15" font-size="2" text-anchor="end">19</text>
 <text x="188.8" y="171.15" font-size="2">DIN rail, as cut</text>
 <text x="187.2" y="174.5" font-size="2" text-anchor="end">20</text>
-<text x="188.8" y="174.5" font-size="2">Spacer, back mount bracket</text>
-<text x="185.5" y="181.05" font-size="2">2020</text>
-<text x="213.5" y="181.05" font-size="2">bracket</text>
-<text x="241.5" y="181.05" font-size="2">5052 aluminum</text>
-<text x="185.5" y="185.05" font-size="2">acrylic</text>
-<text x="213.5" y="185.05" font-size="2">DIN rail</text>
-<text x="241.5" y="185.05" font-size="2">M5 stud</text>
+<text x="188.8" y="174.5" font-size="2">Spacer, right mount bracket</text>
+<text x="187.2" y="177.85" font-size="2" text-anchor="end">21</text>
+<text x="188.8" y="177.85" font-size="2">Rubber foot</text>
+<text x="185.5" y="184.4" font-size="2">2020</text>
+<text x="213.5" y="184.4" font-size="2">bracket</text>
+<text x="241.5" y="184.4" font-size="2">5052 aluminum</text>
+<text x="185.5" y="188.4" font-size="2">acrylic</text>
+<text x="213.5" y="188.4" font-size="2">DIN rail</text>
+<text x="241.5" y="188.4" font-size="2">M5 stud</text>
 </svg>

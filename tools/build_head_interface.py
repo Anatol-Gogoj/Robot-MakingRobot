@@ -624,14 +624,18 @@ def CoverCheck(rep, tiers):
 # Storage (storage lead, issue 275, 2026-11-28), stowage frame. Work faces are ring face heights, in the frame of
 # RingFaceAtZ0 396.7 (machine Z = 396.7 - face; the transit plane 360.0 is Z 36.7). (name, x, y, face, Y slides,
 # footprint radius for the floor zone and its source)
+# #421: the prep towers' work face follows the control box on its feet (stowage interface TowerPick, 320.991; it
+# was 308.04 here with the box on the bench). 15-01's mismatch report checks build_mask_stowage.py against it.
+import stowage_interface as _Si  # noqa: E402
+_TowerPick = _Si.Faces["TowerPick"]
 StoragePoses = [("A", 67.5, 103.7, 344.33, (0.0, 10.0, -10.0), Sto["CartP"]["LobeEarOuterR"], "mask frame r"),
                 ("B", 67.5, 283.7, 344.33, (0.0, 10.0, -10.0), Sto["CartP"]["LobeEarOuterR"], "mask frame r"),
                 ("C", 196.0, 213.7, 350.0, (0.0,), SL["ColClear"] + SL["ColWall"] + Sto["CartP"]["PlateOD"] / 2,
                  "column tube r"),
                 ("D", 196.0, 93.7, 355.0, (0.0,), SL["SpentClear"] + SL["SpentWall"] + Sto["CartP"]["PlateOD"] / 2,
                  "spent bin r"),
-                ("T1", 345.0, 283.7, 308.04, (0.0, 10.0, -10.0), SL["TowerSeatOD"] / 2, "tower seat r"),
-                ("T2", 345.0, 103.7, 308.04, (0.0, 10.0, -10.0), SL["TowerSeatOD"] / 2, "tower seat r")]
+                ("T1", 345.0, 283.7, _TowerPick, (0.0, 10.0, -10.0), SL["TowerSeatOD"] / 2, "tower seat r"),
+                ("T2", 345.0, 103.7, _TowerPick, (0.0, 10.0, -10.0), SL["TowerSeatOD"] / 2, "tower seat r")]
 G["TransitPlane"] = N("TransitPlane", 360.0, "CAD", "issue 275: one transit plane, ring face 360.0, for every storage "
                       "move")
 G["StorageCeiling"] = N("StorageCeiling", 350.0, "CAD", "issue 275: nothing in the strip rises above 350.0")
