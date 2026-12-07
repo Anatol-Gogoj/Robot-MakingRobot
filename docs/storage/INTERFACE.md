@@ -1,4 +1,4 @@
-# Storage towers interface (v20261205-E)
+# Storage towers interface (v20261207-F)
 
 This file states the interface between the storage towers, the prep towers, the control box and the gantry head
 (issue #275). The numbers live in [`tools/stowage_interface.py`](../../tools/stowage_interface.py), which imports
@@ -33,7 +33,7 @@ allow.
 | Value | #279 (A) | Revision B |
 |---|---|---|
 | `LibraryTower` | v1's loop boxes in front of A (y 1..52) and behind B (y 343..419), the long shaft box (y 1..419) and three pillow blocks | released; `LibrarySpine` between A and B: x 46..148 at y 160..180 and x 46..137 at y 180..222 (both z 30..337), x 46..137 at y 171..211 below z 30; the library motor box ends at x 194.75 |
-| StorageTie | none | in `LibraryTower`: the head plate's arm x 120..138, y 150..160, z 320..331; the bar x 138..234.45, y 152.69..154.69, z 300..337 (0.5 mm to C's and D's keep-ins, 1.0 mm to their tubes at x 196); its PE screw x 138..148, y 146..161, z 312..325 |
+| StorageTie | none | in `LibraryTower`: the head plate's arm x 110..138, y 150..164.15, z 332.09..336.85, in the head plate's plane, joined to the plate's wide part by a bridge x 110..126 to y 180.4, one piece with 15-14 v04 (#417); the bar x 138..234.45, y 152.69..154.69, z 300..337 (0.5 mm to C's and D's keep-ins, 1.0 mm to their tubes at x 196); its PE screw x 138..148, y 146..161, z 312..325 |
 | `CartridgeTower` | v1's loops, brackets, risers, D's arm, the shaft box (x 190..202) and the worm stage at y 325..374 | released; columns C and D cut at x 253.5; `CartridgeSpine` x 234.45..249.5 at y 125..183 and x 249.5..253.5 at y 125..177 (z 96..346.5), the saddle the same from z 70 (from x 235.75), the base x 235.75..253.5 at y 110..177 and x 235.75..249.5 at y 177..197 (z 0..70), the spine's PE lug on its -x face x 228.5..234.45, y 148..160, z 284..296; `CartridgeDrive` x 194.75..235.75, y 114..211, z 0..97 |
 | `SensorCableRoute` | right-edge floor channel (x 238..257.525, y 1..222), beam drops (x 80..96, y 176..300, z 0..97), UL riser (x 240..257.525, y 146..170, z 0..215), UL jog | library beams inside the library spine tube (in through the head plate, out through its solid 6061 foot) to x 76..88, y 205.1..212, z 6.35..30, then the band (unchanged); a floor connector x 250..257.525, y 188..212, z 0..30; the beam plug stow x 240..257.525, y 197..212, z 0..30; C's riser x 250..256.5, y 177..188, z 0..346 into UL; D's beam cable from beside D's rim over the cartridge idler head (x 248..254.5, y 121..177, z 341.5..346) and down C's riser into UL |
 | `MotorCableRoute` | ULM riser to x 257.525 from the table to z 215 | x <= 256.5 above z 37.954; the I motor cable on the floor (`IMotorRoute`): along the motor's +y face x 218..253.5, y 232.5..237, z 52..94, a drop x 250..253.5 to the table, and a floor run x 250..257.525, y 237..365.9, z 0..30 to the ULM riser, tied to table tie mounts at most 100 apart (control box lead, #277) |
@@ -221,6 +221,27 @@ The host (a UI follow-up):
 Considered, not taken (storage lead, 2026-12-05): homing a full column from a D or pad-low reference, and one pitch
 more bottom travel on the pads. The lead raises the second at the post-scan tower revision.
 
+## Revision F (#421)
+
+The control box stands on rubber feet again (#350, owner and control box lead, 2026-12-07): the owner's 1 in feet,
+0.51 in (12.954 mm) tall, under the box only. The gantry and the storage strip stay on the bench, so every z in this
+frame is still from the bench, and the box lid and everything on it rise by `FootH`. The control box lead chose a
+25 mm lift-out lift, so the slide band does not move. Nothing else of #281 is in this revision.
+
+| Value | Revision E | Revision F |
+|---|---|---|
+| `FootH` | none (the box on the bench) | 12.954 (#350) |
+| `BoxTop`, `BoxTopHeads` | 282.575, 287.575 | 295.529, 300.529 (`FootH` + `BoxH` + `PanelT`, + `HeadM5H`) |
+| `TowerSeat`, `TowerPick` | 302.575, 308.037 | 315.529, 320.991 |
+| `BoxLift` | 37.95 | 25 (#350). `MiddleMemberZ` stays 335 (owner, scan answers 2026-12-05); the lift-out needs 330.529 or higher (box top heads + lift + LiftMargin 5, #350), so the lifted box's heads at 325.529 leave 9.47 |
+| `LiftClearZ` | 297.05 | 310.0 |
+| `SlideBand` | 37.954 to 325.529, floor 32.954 (numbers) | the same, now derived: `FootH` + `BoxLift`, `BoxTopHeads` + `BoxLift`, and 5 under the first; asserted unchanged |
+| `LidMember` top | z 279.4 | z 292.354 (`FootH` + `BoxH`) |
+| `PrepTowers`, `CameraKeepIn` | from z 282.575, 287.575 | from z 295.529, 300.529 (the camera keep-in's top stays at 450) |
+
+`CableEntries` (UL, ULM, UR) stay in box z here: `tools/draw_wiring.py` StorageCrossCheck() compares them with the
+box's own z, and adds `FootH` only once #350 lands.
+
 ## Source tags
 
 | Tag | Meaning |
@@ -248,8 +269,8 @@ coupled cartridge.
 | Strip | x 0 to 266.7 (10.5 in), y 0 to 458.79 (18 1/16 in) | owner, 2026-11-16 |
 | Usable strip | x 1 to 257.525, y 1 to 457.79 | every strip keep-in is clipped 1 mm inside the strip's edges (storage lead); the box left panel's screw heads are at x 258.525. What stands past the strip's left edge and its walls is UNMEASURED; the head overhangs the left edge (owner, 2026-11-19) |
 | Control box | 457 x 342.9 x 279.4 frame (`draw_wiring.py` line 2968); box x = strip y - 3.175 and box y = strip x - 266.7, no axis flips. The box's front and back panels bear on the front and back lower members, so the frame's front face sits PanelT behind the front lower member's inner face, taken as strip y 0 (ASSUMED). Open owner measurement: between the members the box needs 463.35 mm, but the strip's 18 1/16 in is 458.79, 4.56 short; the answer may shift every strip y. #276's ring table is authoritative once it lands | `tools/draw_wiring.py` lines 2961-2969; #276, ADR-0015 |
-| Box lid | x 266.7 to 609.6, top panel at z 282.575, screw heads to 287.575 | `tools/draw_wiring.py` BoxH, PanelT, HeadM5H |
-| Lift-out clearance | nothing on the lid above z 297.05 while the box comes out | ADR-0015: member at 335, lift 37.95 |
+| Box lid | x 266.7 to 609.6, top panel at z 295.529, screw heads to 300.529 (the box on 12.954 feet, the strip on the bench) | `tools/draw_wiring.py` BoxH, PanelT, HeadM5H; #350 FootH |
+| Lift-out clearance | nothing on the lid above z 310.0 while the box comes out | ADR-0015, #350: member at 335 (the lift-out needs 330.529 or higher), lift 25 |
 | Machine X | X = StripLeftMachineX + x, StripLeftMachineX = 350 (one named constant; #274 references it) | owner's belief, 2026-11-19: ASSUMED, UNMEASURED |
 | Head reach in x | to x 420 (X_MAX_POS 770 less 350) | ASSUMED, UNMEASURED |
 | Head reach in y | y 93.69 to 293.69 (200 mm of Y; the rear axis is 6.5 in from the back wall) | owner, 2026-11-16; Configuration.h |
@@ -257,7 +278,7 @@ coupled cartridge.
 | Machine Z | Z = 390.8 - pad bottom (Gripper-B's pad bottom, the head datum, is 390.8 above the table at Z0); the ring face is 5.9 (raised) or 3.8 (seated) above the pad | head lead, #274, 2026-11-28 |
 | Ring face range | 142.7 to 396.7 (about 10 in of Z); 210.7 and up with the legacy Z_MAX_POS 186 | owner; Configuration.h |
 
-Every storage pose is at machine Z 88.7 or less (see Moves and transit plane). The storage towers need no change to
+Every storage pose is at machine Z 75.71 or less (see Moves and transit plane). The storage towers need no change to
 the legacy Z limit. Gripper-B's own Z limit is still #222's.
 
 ## Owners
@@ -301,8 +322,8 @@ the head's reach band, so a pick can slide 10 mm either way (latch test, issue 2
 | D eject face | 355.0 | #233 |
 | D landing top and tube rim | 339.5 | #272 lane cart-d |
 | Released cartridge's bottom over D | 350.238; it falls 15.5 to 334.738, and clears the landed cartridge's top (339.5) by 10.74 | #272 |
-| Tower seat | 302.575 (20 above the top panel at 282.575) | `build_mask_stowage.py` |
-| Tower pick face | 308.037, bare or armed | `build_mask_stowage.py` |
+| Tower seat | 315.529 (20 above the top panel at 295.529) | `build_mask_stowage.py` |
+| Tower pick face | 320.991, bare or armed | `build_mask_stowage.py` |
 | Library pads | 118.123 to 344.0; pad A + pad B = 462.123 | revision C (#300) |
 | U travel (pad A) | 225.877 = 44 bare pitches | derived |
 | C pad | 149.996 to 345.238 | revision C (#300) |
@@ -428,8 +449,8 @@ The pad (r 40) against what lies under it, at every pose, in both ring states:
 |---|---|---|
 | A, B: top bare mask, a mask under it | 338.428, stencil, -0.94 | 340.528, stencil, +1.16 |
 | A, B: the last mask, on the library pad | 338.428, stencil, -0.94 | 340.528, stencil, +1.16 |
-| T1, T2: bare mask on the seat | 302.137, stencil, -0.94 | 304.237, stencil, +1.16 |
-| T1, T2: armed mask on the seat | 302.137, cartridge body, -5.14 (also on the filter, the CNT film and the stencil) | 304.237, cartridge body, -3.04 |
+| T1, T2: bare mask on the seat | 315.091, stencil, -0.94 | 317.191, stencil, +1.16 |
+| T1, T2: armed mask on the seat | 315.091, cartridge body, -5.14 (also on the filter, the CNT film and the stencil) | 317.191, cartridge body, -3.04 |
 | C: top cartridge, a cartridge under it | 344.100, cartridge body, -5.14 (also on the filter and the CNT film) | 346.200, cartridge body, -3.04 |
 | C: the last cartridge, on pad C | 344.100, cartridge body, -5.14 (also on the filter and the CNT film) | 346.200, cartridge body, -3.04 |
 | D: the held spent cartridge | 349.100, cartridge body, -5.14 (also on the filter and the CNT film) | 351.200, cartridge body, -3.04 |
@@ -512,9 +533,9 @@ follow from the ring state:
 | A, B | 344.328 | 338.428, 52.37 | 340.528, 50.27 |
 | C | 350.000 | 344.100, 46.70 | 346.200, 44.60 |
 | D | 355.000 | 349.100, 41.70 | 351.200, 39.60 |
-| T1, T2 | 308.037 | 302.137, 88.66 | 304.237, 86.56 |
+| T1, T2 | 320.991 | 315.091, 75.71 | 317.191, 73.61 |
 
-Every storage pose is at machine Z 88.7 or less. The storage towers need no change to the legacy Z limit;
+Every storage pose is at machine Z 75.71 or less. The storage towers need no change to the legacy Z limit;
 Gripper-B's own Z limit is still #222's. The tower floor zones are #274's. `HeadSwept` covers:
 
 - each descent from the transit plane to a work face, with the latch slide;
@@ -532,7 +553,7 @@ Some keep-ins are clear of the head only in some states. The towers' controller 
    `LibraryPadRise`, which the head's outer steps at K may share. The generator checks the belt model against
    this rule.
 2. While the head is over a payload zone, the payload's top is at or below the zone's top: S0 (344.0) for A and
-   B, 350.0 for C, 339.5 for D, 308.037 for T1 and T2.
+   B, 350.0 for C, 339.5 for D, 320.991 for T1 and T2.
 
 ## Keep-ins
 
@@ -545,8 +566,8 @@ tower, with about 1 mm or more of margin where the neighbors allow it.
 | `LibraryTower` | columns A and B, r 80 from z 74 to the 337 ceiling, cut at x 136.5; the spider legs; `LibrarySpine` between A and B (spine, fin, rails, carriages, loop, idler, head plate, shaft and pillow block); the worm stage; the StorageTie and the head plate's arm (revision B; revision C: the columns from z 74, the spider legs, the carriages' sweep below z 30) | x 1 to 234.45, y 23.7 to 363.7, z 0 to 337 | both cable routes |
 | `LibraryPadRise` | the pads and risers of A and B above the ceiling, to S0 | r 80 about A and B, x up to 136.5, z 337 to 344 | none; state rule 1 |
 | `CartridgeTower` | columns C and D, r 58.5 from the table to 345.74 (C) and 340 (D), cut at x 253.5; `CartridgeSpine` (spine, saddle, base, carriages, idlers, idler head); `CartridgeDrive` (the turned worm stage under the tubes) (revision B) | x 137.5 to 253.5, y 35.2 to 272.2, z 0 to 346.5 | both cable routes, `LibraryTower` |
-| `PrepTowers` | the two tower stands: foot, post, seat | 122 x 122 about each tower axis, z 282.575 to 302.575 | none |
-| `CameraKeepIn` | PLACEHOLDER for the #240 camera, behind the towers, off the driver vents | x 300 to 390, y 385 to 455, z 287.575 to 450 | none |
+| `PrepTowers` | the two tower stands: foot, post, seat | 122 x 122 about each tower axis, z 295.529 to 315.529 | none |
+| `CameraKeepIn` | PLACEHOLDER for the #240 camera, behind the towers, off the driver vents | x 300 to 390, y 385 to 455, z 300.529 to 450 | none |
 | `MotorCableRoute` | the U and I motor cables to ULM, their tie bases and the riser tie post (revision C) | x 1 to 257.525, y 100 to 457.8, z 0 to 215 | none |
 | `SensorCableRoute` | the beam cables to UL and their tie bases (revision B; revision C: the library band) | x 91 to 257.525, y 121 to 215, z 0 to 346 | none |
 | `StowPoint` | the stow post and hook for the strip-side connector halves (revision B) | x 156 to 190, y 395 to 415, z 0 to 214 | none |
@@ -566,7 +587,7 @@ The C and D tubes' supports are not designed yet. They stand inside `CartridgeTo
 cable routes' cuts.
 
 Payload zones: A and B are the mask footprint from 118.123 to 344.0. C is the plate circle from 149.996 to 350.0,
-and D from 139.496 to 339.5. T1 and T2 are the mask footprint from 302.575 to 308.037.
+and D from 139.496 to 339.5. T1 and T2 are the mask footprint from 315.529 to 320.991.
 
 ## Cable routes, entries and pigtails
 
@@ -722,14 +743,15 @@ Beam wiring rule (CONFIRMED, #276; supply changed by the control box lead on 202
 
 ## Box lid and prep tower mounts
 
-**Rule** (ADR-0015, #276): during a lift-out the box rises 38 under the front middle member (underside z 335).
-That leaves about 9.4 mm over the top panel's M5 heads (z 287.6). Anything taller on the lid:
+**Rule** (ADR-0015, #276; lift revised by #350): during a lift-out the box rises 25 under the front middle member
+(underside z 335). That leaves 9.47 mm over the top panel's M5 heads (z 300.529, on the feet).
+Anything taller on the lid:
 
 - comes off by hand;
 - stands on hard points;
 - covers none of the top panel's driver vents.
 
-The prep towers (armed pick at 308.0) and the camera keep-in (to 450) are taller, so both follow the rule.
+The prep towers (armed pick at 321.0) and the camera keep-in (to 450) are taller, so both follow the rule.
 
 The driver vents (`tools/draw_wiring.py` TopVents(), ADR-0022) are 24 slots at x 425.2 to 513.2, y 35.2 to 293.2
 in this frame. The generator checks every lid keep-in against them: the tower stands clear them by 19.2 mm, the
@@ -737,8 +759,8 @@ armed masks by 13.7 mm and the camera keep-in by 100 mm.
 
 **Lid cross member** (#276): one HFS5-2040 standing on edge in the lid ring.
 
-- It runs front to back along box x, 20 wide and 40 deep, its top flush with the lid ring's top (z 279.4, under
-  the top panel).
+- It runs front to back along box x, 20 wide and 40 deep, its top flush with the lid ring's top (box z 279.4,
+  z 292.354 here on the feet, under the top panel).
 - It is end-tapped M5 into the front and back ring members, with no corner brackets, and lifts off with the lid
   module.
 - It is centered under the towers, which stay at strip x 345.0: box y 78.3, band 68.3 to 88.3 (strip x 335 to 355),

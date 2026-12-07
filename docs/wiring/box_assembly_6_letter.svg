@@ -31,141 +31,136 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="0" y="0" width="279.4" height="215.9" fill="#fff"/>
 <rect class="frame" x="4" y="4" width="271.4" height="207.9"/>
 <path class="zl" d="M4 202.4 L275.4 202.4"/>
-<rect x="11.43" y="52.81" width="4.76" height="4.76" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
-<rect x="126.61" y="52.81" width="4.76" height="4.76" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
-<rect x="16.19" y="36.71" width="0.76" height="20.85" fill="#99DDFF" stroke="#000" stroke-width="0.2"/>
-<rect x="125.76" y="36.71" width="0.38" height="20.85" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
-<rect x="126.13" y="48.04" width="0.48" height="4.76" fill="#EEDD88" stroke="#000" stroke-width="0.2"/>
-<rect x="16.95" y="57.19" width="108.81" height="0.38" fill="#BBBBBB" stroke="#000" stroke-width="0.15"/>
-<rect x="16.95" y="36.71" width="4.76" height="20.48" fill="#DDDDDD" stroke="#000" stroke-width="0.2"/>
-<rect x="120.99" y="36.71" width="4.76" height="20.48" fill="#DDDDDD" stroke="#000" stroke-width="0.2"/>
-<rect x="21.71" y="52.43" width="99.29" height="4.76" fill="#DDDDDD" stroke="#000" stroke-width="0.2"/>
-<rect x="16.95" y="31.95" width="108.81" height="4.76" fill="#DDDDDD" stroke="#000" stroke-width="0.2"/>
-<path d="M16.19 52.81 L11.43 52.81 L11.43 51.97 L15.36 51.97 L15.36 48.04 L16.19 48.04 Z" style="fill:#EE8866" stroke="#000" stroke-width="0.2"/>
-<path d="M126.61 52.81 L131.37 52.81 L131.37 51.97 L127.44 51.97 L127.44 48.04 L126.61 48.04 Z" style="fill:#EE8866" stroke="#000" stroke-width="0.2"/>
-<path class="sg" d="M16.19 65.27 L16.19 67.87"/>
-<path class="sg" d="M126.61 65.27 L126.61 67.87"/>
-<path class="sg" d="M16.19 66.57 L126.61 66.57"/>
-<rect x="11.43" y="81" width="4.76" height="87.36" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
-<rect x="126.61" y="81" width="4.76" height="87.36" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
-<rect x="16.19" y="83.86" width="0.76" height="81.64" fill="#99DDFF" stroke="#000" stroke-width="0.2"/>
-<rect x="125.76" y="83.86" width="0.38" height="81.64" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
-<rect x="16.95" y="83.1" width="108.81" height="0.76" fill="#99DDFF" stroke="#000" stroke-width="0.2"/>
-<rect x="16.95" y="165.5" width="108.81" height="0.76" fill="#99DDFF" stroke="#000" stroke-width="0.2"/>
-<rect x="21.71" y="83.86" width="99.29" height="4.76" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
-<rect x="21.71" y="160.74" width="99.29" height="4.76" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
-<rect x="16.95" y="88.62" width="4.76" height="72.12" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
-<rect x="120.99" y="88.62" width="4.76" height="72.12" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
-<rect x="16.95" y="83.86" width="4.76" height="4.76" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
-<rect x="16.95" y="160.74" width="4.76" height="4.76" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
-<rect x="120.99" y="83.86" width="4.76" height="4.76" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
-<rect x="120.99" y="160.74" width="4.76" height="4.76" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
-<rect x="11.43" y="84.21" width="4.76" height="4.05" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7"/>
-<rect x="11.43" y="161.1" width="4.76" height="4.05" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7"/>
-<rect x="126.61" y="84.21" width="4.76" height="4.05" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7"/>
-<rect x="126.13" y="84.21" width="0.48" height="4.05" fill="#EEDD88" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7"/>
-<rect x="126.61" y="161.1" width="4.76" height="4.05" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7"/>
-<rect x="126.13" y="161.1" width="0.48" height="4.05" fill="#EEDD88" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7"/>
-<rect x="180" y="80.41" width="26" height="1.59" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
-<rect x="186" y="34" width="20" height="46.41" fill="#DDDDDD" stroke="#000" stroke-width="0.25"/>
-<rect x="180" y="60.41" width="6" height="20" fill="#DDDDDD" stroke="#000" stroke-width="0.25"/>
-<rect x="206" y="34" width="1.59" height="48" fill="#BBBBBB" stroke="#000" stroke-width="0.25"/>
-<rect x="207.59" y="42" width="2" height="20" fill="#EEDD88" stroke="#000" stroke-width="0.3"/>
-<rect x="207.59" y="62" width="2" height="20" fill="none" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
-<path d="M209.59 62 L216.59 62 L216.59 63.8 L214.09 63.8 L214.09 65 L216.79 68 L222.39 68 L225.09 65 L225.09 63.8 L222.59 63.8 L222.59 62 L229.59 62 L229.59 69 L227.79 69 L227.79 66.5 L226.59 66.5 L223.59 69.2 L223.59 74.8 L226.59 77.5 L227.79 77.5 L227.79 75 L229.59 75 L229.59 82 L222.59 82 L222.59 80.2 L225.09 80.2 L225.09 79 L222.39 76 L216.79 76 L214.09 79 L214.09 80.2 L216.59 80.2 L216.59 82 L209.59 82 L209.59 75 L211.39 75 L211.39 77.5 L212.59 77.5 L215.59 74.8 L215.59 69.2 L212.59 66.5 L211.39 66.5 L211.39 69 L209.59 69 Z" style="fill:#BBBBBB" stroke="#000" stroke-width="0.25"/>
-<path d="M209.59 62 L229.59 62 L229.59 58.5 L213.09 58.5 L213.09 42 L209.59 42 Z" style="fill:#EE8866" stroke="#000" stroke-width="0.3"/>
-<rect x="213.09" y="47.65" width="5" height="8.7" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
-<rect x="200.5" y="49.5" width="12.59" height="5" fill="#888888" stroke="#000" stroke-width="0.15"/>
-<rect x="215.24" y="53.5" width="8.7" height="5" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
-<rect x="217.09" y="58.5" width="5" height="8" fill="#888888" stroke="#000" stroke-width="0.15"/>
-<line x1="196" y1="42" x2="177.6" y2="37.3" stroke="#000" stroke-width="0.15"/>
-<circle cx="196" cy="42" r="0.35" fill="#000"/>
-<line x1="183" y1="70.41" x2="177.6" y2="61.71" stroke="#000" stroke-width="0.15"/>
-<circle cx="183" cy="70.41" r="0.35" fill="#000"/>
-<line x1="194" y1="81.21" x2="177.6" y2="84.3" stroke="#000" stroke-width="0.15"/>
-<circle cx="194" cy="81.21" r="0.35" fill="#000"/>
-<line x1="206.79" y1="37" x2="234.99" y2="34.3" stroke="#000" stroke-width="0.15"/>
-<circle cx="206.79" cy="37" r="0.35" fill="#000"/>
-<line x1="215.59" y1="47.65" x2="234.99" y2="39.3" stroke="#000" stroke-width="0.15"/>
-<circle cx="215.59" cy="47.65" r="0.35" fill="#000"/>
-<line x1="208.59" y1="58" x2="234.99" y2="50.3" stroke="#000" stroke-width="0.15"/>
-<circle cx="208.59" cy="58" r="0.35" fill="#000"/>
-<line x1="221.59" y1="53.5" x2="234.99" y2="59.3" stroke="#000" stroke-width="0.15"/>
-<circle cx="221.59" cy="53.5" r="0.35" fill="#000"/>
-<line x1="226.59" y1="60.25" x2="234.99" y2="63.3" stroke="#000" stroke-width="0.15"/>
-<circle cx="226.59" cy="60.25" r="0.35" fill="#000"/>
-<line x1="208.59" y1="74" x2="234.99" y2="67.3" stroke="#000" stroke-width="0.15"/>
-<circle cx="208.59" cy="74" r="0.35" fill="#000"/>
-<line x1="227.59" y1="79" x2="234.99" y2="74.3" stroke="#000" stroke-width="0.15"/>
-<circle cx="227.59" cy="79" r="0.35" fill="#000"/>
-<rect x="8" y="175.36" width="132" height="21.1" fill="#fff" stroke="#000" stroke-width="0.4"/>
-<text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: fit between the gantry's lower members</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-07, issue #408, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
+<path class="zl" d="M10 65.79 L132.11 65.79"/>
+<rect x="11.43" y="61.03" width="4.76" height="4.76" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
+<rect x="125.92" y="61.03" width="4.76" height="4.76" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
+<rect x="15.9" y="41.85" width="0.76" height="18.24" fill="#99DDFF" stroke="#000" stroke-width="0.2"/>
+<rect x="125.46" y="41.85" width="0.38" height="18.24" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
+<rect x="16.65" y="62.33" width="108.81" height="0.38" fill="#BBBBBB" stroke="#000" stroke-width="0.15"/>
+<rect x="16.65" y="41.85" width="4.76" height="20.48" fill="#DDDDDD" stroke="#000" stroke-width="0.2"/>
+<rect x="120.7" y="41.85" width="4.76" height="20.48" fill="#DDDDDD" stroke="#000" stroke-width="0.2"/>
+<rect x="21.41" y="57.57" width="99.29" height="4.76" fill="#DDDDDD" stroke="#000" stroke-width="0.2"/>
+<rect x="16.65" y="37.09" width="108.81" height="4.76" fill="#DDDDDD" stroke="#000" stroke-width="0.2"/>
+<rect x="21.96" y="62.71" width="6.05" height="3.08" fill="#555555" stroke="#000" stroke-width="0.15"/>
+<rect x="114.1" y="62.71" width="6.05" height="3.08" fill="#555555" stroke="#000" stroke-width="0.15"/>
+<rect x="16.19" y="36.71" width="109.73" height="4.76" fill="none" stroke="#000" stroke-width="0.3" stroke-dasharray="1.2 .7"/>
+<rect x="17.01" y="31.95" width="4.05" height="4.76" fill="#EE8866" stroke="#000" stroke-width="0.2"/>
+<rect x="121.06" y="31.95" width="4.05" height="4.76" fill="#EE8866" stroke="#000" stroke-width="0.2"/>
+<path class="sg" d="M16.19 73.49 L16.19 76.09"/>
+<path class="sg" d="M125.92 73.49 L125.92 76.09"/>
+<path class="sg" d="M16.19 74.79 L125.92 74.79"/>
+<rect x="11.43" y="87.79" width="4.76" height="23.11" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
+<rect x="125.92" y="87.79" width="4.76" height="23.11" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
+<rect x="16.19" y="104.24" width="109.73" height="4.76" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
+<rect x="16.65" y="102.08" width="108.81" height="0.76" fill="#99DDFF" stroke="#000" stroke-width="0.2"/>
+<rect x="21.41" y="97.32" width="99.29" height="4.76" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
+<rect x="16.65" y="87.79" width="4.76" height="9.52" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
+<rect x="120.7" y="87.79" width="4.76" height="9.52" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
+<rect x="16.65" y="97.32" width="4.76" height="4.76" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
+<rect x="120.7" y="97.32" width="4.76" height="4.76" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
+<rect x="17.01" y="102.83" width="4.05" height="1.4" fill="#EEDD88" stroke="#000" stroke-width="0.25"/>
+<rect x="121.06" y="102.83" width="4.05" height="1.4" fill="#EEDD88" stroke="#000" stroke-width="0.25"/>
+<rect x="17.01" y="104.24" width="4.05" height="4.76" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7"/>
+<rect x="121.06" y="104.24" width="4.05" height="4.76" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7"/>
+<rect x="184" y="85.59" width="20" height="2.41" fill="#DDDDDD" stroke="#000" stroke-width="0.25"/>
+<rect x="184" y="65.59" width="20" height="20" fill="#DDDDDD" stroke="#000" stroke-width="0.25"/>
+<rect x="184" y="64" width="20" height="1.59" fill="#BBBBBB" stroke="#000" stroke-width="0.25"/>
+<rect x="184" y="34" width="20" height="30" fill="#DDDDDD" stroke="#000" stroke-width="0.25"/>
+<rect x="204" y="85.59" width="3.18" height="2.41" fill="#99DDFF" stroke="#000" stroke-width="0.25"/>
+<rect x="204" y="34" width="3.18" height="51.59" fill="#99DDFF" stroke="#000" stroke-width="0.25"/>
+<rect x="207.18" y="46" width="5.9" height="16" fill="#EEDD88" stroke="#000" stroke-width="0.3"/>
+<path d="M213.07 64 L220.07 64 L220.07 65.8 L217.57 65.8 L217.57 67 L220.27 70 L225.88 70 L228.57 67 L228.57 65.8 L226.07 65.8 L226.07 64 L233.07 64 L233.07 71 L231.27 71 L231.27 68.5 L230.07 68.5 L227.07 71.2 L227.07 76.8 L230.07 79.5 L231.27 79.5 L231.27 77 L233.07 77 L233.07 84 L226.07 84 L226.07 82.2 L228.57 82.2 L228.57 81 L225.88 78 L220.27 78 L217.57 81 L217.57 82.2 L220.07 82.2 L220.07 84 L213.07 84 L213.07 77 L214.88 77 L214.88 79.5 L216.07 79.5 L219.07 76.8 L219.07 71.2 L216.07 68.5 L214.88 68.5 L214.88 71 L213.07 71 Z" style="fill:#BBBBBB" stroke="#000" stroke-width="0.25"/>
+<path d="M213.07 64 L233.07 64 L233.07 60.5 L216.57 60.5 L216.57 44 L213.07 44 Z" style="fill:#EE8866" stroke="#000" stroke-width="0.3"/>
+<rect x="198.5" y="51.5" width="20.07" height="5" fill="#888888" stroke="#000" stroke-width="0.15"/>
+<rect x="218.57" y="49.65" width="5" height="8.7" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
+<rect x="216.57" y="49" width="2" height="10" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
+<rect x="218.72" y="55.5" width="8.7" height="5" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
+<rect x="220.57" y="60.5" width="5" height="8" fill="#888888" stroke="#000" stroke-width="0.15"/>
+<line x1="194" y1="38" x2="177.6" y2="37.3" stroke="#000" stroke-width="0.15"/>
+<circle cx="194" cy="38" r="0.35" fill="#000"/>
+<line x1="194" y1="75.59" x2="177.6" y2="47.3" stroke="#000" stroke-width="0.15"/>
+<circle cx="194" cy="75.59" r="0.35" fill="#000"/>
+<line x1="205.59" y1="46" x2="177.6" y2="63.3" stroke="#000" stroke-width="0.15"/>
+<circle cx="205.59" cy="46" r="0.35" fill="#000"/>
+<line x1="221.07" y1="49.65" x2="239.47" y2="34.3" stroke="#000" stroke-width="0.15"/>
+<circle cx="221.07" cy="49.65" r="0.35" fill="#000"/>
+<line x1="210.12" y1="61" x2="239.47" y2="43.3" stroke="#000" stroke-width="0.15"/>
+<circle cx="210.12" cy="61" r="0.35" fill="#000"/>
+<line x1="225.07" y1="55.5" x2="239.47" y2="50.3" stroke="#000" stroke-width="0.15"/>
+<circle cx="225.07" cy="55.5" r="0.35" fill="#000"/>
+<line x1="230.07" y1="62.25" x2="239.47" y2="54.3" stroke="#000" stroke-width="0.15"/>
+<circle cx="230.07" cy="62.25" r="0.35" fill="#000"/>
+<line x1="230.07" y1="67" x2="239.47" y2="59.3" stroke="#000" stroke-width="0.15"/>
+<circle cx="230.07" cy="67" r="0.35" fill="#000"/>
+<rect x="8" y="133.56" width="132" height="29.38" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: fit in the gantry</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-07, issues #408 and #350, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 6 of 6</text>
-<text x="8" y="27" font-size="2.9" font-weight="bold">A  From the right side, lower module (1:4.2)</text>
-<text x="71.35" y="55.61" font-size="2" text-anchor="middle">bottom ring</text>
-<text x="71.35" y="35.13" font-size="2" text-anchor="middle">mid ring</text>
-<text x="11.43" y="60.97" font-size="2">front lower member: the datum</text>
-<text x="131.37" y="60.97" font-size="2" text-anchor="end">back lower member</text>
-<text x="71.4" y="65.87" font-size="2.2" stroke="#fff" stroke-width="0.99" paint-order="stroke" text-anchor="middle" font-weight="bold">measured gap = 461.76 + play</text>
-<text x="71.4" y="69.77" font-size="2" text-anchor="middle">= front acrylic 3.175 (1/8 in) + frame 457 + aluminum back 1.5875 (1/16 in) + play</text>
-<text x="8" y="78" font-size="2.9" font-weight="bold">B  From above, a section through the members (1:4.2)</text>
-<text x="132.87" y="87.04" font-size="2.2" font-weight="bold">spacer (20)</text>
-<text x="132.87" y="163.92" font-size="2.2" font-weight="bold">spacer (20)</text>
-<text x="71.35" y="123.18" font-size="2.2" text-anchor="middle">box: front at the left,</text>
-<text x="71.35" y="126.18" font-size="2.2" text-anchor="middle">left wall at the top</text>
-<text x="10.43" y="124.68" font-size="2" text-anchor="middle" transform="rotate(-90 10.43 124.68)">front lower member</text>
-<text x="132.77" y="124.68" font-size="2" text-anchor="middle" transform="rotate(90 132.77 124.68)">back lower member</text>
-<text x="8" y="172.36" font-size="2.15">Dashed: the 4 mount brackets and the 2 spacers, above this section.</text>
-<text x="150" y="27" font-size="2.9" font-weight="bold">C  Back right post, member and spacer (1:1)</text>
-<text x="150" y="30.6" font-size="2">a section on the post's screw line, seen from the right</text>
-<text x="177" y="38" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke" text-anchor="end">lower post (1)</text>
-<text x="177" y="62.41" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke" text-anchor="end">bottom ring (3)</text>
-<text x="177" y="85" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke" text-anchor="end">base plate (6)</text>
-<text x="235.59" y="35" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">aluminum back panel (11)</text>
-<text x="235.59" y="40" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">panel screw: M5 x 10 or x 12,</text>
-<text x="235.59" y="42.4" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">washer under the head as</text>
-<text x="235.59" y="44.8" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">needed; tip 4.2..5.5 past the</text>
-<text x="235.59" y="47.2" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">post face (ScrewFits)</text>
-<text x="235.59" y="51" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">spacer (20): M5 washers or</text>
-<text x="235.59" y="53.4" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">5052 / shim plate, Ø5.5 hole,</text>
-<text x="235.59" y="55.8" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">per tape A readings (#380)</text>
-<text x="235.59" y="60" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">M5 x 8 into the member's T-nut</text>
-<text x="235.59" y="64" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">mount bracket (17)</text>
-<text x="235.59" y="68" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">optional strip against rattle</text>
-<text x="235.59" y="75" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">back lower member</text>
-<text x="10" y="179.56" font-size="2.4" font-weight="bold">OPEN: not settled when this sheet was drawn</text>
-<text x="10" y="183.36" font-size="2">-</text>
-<text x="12" y="183.36" font-size="2">#350, no feet: every fastener through the base plate (plate to bottom ring, plate to lower posts, the lower deck's DIN rail,</text>
-<text x="12" y="185.92" font-size="2">duct and ground bar screws). Nothing may stand below the plate. The posts' bottom M5 tap stays as cut.</text>
-<text x="10" y="189.08" font-size="2">-</text>
-<text x="12" y="189.08" font-size="2">#380, tape A: the back spacers and the back mount brackets' panel screws (page 6), from the caliper readings.</text>
-<text x="10" y="192.24" font-size="2">-</text>
-<text x="12" y="192.24" font-size="2">#380 B: the cast bracket's leg thickness (3.5 assumed) and hole positions. Measure the first bracket before tightening any</text>
-<text x="12" y="194.8" font-size="2">joint.</text>
-<text x="150" y="92" font-size="2">Play drawn 2, to show where the spacer goes. The two socket heads overlap in the corner, as on sheet 5.</text>
-<text x="150" y="98" font-size="2.9" font-weight="bold">Fit, in order</text>
-<text x="150" y="102" font-size="2.1">-</text>
-<text x="152" y="102" font-size="2.1">Measure first, at each box end: a loose 457 rail on the bench, one end pressed against the front</text>
-<text x="152" y="104.69" font-size="2.1">member's inner face; caliper the residual to the back member's inner face (0.1 mm). Caliper the</text>
-<text x="152" y="107.38" font-size="2.1">front acrylic and the 5052. Play = residual - acrylic - aluminum (tape A, #380).</text>
-<text x="150" y="110.56" font-size="2.1">-</text>
-<text x="152" y="110.56" font-size="2.1">The box stands on the bench between the lower front and back members (ADR-0015); no feet (#350).</text>
-<text x="150" y="113.75" font-size="2.1">-</text>
-<text x="152" y="113.75" font-size="2.1">Front, the datum: the lower front acrylic panel (10) hard against the front member's inner face;</text>
-<text x="152" y="116.44" font-size="2.1">the front mount brackets as on sheet 5, no spacer.</text>
-<text x="150" y="119.63" font-size="2.1">-</text>
-<text x="152" y="119.63" font-size="2.1">Back: at each back mount bracket, a spacer (20) under the vertical leg = that end's play, so</text>
-<text x="152" y="122.32" font-size="2.1">|play - spacer| &lt;= 0.5: M5 flat washers (measure them) or 5052 or shim plate with a round 5.5</text>
-<text x="152" y="125" font-size="2.1">hole. Play 0.5 or less: none. Play below 0: stop, send the readings to the control box lead. An</text>
-<text x="152" y="127.69" font-size="2.1">optional strip in the gap at z 0 to 20 only stops rattle.</text>
-<text x="150" y="130.88" font-size="2.1">-</text>
-<text x="152" y="130.88" font-size="2.1">That panel screw goes through leg, spacer and panel: M5 x 10 or x 12, with a washer under the</text>
-<text x="152" y="133.57" font-size="2.1">head where needed, so its tip ends 4.2 to 5.5 past the post face (ScrewFits).</text>
-<text x="150" y="136.76" font-size="2.1">-</text>
-<text x="152" y="136.76" font-size="2.1">Horizontal legs on the members' top faces: M5 x 8 into a roll-in T-nut in the member. Front</text>
-<text x="152" y="139.44" font-size="2.1">vertical legs: M5 x 12 through the panel's 5.5 x 10 slot into the post's roll-in T-nut. No</text>
-<text x="152" y="142.13" font-size="2.1">slotted hole in any bracket.</text>
-<text x="150" y="145.32" font-size="2.1">-</text>
-<text x="152" y="145.32" font-size="2.1">Taking the box out: unplug the mains cord first, then sheet 5.</text>
+<text x="8" y="27" font-size="2.9" font-weight="bold">A  From the right side, lower module and the mount (1:4.2)</text>
+<text x="71.06" y="60.75" font-size="2" text-anchor="middle">bottom ring</text>
+<text x="71.06" y="40.27" font-size="2" text-anchor="middle">mid ring</text>
+<text x="71.06" y="39.9" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke" text-anchor="middle">right middle member (dashed, in front), top face h 122.13</text>
+<text x="11.43" y="69.19" font-size="2">front lower member</text>
+<text x="130.68" y="69.19" font-size="2" text-anchor="end">back lower member</text>
+<text x="71.06" y="74.09" font-size="2.2" stroke="#fff" stroke-width="0.99" paint-order="stroke" text-anchor="middle" font-weight="bold">measured between the lower members: 457 + 3.85 to 3.9</text>
+<text x="71.06" y="77.99" font-size="2" text-anchor="middle">below the members' top faces (h 20): the 457 frame and its feet, 457 front to back; the lower front and back panels start at h 23.954, over them</text>
+<text x="8" y="84.79" font-size="2.9" font-weight="bold">B  From above, the right side at the mount (1:4.2)</text>
+<text x="22.03" y="114.11" font-size="2">bracket, spacer (20)</text>
+<text x="120.08" y="114.11" font-size="2" text-anchor="end">bracket, spacer (20)</text>
+<text x="71.06" y="107.42" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke" text-anchor="middle">right middle member</text>
+<text x="71.06" y="95.74" font-size="2" text-anchor="middle">box: front at the left, right wall at the bottom</text>
+<text x="8" y="117.91" font-size="2.15">Dashed: the 2 mount brackets' horizontal legs, on the member.</text>
+<text x="150" y="27" font-size="2.9" font-weight="bold">C  Right post, spacer, bracket and member (1:1)</text>
+<text x="150" y="30.6" font-size="2">a section on the post's screw line, seen from the front</text>
+<text x="177" y="38" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke" text-anchor="end">upper post (2)</text>
+<text x="177" y="48" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke" text-anchor="end">mid ring</text>
+<text x="177" y="64" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke" text-anchor="end">upper side, right (13),</text>
+<text x="177" y="66.4" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke" text-anchor="end">5.5 x 12 slot</text>
+<text x="240.07" y="35" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">M5 x 20, 2 flat washers under</text>
+<text x="240.07" y="37.4" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">the head; tip 4.2..5.5 past the</text>
+<text x="240.07" y="39.8" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">post face (ScrewFits)</text>
+<text x="240.07" y="44" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">spacer (20), 5.9 nominal:</text>
+<text x="240.07" y="46.4" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">5052 or printed, Ø5.5 hole</text>
+<text x="240.07" y="51" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">M5 x 8 into the member's T-nut</text>
+<text x="240.07" y="55" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">mount bracket (17)</text>
+<text x="240.07" y="60" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">right middle member,</text>
+<text x="240.07" y="62.4" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">top face h 122.13</text>
+<text x="10" y="137.76" font-size="2.4" font-weight="bold">OPEN: not settled when this sheet was drawn</text>
+<text x="10" y="141.56" font-size="2">-</text>
+<text x="12" y="141.56" font-size="2">#350: caliper one rubber foot, from its steel washer to its bottom face: it sets the foot screws' length (FootStack in</text>
+<text x="12" y="144.12" font-size="2">draw_wiring.py; until then M5 (length owed)).</text>
+<text x="10" y="147.28" font-size="2">-</text>
+<text x="12" y="147.28" font-size="2">#350: the right middle member's inner face, taped from the right panels' outer face, sets the spacers (5.9 nominal,</text>
+<text x="12" y="149.84" font-size="2">PROVISIONAL) and may change the mount's panel screw (page 6).</text>
+<text x="10" y="153" font-size="2">-</text>
+<text x="12" y="153" font-size="2">#350: the 8 ISO 7380 button heads by the right members stand 3.15 inside the middle member's play (2.65 at its low end, 2</text>
+<text x="12" y="155.56" font-size="2">wanted) and 2.06 inside the lower member's (1.56 at its low end, 1 wanted; the plays 5.9 and 4.81 are PROVISIONAL). Tape</text>
+<text x="12" y="158.12" font-size="2">both members' inner faces; measure a loaded foot's settling (1 assumed).</text>
+<text x="10" y="161.28" font-size="2">-</text>
+<text x="12" y="161.28" font-size="2">The cast bracket's leg thickness (3.5 assumed) and hole positions. Measure the first bracket before tightening any joint.</text>
+<text x="150" y="97" font-size="2">Spacer drawn at its nominal 5.9; the two socket heads overlap in the corner, as on sheet 5.</text>
+<text x="150" y="103" font-size="2.9" font-weight="bold">Fit, in order</text>
+<text x="150" y="107" font-size="2.1">-</text>
+<text x="152" y="107" font-size="2.1">Measure first, at both box ends: the right middle member's inner face from the right panels'</text>
+<text x="152" y="109.69" font-size="2.1">outer face line (the play), and the upper side, right's acrylic with calipers. Make the 2</text>
+<text x="152" y="112.38" font-size="2.1">spacers (20), one block each, to the play within 0.5 (5.9 nominal, PROVISIONAL); play 0.5 or</text>
+<text x="152" y="115.06" font-size="2.1">less: none. Play below 0: stop, send the readings to the control box lead.</text>
+<text x="150" y="118.25" font-size="2.1">-</text>
+<text x="152" y="118.25" font-size="2.1">Set the right middle member's top face to h 122.13 to 123.63: at or up to 1.5 above, never</text>
+<text x="152" y="120.94" font-size="2.1">below, over the bench at both ends (the slot takes ±3.2).</text>
+<text x="150" y="124.13" font-size="2.1">-</text>
+<text x="152" y="124.13" font-size="2.1">The box stands on its 4 feet (21, 12.95 (0.51 in)) on the bench between the lower front and back</text>
+<text x="152" y="126.82" font-size="2.1">members (ADR-0036). Centre the frame front to back (about 1.94 each side, feeler or shim card)</text>
+<text x="152" y="129.5" font-size="2.1">before tightening the right brackets: their T-nuts' clamp on the member is all that holds Y,</text>
+<text x="152" y="132.19" font-size="2.1">inside the 3.85 the lower members leave. The mount locates the box; it is not structural.</text>
+<text x="150" y="135.38" font-size="2.1">-</text>
+<text x="152" y="135.38" font-size="2.1">At each right post: the spacer under the vertical leg, M5 x 20 with 2 flat washers under the</text>
+<text x="152" y="138.07" font-size="2.1">head (nominal) through leg, spacer and the panel's 5.5 x 12 slot into the post's roll-in T-nut;</text>
+<text x="152" y="140.76" font-size="2.1">the horizontal leg on the member, M5 x 8 into a roll-in T-nut in the member. Washers: caliper</text>
+<text x="152" y="143.44" font-size="2.1">the spacer and the upper side, right acrylic panel; with M5 x 20, washers under the head by the</text>
+<text x="152" y="146.13" font-size="2.1">two added: 8 to 9: 3; 9 to 10: 2; 10 to 11: 1; 11 to 12.3: 0; outside 8 to 12.3, ask the control</text>
+<text x="152" y="148.82" font-size="2.1">box lead.</text>
+<text x="150" y="152.01" font-size="2.1">-</text>
+<text x="152" y="152.01" font-size="2.1">Taking the box out: unplug the mains cord first, take both brackets off, lift 25 and slide it</text>
+<text x="152" y="154.7" font-size="2.1">forward under the front middle member (its underside at h 330.529 or more); sheet 5.</text>
 </svg>

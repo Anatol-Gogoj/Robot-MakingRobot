@@ -194,8 +194,54 @@ def InletCutter():
     return Box3(i["X"][0], i["X"][1], s["Rear"][0] - 1, s["Rear"][1] + 1, *i["H"])
 
 
+def MemberRel(face, name):
+    """(lo, hi): how far a member may stand above its drawn height against the box's windows: its own setting band
+    in the mount brackets' slots (the right middle member, E.RightMemberMount) plus the box's foot settle
+    (E.BoxFootSettle), which lowers the box's windows under every gantry member alike."""
+    m = E.RightMemberMount if (face, name) == ("Right", "middle") else (0.0, 0.0)
+    return (m[0], m[1] + E.BoxFootSettle)
+
+
+def EdgeGap(p, m, edge, rel):
+    """(least, greatest) gap from a collar window's edge to a member beyond it, over rel: a member rising widens the
+    gap over the window's top and narrows it under the window's bottom."""
+    if edge == "top":
+        g = m[0] - p["H"][1]
+        return (g + rel[0], g + rel[1])
+    g = p["H"][0] - m[1]
+    return (g - rel[1], g - rel[0])
+
+
+def CollarEdgeMembers(p):
+    """[(name, (m0, m1), 'top' or 'bottom')]: the members on a collar's face, above its window or below it, that can
+    come closer to that edge than a CollarWall plus CollarWallClear over MemberRel: there the sleeve has no wall
+    (E.CollarWall)."""
+    w = E.CollarWall + E.CollarWallClear
+    bands = E.MemberBands["back" if p["Face"] == "Rear" else "right"]
+    out = []
+    for n, (m0, m1) in bands.items():
+        rel = MemberRel(p["Face"], n)
+        if m0 >= p["H"][1] - 1e-6 and EdgeGap(p, (m0, m1), "top", rel)[0] < w - 1e-6:
+            out.append((n, (m0, m1), "top"))
+        if m1 <= p["H"][0] + 1e-6 and EdgeGap(p, (m0, m1), "bottom", rel)[0] < w - 1e-6:
+            out.append((n, (m0, m1), "bottom"))
+    return out
+
+
+def ClipApplies(p):
+    """True when the box stands inside the members of the collar's face, so the open edge out to the member's outer
+    face exists; at today's StripLeftX the box's right face stands past the right members (FrameChecks)."""
+    b = E.Box
+    if p["Face"] == "Rear":
+        return E.Frame["OuterY"][1] > b["BackFace"]
+    return E.Frame["OuterX"][1] > b["RightFace"] and b["OuterX"][1] <= E.Frame["InnerX"][1] + 1e-6
+
+
 def Collars():
-    """The two collars as hollow sleeves from the skin to the box (CollarWall thick), in the chase."""
+    """The two collars as hollow sleeves from the skin to the box (CollarWall thick), in the chase. Where a member
+    stands at the window's top or bottom edge (CollarEdgeMembers) the sleeve has no wall on that side from the box's
+    panel out to the member's outer face: the member closes it and the sleeve slides out past it (CollarWall). No wall
+    is cut by a member here: CollarChecks checks that none meets one."""
     s, b = E.Skin, E.Box
     w = E.CollarWall
     out = {}
@@ -209,8 +255,12 @@ def Collars():
             outer = Box3(b["RightFace"], s["Right"][0], p["Y"][0] - w, p["Y"][1] + w, p["H"][0] - w, p["H"][1] + w)
             inner = Box3(b["RightFace"] - 1, s["Right"][0] + 1, p["Y"][0], p["Y"][1], *p["H"])
         cut = outer.cut(inner)
-        for _, m in FrameMembers():
-            cut = cut.cut(m)              # over a member the member's gasketed top face is the sleeve's bottom
+        for _, (m0, m1), edge in CollarEdgeMembers(p) if ClipApplies(p) else []:
+            h0, h1 = (p["H"][1], m1) if edge == "top" else (m0, p["H"][0])
+            if p["Face"] == "Rear":
+                cut = cut.cut(Box3(p["X"][0] - w - 1, p["X"][1] + w + 1, b["BackFace"] - 1, E.Frame["OuterY"][1], h0, h1))
+            else:
+                cut = cut.cut(Box3(b["RightFace"] - 1, E.Frame["OuterX"][1], p["Y"][0] - w - 1, p["Y"][1] + w + 1, h0, h1))
         out["Collar_" + p["Name"]] = cut.removeSplitter()
     return out
 
@@ -447,8 +497,10 @@ def BoxAndSlide():
     past the front skin (ADR-0015)."""
     b = E.Box
     x0, x1 = b["OuterX"]
-    box = (x0, x1, b["Y"][0] - E.PanelT, b["BackFace"], 0.0, b["TopHeads"])
-    slide = (x0, x1, E.Skin["PlanY"][0] - 50.0, b["BackFace"], b["Lift"] - 5.0, b["TopHeads"] + b["LiftMax"])
+    # the box from the bench (its feet and the pocket under it, BoxFootH) to its top panel's screw heads; lifted, its
+    # feet stand Lift over the bench, and LiftMargin under them is kept free
+    box = (x0, x1, b["Y"][0] - E.PanelT, b["BackFace"], 0.0 - E.GantryFootH, b["TopHeads"])
+    slide = (x0, x1, E.Skin["PlanY"][0] - 50.0, b["BackFace"], b["Lift"] - E.Dw.LiftMargin, b["TopHeads"] + b["LiftMax"])
     return (Box3(*box), box), (Box3(*slide), slide)
 
 
@@ -566,9 +618,34 @@ def FrameChecks(rep, swept, Hd):
              "moves, set XZeroShift: the frame, the side plane and the posts move with it. The positions chosen here in "
              "machine X (inlet, outlet, pass-throughs, sensing ports, panel zone edges) and the head and storage numbers "
              "do not; their owners re-place them")
-    rep.Check(abs(E.FootH - E.DwFootH) < 1e-9,
-              "the feet: FootH here %.2f (owner decision 2026-12-03, no feet) equals tools/draw_wiring.py FootH %.2f; "
-              "#350 sets draw_wiring's to 0, then this module reads it again" % (E.FootH, E.DwFootH), ["DwFootH"])
+    lower = [(f, z) for f, n, z in E.Dw.GantryMembers if n == "lower"]
+    rep.Check(abs(E.GantryFootH) < 1e-9 and all(abs(z - E.GantryFootH) < 1e-9 for _, z in lower),
+              "the gantry stands on the bench: GantryFootH %.2f, and tools/draw_wiring.py puts the %s lower members' "
+              "bottom faces at h %s" % (E.GantryFootH, ", ".join(f for f, _ in lower),
+                                       ", ".join("%.2f" % z for _, z in lower)))
+    rep.Check(abs(E.BoxFootH - E.Dw.FootH) < 1e-9 and abs(E.Box["H"][0] - E.Dw.FootH) < 1e-9,
+              "the control box stands on its feet: BoxFootH %.3f equals tools/draw_wiring.py FootH %.3f, its base "
+              "plate's underside at h %.3f (#350)" % (E.BoxFootH, E.Dw.FootH, E.Box["H"][0]))
+    # the storage interface's frame: its box top, lift, lid band and lid keep-ins are box z before its feet revision
+    # (#421), which StorageKeepIns would place BoxFootH low, and h with its own FootH after it
+    if "FootH" in Sto.Frame:
+        rep.Check(abs(Sto.Frame["FootH"] - E.BoxFootH) < 1e-6 and abs(Sto.Frame["BoxTopHeads"] - E.Box["TopHeads"]) < 1e-6
+                  and abs(Sto.Frame["BoxLift"] - E.Box["Lift"]) < 1e-6,
+                  "tools/stowage_interface.py stands the box on the same feet: FootH %.3f, BoxTopHeads h %.3f and "
+                  "BoxLift %.2f against BoxFootH %.3f, top heads h %.3f and the lift %.2f here"
+                  % (Sto.Frame["FootH"], Sto.Frame["BoxTopHeads"], Sto.Frame["BoxLift"], E.BoxFootH,
+                     E.Box["TopHeads"], E.Box["Lift"]))
+    else:
+        rep.Check(False, "tools/stowage_interface.py predates its feet revision (#421): its box top (BoxTopHeads %.3f), "
+                  "lift (%.2f) and the keep-ins on the box's lid are box z, %.3f under the box on its feet here, so the "
+                  "storage keep-ins against the box and the lift-out are not checked on the same box"
+                  % (Sto.Frame["BoxTopHeads"], Sto.Frame["BoxLift"], E.BoxFootH), ["StorageFeet"])
+    lifted = E.Box["TopHeads"] + E.Box["Lift"]
+    lb = E.Dw.GantryChecks()["lift band"]
+    rep.Check(lb[0] + E.Dw.LiftMargin - 1e-6 <= E.Box["Lift"] <= lb[1] - E.Dw.LiftMargin + 1e-6,
+              "the lift-out lift %.2f (tools/draw_wiring.py LiftL) leaves LiftMargin %.0f at both ends of the lift band "
+              "%.2f..%.2f; lifted, the box's top heads stand at h %.3f under the front middle member's h %.1f"
+              % (E.Box["Lift"], E.Dw.LiftMargin, lb[0], lb[1], lifted, E.MemberBands["front"]["middle"][0]))
 
 
 def TallChecks(rep, swept, obs, sto, lid, steppers):
@@ -612,7 +689,7 @@ def TallChecks(rep, swept, obs, sto, lid, steppers):
             xOk = b[0] >= skin[0] + m - 1e-6 and b[1] <= skin[1] - m + 1e-6
             yOk = b[2] >= skin[2] + m - 1e-6 and b[3] <= skin[3] - m + 1e-6
             hOk = b[4] >= s["H"][0] - 1e-6
-            deps = (dx if not xOk else []) + (dy if not yOk else []) + (dh + ["FootH"] if not hOk else [])
+            deps = (dx if not xOk else []) + (dy if not yOk else []) + (dh + ["GantryFootH"] if not hOk else [])
             rep.Check(xOk and yOk and hOk, "%s below h %.0f inside the skin's inner faces%s (%s)"
                       % (name, s["H"][1], " by %.0f" % m if m else "",
                          Fmt((b[0], b[1], b[2], b[3], b[4], min(b[5], s["H"][1])))), deps)
@@ -803,7 +880,9 @@ def AccessChecks(rep, solids, hand, boxes, Hd, obs, sto):
               % (", ".join(hits) or "none"), ["StripLeftX", "RightInnerX"])
     for name in ("Collar_P-MAINS", "Collar_P-PSU"):
         rep.Info("%s touches the box at rest and comes off from outside by hand before a lift-out (it would drag on "
-                 "the box's panel during the 38 mm lift)" % name)
+                 "the box's panel during the %.0f mm lift)" % (name, E.Box["Lift"]))
+    rep.Info("the pocket under the box: vacuum under it at every lift-out (BoxBrushSeal's operating rule); its "
+             "bristles on the left side stand in the way of nothing that moves")
     mc = [p for p in E.PassThroughs if p["Name"] == "P-MAINS"][0]
     rep.Info("door cable: %s" % E.DoorCable)
     rep.Info("spin coater service: the module (two stacked bays, the ODrive in the lower one, held by a magnetic catch; "
@@ -850,10 +929,14 @@ def ChaseChecks(rep):
              "skins' spacers stand on the lower side members only (h %.0f..%.0f), below the steppers' sweep"
              % (s["Left"][0], E.Frame["OuterX"][0], E.YStepperZone["H"][0], E.TopMemberTop, E.TopMemberTop,
                 E.SideSpacerBand[0], E.SideSpacerBand[1]))
-    rep.Check(b["BackFace"] <= E.Frame["InnerY"][1] + 1e-6,
-              "the box's back panel (Y %.2f) inside the back members' inner face (Y %.2f): the box needs %.2f between "
-              "the members wherever it sits (ADR-0015's open item)"
-              % (b["BackFace"], E.Frame["InnerY"][1], b["BackFace"] - b["Y"][0] + E.PanelT), ["InnerDepth"])
+    low = E.BoxFootH + E.Dw.PanelWall[E.Dw.BackPanel][1]           # the trimmed lower back panel's bottom edge
+    bl, bc = E.MemberBands["back"]["lower"], E.MemberBands["back"]["center"]
+    rep.Check(b["Y"][1] <= E.Frame["InnerY"][1] + 1e-6 and low >= bl[1] - 1e-6 and b["TopHeads"] <= bc[0] + 1e-6,
+              "the box's back in the back members' plane: its frame (Y %.2f) inside the back lower member's inner face "
+              "(Y %.2f, InnerDepth; the owner's tape gives the gap as 460.85..460.90), its trimmed back panels (from h "
+              "%.2f) above that member's top (h %.0f), its top heads (h %.2f) under the back center member (h %.0f)"
+              % (b["Y"][1], E.Frame["InnerY"][1], low, bl[1], b["TopHeads"], bc[0]), ["InnerDepth"])
+    BrushChecks(rep)
     rep.Info("the rear chase is capped at h %.0f, baffled across its whole width at the back center member's height (h "
              "%.0f..%.0f) and closed at both ends, so the HEPA air enters the work area only between the back lower and "
              "center members" % (E.TopMemberTop, E.RearBaffleH[0], E.RearBaffleH[1]))
@@ -868,6 +951,128 @@ def ChaseChecks(rep):
             where = "the storage strip (inside)"
         rep.Info("%s (%s wall, u %.1f, h %.2f; %s) opens into %s" % (k, e["Wall"], e["U"], e["H"], e["Cables"], where))
     rep.Info("box numbers from %s (cable entries of #330, ADR-0031)" % E.BoxSource)
+
+
+def BrushChecks(rep):
+    """The brush or pile strip that closes the pocket under the box on its left side (BoxBrushSeal)."""
+    b, br = E.Box, E.BoxBrushSeal
+    face = b["X"][0] - E.PanelT                                    # the left panel's outer face
+    rep.Check(br["Out"] <= E.HeadM5H + 1e-6,
+              "the box's brush seal on its %s side stands %.1f out from the panel's outer face (X %.3f), inside the "
+              "panel's screw-head envelope (HeadM5H %.0f), where the storage floor routes (h 30 or lower) stop 1 short"
+              % (br["Side"], br["Out"], face, E.HeadM5H))
+    rep.Check(br["H"][0] <= 0.0 - E.GantryFootH + br["Gap"] + 1e-6 and br["H"][1] >= b["H"][0] - 1e-6,
+              "its bristles reach the bench (h %.1f, %.0f short at most once worn) and its holder overlaps the panel's "
+              "bottom edge (h %.3f): the pocket under the box (h 0..%.3f) closed on that side"
+              % (br["H"][0], br["Gap"], b["H"][0], b["H"][0]))
+    rep.Check(br["Y"][0] <= b["Y"][0] + 1e-6 and br["Y"][1] >= b["Y"][1] - 1e-6 and br["Y"][0] >= 0.0 - 1e-6
+              and br["Y"][1] <= E.Frame["InnerY"][1] + 1e-6,
+              "it runs the box frame's depth (Y %.2f..%.2f) between the lower members' inner faces (Y 0 and %.2f, "
+              "InnerDepth), where only the frame stands under the trimmed front and back panels"
+              % (br["Y"][0], br["Y"][1], E.Frame["InnerY"][1]), ["InnerDepth"])
+    rep.Info("the pocket's other sides: in front the front lower member, %.2f from the box frame's front face (BoxFrontGap); "
+             "behind it the back lower member (this module's InnerDepth %.2f against the frame's back face %.2f, %.2f; "
+             "the owner's tape gives a gap of 460.85..460.90, a frame change held for the scan); at the right the right "
+             "lower member, the panels' screw heads on its inner face"
+             % (b["Y"][0], E.InnerDepth, b["Y"][1], E.InnerDepth - b["Y"][1]))
+    pr = E.Dw.MountPlay["right"]
+    rm = E.MemberBands["right"].get("middle")
+    psu = [p for p in E.PassThroughs if p["Name"] == "P-PSU"][0]
+    if rm and any(n == "middle" for n, _, _ in CollarEdgeMembers(psu)):
+        foam = [1.0 - g / E.CollarFoam for g in E.MountPlayRange]
+        rep.Check(all(0.2 <= c <= 0.5 for c in foam),
+                  "P-PSU's foam strip (%.0f thick) on the right middle member's inner face closes the gap to the box's "
+                  "right panel at %.0f..%.0f %% compression over MountPlayRange %.2f..%.2f (MountPlay %.2f; 20 to 50 %% "
+                  "wanted)" % (E.CollarFoam, 100 * min(foam), 100 * max(foam), E.MountPlayRange[0],
+                               E.MountPlayRange[1], pr), ["MountPlayRange"])
+        rep.Info("in the right middle member's band (h %.2f..%.2f) the box's right panels carry button heads %.2f proud "
+                 "(BoxRightHeadsInBand): %.2f..%.2f from the member's inner face over MountPlayRange %.2f..%.2f; the "
+                 "foam wipes over them during a lift-out"
+                 % (rm[0], rm[1], b["RightHeadsInBand"], E.MountPlayRange[0] - b["RightHeadsInBand"],
+                    E.MountPlayRange[1] - b["RightHeadsInBand"], E.MountPlayRange[0], E.MountPlayRange[1]))
+
+
+def RightFaceChecks(rep, collars):
+    """The box's right-face protrusions (tools/draw_wiring.py FaceProtrusions: screw heads, button heads, the UR
+    grommet flange, the mount brackets) against the P-PSU collar and the right skin, with the box at its drawn height
+    and settled; and the CollarFoam strip where it runs over button heads."""
+    rep("")
+    rep("The box's right face against P-PSU and the right skin")
+    b = E.Box
+    sleeve = collars["Collar_P-PSU"]
+    hits, out = [], []
+    for what, u0, u1, z0, z1, proud in E.Dw.FaceProtrusions("right"):
+        for s in (0.0, E.BoxFootSettle):
+            h0, h1 = b["H"][0] - s + z0, b["H"][0] - s + z1
+            blk = Box3(b["RightFace"], b["RightFace"] + proud, b["Y"][0] + u0, b["Y"][0] + u1, h0, h1)
+            if not what.startswith("mount bracket") and Meets(blk, sleeve):
+                hits.append("%s (h %.1f..%.1f)" % (what, h0, h1))
+            if b["RightFace"] + proud > E.Skin["Right"][0] - 1e-6:
+                out.append(what)
+    rep.Check(not hits, "no screw head, button head or grommet flange on the box's right face meets the P-PSU sleeve, "
+              "at the box's drawn height or settled %.1f (%s)" % (E.BoxFootSettle, "; ".join(sorted(set(hits))) or "none"))
+    rep.Check(not out, "every right-face protrusion stays inside the right skin's inner face (X %.2f) (%s)"
+              % (E.Skin["Right"][0], ", ".join(sorted(set(out))) or "none"), ["StripLeftX"])
+    psu = [p for p in E.PassThroughs if p["Name"] == "P-PSU"][0]
+    rm = E.MemberBands["right"].get("middle")
+    if rm and any(n == "middle" for n, _, _ in CollarEdgeMembers(psu)):
+        top = rm[1] + E.RightMemberMount[1]          # the strip may run anywhere on the member's inner face
+        heads = [(what, u0, u1, z0, z1, proud) for what, u0, u1, z0, z1, proud in E.Dw.FaceProtrusions("right")
+                 if "button head" in what and b["Y"][0] + u1 > psu["Y"][0] and b["Y"][0] + u0 < psu["Y"][1]
+                 and b["H"][0] - E.BoxFootSettle + z0 < top and b["H"][0] + z1 > rm[0]]
+        lo, hi = E.CollarEdgeFoamWork
+        pr0, pr1 = E.MountPlayRange
+        c = [1.0 - (g - p[5]) / E.CollarFoam for p in heads for g in (pr0, pr1)]
+        rep.Check(not heads or max(c) <= hi + 1e-6,
+                  "the CollarFoam strip (%.0f) on the right middle member's inner face runs over %d button head(s) "
+                  "(%.2f proud) within P-PSU's width at %s %% compression over MountPlayRange %.2f..%.2f (working limit "
+                  "%.0f %%, ASSUMED)" % (E.CollarFoam, len(heads), heads[0][5] if heads else 0.0,
+                                         "%.0f..%.0f" % (100 * min(c), 100 * max(c)) if c else "-", pr0, pr1, 100 * hi),
+                  ["MountPlayRange", "CollarEdgeFoamWork"])
+
+
+def CollarChecks(rep, collars):
+    """No member crosses a collar's window, no sleeve wall meets a member, and each sleeve slides out away from the
+    box (outward in +X or +Y) past every member on its face."""
+    rep("")
+    rep("Collars against the members")
+    members = dict(FrameMembers())
+    for p in [q for q in E.PassThroughs if q["Kind"] == "collar"]:
+        face = "back" if p["Face"] == "Rear" else "right"
+        place = ["InnerDepth", "StripLeftX"] if face == "back" else ["StripLeftX", "MemberBands.left/right"]
+        s = collars["Collar_" + p["Name"]]
+        # a member that may stand in the window at any setting or settle (MemberRel) crosses it
+        cross = []
+        for n, (m0, m1) in E.MemberBands[face].items():
+            rel = MemberRel(p["Face"], n)
+            if m0 + rel[0] < p["H"][1] - 1e-6 and m1 + rel[1] > p["H"][0] + 1e-6:
+                cross.append(n)
+        rep.Check(not cross, "%s's window (h %.2f..%.2f) is not crossed by a %s member at any setting or settle (%s): a "
+                  "member across the window needs the notched sleeve, which is parked (enclosure lead, 2026-12-07)"
+                  % (p["Name"], p["H"][0], p["H"][1], face, ", ".join(cross) or "none"))
+        edge = CollarEdgeMembers(p)
+        clip = ClipApplies(p)
+        rep.Info("%s: %s" % (p["Name"], "; ".join(
+            ("no %s wall under/over the %s %s member (h %.2f..%.2f), which closes it with a foam strip over a slot "
+             "cover" if clip else "the %s edge is the %s %s member's (h %.2f..%.2f), but at today's place the box stands "
+             "past it, so the sleeve keeps that wall here") % (e, face, n, m[0], m[1]) for n, m, e in edge)
+            or "a closed tube, no member at its edges"))
+        hit = sorted((Meets(s, m), n) for n, m in members.items())
+        hit = [(v, n) for v, n in hit if v > 0]
+        rep.Check(not hit, "no wall of %s cuts into a gantry member, corner post or side 2040 (%s)" % (p["Name"], ", ".join(
+            "%s %.0f mm3" % (n, v) for v, n in hit) or "none"), place)
+        block = []
+        for n, (m0, m1) in E.MemberBands[face].items():
+            if face == "right":
+                slab = Box3(-1e4, E.Frame["OuterX"][1], -1e4, 1e4, m0 + 1e-3, m1 - 1e-3)
+            else:
+                slab = Box3(-1e4, 1e4, -1e4, E.Frame["OuterY"][1], m0 + 1e-3, m1 - 1e-3)
+            if Meets(s, slab):
+                block.append(n)
+        rep.Check(not block and (clip or not edge), "%s slides out %s, away from the box, past every %s member (blocked "
+                  "by: %s)%s" % (p["Name"], "+X" if face == "right" else "+Y", face, ", ".join(block) or "none",
+                                 "" if clip or not edge else "; not checked, the box stands past the member at today's "
+                                 "place"), place)
 
 
 def PassChecks(rep):
@@ -900,13 +1105,29 @@ def PassChecks(rep):
             span = (c - p["D"] / 2, c + p["D"] / 2)
         clash = [n for n, (b0, b1) in bands.items() if h[0] < b1 and h[1] > b0]
         if p["Kind"] == "collar":
-            below = [b1 for _, (b0, b1) in bands.items() if b1 <= h[0]]
-            gap = h[0] - max(below) if below else None
-            rep.Check(gap is not None and 0.0 <= gap <= E.GasketT, "%s: the member under the opening (top h %.2f) closes "
-                      "the sleeve's bottom with a foam strip of %.2f (<= %.1f)" % (
-                          p["Name"], max(below) if below else float("nan"), gap if gap is not None else float("nan"),
-                          E.GasketT),
-                      (["MemberBands.left/right"] if face in ("Left", "Right") else []) + ["GasketT"])
+            # where a member closes an edge (CollarEdgeMembers), the foam strip on its face fills the gap to the
+            # sleeve's side walls over the member's setting band and the box's foot settle (MemberRel, EdgeGap), and
+            # stays in its working compression (CollarEdgeFoamWork); any other member leaves room for the wall
+            edge = CollarEdgeMembers(p)
+            clip = ClipApplies(p)
+            gaps = [(n, e) + EdgeGap(p, m, e, MemberRel(face, n)) for n, m, e in edge]
+            lo, hi = E.CollarEdgeFoamWork
+            comp = [(1.0 - g1 / E.CollarEdgeFoam, 1.0 - g0 / E.CollarEdgeFoam) for _, _, g0, g1 in gaps]
+            rep.Check((clip or not gaps) and all(g0 >= -1e-6 and c[0] >= lo - 1e-6 and c[1] <= hi + 1e-6
+                                                 for (_, _, g0, _), c in zip(gaps, comp)),
+                      "%s: %s%s" % (p["Name"], "; ".join(
+                          "the %s member closes the sleeve's %s edge: gap %.2f..%.2f over its setting band and the "
+                          "box's foot settle (RightMemberMount, BoxFootSettle), filled by the %.2f foam strip over a slot "
+                          "cover at %.0f..%.0f %% compression (working range %.0f..%.0f %%, ASSUMED)"
+                          % (n, e, g0, g1, E.CollarEdgeFoam, 100 * c[0], 100 * c[1], 100 * lo, 100 * hi)
+                          for (n, e, g0, g1), c in zip(gaps, comp))
+                                    or "a closed tube: no member within a %.1f wall and %.1f clearance of its opening"
+                                    % (E.CollarWall, E.CollarWallClear),
+                                    "" if clip or not gaps else "; at today's place the box stands past the member, so "
+                                    "this edge is not built yet"),
+                      (["MemberBands.left/right"] if face in ("Left", "Right") else [])
+                      + (["CollarEdgeFoam", "CollarEdgeFoamWork"] if gaps else [])
+                      + ([] if clip or not gaps else ["StripLeftX"]))
         deps = ["MemberBands.left/right"] if face in ("Left", "Right") else []
         if p["Name"] not in ("P-MAINS", "P-PSU", "P-UF", "P-LF"):
             deps = deps + ["PassThroughs"]
@@ -1014,7 +1235,7 @@ def AirChecks(rep, volume):
             name, a * 1e4, h, v, f, p0 + g * h / 1000.0))
     vMin = min(v for _, v, _ in fl)
     rep.Check(vMin >= E.MinOutflow, "every opening passes at least %.1f m/s outward (lowest %.3f m/s); pressure %.3f Pa "
-              "at the bench, %.3f Pa at the outlet" % (E.MinOutflow, vMin, p0 + g * (0.0 - E.FootH) / 1000.0,
+              "at the bench, %.3f Pa at the outlet" % (E.MinOutflow, vMin, p0 + g * (0.0 - E.GantryFootH) / 1000.0,
                                                     p0 + g * E.TentTopH / 1000.0),
               ["Leaks", "PsuFanCfm", "InsideHeatW"])
 
@@ -1102,7 +1323,7 @@ def PanelChecks(rep):
             k = E.PanelKerf
             rep.Check(dims[0] + k <= bed[0] and dims[1] + k <= bed[1], "panel zone %s (%s, %s): %.1f x %.1f plus %.0f "
                       "kerf fits one %.0f x %.0f panel (%s)" % (name, face, kind, a1 - a0, h1 - h0, k, bed[1], bed[0], use),
-                      ["OuterWidthX", "FootH"])
+                      ["OuterWidthX", "GantryFootH"])
     p = E.TentTopH - E.Member - E.Skin["H"][0]       # the outboard posts run from the bench to the roof ring
     x = E.TentPlan["X"][1] - E.TentPlan["X"][0]
     y = E.TentPlan["Y"][1] - E.TentPlan["Y"][0]
@@ -1200,7 +1421,8 @@ def Main():
 
     rep("Enclosure interface (issue 332) %s: checks" % E.Version)
     rep("Frame: X = machine X, Y from the front lower member's inner face toward the back, h above the table "
-        "(the members' and the box's undersides); the bench top is FootH below h 0 (0: no feet)")
+        "(the gantry's lower members' undersides); the bench top is GantryFootH below h 0 (0: no feet); the control box "
+        "stands on its feet, its base plate's underside at h BoxFootH (%.3f)" % E.BoxFootH)
     rep("Tags: MEAS measured, CAD from another generator, PHOTO photo estimate, ASSUMED not measured, PROVISIONAL "
         "agreed with a lead, INTERFACE chosen here, DERIV derived. A failed check reads OWED when it rests on an "
         "ASSUMED, PHOTO or PROVISIONAL value, FAIL otherwise")
@@ -1285,6 +1507,8 @@ def Main():
                 E.Skin["Rear"][0] - sbb[3], max(0.0, oh[1] - oh[0])))
     AccessChecks(rep, solids, hand, boxes, Hd, obs, sto)
     ChaseChecks(rep)
+    CollarChecks(rep, solids)
+    RightFaceChecks(rep, solids)
     PassChecks(rep)
     SensorChecks(rep, Hd, swept, sto)
     # the enclosure's parts against every keep-in

@@ -11,12 +11,12 @@ Head clearance at every pick pose (envelope grown by 2 mm vs everything not on t
   L2, 32 masks, slide +0     face  344.6  ok    min plan gap   30.0 mm (L1FullLabelEars1)
   L2, 32 masks, slide +10    face  344.6  ok    min plan gap   20.0 mm (L1FullLabelEars1)
   L2, 32 masks, slide -10    face  344.6  ok    min plan gap   40.0 mm (L1FullLabelEars1)
-  T1, mask, slide +0         face  308.0  ok    min plan gap   25.6 mm (ColumnTube)
-  T1, mask, slide +10        face  308.0  ok    min plan gap   30.1 mm (ColumnTube)
-  T1, mask, slide -10        face  308.0  ok    min plan gap   21.6 mm (ColumnTube)
-  T2, mask, slide +0         face  308.0  ok    min plan gap   30.0 mm (T1ArmedLabelEar1)
-  T2, mask, slide +10        face  308.0  ok    min plan gap   20.0 mm (T1ArmedLabelEar1)
-  T2, mask, slide -10        face  308.0  ok    min plan gap   40.0 mm (T1ArmedLabelEar1)
+  T1, mask, slide +0         face  321.0  ok    min plan gap   25.6 mm (ColumnTube)
+  T1, mask, slide +10        face  321.0  ok    min plan gap   30.1 mm (ColumnTube)
+  T1, mask, slide -10        face  321.0  ok    min plan gap   21.6 mm (ColumnTube)
+  T2, mask, slide +0         face  321.0  ok    min plan gap   30.0 mm (T1ArmedLabelEar1)
+  T2, mask, slide +10        face  321.0  ok    min plan gap   20.0 mm (T1ArmedLabelEar1)
+  T2, mask, slide -10        face  321.0  ok    min plan gap   40.0 mm (T1ArmedLabelEar1)
   C, pick top cartridge      face  350.0  ok    min plan gap   13.5 mm (ElevatorScrew)
   D, eject spent cartridge   face  355.0  ok    min plan gap  133.5 mm (ElevatorScrew)
 
@@ -49,8 +49,8 @@ Footprints (plan)
 Heights
   combo pitch 5.462, bare mask pitch 5.134, cartridge pitch 4.762
   library pick (ring face): 1 mask 185.5, 32 masks 344.6; full pile top 344.3 (each pile sized for the whole library)
-  prep towers: seat 302.6 on the box's top panel (282.6); pick 308.0, bare or armed
-  box removal (ADR-0015, lift 37.95 under the member at 335): an armed tower would reach 346.0, so the towers must come off the lid first, WARNING
+  prep towers: seat 315.5 on the box's top panel (295.5); pick 321.0, bare or armed
+  box removal (ADR-0015, lift 25.00 under the member at 335.0): an armed tower would reach 346.0, so the towers must come off the lid first, WARNING
   C pick 350.0, tube rim 344.2, carriage 159.5 when full (40 cartridges, 190.5 mm)
   I axis as C's elevator: 185.7 mm of its 343 mm travel from full to last cartridge; carriage top 159.5..345.2 above the table (where its travel sits is not measured)
     one pick = A-4.762 (1523.84 steps; absolute targets round per move, so no drift)

@@ -54,9 +54,13 @@ L = dict(
     BoxH=279.4,             # tools/draw_wiring.py BoxH (11 in): the 2020 frame
     PanelT=3.175,           # tools/draw_wiring.py PanelT: acrylic side and top panels outside the frame
     HeadM5H=5.0,            # tools/draw_wiring.py HeadM5H: panel screw heads stand this far proud
-    # ADR-0015: the box comes out by lifting 37.95 and sliding forward under the front middle member,
-    # whose underside is at z 335. Anything standing on the lid must come off first if it would not pass.
-    BoxLift=37.95,
+    # #350 (owner and control box lead, 2026-12-07): the box stands on rubber feet 0.51 in tall (the owner's
+    # 1 in feet; tools/draw_wiring.py FootH); the strip stays on the bench, so z here is from the bench.
+    FootH=0.51 * IN,        # 12.954, tools/stowage_interface.py Frame FootH
+    # ADR-0015 as revised by #350: the box comes out by lifting 25 and sliding forward under the front middle
+    # member, whose underside is at z 335 (owner, scan answers 2026-12-05; the lift-out needs 330.529 or higher).
+    # Anything standing on the lid must come off first if it would not pass.
+    BoxLift=25.0,
     MiddleMemberZ=335.0,
     # Head reach in Y (owner, 2026-11-16): at the rearmost Y the head axis is 6.5 in from the
     # inner back wall; Y travel 200 mm (Configuration.h Y_MAX_POS; claude.md: 150 mm unless X >= 350).
@@ -214,7 +218,7 @@ def Layout(c, bare):
     d["LibFirst"] = L["LibStandTop"] + d["ComboPitch"]
     d["LibFullPick"] = L["LibStandTop"] + (L["LibMax"] - 1) * d["BarePitch"] + d["ComboPitch"]
     d["LibFull"] = L["LibStandTop"] + L["LibMax"] * d["BarePitch"]          # top of a full pile
-    d["BoxTop"] = L["BoxH"] + L["PanelT"]
+    d["BoxTop"] = L["FootH"] + L["BoxH"] + L["PanelT"]     # 295.529, on the feet (#421)
     d["BoxTopHeads"] = d["BoxTop"] + L["HeadM5H"]
     d["BoxLeft"] = L["StripW"] - L["PanelT"] - L["HeadM5H"]
     d["TowerTop"] = d["BoxTop"] + L["TowerStandH"]
@@ -581,10 +585,10 @@ def Checks(d, fixtures, envelopes):
     passTop = d["TowerCombo"] + L["BoxLift"]
     if passTop > L["MiddleMemberZ"]:
         warn += 1
-        out.append("  box removal (ADR-0015, lift %.2f under the member at %.0f): an armed tower would reach %.1f, so the "
+        out.append("  box removal (ADR-0015, lift %.2f under the member at %.1f): an armed tower would reach %.1f, so the "
                    "towers must come off the lid first, WARNING" % (L["BoxLift"], L["MiddleMemberZ"], passTop))
     else:
-        out.append("  box removal (ADR-0015): towers pass under the middle member (%.1f < %.0f)" % (
+        out.append("  box removal (ADR-0015): towers pass under the middle member (%.1f < %.1f)" % (
             passTop, L["MiddleMemberZ"]))
     out.append("  C pick %.1f, tube rim %.1f, carriage %.1f when full (%d cartridges, %.1f mm)" % (
         L["ColPick"], d["ColRim"], d["ColLow"], L["ColCap"], L["ColCap"] * d["CartPitch"]))
@@ -691,7 +695,7 @@ def Draw(d, c, fixtures, envelopes, checks, path):
         else:
             x0, x1, y0, y1 = it.Geo[:4]
             ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=it.Color, ec=Dark, lw=0.5, alpha=it.Alpha))
-    ax.text(L["StripW"] + 200, 20, "control box lid (z %.1f)" % L["BoxH"], fontsize=9)
+    ax.text(L["StripW"] + 200, 20, "control box lid (z %.1f)" % d["BoxTop"], fontsize=9)
     for key in ("L1", "L2", "T1", "T2"):
         x, y = d[key]
         for a in Gen["EarAngles"]:
