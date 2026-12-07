@@ -1,14 +1,14 @@
 Line,Group,Part,Library,Cartridge,Cables,Qty,Unit,Size or length,Material,Process,Vendor,Part number,Status,Decide in,Notes
 1,Drive,"Stepper motor, NEMA 17 pancake, 1.0 A",1,1,,2,pcs,-,-,bought,StepperOnline,17HS08-1004S,CHOSEN,-,"42 x 42 x 21.5 body, 5 mm shaft 20 long (listing read 2026-11-28; the model draws 42.3); U and I drivers at 0.5 A (P)"
 2,Drive,"Worm, steel, 16 mm pitch diameter, 6 mm bore",1,1,,2,pcs,-,steel,bought,McMaster-Carr,57545K633,CHOSEN,-,"OD 18, length 32 (P); runs dry against the nylon wheel"
-3,Drive,"Worm wheel, nylon, 50:1 with the worm, 8 mm bore",1,1,,2,pcs,-,nylon,bought,McMaster-Carr,4037N133,CHOSEN,-,"= KHK PG1-50R1, mounting distance 33 (P); OD 53, hub 30 x 10, pinned to the shaft; a spare is its own line"
-4,Drive,"Worm shaft, 6 mm steel",1,1,,2,cut piece,cut 75 + 73.3 mm,steel,"bought, cut to length",-,-,ASSUMED,#282,"no part named; through the worm, both 626 and half the coupler (P WormBore)"
+3,Drive,"Worm wheel, nylon, 50:1 with the worm, 8 mm bore",1,1,,2,pcs,-,nylon,bought,McMaster-Carr,4037N133,CHOSEN,-,"= KHK PG1-50R1, mounting distance 33 (P); OD 53, hub 30 x 10, pinned to the shaft with a 2 mm roll pin; no spare"
+4,Drive,"Worm shaft, 6 mm 303 stainless rotary shaft",1,1,,2,cut piece,cut 75 + 73.3 mm,303 stainless,"bought, cut to length",McMaster-Carr,4143N12,CHOSEN,-,"6 mm -0.005/0, 200 mm, unhardened (owner, 2026-12-07); through the worm, both 626 and half the coupler (P WormBore); file or mill a flat for the worm's set screw"
 5,Drive,"Shaft coupler, 5 mm to 6 mm, 14 x 20",1,1,,2,pcs,-,-,bought,-,-,ASSUMED,#282,"size ASSUMED in P (CouplerD, CouplerL); motor 5 mm to worm shaft 6 mm"
 6,Drive,"Roll pin, 2 mm, wheel hub to common shaft",1,1,,2,pcs,length 30 + 30 mm,steel,bought,-,-,ASSUMED,#282,"P RollPinD, through the wheel hub (30 across)"
 7,Drive,"Ball bearing 626, 6 x 19 x 6",2,2,,4,pcs,-,steel,bought,-,626,CHOSEN,-,"worm shaft, in the housing's left wall and rib (P B626); standard size, no brand named"
 8,Drive,"Ball bearing 608, 8 x 22 x 7",3,2,,5,pcs,-,steel,bought,-,608,CHOSEN,-,"common shafts: two per stage in the 6061 carriers, one in the library pillow block (P B608); standard size, no brand named"
 9,Drive,"Ball bearing 625-2Z, 5 x 16 x 5",2,,,2,pcs,-,steel,bought,SKF,625-2Z,CHOSEN,-,"library top idler shaft, one per 6061 cheek; C0 0.38 kN (SKF table read through RS Components, 2026-11-28, LA Brg625)"
-10,Drive,"Common shaft, 8 mm hardened linear shaft",1,1,,2,cut piece,cut 101.5 + 57.8 mm,steel,"bought, cut to length",McMaster-Carr,6112K44,CHOSEN,-,"cuts library 101.5, cartridge 57.8; order 1 x 200 mm (P ShaftD)"
+10,Drive,"Common shaft, 8 mm 303 stainless rotary shaft",1,1,,2,cut piece,cut 101.5 + 57.8 mm,303 stainless,"bought, cut to length",McMaster-Carr,4143N18,CHOSEN,-,"cuts library 101.5, cartridge 57.8; order 1 x 200 mm (P ShaftD)"
 11,Drive,"GT2 30T drive pulley, 8 mm bore, set screws",1,1,,2,pcs,-,-,bought,-,-,ASSUMED,#282,"part not chosen (P PulleyTeeth): toothed width 11 as v3's Phidgets TRM4105_0, hub 16 x 5 ASSUMED"
 12,Drive,"Shaft collar, 8 mm, set screw",1,,,1,pcs,-,steel,bought,-,-,ASSUMED,#282,"16 OD x 8 ASSUMED, not read (P CollarOD); library drive shaft, past the pillow block"
 13,Drive,"GT2 20T pulley, 5 mm bore, flanged, set screws",1,,,1,pcs,-,-,bought,-,-,ASSUMED,#282,"library top turn, set-screwed to its 5 mm shaft; a common GT2 20T, not read (LA IdPul: toothed width 7, flange r 8, hub r 6.5 x 6.5)"
@@ -29,7 +29,7 @@ Line,Group,Part,Library,Cartridge,Cables,Qty,Unit,Size or length,Material,Proces
 28,Made,Lib head plate,1,,,1,pcs,89.9 x 60 x 4.8 mm (bounding box),6061-T6 4.76mm,laser cut,SendCutSend,CAD 15-14 v04,CHOSEN,-,STEP: 15-14_Lib_head_plate_v04_6061_4.76mm_1pcs_laser.step
 29,Made,Lib idler cheek,2,,,2,pcs,24 x 22.1 x 6.4 mm (bounding box),6061-T6 6.35mm,laser cut,SendCutSend,CAD 15-15 v03,CHOSEN,-,STEP: 15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_laser.step
 30,Made,Lib shaft block,1,,,1,pcs,48.7 x 30 x 10 mm (bounding box),6061-T6 10mm,TBD,-,CAD 15-16 v03,CHOSEN,#326,STEP: 15-16_Lib_shaft_block_v03_6061_10mm_1pcs_TBD.step
-31,Made,Lib rail stop,2,,,2,pcs,22.5 x 6 x 4.8 mm (bounding box),mild steel 4.75mm,laser cut,SendCutSend,CAD 15-17 v03,CHOSEN,-,STEP: 15-17_Lib_rail_stop_v03_mild_steel_4.75mm_2pcs_laser.step
+31,Made,Lib rail stop,2,,,2,pcs,cut length 22.5 mm (section 6 x 4.8),1018 bar 0.1875x1.25in,"stock, cut to length",McMaster-Carr,CAD 15-17 v03,CHOSEN,-,"McMaster 8910K265 (1018, 3/16 x 1-1/4 in, 1/2 ft): cut 22.5 long, rip and file to 6.0 +0.0/-0.2 tall (the height sets the library's 1.03 bottom overtravel; it must not grow); 2 x M3 clearance holes drilled by hand, holes per #427; under SendCutSend's minimum part size; STEP: 15-17_Lib_rail_stop_v03_1018_bar_0.1875x1.25in_2pcs_stock.step"
 32,Made,Lib carriage plate A,1,,,1,pcs,103.4 x 79 x 6.4 mm (bounding box),mild steel 6.35mm,laser cut,SendCutSend,CAD 15-18 v03,CHOSEN,-,STEP: 15-18_Lib_carriage_plate_A_v03_mild_steel_6.35mm_1pcs_laser.step
 33,Made,Lib carriage plate B,1,,,1,pcs,93.1 x 53.2 x 6.4 mm (bounding box),6061-T6 6.35mm,laser cut,SendCutSend,CAD 15-19 v03,CHOSEN,-,STEP: 15-19_Lib_carriage_plate_B_v03_6061_6.35mm_1pcs_laser.step
 34,Made,Lib bias bar A,1,,,1,pcs,102.5 x 51 x 9.5 mm (bounding box),mild steel 9.53mm,laser cut,SendCutSend,CAD 15-20 v04,CHOSEN,-,STEP: 15-20_Lib_bias_bar_A_v04_mild_steel_9.53mm_1pcs_laser.step
@@ -103,6 +103,5 @@ Line,Group,Part,Library,Cartridge,Cables,Qty,Unit,Size or length,Material,Proces
 102,Electrics,"Cable tie, nylon, 2.5 mm, beam leads to their mounts, the head plate and C's tube",12,4,,16,pcs,-,nylon,bought,-,-,ASSUMED,-,"two per lead, not placed (SI.BeamLeadTies names the supports)"
 103,Electrics,"Black vinyl tape, beam slits",1,,,1,roll,-,vinyl,bought,-,-,ASSUMED,-,"two strips of black vinyl tape on the holder's face, 0.5 apart (ASSUMED; bench-tuned)"
 104,Electrics,"Two-part epoxy, beam saddles on C's tube",,1,,1,pack,-,-,bought,-,-,ASSUMED,-,"epoxy on the tube's outer wall, below its rim (ASSUMED)"
-105,Spares,"Worm wheel, spare",,,,1,pcs,-,nylon,bought,McMaster-Carr,4037N133,CHOSEN,-,the wheel is inspected after any stall or crash (worm stage check); replace a worn one
-106,Spares,"Beam sensor pair, spare",,,,2,pairs,-,-,bought,Adafruit,2167,CHOSEN,-,"one is opened and checked against SI.BeamHolder at assembly (no gate before printing: owner, 2026-12-05)"
-107,Spares,"Beam sensor pair, 5 mm LEDs, range fallback",,,,2,pairs,-,-,bought,Adafruit,2168,ASSUMED,#387 bench,"Adafruit 2168 (5 mm LEDs, about 50 cm bare, $5.95), if the 3 mm pair is too weak behind the slits"
+105,Spares,"Beam sensor pair, spare",,,,2,pairs,-,-,bought,Adafruit,2167,CHOSEN,-,"one is opened and checked against SI.BeamHolder at assembly (no gate before printing: owner, 2026-12-05)"
+106,Spares,"Beam sensor pair, 5 mm LEDs, range fallback",,,,2,pairs,-,-,bought,Adafruit,2168,ASSUMED,#387 bench,"Adafruit 2168 (5 mm LEDs, about 50 cm bare, $5.95), if the 3 mm pair is too weak behind the slits"
