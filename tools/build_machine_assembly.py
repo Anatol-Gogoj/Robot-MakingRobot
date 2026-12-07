@@ -128,7 +128,7 @@ ChuckD = ["Head.ChuckX", "Head.ChuckY", "Head.ChuckTop", "Head.YZeroAtBack"]
 # the frame: placed in machine X by the 2026-12-03 tape readings (the enclosure generator's FramePlace, checked in Main),
 # 2020 members, its depth InnerDepth
 FrameD = ["ZToLeftOuter", "ZToRightOuter", "XZeroShift", "Member", "InnerDepth"]
-BoxD = ["StripLeftX", "BoxY0"]
+BoxD = ["StripLeftX", "BoxY0", "BoxFootH"]
 StorageD = ["StripLeftX"]
 HeadPoseD = ["StripLeftX", "Head.HeadTopAtZ0"]     # the drawn pose is over T1, a strip position
 SweptD = ["Head.HeadTopAtZ0"]                      # the sweep is in machine X: X 0..XMax, the reach band, the Z travel
@@ -137,7 +137,7 @@ ObstacleD = dict(syringe=["Head.BlockTopAboveTip", "Head.ShelfU", "Head.ShelfV",
                  bpost=["Head.PostU", "Head.PostV", "Head.PostZ"],
                  bcolumn=["Head.ColumnU", "Head.ColumnV", "Head.ColumnZ"],
                  bchain=["Head.BChainU", "Head.BChainTopAboveTip", "Head.BChainR"])
-EnclosureD = FrameD + ["GasketT", "RearSpacer", "SideOut", "FootH", "TentTopH"]
+EnclosureD = FrameD + ["GasketT", "RearSpacer", "SideOut", "GantryFootH", "TentTopH"]
 
 
 class Item:
@@ -419,19 +419,21 @@ def BuildSpinCoater(Enc, Hd):
 
 def BuildControlBox(Enc):
     """The control box blocks STEP (box frame: X across from the box's left face, Y from its front face, z from the
-    base plate's underside) moved by the box's place in the frame (E.Box: the strip's right edge in X, BoxY0 in Y).
+    base plate's underside) moved by the box's place in the frame (E.Box: the strip's right edge in X, BoxY0 in Y, its
+    base plate's underside at h BoxFootH on its feet, #350).
     Its own gantry member solids are left out (the frame comes from the enclosure interface) and compared instead.
     The operator panel has no position in any source: it is kept in the FCStd, unplaced."""
     out = dict(Members=[])
     path, rel, solids = Input("ControlBox")
     out["BoxRel"] = rel
     for label, s in solids:
-        m = Moved(s, E.Box["X"][0], E.Box["Y"][0], 0.0)
+        m = Moved(s, E.Box["X"][0], E.Box["Y"][0], E.Box["H"][0])
         if label.startswith("gantry member"):
             out["Members"].append((label, m))
             continue
-        Add("Box_" + label, "ControlBox", m, "part", "CAD",
-            BoxD + (["DwFootH"] if label.startswith("rubber foot") else []), rel)
+        if label.startswith("rubber foot"):
+            out.setdefault("Feet", []).append((label, m))
+        Add("Box_" + label, "ControlBox", m, "part", "CAD", BoxD, rel)
     path, rel, solids = Input("OperatorPanel")
     out["PanelRel"] = rel
     for label, s in solids:
@@ -477,8 +479,8 @@ def Sources(rep, rels):
     rep("  interface versions: enclosure %s, storage %s, belt elevator generator %s" % (
         E.Version, Sto.Version, ReadVersion("build_belt_elevator.py")))
     rep("  pending upstream, picked up on a rerun with no edit here: #349 "
-        "(head readings: syringe tower X and top), #281 (storage revision D, cartridge bore), #350 (no feet in "
-        "tools/draw_wiring.py)")
+        "(head readings: syringe tower X and top), #281 (storage revision D, cartridge bore; its BoxTop, SlideBand and "
+        "tower seat with the box's feet)")
     for key, what in Missing:
         rep.Check(False, "input %s missing: %s" % (key, what))
 
@@ -487,10 +489,14 @@ def CrossSource(rep, Hd, obs, sto, spin, box, cap, Lid):
     rep("")
     rep("Where two sources disagree (DIFF lines: reported, nothing picked silently)")
     G = Hd["G"]
-    if abs(E.DwFootH - E.FootH) > 1e-9:
-        rep.Diff("bench plane: the owner decided on 2026-12-03 that the gantry and the box stand on the bench without "
-                 "feet (#350, FootH %.2f), so the bench is h 0 here. tools/draw_wiring.py still has FootH %.2f: the box "
-                 "model's feet reach h %.2f..0, inside the bench. #350 removes them" % (E.FootH, E.DwFootH, -E.DwFootH))
+    rep.Check(abs(E.GantryFootH) < 1e-9, "the gantry stands on the bench: GantryFootH %.2f, so the bench is h 0 "
+              "(owner, 2026-12-03 and 2026-12-07, #350)" % E.GantryFootH)
+    feet = box.get("Feet", [])
+    low = [f.BoundBox.ZMin for _, f in feet]
+    rep.Check(bool(feet) and abs(E.BoxFootH - E.Dw.FootH) < 1e-9 and all(abs(z - (0.0 - E.GantryFootH)) < 1e-3 for z in low),
+              "the control box stands on its feet: BoxFootH %.3f (tools/draw_wiring.py FootH %.3f), and the box model's "
+              "%d rubber feet, moved up by it, reach the bench (h %s)"
+              % (E.BoxFootH, E.Dw.FootH, len(feet), ", ".join(sorted(set("%.3f" % z for z in low))) or "none"))
     rep.Check(abs(G["StripX0"] - E.StripLeftX) < 1e-9, "the head interface's StripX0 (%.1f) equals the storage "
               "interface's StripLeftMachineX (%.1f): one machine X for the head and the storage" % (G["StripX0"],
                                                                                                      E.StripLeftX))
@@ -500,20 +506,28 @@ def CrossSource(rep, Hd, obs, sto, spin, box, cap, Lid):
     ey = (E.Box["Y"][0] - E.PanelT - E.HeadM5H, E.Box["BackFace"] + E.HeadM5H)
     if abs(hy[0] - ey[0]) > 0.01 or abs(hy[1] - ey[1]) > 0.01:
         rep.Diff("control box front to back: the head interface's box obstacle (tools/build_mask_stowage.py, centred "
-                 "in the strip) spans Y %.2f..%.2f; the enclosure and storage interfaces' box (BoxY0 %.3f, ASSUMED) "
-                 "with panels and screw heads spans Y %.2f..%.2f" % (hy[0], hy[1], Sto.Frame["BoxY0"], ey[0], ey[1]))
+                 "in the strip) spans Y %.2f..%.2f; the enclosure interface's box (BoxY0 %.3f, tools/draw_wiring.py "
+                 "BoxFrontGap; the storage interface still has %.3f) with panels and screw heads spans Y %.2f..%.2f"
+                 % (hy[0], hy[1], E.Box["Y"][0], Sto.Frame["BoxY0"], ey[0], ey[1]))
     # the box model's own gantry members against the frame here, and its back panel against the enclosure interface's
     fm = {n: s.BoundBox for n, s in Hd["EncFrame"]}
     backs = []
     for label, s in box["Members"]:
         b = s.BoundBox
-        face = "front" if b.YMax < E.Box["Y"][0] else "back"
+        named = [f for f in ("front", "back", "right") if f in label]
+        face = named[0] if named else ("front" if b.YMax < E.Box["Y"][0] else "back")
         same = [f for n, f in fm.items() if n.startswith(face) and abs(f.ZMin - b.ZMin) < 0.5 and abs(f.ZMax - b.ZMax) < 0.5]
         if not same:
             rep.Diff("%s (box model, h %.1f..%.1f) has no member at that height in the enclosure interface's frame"
                      % (label, b.ZMin, b.ZMax))
             continue
         f = same[0]
+        if face == "right":
+            if abs(f.XMin - b.XMin) > 0.01:
+                rep.Diff("%s: the box model puts its inner face at X %.2f, MountPlay or the screw heads off the box's "
+                         "right panel (#350); the enclosure interface's frame at X %.2f (the measured RightInnerX). The "
+                         "box's X rests on StripLeftX (ASSUMED, storage revision D, #281)" % (label, b.XMin, f.XMin))
+            continue
         if abs(f.YMin - b.YMin) > 0.01 or abs(f.YMax - b.YMax) > 0.01:
             backs.append(label)
             gapBox, gapEnc = b.YMin, f.YMin
