@@ -270,7 +270,7 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
       top idlers' bearings (2 x MR105ZZ each): NSK MR105ZZMC3 C0r 168 N; assumes the belt runs centred, so the two share the load (a belt riding one flange loads one bearing more; the belt tension and tracking check at assembly protects the margin)
   bottom idler's bearings  | S2 | 198 N on the idler, 99 N per bearing     | -                     | static fs 1.70 (>= 1.5) | ok
       bottom idler's bearings (2 x MR105ZZ): NSK MR105ZZMC3 C0r 168 N; assumes the belt runs centred, so the two share the load (a belt riding one flange loads one bearing more; the belt tension and tracking check at assembly protects the margin)
-  drive shaft overhang     | S2 | 302 N (both runs) at 11.0 from the 608   | -                     | 66.0 MPa (<= 233)    | ok
+  drive shaft overhang     | S2 | 302 N (both runs) at 11.0 from the 608   | -                     | 66.0 MPa (<= 160)    | ok
   belt clamp (toothed slot and wedge): the S2 run tension is 151 N; the grip is the belt's own teeth in shear, NOT CHECKED (the belt's tooth rating was not read)
   pad C far edge           | S3 | 20 N vertical, pad at its top            | 0.0433 mm (<= 0.50)   | 1.5 MPa (<= 184)     | ok
   pad C side edge +        | S3 | 20 N vertical, pad at its top            | 0.0973 mm (<= 0.50)   | 0.8 MPa (<= 184)     | ok
