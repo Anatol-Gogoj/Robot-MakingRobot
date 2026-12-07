@@ -573,8 +573,14 @@ def LongRails(group):
 
 
 def Side(pt):
-    """('back' or 'front', 'right' or 'left') of a plan point (x, y) against the box's middle."""
-    return ("back" if pt[0] > W.BoxD / 2 else "front", "right" if pt[1] > W.BoxW / 2 else "left")
+    """Where a plan point (x, y) lies on the plate, in words: 'back right', or 'back, left of centre' when it is
+    within a sixth of the width or depth of the middle on that axis."""
+    def Word(v, span, lo, hi):
+        if abs(v - span / 2) < span / 6:
+            return "%s of centre" % (hi if v > span / 2 else lo)
+        return hi if v > span / 2 else lo
+    fb, lr = Word(pt[0], W.BoxD, "front", "back"), Word(pt[1], W.BoxW, "left", "right")
+    return "%s, %s" % (fb, lr) if "centre" in fb + lr else "%s %s" % (fb, lr)
 
 
 def KitCount(kit):
@@ -991,10 +997,10 @@ def BuildLowerSteps():
              % (KitCount("bottom ring to lower post"), ItemNo("bracket"))], scale, width=70)
     IsoCell(sh, 144.0, 26.0, 128.0, 62.0, "base plate", "Base plate, studs",
             ("posts_low", "ring_bottom", "br_bottom"), ("plate_base", "studs"),
-            ["Set the frame on the base plate (%s), turned so its PE stud hole is toward the %s %s (x %s, y %s), "
+            ["Set the frame on the base plate (%s), turned so its PE stud hole is toward the %s (x %s, y %s), "
              "its %d ring holes under the slot centre lines. No feet: the fasteners into the ring and into the posts "
              "are per #350, with nothing below the plate (sheet 4 had %s from below into M4 roll-in T-nuts)."
-             % (ItemNo("plate", "base"), Side(W.PeStud["base"])[0], Side(W.PeStud["base"])[1],
+             % (ItemNo("plate", "base"), Side(W.PeStud["base"]),
                 W.Mm(W.PeStud["base"][0]), W.Mm(W.PeStud["base"][1]), len(W.RingHoles()),
                 Fits["base plate to bottom ring, from below"][0]),
              "Ground bar on the base plate's PE stud (sheet 4).",
@@ -1035,9 +1041,9 @@ def BuildUpperSteps():
              "slots, for step %d (no nut passes a %s mm slot once the plate is on)." % (
                  len(W.RingHoles()) + len(W.BracketSlots()), len(W.RingHoles()), len(W.BracketSlots()),
                  StepNo["upper posts"], W.Mm(W.HoleRing)),
-             "Upper plate (%s) on, turned so its PE stud hole is toward the %s %s, as on sheet 4; %d x %s. Edge "
+             "Upper plate (%s) on, turned so its PE stud hole is toward the %s, as on sheet 4; %d x %s. Edge "
              "trim on the %d cable slots." % (
-                 ItemNo("plate", "upper"), Side(W.PeStud["upper"])[0], Side(W.PeStud["upper"])[1],
+                 ItemNo("plate", "upper"), Side(W.PeStud["upper"]),
                  len(W.RingHoles()), Fits["upper plate to mid ring"][0], len(W.CableSlots))],
             scale, dz, width=48)
     IsoCell(sh, Margin + 2 * cw, 26.0, cw - 4, 56.0, "upper posts", "Upper posts", ("ring_mid", "br_mid", "plate_up"),
