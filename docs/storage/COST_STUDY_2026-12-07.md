@@ -60,9 +60,21 @@ Laser: the lab's laser is taken as a CO2 laser, the usual kind with an 18 x 32 i
 - **Machining the blocks in house: no.** A recirculating-ball block needs hardened, ground raceways and matched balls. No in-house shop can make them, and a printed or plain sliding block would lose the stiffness the S1 chain counts on.
 - **Fit risk.** A generic block bought separately has no guaranteed fit or preload on a generic rail. At assembly, measure each carriage's play under a 20 N reversal. If it is above 0.015 mm, the library pad A chain (margin 0.018 mm) no longer closes; buy the HIWIN set for that tower.
 
+## Tapped holes in place of rivet nuts
+
+Owner, 2026-12-07: tap the spine walls and drop the rivet nuts and their tool ($63.82). The generator follow-up is #416.
+
+- **Head plate to the library spine:** 4 x M4 into the spine's 6061 wall, 3.175 mm thick, drilled 3.3 mm.
+  - Load: 70 N per bolt in shear under S2 (Joints: "library head plate to spine top", 8.0 MPa in the bolt).
+  - Bearing on the hole wall: 70 / (4 x 3.175) = 5.5 MPa.
+  - Engagement: 3.175 / 0.7 = 4.5 threads.
+  - Thread shear capacity in tension, by the usual approximation (half the major-diameter cylinder): pi x 4 x 3.175 x 0.5 = 20 mm2. At 6061-T6's shear strength of 207 MPa (ASM, through MatWeb) that is about 4 kN, nearly 60 times the S2 load.
+- **PE leads:** M5 tapped into the library spine (6061, 3.175 mm, 3.175 / 0.8 = 4.0 threads) and the cartridge spine (steel, 3.05 mm, 3.8 threads), drilled 4.2 mm, with a star washer under the ring lug (ADR-0009). They carry no structural load. Bonding is through the screw, the thread and the washer's bite into bare metal.
+- A thread in a thin wall can be stripped by an over-tightened screw. Tighten the M4s by hand with a short key; HIWIN gives 186 N.cm for M3 into iron (catalog p. 84) as a reference for the scale.
+
 ## Belt
 
-Phidgets lists TRM4218_0's working tension as 27 N, under the design's 30 N preload per run (LA BeltT0) and far under the S2 run tension of 151 N. Phidgets' figure may follow a conservative life rule; this study did not read the belt's break strength or tooth rating, and the generator's belt clamp check says the tooth rating was not read either. Before ordering, read the rating of one 6 mm GT2 belt with a stated break strength (glass or steel cord), or accept the Phidgets belt and check it at the first stall. Not resolved here.
+Phidgets lists TRM4218_0's working tension as 27 N, under the design's 30 N preload per run (LA BeltT0) and far under the S2 run tension of 151 N. Phidgets' figure may follow a conservative life rule; this study did not read the belt's break strength or tooth rating, and the generator's belt clamp check says the tooth rating was not read either. Before ordering, read the rating of one 6 mm GT2 belt with a stated break strength (glass or steel cord), or accept the Phidgets belt and check it at the first stall. Owner's decision (2026-12-07): the Phidgets belt, inspected after the first stall.
 
 ## Summary
 
