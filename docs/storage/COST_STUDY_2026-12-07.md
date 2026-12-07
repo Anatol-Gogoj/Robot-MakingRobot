@@ -45,7 +45,20 @@ Laser: the lab's laser is taken as a CO2 laser, the usual kind with an 18 x 32 i
 | Library spine (6061 rect tube) | McMaster $28.14 | 2020 extrusion | The spine's torsion sets S3 "far rim, horizontal x": 0.423 mm (A) and 0.459 mm (B) against 0.5, with the tube's J about 38,400 mm4 (Bredt, from 38.1 x 19.05 x 3.175). An open slotted 2020 profile's J is of order 1,000 mm4 (my estimate from its wall thicknesses; no maker publishes it), about 40 times less: **FAIL** by a wide margin. A 2020 face also gives the 12 mm rail no flat datum across its slot | Pad twist under a hand load | **Tube** (it is $28) |
 | Cartridge spine 15-37 (steel tube) | McMaster $6.90 | 2020 extrusion | Aluminum has a third of steel's E, plus the open section: the S3 rows of 0.45 mm against 0.5 ("pad C far edge, across the web") fail | - | **Tube** |
 | Worm housings 15-29, 15-30, 15-34, 15-35; flanges 15-32, 15-33 | printed PETG | PET-CF or ASA | Already printed. The worm thrust into the end wall moves the belt 0.0009 mm (lib) and 0.0006 mm (cart) in PETG: no need for a stiffer material | - | **PETG as designed** (about 360 cm3 in all) |
-| Rails MGN12 and MGN7 | HIWIN, $345.48 for both sets | generic, $83.25 | The S1 chain counts the blocks at HIWIN's radial stiffness, 105 N/um at preload Z0 (BlocksA S1 0.0018 mm). A generic block with clearance adds its play to every pad chain, whose margin is 0.018 mm (A) and 0.023 mm (B) | Pad position play | **Generic** (the owner's 25 % rule). At assembly, measure each carriage's play under a 20 N reversal; above 0.015 mm, buy the HIWIN set for that tower |
+| Rails MGN12 and MGN7 | HIWIN, $345.48 for both sets | Amazon generic, $89.02 plus 4 extra blocks (unpriced) | The S1 chain counts the blocks at HIWIN's radial stiffness, 105 N/um at preload Z0 (BlocksA S1 0.0018 mm). A generic block with clearance adds its play to every pad chain, whose margin is 0.018 mm (A) and 0.023 mm (B) | Pad position play | **Generic** (the owner's 25 % rule). At assembly, measure each carriage's play under a 20 N reversal; above 0.015 mm, buy the HIWIN set for that tower |
+
+## Rails
+
+- **Generic from Amazon.** The lab cannot buy from AliExpress (owner, 2026-12-07). Amazon's generic sets have one block per rail: iMetrx MGN12H 350 mm, 2 rails and 2 blocks, $41.99; Coavoo MGN7H 300 mm, 2 rails and 2 blocks, $47.03. The design has two blocks per rail. Genuine HIWIN, $345.48, would be within 25 % only if the four extra blocks cost more than $187.36 together, so the rule picks generic.
+- **One block per rail does not pass.** The checks were scaled with the generator's own block models: a pair's pitch stiffness k s^2 / 2, one block's own tilt k L1^2 / 12 (the cartridge guide model in `tools/build_belt_elevator.py`, L1 from HIWIN G99TE24-2410 p. 88), and roll k (rail width / 2)^2 per block, so one block halves the roll stiffness. All three models are the generator's, ASSUMED there.
+  - Library, pad A, S1 chain: with one MGN12H (k 105 N/um, L1 32.4 mm, tilt stiffness 9.2e6 N.mm/rad against the pair's 1.13e8), the blocks' share grows from 0.0018 to 0.022 mm. The chain becomes 0.0525 mm against 0.05: **FAIL**.
+  - Library, pad B, S1 chain: 0.0011 grows to 0.0135, so the chain is 0.039: pass.
+  - Library, pad B, S3 far rim in x: the block roll doubles from 0.060 to 0.120, so the row is 0.519 mm against 0.5: **FAIL**. Pad A: 0.479, pass.
+  - Library, S2: the 17.4 N.m stall couple on one MGN12H against MP 36.26 N.m gives a static factor of 2.08: pass.
+  - Cartridge, S2: the carriage's MP 9.40 and MY 11.18 N.m on one MGN7H, against its rated MP and MY of 4.80 N.m (HIWIN p. 88), give static factors of 0.51 and 0.43: **FAIL**. The block would be overloaded by about two times in a stall.
+  - So each rail needs its two blocks, and the order has two extra MGN12H and two extra MGN7H blocks. A one-block carriage would also be a geometry change to the generator.
+- **Machining the blocks in house: no.** A recirculating-ball block needs hardened, ground raceways and matched balls. No in-house shop can make them, and a printed or plain sliding block would lose the stiffness the S1 chain counts on.
+- **Fit risk.** A generic block bought separately has no guaranteed fit or preload on a generic rail. At assembly, measure each carriage's play under a 20 N reversal. If it is above 0.015 mm, the library pad A chain (margin 0.018 mm) no longer closes; buy the HIWIN set for that tower.
 
 ## Belt
 
@@ -53,6 +66,6 @@ Phidgets lists TRM4218_0's working tension as 27 N, under the design's 30 N prel
 
 ## Summary
 
-- Swaps recommended now: carriages 15-44 and 15-45 in PET-CF (after #409), tab 15-22 in PETG, generic rails, the rated McMaster 625-2Z (6153K15, 845 N static) in place of SKF.
+- Swaps recommended now: carriages 15-44 and 15-45 in PET-CF (after #409), tab 15-22 in PETG, Amazon generic rails with two blocks per rail, the rated McMaster 625-2Z (6153K15, 845 N static) in place of SKF.
 - Not recommended: PETG or PET-CF for 15-13, 15-14, 15-16, 15-19, 15-24, 15-26, 15-31, 15-36, 15-46; 2020 extrusion for either spine; in-house laser cutting for any load-bearing part.
 - The owner's decision to print the aluminum flat parts in PETG first (15-14, 15-15, 15-22, 15-24, 15-26, 15-28, 15-46) still works for fit checks and for setting the column heights. As running parts, four of them fail S1 or S2 in PETG (15-14, 15-24, 15-26, 15-46), 15-15 risks creep at its bearing seat, 15-28 is not checked, and only 15-22 passes. So the order list cuts all but 15-22 in aluminum in the same SendCutSend batch: a second order would be hard to place before the RMR runs.
