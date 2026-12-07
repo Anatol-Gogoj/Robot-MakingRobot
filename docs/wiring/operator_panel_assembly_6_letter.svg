@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="11in" height="8.5in" viewBox="0 0 279.4 215.9">
+<title>RMR operator panel assembly, page 6 of 6</title>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#000}
+path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
+.ac{stroke:#CC3311;stroke-width:.6}
+.va{stroke:#0077BB;stroke-width:.5}
+.ve{stroke:#EE3377;stroke-width:.5}
+.zp{stroke:#000;stroke-width:.55}
+.zs{stroke:#33BBEE;stroke-width:.5}
+.pe{stroke:#009988;stroke-width:.45;stroke-dasharray:2.4 .7 .5 .7}
+.lv{stroke:#EE7733;stroke-width:.42}
+.sg{stroke:#000;stroke-width:.22}
+.zl{stroke:#000;stroke-width:.3}
+.cb{stroke:#000;stroke-width:.85}
+.sgc{stroke:#000;stroke-width:.5}
+.mo{stroke:#000;stroke-width:.3}
+.un{stroke-dasharray:1.1 .8}
+.mech{stroke:#000;stroke-width:.2;stroke-dasharray:.8 .6}
+.sym{stroke:#000;stroke-width:.32;fill:none}
+.symf{stroke:#000;stroke-width:.32;fill:#fff}
+.bx{fill:#fff;stroke:#000;stroke-width:.3}
+.bxl{fill:#fff;stroke:#000;stroke-width:.22}
+.frame{fill:none;stroke:#000;stroke-width:.4}
+.zone{fill:none;stroke:#888;stroke-width:.2;stroke-dasharray:1.5 1}
+.rail{fill:#d9d9d9;stroke:#666;stroke-width:.2}
+.duct{fill:#f3f3f3;stroke:#999;stroke-width:.2}
+.dot{stroke:none}
+</style>
+<rect x="0" y="0" width="279.4" height="215.9" fill="#fff"/>
+<rect class="frame" x="4" y="4" width="271.4" height="207.9"/>
+<path class="zl" d="M4 202.4 L275.4 202.4"/>
+<path d="M12 100.06 L132 100.06 L132 33 L12 33 Z" style="fill:#DDDDDD;fill-opacity:0.5" stroke="#000" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M36.01 90.01 L107.99 90.01 L107.99 43.04 L36.01 43.04 Z" style="fill:#333333;fill-opacity:0.25" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7" stroke-linejoin="round"/>
+<path d="M39.25 87.37 L104.75 87.37 L104.75 45.69 L39.25 45.69 Z" style="fill:#FFFFFF;fill-opacity:1" stroke="#000" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M40.13 86.49 L103.87 86.49 L103.87 46.57 L40.13 46.57 Z" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.3" stroke-dasharray=".05 .55" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25.53" cy="47.12" r="3.28" style="fill:#EE6677;fill-opacity:0.6" stroke="#000" stroke-width="0.2"/>
+<circle cx="25.53" cy="66.53" r="3.28" style="fill:#4477AA;fill-opacity:0.6" stroke="#000" stroke-width="0.2"/>
+<circle cx="25.53" cy="81.24" r="3.28" style="fill:#228833;fill-opacity:0.6" stroke="#000" stroke-width="0.2"/>
+<circle cx="118.47" cy="56.24" r="3.28" style="fill:#228833;fill-opacity:0.6" stroke="#000" stroke-width="0.2"/>
+<circle cx="118.47" cy="76.82" r="3.28" style="fill:#EE6677;fill-opacity:0.6" stroke="#000" stroke-width="0.2"/>
+<circle cx="109.6" cy="53.29" r="0.5" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="109.6" cy="79.76" r="0.5" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="34.4" cy="53.29" r="0.5" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="34.4" cy="79.76" r="0.5" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="89.65" cy="41.43" r="0.5" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="89.65" cy="91.63" r="0.5" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="54.35" cy="41.43" r="0.5" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="54.35" cy="91.63" r="0.5" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="129.06" cy="57.71" r="0.81" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="129.06" cy="75.35" r="0.81" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="14.94" cy="57.71" r="0.81" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="14.94" cy="75.35" r="0.81" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="72" cy="35.94" r="0.81" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="72" cy="97.12" r="0.81" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="101.41" cy="35.94" r="0.81" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="101.41" cy="97.12" r="0.81" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="42.59" cy="35.94" r="0.81" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="42.59" cy="97.12" r="0.81" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="122" cy="35.94" r="0.81" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="122" cy="97.12" r="0.81" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="22" cy="35.94" r="0.81" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="22" cy="97.12" r="0.81" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<line x1="36.01" y1="43.04" x2="36.01" y2="38.04" stroke="#000" stroke-width="0.12"/>
+<line x1="39.25" y1="43.04" x2="39.25" y2="38.04" stroke="#000" stroke-width="0.12"/>
+<line x1="36.01" y1="39.04" x2="39.25" y2="39.04" stroke="#000" stroke-width="0.15"/>
+<path d="M36.01 39.04 L34.81 39.46 L34.81 38.62 Z" style="fill:#000" stroke="none"/>
+<path d="M39.25 39.04 L40.45 39.46 L40.45 38.62 Z" style="fill:#000" stroke="none"/>
+<line x1="107.99" y1="43.04" x2="111.99" y2="43.04" stroke="#000" stroke-width="0.12"/>
+<line x1="107.99" y1="45.69" x2="111.99" y2="45.69" stroke="#000" stroke-width="0.12"/>
+<line x1="110.99" y1="43.04" x2="110.99" y2="45.69" stroke="#000" stroke-width="0.15"/>
+<path d="M110.99 43.04 L110.57 41.84 L111.41 41.84 Z" style="fill:#000" stroke="none"/>
+<path d="M110.99 45.69 L110.57 46.89 L111.41 46.89 Z" style="fill:#000" stroke="none"/>
+<path d="M144 100.06 L264 100.06 L264 33 L144 33 Z" style="fill:#FFFFFF;fill-opacity:1" stroke="#000" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M144 38.88 L264 38.88 L264 33 L144 33 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.15" stroke-linejoin="round"/>
+<path d="M144 100.06 L264 100.06 L264 94.18 L144 94.18 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.15" stroke-linejoin="round"/>
+<path d="M144 94.18 L149.88 94.18 L149.88 38.88 L144 38.88 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.15" stroke-linejoin="round"/>
+<path d="M258.12 94.18 L264 94.18 L264 38.88 L258.12 38.88 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.15" stroke-linejoin="round"/>
+<path d="M164.93 93.1 L243.07 93.1 L243.07 39.96 L164.93 39.96 Z" style="fill:#77AADD;fill-opacity:1" stroke="#000" stroke-width="0.15" stroke-linejoin="round"/>
+<path d="M168.01 90.01 L239.99 90.01 L239.99 43.04 L168.01 43.04 Z" style="fill:#BBBBBB;fill-opacity:1" stroke="#000" stroke-width="0.15" stroke-linejoin="round"/>
+<path d="M181.84 80.74 L226.16 80.74 L226.16 52.32 L181.84 52.32 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M190.03 80.5 L217.97 80.5 L217.97 52.56 L190.03 52.56 Z" style="fill:#EEDD88;fill-opacity:0.8" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
+<circle cx="191.94" cy="67.12" r="6.76" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="191.94" cy="67.12" r="5.88" style="fill:#99DDFF;fill-opacity:0.8" stroke="#000" stroke-width="0.2"/>
+<circle cx="216.06" cy="67.12" r="6.76" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="216.06" cy="67.12" r="5.88" style="fill:#99DDFF;fill-opacity:0.8" stroke="#000" stroke-width="0.2"/>
+<path d="M186.35 100.06 L192.24 100.06 L192.24 33 L186.35 33 Z" style="fill:#DDDDDD;fill-opacity:0.55" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M215.76 100.06 L221.65 100.06 L221.65 33 L215.76 33 Z" style="fill:#DDDDDD;fill-opacity:0.55" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
+<path d="M186.35 84.18 L221.65 84.18 L221.65 48.88 L186.35 48.88 Z" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7" stroke-linejoin="round"/>
+<circle cx="218.71" cy="51.82" r="0.44" style="fill:#000;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="218.71" cy="81.24" r="0.44" style="fill:#000;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="189.29" cy="51.82" r="0.44" style="fill:#000;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<circle cx="189.29" cy="81.24" r="0.44" style="fill:#000;fill-opacity:1" stroke="#000" stroke-width="0.2"/>
+<path d="M244.59 53 L256.35 53 L256.35 41.24 L244.59 41.24 Z" style="fill:#BBBBBB;fill-opacity:1" stroke="#000" stroke-width="0.15" stroke-dasharray="1.2 .7" stroke-linejoin="round"/>
+<path d="M245.76 71.24 L255.18 71.24 L255.18 61.82 L245.76 61.82 Z" style="fill:#BBBBBB;fill-opacity:1" stroke="#000" stroke-width="0.15" stroke-dasharray="1.2 .7" stroke-linejoin="round"/>
+<path d="M245.76 85.94 L255.18 85.94 L255.18 76.53 L245.76 76.53 Z" style="fill:#BBBBBB;fill-opacity:1" stroke="#000" stroke-width="0.15" stroke-dasharray="1.2 .7" stroke-linejoin="round"/>
+<path d="M152.82 60.94 L162.24 60.94 L162.24 51.53 L152.82 51.53 Z" style="fill:#BBBBBB;fill-opacity:1" stroke="#000" stroke-width="0.15" stroke-dasharray="1.2 .7" stroke-linejoin="round"/>
+<path d="M152.82 81.53 L162.24 81.53 L162.24 72.12 L152.82 72.12 Z" style="fill:#BBBBBB;fill-opacity:1" stroke="#000" stroke-width="0.15" stroke-dasharray="1.2 .7" stroke-linejoin="round"/>
+<path d="M226.16 76.53 L239.4 76.53 L239.4 57.71 L226.16 57.71 Z" style="fill:none;fill-opacity:1" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7" stroke-linejoin="round"/>
+<path class="zl" d="M8 111.46 L184 111.46"/>
+<path class="zl" d="M8 114.96 L184 114.96"/>
+<path class="sg" d="M8 118.46 L184 118.46"/>
+<path class="sg" d="M8 121.96 L184 121.96"/>
+<path class="sg" d="M8 125.46 L184 125.46"/>
+<path class="sg" d="M8 128.96 L184 128.96"/>
+<path class="sg" d="M8 132.46 L184 132.46"/>
+<path class="sg" d="M8 135.96 L184 135.96"/>
+<path class="sg" d="M8 139.46 L184 139.46"/>
+<path class="sg" d="M8 142.96 L184 142.96"/>
+<path class="sg" d="M8 146.46 L184 146.46"/>
+<path class="sg" d="M8 149.96 L184 149.96"/>
+<path class="zl" d="M8 153.46 L184 153.46"/>
+<rect x="9.7" y="115.41" width="2.6" height="2.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<rect x="9.7" y="118.91" width="2.6" height="2.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<rect x="9.7" y="122.41" width="2.6" height="2.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<rect x="9.7" y="125.91" width="2.6" height="2.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<rect x="9.7" y="129.41" width="2.6" height="2.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<rect x="9.7" y="132.91" width="2.6" height="2.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<rect x="9.7" y="136.41" width="2.6" height="2.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<rect x="9.7" y="139.91" width="2.6" height="2.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<rect x="9.7" y="143.41" width="2.6" height="2.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<rect x="9.7" y="146.91" width="2.6" height="2.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<rect x="9.7" y="150.41" width="2.6" height="2.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR operator panel assembly: final check</text>
+<text x="8" y="207.5" font-size="2">Sheet 8, operator panel assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets for the shop. Drawn 2026-12-07, issue #437, from tools/draw_operator_panel_assembly.py (numbers from draw_wiring.py's Op* layout and build_operator_panel.py).</text>
+<text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 6 of 6</text>
+<text x="8" y="26" font-size="2.9" font-weight="bold">Front, as the operator sees it (1:3.4)</text>
+<text x="25.53" y="47.82" font-size="1.9" text-anchor="middle" font-weight="bold">S2</text>
+<text x="25.53" y="67.23" font-size="1.9" text-anchor="middle" font-weight="bold">S3</text>
+<text x="25.53" y="81.94" font-size="1.9" text-anchor="middle" font-weight="bold">S1</text>
+<text x="118.47" y="56.94" font-size="1.9" text-anchor="middle" font-weight="bold">S6</text>
+<text x="118.47" y="77.52" font-size="1.9" text-anchor="middle" font-weight="bold">S7</text>
+<text x="37.63" y="38.24" font-size="1.8" text-anchor="middle">11</text>
+<text x="111.99" y="44.97" font-size="1.8">9</text>
+<text x="72" y="66.53" font-size="2" text-anchor="middle">window 222.7 x 141.7</text>
+<text x="72" y="85.49" font-size="1.6" text-anchor="middle">lit area, dotted</text>
+<text x="72" y="89.01" font-size="1.6" text-anchor="middle">display face, dashed</text>
+<text x="144" y="26" font-size="2.9" font-weight="bold">Back (1:3.4): fans, bracket cut-outs, spines</text>
+<text x="250.47" y="47.72" font-size="1.8" text-anchor="middle">S2</text>
+<text x="250.47" y="67.13" font-size="1.8" text-anchor="middle">S3</text>
+<text x="250.47" y="81.84" font-size="1.8" text-anchor="middle">S1</text>
+<text x="157.53" y="56.84" font-size="1.8" text-anchor="middle">S6</text>
+<text x="157.53" y="77.42" font-size="1.8" text-anchor="middle">S7</text>
+<text x="232.78" y="56.91" font-size="1.4" text-anchor="middle">plugs (ASSUMED)</text>
+<text x="191.94" y="67.72" font-size="1.6" text-anchor="middle">fan</text>
+<text x="216.06" y="67.72" font-size="1.6" text-anchor="middle">fan</text>
+<text x="264" y="103.06" font-size="1.6" text-anchor="end">operator's left</text>
+<text x="144" y="103.06" font-size="1.6">operator's right</text>
+<text x="8" y="110.06" font-size="2.9" font-weight="bold">Check before the panel goes on the machine</text>
+<text x="8.8" y="113.71" font-size="2" font-weight="bold"></text>
+<text x="14.8" y="113.71" font-size="2" font-weight="bold">Check</text>
+<text x="78.8" y="113.71" font-size="2" font-weight="bold">Drawing (from the layout)</text>
+<text x="152.8" y="113.71" font-size="2" font-weight="bold">Rule</text>
+<text x="8.8" y="117.21" font-size="2"></text>
+<text x="14.8" y="117.21" font-size="2">Fan at x 41 (operator's right): open, nothing on its grille</text>
+<text x="78.8" y="117.21" font-size="2">bracket cut-out Ø46 over the grille, about Ø40</text>
+<text x="152.8" y="117.21" font-size="2">grille uncovered</text>
+<text x="8.8" y="120.71" font-size="2"></text>
+<text x="14.8" y="120.71" font-size="2">Fan at x 41 (operator's right): free air behind it</text>
+<text x="78.8" y="120.71" font-size="2">21.5 to the spine's front face</text>
+<text x="152.8" y="120.71" font-size="2">20 or more</text>
+<text x="8.8" y="124.21" font-size="2"></text>
+<text x="14.8" y="124.21" font-size="2">Fan at x -41 (operator's left): open, nothing on its grille</text>
+<text x="78.8" y="124.21" font-size="2">bracket cut-out Ø46 over the grille, about Ø40</text>
+<text x="152.8" y="124.21" font-size="2">grille uncovered</text>
+<text x="8.8" y="127.71" font-size="2"></text>
+<text x="14.8" y="127.71" font-size="2">Fan at x -41 (operator's left): free air behind it</text>
+<text x="78.8" y="127.71" font-size="2">21.5 to the spine's front face</text>
+<text x="152.8" y="127.71" font-size="2">20 or more</text>
+<text x="8.8" y="131.21" font-size="2"></text>
+<text x="14.8" y="131.21" font-size="2">Bezel overlap, short sides</text>
+<text x="78.8" y="131.21" font-size="2">11 (display 244.7, window 222.7 wide)</text>
+<text x="152.8" y="131.21" font-size="2">5 or more</text>
+<text x="8.8" y="134.71" font-size="2"></text>
+<text x="14.8" y="134.71" font-size="2">Bezel overlap, long sides</text>
+<text x="78.8" y="134.71" font-size="2">9 (display 159.7, window 141.7 high)</text>
+<text x="152.8" y="134.71" font-size="2">5 or more</text>
+<text x="8.8" y="138.21" font-size="2"></text>
+<text x="14.8" y="138.21" font-size="2">Lit area inside the window</text>
+<text x="78.8" y="138.21" font-size="2">3 all round</text>
+<text x="152.8" y="138.21" font-size="2">no plate edge in the UI</text>
+<text x="8.8" y="141.71" font-size="2"></text>
+<text x="14.8" y="141.71" font-size="2">Frame clear of the controls, cradle, bracket, plugs</text>
+<text x="78.8" y="141.71" font-size="2">3.65 (rail (top, bottom) to cradle left)</text>
+<text x="152.8" y="141.71" font-size="2">3 or more</text>
+<text x="8.8" y="145.21" font-size="2"></text>
+<text x="14.8" y="145.21" font-size="2">Display held: no rattle when the panel is tapped</text>
+<text x="78.8" y="145.21" font-size="2">bracket printed to exact contact</text>
+<text x="152.8" y="145.21" font-size="2">shim, never force</text>
+<text x="8.8" y="148.71" font-size="2"></text>
+<text x="14.8" y="148.71" font-size="2">Service loop in every cable between box and panel</text>
+<text x="78.8" y="148.71" font-size="2">not designed yet</text>
+<text x="152.8" y="148.71" font-size="2">#438</text>
+<text x="8.8" y="152.21" font-size="2"></text>
+<text x="14.8" y="152.21" font-size="2">Every screw snug; no tape or label under S2's base</text>
+<text x="78.8" y="152.21" font-size="2"></text>
+<text x="152.8" y="152.21" font-size="2"></text>
+<text x="192" y="112.06" font-size="2.15">-</text>
+<text x="194" y="112.06" font-size="2.15">Measure each free-air gap with a</text>
+<text x="194" y="114.81" font-size="2.15">depth gauge from the housing's back</text>
+<text x="194" y="117.56" font-size="2.15">face to the spine, inside the</text>
+<text x="194" y="120.31" font-size="2.15">grille's outline. The drawing's</text>
+<text x="194" y="123.07" font-size="2.15">numbers are the layout's, not</text>
+<text x="194" y="125.82" font-size="2.15">measured on the panel.</text>
+<text x="192" y="129.07" font-size="2.15">-</text>
+<text x="194" y="129.07" font-size="2.15">Air leaves sideways: keep the gaps</text>
+<text x="194" y="131.82" font-size="2.15">between the spines, the risers and</text>
+<text x="194" y="134.57" font-size="2.15">the ring open; no cable bundle</text>
+<text x="194" y="137.33" font-size="2.15">across a grille.</text>
+<text x="192" y="140.58" font-size="2.15">-</text>
+<text x="194" y="140.58" font-size="2.15">Section A-A (page 4) shows the free</text>
+<text x="194" y="143.33" font-size="2.15">air in depth.</text>
+</svg>
