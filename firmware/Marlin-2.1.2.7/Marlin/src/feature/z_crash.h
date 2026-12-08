@@ -27,6 +27,8 @@ namespace z_crash {
   bool locked();         // true = a trip happened; G0/G1 refused until G28 clears it
   uint8_t tripCount();   // trips since reset, wraps; G28 compares it across itself
   void homed();          // G28 end: clears the lock if Z is homed and the input reads closed
+  void setHoming(bool on); // G28, after its Z home until its end: a trip handled meanwhile calls kill()
+  void killIfTrippedSince(uint8_t before); // G28: kill() if a trip came since 'before', after its line
 }
 
 #endif // Z_CRASH_SENSE

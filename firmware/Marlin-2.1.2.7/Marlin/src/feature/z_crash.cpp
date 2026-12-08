@@ -10,9 +10,9 @@
  *           run counter, so chatter on any endstop (the shared noise filter, gotcha 9) cannot delay
  *           it. The debounce is asymmetric: open after Z_CRASH_DEBOUNCE consecutive open samples,
  *           closed (armed) only after Z_CRASH_ARM_SAMPLES consecutive closed samples. The state
- *           starts as open at boot. The slow arm keeps two things from becoming trips: the 100 nF
- *           input cap, which reads LOW for 2 to 5 ms after power-up while the pull-up charges it,
- *           and switch bounce when the float releases. The closed -> open edge is a trip: it sets
+ *           starts as open at boot. The slow arm keeps two things from becoming trips: the input
+ *           cap, which reads LOW at power-up until the pull-up has charged it (up to 0.46 ms with
+ *           10 nF and no external pull-up), and switch bounce when the float releases. The closed -> open edge is a trip: it sets
  *           `pending` and calls stepper.quick_stop(), which only sets the stepper's abort flag
  *           (ISR-safe), so the running block stops at the next stepper ISR. While `pending` is set
  *           the stepper ISR takes no new block (holdSteppers()), so nothing queued starts.
@@ -46,6 +46,8 @@
 #include "../module/stepper.h"
 #include "../module/motion.h"
 #include "../gcode/queue.h"
+#include "../lcd/marlinui.h"   // GET_TEXT_F(MSG_KILL_HOMING_FAILED)
+#include "../MarlinCore.h"     // kill()
 
 namespace z_crash {
 
@@ -56,6 +58,7 @@ namespace z_crash {
   static volatile uint8_t trips = 0;     // trips since reset (8 bits: one atomic read on AVR)
   static uint8_t run = 0;                // consecutive samples of the other level (ISR only)
   static bool resync_due = false;        // main context only: see resync()
+  static bool in_homing  = false;        // main context only: G28 past its Z home (setHoming())
 
   static void init() {
     // Configured from the main context: on AVR a pull-up write on a high port is a
@@ -85,6 +88,17 @@ namespace z_crash {
   bool isOpen() { return !closed; }
   bool locked() { return lock; }
   uint8_t tripCount() { return trips; }
+  void setHoming(const bool on) { in_homing = on; }
+
+  // G28's own checks: before a servo move (safe_delay() does not run idle(), so task() may not
+  // have run yet) and at its end. task() first prints the trip line if idle() has not, so the
+  // console shows the cause above the kill.
+  void killIfTrippedSince(const uint8_t before) {
+    if (trips == before) return;
+    in_homing = false;
+    task();
+    kill(GET_TEXT_F(MSG_KILL_HOMING_FAILED));
+  }
 
   void homed() {
     // End of G28. A trip unhomes Z, so Z homed here means it homed since the last trip.
@@ -113,6 +127,11 @@ namespace z_crash {
       set_axis_never_homed(Z_AXIS);   // the head stopped against something: Z is not trusted
       resync_due = true;
       SERIAL_ECHO_MSG("Z CRASH STOP -- motion halted; re-home (G28) required");
+      // A trip inside G28, after its Z home: kill now, with the cause on the console above. G28
+      // would otherwise carry on once the planner clears: the lid wait (up to 30 s), the servo
+      // moves and the later homes (Y, B, X, the towers) would run with the head at crash height.
+      // kill() from idle() has a precedent in the thermal kill through manage_heater().
+      if (in_homing) { in_homing = false; kill(GET_TEXT_F(MSG_KILL_HOMING_FAILED)); }
     }
     resync();
   }

@@ -275,18 +275,19 @@ void GcodeSuite::G28() {
   TERN_(HAS_DWIN_E3V2_BASIC, DWIN_HomingStart());
   TERN_(EXTENSIBLE_UI, ExtUI::onHomingStart());
 
+  // RMR (#447): a trip anywhere in this G28 kills, as a motor-power loss does (gotcha 2), counted
+  // from before the wait below (a G1 queued ahead of this G28 can still crash in it). A refusal
+  // after the Z home (crash input still open) skips every other axis and clears no lock.
+  #if ENABLED(Z_CRASH_SENSE)
+    const uint8_t zcrashTripsBefore = z_crash::tripCount();
+    bool zcrashRefused = false;
+  #endif
+
   planner.synchronize();          // Wait for planner moves to finish!
 
   // RMR (#447): after a Z crash trip, take the position the steppers reached before homing
   // (the axes this G28 does not home keep it).
   TERN_(Z_CRASH_SENSE, z_crash::resync());
-
-  // RMR (#447): a trip anywhere in this G28 kills, as a motor-power loss does (gotcha 2). A
-  // refusal after the Z home (crash input still open) skips every other axis and clears no lock.
-  #if ENABLED(Z_CRASH_SENSE)
-    const uint8_t zcrashTripsBefore = z_crash::tripCount();
-    bool zcrashRefused = false;
-  #endif
 
   SET_SOFT_ENDSTOP_LOOSE(false);  // Reset a leftover 'loose' motion state
 
@@ -470,7 +471,7 @@ void GcodeSuite::G28() {
       #if DISABLED(HOME_Z_FIRST)
         #error "RMR (#447): Z_CRASH_SENSE needs HOME_Z_FIRST (Z frees the float before anything else moves)."
       #endif
-      if (z_crash::tripCount() != zcrashTripsBefore) kill(GET_TEXT_F(MSG_KILL_HOMING_FAILED));
+      z_crash::killIfTrippedSince(zcrashTripsBefore);   // a trip before or during the Z home
       if (z_crash::isOpen()) {
         zcrashRefused = true;
         set_axis_never_homed(Z_AXIS);
@@ -481,6 +482,8 @@ void GcodeSuite::G28() {
         zcrashRefused = true;
         SERIAL_ECHO_MSG("Home refused: Z crash stop (home Z first: G28 or G28 Z)");
       }
+      // From here to the end of this G28, a trip kills as soon as idle() handles it (z_crash::task()).
+      if (!zcrashRefused) z_crash::setHoming(true);
     #endif
 
     #if ENABLED(Z_CRASH_SENSE)
@@ -514,6 +517,7 @@ void GcodeSuite::G28() {
         constexpr bool lidMayOpen = true;
       #endif
       if (lidMayOpen) {
+        TERN_(Z_CRASH_SENSE, z_crash::killIfTrippedSince(zcrashTripsBefore));   // #447: servo moves bypass the stepper hold
         servo[1].move(30);
         safe_delay(300);  // Wait for the lid to open before any other axis moves
       }
@@ -566,6 +570,7 @@ void GcodeSuite::G28() {
     // RMR: Close gripper (servo 0 → 90°) before X homing to prevent collision
     #if HAS_SERVOS
       if (doX) {
+        TERN_(Z_CRASH_SENSE, z_crash::killIfTrippedSince(zcrashTripsBefore));   // #447: servo moves bypass the stepper hold
         servo[0].move(90);
         safe_delay(300);  // SERVO_DELAY — wait for gripper to close
       }
@@ -751,8 +756,10 @@ void GcodeSuite::G28() {
   TERN_(EXTENSIBLE_UI, ExtUI::onHomingDone());
 
   #if ENABLED(Z_CRASH_SENSE)
-    // RMR (#447): a trip after the Z home (the lid check, a servo delay, a tower lowering) kills.
-    if (z_crash::tripCount() != zcrashTripsBefore) kill(GET_TEXT_F(MSG_KILL_HOMING_FAILED));
+    // RMR (#447): z_crash::task() kills on a trip after the Z home as soon as idle() runs; this
+    // check is the backstop for a trip that idle() has not handled yet.
+    z_crash::setHoming(false);
+    z_crash::killIfTrippedSince(zcrashTripsBefore);
   #endif
 
   // RMR (#447): a G28 refused for an open crash input homed nothing but Z, so it clears no lock.

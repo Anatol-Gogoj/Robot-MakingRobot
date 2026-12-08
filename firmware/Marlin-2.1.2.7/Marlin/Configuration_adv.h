@@ -3686,12 +3686,14 @@
  *     consecutive closed samples, so neither the input cap charging at power-up nor bounce as the
  *     float releases becomes a trip. It starts as open at boot. It never uses the shared endstop
  *     noise filter, so chatter on another endstop (pin 40, gotcha 9) cannot delay it.
- *   - Trip-to-stop, computed: the RC rise (2 to 5 ms with 100 nF and the 20 to 50 k pull-up) +
- *     Z_CRASH_DEBOUNCE samples + up to one poll period + one stepper ISR, about 6 to 9 ms, so
- *     0.3 to 0.45 mm at Z's 50 mm/s. The running block is cut with no deceleration, and no queued
- *     block starts until the planner is emptied.
- *   - Wiring: NC switch from RMR_Z_CRASH_PIN (A12, pins_RAMPS_14_RMR.h) to 0V-S, internal pull-up,
- *     100 nF from the pin to 0V-S at the Mega, shielded pair with the drain at the box end only.
+ *   - Trip-to-stop, computed: the RC rise (about 0.04 ms, at most 0.46 ms) + Z_CRASH_DEBOUNCE
+ *     samples + up to one poll period + one stepper ISR, about 3 to 4.5 ms, so 0.15 to 0.23 mm at
+ *     Z's 50 mm/s. The running block is cut with no deceleration, and no queued block starts until
+ *     the planner is emptied.
+ *   - Wiring: NC switch from RMR_Z_CRASH_PIN (A12, pins_RAMPS_14_RMR.h) to 0V-S, INPUT_PULLUP on.
+ *     Input network at the Mega: 4.7 k to +5 V, 10 nF to 0V-S at the pin, 470 ohm in series from
+ *     the field terminal; open-to-HIGH about 0.04 ms (worst case 0.46 ms with the internal pull-up
+ *     alone, if the 4.7 k is missing). Shielded pair with the drain at the box end only.
  *     Closed = Z_CRASH_CLOSED_STATE (LOW) = no crash; open or a broken lead = HIGH = crash.
  *   - Trip, on the debounced closed -> open edge only: motion stops, the planner and the command
  *     queue are emptied, Z is unhomed, and one line:
@@ -3706,7 +3708,8 @@
  *       echo:Home refused: Z crash switch open (lift the head off the obstruction, check the float switch, then G28)
  *     and Z is left unhomed. After a trip, a G28 that does not home Z is refused with
  *       echo:Home refused: Z crash stop (home Z first: G28 or G28 Z)
- *     A trip during the G28 calls kill(), as a motor-power loss does.
+ *     A trip during the G28 calls kill(), as a motor-power loss does: after the Z home, as soon as
+ *     idle() handles it, right after the trip line.
  * Source: src/feature/z_crash.*, the temperature.cpp, MarlinCore.cpp, G0_G1.cpp and G28.cpp hooks.
  */
 #if RMR_HEAD == RMR_HEAD_GRIPPER_B
