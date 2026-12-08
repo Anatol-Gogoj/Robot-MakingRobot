@@ -49,7 +49,7 @@ Statuses = ["to buy", "check first", "held", "already ordered", "on hand", "stoc
 StatusMeaning = {
     "to buy": "buy in this order",
     "check first": "on an earlier request that was most likely never placed: buy only if it never arrived",
-    "held": "do not order yet (cut and machined tower parts wait for #427's holes and fits)",
+    "held": "do not order yet: waits on a part choice, a measurement or #427's holes and fits (see the notes)",
     "already ordered": "on an earlier request; do not buy again",
     "on hand": "in the lab; no purchase",
     "stock first": "take from the lab's bins or kits; buy only what is missing",
@@ -330,8 +330,10 @@ def FrameLines():
             notes = CheckNote + ". " + notes
         elif pn in FrameToBuy:
             status = "to buy"
-            if pn == "DDR-30G-5":
-                notes = "on a draft request that was not sent: buy once. " + notes
+            if pn == "DDR-30G-5":       # control box lead, 2026-12-08: Mouser draft price
+                notes = ("on a draft request that was not sent: buy once. Mouser 26.80 (control box lead, read "
+                         "2026-12-05); the drawing's TRC price was 35.36. " + notes)
+                r["Source"], price, date = "Mouser", 26.80, "2026-12-05"
         else:
             Problem("%s: buy line %s (%s) has no status" % (FrameBomCsv, pn, r["Item"]))
             status = "to buy"
@@ -398,75 +400,42 @@ Unread = None
 
 
 def HandLines():
-    # Operator panel (#438): the tilt bracket is Required (owner 2026-12-08: the panel must be up and running)
+    # Operator panel (#438): the tilt bracket line is the control box lead's (LeadLines); its alternates are here
     s = "operator panel"
-    Add("Required", s, "VESA tilt wall mount, tilt locks by screw or clamp, VESA 75/100", "Peerless-AV", "PT630", 1,
-        "pcs", Unread, "", IssueSrc % "#438", "to buy",
-        "first choice (#438); price not read; check the manual names a tilt-locking screw before buying: an E-stop "
-        "hit must not move the panel. Wall plate to 2020 on 4 x M5 x 10 and roll-in T-nuts from the box stock")
     Add("Required", s, "VESA tilt wall mount (alternate 1)", "Monoprice", "106524", 1, "pcs", Unread, "",
         IssueSrc % "#438", "alternate", "VESA 75/100, 30 lb; tilt lock unconfirmed")
     Add("Required", s, "VESA tilt wall mount (alternate 2)", "ViewZ", "VZ-WM11", 1, "pcs", Unread, "",
         IssueSrc % "#438", "alternate", "+-30 deg, 33 lb; tilt lock unconfirmed")
-    Add("Required", s, "Touch display, Pi 5, 22 mm controls S1 S2 S3 S6 S7", "-", "-", 1, "set", None, "",
-        "tools/draw_wiring.py (Op* layout, measured 2026-11-11)", "on hand",
-        "measured by the owner; the plate, cradle and bracket are cut and printed in house")
-    Add("Required", s, "Operator panel frame: 2020, corner brackets, M5 and M4 screws and nuts", "-", "-", 1, "set",
-        None, "", "tools/draw_wiring.py (OpBomUse)", "stock first", "from the control box frame's stock (OpBomUse)")
 
-    # Head and dispense: Z-crash (#446, #447) is Required; the camera and its light are Tier 1 (owner 2026-12-08)
+    # Head and dispense: the Z-crash switch and spring, the camera and its light are the head lead's (LeadLines)
     s = "head and dispense"
-    Add("Required", s, "Z-crash switch, NC, subminiature, gold contacts, in Gripper-B's ring float", "-", "-", 3,
-        "pcs", Unread, "", IssueSrc % "#446", "to buy",
-        "part not chosen: the head lead and Wonjin set where it fits and its trip point (about 2.6 mm, trip + 1.0 "
-        "mm overtravel); 1 + 2 spares; gold or bifurcated contacts for the 1 mA wetting current (PIN_MAP.md)")
-    Add("Required", s, "Ring float spring, Gripper-B", "-", "-", 2, "pcs", Unread, "", IssueSrc % "#446", "to buy",
-        "sized by Wonjin: F_preload + k x (trip + 1.0 mm) < 260 N (head lead's float spec); 1 + 1 spare")
     Add("Required", s, "Shielded cable, 3 x 22 AWG, foil and drain, Z-crash run (Belden 8771)", "Digi-Key",
         "135-877106010000-DS-ND", 10, "ft", 3.241, "2026-12-07", "docs/wiring/PIN_MAP.md (Z crash input)", "to buy",
-        "length ASSUMED (head to box along Z and Y, not designed); drain at the box end only; same reel and price "
-        "as the beam cable in the storage towers section")
-    Add("Tier 1", s, "Camera module, Arducam B0262", "Arducam", "B0262", 1, "pcs", Unread, "",
-        "tools/build_camera_holder.py (#346)", "to buy", "head camera for closed-loop mask digging; open loop "
-        "works without it (owner 2026-12-08); price not read")
-    Add("Tier 1", s, "CSI-to-USB bridge, Arducam B0278", "Arducam", "B0278", 1, "pcs", Unread, "",
-        "tools/build_camera_holder.py (#346)", "to buy", "price not read")
-    Add("Tier 1", s, "Amber LED, 16 mm metal-core star, about 590 nm (AlInGaP)", "-", "-", 1, "pcs", Unread, "",
-        "tools/build_camera_holder.py (#346)", "to buy", "part not chosen; head lead to name it")
-    Add("Tier 1", s, "Constant-current LED driver, 24 V in, for the amber star", "-", "-", 1, "pcs", Unread, "",
-        "tools/build_camera_holder.py (#346)", "to buy", "part not chosen; head lead to name it")
-    Add("Tier 1", s, "Camera holder heat plate 16-12, 5052 sheet", "-", "-", 1, "pcs", None, "",
-        "tools/build_camera_holder.py (#346)", "on hand", "cut from the 5052 sheet on hand")
+        "PIN_MAP.md: a shielded twisted pair, drain at the box end only, beside the Z stepper cable; length "
+        "ASSUMED (head to box, not designed); same reel and price as the beam cable in the storage towers section")
     Add("Required", s, "150 mL catheter-tip syringes", "-", "-", 1, "set", None, "",
         "docs/head/DISPENSE_150ML.md", "on hand", "owner 2026-12-05: enough on hand")
     Add("Required", s, "ASA and PETG filament, high-flow hotend", "Bambu Lab", "-", 1, "set", None, "",
         "docs/storage/ORDER_2026-12-07.md (From stock)", "already ordered",
-        "on an earlier request; prints for the towers, tip cap, diffuser and camera holder")
-    Add("Required", s, "PET-CF filament", "-", "-", 1, "set", None, "", "docs/storage/ORDER_2026-12-07.md",
+        "on an earlier request; prints for the towers, tip cap, diffuser, camera holder and operator panel")
+    Add("Required", s, "PET-CF filament", "-", "-", 1, "set", None, "", "docs/storage/ORDER_2026-12-07.md (totals)",
         "on hand", "for the catch basin and the PET-CF carriages (#409)")
 
-    # Control box additions with no line in bom_frame.csv
+    # Control box additions with no line in bom_frame.csv. The Z-crash input network goes with the Z-crash
+    # switch, which the owner's issue puts in Required; the control box lead had it as Tier 1 (Gripper-B only).
     s = "control box"
     Add("Required", s, "Z-crash input network at the Mega: 470 ohm, 1/4 W (series)", "Digi-Key", "CF14JT470R",
         10, "pcs", Unread, "", "docs/wiring/PIN_MAP.md (Z crash input, #447)",
-        "to buy", "one used; sold in tens; price not read")
-    Add("Required", s, "Z-crash input network at the Mega: 10 nF ceramic, 50 V, X7R", "Digi-Key",
+        "to buy", "one used; bought in tens; price not read")
+    Add("Required", s, "Z-crash input network at the Mega: 10 nF ceramic, 50 V, X7R or C0G", "Digi-Key",
         "C320C103K5R5TA", 10, "pcs", Unread, "", "docs/wiring/PIN_MAP.md (Z crash input, #447)",
-        "to buy", "one used, at the pin to 0V-S; price not read")
+        "to buy", "one used, at the pin to 0V-S; bought in tens; price not read")
     Add("Required", s, "Z-crash input network at the Mega: 4.7 k pull-up", "-", "-", 1, "pcs", None, "",
         "docs/wiring/PIN_MAP.md (Z crash input, #447)", "stock first",
         "4.7 k resistors are in stock (order list, From stock); else Stackpole CF14JT4K70CT-ND $0.027 at 10")
-    Add("Required", s, "GX16-5 aviation connector set, right-angle plug + panel socket", "-", "GX16-5", 10, "sets",
-        Unread, "", "tools/draw_wiring.py (MotorConnector, #390)", "to buy",
-        "8 motors (X, Y1, Y2, Z, A, B, C, U) + 2 spares; 4 A per contact: every driver through it at 3.2 A or "
-        "less; part not priced in the repo; control box lead to confirm")
-    Add("Required", s, "Pluggable terminal block WAGO 2020-1201, beam cables at P-UL", "-", "2020-1201", 4,
-        "3-pole sets", Unread, "", TowerBomCsv + " (ADR-0031)", "to buy", "price not read; control box list")
-    Add("Required", s, "PTC resettable fuse, 0.2 A hold, beams' 5 V feed", "Digi-Key", "-", 2, "pcs", Unread, "",
-        IssueSrc % "#391", "to buy", "1 + 1 spare; part not chosen; price not read")
     Add("Required", s, "DC solid-state relay SSR-41FDD on 41F-1Z socket, status tower", "Amazon", "B0D95FQVL6", 4,
         "pcs", Unread, "", "tools/draw_wiring.py (SSR, tower R A G)", "to buy",
-        "count ASSUMED: red, amber, green, buzzer (PiTowerGpio); no request found; price not read")
+        "count ASSUMED: red, amber, green, buzzer (PiTowerGpio); on no earlier request; price not read")
     for part in ("FB1 and FB2 fuse modules (12-way)", "3-light tower with buzzer", "USLKG 2.5 ground blocks (8)",
                  "uxcell 1-in 9-out distribution blocks (5)", "Aluminum DIN rails, 18 in, five, cut 2026-12-06"):
         Add("Required", s, part, "-", "-", 1, "set", None, "", "owner's on-hand list (2026-10-18, 2026-12-06)",
@@ -478,20 +447,6 @@ def HandLines():
         "docs/storage/ORDER_2026-12-07.md (lines on earlier forms)", "already ordered", "on an earlier request")
     Add("Required", s, "Dowel pin set and bushing kit (tip cap, lid)", "-", "-", 1, "set", None, "",
         "docs/storage/ORDER_2026-12-07.md (lines on earlier forms)", "already ordered", "on an earlier request")
-    Add("Tier 1", s, "Lid park on a linear Y slide behind the chuck: slide, carriage, drive", "-", "-", 1, "set",
-        None, "", "coordinator decision 6, 2026-12-08 (#302)", "not designed",
-        "matters only for Gripper-B; spin coater lead's option (a); nothing chosen")
-
-    # Sensors and data (ADR-0027): the hub is Tier 1, the process runs without logged sensors
-    s = "sensors and data"
-    Add("Tier 1", s, "UV meter", "-", "-", 1, "pcs", None, "", "docs/sensors/SENSOR_HUB.md", "already ordered",
-        "on an earlier request")
-    Add("Tier 1", s, "Sensor hub: Raspberry Pi Pico-class board (RP2040 or RP2350)", "Digi-Key", "-", 1, "pcs",
-        Unread, "", "docs/sensors/SENSOR_HUB.md", "to buy", "part not chosen; sensors lead to name it")
-    Add("Tier 1", s, "Sensor hub: 16-bit ADC, ADS1115 class, on I2C", "Digi-Key", "-", 1, "pcs", Unread, "",
-        "docs/sensors/SENSOR_HUB.md", "to buy", "part not chosen (an Adafruit board comes through Digi-Key)")
-    Add("Tier 2", s, "Thickness sensor (#235)", "-", "-", 1, "pcs", None, "", "docs/sensors/SENSOR_HUB.md",
-        "not designed", "owner's range $1k to $5k (2026-11-28); not chosen")
 
     # Enclosure: paused by the owner until the machine works, so Tier 2; rough BoM, prices not read
     s = "enclosure"
@@ -511,6 +466,20 @@ def HandLines():
                           ("Bulkhead fitting for the plenum dP tube", 1, "pcs"),
                           ("Capped 50 mm duct stub (P-EXT)", 1, "pcs")):
         Add("Tier 2", s, part, "-", "-", q, unit, Unread, "", src, "to buy", note + "price not read")
+
+
+LeadLinesCsv = "tools/purchase_bom_lead_lines.csv"
+StorageCheck = "pending (storage lead)"
+
+
+def LeadLines():
+    """Lines the subsystem leads sent on 2026-12-08 for parts no source file holds, kept in LeadLinesCsv."""
+    for r in csv.DictReader(io.StringIO(Read(LeadLinesCsv))):
+        q = Qty(r["qty"])[0] if r["qty"] else 1
+        Add(r["tier"], r["subsystem"], r["part"], r["vendor"], r["vendor_pn"], q, r["unit"], Money(r["unit_price"]),
+            r["price_date"], r["source"], r["status"], r["notes"], "checked (%s)" % r["lead"])
+        Lines[-1]["Source"] = r["source"] + "; " + LeadLinesCsv
+
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -754,6 +723,14 @@ def Main():
     GeneratedLines(TipCapCsv, "head and dispense")
     GeneratedLines(DiffuserCsv, "spin coater")
     HandLines()
+    LeadLines()
+    LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
+                 DiffuserCsv: "checked (spin coater lead)", OrderMd: StorageCheck}
+    for ln in Lines:
+        if ln["Source"] in LeadCheck:
+            ln["Lead check"] = LeadCheck[ln["Source"]]
+        elif ln["Subsystem"] == "enclosure":
+            ln["Lead check"] = "not asked (enclosure paused)"
     ordered = Order()
     for ln in ordered:
         if ln["Status"] == "to buy" and not isinstance(ln["Qty"], (int, float)):
