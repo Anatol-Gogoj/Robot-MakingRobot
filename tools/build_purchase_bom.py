@@ -424,7 +424,8 @@ def GeneratedLines(rel, sub):
                     "7397N111", 1, "pcs", None, "", rel, "already ordered",
                     "owner 2026-12-05: the valve is 1/4 NPT; one on an earlier request")
                 Add("Required", sub, "Push-to-connect, 4 mm tube x 1/4 NPT male, spare", "McMaster-Carr",
-                    "7397N111", 1, "pcs", None, "", rel, "to buy", "price not read; the second of two (one spare)")
+                    "7397N111", 1, "pcs", 5.16, "2026-12-08", rel, "to buy",
+                    "the second of two (one spare); 4 mm tube x 1/4 male universal thread (fits NPT), read 2026-12-08")
             else:
                 Add("Required", sub, part, vendor, r["part number"], q, unit, None, "", rel, "not needed",
                     "the valve outlet is 1/4 NPT (owner 2026-12-05)")
@@ -498,21 +499,34 @@ def HandLines():
     # Storage towers: lines the order list misses (tower review #451 pass 1, coordinator 2026-12-08)
     s = "storage towers"
     rv = "tower review #451 (pass 1)"
-    Add("Required", s, "Socket head screw M5 x 90, class 8.8 alloy steel (cartridge axial joint)", "McMaster-Carr",
-        "not read", 1, "pcs", Unread, "", "docs/storage/ASSEMBLY.md (step 3, torque table); " + rv, "to buy",
+    Add("Required", s, "Socket head screw M5 x 90, class 12.9 alloy steel, partly threaded (cartridge axial joint)",
+        "McMaster-Carr", "91290A278", 1, "pack of 10", 11.11, "2026-12-08",
+        "docs/storage/ASSEMBLY.md (step 3, torque table); " + rv, "to buy",
         "clamps spigot 15-60, saddle 15-38 and base bar 15-41 at 4.0 N.m; the M5 kits run 8 to 35 mm; its tip "
-        "stands 2.45 from the drive pulley's hub flange, so do not use a longer screw; price not read")
-    Add("Required", s, "Heat-set inserts M3 for PETG", "McMaster-Carr", "not read", 26, "pcs", Unread, "",
+        "stands 2.45 from the drive pulley's hub flange, so do not use a longer screw. Black oxide 12.9 (stronger "
+        "than the 8.8 the torque assumes); blue zinc 91502A158 is 10 for $8.96")
+    Add("Required", s, "Heat-set inserts M3 x 0.5 for PETG, brass, tapered, 3.8 mm long (26 used)", "McMaster-Carr",
+        "94180A331", 1, "pack of 100", 20.44, "2026-12-08",
         TowerBomCsv + " (lines 85 and 86); " + rv, "to buy",
         "count: 2 for the printed tab B 15-22 (its 2 x M3 clamp screws), 8 for the motor faces on the printed worm "
         "housings (4 x M3 per NEMA 17; skip if the housings are tapped or self-threaded), 16 for #441's housing "
-        "halves and hold-down (the held #441 line); buy one pack; size the insert to the holes #427 draws")
-    Add("Required", s, "Flat and button head screws, class 8.8: 6 x M3, 10 x M4 and 2 x M5 ISO 10642, 8 x M3 ISO 7380",
-        "McMaster-Carr", "not read", 26, "pcs", Unread, "", TowerBomCsv + " (lines 94 to 99); " + rv, "to buy",
-        "the screw kits are socket head only. M3 flat head: 4 pad arm to root block (#440), 2 cartridge idler angle "
-        "to the sole; M4 flat head: 2 idler head tongue, 8 bearing carriers to the soles from below (#442); M5 flat "
-        "head: 2 cartridge posts to the sole from below (#442); M3 button head: 4 beam standoffs x 2. Lengths not "
-        "designed: take them from #427's drawings; price not read")
+        "halves and hold-down (the held #441 line); size the holes to this insert in #427 (the 6.4 mm long 94180A333 is "
+        "100 for $27.84)")
+    # Flat and button heads: the screw kits are socket head only. Lengths from ASSEMBLY.md where it gives them,
+    # else ASSUMED by builder #452 (confirm with #427's drawings). McMaster lists 120 ksi (about class 8.8).
+    for part, pn, pack, price, use in (
+            ("Flat head screw M3 x 18, ISO 10642, black oxide", "91294A135", "pack of 100", 14.47,
+             "4 used: pad arm to root block (#440), ASSEMBLY.md: 2 x M3 x 18 at 1.0 N.m"),
+            ("Flat head screw M3 x 10, ISO 10642, black oxide", "91294A130", "pack of 100", 6.36,
+             "2 used: cartridge idler angle to the sole; length ASSUMED"),
+            ("Flat head screw M4 x 12, ISO 10642, black oxide", "91294A192", "pack of 100", 6.38,
+             "10 used: 8 bearing carriers to the soles from below (#442), 2 idler head tongue; length ASSUMED"),
+            ("Flat head screw M5 x 12, ISO 10642, black oxide", "91294A210", "pack of 100", 10.35,
+             "2 used: cartridge posts to the sole from below (#442); length ASSUMED"),
+            ("Button head screw M3 x 8, ISO 7380, alloy steel", "91239A113", "pack of 100", 9.82,
+             "8 used: beam standoffs to the library head plate; length ASSUMED; blue zinc 91352A111 is 50 for $7.81")):
+        Add("Required", s, part, "McMaster-Carr", pn, 1, pack, price, "2026-12-08",
+            TowerBomCsv + " (lines 95 to 99); docs/storage/ASSEMBLY.md; " + rv, "to buy", use)
     # Tower mounts to the gantry, #442 (merged as #455): from the generated BoM, no bench screws
     bom = TowerBomCsv + " (line %s, #442)"
     Add("Required", s, "Aluminum extrusion 2020, 6 mm slot: 2 bars cut 459.8", "-", "HFS5-2020 or the owner's stock",
@@ -520,22 +534,30 @@ def HandLines():
         "from the box's 2020 10-pack (2 sticks spare after the box and the operator panel), else Misumi HFS5-2020; "
         "cut to the gap between the lower members' inner faces - 2: the gap at each bar is OWED (M2), read it before "
         "cutting")
-    Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, for the bar end angles 15-67 (4 cut 20)", "McMaster-Carr",
-        "not read", 1, "length", Unread, "", bom % "87", "to buy",
-        "stock size ASSUMED in the BoM, part number not read; cut 20 and drilled in house (one hole, one slot, per "
-        "the 15-67 STEP); a 1 ft length covers the four")
-    Add("Required", s, "Round spacer, aluminum, 3/8 in OD, for M5, cut to 13.65", "McMaster-Carr", "not read", 6, "pcs",
-        Unread, "", bom % "30", "to buy", "one per strap sole screw; deburr both ends (the U cable passes 1.74 "
-        "from two of them); part not chosen in the BoM")
-    Add("Required", s, "Shim pack, steel or brass, 0.05 to 0.5 mm", "McMaster-Carr", "not read", 2, "packs", Unread, "",
-        bom % "92", "to buy", "under the soles' corners (at most 1.6) and as washers under each strap's bar end; "
-        "part not chosen")
-    Add("Required", s, "Cable tie mount for a 2020 slot (6 mm), T-slot", "-", "-", 8, "pcs", Unread, "", bom % "91",
-        "to buy", "on bar L (side slot) and bar M (top slot) where cables cross or follow them; part not chosen")
-    Add("Required", s, "Cable tie mount, adhesive-backed, M3 screw hole, 12 x 12 x 6, for 4.8 mm ties", "-", "-", 13,
-        "pcs", Unread, "", bom % "108", "to buy", "3 screwed into a sole, the rest stuck to the bench (clean it with "
-        "alcohol first); size ASSUMED until a part is chosen, then the checks rerun; replaces #414's printed "
-        "screw-down bases where there is no bench screw")
+    Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, A36 hot rolled, 1 ft, for the bar end angles 15-67 (4 cut 20)",
+        "McMaster-Carr", "9017K424", 1, "1 ft length", 3.71, "2026-12-08", bom % "87", "to buy",
+        "cut 20 and drilled in house (one hole, one slot, per the 15-67 STEP); no shorter length is sold")
+    Add("Required", s, "Round spacer, aluminum, 3/8 in OD x 9/16 in, for #10 (cut to 13.65, bore drilled to 5.2)",
+        "McMaster-Carr", "92510A285", 6, "pcs", 1.58, "2026-12-08", bom % "30", "to buy",
+        "one per strap sole screw. Its bore is 0.192 in (4.88), so drill it to 5.2 for the M5 and face it to 13.65 "
+        "(ASSEMBLY.md: 20 less the sole's final thickness); deburr both ends (the U cable passes 1.74 from two of "
+        "them). Kept at the modelled 3/8 in OD; the M5-bore 94669A085 is 10 mm OD (1.50 to the cable), $2.64 each")
+    Add("Required", s, "Shim stock assortment, carbon steel, 9 sheets 8 x 12 in, 0.002 to 0.020 in (0.05 to 0.51 mm)",
+        "McMaster-Carr", "9301K5", 1, "assortment", 33.03, "2026-12-08", bom % "92", "to buy",
+        "under the soles' corners (at most 1.6) and as washers under each strap's bar end; cut to size in house. "
+        "The BoM asks for 2 packs of precut shims; one assortment of nine 8 x 12 in sheets covers both soles "
+        "(builder #452)")
+    Add("Required", s, "Cable tie mount on the 2020 bars: a 7566K25 mount on an M4 roll-in T-nut", "-", "-", 8, "pcs",
+        None, "", bom % "91", "stock first",
+        "from the 7566K25 50-pack (next line) and the box's M4 roll-in T-nuts (100-pack, 44 used). McMaster has "
+        "no T-slot tie mount; Misumi AFLM30-1 (HellermannTyton, 100 for $68.33, read 2026-12-08) clips into a "
+        "6.2 to 6.5 groove, unconfirmed for the 6 mm 2020 slot")
+    Add("Required", s, "Cable tie mount, adhesive back with a #8 screw hole, nylon, 3/4 in square, ties to 0.21 in",
+        "McMaster-Carr", "7566K25", 1, "pack of 50", 11.03, "2026-12-08", bom % "108", "to buy",
+        "13 on the soles and the bench (3 screwed into a sole, M4 fits the #8 hole; the rest stuck on, bench cleaned "
+        "with alcohol), 8 on the 2020 bars. No 1/2 in mount with a screw hole for 4.8 mm ties was found: this one "
+        "is 19 mm against the checks' ASSUMED 12 x 12, and the order list says a 15 x 12 base failed a check, so "
+        "rerun the interface checks with 19 mm before fitting. Black: 7582K11, 100 for $14.93")
     Add("Required", s, "M5 T-nuts (13), M5 washers (12), M5 socket head screws (#442's share of 33)", "-", "-", 1,
         "set", None, "", TowerBomCsv + " (lines 98, 100, 101, #442)", "stock first",
         "the box's roll-in M5 T-nut 100-pack and M5 assortment (bom_frame.csv)")
