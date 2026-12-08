@@ -13,6 +13,9 @@ freecadcmd tools/build_stowage_interface.py
 Every table below repeats the module. If a number here and the module differ, the module is right and this file
 is stale.
 
+How the towers go together (the order the geometry allows, the spine base joints, torques and threadlocker) is in
+[`ASSEMBLY.md`](ASSEMBLY.md) (#436).
+
 The layout is S3 with the K1 belt and worm drive ([ADR-0024](../../docs/adr/0024-storage-s3-layout-with-k1-belt-drive.md)).
 Library columns A and B are coupled on a new U axis. The cartridge tower's columns C (fresh) and D (spent) are
 coupled on the I axis. The prep towers T1 and T2 stand on the control box lid.
