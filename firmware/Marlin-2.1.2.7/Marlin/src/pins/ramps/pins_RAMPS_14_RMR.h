@@ -196,6 +196,10 @@
 // The host requires it to agree with CB1 (pin 15). Pin 47 is AUX4_04, plain GPIO (PL2).
 #define RMR_BEAM_C2_PIN 47
 
+// Z crash switch in Gripper-B's ring float (#446, #447): NC to 0V-S with INPUT_PULLUP, open = trip.
+// Read by Z_CRASH_SENSE (Configuration_adv.h) in the ~1 kHz temperature ISR. Plain GPIO (PK4).
+#define RMR_Z_CRASH_PIN 66   // A12 (AUX2_09): Z crash switch, NC to 0V-S, open = trip (#446, #447)
+
 // ==========================================================
 //  Servo pins
 // ==========================================================

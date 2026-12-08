@@ -1980,6 +1980,7 @@ function okLedgerRx(line) {
   if (line === 'start') okLedgerLost('firmware restarted', false, 'firmware restarted during the run: the board reset (the #131 firmware turns the UV lamp and valve relays off at boot)');
   else if (/^Error:Printer halted\. kill\(\) called!/.test(line)) okLedgerLost('firmware halted (kill)', true);
   else if (/^echo:MOTOR POWER LOST/.test(line)) okLedgerLost('motor power lost, the firmware cleared its command queue');
+  else if (/^echo:Z CRASH STOP/.test(line)) okLedgerLost('Z crash stop, the firmware cleared its command queue');   // z_crash.cpp (#447)
   else if (/^Resend:/.test(line)) okLedgerLost('the firmware flushed its receive buffer (M999)', false, 'the firmware flushed its receive buffer during the run (Resend:): a command sent in that window may not have run');
 }
 function okLedgerReset(why) {
@@ -2880,8 +2881,12 @@ function homeReportRx(rep) {
 }
 // Commands (from this UI, or echoed by the bridge from another client / a physical button)
 // that invalidate the homed position.
+// Set when the firmware refused a G28 for the Z crash input (#447): the HOMED_ALL marker sent behind
+// a manual bare G28 still prints and must not unlock. Cleared by the next G28 written.
+let zCrashSkipMarker = false;
 function homedTrackTx(cmd) {
   const u = String(cmd || '').trim().toUpperCase();
+  if (/^G28(?!\d)/.test(u)) zCrashSkipMarker = false;
   if (/^M112\b/.test(u)) { seqSetHomed(false, 'emergency stop'); seqSetCHome('unknown', 'M112 sent'); towerSetAll('unknown', 'M112 sent'); }   // the kill line may never arrive
   else if (/^M999\b/.test(u)) { if (homeReport !== 'yes') seqSetHomed(false, 'firmware reset'); }   // the firmware keeps its homing through M999 (#290)
   else if (/^M(18|84)\b/.test(u)) seqSetHomed(false, 'steppers disabled — the axes may have moved');
@@ -2900,14 +2905,42 @@ function homedTrackRx(line) {
   }
   if (beamTrackRx(line)) return;     // the storage beam report (M757, #394)
   if (towerStackRx(line)) return;    // a stack count the firmware accepted (M758, #393)
-  if (line.indexOf(HOME_MARKER) >= 0) { seqSetHomed(true, 'full G28 confirmed by the firmware'); return; }
+  if (line.indexOf(HOME_MARKER) >= 0) {
+    if (zCrashSkipMarker) { zCrashSkipMarker = false; logInfo('Homing gate: marker ignored, its G28 was refused (Z crash input, #447)'); return; }
+    seqSetHomed(true, 'full G28 confirmed by the firmware'); return;
+  }
   if (line === 'start') { seqSetHomed(false, 'firmware (re)started'); seqSetCHome('no', 'firmware (re)started'); towerSetAll('no', 'firmware (re)started'); relaysOffByFirmware(); lidLastDeg = null; spinHomeForget(); return; }   // lid angle unknown again (#191); the RAM datum is gone (#351)
   if (/MOTOR POWER LOST/.test(line)) {
     seqSetHomed(false, 'motor power lost'); seqFault('MOTOR POWER LOST — the firmware halted motion; re-home (G28)');
     if (/^echo:MOTOR POWER LOST/.test(line)) { relaysOffByFirmware(); seqSetCHome('no', 'motor power lost'); towerSetAll('no', 'motor power lost'); }   // the firmware unhomed every axis
     return;
   }
-  if (/Move refused: re-home/.test(line)) { seqSetHomed(false, 'the firmware refused a move'); seqFault('the firmware refused a move — re-home (G28) after the motor-power loss'); return; }
+  // Z crash input (#447, z_crash.cpp, compiled with Gripper-B): the float switch opened on a move. The
+  // firmware aborted every block, cleared its queue (okLedgerRx) and unhomed Z only; the relays, C
+  // and the towers are untouched. Its move lock answers "Move refused: re-home (G28) after Z crash stop".
+  if (/^echo:Z CRASH STOP/.test(line)) {
+    seqSetHomed(false, 'Z crash stop');
+    seqFault('Z CRASH STOP — the head was pushed up on a move; the firmware halted motion and unhomed Z. Lift Z, clear the obstruction, re-home (G28)');
+    showToast('Z CRASH STOP: motion halted. Lift Z, clear the obstruction, re-home (G28)', 'error');
+    return;
+  }
+  // G28 refused the rest after Z (the crash switch still open), or refused a G28 that does not home Z
+  // after a trip: Z unhomed, the lid not moved. A manual bare G28's HOMED_ALL marker still follows.
+  if (/^echo:Home refused: Z crash/.test(line)) {
+    const why = line.replace(/^echo:Home refused: /, '').trim();
+    seqSetHomed(false, 'G28 refused: ' + why);
+    lidLastDeg = lidBeforeG28;   // this G28 did not open the lid (#191)
+    zCrashSkipMarker = true;     // the M118 behind it still runs
+    seqFault('the firmware refused G28: ' + why);
+    showToast('G28 refused: ' + why, 'error');
+    return;
+  }
+  if (/Move refused: Z crash input open/.test(line)) { zCrashOpenRx(line); return; }
+  if (/Move refused: re-home/.test(line)) {   // after a motor-power loss or a Z crash stop: the line names which
+    seqSetHomed(false, 'the firmware refused a move');
+    seqFault('the firmware refused a move — ' + line.replace(/^echo:/, '').replace(/^Move refused: /, '').trim());
+    return;
+  }
   if (/Move refused: keep-out/.test(line)) { keepoutRefusedRx(line); return; }
   if (/Move refused: C not homed/.test(line)) { cNotHomedRx(); return; }
   { const t = /Move refused: ([AU]) not referenced/.exec(line); if (t) { towerNotRefRx(t[1]); return; } }   // #393
@@ -2942,6 +2975,19 @@ function refusedIsOwn() {
 function refusedOtherRx(what) {
   logInfo("Another client's move was refused by the firmware: " + what + " (this page's run carries on)");
   showToast("Another client's move refused: " + what, 'warn');
+}
+// The firmware refused a G0/G1 because the Z crash input reads open with no trip latched (#447): a
+// lead broken before boot, an unwired input, or a float still pressed. Only a Z-only move up passes.
+// Handled like the keep-out refusal: the line still gets its 'ok', so fail the run and halt the
+// program here if the refused command was this page's (refusedIsOwn). Nothing was unhomed.
+function zCrashOpenRx(line) {
+  const what = line.replace(/^echo:/, '').trim();
+  if (!refusedIsOwn()) { refusedOtherRx(what.replace(/^Move refused: /, '')); return; }
+  const msg = 'the firmware refused a move: ' + what.replace(/^Move refused: /, '');
+  logErr('Z crash input: ' + msg);
+  showToast('Move refused: Z crash input open (lift Z, check the float switch)', 'error');
+  seqFault(msg);
+  if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
 }
 // The firmware refused a G0/G1 with a C word because C was never homed (G0_G1.cpp, #284).
 // The line still gets its 'ok', so a sequencer step or a program line would carry on as if
@@ -3388,6 +3434,7 @@ const LID_HOME_DEG = 30;
 // echo otherwise. null = unknown, after a connect, a disconnect or a firmware restart, until the next M280 P1
 // or G28. Unknown does not block (ADR 0017), though the lid may still be closed: servo_init() does not move it at boot.
 let lidLastDeg = null;
+let lidBeforeG28 = null;   // the angle before the last G28 sent, restored if the firmware refuses it (#447)
 // The lid angles the sequencer uses: the UV block's fields, which the presets also set.
 function lidAngles() {
   return { closed: Math.round(numv('uvLidClose', 115)), open: Math.round(numv('uvLidOpen', 30)),
@@ -3427,7 +3474,7 @@ function lidTrackTx(cmd) {
     if (/^M280(?!\d)/.test(u)) {   // Marlin also takes M280P1S115, with no spaces
       const p = u.slice(4).match(/P(\d+)/), s = u.slice(4).match(/S(-?\d+)/);
       if (p && +p[1] === 1 && s && +s[1] >= 0) lidLastDeg = +s[1];   // a negative S detaches the servo (M280.cpp)
-    } else if (/^G28(?!\d)/.test(u) && !/O/.test(u.slice(3))) lidLastDeg = LID_HOME_DEG;
+    } else if (/^G28(?!\d)/.test(u) && !/O/.test(u.slice(3))) { lidBeforeG28 = lidLastDeg; lidLastDeg = LID_HOME_DEG; }
   });
 }
 // --- Keep-out mirror (ADR-0023, #285) ---
@@ -3510,7 +3557,7 @@ function kpTrackRx(line) {
   if (line === 'start') {   // Marlin boots in G90, with no shift, no home offset and the soft endstops on
     kpForget(); kpRel = false; kpShift.clear(); kpHomeOffset = false; kpNoClamp = false; return;
   }
-  if (/MOTOR POWER LOST|Move refused|^Error:/.test(line)) { kpForget(); return; }
+  if (/MOTOR POWER LOST|Z CRASH STOP|Move refused|Home refused|^Error:/.test(line)) { kpForget(); return; }
   const m = line.match(/^X:(-?[\d.]+)\s+Y:(-?[\d.]+)\s+Z:(-?[\d.]+)\s+A:-?[\d.]+\s+B:(-?[\d.]+)/);
   if (!m) return;
   // A move or home written after the M114 is still owed its 'ok', and the report predates it.
@@ -4818,6 +4865,7 @@ const rmrLog = (function () {
     }
     if (line === 'start') { journal('firmware (re)started', 'warn'); if (cap) closeCapture('firmware restarted'); save(); render(); return; }
     if (/MOTOR POWER LOST/.test(line)) { journal('MOTOR POWER LOST', 'err'); return; }   // the sequencer faults itself; seq.fault follows
+    if (/^echo:Z CRASH STOP/.test(line)) { journal('Z CRASH STOP: the head was pushed up on a move, Z unhomed (#447)', 'err'); return; }
   }
   function onSpinState(s) {
     if (cap) { cap.states.push(s); return; }

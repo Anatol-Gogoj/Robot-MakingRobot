@@ -97,6 +97,10 @@ Stepper stepper; // Singleton
 #include "../MarlinCore.h"
 #include "../HAL/shared/Delay.h"
 
+#if ENABLED(Z_CRASH_SENSE)
+  #include "../feature/z_crash.h"   // RMR (#447): no new block while a Z crash trip is pending
+#endif
+
 #if ENABLED(BD_SENSOR)
   #include "../feature/bedlevel/bdl/bdl.h"
 #endif
@@ -2348,6 +2352,10 @@ uint32_t Stepper::block_phase_isr() {
   // If there is no current block at this point, attempt to pop one from the buffer
   // and prepare its movement
   if (!current_block) {
+
+    // RMR (#447): after a Z crash trip, start no queued block until z_crash::task() has emptied
+    // the planner from the main context (a block costs one ISR's worth of motion otherwise).
+    if (TERN0(Z_CRASH_SENSE, z_crash::holdSteppers())) return interval;
 
     // Anything in the buffer?
     if ((current_block = planner.get_current_block())) {
