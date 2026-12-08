@@ -162,7 +162,8 @@ Service (the inspection after a crash, or a wheel swap):
   sideways (cartridge: toward -y, under the tubes). The worm unit then lifts 12 out as one piece, with the motor. The
   wheel's teeth, the pin and the left wall and rib are then in view.
 - A wheel swap: the rib's lower half-bore sits over the wheel's rim, so the wheel comes out inside the lower half.
-  Draw the shaft out through its bearings and take its two spacers out (library: from +y, with cage B off too, as
+  The 2 studs are already out (with the upper half): the lower half cannot rise over a stud's 94.4. Draw the shaft
+  out through its bearings and take its two spacers out (library: from +y, with cage B off too, as
   above; cartridge: from +x, only with the control box lifted out). Take the lower half's 4 low head screws out from
   above with a 2 mm hex key (their heads overlap the wheel's rim in plan, so they stay loose in their pockets and come
   out with the lower half), then lift the lower half straight up off its carriers (their slots are open at the bottom)

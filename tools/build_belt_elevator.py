@@ -6217,7 +6217,8 @@ def BomRows(g, fixed, moving):
         if "stud" in kind:      # ADDED (#441): threaded rod, cut to the studs' length
             fastRows.append(["Fasteners", kind[0].upper() + kind[1:] + ", cut to %.1f" % StudLen[0]] + Cols(fast[kind]) +
                             ["pcs", "%.1f" % StudLen[0], "steel 8.8 or A2 stainless", "bought, cut to length", "-",
-                             "-", "ASSUMED", "#441", "cut from one 100 mm or longer M3 rod (part number not chosen); "
+                             "-", "ASSUMED", "#441", "cut from M3 rod, %.0f mm in all (a 500 mm length; part number not chosen); " % (
+                                 sum(fast[kind]) * StudLen[0]) +
                              "threadlocked into the sole; used in: " + "; ".join(uses[kind])])
             continue
         fastRows.append(["Fasteners", kind[0].upper() + kind[1:] + ("" if "nut" in kind or "head" in kind or "washer" in kind
