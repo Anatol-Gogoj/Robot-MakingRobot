@@ -5,7 +5,7 @@ Geometry
   30T drive pitch diameter 19.10; belt on the tooth tips r 9.295..10.675 (teeth not modelled); 20T idlers, tips r 6.112
   belt loops in the model: 2 (AB, CD), one per tower: ok
   library (one shared loop AB): plane y 191.0, 30T drive on a shaft along y at x 114.0, z 40.0; 20T idler axle z 320.0;
-    loop about 610.0 mm on the pitch lines (both ends in carriage A's and B's clamp tabs); idler flanges z 312.0..329.0 (r 9.0,
+    loop about 610.0 mm on the pitch lines (both ends in carriage A's and B's clamp tabs); idler flanges z 312.0..328.0 (r 8.0,
     ASSUMED), idler cheeks z 310.0..332.1; spine x 52.9..91.0, y 181.47..200.53; head plate z 332.09..336.85
   library runs tilt 0.65 deg between the pulleys; clamp faces on the mean line, 7.704 from the loop axis; a run bends at most 6.3 deg at its clamp (B at pad 344.0), a side load on the tab of 3.3 N at the 30 N preload and 15.3 N under S2: the clamp's entry edges are rounded (r 2, ASSUMED, not drawn)
   cartridge (one shared loop): plane x 243.0, 30T drive on D's run at y 144.15 and a 20T idler on C's run at y 166.42, both on axles along x at z 40.0; two 20T top idlers
@@ -27,8 +27,8 @@ Clamp window (centre of the clamped part = pad top - clamp drop, set per column)
 D's landing (lane cart-d): eject face 355.0, landing top 339.50, so a spent cartridge drops 15.5 mm
   grown head envelope bottom at a library pick 340.83: D's top (landing top = tube rim) 1.33 under it ok
   grown head envelope bottom at a C pick 346.50: D's top (landing top = tube rim) 7.00 under it ok
-  fixed parts to D's whole tube (no notch): nearest StorageTie 1.06, BeamArmCB1Rx 1.10, BeamHolderCB1Rx 2.90, IdlerNutCD1 3.76 ok
-  drop path (r 54.5, z 339.50..350.24, unguided above the rim): ok; nearest 3.16 (IdlerPulleyCD1 at t 0.00)
+  fixed parts to D's whole tube (no notch): nearest StorageTie 1.06, BeamArmCB1Rx 1.10, IdlerNutCD1 2.76, IdlerAxleCD1 2.76 ok
+  drop path (r 54.5, z 339.50..350.24, unguided above the rim): ok; nearest 3.20 (BeamHolderCB1Rx at t 0.00)
 
 Fixed parts against each other (snapshot; overlap volume > 0.01 mm^3)
   ok, no overlaps (the worm and wheel share their tooth depth by design)
@@ -45,12 +45,12 @@ Fixed parts against the stack zones (where masks and cartridges can be)
     RailB                      StackZoneB               2.94 mm
     LibHeadPlate               CageRingA                3.05 mm
   cartridge fixed parts to every stack zone, cage and tube, at least 1.0: ok
-    IdlerPulleyCD2             StackZoneC               2.88 mm
-    IdlerPulleyCD1             StackZoneD               2.88 mm
-    IdlerNutCD1                TubeD                    3.76 mm
-    IdlerAxleCD1               TubeD                    3.76 mm
-    IdlerAxleCD2               TubeC                    3.76 mm
-    IdlerNutCD2                TubeC                    3.76 mm
+    IdlerNutCD1                TubeD                    2.76 mm
+    IdlerAxleCD1               TubeD                    2.76 mm
+    IdlerAxleCD2               TubeC                    2.76 mm
+    IdlerNutCD2                TubeC                    2.76 mm
+    IdlerPulleyCD2             StackZoneC               3.34 mm
+    IdlerPulleyCD1             StackZoneD               3.35 mm
 
 Travel sweep: moving parts against everything else, 13 states per tower, other tower at both ends
   ok, every gap >= 1.0 mm
@@ -94,7 +94,7 @@ Library stack zones inside the strip, x 1.0..257.5, y 0..458.8 (ADDED: build_mas
   StackZoneB x 1.09..134.00, y 211.19..343.53  ok
 
 Storage interface (#279, tools/stowage_interface.py v20261207-F): keep-ins and the head's swept volume
-  508 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
+  520 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
   64 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   every part inside its owner's keep-in at every state: ok
   no part enters a cable route, a connector park, the prep towers or the camera keep-in: ok
@@ -260,36 +260,36 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
   StorageTie (D)           | S2 | prop force -41.6 N (Euler 4347 N)        | -                     | 0.6 MPa (<= 247)     | ok
   LibHeadPlate bridge (D)  | S2 | prop force -41.6 N, lever 25.7           | -                     | 5.8 MPa (<= 138)     | ok
       section 16.0 x 4.76 at y 179.40: in-plane bending plus shear, added
-  idler axles M5           | S2 | 151 N belt over a 90 deg wrap, lever 4.75 | -                     | 159.0 MPa (<= 427)   | ok
+  idler axles M5           | S2 | 151 N belt over a 90 deg wrap, lever 5.50 | -                     | 184.1 MPa (<= 427)   | ok
       minor diameter 4.019 (ISO 724 d3)
-  bottom idler axle M5     | S2 | 198 N (wraps 98 and 82 deg), lever 5.25  | -                     | 162.7 MPa (<= 427)   | ok
+  bottom idler axle M5     | S2 | 198 N (wraps 98 and 82 deg), lever 5.50  | -                     | 170.5 MPa (<= 427)   | ok
       minor diameter 4.019 (ISO 724 d3)
-  bottom idler block bore  | S2 | the axle's moment over the 5.25 thick block | -                     | 52.7 MPa (<= 184)    | ok
+  bottom idler block bore  | S2 | the axle's moment over the 4.75 thick block | -                     | 66.1 MPa (<= 184)    | ok
       bearing on the M5 shank (6 M / d L^2 + F / d L)
   top idlers' bearings (2  | S2 | 213 N on the idler, 107 N per bearing    | -                     | static fs 1.57 (>= 1.5) | ok
-      top idlers' bearings (2 x MR105ZZ each): NSK MR105ZZMC3 C0r 168 N; assumes the belt runs centred, so the two share the load (a belt riding one flange loads one bearing more; the belt tension and tracking check at assembly protects the margin)
+      top idlers' bearings (2 x MR105ZZ each): ASSUMED NSK MR105ZZMC3 class, C0r 168 N (the 3693N11 lists none; read the marking on arrival); assumes the belt runs centred, so the two share the load (a belt riding one flange loads one bearing more; the belt tension and tracking check at assembly protects the margin)
   bottom idler's bearings  | S2 | 198 N on the idler, 99 N per bearing     | -                     | static fs 1.70 (>= 1.5) | ok
-      bottom idler's bearings (2 x MR105ZZ): NSK MR105ZZMC3 C0r 168 N; assumes the belt runs centred, so the two share the load (a belt riding one flange loads one bearing more; the belt tension and tracking check at assembly protects the margin)
+      bottom idler's bearings (2 x MR105ZZ): ASSUMED NSK MR105ZZMC3 class, C0r 168 N (the 3693N11 lists none; read the marking on arrival); assumes the belt runs centred, so the two share the load (a belt riding one flange loads one bearing more; the belt tension and tracking check at assembly protects the margin)
   drive shaft overhang     | S2 | 302 N (both runs) at 11.0 from the 608   | -                     | 66.0 MPa (<= 160)    | ok
   belt clamp (toothed slot and wedge): the S2 run tension is 151 N; the grip is the belt's own teeth in shear, NOT CHECKED (the belt's tooth rating was not read)
   pad C far edge           | S3 | 20 N vertical, pad at its top            | 0.0433 mm (<= 0.50)   | 1.5 MPa (<= 184)     | ok
   pad C side edge +        | S3 | 20 N vertical, pad at its top            | 0.0973 mm (<= 0.50)   | 0.8 MPa (<= 184)     | ok
       pad strip 0.0564, web twist 0.0113
-  pad C far edge           | S3 | 20 N across the web, pad at its top      | 0.4506 mm (<= 0.50)   | 4.8 MPa (<= 184)     | ok
-      web bending 0.0414, web twist 0.0041, block roll 0.1940, spine twist 0.0771, spine bending 0.1340
+  pad C far edge           | S3 | 20 N across the web, pad at its top      | 0.4679 mm (<= 0.50)   | 4.8 MPa (<= 184)     | ok
+      web bending 0.0414, web twist 0.0041, block roll 0.1940, spine twist 0.0944 (0.0173 of it over 4.2 of the head's slot, open J 491), spine bending 0.1340
   pad C far edge           | S3 | 20 N along the web, pad at its top       | 0.1156 mm (<= 0.50)   | -                    | ok
       spine bending 0.1140, block pitch 0.0016
   pad D far edge           | S3 | 20 N vertical, pad at its top            | 0.0445 mm (<= 0.50)   | 1.5 MPa (<= 184)     | ok
   pad D side edge +        | S3 | 20 N vertical, pad at its top            | 0.0857 mm (<= 0.50)   | 0.8 MPa (<= 184)     | ok
       pad strip 0.0564, web twist 0.0143
-  pad D far edge           | S3 | 20 N across the web, pad at its top      | 0.4468 mm (<= 0.50)   | 4.8 MPa (<= 184)     | ok
-      web bending 0.0500, web twist 0.0032, block roll 0.1940, spine twist 0.0771, spine bending 0.1225
+  pad D far edge           | S3 | 20 N across the web, pad at its top      | 0.4640 mm (<= 0.50)   | 4.8 MPa (<= 184)     | ok
+      web bending 0.0500, web twist 0.0032, block roll 0.1940, spine twist 0.0944 (0.0173 of it over 4.2 of the head's slot, open J 491), spine bending 0.1225
   pad D far edge           | S3 | 20 N along the web, pad at its top       | 0.1054 mm (<= 0.50)   | -                    | ok
       spine bending 0.1044, block pitch 0.0010
   idler head corner        | S3 | 20 N in y (the spine alone)              | 0.1687 mm (<= 0.50)   | 6.2 MPa (<= 247)     | ok
   idler head corner        | S3 | 20 N in x (StorageTie)                   | 0.0712 mm (<= 0.50)   | 0.4 MPa (<= 247)     | ok
       tie force 20.5 N; free, without the tie: 1.1513
-  idler head overhang      | S3 | 20 N down at its -y corner, 9.2 out      | 0.0001 mm (<= 0.50)   | 0.9 MPa (<= 184)     | ok
+  idler head overhang      | S3 | 20 N down at its -y corner, 9.2 out      | 0.0001 mm (<= 0.50)   | 1.1 MPa (<= 184)     | ok
   StorageTie mid-span      | S3 | 20 N in y (across its 1.88)              | 0.0912 mm (<= 0.50)   | 22.1 MPa (<= 247)    | ok
       simply supported, 96.4 span
   StorageTie mid-span      | S3 | 20 N in z                                | 0.0002 mm (<= 0.50)   | 1.1 MPa (<= 247)     | ok
@@ -316,8 +316,9 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
   cartridge saddle to base plate: 4 x M5, 12 apart in y             365 N per bolt    25.7 MPa (<= 427, tension) ok  (the spine's S2 base moment (8.77 N.m))
   cartridge spine tube on the saddle's spigot: 2 x M5 cross bolts    219 N per bolt    15.4 MPa (<= 246, shear) ok  (the base moment as a couple over a 20 mm spigot, in shear)
   cartridge base plate to posts and posts to table: 2 x M5 each      92 N per bolt     6.5 MPa (<= 427, tension) ok  (the base moment over the post spacing)
-  cartridge idler head to spine top: 2 x M4 into an end plug        153 N per bolt    17.4 MPa (<= 246, shear) ok  (the idlers' S2 load in shear (D's cable enters through the -x face))
-  cartridge bottom idler block: 2 x M4 into the table, the base bar on its top (2 x M4)     65 N per bolt     7.4 MPa (<= 427, tension) ok  (the idler's S2 uplift 129 N, shared; the base bar over it takes it as a support)
+  cartridge idler head tongue in the spine's slot: 2 x M4 flat head across the bore     90 N per bolt    10.2 MPa (<= 427, tension) ok  (the idlers' S2 load 306 N bears on the spine's y walls; its moment 1.68 N.m about the head's -x bottom edge, on screws 17.0 and 5.5 under it, in tension)
+  cartridge bottom idler block to its angle: 2 x M4 over sleeves in the angle's slot, tapped in the block    465 N per bolt    52.9 MPa (<= 246, shear) ok  (the strand's S2 pull 149 N and its 3.51 N.m about the screws' centre, in shear (the sleeves bear on the slot); the jack takes the 129 N up; pitch and yaw 169 N in tension, shared)
+  cartridge bottom idler angle to the table: 2 x M3 flat head       412 N per bolt    81.9 MPa (<= 427, tension) ok  (the strand's 149 N at z 40, 5.97 N.m about the foot's -y edge, on the far screw 14.5 from it, in tension)
   StorageTie ends: a steel angle and 2 x M4 each end                 21 N per bolt     2.4 MPa (<= 246, shear) ok  (the S2 prop force 41.6 N, in shear)
   library spine tube on the foot's spigot: 2 x M5 cross bolts, 15 apart    556 N per bolt    39.2 MPa (<= 246, shear) ok  (the spine's S2 base moment as a couple, in shear)
   carriage A block screws (8 x M3): under PadArmA at x 72 z -13; PadArmA at x 72 z -33 -> the arm is fitted after the block screws (it is a separate part screwed to the plate) and its end face is counterbored over their heads (not drawn)
@@ -332,6 +333,10 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
   StorageTie to the tubes at x 196 under S2: the spines' tops move at most 0.281 in y (library 0.281, cartridge 0.170) against 1.0  ok
   StorageTie to the tubes at x 196: 1.06 mm static; under S3 it moves at most 0.228 (spine top 0.137, its own bending 0.091)  ok
   cartridge housing +x wall at the block trim (x face 235.00): thinnest 6.50 mm (CartHousingLower at y 125.7, z 57.0), printed-wall rule 4.0  ok
+  lower cartridge housing behind the bottom axle's nut relief (r 5.5, 1.5 deep): wall 5.50 mm (printed-wall rule 4.0), nut 1.00 off the relief floor (>= 1.0)  ok
+  cartridge idlers clamped by their inner races: nut, shim 0.5, idler 10.0, shim 0.5, plate; left over: top 0.00, bottom 0.00 (0)  ok
+  cartridge belt tensioner (#439): bottom idler block +-2.0 in z, loop length +-1.71 (0.857 per mm) against a 2 mm tooth step, so at least 0.71 of take-up for creep (5.2..20.8 N at EA 5..20 kN over 686); an M4 set screw, 1/8 turn 0.087 of idler (0.5..2.2 N); no overlap over the travel, nearest 1.00 (IdlerAxleCDBot/CartHousingLower at -2.0); jack screw 0.00 over the base bar's top at the highest (flush), 2.35 of thread in the bar at the lowest; a 2 mm hex key from z 110, its 12.6 short arm swung -15..+45 deg from +x (one 60 deg regrip): 1.18 clear with C at its highest end of travel (control box lifted out)  ok
+  tension gauge span: C's run from carriage C's plate top (z 126.90, C at its lowest pad) to its top idler (z 336.5): 209.6 mm free (the frequency method needs about 150)
   StowPointPost under S3 (20 N at its top, z 214): 12 mm square steel post 0.169 mm plus the foot tipping on its 2 x M4 0.038 = 0.206 against 0.5; post 14.9 MPa (<= 247), bolt 225 N, 25.7 MPa (<= 427); welds (2 x 3 mm fillet on the y faces) 42.5 MPa (<= 144); screw heads 2.50 from the post, 1.00 inside the plate's edge  ok
 
 Cable ties (ADDED v4, interface revision C): every tie point on a modelled support
@@ -403,7 +408,7 @@ Storage beams (#387): Adafruit 2167 IR break-beam sensor pair, 3 mm LEDs, $2.95 
   3 per beam at P-UL (5 V, 0 V, output); each emitter takes its 5 V and 0 V from a 2-core jumper off a beam cable at the column (BeamPlaces EmitterFeed); the D beam (pin 59) is not placed (no field rail room, PR #377)
 
 Part files
-  every part STEP holds exactly one valid solid, also as written and read back (a vendor reads more as an assembly): 48 parts ok
+  every part STEP holds exactly one valid solid, also as written and read back (a vendor reads more as an assembly): 49 parts ok
 
 Not modelled
   belt teeth and the clamp pockets and caps; the screws themselves (Joints lists each joint's fasteners and

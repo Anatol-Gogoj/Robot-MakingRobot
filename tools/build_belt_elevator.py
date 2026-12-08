@@ -105,11 +105,31 @@
 # StorageTie 2.0 -> 1.88 (.074, centred in the C-D gap) with a 5.5 clearance hole for its PE screw (was tapped M5). The
 # four 608 bearing carriers stay 7.0 and are machined: they locate the drive shafts' 608s, and a laser-cut seat
 # (+-0.127 with kerf taper) is not where that tolerance belongs; at 7.95 the cartridge's hub-side carrier also comes
-# 0.05 off the wheel hub (grown inward) or into the library worm motor (grown outward). NOT CHANGED: the cartridge
-# idler block (15-42) and head (15-43) keep 5.25 and 5.75 with process TBD. They cannot be made as drawn: their M4
-# joints go through the plates' edges (0.97 and 1.22 walls around a 3.3 tap drill), the head overlaps the spine's bore
-# by 2.7 in x where its 2 x M4 go into an end plug, and the idlers ordered (McMaster 3693N11, 10 wide) do not fit
-# between the axle nut and the plate (9.25 at the head). Blocked on #430; do not order them.
+# 0.05 off the wheel hub (grown inward) or into the library worm motor (grown outward). #410 left the cartridge idler
+# block (15-42) and head (15-43) to #430, below.
+#
+# Cartridge idler mounts (#430, owner 2026-12-07: keep the McMaster 3693N11 idler). v4 drew the Ooznest idler (8.5
+# wide) and fastened the block and head with M4 tapped into their thin edges (0.97 and 1.22 walls round a 3.3 tap
+# drill), the head into a spine end plug it overlapped by 2.7 in x. CHANGED:
+#   idlers: McMaster 3693N11 (page and drawing read 2026-12-07): 10.00 wide, 7.00 between the flanges, flange OD
+#   15.00, tooth tips 12.22, centered on the belt at x 238.0..248.0; each idler is clamped between a 0.5 shim at its
+#   plate and a 0.5 shim under its nut, so the nuts move 1.0 toward -x.
+#   head (15-43 v04) and bottom block (15-42 v02): 6061 .187 (4.75), laser, x 248.5..253.25, 0.5 off the idlers' +x
+#   flange, filled by a shim). No joint is tapped into a plate's edge.
+#   head: a tongue drops into a 12.0 slot milled down the spine's +x wall (15-37 v04); 2 x M4 flat head go through the
+#   tongue's countersunk holes and two aluminum spacers across the bore into holes tapped in the spine's -x wall.
+#   The head's bottom edge bears on the spine's y walls (the slot runs 1.0 under the tongue), so the idlers' load
+#   reaches the spine in bearing; the screws take its moment. The end plug is gone.
+#   bottom block and belt tension (#439's cartridge side, storage lead 2026-12-07): the block carries the axle and
+#   slides in z, so C's run stays vertical, in an open slot in the leg of a steel angle 1 x 1 x 1/8 in cut 19 long
+#   (15-59) whose foot is bolted to the table: 2 x M4 over steel sleeves in the slot, tapped into the block, guide it
+#   and take the strand's pull and its moment in bearing; they are never loosened. An M4 cup-point set screw tapped
+#   in the base bar (15-41 v04) bears on the block's top edge and holds the belt's upward pull; turning it is the whole
+#   adjustment: +-2.0 of travel about z 40 sets the loop length +-1.7 (no toothed steps). The carriage's toothed slot
+#   and wedge stay the fixed belt end.
+#   the lower cartridge worm housing (15-34 v04) gets a relief round the bottom axle's end, over its travel, where the
+#   moved nut would have reached into its +x face; its wall there stays 5.5 (printed-wall rule 4.0).
+#   The carriage webs keep v4's stop (PC WebStopX), so 15-44 and 15-45 do not change; the sweep checks them.
 
 import csv
 import math
@@ -183,22 +203,27 @@ PartFiles = {
     "BearingCarrier": "15-31_Bearing_carrier_lib_v02_6061_7mm_2pcs_machined",
     "FlangeHubSide": "15-32_Drive_flange_hub_side_v04_2pcs_N0.4_PETG",
     "FlangePlainSide": "15-33_Drive_flange_plain_side_v04_2pcs_N0.4_PETG",
-    "WormHousingLowerCart": "15-34_Worm_housing_lower_cart_v03_1pcs_N0.4_PETG",
+    # CHANGED (#430): v04, the relief round the bottom idler axle's nut (PC NutRelief)
+    "WormHousingLowerCart": "15-34_Worm_housing_lower_cart_v04_1pcs_N0.4_PETG",
     "WormHousingUpperCart": "15-35_Worm_housing_upper_cart_v03_1pcs_N0.4_PETG",
     "BearingCarrierCart": "15-36_Bearing_carrier_cart_v02_6061_7mm_2pcs_machined",
-    "CartSpine": "15-37_Cart_spine_v03_steel_tube_0.75in_0.120in_wall_1pcs_stock",
+    # CHANGED (#430): v04, the head's slot down the +x wall and 2 x M4 tapped in the -x wall
+    "CartSpine": "15-37_Cart_spine_v04_steel_tube_0.75in_0.120in_wall_1pcs_stock",
     "CartSaddle": "15-38_Cart_saddle_v02_steel_1pcs_TBD",
     "BasePost1": "15-39_Cart_base_post_1_v02_1018_bar_0.5x0.75in_1pcs_stock",
     "BasePost2": "15-40_Cart_base_post_2_v02_1018_bar_0.5x0.75in_1pcs_stock",
-    "BaseBar": "15-41_Cart_base_bar_v03_1018_6.35mm_1pcs_laser",
-    "IdlerBlockCD": "15-42_Cart_idler_block_v01_6061_1pcs_TBD",
-    "IdlerHeadCD": "15-43_Cart_idler_head_v03_6061_1pcs_TBD",
+    "BaseBar": "15-41_Cart_base_bar_v04_1018_6.35mm_1pcs_laser",     # CHANGED (#430): v04, the jack screw's hole
+    # CHANGED (#430): 6061 .187, laser, around the 3693N11 idler, with face-drilled joints
+    "IdlerBlockCD": "15-42_Cart_idler_block_v02_6061_4.75mm_1pcs_laser",
+    "IdlerHeadCD": "15-43_Cart_idler_head_v04_6061_4.75mm_1pcs_laser",
     "CarriageArmC": "15-44_Cart_carriage_C_v03_6061_1pcs_machined",
     "CarriageArmD": "15-45_Cart_carriage_D_v03_6061_1pcs_machined",
     "PadCart": "15-46_Cart_pad_v03_6061_4.76mm_2pcs_laser",
     "StorageTie": "15-47_Storage_tie_v03_mild_steel_1.88mm_1pcs_laser",
     "StowPointPost": "15-48_Stow_point_post_v02_1018_bar_12mm_welded_1pcs_TBD",
     "RiserTiePost": "15-49_Riser_tie_post_v01_1018_bar_12mm_welded_1pcs_TBD",
+    # ADDED (#430): the bottom idler block's angle, cut and drilled by hand from steel angle stock
+    "IdlerBlockAngleCD": "15-59_Cart_idler_block_angle_v01_steel_angle_1x1x0.125in_1pcs_stock",
     # ADDED (#387): the storage beams' printed holders and mounts (SI.BeamPlaces, SI.BeamMounts)
     "BeamHolder": "15-50_Beam_holder_v01_8pcs_N0.4_PETG",
     "BeamMountLibraryARx": "15-51_Beam_arm_A_rx_v01_1pcs_N0.4_PETG",
@@ -258,7 +283,7 @@ P = dict(
     # CHANGED (lane lib-alt): library idler 308 -> 299.5, so its flange top (321) stays 1.5 under the head plate (322.5)
     # and the head plate stays under the cage rings (332.5). CHANGED (lane cart-fixed): library only; the cartridge
     # tower's two 20T idlers are PC["IdlerZ"]
-    # CHANGED (v4): the library's top turn is a 20T toothed idler (PC's Ooznest part) on an M5 axle at z 320, so the
+    # CHANGED (v4): the library's top turn is a 20T toothed idler (LA IdPul) on an M5 axle at z 320, so the
     # clamp tab's window runs to 309 (v3: a 60T at 299.5)
     IdlerZ={"lib": 320.0},
     CheekT=8.0,             # printed cheek around a 608 (7 wide)
@@ -579,9 +604,38 @@ PC = dict(
     WheelX=218.0, WormRot=90.0, Hv=(-17.5, 23.0), Hu1=57.3,
     # ADDED (v4): the 30T drive sits on D's run, so the wheel axis (= the drive shaft) is at y 144.15 (v3: on the loop
     # centre, 153.69), with D's run vertical from it to D's top idler; C's run turns under a 20T idler at z 40 on an M5
-    # axle in a 6061 block that stands on the table beside the drive's hub and carries the base bar's +x corner. The two
-    # bottom pulleys take a 98 and an 82 deg wrap (the strand between them falls 8 deg)
-    DriveY=144.15, BotIdlerY=166.42, BotBlockX=(248.25, 253.5), BotBlockY=(158.0, 176.0),
+    # axle in a 6061 block beside the drive's hub, under the base bar's +x corner (CHANGED, #430: the block hangs on its
+    # angle and is the loop's tensioner, below). The two bottom pulleys take a 98 and an 82 deg wrap (the strand between
+    # them falls 8 deg)
+    # CHANGED (#430): the block is 6061 .187 (4.75), laser, x 248.5..253.25 (0.5 off the 3693N11's +x flange, filled by
+    # a shim; v4 248.25..253.5 on the table with 2 x M4 tapped into its bottom edge), the axle tapped M5 in it. It is
+    # also the cartridge loop's tensioner (#439, storage lead 2026-12-07): it slides in z by +-TensionTravel about the
+    # drawn place (BotBlockZ, the axle at ShaftZ), so C's run stays vertical. A steel angle 1 x 1 x 1/8 in (stock size
+    # ASSUMED, not read), cut AngleY long, its foot cut to AngleFootX0 (1.5 off the worm housing at x 235.5) and bolted
+    # to the table with 2 x M3 flat head (ISO 10642) countersunk in the foot, so no head sits on the angle's root radius
+    # (an M4's 9.0 countersink would break out of the 11.5 foot)
+    # (AngleFootScrewX, AngleFootScrewY), stands against the block's -x
+    # face under the idler. Its leg has one slot, open at the top (two saw cuts, AngleSlotR wide), that holds two M4
+    # socket head screws over steel sleeves (SleeveR, AngleT + SleeveFloat long, ASSUMED) tapped into the block at
+    # BlockScrewYZ: the sleeves set the leg's sliding fit, so the screws are tightened once and never loosened, and the
+    # sleeves bear on the slot's sides for the strand's pull and its moment. The jack: an M4 x 8 cup-point set screw
+    # (JackXY, ASSUMED) tapped in the base bar bears on the block's 4.75 top edge over the axle; the belt pulls the
+    # idler up, so the set screw holds the tension (a nylon-patch screw, so it turns again without breaking a thread
+    # locker); turning it is the whole adjustment, from above
+    # with a 2 mm hex key, carriage C raised and the control box lifted out (the key path is checked). The block's top
+    # sits JackL - BaseBarT + TensionTravel under the bar, so the set screw stays flush with the bar's top at the top of
+    # travel and keeps 6.35 - 2 TensionTravel of thread in the bar at the bottom. Lowering the
+    # idler by e lengthens the loop by about e (1 - (R0 - rI) / (BotIdlerY - DriveY)) (C's run grows e, the strand
+    # tilts, the drive's wrap shrinks and the idler's grows)
+    DriveY=144.15, BotIdlerY=166.42, BotBlockX=(248.5, 253.25), BotBlockY=(158.0, 176.0), BotBlockZ=(3.0, 49.85),
+    TensionTravel=2.0, JackXY=(250.875, 167.0), JackR=2.0, JackL=8.0, JackKeyR=1.2, JackKeyZ=110.0,
+    AngleLeg=25.4, AngleT=3.175, AngleY=(157.5, 176.5), AngleFootX0=237.0, AngleSlotR=2.6,
+    BlockScrewYZ=(167.0, (12.0, 21.0)), SleeveR=(2.1, 2.5), SleeveFloat=0.125,
+    AngleFootScrewX=241.0, AngleFootScrewY=(162.0, 172.0), ScrewM3Clear=1.7, ScrewM3CskR=3.4,
+    # ADDED (#430): the bottom axle's nut (AxleNutX) would reach into the lower worm housing's +x face (x 235.5): a
+    # relief there, NutRelief[1] deep, from the 608 carrier's pocket (y DriveY + CarrierW / 2, so no thin fin is left
+    # between them) to NutRelief[0] past the axle, over its +-TensionTravel; the 7.0 wall stays 5.5
+    NutRelief=(5.5, 1.5),
     CarrierW=30.0,          # ADDED (v3): 6061 608 carrier plates, 30 wide along the worm axis, 7 thick (the 608)
     HousingTop=95.0,        # = P["Hz"][1]; the webs stay above it where they pass over the housing
     # ADDED (v3, storage lead): the housing's +x face (x 235.5) is trimmed 0.5 mm over the block zone (z from 56, over
@@ -589,21 +643,43 @@ PC = dict(
     # to it at the ends of travel instead of 1.0; the wall there stays 6.5 thick
     HousingTrim=0.5, HousingTrimZ0=56.0, HousingTrimHalfY=30.0, MinPrintWall=4.0,   # storage lead: printed walls >= 4
     # top turn: two 20T GT2 toothed idlers (two bearings each) on M5 axles cantilevered from the idler head.
-    # Ooznest "20 Teeth 6mm GT 2MR Timing Belt Toothed Idler (5mm Bore)" (read 2026-11-28): 20 teeth, bore 5, tooth
-    # width 7, two bearings. Flange diameter 18 and flange thickness 0.75 are ASSUMED (not listed).
-    IdlerZ=336.5,           # axle height: flange top 345.5, 2.5 under C's grown legs at a C pick (348)
+    # CHANGED (#430, owner 2026-12-07): McMaster 3693N11, "High-Strength GT Timing Belt Idler Pulley" (product page and
+    # its 2-D drawing read 2026-12-07): 2MGT, 20 teeth, 6 mm belt, 5 mm bore, width 10.00, 7.00 between the flanges (so
+    # each flange 1.5), flange OD 15.00, tooth tip diameter 12.22 (IdToothR), two flanges, double-sealed steel ball
+    # bearings whose size and rating are not listed. v4 drew the Ooznest idler (8.5 wide, flange 18 x 0.75 ASSUMED)
+    IdlerZ=336.5,           # axle height: flange top 344.0 (v4 345.5), 4.0 under C's grown legs at a C pick (348)
     IdToothR=6.112,         # 20T: pitch diameter 12.73, tip diameter 12.73 - 0.508 (GT2 pitch line offset, ASSUMED)
     # ADDED (v4, storage lead: no load-carrying bearing stays unrated under S2): each of the cartridge tower's three 20T
     # idlers runs on two MR105ZZ (5 x 10 x 4) inside it; NSK MR105ZZMC3, C0r 168 N, Cr 475 N (NSK engineering page,
     # read 2026-11-28; distributors list the same 168 N). An idler is ordered built on two MR105ZZ (or 5 x 10 x 4
-    # bearings with C0r >= 168 N); the belt runs centred on it, so each bearing takes half its load
+    # bearings with C0r >= 168 N); the belt runs centred on it, so each bearing takes half its load. CHANGED (#430):
+    # the 3693N11's bearings are not listed, so two MR105ZZ (C0r 168 N) stay the ASSUMED stand-in until the bearing
+    # marking is read on arrival
     IdBrgC0=168.0, IdBrgN=2, IdBrgSF=1.5,
-    IdToothW=7.0, IdFlangeR=9.0, IdFlangeT=0.75, IdBoreR=2.5,
-    IdX=(238.75, 247.25),   # idler stack, centred on the belt
-    AxleNutX=(236.0, 238.5), AxleNutR=4.0,  # thin M5 nut on the free end of each axle
+    IdToothW=7.0, IdFlangeR=7.5, IdFlangeT=1.5, IdBoreR=2.5,
+    IdX=(238.0, 248.0),     # CHANGED (#430): the 3693N11's 10.00, centered on the belt (v4 238.75..247.25)
+    # CHANGED (#430): each idler is clamped by its inner races between two 0.5 shims (ShimT, 5 x 7, ASSUMED: the OD
+    # under the bearing's inner race, read on arrival), one at its plate and one under its thin nut (thread locker)
+    AxleNutX=(235.0, 237.5), AxleNutR=4.0, ShimT=0.5, ShimR=(2.6, 3.5),
+    # ADDED (#430): the carriage webs' tall part keeps v4's stop, 1.0 short of the Ooznest idler's -x face, so the
+    # carriages (15-44, 15-45) do not change; the travel sweep checks the webs against the wider 3693N11
+    WebStopX=238.75,
     # idler head: 6061 block on the spine's top end beside the idlers. CHANGED (v3): inside SlideX, no tie lug (the
     # StorageTie lands on the spine's -x face), top 341 (axle 336.5 + bore 2.5 + 2); its PE lead is on the spine (PeZ)
-    HeadX=(247.75, 253.5), HeadY=(135.0, 172.5), HeadZ1=341.0,
+    # CHANGED (#430): 6061 .187 (4.75), laser, x 248.5..253.25 (0.5 off the 3693N11's +x flange). v4 stood on an end
+    # plug in the spine's bore with 2 x M4 tapped up into its bottom edge, and overlapped the bore by only 2.7 in x.
+    # Now a tongue (HeadTongueHalfY either side of the spine's center, down to HeadTongueZ0) drops into a slot
+    # (SpineSlotHalfY) milled down the spine's +x wall and through the tube's inner corner radii to x HeadX[0]; 2 x M4
+    # flat head (ISO 10642) at HeadScrewZ go through the tongue's countersunk holes, two aluminum spacers across the
+    # bore (SpacerR, 11.0 long, ASSUMED) and holes tapped in the spine's -x wall, the screw tips 0.8 inside its -x face,
+    # where the StorageTie's end lands (M4 x 20 cut to 18). The head's bottom edge bears on the spine's y walls; the slot
+    # runs 1.0 deeper than the tongue (SpineSlotZ0), so a hand-cut slot never makes the tongue's bottom the seat
+    HeadX=(248.5, 253.25), HeadY=(135.0, 172.5), HeadZ1=341.0,
+    HeadTongueHalfY=5.9, HeadTongueZ0=303.5, SpineSlotHalfY=6.0, SpineSlotZ0=302.5, HeadScrewZ=(309.5, 321.0),
+    # M4: clearance 4.8 (not under the 4.75 sheet: SendCutSend's 6061 hole rule), 90 deg countersink to 9.0 (ISO 10642
+    # dk 8.96), tap drill 3.3; spacer 4.3 x 7.0 (ASSUMED, not chosen). M5 tap drill 4.2: the axle holes in the head and
+    # the block are drawn at it, under the sheet's thickness, so they are drilled and tapped after the laser
+    ScrewM4Clear=2.4, ScrewM4CskR=4.5, ScrewM4Tap=1.65, ScrewM5Tap=2.1, SpacerR=(2.15, 3.5),
     # spine. CHANGED (v3): a 3/4 in square low-carbon steel tube, 0.120 in wall (stock size ASSUMED, not read),
     # 19.05 x 19.05, ID 12.95: hollow, so D's beam cable runs inside it. x 234.45..253.5 (its -x face carries
     # the StorageTie), y 144.16..163.21. It stands on a solid steel saddle from the base bar's top to z 96, 1 mm over
@@ -759,7 +835,7 @@ def Layout():
     g["CartK"] = g["CPMin"] + g["DPMax"]              # C full and D empty
     g["LibFace"] = P["S0"] - g["LibP"] + g["Combo"]   # L-E LibFace: pick and place
     g["FlangeTopDrive"] = P["ShaftZ"] + P["FlangeOD"] / 2
-    # CHANGED (v4): the library's top idler is a 20T (flange r PC IdFlangeR); its loop runs from the 30T's pitch circle
+    # CHANGED (v4): the library's top idler is a 20T (flange r LA IdPul FlangeR); its loop runs from the 30T's pitch circle
     # to the 20T's, each run tilted by the radii's difference over the centre distance
     g["FlangeBotIdler"] = {t: z - LA["IdPul"]["FlangeR"] for t, z in P["IdlerZ"].items()}
     g["IdPD"] = 20 * 2.0 / math.pi
@@ -1265,6 +1341,13 @@ def LibMoving(g, t):
 
 # ---------------------------------------------------------------------------------------------------- cartridge tower
 # CHANGED, new (lane cart-fixed): the shared cartridge tower. See the header and PC.
+def CskX(x0, x1, y, z):
+    """ADDED (#430): an M4 flat head hole along x through a plate x0..x1, countersunk 90 deg on its +x face."""
+    r, rk = PC["ScrewM4Clear"], PC["ScrewM4CskR"]
+    return CylX(r, x0 - 1.0, x1 + 1.0, y, z).fuse(
+        Part.makeCone(r, rk, rk - r, V(x1 - (rk - r), y, z), V(1, 0, 0))).fuse(CylX(rk, x1, x1 + 1.0, y, z))
+
+
 def RingX(ri, ro, x0, x1, y, z):
     s = CylX(ro, x0, x1, y, z)
     return s.cut(CylX(ri, x0 - 1, x1 + 1, y, z)) if ri > 0 else s
@@ -1324,7 +1407,7 @@ def CartGeom(g):
         # bottom) starts 1.5 mm past the housing's +x face; between them the web is a neck from the plate top to the
         # inner part's bottom. Inner part: from the pad down to Din, which keeps it 1.5 over the housing at the
         # lowest pad
-        w["sT"] = (PC["IdX"][0] - 1.0 - h * sn - cx) / c
+        w["sT"] = (PC["WebStopX"] - 1.0 - h * sn - cx) / c     # CHANGED (#430): v4's stop (PC WebStopX)
         w["sH"] = (q["HousingX1"] + 1.5 + h * sn - cx) / c
         w["sEnd"] = (abs(q["BlockTop"][k] - cy) - h * math.cos(th)) / sn
         w["Din"] = p0 - (PC["HousingTop"] + 1.5)
@@ -1438,6 +1521,14 @@ def CartFixed(g):
     for it in ws:
         if it.Name in ("CartHousingUpper", "CartHousingLower"):
             it.Shape = it.Shape.cut(trim).removeSplitter()
+    # ADDED (#430): the relief round the bottom idler axle's nut (PC NutRelief)
+    rr, rd = PC["NutRelief"]
+    tt = PC["TensionTravel"]
+    relief = Box(hx1 - rd, hx1 + 1.0, PC["DriveY"] + PC["CarrierW"] / 2, PC["BotIdlerY"] + rr, zs - tt - rr,
+                 zs + tt + rr)
+    for it in ws:
+        if it.Name == "CartHousingLower":
+            it.Shape = it.Shape.cut(relief).removeSplitter()
     items += ws
     pinW = pin.copy()
     pinW.rotate(V(0, 0, 0), V(0, 0, 1), ang)
@@ -1484,31 +1575,72 @@ def CartFixed(g):
             RingX(PC["IdBoreR"], PC["IdFlangeR"], ix0, ix0 + ft, yi, zi)).fuse(
             RingX(PC["IdBoreR"], PC["IdFlangeR"], ix1 - ft, ix1, yi, zi)).removeSplitter()
         items.append(Item("IdlerPulleyCD%d" % (n + 1), "LoopCD", idl, "bought", TolGrey))
-        items.append(Item("IdlerAxleCD%d" % (n + 1), "LoopCD", CylX(PC["IdBoreR"], PC["AxleNutX"][0], PC["HeadX"][1],
-                                                                   yi, zi), "bought", TolGrey))
+        # CHANGED (#430): the axle drawn at the M5 tap drill inside the head (its thread), and the two shims
+        items.append(Item("IdlerAxleCD%d" % (n + 1), "LoopCD", CylX(PC["IdBoreR"], PC["AxleNutX"][0], PC["HeadX"][0],
+                                                                   yi, zi).fuse(
+            CylX(PC["ScrewM5Tap"], PC["HeadX"][0], PC["HeadX"][1], yi, zi)).removeSplitter(), "bought", TolGrey))
+        for sx_, nm_ in ((ix1, "P"), (ix0 - PC["ShimT"], "N")):
+            items.append(Item("IdlerShimCD%d%s" % (n + 1, nm_), "LoopCD", RingX(PC["ShimR"][0], PC["ShimR"][1], sx_,
+                                                                                sx_ + PC["ShimT"], yi, zi), "bought",
+                              TolGrey))
         items.append(Item("IdlerNutCD%d" % (n + 1), "LoopCD", RingX(PC["IdBoreR"], PC["AxleNutR"], PC["AxleNutX"][0],
                                                                    PC["AxleNutX"][1], yi, zi), "bought", Dark))
-    # ADDED (v4): the bottom idler (the same 20T) on an M5 axle cantilevered from a 6061 block that stands on the table
-    # beside the drive's hub (x 248.25..253.5) and carries the base bar's +x corner; a thin nut on the free end
+    # ADDED (v4): the bottom idler (the same 20T) on an M5 axle cantilevered from a 6061 block beside the drive's hub; a
+    # thin nut on the free end. CHANGED (#430): the block is the loop's tensioner (PC BotBlockX, TensionTravel)
     bix0, bix1 = PC["IdX"]
     idl = RingX(PC["IdBoreR"], PC["IdToothR"], bix0 + ft, bix1 - ft, yB, zs).fuse(
         RingX(PC["IdBoreR"], PC["IdFlangeR"], bix0, bix0 + ft, yB, zs)).fuse(
         RingX(PC["IdBoreR"], PC["IdFlangeR"], bix1 - ft, bix1, yB, zs)).removeSplitter()
     items.append(Item("IdlerPulleyCDBot", "LoopCD", idl, "bought", TolGrey))
-    items.append(Item("IdlerAxleCDBot", "LoopCD", CylX(PC["IdBoreR"], PC["AxleNutX"][0], PC["BotBlockX"][1], yB, zs),
-                      "bought", TolGrey))
+    items.append(Item("IdlerAxleCDBot", "LoopCD", CylX(PC["IdBoreR"], PC["AxleNutX"][0], PC["BotBlockX"][0], yB, zs).fuse(
+        CylX(PC["ScrewM5Tap"], PC["BotBlockX"][0], PC["BotBlockX"][1], yB, zs)).removeSplitter(), "bought", TolGrey))
+    for sx_, nm_ in ((bix1, "P"), (bix0 - PC["ShimT"], "N")):
+        items.append(Item("IdlerShimCDBot%s" % nm_, "LoopCD", RingX(PC["ShimR"][0], PC["ShimR"][1], sx_,
+                                                                    sx_ + PC["ShimT"], yB, zs), "bought", TolGrey))
     items.append(Item("IdlerNutCDBot", "LoopCD", RingX(PC["IdBoreR"], PC["AxleNutR"], PC["AxleNutX"][0],
                                                        PC["AxleNutX"][1], yB, zs), "bought", Dark))
     bb0, bb1 = PC["BotBlockX"]
-    blk = Box(bb0, bb1, PC["BotBlockY"][0], PC["BotBlockY"][1], 0.0, PC["BasePostZ1"]).cut(
-        CylX(PC["IdBoreR"], bb0 - 1, bb1 + 1, yB, zs))
+    bz0, bz1 = PC["BotBlockZ"]
+    blk = Box(bb0, bb1, PC["BotBlockY"][0], PC["BotBlockY"][1], bz0, bz1).cut(
+        CylX(PC["ScrewM5Tap"], bb0 - 1, bb1 + 1, yB, zs))
+    # CHANGED (#430): 2 x M4 tapped through the block's face for its guide screws (no edge holes)
+    sy_, szs_ = PC["BlockScrewYZ"]
+    for zh in szs_:
+        blk = blk.cut(CylX(PC["ScrewM4Tap"], bb0 - 1, bb1 + 1, sy_, zh))
     items.append(Item("IdlerBlockCDBot", "TowerCD", blk, "cut", TolBlue, None, "IdlerBlockCD"))
+    # ADDED (#430): the block's steel angle on the table, its leg against the block's -x face under the idler, with one
+    # slot open at the leg's top for both guide screws over the tension travel, and the screws' sleeves in it
+    ay0, ay1 = PC["AngleY"]
+    tt, sr, at_ = PC["TensionTravel"], PC["AngleSlotR"], PC["AngleT"]
+    ang_ = Box(bb0 - at_, bb0, ay0, ay1, 0.0, PC["AngleLeg"]).fuse(
+        Box(PC["AngleFootX0"], bb0, ay0, ay1, 0.0, at_)).removeSplitter()
+    ang_ = ang_.cut(CylX(sr, bb0 - at_ - 1, bb0 + 1, sy_, min(szs_) - tt)).cut(
+        Box(bb0 - at_ - 1, bb0 + 1, sy_ - sr, sy_ + sr, min(szs_) - tt, PC["AngleLeg"] + 1))
+    rc_, rk_ = PC["ScrewM3Clear"], PC["ScrewM3CskR"]
+    for yh in PC["AngleFootScrewY"]:
+        ang_ = ang_.cut(Cyl(rc_, -1.0, at_ + 1, PC["AngleFootScrewX"], yh)).cut(
+            Part.makeCone(rc_, rk_, rk_ - rc_, V(PC["AngleFootScrewX"], yh, at_ - (rk_ - rc_)), V(0, 0, 1)))
+    items.append(Item("IdlerBlockAngleCD", "TowerCD", ang_.removeSplitter(), "steel", Dark, None, "IdlerBlockAngleCD"))
+    for n, zh in enumerate(szs_):
+        items.append(Item("SleeveBlockCD%d" % (n + 1), "TowerCD", RingX(PC["SleeveR"][0], PC["SleeveR"][1],
+                                                                        bb0 - at_ - PC["SleeveFloat"], bb0, sy_, zh),
+                          "bought", TolGrey))
+    # ADDED (#430): the jack screw, an M4 set screw in the base bar on the block's top edge (drawn at its major diameter
+    # under the bar, at the tap drill in it)
+    jx, jy = PC["JackXY"]
+    items.append(Item("JackScrewCD", "TowerCD", Cyl(PC["JackR"], bz1, PC["BasePostZ1"], jx, jy).fuse(
+        Cyl(PC["ScrewM4Tap"], PC["BasePostZ1"], bz1 + PC["JackL"], jx, jy)).removeSplitter(), "bought", TolGrey))
     # idler head on the spine's top. CHANGED (v3): inside SlideX, no tie lug; D's beam cable runs over its top
     hx0, hx1 = PC["HeadX"]
     hy0, hy1 = PC["HeadY"]
     head = Box(hx0, hx1, hy0, hy1, PC["SpineTop"], PC["HeadZ1"])
+    # CHANGED (#430): the tongue in the spine's +x slot, with 2 x M4 flat head across the bore (see PC HeadX)
+    ty = PC["HeadTongueHalfY"]
+    head = head.fuse(Box(hx0, hx1, yL - ty, yL + ty, PC["HeadTongueZ0"], PC["SpineTop"])).removeSplitter()
     for yi in (yd, yc):
-        head = head.cut(CylX(PC["IdBoreR"], hx0 - 1, hx1 + 1, yi, zi))
+        head = head.cut(CylX(PC["ScrewM5Tap"], hx0 - 1, hx1 + 1, yi, zi))
+    for zh in PC["HeadScrewZ"]:
+        head = head.cut(CskX(hx0, hx1, yL, zh))
     items.append(Item("IdlerHeadCD", "TowerCD", head.removeSplitter(), "cut", TolYellow, None, "IdlerHeadCD"))
     # spine: CHANGED (v3): a hollow 3/4 in square steel tube on a solid steel saddle (see PC)
     sx0, sx1 = q["SpineX"]
@@ -1522,6 +1654,14 @@ def CartFixed(g):
     # the screw and ring lug ASSUMED 5 mm proud
     pz = PC["PeZ"]
     tube = tube.cut(CylX(2.1, sx0 - 1, sx0 + w + 1, yL, pz))
+    # ADDED (#430): the idler head's slot down the +x wall (cut through the inner corner radii to the tongue's -x face)
+    # and the 2 x M4 tapped holes in the -x wall; two spacers across the bore between them
+    sy_ = PC["SpineSlotHalfY"]
+    tube = tube.cut(Box(PC["HeadX"][0], sx1 + 1.0, yL - sy_, yL + sy_, PC["SpineSlotZ0"], PC["SpineTop"] + 1.0))
+    for n, zh in enumerate(PC["HeadScrewZ"]):
+        tube = tube.cut(CylX(PC["ScrewM4Tap"], sx0 - 1, sx0 + w + 1, yL, zh))
+        items.append(Item("SpacerHeadCD%d" % (n + 1), "TowerCD", RingX(PC["SpacerR"][0], PC["SpacerR"][1], sx0 + w,
+                                                                       PC["HeadX"][0], yL, zh), "bought", TolGrey))
     items.append(Item("CartSpine", "TowerCD", tube.removeSplitter(), "steel", Dark, None, "CartSpine"))
     items.append(Item("PeLugCD", "TowerCD", CylX(PC["PeLugR"], sx0 - PC["PeLugH"], sx0, yL, pz).fuse(
         CylX(2.0, sx0, sx0 + w, yL, pz)), "bought", TolGreen))
@@ -1556,6 +1696,8 @@ def CartFixed(g):
     for k in "CD":
         y0, y1 = q["RunY"][k]
         bar = bar.cut(Box(bx0 - m, bx1 + m, y0 - m, y1 + m, PC["BasePostZ1"] - 1, bt + 1))
+    # ADDED (#430): the bottom idler's jack screw, tapped M4 (drawn at the tap drill)
+    bar = bar.cut(Cyl(PC["ScrewM4Tap"], PC["BasePostZ1"] - 1, bt + 1, PC["JackXY"][0], PC["JackXY"][1]))
     items.append(Item("BaseBarCD", "TowerCD", bar.removeSplitter(), "steel", Dark, None, "BaseBar"))
     return items
 
@@ -2615,7 +2757,8 @@ def Checks(g, fixed, refs, brackets, notch):
          "z %.1f;" % (LA["LoopY"], P["LibShaftX"], P["ShaftZ"], P["IdlerZ"]["lib"]))
     Line("    loop about %.1f mm on the pitch lines (both ends in carriage A's and B's clamp tabs); idler flanges z "
          "%.1f..%.1f (r %.1f," % (g["LoopLen"]["lib"], g["FlangeBotIdler"]["lib"],
-                                  P["IdlerZ"]["lib"] + PC["IdFlangeR"], PC["IdFlangeR"]))
+                                  P["IdlerZ"]["lib"] + LA["IdPul"]["FlangeR"], LA["IdPul"]["FlangeR"]))
+    # CHANGED (#430): the library's own flange r (LA IdPul); this line printed the cartridge idler's (PC IdFlangeR)
     Line("    ASSUMED), idler cheeks z %.1f..%.1f; spine x %.1f..%.1f, y %.2f..%.2f; head plate z %.2f..%.2f" % (
         z0, z1, LA["SpineX"][0], LA["SpineX"][1], LA["LoopY"] - LA["SpineH"] / 2, LA["LoopY"] + LA["SpineH"] / 2,
         LA["HeadZ0"], LA["HeadZ0"] + LA["HeadT"]))
@@ -3156,11 +3299,42 @@ def Joints(g, fixed):
                  "the base moment as a couple over a 20 mm spigot, in shear", "s"))
     rows.append(("cartridge base plate to posts and posts to table: 2 x M5 each", "M5",
                  mB / (PC["BasePostY"][1][0] - PC["BasePostY"][0][1]) / 2, "the base moment over the post spacing"))
-    rows.append(("cartridge idler head to spine top: 2 x M4 into an end plug", "M4", (2 * (PC["BeltPreload"] + f2c)) / 2,
-                 "the idlers' S2 load in shear (D's cable enters through the -x face)", "s"))
-    rows.append(("cartridge bottom idler block: 2 x M4 into the table, the base bar on its top (2 x M4)", "M4",
-                 STR["BotIdlerUp"] / 2, "the idler's S2 uplift %.0f N, shared; the base bar over it takes it as a "
-                 "support" % STR["BotIdlerUp"]))
+    # CHANGED (#430): the head's tongue in the spine's +x slot. The idlers' S2 load (down) bears on the spine's y walls
+    # (the slot runs under the tongue); the head tips about its -x bottom edge, so the two screws take the moment in tension, shared
+    # in proportion to their depth under that edge (the farther one written)
+    fH = 2 * (PC["BeltPreload"] + f2c)
+    mH = fH * (PC["HeadX"][0] - (PC["IdX"][0] + PC["IdX"][1]) / 2)
+    dH = [PC["SpineTop"] - z for z in PC["HeadScrewZ"]]
+    rows.append(("cartridge idler head tongue in the spine's slot: 2 x M4 flat head across the bore", "M4",
+                 mH * max(dH) / sum(d * d for d in dH),
+                 "the idlers' S2 load %.0f N bears on the spine's y walls; its moment %.2f N.m about the "
+                 "head's -x bottom edge, on screws %.1f and %.1f under it, in tension" % (
+                     fH, mH / 1000.0, dH[0], dH[1])))
+    # CHANGED (#430): the bottom block guided in its angle's slot (the tensioner, #439). The idler's S2 force acts at the
+    # axle: up (STR BotIdlerUp), taken by the jack screw over the axle in compression, and toward the drive
+    # (STR BotIdlerFy), taken by the two sleeved screws in bearing on the slot's sides: half each plus the couple of its
+    # moment about their centre, over their spacing in z. The idler's offset from the block's mid-plane adds pitch and
+    # yaw, which press the block on the leg and load the screws in tension (written beside)
+    fzB, fyB = STR["BotIdlerUp"], STR["BotIdlerFy"]
+    sy_, szs_ = PC["BlockScrewYZ"]
+    zcB, dzB = sum(szs_) / 2, abs(szs_[1] - szs_[0])
+    mB_ = fyB * (P["ShaftZ"] - zcB)
+    offB = sum(PC["BotBlockX"]) / 2 - sum(PC["IdX"]) / 2
+    dP_ = [z - PC["BotBlockZ"][0] for z in szs_]       # the block tips about its bottom edge on the leg
+    tPitch = fzB * offB * max(dP_) / sum(d * d for d in dP_)
+    tYaw = fyB * offB / ((PC["AngleY"][1] - PC["AngleY"][0]) / 2)
+    rows.append(("cartridge bottom idler block to its angle: 2 x M4 over sleeves in the angle's slot, tapped in the "
+                 "block", "M4", mB_ / dzB + fyB / 2,
+                 "the strand's S2 pull %.0f N and its %.2f N.m about the screws' centre, in shear (the sleeves bear on "
+                 "the slot); the jack takes the %.0f N up; pitch and yaw %.0f N in tension, shared" % (
+                     fyB, mB_ / 1000.0, fzB, tPitch + tYaw), "s"))
+    # the angle on the table: the strand's pull at the axle's height tips the foot about its -y edge (the jack's
+    # reaction goes into the base bar and its posts, not through the angle)
+    lFoot = PC["AngleFootScrewY"][1] - PC["AngleY"][0]
+    mT_ = fyB * P["ShaftZ"]
+    rows.append(("cartridge bottom idler angle to the table: 2 x M3 flat head", "M3", mT_ / lFoot,
+                 "the strand's %.0f N at z %.0f, %.2f N.m about the foot's -y edge, on the far screw %.1f from it, in "
+                 "tension" % (fyB, P["ShaftZ"], mT_ / 1000.0, lFoot)))
     rows.append(("StorageTie ends: a steel angle and 2 x M4 each end", "M4", STR["TieS2"] / 2,
                  "the S2 prop force %.1f N, in shear" % STR["TieS2"], "s"))
     rows.append(("library spine tube on the foot's spigot: 2 x M5 cross bolts, 15 apart", "M5", m2 / 15.0 / 2,
@@ -3297,6 +3471,102 @@ def Joints(g, fixed):
     out.append("  cartridge housing +x wall at the block trim (x face %.2f): thinnest %.2f mm (%s at y %.1f, z %.1f), "
                "printed-wall rule %.1f  %s" % (wq["HousingX1"] - PC["HousingTrim"], wmin[0], wmin[1], wmin[2], wmin[3],
                                                 PC["MinPrintWall"], "ok" if ok else "FAILED"))
+    # ADDED (#430): the lower housing's wall behind the bottom idler axle's nut relief (a ray along x on the axle), the
+    # nut's room to the relief floor, and each cartridge idler's axial float between its nut and its plate (the storage
+    # lead's #410 rule: at most 1.0)
+    rr_, rd_ = PC["NutRelief"]
+    yN, zN = PC["BotIdlerY"], P["ShaftZ"]
+    ray = Box(wq["HousingX1"] - 12.0, wq["HousingX1"] + 2.0, yN - 0.05, yN + 0.05, zN - 0.05, zN + 0.05)
+    wR = sum(ray.common(it.Shape).Volume for it in fixed if it.Name == "CartHousingLower") / 0.01
+    nR = PC["AxleNutX"][0] - (wq["HousingX1"] - rd_)
+    ok = wR >= PC["MinPrintWall"] - 1e-6 and nR >= P["MinGap"] - 1e-6
+    bad += 0 if ok else 1
+    out.append("  lower cartridge housing behind the bottom axle's nut relief (r %.1f, %.1f deep): wall %.2f mm (printed-"
+               "wall rule %.1f), nut %.2f off the relief floor (>= %.1f)  %s" % (
+                   rr_, rd_, wR, PC["MinPrintWall"], nR, P["MinGap"], "ok" if ok else "FAILED"))
+    fT = (PC["IdX"][0] - PC["AxleNutX"][1]) + (PC["HeadX"][0] - PC["IdX"][1]) - 2 * PC["ShimT"]
+    fB_ = (PC["IdX"][0] - PC["AxleNutX"][1]) + (PC["BotBlockX"][0] - PC["IdX"][1]) - 2 * PC["ShimT"]
+    ok = abs(fT) < 1e-6 and abs(fB_) < 1e-6
+    bad += 0 if ok else 1
+    out.append("  cartridge idlers clamped by their inner races: nut, shim %.1f, idler %.1f, shim %.1f, plate; left over: "
+               "top %.2f, bottom %.2f (0)  %s" % (PC["ShimT"], PC["IdX"][1] - PC["IdX"][0], PC["ShimT"], fT, fB_,
+                                                 "ok" if ok else "FAILED"))
+    # ADDED (#430, #439's cartridge side): the tensioner. The block, axle, nut and idler moved +-TensionTravel in z
+    # against every fixed part but themselves, the angle (the block slides on it) and the belt (drawn at mid travel):
+    # no overlap; the jack screw at its highest against both carriages at their lowest; the loop length it sets
+    tt = PC["TensionTravel"]
+    grpB = ("IdlerBlockCDBot", "IdlerAxleCDBot", "IdlerNutCDBot", "IdlerPulleyCDBot", "IdlerShimCDBotP",
+            "IdlerShimCDBotN", "SleeveBlockCD1", "SleeveBlockCD2")
+    skipB = set(grpB) | {"IdlerBlockAngleCD", "JackScrewCD"}
+    near_, hits_ = (1e9, ""), []
+    for dz in (-tt, tt):
+        for it in fixed:
+            if it.Name not in grpB:
+                continue
+            s_ = it.Shape.copy()
+            s_.translate(V(0, 0, dz))
+            for o in fixed:
+                if o.Name in skipB or o.Role in ("belt", "ref", "zone") or not Near(s_, o.Shape, 3.0):
+                    continue
+                v_ = Overlap(s_, o.Shape)
+                if v_ > 0.01:
+                    hits_.append("%s/%s %.2f mm^3 at %+.1f" % (it.Name, o.Name, v_, dz))
+                d_ = Gap(s_, o.Shape)
+                if d_ < near_[0]:
+                    near_ = (d_, "%s/%s at %+.1f" % (it.Name, o.Name, dz))
+    jx, jy = PC["JackXY"]
+    jTop = PC["BotBlockZ"][1] + tt + PC["JackL"]
+    barTop = PC["BasePostZ1"] + PC["BaseBarT"]
+    jProud = jTop - barTop
+    jack = Cyl(PC["JackR"], barTop, jTop, jx, jy) if jProud > 1e-6 else None
+    # the jack at its highest against every fixed part but the base bar and the block, and both carriages at their
+    # lowest; then the key's path: a 2 mm hex key down to it from JackKeyZ, its short arm out to +x past the slide band
+    # (the control box lifted out), with carriage C at its highest
+    others_ = [o for o in fixed if o.Name not in ("BaseBarCD", "IdlerBlockCDBot", "JackScrewCD") and
+               o.Role not in ("belt", "ref", "zone")]
+    jGap = 99.0 if jack is None else min(
+        [Gap(jack, o.Shape) for o in others_ if Near(jack, o.Shape, 20.0)] +
+        [Gap(jack, m.Shape) for to in (0.0, 1.0) for m in Moving(g, "cart", to)[0]
+         if m.Role != "belt" and Near(jack, m.Shape, 20.0)] + [99.0])
+    kr, kz = PC["JackKeyR"], PC["JackKeyZ"]
+    kArm = PC["SlideX"] + 10.0 - jx
+    keyV = Cyl(kr, PC["BasePostZ1"] + PC["BaseBarT"], kz, jx, jy)
+    kGap = []
+    for to in (0.0, 1.0):
+        mv_ = [m for m in Moving(g, "cart", to)[0] if m.Role != "belt"]
+        worst_ = 99.0
+        for ang in (-15.0, 0.0, 15.0, 30.0, 45.0):
+            arm_ = Part.makeCylinder(kr, kArm, V(jx, jy, kz), V(math.cos(math.radians(ang)), math.sin(math.radians(ang)),
+                                                                  0))
+            key = keyV.fuse(arm_)
+            worst_ = min([worst_] + [Gap(key, o.Shape) for o in others_ + mv_ if Near(key, o.Shape, 10.0)])
+        kGap.append(worst_)
+    kBest = max(kGap)
+    jEng = PC["BotBlockZ"][1] - tt + PC["JackL"] - PC["BasePostZ1"]
+    kL = 1.0 - (g["BeltR0"] - PC["IdToothR"]) / (PC["BotIdlerY"] - PC["DriveY"])
+    # the reserve: the toothed slot sets the loop in 2 mm steps, so the best tooth leaves the set point within 1.0 of
+    # loop length of mid travel and at least kL tt - 1.0 of take-up for creep (EA 5..20 kN, not read: #439)
+    resL = kL * tt - 1.0
+    ok = not hits_ and jGap >= P["MinGap"] - 1e-6 and jEng >= 2.0 and resL > 0.0 and kBest > 0.0
+    bad += 0 if ok else 1
+    lC = CartLoopLen(g)
+    out.append("  cartridge belt tensioner (#439): bottom idler block +-%.1f in z, loop length +-%.2f (%.3f per mm) "
+               "against a 2 mm tooth step, so at least %.2f of take-up for creep (%.1f..%.1f N at EA 5..20 kN over %.0f); "
+               "an M4 set screw, 1/8 turn %.3f of idler (%.1f..%.1f N); no overlap over the travel%s, nearest %.2f (%s); "
+               "jack screw %.2f over the base bar's top at the highest (%s), %.2f of thread in the bar at the lowest; "
+               "a 2 mm hex key from z %.0f, its %.1f short arm swung -15..+45 deg from +x (one 60 deg regrip): %.2f clear "
+               "with C at its highest end of travel (control box lifted out)  %s" % (
+                   tt, kL * tt, kL, resL, 5000.0 * resL / lC, 20000.0 * resL / lC, lC, 0.7 / 8,
+                   5000.0 * kL * 0.7 / 8 / lC, 20000.0 * kL * 0.7 / 8 / lC,
+                   "" if not hits_ else " FAILED: " + "; ".join(hits_), near_[0], near_[1], max(0.0, jProud),
+                   "flush" if jack is None else "%.2f to every other part, both carriages at their lowest, >= %.1f" % (
+                       jGap, P["MinGap"]), jEng, kz, kArm, kBest, "ok" if ok else "FAILED"))
+    # ADDED (#430, for #439's gauge): the free span to read the tension on by its frequency (T = 4 mu L^2 f^2): C's run
+    # from carriage C's plate top to its top idler, with C at its lowest pad
+    zPl = PadRange(g, "C")[0] - ClampDrop("C") + wq["CarH"] / 2
+    out.append("  tension gauge span: C's run from carriage C's plate top (z %.2f, C at its lowest pad) to its top "
+               "idler (z %.1f): %.1f mm free (the frequency method needs about 150)" % (
+                   zPl, PC["IdlerZ"], PC["IdlerZ"] - zPl))
     # ADDED (v3, storage lead): the stow point post under S3, 20 N at its top in x or y. The post is a cantilever from
     # the foot plate's top; the foot tips about its edge on the bolts' stretch (bolt k = E As / grip). Worst direction:
     # y, where both bolts sit on the post's line, 9.5 from the edge
@@ -3814,13 +4084,14 @@ def CartStructure(g):
         math.sqrt(2) * t2 * lev / (math.pi * 4.019 ** 3 / 32), aBo, "minor diameter 4.019 (ISO 724 d3)")
     # ADDED (v4, review): the bottom idler (20T on C's run at z 40). Its axle is an M5 cantilevered from the 6061 block;
     # the belt pulls it up (C's run) and along the strand toward the drive, which falls ph under the horizontal, so the
-    # resultant is T sqrt(2 - 2 sin ph) and its upward part T (1 - sin ph); the block stands on the table under the base
-    # bar, which takes the uplift
+    # resultant is T sqrt(2 - 2 sin ph) and its upward part T (1 - sin ph). CHANGED (#430): the jack screw in the base
+    # bar over the block takes the uplift; the block's two screws take the rest (Joints)
     ph = math.asin((g["BeltR0"] - PC["IdToothR"]) / (PC["BotIdlerY"] - PC["DriveY"]))
     fB = t2 * math.sqrt(2 - 2 * math.sin(ph))
     levB = PC["BotBlockX"][0] - (PC["IdX"][0] + PC["IdX"][1]) / 2
     lB = PC["BotBlockX"][1] - PC["BotBlockX"][0]
     STR["BotIdlerUp"] = t2 * (1 - math.sin(ph))
+    STR["BotIdlerFy"] = t2 * math.cos(ph)       # ADDED (#430): toward the drive, for the block's joints
     Row("bottom idler axle M5", "S2", "%.0f N (wraps %.0f and %.0f deg), lever %.2f" % (
         fB, 90 + math.degrees(ph), 90 - math.degrees(ph), levB), None, 0,
         fB * levB / (math.pi * 4.019 ** 3 / 32), aBo, "minor diameter 4.019 (ISO 724 d3)")
@@ -3838,7 +4109,8 @@ def CartStructure(g):
             "static fs %.2f (>= %.1f)" % (fs_, PC["IdBrgSF"]), "ok" if ok_ else "FAIL")
         rows.append(line_)
         out.append("  " + line_)
-        out.append("      %s: NSK MR105ZZMC3 C0r %.0f N; assumes the belt runs centred, so the two share the load (a belt "
+        out.append("      %s: ASSUMED NSK MR105ZZMC3 class, C0r %.0f N (the 3693N11 lists none; read the marking on "
+                   "arrival); assumes the belt runs centred, so the two share the load (a belt "
                    "riding one flange loads one bearing more; the belt tension and tracking check at assembly protects "
                    "the margin)" % (nm_, PC["IdBrgC0"]))
     lev2 = (PC["DriveTeethX"][0] + PC["DriveTeethX"][1]) / 2 - (q["HousingX1"] - P["B608"][2] / 2)
@@ -3883,8 +4155,15 @@ def CartStructure(g):
         spx = (q["SpineX"][0] + q["SpineX"][1]) / 2
         mzs = (pt[0] - spx) * ft[1] - (pt[1] - q["yL"]) * ft[0]
         # CHANGED (v3, review): the spine's walls have no cable hole (only the PE rivet nut's 4.2 mm hole), so the
-        # closed section (Bredt) holds over its whole height
-        dTor = abs(mzs) * a / (Gs * spJ) * abs(mzs) / fh
+        # closed section (Bredt) holds up to the idler head's slot. CHANGED (#430): above SpineSlotZ0 the slot opens the
+        # +x wall (the tongue is not bonded to it), so that length twists as an open section (sum b t^3 / 3 of the walls
+        # left). With the pad at its top the upper block reaches into it; half the torque (one block of two) is taken to
+        # enter at that block's centre, so the open length it crosses is counted at the open J
+        zUp = q["BaseTop"] + a + (PC["BlkL"] + PC["BlkGap"]) / 2
+        lOpen = max(0.0, zUp - PC["SpineSlotZ0"])
+        jOpen = (spPm - 2 * PC["SpineSlotHalfY"]) * sw ** 3 / 3.0
+        dTorO = 0.5 * abs(mzs) * lOpen * (1.0 / (Gs * jOpen) - 1.0 / (Gs * spJ)) * abs(mzs) / fh
+        dTor = abs(mzs) * a / (Gs * spJ) * abs(mzs) / fh + dTorO
         d = ClampDrop(k)
         syy, vyy, _, _ = SpineSolve([(a, ft[1] * d)], [(a, ft[1])], Es * spIx, ls, lp, cbx, 0.0)
         sxx, vxx, _, _ = SpineSolve([(a, ft[0] * d)], [(a, ft[0])], Es * spIy, ls, lp, cby, kPropX)
@@ -3892,8 +4171,8 @@ def CartStructure(g):
         dd = dLat + dTw + dRoll + dTor + dBend
         sig = fh * (w["sH"] - s) / ((w["Top2"] + w["Din"]) * tw ** 2 / 6)
         Row("pad %s far edge" % k, "S3", "20 N across the web, pad at its top", dd, s3Max, sig, aAl,
-            "web bending %.4f, web twist %.4f, block roll %.4f, spine twist %.4f, spine bending %.4f"
-            % (dLat, dTw, dRoll, dTor, dBend))
+            "web bending %.4f, web twist %.4f, block roll %.4f, spine twist %.4f (%.4f of it over %.1f of the head's "
+            "slot, open J %.0f), spine bending %.4f" % (dLat, dTw, dRoll, dTor, dTorO, lOpen, jOpen, dBend))
         # horizontal, along the web
         syy, vyy, _, _ = SpineSolve([(a, fh * u[1] * d)], [(a, fh * u[1])], Es * spIx, ls, lp, cbx, 0.0)
         sxx, vxx, _, _ = SpineSolve([(a, fh * u[0] * d)], [(a, fh * u[0])], Es * spIy, ls, lp, cby, kPropX)
@@ -3975,7 +4254,8 @@ BomBoughtMatch = [
     (r"^(Lib|Cart)Bearing626", "B626"), (r"^(Lib|Cart)Bearing608|^Shaft608", "B608"), (r"^Idler625_", "B625"),
     (r"^(Lib|Cart)CommonShaft$", "Shaft8"), (r"^PulleyDrive", "Pulley30T"), (r"^CollarDrive", "Collar8"),
     (r"^PulleyIdlerAB$", "Idler20TLib"), (r"^IdlerShaftAB$", "Shaft5"), (r"^IdlerPulleyCD", "Idler20TCart"),
-    (r"^IdlerAxleCD", "AxleM5"), (r"^IdlerNutCD", "NutM5Thin"),
+    (r"^IdlerAxleCD", "AxleM5"), (r"^IdlerNutCD", "NutM5Thin"), (r"^SpacerHeadCD", "SpacerM4"),
+    (r"^JackScrewCD$", "SetScrewM4"), (r"^IdlerShimCD", "ShimM5"), (r"^SleeveBlockCD", "SleeveM4"),
     (r"^Rail[AB]$", "RailMGN12"), (r"^Block[AB]\d$", "BlockMGN12H"), (r"^Rail[CD]$", "RailMGN7"),
     (r"^Block[CD]\d$", "BlockMGN7H"), (r"^SpineTube$", "LibTube"), (r"^PeLug", "PeLug"), (r"^TieBase_", "TieBase"),
 ]
@@ -4020,15 +4300,32 @@ BomBought = {
                     "(LA IdPul: toothed width 7, flange r 8, hub r 6.5 x 6.5)"),
     "Shaft5": ("Drive", "Idler shaft, 5 mm steel", "cut piece", "cut", "steel", "bought, cut to length", "-", "-",
                "ASSUMED", "#282", "library top idler, in two SKF 625-2Z (LA); no part named"),
-    "Idler20TCart": ("Drive", "GT2 20T toothed idler, 5 mm bore, 6 mm belt, two bearings", "pcs", False, "-", "bought",
-                     "Ooznest", "20 Teeth 6mm GT 2MR Timing Belt Toothed Idler (5mm Bore)", "CHOSEN", "-",
-                     "order built on two MR105ZZ (NSK MR105ZZMC3, C0r 168 N) or 5 x 10 x 4 bearings with C0r >= 168 N "
-                     "(PC IdBrgC0); flange 18 x 0.75 ASSUMED; two top idlers and the bottom idler"),
+    # CHANGED (#430, owner 2026-12-07): McMaster 3693N11 (was the Ooznest idler)
+    "Idler20TCart": ("Drive", "GT2 20T toothed idler, 5 mm bore, 6 mm belt, two bearings", "pcs", False, "aluminum",
+                     "bought", "McMaster-Carr", "3693N11", "CHOSEN", "-",
+                     "width 10, 7 between the flanges, flange OD 15 (drawing read 2026-12-07); bearings not listed: "
+                     "the check needs C0r >= 168 N each (two MR105ZZ class, PC IdBrgC0), read the marking on arrival; "
+                     "two top idlers and the bottom idler"),
     "AxleM5": ("Drive", "Idler axle, M5", "pcs", "length", "steel", "bought", "-", "-", "ASSUMED", "#282",
                "cartridge idlers, cantilevered from the idler head and the bottom idler block; an M5 screw or a 5 mm axle "
                "threaded at its free end, not chosen"),
     "NutM5Thin": ("Drive", "Thin nut, M5", "pcs", False, "steel", "bought", "-", "-", "ASSUMED", "#282",
                   "on the free end of each cartridge idler axle (PC AxleNutX)"),
+    # ADDED (#430): the bottom idler's jack screw (#439, cartridge side)
+    "SetScrewM4": ("Drive", "Set screw, M4 x 8, cup point, nylon patch", "pcs", False, "steel", "bought", "-", "-", "ASSUMED", "#430",
+                   "the cartridge belt's tensioner: tapped in the base bar, holds the bottom idler block down against "
+                   "the belt; the nylon patch holds it without thread locker (PC JackXY, TensionTravel)"),
+    "ShimM5": ("Drive", "Shim washer, 5 x 7 x 0.5", "pcs", False, "steel", "bought", "-", "-", "ASSUMED", "#430",
+               "two per cartridge idler, on its inner races (OD under the inner race, read on the 3693N11 on arrival): "
+               "one at its plate, one under its nut (PC ShimT)"),
+    "SleeveM4": ("Structure", "Sleeve, steel, 5 OD x 4.2 ID, cut to 3.3", "pcs", False, "steel", "bought, cut to length",
+                 "-", "-", "ASSUMED", "#430",
+                 "two, on the bottom idler block's guide screws in the angle's slot: 0.125 longer than the leg, so "
+                 "the block slides with the screws tight (PC SleeveR, SleeveFloat)"),
+    # ADDED (#430): the idler head's spacers across the spine's bore
+    "SpacerM4": ("Structure", "Round spacer, aluminum, 7 OD, for M4, cut to 11.0", "pcs", False, "aluminum",
+                 "bought, cut to length", "-", "-", "ASSUMED", "#430",
+                 "two in the cartridge spine's bore, between the idler head's tongue and the -x wall (PC SpacerR)"),
     "RailMGN12": ("Guides", "Linear rail, MGN12, cut to length", "cut piece", "cut", "steel", "bought, cut to length",
                   "HIWIN", "-", "CHOSEN", "-",
                   "the rail of the MGN12H blocks, on the library spine tube's y faces; its section (12 x 8) and hole "
@@ -4062,7 +4359,22 @@ BomMadeVendor.update({k: "SendCutSend" for k, v in PartFiles.items() if v.endswi
 BomMadeVendor["RailStopLib"] = "McMaster-Carr"     # ADDED (#410): cut by hand from bar
 # made parts whose status is not CHOSEN: (status, decide in, note)
 BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon steel tube, 0.120 in wall: stock size "
-                                                  "ASSUMED, not read (PC SpineWall)"),
+                                                  "ASSUMED, not read (PC SpineWall); the idler head's 12.0 slot down "
+                                                  "its +x wall on the mill (a straight, square edge for the tongue), "
+                                                  "2 x M4 drilled and tapped in its -x wall (#430)"),
+                 # ADDED (#430): the cartridge idler mounts
+                 "IdlerHeadCD": ("CHOSEN", "-", "two M5 holes for the idler axles, drilled 4.2 and tapped after the "
+                                                "laser (under the sheet's thickness), and two 4.8 holes countersunk 90 "
+                                                "deg to 9.0 (SendCutSend's countersinking, or by hand)"),
+                 "IdlerBlockCD": ("CHOSEN", "-", "one M5 hole for the idler axle and two M4 holes for its guide "
+                                                 "screws, drilled 4.2 and 3.3 and tapped after the laser (under the "
+                                                 "sheet's thickness)"),
+                 "IdlerBlockAngleCD": ("ASSUMED", "#430", "steel angle 1 x 1 x 1/8 in, stock size ASSUMED, not "
+                                                          "read; foot cut to 11.5, one 5.2 slot open at the leg's top "
+                                                          "(two saw cuts and a file), 2 x 3.4 holes in the foot "
+                                                          "countersunk 90 deg to 6.8"),
+                 "BaseBar": ("CHOSEN", "-", "one M4 hole for the bottom idler's jack screw (#430), drilled 3.3 and "
+                                            "tapped after the laser"),
                  # CHANGED (#410): the StorageTie is laser cut from .074 mild steel (no 37 mm flat bar question); the
                  # four 608 carriers are machined (storage lead, 2026-12-07)
                  "RailStopLib": ("CHOSEN", "-", "McMaster 8910K265 (1018, 3/16 x 1-1/4 in, 1/2 ft): cut 22.5 long, rip "
@@ -4115,9 +4427,11 @@ def BomFasteners(g, n, items):
         ("cartridge saddle to base plate: 4 x M5, 12 apart in y", 1, [("M5 screw", 4)]),
         ("cartridge spine tube on the saddle's spigot: 2 x M5 cross bolts", 1, [("M5 screw", 2), ("M5 nut", 2)]),
         ("cartridge base plate to posts and posts to table: 2 x M5 each", 1, [("M5 screw", 2 * 2 * n["BasePost"])]),
-        ("cartridge idler head to spine top: 2 x M4 into an end plug", 1, [("M4 screw", 2)]),
-        ("cartridge bottom idler block: 2 x M4 into the table, the base bar on its top (2 x M4)", 1,
-         [("M4 screw", 4)]),
+        ("cartridge idler head tongue in the spine's slot: 2 x M4 flat head across the bore", 1,
+         [("M4 flat head screw (ISO 10642)", 2)]),
+        ("cartridge bottom idler block to its angle: 2 x M4 over sleeves in the angle's slot, tapped in the block", 1,
+         [("M4 screw", 2)]),
+        ("cartridge bottom idler angle to the table: 2 x M3 flat head", 1, [("M3 flat head screw (ISO 10642)", 2)]),
         ("StorageTie ends: a steel angle and 2 x M4 each end", 0, [("steel angle", 2), ("M4 screw", 4)]),
         ("library spine tube on the foot's spigot: 2 x M5 cross bolts, 15 apart", 0, [("M5 screw", 2), ("M5 nut", 2)]),
     ]
@@ -4283,7 +4597,9 @@ def BomRows(g, fixed, moving):
                 q[c] += cnt
             uses.setdefault(kind, []).append("%d %s" % (cnt * len(cols), label))
     fastRows = []
-    order = ("M2 screw", "M3 screw", "M4 screw", "M5 screw", "M5 nut", "M4 rivet nut", "M5 rivet nut", "steel angle")
+    order = ("M2 screw", "M3 screw", "M3 flat head screw (ISO 10642)", "M4 screw", "M4 flat head screw (ISO 10642)",
+             "M5 screw", "M5 nut",
+             "M4 rivet nut", "M5 rivet nut", "steel angle")     # CHANGED (#430): the flat head M4s
     assert set(fast) <= set(order), "BoM: fastener kind not ordered: %s" % sorted(set(fast) - set(order))
     for kind in order:
         if kind not in fast:
@@ -4293,7 +4609,8 @@ def BomRows(g, fixed, moving):
                              ["pcs", "not designed", "steel", "bought", "-", "-", "ASSUMED", "#282",
                               "; ".join(uses[kind])])
             continue
-        fastRows.append(["Fasteners", kind[0].upper() + kind[1:] + ("" if "nut" in kind else ", socket head")] +
+        fastRows.append(["Fasteners", kind[0].upper() + kind[1:] + ("" if "nut" in kind or "head" in kind
+                                                                     else ", socket head")] +
                         Cols(fast[kind]) + ["pcs", "length not designed" if "screw" in kind else "-",
                                             "steel 8.8" if "screw" in kind else "steel", "bought", "-", "-", "ASSUMED",
                                             "#282", "sizes from Joints and the parts' comments, ASSUMED where no part is "
@@ -4311,9 +4628,6 @@ def BomRows(g, fixed, moving):
         ["Not modelled", "Cartridge belt wedge, tapered", "", 2 * n["CartCarriage"], "", 2 * n["CartCarriage"], "pcs",
          "not designed", "-", "TBD", "-", "-", "ASSUMED", "#282, #326",
          "holds a belt end against the toothed slot wall in a carriage plate, driven with one M2 (PC PlateH)"],
-        ["Not modelled", "Cartridge spine end plug, tapped 2 x M4", "", 1, "", 1, "pcs",
-         "fits the tube's %.2f bore" % (PC["SpineBX"] - 2 * PC["SpineWall"]),
-         "steel", "TBD", "-", "-", "ASSUMED", "#282, #326", "takes the idler head's 2 x M4 (Joints)"],
         ["Not modelled", "Guards over the pulley nips and the worm mesh", "", "", "", 0, "-", "not designed", "-", "-",
          "-", "-", "OPEN", "#282", "listed under Not modelled in the checks; a pinch point at each pulley and the worm"],
         ["Not modelled", "Ground flats on the C and D tubes, two per tube", "", 2, "", 2, "tubes", "-", "-", "machined",

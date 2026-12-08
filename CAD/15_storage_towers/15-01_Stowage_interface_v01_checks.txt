@@ -22,17 +22,17 @@ Storage towers interface v20261207-F: checks (tools/build_stowage_interface.py f
 2. Keep-ins and payload zones of different owners against each other (shared volume > 1e-03 mm^3)
   ok, no overlaps among 17 solids
   LibraryTower: its cuts (MotorCableRoute, SensorCableRoute) remove 16399 of 11681137 mm^3, so it touches what cut it (gap 0.00 below)
-  CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, LibraryTower) remove 212437 of 7733736 mm^3, so it touches what cut it (gap 0.00 below)
+  CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, LibraryTower) remove 212203 of 7733736 mm^3, so it touches what cut it (gap 0.00 below)
   CartridgeBeams: its cuts (MotorCableRoute, SensorCableRoute) remove 0 of 3816 mm^3, so it touches what cut it (gap 0.00 below)
   closest pairs (gap, mm):
     LibraryTower     CartridgeBeams     0.00
     LibraryTower     CartridgeTower     0.00
     MotorCableRoute  CartridgeTower     0.00
     MotorCableRoute  LibraryTower       0.00
-    SensorCableRoute CartridgeBeams     0.00
     SensorCableRoute CartridgeTower     0.00
     SensorCableRoute LibraryTower       0.00
     LibraryPadRise   CartridgeTower     1.00
+    SensorCableRoute CartridgeBeams     1.00
     CartridgeTower   LibraryBeams       3.06
     CartridgeTower   Payload_A          3.89
     LibraryTower     Payload_C          4.14
@@ -82,7 +82,7 @@ Storage towers interface v20261207-F: checks (tools/build_stowage_interface.py f
     HeadWorkInner_A    x -1.64..136.64 y 19.19..182.19 z 338.87..357.90  ok; nearest CartridgeTower 1.50 mm
     HeadWorkInner_B    x -1.64..136.64 y 199.19..362.19 z 338.87..357.90  ok; nearest CartridgeTower 14.82 mm
     HeadWorkInner_C    x 133.50..258.50 y 151.19..276.19 z 345.24..357.90  ok; nearest CartridgeTower (outside its column) 0.00 mm
-    HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 332.74..357.90  ok; nearest SensorCableRoute 2.24 mm
+    HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 332.74..357.90  ok; nearest LibraryTower 2.50 mm
     HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 315.53..357.90  ok; nearest CartridgeBeams 27.73 mm
     HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 315.53..357.90  ok; nearest SensorCableRoute 21.36 mm
     HeadWorkOuter_A    x -22.20..157.20 y 3.99..203.39 z 342.33..560.00  ok; nearest LibraryBeams 0.63 mm
@@ -97,7 +97,7 @@ Storage towers interface v20261207-F: checks (tools/build_stowage_interface.py f
     HeadWorkInner_A    x -1.64..136.64 y 19.19..182.19 z 338.87..360.00  ok; nearest CartridgeTower 1.50 mm
     HeadWorkInner_B    x -1.64..136.64 y 199.19..362.19 z 338.87..360.00  ok; nearest CartridgeTower 14.82 mm
     HeadWorkInner_C    x 133.50..258.50 y 151.19..276.19 z 345.24..360.00  ok; nearest CartridgeTower (outside its column) 0.00 mm
-    HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 332.74..360.00  ok; nearest SensorCableRoute 2.24 mm
+    HeadWorkInner_D    x 133.50..258.50 y 31.19..156.19 z 332.74..360.00  ok; nearest LibraryTower 2.50 mm
     HeadWorkInner_T1   x 275.86..414.14 y 199.19..362.19 z 315.53..360.00  ok; nearest CartridgeBeams 27.73 mm
     HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 315.53..360.00  ok; nearest SensorCableRoute 21.36 mm
     HeadWorkOuter_A    x -22.20..157.20 y 3.99..203.39 z 342.33..560.00  ok; nearest LibraryBeams 0.63 mm
@@ -117,7 +117,7 @@ Storage towers interface v20261207-F: checks (tools/build_stowage_interface.py f
     HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 311.43..360.00  ok; nearest SensorCableRoute 21.36 mm
     HeadWorkOuter_A    x -22.20..157.20 y 3.99..203.39 z 340.23..560.00  hits LibraryBeams 27.82 mm^3 (information)
     HeadWorkOuter_B    x -22.20..157.20 y 183.99..383.39 z 340.23..560.00  hits LibraryBeams 21.15 mm^3 (information)
-    HeadWorkOuter_C    x 106.30..285.70 y 123.99..303.39 z 345.90..560.00  hits SensorCableRoute 17.37 mm^3; CartridgeTower 297.65 mm^3; LibraryBeams 127.47 mm^3; CartridgeBeams 127.48 mm^3 (information)
+    HeadWorkOuter_C    x 106.30..285.70 y 123.99..303.39 z 345.90..560.00  hits SensorCableRoute 15.51 mm^3; CartridgeTower 299.51 mm^3; LibraryBeams 127.47 mm^3; CartridgeBeams 127.48 mm^3 (information)
     HeadWorkOuter_D    x 106.30..285.70 y 3.99..183.39 z 350.90..560.00  ok; nearest Payload_C 0.90 mm
     HeadWorkOuter_T1   x 255.30..434.70 y 183.99..383.39 z 316.89..560.00  ok; nearest PrepTowers 1.36 mm
     HeadWorkOuter_T2   x 255.30..434.70 y 3.99..203.39 z 316.89..560.00  ok; nearest SensorCableRoute 1.09 mm
@@ -127,7 +127,7 @@ Storage towers interface v20261207-F: checks (tools/build_stowage_interface.py f
     HeadWorkInner_A    1.50 / 1.50 / 1.50 / 1.50
     HeadWorkInner_B    14.82 / 14.82 / 14.82 / 14.82
     HeadWorkInner_C    0.00 / 0.00 / 0.00 / HITS
-    HeadWorkInner_D    2.24 / 2.24 / 1.50 / 1.50
+    HeadWorkInner_D    2.50 / 2.50 / 1.50 / 1.50
     HeadWorkInner_T1   27.73 / 27.73 / 27.73 / 27.73
     HeadWorkInner_T2   21.36 / 21.36 / 21.36 / 21.36
     HeadWorkOuter_A    0.63 / 0.63 / 0.63 / HITS
@@ -192,7 +192,7 @@ Storage towers interface v20261207-F: checks (tools/build_stowage_interface.py f
   MotorCableRoute against C's column (r 58.5, z 140.0 up, uncut): gap 46.00  ok
   SensorCableRoute against C's column (r 58.5, z 140.0 up, uncut): gap 1.30  ok
   MotorCableRoute against D's column (r 58.5, z 133.5 up, uncut): gap 36.50  ok
-  SensorCableRoute against D's column (r 58.5, z 133.5 up, uncut): gap 1.52  ok
+  SensorCableRoute against D's column (r 58.5, z 133.5 up, uncut): gap 1.87  ok
   sensor route at UL's hole (y 160.2..210.2, z 159.3..209.3): it reaches y 177.0..188.0, 11.0 mm of the hole's width  ok
   D's beam cable: C's riser runs from UL's hole up to z 346.0, where the route over the idler head joins it  ok
   hand path to P-ULM (100 x 100 from above, x 156.00..256.00 y 340.00..440.00 z 215.00..500.00): nearest tower solid LibraryPadRise 24.90  ok
@@ -268,7 +268,7 @@ Storage towers interface v20261207-F: checks (tools/build_stowage_interface.py f
   beams (#387): Adafruit 2167 placed (BeamPlaces); the elements' size out of their housings and the range behind the 0.5 mm slits are bench steps (wiring rule: NPN open collector only), WARNING
 
 8. Today's tools/build_belt_elevator.py (v20261128-E) against the keep-ins and the head (13 states per tower)
-  508 part states checked (13 per tower and the two at the library state rule's limit); 64 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
+  520 part states checked (13 per tower and the two at the library state rule's limit); 64 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   box slide path: the belt model's parts end by x 257.00 (TieBase_I4), against 257.525  ok
   hand paths against every belt-model part at every state  ok, none
   every part inside its owner's keep-in at every state
