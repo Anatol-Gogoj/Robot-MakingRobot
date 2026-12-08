@@ -274,18 +274,20 @@ mounts are added. Design agreed with the storage lead and the control box lead o
   (through its two steel angles) and the shaft block 15-16 screw in from above, tapped in the sole as they were in
   15-13 v03. Those holes are #427's to draw. The 608 carriers screw on from below through an 8 deep inboard foot, so
   their 2 x M4 thread into 5.65 of the foot with 2.35 walls; the 7.0 edge taps that review #451 flagged are gone.
-- Level and register (tower review #451): both soles' tops within `SoleLevelTol` (0.05) of each other across bar M,
-  against cross-tower margins of 0.10 and 0.44. The towers are registered in y at their drawn place to `RegisterY`
-  (+0.5) behind it, never in front, with a gauge from the front member's face: column D's axis is exactly at the
-  head's front reach. Both values are proposed here; the storage lead decides.
+- Level and register (tower review #451; storage lead, 2026-12-08): both soles' tops within `SoleLevelTol` (0.05) of
+  each other across bar M, against cross-tower margins of 0.10 and 0.44. The towers are registered in y at their
+  drawn place to `RegisterY` (+0.5) behind it, never in front, with a gauge from the front member's face: column D's
+  axis is exactly at the head's front reach.
 - Flatness on receipt (storage lead, 2026-12-08): a straightedge and feelers along each sole's drive shaft, the
   library sole along y (123) and the cartridge sole along x (58.5); the limits are the bows that tilt the 608s to
   10 arcmin (`BearingTiltGuide`: SKF's "about 2 to 10 minutes of arc" for single row deep groove bearings, read
-  through a reseller's copy: SECONDARY), printed in the 15-10 checks (about 0.13 and 0.07). A sole over its limit is
-  re-cut in MIC-6. At the ASSUMED 0.25 both are over, so MIC-6 is the likely outcome for both.
+  through a reseller's copy: SECONDARY), printed in the 15-10 checks (0.133 and 0.074). On arrival the owner
+  fly-cuts each sole's top flat on the knee mill (at most the bow off, the sole at least `SoleMinT` 6.0 thick); the
+  machined top is the parts' datum and the bottom's bow goes into the shims. A sole that still fails is re-cut in
+  MIC-6 (storage lead, 2026-12-08). The straps' spacers are cut to 20 less the sole's measured thickness.
 - The soles' rise (shims and bow, at most 1.85) lifts the whole storage frame. With both soles at one height every
   storage-internal margin stands; the pick program adds the measured rise to every storage Z, the transit plane
-  included.
+  included. At the full rise 0.35 is left under `StorageCeiling`.
 - Plumb: shims (steel or brass shim packs, at most `ShimMax` 1.6) under each sole's corners, set with a square at
   assembly. The checks add `ShimMax` and `SoleFlatness` (0.25, ASSUMED, storage lead: SendCutSend states no flatness;
   straightedge on receipt, OWED) to the highest part: 349.65 against `StorageCeiling` 350. Every pick's Z is taught
@@ -307,8 +309,9 @@ mounts are added. Design agreed with the storage lead and the control box lead o
 
 | Value | Revision F | Revision G |
 |---|---|---|
-| `MemberGap` | none | 461.80, PROVISIONAL: the strip-centre gap as the coordinator relayed it (the box-end residuals give about 460.9); read at the bars (M2) |
-| `SoleT`, `SoleFlatness`, `ShimMax` | none | 6.35, 0.25 (ASSUMED), 1.6 |
+| `MemberGap` | none | 461.80: MEAS, the owner's tape reading A2 at the strip centre (2026-12-07), relayed by the coordinator; PROVISIONAL at the bars (M2) |
+| `SoleT`, `SoleMinT`, `SoleFlatness`, `ShimMax` | none | 6.35, 6.0 (after the fly-cut), 0.25 (ASSUMED), 1.6 |
+| `SoleLevelTol`, `RegisterY` | none | 0.05; 0..+0.5 behind the drawn place |
 | `StorageBars` | none | 2020, x 2..22 and 174..194, y 1..460.80 (cut 459.80; a gap of 459.80..470.80 at the bar takes it) |
 | `StowPoint` | x 156..190 | x 139..173 (model only) |
 | `CableTies` U | 13, bases on the table | 15: 5 in bar L's side slot, 2 on bar M's top, 5 adhesive bench bases, 3 on the riser post |

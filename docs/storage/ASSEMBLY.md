@@ -71,10 +71,19 @@ Other limits found by the audit:
 
 ## Mounts (#442)
 
-On receipt of the soles (storage lead): a straightedge and feelers on each, along its drive shaft (the library sole
-along y over its 123, the cartridge sole along x over its 58.5). The limits are the bows that tilt the 608s to
-10 arcmin, printed in the 15-10 checks (Mounts, "receipt"). A sole over its limit is re-cut in MIC-6, and its S1
-ligament check is rerun with a yield read from the supplier.
+On receipt of the soles, file the library sole's top edge 1 x 45 deg where the U cable crosses it (x 23..34 at its
+front edge y 113 and its back edge y 222; control box lead), and deburr both ends of every strap spacer.
+
+On receipt of the soles (storage lead, 2026-12-08):
+1. Measure each sole's bow and thickness.
+2. Fly-cut its top face flat on the knee mill, in one setup, lightly clamped, taking off at most the measured bow;
+   the sole stays at least 6.0 thick. The machined top is the datum for every part on it; the bottom's bow goes into
+   the shims.
+3. A straightedge and feelers on the top along its drive shaft: the library sole within 0.133 over its 123 along y,
+   the cartridge sole within 0.074 over its 58.5 along x (the bows that tilt the 608s to 10 arcmin; the 15-10 checks,
+   Mounts, "receipt").
+4. A sole that still fails is re-cut in MIC-6, and its S1 ligament check is rerun with a yield read from the supplier.
+5. Write each sole's final thickness on it: each strap spacer is cut to 20 less that thickness.
 
 Nothing screws into the bench. In this order:
 1. Read the owed measurements first: the lower members' section and inner slot height (M1), the gap at each bar
@@ -85,7 +94,7 @@ Nothing screws into the bench. In this order:
 4. Each sole with its tower's lower parts on it (above) goes onto the bench beside its bars.
 5. The straps (15-65, 15-66) onto the bars' tops: an M5 and a T-nut in each bar's top slot (the strap's slot takes
    +-1.5 in x), and at each sole screw an M5 x 25 socket head with two washers through the strap and a 13.65 spacer,
-   into the sole's tapped hole. Snug only.
+   (cut to 20 less the sole's measured thickness) into the sole's tapped hole. Snug only.
 6. Register the towers in y with a gauge from the front member's inner face: at their drawn place to 0.5 behind it,
    never in front (column D's axis is at the head's front reach). Shim under the soles' corners (at most 1.6) until
    each spine stands plumb to the square in x and y, and both soles' tops are within 0.05 of each other across bar M
@@ -93,7 +102,7 @@ Nothing screws into the bench. In this order:
    stays level, then tighten the straps. Record the soles' rise: the pick program adds it to every storage Z.
 7. The rest of each tower, then the T-slot tie mounts, the adhesive tie bases (bench cleaned with alcohol) and the
    cables (`CableTies`). The U cable runs on the sole beside bar L's +x face, under the straps J1 and J2, tied to bar
-   L's side slot; it never goes over a strap's screw.
+   L's side slot; it never goes over a strap's screw, and its ties hold it against bar L, never onto a spacer.
 8. Teach every pick (XY and Z) on the machine: the shims move the faces up by as much.
 
 ## After a stall

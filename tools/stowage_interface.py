@@ -1033,14 +1033,21 @@ BearingTiltGuide = 10.0
 # axis is exactly at the head's front reach (Axes D = ReachFront): the towers are registered in y at their drawn place
 # to RegisterY behind it, never in front (a gauge from the front member's inner face at assembly), so D stays inside the
 # reach; a spent cartridge then drops at most RegisterY[1] off D's axis, inside its 1.5 radial clearance in the tube
-SoleLevelTol = 0.05                      # INTERFACE (proposed, #442): the two soles' tops within this of each other
+SoleLevelTol = 0.05                      # INTERFACE (storage lead, 2026-12-08): the two soles' tops within this
 SoleRiseMax = ShimMax + SoleFlatness     # the most the shims and a bowed sole raise the storage frame (1.85)
 HousingUplift = 213.0                    # #441, 2026-12-07: a crash's separating force on a worm housing, up (N)
-RegisterY = (0.0, 0.5)                   # INTERFACE (proposed, #442): towers' y registration, drawn place to +0.5
-MemberGap = 461.80                       # PROVISIONAL: the strip-centre gap as the coordinator relayed it (2026-12-07),
-                                         # not in the repo; the box-end residuals 3.85..3.90 give about 460.9 there
-                                         # (enclosure_interface.py). Read it at the bars (M2). StripD (458.79, ASSUMED)
-                                         # is not changed here: the frame's open question
+RegisterY = (0.0, 0.5)                   # INTERFACE (storage lead, 2026-12-08): towers' y registration, drawn place to
+                                         # +0.5 behind it
+# Fly-cut (storage lead, 2026-12-08): on arrival the owner fly-cuts each sole's top face flat on the knee mill in one
+# setup, lightly clamped, taking off at most the measured bow, so the sole stays at least SoleMinT thick; the top is
+# then checked against the receipt limits (the checks' Mounts section) and is the datum for every part on it, the
+# bottom's bow going into the shims. A sole that still fails is re-cut in MIC-6, with its yield read then. The straps'
+# spacers are cut at assembly to the bar's top less the sole's measured thickness
+SoleMinT = 6.0
+MemberGap = 461.80                       # MEAS, the owner's tape reading A2 at the strip centre (2026-12-07), relayed by
+                                         # the coordinator; PROVISIONAL at the bars (M2). The box-end residuals 3.85..3.90
+                                         # give about 460.9 there (enclosure_interface.py). StripD (458.79, ASSUMED) is
+                                         # not changed here: the frame's open question
 # Sole outlines: unions of plan rectangles (x0, x1, y0, y1), z 0..SoleT; Holes are cut through them. Library: around
 # carriage A's lowest sweep (x 95.5..147.5, y 162.12..178.0 at z 2.12: plate A's lower part and bias bar A), 1.0 off.
 # Cartridge: notched under the bottom idler block (x 248.5..253.25, y 158..176, z 1..49.85 over its tension travel)
@@ -1104,9 +1111,15 @@ SoleJoints = [
     ("J4", "M", (176.0, 216.0, 82.0, 100.0), 184.0, [(208.0, 91.0)]),       # cartridge, front wing
     ("J5", "M", (152.0, 216.0, 216.0, 236.0), 184.0, [(160.0, 226.0), (208.0, 226.0)]),   # bridge: both soles
 ]
+# Edge breaks (control box lead, 2026-12-08): where the U cable climbs onto the library sole (its front edge, y 113) and
+# off it (its back edge, y 222) at x UBarLX, the sole's top edge is broken 1 x 45 deg over (x0, x1), so the cable never
+# lies on a cut 6061 corner; filed by hand after the laser (SendCutSend cuts, it does not chamfer). The straps' spacers
+# get their ends deburred, and the ties hold the cable against bar L, never pulling it onto a spacer
+SoleEdgeBreaks = dict(Library=[(23.0, 34.0, 113.0, 1), (23.0, 34.0, 222.0, -1)], Cartridge=[])   # (x0, x1, y, +1: the
+                                         # sole lies at +y of the edge, -1: at -y); 1.0 x 45 deg
 SoleEdgeMin = 1.5                        # INTERFACE (storage lead, 2026-12-08): a sole hole's centre at least 1.5 d from
                                          # the sole's edge (d its nominal size)
-SpacerL = StorageBars["H"] - SoleT       # 13.65
+SpacerL = StorageBars["H"] - SoleT       # 13.65 as drawn; cut to StorageBars H - the sole's measured thickness
 
 
 def SoleOf(x, y):

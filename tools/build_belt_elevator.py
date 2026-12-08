@@ -2109,6 +2109,11 @@ def SolePlate(name):
         sh = b if sh is None else sh.fuse(b)
     for r in s["Notches"]:
         sh = sh.cut(Box(r[0], r[1], r[2], r[3], -1.0, SoleT + 1.0))
+    # the edge breaks under the U cable (SI.SoleEdgeBreaks): 1.0 x 45 deg on the top edge
+    for x0, x1, ye, sgn in SI.SoleEdgeBreaks[name]:
+        tri = Part.makePolygon([V(x0, ye - sgn * 0.1, SoleT - 1.1), V(x0, ye - sgn * 0.1, SoleT + 0.1),
+                                V(x0, ye + sgn * 1.1, SoleT + 0.1), V(x0, ye - sgn * 0.1, SoleT - 1.1)])
+        sh = sh.cut(Part.Face(tri).extrude(V(x1 - x0, 0, 0)))
     for x, y, kind in SoleHoles(name):
         rc, rk = HoleR(kind)
         sh = sh.cut(Cyl(rc, -1.0, SoleT + 1.0, x, y))
@@ -2309,8 +2314,9 @@ def MountChecks(g, fixed):
     # ---- 5. the straps
     out.append("  straps (%s): %d short (15-65) and %d bridge (15-66), %.3f mild steel on the bars' tops; each sole screw an "
                "M5 x 25 socket head from above through two M5 washers (1.0 each, ASSUMED), the strap %.3f and a spacer "
-               "%.2f (OD %.3f, ASSUMED stock), tapped %.2f into the sole: %.2f of thread, the tip %.2f over the sole's "
-               "bottom; each strap's other hole an M5 into a T-nut in the bar's top slot, slotted +-1.5 in x, over shim "
+               "%.2f (OD %.3f, ASSUMED stock; cut at assembly to the bar's top less the sole's measured thickness, so "
+               "the tip stays the same over the bottom after a fly-cut), tapped %.2f into the sole: %.2f of thread, the "
+               "tip %.3f over the sole's bottom; each strap's other hole an M5 into a T-nut in the bar's top slot, slotted +-1.5 in x, over shim "
                "washers equal to that sole's shim (assembly)" % (
                    ", ".join(j[0] for j in SI.SoleJoints),
                    sum(1 for j in SI.SoleJoints if len(j[4]) == 1), sum(1 for j in SI.SoleJoints if len(j[4]) > 1),
@@ -2362,8 +2368,9 @@ def MountChecks(g, fixed):
     top = max(tops_)
     zUp = SI.ShimMax + SI.SoleFlatness
     Res("  highest part z %.3f (%s) + the most shim %.2f + the soles' flatness %.2f (ASSUMED, storage lead; OWED on "
-        "receipt) = %.3f, StorageCeiling %.1f" % (top[0], top[1], SI.ShimMax, SI.SoleFlatness, top[0] + zUp,
-                                                 SI.StorageCeiling), top[0] + zUp <= SI.StorageCeiling + 1e-6)
+        "receipt) = %.3f, StorageCeiling %.1f: %.2f left at the full rise" % (
+            top[0], top[1], SI.ShimMax, SI.SoleFlatness, top[0] + zUp, SI.StorageCeiling,
+            SI.StorageCeiling - top[0] - zUp), top[0] + zUp <= SI.StorageCeiling + 1e-6)
     out.append("    the soles' rise (at most %.2f) lifts the whole storage frame: with both soles at one height every "
                "storage-internal margin stands (the library hardware under LibCeiling %.1f, C's items under the "
                "transit plane, D's landing); the pick program adds the measured rise to every storage Z, the transit "
@@ -2406,10 +2413,12 @@ def MountChecks(g, fixed):
                  "; the third 608 (y 204) sits past the carriage hole, on the region the two ligaments join, which a "
                  "uniform bow does not model" if nm == "Library" else ""))
         accept[nm] = (acc, lMax, axis)
-    out.append("    receipt (storage lead): a straightedge and feelers on each sole along its drive shaft: the library sole "
-               "bowed at most %.3f over %.0f along %s, the cartridge sole at most %.3f over %.1f along %s, else re-cut in "
-               "MIC-6 (its S1 ligament check then rerun with a yield read from the supplier's data)" % (
-                   accept["Library"] + accept["Cartridge"]))
+    Warn("    receipt (storage lead, 2026-12-08): the owner fly-cuts each sole's top flat on the knee mill (one setup, "
+         "lightly clamped, at most the measured bow off, the sole at least %.1f thick), then a straightedge and feelers "
+         "along its drive shaft: the library sole within %.3f over %.0f along %s, the cartridge sole within %.3f over "
+         "%.1f along %s; a sole that still fails is re-cut in MIC-6 (its S1 check rerun with a yield read then). The "
+         "machined top is the parts' datum; the bottom's bow goes into the shims" % (
+             (SI.SoleMinT,) + accept["Library"] + accept["Cartridge"]))
     # ---- 8. the library sole round its carriage hole (S1)
     F2 = LA["StallN"]
     hangA = sum(Weight(it) for it in LibCarriage(g, "A", g["LibPMax"]) if it.Role != "belt") + LA["StackN"]
@@ -2419,14 +2428,16 @@ def MountChecks(g, fixed):
     hx = [r for r in SI.Soles["Library"]["Rects"]]
     wW = hx[1][1] - hx[1][0]                          # the west ligament beside the hole (x 23..94.5)
     wE = hx[3][1] - hx[3][0]                          # the east one (x 148.5..173)
-    sW = 6.0 * m2 / (wW * SoleT ** 2)
+    tS = SI.SoleMinT                                   # after the fly-cut (storage lead)
+    sW = 6.0 * m2 / (wW * tS ** 2)
     fC = SI.HousingUplift                              # #441: a crash's separating force on a worm housing, up
     lE = math.hypot(SI.SoleJoints[2][4][0][0] - 125.0, SI.SoleJoints[2][4][0][1] - 139.0)
-    sE = 6.0 * fC * lE / (wE * SoleT ** 2)
-    Res("  library sole round its carriage hole (S1, 6061-T6, allowable %.0f MPa): the spine's S2 base moment %.2f N.m "
+    sE = 6.0 * fC * lE / (wE * tS ** 2)
+    Res("  library sole round its carriage hole (S1, 6061-T6, allowable %.0f MPa, at the fly-cut sole's least %.2f): "
+        "the spine's S2 base moment %.2f N.m "
         "all across the west ligament (%.1f wide): %.0f MPa; a crash's %.0f N up on the worm housing all into J3 "
         "through the east ligament (%.1f wide, lever %.0f): %.0f MPa (both conservative: the sole bears on the bench "
-        "and its own straps hold each region)" % (allow, m2 / 1000.0, wW, sW, fC, wE, lE, sE),
+        "and its own straps hold each region)" % (allow, tS, m2 / 1000.0, wW, sW, fC, wE, lE, sE),
         max(sW, sE) <= allow + 1e-6)
     # ---- 9. the beam plug stow over the cartridge sole
     out.append("  beam plug stow (x 240..257.525, y 197..212, z <= 30): the cartridge sole's top (%.2f) is its floor over "
@@ -5367,7 +5378,8 @@ BomBought = {
                 "gap at each bar is OWED (M2): read it before cutting"),
     "SpacerStrap": ("Structure", "Round spacer, aluminum, 3/8 in OD, for M5, cut to %.2f" % SI.SpacerL, "pcs", False,
                     "aluminum", "bought, cut to length", "-", "-", "ASSUMED", "#442",
-                    "one per strap sole screw, between the sole's top and the strap (SI.SpacerOD, SpacerL)"),
+                    "one per strap sole screw, between the sole's top and the strap (SI.SpacerOD, SpacerL); deburr both "
+                    "ends (the U cable passes 1.74 from J1's and J2's)"),
 }
 BomBoughtOrder = list(BomBought)
 BomMadeVendor = {"LibSpineFin": "SendCutSend", "LibBasePlate": "SendCutSend", "LibCarriagePlateA": "SendCutSend",
@@ -5386,12 +5398,15 @@ BomMadeStatusAdd = {     # ADDED (#442)
                                       "dropped it needs a mount with no bench screw (#442's notes)"),
     "RiserTiePost": ("OPEN", "#390", "NOT TO BE BUILT: #390 removes it; if #390 is dropped, a steel tongue on the bench to "
                                      "the back member's inner slot (#442's notes)"),
-    "LibBasePlate": ("ASSUMED", "#442", "the library sole plate; on receipt the bow along y (the drive shaft) within "
+    "LibBasePlate": ("ASSUMED", "#442", "the library sole plate; on receipt the owner fly-cuts its top flat (at most "
+                                        "the bow off, at least 6.0 thick), then the bow along y (the drive shaft) within "
                                         "the checks' receipt limit (the 608s at 10 arcmin, SI.BearingTiltGuide), else "
                                         "re-cut in MIC-6 (storage lead); the worm housing's 4 x M3 holes are cut here, "
-                                        "their screws and inserts are #441's"),
-    "CartSolePlate": ("ASSUMED", "#442", "the cartridge sole plate; on receipt the bow along x (the drive shaft) within "
-                                         "the checks' receipt limit, else re-cut in MIC-6 (storage lead); the worm "
+                                        "their screws and inserts are #441's; file its top edge 1 x 45 deg where the U "
+                                        "cable crosses it (x 23..34 at y 113 and 222, SI.SoleEdgeBreaks)"),
+    "CartSolePlate": ("ASSUMED", "#442", "the cartridge sole plate; on receipt the owner fly-cuts its top flat (at most "
+                                         "the bow off, at least 6.0 thick), then the bow along x (the drive shaft) "
+                                         "within the checks' receipt limit, else re-cut in MIC-6 (storage lead); the worm "
                                          "housing's 4 x M3 holes are cut here, their screws and inserts are #441's"),
     "StrapShort": ("ASSUMED", "#442", "SI.SoleJoints J1 to J4: 40 x 20, a slot (+-1.5) and a hole 24 apart"),
     "StrapBridge": ("ASSUMED", "#442", "SI.SoleJoints J5, over bar M to both soles: 64 x 20, a hole 24 either side of "
