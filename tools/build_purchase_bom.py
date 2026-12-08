@@ -159,6 +159,8 @@ TowerSplit = {
                  "Choose the 6 mm bore on the order line (worm shaft side, read 2026-12-08).")],
 }
 TowerNote = {
+    "8910K693": "#442 merged: the posts are now cut 2 x 47.2 (BoM lines 59, 60), so the 1/2 ft bar still covers "
+                "both; released from the review's hold.",
     "1120-7744": "Bore read on VXB's page 2026-12-08: 8 mm, 6 mm belt groove, 2 set screws; OD, hub length, width and "
                  "set screw size are not listed: measure one on arrival before cutting the posts or drilling the base "
                  "bar (three clearances rest on it, tower review #451). The page's price labels look swapped; $19.99 "
@@ -167,7 +169,6 @@ TowerNote = {
 # Tower lines held after the tower review (#451 pass 1, coordinator 2026-12-08): pn -> reason
 TowerHold = {
     "6056N16": "#441 changes the collars and spacers (tower review #451)",
-    "8910K693": "the posts' cut length changes with #442 (tower review #451)",
 }     # storage lead 2026-12-08: the fallbacks are bought only if the primary fails
 
 
@@ -233,6 +234,12 @@ def TowerLines():
             continue
         q, unit = Qty(r.get("Qty", ""))
         quote = r.get("Deburred", "")
+        if part.startswith("15-13 "):     # #442 grew the base plate into the library sole (v04): its own line
+            Add("Required", "storage towers", part + " (" + r.get("Material and stock", "") + ")", "SendCutSend",
+                "15-13 v03", q, unit, None, date, src, "not needed",
+                "superseded by #442: 15-13 v04 is the 150 x 123 library sole (held line below); the order list's "
+                "quote is for the old 80.9 x 40 plate")
+            continue
         Add("Required", "storage towers", part + " (" + r.get("Material and stock", "") + ")", "SendCutSend",
             re.sub(r" .*", "", part), q, unit, None, date, src, "held",
             "HELD until #427 merges (holes and fits); pricing-only quote 2026-12-07: %s deburred, %s cut only. %s"
@@ -265,8 +272,9 @@ def TowerLines():
         "stock first", "order list, From stock")
     Add("Required", "storage towers", "Taps M4 and M5 and tap wrench", "McMaster-Carr", "8305A34, 8305A36, 25605A63",
         1, "set", None, "", src, "on hand", "owner 2026-12-07: on hand, dropped from the order (-$32.19)")
-    Add("Required", "storage towers", "Tie bases and cable clips (#414)", "in house", "-", 1, "set", None, "", src,
-        "on hand", "printed in house in PETG; no purchase")
+    Add("Required", "storage towers", "Cable clips with standoff on C's tube (#414)", "in house", "-", 3, "pcs", None,
+        "", src, "on hand", "printed in house in PETG; no purchase. The tie bases are now bought adhesive-backed "
+        "mounts (#442, line below)")
 
 
 def TowerCrossCheck():
@@ -499,11 +507,48 @@ def HandLines():
         "count: 2 for the printed tab B 15-22 (its 2 x M3 clamp screws), 8 for the motor faces on the printed worm "
         "housings (4 x M3 per NEMA 17; skip if the housings are tapped or self-threaded), 16 for #441's housing "
         "halves and hold-down (the held #441 line); buy one pack; size the insert to the holes #427 draws")
-    Add("Required", s, "Flat and button head screws, class 8.8: 6 x M3 ISO 10642, 2 x M4 ISO 10642, 8 x M3 ISO 7380",
-        "McMaster-Carr", "not read", 16, "pcs", Unread, "", TowerBomCsv + " (lines 86 to 89); " + rv, "to buy",
-        "the screw kits are socket head only. M3 flat head: 4 pad arm to root block (#440), 2 cartridge idler angle; "
-        "M4 flat head: 2 idler head tongue; M3 button head: 4 beam standoffs x 2. Lengths not designed: take them "
-        "from #427's drawings; price not read")
+    Add("Required", s, "Flat and button head screws, class 8.8: 6 x M3, 10 x M4 and 2 x M5 ISO 10642, 8 x M3 ISO 7380",
+        "McMaster-Carr", "not read", 26, "pcs", Unread, "", TowerBomCsv + " (lines 94 to 99); " + rv, "to buy",
+        "the screw kits are socket head only. M3 flat head: 4 pad arm to root block (#440), 2 cartridge idler angle "
+        "to the sole; M4 flat head: 2 idler head tongue, 8 bearing carriers to the soles from below (#442); M5 flat "
+        "head: 2 cartridge posts to the sole from below (#442); M3 button head: 4 beam standoffs x 2. Lengths not "
+        "designed: take them from #427's drawings; price not read")
+    # Tower mounts to the gantry, #442 (merged as #455): from the generated BoM, no bench screws
+    bom = TowerBomCsv + " (line %s, #442)"
+    Add("Required", s, "Aluminum extrusion 2020, 6 mm slot: 2 bars cut 459.8", "-", "HFS5-2020 or the owner's stock",
+        2, "cut pieces", None, "", bom % "29", "stock first",
+        "from the box's 2020 10-pack (2 sticks spare after the box and the operator panel), else Misumi HFS5-2020; "
+        "cut to the gap between the lower members' inner faces - 2: the gap at each bar is OWED (M2), read it before "
+        "cutting")
+    Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, for the bar end angles 15-67 (4 cut 20)", "McMaster-Carr",
+        "not read", 1, "length", Unread, "", bom % "87", "to buy",
+        "stock size ASSUMED in the BoM, part number not read; cut 20 and drilled in house (one hole, one slot, per "
+        "the 15-67 STEP); a 1 ft length covers the four")
+    Add("Required", s, "Round spacer, aluminum, 3/8 in OD, for M5, cut to 13.65", "McMaster-Carr", "not read", 6, "pcs",
+        Unread, "", bom % "30", "to buy", "one per strap sole screw; deburr both ends (the U cable passes 1.74 "
+        "from two of them); part not chosen in the BoM")
+    Add("Required", s, "Shim pack, steel or brass, 0.05 to 0.5 mm", "McMaster-Carr", "not read", 2, "packs", Unread, "",
+        bom % "92", "to buy", "under the soles' corners (at most 1.6) and as washers under each strap's bar end; "
+        "part not chosen")
+    Add("Required", s, "Cable tie mount for a 2020 slot (6 mm), T-slot", "-", "-", 8, "pcs", Unread, "", bom % "91",
+        "to buy", "on bar L (side slot) and bar M (top slot) where cables cross or follow them; part not chosen")
+    Add("Required", s, "Cable tie mount, adhesive-backed, M3 screw hole, 12 x 12 x 6, for 4.8 mm ties", "-", "-", 13,
+        "pcs", Unread, "", bom % "108", "to buy", "3 screwed into a sole, the rest stuck to the bench (clean it with "
+        "alcohol first); size ASSUMED until a part is chosen, then the checks rerun; replaces #414's printed "
+        "screw-down bases where there is no bench screw")
+    Add("Required", s, "M5 T-nuts (13), M5 washers (12), M5 socket head screws (#442's share of 33)", "-", "-", 1,
+        "set", None, "", TowerBomCsv + " (lines 98, 100, 101, #442)", "stock first",
+        "the box's roll-in M5 T-nut 100-pack and M5 assortment (bom_frame.csv)")
+    for stem, size, flat in (("15-13 v04 Lib sole plate", "150 x 123 x 6.35", "0.133"),
+                             ("15-63 v01 Cart sole plate", "156 x 58.5 x 6.35", "0.074")):
+        Add("Required", s, stem + " (6061, %s mm)" % size, "SendCutSend", stem.split()[0], 1, "pcs", None, "",
+            bom % ("33" if "15-13" in stem else "83"), "held",
+            "HELD until #427 merges (holes and fits). The #442 builder expects MIC-6 cast plate for both soles: the "
+            "flatness limit is %s mm; on receipt the owner fly-cuts the top (at least 6.0 thick) and checks the bow "
+            "along the drive shaft, else re-cuts in MIC-6. Not quoted." % flat)
+    for stem, q in (("15-65 v01 Storage strap short", 4), ("15-66 v01 Storage strap bridge", 1)):
+        Add("Required", s, stem + " (mild steel 3.18 mm)", "SendCutSend", stem.split()[0], q, "pcs", None, "",
+            bom % ("85" if "15-65" in stem else "86"), "held", "HELD until #427 merges; not quoted")
     Add("Tier 1", s, "Heat-set inserts M2 for the PET-CF carriages", "McMaster-Carr", "not read", 20, "pcs", Unread,
         "", TowerBomCsv + " (line 85); " + rv, "held",
         "only if the carriages are printed in PET-CF (#409, no builder or STEP yet): 16 for the MGN7H blocks (4 x M2 "
