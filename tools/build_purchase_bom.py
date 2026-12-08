@@ -168,6 +168,17 @@ TowerNote = {
                  "bar (three clearances rest on it, tower review #451). The page's price labels look swapped; $19.99 "
                  "is the store's price, confirm at checkout.",
 }
+# #439 (merged as #457): its notes on the order list's cut and machined parts
+PullGate = (" Also gated by #439's bench steps (docs/storage/BELT_TENSION.md): the belt EA measurement and the clamp "
+            "pull test must pass before the racks, tabs or carriages are ordered.")
+SCSExtra = {
+    "15-21": "; v05 (#439): the rack's pocket and 5 tapped M3, requote." + PullGate,
+    "15-14": "; v05 (#439) adds 4 x 3.4 holes for the cheeks' draw screws: requote.",
+    "15-15": "; v04 (#439): one hub cheek (the 625 seat reamed 16 H7, 2 x M3 edge-tapped), the other is now 15-68 "
+             "(line below): order 1, not the quote's 2.",
+    "15-44": "; v04 (#439): the belt groove and rack recess milled in." + PullGate,
+    "15-45": "; v04 (#439): as 15-44." + PullGate,
+}
 # Tower lines held after the tower review (#451 pass 1, coordinator 2026-12-08): pn -> reason
 TowerHold = {
 }     # storage lead 2026-12-08: the fallbacks are bought only if the primary fails
@@ -261,8 +272,9 @@ def TowerLines():
             continue
         Add("Required", "storage towers", part + " (" + r.get("Material and stock", "") + ")", "SendCutSend",
             re.sub(r" .*", "", part), q, unit, None, date, src, "held",
-            "HELD until #427 merges (holes and fits); pricing-only quote 2026-12-07: %s deburred, %s cut only. %s"
-            % (quote, r.get("Cut only", ""), r.get("Note", "").replace("pricing only; ", "")))
+            "HELD until #427 merges (holes and fits); pricing-only quote 2026-12-07: %s deburred, %s cut only. %s%s"
+            % (quote, r.get("Cut only", ""), r.get("Note", "").replace("pricing only; ", ""),
+               SCSExtra.get(re.sub(r" .*", "", part), "")))
     for r in sec.get("Machine shop (SendCutSend CNC and Xometry)", []):
         part = r.get("Part", "")
         rec = r.get("Recommended", "")
@@ -279,7 +291,8 @@ def TowerLines():
             vendor, re.sub(r" .*", "", part), q, unit, None, date, src, "held",
             ("only if the PET-CF printed carriages (#409) fail; " if fallback else "")
             + "HELD until #427 merges (holes and fits); pricing-only quote 2026-12-07: "
-            + rec.replace("pricing only; ", "").replace("**", ""))
+            + rec.replace("pricing only; ", "").replace("**", "")
+            + SCSExtra.get(re.sub(r" .*", "", part), ""))
     # Lines the order list names but does not table
     Add("Required", "storage towers", "Threadlocker, medium strength (spine base joints)", "-", "-", 1, "bottle",
         None, "", src, "on hand", "the control box's blue threadlocker (docs/wiring/bom_frame.csv, on hand)")
@@ -524,11 +537,11 @@ def HandLines():
         "clamps spigot 15-60, saddle 15-38 and base bar 15-41 at 4.0 N.m; the M5 kits run 8 to 35 mm; its tip "
         "stands 2.45 from the drive pulley's hub flange, so do not use a longer screw. Black oxide 12.9 (stronger "
         "than the 8.8 the torque assumes); blue zinc 91502A158 is 10 for $8.96")
-    Add("Required", s, "Heat-set inserts M3 x 0.5 for PETG, brass, tapered, 3.8 mm long (10 used)", "McMaster-Carr",
+    Add("Required", s, "Heat-set inserts M3 x 0.5 for PETG, brass, tapered, 3.8 mm long (8 used)", "McMaster-Carr",
         "94180A331", 1, "pack of 100", 20.44, "2026-12-08",
         TowerBomCsv + " (lines 85 and 86); " + rv, "to buy",
-        "count: 2 for the printed tab B 15-22 (its 2 x M3 clamp screws), 8 for the motor faces on the printed worm "
-        "housings (4 x M3 per NEMA 17; skip if the housings are tapped or self-threaded). #441 dropped its 16: the "
+        "count: 8 for the motor faces on the printed worm housings (4 x M3 per NEMA 17; skip if the housings are "
+        "tapped or self-threaded). Tab B 15-22 is laser 6061 with tapped M3 since #439, and #441 dropped its 16: the "
         "housings now stand on M3 studs and screws tapped in the sole. Size the holes to this insert in #427 (the "
         "6.4 mm long 94180A333 is 100 for $27.84)")
     # Flat and button heads: the screw kits are socket head only. Lengths from ASSEMBLY.md where it gives them,
@@ -558,6 +571,26 @@ def HandLines():
         "ASSUMED by builder #452 (12 mm is 93070A070, 25 for $8.51; 16 mm is 93070A073, 50 for $12.94)")
     Add("Required", s, "M3 nuts (4) and washers 7 x 0.5 (4) for the housing studs", "-", "-", 1, "set", None, "",
         TowerBomCsv + " (lines 105, 106, #441)", "stock first", "the M3 socket head kit includes nuts and washers")
+
+    # Belt tension and clamps, #439 (merged as #457)
+    b439 = TowerBomCsv + " (line %s, #439)"
+    Add("Required", s, "GT2 belt, 6 mm, 2,000 mm, second length (EA rig and pull test)", "McMaster-Carr", "3682N1", 1,
+        "pcs", 15.08, "2026-12-07", "docs/storage/BELT_TENSION.md (EA bench step 1); " + OrderMd, "to buy",
+        "the EA bench step cuts about 1.2 m from the reel before the tower lengths (740 + 810 mm): 2.75 m in all, "
+        "more than the one 2 m length in the order list. Price as read in the order list. The 0.01 g scale, "
+        "kitchen scale, caliper and luggage scale or spring balance for the bench steps are taken as on hand")
+    Add("Required", s, "15-22 v04 Lib tab B (6061, 6.35 mm, laser)", "SendCutSend", "15-22", 1, "pcs", None, "",
+        b439 % "42", "held", "HELD until #427 merges. The order list printed tab B in PETG; #439 makes it a laser "
+        "6061 part with the rack's pocket and tapped M3. Not quoted." + PullGate)
+    Add("Required", s, "15-68 v01 Lib idler cheek plain (6061, 6.35 mm, laser)", "SendCutSend", "15-68", 1, "pcs",
+        None, "", b439 % "88", "held", "HELD until #427 merges; new in #439; not quoted")
+    Add("Required", s, "15-72 v01 Lib belt clamp plate (mild steel 3.18 mm, laser)", "SendCutSend", "15-72", 2, "pcs",
+        None, "", b439 % "91", "held", "HELD until #427 merges; new in #439; not quoted")
+    Add("Required", s, "15-69 Lib belt rack (2) and 15-70 Cart belt rack (2), PET-CF prints", "in house", "-", 4, "pcs",
+        None, "", b439 % "89, 90", "held", "printed in house from the PET-CF on hand, no purchase; print one of "
+        "each for the pull test first." + PullGate)
+    Add("Required", s, "M3 x 14 draw screws (4, cheeks) and M3 clamp plate screws (4)", "-", "-", 1, "set", None, "",
+        TowerBomCsv + " (line 104, #439)", "stock first", "from the M3 socket head kit")
 
     # Tower mounts to the gantry, #442 (merged as #455): from the generated BoM, no bench screws
     bom = TowerBomCsv + " (line %s, #442)"
