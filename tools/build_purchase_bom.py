@@ -149,7 +149,26 @@ TowerVendors = {"McMaster-Carr": "McMaster-Carr", "StepperOnline": "StepperOnlin
                 "Digi-Key": "Digi-Key", "Amazon": "Amazon"}
 # Tower lines that are not Required (storage lead may move more; tell the builder)
 TowerTier1 = {"1528-2526-ND": "range fallback: needed only if the 3 mm pair is too weak behind its slits (#387 bench)"}
-TowerFallbackTier = "Tier 2"     # storage lead 2026-12-08: the fallbacks are bought only if the primary fails
+TowerFallbackTier = "Tier 2"
+# One order-list line that must be ordered as two (tower review #451): McMaster 6133N11 is one part number with
+# a bore selector (read 2026-12-08: 4, 5, 6 and 8 mm, $4.67 each), so the bore goes on each order line.
+TowerSplit = {
+    "6133N11": [(", 5 mm bore", "6133N11, 5 mm bore (mcmaster.com/6133N11-6133N112)", 2,
+                 "Choose the 5 mm bore on the order line (motor side, read 2026-12-08)."),
+                (", 6 mm bore", "6133N11, 6 mm bore (mcmaster.com/6133N11-6133N113)", 2,
+                 "Choose the 6 mm bore on the order line (worm shaft side, read 2026-12-08).")],
+}
+TowerNote = {
+    "1120-7744": "Bore read on VXB's page 2026-12-08: 8 mm, 6 mm belt groove, 2 set screws; OD, hub length, width and "
+                 "set screw size are not listed: measure one on arrival before cutting the posts or drilling the base "
+                 "bar (three clearances rest on it, tower review #451). The page's price labels look swapped; $19.99 "
+                 "is the store's price, confirm at checkout.",
+}
+# Tower lines held after the tower review (#451 pass 1, coordinator 2026-12-08): pn -> reason
+TowerHold = {
+    "6056N16": "#441 changes the collars and spacers (tower review #451)",
+    "8910K693": "the posts' cut length changes with #442 (tower review #451)",
+}     # storage lead 2026-12-08: the fallbacks are bought only if the primary fails
 
 
 def TowerLines():
@@ -169,8 +188,8 @@ def TowerLines():
             name = r.get("Line", "")
             if name.startswith("**"):
                 stated = Money(r.get("Line total", ""))
-                mine = round(sum(LineTotal(x) or 0 for x in Lines
-                                 if x["Source"] == src and x.get("_sec") == title), 2)
+                mine = round(sum(x["Qty"] * x["Unit price"] for x in Lines if x["Source"] == src
+                                 and x.get("_sec") == title and x["Unit price"] is not None), 2)
                 if stated is not None and abs(stated - mine) > 0.011:
                     Problem("%s: section %s total %.2f, lines add to %.2f" % (src, title, stated, mine))
                 continue
@@ -191,7 +210,21 @@ def TowerLines():
             if pn in TowerTier1:
                 tier = TowerFallbackTier
                 notes = TowerTier1[pn] + "; " + notes
-            Add(tier, "storage towers", name, vendor, pn, q, unit, price, date, src, "to buy", notes)
+            status = "to buy"
+            if pn in TowerHold:
+                status = "held"
+                notes = "HELD: %s. %s" % (TowerHold[pn], notes)
+            if pn in TowerSplit:
+                for part, spn, sq, snote in TowerSplit[pn]:
+                    Add(tier, "storage towers", name + part, vendor, spn, sq, unit, price, "2026-12-08", src, status,
+                        snote + " " + notes)
+                    Lines[-1]["_sec"] = title
+                if sum(x[2] for x in TowerSplit[pn]) != q:
+                    Problem("%s: split of %s does not add to %s" % (src, pn, q))
+                continue
+            if pn in TowerNote:
+                notes = TowerNote[pn] + " " + notes
+            Add(tier, "storage towers", name, vendor, pn, q, unit, price, date, src, status, notes)
             Lines[-1]["_sec"] = title
     # Cut parts: SendCutSend, held until #427
     for r in sec.get("SendCutSend", []):
@@ -308,7 +341,9 @@ def FrameLines():
         if plan == "not bought":
             if "TB6600" in r["Item"]:
                 Add(tier, sub, r["Item"], "-", "TB6600", 1, "pcs", None, "", FrameBomCsv, "not needed",
-                    "bought as the two EASON TB6600 in the storage towers section (owner 2026-12-07)")
+                    "bom_frame.csv says buy the same model as the seven on hand; the owner chose two EASON TB6600 "
+                    "on 2026-12-07 (one for U, one spare or for I), listed in the storage towers section, so this "
+                    "line is not bought (tower review #451)")
             elif r["Source"] in ("on hand", "lab stock", "shop", "printed", "spare parts"):
                 Add(tier, sub, r["Item"], "-", pn, q, r["Order unit"], None, "", FrameBomCsv,
                     "on hand" if r["Source"] in ("on hand", "shop", "printed", "spare parts") else "stock first",
@@ -451,6 +486,28 @@ def HandLines():
                  "uxcell 1-in 9-out distribution blocks (5)", "Aluminum DIN rails, 18 in, five, cut 2026-12-06"):
         Add("Required", s, part, "-", "-", 1, "set", None, "", "owner's on-hand list (2026-10-18, 2026-12-06)",
             "on hand", "")
+
+    # Storage towers: lines the order list misses (tower review #451 pass 1, coordinator 2026-12-08)
+    s = "storage towers"
+    rv = "tower review #451 (pass 1)"
+    Add("Required", s, "Socket head screw M5 x 90, class 8.8 alloy steel (cartridge axial joint)", "McMaster-Carr",
+        "not read", 1, "pcs", Unread, "", "docs/storage/ASSEMBLY.md (step 3, torque table); " + rv, "to buy",
+        "clamps spigot 15-60, saddle 15-38 and base bar 15-41 at 4.0 N.m; the M5 kits run 8 to 35 mm; its tip "
+        "stands 2.45 from the drive pulley's hub flange, so do not use a longer screw; price not read")
+    Add("Required", s, "Heat-set inserts M3 for PETG", "McMaster-Carr", "not read", 26, "pcs", Unread, "",
+        TowerBomCsv + " (lines 85 and 86); " + rv, "to buy",
+        "count: 2 for the printed tab B 15-22 (its 2 x M3 clamp screws), 8 for the motor faces on the printed worm "
+        "housings (4 x M3 per NEMA 17; skip if the housings are tapped or self-threaded), 16 for #441's housing "
+        "halves and hold-down (the held #441 line); buy one pack; size the insert to the holes #427 draws")
+    Add("Required", s, "Flat and button head screws, class 8.8: 6 x M3 ISO 10642, 2 x M4 ISO 10642, 8 x M3 ISO 7380",
+        "McMaster-Carr", "not read", 16, "pcs", Unread, "", TowerBomCsv + " (lines 86 to 89); " + rv, "to buy",
+        "the screw kits are socket head only. M3 flat head: 4 pad arm to root block (#440), 2 cartridge idler angle; "
+        "M4 flat head: 2 idler head tongue; M3 button head: 4 beam standoffs x 2. Lengths not designed: take them "
+        "from #427's drawings; price not read")
+    Add("Tier 1", s, "Heat-set inserts M2 for the PET-CF carriages", "McMaster-Carr", "not read", 20, "pcs", Unread,
+        "", TowerBomCsv + " (line 85); " + rv, "held",
+        "only if the carriages are printed in PET-CF (#409, no builder or STEP yet): 16 for the MGN7H blocks (4 x M2 "
+        "each) and 4 for the belt wedges")
 
     # Spin coater
     s = "spin coater"
