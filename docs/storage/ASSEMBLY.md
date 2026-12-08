@@ -77,11 +77,26 @@ Cartridge (the control box out: the cartridge shaft goes in or out only with the
 3. The shaft from +x, then the pulley under the base bar, the roll pin and the end play check, the worm unit and the
    upper half and its 2 studs (Worm stage).
 4. The saddle, the spigot and the axial M5, then the tube and its 2 x M4 (above). Then the rails and blocks, and
-   carriages C and D: per block, a steel clamp bar (15-86) in the pocket in the plate's outer face (open to the
-   plate's +x end) and 2 x M2 x 6 socket head through it, in the block's +x column only, 0.12 N.m with a torque
-   driver: the printed plate keeps the preload low (#427; the -x column would cut #439's belt groove). Recheck the
-   torque after a day; a printed joint creeps. HELD for #460: with one screw column the block joint fails S2
-   (about 1100 N per screw against 1241 N strip), so 15-44, 15-45 and 15-86 are not made until #460 is settled.
+   carriages C and D: per block, two steel clamp bars (15-86), one per screw column, and 4 x M2 socket head, two
+   through each bar's notches, 0.12 N.m with a torque driver: the printed plate keeps the preload low (#427). A bar
+   has no holes: two notches open on one long edge take the screws. Put both bars in with the notches toward the
+   plate's -x end, each pushed home against its pocket's closed end; then the notches sit on the screw holes. Seen
+   from the plate's outer face (#460):
+
+       plate -x end |>  [<-x bar  ]|   ...web root, groove...   |[<+x bar     ]  <| plate +x end
+                         ^ notched edge     closed ends |...|         ^ notched edge
+
+   A +x bar turned round covers its screw holes. A -x bar turned round only lines up when it stands 2 mm out past
+   the plate's -x end: it must end flush inside the plate.
+
+   - The -x bar slides into its pocket in the boss (the 1/16 in step on the plate's -x part) from the plate's -x
+     end, under the web's root. It takes 2 x M2 x 8, driven through the web's 4.5 access holes with a 1.5 hex key.
+   - WARNING, the +x column: the +x bar slides into its pocket from the plate's +x end and takes 2 x M2 x 6 only.
+     An M2 x 8 there bottoms in the block's 2.5 thread: the driver reaches its torque and nothing is clamped. Its
+     head then stands about 1.7 above the others, the only sign. Keep the two lengths in separate trays, count the
+     x 6 into the +x column before you start, and check that every +x head sits on its bar.
+
+   Recheck the torque after a day; a printed joint creeps.
 5. The idler head, the belt, the StorageTie.
 6. The C and D tubes last. They sit 38 over the housing; for service the housing's halves lift under them and leave
    toward -y (Worm stage, Service).

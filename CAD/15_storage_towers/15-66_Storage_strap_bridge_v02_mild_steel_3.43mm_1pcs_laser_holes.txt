@@ -1,0 +1,14 @@
+15-66_Storage_strap_bridge_v02_mild_steel_3.43mm_1pcs_laser: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-66_Storage_strap_bridge_v02_mild_steel_3.43mm_1pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: laser. Size 64.00 x 20.00 x 3.43.
+
+Laser holes are in the STEP. Holes under the sheet's thickness (3.43), across its edge, tapped or countersunk are not in the STEP: drill them in house from 15-66_Storage_strap_bridge_v02_mild_steel_3.43mm_1pcs_laser_template.pdf (print it at 100 %), as this table says.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1       8.00    10.00     3.43  -z   5.5 clearance, through; laser (M5 x 23 SHCS: library sole to the bars: 4 straps, 1 x M5 from above through each, tapped in the sole)
+  H2      56.00    10.00     3.43  -z   5.5 clearance, through; laser (M5 x 23 SHCS: cartridge sole to bar M: 2 straps, 1 x M5 from above through each, tapped in the sole)
+  H3      32.00    10.00     3.43  -z   slot (in the part's profile); laser (M5 x 7 SHCS: straps to the bars: 1 x M5 into a T-nut in the bar's top slot each)
+
+Other round holes of the part's profile (drawn in the STEP unless marked in house): 4
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

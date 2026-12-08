@@ -1,6 +1,6 @@
-15-60_Cart_saddle_spigot_v01_1018_bar_0.5in_1pcs_stock: holes and fits (tools/build_belt_elevator.py, #427)
+15-60_Cart_saddle_spigot_v02_1018_bar_0.5in_1pcs_stock: holes and fits (tools/build_belt_elevator.py, #427)
 
-Frame: millimetres from the corner of the part's bounding box, as in 15-60_Cart_saddle_spigot_v01_1018_bar_0.5in_1pcs_stock.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Frame: millimetres from the corner of the part's bounding box, as in 15-60_Cart_saddle_spigot_v02_1018_bar_0.5in_1pcs_stock.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
 Process: stock. Size 12.85 x 12.85 x 50.00.
 
 Holes of the fastener table (screw size x length, head kind: joint):
