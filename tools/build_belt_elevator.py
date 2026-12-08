@@ -126,8 +126,8 @@
 # guide it
 #   and take the strand's pull and its moment in bearing; they are never loosened. An M4 cup-point set screw tapped
 #   in the base bar (15-41 v04) bears on the block's top edge and holds the belt's upward pull; turning it is the whole
-#   adjustment: +-2.0 of travel about z 40 sets the loop length +-1.7 (no toothed steps). The carriage's toothed slot
-#   and wedge stay the fixed belt end.
+#   adjustment: +-2.0 of travel about z 40 sets the loop length +-1.7 (no toothed steps). CHANGED (#439): the belt
+#   ends mesh with a printed rack in the carriage's groove (CartGroove), the fixed belt end.
 #   the lower cartridge worm housing (15-34 v04) gets a relief round the bottom axle's end, over its travel, where the
 #   moved nut would have reached into its +x face; its wall there stays 5.5 (printed-wall rule 4.0).
 #   The carriage webs keep v4's stop (PC WebStopX), so 15-44 and 15-45 do not change; the sweep checks them.
@@ -253,8 +253,12 @@ PartFiles = {
     # CHANGED (#442): v04, grown into the library sole plate under the whole library tower (SI.Soles), with its holes
     # CHANGED (#441): v05, the worm housing's 4 holes tapped M3 at the floor's corners (were M3 countersunk from below)
     "LibBasePlate": "15-13_Lib_sole_plate_v05_6061_6.35mm_1pcs_laser",
-    "LibHeadPlate": "15-14_Lib_head_plate_v04_6061_4.76mm_1pcs_laser",     # CHANGED (#417): v04, the web joins the arm
-    "LibIdlerCheek": "15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_laser",
+    # CHANGED (#417): v04, the web joins the arm. CHANGED (#439): v05, its wide part over the wider cheeks (to x 132.75)
+    "LibHeadPlate": "15-14_Lib_head_plate_v05_6061_4.76mm_1pcs_laser",
+    # CHANGED (#439): the cheeks hang on draw screws and differ (LA CheekXSide): 15-15 is the hub (-y) cheek, v04, and
+    # the plain (+y) cheek is 15-68
+    "LibIdlerCheek": "15-15_Lib_idler_cheek_hub_v04_6061_6.35mm_1pcs_laser",
+    "LibIdlerCheekPlain": "15-68_Lib_idler_cheek_plain_v01_6061_6.35mm_1pcs_laser",
     # CHANGED (#436): v04, the blind 22 H7 seat with a 19.6 lip hole (the floating bearing); the owner mills it
     "ShaftBlockLib": "15-16_Lib_shaft_block_v04_6061_10mm_1pcs_machined",
     "RailStopLib": "15-17_Lib_rail_stop_v03_1018_bar_0.1875x1.25in_2pcs_stock",
@@ -262,8 +266,10 @@ PartFiles = {
     "LibCarriagePlateA": "15-18_Lib_carriage_plate_A_v04_mild_steel_6.35mm_1pcs_laser",
     "LibCarriagePlateB": "15-19_Lib_carriage_plate_B_v04_6061_6.35mm_1pcs_laser",
     "LibBiasBar": "15-20_Lib_bias_bar_A_v04_mild_steel_9.53mm_1pcs_laser",
-    "LibTabA": "15-21_Lib_tab_A_v04_steel_6.35mm_1pcs_laser",     # CHANGED (#410): v04, 17.0 deep (bias bar face)
-    "LibTabB": "15-22_Lib_tab_B_v03_6061_6.35mm_1pcs_laser",
+    # CHANGED (#410): v04, 17.0 deep (bias bar face). CHANGED (#439): v05 (B v04), the rack's pocket in the belt face
+    # and grown in y to the rack's width (LA RackY)
+    "LibTabA": "15-21_Lib_tab_A_v05_steel_6.35mm_1pcs_laser",
+    "LibTabB": "15-22_Lib_tab_B_v04_6061_6.35mm_1pcs_laser",
     # CHANGED (#440): v03, the root notched over block 1's screw heads
     "LibPadArmA": "15-23_Lib_pad_arm_A_v03_mild_steel_6.35mm_1pcs_laser",
     "LibPadArmB": "15-24_Lib_pad_arm_B_v03_6061_6.35mm_1pcs_laser",
@@ -308,8 +314,9 @@ PartFiles = {
     # CHANGED (#430): 6061 .187, laser, around the 3693N11 idler, with face-drilled joints
     "IdlerBlockCD": "15-42_Cart_idler_block_v02_6061_4.75mm_1pcs_laser",
     "IdlerHeadCD": "15-43_Cart_idler_head_v04_6061_4.75mm_1pcs_laser",
-    "CarriageArmC": "15-44_Cart_carriage_C_v03_6061_1pcs_machined",
-    "CarriageArmD": "15-45_Cart_carriage_D_v03_6061_1pcs_machined",
+    # CHANGED (#439): v04, the belt groove and the rack's recess in the plate's inner face (PC Groove)
+    "CarriageArmC": "15-44_Cart_carriage_C_v04_6061_1pcs_machined",
+    "CarriageArmD": "15-45_Cart_carriage_D_v04_6061_1pcs_machined",
     "PadCart": "15-46_Cart_pad_v03_6061_4.76mm_2pcs_laser",
     "StorageTie": "15-47_Storage_tie_v03_mild_steel_1.88mm_1pcs_laser",
     "StowPointPost": "15-48_Stow_point_post_v02_1018_bar_12mm_welded_1pcs_TBD",
@@ -338,6 +345,10 @@ PartFiles = {
     "BeamMountCB2Tx": "15-58_Beam_standoff_B2_tx_v01_1pcs_N0.4_PETG",
     # ADDED (#440): the pad arms' root blocks (LA RootBlockX), one per library carriage
     "LibArmRoot": "15-64_Lib_arm_root_block_v01_6061_bar_0.5x0.75in_2pcs_stock",
+    # ADDED (#439): the belt clamps' printed toothed racks and the library clamp plates (LA Rack, PC Groove)
+    "LibBeltRack": "15-69_Lib_belt_rack_v01_2pcs_N0.4_PET-CF",
+    "CartBeltRack": "15-70_Cart_belt_rack_v01_2pcs_N0.4_PET-CF",
+    "LibBeltClamp": "15-72_Lib_belt_clamp_plate_v01_mild_steel_3.18mm_2pcs_laser",
 }
 
 # CHANGED (v2): P keeps v1's values for the record, but no code reads these any more, since v1's per-column loops,
@@ -636,7 +647,25 @@ LA = dict(
     # pad ring A. Tab A starts at the bar's face and keeps its belt face, so it grows 16.75 -> 17.0 in y (v04)
     BiasX=(96.5, 147.5),
     BiasY1=168.475 + 9.525, BiasTopDrop=13.5, BiasBotDrop=116.0, NotchX=(108.5, 119.5), NotchTopDrop=72.5,
-    TabT=6.35, TabH=24.0,   # belt clamp tab, on the run's inner face (clamp plate and screws not modelled)
+    TabT=6.35, TabH=24.0,   # belt clamp tab, on the run's inner face
+    # ADDED (#439, storage lead 2026-12-08): the belt clamp. Both belt ends of a run mesh, teeth to teeth, with a
+    # printed PET-CF toothed rack (15-69, GT2 profile, teeth not modelled) set RackT deep into a pocket in the tab's
+    # belt face, so the run's tooth tips stay on the clamp line (LibRunFace). The pocket ends RackEnd short of the tab's
+    # ends, over y RackY. A mild steel clamp plate (15-72, ClampPlateT) on the run's back holds the teeth in mesh; its
+    # 2 x M3 at ClampScrewY go through the plate and the rack and are tapped through the tab's face. The load path is
+    # teeth -> rack -> the M3 shanks in bearing -> tab: no credit for a bond or for friction (the rule for every
+    # tower belt clamp, docs/storage/INTERFACE.md). The tab joins its carriage plate (A: through plate and bias bar)
+    # with TabScrewN x M3 along y, edge-tapped TabScrewDepth into the tab's end on the mill (the edge-tap rule)
+    # the belt (McMaster 3682N1, GT2 6 mm, fiberglass-reinforced neoprene): its modulus is not published, so EA is
+    # taken over BeltEA (ASSUMED, #435) until the bench step measures it; mu is Seiffert's 508C constant for 2M (1.4 g/m
+    # per mm of width, read 2026-12-07), weighed on the EA rig; the take-up must hold one tooth and a creep reserve
+    BeltEA=(5000.0, 20000.0), BeltMu=8.4e-3, BeltPitch=2.0, CreepReserve=2.0, TakeUpMin=4.0, CheekScrewEngage=6.0,
+    # CHANGED (#439, review): the rack starts at y 187 and both clamp screws sit on its +y side (y ClampScrewY, z
+    # ClampScrewZ from the tab's centre), so tab A's joint holes (from its -y end, TabScrewDepth of thread and a 1.25
+    # drill point) stay EdgeWallMin from the pocket and never meet a clamp screw; tab B's come from its +y end
+    RackT=1.5, RackEnd=1.0, RackY=(187.0, 201.5), ClampPlateT=3.18, ClampScrewY=197.5, ClampScrewZ=(-6.0, 6.0),
+    TabScrewN=3, TabScrewDepth=6.0, TabScrewPitch=8.0, RackToothRoot=1.0, PrintTol=0.2, LiftMargin=0.25,
+    CheekHoleFloat=0.2,     # ADDED (#439, review): the draw screws' 3.4 holes on a 3.0 shank, the yoke's sideways float
     # CHANGED (v4): x 70.5..76.85 -> 69.0..75.35, 1.65 off the library worm housing (x 77), which the arm passes at the
     # low pads (arm bottom 75.4)
     ArmX=(69.0, 75.35),
@@ -678,8 +707,20 @@ LA = dict(
     # RS Components, 2026-11-28), one in each 6061 cheek. The idler parts first chosen carry their own small bearings,
     # which their listing does not rate (a 5 mm bore that fits inside a 20T is MR105 class, C0 about 0.17 kN). The
     # pulley's flange r 8, flange 1 thick, toothed width 7 and hub r 6.5 x 6.5 (toward +y) are ASSUMED (a common GT2 20T
-    # pulley, not read). The belt is tensioned at a clamp tab, so the shaft needs no take-up; v3's printed sliders are gone
-    CheekT=6.35, CheekX=(102.0, 126.0), CheekBelowAxle=10.0, CheekGapHub=0.75,
+    # pulley, not read). CHANGED (#439): the belt is tensioned at the idler (below); v3's printed sliders are gone
+    # CHANGED (#439, storage lead 2026-12-07/08): the take-up. Each cheek hangs from the head plate on two M3 x
+    # CheekScrewL socket head draw screws (CheekScrewX, on the cheek's mid-plane), their heads on the plate's top and
+    # their threads in holes edge-tapped CheekScrewDepth into the cheek's top edge (tap drill CheekTapDrill, on the mill:
+    # the edge-tap rule, docs/storage/INTERFACE.md). The belt pulls the idler down, so tightening the screws lifts the
+    # cheeks, the 625s, the shaft and the pulley by up to IdlerTakeUp, 2 x that of loop; the cheek top meeting the
+    # head plate is the stop. The model draws the lowest setting (the cheek tops IdlerTakeUp under the plate), so the
+    # clamp window is v4's. The screws sit where their heads clear the beam standoffs CB1Tx and CB2Tx (#451) and arm
+    # BTx, so the
+    # two cheeks differ (CheekXSide; CheekX is their envelope); their 625 seats are lasered undersize and reamed 16 H7
+    CheekT=6.35, CheekX=(96.5, 132.75), CheekBelowAxle=10.0, CheekGapHub=0.75,
+    CheekXSide={"hub": (96.5, 130.0), "plain": (98.0, 132.75)}, IdlerTakeUp=2.5,
+    CheekScrewX={"hub": (99.5, 127.0), "plain": (101.25, 129.75)}, CheekScrewDepth=10.0, CheekTapDrill=2.5,
+    CheekScrewL=14.0, CheekScrewHead=(5.5, 3.0), HeadWebX1=126.0, EdgeWallMin=1.75, EdgeLoadFrac=0.10,
     IdPul=dict(ToothW=7.0, FlangeR=8.0, FlangeT=1.0, HubR=6.5, HubL=6.5, BoreR=2.5),
     Brg625=(5.0, 16.0, 5.0), Brg625C0=380.0, BrgSF=1.5,
     PillowT=10.0,           # CHANGED from 9 for the library block: 48.7 tall / 10 = 4.9, under the 6x rule
@@ -694,7 +735,10 @@ LA = dict(
     BiasN=6.0,
     # CHANGED (v3, #282 review): 20 -> 30 N, so it exceeds 1.25 x the heavier side's hanging weight (checked); a
     # GT2 6 mm belt is set to it with a tension gauge at assembly (the value is a design choice, not measured)
-    BeltT0=30.0,
+    # CHANGED (#439): 30 -> 33 N with BeltTol, the setting tolerance (+-3 N, the frequency method, docs/storage/
+    # BELT_TENSION.md): T0 - BeltTol must exceed 1.25 x the heavier side (23.5 N after #440: 29.4 N); the structural
+    # rows take T0 + BeltTol
+    BeltT0=33.0, BeltTol=3.0,
     StallN=110.0,
     HandN=20.0,
     EAl=69000.0, GAl=26000.0, ESt=200000.0, GSt=79000.0, EPetgS=1000.0, EPetgST=2000.0,
@@ -735,7 +779,7 @@ def HeadWeb(ch):
     part, so the fuse makes one solid."""
     lap = ST["WebLap"]
     xa, ya = ST["Arm"][0]
-    yw, xc = ch["hub"][0], LA["CheekX"][1]
+    yw, xc = ch["hub"][0], LA["HeadWebX1"]      # CHANGED (#439): v04's +x corner, not the wider cheeks'
     return [(xa, ya), (xa + 2 * lap, ya - lap), (xc, ya - lap), (xc, yw + lap), (xa, yw + lap)]
 
 
@@ -905,6 +949,11 @@ PC = dict(
     # one M2 (ASSUMED, not drawn), so nothing sits above or below the plate (ClampH 0): caps there made the carriage
     # 1.7 mm too tall for the travel between the base plate and the idler head
     PlateT=4.76, PlateH=62.6, ClampH=0.0, ClampX=(239.5, 246.5),
+    # CHANGED (#439, storage lead 2026-12-08): the slot and wedges above could not be made (a 1.38 slot 62.6 deep, #451);
+    # the belt ends now mesh with a printed rack in a groove of the plate's inner face (CartGroove). ClampX is unused
+    # CHANGED (#439, review): the rack and its recess at the belt's width (the x 239 block screws' shanks reach x 240),
+    # and the end walls RackEnd long: each is a lip RackEnd x the rack's backing that bridges the recess's width
+    GrooveW=6.2, GrooveLift=0.1, RackEnd=6.0,
     WebT=9.525, WebAimX=245.0, WebFar=-48.0, PadR=54.0, PadT=4.76,
     TubeKeep=59.5,          # plan radius from a column axis that the carriage plate stays outside (tube r 58 + 1.5)
     # CHANGED (v3, interface revision): the tubes get two flats each, ground along their full height (ASSUMED done by
@@ -993,7 +1042,8 @@ def CheekZ(key):
     z = IdlerZ(key)
     if TowerOf(key) == "lib":
         # CHANGED (v4): the library cheeks run from 7.5 under the M5 axle (bore 2.5 and a 5 mm web) to the head plate
-        return z - LA["CheekBelowAxle"], LA["HeadZ0"]
+        # CHANGED (#439): at the lowest take-up setting, IdlerTakeUp under the head plate
+        return z - LA["CheekBelowAxle"], LA["HeadZ0"] - LA["IdlerTakeUp"]
     half = P["SliderH"] / 2 + P["TakeUp"]
     return z - half - P["CheekBar"][0], z + half + P["CheekBar"][1]
 
@@ -1474,8 +1524,10 @@ def LibFixed(g):
     b625 = LA["Brg625"]
     for side in ("hub", "plain"):
         ca, cb = ch[side]
-        cheek = Box(LA["CheekX"][0], LA["CheekX"][1], ca, cb, cz0, cz1).cut(CylY(b625[1] / 2, ca - 1, cb + 1, xs, zi))
-        items.append(Item("IdlerCheek_" + side, grp, cheek, "cut", TolYellow, None, "LibIdlerCheek"))
+        cxa, cxb = LA["CheekXSide"][side]        # CHANGED (#439): each cheek its own width (draw screws)
+        cheek = Box(cxa, cxb, ca, cb, cz0, cz1).cut(CylY(b625[1] / 2, ca - 1, cb + 1, xs, zi))
+        items.append(Item("IdlerCheek_" + side, grp, cheek, "cut", TolYellow, None,
+                          "LibIdlerCheek" if side == "hub" else "LibIdlerCheekPlain"))
         bm = (ca + cb) / 2
         items.append(Item("Idler625_" + side, "LoopAB", RingY(b625[0] / 2, b625[1] / 2, bm - b625[2] / 2,
                                                               bm + b625[2] / 2, xs, zi), "bought", TolGrey))
@@ -1552,6 +1604,25 @@ def ArmRoot(key, pad):
     return (x0, x1, y0, y1, zb, zt), screws, pins, armBot
 
 
+def RackBox(g, key, zc):
+    """ADDED (#439): the library rack (and its pocket in the tab): RackT deep from the tab's belt face, over y RackY,
+    RackEnd short of the tab's ends (tab centre zc)."""
+    tx0, tx1 = LibTabX(g, key)
+    rx = (tx0, tx0 + LA["RackT"]) if key == "A" else (tx1 - LA["RackT"], tx1)
+    return Box(rx[0], rx[1], LA["RackY"][0], LA["RackY"][1], zc - LA["TabH"] / 2 + LA["RackEnd"],
+               zc + LA["TabH"] / 2 - LA["RackEnd"])
+
+
+def ClampPlateBox(g, key, zc):
+    """ADDED (#439): the library clamp plate on the run's back (the belt's thickness outward of the clamp line)."""
+    xs, f, t = P["LibShaftX"], LibRunFace(g), P["BeltT"]
+    if key == "A":
+        x0, x1 = xs - f - t - LA["ClampPlateT"], xs - f - t
+    else:
+        x0, x1 = xs + f + t, xs + f + t + LA["ClampPlateT"]
+    return Box(x0, x1, LA["RackY"][0], LA["RackY"][1], zc - LA["TabH"] / 2, zc + LA["TabH"] / 2)
+
+
 def LibCarriage(g, key, pad):
     """One library carriage at pad top 'pad': two blocks, plate, belt tab, arm, pad disc and ring (A: bias bar)."""
     c = LibCarriageY(key)
@@ -1590,14 +1661,20 @@ def LibCarriage(g, key, pad):
     items.append(Item("CarriagePlate" + key, grp, plate, role, Dark if key == "A" else TolBlue, key,
                       "LibCarriagePlate" + key))
     yBelt0, yBelt1 = LA["LoopY"] - P["BeltW"] / 2, LA["LoopY"] + P["BeltW"] / 2
+    ry0, ry1 = LA["RackY"]
     if key == "A":
         bias = Box(LA["BiasX"][0], LA["BiasX"][1], c["plateIn"], LA["BiasY1"], pad - LA["BiasBotDrop"],
                    pad - LA["BiasTopDrop"]).cut(LibNotch(pad)).removeSplitter()
         items.append(Item("BiasBarA", grp, bias, "steel", Dark, key, "LibBiasBar"))
-        tab = Box(tx0, tx1, LA["BiasY1"], yBelt1 + 1.0, tz0, tz1)
+        tab = Box(tx0, tx1, LA["BiasY1"], max(yBelt1 + 1.0, ry1), tz0, tz1)    # CHANGED (#439): to the rack's width
     else:
-        tab = Box(tx0, tx1, yBelt0 - 1.0, c["plateIn"], tz0, tz1)
+        tab = Box(tx0, tx1, min(yBelt0 - 1.0, ry0 - 1.0), c["plateIn"], tz0, tz1)
+    # ADDED (#439): the rack's pocket in the tab's belt face, the rack in it and the clamp plate on the run's back
+    rk = RackBox(g, key, zc)
+    tab = tab.cut(rk).removeSplitter()
     items.append(Item("CarriageTab" + key, grp, tab, "steel" if key == "A" else "cut", TolBlue, key, "LibTab" + key))
+    items.append(Item("CarriageTabRack" + key, grp, rk, "printed", TolGreen, key, "LibBeltRack"))
+    items.append(Item("CarriageTabClamp" + key, grp, ClampPlateBox(g, key, zc), "steel", Dark, key, "LibBeltClamp"))
     # arm (y-z plane) from the plate's outer face to past the pad centre, under the pad disc
     padT = LA["PadDiscT"][key] + LA["PadRingT"][key]
     ay = (cy - LA["ArmReach"], c["plateOut"]) if key == "A" else (c["plateOut"], cy + LA["ArmReach"])
@@ -1822,8 +1899,12 @@ def CartCarriage(g, key, pad):
             for dz in (-PC["BlkC"] / 2, PC["BlkC"] / 2):
                 car = car.cut(CylY(PC["ScrewAccessR"], min(yo, yo + sg_ * 20.0), max(yo, yo + sg_ * 20.0),
                                    PC["RailX"] + dx, zb + dz))
+    # ADDED (#439): the belt groove and the rack's recess in the plate's inner face (CartGroove)
+    rack, groove = CartGroove(g, q, key, zc)
+    car = car.cut(groove).removeSplitter()
     cx, cy = g["Col"][key]
     items = [Item("Carriage" + key, "Moving" + key, car, "cut", TolBlue, key, "CarriageArm" + key)]
+    items.append(Item("CarriageRack" + key, "Moving" + key, rack, "printed", TolGreen, key, "CartBeltRack"))
     items.append(Item("Pad" + key, "Moving" + key, Cyl(PC["PadR"], pad - PC["PadT"], pad, cx, cy), "cut", TolGreen,
                       key, "PadCart"))
     # blocks: from the top face to H1 off the spine face, notched round the rail with 0.2 clearance; two blocks
@@ -1843,6 +1924,27 @@ def CartCarriage(g, key, pad):
         items.append(Item("CarriageClamp%s%d" % (key, n + 1), "Moving" + key,
                           Box(PC["ClampX"][0], PC["ClampX"][1], py0, py1, za, zb), "cut", TolGrey, key, "BeltClamp"))
     return items
+
+
+def CartGroove(g, q, key, zc):
+    """ADDED (#439, storage lead 2026-12-08): the cartridge belt clamp in the plate's inner face. The run's tooth tips
+    stand RackBacking (1.32) off the MGN7H blocks' top, the teeth toward the blocks, so a printed PET-CF toothed rack
+    (15-70, teeth not modelled) lies on the blocks' top under the run, in a recess of the plate RackEnd short of its
+    ends: at each end the rack bears on the plate's own end wall (the load path, no bond or friction credit). Both belt
+    ends mesh with it, teeth to teeth; over them the groove (GrooveW wide, its floor GrooveLift off the belt's back)
+    keeps the teeth in mesh, so the plate is the cap: rack and belt ends are laid on the blocks before the plate is
+    screwed down. Returns (rack, cut)."""
+    hp = PC["PlateH"] / 2
+    bt, sg = q["BlockTop"][key], q["Sgn"][key]
+    tip = q["RunY"][key][0] if sg > 0 else q["RunY"][key][1]
+    back = tip + sg * P["BeltT"]
+    floor_ = back + sg * PC["GrooveLift"]
+    gx0, gx1 = q["BeltX0"] - (PC["GrooveW"] - P["BeltW"]) / 2, q["BeltX1"] + (PC["GrooveW"] - P["BeltW"]) / 2
+    ya, yb = sorted((bt, tip))
+    rack = Box(q["BeltX0"], q["BeltX1"], ya, yb, zc - hp + PC["RackEnd"], zc + hp - PC["RackEnd"])
+    ga, gb = sorted((tip, floor_))
+    cut = rack.fuse(Box(gx0, gx1, ga, gb, zc - hp - 1.0, zc + hp + 1.0)).removeSplitter()
+    return rack, cut
 
 
 def BlockZ(zc):
@@ -3151,7 +3253,8 @@ def AllowedContact(m, o):
         return not belt or any(x.Name.startswith("Carriage") for x in (m, o))
     names = {m.Name, o.Name}
     # ADDED (lane lib-alt): the shared belt (mover A) is clamped by carriage B's tab too
-    if names == {"BeltAB", "CarriageTabB"}:
+    # CHANGED (#439): and carriage B's rack and clamp plate
+    if "BeltAB" in names and any(n_.startswith("CarriageTab") for n_ in names):
         return True
     k = m.Mover
     # ADDED (lanes lib-alt and cart-fixed): an MGN block rides its own rail
@@ -3246,9 +3349,9 @@ def Creep(g):
     D = Ep * P["HLeftWall"] ** 3 / (12 * (1 - 0.36 ** 2))
     out = {}
     for tower, t0, hv, sides in (
-            ("lib", LA["BeltT0"], P["Hv"], [[it for it in LibCarriage(g, k, g["LibPMin"]) if it.Role != "belt"]
-                                            for k in "AB"]),
-            ("cart", PC["BeltPreload"], PC["Hv"], [[it for it in CartCarriage(g, k, PadRange(g, k)[0])
+            ("lib", LA["BeltT0"] + LA["BeltTol"], P["Hv"], [[it for it in LibCarriage(g, k, g["LibPMin"])
+                                                             if it.Role != "belt"] for k in "AB"]),
+            ("cart", PC["BeltPreload"] + LA["BeltTol"], PC["Hv"], [[it for it in CartCarriage(g, k, PadRange(g, k)[0])
                                                      if it.Role != "belt"] for k in "CD"])):
         F = 2 * t0
         dl = Lift(F)                                    # both supports share it; the larger share is under F
@@ -3302,8 +3405,8 @@ def LibStructural(g, fixed):
                " MGN12H C0 %.2f kN, MR %.1f N.m and radial stiffness %.0f N/um" % (
                    sp["Dmin"], LA["BlockC0N"] / 1000, LA["BlockMR"] / 1000, LA["BlockK"] / 1000))
     out.append("    per block (HIWIN G99TE24-2410 pp. 81, 88); roll about the rail stiffness 2 x k x (rail width / 2)^2 "
-               "(ASSUMED model); belt preload %.0f N per run; allowables 6061 %.0f MPa, steel %.0f MPa"
-               % (LA["BeltT0"], LA["SAl"], LA["SSt"]))
+               "(ASSUMED model); belt preload %.0f + %.0f N per run (#439); allowables 6061 %.0f MPa, steel %.0f MPa"
+               % (LA["BeltT0"], LA["BeltTol"], LA["SAl"], LA["SSt"]))
     out.append("    (yield / 2), PETG %.0f sustained / %.0f short term" % (LA["SPetgS"], LA["SPetgST"]))
     out.append("  member                             | case | load                   |  deflection |   stress  | verdict")
     for key in ("A", "B"):
@@ -3325,17 +3428,18 @@ def LibStructural(g, fixed):
         Gp = Gst if steel else G
         # CHANGED (v4): A's lower plate is counted at the notch over the shaft (its least height), B's at its tab
         if key == "A":
-            Lt = (LA["LoopY"] + P["BeltW"] / 2 + 1.0) - LA["BiasY1"]
+            Lt = max(LA["LoopY"] + P["BeltW"] / 2 + 1.0, LA["RackY"][1]) - LA["BiasY1"]    # CHANGED (#439)
             hP = LA["NotchTopDrop"] - LA["BiasTopDrop"]
         else:
-            Lt = c["plateIn"] - (LA["LoopY"] - P["BeltW"] / 2 - 1.0)
+            Lt = c["plateIn"] - min(LA["LoopY"] - P["BeltW"] / 2 - 1.0, LA["RackY"][0] - 1.0)    # CHANGED (#439)
             hP = LA["TabH"]
         tDisc = LA["PadDiscT"][key]
         discTxt = "%s %.2f, tapered" % ("steel" if key == "A" else "6061", tDisc)
         armTxt = "%s 6.35 x 30" % ("steel" if key == "A" else "6061")
         Ed, Sd = (Est, LA["SSt"]) if key == "A" else (E, LA["SAl"])
-        It = LA["TabT"] * LA["TabH"] ** 3 / 12.0
-        Zt = LA["TabT"] * LA["TabH"] ** 2 / 6.0
+        tT = LA["TabT"] - LA["RackT"]     # CHANGED (#439): the tab's least thickness, at the rack's pocket
+        It = tT * LA["TabH"] ** 3 / 12.0
+        Zt = tT * LA["TabH"] ** 2 / 6.0
         tx0, tx1 = LibTabX(g, key)
         Lx = abs((tx0 + tx1) / 2 - LA["UpperX"][1])
         yoff = abs(LA["LoopY"] - (c["plateIn"] + c["plateOut"]) / 2)
@@ -3418,6 +3522,7 @@ def LibStructural(g, fixed):
         d3t = F3 * Lt ** 3 / (3 * Et * It)
         d3b = F3 * Lfar / (LA["BlockK"] * s * s / 2) * Lfar
         d3s = F3 * Lfar * hUp / (E * sp["Iw"]) * Lfar
+        STR["S3Vert" + key] = d3p + d3a + d3t + d3b + d3s       # ADDED (#439): the belt's stretch adds to it
         Row("Pad%s far rim, vertical chain" % key, "S3", "20 N", d3p + d3a + d3t + d3b + d3s, S3L,
             max(s3p, F3 * (La + R) / Za, F3 * Lfar / sp["Zw"]), LA["SAl"])
         Row("Pad%s, horizontal y (spine)" % key, "S3", "20 N at z %.0f" % pad, F3 * Lpad ** 3 / (3 * E * sp["Iw"]),
@@ -3456,8 +3561,8 @@ def LibStructural(g, fixed):
         Row("CarriagePlate%s free corner, y" % key, "S3", "20 N, L %.1f" % Lc, dc, S3L,
             F3 * Lc / (hP * LA["PlateT"] ** 2 / 6), St)
         Row("CarriageTab%s tip, x" % key, "S3", "20 N, L %.1f" % Lt, F3 * Lt ** 3 / (3 * Et * LA["TabH"] *
-                                                                                    LA["TabT"] ** 3 / 12), S3L,
-            F3 * Lt / (LA["TabH"] * LA["TabT"] ** 2 / 6), St)
+                                                                                    tT ** 3 / 12), S3L,
+            F3 * Lt / (LA["TabH"] * tT ** 2 / 6), St)
     # ---- idler head, axle, spine axial; drive shaft and pillow block. CHANGED (v4): the 20T idler on an M5 axle
     # between two 6061 cheeks (v3: an 8 mm axle in printed 608 sliders, whose rows and rule are gone)
     geo = g["LibGeo"]
@@ -3469,15 +3574,17 @@ def LibStructural(g, fixed):
     chg = geo["cheek"]
     ySa, ySb = (chg["hub"][0] + chg["hub"][1]) / 2, (chg["plain"][0] + chg["plain"][1]) / 2
     Iax, Zax = math.pi * P["ShaftD"] ** 4 / 64, math.pi * P["ShaftD"] ** 3 / 32
-    cw = LA["CheekX"][1] - LA["CheekX"][0]
+    # CHANGED (#439): the narrower cheek, less its two draw screw holes (edge-tapped through the walls' top)
+    cw = min(b - a for a, b in LA["CheekXSide"].values()) - 2 * LA["CheekTapDrill"]
     ecc = LA["CheekT"] / 2
     # CHANGED (#441): the 608 stands out of its carrier's cavity face by the lip (P SeatDepth608)
     yh = P["LibWheelY"] + P["Hv"][1] - (P["B608"][2] - P["SeatDepth608"]) - P["B608"][2] / 2
     yp = P["LibShaftBlocks"][0] + LA["PillowT"] / 2
     a_, b_ = LA["LoopY"] - yh, yp - LA["LoopY"]
     Ls_ = a_ + b_
-    for case, F, Sp, Sa in (("S1", 2 * LA["BeltT0"] + wsum, LA["SPetgS"], LA["SAl"]),
-                            ("S2", 2 * (LA["BeltT0"] + LA["StallN"]) + wsum, LA["SPetgST"], LA["SAl"])):
+    tB = LA["BeltT0"] + LA["BeltTol"]          # CHANGED (#439): the preload's upper bound
+    for case, F, Sp, Sa in (("S1", 2 * tB + wsum, LA["SPetgS"], LA["SAl"]),
+                            ("S2", 2 * (tB + LA["StallN"]) + wsum, LA["SPetgST"], LA["SAl"])):
         dl = LA["PadS1Limit"] if case == "S1" else None
         Row("LibHeadPlate (6061 %.2f)" % LA["HeadT"], case, "%.1f N idler, L %.1f" % (F, Lh), F * Lh ** 3 / (3 * E * Ih),
             dl, F * Lh / Zh, Sa)
@@ -3523,7 +3630,9 @@ def LibStructural(g, fixed):
         LA["SAl"])
     Lc = LA["HeadZ0"] - CheekZ("AB")[0]
     Icw = cw * LA["CheekT"] ** 3 / 12.0
-    Row("LibIdlerCheek bottom corner, y", "S3", "20 N, L %.1f" % Lc, F3 * Lc ** 3 / (3 * E * Icw) + dy, S3L,
+    # CHANGED (#439, review): the cheeks hang on the draw screws, so a bump can slide the yoke by the holes' float
+    Row("LibIdlerCheek bottom corner, y", "S3", "20 N, L %.1f, + hole float %.1f" % (Lc, LA["CheekHoleFloat"]),
+        F3 * Lc ** 3 / (3 * E * Icw) + dy + LA["CheekHoleFloat"], S3L,
         F3 * Lc / (cw * LA["CheekT"] ** 2 / 6), LA["SAl"])
     out += ["  " + r for r in rows]
     # ---- rules
@@ -3873,6 +3982,288 @@ def WormStageChecks(g, fixed, refs, s2):
             "library" if tw == "lib" else "cartridge", tipL, ", ".join(blk_) if blk_ else "nothing",
             " (cage A off)" if tw == "lib" else ""), ok_)
     return out, bad
+
+
+def LibRunS2(g):
+    """ADDED (#439): the largest library run tension under S2, for the clamp: the preload's upper bound, the stall and
+    the heavier side's hanging weight (conservative: all on one end)."""
+    w = max(sum(Weight(it) for it in LibCarriage(g, k, g["LibPMin"]) if it.Role != "belt") for k in "AB")
+    return LA["BeltT0"] + LA["BeltTol"] + LA["StallN"] + w + LA["StackN"]
+
+
+def TabJoint(g, key):
+    """ADDED (#439): the tab-to-plate joint: the farthest screw's tension (N) from the run's S2 pull at the belt plane,
+    the lever (mm) from the tab's joint face to the belt plane, and the screws' z offsets from the tab's centre."""
+    c = LibCarriageY(key)
+    face = LA["BiasY1"] if key == "A" else c["plateIn"]
+    lev = abs(LA["LoopY"] - face)
+    n, p = LA["TabScrewN"], LA["TabScrewPitch"]
+    zs = [(i - (n - 1) / 2.0) * p for i in range(n)]
+    arms = [LA["TabH"] / 2 + z for z in zs]          # from the tab's bottom edge, the pivot
+    m = LibRunS2(g) * lev
+    return m * max(arms) / sum(a * a for a in arms), lev, zs
+
+
+def TensionChecks(g, fixed):
+    """ADDED (#439): the library take-up at the idler cheeks, the preload's setting, both belt clamps (toothed racks:
+    no credit for a bond or friction), the draw screws, the frequency method's targets and the bottom idler's fit with
+    the cartridge housing."""
+    out, bad, warn = [], 0, 0
+
+    def L(s=""):
+        out.append(s)
+
+    L("Belt tension and clamps (ADDED, #439; docs/storage/BELT_TENSION.md)")
+    ea0, ea1 = LA["BeltEA"]
+    loop = g["LoopLen"]["lib"]
+    tu = LA["IdlerTakeUp"]
+    dl = 2 * tu
+    need = max(LA["TakeUpMin"], LA["BeltPitch"] + LA["CreepReserve"])
+    ok = dl >= need - 1e-9
+    bad += 0 if ok else 1
+    L("  library take-up: the idler yoke rises up to %.2f on its draw screws, %.2f of loop (2 upper spans, vertical); "
+      "need %.1f (one tooth %.1f + creep reserve %.1f, and #439's 4.0) %s" % (
+          tu, dl, need, LA["BeltPitch"], LA["CreepReserve"], "ok" if ok else "FAILED"))
+    for ea in (ea0, ea1):
+        k = ea / loop
+        L("    EA %.0f N (3682N1's modulus not read, bench step BELT_TENSION.md): %.1f N per mm of loop, %.1f N per tooth; "
+          "from slack to %.0f N %.2f mm; reserve after the worst tooth %.1f N" % (
+              ea, k, k * LA["BeltPitch"], LA["BeltT0"], LA["BeltT0"] / k, (dl - LA["BeltPitch"]) * k))
+    pitchM3 = 0.5
+    nS = sum(len(v) for v in LA["CheekScrewX"].values())
+    r1 = [ea / loop * 2 * pitchM3 / 12.0 for ea in (ea0, ea1)]
+    ok = max(r1) <= LA["BeltTol"] + 1e-9
+    bad += 0 if ok else 1
+    L("    resolution: 30 deg on all %d screws (M3 x 0.5) moves the loop %.3f: %.2f..%.2f N; on one of them %.2f..%.2f N; "
+      "within the +-%.0f N setting %s" % (nS, 2 * pitchM3 / 12.0, r1[0], r1[1], r1[0] / nS, r1[1] / nS, LA["BeltTol"],
+                                         "ok" if ok else "FAILED"))
+    # the yoke at the top of its travel against the fixed parts; the cheeks stop on the head plate
+    yoke = ("IdlerCheek_hub", "IdlerCheek_plain", "Idler625_hub", "Idler625_plain", "IdlerShaftAB", "PulleyIdlerAB")
+    up = []
+    for it in fixed:
+        if it.Name in yoke:
+            s_ = it.Shape.copy()
+            s_.translate(V(0, 0, tu))
+            up.append((it.Name, s_))
+    head = [it for it in fixed if it.Name == "LibHeadPlate"][0]
+    hits, nearU = [], []
+    for nm, s_ in up:
+        for it in fixed:
+            if it.Name in yoke or it.Role == "zone" or not Near(s_, it.Shape, 3.0):
+                continue
+            d = Gap(s_, it.Shape)
+            if it.Name == "LibHeadPlate":
+                if nm.startswith("IdlerCheek"):
+                    if Overlap(s_, it.Shape) > 1e-3:
+                        hits.append("%s overlaps the head plate" % nm)
+                    continue
+                nearU.append((d, nm, it.Name))
+                if d < P["MinGap"] - 1e-6:
+                    hits.append("%s/%s %.2f" % (nm, it.Name, d))
+                continue
+            nearU.append((d, nm, it.Name))
+            if d < P["MinGap"] - 1e-6:
+                hits.append("%s/%s %.2f" % (nm, it.Name, d))
+    bad += len(hits)
+    L("    the yoke at the top of its travel (+%.2f; the cheek tops on the head plate, the stop): %s; nearest %s" % (
+        tu, "ok, every gap >= %.1f" % P["MinGap"] if not hits else "FAIL: " + "; ".join(hits),
+        ", ".join("%s/%s %.2f" % (a, b, d) for d, a, b in sorted(nearU)[:4])))
+    # the draw screws: heads on the plate's top against the fixed parts, thread engagement, edge walls and load
+    hd, hk = LA["CheekScrewHead"]
+    ch = g["LibGeo"]["cheek"]
+    hz1 = LA["HeadZ0"] + LA["HeadT"]
+    headHits, headNear = [], []
+    for side, xs_ in LA["CheekScrewX"].items():
+        yc_ = (ch[side][0] + ch[side][1]) / 2
+        for x_ in xs_:
+            hs = Cyl(hd / 2, hz1, hz1 + hk, x_, yc_)
+            for it in fixed:
+                if it.Name == "LibHeadPlate" or it.Role == "zone" or not Near(hs, it.Shape, 3.0):
+                    continue
+                d = Gap(hs, it.Shape)
+                headNear.append((d, it.Name, x_, yc_))
+                if d < LA["HeadGap"] - 1e-6:
+                    headHits.append("head at (%.2f, %.3f)/%s %.2f" % (x_, yc_, it.Name, d))
+    bad += len(headHits)
+    L("    draw screw heads (d %.1f x %.1f) on the head plate's top, >= %.1f from every other part: %s; nearest %s" % (
+        hd, hk, LA["HeadGap"], "ok" if not headHits else "FAIL: " + "; ".join(headHits),
+        ", ".join("%s %.2f at (%.2f, %.3f)" % (n_, d, x_, y_) for d, n_, x_, y_ in sorted(headNear)[:3])))
+    eLow = LA["CheekScrewL"] - LA["HeadT"] - tu
+    eTop = LA["CheekScrewL"] - LA["HeadT"]
+    ok = eLow >= LA["CheekScrewEngage"] - 1e-9 and eTop <= LA["CheekScrewDepth"] - 0.5 + 1e-9
+    bad += 0 if ok else 1
+    L("    draw screws M3 x %.0f: %.2f engaged at the lowest setting, %.2f at the top, in a %.1f thread (>= %.1f "
+      "engaged, >= 0.5 to the thread's end) %s" % (LA["CheekScrewL"], eLow, eTop, LA["CheekScrewDepth"],
+                                                   LA["CheekScrewEngage"], "ok" if ok else "FAILED"))
+    dr = LA["CheekTapDrill"] / 2
+    walls = []
+    for side, xs_ in LA["CheekScrewX"].items():
+        cxa, cxb = LA["CheekXSide"][side]
+        for x_ in xs_:
+            walls += [(x_ - dr - cxa, "%s cheek end" % side), (cxb - x_ - dr, "%s cheek end" % side),
+                      (abs(x_ - P["LibShaftX"]) - LA["Brg625"][1] / 2 - dr, "%s 625 bore" % side)]
+    walls.append(((LA["CheekT"] - LA["CheekTapDrill"]) / 2, "across the cheek"))
+    wmin = min(walls)
+    fS = STR["LibIdlerS2"] / nS
+    aM3 = Mat["BoltYield"] / Mat["YieldSF"] * 5.03
+    ok = wmin[0] >= LA["EdgeWallMin"] - 1e-9 and fS <= LA["EdgeLoadFrac"] * aM3 + 1e-9
+    bad += 0 if ok else 1
+    L("    edge-tapped holes (tap drill %.1f x %.1f, on the mill): least wall %.2f (%s; rule >= %.2f); S2 %.0f N per "
+      "screw = %.1f %% of the M3's %.0f N (rule <= %.0f %%) %s" % (
+          LA["CheekTapDrill"], LA["CheekScrewDepth"] + 1.5, wmin[0], wmin[1], LA["EdgeWallMin"], fS, 100 * fS / aM3,
+          aM3, 100 * LA["EdgeLoadFrac"], "ok" if ok else "FAILED"))
+    # the frequency method's targets
+    mu = LA["BeltMu"]
+    zTop = g["LibPMin"] - ClampDrop("B") + LA["TabH"] / 2
+    span = IdlerZ("AB") - zTop
+    fr = [1.0 / (2 * span / 1000.0) * math.sqrt(t / mu) for t in (LA["BeltT0"] - LA["BeltTol"], LA["BeltT0"],
+                                                                  LA["BeltT0"] + LA["BeltTol"])]
+    L("    setting: the upper span on B's side with B at its lowest pad (%.1f from the tab's top to the idler's axle): "
+      "%.0f / %.0f / %.0f Hz at %.0f / %.0f / %.0f N (mu %.1f g/m, Seiffert 508C, weighed on the EA rig)" % (
+          span, fr[0], fr[1], fr[2], LA["BeltT0"] - LA["BeltTol"], LA["BeltT0"], LA["BeltT0"] + LA["BeltTol"],
+          mu * 1000.0))
+    q = CartGeom(g)
+    zcC = PadRange(g, "C")[0] - ClampDrop("C") + PC["PlateH"] / 2
+    spanC = PC["IdlerZ"] - zcC
+    frC = [1.0 / (2 * spanC / 1000.0) * math.sqrt(t / mu) for t in (PC["BeltPreload"] - LA["BeltTol"],
+                                                                    PC["BeltPreload"], PC["BeltPreload"] + LA["BeltTol"])]
+    L("    cartridge: C's run from its carriage's top to its top idler with C at its lowest pad (%.1f): %.0f / %.0f / %.0f "
+      "Hz at %.0f / %.0f / %.0f N; the jack (#430) sets it" % (
+          spanC, frC[0], frC[1], frC[2], PC["BeltPreload"] - LA["BeltTol"], PC["BeltPreload"],
+          PC["BeltPreload"] + LA["BeltTol"]))
+    # S3: the belt's own stretch (#451). A vertical push at a pad moves its carriage along the belt, in series with
+    # the web, arm and spine of the vertical chain, so it adds to that chain. With the worm locked, the carriage
+    # hangs between two belt paths to the drive pulley: the one below it and the rest of the loop (over the top idler,
+    # through the other carriage, whose clamp is rigid); the drive's wrap is held by its teeth. Pad at its top (the
+    # chain's worst pose). ASSUMED model; EA as BeltEA until the bench step measures it
+    L("    S3 vertical with the belt's stretch (20 N at the far rim, pad at its top; belt paths to the locked drive in "
+      "parallel, ASSUMED model):")
+    dWrap = math.pi * g["R"]
+    for k in "ABCD":
+        lib = k in "AB"
+        pTop = g["LibPMax"] if lib else PadRange(g, k)[1]
+        zc = pTop - ClampDrop(k)
+        hc = LA["TabH"] / 2 if lib else PC["PlateH"] / 2
+        loopK = loop if lib else CartLoopLen(g)
+        if lib or k == "D":
+            low = zc - hc - P["ShaftZ"]
+        else:
+            low = zc - hc - P["ShaftZ"] + abs(PC["BotIdlerY"] - PC["DriveY"])
+        rest = loopK - low - dWrap - 4 * hc
+        inv = 1.0 / low + 1.0 / rest
+        chain = STR.get("S3Vert" + k, 0.0)
+        tot = [chain + LA["HandN"] / (ea * inv) for ea in (ea0, ea1)]
+        need = LA["HandN"] / ((LA["S3Limit"] - chain) * inv)
+        okLo = tot[0] <= LA["S3Limit"] + 1e-9
+        okHi = tot[1] <= LA["S3Limit"] + 1e-9
+        if not okHi:
+            bad += 1
+        elif not okLo:
+            warn += 1
+        L("      %s: paths %.0f and %.0f; chain %.4f + belt = %.3f at EA %.0f, %.3f at EA %.0f (limit %.2f); passes for "
+          "EA >= %.0f N: %s" % (k, low, rest, chain, tot[0], ea0, tot[1], ea1, LA["S3Limit"], need,
+                               "ok" if okLo else ("FAILS at the low EA bound: DEFERRED to the EA bench (#451), a gate "
+                                                  "before the towers are built" if okHi else "FAILED at both bounds")))
+    # ---- library clamp
+    tE = LibRunS2(g)
+    nT = int(((LA["TabH"] - 2 * LA["RackEnd"]) / 2) // LA["BeltPitch"])
+    sTeeth = tE / (nT * LA["RackToothRoot"] * P["BeltW"])
+    sPin = tE / (2 * 3.0 * LA["RackT"])
+    sBody = tE / (LA["RackT"] * (LA["RackY"][1] - LA["RackY"][0]))
+    sSus = (LA["BeltT0"] + LA["BeltTol"]) / (2 * 3.0 * LA["RackT"])
+    lift = LA["PrintTol"]
+    ok = max(sTeeth, sPin, sBody) <= LA["SPetgST"] + 1e-9 and sSus <= LA["SPetgS"] + 1e-9 and \
+        lift <= 0.75 - LA["LiftMargin"] + 1e-9
+    bad += 0 if ok else 1
+    L("  library clamp (15-69 rack, 15-72 clamp plate; PET-CF at the PETG limits %.0f short / %.0f sustained, ASSUMED: "
+      "the Bambu PET-CF sheets give no usable strength, as COST_STUDY): S2 run %.0f N on %d teeth per end %.1f MPa "
+      "(root %.1f x %.0f ASSUMED); the 2 x M3 shanks bearing in the %.1f rack %.1f MPa (sustained %.1f); the rack's "
+      "body %.1f MPa; lift room at zero clamp force %.2f (print tolerance) against 0.75 - %.2f %s" % (
+          LA["SPetgST"], LA["SPetgS"], tE, nT, sTeeth, LA["RackToothRoot"], P["BeltW"], LA["RackT"], sPin, sSus,
+          sBody, lift, LA["LiftMargin"], "ok" if ok else "FAILED"))
+    sy_ = LA["ClampScrewY"]
+    yb0, yb1 = LA["LoopY"] - P["BeltW"] / 2, LA["LoopY"] + P["BeltW"] / 2
+    wS = min(sy_ - 1.7 - yb1 if sy_ > LA["LoopY"] else yb0 - sy_ - 1.7, LA["RackY"][1] - sy_ - 1.7,
+             sy_ - 1.7 - LA["RackY"][0])
+    okS = wS >= LA["EdgeWallMin"] - 1e-9
+    bad += 0 if okS else 1
+    L("    clamp screws (2 x M3, 3.4 holes) at y %.1f, z %+.0f/%+.0f: %.2f to the belt and the rack's edges (>= %.2f) %s"
+      % (sy_, LA["ClampScrewZ"][0], LA["ClampScrewZ"][1], wS, LA["EdgeWallMin"], "ok" if okS else "FAILED"))
+    for k in "AB":
+        f_, lev, zs = TabJoint(g, k)
+        c_ = LibCarriageY(k)
+        face = LA["BiasY1"] if k == "A" else c_["plateIn"]
+        tipD = LA["TabScrewDepth"] + 1.25
+        toPocket = (LA["RackY"][0] - (face + tipD)) if k == "A" else ((face - tipD) - LA["RackY"][1])
+        nearZ = min(abs(z - cz) for z in zs for cz in LA["ClampScrewZ"])
+        crossOk = (k == "A" and face + tipD < sy_ - 1.7) or (k == "B" and face - tipD > sy_ + 1.7) or \
+            nearZ - 1.25 - 1.7 >= LA["EdgeWallMin"]
+        okJ = f_ <= LA["EdgeLoadFrac"] * aM3 + 1e-9 and (LA["TabT"] - LA["CheekTapDrill"]) / 2 >= LA["EdgeWallMin"] \
+            and toPocket >= LA["EdgeWallMin"] - 1e-9 and crossOk
+        bad += 0 if okJ else 1
+        L("    tab %s to its plate: %d x M3 edge-tapped %.0f deep (drill %.2f) in the tab's end (on the mill), %.0f apart;"
+          " the pull %.1f from the joint face: %.0f N on the farthest = %.1f %% of %.0f N; walls %.2f, %.2f to the rack's"
+          " pocket, clear of the clamp screws %s" % (
+              k, LA["TabScrewN"], LA["TabScrewDepth"], tipD, LA["TabScrewPitch"], lev, f_, 100 * f_ / aM3, aM3,
+              (LA["TabT"] - LA["CheekTapDrill"]) / 2, toPocket, "ok" if okJ else "FAILED"))
+    # ---- cartridge clamp
+    tC = STR["CartRunS2"]
+    # CHANGED (#439, review): each carriage's backing from its own tooth-tip side (D's tips are RunY[1]); the smaller
+    bk = min(abs((q["RunY"][k][0] if q["Sgn"][k] > 0 else q["RunY"][k][1]) - q["BlockTop"][k]) for k in "CD")
+    aB = bk * P["BeltW"]
+    nC = int(((PC["PlateH"] - 2 * PC["RackEnd"]) / 2) // LA["BeltPitch"])
+    sB = tC / aB
+    sTc = tC / (nC * LA["RackToothRoot"] * P["BeltW"])
+    sSusC = (PC["BeltPreload"] + LA["BeltTol"]) / aB
+    hangC = max(sum(Weight(it) for it in CartCarriage(g, k, PadRange(g, k)[0]) if it.Role != "belt") for k in "CD") +         Mat["NCart"] * Mat["CartN"]
+    liftC = PC["GrooveLift"] + LA["PrintTol"]
+    ok = max(sB, sTc) <= LA["SPetgST"] + 1e-9 and sSusC <= LA["SPetgS"] + 1e-9 and \
+        liftC <= 0.75 - LA["LiftMargin"] + 1e-9
+    bad += 0 if ok else 1
+    L("  cartridge clamp (15-70 rack in the plate's groove; the plate is the cap; no pins: the end walls are the load "
+      "path, storage lead 2026-12-08): S2 run %.0f N; %d teeth per end %.1f MPa; lift room %.2f (groove %.2f + "
+      "print %.2f) against 0.75 - %.2f %s" % (tC, nC, sTc, liftC, PC["GrooveLift"], LA["PrintTol"], LA["LiftMargin"],
+                                              "ok" if ok else "FAILED"))
+    L("    the rack's backing, %.2f x %.1f, in tension: %.1f MPa at S2 (SF %.2f, the governing number), %.1f sustained; "
+      "the EA-rig pull test is its gate" % (bk, P["BeltW"], sB, LA["SPetgST"] / sB, sSusC))
+    L("    the rack's end on the plate's end wall under the belt (the wall the same %.2f x %.1f): %.1f MPa bearing at S2 "
+      "(SF %.2f), %.1f sustained (the carriage's hanging weight, %.1f N); the EA-rig pull test gates it too" % (
+          bk, P["BeltW"], sB, LA["SPetgST"] / sB, hangC / aB, hangC))
+    # ADDED (#439, review): the end wall is a lip RackEnd long in z and the backing tall in y that bridges the recess's
+    # width; nothing backs it in y (the belt's groove runs the plate's full height), and its -x side is the plate's
+    # slanted edge, so it is taken as a cantilever from its +x side under the rack's load spread over the width
+    zL = bk * PC["RackEnd"] ** 2 / 6.0
+    mL = tC * P["BeltW"] / 2.0
+    okL = mL / zL <= LA["SAl"] + 1e-9
+    bad += 0 if okL else 1
+    L("    the end wall in bending: a lip %.1f long x %.2f tall over the rack's %.1f width, a cantilever from its +x side "
+      "(its -x side is the slanted edge), %.0f N spread: %.1f MPa (6061 %.0f; the PET-CF carriage of #409 must recheck "
+      "it) %s" % (PC["RackEnd"], bk, P["BeltW"], tC, mL / zL, LA["SAl"], "ok" if okL else "FAILED"))
+    gx0 = q["BeltX0"] - (PC["GrooveW"] - P["BeltW"]) / 2
+    sx_ = PC["RailX"] - PC["BlkB"] / 2
+    L("    the block screws at x %.1f: their 2.2 holes reach x %.2f, %.2f into the groove (x from %.2f); the M2 shank "
+      "(to x %.1f) meets the rack's and the belt's edge (x %.1f), both clamped, without cutting them" % (
+          sx_, sx_ + 1.1, sx_ + 1.1 - gx0, gx0, sx_ + 1.0, q["BeltX0"]))
+    # ---- the lower cartridge housing lowered over the built bottom idler (#451 item 7)
+    unit = [it for it in fixed if it.Name in ("IdlerNutCDBot", "IdlerAxleCDBot", "IdlerPulleyCDBot", "IdlerBlockCDBot",
+                                             "IdlerBlockAngleCD") or it.Name.startswith(("IdlerShimCDBot",
+                                                                                         "SleeveBlockCD"))]
+    hsg = [it for it in fixed if it.Name == "CartHousingLower"][0]
+    blk_ = set()
+    for i in range(0, 61, 2):
+        s_ = hsg.Shape.copy()
+        s_.translate(V(0, 0, float(i)))
+        for it in unit:
+            if Overlap(s_, it.Shape) > 1e-3:
+                blk_.add("%s at +%d" % (it.Name, i))
+    bad += len(blk_)
+    L("  the lower cartridge housing lowered over the built bottom idler unit (angle, block, sleeves, axle, idler, "
+      "shims, nut), from +60: %s" % ("ok, nothing in its way (the nut passes in #441's full-height relief)" if not blk_
+                                     else "BLOCKED: " + "; ".join(sorted(blk_)[:6])))
+    L("  belt clamps, both towers: no credit for a bond or friction (docs/storage/INTERFACE.md); the pull test of a "
+      "printed rack and belt to 2 x the S2 run (BELT_TENSION.md) gates the racks, the tabs and the carriages")
+    L()
+    return out, bad, warn
 
 
 def Checks(g, fixed, refs, brackets, notch):
@@ -4332,11 +4723,15 @@ def Checks(g, fixed, refs, brackets, notch):
          "motor rev/s) was not read (no torque curve): UNVERIFIED, bench step 2 runs it at the capped feed with A full")
     # ADDED (v3, #282 review): with the worm locked, a hanging side takes up to its whole weight out of one span of
     # its loop, so each loop's preload must exceed the heavier side's hanging weight with the factor 1.25
+    # CHANGED (#439): the preload is set within +-BeltTol (frequency method), so its least value must pass; the least
+    # whole preload that would is printed, so a weight change shows how far it moved
     for name, t0, w in (("library", LA["BeltT0"], hangLib), ("cartridge", PC["BeltPreload"], hangCart)):
-        okT = t0 >= 1.25 * w - 1e-6
+        okT = t0 - LA["BeltTol"] >= 1.25 * w - 1e-6
         bad += 0 if okT else 1
-        Line("  %s belt preload %.0f N per run against 1.25 x its heavier side %.1f N = %.1f N %s" % (
-            name, t0, w, 1.25 * w, "ok" if okT else "FAILED (a span goes slack)"))
+        Line("  %s belt preload %.0f +- %.0f N per run: at its least %.0f against 1.25 x its heavier side %.1f N = %.1f N"
+             " (least whole preload that passes: %d N) %s" % (
+                 name, t0, LA["BeltTol"], t0 - LA["BeltTol"], w, 1.25 * w,
+                 int(math.ceil(1.25 * w + LA["BeltTol"] - 1e-6)), "ok" if okT else "FAILED (a span goes slack)"))
     # sliding speed: KHK lists 1 m/s for PG wheels without lubrication; the fastest storage move is P MaxFeedMmS
     # (CHANGED, v4: 20 mm/s, a cap the firmware issue must set on U and I) through 1.2 mm of belt per motor turn
     rps = P["MaxFeedMmS"] / SI.DriveMmPerMotorRev
@@ -4403,8 +4798,12 @@ def Checks(g, fixed, refs, brackets, notch):
     out += ml
     bad += mb_
     warn += mw_
+    xl, xb_, xw_ = TensionChecks(g, fixed)      # ADDED (#439)
+    out += xl
+    bad += xb_
+    warn += xw_
     Line("Not modelled")
-    Line("  belt teeth and the clamp pockets and caps; the screws themselves (Joints lists each joint's fasteners and")
+    Line("  belt and rack teeth; the screws themselves (Joints lists each joint's fasteners and")
     Line("  checks them by hand formulas); covers over the pulley nips and the worm mesh;")
     Line("  the tubes' and cages' supports; D's optional beam (not placed); the beam elements inside their holders, their")
     Line("  slits and leads (the leads are keep-in channels, checked above); the angle brackets at the StorageTie's")
@@ -4637,7 +5036,19 @@ def Joints(g, fixed, refs=()):
     m2 = hangA * 30.0 + F2 * lfar
     rows.append(("library blocks: 4 x M3 per MGN12H into the plate", "M3", m2 / LA["BlockPitch"] / 2,
                  "the S2 couple over the block pitch, on two screws"))
-    rows.append(("library belt clamp tab: 2 x M3 cap", "M3", (F2 + hangA) / 2, "the belt's S2 pull shared"))
+    # CHANGED (#439): the clamp plate's 2 x M3 pin the rack (bearing) and hold the teeth in mesh; the tab joins its
+    # plate with 3 x M3 edge-tapped in its end; the idler's cheeks hang on 4 x M3 draw screws
+    tEnd = LibRunS2(g)
+    rows.append(("library belt clamp plate and rack to the tab: 2 x M3 through both, tapped through the tab", "M3",
+                 tEnd / 2, "the run's S2 pull %.0f N through the rack, shared, in shear (the shanks pin the rack)" % tEnd,
+                 "s"))
+    tj = max(TabJoint(g, k)[0] for k in "AB")
+    rows.append(("library tab to its carriage plate: 3 x M3 along y, edge-tapped in the tab's end", "M3", tj,
+                 "the run's S2 pull %.0f N at the belt, on the tab's end face: the farthest screw in tension (the "
+                 "worse tab)" % tEnd))
+    rows.append(("library idler cheeks to the head plate: 4 x M3 draw screws, edge-tapped in the cheeks", "M3",
+                 STR["LibIdlerS2"] / len([0 for s in LA["CheekScrewX"].values() for _ in s]),
+                 "the idler's S2 load %.0f N, shared, in tension" % STR["LibIdlerS2"]))
     # CHANGED (#440): the arm's root joint (LA RootBlockX): the worse carriage
     jr = []
     for k_ in "AB":
@@ -4693,13 +5104,13 @@ def Joints(g, fixed, refs=()):
     tieF = STR["TieS2"]
     tieM = tieF * abs(sp["yc"] - (ST["Y"][0] + ST["Y"][1]) / 2)
     rBolt = math.hypot((LA["SpineX"][1] - LA["SpineX"][0]) / 2, LA["SpineH"] / 2)
-    fzB = (2 * (LA["BeltT0"] + F2)) / 4
+    fzB = (2 * (LA["BeltT0"] + LA["BeltTol"] + F2)) / 4
     fxB = tieF / 4 + tieM / (4 * rBolt)
     # CHANGED (#436, #443): the idler hangs at x LibShaftX, past the spine's +x face, so its S2 load pries the head
     # plate about that face; the angles can stand only at x 53..68 (audit #435), taken at HeadAngleX. The prying is
     # tension, taken on one bolt (the angles are not designed); the StorageTie's prop stays in shear (fxB)
     headAngleX = 60.5               # ASSUMED: the middle of the free band x 53..68 (#435)
-    fzT = 2 * (LA["BeltT0"] + F2)
+    fzT = 2 * (LA["BeltT0"] + LA["BeltTol"] + F2)
     pry = fzT * (P["LibShaftX"] - LA["SpineX"][1]) / (LA["SpineX"][1] - headAngleX)
     rows.append(("library head plate to spine top: 2 steel angles, 4 x M4 in rivet nuts", "M4", pry,
                  "the idler's S2 load %.0f N at x %.0f pries the plate about the spine's +x face (lever %.1f) against "
@@ -4742,7 +5153,7 @@ def Joints(g, fixed, refs=()):
     # CHANGED (#430): the head's tongue in the spine's +x slot. The idlers' S2 load (down) bears on the spine's y walls
     # (the slot runs under the tongue); the head tips about its -x bottom edge, so the two screws take the moment in tension, shared
     # in proportion to their depth under that edge (the farther one written)
-    fH = 2 * (PC["BeltPreload"] + f2c)
+    fH = 2 * (PC["BeltPreload"] + LA["BeltTol"] + f2c)
     mH = fH * (PC["HeadX"][0] - (PC["IdX"][0] + PC["IdX"][1]) / 2)
     dH = [PC["SpineTop"] - z for z in PC["HeadScrewZ"]]
     rows.append(("cartridge idler head tongue in the spine's slot: 2 x M4 flat head across the bore", "M4",
@@ -5564,7 +5975,8 @@ def CartStructure(g):
         if abs(ry) * 3 > pcr:
             bad[0] += 1
             out.append("      FAIL: the tie's Euler load is under 3 x its force")
-    t2 = max(f2.values()) + PC["BeltPreload"]
+    t2 = max(f2.values()) + PC["BeltPreload"] + LA["BeltTol"]
+    STR["CartRunS2"] = t2          # ADDED (#439): the rack's load (TensionChecks)
     lev = PC["HeadX"][0] - (PC["IdX"][0] + PC["IdX"][1]) / 2
     Row("idler axles M5", "S2", "%.0f N belt over a 90 deg wrap, lever %.2f" % (t2, lev), None, 0,
         math.sqrt(2) * t2 * lev / (math.pi * 4.019 ** 3 / 32), aBo, "minor diameter 4.019 (ISO 724 d3)")
@@ -5604,8 +6016,8 @@ def CartStructure(g):
         q["HousingX1"] - (P["B608"][2] - P["SeatDepth608"]) - P["B608"][2] / 2)
     Row("drive shaft overhang", "S2", "%.0f N (both runs) at %.1f from the 608" % (2 * t2, lev2), None, 0,
         2 * t2 * lev2 / (math.pi * P["ShaftD"] ** 3 / 32), aSh)
-    out.append("  belt clamp (toothed slot and wedge): the S2 run tension is %.0f N; the grip is the belt's own teeth in"
-               " shear, NOT CHECKED (the belt's tooth rating was not read)" % t2)
+    out.append("  belt clamp: the S2 run tension is %.0f N; the toothed rack in the plate's groove carries it (#439, "
+               "checked under Belt tension and clamps)" % t2)
 
     # ---- S3: 20 N in any direction at the free ends
     fh = Mat["HandN"]
@@ -5632,6 +6044,7 @@ def CartStructure(g):
                 note = "pad strip %.4f, web twist %.4f" % (dPl, dTw)
             sig = fh * (w["sH"] - s) / (tw * (w["Top2"] + w["Din"]) ** 2 / 6)
             Row("pad %s %s" % (k, nm), "S3", "20 N vertical, pad at its top", dd, s3Max, sig, aAl, note)
+            STR["S3Vert" + k] = max(STR.get("S3Vert" + k, 0.0), abs(dd))     # ADDED (#439)
         # horizontal, tangential (across the web) at the far edge
         nm, pt, s, side = pts[0]
         ft = (fh * nrm[0], fh * nrm[1])
@@ -5789,7 +6202,9 @@ BomBought = {
                 "16 OD x 8 ASSUMED, not read (P CollarOD); library drive shaft, past the pillow block"),
     "Idler20TLib": ("Drive", "GT2 20T pulley, 5 mm bore, flanged, set screws", "pcs", False, "-", "bought", "-", "-",
                     "ASSUMED", "#282", "library top turn, set-screwed to its 5 mm shaft; a common GT2 20T, not read "
-                    "(LA IdPul: toothed width 7, flange r 8, hub r 6.5 x 6.5)"),
+                    "(LA IdPul: toothed width 7, flange r 8, hub r 6.5 x 6.5); flange OD 16.0 or less: measure on "
+                    "receipt, reject over 16.0 (the yoke's top clearance to the head plate rests on it, #439; Adafruit "
+                    "1251 states a 16 mm outer edge diameter, no longer stocked)"),
     "Shaft5": ("Drive", "Idler shaft, 5 mm steel", "cut piece", "cut", "steel", "bought, cut to length", "-", "-",
                "ASSUMED", "#282", "library top idler, in two SKF 625-2Z (LA); no part named"),
     # CHANGED (#430, owner 2026-12-07): McMaster 3693N11 (was the Ooznest idler)
@@ -5983,6 +6398,30 @@ BomMadeStatus.update(BomMadeStatusAdd)       # ADDED (#442)
 _st, _dec, _note = BomMadeStatus["IdlerBlockAngleCD"]
 BomMadeStatus["IdlerBlockAngleCD"] = (_st, _dec, _note + "; #442: its foot on the cartridge sole, its leg cut to 19.05 "
                                                        "(the top stays at z 25.4)")
+# ADDED (#439): the take-up and the belt clamps; the holes are drawn by #427, the notes say how they are made
+_gate = ("the EA-rig pull test (a printed rack with belt ends to 2 x the S2 run, docs/storage/BELT_TENSION.md) gates "
+         "the order: ASSUMED until it passes")
+BomMadeStatus.update({
+    "LibIdlerCheek": ("CHOSEN", "-", "the 625 seat lasered undersize, then reamed 16 H7 on the mill; 2 x M3 edge-tapped "
+                                     "10 deep (tap drill 2.5 x 11.5) in the top edge on the mill at x 99.5 and 127.0 "
+                                     "(LA CheekScrewX, the edge-tap rule)"),
+    "LibIdlerCheekPlain": ("CHOSEN", "-", "as 15-15, its draw screws at x 101.25 and 129.75"),
+    "LibHeadPlate": ("CHOSEN", "-", "4 x 3.4 holes for the cheeks' M3 x 14 draw screws (LA CheekScrewX)"),
+    "LibTabA": ("ASSUMED", "#439 pull test", "the rack's 1.5 pocket milled in the belt face; 2 x M3 tapped through the face for "
+                                  "the clamp plate; 3 x M3 edge-tapped 6 deep (drill 7.25) in the -y end on the mill "
+                                  "(the plate joint); "
+                                  + _gate),
+    "LibTabB": ("ASSUMED", "#439 pull test", "as 15-21, its plate joint in the +y end; " + _gate),
+    "LibBeltRack": ("ASSUMED", "#439 pull test", "PET-CF, GT2 2 mm teeth along its length (not modelled), printed teeth up, two "
+                                      "3.4 holes for the clamp plate's M3; " + _gate),
+    "CartBeltRack": ("ASSUMED", "#439 pull test", "PET-CF, GT2 2 mm teeth along its length (not modelled), printed teeth up; it "
+                                       "bears on the plate's end walls; " + _gate),
+    "LibBeltClamp": ("CHOSEN", "#439", "two 3.4 holes for its M3 at y 197.5, z +-6 from its centre (LA ClampScrewY, "
+                                       "ClampScrewZ)"),
+    "CarriageArmC": ("ASSUMED", "#439 pull test", "the belt groove and the rack's recess milled in the plate's inner face (PC "
+                                       "GrooveW, GrooveLift, RackEnd); " + _gate),
+    "CarriageArmD": ("ASSUMED", "#439 pull test", "as 15-44; " + _gate),
+})
 
 
 def BomFasteners(g, n, items):
@@ -5992,7 +6431,12 @@ def BomFasteners(g, n, items):
     railLen = {k[-1]: max(BomDims(it)) for k, it in items.items() if re.match(r"^Rail[A-D]$", k)}
     rows = [
         ("library blocks: 4 x M3 per MGN12H into the plate", 0, [("M3 screw", 4 * n["BlockMGN12H"])]),
-        ("library belt clamp tab: 2 x M3 cap", 0, [("M3 screw", 2 * n["LibTab"])]),
+        ("library belt clamp plate and rack to the tab: 2 x M3 through both, tapped through the tab", 0,
+         [("M3 screw", 2 * n["LibTab"])]),
+        ("library tab to its carriage plate: 3 x M3 along y, edge-tapped in the tab's end", 0,
+         [("M3 screw", LA["TabScrewN"] * n["LibTab"])]),
+        ("library idler cheeks to the head plate: 4 x M3 draw screws, edge-tapped in the cheeks", 0,
+         [("M3 screw", 4)]),
         ("library pad arm root block to plate ear: 2 x M4 socket head, 8 apart in z", 0,
          [("M4 screw", 2 * n["LibPadArm"])]),
         ("library pad arm to root block: 2 x M3 flat head, 8.5 apart in y", 0,
@@ -6049,7 +6493,6 @@ def BomFasteners(g, n, items):
          [("M4 flat head screw (ISO 10642)", 2 * n["BearingCarrier"])]),
         ("cartridge 608 bearing carriers to the sole: 2 x M4 flat head each, from below", 1,
          [("M4 flat head screw (ISO 10642)", 2 * n["BearingCarrierCart"])]),
-        ("cartridge belt ends: one M2 per wedge, two wedges per carriage", 1, [("M2 screw", 2 * n["CartCarriage"])]),
         # CHANGED (#442): the stow and riser tie posts are not to be built (#390 removes them); no screws
         ("tie bases on a sole: 1 x M3 each, tapped in the sole", 2, [("M3 screw", len(SI.TieBaseOnPlate))]),
         ("PE leads: library spine (rivet nut), StorageTie (tapped hole)", 0, [("M5 screw", 2), ("M5 rivet nut", 1)]),
@@ -6177,9 +6620,9 @@ def BomRows(g, fixed, moving):
                         ["length", "%s mm in all (loop %s on the pitch line + 2 clamps x %s = %s, rounded up to 10 mm)"
                          % (BomMm(math.ceil(cutL / 10.0) * 10.0), BomMm(loop), BomMm(BeltClampAllow), BomMm(cutL)),
                          "-", "bought, cut to length", "-", "GT2 6 mm", "CHOSEN", "-",
-                         "both runs clamped at the two carriages; how many pieces the belt is cut into depends on the "
-                         "clamps, which are not designed (%s mm per clamp covers two ends in it); set to %.0f N per run "
-                         "with a tension gauge" % (BomMm(BeltClampAllow), pre)])
+                         "cut in two pieces, both ends of each run meshed with the toothed rack at its carriage "
+                         "(#439; %s mm per clamp covers two ends in it); set to %.0f +- %.0f N per run with the "
+                         "tension gauge (docs/storage/BELT_TENSION.md)" % (BomMm(BeltClampAllow), pre, LA["BeltTol"])])
     beltRows[-1][-1] += "; both loops: %s m of belt in all" % BomMm(allLen / 1000.0)
 
     # ---- counts for the fastener table
@@ -6233,18 +6676,17 @@ def BomRows(g, fixed, moving):
                      "%.2f N.m and the axial M5 at %.1f N.m (docs/storage/ASSEMBLY.md); one bottle serves both "
                      "towers (UNREAD)" % (LA["FootSpigot"]["Torque"], PC["ClampTorque"], PC["AxialTorque"])])
     fastRows.append(["Fasteners", "Fasteners the model does not count", "", "", "", 0, "-", "-", "-", "-", "-", "-",
-                     "OPEN", "#282", "the fin to the spine tube, the idler cheeks to the head plate, the pillow block "
-                     "to the base plate, the carriage plates to their tabs and bias bar, and the worm's set "
-                     "screws"])
+                     "OPEN", "#282", "the fin to the spine tube, the pillow block to the base plate, carriage A's "
+                     "plate to its bias bar, and the worm's set screws"])
 
     # ---- parts the model does not draw
     notDrawn = [
-        ["Not modelled", "Library belt clamp plate", n["LibTab"], "", "", n["LibTab"], "pcs", "not designed", "-",
-         "TBD", "-", "-", "ASSUMED", "#282, #326", "one on each clamp tab, with the tab's 2 x M3 (LA TabT: clamp plate "
-                                                   "and screws not modelled)"],
-        ["Not modelled", "Cartridge belt wedge, tapered", "", 2 * n["CartCarriage"], "", 2 * n["CartCarriage"], "pcs",
-         "not designed", "-", "TBD", "-", "-", "ASSUMED", "#282, #326",
-         "holds a belt end against the toothed slot wall in a carriage plate, driven with one M2 (PC PlateH)"],
+        # ADDED (#439): the tension gauge (docs/storage/BELT_TENSION.md)
+        ["Tools", "Belt tension gauge: phone app (sonic, microphone), frequency method", 1, 1, "", 1, "-", "-", "-",
+         "free app", "Gates", "Design Power Mobile (sonic tension meter) or Carbon Drive", "CHOSEN", "#439",
+         "T = 4 mu L^2 f^2, mu weighed on the EA rig (Seiffert 508C constants: 2M 1.4 g/m per mm of width, 8.4 g/m "
+         "for 6 mm), calibrated against hanging weights on that rig; the bought fallback is McMaster 1455T103 "
+         "(noncontact, keypad, 10 to 900 Hz; price not read)"],
         ["Not modelled", "Guards over the pulley nips and the worm mesh", "", "", "", 0, "-", "not designed", "-", "-",
          "-", "-", "OPEN", "#282", "listed under Not modelled in the checks; a pinch point at each pulley and the worm"],
         # ADDED (#442): the mounts' hardware the model does not draw
