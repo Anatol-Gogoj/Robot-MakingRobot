@@ -205,12 +205,12 @@ Each part's version counts the sets in `main`'s history that exported a STEP und
 
 | ID | Now (`-E-<Part>`) | New stem | Ver | Pcs | Process | From the generator |
 | --- | --- | --- | --- | --- | --- | --- |
-| 15-11 | LibSpineFoot | `15-11_Lib_spine_foot_v02_6061_1pcs_TBD` | v02 (D, E) | 1 | TBD | cut: a solid 6061 foot under the library spine tube, with drilled cable channels, the rail stops' M3 and a spigot for the tube (not drawn); no bar size named |
-| 15-12 | LibSpineFin | `15-12_Lib_spine_fin_v03_6061_4.76mm_1pcs_laser` | v03 (C, D, E) | 1 | laser | "4.76 mm 6061 plate (SendCutSend)" |
+| 15-11 | LibSpineFoot | `15-11_Lib_spine_foot_v03_6061_1pcs_machined` | v03 (D, E, #436) | 1 | machined | SendCutSend CNC from 6061: the foot under the library spine tube with drilled cable channels, the rail stops' M3, an integral spigot in the bore's -x end tapped for 2 x M5 clamp screws, and 0.3 relief under each rail (#436, #443) |
+| 15-12 | LibSpineFin | `15-12_Lib_spine_fin_v04_6061_4.76mm_1pcs_laser` | v04 (C, D, E, #436) | 1 | laser | "4.76 mm 6061 plate (SendCutSend)", with the spigot clamp screws' 2 x 5.5 holes (#436) |
 | 15-13 | LibBasePlate | `15-13_Lib_base_plate_v03_6061_6.35mm_1pcs_laser` | v03 (C, D, E) | 1 | laser | "6061 base plate on the table (SendCutSend)" |
 | 15-14 | LibHeadPlate | `15-14_Lib_head_plate_v04_6061_4.76mm_1pcs_laser` | v04 (#417; v03 was C, D, E) | 1 | laser | 4.76 6061 head plate with an oblong cable hole and the StorageTie arm; SendCutSend .187 (#410) |
 | 15-15 | LibIdlerCheek | `15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_laser` | v03 (C, D, E) | 2 | laser | two 6.35 6061 cheeks (hub side, plain side), one SKF 625-2Z each; SendCutSend .250 (#410) |
-| 15-16 | ShaftBlockLib | `15-16_Lib_shaft_block_v03_6061_10mm_1pcs_TBD` | v03 (C, D, E) | 1 | TBD | cut: a 10 mm 6061 pillow block with a 608 seat |
+| 15-16 | ShaftBlockLib | `15-16_Lib_shaft_block_v04_6061_10mm_1pcs_machined` | v04 (C, D, E, #436) | 1 | machined | a 10 mm 6061 pillow block holding the shaft's floating 608 in a blind 22 H7 seat from its +y face, a 19.6 hole in its -y lip; the owner mills the seat (#436) |
 | 15-17 | RailStopLib | `15-17_Lib_rail_stop_v03_1018_bar_0.1875x1.25in_2pcs_stock` | v03 (D, E, #410) | 2 | stock | steel: one stop under each MGN12 rail, 2 x M3 into the foot; 4.75 deep, cut by hand from 3/16 x 1-1/4 in 1018 bar (under SendCutSend's minimum part size, #410) |
 | 15-18 | LibCarriagePlateA | `15-18_Lib_carriage_plate_A_v03_mild_steel_6.35mm_1pcs_laser` | v03 (C, D, E) | 1 | laser | "A 6.35 mild steel ... both SendCutSend" |
 | 15-19 | LibCarriagePlateB | `15-19_Lib_carriage_plate_B_v03_6061_6.35mm_1pcs_laser` | v03 (C, D, E) | 1 | laser | "B 6.35 6061; both SendCutSend" |
@@ -231,11 +231,11 @@ Each part's version counts the sets in `main`'s history that exported a STEP und
 | 15-34 | WormHousingLowerCart | `15-34_Worm_housing_lower_cart_v04_1pcs_N0.4_PETG` | v04 (C, D, E, #430) | 1 | N0.4_PETG | printed: the cartridge worm stage's lower housing, with a 1.5 deep relief round the bottom idler axle's nut over its tension travel (#430) |
 | 15-35 | WormHousingUpperCart | `15-35_Worm_housing_upper_cart_v03_1pcs_N0.4_PETG` | v03 (C, D, E) | 1 | N0.4_PETG | printed: its upper housing |
 | 15-36 | BearingCarrierCart | `15-36_Bearing_carrier_cart_v02_6061_7mm_2pcs_machined` | v02 (D, E) | 2 | machined | as 15-31, in the cartridge stage |
-| 15-37 | CartSpine | `15-37_Cart_spine_v04_steel_tube_0.75in_0.120in_wall_1pcs_stock` | v04 (C, D, E, #430) | 1 | stock | "a 3/4 in square low-carbon steel tube, 0.120 in wall (stock size ASSUMED, not read)", one M5 rivet nut hole, the idler head's 12.0 slot milled down its +x wall and 2 x M4 tapped in its -x wall (#430) |
-| 15-38 | CartSaddle | `15-38_Cart_saddle_v02_steel_1pcs_TBD` | v02 (D, E) | 1 | TBD | steel: the solid saddle under the spine; no bar size named |
+| 15-37 | CartSpine | `15-37_Cart_spine_v05_steel_tube_0.75in_0.120in_wall_1pcs_stock` | v05 (C, D, E, #430, #436) | 1 | stock | "a 3/4 in square low-carbon steel tube, 0.120 in wall (stock size ASSUMED, not read)", one M5 rivet nut hole, the idler head's 12.0 slot milled down its +x wall and 2 x M4 tapped in its -x wall (#430), 2 x 4.5 holes in its -x wall for the spigot clamp (#436) |
+| 15-38 | CartSaddle | `15-38_Cart_saddle_v03_1018_bar_0.75in_1pcs_stock` | v03 (D, E, #436) | 1 | stock | 3/4 in square 1018 bar (McMaster 9143K19), -x face ground to 17.75, a 5.5 hole along its axis for the axial M5, a 0.3 x 3 relief band under each rail at its top (#436) |
 | 15-39 | BasePost1 | `15-39_Cart_base_post_1_v02_1018_bar_0.5x0.75in_1pcs_stock` | v02 (D, E) | 1 | stock | "two 1/2 x 3/4 in 1018 bars standing on edge" |
 | 15-40 | BasePost2 | `15-40_Cart_base_post_2_v02_1018_bar_0.5x0.75in_1pcs_stock` | v02 (D, E) | 1 | stock | the second bar, with the cable tie holes |
-| 15-41 | BaseBar | `15-41_Cart_base_bar_v04_1018_6.35mm_1pcs_laser` | v04 (C, D, E, #430) | 1 | laser | steel: "a 1018 plate 1/4 in across them", slotted round both belt runs, one M4 tapped hole for the bottom idler's jack screw (#430) |
+| 15-41 | BaseBar | `15-41_Cart_base_bar_v05_1018_6.35mm_1pcs_laser` | v05 (C, D, E, #430, #436) | 1 | laser | steel: "a 1018 plate 1/4 in across them", slotted round both belt runs, one M4 tapped hole for the bottom idler's jack screw (#430), one M5 tapped hole for the saddle spigot's axial screw (#436) |
 | 15-42 | IdlerBlockCD | `15-42_Cart_idler_block_v02_6061_4.75mm_1pcs_laser` | v02 (E, #430) | 1 | laser | 6061 .187, the bottom idler's M5 axle (tapped), 2 x M4 tapped for its guide screws in the angle 15-59; slides in z as the cartridge belt's tensioner (#430, #439) |
 | 15-43 | IdlerHeadCD | `15-43_Cart_idler_head_v04_6061_4.75mm_1pcs_laser` | v04 (C, D, E, #430) | 1 | laser | 6061 .187, two M5 axles (tapped), a tongue into the spine's slot with 2 x M4 countersunk (#430) |
 | 15-44 | CarriageArmC | `15-44_Cart_carriage_C_v03_6061_1pcs_machined` | v03 (C, D, E) | 1 | machined | "one machined 6061 part": a 3/16 in plate and a 3/8 in web |
@@ -245,8 +245,11 @@ Each part's version counts the sets in `main`'s history that exported a STEP und
 | 15-48 | StowPointPost | `15-48_Stow_point_post_v02_1018_bar_12mm_welded_1pcs_TBD` | v02 (D, E) | 1 | TBD | steel: a 12 mm square 1018 post welded to a steel foot plate |
 | 15-49 | RiserTiePost | `15-49_Riser_tie_post_v01_1018_bar_12mm_welded_1pcs_TBD` | v01 (E) | 1 | TBD | steel: the same build (`stowage_interface.py` `RiserTiePost`) |
 | 15-59 | IdlerBlockAngleCD | `15-59_Cart_idler_block_angle_v01_steel_angle_1x1x0.125in_1pcs_stock` | v01 (#430) | 1 | stock | a steel angle 1 x 1 x 1/8 in cut 19 long (stock size ASSUMED), one slot open at its leg's top for 15-42's guide screws over the tension travel, its foot bolted to the table (#430) |
+| 15-60 | CartSaddleSpigot | `15-60_Cart_saddle_spigot_v01_1018_bar_0.5in_1pcs_stock` | v01 (#436) | 1 | stock | 1018 bar 50 long (McMaster 9143K17), long edges chamfered 1, fitted to the spine tube's bore at most 0.05 a side, an axial 5.5 hole counterbored at its top, 2 x M4 tapped through into it from the -x side, a 1.5 groove down each y face under the rails' M2 (#436, #443) |
+| 15-61 | TubeC | `15-61_Cart_tube_C_v01_1pcs_N0.4_PETG` | v01 (#436) | 1 | N0.4_PETG | printed: column C's tube, OD 116, wall 2, its flats, slot built in (#436) |
+| 15-62 | TubeD | `15-62_Cart_tube_D_v01_1pcs_N0.4_PETG` | v01 (#436) | 1 | N0.4_PETG | printed: column D's tube, the same with the rim's lead-in (#436) |
 
-For the owner: 5 rows are `TBD`: 15-11, 15-16, 15-38, 15-48, 15-49 (none is a flat part). #430 made 15-42 and 15-43 `laser` around the 3693N11 idler. #410 set the other flat parts to `laser` at SendCutSend stock thicknesses, or to `machined` (the 608 carriers). The process token in each name changes when the owner picks one; the ID, name, version, tags and pcs stay.
+For the owner: 2 rows are `TBD`: 15-48 and 15-49, which #390 removes. #436 made 15-11 and 15-16 `machined` and 15-38 `stock`. #430 made 15-42 and 15-43 `laser` around the 3693N11 idler. #410 set the other flat parts to `laser` at SendCutSend stock thicknesses, or to `machined` (the 608 carriers). The process token in each name changes when the owner picks one; the ID, name, version, tags and pcs stay.
 
 ### 16 Head interface
 
