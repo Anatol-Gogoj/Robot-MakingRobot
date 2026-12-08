@@ -64,6 +64,13 @@ Other limits found by the audit:
 - A carriage leaves its rail only with the head plate (library) or the idler head (cartridge) off.
 - To change a wheel after a stall, the shaft comes out through its bearings.
 
+## After a stall
+
+A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by friction. After one:
+- Inspect the worm wheel of the tower that stalled.
+- Cartridge: re-teach the C and D picks (the spine tube's clamp on its spigot can slip, #436).
+- Library: re-teach the A and B picks (each pad arm's two M3 flat head screws into its root block can slip into bearing, #440).
+
 ## Threadlocker and torques
 
 | Joint | Screws | Torque | Threadlocker |
