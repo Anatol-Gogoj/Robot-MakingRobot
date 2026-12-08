@@ -162,6 +162,37 @@
 # the arm (2 x M3 flat head); the arm's root is notched over the M3 block-screw heads it covers (two on A, one on B). The arms and the
 # pads do not move. The checks count the root rigid while the joint stays closed, and check that it does (LA
 # RootTorque, Mat TorqueK) under S1, S2 and S3.
+#
+# Worm stage (#441, 2026-12-08; tower audit #435 blocker C, review #451 items 5 and 6). The wheel's 2 mm roll pin
+# could not be driven once the wheel was in its housing, nothing held either housing down against the worm's
+# separating force, and neither shaft was located along its axis. CHANGED, agreed with the storage lead:
+#   drive shafts, cross-located: every 608 carrier (15-31, 15-36) gets a blind 22 H7 seat 5.5 deep from its cavity
+#   face and a 1.5 lip with a 19.6 hole on its outboard face (P SeatDepth608, LipR608; SKF 608-2Z: D2 19.2, Da max
+#   20), so each 608 stands 1.5 into the cavity and takes the thrust toward its own side. The wheel hub is faced 2.0
+#   shorter (P WheelHubFace, on a lathe or the knee mill, the spares too) to make that room on the hub side. Printed
+#   spacers 8.1 x 12 (SKF da max 12) run from the wheel's face and its hub's end to the inner rings, 0.1 short each
+#   (P EndPlayEach), so the shaft's end play is 0.2. The shaft block 15-16 stays the floating bearing (#436).
+#   wheel pin: co-drilled through hub and shaft in a jig at the new hub's middle (P pinV, 4 from the face band), a
+#   McMaster 91611A114 spring pin (ISO 8752, 600 lbf double shear), pushed in from -u through a 3.0 hole in the
+#   housing's left wall (P PinAccessR) and punched out toward +u.
+#   worm shafts, cross-located: the left wall's 626 seat is blind from the cavity with a 2.0 lip and a 16.5 hole on its
+#   outboard face, the rib's 626 seat has a 2.0 shoulder with a 16.5 hole on its +u side (SKF 626-2Z: D2 16.5, Da max
+#   16.6), and printed spacers 6.1 x 10 (SKF da 8.4..11) run from the worm's ends to the inner rings. The worm's S2
+#   thrust (about 51 N) no longer reaches the motor's bearings.
+#   hold-down: 4 x M3 low head (DIN 7984) from above through the lower half's cavity floor (counterbored) into M3 tapped
+#   in the sole (SI.SoleHoles; #442 had them from below into inserts), so a wheel swap lifts the lower half off its
+#   carriers with the wheel inside it and never moves a sole; and at the left wall 2 x M3 studs (threaded rod),
+#   tapped into the sole through clearance holes in both halves, a washer and a nut on a 3.0 step in the housing's top
+#   corners (under carriage D's lowest place); at the motor end the motor's 4 screws join the split motor wall's
+#   halves. No heat-set inserts (storage lead: no insertion pressure beside the 626 seat).
+#   service: the cartridge housing's +x face is trimmed 1.0 inside the spine's -x face (PC ServiceTrimGap) so its
+#   halves lift and leave toward -y with C and D run up; the library upper half sits under cage A's spider and comes off only with cage A lifted off
+#   (OperatingRules, docs/storage/ASSEMBLY.md). The motor wall splits at the worm axis with the rest of the housing,
+#   so the worm and the motor lift out as one unit, and a wheel swap lifts the lower half off its carriers with the
+#   wheel inside it.
+#   checks: end play, the 15-16 float with it, the pin, the inserts, the 626 lip and shoulder, the cartridge upper
+#   half's lift path, and the crash case: every member's S2 row is checked at 110 N, the bound #446 puts on the Z
+#   float over the towers (SI.TowerLoads FloatBoundN); a larger bound fails the check.
 
 import csv
 import math
@@ -203,7 +234,8 @@ def LoadGenerator(name):
 
 IF = LoadGenerator("build_stowage_interface.py")
 
-Version = "v20261208-F"     # CHANGED (#442): the towers on two sole plates, held to two 2020 bars between the gantry's
+Version = "v20261208-G"     # CHANGED (#441): worm stage pinned, held down and located; v20261208-F (#442) put
+                            # the towers on two sole plates, held to two 2020 bars between the gantry's
                             # lower members (interface revision G); v20261128-E (#300) was layout D1, revision C
 SoleT = SI.SoleT            # ADDED (#442): every part that stood on the bench stands on a sole this thick
 
@@ -219,7 +251,8 @@ PartFiles = {
     # CHANGED (#436): v04, the spigot clamp's 2 x 5.5 holes
     "LibSpineFin": "15-12_Lib_spine_fin_v04_6061_4.76mm_1pcs_laser",
     # CHANGED (#442): v04, grown into the library sole plate under the whole library tower (SI.Soles), with its holes
-    "LibBasePlate": "15-13_Lib_sole_plate_v04_6061_6.35mm_1pcs_laser",
+    # CHANGED (#441): v05, the worm housing's 4 holes tapped M3 at the floor's corners (were M3 countersunk from below)
+    "LibBasePlate": "15-13_Lib_sole_plate_v05_6061_6.35mm_1pcs_laser",
     "LibHeadPlate": "15-14_Lib_head_plate_v04_6061_4.76mm_1pcs_laser",     # CHANGED (#417): v04, the web joins the arm
     "LibIdlerCheek": "15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_laser",
     # CHANGED (#436): v04, the blind 22 H7 seat with a 19.6 lip hole (the floating bearing); the owner mills it
@@ -239,17 +272,29 @@ PartFiles = {
     "LibPadRingA": "15-27_Lib_pad_ring_A_v03_mild_steel_3.43mm_1pcs_laser",
     "LibPadRingB": "15-28_Lib_pad_ring_B_v02_6061_3.18mm_1pcs_laser",
     # CHANGED (#442): v05, 6.35 off its bottom (it stands on the sole)
-    "WormHousingLower": "15-29_Worm_housing_lower_lib_v05_1pcs_N0.4_PETG",
-    "WormHousingUpper": "15-30_Worm_housing_upper_lib_v04_1pcs_N0.4_PETG",
+    # CHANGED (#441): v06, the pin access hole, the 626 lip, the inserts; upper v05, the clearance holes
+    "WormHousingLower": "15-29_Worm_housing_lower_lib_v06_1pcs_N0.4_PETG",
+    "WormHousingUpper": "15-30_Worm_housing_upper_lib_v05_1pcs_N0.4_PETG",
     # CHANGED (#442): v03, on the sole, an L with an 8 deep foot (15 overall): machined from 5/8 in bar, not 7 mm plate
-    "BearingCarrier": "15-31_Bearing_carrier_lib_v03_6061_15mm_2pcs_machined",
+    # CHANGED (#441): v04, the blind 22 H7 seat from the cavity face with the 1.5 outboard lip
+    "BearingCarrier": "15-31_Bearing_carrier_lib_v04_6061_15mm_2pcs_machined",
     "FlangeHubSide": "15-32_Drive_flange_hub_side_v04_2pcs_N0.4_PETG",
     "FlangePlainSide": "15-33_Drive_flange_plain_side_v04_2pcs_N0.4_PETG",
     # CHANGED (#430): v04, the relief round the bottom idler axle's nut (PC NutRelief)
     # CHANGED (#442): v05, 6.35 off its bottom (it stands on the sole)
-    "WormHousingLowerCart": "15-34_Worm_housing_lower_cart_v05_1pcs_N0.4_PETG",
-    "WormHousingUpperCart": "15-35_Worm_housing_upper_cart_v03_1pcs_N0.4_PETG",
-    "BearingCarrierCart": "15-36_Bearing_carrier_cart_v03_6061_15mm_2pcs_machined",  # CHANGED (#442): as 15-31
+    # CHANGED (#441): lower v06 and upper v04 as 15-29 and 15-30, both trimmed 1.0 inside the spine's -x face (service)
+    "WormHousingLowerCart": "15-34_Worm_housing_lower_cart_v06_1pcs_N0.4_PETG",
+    "WormHousingUpperCart": "15-35_Worm_housing_upper_cart_v04_1pcs_N0.4_PETG",
+    # CHANGED (#442): as 15-31; CHANGED (#441): v04, as 15-31
+    "BearingCarrierCart": "15-36_Bearing_carrier_cart_v04_6061_15mm_2pcs_machined",
+    # ADDED (#441): the printed spacers that locate the drive and worm shafts against their bearings' inner rings
+    "DriveSpacerFace": "15-73_Lib_drive_spacer_face_v01_1pcs_N0.4_PETG",
+    "DriveSpacerHub": "15-74_Lib_drive_spacer_hub_v01_1pcs_N0.4_PETG",
+    "DriveSpacerFaceCart": "15-75_Cart_drive_spacer_face_v01_1pcs_N0.4_PETG",
+    "DriveSpacerHubCart": "15-76_Cart_drive_spacer_hub_v01_1pcs_N0.4_PETG",
+    "WormSpacerLeft": "15-77_Worm_spacer_left_v01_2pcs_N0.4_PETG",
+    "WormSpacerRib": "15-78_Lib_worm_spacer_rib_v01_1pcs_N0.4_PETG",
+    "WormSpacerRibCart": "15-79_Cart_worm_spacer_rib_v01_1pcs_N0.4_PETG",
     # CHANGED (#430): v04, the head's slot down the +x wall and 2 x M4 tapped in the -x wall
     # CHANGED (#436): v05, the spigot clamp's 2 x 4.5 holes in the -x wall
     "CartSpine": "15-37_Cart_spine_v05_steel_tube_0.75in_0.120in_wall_1pcs_stock",
@@ -273,7 +318,7 @@ PartFiles = {
     # CHANGED (#442): v02, its foot on the cartridge sole and its leg cut to 19.05 (the top stays at z 25.4)
     "IdlerBlockAngleCD": "15-59_Cart_idler_block_angle_v02_steel_angle_1x1x0.125in_1pcs_stock",
     # ADDED (#442): the cartridge sole plate, the straps that hold the soles to the bars, the bars' end angles
-    "CartSolePlate": "15-63_Cart_sole_plate_v01_6061_6.35mm_1pcs_laser",
+    "CartSolePlate": "15-63_Cart_sole_plate_v02_6061_6.35mm_1pcs_laser",     # CHANGED (#441): v02, as 15-13 v05
     "StrapShort": "15-65_Storage_strap_short_v01_mild_steel_3.18mm_4pcs_laser",
     "StrapBridge": "15-66_Storage_strap_bridge_v01_mild_steel_3.18mm_1pcs_laser",
     "BarEndAngle": "15-67_Storage_bar_end_angle_v01_steel_angle_0.75x0.75x0.125in_4pcs_stock",
@@ -411,6 +456,34 @@ P = dict(
     WheelOD=53.0, WheelFace=10.0, WheelHubD=30.0, WheelHubL=10.0, WheelBore=8.0,   # McMaster 4037N133 = KHK PG1-50R1
     CentreDist=33.0,        # KHK PG1-50R1 mounting distance 33 (print the housing at 33.1, belt study)
     RollPinD=2.0,
+    # ADDED (#441): the wheel pin, McMaster 91611A114 (spring steel slotted, ISO 8752, 2 x 30, "Double Shear Breaking
+    # Strength 600 lbf", read 2026-12-08), pushed in through a 3.0 hole in the left wall on its axis
+    RollPinL=30.0, RollPinShearN=600.0 * 4.44822, PinAccessR=1.5,
+    # ADDED (#441): the hub faced 2.0 shorter (10 -> 8; McMaster lists hub 30 x 10, overall width 20)
+    WheelHubFace=2.0,
+    # ADDED (#441): cross-located drive shafts (storage lead, 2026-12-07). Each carrier's 608 sits in a blind seat
+    # SeatDepth608 deep from the cavity face against an outboard lip with a 2 x LipR608 hole; SKF 608-2Z (skf.com, read
+    # 2026-12-07): d1 12.15, D2 19.2, da 10..12, Da max 20, C0 1.37 kN. A 22 H7 seat (22.000..22.021) is a clearance
+    # fit on the 608's 22 0/-0.009, so the seat alone holds the outer ring in no direction
+    SeatDepth608=5.5, LipR608=9.8, Spacer608=(4.05, 6.0), EndPlayEach=0.1,
+    # ADDED (#441): cross-located worm shafts. SKF 626-2Z (skf.com, read 2026-12-08): D2 16.5, da 8.4..11, Da max 16.6,
+    # C0 0.95 kN. The left 626 sits flush with the left wall's cavity face against a Lip626 lip, the rib's 626 against a
+    # Lip626 shoulder on the rib's +u side, both with a 2 x LipR626 hole
+    Lip626=2.0, LipR626=8.25, Spacer626=(3.05, 5.0),
+    # ADDED (#441, storage lead 2026-12-08, option (b)): the split joint at the left wall is 2 x M3 studs (DIN 976
+    # threaded rod, cut to StudL) tapped StudEngage into the sole (its tip StudTipUp over the sole's bottom at its
+    # least thickness after the fly-cut, SoleMinT), through clearance holes in both halves, an ISO 7089 washer (7 x 0.5)
+    # and an ISO 4032 nut (2.4 tall) on a StepD deep step StepW square in the housing's top corners. The clearance holes
+    # leave 2.3 to the left wall's faces, an exception to the 4.0 printed-wall rule (a clearance hole clamped in
+    # compression: no insertion pressure, no pull-out; storage lead)
+    SoleMinT=6.0, StudTipUp=0.5, StepW=9.0, StepD=3.0, WasherOD=7.0, WasherT=0.5, NutH=2.4,
+    # CHANGED (storage lead, 2026-12-08): the lower half is held down from above, by 4 x M3 low head (DIN 7984) through
+    # the cavity floor's corners (HoldFloorIn from the cavity's walls) into M3 tapped in the sole, their heads in
+    # HoldPocketD counterbores, so a wheel swap lifts the lower half off its carriers without moving a sole. The studs
+    # at the left wall stand LeftJointIn from its end and side faces
+    HoldFloorIn=3.2, HoldPocketR=3.0, HoldPocketD=1.65, HoldKeyR=1.0, SoleTapLen=6.0,
+    LeftJointIn=4.0, JointClearR=1.7,
+    LeftJointInV1=4.5,      # the +v stud 4.5 in, so its sole hole keeps 1.5 d from the cartridge sole's edge (x 195)
     B626=(6.0, 19.0, 6.0), B608=(8.0, 22.0, 7.0),            # bore, OD, width
     B688=(8.0, 16.0, 5.0),  # 688ZZ, ASSUMED (ISO 15 dimension series 18; no datasheet read). CHANGED: new, D's idler
     CouplerD=14.0, CouplerL=20.0,                            # 5-to-6 mm coupler, ASSUMED
@@ -742,6 +815,9 @@ PC = dict(
     # the sole's edges: one carrier of each tower stands on a sole edge (the library's 1 mm off the carriage hole, the
     # cartridge's at x 195 beside bar M), where no countersunk head fits. The wheel (from z 13.5) passes 1.5 over it
     CarrierFoot=(8.0, 12.0),
+    # ADDED (#441, review #451 item 6): the housing's +x face is trimmed to ServiceTrimGap inside the spine's -x face
+    # over its length, so both halves leave toward -y past the spine and the saddle at service, C and D run up
+    ServiceTrimGap=1.0,
     HousingTop=95.0,        # = P["Hz"][1]; the webs stay above it where they pass over the housing
     # ADDED (v3, storage lead): the housing's +x face (x 235.5) is trimmed 0.5 mm over the block zone (z from 56, over
     # the bearing carriers' tops at 55; y within 30 of the loop centre), so the MGN7H blocks (x from 236.5) keep 1.5
@@ -992,6 +1068,10 @@ def LoopX(key):
 
 
 # ---------------------------------------------------------------------------------------------------- worm stage
+WormFrames = {}     # ADDED (#441): each stage's placement and its hold-down, joint and bearing positions (for checks)
+StudLen = [0.0]     # ADDED (#441): the studs' cut length, set by the worm stage checks for the BoM
+
+
 def WormStage(g, tower):
     """Housing halves, worm, wheel, bearings, coupler and motor, built in the local frame (u, v, z) and placed."""
     u0, u1 = P["Hu"]
@@ -1012,36 +1092,78 @@ def WormStage(g, tower):
     rib = Box(ribU[0], ribU[1], v0 + P["HWallV"], v1 - P["HWallV"], P["RibZ0"], z1 - P["HRoof"])
     h = h.fuse(rib)
     b626, b608 = P["B626"], P["B608"]
-    h = h.cut(CylX(b626[1] / 2, u0 - 1, u0 + P["HLeftWall"] + 1, 0, zw))          # left 626 bore
-    h = h.cut(CylX(b626[1] / 2, ribU[0] - 1, ribU[1] + 1, 0, zw))         # rib 626 bore
+    # CHANGED (#441): the left 626 seat is blind from the cavity, with a Lip626 lip outboard; the rib's 626 sits
+    # against a Lip626 shoulder on the rib's +u side; both lip holes 2 x LipR626
+    lp = P["Lip626"]
+    h = h.cut(CylX(b626[1] / 2, u0 + lp, u0 + P["HLeftWall"] + 1, 0, zw))          # left 626 seat
+    h = h.cut(CylX(P["LipR626"], u0 - 1, u0 + lp + 0.01, 0, zw))                     # its lip hole
+    h = h.cut(CylX(b626[1] / 2, ribU[0] - 1, ribU[1] - lp, 0, zw))         # rib 626 seat
+    h = h.cut(CylX(P["LipR626"], ribU[1] - lp - 0.01, ribU[1] + 1, 0, zw))       # the shoulder's hole
     h = h.cut(CylY(b608[1] / 2, v0 - 1, v1 + 1, 0, zs))                             # both 608 bores
     h = h.cut(CylX(P["MotorPilotD"] / 2 + 0.1, u1 - P["HMotorWall"] - 1, u1 + 1, 0, zw))
     hs = P["MotorHoleSpacing"] / 2
     for dv in (-hs, hs):
         for dz in (-hs, hs):
             h = h.cut(CylX(1.7, u1 - P["HMotorWall"] - 1, u1 + 1, dv, zw + dz))
+    # ADDED (#441): the wheel pin's access hole through the left wall, on the pin's axis
+    hubL = P["WheelHubL"] - P["WheelHubFace"]
+    pinV = P["WheelFace"] / 2 + hubL / 2
+    h = h.cut(CylX(P["PinAccessR"], u0 - 1, u0 + P["HLeftWall"] + 1, pinV, zs))
+    # ADDED (#441): the hold-down screws from above through the floor's corners (into M3 tapped in the sole), and the
+    # split joint: 2 studs through both halves into the sole, their nuts on steps in the top corners
+    fi_ = P["HoldFloorIn"]
+    holdUV = [(u, v) for u in (u0 + P["HLeftWall"] + fi_, u1 - P["HMotorWall"] - fi_)
+              for v in (v0 + P["HWallV"] + fi_, v1 - P["HWallV"] - fi_)]
+    zf_ = z0 + P["HFloor"]
+    for (u, v) in holdUV:
+        h = h.cut(Cyl(P["JointClearR"], SoleT - 0.01, zf_ + 0.01, u, v))
+        h = h.cut(Cyl(P["HoldPocketR"], zf_ - P["HoldPocketD"], zf_ + 0.01, u, v))
+    lj = P["LeftJointIn"]
+    # CHANGED (review): no joint insert in the rib (it came 1.25 to 1.75 from the 626 seat); at the motor end the
+    # motor's 4 screws join the split motor wall's halves
+    jointUV = [(u0 + lj, v0 + lj), (u0 + lj, v1 - P["LeftJointInV1"])]
+    for (u, v) in jointUV:
+        h = h.cut(Cyl(P["JointClearR"], SoleT - 0.01, z1 + 1, u, v))
+    sw_, sd_ = P["StepW"], P["StepD"]
+    h = h.cut(Box(u0 - 1, u0 + sw_, v0 - 1, v0 + sw_, z1 - sd_, z1 + 1))
+    h = h.cut(Box(u0 - 1, u0 + sw_, v1 - sw_, v1 + 1, z1 - sd_, z1 + 1))
     h = h.removeSplitter()
-    lowerKeep = Box(u0 - 1, u1 + 1, v0 - 1, v1 + 1, z0 - 1, P["SplitZ"]).fuse(
-        Box(u1 - P["HMotorWall"], u1 + 1, v0 - 1, v1 + 1, z0 - 1, z1 + 1))
+    # CHANGED (#441, review #451 item 6): the motor wall splits at the worm axis with the rest of the housing (it was
+    # whole in the lower half), so the motor's pilot sits in two half-bores and its 4 screws join the wall's halves.
+    # Then the motor lifts out with the worm once the upper half is off (the library motor has 0.5 of +x room to the
+    # cartridge housing, short of the 10 it needs to leave the coupler), and the lower half tops out at the split, so
+    # it lifts off its carriers under the cartridge tubes and TubeD
+    lowerKeep = Box(u0 - 1, u1 + 1, v0 - 1, v1 + 1, z0 - 1, P["SplitZ"])
     # CHANGED (#442): the lower half stands on the sole, so its bottom SoleT goes (the cavity floor keeps HFloor - SoleT)
     lower = h.common(lowerKeep).cut(Box(u0 - 1, u1 + 1, v0 - 1, v1 + 1, z0 - 1, SoleT)).removeSplitter()
     upper = h.cut(lowerKeep).removeSplitter()
     items = [("HousingLower", lower, "printed", TolYellow, "WormHousingLower"),
              ("HousingUpper", upper, "printed", TolYellow, "WormHousingUpper")]
     # wheel (teeth band centred on the worm, hub toward +v) and its roll pin hole
+    # CHANGED (#441): the hub faced WheelHubFace shorter; the pin at its middle (pinV above)
     wheel = RingY(P["WheelBore"] / 2, P["WheelOD"] / 2, -P["WheelFace"] / 2, P["WheelFace"] / 2, 0, zs).fuse(
-        RingY(P["WheelBore"] / 2, P["WheelHubD"] / 2, P["WheelFace"] / 2, P["WheelFace"] / 2 + P["WheelHubL"], 0, zs))
-    pinV = P["WheelFace"] / 2 + P["WheelHubL"] / 2
-    pin = CylX(P["RollPinD"] / 2, -P["WheelHubD"] / 2, P["WheelHubD"] / 2, pinV, zs)
+        RingY(P["WheelBore"] / 2, P["WheelHubD"] / 2, P["WheelFace"] / 2, P["WheelFace"] / 2 + hubL, 0, zs))
+    pin = CylX(P["RollPinD"] / 2, -P["RollPinL"] / 2, P["RollPinL"] / 2, pinV, zs)
     wheel = wheel.cut(pin).removeSplitter()
     items += [("Wheel", wheel, "bought", TolBlue, None), ("RollPin", pin, "bought", Dark, None)]
     # worm on its shaft, two 626, coupler, motor
     worm = CylX(P["WormOD"] / 2, -P["WormL"] / 2, P["WormL"] / 2, 0, zw).cut(
         CylX(P["WormBore"] / 2, -P["WormL"] / 2 - 1, P["WormL"] / 2 + 1, 0, zw))
     cpl0 = u1 - P["HMotorWall"] - 1.0 - P["CouplerL"]
-    wshaft = CylX(P["WormBore"] / 2, u0 + 1.0, cpl0 + P["CouplerL"] / 2, 0, zw)
+    # CHANGED (#441): the worm shaft starts at the left 626's outboard face; the 626s sit flush with the left wall's
+    # cavity face and against the rib's shoulder
+    uL626 = u0 + P["HLeftWall"] - b626[2]
+    uR626 = ribU[1] - P["Lip626"] - b626[2]
+    wshaft = CylX(P["WormBore"] / 2, uL626, cpl0 + P["CouplerL"] / 2, 0, zw)
     items += [("Worm", worm, "bought", Dark, None), ("WormShaft", wshaft, "bought", TolGrey, None)]
-    for nm, ua in (("Bearing626Left", u0 + 1.0), ("Bearing626Rib", ribU[0] + 1.0)):
+    # ADDED (#441): the worm spacers, from the worm's ends to the 626s' inner rings, EndPlayEach short
+    ri6, ro6 = P["Spacer626"]
+    ep = P["EndPlayEach"]
+    items.append(("WormSpacerLeft", CylX(ro6, uL626 + b626[2] + ep, -P["WormL"] / 2, 0, zw).cut(
+        CylX(ri6, uL626, 0, 0, zw)), "printed", TolGreen, "WormSpacerLeft"))
+    items.append(("WormSpacerRib", CylX(ro6, P["WormL"] / 2, uR626 - ep, 0, zw).cut(
+        CylX(ri6, 0, uR626, 0, zw)), "printed", TolGreen, "WormSpacerRib"))
+    for nm, ua in (("Bearing626Left", uL626), ("Bearing626Rib", uR626)):
         items.append((nm, CylX(b626[1] / 2, ua, ua + b626[2], 0, zw).cut(CylX(b626[0] / 2, ua - 1, ua + b626[2] + 1,
                                                                                 0, zw)), "bought", TolGrey, None))
     cpl = CylX(P["CouplerD"] / 2, cpl0, cpl0 + P["CouplerL"], 0, zw).cut(
@@ -1053,8 +1175,17 @@ def WormStage(g, tower):
         CylX(P["MotorPilotD"] / 2, u1 - P["MotorPilotH"], u1, 0, zw)).fuse(
         CylX(P["MotorShaftD"] / 2, u1 - P["MotorShaftL"], u1 - P["MotorPilotH"], 0, zw))
     items.append(("Motor17HS08", motor, "bought", Dark, None))
-    for nm, va in (("Bearing608WallLow", v0), ("Bearing608WallHigh", v1 - b608[2])):
+    # CHANGED (#441): each 608 sits in its carrier's blind seat, standing out of the cavity face by the lip
+    lip8 = b608[2] - P["SeatDepth608"]
+    b8 = (v0 + lip8, v1 - lip8 - b608[2])
+    for nm, va in (("Bearing608WallLow", b8[0]), ("Bearing608WallHigh", b8[1])):
         items.append((nm, RingY(b608[0] / 2, b608[1] / 2, va, va + b608[2], 0, zs), "bought", TolGrey, None))
+    # ADDED (#441): the drive spacers, from the wheel's face and its hub's end to the 608s' inner rings
+    ri8, ro8 = P["Spacer608"]
+    items.append(("DriveSpacerFace", RingY(ri8, ro8, b8[0] + b608[2] + ep, -P["WheelFace"] / 2, 0, zs), "printed",
+                  TolGreen, "DriveSpacerFace"))
+    items.append(("DriveSpacerHub", RingY(ri8, ro8, P["WheelFace"] / 2 + hubL, b8[1] - ep, 0, zs), "printed",
+                  TolGreen, "DriveSpacerHub"))
     # place: rotate 180 deg about z for a motor on -x, then move the wheel axis to (shaft x, wheel plane y).
     # CHANGED (lane cart-fixed): the cartridge stage turns +90 deg instead (wheel axis along x, motor toward +y) and
     # its wheel plane sits at x = PC["WheelX"] on the loop centre y; sx, wy are then the wheel's x and the shaft's y
@@ -1077,7 +1208,14 @@ def WormStage(g, tower):
             plate_ = Box(-cw, cw, va, va + b608[2], SoleT, zs + b608[1] / 2 + 4.0)
             fv = (va + b608[2], va + b608[2] + fd) if va == v0 else (va - fd, va)
             foot_ = Box(-cw, cw, fv[0], fv[1], SoleT, fz)
-            cpl_ = plate_.fuse(foot_).removeSplitter().cut(CylY(b608[1] / 2, va - 1, va + b608[2] + 1, 0, zs))
+            # CHANGED (#441): a blind seat from the cavity face and a lip outboard (P SeatDepth608, LipR608)
+            if va == v0:
+                seat_ = CylY(b608[1] / 2, va + lip8, va + b608[2] + 1, 0, zs).fuse(
+                    CylY(P["LipR608"], va - 1, va + lip8 + 0.01, 0, zs))
+            else:
+                seat_ = CylY(b608[1] / 2, va - 1, va + P["SeatDepth608"], 0, zs).fuse(
+                    CylY(P["LipR608"], va + P["SeatDepth608"] - 0.01, va + b608[2] + 1, 0, zs))
+            cpl_ = plate_.fuse(foot_).removeSplitter().cut(seat_)
             carrier.append(cpl_)
             cutBoxes += [plate_, foot_]
         for n_, cpl_ in enumerate(carrier):
@@ -1096,10 +1234,12 @@ def WormStage(g, tower):
         s.translate(V(sx, wy, 0))
         # CHANGED (v2): the cartridge housing is 1.5 mm narrower (PC["Hv"]), so its halves get their own STEP names;
         # with v1's shared names only the library housing was exported
-        if pk and tower == "cart":
+        if pk and tower == "cart" and pk != "WormSpacerLeft":
             pk += "Cart"
         out.append(Item("%s%s" % ("Lib" if tower == "lib" else "Cart", nm), "WormStage" + tower.capitalize(), s,
                         role, col, None, pk))
+    WormFrames[tower] = dict(sx=sx, wy=wy, ang=ang, hold=holdUV, joint=jointUV, pinV=pinV, hubL=hubL, b8=b8,
+                             uL626=uL626, uR626=uR626, v0=v0, v1=v1, ribU=ribU, u1=u1)
     return out, pin, sx, wy, ang
 
 
@@ -1722,6 +1862,14 @@ def CartBelt(g, key, pad):
     return [Item("Belt" + key, "Moving" + key, belt, "belt", TolRed, key)]
 
 
+def ServiceTrim(q, z0=None):
+    """ADDED (#441): the box cut from the cartridge housing's +x face, ServiceTrimGap inside the spine's -x face over the
+    housing's whole length (both halves leave toward -y past the spine and the saddle at service): the upper half from
+    the split, the lower half over its whole height (z0)."""
+    return Box(q["SpineX"][0] - PC["ServiceTrimGap"], q["HousingX1"] + 1.0, PC["DriveY"] + P["Hu"][0] - 1.0,
+               PC["DriveY"] + PC["Hu1"] + 1.0, P["SplitZ"] - 0.01 if z0 is None else z0, P["Hz"][1] + 1.0)
+
+
 def CartFixed(g):
     """Fixed parts of the shared cartridge tower."""
     q = CartGeom(g)
@@ -1734,11 +1882,19 @@ def CartFixed(g):
     for it in ws:
         if it.Name in ("CartHousingUpper", "CartHousingLower"):
             it.Shape = it.Shape.cut(trim).removeSplitter()
+    # ADDED (#441, review #451 item 6): the +x face trimmed 1.0 inside the spine's -x face, so both halves leave
+    for it in ws:
+        if it.Name == "CartHousingUpper":
+            it.Shape = it.Shape.cut(ServiceTrim(q)).removeSplitter()
+        if it.Name == "CartHousingLower":       # over its whole height: it lifts off its carriers at a wheel swap
+            it.Shape = it.Shape.cut(ServiceTrim(q, P["Hz"][0] - 1.0)).removeSplitter()
     # ADDED (#430): the relief round the bottom idler axle's nut (PC NutRelief)
     rr, rd = PC["NutRelief"]
     tt = PC["TensionTravel"]
-    relief = Box(hx1 - rd, hx1 + 1.0, PC["DriveY"] + PC["CarrierW"] / 2, PC["BotIdlerY"] + rr, zs - tt - rr,
-                 zs + tt + rr)
+    # CHANGED (#441): a slot over the lower half's whole height, so it lifts off its carriers past the axle and its nut at
+    # a wheel swap (the wall behind keeps its 5.5)
+    relief = Box(hx1 - rd, hx1 + 1.0, PC["DriveY"] + PC["CarrierW"] / 2, PC["BotIdlerY"] + rr, P["Hz"][0] - 1.0,
+                 P["SplitZ"] + 0.01)
     for it in ws:
         if it.Name == "CartHousingLower":
             it.Shape = it.Shape.cut(relief).removeSplitter()
@@ -1941,6 +2097,20 @@ def CartFixed(g):
     # ADDED (#436): the spigot's axial M5, tapped through the bar (drawn at the tap drill)
     bar = bar.cut(Cyl(PC["ScrewM5Tap"], PC["BasePostZ1"] - 1, bt + 1, scx, scy))
     items.append(Item("BaseBarCD", "TowerCD", bar.removeSplitter(), "steel", Dark, None, "BaseBar"))
+    # ADDED (#441): the lower half's +x face trimmed under the base bar's y band (PC ServiceTrimGap off the bar), so it
+    # lifts off its carriers past the bar at a wheel swap with that much room (it stood 0.25 off it)
+    bb_ = bar.BoundBox
+    cutB = Box(bb_.XMin - PC["ServiceTrimGap"], q["HousingX1"] + 1.0, bb_.YMin - PC["ServiceTrimGap"],
+               bb_.YMax + PC["ServiceTrimGap"], P["Hz"][0] - 1.0, P["SplitZ"] + 0.01)
+    # and its -x face trimmed to PC ServiceTrimGap off the library worm motor (it stood 0.5 off it), over the motor's
+    # y band, for the same lift (the library stage is not turned: its motor's +x face is LibShaftX + Hu[1] + MotorL)
+    mx = P["LibShaftX"] + P["Hu"][1] + P["MotorL"]
+    my = (P["LibWheelY"] - P["MotorSide"] / 2, P["LibWheelY"] + P["MotorSide"] / 2)
+    cutM = Box(mx - 1.0, mx + PC["ServiceTrimGap"], my[0] - PC["ServiceTrimGap"], my[1] + PC["ServiceTrimGap"],
+               P["Hz"][0] - 1.0, P["SplitZ"] + 0.01)
+    for it in items:
+        if it.Name == "CartHousingLower":
+            it.Shape = it.Shape.cut(cutB).cut(cutM).removeSplitter()
     return items
 
 
@@ -3301,7 +3471,8 @@ def LibStructural(g, fixed):
     Iax, Zax = math.pi * P["ShaftD"] ** 4 / 64, math.pi * P["ShaftD"] ** 3 / 32
     cw = LA["CheekX"][1] - LA["CheekX"][0]
     ecc = LA["CheekT"] / 2
-    yh = P["LibWheelY"] + P["Hv"][1] - P["B608"][2] / 2
+    # CHANGED (#441): the 608 stands out of its carrier's cavity face by the lip (P SeatDepth608)
+    yh = P["LibWheelY"] + P["Hv"][1] - (P["B608"][2] - P["SeatDepth608"]) - P["B608"][2] / 2
     yp = P["LibShaftBlocks"][0] + LA["PillowT"] / 2
     a_, b_ = LA["LoopY"] - yh, yp - LA["LoopY"]
     Ls_ = a_ + b_
@@ -3414,6 +3585,294 @@ def ArmRootLoads(key, pad, M, F):
     sc = max(T * hp * d / sum(x * x for x in hs) for d in hs)
     C = T * (hp * sum(hs) / sum(x * x for x in hs) - 1.0)   # the ear's push on the block's bottom edge
     return dict(screw=sc, pin=math.hypot(T, F) / len(pins), T=T, bear=C / (2.0 * LA["RootBlockX"]))
+
+
+def WormStageChecks(g, fixed, refs, s2):
+    """ADDED (#441): the worm stages' wheel pin, hold-down, axial location of both shafts, the crash bound (#446) and
+    the service paths. s2 is the S2 torque on the wheel (N.m), from the worm stage section."""
+    out, bad = [], 0
+
+    def Say(s, ok=None):
+        out.append("  " + s + ("" if ok is None else ("  ok" if ok else "  FAILED")))
+        return 0 if ok is None or ok else 1
+
+    byName = {it.Name: it for it in fixed}
+    lam = math.atan(1.0 / P["WormPD"])
+    rW = P["WheelOD"] / 2 - 1.5                  # wheel pitch radius: module 1, 50 teeth, PD 50 (OD 53)
+    out.append("  Worm stage pin, hold-down and location (ADDED, #441)")
+    # crash bound: every member's S2 row uses StallN; #446 bounds the Z float over the towers
+    fb = SI.TowerLoads["FloatBoundN"]
+    okB = LA["StallN"] >= fb - 1e-9 and Mat["StallN"] >= fb - 1e-9
+    bad += Say("crash case: the Z float over the towers is bounded at %.0f N at trip + %.1f mm overtravel (%s); every "
+               "S2 row is checked at %.0f N (library) and %.0f N (cartridge), at or above it" % (
+                   fb, SI.TowerLoads["FloatBoundTravel"], SI.TowerLoads["FloatBoundBasis"], LA["StallN"],
+                   Mat["StallN"]), okB)
+    # wheel pin: double shear through the shaft
+    tPin = P["RollPinShearN"] * P["ShaftD"] / 2 / 1000.0
+    okP = tPin / s2 >= 1.5
+    bad += Say("wheel pin (McMaster 91611A114, %.0f N double shear): holds %.1f N.m through the %.0f mm shaft against "
+               "S2's %.2f N.m, %.1fx (>= 1.5)" % (P["RollPinShearN"], tPin, P["ShaftD"], s2, tPin / s2), okP)
+    rh, rs = P["WheelHubD"] / 2, P["ShaftD"] / 2
+    Say("    for information: the nylon hub bears on the pin at %.1f MPa mean under S2 (T / (d (R^2 - r^2)), the hub "
+        "faced to %.1f long); an unbounded Z stall (%.0f N at a pad, SI.TowerLoads FaultDownN) puts %.1f N.m on the "
+        "wheel, past the pin's %.1f: inspect after any crash (OperatingRules)" % (
+            s2 * 1000.0 / (P["RollPinD"] * (rh ** 2 - rs ** 2)), P["WheelHubL"] - P["WheelHubFace"],
+            SI.TowerLoads["FaultDownN"], SI.TowerLoads["FaultDownN"] * g["R"] / 1000.0, tPin))
+    # hold-down: the worm's separating force at S2 (tangential force at the wheel's pitch radius, tan 20 deg / cos of
+    # the lead angle), the stage's weight left out (it only helps)
+    ft = s2 * 1000.0 / rW
+    fr = ft * math.tan(math.radians(20.0)) / math.cos(lam)
+    # the worm's uplift splits between its two 626s by lever (the worm's middle at u 0): the left 626's share goes to
+    # the 2 joint inserts in the left wall, the rib 626's through the upper half to the motor wall and its 4 screws
+    fL = WormFrames["lib"]
+    cL, cR = fL["uL626"] + P["B626"][2] / 2, fL["uR626"] + P["B626"][2] / 2
+    shL = cR / (cR - cL)
+    nH, nJ = 4, 2
+    tC = SI.TowerLoads["FaultDownN"] * g["R"] / 1000.0
+    frC = tC * 1000.0 / rW * math.tan(math.radians(20.0)) / math.cos(lam)
+    # the hold-down screws into M3 tapped in the 6061 sole: the internal thread's shear area pi d Le / 2 at 0.58 x
+    # yield (as the spine base joints), Le the sole after its fly-cut less the lead-in, against the crash uplift
+    leS = P["SoleTapLen"] - Mat["LeadIn"]["M3"]
+    stripS = math.pi * 3.0 * leS / 2.0 * 0.58 * Mat["AlYield"]
+    # the studs: tapped into the sole down to StudTipUp over its bottom at its least thickness
+    leJ = P["SoleMinT"] - P["StudTipUp"] - Mat["LeadIn"]["M3"]
+    stripJ = math.pi * 3.0 * leJ / 2.0 * 0.58 * Mat["AlYield"]
+    aW = math.pi / 4 * (P["WasherOD"] ** 2 - (2 * P["JointClearR"]) ** 2)
+    okH = frC * shL / nJ <= stripJ / Mat["StripSF"] and frC / nH <= stripS / Mat["StripSF"] and \
+        frC * shL / nJ / aW <= Mat["PetgAllow"]
+    bad += Say("hold-down: the worm's S2 separating force %.1f N (Ft %.1f N at r %.1f), %.0f N at an unbounded Z stall. "
+               "Lower half to sole, 4 x M3 low head from above into M3 tapped in the 6061 sole (%.1f engaged after its "
+               "fly-cut): strip %.0f N / %.1f = %.0f N per screw against %.0f N at the stall. Upper half: the left 626 takes "
+               "%.0f %% of the uplift (by lever) into 2 M3 studs through both halves, tapped %.1f into the sole (tip "
+               "%.1f over its bottom at %.1f thick, %d threads, %.1f engaged): strip %.0f N / %.1f = %.0f N against "
+               "%.1f N each at S2 and %.0f N at the stall; the washer bears %.2f MPa on the step at the stall (PETG "
+               "%.0f). The studs carry the uplift in tension through the nut on the step, so the joint holds without "
+               "preload (creep relaxes it); fit the nuts snug, about 0.2 N.m. The rib 626's %.0f %% goes through the "
+               "upper half to the split motor wall, whose halves the motor's 4 M3 screws join" % (
+                   fr, ft, rW, frC, leS, stripS, Mat["StripSF"], stripS / Mat["StripSF"], frC / nH, 100 * shL,
+                   P["SoleMinT"] - P["StudTipUp"], P["StudTipUp"], P["SoleMinT"],
+                   int((P["SoleMinT"] - P["StudTipUp"]) / 0.5), leJ, stripJ, Mat["StripSF"], stripJ / Mat["StripSF"],
+                   fr * shL / nJ, frC * shL / nJ, frC * shL / nJ / aW, Mat["PetgAllow"], 100 * (1 - shL)), okH)
+    # worm thrust into the printed lip and shoulder; none reaches the motor
+    a626 = math.pi * ((P["B626"][1] / 2) ** 2 - P["LipR626"] ** 2)
+    okT = ft / a626 <= Mat["PetgAllow"]
+    bad += Say("worm thrust: S2 %.1f N (the wheel's Ft) on the 626's outer ring, into the printed lip or shoulder "
+               "(ring %.1f mm^2): %.2f MPa against PETG %.0f; the motor's bearings take no thrust (before #441 the "
+               "worm's %.1f N went through the coupler into them)" % (ft, a626, ft / a626, Mat["PetgAllow"], ft), okT)
+    Say("    for information: an unbounded Z stall pushes %.0f N, %.1f MPa on the ring" % (
+        tC * 1000.0 / rW, tC * 1000.0 / rW / a626))
+    # axial location: the gaps each shaft's spacers leave, read off the built parts
+    for tw in ("Lib", "Cart"):
+        def G_(a, b):
+            return Gap(byName[tw + a].Shape, byName[tw + b].Shape)
+        d1 = G_("DriveSpacerFace", "Bearing608WallLow")
+        d2 = G_("DriveSpacerHub", "Bearing608WallHigh")
+        c1 = G_("DriveSpacerFace", "Wheel")
+        c2 = G_("DriveSpacerHub", "Wheel")
+        w1 = G_("WormSpacerLeft", "Bearing626Left")
+        w2 = G_("WormSpacerRib", "Bearing626Rib")
+        k1 = G_("WormSpacerLeft", "Worm")
+        k2 = G_("WormSpacerRib", "Worm")
+        playD, playW = d1 + d2, w1 + w2
+        okD = 0.1 - 1e-6 <= playD <= 0.3 + 1e-6 and c1 < 1e-6 and c2 < 1e-6
+        okW = 0.1 - 1e-6 <= playW <= 0.3 + 1e-6 and k1 < 1e-6 and k2 < 1e-6
+        sw = {n: byName[tw + n].Shape.BoundBox.XLength if tw == "Lib" else byName[tw + n].Shape.BoundBox.YLength
+              for n in ("WormSpacerLeft", "WormSpacerRib")}
+        tname = "library" if tw == "Lib" else "cartridge"
+        bad += Say("%s drive shaft: cross-located at its two 608s (blind seats, lips outboard); spacers on the wheel's "
+                   "face and hub end touch them, and leave %.2f and %.2f to the inner rings: end play %.2f "
+                   "(0.1 to 0.3, checked with feelers at assembly)" % (tname, d1, d2, playD), okD)
+        bad += Say("%s worm shaft: cross-located at its two 626s (left lip, rib shoulder); spacers %.1f and %.1f long, "
+                   "%.2f and %.2f to the inner rings: end play %.2f (0.1 to 0.3)" % (
+                       tname, sw["WormSpacerLeft"], sw["WormSpacerRib"],
+                       w1, w2, playW), okW)
+    okL = 19.2 <= 2 * P["LipR608"] <= 20.0 and 16.5 <= 2 * P["LipR626"] <= 16.6 and 2 * P["Spacer608"][1] <= 12.0 and \
+        8.4 <= 2 * P["Spacer626"][1] <= 11.0
+    bad += Say("abutments: 608 lip hole %.1f between SKF 608-2Z's D2 19.2 and Da max 20, its spacers %.1f OD under da "
+               "max 12; 626 lip and shoulder holes %.1f between D2 16.5 and Da max 16.6, its spacers %.1f OD in da "
+               "8.4..11" % (2 * P["LipR608"], 2 * P["Spacer608"][1], 2 * P["LipR626"], 2 * P["Spacer626"][1]), okL)
+    # the turning parts on the library shaft beside 15-16 (its block and its floating 608), less the shaft's end play
+    # (storage lead, 2026-12-08: at least 0.5; the collar faces the seat's open 22 bore, so the block is farther)
+    blk = [it for it in fixed if it.Name.startswith("ShaftBlockLib_y") or it.Name.startswith("Shaft608Lib_y")]
+    playL = Gap(byName["LibDriveSpacerFace"].Shape, byName["LibBearing608WallLow"].Shape) + Gap(
+        byName["LibDriveSpacerHub"].Shape, byName["LibBearing608WallHigh"].Shape)
+    for nm_ in ("CollarDriveAB", "FlangePlainDriveAB"):
+        if nm_ in byName and blk:
+            dC, wC = min((Gap(byName[nm_].Shape, b.Shape), b.Name) for b in blk)
+            okC = dC - playL >= LA["FloatGapMin"] - 1e-6
+            bad += Say("library %s: %.2f from %s, %.2f at the worst end play %.2f (>= %.1f)" % (
+                nm_, dC, wC, dC - playL, playL, LA["FloatGapMin"]), okC)
+    # printed material round the stud holes (an exception to the 4.0 rule, storage lead) and to the 626 seat at the
+    # split face, and under the hold-down heads (at least 4.0 of floor)
+    wJ = P["LeftJointIn"] - P["JointClearR"]
+    seat_ = min(math.hypot(0.0, v_) - P["JointClearR"] - P["B626"][1] / 2
+                for tw_ in ("lib", "cart") for (u_, v_) in WormFrames[tw_]["joint"])
+    fl = P["HFloor"] - SoleT - P["HoldPocketD"]
+    okI = wJ >= 2.0 and seat_ >= 2.0 - 1e-6 and fl >= PC["MinPrintWall"] - 1e-6 and \
+        P["StepW"] - max(P["LeftJointIn"], P["LeftJointInV1"]) >= P["WasherOD"] / 2 + 0.5
+    bad += Say("printed: the stud holes leave %.1f to the left wall's faces (an exception to the %.1f rule: a clearance "
+               "hole clamped in compression, no insertion pressure or pull-out; storage lead, 2026-12-08) and %.2f to "
+               "the 626 seat at the split face (>= 2.0); the washers sit on %.1f x %.1f steps %.1f deep, %.1f inside "
+               "their edges; the hold-down heads' pockets %.1f x %.2f deep leave %.2f of floor under each head "
+               "(>= %.1f)" % (wJ, PC["MinPrintWall"], seat_, P["StepW"], P["StepW"], P["StepD"],
+                              P["StepW"] - max(P["LeftJointIn"], P["LeftJointInV1"]) - P["WasherOD"] / 2,
+                              2 * P["HoldPocketR"],
+                              P["HoldPocketD"], fl, PC["MinPrintWall"]), okI)
+    # the studs' tops (nut and washer on the step) under whatever passes over the housing's corners: the stud cut to
+    # StudL stands from its tip to the step's face + washer + nut
+    studTop = P["Hz"][1] - P["StepD"] + P["WasherT"] + P["NutH"]
+    StudLen[0] = studTop - P["StudTipUp"]
+    nearS = []
+    for tw in ("lib", "cart"):
+        f_ = WormFrames[tw]
+        for (u_, v_) in f_["joint"]:
+            nut = Cyl(P["WasherOD"] / 2, P["Hz"][1] - P["StepD"], studTop, u_, v_)
+            if f_["ang"]:
+                nut.rotate(V(0, 0, 0), V(0, 0, 1), f_["ang"])
+            nut.translate(V(f_["sx"], f_["wy"], 0))
+            for st_ in (0.0, 0.25, 0.5, 0.75, 1.0):
+                for it in Moving(g, "lib", st_)[0] + Moving(g, "cart", st_)[0] + fixed:
+                    if it.Name.startswith(("Lib", "Cart")) and "Housing" in it.Name:
+                        continue
+                    if Near(nut, it.Shape, P["MinGap"] + 0.5):
+                        nearS.append((Gap(nut, it.Shape), it.Name))
+    dS = min(nearS) if nearS else (99.0, "nothing within 1.5")
+    okSt = dS[0] >= P["MinGap"] - 1e-6
+    bad += Say("studs: cut to %.1f (tip %.1f over the sole's bottom, top flush with the nut at z %.1f); the nut and washer "
+               "on each step keep %.2f to %s over the towers' travel (>= %.1f)" % (
+                   StudLen[0], P["StudTipUp"], studTop, dS[0], dS[1], P["MinGap"]), okSt)
+    # service: the cartridge upper half lifts out with C and D run up; the library one needs cage A off
+    up = byName["CartHousingUpper"].Shape
+    others = [it for it in fixed + list(refs) if it.Group != "WormStageCart" and it.Role != "zone"]
+    hits = set()
+    for dz in (2.0, 9.5, 20.0, 30.0):
+        s_ = up.copy()
+        s_.translate(V(0, 0, dz))
+        for it in others:
+            if Overlap(s_, it.Shape) > 1e-3:
+                hits.add(it.Name)
+    okS = not hits
+    bad += Say("service, cartridge: the upper half (its +x face trimmed to x %.2f, %.1f inside the spine's -x face, over "
+               "its length) lifts 30 clear of every fixed part and reference, carriages C and D run up%s" % (
+                   CartGeom(g)["SpineX"][0] - PC["ServiceTrimGap"], PC["ServiceTrimGap"],
+                   "" if okS else ": blocked by " + ", ".join(sorted(hits))), okS)
+    # ADDED (review): after the lift each half leaves sideways under the tubes (cartridge) or the spider's place
+    # (library, cage A off): the first direction in which it travels 110 clear
+    def Leave(shapes, lift, obst_):
+        for nm_, d_ in (("-y", (0, -1, 0)), ("+y", (0, 1, 0)), ("-x", (-1, 0, 0)), ("+x", (1, 0, 0))):
+            blk_ = set()
+            for L_ in (10.0, 30.0, 50.0, 70.0, 90.0, 110.0):
+                for sh_ in shapes:
+                    s_ = sh_.copy()
+                    s_.translate(V(d_[0] * L_, d_[1] * L_, lift))
+                    blk_ |= set(it.Name for it in obst_ if Overlap(s_, it.Shape) > 1e-3)
+            if not blk_:
+                return nm_
+        return None
+    # the worm unit (worm, its shaft, 626s, spacers, coupler and motor, the motor's screws out) lifts 12 with the upper
+    # half off; then, with the drive shaft drawn out, the wheel lifts 60 out of the cavity. Library: cage A off
+    cageA = ("SpiderA", "SpiderLegA", "CageRodA", "CageRingA", "CageA")
+    unit = ("Worm", "WormShaft", "Bearing626Left", "Bearing626Rib", "WormSpacerLeft", "WormSpacerRib", "Coupler",
+            "Motor17HS08")
+    for tw in ("Lib", "Cart"):
+        gone = set(tw + n for n in unit) | {tw + "HousingUpper"}
+        obst = [it for it in fixed + list(refs) if it.Name not in gone and it.Role != "zone" and
+                not (tw == "Lib" and it.Name.startswith(cageA))]
+        hitsU = set()
+        for dz in (5.0, 9.5, 12.0):
+            for n in unit:
+                s_ = byName[tw + n].Shape.copy()
+                s_.translate(V(0, 0, dz))
+                hitsU |= set(it.Name for it in obst if Overlap(s_, it.Shape) > 1e-3)
+        okU = not hitsU
+        bad += Say("service, %s: with the upper half off and the motor's 4 screws out, the worm and motor lift 12 as one "
+                   "unit (the motor wall split at the worm axis, its pilot in half-bores)%s%s" % (
+                       "library" if tw == "Lib" else "cartridge", " (cage A off)" if tw == "Lib" else "",
+                       "" if okU else ": blocked by " + ", ".join(sorted(hitsU))), okU)
+        # a hex key (r HoldKeyR) straight down to each hold-down head, the wheel in place
+        f_ = WormFrames[tw.lower()]
+        zh = P["Hz"][0] + P["HFloor"] - P["HoldPocketD"]
+        keyObst = [it for it in obst if it.Name != tw + "HousingLower"]
+        near_ = []
+        for (u_, v_) in f_["hold"]:
+            key = Cyl(P["HoldKeyR"], zh, P["Hz"][1] + 20.0, u_, v_)
+            if f_["ang"]:
+                key.rotate(V(0, 0, 0), V(0, 0, 1), f_["ang"])
+            key.translate(V(f_["sx"], f_["wy"], 0))
+            d_ = min((Gap(key, it.Shape), it.Name) for it in keyObst if Near(key, it.Shape, 10.0))
+            near_.append(d_)
+        okK = min(near_)[0] > 1e-6
+        # each head over its tapped sole hole (SI.SoleHoles)
+        sh_ = [(x, y) for x, y, k in SI.SoleHoles["Library" if tw == "Lib" else "Cartridge"] if k == "M3tap"]
+        for (u_, v_) in f_["hold"] + f_["joint"]:
+            a_ = math.radians(f_["ang"])
+            xm = f_["sx"] + u_ * math.cos(a_) - v_ * math.sin(a_)
+            ym = f_["wy"] + u_ * math.sin(a_) + v_ * math.cos(a_)
+            if not any(abs(xm - x) < 0.05 and abs(ym - y) < 0.05 for x, y in sh_):
+                okK = False
+                near_.append((0.0, "no M3 tapped sole hole at %.2f, %.2f" % (xm, ym)))
+        bad += Say("service, %s: a %.1f mm hex key straight down to each lower-half hold-down head, the upper half and "
+                   "the worm unit out and the wheel in place: nearest %s%s" % (
+                       "library" if tw == "Lib" else "cartridge", 2 * P["HoldKeyR"],
+                       ", ".join("%.2f (%s)" % d_ for d_ in near_), " (cage A off)" if tw == "Lib" else ""), okK)
+        # with the drive shaft drawn and its spacers out, the 4 screws out, the lower half lifts off its carriers
+        # with the wheel inside it until its bottom clears the carriers' tops
+        gone |= {tw + "Wheel", tw + "RollPin", tw + "CommonShaft", tw + "DriveSpacerFace", tw + "DriveSpacerHub"}
+        carr = set(it.Name for it in fixed if it.Name.startswith(tw + "BearingCarrier"))
+        obstL = [it for it in obst if it.Name not in gone and it.Name != tw + "HousingLower"]
+        lo_ = byName[tw + "HousingLower"].Shape
+        wh_ = byName[tw + "Wheel"].Shape       # CHANGED (review): the wheel rises with the lower half
+        top_ = max(it.Shape.BoundBox.ZMax for it in fixed if it.Name in carr)
+        rise = top_ - lo_.BoundBox.ZMin + 1.0
+        worst = (99.0, "-")
+        for dz in (1.0, 5.0, 10.0, 20.0, 30.0, 40.0, rise):
+            for sh0 in (lo_, wh_):
+                s_ = sh0.copy()
+                s_.translate(V(0, 0, dz))
+                for it in obstL:
+                    if (sh0 is lo_ and it.Name in carr) or not Near(s_, it.Shape, 1.5):
+                        continue
+                    worst = min(worst, (Gap(s_, it.Shape), it.Name))
+        dL = Leave([lo_, wh_], rise, [it for it in obstL if it.Name not in carr] + [byName[n] for n in carr])
+        okL_ = worst[0] >= 1.0 - 1e-6 and dL is not None
+        bad += Say("service, %s wheel swap: the shaft drawn out%s, the 4 hold-down screws out from above, the lower half "
+                   "lifts %.1f off its carriers (their slots open at the bottom) with the wheel inside it: nearest %.2f "
+                   "(%s) over the lift, the carriers' slots apart (>= 1.0); then it leaves toward %s%s" % (
+                       "library" if tw == "Lib" else "cartridge", " (+y, cage B off too)" if tw == "Lib" else
+                       " (+x, the control box lifted out)", rise, worst[0], worst[1], dL or "no side",
+                       " (cage A off)" if tw == "Lib" else "", ), okL_)
+    for tw in ("Lib", "Cart"):
+        # the worm unit stays in place while the upper half comes off: it is an obstacle here
+        obU = [it for it in fixed + list(refs) if it.Role != "zone" and it.Name != tw + "HousingUpper" and
+               not (tw == "Lib" and it.Name.startswith(cageA))]
+        dU = Leave([byName[tw + "HousingUpper"].Shape], 12.0, obU)
+        okU_ = dU is not None
+        bad += Say("service, %s: the upper half, lifted 12 (over the 626s), leaves toward %s%s" % (
+            "library" if tw == "Lib" else "cartridge", dU or "no side", " (cage A off)" if tw == "Lib" else
+            " (under the C and D tubes)"), okU_)
+    lu = byName["LibHousingUpper"].Shape
+    sp_ = [it for it in refs if it.Name == "SpiderA"]
+    if sp_:
+        Say("service, library: the upper half sits %.1f under cage A's spider (it needs 9.5 to clear the 626s): any "
+            "library worm stage service lifts cage A off first (OperatingRules; ASSEMBLY.md)" % Gap(lu, sp_[0].Shape))
+    # the pin's punch path from the left wall's access hole, outward along the pin, 22 mm of 2 mm tip
+    for tw in ("lib", "cart"):
+        f_ = WormFrames[tw]
+        u0 = P["Hu"][0]
+        tipL = P["RollPinL"] + 22.0      # CHANGED (review): the 30 mm pin and the punch's 22, outside the hole
+        path = CylX(P["RollPinD"] / 2, u0 - tipL, u0 + 0.5, f_["pinV"], P["ShaftZ"])
+        if f_["ang"]:
+            path.rotate(V(0, 0, 0), V(0, 0, 1), f_["ang"])
+        path.translate(V(f_["sx"], f_["wy"], 0))
+        skip = ("SpiderA", "SpiderLegA", "CageRodA", "CageRingA") if tw == "lib" else ()
+        blk_ = [it.Name for it in fixed + list(refs) if it.Group != "WormStage" + tw.capitalize()
+                and not it.Name.startswith(skip) and it.Role != "zone" and Overlap(path, it.Shape) > 1e-4]
+        ok_ = not blk_
+        bad += Say("%s pin access: the 2 x 30 pin and a 2 mm punch, %.0f out from the left wall's hole on the pin's "
+                   "axis, meet %s%s" % (
+            "library" if tw == "lib" else "cartridge", tipL, ", ".join(blk_) if blk_ else "nothing",
+            " (cage A off)" if tw == "lib" else ""), ok_)
+    return out, bad
 
 
 def Checks(g, fixed, refs, brackets, notch):
@@ -3845,6 +4304,10 @@ def Checks(g, fixed, refs, brackets, notch):
     for name, hang in (("library", hangLib), ("cartridge", hangCart)):
         s2t = (LA["StallN"] + hang) * g["R"] / 1000.0
         Line("    %s alone: %.2f N.m, %.2fx under the rating" % (name, s2t, P["WheelTorqueNm"] / s2t))
+    # ADDED (#441): the stages' pin, hold-down, axial location, crash bound and service
+    wl_, wb_ = WormStageChecks(g, fixed, refs, s2)
+    out.extend(wl_)
+    bad += wb_
     # CHANGED (v4): the owner decision of 2026-11-28 (Accept, inspect after stall) is retired by the 30T drives; its
     # inspection rule stays (stowage_interface.py OperatingRules)
     Line("  v3's owner decision (2026-11-28, Accept, inspect after stall) is retired: the S2 stall is %.2fx the life "
@@ -3942,10 +4405,10 @@ def Checks(g, fixed, refs, brackets, notch):
     warn += mw_
     Line("Not modelled")
     Line("  belt teeth and the clamp pockets and caps; the screws themselves (Joints lists each joint's fasteners and")
-    Line("  checks them by hand formulas); the housings' joining screws; covers over the pulley nips and the worm mesh;")
+    Line("  checks them by hand formulas); covers over the pulley nips and the worm mesh;")
     Line("  the tubes' and cages' supports; D's optional beam (not placed); the beam elements inside their holders, their")
-    Line("  slits and leads (the leads are keep-in channels, checked above); bearing retention; the worm's thrust path is")
-    Line("  drawn only as bores in the housing; the angle brackets at the StorageTie's ends; the mounts' screws, T-nuts")
+    Line("  slits and leads (the leads are keep-in channels, checked above); the angle brackets at the StorageTie's")
+    Line("  ends; the mounts' screws, T-nuts")
     Line("  and nylocs, the T-slot tie mounts and the shims (#442: BoM)")
     return out, bad, warn
 
@@ -4319,6 +4782,15 @@ def Joints(g, fixed, refs=()):
     rows.append(("library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin", "M5", pL_,
                  "the least preload at %.1f N.m (K %.2f); friction carries the base moment (spine base joints "
                  "below)" % (LA["FootSpigot"]["Torque"], Mat["TorqueK"][1])))
+    # ADDED (#441): the worm housing to its sole (tapped in the sole) and its upper half to its lower half (into
+    # heat-set inserts in the left wall; the motor's screws join the motor wall's halves)
+    # (the insert's own pull-out is in the worm stage checks); the worm's S2 separating force, the library's
+    lamJ = math.atan(1.0 / P["WormPD"])
+    frJ = (F2 + hangA) * g["R"] / (P["WheelOD"] / 2 - 1.5) * math.tan(math.radians(20.0)) / math.cos(lamJ)
+    rows.append(("worm housing to its sole: 4 x M3 low head from above, tapped in the sole", "M3", frJ / 4,
+                 "the worm's S2 separating force %.1f N shared" % frJ))
+    rows.append(("worm housing halves: 2 x M3 studs through both into the sole, nut on top", "M3", frJ / 2,
+                 "the worm's S2 separating force %.1f N shared" % frJ))
     JointLabels[:] = [(row[0], row[1]) for row in rows]    # ADDED (#376): the BoM needs fasteners for every joint
     aSh = aBo * 0.577
     for row in rows:
@@ -5127,7 +5599,9 @@ def CartStructure(g):
                    "arrival); assumes the belt runs centred, so the two share the load (a belt "
                    "riding one flange loads one bearing more; the belt tension and tracking check at assembly protects "
                    "the margin)" % (nm_, PC["IdBrgC0"]))
-    lev2 = (PC["DriveTeethX"][0] + PC["DriveTeethX"][1]) / 2 - (q["HousingX1"] - P["B608"][2] / 2)
+    # CHANGED (#441): the 608 stands out of its carrier's cavity face by the lip (P SeatDepth608)
+    lev2 = (PC["DriveTeethX"][0] + PC["DriveTeethX"][1]) / 2 - (
+        q["HousingX1"] - (P["B608"][2] - P["SeatDepth608"]) - P["B608"][2] / 2)
     Row("drive shaft overhang", "S2", "%.0f N (both runs) at %.1f from the 608" % (2 * t2, lev2), None, 0,
         2 * t2 * lev2 / (math.pi * P["ShaftD"] ** 3 / 32), aSh)
     out.append("  belt clamp (toothed slot and wedge): the S2 run tension is %.0f N; the grip is the belt's own teeth in"
@@ -5285,7 +5759,7 @@ BomBought = {
              "57545K633", "CHOSEN", "-", "OD 18, length 32 (P); runs dry against the nylon wheel"),
     "Wheel": ("Drive", "Worm wheel, nylon, 50:1 with the worm, 8 mm bore", "pcs", False, "nylon", "bought",
               "McMaster-Carr", "4037N133", "CHOSEN", "-",
-              "= KHK PG1-50R1, mounting distance 33 (P); OD 53, hub 30 x 10, pinned to the shaft with a 2 mm roll "
+              "= KHK PG1-50R1, mounting distance 33 (P); OD 53, hub 30 x 10 faced to 8 (#441), pinned to the shaft with a 2 mm roll "
               "pin; one spare under Spares (owner, 2026-12-07)"),
     "WormShaft": ("Drive", "Worm shaft, 6 mm 303 stainless rotary shaft", "cut piece", "cut", "303 stainless",
                   "bought, cut to length", "McMaster-Carr", "4143N12", "CHOSEN", "-",
@@ -5293,9 +5767,11 @@ BomBought = {
                   "coupler (P WormBore); file or mill a flat for the worm's set screw"),
     "Coupler": ("Drive", "Shaft coupler, 5 mm to 6 mm, 14 x 20", "pcs", False, "-", "bought", "-", "-", "ASSUMED",
                 "#282", "size ASSUMED in P (CouplerD, CouplerL); motor 5 mm to worm shaft 6 mm"),
-    "RollPin": ("Drive", "Roll pin, 2 mm, wheel hub to common shaft", "pcs", "length", "steel", "bought", "-", "-",
-                "ASSUMED", "#441", "P RollPinD, through the wheel hub (30 across); a spring-steel 2 x 30 slotted pin "
-                "RATED for double shear (S2 needs 318 N; owner 2026-12-07), part number from #441"),
+    "RollPin": ("Drive", "Slotted spring pin, spring steel, 2 x 30 (ISO 8752), wheel hub to common shaft", "pcs",
+                "length", "spring steel", "bought", "McMaster-Carr", "91611A114", "CHOSEN", "#441",
+                "'Double Shear Breaking Strength 600 lbf' (McMaster, read 2026-12-08): 10.7 N.m through the 8 mm "
+                "shaft against S2's 1.27; pack of 100, $16.47; replaces 91610A212 (not rated); co-drilled 2.0 through "
+                "hub and shaft in a jig (docs/storage/ASSEMBLY.md); order when the freeze lifts"),
     "B626": ("Drive", "Ball bearing 626, 6 x 19 x 6", "pcs", False, "steel", "bought", "-", "626", "CHOSEN", "-",
              "worm shaft, in the housing's left wall and rib (P B626); standard size, no brand named"),
     "B608": ("Drive", "Ball bearing 608, 8 x 22 x 7", "pcs", False, "steel", "bought", "-", "608", "CHOSEN", "-",
@@ -5547,6 +6023,11 @@ def BomFasteners(g, n, items):
          [("M3 flat head screw (ISO 10642)", 2)]),
         ("StorageTie ends: a steel angle and 2 x M4 each end", 0, [("steel angle", 2), ("M4 screw", 4)]),
         ("library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin", 0, [("M5 screw", 2)]),
+        # ADDED (#441)
+        ("worm housing to its sole: 4 x M3 low head from above, tapped in the sole", None,
+         [("M3 low head screw (DIN 7984)", 4)]),
+        ("worm housing halves: 2 x M3 studs through both into the sole, nut on top", None,
+         [("M3 stud (DIN 976 threaded rod)", 2), ("M3 nut", 2), ("M3 washer", 2)]),
     ]
     labels = dict(JointLabels)
     missing = sorted(set(labels) - set(r[0] for r in rows))
@@ -5719,7 +6200,9 @@ def BomRows(g, fixed, moving):
                 q[c] += cnt
             uses.setdefault(kind, []).append("%d %s" % (cnt * len(cols), label))
     fastRows = []
-    order = ("M2 screw", "M3 screw", "M3 flat head screw (ISO 10642)", "M4 screw", "M4 flat head screw (ISO 10642)",
+    order = ("M2 screw", "M3 screw", "M3 flat head screw (ISO 10642)", "M3 low head screw (DIN 7984)",
+             "M3 stud (DIN 976 threaded rod)", "M3 nut", "M3 washer", "M4 screw",
+             "M4 flat head screw (ISO 10642)",
              "M5 screw", "M5 flat head screw (ISO 10642)", "M5 nut", "M5 washer", "M5 T-nut for 2020",
              "M4 rivet nut", "M5 rivet nut", "steel angle")     # CHANGED (#430): the flat head M4s
     assert set(fast) <= set(order), "BoM: fastener kind not ordered: %s" % sorted(set(fast) - set(order))
@@ -5730,6 +6213,12 @@ def BomRows(g, fixed, moving):
             fastRows.append(["Fasteners", "Steel angle bracket, bolted"] + Cols(fast[kind]) +
                              ["pcs", "not designed", "steel", "bought", "-", "-", "ASSUMED", "#282",
                               "; ".join(uses[kind])])
+            continue
+        if "stud" in kind:      # ADDED (#441): threaded rod, cut to the studs' length
+            fastRows.append(["Fasteners", kind[0].upper() + kind[1:] + ", cut to %.1f" % StudLen[0]] + Cols(fast[kind]) +
+                            ["pcs", "%.1f" % StudLen[0], "steel 8.8 or A2 stainless", "bought, cut to length", "-",
+                             "-", "ASSUMED", "#441", "cut from one 100 mm or longer M3 rod (part number not chosen); "
+                             "threadlocked into the sole; used in: " + "; ".join(uses[kind])])
             continue
         fastRows.append(["Fasteners", kind[0].upper() + kind[1:] + ("" if "nut" in kind or "head" in kind or "washer" in kind
                                                                      else ", socket head")] +
@@ -5744,8 +6233,8 @@ def BomRows(g, fixed, moving):
                      "towers (UNREAD)" % (LA["FootSpigot"]["Torque"], PC["ClampTorque"], PC["AxialTorque"])])
     fastRows.append(["Fasteners", "Fasteners the model does not count", "", "", "", 0, "-", "-", "-", "-", "-", "-",
                      "OPEN", "#282", "the fin to the spine tube, the idler cheeks to the head plate, the pillow block "
-                     "to the base plate, the carriage plates to their tabs and bias bar, the "
-                     "worm housing halves to each other, the worm's set screws and the bearings' retention"])
+                     "to the base plate, the carriage plates to their tabs and bias bar, and the worm's set "
+                     "screws"])
 
     # ---- parts the model does not draw
     notDrawn = [

@@ -758,6 +758,12 @@ TowerLoads = dict(
     # a multi-start trapezoidal screw (eta 0.5 to 0.65) gives about 1900 to 2450 N and a ball screw (eta about 0.9)
     # about 3400 N
     FaultDownN=1530.0,
+    # ADDED (#441): the Z float bound over the towers (#446): the Gripper-B ring float trips Z and holds at most this
+    # force at trip + FloatBoundTravel of overtravel. The tower members are checked at it (build_belt_elevator.py S2,
+    # 110 N); above about 117 N the cartridge idlers' MR105 bearings (C0r 168 N ASSUMED) drop under fs 1.5
+    FloatBoundN=110.0, FloatBoundTravel=1.0,
+    FloatBoundBasis="#446 float spec, head lead 2026-12-08 (coordinator decision: no tower part changes for the crash "
+                    "case)",
     FaultBasis="PROVISIONAL (3 N m, eta 0.4, 5 mm lead); 980 N at 1.9 N m; 1900 to 2450 N for a multi-start "
                "trapezoidal screw and about 3400 N for a ball screw at 3 N m",
     OwnerMeasurements="Z motor's nameplate holding torque; Z driver current; Z screw's type, diameter and starts",
@@ -849,6 +855,15 @@ OperatingRules = [
     "TripBelowPick A and B are computed at that seating (build_belt_elevator.py report, trip offsets).",
     "Revision E (#396, owner 2026-12-05 in #393): a bare G28 does not home the towers; G28 U and G28 A only. The "
     "homing order when named is Z, lid, Y, B, gripper, X, U, A, then C (HomingOrder).",
+    "After any Z crash at a tower (#441; storage lead, 2026-12-07): before the tower moves again, support carriage A by "
+    "hand or lower it to its stop (a sheared wheel pin frees the shaft, and the heavier side runs down), then check "
+    "the wheel pin, the shaft at the pin (twist, an oval hole), the wheel's teeth and the housing's left wall and rib "
+    "(the worm's thrust). An unbounded Z stall (FaultDownN) puts about 14.6 N.m on the wheel, past the pin's 10.7; a "
+    "spare wheel and a spare shaft length are kept (docs/storage/ASSEMBLY.md has the swap).",
+    "Any library worm stage service (inspection, pin, wheel) first unloads column A and lifts cage A (rods, rings, "
+    "spider) off as one unit (#441; storage lead, 2026-12-08): the upper housing half sits 2.0 under the spider and "
+    "needs 9.5 to clear its 626s. The cage mounts are not designed; they must let cage A lift off without taking the "
+    "tower apart and without bench screws.",
 ]
 # The cartridge body's bore against the pad: the bore must be at least the pad's r 40 plus 0.5. The owner's fix
 # (2026-11-28) is a bore of r 41 (SleeveID 82), issue #281, after this interface merges; the pad stays at r 40.
@@ -1061,8 +1076,10 @@ Soles = dict(
 # sole's bottom, the mating part tapped); "M3tap" (tapped through the sole, screw from above).
 #   carriers (15-31, 15-36): 2 x M4 each through its foot (build_belt_elevator.py PC CarrierFoot: 8 deep, inboard),
 #     10 either side of the shaft's line; a carrier's plate stands on a sole edge in each tower
-#   worm housings' lower halves (15-29, 15-34): 4 x M3 each into heat-set inserts, 6 inside each end face (#441's
-#     pattern, 2026-12-07; #441 adds the inserts and the screws)
+#   worm housings' lower halves (15-29, 15-34): 4 x M3 tapped each, the screws from above through the cavity floor's
+#     corners (#441, storage lead 2026-12-08: a wheel swap lifts the lower half off without moving a sole; #442 had
+#     them from below into inserts, 6 inside each end face); and 2 x M3 tapped for the studs through both halves'
+#     left wall (#441, 4 inside its end face, 4 and 4.5 inside its side faces)
 #   cartridge base posts (15-39, 15-40): 1 x M5 each, at the post's centre (two M5 flat heads, 11.2 across, do not fit
 #     side by side in the 19.05 post); the base bar's 2 x M5 on top keep it from turning; post 2's clear of its tie holes
 #     at y 193.05
@@ -1073,10 +1090,12 @@ Soles = dict(
 #   tie bases on a sole (TieBaseOnPlate): 1 x M3 tapped each
 SoleHoles = dict(
     Library=[(104.0, 129.0, "M4csk"), (124.0, 129.0, "M4csk"), (104.0, 149.0, "M4csk"), (124.0, 149.0, "M4csk"),
-             (83.0, 124.0, "M3csk"), (83.0, 154.0, "M3csk"), (167.0, 124.0, "M3csk"), (167.0, 154.0, "M3csk"),
+             (88.2, 128.2, "M3tap"), (88.2, 149.8, "M3tap"), (160.8, 128.2, "M3tap"), (160.8, 149.8, "M3tap"),
+             (81.0, 122.0, "M3tap"), (81.0, 155.5, "M3tap"),
              (110.0, 189.0, "M3tap"), (160.0, 189.0, "M3tap")],
     Cartridge=[(206.0, 134.15, "M4csk"), (206.0, 154.15, "M4csk"), (224.5, 134.15, "M4csk"), (224.5, 154.15, "M4csk"),
-               (201.0, 113.15, "M3csk"), (229.5, 113.15, "M3csk"), (201.0, 195.45, "M3csk"), (229.5, 195.45, "M3csk"),
+               (205.2, 118.35, "M3tap"), (225.3, 118.35, "M3tap"), (205.2, 189.25, "M3tap"), (225.3, 189.25, "M3tap"),
+               (231.5, 111.15, "M3tap"), (199.5, 111.15, "M3tap"),
                (242.15, 120.36, "M5csk"), (242.15, 187.0, "M5csk"),
                (241.0, 162.0, "M3tap"), (241.0, 172.0, "M3tap"), (220.0, 209.0, "M3tap")],
 )
