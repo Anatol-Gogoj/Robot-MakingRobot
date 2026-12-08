@@ -611,7 +611,8 @@ PC = dict(
     # also the cartridge loop's tensioner (#439, storage lead 2026-12-07): it slides in z by +-TensionTravel about the
     # drawn place (BotBlockZ, the axle at ShaftZ), so C's run stays vertical. A steel angle 1 x 1 x 1/8 in (stock size
     # ASSUMED, not read), cut AngleY long, its foot cut to AngleFootX0 (1.5 off the worm housing at x 235.5) and bolted
-    # to the table with 2 x M4 flat head (ISO 10642) countersunk in the foot, so no head sits on the angle's root radius
+    # to the table with 2 x M3 flat head (ISO 10642) countersunk in the foot, so no head sits on the angle's root radius
+    # (an M4's 9.0 countersink would break out of the 11.5 foot)
     # (AngleFootScrewX, AngleFootScrewY), stands against the block's -x
     # face under the idler. Its leg has one slot, open at the top (two saw cuts, AngleSlotR wide), that holds two M4
     # socket head screws over steel sleeves (SleeveR, AngleT + SleeveFloat long, ASSUMED) tapped into the block at
@@ -629,7 +630,7 @@ PC = dict(
     TensionTravel=2.0, JackXY=(250.875, 167.0), JackR=2.0, JackL=8.0, JackKeyR=1.2, JackKeyZ=110.0,
     AngleLeg=25.4, AngleT=3.175, AngleY=(157.5, 176.5), AngleFootX0=237.0, AngleSlotR=2.6,
     BlockScrewYZ=(167.0, (12.0, 21.0)), SleeveR=(2.1, 2.5), SleeveFloat=0.125,
-    AngleFootScrewX=241.0, AngleFootScrewY=(162.0, 172.0),
+    AngleFootScrewX=241.0, AngleFootScrewY=(162.0, 172.0), ScrewM3Clear=1.7, ScrewM3CskR=3.4,
     # ADDED (#430): the bottom axle's nut (AxleNutX) would reach into the lower worm housing's +x face (x 235.5): a
     # relief there, NutRelief[1] deep, from the 608 carrier's pocket (y DriveY + CarrierW / 2, so no thin fin is left
     # between them) to NutRelief[0] past the axle, over its +-TensionTravel; the 7.0 wall stays 5.5
@@ -1611,7 +1612,7 @@ def CartFixed(g):
         Box(PC["AngleFootX0"], bb0, ay0, ay1, 0.0, at_)).removeSplitter()
     ang_ = ang_.cut(CylX(sr, bb0 - at_ - 1, bb0 + 1, sy_, min(szs_) - tt)).cut(
         Box(bb0 - at_ - 1, bb0 + 1, sy_ - sr, sy_ + sr, min(szs_) - tt, PC["AngleLeg"] + 1))
-    rc_, rk_ = PC["ScrewM4Clear"], PC["ScrewM4CskR"]
+    rc_, rk_ = PC["ScrewM3Clear"], PC["ScrewM3CskR"]
     for yh in PC["AngleFootScrewY"]:
         ang_ = ang_.cut(Cyl(rc_, -1.0, at_ + 1, PC["AngleFootScrewX"], yh)).cut(
             Part.makeCone(rc_, rk_, rk_ - rc_, V(PC["AngleFootScrewX"], yh, at_ - (rk_ - rc_)), V(0, 0, 1)))
@@ -3327,7 +3328,7 @@ def Joints(g, fixed):
     # reaction goes into the base bar and its posts, not through the angle)
     lFoot = PC["AngleFootScrewY"][1] - PC["AngleY"][0]
     mT_ = fyB * P["ShaftZ"]
-    rows.append(("cartridge bottom idler angle to the table: 2 x M4 flat head", "M4", mT_ / lFoot,
+    rows.append(("cartridge bottom idler angle to the table: 2 x M3 flat head", "M3", mT_ / lFoot,
                  "the strand's %.0f N at z %.0f, %.2f N.m about the foot's -y edge, on the far screw %.1f from it, in "
                  "tension" % (fyB, P["ShaftZ"], mT_ / 1000.0, lFoot)))
     rows.append(("StorageTie ends: a steel angle and 2 x M4 each end", "M4", STR["TieS2"] / 2,
@@ -4361,8 +4362,8 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                                                  "sheet's thickness)"),
                  "IdlerBlockAngleCD": ("ASSUMED", "#430", "steel angle 1 x 1 x 1/8 in, stock size ASSUMED, not "
                                                           "read; foot cut to 11.5, one 5.2 slot open at the leg's top "
-                                                          "(two saw cuts and a file), 2 x 4.8 holes in the foot "
-                                                          "countersunk 90 deg to 9.0"),
+                                                          "(two saw cuts and a file), 2 x 3.4 holes in the foot "
+                                                          "countersunk 90 deg to 6.8"),
                  "BaseBar": ("CHOSEN", "-", "one M4 hole for the bottom idler's jack screw (#430), drilled 3.3 and "
                                             "tapped after the laser"),
                  # CHANGED (#410): the StorageTie is laser cut from .074 mild steel (no 37 mm flat bar question); the
@@ -4417,7 +4418,7 @@ def BomFasteners(g, n, items):
          [("M4 flat head screw (ISO 10642)", 2)]),
         ("cartridge bottom idler block to its angle: 2 x M4 over sleeves in the angle's slot, tapped in the block", 1,
          [("M4 screw", 2)]),
-        ("cartridge bottom idler angle to the table: 2 x M4 flat head", 1, [("M4 flat head screw (ISO 10642)", 2)]),
+        ("cartridge bottom idler angle to the table: 2 x M3 flat head", 1, [("M3 flat head screw (ISO 10642)", 2)]),
         ("StorageTie ends: a steel angle and 2 x M4 each end", 0, [("steel angle", 2), ("M4 screw", 4)]),
         ("library spine tube on the foot's spigot: 2 x M5 cross bolts, 15 apart", 0, [("M5 screw", 2), ("M5 nut", 2)]),
     ]
@@ -4585,7 +4586,8 @@ def BomRows(g, fixed, moving):
                 q[c] += cnt
             uses.setdefault(kind, []).append("%d %s" % (cnt * len(cols), label))
     fastRows = []
-    order = ("M2 screw", "M3 screw", "M4 screw", "M4 flat head screw (ISO 10642)", "M5 screw", "M5 nut",
+    order = ("M2 screw", "M3 screw", "M3 flat head screw (ISO 10642)", "M4 screw", "M4 flat head screw (ISO 10642)",
+             "M5 screw", "M5 nut",
              "M4 rivet nut", "M5 rivet nut", "steel angle")     # CHANGED (#430): the flat head M4s
     assert set(fast) <= set(order), "BoM: fastener kind not ordered: %s" % sorted(set(fast) - set(order))
     for kind in order:
