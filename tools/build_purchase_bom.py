@@ -490,6 +490,8 @@ def LeadLines():
         Add(r["tier"], r["subsystem"], r["part"], r["vendor"], r["vendor_pn"], q, r["unit"], Money(r["unit_price"]),
             r["price_date"], r["source"], r["status"], r["notes"], "checked (%s)" % r["lead"])
         Lines[-1]["Source"] = r["source"] + "; " + LeadLinesCsv
+        if "Added by builder" in r["notes"]:
+            Lines[-1]["Lead check"] = "unchecked"
 
 
 
