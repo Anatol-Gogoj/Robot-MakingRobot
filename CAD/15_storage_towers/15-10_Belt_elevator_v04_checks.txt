@@ -267,6 +267,8 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
   web C neck               | S1 | 15.9 N at the column axis                | -                     | 0.6 MPa (<= 184)     | ok
   web D neck               | S1 | 15.6 N at the column axis                | -                     | 0.6 MPa (<= 184)     | ok
   web C neck               | S2 | 126 N at the pad's far edge              | -                     | 9.5 MPa (<= 184)     | ok
+  web C root (channel)     | S2 | 126 N at the pad's far edge              | -                     | 30.7 MPa (<= 184)    | ok
+      sliced from the model every 0.25 from s 40 to the web's end: 24.8 MPa without the -x pocket; the channel leaves 59 % of Iz and 54 % of In at s 54.25 at the least (#460)
   web C neck               | S2 | 126 N at the pad's side edge             | -                     | 16.7 MPa (<= 184)    | ok
       bending 4.9, torsion 9.2 MPa (von Mises)
   pad C plate              | S2 | 126 N at the side edge                   | -                     | 60.0 MPa (<= 184)    | ok
@@ -281,6 +283,8 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
   LibHeadPlate bridge (C)  | S2 | prop force -41.6 N, lever 25.7           | -                     | 5.8 MPa (<= 138)     | ok
       section 16.0 x 4.76 at y 179.40: in-plane bending plus shear, added
   web D neck               | S2 | 126 N at the pad's far edge              | -                     | 9.5 MPa (<= 184)     | ok
+  web D root (channel)     | S2 | 126 N at the pad's far edge              | -                     | 30.6 MPa (<= 184)    | ok
+      sliced from the model every 0.25 from s 40 to the web's end: 24.7 MPa without the -x pocket; the channel leaves 59 % of Iz and 54 % of In at s 54.25 at the least (#460)
   web D neck               | S2 | 126 N at the pad's side edge             | -                     | 16.6 MPa (<= 184)    | ok
       bending 4.9, torsion 9.2 MPa (von Mises)
   pad D plate              | S2 | 126 N at the side edge                   | -                     | 59.9 MPa (<= 184)    | ok
@@ -320,15 +324,15 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
   pad C far edge           | S3 | 20 N vertical, pad at its top            | 0.0433 mm (<= 0.50)   | 1.5 MPa (<= 184)     | ok
   pad C side edge +        | S3 | 20 N vertical, pad at its top            | 0.0973 mm (<= 0.50)   | 0.8 MPa (<= 184)     | ok
       pad strip 0.0564, web twist 0.0113
-  pad C far edge           | S3 | 20 N across the web, pad at its top      | 0.4630 mm (<= 0.50)   | 4.8 MPa (<= 184)     | ok
-      web bending 0.0414, web twist 0.0041, block roll 0.1891, spine twist 0.0944 (0.0173 of it over 4.2 of the head's slot, open J 491), spine bending 0.1340
+  pad C far edge           | S3 | 20 N across the web, pad at its top      | 0.4647 mm (<= 0.50)   | 4.8 MPa (<= 184)     | ok
+      web bending 0.0414, web twist 0.0041, block roll 0.1891, spine twist 0.0944 (0.0173 of it over 4.2 of the head's slot, open J 491), spine bending 0.1340, the -x bar's relief channel in the web's root 0.0017 (#460)
   pad C far edge           | S3 | 20 N along the web, pad at its top       | 0.1156 mm (<= 0.50)   | -                    | ok
       spine bending 0.1140, block pitch 0.0016
   pad D far edge           | S3 | 20 N vertical, pad at its top            | 0.0445 mm (<= 0.50)   | 1.5 MPa (<= 184)     | ok
   pad D side edge +        | S3 | 20 N vertical, pad at its top            | 0.0857 mm (<= 0.50)   | 0.8 MPa (<= 184)     | ok
       pad strip 0.0564, web twist 0.0143
-  pad D far edge           | S3 | 20 N across the web, pad at its top      | 0.4592 mm (<= 0.50)   | 4.8 MPa (<= 184)     | ok
-      web bending 0.0500, web twist 0.0032, block roll 0.1891, spine twist 0.0944 (0.0173 of it over 4.2 of the head's slot, open J 491), spine bending 0.1225
+  pad D far edge           | S3 | 20 N across the web, pad at its top      | 0.4609 mm (<= 0.50)   | 4.8 MPa (<= 184)     | ok
+      web bending 0.0500, web twist 0.0032, block roll 0.1891, spine twist 0.0944 (0.0173 of it over 4.2 of the head's slot, open J 491), spine bending 0.1225, the -x bar's relief channel in the web's root 0.0017 (#460)
   pad D far edge           | S3 | 20 N along the web, pad at its top       | 0.1054 mm (<= 0.50)   | -                    | ok
       spine bending 0.1044, block pitch 0.0010
   idler head corner        | S3 | 20 N in y (the spine alone)              | 0.1687 mm (<= 0.50)   | 6.2 MPa (<= 247)     | ok
@@ -588,6 +592,7 @@ Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface 
   the straps (3.429, rev H) and their screw heads to every fixed part other than the mounts and soles: nearest 3.00 (strap J3 to CartHousingLower); next 3.00 J3/LibHousingLower, 4.14 J2/SpineFin, 4.88 J3/CartBearingCarrier2; their tops at z 23.43, the heads to z 30.43  ok
   the mounts and soles to every moving part over 13 states per tower: nearest 1.00 (LibBasePlate to BiasBarA at lib t 0.00); next 1.00 LibBasePlate/CarriagePlateA  ok
   strap as a lever (the sole screw's 309 N up, the library sole's worst, Joints): it pivots on the bar's edge 14.0 from the sole screw, 10.0 from the T-nut: the T-nut screw takes 433 N (Joints), the strap bends 110 MPa at the bar's edge (mild steel, allowable 167, A36 yield ASSUMED); the T-nut's pull-out from the 2020 slot is not read from a maker's data: OWED  ok
+  sole screws (M5 x 25, rev H): 5.92 of thread in the 6061 sole (6.17 before rev H), Le 5.12 less the lead-in: strip 6438 N against the 309 N worst (Joints): SF 20.8 (>= 1.5); the soles stand on their spacers and the bench, never on the straps, so StrapT moves no tower seat or pick  ok
   highest part z 347.800 (BeamHolderCB2Tx) + the most shim 1.60 + the soles' flatness 0.25 (ASSUMED, storage lead; OWED on receipt) = 349.650, StorageCeiling 350.0: 0.35 left at the full rise  ok
     the soles' rise (at most 1.85) lifts the whole storage frame: with both soles at one height every storage-internal margin stands (the library hardware under LibCeiling 337.0, C's items under the transit plane, D's landing); the pick program adds the measured rise to every storage Z, the transit plane included, and every pick is taught on the machine after assembly (audit #435, review #451)
     both soles set to one height (tower review #451): their tops within 0.05 of each other across bar M, against the least cross-tower margins 0.10 (the head's legs at C to the library beam holders) and 0.44 (the transit plane to C's top item)  ok

@@ -1033,6 +1033,7 @@ PC = dict(
     # (with MinGap); since RailX 243 both corners lie inside it, so the tubes have only the SlideX flat. TubeKeep (the
     # slanted plate end) is gone: the plate's square -x end lies in the slot too
     TubeFlatGap=1.0, TubeMinWall=1.5,
+    WebChS0=40.0, WebChStep=0.25,     # ADDED (#460): where WebChannelSections slices the web root, and how often
     BeltPreload=25.0,       # CHANGED (v3, #282 review) from 10 N: at 10 N the run carrying C (15.6 N full) went slack
     # PE (ADR-0009): the spine gets its own home-run lead to the gantry's ground bar, on an M5 rivet nut in its -x face
     # at z 290, under the StorageTie (z >= 300), off every moving part
@@ -2824,6 +2825,16 @@ def MountChecks(g, fixed):
         "the bar's edge (mild steel, allowable %.0f, A36 yield ASSUMED); the T-nut's pull-out from the 2020 slot is not "
         "read from a maker's data: OWED" % (Fs, arm, b["W"] / 2, Tn, sig, allowS), sig <= allowS + 1e-6)
     STR["StrapTNut"] = Tn
+    # ADDED (#460, storage lead): the sole screw's thread in the 6061 sole since StrapT .135 in (rev H): the M5 x 25
+    # keeps its length, so it engages less; its strip strength in the sole (pi d Le / 2 x 0.58 x Mat AlYield, #436's
+    # formula) against that worst load
+    engS = 25.0 - 2.0 - SI.StrapT - SI.SpacerL
+    leS = engS - Mat["LeadIn"]["M5"]
+    stripS = math.pi * 5.0 * leS / 2 * 0.58 * Mat["AlYield"]
+    Res("  sole screws (M5 x 25, rev H): %.2f of thread in the 6061 sole (%.2f before rev H), Le %.2f less the lead-in: "
+        "strip %.0f N against the %.0f N worst (Joints): SF %.1f (>= 1.5); the soles stand on their spacers and the "
+        "bench, never on the straps, so StrapT moves no tower seat or pick" % (
+            engS, 25.0 - 2.0 - 3.175 - SI.SpacerL, leS, stripS, Fs, stripS / Fs), stripS / Fs >= 1.5)
     # ---- 6. the ceiling with the shims and the soles' flatness
     tops_ = [(it.Shape.BoundBox.ZMax, it.Name) for it in fixed if it.Role != "zone"]
     for tw in ("lib", "cart"):
@@ -7002,6 +7013,73 @@ def BlkScrewCheck(pb, roll=0.0):
     return dict(lever=lever, leverX=leverX, t2=t2, pre=pre, eng=eng, le=le, strip=strip)
 
 
+_WebCh = {}
+
+
+def WebChannelSections(g, k):
+    """ADDED (#460, storage lead): the carriage's web root sliced across the web (planes normal to its axis u) every
+    WebChStep from WebChS0 to the web's end, with the -x bar's pocket and relief channel and without them (the -x
+    pocket left out), from the model: [(s, (Iz, In, cz) with, (Iz, In, cz) without)]. Iz bends the web across its
+    plane, In in its plane; cz is the farthest fibre from the centroid in z. The analytic web model (WebDepth, tw)
+    does not see the channel."""
+    if k in _WebCh:
+        return _WebCh[k]
+    q = CartGeom(g)
+    th = q["Theta"][k]
+    u, nv = V(math.cos(th), math.sin(th), 0), V(-math.sin(th), math.cos(th), 0)
+    cx, cy = g["Col"][k]
+    pad = PadRange(g, k)[0]
+    real = globals()["BarPockets"]
+    shapes = []
+    for pk in (real, lambda: [x for x in real() if x[0] == "P"]):
+        globals()["BarPockets"] = pk
+        try:
+            shapes.append([i for i in CartCarriage(g, k, pad) if i.Name == "Carriage" + k][0].Shape)
+        finally:
+            globals()["BarPockets"] = real
+
+    def Sec(sh, s):
+        ws = sh.slice(u, u.dot(V(cx, cy, 0) + u * s))
+        fs = []
+        for w_ in ws:
+            try:
+                fs.append(Part.Face(w_))
+            except Exception:
+                pass
+        if not fs:
+            return None
+        fs.sort(key=lambda f_: -f_.Area)
+        face = fs[0]
+        for f_ in fs[1:]:
+            face = face.cut(f_) if face.common(f_).Area > 1e-6 else face.fuse(f_)
+        subs = face.Faces
+        at = sum(f_.Area for f_ in subs)
+        c = V(0, 0, 0)
+        for f_ in subs:
+            c = c + f_.CenterOfMass * (f_.Area / at)
+
+        def Iax(a):
+            tot = 0.0
+            for f_ in subs:
+                M = f_.MatrixOfInertia
+                tot += a.x * (M.A11 * a.x + M.A12 * a.y + M.A13 * a.z) + a.y * (M.A21 * a.x + M.A22 * a.y + M.A23 * a.z)
+                tot += a.z * (M.A31 * a.x + M.A32 * a.y + M.A33 * a.z)
+                d_ = f_.CenterOfMass - c
+                tot += f_.Area * (d_.cross(a)).Length ** 2
+            return tot
+        bb = face.BoundBox
+        return Iax(V(0, 0, 1)), Iax(nv), max(bb.ZMax - c.z, c.z - bb.ZMin)
+    out = []
+    s = PC["WebChS0"]
+    while s <= q["Web"][k]["sEnd"] + 1e-6:
+        a_, b_ = Sec(shapes[0], s), Sec(shapes[1], s)
+        if a_ and b_:
+            out.append((s, a_, b_))
+        s += PC["WebChStep"]
+    _WebCh[k] = out
+    return out
+
+
 def CartStructure(g):
     """S1 working (sustained), S2 stall, S3 handling, and the brief's rules, for the parts of the shared tower."""
     q = CartGeom(g)
@@ -7223,6 +7301,17 @@ def CartStructure(g):
         tq = f2[k] * PC["PadR"]
         sBs = f2[k] * w["sH"] / zN
         tau = tq * tw / jN
+        # ADDED (#460, storage lead): the web's root, sliced from the model with the -x bar's relief channel: the
+        # largest bending stress over the sliced length at S2 (the far edge's lever to each section), and the least
+        # share of the section's stiffness the channel leaves
+        secs = WebChannelSections(g, k)
+        sR = max(f2[k] * (s_ - far[2]) * a_[2] / a_[1] for s_, a_, b_ in secs)
+        sR0 = max(f2[k] * (s_ - far[2]) * b_[2] / b_[1] for s_, a_, b_ in secs)
+        rz = min((a_[0] / b_[0], a_[1] / b_[1], s_) for s_, a_, b_ in secs)
+        Row("web %s root (channel)" % k, "S2", "%.0f N at the pad's far edge" % f2[k], None, 0, sR, aAl,
+            "sliced from the model every %.2f from s %.0f to the web's end: %.1f MPa without the -x pocket; the "
+            "channel leaves %.0f %% of Iz and %.0f %% of In at s %.2f at the least (#460)" % (
+                PC["WebChStep"], PC["WebChS0"], sR0, 100 * rz[0], 100 * rz[1], rz[2]))
         Row("web %s neck" % k, "S2", "%.0f N at the pad's side edge" % f2[k], None, 0,
             math.sqrt(sBs ** 2 + 3 * tau ** 2), aAl, "bending %.1f, torsion %.1f MPa (von Mises)" % (sBs, tau))
         beff = 30.0
@@ -7490,11 +7579,15 @@ def CartStructure(g):
         syy, vyy, _, _ = SpineSolve([(a, ft[1] * d)], [(a, ft[1])], Es * spIx, ls, lp, cbx, 0.0)
         sxx, vxx, _, _ = SpineSolve([(a, ft[0] * d)], [(a, ft[0])], Es * spIy, ls, lp, cby, kPropX)
         dBend = abs((vxx(a) + sxx(a) * d) * nrm[0] + (vyy(a) + syy(a) * d) * nrm[1])
-        dd = dLat + dTw + dRoll + dTor + dBend
+        # ADDED (#460, storage lead): the -x bar's relief channel through the web's root, from the model's sections
+        secs = WebChannelSections(g, k)
+        dCh = sum(fh * (s_ - s) ** 2 / Ea * (1.0 / a_[0] - 1.0 / b_[0]) * PC["WebChStep"] for s_, a_, b_ in secs)
+        dd = dLat + dTw + dRoll + dTor + dBend + dCh
         sig = fh * (w["sH"] - s) / ((w["Top2"] + w["Din"]) * tw ** 2 / 6)
         Row("pad %s far edge" % k, "S3", "20 N across the web, pad at its top", dd, s3Max, sig, aAl,
             "web bending %.4f, web twist %.4f, block roll %.4f, spine twist %.4f (%.4f of it over %.1f of the head's "
-            "slot, open J %.0f), spine bending %.4f" % (dLat, dTw, dRoll, dTor, dTorO, lOpen, jOpen, dBend))
+            "slot, open J %.0f), spine bending %.4f, the -x bar's relief channel in the web's root %.4f (#460)" % (
+                dLat, dTw, dRoll, dTor, dTorO, lOpen, jOpen, dBend, dCh))
         # horizontal, along the web
         syy, vyy, _, _ = SpineSolve([(a, fh * u[1] * d)], [(a, fh * u[1])], Es * spIx, ls, lp, cbx, 0.0)
         sxx, vxx, _, _ = SpineSolve([(a, fh * u[0] * d)], [(a, fh * u[0])], Es * spIy, ls, lp, cby, kPropX)
