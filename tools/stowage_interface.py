@@ -27,13 +27,15 @@
 import math
 
 IN = 25.4
-Version = "v20261207-F"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
+Version = "v20261208-G"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
                             # v4 (layout D1, owner 2026-11-28): counts 44 and 42, the 30T drives, new pad lows and
                             # travels, the library carriage sweep below z 97, and the routes moved out of it; D: for
                             # #387, the beams placed (BeamPlaces) and their keep-ins, and the beams on 5 V; E: for
                             # #396, the tower drives at 1/4 step (#393) and the home frame rule (HomeU, HomeI); F:
                             # for #421, the control box on 12.954 feet (#350): the lid and the tower seats rise
-                            # 12.954, the lift-out lift is 25 and SlideBand is derived (unchanged)
+                            # 12.954, the lift-out lift is 25 and SlideBand is derived (unchanged); G: for #442, the
+                            # towers mounted to the gantry's lower members, not the bench (two 2020 bars, two sole
+                            # plates, straps), the cable ties onto the bars and soles, StowPoint 17 west
 
 # ------------------------------------------------------------------------------------------------ frame
 Frame = dict(
@@ -771,6 +773,10 @@ TowerLoads = dict(
 )
 # Operating rules
 OperatingRules = [
+    "Mounts (#442): nothing screws into the bench. The bars hold both towers to the gantry's lower members by "
+    "clamping (their place in y set with a gauge, RegisterY); a sole is never moved with its straps loose and the tower "
+    "on it; after any move or a crash, check the towers plumb with the square and re-teach the picks (XY and Z) on the "
+    "machine.",
     "After any crash or any unplanned contact with T1 or T2, re-register both towers before the next run (#276: a "
     "tower slides along the lid member's slot above about 100 N per thumb screw, UNMEASURED).",
     "Every pick and place (bare masks, armed masks and cartridges) in the seated ring state only, until the pad "
@@ -985,6 +991,155 @@ LayerTime = dict(Masks=44, MeanS=176.0, P95S=374.8, MaxS=479.8, OverWindow="1 of
 # model (an armed mask under a seated ring over C's top, grown); 352.0 and 357.46 were the A to B and crossing values
 # under the earlier ring-face model.
 
+
+# ------------------------------------------------------------------------------------- mounts (#442)
+# Owner, 2026-12-07: "We cannot screw into the bench at this time." Audit #435: the towers stood on narrow bases
+# screwed into the bench, with nothing registering them to the gantry. Storage lead's scope (#442) and design v0
+# (agreed 2026-12-07 with the storage and control box leads):
+#   - two 2020 bars on the bench from the front lower member's inner face to the back one's, each end in a slotted
+#     steel angle on the member's inner-face slot (+-1.5 in y for the gap's spread); they are the only free full-length
+#     bands at z 0..20 (bar L at x 2..22, left of the library spider legs; bar M at x 174..194, 1.0 off both worm
+#     housings);
+#   - every tower part that stood on the bench stands on one of two 6061 sole plates (SoleT), and each part that stood
+#     at z 0 loses SoleT at its bottom, so nothing moves in z; parts screw on from below (ISO 10642 flush with the
+#     sole's bottom), assembled before the sole goes down;
+#   - each sole is held to the bars by straps on the bars' top slots (the side slot, at z 10, is only 3.65 over the
+#     sole's top: no bracket screw head fits there, builder #442 2026-12-08): an M5 socket head from above through the
+#     strap and a spacer, tapped into the sole (review #451 pass: a countersunk screw from below cannot be held while its
+#     nut is tightened); the strap's other hole takes an M5 and a T-nut in the bar's top slot (slotted +-1.5 in x), over
+#     shim washers equal to that sole's shim, so the strap stays level;
+#   - plumb: shims under each sole's corners (steel or brass shim packs, at most ShimMax), set with a square at
+#     assembly (storage lead). The shims raise the whole storage frame by the soles' measured rise (SoleRise, at most
+#     ShimMax + SoleFlatness): with both soles at one height (SoleLevelTol) every storage-internal margin stands, and the
+#     pick program adds the rise to every storage Z, the transit plane included (tower review #451).
+# Owed (OWED or PROVISIONAL until the owner reads them; the coordinator relays):
+#   M1: the lower members' extrusion and orientation at the strip, and the inner-face slot's height (ASSUMED 2020 on
+#       the bench, its inner slot at z 10, as tools/enclosure_interface.py's member top at h 20);
+#   M2: the gap between the members' inner faces at the two bars (MemberGap is the strip-centre reading);
+#   M3: bench flatness under the four footprints (straightedge and feelers); the shims take up to ShimMax;
+#   M4: what is already on the members' inner faces or the bench in the strip, x 0..257.
+SoleT = 6.35                             # 6061 .250 (SendCutSend: "+/- .005" tolerance" laser cut; no flatness stated)
+SoleFlatness = 0.25                      # ASSUMED, storage lead 2026-12-07, no SCS figure; straightedge on receipt, OWED:
+                                         # over each sole's longest dimension, carried as a z error
+ShimMax = 1.6                            # INTERFACE (storage lead): the most shim under a sole's corner
+# The most a 608 may tilt against its shaft (arcmin): "Single bearings  ~ 2 to 10 minutes of arc" under "Permissible
+# misalignment" in SKF's deep groove ball bearing specifications, read through a reseller's copy (coolenbearings.com,
+# 2026-12-08; SKF's own page did not render): SECONDARY. The upper value is used: a sole whose bow tilts a drive
+# shaft's 608 past it is re-cut in MIC-6 (storage lead, 2026-12-07)
+BearingTiltGuide = 10.0
+# Level and register (#442; tower review #451, 2026-12-08). The cross-tower margins are small (the head's legs at C to
+# the library beam holders 0.10; the transit plane to C's top item 0.44), so both soles are set to one height:
+# measured across bar M with a straightedge, their tops within SoleLevelTol of each other after shimming. Column D's
+# axis is exactly at the head's front reach (Axes D = ReachFront): the towers are registered in y at their drawn place
+# to RegisterY behind it, never in front (a gauge from the front member's inner face at assembly), so D stays inside the
+# reach; a spent cartridge then drops at most RegisterY[1] off D's axis, inside its 1.5 radial clearance in the tube
+SoleLevelTol = 0.05                      # INTERFACE (proposed, #442): the two soles' tops within this of each other
+SoleRiseMax = ShimMax + SoleFlatness     # the most the shims and a bowed sole raise the storage frame (1.85)
+HousingUplift = 213.0                    # #441, 2026-12-07: a crash's separating force on a worm housing, up (N)
+RegisterY = (0.0, 0.5)                   # INTERFACE (proposed, #442): towers' y registration, drawn place to +0.5
+MemberGap = 461.80                       # PROVISIONAL: the strip-centre gap as the coordinator relayed it (2026-12-07),
+                                         # not in the repo; the box-end residuals 3.85..3.90 give about 460.9 there
+                                         # (enclosure_interface.py). Read it at the bars (M2). StripD (458.79, ASSUMED)
+                                         # is not changed here: the frame's open question
+# Sole outlines: unions of plan rectangles (x0, x1, y0, y1), z 0..SoleT; Holes are cut through them. Library: around
+# carriage A's lowest sweep (x 95.5..147.5, y 162.12..178.0 at z 2.12: plate A's lower part and bias bar A), 1.0 off.
+# Cartridge: notched under the bottom idler block (x 248.5..253.25, y 158..176, z 1..49.85 over its tension travel)
+Soles = dict(
+    Library=dict(Rects=[(23.0, 173.0, 113.0, 161.0), (23.0, 94.5, 161.0, 222.0), (94.5, 173.0, 179.0, 222.0),
+                        (148.5, 173.0, 161.0, 236.0)], Notches=[]),
+    Cartridge=dict(Rects=[(195.0, 253.5, 106.0, 202.0), (195.0, 234.0, 80.0, 106.0), (195.0, 234.0, 202.0, 236.0)],
+                   Notches=[(247.5, 253.5, 157.0, 177.0)]),    # 1.0 off the block (x 248.5) over its travel
+)
+# Holes in the soles: (x, y, kind). Kinds: "M3csk", "M4csk", "M5csk" (ISO 10642 from below, countersunk flush with the
+# sole's bottom, the mating part tapped); "M3tap" (tapped through the sole, screw from above).
+#   carriers (15-31, 15-36): 2 x M4 each through its foot (build_belt_elevator.py PC CarrierFoot: 8 deep, inboard),
+#     10 either side of the shaft's line; a carrier's plate stands on a sole edge in each tower
+#   worm housings' lower halves (15-29, 15-34): 4 x M3 each into heat-set inserts, 6 inside each end face (#441's
+#     pattern, 2026-12-07; #441 adds the inserts and the screws)
+#   cartridge base posts (15-39, 15-40): 1 x M5 each, at the post's centre (two M5 flat heads, 11.2 across, do not fit
+#     side by side in the 19.05 post); the base bar's 2 x M5 on top keep it from turning; post 2's clear of its tie holes
+#     at y 193.05
+#   the bottom idler block's angle (15-59): 2 x M3 tapped, its flat heads from above (#430's pattern)
+#   straps: the sole screw of each joint (Joints below), M5 tapped (the screw from above)
+#   not here: the spine foot 15-11 (through its two steel angles) and the shaft block 15-16 screw into the library sole
+#     from above, tapped in it, as they did into the base plate 15-13 v03; #427 draws those holes
+#   tie bases on a sole (TieBaseOnPlate): 1 x M3 tapped each
+SoleHoles = dict(
+    Library=[(104.0, 129.0, "M4csk"), (124.0, 129.0, "M4csk"), (104.0, 149.0, "M4csk"), (124.0, 149.0, "M4csk"),
+             (83.0, 124.0, "M3csk"), (83.0, 154.0, "M3csk"), (167.0, 124.0, "M3csk"), (167.0, 154.0, "M3csk"),
+             (110.0, 189.0, "M3tap"), (160.0, 189.0, "M3tap")],
+    Cartridge=[(206.0, 134.15, "M4csk"), (206.0, 154.15, "M4csk"), (224.5, 134.15, "M4csk"), (224.5, 154.15, "M4csk"),
+               (201.0, 113.15, "M3csk"), (229.5, 113.15, "M3csk"), (201.0, 195.45, "M3csk"), (229.5, 195.45, "M3csk"),
+               (242.15, 120.36, "M5csk"), (242.15, 187.0, "M5csk"),
+               (241.0, 162.0, "M3tap"), (241.0, 172.0, "M3tap"), (220.0, 209.0, "M3tap")],
+)
+# ISO 10642 heads (dk max) and clearance holes, and tap drills (ASSUMED from the standard's tables, not re-read here)
+ScrewSizes = dict(M3=dict(Clear=3.4, HeadD=6.72, Tap=2.5), M4=dict(Clear=4.5, HeadD=8.96, Tap=3.3),
+                  M5=dict(Clear=5.5, HeadD=11.2, Tap=4.2))
+SoleWebMin = 2.0                         # INTERFACE: the least web from a hole (its countersink) to another or an edge
+# Bars: 2020 (Misumi HFS5-2020 or equal, ASSUMED: slot 6.2, centred on each face), cut MemberGap - 2 EndGap long
+StorageBars = dict(Profile="2020", W=20.0, H=20.0, SlotZ=10.0, SlotW=6.2,
+                   X=dict(L=(2.0, 22.0), M=(174.0, 194.0)), EndGap=1.0)
+StorageBars["Y"] = (StorageBars["EndGap"], MemberGap - StorageBars["EndGap"])
+# End angles: steel angle 3/4 x 3/4 x 1/8 in (stock size ASSUMED, not read), cut H tall, in the corner between the bar's
+# side face and the member's inner face: one leg on each, a hole in each leg at HoleFromCorner and z SlotZ; the bar's
+# leg slotted +-Slot along y. The bar's leg bolts to a T-nut in the bar's side slot, which slides along the bar, so the
+# bar's end gap is free up to where that T-nut still lies inside the bar (TNutL, ASSUMED); the bars hold the towers to
+# the gantry by clamping, and their place in y is set with a gauge (RegisterY), not by a feature. Side: bar L's angles
+# on its +x face, bar M's on its -x face (clear of #390's crossing at
+# x 236..253.5; storage and control box leads 2026-12-07); the same side at the front member
+EndAngle = dict(Leg=19.05, T=3.175, H=20.0, HoleFromCorner=12.0, Slot=1.5, Side=dict(L=1, M=-1), TNutL=10.0)
+# Straps on the bars' top slots: (name, bar, (x0, x1, y0, y1), the T-nut's x, [the sole screws' (x, y)]). A strap is
+# 1/8 in mild steel, StrapW wide (laser), on the bar's top (z 20 .. 20 + StrapT); its T-nut hole is slotted +-1.5 in
+# x; each sole screw passes a spacer (SpacerOD, SoleT .. bar top) between the sole's top and the strap
+StrapT, StrapW = 3.175, 20.0
+SpacerOD = 3 / 8 * IN                    # ASSUMED: aluminum round spacer for M5, cut to length (Spacer L below)
+# The sole screws stand 24 off the bar's slot (StrapPitch): at bar L the U cable runs on the sole beside the bar's +x face
+# (x 22.5..28.5), under the straps (z 20) and inside their spacers (from x 31.24), never over the strap's T-nut screw
+StrapPitch = 24.0
+SoleJoints = [
+    ("J1", "L", (4.0, 44.0, 120.0, 140.0), 12.0, [(36.0, 130.0)]),          # library, front region
+    ("J2", "L", (4.0, 44.0, 200.0, 220.0), 12.0, [(36.0, 210.0)]),          # library, west region
+    ("J3", "M", (152.0, 192.0, 163.0, 181.0), 184.0, [(160.0, 172.0)]),      # library, east wing
+    ("J4", "M", (176.0, 216.0, 82.0, 100.0), 184.0, [(208.0, 91.0)]),       # cartridge, front wing
+    ("J5", "M", (152.0, 216.0, 216.0, 236.0), 184.0, [(160.0, 226.0), (208.0, 226.0)]),   # bridge: both soles
+]
+SoleEdgeMin = 1.5                        # INTERFACE (storage lead, 2026-12-08): a sole hole's centre at least 1.5 d from
+                                         # the sole's edge (d its nominal size)
+SpacerL = StorageBars["H"] - SoleT       # 13.65
+
+
+def SoleOf(x, y):
+    """The sole ("Library" or "Cartridge") whose outline holds the plan point (x, y), or None."""
+    for nm_, s_ in Soles.items():
+        inR = any(r[0] <= x <= r[1] and r[2] <= y <= r[3] for r in s_["Rects"])
+        inN = any(r[0] <= x <= r[1] and r[2] <= y <= r[3] for r in s_["Notches"])
+        if inR and not inN:
+            return nm_
+    return None
+
+
+def MountBoxes():
+    """("box", ...) primitives of the bars, the end angles, the straps and the spacers (the StorageMounts keep-in)."""
+    b, a = StorageBars, EndAngle
+    out = []
+    for k, (x0, x1) in b["X"].items():
+        out.append(("box", x0, x1, b["Y"][0], b["Y"][1], 0.0, b["H"]))
+        s = a["Side"][k]
+        ax = (x1, x1 + a["Leg"]) if s > 0 else (x0 - a["Leg"], x0)
+        out.append(("box", ax[0], ax[1], 0.0, a["Leg"], 0.0, a["H"]))
+        out.append(("box", ax[0], ax[1], MemberGap - a["Leg"], MemberGap, 0.0, a["H"]))
+    for nm_, bar_, (x0, x1, y0, y1), tx_, screws_ in SoleJoints:
+        out.append(("box", x0, x1, y0, y1, b["H"], b["H"] + StrapT))
+        for sx_, sy_ in screws_:
+            out.append(("cyl", sx_, sy_, SpacerOD / 2, SoleT, b["H"]))
+    return out
+
+
+def SoleBoxes(name, z1=None):
+    """("box", ...) primitives of a sole's outline (its notches left out of the keep-in: nothing else may use them)."""
+    return [("box", r[0], r[1], r[2], r[3], 0.0, SoleT if z1 is None else z1) for r in Soles[name]["Rects"]]
+
 # ------------------------------------------------------------------------------------- keep-ins
 # A keep-in's Group is its owner's name (its own Name if absent); AllowHead lists head volumes that may share
 # its volume under its Rule, a state rule the towers' controller must keep.
@@ -1038,7 +1193,10 @@ CartSpine = dict(X=(234.45, 253.5), Y=(125.0, 183.0), YRiser=177.0, Z=(96.0, 346
 CartDrive = dict(X=(194.75, 235.75), Y=(106.0, 202.0), Z1=LowFloorTop)   # revision C: housing y 107.15..201.45
                                                                           # (B: 114..211, the wheel at y 153.69)
 TieKeep = dict(X=(138.0, 234.45), Y=(152.69, 154.69), Z=(300.0, 337.0))
-StowPoint = ("box", 156.0, 190.0, 395.0, 415.0, 0.0, 214.0)   # ASSUMED size: a post and hook, the stowed halves hang
+# CHANGED (#442, storage lead 2026-12-08): 17 west (x 156..190 before), so the post's foot keeps 1.5 to bar M (x 174).
+# MODEL ONLY: the post (15-48) and its riser tie post (15-49) are not to be built, #390 removes both; the shift keeps the
+# overlap checks honest until #390 deletes them
+StowPoint = ("box", 139.0, 173.0, 395.0, 415.0, 0.0, 214.0)   # ASSUMED size: a post and hook, the stowed halves hang
 # Connector parks for the pigtails' mated connectors (#276; storage lead, 2026-11-28). The motor cables through ULM
 # end in a mated inline connector (lift-out rule); before the box slides out, the unplugged box-side ends go back
 # inside through ULM. Mated GX16-5 about 22 across by 60 long, ASSUMED.
@@ -1097,36 +1255,52 @@ IMotorRoute = [
 # inside the library spine, from the head plate's hole to the foot's channel exit) is a conduit and needs no tie. The
 # generator checks the spacing along each path, the drops included (build_stowage_interface.py section 6), and that
 # every tie point sits on a modelled part (build_belt_elevator.py). Tie hardware (ASSUMED sizes, not chosen):
-#   TieBase: a screw-down nylon cable tie mount, 12 x 12 x 6 mm, one M3 screw into the table or the library base plate,
+#   TieBase: a nylon cable tie mount, 12 x 12 x 6 mm, adhesive-backed with one M3 hole: screwed into a sole, or on the
+#            bench on its adhesive (#442: no screws into the bench),
 #            for 4.8 mm ties; it stands inside its route keep-in and is in the storage BoM
-#   RiserTiePost: a 12 mm square 1018 steel post welded to an 8 mm steel foot plate, 2 x M4 into the table, inside the
+#   RiserTiePost: (not to be built: #390 removes it) a 12 mm square 1018 steel post on an 8 mm steel foot plate, inside the
 #            ULM riser at x 239..251 (x <= RigidX), with tie holes at z 15, 100 and 185; the motor connector park
 #            (P-ULM, z 215..245) sits over it
-TieBase = dict(W=12.0, L=12.0, H=6.0, Screw="M3")     # ASSUMED: rerun with the real part's size once it is chosen; a
-                                                       # check keeps every base 6 mm off the other kind's route
+TieBase = dict(W=12.0, L=12.0, H=6.0, Screw="M3")   # ASSUMED: rerun with the real part's size once it is chosen; a
+                                                       # check keeps every base 6 mm off the other kind's route.
+                                                       # CHANGED (#442): adhesive-backed with an M3 hole: screwed
+                                                       # into a sole (TieBaseOnPlate) or on the bench on its adhesive
 RiserTiePost = dict(PostX=(239.0, 251.0), PostY=(387.0, 399.0), Top=200.0, FootY=(381.0, 405.0), FootT=8.0,
                     BoltY=(384.0, 402.0), HoleZ=(15.0, 100.0, 185.0))
 _WallX = Frame["StripW"] - Frame["PanelT"]                                   # 263.525: the box's left panel
 # tie points: (name, (x, y, z) of the tie, support). Support "base" is a TieBase whose top is under the tie (its centre
 # at the point's x, y, on the table, or on the library base plate where z0 is given); anything else names a part of
 # build_belt_elevator.py that the tie wraps (the point is on that part's face)
+# CHANGED (#442, storage and control box leads 2026-12-07/08): the U cable runs beside bar L's +x face (x 25.5, on the
+# bench and the library sole), under the straps J1 and J2 and inside their spacers, tied to T-slot tie mounts in bar
+# L's +x side slot (support "BarL", the tie point on the bar's face at z 10); it crosses bar M on its top at y 106 and
+# y 432 with a T-slot tie mount in its top slot at each crossing (support "BarM"). U2 of revision C (105, 106) is two
+# bench bases (x 128 and 58), so no free length passes 100 with the drops onto bar M; the back channel's centreline
+# moves from y 438 to 432, 6.8 clear of the bar end angles. 15 U tie points (13 before)
+UBarLX = 26.5                            # INTERFACE (#442): the U cable's centre beside bar L's +x face (22): 1.5 for
+                                         # a T-slot tie mount's body, 1.74 to the straps' spacers (from 31.24)
+UBackY = 432.0                           # INTERFACE (#442): the U cable's back channel centreline (438 before)
 CableTies = dict(
-    U=[("U1", (182.0, 106.0, 6.0), "base"), ("U2", (105.0, 106.0, 6.0), "base"), ("U3", (17.0, 106.0, 6.0), "base"),
-       ("U4", (17.0, 196.0, 6.0), "base"), ("U5", (17.0, 286.0, 6.0), "base"), ("U6", (17.0, 376.0, 6.0), "base"),
-       ("U7", (17.0, 438.0, 6.0), "base"), ("U8", (100.0, 438.0, 6.0), "base"), ("U9", (180.0, 438.0, 6.0), "base"),
-       ("U10", (250.0, 438.0, 6.0), "base"), ("U11", (251.0, 393.2, 15.0), "RiserTiePost"),
-       ("U12", (251.0, 393.2, 100.0), "RiserTiePost"), ("U13", (251.0, 393.2, 185.0), "RiserTiePost")],
+    U=[("U1", (184.0, 106.0, 20.5), "BarM"), ("U2", (128.0, 106.0, 6.0), "base"), ("U3", (58.0, 106.0, 6.0), "base"),
+       ("U4", (22.5, 106.0, 10.0), "BarL"), ("U5", (22.5, 196.0, 10.0), "BarL"), ("U6", (22.5, 286.0, 10.0), "BarL"),
+       ("U7", (22.5, 376.0, 10.0), "BarL"), ("U8", (22.5, 432.0, 10.0), "BarL"), ("U9", (70.0, 432.0, 6.0), "base"),
+       ("U10", (140.0, 432.0, 6.0), "base"), ("U11", (184.0, 432.0, 20.5), "BarM"), ("U12", (250.0, 432.0, 6.0), "base"),
+       ("U13", (251.0, 393.2, 15.0), "RiserTiePost"), ("U14", (251.0, 393.2, 100.0), "RiserTiePost"),
+       ("U15", (251.0, 393.2, 185.0), "RiserTiePost")],
     I=[("I1", (242.0, 234.0, 6.0), "base"), ("I2", (251.0, 300.0, 6.0), "base"), ("I3", (251.0, 360.0, 6.0), "base"),
        ("I4", (251.0, 372.0, 6.0), "base"), ("I5", (251.0, 391.0, 15.0), "RiserTiePost"),
        ("I6", (251.0, 391.0, 100.0), "RiserTiePost"), ("I7", (251.0, 391.0, 185.0), "RiserTiePost")],
-    BeamLib=[("L1", (110.0, 189.0, 12.35), "base"), ("L2", (160.0, 189.0, 6.0), "base"),
-             ("L3", (187.0, 199.0, 6.0), "base"), ("L4", (220.0, 209.0, 6.0), "base"),
+    # CHANGED (#442): L2 and L4 stand on the soles (screwed, M3 tapped in the sole), L3 is a T-slot mount on bar M
+    BeamLib=[("L1", (110.0, 189.0, 12.35), "base"), ("L2", (160.0, 189.0, 12.35), "base"),
+             ("L3", (187.0, 199.0, 20.5), "BarM"), ("L4", (220.0, 209.0, 12.35), "base"),
              ("L5", (250.0, 209.0, 6.0), "base"), ("L6", (248.5, 182.5, 45.0), "BasePostCD2"),
              ("L7", (248.13, 188.26, 142.0), "TubeC")],
     BeamCD=[("D1", (251.25, 150.0, 341.0), "IdlerHeadCD"), ("D2", (248.13, 188.26, 320.0), "TubeC"),
             ("D3", (248.13, 188.26, 230.0), "TubeC")],
 )
-TieBaseOnPlate = {"L1": 6.35}           # bases on the library base plate (z0); every other base stands on the table
+TieBaseOnPlate = {"L1": 6.35, "L2": 6.35, "L4": 6.35}   # CHANGED (#442): bases on a sole plate (z0), screwed into it
+                                        # (M3 tapped in the sole); every other base stands on the bench on its adhesive
+                                        # pad (owner 2026-12-07: no screws into the bench)
 TieSupportReach = 10.0                  # a tie on C's tube uses a clip with a standoff up to this (ASSUMED): C's riser
                                         # runs 5.1 to 8.9 mm off the tube's surface at y 177..188 (the cables at x 251).
 # Clips on C's tube stand on its wall at -26 deg from C's axis (x 248.13, y 188.26), above the edge of the slot for C's
@@ -1134,10 +1308,15 @@ TieSupportReach = 10.0                  # a tie on C's tube uses a clip with a s
 # that no tie point on a tube lies in its slot
 TieTubeSlotMargin = 1.0                 # a tube tie point at least this outside the slot's edge
 CablePaths = dict(
+    # CHANGED (#442): onto bar M's top (z 23: the bar's top 20 + the cable's r 3), down to the bench, west to bar L's +x
+    # face, north beside it (x 25.5, z 9.5: on the library sole's top 6.35 + r 3 where it lies on the sole), east along
+    # the back channel and over bar M again at y 432
     U=dict(Entry="ULM", Anchor="the library worm motor's cable exit, south face",
-           Points=[(182.0, 114.85, 73.0), (182.0, 106.0, 73.0), (182.0, 106.0, 9.0), (17.0, 106.0, 9.0),
-                   (17.0, 438.0, 9.0), (253.75, 438.0, 9.0), (253.75, 393.2, 9.0), (253.75, 393.2, 184.3),
-                   (_WallX, 393.2, 184.3)], Conduit=[]),
+           Points=[(182.0, 114.85, 73.0), (182.0, 106.0, 73.0), (182.0, 106.0, 23.0), (172.0, 106.0, 23.0),
+                   (166.0, 106.0, 9.0), (UBarLX, 106.0, 9.0), (UBarLX, 106.0, 9.5),
+                   (UBarLX, UBackY, 9.5), (30.0, UBackY, 9.0), (170.0, UBackY, 9.0),
+                   (174.0, UBackY, 23.0), (194.0, UBackY, 23.0), (198.0, UBackY, 9.0), (253.75, UBackY, 9.0),
+                   (253.75, 393.2, 9.0), (253.75, 393.2, 184.3), (_WallX, 393.2, 184.3)], Conduit=[]),
     I=dict(Entry="ULM", Anchor="the cartridge worm motor's cable exit, +y face",
            Points=[(218.0, 225.2, 73.0), (242.0, 225.2, 73.0), (242.0, 225.2, 9.0), (242.0, 234.0, 9.0),
                    (254.0, 234.0, 9.0), (254.0, 391.0, 9.0), (254.0, 391.0, 184.3), (_WallX, 391.0, 184.3)],
@@ -1145,9 +1324,13 @@ CablePaths = dict(
     BeamLib=dict(Entry="UL",
                  Anchor="the splice at the library head plate's hole, where the library beams' leads join their "
                         "cables (BeamLeads, #387)",
+                 # CHANGED (#442): on the library sole to bar M (z 15, over the sole's tie bases), along bar M's top
+                 # (z 23), onto the cartridge sole's back wing (z 15), then z 10.5 over the cartridge sole at x 251
+                 # (its top 6.35 + the cable's r 3.0, OD ASSUMED 6.0, + 1.15; control box lead 2026-12-07)
                  Points=[(72.0, 191.0, 336.85), (72.0, 191.0, 18.0), (91.0, 189.0, 15.0), (130.0, 189.0, 15.0),
-                         (135.0, 189.0, 9.0), (187.0, 189.0, 9.0), (187.0, 209.0, 9.0), (251.0, 209.0, 9.0),
-                         (251.0, 182.5, 9.0), (251.0, 182.5, 184.3), (_WallX, 185.2, 184.3)],
+                         (168.0, 189.0, 15.0), (174.0, 189.0, 23.0), (187.0, 189.0, 23.0), (187.0, 209.0, 23.0),
+                         (194.0, 209.0, 23.0), (200.0, 209.0, 15.0), (236.0, 209.0, 15.0), (244.0, 209.0, 10.5),
+                         (251.0, 209.0, 10.5), (251.0, 182.5, 10.5), (251.0, 182.5, 184.3), (_WallX, 185.2, 184.3)],
                  Conduit=[(0, 2)]),      # points 0..2: inside the spine and its foot; C's riser cable at x 251
     BeamCD=dict(Entry="UL",
                 Anchor="D's optional beam (not placed) beside D's rim; C's beam cables start at the riser top, where "
@@ -1160,6 +1343,18 @@ ShieldRule = ("motor and beam cables shielded; each shield drained at the box en
 CrossingRule = ("where a motor cable crosses a sensor route it crosses at about 90 deg (the two run along different "
                 "axes) and never runs along it (control box lead, #277)")
 KeepIns = [
+    # ADDED (#442): the bars, end angles, straps and spacers, and the two soles, listed first: the cable routes cut them
+    # (a cable lies on a sole's or a bar's top), and so do the cartridge column keep-ins, which reach the floor
+    dict(Name="StorageMounts", Group="StorageMounts", Owner="storage lead; builder #442",
+         Status="#442: two 2020 bars between the lower members (MemberGap %.2f, M2 owed), end angles, straps and "
+                "spacers. Rule, PROVISIONAL: this keep-in runs in y from member face to member face (0..MemberGap), "
+                "past StripD, the one strip keep-in not clipped to StripUseY; the bars' length comes from the "
+                "strip-centre reading until M2 is read at the bars" % MemberGap,
+         Adds=MountBoxes(), Cuts=[]),
+    dict(Name="LibrarySole", Group="LibraryTower", Owner="storage lead; builder #442",
+         Status="#442: the library sole plate (15-13 grown), 6.35 6061", Adds=SoleBoxes("Library"), Cuts=[]),
+    dict(Name="CartridgeSole", Group="CartridgeTower", Owner="storage lead; builder #442",
+         Status="#442: the cartridge sole plate (15-63), 6.35 6061", Adds=SoleBoxes("Cartridge"), Cuts=[]),
     # Cable routes (#276): motor and sensor routes apart. Each storage cable stays inside its tower's keep-in until
     # it reaches its route. The motor connector park (P-ULM) sits on top of the ULM riser.
     dict(Name="MotorCableRoute", Group="CableRoutes",
@@ -1183,7 +1378,7 @@ KeepIns = [
              ("box", 238.0, 257.525, 365.9, 457.7875, 0.0, 32.954),
              ("box", 238.0, 256.5, 365.9, 457.7875, 32.954, 215.0),
          ],
-         Cuts=[]),
+         Cuts=["StorageMounts", "LibrarySole", "CartridgeSole"]),
     dict(Name="StowPoint", Group="CableRoutes",
          Owner="storage lead (the post and hook: part builder of #282); control box lead for the connectors",
          Status="revision B (#282): stow point for the strip-side connector halves at a lift-out; the post (12 mm square on a bolted foot "
@@ -1228,7 +1423,7 @@ KeepIns = [
              # The beam's place on D is not designed
              ("box", 249.0, 254.5, 121.0, 177.0, 341.5, 346.0),
          ],
-         Cuts=[]),
+         Cuts=["StorageMounts", "LibrarySole", "CartridgeSole"]),
     dict(Name="LibraryTower", Owner="storage lead; part builder of the belt model migration",
          Status="revision C: from build_belt_elevator.py v20261128-E (#300; revision B: v20261128-D, #282)",
          Adds=[
@@ -1250,7 +1445,8 @@ KeepIns = [
              ("box", LibSpineX[0], 137.0, 180.0, LibSpineY[1], 0.0, 30.0),
              # worm stage: housing, then motor (17HS08, x 153..194.5, z 51.85..94.15); revision B: the motor box ends at
              # x 194.75, where CartridgeDrive starts
-             ("box", 75.0, 175.0, 113.0, 162.0, 0.0, LowFloorTop),
+             # CHANGED (#442): to x 173.5 (175 before), 0.5 off the housing (173.0) and bar M (174.0)
+             ("box", 75.0, 173.5, 113.0, 162.0, 0.0, LowFloorTop),
              ("box", 151.0, CartDrive["X"][0], 113.0, 159.0, 50.0, LowFloorTop),
              # Revision B: StorageTie (owned here; its +x end meets CartridgeSpine at x 234.45): the head plate's arm
              # (outside A's column keep-in), the bar, and its PE screw near the arm
@@ -1298,7 +1494,7 @@ KeepIns = [
               CartSpine["BaseZ1"]),
              ("box", CartDrive["X"][0], CartDrive["X"][1], CartDrive["Y"][0], CartDrive["Y"][1], 0.0, CartDrive["Z1"]),
          ],
-         Cuts=["MotorCableRoute", "SensorCableRoute", "LibraryTower"]),
+         Cuts=["MotorCableRoute", "SensorCableRoute", "LibraryTower", "StorageMounts", "LibrarySole"]),
     # #387: the beams' holders, mounts and leads (BeamPlaces, BeamMounts, BeamLeads), owned with their tower
     dict(Name="LibraryBeams", Group="LibraryTower", Owner="storage lead; #387 builder",
          Status="#387: the beam ends on the library tower: both ends of LibraryA and LibraryB (arms on the library head "

@@ -1,4 +1,4 @@
-Storage towers interface v20261207-F: checks (tools/build_stowage_interface.py from tools/stowage_interface.py)
+Storage towers interface v20261208-G: checks (tools/build_stowage_interface.py from tools/stowage_interface.py)
 ====================================================================================================
 
 1. Mask and cartridge numbers against tools/build_filter_cartridge.py (lobe hold variant, rebuilt)
@@ -20,27 +20,32 @@ Storage towers interface v20261207-F: checks (tools/build_stowage_interface.py f
   pitches PROVISIONAL until #247 reports: bare mask 5.1336, cartridge 4.7620, combo 5.4620, WARNING
 
 2. Keep-ins and payload zones of different owners against each other (shared volume > 1e-03 mm^3)
-  ok, no overlaps among 17 solids
-  LibraryTower: its cuts (MotorCableRoute, SensorCableRoute) remove 16399 of 11681137 mm^3, so it touches what cut it (gap 0.00 below)
-  CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, LibraryTower) remove 212203 of 7733736 mm^3, so it touches what cut it (gap 0.00 below)
+  ok, no overlaps among 20 solids
+  MotorCableRoute: its cuts (StorageMounts, LibrarySole, CartridgeSole) remove 183547 of 1096841 mm^3, so it touches what cut it (gap 0.00 below)
+  SensorCableRoute: its cuts (StorageMounts, LibrarySole, CartridgeSole) remove 19317 of 99632 mm^3, so it touches what cut it (gap 0.00 below)
+  LibraryTower: its cuts (MotorCableRoute, SensorCableRoute) remove 15710 of 11677251 mm^3, so it touches what cut it (gap 0.00 below)
+  CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, LibraryTower, StorageMounts, LibrarySole) remove 304064 of 7733736 mm^3, so it touches what cut it (gap 0.00 below)
   CartridgeBeams: its cuts (MotorCableRoute, SensorCableRoute) remove 0 of 3816 mm^3, so it touches what cut it (gap 0.00 below)
   closest pairs (gap, mm):
+    CartridgeSole    SensorCableRoute   0.00
+    LibrarySole      CartridgeTower     0.00
+    LibrarySole      MotorCableRoute    0.00
+    LibrarySole      SensorCableRoute   0.00
     LibraryTower     CartridgeBeams     0.00
     LibraryTower     CartridgeTower     0.00
     MotorCableRoute  CartridgeTower     0.00
     MotorCableRoute  LibraryTower       0.00
     SensorCableRoute CartridgeTower     0.00
     SensorCableRoute LibraryTower       0.00
-    LibraryPadRise   CartridgeTower     1.00
-    SensorCableRoute CartridgeBeams     1.00
-    CartridgeTower   LibraryBeams       3.06
-    CartridgeTower   Payload_A          3.89
-    LibraryTower     Payload_C          4.14
-    LibraryTower     Payload_D          4.50
+    StorageMounts    CartridgeTower     0.00
+    StorageMounts    MotorCableRoute    0.00
 
 3. Every keep-in and payload zone inside the strip (x 1.0..257.525, y 1.0..457.787, z >= 0) or on the box lid (x 266.7..609.6, y 3.175..460.175, z >= 295.529)
+  StorageMounts    x 2.00..216.00 y 0.00..461.80 z 0.00..23.18  in the strip between the members (y 0..MemberGap 461.80)
+  LibrarySole      x 23.00..173.00 y 113.00..236.00 z 0.00..6.35  in the strip
+  CartridgeSole    x 195.00..253.50 y 80.00..236.00 z 0.00..6.35  in the strip
   MotorCableRoute  x 1.00..257.52 y 100.00..457.79 z 0.00..215.00  in the strip
-  StowPoint        x 156.00..190.00 y 395.00..415.00 z 0.00..214.00  in the strip
+  StowPoint        x 139.00..173.00 y 395.00..415.00 z 0.00..214.00  in the strip
   MotorConnectorPark x 160.00..257.52 y 380.00..440.00 z 215.00..245.00  in the strip
   SensorCableRoute x 91.00..257.52 y 121.00..215.00 z 0.00..346.00  in the strip
   LibraryTower     x 1.00..234.45 y 23.69..363.69 z 0.00..337.00  in the strip
@@ -205,11 +210,11 @@ Storage towers interface v20261207-F: checks (tools/build_stowage_interface.py f
   the U motor route's boxes (drop, band, duct, back channel, ULM riser), worst position in each: within 42 mm of the sensor route for 0 mm (limit 150); nearest 59.0 mm (duct at y 181); nowhere closer than 6 mm  ok
   the I motor route's boxes (motor face run, drop, floor run), worst position in each: within 42 mm of the sensor route for 108 mm (motor face run 26, drop 52, floor run 30; limit 150); nearest 7.9 mm (drop at z 0); nowhere closer than 6 mm  ok
   the I motor floor run: top z 30.0 (FloorZ1 32.954), x to 257.525 (slide line 257.525)  ok
-  ties along the U cable (the library worm motor's cable exit, south face to ULM, 1036 mm): 13 ties, largest free length 90.0 mm (U3 to U4), limit 100  ok
+  ties along the U cable (the library worm motor's cable exit, south face to ULM, 1022 mm): 15 ties, largest free length 90.0 mm (U6 to U7), limit 100  ok
   ties along the I cable (the cartridge worm motor's cable exit, +y face to ULM, 451 mm): 7 ties, largest free length 96.8 mm (anchor to I1), limit 100  ok
-  ties along the BeamLib cable (the splice at the library head plate's hole, where the library beams' leads join their cables (BeamLeads, #387) to UL, 736 mm; 338 mm in a conduit): 7 ties, largest free length 97.0 mm (L6 to L7), limit 100  ok
+  ties along the BeamLib cable (the splice at the library head plate's hole, where the library beams' leads join their cables (BeamLeads, #387) to UL, 740 mm; 338 mm in a conduit): 7 ties, largest free length 97.0 mm (L6 to L7), limit 100  ok
   ties along the BeamCD cable (D's optional beam (not placed) beside D's rim; C's beam cables start at the riser top, where C's receivers' leads splice to them (BeamLeads, #387) to UL, 234 mm): 3 ties, largest free length 90.0 mm (D2 to D3), limit 100  ok
-  tie hardware: 19 screw-down tie bases (12 x 12 x 6, M3, ASSUMED) and the riser tie post (x 239..251, y 387..399, to z 200), in the storage BoM; the I motor floor run, 138 mm long, is 21.5 wide (revision B: 7.5)
+  tie hardware (#442: nothing screws into the bench): 13 tie bases (12 x 12 x 6, ASSUMED), 3 screwed into a sole (L1, L2, L4, M3 tapped in it) and 10 on their adhesive pads on the bench; 8 T-slot tie mounts in the bars' top slots; the riser tie post (x 239..251, y 387..399, to z 200, not to be built: #390 removes it); in the storage BoM; the I motor floor run, 138 mm long, is 21.5 wide (revision B: 7.5)
   motor routes crossing sensor routes: none (the pieces' nearest approach 7.9 mm); where a motor cable crosses a sensor route it crosses at about 90 deg (the two run along different axes) and never runs along it (control box lead, #277)  ok
   motor and sensor routes overlapping in plan (one passing over the other), with the angle between their runs: none: no motor route piece passes over or under a sensor route piece, the library beam band's jog (x 180..194.5) and its run under the cartridge worm motor included (the motor is a tower part, z >= 51.85, not a route)  ok
   tie bases (12 x 12 x 6, ASSUMED) with a 5 mm cable on top, to the other kind's route: nearest 7.9 mm (BeamLib L5), rule at least 6  ok
@@ -230,6 +235,7 @@ Storage towers interface v20261207-F: checks (tools/build_stowage_interface.py f
   box lift-out (ADR-0015, #276): nothing on the lid above z 310.00; an armed tower reaches 320.991 and the camera keep-in 450.0, so both come off by hand (thumb screws), WARNING
   pins CONFIRMED (#276): U STEP 37, DIR 41, ENABLE 49, U_MAX 57 (beam A), U_MIN 58 (beam B); I STEP 2, DIR 9, ENABLE 12; C beams B1 15, B2 47; D beam 59 (optional)
   operating rules:
+    - Mounts (#442): nothing screws into the bench. The bars hold both towers to the gantry's lower members by clamping (their place in y set with a gauge, RegisterY); a sole is never moved with its straps loose and the tower on it; after any move or a crash, check the towers plumb with the square and re-teach the picks (XY and Z) on the machine.
     - After any crash or any unplanned contact with T1 or T2, re-register both towers before the next run (#276: a tower slides along the lid member's slot above about 100 N per thumb screw, UNMEASURED).
     - Every pick and place (bare masks, armed masks and cartridges) in the seated ring state only, until the pad conflicts are settled (storage lead, 2026-11-28; head lead and the Gripper-B designer). Seated means the head stops at ring contact: P = W - 3.8. Raised, the pad presses a mask's stencil 0.94 mm, and even with the bore fix (#281) it presses the filter 1.52 mm.
     - Until #281: cartridge and armed-mask picks with Gripper-B are not allowed; the pad would land 3.04 mm on the body rim even seated (storage lead, 2026-11-28).
@@ -267,8 +273,8 @@ Storage towers interface v20261207-F: checks (tools/build_stowage_interface.py f
   the box's front-to-back place (box x = strip y - 3.175, the frame PanelT behind the front lower member, #276) is ASSUMED; open owner measurement: between the lower members the box needs 463.35 against the strip's 458.79, which may shift every strip y, WARNING
   beams (#387): Adafruit 2167 placed (BeamPlaces); the elements' size out of their housings and the range behind the 0.5 mm slits are bench steps (wiring rule: NPN open collector only), WARNING
 
-8. Today's tools/build_belt_elevator.py (v20261128-E) against the keep-ins and the head (13 states per tower)
-  551 part states checked (13 per tower and the two at the library state rule's limit); 72 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
+8. Today's tools/build_belt_elevator.py (v20261208-F) against the keep-ins and the head (13 states per tower)
+  563 part states checked (13 per tower and the two at the library state rule's limit); 72 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   box slide path: the belt model's parts end by x 257.00 (TieBase_I4), against 257.525  ok
   hand paths against every belt-model part at every state  ok, none
   every part inside its owner's keep-in at every state

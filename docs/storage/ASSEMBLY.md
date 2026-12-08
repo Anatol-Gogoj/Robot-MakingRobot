@@ -40,20 +40,25 @@ The joint is made from the top, before the tube goes on. Nothing can be reached 
 
 ## Order of assembly
 
-From the tower audit (#435), with the spine base joints above. #441 and #442 change the first steps (the hold-downs and the mounts).
+From the tower audit (#435), with the spine base joints above. #442 puts every tower on a sole plate held to two 2020
+bars (Mounts, below); #441 adds the worm housings' hold-down.
 
-Library:
-1. The bearing carriers, then the shaft block 15-16 (with its 608) and the base plate.
+Library (on its sole, 15-13, upside down on a clean bench first: every screw from below goes in before the sole goes
+down; the spine foot's angles and the shaft block 15-16 screw in from above, tapped in the sole, as on the old base
+plate):
+1. The bearing carriers (2 x M4 flat head each, through the sole into its foot), then the shaft block 15-16 (with its 608).
 2. The lower housing half over the carriers, then the wheel into the cavity.
 3. The shaft from +y through the shaft block's 608, the pulley and its flanges, carrier 2, the wheel and carrier 1. Then the collar and the wheel's roll pin.
 4. The worm, its 626 bearings, the coupler and the motor, then the upper housing half. The library motor goes on before the cartridge housing: it needs about 12 mm of +x travel to leave its coupler, and the cartridge housing sits 0.5 from it.
-5. The spine: foot, tube and fin as above. Then the rails with their blocks, the rail stops, the carriage plates (all 8 M3 block screws first), the bias bar and tabs. Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 18 flat head, from the block's -x face), then the disc and ring. The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
+5. The spine: foot, tube and fin as above. Then the rails with their blocks (screw the rails to the tube on the bench
+   first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451), the rail stops, the carriage plates (all 8 M3 block screws first), the bias bar and tabs. Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 18 flat head, from the block's -x face), then the disc and ring. The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
 6. The head plate with its cheeks, the 625 bearings, the pulley and its shaft; the angles; then the belt.
 7. The StorageTie, then the cages and the stacks.
 
-Cartridge (the control box out: the cartridge shaft goes in or out only with the box lifted out):
-1. The bearing carriers, the lower housing half and the wheel.
-2. The posts, the bottom idler block and its angle, and the base bar.
+Cartridge (the control box out: the cartridge shaft goes in or out only with the box lifted out; on its sole, 15-63):
+1. The bearing carriers (2 x M4 flat head each, from below into its foot), the lower housing half and the wheel.
+2. The posts (1 x M5 flat head each, from below), the bottom idler block and its angle (2 x M3 flat head from above,
+   tapped into the sole), and the base bar.
 3. The shaft from +x, then the pulley under the base bar, the roll pin, the worm, the motor and the upper half.
 4. The saddle, the spigot and the axial M5, then the tube and its 2 x M4 (above). Then the rails and blocks, and carriages C and D.
 5. The idler head, the belt, the StorageTie.
@@ -63,6 +68,33 @@ Other limits found by the audit:
 - The library shaft needs about 92 mm of room at +y to go in, and spider leg B1 is 87.5 away: fit the shaft before cage B.
 - A carriage leaves its rail only with the head plate (library) or the idler head (cartridge) off.
 - To change a wheel after a stall, the shaft comes out through its bearings.
+
+## Mounts (#442)
+
+On receipt of the soles (storage lead): a straightedge and feelers on each, along its drive shaft (the library sole
+along y over its 123, the cartridge sole along x over its 58.5). The limits are the bows that tilt the 608s to
+10 arcmin, printed in the 15-10 checks (Mounts, "receipt"). A sole over its limit is re-cut in MIC-6, and its S1
+ligament check is rerun with a yield read from the supplier.
+
+Nothing screws into the bench. In this order:
+1. Read the owed measurements first: the lower members' section and inner slot height (M1), the gap at each bar
+   (M2: cut each bar to that gap less 2), the bench under the footprints (M3) and what is already in the strip (M4).
+2. The end angles (15-67) on the front and back members' inner-face slots, an M5 and a T-nut each, loose. Bar L's on
+   its +x side, bar M's on its -x side.
+3. The bars into the angles (an M5 and a T-nut in each angle's slotted leg), 1.0 off each member, then tighten.
+4. Each sole with its tower's lower parts on it (above) goes onto the bench beside its bars.
+5. The straps (15-65, 15-66) onto the bars' tops: an M5 and a T-nut in each bar's top slot (the strap's slot takes
+   +-1.5 in x), and at each sole screw an M5 x 25 socket head with two washers through the strap and a 13.65 spacer,
+   into the sole's tapped hole. Snug only.
+6. Register the towers in y with a gauge from the front member's inner face: at their drawn place to 0.5 behind it,
+   never in front (column D's axis is at the head's front reach). Shim under the soles' corners (at most 1.6) until
+   each spine stands plumb to the square in x and y, and both soles' tops are within 0.05 of each other across bar M
+   (a straightedge across it). Put shim washers equal to each sole's shim under the strap's bar end, so the strap
+   stays level, then tighten the straps. Record the soles' rise: the pick program adds it to every storage Z.
+7. The rest of each tower, then the T-slot tie mounts, the adhesive tie bases (bench cleaned with alcohol) and the
+   cables (`CableTies`). The U cable runs on the sole beside bar L's +x face, under the straps J1 and J2, tied to bar
+   L's side slot; it never goes over a strap's screw.
+8. Teach every pick (XY and Z) on the machine: the shims move the faces up by as much.
 
 ## After a stall
 
