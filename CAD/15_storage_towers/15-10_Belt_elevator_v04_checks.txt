@@ -6,8 +6,8 @@ Geometry
   belt loops in the model: 2 (AB, CD), one per tower: ok
   library (one shared loop AB): plane y 191.0, 30T drive on a shaft along y at x 114.0, z 40.0; 20T idler axle z 320.0;
     loop about 610.0 mm on the pitch lines (both ends in carriage A's and B's clamp tabs); idler flanges z 312.0..328.0 (r 8.0,
-    ASSUMED), idler cheeks z 310.0..332.1; spine x 52.9..91.0, y 181.47..200.53; head plate z 332.09..336.85
-  library runs tilt 0.65 deg between the pulleys; clamp faces on the mean line, 7.704 from the loop axis; a run bends at most 6.3 deg at its clamp (B at pad 344.0), a side load on the tab of 3.3 N at the 30 N preload and 15.3 N under S2: the clamp's entry edges are rounded (r 2, ASSUMED, not drawn)
+    ASSUMED), idler cheeks z 310.0..329.6; spine x 52.9..91.0, y 181.47..200.53; head plate z 332.09..336.85
+  library runs tilt 0.65 deg between the pulleys; clamp faces on the mean line, 7.704 from the loop axis; a run bends at most 6.3 deg at its clamp (B at pad 344.0), a side load on the tab of 3.6 N at the 33 N preload and 15.6 N under S2: the clamp's entry edges are rounded (r 2, ASSUMED, not drawn)
   cartridge (one shared loop): plane x 243.0, 30T drive on D's run at y 144.15 and a 20T idler on C's run at y 166.42, both on axles along x at z 40.0; two 20T top idlers
     at z 336.5 (y 140.97 and 166.42), runs at y 133.47..134.85 (D) and 172.53..173.91 (C); loop length about 686 mm
     spine x 234.45..253.50, y 144.16..163.21, z 59.85..326.50; web planes at -39.29 deg (C) and +39.29 deg (D)
@@ -57,6 +57,7 @@ Travel sweep: moving parts against everything else, 13 states per tower, other t
   tightest gaps (moving part / other, smallest over the travel, t = position of the first column):
     CarriagePlateA         LibBasePlate                     1.00 mm at t 0.00
     BiasBarA               LibBasePlate                     1.00 mm at t 0.00
+    BlockA1                IdlerCheek_hub                   1.36 mm at t 0.92
     CarriagePlateA         SpiderA                          1.47 mm at t 0.17
     CarriagePlateA         LibCommonShaft                   1.50 mm at t 0.00
     BiasBarA               LibCommonShaft                   1.50 mm at t 0.00
@@ -68,7 +69,6 @@ Travel sweep: moving parts against everything else, 13 states per tower, other t
     PadDiscA               SpineFin                         1.63 mm at t 0.00
     PadRingA               SpineFin                         1.63 mm at t 0.00
     PadDiscB               CageRodB_120m                    1.98 mm at t 0.08
-    PadRingB               CageRodB_120m                    1.98 mm at t 0.58
   tightest gaps of the cartridge tower's moving parts (C and D):
     CarriageC              CartHousingUpper                 1.50 mm at t 0.00
     BeltC                  BaseBarCD                        1.50 mm at t 0.00
@@ -94,8 +94,8 @@ Library stack zones inside the strip, x 1.0..257.5, y 0..458.8 (ADDED: build_mas
   StackZoneB x 1.09..134.00, y 211.19..343.53  ok
 
 Storage interface (#279, tools/stowage_interface.py v20261208-G): keep-ins and the head's swept volume
-  571 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
-  72 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
+  657 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
+  88 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   every part inside its owner's keep-in at every state: ok
   no part enters a cable route, a connector park, the prep towers or the camera keep-in: ok
   no part meets the head's swept volume (the inner work volume at its own stack's column excepted): ok
@@ -115,15 +115,15 @@ Worm stage
   motor-limited stall at the pad 94 N (mu 0.2), under S2's 110 N that every member is checked for ok; the hand limit is 140 N (ISO/TS 15066 Table A.2, belt study)
     for information: the common TB6600 table lists 0.5 A with a 0.7 A peak (ASSUMED until the installed units' label is read); if the 16 N.cm rating follows the peak, a stall pushes the pad with 131 N, under the 140 N hand limit, and the wheel sees 1.48 N.m with the heavier side, 1.33x under its rating (the members are checked at S2's 110 N); the bench step reads the label
     for information: at the table's next step up, 1.0 A, a stall would push the pad with 188 N, over S2's 110 N and the 140 N hand limit, so the drivers stay at 0.5 A
-  S2: 110 N at a pad plus the heavier side's hanging weight (library 23.3 N, cartridge 16.0 N) = 133.3 N at the pulley, 1.27 N.m on the wheel, against KHK's 1.96: margin 1.54 ok (v3's 60T: 2.48 N.m, over the rating)
+  S2: 110 N at a pad plus the heavier side's hanging weight (library 23.4 N, cartridge 16.0 N) = 133.4 N at the pulley, 1.27 N.m on the wheel, against KHK's 1.96: margin 1.54 ok (v3's 60T: 2.48 N.m, over the rating)
     library alone: 1.27 N.m, 1.54x under the rating
     cartridge alone: 1.20 N.m, 1.63x under the rating
   Worm stage pin, hold-down and location (ADDED, #441)
   crash case: the Z float over the towers is bounded at 110 N at trip + 1.0 mm overtravel (#446 float spec, head lead 2026-12-08 (coordinator decision: no tower part changes for the crash case)); every S2 row is checked at 110 N (library) and 110 N (cartridge), at or above it  ok
   wheel pin (McMaster 91611A114, 2669 N double shear): holds 10.7 N.m through the 8 mm shaft against S2's 1.27 N.m, 8.4x (>= 1.5)  ok
       for information: the nylon hub bears on the pin at 3.0 MPa mean under S2 (T / (d (R^2 - r^2)), the hub faced to 8.0 long); an unbounded Z stall (1530 N at a pad, SI.TowerLoads FaultDownN) puts 14.6 N.m on the wheel, past the pin's 10.7: inspect after any crash (OperatingRules)
-  hold-down: the worm's S2 separating force 18.6 N (Ft 50.9 N at r 25.0), 213 N at an unbounded Z stall. Lower half to sole, 4 x M3 low head from above into M3 tapped in the 6061 sole (5.5 engaged after its fly-cut): strip 4149 N / 1.3 = 3192 N per screw against 53 N at the stall. Upper half: the left 626 takes 41 % of the uplift (by lever) into 2 M3 studs through both halves, tapped 5.5 into the sole (tip 0.5 over its bottom at 6.0 thick, 11 threads, 5.0 engaged): strip 3772 N / 1.3 = 2901 N against 3.8 N each at S2 and 43 N at the stall; the washer bears 1.48 MPa on the step at the stall (PETG 30). The studs carry the uplift in tension through the nut on the step, so the joint holds without preload (creep relaxes it); fit the nuts snug, about 0.2 N.m. The rib 626's 59 % goes through the upper half to the split motor wall, whose halves the motor's 4 M3 screws join  ok
-  worm thrust: S2 50.9 N (the wheel's Ft) on the 626's outer ring, into the printed lip or shoulder (ring 69.7 mm^2): 0.73 MPa against PETG 30; the motor's bearings take no thrust (before #441 the worm's 50.9 N went through the coupler into them)  ok
+  hold-down: the worm's S2 separating force 18.6 N (Ft 51.0 N at r 25.0), 213 N at an unbounded Z stall. Lower half to sole, 4 x M3 low head from above into M3 tapped in the 6061 sole (5.5 engaged after its fly-cut): strip 4149 N / 1.3 = 3192 N per screw against 53 N at the stall. Upper half: the left 626 takes 41 % of the uplift (by lever) into 2 M3 studs through both halves, tapped 5.5 into the sole (tip 0.5 over its bottom at 6.0 thick, 11 threads, 5.0 engaged): strip 3772 N / 1.3 = 2901 N against 3.8 N each at S2 and 43 N at the stall; the washer bears 1.48 MPa on the step at the stall (PETG 30). The studs carry the uplift in tension through the nut on the step, so the joint holds without preload (creep relaxes it); fit the nuts snug, about 0.2 N.m. The rib 626's 59 % goes through the upper half to the split motor wall, whose halves the motor's 4 M3 screws join  ok
+  worm thrust: S2 51.0 N (the wheel's Ft) on the 626's outer ring, into the printed lip or shoulder (ring 69.7 mm^2): 0.73 MPa against PETG 30; the motor's bearings take no thrust (before #441 the worm's 51.0 N went through the coupler into them)  ok
       for information: an unbounded Z stall pushes 584 N, 8.4 MPa on the ring
   library drive shaft: cross-located at its two 608s (blind seats, lips outboard); spacers on the wheel's face and hub end touch them, and leave 0.10 and 0.10 to the inner rings: end play 0.20 (0.1 to 0.3, checked with feelers at assembly)  ok
   library worm shaft: cross-located at its two 626s (left lip, rib shoulder); spacers 12.9 and 2.9 long, 0.10 and 0.10 to the inner rings: end play 0.20 (0.1 to 0.3)  ok
@@ -147,92 +147,92 @@ Worm stage
   library pin access: the 2 x 30 pin and a 2 mm punch, 52 out from the left wall's hole on the pin's axis, meet nothing (cage A off)  ok
   cartridge pin access: the 2 x 30 pin and a 2 mm punch, 52 out from the left wall's hole on the pin's axis, meet nothing  ok
   v3's owner decision (2026-11-28, Accept, inspect after stall) is retired: the S2 stall is 0.65x the life rating and the motor-limited stall 0.46x; the rule to inspect the worm wheel's teeth after any elevator stall or crash stays (operating rule)
-  running, library: the larger one-way load 18.8 N needs 2.88 N.cm at the motor (mu 0.4), against 6.5 N.cm holding torque: margin 2.3 ok
+  running, library: the larger one-way load 18.8 N needs 2.89 N.cm at the motor (mu 0.4), against 6.5 N.cm holding torque: margin 2.3 ok
   running, cartridge: the larger one-way load 13.3 N needs 2.04 N.cm at the motor (mu 0.4), against 6.5 N.cm holding torque: margin 3.2 ok
     the running margins use holding torque; the 17HS08's pull-out torque at the move speed (U at 10 mm/s is 8.3 motor rev/s) was not read (no torque curve): UNVERIFIED, bench step 2 runs it at the capped feed with A full
-  library belt preload 30 N per run against 1.25 x its heavier side 23.3 N = 29.1 N ok
-  cartridge belt preload 25 N per run against 1.25 x its heavier side 16.0 N = 20.0 N ok
+  library belt preload 33 +- 3 N per run: at its least 30 against 1.25 x its heavier side 23.4 N = 29.2 N (least whole preload that passes: 33 N) ok
+  cartridge belt preload 25 +- 3 N per run: at its least 22 against 1.25 x its heavier side 16.0 N = 20.0 N (least whole preload that passes: 23 N) ok
   sliding speed at 20 mm/s (16.67 motor rev/s): 0.84 m/s, KHK's limit for PG dry 1.0 m/s ok; the feed that reaches it is 23.8 mm/s, so U and I must be capped under it in the firmware (Configuration.h gives the A (I) axis 33 mm/s and homes it at 25 mm/s today)
   running: worst cartridge load 18.5 N at r 9.55 = 0.18 N.m on the wheel shaft, margin 11.1
   centre distance 33.0 modelled (KHK mounting distance); print the housing at 33.1 for backlash
-  library bias: 1584 g of steel in carriage A (CarriagePlateA, BiasBarA, CarriageTabA, PadArmA, PadDiscA, PadRingA), study 612 g (6 N) ok; lowest point z 2.12
-  library one-way load: A's moving parts 17.10 N less B's 4.47 N less a full stack 6.16 N = 6.47 N at its least, against 6.0 N ok
+  library bias: 1597 g of steel in carriage A (CarriagePlateA, BiasBarA, CarriageTabA, CarriageTabClampA, PadArmA, PadDiscA, PadRingA), study 612 g (6 N) ok; lowest point z 2.12
+  library one-way load: A's moving parts 17.23 N less B's 4.55 N less a full stack 6.16 N = 6.52 N at its least, against 6.0 N ok
 
 Structure of the shared library tower (ADDED, lane lib-alt; v2 brief S1/S2/S3 and rules)
   spine: 6061 tube 38.1 x 19.05 x 3.175 plus a 4.76 x 59.5 fin: A 606 mm^2, Iw 41917 mm^4 (y deflection;
     tube alone 16530), Is 54285 (tube alone 53926), J 39863 (tube, Bredt, 38425), centroid x 61.93 y 191.12;
     non-composite (fin screwed, not shear-connected; fin at its narrowest 40.0), computed from the section. MGN12H C0 5.88 kN, MR 38.2 N.m and radial stiffness 105 N/um
-    per block (HIWIN G99TE24-2410 pp. 81, 88); roll about the rail stiffness 2 x k x (rail width / 2)^2 (ASSUMED model); belt preload 30 N per run; allowables 6061 138 MPa, steel 125 MPa
+    per block (HIWIN G99TE24-2410 pp. 81, 88); roll about the rail stiffness 2 x k x (rail width / 2)^2 (ASSUMED model); belt preload 33 + 3 N per run (#439); allowables 6061 138 MPa, steel 125 MPa
     (yield / 2), PETG 15 sustained / 30 short term
   member                             | case | load                   |  deflection |   stress  | verdict
-  carriage A: hanging 23.26 N (carriage 17.10 + stack 6.16), moment on the blocks 1425 N.mm, arm 58.4,
-    far rim 145.4 from the spine centroid; tab 17.0 long, plate steel 59 high, tab 14.0 from the blocks
-  carriage B: hanging 10.63 N (carriage 4.47 + stack 6.16), moment on the blocks 810 N.mm, arm 63.8,
-    far rim 150.6 from the spine centroid; tab 26.5 long, plate 6061 24 high, tab 23.0 from the blocks
+  carriage A: hanging 23.39 N (carriage 17.23 + stack 6.16), moment on the blocks 1424 N.mm, arm 58.4,
+    far rim 145.4 from the spine centroid; tab 23.5 long, plate steel 59 high, tab 14.0 from the blocks
+  carriage B: hanging 10.71 N (carriage 4.55 + stack 6.16), moment on the blocks 811 N.mm, arm 63.8,
+    far rim 150.6 from the spine centroid; tab 27.5 long, plate 6061 24 high, tab 23.0 from the blocks
   PadA disc (steel 9.53, tapered)    | S1   | 3.08 N at the rim      |   0.0002 mm |   0.22 MPa | ok (<= 125 MPa)
   PadArmA (steel 6.35 x 30)          | S1   | 12.80 N, L 58.4        |   0.0021 mm |   0.79 MPa | ok (<= 125 MPa)
-  CarriageTabA (steel)               | S1   | 23.26 N, L 17.0        |   0.0000 mm |   0.65 MPa | ok (<= 125 MPa)
-  BlocksA (2 x MGN12H)               | S1   | 1425 N.mm couple       |   0.0018 mm |         - | ok; 30.7 N per block
-  Spine (rotation at carriage A)     | S1   | 1425 N.mm              |   0.0216 mm |   0.68 MPa | ok (<= 138 MPa)
-  CarriagePlateA (twist + bend)      | S1   | 23.26 N, 598 N.mm      |   0.0005 mm |   0.75 MPa | ok (<= 125 MPa)
+  CarriageTabA (steel)               | S1   | 23.39 N, L 23.5        |   0.0001 mm |   1.18 MPa | ok (<= 125 MPa)
+  BlocksA (2 x MGN12H)               | S1   | 1424 N.mm couple       |   0.0018 mm |         - | ok; 30.7 N per block
+  Spine (rotation at carriage A)     | S1   | 1424 N.mm              |   0.0216 mm |   0.68 MPa | ok (<= 138 MPa)
+  CarriagePlateA (twist + bend)      | S1   | 23.39 N, 601 N.mm      |   0.0005 mm |   0.76 MPa | ok (<= 125 MPa)
   PadArmA twist (6061 6.35 x 30)     | S1   | 3.08 N at 1.5          |   0.0000 mm |         - | ok
   ArmRootA joint (closed)            | S1   | 748 N.mm               |   0.0000 mm |         - | ok; 41 N per ear screw of 2500 N preload; arm screws 17 N shear of 250 N friction
-  Drive and worm (creep)             | S1   | pad movement           |   0.0060 mm |         - | ok; drive supports (6061) lift 0.00517 under 60 N up (in PETG 0.3565); worm thrust 7.2 N into the printed end wall (plate k 3143 N/mm, ASSUMED) -> 0.0009 at the belt
-  PAD A TOP, S1 CHAIN TOTAL          | S1   | stack + carriage + creep |   0.0325 mm |         - | ok (<= 0.05 mm)
+  Drive and worm (creep)             | S1   | pad movement           |   0.0071 mm |         - | ok; drive supports (6061) lift 0.00620 under 72 N up (in PETG 0.4278); worm thrust 7.2 N into the printed end wall (plate k 3143 N/mm, ASSUMED) -> 0.0009 at the belt
+  PAD A TOP, S1 CHAIN TOTAL          | S1   | stack + carriage + creep |   0.0336 mm |         - | ok (<= 0.05 mm)
   PadA disc                          | S2   | 110 N at the rim       |           - |   7.72 MPa | ok (<= 125 MPa)
   PadArmA                            | S2   | 110 N, L 116.4         |           - |  13.45 MPa | ok (<= 125 MPa)
   ArmRootA joint                     | S2   | 12808 N.mm             |           - |         - | ok; 698 N per ear screw: under the 2500 N preload; the block bears 18.6 MPa on the ear (6061 block, <= 138); arm screws 267 N shear, SLIP PAST (reported: they bear; re-teach the pads after a stall) their 250 N friction
-  CarriageTabA                       | S2   | 133.3 N belt           |           - |   3.72 MPa | ok (<= 125 MPa)
-  BlocksA                            | S2   | 17422 N.mm couple      |           - |         - | ok; 375 N per block of C0 5880 ok
-  Spine (carriage A stalled)         | S2   | 17422 N.mm             |           - |   8.31 MPa | ok (<= 138 MPa)
-  CarriagePlateA                     | S2   | 3425 N.mm twist        |           - |   4.32 MPa | ok (<= 72 MPa); shear limit 0.577 x allowable
+  CarriageTabA                       | S2   | 133.4 N belt           |           - |   6.73 MPa | ok (<= 125 MPa)
+  BlocksA                            | S2   | 17421 N.mm couple      |           - |         - | ok; 375 N per block of C0 5880 ok
+  Spine (carriage A stalled)         | S2   | 17421 N.mm             |           - |   8.31 MPa | ok (<= 138 MPa)
+  CarriagePlateA                     | S2   | 3428 N.mm twist        |           - |   4.32 MPa | ok (<= 72 MPa); shear limit 0.577 x allowable
   PadA far rim, vertical chain       | S3   | 20 N                   |   0.0589 mm |   2.44 MPa | ok (<= 0.50 mm) (<= 138 MPa)
   PadA, horizontal y (spine)         | S3   | 20 N at z 344          |   0.0887 mm |   3.22 MPa | ok (<= 0.50 mm) (<= 138 MPa)
   ArmRootA joint (closed)            | S3   | 20 N vertical, 20 N in x |   0.0000 mm |         - | ok; 127 and 183 N per ear screw of 2500 N preload; arm screws 49 N of 250 N friction
   PadA far rim, horizontal x         | S3   | 20 N, 2909 N.mm twist  |   0.4230 mm |   2.37 MPa | ok (<= 0.50 mm) (<= 80 MPa); spine torsion, shear limit; block roll 0.0560, arm twist 0.1753
   CarriagePlateA free corner, y      | S3   | 20 N, L 52.0           |   0.0925 mm |   2.62 MPa | ok (<= 0.50 mm) (<= 125 MPa)
-  CarriageTabA tip, x                | S3   | 20 N, L 17.0           |   0.0003 mm |   2.11 MPa | ok (<= 0.50 mm) (<= 125 MPa)
+  CarriageTabA tip, x                | S3   | 20 N, L 23.5           |   0.0019 mm |   5.00 MPa | ok (<= 0.50 mm) (<= 125 MPa)
   PadB disc (6061 6.35, tapered)     | S1   | 3.08 N at the rim      |   0.0024 mm |   0.49 MPa | ok (<= 138 MPa)
   PadArmB (6061 6.35 x 30)           | S1   | 7.77 N, L 63.8         |   0.0016 mm |   0.52 MPa | ok (<= 138 MPa)
-  CarriageTabB (6061)                | S1   | 10.63 N, L 26.5        |   0.0001 mm |   0.46 MPa | ok (<= 138 MPa)
-  BlocksB (2 x MGN12H)               | S1   | 810 N.mm couple        |   0.0011 mm |         - | ok; 17.5 N per block
-  Spine (rotation at carriage B)     | S1   | 810 N.mm               |   0.0127 mm |   0.39 MPa | ok (<= 138 MPa)
-  CarriagePlateB (twist + bend)      | S1   | 10.63 N, 273 N.mm      |   0.0031 mm |   0.85 MPa | ok (<= 138 MPa)
+  CarriageTabB (6061)                | S1   | 10.71 N, L 27.5        |   0.0002 mm |   0.63 MPa | ok (<= 138 MPa)
+  BlocksB (2 x MGN12H)               | S1   | 811 N.mm couple        |   0.0011 mm |         - | ok; 17.5 N per block
+  Spine (rotation at carriage B)     | S1   | 811 N.mm               |   0.0127 mm |   0.39 MPa | ok (<= 138 MPa)
+  CarriagePlateB (twist + bend)      | S1   | 10.71 N, 275 N.mm      |   0.0031 mm |   0.85 MPa | ok (<= 138 MPa)
   PadArmB twist (6061 6.35 x 30)     | S1   | 3.08 N at 1.5          |   0.0000 mm |         - | ok
   ArmRootB joint (closed)            | S1   | 496 N.mm               |   0.0000 mm |         - | ok; 30 N per ear screw of 2500 N preload; arm screws 12 N shear of 250 N friction
-  Drive and worm (creep)             | S1   | pad movement           |   0.0060 mm |         - | ok; drive supports (6061) lift 0.00517 under 60 N up (in PETG 0.3565); worm thrust 7.2 N into the printed end wall (plate k 3143 N/mm, ASSUMED) -> 0.0009 at the belt
-  PAD B TOP, S1 CHAIN TOTAL          | S1   | stack + carriage + creep |   0.0271 mm |         - | ok (<= 0.05 mm)
+  Drive and worm (creep)             | S1   | pad movement           |   0.0071 mm |         - | ok; drive supports (6061) lift 0.00620 under 72 N up (in PETG 0.4278); worm thrust 7.2 N into the printed end wall (plate k 3143 N/mm, ASSUMED) -> 0.0009 at the belt
+  PAD B TOP, S1 CHAIN TOTAL          | S1   | stack + carriage + creep |   0.0282 mm |         - | ok (<= 0.05 mm)
   PadB disc                          | S2   | 110 N at the rim       |           - |  17.38 MPa | ok (<= 138 MPa)
   PadArmB                            | S2   | 110 N, L 121.8         |           - |  14.07 MPa | ok (<= 138 MPa)
   ArmRootB joint                     | S2   | 13399 N.mm             |           - |         - | ok; 816 N per ear screw: under the 2500 N preload; the block bears 21.7 MPa on the ear (6061 block, <= 138); arm screws 310 N shear, SLIP PAST (reported: they bear; re-teach the pads after a stall) their 250 N friction
-  CarriageTabB                       | S2   | 120.6 N belt           |           - |   5.25 MPa | ok (<= 138 MPa)
+  CarriageTabB                       | S2   | 120.7 N belt           |           - |   7.14 MPa | ok (<= 138 MPa)
   BlocksB                            | S2   | 17373 N.mm couple      |           - |         - | ok; 374 N per block of C0 5880 ok
   Spine (carriage B stalled)         | S2   | 17373 N.mm             |           - |   8.29 MPa | ok (<= 138 MPa)
-  CarriagePlateB                     | S2   | 3100 N.mm twist        |           - |   9.61 MPa | ok (<= 80 MPa); shear limit 0.577 x allowable
-  PadB far rim, vertical chain       | S3   | 20 N                   |   0.0780 mm |   3.16 MPa | ok (<= 0.50 mm) (<= 138 MPa)
+  CarriagePlateB                     | S2   | 3102 N.mm twist        |           - |   9.62 MPa | ok (<= 80 MPa); shear limit 0.577 x allowable
+  PadB far rim, vertical chain       | S3   | 20 N                   |   0.0781 mm |   3.16 MPa | ok (<= 0.50 mm) (<= 138 MPa)
   PadB, horizontal y (spine)         | S3   | 20 N at z 344          |   0.0887 mm |   3.22 MPa | ok (<= 0.50 mm) (<= 138 MPa)
   ArmRootB joint (closed)            | S3   | 20 N vertical, 20 N in x |   0.0000 mm |         - | ok; 148 and 192 N per ear screw of 2500 N preload; arm screws 56 N of 250 N friction
   PadB far rim, horizontal x         | S3   | 20 N, 3011 N.mm twist  |   0.4588 mm |   2.37 MPa | ok (<= 0.50 mm) (<= 80 MPa); spine torsion, shear limit; block roll 0.0600, arm twist 0.1982
   CarriagePlateB free corner, y      | S3   | 20 N, L 26.2           |   0.0921 mm |   3.25 MPa | ok (<= 0.50 mm) (<= 138 MPa)
-  CarriageTabB tip, x                | S3   | 20 N, L 26.5           |   0.0035 mm |   3.29 MPa | ok (<= 0.50 mm) (<= 138 MPa)
-  LibHeadPlate (6061 4.76)           | S1   | 93.9 N idler, L 23.0   |   0.0154 mm |  14.30 MPa | ok (<= 0.05 mm) (<= 138 MPa)
-  LibIdlerCheek (6061 6.35, 625 seat) | S1   | 60.0 N, the nearer cheek |           - |   7.39 MPa | ok (<= 138 MPa); the two walls beside the bearing seat
-  IdlerShaftAB (steel 5)             | S1   | 93.9 N, a 8.4 b 14.9   |   0.0035 mm |  41.20 MPa | ok (<= 0.05 mm) (<= 233 MPa)
-  Idler 625-2Z pair (SKF)            | S1   | 60.0 N on the nearer one |           - |         - | ok; static factor 6.33 against C0 380 N (SKF), rule 1.5 ok
-  Spine (idler load, eccentric)      | S1   | 93.9 N at 52.1         |           - |   1.87 MPa | ok (<= 138 MPa)
-  LibCommonShaft (steel 8)           | S1   | 93.9 N, a 36.0 b 13.0  |   0.0035 mm |  17.84 MPa | ok (<= 0.05 mm) (<= 125 MPa)
-  ShaftBlockLib (6061)               | S1   | 69.0 N                 |           - |   0.45 MPa | ok (<= 138 MPa); 608 seat and section
-  LibHeadPlate (6061 4.76)           | S2   | 313.9 N idler, L 23.0  |   0.0513 mm |  47.79 MPa | ok (<= 138 MPa)
-  LibIdlerCheek (6061 6.35, 625 seat) | S2   | 200.6 N, the nearer cheek |           - |  24.72 MPa | ok (<= 138 MPa); the two walls beside the bearing seat
-  IdlerShaftAB (steel 5)             | S2   | 313.9 N, a 8.4 b 14.9  |   0.0115 mm | 137.74 MPa | ok (<= 233 MPa)
-  Idler 625-2Z pair (SKF)            | S2   | 200.6 N on the nearer one |           - |         - | ok; static factor 1.89 against C0 380 N (SKF), rule 1.5 ok
-  Spine (idler load, eccentric)      | S2   | 313.9 N at 52.1        |           - |   6.25 MPa | ok (<= 138 MPa)
-  LibCommonShaft (steel 8)           | S2   | 313.9 N, a 36.0 b 13.0 |   0.0116 mm |  59.64 MPa | ok (<= 125 MPa)
-  ShaftBlockLib (6061)               | S2   | 230.6 N                |           - |   1.50 MPa | ok (<= 138 MPa); 608 seat and section
-  LibHeadPlate corner, vertical      | S3   | 20 N, L 35.0           |   0.0115 mm |   4.63 MPa | ok (<= 0.50 mm) (<= 138 MPa)
-  LibHeadPlate corner, y (spine)     | S3   | 20 N at z 336.9        |   0.1094 mm |   3.15 MPa | ok (<= 0.50 mm) (<= 138 MPa)
+  CarriageTabB tip, x                | S3   | 20 N, L 27.5           |   0.0088 mm |   5.85 MPa | ok (<= 0.50 mm) (<= 138 MPa)
+  LibHeadPlate (6061 4.76)           | S1   | 106.1 N idler, L 23.0  |   0.0173 mm |  16.16 MPa | ok (<= 0.05 mm) (<= 138 MPa)
+  LibIdlerCheek (6061 6.35, 625 seat) | S1   | 67.8 N, the nearer cheek |           - |   5.35 MPa | ok (<= 138 MPa); the two walls beside the bearing seat
+  IdlerShaftAB (steel 5)             | S1   | 106.1 N, a 8.4 b 14.9  |   0.0039 mm |  46.56 MPa | ok (<= 0.05 mm) (<= 233 MPa)
+  Idler 625-2Z pair (SKF)            | S1   | 67.8 N on the nearer one |           - |         - | ok; static factor 5.60 against C0 380 N (SKF), rule 1.5 ok
+  Spine (idler load, eccentric)      | S1   | 106.1 N at 52.1        |           - |   2.11 MPa | ok (<= 138 MPa)
+  LibCommonShaft (steel 8)           | S1   | 106.1 N, a 36.0 b 13.0 |   0.0039 mm |  20.16 MPa | ok (<= 0.05 mm) (<= 125 MPa)
+  ShaftBlockLib (6061)               | S1   | 77.9 N                 |           - |   0.51 MPa | ok (<= 138 MPa); 608 seat and section
+  LibHeadPlate (6061 4.76)           | S2   | 326.1 N idler, L 23.0  |   0.0533 mm |  49.65 MPa | ok (<= 138 MPa)
+  LibIdlerCheek (6061 6.35, 625 seat) | S2   | 208.4 N, the nearer cheek |           - |  16.43 MPa | ok (<= 138 MPa); the two walls beside the bearing seat
+  IdlerShaftAB (steel 5)             | S2   | 326.1 N, a 8.4 b 14.9  |   0.0120 mm | 143.10 MPa | ok (<= 233 MPa)
+  Idler 625-2Z pair (SKF)            | S2   | 208.4 N on the nearer one |           - |         - | ok; static factor 1.82 against C0 380 N (SKF), rule 1.5 ok
+  Spine (idler load, eccentric)      | S2   | 326.1 N at 52.1        |           - |   6.50 MPa | ok (<= 138 MPa)
+  LibCommonShaft (steel 8)           | S2   | 326.1 N, a 36.0 b 13.0 |   0.0121 mm |  61.96 MPa | ok (<= 125 MPa)
+  ShaftBlockLib (6061)               | S2   | 239.6 N                |           - |   1.56 MPa | ok (<= 138 MPa); 608 seat and section
+  LibHeadPlate corner, vertical      | S3   | 20 N, L 41.8           |   0.0196 mm |   5.53 MPa | ok (<= 0.50 mm) (<= 138 MPa)
+  LibHeadPlate corner, y (spine)     | S3   | 20 N at z 336.9        |   0.1152 mm |   3.15 MPa | ok (<= 0.50 mm) (<= 138 MPa)
   LibHeadPlate corner, x (spine)     | S3   | 20 N at z 336.9        |   0.0651 mm |   2.32 MPa | ok (<= 0.50 mm) (<= 138 MPa)
-  LibIdlerCheek bottom corner, y     | S3   | 20 N, L 22.1           |   0.1114 mm |   2.74 MPa | ok (<= 0.50 mm) (<= 138 MPa)
+  LibIdlerCheek bottom corner, y     | S3   | 20 N, L 22.1, + hole float 0.2 |   0.3169 mm |   2.31 MPa | ok (<= 0.50 mm) (<= 138 MPa)
   Rules (v2 brief)
     the 20T pulley turns on its shaft's two SKF 625-2Z (rated above); the cartridge tower's three 20T idlers
     run on two MR105ZZ each (rated in the cartridge section); the
@@ -245,7 +245,7 @@ Structure of the shared library tower (ADDED, lane lib-alt; v2 brief S1/S2/S3 an
     cartridge spine (v3); in y the spine and fin stand alone and pass S3 (above).
   structural failures in this section: 0
 
-  library top idler: 314 N under S2 (94 N under S1) on a 5 mm shaft in two SKF 625-2Z; checked in the library structure section (static factor against SKF's C0 0.38 kN, rule 1.5); the 20T idler first chosen, on its own unrated bearings (MR105 class, C0 about 0.17 kN each), would have left about 1.1
+  library top idler: 326 N under S2 (106 N under S1) on a 5 mm shaft in two SKF 625-2Z; checked in the library structure section (static factor against SKF's C0 0.38 kN, rule 1.5); the 20T idler first chosen, on its own unrated bearings (MR105 class, C0 about 0.17 kN each), would have left about 1.0
 
 Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and rules)
   materials: 6061-T6 E 69 GPa, allowable 184 MPa (yield 276 / 1.5); 1018 steel E 200 GPa, allowable 247 MPa
@@ -254,15 +254,15 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
   spine steel tube 19.05 x 19.05 x 3.048 (I 8628 mm^4, J 12489, Bredt), 266.6 long over the base top, on a solid saddle to z 96; base plate 17.75 x 6.35 spanning 47.62 between posts 12.7 x 19.05
   StorageTie steel 1.88 x 37.0, 96.4 long, props the top in x at z 318.5: 316 N/mm (tie 144241, library spine in x 323, head plate arm and bridge 15126); nothing props it in y
   guide: 2 MGN7H 31.8 apart on MGN7, radial stiffness 63 N/um each (HIWIN, Z0); pitch and yaw 3.68e+07 N.mm/rad,
-  roll 1.54e+06 (moment stiffness models ASSUMED: HIWIN gives none); moving mass C 291 g, D 265 g
+  roll 1.54e+06 (moment stiffness models ASSUMED: HIWIN gives none); moving mass C 289 g, D 262 g
   web C: 6061 9.53 thick, inner depth 48.7 (s -48.0..50.0), neck 30.4 deep (s 50.0..56.9), root 63 deep to s 61.3
   web D: 6061 9.53 thick, inner depth 38.2 (s -48.0..50.0), neck 30.4 deep (s 50.0..56.9), root 63 deep to s 61.3
   member                   | case | load                                     | deflection            | stress               | verdict
-  pad C top (whole chain)  | S1 | 15.9 N stack+parts, C holds 42           | 0.0166 mm (<= 0.05)   | -                    | ok
-      worst point far edge: spine, base and block -0.0110, web -0.0007, pad plate 0.0000, creep 0.0049
-  pad D top (whole chain)  | S1 | 15.3 N stack+parts, C holds 1            | 0.0163 mm (<= 0.05)   | -                    | ok
-      worst point far edge: spine, base and block -0.0105, web -0.0009, pad plate 0.0000, creep 0.0049
-      creep: drive supports (6061) lift 0.00431 under 50 N up (in PETG 0.2971); worm thrust 5.1 N into the printed end wall (plate k 3509 N/mm, ASSUMED) -> 0.0006 at the belt
+  pad C top (whole chain)  | S1 | 15.9 N stack+parts, C holds 42           | 0.0171 mm (<= 0.05)   | -                    | ok
+      worst point far edge: spine, base and block -0.0110, web -0.0007, pad plate 0.0000, creep 0.0054
+  pad D top (whole chain)  | S1 | 15.3 N stack+parts, C holds 1            | 0.0168 mm (<= 0.05)   | -                    | ok
+      worst point far edge: spine, base and block -0.0105, web -0.0009, pad plate 0.0000, creep 0.0054
+      creep: drive supports (6061) lift 0.00482 under 56 N up (in PETG 0.3327); worm thrust 5.1 N into the printed end wall (plate k 3509 N/mm, ASSUMED) -> 0.0006 at the belt
   web C neck               | S1 | 15.9 N at the column axis                | -                     | 0.6 MPa (<= 184)     | ok
   web D neck               | S1 | 15.6 N at the column axis                | -                     | 0.6 MPa (<= 184)     | ok
   web C neck               | S2 | 126 N at the pad's far edge              | -                     | 9.5 MPa (<= 184)     | ok
@@ -270,9 +270,9 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
       bending 4.9, torsion 9.2 MPa (von Mises)
   pad C plate              | S2 | 126 N at the side edge                   | -                     | 60.0 MPa (<= 184)    | ok
       cantilever strip 30 wide (ASSUMED)
-  MGN7H blocks C           | S2 | MP 9.40, MY 11.18 N.m -> 647 N/block     | -                     | static fs 3.03 (>= 1.5) | ok
+  MGN7H blocks C           | S2 | MP 9.40, MY 11.17 N.m -> 647 N/block     | -                     | static fs 3.03 (>= 1.5) | ok
   block C screws 4 x M2    | S2 | 647 N per block on its two loaded screws | -                     | 156.3 MPa (<= 427)   | ok
-  spine at its base (C)    | S2 | 126 N at C's far edge, t 0.0             | -                     | 11.0 MPa (<= 247)    | ok
+  spine at its base (C)    | S2 | 126 N at C's far edge, t 0.0             | -                     | 10.9 MPa (<= 247)    | ok
       Mx 8.77, My -1.15 N.m
   base plate (C)           | S2 | the spine's base moments                 | -                     | 79.3 MPa (<= 247)    | ok
       bending 74.5 and torsion 15.6 MPa, both through a belt slot (ligaments 2.75 and 6.00)
@@ -281,32 +281,32 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
   LibHeadPlate bridge (C)  | S2 | prop force -41.6 N, lever 25.7           | -                     | 5.8 MPa (<= 138)     | ok
       section 16.0 x 4.76 at y 179.40: in-plane bending plus shear, added
   web D neck               | S2 | 126 N at the pad's far edge              | -                     | 9.5 MPa (<= 184)     | ok
-  web D neck               | S2 | 126 N at the pad's side edge             | -                     | 16.7 MPa (<= 184)    | ok
+  web D neck               | S2 | 126 N at the pad's side edge             | -                     | 16.6 MPa (<= 184)    | ok
       bending 4.9, torsion 9.2 MPa (von Mises)
   pad D plate              | S2 | 126 N at the side edge                   | -                     | 59.9 MPa (<= 184)    | ok
       cantilever strip 30 wide (ASSUMED)
   MGN7H blocks D           | S2 | MP 9.38, MY 11.15 N.m -> 646 N/block     | -                     | static fs 3.04 (>= 1.5) | ok
-  block D screws 4 x M2    | S2 | 646 N per block on its two loaded screws | -                     | 156.0 MPa (<= 427)   | ok
+  block D screws 4 x M2    | S2 | 646 N per block on its two loaded screws | -                     | 155.9 MPa (<= 427)   | ok
   spine at its base (D)    | S2 | 126 N at D's far edge, t 1.0             | -                     | 10.9 MPa (<= 247)    | ok
       Mx -8.74, My -1.15 N.m
   base plate (D)           | S2 | the spine's base moments                 | -                     | 79.0 MPa (<= 247)    | ok
       bending 74.3 and torsion 15.5 MPa, both through a belt slot (ligaments 2.75 and 6.00)
   base posts (D)           | S2 | half the twisting moment each            | -                     | 1.1 MPa (<= 247)     | ok
-  StorageTie (D)           | S2 | prop force -41.6 N (Euler 4347 N)        | -                     | 0.6 MPa (<= 247)     | ok
-  LibHeadPlate bridge (D)  | S2 | prop force -41.6 N, lever 25.7           | -                     | 5.8 MPa (<= 138)     | ok
+  StorageTie (D)           | S2 | prop force -41.5 N (Euler 4347 N)        | -                     | 0.6 MPa (<= 247)     | ok
+  LibHeadPlate bridge (D)  | S2 | prop force -41.5 N, lever 25.7           | -                     | 5.8 MPa (<= 138)     | ok
       section 16.0 x 4.76 at y 179.40: in-plane bending plus shear, added
-  idler axles M5           | S2 | 151 N belt over a 90 deg wrap, lever 5.50 | -                     | 184.1 MPa (<= 427)   | ok
+  idler axles M5           | S2 | 154 N belt over a 90 deg wrap, lever 5.50 | -                     | 187.8 MPa (<= 427)   | ok
       minor diameter 4.019 (ISO 724 d3)
-  bottom idler axle M5     | S2 | 198 N (wraps 98 and 82 deg), lever 5.50  | -                     | 170.5 MPa (<= 427)   | ok
+  bottom idler axle M5     | S2 | 201 N (wraps 98 and 82 deg), lever 5.50  | -                     | 173.8 MPa (<= 427)   | ok
       minor diameter 4.019 (ISO 724 d3)
-  bottom idler block bore  | S2 | the axle's moment over the 4.75 thick block | -                     | 66.1 MPa (<= 184)    | ok
+  bottom idler block bore  | S2 | the axle's moment over the 4.75 thick block | -                     | 67.4 MPa (<= 184)    | ok
       bearing on the M5 shank (6 M / d L^2 + F / d L)
-  top idlers' bearings (2  | S2 | 213 N on the idler, 107 N per bearing    | -                     | static fs 1.57 (>= 1.5) | ok
+  top idlers' bearings (2  | S2 | 218 N on the idler, 109 N per bearing    | -                     | static fs 1.54 (>= 1.5) | ok
       top idlers' bearings (2 x MR105ZZ each): ASSUMED NSK MR105ZZMC3 class, C0r 168 N (the 3693N11 lists none; read the marking on arrival); assumes the belt runs centred, so the two share the load (a belt riding one flange loads one bearing more; the belt tension and tracking check at assembly protects the margin)
-  bottom idler's bearings  | S2 | 198 N on the idler, 99 N per bearing     | -                     | static fs 1.70 (>= 1.5) | ok
+  bottom idler's bearings  | S2 | 201 N on the idler, 101 N per bearing    | -                     | static fs 1.67 (>= 1.5) | ok
       bottom idler's bearings (2 x MR105ZZ): ASSUMED NSK MR105ZZMC3 class, C0r 168 N (the 3693N11 lists none; read the marking on arrival); assumes the belt runs centred, so the two share the load (a belt riding one flange loads one bearing more; the belt tension and tracking check at assembly protects the margin)
-  drive shaft overhang     | S2 | 302 N (both runs) at 12.5 from the 608   | -                     | 75.0 MPa (<= 160)    | ok
-  belt clamp (toothed slot and wedge): the S2 run tension is 151 N; the grip is the belt's own teeth in shear, NOT CHECKED (the belt's tooth rating was not read)
+  drive shaft overhang     | S2 | 308 N (both runs) at 12.5 from the 608   | -                     | 76.5 MPa (<= 160)    | ok
+  belt clamp: the S2 run tension is 154 N; the toothed rack in the plate's groove carries it (#439, checked under Belt tension and clamps)
   pad C far edge           | S3 | 20 N vertical, pad at its top            | 0.0433 mm (<= 0.50)   | 1.5 MPa (<= 184)     | ok
   pad C side edge +        | S3 | 20 N vertical, pad at its top            | 0.0973 mm (<= 0.50)   | 0.8 MPa (<= 184)     | ok
       pad strip 0.0564, web twist 0.0113
@@ -347,13 +347,15 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
   library pad arm screws: M3 x 18 flat head, tips at x 74.30, 1.05 inside the arm's +x face ok
   library pad arm screws' heads (d 6.72) on the block's -x face: 1.78 apart, 2.14 and 1.69 to the y faces, 1.64 to the top ok (>= 1.0)
   library blocks: 4 x M3 per MGN12H into the plate                  180 N per bolt    35.8 MPa (<= 427, tension) ok  (the S2 couple over the block pitch, on two screws)
-  library belt clamp tab: 2 x M3 cap                                 67 N per bolt    13.2 MPa (<= 427, tension) ok  (the belt's S2 pull shared)
+  library belt clamp plate and rack to the tab: 2 x M3 through both, tapped through the tab     85 N per bolt    16.8 MPa (<= 246, shear) ok  (the run's S2 pull 169 N through the rack, shared, in shear (the shanks pin the rack))
+  library tab to its carriage plate: 3 x M3 along y, edge-tapped in the tab's end    136 N per bolt    27.1 MPa (<= 427, tension) ok  (the run's S2 pull 169 N at the belt, on the tab's end face: the farthest screw in tension (the worse tab))
+  library idler cheeks to the head plate: 4 x M3 draw screws, edge-tapped in the cheeks     82 N per bolt    16.2 MPa (<= 427, tension) ok  (the idler's S2 load 326 N, shared, in tension)
   library pad arm root block to plate ear: 2 x M4 socket head, 8 apart in z    816 N per bolt    92.9 MPa (<= 427, tension) ok  (110 N at pad B's far rim, 122 out; the block rocks on its bottom edge)
   library pad arm to root block: 2 x M3 flat head, 8.5 apart in y    310 N per bolt    61.7 MPa (<= 246, shear) ok  (the root's pull 611 N and 110 N shared, at pad B, as if slipped (friction 250 N per screw))
   library pad disc to arm: 3 x M4                                    37 N per bolt     4.2 MPa (<= 246, shear) ok  (shear)
   library spine to base plate: 2 steel angles, 4 x M5, 30 apart     278 N per bolt    19.6 MPa (<= 427, tension) ok  (the spine's S2 base moment)
   library sole to the bars: 4 straps, 1 x M5 from above through each, tapped in the sole    309 N per bolt    21.8 MPa (<= 427, tension) ok  (the spine's S2 base moment over 54, the least spacing of the sole's strap screws, on one)
-  library head plate to spine top: 2 steel angles, 4 x M4 in rivet nuts    211 N per bolt    24.0 MPa (<= 427, tension) ok  (the idler's S2 load 280 N at x 114 pries the plate about the spine's +x face (lever 23.0) against the angles at x 60.5 (lever 30.5), all on one bolt in tension; the StorageTie's prop 41.6 N and 1.56 N.m about z add 28.7 N per bolt in shear (bolts ASSUMED at the tube's corners, r 21.3))
+  library head plate to spine top: 2 steel angles, 4 x M4 in rivet nuts    220 N per bolt    25.1 MPa (<= 427, tension) ok  (the idler's S2 load 292 N at x 114 pries the plate about the spine's +x face (lever 23.0) against the angles at x 60.5 (lever 30.5), all on one bolt in tension; the StorageTie's prop 41.6 N and 1.56 N.m about z add 28.7 N per bolt in shear (bolts ASSUMED at the tube's corners, r 21.3))
   cartridge pad to web: 3 x M3                                       43 N per bolt     8.5 MPa (<= 246, shear) ok  (shear)
   cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar   2963 N per bolt   208.7 MPa (<= 427, tension) ok  (the clamp that keeps the saddle's 17.75 contact closed under the S2 base moment (8.77 N.m))
   cartridge spine tube clamped on the spigot: 2 x M4 from its -x face   1688 N per bolt   192.2 MPa (<= 427, tension) ok  (the least preload at 1.35 N.m (K 0.20); friction carries the base moment (spine base joints below))
@@ -362,19 +364,19 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
   cartridge sole to bar M: 2 straps, 1 x M5 from above through each, tapped in the sole     65 N per bolt     4.6 MPa (<= 427, tension) ok  (the tower's S2 base moment over 135, the spacing of the sole's strap screws, on one)
   straps to the bars: 1 x M5 into a T-nut in the bar's top slot each    433 N per bolt    30.5 MPa (<= 427, tension) ok  (the larger sole screw's load through the strap as a lever on the bar's edge (Mounts), in tension)
   bar ends to the lower members: a steel angle each end, 1 x M5 and a T-nut in each leg     20 N per bolt     1.4 MPa (<= 246, shear) ok  (the S3 hand push on a tower's top all on one angle's screw (ASSUMED path: the bars carry it to the members))
-  cartridge idler head tongue in the spine's slot: 2 x M4 flat head across the bore     90 N per bolt    10.2 MPa (<= 427, tension) ok  (the idlers' S2 load 306 N bears on the spine's y walls; its moment 1.68 N.m about the head's -x bottom edge, on screws 17.0 and 5.5 under it, in tension)
-  cartridge bottom idler block to its angle: 2 x M4 over sleeves in the angle's slot, tapped in the block    465 N per bolt    52.9 MPa (<= 246, shear) ok  (the strand's S2 pull 149 N and its 3.51 N.m about the screws' centre, in shear (the sleeves bear on the slot); the jack takes the 129 N up; pitch and yaw 169 N in tension, shared)
-  cartridge bottom idler angle to the sole: 2 x M3 flat head, tapped in the sole    347 N per bolt    68.9 MPa (<= 427, tension) ok  (the strand's 149 N at z 40, 5.02 N.m about the foot's -y edge, on the far screw 14.5 from it, in tension)
+  cartridge idler head tongue in the spine's slot: 2 x M4 flat head across the bore     91 N per bolt    10.4 MPa (<= 427, tension) ok  (the idlers' S2 load 312 N bears on the spine's y walls; its moment 1.72 N.m about the head's -x bottom edge, on screws 17.0 and 5.5 under it, in tension)
+  cartridge bottom idler block to its angle: 2 x M4 over sleeves in the angle's slot, tapped in the block    474 N per bolt    54.0 MPa (<= 246, shear) ok  (the strand's S2 pull 152 N and its 3.58 N.m about the screws' centre, in shear (the sleeves bear on the slot); the jack takes the 132 N up; pitch and yaw 172 N in tension, shared)
+  cartridge bottom idler angle to the sole: 2 x M3 flat head, tapped in the sole    353 N per bolt    70.3 MPa (<= 427, tension) ok  (the strand's 152 N at z 40, 5.12 N.m about the foot's -y edge, on the far screw 14.5 from it, in tension)
   StorageTie ends: a steel angle and 2 x M4 each end                 21 N per bolt     2.4 MPa (<= 246, shear) ok  (the S2 prop force 41.6 N, in shear)
   library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin   4500 N per bolt   316.9 MPa (<= 427, tension) ok  (the least preload at 4.5 N.m (K 0.20); friction carries the base moment (spine base joints below))
   worm housing to its sole: 4 x M3 low head from above, tapped in the sole      5 N per bolt     0.9 MPa (<= 427, tension) ok  (the worm's S2 separating force 18.6 N shared)
   worm housing halves: 2 x M3 studs through both into the sole, nut on top      9 N per bolt     1.8 MPa (<= 427, tension) ok  (the worm's S2 separating force 18.6 N shared)
   Spine base joints (#443): each tube clamped on its spigot; friction mu 0.15 (ASSUMED); T = K F d with K 0.15 (medium threadlocker) to 0.20 (dry), both ASSUMED: the highest preload (K 0.15) at most the thread's strip strength / 1.3, the lowest (K 0.20) for the clamp and the friction
     library (15-11): 2 x M5 x 16 at z 31.85/61.85, 30.0 apart, through the fin from x 48.14: tip 1.86 short of the open bore, 7.14 engaged in the 6061 spigot, strip 8977 N; at 4.5 N.m a preload of 4500..6000 N (strip / 1.50 at the highest); friction at the lowest 20.25 N.m  ok
-      S1 base moment over every fill (A 0..44, B 0..A's rest, 0.14 N a mask; carriages at their parts' centroids): about x -1.18..-0.08 N.m, one-sided; about y 0.53..0.57 N.m, one-sided (the StorageTie props y)
+      S1 base moment over every fill (A 0..44, B 0..A's rest, 0.14 N a mask; carriages at their parts' centroids): about x -1.18..-0.07 N.m, one-sided; about y 0.54..0.58 N.m, one-sided (the StorageTie props y)
       no slip in S1 (1.18) or S3 (6.35 N.m: 20 N at the highest pad, 318 over the joint, or at the far rim, 151 out); S2 16.70 N.m within the friction, no slip; a slip would leave the play's tilt, 0.0063 rad (2 x 0.125 over 40), 0.941 mm at the far rim; spigot bearing at S2 alone 6.4 MPa (<= 138)
     cartridge (15-60 on 15-38): spigot 12.85 square (0.052 a side to the 12.95 bore), 50 long, grooved 1.5 deep under the rails' M2; 2 x M4 x 6 at z 101/129, 28.0 apart, from x 234.45: tip 0.78 short of the axial bore, 2.20 engaged in the 1018 spigot, strip 2966 N; at 1.35 N.m a preload of 1688..2250 N (strip / 1.32 at the highest); friction at the lowest 7.09 N.m  ok
-      S1 base moment over every fill (C holds 1..42, D the rest; CartStructure): bending in y -0.49..0.54 N.m, REVERSES; bending in x -0.08..-0.05 N.m, one-sided
+      S1 base moment over every fill (C holds 1..42, D the rest; CartStructure): bending in y -0.49..0.54 N.m, REVERSES; bending in x -0.08..-0.04 N.m, one-sided
       I-axis starts and stops: 0.095 N (the carriages and 42 cartridges at 50 mm/s^2), 0.012 N.m at the far edge, 2.3 % of the S1 range: no new sign, and within the friction
       no slip in S1 (0.54) or S3 (4.98 N.m: 20 N at the highest pad, 249 over the joint, or at the far edge, 131 out); S2 8.77 N.m SLIPS (reported: inspect after a stall, re-teach); a slip would leave the play's tilt, 0.0021 rad, 0.272 mm at the far edge; spigot bearing at S2 alone 1.6 MPa (<= 247)
     cartridge axial M5 x 90 (head at z 140.50 in a 9.0 x 5.5 counterbore): 6.35 engaged in the A36 base bar, strip 7232 N; at 4.0 N.m a preload of 4000..5333 N (strip / 1.36 at the highest); needs 2963 N to keep the saddle's 17.75 contact closed at S2 (reported: 4093 N at the spigot's 12.85 base if it took the whole moment, which the tube's end face shares); tip 3.0 under the bar, 2.45 from FlangeHubDriveCD  ok
@@ -501,15 +503,43 @@ Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface 
   library sole round its carriage hole (S1, 6061-T6, allowable 184 MPa, at the fly-cut sole's least 6.00): the spine's S2 base moment 16.70 N.m all across the west ligament (71.5 wide): 39 MPa; a crash's 213 N up on the worm housing all into J3 through the east ligament (24.5 wide, lever 48): 70 MPa (both conservative: the sole bears on the bench and its own straps hold each region)  ok
   beam plug stow (x 240..257.525, y 197..212, z <= 30): the cartridge sole's top (6.35) is its floor over y 197..202, the bench beyond; the plugs' stack stays under z 30 (storage lead: two 10 mm plugs on the sole reach 26.35)
 
+Belt tension and clamps (ADDED, #439; docs/storage/BELT_TENSION.md)
+  library take-up: the idler yoke rises up to 2.50 on its draw screws, 5.00 of loop (2 upper spans, vertical); need 4.0 (one tooth 2.0 + creep reserve 2.0, and #439's 4.0) ok
+    EA 5000 N (3682N1's modulus not read, bench step BELT_TENSION.md): 8.2 N per mm of loop, 16.4 N per tooth; from slack to 33 N 4.03 mm; reserve after the worst tooth 24.6 N
+    EA 20000 N (3682N1's modulus not read, bench step BELT_TENSION.md): 32.8 N per mm of loop, 65.6 N per tooth; from slack to 33 N 1.01 mm; reserve after the worst tooth 98.4 N
+    resolution: 30 deg on all 4 screws (M3 x 0.5) moves the loop 0.083: 0.68..2.73 N; on one of them 0.17..0.68 N; within the +-3 N setting ok
+    the yoke at the top of its travel (+2.50; the cheek tops on the head plate, the stop): ok, every gap >= 1.0; nearest IdlerCheek_plain/BeamArmLibraryBTx 1.11, Idler625_hub/LibHeadPlate 1.59, Idler625_plain/LibHeadPlate 1.59, PulleyIdlerAB/LibHeadPlate 1.59
+    draw screw heads (d 5.5 x 3.0) on the head plate's top, >= 0.2 from every other part: ok; nearest BeamStandCB2Tx 0.75 at (99.50, 182.575), BeamArmLibraryBTx 1.00 at (101.25, 205.925), BeamStandCB1Tx 1.50 at (129.75, 205.925)
+    draw screws M3 x 14: 6.74 engaged at the lowest setting, 9.24 at the top, in a 10.0 thread (>= 6.0 engaged, >= 0.5 to the thread's end) ok
+    edge-tapped holes (tap drill 2.5 x 11.5, on the mill): least wall 1.75 (hub cheek end; rule >= 1.75); S2 82 N per screw = 3.8 % of the M3's 2146 N (rule <= 10 %) ok
+    setting: the upper span on B's side with B at its lowest pad (239.2 from the tab's top to the idler's axle): 125 / 131 / 137 Hz at 30 / 33 / 36 N (mu 8.4 g/m, Seiffert 508C, weighed on the EA rig)
+    cartridge: C's run from its carriage's top to its top idler with C at its lowest pad (209.6): 122 / 130 / 138 Hz at 22 / 25 / 28 N; the jack (#430) sets it
+    S3 vertical with the belt's stretch (20 N at the far rim, pad at its top; belt paths to the locked drive in parallel, ASSUMED model):
+      A: paths 243 and 289; chain 0.0589 + belt = 0.587 at EA 5000, 0.191 at EA 20000 (limit 0.50); passes for EA >= 5985 N: FAILS at the low EA bound: DEFERRED to the EA bench (#451), a gate before the towers are built
+      B: paths 243 and 289; chain 0.0781 + belt = 0.606 at EA 5000, 0.210 at EA 20000 (limit 0.50); passes for EA >= 6257 N: FAILS at the low EA bound: DEFERRED to the EA bench (#451), a gate before the towers are built
+      C: paths 242 and 289; chain 0.0973 + belt = 0.624 at EA 5000, 0.229 at EA 20000 (limit 0.50); passes for EA >= 6539 N: FAILS at the low EA bound: DEFERRED to the EA bench (#451), a gate before the towers are built
+      D: paths 220 and 311; chain 0.0857 + belt = 0.601 at EA 5000, 0.214 at EA 20000 (limit 0.50); passes for EA >= 6214 N: FAILS at the low EA bound: DEFERRED to the EA bench (#451), a gate before the towers are built
+  library clamp (15-69 rack, 15-72 clamp plate; PET-CF at the PETG limits 30 short / 15 sustained, ASSUMED: the Bambu PET-CF sheets give no usable strength, as COST_STUDY): S2 run 169 N on 5 teeth per end 5.6 MPa (root 1.0 x 6 ASSUMED); the 2 x M3 shanks bearing in the 1.5 rack 18.8 MPa (sustained 4.0); the rack's body 7.8 MPa; lift room at zero clamp force 0.20 (print tolerance) against 0.75 - 0.25 ok
+    clamp screws (2 x M3, 3.4 holes) at y 197.5, z -6/+6: 1.80 to the belt and the rack's edges (>= 1.75) ok
+    tab A to its plate: 3 x M3 edge-tapped 6 deep (drill 7.25) in the tab's end (on the mill), 8 apart; the pull 13.0 from the joint face: 79 N on the farthest = 3.7 % of 2146 N; walls 1.92, 1.75 to the rack's pocket, clear of the clamp screws ok
+    tab B to its plate: 3 x M3 edge-tapped 6 deep (drill 7.25) in the tab's end (on the mill), 8 apart; the pull 22.5 from the joint face: 136 N on the farthest = 6.3 % of 2146 N; walls 1.92, 4.78 to the rack's pocket, clear of the clamp screws ok
+  cartridge clamp (15-70 rack in the plate's groove; the plate is the cap; no pins: the end walls are the load path, storage lead 2026-12-08): S2 run 154 N; 12 teeth per end 2.1 MPa; lift room 0.30 (groove 0.10 + print 0.20) against 0.75 - 0.25 ok
+    the rack's backing, 1.31 x 6.0, in tension: 19.6 MPa at S2 (SF 1.53, the governing number), 3.6 sustained; the EA-rig pull test is its gate
+    the rack's end on the plate's end wall under the belt (the wall the same 1.31 x 6.0): 19.6 MPa bearing at S2 (SF 1.53), 2.0 sustained (the carriage's hanging weight, 16.0 N); the EA-rig pull test gates it too
+    the end wall in bending: a lip 6.0 long x 1.31 tall over the rack's 6.0 width, a cantilever from its +x side (its -x side is the slanted edge), 154 N spread: 58.8 MPa (6061 138; the PET-CF carriage of #409 must recheck it) ok
+    the block screws at x 239.0: their 2.2 holes reach x 240.10, 0.20 into the groove (x from 239.90); the M2 shank (to x 240.0) meets the rack's and the belt's edge (x 240.0), both clamped, without cutting them
+  the lower cartridge housing lowered over the built bottom idler unit (angle, block, sleeves, axle, idler, shims, nut), from +60: ok, nothing in its way (the nut passes in #441's full-height relief)
+  belt clamps, both towers: no credit for a bond or friction (docs/storage/INTERFACE.md); the pull test of a printed rack and belt to 2 x the S2 run (BELT_TENSION.md) gates the racks, the tabs and the carriages
+
 Part files
-  every part STEP holds exactly one valid solid, also as written and read back (a vendor reads more as an assembly): 64 parts ok
+  every part STEP holds exactly one valid solid, also as written and read back (a vendor reads more as an assembly): 68 parts ok
 
 Not modelled
-  belt teeth and the clamp pockets and caps; the screws themselves (Joints lists each joint's fasteners and
+  belt and rack teeth; the screws themselves (Joints lists each joint's fasteners and
   checks them by hand formulas); covers over the pulley nips and the worm mesh;
   the tubes' and cages' supports; D's optional beam (not placed); the beam elements inside their holders, their
   slits and leads (the leads are keep-in channels, checked above); the angle brackets at the StorageTie's
   ends; the mounts' screws, T-nuts
   and nylocs, the T-slot tie mounts and the shims (#442: BoM)
 
-0 check(s) failed, 3 warning(s)
+0 check(s) failed, 7 warning(s)
