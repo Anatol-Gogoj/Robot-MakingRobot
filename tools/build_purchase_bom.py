@@ -175,7 +175,9 @@ PullGate = (" Ordered before the #439 bench tests (the belt EA measurement and t
             "docs/storage/BELT_TENSION.md), per the owner 2026-12-08 (relayed by the coordinator): \"Aim for full BoM today pre-tests\"; may need rework, see #462/#463.")
 SCSExtra = {
     "15-21": "; v05 (#439): the rack's pocket and 5 tapped M3, requote." + PullGate,
-    "15-14": "; v05 (#439) adds 4 x 3.4 holes for the cheeks' draw screws: requote.",
+    "15-14": "; v05 (#439) adds 4 x 3.4 holes for the cheeks' draw screws: requote. v07 (#458) adds 2 x 3.4 "
+             "counterbored in the arm for the StorageTie bracket's screws, drilled in house from the template: "
+             "SendCutSend's file is the v06 outline.",
     "15-41": "; VXB hub unread; check the M5 x 90 tip clearance on arrival (owner 2026-12-08 (relayed by the coordinator): \"Aim for full BoM today pre-tests\").",
     "15-15": "; v04 (#439): one hub cheek (the 625 seat reamed 16 H7, 2 x M3 edge-tapped), the other is now 15-68 "
              "(line below): 1 piece.",
@@ -183,7 +185,8 @@ SCSExtra = {
              "6061 plate, its +x part (x from 244.5) milled to 3/16 in, a square -x end, both MGN7H screw columns and "
              "their bar pockets.",
     "15-45": "; v04 (#439): as 15-44; v06 (#460): as 15-44.",
-    "15-47": ".",
+    "15-47": "; v04 (#458): flat, reaching under the head plate's arm, with 4 x 3.4 holes for its brackets' M3 "
+             "(15-87, 15-88): quote the v04 file.",
 }
 # VHB tape for the printed tie bases on the bench (coordinator 2026-12-08); filled from the price lookup
 VhbPart = "Double-sided foam tape, 3M VHB LSE-110WF, 1/2 in x 15 ft, 0.045 in (printed tie bases to the bench)"
@@ -192,17 +195,11 @@ VhbNote = ("the cheapest 1/2 in VHB roll at McMaster and the one made for hard-t
            "15 ft is the shortest roll; 0.045 in foam takes up an uneven bench. VHB 5952 is 8127A32, $25.65")
 # ADDED (#427): the cut and machined tower parts whose files #427 finished: "to requote" with the new part files,
 # except those still held for another reason (pid -> reason)
-RequoteHold = {
-    "15-47": "HELD by #458: its end joints are not designed (no room in the interface's keep-ins); its file has only "
-             "the 5.5 PE hole; lifted by #458's PR",
-}
+RequoteHold = {}     # CHANGED (#458): 15-47's end joints are designed (15-87, 15-88); its hold is lifted
 # CHANGED (#460): 15-44, 15-45 and 15-86 are no longer held: with both MGN7H screw columns the block joint passes S1, S2
 # and S3; they stay "to requote" with their #460 files
-# ADDED (#451 final review): #458 (the StorageTie end joints) needs room at the head plate's -x arm box and at the
-# spine's -x face, where the idler head's screw tips are; release these once #458 leaves their files unchanged
-for _pid in ("15-14", "15-43"):
-    RequoteHold[_pid] = ("HELD by #458 (the StorageTie end joints may move this part's outline or holes; tower review "
-                         "#451); lifted by #458's PR, or released if #458 leaves its file unchanged")
+# CHANGED (#458): #451 held 15-14 and 15-43 for #458. #458 leaves 15-43 unchanged and gives 15-14 only two holes
+# drilled in house (its SendCutSend file keeps the v06 outline), so both are released
 
 TowerPartDir = os.path.join(Root, "CAD", "15_storage_towers")
 
@@ -461,6 +458,8 @@ RequotePrices = {
     "15-68": (3.44, "deburring not offered; arrives Dec 12", ""),
     "15-72": (1.60, ".135 CRS, the 2-piece unit price, deburring not offered; arrives Dec 12", NotStocked),
     "15-85": (2.70, ".135 CRS, the 2-piece unit price, deburring not offered; arrives Dec 12", NotStocked),
+    # ADDED (#458, coordinator 2026-12-08): #461's price for 15-86 v02 x 8 ($3.84 for the 8)
+    "15-86": (0.48, ".074 CRS, cut only, the 8-piece unit price ($3.84 for 8); arrives Dec 12", ""),
     "15-11": (305.04, "CNC 6061-T6, no finish, with SendCutSend's roll taps (4 x M5, 4 x M3, +16.00); arrives Dec 14",
               " Its tapped holes are modelled at the major diameter (5.0, 3.0), at the top of the roll taps' ranges: "
               "confirm with SendCutSend before ordering."),
@@ -772,7 +771,7 @@ def HandLines():
         "soles)", "McMaster-Carr", "93070A070", 1, "pack of 25", 8.51, "2026-12-08", ht, "to buy",
         "price and part number as read by builder #452 on 2026-12-08 (the low head M3 x 10 line's note)")
     # ADDED (#451, coordinator 2026-12-08): the tooling the hole files call for that the lab does not have (the M4
-    # and M5 taps and the wrench are on hand). Counts from CAD/15_storage_towers/*_holes.txt: 34 M2 x 0.4 and 87
+    # and M5 taps and the wrench are on hand). Counts from CAD/15_storage_towers/*_holes.txt: 34 M2 x 0.4 and 93 (#458)
     # M3 x 0.5 tapped holes, and the 16 H7 625 seats in 15-15 and 15-68. Part numbers and prices read on McMaster's
     # pages on 2026-12-08.
     for part, pn, qty, price, use in (
@@ -781,11 +780,11 @@ def HandLines():
              "the beam holders): one and a spare, since an M2 tap breaks easily. Check that the on-hand tap wrench "
              "(25605A63) closes on its 1.6 mm square"),
             ("Tap M3 x 0.5, uncoated HSS, plug chamfer", "8305A32", 2, 11.42,
-             "87 M3 tapped holes, several in A36 and 1018 steel: one and a spare"),
+             "93 M3 tapped holes (#458 added 6), several in A36 and 1018 steel: one and a spare"),
             ("Drill bit 1.6 mm, black-oxide HSS jobber's, 43 mm", "2958A38", 3, 2.78,
              "the M2 tap drill: 34 holes"),
             ("Drill bit 2.5 mm, black-oxide HSS jobber's, 57 mm", "2958A55", 3, 2.56,
-             "the M3 tap drill: 87 holes"),
+             "the M3 tap drill: 93 holes"),
             ("Reamer 16.0000 mm, HSS, straight flute, 228.6 long (Yankee)", "8851A32", 1, 71.53,
              "the 16 H7 625 seats in the idler cheeks 15-15 and 15-68 (the drawings say bore on the mill; this is the "
              "reamer route). Cuts +0.0025 to +0.01 over size per McMaster, inside H7's +0 to +0.018. The laser pilot "
@@ -893,6 +892,21 @@ def HandLines():
         Add("Required", s, stem + " (%s mm)" % mat, "SendCutSend", stem.split()[0], q, "pcs", None, "",
             bom % TL(stem.split(" ", 1)[1].capitalize()), Requote(stem.split()[0])[0],
             Requote(stem.split()[0])[1] + "; not quoted")
+    # ADDED (#458): the StorageTie's end brackets and their screws
+    Add("Required", s, "15-87 Tie bracket cart (6061, machined)", "SendCutSend CNC", "15-87", 1, "pcs", None, "",
+        bom.replace("#442", "#458") % TL("Tie bracket cart"), "to requote",
+        "NEW in #458, not quoted yet: quote 15-87's part files in CAD/15_storage_towers/ (the STEP, _holes.txt, "
+        "_drawing.pdf) at SendCutSend CNC, 6061-T6, no finish: an L block 10.45 x 14 x 48, 2 x M4 counterbored, 2 x "
+        "M3 tapped (their roll taps, or tapped in house)")
+    Add("Required", s, "15-88 Tie bracket lib stock: 6061-T6 bar 1/4 x 1 in, 1/2 ft (1 piece cut 13.5 long)",
+        "McMaster-Carr", "not read (6061 bar 1/4 x 1 in)", 1, "length", None, "",
+        bom.replace("#442", "#458") % TL("Tie bracket lib"), "to buy",
+        "NEW in #458: sawn and drilled in house per 15-88's STEP and _holes.txt (2 x M3 tapped from its top, 2 x M3 "
+        "tapped through); the part number read at ordering, as 15-64's bar")
+    Add("Required", s, "M3 x 8 socket head (6: the StorageTie to its brackets, 4; 15-88 to the head plate's arm, 2) "
+        "and M4 x 8 socket head (2, 15-87 to the cartridge spine)", "-", "-", 1, "set", None, "", TowerBomCsv + " (#458)", "stock first",
+        "from the socket head kits; the M4 x 8 is the length to use (its tip stops 0.6 short of the spine's bore, "
+        "where D's beam cable runs)")
     Add("Tier 1", s, "Heat-set inserts M2 for the PET-CF carriages", "McMaster-Carr", "not read", 0, "pcs", Unread,
         "", TowerBomCsv + "; " + rv, "not needed",
         "#427: the MGN7H block screws thread into the blocks through a steel clamp bar (15-86), and #439 replaced the "

@@ -10,5 +10,6 @@ Holes of the fastener table (screw size x length, head kind: joint):
   H4       7.25     0.00     9.15  +y   M2 x 0.4 tapped 3.6 deep (full thread), tap drill 1.6 x 4.6 deep; drill and tap (M2 x 6 SHCS: MGN7 rails to the spine and saddle: M2 at a 15 pitch, transfer-drilled from the cut rail)
   H5       7.25     0.00    24.15  +y   M2 x 0.4 tapped 3.6 deep (full thread), tap drill 1.6 x 4.6 deep; drill and tap (M2 x 6 SHCS: MGN7 rails to the spine and saddle: M2 at a 15 pitch, transfer-drilled from the cut rail)
 
-Other round holes of the part's profile (drawn in the STEP unless marked in house): 0
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

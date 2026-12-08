@@ -8,5 +8,9 @@ Holes of the fastener table (screw size x length, head kind: joint):
   H2       4.70    14.53    47.15  -z   M4 x 0.7 tapped 8.0 deep (full thread), tap drill 3.3 x 10.5 deep; drill and tap (M4 x 14 SHCS: cartridge base bar to posts: 2 x M4 each)
   H3       6.35     9.50     0.00  +z   M5 x 0.8 tapped 12.0 deep (full thread), tap drill 4.2 x 15.0 deep; drill and tap (M5 x 18 FHCS: cartridge posts to the sole: 1 x M5 flat head each, from below)
 
-Other round holes of the part's profile (drawn in the STEP unless marked in house): 0
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 4
+  P1      0.00    15.55     3.65  +x   3.50 round hole, bore or arc, 12.7 long; made as the STEP draws it
+  P2      0.00    15.55    15.65  +x   3.50 round hole, bore or arc, 12.7 long; made as the STEP draws it
+  P3      9.20     0.00    33.65  +y   3.50 round hole, bore or arc, 19.1 long; made as the STEP draws it
+  P4      9.20     0.00    43.65  +y   3.50 round hole, bore or arc, 19.1 long; made as the STEP draws it
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

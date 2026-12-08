@@ -6,5 +6,6 @@ Process: printed. Size 46.76 x 13.52 x 5.15.
 Holes of the fastener table (screw size x length, head kind: joint):
   H1      42.76     9.52     5.15  -z   3.4 clearance, through; printed (M3 x 6 BHCS: beam arms' tabs to the library head plate: 1 x M3 each, tapped into the plate)
 
-Other round holes of the part's profile (drawn in the STEP unless marked in house): 0
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

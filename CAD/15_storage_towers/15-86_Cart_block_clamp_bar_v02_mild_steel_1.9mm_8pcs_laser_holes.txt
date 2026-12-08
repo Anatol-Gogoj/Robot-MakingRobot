@@ -3,11 +3,12 @@
 Frame: millimetres from the corner of the part's bounding box, as in 15-86_Cart_block_clamp_bar_v02_mild_steel_1.9mm_8pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
 Process: laser. Size 6.30 x 1.91 x 21.00.
 
-Laser holes are in the STEP. Holes under the sheet's thickness (1.90), across its edge, tapped or countersunk are not in the STEP: drill them in house from 15-86_Cart_block_clamp_bar_v02_mild_steel_1.9mm_8pcs_laser_template.pdf (print it at 100 %), as this table says.
+Laser holes are in the STEP. Holes under the sheet's thickness (1.90), across its edge, tapped, countersunk or counterbored are not in the STEP: drill them in house from 15-86_Cart_block_clamp_bar_v02_mild_steel_1.9mm_8pcs_laser_template.pdf (print it at 100 %), as this table says.
 
 Holes of the fastener table (screw size x length, head kind: joint):
   H1       1.80     1.91     4.00  -y   slot (in the part's profile); laser (M2 x 8 SHCS: MGN7H blocks into the carriage plates: 4 x M2 per block)
   H2       1.80     1.91    17.00  -y   slot (in the part's profile); laser (M2 x 8 SHCS: MGN7H blocks into the carriage plates: 4 x M2 per block)
 
-Other round holes of the part's profile (drawn in the STEP unless marked in house): 2
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

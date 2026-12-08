@@ -27,7 +27,7 @@
 import math
 
 IN = 25.4
-Version = "v20261208-H"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
+Version = "v20261208-I"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
                             # v4 (layout D1, owner 2026-11-28): counts 44 and 42, the 30T drives, new pad lows and
                             # travels, the library carriage sweep below z 97, and the routes moved out of it; D: for
                             # #387, the beams placed (BeamPlaces) and their keep-ins, and the beams on 5 V; E: for
@@ -37,7 +37,8 @@ Version = "v20261208-H"     # B: interface revision for #282 (storage lead, 2026
                             # towers mounted to the gantry's lower members, not the bench (two 2020 bars, two sole
                             # plates, straps), the cable ties onto the bars and soles, StowPoint 17 west; H: for
                             # #460 (storage lead, 2026-12-08), the straps .135 in CRS (StrapT 3.429): SendCutSend
-                            # stocks no 1/8 in mild steel
+                            # stocks no 1/8 in mild steel; I: for #458 (storage lead, 2026-12-08), the StorageTie's
+                            # end joints (TieJointKeep N and P) and the cartridge spine's PE lug at z 256..268
 
 # ------------------------------------------------------------------------------------------------ frame
 Frame = dict(
@@ -1231,6 +1232,15 @@ CartSpine = dict(X=(234.45, 253.5), Y=(125.0, 183.0), YRiser=177.0, Z=(96.0, 346
 CartDrive = dict(X=(194.75, 235.75), Y=(106.0, 202.0), Z1=LowFloorTop)   # revision C: housing y 107.15..201.45
                                                                           # (B: 114..211, the wheel at y 153.69)
 TieKeep = dict(X=(138.0, 234.45), Y=(152.69, 154.69), Z=(300.0, 337.0))
+# ADDED (#458, storage lead 2026-12-08): the StorageTie's end joints. The tie stays a flat laser part and is screwed
+# face to face to one side bracket at each end (friction joints): at -x a 6061 flat bar under the head plate's arm
+# (15-88), at +x a machined 6061 block on the cartridge spine's -x face (15-87). TieKeep grows only by these two
+# boxes (brackets, the tie's end under the arm, screw heads), owned with the StorageTie; both were unowned or inside the
+# LibraryTower keep-in before. N: 2.43 off payload A (measured, its stack and ear),
+# 1.12 off carriage A (y >= 162.12); P: 1.33 off C's keep-in and 1.95 off D's at x 224, under the spine's PE lug (moved
+# to z 256..268) and over nothing moving (pads C and D pass at x <= 227.74 only at y <= 144.23 or y >= 163.14)
+TieJointKeep = dict(N=(119.0, 138.0, 149.5, 161.0, 300.0, 332.09),
+                    P=(224.0, 234.45, 147.0, 161.0, 270.0, 318.0))
 # CHANGED (#442, storage lead 2026-12-08): 17 west (x 156..190 before), so the post's foot keeps 1.5 to bar M (x 174).
 # MODEL ONLY: the post (15-48) and its riser tie post (15-49) are not to be built, #390 removes both; the shift keeps the
 # overlap checks honest until #390 deletes them
@@ -1497,6 +1507,9 @@ KeepIns = [
                                                                                     # z 332.09..336.85 (B: to 331)
              ("box", TieKeep["X"][0], TieKeep["X"][1], TieKeep["Y"][0], TieKeep["Y"][1], TieKeep["Z"][0], TieKeep["Z"][1]),
              ("box", 138.0, 148.0, 146.0, 161.0, 312.0, 325.0),
+             # ADDED (#458): the StorageTie's end joints (TieJointKeep)
+             ("box",) + TieJointKeep["N"],
+             ("box",) + TieJointKeep["P"],
          ],
          Cuts=["MotorCableRoute", "SensorCableRoute"]),
     # The pad ring and its riser rise above the library ceiling, to S0, when a column is empty. The head's
@@ -1529,8 +1542,9 @@ KeepIns = [
               CartSpine["BaseZ1"], CartSpine["Z"][0]),
              ("box", CartSpine["BaseX1Riser"], CartSpine["X"][1], CartSpine["Y"][0], CartSpine["YRiser"],
               CartSpine["BaseZ1"], CartSpine["Z"][0]),
-             # the spine's PE lug on its -x face under the StorageTie
-             ("box", 228.5, CartSpine["X"][0], 148.0, 160.0, 284.0, 296.0),
+             # the spine's PE lug on its -x face. CHANGED (#458): z 256..268 (284..296 before), under the StorageTie's
+             # +x bracket (TieJointKeep P from z 270), which takes the face at z 270..318
+             ("box", 228.5, CartSpine["X"][0], 148.0, 160.0, 256.0, 268.0),
              ("box", CartSpine["SaddleX0"], CartSpine["X"][1], CartSpine["BaseY"][0], CartSpine["YRiser"], 0.0,
               CartSpine["BaseZ1"]),
              ("box", CartSpine["SaddleX0"], CartSpine["BaseX1Riser"], CartSpine["YRiser"], CartSpine["BaseY"][1], 0.0,

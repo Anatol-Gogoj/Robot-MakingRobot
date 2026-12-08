@@ -202,8 +202,19 @@
 # the library block and tab screws are flat heads (the worm housing stands 2.1 in front of plate A); the four 608
 # carriers are one part (15-31); the spine tube (15-80) and the printed tie base (15-83) are parts. ADDED: the Holes
 # check, the copies check, and per part a holes notes file, a template (laser, drilled in house) or a drawing
-# (machined, stock), with the STEP as the shop gets it (ShopShape). Left out: the StorageTie's end joints (no room in the
-# interface's keep-ins; storage lead).
+# (machined, stock), with the STEP as the shop gets it (ShopShape). #427 left the StorageTie's end joints out (no room in
+# the interface's keep-ins); #458 designs them (below).
+#
+# StorageTie end joints (#458; storage lead 2026-12-08, interface: SI TieJointKeep). Bent end tabs on the tie were ruled
+# out: SendCutSend's .074 mild steel bend (effective radius .063, die .472, cut features at least half the die from the
+# bend line, https://sendcutsend.com/bending-calculator/ and /guidelines/bend-deformation/) puts any hole beside a bend
+# at least 3.5 + r off the tie's plane, which is in the cartridge spine's corner at +x (the tie is on the spine's
+# centreline) and on mask A's ear at -x. The tie stays a flat laser part (15-47 v04, every hole laser cut) and is
+# screwed face to face to a side bracket at each end, friction joints (TieJoint): at -x a 6061 flat bar under the head
+# plate's arm (15-88, stock, sawn and drilled), screwed down through the arm by 2 x M3 in counterbores, holding the tie by
+# 2 x M3 tapped in it; at +x a machined 6061 block on the spine's -x face (15-87, SendCutSend CNC), 2 x M4 into the
+# spine's wall under the tie and 2 x M3 tapped in it for the tie. The spine's PE lug moves to z 262 (PC PeZ). The
+# joints' stiffness is in the prop (kPropX) and their S1, S2 and S3 rows are under Structure.
 
 import csv
 import math
@@ -245,7 +256,7 @@ def LoadGenerator(name):
 
 IF = LoadGenerator("build_stowage_interface.py")
 
-Version = "v20261208-I"     # CHANGED (#460): both MGN7H screw columns (RailX 243, 1/4 in carriage plates, square
+Version = "v20261208-J"     # CHANGED (#458): the StorageTie's end joints (TieJoint); v20261208-I (#460): both MGN7H screw columns (RailX 243, 1/4 in carriage plates, square
                             # -x end, 8 clamp bars); v20261208-H (#427): every screw's holes and the part files;
                             # v20261208-G (#441): worm stage
                             # pinned, held down and located; v20261208-F (#442) put
@@ -268,7 +279,7 @@ PartFiles = {
     # CHANGED (#441): v05, the worm housing's 4 holes tapped M3 at the floor's corners (were M3 countersunk from below)
     "LibBasePlate": "15-13_Lib_sole_plate_v06_6061_6.35mm_1pcs_laser",
     # CHANGED (#417): v04, the web joins the arm. CHANGED (#439): v05, its wide part over the wider cheeks (to x 132.75)
-    "LibHeadPlate": "15-14_Lib_head_plate_v06_6061_4.76mm_1pcs_laser",
+    "LibHeadPlate": "15-14_Lib_head_plate_v07_6061_4.76mm_1pcs_laser",     # CHANGED (#458): 2 x M3 counterbores
     # CHANGED (#439): the cheeks hang on draw screws and differ (LA CheekXSide): 15-15 is the hub (-y) cheek, v04, and
     # the plain (+y) cheek is 15-68
     "LibIdlerCheek": "15-15_Lib_idler_cheek_hub_v05_6061_6.35mm_1pcs_laser",
@@ -317,7 +328,8 @@ PartFiles = {
     "WormSpacerRibCart": "15-79_Cart_worm_spacer_rib_v01_1pcs_N0.4_PETG",
     # CHANGED (#430): v04, the head's slot down the +x wall and 2 x M4 tapped in the -x wall
     # CHANGED (#436): v05, the spigot clamp's 2 x 4.5 holes in the -x wall
-    "CartSpine": "15-37_Cart_spine_v07_steel_tube_0.75in_0.120in_wall_1pcs_stock",     # CHANGED (#460): rail holes
+    # CHANGED (#460): v07, the rail holes; CHANGED (#458): v08, the tie bracket's 2 x M4 and the PE lug at z 262
+    "CartSpine": "15-37_Cart_spine_v08_steel_tube_0.75in_0.120in_wall_1pcs_stock",
     # CHANGED (#436): v03, 3/4 in 1018 bar, the axial M5's hole and the rail relief band
     "CartSaddle": "15-38_Cart_saddle_v05_1018_bar_0.75in_1pcs_stock",     # CHANGED (#460): the rail relief band
     # CHANGED (#442): v03, 6.35 shorter (they stand on the sole)
@@ -333,7 +345,10 @@ PartFiles = {
     "CarriageArmC": "15-44_Cart_carriage_C_v06_6061_1pcs_machined",
     "CarriageArmD": "15-45_Cart_carriage_D_v06_6061_1pcs_machined",
     "PadCart": "15-46_Cart_pad_v03_6061_4.76mm_2pcs_laser",
-    "StorageTie": "15-47_Storage_tie_v03_mild_steel_1.88mm_1pcs_laser",
+    "StorageTie": "15-47_Storage_tie_v04_mild_steel_1.88mm_1pcs_laser",     # CHANGED (#458): bracket holes
+    # ADDED (#458): the StorageTie's end brackets (storage lead's numbers)
+    "TieBracketP": "15-87_Tie_bracket_cart_v01_6061_1pcs_machined",
+    "TieBracketN": "15-88_Tie_bracket_lib_v01_6061_bar_0.25x1in_1pcs_stock",
     "StowPointPost": "15-48_Stow_point_post_v02_1018_bar_12mm_welded_1pcs_TBD",
     "RiserTiePost": "15-49_Riser_tie_post_v01_1018_bar_12mm_welded_1pcs_TBD",
     # ADDED (#430): the bottom idler block's angle, cut and drilled by hand from steel angle stock
@@ -794,11 +809,65 @@ LA = dict(
 # CHANGED (#417): a bridge joins the arm to the plate's wide part (HeadWeb, the storage lead's pick). v4's narrow and
 # wide parts no longer reached the arm, so from v4 to #417 the arm was a separate solid and the prop force had no path
 # into the spine top.
-ST = dict(X=(138.0, 234.45), Y=(152.75, 154.63), T=1.88, TubeFaceY=(151.69, 155.69), Z=(300.0, 337.0),
+# CHANGED (#458): the end joints are designed (TieJoint). The tie runs from x 121.75 (under the arm) to 233.95 (0.5 off
+# the spine's -x face); under the arm (x < ArmStepX) its top is ArmTopZ, 0.59 under the arm's underside
+ST = dict(X=(121.75, 233.95), Y=(152.75, 154.63), T=1.88, TubeFaceY=(151.69, 155.69), Z=(300.0, 337.0),
           Arm=[(110.0, 164.15), (129.0, 164.15), (138.0, 158.0), (138.0, 150.0), (126.0, 150.0)],
           PeX=143.0, PeZ=318.5, PeR=4.0, PeH=6.0,
           # ADDED (#417): the bridge from the arm to the plate's wide part (HeadWeb) laps this far into each
-          WebLap=1.0)
+          WebLap=1.0,
+          ArmStepX=138.5, ArmTopZ=331.5)
+# ADDED (#458, storage lead 2026-12-08): the StorageTie's end joints, each a side bracket on the tie's +y face held by
+# friction (the screws' preload, Mat Mu), inside SI.TieJointKeep.
+#   N (-x, 15-88): 6061 flat bar 1/4 x 1 in (stock size ASSUMED, part number not read), sawn 13.5 long, its 25.4 side
+#   vertical, its top flat on the head plate arm's underside; 2 x M3 x 8 socket head in counterbores 6.0 x 3.2 deep in
+#   the arm (drilled in house: 3.4 is under the plate's 4.76), the heads under the arm's top, tapped in the bar (6.44
+#   engaged; the bar's end x 133.0 keeps 1.1 of wall: the beam arm's tapped hole in the arm at x 134.6 ends at its
+#   underside, over y <= 154.75); 2 x M3 x 8 socket head from the tie's -y side through the tie, tapped through the bar (6.12 engaged). No
+#   nut fits there: one on the bar's +y face would stand 1.0 off carriage A at best (storage lead's rule 2). The arm
+#   screws sit between the arm's two sloped edges (walls 1.07 and 1.48, the counterbores 1.1 apart); flat heads would not
+#   fit (their 6.72 mouths left 0.06 to the -y edge, first run of #458).
+#   P (+x, 15-87): machined 6061 L block (SendCutSend CNC), its lower part across the spine's -x face under the tie, its
+#   upper part on the tie's +y face; 2 x M4 x 8 socket head in counterbores along x, on the spine's centreline, tapped in
+#   the spine's 3.05 -x wall, the tips 0.6 short of the bore's face (D's beam cable runs in the bore); 2 x M3 x 8 socket
+#   head from the tie's -y side, tapped in the block (6.12 engaged). A nut on the block's +y face would meet pad C.
+# Stock angle cannot make either bracket: at +x the M4s must sit on the spine's centreline under the tie (the face's
+# flat), which no constant section beside the tie reaches; at -x a 3/4 x 3/4 x 1/8 angle needs a ripped leg, and the nut
+# under its horizontal leg meets the leg's fillet or comes 0.9 off carriage A.
+TieJoint = dict(
+    N=dict(X=(119.5, 133.0), Y=(154.63, 160.98), Z=(306.69, 332.09),
+           TieScrewX=127.1, TieScrewZ=(316.0, 325.0), TieScrewL=8.0,
+           ArmScrewX=(123.55, 130.65), ArmScrewY=157.6, ArmScrewL=8.0, ArmCbore=(3.0, 3.2)),
+    P=dict(X=(224.0, 234.45), Y=(147.0, 161.0), Z=(270.0, 318.0), StepZ=299.5,
+           TieScrewX=229.2, TieScrewZ=(304.5, 313.5), TieScrewL=8.0,
+           SpineScrewZ=(280.0, 292.0), SpineScrewL=8.0, SpineScrewSeatX=228.9, Cbore=(4.0, 4.9)),
+    # tightening torques (ASSUMED; dry or with medium threadlocker, Mat TorqueK) and the friction faces (Mat Mu). The M4
+    # into the spine's 3.05 wall engages only 2.45 (its tip stays out of the bore). CHANGED (storage lead 2026-12-08):
+    # 0.4 N.m, not 0.6: at 0.6 the highest preload with the S2 tension (1065 N) stood close to that thread's strip / 1.3
+    # (1226 N), and a hand over-torque strips it with no warning; the bracket's own friction on the spine (TieJointChecks)
+    # needs only the lowest preload at 0.4 (500 N each)
+    TorqueM3=0.6, TorqueM4=0.4,
+)
+
+
+def TieShape():
+    """ADDED (#458): the StorageTie's outline, flat: full height from the arm's step to its +x end, its top lowered to
+    ArmTopZ under the head plate's arm (x < ArmStepX), where it reaches the -x bracket."""
+    y0, y1 = ST["Y"]
+    return Box(ST["X"][0], ST["ArmStepX"], y0, y1, ST["Z"][0], ST["ArmTopZ"]).fuse(
+        Box(ST["ArmStepX"], ST["X"][1], y0, y1, ST["Z"][0], ST["Z"][1])).removeSplitter()
+
+
+def TieBrackets():
+    """ADDED (#458): the StorageTie's two end brackets (TieJoint): N, the 6061 bar under the arm (15-88); P, the machined
+    6061 L block on the cartridge spine (15-87), its lower part across the spine's face, its upper part on the tie's
+    +y face."""
+    n, p = TieJoint["N"], TieJoint["P"]
+    bN = Box(n["X"][0], n["X"][1], n["Y"][0], n["Y"][1], n["Z"][0], n["Z"][1])
+    bP = Box(p["X"][0], p["X"][1], p["Y"][0], p["Y"][1], p["Z"][0], p["StepZ"]).fuse(
+        Box(p["X"][0], p["X"][1], ST["Y"][1], p["Y"][1], p["StepZ"], p["Z"][1])).removeSplitter()
+    return [Item("TieBracketN", "StorageTie", bN, "cut", TolGreen, None, "TieBracketN"),
+            Item("TieBracketP", "StorageTie", bP, "cut", TolGreen, None, "TieBracketP")]
 
 
 def HeadWeb(ch):
@@ -1035,9 +1104,9 @@ PC = dict(
     TubeFlatGap=1.0, TubeMinWall=1.5,
     WebChS0=40.0, WebChStep=0.25,     # ADDED (#460): where WebChannelSections slices the web root, and how often
     BeltPreload=25.0,       # CHANGED (v3, #282 review) from 10 N: at 10 N the run carrying C (15.6 N full) went slack
-    # PE (ADR-0009): the spine gets its own home-run lead to the gantry's ground bar, on an M5 rivet nut in its -x face
-    # at z 290, under the StorageTie (z >= 300), off every moving part
-    PeLugH=5.0, PeLugR=4.75, PeZ=290.0,   # M5 ring lug OD 9.5 ASSUMED, on the spine's -x face under the tie
+    # PE (ADR-0009): the spine gets its own home-run lead to the gantry's ground bar, tapped M5 in its -x face (#416),
+    # off every moving part. CHANGED (#458): z 262 (290 before), under the StorageTie's +x bracket (TieJoint P, from z 270)
+    PeLugH=5.0, PeLugR=4.75, PeZ=262.0,   # M5 ring lug OD 9.5 ASSUMED, on the spine's -x face under the bracket
 )
 
 # ---- CHANGED, new (lane cart-fixed): materials for the structural checks (v2 brief)
@@ -1630,9 +1699,11 @@ def LibFixed(g):
     head = head.fuse(web.extrude(V(0, 0, LA["HeadT"]))).removeSplitter()
     items.append(Item("LibHeadPlate", grp, head, "cut", TolYellow, None, "LibHeadPlate"))
     # ADDED (v3): the StorageTie (group StorageTie, owned by the LibraryTower keep-in) and its PE screw
-    tie = Box(ST["X"][0], ST["X"][1], ST["Y"][0], ST["Y"][1], ST["Z"][0], ST["Z"][1])
+    tie = TieShape()
     tie = tie.cut(CylY(2.75, ST["Y"][0] - 1, ST["Y"][1] + 1, ST["PeX"], ST["PeZ"]))
     items.append(Item("StorageTie", "StorageTie", tie, "steel", Dark, None, "StorageTie"))
+    # ADDED (#458): the end brackets (TieJoint); their holes come from the fastener table
+    items += TieBrackets()
     items.append(Item("PeLugTie", "StorageTie", CylY(ST["PeR"], ST["Y"][0] - ST["PeH"], ST["Y"][1] + ST["PeH"],
                                                      ST["PeX"], ST["PeZ"]).cut(
         Box(ST["X"][0], ST["X"][1], ST["Y"][0], ST["Y"][1], ST["Z"][0], ST["Z"][1])).fuse(
@@ -3647,7 +3718,7 @@ def CartGeom_SpineX0():
 
 def NewAngles(g):
     """ADDED (#427): the steel angles this issue designs (FX): 15-81 at the spine foot and 15-82 under the head plate
-    (the StorageTie's ends are left out: HoleExempt). Leg and thickness from SI.EndAngle (3/4 x 3/4 x 1/8 in, ASSUMED)."""
+    Leg and thickness from SI.EndAngle (3/4 x 3/4 x 1/8 in, ASSUMED)."""
     a = SI.EndAngle
     t, leg = a["T"], a["Leg"]
     items = []
@@ -3666,6 +3737,36 @@ def NewAngles(g):
         items.append(Item("HeadAngle" + nm, "LibTower", LibAngle(hx0, hx1, yf, s, hz0, leg, FX["HeadAngleOut"], t),
                           "steel", Dark, None, "LibHeadAngle"))
     return items
+
+
+TieLabels = dict(   # ADDED (#458): the StorageTie's end joints (Joints, BomFasteners, the fastener table)
+    Tie="StorageTie ends to their brackets: 2 x M3 socket head per end, through the tie, tapped in the bracket",
+    Spine="StorageTie +x bracket to the cartridge spine: 2 x M4 in counterbores, tapped in the spine's -x wall",
+    Arm="StorageTie -x bracket to the head plate arm: 2 x M3 socket head in counterbores in the arm, tapped in the "
+        "bracket")
+
+
+def TieFasteners(g):
+    """ADDED (#458): the StorageTie's end joints (TieJoint) in the fastener table."""
+    n, p = TieJoint["N"], TieJoint["P"]
+    yL = CartGeom(g)["yL"]
+    out = []
+    for z in n["TieScrewZ"]:
+        out.append(F_(TieLabels["Tie"], "M3", "SHCS", V(n["TieScrewX"], ST["Y"][0], z), YP, n["TieScrewL"],
+                      [("StorageTie", "clear"), ("TieBracketN", "tap")]))
+    for z in p["TieScrewZ"]:
+        out.append(F_(TieLabels["Tie"], "M3", "SHCS", V(p["TieScrewX"], ST["Y"][0], z), YP, p["TieScrewL"],
+                      [("StorageTie", "clear"), ("TieBracketP", "tap")]))
+    ar, ad = n["ArmCbore"]
+    for x in n["ArmScrewX"]:
+        out.append(F_(TieLabels["Arm"], "M3", "SHCS", V(x, n["ArmScrewY"], LA["HeadZ0"] + LA["HeadT"] - ad), ZN,
+                      n["ArmScrewL"], [("LibHeadPlate", "cbore", (ar, ad + 1.0)), ("TieBracketN", "tap")]))
+    cr, cd = p["Cbore"]
+    for z in p["SpineScrewZ"]:
+        # through-tapped in the wall (the drill runs 1.5 past the tip, out of the 3.05 wall into the bore)
+        out.append(F_(TieLabels["Spine"], "M4", "SHCS", V(p["SpineScrewSeatX"], yL, z), XP, p["SpineScrewL"],
+                      [("TieBracketP", "cbore", (cr, cd + 1.0)), ("CartSpine", "tap", 1.5)]))
+    return out
 
 
 def Fasteners(g, pads=None, fixed=True):
@@ -3751,6 +3852,7 @@ def FixedFasteners(g):
     out.append(F_("PE leads: library spine (tapped M5), StorageTie (5.5 hole and an M5 nut)", "M5", "SHCS",
                   V(ST["PeX"], ST["Y"][1] + 1.0, ST["PeZ"]), YN, 2.0 + ST["T"] + 3.0,
                   [("PeLugTie", "bought"), ("StorageTie", "clear", 5.5)]))
+    out += TieFasteners(g)          # ADDED (#458)
     # idler cheeks: the draw screws (#439), edge-tapped CheekScrewDepth in the cheek's top
     ch = g["LibGeo"]["cheek"]
     cz0, cz1 = CheekZ("AB")
@@ -4142,12 +4244,7 @@ def IsEdgeTap(f, it):
 
 
 # BoM fastener rows that the fastener table leaves out on purpose, with the reason (printed in the Holes section)
-HoleExempt = {
-    "StorageTie ends: a steel angle and 2 x M4 each end":
-        "not designed: no bracket fits the interface's keep-ins at either end (the StorageTie's corridor is 2.0 thick; "
-        "at -x the head plate's arm box gives 5.3 beside the tie under the plate, where the PE lug stands at x 143; at "
-        "+x the spine's -x face holds the cartridge PE lug and the idler head's screws); needs room from the storage "
-        "lead, follow-up (#427)"}
+HoleExempt = {}     # CHANGED (#458): the StorageTie's end joints are designed (TieJoint); nothing is left out
 
 
 def HoleChecks(g, fixed, refs):
@@ -5939,6 +6036,9 @@ def Checks(g, fixed, refs, brackets, notch):
     sl, rows, sb = CartStructure(g)
     out.extend(sl)
     bad += sb
+    tl_, tb_ = TieJointChecks(g, fixed)       # ADDED (#458)
+    out += tl_
+    bad += tb_
     jl, jb = Joints(g, fixed, refs)
     out += jl
     bad += jb
@@ -5963,8 +6063,9 @@ def Checks(g, fixed, refs, brackets, notch):
     Line("  belt and rack teeth; the screws themselves (CHANGED #427: their holes are cut from the fastener table and")
     Line("  checked under Holes; the screws are BoM lines); threads (drawn at the tap drill); covers over the pulley nips")
     Line("  and the worm mesh; the tubes' and cages' supports; D's optional beam (not placed); the beam elements inside")
-    Line("  their holders, their slits and leads (the leads are keep-in channels, checked above); the StorageTie's bend")
-    Line("  radius (drawn sharp); the mounts' T-nuts and nylocs, the T-slot tie mounts and the shims (#442: BoM)")
+    Line("  their holders, their slits and leads (the leads are keep-in channels, checked above); the mounts' T-nuts and")
+    Line("  nylocs, the T-slot tie mounts and the shims (#442: BoM); the StorageTie's screws (their heads are checked in")
+    Line("  the StorageTie end joints section)")
     return out, bad, warn
 
 
@@ -6409,8 +6510,19 @@ def Joints(g, fixed, refs=()):
     rows.append(("cartridge bottom idler angle to the sole: 2 x M3 flat head, tapped in the sole", "M3", mT_ / lFoot,
                  "the strand's %.0f N at z %.0f, %.2f N.m about the foot's -y edge, on the far screw %.1f from it, in "
                  "tension" % (fyB, P["ShaftZ"], mT_ / 1000.0, lFoot)))
-    rows.append(("StorageTie ends: a steel angle and 2 x M4 each end", "M4", STR["TieS2"],
-                 "the S2 prop force %.1f N on one screw, in shear" % STR["TieS2"], "s"))
+    # CHANGED (#458): the end joints (TieJoint, TieJointLoads); friction carries the prop (TieJointChecks), the rows
+    # take the screws without it: the tie screws in shear, the bracket screws in tension from the brackets' prying
+    tjl = TieJointLoads(g, STR["TieS2"])
+    rows.append((TieLabels["Tie"], "M3", STR["TieS2"] / 2,
+                 "the S2 prop force %.1f N on the two screws of one end, in shear (no friction counted)" % STR["TieS2"],
+                 "s"))
+    rows.append((TieLabels["Spine"], "M4", tjl["P"]["t"],
+                 "the prop %.1f N at the tie screws, %.1f over the block's bottom edge, pries it about that edge: the "
+                 "upper screw in tension" % (STR["TieS2"], tjl["P"]["lever"])))
+    rows.append((TieLabels["Arm"], "M3", tjl["N"]["t"] + STR["TieS2"] / 2,
+                 "the prop %.1f N at the tie screws, %.1f under the arm, pries the bar about its end edge: the far "
+                 "screw in tension %.1f, plus the shear half %.1f added" % (STR["TieS2"], tjl["N"]["lever"],
+                                                                            tjl["N"]["t"], STR["TieS2"] / 2)))
     # CHANGED (#436, #443): the tube is clamped on the foot's spigot by 2 x M5 along x through the fin
     pL_ = LA["FootSpigot"]["Torque"] * 1000.0 / (Mat["TorqueK"][1] * 5.0)
     rows.append(("library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin", "M5", pL_,
@@ -7080,6 +7192,198 @@ def WebChannelSections(g, k):
     return out
 
 
+def TieJointLoads(g, f):
+    """ADDED (#458): the bracket screws' tension from prop force f (N) along x at the tie screws. P: the block pries about
+    its bottom edge on the spine's face, its screws at d from that edge, the far one taking f lever d_max / sum d^2. N:
+    the bar pries about an end edge on the arm's underside, the prop's lever its depth under the arm."""
+    n, p = TieJoint["N"], TieJoint["P"]
+    zt = sum(p["TieScrewZ"]) / 2
+    dP = [z - p["Z"][0] for z in p["SpineScrewZ"]]
+    levP = zt - p["Z"][0]
+    tP = f * levP * max(dP) / sum(d * d for d in dP)
+    levN = n["Z"][1] - sum(n["TieScrewZ"]) / 2
+    tN = 0.0
+    for edge in n["X"]:
+        dN = [abs(x - edge) for x in n["ArmScrewX"]]
+        tN = max(tN, f * levN * max(dN) / sum(d * d for d in dN))
+    return dict(N=dict(t=tN, lever=levN), P=dict(t=tP, lever=levP, d=dP))
+
+
+def TieJointStiffness(g):
+    """ADDED (#458): each end joint's stiffness along x at the tie screws (N/mm), friction holding (no slip).
+    N: the head plate's bridge twists under the prop's moment about y (lever: the tie screws to the arm's mid-plane;
+    the bridge as kHead takes it, hb x HeadT, hL long, Saint-Venant), in series with the arm screws' stretch as the bar
+    rocks on its end edge, and the bar's own bending (stiff). P: the block rocks on its bottom edge against the two M4,
+    each the screw's stretch in series with the spine wall's local bending (a fixed-fixed strip across the bore, 10
+    wide), and the upper part bends as a cantilever from the step."""
+    Ea, Ga, Es = Mat["AlE"], Mat["AlG"], Mat["StE"]
+    n, p = TieJoint["N"], TieJoint["P"]
+    As = {"M3": 5.03, "M4": 8.78}
+    hw = HeadWeb(g["LibGeo"]["cheek"])
+    hb, hL, hT = hw[2][0] - hw[0][0], g["LibGeo"]["cheek"]["hub"][0] - (ST["Y"][0] + ST["Y"][1]) / 2, LA["HeadT"]
+    zt = sum(n["TieScrewZ"]) / 2
+    e = LA["HeadZ0"] + hT / 2 - zt
+    kTw = Ga * RectJ(hb, hT) / (e * e * hL)
+    lN = n["Z"][1] - zt
+    kS = Es * As["M3"] / (n["ArmScrewL"])
+    kRock = 1e18
+    for edge in n["X"]:
+        kRock = min(kRock, kS * sum((x - edge) ** 2 for x in n["ArmScrewX"]) / lN ** 2)
+    xLen, yTh, zH = n["X"][1] - n["X"][0], n["Y"][1] - n["Y"][0], lN
+    kBarN = 3 * Ea * (yTh * xLen ** 3 / 12) / zH ** 3
+    kN = 1.0 / (1.0 / kTw + 1.0 / kRock + 1.0 / kBarN)
+    w, span, t = 10.0, PC["SpineBY"] - 2 * PC["SpineWall"], PC["SpineWall"]
+    kWall = 192 * Es * (w * t ** 3 / 12) / span ** 3
+    kSP = 1.0 / (1.0 / (Es * As["M4"] / p["SpineScrewL"]) + 1.0 / kWall)
+    lev = sum(p["TieScrewZ"]) / 2 - p["Z"][0]
+    kRockP = kSP * sum((z - p["Z"][0]) ** 2 for z in p["SpineScrewZ"]) / lev ** 2
+    xP, yP, lU = p["X"][1] - p["X"][0], p["Y"][1] - ST["Y"][1], sum(p["TieScrewZ"]) / 2 - p["StepZ"]
+    kLeg = 3 * Ea * (yP * xP ** 3 / 12) / lU ** 3
+    kP = 1.0 / (1.0 / kRockP + 1.0 / kLeg)
+    return dict(N=dict(k=kN, twist=kTw, rock=kRock, bar=kBarN, e=e, J=RectJ(hb, hT), hb=hb, hL=hL),
+                P=dict(k=kP, rock=kRockP, leg=kLeg, wall=kWall, lever=lev, lU=lU, xP=xP, yP=yP))
+
+
+def TieShapeEdge(x, z):
+    """ADDED (#458): the least distance from a point of the tie's plane (x, z) to the tie's outline (TieShape), in 2D."""
+    x0, x1, xs = ST["X"][0], ST["X"][1], ST["ArmStepX"]
+    z0, z1, za = ST["Z"][0], ST["Z"][1], ST["ArmTopZ"]
+    poly = [(x0, z0), (x1, z0), (x1, z1), (xs, z1), (xs, za), (x0, za)]
+    best = 1e9
+    for (ax, az), (bx, bz) in zip(poly, poly[1:] + poly[:1]):
+        dx, dz = bx - ax, bz - az
+        t = max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
+        best = min(best, math.hypot(x - (ax + t * dx), z - (az + t * dz)))
+    return best
+
+
+def TieJointChecks(g, fixed):
+    """ADDED (#458): the StorageTie's end joints (TieJoint) under S1, S2 and S3: friction (slip), stiffness (the joints'
+    share of the prop's travel), stresses; the threads' engagement and strip; the tie's hole edge distances (1.5 d);
+    the M4 tips short of the spine's bore; every screw head clear of every moving part over 13 states per tower."""
+    out, bad = ["StorageTie end joints (ADDED #458; storage lead 2026-12-08): flat tie, side brackets 15-88 (-x) and "
+                "15-87 (+x), friction joints"], 0
+    Ea, Ga = Mat["AlE"], Mat["AlG"]
+    aAl = Mat["AlYield"] / Mat["YieldSF"]
+    kLo, kHi = Mat["TorqueK"]
+    n, p = TieJoint["N"], TieJoint["P"]
+    tjk = TieJointStiffness(g)
+    fs = {"S1": STR["TieS1"], "S2": STR["TieS2"], "S3": STR["TieS3"]}
+    dmax = {"S1": Mat["S1Max"], "S2": None, "S3": Mat["S3Max"]}
+    preLo = TieJoint["TorqueM3"] * 1000.0 / (kHi * 3.0)
+    fric = Mat["Mu"] * 2 * preLo
+    preLoM4 = TieJoint["TorqueM4"] * 1000.0 / (kHi * 4.0)      # ADDED (storage lead): 15-87 on the spine
+    fricM4 = Mat["Mu"] * 2 * preLoM4
+    out.append("  prop force: S1 %.1f N (every fill), S2 %.1f N (stall), S3 %.1f N (20 N on the idler head); friction per "
+               "end %.0f N (2 x M3 at %.1f N.m, the lowest preload %.0f N, Mu %.2f); 15-87 on the spine %.0f N (2 x M4 at "
+               "%.1f N.m, the lowest preload %.0f N)" % (
+                   fs["S1"], fs["S2"], fs["S3"], fric, TieJoint["TorqueM3"], preLo, Mat["Mu"], fricM4,
+                   TieJoint["TorqueM4"], preLoM4))
+    out.append("  member                   | case | load                                     | deflection            | "
+               "stress               | verdict")
+
+    def Row(member, case, load, defl, dlim, sig, slim, note="", extraOk=True):
+        nonlocal bad
+        ok = (defl is None or dlim is None or abs(defl) <= dlim + 1e-9) and (sig is None or sig <= slim + 1e-9) and extraOk
+        bad += 0 if ok else 1
+        dtx = "-" if defl is None else ("%.4f mm" % abs(defl) + ("" if dlim is None else " (<= %.2f)" % dlim))
+        stx = "-" if sig is None else "%.1f MPa (<= %.0f)" % (sig, slim)
+        out.append("  %-24s | %-4s | %-40s | %-21s | %-20s | %s" % (member, case, load, dtx, stx, "ok" if ok else "FAIL"))
+        if note:
+            out.append("      " + note)
+
+    tw = tjk["N"]
+    for case in ("S1", "S2", "S3"):
+        f = fs[case]
+        slipOk = f <= fric / 1.5
+        # N: the arm's twist (shear tau = M t / J), the bar's bending at the arm (section y x, depth x)
+        m = f * tw["e"]
+        tau = m * LA["HeadT"] / tw["J"]
+        Row("-x joint (15-88, arm)", case, "prop %.1f N, %.1f under the arm" % (f, tw["e"]), f / tw["k"], dmax[case],
+            math.sqrt(3) * tau, aAl, "the bridge's twist %.0f, the screws' rocking %.0f, the bar %.0f N/mm; no slip "
+            "(%.1f N on %.0f N of friction, >= 1.5): %s" % (tw["twist"], tw["rock"], tw["bar"], f, fric,
+                                                          "ok" if slipOk else "FAILED"), slipOk)
+        # ADDED (storage lead 2026-12-08): the bracket 15-87 on the spine's face, its own slip on the 2 x M4's preload
+        slipM4 = f <= fricM4 / 1.5
+        Row("+x bracket on the spine", case, "prop %.1f N in the M4 joint's face" % f, None, None, None, 0.0,
+            "no slip on the spine's face: %.1f N on %.0f N of friction (2 x M4 at %.1f N.m, the lowest preload %.0f N "
+            "each, Mu %.2f), >= 1.5: %s" % (f, fricM4, TieJoint["TorqueM4"], preLoM4, Mat["Mu"],
+                                            "ok" if slipM4 else "FAILED"), slipM4)
+        pp = tjk["P"]
+        sigLeg = f * pp["lU"] / (pp["yP"] * pp["xP"] ** 2 / 6)
+        Row("+x joint (15-87, spine)", case, "prop %.1f N, %.1f over its bottom edge" % (f, pp["lever"]),
+            f / pp["k"], dmax[case], sigLeg, aAl, "the block rocking on the M4 and the wall %.0f, its upper part %.0f "
+            "N/mm (wall %.0f per screw); no slip (%.1f N on %.0f N): %s" % (pp["rock"], pp["leg"], pp["wall"], f, fric,
+                                                                            "ok" if slipOk else "FAILED"), slipOk)
+    # threads: engagement and strip (the preload at its highest under strip / StripSF, Mat)
+    tjl = TieJointLoads(g, fs["S2"])
+    out.append("  threads (engaged length less one pitch's lead-in; strip pi d Le / 2 x 0.58 x yield of the tapped part; "
+               "the highest preload plus the S2 tension at most strip / %.1f; M3 in a bracket engaged >= 4.5, storage "
+               "lead):" % Mat["StripSF"])
+    # the tie screws carry the prop in shear (no tension); the bracket screws the prying tension (TieJointLoads)
+    thr = [("tie screws in 15-88", "M3", TieJoint["TorqueM3"], n["TieScrewL"] - ST["T"], Mat["AlYield"], 4.5, 0.0),
+           ("tie screws in 15-87", "M3", TieJoint["TorqueM3"], p["TieScrewL"] - ST["T"], Mat["AlYield"], 4.5, 0.0),
+           ("arm screws in 15-88", "M3", TieJoint["TorqueM3"], n["ArmScrewL"] - (LA["HeadT"] - n["ArmCbore"][1]),
+            Mat["AlYield"], 4.5, tjl["N"]["t"]),
+           ("15-87 to the spine wall", "M4", TieJoint["TorqueM4"], p["SpineScrewSeatX"] + p["SpineScrewL"] - p["X"][1],
+            Mat["A36Yield"], None, tjl["P"]["t"])]
+    for nm, sz, tq, eng, yld, need, tS2 in thr:
+        d = float(sz[1:])
+        le = eng - Mat["LeadIn"][sz]
+        strip = math.pi * d * le / 2 * 0.58 * yld
+        pHi = tq * 1000.0 / (kLo * d)
+        ok = pHi + tS2 <= strip / Mat["StripSF"] + 1e-9 and (need is None or eng >= need - 1e-9)
+        bad += 0 if ok else 1
+        out.append("    %-24s %s at %.1f N.m: engaged %.2f%s, preload up to %.0f N + S2 %.0f N, strip %.0f / %.1f = %.0f"
+                   "  %s" % (nm, sz, tq, eng, "" if need is None else " (>= %.1f)" % need, pHi, tS2, strip,
+                             Mat["StripSF"], strip / Mat["StripSF"], "ok" if ok else "FAILED"))
+    # the M4 tips: at or short of the bore's face (D's beam cable runs in the bore)
+    tip = p["SpineScrewSeatX"] + p["SpineScrewL"]
+    bore = CartGeom_SpineX0() + PC["SpineWall"]
+    ok = tip <= bore + 1e-9
+    bad += 0 if ok else 1
+    out.append("  15-87's M4 x %.0f tips at x %.2f, %.2f short of the spine's bore face (x %.2f; nothing may stand in the "
+               "bore)  %s" % (p["SpineScrewL"], tip, bore - tip, bore, "ok" if ok else "FAILED"))
+    # the tie's holes: edge distance at least 1.5 d to the tie's outline
+    holes = [(x_, z_, 3.0) for z_ in n["TieScrewZ"] for x_ in (n["TieScrewX"],)] + \
+            [(x_, z_, 3.0) for z_ in p["TieScrewZ"] for x_ in (p["TieScrewX"],)] + [(ST["PeX"], ST["PeZ"], 5.0)]
+    worst = None
+    for x_, z_, d in holes:
+        e_ = TieShapeEdge(x_, z_)
+        r_ = e_ / d
+        if worst is None or r_ < worst[0]:
+            worst = (r_, e_, d, x_, z_)
+        if e_ < 1.5 * d - 1e-6:
+            bad += 1
+            out.append("    tie hole at (%.2f, %.2f): edge %.2f under 1.5 d = %.2f  FAILED" % (x_, z_, e_, 1.5 * d))
+    out.append("  the tie's %d holes (laser, 3.4 and 5.5, over its %.2f): edge distance >= 1.5 d; least %.2f d (%.2f at "
+               "(%.2f, %.2f))  %s" % (len(holes), ST["T"], worst[0], worst[1], worst[3], worst[4],
+                                      "ok" if worst[0] >= 1.5 - 1e-6 else "FAILED"))
+    # every socket head clear of every moving part over 13 states per tower (the arm's two sit in its counterbores)
+    heads = []
+    for f_ in TieFasteners(g):
+        if f_.Kind == "SHCS":
+            dk, k_ = FastData[f_.Size]["Shcs"]
+            heads.append((f_, _Ax(f_.P0, f_.D, dk / 2, -k_, 0.0)))
+    near = None
+    for tower in ("lib", "cart"):
+        for i in range(13):
+            for it in Moving(g, tower, i / 12.0)[0]:
+                for f_, hs in heads:
+                    if not Near(hs, it.Shape, 3.0):
+                        continue
+                    dd = Gap(hs, it.Shape)
+                    if near is None or dd < near[0]:
+                        near = (dd, it.Name, tower, i)
+    okH = near is None or near[0] >= 1.0 - 1e-6
+    bad += 0 if okH else 1
+    out.append("  the joints' %d socket heads to every moving part over 13 states per tower: %s  %s" % (
+        len(heads), "none within 3 mm" if near is None else "nearest %.2f (%s, %s state %d)" % near,
+        "ok (>= 1.0)" if okH else "FAILED (under 1.0)"))
+    out.append("")
+    return out, bad
+
+
 def CartStructure(g):
     """S1 working (sustained), S2 stall, S3 handling, and the brief's rules, for the parts of the shared tower."""
     q = CartGeom(g)
@@ -7129,8 +7433,10 @@ def CartStructure(g):
     # bending at the head plate (6061 tube alone; the fin adds nothing in x). CHANGED (#417): and with the head
     # plate's arm and bridge in their own plane, a cantilever from the wide part (the hub cheek's -y face) to the tie
     # line at the bridge's width over its whole length (conservative: the arm is wider), in bending and shear (k 5/6).
-    # The angles that join the tie and the plate to the spine are not modelled
-    tieL, tieT, tieH = ST["X"][1] - ST["X"][0], ST["T"], ST["Z"][1] - ST["Z"][0]
+    # CHANGED (#458): the tie spans between its brackets' screws (TieJoint), its least height under the arm; the two
+    # end joints are in series (TieJointStiffness: the arm's twist and the screws at -x, the block at +x)
+    tieL, tieT = TieJoint["P"]["TieScrewX"] - TieJoint["N"]["TieScrewX"], ST["T"]
+    tieH = min(ST["ArmTopZ"], ST["Z"][1]) - ST["Z"][0]
     tieA = tieT * tieH
     kTie = Es * tieA / tieL
     lsx = SpineSection()
@@ -7138,7 +7444,9 @@ def CartStructure(g):
     hw = HeadWeb(g["LibGeo"]["cheek"])
     hb, hL, hT = hw[2][0] - hw[0][0], g["LibGeo"]["cheek"]["hub"][0] - (ST["Y"][0] + ST["Y"][1]) / 2, LA["HeadT"]
     kHead = 1.0 / (hL ** 3 / (3 * Ea * hT * hb ** 3 / 12) + hL / (5.0 / 6.0 * Ga * hb * hT))
-    kPropX = 1.0 / (1.0 / kTie + 1.0 / kLibX + 1.0 / kHead)
+    tjk = TieJointStiffness(g)
+    kPropX = 1.0 / (1.0 / kTie + 1.0 / kLibX + 1.0 / kHead + 1.0 / tjk["N"]["k"] + 1.0 / tjk["P"]["k"])
+    STR["TieK"] = dict(prop=kPropX, tie=kTie, lib=kLibX, head=kHead, N=tjk["N"]["k"], P=tjk["P"]["k"])
     nb, sb = PC["BlkN"], PC["BlkL"] + PC["BlkGap"]
     zb = BlockZ(0.0)
     # pitch and yaw: the blocks as springs k at their centres plus each block's own tilt (k L1^2 / 12); roll: k
@@ -7234,8 +7542,8 @@ def CartStructure(g):
                " solid saddle to z %.0f; base plate %.2f x %.2f spanning %.2f between posts %.1f x %.2f" % (
                    bx, by, sw, spIx, spJ, ls, PC["SaddleZ1"], bw, t, lb, pX, pY))
     out.append("  StorageTie steel %.2f x %.1f, %.1f long, props the top in x at z %.1f: %.0f N/mm (tie %.0f, library "
-               "spine in x %.0f, head plate arm and bridge %.0f); nothing props it in y" % (
-                   tieT, tieH, tieL, lp + q["BaseTop"], kPropX, kTie, kLibX, kHead))
+               "spine in x %.0f, head plate arm and bridge %.0f, -x joint %.0f, +x joint %.0f); nothing props it in y" % (
+                   tieT, tieH, tieL, lp + q["BaseTop"], kPropX, kTie, kLibX, kHead, tjk["N"]["k"], tjk["P"]["k"]))
     out.append("  guide: %d MGN7H %.1f apart on MGN7, radial stiffness %.0f N/um each (HIWIN, Z0); pitch and yaw %.2e"
                " N.mm/rad," % (nb, sb, PC["BlkK"] / 1000, kBlk))
     out.append("  roll %.2e (moment stiffness models ASSUMED: HIWIN gives none); moving mass C %.0f g, D %.0f g"
@@ -7258,6 +7566,7 @@ def CartStructure(g):
             f = {kk: cnt[kk] * Mat["CartN"] + wt[kk] for kk in "CD"}
             loads = {kk: (f[kk], g["Col"][kk], CarA(kk, pads[kk])) for kk in "CD"}
             rot, my0, mx0, ry = Rot(loads, k)
+            STR["TieS1"] = max(STR.get("TieS1", 0.0), abs(ry))     # ADDED (#458): the joints' S1 rows
             if k == "C":                # ADDED (#436): the spine's S1 base moments per fill state (spigot joint)
                 STR.setdefault("CartS1Base", []).append((n, my0, mx0))
             sStack = cnt[k] * Mat["CartN"]
@@ -7338,6 +7647,7 @@ def CartStructure(g):
             loads = {k: (f2[k], far[1], CarA(k, pads[k])),
                      other: (Mat["NCart"] * Mat["CartN"] + wt[other], g["Col"][other], CarA(other, pads[other]))}
             rot, my0, mx0, ry = Rot(loads, k)
+            STR["TieS2"] = max(STR.get("TieS2", 0.0), abs(ry))      # CHANGED (#458): every S2 state sizes the joints
             sSp = abs(my0) / spZx + abs(mx0) / spZy
             if worstSp is None or sSp > worstSp[0]:
                 worstSp = (sSp, my0, mx0, ry, tt)
@@ -7601,6 +7911,7 @@ def CartStructure(g):
     Row("idler head corner", "S3", "20 N in y (the spine alone)", vyy(hz), s3Max, abs(myb) / spZx, aSt)
     STR["CartTopY"] = abs(SpineSolve([], [(lp, fh)], Es * spIx, ls, lp, cbx, 0.0)[1](lp))
     sxx, vxx, mxb, rxx = SpineSolve([], [(hz, fh)], Es * spIy, ls, lp, cby, kPropX)
+    STR["TieS3"] = abs(rxx)          # ADDED (#458): the joints' S3 rows
     Row("idler head corner", "S3", "20 N in x (StorageTie)", vxx(hz), s3Max, abs(mxb) / spZy, aSt,
         "tie force %.1f N; free, without the tie: %.4f" % (
             rxx, SpineSolve([], [(hz, fh)], Es * spIy, ls, lp, cby, 0.0)[1](hz)))
@@ -7784,6 +8095,8 @@ BomMadeVendor["RailStopLib"] = "McMaster-Carr"     # ADDED (#410): cut by hand f
 BomMadeVendor["LibArmRoot"] = "McMaster-Carr"      # ADDED (#440): cut by hand from bar
 BomMadeVendor["LibArmRootB"] = "McMaster-Carr"     # ADDED (#427)
 BomMadeVendor["BarEndAngle"] = "McMaster-Carr"     # ADDED (#442): cut and drilled by hand from steel angle
+BomMadeVendor["TieBracketN"] = "McMaster-Carr"     # ADDED (#458): sawn and drilled by hand from 6061 bar
+BomMadeVendor["TieBracketP"] = "SendCutSend (CNC)"  # ADDED (#458): machined (the owner picks SendCutSend CNC)
 # ADDED (#436): the spine foot is SendCutSend CNC; the saddle and its spigot are McMaster bar, cut in house
 BomMadeVendor.update({"LibSpineFoot": "SendCutSend (CNC)", "CartSaddle": "McMaster-Carr",
                       "CartSaddleSpigot": "McMaster-Carr"})
@@ -7819,7 +8132,9 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                                                   "ASSUMED, not read (PC SpineWall); the idler head's 12.0 slot down "
                                                   "its +x wall on the mill (a straight, square edge for the tongue), "
                                                   "2 x M4 drilled and tapped in its -x wall (#430); 2 x 4.5 in its "
-                                                  "-x wall for the spigot clamp (#436)"),
+                                                  "-x wall for the spigot clamp (#436); 2 x M4 drilled and tapped "
+                                                  "through its -x wall for the StorageTie's bracket 15-87; the PE "
+                                                  "lug's M5 at z 262 (#458)"),
                  # ADDED (#430): the cartridge idler mounts
                  "IdlerHeadCD": ("CHOSEN", "-", "two M5 holes for the idler axles, drilled 4.2 and tapped after the "
                                                 "laser (under the sheet's thickness), and two 4.8 holes countersunk 90 "
@@ -7847,6 +8162,14 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                                                    "countersunk along x); A (15-64) and B (15-84) are mirror images "
                                                    "once drilled (#427); under SendCutSend's minimum part size"),
                  "LibArmRootB": ("ASSUMED", "#427", "as 15-64, mirrored: B's root block"),
+                 # ADDED (#458): the StorageTie's end brackets (TieJoint)
+                 "TieBracketN": ("ASSUMED", "#458", "6061 flat bar 1/4 x 1 in (stock size ASSUMED, part number not "
+                                                    "read), sawn 13.5 long, square ends; 2 x M3 tapped down from its "
+                                                    "top (the arm's screws) and 2 x M3 tapped through along y (the "
+                                                    "tie's screws), drilled by hand from its notes file"),
+                 "TieBracketP": ("CHOSEN", "-", "SendCutSend CNC from 6061: an L block (the lower part across the "
+                                                "spine's face, the upper part on the tie's +y face), 2 x M4 counterbored "
+                                                "along x, 2 x M3 tapped along y"),
                  "BearingCarrier": ("CHOSEN", "-", "machined: the carriers locate the drive shafts' 608s and so set "
                                                    "the worm-to-wheel mesh, which a laser-cut seat (+-0.127, kerf "
                                                    "taper) does not hold; the library's two and the cartridge's two are "
@@ -7915,7 +8238,9 @@ BomMadeStatus.update({
                                      "10 deep (tap drill 2.5 x 11.5) in the top edge on the mill at x 99.5 and 127.0 "
                                      "(LA CheekScrewX, the edge-tap rule)"),
     "LibIdlerCheekPlain": ("CHOSEN", "-", "as 15-15, its draw screws at x 101.25 and 129.75"),
-    "LibHeadPlate": ("CHOSEN", "-", "4 x 3.4 holes for the cheeks' M3 x 14 draw screws (LA CheekScrewX)"),
+    "LibHeadPlate": ("CHOSEN", "-", "4 x 3.4 holes for the cheeks' M3 x 14 draw screws (LA CheekScrewX); 2 x 3.4 "
+                                    "counterbored 6.0 x 3.2 deep in the arm for the StorageTie bracket's M3 socket "
+                                    "heads (#458), drilled in house from the template"),
     "LibTabA": ("ASSUMED", "#439 pull test", "the rack's 1.5 pocket milled in the belt face; 2 x M3 tapped through the face for "
                                   "the clamp plate; 3 x M3 edge-tapped 6 deep (drill 7.25) in the -y end on the mill "
                                   "(the plate joint); "
@@ -7988,7 +8313,10 @@ def BomFasteners(g, n, items):
          [("M4 screw", 2)]),
         ("cartridge bottom idler angle to the sole: 2 x M3 flat head, tapped in the sole", 1,
          [("M3 flat head screw (ISO 10642)", 2)]),
-        ("StorageTie ends: a steel angle and 2 x M4 each end", 0, [("steel angle", 2), ("M4 screw", 4)]),
+        # CHANGED (#458): the end joints (TieJoint); the brackets are parts 15-87 and 15-88
+        (TieLabels["Tie"], 0, [("M3 screw", 4)]),
+        (TieLabels["Spine"], 1, [("M4 screw", 2)]),
+        (TieLabels["Arm"], 0, [("M3 screw", 2)]),
         ("library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin", 0, [("M5 screw", 2)]),
         # ADDED (#441)
         ("worm housing to its sole: 4 x M3 low head from above, tapped in the sole", None,
@@ -8605,7 +8933,8 @@ def RecLine(n, rec, bbMin, it, key):
         lz = (op in ("clear",) and dia >= PartThick(key, it.Shape) - 1e-6 and _Parallel(f.D, SheetNormal(it.Shape))) or (
             op == "slot")
         how = "laser" if lz else ("in house: drill and tap" if op == "tap" else "in house: drill" + (
-            " and countersink" if op == "csk" else ""))
+            " and countersink" if op == "csk" else (" and counterbore (not on SendCutSend's part)" if op == "cbore"
+                                                    else "")))
         if op == "tap" and IsEdgeTap(f, it):
             how = "in house, on the mill: drill and tap the edge (the edge-tap rule)"
     elif proc == "printed":
@@ -8618,7 +8947,124 @@ def RecLine(n, rec, bbMin, it, key):
         n, e.x, e.y, e.z, AxisName(f.D), what, how, f.Size, f.L, f.Kind, f.Label)
 
 
-def WritePartNotes(outDir, key, it, shopNotes, fasts):
+# ADDED (#458; coordinator and storage lead 2026-12-08, the #461 requote found 15-44 and 15-45's screw access holes in no
+# notes file): every round face (cylinder or cone, a hole, bore or arc) of a part's model gets a line in its _holes.txt.
+# A face on a fastener-table hole's axis at that hole's own radius (its counterbore's, its countersink's cone) is the
+# H line already; a bearing seat is an S line (the Fits section); a carriage's screw access hole is an A line, named
+# with the block screw it serves; anything else is a P line with its position, axis, diameter and depth. HoleCoverage()
+# assigns the tags; Main() checks that every face of every exported part has one and that every part with a round face
+# has a notes file
+PartNotesExtra = {
+    # ADDED (#458, storage lead): the torques the drawings and notes carry
+    "TieBracketP": "Assembly: 2 x M4 x 8 socket head into the cartridge spine's 3.05 wall at 0.4 N.m at most (2.45 of "
+                   "thread: a hand over-torque strips it with no warning); the tie's 2 x M3 x 8 at 0.6 N.m.",
+    "CartSpine": "Assembly: the StorageTie bracket 15-87's 2 x M4 x 8 into this wall at 0.4 N.m at most (2.45 of thread).",
+    "TieBracketN": "Assembly: 2 x M3 x 8 from the head plate's counterbores and the tie's 2 x M3 x 8, each 0.6 N.m.",
+}
+
+
+def _AxisLabel(d):
+    for v_, nm in ((XP, "+x"), (YP, "+y"), (ZP, "+z"), (XN, "-x"), (YN, "-y"), (ZN, "-z")):
+        if (d - v_).Length < 1e-6:
+            return nm
+    return "(%.3f, %.3f, %.3f)" % (d.x, d.y, d.z)
+
+
+def HoleCoverage(key, it, recs):
+    """ADDED (#458): every round face of a part's model with its tag (see PartNotesExtra's head). Returns a list of dicts:
+    tag (H, S, A, P), n (the H line's number for H and the coaxial H for A), kind, d (axis), p (point on it), r, s0,
+    s1."""
+    out = []
+    groups = HoleGroups(it.Shape)
+    for g_ in groups.values():
+        coax = []
+        for i, rec in enumerate(recs):
+            f = rec["f"]
+            w = f.P0 - g_["p"]
+            if _Parallel(f.D, g_["d"]) and (w - g_["d"] * w.dot(g_["d"])).Length < 0.05:
+                coax.append((i, rec))
+        merged = {}
+        for kind, r, s0, s1 in g_["faces"]:
+            k_ = (kind, round(r, 3))
+            m = merged.setdefault(k_, [s0, s1])
+            m[0], m[1] = min(m[0], s0), max(m[1], s1)
+        for (kind, r), (s0, s1) in sorted(merged.items(), key=lambda kv: (kv[1][0], kv[0][1])):
+            tag, n = "P", None
+            for i, rec in coax:
+                rr = [rec["r"]] + ([rec["extra"][0]] if rec["op"] == "cbore" else [])
+                if (kind == "Cylinder" and any(abs(r - x) < 0.02 for x in rr)) or (kind == "Cone" and rec["op"] == "csk"):
+                    tag, n = "H", i + 1
+                    break
+            if tag == "P" and key in SeatFits and kind == "Cylinder" and abs(2 * r - SeatFits[key][0]) < 0.02:
+                tag = "S"
+            if tag == "P" and key in ("CarriageArmC", "CarriageArmD") and abs(r - PC["ScrewAccessR"]) < 0.02 and coax:
+                tag, n = "A", coax[0][0] + 1
+            out.append(dict(tag=tag, n=n, kind=kind, d=g_["d"], p=g_["p"], r=r, s0=s0, s1=s1))
+    return out
+
+
+def CoverLines(key, it, cov, bbMin):
+    """ADDED (#458): the A, S and P lines of a part's notes (HoleCoverage)."""
+    lines, na, np_ = [], 0, 0
+    proc = PartProcess(key)
+    t = PartThick(key, it.Shape) if proc == "laser" else None
+    n_ = SheetNormal(it.Shape) if proc == "laser" else None
+    for c in cov:
+        if c["tag"] == "H":
+            continue
+        e = c["p"] + c["d"] * c["s0"] - bbMin
+        dia, dep = 2 * c["r"], c["s1"] - c["s0"]
+        where = "%7.2f  %7.2f  %7.2f  %s" % (e.x, e.y, e.z, _AxisLabel(c["d"]))
+        if c["tag"] == "A":
+            na += 1
+            lines.append("  A%-3d %s   %.1f screw access hole, %.1f deep: through the web's root, coaxial with H%d "
+                         "(drive its screw through it); drill from the plate's outer face" % (na, where, dia, dep, c["n"]))
+        elif c["tag"] == "S":
+            lines.append("  S    %s   %.1f H7 seat, %.1f deep (Fits below)" % (where, dia, dep))
+        else:
+            np_ += 1
+            if c["kind"] == "Cone":
+                what = "%.2f cone (a chamfer or countersink's widest), %.1f long" % (dia, dep)
+            else:
+                what = "%.2f round hole, bore or arc, %.1f long" % (dia, dep)
+            if proc == "laser":
+                lz = c["kind"] == "Cylinder" and dia >= t - 1e-6 and _Parallel(c["d"], n_)
+                how = "laser (in the STEP)" if lz else "in house (from the template)"
+            elif proc == "printed":
+                how = "printed (in the STEP)"
+            else:
+                how = "made as the STEP draws it"
+            lines.append("  P%-3d %s   %s; %s" % (np_, where, what, how))
+    return lines
+
+
+def NotesCoverCheck(key, it, lines, cov):
+    """ADDED (#458): read a part's notes text back: every round face (HoleCoverage) has its line: an H face the H line of
+    its number; an A, S or P face a line of that tag at its entry point (the STEP's frame, 0.01), axis and diameter
+    (0.06). Returns the faces with no line."""
+    bb = it.Shape.BoundBox
+    bbMin = V(bb.XMin, bb.YMin, bb.ZMin)
+    hs = set(int(m.group(1)) for m in (re.match(r"^\s+H(\d+)\s", l_) for l_ in lines) if m)
+    rows = []
+    for l_ in lines:
+        m = re.match(r"^\s+([ASP])\d*\s+(-?\d+\.\d+)\s+(-?\d+\.\d+)\s+(-?\d+\.\d+)\s+(\S+)\s+(\d+\.\d+)", l_)
+        if m:
+            rows.append((m.group(1), float(m.group(2)), float(m.group(3)), float(m.group(4)), m.group(5),
+                         float(m.group(6))))
+    miss = []
+    for c in cov:
+        if c["tag"] == "H":
+            if c["n"] not in hs:
+                miss.append(c)
+            continue
+        e = c["p"] + c["d"] * c["s0"] - bbMin
+        if not any(t_ == c["tag"] and abs(x_ - e.x) < 0.011 and abs(y_ - e.y) < 0.011 and abs(z_ - e.z) < 0.011 and
+                   ax_ == _AxisLabel(c["d"]) and abs(d_ - 2 * c["r"]) < 0.06 for t_, x_, y_, z_, ax_, d_ in rows):
+            miss.append(c)
+    return miss
+
+
+def WritePartNotes(outDir, key, it, shopNotes, fasts, textOnly=False):
     """ADDED (#427): <stem>_holes.txt. Returns the hole records (for the drawing)."""
     stem = PartFiles[key]
     bb = it.Shape.BoundBox
@@ -8630,8 +9076,8 @@ def WritePartNotes(outDir, key, it, shopNotes, fasts):
              "model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in." % stem,
              "Process: %s. Size %.2f x %.2f x %.2f." % (proc, bb.XLength, bb.YLength, bb.ZLength), ""]
     if proc == "laser":
-        lines.append("Laser holes are in the STEP. Holes under the sheet's thickness (%.2f), across its edge, tapped or "
-                     "countersunk are not in the STEP: drill them in house from %s_template.pdf (print it at 100 %%), "
+        lines.append("Laser holes are in the STEP. Holes under the sheet's thickness (%.2f), across its edge, tapped, "
+                     "countersunk or counterbored are not in the STEP: drill them in house from %s_template.pdf (print it at 100 %%), "
                      "as this table says." % (PartThick(key, it.Shape), stem))
         lines.append("")
     lines.append("Holes of the fastener table (screw size x length, head kind: joint):")
@@ -8645,9 +9091,14 @@ def WritePartNotes(outDir, key, it, shopNotes, fasts):
                   "  %.0f H7 seat (%.3f..%.3f) for the %s, %s; outer ring stationary, light radial load (#427). The "
                   "STEP has a %.1f pilot, %.1f short of a blind seat's floor: bore it to size on the mill and face the "
                   "floor to its depth, +0.05/0." % (dn, dn, dn + H7Up[dn], what, where, dn - PilotAllow, PilotShort)]
-    groups = [g_ for g_, why in shopNotes if why == "in house"]
-    lines += ["", "Other round holes of the part's profile (drawn in the STEP unless marked in house): %d" % (
-        len(shopNotes))]
+    # CHANGED (#458): every other round face listed (HoleCoverage), not only counted
+    cov = CoverLines(key, it, HoleCoverage(key, it, recs), bbMin)
+    lines += ["", "Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, "
+                  "what, how): %d" % len(cov)] + (cov or ["  none"])
+    if key in PartNotesExtra:
+        lines += ["", PartNotesExtra[key]]
+    if textOnly:
+        return lines
     lines.append("General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.")
     path = os.path.join(outDir, stem + "_holes.txt")
     open(path, "w", encoding="ascii", newline="\n").write("\n".join(lines) + "\n")
@@ -8812,6 +9263,9 @@ def WriteDrawing(outDir, key, it, shop, recs):
                  bbI.XLength, bbI.YLength, bbI.ZLength, stem)]
     for n, r in enumerate(recs):
         lines.append(RecLine(n + 1, r, bbMin, it, key)[:215])
+    lines += [x_[:215] for x_ in CoverLines(key, it, HoleCoverage(key, it, recs), bbMin)]     # ADDED (#458)
+    if key in PartNotesExtra:
+        lines.append(PartNotesExtra[key][:215])
     if key in SeatFits:
         dn, what, where = SeatFits[key]
         lines.append("FIT: %.0f H7 (%.3f..%.3f) for the %s, %s; depth +0.05/0. The STEP has a %.1f pilot." % (
@@ -8980,6 +9434,17 @@ def Main():
                 orphan.append("%s at (%.1f, %.1f, %.1f)" % (PartFiles[k], g_["p"].x, g_["p"].y, g_["p"].z))
     bad += len(orphan)
     nPil = sum(1 for k in shopNotes for g_, why in shopNotes[k] if why == "pilot")
+    # ADDED (#458): every round face of every part has a notes line (HoleCoverage)
+    coverOf = {k: HoleCoverage(k, first[k], recsOf[k]) for k in first}
+    untagged = []
+    for k, cv in sorted(coverOf.items()):
+        if not cv:
+            continue
+        txt = WritePartNotes(None, k, first[k], shopNotes[k], fasts, textOnly=True)
+        untagged += ["%s (%s %s d %.2f)" % (PartFiles[k], c["tag"], c["kind"], 2 * c["r"])
+                     for c in NotesCoverCheck(k, first[k], txt, cv)]
+    bad += len(untagged)
+    nTag = {t_: sum(1 for cv in coverOf.values() for c in cv if c["tag"] == t_) for t_ in "HSAP"}
     lines = ["Part files", "  every part STEP holds exactly one valid solid, also as written and read back (a vendor "
              "reads more as an assembly): %d parts ok" % len(parts),
              "  (#427) every copy of a part is its first copy turned, so one file makes them all: %s" % (
@@ -8988,7 +9453,12 @@ def Main():
              "on its part's template), %d bearing seats as %.1f-under pilots (finished on the mill)" % (
                  nIn, nPil, PilotAllow),
              "  (#427) every hole a laser part's STEP leaves out is a hole of the fastener table, so its template shows "
-             "it: %s" % ("ok" if not orphan else "FAILED: " + "; ".join(orphan)), ""]
+             "it: %s" % ("ok" if not orphan else "FAILED: " + "; ".join(orphan)),
+             "  (#458) every round face (cylinder or cone) of every part's model has a line in its _holes.txt, and "
+             "every part with one has the file: %d faces in %d parts: %d fastener holes (H), %d seats (S), %d screw "
+             "access holes (A), %d other (P): %s" % (
+                 sum(nTag.values()), sum(1 for cv in coverOf.values() if cv), nTag["H"], nTag["S"], nTag["A"],
+                 nTag["P"], "ok" if not untagged else "FAILED: " + "; ".join(untagged)), ""]
     at = checks.index("Not modelled") if "Not modelled" in checks else len(checks)
     checks[at:at] = lines
     outDir = os.path.join(Root, *OutDir)
@@ -9034,7 +9504,7 @@ def Main():
     nNotes = nTpl = nDrw = 0
     for key, it in sorted(first.items()):
         recs = recsOf[key]
-        if recs or key in SeatFits or shopNotes[key]:
+        if recs or key in SeatFits or shopNotes[key] or coverOf[key]:      # CHANGED (#458): any round face
             WritePartNotes(outDir, key, it, shopNotes[key], fasts)
             nNotes += 1
         proc = PartProcess(key)

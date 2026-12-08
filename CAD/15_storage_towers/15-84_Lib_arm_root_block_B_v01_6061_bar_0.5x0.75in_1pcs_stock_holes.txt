@@ -9,5 +9,6 @@ Holes of the fastener table (screw size x length, head kind: joint):
   H3       0.00     5.50    21.90  +x   3.4 clearance, 90 deg countersink to 6.92 (M3 flat head flush); drill and countersink (M3 x 18 FHCS: library pad arm to root block: 2 x M3 flat head, 8.5 apart in y)
   H4       0.00    14.00    21.90  +x   3.4 clearance, 90 deg countersink to 6.92 (M3 flat head flush); drill and countersink (M3 x 18 FHCS: library pad arm to root block: 2 x M3 flat head, 8.5 apart in y)
 
-Other round holes of the part's profile (drawn in the STEP unless marked in house): 0
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

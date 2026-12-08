@@ -36,8 +36,8 @@ allow.
 | Value | #279 (A) | Revision B |
 |---|---|---|
 | `LibraryTower` | v1's loop boxes in front of A (y 1..52) and behind B (y 343..419), the long shaft box (y 1..419) and three pillow blocks | released; `LibrarySpine` between A and B: x 46..148 at y 160..180 and x 46..137 at y 180..222 (both z 30..337), x 46..137 at y 171..211 below z 30; the library motor box ends at x 194.75 |
-| StorageTie | none | in `LibraryTower`: the head plate's arm x 110..138, y 150..164.15, z 332.09..336.85, in the head plate's plane, joined to the plate's wide part by a bridge x 110..126 to y 180.4, one piece with 15-14 v04 (#417); the bar x 138..234.45, y 152.69..154.69, z 300..337 (0.5 mm to C's and D's keep-ins, 1.0 mm to their tubes at x 196); its PE screw x 138..148, y 146..161, z 312..325 |
-| `CartridgeTower` | v1's loops, brackets, risers, D's arm, the shaft box (x 190..202) and the worm stage at y 325..374 | released; columns C and D cut at x 253.5; `CartridgeSpine` x 234.45..249.5 at y 125..183 and x 249.5..253.5 at y 125..177 (z 96..346.5), the saddle the same from z 70 (from x 235.75), the base x 235.75..253.5 at y 110..177 and x 235.75..249.5 at y 177..197 (z 0..70), the spine's PE lug on its -x face x 228.5..234.45, y 148..160, z 284..296; `CartridgeDrive` x 194.75..235.75, y 114..211, z 0..97 |
+| StorageTie | none | in `LibraryTower`: the head plate's arm x 110..138, y 150..164.15, z 332.09..336.85, in the head plate's plane, joined to the plate's wide part by a bridge x 110..126 to y 180.4, one piece with 15-14 v04 (#417); the bar x 138..234.45, y 152.69..154.69, z 300..337 (0.5 mm to C's and D's keep-ins, 1.0 mm to their tubes at x 196); its PE screw x 138..148, y 146..161, z 312..325; its end joints (revision I, #458, `TieJointKeep`): N x 119..138, y 149.5..161, z 300..332.09 under the arm, P x 224..234.45, y 147..161, z 270..318 on the cartridge spine's -x face |
+| `CartridgeTower` | v1's loops, brackets, risers, D's arm, the shaft box (x 190..202) and the worm stage at y 325..374 | released; columns C and D cut at x 253.5; `CartridgeSpine` x 234.45..249.5 at y 125..183 and x 249.5..253.5 at y 125..177 (z 96..346.5), the saddle the same from z 70 (from x 235.75), the base x 235.75..253.5 at y 110..177 and x 235.75..249.5 at y 177..197 (z 0..70), the spine's PE lug on its -x face x 228.5..234.45, y 148..160, z 256..268 (revision I; z 284..296 before); `CartridgeDrive` x 194.75..235.75, y 114..211, z 0..97 |
 | `SensorCableRoute` | right-edge floor channel (x 238..257.525, y 1..222), beam drops (x 80..96, y 176..300, z 0..97), UL riser (x 240..257.525, y 146..170, z 0..215), UL jog | library beams inside the library spine tube (in through the head plate, out through its solid 6061 foot) to x 76..88, y 205.1..212, z 6.35..30, then the band (unchanged); a floor connector x 250..257.525, y 188..212, z 0..30; the beam plug stow x 240..257.525, y 197..212, z 0..30; C's riser x 250..256.5, y 177..188, z 0..346 into UL; D's beam cable from beside D's rim over the cartridge idler head (x 248..254.5, y 121..177, z 341.5..346) and down C's riser into UL |
 | `MotorCableRoute` | ULM riser to x 257.525 from the table to z 215 | x <= 256.5 above z 37.954; the I motor cable on the floor (`IMotorRoute`): along the motor's +y face x 218..253.5, y 232.5..237, z 52..94, a drop x 250..253.5 to the table, and a floor run x 250..257.525, y 237..365.9, z 0..30 to the ULM riser, tied to table tie mounts at most 100 apart (control box lead, #277) |
 | `StowPoint` | none | x 156..190, y 395..415, z 0..214: a 12 mm square steel post welded on a foot plate held by 2 x M4, with a hook at its top, for the strip-side connector halves at a lift-out (S3: 0.21 mm at 20 N) |
@@ -336,6 +336,23 @@ Owed readings (the coordinator relays them):
 | Value | Revision G | Revision H |
 |---|---|---|
 | `StrapT` | 3.175 (1/8 in mild steel) | 3.429 (.135 in CRS) |
+
+## Revision I (#458)
+
+The StorageTie's end joints are designed (storage lead, 2026-12-08). Bent end tabs on the tie were ruled out: with
+SendCutSend's bend for .074 mild steel (effective radius .063 in, die .472 in, cut features at least half the die from
+the bend line), every hole beside a bend lies at least 3.5 + r off the tie's plane. At +x that is in the cartridge
+spine's corner, since the tie runs on the spine's centreline; at -x it is on mask A's ear. The tie stays flat and is
+screwed face to face to a side bracket at each end (friction joints): at -x a 6061 bar under the head plate's arm
+(15-88), at +x a machined 6061 block on the spine's -x face (15-87, 2 x M4 into the spine's wall). The tie reaches
+x 121.75 under the arm (its top 331.5 there) and stops 0.5 short of the spine.
+
+| Value | Revision H | Revision I |
+|---|---|---|
+| `TieJointKeep` N | none (x 119..138 partly `LibraryTower`, partly unowned) | x 119..138, y 149.5..161, z 300..332.09, in `LibraryTower` with the StorageTie: 2.43 off payload A (its stack and ear), 1.12 off carriage A |
+| `TieJointKeep` P | none (unowned) | x 224..234.45, y 147..161, z 270..318, in `LibraryTower` with the StorageTie: 1.33 off C's keep-in and 1.95 off D's at x 224 |
+| `CartridgeTower` spine PE lug box | x 228.5..234.45, y 148..160, z 284..296 | z 256..268 (the lug at z 262, under the bracket) |
+| `TieKeep` | x 138..234.45, y 152.69..154.69, z 300..337 | unchanged (the corridor through the C-D gap) |
 
 ## Source tags
 
