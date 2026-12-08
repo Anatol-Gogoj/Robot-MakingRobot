@@ -1,0 +1,13 @@
+15-35_Worm_housing_upper_cart_v04_1pcs_N0.4_PETG: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-35_Worm_housing_upper_cart_v04_1pcs_N0.4_PETG.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: printed. Size 38.45 x 94.30 x 22.00.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1      36.50     4.00    19.00  -z   slot (in the part's profile); printed (M3 x 92 stud: worm housing halves: 2 x M3 studs through both into the sole, nut on top)
+  H2       4.50     4.00    19.00  -z   slot (in the part's profile); printed (M3 x 92 stud: worm housing halves: 2 x M3 studs through both into the sole, nut on top)
+  H3      38.50    84.30    15.50  +y   slot (in the part's profile); printed (M3 x 13 SHCS: motor to worm housing: 4 x M3 per NEMA 17 face)
+  H4       7.50    84.30    15.50  +y   slot (in the part's profile); printed (M3 x 13 SHCS: motor to worm housing: 4 x M3 per NEMA 17 face)
+
+Other round holes of the part's profile (drawn in the STEP unless marked in house): 0
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

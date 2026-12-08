@@ -977,10 +977,15 @@ The storage lead's rules for every tower part, from #439 (2026-12-08). A builder
 1. **Edge-tapped holes.** A hole tapped into the edge of a plate is allowed only when all four hold:
    1. each wall beside the hole is at least 1.75 mm;
    2. it is drilled and tapped on the mill in a vise against the part's faces, not by hand;
-   3. its load is under 10 % of the screw's allowable;
+   3. at S1 and S3 the load is under 10 % of the screw's allowable; at S2 the joint keeps a safety factor of at least
+      1.5 against thread strip and against bursting the walls (the radial component, about F tan 30 deg, on the two
+      walls over the engaged length), and the joint is on the after-stall inspection list (`ASSEMBLY.md`). (Rewritten
+      by the storage lead for #427, 2026-12-08: the rule guards a thin tapped edge against repeated working loads; a
+      one-off stall is covered by the after-stall inspection.)
    4. the drawing calls it out (tap drill, depth, thread).
-   The library idler cheeks' draw screws (1.75 to 1.92 walls, 3.8 %) and the tabs' plate joints (1.92 walls, at least
-   1.75 to tab A's rack pocket, 6.3 %) meet it.
+   `tools/build_belt_elevator.py` checks every edge-tapped joint against it (Joints, Edge-tapped holes): the library
+   idler cheeks' draw screws and the tabs' plate joints (#439), the pad discs to their arms and the cartridge pads to
+   their webs (#427).
 2. **Belt clamps.** No credit for a bond or for friction in any tower belt clamp. Each belt end meshes, teeth to
    teeth, with a toothed rack that bears on metal or on pins in bearing; a clamp plate or cap only keeps the teeth in
    mesh, and its lift room at zero clamp force stays under the tooth height (0.75) less 0.25. A clamp design is

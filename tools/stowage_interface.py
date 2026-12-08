@@ -1095,7 +1095,7 @@ SoleHoles = dict(
              (81.0, 122.0, "M3tap"), (81.0, 155.5, "M3tap"),
              (113.0, 189.0, "M3tap"), (163.0, 189.0, "M3tap"),    # CHANGED (#427): the tie bases' M3, HoleX off
              # ADDED (#427): the spine foot's two angles (M5 tapped, from above) and 15-16 (2 x M4 flat head from below)
-             (60.7, 169.975, "M5tap"), (60.7, 212.025, "M5tap"), (106.0, 204.0, "M4csk"), (122.0, 204.0, "M4csk")],
+             (60.4, 169.975, "M5tap"), (60.4, 212.025, "M5tap"), (106.0, 204.0, "M4csk"), (122.0, 204.0, "M4csk")],
     Cartridge=[(206.0, 134.15, "M4csk"), (206.0, 154.15, "M4csk"), (224.5, 134.15, "M4csk"), (224.5, 154.15, "M4csk"),
                (205.2, 118.35, "M3tap"), (225.3, 118.35, "M3tap"), (205.2, 189.25, "M3tap"), (225.3, 189.25, "M3tap"),
                (231.5, 111.15, "M3tap"), (199.5, 111.15, "M3tap"),
@@ -1297,10 +1297,11 @@ IMotorRoute = [
 #            ULM riser at x 239..251 (x <= RigidX), with tie holes at z 15, 100 and 185; the motor connector park
 #            (P-ULM, z 215..245) sits over it
 # CHANGED (#427, coordinator 2026-12-08): CHOSEN, printed PETG (15-83; the owner prints the tie bases and clips, #414):
-# an M3 hole (Hole) HoleX off the tie point in x, for a DIN 7984 low head on its top (on a sole), and a tunnel across
-# x for the tie (Tunnel: width, bottom, top); on the bench on double-sided acrylic foam tape (VHB class), with no screw
-# (no screws into the bench). The sole's tapped hole is at the tie point + HoleX
-TieBase = dict(W=12.0, L=12.0, H=6.0, Screw="M3", Hole=3.4, HoleX=3.0, Tunnel=(5.2, 2.8, 4.3))   # a
+# an M3 hole (Hole) HoleX off the tie point in +x, for a DIN 7984 low head on its top (on a sole), and a tunnel along y
+# for the tie (Tunnel: width, bottom, top, its centre's x off the tie point), 1.15 clear of the screw's shank; on the
+# bench on double-sided acrylic foam tape (VHB class), with no screw (no screws into the bench). The sole's tapped hole
+# is at the tie point + HoleX
+TieBase = dict(W=12.0, L=12.0, H=6.0, Screw="M3", Hole=3.4, HoleX=3.0, Tunnel=(5.2, 2.8, 4.3, -2.5))   # a
                                                        # check keeps every base 6 mm off the other kind's route.
                                                        # CHANGED (#442): adhesive-backed with an M3 hole: screwed
                                                        # into a sole (TieBaseOnPlate) or on the bench on its adhesive

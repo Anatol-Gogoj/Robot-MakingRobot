@@ -59,13 +59,12 @@ plate):
    comes out from above with the worm (#441); it no longer needs +x room past the cartridge housing.
 5. The spine: foot, tube and fin as above; the foot's two angles 15-81 (1 x M5 into the foot's y face and 1 x M5 into
    the sole each) and the fin's 2 x M4 into the tube's -x wall (#427). Then the rails with their blocks (screw the rails to the tube on the bench
-   first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451), the rail stops (2 x M3 each into the foot), the carriage plates (all 8 M3 block screws first, flat heads flush with the plate's outer face: at the lowest pads the worm housing stands 2.1 in front of plate A, #427), the bias bar (4 x M4 flat head from plate A's outer face) and tabs (3 x M3 flat head each from the plate's outer face). Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 18 flat head, from the block's -x face), then the disc (2 x M3 flat head into the arm's top edge) and the ring (3 x M3 flat head into the disc, #427). The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
+   first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451), the rail stops (2 x M3 each into the foot), the carriage plates (all 8 M3 block screws first; plate A's +x column flat heads, flush with its outer face, because at the lowest pads the worm housing stands 2.1 in front of plate A; the rest socket heads, #427), the bias bar (4 x M4 flat head from plate A's outer face) and tabs (3 x M3 each from the plate's outer face: flat heads on A, socket heads on B). Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 18 flat head, from the block's -x face), then the disc (2 x M3 flat head into the arm's top edge) and the ring (3 x M3 flat head into the disc, #427). The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
 6. The head plate with its cheeks on their 4 draw screws (M3 x 14, backed off: the cheek tops 2.5 under the plate),
    the 625 bearings, the pulley and its shaft; the two angles 15-82 (each 1 x M4 into the tube's wall, tapped, #416,
    and 1 x M4 from the plate's top into the angle). Then the belt, the racks and clamp plates (Belt, below).
-7. The StorageTie: at -x its angle 15-83 (1 x M3 from the head plate's top into the angle, 1 x M3 through the tie into
-   the angle), at +x its bent tab on the cartridge spine's -x face (1 x M3 button head, tapped in the spine's wall
-   between the idler head's screws); its PE lead on a 5.5 hole with an M5 nut. Then the cages and the stacks.
+7. The StorageTie, then the cages and the stacks. Its end joints are not drawn yet (#427 left them out: no design
+   passed the keep-ins; they come in their own issue); its PE lead goes on a 5.5 hole with an M5 nut.
 
 Cartridge (the control box out: the cartridge shaft goes in or out only with the box lifted out; on its sole, 15-63):
 1. The bearing carriers (2 x M4 flat head each, from below into its foot), the lower housing half (4 x M3 x 10 low
@@ -77,7 +76,11 @@ Cartridge (the control box out: the cartridge shaft goes in or out only with the
    with the housing on, the nut can no longer be held (#451).
 3. The shaft from +x, then the pulley under the base bar, the roll pin and the end play check, the worm unit and the
    upper half and its 2 studs (Worm stage).
-4. The saddle, the spigot and the axial M5, then the tube and its 2 x M4 (above). Then the rails and blocks, and carriages C and D.
+4. The saddle, the spigot and the axial M5, then the tube and its 2 x M4 (above). Then the rails and blocks, and
+   carriages C and D: per block, a steel clamp bar (15-86) in the pocket in the plate's outer face (open to the
+   plate's +x end) and 2 x M2 x 6 socket head through it, in the block's +x column only, 0.12 N.m with a torque
+   driver: the printed plate keeps the preload low (#427; the -x column would cut #439's belt groove). Recheck the
+   torque after a day; a printed joint creeps.
 5. The idler head, the belt, the StorageTie.
 6. The C and D tubes last. They sit 38 over the housing; for service the housing's halves lift under them and leave
    toward -y (Worm stage, Service).
@@ -212,6 +215,8 @@ part's STEP in `CAD/15_storage_towers/`:
   thread, the screw it takes and what makes it;
 - `<part>_template.pdf` (laser parts with holes made in house): a 1:1 drilling template;
 - `<part>_drawing.pdf` (machined, stock and welded parts): three views, the hole table and the fits.
+Bond all eight beam holders (15-50) to their mounts with epoxy (storage lead 2026-12-08: the holders carry no load, so a bond is allowed). The holder's M2 goes in only where its mount gives the pilot a wall (the check report's Holes section counts them); the other holders are bonded only.
+
 Tap drills are ISO 2306 (M2 1.6, M3 2.5, M4 3.3, M5 4.2), clearance holes ISO 273 medium (M2 2.4, M3 3.4, M4 4.5,
 M5 5.5), opened to the sheet's thickness in a laser part where ISO 273 coarse allows it, so the laser cuts them.
 
@@ -224,6 +229,9 @@ A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by f
   the pin (twist, an oval hole), the teeth, and the housing's left wall and rib.
 - Cartridge: re-teach the C and D picks (the spine tube's clamp on its spigot can slip, #436).
 - Library: re-teach the A and B picks (each pad arm's two M3 flat head screws into its root block can slip into bearing, #440).
+- Edge-tapped joints (INTERFACE.md, Manufacturing rules 1, #427): check the pad disc to arm screws (2 x M3 in each
+  arm's top edge), the library tabs' screws into their plates and the idler cheeks' draw screws for a split edge or a
+  pulled thread; replace the part if either shows.
 
 ## Threadlocker and torques
 

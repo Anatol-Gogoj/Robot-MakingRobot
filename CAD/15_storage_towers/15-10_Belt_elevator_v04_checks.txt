@@ -1,4 +1,4 @@
-Belt elevator v20261208-G: checks (tools/build_belt_elevator.py)
+Belt elevator v20261208-H: checks (tools/build_belt_elevator.py)
 ====================================================================================================
 
 Geometry
@@ -39,11 +39,11 @@ Fixed parts against the stack zones (where masks and cartridges can be)
   ok
   library fixed parts to every stack zone, cage and tube, at least 1.0: ok
     LibHeadPlate               StackZoneB               1.19 mm
+    HeadAngleP                 StackZoneB               1.69 mm
     LibHousingUpper            SpiderA                  2.00 mm
     SpineFin                   SpiderA                  2.03 mm
     SpineFin                   CageRodA_120m            2.18 mm
     RailB                      StackZoneB               2.94 mm
-    LibHeadPlate               CageRingA                3.05 mm
   cartridge fixed parts to every stack zone, cage and tube, at least 1.0: ok
     IdlerNutCD1                TubeD                    2.76 mm
     IdlerAxleCD1               TubeD                    2.76 mm
@@ -94,7 +94,7 @@ Library stack zones inside the strip, x 1.0..257.5, y 0..458.8 (ADDED: build_mas
   StackZoneB x 1.09..134.00, y 211.19..343.53  ok
 
 Storage interface (#279, tools/stowage_interface.py v20261208-G): keep-ins and the head's swept volume
-  657 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
+  713 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
   88 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   every part inside its owner's keep-in at every state: ok
   no part enters a cable route, a connector park, the prep towers or the camera keep-in: ok
@@ -271,7 +271,7 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
   pad C plate              | S2 | 126 N at the side edge                   | -                     | 60.0 MPa (<= 184)    | ok
       cantilever strip 30 wide (ASSUMED)
   MGN7H blocks C           | S2 | MP 9.40, MY 11.17 N.m -> 647 N/block     | -                     | static fs 3.03 (>= 1.5) | ok
-  block C screws 4 x M2    | S2 | 647 N per block on its two loaded screws | -                     | 156.3 MPa (<= 427)   | ok
+  block C screws 2 x M2    | S2 | 587 N per screw (647 N/block / 2 + MR / 14.5 / 2) | -                     | 283.5 MPa (<= 427)   | ok
   spine at its base (C)    | S2 | 126 N at C's far edge, t 0.0             | -                     | 10.9 MPa (<= 247)    | ok
       Mx 8.77, My -1.15 N.m
   base plate (C)           | S2 | the spine's base moments                 | -                     | 79.3 MPa (<= 247)    | ok
@@ -286,7 +286,7 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
   pad D plate              | S2 | 126 N at the side edge                   | -                     | 59.9 MPa (<= 184)    | ok
       cantilever strip 30 wide (ASSUMED)
   MGN7H blocks D           | S2 | MP 9.38, MY 11.15 N.m -> 646 N/block     | -                     | static fs 3.04 (>= 1.5) | ok
-  block D screws 4 x M2    | S2 | 646 N per block on its two loaded screws | -                     | 155.9 MPa (<= 427)   | ok
+  block D screws 2 x M2    | S2 | 586 N per screw (646 N/block / 2 + MR / 14.5 / 2) | -                     | 283.2 MPa (<= 427)   | ok
   spine at its base (D)    | S2 | 126 N at D's far edge, t 1.0             | -                     | 10.9 MPa (<= 247)    | ok
       Mx -8.74, My -1.15 N.m
   base plate (D)           | S2 | the spine's base moments                 | -                     | 79.0 MPa (<= 247)    | ok
@@ -295,6 +295,14 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
   StorageTie (D)           | S2 | prop force -41.5 N (Euler 4347 N)        | -                     | 0.6 MPa (<= 247)     | ok
   LibHeadPlate bridge (D)  | S2 | prop force -41.5 N, lever 25.7           | -                     | 5.8 MPa (<= 138)     | ok
       section 16.0 x 4.76 at y 179.40: in-plane bending plus shear, added
+  MGN7H block screws (#427): 2 x M2 x 6 per block, the +x column (x 251.0, 13 apart in z), on a steel clamp bar seated 1.0 into the plate, engaging 2.24 of the block's 2.5 thread (Le 1.84 less the lead-in); 0.12 N.m (ASSUMED): preload 300..400 N (K 0.15..0.20); strip 1241 N in the block (yield 370 ASSUMED), highest preload 400 <= strip / 1.3 = 954  ok
+    clamp bar (15-86, 1.905 mild steel, 6.0 x 22.0, ASSUMED stock): the print under it 123.0 mm^2, 6.5 MPa at 2 x 400 N (<= 15 sustained, PET-CF ASSUMED); the bar bends 400 N.mm, 110 MPa (<= 167)  ok
+    carriage C (1): S1 81 N/block -> 40.7 N per screw; S3 103 N/block and roll 1225 N.mm -> 93.7 N per screw; printed PET-CF (#409): under the lowest preload after creep, 150 N (50 % lost, ASSUMED), 1.6 x the larger, the joint stays closed; machined 6061 fallback: under 300 N  ok
+    carriage D (1): S1 80 N/block -> 40.1 N per screw; S3 103 N/block and roll 1225 N.mm -> 93.7 N per screw; printed PET-CF (#409): under the lowest preload after creep, 150 N (50 % lost, ASSUMED), 1.6 x the larger, the joint stays closed; machined 6061 fallback: under 300 N  ok
+    carriage C (2): S2 647 N/block and the full MR 7640 N.mm, prying about the block's -x edge (lever 14.5): 587 N per screw; tension SF 2.26 (8.8, As 2.07), strip SF 2.11 (>= 1.5); the print between bar and block 9.5 MPa (<= 30 short-term)  ok
+    carriage C (3): S2 lateral force on a block 351 N against friction 90 N (Mu 0.15, two screws at the lowest preload): SLIPS (reported: the screws then bear in their holes; re-teach the pads after a stall)
+    carriage D (2): S2 646 N/block and the full MR 7640 N.mm, prying about the block's -x edge (lever 14.5): 586 N per screw; tension SF 2.26 (8.8, As 2.07), strip SF 2.12 (>= 1.5); the print between bar and block 9.5 MPa (<= 30 short-term)  ok
+    carriage D (3): S2 lateral force on a block 351 N against friction 90 N (Mu 0.15, two screws at the lowest preload): SLIPS (reported: the screws then bear in their holes; re-teach the pads after a stall)
   idler axles M5           | S2 | 154 N belt over a 90 deg wrap, lever 5.50 | -                     | 187.8 MPa (<= 427)   | ok
       minor diameter 4.019 (ISO 724 d3)
   bottom idler axle M5     | S2 | 201 N (wraps 98 and 82 deg), lever 5.50  | -                     | 173.8 MPa (<= 427)   | ok
@@ -352,14 +360,18 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
   library idler cheeks to the head plate: 4 x M3 draw screws, edge-tapped in the cheeks     82 N per bolt    16.2 MPa (<= 427, tension) ok  (the idler's S2 load 326 N, shared, in tension)
   library pad arm root block to plate ear: 2 x M4 socket head, 8 apart in z    816 N per bolt    92.9 MPa (<= 427, tension) ok  (110 N at pad B's far rim, 122 out; the block rocks on its bottom edge)
   library pad arm to root block: 2 x M3 flat head, 8.5 apart in y    310 N per bolt    61.7 MPa (<= 246, shear) ok  (the root's pull 611 N and 110 N shared, at pad B, as if slipped (friction 250 N per screw))
-  library pad disc to arm: 3 x M4                                    37 N per bolt     4.2 MPa (<= 246, shear) ok  (shear)
-  library spine to base plate: 2 steel angles, 4 x M5, 30 apart     278 N per bolt    19.6 MPa (<= 427, tension) ok  (the spine's S2 base moment)
+  library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge     55 N per bolt    10.9 MPa (<= 246, shear) ok  (shear)
+  library pad ring to disc: 3 x M3 flat head, tapped in the disc      7 N per bolt     1.3 MPa (<= 427, tension) ok  (the S3 hand pull on the ring, shared (the stack bears on it, the screws only locate it))
+  library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each    397 N per bolt    28.0 MPa (<= 427, tension) ok  (the spine's S2 base moment over the angles' sole screws, 42.0 apart, on one)
+  library fin to spine tube: 2 x M4, tapped in the tube's -x wall     10 N per bolt     1.1 MPa (<= 246, shear) ok  (the S3 hand push on the fin, shared (the spigot clamp's 2 x M5 hold it at the foot))
+  library bias bar to carriage plate A: 4 x M4 flat head, tapped in the bar      1 N per bolt     0.1 MPa (<= 246, shear) ok  (the bar's weight 3.5 N and its start and stop, shared, in shear (the tab's screws also clamp it))
+  library shaft block 15-16 to the sole: 2 x M4 flat head from below     67 N per bolt     7.6 MPa (<= 427, tension) ok  (the floating bearing's share of the S2 run pull, on the two, in tension (conservative))
   library sole to the bars: 4 straps, 1 x M5 from above through each, tapped in the sole    309 N per bolt    21.8 MPa (<= 427, tension) ok  (the spine's S2 base moment over 54, the least spacing of the sole's strap screws, on one)
-  library head plate to spine top: 2 steel angles, 4 x M4 in rivet nuts    220 N per bolt    25.1 MPa (<= 427, tension) ok  (the idler's S2 load 292 N at x 114 pries the plate about the spine's +x face (lever 23.0) against the angles at x 60.5 (lever 30.5), all on one bolt in tension; the StorageTie's prop 41.6 N and 1.56 N.m about z add 28.7 N per bolt in shear (bolts ASSUMED at the tube's corners, r 21.3))
-  cartridge pad to web: 3 x M3                                       43 N per bolt     8.5 MPa (<= 246, shear) ok  (shear)
+  library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 from the plate into the angle each    219 N per bolt    25.0 MPa (<= 427, tension) ok  (the idler's S2 load 292 N at x 114 pries the plate about the spine's +x face (lever 23.0) against the angles at x 60.4 (lever 30.6), all on one plate screw in tension; the StorageTie's prop 41.6 N and 1.56 N.m about z add 28.7 N per wall screw in shear (taken at the tube's corners, r 21.3))
+  cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge     43 N per bolt     8.5 MPa (<= 246, shear) ok  (shear)
   cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar   2963 N per bolt   208.7 MPa (<= 427, tension) ok  (the clamp that keeps the saddle's 17.75 contact closed under the S2 base moment (8.77 N.m))
   cartridge spine tube clamped on the spigot: 2 x M4 from its -x face   1688 N per bolt   192.2 MPa (<= 427, tension) ok  (the least preload at 1.35 N.m (K 0.20); friction carries the base moment (spine base joints below))
-  cartridge base bar to posts: 2 x M5 each                           92 N per bolt     6.5 MPa (<= 427, tension) ok  (the base moment over the post spacing)
+  cartridge base bar to posts: 2 x M4 each                           92 N per bolt    10.5 MPa (<= 427, tension) ok  (the base moment over the post spacing)
   cartridge posts to the sole: 1 x M5 flat head each, from below    184 N per bolt    13.0 MPa (<= 427, tension) ok  (the base moment over the post spacing, on the one screw (the base bar keeps the post from turning))
   cartridge sole to bar M: 2 straps, 1 x M5 from above through each, tapped in the sole     65 N per bolt     4.6 MPa (<= 427, tension) ok  (the tower's S2 base moment over 135, the spacing of the sole's strap screws, on one)
   straps to the bars: 1 x M5 into a T-nut in the bar's top slot each    433 N per bolt    30.5 MPa (<= 427, tension) ok  (the larger sole screw's load through the strap as a lever on the bar's edge (Mounts), in tension)
@@ -367,10 +379,17 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
   cartridge idler head tongue in the spine's slot: 2 x M4 flat head across the bore     91 N per bolt    10.4 MPa (<= 427, tension) ok  (the idlers' S2 load 312 N bears on the spine's y walls; its moment 1.72 N.m about the head's -x bottom edge, on screws 17.0 and 5.5 under it, in tension)
   cartridge bottom idler block to its angle: 2 x M4 over sleeves in the angle's slot, tapped in the block    474 N per bolt    54.0 MPa (<= 246, shear) ok  (the strand's S2 pull 152 N and its 3.58 N.m about the screws' centre, in shear (the sleeves bear on the slot); the jack takes the 132 N up; pitch and yaw 172 N in tension, shared)
   cartridge bottom idler angle to the sole: 2 x M3 flat head, tapped in the sole    353 N per bolt    70.3 MPa (<= 427, tension) ok  (the strand's 152 N at z 40, 5.12 N.m about the foot's -y edge, on the far screw 14.5 from it, in tension)
-  StorageTie ends: a steel angle and 2 x M4 each end                 21 N per bolt     2.4 MPa (<= 246, shear) ok  (the S2 prop force 41.6 N, in shear)
+  StorageTie ends: a steel angle and 2 x M4 each end                 42 N per bolt     4.7 MPa (<= 246, shear) ok  (the S2 prop force 41.6 N on one screw, in shear)
   library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin   4500 N per bolt   316.9 MPa (<= 427, tension) ok  (the least preload at 4.5 N.m (K 0.20); friction carries the base moment (spine base joints below))
   worm housing to its sole: 4 x M3 low head from above, tapped in the sole      5 N per bolt     0.9 MPa (<= 427, tension) ok  (the worm's S2 separating force 18.6 N shared)
   worm housing halves: 2 x M3 studs through both into the sole, nut on top      9 N per bolt     1.8 MPa (<= 427, tension) ok  (the worm's S2 separating force 18.6 N shared)
+  Edge-tapped holes (#427, the edge-tap rule): S1/S3 load under 10 % of the allowable; at S2 a factor of at least 1.5 on thread strip and on bursting the walls
+    pad disc A to arm (mild steel)           M3: S1/S3 187 N, 8.7 % (< 10); S2 1031 N: strip 7585 N, SF 7.4; wall 1.92 x 7.50 engaged, burst SF 18.0 (>= 1.5)  ok  (S3 20 N at the far rim, 59.5 from the arm's far edge, over half its width 3.175)
+    pad disc B to arm (6061)                 M3: S1/S3 187 N, 8.7 % (< 10); S2 1031 N: strip 5658 N, SF 5.5; wall 1.92 x 7.50 engaged, burst SF 13.4 (>= 1.5)  ok  (S3 20 N at the far rim, 59.5 from the arm's far edge, over half its width 3.175)
+    library idler cheek draw screws (6061)   M3: S1/S3 18 N, 0.8 % (< 10); S2 82 N: strip 4707 N, SF 57.7; wall 1.92 x 6.24 engaged, burst SF 140.9 (>= 1.5)  ok  (S1 the loop's preload on the idler, S2 the idler's S2 load, shared by 4)
+    library tab A to its plate (steel)       M3: S1/S3 17 N, 0.8 % (< 10); S2 79 N: strip 5562 N, SF 70.7; wall 1.92 x 5.50 engaged, burst SF 172.5 (>= 1.5)  ok  (S1 the run's preload, S2 its S2 pull)
+    library tab B to its plate (6061)        M3: S1/S3 29 N, 1.3 % (< 10); S2 136 N: strip 4149 N, SF 30.4; wall 1.92 x 5.50 engaged, burst SF 74.3 (>= 1.5)  ok  (S1 the run's preload, S2 its S2 pull)
+    cartridge pad to web (6061)              M3: S1/S3 7 N, 0.3 % (< 10); S2 43 N: strip 4903 N, SF 114.9; wall 3.51 x 6.50 engaged, burst SF 511.5 (>= 1.5)  ok  (S3 20 N and S2 shared by three, in shear)
   Spine base joints (#443): each tube clamped on its spigot; friction mu 0.15 (ASSUMED); T = K F d with K 0.15 (medium threadlocker) to 0.20 (dry), both ASSUMED: the highest preload (K 0.15) at most the thread's strip strength / 1.3, the lowest (K 0.20) for the clamp and the friction
     library (15-11): 2 x M5 x 16 at z 31.85/61.85, 30.0 apart, through the fin from x 48.14: tip 1.86 short of the open bore, 7.14 engaged in the 6061 spigot, strip 8977 N; at 4.5 N.m a preload of 4500..6000 N (strip / 1.50 at the highest); friction at the lowest 20.25 N.m  ok
       S1 base moment over every fill (A 0..44, B 0..A's rest, 0.14 N a mask; carriages at their parts' centroids): about x -1.18..-0.07 N.m, one-sided; about y 0.54..0.58 N.m, one-sided (the StorageTie props y)
@@ -391,8 +410,8 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
   carriage B block screws (8 x M3): under PadArmB at x 72 z -13 -> the arm is fitted after the block screws (it is a separate part screwed to the root block) and its root is notched over their heads (drawn)
     M3 heads (d 5.5 x 3.0, the ISO 4762 maximum) to the arm and the root block: nearest 0.25 (ArmRootB, head at x 72 z -13) ok (>= 0.2)
     root joint (2 ear screws from the block's free y face, 2 arm screws from its -x face): all reachable with the arm, pad disc and ring fitted
-  carriage C block screws (8 x M2): all reachable from the plate's outer face
-  carriage D block screws (8 x M2): all reachable from the plate's outer face
+  carriage C block screws (4 x M2): all reachable from the plate's outer face
+  carriage D block screws (4 x M2): all reachable from the plate's outer face
   library blocks: bottom stop 1.03 below the lowest block, top stop 1.03 over the highest, on the rail when stopped: True  ok
   cartridge blocks: bottom stop 4.45 below the lowest block, top stop 4.36 over the highest, on the rail when stopped: True  ok
   stops: library, a steel stop under each rail's end (RailStop parts) and the head plate; cartridge, the base plate and the idler head
@@ -406,6 +425,71 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
   cartridge belt tensioner (#439): bottom idler block +-2.0 in z, loop length +-1.71 (0.857 per mm) against a 2 mm tooth step, so at least 0.71 of take-up for creep (5.2..20.8 N at EA 5..20 kN over 686); an M4 set screw, 1/8 turn 0.087 of idler (0.5..2.2 N); no overlap over the travel, nearest 1.00 (IdlerBlockCDBot/CartSolePlate at -2.0); jack screw 0.00 over the base bar's top at the highest (flush), 2.35 of thread in the bar at the lowest; a 2 mm hex key from z 110, its 12.6 short arm swung -15..+45 deg from +x (one 60 deg regrip): 1.18 clear with C at its highest end of travel (control box lifted out)  ok
   tension gauge span: C's run from carriage C's plate top (z 126.90, C at its lowest pad) to its top idler (z 336.5): 209.6 mm free (the frequency method needs about 150)
   StowPointPost under S3 (20 N at its top, z 214): 12 mm square steel post 0.169 mm plus the foot tipping on its 2 x M4 0.038 = 0.206 against 0.5; post 14.9 MPa (<= 247), bolt 225 N, 25.7 MPa (<= 427); welds (2 x 3 mm fillet on the y faces) 42.5 MPa (<= 144); screw heads 2.50 from the post, 1.00 inside the plate's edge  ok
+
+Holes (ADDED #427): every screw of the fastener table against every part it joins (snapshot: both towers at t 0)
+  223 screws in 43 joints, 358 holes in parts checked (bought parts with their own threads not counted)
+     24 x M3  MGN12 rails to the spine tube: M3 at a 25 pitch, transfer-drilled from the cut rail
+     34 x M2  MGN7 rails to the spine and saddle: M2 at a 15 pitch, transfer-drilled from the cut rail
+      8 x M2  MGN7H blocks into the carriage plates: 2 x M2 per block, the +x column
+      1 x M5  PE lead: cartridge spine (tapped M5)
+      2 x M5  PE leads: library spine (tapped M5), StorageTie (5.5 hole and an M5 nut)
+      8 x M5  bar ends to the lower members: a steel angle each end, 1 x M5 and a T-nut in each leg
+      4 x M3  beam arms' tabs to the library head plate: 1 x M3 each, tapped into the plate
+      1 x M2  beam holders on the library tower to their mounts: 1 x M2 each
+      4 x M3  beam standoffs to the library head plate: 2 x M3 button head (ISO 7380) each, tapped into the plate
+      4 x M4  cartridge 608 bearing carriers to the sole: 2 x M4 flat head each, from below
+      4 x M4  cartridge base bar to posts: 2 x M4 each
+      2 x M3  cartridge bottom idler angle to the sole: 2 x M3 flat head, tapped in the sole
+      2 x M4  cartridge bottom idler block to its angle: 2 x M4 over sleeves in the angle's slot, tapped in the block
+      1 x M4  cartridge bottom idler jack: 1 x M4 cup-point set screw, tapped in the base bar
+      3 x M5  cartridge idler axles: M5, tapped through the idler head (2) and the bottom block (1)
+      2 x M4  cartridge idler head tongue in the spine's slot: 2 x M4 flat head across the bore
+      6 x M3  cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge
+      2 x M5  cartridge posts to the sole: 1 x M5 flat head each, from below
+      2 x M5  cartridge sole to bar M: 2 straps, 1 x M5 from above through each, tapped in the sole
+      1 x M5  cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar
+      2 x M4  cartridge spine tube clamped on the spigot: 2 x M4 from its -x face
+      4 x M4  library 608 bearing carriers to the sole: 2 x M4 flat head each, from below
+      4 x M3  library belt clamp plate and rack to the tab: 2 x M3 through both, tapped through the tab
+      4 x M4  library bias bar to carriage plate A: 4 x M4 flat head, tapped in the bar
+     16 x M3  library blocks: 4 x M3 per MGN12H into the plate
+      2 x M4  library fin to spine tube: 2 x M4, tapped in the tube's -x wall
+      4 x M4  library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 from the plate into the angle each
+      4 x M3  library idler cheeks to the head plate: 4 x M3 draw screws, edge-tapped in the cheeks
+      4 x M4  library pad arm root block to plate ear: 2 x M4 socket head, 8 apart in z
+      4 x M3  library pad arm to root block: 2 x M3 flat head, 8.5 apart in y
+      4 x M3  library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge
+      6 x M3  library pad ring to disc: 3 x M3 flat head, tapped in the disc
+      4 x M3  library rail stops into the foot: 2 x M3 each
+      2 x M4  library shaft block 15-16 to the sole: 2 x M4 flat head from below
+      4 x M5  library sole to the bars: 4 straps, 1 x M5 from above through each, tapped in the sole
+      4 x M5  library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each
+      2 x M5  library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin
+      6 x M3  library tab to its carriage plate: 3 x M3 along y, edge-tapped in the tab's end
+      8 x M3  motor to worm housing: 4 x M3 per NEMA 17 face
+      5 x M5  straps to the bars: 1 x M5 into a T-nut in the bar's top slot each
+      3 x M3  tie bases on a sole: 1 x M3 each, tapped in the sole
+      4 x M3  worm housing halves: 2 x M3 studs through both into the sole, nut on top
+      8 x M3  worm housing to its sole: 4 x M3 low head from above, tapped in the sole
+  every hole in its part's material and open: ok
+  least walls (hole edge to the part's other faces, against its rule: printed 0.8, edge-tapped plate 1.75, other 1.0; the reported screws below left out):
+    BeamStandCB1Tx           M3 clear 0.80 (>= 0.80) at (116.5, 201.5, 339.4)  ok
+    BeamStandCB1Tx           M3 clear 0.80 (>= 0.80) at (123.0, 201.5, 339.4)  ok
+    IdlerCheek_hub           M3 tap   1.75 (>= 1.75) at (99.5, 182.6, 336.9)  ok
+    IdlerCheek_hub           M3 tap   1.75 (>= 1.75) at (127.0, 182.6, 336.9)  ok
+    IdlerCheek_plain         M3 tap   1.75 (>= 1.75) at (129.8, 205.9, 336.9)  ok
+    BeamStandCB2Tx           M3 clear 0.80 (>= 0.80) at (110.5, 182.5, 339.4)  ok
+    CarriageTabA             M3 tap   1.80 (>= 1.75) at (109.5, 162.1, 60.8)  ok
+    CarriageTabA             M3 tap   1.80 (>= 1.75) at (109.5, 162.1, 68.8)  ok
+  heads seated clear of every other part: ok
+  every Joints() row has its screws in the table: ok
+  reported, not failed: cartridge spine tube clamped on the spigot: 2 x M4 from its -x face: M4 tap in CartSaddleSpigot: wall 0.77 to a Cylinder face, under the 1.00 rule, at (234.45, 153.69, 101.00); reported[wall]: tapped through the spigot into its axial bore by design (#436, PC ClampL)
+  reported, not failed: cartridge spine tube clamped on the spigot: 2 x M4 from its -x face: M4 tap in CartSaddleSpigot: wall 0.77 to a Cylinder face, under the 1.00 rule, at (234.45, 153.69, 129.00); reported[wall]: tapped through the spigot into its axial bore by design (#436, PC ClampL)
+  reported, not failed: cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar: M5 cbore in CartSaddleSpigot: wall 0.00 to a Cylinder face, under the 1.00 rule, at (243.97, 153.69, 140.50); reported[wall]: the spigot's clamp screws are tapped through into this bore by design (#436)
+  reported, not failed: cartridge bottom idler angle to the sole: 2 x M3 flat head, tapped in the sole: M3 csk in IdlerBlockAngleCD: wall 0.54 to a Plane face, under the 1.00 rule, at (241.00, 162.00, 9.52); reported[wall]: #430's countersinks in the angle's 11.5 foot (PC AngleFootScrewX), as #430 drew them: the mouth's wall to the foot's cut end, hand-drilled
+  reported, not failed: cartridge bottom idler angle to the sole: 2 x M3 flat head, tapped in the sole: M3 csk in IdlerBlockAngleCD: wall 0.54 to a Plane face, under the 1.00 rule, at (241.00, 172.00, 9.52); reported[wall]: #430's countersinks in the angle's 11.5 foot (PC AngleFootScrewX), as #430 drew them: the mouth's wall to the foot's cut end, hand-drilled
+  reported, not failed: cartridge bottom idler jack: 1 x M4 cup-point set screw, tapped in the base bar: M4 tap in BaseBarCD: wall 0.97 to a Plane face, under the 1.00 rule, at (250.88, 167.00, 59.85); reported[wall]: #430's jack hole (PC JackXY), its wall to the bar's edge as #430 drew it
+  left out on purpose: StorageTie ends: a steel angle and 2 x M4 each end (not designed: no bracket fits the interface's keep-ins at either end (the StorageTie's corridor is 2.0 thick; at -x the head plate's arm box gives 5.3 beside the tie under the plate, where the PE lug stands at x 143; at +x the spine's -x face holds the cartridge PE lug and the idler head's screws); needs room from the storage lead, follow-up (#427))
 
 Cable ties (ADDED v4, interface revision C): every tie point on a modelled support
   32 tie points, 13 tie bases (12 x 12 x 6, M3, ASSUMED) and the riser tie post: ok; farthest 0.50 mm (U U8 on BarL)
@@ -478,10 +562,10 @@ Storage beams (#387): Adafruit 2167 IR break-beam sensor pair, 3 mm LEDs, $2.95 
 Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface v20261208-G)
   owner 2026-12-07: "We cannot screw into the bench at this time." Two 2020 bars between the gantry's lower members, two 6061 sole plates 6.35 thick, straps on the bars' top slots; parts screw onto the soles from below (ISO 10642 flush with the bottom) before a sole goes down
   on the bench (z 0): the bars, their 4 end angles, the two soles, 10 adhesive tie bases and the stow and riser tie posts (not to be built: #390 removes them); nothing else  ok
-  17 parts stand on a sole (bottom at z 6.35): the least share of a part's footprint over a sole is 90.5 % (IdlerBlockAngleCD) (the idler angle's foot reaches 1.0 over the notch that clears the idler block's tension travel)  ok
-  library sole (15-13_Lib_sole_plate_v05_6061_6.35mm_1pcs_laser): 150.0 x 123.0 outline, 157 cm^2, 8 M3tap, 4 M4csk, 4 M5tap holes; least web 6.18, M3tap (88.2, 149.8) to M3tap (81.0, 155.5) (rule 2.0: countersinks at the bottom face)  ok
-  cartridge sole (15-63_Cart_sole_plate_v02_6061_6.35mm_1pcs_laser): 58.5 x 156.0 outline, 78 cm^2, 9 M3tap, 4 M4csk, 2 M5csk, 2 M5tap holes; least web 3.00, M3tap (199.5, 111.2) to the edge (rule 2.0: countersinks at the bottom face)  ok
-  library sole: every hole's centre at least 1.5 d from the outline: least 2.00 d (M5tap at (160.0, 226.0))  ok
+  19 parts stand on a sole (bottom at z 6.35): the least share of a part's footprint over a sole is 90.5 % (IdlerBlockAngleCD) (the idler angle's foot reaches 1.0 over the notch that clears the idler block's tension travel)  ok
+  library sole (15-13_Lib_sole_plate_v06_6061_6.35mm_1pcs_laser): 150.0 x 123.0 outline, 157 cm^2, 8 M3tap, 6 M4csk, 6 M5tap holes; least web 6.18, M3tap (88.2, 149.8) to M3tap (81.0, 155.5) (rule 2.0: countersinks at the bottom face)  ok
+  cartridge sole (15-63_Cart_sole_plate_v03_6061_6.35mm_1pcs_laser): 58.5 x 156.0 outline, 78 cm^2, 9 M3tap, 4 M4csk, 2 M5csk, 2 M5tap holes; least web 3.00, M3tap (199.5, 111.2) to the edge (rule 2.0: countersinks at the bottom face)  ok
+  library sole: every hole's centre at least 1.5 d from the outline: least 1.99 d (M5tap at (60.4, 212.0))  ok
   cartridge sole: every hole's centre at least 1.5 d from the outline: least 1.50 d (M3tap at (199.5, 111.2))  ok
   bars: 2020 cut 459.80 (MemberGap 461.80, PROVISIONAL; OWED at the bars, M2), 1.0 off each member; the angle's bar leg bolts to a T-nut (10 long, ASSUMED) in the bar's side slot, which slides along the bar, so a gap at the bar of 459.80..470.80 takes the cut bar (each end gap 0..5.5); the box-end reading (about 460.9) and MemberGap inside  ok
   bar end angles: steel angle 19.05 x 19.05 x 3.175, 20 tall, on the member's inner-face slot and the bar's side slot at z 10 (M1 owed: a bench-level 2020 member with its inner slot at z 10 is ASSUMED); bar L's on its +x face, bar M's on its -x face
@@ -489,7 +573,7 @@ Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface 
   the I motor cable's floor run (x 236.0..257.525, y 227.45..365.9, z 0..30) to the mounts and soles: 2.00 (at least 1; control box lead)  ok
   cartridge sole to the I motor cable's tie bases I1..I4: 2.00 (at least 1); the soles and mounts end by x 253.50 (BoxSlideClear line 257.525)  ok
   the U cable's back channel at y 432.0 (r 3, OD ASSUMED 6) to the back end angles: 7.75 (at least 3, control box lead)  ok
-  straps (J1, J2, J3, J4, J5): 4 short (15-65) and 1 bridge (15-66), 3.175 mild steel on the bars' tops; each sole screw an M5 x 25 socket head from above through two M5 washers (1.0 each, ASSUMED), the strap 3.175 and a spacer 13.65 (OD 9.525, ASSUMED stock; cut at assembly to the bar's top less the sole's measured thickness, so the tip stays the same over the bottom after a fly-cut), tapped 6.35 into the sole: 6.17 of thread, the tip 0.175 over the sole's bottom; each strap's other hole an M5 into a T-nut in the bar's top slot, slotted +-1.5 in x, over shim washers equal to that sole's shim (assembly)
+  straps (J1, J2, J3, J4, J5): 4 short (15-65, 15-85) and 1 bridge (15-66), 3.175 mild steel on the bars' tops; each sole screw an M5 x 25 socket head from above through two M5 washers (1.0 each, ASSUMED), the strap 3.175 and a spacer 13.65 (OD 9.525, ASSUMED stock; cut at assembly to the bar's top less the sole's measured thickness, so the tip stays the same over the bottom after a fly-cut), tapped 6.35 into the sole: 6.17 of thread, the tip 0.175 over the sole's bottom; each strap's other hole an M5 into a T-nut in the bar's top slot, slotted +-1.5 in x, over shim washers equal to that sole's shim (assembly)
   the straps and their screws (2 washers and an M5 head, 7.0, ASSUMED) end by x 216.0 and z 30.18: none in the box's slide band (x > 253.5, under FloorZ1 32.954)  ok
   the mounts and soles to every moving part over 13 states per tower: nearest 1.00 (LibBasePlate to BiasBarA at lib t 0.00); next 1.00 LibBasePlate/CarriagePlateA  ok
   strap as a lever (the sole screw's 309 N up, the library sole's worst, Joints): it pivots on the bar's edge 14.0 from the sole screw, 10.0 from the T-nut: the T-nut screw takes 433 N (Joints), the strap bends 129 MPa at the bar's edge (mild steel, allowable 167, A36 yield ASSUMED); the T-nut's pull-out from the 2020 slot is not read from a maker's data: OWED  ok
@@ -532,14 +616,16 @@ Belt tension and clamps (ADDED, #439; docs/storage/BELT_TENSION.md)
   belt clamps, both towers: no credit for a bond or friction (docs/storage/INTERFACE.md); the pull test of a printed rack and belt to 2 x the S2 run (BELT_TENSION.md) gates the racks, the tabs and the carriages
 
 Part files
-  every part STEP holds exactly one valid solid, also as written and read back (a vendor reads more as an assembly): 68 parts ok
+  every part STEP holds exactly one valid solid, also as written and read back (a vendor reads more as an assembly): 74 parts ok
+  (#427) every copy of a part is its first copy turned, so one file makes them all: ok
+  (#427) the STEPs as the shop gets them: 140 round holes of laser parts left for in-house drilling (each on its part's template), 4 bearing seats as 0.5-under pilots (finished on the mill)
+  (#427) every hole a laser part's STEP leaves out is a hole of the fastener table, so its template shows it: ok
 
 Not modelled
-  belt and rack teeth; the screws themselves (Joints lists each joint's fasteners and
-  checks them by hand formulas); covers over the pulley nips and the worm mesh;
-  the tubes' and cages' supports; D's optional beam (not placed); the beam elements inside their holders, their
-  slits and leads (the leads are keep-in channels, checked above); the angle brackets at the StorageTie's
-  ends; the mounts' screws, T-nuts
-  and nylocs, the T-slot tie mounts and the shims (#442: BoM)
+  belt and rack teeth; the screws themselves (CHANGED #427: their holes are cut from the fastener table and
+  checked under Holes; the screws are BoM lines); threads (drawn at the tap drill); covers over the pulley nips
+  and the worm mesh; the tubes' and cages' supports; D's optional beam (not placed); the beam elements inside
+  their holders, their slits and leads (the leads are keep-in channels, checked above); the StorageTie's bend
+  radius (drawn sharp); the mounts' T-nuts and nylocs, the T-slot tie mounts and the shims (#442: BoM)
 
 0 check(s) failed, 7 warning(s)

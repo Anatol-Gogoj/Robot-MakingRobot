@@ -1,0 +1,15 @@
+15-24_Lib_pad_arm_B_v03_6061_6.35mm_1pcs_laser: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-24_Lib_pad_arm_B_v03_6061_6.35mm_1pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: laser. Size 6.35 x 103.81 x 30.00.
+
+Laser holes are in the STEP. Holes under the sheet's thickness (6.35), across its edge, tapped or countersunk are not in the STEP: drill them in house from 15-24_Lib_pad_arm_B_v03_6061_6.35mm_1pcs_laser_template.pdf (print it at 100 %), as this table says.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1       0.00     5.50    21.93  +x   M3 x 0.5 tapped through, tap drill 2.5; in house: drill and tap (M3 x 18 FHCS: library pad arm to root block: 2 x M3 flat head, 8.5 apart in y)
+  H2       0.00    14.00    21.93  +x   M3 x 0.5 tapped through, tap drill 2.5; in house: drill and tap (M3 x 18 FHCS: library pad arm to root block: 2 x M3 flat head, 8.5 apart in y)
+  H3       3.17    98.81    30.00  -z   M3 x 0.5 tapped 8.0 deep (full thread), tap drill 2.5 x 10.0 deep; in house, on the mill: drill and tap the edge (the edge-tap rule) (M3 x 14 FHCS: library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge)
+  H4       3.17    27.41    30.00  -z   M3 x 0.5 tapped 8.0 deep (full thread), tap drill 2.5 x 10.0 deep; in house, on the mill: drill and tap the edge (the edge-tap rule) (M3 x 14 FHCS: library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge)
+
+Other round holes of the part's profile (drawn in the STEP unless marked in house): 4
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

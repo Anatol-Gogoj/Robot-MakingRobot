@@ -1,0 +1,24 @@
+15-19_Lib_carriage_plate_B_v04_6061_6.35mm_1pcs_laser: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-19_Lib_carriage_plate_B_v04_6061_6.35mm_1pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: laser. Size 66.40 x 6.35 x 93.14.
+
+Laser holes are in the STEP. Holes under the sheet's thickness (6.35), across its edge, tapped or countersunk are not in the STEP: drill them in house from 15-19_Lib_carriage_plate_B_v04_6061_6.35mm_1pcs_laser_template.pdf (print it at 100 %), as this table says.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1      16.70     6.35    60.10  -y   3.4 clearance, through; in house: drill (M3 x 10 SHCS: library blocks: 4 x M3 per MGN12H into the plate)
+  H2      16.70     6.35    80.10  -y   3.4 clearance, through; in house: drill (M3 x 10 SHCS: library blocks: 4 x M3 per MGN12H into the plate)
+  H3      36.70     6.35    60.10  -y   3.4 clearance, through; in house: drill (M3 x 10 SHCS: library blocks: 4 x M3 per MGN12H into the plate)
+  H4      36.70     6.35    80.10  -y   3.4 clearance, through; in house: drill (M3 x 10 SHCS: library blocks: 4 x M3 per MGN12H into the plate)
+  H5      16.70     6.35    13.70  -y   3.4 clearance, through; in house: drill (M3 x 10 SHCS: library blocks: 4 x M3 per MGN12H into the plate)
+  H6      16.70     6.35    33.70  -y   3.4 clearance, through; in house: drill (M3 x 10 SHCS: library blocks: 4 x M3 per MGN12H into the plate)
+  H7      36.70     6.35    13.70  -y   3.4 clearance, through; in house: drill (M3 x 10 SHCS: library blocks: 4 x M3 per MGN12H into the plate)
+  H8      36.70     6.35    33.70  -y   3.4 clearance, through; in house: drill (M3 x 10 SHCS: library blocks: 4 x M3 per MGN12H into the plate)
+  H9      63.23     6.35    48.44  -y   3.4 clearance, through; in house: drill (M3 x 12 SHCS: library tab to its carriage plate: 3 x M3 along y, edge-tapped in the tab's end)
+  H10     63.23     6.35    56.44  -y   3.4 clearance, through; in house: drill (M3 x 12 SHCS: library tab to its carriage plate: 3 x M3 along y, edge-tapped in the tab's end)
+  H11     63.23     6.35    64.44  -y   3.4 clearance, through; in house: drill (M3 x 12 SHCS: library tab to its carriage plate: 3 x M3 along y, edge-tapped in the tab's end)
+  H12      7.35     6.35    80.14  -y   M4 x 0.7 tapped through, tap drill 3.3; in house: drill and tap (M4 x 25 SHCS: library pad arm root block to plate ear: 2 x M4 socket head, 8 apart in z)
+  H13      7.35     6.35    72.14  -y   M4 x 0.7 tapped through, tap drill 3.3; in house: drill and tap (M4 x 25 SHCS: library pad arm root block to plate ear: 2 x M4 socket head, 8 apart in z)
+
+Other round holes of the part's profile (drawn in the STEP unless marked in house): 13
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

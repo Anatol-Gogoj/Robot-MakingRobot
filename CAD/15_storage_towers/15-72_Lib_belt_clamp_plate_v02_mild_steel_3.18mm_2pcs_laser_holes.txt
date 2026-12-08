@@ -1,0 +1,13 @@
+15-72_Lib_belt_clamp_plate_v02_mild_steel_3.18mm_2pcs_laser: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-72_Lib_belt_clamp_plate_v02_mild_steel_3.18mm_2pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: laser. Size 3.18 x 14.50 x 24.00.
+
+Laser holes are in the STEP. Holes under the sheet's thickness (3.18), across its edge, tapped or countersunk are not in the STEP: drill them in house from 15-72_Lib_belt_clamp_plate_v02_mild_steel_3.18mm_2pcs_laser_template.pdf (print it at 100 %), as this table says.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1       0.00    10.50     6.00  +x   3.4 clearance, through; laser (M3 x 11 SHCS: library belt clamp plate and rack to the tab: 2 x M3 through both, tapped through the tab)
+  H2       0.00    10.50    18.00  +x   3.4 clearance, through; laser (M3 x 11 SHCS: library belt clamp plate and rack to the tab: 2 x M3 through both, tapped through the tab)
+
+Other round holes of the part's profile (drawn in the STEP unless marked in house): 2
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.
