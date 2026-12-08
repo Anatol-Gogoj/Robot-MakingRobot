@@ -1,4 +1,4 @@
-# Storage towers interface (v20261207-F)
+# Storage towers interface (v20261208-G)
 
 This file states the interface between the storage towers, the prep towers, the control box and the gantry head
 (issue #275). The numbers live in [`tools/stowage_interface.py`](../../tools/stowage_interface.py), which imports
@@ -244,6 +244,85 @@ frame is still from the bench, and the box lid and everything on it rise by `Foo
 
 `CableEntries` (UL, ULM, UR) stay in box z here: `tools/draw_wiring.py` StorageCrossCheck() compares them with the
 box's own z, and adds `FootH` only once #350 lands.
+
+## Revision G (#442)
+
+The towers no longer screw into the bench (owner, 2026-12-07: "We cannot screw into the bench at this time."). The
+tower audit (#435) found that nothing registered them to the gantry and that their narrow bases tipped the columns'
+tops by about 1.2 mm on the bench's +-0.8 mm. Every tower stays where revision F has it in the strip frame; only the
+mounts are added. Design agreed with the storage lead and the control box lead on 2026-12-07.
+
+- Two 2020 bars lie on the bench from the front lower member's inner face to the back one's: bar L at x 2..22 and
+  bar M at x 174..194 (`StorageBars`). These are the only full-length free bands at z 0..20: bar L left of the
+  library spider legs, bar M 1.0 off both worm housings. Each end sits in a steel angle 3/4 x 3/4 x 1/8 in (`EndAngle`)
+  on the member's inner-face slot, the bar's leg slotted +-1.5 in y. Bar L's angles are on its +x face and bar M's on
+  its -x face, clear of #390's crossing over the back member at x 236..253.5.
+- Every part that stood on the bench stands on one of two 6.35 6061 sole plates (`Soles`). The library sole is 15-13
+  grown, and the cartridge sole is the new part 15-63. Each part that stood at z 0 loses `SoleT` at its bottom, so no
+  bearing, shaft, pad or face moves in z. Parts screw on from below (ISO 10642 flush with the sole's bottom, `SoleHoles`)
+  before a sole goes down.
+- Each sole is held to the bars by straps on the bars' top slots (`SoleJoints`: J1..J4 short, J5 a bridge over bar M to
+  both soles). The bars' side slot, at z 10, is only 3.65 over the sole's top, so no angle bracket's screw head fits
+  there. At each sole screw an M5 x 25 socket head goes in from above through two washers, the strap and a 3/8 OD
+  spacer 13.65 long, tapped into the sole (6.18 of thread; a countersunk screw from below could not be held while its
+  nut was tightened). The strap's other hole is slotted +-1.5 in x for an M5 and a T-nut in the bar's top slot, 24
+  (`StrapPitch`) from the sole screw, over shim washers equal to that sole's shim so the strap stays level. As a lever
+  on the bar's edge the strap puts 1.4 times the sole screw's load on the T-nut screw; the T-nut's pull-out is not
+  read from a maker's data (OWED). Every sole hole's centre stands at least 1.5 d from the sole's edge
+  (`SoleEdgeMin`, storage lead).
+- The parts that sat on the old base plate keep their joints to it, now to the library sole: the spine foot 15-11
+  (through its two steel angles) and the shaft block 15-16 screw in from above, tapped in the sole as they were in
+  15-13 v03. Those holes are #427's to draw. The 608 carriers screw on from below through an 8 deep inboard foot, so
+  their 2 x M4 thread into 5.65 of the foot with 2.35 walls; the 7.0 edge taps that review #451 flagged are gone.
+- Level and register (tower review #451; storage lead, 2026-12-08): both soles' tops within `SoleLevelTol` (0.05) of
+  each other across bar M, against cross-tower margins of 0.10 and 0.44. The towers are registered in y at their
+  drawn place to `RegisterY` (+0.5) behind it, never in front, with a gauge from the front member's face: column D's
+  axis is exactly at the head's front reach.
+- Flatness on receipt (storage lead, 2026-12-08): a straightedge and feelers along each sole's drive shaft, the
+  library sole along y (123) and the cartridge sole along x (58.5); the limits are the bows that tilt the 608s to
+  10 arcmin (`BearingTiltGuide`: SKF's "about 2 to 10 minutes of arc" for single row deep groove bearings, read
+  through a reseller's copy: SECONDARY), printed in the 15-10 checks (0.133 and 0.074). On arrival the owner
+  fly-cuts each sole's top flat on the knee mill (at most the bow off, the sole at least `SoleMinT` 6.0 thick); the
+  machined top is the parts' datum and the bottom's bow goes into the shims. A sole that still fails is re-cut in
+  MIC-6 (storage lead, 2026-12-08). The straps' spacers are cut to 20 less the sole's measured thickness.
+- The soles' rise (shims and bow, at most 1.85) lifts the whole storage frame. With both soles at one height every
+  storage-internal margin stands; the pick program adds the measured rise to every storage Z, the transit plane
+  included. At the full rise 0.35 is left under `StorageCeiling`.
+- Plumb: shims (steel or brass shim packs, at most `ShimMax` 1.6) under each sole's corners, set with a square at
+  assembly. The checks add `ShimMax` and `SoleFlatness` (0.25, ASSUMED, storage lead: SendCutSend states no flatness;
+  straightedge on receipt, OWED) to the highest part: 349.65 against `StorageCeiling` 350. Every pick's Z is taught
+  on the machine after assembly.
+- Cable ties: the U cable runs beside bar L's +x face (x 26.5, `UBarLX`) from the U band to the back channel, under the straps J1
+  and J2 and inside their spacers, tied to T-slot tie mounts in bar L's side slot. It never rides over a strap's
+  T-nut screw (storage lead, 2026-12-08). It crosses bar M on its top at y 106 and y 432, with a T-slot tie mount on
+  the bar at every crossing (control box lead). The beam cable crosses bar M
+  at y 189..209 (L3 on it). L2 and L4 screw into the soles. The other bench tie bases are adhesive. U2 became two bench
+  bases (x 128 and 58), and the back channel's centreline moved from y 438 to 432 (6.8 clear of the end angles). The
+  beam cable runs at z 10.5 over the cartridge sole at x 251 (cable OD ASSUMED 6.0). That makes 32 tie points.
+- Keep-ins `StorageMounts`, `LibrarySole` (in `LibraryTower`'s group) and `CartridgeSole` (in `CartridgeTower`'s) come
+  first. Both cable routes cut them, so a cable lies on a sole's or a bar's top, and the beam plug stow's floor is the
+  cartridge sole's top over y 197..202. `CartridgeTower` cuts `StorageMounts` and `LibrarySole`: C's and D's column
+  keep-ins reach the floor at x >= 136.5. The library worm box now ends at x 173.5 (175 before). `StorageMounts` runs
+  from member face to member face (y 0..`MemberGap`), past `StripD`.
+- `StowPoint` moved 17 west (x 139..173) in the model only. The stow post 15-48 and the riser tie post 15-49 are not to
+  be built: #390 removes them.
+
+| Value | Revision F | Revision G |
+|---|---|---|
+| `MemberGap` | none | 461.80: MEAS, the owner's tape reading A2 at the strip centre (2026-12-07), relayed by the coordinator; PROVISIONAL at the bars (M2) |
+| `SoleT`, `SoleMinT`, `SoleFlatness`, `ShimMax` | none | 6.35, 6.0 (after the fly-cut), 0.25 (ASSUMED), 1.6 |
+| `SoleLevelTol`, `RegisterY` | none | 0.05; 0..+0.5 behind the drawn place |
+| `StorageBars` | none | 2020, x 2..22 and 174..194, y 1..460.80 (cut 459.80; a gap of 459.80..470.80 at the bar takes it) |
+| `StowPoint` | x 156..190 | x 139..173 (model only) |
+| `CableTies` U | 13, bases on the table | 15: 5 in bar L's side slot, 2 on bar M's top, 5 adhesive bench bases, 3 on the riser post |
+| `TieBaseOnPlate` | L1 | L1, L2, L4 (screwed into a sole) |
+
+Owed readings (the coordinator relays them):
+- M1: the lower members' extrusion and orientation at the strip, and the inner-face slot's height (ASSUMED 2020 on
+  the bench, slot at z 10).
+- M2: the gap at each bar (the bar is cut to `MemberGap` - 2; a gap of 459.80..470.80 at the bar takes it).
+- M3: bench flatness under the four footprints.
+- M4: what already stands on the members' inner faces or the bench in the strip, x 0..257.
 
 ## Source tags
 
@@ -573,7 +652,7 @@ tower, with about 1 mm or more of margin where the neighbors allow it.
 | `CameraKeepIn` | PLACEHOLDER for the #240 camera, behind the towers, off the driver vents | x 300 to 390, y 385 to 455, z 300.529 to 450 | none |
 | `MotorCableRoute` | the U and I motor cables to ULM, their tie bases and the riser tie post (revision C) | x 1 to 257.525, y 100 to 457.8, z 0 to 215 | none |
 | `SensorCableRoute` | the beam cables to UL and their tie bases (revision B; revision C: the library band) | x 91 to 257.525, y 121 to 215, z 0 to 346 | none |
-| `StowPoint` | the stow post and hook for the strip-side connector halves (revision B) | x 156 to 190, y 395 to 415, z 0 to 214 | none |
+| `StowPoint` | the stow post and hook for the strip-side connector halves (revision B; not to be built, #390 removes it) | x 139 to 173, y 395 to 415, z 0 to 214 (17 west, revision G, model only) | none |
 | `LibraryBeams` | the beam ends on the library tower: both ends of LibraryA and LibraryB and the emitters of CB1 and CB2, with their mounts and leads (revision D) | x 3.73 to 153.17, y 136.59 to 264.31, z 332.7 to 347.9 | both cable routes |
 | `CartridgeBeams` | the receivers of CB1 and CB2 on their saddles on C's tube, with their leads (revision D) | x 210.13 to 257.52, y 140.15 to 296.0, z 337.0 to 347.9 | both cable routes |
 
@@ -612,7 +691,7 @@ it reaches its route. The routes are drawn here from #276's rules and are pendin
 | Route | Piece | Box | For |
 |---|---|---|---|
 | `MotorCableRoute` | U drop and band (revision C) | x 175 to 189, y 100 to 114.5, z 30 to 97; then x 32 to 189, y 100 to 112, z 0 to 30 | the U motor cable, from the library worm motor's south face, west under D's column and column A, south of the worm stage's 608 carrier (y 118); tie bases at x 182 and 105 |
-| `MotorCableRoute` | left-edge duct | x 2 to 32, y 100 to 419, z 0 to 30 | the U motor cable, clear of the spider legs (x >= 34); tie bases at x 17, y 106, 196, 286, 376 and 438 |
+| `MotorCableRoute` | left-edge duct | x 2 to 32, y 100 to 419, z 0 to 30 (cut by bar L and the library sole, revision G) | the U motor cable, clear of the spider legs (x >= 34); revision G: beside bar L's +x face at x 26.5, tied to T-slot mounts in its side slot at y 106, 196, 286, 376 and 432 |
 | `MotorCableRoute` | back channel | x 0 to 257.525, y 419 to 457.8, z 0 to 30 | the U motor cable, east to the ULM riser |
 | `MotorCableRoute` | ULM riser | x 238 to 257.525 below z 37.954, x 238 to 256.5 above, y 365.9 to 457.8, z 0 to 215 | up the wall to ULM |
 | `MotorCableRoute` | I motor cable (revision C, `IMotorRoute`) | x 218 to 244, y 222.95 to 227.45, z 52 to 94; x 240 to 244, y 222.95 to 227.45, z 0 to 52; x 236 to 257.525, y 227.45 to 365.9, z 0 to 30 | from the cartridge worm motor's +y face (under C's tube, which starts at z 140), along that face at the motor's height, down just past the motor's +x side to a tie base on the table, and north on the table to the ULM riser; the pieces lie in C's column keep-in, which the route cuts, as far as y 236; tie bases at y 234, 300, 360 and 372, then the riser tie post |

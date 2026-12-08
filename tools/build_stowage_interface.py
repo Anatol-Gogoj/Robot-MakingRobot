@@ -282,7 +282,11 @@ def KeepInSolids():
             if c not in out:
                 raise ValueError("%s cuts %s, which is not listed before it" % (k["Name"], c))
             s = s.cut(out[c])
-        if k["Name"] not in OnLid:
+        if k["Name"] in AtMembers:
+            # ADDED (#442): the bars and their end angles reach the lower members' inner faces (y 0 and MemberGap)
+            (x0, x1) = SI.Frame["StripUseX"]
+            s = s.common(Box(x0, x1, 0.0, SI.MemberGap, -1.0, 2000.0))
+        elif k["Name"] not in OnLid:
             # every strip keep-in stays 1 mm inside the strip's edges
             (x0, x1), (y0, y1) = SI.Frame["StripUseX"], SI.Frame["StripUseY"]
             s = s.common(Box(x0, x1, y0, y1, -1.0, 2000.0))
@@ -292,6 +296,7 @@ def KeepInSolids():
 
 
 OnLid = {"PrepTowers", "CameraKeepIn"}
+AtMembers = {"StorageMounts"}            # ADDED (#442): from member face to member face in y (SI.MemberGap)
 GroupOf = {k["Name"]: k.get("Group", k["Name"]) for k in SI.KeepIns}
 AllowHead = {k["Name"]: (k.get("AllowHead", []), k.get("Rule", "")) for k in SI.KeepIns}
 
@@ -419,6 +424,9 @@ def Main():
         if n in onLid:
             (x0, x1), (y0, y1), z0 = SI.Frame["LidX"], SI.Frame["LidY"], SI.Frame["BoxTop"]
             where = "on the lid"
+        elif n in AtMembers:
+            (x0, x1), (y0, y1), z0 = SI.Frame["StripUseX"], (0.0, SI.MemberGap), 0.0
+            where = "in the strip between the members (y 0..MemberGap %.2f)" % SI.MemberGap
         else:
             (x0, x1), (y0, y1), z0 = SI.Frame["StripUseX"], SI.Frame["StripUseY"], 0.0
             where = "in the strip"
@@ -924,10 +932,16 @@ def Main():
             Line(txt + "  ok")
         else:
             Fail(txt)
-    Line("  tie hardware: %d screw-down tie bases (%.0f x %.0f x %.0f, %s, ASSUMED) and the riser tie post (x %.0f..%.0f, "
-         "y %.0f..%.0f, to z %.0f), in the storage BoM; the I motor floor run, %.0f mm long, is %.1f wide (revision B: 7.5)"
-         % (sum(1 for v_ in SI.CableTies.values() for t_ in v_ if t_[2] == "base"), SI.TieBase["W"], SI.TieBase["L"],
-            SI.TieBase["H"], SI.TieBase["Screw"], SI.RiserTiePost["PostX"][0], SI.RiserTiePost["PostX"][1],
+    nBase_ = [t_[0] for v_ in SI.CableTies.values() for t_ in v_ if t_[2] == "base"]
+    nBar_ = sum(1 for v_ in SI.CableTies.values() for t_ in v_ if t_[2] in ("BarL", "BarM"))
+    Line("  tie hardware (#442: nothing screws into the bench): %d tie bases (%.0f x %.0f x %.0f, ASSUMED), %d screwed "
+         "into a sole (%s, M3 tapped in it) and %d on their adhesive pads on the bench; %d T-slot tie mounts in the bars' "
+         "top slots; the riser tie post (x %.0f..%.0f, y %.0f..%.0f, to z %.0f, not to be built: #390 removes it); in "
+         "the storage BoM; the I motor floor run, %.0f mm long, is %.1f wide (revision B: 7.5)"
+         % (len(nBase_), SI.TieBase["W"], SI.TieBase["L"], SI.TieBase["H"],
+            sum(1 for n_ in nBase_ if n_ in SI.TieBaseOnPlate), ", ".join(sorted(SI.TieBaseOnPlate)),
+            sum(1 for n_ in nBase_ if n_ not in SI.TieBaseOnPlate), nBar_,
+            SI.RiserTiePost["PostX"][0], SI.RiserTiePost["PostX"][1],
             SI.RiserTiePost["PostY"][0], SI.RiserTiePost["PostY"][1], SI.RiserTiePost["Top"], fl_[4] - fl_[3],
             fl_[2] - fl_[1]))
     # crossings (control box lead, #277): wherever a motor route piece shares a point with a sensor route piece, the
