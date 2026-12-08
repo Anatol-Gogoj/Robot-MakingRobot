@@ -164,7 +164,7 @@ TowerNote = {
     "6056N16": "#441 merged and kept the collar (tower BoM line 12, 16 x 8 on the library drive shaft); released "
                "from the review's hold.",
     "8910K693": "#442 merged: the posts are now cut 2 x 47.2 (BoM lines 59, 60), so the 1/2 ft bar still covers "
-                "both; released from the review's hold.",
+                "both.",
     "1120-7744": "Bore read on VXB's page 2026-12-08: 8 mm, 6 mm belt groove, 2 set screws; OD, hub length, width and "
                  "set screw size are not listed: measure one on arrival before cutting the posts or drilling the base "
                  "bar (three clearances rest on it, tower review #451). The page's price labels look swapped; $19.99 "
@@ -205,6 +205,7 @@ for _pid in ("15-44", "15-45", "15-86"):     # CHANGED (#427 review)
 for _pid in ("15-14", "15-43"):
     RequoteHold[_pid] = ("HELD by #458 (the StorageTie end joints may move this part's outline or holes; tower review "
                          "#451); release when #458 leaves its file unchanged")
+RequoteHold["15-41"] = "HELD until the VXB 30T drive pulley (1120-7744) is measured: its OD, hub length and width are not listed, and the M5 x 90 tip stands 2.45 from its hub flange with the base bar 1.0 over it, so a larger pulley changes the base bar or the posts (coordinator 2026-12-08, tower review #451)"
 
 TowerPartDir = os.path.join(Root, "CAD", "15_storage_towers")
 
@@ -287,6 +288,7 @@ def Requote(pid):
 
 # Tower lines held after the tower review (#451 pass 1, coordinator 2026-12-08): pn -> reason
 TowerHold = {
+    "8910K693": "until the VXB 30T drive pulley (1120-7744) is measured: its OD, hub length and width are not listed, and the M5 x 90 tip stands 2.45 from its hub flange with the base bar 1.0 over it, so a larger pulley changes the base bar or the posts (coordinator 2026-12-08, tower review #451)",
 }     # storage lead 2026-12-08: the fallbacks are bought only if the primary fails
 # ADDED (#451 final review): order-list lines held by name
 TowerHoldByName = {
@@ -707,6 +709,33 @@ def HandLines():
     Add("Required", s, "Low head socket cap screw M3 x 12, DIN 7984, class 8.8 black oxide (3 used: tie bases on the "
         "soles)", "McMaster-Carr", "93070A070", 1, "pack of 25", 8.51, "2026-12-08", ht, "to buy",
         "price and part number as read by builder #452 on 2026-12-08 (the low head M3 x 10 line's note)")
+    # ADDED (#451, coordinator 2026-12-08): the tooling the hole files call for that the lab does not have (the M4
+    # and M5 taps and the wrench are on hand). Counts from CAD/15_storage_towers/*_holes.txt: 34 M2 x 0.4 and 87
+    # M3 x 0.5 tapped holes, and the 16 H7 625 seats in 15-15 and 15-68. Part numbers and prices read on McMaster's
+    # pages on 2026-12-08.
+    for part, pn, qty, price, use in (
+            ("Tap M2 x 0.4, uncoated HSS, plug chamfer", "8305A78", 2, 22.87,
+             "34 M2 tapped holes (the MGN7 rails into the steel spine 15-37 and the saddle 15-38, the MGN7H blocks, "
+             "the beam holders): one and a spare, since an M2 tap breaks easily. Check that the on-hand tap wrench "
+             "(25605A63) closes on its 1.6 mm square"),
+            ("Tap M3 x 0.5, uncoated HSS, plug chamfer", "8305A32", 2, 11.42,
+             "87 M3 tapped holes, several in A36 and 1018 steel: one and a spare"),
+            ("Drill bit 1.6 mm, black-oxide HSS jobber's, 43 mm", "2958A38", 3, 2.78,
+             "the M2 tap drill: 34 holes"),
+            ("Drill bit 2.5 mm, black-oxide HSS jobber's, 57 mm", "2958A55", 3, 2.56,
+             "the M3 tap drill: 87 holes"),
+            ("Reamer 16.0000 mm, HSS, straight flute, 228.6 long (Yankee)", "8851A32", 1, 71.53,
+             "the 16 H7 625 seats in the idler cheeks 15-15 and 15-68 (the drawings say bore on the mill; this is the "
+             "reamer route). Cuts +0.0025 to +0.01 over size per McMaster, inside H7's +0 to +0.018. The laser pilot "
+             "is 15.5, more stock than a reamer takes: open it to about 15.75 first")):
+        Add("Required", s, part, "McMaster-Carr", pn, qty, "pcs", price, "2026-12-08", ht, "to buy", use)
+    Add("Required", s, "Thin hex nut M5 x 0.8, DIN 439B / ISO 4035, class 04 steel, 2.7 thick (cartridge idler axles)",
+        "McMaster-Carr", "90695A037", 1, "pack of 100", 5.09, "2026-12-08",
+        TowerBomCsv + " (cartridge idlers); tools/build_belt_elevator.py PC AxleNutX; " + ht, "to buy",
+        "3 used. The model draws the nut 2.5 thick and its clamp stack leaves 0.00 of axle (15-10 checks: 'left over: "
+        "top 0.00'); McMaster's thinnest M5 nut is 2.7 nominal (ISO 4035 allows 2.45 to 2.7), so cut each axle 0.2 "
+        "longer than the model, or face the nut to 2.5. Replaces the ordinary 4 mm nuts the order list takes from "
+        "stock for these axles")
     # Worm stage, #441 (merged as #456): studs and low head screws replace the housing inserts
     b441 = TowerBomCsv + " (line %s, #441)"
     Add("Required", s, "Threaded rod M3 x 0.5, DIN 976, 18-8 stainless, 500 mm (4 studs cut 94.4)", "McMaster-Carr",
