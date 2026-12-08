@@ -164,24 +164,24 @@ TowerNote = {
     "6056N16": "#441 merged and kept the collar (tower BoM line 12, 16 x 8 on the library drive shaft); released "
                "from the review's hold.",
     "8910K693": "#442 merged: the posts are now cut 2 x 47.2 (BoM lines 59, 60), so the 1/2 ft bar still covers "
-                "both.",
+                "both. VXB hub unread; check the M5 x 90 tip clearance on arrival (owner 2026-12-08 (relayed by the coordinator): \"Aim for full BoM today pre-tests\").",
     "1120-7744": "Bore read on VXB's page 2026-12-08: 8 mm, 6 mm belt groove, 2 set screws; OD, hub length, width and "
                  "set screw size are not listed: measure one on arrival before cutting the posts or drilling the base "
                  "bar (three clearances rest on it, tower review #451). The page's price labels look swapped; $19.99 "
                  "is the store's price, confirm at checkout.",
 }
 # #439 (merged as #457): its notes on the order list's cut and machined parts
-PullGate = (" Also gated by #439's bench steps (docs/storage/BELT_TENSION.md): the belt EA measurement and the clamp "
-            "pull test must pass before the racks, tabs or carriages are ordered.")
+PullGate = (" Ordered before the #439 bench tests (the belt EA measurement and the clamp pull test, "
+            "docs/storage/BELT_TENSION.md), per the owner 2026-12-08 (relayed by the coordinator): \"Aim for full BoM today pre-tests\"; may need rework, see #462/#463.")
 SCSExtra = {
     "15-21": "; v05 (#439): the rack's pocket and 5 tapped M3, requote." + PullGate,
     "15-14": "; v05 (#439) adds 4 x 3.4 holes for the cheeks' draw screws: requote.",
+    "15-41": "; VXB hub unread; check the M5 x 90 tip clearance on arrival (owner 2026-12-08 (relayed by the coordinator): \"Aim for full BoM today pre-tests\").",
     "15-15": "; v04 (#439): one hub cheek (the 625 seat reamed 16 H7, 2 x M3 edge-tapped), the other is now 15-68 "
              "(line below): 1 piece.",
-    "15-44": "; v04 (#439): the belt groove and rack recess milled in." + PullGate,
-    "15-45": "; v04 (#439): as 15-44." + PullGate,
-    "15-47": "; also held because its end joints have no room in the keep-ins yet: the storage lead gets an issue "
-             "(coordinator 2026-12-08).",
+    "15-44": "; v04 (#439): the belt groove and rack recess milled in.",
+    "15-45": "; v04 (#439): as 15-44.",
+    "15-47": ".",
 }
 # VHB tape for the printed tie bases on the bench (coordinator 2026-12-08); filled from the price lookup
 VhbPart = "Double-sided foam tape, 3M VHB LSE-110WF, 1/2 in x 15 ft, 0.045 in (printed tie bases to the bench)"
@@ -191,21 +191,17 @@ VhbNote = ("the cheapest 1/2 in VHB roll at McMaster and the one made for hard-t
 # ADDED (#427): the cut and machined tower parts whose files #427 finished: "to requote" with the new part files,
 # except those still held for another reason (pid -> reason)
 RequoteHold = {
-    "15-47": "HELD: its end joints are not designed (no room in the interface's keep-ins; the storage lead's issue, "
-             "coordinator 2026-12-08); its file has only the 5.5 PE hole",
+    "15-47": "HELD by #458: its end joints are not designed (no room in the interface's keep-ins); its file has only "
+             "the 5.5 PE hole; lifted by #458's PR",
 }
-for _pid in ("15-21", "15-22"):
-    RequoteHold[_pid] = ("HELD by #439's bench steps (the belt EA measurement and the clamp pull test); its part files "
-                         "are final (#427)")
 for _pid in ("15-44", "15-45", "15-86"):     # CHANGED (#427 review)
     RequoteHold[_pid] = ("HELD by #460 (the MGN7H blocks on one screw column fail S2; the -x column meets #439's belt "
-                         "groove) and #439's bench steps")
+                         "groove); lifted by #460's PR")
 # ADDED (#451 final review): #458 (the StorageTie end joints) needs room at the head plate's -x arm box and at the
 # spine's -x face, where the idler head's screw tips are; release these once #458 leaves their files unchanged
 for _pid in ("15-14", "15-43"):
     RequoteHold[_pid] = ("HELD by #458 (the StorageTie end joints may move this part's outline or holes; tower review "
-                         "#451); release when #458 leaves its file unchanged")
-RequoteHold["15-41"] = "HELD until the VXB 30T drive pulley (1120-7744) is measured: its OD, hub length and width are not listed, and the M5 x 90 tip stands 2.45 from its hub flange with the base bar 1.0 over it, so a larger pulley changes the base bar or the posts (coordinator 2026-12-08, tower review #451)"
+                         "#451); lifted by #458's PR, or released if #458 leaves its file unchanged")
 
 TowerPartDir = os.path.join(Root, "CAD", "15_storage_towers")
 
@@ -288,12 +284,13 @@ def Requote(pid):
 
 # Tower lines held after the tower review (#451 pass 1, coordinator 2026-12-08): pn -> reason
 TowerHold = {
-    "8910K693": "until the VXB 30T drive pulley (1120-7744) is measured: its OD, hub length and width are not listed, and the M5 x 90 tip stands 2.45 from its hub flange with the base bar 1.0 over it, so a larger pulley changes the base bar or the posts (coordinator 2026-12-08, tower review #451)",
 }     # storage lead 2026-12-08: the fallbacks are bought only if the primary fails
 # ADDED (#451 final review): order-list lines held by name
 TowerHoldByName = {
-    "Cartridge rails": "#460 (the MGN7H block joint fails S2; another block or rail size is one of its options)",
-    "Cartridge extra blocks": "#460 (the MGN7H block joint fails S2; another block or rail size is one of its options)",
+    "Cartridge rails": "#460 (the MGN7H block joint fails S2; another block or rail size is one of its options); "
+                       "lifted by #460's PR",
+    "Cartridge extra blocks": "#460 (the MGN7H block joint fails S2; another block or rail size is one of its options); "
+                              "lifted by #460's PR",
 }
 
 
@@ -696,16 +693,17 @@ def HandLines():
             ("Flat head screw M5 x 18, ISO 10642, black oxide", "91294A213", "pack of 100", 15.00,
              "2 used: cartridge posts to the sole from below (#442), into holes tapped 12 deep")):
         Add("Required", s, part, "McMaster-Carr", pn, 1, pack, price, "2026-12-08", ht, "to buy", use)
-    Add("Required", s, "Flat head screw M3 x 22, ISO 10642 (library tabs to their carriage plates, 3)", "McMaster-Carr",
-        "not read", 3, "pcs", None, "", ht, "held",
-        "HELD: the fastener table designs M3 x 22 (through plate A and the bias bar, edge-tapped in tab A's end, 6.0 of "
-        "thread under a 7.3 drill); McMaster's black-oxide flat head series has 20 (91294A136, 100 for $11.03) and 25 "
-        "(91294A138, 50 for $9.32) but no 22: the storage lead picks the length")
-    Add("Required", s, "Button head screws M3 x 6 (4) and M3 x 7 (4), ISO 7380 (beam arms and standoffs to the library "
-        "head plate)", "McMaster-Carr", "not read", 8, "pcs", None, "", ht, "held",
-        "HELD: the fastener table designs M3 x 6 for the beam arms' tabs and M3 x 7 for the standoffs, tapped through "
-        "the 4.76 head plate; the M3 x 8 bought before (91239A113) stands 1 to 2 proud under the plate. The storage "
-        "lead picks the lengths (no 7 mm length is standard)")
+    Add("Required", s, "Flat head screw M3 x 20, ISO 10642, black oxide", "McMaster-Carr", "91294A136", 1,
+        "pack of 100", 11.03, "2026-12-08", ht, "to buy",
+        "3 used: library tab A to carriage plate A, through the plate and the bias bar, edge-tapped in the tab's end. "
+        "The fastener table designs M3 x 22 (6.0 of thread under a 7.3 drill); McMaster's series has no 22, and a 20 "
+        "engages about 4 of the 6.0 (25 bottoms). Storage lead to confirm (owner 2026-12-08 (relayed by the coordinator): \"Aim for full BoM today pre-tests\")")
+    Add("Required", s, "Button head screw M3 x 6, ISO 7380, alloy steel", "McMaster-Carr", "91239A111", 1,
+        "pack of 100", 10.22, "2026-12-08", ht, "to buy",
+        "8 used: the beam arms' tabs (4) and the beam standoffs (4) to the library head plate, tapped through its 4.76. "
+        "The table designs x 6 for the arms and x 7 for the standoffs; no 7 is standard, and the M3 x 8 bought before "
+        "(91239A113) stands 1 to 2 proud under the plate, so x 6 for all, the standoffs engaging 1 less. Storage lead "
+        "to confirm (owner 2026-12-08 (relayed by the coordinator): \"Aim for full BoM today pre-tests\")")
     Add("Required", s, "Low head socket cap screw M3 x 12, DIN 7984, class 8.8 black oxide (3 used: tie bases on the "
         "soles)", "McMaster-Carr", "93070A070", 1, "pack of 25", 8.51, "2026-12-08", ht, "to buy",
         "price and part number as read by builder #452 on 2026-12-08 (the low head M3 x 10 line's note)")
@@ -764,8 +762,8 @@ def HandLines():
     Add("Required", s, "15-72 Lib belt clamp plate (mild steel 3.18 mm, laser)", "SendCutSend", "15-72", 2, "pcs",
         None, "", b439 % TL("Lib belt clamp plate"), Requote("15-72")[0], Requote("15-72")[1] + "; new in #439; not quoted")
     Add("Required", s, "15-69 Lib belt rack (2) and 15-70 Cart belt rack (2), PET-CF prints", "in house", "-", 4, "pcs",
-        None, "", b439 % TL("Lib belt rack", "Cart belt rack"), "held", "printed in house from the PET-CF on hand, no purchase; print one of "
-        "each for the pull test first." + PullGate)
+        None, "", b439 % TL("Lib belt rack", "Cart belt rack"), "on hand", "printed in house from the PET-CF on hand, no purchase; print one of "
+        "each for the pull test first; 15-69's STEP has no teeth yet (#463), so print it after #463." + PullGate)
     Add("Required", s, "M3 x 14 draw screws (4, cheeks) and M3 clamp plate screws (4)", "-", "-", 1, "set", None, "",
         TowerBomCsv + " (line %s, #439)" % TL("M3 screw, socket head"), "stock first", "from the M3 socket head kit")
 
