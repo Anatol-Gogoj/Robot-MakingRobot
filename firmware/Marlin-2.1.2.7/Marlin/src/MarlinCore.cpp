@@ -66,6 +66,10 @@
 #if ENABLED(MOTOR_POWER_SENSE)
   #include "feature/motor_power.h"
 #endif
+
+#if ENABLED(Z_CRASH_SENSE)
+  #include "feature/z_crash.h"
+#endif
 #include "sd/cardreader.h"
 
 #include "lcd/marlinui.h"
@@ -828,6 +832,9 @@ void idle(const bool no_stepper_sleep/*=false*/) {
 
   // RMR: motor-power sense — halt + unhome if the E-stop removed motor power
   TERN_(MOTOR_POWER_SENSE, motor_power::task());
+
+  // RMR (#447): Z crash input, the main-context half of a trip (queue, planner, Z unhomed, one line)
+  TERN_(Z_CRASH_SENSE, z_crash::task());
 
   // Run HAL idle tasks
   hal.idletask();

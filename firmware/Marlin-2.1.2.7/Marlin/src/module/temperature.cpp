@@ -34,6 +34,9 @@
 
 #include "temperature.h"
 #include "../feature/spincoater.h"   // RMR: spincoater abort on M410
+#if ENABLED(Z_CRASH_SENSE)
+  #include "../feature/z_crash.h"    // RMR: Z crash input, sampled at ~1 kHz below (#447)
+#endif
 #include "endstops.h"
 #include "planner.h"
 #include "printcounter.h"
@@ -4047,6 +4050,9 @@ void Temperature::isr() {
 
   // Poll endstops state, if required
   endstops.poll();
+
+  // RMR (#447): the Z crash input, with its own debounce (never the endstop noise filter)
+  TERN_(Z_CRASH_SENSE, z_crash::poll());
 
   // Periodically call the planner timer service routine
   planner.isr();

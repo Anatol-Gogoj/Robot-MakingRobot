@@ -129,6 +129,8 @@ ReservedPins = [
     ("A3", "U_MAX, library beam A", "mask library", "#275", "reserved", "U_MAX_PIN", None),
     ("A4", "U_MIN, library beam B", "mask library", "#275", "reserved", "U_MIN_PIN", None),
     ("47", "C column top beam B2", "mask library", "#275", "firmware", "RMR_BEAM_C2_PIN", None),
+    ("A12", "Z crash switch, Gripper-B ring float, NC to 0V-S", "head and dispense", "#447", "firmware",
+     "RMR_Z_CRASH_PIN", None),
     ("A5", "D check beam (optional)", "mask library", "#275", "reserved", None, None),
     ("15", "kept as the C column's top beam B1", "mask library", "#275", "firmware", "I_MAX_PIN",
      "A endstop"),
@@ -141,8 +143,7 @@ WithdrawnPins = [("A3", "argon line pressure transducer", "spin coater", "#250",
                   "goes to the sensor hub (#234), or asks again when #250 is unparked")]
 # Free pins, as the control box lead's survey of 2026-11-28 lists them (pins_RAMPS_14_RMR.h on top of
 # pins_RAMPS.h, no LCD, no SD card, TEMP_SENSOR_x 0). None of them is checked on the board.
-MegaFree = [("A12", "plain digital or analog"),
-            ("24", "old E0 ENABLE, -1 in the RMR file; not verified"),
+MegaFree = [("24", "old E0 ENABLE, -1 in the RMR file; not verified"),
             ("26", "old E0 STEP, -1 in the RMR file; not verified"),
             ("28", "old E0 DIR, -1 in the RMR file; not verified"),
             ("8", "old heater MOSFET C (MOSFET_C_PIN -1): output only, not verified; OC4C, digital only"),

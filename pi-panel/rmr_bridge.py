@@ -90,6 +90,7 @@ _error_until = 0.0             # tower alarm latched (red+buzzer) until this mon
 _serial_open = False            # is the serial port currently open?
 _estop = False                  # E-stop sense input asserted?
 _motor_lost = False             # Mega reported motor power removed (latched red until restored)
+_z_crash = False                # Mega reported a Z crash stop (#447; latched red until Z is reported homed)
 _tower_last = None              # last (color, alarm) applied, to avoid redundant GPIO writes
 
 cfg = None                      # argparse.Namespace, set in main()
@@ -360,11 +361,35 @@ def setup_tower(tcfg):
         tower = None
 
 
+def _homebits_z_homed(text):
+    """From an M756 report (echo:RMR_HOMEBITS: homed=XYZ-B-- ...): True/False for Z homed, None if not one."""
+    if not text.startswith("echo:RMR_HOMEBITS:"):
+        return None
+    for field in text.split()[1:]:
+        if field.startswith("homed="):
+            bits = field[len("homed="):]
+            return len(bits) >= 3 and bits[2] == "Z"
+    return None
+
+
 def note_serial_line(text):
-    """Latch a tower alarm on Marlin errors / motor-power loss; clear it on a reset/boot line."""
-    global _error_until, _motor_lost
+    """Latch a tower alarm on Marlin errors / motor-power loss / a Z crash stop; clear it on a reset/boot line."""
+    global _error_until, _motor_lost, _z_crash
     low = text.lower()
-    if "motor power lost" in low:                     # Mega motor_power sense: E-stop cut the motors
+    z_homed = _homebits_z_homed(text)
+    if z_homed is not None:
+        # The pages ask M756 after every G28's ok. A crash stop unhomes Z, and only a G28 that
+        # ends with Z homed and the crash switch closed homes it again (z_crash.cpp, #447).
+        if z_homed:
+            with io_lock:
+                _z_crash = False
+    elif "z crash stop" in low:                       # #447: the trip line, and the move lock's refusal
+        with io_lock:
+            _z_crash = True                            # latched red until M756 reports Z homed
+    elif "z crash input open" in low or "home refused: z crash" in low:
+        with io_lock:
+            _error_until = time.monotonic() + 5.0   # the input reads open: a move or a G28 was refused
+    elif "motor power lost" in low:                     # Mega motor_power sense: E-stop cut the motors
         with io_lock:
             _motor_lost = True                         # latched red until Marlin reports restore
         schedule_broadcast(json.dumps({"_rmr": "motorpower", "ok": False}))
@@ -379,15 +404,16 @@ def note_serial_line(text):
         with io_lock:
             _error_until = 0.0                        # M999 / boot clears the alarm
             _motor_lost = False                        # boot clears the motor-power latch too
+            _z_crash = False                           # and the Z crash latch (a reset unhomes Z anyway)
 
 
 def _tower_state():
     """Priority: E-stop / error (red+buzz) > serial down (red) > active (amber) > idle (green)."""
     now = time.monotonic()
     with io_lock:
-        estop, err, mlost = _estop, now < _error_until, _motor_lost
+        estop, err, mlost, zcrash = _estop, now < _error_until, _motor_lost, _z_crash
         opened, active = _serial_open, (now - _last_tx_ts) < 1.5
-    if estop or err or mlost:
+    if estop or err or mlost or zcrash:
         return ("red", True)
     if not opened:
         return ("red", False)

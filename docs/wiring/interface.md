@@ -235,7 +235,7 @@ Board labels (A0 = D54). Axes by their drawn names (A = Marlin I, B = J, C = K).
 | A9 | 63 | C endstop (syringe plunger) | control box | firmware, drawn |
 | A10 | 64 | C_MAX (K max) endstop, the syringe swap | head and dispense (#284) | firmware, not drawn (`K_MAX_PIN`) |
 | A11 | 65 | Y2_MIN endstop, for Y_DUAL_ENDSTOPS | head and dispense (#7) | reserved (`Y2_MIN_PIN`) |
-| A12 | 66 | plain digital or analog |  | free |
+| A12 | 66 | Z crash switch, Gripper-B ring float, NC to 0V-S | head and dispense (#447) | firmware, not drawn (`RMR_Z_CRASH_PIN`) |
 | A13 | 67 | stock thermistor input, free while every TEMP_SENSOR_x is 0: analog |  | free |
 | A14 | 68 | stock thermistor input, free while every TEMP_SENSOR_x is 0: analog |  | free |
 | A15 | 69 | stock thermistor input, free while every TEMP_SENSOR_x is 0: analog |  | free |
