@@ -534,9 +534,10 @@ def HandLines():
         "90024A219", 1, "500 mm length", 8.38, "2026-12-08", b441 % "104", "to buy",
         "#441 allows 8.8 steel or A2 stainless; McMaster has no M3 rod in 8.8 or higher (its steel M3 rod is "
         "50 ksi), so 18-8 (A2); 378 mm in all, threadlocked into the sole, 2 per tower")
-    Add("Required", s, "Low head socket cap screw M3, DIN 7984 (8 used: worm housings to the soles)", "McMaster-Carr",
-        "not read", 8, "pcs", Unread, "", b441 % "103", "to buy",
-        "4 per housing from above, tapped in the sole; the kits are DIN 912 socket heads; length not designed")
+    Add("Required", s, "Low head socket cap screw M3 x 10, DIN 7984, class 8.8 black oxide (8 used: worm housings to "
+        "the soles)", "McMaster-Carr", "93070A067", 1, "pack of 25", 8.17, "2026-12-08", b441 % "103", "to buy",
+        "4 per housing from above, tapped in the sole; the kits are DIN 912 socket heads. Length not designed: 10 mm "
+        "ASSUMED by builder #452 (12 mm is 93070A070, 25 for $8.51; 16 mm is 93070A073, 50 for $12.94)")
     Add("Required", s, "M3 nuts (4) and washers 7 x 0.5 (4) for the housing studs", "-", "-", 1, "set", None, "",
         TowerBomCsv + " (lines 105, 106, #441)", "stock first", "the M3 socket head kit includes nuts and washers")
 
