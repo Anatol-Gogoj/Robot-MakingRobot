@@ -504,6 +504,10 @@ def Row(ln):
             ln["Source"], ln["Status"], ln["Lead check"], ln["Notes"]]
 
 
+def VendorLabel(v):
+    return "(vendor not chosen)" if v == "-" else v
+
+
 def SummaryRows():
     out = [["Totals of the lines to buy, before shipping and tax. Unpriced lines count 0: see the Unpriced column."],
            []]
@@ -526,7 +530,7 @@ def SummaryRows():
     vendors = sorted({x["Vendor"] for x in Lines if x["Status"] in ("to buy", "check first")})
     out += [[], ["Vendor"] + Tiers + ["All tiers", "Check first", "Lines to buy"]]
     for v in vendors:
-        out.append([v] + [Sum(lambda x, t=t: x["Vendor"] == v and x["Tier"] == t and x["Status"] == "to buy")
+        out.append([VendorLabel(v)] + [Sum(lambda x, t=t: x["Vendor"] == v and x["Tier"] == t and x["Status"] == "to buy")
                           for t in Tiers]
                    + [Sum(lambda x: x["Vendor"] == v and x["Status"] == "to buy"),
                       Sum(lambda x: x["Vendor"] == v and x["Status"] == "check first"),
@@ -630,7 +634,7 @@ def WriteXlsx(path, ordered, summary):
     buy = [x for x in ordered if x["Status"] in ("to buy", "check first")]
     for v in sorted({x["Vendor"] for x in buy}):
         ws.append([])
-        ws.append(["%s   to buy $%.2f" % (v, Sum(lambda x: x["Vendor"] == v and x["Status"] == "to buy"))])
+        ws.append(["%s   to buy $%.2f" % (VendorLabel(v), Sum(lambda x: x["Vendor"] == v and x["Status"] == "to buy"))])
         for c in range(1, len(Columns) + 1):
             ws.cell(ws.max_row, c).fill = Fill(BandFill)
             ws.cell(ws.max_row, c).font = Font(bold=True)

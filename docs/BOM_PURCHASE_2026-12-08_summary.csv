@@ -17,7 +17,7 @@ sensors and data,0,10.0,0,10.0,0,10
 enclosure,0,0,312.32,312.32,0,0
 
 Vendor,Required,Tier 1,Tier 2,All tiers,Check first,Lines to buy
--,0,0,0,0,0,16
+(vendor not chosen),0,0,0,0,0,16
 Amazon,352.53,42.88,0,395.41,183.52,23
 Arducam,0,59.99,0,59.99,0,1
 Bambu Lab,0,0,0,0,0,1
