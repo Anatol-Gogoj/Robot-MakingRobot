@@ -1,14 +1,14 @@
 "Totals of the lines to buy, before shipping and tax. Unpriced lines count 0: see the Unpriced column."
 
 Tier,To buy,Unpriced to buy,Check first,Held (no total),Meaning
-Required,1450.82,0,183.52,8,the RMR cannot run its process without it
+Required,1400.24,0,183.52,14,the RMR cannot run its process without it
 Tier 1,256.51,6,0,13,an enhancement the machine can run without for now
 Tier 2,326.98,11,0,9,a later enhancement
-All,2034.31,17,183.52,30,
+All,1983.73,17,183.52,36,
 Required without the storage towers,411.78,,,,"Required by issue #452's definition, which names the towers; the storage lead (2026-12-08) would make the section Tier 1 as a whole, since the machine runs without the towers (filters pressed by hand). The owner decides; the Summary gives the Required total both ways."
 
 Subsystem,Required,Tier 1,Tier 2,All tiers,Check first,Held lines
-storage towers,1039.04,0,14.66,1053.7,0,9
+storage towers,988.46,0,14.66,1003.12,0,15
 control box,275.79,0.84,0,276.63,183.52,3
 operator panel,88.04,0,0,88.04,0,0
 frame,10.38,0,0,10.38,0,0
@@ -19,10 +19,10 @@ enclosure,0,0,312.32,312.32,0,0
 
 Vendor,Required,Tier 1,Tier 2,All tiers,Check first,Lines to buy
 (vendor not chosen),0,0,0,0,0,15
-Amazon,352.53,42.88,0,395.41,183.52,21
+Amazon,281.81,42.88,0,324.69,183.52,19
 Bambu Lab,0,0,0,0,0,1
 Digi-Key,113.77,10.0,14.66,138.43,0,7
-McMaster-Carr,642.86,28.53,312.32,983.71,0,47
+McMaster-Carr,663.0,28.53,312.32,1003.85,0,51
 Mouser,56.0,30.74,0,86.74,0,5
 Peerless-AV,49.0,0,0,49.0,0,1
 RobotShop,0,132.83,0,132.83,0,2
@@ -32,13 +32,13 @@ TRC Electronics,43.82,0,0,43.82,0,1
 VXB,39.98,0,0,39.98,0,1
 
 Status,Lines,Meaning
-to buy,104,buy in this order
-to requote,26,"its part files are final (#427: holes, fits, notes, template or drawing): requote with them, then buy; the 12-07 quote in the notes was for a blank"
+to buy,106,buy in this order
+to requote,24,"its part files are final (#427: holes, fits, notes, template or drawing): requote with them, then buy; the 12-07 quote in the notes was for a blank"
 check first,9,on an earlier request that was most likely never placed: buy only if it never arrived
-held,30,"do not order yet: waits on a part choice, a measurement or a bench step (see the notes)"
+held,36,"do not order yet: waits on a part choice, a measurement or a bench step (see the notes)"
 already ordered,22,on an earlier request; do not buy again
 on hand,46,in the lab; no purchase
 stock first,35,take from the lab's bins or kits; buy only what is missing
 alternate,3,a priced or named alternative to the line above it; not in any total
 not designed,5,"needed later, but nothing is chosen yet"
-not needed,21,dropped by a decision; listed so the source line is accounted for
+not needed,22,dropped by a decision; listed so the source line is accounted for

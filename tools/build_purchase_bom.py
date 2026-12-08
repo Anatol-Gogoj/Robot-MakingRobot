@@ -177,7 +177,7 @@ SCSExtra = {
     "15-21": "; v05 (#439): the rack's pocket and 5 tapped M3, requote." + PullGate,
     "15-14": "; v05 (#439) adds 4 x 3.4 holes for the cheeks' draw screws: requote.",
     "15-15": "; v04 (#439): one hub cheek (the 625 seat reamed 16 H7, 2 x M3 edge-tapped), the other is now 15-68 "
-             "(line below): order 1, not the quote's 2.",
+             "(line below): 1 piece.",
     "15-44": "; v04 (#439): the belt groove and rack recess milled in." + PullGate,
     "15-45": "; v04 (#439): as 15-44." + PullGate,
     "15-47": "; also held because its end joints have no room in the keep-ins yet: the storage lead gets an issue "
@@ -200,6 +200,53 @@ for _pid in ("15-21", "15-22"):
 for _pid in ("15-44", "15-45", "15-86"):     # CHANGED (#427 review)
     RequoteHold[_pid] = ("HELD by #460 (the MGN7H blocks on one screw column fail S2; the -x column meets #439's belt "
                          "groove) and #439's bench steps")
+# ADDED (#451 final review): #458 (the StorageTie end joints) needs room at the head plate's -x arm box and at the
+# spine's -x face, where the idler head's screw tips are; release these once #458 leaves their files unchanged
+for _pid in ("15-14", "15-43"):
+    RequoteHold[_pid] = ("HELD by #458 (the StorageTie end joints may move this part's outline or holes; tower review "
+                         "#451); release when #458 leaves its file unchanged")
+
+TowerPartDir = os.path.join(Root, "CAD", "15_storage_towers")
+
+
+def PartFile(pid):
+    """ADDED (#451): the part's STEP name in CAD/15_storage_towers/, or None."""
+    for fn in sorted(os.listdir(TowerPartDir)):
+        if fn.startswith(pid + "_") and fn.endswith(".step"):
+            return fn
+    return None
+
+
+def PartVersion(pid):
+    """ADDED (#451): the version in the part's file name (v06), or None."""
+    fn = PartFile(pid)
+    m = re.search(r"_(v\d\d)_", fn or "")
+    return m.group(1) if m else None
+
+
+def PartCount(pid):
+    """ADDED (#451): the piece count in the part's file name (the 4 of _4pcs_), or None."""
+    fn = PartFile(pid)
+    m = re.search(r"_(\d+)pcs_", fn or "")
+    return int(m.group(1)) if m else None
+
+
+def RequoteLabel(part, pid):
+    """ADDED (#451): the order list's part name with the version of the file the shop gets, so a requote never
+    names an older blank still in the shop account."""
+    v = PartVersion(pid)
+    if v is None:
+        return part
+    return re.sub(r" v\d\d\b", "", part) + " " + v
+
+
+def RequoteQty(q, pid, st):
+    """ADDED (#451): a requote line orders the file's piece count, not the 12-07 quote's (15-15 is one hub cheek since
+    #439, its pair is 15-68; 15-31 is 4 pieces since #427 took in 15-36)."""
+    n = PartCount(pid)
+    if st != "to requote" or n is None or n == q:
+        return q, ""
+    return n, " Qty %d from the part file (the 12-07 quote was for %d; tower review #451)." % (n, q)
 
 
 _TowerRows = []
@@ -241,6 +288,11 @@ def Requote(pid):
 # Tower lines held after the tower review (#451 pass 1, coordinator 2026-12-08): pn -> reason
 TowerHold = {
 }     # storage lead 2026-12-08: the fallbacks are bought only if the primary fails
+# ADDED (#451 final review): order-list lines held by name
+TowerHoldByName = {
+    "Cartridge rails": "#460 (the MGN7H block joint fails S2; another block or rail size is one of its options)",
+    "Cartridge extra blocks": "#460 (the MGN7H block joint fails S2; another block or rail size is one of its options)",
+}
 
 
 def TowerLines():
@@ -304,6 +356,9 @@ def TowerLines():
             if pn in TowerHold:
                 status = "held"
                 notes = "HELD: %s. %s" % (TowerHold[pn], notes)
+            elif name in TowerHoldByName:
+                status = "held"
+                notes = "HELD by %s; tower review #451. %s" % (TowerHoldByName[name], notes)
             if pn in TowerSplit:
                 for part, spn, sq, snote in TowerSplit[pn]:
                     Add(tier, "storage towers", name + part, vendor, spn, sq, unit, price, "2026-12-08", src, status,
@@ -331,11 +386,12 @@ def TowerLines():
             continue
         pid = re.sub(r" .*", "", part)
         st, why = Requote(pid)
-        Add("Required", "storage towers", part + " (" + r.get("Material and stock", "") + ")", "SendCutSend",
-            pid, q, unit, None, date, src, st,
-            "%s; pricing-only quote 2026-12-07 (a blank): %s deburred, %s cut only. %s%s"
+        q, qnote = RequoteQty(q, pid, st)
+        Add("Required", "storage towers", RequoteLabel(part, pid) + " (" + r.get("Material and stock", "") + ")",
+            "SendCutSend", pid, q, unit, None, date, src, st,
+            "%s; pricing-only quote 2026-12-07 (a blank): %s deburred, %s cut only. %s%s%s"
             % (why, quote, r.get("Cut only", ""), r.get("Note", "").replace("pricing only; ", ""),
-               SCSExtra.get(pid, "")))
+               SCSExtra.get(pid, ""), qnote))
     for r in sec.get("Machine shop (SendCutSend CNC and Xometry)", []):
         part = r.get("Part", "")
         rec = r.get("Recommended", "")
@@ -350,12 +406,14 @@ def TowerLines():
         vendor = "Xometry" if "Xometry" in rec else "SendCutSend CNC"
         pid = re.sub(r" .*", "", part)
         st, why = Requote(pid)
-        Add(TowerFallbackTier if fallback else "Required", "storage towers", part + " (" + r.get("Material", "") + ")",
+        q, qnote = RequoteQty(q, pid, st)
+        Add(TowerFallbackTier if fallback else "Required", "storage towers",
+            RequoteLabel(part, pid) + " (" + r.get("Material", "") + ")",
             vendor, pid, q, unit, None, date, src, st,
             ("only if the PET-CF printed carriages (#409) fail; " if fallback else "")
             + why + "; pricing-only quote 2026-12-07 (a blank): "
             + rec.replace("pricing only; ", "").replace("**", "")
-            + SCSExtra.get(pid, ""))
+            + SCSExtra.get(pid, "") + qnote)
     # Lines the order list names but does not table
     Add("Required", "storage towers", "Threadlocker, medium strength (spine base joints)", "-", "-", 1, "bottle",
         None, "", src, "on hand", "the control box's blue threadlocker (docs/wiring/bom_frame.csv, on hand)")
@@ -602,26 +660,53 @@ def HandLines():
         "than the 8.8 the torque assumes); blue zinc 91502A158 is 10 for $8.96")
     Add("Required", s, "Heat-set inserts M3 x 0.5 for PETG, brass, tapered, 3.8 mm long (8 used)", "McMaster-Carr",
         "94180A331", 1, "pack of 100", 20.44, "2026-12-08",
-        TowerBomCsv + "; " + rv, "to buy",
+        TowerBomCsv + "; " + rv, "not needed",
+        "NOT NEEDED (tower review #451, final): docs/storage/ASSEMBLY.md says \"No heat-set inserts\": the housings "
+        "stand on M3 studs and low head screws tapped in the sole, and the motor screws thread into the motor. Was: "
         "count: 8 for the motor faces on the printed worm housings (4 x M3 per NEMA 17; skip if the housings are "
         "tapped or self-threaded). Tab B 15-22 is laser 6061 with tapped M3 since #439, and #441 dropped its 16: the "
         "housings now stand on M3 studs and screws tapped in the sole. Size the holes to this insert in #427 (the "
         "6.4 mm long 94180A333 is 100 for $27.84)")
-    # Flat and button heads: the screw kits are socket head only. Lengths from ASSEMBLY.md where it gives them,
-    # else ASSUMED by builder #452 (confirm with #427's drawings). McMaster lists 120 ksi (about class 8.8).
+    # Flat and button heads: the screw kits are socket head only. CHANGED (#451 final review): the lengths and counts
+    # are #427's fastener table, read from the parts' _holes.txt files; the new part numbers and prices were read on
+    # McMaster's pages on 2026-12-08 (black-oxide alloy steel, ISO 10642, 90 deg). McMaster lists 120 ksi (about
+    # class 8.8).
+    ht = "CAD/15_storage_towers/*_holes.txt (#427 fastener table); tower review #451 (final)"
     for part, pn, pack, price, use in (
             ("Flat head screw M3 x 18, ISO 10642, black oxide", "91294A135", "pack of 100", 14.47,
-             "4 used: pad arm to root block (#440), ASSEMBLY.md: 2 x M3 x 18 at 1.0 N.m"),
+             "6 used: pad arm to root block (4, #440; ASSEMBLY.md: 1.0 N.m), pad disc A to arm (2)"),
+            ("Flat head screw M3 x 14, ISO 10642, black oxide", "91294A133", "pack of 100", 8.27,
+             "2 used: pad disc B to arm"),
+            ("Flat head screw M3 x 12, ISO 10642, black oxide", "91294A132", "pack of 100", 7.34,
+             "6 used: cartridge pads to their carriages' webs (3 each; the carriages are held for #460, the "
+             "screws are not)"),
             ("Flat head screw M3 x 10, ISO 10642, black oxide", "91294A130", "pack of 100", 6.36,
-             "2 used: cartridge idler angle to the sole; length ASSUMED"),
+             "9 used: cartridge idler angle to the sole (2), MGN12H blocks into carriage plate A (4), pad ring A to "
+             "disc (3)"),
+            ("Flat head screw M3 x 8, ISO 10642, black oxide", "91294A128", "pack of 100", 5.82,
+             "3 used: pad ring B to disc"),
+            ("Flat head screw M4 x 18, ISO 10642, black oxide", "91294A195", "pack of 100", 8.24,
+             "2 used: cartridge idler head tongue across the spine's bore"),
+            ("Flat head screw M4 x 16, ISO 10642, black oxide", "91294A194", "pack of 100", 7.57,
+             "2 used: library shaft block 15-16 to the sole from below"),
             ("Flat head screw M4 x 12, ISO 10642, black oxide", "91294A192", "pack of 100", 6.38,
-             "10 used: 8 bearing carriers to the soles from below (#442), 2 idler head tongue; length ASSUMED"),
-            ("Flat head screw M5 x 12, ISO 10642, black oxide", "91294A210", "pack of 100", 10.35,
-             "2 used: cartridge posts to the sole from below (#442); length ASSUMED"),
-            ("Button head screw M3 x 8, ISO 7380, alloy steel", "91239A113", "pack of 100", 9.82,
-             "8 used: beam standoffs to the library head plate; length ASSUMED; blue zinc 91352A111 is 50 for $7.81")):
-        Add("Required", s, part, "McMaster-Carr", pn, 1, pack, price, "2026-12-08",
-            TowerBomCsv + " (lines %s); docs/storage/ASSEMBLY.md; " % TL("M3 flat head screw", "M4 flat head screw", "M5 flat head screw", "M3 button head screw") + rv, "to buy", use)
+             "12 used: 608 bearing carriers to the soles from below (8, #442), bias bar to carriage plate A (4)"),
+            ("Flat head screw M5 x 18, ISO 10642, black oxide", "91294A213", "pack of 100", 15.00,
+             "2 used: cartridge posts to the sole from below (#442), into holes tapped 12 deep")):
+        Add("Required", s, part, "McMaster-Carr", pn, 1, pack, price, "2026-12-08", ht, "to buy", use)
+    Add("Required", s, "Flat head screw M3 x 22, ISO 10642 (library tabs to their carriage plates, 3)", "McMaster-Carr",
+        "not read", 3, "pcs", None, "", ht, "held",
+        "HELD: the fastener table designs M3 x 22 (through plate A and the bias bar, edge-tapped in tab A's end, 6.0 of "
+        "thread under a 7.3 drill); McMaster's black-oxide flat head series has 20 (91294A136, 100 for $11.03) and 25 "
+        "(91294A138, 50 for $9.32) but no 22: the storage lead picks the length")
+    Add("Required", s, "Button head screws M3 x 6 (4) and M3 x 7 (4), ISO 7380 (beam arms and standoffs to the library "
+        "head plate)", "McMaster-Carr", "not read", 8, "pcs", None, "", ht, "held",
+        "HELD: the fastener table designs M3 x 6 for the beam arms' tabs and M3 x 7 for the standoffs, tapped through "
+        "the 4.76 head plate; the M3 x 8 bought before (91239A113) stands 1 to 2 proud under the plate. The storage "
+        "lead picks the lengths (no 7 mm length is standard)")
+    Add("Required", s, "Low head socket cap screw M3 x 12, DIN 7984, class 8.8 black oxide (3 used: tie bases on the "
+        "soles)", "McMaster-Carr", "93070A070", 1, "pack of 25", 8.51, "2026-12-08", ht, "to buy",
+        "price and part number as read by builder #452 on 2026-12-08 (the low head M3 x 10 line's note)")
     # Worm stage, #441 (merged as #456): studs and low head screws replace the housing inserts
     b441 = TowerBomCsv + " (line %s, #441)"
     Add("Required", s, "Threaded rod M3 x 0.5, DIN 976, 18-8 stainless, 500 mm (4 studs cut 94.4)", "McMaster-Carr",
