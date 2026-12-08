@@ -41,28 +41,36 @@ The joint is made from the top, before the tube goes on. Nothing can be reached 
 ## Order of assembly
 
 From the tower audit (#435), with the spine base joints above. #442 puts every tower on a sole plate held to two 2020
-bars (Mounts, below); #441 adds the worm housings' hold-down.
+bars (Mounts, below); #441 adds the worm housings' hold-down and the worm stage steps (Worm stage, below).
 
 Library (on its sole, 15-13, upside down on a clean bench first: every screw from below goes in before the sole goes
 down; the spine foot's angles and the shaft block 15-16 screw in from above, tapped in the sole, as on the old base
 plate):
 1. The bearing carriers (2 x M4 flat head each, through the sole into its foot), then the shaft block 15-16 (with its 608).
-2. The lower housing half over the carriers, then the wheel into the cavity.
-3. The shaft from +y through the shaft block's 608, the pulley and its flanges, carrier 2, the wheel and carrier 1. Then the collar and the wheel's roll pin.
-4. The worm, its 626 bearings, the coupler and the motor, then the upper housing half. The library motor goes on before the cartridge housing: it needs about 12 mm of +x travel to leave its coupler, and the cartridge housing sits 0.5 from it.
+2. The lower housing half over the carriers (its slots are open at the bottom), with its 4 x M3 x 10 low head from
+   above through the cavity floor's corners into the sole's tapped holes. Then the wheel and its two drive spacers into
+   the cavity.
+3. The shaft from +y through the shaft block's 608, the pulley and its flanges, carrier 2, the hub-side spacer, the
+   wheel, the face-side spacer and carrier 1. Then the collar, the wheel's roll pin and the end play check (Worm stage).
+4. The worm unit (Worm stage), then the upper housing half, its 2 studs and the motor's 4 screws, which join the
+   motor wall's two halves. The motor wall splits at the worm axis, so the motor goes in and
+   comes out from above with the worm (#441); it no longer needs +x room past the cartridge housing.
 5. The spine: foot, tube and fin as above. Then the rails with their blocks (screw the rails to the tube on the bench
    first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451), the rail stops, the carriage plates (all 8 M3 block screws first), the bias bar and tabs. Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 18 flat head, from the block's -x face), then the disc and ring. The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
 6. The head plate with its cheeks, the 625 bearings, the pulley and its shaft; the angles; then the belt.
 7. The StorageTie, then the cages and the stacks.
 
 Cartridge (the control box out: the cartridge shaft goes in or out only with the box lifted out; on its sole, 15-63):
-1. The bearing carriers (2 x M4 flat head each, from below into its foot), the lower housing half and the wheel.
+1. The bearing carriers (2 x M4 flat head each, from below into its foot), the lower housing half (4 x M3 x 10 low
+   head from above through its floor's corners, tapped in the sole) and the wheel with its two drive spacers.
 2. The posts (1 x M5 flat head each, from below), the bottom idler block and its angle (2 x M3 flat head from above,
    tapped into the sole), and the base bar.
-3. The shaft from +x, then the pulley under the base bar, the roll pin, the worm, the motor and the upper half.
+3. The shaft from +x, then the pulley under the base bar, the roll pin and the end play check, the worm unit and the
+   upper half and its 2 studs (Worm stage).
 4. The saddle, the spigot and the axial M5, then the tube and its 2 x M4 (above). Then the rails and blocks, and carriages C and D.
 5. The idler head, the belt, the StorageTie.
-6. The C and D tubes last: they sit 38 over the housing and lock it in.
+6. The C and D tubes last. They sit 38 over the housing; for service the housing's halves lift under them and leave
+   toward -y (Worm stage, Service).
 
 Other limits found by the audit:
 - The library shaft needs about 92 mm of room at +y to go in, and spider leg B1 is 87.5 away: fit the shaft before cage B.
@@ -105,10 +113,71 @@ Nothing screws into the bench. In this order:
    L's side slot; it never goes over a strap's screw, and its ties hold it against bar L, never onto a spacer.
 8. Teach every pick (XY and Z) on the machine: the shims move the faces up by as much.
 
+## Worm stage (#441)
+
+Both towers' worm stages are built the same way. The parts are in the BoM; the checks are under "Worm stage pin,
+hold-down and location" in `15-10_Belt_elevator_v04_checks.txt`.
+
+Before assembly:
+- Face each worm wheel's hub 2.0 shorter (10 to 8), on a lathe or on the knee mill in soft jaws with an end mill.
+  Do the spare the same way before it goes on the shelf. The hub then leaves room for the 608 that stands out of its
+  carrier.
+- Co-drill each wheel and its shaft together: the wheel on the shaft at its place (a gauge block from the shaft's
+  end), clamped in a V-block jig on the drill press, 2.0 HSS through the hub and the shaft at the hub's middle, 4.0
+  from the tooth band. Use cutting oil, a sharp bit and a steady feed: 303 work-hardens if the bit rubs. Deburr and
+  mark the wheel's clocking on the shaft.
+- Press each 608 into its carrier from the carrier's cavity face, against the lip. The seat is a 22 H7 counterbore
+  5.5 deep, so the bearing stands 1.5 out of the face.
+- No heat-set inserts. The lower half's 4 hold-down screws thread into the sole; at the left wall 2 M3 studs (threaded
+  rod, cut to the BoM's length) run down through both halves into the sole; at the motor end the motor's 4 screws join
+  the halves.
+- Fit each worm's 626s into the left wall's blind seat (against its lip) and against the rib's shoulder only when the
+  worm unit goes in.
+
+Pinning and end play:
+- With the shaft through both carriers and the wheel, and the spacers on either side of the wheel, turn the shaft
+  until the holes line up. Sight through the 3 mm hole in the housing's left wall, and gauge with a 1.9 mm drill
+  shank.
+- Push the 2 x 30 spring pin (McMaster 91611A114) in through that hole with a 2 mm pin punch, 22 mm of reach, until it
+  sits centred in the hub. To take it out, drive it toward the motor end with a 2 mm drift at least 55 mm long (a
+  long-series pin punch or a 2 mm drill blank): it frees the shaft at 41 mm of reach and drops into the cavity at
+  about 52.
+- Check the shaft's end play with feelers: 0.1 to 0.3. Sand a printed spacer if it is tight. Do the same for the worm
+  shaft once the worm unit is in.
+
+The worm unit: the worm on its shaft (set screw on the flat), the left spacer (15-77) and the rib spacer, the two
+626s, the coupler and the motor. Lay it into the lower half's half-bores, the motor's pilot in the motor wall's lower
+half-bore. Push the worm to the middle of its end play (0.1 each way) before you clamp the coupler, so the motor's
+bearings take no thrust. Then the upper half and the motor's 4 x M3. Turn each stud into the sole through both
+halves with two nuts locked together, threadlocker on its lower end, until its tip stops 0.5 over the sole's bottom;
+then a washer and a nut on the step in the housing's top corner, snug (about 0.2 N.m). The studs hold the upper half
+by tension, not by preload.
+
+Service (the inspection after a crash, or a wheel swap):
+- Library: unload column A and lift cage A off as one unit first. The upper half sits 2.0 under the spider and needs
+  9.5 to clear its 626s.
+- Cartridge: run carriages C and D up. The housing's +x face is trimmed 1.0 inside the spine, so its halves lift out and leave toward -y.
+- Take the 2 studs' nuts off, unscrew the studs (two nuts locked together), take the motor's 4 screws out and lift the
+  upper half 12 off its 626s, then take it out
+  sideways (cartridge: toward -y, under the tubes). The worm unit then lifts 12 out as one piece, with the motor. The
+  wheel's teeth, the pin and the left wall and rib are then in view.
+- A wheel swap: the rib's lower half-bore sits over the wheel's rim, so the wheel comes out inside the lower half.
+  The 2 studs are already out (with the upper half): the lower half cannot rise over a stud's 94.4. Draw the shaft
+  out through its bearings and take its two spacers out (library: from +y, with cage B off too, as
+  above; cartridge: from +x, only with the control box lifted out). Take the lower half's 4 low head screws out from
+  above with a 2 mm hex key (their heads overlap the wheel's rim in plan, so they stay loose in their pockets and come
+  out with the lower half), then lift the lower half straight up off its carriers (their slots are open at the bottom)
+  with the wheel inside it, and take it out sideways (cartridge: toward -y, under the tubes). The sole, its straps,
+  shims and plumb are never touched; re-teach the picks after. Drill
+  the spare's hub through the shaft's own hole in the jig, or co-drill it with the spare shaft.
+
 ## After a stall
 
 A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by friction. After one:
 - Inspect the worm wheel of the tower that stalled.
+- After any Z crash at a tower (INTERFACE.md rule 22): support carriage A by hand or lower it to its stop first (a
+  sheared wheel pin frees the shaft), then open the worm stage (Worm stage, Service) and check the pin, the shaft at
+  the pin (twist, an oval hole), the teeth, and the housing's left wall and rib.
 - Cartridge: re-teach the C and D picks (the spine tube's clamp on its spigot can slip, #436).
 - Library: re-teach the A and B picks (each pad arm's two M3 flat head screws into its root block can slip into bearing, #440).
 

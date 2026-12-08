@@ -958,6 +958,17 @@ plate as steel). That is 0.27 kg static per tower.
     `TripBelowPick` A and B are computed at that seating (the trip offsets in `15-10_Belt_elevator_v04_checks.txt`).
 21. Revision E (owner, 2026-12-05, #393): a bare `G28` does not home the towers; `G28 U` and `G28 A` only. The homing
     order when named is Z, lid, Y, B, gripper, X, U, A, then C.
+22. After any Z crash at a tower (#441), before the tower moves again: support carriage A by hand or lower it to its
+    stop, since a sheared wheel pin frees the shaft and the heavier side runs down. Then check the wheel pin, the shaft
+    at the pin (twist, an oval hole), the wheel's teeth, and the housing's left wall and rib (the worm's thrust). The Z
+    float over the towers is bounded at 110 N (#446, `TowerLoads` `FloatBoundN`), which every tower member carries
+    with a factor of 1.5. An unbounded Z stall (`FaultDownN`) puts about 14.6 N.m on the wheel, past the pin's
+    10.7 N.m. A spare wheel and a spare shaft length are kept; `ASSEMBLY.md` has the swap.
+23. Any library worm stage service (inspection, pin, wheel) first unloads column A and lifts cage A (rods, rings,
+    spider) off as one unit (#441). The upper housing half sits 2.0 under the spider and needs 9.5 to clear its 626s.
+    The cage mounts are not designed yet; they must let cage A lift off without taking the tower apart and without
+    bench screws. The cartridge housing's +x face is trimmed 1.0 inside the spine, so its halves lift out and leave toward -y with C
+    and D run up.
 
 ## Mismatch report
 
