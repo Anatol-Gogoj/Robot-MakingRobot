@@ -194,9 +194,12 @@ RequoteHold = {
     "15-47": "HELD: its end joints are not designed (no room in the interface's keep-ins; the storage lead's issue, "
              "coordinator 2026-12-08); its file has only the 5.5 PE hole",
 }
-for _pid in ("15-21", "15-22", "15-44", "15-45"):
+for _pid in ("15-21", "15-22"):
     RequoteHold[_pid] = ("HELD by #439's bench steps (the belt EA measurement and the clamp pull test); its part files "
                          "are final (#427)")
+for _pid in ("15-44", "15-45", "15-86"):     # CHANGED (#427 review)
+    RequoteHold[_pid] = ("HELD by #460 (the MGN7H blocks on one screw column fail S2; the -x column meets #439's belt "
+                         "groove) and #439's bench steps")
 
 
 _TowerRows = []
@@ -711,11 +714,10 @@ def HandLines():
         Add("Required", s, stem + " (mild steel %s mm)" % mat, "SendCutSend", stem.split()[0], q, "pcs", None, "",
             bom % TL(stem.split(" ", 1)[1].capitalize()), Requote(stem.split()[0])[0],
             Requote(stem.split()[0])[1] + "; not quoted")
-    Add("Tier 1", s, "Heat-set inserts M2 for the PET-CF carriages", "McMaster-Carr", "not read", 4, "pcs", Unread,
-        "", TowerBomCsv + "; " + rv, "held",
-        "only if the carriages are printed in PET-CF (#409, no builder or STEP yet): 4 for the belt wedges. The MGN7H "
-        "block screws (2 x M2 per block since #427) thread into the blocks through a steel clamp bar (15-86), so they "
-        "need none")
+    Add("Tier 1", s, "Heat-set inserts M2 for the PET-CF carriages", "McMaster-Carr", "not read", 0, "pcs", Unread,
+        "", TowerBomCsv + "; " + rv, "not needed",
+        "#427: the MGN7H block screws thread into the blocks through a steel clamp bar (15-86), and #439 replaced the "
+        "belt wedges with racks, so the PET-CF carriages (#409) need no M2 inserts")
 
     # Spin coater
     s = "spin coater"

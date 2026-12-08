@@ -280,7 +280,7 @@ Each part's version counts the sets in `main`'s history that exported a STEP und
 | 15-83 | TieBase | `15-83_Tie_base_v01_13pcs_N0.4_PETG` | v01 (#427) | 13 | N0.4_PETG | printed PETG tie base 12 x 12 x 6, an M3 hole 3.0 off the tie point and a tunnel for the tie; 3 screwed into a sole, 10 on the bench on acrylic foam tape (#427, #414) |
 | 15-84 | LibArmRootB | `15-84_Lib_arm_root_block_B_v01_6061_bar_0.5x0.75in_1pcs_stock` | v01 (#427) | 1 | stock | B's root block, the mirror image of 15-64 once drilled (#427) |
 | 15-85 | StrapShortNarrow | `15-85_Storage_strap_short_narrow_v01_mild_steel_3.18mm_2pcs_laser` | v01 (#427) | 2 | laser | 1/8 in mild steel strap 40 x 18 for J3 and J4 (15-65 is J1 and J2, 20 wide) (#427) |
-| 15-86 | CartBlockClamp | `15-86_Cart_block_clamp_bar_v01_mild_steel_1.9mm_4pcs_laser` | v01 (#427) | 4 | laser | 0.075 in mild steel bar 6.0 x 22, one per MGN7H block: its two M2 bear on it and it bears on the printed carriage plate, in a pocket open to the plate's +x end (#427, storage lead) |
+| 15-86 | CartBlockClamp | `15-86_Cart_block_clamp_bar_v01_mild_steel_1.9mm_4pcs_laser` | v01 (#427) | 4 | laser | 0.075 in mild steel bar 6.0 x 21, one per MGN7H block: its two M2 bear on it and it bears on the printed carriage plate, in a pocket open to the plate's +x end (#427, storage lead) |
 
 For the owner: 2 rows are `TBD`: 15-48 and 15-49, which #390 removes. #436 made 15-11 and 15-16 `machined` and 15-38 `stock`. #430 made 15-42 and 15-43 `laser` around the 3693N11 idler. #410 set the other flat parts to `laser` at SendCutSend stock thicknesses, or to `machined` (the 608 carriers). The process token in each name changes when the owner picks one; the ID, name, version, tags and pcs stay.
 

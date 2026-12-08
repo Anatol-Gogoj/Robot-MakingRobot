@@ -1,5 +1,7 @@
 Belt elevator v20261208-H: checks (tools/build_belt_elevator.py)
 ====================================================================================================
+SUMMARY: the MGN7H block joint FAILS: HELD for #460 (one screw column; 15-44, 15-45 and 15-86 are held, not ordered); 4 such result(s) counted as warnings, see Structure
+
 
 Geometry
   30T drive pitch diameter 19.10; belt on the tooth tips r 9.295..10.675 (teeth not modelled); 20T idlers, tips r 6.112
@@ -271,7 +273,6 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
   pad C plate              | S2 | 126 N at the side edge                   | -                     | 60.0 MPa (<= 184)    | ok
       cantilever strip 30 wide (ASSUMED)
   MGN7H blocks C           | S2 | MP 9.40, MY 11.17 N.m -> 647 N/block     | -                     | static fs 3.03 (>= 1.5) | ok
-  block C screws 2 x M2    | S2 | 587 N per screw (647 N/block / 2 + MR / 14.5 / 2) | -                     | 283.5 MPa (<= 427)   | ok
   spine at its base (C)    | S2 | 126 N at C's far edge, t 0.0             | -                     | 10.9 MPa (<= 247)    | ok
       Mx 8.77, My -1.15 N.m
   base plate (C)           | S2 | the spine's base moments                 | -                     | 79.3 MPa (<= 247)    | ok
@@ -286,7 +287,6 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
   pad D plate              | S2 | 126 N at the side edge                   | -                     | 59.9 MPa (<= 184)    | ok
       cantilever strip 30 wide (ASSUMED)
   MGN7H blocks D           | S2 | MP 9.38, MY 11.15 N.m -> 646 N/block     | -                     | static fs 3.04 (>= 1.5) | ok
-  block D screws 2 x M2    | S2 | 586 N per screw (646 N/block / 2 + MR / 14.5 / 2) | -                     | 283.2 MPa (<= 427)   | ok
   spine at its base (D)    | S2 | 126 N at D's far edge, t 1.0             | -                     | 10.9 MPa (<= 247)    | ok
       Mx -8.74, My -1.15 N.m
   base plate (D)           | S2 | the spine's base moments                 | -                     | 79.0 MPa (<= 247)    | ok
@@ -296,13 +296,14 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
   LibHeadPlate bridge (D)  | S2 | prop force -41.5 N, lever 25.7           | -                     | 5.8 MPa (<= 138)     | ok
       section 16.0 x 4.76 at y 179.40: in-plane bending plus shear, added
   MGN7H block screws (#427): 2 x M2 x 6 per block, the +x column (x 251.0, 13 apart in z), on a steel clamp bar seated 1.0 into the plate, engaging 2.24 of the block's 2.5 thread (Le 1.84 less the lead-in); 0.12 N.m (ASSUMED): preload 300..400 N (K 0.15..0.20); strip 1241 N in the block (yield 370 ASSUMED), highest preload 400 <= strip / 1.3 = 954  ok
-    clamp bar (15-86, 1.905 mild steel, 6.0 x 22.0, ASSUMED stock): the print under it 123.0 mm^2, 6.5 MPa at 2 x 400 N (<= 15 sustained, PET-CF ASSUMED); the bar bends 400 N.mm, 110 MPa (<= 167)  ok
-    carriage C (1): S1 81 N/block -> 40.7 N per screw; S3 103 N/block and roll 1225 N.mm -> 93.7 N per screw; printed PET-CF (#409): under the lowest preload after creep, 150 N (50 % lost, ASSUMED), 1.6 x the larger, the joint stays closed; machined 6061 fallback: under 300 N  ok
-    carriage D (1): S1 80 N/block -> 40.1 N per screw; S3 103 N/block and roll 1225 N.mm -> 93.7 N per screw; printed PET-CF (#409): under the lowest preload after creep, 150 N (50 % lost, ASSUMED), 1.6 x the larger, the joint stays closed; machined 6061 fallback: under 300 N  ok
-    carriage C (2): S2 647 N/block and the full MR 7640 N.mm, prying about the block's -x edge (lever 14.5): 587 N per screw; tension SF 2.26 (8.8, As 2.07), strip SF 2.11 (>= 1.5); the print between bar and block 9.5 MPa (<= 30 short-term)  ok
+    clamp bar (15-86, 1.905 mild steel, 6.0 x 21.0, ASSUMED stock): the print under it 117.0 mm^2, 6.8 MPa at 2 x 400 N (<= 15 sustained, PET-CF ASSUMED); the bar bends 140 MPa (<= 167; net section at the holes)  ok
+    carriage C (1): S1 81 N/block -> 138.5 N per screw; S3 103 N/block and a roll of 1225 N.mm either way -> 419.8 N per screw (pivot 2.5 or 14.5 from the screws); printed PET-CF (#409): the lowest preload after creep 150 N (50 % lost, ASSUMED): OPENS; machined 6061 fallback, 300 N: OPENS  FAILS: HELD for #460 (15-44, 15-45, 15-86)
+    carriage D (1): S1 80 N/block -> 136.3 N per screw; S3 103 N/block and a roll of 1225 N.mm either way -> 419.8 N per screw (pivot 2.5 or 14.5 from the screws); printed PET-CF (#409): the lowest preload after creep 150 N (50 % lost, ASSUMED): OPENS; machined 6061 fallback, 300 N: OPENS  FAILS: HELD for #460 (15-44, 15-45, 15-86)
+    carriage C (2): S2 647 N/block pulling at the rail's centre (no roll: the stall is along z), the block pivoting about its +x edge (2.5 from the screws): 1100 N per screw; tension SF 1.20 (8.8, As 2.07), strip SF 1.13 (>= 1.5); the print between bar and block 18.8 MPa (<= 30 short-term); the bar 385 MPa (<= 167)  FAILS: HELD for #460 (15-44, 15-45, 15-86)
     carriage C (3): S2 lateral force on a block 351 N against friction 90 N (Mu 0.15, two screws at the lowest preload): SLIPS (reported: the screws then bear in their holes; re-teach the pads after a stall)
-    carriage D (2): S2 646 N/block and the full MR 7640 N.mm, prying about the block's -x edge (lever 14.5): 586 N per screw; tension SF 2.26 (8.8, As 2.07), strip SF 2.12 (>= 1.5); the print between bar and block 9.5 MPa (<= 30 short-term)  ok
+    carriage D (2): S2 646 N/block pulling at the rail's centre (no roll: the stall is along z), the block pivoting about its +x edge (2.5 from the screws): 1098 N per screw; tension SF 1.21 (8.8, As 2.07), strip SF 1.13 (>= 1.5); the print between bar and block 18.8 MPa (<= 30 short-term); the bar 384 MPa (<= 167)  FAILS: HELD for #460 (15-44, 15-45, 15-86)
     carriage D (3): S2 lateral force on a block 351 N against friction 90 N (Mu 0.15, two screws at the lowest preload): SLIPS (reported: the screws then bear in their holes; re-teach the pads after a stall)
+    the block joint fails (1) C, (1) D, (2) C, (2) D with one screw column: held for #460, counted as warnings
   idler axles M5           | S2 | 154 N belt over a 90 deg wrap, lever 5.50 | -                     | 187.8 MPa (<= 427)   | ok
       minor diameter 4.019 (ISO 724 d3)
   bottom idler axle M5     | S2 | 201 N (wraps 98 and 82 deg), lever 5.50  | -                     | 173.8 MPa (<= 427)   | ok
@@ -427,7 +428,7 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
   StowPointPost under S3 (20 N at its top, z 214): 12 mm square steel post 0.169 mm plus the foot tipping on its 2 x M4 0.038 = 0.206 against 0.5; post 14.9 MPa (<= 247), bolt 225 N, 25.7 MPa (<= 427); welds (2 x 3 mm fillet on the y faces) 42.5 MPa (<= 144); screw heads 2.50 from the post, 1.00 inside the plate's edge  ok
 
 Holes (ADDED #427): every screw of the fastener table against every part it joins (snapshot: both towers at t 0)
-  223 screws in 43 joints, 358 holes in parts checked (bought parts with their own threads not counted)
+  223 fasteners (screws and the idler axles) in 43 joints, 358 holes in parts checked (bought parts with their own threads not counted)
      24 x M3  MGN12 rails to the spine tube: M3 at a 25 pitch, transfer-drilled from the cut rail
      34 x M2  MGN7 rails to the spine and saddle: M2 at a 15 pitch, transfer-drilled from the cut rail
       8 x M2  MGN7H blocks into the carriage plates: 2 x M2 per block, the +x column
@@ -485,7 +486,7 @@ Holes (ADDED #427): every screw of the fastener table against every part it join
   every Joints() row has its screws in the table: ok
   reported, not failed: cartridge spine tube clamped on the spigot: 2 x M4 from its -x face: M4 tap in CartSaddleSpigot: wall 0.77 to a Cylinder face, under the 1.00 rule, at (234.45, 153.69, 101.00); reported[wall]: tapped through the spigot into its axial bore by design (#436, PC ClampL)
   reported, not failed: cartridge spine tube clamped on the spigot: 2 x M4 from its -x face: M4 tap in CartSaddleSpigot: wall 0.77 to a Cylinder face, under the 1.00 rule, at (234.45, 153.69, 129.00); reported[wall]: tapped through the spigot into its axial bore by design (#436, PC ClampL)
-  reported, not failed: cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar: M5 cbore in CartSaddleSpigot: wall 0.00 to a Cylinder face, under the 1.00 rule, at (243.97, 153.69, 140.50); reported[wall]: the spigot's clamp screws are tapped through into this bore by design (#436)
+  reported, not failed: cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar: M5 cbore in CartSaddleSpigot: wall 0.00 to a Cylinder face, under the 1.00 rule, at (243.97, 153.69, 140.50); reported[wall]: the spigot's clamp screws are tapped through into this bore by design (#436); its counterbore (r 4.5) also stands 0.43 from the rail grooves' floors (#443), as on main
   reported, not failed: cartridge bottom idler angle to the sole: 2 x M3 flat head, tapped in the sole: M3 csk in IdlerBlockAngleCD: wall 0.54 to a Plane face, under the 1.00 rule, at (241.00, 162.00, 9.52); reported[wall]: #430's countersinks in the angle's 11.5 foot (PC AngleFootScrewX), as #430 drew them: the mouth's wall to the foot's cut end, hand-drilled
   reported, not failed: cartridge bottom idler angle to the sole: 2 x M3 flat head, tapped in the sole: M3 csk in IdlerBlockAngleCD: wall 0.54 to a Plane face, under the 1.00 rule, at (241.00, 172.00, 9.52); reported[wall]: #430's countersinks in the angle's 11.5 foot (PC AngleFootScrewX), as #430 drew them: the mouth's wall to the foot's cut end, hand-drilled
   reported, not failed: cartridge bottom idler jack: 1 x M4 cup-point set screw, tapped in the base bar: M4 tap in BaseBarCD: wall 0.97 to a Plane face, under the 1.00 rule, at (250.88, 167.00, 59.85); reported[wall]: #430's jack hole (PC JackXY), its wall to the bar's edge as #430 drew it
@@ -611,7 +612,7 @@ Belt tension and clamps (ADDED, #439; docs/storage/BELT_TENSION.md)
     the rack's backing, 1.31 x 6.0, in tension: 19.6 MPa at S2 (SF 1.53, the governing number), 3.6 sustained; the EA-rig pull test is its gate
     the rack's end on the plate's end wall under the belt (the wall the same 1.31 x 6.0): 19.6 MPa bearing at S2 (SF 1.53), 2.0 sustained (the carriage's hanging weight, 16.0 N); the EA-rig pull test gates it too
     the end wall in bending: a lip 6.0 long x 1.31 tall over the rack's 6.0 width, a cantilever from its +x side (its -x side is the slanted edge), 154 N spread: 58.8 MPa (6061 138; the PET-CF carriage of #409 must recheck it) ok
-    the block screws at x 239.0: their 2.2 holes reach x 240.10, 0.20 into the groove (x from 239.90); the M2 shank (to x 240.0) meets the rack's and the belt's edge (x 240.0), both clamped, without cutting them
+    the block screws: the +x column only since #427 (x 251.0), clear of the groove (x from 239.90); the -x column is #460's
   the lower cartridge housing lowered over the built bottom idler unit (angle, block, sleeves, axle, idler, shims, nut), from +60: ok, nothing in its way (the nut passes in #441's full-height relief)
   belt clamps, both towers: no credit for a bond or friction (docs/storage/INTERFACE.md); the pull test of a printed rack and belt to 2 x the S2 run (BELT_TENSION.md) gates the racks, the tabs and the carriages
 
@@ -628,4 +629,4 @@ Not modelled
   their holders, their slits and leads (the leads are keep-in channels, checked above); the StorageTie's bend
   radius (drawn sharp); the mounts' T-nuts and nylocs, the T-slot tie mounts and the shims (#442: BoM)
 
-0 check(s) failed, 7 warning(s)
+0 check(s) failed, 11 warning(s)

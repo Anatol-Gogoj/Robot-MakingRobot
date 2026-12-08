@@ -80,7 +80,8 @@ Cartridge (the control box out: the cartridge shaft goes in or out only with the
    carriages C and D: per block, a steel clamp bar (15-86) in the pocket in the plate's outer face (open to the
    plate's +x end) and 2 x M2 x 6 socket head through it, in the block's +x column only, 0.12 N.m with a torque
    driver: the printed plate keeps the preload low (#427; the -x column would cut #439's belt groove). Recheck the
-   torque after a day; a printed joint creeps.
+   torque after a day; a printed joint creeps. HELD for #460: with one screw column the block joint fails S2
+   (about 1100 N per screw against 1241 N strip), so 15-44, 15-45 and 15-86 are not made until #460 is settled.
 5. The idler head, the belt, the StorageTie.
 6. The C and D tubes last. They sit 38 over the housing; for service the housing's halves lift under them and leave
    toward -y (Worm stage, Service).
