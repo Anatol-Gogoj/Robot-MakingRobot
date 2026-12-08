@@ -1,14 +1,14 @@
 "Totals of the lines to buy, before shipping and tax. Unpriced lines count 0: see the Unpriced column."
 
 Tier,To buy,Unpriced to buy,Check first,Held (no total),Meaning
-Required,1258.24,2,183.52,31,the RMR cannot run its process without it
+Required,1285.02,2,183.52,29,the RMR cannot run its process without it
 Tier 1,256.51,6,0,14,an enhancement the machine can run without for now
 Tier 2,326.98,11,0,9,a later enhancement
-All,1841.73,19,183.52,54,
+All,1868.51,19,183.52,52,
 Required without the storage towers,411.78,,,,"Required by issue #452's definition, which names the towers; the storage lead (2026-12-08) would make the section Tier 1 as a whole, since the machine runs without the towers (filters pressed by hand). The owner decides; the Summary gives the Required total both ways."
 
 Subsystem,Required,Tier 1,Tier 2,All tiers,Check first,Held lines
-storage towers,846.46,0,14.66,861.12,0,33
+storage towers,873.24,0,14.66,887.9,0,31
 control box,275.79,0.84,0,276.63,183.52,3
 operator panel,88.04,0,0,88.04,0,0
 frame,10.38,0,0,10.38,0,0
@@ -22,7 +22,7 @@ Vendor,Required,Tier 1,Tier 2,All tiers,Check first,Lines to buy
 Amazon,352.53,42.88,0,395.41,183.52,22
 Bambu Lab,0,0,0,0,0,1
 Digi-Key,113.77,10.0,14.66,138.43,0,7
-McMaster-Carr,580.08,28.53,312.32,920.93,0,43
+McMaster-Carr,606.86,28.53,312.32,947.71,0,46
 Mouser,56.0,30.74,0,86.74,0,5
 Peerless-AV,49.0,0,0,49.0,0,1
 RobotShop,0,132.83,0,132.83,0,2
@@ -31,12 +31,12 @@ TRC Electronics,43.82,0,0,43.82,0,1
 VXB,39.98,0,0,39.98,0,1
 
 Status,Lines,Meaning
-to buy,100,buy in this order
+to buy,103,buy in this order
 check first,9,on an earlier request that was most likely never placed: buy only if it never arrived
-held,54,"do not order yet: waits on a part choice, a measurement or #427's holes and fits (see the notes)"
+held,52,"do not order yet: waits on a part choice, a measurement or #427's holes and fits (see the notes)"
 already ordered,22,on an earlier request; do not buy again
 on hand,45,in the lab; no purchase
-stock first,33,take from the lab's bins or kits; buy only what is missing
+stock first,34,take from the lab's bins or kits; buy only what is missing
 alternate,2,a priced or named alternative to the line above it; not in any total
 not designed,5,"needed later, but nothing is chosen yet"
 not needed,18,dropped by a decision; listed so the source line is accounted for

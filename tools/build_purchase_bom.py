@@ -159,6 +159,8 @@ TowerSplit = {
                  "Choose the 6 mm bore on the order line (worm shaft side, read 2026-12-08).")],
 }
 TowerNote = {
+    "6056N16": "#441 merged and kept the collar (tower BoM line 12, 16 x 8 on the library drive shaft); released "
+               "from the review's hold.",
     "8910K693": "#442 merged: the posts are now cut 2 x 47.2 (BoM lines 59, 60), so the 1/2 ft bar still covers "
                 "both; released from the review's hold.",
     "1120-7744": "Bore read on VXB's page 2026-12-08: 8 mm, 6 mm belt groove, 2 set screws; OD, hub length, width and "
@@ -168,7 +170,6 @@ TowerNote = {
 }
 # Tower lines held after the tower review (#451 pass 1, coordinator 2026-12-08): pn -> reason
 TowerHold = {
-    "6056N16": "#441 changes the collars and spacers (tower review #451)",
 }     # storage lead 2026-12-08: the fallbacks are bought only if the primary fails
 
 
@@ -505,13 +506,13 @@ def HandLines():
         "clamps spigot 15-60, saddle 15-38 and base bar 15-41 at 4.0 N.m; the M5 kits run 8 to 35 mm; its tip "
         "stands 2.45 from the drive pulley's hub flange, so do not use a longer screw. Black oxide 12.9 (stronger "
         "than the 8.8 the torque assumes); blue zinc 91502A158 is 10 for $8.96")
-    Add("Required", s, "Heat-set inserts M3 x 0.5 for PETG, brass, tapered, 3.8 mm long (26 used)", "McMaster-Carr",
+    Add("Required", s, "Heat-set inserts M3 x 0.5 for PETG, brass, tapered, 3.8 mm long (10 used)", "McMaster-Carr",
         "94180A331", 1, "pack of 100", 20.44, "2026-12-08",
         TowerBomCsv + " (lines 85 and 86); " + rv, "to buy",
         "count: 2 for the printed tab B 15-22 (its 2 x M3 clamp screws), 8 for the motor faces on the printed worm "
-        "housings (4 x M3 per NEMA 17; skip if the housings are tapped or self-threaded), 16 for #441's housing "
-        "halves and hold-down (the held #441 line); size the holes to this insert in #427 (the 6.4 mm long 94180A333 is "
-        "100 for $27.84)")
+        "housings (4 x M3 per NEMA 17; skip if the housings are tapped or self-threaded). #441 dropped its 16: the "
+        "housings now stand on M3 studs and screws tapped in the sole. Size the holes to this insert in #427 (the "
+        "6.4 mm long 94180A333 is 100 for $27.84)")
     # Flat and button heads: the screw kits are socket head only. Lengths from ASSEMBLY.md where it gives them,
     # else ASSUMED by builder #452 (confirm with #427's drawings). McMaster lists 120 ksi (about class 8.8).
     for part, pn, pack, price, use in (
@@ -527,6 +528,18 @@ def HandLines():
              "8 used: beam standoffs to the library head plate; length ASSUMED; blue zinc 91352A111 is 50 for $7.81")):
         Add("Required", s, part, "McMaster-Carr", pn, 1, pack, price, "2026-12-08",
             TowerBomCsv + " (lines 95 to 99); docs/storage/ASSEMBLY.md; " + rv, "to buy", use)
+    # Worm stage, #441 (merged as #456): studs and low head screws replace the housing inserts
+    b441 = TowerBomCsv + " (line %s, #441)"
+    Add("Required", s, "Threaded rod M3 x 0.5, DIN 976, 18-8 stainless, 500 mm (4 studs cut 94.4)", "McMaster-Carr",
+        "90024A219", 1, "500 mm length", 8.38, "2026-12-08", b441 % "104", "to buy",
+        "#441 allows 8.8 steel or A2 stainless; McMaster has no M3 rod in 8.8 or higher (its steel M3 rod is "
+        "50 ksi), so 18-8 (A2); 378 mm in all, threadlocked into the sole, 2 per tower")
+    Add("Required", s, "Low head socket cap screw M3, DIN 7984 (8 used: worm housings to the soles)", "McMaster-Carr",
+        "not read", 8, "pcs", Unread, "", b441 % "103", "to buy",
+        "4 per housing from above, tapped in the sole; the kits are DIN 912 socket heads; length not designed")
+    Add("Required", s, "M3 nuts (4) and washers 7 x 0.5 (4) for the housing studs", "-", "-", 1, "set", None, "",
+        TowerBomCsv + " (lines 105, 106, #441)", "stock first", "the M3 socket head kit includes nuts and washers")
+
     # Tower mounts to the gantry, #442 (merged as #455): from the generated BoM, no bench screws
     bom = TowerBomCsv + " (line %s, #442)"
     Add("Required", s, "Aluminum extrusion 2020, 6 mm slot: 2 bars cut 459.8", "-", "HFS5-2020 or the owner's stock",
