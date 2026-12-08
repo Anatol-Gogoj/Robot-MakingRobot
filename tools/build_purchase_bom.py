@@ -179,8 +179,10 @@ SCSExtra = {
     "15-41": "; VXB hub unread; check the M5 x 90 tip clearance on arrival (owner 2026-12-08 (relayed by the coordinator): \"Aim for full BoM today pre-tests\").",
     "15-15": "; v04 (#439): one hub cheek (the 625 seat reamed 16 H7, 2 x M3 edge-tapped), the other is now 15-68 "
              "(line below): 1 piece.",
-    "15-44": "; v04 (#439): the belt groove and rack recess milled in.",
-    "15-45": "; v04 (#439): as 15-44.",
+    "15-44": "; v04 (#439): the belt groove and rack recess milled in; v06 (#460): machined (not laser) from 1/4 in "
+             "6061 plate, its +x part (x from 244.5) milled to 3/16 in, a square -x end, both MGN7H screw columns and "
+             "their bar pockets.",
+    "15-45": "; v04 (#439): as 15-44; v06 (#460): as 15-44.",
     "15-47": ".",
 }
 # VHB tape for the printed tie bases on the bench (coordinator 2026-12-08); filled from the price lookup
@@ -194,9 +196,8 @@ RequoteHold = {
     "15-47": "HELD by #458: its end joints are not designed (no room in the interface's keep-ins); its file has only "
              "the 5.5 PE hole; lifted by #458's PR",
 }
-for _pid in ("15-44", "15-45", "15-86"):     # CHANGED (#427 review)
-    RequoteHold[_pid] = ("HELD by #460 (the MGN7H blocks on one screw column fail S2; the -x column meets #439's belt "
-                         "groove); lifted by #460's PR")
+# CHANGED (#460): 15-44, 15-45 and 15-86 are no longer held: with both MGN7H screw columns the block joint passes S1, S2
+# and S3; they stay "to requote" with their #460 files
 # ADDED (#451 final review): #458 (the StorageTie end joints) needs room at the head plate's -x arm box and at the
 # spine's -x face, where the idler head's screw tips are; release these once #458 leaves their files unchanged
 for _pid in ("15-14", "15-43"):
@@ -287,11 +288,7 @@ TowerHold = {
 }     # storage lead 2026-12-08: the fallbacks are bought only if the primary fails
 # ADDED (#451 final review): order-list lines held by name
 TowerHoldByName = {
-    "Cartridge rails": "#460 (the MGN7H block joint fails S2; another block or rail size is one of its options); "
-                       "lifted by #460's PR",
-    "Cartridge extra blocks": "#460 (the MGN7H block joint fails S2; another block or rail size is one of its options); "
-                              "lifted by #460's PR",
-}
+}     # CHANGED (#460): the cartridge rails and extra blocks are no longer held (#460 keeps the MGN7H on MGN7)
 
 
 def TowerLines():
@@ -433,10 +430,12 @@ def TowerLines():
 # account): unit price at the BoM quantity, deburred where offered, and a note. A "to requote" line it quoted becomes
 # "to buy"; a held line keeps its hold and carries the price in its note.
 Requote461 = "SendCutSend requote 2026-12-08 (#461)"
-NotStocked = (" Drawn at 3.18 mild steel, which SendCutSend does not stock: bought at .135 CRS (3.43) as quoted (as #410 did "
-              "for 15-27); the generator change goes to #460.")
+NotStocked = (" Drawn at .135 CRS (3.43) since #460 (SendCutSend stocks no 1/8 in mild steel; as #410 did for 15-27).")
 RequotePrices = {
     "15-12": (39.56, "deburred; arrives Dec 12", ""),
+    # ADDED (#460, coordinator 2026-12-08): #461's quote of the two library tabs (issue #461, 2026-12-08)
+    "15-21": (2.75, "A36/1008 HRPO .250, v05; arrives Dec 14", ""),
+    "15-22": (2.84, "6061-T6 .250, v04; arrives Dec 14", ""),
     "15-13": (58.17, "MIC-6 cast plate .250, deburred; arrives Dec 14 or 15",
               " MIC-6 for the sole's flatness (receipt limits 0.133 / 0.074, #442); the 6061-T6 quote was 43.83."),
     "15-14": (12.30, "deburred; arrives Dec 12", ""),
@@ -487,7 +486,8 @@ def ApplyRequotePrices():
             ln["Status"] = "to buy"
             ln["Unit price"] = price
             ln["Price date"] = "2026-12-08"
-            ln["Notes"] = quote + " " + ln["Notes"]
+            # CHANGED (#460 review): a quoted line no longer says it is not quoted
+            ln["Notes"] = (quote + " " + ln["Notes"]).replace("; not quoted", "").replace(" Not quoted.", "")
         else:
             ln["Notes"] = ln["Notes"] + " Price for when the hold lifts: " + quote
     for pid in sorted(set(RequotePrices) - seen):
@@ -742,8 +742,7 @@ def HandLines():
             ("Flat head screw M3 x 14, ISO 10642, black oxide", "91294A133", "pack of 100", 8.27,
              "2 used: pad disc B to arm"),
             ("Flat head screw M3 x 12, ISO 10642, black oxide", "91294A132", "pack of 100", 7.34,
-             "6 used: cartridge pads to their carriages' webs (3 each; the carriages are held for #460, the "
-             "screws are not)"),
+             "6 used: cartridge pads to their carriages' webs (3 each)"),
             ("Flat head screw M3 x 10, ISO 10642, black oxide", "91294A130", "pack of 100", 6.36,
              "9 used: cartridge idler angle to the sole (2), MGN12H blocks into carriage plate A (4), pad ring A to "
              "disc (3)"),
@@ -821,10 +820,10 @@ def HandLines():
         "kitchen scale, caliper and luggage scale or spring balance for the bench steps are taken as on hand")
     Add("Required", s, "15-22 Lib tab B (6061, 6.35 mm, laser)", "SendCutSend", "15-22", 1, "pcs", None, "",
         b439 % TL("Lib tab B"), Requote("15-22")[0], Requote("15-22")[1] + ". The order list printed tab B in PETG; #439 makes "
-        "it a laser 6061 part with the rack's pocket and tapped M3. Not quoted." + PullGate)
+        "it a laser 6061 part with the rack's pocket and tapped M3." + PullGate)
     Add("Required", s, "15-68 Lib idler cheek plain (6061, 6.35 mm, laser)", "SendCutSend", "15-68", 1, "pcs",
         None, "", b439 % TL("Lib idler cheek plain"), Requote("15-68")[0], Requote("15-68")[1] + "; new in #439; not quoted")
-    Add("Required", s, "15-72 Lib belt clamp plate (mild steel 3.18 mm, laser)", "SendCutSend", "15-72", 2, "pcs",
+    Add("Required", s, "15-72 Lib belt clamp plate (.135 CRS 3.43 mm, laser)", "SendCutSend", "15-72", 2, "pcs",
         None, "", b439 % TL("Lib belt clamp plate"), Requote("15-72")[0], Requote("15-72")[1] + "; new in #439; not quoted")
     Add("Required", s, "15-69 Lib belt rack (2) and 15-70 Cart belt rack (2), PET-CF prints", "in house", "-", 4, "pcs",
         None, "", b439 % TL("Lib belt rack", "Cart belt rack"), "on hand", "printed in house from the PET-CF on hand, no purchase; print one of "
@@ -886,9 +885,12 @@ def HandLines():
             Requote(stem.split()[0])[1] + ". The #442 builder expects MIC-6 cast plate for both soles: the "
             "flatness limit is %s mm; on receipt the owner fly-cuts the top (at least 6.0 thick) and checks the bow "
             "along the drive shaft, else re-cuts in MIC-6. Not quoted." % flat)
-    for stem, q, mat in (("15-65 Storage strap short", 2, "3.18"), ("15-85 Storage strap short narrow", 2, "3.18"),
-                         ("15-66 Storage strap bridge", 1, "3.18"), ("15-86 Cart block clamp bar", 4, "1.9")):
-        Add("Required", s, stem + " (mild steel %s mm)" % mat, "SendCutSend", stem.split()[0], q, "pcs", None, "",
+    # CHANGED (#460): the straps .135 CRS (3.43); 15-86 one per MGN7H screw column, 8
+    for stem, q, mat in (("15-65 Storage strap short", 2, ".135 CRS 3.43"), ("15-85 Storage strap short narrow", 2,
+                                                                             ".135 CRS 3.43"),
+                         ("15-66 Storage strap bridge", 1, ".135 CRS 3.43"), ("15-86 Cart block clamp bar", 8,
+                                                                               "mild steel 1.9")):
+        Add("Required", s, stem + " (%s mm)" % mat, "SendCutSend", stem.split()[0], q, "pcs", None, "",
             bom % TL(stem.split(" ", 1)[1].capitalize()), Requote(stem.split()[0])[0],
             Requote(stem.split()[0])[1] + "; not quoted")
     Add("Tier 1", s, "Heat-set inserts M2 for the PET-CF carriages", "McMaster-Carr", "not read", 0, "pcs", Unread,

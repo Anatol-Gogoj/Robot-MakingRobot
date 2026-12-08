@@ -1,4 +1,4 @@
-# Storage towers interface (v20261208-G)
+# Storage towers interface (v20261208-H)
 
 This file states the interface between the storage towers, the prep towers, the control box and the gantry head
 (issue #275). The numbers live in [`tools/stowage_interface.py`](../../tools/stowage_interface.py), which imports
@@ -262,9 +262,10 @@ mounts are added. Design agreed with the storage lead and the control box lead o
   bearing, shaft, pad or face moves in z. Parts screw on from below (ISO 10642 flush with the sole's bottom, `SoleHoles`)
   before a sole goes down.
 - Each sole is held to the bars by straps on the bars' top slots (`SoleJoints`: J1..J4 short, J5 a bridge over bar M to
-  both soles). The bars' side slot, at z 10, is only 3.65 over the sole's top, so no angle bracket's screw head fits
+  both soles), .135 in CRS (`StrapT` 3.429, revision H, #460: SendCutSend stocks no 1/8 in mild steel). The straps lie
+  on the bars' tops beside the soles, never under them, so the soles' datum does not change. The bars' side slot, at z 10, is only 3.65 over the sole's top, so no angle bracket's screw head fits
   there. At each sole screw an M5 x 25 socket head goes in from above through two washers, the strap and a 3/8 OD
-  spacer 13.65 long, tapped into the sole (6.18 of thread; a countersunk screw from below could not be held while its
+  spacer 13.65 long, tapped into the sole (5.92 of thread since revision H; a countersunk screw from below could not be held while its
   nut was tightened). The strap's other hole is slotted +-1.5 in x for an M5 and a T-nut in the bar's top slot, 24
   (`StrapPitch`) from the sole screw, over shim washers equal to that sole's shim so the strap stays level. As a lever
   on the bar's edge the strap puts 1.4 times the sole screw's load on the T-nut screw; the T-nut's pull-out is not
@@ -323,6 +324,18 @@ Owed readings (the coordinator relays them):
 - M2: the gap at each bar (the bar is cut to `MemberGap` - 2; a gap of 459.80..470.80 at the bar takes it).
 - M3: bench flatness under the four footprints.
 - M4: what already stands on the members' inner faces or the bench in the strip, x 0..257.
+
+## Revision H (#460)
+
+- The straps (15-65, 15-66, 15-85) are .135 in CRS: `StrapT` 3.175 -> 3.429 (storage lead, 2026-12-08). SendCutSend
+  stocks no 1/8 in mild steel. The straps lie on the bars' tops beside the soles, never under them, so the soles, the
+  tower seats and every pick height are unchanged. `StorageMounts` grows 0.254 in z over the straps. The M5 x 25 sole
+  screws keep their length and engage 5.92 of the sole's thread (6.18 before); the T-nut screws' lengths follow
+  `StrapT`.
+
+| Value | Revision G | Revision H |
+|---|---|---|
+| `StrapT` | 3.175 (1/8 in mild steel) | 3.429 (.135 in CRS) |
 
 ## Source tags
 

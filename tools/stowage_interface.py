@@ -27,7 +27,7 @@
 import math
 
 IN = 25.4
-Version = "v20261208-G"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
+Version = "v20261208-H"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
                             # v4 (layout D1, owner 2026-11-28): counts 44 and 42, the 30T drives, new pad lows and
                             # travels, the library carriage sweep below z 97, and the routes moved out of it; D: for
                             # #387, the beams placed (BeamPlaces) and their keep-ins, and the beams on 5 V; E: for
@@ -35,7 +35,9 @@ Version = "v20261208-G"     # B: interface revision for #282 (storage lead, 2026
                             # for #421, the control box on 12.954 feet (#350): the lid and the tower seats rise
                             # 12.954, the lift-out lift is 25 and SlideBand is derived (unchanged); G: for #442, the
                             # towers mounted to the gantry's lower members, not the bench (two 2020 bars, two sole
-                            # plates, straps), the cable ties onto the bars and soles, StowPoint 17 west
+                            # plates, straps), the cable ties onto the bars and soles, StowPoint 17 west; H: for
+                            # #460 (storage lead, 2026-12-08), the straps .135 in CRS (StrapT 3.429): SendCutSend
+                            # stocks no 1/8 in mild steel
 
 # ------------------------------------------------------------------------------------------------ frame
 Frame = dict(
@@ -1119,9 +1121,10 @@ StorageBars["Y"] = (StorageBars["EndGap"], MemberGap - StorageBars["EndGap"])
 # x 236..253.5; storage and control box leads 2026-12-07); the same side at the front member
 EndAngle = dict(Leg=19.05, T=3.175, H=20.0, HoleFromCorner=12.0, Slot=1.5, Side=dict(L=1, M=-1), TNutL=10.0)
 # Straps on the bars' top slots: (name, bar, (x0, x1, y0, y1), the T-nut's x, [the sole screws' (x, y)]). A strap is
-# 1/8 in mild steel, StrapW wide (laser), on the bar's top (z 20 .. 20 + StrapT); its T-nut hole is slotted +-1.5 in
+# .135 in CRS (CHANGED, rev H: 1/8 in mild steel before), StrapW wide (laser), on the bar's top (z 20 .. 20 + StrapT); its
+# T-nut hole is slotted +-1.5 in
 # x; each sole screw passes a spacer (SpacerOD, SoleT .. bar top) between the sole's top and the strap
-StrapT, StrapW = 3.175, 20.0
+StrapT, StrapW = 0.135 * IN, 20.0       # CHANGED (rev H, #460): 3.429 (3.175 before)
 SpacerOD = 3 / 8 * IN                    # ASSUMED: aluminum round spacer for M5, cut to length (Spacer L below)
 # The sole screws stand 24 off the bar's slot (StrapPitch): at bar L the U cable runs on the sole beside the bar's +x face
 # (x 22.5..28.5), under the straps (z 20) and inside their spacers (from x 31.24), never over the strap's T-nut screw
