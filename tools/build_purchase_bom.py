@@ -557,7 +557,10 @@ def HandLines():
         "13 on the soles and the bench (3 screwed into a sole, M4 fits the #8 hole; the rest stuck on, bench cleaned "
         "with alcohol), 8 on the 2020 bars. No 1/2 in mount with a screw hole for 4.8 mm ties was found: this one "
         "is 19 mm against the checks' ASSUMED 12 x 12, and the order list says a 15 x 12 base failed a check, so "
-        "rerun the interface checks with 19 mm before fitting. Black: 7582K11, 100 for $14.93")
+        "rerun the interface checks with 19 mm before fitting (#427 or #439). McMaster has no mount at 1/2 in or less "
+        "with a screw hole for 4.8 mm ties (checked 2026-12-08 across its 76 tie mounts): the nearest is the "
+        "screw-only 7566K12, 14.3 x 9.5 mm, No. 6 hole (clears M3), ties to 0.21 in, 100 for $17.90, which suits "
+        "the 3 sole positions but not the bench, where no screws go. Black: 7582K11, 100 for $14.93")
     Add("Required", s, "M5 T-nuts (13), M5 washers (12), M5 socket head screws (#442's share of 33)", "-", "-", 1,
         "set", None, "", TowerBomCsv + " (lines 98, 100, 101, #442)", "stock first",
         "the box's roll-in M5 T-nut 100-pack and M5 assortment (bom_frame.csv)")
