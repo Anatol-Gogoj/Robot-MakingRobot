@@ -178,7 +178,14 @@ SCSExtra = {
              "(line below): order 1, not the quote's 2.",
     "15-44": "; v04 (#439): the belt groove and rack recess milled in." + PullGate,
     "15-45": "; v04 (#439): as 15-44." + PullGate,
+    "15-47": "; also held because its end joints have no room in the keep-ins yet: the storage lead gets an issue "
+             "(coordinator 2026-12-08).",
 }
+# VHB tape for the printed tie bases on the bench (coordinator 2026-12-08); filled from the price lookup
+VhbPart = "Double-sided foam tape, 3M VHB LSE-110WF, 1/2 in x 15 ft, 0.045 in (printed tie bases to the bench)"
+VhbPn, VhbPrice, VhbDate = "3744A31", 23.78, "2026-12-08"
+VhbNote = ("the cheapest 1/2 in VHB roll at McMaster and the one made for hard-to-bond plastics (read 2026-12-08); "
+           "15 ft is the shortest roll; 0.045 in foam takes up an uneven bench. VHB 5952 is 8127A32, $25.65")
 # Tower lines held after the tower review (#451 pass 1, coordinator 2026-12-08): pn -> reason
 TowerHold = {
 }     # storage lead 2026-12-08: the fallbacks are bought only if the primary fails
@@ -612,20 +619,28 @@ def HandLines():
         "under the soles' corners (at most 1.6) and as washers under each strap's bar end; cut to size in house. "
         "The BoM asks for 2 packs of precut shims; one assortment of nine 8 x 12 in sheets covers both soles "
         "(builder #452)")
-    Add("Required", s, "Cable tie mount on the 2020 bars: a 7566K25 mount on an M4 roll-in T-nut", "-", "-", 8, "pcs",
-        None, "", bom % "91", "stock first",
-        "from the 7566K25 50-pack (next line) and the box's M4 roll-in T-nuts (100-pack, 44 used). McMaster has "
+    Add("Required", s, "Cable tie mount on the 2020 bars: a printed 12 x 12 tie base on an M4 roll-in T-nut", "-", "-",
+        8, "pcs", None, "", bom % "91", "stock first",
+        "printed in house (#414) and the box's M4 roll-in T-nuts (100-pack, 44 used). McMaster has "
         "no T-slot tie mount; Misumi AFLM30-1 (HellermannTyton, 100 for $68.33, read 2026-12-08) clips into a "
         "6.2 to 6.5 groove, unconfirmed for the 6 mm 2020 slot")
     Add("Required", s, "Cable tie mount, adhesive back with a #8 screw hole, nylon, 3/4 in square, ties to 0.21 in",
-        "McMaster-Carr", "7566K25", 1, "pack of 50", 11.03, "2026-12-08", bom % "108", "to buy",
-        "13 on the soles and the bench (3 screwed into a sole, M4 fits the #8 hole; the rest stuck on, bench cleaned "
+        "McMaster-Carr", "7566K25", 1, "pack of 50", 11.03, "2026-12-08", bom % "108", "not needed",
+        "NOT NEEDED (coordinator 2026-12-08): the tie bases are printed in house at 12 x 12 (owner 2026-12-07, #414), "
+        "because 7566K25's 19 mm fails the 15-10 checks in five places; the bench positions stick on with VHB tape "
+        "(next line). Earlier note: 13 on the soles and the bench (3 screwed into a sole, M4 fits the #8 hole; the rest stuck on, bench cleaned "
         "with alcohol), 8 on the 2020 bars. No 1/2 in mount with a screw hole for 4.8 mm ties was found: this one "
         "is 19 mm against the checks' ASSUMED 12 x 12, and the order list says a 15 x 12 base failed a check, so "
         "rerun the interface checks with 19 mm before fitting (#427 or #439). McMaster has no mount at 1/2 in or less "
         "with a screw hole for 4.8 mm ties (checked 2026-12-08 across its 76 tie mounts): the nearest is the "
         "screw-only 7566K12, 14.3 x 9.5 mm, No. 6 hole (clears M3), ties to 0.21 in, 100 for $17.90, which suits "
         "the 3 sole positions but not the bench, where no screws go. Black: 7582K11, 100 for $14.93")
+    Add("Required", s, "Printed tie bases, 12 x 12 x 6, PETG (13 on the soles and the bench, 8 on the bars)", "in house",
+        "-", 21, "pcs", None, "", bom % "108" + "; #414", "on hand",
+        "printed in house (owner 2026-12-07, #414) at the checks' 12 x 12; 3 screwed into a sole (M3), the rest on "
+        "the bench with VHB tape (next line) after cleaning it with alcohol")
+    Add("Required", s, VhbPart, "McMaster-Carr", VhbPn, 1, "roll", VhbPrice, VhbDate, bom % "108" + "; coordinator "
+        "2026-12-08", "to buy", VhbNote)
     Add("Required", s, "M5 T-nuts (13), M5 washers (12), M5 socket head screws (#442's share of 33)", "-", "-", 1,
         "set", None, "", TowerBomCsv + " (lines 98, 100, 101, #442)", "stock first",
         "the box's roll-in M5 T-nut 100-pack and M5 assortment (bom_frame.csv)")
