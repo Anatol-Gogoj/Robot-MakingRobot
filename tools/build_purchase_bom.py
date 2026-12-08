@@ -40,6 +40,12 @@ TierMeaning = {
     "Tier 1": "an enhancement the machine can run without for now",
     "Tier 2": "a later enhancement",
 }
+SectionNote = {
+    "storage towers": "Required by issue #452's definition, which names the towers; the storage lead (2026-12-08) "
+                      "would make the section Tier 1 as a whole, since the machine runs without the towers (filters "
+                      "pressed by hand). The owner decides; the Summary gives the Required total both ways.",
+    "enclosure": "Paused by the owner until the machine works: Tier 2 at most, lead not asked.",
+}
 Subsystems = ["storage towers", "control box", "operator panel", "frame", "head and dispense", "spin coater",
               "sensors and data", "enclosure"]
 # Status: only "to buy" lines make the order totals. "check first" lines were on an earlier request that was
@@ -143,6 +149,7 @@ TowerVendors = {"McMaster-Carr": "McMaster-Carr", "StepperOnline": "StepperOnlin
                 "Digi-Key": "Digi-Key", "Amazon": "Amazon"}
 # Tower lines that are not Required (storage lead may move more; tell the builder)
 TowerTier1 = {"1528-2526-ND": "range fallback: needed only if the 3 mm pair is too weak behind its slits (#387 bench)"}
+TowerFallbackTier = "Tier 2"     # storage lead 2026-12-08: the fallbacks are bought only if the primary fails
 
 
 def TowerLines():
@@ -182,7 +189,7 @@ def TowerLines():
                 notes = "price not read (UNREAD in the order list). " + notes
             tier = "Required"
             if pn in TowerTier1:
-                tier = "Tier 1"
+                tier = TowerFallbackTier
                 notes = TowerTier1[pn] + "; " + notes
             Add(tier, "storage towers", name, vendor, pn, q, unit, price, date, src, "to buy", notes)
             Lines[-1]["_sec"] = title
@@ -209,7 +216,7 @@ def TowerLines():
         q, unit = Qty(r.get("Qty", ""))
         fallback = "fallback" in part
         vendor = "Xometry" if "Xometry" in rec else "SendCutSend CNC"
-        Add("Tier 1" if fallback else "Required", "storage towers", part + " (" + r.get("Material", "") + ")",
+        Add(TowerFallbackTier if fallback else "Required", "storage towers", part + " (" + r.get("Material", "") + ")",
             vendor, re.sub(r" .*", "", part), q, unit, None, date, src, "held",
             ("only if the PET-CF printed carriages (#409) fail; " if fallback else "")
             + "HELD until #427 merges (holes and fits); pricing-only quote 2026-12-07: "
@@ -345,7 +352,8 @@ def FrameLines():
 # Tip cap and argon purge: the generators' own BoM CSVs
 # ---------------------------------------------------------------------------------------------------------
 
-AlreadyOrdered = {"Stopper pack, size 00 solid silicone": "stopper 5-pack on an earlier request",
+AlreadyOrdered = {"Stopper pack, size 00 solid silicone": "stopper 5-pack on an earlier request, per the owner's order notes "
+                  "of 2026-12-05 (outside the repo; not named in it)",
                   "Micro servo, MG90S class, metal gear, with its single-arm horn": "MG90S 10-pack on an earlier request",
                   "Push-in fitting PC4-M10 for 4 mm OD PTFE tube": "PC4-M10 20-pack on an earlier request",
                   "PTFE tube 4 mm OD x 2 mm ID": "4 mm PTFE 5 m on an earlier request"}
@@ -402,10 +410,12 @@ Unread = None
 def HandLines():
     # Operator panel (#438): the tilt bracket line is the control box lead's (LeadLines); its alternates are here
     s = "operator panel"
-    Add("Required", s, "VESA tilt wall mount (alternate 1)", "Monoprice", "106524", 1, "pcs", Unread, "",
-        IssueSrc % "#438", "alternate", "VESA 75/100, 30 lb; tilt lock unconfirmed")
-    Add("Required", s, "VESA tilt wall mount (alternate 2)", "ViewZ", "VZ-WM11", 1, "pcs", Unread, "",
-        IssueSrc % "#438", "alternate", "+-30 deg, 33 lb; tilt lock unconfirmed")
+    Add("Required", s, "VESA tilt wall mount (alternate 1)", "Monoprice", "6524 (was 106524)", 1, "pcs", 27.99,
+        "2026-12-08", IssueSrc % "#438", "alternate",
+        "VESA 75/100, 30 lb, tilts 15 deg down; the page names no tilt lock (UNKNOWN) and masonry walls only")
+    Add("Required", s, "VESA tilt wall mount (alternate 2)", "A1 Security Cameras", "ViewZ VZ-WM11", 1, "pcs", 80.19,
+        "2026-12-08", IssueSrc % "#438", "alternate",
+        "VESA 75/100, 33 lb, +-45 deg tilt, 180 deg swivel; the page names no tilt lock (UNKNOWN); B&H not read")
 
     # Head and dispense: the Z-crash switch and spring, the camera and its light are the head lead's (LeadLines)
     s = "head and dispense"
@@ -424,18 +434,19 @@ def HandLines():
     # Control box additions with no line in bom_frame.csv. The Z-crash input network goes with the Z-crash
     # switch, which the owner's issue puts in Required; the control box lead had it as Tier 1 (Gripper-B only).
     s = "control box"
-    Add("Required", s, "Z-crash input network at the Mega: 470 ohm, 1/4 W (series)", "Digi-Key", "CF14JT470R",
-        10, "pcs", Unread, "", "docs/wiring/PIN_MAP.md (Z crash input, #447)",
-        "to buy", "one used; bought in tens; price not read")
-    Add("Required", s, "Z-crash input network at the Mega: 10 nF ceramic, 50 V, X7R or C0G", "Digi-Key",
-        "C320C103K5R5TA", 10, "pcs", Unread, "", "docs/wiring/PIN_MAP.md (Z crash input, #447)",
-        "to buy", "one used, at the pin to 0V-S; bought in tens; price not read")
+    Add("Required", s, "Z-crash input network at the Mega: 470 ohm, 1/4 W (series)", "Mouser", "708-CF14JT470R",
+        10, "pcs", 0.027, "2026-12-08", "docs/wiring/PIN_MAP.md (Z crash input, #447)",
+        "to buy", "one used; bought in tens (Digi-Key showed only its qty-1 price); needed once Gripper-B is wired (the input is compiled only with RMR_HEAD_GRIPPER_B); values unchanged by #450 (firmware lead, 2026-12-08)", "checked (firmware lead)")
+    Add("Required", s, "Z-crash input network at the Mega: 10 nF ceramic, 50 V, X7R or C0G", "Mouser",
+        "80-C320C103K5R (KEMET C320C103K5R5TA)", 10, "pcs", 0.213, "2026-12-08", "docs/wiring/PIN_MAP.md (Z crash input, #447)",
+        "to buy", "one used, at the pin to 0V-S; bought in tens; needed once Gripper-B is wired (the input is compiled only with RMR_HEAD_GRIPPER_B); values unchanged by #450 (firmware lead, 2026-12-08)", "checked (firmware lead)")
     Add("Required", s, "Z-crash input network at the Mega: 4.7 k pull-up", "-", "-", 1, "pcs", None, "",
         "docs/wiring/PIN_MAP.md (Z crash input, #447)", "stock first",
-        "4.7 k resistors are in stock (order list, From stock); else Stackpole CF14JT4K70CT-ND $0.027 at 10")
-    Add("Required", s, "DC solid-state relay SSR-41FDD on 41F-1Z socket, status tower", "Amazon", "B0D95FQVL6", 4,
-        "pcs", Unread, "", "tools/draw_wiring.py (SSR, tower R A G)", "to buy",
-        "count ASSUMED: red, amber, green, buzzer (PiTowerGpio); on no earlier request; price not read")
+        "4.7 k resistors are in stock (order list, From stock); else Stackpole CF14JT4K70CT-ND $0.027 at 10; needed once Gripper-B is wired (the input is compiled only with RMR_HEAD_GRIPPER_B); values unchanged by #450 (firmware lead, 2026-12-08)", "checked (firmware lead)")
+    Add("Required", s, "Solid state relay, DIN, DC-DC (LClCTC 10-pack)", "Amazon", "B0D95FQVL6", 1, "pack", None, "",
+        "tools/draw_wiring.py (SSR)", "on hand",
+        "7 used of 10 (6 drawn: UV, valve, tower R, A, G, buzzer; #373 adds the head light); in the order of "
+        "2026-09-14 (control box lead, 2026-12-08)", "checked (control box lead)")
     for part in ("FB1 and FB2 fuse modules (12-way)", "3-light tower with buzzer", "USLKG 2.5 ground blocks (8)",
                  "uxcell 1-in 9-out distribution blocks (5)", "Aluminum DIN rails, 18 in, five, cut 2026-12-06"):
         Add("Required", s, part, "-", "-", 1, "set", None, "", "owner's on-hand list (2026-10-18, 2026-12-06)",
@@ -520,6 +531,9 @@ def SummaryRows():
     out.append(["All", Sum(lambda x: x["Status"] == "to buy"),
                 sum(1 for x in Lines if x["Status"] == "to buy" and LineTotal(x) is None),
                 Sum(lambda x: x["Status"] == "check first"), sum(1 for x in Lines if x["Status"] == "held"), ""])
+    out.append(["Required without the storage towers",
+                Sum(lambda x: x["Tier"] == "Required" and x["Status"] == "to buy" and x["Subsystem"] != "storage towers"),
+                "", "", "", SectionNote["storage towers"]])
     out += [[], ["Subsystem"] + Tiers + ["All tiers", "Check first", "Held lines"]]
     for s in Subsystems:
         out.append([s] + [Sum(lambda x, t=t: x["Subsystem"] == s and x["Tier"] == t and x["Status"] == "to buy")
@@ -604,6 +618,9 @@ def WriteXlsx(path, ordered, summary):
         for c in range(1, len(Columns) + 1):
             ws.cell(ws.max_row, c).fill = Fill(BandFill)
             ws.cell(ws.max_row, c).font = Font(bold=True, size=12)
+        if s in SectionNote:
+            ws.append([SectionNote[s]])
+            ws.cell(ws.max_row, 1).font = Font(italic=True)
         ws.append(Columns)
         for c in ws[ws.max_row]:
             c.font = Font(bold=True)
@@ -729,7 +746,7 @@ def Main():
     HandLines()
     LeadLines()
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
-                 DiffuserCsv: "checked (spin coater lead)", OrderMd: StorageCheck}
+                 DiffuserCsv: "checked (spin coater lead)", OrderMd: "checked (storage lead)"}
     for ln in Lines:
         if ln["Source"] in LeadCheck:
             ln["Lead check"] = LeadCheck[ln["Source"]]
