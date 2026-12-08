@@ -3673,6 +3673,52 @@
 #define RMR_HEAD RMR_HEAD_GRIPPER_A
 
 /**
+ * Z crash input (RMR, issue #447, the firmware half of #446)
+ *
+ * A normally-closed switch in Gripper-B's ring float opens when the head is pushed up against
+ * something on a Z descent (a storage stack top, a tower column), before the Z stepper's stall
+ * push can break a tower's worm stage. It works on every move (G0/G1 included, which G38.3 does
+ * not cover) and needs no M120: it is always on. Compiled only with RMR_HEAD_GRIPPER_B, the head
+ * with the float; Gripper-A has none, and with the input unwired every move but a Z-only move up
+ * and every G28 is refused.
+ *   - Sampled in the ~1 kHz temperature ISR with its own asymmetric debounce: open after
+ *     Z_CRASH_DEBOUNCE consecutive open samples, closed (armed) only after Z_CRASH_ARM_SAMPLES
+ *     consecutive closed samples, so neither the input cap charging at power-up nor bounce as the
+ *     float releases becomes a trip. It starts as open at boot. It never uses the shared endstop
+ *     noise filter, so chatter on another endstop (pin 40, gotcha 9) cannot delay it.
+ *   - Trip-to-stop, computed: the RC rise (2 to 5 ms with 100 nF and the 20 to 50 k pull-up) +
+ *     Z_CRASH_DEBOUNCE samples + up to one poll period + one stepper ISR, about 6 to 9 ms, so
+ *     0.3 to 0.45 mm at Z's 50 mm/s. The running block is cut with no deceleration, and no queued
+ *     block starts until the planner is emptied.
+ *   - Wiring: NC switch from RMR_Z_CRASH_PIN (A12, pins_RAMPS_14_RMR.h) to 0V-S, internal pull-up,
+ *     100 nF from the pin to 0V-S at the Mega, shielded pair with the drain at the box end only.
+ *     Closed = Z_CRASH_CLOSED_STATE (LOW) = no crash; open or a broken lead = HIGH = crash.
+ *   - Trip, on the debounced closed -> open edge only: motion stops, the planner and the command
+ *     queue are emptied, Z is unhomed, and one line:
+ *       echo:Z CRASH STOP -- motion halted; re-home (G28) required
+ *     Then every G0/G1 is refused (echo:Move refused: re-home (G28) after Z crash stop) until a
+ *     G28 ends with Z homed and the input closed.
+ *   - While the input reads open with no trip latched (a lead broken before boot, an unwired
+ *     input), G0/G1 is refused (echo:Move refused: Z crash input open (lift Z, check the float
+ *     switch)) except a line that changes Z alone, toward 0 (up).
+ *   - G28: Z homes first, upward, also with the input open. If the input still reads open once Z
+ *     has homed (or the G28 does not home Z), the rest of the G28 is refused with
+ *       echo:Home refused: Z crash switch open (lift the head off the obstruction, check the float switch, then G28)
+ *     and Z is left unhomed. After a trip, a G28 that does not home Z is refused with
+ *       echo:Home refused: Z crash stop (home Z first: G28 or G28 Z)
+ *     A trip during the G28 calls kill(), as a motor-power loss does.
+ * Source: src/feature/z_crash.*, the temperature.cpp, MarlinCore.cpp, G0_G1.cpp and G28.cpp hooks.
+ */
+#if RMR_HEAD == RMR_HEAD_GRIPPER_B
+  #define Z_CRASH_SENSE
+#endif
+#if ENABLED(Z_CRASH_SENSE)
+  #define Z_CRASH_CLOSED_STATE    LOW   // pin level with the NC switch closed (no crash)
+  #define Z_CRASH_DEBOUNCE        3     // consecutive ~1 ms open samples to trip (1..255)
+  #define Z_CRASH_ARM_SAMPLES     50    // consecutive ~1 ms closed samples to arm (Z_CRASH_DEBOUNCE..255)
+#endif
+
+/**
  * Keep-out gate (RMR, ADR-0023, issue #285)
  *
  * G0/G1 refuse a move whose straight segment, from the current position to the

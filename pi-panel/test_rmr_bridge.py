@@ -184,5 +184,75 @@ class Dispatch(unittest.TestCase):
         self.assertEqual(panel.sent, [{"_rmr": "button", "name": "home_all", "cmd": "G28"}])
 
 
+
+class ZCrashTower(unittest.TestCase):
+    """The Z crash input (#447): the tower latches red on the trip and clears on Z homed."""
+
+    TRIP = "echo:Z CRASH STOP -- motion halted; re-home (G28) required"
+    LOCKED = "echo:Move refused: re-home (G28) after Z crash stop"
+    OPEN = "echo:Move refused: Z crash input open (lift Z, check the float switch)"
+    G28_REFUSED = ("echo:Home refused: Z crash switch open (lift the head off the obstruction, "
+                   "check the float switch, then G28)")
+
+    def setUp(self):
+        bridge._z_crash = False
+        bridge._motor_lost = False
+        bridge._estop = False
+        bridge._error_until = 0.0
+        bridge._serial_open = True
+        bridge._last_tx_ts = 0.0
+
+    def test_trip_latches_red_with_buzzer(self):
+        bridge.note_serial_line(self.TRIP)
+        self.assertTrue(bridge._z_crash)
+        self.assertEqual(bridge._tower_state(), ("red", True))
+
+    def test_lock_refusal_sets_the_latch(self):
+        bridge.note_serial_line(self.LOCKED)
+        self.assertTrue(bridge._z_crash)
+
+    def test_report_with_z_unhomed_keeps_it(self):
+        bridge.note_serial_line(self.TRIP)
+        bridge.note_serial_line("echo:RMR_HOMEBITS: homed=XY--B-- trusted=XY--B-- idle=XY-----")
+        self.assertTrue(bridge._z_crash)
+
+    def test_report_with_z_homed_clears_it(self):
+        bridge.note_serial_line(self.TRIP)
+        bridge.note_serial_line("echo:RMR_HOMEBITS: homed=XYZ-B-- trusted=XYZ-B-- idle=XY-----")
+        self.assertFalse(bridge._z_crash)
+        self.assertEqual(bridge._tower_state(), ("green", False))
+
+    def test_six_character_report_works_too(self):
+        bridge.note_serial_line(self.TRIP)
+        bridge.note_serial_line("echo:RMR_HOMEBITS: homed=XYZAB- trusted=XYZAB- idle=XY----")
+        self.assertFalse(bridge._z_crash)
+
+    def test_boot_clears_it(self):
+        bridge.note_serial_line(self.TRIP)
+        bridge.note_serial_line("start")
+        self.assertFalse(bridge._z_crash)
+
+    def test_g28_without_z_after_a_trip_latches(self):
+        bridge.note_serial_line("echo:Home refused: Z crash stop (home Z first: G28 or G28 Z)")
+        self.assertTrue(bridge._z_crash)
+
+    def test_open_input_refusals_alarm_without_latching(self):
+        for line in (self.OPEN, self.G28_REFUSED):
+            bridge._error_until = 0.0
+            bridge.note_serial_line(line)
+            self.assertFalse(bridge._z_crash)
+            self.assertEqual(bridge._tower_state(), ("red", True))
+
+    def test_motor_power_lines_are_unchanged(self):
+        bridge.note_serial_line("echo:MOTOR POWER LOST — motion halted; re-home (G28) required")
+        self.assertTrue(bridge._motor_lost)
+        self.assertFalse(bridge._z_crash)
+
+    def test_homebits_parser(self):
+        self.assertIsNone(bridge._homebits_z_homed("X:0.00 Y:0.00 Z:0.00"))
+        self.assertTrue(bridge._homebits_z_homed("echo:RMR_HOMEBITS: homed=--Z---- trusted=------- idle=-------"))
+        self.assertFalse(bridge._homebits_z_homed("echo:RMR_HOMEBITS: homed=------- trusted=------- idle=-------"))
+
+
 if __name__ == "__main__":
     unittest.main()

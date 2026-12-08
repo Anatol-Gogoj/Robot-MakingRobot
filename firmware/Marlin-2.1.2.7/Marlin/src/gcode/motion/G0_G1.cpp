@@ -27,6 +27,10 @@
   #include "../../feature/motor_power.h"
 #endif
 
+#if ENABLED(Z_CRASH_SENSE)
+  #include "../../feature/z_crash.h"
+#endif
+
 #if ENABLED(KEEPOUT_GATE)
   #include "../../feature/keepout.h"
 #endif
@@ -64,6 +68,15 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
     if (motor_power::needs_rehome()) { SERIAL_ECHO_MSG("Move refused: re-home (G28) after motor power loss"); return; }
   #endif
 
+  #if ENABLED(Z_CRASH_SENSE)
+    // RMR (#447): refuse every move after a Z crash trip until a G28 homes Z with the crash switch
+    // closed again. The text starts with "Move refused: re-home", which the UIs already handle.
+    // Checked before get_destination_from_command(): a refused line changes nothing (not F).
+    if (z_crash::locked()) { SERIAL_ECHO_MSG("Move refused: re-home (G28) after Z crash stop"); return; }
+    // get_destination_from_command() takes the line's F word; a refused open-input line restores it.
+    const feedRate_t zcrash_entry_feedrate = feedrate_mm_s;
+  #endif
+
   #if HAS_K_AXIS
     // RMR (#284): the syringe (K, letter C) homes only on a G28 that names C, and the
     // soft endstops constrain only homed axes, so an unhomed C would move unconstrained. Refuse
@@ -99,6 +112,23 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
   #endif
 
   get_destination_from_command();                 // Get X Y [Z[I[J[K]]]] [E] F (and set cutter power)
+
+  #if ENABLED(Z_CRASH_SENSE)
+    // RMR (#447): while the crash input reads open with no trip latched (a lead broken before
+    // boot, an unwired input, a float still pressed after an M999), the only move allowed is one
+    // that changes Z alone, toward 0 (up), which frees a compressed float. Any other axis whose
+    // destination differs from where it is counts as moving. Refused like the keep-out gate:
+    // the feedrate goes back to its value at entry and nothing is queued. Marlin still sends 'ok'.
+    if (z_crash::isOpen()) {
+      bool upOnly = destination.z <= current_position.z;
+      LOOP_NUM_AXES(i) if (i != Z_AXIS && destination[i] != current_position[i]) upOnly = false;
+      if (!upOnly) {
+        feedrate_mm_s = zcrash_entry_feedrate;
+        SERIAL_ECHO_MSG("Move refused: Z crash input open (lift Z, check the float switch)");
+        return;
+      }
+    }
+  #endif
 
   #if ENABLED(KEEPOUT_GATE)
     // RMR (#285, ADR-0023): refuse a move whose straight segment enters a keep-out zone. Checked

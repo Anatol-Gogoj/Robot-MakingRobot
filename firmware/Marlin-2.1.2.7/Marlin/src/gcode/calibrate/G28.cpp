@@ -36,6 +36,10 @@
   #include "../../feature/motor_power.h"
 #endif
 
+#if ENABLED(Z_CRASH_SENSE)
+  #include "../../feature/z_crash.h"
+#endif
+
 #if ENABLED(SPINCOATER)
   #include "../../feature/spincoater.h"  // RMR (#362): chuck-stopped check before the lid moves
 #endif
@@ -273,6 +277,17 @@ void GcodeSuite::G28() {
 
   planner.synchronize();          // Wait for planner moves to finish!
 
+  // RMR (#447): after a Z crash trip, take the position the steppers reached before homing
+  // (the axes this G28 does not home keep it).
+  TERN_(Z_CRASH_SENSE, z_crash::resync());
+
+  // RMR (#447): a trip anywhere in this G28 kills, as a motor-power loss does (gotcha 2). A
+  // refusal after the Z home (crash input still open) skips every other axis and clears no lock.
+  #if ENABLED(Z_CRASH_SENSE)
+    const uint8_t zcrashTripsBefore = z_crash::tripCount();
+    bool zcrashRefused = false;
+  #endif
+
   SET_SOFT_ENDSTOP_LOOSE(false);  // Reset a leftover 'loose' motion state
 
   // Disable the leveling matrix before homing
@@ -446,6 +461,32 @@ void GcodeSuite::G28() {
     // lid at Z0 is not measured for Gripper-A (#361).
     TERN_(HOME_Z_FIRST, if (doZ) homeaxis(Z_AXIS));
 
+    // RMR (#447): Z homes first and upward, which frees a compressed float, so it runs with the
+    // crash input open. Nothing touches the head on the way up, so a trip during it is a fault.
+    // If the input still reads open once Z has homed (or this G28 does not home Z), refuse the
+    // rest before the lid or any other axis moves, and leave Z unhomed. After a trip, a G28 that
+    // does not home Z is refused too: the head would stay at crash height while X, Y or a tower moves.
+    #if ENABLED(Z_CRASH_SENSE)
+      #if DISABLED(HOME_Z_FIRST)
+        #error "RMR (#447): Z_CRASH_SENSE needs HOME_Z_FIRST (Z frees the float before anything else moves)."
+      #endif
+      if (z_crash::tripCount() != zcrashTripsBefore) kill(GET_TEXT_F(MSG_KILL_HOMING_FAILED));
+      if (z_crash::isOpen()) {
+        zcrashRefused = true;
+        set_axis_never_homed(Z_AXIS);
+        SERIAL_ECHO_MSG("Home refused: Z crash switch open (lift the head off the obstruction, check the float switch, then G28)");
+      }
+      else if (!doZ && z_crash::locked()) {
+        // After a trip the head is still at crash height: no other axis homes before Z.
+        zcrashRefused = true;
+        SERIAL_ECHO_MSG("Home refused: Z crash stop (home Z first: G28 or G28 Z)");
+      }
+    #endif
+
+    #if ENABLED(Z_CRASH_SENSE)
+      if (!zcrashRefused) {   // RMR (#447): closed just before sync_plan_position() below
+    #endif
+
     // RMR (#364): Open the lid (servo 1 -> 30 deg) right after Z and before any other axis moves.
     // A G28 that does not home Z opens it before any axis moves, as before #364. A G28 O with
     // nothing to home returned above and does not move the lid. A Z home that fails
@@ -605,6 +646,10 @@ void GcodeSuite::G28() {
       );
     #endif
 
+    #if ENABLED(Z_CRASH_SENSE)
+      }   // RMR (#447): end of the axes skipped by a crash-input refusal
+    #endif
+
     sync_plan_position();
 
   #endif
@@ -705,7 +750,16 @@ void GcodeSuite::G28() {
   TERN_(HAS_DWIN_E3V2_BASIC, DWIN_HomingDone());
   TERN_(EXTENSIBLE_UI, ExtUI::onHomingDone());
 
-  TERN_(MOTOR_POWER_SENSE, motor_power::clear_rehome());  // homing restored position after a motor-power fault
+  #if ENABLED(Z_CRASH_SENSE)
+    // RMR (#447): a trip after the Z home (the lid check, a servo delay, a tower lowering) kills.
+    if (z_crash::tripCount() != zcrashTripsBefore) kill(GET_TEXT_F(MSG_KILL_HOMING_FAILED));
+  #endif
+
+  // RMR (#447): a G28 refused for an open crash input homed nothing but Z, so it clears no lock.
+  if (TERN1(Z_CRASH_SENSE, !zcrashRefused)) {
+    TERN_(MOTOR_POWER_SENSE, motor_power::clear_rehome());  // homing restored position after a motor-power fault
+    TERN_(Z_CRASH_SENSE, z_crash::homed());                // clears the Z crash lock if Z is homed and the switch is closed (#447)
+  }
 
   report_current_position();
 
