@@ -196,6 +196,24 @@ def TowerLines():
                     Problem("%s: section %s total %.2f, lines add to %.2f" % (src, title, stated, mine))
                 continue
             pn = r.get("Part number") or r.get("ASIN") or r.get("Listing") or "-"
+            if title.startswith("Linear rails") and pn == "uxcell":
+                # Coordinator 2026-12-08: a readable non-Amazon price for the extra MGN12H blocks; uxcell stays
+                # as the alternate. Not part of the order list's section total.
+                Add("Required", "storage towers", name + ": HIWIN MGN12H block only, interchangeable, Z0, H precision",
+                    "STOVIL", "HIWIN MGN-12-H-Z0-H-M", 2, "pcs", 64.90, "2026-12-08",
+                    src + "; stovil.com/product/hiwin-mgn-12-h-z0-h-m-linear-block", "to buy",
+                    "$59.00 each plus STOVIL's 10 % tariff surcharge at checkout (read 2026-12-08), 14 in stock, before "
+                    "shipping. HIWIN's block-only code is its interchangeable type, with ball retainers on MGN12 "
+                    "(HIWIN MG catalog 2025): it fits HIWIN-standard MGN12 rails, but the iMetrx rail is a generic "
+                    "one, so check the fit and play on the rail before fitting the carriage (order list: a block from "
+                    "another seller may not fit). By the owner's 25 % rule, buy the uxcell pair instead if it costs "
+                    "under $103.84 for two")
+                Lines[-1]["Lead check"] = "unchecked"
+                Add("Required", "storage towers", name + " (alternate)", "Amazon", "uxcell MGN12H block (search: "
+                    "uxcell MGN12H block)", 2, "pcs", None, "", src, "alternate",
+                    "Amazon, price at ordering: the order list's pick, the only listing that says its balls are "
+                    "retained")
+                continue
             q, unit = Qty(r.get("Qty", ""))
             price = Money(r.get("Unit price", ""))
             total = Money(r.get("Line total", ""))

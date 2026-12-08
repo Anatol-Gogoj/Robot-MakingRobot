@@ -1,14 +1,14 @@
 "Totals of the lines to buy, before shipping and tax. Unpriced lines count 0: see the Unpriced column."
 
 Tier,To buy,Unpriced to buy,Check first,Held (no total),Meaning
-Required,1293.19,1,183.52,29,the RMR cannot run its process without it
+Required,1422.99,0,183.52,29,the RMR cannot run its process without it
 Tier 1,256.51,6,0,14,an enhancement the machine can run without for now
 Tier 2,326.98,11,0,9,a later enhancement
-All,1876.68,18,183.52,52,
+All,2006.48,17,183.52,52,
 Required without the storage towers,411.78,,,,"Required by issue #452's definition, which names the towers; the storage lead (2026-12-08) would make the section Tier 1 as a whole, since the machine runs without the towers (filters pressed by hand). The owner decides; the Summary gives the Required total both ways."
 
 Subsystem,Required,Tier 1,Tier 2,All tiers,Check first,Held lines
-storage towers,881.41,0,14.66,896.07,0,31
+storage towers,1011.21,0,14.66,1025.87,0,31
 control box,275.79,0.84,0,276.63,183.52,3
 operator panel,88.04,0,0,88.04,0,0
 frame,10.38,0,0,10.38,0,0
@@ -19,13 +19,14 @@ enclosure,0,0,312.32,312.32,0,0
 
 Vendor,Required,Tier 1,Tier 2,All tiers,Check first,Lines to buy
 (vendor not chosen),0,0,0,0,0,15
-Amazon,352.53,42.88,0,395.41,183.52,22
+Amazon,352.53,42.88,0,395.41,183.52,21
 Bambu Lab,0,0,0,0,0,1
 Digi-Key,113.77,10.0,14.66,138.43,0,7
 McMaster-Carr,615.03,28.53,312.32,955.88,0,46
 Mouser,56.0,30.74,0,86.74,0,5
 Peerless-AV,49.0,0,0,49.0,0,1
 RobotShop,0,132.83,0,132.83,0,2
+STOVIL,129.8,0,0,129.8,0,1
 StepperOnline,23.06,11.53,0,34.59,0,2
 TRC Electronics,43.82,0,0,43.82,0,1
 VXB,39.98,0,0,39.98,0,1
@@ -37,6 +38,6 @@ held,52,"do not order yet: waits on a part choice, a measurement or #427's holes
 already ordered,22,on an earlier request; do not buy again
 on hand,45,in the lab; no purchase
 stock first,34,take from the lab's bins or kits; buy only what is missing
-alternate,2,a priced or named alternative to the line above it; not in any total
+alternate,3,a priced or named alternative to the line above it; not in any total
 not designed,5,"needed later, but nothing is chosen yet"
 not needed,18,dropped by a decision; listed so the source line is accounted for
