@@ -13,8 +13,9 @@ Tier 2,a later enhancement
 
 Status,Meaning
 to buy,buy in this order
+to requote,"its part files are final (#427: holes, fits, notes, template or drawing): requote with them, then buy; the 12-07 quote in the notes was for a blank"
 check first,on an earlier request that was most likely never placed: buy only if it never arrived
-held,"do not order yet: waits on a part choice, a measurement or #427's holes and fits (see the notes)"
+held,"do not order yet: waits on a part choice, a measurement or a bench step (see the notes)"
 already ordered,on an earlier request; do not buy again
 on hand,in the lab; no purchase
 stock first,take from the lab's bins or kits; buy only what is missing

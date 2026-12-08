@@ -50,12 +50,14 @@ Subsystems = ["storage towers", "control box", "operator panel", "frame", "head 
               "sensors and data", "enclosure"]
 # Status: only "to buy" lines make the order totals. "check first" lines were on an earlier request that was
 # most likely never placed: buy them only if they did not arrive, so they are totalled apart.
-Statuses = ["to buy", "check first", "held", "already ordered", "on hand", "stock first", "alternate",
+Statuses = ["to buy", "to requote", "check first", "held", "already ordered", "on hand", "stock first", "alternate",
             "not designed", "not needed"]
 StatusMeaning = {
     "to buy": "buy in this order",
     "check first": "on an earlier request that was most likely never placed: buy only if it never arrived",
-    "held": "do not order yet: waits on a part choice, a measurement or #427's holes and fits (see the notes)",
+    "to requote": "its part files are final (#427: holes, fits, notes, template or drawing): requote with them, then "
+                  "buy; the 12-07 quote in the notes was for a blank",
+    "held": "do not order yet: waits on a part choice, a measurement or a bench step (see the notes)",
     "already ordered": "on an earlier request; do not buy again",
     "on hand": "in the lab; no purchase",
     "stock first": "take from the lab's bins or kits; buy only what is missing",
@@ -186,6 +188,56 @@ VhbPart = "Double-sided foam tape, 3M VHB LSE-110WF, 1/2 in x 15 ft, 0.045 in (p
 VhbPn, VhbPrice, VhbDate = "3744A31", 23.78, "2026-12-08"
 VhbNote = ("the cheapest 1/2 in VHB roll at McMaster and the one made for hard-to-bond plastics (read 2026-12-08); "
            "15 ft is the shortest roll; 0.045 in foam takes up an uneven bench. VHB 5952 is 8127A32, $25.65")
+# ADDED (#427): the cut and machined tower parts whose files #427 finished: "to requote" with the new part files,
+# except those still held for another reason (pid -> reason)
+RequoteHold = {
+    "15-47": "HELD: its end joints are not designed (no room in the interface's keep-ins; the storage lead's issue, "
+             "coordinator 2026-12-08); its file has only the 5.5 PE hole",
+}
+for _pid in ("15-21", "15-22"):
+    RequoteHold[_pid] = ("HELD by #439's bench steps (the belt EA measurement and the clamp pull test); its part files "
+                         "are final (#427)")
+for _pid in ("15-44", "15-45", "15-86"):     # CHANGED (#427 review)
+    RequoteHold[_pid] = ("HELD by #460 (the MGN7H blocks on one screw column fail S2; the -x column meets #439's belt "
+                         "groove) and #439's bench steps")
+
+
+_TowerRows = []
+
+
+def TL(*names):
+    """ADDED (#427): the tower BoM's Line numbers of the rows named (the Part column, exact, else its start), so the
+    references follow the BoM when it is regenerated."""
+    if not _TowerRows:
+        with open(os.path.join(Root, TowerBomCsv), encoding="utf-8", newline="") as fh:
+            _TowerRows.extend(csv.DictReader(fh))
+    out = []
+    for nm in names:
+        row = next((r for r in _TowerRows if r.get("Part", "") == nm), None) or next(
+            (r for r in _TowerRows if r.get("Part", "").startswith(nm)), None)
+        if row is None:
+            Problem("tower BoM: no row %r" % nm)
+            out.append("?")
+        else:
+            out.append(row.get("Line", "?"))
+    return ", ".join(out)
+
+
+def Requote(pid):
+    """ADDED (#427): (status, note head) of a cut or machined tower part after #427."""
+    if pid in RequoteHold:
+        return "held", RequoteHold[pid]
+    if pid == "15-36":
+        return "not needed", ("RETIRED by #427: the cartridge carriers are the library's part 15-31 (the generator checks "
+                              "them identical); requote 4 of 15-31 on its line")
+    if pid == "15-31":
+        return "to requote", ("REQUOTE 4 of 15-31's file (#427: the cartridge's two, 15-36 until now, are the same part); "
+                              "the part files in CAD/15_storage_towers/ (the STEP with the 21.5 pilot, _holes.txt, "
+                              "_drawing.pdf)")
+    return "to requote", ("REQUOTE with the #427 part files in CAD/15_storage_towers/ (the STEP as the shop gets it, "
+                          "the part's _holes.txt and its _template.pdf or _drawing.pdf)")
+
+
 # Tower lines held after the tower review (#451 pass 1, coordinator 2026-12-08): pn -> reason
 TowerHold = {
 }     # storage lead 2026-12-08: the fallbacks are bought only if the primary fails
@@ -277,11 +329,13 @@ def TowerLines():
                 "superseded by #442: 15-13 v04 is the 150 x 123 library sole (held line below); the order list's "
                 "quote is for the old 80.9 x 40 plate")
             continue
+        pid = re.sub(r" .*", "", part)
+        st, why = Requote(pid)
         Add("Required", "storage towers", part + " (" + r.get("Material and stock", "") + ")", "SendCutSend",
-            re.sub(r" .*", "", part), q, unit, None, date, src, "held",
-            "HELD until #427 merges (holes and fits); pricing-only quote 2026-12-07: %s deburred, %s cut only. %s%s"
-            % (quote, r.get("Cut only", ""), r.get("Note", "").replace("pricing only; ", ""),
-               SCSExtra.get(re.sub(r" .*", "", part), "")))
+            pid, q, unit, None, date, src, st,
+            "%s; pricing-only quote 2026-12-07 (a blank): %s deburred, %s cut only. %s%s"
+            % (why, quote, r.get("Cut only", ""), r.get("Note", "").replace("pricing only; ", ""),
+               SCSExtra.get(pid, "")))
     for r in sec.get("Machine shop (SendCutSend CNC and Xometry)", []):
         part = r.get("Part", "")
         rec = r.get("Recommended", "")
@@ -294,12 +348,14 @@ def TowerLines():
         q, unit = Qty(r.get("Qty", ""))
         fallback = "fallback" in part
         vendor = "Xometry" if "Xometry" in rec else "SendCutSend CNC"
+        pid = re.sub(r" .*", "", part)
+        st, why = Requote(pid)
         Add(TowerFallbackTier if fallback else "Required", "storage towers", part + " (" + r.get("Material", "") + ")",
-            vendor, re.sub(r" .*", "", part), q, unit, None, date, src, "held",
+            vendor, pid, q, unit, None, date, src, st,
             ("only if the PET-CF printed carriages (#409) fail; " if fallback else "")
-            + "HELD until #427 merges (holes and fits); pricing-only quote 2026-12-07: "
+            + why + "; pricing-only quote 2026-12-07 (a blank): "
             + rec.replace("pricing only; ", "").replace("**", "")
-            + SCSExtra.get(re.sub(r" .*", "", part), ""))
+            + SCSExtra.get(pid, ""))
     # Lines the order list names but does not table
     Add("Required", "storage towers", "Threadlocker, medium strength (spine base joints)", "-", "-", 1, "bottle",
         None, "", src, "on hand", "the control box's blue threadlocker (docs/wiring/bom_frame.csv, on hand)")
@@ -546,7 +602,7 @@ def HandLines():
         "than the 8.8 the torque assumes); blue zinc 91502A158 is 10 for $8.96")
     Add("Required", s, "Heat-set inserts M3 x 0.5 for PETG, brass, tapered, 3.8 mm long (8 used)", "McMaster-Carr",
         "94180A331", 1, "pack of 100", 20.44, "2026-12-08",
-        TowerBomCsv + " (lines 85 and 86); " + rv, "to buy",
+        TowerBomCsv + "; " + rv, "to buy",
         "count: 8 for the motor faces on the printed worm housings (4 x M3 per NEMA 17; skip if the housings are "
         "tapped or self-threaded). Tab B 15-22 is laser 6061 with tapped M3 since #439, and #441 dropped its 16: the "
         "housings now stand on M3 studs and screws tapped in the sole. Size the holes to this insert in #427 (the "
@@ -565,19 +621,19 @@ def HandLines():
             ("Button head screw M3 x 8, ISO 7380, alloy steel", "91239A113", "pack of 100", 9.82,
              "8 used: beam standoffs to the library head plate; length ASSUMED; blue zinc 91352A111 is 50 for $7.81")):
         Add("Required", s, part, "McMaster-Carr", pn, 1, pack, price, "2026-12-08",
-            TowerBomCsv + " (lines 95 to 99); docs/storage/ASSEMBLY.md; " + rv, "to buy", use)
+            TowerBomCsv + " (lines %s); docs/storage/ASSEMBLY.md; " % TL("M3 flat head screw", "M4 flat head screw", "M5 flat head screw", "M3 button head screw") + rv, "to buy", use)
     # Worm stage, #441 (merged as #456): studs and low head screws replace the housing inserts
     b441 = TowerBomCsv + " (line %s, #441)"
     Add("Required", s, "Threaded rod M3 x 0.5, DIN 976, 18-8 stainless, 500 mm (4 studs cut 94.4)", "McMaster-Carr",
-        "90024A219", 1, "500 mm length", 8.38, "2026-12-08", b441 % "104", "to buy",
+        "90024A219", 1, "500 mm length", 8.38, "2026-12-08", b441 % TL("M3 stud"), "to buy",
         "#441 allows 8.8 steel or A2 stainless; McMaster has no M3 rod in 8.8 or higher (its steel M3 rod is "
         "50 ksi), so 18-8 (A2); 378 mm in all, threadlocked into the sole, 2 per tower")
     Add("Required", s, "Low head socket cap screw M3 x 10, DIN 7984, class 8.8 black oxide (8 used: worm housings to "
-        "the soles)", "McMaster-Carr", "93070A067", 1, "pack of 25", 8.17, "2026-12-08", b441 % "103", "to buy",
+        "the soles)", "McMaster-Carr", "93070A067", 1, "pack of 25", 8.17, "2026-12-08", b441 % TL("M3 low head screw"), "to buy",
         "4 per housing from above, tapped in the sole; the kits are DIN 912 socket heads. Length not designed: 10 mm "
         "ASSUMED by builder #452 (12 mm is 93070A070, 25 for $8.51; 16 mm is 93070A073, 50 for $12.94)")
     Add("Required", s, "M3 nuts (4) and washers 7 x 0.5 (4) for the housing studs", "-", "-", 1, "set", None, "",
-        TowerBomCsv + " (lines 105, 106, #441)", "stock first", "the M3 socket head kit includes nuts and washers")
+        TowerBomCsv + " (lines %s, #441)" % TL("M3 nut", "M3 washer"), "stock first", "the M3 socket head kit includes nuts and washers")
 
     # Belt tension and clamps, #439 (merged as #457)
     b439 = TowerBomCsv + " (line %s, #439)"
@@ -586,46 +642,48 @@ def HandLines():
         "the EA bench step cuts about 1.2 m from the reel before the tower lengths (740 + 810 mm): 2.75 m in all, "
         "more than the one 2 m length in the order list. Price as read in the order list. The 0.01 g scale, "
         "kitchen scale, caliper and luggage scale or spring balance for the bench steps are taken as on hand")
-    Add("Required", s, "15-22 v04 Lib tab B (6061, 6.35 mm, laser)", "SendCutSend", "15-22", 1, "pcs", None, "",
-        b439 % "42", "held", "HELD until #427 merges. The order list printed tab B in PETG; #439 makes it a laser "
-        "6061 part with the rack's pocket and tapped M3. Not quoted." + PullGate)
-    Add("Required", s, "15-68 v01 Lib idler cheek plain (6061, 6.35 mm, laser)", "SendCutSend", "15-68", 1, "pcs",
-        None, "", b439 % "88", "held", "HELD until #427 merges; new in #439; not quoted")
-    Add("Required", s, "15-72 v01 Lib belt clamp plate (mild steel 3.18 mm, laser)", "SendCutSend", "15-72", 2, "pcs",
-        None, "", b439 % "91", "held", "HELD until #427 merges; new in #439; not quoted")
+    Add("Required", s, "15-22 Lib tab B (6061, 6.35 mm, laser)", "SendCutSend", "15-22", 1, "pcs", None, "",
+        b439 % TL("Lib tab B"), Requote("15-22")[0], Requote("15-22")[1] + ". The order list printed tab B in PETG; #439 makes "
+        "it a laser 6061 part with the rack's pocket and tapped M3. Not quoted." + PullGate)
+    Add("Required", s, "15-68 Lib idler cheek plain (6061, 6.35 mm, laser)", "SendCutSend", "15-68", 1, "pcs",
+        None, "", b439 % TL("Lib idler cheek plain"), Requote("15-68")[0], Requote("15-68")[1] + "; new in #439; not quoted")
+    Add("Required", s, "15-72 Lib belt clamp plate (mild steel 3.18 mm, laser)", "SendCutSend", "15-72", 2, "pcs",
+        None, "", b439 % TL("Lib belt clamp plate"), Requote("15-72")[0], Requote("15-72")[1] + "; new in #439; not quoted")
     Add("Required", s, "15-69 Lib belt rack (2) and 15-70 Cart belt rack (2), PET-CF prints", "in house", "-", 4, "pcs",
-        None, "", b439 % "89, 90", "held", "printed in house from the PET-CF on hand, no purchase; print one of "
+        None, "", b439 % TL("Lib belt rack", "Cart belt rack"), "held", "printed in house from the PET-CF on hand, no purchase; print one of "
         "each for the pull test first." + PullGate)
     Add("Required", s, "M3 x 14 draw screws (4, cheeks) and M3 clamp plate screws (4)", "-", "-", 1, "set", None, "",
-        TowerBomCsv + " (line 104, #439)", "stock first", "from the M3 socket head kit")
+        TowerBomCsv + " (line %s, #439)" % TL("M3 screw, socket head"), "stock first", "from the M3 socket head kit")
 
     # Tower mounts to the gantry, #442 (merged as #455): from the generated BoM, no bench screws
     bom = TowerBomCsv + " (line %s, #442)"
     Add("Required", s, "Aluminum extrusion 2020, 6 mm slot: 2 bars cut 459.8", "-", "HFS5-2020 or the owner's stock",
-        2, "cut pieces", None, "", bom % "29", "stock first",
+        2, "cut pieces", None, "", bom % TL("Aluminum extrusion 2020"), "stock first",
         "from the box's 2020 10-pack (2 sticks spare after the box and the operator panel), else Misumi HFS5-2020; "
         "cut to the gap between the lower members' inner faces - 2: the gap at each bar is OWED (M2), read it before "
         "cutting")
-    Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, A36 hot rolled, 1 ft, for the bar end angles 15-67 (4 cut 20)",
-        "McMaster-Carr", "9017K424", 1, "1 ft length", 3.71, "2026-12-08", bom % "87", "to buy",
-        "cut 20 and drilled in house (one hole, one slot, per the 15-67 STEP); no shorter length is sold")
+    Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, A36 hot rolled, 1 ft, for the bar end angles 15-67 (4 cut 20), "
+        "the foot angles 15-81 (2 cut 14.0) and the head plate angles 15-82 (2 cut 14.0, #427)",
+        "McMaster-Carr", "9017K424", 1, "1 ft length", 3.71, "2026-12-08", bom % TL("Storage bar end angle", "Lib foot angle", "Lib head angle"), "to buy",
+        "cut and drilled in house per each part's STEP and _holes.txt; 136 of the 305 mm length with the saw cuts; "
+        "no shorter length is sold")
     Add("Required", s, "Round spacer, aluminum, 3/8 in OD x 9/16 in, for #10 (cut to 13.65, bore drilled to 5.2)",
-        "McMaster-Carr", "92510A285", 6, "pcs", 1.58, "2026-12-08", bom % "30", "to buy",
+        "McMaster-Carr", "92510A285", 6, "pcs", 1.58, "2026-12-08", bom % TL("Round spacer, aluminum, 3/8"), "to buy",
         "one per strap sole screw. Its bore is 0.192 in (4.88), so drill it to 5.2 for the M5 and face it to 13.65 "
         "(ASSEMBLY.md: 20 less the sole's final thickness); deburr both ends (the U cable passes 1.74 from two of "
         "them). Kept at the modelled 3/8 in OD; the M5-bore 94669A085 is 10 mm OD (1.50 to the cable), $2.64 each")
     Add("Required", s, "Shim stock assortment, carbon steel, 9 sheets 8 x 12 in, 0.002 to 0.020 in (0.05 to 0.51 mm)",
-        "McMaster-Carr", "9301K5", 1, "assortment", 33.03, "2026-12-08", bom % "92", "to buy",
+        "McMaster-Carr", "9301K5", 1, "assortment", 33.03, "2026-12-08", bom % TL("Shim pack"), "to buy",
         "under the soles' corners (at most 1.6) and as washers under each strap's bar end; cut to size in house. "
         "The BoM asks for 2 packs of precut shims; one assortment of nine 8 x 12 in sheets covers both soles "
         "(builder #452)")
     Add("Required", s, "Cable tie mount on the 2020 bars: a printed 12 x 12 tie base on an M4 roll-in T-nut", "-", "-",
-        8, "pcs", None, "", bom % "91", "stock first",
+        8, "pcs", None, "", bom % TL("Cable tie mount for a 2020 slot"), "stock first",
         "printed in house (#414) and the box's M4 roll-in T-nuts (100-pack, 44 used). McMaster has "
         "no T-slot tie mount; Misumi AFLM30-1 (HellermannTyton, 100 for $68.33, read 2026-12-08) clips into a "
         "6.2 to 6.5 groove, unconfirmed for the 6 mm 2020 slot")
     Add("Required", s, "Cable tie mount, adhesive back with a #8 screw hole, nylon, 3/4 in square, ties to 0.21 in",
-        "McMaster-Carr", "7566K25", 1, "pack of 50", 11.03, "2026-12-08", bom % "108", "not needed",
+        "McMaster-Carr", "7566K25", 1, "pack of 50", 11.03, "2026-12-08", bom % TL("Tie base"), "not needed",
         "NOT NEEDED (coordinator 2026-12-08): the tie bases are printed in house at 12 x 12 (owner 2026-12-07, #414), "
         "because 7566K25's 19 mm fails the 15-10 checks in five places; the bench positions stick on with VHB tape "
         "(next line). Earlier note: 13 on the soles and the bench (3 screwed into a sole, M4 fits the #8 hole; the rest stuck on, bench cleaned "
@@ -636,28 +694,30 @@ def HandLines():
         "screw-only 7566K12, 14.3 x 9.5 mm, No. 6 hole (clears M3), ties to 0.21 in, 100 for $17.90, which suits "
         "the 3 sole positions but not the bench, where no screws go. Black: 7582K11, 100 for $14.93")
     Add("Required", s, "Printed tie bases, 12 x 12 x 6, PETG (13 on the soles and the bench, 8 on the bars)", "in house",
-        "-", 21, "pcs", None, "", bom % "108" + "; #414", "on hand",
+        "-", 21, "pcs", None, "", bom % TL("Tie base") + "; #414", "on hand",
         "printed in house (owner 2026-12-07, #414) at the checks' 12 x 12; 3 screwed into a sole (M3), the rest on "
         "the bench with VHB tape (next line) after cleaning it with alcohol")
-    Add("Required", s, VhbPart, "McMaster-Carr", VhbPn, 1, "roll", VhbPrice, VhbDate, bom % "108" + "; coordinator "
+    Add("Required", s, VhbPart, "McMaster-Carr", VhbPn, 1, "roll", VhbPrice, VhbDate, bom % TL("Tie base") + "; coordinator "
         "2026-12-08", "to buy", VhbNote)
     Add("Required", s, "M5 T-nuts (13), M5 washers (12), M5 socket head screws (#442's share of 33)", "-", "-", 1,
-        "set", None, "", TowerBomCsv + " (lines 98, 100, 101, #442)", "stock first",
+        "set", None, "", TowerBomCsv + " (lines %s, #442)" % TL("M5 T-nut", "M5 washer", "M5 screw, socket head"), "stock first",
         "the box's roll-in M5 T-nut 100-pack and M5 assortment (bom_frame.csv)")
-    for stem, size, flat in (("15-13 v04 Lib sole plate", "150 x 123 x 6.35", "0.133"),
-                             ("15-63 v01 Cart sole plate", "156 x 58.5 x 6.35", "0.074")):
+    for stem, size, flat in (("15-13 Lib sole plate", "150 x 123 x 6.35", "0.133"),
+                             ("15-63 Cart sole plate", "156 x 58.5 x 6.35", "0.074")):
         Add("Required", s, stem + " (6061, %s mm)" % size, "SendCutSend", stem.split()[0], 1, "pcs", None, "",
-            bom % ("33" if "15-13" in stem else "83"), "held",
-            "HELD until #427 merges (holes and fits). The #442 builder expects MIC-6 cast plate for both soles: the "
+            bom % TL("Lib sole plate" if "15-13" in stem else "Cart sole plate"), Requote(stem.split()[0])[0],
+            Requote(stem.split()[0])[1] + ". The #442 builder expects MIC-6 cast plate for both soles: the "
             "flatness limit is %s mm; on receipt the owner fly-cuts the top (at least 6.0 thick) and checks the bow "
             "along the drive shaft, else re-cuts in MIC-6. Not quoted." % flat)
-    for stem, q in (("15-65 v01 Storage strap short", 4), ("15-66 v01 Storage strap bridge", 1)):
-        Add("Required", s, stem + " (mild steel 3.18 mm)", "SendCutSend", stem.split()[0], q, "pcs", None, "",
-            bom % ("85" if "15-65" in stem else "86"), "held", "HELD until #427 merges; not quoted")
-    Add("Tier 1", s, "Heat-set inserts M2 for the PET-CF carriages", "McMaster-Carr", "not read", 20, "pcs", Unread,
-        "", TowerBomCsv + " (line 85); " + rv, "held",
-        "only if the carriages are printed in PET-CF (#409, no builder or STEP yet): 16 for the MGN7H blocks (4 x M2 "
-        "each) and 4 for the belt wedges")
+    for stem, q, mat in (("15-65 Storage strap short", 2, "3.18"), ("15-85 Storage strap short narrow", 2, "3.18"),
+                         ("15-66 Storage strap bridge", 1, "3.18"), ("15-86 Cart block clamp bar", 4, "1.9")):
+        Add("Required", s, stem + " (mild steel %s mm)" % mat, "SendCutSend", stem.split()[0], q, "pcs", None, "",
+            bom % TL(stem.split(" ", 1)[1].capitalize()), Requote(stem.split()[0])[0],
+            Requote(stem.split()[0])[1] + "; not quoted")
+    Add("Tier 1", s, "Heat-set inserts M2 for the PET-CF carriages", "McMaster-Carr", "not read", 0, "pcs", Unread,
+        "", TowerBomCsv + "; " + rv, "not needed",
+        "#427: the MGN7H block screws thread into the blocks through a steel clamp bar (15-86), and #439 replaced the "
+        "belt wedges with racks, so the PET-CF carriages (#409) need no M2 inserts")
 
     # Spin coater
     s = "spin coater"

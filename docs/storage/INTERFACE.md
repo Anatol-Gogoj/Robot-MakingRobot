@@ -72,7 +72,7 @@ and flexible routes at x <= 256.5 in the slide band, and floor routes with tops 
 | I motor cable (`IMotorRoute`) | face run x 218..253.5, y 232.5..237; drop x 250..253.5; floor run x 250..257.525 from y 237 | face run x 218..244, y 222.95..227.45 (the motor's +y face moved with the wheel axis); drop x 240..244; floor run x 236..257.525, y 227.45..365.9, widened over its whole length for the tie bases |
 | Library beam cables | out of the spine foot's +y face (x 76..88, y 205.1..212), then the band x 80..257.525, y 212..222 | out of the foot's +x face, east under the 30T drive (x 91..194.5, y 181.5..197, z to 27; on the base plate to x 130), north at x 180..194.5, east under the cartridge worm motor (x 180..250, y 203..215, z 0..28), and the floor connector x 250..257.525, y 188..215 to C's riser |
 | Close-route stretch | the U motor cable within 42 mm of the sensor route for 60 mm; the I motor cable for 114 mm, nearest 10.5 | the U motor cable never within 42 mm (nearest 59.0); the I motor cable for 108 mm (motor face run 26, drop 52, floor run 30), nearest 7.9 (its drop to the beam band: TIGHT, the closest approach in the strip; the I motor M119 bench step stays, with a rigid tie rail as the fallback), limit 150, never closer than 6. No motor route passes over or under a sensor route. Approved by the control box lead (recorded on #277) |
-| Cable paths and ties | the floor tie mounts not modelled | `CablePaths` (each cable's centreline, anchor to grommet; the library spine is a conduit) and `CableTies` (30 tie points: 19 screw-down tie bases 12 x 12 x 6 with one M3, ASSUMED; the riser tie post; two holes in the cartridge base post; the idler head's top; clips on C's tube with up to 10 mm standoff). Largest free length: U 90, I 96.8, library beams 97, D's and C's beams 90, against 100. `TieBase` is one named value, ASSUMED until the part is chosen; a check keeps every base, with its cable, 6 mm off the other kind's route (nearest 7.9) |
+| Cable paths and ties | the floor tie mounts not modelled | `CablePaths` (each cable's centreline, anchor to grommet; the library spine is a conduit) and `CableTies` (30 tie points: 19 tie bases 12 x 12 x 6 (CHOSEN #427: printed PETG part 15-83 with an M3 counterbored for a low head under a 5.2 x 1.5 tie tunnel; screwed into a sole, or on the bench on acrylic foam tape); the riser tie post; two holes in the cartridge base post; the idler head's top; clips on C's tube with up to 10 mm standoff). Largest free length: U 90, I 96.8, library beams 97, D's and C's beams 90, against 100. `TieBase` is one named value; a check keeps every base, with its cable, 6 mm off the other kind's route (nearest 7.9) |
 | `RiserTiePost` | none | a 12 mm square steel post on an 8 mm foot plate (2 x M4), x 239..251, y 381..405, z 0..200, inside the ULM riser, with tie holes at z 15, 100 and 185; P-ULM sits over it |
 | Operating rules | the wheel inspection after any stall (the S2 stall 1.26x the life rating) | the same rule; with the 30T drives the S2 stall is under the rating (1.27 N.m library, 1.20 N.m cartridge, against 1.96) |
 
@@ -977,10 +977,15 @@ The storage lead's rules for every tower part, from #439 (2026-12-08). A builder
 1. **Edge-tapped holes.** A hole tapped into the edge of a plate is allowed only when all four hold:
    1. each wall beside the hole is at least 1.75 mm;
    2. it is drilled and tapped on the mill in a vise against the part's faces, not by hand;
-   3. its load is under 10 % of the screw's allowable;
+   3. at S1 and S3 the load is under 10 % of the screw's allowable; at S2 the joint keeps a safety factor of at least
+      1.5 against thread strip and against bursting the walls (the radial component, about F tan 30 deg, on the two
+      walls over the engaged length), and the joint is on the after-stall inspection list (`ASSEMBLY.md`). (Rewritten
+      by the storage lead for #427, 2026-12-08: the rule guards a thin tapped edge against repeated working loads; a
+      one-off stall is covered by the after-stall inspection.)
    4. the drawing calls it out (tap drill, depth, thread).
-   The library idler cheeks' draw screws (1.75 to 1.92 walls, 3.8 %) and the tabs' plate joints (1.92 walls, at least
-   1.75 to tab A's rack pocket, 6.3 %) meet it.
+   `tools/build_belt_elevator.py` checks every edge-tapped joint against it (Joints, Edge-tapped holes): the library
+   idler cheeks' draw screws and the tabs' plate joints (#439), the pad discs to their arms and the cartridge pads to
+   their webs (#427).
 2. **Belt clamps.** No credit for a bond or for friction in any tower belt clamp. Each belt end meshes, teeth to
    teeth, with a toothed rack that bears on metal or on pins in bearing; a clamp plate or cap only keeps the teeth in
    mesh, and its lift room at zero clamp force stays under the tooth height (0.75) less 0.25. A clamp design is

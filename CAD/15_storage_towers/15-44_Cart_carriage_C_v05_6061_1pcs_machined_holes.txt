@@ -1,0 +1,16 @@
+15-44_Cart_carriage_C_v05_6061_1pcs_machined: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-44_Cart_carriage_C_v05_6061_1pcs_machined.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: machined. Size 97.66 x 76.56 x 80.94.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1      95.16     1.85     8.90  -y   2.4 clearance, through; drill (M2 x 6 SHCS: MGN7H blocks into the carriage plates: 2 x M2 per block, the +x column)
+  H2      95.16     1.85    21.90  -y   2.4 clearance, through; drill (M2 x 6 SHCS: MGN7H blocks into the carriage plates: 2 x M2 per block, the +x column)
+  H3      95.16     1.85    40.70  -y   2.4 clearance, through; drill (M2 x 6 SHCS: MGN7H blocks into the carriage plates: 2 x M2 per block, the +x column)
+  H4      95.16     1.85    53.70  -y   2.4 clearance, through; drill (M2 x 6 SHCS: MGN7H blocks into the carriage plates: 2 x M2 per block, the +x column)
+  H5      10.76    66.54    80.94  -z   M3 x 0.5 tapped 7.0 deep (full thread), tap drill 2.5 x 9.0 deep; drill and tap (M3 x 12 FHCS: cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge)
+  H6      32.43    48.81    80.94  -z   M3 x 0.5 tapped 7.0 deep (full thread), tap drill 2.5 x 9.0 deep; drill and tap (M3 x 12 FHCS: cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge)
+  H7      54.10    31.08    80.94  -z   M3 x 0.5 tapped 7.0 deep (full thread), tap drill 2.5 x 9.0 deep; drill and tap (M3 x 12 FHCS: cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge)
+
+Other round holes of the part's profile (drawn in the STEP unless marked in house): 0
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

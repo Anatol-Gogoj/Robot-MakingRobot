@@ -1,0 +1,10 @@
+15-50_Beam_holder_v02_8pcs_N0.4_PETG: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-50_Beam_holder_v02_8pcs_N0.4_PETG.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: printed. Size 11.13 x 8.73 x 5.40.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1       3.20     4.81     5.40  -z   2.4 clearance, through; printed (M2 x 9 SHCS: beam holders on the library tower to their mounts: 1 x M2 each)
+
+Other round holes of the part's profile (drawn in the STEP unless marked in house): 0
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.
