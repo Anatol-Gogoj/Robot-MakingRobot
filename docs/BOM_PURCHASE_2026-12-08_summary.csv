@@ -1,0 +1,39 @@
+"Totals of the lines to buy, before shipping and tax. Unpriced lines count 0: see the Unpriced column."
+
+Tier,To buy,Unpriced to buy,Check first,Held (no total),Meaning
+Required,1006.89,12,183.52,23,the RMR cannot run its process without it
+Tier 1,14.66,6,0,2,an enhancement the machine can run without for now
+Tier 2,312.32,11,0,0,a later enhancement
+All,1333.87,29,183.52,25,
+
+Subsystem,Required,Tier 1,Tier 2,All tiers,Check first,Held lines
+storage towers,673.59,14.66,0,688.25,0,25
+control box,290.51,0,0,290.51,183.52,0
+operator panel,0,0,0,0,0,0
+frame,10.38,0,0,10.38,0,0
+head and dispense,32.41,0,0,32.41,0,0
+spin coater,0,0,0,0,0,0
+sensors and data,0,0,0,0,0,0
+enclosure,0,0,312.32,312.32,0,0
+
+Vendor,Required,Tier 1,Tier 2,All tiers,Check first,Lines to buy
+-,0,0,0,0,0,17
+Amazon,352.53,0,0,352.53,183.52,21
+Arducam,0,0,0,0,0,2
+Digi-Key,113.77,14.66,0,128.43,0,11
+McMaster-Carr,363.01,0,312.32,675.33,0,24
+Peerless-AV,0,0,0,0,0,1
+StepperOnline,23.06,0,0,23.06,0,1
+TRC Electronics,114.54,0,0,114.54,0,2
+VXB,39.98,0,0,39.98,0,1
+
+Status,Lines,Meaning
+to buy,80,buy in this order
+check first,9,on an earlier request that was most likely never placed: buy only if it never arrived
+held,25,do not order yet (cut and machined tower parts wait for #427's holes and fits)
+already ordered,21,on an earlier request; do not buy again
+on hand,37,in the lab; no purchase
+stock first,28,take from the lab's bins or kits; buy only what is missing
+alternate,2,a priced or named alternative to the line above it; not in any total
+not designed,7,"needed later, but nothing is chosen yet"
+not needed,17,dropped by a decision; listed so the source line is accounted for
