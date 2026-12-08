@@ -1,0 +1,28 @@
+Source,What it gives
+docs/storage/ORDER_2026-12-07.md,"storage towers: priced lines per vendor (read 2026-12-07); SendCutSend and machine shop quotes, pricing only, listed as held"
+CAD/15_storage_towers/15-10_Belt_elevator_v04_bom.csv,storage towers: every bought part number traced to the order list (cross-check)
+docs/wiring/bom_frame.csv,"control box, frame and gantry PE; prices read 2026-10-17 to 10-22; statuses from the 2026-12-07 cross-check against the earlier requests"
+CAD/10_dispense/10-10_Tip_cap_v03_bom.csv,tip cap (#243)
+CAD/11_spin_coater/11-10_Lid_diffuser_v02_bom.csv,argon purge (#251)
+tools/build_purchase_bom.py HandLines,"lines no file holds: tilt bracket (#438), Z-crash (#446, #447), camera and light (#346), control box additions, spin coater, sensors, enclosure"
+
+Tier,Meaning
+Required,the RMR cannot run its process without it
+Tier 1,an enhancement the machine can run without for now
+Tier 2,a later enhancement
+
+Status,Meaning
+to buy,buy in this order
+check first,on an earlier request that was most likely never placed: buy only if it never arrived
+held,"do not order yet: waits on a part choice, a measurement or #427's holes and fits (see the notes)"
+already ordered,on an earlier request; do not buy again
+on hand,in the lab; no purchase
+stock first,take from the lab's bins or kits; buy only what is missing
+alternate,a priced or named alternative to the line above it; not in any total
+not designed,"needed later, but nothing is chosen yet"
+not needed,dropped by a decision; listed so the source line is accounted for
+
+Rules applied,
+Vendors,no AliExpress; Phidgets lines at McMaster-Carr; Adafruit lines at Digi-Key; Amazon only with prices already in the repo
+Lead check,checked = the subsystem's lead confirmed the line; unchecked = taken from the repo by the builder
+Prices,before shipping and tax; a blank unit price was not read and counts 0 in the totals
