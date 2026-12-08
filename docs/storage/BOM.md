@@ -32,10 +32,10 @@ The priced order list, one table per vendor with the prices read on 2026-12-07, 
 
 Order the lines with `Status` CHOSEN and a process that is not TBD:
 
-- Drive: two 17HS08-1004S motors (StepperOnline), two McMaster 57545K633 worms, two McMaster 4037N133 wheels (KHK PG1-50R1) and one spare wheel, the 626, 608 and SKF 625-2Z bearings, one McMaster 6112K44 8 mm hardened shaft, 200 mm (both common shafts are cut from it; owner 2026-12-07), three McMaster 3693N11 20T toothed idlers (owner 2026-12-07; their bearings are not listed, and the check needs C0r at least 168 N each, so read the marking on arrival).
+- Drive: two 17HS08-1004S motors (StepperOnline), two McMaster 57545K633 worms, two McMaster 4037N133 wheels (KHK PG1-50R1, no spare: owner 2026-12-07), the 626, 608 and SKF 625-2Z bearings, one McMaster 4143N18 8 mm 303 stainless rotary shaft, 200 mm (both common shafts are cut from it; unhardened, owner 2026-12-07), three McMaster 3693N11 20T toothed idlers (owner 2026-12-07; their bearings are not listed, and the check needs C0r at least 168 N each, so read the marking on arrival).
 - Guides: HIWIN MGN12 rails with four MGN12H blocks (library), MGN7 rails with four MGN7H blocks (cartridge), each rail with its blocks as one set. The CSV gives no rail order codes. HIWIN G99TE24-2410 p. 88 (read 2026-12-07) confirms the model's MGN12 rail: 12 x 8, M3 x 8 bolts at a 25 mm pitch, end distance 10. Genuine HIWIN costs about four times the generic sets, so by the owner's 25 % rule the order is generic (#407).
 - Belt: about 1.5 m of GT2 6 mm open belt in all.
-- Made parts with a process: the laser-cut flat parts (SendCutSend, every one at a stock thickness: 15-12 to 15-15, 15-17 to 15-28, 15-41 to 15-43, 15-46, 15-47), the PETG prints (15-29, 15-30, 15-32 to 15-35), the machined 608 carriers and cartridge carriages (15-31, 15-36, 15-44, 15-45), and the stock parts cut by hand (the base posts 15-39 and 15-40, the cartridge spine 15-37, whose slot for the idler head is milled, and the bottom idler block's angle 15-59).
+- Made parts with a process: the laser-cut flat parts (SendCutSend, every one at a stock thickness: 15-12 to 15-15, 15-18 to 15-28, 15-41 to 15-43, 15-46, 15-47), the PETG prints (15-29, 15-30, 15-32 to 15-35), the machined 608 carriers and cartridge carriages (15-31, 15-36, 15-44, 15-45), and the stock parts cut by hand (the base posts 15-39 and 15-40, 15-17 from 3/16 x 1-1/4 in 1018 bar, the cartridge spine 15-37, whose slot for the idler head is milled, and the bottom idler block's angle 15-59).
 - Electrics: the U axis TB6600 (ADR-0022) and the 4.7 k beam pull-ups. The TB6600 is also a line in `docs/wiring/bom_frame.csv`, so order it once. The I axis reuses today's driver.
 - Beams (#387): six Adafruit 2167 IR break-beam pairs, 3 mm LEDs, $2.95 a pair (four beams and two spares; the holders are printed without a bench gate, owner 2026-12-05, and a spare is opened and checked against them at assembly), and about 15 ft of Belden 8771 (3 x 22 AWG, foil shield and drain, 5.06 mm OD, by the foot). The holders, arms, standoffs and saddles (15-50 to 15-58) are PETG prints. The P-UL terminal blocks (WAGO 2020-1201, ADR-0031) and the beams' 0.2 A PTC are on the control box's list, not this one.
 
@@ -62,6 +62,6 @@ Lines with `Status` ASSUMED or OPEN, or with process TBD:
 ## Safety notes
 
 - The guards over the pulley nips and the worm mesh are OPEN. Fit guards before the towers run with people near them.
-- The worm holds both stacks with the motor unpowered. Inspect the nylon wheel after any stall or crash. The spare wheel is for that.
+- The worm holds both stacks with the motor unpowered. Inspect the nylon wheel after any stall or crash; there is no spare (owner, 2026-12-07), so a worn wheel is reordered.
 - The beam sensors must be NPN open collector (`BeamWiring`); the Adafruit 2167 receiver is. The beams run on 5 V, so no 24 V conductor shares a cable with a Mega input.
 - Every beam reads triggered when broken, so a dark emitter stops its axis. A cut receiver cable reads clear, as an open switch does: check every beam before the first move after wiring work (`OperatingRules`).

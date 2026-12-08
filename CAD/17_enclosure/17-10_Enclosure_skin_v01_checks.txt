@@ -1,4 +1,4 @@
-Enclosure skin (issue 343) from the enclosure interface v20261205-C: checks
+Enclosure skin (issue 343) from the enclosure interface v20261207-A: checks
 Result: 0 check(s) failed, 5 owed, 0 conflict(s), 0 warning(s)
 Frame: the interface's (X = machine X, Y from the front lower member's inner face toward the back, h above the bench). Parts: 17-10_Enclosure_skin_v01, IDs 17-11 to 17-29 (docs/layout/CAD_NAMING.md group 17)
 A failed check reads OWED when it rests on an ASSUMED, PHOTO or PROVISIONAL interface value, FAIL otherwise; the part design values below are firm
@@ -15,7 +15,8 @@ Interface values read (tools/enclosure_interface.py; tags as there)
   PanelKerf        2.0                          INTERFACE
   PanelMax         (457.2, 609.5999999999999)   DERIV
   HeadSkinClear    10.0                         INTERFACE
-  FootH            0.0                          MEAS
+  GantryFootH      0.0                          MEAS
+  BoxFootH         12.954                       CAD
   StripLeftX       350.0                        ASSUMED
   InnerDepth       458.7875                     PROVISIONAL
   SideSealBand     Y 0.00..458.79 h 390..420 PROVISIONAL
@@ -70,13 +71,13 @@ Panels
   PASS  panel R 556.6 x 417.0 fits one 609.6 x 457.2 sheet with 3 margins and the 813 x 457 bed
   info  panel R: 9 fastener holes (slots +-2, knurled M5 thumb screws), 1 pass-through cut(s); the chase beside the box: UR's six GX16 motor pairs and the gantry PE trunk (h about 184), out of reach through P-PSU; carries the PSU vent collar; off for a lift-out (control box lead, 2026-12-02)
   PASS  pass-through P-MAINS (rear) is cut in exactly one panel (RR)
-  PASS  pass-through P-MAINS stands 18.6 from panel RR's edges (>= 10, the interface's section 8 rule)
+  PASS  pass-through P-MAINS stands 31.5 from panel RR's edges (>= 10, the interface's section 8 rule)
   PASS  pass-through P-PSU (right) is cut in exactly one panel (R)
-  PASS  pass-through P-PSU stands 18.6 from panel R's edges (>= 10, the interface's section 8 rule)
+  PASS  pass-through P-PSU stands 31.5 from panel R's edges (>= 10, the interface's section 8 rule)
   PASS  pass-through P-UF (front) is cut in exactly one panel (FR)
   PASS  pass-through P-UF stands 110.2 from panel FR's edges (>= 10, the interface's section 8 rule)
   PASS  pass-through P-LF (front) is cut in exactly one panel (FR)
-  PASS  pass-through P-LF stands 26.6 from panel FR's edges (>= 10, the interface's section 8 rule)
+  PASS  pass-through P-LF stands 39.5 from panel FR's edges (>= 10, the interface's section 8 rule)
   PASS  pass-through P-AR (left) is cut in exactly one panel (L)
   PASS  pass-through P-AR stands 112.0 from panel L's edges (>= 10, the interface's section 8 rule)
   PASS  pass-through P-VALVE (left) is cut in exactly one panel (L)
@@ -201,6 +202,8 @@ Skin parts against the keep-ins (the interface's solids)
   PASS  Storage_LibraryTower meets no skin part (none)
   PASS  Storage_LibraryPadRise meets no skin part (none)
   PASS  Storage_CartridgeTower meets no skin part (none)
+  PASS  Storage_LibraryBeams meets no skin part (none)
+  PASS  Storage_CartridgeBeams meets no skin part (none)
   PASS  Storage_PrepTowers meets no skin part (none)
   PASS  Payload_A meets no skin part (none)
   PASS  Payload_B meets no skin part (none)
@@ -232,7 +235,7 @@ Access
   PASS  hand panel RR comes off straight back (+Y) with its parts (Seal_Bench_RR, 17-23_Rear_cap_RR_1, 17-26_Rear_baffle_RR_1, Seal_CapFront_RR, Seal_BaffleFront_RR) and meets nothing on the way (none)
   PASS  hand panel R holds with knurled M5 thumb screws only, no tools (9)
   PASS  hand panel R comes off straight out (+X) with its parts (Seal_Bench_R, Seal_Corner_R_front, Seal_Corner_R_rear) and meets nothing on the way (none)
-  OWED  box lift-out (docs/enclosure/INTERFACE.md section 13): with FR, RR and R off, the box's sweep (X 608.5..967.8, Y -76.2..463.4, h 33.0..335.0) meets no skin part left in place (Seal_Face_post_frame_right (18123 mm3))
+  OWED  box lift-out (docs/enclosure/INTERFACE.md section 13): with FR, RR and R off, the box's sweep (X 608.5..967.8, Y -76.2..462.1, h 20.0..335.0) meets no skin part left in place (Seal_Face_post_frame_right (18900 mm3))
         rests on StripLeftX (ASSUMED)
   info  lift-out order with the skin in place: unplug the mains cord; free the door cable at the operator panel (S1, H1); take the two prep towers out upward through F-STO and unplug the UL and ULM beam plugs into the strip; take off RR (with its cap and baffle sections) and R; unplug the UB, LB and UR inline pairs and the gantry PE trunk, take out the two back bracket screws; take off P-PSU, P-MAINS and FR; unplug UF's and LF's inline connectors outside FR and the Mega USB at its far end; take out the two front bracket screws; lift 33 to 47.4 and slide forward under the front middle member. FR, RR and R hold with thumb screws only, and their removal paths are checked above
   PASS  with FL off the syringe swap opening runs to X 253.5 (FrontSyringeX1): no batten or mullion behind the FL|FC seam, only its edge seal, kept on FC
@@ -286,6 +289,6 @@ Owed checks by the soft value they rest on
     1  Head.SyringeTopB0 (PHOTO)
     1  Head.ShelfU (PHOTO)
 
-Not for cutting until the interface's owed measurements 1 to 3 are in (docs/enclosure/INTERFACE.md section 14): the storage strip's machine X (it moves FR, RR and the box's edges), draw_wiring's feet, and the Y steppers
+Not for cutting until the interface's owed measurements 1 to 3 are in (docs/enclosure/INTERFACE.md section 14): the storage strip's machine X (it moves FR, RR and the box's edges), the right middle member as set (P-PSU's collar), and the Y steppers
 
 0 check(s) failed, 5 owed, 0 conflict(s), 0 warning(s)

@@ -211,7 +211,7 @@ Each part's version counts the sets in `main`'s history that exported a STEP und
 | 15-14 | LibHeadPlate | `15-14_Lib_head_plate_v04_6061_4.76mm_1pcs_laser` | v04 (#417; v03 was C, D, E) | 1 | laser | 4.76 6061 head plate with an oblong cable hole and the StorageTie arm; SendCutSend .187 (#410) |
 | 15-15 | LibIdlerCheek | `15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_laser` | v03 (C, D, E) | 2 | laser | two 6.35 6061 cheeks (hub side, plain side), one SKF 625-2Z each; SendCutSend .250 (#410) |
 | 15-16 | ShaftBlockLib | `15-16_Lib_shaft_block_v03_6061_10mm_1pcs_TBD` | v03 (C, D, E) | 1 | TBD | cut: a 10 mm 6061 pillow block with a 608 seat |
-| 15-17 | RailStopLib | `15-17_Lib_rail_stop_v03_mild_steel_4.75mm_2pcs_laser` | v03 (D, E, #410) | 2 | laser | steel: one stop under each MGN12 rail, 2 x M3 into the foot; 4.75 deep (.187, #410) |
+| 15-17 | RailStopLib | `15-17_Lib_rail_stop_v03_1018_bar_0.1875x1.25in_2pcs_stock` | v03 (D, E, #410) | 2 | stock | steel: one stop under each MGN12 rail, 2 x M3 into the foot; 4.75 deep, cut by hand from 3/16 x 1-1/4 in 1018 bar (under SendCutSend's minimum part size, #410) |
 | 15-18 | LibCarriagePlateA | `15-18_Lib_carriage_plate_A_v03_mild_steel_6.35mm_1pcs_laser` | v03 (C, D, E) | 1 | laser | "A 6.35 mild steel ... both SendCutSend" |
 | 15-19 | LibCarriagePlateB | `15-19_Lib_carriage_plate_B_v03_6061_6.35mm_1pcs_laser` | v03 (C, D, E) | 1 | laser | "B 6.35 6061; both SendCutSend" |
 | 15-20 | LibBiasBar | `15-20_Lib_bias_bar_A_v04_mild_steel_9.53mm_1pcs_laser` | v04 (C, D, E, #410) | 1 | laser | steel: the bias bar on plate A's +y face, notched over the drive shaft; 9.53 (.375, #410) |

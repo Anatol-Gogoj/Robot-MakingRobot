@@ -99,7 +99,8 @@
 # Stock thicknesses (#410, 2026-12-07, storage lead's OK): the flat parts whose process was TBD (#326) are cut by
 # SendCutSend at a thickness it stocks (materials pages read 2026-12-07: mild steel .030 .048 .059 .074 .104 .119 .135
 # .187 .250 .313 .375 .500 in; 6061-T6 .040 .063 .080 .100 .125 .187 .250 .313 .375 .500 .625 .750 in; laser +-.005 in)
-# or are machined. CHANGED: the rail stops 5.0 -> 4.75 (.187), the bias bar 9.775 -> 9.525 (.375), pad ring A 3.18 ->
+# or are machined. CHANGED: the rail stops 5.0 -> 4.75 (cut by hand from 3/16 in 1018 bar: under SendCutSend's
+# minimum part size), the bias bar 9.775 -> 9.525 (.375), pad ring A 3.18 ->
 # 3.43 (.135; ring B stays 3.18, 6061 .125), tab A 16.75 -> 17.0 deep (it starts at the bias bar's face), and the
 # StorageTie 2.0 -> 1.88 (.074, centred in the C-D gap) with a 5.5 clearance hole for its PE screw (was tapped M5). The
 # four 608 bearing carriers stay 7.0 and are machined: they locate the drive shafts' 608s, and a laser-cut seat
@@ -185,7 +186,7 @@ PartFiles = {
     "LibHeadPlate": "15-14_Lib_head_plate_v04_6061_4.76mm_1pcs_laser",     # CHANGED (#417): v04, the web joins the arm
     "LibIdlerCheek": "15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_laser",
     "ShaftBlockLib": "15-16_Lib_shaft_block_v03_6061_10mm_1pcs_TBD",
-    "RailStopLib": "15-17_Lib_rail_stop_v03_mild_steel_4.75mm_2pcs_laser",
+    "RailStopLib": "15-17_Lib_rail_stop_v03_1018_bar_0.1875x1.25in_2pcs_stock",
     "LibCarriagePlateA": "15-18_Lib_carriage_plate_A_v03_mild_steel_6.35mm_1pcs_laser",
     "LibCarriagePlateB": "15-19_Lib_carriage_plate_B_v03_6061_6.35mm_1pcs_laser",
     "LibBiasBar": "15-20_Lib_bias_bar_A_v04_mild_steel_9.53mm_1pcs_laser",
@@ -259,7 +260,7 @@ P = dict(
     DLandGap=15.5,
     # ---- drive shaft and pulleys
     ShaftZ=40.0,            # belt study: common shaft axis
-    ShaftD=8.0,             # 8 mm shaft (study: Phidgets TRM4000_0; #410: McMaster 6112K44); both common shafts are
+    ShaftD=8.0,             # 8 mm shaft (study: Phidgets TRM4000_0; #410: McMaster 4143N18); both common shafts are
                             # cut from it (the BoM's Shaft8 line gives the cuts)
     # CHANGED (v4, #300): GT2 30T drive pulleys, 8 mm bore (part not chosen): toothed width 11 as v3's TRM4105_0, tip
     # diameter = pitch diameter 19.099 less GT2's 0.508 (ASSUMED), hub 16 x 5 (ASSUMED). v3: Phidgets TRM4105_0 60T
@@ -458,7 +459,7 @@ LA = dict(
     # on its rail); the lowest block bottom is 55.83
     # CHANGED (v4): the rails run from a 6 mm stop on the base plate (z 12.35) to the head plate (v3 54.8..320.5)
     RailW=12.0, RailH=8.0, RailX=82.0, RailZ=(12.35, SI.Faces["LibCeiling"] - 0.15 - 4.76), RailStopH=6.0,
-    RailStopT=4.75,         # CHANGED (#410): mild steel .187 (SendCutSend), was 5
+    RailStopT=4.75,         # CHANGED (#410): 3/16 in 1018 bar, cut by hand (BomMadeStatus), was 5
     # ADDED (v3, review): a solid 6061 foot under the tube, z 6.35..26.35, reaching to y 205; the tube stands on a
     # spigot on its top (not drawn, 2 x M5 cross bolts). The library beam cables come down the tube's bore into a
     # drilled channel (FootChanV, from the foot's top) and out of a second one through its +y face (FootChanH), so no
@@ -727,7 +728,10 @@ Mat = dict(
     PetgE=2000.0, PetgESus=1000.0, PetgAllowSus=15.0, PetgAllow=30.0,    # brief: E short/sustained (ASSUMED), allowables
     AlE=69000.0, AlG=26000.0, AlYield=276.0,                             # brief: 6061-T6; G 26 GPa ASSUMED
     StE=200000.0, StG=80000.0, StYield=370.0,                            # brief: E; G and 1018 CD yield ASSUMED
-    ShaftYield=350.0, BoltYield=640.0,                                   # 8 mm ground shaft, 8.8 bolts: ASSUMED
+    ShaftYield=350.0, BoltYield=640.0,                                   # 5 mm idler shaft, 8.8 bolts: ASSUMED
+    # ADDED (#410): the 8 mm common shafts are 303 stainless (McMaster 4143N18); yield about 240 MPa annealed
+    # (typical handbook value, ASSUMED: McMaster's page gives none)
+    CommonShaftYield=240.0,
     YieldSF=1.5,            # short-term allowable of a metal part = yield / 1.5 (ASSUMED, the brief gives PETG only)
     AlRho=2.70e-3, StRho=7.85e-3,                                        # g/mm^3
     CartN=0.31, NCart=SI.Counts["CartMax"], StallN=110.0, HandN=20.0,    # brief: S1 cartridge weight, S2, S3
@@ -1124,7 +1128,7 @@ def LibFixed(g):
     # ADDED (v3, #282 review): a steel stop under each rail's end, from the block's -x edge to the tube's +x edge, 5 deep
     # (past the block's under-clearance H1); a block that runs past its travel lands on it while wholly on its rail. The
     # head plate is the top stop. CHANGED (v4): 6 tall on the base plate, screwed (2 x M3, ASSUMED) into the foot's face
-    # CHANGED (#410): 4.75 deep (mild steel .187, SendCutSend), was 5
+    # CHANGED (#410): 4.75 deep (3/16 in 1018 bar, cut by hand: under SendCutSend's minimum part size), was 5
     for key in ("A", "B"):
         c = LibCarriageY(key)
         sa, sb_ = YR(c["face"], c["face"] + c["sign"] * LA["RailStopT"])
@@ -3808,7 +3812,7 @@ def CartStructure(g):
     rows = []
     Ea, Ga, Es, Gs = Mat["AlE"], Mat["AlG"], Mat["StE"], Mat["StG"]
     aAl, aSt = Mat["AlYield"] / Mat["YieldSF"], Mat["StYield"] / Mat["YieldSF"]
-    aSh, aBo = Mat["ShaftYield"] / Mat["YieldSF"], Mat["BoltYield"] / Mat["YieldSF"]
+    aSh, aBo = Mat["CommonShaftYield"] / Mat["YieldSF"], Mat["BoltYield"] / Mat["YieldSF"]
     s1Max, s3Max = Mat["S1Max"], Mat["S3Max"]
 
     def Row(member, case, load, defl, dmax, stress, smax, note=""):
@@ -4238,8 +4242,9 @@ BomCols = ("Line", "Group", "Part", "Library", "Cartridge", "Cables", "Qty", "Un
 BeltClampAllow = 60.0     # mm of belt per clamp: two ends of about 30 mm each held in it and trimmed (ASSUMED, #376)
 CableSlack = 1.15         # strip-side cable length over its CablePaths polyline, for bends and service loops (ASSUMED)
 BeamBoxSide = 500.0       # ADDED (#387): a beam cable's length inside the box, UL's grommet to P-UL (ASSUMED)
-# CHANGED (#410, owner 2026-12-07: "move Phidgets to McMaster"): McMaster 6112K44, 8 mm hardened linear shaft (HRC 59),
-# 200 mm, cut with an abrasive cut-off (was Phidgets TRM4000_0, 0.5 m)
+# CHANGED (#410, owner 2026-12-07: "move Phidgets to McMaster", then "make the switch to unhardened"): McMaster
+# 4143N18, 303 stainless rotary shaft, 8 mm -0.005/0 (precision ground, Rockwell B83), 200 mm, so the wheels' 2 mm
+# roll-pin cross holes drill with an HSS bit (was Phidgets TRM4000_0, 0.5 m)
 ShaftStockL = 200.0
 
 # bought solids: (name pattern, BomBought key); the first match wins
@@ -4265,9 +4270,12 @@ BomBought = {
              "57545K633", "CHOSEN", "-", "OD 18, length 32 (P); runs dry against the nylon wheel"),
     "Wheel": ("Drive", "Worm wheel, nylon, 50:1 with the worm, 8 mm bore", "pcs", False, "nylon", "bought",
               "McMaster-Carr", "4037N133", "CHOSEN", "-",
-              "= KHK PG1-50R1, mounting distance 33 (P); OD 53, hub 30 x 10, pinned to the shaft; a spare is its own line"),
-    "WormShaft": ("Drive", "Worm shaft, 6 mm steel", "cut piece", "cut", "steel", "bought, cut to length", "-", "-",
-                  "ASSUMED", "#282", "no part named; through the worm, both 626 and half the coupler (P WormBore)"),
+              "= KHK PG1-50R1, mounting distance 33 (P); OD 53, hub 30 x 10, pinned to the shaft with a 2 mm roll "
+              "pin; no spare"),
+    "WormShaft": ("Drive", "Worm shaft, 6 mm 303 stainless rotary shaft", "cut piece", "cut", "303 stainless",
+                  "bought, cut to length", "McMaster-Carr", "4143N12", "CHOSEN", "-",
+                  "6 mm -0.005/0, 200 mm, unhardened (owner, 2026-12-07); through the worm, both 626 and half the "
+                  "coupler (P WormBore); file or mill a flat for the worm's set screw"),
     "Coupler": ("Drive", "Shaft coupler, 5 mm to 6 mm, 14 x 20", "pcs", False, "-", "bought", "-", "-", "ASSUMED",
                 "#282", "size ASSUMED in P (CouplerD, CouplerL); motor 5 mm to worm shaft 6 mm"),
     "RollPin": ("Drive", "Roll pin, 2 mm, wheel hub to common shaft", "pcs", "length", "steel", "bought", "-", "-",
@@ -4280,8 +4288,8 @@ BomBought = {
     "B625": ("Drive", "Ball bearing 625-2Z, 5 x 16 x 5", "pcs", False, "steel", "bought", "SKF", "625-2Z", "CHOSEN",
              "-", "library top idler shaft, one per 6061 cheek; C0 0.38 kN (SKF table read through RS Components, "
              "2026-11-28, LA Brg625)"),
-    "Shaft8": ("Drive", "Common shaft, 8 mm hardened linear shaft", "cut piece", "cut", "steel",
-               "bought, cut to length", "McMaster-Carr", "6112K44", "CHOSEN", "-", None),
+    "Shaft8": ("Drive", "Common shaft, 8 mm 303 stainless rotary shaft", "cut piece", "cut", "303 stainless",
+               "bought, cut to length", "McMaster-Carr", "4143N18", "CHOSEN", "-", None),
     "Pulley30T": ("Drive", "GT2 30T drive pulley, 8 mm bore, set screws", "pcs", False, "-", "bought", "-", "-",
                   "ASSUMED", "#282",
                   "part not chosen (P PulleyTeeth): toothed width 11 as v3's Phidgets TRM4105_0, hub 16 x 5 ASSUMED"),
@@ -4348,6 +4356,7 @@ BomMadeVendor = {"LibSpineFin": "SendCutSend", "LibBasePlate": "SendCutSend", "L
                  "LibCarriagePlateB": "SendCutSend"}    # LA FinT, BaseT and PlateT name SendCutSend
 # ADDED (#410): every part whose file name says laser is cut by SendCutSend at one of its stock thicknesses
 BomMadeVendor.update({k: "SendCutSend" for k, v in PartFiles.items() if v.endswith("_laser")})
+BomMadeVendor["RailStopLib"] = "McMaster-Carr"     # ADDED (#410): cut by hand from bar
 # made parts whose status is not CHOSEN: (status, decide in, note)
 BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon steel tube, 0.120 in wall: stock size "
                                                   "ASSUMED, not read (PC SpineWall); the idler head's 12.0 slot down "
@@ -4368,6 +4377,10 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                                             "tapped after the laser"),
                  # CHANGED (#410): the StorageTie is laser cut from .074 mild steel (no 37 mm flat bar question); the
                  # four 608 carriers are machined (storage lead, 2026-12-07)
+                 "RailStopLib": ("CHOSEN", "-", "McMaster 8910K265 (1018, 3/16 x 1-1/4 in, 1/2 ft): cut 22.5 long, rip "
+                                                "and file to 6.0 +0.0/-0.2 tall (the height sets the library's 1.03 "
+                                                "bottom overtravel; it must not grow); 2 x M3 clearance holes drilled "
+                                                "by hand, holes per #427; under SendCutSend's minimum part size"),
                  "BearingCarrier": ("CHOSEN", "-", "machined: the carriers locate the drive shafts' 608s and so set "
                                                    "the worm-to-wheel mesh, which a laser-cut seat (+-0.127, kerf "
                                                    "taper) does not hold; one setup with 15-36"),
@@ -4535,13 +4548,11 @@ def BomRows(g, fixed, moving):
                 int(math.ceil(total / ShaftStockL)), BomMm(ShaftStockL)))
         boughtRows[key] = [grp, part] + Cols(q) + [unit, size, mat, proc, vendor, pn, st, dec, note]
 
-    # spare worm wheel: the wheel is inspected after any stall or crash (checks, worm stage)
-    w = BomBought["Wheel"]
-    spare = ["Spares", "Worm wheel, spare", "", "", "", 1, "pcs", "-", w[4], w[5], w[6], w[7], "CHOSEN", "-",
-             "the wheel is inspected after any stall or crash (worm stage check); replace a worn one"]
+    # CHANGED (#410, owner 2026-12-07: "Drop the spare worm wheel too"): no spare wheel line; the wheel is still
+    # inspected after any stall or crash (worm stage check)
     # ADDED (#387): beam spares, and the 5 mm pair in case the 3 mm one is too weak behind its slits
     bp_ = SI.BeamPart
-    spares = [spare,
+    spares = [
               ["Spares", "Beam sensor pair, spare", "", "", "", 2, "pairs", "-", "-", "bought", bp_["Vendor"],
                bp_["PartNumber"], "CHOSEN", "-", "one is opened and checked against SI.BeamHolder at assembly (no gate before printing: owner, 2026-12-05)"],
               ["Spares", "Beam sensor pair, 5 mm LEDs, range fallback", "", "", "", 2, "pairs", "-", "-", "bought",

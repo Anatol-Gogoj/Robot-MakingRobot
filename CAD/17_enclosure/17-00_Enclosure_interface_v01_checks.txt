@@ -1,7 +1,7 @@
-Enclosure interface (issue 332) v20261205-C: checks
-Result: 0 check(s) failed, 23 owed, 1 conflict(s), 0 warning(s)
+Enclosure interface (issue 332) v20261207-A: checks
+Result: 0 check(s) failed, 27 owed, 1 conflict(s), 0 warning(s)
   CONFLICT (#365): as-built lid (+X park) vs library until the C2 bracket is built: its swing crosses the library at lid height (h 295.2..338.1; the library's pads, payload and sp...
-Frame: X = machine X, Y from the front lower member's inner face toward the back, h above the table (the members' and the box's undersides); the bench top is FootH below h 0 (0: no feet)
+Frame: X = machine X, Y from the front lower member's inner face toward the back, h above the table (the gantry's lower members' undersides); the bench top is GantryFootH below h 0 (0: no feet); the control box stands on its feet, its base plate's underside at h BoxFootH (12.954)
 Tags: MEAS measured, CAD from another generator, PHOTO photo estimate, ASSUMED not measured, PROVISIONAL agreed with a lead, INTERFACE chosen here, DERIV derived. A failed check reads OWED when it rests on an ASSUMED, PHOTO or PROVISIONAL value, FAIL otherwise
 
 Inputs
@@ -44,14 +44,17 @@ Inputs
   TentTopClear               50.000                       INTERFACE   tent roof at least this far over the highest fixed or moving part
   TentWallClear              25.000                       INTERFACE   tent film at least this far from anything inside it: the film hangs free and moves in drafts; a reach-in hand moves it too
   HeadSkinClear              10.000                       INTERFACE   rigid skin and frame at least this far from the head's swept volume (the head interface's margin of 2 plus room for the X and Y homing overrun, not measured)
-  FootH                      0.000                        MEAS        owner decision 2026-12-03, no feet (control box issue #350): the gantry and the control box stand on the bench
-  DwFootH                    12.954                       PROVISIONAL tools/draw_wiring.py FootH (0.51 in, the #158 feet): stale against the owner's no-feet decision until #350 sets it to 0
+  GantryFootH                0.000                        MEAS        owner, 2026-12-03 and 2026-12-07 (#350): the gantry's lower members stand on the bench, no feet
+  BoxFootH                   12.954                       CAD         tools/draw_wiring.py FootH: the control box's rubber feet, its base plate's underside over the bench (owner 2026-12-07, #350, ADR-0036)
   MemberBands.front/back     front {'lower': (0.0, 20.0), MEAS        tools/draw_wiring.py GantryMembers (tape readings, owner 2026-10-19; middle raised by ADR-0015)
-  MemberBands.left/right     lower (0, 20), top (400.0, 4 ASSUMED     owner, 2026-11-28: the right side has members like the front; the left is taken the same
+  MemberBands.left/right     left: lower (0, 20), top (40 ASSUMED     owner, 2026-11-28: the side members like the front's; the left is taken the same. The right middle member is tools/draw_wiring.py's (#350): the owner sets it to that height, and its inner face stands about MountPlay off the box's right panels, PROVISIONAL until taped
   SideRails                  h 420..460 over the side mem ASSUMED     height MEAS (SideRailH); plan read from the owner's photos of 2026-12-03, not measured
   SyringeTowerTop            1080.400                     MEAS        TopMemberTop + SyringeAboveTopMember = 420 + 660.4 = 1080.4: the tallest syringe part at B0, its highest point (owner via the head lead, 2026-12-03); as B lowers the block drops by up to 295
-  BoxY0                      3.175                        ASSUMED     tools/stowage_interface.py BoxY0: the box's front face PanelT behind the front lower member's inner face (#276); the box needs 463.35 between the members against the measured 458.79
-  Box                        X 616.700..959.600, Y 3.175. CAD>ASSUMED tools/stowage_interface.py Frame (StripW, BoxW, BoxY0) and tools/draw_wiring.py BoxD, BoxH; the strip's machine X is ASSUMED (StripLeftX)
+  BoxRightHeadsInBand        2.750                        CAD         tools/draw_wiring.py ButtonM5H (#350): within the right middle member's band nothing on the box's right panels stands more than this proud (button-head screws), except the mount brackets and spacers at the two posts; every right-face protrusion is read from FaceProtrusions('right') and checked against P-PSU
+  StorageFeet                12.954                       CAD         tools/stowage_interface.py Frame FootH: its heights are from the bench with the box on its feet after the storage lead's feet revision (#421, PR #422); before it (None) its box top, lift, lid band and the keep-ins on the box's lid are box z, BoxFootH under the box here
+  BoxY0                      1.940                        CAD         tools/draw_wiring.py BoxFrontGap (#350): the box frame's front face behind the front lower member's inner face, centred in the measured gap (residuals 3.85..3.90, owner 2026-12-07). tools/stowage_interface.py BoxY0 still reads 3.175 until the storage lead's revision
+  Box                        X 616.700..959.600, Y 1.940. CAD>ASSUMED tools/stowage_interface.py Frame (StripW, BoxW) and tools/draw_wiring.py BoxD, BoxH, BoxFrontGap and FootH; the strip's machine X is ASSUMED (StripLeftX)
+  BoxLift                    25.000                       CAD         tools/draw_wiring.py LiftL (#350): the lift-out lift, inside the lift band 20.00..34.47 (the feet over the lower members' top faces, the top heads under the front middle member); it keeps the lifted box's top heads at h 325.529
   RightInnerX                873.762                      DERIV       ZToRightOuter + XZeroShift - Member = 893.7625 - 20 = 873.7625 (was 967.775, ASSUMED against the box)
   Frame                      outer X -101.6000..893.7625, DERIV       from ZToLeftOuter, ZToRightOuter, XZeroShift and Member (was outer -12.225..987.775, ASSUMED)
   SyringeAxisX               114.300                      DERIV       -ZToLeftOuter + XZeroShift + SyringeFromLeftOuter = -101.6 + 215.9 = 114.3
@@ -62,7 +65,8 @@ Inputs
   ChaseClear                 50.000                       PROVISIONAL control box lead, 2026-12-02: clear depth from the box's back panel to the rear skin for UB and LB and their inline connectors (grommet flange 2 + 6 x OD bend at 6 mm OD + cable); used for the right too
   LidBehindRear              50.800                       MEAS        owner, 2026-12-04 (via the coordinator): at its open bump stop the lid reaches about 2 in behind the rear exterior extrusion face ('about')
   RearSpacer                 60.800                       DERIV       max(box back face 463.35 + chase 50 - back members' outer face 478.79 = 34.56 rounded up to 35, LidBehindRear 50.8 + HeadSkinClear 10 = 60.8) = 60.8: the rear skin's spacers (standoffs from the back members' outer faces); the lid at its open stop sets it (enclosure lead, 2026-12-04; it was 35). Driven by the as-built lid; returns to 35 once the C2 bracket is built (#365), a one-line change (drop the LidBehindRear term)
-  BottomSeal                 foam or brush strip under ea INTERFACE   the panels run down to the bench at h -FootH (0: no feet, so no gap under the members or the box and no internal pocket under the box)
+  BottomSeal                 foam or brush strip under ea INTERFACE   the panels run down to the bench at h -GantryFootH (0: the gantry has no feet, so no gap under the members). The control box stands on its feet (BoxFootH), which leaves a pocket under it, open to the work area on every side no lower member backs: BoxBrushSeal closes it
+  BoxBrushSeal               {'Side': 'left', 'Out': 4.0, INTERFACE   enclosure lead, 2026-12-07 (#419): a nylon brush or pile strip (strip brush, about 4 deep with its holder) screwed to the left lower panel's outer face along the box frame's depth (between the lower members), its holder from the panel's bottom edge to 15 above it, the bristles hanging straight down to the bench (h 0), at most 1 short of it once worn. Outward it stays inside the screw-head envelope (HeadM5H). Operating rule: vacuum under the box at every lift-out
   SideSpacerBand             (0.0, 20.0)                  INTERFACE   the side skins' spacers stand on the lower side members only (h 0..20), and the skins on the corner posts: at the top members' height the Y end plates and steppers sweep through the side chases (review finding, #348)
   SideSealBand               {'Y': (0.0, 458.787499999999 INTERFACE>PROVISIONAL the L and R skins' inner faces between the outboard corner posts, h 390..420: the tent film's skirt and its hook strip; kept free of fasteners, spacers and labels (tent builder and enclosure lead, 2026-12-05, #344)
   LaserBed                   (457.2, 812.8)               MEAS        owner: the laser bed is 18 x 32 in
@@ -100,11 +104,18 @@ Inputs
   Outlet                     {'Face': 'Roof', 'X': (255.0 INTERFACE   75 x 134 mm grille (100.5 cm2) in the roof left of the storage flap F-STO (moved out of it when F-STO grew over the box, control box lead, 2026-12-02), 20 clear of the flap and a hand's width right of the syringe tower; sized by the stack effect and by the FFU's flow margin: at 100 cm2 every opening keeps 0.2 m/s out down to about 27 CFM from the FFU (a third under nominal, a loading filter), at about 1 Pa
   RoomK                      293.000                      ASSUMED     room air temperature, K (20 C), for the stack effect
   FlapFilmPa                 0.341                        DERIV       a 0.025 mm PET flap lying on a level grille opens only above m g / A = 1390 x 25e-6 x 9.81 = 0.34 Pa
-  Leaks                      {'BottomSeal': (17.8, 0.0),  ASSUMED     bottom seal 0.5 mm over the skin's perimeter (3.57 m) at the bench; 3 split seals 5 each and 3 bulkheads and glands 1 each, about h 120; gasketed panel seams 5; the film's seal 1 mm over its bottom edge (3.41 m) at h 420; zips 10
-  Entries                    UF front u 110.0 h 184.29, L CAD         tools/draw_wiring.py
-  CollarWall                 1.200                        INTERFACE   collar sleeve wall (printed or thin sheet); where the sleeve crosses a lower member, it has no bottom wall: the member's top face, with a foam strip filling the gap to the opening (1.59 today, up to GasketT), closes it, so no wall can cut into the member
-  MainsCollar                u 183.9..322.9, h 21.59..87. CAD         tools/draw_wiring.py: MainsSpan and the lower back window; control box lead's recommendation, 2026-12-02
-  PsuVentCollar              box x 23.0..263.0, h 21.59.. CAD         tools/draw_wiring.py: PsuVentSpan on the lower right panel window
+  Leaks                      {'BottomSeal': (17.8, 0.0),  ASSUMED     bottom seal 0.5 mm over the skin's perimeter (3.57 m) at the bench; 3 split seals 5 each and 3 bulkheads and glands 1 each, about h 120; gasketed panel seams 5; the film's seal 1 mm over its bottom edge (3.41 m) at h 420; zips 10; where P-PSU passes under the right middle member: its foam strip on the member's bottom face over a slot cover and the foam strip closing the gap from the member to the box, 0.5 mm over about 0.25 m (1.2), and the member's T-slot ends past the foam, 4 of 0.2 (0.8), about h 100
+  Entries                    UF front u 110.0 h 197.24, L CAD         tools/draw_wiring.py
+  CollarWall                 1.200                        INTERFACE   collar sleeve wall (printed or thin sheet), a closed tube from the skin to the box. Where a member can come closer to the sleeve's top or bottom edge than a wall plus CollarWallClear, over its setting band and the box's foot settle (P-PSU under the right middle member: 1.59 from the window's top to the member's bottom face at least, #350), the sleeve has no wall there, from the box's panel out to the member's outer face: the member's face, with a foam strip over a slot cover (CollarEdgeFoam), closes it, so no wall can reach the member, and the sleeve still slides out outward past it. A foam strip on the member's inner face (CollarFoam) closes the gap from the member to the box. P-MAINS no longer sits on the back lower member (its bottom is BoxFootH + 21.59 over it, the member's top at 20), so it has a bottom wall. A sleeve crossing a member's band in the middle of its window is not built: the notched design for that case is parked (enclosure lead, 2026-12-07)
+  CollarWallClear            1.000                        INTERFACE   least clearance from a collar sleeve's wall to a member, for print tolerance and a seal: closer than a wall plus this, the member closes the edge instead (a closed top wall under the right middle member would leave 0.39: enclosure lead, 2026-12-07)
+  CollarEdgeFoam             6.000                        ASSUMED     6 mm metric closed-cell sponge tape (no part chosen) on a member's face over a slot cover, where the member closes a collar's edge: it fills the gap from the sleeve's side walls to the member over the member's setting band and the box's foot settle, 1.59..4.09 at P-PSU, inside the sponge's working compression (CollarEdgeFoamWork): it must be 4.09 / 0.80 = 5.11 or thicker and 1.59 / 0.25 = 6.36 or thinner. Enclosure lead, 2026-12-07: 6 mm runs 32..74 %; 1/4 in (6.35) sits on the 75 % limit, 3/16 in (4.76) falls to 14 %
+  CollarFoam                 8.000                        INTERFACE   uncompressed thickness of the soft foam strip that closes the gap from the right middle member's inner face to the box's right panel over P-PSU's width; it wipes the panel during a lift-out (enclosure lead, 2026-12-07)
+  RightMemberMount           (0.0, 1.5)                   CAD         tools/draw_wiring.py RightMidTopTol, agreed by the control box and enclosure leads, 2026-12-07 (#350's assembly sheets 5 and 7): the right middle member is what floats in the mount brackets' slots, so it is set 0 to 1.5 above its drawn height, never lower
+  BoxFootSettle              1.000                        CAD         tools/draw_wiring.py FootSettle (#350): the box may sit up to this much lower than drawn as its rubber feet settle; the gantry's members stand on the bench and do not move with it
+  CollarEdgeFoamWork         (0.2, 0.75)                  ASSUMED     working compression of a soft PU or EPDM sponge strip (no part chosen); 75 % stands for its compression-set limit until a part's datasheet gives one
+  MountPlayRange             (5.4, 6.09)                  PROVISIONAL control box lead, 2026-12-07: the right middle member's inner face 5.9 out from the box's right panels (tools/draw_wiring.py MountPlay), low end 5.4, until the owner's tape; the 2026-12-05 scan reads 5.95 to 6.09
+  MainsCollar                u 183.9..322.9, h 34.54..100 CAD         tools/draw_wiring.py: MainsSpan and the lower back window; control box lead's recommendation, 2026-12-02
+  PsuVentCollar              box x 23.0..263.0, h 34.54.. CAD         tools/draw_wiring.py: PsuVentSpan on the lower right panel window
   SplitSeal                  50.000                       ASSUMED     split cable-entry seal (a grommet plate that closes around cables with connectors on), hole size; part not chosen
   ArgonTube                  4.000                        PROVISIONAL spin coater lead, 2026-12-02: one push-in bulkhead for 4 mm OD tube on the -X side near the spin coater; 4 x 2 mm PTFE to the #251 diffuser; it crosses the lid's vertical pivot as a twist about that axis, with a service loop along it (PU allowed there)
   ArgonFlowLpm               (2.0, 5.0)                   PROVISIONAL spin coater lead, 2026-12-02: 2 to 5 L/min
@@ -177,8 +188,10 @@ Frame and head
         rests on StripLeftX (ASSUMED)
   PASS  the control box's left panel with its screw heads (from X 608.525) inside the left members' inner face (X -81.6)
   info  X_MIN endstop: the owner says it could probably move a few cm toward -X (not measured, not decided). If it moves, set XZeroShift: the frame, the side plane and the posts move with it. The positions chosen here in machine X (inlet, outlet, pass-throughs, sensing ports, panel zone edges) and the head and storage numbers do not; their owners re-place them
-  OWED  the feet: FootH here 0.00 (owner decision 2026-12-03, no feet) equals tools/draw_wiring.py FootH 12.95; #350 sets draw_wiring's to 0, then this module reads it again
-        rests on DwFootH (PROVISIONAL)
+  PASS  the gantry stands on the bench: GantryFootH 0.00, and tools/draw_wiring.py puts the front, back, right lower members' bottom faces at h 0.00, 0.00, 0.00
+  PASS  the control box stands on its feet: BoxFootH 12.954 equals tools/draw_wiring.py FootH 12.954, its base plate's underside at h 12.954 (#350)
+  PASS  tools/stowage_interface.py stands the box on the same feet: FootH 12.954, BoxTopHeads h 300.529 and BoxLift 25.00 against BoxFootH 12.954, top heads h 300.529 and the lift 25.00 here
+  PASS  the lift-out lift 25.00 (tools/draw_wiring.py LiftL) leaves LiftMargin 5 at both ends of the lift band 20.00..34.47; lifted, the box's top heads stand at h 325.529 under the front middle member's h 335.0
 
 Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front and rear film in the frame's outer faces, roof h 1130.4)
   PASS  head mast below h 420 inside the skin's inner faces by 10 (X -50.0..820.0, Y 43.7..343.7, h 254.0..420.0)
@@ -209,13 +222,15 @@ Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front
   PASS  Storage_LibraryTower below h 420 inside the skin's inner faces (X 351.0..584.5, Y 23.7..363.7, h 0.0..337.0)
   PASS  Storage_LibraryPadRise below h 420 inside the skin's inner faces (X 351.0..486.5, Y 23.7..363.7, h 337.0..344.0)
   PASS  Storage_CartridgeTower below h 420 inside the skin's inner faces (X 487.5..603.5, Y 35.2..272.2, h 0.0..346.5)
-  PASS  Storage_PrepTowers below h 420 inside the skin's inner faces (X 634.0..756.0, Y 42.7..344.7, h 282.6..302.6)
+  PASS  Storage_LibraryBeams below h 420 inside the skin's inner faces (X 353.7..503.2, Y 136.6..264.3, h 332.7..347.9)
+  PASS  Storage_CartridgeBeams below h 420 inside the skin's inner faces (X 560.1..607.5, Y 140.1..296.0, h 337.0..347.9)
+  PASS  Storage_PrepTowers below h 420 inside the skin's inner faces (X 634.0..756.0, Y 42.7..344.7, h 295.5..315.5)
   PASS  Payload_A below h 420 inside the skin's inner faces (X 351.0..484.0, Y 31.2..170.2, h 118.1..344.0)
   PASS  Payload_B below h 420 inside the skin's inner faces (X 351.0..484.0, Y 211.2..350.2, h 118.1..344.0)
   PASS  Payload_C below h 420 inside the skin's inner faces (X 491.5..600.5, Y 159.2..268.2, h 150.0..350.0)
   PASS  Payload_D below h 420 inside the skin's inner faces (X 491.5..600.5, Y 39.2..148.2, h 139.5..339.5)
-  PASS  Payload_T1 below h 420 inside the skin's inner faces (X 628.5..761.5, Y 211.2..350.2, h 302.6..308.0)
-  PASS  Payload_T2 below h 420 inside the skin's inner faces (X 628.5..761.5, Y 31.2..170.2, h 302.6..308.0)
+  PASS  Payload_T1 below h 420 inside the skin's inner faces (X 628.5..761.5, Y 211.2..350.2, h 315.5..321.0)
+  PASS  Payload_T2 below h 420 inside the skin's inner faces (X 628.5..761.5, Y 31.2..170.2, h 315.5..321.0)
   PASS  spin coater basin and UV arm below h 420 inside the skin's inner faces (X -15.0..237.0, Y 144.7..396.7, h 140.0..276.2)
   PASS  spin coater lid C2 swept slab (pivot X 64.5 Y 440.5, arm 180.7, -49.7..+15.3 deg, parking toward -X) below h 420 inside the skin's inner faces (X -193.9..232.9, Y 139.2..444.3, h 295.2..338.1)
   PASS  syringe tower at B0, measured top h 1080.4 (SyringeTowerTop) below h 420 inside the skin's inner faces (X 68.5..153.5, Y 92.7..319.2, h 110.8..420.0)
@@ -249,7 +264,7 @@ Tent and skin containment (side walls in the side plane X -207.8 / 1000.0, front
   PASS  no left side member stands in the C2 lid's band h 295..338 (LeftSideBandClear: no member recalled there, and any found is moved out of it; none)
   PASS  the design C2 lid's swept slab stands 10 or more from every other gantry member, the back center member's vertical gap reported above (nearest: post_-102_459 14.8, back_top 63.6)
   PASS  the as-built lid's swept slab meets no gantry member (none)
-  CONFLICT  as-built lid (+X park) vs library until the C2 bracket is built: its swing crosses the library at lid height (h 295.2..338.1; the library's pads, payload and spine reach h 350): with today's StripLeftX 350.0: Storage_LibraryTower (161523 mm3), Storage_LibraryPadRise (4304 mm3), Payload_B (118002 mm3); with the strip at the right members, X 256.0: Storage_LibraryTower (657761 mm3), Storage_LibraryPadRise (17513 mm3), Payload_B (538717 mm3). The owner decided C2 on 2026-12-04
+  CONFLICT  as-built lid (+X park) vs library until the C2 bracket is built: its swing crosses the library at lid height (h 295.2..338.1; the library's pads, payload and spine reach h 350): with today's StripLeftX 350.0: Storage_LibraryTower (161523 mm3), Storage_LibraryPadRise (4304 mm3), Payload_B (118002 mm3); with the strip at the right members, X 256.0: Storage_LibraryTower (657761 mm3), Storage_LibraryPadRise (17513 mm3), Storage_LibraryBeams (1271 mm3), Payload_B (538717 mm3). The owner decided C2 on 2026-12-04
         open design conflict, #365
   PASS  with today's StripLeftX 350.0 the design C2 lid's swept slab meets no storage keep-in or payload zone (none); nearest 118.1 (the storage lead's FreeCAD check: clear, binding case the closed lid at 22.05)
   PASS  with the strip at the right members, X 256.0 the design C2 lid's swept slab meets no storage keep-in or payload zone (none); nearest 24.1 (the storage lead's FreeCAD check: clear, binding case the closed lid at 22.05)
@@ -283,46 +298,73 @@ Access and service paths
   info  the hand reaches in between the front members: h 20..335 and 355..400 with FL off, and above h 420 with F-SYR open
   PASS  box lift-out: hand panel FR (X 590.0..1003.1, h to 420) opens the whole slide path (X 608.5..967.8, h to 335.0)
   PASS  box lift-out: hand panel RR (X 588.0..1003.1) opens the rear chase behind the whole box (X 608.5..967.8): UB's and LB's inline pairs and two of the four bracket screws
-  PASS  box lift-out: hand panel R (Y -26.2..542.8) opens the right chase beside the whole box (Y 0.0..463.4): UR's six GX16 pairs and the gantry PE trunk
+  PASS  box lift-out: hand panel R (Y -26.2..542.8) opens the right chase beside the whole box (Y -1.2..462.1): UR's six GX16 pairs and the gantry PE trunk
   PASS  the lift-out sweep meets no fixed enclosure part once FR, RR, R and both collars are off (none)
-  info  Collar_P-MAINS touches the box at rest and comes off from outside by hand before a lift-out (it would drag on the box's panel during the 38 mm lift)
-  info  Collar_P-PSU touches the box at rest and comes off from outside by hand before a lift-out (it would drag on the box's panel during the 38 mm lift)
+  info  Collar_P-MAINS touches the box at rest and comes off from outside by hand before a lift-out (it would drag on the box's panel during the 25 mm lift)
+  info  Collar_P-PSU touches the box at rest and comes off from outside by hand before a lift-out (it would drag on the box's panel during the 25 mm lift)
+  info  the pocket under the box: vacuum under it at every lift-out (BoxBrushSeal's operating rule); its bristles on the left side stand in the way of nothing that moves
   info  door cable: the 110 VAC door cable leaves through the M20 gland in P-MAINS and its collar, then runs outside the skin from the rear around to the operator panel (S1, H1) at the front, clear of the FFU intake and the P-PSU exhaust; its length and sheets are the control box lead's change
   info  spin coater service: the module (two stacked bays, the ODrive in the lower one, held by a magnetic catch; 203.2 across, 176.2 tall from its base up to the basin, MEAS) lifts out whole, straight up, then out through a hand zone or F-SYR (FL opens X -211.0..253.5); its lift height is owed (#302)
   PASS  the spin coater module with its basin (252.0 across, the larger of the module's 203.2 and the basin's 252.0) fits through hand panel FL's opening (464.5 wide)
   info  P-MAINS opens 139 x 66 to the room for the IEC cord and Q0; where Q0 sits in it is not known (draw_wiring MainsCuts is None), and a whole hand (100 square) does not fit
 
 Chases and box entries
-  PASS  rear chase at UB (h 159.3..209.3, between the back members: yes): 76.24 clear from the box's back panel to the rear skin (>= 50)
-  PASS  rear chase at LB (h 29.6..79.6, between the back members: yes): 76.24 clear from the box's back panel to the rear skin (>= 50)
-  OWED  right chase at UR (h 159.3..209.3): 37.19 clear from the box's right panel to the right skin (>= 50; 131.20 with the box against the right members)
+  PASS  rear chase at UB (h 172.2..222.2, between the back members: yes): 77.47 clear from the box's back panel to the rear skin (>= 50)
+  PASS  rear chase at LB (h 42.5..92.5, between the back members: yes): 77.47 clear from the box's back panel to the rear skin (>= 50)
+  OWED  right chase at UR (h 172.2..222.2): 37.19 clear from the box's right panel to the right skin (>= 50; 131.20 with the box against the right members)
         rests on ChaseClear (PROVISIONAL), StripLeftX (ASSUMED), MemberBands.left/right (ASSUMED)
   info  at the members' heights the chases are only the spacers deep: 61 at the rear, 106.2 at the left and right (the side plane, SideOut)
   info  the left chase (X -207.8..-101.6) and the right chase beside the box have no cap: the side skin and film share one plane, so the film needs no ledge, the chases are open to the work area between the side members, and the Y end plates sweep through them from h 360 (ASSUMED band). Corner baffles close the rear chase's two ends from the bench to h 420, the rear cap its top and the rear baffle spans its whole width, so the HEPA air still enters low; strips at h 420 close the front film's bottom edge over each side chase. The side skins' spacers stand on the lower side members only (h 0..20), below the steppers' sweep
-  OWED  the box's back panel (Y 463.35) inside the back members' inner face (Y 458.79): the box needs 463.35 between the members wherever it sits (ADR-0015's open item)
+  OWED  the box's back in the back members' plane: its frame (Y 458.94) inside the back lower member's inner face (Y 458.79, InnerDepth; the owner's tape gives the gap as 460.85..460.90), its trimmed back panels (from h 23.95) above that member's top (h 20), its top heads (h 300.53) under the back center member (h 342)
         rests on InnerDepth (PROVISIONAL)
+  PASS  the box's brush seal on its left side stands 4.0 out from the panel's outer face (X 613.525), inside the panel's screw-head envelope (HeadM5H 5), where the storage floor routes (h 30 or lower) stop 1 short
+  PASS  its bristles reach the bench (h 0.0, 1 short at most once worn) and its holder overlaps the panel's bottom edge (h 12.954): the pocket under the box (h 0..12.954) closed on that side
+  OWED  it runs the box frame's depth (Y 1.94..458.94) between the lower members' inner faces (Y 0 and 458.79, InnerDepth), where only the frame stands under the trimmed front and back panels
+        rests on InnerDepth (PROVISIONAL)
+  info  the pocket's other sides: in front the front lower member, 1.94 from the box frame's front face (BoxFrontGap); behind it the back lower member (this module's InnerDepth 458.79 against the frame's back face 458.94, -0.15; the owner's tape gives a gap of 460.85..460.90, a frame change held for the scan); at the right the right lower member, the panels' screw heads on its inner face
+  PASS  P-PSU's foam strip (8 thick) on the right middle member's inner face closes the gap to the box's right panel at 24..32 % compression over MountPlayRange 5.40..6.09 (MountPlay 5.90; 20 to 50 % wanted)
+  info  in the right middle member's band (h 102.13..122.13) the box's right panels carry button heads 2.75 proud (BoxRightHeadsInBand): 2.65..3.34 from the member's inner face over MountPlayRange 5.40..6.09; the foam wipes over them during a lift-out
   info  the rear chase is capped at h 420, baffled across its whole width at the back center member's height (h 359..362) and closed at both ends, so the HEPA air enters the work area only between the back lower and center members
-  info  UF (front wall, u 110.0, h 184.29; Mega USB, Pi GPIO, camera USB) opens into the front gap and out through pass-through P-UF
-  info  LF (front wall, u 130.0, h 54.59; Pi 5 V feed, screen 12 V, E-stop loop, sensor hub USB) opens into the front gap and out through pass-through P-LF
-  info  UB (back wall, u 70.0, h 184.29; gantry, syringe block and spin coater field cables, the tower) opens into the rear chase (inside the enclosure)
-  info  LB (back wall, u 80.0, h 54.59; ODrive 24 V feed, J11, sensor hub cables, SDP810 tubes) opens into the rear chase (inside the enclosure)
-  info  UR (right wall, u 120.0, h 184.29; the gantry and syringe block motors, gantry PE) opens into the right chase (inside the enclosure)
-  info  UL (left wall, u 182.0, h 184.29; the strip's beam cables (P-UL)) opens into the storage strip (inside)
-  info  ULM (left wall, u 390.0, h 184.29; the strip motors U and A) opens into the storage strip (inside)
+  info  UF (front wall, u 110.0, h 197.24; Mega USB, Pi GPIO, camera USB) opens into the front gap and out through pass-through P-UF
+  info  LF (front wall, u 130.0, h 67.54; Pi 5 V feed, screen 12 V, E-stop loop, sensor hub USB) opens into the front gap and out through pass-through P-LF
+  info  UB (back wall, u 70.0, h 197.24; gantry, syringe block and spin coater field cables, the tower) opens into the rear chase (inside the enclosure)
+  info  LB (back wall, u 80.0, h 67.54; ODrive 24 V feed, J11, sensor hub cables, SDP810 tubes) opens into the rear chase (inside the enclosure)
+  info  UR (right wall, u 120.0, h 197.24; the gantry and syringe block motors, gantry PE) opens into the right chase (inside the enclosure)
+  info  UL (left wall, u 182.0, h 197.24; the strip's beam cables (P-UL)) opens into the storage strip (inside)
+  info  ULM (left wall, u 390.0, h 197.24; the strip motors U and A) opens into the storage strip (inside)
   info  box numbers from tools/draw_wiring.py (cable entries of #330, ADR-0031)
+
+Collars against the members
+  PASS  P-MAINS's window (h 34.54..100.54) is not crossed by a back member at any setting or settle (none): a member across the window needs the notched sleeve, which is parked (enclosure lead, 2026-12-07)
+  info  P-MAINS: a closed tube, no member at its edges
+  OWED  no wall of P-MAINS cuts into a gantry member, corner post or side 2040 (post_874_459 800 mm3)
+        rests on InnerDepth (PROVISIONAL), StripLeftX (ASSUMED)
+  PASS  P-MAINS slides out +Y, away from the box, past every back member (blocked by: none)
+  PASS  P-PSU's window (h 34.54..100.54) is not crossed by a right member at any setting or settle (none): a member across the window needs the notched sleeve, which is parked (enclosure lead, 2026-12-07)
+  info  P-PSU: the top edge is the right middle member's (h 102.13..122.13), but at today's place the box stands past it, so the sleeve keeps that wall here
+  PASS  no wall of P-PSU cuts into a gantry member, corner post or side 2040 (none)
+  OWED  P-PSU slides out +X, away from the box, past every right member (blocked by: none); not checked, the box stands past the member at today's place
+        rests on StripLeftX (ASSUMED), MemberBands.left/right (ASSUMED)
+
+The box's right face against P-PSU and the right skin
+  PASS  no screw head, button head or grommet flange on the box's right face meets the P-PSU sleeve, at the box's drawn height or settled 1.0 (none)
+  OWED  every right-face protrusion stays inside the right skin's inner face (X 999.96) (grommet flange (the gantry and syringe block motors, gantry PE), mount bracket at u 10, mount bracket at u 447)
+        rests on StripLeftX (ASSUMED)
+  PASS  the CollarFoam strip (8) on the right middle member's inner face runs over 1 button head(s) (2.75 proud) within P-PSU's width at 58..67 % compression over MountPlayRange 5.40..6.09 (working limit 75 %, ASSUMED)
 
 Pass-throughs, inlet and outlet
   PASS  the tent's side seal band (SideSealBand, the L and R skins' inner faces, Y 0..458.79, h 390..420) holds no pass-through (none) and no spacer (side spacers to h 20)
-  PASS  P-MAINS: the member under the opening (top h 20.00) closes the sleeve's bottom with a foam strip of 1.59 (<= 3.0)
-  PASS  P-MAINS (Rear, along 800.6..939.6, h 21.6..87.6) clear of the rear members (none): gasketed collar from the rear skin to the box's lower back panel; room air inside it
+  PASS  P-MAINS: a closed tube: no member within a 1.2 wall and 1.0 clearance of its opening
+  PASS  P-MAINS (Rear, along 800.6..939.6, h 34.5..100.5) clear of the rear members (none): gasketed collar from the rear skin to the box's lower back panel; room air inside it
   PASS  P-MAINS lies inside one panel zone with 10 of edge (RR)
-  PASS  P-PSU: the member under the opening (top h 20.00) closes the sleeve's bottom with a foam strip of 1.59 (<= 3.0)
-  PASS  P-PSU (Right, along 26.2..266.2, h 21.6..87.6) clear of the right members (none): gasketed collar from the right skin to the box's lower right panel; comes off from outside by hand
+  OWED  P-PSU: the middle member closes the sleeve's top edge: gap 1.59..4.09 over its setting band and the box's foot settle (RightMemberMount, BoxFootSettle), filled by the 6.00 foam strip over a slot cover at 32..74 % compression (working range 20..75 %, ASSUMED); at today's place the box stands past the member, so this edge is not built yet
+        rests on MemberBands.left/right (ASSUMED), CollarEdgeFoam (ASSUMED), CollarEdgeFoamWork (ASSUMED), StripLeftX (ASSUMED)
+  PASS  P-PSU (Right, along 24.9..264.9, h 34.5..100.5) clear of the right members (none): gasketed collar from the right skin to the box's lower right panel; comes off from outside by hand
   PASS  P-PSU inside the right skin
-  PASS  P-UF (Front, along 701.7..751.7, h 159.3..209.3) clear of the front members (none): split cable-entry seal in hand panel FR
+  PASS  P-UF (Front, along 701.7..751.7, h 172.2..222.2) clear of the front members (none): split cable-entry seal in hand panel FR
   PASS  P-UF lies inside one panel zone with 10 of edge (FR)
   PASS  P-UF is in the box's hand panel FR, so it leaves with the panel
-  PASS  P-LF (Front, along 721.7..771.7, h 29.6..79.6) clear of the front members (none): split cable-entry seal in hand panel FR
+  PASS  P-LF (Front, along 721.7..771.7, h 42.5..92.5) clear of the front members (none): split cable-entry seal in hand panel FR
   PASS  P-LF lies inside one panel zone with 10 of edge (FR)
   PASS  P-LF is in the box's hand panel FR, so it leaves with the panel
   PASS  P-AR (Left, along 335.0..345.0, h 115.0..125.0) clear of the left members (none): push-in bulkhead union for 4 mm OD tube (hole ASSUMED 10)
@@ -388,6 +430,8 @@ Enclosure parts against the keep-ins
   PASS  Storage_LibraryTower meets no enclosure part (none)
   PASS  Storage_LibraryPadRise meets no enclosure part (none)
   PASS  Storage_CartridgeTower meets no enclosure part (none)
+  PASS  Storage_LibraryBeams meets no enclosure part (none)
+  PASS  Storage_CartridgeBeams meets no enclosure part (none)
   PASS  Storage_PrepTowers meets no enclosure part (none)
   PASS  Payload_A meets no enclosure part (none)
   PASS  Payload_B meets no enclosure part (none)
@@ -404,22 +448,23 @@ Enclosure parts against the keep-ins
 
 Air: displacement outflow by height (stack effect), heat, recovery
   info  design flow 40 CFM = 0.01888 m3/s; the box's PSU fan draws 10 CFM of it to the room (ASSUMED); 150 W inside warms the air 6.6 K, so the inside-minus-room pressure grows 0.259 Pa per meter of height
-  info    outlet               100 cm2 at h   1130: +0.805 m/s, 0.00809 m3/s, +1.044 Pa
-  info    BottomSeal            18 cm2 at h      0: +0.683 m/s, 0.00121 m3/s, +0.751 Pa
-  info    PassThroughSeals      18 cm2 at h    120: +0.697 m/s, 0.00125 m3/s, +0.782 Pa
-  info    PanelSeams             5 cm2 at h    200: +0.706 m/s, 0.00035 m3/s, +0.803 Pa
-  info    TentSeal              34 cm2 at h    420: +0.730 m/s, 0.00249 m3/s, +0.860 Pa
-  info    Zips                  10 cm2 at h    700: +0.760 m/s, 0.00076 m3/s, +0.932 Pa
-  PASS  every opening passes at least 0.2 m/s outward (lowest 0.683 m/s); pressure 0.751 Pa at the bench, 1.044 Pa at the outlet
-  info  largest outlet that keeps 0.2 m/s out of the bench seal at 150 W: 249 cm2 (this design 100)
-  info  most heat inside at which every opening still flows out at 0.2 m/s: 863 W
-  info  least FFU flow at which every opening still flows out at 0.2 m/s: 27.4 CFM (68 % of the design flow); filt low and filt high (#333) bound the flow from below
-  info  with no heat inside: lowest outflow 0.764 m/s
+  info    outlet               100 cm2 at h   1130: +0.798 m/s, 0.00802 m3/s, +1.026 Pa
+  info    BottomSeal            18 cm2 at h      0: +0.674 m/s, 0.00120 m3/s, +0.733 Pa
+  info    PassThroughSeals      18 cm2 at h    120: +0.688 m/s, 0.00124 m3/s, +0.764 Pa
+  info    PanelSeams             5 cm2 at h    200: +0.698 m/s, 0.00035 m3/s, +0.785 Pa
+  info    TentSeal              34 cm2 at h    420: +0.723 m/s, 0.00246 m3/s, +0.842 Pa
+  info    Zips                  10 cm2 at h    700: +0.753 m/s, 0.00075 m3/s, +0.914 Pa
+  info    PsuCollarMember        2 cm2 at h    100: +0.686 m/s, 0.00014 m3/s, +0.759 Pa
+  PASS  every opening passes at least 0.2 m/s outward (lowest 0.674 m/s); pressure 0.733 Pa at the bench, 1.026 Pa at the outlet
+  info  largest outlet that keeps 0.2 m/s out of the bench seal at 150 W: 248 cm2 (this design 100)
+  info  most heat inside at which every opening still flows out at 0.2 m/s: 853 W
+  info  least FFU flow at which every opening still flows out at 0.2 m/s: 27.5 CFM (69 % of the design flow); filt low and filt high (#333) bound the flow from below
+  info  with no heat inside: lowest outflow 0.756 m/s
   PASS  HEPA supply 40 CFM above the PSU fan's 10 CFM (agreed with the control box lead)
   PASS  the PSU fan blows out to the room, so the box draws work-area air (box downstream)
-  info  MaxExtraction at the reserved port P-EXT: 0.00699 m3/s = 14.8 CFM, keeping 0.2 m/s out of every opening
+  info  MaxExtraction at the reserved port P-EXT: 0.00694 m3/s = 14.7 CFM, keeping 0.2 m/s out of every opening
   info  with the storage flap open (7135 cm2 more) the lowest outflow is -0.368 m/s, so room air comes in: open it only with no wet film out
-  info  no flap on the outlet: a 0.025 mm PET flap on a level grille needs 0.34 Pa to lift, against 1.044 Pa there
+  info  no flap on the outlet: a 0.025 mm PET flap on a level grille needs 0.34 Pa to lift, against 1.026 Pa there
   info  HEPA inlet face velocity 0.262 m/s over 720 cm2, into the rear chase
   info  heat: 22.8 W/K carried; 150 W inside (ASSUMED) warms the work-area air by 6.6 K (#331 input)
   info  air volume 0.713 m3 (rigid skin and tent, machine not subtracted): 95 air changes per hour; 100x recovery (well mixed, ln 100 changes) 174 s
@@ -450,22 +495,23 @@ Neighbors
         rests on NeighborRoom (ASSUMED)
 
 Owed checks by the soft value they rest on
-    4  StripLeftX (ASSUMED)
+    8  StripLeftX (ASSUMED)
+    5  MemberBands.left/right (ASSUMED)
     4  Head.ChuckX (ASSUMED)
     4  Head.ChuckY (ASSUMED)
     4  Head.SyringeTopB0 (PHOTO)
     4  Head.ShelfU (PHOTO)
     4  YStepperZone (ASSUMED)
-    3  MemberBands.left/right (ASSUMED)
+    3  InnerDepth (PROVISIONAL)
     3  NeighborRoom (ASSUMED)
     2  SideRails (ASSUMED)
-    1  DwFootH (PROVISIONAL)
     1  OverheadShelfH (ASSUMED)
     1  LidModel (ASSUMED)
     1  ParkPosition (ASSUMED)
     1  Head.USign (ASSUMED)
     1  ChaseClear (PROVISIONAL)
-    1  InnerDepth (PROVISIONAL)
+    1  CollarEdgeFoam (ASSUMED)
+    1  CollarEdgeFoamWork (ASSUMED)
 
 Owed measurements (each OWED check above names the values it rests on)
   - storage strip X: not a reading: the storage lead sets StripLeftMachineX to about 256 in the storage interface's revision D (#281), which puts the box against the right members (replaces StripLeftX)
@@ -482,7 +528,7 @@ Owed measurements (each OWED check above names the values it rests on)
   - barrel removal path: how the barrel leaves the adapter; the owner shows it once (replaces PanelZones FL, F-SYR)
   - PSU fan: direction (arrow), diameter and rated flow (replaces PsuFanCfm, PsuFanOut)
   - IEC inlet part: the inlet's flange and cut-out (draw_wiring MainsCuts is None) (replaces MainsCollar)
-  - draw_wiring feet: not a reading: the control box issue #350 sets tools/draw_wiring.py FootH to 0 after the owner's no-feet decision; then this module reads it again (replaces DwFootH)
+  - right middle member: its inner face from the box's right panels (MountPlay, 5.9 PROVISIONAL) and its height as set, once the owner has moved it (#350) (replaces MemberBands.left/right, BoxRightHeadsInBand)
   - side 2040 inner face: the left side 2040's inner face, measured from the Z center at X0, to confirm that the post and the rail are flush (the Gripper-B warning rests on it) (replaces SideRails)
   - X beam left end: the inboard X and the heights of the X beam's left-end hardware: its corner brackets and the X endstop, above the side 2040 (Gripper-B's camera bridge band, h 461.7..499.7) (replaces GantryTallTop)
   - lid top plate: the top plate's thickness (taken as 1/8 in) and the PC4-M10 push-in fitting's height on the #251 diffuser cup, from #302 (replaces LidModel)
@@ -502,4 +548,4 @@ Owed measurements (each OWED check above names the values it rests on)
   - J_MAX_POS: an action, not a reading: lower J_MAX_POS to the measured B at a dose (the head interface's warning); until then B 295 drives the B post 24 mm lower than the swept volume here (replaces Head B sweep)
   - tent film UV: transmission at 365 to 405 nm of the chosen film (replaces TentFilm)
 
-0 check(s) failed, 23 owed, 1 conflict(s), 0 warning(s)
+0 check(s) failed, 27 owed, 1 conflict(s), 0 warning(s)
