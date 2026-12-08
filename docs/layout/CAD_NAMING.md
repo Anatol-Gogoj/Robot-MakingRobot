@@ -212,13 +212,13 @@ Each part's version counts the sets in `main`'s history that exported a STEP und
 | 15-15 | LibIdlerCheek | `15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_laser` | v03 (C, D, E) | 2 | laser | two 6.35 6061 cheeks (hub side, plain side), one SKF 625-2Z each; SendCutSend .250 (#410) |
 | 15-16 | ShaftBlockLib | `15-16_Lib_shaft_block_v04_6061_10mm_1pcs_machined` | v04 (C, D, E, #436) | 1 | machined | a 10 mm 6061 pillow block holding the shaft's floating 608 in a blind 22 H7 seat from its +y face, a 19.6 hole in its -y lip; the owner mills the seat (#436) |
 | 15-17 | RailStopLib | `15-17_Lib_rail_stop_v03_1018_bar_0.1875x1.25in_2pcs_stock` | v03 (D, E, #410) | 2 | stock | steel: one stop under each MGN12 rail, 2 x M3 into the foot; 4.75 deep, cut by hand from 3/16 x 1-1/4 in 1018 bar (under SendCutSend's minimum part size, #410) |
-| 15-18 | LibCarriagePlateA | `15-18_Lib_carriage_plate_A_v03_mild_steel_6.35mm_1pcs_laser` | v03 (C, D, E) | 1 | laser | "A 6.35 mild steel ... both SendCutSend" |
-| 15-19 | LibCarriagePlateB | `15-19_Lib_carriage_plate_B_v03_6061_6.35mm_1pcs_laser` | v03 (C, D, E) | 1 | laser | "B 6.35 6061; both SendCutSend" |
+| 15-18 | LibCarriagePlateA | `15-18_Lib_carriage_plate_A_v04_mild_steel_6.35mm_1pcs_laser` | v04 (C, D, E, #440) | 1 | laser | "A 6.35 mild steel ... both SendCutSend"; an ear past its -x edge for the pad arm's root block (#440) |
+| 15-19 | LibCarriagePlateB | `15-19_Lib_carriage_plate_B_v04_6061_6.35mm_1pcs_laser` | v04 (C, D, E, #440) | 1 | laser | "B 6.35 6061; both SendCutSend"; the same ear (#440) |
 | 15-20 | LibBiasBar | `15-20_Lib_bias_bar_A_v04_mild_steel_9.53mm_1pcs_laser` | v04 (C, D, E, #410) | 1 | laser | steel: the bias bar on plate A's +y face, notched over the drive shaft; 9.53 (.375, #410) |
 | 15-21 | LibTabA | `15-21_Lib_tab_A_v04_steel_6.35mm_1pcs_laser` | v04 (C, D, E, #410) | 1 | laser | steel: carriage A's 6.35 belt clamp tab; 17.0 deep from the thinner bias bar's face (#410) |
 | 15-22 | LibTabB | `15-22_Lib_tab_B_v03_6061_6.35mm_1pcs_laser` | v03 (C, D, E) | 1 | laser | cut: carriage B's 6.35 6061 belt clamp tab |
-| 15-23 | LibPadArmA | `15-23_Lib_pad_arm_A_v02_mild_steel_6.35mm_1pcs_laser` | v02 (D, E) | 1 | laser | steel: A's 6.35 x 30 pad arm ("A's pad parts are mild steel") |
-| 15-24 | LibPadArmB | `15-24_Lib_pad_arm_B_v02_6061_6.35mm_1pcs_laser` | v02 (D, E) | 1 | laser | cut: B's 6.35 x 30 6061 pad arm |
+| 15-23 | LibPadArmA | `15-23_Lib_pad_arm_A_v03_mild_steel_6.35mm_1pcs_laser` | v03 (D, E, #440) | 1 | laser | steel: A's 6.35 x 30 pad arm ("A's pad parts are mild steel"), its root notched over block 1's M3 heads (#440) |
+| 15-24 | LibPadArmB | `15-24_Lib_pad_arm_B_v03_6061_6.35mm_1pcs_laser` | v03 (D, E, #440) | 1 | laser | cut: B's 6.35 x 30 6061 pad arm, the same notch (#440) |
 | 15-25 | LibPadDiscA | `15-25_Lib_pad_disc_A_v02_mild_steel_9.53mm_1pcs_laser` | v02 (D, E) | 1 | laser | steel: A's 9.53 pad disc, r 58, hole r 30 |
 | 15-26 | LibPadDiscB | `15-26_Lib_pad_disc_B_v02_6061_6.35mm_1pcs_laser` | v02 (D, E) | 1 | laser | cut: B's 6.35 6061 pad disc, r 58, hole r 30 |
 | 15-27 | LibPadRingA | `15-27_Lib_pad_ring_A_v03_mild_steel_3.43mm_1pcs_laser` | v03 (D, E, #410) | 1 | laser | steel: A's pad ring, r 47 to 58; 3.43 (.135, #410) |
@@ -248,6 +248,7 @@ Each part's version counts the sets in `main`'s history that exported a STEP und
 | 15-60 | CartSaddleSpigot | `15-60_Cart_saddle_spigot_v01_1018_bar_0.5in_1pcs_stock` | v01 (#436) | 1 | stock | 1018 bar 50 long (McMaster 9143K17), long edges chamfered 1, fitted to the spine tube's bore at most 0.05 a side, an axial 5.5 hole counterbored at its top, 2 x M4 tapped through into it from the -x side, a 1.5 groove down each y face under the rails' M2 (#436, #443) |
 | 15-61 | TubeC | `15-61_Cart_tube_C_v01_1pcs_N0.4_PETG` | v01 (#436) | 1 | N0.4_PETG | printed: column C's tube, OD 116, wall 2, its flats, slot built in (#436) |
 | 15-62 | TubeD | `15-62_Cart_tube_D_v01_1pcs_N0.4_PETG` | v01 (#436) | 1 | N0.4_PETG | printed: column D's tube, the same with the rim's lead-in (#436) |
+| 15-64 | LibArmRoot | `15-64_Lib_arm_root_block_v01_6061_bar_0.5x0.75in_2pcs_stock` | v01 (#440) | 2 | stock | 6061 bar 1/2 x 3/4 in cut 26.9 long (stock size ASSUMED), one per library pad arm on its -x face: 2 x M4 into the carriage plate's ear, 2 x M3 flat head into the arm; A's and B's are mirror images once drilled (#440). 15-63 is #442's |
 
 For the owner: 2 rows are `TBD`: 15-48 and 15-49, which #390 removes. #436 made 15-11 and 15-16 `machined` and 15-38 `stock`. #430 made 15-42 and 15-43 `laser` around the 3693N11 idler. #410 set the other flat parts to `laser` at SendCutSend stock thicknesses, or to `machined` (the 608 carriers). The process token in each name changes when the owner picks one; the ID, name, version, tags and pcs stay.
 

@@ -154,6 +154,13 @@
 #   Cost-down edits 4 and 5 (laser 15-16 and carriers, bonded seats) are dropped: the owner mills the 22 H7 seats, and
 #   the carriers (15-31, 15-36) stay machined and unchanged. Edit 1 (the posts) is dropped: #390 removes them. Edit 3
 #   (a laminated foot) stays out.
+#
+# Pad arm root joint (#440, 2026-12-07; tower audit #435, blocker 2). The library pad arms butted end-on onto the
+# carriage plates over block 1, and their 2 x M4 had no screw path. CHANGED: a 6061 root block (1/2 x 3/4 in bar, 26.9
+# long, 15-64) on each arm's -x face, screwed into a new ear of the carriage plate past its -x edge (2 x M4) and into
+# the arm (2 x M3 flat head); the arm's root is notched over the M3 block-screw heads it covers (two on A, one on B). The arms and the
+# pads do not move. The checks count the root rigid while the joint stays closed, and check that it does (LA
+# RootTorque, Mat TorqueK) under S1, S2 and S3.
 
 import csv
 import math
@@ -214,13 +221,15 @@ PartFiles = {
     # CHANGED (#436): v04, the blind 22 H7 seat with a 19.6 lip hole (the floating bearing); the owner mills it
     "ShaftBlockLib": "15-16_Lib_shaft_block_v04_6061_10mm_1pcs_machined",
     "RailStopLib": "15-17_Lib_rail_stop_v03_1018_bar_0.1875x1.25in_2pcs_stock",
-    "LibCarriagePlateA": "15-18_Lib_carriage_plate_A_v03_mild_steel_6.35mm_1pcs_laser",
-    "LibCarriagePlateB": "15-19_Lib_carriage_plate_B_v03_6061_6.35mm_1pcs_laser",
+    # CHANGED (#440): v04, the ear behind the pad arm's root block
+    "LibCarriagePlateA": "15-18_Lib_carriage_plate_A_v04_mild_steel_6.35mm_1pcs_laser",
+    "LibCarriagePlateB": "15-19_Lib_carriage_plate_B_v04_6061_6.35mm_1pcs_laser",
     "LibBiasBar": "15-20_Lib_bias_bar_A_v04_mild_steel_9.53mm_1pcs_laser",
     "LibTabA": "15-21_Lib_tab_A_v04_steel_6.35mm_1pcs_laser",     # CHANGED (#410): v04, 17.0 deep (bias bar face)
     "LibTabB": "15-22_Lib_tab_B_v03_6061_6.35mm_1pcs_laser",
-    "LibPadArmA": "15-23_Lib_pad_arm_A_v02_mild_steel_6.35mm_1pcs_laser",
-    "LibPadArmB": "15-24_Lib_pad_arm_B_v02_6061_6.35mm_1pcs_laser",
+    # CHANGED (#440): v03, the root notched over block 1's screw heads
+    "LibPadArmA": "15-23_Lib_pad_arm_A_v03_mild_steel_6.35mm_1pcs_laser",
+    "LibPadArmB": "15-24_Lib_pad_arm_B_v03_6061_6.35mm_1pcs_laser",
     "LibPadDiscA": "15-25_Lib_pad_disc_A_v02_mild_steel_9.53mm_1pcs_laser",
     "LibPadDiscB": "15-26_Lib_pad_disc_B_v02_6061_6.35mm_1pcs_laser",
     "LibPadRingA": "15-27_Lib_pad_ring_A_v03_mild_steel_3.43mm_1pcs_laser",
@@ -268,6 +277,8 @@ PartFiles = {
     "BeamMountCB1Tx": "15-56_Beam_standoff_B1_tx_v01_1pcs_N0.4_PETG",
     "BeamMountCB2Rx": "15-57_Beam_saddle_B2_rx_v01_1pcs_N0.4_PETG",
     "BeamMountCB2Tx": "15-58_Beam_standoff_B2_tx_v01_1pcs_N0.4_PETG",
+    # ADDED (#440): the pad arms' root blocks (LA RootBlockX), one per library carriage
+    "LibArmRoot": "15-64_Lib_arm_root_block_v01_6061_bar_0.5x0.75in_2pcs_stock",
 }
 
 # CHANGED (v2): P keeps v1's values for the record, but no code reads these any more, since v1's per-column loops,
@@ -543,6 +554,31 @@ LA = dict(
     # low pads (arm bottom 75.4)
     ArmX=(69.0, 75.35),
     ArmD=30.0, ArmReach=40.0,
+    # ADDED (#440, audit #435 blocker 2): the arm's root joint. v4's arm butted end-on onto the plate's outer face over
+    # block 1, where its 2 x M4 had no screw path (the block covers the plate's inner face there, and the arm is 98 to
+    # 104 long). Now a 6061 root block (bar 1/2 x 3/4 in, cut RootBlockH long) sits on the arm's -x face, on an ear of
+    # the carriage plate past its -x edge (x 68.5), where nothing stands behind the plate. Two M4 socket head screws go
+    # from the block's free y face through the block into the ear (tapped M4); two M3 flat head screws go from the
+    # block's -x face (countersunk, so the face stays 4.5 off the spider ring) into the arm (tapped M3; the tips stay
+    # inside its +x face, 1.65 off the worm housing). The arm's end still bears on the plate below its screws. Not on
+    # the +x side, as #435 proposed: at the lowest pads the worm housing (x >= 77, y <= 160, z <= 95) stands 2.1 in
+    # front of plate A's outer face. The root is notched over the M3 heads of block 1 it covers (BlockScrewHead), so
+    # the arm still goes on after the block screws. The block's top stays RootBlockDiscGap under the pad disc
+    RootBlockX=12.7, RootBlockY=19.05, RootBlockH=26.9, RootBlockDiscGap=0.5, EarPast=1.0,
+    RootScrewDrop=(13.0, 21.0),             # block to ear: under the block's top, at the block's x centre
+    RootPinDrop=5.0, RootPinY=(5.5, 14.0),  # arm screws: under the block's top; from the plate's outer face
+    BlockScrewHalf=10.0,                    # MGN12H screw pattern 20 x 20 (HIWIN G99TE24-2410 p. 88)
+    BlockScrewHead=(5.5, 3.0),              # ISO 4762 M3 head, d x k
+    NotchClear=0.5, HeadGap=0.2,            # the arm's notch round a head; the least gap any head may have
+    # the ear screws (M4) and the arm screws (M3: two M4 flat heads, 8.96 across, would overlap 8.5 apart) are
+    # tightened to RootTorque with medium threadlocker; their preload follows from #436's T = K F d (Mat TorqueK), the
+    # lowest for the clamp and the friction, the highest against the tapped thread's strip strength (Mat StripSF).
+    # The joint is counted rigid only while every separating force stays under the ear screws' lowest preload and the
+    # arm screws' shear under their friction, under S1 and S3 (checked); under S2 the arm screws may slip into
+    # bearing (reported, as #436's spigot clamps). RootScrewL: the ear screws (socket head, length under the head) and
+    # the arm screws (flat head, overall); RootHeadD: ISO 10642 head diameter, theoretical maximum (from memory of the
+    # standard, ASSUMED until a vendor drawing is read)
+    RootScrew=("M4", "M3"), RootTorque=(2.0, 1.0), RootScrewL=(25.0, 18.0), RootHeadD=6.72, RootHeadWall=1.0,
     # CHANGED (v4): A's pad disc is 9.53 steel (bias), B's 6.35 6061 (v3: both 6.35)
     # CHANGED (#410): ring A is mild steel .135 = 3.43 (SendCutSend has no .125 mild steel), ring B 6061 .125 = 3.18;
     # the ring tops stay the pad tops, so the stacks and the beams' trip heights do not move
@@ -800,7 +836,7 @@ Mat = dict(
     # the internal thread's shear area pi d Le / 2 at 0.58 x yield of the tapped part; StripSF: preload at most
     # strip / 1.3 (storage lead); LeadIn: one pitch at a screw's tip carries no load (ASSUMED); A36 yield 250 (ASSUMED,
     # the base bar); TowerAccel: the towers' firmware acceleration, 50 mm/s^2 (CLAUDE.md, Configuration.h, #393)
-    Mu=0.15, TorqueK=(0.15, 0.20), StripSF=1.3, LeadIn={"M4": 0.7, "M5": 0.8}, A36Yield=250.0, TowerAccel=50.0,
+    Mu=0.15, TorqueK=(0.15, 0.20), StripSF=1.3, LeadIn={"M3": 0.5, "M4": 0.7, "M5": 0.8}, A36Yield=250.0, TowerAccel=50.0,
     AlRho=2.70e-3, StRho=7.85e-3,                                        # g/mm^3
     CartN=0.31, NCart=SI.Counts["CartMax"], StallN=110.0, HandN=20.0,    # brief: S1 cartridge weight, S2, S3
     S1Max=0.05, S3Max=0.5,
@@ -1319,6 +1355,33 @@ def LibNotch(pad):
                pad - LA["NotchTopDrop"])
 
 
+def BlockScrews(pad):
+    """ADDED (#440): (x, z) of the 8 M3 screws of a library carriage's two blocks at pad top 'pad'."""
+    top, h = pad - LA["BlockTopDrop"], LA["BlockScrewHalf"]
+    out = []
+    for n in range(2):
+        zc = top - n * LA["BlockPitch"] - LA["BlockL"] / 2
+        out += [(LA["RailX"] + dx, zc + dz) for dx in (-h, h) for dz in (-h, h)]
+    return out
+
+
+def ArmRoot(key, pad):
+    """ADDED (#440): the root block and its screws at pad top 'pad': block box (x0, x1, y0, y1, z0, z1), the
+    block-to-ear screws as (x, z), the arm screws as (y, z), the arm's bottom z."""
+    c = LibCarriageY(key)
+    padT = LA["PadDiscT"][key] + LA["PadRingT"][key]
+    armTop, armBot = pad - padT, pad - padT - LA["ArmD"]
+    zt = min(armTop - LA["RootBlockDiscGap"], pad - LA["PlateTopDrop"])
+    zb = zt - LA["RootBlockH"]
+    assert zb >= armBot - 1e-6, "root block %s reaches under its arm" % key
+    x1 = LA["ArmX"][0]
+    x0 = x1 - LA["RootBlockX"]
+    y0, y1 = YR(c["plateOut"], c["plateOut"] + c["sign"] * LA["RootBlockY"])
+    screws = [((x0 + x1) / 2, zt - d) for d in LA["RootScrewDrop"]]
+    pins = [(c["plateOut"] + c["sign"] * d, zt - LA["RootPinDrop"]) for d in LA["RootPinY"]]
+    return (x0, x1, y0, y1, zb, zt), screws, pins, armBot
+
+
 def LibCarriage(g, key, pad):
     """One library carriage at pad top 'pad': two blocks, plate, belt tab, arm, pad disc and ring (A: bias bar)."""
     c = LibCarriageY(key)
@@ -1346,7 +1409,10 @@ def LibCarriage(g, key, pad):
         lower = Box(ux1, LA["BiasX"][1], pa, pb, pad - LA["BiasBotDrop"], pad - LA["BiasTopDrop"])
     else:
         lower = Box(ux1, tx1, pa, pb, tz0, tz1)
-    plate = upper.fuse(lower)
+    # ADDED (#440): the ear behind the arm's root block, past the plate's -x edge
+    rootBox = ArmRoot(key, pad)[0]
+    ear = Box(rootBox[0] - LA["EarPast"], ux0, pa, pb, rootBox[4] - LA["EarPast"], pad - LA["PlateTopDrop"])
+    plate = upper.fuse(lower).fuse(ear)
     if key == "A":
         plate = plate.cut(LibNotch(pad))
     plate = plate.removeSplitter()
@@ -1366,8 +1432,17 @@ def LibCarriage(g, key, pad):
     padT = LA["PadDiscT"][key] + LA["PadRingT"][key]
     ay = (cy - LA["ArmReach"], c["plateOut"]) if key == "A" else (c["plateOut"], cy + LA["ArmReach"])
     arm = Box(LA["ArmX"][0], LA["ArmX"][1], ay[0], ay[1], pad - padT - LA["ArmD"], pad - padT)
+    # ADDED (#440): the root is notched over every block screw head it would sit on (head height plus NotchClear)
+    hr, hk = LA["BlockScrewHead"][0] / 2 + LA["NotchClear"], LA["BlockScrewHead"][1] + LA["NotchClear"]
+    ny = YR(c["plateOut"] - c["sign"], c["plateOut"] + c["sign"] * hk)
+    for sx, sz in BlockScrews(pad):
+        if sx + hr > LA["ArmX"][0] and sx - hr < LA["ArmX"][1]:
+            arm = arm.cut(Box(LA["ArmX"][0] - 1, LA["ArmX"][1] + 1, ny[0], ny[1], sz - hr, sz + hr))
+    arm = arm.removeSplitter()
     padRole = "steel" if key == "A" else "cut"          # CHANGED (v3): A's pad parts are mild steel (bias)
     items.append(Item("PadArm" + key, grp, arm, padRole, TolGreen, key, "LibPadArm" + key))
+    rootBox = ArmRoot(key, pad)[0]
+    items.append(Item("ArmRoot" + key, grp, Box(*rootBox), "cut", TolGreen, key, "LibArmRoot"))
     disc = Cyl(P["LibPadR1"], pad - padT, pad - LA["PadRingT"][key], cx, cy).cut(
         Cyl(LA["PadHoleR"], pad - padT - 1, pad + 1, cx, cy))
     ring = Cyl(P["LibPadR1"], pad - LA["PadRingT"][key], pad, cx, cy).cut(
@@ -2720,6 +2795,17 @@ def LibStructural(g, fixed):
         Row("CarriagePlate%s (twist + bend)" % key, "S1", "%.2f N, %.0f N.mm" % (wh, T1), dPl, None,
             max(T1 * LA["PlateT"] / Jp, wh * Lx / (LA["PlateT"] * hP ** 2 / 6)), St)
         Row("PadArm%s twist (6061 6.35 x 30)" % key, "S1", "%.2f N at %.1f" % (wst / 2, abs(e)), dAT, None, None, None)
+        # ADDED (#440): the arm's root joint is counted rigid (no term in the chain) while it stays closed: the
+        # largest separating force on a block-to-ear screw stays under the lowest preload (RootPreload: LA RootTorque
+        # over Mat TorqueK)
+        rj = ArmRootLoads(key, pad, Fa * La, Fa)
+        rjF = Mat["Mu"] * RootPreload(1)[0]
+        rjOk1 = rj["screw"] <= RootPreload()[0] and rj["pin"] <= rjF
+        Row("ArmRoot%s joint (closed)" % key, "S1", "%.0f N.mm" % (Fa * La), 0.0 if rjOk1 else None, None, None, None,
+            "%.0f N per ear screw of %.0f N preload; arm screws %.0f N shear of %.0f N friction%s" % (
+                rj["screw"], RootPreload()[0], rj["pin"], rjF, "" if rjOk1 else ": OPENS OR SLIPS"))
+        if not rjOk1:
+            nbad[0] += 1
         Row("Drive and worm (creep)", "S1", "pad movement", crp, None, None, None, Creep(g)["lib"][1])
         Row("PAD %s TOP, S1 CHAIN TOTAL" % key, "S1", "stack + carriage + creep", tot, LA["PadS1Limit"], None, None)
         # ---- S2: 110 N at the far rim
@@ -2727,6 +2813,17 @@ def LibStructural(g, fixed):
         M2 = M1 + F2 * Lfar
         Row("Pad%s disc" % key, "S2", "110 N at the rim", None, None, PadStrip(F2, e, R, rh, tDisc, Ed)[1], Sd)
         Row("PadArm%s" % key, "S2", "110 N, L %.1f" % (La + R), None, None, F2 * (La + R) / Za, Sd)
+        rj = ArmRootLoads(key, pad, F2 * (La + R), F2)      # ADDED (#440)
+        Row("ArmRoot%s joint" % key, "S2", "%.0f N.mm" % (F2 * (La + R)), None, None, None, None,
+            "%.0f N per ear screw: %s the %.0f N preload; the block bears %.1f MPa on the ear (6061 block, <= %.0f);"
+            " arm screws %.0f N shear, %s their %.0f N friction" % (
+                rj["screw"], "under" if rj["screw"] <= RootPreload()[0] else "OVER", RootPreload()[0],
+                rj["bear"], LA["SAl"], rj["pin"], "within" if rj["pin"] <= Mat["Mu"] * RootPreload(1)[0] else
+                "SLIP PAST (reported: they bear; re-teach the pads after a stall)", Mat["Mu"] * RootPreload(1)[0]))
+        if rj["bear"] > LA["SAl"]:
+            nbad[0] += 1
+        if rj["screw"] > RootPreload()[0]:
+            nbad[0] += 1
         Row("CarriageTab%s" % key, "S2", "%.1f N belt" % (F2 + wh), None, None, (F2 + wh) * Lt / Zt, St)
         Row("Blocks%s" % key, "S2", "%.0f N.mm couple" % M2, None, None, None, None,
             "%.0f N per block of C0 %.0f %s" % (M2 / s, LA["BlockC0N"], "ok" if M2 / s * 1.5 <= LA["BlockC0N"] else
@@ -2762,6 +2859,20 @@ def LibStructural(g, fixed):
         dArmTw = Tx * La / (G * RectJ(dA, tA)) * abs(LA["ArmX"][0] - cx + R)
         dx = Tx * hUp / (G * sp["J"]) * Lfar + F3 * Lpad ** 3 / (3 * E * sp["Is"]) + \
             F3 * Ls ** 3 / (3 * E * dA * tA ** 3 / 12) + dRollL + dArmTw
+        # ADDED (#440): the root joint under S3, vertical at the far rim and sideways (x) at the far rim, the
+        # latter a moment about z that rocks the root on the arm's +x corner or on the block's -x edge
+        rj3 = ArmRootLoads(key, pad, F3 * (La + R), F3)
+        rjV = rj3["screw"]
+        rjX0, rjX1 = ArmRoot(key, pad)[0][:2]
+        rjLev = min(LA["ArmX"][1] - (rjX0 + rjX1) / 2, (rjX0 + rjX1) / 2 - rjX0)
+        rjH = F3 * (La + R) / (len(LA["RootScrewDrop"]) * rjLev)
+        rjOk = max(rjV, rjH) <= RootPreload()[0] and rj3["pin"] <= Mat["Mu"] * RootPreload(1)[0]
+        Row("ArmRoot%s joint (closed)" % key, "S3", "20 N vertical, 20 N in x", 0.0 if rjOk else None, None, None,
+            None, "%.0f and %.0f N per ear screw of %.0f N preload; arm screws %.0f N of %.0f N friction%s" % (
+                rjV, rjH, RootPreload()[0], rj3["pin"], Mat["Mu"] * RootPreload(1)[0], "" if rjOk else
+                ": OPENS OR SLIPS"))
+        if not rjOk:
+            nbad[0] += 1
         Row("Pad%s far rim, horizontal x" % key, "S3", "20 N, %.0f N.mm twist" % Tx, dx, S3L,
             max(Tx / (2 * sp["Am"] * sp["t"]), F3 * Lpad / sp["Zs"]), LA["SAl"] * 0.577,
             "spine torsion, shear limit; block roll %.4f, arm twist %.4f" % (dRollL, dArmTw))
@@ -2863,6 +2974,42 @@ def LibStructural(g, fixed):
     out.append("  structural failures in this section: %d" % nbad[0])
     out.append("")
     return out, nbad[0]
+
+
+def RootPreload(i=0):
+    """ADDED (#440): the preload of the root joint's ear screws (i 0) or arm screws (i 1) at their RootTorque,
+    (lowest, highest) over Mat TorqueK."""
+    kLo, kHi = Mat["TorqueK"]
+    d = float(LA["RootScrew"][i][1:])
+    return LA["RootTorque"][i] * 1000.0 / (kHi * d), LA["RootTorque"][i] * 1000.0 / (kLo * d)
+
+
+def RootStrip(key):
+    """ADDED (#440): the strip strength (N) of the root joint's tapped threads, (ear, arm): engaged length less one
+    pitch at the tip (Mat LeadIn), shear area pi d Le / 2 at 0.58 x the tapped part's yield (#436's formula)."""
+    yld = Mat["StYield"] if key == "A" else Mat["AlYield"]     # plate and arm A mild steel, B 6061
+    se, sa = LA["RootScrew"]
+    le = (min(LA["RootScrewL"][0] - LA["RootBlockY"], LA["PlateT"]) - Mat["LeadIn"][se],
+          min(LA["RootScrewL"][1] - LA["RootBlockX"], LA["ArmX"][1] - LA["ArmX"][0]) - Mat["LeadIn"][sa])
+    return tuple(math.pi * float(s[1:]) * x / 2.0 * 0.58 * yld for s, x in ((se, le[0]), (sa, le[1]))), le
+
+
+def ArmRootLoads(key, pad, M, F):
+    """ADDED (#440): forces in the pad arm's root joint for a moment M (N.mm, about x, from a load F down at the pad).
+    The arm's end bears on the plate at its bottom edge; the arm screws, near the block's top, carry the root's pull
+    T = M / h to the block; the block rocks on its bottom edge on the ear, so its two screws share T in proportion to
+    their heights over that edge. Returns the largest screw tension, the shear per arm screw (T and F shared) and the
+    block's bearing stress on the ear over a 2 mm strip at its bottom edge (ASSUMED width): the ear pushes
+    C = (sum of the screw tensions) - T there."""
+    box, screws, pins, armBot = ArmRoot(key, pad)
+    zb = box[4]
+    h = pins[0][1] - armBot
+    T = M / h
+    hp = pins[0][1] - zb
+    hs = [z - zb for _, z in screws]
+    sc = max(T * hp * d / sum(x * x for x in hs) for d in hs)
+    C = T * (hp * sum(hs) / sum(x * x for x in hs) - 1.0)   # the ear's push on the block's bottom edge
+    return dict(screw=sc, pin=math.hypot(T, F) / len(pins), T=T, bear=C / (2.0 * LA["RootBlockX"]))
 
 
 def Checks(g, fixed, refs, brackets, notch):
@@ -3607,9 +3754,44 @@ def Joints(g, fixed, refs=()):
     rows.append(("library blocks: 4 x M3 per MGN12H into the plate", "M3", m2 / LA["BlockPitch"] / 2,
                  "the S2 couple over the block pitch, on two screws"))
     rows.append(("library belt clamp tab: 2 x M3 cap", "M3", (F2 + hangA) / 2, "the belt's S2 pull shared"))
-    la = abs(LibCarriageY("A")["plateOut"] - g["Col"]["A"][1]) + P["LibPadR1"]
-    rows.append(("library pad arm to plate: 2 x M4, 20 apart in z", "M4", F2 * la / 20.0,
-                 "110 N at the pad's far rim, %.0f out" % la))
+    # CHANGED (#440): the arm's root joint (LA RootBlockX): the worse carriage
+    jr = []
+    for k_ in "AB":
+        la = abs(LibCarriageY(k_)["plateOut"] - g["Col"][k_][1]) + P["LibPadR1"]
+        jr.append((ArmRootLoads(k_, g["LibPMax"], F2 * la, F2), la, k_))
+    rs = max(jr, key=lambda r: r[0]["screw"])
+    rp = max(jr, key=lambda r: r[0]["pin"])
+    rows.append(("library pad arm root block to plate ear: 2 x M4 socket head, 8 apart in z", "M4", rs[0]["screw"],
+                 "110 N at pad %s's far rim, %.0f out; the block rocks on its bottom edge" % (rs[2], rs[1])))
+    for k_ in "AB":
+        st, le = RootStrip(k_)
+        for i, nm in ((0, "ear"), (1, "arm")):
+            pLo, pHi = RootPreload(i)
+            okS = pHi <= st[i] / Mat["StripSF"] + 1e-9
+            bad += 0 if okS else 1
+            out.append("  library pad arm root %s, %s screws %s at %.1f N.m: preload %.0f..%.0f N; tapped in %s, %.2f "
+                       "engaged, strip %.0f N / %.1f = %.0f %s" % (
+                           k_, nm, LA["RootScrew"][i], LA["RootTorque"][i], pLo, pHi,
+                           "mild steel" if k_ == "A" else "6061", le[i], st[i], Mat["StripSF"], st[i] / Mat["StripSF"],
+                           "ok" if okS else "FAILED (preload over it)"))
+    tip = LA["ArmX"][0] + LA["RootScrewL"][1] - LA["RootBlockX"]
+    okT = tip <= LA["ArmX"][1] - 0.5
+    bad += 0 if okT else 1
+    out.append("  library pad arm screws: %s x %.0f flat head, tips at x %.2f, %.2f inside the arm's +x face %s" % (
+        LA["RootScrew"][1], LA["RootScrewL"][1], tip, LA["ArmX"][1] - tip, "ok" if okT else "FAILED (under 0.5)"))
+    # the two countersunk heads on the block's -x face: apart, and inside the face (RootHeadWall)
+    hR = LA["RootHeadD"] / 2
+    py0, py1 = sorted(LA["RootPinY"])
+    walls = (py1 - py0 - 2 * hR, py0 - hR, LA["RootBlockY"] - py1 - hR, LA["RootPinDrop"] - hR)
+    okW = min(walls) >= LA["RootHeadWall"] - 1e-9
+    bad += 0 if okW else 1
+    out.append("  library pad arm screws' heads (d %.2f) on the block's -x face: %.2f apart, %.2f and %.2f to the y "
+               "faces, %.2f to the top %s" % ((LA["RootHeadD"],) + walls +
+                                             ("ok (>= %.1f)" % LA["RootHeadWall"] if okW else
+                                              "FAILED (under %.1f)" % LA["RootHeadWall"],)))
+    rows.append(("library pad arm to root block: 2 x M3 flat head, 8.5 apart in y", "M3", rp[0]["pin"],
+                 "the root's pull %.0f N and 110 N shared, at pad %s, as if slipped (friction %.0f N per screw)" % (
+                     rp[0]["T"], rp[2], Mat["Mu"] * RootPreload(1)[0]), "s"))
     rows.append(("library pad disc to arm: 3 x M4", "M4", F2 / 3, "shear", "s"))
     rows.append(("library spine to base plate: 2 steel angles, 4 x M5, 30 apart", "M5", m2 / 30.0 / 2,
                  "the spine's S2 base moment"))
@@ -3733,8 +3915,35 @@ def Joints(g, fixed, refs=()):
         txt = "  carriage %s block screws (8 x M3): %s" % (key, "all reachable from the plate's outer face" if not blocked
                                                            else "under " + "; ".join(sorted(set(blocked))))
         out.append(txt + ("" if not blocked else " -> the arm is fitted after the block screws (it is a separate part"
-                                                  " screwed to the plate) and its end face is counterbored over their"
-                                                  " heads (not drawn)"))
+                                                  " screwed to the root block) and its root is notched over their"
+                                                  " heads (drawn)"))
+        # ADDED (#440): the M3 heads against the arm and the root block, and the root joint's screws reachable
+        hd, hk = LA["BlockScrewHead"]
+        y0 = c["plateOut"]
+        gaps = []
+        for sx, sz in BlockScrews(g["LibPMin"]):
+            head = CylY(hd / 2, min(y0, y0 + s_ * hk), max(y0, y0 + s_ * hk), sx, sz)
+            for it in parts:
+                if it.Name.startswith(("PadArm", "ArmRoot")) and Near(it.Shape, head, 3.0):
+                    gaps.append((Gap(it.Shape, head), it.Name, sx, sz - top))
+        gmin = min(gaps) if gaps else None
+        okH = gmin is None or gmin[0] >= LA["HeadGap"] - 1e-6
+        bad += 0 if okH else 1
+        out.append("    M3 heads (d %.1f x %.1f, the ISO 4762 maximum) to the arm and the root block: %s %s" % (
+            hd, hk, "nearest %.2f (%s, head at x %.0f z %+.0f)" % gmin if gmin else "none within 3 mm",
+            "ok (>= %.1f)" % LA["HeadGap"] if okH else "FAILED (under %.1f)" % LA["HeadGap"]))
+        box, screws, pins, _ = ArmRoot(key, g["LibPMin"])
+        reach = []
+        for sx, sz in screws:          # from the block's free y face, outward
+            yf = box[2] if s_ < 0 else box[3]
+            reach.append(("ear screw x %.1f" % sx, CylY(3.5, min(yf, yf + s_ * 20.0), max(yf, yf + s_ * 20.0), sx, sz)))
+        for py, pz in pins:            # from the block's -x face, outward
+            reach.append(("arm screw y %.1f" % py, Part.makeCylinder(3.5, 20.0, V(box[0] - 20.0, py, pz), V(1, 0, 0))))
+        hit = ["%s under %s" % (nm, it.Name) for nm, ax in reach for it in parts
+               if not it.Name.startswith("ArmRoot") and Overlap(ax, it.Shape) > 1e-3]
+        bad += len(hit)
+        out.append("    root joint (2 ear screws from the block's free y face, 2 arm screws from its -x face): %s" % (
+            "all reachable with the arm, pad disc and ring fitted" if not hit else "BLOCKED: " + "; ".join(hit)))
     for k in "CD":
         parts = CartCarriage(g, k, PadRange(g, k)[0])
         f, sg = q["Face"][k], q["Sgn"][k]
@@ -4722,6 +4931,7 @@ BomMadeVendor = {"LibSpineFin": "SendCutSend", "LibBasePlate": "SendCutSend", "L
 # ADDED (#410): every part whose file name says laser is cut by SendCutSend at one of its stock thicknesses
 BomMadeVendor.update({k: "SendCutSend" for k, v in PartFiles.items() if v.endswith("_laser")})
 BomMadeVendor["RailStopLib"] = "McMaster-Carr"     # ADDED (#410): cut by hand from bar
+BomMadeVendor["LibArmRoot"] = "McMaster-Carr"      # ADDED (#440): cut by hand from bar
 # ADDED (#436): the spine foot is SendCutSend CNC; the saddle and its spigot are McMaster bar, cut in house
 BomMadeVendor.update({"LibSpineFoot": "SendCutSend (CNC)", "CartSaddle": "McMaster-Carr",
                       "CartSaddleSpigot": "McMaster-Carr"})
@@ -4751,6 +4961,12 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                                                 "and file to 6.0 +0.0/-0.2 tall (the height sets the library's 1.03 "
                                                 "bottom overtravel; it must not grow); 2 x M3 clearance holes drilled "
                                                 "by hand, holes per #427; under SendCutSend's minimum part size"),
+                 # ADDED (#440)
+                 "LibArmRoot": ("ASSUMED", "#427", "6061 rectangular bar 1/2 x 3/4 in, cut 26.9 long, square ends; "
+                                                   "stock size ASSUMED, part number not read; holes drilled by hand "
+                                                   "(holes per #427: 2 x M4 clearance along y at the x centre, 2 x M4 "
+                                                   "countersunk along x); A's and B's are mirror images once drilled; "
+                                                   "under SendCutSend's minimum part size"),
                  "BearingCarrier": ("CHOSEN", "-", "machined: the carriers locate the drive shafts' 608s and so set "
                                                    "the worm-to-wheel mesh, which a laser-cut seat (+-0.127, kerf "
                                                    "taper) does not hold; one setup with 15-36; the 22 H7 seat milled "
@@ -4810,7 +5026,10 @@ def BomFasteners(g, n, items):
     rows = [
         ("library blocks: 4 x M3 per MGN12H into the plate", 0, [("M3 screw", 4 * n["BlockMGN12H"])]),
         ("library belt clamp tab: 2 x M3 cap", 0, [("M3 screw", 2 * n["LibTab"])]),
-        ("library pad arm to plate: 2 x M4, 20 apart in z", 0, [("M4 screw", 2 * n["LibPadArm"])]),
+        ("library pad arm root block to plate ear: 2 x M4 socket head, 8 apart in z", 0,
+         [("M4 screw", 2 * n["LibPadArm"])]),
+        ("library pad arm to root block: 2 x M3 flat head, 8.5 apart in y", 0,
+         [("M3 flat head screw (ISO 10642)", 2 * n["LibPadArm"])]),
         ("library pad disc to arm: 3 x M4", 0, [("M4 screw", 3 * n["LibPadDisc"])]),
         ("library spine to base plate: 2 steel angles, 4 x M5, 30 apart", 0, [("steel angle", 2), ("M5 screw", 4)]),
         ("library base plate to table: 4 x M5, 40 apart in y", 0, [("M5 screw", 4)]),
@@ -5023,7 +5242,7 @@ def BomRows(g, fixed, moving):
                      "towers (UNREAD)" % (LA["FootSpigot"]["Torque"], PC["ClampTorque"], PC["AxialTorque"])])
     fastRows.append(["Fasteners", "Fasteners the model does not count", "", "", "", 0, "-", "-", "-", "-", "-", "-",
                      "OPEN", "#282", "the fin to the spine tube, the idler cheeks to the head plate, the pillow block "
-                     "to the base plate, the carriage plates to their tabs, bias bar and arms, the "
+                     "to the base plate, the carriage plates to their tabs and bias bar, the "
                      "worm housing halves to each other, the worm's set screws and the bearings' retention"])
 
     # ---- parts the model does not draw
