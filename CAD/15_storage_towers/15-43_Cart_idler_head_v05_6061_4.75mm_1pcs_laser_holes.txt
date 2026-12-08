@@ -3,7 +3,7 @@
 Frame: millimetres from the corner of the part's bounding box, as in 15-43_Cart_idler_head_v05_6061_4.75mm_1pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
 Process: laser. Size 4.75 x 37.50 x 37.50.
 
-Laser holes are in the STEP. Holes under the sheet's thickness (4.75), across its edge, tapped or countersunk are not in the STEP: drill them in house from 15-43_Cart_idler_head_v05_6061_4.75mm_1pcs_laser_template.pdf (print it at 100 %), as this table says.
+Laser holes are in the STEP. Holes under the sheet's thickness (4.75), across its edge, tapped, countersunk or counterbored are not in the STEP: drill them in house from 15-43_Cart_idler_head_v05_6061_4.75mm_1pcs_laser_template.pdf (print it at 100 %), as this table says.
 
 Holes of the fastener table (screw size x length, head kind: joint):
   H1       4.75    18.69     6.00  -x   4.8 clearance, 90 deg countersink to 9.16 (M4 flat head flush); in house: drill and countersink (M4 x 18 FHCS: cartridge idler head tongue in the spine's slot: 2 x M4 flat head across the bore)
@@ -11,5 +11,6 @@ Holes of the fastener table (screw size x length, head kind: joint):
   H3       0.00     5.97    33.00  +x   M5 x 0.8 tapped through, tap drill 4.2; in house: drill and tap (M5 x 5 axle: cartridge idler axles: M5, tapped through the idler head (2) and the bottom block (1))
   H4       0.00    31.42    33.00  +x   M5 x 0.8 tapped through, tap drill 4.2; in house: drill and tap (M5 x 5 axle: cartridge idler axles: M5, tapped through the idler head (2) and the bottom block (1))
 
-Other round holes of the part's profile (drawn in the STEP unless marked in house): 4
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

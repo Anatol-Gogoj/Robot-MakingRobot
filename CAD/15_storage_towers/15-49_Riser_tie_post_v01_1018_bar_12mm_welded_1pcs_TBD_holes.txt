@@ -1,0 +1,15 @@
+15-49_Riser_tie_post_v01_1018_bar_12mm_welded_1pcs_TBD: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-49_Riser_tie_post_v01_1018_bar_12mm_welded_1pcs_TBD.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: TBD. Size 12.00 x 24.00 x 200.00.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  none
+
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 5
+  P1      6.00    21.00     0.00  +z   4.50 round hole, bore or arc, 8.0 long; made as the STEP draws it
+  P2      8.50     6.00    15.00  +y   3.50 round hole, bore or arc, 12.0 long; made as the STEP draws it
+  P3      8.50     6.00   100.00  +y   3.50 round hole, bore or arc, 12.0 long; made as the STEP draws it
+  P4      8.50     6.00   185.00  +y   3.50 round hole, bore or arc, 12.0 long; made as the STEP draws it
+  P5      6.00     3.00     0.00  +z   4.50 round hole, bore or arc, 8.0 long; made as the STEP draws it
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

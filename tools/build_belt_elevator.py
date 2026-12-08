@@ -842,9 +842,11 @@ TieJoint = dict(
            TieScrewX=229.2, TieScrewZ=(304.5, 313.5), TieScrewL=8.0,
            SpineScrewZ=(280.0, 292.0), SpineScrewL=8.0, SpineScrewSeatX=228.9, Cbore=(4.0, 4.9)),
     # tightening torques (ASSUMED; dry or with medium threadlocker, Mat TorqueK) and the friction faces (Mat Mu). The M4
-    # into the spine's 3.05 wall engages only 2.45 (its tip stays out of the bore): 0.6 N.m keeps the highest preload
-    # under that thread's strip / 1.3 (1.0 N.m failed it, first run of #458)
-    TorqueM3=0.6, TorqueM4=0.6,
+    # into the spine's 3.05 wall engages only 2.45 (its tip stays out of the bore). CHANGED (storage lead 2026-12-08):
+    # 0.4 N.m, not 0.6: at 0.6 the highest preload with the S2 tension (1065 N) stood close to that thread's strip / 1.3
+    # (1226 N), and a hand over-torque strips it with no warning; the bracket's own friction on the spine (TieJointChecks)
+    # needs only the lowest preload at 0.4 (500 N each)
+    TorqueM3=0.6, TorqueM4=0.4,
 )
 
 
@@ -7270,9 +7272,13 @@ def TieJointChecks(g, fixed):
     dmax = {"S1": Mat["S1Max"], "S2": None, "S3": Mat["S3Max"]}
     preLo = TieJoint["TorqueM3"] * 1000.0 / (kHi * 3.0)
     fric = Mat["Mu"] * 2 * preLo
+    preLoM4 = TieJoint["TorqueM4"] * 1000.0 / (kHi * 4.0)      # ADDED (storage lead): 15-87 on the spine
+    fricM4 = Mat["Mu"] * 2 * preLoM4
     out.append("  prop force: S1 %.1f N (every fill), S2 %.1f N (stall), S3 %.1f N (20 N on the idler head); friction per "
-               "end %.0f N (2 x M3 at %.1f N.m, the lowest preload %.0f N, Mu %.2f)" % (
-                   fs["S1"], fs["S2"], fs["S3"], fric, TieJoint["TorqueM3"], preLo, Mat["Mu"]))
+               "end %.0f N (2 x M3 at %.1f N.m, the lowest preload %.0f N, Mu %.2f); 15-87 on the spine %.0f N (2 x M4 at "
+               "%.1f N.m, the lowest preload %.0f N)" % (
+                   fs["S1"], fs["S2"], fs["S3"], fric, TieJoint["TorqueM3"], preLo, Mat["Mu"], fricM4,
+                   TieJoint["TorqueM4"], preLoM4))
     out.append("  member                   | case | load                                     | deflection            | "
                "stress               | verdict")
 
@@ -7297,6 +7303,12 @@ def TieJointChecks(g, fixed):
             math.sqrt(3) * tau, aAl, "the bridge's twist %.0f, the screws' rocking %.0f, the bar %.0f N/mm; no slip "
             "(%.1f N on %.0f N of friction, >= 1.5): %s" % (tw["twist"], tw["rock"], tw["bar"], f, fric,
                                                           "ok" if slipOk else "FAILED"), slipOk)
+        # ADDED (storage lead 2026-12-08): the bracket 15-87 on the spine's face, its own slip on the 2 x M4's preload
+        slipM4 = f <= fricM4 / 1.5
+        Row("+x bracket on the spine", case, "prop %.1f N in the M4 joint's face" % f, None, None, None, 0.0,
+            "no slip on the spine's face: %.1f N on %.0f N of friction (2 x M4 at %.1f N.m, the lowest preload %.0f N "
+            "each, Mu %.2f), >= 1.5: %s" % (f, fricM4, TieJoint["TorqueM4"], preLoM4, Mat["Mu"],
+                                            "ok" if slipM4 else "FAILED"), slipM4)
         pp = tjk["P"]
         sigLeg = f * pp["lU"] / (pp["yP"] * pp["xP"] ** 2 / 6)
         Row("+x joint (15-87, spine)", case, "prop %.1f N, %.1f over its bottom edge" % (f, pp["lever"]),
@@ -8921,7 +8933,8 @@ def RecLine(n, rec, bbMin, it, key):
         lz = (op in ("clear",) and dia >= PartThick(key, it.Shape) - 1e-6 and _Parallel(f.D, SheetNormal(it.Shape))) or (
             op == "slot")
         how = "laser" if lz else ("in house: drill and tap" if op == "tap" else "in house: drill" + (
-            " and countersink" if op == "csk" else ""))
+            " and countersink" if op == "csk" else (" and counterbore (not on SendCutSend's part)" if op == "cbore"
+                                                    else "")))
         if op == "tap" and IsEdgeTap(f, it):
             how = "in house, on the mill: drill and tap the edge (the edge-tap rule)"
     elif proc == "printed":
@@ -8934,7 +8947,124 @@ def RecLine(n, rec, bbMin, it, key):
         n, e.x, e.y, e.z, AxisName(f.D), what, how, f.Size, f.L, f.Kind, f.Label)
 
 
-def WritePartNotes(outDir, key, it, shopNotes, fasts):
+# ADDED (#458; coordinator and storage lead 2026-12-08, the #461 requote found 15-44 and 15-45's screw access holes in no
+# notes file): every round face (cylinder or cone, a hole, bore or arc) of a part's model gets a line in its _holes.txt.
+# A face on a fastener-table hole's axis at that hole's own radius (its counterbore's, its countersink's cone) is the
+# H line already; a bearing seat is an S line (the Fits section); a carriage's screw access hole is an A line, named
+# with the block screw it serves; anything else is a P line with its position, axis, diameter and depth. HoleCoverage()
+# assigns the tags; Main() checks that every face of every exported part has one and that every part with a round face
+# has a notes file
+PartNotesExtra = {
+    # ADDED (#458, storage lead): the torques the drawings and notes carry
+    "TieBracketP": "Assembly: 2 x M4 x 8 socket head into the cartridge spine's 3.05 wall at 0.4 N.m at most (2.45 of "
+                   "thread: a hand over-torque strips it with no warning); the tie's 2 x M3 x 8 at 0.6 N.m.",
+    "CartSpine": "Assembly: the StorageTie bracket 15-87's 2 x M4 x 8 into this wall at 0.4 N.m at most (2.45 of thread).",
+    "TieBracketN": "Assembly: 2 x M3 x 8 from the head plate's counterbores and the tie's 2 x M3 x 8, each 0.6 N.m.",
+}
+
+
+def _AxisLabel(d):
+    for v_, nm in ((XP, "+x"), (YP, "+y"), (ZP, "+z"), (XN, "-x"), (YN, "-y"), (ZN, "-z")):
+        if (d - v_).Length < 1e-6:
+            return nm
+    return "(%.3f, %.3f, %.3f)" % (d.x, d.y, d.z)
+
+
+def HoleCoverage(key, it, recs):
+    """ADDED (#458): every round face of a part's model with its tag (see PartNotesExtra's head). Returns a list of dicts:
+    tag (H, S, A, P), n (the H line's number for H and the coaxial H for A), kind, d (axis), p (point on it), r, s0,
+    s1."""
+    out = []
+    groups = HoleGroups(it.Shape)
+    for g_ in groups.values():
+        coax = []
+        for i, rec in enumerate(recs):
+            f = rec["f"]
+            w = f.P0 - g_["p"]
+            if _Parallel(f.D, g_["d"]) and (w - g_["d"] * w.dot(g_["d"])).Length < 0.05:
+                coax.append((i, rec))
+        merged = {}
+        for kind, r, s0, s1 in g_["faces"]:
+            k_ = (kind, round(r, 3))
+            m = merged.setdefault(k_, [s0, s1])
+            m[0], m[1] = min(m[0], s0), max(m[1], s1)
+        for (kind, r), (s0, s1) in sorted(merged.items(), key=lambda kv: (kv[1][0], kv[0][1])):
+            tag, n = "P", None
+            for i, rec in coax:
+                rr = [rec["r"]] + ([rec["extra"][0]] if rec["op"] == "cbore" else [])
+                if (kind == "Cylinder" and any(abs(r - x) < 0.02 for x in rr)) or (kind == "Cone" and rec["op"] == "csk"):
+                    tag, n = "H", i + 1
+                    break
+            if tag == "P" and key in SeatFits and kind == "Cylinder" and abs(2 * r - SeatFits[key][0]) < 0.02:
+                tag = "S"
+            if tag == "P" and key in ("CarriageArmC", "CarriageArmD") and abs(r - PC["ScrewAccessR"]) < 0.02 and coax:
+                tag, n = "A", coax[0][0] + 1
+            out.append(dict(tag=tag, n=n, kind=kind, d=g_["d"], p=g_["p"], r=r, s0=s0, s1=s1))
+    return out
+
+
+def CoverLines(key, it, cov, bbMin):
+    """ADDED (#458): the A, S and P lines of a part's notes (HoleCoverage)."""
+    lines, na, np_ = [], 0, 0
+    proc = PartProcess(key)
+    t = PartThick(key, it.Shape) if proc == "laser" else None
+    n_ = SheetNormal(it.Shape) if proc == "laser" else None
+    for c in cov:
+        if c["tag"] == "H":
+            continue
+        e = c["p"] + c["d"] * c["s0"] - bbMin
+        dia, dep = 2 * c["r"], c["s1"] - c["s0"]
+        where = "%7.2f  %7.2f  %7.2f  %s" % (e.x, e.y, e.z, _AxisLabel(c["d"]))
+        if c["tag"] == "A":
+            na += 1
+            lines.append("  A%-3d %s   %.1f screw access hole, %.1f deep: through the web's root, coaxial with H%d "
+                         "(drive its screw through it); drill from the plate's outer face" % (na, where, dia, dep, c["n"]))
+        elif c["tag"] == "S":
+            lines.append("  S    %s   %.1f H7 seat, %.1f deep (Fits below)" % (where, dia, dep))
+        else:
+            np_ += 1
+            if c["kind"] == "Cone":
+                what = "%.2f cone (a chamfer or countersink's widest), %.1f long" % (dia, dep)
+            else:
+                what = "%.2f round hole, bore or arc, %.1f long" % (dia, dep)
+            if proc == "laser":
+                lz = c["kind"] == "Cylinder" and dia >= t - 1e-6 and _Parallel(c["d"], n_)
+                how = "laser (in the STEP)" if lz else "in house (from the template)"
+            elif proc == "printed":
+                how = "printed (in the STEP)"
+            else:
+                how = "made as the STEP draws it"
+            lines.append("  P%-3d %s   %s; %s" % (np_, where, what, how))
+    return lines
+
+
+def NotesCoverCheck(key, it, lines, cov):
+    """ADDED (#458): read a part's notes text back: every round face (HoleCoverage) has its line: an H face the H line of
+    its number; an A, S or P face a line of that tag at its entry point (the STEP's frame, 0.01), axis and diameter
+    (0.06). Returns the faces with no line."""
+    bb = it.Shape.BoundBox
+    bbMin = V(bb.XMin, bb.YMin, bb.ZMin)
+    hs = set(int(m.group(1)) for m in (re.match(r"^\s+H(\d+)\s", l_) for l_ in lines) if m)
+    rows = []
+    for l_ in lines:
+        m = re.match(r"^\s+([ASP])\d*\s+(-?\d+\.\d+)\s+(-?\d+\.\d+)\s+(-?\d+\.\d+)\s+(\S+)\s+(\d+\.\d+)", l_)
+        if m:
+            rows.append((m.group(1), float(m.group(2)), float(m.group(3)), float(m.group(4)), m.group(5),
+                         float(m.group(6))))
+    miss = []
+    for c in cov:
+        if c["tag"] == "H":
+            if c["n"] not in hs:
+                miss.append(c)
+            continue
+        e = c["p"] + c["d"] * c["s0"] - bbMin
+        if not any(t_ == c["tag"] and abs(x_ - e.x) < 0.011 and abs(y_ - e.y) < 0.011 and abs(z_ - e.z) < 0.011 and
+                   ax_ == _AxisLabel(c["d"]) and abs(d_ - 2 * c["r"]) < 0.06 for t_, x_, y_, z_, ax_, d_ in rows):
+            miss.append(c)
+    return miss
+
+
+def WritePartNotes(outDir, key, it, shopNotes, fasts, textOnly=False):
     """ADDED (#427): <stem>_holes.txt. Returns the hole records (for the drawing)."""
     stem = PartFiles[key]
     bb = it.Shape.BoundBox
@@ -8946,8 +9076,8 @@ def WritePartNotes(outDir, key, it, shopNotes, fasts):
              "model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in." % stem,
              "Process: %s. Size %.2f x %.2f x %.2f." % (proc, bb.XLength, bb.YLength, bb.ZLength), ""]
     if proc == "laser":
-        lines.append("Laser holes are in the STEP. Holes under the sheet's thickness (%.2f), across its edge, tapped or "
-                     "countersunk are not in the STEP: drill them in house from %s_template.pdf (print it at 100 %%), "
+        lines.append("Laser holes are in the STEP. Holes under the sheet's thickness (%.2f), across its edge, tapped, "
+                     "countersunk or counterbored are not in the STEP: drill them in house from %s_template.pdf (print it at 100 %%), "
                      "as this table says." % (PartThick(key, it.Shape), stem))
         lines.append("")
     lines.append("Holes of the fastener table (screw size x length, head kind: joint):")
@@ -8961,9 +9091,14 @@ def WritePartNotes(outDir, key, it, shopNotes, fasts):
                   "  %.0f H7 seat (%.3f..%.3f) for the %s, %s; outer ring stationary, light radial load (#427). The "
                   "STEP has a %.1f pilot, %.1f short of a blind seat's floor: bore it to size on the mill and face the "
                   "floor to its depth, +0.05/0." % (dn, dn, dn + H7Up[dn], what, where, dn - PilotAllow, PilotShort)]
-    groups = [g_ for g_, why in shopNotes if why == "in house"]
-    lines += ["", "Other round holes of the part's profile (drawn in the STEP unless marked in house): %d" % (
-        len(shopNotes))]
+    # CHANGED (#458): every other round face listed (HoleCoverage), not only counted
+    cov = CoverLines(key, it, HoleCoverage(key, it, recs), bbMin)
+    lines += ["", "Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, "
+                  "what, how): %d" % len(cov)] + (cov or ["  none"])
+    if key in PartNotesExtra:
+        lines += ["", PartNotesExtra[key]]
+    if textOnly:
+        return lines
     lines.append("General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.")
     path = os.path.join(outDir, stem + "_holes.txt")
     open(path, "w", encoding="ascii", newline="\n").write("\n".join(lines) + "\n")
@@ -9128,6 +9263,9 @@ def WriteDrawing(outDir, key, it, shop, recs):
                  bbI.XLength, bbI.YLength, bbI.ZLength, stem)]
     for n, r in enumerate(recs):
         lines.append(RecLine(n + 1, r, bbMin, it, key)[:215])
+    lines += [x_[:215] for x_ in CoverLines(key, it, HoleCoverage(key, it, recs), bbMin)]     # ADDED (#458)
+    if key in PartNotesExtra:
+        lines.append(PartNotesExtra[key][:215])
     if key in SeatFits:
         dn, what, where = SeatFits[key]
         lines.append("FIT: %.0f H7 (%.3f..%.3f) for the %s, %s; depth +0.05/0. The STEP has a %.1f pilot." % (
@@ -9296,6 +9434,17 @@ def Main():
                 orphan.append("%s at (%.1f, %.1f, %.1f)" % (PartFiles[k], g_["p"].x, g_["p"].y, g_["p"].z))
     bad += len(orphan)
     nPil = sum(1 for k in shopNotes for g_, why in shopNotes[k] if why == "pilot")
+    # ADDED (#458): every round face of every part has a notes line (HoleCoverage)
+    coverOf = {k: HoleCoverage(k, first[k], recsOf[k]) for k in first}
+    untagged = []
+    for k, cv in sorted(coverOf.items()):
+        if not cv:
+            continue
+        txt = WritePartNotes(None, k, first[k], shopNotes[k], fasts, textOnly=True)
+        untagged += ["%s (%s %s d %.2f)" % (PartFiles[k], c["tag"], c["kind"], 2 * c["r"])
+                     for c in NotesCoverCheck(k, first[k], txt, cv)]
+    bad += len(untagged)
+    nTag = {t_: sum(1 for cv in coverOf.values() for c in cv if c["tag"] == t_) for t_ in "HSAP"}
     lines = ["Part files", "  every part STEP holds exactly one valid solid, also as written and read back (a vendor "
              "reads more as an assembly): %d parts ok" % len(parts),
              "  (#427) every copy of a part is its first copy turned, so one file makes them all: %s" % (
@@ -9304,7 +9453,12 @@ def Main():
              "on its part's template), %d bearing seats as %.1f-under pilots (finished on the mill)" % (
                  nIn, nPil, PilotAllow),
              "  (#427) every hole a laser part's STEP leaves out is a hole of the fastener table, so its template shows "
-             "it: %s" % ("ok" if not orphan else "FAILED: " + "; ".join(orphan)), ""]
+             "it: %s" % ("ok" if not orphan else "FAILED: " + "; ".join(orphan)),
+             "  (#458) every round face (cylinder or cone) of every part's model has a line in its _holes.txt, and "
+             "every part with one has the file: %d faces in %d parts: %d fastener holes (H), %d seats (S), %d screw "
+             "access holes (A), %d other (P): %s" % (
+                 sum(nTag.values()), sum(1 for cv in coverOf.values() if cv), nTag["H"], nTag["S"], nTag["A"],
+                 nTag["P"], "ok" if not untagged else "FAILED: " + "; ".join(untagged)), ""]
     at = checks.index("Not modelled") if "Not modelled" in checks else len(checks)
     checks[at:at] = lines
     outDir = os.path.join(Root, *OutDir)
@@ -9350,7 +9504,7 @@ def Main():
     nNotes = nTpl = nDrw = 0
     for key, it in sorted(first.items()):
         recs = recsOf[key]
-        if recs or key in SeatFits or shopNotes[key]:
+        if recs or key in SeatFits or shopNotes[key] or coverOf[key]:      # CHANGED (#458): any round face
             WritePartNotes(outDir, key, it, shopNotes[key], fasts)
             nNotes += 1
         proc = PartProcess(key)

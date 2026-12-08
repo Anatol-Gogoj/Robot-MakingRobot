@@ -16,5 +16,7 @@ Holes of the fastener table (screw size x length, head kind: joint):
   H10     32.43    27.75    70.44  -z   M3 x 0.5 tapped 7.0 deep (full thread), tap drill 2.5 x 9.0 deep; drill and tap (M3 x 12 FHCS: cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge)
   H11     54.10    45.48    70.44  -z   M3 x 0.5 tapped 7.0 deep (full thread), tap drill 2.5 x 9.0 deep; drill and tap (M3 x 12 FHCS: cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge)
 
-Other round holes of the part's profile (drawn in the STEP unless marked in house): 0
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 2
+  A1     81.16    59.59    40.70  +y   4.5 screw access hole, 10.6 deep: through the web's root, coaxial with H5 (drive its screw through it); drill from the plate's outer face
+  A2     81.16    59.59    53.70  +y   4.5 screw access hole, 10.6 deep: through the web's root, coaxial with H6 (drive its screw through it); drill from the plate's outer face
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

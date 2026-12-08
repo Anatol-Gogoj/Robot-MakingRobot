@@ -102,7 +102,7 @@ Cartridge (the control box out: the cartridge shaft goes in or out only with the
 
    Recheck the torque after a day; a printed joint creeps.
 5. The StorageTie's +x bracket 15-87 on the spine's -x face under the tie's line: 2 x M4 x 8 socket head in its
-   counterbores, tapped through the spine's wall; the tips stop 0.6 short of the bore, where D's beam cable runs, so
+   counterbores, tapped through the spine's wall, 0.4 N.m at most with a torque driver; the tips stop 0.6 short of the bore, where D's beam cable runs, so
    use no longer screw. That margin rests on the tube's nominal 0.120 in wall: measure the wall at the -x face before
    drilling, and after fitting check with a probe through the bore that no tip stands in it. The spine's PE lead is now at z 262, under the bracket (#458). Then the idler head, the belt,
    the StorageTie (Library, step 7).
@@ -268,4 +268,4 @@ A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by f
 | Library pad arm to its root block (#440) | 2 x M3 x 18 flat head, from the block's -x face | 1.0 N.m | medium strength |
 | StorageTie -x bracket 15-88 to the head plate's arm (#458) | 2 x M3 x 8 socket head, in the arm's counterbores | 0.6 N.m | medium strength |
 | StorageTie to its brackets 15-88 and 15-87 (#458) | 2 x M3 x 8 socket head per end, from the tie's -y side | 0.6 N.m | medium strength |
-| StorageTie +x bracket 15-87 to the cartridge spine (#458) | 2 x M4 x 8 socket head, in its counterbores | 0.6 N.m | medium strength |
+| StorageTie +x bracket 15-87 to the cartridge spine (#458) | 2 x M4 x 8 socket head, in its counterbores | 0.4 N.m at most (2.45 of thread in the tube's wall: an over-torque strips it with no warning) | medium strength |

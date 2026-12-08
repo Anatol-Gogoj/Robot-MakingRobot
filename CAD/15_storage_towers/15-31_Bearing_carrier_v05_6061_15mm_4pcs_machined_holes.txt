@@ -10,5 +10,7 @@ Holes of the fastener table (screw size x length, head kind: joint):
 Fits:
   22 H7 seat (22.000..22.021) for the 608-2Z outer ring, P SeatDepth608 from the cavity face, a 1.5 lip outboard; outer ring stationary, light radial load (#427). The STEP has a 21.5 pilot, 0.2 short of a blind seat's floor: bore it to size on the mill and face the floor to its depth, +0.05/0.
 
-Other round holes of the part's profile (drawn in the STEP unless marked in house): 1
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 2
+  P1     15.00     0.00    33.65  +y   19.60 round hole, bore or arc, 1.5 long; made as the STEP draws it
+  S      15.00     1.50    33.65  +y   22.0 H7 seat, 5.5 deep (Fits below)
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

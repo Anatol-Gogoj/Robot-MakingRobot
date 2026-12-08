@@ -354,25 +354,31 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
   structural checks: 0 failed
 
 StorageTie end joints (ADDED #458; storage lead 2026-12-08): flat tie, side brackets 15-88 (-x) and 15-87 (+x), friction joints
-  prop force: S1 3.2 N (every fill), S2 44.1 N (stall), S3 20.3 N (20 N on the idler head); friction per end 300 N (2 x M3 at 0.6 N.m, the lowest preload 1000 N, Mu 0.15)
+  prop force: S1 3.2 N (every fill), S2 44.1 N (stall), S3 20.3 N (20 N on the idler head); friction per end 300 N (2 x M3 at 0.6 N.m, the lowest preload 1000 N, Mu 0.15); 15-87 on the spine 150 N (2 x M4 at 0.4 N.m, the lowest preload 500 N)
   member                   | case | load                                     | deflection            | stress               | verdict
   -x joint (15-88, arm)    | S1   | prop 3.2 N, 14.0 under the arm           | 0.0014 mm (<= 0.05)   | 0.8 MPa (<= 184)     | ok
       the bridge's twist 2422, the screws' rocking 88770, the bar 173107 N/mm; no slip (3.2 N on 300 N of friction, >= 1.5): ok
+  +x bracket on the spine  | S1   | prop 3.2 N in the M4 joint's face        | -                     | -                    | ok
+      no slip on the spine's face: 3.2 N on 150 N of friction (2 x M4 at 0.4 N.m, the lowest preload 500 N each, Mu 0.15), >= 1.5: ok
   +x joint (15-87, spine)  | S1   | prop 3.2 N, 39.0 over its bottom edge    | 0.0001 mm (<= 0.05)   | 0.3 MPa (<= 184)     | ok
       the block rocking on the M4 and the wall 55208, its upper part 146254 N/mm (wall 416853 per screw); no slip (3.2 N on 300 N): ok
   -x joint (15-88, arm)    | S2   | prop 44.1 N, 14.0 under the arm          | 0.0189 mm             | 10.9 MPa (<= 184)    | ok
       the bridge's twist 2422, the screws' rocking 88770, the bar 173107 N/mm; no slip (44.1 N on 300 N of friction, >= 1.5): ok
+  +x bracket on the spine  | S2   | prop 44.1 N in the M4 joint's face       | -                     | -                    | ok
+      no slip on the spine's face: 44.1 N on 150 N of friction (2 x M4 at 0.4 N.m, the lowest preload 500 N each, Mu 0.15), >= 1.5: ok
   +x joint (15-87, spine)  | S2   | prop 44.1 N, 39.0 over its bottom edge   | 0.0011 mm             | 3.6 MPa (<= 184)     | ok
       the block rocking on the M4 and the wall 55208, its upper part 146254 N/mm (wall 416853 per screw); no slip (44.1 N on 300 N): ok
   -x joint (15-88, arm)    | S3   | prop 20.3 N, 14.0 under the arm          | 0.0087 mm (<= 0.50)   | 5.0 MPa (<= 184)     | ok
       the bridge's twist 2422, the screws' rocking 88770, the bar 173107 N/mm; no slip (20.3 N on 300 N of friction, >= 1.5): ok
+  +x bracket on the spine  | S3   | prop 20.3 N in the M4 joint's face       | -                     | -                    | ok
+      no slip on the spine's face: 20.3 N on 150 N of friction (2 x M4 at 0.4 N.m, the lowest preload 500 N each, Mu 0.15), >= 1.5: ok
   +x joint (15-87, spine)  | S3   | prop 20.3 N, 39.0 over its bottom edge   | 0.0005 mm (<= 0.50)   | 1.7 MPa (<= 184)     | ok
       the block rocking on the M4 and the wall 55208, its upper part 146254 N/mm (wall 416853 per screw); no slip (20.3 N on 300 N): ok
   threads (engaged length less one pitch's lead-in; strip pi d Le / 2 x 0.58 x yield of the tapped part; the highest preload plus the S2 tension at most strip / 1.3; M3 in a bracket engaged >= 4.5, storage lead):
     tie screws in 15-88      M3 at 0.6 N.m: engaged 6.12 (>= 4.5), preload up to 1333 N + S2 0 N, strip 4239 / 1.3 = 3261  ok
     tie screws in 15-87      M3 at 0.6 N.m: engaged 6.12 (>= 4.5), preload up to 1333 N + S2 0 N, strip 4239 / 1.3 = 3261  ok
     arm screws in 15-88      M3 at 0.6 N.m: engaged 6.44 (>= 4.5), preload up to 1333 N + S2 51 N, strip 4481 / 1.3 = 3447  ok
-    15-87 to the spine wall  M4 at 0.6 N.m: engaged 2.45, preload up to 1000 N + S2 65 N, strip 1594 / 1.3 = 1226  ok
+    15-87 to the spine wall  M4 at 0.4 N.m: engaged 2.45, preload up to 667 N + S2 65 N, strip 1594 / 1.3 = 1226  ok
   15-87's M4 x 8 tips at x 236.90, 0.60 short of the spine's bore face (x 237.50; nothing may stand in the bore)  ok
   the tie's 5 holes (laser, 3.4 and 5.5, over its 1.88): edge distance >= 1.5 d; least 1.50 d (4.50 at (229.20, 304.50))  ok
   the joints' 8 socket heads to every moving part over 13 states per tower: nearest 3.62 (CarriagePlateA, lib state 12)  ok (>= 1.0)
@@ -667,6 +673,7 @@ Part files
   (#427) every copy of a part is its first copy turned, so one file makes them all: ok
   (#427) the STEPs as the shop gets them: 142 round holes of laser parts left for in-house drilling (each on its part's template), 4 bearing seats as 0.5-under pilots (finished on the mill)
   (#427) every hole a laser part's STEP leaves out is a hole of the fastener table, so its template shows it: ok
+  (#458) every round face (cylinder or cone) of every part's model has a line in its _holes.txt, and every part with one has the file: 427 faces in 75 parts: 355 fastener holes (H), 4 seats (S), 4 screw access holes (A), 64 other (P): ok
 
 Not modelled
   belt and rack teeth; the screws themselves (CHANGED #427: their holes are cut from the fastener table and

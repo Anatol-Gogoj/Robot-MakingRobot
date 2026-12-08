@@ -3,7 +3,7 @@
 Frame: millimetres from the corner of the part's bounding box, as in 15-41_Cart_base_bar_v06_1018_6.35mm_1pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
 Process: laser. Size 17.75 x 85.72 x 6.35.
 
-Laser holes are in the STEP. Holes under the sheet's thickness (6.35), across its edge, tapped or countersunk are not in the STEP: drill them in house from 15-41_Cart_base_bar_v06_1018_6.35mm_1pcs_laser_template.pdf (print it at 100 %), as this table says.
+Laser holes are in the STEP. Holes under the sheet's thickness (6.35), across its edge, tapped, countersunk or counterbored are not in the STEP: drill them in house from 15-41_Cart_base_bar_v06_1018_6.35mm_1pcs_laser_template.pdf (print it at 100 %), as this table says.
 
 Holes of the fastener table (screw size x length, head kind: joint):
   H1       8.22    42.86     6.35  -z   M5 x 0.8 tapped through, tap drill 4.2; in house: drill and tap (M5 x 90 SHCS: cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar)
@@ -13,5 +13,6 @@ Holes of the fastener table (screw size x length, head kind: joint):
   H5       4.75    71.20     6.35  -z   4.5 clearance, through; in house: drill (M4 x 14 SHCS: cartridge base bar to posts: 2 x M4 each)
   H6       4.75    81.20     6.35  -z   4.5 clearance, through; in house: drill (M4 x 14 SHCS: cartridge base bar to posts: 2 x M4 each)
 
-Other round holes of the part's profile (drawn in the STEP unless marked in house): 6
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

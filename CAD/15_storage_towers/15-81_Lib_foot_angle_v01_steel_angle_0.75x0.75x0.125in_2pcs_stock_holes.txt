@@ -7,5 +7,6 @@ Holes of the fastener table (screw size x length, head kind: joint):
   H1       7.00    15.88     9.65  +y   5.5 clearance, through; drill (M5 x 11 SHCS: library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each)
   H2       7.00     7.55     3.17  -z   5.5 clearance, through; drill (M5 x 10 SHCS: library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each)
 
-Other round holes of the part's profile (drawn in the STEP unless marked in house): 0
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

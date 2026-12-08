@@ -13,5 +13,6 @@ Holes of the fastener table (screw size x length, head kind: joint):
   H7      19.60    19.05     3.00  -y   M3 x 0.5 tapped 6.0 deep (full thread), drawn at the 3.0 major diameter, roll-tapped (form tap) by SendCutSend at its own drill, 8.0 deep; SendCutSend CNC tapping (roll tap): M3, 6.0 deep (M3 x 11 SHCS: library rail stops into the foot: 2 x M3 each)
   H8      34.10    19.05     3.00  -y   M3 x 0.5 tapped 6.0 deep (full thread), drawn at the 3.0 major diameter, roll-tapped (form tap) by SendCutSend at its own drill, 8.0 deep; SendCutSend CNC tapping (roll tap): M3, 6.0 deep (M3 x 11 SHCS: library rail stops into the foot: 2 x M3 each)
 
-Other round holes of the part's profile (drawn in the STEP unless marked in house): 8
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

@@ -3,7 +3,7 @@
 Frame: millimetres from the corner of the part's bounding box, as in 15-12_Lib_spine_fin_v05_6061_4.76mm_1pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
 Process: laser. Size 4.76 x 59.50 x 325.74.
 
-Laser holes are in the STEP. Holes under the sheet's thickness (4.76), across its edge, tapped or countersunk are not in the STEP: drill them in house from 15-12_Lib_spine_fin_v05_6061_4.76mm_1pcs_laser_template.pdf (print it at 100 %), as this table says.
+Laser holes are in the STEP. Holes under the sheet's thickness (4.76), across its edge, tapped, countersunk or counterbored are not in the STEP: drill them in house from 15-12_Lib_spine_fin_v05_6061_4.76mm_1pcs_laser_template.pdf (print it at 100 %), as this table says.
 
 Holes of the fastener table (screw size x length, head kind: joint):
   H1       0.00    29.50    25.50  +x   5.5 clearance, through; laser (M5 x 16 SHCS: library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin)
@@ -11,5 +11,6 @@ Holes of the fastener table (screw size x length, head kind: joint):
   H3       0.00    29.50   173.65  +x   4.8 clearance, through; laser (M4 x 10 SHCS: library fin to spine tube: 2 x M4, tapped in the tube's -x wall)
   H4       0.00    29.50   283.65  +x   4.8 clearance, through; laser (M4 x 10 SHCS: library fin to spine tube: 2 x M4, tapped in the tube's -x wall)
 
-Other round holes of the part's profile (drawn in the STEP unless marked in house): 4
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

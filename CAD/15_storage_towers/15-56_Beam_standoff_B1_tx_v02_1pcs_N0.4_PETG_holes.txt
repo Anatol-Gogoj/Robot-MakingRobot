@@ -7,5 +7,6 @@ Holes of the fastener table (screw size x length, head kind: joint):
   H1       2.50     2.50     2.50  -z   3.4 clearance, through; printed (M3 x 7 BHCS: beam standoffs to the library head plate: 2 x M3 button head (ISO 7380) each, tapped into the plate)
   H2       9.00     2.50     2.50  -z   3.4 clearance, through; printed (M3 x 7 BHCS: beam standoffs to the library head plate: 2 x M3 button head (ISO 7380) each, tapped into the plate)
 
-Other round holes of the part's profile (drawn in the STEP unless marked in house): 0
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

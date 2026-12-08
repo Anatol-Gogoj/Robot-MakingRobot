@@ -3,7 +3,7 @@
 Frame: millimetres from the corner of the part's bounding box, as in 15-22_Lib_tab_B_v04_6061_6.35mm_1pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
 Process: laser. Size 6.35 x 27.53 x 24.00.
 
-Laser holes are in the STEP. Holes under the sheet's thickness (6.35), across its edge, tapped or countersunk are not in the STEP: drill them in house from 15-22_Lib_tab_B_v04_6061_6.35mm_1pcs_laser_template.pdf (print it at 100 %), as this table says.
+Laser holes are in the STEP. Holes under the sheet's thickness (6.35), across its edge, tapped, countersunk or counterbored are not in the STEP: drill them in house from 15-22_Lib_tab_B_v04_6061_6.35mm_1pcs_laser_template.pdf (print it at 100 %), as this table says.
 
 Holes of the fastener table (screw size x length, head kind: joint):
   H1       4.85    11.50     6.00  -x   M3 x 0.5 tapped through, tap drill 2.5; in house: drill and tap (M3 x 11 SHCS: library belt clamp plate and rack to the tab: 2 x M3 through both, tapped through the tab)
@@ -12,5 +12,6 @@ Holes of the fastener table (screw size x length, head kind: joint):
   H4       3.17    27.53    12.00  -y   M3 x 0.5 tapped 6.0 deep (full thread), tap drill 2.5 x 7.3 deep; in house, on the mill: drill and tap the edge (the edge-tap rule) (M3 x 12 SHCS: library tab to its carriage plate: 3 x M3 along y, edge-tapped in the tab's end)
   H5       3.17    27.53    20.00  -y   M3 x 0.5 tapped 6.0 deep (full thread), tap drill 2.5 x 7.3 deep; in house, on the mill: drill and tap the edge (the edge-tap rule) (M3 x 12 SHCS: library tab to its carriage plate: 3 x M3 along y, edge-tapped in the tab's end)
 
-Other round holes of the part's profile (drawn in the STEP unless marked in house): 5
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

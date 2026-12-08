@@ -458,6 +458,8 @@ RequotePrices = {
     "15-68": (3.44, "deburring not offered; arrives Dec 12", ""),
     "15-72": (1.60, ".135 CRS, the 2-piece unit price, deburring not offered; arrives Dec 12", NotStocked),
     "15-85": (2.70, ".135 CRS, the 2-piece unit price, deburring not offered; arrives Dec 12", NotStocked),
+    # ADDED (#458, coordinator 2026-12-08): #461's price for 15-86 v02 x 8 ($3.84 for the 8)
+    "15-86": (0.48, ".074 CRS, cut only, the 8-piece unit price ($3.84 for 8); arrives Dec 12", ""),
     "15-11": (305.04, "CNC 6061-T6, no finish, with SendCutSend's roll taps (4 x M5, 4 x M3, +16.00); arrives Dec 14",
               " Its tapped holes are modelled at the major diameter (5.0, 3.0), at the top of the roll taps' ranges: "
               "confirm with SendCutSend before ordering."),
