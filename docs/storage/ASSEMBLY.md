@@ -57,14 +57,18 @@ plate):
    comes out from above with the worm (#441); it no longer needs +x room past the cartridge housing.
 5. The spine: foot, tube and fin as above. Then the rails with their blocks (screw the rails to the tube on the bench
    first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451), the rail stops, the carriage plates (all 8 M3 block screws first), the bias bar and tabs. Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 18 flat head, from the block's -x face), then the disc and ring. The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
-6. The head plate with its cheeks, the 625 bearings, the pulley and its shaft; the angles; then the belt.
+6. The head plate with its cheeks on their 4 draw screws (M3 x 14, backed off: the cheek tops 2.5 under the plate),
+   the 625 bearings, the pulley and its shaft; the angles. Then the belt, the racks and clamp plates (Belt, below).
 7. The StorageTie, then the cages and the stacks.
 
 Cartridge (the control box out: the cartridge shaft goes in or out only with the box lifted out; on its sole, 15-63):
 1. The bearing carriers (2 x M4 flat head each, from below into its foot), the lower housing half (4 x M3 x 10 low
    head from above through its floor's corners, tapped in the sole) and the wheel with its two drive spacers.
 2. The posts (1 x M5 flat head each, from below), the bottom idler block and its angle (2 x M3 flat head from above,
-   tapped into the sole), and the base bar.
+   tapped into the sole), and the base bar. Build the bottom idler on its block before the lower housing goes on: the
+   axle, the shims, the idler and its thin nut, torqued with threadlocker from -x while that side is open. The lower
+   housing is lowered over the nut afterwards (its full-height relief passes it; the check report tests it, #439);
+   with the housing on, the nut can no longer be held (#451).
 3. The shaft from +x, then the pulley under the base bar, the roll pin and the end play check, the worm unit and the
    upper half and its 2 studs (Worm stage).
 4. The saddle, the spigot and the axial M5, then the tube and its 2 x M4 (above). Then the rails and blocks, and carriages C and D.
@@ -170,6 +174,28 @@ Service (the inspection after a crash, or a wheel swap):
   with the wheel inside it, and take it out sideways (cartridge: toward -y, under the tubes). The sole, its straps,
   shims and plumb are never touched; re-teach the picks after. Drill
   the spare's hub through the shaft's own hole in the jig, or co-drill it with the spare shaft.
+
+## Belt (#439)
+
+`BELT_TENSION.md` has the gauge, the targets and the bench steps.
+1. Cut each loop in two pieces. Library: the lower piece runs from tab A's lower end round the drive to tab B's lower
+   end, and the upper piece from tab B's upper end over the idler to tab A's upper end. The lower piece's length sets
+   PA + PB (K), one tooth at a time.
+2. Library clamp: set each rack (15-69) in its tab's pocket, lay both belt ends on it, teeth in its teeth, the ends
+   short of each other. Fit the clamp plate (15-72) and its 2 x M3 (at the rack's +y side) through the plate and the
+   rack into the tab.
+3. Cartridge clamp: with the carriage off its blocks, lay the rack (15-70) on the blocks, mesh both belt ends on it,
+   and screw the carriage down onto the blocks (its groove is the cap).
+4. Library tension: with B at its lowest pad, turn the cheeks' 4 draw screws in turn, at most a quarter turn each,
+   cheeks level, until B's upper span rings at the set frequency (131 Hz at 33 N on 239 mm, recomputed for the span
+   measured). If the screws reach the stop first, move the upper piece's end one tooth at a clamp and start again.
+5. Cartridge tension: with C at its lowest pad, the bottom idler's jack screw (#430), the control box out, until C's
+   run rings at its set frequency (130 Hz at 25 N on 210 mm).
+6. Commissioning: home U, run the beam B check at a known nB and record the u where beam B trips. The host's beam B
+   check reads this calibrated trip (`BeamBTripU`, #396), which absorbs K.
+7. Service: any cartridge idler or belt work needs the control box out (the ADR-0015 lift-out), for the jack screw and
+   the bottom idler's +x side. The bottom idler's nut is reached only with the lower housing lifted (Worm stage,
+   Service).
 
 ## After a stall
 

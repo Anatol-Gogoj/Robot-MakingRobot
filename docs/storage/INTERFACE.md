@@ -970,6 +970,22 @@ plate as steel). That is 0.27 kg static per tower.
     bench screws. The cartridge housing's +x face is trimmed 1.0 inside the spine, so its halves lift out and leave toward -y with C
     and D run up.
 
+## Manufacturing rules
+
+The storage lead's rules for every tower part, from #439 (2026-12-08). A builder follows them without asking again.
+
+1. **Edge-tapped holes.** A hole tapped into the edge of a plate is allowed only when all four hold:
+   1. each wall beside the hole is at least 1.75 mm;
+   2. it is drilled and tapped on the mill in a vise against the part's faces, not by hand;
+   3. its load is under 10 % of the screw's allowable;
+   4. the drawing calls it out (tap drill, depth, thread).
+   The library idler cheeks' draw screws (1.75 to 1.92 walls, 3.8 %) and the tabs' plate joints (1.92 walls, at least
+   1.75 to tab A's rack pocket, 6.3 %) meet it.
+2. **Belt clamps.** No credit for a bond or for friction in any tower belt clamp. Each belt end meshes, teeth to
+   teeth, with a toothed rack that bears on metal or on pins in bearing; a clamp plate or cap only keeps the teeth in
+   mesh, and its lift room at zero clamp force stays under the tooth height (0.75) less 0.25. A clamp design is
+   proven by the pull test in `BELT_TENSION.md` before its parts are ordered.
+
 ## Mismatch report
 
 Section 9 of `15-01_Stowage_interface_v01_checks.txt` lists every number where today's `tools/build_mask_stowage.py` or
