@@ -63,8 +63,12 @@ plate):
 6. The head plate with its cheeks on their 4 draw screws (M3 x 14, backed off: the cheek tops 2.5 under the plate),
    the 625 bearings, the pulley and its shaft; the two angles 15-82 (each 1 x M4 into the tube's wall, tapped, #416,
    and 1 x M4 from the plate's top into the angle). Then the belt, the racks and clamp plates (Belt, below).
-7. The StorageTie, then the cages and the stacks. Its end joints are not drawn yet (#427 left them out: no design
-   passed the keep-ins; they come in their own issue); its PE lead goes on a 5.5 hole with an M5 nut.
+7. The StorageTie, then the cages and the stacks (#458). First the -x bracket 15-88 under the head plate's arm: 2 x
+   M3 x 8 socket head in the arm's counterbores, from its top, into the bar. The +x bracket 15-87 goes on with the cartridge spine
+   (Cartridge, step 5). Then the tie: its end under the arm against the bar's -y face and its +x end against 15-87's
+   upper part, 0.5 off the spine; 2 x M3 x 8 socket head at each end from the tie's -y side, tapped in the bracket.
+   Tighten the bracket screws before the tie's, so the tie takes no bend. Its PE lead goes on a 5.5 hole with an M5
+   nut.
 
 Cartridge (the control box out: the cartridge shaft goes in or out only with the box lifted out; on its sole, 15-63):
 1. The bearing carriers (2 x M4 flat head each, from below into its foot), the lower housing half (4 x M3 x 10 low
@@ -97,7 +101,11 @@ Cartridge (the control box out: the cartridge shaft goes in or out only with the
      x 6 into the +x column before you start, and check that every +x head sits on its bar.
 
    Recheck the torque after a day; a printed joint creeps.
-5. The idler head, the belt, the StorageTie.
+5. The StorageTie's +x bracket 15-87 on the spine's -x face under the tie's line: 2 x M4 x 8 socket head in its
+   counterbores, tapped through the spine's wall; the tips stop 0.6 short of the bore, where D's beam cable runs, so
+   use no longer screw. That margin rests on the tube's nominal 0.120 in wall: measure the wall at the -x face before
+   drilling, and after fitting check with a probe through the bore that no tip stands in it. The spine's PE lead is now at z 262, under the bracket (#458). Then the idler head, the belt,
+   the StorageTie (Library, step 7).
 6. The C and D tubes last. They sit 38 over the housing; for service the housing's halves lift under them and leave
    toward -y (Worm stage, Service).
 
@@ -258,3 +266,6 @@ A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by f
 | Cartridge tube on the spigot | 2 x M4 x 6, from the -x face | 1.35 N.m | medium strength |
 | Library pad arm root block to the plate's ear (#440) | 2 x M4 x 25 socket head, from the block's free face | 2.0 N.m | medium strength |
 | Library pad arm to its root block (#440) | 2 x M3 x 18 flat head, from the block's -x face | 1.0 N.m | medium strength |
+| StorageTie -x bracket 15-88 to the head plate's arm (#458) | 2 x M3 x 8 socket head, in the arm's counterbores | 0.6 N.m | medium strength |
+| StorageTie to its brackets 15-88 and 15-87 (#458) | 2 x M3 x 8 socket head per end, from the tie's -y side | 0.6 N.m | medium strength |
+| StorageTie +x bracket 15-87 to the cartridge spine (#458) | 2 x M4 x 8 socket head, in its counterbores | 0.6 N.m | medium strength |
