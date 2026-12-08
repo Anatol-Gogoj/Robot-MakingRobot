@@ -193,6 +193,17 @@
 #   checks: end play, the 15-16 float with it, the pin, the inserts, the 626 lip and shoulder, the cartridge upper
 #   half's lift path, and the crash case: every member's S2 row is checked at 110 N, the bound #446 puts on the Z
 #   float over the towers (SI.TowerLoads FloatBoundN); a larger bound fails the check.
+#
+# Holes and part files (#427, absorbs #416; storage lead, coordinator 2026-12-08; tower audit #435 and review #451). Every
+# screw of both towers is one row of a fastener table (Fasteners: its BoM label, size, head, axis, length, and what each
+# part it passes gets), and the holes are cut from it (ApplyHoles), so the checks, the assembly STEP and the part STEPs
+# see the same holes. CHANGED: the rivet nuts are tapped holes (#416); the undesigned joints are designed (the spine
+# foot's two angles 15-81, the head plate's two angles 15-82, bias bar, fin, pad ring, disc, 15-16, base bar to posts);
+# the library block and tab screws are flat heads (the worm housing stands 2.1 in front of plate A); the four 608
+# carriers are one part (15-31); the spine tube (15-80) and the printed tie base (15-83) are parts. ADDED: the Holes
+# check, the copies check, and per part a holes notes file, a template (laser, drilled in house) or a drawing
+# (machined, stock), with the STEP as the shop gets it (ShopShape). Left out: the StorageTie's end joints (no room in the
+# interface's keep-ins; storage lead).
 
 import csv
 import math
@@ -234,7 +245,8 @@ def LoadGenerator(name):
 
 IF = LoadGenerator("build_stowage_interface.py")
 
-Version = "v20261208-G"     # CHANGED (#441): worm stage pinned, held down and located; v20261208-F (#442) put
+Version = "v20261208-H"     # CHANGED (#427): every screw's holes and the part files; v20261208-G (#441): worm stage
+                            # pinned, held down and located; v20261208-F (#442) put
                             # the towers on two sole plates, held to two 2020 bars between the gantry's
                             # lower members (interface revision G); v20261128-E (#300) was layout D1, revision C
 SoleT = SI.SoleT            # ADDED (#442): every part that stood on the bench stands on a sole this thick
@@ -283,7 +295,8 @@ PartFiles = {
     "WormHousingUpper": "15-30_Worm_housing_upper_lib_v05_1pcs_N0.4_PETG",
     # CHANGED (#442): v03, on the sole, an L with an 8 deep foot (15 overall): machined from 5/8 in bar, not 7 mm plate
     # CHANGED (#441): v04, the blind 22 H7 seat from the cavity face with the 1.5 outboard lip
-    "BearingCarrier": "15-31_Bearing_carrier_lib_v04_6061_15mm_2pcs_machined",
+    # CHANGED (#427): v05, its holes; the cartridge's two (15-36 until v04) are the same part, so 4 pcs
+    "BearingCarrier": "15-31_Bearing_carrier_v05_6061_15mm_4pcs_machined",
     "FlangeHubSide": "15-32_Drive_flange_hub_side_v04_2pcs_N0.4_PETG",
     "FlangePlainSide": "15-33_Drive_flange_plain_side_v04_2pcs_N0.4_PETG",
     # CHANGED (#430): v04, the relief round the bottom idler axle's nut (PC NutRelief)
@@ -291,8 +304,7 @@ PartFiles = {
     # CHANGED (#441): lower v06 and upper v04 as 15-29 and 15-30, both trimmed 1.0 inside the spine's -x face (service)
     "WormHousingLowerCart": "15-34_Worm_housing_lower_cart_v06_1pcs_N0.4_PETG",
     "WormHousingUpperCart": "15-35_Worm_housing_upper_cart_v04_1pcs_N0.4_PETG",
-    # CHANGED (#442): as 15-31; CHANGED (#441): v04, as 15-31
-    "BearingCarrierCart": "15-36_Bearing_carrier_cart_v04_6061_15mm_2pcs_machined",
+    # CHANGED (#427): 15-36 is retired: the cartridge's carriers are 15-31 (BearingCarrier)
     # ADDED (#441): the printed spacers that locate the drive and worm shafts against their bearings' inner rings
     "DriveSpacerFace": "15-73_Lib_drive_spacer_face_v01_1pcs_N0.4_PETG",
     "DriveSpacerHub": "15-74_Lib_drive_spacer_hub_v01_1pcs_N0.4_PETG",
@@ -349,6 +361,12 @@ PartFiles = {
     "LibBeltRack": "15-69_Lib_belt_rack_v01_2pcs_N0.4_PET-CF",
     "CartBeltRack": "15-70_Cart_belt_rack_v01_2pcs_N0.4_PET-CF",
     "LibBeltClamp": "15-72_Lib_belt_clamp_plate_v01_mild_steel_3.18mm_2pcs_laser",
+    # ADDED (#427): the library spine tube (drilled and tapped), and the angles this issue designs (FX, NewAngles)
+    "LibSpineTube": "15-80_Lib_spine_tube_v01_6061_tube_1.5x0.75x0.125in_1pcs_stock",
+    "LibFootAngle": "15-81_Lib_foot_angle_v01_steel_angle_0.75x0.75x0.125in_2pcs_stock",
+    "LibHeadAngle": "15-82_Lib_head_angle_v01_steel_angle_0.75x0.75x0.125in_2pcs_stock",
+    # ADDED (#427, coordinator 2026-12-08; the owner prints the tie bases and clips, #414): the tie base
+    "TieBase": "15-83_Tie_base_v01_13pcs_N0.4_PETG",
 }
 
 # CHANGED (v2): P keeps v1's values for the record, but no code reads these any more, since v1's per-column loops,
@@ -1284,7 +1302,8 @@ def WormStage(g, tower):
         s.translate(V(sx, wy, 0))
         # CHANGED (v2): the cartridge housing is 1.5 mm narrower (PC["Hv"]), so its halves get their own STEP names;
         # with v1's shared names only the library housing was exported
-        if pk and tower == "cart" and pk != "WormSpacerLeft":
+        # CHANGED (#427): the cartridge's 608 carriers are the library's part (15-31, checked identical in Main)
+        if pk and tower == "cart" and pk not in ("WormSpacerLeft", "BearingCarrier"):
             pk += "Cart"
         out.append(Item("%s%s" % ("Lib" if tower == "lib" else "Cart", nm), "WormStage" + tower.capitalize(), s,
                         role, col, None, pk))
@@ -1469,7 +1488,8 @@ def LibFixed(g):
     # ADDED (#436): the spigot screws' clearance holes in the tube's -x wall
     for zs_ in LA["FootSpigot"]["ScrewZ"]:
         tube = tube.cut(CylX(2.75, x0 - 1, x0 + w + 1, LA["FootSpigot"]["ScrewY"], zs_))
-    items.append(Item("SpineTube", grp, tube, "bought", TolGrey))
+    # CHANGED (#427): the tube is machined (its holes), so it is a made part with a part number (review #451)
+    items.append(Item("SpineTube", grp, tube, "cut", TolGrey, None, "LibSpineTube"))
     # fin: polygon in the y-z plane on the spine's -x face
     ft, kz = LA["FinT"], LA["FinKneeZ"]
     fy0, fy1 = LA["FinY"]
@@ -2347,6 +2367,9 @@ def Fixed(g):
     items += CableTieParts()
     items += BeamParts(g)          # ADDED (#387)
     items += MountParts()          # ADDED (#442)
+    items += NewAngles(g)          # ADDED (#427): the angles at the spine foot, the head plate and the StorageTie
+    PickBeamHolderScrews(items)
+    ApplyHoles(items, Fasteners(g))     # ADDED (#427): every fixed part's holes, from the fastener table
     refs = References(g) + StackZones(g)
     # CHANGED (lane cart-d): D's tube keeps its whole wall; the notch for D's idler bracket is gone (narrower bracket)
     notch = None
@@ -2739,8 +2762,13 @@ def CableTieParts():
             if sup != "base":
                 continue
             z0 = SI.TieBaseOnPlate.get(name, 0.0)
-            items.append(Item("TieBase_" + name, "CableTies", Box(x - tb["W"] / 2, x + tb["W"] / 2, y - tb["L"] / 2,
-                                                                 y + tb["L"] / 2, z0, z0 + tb["H"]), "bought", TolGreen))
+            # CHANGED (#427): printed (SI.TieBase): an M3 hole HoleX off the tie point (the tie wraps the cable over
+            # the base's middle; the screw's low head stands on its top beside it) and a tunnel across x for the tie
+            b_ = Box(x - tb["W"] / 2, x + tb["W"] / 2, y - tb["L"] / 2, y + tb["L"] / 2, z0, z0 + tb["H"])
+            b_ = b_.cut(Cyl(tb["Hole"] / 2, z0 - 1, z0 + tb["H"] + 1, x + tb["HoleX"], y)).cut(
+                Box(x - tb["W"] / 2 - 1, x + tb["W"] / 2 + 1, y - tb["Tunnel"][0] / 2, y + tb["Tunnel"][0] / 2,
+                    z0 + tb["Tunnel"][1], z0 + tb["Tunnel"][2]))
+            items.append(Item("TieBase_" + name, "CableTies", b_.removeSplitter(), "printed", TolGreen, None, "TieBase"))
     rp = SI.RiserTiePost
     px, py, fy = rp["PostX"], rp["PostY"], rp["FootY"]
     foot = Box(px[0], px[1], fy[0], fy[1], 0.0, rp["FootT"])
@@ -3208,15 +3236,812 @@ def TieChecks(g, fixed, refs):
     return out, bad
 
 
+# ---------------------------------------------------------------------------------------------------- fasteners (#427)
+# ADDED (#427, absorbs #416; storage lead and coordinator 2026-12-08): every screw of both towers as one geometric table,
+# Fasteners(g, pads). Each entry is one screw: its BoM label (a Joints() row or a BomFasteners() row, so the counts are
+# tied to the checks and the BoM), size, kind, the point where its head seats (p0), its axis into the joint (d), its
+# length from p0 to the tip (L), and the parts it passes in order, each with what that part gets: "clear" (a clearance
+# hole, ISO 273 medium), "csk" (clearance plus a 90 deg countersink for an ISO 10642 head flush with p0), "cbore"
+# (clearance plus a counterbore), "tap" (the tap drill, ISO 2306, to the tip plus a drill point; the thread is listed in
+# the part's notes file), "pilot" (a printed part's pilot for a self-tapping screw), "slot" (a slot the part already
+# has), "bought" (a bought part with its own threads or holes: a rail, a block, the motor, a tie base). ApplyHoles() cuts
+# the holes into the parts from this table, so the checks, the assembly STEP and the part STEPs see the same holes, and
+# HoleChecks() checks every screw against every part it joins. A screw whose hole another feature already drew (the
+# spigot clamps, the idler head, the soles) is in the table too; its cut is the same, so cutting again changes nothing.
+FastData = dict(
+    # Clear: ISO 273 medium (M3 3.4, M4 4.5, M5 5.5 as SI.ScrewSizes; M2 2.4); Tap: ISO 2306 tap drill; heads: ISO 4762
+    # socket head (dk, k), ISO 10642 flat head dk (theoretical max, SI.ScrewSizes), ISO 7380 button head, DIN 7984 low
+    # head; all from memory of the standards' tables (ASSUMED until a vendor drawing is read)
+    M2=dict(Clear=2.4, Tap=1.6, Pitch=0.4, Shcs=(3.8, 2.0), Fhcs=3.8, Bhcs=(3.5, 1.3), Low=(3.8, 1.6), Pilot=1.6),
+    M3=dict(Clear=SI.ScrewSizes["M3"]["Clear"], Tap=SI.ScrewSizes["M3"]["Tap"], Pitch=0.5, Shcs=(5.5, 3.0),
+            Fhcs=SI.ScrewSizes["M3"]["HeadD"], Bhcs=(5.7, 1.65), Low=(5.5, 2.0), Pilot=2.5),
+    M4=dict(Clear=SI.ScrewSizes["M4"]["Clear"], Tap=SI.ScrewSizes["M4"]["Tap"], Pitch=0.7, Shcs=(7.0, 4.0),
+            Fhcs=SI.ScrewSizes["M4"]["HeadD"], Bhcs=(7.6, 2.2), Low=(7.0, 2.8), Pilot=3.3),
+    M5=dict(Clear=SI.ScrewSizes["M5"]["Clear"], Tap=SI.ScrewSizes["M5"]["Tap"], Pitch=0.8, Shcs=(8.5, 5.0),
+            Fhcs=SI.ScrewSizes["M5"]["HeadD"], Bhcs=(9.5, 2.75), Low=(8.5, 3.5), Pilot=4.2),
+)
+# the least wall from a hole's edge to its part's outer surface or another hole (HoleChecks): an edge-tapped hole in a
+# plate, the storage lead's edge-tap rule (LA EdgeWallMin, docs/storage/INTERFACE.md); any other tapped or clearance hole
+# in metal HoleWallMetal; in a printed part HoleWallPrint (two 0.4 perimeters)
+HoleWallMetal, HoleWallPrint = 1.0, 0.8
+# ADDED (#427): the cut and machined parts' bearing seats and other fits, by part key: (kind, axis, centre, radius,
+# span along the axis, the open end, the fit). The model and every check keep the finished seat; the part STEP gets the
+# pilot, PilotAllow under on diameter and PilotShort short of a blind seat's floor, finished on the mill (coordinator
+# 2026-12-08: SendCutSend CNC holds +-0.005 in and reads no drawing); the drawing PDF gives the finish size and fit
+PilotAllow, PilotShort = 0.5, 0.2
+
+
+class Fast:
+    """One screw of the fastener table (see FastData)."""
+
+    def __init__(self, label, size, kind, p0, d, L, stack, mover=None, note=""):
+        self.Label, self.Size, self.Kind, self.P0, self.D, self.L = label, size, kind, p0, d, L
+        self.Stack, self.Mover, self.Note = stack, mover, note
+
+    def Tip(self):
+        return self.P0 + self.D * self.L
+
+
+def _Ax(p0, d, r, s0, s1):
+    """A cylinder of radius r along d from p0 + s0 d to p0 + s1 d."""
+    return Part.makeCylinder(r, s1 - s0, p0 + d * s0, d)
+
+
+def HoleTool(f, op, extra=None, it=None):
+    """The solid an entry of a screw's stack cuts from its part (see Fast, FastData)."""
+    fd = FastData[f.Size]
+    dn = float(f.Size[1:])
+    if op in ("bought", "slot"):
+        return None
+    if op == "clear":
+        return _Ax(f.P0, f.D, ClearDia(f, extra, it) / 2, -1.0, f.L + 0.01)
+    if op == "csk":
+        rc, rk = fd["Clear"] / 2, fd["Fhcs"] / 2 + 0.1
+        cone = Part.makeCone(rk + 1.0, rc, rk + 1.0 - rc, f.P0 - f.D * 1.0, f.D)
+        return cone.fuse(_Ax(f.P0, f.D, rc, -1.0, f.L + 0.01))
+    if op == "cbore":
+        rcb, dep = extra
+        return _Ax(f.P0, f.D, rcb, -1.0, dep).fuse(_Ax(f.P0, f.D, fd["Clear"] / 2, -1.0, f.L + 0.01))
+    if op in ("tap", "pilot"):
+        r = (fd["Tap"] if op == "tap" else fd["Pilot"]) / 2
+        return _Ax(f.P0, f.D, r, -1.0, f.L + (extra if extra is not None else 0.5 * dn + 0.5))
+    raise ValueError("hole op %s" % op)
+
+
+_HoleMemo = {}
+
+
+def ApplyHoles(items, fasts):
+    """Cut every hole of 'fasts' into the items it names (memo by item name and place, so the 13 travel states of a
+    carriage are cut once each)."""
+    byName = {it.Name: it for it in items}
+    tools = {}
+    for f in fasts:
+        for nm, op, extra in f.Stack:
+            if nm in byName:
+                t_ = HoleTool(f, op, extra, byName[nm])
+                if t_ is not None:
+                    tools.setdefault(nm, []).append(t_)
+    for nm, ts in tools.items():
+        it = byName[nm]
+        bb = it.Shape.BoundBox
+        key = (nm, round(bb.XMin, 4), round(bb.YMin, 4), round(bb.ZMin, 4))
+        if key not in _HoleMemo:
+            sh = it.Shape
+            for t_ in ts:
+                sh = sh.cut(t_)
+            _HoleMemo[key] = sh.removeSplitter()
+        it.Shape = _HoleMemo[key]
+    return items
+
+
+def F_(label, size, kind, p0, d, L, stack, mover=None, note=""):
+    return Fast(label, size, kind, p0, d, L, [(s[0], s[1], s[2] if len(s) > 2 else None) for s in stack], mover, note)
+
+
+XP, XN, YP, YN, ZP, ZN = V(1, 0, 0), V(-1, 0, 0), V(0, 1, 0), V(0, -1, 0), V(0, 0, 1), V(0, 0, -1)
+
+# ADDED (#427): positions of the joints this issue designs (each also in Joints() and the BoM)
+FX = dict(
+    # pad disc to arm: 2 x M3 flat head from the disc's top into the arm's top edge (edge-tapped, walls 1.93 >= the
+    # 1.75 edge-tap rule; #451 found 3 x M4 left 1.53), one on each side of the disc's hole, |dy| from the column axis
+    # (the near one >= 19 from the plate face, #440's arm screws; the far one 4.6 inside the arm's end)
+    DiscScrewDy=(-35.0, 36.4), DiscScrewL=(16.0, 12.0), DiscScrewThread=8.0,
+    # pad ring to disc: 3 x M3 flat head from the ring's top, countersunk, tapped in the disc, at r RingScrewR, angles
+    # off the arm (90 and 270 deg)
+    RingScrewR=52.5, RingScrewDeg=(0.0, 120.0, 240.0), RingScrewL={"A": 10.0, "B": 8.0},
+    # bias bar to carriage plate A: 4 x M4 flat head from the plate's outer face (flush, so the worm housing passes),
+    # tapped in the bar, at x BiasScrewX and BiasScrewDrop under the pad top (off the notch and the tab's screws)
+    BiasScrewX=(100.0, 140.0), BiasScrewDrop=(18.0, 60.0), BiasScrewL=12.0,
+    # fin to spine tube: 2 x M4 socket head from the fin's -x face, tapped in the tube's -x wall (z), the tips short of
+    # the beam cables in the bore (x >= 63.5)
+    FinScrewZ=(180.0, 290.0), FinScrewL=10.0,
+    # spine foot to the sole: two angles 15-81 (3/4 x 3/4 x 1/8 in, as 15-67) on the foot's y faces over x FootAngleX,
+    # each with 1 x M5 into the foot (tapped, FootAngleScrewZ, depth FootAngleTap) and 1 x M5 into the sole (tapped,
+    # FootAngleSoleOff out from the foot's face)
+    FootAngleX=(53.4, 68.0), FootAngleScrewX=60.7, FootAngleScrewZ=16.0, FootAngleTap=8.0, FootAngleSoleOff=11.5,
+    # head plate to spine top: two angles 15-82 (3/4 x 3/4 x 1/8 in) on the tube's y faces over x HeadAngleX, their
+    # top legs under the head plate (cut to the narrow part's edge), each with 1 x M4 tapped in the tube's wall (#416:
+    # tapped, no rivet nut; HeadAngleWallZ under the plate) and 1 x M4 from the plate's top, tapped in the angle's leg
+    HeadAngleX=(53.4, 67.4), HeadAngleScrewX=60.4, HeadAngleWallDrop=9.0, HeadAngleScrewIn=3.5,
+    # rail stops into the foot: 2 x M3 each along y, tapped in the foot
+    RailStopScrewX=(72.5, 87.0), RailStopTap=6.0,
+    # carriers and 15-16 from below (SI.SoleHoles M4csk): tapped depth in the carrier's foot
+    CarrierTap=10.0,
+    # MGN12 rail screws: M3 x 8 from the counterbore floor (HIWIN MGN12: hole counterbore depth ASSUMED 4.5, not read),
+    # pitch 25, the end distance set so no screw lands on the foot (#436: the rails seat on the tube only)
+    Mgn12Pitch=25.0, Mgn12Cb=4.5, Mgn12L=8.0,
+    # MGN7 rail screws: M2, pitch 15, first hole MgnE7 over the rail's bottom, so none lands in the saddle's rail relief
+    # or on the saddle-to-tube joint (z 92.2..98); 17 per rail
+    Mgn7Pitch=15.0, Mgn7E=9.15, Mgn7N=17, Mgn7Cb=2.4, Mgn7L=6.0, Mgn7SaddleTap=4.0,
+    # base bar to posts: 2 x M4 per post, x BasePostScrewX (2.0 off post 2's tie holes), y +-5 from the post's centre
+    BasePostScrewX=239.6, BasePostScrewDy=5.0, BasePostTap=8.0, BasePostBotTap=12.0,
+    # cartridge pad to web: 3 x M3 flat head from the pad's top into the web's top edge, at s along the web line
+    PadScrewS=(-38.0, -10.0, 18.0), PadScrewTap=7.0,
+    # beam holders: 1 x M2 from the holder's top, BeamHolderScrewBack from its back end, into the mount (pilot)
+    BeamHolderScrewBack=2.6,
+    # the C emitters' standoffs: 2 x M3 button heads in each flange (SI.BeamMounts' own comment)
+    # CHANGED (#427): CB2's pair moved off its column (SI.BeamMounts CB2 Tx flange widened to x 120, y 180)
+    BeamStandScrews={"CB1": [(116.5, 201.5), (123.0, 201.5)], "CB2": [(110.5, 182.5), (117.0, 188.5)]},
+)
+
+
+def LibAngle(x0, x1, yFace, s, z0, legDown, legOut, t):
+    """A steel angle along x on a library spine y face: its leg on the face (from z0 down legDown), its other leg
+    horizontal at z0 out to legOut from the face (s: +1 for the +y face)."""
+    a = Box(x0, x1, min(yFace, yFace + s * t), max(yFace, yFace + s * t), z0 - legDown, z0)
+    b = Box(x0, x1, min(yFace, yFace + s * legOut), max(yFace, yFace + s * legOut), z0 - t, z0)
+    return a.fuse(b).removeSplitter()
+
+
+BeamHolderScrew = {}     # ADDED (#427): (key, end) -> (x, y) of the holder's M2, picked on the built parts
+
+
+def PickBeamHolderScrews(items):
+    """ADDED (#427): each beam holder's M2 goes down through the holder into its mount where the mount stands under it:
+    along the holder's axis from its back end (BeamHolderScrewBack), the first point whose r 1.6 core has 3.0 of mount
+    under the holder, else the point with the most (at least 60 %)."""
+    byName = {it.Name: it for it in items}
+    for key_ in SI.BeamPlaces:
+        for end in ("Rx", "Tx"):
+            prim = SI.BeamHolderBar(key_, end)
+            a_, b_, z0_ = prim[1], prim[2], prim[4]
+            ux, uy = a_[0] - b_[0], a_[1] - b_[1]
+            ln = math.hypot(ux, uy)
+            ms = SI.BeamMounts[key_][end]
+            kind = "Stand" if all(m[0] == "box" for m in ms) else "Arm"
+            mount = byName["Beam%s%s%s" % (kind, key_, end)].Shape
+            # across the holder: at most so far off its axis that the 2.4 hole keeps HoleWallPrint to its sides
+            tMax = SI.BeamHolder["W"] / 2 - 1.2 - HoleWallPrint
+            nx, ny = -uy / ln, ux / ln
+            # the spot whose largest probe (r 1.6 down to 1.0) stands wholly on the mount: the largest first, then the
+            # nearest the holder's axis, then the nearest its back end
+            best = None
+            s_ = FX["BeamHolderScrewBack"]
+            while s_ <= ln - FX["BeamHolderScrewBack"] + 1e-6:
+                t_ = -tMax
+                while t_ <= tMax + 1e-6:
+                    x_, y_ = b_[0] + ux / ln * s_ + nx * t_, b_[1] + uy / ln * s_ + ny * t_
+                    for rp in (1.6, 1.4, 1.2, 1.0):
+                        probe = Cyl(rp, z0_ - 3.0, z0_, x_, y_)
+                        if probe.common(mount).Volume >= probe.Volume * 0.999:
+                            cand = (-rp, round(abs(t_), 3), s_, (x_, y_))
+                            if best is None or cand < best:
+                                best = cand
+                            break
+                    t_ += 0.25
+                s_ += 0.25
+            if best is not None:
+                BeamHolderScrew[(key_, end)] = (best[3], -best[0])
+            else:
+                BeamHolderScrew[(key_, end)] = (((a_[0] + b_[0]) / 2, (a_[1] + b_[1]) / 2), 0.0)
+
+
+def MotorScrewNote(tw, p_):
+    """ADDED (#427): a motor screw whose hole the cartridge housing's service trim (#441) cuts through: reported."""
+    if tw == "cart" and p_.x + FastData["M3"]["Clear"] / 2 > CartGeom_SpineX0() - PC["ServiceTrimGap"] - 1e-6:
+        return ("reported: the cartridge housing's +x face is trimmed to x %.2f (#441, service), through this screw's "
+                "hole at x %.2f; its head bears on what is left of the motor wall's inner face" % (
+                    CartGeom_SpineX0() - PC["ServiceTrimGap"], p_.x))
+    return ""
+
+
+def CartGeom_SpineX0():
+    return PC["SpineX1"] - PC["SpineBX"]
+
+
+def NewAngles(g):
+    """ADDED (#427): the steel angles this issue designs (FX): 15-81 at the spine foot, 15-82 under the head plate,
+    15-83 and 15-84 at the StorageTie's ends. Leg and thickness from SI.EndAngle (3/4 x 3/4 x 1/8 in, ASSUMED)."""
+    a = SI.EndAngle
+    t, leg = a["T"], a["Leg"]
+    items = []
+    x0, x1 = LA["SpineX"]
+    yb = LA["LoopY"]
+    fy = (yb - LA["SpineH"] / 2, yb + LA["SpineH"] / 2)
+    ax0, ax1 = FX["FootAngleX"]
+    for s, yf, nm in ((-1, fy[0], "N"), (1, fy[1], "P")):
+        # the vertical leg on the foot's face from the sole up; the horizontal leg on the sole, outward
+        v = Box(ax0, ax1, min(yf, yf + s * t), max(yf, yf + s * t), SoleT, SoleT + leg)
+        h = Box(ax0, ax1, min(yf, yf + s * leg), max(yf, yf + s * leg), SoleT, SoleT + t)
+        items.append(Item("FootAngle" + nm, "LibTower", v.fuse(h).removeSplitter(), "steel", Dark, None, "LibFootAngle"))
+    hz0 = LA["HeadZ0"]
+    hx0, hx1 = FX["HeadAngleX"]
+    for s, yf, nm in ((-1, fy[0], "N"), (1, fy[1], "P")):
+        edge = LA["HeadNarrowY"][0] if s < 0 else LA["HeadNarrowY"][1]
+        out = min(leg, abs(edge - yf) - 0.5)
+        items.append(Item("HeadAngle" + nm, "LibTower", LibAngle(hx0, hx1, yf, s, hz0, leg, out, t), "steel", Dark, None,
+                          "LibHeadAngle"))
+    return items
+
+
+def Fasteners(g, pads=None, fixed=True):
+    """ADDED (#427): every screw of both towers (see Fast). 'pads': the column pad tops of the moving carriages to
+    include ({key: pad}); None gives the fixed screws only; fixed=False leaves the fixed screws out."""
+    out = []
+    if fixed:
+        out += FixedFasteners(g)
+    if pads is None:
+        return out
+    return out + MovingFasteners(g, pads)
+
+
+def FixedFasteners(g):
+    """ADDED (#427): the screws of the fixed parts (see Fasteners)."""
+    out = []
+    fd = FastData
+    t_ = SI.EndAngle["T"]
+    # ---- library, fixed
+    x0, x1 = LA["SpineX"]
+    yb = LA["LoopY"]
+    fy0, fy1 = yb - LA["SpineH"] / 2, yb + LA["SpineH"] / 2
+    w = LA["SpineWall"]
+    fs = LA["FootSpigot"]
+    for zs in fs["ScrewZ"]:
+        out.append(F_("library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin", "M5", "SHCS",
+                      V(x0 - LA["FinT"], fs["ScrewY"], zs), XP, fs["ScrewL"],
+                      [("SpineFin", "clear", 5.5), ("SpineTube", "clear", 5.5), ("SpineFoot", "tap", 0.0)]))
+    for zf in FX["FinScrewZ"]:
+        out.append(F_("library fin to spine tube: 2 x M4, tapped in the tube's -x wall", "M4", "SHCS",
+                      V(x0 - LA["FinT"], yb, zf), XP, FX["FinScrewL"],
+                      [("SpineFin", "clear"), ("SpineTube", "tap", 0.0)]))
+    # the foot angles
+    ax = FX["FootAngleScrewX"]
+    for s, yf, nm in ((-1, fy0, "N"), (1, fy1, "P")):
+        out.append(F_("library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole "
+                      "each", "M5", "SHCS", V(ax, yf + s * t_, FX["FootAngleScrewZ"]), V(0, -s, 0),
+                      t_ + FX["FootAngleTap"], [("FootAngle" + nm, "clear"), ("SpineFoot", "tap", 0.5)]))
+        ys = yf + s * FX["FootAngleSoleOff"]
+        out.append(F_("library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole "
+                      "each", "M5", "SHCS", V(ax, ys, SoleT + t_), ZN, t_ + SoleT,
+                      [("FootAngle" + nm, "clear"), ("LibBasePlate", "tap", 1.0)]))
+    # the head plate angles (#416: the tube's wall tapped M4)
+    hz0, hz1 = LA["HeadZ0"], LA["HeadZ0"] + LA["HeadT"]
+    hx = FX["HeadAngleScrewX"]
+    for s, yf, nm in ((-1, fy0, "N"), (1, fy1, "P")):
+        out.append(F_("library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 "
+                      "from the plate into the angle each", "M4", "SHCS",
+                      V(hx, yf + s * t_, hz0 - FX["HeadAngleWallDrop"]), V(0, -s, 0), t_ + w + 1.0,
+                      [("HeadAngle" + nm, "clear"), ("SpineTube", "tap", 0.0)]))
+        edge = LA["HeadNarrowY"][0] if s < 0 else LA["HeadNarrowY"][1]
+        out.append(F_("library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 "
+                      "from the plate into the angle each", "M4", "SHCS", V(hx, edge - s * FX["HeadAngleScrewIn"], hz1), ZN,
+                      LA["HeadT"] + t_, [("LibHeadPlate", "clear"), ("HeadAngle" + nm, "tap", 0.5)]))
+    # rail stops into the foot
+    for key in ("A", "B"):
+        c = LibCarriageY(key)
+        s = c["sign"]
+        zc = LA["RailZ"][0] - LA["RailStopH"] / 2
+        for xr in FX["RailStopScrewX"]:
+            out.append(F_("library rail stops into the foot: 2 x M3 each", "M3", "SHCS",
+                          V(xr, c["face"] + s * LA["RailStopT"], zc), V(0, -s, 0), LA["RailStopT"] + FX["RailStopTap"],
+                          [("RailStop" + key, "clear"), ("SpineFoot", "tap")]))
+    # MGN12 rails into the tube's y walls (transfer-drilled from the cut rail)
+    ra, rb = LA["RailZ"]
+    n12 = int((rb - ra) // FX["Mgn12Pitch"]) + 1
+    e12 = ((rb - ra) - (n12 - 1) * FX["Mgn12Pitch"]) / 2
+    for key in ("A", "B"):
+        c = LibCarriageY(key)
+        s = c["sign"]
+        for i in range(n12):
+            z = ra + e12 + i * FX["Mgn12Pitch"]
+            if z - fd["M3"]["Tap"] / 2 < LA["FootZ1"] + 1.0:     # not into the foot (the rail seats on the tube only)
+                continue
+            out.append(F_("MGN12 rails to the spine tube: M3 at a 25 pitch, transfer-drilled from the cut rail", "M3",
+                          "SHCS", V(LA["RailX"], c["railTop"] - s * FX["Mgn12Cb"], z), V(0, -s, 0), FX["Mgn12L"],
+                          [("Rail" + key, "bought"), ("SpineTube", "tap", 0.0)]))
+    # PE lead on the spine's -y wall (#416: tapped M5, a star washer under the ring lug)
+    out.append(F_("PE leads: library spine (tapped M5), StorageTie (5.5 hole and an M5 nut)", "M5", "SHCS",
+                  V(LibPe["X"], fy0 - 1.0, LibPe["Z"]), YP, 1.0 + w + 1.0, [("PeLugLib", "bought"),
+                                                                            ("SpineTube", "tap", 0.0)]))
+    out.append(F_("PE leads: library spine (tapped M5), StorageTie (5.5 hole and an M5 nut)", "M5", "SHCS",
+                  V(ST["PeX"], ST["Y"][1] + 1.0, ST["PeZ"]), YN, 2.0 + ST["T"] + 3.0,
+                  [("PeLugTie", "bought"), ("StorageTie", "clear", 5.5)]))
+    # idler cheeks: the draw screws (#439), edge-tapped CheekScrewDepth in the cheek's top
+    ch = g["LibGeo"]["cheek"]
+    cz0, cz1 = CheekZ("AB")
+    for side in ("hub", "plain"):
+        ym = sum(ch[side]) / 2
+        for xh in LA["CheekScrewX"][side]:
+            out.append(F_("library idler cheeks to the head plate: 4 x M3 draw screws, edge-tapped in the cheeks", "M3",
+                          "SHCS", V(xh, ym, hz1), ZN, LA["CheekScrewL"],
+                          [("LibHeadPlate", "clear"), ("IdlerCheek_" + side, "tap",
+                                                       LA["CheekScrewDepth"] + 1.5 - (LA["CheekScrewL"] - LA["HeadT"] -
+                                                                                      (hz0 - cz1)))]))
+    # 15-16 to the sole (from below; SI.SoleHoles M4csk at y > 170)
+    for x_, y_, kind in SI.SoleHoles["Library"]:
+        if kind == "M4csk" and y_ > 170.0:
+            out.append(F_("library shaft block 15-16 to the sole: 2 x M4 flat head from below", "M4", "FHCS",
+                          V(x_, y_, 0.0), ZP, SoleT + FX["CarrierTap"],
+                          [("LibBasePlate", "csk"), ("ShaftBlockLib_y%.0f" % P["LibShaftBlocks"][0], "tap")]))
+    # carriers to the soles (from below; SI.SoleHoles M4csk), library then cartridge
+    for x_, y_, kind in SI.SoleHoles["Library"]:
+        if kind == "M4csk" and y_ < 170.0:
+            nm = "LibBearingCarrier1" if y_ < 140 else "LibBearingCarrier2"
+            out.append(F_("library 608 bearing carriers to the sole: 2 x M4 flat head each, from below", "M4", "FHCS",
+                          V(x_, y_, 0.0), ZP, SoleT + FX["CarrierTap"], [("LibBasePlate", "csk"), (nm, "tap")]))
+    for x_, y_, kind in SI.SoleHoles["Cartridge"]:
+        if kind == "M4csk":
+            nm = "CartBearingCarrier1" if x_ > 215 else "CartBearingCarrier2"
+            out.append(F_("cartridge 608 bearing carriers to the sole: 2 x M4 flat head each, from below", "M4", "FHCS",
+                          V(x_, y_, 0.0), ZP, SoleT + FX["CarrierTap"], [("CartSolePlate", "csk"), (nm, "tap")]))
+    # worm housings: hold-down (low head from above, counterbored in the floor, tapped in the sole), studs, motor screws
+    for tw, sole, lower, upper in (("Library", "LibBasePlate", "LibHousingLower", "LibHousingUpper"),
+                                   ("Cartridge", "CartSolePlate", "CartHousingLower", "CartHousingUpper")):
+        holes = [(x_, y_) for x_, y_, k in SI.SoleHoles[tw] if k == "M3tap"]
+        for x_, y_ in holes:
+            if tw == "Library" and y_ > 180:            # tie bases L1, L2 (below)
+                continue
+            if tw == "Cartridge" and (x_ > 235 or y_ > 200):   # the idler angle and tie base L4 (below)
+                continue
+            stud = (tw == "Library" and abs(x_ - 81.0) < 0.1) or (tw == "Cartridge" and abs(y_ - 111.15) < 0.1)
+            if stud:
+                out.append(F_("worm housing halves: 2 x M3 studs through both into the sole, nut on top", "M3", "stud",
+                              V(x_, y_, P["Hz"][1] - 3.0), ZN, P["Hz"][1] - 3.0,
+                              [(upper, "slot"), (lower, "slot"), (sole, "tap", 0.5)]))
+            else:
+                out.append(F_("worm housing to its sole: 4 x M3 low head from above, tapped in the sole", "M3", "low",
+                              V(x_, y_, SoleT + 4.0), ZN, 4.0 + SoleT, [(lower, "slot"), (sole, "tap", 0.5)]))
+    # motor screws: from the motor wall's inner face into the motor's own threads; the wall's 3.4 holes are #441's
+    zw = P["ShaftZ"] + P["CentreDist"]
+    hsm = P["MotorHoleSpacing"] / 2
+    for tw in ("lib", "cart"):
+        wf = WormFrames[tw]
+        ca, sa = math.cos(math.radians(wf["ang"])), math.sin(math.radians(wf["ang"]))
+        pre = "Lib" if tw == "lib" else "Cart"
+        for dv in (-hsm, hsm):
+            for dz in (-hsm, hsm):
+                u_, v_ = wf["u1"] - P["HMotorWall"], dv
+                p_ = V(wf["sx"] + u_ * ca - v_ * sa, wf["wy"] + u_ * sa + v_ * ca, zw + dz)
+                d_ = V(ca, sa, 0)
+                half = "HousingLower" if dz < 0 else "HousingUpper"
+                out.append(F_("motor to worm housing: 4 x M3 per NEMA 17 face", "M3", "SHCS", p_, d_,
+                              P["HMotorWall"] + 4.0, [(pre + half, "slot"), (pre + "Motor17HS08", "bought")],
+                              note=MotorScrewNote(tw, p_)))
+    # tie bases on a sole (M3 tapped in the sole)
+    for path_, ties in SI.CableTies.items():
+        for name_, (x_, y_, z_), sup in ties:
+            if sup == "base" and name_ in SI.TieBaseOnPlate:
+                sole = "CartSolePlate" if x_ > 190 else "LibBasePlate"
+                out.append(F_("tie bases on a sole: 1 x M3 each, tapped in the sole", "M3", "low",
+                              V(x_ + SI.TieBase["HoleX"], y_, SoleT + SI.TieBase["H"]), ZN, SI.TieBase["H"] + SoleT,
+                              [("TieBase_" + name_, "slot"), (sole, "tap", 0.5)]))
+    q = CartGeom(g)
+    sx0 = q["SpineX"][0]
+    # beam mounts on the library head plate: the arms' tabs (1 x M3 button head) and the standoffs (2 x M3 button
+    # heads in their flange, SI.BeamMounts), tapped in the plate
+    for key_, ends in SI.BeamMounts.items():
+        for end in ("Rx", "Tx"):
+            ms = ends[end]
+            kind = "Stand" if all(m[0] == "box" for m in ms) else "Arm"
+            nm = "Beam%s%s%s" % (kind, key_, end)
+            for m in ms:
+                if m[0] == "tab":
+                    out.append(F_("beam arms' tabs to the library head plate: 1 x M3 each, tapped into the plate", "M3",
+                                  "BHCS", V((m[1] + m[2]) / 2, (m[3] + m[4]) / 2, m[6]), ZN, (m[6] - m[5]) + LA["HeadT"],
+                                  [(nm, "clear"), ("LibHeadPlate", "tap", 0.0)]))
+            if kind == "Stand":
+                fl = ms[0]
+                for p_ in FX["BeamStandScrews"][key_]:
+                    out.append(F_("beam standoffs to the library head plate: 2 x M3 button head (ISO 7380) each, tapped "
+                                  "into the plate", "M3", "BHCS", V(p_[0], p_[1], fl[6]), ZN, (fl[6] - fl[5]) +
+                                  LA["HeadT"], [(nm, "clear"), ("LibHeadPlate", "tap", 0.0)]))
+    # beam holders to their mounts: 1 x M2 from the holder's top, near its back end, into the mount (pilot)
+    onLib = set(SI.BeamEndsOn["LibraryTower"])
+    for key_ in SI.BeamPlaces:
+        for end in ("Rx", "Tx"):
+            prim = SI.BeamHolderBar(key_, end)
+            z0_, z1_ = prim[4], prim[5]
+            if (key_, end) not in BeamHolderScrew:
+                continue
+            (px_, py_), rp_ = BeamHolderScrew[(key_, end)]
+            ntB = "" if rp_ >= 0.8 + HoleWallPrint - 1e-6 else (
+                "reported: the printed mount under this holder is narrower than the M2's pilot and %.1f of wall (SI."
+                "BeamMounts); bond the holder to it as well (the storage lead's printed mounts)" % HoleWallPrint)
+            ms = SI.BeamMounts[key_][end]
+            kind = "Stand" if all(m[0] == "box" for m in ms) else "Arm"
+            lbl = ("beam holders on the library tower to their mounts: 1 x M2 each" if (key_, end) in onLib else
+                   "beam holders on C's tube to their saddles' arms: 1 x M2 each")
+            out.append(F_(lbl, "M2", "SHCS", V(px_, py_, z1_), ZN, (z1_ - z0_) + 4.0,
+                          [("BeamHolder%s%s" % (key_, end), "clear"), ("Beam%s%s%s" % (kind, key_, end), "pilot",
+                                                                         0.0)], note=ntB))
+    # ---- cartridge, fixed
+    scx, scy = CartSpigotXY(q)
+    for zc_ in PC["ClampZ"]:
+        out.append(F_("cartridge spine tube clamped on the spigot: 2 x M4 from its -x face", "M4", "SHCS",
+                      V(sx0, scy, zc_), XP, PC["ClampL"], [("CartSpine", "clear", 4.5), ("CartSaddleSpigot", "tap",
+                                                                                         0.0)],
+                      note="reported: tapped through the spigot into its axial bore by design (#436, PC ClampL)"))
+    cr_, cd_ = PC["AxialCbore"]
+    zh_ = PC["SaddleZ1"] + PC["SpigotH"] - cd_
+    out.append(F_("cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar", "M5", "SHCS",
+                  V(scx, scy, zh_), ZN, PC["AxialL"], [("CartSaddleSpigot", "cbore", (cr_, cd_ + 1.0)),
+                                                        ("CartSaddle", "clear"), ("BaseBarCD", "tap", 1.0)],
+                  note="reported: the spigot's clamp screws are tapped through into this bore by design (#436)"))
+    for zh in PC["HeadScrewZ"]:
+        out.append(F_("cartridge idler head tongue in the spine's slot: 2 x M4 flat head across the bore", "M4", "FHCS",
+                      V(PC["HeadX"][1], q["yL"], zh), XN, PC["HeadX"][1] - sx0 - 0.8,
+                      [("IdlerHeadCD", "csk"), ("CartSpine", "tap", 0.0)]))
+    sy_, szs_ = PC["BlockScrewYZ"]
+    bb0 = PC["BotBlockX"][0]
+    for zh in szs_:
+        out.append(F_("cartridge bottom idler block to its angle: 2 x M4 over sleeves in the angle's slot, tapped in the "
+                      "block", "M4", "SHCS", V(bb0 - PC["AngleT"] - PC["SleeveFloat"], sy_, zh), XP,
+                      PC["AngleT"] + PC["SleeveFloat"] + PC["BotBlockX"][1] - bb0,
+                      [("IdlerBlockAngleCD", "slot"), ("IdlerBlockCDBot", "tap", 1.0)]))
+    for yh in PC["AngleFootScrewY"]:
+        out.append(F_("cartridge bottom idler angle to the sole: 2 x M3 flat head, tapped in the sole", "M3", "FHCS",
+                      V(PC["AngleFootScrewX"], yh, SoleT + PC["AngleT"]), ZN, PC["AngleT"] + SoleT,
+                      [("IdlerBlockAngleCD", "csk"), ("CartSolePlate", "tap", 0.5)]))
+    # the jack: an M4 cup-point set screw in the base bar
+    jx, jy = PC["JackXY"]
+    out.append(F_("cartridge bottom idler jack: 1 x M4 cup-point set screw, tapped in the base bar", "M4", "set",
+                  V(jx, jy, q["BaseTop"]), ZN, PC["JackL"], [("BaseBarCD", "tap", 0.0)],
+                  note="reported: #430's jack hole (PC JackXY), its wall to the bar's edge as #430 drew it"))
+    # PE lead on the spine's -x face (#416: tapped M5)
+    out.append(F_("PE lead: cartridge spine (tapped M5)", "M5", "SHCS", V(sx0 - 1.0, q["yL"], PC["PeZ"]), XP,
+                  1.0 + PC["SpineWall"] + 1.0, [("PeLugCD", "bought"), ("CartSpine", "tap", 0.0)]))
+    # posts: base bar to posts (2 x M4 each, tapped in the post's top) and posts to the sole (1 x M5 flat head from
+    # below, tapped in its bottom; SI.SoleHoles M5csk)
+    for n, (pya, pyb) in enumerate(PC["BasePostY"]):
+        yc = (pya + pyb) / 2
+        for dy in (-FX["BasePostScrewDy"], FX["BasePostScrewDy"]):
+            out.append(F_("cartridge base bar to posts: 2 x M4 each", "M4", "SHCS",
+                          V(FX["BasePostScrewX"], yc + dy, q["BaseTop"]), ZN, PC["BaseBarT"] + FX["BasePostTap"],
+                          [("BaseBarCD", "clear"), ("BasePostCD%d" % (n + 1), "tap")]))
+    for x_, y_, kind in SI.SoleHoles["Cartridge"]:
+        if kind == "M5csk":
+            nm = "BasePostCD1" if y_ < 150 else "BasePostCD2"
+            out.append(F_("cartridge posts to the sole: 1 x M5 flat head each, from below", "M5", "FHCS", V(x_, y_, 0.0),
+                          ZP, SoleT + FX["BasePostBotTap"], [("CartSolePlate", "csk"), (nm, "tap")]))
+    # MGN7 rails: into the spine's y walls (tapped through, the tips in the spigot's groove) and the saddle's y faces
+    zr0 = q["BaseTop"]
+    for k in "CD":
+        f_, sg = q["Face"][k], q["Sgn"][k]
+        for i in range(FX["Mgn7N"]):
+            z = zr0 + FX["Mgn7E"] + i * FX["Mgn7Pitch"]
+            inSaddle = z < PC["SaddleZ1"]
+            out.append(F_("MGN7 rails to the spine and saddle: M2 at a 15 pitch, transfer-drilled from the cut rail",
+                          "M2", "SHCS", V(PC["RailX"], f_ + sg * (PC["RailHR"] - FX["Mgn7Cb"]), z), V(0, -sg, 0),
+                          FX["Mgn7L"], [("Rail" + k, "bought"),
+                                        ("CartSaddle" if inSaddle else "CartSpine", "tap",
+                                         (1.0 if inSaddle else 0.0))]))
+    # ---- mounts (#442): straps to the soles and the bars, the bar end angles (their holes are #442's)
+    H = SI.StorageBars["H"]
+    for jn, bar, (bx0, bx1, by0, by1), tx, screws in SI.SoleJoints:
+        nmS = "Strap" + jn
+        for n_, (sx_, sy2) in enumerate(screws):
+            sole = "LibBasePlate" if SI.SoleOf(sx_, sy2) == "Library" else "CartSolePlate"
+            lbl = ("library sole to the bars: 4 straps, 1 x M5 from above through each, tapped in the sole"
+                   if sole == "LibBasePlate" else
+                   "cartridge sole to bar M: 2 straps, 1 x M5 from above through each, tapped in the sole")
+            out.append(F_(lbl, "M5", "SHCS", V(sx_, sy2, H + SI.StrapT), ZN, SI.StrapT + (H - SoleT) + SoleT,
+                          [(nmS, "clear"), ("Spacer%s%d" % (jn, n_ + 1), "bought"), (sole, "tap", 1.0)]))
+        out.append(F_("straps to the bars: 1 x M5 into a T-nut in the bar's top slot each", "M5", "SHCS",
+                      V(tx, (by0 + by1) / 2, H + SI.StrapT), ZN, SI.StrapT + 4.0, [(nmS, "slot"), ("Bar" + bar, "bought")]))
+    a_ = SI.EndAngle
+    for k_, (bx0, bx1) in SI.StorageBars["X"].items():
+        s_ = a_["Side"][k_]
+        xf = bx1 if s_ > 0 else bx0
+        for end, ym, sy in (("F", 0.0, 1), ("B", SI.MemberGap, -1)):
+            nmA = "BarEndAngle%s%s" % (k_, end)
+            yh = ym + sy * a_["HoleFromCorner"]
+            out.append(F_("bar ends to the lower members: a steel angle each end, 1 x M5 and a T-nut in each leg", "M5",
+                          "SHCS", V(xf + s_ * a_["T"], yh, SI.StorageBars["SlotZ"]), V(-s_, 0, 0), a_["T"] + 4.0,
+                          [(nmA, "slot"), ("Bar" + k_, "bought")]))
+            out.append(F_("bar ends to the lower members: a steel angle each end, 1 x M5 and a T-nut in each leg", "M5",
+                          "SHCS", V(xf + s_ * a_["HoleFromCorner"], ym + sy * a_["T"], SI.StorageBars["SlotZ"]),
+                          V(0, -sy, 0), a_["T"] + 4.0, [(nmA, "clear"), ("LowerMember" + end, "bought")]))
+    return out
+
+
+def MovingFasteners(g, pads):
+    """ADDED (#427): the screws of the carriages at pad tops 'pads' (see Fasteners)."""
+    out = []
+    fd = FastData
+    q = CartGeom(g)
+    # ---- library carriages
+    for key in [k for k in ("A", "B") if k in pads]:
+        pad = pads[key]
+        c = LibCarriageY(key)
+        s = c["sign"]
+        pl = "CarriagePlate" + key
+        for n_, (sx_, sz_) in enumerate(BlockScrews(pad)):
+            # flat heads flush with the plate's outer face: at the lowest pads the library worm housing stands 2.1 in
+            # front of plate A (#440), under a socket head's 3.0
+            out.append(F_("library blocks: 4 x M3 flat head per MGN12H into the plate", "M3", "FHCS",
+                          V(sx_, c["plateOut"], sz_), V(0, -s, 0), LA["PlateT"] + 4.0,
+                          [(pl, "csk"), ("Block%s%d" % (key, n_ // 4 + 1), "bought")], key))
+        # belt clamp plate and rack to the tab (#439): through the plate and the rack, tapped through the tab
+        zc = pad - ClampDrop(key)
+        cb = ClampPlateBox(g, key, zc).BoundBox
+        tx0, tx1 = LibTabX(g, key)
+        for dz in LA["ClampScrewZ"]:
+            if key == "A":
+                p0, d_, L_ = V(cb.XMin, LA["ClampScrewY"], zc + dz), XP, tx1 - cb.XMin
+            else:
+                p0, d_, L_ = V(cb.XMax, LA["ClampScrewY"], zc + dz), XN, cb.XMax - tx0
+            out.append(F_("library belt clamp plate and rack to the tab: 2 x M3 through both, tapped through the tab",
+                          "M3", "SHCS", p0, d_, L_, [("CarriageTabClamp" + key, "clear"), ("CarriageTabRack" + key,
+                                                                                           "clear"),
+                                                     ("CarriageTab" + key, "tap", 0.5)], key))
+        # tab to its carriage plate (#439): along y from the plate's outer face, edge-tapped in the tab's end
+        txm = (tx0 + tx1) / 2
+        thick = LA["PlateT"] + (LA["BiasY1"] - c["plateIn"] if key == "A" else 0.0)
+        for i in range(LA["TabScrewN"]):
+            dz = (i - (LA["TabScrewN"] - 1) / 2.0) * LA["TabScrewPitch"]
+            stack = [(pl, "clear")] + ([("BiasBarA", "clear")] if key == "A" else []) + [("CarriageTab" + key, "tap",
+                                                                                           1.25)]
+            stack[0] = (pl, "csk", None)
+            out.append(F_("library tab to its carriage plate: 3 x M3 flat head along y, edge-tapped in the tab's end",
+                          "M3", "FHCS", V(txm, c["plateOut"], zc + dz), V(0, -s, 0), thick + LA["TabScrewDepth"], stack,
+                          key))
+        # root block to the plate ear (2 x M4) and the arm to the root block (2 x M3 flat head), #440
+        box, screws, pins, armBot = ArmRoot(key, pad)
+        bx0, bx1, by0, by1 = box[:4]
+        yFree = by1 if s > 0 else by0
+        for sx_, sz_ in screws:
+            out.append(F_("library pad arm root block to plate ear: 2 x M4 socket head, 8 apart in z", "M4", "SHCS",
+                          V(sx_, yFree, sz_), V(0, -s, 0), LA["RootScrewL"][0],
+                          [("ArmRoot" + key, "clear"), (pl, "tap", 0.5)], key))
+        for py_, pz_ in pins:
+            out.append(F_("library pad arm to root block: 2 x M3 flat head, 8.5 apart in y", "M3", "FHCS",
+                          V(bx0, py_, pz_), XP, LA["RootScrewL"][1], [("ArmRoot" + key, "csk"), ("PadArm" + key, "tap")],
+                          key))
+        # pad disc to arm, ring to disc
+        cx, cy = g["Col"][key]
+        padT = LA["PadDiscT"][key] + LA["PadRingT"][key]
+        dTop = pad - LA["PadRingT"][key]
+        axm = sum(LA["ArmX"]) / 2
+        towardPlate = 1.0 if (c["plateOut"] - cy) > 0 else -1.0
+        for i, dy in enumerate(FX["DiscScrewDy"]):
+            yy = cy + towardPlate * dy
+            out.append(F_("library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge", "M3", "FHCS",
+                          V(axm, yy, dTop), ZN, LA["PadDiscT"][key] + FX["DiscScrewThread"],
+                          [("PadDisc" + key, "csk"), ("PadArm" + key, "tap")], key))
+        for a_deg in FX["RingScrewDeg"]:
+            rx = cx + FX["RingScrewR"] * math.cos(math.radians(a_deg))
+            ry = cy + FX["RingScrewR"] * math.sin(math.radians(a_deg))
+            out.append(F_("library pad ring to disc: 3 x M3 flat head, tapped in the disc", "M3", "FHCS",
+                          V(rx, ry, pad), ZN, FX["RingScrewL"][key], [("PadRing" + key, "csk"),
+                                                                      ("PadDisc" + key, "tap", 0.0)], key))
+        if key == "A":
+            for xb_ in FX["BiasScrewX"]:
+                for dr in FX["BiasScrewDrop"]:
+                    out.append(F_("library bias bar to carriage plate A: 4 x M4 flat head, tapped in the bar", "M4",
+                                  "FHCS", V(xb_, c["plateOut"], pad - dr), YP, FX["BiasScrewL"],
+                                  [(pl, "csk"), ("BiasBarA", "tap")], key))
+    # ---- cartridge carriages
+    for key in [k for k in ("C", "D") if k in pads]:
+        pad = pads[key]
+        zc = pad - ClampDrop(key)
+        yo, sg = q["PlateOut"][key], q["Sgn"][key]
+        for n_, zb in enumerate(BlockZ(zc)):
+            for dx in (-PC["BlkB"] / 2, PC["BlkB"] / 2):
+                for dz in (-PC["BlkC"] / 2, PC["BlkC"] / 2):
+                    nt = ""
+                    if dx < 0:
+                        nt = ("reported: the hole meets the belt groove (#439, PC GrooveW 6.2 from x %.2f); the M2's "
+                              "shank (r 1.0) stands %.2f inside the groove's -x face" % (
+                                  q["BeltX0"] - (PC["GrooveW"] - P["BeltW"]) / 2,
+                                  (PC["RailX"] + dx + 1.0) - (q["BeltX0"] - (PC["GrooveW"] - P["BeltW"]) / 2)))
+                    out.append(F_("MGN7H blocks into the carriage plates: 4 x M2 per block", "M2", "SHCS",
+                                  V(PC["RailX"] + dx, yo, zb + dz), V(0, -sg, 0), PC["PlateT"] + 2.5,
+                                  [("Carriage" + key, "clear"), ("Block%s%d" % (key, n_ + 1), "bought")], key, nt))
+        cx, cy = g["Col"][key]
+        th = q["Theta"][key]
+        wv = q["Web"][key]
+        for s_ in FX["PadScrewS"]:
+            s2 = min(s_, wv["sT"] - 4.0)
+            out.append(F_("cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge", "M3", "FHCS",
+                          V(cx + s2 * math.cos(th), cy + s2 * math.sin(th), pad), ZN, PC["PadT"] + FX["PadScrewTap"],
+                          [("Pad" + key, "csk"), ("Carriage" + key, "tap")], key))
+    return out
+
+
+def HoleRadius(f, op, extra, it=None):
+    """The radius a stack entry's hole has in its part (the countersink and counterbore at their clearance)."""
+    fd = FastData[f.Size]
+    if op == "clear":
+        return ClearDia(f, extra, it) / 2
+    if op in ("csk", "cbore", "slot"):
+        return fd["Clear"] / 2
+    if op == "tap":
+        return fd["Tap"] / 2
+    if op == "pilot":
+        return fd["Pilot"] / 2
+    return None
+
+
+def HoleExt(f, op, extra):
+    """How far past the screw's tip a stack entry's hole runs (the drill point of a tapped or pilot hole)."""
+    if op in ("tap", "pilot"):
+        return extra if extra is not None else 0.5 * float(f.Size[1:]) + 0.5
+    return 0.01
+
+
+def _Parallel(a, b):
+    return abs(abs(a.normalize().dot(b.normalize())) - 1.0) < 1e-6
+
+
+def HoleWall(f, op, extra, sh, it=None):
+    """The least wall from a stack entry's hole to the rest of its part: the distance from the hole (a cylinder of its
+    radius from p0 to its end) to every face of the part but the hole's own (a cylinder or cone on the same axis) and
+    the faces across the axis (its entry, exit or floor). A face of another hole that the hole meets reads 0 (a
+    breakout). Faces farther than 6 from the hole's bounding box are skipped."""
+    r = HoleRadius(f, op, extra, it)
+    s1 = f.L + HoleExt(f, op, extra)
+    tool = _Ax(f.P0, f.D, r, 0.0, s1)
+    bb = tool.BoundBox
+    bb.enlarge(6.0)
+    best = (99.0, "")
+    for fc in sh.Faces:
+        if not bb.intersect(fc.BoundBox):
+            continue
+        su = fc.Surface
+        nm_ = su.__class__.__name__
+        if nm_ == "Plane" and _Parallel(su.Axis, f.D):
+            continue                    # a face across the axis: the hole's entry, exit or floor
+        if nm_ in ("Cylinder", "Cone"):
+            a_, c_ = su.Axis, (su.Center if nm_ == "Cylinder" else su.Apex)
+            off = (c_ - f.P0) - f.D * (c_ - f.P0).dot(f.D)
+            if _Parallel(a_, f.D) and off.Length < 0.05:
+                continue
+        d_ = tool.distToShape(fc)[0]
+        if d_ < best[0]:
+            best = (d_, nm_)
+    return best
+
+
+def IsEdgeTap(f, it):
+    """A tapped hole in a plate's edge: the part's thinnest box side is at most 12.7 and the axis runs across it."""
+    bb = it.Shape.BoundBox
+    dims = [(bb.XLength, XP), (bb.YLength, YP), (bb.ZLength, ZP)]
+    dims.sort(key=lambda d: d[0])
+    (t, n), (t2, n2) = dims[0], dims[1]
+    return t <= 12.7 and t2 >= 3.0 * t and abs(f.D.dot(n)) < 1e-6
+
+
+# BoM fastener rows that the fastener table leaves out on purpose, with the reason (printed in the Holes section)
+HoleExempt = {
+    "StorageTie ends: a steel angle and 2 x M4 each end":
+        "not designed: no bracket fits the interface's keep-ins at either end (the StorageTie's corridor is 2.0 thick; "
+        "at -x the head plate's arm box gives 5.3 beside the tie under the plate, where the PE lug stands at x 143; at "
+        "+x the spine's -x face holds the cartridge PE lug and the idler head's screws); needs room from the storage "
+        "lead, follow-up (#427)"}
+
+
+def HoleChecks(g, fixed, refs):
+    """ADDED (#427): every screw of the fastener table (Fasteners) against every part it joins, at the snapshot (both
+    towers at t 0): the hole is in the part's material (a ring 0.05..0.6 outside it holds metal over at least 1 mm of
+    length) and open (a core of 0.7 r holds none); its wall (HoleWall) meets the rule for the part; the head's seat
+    clears every other part; and every Joints() row has its screws in the table, with the count its label gives."""
+    out, bad = ["Holes (ADDED #427): every screw of the fastener table against every part it joins (snapshot: both "
+                "towers at t 0)"], 0
+    pads = dict(Pads(g, "lib", 0.0))
+    pads.update(Pads(g, "cart", 0.0))
+    mv = Moving(g, "lib", 0.0)[0] + Moving(g, "cart", 0.0)[0]
+    allItems = list(fixed) + list(refs) + mv
+    byName = {it.Name: it for it in allItems}
+    fasts = Fasteners(g, pads)
+    fails, walls, heads, reported = [], [], [], []
+    nEntries = 0
+    for f in fasts:
+        nf, nh = len(fails), len(heads)
+        for nm, op, extra in f.Stack:
+            if op == "bought":
+                continue
+            it = byName.get(nm)
+            if it is None:
+                fails.append("%s: no part %s" % (f.Label[:40], nm))
+                continue
+            nEntries += 1
+            r = HoleRadius(f, op, extra, it)
+            s1 = f.L + HoleExt(f, op, extra)
+            sh = it.Shape
+            core = _Ax(f.P0, f.D, 0.7 * r, -1.0, s1).common(sh).Volume
+            if core > 0.02:
+                fails.append("%s in %s: hole not open (%.2f mm^3 of material in its core) at %s" % (
+                    f.Size, nm, core, "(%.2f, %.2f, %.2f)" % (f.P0.x, f.P0.y, f.P0.z)))
+            if op != "slot":
+                ring = _Ax(f.P0, f.D, r + 0.6, -1.0, s1).cut(_Ax(f.P0, f.D, r + 0.05, -1.0, s1))
+                vm = ring.common(sh).Volume
+                need = math.pi * ((r + 0.6) ** 2 - (r + 0.05) ** 2) * 1.0
+                if vm < need:
+                    fails.append("%s in %s: hole not in the part's material (%.2f of %.2f mm^3) at %s" % (
+                        f.Size, nm, vm, need, "(%.2f, %.2f, %.2f)" % (f.P0.x, f.P0.y, f.P0.z)))
+                wl, wk = HoleWall(f, op, extra, sh, it)
+                rule = HoleWallPrint if it.Role == "printed" else (
+                    LA["EdgeWallMin"] if op == "tap" and IsEdgeTap(f, it) else HoleWallMetal)
+                walls.append((wl, rule, nm, f))
+                if wl < rule - 1e-6:
+                    fails.append("%s %s in %s: wall %.2f to a %s face, under the %.2f rule, at %s" % (
+                        f.Size, op, nm, wl, wk, rule, "(%.2f, %.2f, %.2f)" % (f.P0.x, f.P0.y, f.P0.z)))
+        # the head: a socket, button or low head stands on p0, behind the joint
+        kind = {"SHCS": "Shcs", "BHCS": "Bhcs", "low": "Low"}.get(f.Kind)
+        if kind:
+            dk, k = FastData[f.Size][kind]
+            head = _Ax(f.P0, f.D, dk / 2, -k, -0.02)
+            own = set(s[0] for s in f.Stack)
+            for o in allItems:
+                if o.Name in own or o.Role in ("belt", "zone") or not Near(head, o.Shape, 0.5):
+                    continue
+                v_ = Overlap(head, o.Shape)
+                if v_ > 0.01:
+                    heads.append("%s head at (%.1f, %.1f, %.1f) in %s (%.2f mm^3)" % (
+                        f.Size, f.P0.x, f.P0.y, f.P0.z, o.Name, v_))
+        if f.Note.startswith("reported") and (len(fails) > nf or len(heads) > nh):
+            reported.append("%s: %s; %s" % (f.Label, "; ".join(fails[nf:] + heads[nh:]), f.Note))
+            del fails[nf:], heads[nh:]
+    # every Joints() row has its screws in the table, with the count its label gives (per instance)
+    byLabel = {}
+    for f in fasts:
+        byLabel.setdefault(f.Label, []).append(f)
+    jmiss = []
+    for lbl, sz in JointLabels:
+        if lbl not in byLabel and lbl not in HoleExempt:
+            jmiss.append(lbl)
+    bad += len(fails) + len(heads) + len(jmiss)
+    out.append("  %d screws in %d joints, %d holes in parts checked (bought parts with their own threads not counted)" %
+               (len(fasts), len(byLabel), nEntries))
+    for lbl in sorted(byLabel):
+        fs_ = byLabel[lbl]
+        out.append("    %3d x %s  %s" % (len(fs_), fs_[0].Size, lbl))
+    out.append("  every hole in its part's material and open: %s" % ("ok" if not fails else "FAILED"))
+    for x in fails:
+        out.append("    " + x + "  FAILED")
+    wmin = sorted([w_ for w_ in walls if not w_[3].Note.startswith("reported")], key=lambda w_: w_[0] - w_[1])[:8]
+    out.append("  least walls (hole edge to the part's other faces, against its rule: printed %.1f, edge-tapped plate "
+               "%.2f, other %.1f; the reported screws below left out):" % (HoleWallPrint, LA["EdgeWallMin"],
+                                                                          HoleWallMetal))
+    for wl, rule, nm, f in wmin:
+        out.append("    %-24s %s %-5s %.2f (>= %.2f) at (%.1f, %.1f, %.1f)  %s" % (
+            nm, f.Size, [s[1] for s in f.Stack if s[0] == nm][0], wl, rule, f.P0.x, f.P0.y, f.P0.z,
+            "ok" if wl >= rule - 1e-6 else ("reported (below)" if f.Note.startswith("reported") else "FAILED")))
+    out.append("  heads seated clear of every other part: %s" % ("ok" if not heads else "FAILED"))
+    for x in heads:
+        out.append("    " + x + "  FAILED")
+    out.append("  every Joints() row has its screws in the table: %s" % (
+        "ok" if not jmiss else "FAILED: " + "; ".join(jmiss)))
+    for x in reported:
+        out.append("  reported, not failed: " + x)
+    for lbl, why in sorted(HoleExempt.items()):
+        out.append("  left out on purpose: %s (%s)" % (lbl, why))
+    out.append("")
+    return out, bad
+
+
 def Moving(g, tower, t):
     """CHANGED (v2): the library's moving parts are LibMoving (lane lib-alt), the cartridge tower's CartCarriage and
     CartBelt (lane cart-fixed); v1's Carriage and Belt are gone."""
     if tower == "lib":
-        return LibMoving(g, t)
-    pads = Pads(g, tower, t)
-    out = []
-    for key, pad in pads.items():
-        out += CartCarriage(g, key, pad) + CartBelt(g, key, pad)
+        out, pads = LibMoving(g, t)
+    else:
+        pads = Pads(g, tower, t)
+        out = []
+        for key, pad in pads.items():
+            out += CartCarriage(g, key, pad) + CartBelt(g, key, pad)
+    ApplyHoles(out, Fasteners(g, pads, fixed=False))      # ADDED (#427): the carriages' holes
     return out, pads
 
 
@@ -4788,6 +5613,9 @@ def Checks(g, fixed, refs, brackets, notch):
     jl, jb = Joints(g, fixed, refs)
     out += jl
     bad += jb
+    hl, hb_ = HoleChecks(g, fixed, refs)      # ADDED (#427)
+    out += hl
+    bad += hb_
     tl, tb_ = TieChecks(g, fixed, refs)
     out += tl
     bad += tb_
@@ -4803,12 +5631,11 @@ def Checks(g, fixed, refs, brackets, notch):
     bad += xb_
     warn += xw_
     Line("Not modelled")
-    Line("  belt and rack teeth; the screws themselves (Joints lists each joint's fasteners and")
-    Line("  checks them by hand formulas); covers over the pulley nips and the worm mesh;")
-    Line("  the tubes' and cages' supports; D's optional beam (not placed); the beam elements inside their holders, their")
-    Line("  slits and leads (the leads are keep-in channels, checked above); the angle brackets at the StorageTie's")
-    Line("  ends; the mounts' screws, T-nuts")
-    Line("  and nylocs, the T-slot tie mounts and the shims (#442: BoM)")
+    Line("  belt and rack teeth; the screws themselves (CHANGED #427: their holes are cut from the fastener table and")
+    Line("  checked under Holes; the screws are BoM lines); threads (drawn at the tap drill); covers over the pulley nips")
+    Line("  and the worm mesh; the tubes' and cages' supports; D's optional beam (not placed); the beam elements inside")
+    Line("  their holders, their slits and leads (the leads are keep-in channels, checked above); the StorageTie's bend")
+    Line("  radius (drawn sharp); the mounts' T-nuts and nylocs, the T-slot tie mounts and the shims (#442: BoM)")
     return out, bad, warn
 
 
@@ -5034,7 +5861,7 @@ def Joints(g, fixed, refs=()):
     # library
     lfar = abs(g["Col"]["A"][1] - P["LibPadR1"] - sp["yc"])
     m2 = hangA * 30.0 + F2 * lfar
-    rows.append(("library blocks: 4 x M3 per MGN12H into the plate", "M3", m2 / LA["BlockPitch"] / 2,
+    rows.append(("library blocks: 4 x M3 flat head per MGN12H into the plate", "M3", m2 / LA["BlockPitch"] / 2,
                  "the S2 couple over the block pitch, on two screws"))
     # CHANGED (#439): the clamp plate's 2 x M3 pin the rack (bearing) and hold the teeth in mesh; the tab joins its
     # plate with 3 x M3 edge-tapped in its end; the idler's cheeks hang on 4 x M3 draw screws
@@ -5043,7 +5870,7 @@ def Joints(g, fixed, refs=()):
                  tEnd / 2, "the run's S2 pull %.0f N through the rack, shared, in shear (the shanks pin the rack)" % tEnd,
                  "s"))
     tj = max(TabJoint(g, k)[0] for k in "AB")
-    rows.append(("library tab to its carriage plate: 3 x M3 along y, edge-tapped in the tab's end", "M3", tj,
+    rows.append(("library tab to its carriage plate: 3 x M3 flat head along y, edge-tapped in the tab's end", "M3", tj,
                  "the run's S2 pull %.0f N at the belt, on the tab's end face: the farthest screw in tension (the "
                  "worse tab)" % tEnd))
     rows.append(("library idler cheeks to the head plate: 4 x M3 draw screws, edge-tapped in the cheeks", "M3",
@@ -5087,9 +5914,22 @@ def Joints(g, fixed, refs=()):
     rows.append(("library pad arm to root block: 2 x M3 flat head, 8.5 apart in y", "M3", rp[0]["pin"],
                  "the root's pull %.0f N and 110 N shared, at pad %s, as if slipped (friction %.0f N per screw)" % (
                      rp[0]["T"], rp[2], Mat["Mu"] * RootPreload(1)[0]), "s"))
-    rows.append(("library pad disc to arm: 3 x M4", "M4", F2 / 3, "shear", "s"))
-    rows.append(("library spine to base plate: 2 steel angles, 4 x M5, 30 apart", "M5", m2 / 30.0 / 2,
-                 "the spine's S2 base moment"))
+    # CHANGED (#427, review #451): 2 x M3 flat head in the arm's top edge (3 x M4 left 1.53 walls in the 6.35 arm)
+    rows.append(("library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge", "M3", F2 / 2, "shear", "s"))
+    rows.append(("library pad ring to disc: 3 x M3 flat head, tapped in the disc", "M3", Mat["HandN"] / 3,
+                 "the S3 hand pull on the ring, shared (the stack bears on it, the screws only locate it)"))
+    # CHANGED (#427): the foot's angles (15-81) on its y faces; the base moment on one sole screw over their spacing
+    lFa = 2 * FX["FootAngleSoleOff"] + LA["SpineH"]
+    rows.append(("library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each",
+                 "M5", m2 / lFa, "the spine's S2 base moment over the angles' sole screws, %.1f apart, on one" % lFa))
+    rows.append(("library fin to spine tube: 2 x M4, tapped in the tube's -x wall", "M4", Mat["HandN"] / 2,
+                 "the S3 hand push on the fin, shared (the spigot clamp's 2 x M5 hold it at the foot)", "s"))
+    biasW = sum(Weight(it) for it in LibCarriage(g, "A", g["LibPMax"]) if it.Name == "BiasBarA")
+    rows.append(("library bias bar to carriage plate A: 4 x M4 flat head, tapped in the bar", "M4",
+                 biasW * Mat["TowerAccel"] / 9810.0 + biasW / 4, "the bar's weight %.1f N and its start and stop, "
+                 "shared, in shear (the tab's screws also clamp it)" % biasW, "s"))
+    rows.append(("library shaft block 15-16 to the sole: 2 x M4 flat head from below", "M4", (F2 + hangA) / 2,
+                 "the floating bearing's share of the S2 run pull, on the two, in tension (conservative)"))
     # CHANGED (#442): the library sole is held to the bars by straps J1, J2, J3, J5, not screwed to the bench; the whole
     # base moment on one screw over the least spacing between them (conservative: the sole bears on the bench)
     lsc = [p for j in SI.SoleJoints for p in j[4] if SI.SoleOf(*p) == "Library"]
@@ -5109,19 +5949,20 @@ def Joints(g, fixed, refs=()):
     # CHANGED (#436, #443): the idler hangs at x LibShaftX, past the spine's +x face, so its S2 load pries the head
     # plate about that face; the angles can stand only at x 53..68 (audit #435), taken at HeadAngleX. The prying is
     # tension, taken on one bolt (the angles are not designed); the StorageTie's prop stays in shear (fxB)
-    headAngleX = 60.5               # ASSUMED: the middle of the free band x 53..68 (#435)
+    headAngleX = FX["HeadAngleScrewX"]   # CHANGED (#427): the angles 15-82 (FX HeadAngleX)
     fzT = 2 * (LA["BeltT0"] + LA["BeltTol"] + F2)
     pry = fzT * (P["LibShaftX"] - LA["SpineX"][1]) / (LA["SpineX"][1] - headAngleX)
-    rows.append(("library head plate to spine top: 2 steel angles, 4 x M4 in rivet nuts", "M4", pry,
+    rows.append(("library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 from "
+                 "the plate into the angle each", "M4", pry,
                  "the idler's S2 load %.0f N at x %.0f pries the plate about the spine's +x face (lever %.1f) against "
-                 "the angles at x %.1f (lever %.1f), all on one bolt in tension; the StorageTie's prop %.1f N and "
-                 "%.2f N.m about z add %.1f N per bolt in shear (bolts ASSUMED at the tube's corners, r %.1f)" % (
+                 "the angles at x %.1f (lever %.1f), all on one plate screw in tension; the StorageTie's prop %.1f N and "
+                 "%.2f N.m about z add %.1f N per wall screw in shear (taken at the tube's corners, r %.1f)" % (
                      fzT, P["LibShaftX"], P["LibShaftX"] - LA["SpineX"][1], headAngleX,
                      LA["SpineX"][1] - headAngleX, tieF, tieM / 1000.0, fxB, rBolt)))
     # cartridge
     q = CartGeom(g)
     f2c = Mat["StallN"] + Mat["NCart"] * Mat["CartN"] + 5.0
-    rows.append(("cartridge pad to web: 3 x M3", "M3", f2c / 3, "shear", "s"))
+    rows.append(("cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge", "M3", f2c / 3, "shear", "s"))
     mB = max(STR["CartBaseMx"], STR["CartBaseMy"])
     # CHANGED (#436, #443): one axial M5 clamps the spigot, the saddle and the base bar; its load is the clamp that keeps
     # the saddle's narrower side (aS) closed under the S2 base moment (a contact opens at F a / 6); the tube is clamped
@@ -5135,7 +5976,7 @@ def Joints(g, fixed, refs=()):
                  "the least preload at %.2f N.m (K %.2f); friction carries the base moment (spine base joints "
                  "below)" % (PC["ClampTorque"], Mat["TorqueK"][1])))
     # CHANGED (#442): the posts screw onto the cartridge sole from below (M5 flat head), not into the bench
-    rows.append(("cartridge base bar to posts: 2 x M5 each", "M5",
+    rows.append(("cartridge base bar to posts: 2 x M4 each", "M4",
                  mB / (PC["BasePostY"][1][0] - PC["BasePostY"][0][1]) / 2, "the base moment over the post spacing"))
     rows.append(("cartridge posts to the sole: 1 x M5 flat head each, from below", "M5",
                  mB / (PC["BasePostY"][1][0] - PC["BasePostY"][0][1]),
@@ -5186,8 +6027,8 @@ def Joints(g, fixed, refs=()):
     rows.append(("cartridge bottom idler angle to the sole: 2 x M3 flat head, tapped in the sole", "M3", mT_ / lFoot,
                  "the strand's %.0f N at z %.0f, %.2f N.m about the foot's -y edge, on the far screw %.1f from it, in "
                  "tension" % (fyB, P["ShaftZ"], mT_ / 1000.0, lFoot)))
-    rows.append(("StorageTie ends: a steel angle and 2 x M4 each end", "M4", STR["TieS2"] / 2,
-                 "the S2 prop force %.1f N, in shear" % STR["TieS2"], "s"))
+    rows.append(("StorageTie ends: a steel angle and 2 x M4 each end", "M4", STR["TieS2"],
+                 "the S2 prop force %.1f N on one screw, in shear" % STR["TieS2"], "s"))
     # CHANGED (#436, #443): the tube is clamped on the foot's spigot by 2 x M5 along x through the fin
     pL_ = LA["FootSpigot"]["Torque"] * 1000.0 / (Mat["TorqueK"][1] * 5.0)
     rows.append(("library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin", "M5", pL_,
@@ -6158,7 +6999,7 @@ BomBoughtMatch = [
     (r"^IdlerAxleCD", "AxleM5"), (r"^IdlerNutCD", "NutM5Thin"), (r"^SpacerHeadCD", "SpacerM4"),
     (r"^JackScrewCD$", "SetScrewM4"), (r"^IdlerShimCD", "ShimM5"), (r"^SleeveBlockCD", "SleeveM4"),
     (r"^Rail[AB]$", "RailMGN12"), (r"^Block[AB]\d$", "BlockMGN12H"), (r"^Rail[CD]$", "RailMGN7"),
-    (r"^Block[CD]\d$", "BlockMGN7H"), (r"^SpineTube$", "LibTube"), (r"^PeLug", "PeLug"), (r"^TieBase_", "TieBase"),
+    (r"^Block[CD]\d$", "BlockMGN7H"), (r"^PeLug", "PeLug"), 
     (r"^Bar[LM]$", "Bar2020"), (r"^SpacerJ\d", "SpacerStrap"),       # ADDED (#442)
 ]
 # BomBought: group, part, unit, length ("cut": the solids' lengths are the size), material, process, vendor, part
@@ -6248,20 +7089,9 @@ BomBought = {
     "BlockMGN7H": ("Guides", "Linear block, MGN7H", "pcs", False, "steel", "bought", "HIWIN", "MGN7H", "CHOSEN", "-",
                    "two per cartridge carriage; C0 1.96 kN, MR 7.64 N.m (HIWIN G99TE24-2410 p. 88, read 2026-11-28); "
                    "preload Z0"),
-    "LibTube": ("Structure", "Library spine, 6061-T6 rectangular tube 1.5 x 0.75 x 0.125 in", "cut piece", "cut",
-                "6061-T6", "stock, cut to length", "McMaster-Carr", "-", "ASSUMED", "#282",
-                "stock size ASSUMED, not read (LA SpineX); drilled for the PE rivet nut and the spigot clamp's 2 x M5 "
-                "in its -x wall (#436)"),
     "PeLug": ("Cable hardware", "Ring lug, M5, for a PE home-run lead", "pcs", False, "copper", "bought", "-", "-",
               "ASSUMED", "#282", "one per PE point (SI.PeRule, ADR-0009): library spine, StorageTie, cartridge spine; "
               "OD 9.5 on the spines, 8 on the StorageTie (PC PeLugR, ST PeR), ASSUMED"),
-    # CHANGED (#442): adhesive-backed with a screw hole: screwed into a sole (M3 tapped in it) or on the bench on its
-    # adhesive pad (owner 2026-12-07: no screws into the bench)
-    "TieBase": ("Cable hardware", "Cable tie mount, adhesive-backed with an M3 screw hole, 12 x 12 x 6, for 4.8 mm ties",
-                "pcs", False, "nylon", "bought", "-", "-", "ASSUMED", "#282, #442",
-                "SI.TieBase, size ASSUMED until a part is chosen; the checks rerun with the real size; %s screwed into a "
-                "sole, the rest on the bench on their adhesive (clean the bench with alcohol first)" % ", ".join(
-                    sorted(SI.TieBaseOnPlate))),
     # ADDED (#442): the bars and the straps' spacers
     "Bar2020": ("Structure", "Aluminum extrusion 2020, 6 mm slot, cut to length", "cut piece", "cut", "aluminum",
                 "stock, cut to length", "Misumi or the owner's 2020 stock", "HFS5-2020", "ASSUMED", "#442",
@@ -6338,12 +7168,10 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                                                    "under SendCutSend's minimum part size"),
                  "BearingCarrier": ("CHOSEN", "-", "machined: the carriers locate the drive shafts' 608s and so set "
                                                    "the worm-to-wheel mesh, which a laser-cut seat (+-0.127, kerf "
-                                                   "taper) does not hold; one setup with 15-36; the 22 H7 seat milled "
-                                                   "by the owner (2026-12-07); no hole in the 4 mm top edge"),
-                 "BearingCarrierCart": ("CHOSEN", "-", "machined: the carriers locate the drive shaft's 608s and so "
-                                                       "set the worm-to-wheel mesh; at 7.95 (.313 sheet) the hub-side "
-                                                       "carrier would meet the wheel hub or the library worm motor; the "
-                                                       "22 H7 seat milled by the owner (2026-12-07)"),
+                                                   "taper) does not hold; the library's two and the cartridge's two are "
+                                                   "one part (#427, checked identical); the 22 H7 seat milled by the "
+                                                   "owner (2026-12-07) from the STEP's pilot; 2 x M4 tapped in the foot "
+                                                   "from below"),
                  # ADDED (#436, #443)
                  "LibSpineFoot": ("CHOSEN", "-", "SendCutSend CNC from 6061: the foot with its integral spigot (LA "
                                                  "FootSpigot), the 2 x M5 tapped through the spigot, the 0.3 relief "
@@ -6430,27 +7258,37 @@ def BomFasteners(g, n, items):
     model's part counts; sizes are the Joints sizes (ASSUMED where no part is chosen); lengths are not designed."""
     railLen = {k[-1]: max(BomDims(it)) for k, it in items.items() if re.match(r"^Rail[A-D]$", k)}
     rows = [
-        ("library blocks: 4 x M3 per MGN12H into the plate", 0, [("M3 screw", 4 * n["BlockMGN12H"])]),
+        ("library blocks: 4 x M3 flat head per MGN12H into the plate", 0,
+         [("M3 flat head screw (ISO 10642)", 4 * n["BlockMGN12H"])]),
         ("library belt clamp plate and rack to the tab: 2 x M3 through both, tapped through the tab", 0,
          [("M3 screw", 2 * n["LibTab"])]),
-        ("library tab to its carriage plate: 3 x M3 along y, edge-tapped in the tab's end", 0,
-         [("M3 screw", LA["TabScrewN"] * n["LibTab"])]),
+        ("library tab to its carriage plate: 3 x M3 flat head along y, edge-tapped in the tab's end", 0,
+         [("M3 flat head screw (ISO 10642)", LA["TabScrewN"] * n["LibTab"])]),
         ("library idler cheeks to the head plate: 4 x M3 draw screws, edge-tapped in the cheeks", 0,
          [("M3 screw", 4)]),
         ("library pad arm root block to plate ear: 2 x M4 socket head, 8 apart in z", 0,
          [("M4 screw", 2 * n["LibPadArm"])]),
         ("library pad arm to root block: 2 x M3 flat head, 8.5 apart in y", 0,
          [("M3 flat head screw (ISO 10642)", 2 * n["LibPadArm"])]),
-        ("library pad disc to arm: 3 x M4", 0, [("M4 screw", 3 * n["LibPadDisc"])]),
-        ("library spine to base plate: 2 steel angles, 4 x M5, 30 apart", 0, [("steel angle", 2), ("M5 screw", 4)]),
+        ("library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge", 0,
+         [("M3 flat head screw (ISO 10642)", 2 * n["LibPadDisc"])]),
+        ("library pad ring to disc: 3 x M3 flat head, tapped in the disc", 0,
+         [("M3 flat head screw (ISO 10642)", 3 * n["LibPadDisc"])]),
+        ("library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each", 0,
+         [("M5 screw", 4)]),
+        ("library fin to spine tube: 2 x M4, tapped in the tube's -x wall", 0, [("M4 screw", 2)]),
+        ("library bias bar to carriage plate A: 4 x M4 flat head, tapped in the bar", 0,
+         [("M4 flat head screw (ISO 10642)", 4)]),
+        ("library shaft block 15-16 to the sole: 2 x M4 flat head from below", 0, [("M4 flat head screw (ISO 10642)", 2)]),
         ("library sole to the bars: 4 straps, 1 x M5 from above through each, tapped in the sole", 0,
          [("M5 screw", 4), ("M5 washer", 8)]),
-        ("library head plate to spine top: 2 steel angles, 4 x M4 in rivet nuts", 0,
-         [("steel angle", 2), ("M4 screw", 4), ("M4 rivet nut", 4)]),
-        ("cartridge pad to web: 3 x M3", 1, [("M3 screw", 3 * n["PadCart"])]),
+        ("library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 from the plate "
+         "into the angle each", 0, [("M4 screw", 4)]),
+        ("cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge", 1,
+         [("M3 flat head screw (ISO 10642)", 3 * n["PadCart"])]),
         ("cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar", 1, [("M5 screw", 1)]),
         ("cartridge spine tube clamped on the spigot: 2 x M4 from its -x face", 1, [("M4 screw", 2)]),
-        ("cartridge base bar to posts: 2 x M5 each", 1, [("M5 screw", 2 * n["BasePost"])]),
+        ("cartridge base bar to posts: 2 x M4 each", 1, [("M4 screw", 2 * n["BasePost"])]),
         ("cartridge posts to the sole: 1 x M5 flat head each, from below", 1,
          [("M5 flat head screw (ISO 10642)", n["BasePost"])]),
         ("cartridge sole to bar M: 2 straps, 1 x M5 from above through each, tapped in the sole", 1,
@@ -6481,22 +7319,36 @@ def BomFasteners(g, n, items):
     for label, col, kinds in rows:
         assert any(k.startswith(labels[label] + " ") for k, c in kinds), "BoM: joint %r is %s, its BoM row is %s" % (
             label, labels[label], kinds)
+    # ADDED (#427): the fastener table at the snapshot (both towers at t 0); its counts by label
+    pads = dict(Pads(g, "lib", 0.0))
+    pads.update(Pads(g, "cart", 0.0))
+    tableN = {}
+    for f in Fasteners(g, pads):
+        tableN[f.Label] = tableN.get(f.Label, 0) + 1
     rows += [
         ("motor to worm housing: 4 x M3 per NEMA 17 face", None, [("M3 screw", 4)]),
-        ("MGN12 rails to the spine tube: M3 at a 25 pitch (pitch ASSUMED, HIWIN table not read)", 0,
-         [("M3 screw", sum(int(railLen[k] // 25.0) + 1 for k in "AB"))]),
-        ("MGN7 rails to the spine and saddle: M2 at a 15 pitch", 1,
-         [("M2 screw", sum(int(railLen[k] // 15.0) + 1 for k in "CD"))]),
+        # CHANGED (#427): the rail screws are the fastener table's (none on the library foot; 17 per MGN7 rail)
+        ("MGN12 rails to the spine tube: M3 at a 25 pitch, transfer-drilled from the cut rail", 0,
+         [("M3 screw", tableN["MGN12 rails to the spine tube: M3 at a 25 pitch, transfer-drilled from the cut rail"])]),
+        ("MGN7 rails to the spine and saddle: M2 at a 15 pitch, transfer-drilled from the cut rail", 1,
+         [("M2 screw", tableN["MGN7 rails to the spine and saddle: M2 at a 15 pitch, transfer-drilled from the cut "
+                              "rail"])]),
         ("MGN7H blocks into the carriage plates: 4 x M2 per block", 1, [("M2 screw", 4 * n["BlockMGN7H"])]),
         ("library rail stops into the foot: 2 x M3 each", 0, [("M3 screw", 2 * n["RailStopLib"])]),
         ("library 608 bearing carriers to the sole: 2 x M4 flat head each, from below", 0,
-         [("M4 flat head screw (ISO 10642)", 2 * n["BearingCarrier"])]),
+         [("M4 flat head screw (ISO 10642)", n["BearingCarrier"])]),
         ("cartridge 608 bearing carriers to the sole: 2 x M4 flat head each, from below", 1,
-         [("M4 flat head screw (ISO 10642)", 2 * n["BearingCarrierCart"])]),
+         [("M4 flat head screw (ISO 10642)", n["BearingCarrier"])]),
         # CHANGED (#442): the stow and riser tie posts are not to be built (#390 removes them); no screws
-        ("tie bases on a sole: 1 x M3 each, tapped in the sole", 2, [("M3 screw", len(SI.TieBaseOnPlate))]),
-        ("PE leads: library spine (rivet nut), StorageTie (tapped hole)", 0, [("M5 screw", 2), ("M5 rivet nut", 1)]),
-        ("PE lead: cartridge spine (rivet nut)", 1, [("M5 screw", 1), ("M5 rivet nut", 1)]),
+        ("tie bases on a sole: 1 x M3 each, tapped in the sole", 2,
+         [("M3 low head screw (DIN 7984)", len(SI.TieBaseOnPlate))]),
+        # CHANGED (#427, #416): tapped M5 in both spines with a star washer under the ring lug; the StorageTie's 5.5 hole
+        # takes an M5 nut
+        ("PE leads: library spine (tapped M5), StorageTie (5.5 hole and an M5 nut)", 0,
+         [("M5 screw", 2), ("M5 nut", 1), ("M5 star washer", 1)]),
+        ("PE lead: cartridge spine (tapped M5)", 1, [("M5 screw", 1), ("M5 star washer", 1)]),
+        ("cartridge bottom idler jack: 1 x M4 cup-point set screw, tapped in the base bar", 1,
+         [("M4 cup-point set screw, nylon patch", 1)]),
         # ADDED (#387): the beam mounts (holes in the head plate tapped M3, not modelled)
         ("beam arms' tabs to the library head plate: 1 x M3 each, tapped into the plate", 0,
          [("M3 screw", sum(1 for k in SI.BeamMounts for e in ("Rx", "Tx") for m in SI.BeamMounts[k][e]
@@ -6509,6 +7361,12 @@ def BomFasteners(g, n, items):
         ("beam holders on C's tube to their saddles' arms: 1 x M2 each", 1,
          [("M2 screw", len(SI.BeamEndsOn["CartridgeTower"]))]),
     ]
+    # ADDED (#427): every BoM screw is in the fastener table and every table screw in the BoM, by label and count
+    bomN = {lbl: sum(c for k, c in kinds if "screw" in k or "stud" in k) * (2 if col is None else 1)
+            for lbl, col, kinds in rows}
+    diff = sorted("%s: BoM %d, table %d" % (lbl, bomN.get(lbl, 0), tableN.get(lbl, 0))
+                  for lbl in set(bomN) | set(tableN) if bomN.get(lbl, 0) != tableN.get(lbl, 0) and lbl not in HoleExempt)
+    assert not diff, "BoM screws and the fastener table disagree: %s" % "; ".join(diff)
     return rows
 
 
@@ -6644,10 +7502,10 @@ def BomRows(g, fixed, moving):
             uses.setdefault(kind, []).append("%d %s" % (cnt * len(cols), label))
     fastRows = []
     order = ("M2 screw", "M3 screw", "M3 flat head screw (ISO 10642)", "M3 low head screw (DIN 7984)",
-             "M3 stud (DIN 976 threaded rod)", "M3 nut", "M3 washer", "M4 screw",
-             "M4 flat head screw (ISO 10642)",
-             "M5 screw", "M5 flat head screw (ISO 10642)", "M5 nut", "M5 washer", "M5 T-nut for 2020",
-             "M4 rivet nut", "M5 rivet nut", "steel angle")     # CHANGED (#430): the flat head M4s
+             "M3 button head screw (ISO 7380)", "M3 stud (DIN 976 threaded rod)", "M3 nut", "M3 washer", "M4 screw",
+             "M4 flat head screw (ISO 10642)", "M4 cup-point set screw, nylon patch",
+             "M5 screw", "M5 flat head screw (ISO 10642)", "M5 nut", "M5 washer", "M5 star washer", "M5 T-nut for 2020",
+             "steel angle")     # CHANGED (#430): the flat head M4s; CHANGED (#427, #416): no rivet nuts
     assert set(fast) <= set(order), "BoM: fastener kind not ordered: %s" % sorted(set(fast) - set(order))
     for kind in order:
         if kind not in fast:
@@ -6665,7 +7523,7 @@ def BomRows(g, fixed, moving):
                              "threadlocked into the sole; used in: " + "; ".join(uses[kind])])
             continue
         fastRows.append(["Fasteners", kind[0].upper() + kind[1:] + ("" if "nut" in kind or "head" in kind or "washer" in kind
-                                                                     else ", socket head")] +
+                                                                     or "set screw" in kind else ", socket head")] +
                         Cols(fast[kind]) + ["pcs", "length not designed" if "screw" in kind else "-",
                                             "steel 8.8" if "screw" in kind else "steel", "bought", "-", "-", "ASSUMED",
                                             "#282", "sizes from Joints and the parts' comments, ASSUMED where no part is "
@@ -6676,11 +7534,17 @@ def BomRows(g, fixed, moving):
                      "%.2f N.m and the axial M5 at %.1f N.m (docs/storage/ASSEMBLY.md); one bottle serves both "
                      "towers (UNREAD)" % (LA["FootSpigot"]["Torque"], PC["ClampTorque"], PC["AxialTorque"])])
     fastRows.append(["Fasteners", "Fasteners the model does not count", "", "", "", 0, "-", "-", "-", "-", "-", "-",
-                     "OPEN", "#282", "the fin to the spine tube, the pillow block to the base plate, carriage A's "
-                     "plate to its bias bar, and the worm's set screws"])
+                     "OPEN", "#282", "the set screws of the bought pulleys, worm and shaft collar (they come with "
+                     "them); every other screw is in the fastener table (#427)"])
 
     # ---- parts the model does not draw
     notDrawn = [
+        # ADDED (#427): the printed tie bases (15-83) stand on the bench on double-sided acrylic foam tape (VHB class,
+        # coordinator 2026-12-08); the ones on a sole are screwed
+        ["Cable hardware", "Double-sided acrylic foam tape (VHB class), 12 mm wide, under the printed tie bases on the "
+         "bench", 1, 1, "", 1, "roll", "-", "acrylic foam", "bought", "-", "-", "ASSUMED", "#427",
+         "%d bases on the bench, one 12 x 12 piece each; clean the bench with alcohol first; part not chosen" % (
+             sum(1 for v in SI.CableTies.values() for t in v if t[2] == "base") - len(SI.TieBaseOnPlate))],
         # ADDED (#439): the tension gauge (docs/storage/BELT_TENSION.md)
         ["Tools", "Belt tension gauge: phone app (sonic, microphone), frequency method", 1, 1, "", 1, "-", "-", "-",
          "free app", "Gates", "Design Power Mobile (sonic tension meter) or Carbon Drive", "CHOSEN", "#439",
@@ -6823,6 +7687,461 @@ def BomRows(g, fixed, moving):
     return rows
 
 
+# ---------------------------------------------------------------------------------------------------- part files (#427)
+# ADDED (#427): what a shop needs beside each part's solid, so every tower part can be quoted and made from the repo:
+#   - the part STEP as the shop gets it (ShopShape): a laser part keeps only the holes SendCutSend's laser can cut (round,
+#     across the sheet, at least the sheet's thickness: the coordinator's reading of its rule, 2026-12-08); every other
+#     hole is left out of the file and drilled in house from the part's template; a bearing seat is an undersize pilot
+#     (PilotAllow on diameter, PilotShort short of a blind seat's floor) that the owner finishes on the mill; a part for
+#     SendCutSend CNC (15-11) has its tapped holes at the thread's major diameter, as SendCutSend's billet tapping asks;
+#   - a notes file, <stem>_holes.txt: every hole with its place in the STEP's frame, its size, depth, thread, the screw it
+#     takes and what makes it (laser, drill, tap, countersink, mill), and the part's fits;
+#   - a drawing, <stem>_drawing.pdf (a machined, stock or welded part: three views, the hole table, the fits), or a 1:1
+#     template, <stem>_template.pdf (a laser part with holes made in house: the sheet's face with a centre cross on
+#     each, to print at 100 % and centre-punch).
+# The seats (ISO 286-2 H7: 22 is +0.021/0, 16 is +0.018/0) and their depths come from the model; the fits are the
+# storage lead's (#427: outer ring stationary, light radial load).
+SeatFits = {"BearingCarrier": (22.0, "608-2Z outer ring", "P SeatDepth608 from the cavity face, a 1.5 lip outboard"),
+            "ShaftBlockLib": (22.0, "608-2Z outer ring (the floating bearing: it slides in the seat)",
+                              "8.5 deep from the +y face, a 1.5 lip on the -y face"),
+            "LibIdlerCheek": (16.0, "625-2Z outer ring", "through"),
+            "LibIdlerCheekPlain": (16.0, "625-2Z outer ring", "through")}
+H7Up = {22.0: 0.021, 16.0: 0.018}      # ISO 286-2, H7 upper deviation for 18..30 and 10..18 (lower deviation 0)
+ClearCoarse = {"M2": 2.6, "M3": 3.6, "M4": 4.8, "M5": 5.8}      # ISO 273 coarse (from memory of the standard)
+LaserVendorTap = {"M2": 1.66, "M3": 2.60, "M4": 3.41, "M5": 4.32}   # SendCutSend sheet tapping (services/tapping, 2026-12-08)
+BilletTap = {"M3": 3.0, "M4": 4.0, "M5": 5.0}                   # SendCutSend billet (CNC) tapping: draw the major diameter
+
+
+def PartProcess(key):
+    """The process token of a part's file name: laser, machined, stock, TBD or printed."""
+    stem = PartFiles[key]
+    for tok in ("laser", "machined", "stock", "TBD"):
+        if stem.endswith("_" + tok):
+            return tok
+    return "printed"
+
+
+def PartThick(key, sh):
+    """A sheet part's thickness: its name's mm tag, else its thinnest box side."""
+    m = re.search(r"_(\d+(?:\.\d+)?)mm_", PartFiles[key])
+    if m:
+        return float(m.group(1))
+    bb = sh.BoundBox
+    return min(bb.XLength, bb.YLength, bb.ZLength)
+
+
+def SheetNormal(sh):
+    bb = sh.BoundBox
+    return min(((bb.XLength, XP), (bb.YLength, YP), (bb.ZLength, ZP)), key=lambda d: d[0])[1]
+
+
+def ClearDia(f, extra, it):
+    """The clearance hole an entry cuts: the given size, else ISO 273 medium; in a laser part, opened to the sheet's
+    thickness where ISO 273 coarse allows it, so the laser cuts it (the rule SendCutSend's laser asks, #430's 4.8)."""
+    d = extra or FastData[f.Size]["Clear"]
+    if it is not None and it.PartKey and PartProcess(it.PartKey) == "laser" and not extra:
+        t = PartThick(it.PartKey, it.Shape)
+        if _Parallel(SheetNormal(it.Shape), f.D) and d < t <= ClearCoarse[f.Size]:
+            d = math.ceil(t * 10.0) / 10.0
+    return d
+
+
+def AxisName(d):
+    for nm, v in (("+x", XP), ("-x", XN), ("+y", YP), ("-y", YN), ("+z", ZP), ("-z", ZN)):
+        if (d - v).Length < 1e-6:
+            return nm
+    return "(%.3f, %.3f, %.3f)" % (d.x, d.y, d.z)
+
+
+def HoleRecords(it, fasts):
+    """ADDED (#427): every hole of the fastener table in one part item: where it enters (model frame), its axis, size,
+    the material it runs through (depth), and what it is for."""
+    recs = []
+    for f in fasts:
+        for nm, op, extra in f.Stack:
+            if nm != it.Name or op in ("bought",):
+                continue
+            r = HoleRadius(f, op, extra, it)
+            s1 = f.L + HoleExt(f, op, extra)
+            ring = _Ax(f.P0, f.D, r + 0.6, -1.0, s1).cut(_Ax(f.P0, f.D, r + 0.05, -1.0, s1))
+            c = ring.common(it.Shape)
+            if c.Volume < 1e-3:
+                continue
+            bb = c.BoundBox
+            ss = [(V(x, y, z) - f.P0).dot(f.D) for x in (bb.XMin, bb.XMax) for y in (bb.YMin, bb.YMax)
+                  for z in (bb.ZMin, bb.ZMax)]
+            s0, s2 = max(-1.0, min(ss)), max(ss)
+            rec = dict(f=f, op=op, extra=extra, r=r, entry=f.P0 + f.D * s0, s0=s0, depth=s2 - s0,
+                       thru=(op in ("clear", "csk", "cbore", "slot") or s1 > s2 + 0.05), s1=s1)
+            if op == "tap":
+                rec["thread"] = min(f.L, s2) - s0
+            recs.append(rec)
+    return recs
+
+
+def HoleGroups(sh):
+    """The part's round holes, grouped by axis line: {key: dict(d=axis, p=point on it, faces=[(kind, r, s0, s1)])}."""
+    groups = {}
+    for fc in sh.Faces:
+        su = fc.Surface
+        nm_ = su.__class__.__name__
+        if nm_ not in ("Cylinder", "Cone"):
+            continue
+        u0, u1, v0, v1 = fc.ParameterRange
+        p = fc.valueAt((u0 + u1) / 2, (v0 + v1) / 2)
+        n = fc.normalAt((u0 + u1) / 2, (v0 + v1) / 2)
+        a = V(su.Axis).normalize()
+        c = V(su.Center if nm_ == "Cylinder" else su.Apex)
+        dv = p - c
+        dv = dv - a * dv.dot(a)
+        if dv.dot(n) >= 0:
+            continue                            # a boss, not a hole
+        for v_ in (XP, YP, ZP):
+            if _Parallel(a, v_):
+                a = v_
+        off = c - a * c.dot(a)
+        key = (round(a.x, 3), round(a.y, 3), round(a.z, 3), round(off.x, 2), round(off.y, 2), round(off.z, 2))
+        bb = fc.BoundBox
+        ss = [V(x, y, z).dot(a) for x in (bb.XMin, bb.XMax) for y in (bb.YMin, bb.YMax) for z in (bb.ZMin, bb.ZMax)]
+        r = dv.Length
+        if nm_ == "Cone":           # a cone's largest radius: its farthest vertex from the axis
+            rr = []
+            for vx in fc.Vertexes:
+                w = vx.Point - off
+                w = w - a * w.dot(a)
+                rr.append(w.Length)
+            r = max(rr) if rr else 0.0
+        g_ = groups.setdefault(key, dict(d=a, p=off, faces=[]))
+        g_["faces"].append((nm_, r, min(ss), max(ss)))
+    return groups
+
+
+def _Plug(g_, r, s0, s1):
+    return Part.makeCylinder(r, s1 - s0, g_["p"] + g_["d"] * s0, g_["d"])
+
+
+def ShopShape(key, sh, recs):
+    """ADDED (#427): the part's solid as the shop gets it (see the section's head): (shape, notes)."""
+    proc = PartProcess(key)
+    notes = []
+    out = sh
+    groups = HoleGroups(sh)
+    if proc == "laser":
+        t = PartThick(key, sh)
+        n_ = SheetNormal(sh)
+        for g_ in groups.values():
+            rmin = min(f_[1] for f_ in g_["faces"])
+            rmax = max(f_[1] for f_ in g_["faces"])
+            s0 = min(f_[2] for f_ in g_["faces"])
+            s1 = max(f_[3] for f_ in g_["faces"])
+            seat = key in SeatFits and abs(2 * rmin - SeatFits[key][0]) < 0.01
+            if seat:
+                continue
+            if 2 * rmin < t - 1e-6 or not _Parallel(g_["d"], n_):
+                out = out.fuse(_Plug(g_, rmax + 0.001, s0, s1))
+                notes.append((g_, "in house"))
+            else:
+                notes.append((g_, "laser"))
+    if key in SeatFits:
+        dn = SeatFits[key][0]
+        for g_ in groups.values():
+            seatF = [f_ for f_ in g_["faces"] if f_[0] == "Cylinder" and abs(2 * f_[1] - dn) < 0.01]
+            if not seatF:
+                continue
+            s0 = min(f_[2] for f_ in seatF)
+            s1 = max(f_[3] for f_ in seatF)
+            lip = [f_ for f_ in g_["faces"] if f_[0] == "Cylinder" and 2 * f_[1] < dn - 0.01]
+            out = out.fuse(_Plug(g_, dn / 2, s0, s1))
+            a0, a1 = s0, s1
+            if lip:
+                if abs(lip[0][3] - s0) < 0.05 or abs(lip[0][2] - s0) < 0.05:
+                    a0 = s0 + PilotShort            # the floor (the lip) at s0
+                else:
+                    a1 = s1 - PilotShort
+            out = out.cut(_Plug(g_, dn / 2 - PilotAllow / 2, a0 - (0.01 if not lip else 0.0), a1 + (0.01 if not lip else 0.0)))
+            notes.append((g_, "pilot"))
+    if BomMadeVendor.get(key, "").startswith("SendCutSend (CNC)"):
+        for rec in recs:
+            if rec["op"] == "tap":
+                f = rec["f"]
+                out = out.cut(_Ax(f.P0, f.D, BilletTap[f.Size] / 2, rec["s0"] - 0.01, rec["s1"]))
+                notes.append((None, "billet tap"))
+    return out.removeSplitter(), notes
+
+
+def RecLine(n, rec, bbMin, it, key):
+    """One line of a part's hole table: id, entry point in the STEP's frame, axis, what it is, how it is made."""
+    f, op = rec["f"], rec["op"]
+    e = rec["entry"] - bbMin
+    proc = PartProcess(key)
+    fd = FastData[f.Size]
+    dia = 2 * rec["r"]
+    if op == "clear":
+        what = "%.1f clearance%s" % (dia, ", through" if rec["thru"] else "")
+    elif op == "csk":
+        what = "%.1f clearance, 90 deg countersink to %.2f (%s flat head flush)" % (dia, fd["Fhcs"] + 0.2, f.Size)
+    elif op == "cbore":
+        what = "%.1f clearance, counterbore %.1f x %.1f deep" % (dia, 2 * rec["extra"][0], rec["extra"][1] - 1.0)
+    elif op == "tap":
+        what = "%s x %.1f tapped %s, tap drill %.1f%s" % (
+            f.Size, fd["Pitch"], "through" if rec["thru"] else "%.1f deep (full thread)" % rec["thread"], dia,
+            "" if rec["thru"] else " x %.1f deep" % (rec["s1"] - rec["s0"]))
+    elif op == "pilot":
+        what = "%.1f pilot for a self-tapping %s, %.1f deep" % (dia, f.Size, rec["s1"] - rec["s0"])
+    else:
+        what = "slot (drawn)"
+    if proc == "laser":
+        lz = op in ("clear",) and dia >= PartThick(key, it.Shape) - 1e-6 and _Parallel(f.D, SheetNormal(it.Shape))
+        how = "laser" if lz else ("in house: drill and tap" if op == "tap" else "in house: drill" + (
+            " and countersink" if op == "csk" else ""))
+        if op == "tap" and IsEdgeTap(f, it):
+            how = "in house, on the mill: drill and tap the edge (the edge-tap rule)"
+    elif proc == "printed":
+        how = "printed" if op != "tap" else "printed at the tap drill, tapped by hand"
+    elif proc == "machined" and BomMadeVendor.get(key, "").startswith("SendCutSend (CNC)") and op == "tap":
+        how = "SendCutSend CNC tapping: %s, %s" % (f.Size, "through" if rec["thru"] else "%.1f deep" % rec["thread"])
+    else:
+        how = "drill" + (" and tap" if op == "tap" else "") + (" and countersink" if op == "csk" else "")
+    return "  H%-3d %8.2f %8.2f %8.2f  %-3s  %s; %s (%s x %.0f %s: %s)" % (
+        n, e.x, e.y, e.z, AxisName(f.D), what, how, f.Size, f.L, f.Kind, f.Label)
+
+
+def WritePartNotes(outDir, key, it, shopNotes, fasts):
+    """ADDED (#427): <stem>_holes.txt. Returns the hole records (for the drawing)."""
+    stem = PartFiles[key]
+    bb = it.Shape.BoundBox
+    bbMin = V(bb.XMin, bb.YMin, bb.ZMin)
+    recs = HoleRecords(it, fasts)
+    proc = PartProcess(key)
+    lines = ["%s: holes and fits (tools/build_belt_elevator.py, #427)" % stem, "",
+             "Frame: millimetres from the corner of the part's bounding box, as in %s.step (the part placed in the "
+             "model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in." % stem,
+             "Process: %s. Size %.2f x %.2f x %.2f." % (proc, bb.XLength, bb.YLength, bb.ZLength), ""]
+    if proc == "laser":
+        lines.append("Laser holes are in the STEP. Holes under the sheet's thickness (%.2f), across its edge, tapped or "
+                     "countersunk are not in the STEP: drill them in house from %s_template.pdf (print it at 100 %%), "
+                     "as this table says." % (PartThick(key, it.Shape), stem))
+        lines.append("")
+    lines.append("Holes of the fastener table (screw size x length, head kind: joint):")
+    if not recs:
+        lines.append("  none")
+    for n, rec in enumerate(recs):
+        lines.append(RecLine(n + 1, rec, bbMin, it, key))
+    if key in SeatFits:
+        dn, what, where = SeatFits[key]
+        lines += ["", "Fits:",
+                  "  %.0f H7 seat (%.3f..%.3f) for the %s, %s; outer ring stationary, light radial load (#427). The "
+                  "STEP has a %.1f pilot, %.1f short of a blind seat's floor: bore it to size on the mill and face the "
+                  "floor to its depth, +0.05/0." % (dn, dn, dn + H7Up[dn], what, where, dn - PilotAllow, PilotShort)]
+    groups = [g_ for g_, why in shopNotes if why == "in house"]
+    lines += ["", "Other round holes of the part's profile (drawn in the STEP unless marked in house): %d" % (
+        len(shopNotes))]
+    lines.append("General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.")
+    path = os.path.join(outDir, stem + "_holes.txt")
+    open(path, "w", encoding="ascii", newline="\n").write("\n".join(lines) + "\n")
+    return recs
+
+
+SheetW, SheetH = 279.4, 215.9      # US Letter landscape, mm
+# the three views of a drawing: (name, rotations applied so the view looks down -z' with x' right and y' up)
+ViewRots = (("top (from +z)", ()), ("front (from -y)", ((XP, -90.0),)), ("right (from +x)", ((YP, -90.0), (ZP, -90.0))))
+
+
+def _ViewShape(sh, rots):
+    s_ = sh.copy()
+    for ax, ang in rots:
+        s_.rotate(V(0, 0, 0), ax, ang)
+    return s_
+
+
+def _ViewPoint(p, rots):
+    q = V(p)
+    for ax, ang in rots:
+        q = FreeCAD.Rotation(ax, ang).multVec(q)
+    return q
+
+
+def _Edges2D(sh):
+    """Visible and hidden edges of sh looked at from +z, as 2D polylines (TechDraw.projectEx keeps x and y)."""
+    import TechDraw
+    res = TechDraw.projectEx(sh, V(0, 0, 1))
+    vis, hid = [], []
+    for i, c in enumerate(res):
+        if c is None or c.isNull():
+            continue
+        for e in c.Edges:
+            pts = e.discretize(Deflection=0.05) if e.Curve.__class__.__name__ != "Line" else [e.Vertexes[0].Point,
+                                                                                          e.Vertexes[-1].Point]
+            (vis if i < 5 else hid).append([(p.x, p.y) for p in pts])
+    return vis, hid
+
+
+def _SheetFigure():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig = plt.figure(figsize=(SheetW / 25.4, SheetH / 25.4))
+    return plt, fig
+
+
+def _MmAxes(fig, x0, y0, w, h, scale):
+    """Axes at (x0, y0, w, h) in mm on the sheet whose data unit is 1 mm of the part at 'scale' (1.0 = 1:1)."""
+    ax = fig.add_axes([x0 / SheetW, y0 / SheetH, w / SheetW, h / SheetH])
+    ax.set_xlim(0, w / scale)
+    ax.set_ylim(0, h / scale)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    return ax
+
+
+def _Save(plt, fig, path):
+    fig.savefig(path, format="pdf", metadata={"CreationDate": None, "ModDate": None, "Producer": None,
+                                              "Creator": "tools/build_belt_elevator.py"})
+    plt.close(fig)
+
+
+def _TextBlock(fig, x, y, lines, size=6.0):
+    for i, ln in enumerate(lines):
+        fig.text(x / SheetW, (y - i * size * 0.42) / SheetH, ln, fontsize=size, family="monospace", va="top")
+
+
+def WriteTemplate(outDir, key, it, recs):
+    """ADDED (#427): a laser part's 1:1 drilling template, looking at the sheet's face from the screws' side: the part's
+    outline, a centre cross and an id on each hole made in house, a 50 mm check bar, the hole table."""
+    stem = PartFiles[key]
+    n_ = SheetNormal(it.Shape)
+    inh = [r for r in recs if not (r["op"] == "clear" and 2 * r["r"] >= PartThick(key, it.Shape) - 1e-6 and
+                                   _Parallel(r["f"].D, n_))]
+    if not inh:
+        return None
+    # look along the sheet's normal from the side most screws enter
+    sgn = 1.0 if sum(r["f"].D.dot(n_) for r in inh) <= 0 else -1.0
+    rots = {(1.0, "z"): (), (-1.0, "z"): ((XP, 180.0),), (1.0, "y"): ((XP, -90.0),), (-1.0, "y"): ((XP, 90.0),),
+            (1.0, "x"): ((YP, -90.0), (ZP, -90.0)), (-1.0, "x"): ((YP, 90.0), (ZP, 90.0))}[
+        (sgn, "x" if _Parallel(n_, XP) else ("y" if _Parallel(n_, YP) else "z"))]
+    vs = _ViewShape(it.Shape, rots)
+    bb = vs.BoundBox
+    vis, hid = _Edges2D(vs)
+    scale = 1.0
+    w, h = bb.XLength, bb.YLength
+    room = (SheetW - 20.0, SheetH - 75.0)
+    if w > room[0] or h > room[1]:
+        scale = 0.5
+    plt, fig = _SheetFigure()
+    ax = _MmAxes(fig, 10.0, 62.0, room[0], room[1], scale)
+    ox, oy = bb.XMin - 2.0, bb.YMin - 2.0
+    for pl in vis:
+        ax.plot([p[0] - ox for p in pl], [p[1] - oy for p in pl], color="black", lw=0.4)
+    for n, r in enumerate(recs):
+        if r not in inh:
+            continue
+        q = _ViewPoint(r["entry"], rots)
+        cx, cy = q.x - ox, q.y - oy
+        rr = r["r"]
+        ax.plot([cx - rr - 2, cx + rr + 2], [cy, cy], color="#4477AA", lw=0.3)
+        ax.plot([cx, cx], [cy - rr - 2, cy + rr + 2], color="#4477AA", lw=0.3)
+        circ = __import__("matplotlib").patches.Circle((cx, cy), rr, fill=False, color="#EE6677", lw=0.3)
+        ax.add_patch(circ)
+        ax.text(cx + rr + 1.0, cy + rr + 0.5, "H%d" % (n + 1), fontsize=5, color="#AA3377")
+    ax.plot([2, 52], [1, 1], color="black", lw=0.8)
+    ax.text(2, 2, "50 mm at %s: check before punching" % ("1:1" if scale == 1.0 else "1:2 (use the table)"), fontsize=5)
+    bbI = it.Shape.BoundBox
+    bbMin = V(bbI.XMin, bbI.YMin, bbI.ZMin)
+    lines = ["%s  drilling template, %s, print at 100 %% (no fit to page)" % (stem, "1:1" if scale == 1.0 else "1:2"),
+             "Looking at the face the screws enter, from %s%s. Holes made in house only; the laser cuts the rest. Table: "
+             "frame of %s.step." % ("+" if sgn > 0 else "-", "x" if _Parallel(n_, XP) else ("y" if _Parallel(n_, YP)
+                                                                                         else "z"), stem)]
+    for n, r in enumerate(recs):
+        if r in inh:
+            lines.append(RecLine(n + 1, r, bbMin, it, key)[:150])
+    _TextBlock(fig, 8.0, 58.0, lines, 6.0)
+    path = os.path.join(outDir, stem + "_template.pdf")
+    _Save(plt, fig, path)
+    return path
+
+
+def WriteDrawing(outDir, key, it, shop, recs):
+    """ADDED (#427): a machined, stock or welded part's drawing: three views (hidden lines dashed) at one scale, an id
+    at each hole, the hole table in the STEP's frame, the fits and the notes."""
+    stem = PartFiles[key]
+    views = []
+    for nm, rots in ViewRots:
+        vs = _ViewShape(it.Shape, rots)
+        views.append((nm, rots, vs, vs.BoundBox) + _Edges2D(vs))
+    # one scale for all three views, placed top, front, right in a row over the table
+    room = (SheetW - 20.0, SheetH - 95.0)
+    tw = sum(v[3].XLength for v in views) + 2 * 12.0
+    th = max(v[3].YLength for v in views)
+    scale = min(1.0, (room[0] - 24.0) / max(1e-6, sum(v[3].XLength for v in views)), room[1] / max(1e-6, th))
+    for s_ in (1.0, 0.5, 0.25, 0.2, 0.1):
+        if s_ <= scale + 1e-9:
+            scale = s_
+            break
+    plt, fig = _SheetFigure()
+    x = 10.0
+    bbI = it.Shape.BoundBox
+    bbMin = V(bbI.XMin, bbI.YMin, bbI.ZMin)
+    for nm, rots, vs, bb, vis, hid in views:
+        w, h = bb.XLength * scale + 6.0, bb.YLength * scale + 6.0
+        ax = _MmAxes(fig, x, 85.0, w, h, scale)
+        ox, oy = bb.XMin - 3.0 / scale, bb.YMin - 3.0 / scale
+        for pl in hid:
+            ax.plot([p[0] - ox for p in pl], [p[1] - oy for p in pl], color="#BBBBBB", lw=0.3, ls=(0, (2, 1)))
+        for pl in vis:
+            ax.plot([p[0] - ox for p in pl], [p[1] - oy for p in pl], color="black", lw=0.4)
+        for n, r in enumerate(recs):
+            q = _ViewPoint(r["entry"], rots)
+            ax.text(q.x - ox, q.y - oy, "H%d" % (n + 1), fontsize=4, color="#AA3377")
+        fig.text((x + 1.0) / SheetW, (85.0 + h + 2.0) / SheetH, nm, fontsize=6)
+        x += w + 12.0
+    lines = ["%s  drawing (generated, %s); views at %s; dimensions in mm" % (
+        stem, PartProcess(key), "1:1" if scale == 1.0 else "1:%d" % round(1 / scale)),
+             "Size %.2f x %.2f x %.2f. Holes in the frame of %s.step (its bounding box's corner at 0)." % (
+                 bbI.XLength, bbI.YLength, bbI.ZLength, stem)]
+    for n, r in enumerate(recs):
+        lines.append(RecLine(n + 1, r, bbMin, it, key)[:160])
+    if key in SeatFits:
+        dn, what, where = SeatFits[key]
+        lines.append("FIT: %.0f H7 (%.3f..%.3f) for the %s, %s; depth +0.05/0. The STEP has a %.1f pilot." % (
+            dn, dn, dn + H7Up[dn], what, where, dn - PilotAllow))
+    lines.append("General tolerances ISO 2768-m. Break sharp edges 0.2 to 0.5. Material and stock: the file name; "
+                 "BoM 15-10_Belt_elevator_v04_bom.csv.")
+    _TextBlock(fig, 8.0, 80.0, lines[:40], 5.6)
+    path = os.path.join(outDir, stem + "_drawing.pdf")
+    _Save(plt, fig, path)
+    return path
+
+
+_Rots24 = []
+
+
+def SameSolid(a, b, tol=0.5):
+    """ADDED (#427): whether solid b is solid a turned by one of the 24 rotations that map the axes onto the axes (the
+    copies of one part file): their common volume at the origin within tol mm^3 of a's volume."""
+    if not _Rots24:
+        for ax1 in (XP, XN, YP, YN, ZP, ZN):
+            for ax2 in (XP, XN, YP, YN, ZP, ZN):
+                if abs(ax1.dot(ax2)) > 1e-9:
+                    continue
+                ax3 = ax1.cross(ax2)
+                _Rots24.append(FreeCAD.Matrix(ax1.x, ax2.x, ax3.x, 0, ax1.y, ax2.y, ax3.y, 0, ax1.z, ax2.z, ax3.z, 0))
+    if abs(a.Volume - b.Volume) > tol:
+        return False
+    a0 = a.copy()
+    a0.translate(V(-a.BoundBox.XMin, -a.BoundBox.YMin, -a.BoundBox.ZMin))
+    for m in _Rots24:
+        b0 = b.copy()
+        b0.transformShape(m)
+        bb = b0.BoundBox
+        b0.translate(V(-bb.XMin, -bb.YMin, -bb.ZMin))
+        if max(abs(b0.BoundBox.XLength - a0.BoundBox.XLength), abs(b0.BoundBox.YLength - a0.BoundBox.YLength),
+               abs(b0.BoundBox.ZLength - a0.BoundBox.ZLength)) > 0.01:
+            continue
+        if abs(a0.common(b0).Volume - a.Volume) < tol:
+            return True
+    return False
+
+
 def WriteBom(path, rows):
     with open(path, "w", encoding="ascii", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
@@ -6851,13 +8170,31 @@ def Main():
     # 15-14 so, 2026-12-07), and two solids in one part mean a feature that does not touch it. Checked before any file
     # is written: every part item (a part made twice on each copy) is one valid solid in one shell, and the first copy,
     # which is the one exported, is written to a scratch folder and read back as one solid
-    parts = {}
+    # CHANGED (#427): the STEP of a part is its shop shape (ShopShape: laser holes only, bearing seats as pilots, billet
+    # taps at the major diameter), placed at the model shape's bounding-box corner, so the notes file's frame is the
+    # STEP's; every copy of a part must be the first copy turned (SameSolid), or one file would make wrong parts
+    pads = dict(Moving(g, "lib", libT)[1])
+    pads.update(Moving(g, "cart", 0.0)[1])
+    fasts = Fasteners(g, pads)
+    first, copies = {}, {}
     for it in fixed + moving + madeRefs:
-        if it.Role in ("printed", "steel", "cut") and it.PartKey and it.PartKey not in parts:
-            sh = it.Shape.copy()
-            bb = sh.BoundBox
-            sh.translate(V(-bb.XMin, -bb.YMin, -bb.ZMin))
-            parts[it.PartKey] = sh
+        if it.Role in ("printed", "steel", "cut") and it.PartKey:
+            first.setdefault(it.PartKey, it)
+            copies.setdefault(it.PartKey, []).append(it)
+    parts, recsOf, shopNotes = {}, {}, {}
+    for key, it in first.items():
+        recsOf[key] = HoleRecords(it, fasts)
+        sh, nts = ShopShape(key, it.Shape, recsOf[key])
+        bb = it.Shape.BoundBox
+        sh.translate(V(-bb.XMin, -bb.YMin, -bb.ZMin))
+        parts[key] = sh
+        shopNotes[key] = nts
+    unlike = []
+    for key, its in sorted(copies.items()):
+        for it in its[1:]:
+            if not SameSolid(its[0].Shape, it.Shape):
+                unlike.append("%s: %s is not %s turned" % (PartFiles[key], it.Name, its[0].Name))
+    bad += len(unlike)
     multi = sorted(set("%s (%d solids, %d shells%s)" % (
         PartFiles[it.PartKey], len(it.Shape.Solids), len(it.Shape.Shells), "" if it.Shape.isValid() else ", invalid")
         for it in fixed + moving + madeRefs if it.Role in ("printed", "steel", "cut") and it.PartKey and not (
@@ -6871,8 +8208,15 @@ def Main():
             if n != 1:
                 multi.append("%s (%d solids as written)" % (PartFiles[key], n))
     assert not multi, "part STEP not one solid, nothing written: %s" % ", ".join(multi)
+    nIn = sum(1 for k in shopNotes for g_, why in shopNotes[k] if why == "in house")
+    nPil = sum(1 for k in shopNotes for g_, why in shopNotes[k] if why == "pilot")
     lines = ["Part files", "  every part STEP holds exactly one valid solid, also as written and read back (a vendor "
-             "reads more as an assembly): %d parts ok" % len(parts), ""]
+             "reads more as an assembly): %d parts ok" % len(parts),
+             "  (#427) every copy of a part is its first copy turned, so one file makes them all: %s" % (
+                 "ok" if not unlike else "FAILED: " + "; ".join(unlike)),
+             "  (#427) the STEPs as the shop gets them: %d round holes of laser parts left for in-house drilling (each "
+             "on its part's template), %d bearing seats as %.1f-under pilots (finished on the mill)" % (
+                 nIn, nPil, PilotAllow), ""]
     at = checks.index("Not modelled") if "Not modelled" in checks else len(checks)
     checks[at:at] = lines
     outDir = os.path.join(Root, *OutDir)
@@ -6913,6 +8257,21 @@ def Main():
     # one STEP per printed or cut part, at the origin (CHANGED, #417: the shapes checked above)
     for key, sh in parts.items():
         sh.exportStep(os.path.join(outDir, PartFiles[key] + ".step"))
+    # ADDED (#427): the notes file of every part with holes or fits, the template of every laser part with holes made
+    # in house, the drawing of every machined, stock or welded part that is built (15-48 and 15-49 are not: #390)
+    nNotes = nTpl = nDrw = 0
+    for key, it in sorted(first.items()):
+        recs = recsOf[key]
+        if recs or key in SeatFits or shopNotes[key]:
+            WritePartNotes(outDir, key, it, shopNotes[key], fasts)
+            nNotes += 1
+        proc = PartProcess(key)
+        if proc == "laser" and WriteTemplate(outDir, key, it, recs):
+            nTpl += 1
+        if proc in ("machined", "stock", "TBD") and key not in ("StowPointPost", "RiserTiePost"):
+            WriteDrawing(outDir, key, it, parts[key], recs)
+            nDrw += 1
+    print("part files: %d notes, %d templates, %d drawings" % (nNotes, nTpl, nDrw))
     FreeCAD.closeDocument(doc.Name)
     print("\n%d check(s) failed, %d warning(s); wrote %s" % (bad, warn, outDir))
 

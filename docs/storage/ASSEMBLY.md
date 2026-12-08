@@ -6,7 +6,9 @@ Torques are for 8.8 steel screws with medium-strength threadlocker on the thread
 
 ## On arrival
 
-- Measure each 22 H7 seat with a bore gauge: 22.000 to 22.021 over its whole depth. The owner mills these seats: the two library carriers 15-31, the two cartridge carriers 15-36 and the library shaft block 15-16.
+- Each 22 H7 seat arrives as a 21.5 pilot, 0.2 short of a blind seat's floor (#427): the owner bores it to 22.000..22.021 and faces the floor to its depth (+0.05/0), as the part's drawing PDF says. These are the four carriers 15-31 (the library's two and the cartridge's two are one part since #427) and the library shaft block 15-16. The idler cheeks' 625 seats (15-15, 15-68) arrive lasered at 15.5: ream them to 16 H7 (16.000..16.018). Check each with a bore gauge over its whole depth.
+- Holes the laser cannot cut (under the sheet's thickness, in its edge, tapped or countersunk) are not in the laser files (#427). Each such part has a `_template.pdf`: print it at 100 %, check its 50 mm bar, centre-punch through it, and drill and tap as its `_holes.txt` says. Tap edge holes on the mill in a vise (INTERFACE.md, the edge-tap rule).
+- Drill the spines' rail holes through the cut rails, not to the model's coordinates (#435): M3 tapped in the library tube (15-80) at the MGN12's 25 pitch, none on the foot; M2 tapped in the cartridge tube and the saddle at the MGN7's 15 pitch, 17 per rail, none within 2 of the saddle-to-tube joint or in the saddle's rail relief.
 - Measure the cartridge spine tube's bore (15-37, nominal 12.95 square). The saddle spigot 15-60 is fitted to it at most 0.05 a side. Either mill a larger bar to size, or shim the 1/2 in bar with steel shim stock on its +x face and one y face. Never shim the -x face: the clamp screws go through it. Keep the shim off the 1.5 mm groove down each y face. Slide the spigot into the tube before anything is fastened: it must enter over its full 50 mm without force.
 - Pass each cartridge pad through its printed tube (15-61, 15-62), both ways, over the tube's full height, before assembly. Print the tubes with the axis vertical and the seam on the slot side, away from the pad's path.
 
@@ -55,16 +57,20 @@ plate):
 4. The worm unit (Worm stage), then the upper housing half, its 2 studs and the motor's 4 screws, which join the
    motor wall's two halves. The motor wall splits at the worm axis, so the motor goes in and
    comes out from above with the worm (#441); it no longer needs +x room past the cartridge housing.
-5. The spine: foot, tube and fin as above. Then the rails with their blocks (screw the rails to the tube on the bench
-   first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451), the rail stops, the carriage plates (all 8 M3 block screws first), the bias bar and tabs. Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 18 flat head, from the block's -x face), then the disc and ring. The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
+5. The spine: foot, tube and fin as above; the foot's two angles 15-81 (1 x M5 into the foot's y face and 1 x M5 into
+   the sole each) and the fin's 2 x M4 into the tube's -x wall (#427). Then the rails with their blocks (screw the rails to the tube on the bench
+   first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451), the rail stops (2 x M3 each into the foot), the carriage plates (all 8 M3 block screws first, flat heads flush with the plate's outer face: at the lowest pads the worm housing stands 2.1 in front of plate A, #427), the bias bar (4 x M4 flat head from plate A's outer face) and tabs (3 x M3 flat head each from the plate's outer face). Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 18 flat head, from the block's -x face), then the disc (2 x M3 flat head into the arm's top edge) and the ring (3 x M3 flat head into the disc, #427). The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
 6. The head plate with its cheeks on their 4 draw screws (M3 x 14, backed off: the cheek tops 2.5 under the plate),
-   the 625 bearings, the pulley and its shaft; the angles. Then the belt, the racks and clamp plates (Belt, below).
-7. The StorageTie, then the cages and the stacks.
+   the 625 bearings, the pulley and its shaft; the two angles 15-82 (each 1 x M4 into the tube's wall, tapped, #416,
+   and 1 x M4 from the plate's top into the angle). Then the belt, the racks and clamp plates (Belt, below).
+7. The StorageTie: at -x its angle 15-83 (1 x M3 from the head plate's top into the angle, 1 x M3 through the tie into
+   the angle), at +x its bent tab on the cartridge spine's -x face (1 x M3 button head, tapped in the spine's wall
+   between the idler head's screws); its PE lead on a 5.5 hole with an M5 nut. Then the cages and the stacks.
 
 Cartridge (the control box out: the cartridge shaft goes in or out only with the box lifted out; on its sole, 15-63):
 1. The bearing carriers (2 x M4 flat head each, from below into its foot), the lower housing half (4 x M3 x 10 low
    head from above through its floor's corners, tapped in the sole) and the wheel with its two drive spacers.
-2. The posts (1 x M5 flat head each, from below), the bottom idler block and its angle (2 x M3 flat head from above,
+2. The posts (1 x M5 flat head each, from below, and 2 x M4 each from the base bar into their tops, #427), the bottom idler block and its angle (2 x M3 flat head from above,
    tapped into the sole), and the base bar. Build the bottom idler on its block before the lower housing goes on: the
    axle, the shims, the idler and its thin nut, torqued with threadlocker from -x while that side is open. The lower
    housing is lowered over the nut afterwards (its full-height relief passes it; the check report tests it, #439);
@@ -196,6 +202,18 @@ Service (the inspection after a crash, or a wheel swap):
 7. Service: any cartridge idler or belt work needs the control box out (the ADR-0015 lift-out), for the jack screw and
    the bottom idler's +x side. The bottom idler's nut is reached only with the lower housing lifted (Worm stage,
    Service).
+
+## Part files (#427)
+
+Every tower part's screws come from one table in `tools/build_belt_elevator.py` (`Fasteners`), the same one its
+checks use (Holes in the check report: each screw against every part it joins, its walls and its head). Beside each
+part's STEP in `CAD/15_storage_towers/`:
+- `<part>_holes.txt`: every hole in the STEP's frame (the corner of the part's bounding box at 0), its size, depth,
+  thread, the screw it takes and what makes it;
+- `<part>_template.pdf` (laser parts with holes made in house): a 1:1 drilling template;
+- `<part>_drawing.pdf` (machined, stock and welded parts): three views, the hole table and the fits.
+Tap drills are ISO 2306 (M2 1.6, M3 2.5, M4 3.3, M5 4.2), clearance holes ISO 273 medium (M2 2.4, M3 3.4, M4 4.5,
+M5 5.5), opened to the sheet's thickness in a laser part where ISO 273 coarse allows it, so the laser cuts them.
 
 ## After a stall
 

@@ -50,12 +50,14 @@ Subsystems = ["storage towers", "control box", "operator panel", "frame", "head 
               "sensors and data", "enclosure"]
 # Status: only "to buy" lines make the order totals. "check first" lines were on an earlier request that was
 # most likely never placed: buy them only if they did not arrive, so they are totalled apart.
-Statuses = ["to buy", "check first", "held", "already ordered", "on hand", "stock first", "alternate",
+Statuses = ["to buy", "to requote", "check first", "held", "already ordered", "on hand", "stock first", "alternate",
             "not designed", "not needed"]
 StatusMeaning = {
     "to buy": "buy in this order",
     "check first": "on an earlier request that was most likely never placed: buy only if it never arrived",
-    "held": "do not order yet: waits on a part choice, a measurement or #427's holes and fits (see the notes)",
+    "to requote": "its part files are final (#427: holes, fits, notes, template or drawing): requote with them, then "
+                  "buy; the 12-07 quote in the notes was for a blank",
+    "held": "do not order yet: waits on a part choice, a measurement or a bench step (see the notes)",
     "already ordered": "on an earlier request; do not buy again",
     "on hand": "in the lab; no purchase",
     "stock first": "take from the lab's bins or kits; buy only what is missing",
@@ -186,6 +188,32 @@ VhbPart = "Double-sided foam tape, 3M VHB LSE-110WF, 1/2 in x 15 ft, 0.045 in (p
 VhbPn, VhbPrice, VhbDate = "3744A31", 23.78, "2026-12-08"
 VhbNote = ("the cheapest 1/2 in VHB roll at McMaster and the one made for hard-to-bond plastics (read 2026-12-08); "
            "15 ft is the shortest roll; 0.045 in foam takes up an uneven bench. VHB 5952 is 8127A32, $25.65")
+# ADDED (#427): the cut and machined tower parts whose files #427 finished: "to requote" with the new part files,
+# except those still held for another reason (pid -> reason)
+RequoteHold = {
+    "15-47": "HELD: its end joints are not designed (no room in the interface's keep-ins; the storage lead's issue, "
+             "coordinator 2026-12-08); its file has only the 5.5 PE hole",
+}
+for _pid in ("15-21", "15-22", "15-44", "15-45"):
+    RequoteHold[_pid] = ("HELD by #439's bench steps (the belt EA measurement and the clamp pull test); its part files "
+                         "are final (#427)")
+
+
+def Requote(pid):
+    """ADDED (#427): (status, note head) of a cut or machined tower part after #427."""
+    if pid in RequoteHold:
+        return "held", RequoteHold[pid]
+    if pid == "15-36":
+        return "not needed", ("RETIRED by #427: the cartridge carriers are the library's part 15-31 (the generator checks "
+                              "them identical); requote 4 of 15-31 on its line")
+    if pid == "15-31":
+        return "to requote", ("REQUOTE 4 of 15-31's file (#427: the cartridge's two, 15-36 until now, are the same part); "
+                              "the part files in CAD/15_storage_towers/ (the STEP with the 21.5 pilot, _holes.txt, "
+                              "_drawing.pdf)")
+    return "to requote", ("REQUOTE with the #427 part files in CAD/15_storage_towers/ (the STEP as the shop gets it, "
+                          "the part's _holes.txt and its _template.pdf or _drawing.pdf)")
+
+
 # Tower lines held after the tower review (#451 pass 1, coordinator 2026-12-08): pn -> reason
 TowerHold = {
 }     # storage lead 2026-12-08: the fallbacks are bought only if the primary fails
@@ -277,11 +305,13 @@ def TowerLines():
                 "superseded by #442: 15-13 v04 is the 150 x 123 library sole (held line below); the order list's "
                 "quote is for the old 80.9 x 40 plate")
             continue
+        pid = re.sub(r" .*", "", part)
+        st, why = Requote(pid)
         Add("Required", "storage towers", part + " (" + r.get("Material and stock", "") + ")", "SendCutSend",
-            re.sub(r" .*", "", part), q, unit, None, date, src, "held",
-            "HELD until #427 merges (holes and fits); pricing-only quote 2026-12-07: %s deburred, %s cut only. %s%s"
-            % (quote, r.get("Cut only", ""), r.get("Note", "").replace("pricing only; ", ""),
-               SCSExtra.get(re.sub(r" .*", "", part), "")))
+            pid, q, unit, None, date, src, st,
+            "%s; pricing-only quote 2026-12-07 (a blank): %s deburred, %s cut only. %s%s"
+            % (why, quote, r.get("Cut only", ""), r.get("Note", "").replace("pricing only; ", ""),
+               SCSExtra.get(pid, "")))
     for r in sec.get("Machine shop (SendCutSend CNC and Xometry)", []):
         part = r.get("Part", "")
         rec = r.get("Recommended", "")
@@ -294,12 +324,14 @@ def TowerLines():
         q, unit = Qty(r.get("Qty", ""))
         fallback = "fallback" in part
         vendor = "Xometry" if "Xometry" in rec else "SendCutSend CNC"
+        pid = re.sub(r" .*", "", part)
+        st, why = Requote(pid)
         Add(TowerFallbackTier if fallback else "Required", "storage towers", part + " (" + r.get("Material", "") + ")",
-            vendor, re.sub(r" .*", "", part), q, unit, None, date, src, "held",
+            vendor, pid, q, unit, None, date, src, st,
             ("only if the PET-CF printed carriages (#409) fail; " if fallback else "")
-            + "HELD until #427 merges (holes and fits); pricing-only quote 2026-12-07: "
+            + why + "; pricing-only quote 2026-12-07 (a blank): "
             + rec.replace("pricing only; ", "").replace("**", "")
-            + SCSExtra.get(re.sub(r" .*", "", part), ""))
+            + SCSExtra.get(pid, ""))
     # Lines the order list names but does not table
     Add("Required", "storage towers", "Threadlocker, medium strength (spine base joints)", "-", "-", 1, "bottle",
         None, "", src, "on hand", "the control box's blue threadlocker (docs/wiring/bom_frame.csv, on hand)")
@@ -586,13 +618,13 @@ def HandLines():
         "the EA bench step cuts about 1.2 m from the reel before the tower lengths (740 + 810 mm): 2.75 m in all, "
         "more than the one 2 m length in the order list. Price as read in the order list. The 0.01 g scale, "
         "kitchen scale, caliper and luggage scale or spring balance for the bench steps are taken as on hand")
-    Add("Required", s, "15-22 v04 Lib tab B (6061, 6.35 mm, laser)", "SendCutSend", "15-22", 1, "pcs", None, "",
-        b439 % "42", "held", "HELD until #427 merges. The order list printed tab B in PETG; #439 makes it a laser "
-        "6061 part with the rack's pocket and tapped M3. Not quoted." + PullGate)
-    Add("Required", s, "15-68 v01 Lib idler cheek plain (6061, 6.35 mm, laser)", "SendCutSend", "15-68", 1, "pcs",
-        None, "", b439 % "88", "held", "HELD until #427 merges; new in #439; not quoted")
-    Add("Required", s, "15-72 v01 Lib belt clamp plate (mild steel 3.18 mm, laser)", "SendCutSend", "15-72", 2, "pcs",
-        None, "", b439 % "91", "held", "HELD until #427 merges; new in #439; not quoted")
+    Add("Required", s, "15-22 Lib tab B (6061, 6.35 mm, laser)", "SendCutSend", "15-22", 1, "pcs", None, "",
+        b439 % "42", Requote("15-22")[0], Requote("15-22")[1] + ". The order list printed tab B in PETG; #439 makes "
+        "it a laser 6061 part with the rack's pocket and tapped M3. Not quoted." + PullGate)
+    Add("Required", s, "15-68 Lib idler cheek plain (6061, 6.35 mm, laser)", "SendCutSend", "15-68", 1, "pcs",
+        None, "", b439 % "88", Requote("15-68")[0], Requote("15-68")[1] + "; new in #439; not quoted")
+    Add("Required", s, "15-72 Lib belt clamp plate (mild steel 3.18 mm, laser)", "SendCutSend", "15-72", 2, "pcs",
+        None, "", b439 % "91", Requote("15-72")[0], Requote("15-72")[1] + "; new in #439; not quoted")
     Add("Required", s, "15-69 Lib belt rack (2) and 15-70 Cart belt rack (2), PET-CF prints", "in house", "-", 4, "pcs",
         None, "", b439 % "89, 90", "held", "printed in house from the PET-CF on hand, no purchase; print one of "
         "each for the pull test first." + PullGate)
@@ -606,9 +638,11 @@ def HandLines():
         "from the box's 2020 10-pack (2 sticks spare after the box and the operator panel), else Misumi HFS5-2020; "
         "cut to the gap between the lower members' inner faces - 2: the gap at each bar is OWED (M2), read it before "
         "cutting")
-    Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, A36 hot rolled, 1 ft, for the bar end angles 15-67 (4 cut 20)",
+    Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, A36 hot rolled, 1 ft, for the bar end angles 15-67 (4 cut 20), "
+        "the foot angles 15-81 (2 cut 14.6) and the head plate angles 15-82 (2 cut 14.0, #427)",
         "McMaster-Carr", "9017K424", 1, "1 ft length", 3.71, "2026-12-08", bom % "87", "to buy",
-        "cut 20 and drilled in house (one hole, one slot, per the 15-67 STEP); no shorter length is sold")
+        "cut and drilled in house per each part's STEP and _holes.txt; 137 of the 305 mm length with the saw cuts; "
+        "no shorter length is sold")
     Add("Required", s, "Round spacer, aluminum, 3/8 in OD x 9/16 in, for #10 (cut to 13.65, bore drilled to 5.2)",
         "McMaster-Carr", "92510A285", 6, "pcs", 1.58, "2026-12-08", bom % "30", "to buy",
         "one per strap sole screw. Its bore is 0.192 in (4.88), so drill it to 5.2 for the M5 and face it to 13.65 "
@@ -644,16 +678,17 @@ def HandLines():
     Add("Required", s, "M5 T-nuts (13), M5 washers (12), M5 socket head screws (#442's share of 33)", "-", "-", 1,
         "set", None, "", TowerBomCsv + " (lines 98, 100, 101, #442)", "stock first",
         "the box's roll-in M5 T-nut 100-pack and M5 assortment (bom_frame.csv)")
-    for stem, size, flat in (("15-13 v04 Lib sole plate", "150 x 123 x 6.35", "0.133"),
-                             ("15-63 v01 Cart sole plate", "156 x 58.5 x 6.35", "0.074")):
+    for stem, size, flat in (("15-13 Lib sole plate", "150 x 123 x 6.35", "0.133"),
+                             ("15-63 Cart sole plate", "156 x 58.5 x 6.35", "0.074")):
         Add("Required", s, stem + " (6061, %s mm)" % size, "SendCutSend", stem.split()[0], 1, "pcs", None, "",
-            bom % ("33" if "15-13" in stem else "83"), "held",
-            "HELD until #427 merges (holes and fits). The #442 builder expects MIC-6 cast plate for both soles: the "
+            bom % ("33" if "15-13" in stem else "83"), Requote(stem.split()[0])[0],
+            Requote(stem.split()[0])[1] + ". The #442 builder expects MIC-6 cast plate for both soles: the "
             "flatness limit is %s mm; on receipt the owner fly-cuts the top (at least 6.0 thick) and checks the bow "
             "along the drive shaft, else re-cuts in MIC-6. Not quoted." % flat)
-    for stem, q in (("15-65 v01 Storage strap short", 4), ("15-66 v01 Storage strap bridge", 1)):
+    for stem, q in (("15-65 Storage strap short", 4), ("15-66 Storage strap bridge", 1)):
         Add("Required", s, stem + " (mild steel 3.18 mm)", "SendCutSend", stem.split()[0], q, "pcs", None, "",
-            bom % ("85" if "15-65" in stem else "86"), "held", "HELD until #427 merges; not quoted")
+            bom % ("85" if "15-65" in stem else "86"), Requote(stem.split()[0])[0],
+            Requote(stem.split()[0])[1] + "; not quoted")
     Add("Tier 1", s, "Heat-set inserts M2 for the PET-CF carriages", "McMaster-Carr", "not read", 20, "pcs", Unread,
         "", TowerBomCsv + " (line 85); " + rv, "held",
         "only if the carriages are printed in PET-CF (#409, no builder or STEP yet): 16 for the MGN7H blocks (4 x M2 "

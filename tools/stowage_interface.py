@@ -529,8 +529,9 @@ BeamMounts = dict(
     CB2=dict(
         Rx=[("saddle", 58.8, 10.0, _SaddleZ),
             ("arm", (226.6, 264.2), (241.97, 289.48), 6.0, _CArmZ)],
-        # as CB1's: 2 x M3 button heads in the flange at (105.5, 186.0) and (115.5, 186.0)
-        Tx=[("box", 103.0, 118.0, 182.0, 193.0, _TabZ[0], _FlangeZ1),
+        # CHANGED (#427): 2 x M3 button heads in the flange at (110.5, 182.5) and (117.0, 188.5), off the column; the
+        # flange widened to x 120 and y 180 for them (at (105.5, 186.0) and (115.5, 186.0) the holes cut the column)
+        Tx=[("box", 103.0, 120.0, 180.0, 193.0, _TabZ[0], _FlangeZ1),
             ("box", 107.0, 114.0, 185.0, 192.0, _TabZ[0], _CArmZ[1])]),
 )
 BeamSaddle = dict(R=(58.0, 60.5), Bond="epoxy on the tube's outer wall, below its rim (ASSUMED)")
@@ -1085,19 +1086,21 @@ Soles = dict(
 #     at y 193.05
 #   the bottom idler block's angle (15-59): 2 x M3 tapped, its flat heads from above (#430's pattern)
 #   straps: the sole screw of each joint (Joints below), M5 tapped (the screw from above)
-#   not here: the spine foot 15-11 (through its two steel angles) and the shaft block 15-16 screw into the library sole
-#     from above, tapped in it, as they did into the base plate 15-13 v03; #427 draws those holes
+#   the spine foot 15-11 through its two steel angles 15-81 (1 x M5 each, tapped in the sole from above) and the shaft
+#     block 15-16 (2 x M4 flat head from below, tapped in its bottom): #427
 #   tie bases on a sole (TieBaseOnPlate): 1 x M3 tapped each
 SoleHoles = dict(
     Library=[(104.0, 129.0, "M4csk"), (124.0, 129.0, "M4csk"), (104.0, 149.0, "M4csk"), (124.0, 149.0, "M4csk"),
              (88.2, 128.2, "M3tap"), (88.2, 149.8, "M3tap"), (160.8, 128.2, "M3tap"), (160.8, 149.8, "M3tap"),
              (81.0, 122.0, "M3tap"), (81.0, 155.5, "M3tap"),
-             (110.0, 189.0, "M3tap"), (160.0, 189.0, "M3tap")],
+             (113.0, 189.0, "M3tap"), (163.0, 189.0, "M3tap"),    # CHANGED (#427): the tie bases' M3, HoleX off
+             # ADDED (#427): the spine foot's two angles (M5 tapped, from above) and 15-16 (2 x M4 flat head from below)
+             (60.7, 169.975, "M5tap"), (60.7, 212.025, "M5tap"), (106.0, 204.0, "M4csk"), (122.0, 204.0, "M4csk")],
     Cartridge=[(206.0, 134.15, "M4csk"), (206.0, 154.15, "M4csk"), (224.5, 134.15, "M4csk"), (224.5, 154.15, "M4csk"),
                (205.2, 118.35, "M3tap"), (225.3, 118.35, "M3tap"), (205.2, 189.25, "M3tap"), (225.3, 189.25, "M3tap"),
                (231.5, 111.15, "M3tap"), (199.5, 111.15, "M3tap"),
                (242.15, 120.36, "M5csk"), (242.15, 187.0, "M5csk"),
-               (241.0, 162.0, "M3tap"), (241.0, 172.0, "M3tap"), (220.0, 209.0, "M3tap")],
+               (241.0, 162.0, "M3tap"), (241.0, 172.0, "M3tap"), (223.0, 209.0, "M3tap")],   # (#427: L4's M3)
 )
 # ISO 10642 heads (dk max) and clearance holes, and tap drills (ASSUMED from the standard's tables, not re-read here)
 ScrewSizes = dict(M3=dict(Clear=3.4, HeadD=6.72, Tap=2.5), M4=dict(Clear=4.5, HeadD=8.96, Tap=3.3),
@@ -1293,7 +1296,11 @@ IMotorRoute = [
 #   RiserTiePost: (not to be built: #390 removes it) a 12 mm square 1018 steel post on an 8 mm steel foot plate, inside the
 #            ULM riser at x 239..251 (x <= RigidX), with tie holes at z 15, 100 and 185; the motor connector park
 #            (P-ULM, z 215..245) sits over it
-TieBase = dict(W=12.0, L=12.0, H=6.0, Screw="M3")   # ASSUMED: rerun with the real part's size once it is chosen; a
+# CHANGED (#427, coordinator 2026-12-08): CHOSEN, printed PETG (15-83; the owner prints the tie bases and clips, #414):
+# an M3 hole (Hole) HoleX off the tie point in x, for a DIN 7984 low head on its top (on a sole), and a tunnel across
+# x for the tie (Tunnel: width, bottom, top); on the bench on double-sided acrylic foam tape (VHB class), with no screw
+# (no screws into the bench). The sole's tapped hole is at the tie point + HoleX
+TieBase = dict(W=12.0, L=12.0, H=6.0, Screw="M3", Hole=3.4, HoleX=3.0, Tunnel=(5.2, 2.8, 4.3))   # a
                                                        # check keeps every base 6 mm off the other kind's route.
                                                        # CHANGED (#442): adhesive-backed with an M3 hole: screwed
                                                        # into a sole (TieBaseOnPlate) or on the bench on its adhesive
