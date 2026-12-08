@@ -130,6 +130,30 @@
 #   the lower cartridge worm housing (15-34 v04) gets a relief round the bottom axle's end, over its travel, where the
 #   moved nut would have reached into its +x face; its wall there stays 5.5 (printed-wall rule 4.0).
 #   The carriage webs keep v4's stop (PC WebStopX), so 15-44 and 15-45 do not change; the sweep checks them.
+#
+# Cost-down edits and spine base joints (#436 with #443; COST_DOWN_2026-12-07.md, storage lead 2026-12-07). CHANGED:
+#   library spine foot (15-11 v03, SendCutSend CNC): an integral spigot in the -x end of the tube's bore (LA
+#   FootSpigot), clamped by 2 x M5 along x from the fin's -x face, through the fin and the tube's -x wall, into holes
+#   tapped through the spigot; the bore's +x part stays open for the beam cables. The foot's y faces are relieved 0.3
+#   under the rails (LA RailRelief), so each rail seats on the tube only. The PE lead moves from z 38 to z 72 (LibPe),
+#   above the spigot. The library clamp holds even the S2 moment; the cartridge clamp holds S1 and S3 and may slip
+#   at S2 (reported; the picks are re-taught after a stall). Torques allow for threadlocker (Mat TorqueK).
+#   cartridge saddle (15-38 v03, 3/4 in 1018 bar) and spigot (15-60, new): one M5 from the spigot's top, through the
+#   spigot and the saddle, into the base bar (15-41, tapped M5) clamps all three, fitted before the tube: from below
+#   the base bar every head is within 0.64 of the drive's hub flange, the saddle's -x face is 0.25 off the worm
+#   housing, its y faces carry the rails and +x is SlideX. The spigot (50 long, grooved under the rails' M2) is fitted to the tube's bore at most
+#   0.05 per side (PC Spigot*), and the tube is clamped on it by 2 x M4 from its -x face, tapped through into the
+#   spigot's axial bore (a friction clamp: the spine's S1 base moment about x reverses over the fill states, so a
+#   loose fit would be a repeatability error). The saddle's y faces are relieved 0.3 x 3 at the joint edge only (PC
+#   SaddleRelief): the lowest blocks ride wholly over the saddle, so the rails seat on both parts there.
+#   15-16 (v04, machined): the floating bearing of the library shaft (#441 locates the shaft at the two carriers): a
+#   blind 22 H7 seat 8.5 deep from its +y face, the 1.5 lip on its -y face with a 19.6 hole (LA PillowLipR), so the
+#   lip clears the turning inner ring.
+#   the C and D tubes: printed PETG parts with STEPs (15-61, 15-62), still in the reference set for the checks.
+#   Joints: the library head plate's angles in prying tension; the saddle and spigot rows replaced (#443).
+#   Cost-down edits 4 and 5 (laser 15-16 and carriers, bonded seats) are dropped: the owner mills the 22 H7 seats, and
+#   the carriers (15-31, 15-36) stay machined and unchanged. Edit 1 (the posts) is dropped: #390 removes them. Edit 3
+#   (a laminated foot) stays out.
 
 import csv
 import math
@@ -180,12 +204,15 @@ Version = "v20261128-E"     # CHANGED (v4, #300): layout D1 on the storage inter
 OutDir = ("CAD", "15_storage_towers")
 ModelStem = "15-10_Belt_elevator_v04"
 PartFiles = {
-    "LibSpineFoot": "15-11_Lib_spine_foot_v02_6061_1pcs_TBD",
-    "LibSpineFin": "15-12_Lib_spine_fin_v03_6061_4.76mm_1pcs_laser",
+    # CHANGED (#436): v03, the integral spigot, the rail relief; SendCutSend CNC
+    "LibSpineFoot": "15-11_Lib_spine_foot_v03_6061_1pcs_machined",
+    # CHANGED (#436): v04, the spigot clamp's 2 x 5.5 holes
+    "LibSpineFin": "15-12_Lib_spine_fin_v04_6061_4.76mm_1pcs_laser",
     "LibBasePlate": "15-13_Lib_base_plate_v03_6061_6.35mm_1pcs_laser",
     "LibHeadPlate": "15-14_Lib_head_plate_v04_6061_4.76mm_1pcs_laser",     # CHANGED (#417): v04, the web joins the arm
     "LibIdlerCheek": "15-15_Lib_idler_cheek_v03_6061_6.35mm_2pcs_laser",
-    "ShaftBlockLib": "15-16_Lib_shaft_block_v03_6061_10mm_1pcs_TBD",
+    # CHANGED (#436): v04, the blind 22 H7 seat with a 19.6 lip hole (the floating bearing); the owner mills it
+    "ShaftBlockLib": "15-16_Lib_shaft_block_v04_6061_10mm_1pcs_machined",
     "RailStopLib": "15-17_Lib_rail_stop_v03_1018_bar_0.1875x1.25in_2pcs_stock",
     "LibCarriagePlateA": "15-18_Lib_carriage_plate_A_v03_mild_steel_6.35mm_1pcs_laser",
     "LibCarriagePlateB": "15-19_Lib_carriage_plate_B_v03_6061_6.35mm_1pcs_laser",
@@ -208,11 +235,14 @@ PartFiles = {
     "WormHousingUpperCart": "15-35_Worm_housing_upper_cart_v03_1pcs_N0.4_PETG",
     "BearingCarrierCart": "15-36_Bearing_carrier_cart_v02_6061_7mm_2pcs_machined",
     # CHANGED (#430): v04, the head's slot down the +x wall and 2 x M4 tapped in the -x wall
-    "CartSpine": "15-37_Cart_spine_v04_steel_tube_0.75in_0.120in_wall_1pcs_stock",
-    "CartSaddle": "15-38_Cart_saddle_v02_steel_1pcs_TBD",
+    # CHANGED (#436): v05, the spigot clamp's 2 x 4.5 holes in the -x wall
+    "CartSpine": "15-37_Cart_spine_v05_steel_tube_0.75in_0.120in_wall_1pcs_stock",
+    # CHANGED (#436): v03, 3/4 in 1018 bar, the axial M5's hole and the rail relief band
+    "CartSaddle": "15-38_Cart_saddle_v03_1018_bar_0.75in_1pcs_stock",
     "BasePost1": "15-39_Cart_base_post_1_v02_1018_bar_0.5x0.75in_1pcs_stock",
     "BasePost2": "15-40_Cart_base_post_2_v02_1018_bar_0.5x0.75in_1pcs_stock",
-    "BaseBar": "15-41_Cart_base_bar_v04_1018_6.35mm_1pcs_laser",     # CHANGED (#430): v04, the jack screw's hole
+    # CHANGED (#436): v05, tapped M5 for the spigot's axial screw
+    "BaseBar": "15-41_Cart_base_bar_v05_1018_6.35mm_1pcs_laser",     # CHANGED (#430): v04 for the jack screw's hole
     # CHANGED (#430): 6061 .187, laser, around the 3693N11 idler, with face-drilled joints
     "IdlerBlockCD": "15-42_Cart_idler_block_v02_6061_4.75mm_1pcs_laser",
     "IdlerHeadCD": "15-43_Cart_idler_head_v04_6061_4.75mm_1pcs_laser",
@@ -224,6 +254,10 @@ PartFiles = {
     "RiserTiePost": "15-49_Riser_tie_post_v01_1018_bar_12mm_welded_1pcs_TBD",
     # ADDED (#430): the bottom idler block's angle, cut and drilled by hand from steel angle stock
     "IdlerBlockAngleCD": "15-59_Cart_idler_block_angle_v01_steel_angle_1x1x0.125in_1pcs_stock",
+    # ADDED (#436): the cartridge spine's spigot on the saddle, and the C and D tubes as printed parts
+    "CartSaddleSpigot": "15-60_Cart_saddle_spigot_v01_1018_bar_0.5in_1pcs_stock",
+    "TubeC": "15-61_Cart_tube_C_v01_1pcs_N0.4_PETG",
+    "TubeD": "15-62_Cart_tube_D_v01_1pcs_N0.4_PETG",
     # ADDED (#387): the storage beams' printed holders and mounts (SI.BeamPlaces, SI.BeamMounts)
     "BeamHolder": "15-50_Beam_holder_v01_8pcs_N0.4_PETG",
     "BeamMountLibraryARx": "15-51_Beam_arm_A_rx_v01_1pcs_N0.4_PETG",
@@ -470,6 +504,15 @@ LA = dict(
     FootZ1=26.35, FootY1=191.0 + 19.05 / 2, FootChanV=(64.0, 80.0, 184.6, 197.4, 12.0), FootChanX=(76.0, 186.0, 196.0,
                                                                                                     12.0, 24.0),
     HeadHole=(63.5, 80.5, 185.1, 196.9),
+    # ADDED (#436, #443): the foot's integral spigot in the -x end of the tube's bore, Gap per side to the bore (the
+    # tube's inside corner radius is not stated, so the long edges are chamfered Chamfer), from the foot's top (FootZ1)
+    # up H; x from the bore's -x face to X1, so the bore's +x part (x X1..87.8) stays open for the beam cables (into
+    # FootChanV over x X1..80, 14 wide) and the rail screws' tips (x 82). Clamped by 2 x M5 8.8 socket head (ISO 4762) along x at y ScrewY, z ScrewZ, from the
+    # fin's -x face through the fin and the tube's -x wall (clearance 5.5) into holes tapped M5 through the spigot;
+    # under-head length ScrewL, so each tip stops short of the open bore. Preload: Torque at K 0.2 (ASSUMED)
+    FootSpigot=dict(X1=66.0, Gap=0.125, H=40.0, Chamfer=1.0, ScrewY=191.0, ScrewZ=(31.85, 61.85), ScrewL=16.0,
+                    Torque=4.5),
+    RailRelief=0.3,         # ADDED (#436, #443): the foot's y faces under the rails, from the rails' bottom to its top
     BlockW=27.0, BlockL=45.4, BlockH=13.0, BlockH1=3.0,
     # CHANGED (v4): 55 -> 46.4 apart (1.0 between the blocks), the upper block's top 12.94 under the pad top (v3 23.5):
     # the pair then stops 1.03 off the rail stop at the lowest pad and 1.03 off the head plate at the highest
@@ -517,6 +560,10 @@ LA = dict(
     IdPul=dict(ToothW=7.0, FlangeR=8.0, FlangeT=1.0, HubR=6.5, HubL=6.5, BoreR=2.5),
     Brg625=(5.0, 16.0, 5.0), Brg625C0=380.0, BrgSF=1.5,
     PillowT=10.0,           # CHANGED from 9 for the library block: 48.7 tall / 10 = 4.9, under the 6x rule
+    # ADDED (#436, storage lead): 15-16 holds the shaft's floating bearing, in a blind 22 H7 seat 8.5 deep from its +y
+    # face; the 1.5 lip on its -y face has a 19.6 hole (as #441's carriers: SKF 608 Da max 20, D2 19.2), so the lip
+    # bears on the outer ring only and never rubs the turning inner ring. The outer ring slides in the seat
+    PillowLipR=9.8, FloatGapMin=0.5,
     # CHANGED (v4): the base plate steps round carriage A's bias bar (x > 95.0 only from y 180.5)
     BaseStepX=95.0, BaseStepY0=180.5,
     # structural inputs (v2 brief, except where ASSUMED)
@@ -571,7 +618,8 @@ def HeadWeb(ch):
 
 # ADDED (v3): the library spine's own PE lead (ADR-0009; not through fasteners) on an M5 rivet nut in the spine
 # tube's -y face, left of rail A and under carriage A's lowest blocks; screw and ring lug ASSUMED 5.5 mm proud
-LibPe = dict(X=60.0, Z=38.0, R=4.75, H=5.5)
+# CHANGED (#436): z 38 -> 72, above the foot's spigot (z 26.35..66.35), which fills the bore's -x end at z 38
+LibPe = dict(X=60.0, Z=72.0, R=4.75, H=5.5)
 # ADDED (v3, storage lead): the stow point post. v3's first post (8 mm square, 210 tall, on the table with no foot)
 # moved 0.90 mm under S3's 20 N at its top; this one is 12 mm square 1018 steel, welded to the middle of a steel foot
 # plate held to the table by 2 x M4 socket head screws (no washers), one on each side of the post in x, all 0.5 inside
@@ -687,6 +735,19 @@ PC = dict(
     # CHANGED (v3, review): the wall is 0.120 in (3.048), not 0.065: D's cable's two holes open the closed section over
     # their height, and the thin wall's open-section twist there would have taken S3 over 0.5 (the open J is counted)
     SpineBX=19.05, SpineBY=19.05, SpineWall=3.048, SpineX1=253.5, SpineTop=326.5, SaddleZ1=96.0, SaddleX0=235.75,
+    # ADDED (#436, #443, storage lead): the saddle is 3/4 in 1018 bar (McMaster 9143K19) cut to length, its -x face
+    # ground to SaddleX0. The spigot is a square SpigotW (the tube's 12.95 bore less 0.05 per side, ASSUMED until the
+    # bore is measured: shim two adjacent faces of a 1/2 in 1018 bar, McMaster 9143K17, or mill a larger bar to it),
+    # SpigotH long from the saddle's top, long edges chamfered SpigotChamfer. One M5 8.8 socket head, AxialL under the
+    # head, from a counterbore AxialCbore (r, depth) in the spigot's top through the spigot and the saddle (5.5) into
+    # the base bar, tapped M5 through: it clamps the spigot, the saddle and the bar (AxialTorque), fitted before the
+    # tube. The tube is clamped on the spigot by 2 x M4 8.8 socket head from its -x face (4.5 clearance) at ClampZ,
+    # tapped through the spigot into its axial bore, ClampL under the head (ClampTorque, at most the thread's strip
+    # strength / 1.3). SaddleRelief: (depth, height) of the band in the saddle's y faces under the rails at its top
+    # The rails' M2 screws are tapped through the tube's y walls at x RailX: a groove RailGroove (half width, depth) down
+    # each of the spigot's y faces keeps their tips off it; the M2 may stand at most the groove's depth inside the wall
+    SpigotW=12.85, SpigotH=50.0, SpigotChamfer=1.0, AxialL=90.0, AxialCbore=(4.5, 5.5), AxialTorque=4.0,
+    ClampZ=(101.0, 129.0), ClampL=6.0, ClampTorque=1.35, SaddleRelief=(0.3, 3.0), RailGroove=(2.0, 1.5),
     # base: two 1/2 x 3/4 in 1018 bars standing on edge (12.7 in x, 19.05 in y) outside the drive flanges (y 132.19..
     # 175.19), x BasePostX, kept at x <= 248.5 so C's beam riser (x 250..256.5) passes; a 1018 plate 1/4 in across them
     # over the drive pulley (flange top 61.5), x 235.75..253.5 where the belt runs pass (slotted 1.5 mm round each
@@ -733,6 +794,13 @@ Mat = dict(
     # (typical handbook value, ASSUMED: McMaster's page gives none)
     CommonShaftYield=240.0,
     YieldSF=1.5,            # short-term allowable of a metal part = yield / 1.5 (ASSUMED, the brief gives PETG only)
+    # ADDED (#436, #443): the spigot joints. Mu: dry steel and aluminum faces (ASSUMED); TorqueK: T = K F d, from 0.15
+    # (threads with medium threadlocker, ASSUMED: no data sheet read) to 0.20 (dry, ASSUMED), so the preload is checked
+    # at its highest (K 0.15) against the thread and at its lowest (K 0.20) for the clamp and the friction; thread strip:
+    # the internal thread's shear area pi d Le / 2 at 0.58 x yield of the tapped part; StripSF: preload at most
+    # strip / 1.3 (storage lead); LeadIn: one pitch at a screw's tip carries no load (ASSUMED); A36 yield 250 (ASSUMED,
+    # the base bar); TowerAccel: the towers' firmware acceleration, 50 mm/s^2 (CLAUDE.md, Configuration.h, #393)
+    Mu=0.15, TorqueK=(0.15, 0.20), StripSF=1.3, LeadIn={"M4": 0.7, "M5": 0.8}, A36Yield=250.0, TowerAccel=50.0,
     AlRho=2.70e-3, StRho=7.85e-3,                                        # g/mm^3
     CartN=0.31, NCart=SI.Counts["CartMax"], StallN=110.0, HandN=20.0,    # brief: S1 cartridge weight, S2, S3
     S1Max=0.05, S3Max=0.5,
@@ -1024,9 +1092,11 @@ def ShaftAndBlocks(g, tower, pin, sx, wy, ang):
         t, w = LA["PillowT"], P["ShaftBlockW"] / 2
         z0 = LA["BaseT"]
         b0 = yb + (t - b608[2]) / 2
+        # CHANGED (#436, storage lead): a blind 22 H7 seat from the +y face down to the bearing's -y face, and a 19.6
+        # hole through the -y lip (LA PillowLipR), so the floating 608 is pressed in from +y against the lip
         blk = Box(sx - w, sx + w, yb, yb + t, z0, P["ShaftZ"] + b608[1] / 2 + 4).cut(
-            CylY(b608[1] / 2, b0, b0 + b608[2], sx, P["ShaftZ"])).cut(
-            CylY(P["ShaftD"] / 2 + 1, yb - 1, yb + t + 1, sx, P["ShaftZ"]))
+            CylY(b608[1] / 2, b0, yb + t + 1, sx, P["ShaftZ"])).cut(
+            CylY(LA["PillowLipR"], yb - 1, b0 + 0.01, sx, P["ShaftZ"]))
         # CHANGED (v3, review): the pillow block is 6061 (it carries the belt's sustained pull; PETG would creep)
         items.append(Item("ShaftBlock%s_y%.0f" % (tower.capitalize(), yb), grp, blk, "cut", TolBlue, None,
                           "ShaftBlockLib"))
@@ -1090,6 +1160,28 @@ def LibTabX(g, key):
     return xs + f - LA["TabT"], xs + f
 
 
+def ChamferedSquare(x0, x1, y0, y1, z0, z1, c):
+    """ADDED (#436): a box with its four edges along z chamfered c."""
+    pts = [(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c), (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c)]
+    w = Part.makePolygon([V(x, y, z0) for x, y in pts] + [V(pts[0][0], pts[0][1], z0)])
+    return Part.Face(w).extrude(V(0, 0, z1 - z0))
+
+
+def LibSpigotSolid():
+    """ADDED (#436, #443): the library foot's spigot, without its holes (LA FootSpigot)."""
+    fs = LA["FootSpigot"]
+    x0, w = LA["SpineX"][0], LA["SpineWall"]
+    h = LA["SpineH"]
+    yb = LA["LoopY"]
+    return ChamferedSquare(x0 + w + fs["Gap"], fs["X1"], yb - h / 2 + w + fs["Gap"], yb + h / 2 - w - fs["Gap"],
+                           LA["FootZ1"], LA["FootZ1"] + fs["H"], fs["Chamfer"])
+
+
+def CartSpigotXY(q):
+    """ADDED (#436): the cartridge spine's bore centre, which the spigot and the axial M5 share."""
+    return (q["SpineX"][0] + q["SpineX"][1]) / 2, (q["SpineY"][0] + q["SpineY"][1]) / 2
+
+
 def LibFixed(g):
     """Fixed parts of the shared library tower (the worm stage and the shaft come from WormStage/ShaftAndBlocks)."""
     items = []
@@ -1106,9 +1198,23 @@ def LibFixed(g):
     foot = Box(x0, x1, y0, LA["FootY1"], z0, LA["FootZ1"]).cut(Box(cv[0], cv[1], cv[2], cv[3], cv[4], LA["FootZ1"] + 1))
     # CHANGED (v4): the cables leave through the foot's +x face (v3: its +y face, where carriage B's blocks now run)
     foot = foot.cut(Box(ch_[0], x1 + 1, ch_[1], ch_[2], ch_[3], ch_[4]))
+    # ADDED (#436, #443): the integral spigot (LA FootSpigot) with its two M5 holes tapped through (drawn at the tap
+    # drill), and the 0.3 relief under each rail (LA RailRelief)
+    fs = LA["FootSpigot"]
+    spg = LibSpigotSolid()
+    for zs_ in fs["ScrewZ"]:
+        spg = spg.cut(CylX(PC["ScrewM5Tap"], x0, fs["X1"] + 1.0, fs["ScrewY"], zs_))
+    foot = foot.fuse(spg).removeSplitter()
+    rr_ = LA["RailRelief"]
+    for ya, yb_ in ((y0 - 1.0, y0 + rr_), (y1 - rr_, y1 + 1.0)):
+        foot = foot.cut(Box(LA["RailX"] - LA["RailW"] / 2 - 0.5, LA["RailX"] + LA["RailW"] / 2 + 0.5, ya, yb_,
+                            LA["RailZ"][0], LA["FootZ1"] + 1.0))
     items.append(Item("SpineFoot", grp, foot, "cut", TolBlue, None, "LibSpineFoot"))
     # ADDED (v3): the hole for the PE lead's M5 rivet nut in the -y wall (LibPe)
     tube = tube.cut(CylY(2.1, y0 - 1, y0 + w + 1, LibPe["X"], LibPe["Z"]))
+    # ADDED (#436): the spigot screws' clearance holes in the tube's -x wall
+    for zs_ in LA["FootSpigot"]["ScrewZ"]:
+        tube = tube.cut(CylX(2.75, x0 - 1, x0 + w + 1, LA["FootSpigot"]["ScrewY"], zs_))
     items.append(Item("SpineTube", grp, tube, "bought", TolGrey))
     # fin: polygon in the y-z plane on the spine's -x face
     ft, kz = LA["FinT"], LA["FinKneeZ"]
@@ -1118,6 +1224,8 @@ def LibFixed(g):
           (fy1, z1), (fy0, z1), (fy0, k1), (LA["FinFootY"][0], kz)]
     wire = Part.makePolygon([V(x0 - ft, y, z) for y, z in py] + [V(x0 - ft, py[0][0], py[0][1])])
     fin = Part.Face(wire).extrude(V(ft, 0, 0))
+    for zs_ in LA["FootSpigot"]["ScrewZ"]:          # ADDED (#436): the spigot screws' clearance holes
+        fin = fin.cut(CylX(2.75, x0 - ft - 1, x0 + 1, LA["FootSpigot"]["ScrewY"], zs_))
     items.append(Item("SpineFin", grp, fin, "cut", TolYellow, None, "LibSpineFin"))
     # rails, one per spine face (CHANGED, v4: from the rail stops at z 12.35 to the head plate)
     for key in ("A", "B"):
@@ -1662,11 +1770,33 @@ def CartFixed(g):
         tube = tube.cut(CylX(PC["ScrewM4Tap"], sx0 - 1, sx0 + w + 1, yL, zh))
         items.append(Item("SpacerHeadCD%d" % (n + 1), "TowerCD", RingX(PC["SpacerR"][0], PC["SpacerR"][1], sx0 + w,
                                                                        PC["HeadX"][0], yL, zh), "bought", TolGrey))
+    # ADDED (#436, #443): the spigot clamp's 2 x M4 clearance holes in the -x wall
+    scx, scy = CartSpigotXY(q)
+    for zc_ in PC["ClampZ"]:
+        tube = tube.cut(CylX(2.25, sx0 - 1, sx0 + w + 1, scy, zc_))
     items.append(Item("CartSpine", "TowerCD", tube.removeSplitter(), "steel", Dark, None, "CartSpine"))
     items.append(Item("PeLugCD", "TowerCD", CylX(PC["PeLugR"], sx0 - PC["PeLugH"], sx0, yL, pz).fuse(
         CylX(2.0, sx0, sx0 + w, yL, pz)), "bought", TolGreen))
-    items.append(Item("CartSaddle", "TowerCD", Box(PC["SaddleX0"], sx1, sy0, sy1, bt, PC["SaddleZ1"]), "steel", Dark,
-                      None, "CartSaddle"))
+    # CHANGED (#436, #443): the saddle has the axial M5's clearance hole and the rail relief band at its top edge; the
+    # spigot (15-60) stands on it in the tube's bore, with the counterbore, the axial hole and the clamp's 2 x M4 tapped
+    # through into that hole (drawn at the tap drill)
+    saddle = Box(PC["SaddleX0"], sx1, sy0, sy1, bt, PC["SaddleZ1"]).cut(Cyl(2.75, bt - 1, PC["SaddleZ1"] + 1, scx, scy))
+    rd_, rh_ = PC["SaddleRelief"]
+    for ya, yb_ in ((sy0 - 1.0, sy0 + rd_), (sy1 - rd_, sy1 + 1.0)):
+        saddle = saddle.cut(Box(PC["RailX"] - PC["RailWR"] / 2 - 0.5, PC["RailX"] + PC["RailWR"] / 2 + 0.5, ya, yb_,
+                                PC["SaddleZ1"] - rh_, PC["SaddleZ1"] + 1.0))
+    items.append(Item("CartSaddle", "TowerCD", saddle, "steel", Dark, None, "CartSaddle"))
+    hw_ = PC["SpigotW"] / 2
+    sz0, sz1 = PC["SaddleZ1"], PC["SaddleZ1"] + PC["SpigotH"]
+    cr_, cd_ = PC["AxialCbore"]
+    spg = ChamferedSquare(scx - hw_, scx + hw_, scy - hw_, scy + hw_, sz0, sz1, PC["SpigotChamfer"]).cut(
+        Cyl(2.75, sz0 - 1, sz1 + 1, scx, scy)).cut(Cyl(cr_, sz1 - cd_, sz1 + 1, scx, scy))
+    for zc_ in PC["ClampZ"]:
+        spg = spg.cut(CylX(PC["ScrewM4Tap"], scx - hw_ - 1, scx, scy, zc_))
+    gw_, gd_ = PC["RailGroove"]
+    for ya, yb_ in ((scy - hw_ - 1.0, scy - hw_ + gd_), (scy + hw_ - gd_, scy + hw_ + 1.0)):
+        spg = spg.cut(Box(PC["RailX"] - gw_, PC["RailX"] + gw_, ya, yb_, sz0 - 1.0, sz1 + 1.0))
+    items.append(Item("CartSaddleSpigot", "TowerCD", spg.removeSplitter(), "steel", Dark, None, "CartSaddleSpigot"))
     for k in "CD":
         f, sg = q["Face"][k], q["Sgn"][k]
         ry0, ry1 = sorted((f, f + sg * PC["RailHR"]))
@@ -1698,6 +1828,8 @@ def CartFixed(g):
         bar = bar.cut(Box(bx0 - m, bx1 + m, y0 - m, y1 + m, PC["BasePostZ1"] - 1, bt + 1))
     # ADDED (#430): the bottom idler's jack screw, tapped M4 (drawn at the tap drill)
     bar = bar.cut(Cyl(PC["ScrewM4Tap"], PC["BasePostZ1"] - 1, bt + 1, PC["JackXY"][0], PC["JackXY"][1]))
+    # ADDED (#436): the spigot's axial M5, tapped through the bar (drawn at the tap drill)
+    bar = bar.cut(Cyl(PC["ScrewM5Tap"], PC["BasePostZ1"] - 1, bt + 1, scx, scy))
     items.append(Item("BaseBarCD", "TowerCD", bar.removeSplitter(), "steel", Dark, None, "BaseBar"))
     return items
 
@@ -1771,7 +1903,8 @@ def References(g):
         slot.rotate(V(0, 0, 0), V(0, 0, 1), a)
         slot.translate(V(cx, cy, 0))
         tube = tube.cut(slot)
-        items.append(Item("Tube" + key, "Ref" + key, tube.removeSplitter(), "ref", TolGrey))
+        # CHANGED (#436): printed PETG parts with STEPs (15-61, 15-62), still in the reference set for the checks
+        items.append(Item("Tube" + key, "Ref" + key, tube.removeSplitter(), "printed", TolGrey, None, "Tube" + key))
     return items
 
 
@@ -2879,7 +3012,7 @@ def Checks(g, fixed, refs, brackets, notch):
     Line("  %s" % ("ok, no overlaps (the worm and wheel share their tooth depth by design)" if not clash else
                    "OVERLAP: " + "; ".join(clash)))
     Line()
-    for title, sel in (("the reference cages and tubes", lambda b: b.Role == "ref"),
+    for title, sel in (("the reference cages and tubes", lambda b: b.Role != "zone"),     # CHANGED (#436)
                        ("the stack zones (where masks and cartridges can be)", lambda b: b.Role == "zone")):
         Line("Fixed parts against %s" % title)
         clash = []
@@ -3231,7 +3364,7 @@ def Checks(g, fixed, refs, brackets, notch):
     sl, rows, sb = CartStructure(g)
     out.extend(sl)
     bad += sb
-    jl, jb = Joints(g, fixed)
+    jl, jb = Joints(g, fixed, refs)
     out += jl
     bad += jb
     tl, tb_ = TieChecks(g, fixed, refs)
@@ -3249,7 +3382,214 @@ def Checks(g, fixed, refs, brackets, notch):
     return out, bad, warn
 
 
-def Joints(g, fixed):
+def SpineBaseJoints(g, fixed, refs, m2, mB):
+    """ADDED (#436, #443, storage lead 2026-12-07): both spines' base joints. Each tube is clamped on its spigot, so
+    friction carries the base moment: the screws' preload (T = K F d, at most the thread's strip strength / StripSF,
+    from the engaged length: the screw's tip less one pitch, short of any bore by at least 0.5) times Mu times their
+    spacing, against S1 (every fill state, with the sign of the moment about each axis), S3 (20 N at the highest pad,
+    horizontal or at the far rim) and S2 (a slip at S2 is reported, not failed: the after-stall inspection applies).
+    The play tilt a slip would leave, the spigot's bearing stress if it carried the S2 moment alone, the cartridge's
+    axial M5, the floating bearing in 15-16, and each clamp screw's head and a 30 mm hex key from it against every
+    part over the travel (13 states per tower)."""
+    out, bad = [], 0
+    kLo, kHi = Mat["TorqueK"]
+    out.append("  Spine base joints (#443): each tube clamped on its spigot; friction mu %.2f (ASSUMED); T = K F d with K "
+               "%.2f (medium threadlocker) to %.2f (dry), both ASSUMED: the highest preload (K %.2f) at most the "
+               "thread's strip strength / %.1f, the lowest (K %.2f) for the clamp and the friction" % (
+                   Mat["Mu"], kLo, kHi, kLo, Mat["StripSF"], kHi))
+
+    def Strip(d, le, yld):
+        return math.pi * d * le / 2.0 * 0.58 * yld
+
+    def CentroidX(s_):
+        sols = s_.Solids
+        v_ = sum(x_.Volume for x_ in sols)
+        return sum(x_.Volume * x_.CenterOfMass.x for x_ in sols) / v_
+
+    def Sign(vals):
+        lo, hi = min(vals), max(vals)
+        return lo, hi, ("REVERSES" if lo < 0.0 < hi else "one-sided")
+
+    hand = Mat["HandN"]
+    # ---- library: the foot's spigot (LA FootSpigot)
+    fs = LA["FootSpigot"]
+    x0, w, ft = LA["SpineX"][0], LA["SpineWall"], LA["FinT"]
+    spx0 = x0 + w + fs["Gap"]
+    hf = x0 - ft
+    tip = hf + fs["ScrewL"]
+    le = tip - spx0 - Mat["LeadIn"]["M5"]
+    tipGap = fs["X1"] - tip
+    pre, preHi = fs["Torque"] * 1000.0 / (kHi * 5.0), fs["Torque"] * 1000.0 / (kLo * 5.0)
+    stp = Strip(5.0, le, Mat["AlYield"])
+    dz = abs(fs["ScrewZ"][1] - fs["ScrewZ"][0])
+    cap = Mat["Mu"] * pre * dz
+    sp = SpineSection()
+    yS, xS = sp["yc"], sp["xc"]
+    nMax = SI.Counts["LibMax"]
+    wMask = LA["StackN"] / nMax
+    mc = {}
+    for key in ("A", "B"):
+        parts = LibCarriage(g, key, g["LibPMax"])
+        cx, cy = g["Col"][key]
+        mc[key] = (sum(Weight(it) * (CentroidY(it.Shape) - yS) for it in parts),
+                   sum(Weight(it) * (CentroidX(it.Shape) - xS) for it in parts), cx, cy)
+    mx_, my_ = [], []
+    for nA in range(nMax + 1):
+        for nB in range(nMax + 1 - nA):
+            mx_.append(mc["A"][0] + mc["B"][0] + wMask * (nA * (mc["A"][3] - yS) + nB * (mc["B"][3] - yS)))
+            my_.append(mc["A"][1] + mc["B"][1] + wMask * (nA * (mc["A"][2] - xS) + nB * (mc["B"][2] - xS)))
+    sX, sY = Sign(mx_), Sign(my_)
+    zJ = LA["FootZ1"]
+    farL = max(abs(g["Col"][k][1] - yS) + P["LibPadR1"] for k in "AB")
+    m3 = hand * max(g["LibPMax"] - zJ, farL)
+    s1 = max(abs(sX[0]), abs(sX[1]), abs(sY[0]), abs(sY[1]))
+    tilt = 2 * fs["Gap"] / fs["H"]
+    bearing = 6 * m2 / ((fs["X1"] - spx0) * fs["H"] ** 2)
+    ok = le > 0 and tipGap >= 0.5 - 1e-9 and stp / preHi >= Mat["StripSF"] - 1e-9 and cap >= max(s1, m3) - 1e-9 and \
+        bearing <= LA["SAl"]
+    bad += 0 if ok else 1
+    out.append("    library (15-11): 2 x M5 x %.0f at z %s, %.1f apart, through the fin from x %.2f: tip %.2f short of the "
+               "open bore, %.2f engaged in the 6061 spigot, strip %.0f N; at %.1f N.m a preload of %.0f..%.0f N "
+               "(strip / %.2f at the highest); friction at the lowest %.2f N.m  %s" % (
+                   fs["ScrewL"], "/".join("%.2f" % z for z in fs["ScrewZ"]), dz, hf, tipGap, le, stp, fs["Torque"],
+                   pre, preHi, stp / preHi, cap / 1000.0, "ok" if ok else "FAILED"))
+    out.append("      S1 base moment over every fill (A 0..%d, B 0..A's rest, %.2f N a mask; carriages at their parts' "
+               "centroids): about x %.2f..%.2f N.m, %s; about y %.2f..%.2f N.m, %s (the StorageTie props y)" % (
+                   nMax, wMask, sX[0] / 1000.0, sX[1] / 1000.0, sX[2], sY[0] / 1000.0, sY[1] / 1000.0, sY[2]))
+    out.append("      no slip in S1 (%.2f) or S3 (%.2f N.m: %.0f N at the highest pad, %.0f over the joint, or at the far "
+               "rim, %.0f out); S2 %.2f N.m %s; a slip would leave the play's tilt, %.4f rad (2 x %.3f over %.0f), "
+               "%.3f mm at the far rim; spigot bearing at S2 alone %.1f MPa (<= %.0f)" % (
+                   s1 / 1000.0, m3 / 1000.0, hand, g["LibPMax"] - zJ, farL, m2 / 1000.0,
+                   "within the friction, no slip" if m2 <= cap else "SLIPS (reported: inspect after a stall, re-teach)",
+                   tilt, fs["Gap"], fs["H"], tilt * farL, bearing, LA["SAl"]))
+    # ---- cartridge: saddle, spigot, axial M5, the tube's clamp
+    q = CartGeom(g)
+    scx, scy = CartSpigotXY(q)
+    hw = PC["SpigotW"] / 2
+    sx0 = q["SpineX"][0]
+    tipC = sx0 + PC["ClampL"]
+    boreS = scx - 2.75
+    leC = tipC - (scx - hw) - Mat["LeadIn"]["M4"]
+    tipGapC = boreS - tipC
+    preC, preCHi = PC["ClampTorque"] * 1000.0 / (kHi * 4.0), PC["ClampTorque"] * 1000.0 / (kLo * 4.0)
+    stpC = Strip(4.0, leC, Mat["StYield"])
+    dzC = abs(PC["ClampZ"][1] - PC["ClampZ"][0])
+    capC = Mat["Mu"] * preC * dzC
+    s1c = STR.get("CartS1Base", [])
+    cX = Sign([v[1] for v in s1c])
+    cY = Sign([v[2] for v in s1c])
+    zJc = PC["SaddleZ1"]
+    padTop = max(PadRange(g, k)[1] for k in "CD")
+    farC = max(math.hypot(g["Col"][k][0] - scx, g["Col"][k][1] - scy) + PC["PadR"] for k in "CD")
+    m3c = hand * max(padTop - zJc, farC)
+    s1C = max(abs(cX[0]), abs(cX[1]), abs(cY[0]), abs(cY[1]))
+    boreC = PC["SpineBX"] - 2 * PC["SpineWall"]
+    gapC = (boreC - PC["SpigotW"]) / 2
+    tiltC = 2 * gapC / PC["SpigotH"]
+    bearingC = 6 * mB / (PC["SpigotW"] * PC["SpigotH"] ** 2)
+    ok = leC > 0 and tipGapC >= 0.5 - 1e-9 and stpC / preCHi >= Mat["StripSF"] - 1e-9 and \
+        capC >= max(s1C, m3c) - 1e-9 and bearingC <= Mat["StYield"] / Mat["YieldSF"] and bool(s1c)
+    bad += 0 if ok else 1
+    out.append("    cartridge (15-60 on 15-38): spigot %.2f square (%.3f a side to the %.2f bore), %.0f long, grooved %.1f "
+               "deep under the rails' M2; 2 x M4 x %.0f at z %s, %.1f apart, from x %.2f: tip %.2f short of the axial "
+               "bore, %.2f engaged in the 1018 spigot, strip %.0f N; at %.2f N.m a preload of %.0f..%.0f N (strip / %.2f "
+               "at the highest); friction at the lowest %.2f N.m  %s" % (
+                   PC["SpigotW"], gapC, boreC, PC["SpigotH"], PC["RailGroove"][1], PC["ClampL"],
+                   "/".join("%.0f" % z for z in PC["ClampZ"]), dzC, sx0, tipGapC, leC, stpC, PC["ClampTorque"], preC,
+                   preCHi, stpC / preCHi, capC / 1000.0, "ok" if ok else "FAILED"))
+    out.append("      S1 base moment over every fill (C holds 1..%d, D the rest; CartStructure): bending in y %.2f..%.2f N.m, "
+               "%s; bending in x %.2f..%.2f N.m, %s" % (
+                   len(s1c), cX[0] / 1000.0, cX[1] / 1000.0, cX[2], cY[0] / 1000.0, cY[1] / 1000.0, cY[2]))
+    wMov = sum(Weight(m) for m in Moving(g, "cart", 0.0)[0] if m.Role != "belt") + Mat["NCart"] * Mat["CartN"]
+    fAcc = wMov * Mat["TowerAccel"] / 9810.0
+    out.append("      I-axis starts and stops: %.3f N (the carriages and %d cartridges at %.0f mm/s^2), %.3f N.m at the far "
+               "edge, %.1f %% of the S1 range: no new sign, and within the friction" % (
+                   fAcc, Mat["NCart"], Mat["TowerAccel"], fAcc * farC / 1000.0,
+                   100.0 * fAcc * farC / max(1e-9, s1C)))
+    out.append("      no slip in S1 (%.2f) or S3 (%.2f N.m: %.0f N at the highest pad, %.0f over the joint, or at the far "
+               "edge, %.0f out); S2 %.2f N.m %s; a slip would leave the play's tilt, %.4f rad, %.3f mm at the far "
+               "edge; spigot bearing at S2 alone %.1f MPa (<= %.0f)" % (
+                   s1C / 1000.0, m3c / 1000.0, hand, padTop - zJc, farC, mB / 1000.0,
+                   "within the friction, no slip" if mB <= capC else "SLIPS (reported: inspect after a stall, re-teach)",
+                   tiltC, tiltC * farC, bearingC, Mat["StYield"] / Mat["YieldSF"]))
+    # the axial M5: from the counterbore's floor through the spigot and the saddle, tapped through the base bar
+    cr, cd = PC["AxialCbore"]
+    zHead = PC["SaddleZ1"] + PC["SpigotH"] - cd
+    zTip = zHead - PC["AxialL"]
+    barTop, barBot = q["BaseTop"], PC["BasePostZ1"]
+    leA = min(barTop, zHead) - max(barBot, zTip + Mat["LeadIn"]["M5"])
+    preA, preAHi = PC["AxialTorque"] * 1000.0 / (kHi * 5.0), PC["AxialTorque"] * 1000.0 / (kLo * 5.0)
+    stpA = Strip(5.0, leA, Mat["A36Yield"])
+    aS = min(PC["SpineX1"] - PC["SaddleX0"], PC["SpineBY"])
+    needS, needP = 6 * mB / aS, 6 * mB / PC["SpigotW"]
+    tipSolid = Cyl(2.5, zTip, barBot, scx, scy)
+    tipNear = min([(Gap(tipSolid, o.Shape), o.Name) for o in fixed if o.Name != "BaseBarCD" and
+                   o.Role not in ("belt", "zone") and Near(tipSolid, o.Shape, 10.0)] + [(99.0, "-")])
+    ok = stpA / preAHi >= Mat["StripSF"] - 1e-9 and preA >= needS - 1e-9 and tipNear[0] >= P["MinGap"] - 1e-9 and \
+        zTip + Mat["LeadIn"]["M5"] <= barBot + 1e-9
+    bad += 0 if ok else 1
+    out.append("    cartridge axial M5 x %.0f (head at z %.2f in a %.1f x %.1f counterbore): %.2f engaged in the A36 base "
+               "bar, strip %.0f N; at %.1f N.m a preload of %.0f..%.0f N (strip / %.2f at the highest); needs %.0f N to "
+               "keep the saddle's %.2f contact closed at S2 (reported: %.0f N at the spigot's %.2f base if it took the "
+               "whole moment, which the tube's end face shares); tip %.1f under the bar, %.2f from %s  %s" % (
+                   PC["AxialL"], zHead, 2 * cr, cd, leA, stpA, PC["AxialTorque"], preA, preAHi, stpA / preAHi, needS,
+                   aS, needP, PC["SpigotW"], barBot - zTip, tipNear[0], tipNear[1], "ok" if ok else "FAILED"))
+    # the heads and a 30 mm hex key from each, along -x, against every part over the travel but the part it seats on
+    envs = []
+    for zs_ in fs["ScrewZ"]:
+        envs.append(("library M5 at z %.2f" % zs_, "SpineFin",
+                     CylX(4.25, hf - 5.0, hf, fs["ScrewY"], zs_).fuse(CylX(2.5, hf - 35.0, hf - 5.0, fs["ScrewY"], zs_))))
+    for zc in PC["ClampZ"]:
+        envs.append(("cartridge M4 at z %.0f" % zc, "CartSpine",
+                     CylX(3.5, sx0 - 4.0, sx0, scy, zc).fuse(CylX(1.8, sx0 - 34.0, sx0 - 4.0, scy, zc))))
+    statics = [o for o in list(fixed) + list(refs) if o.Role not in ("belt", "zone")]
+    worst = {}
+    for i in range(13):
+        t = i / 12.0
+        mv = [m for m in Moving(g, "lib", t)[0] + Moving(g, "cart", t)[0] if m.Role != "belt"]
+        for nm, seat, env in envs:
+            for o in (statics if i == 0 else []) + mv:
+                if o.Name == seat or not Near(env, o.Shape, 5.0):
+                    continue
+                d_ = Gap(env, o.Shape)
+                if nm not in worst or d_ < worst[nm][0]:
+                    worst[nm] = (d_, o.Name)
+    for nm, seat, env in envs:
+        d_, on = worst.get(nm, (99.0, "nothing within 5"))
+        ok = d_ >= P["MinGap"] - 1e-9
+        bad += 0 if ok else 1
+        out.append("    %s: head and a 30 mm hex key along -x, seated on %s: nearest %.2f (%s) over 13 states per tower "
+                   "(>= %.1f)  %s" % (nm, seat, d_, on, P["MinGap"], "ok" if ok else "FAILED"))
+    # 15-16: the floating bearing, its inner ring clear of every part on the shaft
+    b608 = P["B608"]
+    for yb in P["LibShaftBlocks"]:
+        b0 = yb + (LA["PillowT"] - b608[2]) / 2
+        b1 = b0 + b608[2]
+        # the inner ring as a ring r 4..6.05 (608 inner ring OD about 12.1, ASSUMED) against every fixed part but the
+        # shaft, this 608 and its block, within 10 mm; the nearest on each side of it in y
+        ring = RingY(b608[0] / 2, 6.05, b0, b1, P["LibShaftX"], P["ShaftZ"])
+        skip = {"LibCommonShaft", "Shaft608Lib_y%.0f" % yb, "ShaftBlockLib_y%.0f" % yb}
+        lo, hi, near = (99.0, "-"), (99.0, "-"), []
+        for it in fixed:
+            if it.Name in skip or it.Role in ("belt", "zone") or not Near(ring, it.Shape, 10.0):
+                continue
+            d_ = Gap(ring, it.Shape)
+            near.append((d_, it.Name))
+            cy_ = (it.Shape.BoundBox.YMin + it.Shape.BoundBox.YMax) / 2
+            if cy_ < (b0 + b1) / 2:
+                lo = min(lo, (d_, it.Name))
+            else:
+                hi = min(hi, (d_, it.Name))
+        ok = bool(near) and min(near)[0] >= LA["FloatGapMin"] - 1e-9 and lo[1] != "-" and hi[1] != "-"
+        bad += 0 if ok else 1
+        out.append("    15-16 at y %.0f: the floating 608 (y %.1f..%.1f) in a blind 22 H7 seat from +y, lip hole %.1f; its "
+                   "inner ring %.2f from %s at -y and %.2f from %s at +y, %d parts within 10 checked (>= %.1f, nothing "
+                   "locates it)  %s" % (yb, b0, b1, 2 * LA["PillowLipR"], lo[0], lo[1], hi[0], hi[1], len(near),
+                                        LA["FloatGapMin"], "ok" if ok else "FAILED"))
+    return out, bad
+
+
+def Joints(g, fixed, refs=()):
     """ADDED (v3, #282 review): every load-carrying joint, its fasteners (ASSUMED sizes where no part is chosen) and
     its worst S2 load, by hand formulas, plus whether each carriage's block screws can be reached. Bolt allowable:
     8.8 yield / 1.5. Stress areas ISO 898-1: M2 2.07, M3 5.03, M4 8.78, M5 14.2 mm^2."""
@@ -3284,19 +3624,34 @@ def Joints(g, fixed):
     rBolt = math.hypot((LA["SpineX"][1] - LA["SpineX"][0]) / 2, LA["SpineH"] / 2)
     fzB = (2 * (LA["BeltT0"] + F2)) / 4
     fxB = tieF / 4 + tieM / (4 * rBolt)
-    rows.append(("library head plate to spine top: 2 steel angles, 4 x M4 in rivet nuts", "M4",
-                 math.hypot(fzB, fxB), "the idler's S2 load %.0f N per bolt in z, with the StorageTie's prop "
-                 "%.1f N and %.2f N.m about z, %.1f N per bolt in x (bolts ASSUMED at the tube's corners, r %.1f), "
-                 "in shear (the tube's top stays open for the cables)" % (fzB, tieF, tieM / 1000.0, fxB, rBolt), "s"))
+    # CHANGED (#436, #443): the idler hangs at x LibShaftX, past the spine's +x face, so its S2 load pries the head
+    # plate about that face; the angles can stand only at x 53..68 (audit #435), taken at HeadAngleX. The prying is
+    # tension, taken on one bolt (the angles are not designed); the StorageTie's prop stays in shear (fxB)
+    headAngleX = 60.5               # ASSUMED: the middle of the free band x 53..68 (#435)
+    fzT = 2 * (LA["BeltT0"] + F2)
+    pry = fzT * (P["LibShaftX"] - LA["SpineX"][1]) / (LA["SpineX"][1] - headAngleX)
+    rows.append(("library head plate to spine top: 2 steel angles, 4 x M4 in rivet nuts", "M4", pry,
+                 "the idler's S2 load %.0f N at x %.0f pries the plate about the spine's +x face (lever %.1f) against "
+                 "the angles at x %.1f (lever %.1f), all on one bolt in tension; the StorageTie's prop %.1f N and "
+                 "%.2f N.m about z add %.1f N per bolt in shear (bolts ASSUMED at the tube's corners, r %.1f)" % (
+                     fzT, P["LibShaftX"], P["LibShaftX"] - LA["SpineX"][1], headAngleX,
+                     LA["SpineX"][1] - headAngleX, tieF, tieM / 1000.0, fxB, rBolt)))
     # cartridge
     q = CartGeom(g)
     f2c = Mat["StallN"] + Mat["NCart"] * Mat["CartN"] + 5.0
     rows.append(("cartridge pad to web: 3 x M3", "M3", f2c / 3, "shear", "s"))
     mB = max(STR["CartBaseMx"], STR["CartBaseMy"])
-    rows.append(("cartridge saddle to base plate: 4 x M5, 12 apart in y", "M5", mB / 12.0 / 2,
-                 "the spine's S2 base moment (%.2f N.m)" % (mB / 1000.0)))
-    rows.append(("cartridge spine tube on the saddle's spigot: 2 x M5 cross bolts", "M5", mB / 20.0 / 2,
-                 "the base moment as a couple over a 20 mm spigot, in shear", "s"))
+    # CHANGED (#436, #443): one axial M5 clamps the spigot, the saddle and the base bar; its load is the clamp that keeps
+    # the saddle's narrower side (aS) closed under the S2 base moment (a contact opens at F a / 6); the tube is clamped
+    # on the spigot by 2 x M4 (their preload; the spine base joints below)
+    aS = min(PC["SpineX1"] - PC["SaddleX0"], PC["SpineBY"])
+    rows.append(("cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar", "M5",
+                 6 * mB / aS, "the clamp that keeps the saddle's %.2f contact closed under the S2 base moment "
+                 "(%.2f N.m)" % (aS, mB / 1000.0)))
+    pC_ = PC["ClampTorque"] * 1000.0 / (Mat["TorqueK"][1] * 4.0)
+    rows.append(("cartridge spine tube clamped on the spigot: 2 x M4 from its -x face", "M4", pC_,
+                 "the least preload at %.2f N.m (K %.2f); friction carries the base moment (spine base joints "
+                 "below)" % (PC["ClampTorque"], Mat["TorqueK"][1])))
     rows.append(("cartridge base plate to posts and posts to table: 2 x M5 each", "M5",
                  mB / (PC["BasePostY"][1][0] - PC["BasePostY"][0][1]) / 2, "the base moment over the post spacing"))
     # CHANGED (#430): the head's tongue in the spine's +x slot. The idlers' S2 load (down) bears on the spine's y walls
@@ -3337,8 +3692,11 @@ def Joints(g, fixed):
                  "tension" % (fyB, P["ShaftZ"], mT_ / 1000.0, lFoot)))
     rows.append(("StorageTie ends: a steel angle and 2 x M4 each end", "M4", STR["TieS2"] / 2,
                  "the S2 prop force %.1f N, in shear" % STR["TieS2"], "s"))
-    rows.append(("library spine tube on the foot's spigot: 2 x M5 cross bolts, 15 apart", "M5", m2 / 15.0 / 2,
-                 "the spine's S2 base moment as a couple, in shear", "s"))
+    # CHANGED (#436, #443): the tube is clamped on the foot's spigot by 2 x M5 along x through the fin
+    pL_ = LA["FootSpigot"]["Torque"] * 1000.0 / (Mat["TorqueK"][1] * 5.0)
+    rows.append(("library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin", "M5", pL_,
+                 "the least preload at %.1f N.m (K %.2f); friction carries the base moment (spine base joints "
+                 "below)" % (LA["FootSpigot"]["Torque"], Mat["TorqueK"][1])))
     JointLabels[:] = [(row[0], row[1]) for row in rows]    # ADDED (#376): the BoM needs fasteners for every joint
     aSh = aBo * 0.577
     for row in rows:
@@ -3350,6 +3708,9 @@ def Joints(g, fixed):
         bad += 0 if ok else 1
         out.append("  %-62s %6.0f N per bolt  %6.1f MPa (<= %.0f, %s) %s  (%s)" % (
             name, force, sig, lim, "shear" if shear else "tension", "ok" if ok else "FAILED", why))
+    sl, sb = SpineBaseJoints(g, fixed, refs, m2, mB)       # ADDED (#436, #443)
+    out += sl
+    bad += sb
     # reach of the block screws: a screw axis from the plate's outer face outward, head clearance r 3 (M3) or r 2 (M2),
     # 20 mm long for the key; blocked if another part of the same carriage is in it
     for key in ("A", "B"):
@@ -3983,6 +4344,8 @@ def CartStructure(g):
             f = {kk: cnt[kk] * Mat["CartN"] + wt[kk] for kk in "CD"}
             loads = {kk: (f[kk], g["Col"][kk], CarA(kk, pads[kk])) for kk in "CD"}
             rot, my0, mx0, ry = Rot(loads, k)
+            if k == "C":                # ADDED (#436): the spine's S1 base moments per fill state (spigot joint)
+                STR.setdefault("CartS1Base", []).append((n, my0, mx0))
             sStack = cnt[k] * Mat["CartN"]
             for nm, pt, s, side in Pts(k):
                 dRot = VertAt(k, rot[k], pt)
@@ -4271,7 +4634,7 @@ BomBought = {
     "Wheel": ("Drive", "Worm wheel, nylon, 50:1 with the worm, 8 mm bore", "pcs", False, "nylon", "bought",
               "McMaster-Carr", "4037N133", "CHOSEN", "-",
               "= KHK PG1-50R1, mounting distance 33 (P); OD 53, hub 30 x 10, pinned to the shaft with a 2 mm roll "
-              "pin; no spare"),
+              "pin; one spare under Spares (owner, 2026-12-07)"),
     "WormShaft": ("Drive", "Worm shaft, 6 mm 303 stainless rotary shaft", "cut piece", "cut", "303 stainless",
                   "bought, cut to length", "McMaster-Carr", "4143N12", "CHOSEN", "-",
                   "6 mm -0.005/0, 200 mm, unhardened (owner, 2026-12-07); through the worm, both 626 and half the "
@@ -4279,7 +4642,8 @@ BomBought = {
     "Coupler": ("Drive", "Shaft coupler, 5 mm to 6 mm, 14 x 20", "pcs", False, "-", "bought", "-", "-", "ASSUMED",
                 "#282", "size ASSUMED in P (CouplerD, CouplerL); motor 5 mm to worm shaft 6 mm"),
     "RollPin": ("Drive", "Roll pin, 2 mm, wheel hub to common shaft", "pcs", "length", "steel", "bought", "-", "-",
-                "ASSUMED", "#282", "P RollPinD, through the wheel hub (30 across)"),
+                "ASSUMED", "#441", "P RollPinD, through the wheel hub (30 across); a spring-steel 2 x 30 slotted pin "
+                "RATED for double shear (S2 needs 318 N; owner 2026-12-07), part number from #441"),
     "B626": ("Drive", "Ball bearing 626, 6 x 19 x 6", "pcs", False, "steel", "bought", "-", "626", "CHOSEN", "-",
              "worm shaft, in the housing's left wall and rib (P B626); standard size, no brand named"),
     "B608": ("Drive", "Ball bearing 608, 8 x 22 x 7", "pcs", False, "steel", "bought", "-", "608", "CHOSEN", "-",
@@ -4343,7 +4707,8 @@ BomBought = {
                    "preload Z0"),
     "LibTube": ("Structure", "Library spine, 6061-T6 rectangular tube 1.5 x 0.75 x 0.125 in", "cut piece", "cut",
                 "6061-T6", "stock, cut to length", "McMaster-Carr", "-", "ASSUMED", "#282",
-                "stock size ASSUMED, not read (LA SpineX); drilled for the PE rivet nut and the spigot's cross bolts"),
+                "stock size ASSUMED, not read (LA SpineX); drilled for the PE rivet nut and the spigot clamp's 2 x M5 "
+                "in its -x wall (#436)"),
     "PeLug": ("Cable hardware", "Ring lug, M5, for a PE home-run lead", "pcs", False, "copper", "bought", "-", "-",
               "ASSUMED", "#282", "one per PE point (SI.PeRule, ADR-0009): library spine, StorageTie, cartridge spine; "
               "OD 9.5 on the spines, 8 on the StorageTie (PC PeLugR, ST PeR), ASSUMED"),
@@ -4357,11 +4722,15 @@ BomMadeVendor = {"LibSpineFin": "SendCutSend", "LibBasePlate": "SendCutSend", "L
 # ADDED (#410): every part whose file name says laser is cut by SendCutSend at one of its stock thicknesses
 BomMadeVendor.update({k: "SendCutSend" for k, v in PartFiles.items() if v.endswith("_laser")})
 BomMadeVendor["RailStopLib"] = "McMaster-Carr"     # ADDED (#410): cut by hand from bar
+# ADDED (#436): the spine foot is SendCutSend CNC; the saddle and its spigot are McMaster bar, cut in house
+BomMadeVendor.update({"LibSpineFoot": "SendCutSend (CNC)", "CartSaddle": "McMaster-Carr",
+                      "CartSaddleSpigot": "McMaster-Carr"})
 # made parts whose status is not CHOSEN: (status, decide in, note)
 BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon steel tube, 0.120 in wall: stock size "
                                                   "ASSUMED, not read (PC SpineWall); the idler head's 12.0 slot down "
                                                   "its +x wall on the mill (a straight, square edge for the tongue), "
-                                                  "2 x M4 drilled and tapped in its -x wall (#430)"),
+                                                  "2 x M4 drilled and tapped in its -x wall (#430); 2 x 4.5 in its "
+                                                  "-x wall for the spigot clamp (#436)"),
                  # ADDED (#430): the cartridge idler mounts
                  "IdlerHeadCD": ("CHOSEN", "-", "two M5 holes for the idler axles, drilled 4.2 and tapped after the "
                                                 "laser (under the sheet's thickness), and two 4.8 holes countersunk 90 "
@@ -4374,7 +4743,8 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                                                           "(two saw cuts and a file), 2 x 3.4 holes in the foot "
                                                           "countersunk 90 deg to 6.8"),
                  "BaseBar": ("CHOSEN", "-", "one M4 hole for the bottom idler's jack screw (#430), drilled 3.3 and "
-                                            "tapped after the laser"),
+                                            "tapped after the laser; one M5 hole for the saddle spigot's axial "
+                                            "screw (#436), drilled 4.2 and tapped through"),
                  # CHANGED (#410): the StorageTie is laser cut from .074 mild steel (no 37 mm flat bar question); the
                  # four 608 carriers are machined (storage lead, 2026-12-07)
                  "RailStopLib": ("CHOSEN", "-", "McMaster 8910K265 (1018, 3/16 x 1-1/4 in, 1/2 ft): cut 22.5 long, rip "
@@ -4383,10 +4753,33 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                                                 "by hand, holes per #427; under SendCutSend's minimum part size"),
                  "BearingCarrier": ("CHOSEN", "-", "machined: the carriers locate the drive shafts' 608s and so set "
                                                    "the worm-to-wheel mesh, which a laser-cut seat (+-0.127, kerf "
-                                                   "taper) does not hold; one setup with 15-36"),
+                                                   "taper) does not hold; one setup with 15-36; the 22 H7 seat milled "
+                                                   "by the owner (2026-12-07); no hole in the 4 mm top edge"),
                  "BearingCarrierCart": ("CHOSEN", "-", "machined: the carriers locate the drive shaft's 608s and so "
                                                        "set the worm-to-wheel mesh; at 7.95 (.313 sheet) the hub-side "
-                                                       "carrier would meet the wheel hub or the library worm motor")}
+                                                       "carrier would meet the wheel hub or the library worm motor; the "
+                                                       "22 H7 seat milled by the owner (2026-12-07)"),
+                 # ADDED (#436, #443)
+                 "LibSpineFoot": ("CHOSEN", "-", "SendCutSend CNC from 6061: the foot with its integral spigot (LA "
+                                                 "FootSpigot), the 2 x M5 tapped through the spigot, the 0.3 relief "
+                                                 "under each rail; holes for the rail stops and the base per #427"),
+                 "ShaftBlockLib": ("CHOSEN", "-", "machined: the floating bearing's blind 22 H7 seat, 8.5 deep from "
+                                                  "the +y face, a 19.6 hole through the -y lip; the owner mills it "
+                                                  "(knee mill, boring head); its blank and base holes per #427, #442"),
+                 "CartSaddle": ("CHOSEN", "-", "McMaster 9143K19 (1018, 3/4 x 3/4 in, 1/2 ft): cut to length, the -x "
+                                               "face ground to the drawn width, a 5.5 hole along its axis, the 0.3 x 3 "
+                                               "relief band under each rail at its top"),
+                 "CartSaddleSpigot": ("ASSUMED", "the bore, on arrival", "McMaster 9143K17 (1018, 1/2 x 1/2 in, 1 ft): cut to "
+                                                               "length, long edges chamfered 1, a 5.5 axial hole with "
+                                                               "the counterbore, 2 x M4 tapped through into it, a "
+                                                               "1.5 groove under each rail's M2; fitted to the tube's "
+                                                               "bore as measured, at most 0.05 a side: shim the +x face "
+                                                               "and one y face (never -x, the clamp face; keep the "
+                                                               "shim off the groove), or mill a larger bar"),
+                 "TubeC": ("CHOSEN", "-", "printed PETG, axis vertical, the seam on the slot side; pass pad C "
+                                          "through it both ways over its full height before assembly"),
+                 "TubeD": ("CHOSEN", "-", "printed PETG, axis vertical, the seam on the slot side; pass pad D "
+                                          "through it both ways over its full height before assembly")}
 
 
 def BomMm(v):
@@ -4424,8 +4817,8 @@ def BomFasteners(g, n, items):
         ("library head plate to spine top: 2 steel angles, 4 x M4 in rivet nuts", 0,
          [("steel angle", 2), ("M4 screw", 4), ("M4 rivet nut", 4)]),
         ("cartridge pad to web: 3 x M3", 1, [("M3 screw", 3 * n["PadCart"])]),
-        ("cartridge saddle to base plate: 4 x M5, 12 apart in y", 1, [("M5 screw", 4)]),
-        ("cartridge spine tube on the saddle's spigot: 2 x M5 cross bolts", 1, [("M5 screw", 2), ("M5 nut", 2)]),
+        ("cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar", 1, [("M5 screw", 1)]),
+        ("cartridge spine tube clamped on the spigot: 2 x M4 from its -x face", 1, [("M4 screw", 2)]),
         ("cartridge base plate to posts and posts to table: 2 x M5 each", 1, [("M5 screw", 2 * 2 * n["BasePost"])]),
         ("cartridge idler head tongue in the spine's slot: 2 x M4 flat head across the bore", 1,
          [("M4 flat head screw (ISO 10642)", 2)]),
@@ -4433,7 +4826,7 @@ def BomFasteners(g, n, items):
          [("M4 screw", 2)]),
         ("cartridge bottom idler angle to the table: 2 x M3 flat head", 1, [("M3 flat head screw (ISO 10642)", 2)]),
         ("StorageTie ends: a steel angle and 2 x M4 each end", 0, [("steel angle", 2), ("M4 screw", 4)]),
-        ("library spine tube on the foot's spigot: 2 x M5 cross bolts, 15 apart", 0, [("M5 screw", 2), ("M5 nut", 2)]),
+        ("library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin", 0, [("M5 screw", 2)]),
     ]
     labels = dict(JointLabels)
     missing = sorted(set(labels) - set(r[0] for r in rows))
@@ -4548,11 +4941,19 @@ def BomRows(g, fixed, moving):
                 int(math.ceil(total / ShaftStockL)), BomMm(ShaftStockL)))
         boughtRows[key] = [grp, part] + Cols(q) + [unit, size, mat, proc, vendor, pn, st, dec, note]
 
-    # CHANGED (#410, owner 2026-12-07: "Drop the spare worm wheel too"): no spare wheel line; the wheel is still
-    # inspected after any stall or crash (worm stage check)
+    # CHANGED (#436, owner 2026-12-07: "Add spare back"; and "Add both"): one spare worm wheel (a Z crash puts 14.6 N.m
+    # on a wheel, 7.5x its rating, #435, #441) and one spare length of 8 mm shaft (the stock left after both cuts is too
+    # short for either); the wheel is still inspected after any stall or crash (worm stage check)
     # ADDED (#387): beam spares, and the 5 mm pair in case the 3 mm one is too weak behind its slits
     bp_ = SI.BeamPart
+    wb_ = BomBought["Wheel"]
+    sb_ = BomBought["Shaft8"]
     spares = [
+              ["Spares", "Worm wheel, spare", "", "", "", 1, "pcs", "-", wb_[4], "bought", wb_[6], wb_[7], "CHOSEN",
+               "-", "owner 2026-12-07: a Z crash into a stack loads a wheel far over its rating (#435, #441)"],
+              ["Spares", "Common shaft, spare length", "", "", "", 1, "pcs", "%s mm" % BomMm(ShaftStockL), sb_[4],
+               "bought", sb_[6], sb_[7], "CHOSEN", "-", "owner 2026-12-07: the stock left after both cuts is too short "
+                                                        "for either shaft"],
               ["Spares", "Beam sensor pair, spare", "", "", "", 2, "pairs", "-", "-", "bought", bp_["Vendor"],
                bp_["PartNumber"], "CHOSEN", "-", "one is opened and checked against SI.BeamHolder at assembly (no gate before printing: owner, 2026-12-05)"],
               ["Spares", "Beam sensor pair, 5 mm LEDs, range fallback", "", "", "", 2, "pairs", "-", "-", "bought",
@@ -4615,6 +5016,11 @@ def BomRows(g, fixed, moving):
                                             "steel 8.8" if "screw" in kind else "steel", "bought", "-", "-", "ASSUMED",
                                             "#282", "sizes from Joints and the parts' comments, ASSUMED where no part is "
                                                     "chosen; used in: " + "; ".join(uses[kind])])
+    # ADDED (#436, storage lead): medium-strength threadlocker on the spine base joints' clamp screws
+    fastRows.append(["Fasteners", "Threadlocker, medium strength", "", "", "", 1, "bottle", "-", "-", "bought", "-", "-",
+                     "ASSUMED", "-", "on the spine base joints' screws: library 2 x M5 at %.1f N.m; cartridge 2 x M4 at "
+                     "%.2f N.m and the axial M5 at %.1f N.m (docs/storage/ASSEMBLY.md); one bottle serves both "
+                     "towers (UNREAD)" % (LA["FootSpigot"]["Torque"], PC["ClampTorque"], PC["AxialTorque"])])
     fastRows.append(["Fasteners", "Fasteners the model does not count", "", "", "", 0, "-", "-", "-", "-", "-", "-",
                      "OPEN", "#282", "the fin to the spine tube, the idler cheeks to the head plate, the pillow block "
                      "to the base plate, the carriage plates to their tabs, bias bar and arms, the "
@@ -4630,11 +5036,9 @@ def BomRows(g, fixed, moving):
          "holds a belt end against the toothed slot wall in a carriage plate, driven with one M2 (PC PlateH)"],
         ["Not modelled", "Guards over the pulley nips and the worm mesh", "", "", "", 0, "-", "not designed", "-", "-",
          "-", "-", "OPEN", "#282", "listed under Not modelled in the checks; a pinch point at each pulley and the worm"],
-        ["Not modelled", "Ground flats on the C and D tubes, two per tube", "", 2, "", 2, "tubes", "-", "-", "machined",
-         "-", "-", "ASSUMED", "#282", "one flat at x = %s (the box's slide) and one facing the spine, each leaving at least "
-         "%s mm of the tube's wall (PC TubeFlatGap, TubeMinWall); done by the tube's supplier or in the lab (ASSUMED); "
-         "the tubes themselves are not in this BoM" % (BomMm(PC["SlideX"]), BomMm(PC["TubeMinWall"]))],
     ]
+    # CHANGED (#436): the C and D tubes are printed parts (15-61, 15-62) with their flats, slot and lead-in built in,
+    # so the "ground flats" line is gone
 
     # ---- cable hardware and electrics, from the storage interface
     nTies = sum(len(v) for v in SI.CableTies.values())
@@ -4738,7 +5142,8 @@ def BomRows(g, fixed, moving):
         ["Electrics", "Black vinyl tape, beam slits", 1, "", "", 1, "roll", "-", "vinyl", "bought", "-", "-", "ASSUMED",
          "-", SI.BeamHolder["SlitMaking"]],
         ["Electrics", "Two-part epoxy, beam saddles on C's tube", "", 1, "", 1, "pack", "-", "-", "bought", "-", "-",
-         "ASSUMED", "-", SI.BeamSaddle["Bond"]],
+         "ASSUMED", "-", SI.BeamSaddle["Bond"] + "; may also fill the cartridge spigot's gap (#436: an extra, not a "
+                                                  "load path)"],
     ]
 
     rows += [boughtRows[k] for k in BomBoughtOrder if BomBought[k][0] == "Drive"]
@@ -4774,7 +5179,9 @@ def Main():
     libT = ((P["S0"] - half * g["LibP"]) - g["LibPMin"]) / (g["LibPMax"] - g["LibPMin"])
     moving = Moving(g, "lib", libT)[0] + Moving(g, "cart", 0.0)[0]
     # every exported part needs a PartFiles row and every row a part, checked before any file is written
-    keys = set(it.PartKey for it in fixed + moving if it.Role in ("printed", "steel", "cut") and it.PartKey)
+    # CHANGED (#436): the C and D tubes are printed parts in the reference set
+    madeRefs = [r for r in refs if r.PartKey]
+    keys = set(it.PartKey for it in fixed + moving + madeRefs if it.Role in ("printed", "steel", "cut") and it.PartKey)
     assert keys == set(PartFiles), "PartFiles mismatch: no row for %s, no part for %s" % (
         sorted(keys - set(PartFiles)), sorted(set(PartFiles) - keys))
     # ADDED (#417): every part STEP holds exactly one solid. A vendor reads two as an assembly (SendCutSend refused
@@ -4782,7 +5189,7 @@ def Main():
     # is written: every part item (a part made twice on each copy) is one valid solid in one shell, and the first copy,
     # which is the one exported, is written to a scratch folder and read back as one solid
     parts = {}
-    for it in fixed + moving:
+    for it in fixed + moving + madeRefs:
         if it.Role in ("printed", "steel", "cut") and it.PartKey and it.PartKey not in parts:
             sh = it.Shape.copy()
             bb = sh.BoundBox
@@ -4790,7 +5197,7 @@ def Main():
             parts[it.PartKey] = sh
     multi = sorted(set("%s (%d solids, %d shells%s)" % (
         PartFiles[it.PartKey], len(it.Shape.Solids), len(it.Shape.Shells), "" if it.Shape.isValid() else ", invalid")
-        for it in fixed + moving if it.Role in ("printed", "steel", "cut") and it.PartKey and not (
+        for it in fixed + moving + madeRefs if it.Role in ("printed", "steel", "cut") and it.PartKey and not (
             len(it.Shape.Solids) == 1 and len(it.Shape.Shells) == 1 and it.Shape.isValid())))
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
@@ -4811,7 +5218,7 @@ def Main():
     open(base + "_checks.txt", "w", encoding="ascii", newline="\n").write(
         "\n".join(checks) + "\n\n%d check(s) failed, %d warning(s)\n" % (bad, warn))
     # ADDED (#376): the BoM, from the same snapshot (docs/storage/BOM.md)
-    bom = BomRows(g, fixed, moving)
+    bom = BomRows(g, fixed + madeRefs, moving)
     WriteBom(os.path.join(outDir, BomFile), bom)
     print("BoM: %d lines -> %s" % (len(bom), BomFile))
 
