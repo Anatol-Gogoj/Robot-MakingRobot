@@ -429,6 +429,71 @@ def TowerLines():
         "mounts (#442, line below)")
 
 
+# ADDED (#451, coordinator 2026-12-08): the SendCutSend requote of the #427 part files (#461, 2026-12-08, the owner's
+# account): unit price at the BoM quantity, deburred where offered, and a note. A "to requote" line it quoted becomes
+# "to buy"; a held line keeps its hold and carries the price in its note.
+Requote461 = "SendCutSend requote 2026-12-08 (#461)"
+NotStocked = (" Drawn at 3.18 mild steel, which SendCutSend does not stock: bought at .135 CRS (3.43) as quoted (as #410 did "
+              "for 15-27); the generator change goes to #460.")
+RequotePrices = {
+    "15-12": (39.56, "deburred; arrives Dec 12", ""),
+    "15-13": (58.17, "MIC-6 cast plate .250, deburred; arrives Dec 14 or 15",
+              " MIC-6 for the sole's flatness (receipt limits 0.133 / 0.074, #442); the 6061-T6 quote was 43.83."),
+    "15-14": (12.30, "deburred; arrives Dec 12", ""),
+    "15-15": (3.36, "deburring not offered; arrives Dec 12", ""),
+    "15-18": (21.64, "deburred; arrives Dec 12 (Dec 9 cut only)", ""),
+    "15-19": (13.51, "deburred; arrives Dec 12", ""),
+    "15-20": (23.40, "deburred; arrives Dec 14", ""),
+    "15-23": (11.51, "deburred; arrives Dec 12 (Dec 9 cut only)", ""),
+    "15-24": (12.34, "deburred; arrives Dec 12", ""),
+    "15-25": (35.22, "deburred; arrives Dec 14", ""),
+    "15-26": (29.18, "deburred; arrives Dec 12", ""),
+    "15-27": (19.00, "deburred; arrives Dec 12", ""),
+    "15-28": (14.68, "deburred; arrives Dec 12", ""),
+    "15-41": (6.76, "A36/1008 HRPO .250, deburring not offered; arrives Dec 9", ""),
+    "15-42": (2.83, "6061-T6 .187, deburring not offered; arrives Dec 12", ""),
+    "15-43": (2.86, "6061-T6 .187, deburring not offered; arrives Dec 12", ""),
+    "15-46": (15.49, "deburred, the 2-piece unit price; arrives Dec 12", ""),
+    "15-63": (26.79, "MIC-6 cast plate .250, cut, qty 1, from the material list: config not read",
+              " MIC-6 for the sole's flatness (#442); the 6061-T6 quote was 23.43 deburred. Read the full "
+              "configuration (deburring, date) at ordering."),
+    "15-65": (2.88, ".135 CRS, the 2-piece unit price, deburring not offered; arrives Dec 12", NotStocked),
+    "15-66": (5.19, ".135 CRS, deburring not offered; arrives Dec 12", NotStocked),
+    "15-68": (3.44, "deburring not offered; arrives Dec 12", ""),
+    "15-72": (1.60, ".135 CRS, the 2-piece unit price, deburring not offered; arrives Dec 12", NotStocked),
+    "15-85": (2.70, ".135 CRS, the 2-piece unit price, deburring not offered; arrives Dec 12", NotStocked),
+    "15-11": (305.04, "CNC 6061-T6, no finish, with SendCutSend's roll taps (4 x M5, 4 x M3, +16.00); arrives Dec 14",
+              " Its tapped holes are modelled at the major diameter (5.0, 3.0), at the top of the roll taps' ranges: "
+              "confirm with SendCutSend before ordering."),
+    "15-16": (118.19, "CNC 6061-T6, no finish, with roll taps (2 x M4, +6.00); arrives Dec 14",
+              " The owner mills the 22 H7 seat from the 21.5 pilot."),
+    "15-31": (102.29, "CNC 6061-T6, no finish, with roll taps (2 x M4 each), the 4-piece unit price; arrives Dec 14",
+              " The owner mills the 22 H7 seats from the 21.5 pilots."),
+}
+
+
+def ApplyRequotePrices():
+    """ADDED (#451): put #461's prices on the tower lines they quoted."""
+    seen = set()
+    for ln in Lines:
+        pid = ln["Vendor part number"]
+        if ln["Subsystem"] != "storage towers" or pid not in RequotePrices or \
+                not ln["Vendor"].startswith("SendCutSend"):
+            continue
+        price, how, extra = RequotePrices[pid]
+        seen.add(pid)
+        quote = "%s: $%.2f each, %s.%s" % (Requote461, price, how, extra)
+        if ln["Status"] == "to requote":
+            ln["Status"] = "to buy"
+            ln["Unit price"] = price
+            ln["Price date"] = "2026-12-08"
+            ln["Notes"] = quote + " " + ln["Notes"]
+        else:
+            ln["Notes"] = ln["Notes"] + " Price for when the hold lifts: " + quote
+    for pid in sorted(set(RequotePrices) - seen):
+        Problem("requote price for %s matches no SendCutSend tower line" % pid)
+
+
 def TowerCrossCheck():
     """Every bought part number in the generated tower BoM must appear in the order list (or be replaced)."""
     order = Read(OrderMd)
@@ -1126,6 +1191,7 @@ def Main():
     GeneratedLines(DiffuserCsv, "spin coater")
     HandLines()
     LeadLines()
+    ApplyRequotePrices()
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
                  DiffuserCsv: "checked (spin coater lead)", OrderMd: "checked (storage lead)"}
     for ln in Lines:
