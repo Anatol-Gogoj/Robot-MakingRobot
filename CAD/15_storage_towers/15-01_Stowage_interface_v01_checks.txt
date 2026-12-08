@@ -268,7 +268,7 @@ Storage towers interface v20261207-F: checks (tools/build_stowage_interface.py f
   beams (#387): Adafruit 2167 placed (BeamPlaces); the elements' size out of their housings and the range behind the 0.5 mm slits are bench steps (wiring rule: NPN open collector only), WARNING
 
 8. Today's tools/build_belt_elevator.py (v20261128-E) against the keep-ins and the head (13 states per tower)
-  521 part states checked (13 per tower and the two at the library state rule's limit); 64 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
+  551 part states checked (13 per tower and the two at the library state rule's limit); 72 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   box slide path: the belt model's parts end by x 257.00 (TieBase_I4), against 257.525  ok
   hand paths against every belt-model part at every state  ok, none
   every part inside its owner's keep-in at every state

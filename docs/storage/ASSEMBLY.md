@@ -2,7 +2,7 @@
 
 How the two belt towers go together, in an order the geometry allows. The parts and their numbers are in [`BOM.md`](BOM.md) and the generated BoM; the interface they must stay inside is [`INTERFACE.md`](INTERFACE.md). Started by #436 (spine base joints, #443) from the tower audit of #435. #441 (worm stage hold-down and shaft location), #442 (mounts to the gantry instead of the bench) and #439 (belt tension) add their own steps here when they land.
 
-Torques are for 8.8 steel screws with medium-strength threadlocker on the threads, and come from `tools/build_belt_elevator.py` (LA `FootSpigot`, PC `ClampTorque`, `AxialTorque`). The model takes the torque factor K as 0.15 (with threadlocker) to 0.20 (dry), both ASSUMED: the highest preload stays under the thread's strip strength / 1.3, and the lowest still clamps. Its check report prints both preloads, the strip strength and the friction each joint carries. Do not exceed these torques.
+Torques are for 8.8 steel screws with medium-strength threadlocker on the threads, and come from `tools/build_belt_elevator.py` (LA `FootSpigot`, `RootTorque`, PC `ClampTorque`, `AxialTorque`). The model takes the torque factor K as 0.15 (with threadlocker) to 0.20 (dry), both ASSUMED: the highest preload stays under the thread's strip strength / 1.3, and the lowest still clamps. Its check report prints both preloads, the strip strength and the friction each joint carries. Do not exceed these torques.
 
 ## On arrival
 
@@ -47,7 +47,7 @@ Library:
 2. The lower housing half over the carriers, then the wheel into the cavity.
 3. The shaft from +y through the shaft block's 608, the pulley and its flanges, carrier 2, the wheel and carrier 1. Then the collar and the wheel's roll pin.
 4. The worm, its 626 bearings, the coupler and the motor, then the upper housing half. The library motor goes on before the cartridge housing: it needs about 12 mm of +x travel to leave its coupler, and the cartridge housing sits 0.5 from it.
-5. The spine: foot, tube and fin as above. Then the rails with their blocks, the rail stops, the carriage plates, arms, bias bar, tabs, discs and rings.
+5. The spine: foot, tube and fin as above. Then the rails with their blocks, the rail stops, the carriage plates (all 8 M3 block screws first), the bias bar and tabs. Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 18 flat head, from the block's -x face), then the disc and ring. The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
 6. The head plate with its cheeks, the 625 bearings, the pulley and its shaft; the angles; then the belt.
 7. The StorageTie, then the cages and the stacks.
 
@@ -64,6 +64,13 @@ Other limits found by the audit:
 - A carriage leaves its rail only with the head plate (library) or the idler head (cartridge) off.
 - To change a wheel after a stall, the shaft comes out through its bearings.
 
+## After a stall
+
+A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by friction. After one:
+- Inspect the worm wheel of the tower that stalled.
+- Cartridge: re-teach the C and D picks (the spine tube's clamp on its spigot can slip, #436).
+- Library: re-teach the A and B picks (each pad arm's two M3 flat head screws into its root block can slip into bearing, #440).
+
 ## Threadlocker and torques
 
 | Joint | Screws | Torque | Threadlocker |
@@ -71,3 +78,5 @@ Other limits found by the audit:
 | Library tube on the foot's spigot | 2 x M5 x 16, through the fin | 4.5 N.m | medium strength |
 | Cartridge spigot and saddle to the base bar | 1 x M5 x 90, axial | 4.0 N.m | medium strength |
 | Cartridge tube on the spigot | 2 x M4 x 6, from the -x face | 1.35 N.m | medium strength |
+| Library pad arm root block to the plate's ear (#440) | 2 x M4 x 25 socket head, from the block's free face | 2.0 N.m | medium strength |
+| Library pad arm to its root block (#440) | 2 x M3 x 18 flat head, from the block's -x face | 1.0 N.m | medium strength |
