@@ -63,12 +63,12 @@ Travel sweep: moving parts against everything else, 13 states per tower, other t
     CarriageD              CartHousingUpper                 1.05 mm at t 0.92
     CarriageD              CartHousingLower                 1.05 mm at t 1.00
     PadD                   SeatSwitchD                      1.10 mm at t 1.00
-    CarriageC              RiserRod                         1.19 mm at t 0.33
     BlockA1                IdlerCheek_hub                   1.36 mm at t 0.92
     PadRiserD              SeatSwitchD                      1.38 mm at t 1.00
     CarriagePlateA         SpiderA                          1.47 mm at t 0.17
     PadD                   MagazineSeat                     1.50 mm at t 1.00
     PadRiserD              MagazineSeat                     1.50 mm at t 1.00
+    CarriagePlateA         LibCommonShaft                   1.50 mm at t 0.00
   tightest gaps of the cartridge tower's moving parts (C and D):
     CarriageC              MagazineSeatCBack                1.00 mm at t 0.08
     CarriageC              CartHousingLower                 1.05 mm at t 0.00
@@ -76,10 +76,10 @@ Travel sweep: moving parts against everything else, 13 states per tower, other t
     CarriageD              CartHousingUpper                 1.05 mm at t 0.92
     CarriageD              CartHousingLower                 1.05 mm at t 1.00
     PadD                   SeatSwitchD                      1.10 mm at t 1.00
-    CarriageC              RiserRod                         1.19 mm at t 0.33
     PadRiserD              SeatSwitchD                      1.38 mm at t 1.00
     PadD                   MagazineSeat                     1.50 mm at t 1.00
     PadRiserD              MagazineSeat                     1.50 mm at t 1.00
+    BeltC                  BaseBarCD                        1.50 mm at t 0.00
 
 Belts against every stack zone, their own column's included, gap >= 1.0 (ADDED: a belt runs the whole
   height beside its own stack, so the travel sweep's own-zone exemption does not hold for it)
@@ -94,7 +94,7 @@ Library stack zones inside the strip, x 1.0..257.5, y 0..458.8 (ADDED: build_mas
   StackZoneB x 1.09..134.00, y 211.19..343.53  ok
 
 Storage interface (#279, tools/stowage_interface.py v20261209-L): keep-ins and the head's swept volume
-  785 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
+  784 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
   88 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   every part inside its owner's keep-in at every state: ok
   no part enters a cable route, a connector park, the prep towers or the camera keep-in: ok
@@ -568,6 +568,7 @@ Nuts on the through holes (ADDED #473, the storage lead's group (a); owner 2026-
 
 Cable ties (ADDED v4, interface revision C): every tie point on a modelled support
   32 tie points, 13 tie bases (12 x 12 x 6, M3, ASSUMED) and the riser tie post: ok; farthest 0.60 mm (BeamLib L7 on MagazineSeatCBack)
+  clips on C's tube: every one outside the web's slot; nearest 13.33 mm from the web's plane (BeamCD D2), slot half-width 12.0, the web 9.53 thick
   every tie base inside its own cable kind's route keep-in (interface section above); its size SI.TieBase is ASSUMED until the part is chosen
   the spacing along each cable path is checked by tools/build_stowage_interface.py (section 6)
 
@@ -639,10 +640,11 @@ Magazines (#475, design A2): lift-out C and D tubes, comb ledges, the magazine s
     C pad at 149.996: least gap from the pad to the tube's ledges 2.00 (PadC): ok
     D pad at 139.496: least gap from the pad and riser to the tube's ledges 2.00 (PadRiserD): ok
     C pad at 148.608 (G28 A's bound, reported over 0): least gap from the pad to the tube's ledges 2.00 (PadC): ok
-  seat C: cup r 58.2..60.2 from 6.0 under the foot to 45.0 over it, tongue 8.0 wide in a 8.4 notch (web + 180 deg): the tube rests on the floor (least gap 0.00), overlap 0.000 mm^3: ok
-  seat D: cup r 58.2..60.2 from 6.0 under the foot to 45.0 over it, tongue 8.0 wide in a 8.4 notch (web + 180 deg): the tube rests on the floor (least gap 0.00), overlap 0.000 mm^3: ok
-  lift-out C by hand, the tube lifted straight up in steps to +300 (pad C at 154.758, with BeamArmCB2Rx and BeamHolderCB2Rx riding it): nearest 1.06 (StorageTie at +0.0); rules LiftGap 1.0, beam hardware 2.0: ok
-    under 2.0 (flat faces a tilted lift slides on): StorageTie 1.06; TieBracketP 1.67
+  seat C: cup r 58.05..60.2 from 6.0 under the foot to 45.0 over it, tongue 8.0 wide in a 8.4 notch (web + 180 deg): the tube rests on the floor (least gap 0.00), overlap 0.000 mm^3: ok
+  seat D: cup r 58.05..60.2 from 6.0 under the foot to 45.0 over it, tongue 8.0 wide in a 8.4 notch (web + 180 deg): the tube rests on the floor (least gap 0.00), overlap 0.000 mm^3: ok
+  tilt C: cup play 0.05 radial (hand-fitted) over 45, tube 199.1 long, straightness 0.2: the rim at most 0.64 off axis; pad to bore 2.00 - 0.64 = 1.36, ledge to notch side 2.00 - 0.05 = 1.95, against max(MinGap, 0.3) = 1.0: ok
+  tilt D: cup play 0.05 radial (hand-fitted) over 45, tube 198.8 long, straightness 0.2: the rim at most 0.64 off axis; pad to bore 2.00 - 0.64 = 1.36, ledge to notch side 2.00 - 0.05 = 1.95, against max(MinGap, 0.3) = 1.0: ok
+  lift-out C: not done while CB2's receiver is on C's tube (no chord with both ends on fixed parts fits: the spine pocket holds CB1's receiver, the tie line between the tubes has no room outside both lift columns, and round C's back crosses B's head volume above 339.8); C is refilled by the handful method (the storage lead's fallback, 2026-12-09)
   lift-out D by hand, the tube lifted straight up in steps to +300 (pad D at 139.496): nearest 1.06 (StorageTie at +0.0); rules LiftGap 1.0, beam hardware 2.0: ok
     under 2.0 (flat faces a tilted lift slides on): StorageTie 1.06
   not checked here: the head's parked pose for a lift-out (machine X >= 724, Y at its rear end), the X beam (its front face about 126 behind C's tube at the rear park, the 2026-12-05 scan), the front top member (h 400..420: the lift clears it at about +285 for C and +290 for D) and the tent's F-STO flap
@@ -714,7 +716,7 @@ Part files
   (#427) every copy of a part is its first copy turned, so one file makes them all: ok
   (#427) the STEPs as the shop gets them: 109 round holes of laser parts left for in-house drilling (each on its part's template), 4 bearing seats as 0.5-under pilots (finished on the mill)
   (#427) every hole a laser part's STEP leaves out is a hole of the fastener table, so its template shows it: ok
-  (#458) every round face (cylinder or cone) of every part's model has a line in its _holes.txt, and every part with one has the file: 455 faces in 77 parts: 364 fastener holes (H), 4 seats (S), 4 screw access holes (A), 83 other (P): ok
+  (#458) every round face (cylinder or cone) of every part's model has a line in its _holes.txt, and every part with one has the file: 454 faces in 77 parts: 364 fastener holes (H), 4 seats (S), 4 screw access holes (A), 82 other (P): ok
   (#473) tapped holes of laser and machined parts: 49 tapped by SendCutSend in 10 parts (each STEP has them at its tap size: order those parts with tapping), 43 tapped in house:
     SendCutSend taps: 15-31_Bearing_carrier_v06_6061_15mm_4pcs_machined 2
     SendCutSend taps: 15-44_Cart_carriage_C_v07_6061_1pcs_machined 3
