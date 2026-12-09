@@ -1835,9 +1835,12 @@ Relabelled1208 = []      # ADDED (#492): (part, PR, label after)
 # every tower tool line is tied to the in-house operations its part files still list (ToolTie497)
 # ---------------------------------------------------------------------------------------------------------
 Changed497 = {
-    "15-13": ("v09", "DIN 7991 countersinks (8.0 across, M4) made by SendCutSend: order with countersinking"),
-    "15-63": ("v06", "DIN 7991 countersinks (8.0 and 10.0 across, M4 and M5) made by SendCutSend: order with "
-                     "countersinking"),
+    "15-13": ("v10", "the 608 carriers' four M4 tapped (screws from above, storage lead's ruling (d)); 15-16's two DIN "
+                     "7991 countersinks (8.0 across, M4) stay until #496's 15-113: order with tapping and countersinking"),
+    "15-63": ("v07", "every hole tapped, no countersink (the carriers' M4 and the posts' M5 from above, storage lead's "
+                     "ruling (d)): order with tapping"),
+    "15-31": ("v08", "2 x M4 clearance holes through each foot (were roll-tapped from below): the screws come from above "
+                     "into the soles' taps"),
     "15-14": ("v10", "the draw screws' holes moved with the grown cheeks, the cage pins 0.25 in from the +y edge (now "
                      "SendCutSend-tapped), the head angle screws M3 (3.4 lasered), the tie bracket's two M3 tapped from "
                      "below (no counterbores)"),
@@ -1851,11 +1854,14 @@ Changed497 = {
     "15-23": ("v05", "square nut windows in its top edge (were edge taps)"),
     "15-24": ("v05", "square nut windows in its top edge (were edge taps)"),
     "15-25": ("v03", "disc A's lower layer, .187 mild steel (was one .375 disc), every hole lasered"),
-    "15-26": ("v04", "DIN 7991 countersinks made by SendCutSend: order with countersinking"),
+    "15-26": ("v05", "disc B's lower layer, .125 6061 (was one .250 disc with countersinks), every hole lasered; its "
+                     "upper layer is the new 15-120"),
     "15-27": ("v05", "3 x M3 tapped by SendCutSend (no countersinks: the screws come up from under disc A)"),
-    "15-28": ("v04", "DIN 7991 countersinks made by SendCutSend: order with countersinking"),
-    "15-46": ("v06", "DIN 7991 countersinks made by SendCutSend: order with countersinking"),
-    "15-41": ("v08", "machined by Xometry in 1018, its two taps and the post screw hole the vendor's (was laser with "
+    "15-28": ("v05", "3 x M3 tapped through by SendCutSend: its screws come from under disc B (no countersink in the "
+                     "pick face, storage lead's ruling (a))"),
+    "15-46": ("v07", "the pads' lower layer, .063 6061 (was one .187 pad with countersinks), every hole lasered; the "
+                     "upper layers are the new 15-118 and 15-119"),
+    "15-41": ("v09", "machined by Xometry in 1018 (v09: the posts' M4 at +-6.75 and 2 x 5.5 through for the posts' M5), its two taps and the post screw hole the vendor's (was laser with "
                      "2 taps and a hole in house; SendCutSend CNC is 6061 only, #461 2026-12-09): Xometry quote owed "
                      "(the owner signs in)"),
     "15-42": ("v04", "SendCutSend CNC (was laser with 3 taps in house): one M5 and two M4 roll-tapped"),
@@ -1867,6 +1873,11 @@ Quote497 = {}
 Quote497Ref = "SendCutSend requote of the #497 files 2026-12-09 (#461)"
 # the new cut parts of #497 (pid, name, material and thickness, qty)
 New497 = [("15-115", "Lib tab A back", "mild steel .187 4.75 mm, laser, square nut windows", 1),
+          ("15-118", "Cart pad upper", "6061 .125 3.18 mm, laser, 6 x M3 tapped, 3 head windows", 2),
+          ("15-119", "Cart pad upper D", "6061 .125 3.18 mm, laser, 3 x M3 tapped, 6 head windows", 1),
+          ("15-120", "Lib pad disc B upper", "6061 .125 3.18 mm, laser, 2 head windows", 1),
+          ("15-39", "Cart base post 1", "6061, SendCutSend CNC, 5.5 through 47.15, 2 x M4 roll-tapped", 1),
+          ("15-40", "Cart base post 2", "6061, SendCutSend CNC, 5.5 through 47.15, 2 x M4 roll-tapped, 4 tie holes", 1),
           ("15-116", "Lib bias bar A outer", "mild steel .250 6.35 mm, laser, 4 x M3 tapped", 1),
           ("15-117", "Lib pad disc A upper", "mild steel .187 4.75 mm, laser", 1)]
 # McMaster pages read 2026-12-09 (logged-out list prices); the 91294A flat heads meet DIN 7991 (91294A128's page:
@@ -1906,6 +1917,11 @@ ToolTie497 = {
     "8851A32": ("16 H7 seats reamed in house", r"16 H7"),
     "8851A76": ("22 H7 seats reamed in house", r"22 H7"),
 }
+
+
+def Vend497(mat):
+    """ADDED (#497): a new part's vendor from its description."""
+    return "SendCutSend CNC" if "CNC" in mat else "SendCutSend"
 
 
 def InHouseOps497(pat):
@@ -1966,6 +1982,11 @@ def Apply497():
             ln["Part"] = ("M3 x 8 socket head (4: the StorageTie to its brackets; #497 moved 15-88's two to M3 x 30, "
                           "line below) and M4 x 8 socket head (2, 15-87 to the cartridge spine)")
             continue
+        if ln["Part"].startswith("Base posts 15-39, 15-40") and ln["Vendor"] == "McMaster-Carr":
+            ln["Status"] = "not needed"
+            ln["Notes"] = ("NOT NEEDED (#497, storage lead's ruling (d)): the posts are 6061 SendCutSend CNC parts "
+                           "(lines below), so no 1018 bar is cut, drilled or tapped in house. " + ln["Notes"])
+            continue
         if ln["Part"].startswith("15-88 Tie bracket lib stock"):
             ln["Part"] = ln["Part"].replace("cut 13.5 long", "cut 15.0 long (#497)")
             ln["Notes"] = ("#497: 2 x 3.4 drilled through its 25.4 height for the arm screws from below (no taps), "
@@ -1980,7 +2001,7 @@ def Apply497():
             elif n > 0:
                 ln["Notes"] = "(#497: the part files list %d lines of %s.) " % (n, what) + ln["Notes"]
     for pid in sorted(set(Changed497) - seen):
-        if pid in ("15-115", "15-116", "15-117"):
+        if pid in [n_[0] for n_ in New497]:
             continue
         Problem("#497 change for %s matches no SendCutSend tower line" % pid)
     for pid, nm, mat, q in New497:
@@ -1989,10 +2010,10 @@ def Apply497():
             Problem("#497: no part file for %s" % pid)
         if pid in Quote497:
             v_, p_, h_ = Quote497[pid]
-            Add("Required", "storage towers", "%s %s %s (%s)" % (pid, nm, ver, mat), "SendCutSend", pid, q, "pcs", p_,
+            Add("Required", "storage towers", "%s %s %s (%s)" % (pid, nm, ver, mat), Vend497(mat), pid, q, "pcs", p_,
                 "2026-12-09", src, "to buy", "NEW in #497. %s: $%.2f each, %s %s" % (Quote497Ref, p_, v_, h_))
         else:
-            Add("Required", "storage towers", "%s %s %s (%s)" % (pid, nm, ver, mat), "SendCutSend", pid, q, "pcs", None,
+            Add("Required", "storage towers", "%s %s %s (%s)" % (pid, nm, ver, mat), Vend497(mat), pid, q, "pcs", None,
                 "", src, "to requote", "NEW in #497: quote its part files in CAD/15_storage_towers/ (STEP, _holes.txt)")
     Add("Required", "storage towers", "M3 socket heads from the M3 kit (#497): M3 x 10 (2, disc A to its arm; 4, the "
         "belt clamp screws), M3 x 12 (3, ring A from under disc A), M3 x 8 (2, the head plate to its angles), M3 x 16 "
