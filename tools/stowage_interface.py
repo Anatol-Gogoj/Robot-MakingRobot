@@ -27,7 +27,7 @@
 import math
 
 IN = 25.4
-Version = "v20261208-J"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
+Version = "v20261209-K"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
                             # v4 (layout D1, owner 2026-11-28): counts 44 and 42, the 30T drives, new pad lows and
                             # travels, the library carriage sweep below z 97, and the routes moved out of it; D: for
                             # #387, the beams placed (BeamPlaces) and their keep-ins, and the beams on 5 V; E: for
@@ -40,7 +40,8 @@ Version = "v20261208-J"     # B: interface revision for #282 (storage lead, 2026
                             # stocks no 1/8 in mild steel; I: for #458 (storage lead, 2026-12-08), the StorageTie's
                             # end joints (TieJointKeep N and P) and the cartridge spine's PE lug at z 256..268; J:
                             # for #473 (storage lead, 2026-12-08), the 608 carriers' seats (15-31) on the inspection
-                            # after a Z crash (OperatingRules)
+                            # after a Z crash (OperatingRules); K: for #480 (storage lead, 2026-12-09), each library
+                            # beam arm's tab carries two M3 at least 10 apart (BeamMounts tab field 8), the tabs grown
 
 # ------------------------------------------------------------------------------------------------ frame
 Frame = dict(

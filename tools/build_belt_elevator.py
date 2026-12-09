@@ -287,8 +287,8 @@ PartFiles = {
     "LibHeadPlate": "15-14_Lib_head_plate_v08_6061_4.76mm_1pcs_laser",     # CHANGED (#458): 2 x M3 counterbores
     # CHANGED (#439): the cheeks hang on draw screws and differ (LA CheekXSide): 15-15 is the hub (-y) cheek, v04, and
     # the plain (+y) cheek is 15-68
-    "LibIdlerCheek": "15-15_Lib_idler_cheek_hub_v06_6061_6.35mm_1pcs_laser",
-    "LibIdlerCheekPlain": "15-68_Lib_idler_cheek_plain_v03_6061_6.35mm_1pcs_laser",
+    "LibIdlerCheek": "15-15_Lib_idler_cheek_hub_v07_6061_6.35mm_1pcs_laser",
+    "LibIdlerCheekPlain": "15-68_Lib_idler_cheek_plain_v04_6061_6.35mm_1pcs_laser",
     # CHANGED (#436): v04, the blind 22 H7 seat with a 19.6 lip hole (the floating bearing); the owner mills it
     "ShaftBlockLib": "15-16_Lib_shaft_block_v06_6061_10mm_1pcs_machined",
     "RailStopLib": "15-17_Lib_rail_stop_v04_1018_bar_0.1875x1.25in_2pcs_stock",
@@ -1037,6 +1037,9 @@ PC = dict(
     # CHANGED (v4): posts to z 53.5 (v3 62.5): the base bar sits 1.0 over the 30T drive's flanges (z 52.5)
     BasePostY=((110.83, 129.88), (177.5, 196.55)), BasePostX=(235.8, 248.5), BasePostZ1=53.5, BaseBarT=6.35,
     BaseBarCY=177.0, SlotMargin=1.5,
+    # ADDED (#480, #461's requote): the slots' +x margin, so the slot's corner keeps SendCutSend's 1.905 web (.250) to
+    # the bar's outline step at x 248.5 (1.5 left 1.88)
+    SlotMarginX1=1.25,
     # guides. CHANGED (v3): HIWIN MGN7 rail and two MGN7H blocks per carriage (catalog G99TE24-2410 p. 88, read
     # 2026-11-28): H 8, H1 1.5, W 17, B 12, C 13, L1 21.8, L 30.8, rail WR 7 x HR 4.8 (M2 at pitch 15), C 1.37 kN,
     # C0 1.96 kN, MR 7.64, MP 4.80, MY 4.80 N.m, block 0.015 kg; radial stiffness 63 N/um at preload Z0 (p. 81, table
@@ -2474,7 +2477,7 @@ def CartFixed(g):
     m = PC["SlotMargin"]
     for k in "CD":
         y0, y1 = q["RunY"][k]
-        bar = bar.cut(Box(bx0 - m, bx1 + m, y0 - m, y1 + m, PC["BasePostZ1"] - 1, bt + 1))
+        bar = bar.cut(Box(bx0 - m, bx1 + PC["SlotMarginX1"], y0 - m, y1 + m, PC["BasePostZ1"] - 1, bt + 1))
     # ADDED (#430): the bottom idler's jack screw, tapped M4 (drawn at the tap drill)
     bar = bar.cut(Cyl(PC["ScrewM4Tap"], PC["BasePostZ1"] - 1, bt + 1, PC["JackXY"][0], PC["JackXY"][1]))
     # ADDED (#436): the spigot's axial M5, tapped through the bar (drawn at the tap drill)
@@ -3474,7 +3477,8 @@ def BeamChecks(g, fixed, refs):
     # aimed (ASSUMED: Adafruit publishes no beam angle for the 2167), and the slit's move at most BeamShiftMax
     c_ = (FastData["M3"]["Clear"] - 3.0) / 2
     Line("  library beam ends' repeatability after a knock (#480: 2 x M3 per arm in %.1f printed clearance, c %.2f; z "
-         "set by the head plate's top; gates: turn <= %.1f deg, slit move <= %.1f, both ASSUMED):" % (
+         "set by the head plate's top; the arm taken as rigid (the PETG arm and A Tx's strip bend under a knock and "
+         "spring back, not counted); gates: turn <= %.1f deg, slit move <= %.1f, both ASSUMED):" % (
              FastData["M3"]["Clear"], c_, BeamAimMax, BeamShiftMax))
     for key in ("LibraryA", "LibraryB"):
         for end in ("Rx", "Tx"):
@@ -5509,12 +5513,7 @@ def TensionChecks(g, fixed):
     # ADDED (#480, C1; storage lead 2026-12-09): the pocket is milled in house now (MillSteps), and the rack's ends bear
     # on its end walls in shear, never in friction under the clamp screws: the whole S2 run on one end wall (RackEnd
     # thick, the pocket's width long, RackT tall), the load at mid-height of the wall; the weaker tab, 6061 (B)
-    wW = LA["RackY"][1] - LA["RackY"][0]
-    sBr = tE / (LA["RackT"] * wW)
-    sSh = tE / (LA["RackEnd"] * wW)
-    sBe = tE * LA["RackT"] / 2 / (wW * LA["RackEnd"] ** 2 / 6)
-    alW = Mat["AlYield"] / Mat["YieldSF"]
-    okW = sBr <= LA["SPetgST"] and sSh <= 0.58 * alW and sBe <= alW
+    wW, sBr, sSh, sBe, alW, okW = RackWall(tE)
     bad += 0 if okW else 1
     L("    rack ends on the pocket's end walls (milled in house, #480; the #439 path: no friction counted): the S2 run "
       "%.0f N on one wall %.1f thick x %.1f long x %.1f tall: the rack's end bears %.1f MPa (<= %.0f, PET-CF short), the "
@@ -6524,9 +6523,13 @@ def Joints(g, fixed, refs=()):
     # CHANGED (#439): the clamp plate's 2 x M3 pin the rack (bearing) and hold the teeth in mesh; the tab joins its
     # plate with 3 x M3 edge-tapped in its end; the idler's cheeks hang on 4 x M3 draw screws
     tEnd = LibRunS2(g)
+    # CHANGED (#480, review; storage lead 2026-12-09): the rack bears on the tab pocket's end walls (the row after
+    # the bolt rows); the clamp screws only hold the rack and the belt ends down, against the teeth's separating force,
+    # taken as the run's pull x tan 20 deg (ASSUMED, the GT2 flank), shared, in tension
     rows.append(("library belt clamp plate and rack to the tab: 2 x M3 through both, tapped through the tab", "M3",
-                 tEnd / 2, "the run's S2 pull %.0f N through the rack, shared, in shear (the shanks pin the rack)" % tEnd,
-                 "s"))
+                 tEnd * math.tan(math.radians(20.0)) / 2,
+                 "hold-down only (#480): the teeth's separating force at the run's S2 pull %.0f N x tan 20 deg "
+                 "(ASSUMED), shared; the pull itself bears on the pocket's end walls (below)" % tEnd))
     tj = max(TabJoint(g, k)[0] for k in "AB")
     rows.append(("library tab to its carriage plate: 3 x M3 along y, edge-tapped in the tab's end", "M3", tj,
                  "the run's S2 pull %.0f N at the belt, on the tab's end face: the farthest screw in tension (the "
@@ -6752,6 +6755,13 @@ def Joints(g, fixed, refs=()):
         bad += 0 if ok else 1
         out.append("  %-62s %6.0f N per bolt  %6.1f MPa (<= %.0f, %s) %s  (%s)" % (
             name, force, sig, lim, "shear" if shear else "tension", "ok" if ok else "FAILED", why))
+    # ADDED (#480, review): the library rack's load path, rack end to the tab pocket's end wall (milled in house)
+    wW_, sBr_, sSh_, sBe_, alW_, okW_ = RackWall(tEnd)
+    bad += 0 if okW_ else 1
+    out.append("  %-62s %6.0f N on one wall %.1f x %.1f x %.1f: bearing %.1f MPa (<= %.0f, PET-CF), shear %.1f MPa "
+               "(<= %.0f), bending %.1f MPa (<= %.0f, 6061) %s  (the run's S2 pull, no friction counted; #439, #480)" % (
+                   "library rack end to the tab's pocket end wall (milled in house)", tEnd, LA["RackEnd"], wW_,
+                   LA["RackT"], sBr_, LA["SPetgST"], sSh_, 0.58 * alW_, sBe_, alW_, "ok" if okW_ else "FAILED"))
     el, eb = EdgeTapChecks(g)          # ADDED (#427): the edge-tap rule, the storage lead's wording of 2026-12-08
     out += el
     bad += eb
@@ -7874,7 +7884,7 @@ def CartStructure(g):
     lb = PC["BasePostY"][1][0] - PC["BasePostY"][0][1]
     bw = PC["SpineX1"] - PC["SaddleX0"]                          # base plate width in x where the slots are
     barI, barJ = bw * t ** 3 / 12, RectJ(bw, t)
-    lig = ((q["BeltX0"] - PC["SlotMargin"]) - PC["SaddleX0"], PC["SpineX1"] - (q["BeltX1"] + PC["SlotMargin"]))
+    lig = ((q["BeltX0"] - PC["SlotMargin"]) - PC["SaddleX0"], PC["SpineX1"] - (q["BeltX1"] + PC["SlotMarginX1"]))
     barZs = sum(lig) * t ** 2 / 6                                # bar section through a belt slot: two ligaments
     barJs = sum(RectJ(l_, t) for l_ in lig)                      # ADDED (v3, #282 review): torsion through a slot
     pX, pY = PC["BasePostX"][1] - PC["BasePostX"][0], PC["BasePostY"][0][1] - PC["BasePostY"][0][0]
@@ -9258,6 +9268,18 @@ MillSteps = {"LibTabA": "the PET-CF rack's pocket (15-69, #439) in the tab's bel
              "LibTabB": "the PET-CF rack's pocket (15-69, #439) in the tab's belt face"}
 
 
+def RackWall(t):
+    """ADDED (#480, C1): the library rack's ends on the tab pocket's end walls under the run pull t (N): the whole pull
+    on one wall, RackEnd thick, the pocket's width long, RackT tall, the load at its mid-height; returns (width, the
+    rack end's bearing, the wall's root shear, its bending, the 6061 allowable, ok). Tab B (6061) is the weaker."""
+    wW = LA["RackY"][1] - LA["RackY"][0]
+    sBr = t / (LA["RackT"] * wW)
+    sSh = t / (LA["RackEnd"] * wW)
+    sBe = t * LA["RackT"] / 2 / (wW * LA["RackEnd"] ** 2 / 6)
+    alW = Mat["AlYield"] / Mat["YieldSF"]
+    return wW, sBr, sSh, sBe, alW, sBr <= LA["SPetgST"] and sSh <= 0.58 * alW and sBe <= alW
+
+
 def MillStepText(key, it):
     """ADDED (#480, C1): the mill step of a MillSteps part in its STEP's frame (the model's pocket, LA RackT, RackY,
     RackEnd, TabH)."""
@@ -9274,7 +9296,8 @@ def MillStepText(key, it):
             "(at -y %s, at +y %s) and z %.2f..%.2f: end walls %.1f thick at both z ends, "
             "square-cornered or relieved at the floor corners; +0.1/0 on the 22.0 length so the rack seats on both end "
             "walls (the load path, #439). The 15-69 rack bears on these walls in shear; the clamp screws only hold it "
-            "down. About 30 min on the knee mill with a 6 mm end mill (from the 12-09 tower teardown)." % (
+            "down. Mill the pocket first, then drill and tap the clamp screws' holes (H1, H2) from the pocket's floor. "
+            "About 30 min on the knee mill with a 6 mm end mill (from the 12-09 tower teardown)." % (
                 MillSteps[key], y1 - y0, z1 - z0, LA["RackT"], face, x0, x1, y0, y1, wy(y0), wy(bb.YLength - y1),
                 z0, z1, LA["RackEnd"]))
 
@@ -9362,12 +9385,53 @@ def LaserBore(key, sh, rec):
         return False
     if not _Parallel(rec["f"].D, SheetNormal(sh)):
         return False
+    mk = (key, rec["f"].Label, rec["f"].Size, tuple(round(x, 2) for x in rec["entry"]), AxisName(rec["f"].D))
+    if mk not in _LaserBoreMemo:
+        _LaserBoreMemo[mk] = _LaserBore(key, sh, rec)
+    return _LaserBoreMemo[mk]
+
+
+_LaserBoreMemo = {}
+
+
+def _LaserBore(key, sh, rec):
     dia = 2 * rec["r"]
     if key in SeatFits and abs(dia - SeatFits[key][0]) < 0.01:
         return False
     if BomMadeVendor.get(key, "") == "SendCutSend" and ScsMaterial(key) is not None:
-        return ScsLaserHole(key, sh, dia)
+        # CHANGED (#480, #461's requote of 12-09): and the hole keeps SendCutSend's instant-quote web (ScsWebMin)
+        return ScsLaserHole(key, sh, dia) and \
+            CentreDist(rec["f"], sh, rec["s0"], rec["s0"] + rec["depth"]) - rec["r"] >= ScsWebMin(key, sh) - 1e-6
     return dia >= PartThick(key, sh) - 1e-6
+
+
+def ScsWebMin(key, sh):
+    """ADDED (#480; coordinator 2026-12-09, from #461's requote): the least web SendCutSend's instant quote takes
+    from a laser cut (a hole or an inner cut) to the outline or to another cut, in mm: its material page's "Tapping
+    Min Hole to Edge" per thickness (ScsSheetTap), 0.056 in up to .187 and 0.075 in at .250 in 6061 and steel. A
+    file under it goes to SendCutSend's manual review ("Hole-to-Edge Bridging"), which can delay the order. 0 for a
+    part SendCutSend does not cut."""
+    mat = ScsMaterial(key)
+    if mat is None or BomMadeVendor.get(key, "") != "SendCutSend" or PartProcess(key) != "laser":
+        return 0.0
+    t = PartThick(key, sh) / 25.4
+    tin = min(ScsSheetTap[mat], key=lambda x: abs(x - t))
+    return ScsSheetTap[mat][tin][1] * 25.4
+
+
+class _AxisLine:
+    """ADDED (#480): an axis line in CentreDist's form (P0, D) for a round face group of HoleGroups."""
+    def __init__(self, g_):
+        self.P0, self.D = g_["p"], g_["d"]
+
+
+def GroupWeb(sh, g_, r, s0, s1):
+    """ADDED (#480): the web from a round face group's cut at radius r (s0..s1 along its axis) to the part's nearest
+    other face (CentreDist from its axis, less r)."""
+    return CentreDist(_AxisLine(g_), sh, s0, s1) - r
+
+
+SeatPilot = {}      # ADDED (#480): the pilot diameter each SeatFits part's STEP has (ShopShape)
 
 
 def _SheetSpan(sh, d):
@@ -9551,7 +9615,11 @@ def HoleRecords(it, fasts):
                 if not rec["thru"]:
                     st_ = SheetThruTap(it, f, r, s0)
                     if st_ is not None:
-                        rec.update(thru=True, depth=st_[0] - s0, sheetThru=st_[0] - f.L, exitOnto=st_[1])
+                        # CHANGED (#480, review): C2's scope is the holes SendCutSend taps; an in-house tap keeps its
+                        # blind depth
+                        tr_ = dict(rec, thru=True, depth=st_[0] - s0, sheetThru=st_[0] - f.L, exitOnto=st_[1])
+                        if ScsTap(it.PartKey, it.Shape, tr_)[0]:
+                            rec = tr_
             recs.append(rec)
     return recs
 
@@ -9700,7 +9768,13 @@ def ShopShape(key, sh, recs):
                     notes.append((g_, "laser pilot"))
                 else:
                     notes.append((g_, "laser"))
-            elif 2 * rmin < t - 1e-6 or not _Parallel(g_["d"], n_) or cone:
+            elif 2 * rmin < t - 1e-6 or not _Parallel(g_["d"], n_) or cone or any(
+                    r_["op"] in ("clear", "nut", "csk", "cbore") for r_ in onAx) or \
+                    (g_["span"] >= 2 * math.pi - 1e-3 and GroupWeb(sh, g_, rmin, s0, s1) < ScsWebMin(key, sh) - 1e-6):
+                # (the web test is for a full round hole; a slot's round end is part of the profile's cut, which the
+                # section gate in Main() checks)
+                # CHANGED (#480): a fastener-table hole LaserBore refuses (its web under SendCutSend's), or any other
+                # hole under that web, is drilled in house
                 out = out.fuse(_Plug(g_, rmax + 0.001, s0, s1))
                 notes.append((g_, "in house"))
             else:
@@ -9724,7 +9798,14 @@ def ShopShape(key, sh, recs):
                     a0 = s0 + PilotShort            # the floor (the lip) at s0
                 else:
                     a1 = s1 - PilotShort
-            out = out.cut(_Plug(g_, dn / 2 - PilotAllow / 2, a0 - (0.01 if not lip else 0.0), a1 + (0.01 if not lip else 0.0)))
+            # CHANGED (#480): a laser part's pilot stays SendCutSend's web off the outline (the idler cheeks' 625
+            # seats: 15.5 left 1.84, under .250's 1.905), so it is drawn smaller, in 0.05 steps
+            rp = dn / 2 - PilotAllow / 2
+            wm = ScsWebMin(key, sh)
+            if wm > 0:
+                rp = min(rp, math.floor((GroupWeb(sh, g_, 0.0, s0, s1) - wm) * 20.0) / 20.0)
+            SeatPilot[key] = 2 * rp
+            out = out.cut(_Plug(g_, rp, a0 - (0.01 if not lip else 0.0), a1 + (0.01 if not lip else 0.0)))
             notes.append((g_, "pilot"))
     if BomMadeVendor.get(key, "").startswith("SendCutSend (CNC)"):
         for rec in recs:
@@ -9943,9 +10024,11 @@ def WritePartNotes(outDir, key, it, shopNotes, fasts, textOnly=False):
         lines.append("Laser holes are in the STEP, and so are the holes SendCutSend taps (at its sheet tap size: order "
                      "the part with tapping). Every clearance hole and every countersink or counterbore pilot at least "
                      "SendCutSend's least hole for this material and thickness is lasered (#480); its countersink or "
-                     "counterbore is made in house (listed below; order no SendCutSend countersinking). Other holes "
-                     "(under that least hole, across the sheet's edge, or tapped in house) are not in the STEP: drill "
-                     "them in house from %s_template.pdf (print it at 100 %%), as this table says." % stem)
+                     "counterbore is made in house (listed below; order no SendCutSend countersinking). " + (
+                         "Other holes (under that least hole or SendCutSend's web to the outline, across the sheet's "
+                         "edge, or tapped in house) are not in the STEP: drill them in house from %s_template.pdf "
+                         "(print it at 100 %%), as this table says." % stem if TemplateHoles(key, it, recs) else
+                         "Every hole of this part is in the STEP (no template)."))
         lines.append("")
     lines.append("Holes of the fastener table (screw size x length, head kind: joint):")
     if not recs:
@@ -9955,8 +10038,14 @@ def WritePartNotes(outDir, key, it, shopNotes, fasts, textOnly=False):
     # ADDED (#480, C3; storage lead 2026-12-09: the in-house countersinks get their own lines)
     sinks = [(n, rec) for n, rec in enumerate(recs) if rec["op"] in ("csk", "cbore") and LaserBore(key, it.Shape, rec)]
     if sinks:
-        lines += ["", "In-house countersinks and counterbores on lasered pilots (#480; a 90 deg countersink bit, about "
-                      "30 s a hole; centre the bit on the pilot; check a flat head sits flush or under the face):"]
+        ops_ = set(rec["op"] for n, rec in sinks)
+        lines += ["", "In-house %s on lasered pilots (#480; %s):" % (
+            " and ".join(w_ for o_, w_ in (("csk", "countersinks"), ("cbore", "counterbores")) if o_ in ops_),
+            "; ".join(w_ for o_, w_ in (
+                ("csk", "countersink with a 90 deg countersink bit, about 30 s a hole, centred on the pilot, until a "
+                        "flat head sits flush or just under the face"),
+                ("cbore", "counterbore with a piloted counterbore or an end mill on the pilot, to the depth given, so "
+                          "the socket head sits under the face")) if o_ in ops_))]
         for n, rec in sinks:
             e = rec["entry"] - bbMin
             fd_ = FastData[rec["f"].Size]
@@ -9975,7 +10064,8 @@ def WritePartNotes(outDir, key, it, shopNotes, fasts, textOnly=False):
         lines += ["", "Fits:",
                   "  %.0f H7 seat (%.3f..%.3f) for the %s, %s; outer ring stationary, light radial load (#427). The "
                   "STEP has a %.1f pilot, %.1f short of a blind seat's floor: bore it to size on the mill and face the "
-                  "floor to its depth, +0.05/0." % (dn, dn, dn + H7Up[dn], what, where, dn - PilotAllow, PilotShort)]
+                  "floor to its depth, +0.05/0." % (dn, dn, dn + H7Up[dn], what, where, SeatPilot.get(key, dn - PilotAllow),
+                                                   PilotShort)]
     # CHANGED (#458): every other round face listed (HoleCoverage), not only counted
     cov = CoverLines(key, it, HoleCoverage(key, it, recs), bbMin)
     lines += ["", "Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, "
@@ -10051,6 +10141,13 @@ def _Save(plt, fig, path):
 def _TextBlock(fig, x, y, lines, size=6.0):
     for i, ln in enumerate(lines):
         fig.text(x / SheetW, (y - i * size * 0.42) / SheetH, ln, fontsize=size, family="monospace", va="top")
+
+
+def TemplateHoles(key, it, recs):
+    """ADDED (#480): the holes a laser part's template shows (made in house: none of LaserBore's, SendCutSend's taps or
+    the profile's slots)."""
+    return [r for r in recs if r["op"] != "slot" and not LaserBore(key, it.Shape, r) and
+            not (r["op"] == "tap" and ScsTap(key, it.Shape, r)[0])]
 
 
 def WriteTemplate(outDir, key, it, recs):
@@ -10159,7 +10256,7 @@ def WriteDrawing(outDir, key, it, shop, recs):
     if key in SeatFits:
         dn, what, where = SeatFits[key]
         lines.append("FIT: %.0f H7 (%.3f..%.3f) for the %s, %s; depth +0.05/0. The STEP has a %.1f pilot." % (
-            dn, dn, dn + H7Up[dn], what, where, dn - PilotAllow))
+            dn, dn, dn + H7Up[dn], what, where, SeatPilot.get(key, dn - PilotAllow)))
     lines.append("General tolerances ISO 2768-m. Break sharp edges 0.2 to 0.5. Material and stock: the file name; "
                  "BoM 15-10_Belt_elevator_v04_bom.csv.")
     _TextBlock(fig, 8.0, 80.0, lines[:40], 5.6)
@@ -10317,6 +10414,27 @@ def Main():
             if len(lv) != 2:
                 lvBad.append("%s (%d levels: %s)" % (PartFiles[key], len(lv), ", ".join("%.2f" % (x - lv[0]) for x in lv)))
     bad += len(lvBad)
+    # ADDED (#480, #461's requote of 12-09): every cut of a SendCutSend laser STEP (hole or inner cut) keeps
+    # SendCutSend's instant-quote web (ScsWebMin) to the outline and to every other cut, measured on the section at
+    # mid-thickness; a part under it goes to SendCutSend's manual review
+    webBad, webLeast = [], 99.0
+    for key, sh in sorted(parts.items()):
+        wm = ScsWebMin(key, sh)
+        if wm <= 0:
+            continue
+        n_ = SheetNormal(sh)
+        sa_, sb_ = _SheetSpan(sh, n_)
+        ws = sh.slice(n_, (sa_ + sb_) / 2)
+        outer = max(ws, key=lambda w: Part.Face(w).Area)
+        inner = [w for w in ws if not w.isSame(outer)]
+        for i, w in enumerate(inner):
+            d_ = min([w.distToShape(outer)[0]] + [w.distToShape(o)[0] for j, o in enumerate(inner) if j != i])
+            webLeast = min(webLeast, d_ - wm)
+            if d_ < wm - 1e-6:
+                c_ = w.BoundBox.Center - V(sh.BoundBox.XMin, sh.BoundBox.YMin, sh.BoundBox.ZMin)
+                webBad.append("%s cut at (%.1f, %.1f, %.1f): web %.2f < %.2f" % (PartFiles[key], c_.x, c_.y, c_.z,
+                                                                                 d_, wm))
+    bad += len(webBad)
     nLaser = sum(1 for k in parts if PartProcess(k) == "laser")
     nLp = sum(1 for k in shopNotes for g_, why in shopNotes[k] if why == "laser pilot")
     nIn = sum(1 for k in shopNotes for g_, why in shopNotes[k] if why == "in house")
@@ -10374,6 +10492,10 @@ def Main():
              "laser-only vendor cuts what it gets; a pocket is an in-house mill step (%s): %d laser parts: %s" % (
                  ", ".join(PartFiles[k][:5] for k in sorted(MillSteps)), nLaser,
                  "ok" if not lvBad else "FAILED: " + "; ".join(lvBad)),
+             "  (#480, #461's requote) every cut of a SendCutSend laser STEP keeps SendCutSend's instant-quote web to "
+             "the outline and every other cut (0.056 in up to .187, 0.075 in at .250; a hole under it is drilled in house, "
+             "a seat's pilot drawn smaller): %s" % ("ok, least margin %.2f" % webLeast if not webBad else
+                                                    "FAILED: " + "; ".join(webBad)),
              "  (#480, C3) %d countersink or counterbore pilots lasered at SendCutSend's least hole or more (the "
              "countersink or counterbore in house, each on its notes file's own line; no SendCutSend countersinking)" %
              nLp,

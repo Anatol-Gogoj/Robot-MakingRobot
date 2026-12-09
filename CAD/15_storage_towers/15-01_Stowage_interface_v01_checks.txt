@@ -1,4 +1,4 @@
-Storage towers interface v20261208-J: checks (tools/build_stowage_interface.py from tools/stowage_interface.py)
+Storage towers interface v20261209-K: checks (tools/build_stowage_interface.py from tools/stowage_interface.py)
 ====================================================================================================
 
 1. Mask and cartridge numbers against tools/build_filter_cartridge.py (lobe hold variant, rebuilt)

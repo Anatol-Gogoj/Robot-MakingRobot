@@ -13,7 +13,7 @@ Tier 2,a later enhancement
 
 Status,Meaning
 to buy,buy in this order
-to requote,"its part files are final (#427: holes, fits, notes, template or drawing): requote with them, then buy; the 12-07 quote in the notes was for a blank"
+to requote,"its part file changed since its last quote (the notes say what changed and give that price): requote the file in CAD/15_storage_towers/ with its notes, then buy; listed in the vendor's block, and that vendor is not ordered until every one is requoted"
 check first,on an earlier request that was most likely never placed: buy only if it never arrived
 held,"do not order yet: waits on a part choice, a measurement or a bench step (see the notes)"
 already ordered,on an earlier request; do not buy again
