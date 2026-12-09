@@ -401,8 +401,8 @@ PartFiles = {
     "CageTopRingB": "15-99_Lib_cage_top_ring_B_v01_1pcs_N0.4_PETG",
     "CageBaseRingA": "15-100_Lib_cage_base_ring_A_v01_1pcs_N0.4_PETG",
     "CageBaseRingB": "15-101_Lib_cage_base_ring_B_v01_1pcs_N0.4_PETG",
-    "CageSocketA": "15-102_Lib_cage_fin_socket_A_v01_1pcs_N0.4_PETG",
-    "CageSocketB": "15-103_Lib_cage_fin_socket_B_v01_1pcs_N0.4_PETG",
+    "CageSocketA": "15-102_Lib_cage_fin_socket_A_v02_1pcs_N0.4_PETG",     # v02 (#494): the lock boss
+    "CageSocketB": "15-103_Lib_cage_fin_socket_B_v02_1pcs_N0.4_PETG",     # v02 (#494): the lock boss
     "CageLeg": "15-104_Lib_cage_leg_v01_4pcs_N0.4_PETG",
     "LibIdlerGuard": "15-105_Lib_idler_guard_v01_1pcs_N0.4_PETG",
     "CartIdlerGuard": "15-106_Cart_idler_guard_v01_1pcs_N0.4_PETG",
