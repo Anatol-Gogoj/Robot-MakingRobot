@@ -2608,7 +2608,7 @@ CG = dict(
     Peg=dict(A=(63.5, 119.0), B=(63.5, 242.0)), PegR=3.5, PegZ=85.5, PegHole=3.8, SocketHoleZ0=85.0,
     # (B's -x face at 30.5: its -x, -y corner stays inside the library tower's keep-in, r 80 round B's axis)
     Socket=dict(A=(30.0, 152.0, 172.0), B=(30.5, 213.0, 235.0)), SocketZ=(82.0, 96.0),
-    SocketScrew=dict(A=167.3, B=218.0), SocketScrewZ=90.0, SocketCbore=(3.25, 3.5), SocketScrewL=16.0,
+    SocketScrew=dict(A=167.3, B=218.0), SocketScrewZ=90.0, SocketCbore=(3.25, 3.5), SocketScrewL=16.0, SocketSeatX=35.5,
     LockZ=91.0, LockL=14.0, LockHead=(8.0, 5.0), LockHole=3.3,
     # ADDED (#482 review): the socket's anti-rotation lip, in the fin's plane against the fin's y edge (A: its -y edge,
     # B: its +y edge) over the socket's height, so the socket cannot turn about its one screw; and the retention gate:
@@ -4339,8 +4339,11 @@ def CageFasteners(g):
         out.append(F_(CageLabels["Lock"], "M3", "thumb", V(sx0, py, CG["LockZ"]), XP, CG["LockL"],
                       [("CageSocket" + key, "pilot"), ("CageBase" + key, "clear", CG["LockHole"])],
                       note="reported[wall]: a cross hole, through the socket's peg hole and the peg by design (#482)"))
-        out.append(F_(CageLabels["Socket"], "M3", "SHCS", V(sx0 + cd, CG["SocketScrew"][key], CG["SocketScrewZ"]), XP,
-                      CG["SocketScrewL"], [("CageSocket" + key, "cbore", (cr, cd + 1.0)), ("SpineFin", "tap", 2.0)]))
+        # CHANGED (#482, second review): the screw's head seats at x SocketSeatX whatever the socket's -x face, so its
+        # M3 x 16 ends where it did in 15-12 (the counterbore deepens with the socket)
+        sx_ = CG["SocketSeatX"]
+        out.append(F_(CageLabels["Socket"], "M3", "SHCS", V(sx_, CG["SocketScrew"][key], CG["SocketScrewZ"]), XP,
+                      CG["SocketScrewL"], [("CageSocket" + key, "cbore", (cr, sx_ - sx0 + 1.0)), ("SpineFin", "tap", 2.0)]))
     return out
 
 
