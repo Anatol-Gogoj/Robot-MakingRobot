@@ -408,10 +408,12 @@ Revision M follows L (#475). The library cages are designed (teardown set C; `bu
   sat under the pad and stopped the lift-off. Both rings stay outside r 59.5 (1.5 off the pad), so a cage lifts past
   the pad, the pad arm and a loaded stack.
 - The top ring is one C-shaped part, r 59.5..69: open over each lobe ear inside r 67.5 and over the label ear at 270,
-  bridged outside the lobe ears from r 67.5 to 69 (at A's 0 deg it reaches x 136.5, `LibColXMax`, 1.5 short of D's
-  tube), cut at x 1.5 and 1.0 under the head plate's -y edge. A tab lies on the head plate's top in the beam mounts'
-  tab band (336.85..338.35), clear of the beam leads, and drops over two M3 set screws in 15-14. The base ring's peg
-  drops into a printed socket on the spine fin's -x face (z 84..96), where a knurled thumb screw locks it.
+  with a bridge outside each lobe ear; the bridges at 120 and 240 deg reach r 72 (at A's 0 deg the ring reaches
+  x 136.5, `LibColXMax`, 1.5 short of D's tube), cut at x 1.5 and 1.0 under the head plate's -y edge. A tab lies on
+  the head plate's top in the beam mounts' tab band (336.85..338.35), clear of the beam leads, and drops over two M3 set screws in 15-14. The base ring's peg
+  drops into a printed socket on the spine fin's -x face (z 82..96), where a knurled M3 x 13 thumb screw (McMaster
+  92545A123) locks it, as a cross pin in double shear. It gets 1.5 of thread in the socket's far wall until #491
+  thickens that wall to give it 2.0, before the sockets are printed.
 - Two loose legs per cage stand on the bench at two of the old spider leg places (A at 240 and 330 deg, B at 30 and 120
   deg), inside their keep-in boxes; the boxes at A 120 and B 240 are now unused.
 - `CartridgeTower` gains two boxes for the shield on the C-side top idler's -x face (15-106, C14), bonded on the
@@ -422,7 +424,7 @@ Revision M follows L (#475). The library cages are designed (teardown set C; `bu
 
 | Value | Revision L | Revision M |
 |---|---|---|
-| `LibraryCageTopRing` | three segments inside r 66 (reference) | one C ring, r 59.5..69, bridged over the lobe ears (built) |
+| `LibraryCageTopRing` | three segments inside r 66 (reference) | one C ring, r 59.5..69, bridged over the lobe ears, the 120 and 240 deg bridges to r 72 (built) |
 | `LibSpider` | ring r 45..65.5 at z 97..102 on three legs | no ring; its leg places hold the cages' loose legs |
 | `StrapW`, `SoleJoints` J1 and J2 | 20 (J1, J2), 18 (J3, J4) | 18 for all four |
 | `CartridgeTower` | no box on 15-87's top | two boxes for the idler shield 15-106 |

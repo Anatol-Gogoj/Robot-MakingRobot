@@ -255,9 +255,10 @@ Fit (seat) a cage:
    two holes over the set screws. Cage A's tab cannot reach 15-14 on column B, so each cage fits one way only.
 3. Slide each loose leg under the base ring's outer edge and add M5 washers under it until it just carries the ring
    with the tab lying on 15-14 (the legs stand on the bench, the tab on the tower).
-4. Lock: the knurled M3 x 14 thumb screw into the socket's -x face, through the peg and into the socket's +x wall,
-   finger tight: the peg then hangs on the screw in double shear (the checks hold it at 150 N up, over the tower's
-   94 to 110 N stall).
+4. Lock: the knurled M3 x 13 thumb screw (McMaster 92545A123, the storage lead's ruling of 2026-12-09) into the
+   socket's -x face, through the peg and into the socket's +x wall, finger tight: the peg then hangs on the screw in
+   double shear (the checks, run with an M3 x 14, hold it at 150 N up, over the tower's 94 to 110 N stall). The 13
+   gets 1.5 of thread in the +x wall until #491 thickens that wall to give 2.0, before the sockets are printed.
 
 Lift a cage off: open the tent's F-STO flap and park the gantry: Y_MIN (rear), the head moved in X off the
 library (over the control box side) and at Z0, so the X beam stands behind the cage. Undo the thumb screw,

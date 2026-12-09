@@ -909,7 +909,8 @@ def Apply489():
         ln["Unit price"] = price
         ln["Price date"] = "2026-12-09"
         ln["Status"] = "to buy"
-        ln["Lead check"] = "unchecked (#489: part number and price read by the builder)"
+        ln["Lead check"] = ("unchecked (part number and price read by builder #489 on %s's page on 2026-12-09; not "
+                            "reviewed by the storage lead)" % vendor)
         ln["Notes"] = (what + ". ") + ln["Notes"].replace(" Price at ordering: not read.", "").replace(
             "the part number read at ordering, as 15-64's bar", "read 2026-12-09 (#489)").replace(
             "McMaster's multipurpose 6061 bar table (8975K series) did not show its 1/2 x 3/4 in row on 2026-12-08: read "
@@ -1714,9 +1715,48 @@ def WriteCsv(path, rows):
 # ADDED (#482): the McMaster lines #482 read (the cage rods and their lock screws): part number -> what was read
 # (keyed by the order list's line name; the lock screw's part number is not read)
 Read482 = {"Library cage rods (#482)": "303 stainless rod, 6 mm diameter -0.03/0, 6 ft lengths",
-           "Library cage rods, rest (#482)": "303 stainless rod, 6 mm diameter -0.03/0, a 3 ft length",
-           "Library cage locks (#482)": "18-8 stainless knurled-head thumb screw, M3 x 14; McMaster sells no M3 x 14 knurled thumb screw (read 2026-12-09, #489): check at order, the length is the storage lead's choice"}
+           "Library cage rods, rest (#482)": "303 stainless rod, 6 mm diameter -0.03/0, a 3 ft length"}
 Read482Check = "read by builder #482 on 2026-12-09, not reviewed by the storage lead"
+# CHANGED (#489, storage lead's ruling 2026-12-09): the cage lock is McMaster 92545A123, M3 x 13 (the order list's
+# line); the part is the lead's choice, its price ($1.92 each, sold each) was read by builder #489
+CageLock489 = ("Library cage locks (#482)", "92545A123",
+               "unchecked (part number: the storage lead's ruling of 2026-12-09; price read by builder #489 on "
+               "McMaster's page on 2026-12-09, $1.92 each, not reviewed by the storage lead)")
+
+
+# ADDED (#489, storage lead's block 2026-12-09): a tower line whose price or part number came from a quote or a page
+# read on 2026-12-09 was never seen by the storage lead, whose check covers the storage section it corrected for #452
+# on 2026-12-08. Every such line says who read the price and when: pid or part number -> label
+def Label1209(ln):
+    if ln["Subsystem"] != "storage towers":
+        return None
+    pid = ln["Vendor part number"]
+    scs = ln["Vendor"].startswith("SendCutSend")
+    if ln["Price date"] == "2026-12-09":
+        if scs and pid in Quote489:
+            return ("unchecked (SendCutSend quote by #461 on 2026-12-09 from the #480 files at f7d15de, relayed by the "
+                    "coordinator; not reviewed by the storage lead)")
+        if scs and pid in Quote482:
+            return ("unchecked (SendCutSend quote of the #482 files on 2026-12-09, relayed by the coordinator; not "
+                    "reviewed by the storage lead)")
+        if scs and pid in Quote480:
+            extra = "; qty 3 from #475 on 2026-12-09" if pid == Quote475["pid"] else ""
+            return ("unchecked (SendCutSend quote by #461 on 2026-12-09 from the #480 files at 5cba29e%s; not reviewed "
+                    "by the storage lead)" % extra)
+        if pid == "3013A43":
+            return ("unchecked (McMaster page read by the coordinator on 2026-12-09, #480 C3; not reviewed by the "
+                    "storage lead)")
+        return None
+    if scs and pid in Quote473 and pid in CncPrices and ln["Lead check"] == "checked (storage lead)":
+        # its note was edited by #480 (C5) on 2026-12-09; the price is #461's of 2026-12-08
+        return ("unchecked (SendCutSend CNC quote by #461 on 2026-12-08 from the #473 files; note edited by #480 on "
+                "2026-12-09; not reviewed by the storage lead)")
+    if ln["Part"].startswith("Cable clips with standoff for C's riser"):
+        return "unchecked (in house, no purchase; renamed by #475 on 2026-12-09; not reviewed by the storage lead)"
+    return None
+
+
+Relabelled1209 = []      # ADDED (#489): (part, label before, label after)
 
 
 def Main():
@@ -1743,12 +1783,24 @@ def Main():
             ln["Lead check"] = "not asked (enclosure paused)"
         # ADDED (#482, storage lead 2026-12-09): the cage rods and lock screws were read by #482's builder and are not
         # reviewed by the storage lead; no line claims a check that did not happen
+        lab = Label1209(ln)              # ADDED (#489)
+        if lab:
+            Relabelled1209.append((ln["Part"], ln["Lead check"], lab))
+            ln["Lead check"] = lab
+        if ln["Part"] == CageLock489[0]:     # ADDED (#489)
+            if ln["Vendor part number"] != CageLock489[1]:
+                Problem("cage lock: the order list names %s, the ruling %s" % (ln["Vendor part number"], CageLock489[1]))
+            ln["Lead check"] = CageLock489[2]
+            ln["Price date"] = "2026-12-09"
         if ln["Part"] in Read482:
             ln["Lead check"] = Read482Check + ": " + Read482[ln["Part"]]
             ln["Price date"] = "2026-12-09" if ln["Unit price"] is not None else ""
             if ln["Unit price"] is None:      # CHANGED (#482, second review): no part number: to choose, held
                 ln["Status"] = "held"
                 ln["Notes"] = "TO CHOOSE: no part number or price read (held until one is chosen). " + ln["Notes"]
+    for ln in Lines:                     # ADDED (#489): no 12-09 price claims the storage lead's check
+        if ln["Subsystem"] == "storage towers" and ln["Price date"] == "2026-12-09" and                 ln["Lead check"].startswith("checked"):
+            Problem("12-09 price on a line marked %s: %s" % (ln["Lead check"], ln["Part"]))
     ordered = Order()
     for ln in ordered:
         if ln["Status"] == "to buy" and not isinstance(ln["Qty"], (int, float)):
@@ -1777,6 +1829,9 @@ def Main():
     WriteCsv(os.path.join(OutDir, Stem + "_by_vendor.csv"), bv)
     WriteCsv(os.path.join(OutDir, Stem + "_sources.csv"), SourceRows())
     print("lines: %d" % len(Lines))
+    print("relabelled 12-09 lines (#489): %d" % len(Relabelled1209))
+    for part, old, new in Relabelled1209:
+        print("  %s: %s -> %s" % (part[:70], old, new[:60]))
     for t in Tiers:
         print("%-9s to buy $%9.2f  (%d unpriced lines)  check first $%.2f  held %d" % (
             t, Sum(lambda x: x["Tier"] == t and x["Status"] == "to buy"),
