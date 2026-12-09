@@ -1839,6 +1839,183 @@ def Changed1208(ln):
 Relabelled1208 = []      # ADDED (#492): (part, PR, label after)
 
 
+# ---------------------------------------------------------------------------------------------------------
+# ADDED (#497; owner 2026-12-09: the owner's work is assembly only, coordinator rulings on #497): no laser part keeps a
+# hole the owner drills, taps, countersinks or counterbores, or a pocket he mills. The cut parts whose files #497
+# changed go back to "to requote" until SendCutSend quotes them (Quote497); the screws and nuts follow the new joints;
+# every tower tool line is tied to the in-house operations its part files still list (ToolTie497)
+# ---------------------------------------------------------------------------------------------------------
+Changed497 = {
+    "15-13": ("v09", "DIN 7991 countersinks (8.0 across, M4) made by SendCutSend: order with countersinking"),
+    "15-63": ("v06", "DIN 7991 countersinks (8.0 and 10.0 across, M4 and M5) made by SendCutSend: order with "
+                     "countersinking"),
+    "15-14": ("v10", "the draw screws' holes moved with the grown cheeks, the cage pins 0.25 in from the +y edge (now "
+                     "SendCutSend-tapped), the head angle screws M3 (3.4 lasered), the tie bracket's two M3 tapped from "
+                     "below (no counterbores)"),
+    "15-15": ("v08", "grown at both ends, square nut windows and slots for the draw screws (were edge-tapped)"),
+    "15-68": ("v05", "grown at both ends, square nut windows and slots for the draw screws (were edge-tapped)"),
+    "15-18": ("v07", "its upper part 0.15 wider each side, so every hole is lasered; no countersinks (button heads)"),
+    "15-19": ("v07", "its upper part 0.15 wider each side, so every hole is lasered"),
+    "15-20": ("v05", "the bias bar's inner layer, .250 mild steel (was one .375 bar), every hole lasered"),
+    "15-21": ("v07", "tab A with no pocket, grown in y to 202.2, square nut windows and slots (was a milled pocket and "
+                     "5 taps in house)"),
+    "15-23": ("v05", "square nut windows in its top edge (were edge taps)"),
+    "15-24": ("v05", "square nut windows in its top edge (were edge taps)"),
+    "15-25": ("v03", "disc A's lower layer, .187 mild steel (was one .375 disc), every hole lasered"),
+    "15-26": ("v04", "DIN 7991 countersinks made by SendCutSend: order with countersinking"),
+    "15-27": ("v05", "3 x M3 tapped by SendCutSend (no countersinks: the screws come up from under disc A)"),
+    "15-28": ("v04", "DIN 7991 countersinks made by SendCutSend: order with countersinking"),
+    "15-46": ("v06", "DIN 7991 countersinks made by SendCutSend: order with countersinking"),
+    "15-42": ("v04", "SendCutSend CNC (was laser with 3 taps in house): one M5 and two M4 roll-tapped"),
+    "15-43": ("v07", "SendCutSend CNC (was laser with 2 taps and 2 countersinks in house): two M5 roll-tapped and two "
+                     "DIN 7991 M4 countersinks"),
+}
+# SendCutSend's quotes of the #497 files (pid -> (version, unit price, what was quoted)); filled from #461's requote
+Quote497 = {}
+Quote497Ref = "SendCutSend requote of the #497 files 2026-12-09 (#461)"
+# the new cut parts of #497 (pid, name, material and thickness, qty)
+New497 = [("15-107", "Lib bias bar A outer", ".135 CRS 3.43 mm, laser, 4 x M3 tapped", 1),
+          ("15-108", "Lib pad disc A upper", "mild steel .187 4.75 mm, laser", 1)]
+# McMaster pages read 2026-12-09 (logged-out list prices); the 91294A flat heads meet DIN 7991 (91294A128's page:
+# "Specifications Met: DIN 7991, ISO 10642", head 6 mm x 1.7 mm)
+Fast497 = [
+    ("Button head screw M3 x 10, ISO 7380, class 10.9 black oxide", "91239A115", "pack of 100", 10.22,
+     "6 used: plate A's +x block screws (4) and the cartridge idler angle to the sole (2) (#497: button heads, no "
+     "countersink in the steel plate or the stock angle)"),
+    ("Button head screw M3 x 16, ISO 7380, class 10.9 black oxide", "91239A120", "pack of 100", 14.07,
+     "4 used: bias bar to plate A, tapped in the bias bar's outer layer 15-107 (#497)"),
+    ("Button head screw M3 x 25, ISO 7380, class 10.9 black oxide", "91239A126", "pack of 50", 10.34,
+     "7 used: tab A to plate A into square nuts (3) and the pad arms to their root blocks with a nut (4) (#497)"),
+    ("Square nut M3, DIN 562 thin, 5.5 x 1.8, class 04 zinc-plated steel", "97259A101", "pack of 100", 7.20,
+     "13 used (#497): the idler cheeks' draw screws (4), the pad disc to arm screws (4), tab A's three to its plate "
+     "(3) and its two clamp screws (2); a dab of grease holds each in its window"),
+    ("Socket head screw M3 x 30, black-oxide alloy steel", "91290A130", "pack of 50", 14.01,
+     "2 used: the StorageTie's -x bracket 15-88 to the head plate's arm, from under the bar into SendCutSend's taps "
+     "(#497)"),
+]
+FlatGone497 = {"91294A130": "the idler angle and plate A's block screws are button heads, ring A's are socket heads",
+               "91294A133": "pad disc B's two are M3 x 12 into square nuts",
+               "91294A135": "pad disc A's two are socket heads in its upper layer's windows",
+               "91294A136": "tab A's three are button heads into square nuts",
+               "91294A138": "the pad arms' four are button heads"}
+FlatUse497 = {"91294A128": "3 used: pad ring B to disc (DIN 7991, SendCutSend countersinks)",
+              "91294A132": "5 used: C's pad to carriage C's web (3) and pad disc B to its arm into square nuts (2)",
+              "91294A192": "8 used: the 608 bearing carriers to the soles from below (#442); the bias bar's are M3 "
+                           "button heads since #497"}
+# the tower tools tied to the in-house operations of the part files (CAD/15_storage_towers/*_holes.txt): pn -> (what
+# it does, the line pattern of an operation that needs it)
+ToolTie497 = {
+    "3013A43": ("countersinks in house", r"in house[^;]*countersink"),
+    "8305A78": ("M2 taps in house", r"M2 x 0\.4 tapped[^;]*; in house"),
+    "2958A38": ("M2 tap drills in house", r"M2 x 0\.4 tapped[^;]*; in house"),
+    "8305A32": ("M3 taps in house", r"M3 x 0\.5 tapped[^;]*; in house"),
+    "2958A55": ("M3 tap drills in house", r"M3 x 0\.5 tapped[^;]*; in house"),
+    "8851A32": ("16 H7 seats reamed in house", r"16 H7"),
+    "8851A76": ("22 H7 seats reamed in house", r"22 H7"),
+}
+
+
+def InHouseOps497(pat):
+    """ADDED (#497): the number of lines of the tower part files' _holes.txt that match pat."""
+    n = 0
+    for fn in sorted(os.listdir(TowerPartDir)):
+        if fn.endswith("_holes.txt"):
+            with open(os.path.join(TowerPartDir, fn), encoding="ascii") as fh:
+                n += sum(1 for l_ in fh if re.search(pat, l_))
+    return n
+
+
+def Apply497():
+    """ADDED (#497): the cut parts #497 changed (Changed497, Quote497), its new parts (New497), the fasteners
+    (Fast497, FlatGone497, FlatUse497), tab B printed, 15-88 cut longer, and the tools tied to their operations."""
+    seen = set()
+    src = "tools/build_belt_elevator.py (#497); " + TowerBomCsv
+    for ln in Lines:
+        if ln["Subsystem"] != "storage towers":
+            continue
+        pid, pn = ln["Vendor part number"], ln["Vendor part number"]
+        if ln["Vendor"].startswith("SendCutSend") and pid in Changed497:
+            ver, what = Changed497[pid]
+            seen.add(pid)
+            if PartVersion(pid) != ver:
+                Problem("%s: #497 expects %s, the part file is %s" % (pid, ver, PartVersion(pid)))
+            if pid in ("15-42", "15-43"):
+                ln["Vendor"] = "SendCutSend CNC"
+            notes = ln["Notes"].replace("Order no SendCutSend countersinking. ", "")
+            last = ("the last quote $%.2f each (%s, the previous file)" % (ln["Unit price"], ln["Price date"])
+                    if isinstance(ln["Unit price"], (int, float)) else "no earlier price")
+            if pid in Quote497:
+                v_, p_, h_ = Quote497[pid]
+                if v_ != ver:
+                    Problem("%s: #497's quote is for %s, the part file is %s" % (pid, v_, ver))
+                ln["Status"], ln["Unit price"], ln["Price date"] = "to buy", round(p_, 2), "2026-12-09"
+                ln["Notes"] = "%s: $%.2f each, %s %s. #497: %s; %s. " % (Quote497Ref, p_, ver, h_, what, last) + notes
+            else:
+                ln["Status"], ln["Unit price"], ln["Price date"] = "to requote", None, ""
+                ln["Notes"] = "REQUOTE %s (#497): %s; %s. " % (ver, what, last) + notes
+            continue
+        if ln["Vendor"] == "SendCutSend" and pid == "15-22":
+            ln["Status"], ln["Unit price"], ln["Price date"] = "not needed", None, ""
+            ln["Notes"] = ("NOT NEEDED (#497, coordinator ruling CS3.4): tab B is printed in PET-CF in house (15-22 "
+                           "v06, the pocket printed in, its five M3 thread-form into printed pilots). " + ln["Notes"])
+            continue
+        if pn in FlatGone497 and ln["Vendor"] == "McMaster-Carr":
+            ln["Status"] = "not needed"
+            ln["Notes"] = "NOT NEEDED (#497): %s. " % FlatGone497[pn] + ln["Notes"]
+            continue
+        if pn in FlatUse497 and ln["Vendor"] == "McMaster-Carr":
+            ln["Notes"] = FlatUse497[pn] + " (#497: the counts as the fastener table now has them; McMaster's 91294A "
+                                           "meets DIN 7991, read 2026-12-09). " + ln["Notes"]
+            continue
+        if ln["Part"].startswith("M3 x 8 socket head (6: the StorageTie to its brackets, 4; 15-88 to the head plate"):
+            ln["Part"] = ("M3 x 8 socket head (4: the StorageTie to its brackets; #497 moved 15-88's two to M3 x 30, "
+                          "line below) and M4 x 8 socket head (2, 15-87 to the cartridge spine)")
+            continue
+        if ln["Part"].startswith("15-88 Tie bracket lib stock"):
+            ln["Part"] = ln["Part"].replace("cut 13.5 long", "cut 15.0 long (#497)")
+            ln["Notes"] = ("#497: 2 x 3.4 drilled through its 25.4 height for the arm screws from below (no taps), "
+                           "2 x M3 tapped through for the tie's screws. " + ln["Notes"])
+            continue
+        if pn in ToolTie497:
+            what, pat = ToolTie497[pn]
+            n = InHouseOps497(pat)
+            if n == 0 and ln["Status"] not in ("not needed", "on hand"):
+                ln["Status"] = "not needed"
+                ln["Notes"] = "NOT NEEDED (#497): no part file lists %s. " % what + ln["Notes"]
+            elif n > 0:
+                ln["Notes"] = "(#497: the part files list %d lines of %s.) " % (n, what) + ln["Notes"]
+    for pid in sorted(set(Changed497) - seen):
+        if pid in ("15-107", "15-108"):
+            continue
+        Problem("#497 change for %s matches no SendCutSend tower line" % pid)
+    for pid, nm, mat, q in New497:
+        ver = PartVersion(pid)
+        if ver is None:
+            Problem("#497: no part file for %s" % pid)
+        if pid in Quote497:
+            v_, p_, h_ = Quote497[pid]
+            Add("Required", "storage towers", "%s %s %s (%s)" % (pid, nm, ver, mat), "SendCutSend", pid, q, "pcs", p_,
+                "2026-12-09", src, "to buy", "NEW in #497. %s: $%.2f each, %s %s" % (Quote497Ref, p_, v_, h_))
+        else:
+            Add("Required", "storage towers", "%s %s %s (%s)" % (pid, nm, ver, mat), "SendCutSend", pid, q, "pcs", None,
+                "", src, "to requote", "NEW in #497: quote its part files in CAD/15_storage_towers/ (STEP, _holes.txt)")
+    Add("Required", "storage towers", "M3 socket heads from the M3 kit (#497): M3 x 10 (2, disc A to its arm; 4, the "
+        "belt clamp screws), M3 x 12 (3, ring A from under disc A), M3 x 8 (2, the head plate to its angles), M3 x 16 "
+        "(3, tab B's printed pilots)", "-", "-", 1, "set", None, "", src, "stock first",
+        "from the M3 socket head kit (lengths 8, 10, 12 and 16 are in it, as the kit's other tower lines take); the "
+        "M3 x 30 is the McMaster line below")
+    for part, pn, pack, price, use in Fast497:
+        Add("Required", "storage towers", part, "McMaster-Carr", pn, 1, pack, price, "2026-12-09", src, "to buy", use)
+    # every tool line still needed has the operations it is for, and none is dropped while they remain
+    for pn, (what, pat) in sorted(ToolTie497.items()):
+        n = InHouseOps497(pat)
+        tl = [ln for ln in Lines if ln["Subsystem"] == "storage towers" and pn in ln["Vendor part number"]]
+        if n > 0 and tl and all(ln["Status"] == "not needed" for ln in tl):
+            Problem("tool %s dropped while the part files list %d lines of %s" % (pn, n, what))
+        if n == 0 and any(ln["Status"] in ("to buy", "stock first") for ln in tl):
+            Problem("tool %s outlives its holes: no part file lists %s" % (pn, what))
+
+
 def Main():
     TowerLines()
     TowerCrossCheck()
@@ -1852,6 +2029,7 @@ def Main():
     ApplyChanged480()            # ADDED (#480)
     Apply475()                   # ADDED (#475)
     Apply489()                   # ADDED (#489)
+    Apply497()                   # ADDED (#497)
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
                  DiffuserCsv: "checked (spin coater lead)", OrderMd: "unchecked"}     # CHANGED (#492)
     for ln in Lines:
