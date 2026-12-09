@@ -4587,11 +4587,11 @@ def SqNutCut(f, seat, it, grow=0.0):
 BhcsLengths = (6, 8, 10, 12, 16, 18, 20, 25, 30)
 
 
-def SqNutScrewL(size, seat, lengths=ScrewLengths):
+def SqNutScrewL(size, seat, lengths=None):
     """ADDED (#497): the screw length for a square nut whose near face is 'seat' from the head: through the nut and
     NutProtrude pitches past it, rounded up to the lengths given (ScrewLengths)."""
     need = seat + SqNutData[size][1] + NutProtrude * FastData[size]["Pitch"]
-    fit = [L for L in lengths if L >= need - 1e-9]
+    fit = [L for L in (lengths or ScrewLengths) if L >= need - 1e-9]
     return float(min(fit)) if fit else float(math.ceil(need))
 
 
