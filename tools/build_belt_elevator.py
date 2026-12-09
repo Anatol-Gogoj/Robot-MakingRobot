@@ -2641,6 +2641,9 @@ MG = dict(
     # travel and firmware constant stay; the host fills C with at most CartMax - 1 (SI CartFillMax, the coordinator's
     # teardown condition 3, 2026-12-09). D's ledges sit HandOff under the riser's top at D's lowest pad
     HandOff=0.6,
+    # the riser is bonded with its notches over the pad's, set by a RiserGauge wide bar in two opposite notches while
+    # the epoxy cures (storage lead 2026-12-09: it must not turn, or a ledge meets solid plate)
+    RiserGauge=12.5,
     # C's riser cables: L7 (z 142 on C's tube until #475, now under the tube's foot) is tied to a lug on the seat; D2
     # and D3 stay on C's tube (C is not lifted out while CB2's receiver is on it: the storage lead's fallback)
     LugX=(244.5, 249.9), LugY=(178.5, 192.0), LugZ=(135.1, 190.0),
@@ -2873,6 +2876,14 @@ def MagazineChecks(g, fixed, refs):
                    "max(MinGap, 0.3) = %.1f: %s" % (key, play, MG["CupUp"], L, MG["TubeStraight"], off, padBore, off,
                                                    padBore - off, notchSide, play, notchSide - play, need,
                                                    "ok" if ok else "FAIL"))
+    # the D riser in rotation: its notches over the pad's within the ledges' side clearance less MinGap
+    rOff = (PC["PadNotchW"] - MG["RiserGauge"]) / 2
+    room = notchSide - P["MinGap"]
+    ok = rOff <= room + 1e-6
+    bad += 0 if ok else 1
+    out.append("  D riser: bonded on D's pad, set with a %.1f bar in two opposite notches while it cures, so its notches sit "
+               "at most %.2f to the side of the pad's; the ledges' side clearance %.2f less MinGap leaves %.2f: %s" % (
+                   MG["RiserGauge"], rOff, notchSide, room, "ok" if ok else "FAIL"))
     out.append("  lift-out C: not done while CB2's receiver is on C's tube (no chord with both ends on fixed parts fits: "
                "the spine pocket holds CB1's receiver, the tie line between the tubes has no room outside both lift "
                "columns, and round C's back crosses B's head volume above 339.8); C is refilled by the handful method "

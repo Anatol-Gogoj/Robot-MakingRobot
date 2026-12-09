@@ -251,9 +251,11 @@ D is a lift-out magazine; C has the same ledges and seat but stays seated until 
 - Print two D tubes (15-62 v03; one in the machine, one at the bench) and one C tube (15-61 v03). Print the seat
   (15-89, 15-97) and CB1's receiver bracket (15-90), bonded on the spine's -x face over 15-87 (the bond carries only
   the receiver's weight).
+- D riser: torque D's pad screws, recheck them after one day, and only then bond the riser (the third 15-46) on the
+  pad with epoxy, faces abraded. Set its notches over the pad's with a 12.5 wide bar through two opposite notches
+  while it cures, so it cannot sit turned (a ledge would meet solid plate). The riser covers the pad screws: replacing
+  D's pad means debonding the riser.
 - Fit each cup to its tube by hand: sand or ream until the tube drops in with 0.05 radial play at most and no rock.
-- Bond the D riser (the third 15-46) on D's pad with epoxy, faces abraded, its four notches over the pad's. Its screws
-  are then under the riser, so do it after the pad's screws are torqued.
 - Fit the seat before the tubes: 15-89 with 2 x M4 x 12 into the spine's -x wall (drill and tap from 15-37 v09's
   drawing; 0.4 N.m at most, 2.45 of thread in the 3.05 wall, as for 15-87) and its leg on bar M (2 x M5 into
   T-nuts); 15-97 with its leg on bar M (2 x M5 into T-nuts). Tie C's riser at z 140 to 15-97's lug. Snap a seat
