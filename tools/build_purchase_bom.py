@@ -1719,8 +1719,8 @@ Read482Check = "read by builder #482 on 2026-12-09, not reviewed by the storage 
 # CHANGED (#489, storage lead's ruling 2026-12-09): the cage lock is McMaster 92545A123, M3 x 13 (the order list's
 # line); the part is the lead's choice, its price ($1.92 each, sold each) was read by builder #489
 # CHANGED (#494, owner 2026-12-09): a generic M3 x 14 knurled thumb screw; no stocked knurled M3 x 14 was found, so
-# McMaster 99607A273 (18-8, flared collar, M3 x 16, in stock) cut to 14 in house (DIN 464's 12 head fails the cage's
-# gate); part number and price read by builder #494
+# McMaster 99607A273 (18-8, flared collar, M3 x 16, in stock) used uncut on a printed 2.0 boss on the fin socket
+# (DIN 464's 12 head fails the cage's gate); part number and price read by builder #494
 CageLock489 = ("Library cage locks (#482)", "99607A273",
                "unchecked (the owner's generic lock of 2026-12-09, #494; part number and price read by builder #494 on "
                "McMaster's page on 2026-12-09, $8.09 each, in stock; not reviewed by the storage lead)")

@@ -258,12 +258,11 @@ Fit (seat) a cage:
    two holes over the set screws. Cage A's tab cannot reach 15-14 on column B, so each cage fits one way only.
 3. Slide each loose leg under the base ring's outer edge and add M5 washers under it until it just carries the ring
    with the tab lying on 15-14 (the legs stand on the bench, the tab on the tower).
-4. Lock: the knurled M3 x 14 thumb screw (McMaster 99607A273, flared collar, the owner's generic lock of 2026-12-09,
-   #494) into the socket's -x face, through the peg and into the socket's +x wall, finger tight: the peg then hangs on the screw
-   in double shear (the checks hold it at 150 N up, over the tower's 94 to 110 N stall). It is bought as M3 x 16 (no
-   stocked knurled M3 x 14 was found): before the first fit, cut 2.0 off the tip of each, so 14.0 stands under the collar, file the
-   end square and chamfer it, and run an M3 nut over the cut to clear the thread. Uncut, the tip would reach the fin;
-   at 14 it gets 2.5 of thread in the +x wall and stops 2.0 short of the fin.
+4. Lock: the knurled M3 x 16 thumb screw (McMaster 99607A273, flared collar, the owner's generic lock of 2026-12-09,
+   #494), as bought, uncut, into the boss on the socket's -x face, through the peg and into the socket's +x wall,
+   finger tight: the peg then hangs on the screw in double shear (the checks hold it at 150 N up, over the tower's 94
+   to 110 N stall). Its collar seats on the printed 2.0 boss round the hole, so it gets 2.5 of thread in the +x wall
+   and stops 2.0 short of the fin.
 
 Lift a cage off: open the tent's F-STO flap and park the gantry: Y_MIN (rear), the head moved in X off the
 library (over the control box side) and at Z0, so the X beam stands behind the cage. Undo the thumb screw,

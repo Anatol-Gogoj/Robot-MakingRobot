@@ -271,8 +271,9 @@ def LoadGenerator(name):
 
 IF = LoadGenerator("build_stowage_interface.py")
 
-Version = "v20261209-Q"     # CHANGED (#494): the cage lock is McMaster 99607A273 cut to 14, its head modelled as
-                            # a 6 x 3.5 collar and a 7.5 x 3 knurl; interface revision N (the library's
+Version = "v20261209-Q"     # CHANGED (#494): the cage lock is McMaster 99607A273, M3 x 16 uncut on a 2.0 printed
+                            # boss on the fin socket, its head modelled as a 6 x 3.5 collar and a 7.5 x 3 knurl;
+                            # interface revision N (the library's
                             # host fill limit 42); v20261209-P (#482): the library cages built (CG), the ear keys, the idler
                             # guards (GD), one short strap width; v20261209-O (#475): the C and D tube magazines (design A2): comb ledges, the
                             # magazine seat 15-89 and 15-97, the D riser, CB1's receiver on a spine bracket, C's riser
@@ -2624,11 +2625,13 @@ CG = dict(
     Socket=dict(A=(30.0, 152.0, 172.0), B=(30.5, 213.0, 235.0)), SocketZ=(82.0, 96.0),
     SocketScrew=dict(A=167.3, B=218.0), SocketScrewZ=90.0, SocketCbore=(3.25, 3.5), SocketScrewL=16.0, SocketSeatX=35.5,
     # CHANGED (#494, owner 2026-12-09): the lock is a generic knurled thumb screw, McMaster 99607A273 (18-8, flared
-    # collar, M3 x 16 under the collar, in stock; read 2026-12-09), cut to 14 under the collar: no stocked knurled M3
-    # x 14 was found. Its head is a 6 x 3.5 collar on the socket and a 7.5 x 3 knurl (the page's drawing); was one
-    # 8 x 5 cylinder (McMaster 92545A, low profile, 5 to 7 weeks). DIN 464 (McMaster 92558A340, a 12 x 2.5 knurl on a
-    # 6 x 5 collar) was tried and rejected: its knurl came 0.46 from the base ring, under LiftGap 1.0
-    LockZ=91.0, LockL=14.0, LockHead=(6.0, 3.5, 7.5, 3.0), LockHole=3.3,
+    # collar, M3 x 16 under the collar, in stock; read 2026-12-09), used uncut (no cutting, drilling or tapping beyond
+    # assembly, the owner's goal): no stocked knurled M3 x 14 was found. Its head is a 6 x 3.5 collar and a 7.5 x 3
+    # knurl (the page's drawing); was one 8 x 5 cylinder (McMaster 92545A, low profile, 5 to 7 weeks). The collar seats
+    # on a printed boss (LockBoss: radius, height) on the socket's -x face round the hole, so the 16 ends where the 14
+    # did (tip 2.0 off the fin) with 2.0 more thread in the socket's -x wall. DIN 464 (McMaster 92558A340, a 12 x 2.5
+    # knurl on a 6 x 5 collar) was tried and rejected: its knurl came 0.46 from the base ring, under LiftGap 1.0
+    LockZ=91.0, LockL=16.0, LockHead=(6.0, 3.5, 7.5, 3.0), LockHole=3.3, LockBoss=(3.5, 2.0),
     # ADDED (#482 review): the socket's anti-rotation lip, in the fin's plane against the fin's y edge (A: its -y edge,
     # B: its +y edge) over the socket's height, so the socket cannot turn about its one screw; and the retention gate:
     # RetainN up on the cage (over the 94 to 110 N tower stall, LA StallN), the lock screw 18-8 stainless at ISO 3506
@@ -2823,9 +2826,10 @@ def CageParts(g):
             refs.append(it)
         # ---- the lock: a knurled thumb screw (bought) through the socket's -x wall into the peg, head outside it
         sx0, sy0, sy1 = CG["Socket"][key]
-        cd_, ch_, kd_, kh_ = CG["LockHead"]       # CHANGED (#494): the collar and the knurl
-        th = CylX(cd_ / 2, sx0 - ch_, sx0, py, CG["LockZ"]).fuse(
-            CylX(kd_ / 2, sx0 - ch_ - kh_, sx0 - ch_, py, CG["LockZ"]))    # its head (the shank is in the holes)
+        cd_, ch_, kd_, kh_ = CG["LockHead"]       # CHANGED (#494): the collar and the knurl, on the socket's boss
+        hx0 = sx0 - CG["LockBoss"][1]
+        th = CylX(cd_ / 2, hx0 - ch_, hx0, py, CG["LockZ"]).fuse(
+            CylX(kd_ / 2, hx0 - ch_ - kh_, hx0 - ch_, py, CG["LockZ"]))    # its head (the shank is in the holes)
         it = Item("CageThumb" + key, "Ref" + key, th, "bought", Dark)
         it.Lift = []          # it comes out before the lift
         refs.append(it)
@@ -2836,7 +2840,9 @@ def CageParts(g):
         fy0_, fy1_ = LA["FinY"]
         lip = (Box(fx0, fx0 + LA["FinT"], sy0, fy0_, CG["SocketZ"][0], CG["SocketZ"][1]) if sy0 < fy0_ else
                Box(fx0, fx0 + LA["FinT"], fy1_, sy1, CG["SocketZ"][0], CG["SocketZ"][1]))
-        so = so.fuse(lip).cut(Cyl(CG["PegHole"], CG["SocketHoleZ0"], CG["SocketZ"][1] + 1, px, py))
+        # ADDED (#494): the boss under the lock's collar, round the lock's hole on the -x face
+        boss = CylX(CG["LockBoss"][0], sx0 - CG["LockBoss"][1], sx0 + 0.5, py, CG["LockZ"])
+        so = so.fuse(lip).fuse(boss).cut(Cyl(CG["PegHole"], CG["SocketHoleZ0"], CG["SocketZ"][1] + 1, px, py))
         fixed.append(Item("CageSocket" + key, "LibTower", so.removeSplitter(), "printed", TolPurple, None,
                           "CageSocket" + key))
         # ---- the loose legs (15-104, alike)
@@ -4784,7 +4790,7 @@ def Fasteners(g, pads=None, fixed=True):
 
 CageLabels = dict(   # ADDED (#482): the library cages' screws (CG)
     Pins="library cage top ring's locating pins: 2 x M3 x 6 set screws, tapped in the head plate, flush with the tab",
-    Lock="library cage lock: 1 knurled M3 x 14 thumb screw (cut from x 16) through the fin socket's -x wall, the base ring's peg "
+    Lock="library cage lock: 1 knurled M3 x 16 thumb screw through the fin socket's boss and -x wall, the base ring's peg "
          "and into the socket's +x wall (double shear)",
     Socket="library cage fin socket to the spine fin: 1 x M3 socket head, tapped through the fin",
     Guard="library idler guard to the head plate: 1 x M3 socket head from below, tapped in the head plate")
@@ -4807,7 +4813,7 @@ def CageFasteners(g):
             gx, gy = GD["LibScrew"]
             out.append(F_(CageLabels["Guard"], "M3", "SHCS", V(gx, gy, GD["LibBlock"][4]), ZP, GD["LibScrewL"],
                           [("IdlerGuardAB", "clear"), ("LibHeadPlate", "tap", 2.5)]))
-        out.append(F_(CageLabels["Lock"], "M3", "thumb", V(sx0, py, CG["LockZ"]), XP, CG["LockL"],
+        out.append(F_(CageLabels["Lock"], "M3", "thumb", V(sx0 - CG["LockBoss"][1], py, CG["LockZ"]), XP, CG["LockL"],
                       [("CageSocket" + key, "pilot"), ("CageBase" + key, "clear", CG["LockHole"])],
                       note="reported[wall]: a cross hole, through the socket's peg hole and the peg by design (#482)"))
         # CHANGED (#482, second review): the screw's head seats at x SocketSeatX whatever the socket's -x face, so its
@@ -6401,8 +6407,9 @@ def CageLiftChecks(g, fixed, refs):
         tOut = F / aOut
         pr, pa = CG["Peg"][key]
         px_, py_ = _Polar(g["Col"][key][0], g["Col"][key][1], pr, pa)
-        wl = (px_ - r_ - 0.3) - CG["Socket"][key][0]
-        wr = (CG["Socket"][key][0] + CG["LockL"]) - (px_ + r_ + 0.3)
+        sxb = CG["Socket"][key][0] - CG["LockBoss"][1]          # CHANGED (#494): the -x wall counts its boss
+        wl = (px_ - r_ - 0.3) - sxb
+        wr = (sxb + CG["LockL"]) - (px_ + r_ + 0.3)
         sBr = F / (3.0 * (wl + wr))
         mT = F * abs(py_ - CG["SocketScrew"][key]) / 1000.0
         # CHANGED (#482, second review): the lip bears over the socket's upper part only, from the screw's height to
@@ -9955,10 +9962,10 @@ BomBought["CageRod"] = (
     "6 mm -0.03/0, epoxied in the printed rings' 6.2 holes. Pre-cut option: Misumi SSFJ6-240 (440C, hardened, not "
     "needed), $16.64 each at 16, $266.24, ships Dec 10")
 BomBought["CageThumb"] = (
-    "Library cages", "Knurled-head thumb screw, flared collar, M3 x 16 cut to 14, head 7.5 x 3 on a 6 x 3.5 collar",
-    "pcs", False, "18-8 stainless", "bought, cut to length", "McMaster-Carr", "99607A273", "CHOSEN", "#482, #494",
+    "Library cages", "Knurled-head thumb screw, flared collar, M3 x 16, head 7.5 x 3 on a 6 x 3.5 collar",
+    "pcs", False, "18-8 stainless", "bought", "McMaster-Carr", "99607A273", "CHOSEN", "#482, #494",
     "CHANGED (#494, owner 2026-12-09): a generic lock, McMaster 99607A273 (M3 x 16 under the collar, in stock, $8.09 "
-    "each, read 2026-12-09), cut to 14 under the collar in house: no stocked knurled M3 x 14 was found, and DIN 464's "
+    "each, read 2026-12-09), used uncut on the socket's 2.0 boss: no stocked knurled M3 x 14 was found, and DIN 464's "
     "12 knurl (92558A340) fails the cage's LiftGap; was 92545A123 (M3 x 13, 5 to 7 weeks). CHANGED (#482 review): M3 x 14 (second review; M3 x 12 before), was M3 x 9 (92545A115, $1.76, read 2026-12-09): one per cage, the lock, through "
     "the fin socket's -x wall, the base ring's peg and into the +x wall (double shear), finger tight in the socket's "
     "printed 2.5 pilots (CG Lock). Part number and price not read (mcmaster.com refused the builder on 2026-12-09)")

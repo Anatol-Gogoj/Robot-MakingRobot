@@ -413,8 +413,8 @@ Revision M follows L (#475). The library cages are designed (teardown set C; `bu
   x 136.5, `LibColXMax`, 1.5 short of D's tube), cut at x 1.5 and 1.0 under the head plate's -y edge. A tab lies on
   the head plate's top in the beam mounts' tab band (336.85..338.35), clear of the beam leads, and drops over two M3 set screws in 15-14. The base ring's peg
   drops into a printed socket on the spine fin's -x face (z 82..96), where a knurled M3 x 14 thumb screw locks it, as
-  a cross pin in double shear (since #494: McMaster 99607A273 cut from x 16, 2.5 of thread in the socket's far wall;
-  #491's thicker wall is not needed).
+  a cross pin in double shear (since #494: McMaster 99607A273, M3 x 16 uncut, its collar on a printed 2.0 boss on the
+  socket's -x face, 2.5 of thread in the socket's far wall; #491's thicker wall is not needed).
 - Two loose legs per cage stand on the bench at two of the old spider leg places (A at 240 and 330 deg, B at 30 and 120
   deg), inside their keep-in boxes; the boxes at A 120 and B 240 are now unused.
 - `CartridgeTower` gains two boxes for the shield on the C-side top idler's -x face (15-106, C14), bonded on the
