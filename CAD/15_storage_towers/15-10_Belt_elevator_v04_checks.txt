@@ -1,4 +1,4 @@
-Belt elevator v20261209-Q: checks (tools/build_belt_elevator.py)
+Belt elevator v20261209-R: checks (tools/build_belt_elevator.py)
 ====================================================================================================
 
 Geometry
@@ -136,7 +136,13 @@ Worm stage
   library F608 high: flange (y or x 151.50..153.00) to the nearest other fixed part 2.50 (LibHousingLower), the housing halves and the sole among 4 checked (>= 0.5)  ok
   cartridge F608 low: flange (y or x 227.00..228.50) to the nearest other fixed part 2.00 (FlangePlainDriveCD), the housing halves and the sole among 15 checked (>= 0.5)  ok
   cartridge F608 high: flange (y or x 202.00..203.50) to the nearest other fixed part 1.50 (CartWheel), the housing halves and the sole among 7 checked (>= 0.5)  ok
-  library CollarDriveAB: 2.00 from Shaft608Lib_y199, 1.80 at the worst end play 0.20 (>= 0.5)  ok
+  Library shaft plate 15-113: the floating 608 in a laser bore (ADDED, #496)
+  slide: the bore 22.20 +-0.127 (laser, ASSUMED until SendCutSend's quote confirms) is 22.073 at its smallest, 0.073 over the 608's 22 OD (>= 0.05), so the outer ring slides  ok
+  play: at the largest bore 22.327 the 608 has 0.163 radial play. The shaft (F608s at y 123.0 and 155.0, the 608 at 203.8, the pulley's pull at 191.0, 106 N at S1 and 326 N at S2) rises 0.116 there at S1 and 0.358 at S2 without it, so the 608 bears 118 N at S2 (0 at S1, under the play); the shaft's bending is 119 MPa at S2 against 125 allowed (LA SSt): a margin of 4 %, thin. With no play it is 55 MPa (the 608 then bears 217 N): the laser bore's play roughly doubles the shaft's S2 bending. A bore over 22.327 (the tolerance band's top) is a reject on receipt (a 22.3 plug gauge, or calipers across two axes)  ok
+  mesh: at S2 the shaft's deflection at the wheel (y 136.0, between the F608s) is -0.009 with the largest play and -0.002 with none (+ toward the worm), against 0.10 allowed (ASSUMED: KHK lists no centre-distance tolerance for PG1 on the pages read; the housing is printed at the mounting distance + 0.1)  ok
+  bearing tilt: at S2 the shaft's slope at the low and high F608 is 0.83 and 1.67 mrad with the largest play (0.16 and 0.33 with none), against the 10 arcmin guideline (2.91 mrad; SI.BearingTiltGuide): under it; it adds to the bowed sole's tilt below, at a stall only
+  loads: with that play the high F608's carrier takes 396 N up and the low one's 188 N down at S2 (225 and 119 at S1); the larger goes to the carriers' seat ligament rows (LigamentChecks), the seats rigid both ways
+  library CollarDriveAB: 2.24 from Shaft608Lib_y199, 2.04 at the worst end play 0.20 (>= 0.5)  ok
   library FlangePlainDriveAB: 1.00 from ShaftBlockLib_y199, 0.80 at the worst end play 0.20 (>= 0.5)  ok
   printed: the stud holes leave 2.3 to the left wall's faces (an exception to the 4.0 rule: a clearance hole clamped in compression, no insertion pressure or pull-out; storage lead, 2026-12-08) and 2.30 to the 626 seat at the split face (>= 2.0); the washers sit on 9.0 x 9.0 steps 3.0 deep, 1.0 inside their edges; the hold-down heads' pockets 6.0 x 1.65 deep leave 4.00 of floor under each head (>= 4.0)  ok
   studs: cut to 94.4 (tip 0.5 over the sole's bottom, top flush with the nut at z 94.9); the nut and washer on each step keep 1.75 to CarriageD over the towers' travel (>= 1.0)  ok
@@ -226,15 +232,15 @@ Structure of the shared library tower (ADDED, lane lib-alt; v2 brief S1/S2/S3 an
   IdlerShaftAB (steel 5)             | S1   | 106.1 N, a 8.4 b 14.9  |   0.0039 mm |  46.56 MPa | ok (<= 0.05 mm) (<= 233 MPa)
   Idler 625-2Z pair (SKF)            | S1   | 67.8 N on the nearer one |           - |         - | ok; static factor 5.60 against C0 380 N (SKF), rule 1.5 ok
   Spine (idler load, eccentric)      | S1   | 106.1 N at 52.1        |           - |   2.11 MPa | ok (<= 138 MPa)
-  LibCommonShaft (steel 8)           | S1   | 106.1 N, a 36.0 b 13.0 |   0.0039 mm |  20.16 MPa | ok (<= 0.05 mm) (<= 125 MPa)
-  ShaftBlockLib (6061)               | S1   | 78.0 N                 |           - |   0.51 MPa | ok (<= 138 MPa); 608 seat and section
+  LibCommonShaft (steel 8)           | S1   | 106.1 N, a 36.0 b 12.8 |   0.0038 mm |  19.89 MPa | ok (<= 0.05 mm) (<= 125 MPa)
+  ShaftBlockLib (6061)               | S1   | 78.3 N                 |           - |   0.71 MPa | ok (<= 138 MPa); 608 bore and section
   LibHeadPlate (6061 4.76)           | S2   | 326.1 N idler, L 23.0  |   0.0533 mm |  49.66 MPa | ok (<= 138 MPa)
   LibIdlerCheek (6061 6.35, 625 seat) | S2   | 208.4 N, the nearer cheek |           - |  16.43 MPa | ok (<= 138 MPa); the two walls beside the bearing seat
   IdlerShaftAB (steel 5)             | S2   | 326.1 N, a 8.4 b 14.9  |   0.0120 mm | 143.10 MPa | ok (<= 233 MPa)
   Idler 625-2Z pair (SKF)            | S2   | 208.4 N on the nearer one |           - |         - | ok; static factor 1.82 against C0 380 N (SKF), rule 1.5 ok
   Spine (idler load, eccentric)      | S2   | 326.1 N at 52.1        |           - |   6.50 MPa | ok (<= 138 MPa)
-  LibCommonShaft (steel 8)           | S2   | 326.1 N, a 36.0 b 13.0 |   0.0121 mm |  61.96 MPa | ok (<= 125 MPa)
-  ShaftBlockLib (6061)               | S2   | 239.6 N                |           - |   1.56 MPa | ok (<= 138 MPa); 608 seat and section
+  LibCommonShaft (steel 8)           | S2   | 326.1 N, a 36.0 b 12.8 |   0.0117 mm |  61.13 MPa | ok (<= 125 MPa)
+  ShaftBlockLib (6061)               | S2   | 240.8 N                |           - |   2.17 MPa | ok (<= 138 MPa); 608 bore and section
   LibHeadPlate corner, vertical      | S3   | 20 N, L 41.8           |   0.0196 mm |   5.53 MPa | ok (<= 0.50 mm) (<= 138 MPa)
   LibHeadPlate corner, y (spine)     | S3   | 20 N at z 336.9        |   0.1152 mm |   3.15 MPa | ok (<= 0.50 mm) (<= 138 MPa)
   LibHeadPlate corner, x (spine)     | S3   | 20 N at z 336.9        |   0.0651 mm |   2.32 MPa | ok (<= 0.50 mm) (<= 138 MPa)
@@ -412,7 +418,7 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
   library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each    397 N per bolt    28.0 MPa (<= 427, tension) ok  (the spine's S2 base moment over the angles' sole screws, 42.0 apart, on one)
   library fin to spine tube: 2 x M4, tapped in the tube's -x wall     10 N per bolt     1.1 MPa (<= 246, shear) ok  (the S3 hand push on the fin, shared (the spigot clamp's 2 x M5 hold it at the foot))
   library bias bar to carriage plate A: 4 x M4 flat head, tapped in the bar      1 N per bolt     0.1 MPa (<= 246, shear) ok  (the bar's weight 3.5 N and its start and stop, shared, in shear (the tab's screws also clamp it))
-  library shaft block 15-16 to the sole: 2 x M4 flat head from below     67 N per bolt     7.6 MPa (<= 427, tension) ok  (the floating bearing's share of the S2 run pull, on the two, in tension (conservative))
+  library shaft plate 15-113 to the sole: 2 x M4 flat head from below, into square nuts     67 N per bolt     7.6 MPa (<= 427, tension) ok  (the floating bearing's share of the S2 run pull, on the two, in tension (conservative))
   library sole to the bars: 4 straps, 1 x M5 from above through each, tapped in the sole    309 N per bolt    21.8 MPa (<= 427, tension) ok  (the spine's S2 base moment over 54, the least spacing of the sole's strap screws, on one)
   library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 from the plate into the angle each    219 N per bolt    25.0 MPa (<= 427, tension) ok  (the idler's S2 load 292 N at x 114 pries the plate about the spine's +x face (lever 23.0) against the angles at x 60.4 (lever 30.6), all on one plate screw in tension; the StorageTie's prop 44.2 N and 1.65 N.m about z add 30.5 N per wall screw in shear (taken at the tube's corners, r 21.3))
   cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge     43 N per bolt     8.5 MPa (<= 246, shear) ok  (shear)
@@ -461,7 +467,7 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
     library M5 at z 61.85: head and a 30 mm hex key along -x, seated on SpineFin: nearest 4.76 (SpineTube) over 13 states per tower (>= 1.0)  ok
     cartridge M4 at z 101: head and a 30 mm hex key along -x, seated on CartSpine: nearest 1.98 (CartSaddle) over 13 states per tower (>= 1.0)  ok
     cartridge M4 at z 129: head and a 30 mm hex key along -x, seated on CartSpine: nearest 3.10 (CartSaddleSpigot) over 13 states per tower (>= 1.0)  ok
-    15-16 at y 199: the floating 608 (y 200.5..207.5) in a 22 H7 through bore (#481), the outer ring free to slide; its inner ring 2.50 from FlangePlainDriveAB at -y and 2.00 from CollarDriveAB at +y, 3 parts within 10 checked (>= 0.5, nothing locates it); walked to either stop (plus the end play 0.20) 5.80 and 6.30 of the outer ring stay in the bore (>= 5.0); at a stop the turning flange or collar may touch the outer ring's face, a light rub at <= 20 RPM bounded by the ring's slip in the bore (accepted, #481 review: ASSEMBLY.md, 15-16)  ok
+    15-113 at y 199: the floating 608 (y 200.3..207.3) in a 22.2 laser bore (#496), the outer ring free to slide; its inner ring 2.26 from FlangePlainDriveAB at -y and 2.24 from CollarDriveAB at +y, 3 parts within 10 checked (>= 0.5, nothing locates it); walked to either stop (plus the end play 0.20) 5.80 and 5.83 of the outer ring stay in the bore (>= 5.0); at a stop the turning flange or collar may touch the outer ring's face, a light rub at <= 20 RPM bounded by the ring's slip in the bore (accepted, #481 review: ASSEMBLY.md, the shaft plate)  ok
   carriage A block screws (8 x M3): under PadArmA at x 72 z -13; PadArmA at x 72 z -33 -> the arm is fitted after the block screws (it is a separate part screwed to the root block) and its root is notched over their heads (drawn)
     M3 heads (d 5.5 x 3.0, the ISO 4762 maximum) to the arm and the root block: nearest 0.25 (ArmRootA, head at x 72 z -13) ok (>= 0.2)
     root joint (2 ear screws from the block's free y face, 2 arm screws from its -x face): all reachable with the arm, pad disc and ring fitted
@@ -527,7 +533,7 @@ Holes (ADDED #427): every screw of the fastener table against every part it join
       4 x M3  library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge
       6 x M3  library pad ring to disc: 3 x M3 flat head, tapped in the disc
       4 x M3  library rail stops into the foot: 2 x M3 each
-      2 x M4  library shaft block 15-16 to the sole: 2 x M4 flat head from below
+      2 x M4  library shaft plate 15-113 to the sole: 2 x M4 flat head from below, into square nuts
       4 x M5  library sole to the bars: 4 straps, 1 x M5 from above through each, tapped in the sole
       4 x M5  library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each
       2 x M5  library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin
@@ -569,8 +575,8 @@ Holes (ADDED #427): every screw of the fastener table against every part it join
   reported, not failed: MGN7H blocks into the carriage plates: 4 x M2 per block: M2 clear in CarriageD: wall 0.70 to a Plane face, under the 1.00 rule, at (249.00, 132.40, 313.24); reported[wall]: the +x hole meets its pocket's floor 0.70 from the pocket's closed end (a ledge, not a wall); under the floor its wall to the belt groove is 1.70 (#460)
 
 Bearing seat ligaments (ADDED #473, the gate from #409, storage lead: every part with a bearing seat; gate on the simply supported beam, the ring model beside it)
-  LibBearingCarrier1     6061, 22 seat, 5.50 of it bearing, ligament 4.00 over it: S1 72 N 27.0 MPa, S2 205 N 77.0 MPa (<= 184; ring model S1 20.3, S2 58.0); an unbounded Z crash, 1566 N, 587 MPa (ring 442) against the yield 276: yields, reported, not gated (inspect the 15-31 seats after any crash)  ok
-  ShaftBlockLib_y199     6061, 22 seat, 5.00 of it bearing, ligament 4.00 over it: S1 78 N 32.2 MPa, S2 240 N 98.8 MPa (<= 184; ring model S1 24.2, S2 74.4)  ok
+  LibBearingCarrier1     6061, 22 seat, 5.50 of it bearing, ligament 4.00 over it: S1 225 N 84.6 MPa, S2 396 N 148.5 MPa (<= 184; ring model S1 63.6, S2 111.8); an unbounded Z crash, 1566 N, 587 MPa (ring 442) against the yield 276: yields, reported, not gated (inspect the 15-31 seats after any crash)  ok
+  ShaftBlockLib_y199     6061, 22 seat, 5.00 of it bearing, ligament 4.00 over it: S1 78 N 32.6 MPa, S2 241 N 100.2 MPa (<= 184; ring model S1 24.5, S2 75.3)  ok
   IdlerCheek_hub         6061, 16 seat, 6.35 of it bearing, ligament 3.00 under it: S1 68 N 28.5 MPa, S2 208 N 87.5 MPa (<= 184; ring model S1 21.5, S2 66.2)  ok
   IdlerCheek_plain       6061, 16 seat, 6.35 of it bearing, ligament 3.00 under it: S1 68 N 28.5 MPa, S2 208 N 87.5 MPa (<= 184; ring model S1 21.5, S2 66.2)  ok
   CartBearingCarrier1    6061, 22 seat, 5.50 of it bearing, ligament 4.00 over it: S1 56 N 21.0 MPa, S2 183 N 68.5 MPa (<= 184; ring model S1 15.8, S2 51.5); an unbounded Z crash, 1558 N, 584 MPa (ring 440) against the yield 276: yields, reported, not gated (inspect the 15-31 seats after any crash)  ok
@@ -702,7 +708,7 @@ Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface 
     the soles' rise (at most 1.85) lifts the whole storage frame: with both soles at one height every storage-internal margin stands (the library hardware under LibCeiling 337.0, C's items under the transit plane, D's landing); the pick program adds the measured rise to every storage Z, the transit plane included, and every pick is taught on the machine after assembly (audit #435, review #451)
     both soles set to one height (tower review #451): their tops within 0.05 of each other across bar M, against the least cross-tower margins 0.10 (the head's legs at C to the library beam holders) and 0.44 (the transit plane to C's top item)  ok
     y registration 0.0..+0.5 behind the drawn place (a gauge from the front member's face): column D's axis, 0.00 inside the head's front reach as drawn, stays at 0.00 or more inside it; a spent cartridge drops at most 0.5 off D's axis against its 1.50 radial clearance in the tube  ok
-    library drive shaft: its 3 608s over 81.0 along y on a sole bowed 0.25 over 123.0 (curvature 1.32e-04 /mm): each bearing tilts up to 5.35 mrad (18.4 arcmin) against the shaft's line, OVER the 10 arcmin upper guideline (SI.BearingTiltGuide: SKF's single row deep groove figure, about 2 to 10, read through a reseller's copy, not SKF's own catalogue). Acceptance on receipt: this sole bowed at most 0.136 over its 123.0 along y (straightedge along the shaft), else the owner fly-cuts that area flat, the sole at least 6.0 thick (storage lead's rule); the third 608 (y 204) sits past the carriage hole, on the region the two ligaments join, which a uniform bow does not model  WARNING
+    library drive shaft: its 3 608s over 80.8 along y on a sole bowed 0.25 over 123.0 (curvature 1.32e-04 /mm): each bearing tilts up to 5.34 mrad (18.4 arcmin) against the shaft's line, OVER the 10 arcmin upper guideline (SI.BearingTiltGuide: SKF's single row deep groove figure, about 2 to 10, read through a reseller's copy, not SKF's own catalogue). Acceptance on receipt: this sole bowed at most 0.136 over its 123.0 along y (straightedge along the shaft), else the owner fly-cuts that area flat, the sole at least 6.0 thick (storage lead's rule); the third 608 (y 204) sits past the carriage hole, on the region the two ligaments join, which a uniform bow does not model  WARNING
     cartridge drive shaft: its 2 608s over 30.5 along x on a sole bowed 0.25 over 58.5 (curvature 5.84e-04 /mm): each bearing tilts up to 8.91 mrad (30.6 arcmin) against the shaft's line, OVER the 10 arcmin upper guideline (SI.BearingTiltGuide: SKF's single row deep groove figure, about 2 to 10, read through a reseller's copy, not SKF's own catalogue). Acceptance on receipt: this sole bowed at most 0.082 over its 58.5 along x (straightedge along the shaft), else the owner fly-cuts that area flat, the sole at least 6.0 thick (storage lead's rule)  WARNING
     receipt (storage lead, 2026-12-08): both soles are MIC-6 cast plate (machined both faces; the sole checks take its yield, Mat SoleYield). On arrival a straightedge and feelers along each drive shaft line: the library sole within 0.136 over 123 along y, the cartridge sole within 0.082 over 58.5 along x. A sole over its limit: the owner fly-cuts that area flat on the knee mill (one setup, lightly clamped), the sole still at least 6.0 thick. The top is the parts' datum; the bottom's bow goes into the shims  WARNING
   library sole round its carriage hole (S2, MIC-6, allowable 69 MPa, at a fly-cut sole's least 6.00): the spine's S2 base moment 16.70 N.m all across the west ligament (71.5 wide): 39 MPa (conservative: the sole bears on the bench and its own straps hold each region)  ok
@@ -769,13 +775,13 @@ Library cages (#482): lift-off as one unit, seated to +335.5 (the exit lift)
 Part files
   every part STEP holds exactly one valid solid, also as written and read back (a vendor reads more as an assembly): 86 parts ok
   (#427) every copy of a part is its first copy turned, so one file makes them all: ok
-  (#427) the STEPs as the shop gets them: 54 round holes of laser parts left for in-house drilling (each on its part's template), 4 bearing seats as pilots 0.50 under (22 H7 through seats 0.25 under, #481; a laser seat smaller for the web), finished on the mill or reamed
-  (#480, C1) every laser STEP has exactly two face levels along its sheet's normal (planes only), so a laser-only vendor cuts what it gets; a pocket is an in-house mill step (15-21, 15-22): 26 laser parts: ok
+  (#427) the STEPs as the shop gets them: 54 round holes of laser parts left for in-house drilling (each on its part's template), 3 bearing seats as pilots 0.50 under (22 H7 through seats 0.25 under, #481; a laser seat smaller for the web), finished on the mill or reamed
+  (#480, C1) every laser STEP has exactly two face levels along its sheet's normal (planes only), so a laser-only vendor cuts what it gets; a pocket is an in-house mill step (15-21, 15-22): 27 laser parts: ok
   (#480, #461's requote) every cut of a SendCutSend laser STEP keeps SendCutSend's instant-quote web to the outline and every other cut (0.056 in up to .187, 0.075 in at .250; a hole under it is drilled in house, a seat's pilot drawn smaller): ok, least margin 0.04
   (#480, C3) 38 countersink or counterbore pilots lasered at SendCutSend's least hole or more (the countersink or counterbore in house, each on its notes file's own line; no SendCutSend countersinking)
   (#427) every hole a laser part's STEP leaves out is a hole of the fastener table, so its template shows it: ok
-  (#458) every round face (cylinder or cone) of every part's model has a line in its _holes.txt, and every part with one has the file: 513 faces in 84 parts: 386 fastener holes (H), 4 seats (S), 4 screw access holes (A), 119 other (P): ok
-  (#473) tapped holes of laser and machined parts: 69 tapped by SendCutSend in 13 parts (each STEP has them at its tap size: order those parts with tapping), 34 tapped in house:
+  (#458) every round face (cylinder or cone) of every part's model has a line in its _holes.txt, and every part with one has the file: 511 faces in 84 parts: 384 fastener holes (H), 3 seats (S), 4 screw access holes (A), 120 other (P): ok
+  (#473) tapped holes of laser and machined parts: 67 tapped by SendCutSend in 12 parts (each STEP has them at its tap size: order those parts with tapping), 34 tapped in house:
     SendCutSend taps: 15-31_Bearing_carrier_v07_6061_15mm_4pcs_machined 2
     SendCutSend taps: 15-44_Cart_carriage_C_v07_6061_1pcs_machined 3
     SendCutSend taps: 15-45_Cart_carriage_D_v07_6061_1pcs_machined 3
@@ -787,7 +793,6 @@ Part files
     SendCutSend taps: 15-26_Lib_pad_disc_B_v03_6061_6.35mm_1pcs_laser 3
     SendCutSend taps: 15-12_Lib_spine_fin_v06_6061_4.76mm_1pcs_laser 2
     SendCutSend taps: 15-11_Lib_spine_foot_v04_6061_1pcs_machined 8
-    SendCutSend taps: 15-16_Lib_shaft_block_v07_6061_10mm_1pcs_machined 2
     SendCutSend taps: 15-87_Tie_bracket_cart_v01_6061_1pcs_machined 2
     in house: 15-41_Cart_base_bar_v07_1018_6.35mm_1pcs_laser 2 (the part, 17.8 x 85.7, is under SendCutSend's least part for tapping, 24.1 x 38.1)
     in house: 15-42_Cart_idler_block_v03_6061_4.75mm_1pcs_laser 3 (the part, 18.0 x 46.9, is under SendCutSend's least part for tapping, 24.1 x 38.1)
