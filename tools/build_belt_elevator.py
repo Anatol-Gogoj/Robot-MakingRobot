@@ -2556,7 +2556,9 @@ CG = dict(
     # B, which reaches z 334.5 at the top of its travel (A's reaches 331.0, under the ring)
     TopCutA=(47.0, 98.0, 169.0), ArmSlotB=(68.0, 76.5),
     # a notch under the top ring over the fin's top (332.09), to 1.0 over it, so the ring stays one piece there
-    TopCutFin=dict(A=(47.0, 54.0, 150.0, 176.0), B=(47.0, 54.0, 198.0, 234.0)), FinNotchZ=333.1,
+    TopCutFin=dict(A=(47.0, 54.0, 150.0, 176.0), B=(47.0, 54.0, 198.0, 234.0)), FinNotchZ=333.6,
+    # CHANGED (#482, storage lead): the notch 1.5 over the fin's top (332.09), was 1.0; the lift-off sweep takes the
+    # notched ring, so the fin's top stands 1.5 under the swept ring (the gate, LiftGap, is 1.0)
     BeamArmClear=1.2,                # the top ring kept this far off the library beam arms in plan (SI.BeamMounts)
     # tab on 15-14 (TabZ band, as the beam mounts' tabs: under the head's inner volume at 338.9), clear of the beam
     # leads on the plate (SI.BeamLeads), the head angles' screw heads (x <= 64.4) and the hole (from y 185.1): x span,
@@ -2574,6 +2576,9 @@ CG = dict(
     # head under the base ring, radial r 50..70, 12 wide, z 85..97
     LegDeg=dict(A=(240.0, 330.0), B=(30.0, 120.0)), LegPostR=5.0, LegHead=(50.0, 70.0, 6.0, 85.0),
     Lift=250.0,                      # the lift-off check's travel, seated to +250 (C10 reviewer fix)
+    # ADDED (#482, storage lead 2026-12-09, as #487): the swept cage keeps LiftGap to every part it is not seated on,
+    # LiftGapBeam to the beam arms and holders (an optical alignment a knock would move)
+    LiftGap=1.0, LiftGapBeam=2.0,
     XMin=1.5,                        # both rings cut 0.5 inside the column keep-ins' x 1.0 (SI LibraryTower)
     Mark=dict(Depth=0.6, ArrowDeg=(258.0, 282.0), MaxDeg=300.0),   # deboss: the front arrows, the MAX tick
 )
@@ -2651,8 +2656,11 @@ def CageParts(g):
                 elif e[0] in ("box", "tab"):
                     band = band.cut(Box(e[1] - c_, e[2] + c_, e[3] - c_, e[4] + c_, z0 - 1, z1 + 1))
         band = band.cut(Box(-100.0, CG["XMin"], cy - 100.0, cy + 100.0, z0 - 1, z1 + 1)).removeSplitter()
-        bandLift = band              # the lift-off sweep takes the band without the notch (conservative)
         fa, fb, fc, fd = CG["TopCutFin"][key]
+        # CHANGED (#482, storage lead): the lift-off sweep takes the notched band, as two prisms: outside the notch's
+        # plan from z0, over it from FinNotchZ (the notch is 1.5 over the fin's top)
+        nbox = Box(fa, fb, fc, fd, z0 - 1, z1 + 1)
+        bandLift = [(band.cut(nbox).removeSplitter(), z0, z1), (band.common(nbox).removeSplitter(), CG["FinNotchZ"], z1)]
         band = band.cut(Box(fa, fb, fc, fd, z0 - 1, CG["FinNotchZ"])).removeSplitter()
         tx0, tx1 = CG["TabX"]
         ty0, ty1 = CG["TabY"][key]
@@ -2671,7 +2679,7 @@ def CageParts(g):
             bridge = Box(tx0, tx1, ny1 + P["MinGap"], ty1, bz0, tz1).cut(clr)
             lip = Box(tx0, tx1, ny1, ny1 + P["MinGap"], hz1, tz1)
         top = band.fuse(over).fuse(bridge).fuse(lip).removeSplitter()
-        lift = [(bandLift, z0, z1), (bridge, bz0, tz1), (over.fuse(lip).removeSplitter(), hz1, tz1)]
+        lift = bandLift + [(bridge, bz0, tz1), (over.fuse(lip).removeSplitter(), hz1, tz1, {"LibHeadPlate"})]
         for nm, x, y, kind in rods:
             top = top.cut(Cyl(rr, z0 - 1, tz1 + 1, x, y))
         # deboss (C10 d, C11): two arrows pointing at the label pass (front, 270), the MAX tick (S0 is 7.0 over the
@@ -2706,7 +2714,7 @@ def CageParts(g):
         pr, pa = CG["Peg"][key]
         px, py = _Polar(cx, cy, pr, pa)
         peg = Cyl(CG["PegR"], CG["PegZ"], b0, px, py)
-        lift = [(base.removeSplitter(), b0, b1), (peg, CG["PegZ"], b0)]
+        lift = [(base.removeSplitter(), b0, b1), (peg, CG["PegZ"], b0, {"CageSocket" + key})]
         base = base.fuse(peg)
         for nm, x, y, kind in rods:
             base = base.cut(Cyl(rr, b0 - 0.01, b1 + 1, x, y))
@@ -5650,9 +5658,9 @@ def CageLiftChecks(g, fixed, refs):
     """ADDED (#482, C10 reviewer fix): each cage (rings and rods as one unit, the thumb screw out) lifted from seated
     to +CG Lift, as a swept volume (each prism of its parts from its bottom to its top + Lift), against every fixed part
     (the beam arms and holders, 15-14, the StorageTie, the fin), the C and D tubes, the other cage and its legs, and
-    both towers' moving parts at five library and two cartridge states: no overlap (> 0.01 mm^3) anywhere, so no rod or
-    ring stands under a beam arm, the head plate or a tie in plan. The designed seats (CageSeats) are below the sweep's
-    start. Reported: the nearest part to each sweep and each seat's gap; the rods' place against the pad; the key rods
+    both towers' moving parts at five library and two cartridge states: no overlap (> 0.01 mm^3) and at least CG LiftGap
+    (LiftGapBeam to the beam arms and holders) to every part a prism is not seated on (CHANGED, #482 storage lead: the
+    gate was overlap only), so no rod or ring stands under a beam arm, the head plate or a tie in plan. Reported: the nearest part to each sweep and each seat's gap; the rods' place against the pad; the key rods
     against a mask seated 120 deg off."""
     out, bad = ["Library cages (#482): lift-off as one unit, seated to +%.0f" % CG["Lift"]], 0
     states = [("lib", t) for t in (0.0, 0.25, 0.5, 0.75, 1.0)] + [("cart", 0.0), ("cart", 1.0)]
@@ -5663,30 +5671,48 @@ def CageLiftChecks(g, fixed, refs):
         unit = [it for it in refs if it.Name.startswith(CageLiftNames(key))]
         sweeps = []
         for it in unit:
-            for sh, z0, z1 in getattr(it, "Lift", []):
-                sweeps.append((it.Name, _LiftSweep(sh, z0, z1, CG["Lift"])))
+            for pr_ in getattr(it, "Lift", []):
+                sh, z0, z1 = pr_[:3]
+                if sh.isNull() or sh.Volume < 1e-6:
+                    continue
+                # CHANGED (#482, storage lead): each prism names the parts it is seated on (its 4th field), the
+                # only parts it may come nearer than LiftGap to
+                sweeps.append((it.Name, _LiftSweep(sh, z0, z1, CG["Lift"]), pr_[3] if len(pr_) > 3 else set()))
         own = set(it.Name for it in unit)
         others = [(it, "fixed") for it in fixed] + [(it, "ref") for it in refs if it.Name not in own and
                                                       it.Role != "zone"] + mv
-        hits, near = [], (1e9, "")
-        for nm, sw in sweeps:
+        hits, near, nearB = [], (1e9, ""), (1e9, "")
+        for nm, sw, seats in sweeps:
             for it, st in others:
-                if not Near(sw, it.Shape, 3.0):
+                # the cage lifts off its own loose legs (they carry the base ring's far side): seated
+                if it.Name in seats or it.Name.startswith("CageLeg" + key):
+                    continue
+                beam = it.Name.startswith("Beam")
+                need = CG["LiftGapBeam"] if beam else CG["LiftGap"]
+                if not Near(sw, it.Shape, need + 1.0):
                     continue
                 v = Overlap(sw, it.Shape)
                 if v > 0.01:
                     hits.append("%s/%s %.2f mm^3 (%s)" % (nm, it.Name, v, st))
                     continue
-                if (it.Name, nm) in CageSeats or it.Name.startswith("CageLeg" + key):
-                    continue
                 d = Gap(sw, it.Shape)
-                if d < near[0]:
+                if d < need - 1e-6:
+                    hits.append("%s to %s %.2f, under %.1f (%s)" % (nm, it.Name, d, need, st))
+                if beam and d < nearB[0]:
+                    nearB = (d, "%s to %s, %s" % (nm, it.Name, st))
+                if not beam and d < near[0]:
                     near = (d, "%s to %s, %s" % (nm, it.Name, st))
         bad += len(hits)
-        top = max(sw.BoundBox.ZMax for nm, sw in sweeps)
-        out.append("  cage %s (%d parts, %d prisms), swept to z %.1f: %s" % (
-            key, len(unit), len(sweeps), top, ("ok; nearest %.2f (%s)" % near) if not hits else
-            "BLOCKED: " + "; ".join(hits[:12])))
+        top = max(sw.BoundBox.ZMax for nm, sw, seats in sweeps)
+        nTxt = ("%.2f (%s)" % near) if near[1] else "none within %.1f" % (CG["LiftGap"] + 1.0)
+        bTxt = ("%.2f (%s)" % nearB) if nearB[1] else "none within %.1f" % (CG["LiftGapBeam"] + 1.0)
+        out.append("  cage %s (%d parts, %d prisms), swept to z %.1f, gate %.1f (%.1f to the beam arms and holders): "
+                   "%s; nearest %s, to a beam part %s" % (
+                       key, len(unit), len(sweeps), top, CG["LiftGap"], CG["LiftGapBeam"],
+                       "ok" if not hits else "FAILED: " + "; ".join(hits[:12]), nTxt, bTxt))
+        out.append("    guidance: only the base ring's peg in its fin socket (0.30 a side) guides the first %.1f of the "
+                   "lift; past it nothing guides the cage, so the gate assumes a straight lift" % (
+                       CG["SocketZ"][1] - (CG["SocketZ"][0] + 3.0)))
         for a, b in sorted(CageSeats):
             if b.endswith(key):
                 sa = [it for it in fixed if it.Name == a][0].Shape

@@ -610,6 +610,9 @@ def ApplyChanged480():
             Problem("%s: #480 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
         if pid in Changed482:            # ADDED (#482): name the file to requote, #482's, after #480's change
             ver = "%s (now %s with #482)" % (ver, PartVersion(pid))
+        if pid in Quote482:              # ADDED (#482): quoted on #482's file (ApplyRequotePrices): to buy
+            ln["Notes"] = ln["Notes"] + " #480 (12-09 teardown) changed it first: %s." % what
+            continue
         last = ("the last quote $%.2f each (%s, the previous file)" % (ln["Unit price"], ln["Price date"])
                 if isinstance(ln["Unit price"], (int, float)) else "no earlier price")
         if pid in Quote480Prev:          # ADDED (#480): its 5cba29e file's price, before the web gate changed it
@@ -655,6 +658,8 @@ Changed482 = {
 Quote482 = {
     "15-12": ("v06", 46.84, "6061-T6 .187, 2 x M3 taps, deburred, no flags; arrives Dec 14"),
     "15-85": ("v02", 2.58, ".135 CRS, the 4-piece unit price ($10.32 for 4), no finish offered; arrives Dec 14"),
+    # ADDED (coordinator 2026-12-09): SendCutSend's quote of f2a05d8's 15-14 v09 (#480's 12 taps and #482's 3)
+    "15-14": ("v09", 36.31, "6061-T6 .187, 15 x M3 taps accepted, deburred, no flags; arrives Dec 14"),
 }
 Quote482Ref = "SendCutSend quote of the #482 files 2026-12-09"
 
@@ -1510,6 +1515,12 @@ def WriteCsv(path, rows):
             w.writerow(r)
 
 
+# ADDED (#482): the McMaster lines #482 read (the cage rods and their lock screws): part number -> what was read
+Read482 = {"1274T45": "303 stainless rod, 6 mm diameter -0.03/0, 6 ft and 3 ft lengths",
+           "92545A115": "18-8 stainless low-profile knurled-head thumb screw, M3 x 0.5 x 9 mm, head 8 x 5"}
+Read482Check = "read by builder #482 on 2026-12-09, not reviewed by the storage lead"
+
+
 def Main():
     TowerLines()
     TowerCrossCheck()
@@ -1528,6 +1539,11 @@ def Main():
             ln["Lead check"] = LeadCheck[ln["Source"]]
         elif ln["Subsystem"] == "enclosure":
             ln["Lead check"] = "not asked (enclosure paused)"
+        # ADDED (#482, storage lead 2026-12-09): the cage rods and lock screws were read by #482's builder and are not
+        # reviewed by the storage lead; no line claims a check that did not happen
+        if ln["Vendor part number"] in Read482:
+            ln["Lead check"] = Read482Check + ": " + Read482[ln["Vendor part number"]]
+            ln["Price date"] = "2026-12-09"
     ordered = Order()
     for ln in ordered:
         if ln["Status"] == "to buy" and not isinstance(ln["Qty"], (int, float)):
