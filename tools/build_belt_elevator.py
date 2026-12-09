@@ -410,8 +410,8 @@ PartFiles = {
     "TubeC": "15-61_Cart_tube_C_v03_1pcs_N0.4_PETG",
     "TubeD": "15-62_Cart_tube_D_v03_1pcs_N0.4_PETG",
     # ADDED (#475): the magazine seat (storage lead's numbers 15-89 to 15-97)
-    "MagazineSeat": "15-89_Cart_magazine_seat_v01_1pcs_N0.4_PETG",
-    "MagazineSeatCBack": "15-97_Cart_magazine_seat_C_back_v01_1pcs_N0.4_PETG",     # 15-91/92 kept for CB2
+    "MagazineSeat": "15-89_Cart_magazine_seat_v02_1pcs_N0.4_PETG",     # CHANGED (#498): v02, the ribs
+    "MagazineSeatCBack": "15-97_Cart_magazine_seat_C_back_v02_1pcs_N0.4_PETG",     # 15-91/92 kept for CB2
     # ADDED (#387): the storage beams' printed holders and mounts (SI.BeamPlaces, SI.BeamMounts)
     "BeamHolder": "15-50_Beam_holder_v02_8pcs_N0.4_PETG",
     "BeamMountLibraryARx": "15-51_Beam_arm_A_rx_v03_1pcs_N0.4_PETG",
