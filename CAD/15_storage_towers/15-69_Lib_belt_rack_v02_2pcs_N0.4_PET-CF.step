@@ -1,7 +1,7 @@
 ISO-10303-21;
 HEADER;
 FILE_DESCRIPTION(('FreeCAD Model'),'2;1');
-FILE_NAME('Open CASCADE Shape Model','2026-12-08T09:58:57',('FreeCAD'),(
+FILE_NAME('Open CASCADE Shape Model','2026-12-09T02:11:43',('FreeCAD'),(
     'FreeCAD'),'Open CASCADE STEP processor 7.8','FreeCAD','Unknown');
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
 ENDSEC;
@@ -14,8 +14,8 @@ DATA;
 #4 = PRODUCT_DEFINITION_SHAPE('','',#5);
 #5 = PRODUCT_DEFINITION('design','',#6,#9);
 #6 = PRODUCT_DEFINITION_FORMATION('','',#7);
-#7 = PRODUCT('Open CASCADE STEP translator 7.8 57',
-  'Open CASCADE STEP translator 7.8 57','',(#8));
+#7 = PRODUCT('Open CASCADE STEP translator 7.8 59',
+  'Open CASCADE STEP translator 7.8 59','',(#8));
 #8 = PRODUCT_CONTEXT('',#2,'mechanical');
 #9 = PRODUCT_DEFINITION_CONTEXT('part definition',#2,'design');
 #10 = ADVANCED_BREP_SHAPE_REPRESENTATION('',(#11,#15),#243);
@@ -198,14 +198,14 @@ DATA;
 #187 = ORIENTED_EDGE('',*,*,#188,.F.);
 #188 = EDGE_CURVE('',#56,#180,#189,.T.);
 #189 = LINE('',#190,#191);
-#190 = CARTESIAN_POINT('',(-5.56,10.5,6.7));
+#190 = CARTESIAN_POINT('',(-5.81,10.5,6.7));
 #191 = VECTOR('',#192,1.);
 #192 = DIRECTION('',(1.,0.,0.));
 #193 = ORIENTED_EDGE('',*,*,#55,.T.);
 #194 = ORIENTED_EDGE('',*,*,#188,.T.);
 #195 = CYLINDRICAL_SURFACE('',#196,1.7);
 #196 = AXIS2_PLACEMENT_3D('',#197,#198,#199);
-#197 = CARTESIAN_POINT('',(-5.56,10.5,5.));
+#197 = CARTESIAN_POINT('',(-5.81,10.5,5.));
 #198 = DIRECTION('',(1.,0.,0.));
 #199 = DIRECTION('',(-0.,0.,1.));
 #200 = ADVANCED_FACE('',(#201),#220,.F.);
@@ -223,14 +223,14 @@ DATA;
 #212 = ORIENTED_EDGE('',*,*,#213,.F.);
 #213 = EDGE_CURVE('',#67,#205,#214,.T.);
 #214 = LINE('',#215,#216);
-#215 = CARTESIAN_POINT('',(-5.56,10.5,18.7));
+#215 = CARTESIAN_POINT('',(-5.81,10.5,18.7));
 #216 = VECTOR('',#217,1.);
 #217 = DIRECTION('',(1.,0.,0.));
 #218 = ORIENTED_EDGE('',*,*,#66,.T.);
 #219 = ORIENTED_EDGE('',*,*,#213,.T.);
 #220 = CYLINDRICAL_SURFACE('',#221,1.7);
 #221 = AXIS2_PLACEMENT_3D('',#222,#223,#224);
-#222 = CARTESIAN_POINT('',(-5.56,10.5,17.));
+#222 = CARTESIAN_POINT('',(-5.81,10.5,17.));
 #223 = DIRECTION('',(1.,0.,0.));
 #224 = DIRECTION('',(-0.,0.,1.));
 #225 = ADVANCED_FACE('',(#226,#232,#235),#238,.T.);
