@@ -3413,6 +3413,15 @@ def MagazineChecks(g, fixed, refs):
                    "max(MinGap, 0.3) = %.1f: %s" % (key, play, MG["CupUp"], L, MG["TubeStraight"], off, padBore, off,
                                                    padBore - off, notchSide, play, notchSide - play, need,
                                                    "ok" if ok else "FAIL"))
+    # ADDED (#497, storage lead): every pad screw's head at least 1.0 under the face a cartridge lands on: the web
+    # screws' low heads (DIN 7984) stand on the lower layer in the upper's windows
+    lowK = FastData["M3"]["Low"][1]
+    under = PC["PadLayerT"][1] - lowK
+    ok = under >= 1.0 - 1e-9
+    bad += 0 if ok else 1
+    out.append("  pad heads (#497): the web screws' M3 low heads (k %.1f) on the lower layer, in the upper's %.3f windows: "
+               "%.3f under the pad's and the riser's faces (at least 1.0); the P and Q heads hang under a lower layer, "
+               "in no contact face: %s" % (lowK, PC["PadLayerT"][1], under, "ok" if ok else "FAIL"))
     # the D riser in rotation: located by its three screws in the pad's clearance holes, its notches over the pad's
     # within the ledges' side clearance less MinGap
     # CHANGED (#497, storage lead): four layers; each joint's float (shift cl and turn 2 cl over its screw span, at the
@@ -4821,7 +4830,7 @@ HeadAngleLabel = ("library head plate to spine top: 2 steel angles, 1 x M4 tappe
 RingLabel = "library pad ring to disc: 3 x M3 from under the disc's two layers, tapped in the ring (SendCutSend)"
 CarrierLabel = "%s 608 bearing carriers to the sole: 2 x M4 button head each, from above on the foot, tapped in the sole"
 PostLabel = "cartridge base bar and posts to the sole: 1 x M5 each, from the bar's top through the post, tapped in the sole"
-PadLabel = "cartridge pad to web: 3 x M3 socket head in the upper layer's windows, tapped in the web's top edge"
+PadLabel = "cartridge pad to web: 3 x M3 low head (DIN 7984) in the upper layer's windows, tapped in the web's top edge"
 PadHoldLabel = "cartridge pad layers: 3 x M3 x 4 socket head from under the lower layer, tapped in the upper"
 ClampLabel = ("library belt clamp plate and rack to the tab: 2 x M3 through both, tab A into DIN 562 square nuts, tab B "
               "thread-forming in printed pilots")
@@ -5506,7 +5515,7 @@ def MovingFasteners(g, pads):
             s2 = min(s_, wv["sT"] - 4.0)
             xy = (cx + s2 * math.cos(th), cy + s2 * math.sin(th))
             if key == "D":
-                f_ = F_(PadLabel, "M3", "SHCS", V(xy[0], xy[1], pad + lt0), ZN, MG["RiserScrewL"],
+                f_ = F_(PadLabel, "M3", "low", V(xy[0], xy[1], pad + lt0), ZN, MG["RiserScrewL"],
                         [("PadRiserD", "headwin", (win, lt1 + 1.0)), ("PadRiserDL", "clear", fc), ("PadD", "clear", win),
                          ("PadDL", "clear", fc), ("CarriageD", "tap", RiserPast() + 2.0)], key,
                         note="M3 x %.0f through the D riser (#475, #497)" % MG["RiserScrewL"])
@@ -5516,7 +5525,7 @@ def MovingFasteners(g, pads):
                 out.append(f_)
                 continue
             L_ = max(x_ for x_ in ScrewLengths if x_ <= lt0 + FX["PadScrewTap"] + 1e-9)
-            out.append(F_(PadLabel, "M3", "SHCS", V(xy[0], xy[1], pad - PC["PadT"] + lt0), ZN, L_,
+            out.append(F_(PadLabel, "M3", "low", V(xy[0], xy[1], pad - PC["PadT"] + lt0), ZN, L_,
                           [("Pad" + key, "headwin", (win, lt1 + 1.0)), ("Pad%sL" % key, "clear", fc),
                            ("Carriage" + key, "tap")], key))
         for a_, r_ in PC["PadHoldP"]:
@@ -5683,7 +5692,7 @@ def HoleChecks(g, fixed, refs):
                     tagged.append(("material", "%s in %s: hole not in the part's material (%.2f of %.2f mm^3) at %s" % (
                         f.Size, nm, vm, need, "(%.2f, %.2f, %.2f)" % (f.P0.x, f.P0.y, f.P0.z))))
                 wl, wk = HoleWall(f, op, extra, sh, it)
-                rule = SqNutWeb if op == "sqnut" else (HoleWallPrint if it.Role == "printed" else (
+                rule = SqNutWeb if op in ("sqnut", "headwin") else (HoleWallPrint if it.Role == "printed" else (
                     LA["EdgeWallMin"] if op == "tap" and IsEdgeTap(f, it) else HoleWallMetal))     # CHANGED (#497)
                 walls.append((wl, rule, nm, f))
                 if wl < rule - 1e-6:
@@ -8260,6 +8269,9 @@ def EdgeTapChecks(g):
         d = float(sz[1:])
         proof = SqNutProof[sz] * StressArea[sz]
         pHi = tq * 1000.0 / (Mat["TorqueK"][0] * d) if tq else 0.0
+        # ADDED (#497, storage lead): the least preload (K 0.20; none of these joints holds a printed part, so no creep
+        # loss) at least the S1/S3 load
+        pLo = tq * 1000.0 / (Mat["TorqueK"][1] * d) if tq else None
         frac = f1 / (aBo * StressArea[sz])
         aBr = (s_ - slot) * min(s_, t)
         aSh = 2 * h * t
@@ -8267,13 +8279,15 @@ def EdgeTapChecks(g):
         fMax = max(f2, pHi)
         sBr, sSh = fMax / aBr, fMax / aSh
         ok = frac < 0.10 and sBr <= alB + 1e-9 and sSh <= alS + 1e-9 and proof >= Mat["StripSF"] * fMax - 1e-9 and \
-            h >= SqNutWeb - 1e-9
+            h >= SqNutWeb - 1e-9 and (pLo is None or pLo >= f1 - 1e-9)
         bad += 0 if ok else 1
         out.append("    %-40s %s: S1/S3 %.0f N, %.1f %% (< 10); S2 %.0f N, %s; on the larger %.0f N: bearing %.1f MPa "
                    "on %.1f mm^2 (<= %.0f), shear-out %.1f MPa over 2 x %.2f x %.2f (<= %.0f), nut strip %.0f N >= %.1f x "
                    "%.0f  %s  (%s)" % (
                        nm, sz, f1, 100 * frac, f2,
-                       "at %.2f N.m the highest preload %.0f N" % (tq, pHi) if tq else "no torque", fMax, sBr, aBr,
+                       "at %.2f N.m the highest preload %.0f N, the least %.0f N (K %.2f) >= the S1/S3 load" % (
+                           tq, pHi, pLo, Mat["TorqueK"][1]) if tq else "no torque (the take-up sets the tension)", fMax,
+                       sBr, aBr,
                        alB, sSh, h, t, alS, proof, Mat["StripSF"], fMax, "ok" if ok else "FAILED", why))
     # ADDED (#497): tab B's screws thread-form into printed PET-CF pilots (storage lead's rows): the thread's strip,
     # pi d Le / 2 at 0.58 x the print's short-term limit (Mat PrintBearing, ASSUMED), at least StripSF x the highest
@@ -10810,7 +10824,7 @@ def BomFasteners(g, n, items):
          [("M5 screw", 4), ("M5 washer", 8)]),
         (HeadAngleLabel, 0, [("M4 screw", 2), ("M3 screw", 2)]),
         # CHANGED (#475): C's three and D's three (M3 x 16 through the D riser): the third pad has no screws of its own
-        (PadLabel, 1, [("M3 screw", 3 * (n["PadCart"] - 1))]),
+        (PadLabel, 1, [("M3 low head screw (DIN 7984)", 3 * (n["PadCart"] - 1))]),
         (PadHoldLabel, 1, [("M3 screw", 3 * n["PadCart"])]),
         ("cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar", 1, [("M5 screw", 1)]),
         ("cartridge spine tube clamped on the spigot: 2 x M4 from its -x face", 1, [("M4 screw", 2)]),

@@ -338,10 +338,10 @@ D is a lift-out magazine; C has the same ledges and seat but stays seated until 
   the receiver's weight).
 - Pads (#497): each pad is two 6061 layers, a lower 15-46 (.063) and an upper (.125): 15-118 on C and on the D riser,
   15-119 on D's pad. Join each pair first, notches over notches: 3 x M3 x 4 socket head from under the lower layer into
-  the upper's tapped holes, snug. On C, fit the pad with its three M3 x 8 socket heads in the upper's windows, through
+  the upper's tapped holes, snug. On C, fit the pad with its three M3 x 8 low head screws (DIN 7984) in the upper's windows, through
   the lower layer into the web's taps.
 - D riser: lay the riser pair on D's pad pair, notches over notches; the riser's three M3 x 4 heads drop into 15-119's
-  windows. Fit D's three pad screws as M3 x 12 socket heads in the riser's upper windows, through all four layers into
+  windows. Fit D's three pad screws as M3 x 12 low head screws (DIN 7984) in the riser's upper windows, through all four layers into
   the web's taps (5.66 engaged; the taps are 15-45's own, 7.0 deep, so the tip stops 1.35 short of the thread's end and
   cannot bottom); snug. One set clamps both, so the riser cannot turn (a turned riser puts solid plate over a ledge). A
   printed carriage (#409) must recheck the heat-set insert's length and the tip's clearance under it before using
@@ -445,8 +445,8 @@ one and pull F = T / L. Wear eye protection with the small keys. (Storage lead's
 | Cartridge base bar and posts to the sole, M5 x 60 on a washer (#497) | 4 mm | 1.2 N.m | 60 mm | 20.0 N, 2.04 kg |
 | Bearing carriers to the soles, M4 x 10 button head (#497) | 2.5 mm | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
 | Square nut joints, M3: the pad discs to their arms, tab A to its plate, clamp A (#497) | 2.5 mm (2 mm for tab A's button heads) | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
-| Tab B and clamp B into tab B's printed pilots, M3 (#497) | 2.5 mm | 0.25 N.m | 50 mm | 5.0 N, 0.51 kg |
-| Pad rings from under the disc, M3 x 12 (A) and x 8 (B) (#497) | 2.5 mm | 0.2 N.m | 50 mm | 4.0 N, 0.41 kg |
+| Tab B and clamp B into tab B's printed pilots, M3 (#497) | 2.5 mm | 0.25 N.m | 20 mm | 12.5 N, 1.27 kg |
+| Pad rings from under the disc, M3 x 12 (A) and x 8 (B) (#497) | 2.5 mm | 0.2 N.m | 20 mm | 10.0 N, 1.02 kg |
 | MGN12 rails to the library tube, M3 x 8 (ASSUMED torque: read HIWIN's table first, On arrival) | 2.5 mm | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
 | StorageTie: the -x bracket to the arm, and the tie to its brackets, M3 x 8 | 2.5 mm | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
 | StorageTie +x bracket 15-87 to the cartridge spine, 2 x M4 x 8 (at most: an over-torque strips the tube's wall with no warning) | 3 mm | 0.4 N.m | 40 mm | 10.0 N, 1.02 kg |
