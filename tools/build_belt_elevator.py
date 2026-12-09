@@ -2559,7 +2559,9 @@ CG = dict(
     TopCutFin=dict(A=(47.0, 54.0, 150.0, 176.0), B=(47.0, 54.0, 198.0, 234.0)), FinNotchZ=333.6,
     # CHANGED (#482, storage lead): the notch 1.5 over the fin's top (332.09), was 1.0; the lift-off sweep takes the
     # notched ring, so the fin's top stands 1.5 under the swept ring (the gate, LiftGap, is 1.0)
-    BeamArmClear=1.2,                # the top ring kept this far off the library beam arms in plan (SI.BeamMounts)
+    # CHANGED (#482, storage lead): 2.1 (was 1.2), so the cage lifting past the beam arms keeps LiftGapBeam (2.0); both
+    # rings are cut this far off the library beam arms and tabs in plan (SI.BeamMounts)
+    BeamArmClear=2.1,
     # tab on 15-14 (TabZ band, as the beam mounts' tabs: under the head's inner volume at 338.9), clear of the beam
     # leads on the plate (SI.BeamLeads), the head angles' screw heads (x <= 64.4) and the hole (from y 185.1): x span,
     # the far y; on B the bridge from the plate to the ring stands 1.1 over pad arm B (334.5 at the top of travel)
@@ -2619,6 +2621,26 @@ def CageRods(g, key):
     return out
 
 
+def BeamArmCuts(key, z0, z1):
+    """ADDED (#482): the plan cut round column key's library beam arms and tabs, CG BeamArmClear off them, z0..z1."""
+    c_ = CG["BeamArmClear"]
+    cut = None
+    for side in ("Rx", "Tx"):
+        for e in SI.BeamMounts["Library" + key][side]:
+            if e[0] == "arm":
+                (xa_, ya_), (xb_, yb_), w_ = e[1], e[2], e[3]
+                L_ = math.hypot(xb_ - xa_, yb_ - ya_)
+                bar = Box(-c_, L_ + c_, -w_ / 2 - c_, w_ / 2 + c_, z0, z1)
+                bar.rotate(V(0, 0, 0), V(0, 0, 1), math.degrees(math.atan2(yb_ - ya_, xb_ - xa_)))
+                bar.translate(V(xa_, ya_, 0))
+            elif e[0] in ("box", "tab"):
+                bar = Box(e[1] - c_, e[2] + c_, e[3] - c_, e[4] + c_, z0, z1)
+            else:
+                continue
+            cut = bar if cut is None else cut.fuse(bar)
+    return cut
+
+
 def CageParts(g):
     """ADDED (#482): the library cages (see CG): (refs, fixed). The refs are the lift-off units (rings, rods, the
     thumb screws) and the loose legs; the fixed parts are the fin sockets. Each lift-off item carries .Lift, its pieces
@@ -2643,24 +2665,14 @@ def CageParts(g):
         else:
             xa, xb = CG["ArmSlotB"]
             band = band.cut(Box(xa, xb, cy - 80.0, cy - 50.0, z0 - 1, z1 + 1))
-        c_ = CG["BeamArmClear"]
-        for side in ("Rx", "Tx"):
-            for e in SI.BeamMounts["Library" + key][side]:
-                if e[0] == "arm":
-                    (xa_, ya_), (xb_, yb_), w_ = e[1], e[2], e[3]
-                    L_ = math.hypot(xb_ - xa_, yb_ - ya_)
-                    bar = Box(-c_, L_ + c_, -w_ / 2 - c_, w_ / 2 + c_, z0 - 1, z1 + 1)
-                    bar.rotate(V(0, 0, 0), V(0, 0, 1), math.degrees(math.atan2(yb_ - ya_, xb_ - xa_)))
-                    bar.translate(V(xa_, ya_, 0))
-                    band = band.cut(bar)
-                elif e[0] in ("box", "tab"):
-                    band = band.cut(Box(e[1] - c_, e[2] + c_, e[3] - c_, e[4] + c_, z0 - 1, z1 + 1))
+        band = band.cut(BeamArmCuts(key, z0 - 1, z1 + 1))     # CHANGED (#482): the helper
         band = band.cut(Box(-100.0, CG["XMin"], cy - 100.0, cy + 100.0, z0 - 1, z1 + 1)).removeSplitter()
         fa, fb, fc, fd = CG["TopCutFin"][key]
         # CHANGED (#482, storage lead): the lift-off sweep takes the notched band, as two prisms: outside the notch's
         # plan from z0, over it from FinNotchZ (the notch is 1.5 over the fin's top)
         nbox = Box(fa, fb, fc, fd, z0 - 1, z1 + 1)
-        bandLift = [(band.cut(nbox).removeSplitter(), z0, z1), (band.common(nbox).removeSplitter(), CG["FinNotchZ"], z1)]
+        bandLift = [(band.cut(nbox).removeSplitter(), z0, z1),
+                    (band.common(Box(fa, fb, fc, fd, CG["FinNotchZ"], z1 + 1)).removeSplitter(), CG["FinNotchZ"], z1)]
         band = band.cut(Box(fa, fb, fc, fd, z0 - 1, CG["FinNotchZ"])).removeSplitter()
         tx0, tx1 = CG["TabX"]
         ty0, ty1 = CG["TabY"][key]
@@ -2711,6 +2723,7 @@ def CageParts(g):
         base = base.cut(Box(-100.0, CG["XMin"], cy - 100.0, cy + 100.0, b0 - 1, b1 + 1))
         fy0, fy1 = CG["FinCutY"][key]
         base = base.cut(Box(CG["FinCutX"], CG["FinCutX"] + 40.0, fy0, fy1, b0 - 1, b1 + 1))
+        base = base.cut(BeamArmCuts(key, b0 - 1, b1 + 1))     # ADDED (#482, storage lead): LiftGapBeam on the lift
         pr, pa = CG["Peg"][key]
         px, py = _Polar(cx, cy, pr, pa)
         peg = Cyl(CG["PegR"], CG["PegZ"], b0, px, py)
