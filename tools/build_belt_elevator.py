@@ -4738,8 +4738,9 @@ FX = dict(
     RingScrewR=52.5, RingScrewDeg=(0.0, 120.0, 240.0), RingScrewL={"A": 12.0, "B": 8.0},
     # bias bar to carriage plate A: 4 x M4 flat head from the plate's outer face (flush, so the worm housing passes),
     # tapped in the bar, at x BiasScrewX and BiasScrewDrop under the pad top (off the notch and the tab's screws)
-    # CHANGED (#497): M3 x 14 button heads, tapped in the outer layer (1.85 short of its far face)
-    BiasScrewX=(100.0, 140.0), BiasScrewDrop=(20.0, 60.0), BiasScrewL=14.0,
+    # CHANGED (#497): M3 x 14 button heads, tapped in the outer layer (1.85 short of its far face); the +x pair at x
+    # 128 (140 before): a head at 140 meets the StorageTie's PE lug at the top of the travel
+    BiasScrewX=(100.0, 128.0), BiasScrewDrop=(20.0, 60.0), BiasScrewL=14.0,
     # fin to spine tube: 2 x M4 socket head from the fin's -x face, tapped in the tube's -x wall (z), the tips short of
     # the beam cables in the bore (x >= 63.5)
     FinScrewZ=(180.0, 290.0), FinScrewL=10.0,
@@ -5626,6 +5627,69 @@ def HoleChecks(g, fixed, refs):
         out.append("  reported, not failed: " + x)
     for lbl, why in sorted(HoleExempt.items()):
         out.append("  left out on purpose: %s (%s)" % (lbl, why))
+    out.append("")
+    return out, bad
+
+
+def HeadSweep(g, fixed, refs):
+    """ADDED (#497): HoleChecks seats every head at one snapshot; this sweeps them. Every socket, button or low head of
+    a carriage's screws at every travel state (both towers, SweepSteps + 1 states, the other tower at both ends)
+    against every part but its own joint's and its own carriage's (which move with it and are checked at the
+    snapshot), and every such head of a fixed screw against every moving part at every state: at least HeadGap (LA,
+    the least gap a head may have; a bought head's size is exact, so the travel sweep's MinGap is not asked)."""
+    out, bad = ["Heads over the travel (ADDED #497): every proud head (socket, button, low) of a moving or fixed screw "
+                "against every part that moves past it, %d states per tower, the other tower at both ends, at least "
+                "HeadGap %.1f" % (P["SweepSteps"] + 1, LA["HeadGap"])], 0
+    kinds = {"SHCS": "Shcs", "BHCS": "Bhcs", "low": "Low"}
+
+    def HeadOf(f):
+        dk, k = FastData[f.Size][kinds[f.Kind]]
+        return _Ax(f.P0, f.D, dk / 2, -k, -0.02)
+    statics = [o for o in list(fixed) + list(refs) if o.Role not in ("belt", "zone")]
+    fixedHeads = [(f, HeadOf(f)) for f in FixedFasteners(g) + MagazineFasteners(g) if f.Kind in kinds]
+    worst, fails = {}, []
+    for tower, other in (("lib", "cart"), ("cart", "lib")):
+        for i in range(P["SweepSteps"] + 1):
+            t = i / float(P["SweepSteps"])
+            mv, pads = Moving(g, tower, t)
+            for to in (0.0, 1.0):
+                om, _ = Moving(g, other, to)
+                movers = [m for m in mv + om if m.Role not in ("belt", "zone")]
+                for f in MovingFasteners(g, pads):
+                    if f.Kind not in kinds:
+                        continue
+                    hd = HeadOf(f)
+                    own = set(s_[0] for s_ in f.Stack)
+                    for o in statics + [m for m in movers if m.Mover != f.Mover]:
+                        if o.Name in own or not Near(hd, o.Shape, LA["HeadGap"] + 3.0):
+                            continue
+                        d_ = Gap(hd, o.Shape)
+                        key = (f.Label[:44], f.Mover, o.Name)
+                        if key not in worst or d_ < worst[key][0]:
+                            worst[key] = (d_, "%s t %.2f" % (tower, t))
+                        if d_ < LA["HeadGap"] - 1e-6:
+                            fails.append("%s head of '%s' at %s t %.2f / %s %.2f" % (f.Mover, f.Label[:44], tower, t,
+                                                                                      o.Name, d_))
+                for f, hd in fixedHeads:
+                    own = set(s_[0] for s_ in f.Stack)
+                    for o in movers:
+                        if o.Name in own or not Near(hd, o.Shape, LA["HeadGap"] + 3.0):
+                            continue
+                        d_ = Gap(hd, o.Shape)
+                        key = (f.Label[:44], "fixed", o.Name)
+                        if key not in worst or d_ < worst[key][0]:
+                            worst[key] = (d_, "%s t %.2f" % (tower, t))
+                        if d_ < LA["HeadGap"] - 1e-6:
+                            fails.append("fixed head of '%s' / %s %.2f at %s t %.2f" % (f.Label[:44], o.Name, d_,
+                                                                                       tower, t))
+    fails = sorted(set(fails))
+    bad += len(fails)
+    out.append("  %s" % ("ok" if not fails else "FAILED: %d" % len(fails)))
+    for x in fails[:20]:
+        out.append("    " + x)
+    out.append("  tightest (head of / part, over the travel):")
+    for (lbl, who, on), (d_, at) in sorted(worst.items(), key=lambda kv: kv[1][0])[:8]:
+        out.append("    %-6s %-46s %-24s %5.2f at %s" % (who, lbl, on, d_, at))
     out.append("")
     return out, bad
 
@@ -7645,6 +7709,9 @@ def Checks(g, fixed, refs, brackets, notch):
     hl, hb_ = HoleChecks(g, fixed, refs)      # ADDED (#427)
     out += hl
     bad += hb_
+    hs_, hsb_ = HeadSweep(g, fixed, refs)    # ADDED (#497): every proud head over the travel
+    out += hs_
+    bad += hsb_
     gl_, gb_ = LigamentChecks(g, fixed)      # ADDED (#473, from #409's parked branch: the storage lead's gate)
     out += gl_
     bad += gb_
