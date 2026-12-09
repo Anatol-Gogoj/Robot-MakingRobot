@@ -560,8 +560,9 @@ Changed478 = {
 # what changed))
 Changed482 = {
     "15-12": ("v06", "2 x M3 tapped through for the library cages' fin sockets (15-102, 15-103), SendCutSend taps"),
-    "15-14": ("v08", "4 x M3 tapped through for the cages' locating pins (set screws) and 1 x M3 for the library idler "
-                     "guard 15-105, SendCutSend taps"),
+    "15-14": ("v08", "M3 tapped through for the cages' locating pins (set screws) and the library idler guard "
+                     "15-105: cage A's 2 and the guard's 1 SendCutSend taps; cage B's 2 sit 2.50 from the edge, "
+                     "under SendCutSend's 2.72, so they are drilled and tapped in house from the template"),
 }
 
 

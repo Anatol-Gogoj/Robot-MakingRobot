@@ -3163,7 +3163,7 @@ def MountChecks(g, fixed):
     Res("  the U cable's back channel at y %.1f (r 3, OD ASSUMED 6) to the back end angles: %.2f (at least 3, control box "
         "lead)" % (yBack, dAng), dAng >= 3.0 - 1e-6)
     # ---- 5. the straps
-    out.append("  straps (%s): %d short (15-65, 15-85) and %d bridge (15-66), %.3f CRS on the bars' tops; each sole screw an "
+    out.append("  straps (%s): %d short (15-85, one width since #482) and %d bridge (15-66), %.3f CRS on the bars' tops; each sole screw an "
                "M5 x 25 socket head from above through two M5 washers (1.0 each, ASSUMED), the strap %.3f and a spacer "
                "%.2f (OD %.3f, ASSUMED stock; cut at assembly to the bar's top less the sole's measured thickness, so "
                "the tip stays the same over the bottom after a fly-cut), tapped %.2f into the sole: %.2f of thread, the "
