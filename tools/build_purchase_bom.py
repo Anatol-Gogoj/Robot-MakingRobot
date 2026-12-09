@@ -548,6 +548,26 @@ def Requote473(ln, pid, price, how):
                    % (ver, what, Requote461, price, how)) + ln["Notes"]
 
 
+# ADDED (#478): the cut parts whose SendCutSend file #478 changed after #461's quote: "to requote", that price kept in
+# the note only (pid -> (version, what changed))
+Changed478 = {
+    "15-46": ("v04", "four comb notches 14 wide at +-60 and +-120 deg from the web, r 42 out through the rim, corners "
+                     "r 1, for the lift-out tube magazines' ledges (#475, the owner's choice of 2026-12-08)"),
+}
+
+
+def Requote478(ln, pid, price, how):
+    """ADDED (#478): a line whose part #478 changed: to requote; #461's price of the previous file in the note only."""
+    ver, what = Changed478[pid]
+    if PartVersion(pid) != ver:
+        Problem("%s: #478 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
+    ln["Status"] = "to requote"
+    ln["Unit price"] = None
+    ln["Price date"] = ""
+    ln["Notes"] = ("REQUOTE %s (#478): %s. %s quoted the previous file at $%.2f each (%s). " % (
+        ver, what, Requote461, price, how)) + ln["Notes"]
+
+
 def ApplyCnc():
     """ADDED (owner 2026-12-08): put #461's SendCutSend CNC quotes on the lines of CncPrices, Required and to buy; a
     part whose file on main is not the version quoted is a problem, not a guess."""
@@ -590,6 +610,9 @@ def ApplyRequotePrices():
             continue
         price, how, extra = RequotePrices[pid]
         seen.add(pid)
+        if pid in Changed478:            # ADDED (#478)
+            Requote478(ln, pid, price, how)
+            continue
         if pid in Changed473:            # ADDED (#473)
             Requote473(ln, pid, price, how)
             continue

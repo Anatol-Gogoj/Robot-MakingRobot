@@ -1,14 +1,14 @@
 "Totals of the lines to buy, before shipping and tax. Unpriced lines count 0: see the Unpriced column."
 
 Tier,To buy,Unpriced to buy,Check first,Held (no total),Meaning
-Required,3843.93,2,183.52,0,the RMR cannot run its process without it
+Required,3812.95,2,183.52,0,the RMR cannot run its process without it
 Tier 1,256.51,6,0,13,an enhancement the machine can run without for now
 Tier 2,326.98,11,0,9,a later enhancement
-All,4427.42,19,183.52,22,
+All,4396.44,19,183.52,22,
 Required without the storage towers,411.78,,,,"Required by issue #452's definition, which names the towers; the storage lead (2026-12-08) would make the section Tier 1 as a whole, since the machine runs without the towers (filters pressed by hand). The owner decides; the Summary gives the Required total both ways."
 
 Subsystem,Required,Tier 1,Tier 2,All tiers,Check first,Held lines
-storage towers,3432.15,0,14.66,3446.81,0,1
+storage towers,3401.17,0,14.66,3415.83,0,1
 control box,275.79,0.84,0,276.63,183.52,3
 operator panel,88.04,0,0,88.04,0,0
 frame,10.38,0,0,10.38,0,0
@@ -27,15 +27,15 @@ Mouser,56.0,30.74,0,86.74,0,5
 Peerless-AV,49.0,0,0,49.0,0,1
 RobotShop,0,132.83,0,132.83,0,2
 STOVIL,129.8,0,0,129.8,0,1
-SendCutSend,458.8,0,0,458.8,0,27
+SendCutSend,427.82,0,0,427.82,0,26
 SendCutSend CNC,1676.64,0,0,1676.64,0,6
 StepperOnline,23.06,11.53,0,34.59,0,2
 TRC Electronics,43.82,0,0,43.82,0,1
 VXB,39.98,0,0,39.98,0,1
 
 Status,Lines,Meaning
-to buy,152,buy in this order
-to requote,0,"its part files are final (#427: holes, fits, notes, template or drawing): requote with them, then buy; the 12-07 quote in the notes was for a blank"
+to buy,151,buy in this order
+to requote,1,"its part files are final (#427: holes, fits, notes, template or drawing): requote with them, then buy; the 12-07 quote in the notes was for a blank"
 check first,9,on an earlier request that was most likely never placed: buy only if it never arrived
 held,22,"do not order yet: waits on a part choice, a measurement or a bench step (see the notes)"
 already ordered,22,on an earlier request; do not buy again
