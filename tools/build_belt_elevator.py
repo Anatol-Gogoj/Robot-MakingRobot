@@ -279,7 +279,7 @@ PartFiles = {
     "LibSpineFin": "15-12_Lib_spine_fin_v05_6061_4.76mm_1pcs_laser",
     # CHANGED (#442): v04, grown into the library sole plate under the whole library tower (SI.Soles), with its holes
     # CHANGED (#441): v05, the worm housing's 4 holes tapped M3 at the floor's corners (were M3 countersunk from below)
-    "LibBasePlate": "15-13_Lib_sole_plate_v07_6061_6.35mm_1pcs_laser",
+    "LibBasePlate": "15-13_Lib_sole_plate_v07_MIC-6_6.35mm_1pcs_laser",
     # CHANGED (#417): v04, the web joins the arm. CHANGED (#439): v05, its wide part over the wider cheeks (to x 132.75)
     "LibHeadPlate": "15-14_Lib_head_plate_v07_6061_4.76mm_1pcs_laser",     # CHANGED (#458): 2 x M3 counterbores
     # CHANGED (#439): the cheeks hang on draw screws and differ (LA CheekXSide): 15-15 is the hub (-y) cheek, v04, and
@@ -357,7 +357,7 @@ PartFiles = {
     # CHANGED (#442): v02, its foot on the cartridge sole and its leg cut to 19.05 (the top stays at z 25.4)
     "IdlerBlockAngleCD": "15-59_Cart_idler_block_angle_v03_steel_angle_1x1x0.125in_1pcs_stock",
     # ADDED (#442): the cartridge sole plate, the straps that hold the soles to the bars, the bars' end angles
-    "CartSolePlate": "15-63_Cart_sole_plate_v04_6061_6.35mm_1pcs_laser",     # CHANGED (#441): v02, as 15-13 v05
+    "CartSolePlate": "15-63_Cart_sole_plate_v04_MIC-6_6.35mm_1pcs_laser",     # CHANGED (#441): v02, as 15-13 v05
     # CHANGED (#427): J3 and J4 are 18 wide, J1 and J2 20 (SI.SoleJoints): two parts, 15-65 (20) and 15-85 (18)
     "StrapShort": "15-65_Storage_strap_short_v02_mild_steel_3.43mm_2pcs_laser",     # CHANGED (#460): .135 CRS
     "StrapShortNarrow": "15-85_Storage_strap_short_narrow_v02_mild_steel_3.43mm_2pcs_laser",
@@ -1115,6 +1115,9 @@ PC = dict(
 # ---- CHANGED, new (lane cart-fixed): materials for the structural checks (v2 brief)
 Mat = dict(
     PetgE=2000.0, PetgESus=1000.0, PetgAllowSus=15.0, PetgAllow=30.0,    # brief: E short/sustained (ASSUMED), allowables
+    # ADDED (#473, storage lead 2026-12-08: the soles are MIC-6 cast plate, a fly-cut the fallback): MIC-6's tensile
+    # yield, 15 ksi, from sendcutsend.com/materials/mic-6-cast-aluminum (read 2026-12-08): every sole check uses it
+    SoleYield=103.4,
     AlE=69000.0, AlG=26000.0, AlYield=276.0,                             # brief: 6061-T6; G 26 GPa ASSUMED
     StE=200000.0, StG=80000.0, StYield=370.0,                            # brief: E; G and 1018 CD yield ASSUMED
     ShaftYield=350.0, BoltYield=640.0,                                   # 5 mm idler shaft, 8.8 bolts: ASSUMED
@@ -2705,7 +2708,7 @@ def MountChecks(g, fixed):
     byName = {it.Name: it for it in fixed}
     out.append("Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface %s)" % SI.Version)
     out.append("  owner 2026-12-07: \"We cannot screw into the bench at this time.\" Two 2020 bars between the gantry's lower "
-               "members, two 6061 sole plates %.2f thick, straps on the bars' top slots; parts screw onto the soles from "
+               "members, two MIC-6 sole plates %.2f thick, straps on the bars' top slots; parts screw onto the soles from "
                "below (ISO 10642 flush with the bottom) before a sole goes down" % SoleT)
     # ---- 1. what stands on the bench
     benchOk = re.compile(r"^(Bar[LM]$|BarEndAngle|LibBasePlate$|CartSolePlate$|StowPointPost$|RiserTiePost$)")
@@ -2905,8 +2908,8 @@ def MountChecks(g, fixed):
     # formula) against that worst load
     engS = 25.0 - 2.0 - SI.StrapT - SI.SpacerL
     leS = engS - Mat["LeadIn"]["M5"]
-    stripS = math.pi * 5.0 * leS / 2 * 0.58 * Mat["AlYield"]
-    Res("  sole screws (M5 x 25, rev H): %.2f of thread in the 6061 sole (%.2f before rev H), Le %.2f less the lead-in: "
+    stripS = math.pi * 5.0 * leS / 2 * 0.58 * Mat["SoleYield"]     # CHANGED (#473): MIC-6
+    Res("  sole screws (M5 x 25, rev H): %.2f of thread in the MIC-6 sole (%.2f before rev H), Le %.2f less the lead-in: "
         "strip %.0f N against the %.0f N worst (Joints): SF %.1f (>= 1.5); the soles stand on their spacers and the "
         "bench, never on the straps, so StrapT moves no tower seat or pick" % (
             engS, 25.0 - 2.0 - 3.175 - SI.SpacerL, leS, stripS, Fs, stripS / Fs), stripS / Fs >= 1.5)
@@ -2957,24 +2960,26 @@ def MountChecks(g, fixed):
              "each bearing tilts up to %.2f mrad (%.1f arcmin) against the shaft's line, %s the %.0f arcmin upper "
              "guideline (SI.BearingTiltGuide: SKF's single row deep groove figure, about 2 to 10, read through a "
              "reseller's copy, not SKF's own catalogue). Acceptance on receipt: this sole bowed at most %.3f over its "
-             "%.1f along %s (straightedge along the shaft), else it is re-cut in MIC-6 (storage lead's rule)%s" % (
+             "%.1f along %s (straightedge along the shaft), else the owner fly-cuts that area flat, the sole at least "
+             "%.1f thick (storage lead's rule)%s" % (
                  nm.lower(), len(names), span, axis, SI.SoleFlatness, lMax, kap, 1000.0 * tilt, am,
-                 "OVER" if am > SI.BearingTiltGuide else "under", SI.BearingTiltGuide, acc, lMax, axis,
+                 "OVER" if am > SI.BearingTiltGuide else "under", SI.BearingTiltGuide, acc, lMax, axis, SI.SoleMinT,
                  "; the third 608 (y 204) sits past the carriage hole, on the region the two ligaments join, which a "
                  "uniform bow does not model" if nm == "Library" else ""))
         accept[nm] = (acc, lMax, axis)
-    Warn("    receipt (storage lead, 2026-12-08): the owner fly-cuts each sole's top flat on the knee mill (one setup, "
-         "lightly clamped, at most the measured bow off, the sole at least %.1f thick), then a straightedge and feelers "
-         "along its drive shaft: the library sole within %.3f over %.0f along %s, the cartridge sole within %.3f over "
-         "%.1f along %s; a sole that still fails is re-cut in MIC-6 (its S1 check rerun with a yield read then). The "
-         "machined top is the parts' datum; the bottom's bow goes into the shims" % (
-             (SI.SoleMinT,) + accept["Library"] + accept["Cartridge"]))
+    # CHANGED (#473, storage lead 2026-12-08): MIC-6 cast plate first, a fly-cut the fallback (the old text reversed)
+    Warn("    receipt (storage lead, 2026-12-08): both soles are MIC-6 cast plate (machined both faces; the sole checks "
+         "take its yield, Mat SoleYield). On arrival a straightedge and feelers along each drive shaft line: the "
+         "library sole within %.3f over %.0f along %s, the cartridge sole within %.3f over %.1f along %s. A sole over "
+         "its limit: the owner fly-cuts that area flat on the knee mill (one setup, lightly clamped), the sole still "
+         "at least %.1f thick. The top is the parts' datum; the bottom's bow goes into the shims" % (
+             accept["Library"] + accept["Cartridge"] + (SI.SoleMinT,)))
     # ---- 8. the library sole round its carriage hole (S1)
     F2 = LA["StallN"]
     hangA = sum(Weight(it) for it in LibCarriage(g, "A", g["LibPMax"]) if it.Role != "belt") + LA["StackN"]
     sp = SpineSection()
     m2 = hangA * 30.0 + F2 * abs(g["Col"]["A"][1] - P["LibPadR1"] - sp["yc"])     # the spine's S2 base moment (Joints)
-    allow = Mat["AlYield"] / Mat["YieldSF"]
+    allow = Mat["SoleYield"] / Mat["YieldSF"]          # CHANGED (#473): MIC-6
     hx = [r for r in SI.Soles["Library"]["Rects"]]
     wW = hx[1][1] - hx[1][0]                          # the west ligament beside the hole (x 23..94.5)
     wE = hx[3][1] - hx[3][0]                          # the east one (x 148.5..173)
@@ -2983,12 +2988,19 @@ def MountChecks(g, fixed):
     fC = SI.HousingUplift                              # #441: a crash's separating force on a worm housing, up
     lE = math.hypot(SI.SoleJoints[2][4][0][0] - 125.0, SI.SoleJoints[2][4][0][1] - 139.0)
     sE = 6.0 * fC * lE / (wE * tS ** 2)
-    Res("  library sole round its carriage hole (S1, 6061-T6, allowable %.0f MPa, at the fly-cut sole's least %.2f): "
-        "the spine's S2 base moment %.2f N.m "
-        "all across the west ligament (%.1f wide): %.0f MPa; a crash's %.0f N up on the worm housing all into J3 "
-        "through the east ligament (%.1f wide, lever %.0f): %.0f MPa (both conservative: the sole bears on the bench "
-        "and its own straps hold each region)" % (allow, tS, m2 / 1000.0, wW, sW, fC, wE, lE, sE),
-        max(sW, sE) <= allow + 1e-6)
+    # CHANGED (#473, storage lead 2026-12-08): the crash is a fault load (an unbounded Z stall), checked against MIC-6's
+    # yield as the 15-31 crash rows are, and reported; under a margin of 1.5 to yield the region goes on the crash
+    # inspection (SI.OperatingRules, ASSEMBLY.md)
+    Res("  library sole round its carriage hole (S2, MIC-6, allowable %.0f MPa, at a fly-cut sole's least %.2f): "
+        "the spine's S2 base moment %.2f N.m all across the west ligament (%.1f wide): %.0f MPa (conservative: the "
+        "sole bears on the bench and its own straps hold each region)" % (allow, tS, m2 / 1000.0, wW, sW),
+        sW <= allow + 1e-6)
+    Res("  library sole round its carriage hole, a FAULT load (an unbounded Z stall, reported against MIC-6's yield "
+        "%.1f): a crash's %.0f N up on the worm housing all into J3 through the east ligament (%.1f wide, lever %.0f): "
+        "%.1f MPa, %.2f to yield%s" % (
+            Mat["SoleYield"], fC, wE, lE, sE, Mat["SoleYield"] / sE,
+            "; under 1.5, so the region is on the crash inspection list" if Mat["SoleYield"] / sE < 1.5 else ""),
+        sE <= Mat["SoleYield"] + 1e-6)
     # ---- 9. the beam plug stow over the cartridge sole
     out.append("  beam plug stow (x 240..257.525, y 197..212, z <= 30): the cartridge sole's top (%.2f) is its floor over "
                "y 197..202, the bench beyond; the plugs' stack stays under z 30 (storage lead: two 10 mm plugs on the "
@@ -3528,14 +3540,16 @@ HoleWallMetal, HoleWallPrint = 1.0, 0.8
 # the next length of ScrewLengths (the ISO 4762 / ISO 10642 series, from memory). NutDriverOD: the OD of a nut driver
 # or socket over the nut (ASSUMED), NutDriverReach how far it must reach clear along the axis (ASSUMED).
 NutData = {"M2": (4.0, 1.6), "M3": (5.5, 2.4), "M4": (7.0, 3.2), "M5": (8.0, 4.7)}
-# a nylon-insert lock nut where the joint can back off (the storage lead: the idler axles), ISO 10511 from memory of
-# the standard's table (ASSUMED)
+# a nylon-insert lock nut where the joint can back off (the storage lead: the idler axles and the pad arm screws):
+# ISO 7040, the regular-height class 8 nylock (the storage lead, 2026-12-08), from memory of the standard's table
+# (ASSUMED): (across flats, height)
 NylockData = {"M3": (5.5, 4.0), "M4": (7.0, 5.0), "M5": (8.0, 5.0)}
 # the hex key or driver on the head (HexKeyOD: a hex driver's shank, ASSUMED), over NutDriverReach along the axis
 HexKeyOD = {"M2": 3.0, "M3": 4.0, "M4": 5.0, "M5": 6.0}
 # a nut's thread strip, taken as its proof load (ISO 898-2, from memory, ASSUMED): proof stress (MPa) x the screw's
-# tensile stress area (ISO 898-1). ISO 4032 class 8 (800); ISO 10511 thin nylocks class 05 (500)
-NutProof = {"hex": 800.0, "nylock": 500.0}
+# tensile stress area (ISO 898-1). ISO 4032 and ISO 7040 class 8 (800); an ISO 10511 thin nylock (class 05, 500) would
+# strip under the pad arm screws' highest preload (2515 N against 2222 x 1.3), so it is not used
+NutProof = {"hex": 800.0, "nylock": 800.0, "thin": 500.0}
 # ADDED (#473, review): an ISO 7089 washer under every nut (OD, thickness; from memory, ASSUMED): an M3 nut's own face
 # (dw about 4.6) on a 3.4 hole would bear about 295 MPa on 6061 at the highest preload, over its yield
 NutWasher = {"M2": (5.0, 0.3), "M3": (7.0, 0.5), "M4": (9.0, 0.8), "M5": (10.0, 1.0)}
@@ -4877,9 +4891,10 @@ def RootPreload(i=0):
     return LA["RootTorque"][i] * 1000.0 / (kHi * d), LA["RootTorque"][i] * 1000.0 / (kLo * d)
 
 
-# ADDED (#473, storage lead 2026-12-08): the pad arm screws' nut. An ISO 10511 nylock (class 05) would hold 2515 N,
-# under the highest preload at 1.0 N.m (2222 N) x StripSF 1.3: so an ISO 4032 class 8 nut with medium threadlocker
-# (the lead's fallback), reported in the root rows
+# ADDED (#473, storage lead 2026-12-08): the pad arm screws' nut: an ISO 4032 class 8 nut with medium threadlocker
+# (Loctite 243 or equal), on an ISO 7089 washer. The ISO 7040 regular-height nylock fits (run 9: the same 1.49 gap,
+# 1.45 of screw past it) but no M3 part with its class 8 proof load stated was found; McMaster's M3 nylock is DIN 985,
+# the thin series, which may carry only the thin nut's rating (NutProof "thin": it strips). Set "nylock" for ISO 7040
 PadArmNut = "hex"
 
 
@@ -4959,15 +4974,15 @@ def WormStageChecks(g, fixed, refs, s2):
     # the hold-down screws into M3 tapped in the 6061 sole: the internal thread's shear area pi d Le / 2 at 0.58 x
     # yield (as the spine base joints), Le the sole after its fly-cut less the lead-in, against the crash uplift
     leS = P["SoleTapLen"] - Mat["LeadIn"]["M3"]
-    stripS = math.pi * 3.0 * leS / 2.0 * 0.58 * Mat["AlYield"]
+    stripS = math.pi * 3.0 * leS / 2.0 * 0.58 * Mat["SoleYield"]     # CHANGED (#473): MIC-6
     # the studs: tapped into the sole down to StudTipUp over its bottom at its least thickness
     leJ = P["SoleMinT"] - P["StudTipUp"] - Mat["LeadIn"]["M3"]
-    stripJ = math.pi * 3.0 * leJ / 2.0 * 0.58 * Mat["AlYield"]
+    stripJ = math.pi * 3.0 * leJ / 2.0 * 0.58 * Mat["SoleYield"]
     aW = math.pi / 4 * (P["WasherOD"] ** 2 - (2 * P["JointClearR"]) ** 2)
     okH = frC * shL / nJ <= stripJ / Mat["StripSF"] and frC / nH <= stripS / Mat["StripSF"] and \
         frC * shL / nJ / aW <= Mat["PetgAllow"]
     bad += Say("hold-down: the worm's S2 separating force %.1f N (Ft %.1f N at r %.1f), %.0f N at an unbounded Z stall. "
-               "Lower half to sole, 4 x M3 low head from above into M3 tapped in the 6061 sole (%.1f engaged after its "
+               "Lower half to sole, 4 x M3 low head from above into M3 tapped in the MIC-6 sole (%.1f engaged after a "
                "fly-cut): strip %.0f N / %.1f = %.0f N per screw against %.0f N at the stall. Upper half: the left 626 takes "
                "%.0f %% of the uplift (by lever) into 2 M3 studs through both halves, tapped %.1f into the sole (tip "
                "%.1f over its bottom at %.1f thick, %d threads, %.1f engaged): strip %.0f N / %.1f = %.0f N against "
@@ -6438,24 +6453,31 @@ def Joints(g, fixed, refs=()):
                        "engaged, strip %.0f N / %.1f = %.0f %s" % (
                            k_, nm, LA["RootScrew"][i], LA["RootTorque"][i], pLo, pHi,
                            ("tapped in mild steel" if k_ == "A" else "tapped in 6061") if i == 0 else
-                           "into an ISO 4032 class 8 nut, medium threadlocker (#473; strip = its proof load)", le[i],
+                           ("into an ISO 7040 class 8 nylock" if PadArmNut == "nylock" else
+                            "into an ISO 4032 class 8 nut, medium threadlocker") +
+                           " (#473; strip = its proof load)", le[i],
                            st[i], Mat["StripSF"], st[i] / Mat["StripSF"],
                            "ok" if okS else "FAILED (preload over it)"))
-    # ADDED (#473, storage lead): the nylock the lead asked for first, against the same preload
+    # ADDED (#473, storage lead): the thin nylock, against the same preload (why ISO 7040)
     pLo1, pHi1 = RootPreload(1)
-    nyl = NutProof["nylock"] * StressArea[LA["RootScrew"][1]]
-    out.append("  library pad arm screws' nut (#473): an ISO 10511 nylock (class 05, 4.0 tall) would strip at %.0f N "
-               "(proof load, ASSUMED), %.0f / %.1f = %.0f under the highest preload %.0f: not used; an ISO 4032 class 8 "
-               "nut with medium threadlocker instead (the storage lead's fallback; the arm screws can slip at S2)" % (
-                   nyl, nyl, Mat["StripSF"], nyl / Mat["StripSF"], pHi1))
+    nyl = NutProof["thin"] * StressArea[LA["RootScrew"][1]]
+    out.append("  library pad arm screws' nut (#473): %s on an ISO 7089 washer (the arm screws can slip at S2). An "
+               "ISO 10511 thin nylock (class 05) would strip at %.0f N (proof load, ASSUMED): %.0f / %.1f = %.0f, under "
+               "the highest preload %.0f: never use it here" % (
+                   "an ISO 7040 class 8 nylock" if PadArmNut == "nylock" else
+                   "an ISO 4032 class 8 nut with medium threadlocker", nyl, nyl, Mat["StripSF"], nyl / Mat["StripSF"],
+                   pHi1))
     # CHANGED (#473): through the arm, a nut on its +x face; the screw's length (NutScrewL) and its end past the nut
     seat = LA["RootBlockX"] + LA["ArmX"][1] - LA["ArmX"][0]
     sa = LA["RootScrew"][1]
     Lsa = NutScrewL(sa, seat, PadArmNut)
     past = Lsa - seat - NutWasher[sa][1] - (NylockData if PadArmNut == "nylock" else NutData)[sa][1]
-    out.append("  library pad arm screws: %s x %.0f flat head through the arm (#473), an ISO 7089 washer and an ISO "
-               "4032 nut on its +x face at x %.2f; the end stands %.2f past the nut (report; the nut, washer and "
-               "drivers are checked under Nuts on the through holes)" % (sa, Lsa, LA["ArmX"][1], past))
+    out.append("  library pad arm screws: %s x %.0f flat head through the arm (#473), an ISO 7089 washer and %s on its "
+               "+x face at x %.2f; the end stands %.2f past the nut, %.1f pitches (at least 1) %s; "
+               "the nut, washer and drivers are checked under Nuts on the through holes" % (
+                   sa, Lsa, "an ISO 7040 nylock" if PadArmNut == "nylock" else "an ISO 4032 nut", LA["ArmX"][1], past,
+                   past / FastData[sa]["Pitch"], "ok" if past >= FastData[sa]["Pitch"] - 1e-9 else "FAILED"))
+    bad += 0 if past >= FastData[sa]["Pitch"] - 1e-9 else 1
     # ADDED (#473, review): the washer's bearing on the arm at the highest preload, against the arm's yield
     wd, wt = NutWasher[sa]
     aw = math.pi / 4 * (wd ** 2 - FastData[sa]["Clear"] ** 2)
@@ -7326,7 +7348,8 @@ def NutChecks(g, fixed, refs):
     driver (NutDriverOD over NutDriverReach along the axis) clear of every part at one state at least, to tighten it."""
     out, bad = ["Nuts on the through holes (ADDED #473, the storage lead's group (a); owner 2026-12-08: a nut where the "
                 "tapped hole already went through and a nut fits as drawn, else the hole stays tapped)"], 0
-    out.append("  nut ISO 4032 (ISO 10511 nylock on the idler axles; each taken as its circumscribed cylinder) and the "
+    out.append("  nut ISO 4032, or ISO 7040 nylock (the pad arms and the idler axles; each taken as its circumscribed "
+               "cylinder) and the "
                "screw's end %.0f pitches past it, at least %.1f from every other part and payload zone at every state; "
                "a nut driver (%s) over the nut and a hex driver (%s) on the head, %.0f along the axis, both clear at "
                "one state at least, to assemble (ASSUMED sizes). Thread strip: in the nut (the joint rows)" % (
@@ -8439,16 +8462,18 @@ BomMadeStatusAdd = {     # ADDED (#442)
                                       "dropped it needs a mount with no bench screw (#442's notes)"),
     "RiserTiePost": ("OPEN", "#390", "NOT TO BE BUILT: #390 removes it; if #390 is dropped, a steel tongue on the bench to "
                                      "the back member's inner slot (#442's notes)"),
-    "LibBasePlate": ("ASSUMED", "#442", "the library sole plate; on receipt the owner fly-cuts its top flat (at most "
-                                        "the bow off, at least 6.0 thick), then the bow along y (the drive shaft) within "
-                                        "the checks' receipt limit (the 608s at 10 arcmin, SI.BearingTiltGuide), else "
-                                        "re-cut in MIC-6 (storage lead); the worm housing's 4 x M3 holes are cut here, "
+    "LibBasePlate": ("ASSUMED", "#442", "the library sole plate, MIC-6 cast plate (#473); "
+                                        "on receipt a straightedge along y (the drive shaft) within the checks' receipt "
+                                        "limit (the 608s at 10 arcmin, SI.BearingTiltGuide), else the owner fly-cuts "
+                                        "that area flat, at least 6.0 thick (storage lead); the worm housing's 4 x "
+                                        "M3 holes are cut here, "
                                         "their screws and inserts are #441's; file its top edge 1 x 45 deg where the U "
                                         "cable crosses it (x 23..34 at y 113 and 222, SI.SoleEdgeBreaks)"),
-    "CartSolePlate": ("ASSUMED", "#442", "the cartridge sole plate; on receipt the owner fly-cuts its top flat (at most "
-                                         "the bow off, at least 6.0 thick), then the bow along x (the drive shaft) "
-                                         "within the checks' receipt limit, else re-cut in MIC-6 (storage lead); the worm "
-                                         "housing's 4 x M3 holes are cut here, their screws and inserts are #441's"),
+    "CartSolePlate": ("ASSUMED", "#442", "the cartridge sole plate, MIC-6 cast plate (#473); "
+                                         "on receipt a straightedge along x (the drive shaft) within the checks' "
+                                         "receipt limit, else the owner fly-cuts that area flat, at least 6.0 thick "
+                                         "(storage lead); the worm housing's 4 x M3 holes are cut here, their screws "
+                                         "and inserts are #441's"),
     "StrapShort": ("ASSUMED", "#442", "SI.SoleJoints J1 and J2: 40 x 20, a slot (+-1.5) and a hole 24 apart"),
     "StrapShortNarrow": ("ASSUMED", "#442", "SI.SoleJoints J3 and J4: 40 x 18, a slot (+-1.5) and a hole 24 apart "
                                             "(#427: its own part, 18 wide)"),
@@ -8614,7 +8639,8 @@ def BomFasteners(g, n, items):
         ("library pad arm root block to plate ear: 2 x M4 socket head, 8 apart in z", 0,
          [("M4 screw", 2 * n["LibPadArm"])]),
         ("library pad arm to root block: 2 x M3 flat head, 8.5 apart in y", 0,
-         [("M3 flat head screw (ISO 10642)", 2 * n["LibPadArm"]), ("M3 nut", 2 * n["LibPadArm"]),
+         [("M3 flat head screw (ISO 10642)", 2 * n["LibPadArm"]),
+          ("M3 lock nut (ISO 7040)" if PadArmNut == "nylock" else "M3 nut", 2 * n["LibPadArm"]),
           ("M3 washer", 2 * n["LibPadArm"])]),     # nuts and washers: #473
         ("library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge", 0,
          [("M3 flat head screw (ISO 10642)", 2 * n["LibPadDisc"])]),
@@ -8757,7 +8783,7 @@ def BomRows(g, fixed, moving):
             mat, proc = proc[len("N0.4_"):], "printed (FFF, 0.4 mm nozzle)"
             vendor = "in house"
         else:
-            mat = mat.replace("_", " ").replace("6061", "6061-T6")
+            mat = mat.replace("_", " ").replace("6061", "6061-T6").replace("MIC-6", "MIC-6 cast plate")
             vendor = BomMadeVendor.get(key, "-")
             proc = {"laser": "laser cut", "stock": "stock, cut to length"}.get(proc, proc)
         size = ("cut length %s mm (section %s x %s)" % (BomMm(d[0]), BomMm(d[1]), BomMm(d[2])) if "stock" in proc
@@ -8860,7 +8886,8 @@ def BomRows(g, fixed, moving):
     fastRows = []
     order = ("M2 screw", "M2 x 6 screw, the block screws' +x column only",
              "M2 x 8 screw, the block screws' -x column only", "M3 screw", "M3 flat head screw (ISO 10642)", "M3 low head screw (DIN 7984)",
-             "M3 button head screw (ISO 7380)", "M3 stud (DIN 976 threaded rod)", "M3 nut", "M3 washer", "M4 screw",
+             "M3 button head screw (ISO 7380)", "M3 stud (DIN 976 threaded rod)", "M3 nut",
+             "M3 lock nut (ISO 7040)", "M3 washer", "M4 screw",
              "M4 flat head screw (ISO 10642)", "M4 cup-point set screw, nylon patch",
              "M5 screw", "M5 flat head screw (ISO 10642)", "M5 nut", "M5 washer", "M5 star washer", "M5 T-nut for 2020",
              "steel angle")     # CHANGED (#430): the flat head M4s; CHANGED (#427, #416): no rivet nuts
@@ -9095,16 +9122,15 @@ ScsSheetTap = {"6061": {0.125: (2.0, 0.038), 0.187: (2.0, 0.056), 0.250: (2.5, 0
                "steel": {0.074: (2.0, 0.022), 0.135: (2.0, 0.041), 0.187: (2.0, 0.056), 0.250: (2.5, 0.075),
                          0.375: (6.0, 0.113)}}
 ScsTapMinPart = (0.949 * 25.4, 1.5 * 25.4)
-# ADDED (#473, review): the two soles are quoted in MIC-6 cast plate (the purchase BoM, #442's flatness); its page
+# ADDED (#473, review; storage lead 2026-12-08: MIC-6 primary): the two soles are MIC-6 cast plate; its page
 # (sendcutsend.com/materials/mic-6-cast-aluminum, read 2026-12-08) gives at .250 in: smallest tap 4-40 (M3 is larger),
-# tap hole to edge .075 in, the same least part. A sole's tap must meet both its 6061 and its MIC-6 spec
+# tap hole to edge .075 in, the same least part, "Min hole size" .060 in
 ScsSheetTap["mic6"] = {0.250: (3.0, 0.075)}
-ScsAlsoMat = {"LibBasePlate": "mic6", "CartSolePlate": "mic6"}
 # ADDED (#473, storage lead: the nut's clearance hole one SendCutSend's laser can cut): the material pages' "Min hole
 # size" (in), per nominal thickness, read 2026-12-08 (sendcutsend.com/materials/6061-aluminum, /materials/mild-steel);
 # ASSUMED until #461's quote confirms. Used for the nut joints' holes only (the other clearance holes keep ClearDia's
 # rule: lasered at the sheet's thickness or more)
-ScsMinHole = {"6061": {0.125: 0.050, 0.187: 0.075, 0.250: 0.088},
+ScsMinHole = {"6061": {0.125: 0.050, 0.187: 0.075, 0.250: 0.088}, "mic6": {0.250: 0.060},
               "steel": {0.074: 0.028, 0.135: 0.051, 0.187: 0.070, 0.250: 0.095, 0.375: 0.188}}
 
 
@@ -9122,9 +9148,11 @@ _ScsMemo = {}
 
 
 def ScsMaterial(key):
-    """ADDED (#473): the tapping list's material of a part, from its file name: 6061, steel (mild steel, 1018) or
-    None."""
+    """ADDED (#473): the tapping list's material of a part, from its file name: 6061, mic6, steel (mild steel, 1018)
+    or None."""
     stem = PartFiles[key]
+    if "_MIC-6_" in stem:
+        return "mic6"
     if "_6061_" in stem:
         return "6061"
     if "_mild_steel_" in stem or "_steel_" in stem or "_1018_" in stem:
@@ -9195,10 +9223,6 @@ def ScsTap(key, sh, rec):
         elif d < ScsSheetTap[mat][tin][0] - 1e-6:
             res = (False, "%s is under SendCutSend's smallest tap in %.3f in %s (%.1f)" % (
                 f.Size, tin, mat, ScsSheetTap[mat][tin][0]))
-        elif key in ScsAlsoMat and (d < ScsSheetTap[ScsAlsoMat[key]][tin][0] - 1e-6 or
-                                    cd < LaserVendorTap[f.Size] / 2 + ScsSheetTap[ScsAlsoMat[key]][tin][1] * 25.4 - 1e-6):
-            res = (False, "fails SendCutSend's %s tapping spec at %.3f in (the sole may be cut from it)" % (
-                ScsAlsoMat[key], tin))
         elif not _Parallel(f.D, SheetNormal(sh)):
             res = (False, "an edge tap (SendCutSend taps perpendicular to the sheet's face only)")
         elif not rec["thru"]:

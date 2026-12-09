@@ -119,16 +119,14 @@ Other limits found by the audit:
 On receipt of the soles, file the library sole's top edge 1 x 45 deg where the U cable crosses it (x 23..34 at its
 front edge y 113 and its back edge y 222; control box lead), and deburr both ends of every strap spacer.
 
-On receipt of the soles (storage lead, 2026-12-08):
-1. Measure each sole's bow and thickness.
-2. Fly-cut its top face flat on the knee mill, in one setup, lightly clamped, taking off at most the measured bow;
-   the sole stays at least 6.0 thick. The machined top is the datum for every part on it; the bottom's bow goes into
-   the shims.
-3. A straightedge and feelers on the top along its drive shaft: the library sole within 0.133 over its 123 along y,
-   the cartridge sole within 0.074 over its 58.5 along x (the bows that tilt the 608s to 10 arcmin; the 15-10 checks,
-   Mounts, "receipt").
-4. A sole that still fails is re-cut in MIC-6, and its S1 ligament check is rerun with a yield read from the supplier.
-5. Write each sole's final thickness on it: each strap spacer is cut to 20 less that thickness.
+On receipt of the soles (storage lead, 2026-12-08; MIC-6 cast plate first since #473):
+1. Measure each sole's thickness.
+2. A straightedge and feelers on the top along its drive shaft line: the library sole within 0.136 over its 123 along
+   y, the cartridge sole within 0.082 over its 58.5 along x (the bows that tilt the 608s to 10 arcmin; the 15-10
+   checks, Mounts, "receipt").
+3. A sole over its limit: fly-cut that area flat on the knee mill, in one setup, lightly clamped; the sole stays at
+   least 6.0 thick. The top is the datum for every part on it; the bottom's bow goes into the shims.
+4. Write each sole's final thickness on it: each strap spacer is cut to 20 less that thickness.
 
 Nothing screws into the bench. In this order:
 1. Read the owed measurements first: the lower members' section and inner slot height (M1), the gap at each bar
@@ -254,7 +252,9 @@ A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by f
   sheared wheel pin frees the shaft), then open the worm stage (Worm stage, Service) and check the pin, the shaft at
   the pin (twist, an oval hole), the teeth, and the housing's left wall and rib. Then the 15-31 seats (#473): an
   unbounded Z stall bends the 4.0 ligament over each 608 past yield (the check report's Bearing seat ligaments), so
-  look for a seat that is no longer round or a crack at its top; replace the carrier if either shows.
+  look for a seat that is no longer round or a crack at its top; replace the carrier if either shows. And the
+  library sole around its carriage hole (#473): a crack at its east ligament (a crash's load reaches 1.48 to MIC-6's
+  yield there); replace the sole if one shows.
 - Cartridge: re-teach the C and D picks (the spine tube's clamp on its spigot can slip, #436).
 - Library: re-teach the A and B picks (each pad arm's two M3 flat head screws into its root block can slip into bearing, #440).
 - Library pad arm nuts (#473): to reach them, lift cages A and B off (as for the worm stage service) and park pad A (B)
@@ -275,7 +275,7 @@ A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by f
 | Cartridge spigot and saddle to the base bar | 1 x M5 x 90, axial | 4.0 N.m | medium strength |
 | Cartridge tube on the spigot | 2 x M4 x 6, from the -x face | 1.35 N.m | medium strength |
 | Library pad arm root block to the plate's ear (#440) | 2 x M4 x 25 socket head, from the block's free face | 2.0 N.m | medium strength |
-| Library pad arm to its root block (#440, #473) | 2 x M3 x 25 flat head, from the block's -x face through the arm, an ISO 7089 washer and an ISO 4032 class 8 M3 nut on the arm's +x face | 1.0 N.m | medium strength |
+| Library pad arm to its root block (#440, #473) | 2 x M3 x 25 flat head, from the block's -x face through the arm, an ISO 7089 washer and an ISO 4032 class 8 M3 nut on the arm's +x face | 1.0 N.m | medium strength (Loctite 243 or equal) |
 | StorageTie -x bracket 15-88 to the head plate's arm (#458) | 2 x M3 x 8 socket head, in the arm's counterbores | 0.6 N.m | medium strength |
 | StorageTie to its brackets 15-88 and 15-87 (#458) | 2 x M3 x 8 socket head per end, from the tie's -y side | 0.6 N.m | medium strength |
 | StorageTie +x bracket 15-87 to the cartridge spine (#458) | 2 x M4 x 8 socket head, in its counterbores | 0.4 N.m at most (2.45 of thread in the tube's wall: an over-torque strips it with no warning) | medium strength |

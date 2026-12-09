@@ -408,7 +408,8 @@ def TowerLines():
             + rec.replace("pricing only; ", "").replace("**", "")
             + SCSExtra.get(pid, "") + qnote)
     # Lines the order list names but does not table
-    Add("Required", "storage towers", "Threadlocker, medium strength (spine base joints)", "-", "-", 1, "bottle",
+    Add("Required", "storage towers", "Threadlocker, medium strength, Loctite 243 or equal (spine base joints, the pad "
+        "arms' nuts, #473)", "-", "-", 1, "bottle",
         None, "", src, "on hand", "the control box's blue threadlocker (docs/wiring/bom_frame.csv, on hand)")
     Add("Required", "storage towers", "#430 small parts: M4 x 8 nylon-patch set screw, 6 shims 5 x 7 x 0.5, 2 steel "
         "sleeves 5 x 4.2, 2 aluminum spacers 7 x 4.3, 1 x 1 x 1/8 in steel angle", "-", "-", 1, "set", None, "",
@@ -434,7 +435,8 @@ RequotePrices = {
     "15-21": (2.75, "A36/1008 HRPO .250, v05; arrives Dec 14", ""),
     "15-22": (2.84, "6061-T6 .250, v04; arrives Dec 14", ""),
     "15-13": (58.17, "MIC-6 cast plate .250, deburred; arrives Dec 14 or 15",
-              " MIC-6 for the sole's flatness (receipt limits 0.133 / 0.074, #442); the 6061-T6 quote was 43.83."),
+              " MIC-6 for the sole's flatness (receipt limits 0.136 / 0.082, the 15-10 checks; a fly-cut the "
+              "fallback, #473); the 6061-T6 quote was 43.83."),
     "15-14": (12.30, "deburred; arrives Dec 12", ""),
     "15-15": (3.36, "deburring not offered; arrives Dec 12", ""),
     "15-18": (21.64, "deburred; arrives Dec 12 (Dec 9 cut only)", ""),
@@ -504,11 +506,41 @@ Changed473 = {
 Unchanged473 = {}     # parts whose holes changed but whose SendCutSend file did not (none since the nut holes are lasered)
 
 
+# ADDED (#473): #461's SendCutSend requote of these files from 91baa30 (issue #461's comment of 2026-12-08), tapped as
+# #473 assigns, no finish unless noted, without shipping and tax: pid -> (unit price, what was quoted). The soles keep
+# their deburring (coordinator 2026-12-08). 15-13 and 15-63 were quoted under their 6061 file names; the MIC-6 renames
+# change no geometry
+Quote473 = {
+    "15-13": (80.93 + 2.54, "MIC-6 .250, 14 taps, deburred (+$2.54); arrives Dec 15"),
+    "15-63": (46.49 + 2.54, "MIC-6 .250, 11 taps, deburred (+$2.54); arrives Dec 15"),
+    "15-18": (26.44, "A36 .250, 2 x M4 taps; arrives Dec 14"),
+    "15-19": (18.50, "6061 .250, 2 x M4 taps; arrives Dec 14"),
+    "15-15": (3.46, "6061 .250; arrives Dec 14"),
+    "15-68": (3.55, "6061 .250; arrives Dec 14"),
+    "15-23": (9.45, "A36 .250, the 3.4 nut holes lasered; arrives Dec 10"),
+    "15-24": (10.49, "6061 .250, the 3.4 nut holes lasered; arrives Dec 14"),
+    "15-16": (118.98, "CNC 6061, 2 x M4 roll taps; arrives Dec 15"),
+    "15-31": (102.48, "CNC 6061, 2 x M4 roll taps each, the 4-piece unit price ($409.92 for 4); arrives Dec 15"),
+    "15-44": (386.73, "CNC 6061, 3 x M3 roll taps; arrives Dec 15"),
+    "15-45": (392.38, "CNC 6061, 3 x M3 roll taps; arrives Dec 15"),
+}
+Quote473Ref = "SendCutSend requote of the #473 files 2026-12-08 (#461, from 91baa30)"
+
+
 def Requote473(ln, pid, price, how):
     """ADDED (#473): a line whose part #473 changed: to requote with tapping; #461's price in the note only."""
     ver, what = Changed473[pid]
     if PartVersion(pid) != ver:
         Problem("%s: #473 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
+    if pid in Quote473:
+        p_, h_ = Quote473[pid]
+        ln["Status"] = "to buy"
+        ln["Unit price"] = round(p_, 2)
+        ln["Price date"] = "2026-12-08"
+        ln["Notes"] = ("%s: $%.2f each, %s %s. #473: %s. The previous file was $%.2f each (%s). " % (
+            Quote473Ref, p_, ver, h_, what, price, how)) + ln["Notes"].replace("; not quoted", "").replace(
+            " Not quoted.", "")
+        return
     ln["Status"] = "to requote"
     ln["Unit price"] = None
     ln["Price date"] = ""
@@ -896,9 +928,11 @@ def HandLines():
         "the soles)", "McMaster-Carr", "93070A067", 1, "pack of 25", 8.17, "2026-12-08", b441 % TL("M3 low head screw"), "to buy",
         "4 per housing from above, tapped in the sole; the kits are DIN 912 socket heads. Length not designed: 10 mm "
         "ASSUMED by builder #452 (12 mm is 93070A070, 25 for $8.51; 16 mm is 93070A073, 50 for $12.94)")
-    Add("Required", s, "M3 nuts (8: 4 on the housing studs, 4 on the pad arms' screws, #473) and washers 7 x 0.5 (8: the same) "
-        "for the housing studs and the pad arm nuts", "-", "-", 1, "set", None, "",
-        TowerBomCsv + " (lines %s, #441)" % TL("M3 nut", "M3 washer"), "stock first", "the M3 socket head kit includes nuts and washers")
+    Add("Required", s, "M3 nuts, ISO 4032 class 8 (8: 4 on the housing studs, 4 on the pad arms' screws, #473) and "
+        "washers 7 x 0.5 (8: the same)", "-", "-", 1, "set", None, "",
+        TowerBomCsv + " (lines %s, #441, #473)" % TL("M3 nut", "M3 washer"), "stock first",
+        "the M3 socket head kit includes nuts and washers; the pad arms' nuts are class 8 (their strip is the nut's "
+        "proof load, #473) with medium threadlocker (Loctite 243 or equal), not nylocks")
 
     # Belt tension and clamps, #439 (merged as #457)
     b439 = TowerBomCsv + " (line %s, #439)"
@@ -967,13 +1001,14 @@ def HandLines():
     Add("Required", s, "M5 T-nuts (13), M5 washers (12), M5 socket head screws (#442's share of 33)", "-", "-", 1,
         "set", None, "", TowerBomCsv + " (lines %s, #442)" % TL("M5 T-nut", "M5 washer", "M5 screw, socket head"), "stock first",
         "the box's roll-in M5 T-nut 100-pack and M5 assortment (bom_frame.csv)")
-    for stem, size, flat in (("15-13 Lib sole plate", "150 x 123 x 6.35", "0.133"),
-                             ("15-63 Cart sole plate", "156 x 58.5 x 6.35", "0.074")):
-        Add("Required", s, stem + " (6061, %s mm)" % size, "SendCutSend", stem.split()[0], 1, "pcs", None, "",
-            bom % TL("Lib sole plate" if "15-13" in stem else "Cart sole plate"), Requote(stem.split()[0])[0],
-            Requote(stem.split()[0])[1] + ". The #442 builder expects MIC-6 cast plate for both soles: the "
-            "flatness limit is %s mm; on receipt the owner fly-cuts the top (at least 6.0 thick) and checks the bow "
-            "along the drive shaft, else re-cuts in MIC-6. Not quoted." % flat)
+    # CHANGED (#473, storage lead 2026-12-08): MIC-6 primary, a fly-cut the fallback; the limits of the 15-10 checks
+    for stem, size, flat, ln_ in (("15-13 Lib sole plate", "150 x 123 x 6.35", "0.136", "123"),
+                                  ("15-63 Cart sole plate", "156 x 58.5 x 6.35", "0.082", "58.5")):
+        Add("Required", s, stem + " (MIC-6 cast plate, %s mm)" % size, "SendCutSend", stem.split()[0], 1, "pcs", None,
+            "", bom % TL("Lib sole plate" if "15-13" in stem else "Cart sole plate"), Requote(stem.split()[0])[0],
+            Requote(stem.split()[0])[1] + ". Both soles are MIC-6 cast plate (storage lead, 2026-12-08). On arrival "
+            "a straightedge along the drive shaft line: at most %s mm over %s; a sole over it is fly-cut flat in that "
+            "area by the owner, still at least 6.0 thick. Not quoted." % (flat, ln_))
     # CHANGED (#460): the straps .135 CRS (3.43); 15-86 one per MGN7H screw column, 8
     for stem, q, mat in (("15-65 Storage strap short", 2, ".135 CRS 3.43"), ("15-85 Storage strap short narrow", 2,
                                                                              ".135 CRS 3.43"),
