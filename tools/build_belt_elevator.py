@@ -302,7 +302,7 @@ PartFiles = {
     "LibSpineFin": "15-12_Lib_spine_fin_v06_6061_4.76mm_1pcs_laser",     # CHANGED (#482): v06, the cage sockets' 2 x M3
     # CHANGED (#442): v04, grown into the library sole plate under the whole library tower (SI.Soles), with its holes
     # CHANGED (#441): v05, the worm housing's 4 holes tapped M3 at the floor's corners (were M3 countersunk from below)
-    "LibBasePlate": "15-13_Lib_sole_plate_v08_MIC-6_6.35mm_1pcs_laser",
+    "LibBasePlate": "15-13_Lib_sole_plate_v09_MIC-6_6.35mm_1pcs_laser",     # CHANGED (#497): v09, DIN 7991 countersinks by SendCutSend
     # CHANGED (#417): v04, the web joins the arm. CHANGED (#439): v05, its wide part over the wider cheeks (to x 132.75)
     # CHANGED (#497): v10, the draw screws' holes moved in, SendCutSend countersinks for the tie bracket's flat heads
     "LibHeadPlate": "15-14_Lib_head_plate_v10_6061_4.76mm_1pcs_laser",     # CHANGED (#458): 2 x M3 counterbores
@@ -390,7 +390,7 @@ PartFiles = {
     "CarriageArmD": "15-45_Cart_carriage_D_v07_6061_1pcs_machined",
     # CHANGED (#478): v04, the four comb notches; (#480) v05; (#475) 3 pcs: the third is the D riser, screwed to D's
     # pad through the same three holes
-    "PadCart": "15-46_Cart_pad_v05_6061_4.76mm_3pcs_laser",
+    "PadCart": "15-46_Cart_pad_v06_6061_4.76mm_3pcs_laser",     # CHANGED (#497): v06, DIN 7991 countersinks by SendCutSend
     "StorageTie": "15-47_Storage_tie_v04_mild_steel_1.88mm_1pcs_laser",     # CHANGED (#458): bracket holes
     # ADDED (#458): the StorageTie's end brackets (storage lead's numbers)
     "TieBracketP": "15-87_Tie_bracket_cart_v01_6061_1pcs_machined",
@@ -401,7 +401,7 @@ PartFiles = {
     # CHANGED (#442): v02, its foot on the cartridge sole and its leg cut to 19.05 (the top stays at z 25.4)
     "IdlerBlockAngleCD": "15-59_Cart_idler_block_angle_v03_steel_angle_1x1x0.125in_1pcs_stock",
     # ADDED (#442): the cartridge sole plate, the straps that hold the soles to the bars, the bars' end angles
-    "CartSolePlate": "15-63_Cart_sole_plate_v05_MIC-6_6.35mm_1pcs_laser",     # CHANGED (#441): v02, as 15-13 v05
+    "CartSolePlate": "15-63_Cart_sole_plate_v06_MIC-6_6.35mm_1pcs_laser",     # CHANGED (#497): v06, as 15-13 v09
     # CHANGED (#427): J3 and J4 are 18 wide, J1 and J2 20 (SI.SoleJoints): two parts, 15-65 (20) and 15-85 (18)
     # CHANGED (#482, C16): J1 and J2 are 18 wide too: 4 x 15-85, and 15-65 is dropped (the narrow strap's reason, its
     # clearance at J3 and J4, is unchanged; the strap lever check takes the 18 width)
