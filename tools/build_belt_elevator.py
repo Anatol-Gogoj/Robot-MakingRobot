@@ -343,9 +343,10 @@ PartFiles = {
     "LibPadArmB": "15-24_Lib_pad_arm_B_v05_6061_6.35mm_1pcs_laser",
     "LibPadDiscA": "15-25_Lib_pad_disc_A_v03_mild_steel_4.75mm_1pcs_laser",
     "LibPadDiscAUpper": "15-117_Lib_pad_disc_A_upper_v01_mild_steel_4.75mm_1pcs_laser",
-    "LibPadDiscB": "15-26_Lib_pad_disc_B_v04_6061_6.35mm_1pcs_laser",
+    "LibPadDiscB": "15-26_Lib_pad_disc_B_v05_6061_3.18mm_1pcs_laser",
+    "LibPadDiscBUpper": "15-120_Lib_pad_disc_B_upper_v01_6061_3.18mm_1pcs_laser",
     "LibPadRingA": "15-27_Lib_pad_ring_A_v05_mild_steel_3.43mm_1pcs_laser",
-    "LibPadRingB": "15-28_Lib_pad_ring_B_v04_6061_3.18mm_1pcs_laser",
+    "LibPadRingB": "15-28_Lib_pad_ring_B_v05_6061_3.18mm_1pcs_laser",
     # CHANGED (#442): v05, 6.35 off its bottom (it stands on the sole)
     # CHANGED (#441): v06, the pin access hole, the 626 lip, the inserts; upper v05, the clearance holes
     # CHANGED (#497, storage lead 2026-12-09): v07 and v06, their +y wall trimmed 0.6 (P HousingTrimY) so plate A's
@@ -381,8 +382,10 @@ PartFiles = {
     # CHANGED (#436): v03, 3/4 in 1018 bar, the axial M5's hole and the rail relief band
     "CartSaddle": "15-38_Cart_saddle_v05_1018_bar_0.75in_1pcs_stock",     # CHANGED (#460): the rail relief band
     # CHANGED (#442): v03, 6.35 shorter (they stand on the sole)
-    "BasePost1": "15-39_Cart_base_post_1_v04_1018_bar_0.5x0.75in_1pcs_stock",
-    "BasePost2": "15-40_Cart_base_post_2_v04_1018_bar_0.5x0.75in_1pcs_stock",
+    # CHANGED (#497, storage lead's ruling (d)): 6061, SendCutSend CNC, an M5 clearance hole through its length (the
+    # base bar's M5 into the sole), its top's 2 x M4 roll-tapped; was 1018 bar drilled and tapped in house
+    "BasePost1": "15-39_Cart_base_post_1_v05_6061_12.7mm_1pcs_machined",
+    "BasePost2": "15-40_Cart_base_post_2_v05_6061_12.7mm_1pcs_machined",
     # CHANGED (#436): v05, tapped M5 for the spigot's axial screw
     # CHANGED (#497): machined by Xometry in 1018, its M5 and M4 tapped and the 4.5 drilled by the vendor (it is under
     # SendCutSend's least laser part for tapping, 24.1 x 38.1, no wider bar fits between the cartridge housing and the
@@ -844,8 +847,11 @@ LA = dict(
     # CHANGED (#497): disc A is two .187 mild steel layers (9.50 in all, was one .375): the lower takes the arm screws'
     # 3.4 holes, the upper their socket heads in PadHeadWin windows; ring A is tapped M3 by SendCutSend and its three
     # screws come up from under the lower layer (no countersink in the steel ring's pick face)
-    PadDiscT={"A": 9.50, "B": 6.35}, PadRingT={"A": 3.43, "B": 3.18}, PadHoleR=30.0, PadDiscLayerT=4.75,
-    PadHeadWin=6.5,
+    # CHANGED (#497, storage lead's rulings on flush faces): disc B is two .125 6061 layers (6.35 in all) as disc A,
+    # the arm screws' socket heads in the upper layer's windows; ring B is tapped M3 by SendCutSend and its three
+    # screws come up from under the disc (no SendCutSend countersink in a pick face: +-0.19 proud), RingTorque
+    PadDiscT={"A": 9.50, "B": 6.35}, PadRingT={"A": 3.43, "B": 3.18}, PadHoleR=30.0,
+    PadDiscLayerT={"A": 4.75, "B": 3.175}, PadHeadWin=6.5, RingTorque=0.2,
     # HeadNarrowY starts at 170.0 (was 169.5): carriage plate A (y <= 168.475) passed it by 1.03 mm
     # CHANGED (v4): HeadT 6.35 -> 4.76
     HeadT=4.76, HeadNarrowY=(170.0, 210.0), HeadWideX=97.0,
@@ -2002,14 +2008,12 @@ def LibCarriage(g, key, pad):
         Cyl(LA["PadHoleR"], pad - padT - 1, pad + 1, cx, cy))
     ring = Cyl(P["LibPadR1"], pad - LA["PadRingT"][key], pad, cx, cy).cut(
         Cyl(P["LibPadR0"], pad - padT, pad + 1, cx, cy))
-    if key == "A":          # CHANGED (#497): two layers
-        zl_ = pad - padT + LA["PadDiscLayerT"]
-        items.append(Item("PadDiscA", grp, disc.common(Box(cx - 99, cx + 99, cy - 99, cy + 99, pad - padT - 1, zl_)),
-                          padRole, TolGreen, key, "LibPadDiscA"))
-        items.append(Item("PadDiscA2", grp, disc.common(Box(cx - 99, cx + 99, cy - 99, cy + 99, zl_, pad + 1)),
-                          padRole, TolGreen, key, "LibPadDiscAUpper"))
-    else:
-        items.append(Item("PadDisc" + key, grp, disc, padRole, TolGreen, key, "LibPadDisc" + key))
+    # CHANGED (#497): both discs in two layers
+    zl_ = pad - padT + LA["PadDiscLayerT"][key]
+    items.append(Item("PadDisc" + key, grp, disc.common(Box(cx - 99, cx + 99, cy - 99, cy + 99, pad - padT - 1, zl_)),
+                      padRole, TolGreen, key, "LibPadDisc" + key))
+    items.append(Item("PadDisc%s2" % key, grp, disc.common(Box(cx - 99, cx + 99, cy - 99, cy + 99, zl_, pad + 1)),
+                      padRole, TolGreen, key, "LibPadDisc%sUpper" % key))
     items.append(Item("PadRing" + key, grp, ring, padRole, TolGreen, key, "LibPadRing" + key))
     return items
 
@@ -2617,9 +2621,11 @@ def CartFixed(g):
                 post = post.cut(CylX(1.75, px0 - 1, px1 + 1, y1 - 3.5, zt))
             # ADDED (v4): the library beam cables' tie point in C's riser (SI.CableTies L6), two 3.5 mm holes across
             # the post 3.5 from its +x face
+            # CHANGED (#497): 3.0 holes at x px1 - PostTieX (were 3.5 at px1 - 3.5), clear of the base bar's M5 through
+            # the post (FX PostScrewX): web 1.35, wall 1.4; the tie at most 2.5 wide (ASSUMED)
             for zt in (40.0, 50.0):
-                post = post.cut(CylY(1.75, y0 - 1, y1 + 1, px1 - 3.5, zt))
-        items.append(Item("BasePostCD%d" % (n + 1), "TowerCD", post, "steel", Dark, None, "BasePost%d" % (n + 1)))
+                post = post.cut(CylY(1.5, y0 - 1, y1 + 1, px1 - FX["PostTieX"], zt))
+        items.append(Item("BasePostCD%d" % (n + 1), "TowerCD", post, "cut", Dark, None, "BasePost%d" % (n + 1)))
     bar = Box(PC["SaddleX0"], sx1, by0, PC["BaseBarCY"], PC["BasePostZ1"], bt).fuse(
         Box(PC["SaddleX0"], px1, PC["BaseBarCY"], by1, PC["BasePostZ1"], bt))
     m = PC["SlotMargin"]
@@ -4769,6 +4775,9 @@ AxleLabel = "cartridge idler axles: M5, tapped through the idler head (2) and th
 HeadAngleLabel = ("library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M3 from "
                   "the plate into the angle each")
 # ADDED (#497): the library tabs' two joints (tab A square nuts, tab B printed pilots)
+RingLabel = "library pad ring to disc: 3 x M3 from under the disc's two layers, tapped in the ring (SendCutSend)"
+CarrierLabel = "%s 608 bearing carriers to the sole: 2 x M4 button head each, from above on the foot, tapped in the sole"
+PostLabel = "cartridge base bar and posts to the sole: 1 x M5 each, from the bar's top through the post, tapped in the sole"
 ClampLabel = ("library belt clamp plate and rack to the tab: 2 x M3 through both, tab A into DIN 562 square nuts, tab B "
               "thread-forming in printed pilots")
 TabLabel = ("library tab to its carriage plate: 3 x M3 along y, tab A into DIN 562 square nuts in its end, tab B "
@@ -4799,6 +4808,8 @@ FX = dict(
     # 128 (140 before): a head at 140 meets the StorageTie's PE lug at the top of the travel; the -x pair at 100.2
     # (100.0 before), so the inner layer's 3.4 holes keep SendCutSend's .250 web to its end
     # and the upper +x one at x 116, clear of the StorageTie's -x bracket 15-88 at the top of the travel
+    # ADDED (#497): the carriers' M4 from above: the foot 5.65 tall, 4.35 into the sole's tap, the tip 2.0 over the bench
+    CarrierScrewL=10.0, CarrierTorque=0.6,
     BiasScrews=((100.2, 20.0), (116.0, 20.0), (100.2, 60.0), (128.0, 60.0)), BiasScrewL=12.0,
     # fin to spine tube: 2 x M4 socket head from the fin's -x face, tapped in the tube's -x wall (z), the tips short of
     # the beam cables in the bore (x >= 63.5)
@@ -4833,7 +4844,11 @@ FX = dict(
     # or on the saddle-to-tube joint (z 92.2..98); 17 per rail
     Mgn7Pitch=15.0, Mgn7E=9.15, Mgn7N=17, Mgn7Cb=2.4, Mgn7L=6.0, Mgn7SaddleTap=4.0,
     # base bar to posts: 2 x M4 per post, x BasePostScrewX (2.0 off post 2's tie holes), y +-5 from the post's centre
-    BasePostScrewX=240.5, BasePostScrewDy=5.0, BasePostTap=8.0, BasePostBotTap=12.0,
+    # CHANGED (#497): y +-6.75 (was +-5.0), 2.35 off the M5 through the post; the M5 from the bar's top through the bar
+    # and the post into the sole's tap (SI.SoleHoles M5tap at x PostScrewX), on an ISO 7089 washer (PostWasherT),
+    # PostScrewL long: the tip PostTipOver over the bench face; PostTorque (the stack row under Joints)
+    BasePostScrewX=240.5, BasePostScrewDy=6.75, BasePostTap=8.0, BasePostBotTap=12.0,
+    PostScrewX=240.0, PostScrewL=60.0, PostWasherT=1.0, PostTorque=1.2, PostTieX=2.9,
     # the base bar's -x edge notched over the cartridge worm motor's lower screw head (x <= 236.25, at #441's trim):
     # (x to, y from); the base bar to post 2 screws keep 1.25 to it (storage lead 2026-12-08)
     BaseBarMotorNotch=(237.0, 186.5),
@@ -5107,17 +5122,19 @@ def FixedFasteners(g):
             out.append(F_("library shaft block 15-16 to the sole: 2 x M4 flat head from below", "M4", "FHCS",
                           V(x_, y_, 0.0), ZP, SoleT + FX["CarrierTap"],
                           [("LibBasePlate", "csk"), ("ShaftBlockLib_y%.0f" % P["LibShaftBlocks"][0], "tap")]))
-    # carriers to the soles (from below; SI.SoleHoles M4csk), library then cartridge
+    # carriers to the soles (SI.SoleHoles M4tap), library then cartridge
+    # CHANGED (#497, storage lead's ruling (d)): reversed: M4 button heads from above on the carrier's foot (a through
+    # hole, SendCutSend CNC), tapped in the sole by SendCutSend; no countersink in the sole's bench face (rule 1)
     for x_, y_, kind in SI.SoleHoles["Library"]:
-        if kind == "M4csk" and y_ < 170.0:
+        if kind == "M4tap" and y_ < 170.0:
             nm = "LibBearingCarrier1" if y_ < 140 else "LibBearingCarrier2"
-            out.append(F_("library 608 bearing carriers to the sole: 2 x M4 flat head each, from below", "M4", "FHCS",
-                          V(x_, y_, 0.0), ZP, PC["CarrierFoot"][1], [("LibBasePlate", "csk"), (nm, "tap", 0.0)]))
+            out.append(F_(CarrierLabel % "library", "M4", "BHCS", V(x_, y_, PC["CarrierFoot"][1]), ZN,
+                          FX["CarrierScrewL"], [(nm, "clear"), ("LibBasePlate", "tap", 0.0)]))
     for x_, y_, kind in SI.SoleHoles["Cartridge"]:
-        if kind == "M4csk":
+        if kind == "M4tap" and 195.0 < x_ < 230.0 and 125.0 < y_ < 160.0:
             nm = "CartBearingCarrier1" if x_ > 215 else "CartBearingCarrier2"
-            out.append(F_("cartridge 608 bearing carriers to the sole: 2 x M4 flat head each, from below", "M4", "FHCS",
-                          V(x_, y_, 0.0), ZP, PC["CarrierFoot"][1], [("CartSolePlate", "csk"), (nm, "tap", 0.0)]))
+            out.append(F_(CarrierLabel % "cartridge", "M4", "BHCS", V(x_, y_, PC["CarrierFoot"][1]), ZN,
+                          FX["CarrierScrewL"], [(nm, "clear"), ("CartSolePlate", "tap", 0.0)]))
     # worm housings: hold-down (low head from above, counterbored in the floor, tapped in the sole), studs, motor screws
     for tw, sole, lower, upper in (("Library", "LibBasePlate", "LibHousingLower", "LibHousingUpper"),
                                    ("Cartridge", "CartSolePlate", "CartHousingLower", "CartHousingUpper")):
@@ -5255,11 +5272,13 @@ def FixedFasteners(g):
             out.append(F_("cartridge base bar to posts: 2 x M4 each", "M4", "SHCS",
                           V(FX["BasePostScrewX"], yc + dy, q["BaseTop"]), ZN, PC["BaseBarT"] + FX["BasePostTap"],
                           [("BaseBarCD", "clear"), ("BasePostCD%d" % (n + 1), "tap")]))
+    # CHANGED (#497, storage lead's ruling (d)): one M5 from the bar's top through the bar and the post, tapped in the
+    # sole by SendCutSend (was an M5 flat head from below, countersunk in the sole's bench face)
     for x_, y_, kind in SI.SoleHoles["Cartridge"]:
-        if kind == "M5csk":
+        if kind == "M5tap" and abs(x_ - FX["PostScrewX"]) < 1e-6:
             nm = "BasePostCD1" if y_ < 150 else "BasePostCD2"
-            out.append(F_("cartridge posts to the sole: 1 x M5 flat head each, from below", "M5", "FHCS", V(x_, y_, 0.0),
-                          ZP, SoleT + FX["BasePostBotTap"], [("CartSolePlate", "csk"), (nm, "tap")]))
+            out.append(F_(PostLabel, "M5", "SHCS", V(x_, y_, q["BaseTop"] + FX["PostWasherT"]), ZN, FX["PostScrewL"],
+                          [("BaseBarCD", "clear"), (nm, "clear"), ("CartSolePlate", "tap", 0.0)]))
     # MGN7 rails: into the spine's y walls (tapped through, the tips in the spigot's groove) and the saddle's y faces
     zr0 = q["BaseTop"]
     for k in "CD":
@@ -5387,32 +5406,20 @@ def MovingFasteners(g, pads):
         armTop = pad - padT
         for i, dy in enumerate(FX["DiscScrewDy"]):
             yy = cy + towardPlate * dy
-            if key == "A":
-                p0z = armTop + LA["PadDiscLayerT"]
-                seat_ = LA["PadDiscLayerT"] + FX["DiscNutIn"]
-                out.append(F_("library pad disc to arm: 2 x M3 into DIN 562 square nuts in the arm's top edge", "M3",
-                              "SHCS", V(axm, yy, p0z), ZN, SqNutScrewL("M3", seat_),
-                              [("PadDiscA2", "headwin", (LA["PadHeadWin"], LA["PadDiscLayerT"] + 1.0)),
-                               ("PadDiscA", "clear"), ("PadArmA", "sqnut", seat_)], key))
-            else:
-                seat_ = LA["PadDiscT"][key] + FX["DiscNutIn"]
-                out.append(F_("library pad disc to arm: 2 x M3 into DIN 562 square nuts in the arm's top edge", "M3",
-                              "FHCS", V(axm, yy, dTop), ZN, SqNutScrewL("M3", seat_),
-                              [("PadDisc" + key, "csk"), ("PadArm" + key, "sqnut", seat_)], key))
+            lt_ = LA["PadDiscLayerT"][key]
+            p0z = armTop + lt_
+            seat_ = lt_ + FX["DiscNutIn"]
+            out.append(F_("library pad disc to arm: 2 x M3 socket head in the upper layer's windows, into square nuts in "
+                          "the arm's top edge", "M3", "SHCS", V(axm, yy, p0z), ZN, SqNutScrewL("M3", seat_),
+                          [("PadDisc%s2" % key, "headwin", (LA["PadHeadWin"], lt_ + 1.0)),
+                           ("PadDisc" + key, "clear"), ("PadArm" + key, "sqnut", seat_)], key))
         for a_deg in FX["RingScrewDeg"]:
             rx = cx + FX["RingScrewR"] * math.cos(math.radians(a_deg))
             ry = cy + FX["RingScrewR"] * math.sin(math.radians(a_deg))
-            if key == "A":          # CHANGED (#497): from under the disc's two layers, tapped in the ring (SendCutSend)
-                out.append(F_("library pad ring to disc: 3 x M3, ring A from under the disc, tapped in the ring; ring B "
-                              "flat head, tapped in the disc", "M3", "SHCS", V(rx, ry, armTop), ZP,
-                              FX["RingScrewL"][key],
-                              [("PadDiscA", "clear"), ("PadDiscA2", "clear"),
-                               ("PadRingA", "tap", LA["PadRingT"]["A"])], key))      # tapped through by SendCutSend
-            else:
-                out.append(F_("library pad ring to disc: 3 x M3, ring A from under the disc, tapped in the ring; ring B "
-                              "flat head, tapped in the disc", "M3", "FHCS",
-                              V(rx, ry, pad), ZN, FX["RingScrewL"][key], [("PadRing" + key, "csk"),
-                                                                          ("PadDisc" + key, "tap", 0.0)], key))
+            # CHANGED (#497): both rings from under the disc's two layers, tapped in the ring (SendCutSend)
+            out.append(F_(RingLabel, "M3", "SHCS", V(rx, ry, armTop), ZP, FX["RingScrewL"][key],
+                          [("PadDisc" + key, "clear"), ("PadDisc%s2" % key, "clear"),
+                           ("PadRing" + key, "tap", LA["PadRingT"][key])], key))      # tapped through by SendCutSend
         if key == "A":
             # CHANGED (#497): 4 x M3 button head (was M4 flat head) through plate A and the inner layer, tapped in the
             # outer layer (SendCutSend), so they clamp both layers; the tips stay inside it
@@ -6007,11 +6014,11 @@ def LibStructural(g, fixed):
         else:
             Lt = c["plateIn"] - min(LA["LoopY"] - P["BeltW"] / 2 - 1.0, LA["RackY"][0] - 1.0)    # CHANGED (#439)
             hP = LA["TabH"]
-        tDisc = LA["PadDiscT"][key]
-        if key == "A":      # ADDED (#497, storage lead): two clamped layers taken as acting separately (stiffness)
-            tDisc = 2.0 ** (1.0 / 3.0) * LA["PadDiscLayerT"]
+        # ADDED (#497, storage lead): two clamped layers taken as acting separately (stiffness)
+        tDisc = 2.0 ** (1.0 / 3.0) * LA["PadDiscLayerT"][key]
         discTxt = "%s %.2f, tapered%s" % ("steel" if key == "A" else "6061", tDisc,
-                                          ", two .187 layers acting separately (#497)" if key == "A" else "")
+                                          ", two %s layers acting separately (#497)" % (".187" if key == "A" else
+                                                                                       ".125"))
         armTxt = "%s 6.35 x 30" % ("steel" if key == "A" else "6061")
         Ed, Sd = (Est, LA["SSt"]) if key == "A" else (E, LA["SAl"])
         tT = LA["TabT"] - LA["RackT"]     # CHANGED (#439): the tab's least thickness, at the rack's pocket
@@ -8163,6 +8170,43 @@ def EdgeTapChecks(g):
     out.append("    library clamp B screws (PET-CF, printed pilots in the pocket's floor): the printed thread's strip %.0f N "
                "(%.1f engaged) against %.1f x the highest preload %.0f N at %.2f N.m  %s" % (
                    stC, leC, Mat["StripSF"], pHiB, LA["TabBTorque"], "ok" if okC else "FAILED"))
+    # ADDED (#497, storage lead's ruling (a)): the pad rings' screws come up from under the disc into SendCutSend's
+    # taps in the ring (no countersink in the pick face): the ring's thread at RingTorque, its strip at least StripSF x
+    # the highest preload, and the tip under the ring's top (the pick face stays flush)
+    for k in "AB":
+        eng = FX["RingScrewL"][k] - LA["PadDiscT"][k]
+        le = eng - Mat["LeadIn"]["M3"]
+        yl = Mat["StYield"] if k == "A" else Mat["AlYield"]
+        stR = math.pi * 3.0 * le / 2.0 * 0.58 * yl
+        pHiR = LA["RingTorque"] * 1000.0 / (Mat["TorqueK"][0] * 3.0)
+        below = LA["PadRingT"][k] - eng
+        okR = stR >= Mat["StripSF"] * pHiR - 1e-9 and below >= 0.0 and Mat["HandN"] / 3 <= stR / Mat["StripSF"]
+        bad += 0 if okR else 1
+        out.append("    pad ring %s screws (%s, SendCutSend taps, from under the disc): M3 x %.0f, %.2f engaged (%.2f past the "
+                   "lead-in), the ring's thread strip %.0f N against %.1f x the highest preload %.0f N at %.2f N.m; the "
+                   "tip %.2f under the pick face  %s" % (
+                       k, "mild steel" if k == "A" else "6061", FX["RingScrewL"][k], eng, le, stR, Mat["StripSF"], pHiR,
+                       LA["RingTorque"], below, "ok" if okR else "FAILED"))
+    # ADDED (#497, storage lead's ruling (d)): the reversed sole joints, tapped in the MIC-6 sole by SendCutSend: the
+    # sole's thread at the joint's torque, its strip at least StripSF x the highest preload; the tip over the bench face
+    q_ = CartGeom(g)
+    for nm, sz, L_, above, tq in (
+            ("608 carriers to the soles, M4 button head from above on the foot", "M4", FX["CarrierScrewL"],
+             PC["CarrierFoot"][1] - SoleT, FX["CarrierTorque"]),
+            ("base bar and posts to the cartridge sole, M5 from the bar's top on a washer", "M5", FX["PostScrewL"],
+             q_["BaseTop"] + FX["PostWasherT"] - SoleT, FX["PostTorque"])):
+        d = float(sz[1:])
+        eng = L_ - above
+        tip = SoleT - eng
+        le = eng - Mat["LeadIn"][sz]
+        stS = math.pi * d * le / 2.0 * 0.58 * Mat["SoleYield"]
+        pHiS = tq * 1000.0 / (Mat["TorqueK"][0] * d)
+        okS = stS >= Mat["StripSF"] * pHiS - 1e-9 and tip >= 0.5 - 1e-9
+        bad += 0 if okS else 1
+        out.append("    %s (#497): %s x %.0f, %.2f in the sole's thread (%.2f past the lead-in), its strip %.0f N (MIC-6 "
+                   "%.1f MPa) against %.1f x the highest preload %.0f N at %.2f N.m; the tip %.2f over the bench face  "
+                   "%s" % (nm, sz, L_, eng, le, stS, Mat["SoleYield"], Mat["StripSF"], pHiS, tq, tip,
+                           "ok" if okS else "FAILED"))
     # the pad arm's section where its near window's slot cuts the top edge: the S2 rim load's moment there
     for k in "AB":
         c = LibCarriageY(k)
@@ -8172,8 +8216,8 @@ def EdgeTapChecks(g):
         ys = max(dys, key=lambda y_: -abs(y_ - c["plateOut"]))      # the screw nearest the plate
         yFar = cy - towardPlate * P["LibPadR1"]
         lev = abs(yFar - ys)
-        seat = (LA["PadDiscLayerT"] if k == "A" else LA["PadDiscT"][k]) + FX["DiscNutIn"]
-        cut = SqNutScrewL("M3", seat) - (LA["PadDiscLayerT"] if k == "A" else LA["PadDiscT"][k]) + SqNutPast
+        seat = LA["PadDiscLayerT"][k] + FX["DiscNutIn"]
+        cut = SqNutScrewL("M3", seat) - LA["PadDiscLayerT"][k] + SqNutPast
         hEff = LA["ArmD"] - max(cut, FX["DiscNutIn"] + SqNutWin["M3"][1])
         t = LA["ArmX"][1] - LA["ArmX"][0]
         sig = LA["StallN"] * lev / (t * hEff ** 2 / 6.0)
@@ -8273,7 +8317,7 @@ def Joints(g, fixed, refs=()):
     8.8 yield / 1.5. Stress areas ISO 898-1: M2 2.07, M3 5.03, M4 8.78, M5 14.2 mm^2."""
     out, bad = [], 0
     aBo = Mat["BoltYield"] / Mat["YieldSF"]
-    As = {"M2": 2.07, "M3": 5.03, "M4": 8.78, "M5": 14.2}
+    As = {"M2": 2.07, "M2.5": 3.39, "M3": 5.03, "M4": 8.78, "M5": 14.2}
     out.append("Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable %.0f MPa)" % aBo)
     F2 = LA["StallN"]
     hangA = sum(Weight(it) for it in LibCarriage(g, "A", g["LibPMax"]) if it.Role != "belt") + LA["StackN"]
@@ -8298,7 +8342,7 @@ def Joints(g, fixed, refs=()):
     rows.append((TabLabel, "M3", tj,
                  "the run's S2 pull %.0f N at the belt, on the tab's end face: the farthest screw in tension (the "
                  "worse tab)" % tEnd))
-    rows.append(("library idler cheeks to the head plate: 4 x M3 draw screws into DIN 562 square nuts in the cheeks", "M3",
+    rows.append(("library idler cheeks to the head plate: 4 x M2.5 draw screws into square nuts in the cheeks", "M2.5",
                  STR["LibIdlerS2"] / len([0 for s in LA["CheekScrewX"].values() for _ in s]),
                  "the idler's S2 load %.0f N, shared, in tension" % STR["LibIdlerS2"]))
     # CHANGED (#440): the arm's root joint (LA RootBlockX): the worse carriage
@@ -8369,8 +8413,8 @@ def Joints(g, fixed, refs=()):
                  "the root's pull %.0f N and 110 N shared, at pad %s, as if slipped (friction %.0f N per screw)" % (
                      rp[0]["T"], rp[2], Mat["Mu"] * RootPreload(1)[0]), "s"))
     # CHANGED (#427, review #451): 2 x M3 flat head in the arm's top edge (3 x M4 left 1.53 walls in the 6.35 arm)
-    rows.append(("library pad disc to arm: 2 x M3 into DIN 562 square nuts in the arm's top edge", "M3", F2 / 2, "shear", "s"))
-    rows.append(("library pad ring to disc: 3 x M3, ring A from under the disc, tapped in the ring; ring B flat head, tapped in the disc", "M3", Mat["HandN"] / 3,
+    rows.append(("library pad disc to arm: 2 x M3 socket head in the upper layer's windows, into square nuts in the arm's top edge", "M3", F2 / 2, "shear", "s"))
+    rows.append((RingLabel, "M3", Mat["HandN"] / 3,
                  "the S3 hand pull on the ring, shared (the stack bears on it, the screws only locate it)"))
     # CHANGED (#427): the foot's angles (15-81) on its y faces; the base moment on one sole screw over their spacing
     lFa = 2 * FX["FootAngleSoleOff"] + LA["SpineH"]
@@ -8431,7 +8475,7 @@ def Joints(g, fixed, refs=()):
     # CHANGED (#442): the posts screw onto the cartridge sole from below (M5 flat head), not into the bench
     rows.append(("cartridge base bar to posts: 2 x M4 each", "M4",
                  mB / (PC["BasePostY"][1][0] - PC["BasePostY"][0][1]) / 2, "the base moment over the post spacing"))
-    rows.append(("cartridge posts to the sole: 1 x M5 flat head each, from below", "M5",
+    rows.append((PostLabel, "M5",
                  mB / (PC["BasePostY"][1][0] - PC["BasePostY"][0][1]),
                  "the base moment over the post spacing, on the one screw (the base bar keeps the post from turning)"))
     csc = [p for j in SI.SoleJoints for p in j[4] if SI.SoleOf(*p) == "Cartridge"]
@@ -9671,7 +9715,7 @@ def CartStructure(g):
     postZ = pY * pX ** 2 / 6
     hPost = PC["BasePostZ1"]
     cbx = lb / (12 * Es * barI)                               # central couple on a simply supported bar
-    cby = 1.0 / (4 * Gs * barJs / lb) + hPost / (2 * Es * postI)  # CHANGED (v3): twisting through the slotted section
+    cby = 1.0 / (4 * Gs * barJs / lb) + hPost / (2 * Ea * postI)    # CHANGED (#497): 6061 posts  # CHANGED (v3): twisting through the slotted section
     # StorageTie prop in x at the tie line: the tie's axial stiffness in series with the library spine tube's x
     # bending at the head plate (6061 tube alone; the fin adds nothing in x). CHANGED (#417): and with the head
     # plate's arm and bridge in their own plane, a cantilever from the wide part (the hub cheek's -y face) to the tie
@@ -9958,7 +10002,8 @@ def CartStructure(g):
         Row("base plate (%s)" % k, "S2", "the spine's base moments", None, 0, math.sqrt(sBar ** 2 + 3 * tauBar ** 2), aSt,
             "bending %.1f and torsion %.1f MPa, both through a belt slot (ligaments %.2f and %.2f)" % (
                 sBar, tauBar, lig[0], lig[1]))
-        Row("base posts (%s)" % k, "S2", "half the twisting moment each", None, 0, abs(mx0) / 2 / postZ, aSt)
+        Row("base posts (%s, 6061 since #497)" % k, "S2", "half the twisting moment each", None, 0,
+            abs(mx0) / 2 / postZ, aAl)
         pcr = math.pi ** 2 * Es * (tieH * tieT ** 3 / 12) / tieL ** 2
         Row("StorageTie (%s)" % k, "S2", "prop force %.1f N (Euler %.0f N)" % (ry, pcr), None, 0, abs(ry) / tieA, aSt)
         # ADDED (#417): the head plate's bridge carries the prop force from the arm into the wide part. The force runs
@@ -10607,8 +10652,8 @@ def BomFasteners(g, n, items):
         (TabLabel, 0,
          [("M3 button head screw (ISO 7380)", LA["TabScrewN"]), ("M3 screw", LA["TabScrewN"] * (n["LibTab"] - 1)),
           ("M3 square nut (DIN 562)", LA["TabScrewN"] * n["LibTabA"])]),
-        ("library idler cheeks to the head plate: 4 x M3 draw screws into DIN 562 square nuts in the cheeks", 0,
-         [("M3 screw", 4), ("M3 square nut (DIN 562)", 4)]),
+        ("library idler cheeks to the head plate: 4 x M2.5 draw screws into square nuts in the cheeks", 0,
+         [("M2.5 screw", 4), ("M2.5 square nut (thin, 18-8)", 4)]),
         ("library pad arm root block to plate ear: 2 x M4 socket head, 8 apart in z", 0,
          [("M4 screw", 2 * n["LibPadArm"])]),
         ("library pad arm to root block: 2 x M3 button head, 8.5 apart in y", 0,
@@ -10617,11 +10662,9 @@ def BomFasteners(g, n, items):
           ("M3 washer", 2 * n["LibPadArm"])]),     # nuts and washers: #473
         # CHANGED (#497): disc A's socket heads in its upper layer's windows, disc B's flat heads; square nuts in the
         # arms; ring A's socket heads from under the disc
-        ("library pad disc to arm: 2 x M3 into DIN 562 square nuts in the arm's top edge", 0,
-         [("M3 screw", 2 * n["LibPadDiscA"]), ("M3 flat head screw (DIN 7991)", 2 * n["LibPadDiscB"]),
-          ("M3 square nut (DIN 562)", 2 * n["LibPadDisc"])]),
-        ("library pad ring to disc: 3 x M3, ring A from under the disc, tapped in the ring; ring B flat head, tapped in "
-         "the disc", 0, [("M3 screw", 3 * n["LibPadDiscA"]), ("M3 flat head screw (DIN 7991)", 3 * n["LibPadDiscB"])]),
+        ("library pad disc to arm: 2 x M3 socket head in the upper layer's windows, into square nuts in the arm's top "
+         "edge", 0, [("M3 screw", 2 * n["LibPadDisc"]), ("M3 square nut (DIN 562)", 2 * n["LibPadDisc"])]),
+        (RingLabel, 0, [("M3 screw", 3 * n["LibPadDisc"])]),
         ("library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each", 0,
          [("M5 screw", 4)]),
         ("library fin to spine tube: 2 x M4, tapped in the tube's -x wall", 0, [("M4 screw", 2)]),
@@ -10637,8 +10680,7 @@ def BomFasteners(g, n, items):
         ("cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar", 1, [("M5 screw", 1)]),
         ("cartridge spine tube clamped on the spigot: 2 x M4 from its -x face", 1, [("M4 screw", 2)]),
         ("cartridge base bar to posts: 2 x M4 each", 1, [("M4 screw", 2 * n["BasePost"])]),
-        ("cartridge posts to the sole: 1 x M5 flat head each, from below", 1,
-         [("M5 flat head screw (DIN 7991)", n["BasePost"])]),
+        (PostLabel, 1, [("M5 screw", n["BasePost"]), ("M5 washer", n["BasePost"])]),
         ("cartridge sole to bar M: 2 straps, 1 x M5 from above through each, tapped in the sole", 1,
          [("M5 screw", 2), ("M5 washer", 4)]),
         ("straps to the bars: 1 x M5 into a T-nut in the bar's top slot each", 0,
@@ -10697,10 +10739,10 @@ def BomFasteners(g, n, items):
          [("M2 x 6 screw, the block screws' +x column only", 2 * n["BlockMGN7H"]),
           ("M2 x 8 screw, the block screws' -x column only", 2 * n["BlockMGN7H"])]),
         ("library rail stops into the foot: 2 x M3 each", 0, [("M3 screw", 2 * n["RailStopLib"])]),
-        ("library 608 bearing carriers to the sole: 2 x M4 flat head each, from below", 0,
-         [("M4 flat head screw (DIN 7991)", 2 * (n["BearingCarrier"] // 2))]),      # 2 a carrier, 2 a tower
-        ("cartridge 608 bearing carriers to the sole: 2 x M4 flat head each, from below", 1,
-         [("M4 flat head screw (DIN 7991)", 2 * (n["BearingCarrier"] // 2))]),
+        (CarrierLabel % "library", 0,
+         [("M4 button head screw (ISO 7380)", 2 * (n["BearingCarrier"] // 2))]),      # 2 a carrier, 2 a tower
+        (CarrierLabel % "cartridge", 1,
+         [("M4 button head screw (ISO 7380)", 2 * (n["BearingCarrier"] // 2))]),
         # CHANGED (#442): the stow and riser tie posts are not to be built (#390 removes them); no screws
         ("tie bases on a sole: 1 x M3 each, tapped in the sole", 2,
          [("M3 low head screw (DIN 7984)", len(SI.TieBaseOnPlate))]),
@@ -10870,10 +10912,10 @@ def BomRows(g, fixed, moving):
             uses.setdefault(kind, []).append("%d %s" % (cnt * len(cols), label))
     fastRows = []
     order = ("M2 screw", "M2 x 6 screw, the block screws' +x column only",
-             "M2 x 8 screw, the block screws' -x column only", "M3 screw", "M3 flat head screw (DIN 7991)", "M3 low head screw (DIN 7984)",
+             "M2 x 8 screw, the block screws' -x column only", "M2.5 screw", "M2.5 square nut (thin, 18-8)", "M3 screw", "M3 flat head screw (DIN 7991)", "M3 low head screw (DIN 7984)",
              "M3 button head screw (ISO 7380)", "M3 stud (DIN 976 threaded rod)", "M3 nut", "M3 square nut (DIN 562)",
              "M3 lock nut (ISO 7040)", "M3 washer", "M3 set screw", "M4 screw",
-             "M4 flat head screw (DIN 7991)", "M4 cup-point set screw, nylon patch",
+             "M4 flat head screw (DIN 7991)", "M4 button head screw (ISO 7380)", "M4 cup-point set screw, nylon patch",
              "M5 screw", "M5 flat head screw (DIN 7991)", "M5 nut", "M5 washer", "M5 star washer", "M5 T-nut for 2020",
              "steel angle")     # CHANGED (#430): the flat head M4s; CHANGED (#427, #416): no rivet nuts
     assert set(fast) <= set(order), "BoM: fastener kind not ordered: %s" % sorted(set(fast) - set(order))

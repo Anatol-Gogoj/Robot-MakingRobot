@@ -1141,16 +1141,20 @@ Soles = dict(
 #     block 15-16 (2 x M4 flat head from below, tapped in its bottom): #427
 #   tie bases on a sole (TieBaseOnPlate): 1 x M3 tapped each
 SoleHoles = dict(
-    Library=[(104.0, 129.0, "M4csk"), (124.0, 129.0, "M4csk"), (104.0, 149.0, "M4csk"), (124.0, 149.0, "M4csk"),
+    # CHANGED (#497, storage lead's ruling (d)): the 608 carriers' holes are M4 tapped (screws from above on the foot):
+    # no SendCutSend countersink in a sole's bench face
+    Library=[(104.0, 129.0, "M4tap"), (124.0, 129.0, "M4tap"), (104.0, 149.0, "M4tap"), (124.0, 149.0, "M4tap"),
              (88.2, 128.2, "M3tap"), (88.2, 149.8, "M3tap"), (160.8, 128.2, "M3tap"), (160.8, 149.8, "M3tap"),
              (81.0, 122.0, "M3tap"), (81.0, 155.5, "M3tap"),
              (113.0, 189.0, "M3tap"), (163.0, 189.0, "M3tap"),    # CHANGED (#427): the tie bases' M3, HoleX off
              # ADDED (#427): the spine foot's two angles (M5 tapped, from above) and 15-16 (2 x M4 flat head from below)
              (60.4, 169.975, "M5tap"), (60.4, 212.025, "M5tap"), (106.0, 204.0, "M4csk"), (122.0, 204.0, "M4csk")],
-    Cartridge=[(206.0, 134.15, "M4csk"), (206.0, 154.15, "M4csk"), (224.5, 134.15, "M4csk"), (224.5, 154.15, "M4csk"),
+    Cartridge=[(206.0, 134.15, "M4tap"), (206.0, 154.15, "M4tap"), (224.5, 134.15, "M4tap"), (224.5, 154.15, "M4tap"),
                (205.2, 118.35, "M3tap"), (225.3, 118.35, "M3tap"), (205.2, 189.25, "M3tap"), (225.3, 189.25, "M3tap"),
                (231.5, 111.15, "M3tap"), (199.5, 111.15, "M3tap"),
-               (242.15, 120.36, "M5csk"), (242.15, 187.0, "M5csk"),
+               # CHANGED (#497, storage lead's ruling (d)): the posts' M5 come from the base bar's top, tapped in
+               # the sole, at x 240.0 (was 242.15: the post's tie holes)
+               (240.0, 120.36, "M5tap"), (240.0, 187.0, "M5tap"),
                (241.0, 162.0, "M3tap"), (241.0, 172.0, "M3tap"), (223.0, 209.0, "M3tap")],   # (#427: L4's M3)
 )
 # CHANGED (#497; storage lead 2026-12-09, coordinator ruling on #497): every tower flat head is DIN 7991 (dk max
