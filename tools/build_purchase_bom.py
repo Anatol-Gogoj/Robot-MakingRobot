@@ -55,8 +55,9 @@ Statuses = ["to buy", "to requote", "check first", "held", "already ordered", "o
 StatusMeaning = {
     "to buy": "buy in this order",
     "check first": "on an earlier request that was most likely never placed: buy only if it never arrived",
-    "to requote": "its part files are final (#427: holes, fits, notes, template or drawing): requote with them, then "
-                  "buy; the 12-07 quote in the notes was for a blank",
+    "to requote": "its part file changed since its last quote (the notes say what changed and give that price): "
+                  "requote the file in CAD/15_storage_towers/ with its notes, then buy; listed in the vendor's block, "
+                  "and that vendor is not ordered until every one is requoted",      # CHANGED (#480, review)
     "held": "do not order yet: waits on a part choice, a measurement or a bench step (see the notes)",
     "already ordered": "on an earlier request; do not buy again",
     "on hand": "in the lab; no purchase",
@@ -530,7 +531,7 @@ Quote473Ref = "SendCutSend requote of the #473 files 2026-12-08 (#461, from 91ba
 def Requote473(ln, pid, price, how):
     """ADDED (#473): a line whose part #473 changed: to requote with tapping; #461's price in the note only."""
     ver, what = Changed473[pid]
-    if PartVersion(pid) != ver:
+    if PartVersion(pid) != ver and pid not in Changed480:     # CHANGED (#480): a later file is #480's to check
         Problem("%s: #473 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
     if pid in Quote473:
         p_, h_ = Quote473[pid]
@@ -548,6 +549,89 @@ def Requote473(ln, pid, price, how):
                    % (ver, what, Requote461, price, how)) + ln["Notes"]
 
 
+# ADDED (#480, the 12-09 tower teardown set A): the SendCutSend parts whose shop file #480 changed: "to requote" until
+# requoted, the last quoted price kept in the note only. pid -> (version on this branch, what changed, the estimate of
+# the change from #461's quotes, or "")
+_Csk480 = "the countersink pilots lasered (C3; countersunk in house)"
+_Web480 = ("; the holes under SendCutSend's instant-quote web to the outline (0.075 in at .250, 0.056 in at .187) back "
+           "in house (#461's requote of 5cba29e sent this file to manual review)")
+Changed480 = {
+    "15-13": ("v08", _Csk480, ""),
+    "15-14": ("v08", "12 x M3 tapped through by SendCutSend (C2; the beam arms' 4 + 4 new and the standoffs' 4, were "
+                     "in house) and the 2 counterbore pilots lasered (C3)" + _Web480 + " (the 4.8 at the angle, a "
+                     "3.4 draw screw hole)", ""),
+    "15-15": ("v07", "the 625 seat's pilot 15.3, was 15.5 (#480: 15.5 left 1.84 to the outline, under SendCutSend's 1.9 "
+                     "at .250)", ""),
+    "15-18": ("v06", "every clearance hole and countersink pilot lasered (C3)" + _Web480 + " (3 of the MGN12H blocks' M3 holes, H1, H5, H6)", ""),
+    "15-19": ("v06", "every clearance hole lasered (C3)" + _Web480 + " (6 of the MGN12H blocks' M3 holes and the tab's 3, H1, H4 to H11)", ""),
+    "15-21": ("v06", "the through profile only: the rack pocket is milled in house (C1)", ""),
+    "15-22": ("v05", "the through profile only: the rack pocket is milled in house (C1)", ""),
+    "15-26": ("v03", "3 x M3 tapped through by SendCutSend (C2) and the countersink pilots lasered (C3)", ""),
+    "15-27": ("v04", _Csk480, ""),
+    "15-28": ("v03", _Csk480, ""),
+    "15-41": ("v07", "its clearance holes lasered (C3)" + _Web480 + " (the 4.5 post screw hole), and the belt slots' "
+                     "+x margin 1.25, was 1.5, so their corner keeps 1.9 to the outline step", ""),
+    "15-43": ("v06", _Csk480, ""),
+    "15-46": ("v05", _Csk480 + ", on #478's v04 with the comb notches", ""),
+    "15-63": ("v05", _Csk480, ""),
+    "15-68": ("v04", "the 625 seat's pilot 15.3, was 15.5 (as 15-15)", ""),
+}
+
+
+# ADDED (#480): #461's SendCutSend requote of this branch's files at 5cba29e (coordinator, 2026-12-09), deburred where
+# offered, tapped as the files ask, no countersinking, without shipping and tax: pid -> (unit price, what was quoted).
+# Only the files the web gate (ScsWebMin) left unchanged since then carry a price; the others are to requote
+Quote480 = {
+    "15-13": (86.59, "MIC-6 .250, 14 taps, deburred; arrives Dec 15"),
+    "15-21": (2.75, "A36 .250; arrives Dec 10"),
+    "15-22": (2.84, "6061 .250; arrives Dec 14"),
+    "15-26": (37.70, "6061 .250, 3 x M3 taps, deburred; arrives Dec 14"),
+    "15-27": (19.68, "CRS .135, deburred; arrives Dec 14"),
+    "15-28": (15.30, "6061 .125, deburred; arrives Dec 14"),
+    "15-43": (3.38, "6061 .187; arrives Dec 14"),
+    "15-46": (16.04, "6061 .187, the 2-piece unit price ($32.08 for 2), deburred; arrives Dec 14"),
+    "15-63": (52.21, "MIC-6 .250, 11 taps, deburred; arrives Dec 15"),
+}
+# the 5cba29e prices of the files the web gate changed again (in each line's note; they are to requote)
+Quote480Prev = {"15-14": 32.17, "15-18": 32.67, "15-19": 24.82, "15-41": 7.74}
+Quote480Ref = "SendCutSend requote of the #480 files 2026-12-09 (#461, from 5cba29e)"
+
+
+def ApplyChanged480():
+    """ADDED (#480): put the lines of Changed480 back to "to requote"; a part whose file is not the version named is a
+    problem, not a guess."""
+    seen = set()
+    for ln in Lines:
+        pid = ln["Vendor part number"]
+        if ln["Subsystem"] != "storage towers" or pid not in Changed480 or not ln["Vendor"].startswith("SendCutSend"):
+            continue
+        ver, what, est = Changed480[pid]
+        seen.add(pid)
+        if PartVersion(pid) != ver:
+            Problem("%s: #480 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
+        last = ("the last quote $%.2f each (%s, the previous file)" % (ln["Unit price"], ln["Price date"])
+                if isinstance(ln["Unit price"], (int, float)) else "no earlier price")
+        if pid in Quote480Prev:          # ADDED (#480): its 5cba29e file's price, before the web gate changed it
+            last = "%s; #461 quoted this branch's 5cba29e file at $%.2f each before the web gate changed it" % (
+                last, Quote480Prev[pid])
+        if pid in Quote480:              # ADDED (#480): #461's requote of this branch's file
+            p_, h_ = Quote480[pid]
+            ln["Status"] = "to buy"
+            ln["Unit price"] = round(p_, 2)
+            ln["Price date"] = "2026-12-09"
+            ln["Notes"] = ("%s: $%.2f each, %s %s. #480 (12-09 teardown): %s; %s. Order no SendCutSend countersinking. "
+                           % (Quote480Ref, p_, ver, h_, what, last)) + ln["Notes"].replace("; not quoted", "").replace(
+                " Not quoted.", "")
+            continue
+        ln["Status"] = "to requote"
+        ln["Unit price"] = None
+        ln["Price date"] = ""
+        ln["Notes"] = ("REQUOTE %s (#480, 12-09 teardown): %s; %s%s. Order no SendCutSend countersinking. " % (
+            ver, what, last, ("; " + est) if est else "")) + ln["Notes"]
+    for pid in sorted(set(Changed480) - seen):
+        Problem("#480 change for %s matches no SendCutSend tower line" % pid)
+
+
 # ADDED (#478): the cut parts whose SendCutSend file #478 changed after #461's quote: "to requote", that price kept in
 # the note only (pid -> (version, what changed))
 Changed478 = {
@@ -559,7 +643,7 @@ Changed478 = {
 def Requote478(ln, pid, price, how):
     """ADDED (#478): a line whose part #478 changed: to requote; #461's price of the previous file in the note only."""
     ver, what = Changed478[pid]
-    if PartVersion(pid) != ver:
+    if PartVersion(pid) != ver and pid not in Changed480:     # CHANGED (#480): a later file is #480's
         Problem("%s: #478 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
     ln["Status"] = "to requote"
     ln["Unit price"] = None
@@ -577,6 +661,8 @@ def ApplyCnc():
         if ln["Subsystem"] != "storage towers" or pid not in CncPrices:
             continue
         ver, price, how = CncPrices[pid]
+        # ADDED (#480, C5): a Required CNC line is no longer "only if the PET-CF carriages fail"
+        ln["Notes"] = ln["Notes"].replace("only if the PET-CF printed carriages (#409) fail; ", "")
         if pid in Changed473:            # ADDED (#473)
             seen.add(pid)
             ln["Tier"] = "Required"
@@ -631,37 +717,31 @@ def ApplyRequotePrices():
         Problem("requote price for %s matches no SendCutSend tower line" % pid)
 
 
-# ADDED (#475, design A2): the lift-out C and D magazines. The tubes, the magazine seat 15-89 and CB1's receiver bracket
-# 15-90 are printed in house; the third 15-46 v04 is the D riser (bonded on D's pad). SendCutSend quoted 15-46 v04 on
-# 2026-12-09 (the coordinator's relay): $15.48 each deburred at qty 2, earliest arrival Mon Dec 14.
-Quote475 = dict(pid="15-46", price=15.48, date="2026-12-09",
-                how="SendCutSend quote 2026-12-09 (relayed by the coordinator): 6061-T6 .187 in, laser, $15.48 each "
-                    "deburred at qty 2, earliest arrival Mon Dec 14; the third (the D riser, #475) is priced at the same "
-                    "unit price (a qty-3 cart may price lower)")
+# ADDED (#475, design A2): the C and D magazines. The tubes, the magazine seat 15-89 and 15-97 and CB1's receiver
+# bracket 15-90 are printed in house; the third 15-46 is the D riser, screwed to D's pad (its price is #480's quote)
+Quote475 = dict(pid="15-46")
 
 
 def Apply475():
-    """ADDED (#475): price 15-46 v04 from its quote, and add the magazines' bought and in-house lines."""
+    """ADDED (#475): 15-46's line takes the third piece (the D riser) at #480's quote, and the magazines' bought and
+    in-house lines are added."""
     hit = 0
     for ln in Lines:
         if ln["Subsystem"] == "storage towers" and ln["Vendor part number"] == Quote475["pid"] and \
                 ln["Vendor"].startswith("SendCutSend"):
-            if PartVersion(Quote475["pid"]) != "v04":
-                Problem("15-46: #475 expects v04, the part file is %s" % PartVersion(Quote475["pid"]))
             ln["Qty"] = PartCount(Quote475["pid"])
-            ln["Status"] = "to buy"
-            ln["Unit price"] = Quote475["price"]
-            ln["Price date"] = Quote475["date"]
-            ln["Notes"] = Quote475["how"] + ". " + re.sub(r"^REQUOTE v04 \(#478\): [^.]*\. [^)]*\)\. ", "", ln["Notes"])
+            ln["Notes"] = ("3 pcs (#475): the third is the D riser, screwed to D's pad through the same holes; the unit "
+                           "price is the 2-piece quote's (a 3-piece cart may price lower). ") + ln["Notes"]
             hit += 1
     if hit != 1:
         Problem("15-46: %d SendCutSend lines for the #475 quote, expected 1" % hit)
     src = "tools/build_belt_elevator.py MG (#475)"
-    Add("Required", "storage towers", "Magazine seat switch: snap-action, pin plunger, SPDT, 30 VDC 0.1 A micro load "
-        "(one per magazine and a spare; #475)", "Digi-Key", "Omron D2F-01F", 3, "pcs", None, "", src, "to buy",
+    Add("Required", "storage towers", "Magazine seat switch: snap-action, pin plunger, SPDT, solder terminals, 30 VDC "
+        "0.1 A micro load (one per magazine and a spare; #475)", "Digi-Key", "Omron D2F-01F-D3", 3, "pcs", None, "", src,
+        "to buy",
         "OF max 0.74 N, PT max 0.5, OT min 0.25, MD max 0.12, OP 5.5 +-0.3 (Omron D2F datasheet, Dimensions/Operating "
-        "Characteristics); the tube's own weight (about 1.8 N) presses it. Price at ordering: not read for D2F-01F (a "
-        "Digi-Key search showed $2.08 for D2F-01FL, the lever version, not read as a product page). Wired by #476")
+        "Characteristics); the tube's own weight (about 1.8 N) presses it; shimmed to operate in the last 0.2 of a seat. "
+        "Solder terminals (-D3), not the PCB pins. Price at ordering: not read. Wired by #476")
     Add("Required", "storage towers", "M5 T-nuts for 2020 and M5 x 12 socket head screws (the magazine seat's legs on "
         "bar M; #475)", "-", "-", 4, "pcs", None, "", src, "stock first", "the control box's 2020 hardware")
     Add("Required", "storage towers", "Printed in house for the magazines (#475): 15-62 v03 twice (one in the machine, "
@@ -676,7 +756,7 @@ def TowerCrossCheck():
     replaced = {"626": "626ZZ", "608": "608ZZ", "625-2Z": "6153K15", "MGN12H": "MGN12H", "MGN7H": "MGN7H",
                 "TB6600": "EASON TB6600", "GT2 6 mm": "3682N1", "2020-1201": "control box list",
                 "GX16-5": "control box list", "2168": "2168", "2167": "2167",
-                "D2F-01F": "purchase BoM (#475)"}
+                "D2F-01F-D3": "purchase BoM (#475)"}
     n = 0
     for r in csv.DictReader(io.StringIO(Read(TowerBomCsv))):
         pn = r.get("Part number", "").strip()
@@ -945,7 +1025,8 @@ def HandLines():
         "engages about 4 of the 6.0 (25 bottoms). Storage lead to confirm (owner 2026-12-08 (relayed by the coordinator): \"Aim for full BoM today pre-tests\")")
     Add("Required", s, "Button head screw M3 x 6, ISO 7380, alloy steel", "McMaster-Carr", "91239A111", 1,
         "pack of 100", 10.22, "2026-12-08", ht, "to buy",
-        "8 used: the beam arms' tabs (4) and the beam standoffs (4) to the library head plate, tapped through its 4.76. "
+        "12 used: the beam arms' tabs (8, 2 per arm since #480) and the beam standoffs (4) to the library head plate, "
+        "tapped through its 4.76 (SendCutSend taps them, #480). "
         "The table designs x 6 for the arms and x 7 for the standoffs; no 7 is standard, and the M3 x 8 bought before "
         "(91239A113) stands 1 to 2 proud under the plate, so x 6 for all, the standoffs engaging 1 less. Storage lead "
         "to confirm (owner 2026-12-08 (relayed by the coordinator): \"Aim for full BoM today pre-tests\")")
@@ -972,8 +1053,16 @@ def HandLines():
             ("Reamer 16.0000 mm, HSS, straight flute, 228.6 long (Yankee)", "8851A32", 1, 71.53,
              "the 16 H7 625 seats in the idler cheeks 15-15 and 15-68 (the drawings say bore on the mill; this is the "
              "reamer route). Cuts +0.0025 to +0.01 over size per McMaster, inside H7's +0 to +0.018. The laser pilot "
-             "is 15.5, more stock than a reamer takes: open it to about 15.75 first")):
+             "is 15.3 (#480), more stock than a reamer takes: open it to about 15.75 first")):
         Add("Required", s, part, "McMaster-Carr", pn, qty, "pcs", price, "2026-12-08", ht, "to buy", use)
+    # ADDED (#480, C3; coordinator 2026-12-09): the countersinks of the laser parts are made in house on the lasered
+    # pilots (no SendCutSend countersinking)
+    Add("Required", s, "Countersink for screws, 90 deg, 3 flutes, uncoated HSS, 1/2 in (12.7) body, 1/4 in round "
+        "shank, 2 in long (Keo)", "McMaster-Carr", "3013A43", 1, "pcs", 21.12, "2026-12-09", ht, "stock first",
+        "#480: every countersunk hole of a SendCutSend laser part arrives with its pilot lasered; countersink it in "
+        "house to the diameter its _holes.txt lists (M3 flat head 6.92, M4 about 9.2; the 12.7 body covers both), "
+        "about 30 s a hole, in a drill press. Part number and price read on McMaster's 90 deg countersinks-for-screws "
+        "page 2026-12-09. Use the lab's 90 deg bit if it has one")
     Add("Required", s, "Thin hex nut M5 x 0.8, DIN 439B / ISO 4035, class 04 steel, 2.7 thick (cartridge idler axles)",
         "McMaster-Carr", "90695A037", 1, "pack of 100", 5.09, "2026-12-08",
         TowerBomCsv + " (cartridge idlers); tools/build_belt_elevator.py PC AxleNutX; " + ht, "to buy",
@@ -1293,18 +1382,22 @@ def WriteXlsx(path, ordered, summary):
         ws.column_dimensions[get_column_letter(i)].width = w
     ws.freeze_panes = "D2"
 
-    # Ordering view: one block per vendor, to buy and check first only
+    # Ordering view: one block per vendor, to buy, check first and (#480 review) to requote
     ws = wb.create_sheet("By vendor")
-    ws.append(["The lines to buy (and to check first), one block per vendor. Tier decides what to cut if the "
-               "order must shrink."])
+    ws.append(["The lines to buy (and to check first, and to requote), one block per vendor. Tier decides what to cut "
+               "if the order must shrink. A vendor with lines to requote is not ordered until they are requoted."])
     ws["A1"].font = Font(bold=True)
-    buy = [x for x in ordered if x["Status"] in ("to buy", "check first")]
+    buy = [x for x in ordered if x["Status"] in ByVendorStatuses]
     for v in sorted({x["Vendor"] for x in buy}):
         ws.append([])
         ws.append(["%s   to buy $%.2f" % (VendorLabel(v), Sum(lambda x: x["Vendor"] == v and x["Status"] == "to buy"))])
         for c in range(1, len(Columns) + 1):
             ws.cell(ws.max_row, c).fill = Fill(BandFill)
             ws.cell(ws.max_row, c).font = Font(bold=True)
+        ban = RequoteBanner(v)
+        if ban:
+            ws.append([ban])
+            ws.cell(ws.max_row, 1).font = Font(bold=True)
         ws.append(Columns)
         for c in ws[ws.max_row]:
             c.font = Font(bold=True)
@@ -1380,6 +1473,16 @@ def SourceRows():
     return rows
 
 
+ByVendorStatuses = ("to buy", "check first", "to requote")      # CHANGED (#480, review): to requote listed too
+
+
+def RequoteBanner(v):
+    """ADDED (#480, review): the banner of a vendor with lines to requote, else ""."""
+    n = sum(1 for x in Lines if x["Vendor"] == v and x["Status"] == "to requote")
+    return ("%s: %d line%s to requote: do not order this vendor until requoted" % (VendorLabel(v), n, "" if n == 1
+                                                                                     else "s")) if n else ""
+
+
 def WriteCsv(path, rows):
     with open(path, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
@@ -1397,6 +1500,7 @@ def Main():
     LeadLines()
     ApplyRequotePrices()
     ApplyCnc()                   # ADDED (owner 2026-12-08)
+    ApplyChanged480()            # ADDED (#480)
     Apply475()                   # ADDED (#475)
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
                  DiffuserCsv: "checked (spin coater lead)", OrderMd: "checked (storage lead)"}
@@ -1424,9 +1528,13 @@ def Main():
     WriteXlsx(os.path.join(OutDir, Stem + ".xlsx"), ordered, summary)
     WriteCsv(os.path.join(OutDir, Stem + "_summary.csv"), summary)
     WriteCsv(os.path.join(OutDir, Stem + "_lines.csv"), [Columns] + [Row(x) for x in ordered])
-    WriteCsv(os.path.join(OutDir, Stem + "_by_vendor.csv"),
-             [Columns] + [Row(x) for x in sorted([x for x in ordered if x["Status"] in ("to buy", "check first")],
-                                                 key=lambda x: x["Vendor"])])
+    # CHANGED (#480, review): the to-requote lines too, and a banner line ahead of each vendor that has any
+    bv = [Columns]
+    for v in sorted({x["Vendor"] for x in ordered if x["Status"] in ByVendorStatuses}):
+        if RequoteBanner(v):
+            bv.append([RequoteBanner(v)] + [""] * (len(Columns) - 1))
+        bv += [Row(x) for x in ordered if x["Vendor"] == v and x["Status"] in ByVendorStatuses]
+    WriteCsv(os.path.join(OutDir, Stem + "_by_vendor.csv"), bv)
     WriteCsv(os.path.join(OutDir, Stem + "_sources.csv"), SourceRows())
     print("lines: %d" % len(Lines))
     for t in Tiers:

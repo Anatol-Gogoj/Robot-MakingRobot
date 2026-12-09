@@ -94,7 +94,7 @@ it on 2026-12-05 (geometry, keep-ins and B2), with the reader, seek-bound and re
 | `BeamHolder` | none | a printed holder (black PETG) that takes the element out of its Adafruit housing, with a 0.5 mm horizontal slit of black tape in front: L 10 along the beam, W 7, 1.7 over and 3.7 under the beam (ASSUMED; the owner chose on 2026-12-05 to print without a bench gate, and one pair is opened and checked at assembly) |
 | `BeamZ` | none | library 339.9, C 346.1 (below) |
 | `BeamPlaces` | "not designed" | each beam a chord across its own column, both ends on the column's near side, found by a free-space search against the head's swept volumes, the stack zones, every other keep-in and every part at all states (table below) |
-| `BeamMounts` | none | library ends: a printed arm under the holder, a web up the library head plate's edge and a tab screwed onto its top; C's emitters: printed standoffs on the head plate's wide part; C's receivers: printed saddles bonded on C's tube below its rim (z 337.5 to 342.4) with an arm out under the holder |
+| `BeamMounts` | none | library ends: a printed arm under the holder, a web up the library head plate's edge and a tab screwed onto its top with two M3 at least 10 apart (revision K, #480: one screw let a knock turn the arm); C's emitters: printed standoffs on the head plate's wide part; C's receivers: printed saddles bonded on C's tube below its rim (z 337.5 to 342.4) with an arm out under the holder |
 | `BeamLeads` | none | each element's own 230 mm lead runs on its mount to a splice: the library ends and C's emitters at the library head plate's hole (BeamLib's start), C's receivers at the top of C's riser (BeamCD's third point); C2's receiver lead runs round C's tube outside its keep-in, B1's over the cartridge idler head |
 | `LibraryBeams`, `CartridgeBeams` | none | keep-ins round every holder, mount and lead channel (0.5 in plan and down, 0.1 up), owned by the tower each end stands on: C's emitters stand on the library head plate, so they are `LibraryBeams` |
 | `OperatingRules` | 11 | 14: a first-power beam check (each pin clear, then triggered by a card; then LibraryA's cable unplugged: CB1 and CB2 read triggered, LibraryA clear); every home or stack reference starts from a beam seen clear, with CB1 and CB2 agreeing; and a bound on every library stack seek (last trip plus one pitch plus 1 mm), `G28 U` only with the head outside both library columns, U's homing distance one column's stroke (storage lead) |
@@ -373,12 +373,12 @@ latch: gravity and the cup hold a seated tube.
 | Value | Revision J | Revision L |
 |---|---|---|
 | Tube feet (`TubeZ0`, generator) | C 140.0, D 133.5 | C 145.1 (the ledges' top 1.90 under the lowest pad, 0.51 under `G28 A`'s deepest lowering with 41), D 140.656 (0.6 under the D riser's top at D's lowest pad) |
-| D's pad | 15-46 alone | 15-46 plus a third 15-46 bonded on it, the notches aligned (the D riser): an empty D magazine's first landing is D's rim, the drop stays 15.5 |
+| D's pad | 15-46 alone | 15-46 plus a third 15-46 on it, the notches aligned (the D riser), screwed with the pad by D's three pad screws, now M3 x 18 flat heads from the riser's countersinks into the web (8.48 engaged): an empty D magazine's first landing is D's rim, the drop stays 15.5 |
 | Fill rule | C to `CartMax` (42) | C to `CartFillMax` (41). `CartMax`, every travel and every firmware constant (`I_MAX_POS`, `HomeMax`) stay |
 | CB1 receiver | 292.5 deg, r 70, on a saddle bonded on C's tube | 296 deg, r 69, on a printed bracket (15-90) bonded on the cartridge spine's -x face (epoxy, as the saddle was). The bond carries only the receiver's own weight; it is no load path. Its holder and arm stay 3.3 or more outside D's lift column. The beam's height is unchanged, so `TripBelowPick` C and the firmware constants stay |
 | CB2 receiver | on a saddle bonded on C's tube | unchanged, so C stays seated. No chord with both ends on fixed parts fits: the spine pocket holds CB1's receiver, the tie line between the tubes has no room outside both lift columns, C's +x side is the slide band, and the way round C's back crosses B's head volume above 339.8. Re-placing CB2 (15-91, 15-92 kept for its brackets) makes C lift out too |
 | C's riser ties `L7`, `D2`, `D3` | on C's tube at z 142, 320, 230 (standoff clips) | `L7` on 15-97's lug at z 140 (C's new foot is at 145.1); `D2` and `D3` unchanged. When C lifts out, they move to the spine's -x face (storage lead, 2026-12-09) |
-| `CartridgeTower` | the columns, spine, base and drive | plus `MagazineKeep`: a cylinder r 61 round each tube's foot (foot - 10.5 to foot + 45.5), the two legs on bar M, the bridge, and the lug and rod |
+| `CartridgeTower` | the columns, spine, base and drive | plus `MagazineKeep`: a cylinder r 61 round each tube's foot (foot - 10.5 to foot + 45.5), the two legs on bar M, the bridge, and the lug for tie L7 |
 
 Lift path. D leaves straight up about 290 (C would need 285), over the front top member (h 400..420), through the
 tent's F-STO flap. Nothing lower works: the gap between the front middle and top members is 45. The head parks at the
@@ -388,9 +388,9 @@ the rear park, 126 behind C's tube (y 271.7). The beam sits 104..142 behind the 
 (`LiftGap` 1.0; 2.0 for the beam hardware, so a tilted hand lift cannot move a beam). Only the StorageTie is under
 2.0 (1.06: it sits at the tubes' tangent, where they are 4.0 apart), a flat face a tilted lift slides on.
 
-Seat switches. One Omron D2F-01F per cup (pin plunger, micro load: OF max 0.74 N, PT max 0.5, OT min 0.25, MD max
-0.12, OP 5.5 +-0.3; Omron D2F datasheet), under the floor at the leg, pressed by the tube's bottom edge (the tube weighs
-about 1.8 N). Wired C to NO, so closed means seated, LOW with the input pulled up; a broken lead reads unseated. The
+Seat switches. One Omron D2F-01F-D3 per cup (pin plunger, solder terminals, micro load: OF max 0.74 N, PT max 0.5,
+OT min 0.25, MD max 0.12, OP 5.5 +-0.3; Omron D2F datasheet), its body 0.35 under the floor at the leg, pressed by the
+tube's bottom edge (the tube weighs about 1.8 N) and shimmed to operate in the last 0.2 of a seat. Wired C to NO, so closed means seated, LOW with the input pulled up; a broken lead reads unseated. The
 pins and the firmware are #476, the UI #477.
 
 ## Source tags

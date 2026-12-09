@@ -16,5 +16,5 @@ Other round holes, bores and arcs of the part's shape (A access, S seat, P other
   P4     77.50   152.75   153.00  +x   8.80 round hole, bore or arc, 12.0 long; printed (in the STEP)
   P5     59.50    92.69   114.66  +z   111.00 round hole, bore or arc, 6.0 long; printed (in the STEP)
   P6     59.50    92.69   120.66  +z   116.10 round hole, bore or arc, 45.0 long; printed (in the STEP)
-  P7     49.23    35.60   118.66  +z   1.80 round hole, bore or arc, 3.0 long; printed (in the STEP)
+  P7     49.23    35.60   120.31  +z   1.80 round hole, bore or arc, 1.3 long; printed (in the STEP)
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

@@ -27,9 +27,10 @@
 import math
 
 IN = 25.4
-Version = "v20261209-L"     # L: for #475 (design A2, owner 2026-12-08), the lift-out C and D magazines: CB1's
-                            # receiver on a spine bracket (Rx 296 deg r 69, its height unchanged), C's riser tie L7 on
-                            # the magazine seat, the seat's keep-in, the fill rule (K unused); B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
+Version = "v20261209-L"     # L: for #475 (design A2, owner 2026-12-08): the C and D magazines, CB1's receiver on
+                            # a spine bracket (Rx 296 deg r 69, its height unchanged), C's riser tie L7 on the
+                            # magazine seat, the seat's keep-in, the fill rule; B: interface revision for #282
+                            # (storage lead, 2026-11-28); C: for #300, belt elevator
                             # v4 (layout D1, owner 2026-11-28): counts 44 and 42, the 30T drives, new pad lows and
                             # travels, the library carriage sweep below z 97, and the routes moved out of it; D: for
                             # #387, the beams placed (BeamPlaces) and their keep-ins, and the beams on 5 V; E: for
@@ -42,7 +43,8 @@ Version = "v20261209-L"     # L: for #475 (design A2, owner 2026-12-08), the lif
                             # stocks no 1/8 in mild steel; I: for #458 (storage lead, 2026-12-08), the StorageTie's
                             # end joints (TieJointKeep N and P) and the cartridge spine's PE lug at z 256..268; J:
                             # for #473 (storage lead, 2026-12-08), the 608 carriers' seats (15-31) on the inspection
-                            # after a Z crash (OperatingRules)
+                            # after a Z crash (OperatingRules); K: for #480 (storage lead, 2026-12-09), each library
+                            # beam arm's tab carries two M3 at least 10 apart (BeamMounts tab field 8), the tabs grown
 
 # ------------------------------------------------------------------------------------------------ frame
 Frame = dict(
@@ -397,7 +399,8 @@ for _k, _b in BeamPlaces.items():
 #     motor-power loss and has not moved since; it refuses nA outside 0 .. HomeMax U (0: EmptyTripU below) and nC
 #     outside 1 .. HomeMax I, the only counts a home can give (a full column cannot trip its beam, so a full count right
 #     after a home is a miscount). It moves nothing; a refusal prints one line and still answers ok (claude.md gotcha
-#     25). The host's own counts still go to LibMax and CartMax afterwards.
+#     25). The host's own counts still go to LibMax and CartMax afterwards (revision L: the host fills C to
+#     CartFillMax, 41, so D with its riser takes a whole C batch; CartMax stays 42).
 #   - A home needs a free slot, nA <= LibMax - 1 (G28 U) or nC <= CartMax - 1 (G28 A), and starts from the beam seen
 #     clear: a full column's top stands at the pick height at the bottom of its travel (S0, CPick) and above it
 #     everywhere else, so its beam never sees the top come up from below. Capacity stays 44 and 42: the frame is the
@@ -512,21 +515,30 @@ _TabZ = (Faces["LibCeiling"] - 0.15, Faces["LibCeiling"] - 0.15 + 1.5)          
 _CArmZ = (BeamZ["Cart"] - BeamHolder["Down"] - 4.0, BeamZ["Cart"] - BeamHolder["Down"])            # 338.4..342.4
 _FlangeZ1 = _TabZ[0] + 2.5                                                                        # 339.35
 _SaddleZ = (Faces["LibCeiling"] + 0.5, _CArmZ[1])   # 337.5..342.4: over the StorageTie's keep-in (to 337), under C's rim
+# CHANGED (#480, C4; 12-09 tower teardown): each library arm's tab carries two M3 at least 10 apart (a tab's 8th field
+# lists its screws' (x, y); a tab without it has one screw at its centre), so one knock cannot turn the arm about a
+# single screw. The two -x arms' tabs grow along the plate's -x edge, parallel to their webs; A Tx's runs from the
+# plate's corner as a strip over the arm band to the bridge (its screws clear the StorageTie bracket's counterbores,
+# whose heads sit 0.2 under the plate's top, under the strip); B Tx's grows an ear toward -x, clear of the plain
+# cheek's draw screw (x 101.25, y 205.93) and C2's standoff. Every screw hole in the head plate stays at least 2.72
+# (SendCutSend's tap hole / 2 + 0.056 in, 6061 .187) from the plate's edges and holes, so SendCutSend taps it
 BeamMounts = dict(
     LibraryA=dict(
         Rx=[("arm", (9.88, 167.43), (45.6, 174.0), 6.0, _LibArmZ),
             ("box", 45.6, 48.1, 170.5, 177.5, _LibArmZ[0], _TabZ[1]),
-            ("tab", 48.1, 56.1, 170.0, 178.0, _TabZ[0], _TabZ[1])],
+            ("tab", 48.1, 56.1, 170.0, 188.0, _TabZ[0], _TabZ[1], ((52.1, 174.0), (52.1, 184.0)))],
         Tx=[("arm", (146.92, 141.54), (140.5, 150.8), 6.0, _LibArmZ),
             ("box", 138.0, 140.5, 149.5, 152.0, _LibArmZ[0], _TabZ[1]),
-            ("tab", 131.0, 138.0, 150.0, 157.0, _TabZ[0], _TabZ[1])]),
+            ("tab", 131.0, 138.0, 150.0, 157.0, _TabZ[0], _TabZ[1], ((135.0, 153.0), (118.0, 168.0))),
+            ("arm", (134.5, 153.5), (115.0, 170.64), 7.0, _TabZ)]),
     LibraryB=dict(
         Rx=[("arm", (13.46, 211.56), (45.6, 206.0), 6.0, _LibArmZ),
             ("box", 45.6, 48.1, 202.5, 209.5, _LibArmZ[0], _TabZ[1]),
-            ("tab", 48.1, 56.1, 202.0, 210.0, _TabZ[0], _TabZ[1])],
+            ("tab", 48.1, 56.1, 192.0, 210.0, _TabZ[0], _TabZ[1], ((52.1, 206.0), (52.1, 196.0)))],
         Tx=[("arm", (145.51, 258.69), (109.0, 212.5), 8.0, _LibArmZ),
             ("box", 105.5, 112.5, 209.1, 212.5, _LibArmZ[0], _TabZ[1]),
-            ("tab", 105.0, 113.0, 201.0, 209.1, _TabZ[0], _TabZ[1])]),
+            ("tab", 105.0, 113.0, 201.0, 209.1, _TabZ[0], _TabZ[1], ((109.0, 205.05), (100.0, 197.5))),
+            ("tab", 96.0, 105.5, 194.0, 201.5, _TabZ[0], _TabZ[1], ())]),
     CB1=dict(
         # CHANGED (#475): off C's tube (C lifts out): an arm under the holder and a web down the cartridge spine's
         # -x face, bonded to it (epoxy, as the saddle was; the bond carries only the receiver's own weight, no load path:
@@ -880,8 +892,8 @@ OperatingRules = [
     "tower apart and without bench screws.",
     "Revision L (#475): D is a lift-out magazine; C has the same ledges and seat but stays seated while CB2's "
     "receiver is on its tube (no chord with both ends on fixed parts fits yet), so C is refilled by the handful "
-    "method. The host fills C with at most CartFillMax (41) cartridges; D carries a fixed riser (a third 15-46 bonded "
-    "on its pad), so an empty D magazine's first landing is its rim. A D swap runs with the head parked at the back "
+    "method. The host fills C with at most CartFillMax (41) cartridges; D carries a fixed riser (a third 15-46 screwed "
+    "with its pad), so an empty D magazine's first landing is its rim. A D swap runs with the head parked at the back "
     "right (machine X >= 724, Y at its rear end) and D's pad at its lowest (C empty): lift D straight out (its stack "
     "rides its ledges), seat an empty D (notch over the tongue), then refill C by hand, G28 A, M758 A<nC> and M757.",
 ]
