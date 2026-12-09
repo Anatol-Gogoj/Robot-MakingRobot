@@ -1158,7 +1158,20 @@ StorageBars["Y"] = (StorageBars["EndGap"], MemberGap - StorageBars["EndGap"])
 # the gantry by clamping, and their place in y is set with a gauge (RegisterY), not by a feature. Side: bar L's angles
 # on its +x face, bar M's on its -x face (clear of #390's crossing at
 # x 236..253.5; storage and control box leads 2026-12-07); the same side at the front member
-EndAngle = dict(Leg=19.05, T=3.175, H=20.0, HoleFromCorner=12.0, Slot=1.5, Side=dict(L=1, M=-1), TNutL=10.0)
+# CHANGED (#498, CS6a.3, coordinator's ruling 2026-12-09): the bars' end angles are cast 2020 corner brackets (EndBracket), four spares of
+# the control box frame's kit (TOCLUX, 17 x 20 mm, docs/wiring/bom_frame.csv; 36 spare after the box, the operator
+# panel and the tip cap), not cut and drilled steel angle (15-67, gone). The same corner and the same z SlotZ screw
+# line, so the bar's height and the straps' spacers do not change. Leg 20 along each face, legs T thick, W wide in z
+# (centred on SlotZ), two side walls SideT thick at its z edges (the cast envelope: tools/draw_wiring.py BracketW and
+# BracketLegT, tools/build_enclosure_tent.py BracketLeg; T, SideT and the hole place ASSUMED, measure the first
+# bracket), one 5.5 hole a leg HoleFromCorner from the inside corner (tools/draw_wiring.py BracketHoleIn). No slot:
+# the T-nut in the bar's side slot slides along the bar, so the end gap stays free up to where that T-nut still lies
+# inside the bar, as with the angle's slot
+EndAngle = dict(Leg=19.05, T=3.175, H=20.0, HoleFromCorner=12.0, Slot=1.5, Side=dict(L=1, M=-1), TNutL=10.0)   # the steel
+                                         # angle section, still used by 15-81 and 15-82 (#427)
+EndBracket = dict(Leg=20.0, T=3.5, W=17.0, SideT=2.0, HoleFromCorner=10.0, Slot=0.0, Side=dict(L=1, M=-1),
+                  TNutL=10.0)
+EndBracket["Z"] = (StorageBars["SlotZ"] - EndBracket["W"] / 2, StorageBars["SlotZ"] + EndBracket["W"] / 2)
 # Straps on the bars' top slots: (name, bar, (x0, x1, y0, y1), the T-nut's x, [the sole screws' (x, y)]). A strap is
 # .135 in CRS (CHANGED, rev H: 1/8 in mild steel before), StrapW wide (laser), on the bar's top (z 20 .. 20 + StrapT); its
 # T-nut hole is slotted +-1.5 in
@@ -1199,15 +1212,15 @@ def SoleOf(x, y):
 
 
 def MountBoxes():
-    """("box", ...) primitives of the bars, the end angles, the straps and the spacers (the StorageMounts keep-in)."""
-    b, a = StorageBars, EndAngle
+    """("box", ...) primitives of the bars, the end brackets, the straps and the spacers (the StorageMounts keep-in)."""
+    b, a = StorageBars, EndBracket
     out = []
     for k, (x0, x1) in b["X"].items():
         out.append(("box", x0, x1, b["Y"][0], b["Y"][1], 0.0, b["H"]))
         s = a["Side"][k]
         ax = (x1, x1 + a["Leg"]) if s > 0 else (x0 - a["Leg"], x0)
-        out.append(("box", ax[0], ax[1], 0.0, a["Leg"], 0.0, a["H"]))
-        out.append(("box", ax[0], ax[1], MemberGap - a["Leg"], MemberGap, 0.0, a["H"]))
+        out.append(("box", ax[0], ax[1], 0.0, a["Leg"], a["Z"][0], a["Z"][1]))      # CHANGED (#498): the brackets
+        out.append(("box", ax[0], ax[1], MemberGap - a["Leg"], MemberGap, a["Z"][0], a["Z"][1]))
     for nm_, bar_, (x0, x1, y0, y1), tx_, screws_ in SoleJoints:
         out.append(("box", x0, x1, y0, y1, b["H"], b["H"] + StrapT))
         for sx_, sy_ in screws_:
@@ -1272,13 +1285,15 @@ LibSpineX = (46.0, 148.0)                # the corner (148, 180) is 0.14 off C's
 # CartSpine: next to C's riser (x >= 249.5) its +y edge is carriage C's plate (y 175.97) plus 1.0 (storage lead:
 # trim rather than an overlap with the riser); further -x it runs to y 183, where carriage C's web crosses to C's tube
 # ADDED (#475, revision L): the magazine seat (15-89, 15-97), owned with the cartridge tower: a cup round each tube's
-# foot (r 61 from 10.5 under the foot to 45.5 over it), the legs on bar M, the bridge on the spine's -x face, and the lug
+# foot (r 61 from 10.5 under the foot to MagCupTop over it), the legs on bar M, the bridge on the spine's -x face, and the lug
 # for C's riser tie L7 (tools/build_belt_elevator.py MG)
 MagFootZ = dict(C=145.1, D=round(Travel["DPadMin"] + 4.76 - 0.6 - 3.0, 3))    # build_belt_elevator.py P TubeZ0
+MagCupTop = 85.5                         # CHANGED (#498, CS4.2): the cup is 85 over the foot (45 before), its flexure
+                                         # ribs reach r 60.5 deflected; the keep-in stays r 61
 MagazineKeep = [
-    ("cylclip", Axes["C"][0], Axes["C"][1], 61.0, MagFootZ["C"] - 10.5, MagFootZ["C"] + 45.5,
+    ("cylclip", Axes["C"][0], Axes["C"][1], 61.0, MagFootZ["C"] - 10.5, MagFootZ["C"] + MagCupTop,
      Axes["C"][0] - CartColR - 1.0, SlideBand["RigidX"]),
-    ("cylclip", Axes["D"][0], Axes["D"][1], 61.0, MagFootZ["D"] - 10.5, MagFootZ["D"] + 45.5,
+    ("cylclip", Axes["D"][0], Axes["D"][1], 61.0, MagFootZ["D"] - 10.5, MagFootZ["D"] + MagCupTop,
      Axes["D"][0] - CartColR - 1.0, SlideBand["RigidX"]),
     ("box", 176.5, 191.5, 271.5, 310.5, 20.0, MagFootZ["C"] + 20.5),
     ("box", 176.5, 191.5, 0.5, 35.5, 20.0, MagFootZ["D"] + 20.5),

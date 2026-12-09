@@ -254,8 +254,9 @@ mounts are added. Design agreed with the storage lead and the control box lead o
 
 - Two 2020 bars lie on the bench from the front lower member's inner face to the back one's: bar L at x 2..22 and
   bar M at x 174..194 (`StorageBars`). These are the only full-length free bands at z 0..20: bar L left of the
-  library spider legs, bar M 1.0 off both worm housings. Each end sits in a steel angle 3/4 x 3/4 x 1/8 in (`EndAngle`)
-  on the member's inner-face slot, the bar's leg slotted +-1.5 in y. Bar L's angles are on its +x face and bar M's on
+  library spider legs, bar M 1.0 off both worm housings. Each end sits in a cast 2020 corner bracket (`EndBracket`,
+  #498: four spares of the control box frame's kit, in place of the steel angles 15-67) on the member's inner-face
+  slot; the bar's T-nut slides in the bar's side slot, so the bar's end gap stays free. Bar L's angles are on its +x face and bar M's on
   its -x face, clear of #390's crossing over the back member at x 236..253.5.
 - Every part that stood on the bench stands on one of two 6.35 6061 sole plates (`Soles`). The library sole is 15-13
   grown, and the cartridge sole is the new part 15-63. Each part that stood at z 0 loses `SoleT` at its bottom, so no
@@ -298,7 +299,7 @@ mounts are added. Design agreed with the storage lead and the control box lead o
   T-nut screw (storage lead, 2026-12-08). It crosses bar M on its top at y 106 and y 432, with a T-slot tie mount on
   the bar at every crossing (control box lead). The beam cable crosses bar M
   at y 189..209 (L3 on it). L2 and L4 screw into the soles. The other bench tie bases are adhesive. U2 became two bench
-  bases (x 128 and 58), and the back channel's centreline moved from y 438 to 432 (6.8 clear of the end angles). The
+  bases (x 128 and 58), and the back channel's centreline moved from y 438 to 432 (6.8 clear of the end angles; the brackets of #498 keep more). The
   beam cable runs at z 10.5 over the cartridge sole at x 251 (cable OD ASSUMED 6.0). That makes 32 tie points.
 - Keep-ins `StorageMounts`, `LibrarySole` (in `LibraryTower`'s group) and `CartridgeSole` (in `CartridgeTower`'s) come
   first. Both cable routes cut them, so a cable lies on a sole's or a bar's top, and the beam plug stow's floor is the
@@ -364,9 +365,12 @@ seated tube 0.6 hands D's whole stack to the ledges, so a person lifts a whole c
 the bench. The tubes stay plain cylinders outside. Anything on a tube's outside would rise through the StorageTie,
 15-87 or the CB1 receiver during the lift. The fixed magazine seat does the locating: 15-89 (D's cup, the bridge on
 the cartridge spine's -x face and C's front arc) and 15-97 (C's back arc with C's leg and the lug for riser tie L7).
-Each cup is a slide fit round the tube's foot (r 58.05..60.2, from 6 under the foot to 45 over it). Its radial play
-is 0.05, hand-fitted, so a seated tube's rim stays within 0.64 of its axis (2 x 0.05 / 45 x 199 + 0.2 straightness),
-against the 2.0 pad-to-bore clearance. A tongue on the cup's
+Each cup stands round the tube's foot (bore r 58.5, outside r 60.2, from 6 under the foot to 85 over it; 45 before
+#498). It centres the tube on six flexure ribs, three near the floor and three at the top edge, each a tongue cut
+free in the cup wall with a pad at its end that stands 0.3 into the tube as printed (#498, CS4.2: no hand fitting).
+Worst case, the ribs crept open to the print tolerance (0.2 radial at each row), a seated tube's rim stays within
+0.99 of its axis (0.2 x (2 x 195.6 / 79 - 1) + 0.2 straightness), against the 2.0 pad-to-bore clearance and the 1.0
+floor. The 0.05 play of the old hand fit is the acceptance test. A tongue on the cup's
 floor at the web's far side enters a notch in the tube's bottom edge, so a magazine seats one way only. There is no
 latch: gravity and the cup hold a seated tube.
 
@@ -378,7 +382,7 @@ latch: gravity and the cup hold a seated tube.
 | CB1 receiver | 292.5 deg, r 70, on a saddle bonded on C's tube | 296 deg, r 69, on a printed bracket (15-90) bonded on the cartridge spine's -x face (epoxy, as the saddle was). The bond carries only the receiver's own weight; it is no load path. Its holder and arm stay 3.3 or more outside D's lift column. The beam's height is unchanged, so `TripBelowPick` C and the firmware constants stay |
 | CB2 receiver | on a saddle bonded on C's tube | unchanged, so C stays seated. No chord with both ends on fixed parts fits: the spine pocket holds CB1's receiver, the tie line between the tubes has no room outside both lift columns, C's +x side is the slide band, and the way round C's back crosses B's head volume above 339.8. Re-placing CB2 (15-91, 15-92 kept for its brackets) makes C lift out too |
 | C's riser ties `L7`, `D2`, `D3` | on C's tube at z 142, 320, 230 (standoff clips) | `L7` on 15-97's lug at z 140 (C's new foot is at 145.1); `D2` and `D3` unchanged. When C lifts out, they move to the spine's -x face (storage lead, 2026-12-09) |
-| `CartridgeTower` | the columns, spine, base and drive | plus `MagazineKeep`: a cylinder r 61 round each tube's foot (foot - 10.5 to foot + 45.5), the two legs on bar M, a box round each seat switch's boss and body at its leg (x 176.5..194.5, 11.5 along y, foot - 15.5 to foot), the bridge, and the lug for tie L7 |
+| `CartridgeTower` | the columns, spine, base and drive | plus `MagazineKeep`: a cylinder r 61 round each tube's foot (foot - 10.5 to foot + 85.5 since #498), the two legs on bar M, a box round each seat switch's boss and body at its leg (x 176.5..194.5, 11.5 along y, foot - 15.5 to foot), the bridge, and the lug for tie L7 |
 
 Lift path. D leaves straight up about 290 (C would need 285), over the front top member (h 400..420), through the
 tent's F-STO flap. Nothing lower works: the gap between the front middle and top members is 45. The head parks at the

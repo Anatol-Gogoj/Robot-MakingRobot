@@ -140,9 +140,11 @@ On receipt of the soles (storage lead, 2026-12-08; MIC-6 cast plate first since 
 Nothing screws into the bench. In this order:
 1. Read the owed measurements first: the lower members' section and inner slot height (M1), the gap at each bar
    (M2: cut each bar to that gap less 2), the bench under the footprints (M3) and what is already in the strip (M4).
-2. The end angles (15-67) on the front and back members' inner-face slots, an M5 and a T-nut each, loose. Bar L's on
-   its +x side, bar M's on its -x side.
-3. The bars into the angles (an M5 and a T-nut in each angle's slotted leg), 1.0 off each member, then tighten.
+2. Four cast 2020 corner brackets from the control box frame kit's spares (#498; they replace the end angles 15-67)
+   on the front and back members' inner-face slots, an M5 and a T-nut (the kit's) each, loose. Bar L's on its +x
+   side, bar M's on its -x side, each bracket centred on the slot line (z 10).
+3. The bars against the brackets (an M5 and a T-nut in each bar's side slot, which slides along the bar), 1.0 off
+   each member, then tighten.
 4. Each sole with its tower's lower parts on it (above) goes onto the bench beside its bars.
 5. The straps (15-85, four alike since #482, and the bridge 15-66) onto the bars' tops: an M5 and a T-nut in each bar's top slot (the strap's slot takes
    +-1.5 in x), and at each sole screw an M5 x 25 socket head with two washers through the strap and a 13.65 spacer,
@@ -172,7 +174,8 @@ Before assembly:
   mark the wheel's clocking on the shaft.
 - Push each flanged F608 (McMaster 57155K629) into its carrier's reamed through bore from the carrier's cavity face,
   until its flange (25 x 1.5) sits on that face (#481). The flange is the 1.5 that #441's 608 stood out of the face, so
-  the bearing's place, the spacers and the 0.2 end play do not change. Each flange stops its bearing moving outboard:
+  the bearing's place and the spacers do not change (the spacers are 0.15 short each since #498: end play 0.30 as
+  drawn). Each flange stops its bearing moving outboard:
   the shaft's thrust either way goes from a spacer into one bearing's inner ring and out through its flange.
 - No heat-set inserts. The lower half's 4 hold-down screws thread into the sole; at the left wall 2 M3 studs (threaded
   rod, cut to the BoM's length) run down through both halves into the sole; at the motor end the motor's 4 screws join
@@ -189,8 +192,11 @@ Pinning and end play:
   (McMaster 3421A14, a 31.75 tip), then follow with the 2 mm hardened rod (McMaster 2900A118, 85.7 long) guided in
   the housing's 3.0 hole, to at least 55 mm of reach (#481 review): the pin frees the shaft at 41 mm of reach and
   drops into the cavity at about 52.
-- Check the shaft's end play with feelers: 0.1 to 0.3. Sand a printed spacer if it is tight. Do the same for the worm
-  shaft once the worm unit is in.
+- Check the shaft's end play with feelers: 0.1 to 0.3. The printed spacers are 0.15 short each (#498), so it is
+  never under 0.1 and nothing is sanded. Over 0.3, slip shim rings onto one spacer, 0.1 each: 8 x 12 x 0.1 on a drive
+  shaft (Misumi PACK10-CIMRS8-12-0.1), 6 x 10 x 0.1 on a worm shaft (PACK10-CIMRS6-10-0.1), at most 2 a shaft. Never
+  use an 8 x 14 or 6 x 12 ring: its OD reaches past the inner ring onto the shield. Do the same for the worm shaft
+  once the worm unit is in.
 
 The worm unit: the worm on its shaft (set screw on the flat), the left spacer (15-77) and the rib spacer, the two
 626s, the coupler and the motor. Lay it into the lower half's half-bores, the motor's pilot in the motor wall's lower
@@ -331,7 +337,9 @@ D is a lift-out magazine; C has the same ledges and seat but stays seated until 
   the pad screws. One set clamps both, so the riser cannot turn (a turned riser puts solid plate over a ledge). A
   printed carriage (#409) must recheck the heat-set insert's length and the tip's clearance under it before using
   this set.
-- Fit each cup to its tube by hand: sand or ream until the tube drops in with 0.05 radial play at most and no rock.
+- No fitting (#498): each cup centres its tube on six printed flexure ribs (three near the floor, three at the cup's
+  top, 0.3 interference as printed). Acceptance test, as before: a seated tube shows 0.05 radial play at most at the
+  rim and does not rock. If one does (a tube printed small), print that seat again; never sand the ribs.
 - Fit the seat before the tubes: 15-89 with 2 x M4 x 12 into the spine's -x wall (drill and tap from 15-37 v09's
   drawing; 0.4 N.m at most, 2.45 of thread in the 3.05 wall, as for 15-87) and its leg on bar M (2 x M5 into
   T-nuts); 15-97 with its leg on bar M (2 x M5 into T-nuts). Tie C's riser at z 140 to 15-97's lug.
@@ -358,7 +366,8 @@ its rear end). No latch holds a tube: never move A with a tube lifted (until #47
    lock comes with #477; until then this rule is the lock.)
 2. Open the tent's F-STO flap.
 3. Lift D straight up by its rim, about 290, clear of the front top member, and out. Its stack rides the ledges.
-4. Seat an empty D magazine: lower it into the cup and turn it until it drops about 5 onto the floor. It must not turn
+4. Seat an empty D magazine: lower it into the cup and turn it until it drops about 5 onto the floor (push it down
+   past the ribs if it stops on them: an empty tube is lighter than their friction). It must not turn
    any more, and its witness line must meet the seat's. If it does not drop, it is on the tongue: turn, never force.
 5. Hands out of the tower. Then refill C by the handful method (at most 41), with round one's rules for every A move:
    hands off during a move, a move only on a confirm given with hands clear, Stop (`M410`) and not the E-stop to free
