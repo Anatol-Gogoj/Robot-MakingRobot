@@ -94,6 +94,9 @@ def Add(tier, subsystem, part, vendor, pn, qty, unit, price, date, source, statu
 def LineTotal(ln):
     if ln["Status"] in ("held", "alternate", "not needed", "not designed"):
         return None
+    # ADDED (#481): the #481 hand tools held as "stock first" show no line total; other stock-first lines keep theirs
+    if ln["Status"] == "stock first" and "#481" in ln["Source"]:
+        return None
     if isinstance(ln["Qty"], (int, float)) and isinstance(ln["Unit price"], (int, float)):
         return round(ln["Qty"] * ln["Unit price"], 2)
     return None
@@ -148,6 +151,10 @@ def MdSections(text):
     return out
 
 
+# ADDED (#481): order-list lines whose prices were read on 2026-12-09 (part number -> date); the storage lead has not
+# checked them yet
+Read481 = {"57155K629": "2026-12-09", "MGN12H_0320_2_2": "2026-12-09", "MGN7H_0280_2_2": "2026-12-09",
+           "91290A013": "2026-12-09", "91290A113": "2026-12-09"}
 TowerVendors = {"McMaster-Carr": "McMaster-Carr", "StepperOnline": "StepperOnline", "VXB": "VXB",
                 "Digi-Key": "Digi-Key", "Amazon": "Amazon"}
 # Tower lines that are not Required (storage lead may move more; tell the builder)
@@ -275,7 +282,7 @@ def Requote(pid):
                               "them identical); requote 4 of 15-31 on its line")
     if pid == "15-31":
         return "to requote", ("REQUOTE 4 of 15-31's file (#427: the cartridge's two, 15-36 until now, are the same part); "
-                              "the part files in CAD/15_storage_towers/ (the STEP with the 21.5 pilot, _holes.txt, "
+                              "the part files in CAD/15_storage_towers/ (the STEP with the 21.75 pilot, #481, _holes.txt, "
                               "_drawing.pdf)")
     return "to requote", ("REQUOTE with the #427 part files in CAD/15_storage_towers/ (the STEP as the shop gets it, "
                           "the part's _holes.txt and its _template.pdf or _drawing.pdf)")
@@ -299,7 +306,7 @@ def TowerLines():
             if title == k:
                 vendor = TowerVendors[k]
         if title.startswith("Linear rails"):
-            vendor = "Amazon"
+            vendor = "Motion Constrained"      # CHANGED (#481, teardown C12): matched HIWIN sets (was Amazon generic)
         if vendor is None:
             continue
         for r in rows:
@@ -312,24 +319,6 @@ def TowerLines():
                     Problem("%s: section %s total %.2f, lines add to %.2f" % (src, title, stated, mine))
                 continue
             pn = r.get("Part number") or r.get("ASIN") or r.get("Listing") or "-"
-            if title.startswith("Linear rails") and pn == "uxcell":
-                # Coordinator 2026-12-08: a readable non-Amazon price for the extra MGN12H blocks; uxcell stays
-                # as the alternate. Not part of the order list's section total.
-                Add("Required", "storage towers", name + ": HIWIN MGN12H block only, interchangeable, Z0, H precision",
-                    "STOVIL", "HIWIN MGN-12-H-Z0-H-M", 2, "pcs", 64.90, "2026-12-08",
-                    src + "; stovil.com/product/hiwin-mgn-12-h-z0-h-m-linear-block", "to buy",
-                    "$59.00 each plus STOVIL's 10 % tariff surcharge at checkout (read 2026-12-08), 14 in stock, before "
-                    "shipping. HIWIN's block-only code is its interchangeable type, with ball retainers on MGN12 "
-                    "(HIWIN MG catalog 2025): it fits HIWIN-standard MGN12 rails, but the iMetrx rail is a generic "
-                    "one, so check the fit and play on the rail before fitting the carriage (order list: a block from "
-                    "another seller may not fit). By the owner's 25 % rule, buy the uxcell pair instead if it costs "
-                    "under $103.84 for two")
-                Lines[-1]["Lead check"] = "unchecked"
-                Add("Required", "storage towers", name + " (alternate)", "Amazon", "uxcell MGN12H block (search: "
-                    "uxcell MGN12H block)", 2, "pcs", None, "", src, "alternate",
-                    "Amazon, price at ordering: the order list's pick, the only listing that says its balls are "
-                    "retained")
-                continue
             q, unit = Qty(r.get("Qty", ""))
             price = Money(r.get("Unit price", ""))
             total = Money(r.get("Line total", ""))
@@ -338,8 +327,9 @@ def TowerLines():
             notes = r.get("Description", "")
             if r.get("Need"):
                 notes = "need %s; %s" % (r["Need"], notes)
-            if title.startswith("Linear rails"):
-                pn = "%s listing (search: %s)" % (pn, r.get("Link", "").replace("search ", "").strip('"'))
+            if title.startswith("Linear rails"):      # CHANGED (#481): the order list's cut and end distances
+                notes = notes + ". Ship by Dec 11, else the fallback lines below (coordinator ruling); ask Motion " \
+                                "Constrained to confirm the cut and the end distances before ordering"
             if price is None:
                 notes = "price not read (UNREAD in the order list). " + notes
             tier = "Required"
@@ -363,7 +353,7 @@ def TowerLines():
                 continue
             if pn in TowerNote:
                 notes = TowerNote[pn] + " " + notes
-            Add(tier, "storage towers", name, vendor, pn, q, unit, price, date, src, status, notes)
+            Add(tier, "storage towers", name, vendor, pn, q, unit, price, Read481.get(pn, date), src, status, notes)
             Lines[-1]["_sec"] = title
     # Cut parts: SendCutSend, held until #427
     for r in sec.get("SendCutSend", []):
@@ -408,6 +398,20 @@ def TowerLines():
             + why + "; pricing-only quote 2026-12-07 (a blank): "
             + rec.replace("pricing only; ", "").replace("**", "")
             + SCSExtra.get(pid, "") + qnote)
+    # ADDED (#481, teardown C12; coordinator ruling): the rails' fallback if Motion Constrained has not shipped by
+    # Dec 11; prices as the order list read them on 2026-12-07 (Amazon)
+    for part, pn, q, price, why in (
+            ("Library rails, fallback: iMetrx MGN12H 2 x 350 mm rail + 2 blocks (cut to 319.7)", "iMetrx listing "
+             "(search: iMetrx MGN12H 350mm)", 2, 41.99, "two kits, so each carriage's two blocks come on a rail of "
+             "their own seller; move them with the rail ends butted, never slid off; measure the hole pitch (25) "
+             "before drilling the spine"),
+            ("Cartridge rails, fallback: Coavoo MGN7H 2 x 300 mm rail + 2 blocks (cut to 266.7)", "Coavoo listing "
+             "(search: Coavoo MGN7H 300mm)", 1, 47.03, "with the Coavoo block 2-pack below; measure the pitch (15)"),
+            ("Cartridge extra blocks, fallback: Coavoo MGN7 H carriage block 2-pack", "Coavoo listing (search: Coavoo "
+             "MGN7 H carriage block)", 1, 23.69, "for the Coavoo rails only; slide them on from the rail end with "
+             "care (no ball retention stated)")):
+        Add("Required", "storage towers", part, "Amazon", pn, q, "pcs", price, date, src, "alternate",
+            "only if Motion Constrained has not shipped by Dec 11 (#481, coordinator ruling); " + why)
     # Lines the order list names but does not table
     Add("Required", "storage towers", "Threadlocker, medium strength, Loctite 243 or equal (spine base joints, the pad "
         "arms' nuts, #473)", "-", "-", 1, "bottle",
@@ -527,8 +531,52 @@ Quote473 = {
 Quote473Ref = "SendCutSend requote of the #473 files 2026-12-08 (#461, from 91baa30)"
 
 
+# ADDED (#481, teardown C9): the machined parts whose SendCutSend file #481 changed after the #473 requote: "to
+# requote", that price in the note only (pid -> (version, what changed))
+Changed481 = {
+    "15-16": ("v07", "the seat a 22 H7 through bore at a 21.75 pilot, reamed in house (was blind, 8.5 deep, with a "
+                     "19.6 lip hole, at a 21.5 pilot)"),
+    "15-31": ("v07", "the seat a 22 H7 through bore at a 21.75 pilot for a flanged F608, reamed in house (was blind, "
+                     "5.5 deep, with a 19.6 lip hole, at a 21.5 pilot)"),
+}
+
+
+# ADDED (#481): SendCutSend's CNC requote of the #481 files (from d0d3be2; coordinator 2026-12-09): no DFM, hole-to-edge
+# or manual-review flags, the M4 roll taps accepted; no finish (a reamed bearing block gains nothing from media blasting):
+# pid -> (unit price, what was quoted)
+Quote481 = {
+    "15-16": (120.97, "v07 CNC 6061, 2 x M4 roll taps, no finish (media blasted $134.30); arrives Mon Dec 14"),
+    "15-31": (103.31, "v07 CNC 6061, 2 x M4 roll taps each, no finish, the 4-piece unit price ($413.24 for 4; media "
+                      "blasted $110.22 each); arrives Tue Dec 15"),
+}
+
+
+def Requote481(ln, pid, price, how):
+    """ADDED (#481): a line whose part #481 changed: to buy at the #481 requote (Quote481), else to requote; the last
+    quote's price in the note."""
+    ver, what = Changed481[pid]
+    if PartVersion(pid) != ver:
+        Problem("%s: #481 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
+    if pid in Quote481:
+        p_, h_ = Quote481[pid]
+        ln["Status"] = "to buy"
+        ln["Unit price"] = p_
+        ln["Price date"] = "2026-12-09"
+        ln["Notes"] = ("SendCutSend CNC requote of the #481 files 2026-12-09: $%.2f each, %s. #481: %s. %s quoted the "
+                       "previous file at $%.2f each (%s). " % (p_, h_, what, Quote473Ref, price, how)) + ln["Notes"]
+        return
+    ln["Status"] = "to requote"
+    ln["Unit price"] = None
+    ln["Price date"] = ""
+    ln["Notes"] = ("REQUOTE %s (#481): %s. %s quoted the previous file at $%.2f each (%s). " % (
+        ver, what, Quote473Ref, price, how)) + ln["Notes"]
+
+
 def Requote473(ln, pid, price, how):
     """ADDED (#473): a line whose part #473 changed: to requote with tapping; #461's price in the note only."""
+    if pid in Changed481 and pid in Quote473:        # ADDED (#481): changed again since the #473 requote
+        Requote481(ln, pid, Quote473[pid][0], Quote473[pid][1])
+        return
     ver, what = Changed473[pid]
     if PartVersion(pid) != ver and pid not in Changed480:     # CHANGED (#480): a later file is #480's to check
         Problem("%s: #473 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
@@ -1060,17 +1108,55 @@ def HandLines():
              "(25605A63) closes on its 1.6 mm square; spares: 30 M2 holes in 3.05 mild steel (coordinator 2026-12-08, #473: "
              "4, was 2)"),
             ("Tap M3 x 0.5, uncoated HSS, plug chamfer", "8305A32", 2, 11.42,
-             "45 M3 holes tapped in house (#473: SendCutSend taps 44 more and 4 became nuts; 93 before), several in "
+             "35 M3 holes tapped in house (#481: 10 fewer MGN12 rail holes in 15-80; #473: SendCutSend taps 44 more "
+             "and 4 became nuts; 93 before), several in "
              "A36 and 1018 steel: one and a spare"),
             ("Drill bit 1.6 mm, black-oxide HSS jobber's, 43 mm", "2958A38", 3, 2.78,
              "the M2 tap drill: 34 holes"),
             ("Drill bit 2.5 mm, black-oxide HSS jobber's, 57 mm", "2958A55", 3, 2.56,
-             "the M3 tap drill: 93 holes"),
+             "the M3 tap drill: 35 holes tapped in house (#481)"),
             ("Reamer 16.0000 mm, HSS, straight flute, 228.6 long (Yankee)", "8851A32", 1, 71.53,
              "the 16 H7 625 seats in the idler cheeks 15-15 and 15-68 (the drawings say bore on the mill; this is the "
              "reamer route). Cuts +0.0025 to +0.01 over size per McMaster, inside H7's +0 to +0.018. The laser pilot "
              "is 15.3 (#480), more stock than a reamer takes: open it to about 15.75 first")):
         Add("Required", s, part, "McMaster-Carr", pn, qty, "pcs", price, "2026-12-08", ht, "to buy", use)
+    # ADDED (#481, teardown C9): the 22 H7 through seats of 15-31 (4) and 15-16, reamed once from SendCutSend's 21.75
+    # pilot; page and drawing read 2026-12-09
+    Add("Required", s, "Reamer 22.0000 mm, HSS, straight flute, 8 flutes, 254 long, 19.03 straight shank (Yankee)",
+        "McMaster-Carr", "8851A76", 1, "pcs", 106.96, "2026-12-09", ht + "; issue #481 (C9)", "to buy",
+        "the 22 H7 through seats of the carriers 15-31 (4) and 15-16 (#481), reamed once from the 21.75 pilot in the "
+        "knee mill's 3/4 in R8 collet (the shank is 19.025 on McMaster's drawing; 3/4 in is 19.05), slow speed, "
+        "cutting fluid. McMaster gives the reamer's size as +0.003 to +0.010, inside H7's +0 to +0.021 (the page does "
+        "not say H7). Delivers the next day. MSC's Dormer B161 22 mm, stated H7 (MSC 80986102, $252.57, MT2 shank, "
+        "ships in 5 business days) is the alternate. No boring head needed")
+    # ADDED (#481, coordinator 2026-12-09): hand tools the tower assembly calls for, "stock first" (out of the totals)
+    # until the owner checks his bins; McMaster pages read 2026-12-09 (logged-out list prices)
+    for part, pn, price, use in (
+            ("Torque screwdriver, click, 0.10 to 0.34 N.m, 0.015 graduations, 1/4 in hex bits, +-6 %", "2781N11",
+             112.94, "the M2 joints: the MGN7H block screws 0.12 N.m (#427), the MGN7 rail screws 0.25 N.m (#481)"),
+            ("Torque screwdriver, click, 0.3 to 1.2 N.m, 0.05 graduations, 1/4 in hex bits, +-6 %", "2781N12",
+             116.88, "the M3 joints: the MGN12 rail screws 0.6, the StorageTie 0.6, the pad arms' nuts 1.0 N.m "
+             "(ASSEMBLY.md). With 2781N11 it spans 0.1 to 1.2; no single McMaster driver spans 0.1 to 1.0 (the "
+             "nearest, 5716A65, 0.1 to 0.6 N.m, $243.12, stops short of 1.0)"),
+            ("Torque screwdriver, slip release, 0.5 to 4.5 N.m (50 to 450 N-cm), 1/4 in hex bits, +-6 %, NIST "
+             "certificate", "5716A74", 330.56, "the M4 and M5 joints: 1.35, 2.0, 4.0 and 4.5 N.m (ASSEMBLY.md). "
+             "McMaster's N.m drivers stop at 4.5, which is the highest tower torque; 2781N13 (1.2 to 3 N.m, $116.88) "
+             "misses the M5 joints"),
+            ("Feeler gauge set, metric, 25 leaves 0.04 to 1.0 mm (0.05 steps from 0.10), tool steel", "2334A66",
+             12.67, "the drive and worm shafts' end play 0.1 to 0.3 (#441), the 15-16 float, the clamps"),
+            ("Pin removal punch for 2 mm spring pins, 31.75 (1-1/4 in) tip, 114.3 overall, steel", "3421A14", 5.07,
+             "the starter: drives the 2 x 30 spring pin out of the hub through the housing's 3.0 access hole to its "
+             "31.75 of reach (#441, #481 review); the rod below follows it"),
+            ("Drift for the wheel's 2 mm roll pin: hardened M2 HSS rod, 2 mm -0.005/0, 85.7 long (3-3/8 in), Rc 60",
+             "2900A118", 9.20, "the follower, after the 3421A14 punch: guided in the housing's 3.0 access hole, it "
+             "pushes the pin on to the 55 of reach that frees the shaft (41) and drops the pin (about 52) (#441). "
+             "No 2 mm pin punch with a 55 mm tip was found at McMaster or MSC"),
+            ("Telescoping magnetic pickup, 7 to 33 in, 2.5 lbf, 7/16 in head, stainless", "3835A22", 15.51,
+             "screws and nuts dropped into the towers' tubes and housings")):
+        Add("Required", s, part, "McMaster-Carr", pn, 1, "pcs", price, "2026-12-09", "issue #481 (coordinator "
+            "2026-12-09); docs/storage/ASSEMBLY.md", "stock first",
+            "Delivers the next day (McMaster, read 2026-12-09). Check the lab's bins first; buy only if missing. "
+            + use)
     # ADDED (#480, C3; coordinator 2026-12-09): the countersinks of the laser parts are made in house on the lasered
     # pilots (no SendCutSend countersinking)
     Add("Required", s, "Countersink for screws, 90 deg, 3 flutes, uncoated HSS, 1/2 in (12.7) body, 1/4 in round "
@@ -1535,7 +1621,9 @@ def Main():
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
                  DiffuserCsv: "checked (spin coater lead)", OrderMd: "checked (storage lead)"}
     for ln in Lines:
-        if ln["Source"] in LeadCheck:
+        if ln["Vendor part number"] in Read481 or any("#481" in ln[k] for k in ("Part", "Notes", "Source")):
+            ln["Lead check"] = "unchecked (#481)"      # ADDED (#481): until the storage lead clears the head
+        elif ln["Source"] in LeadCheck:
             ln["Lead check"] = LeadCheck[ln["Source"]]
         elif ln["Subsystem"] == "enclosure":
             ln["Lead check"] = "not asked (enclosure paused)"
