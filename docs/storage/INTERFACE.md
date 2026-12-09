@@ -1027,8 +1027,8 @@ plate as steel). That is 0.27 kg static per tower.
 23. Any library worm stage service (inspection, pin, wheel) first unloads column A and lifts cage A (rods and rings)
     off as one unit (#441). The upper housing half sits 2.0 under the cage's base ring and needs 9.5 to clear its 626s.
     Revision M (#482): the cage mounts are designed: undo the cage's thumb screw at the fin socket and lift the cage
-    straight up, the head parked off the library; nothing is taken apart and nothing screws into the bench
-    (`ASSEMBLY.md`, Library cages). The cartridge housing's +x face is trimmed 1.0 inside the spine, so its halves lift out and leave toward -y with C
+    straight up until its base ring clears the column's beam arms and holders (about 250), with the gantry parked at Y_MIN (rear) with the head moved in X off the library (over the control box side) and at Z0, the X beam's front face behind the cage's back edge + 1.0 (that face's y at Y_MIN is owed: the interface's gantry zone, GantryTallTop, is ASSUMED, and no ParkPosition is set); nothing
+    is taken apart and nothing screws into the bench (`ASSEMBLY.md`, Library cages). The cartridge housing's +x face is trimmed 1.0 inside the spine, so its halves lift out and leave toward -y with C
     and D run up.
 24. Revision M (#482): the library idler's open +x side has a printed cover (15-105) and the cartridge's C-side top
     idler a shield on its -x face (15-106). The D-side top idler and the top span between the two are not guarded (the
@@ -1077,7 +1077,7 @@ head. The differences:
 | belt model | cage top ring A against D's tube | they collided: 56.3 mm3 shared (r 72 reference) | short of D's tube | resolved by revision M (#482): x max 136.5 (`LibColXMax`), 1.5 off the tube |
 | belt model | head envelope | `build_mask_stowage.py` HeadEnvelope | #274 steps | with the #274 steps every belt-model part clears the head (checks section 8) |
 
-The two generators agree with the interface on 31 other values (a drift in any of them fails the checks), listed in the checks file: the six axes, S0, the
+The two generators agree with the interface on 32 other values (a drift in any of them fails the checks), listed in the checks file: the six axes, S0, the
 library ceiling, the C pick, D's eject and landing, the pad ranges, the tube bore, the counts,
 the tower seat and pick, the head reach and the head margin.
 

@@ -880,13 +880,11 @@ OperatingRules = [
     "stall bends past yield: build_belt_elevator.py, Bearing seat ligaments; #473) and the library sole around its "
     "carriage hole (a crack at the east ligament: 1.48 to MIC-6's yield at a crash, #473). An unbounded Z stall (FaultDownN) puts about 14.6 N.m on the wheel, past the pin's 10.7; a "
     "spare wheel and a spare shaft length are kept (docs/storage/ASSEMBLY.md has the swap).",
-    "Any library worm stage service (inspection, pin, wheel) first unloads column A and lifts cage A (rods, rings, "
-    "spider) off as one unit (#441; storage lead, 2026-12-08): the upper housing half sits 2.0 under the spider and "
-    "needs 9.5 to clear its 626s. The cage mounts are not designed; they must let cage A lift off without taking the "
-    "tower apart and without bench screws. Revision M (#482): the cages are designed (build_belt_elevator.py CG): "
-    "the top ring drops over two set-screw pins on the library head plate, the base ring's peg into a socket on the "
-    "spine fin, locked by one knurled thumb screw; take it out and lift the cage (rings and rods) straight up, the "
-    "head parked off the library; the upper housing half sits 2.0 under the base ring.",
+    "Any library worm stage service (inspection, pin, wheel) first unloads column A and lifts cage A (rods and "
+    "rings) off as one unit (#441). The upper housing half sits 2.0 under the cage's base ring and needs 9.5 to clear "
+    "its 626s. Revision M (#482): the cage mounts are designed: undo the cage's thumb screw at the fin socket and lift "
+    "the cage straight up until its base ring clears the column's beam arms and holders (about 250), with "
+    "the gantry parked at Y_MIN (rear) with the head moved in X off the library (over the control box side) and at Z0, the X beam's front face behind the cage's back edge + 1.0 (that face's y at Y_MIN is owed: the interface's gantry zone, GantryTallTop, is ASSUMED, and no ParkPosition is set); nothing is taken apart and nothing screws into the bench (docs/storage/ASSEMBLY.md, Library cages).",
     "Revision M (#482, C14): the library idler's open +x side has a printed cover (15-105) and the cartridge's C-side "
     "top idler a shield on its -x face (15-106). The D-side top idler and the top span between the two are not "
     "guarded (the head's D work volume comes down to 332.7 beside it, and C1's beam lead runs 1.9 over the span): "

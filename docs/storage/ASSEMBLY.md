@@ -17,7 +17,7 @@ Torques are for 8.8 steel screws with medium-strength threadlocker on the thread
 - Measure the cartridge spine tube's bore (15-37, nominal 12.95 square). The saddle spigot 15-60 is fitted to it at most 0.05 a side. Either mill a larger bar to size, or shim the 1/2 in bar with steel shim stock on its +x face and one y face. Never shim the -x face: the clamp screws go through it. Keep the shim off the 1.5 mm groove down each y face. Slide the spigot into the tube before anything is fastened: it must enter over its full 50 mm without force.
 - Pass each cartridge pad through its printed tube (15-61, 15-62), both ways, over the tube's full height, before assembly. Print the tubes with the axis vertical and the seam on the slot side, away from the pad's path.
 - Look down the cartridge spine tube 15-37 (6527K97) with a light for an internal weld seam before anything is fitted (#482; no seam is in the model). If there is one, turn the tube so the seam lies on a y wall, over the spigot's 1.5 groove, or file a relief over it where it meets the spigot 15-60. Fit the spigot (above) before you drill any rail hole.
-- The printed spacers carry their number as edge notches on both end faces (#482): 15-73 has 3, 15-74 4, 15-75 5, 15-76 6, 15-77 7, 15-78 8 and 15-79 9. Count them before each spacer goes on its shaft.
+- The printed spacers carry their number as edge notches on both end faces (#482): 15-73 has 1, 15-74 2, 15-75 3, 15-76 4, 15-77 5, 15-78 6 and 15-79 7 (1.0 wide). Count them before each spacer goes on its shaft.
 - Break the StorageTie's (15-47) top edge to about R0.5 with a file over its whole length: a hand reaching over the cartridge tower meets it (#482).
 
 ## Library shaft block 15-16 (the floating bearing)
@@ -226,17 +226,25 @@ rods at 30 and 150 deg. The cage stands on two loose printed legs (15-104) on th
 (15-102 A, 15-103 B) on the spine fin's -x face, and lies with a tab on the head plate 15-14. The checks are under
 "Library cages" in `15-10_Belt_elevator_v04_checks.txt`.
 
+Print notes: print each top ring flat, its top face up; its tab (onto 15-14) stands 1.5 over the plate's top on a
+bridge and needs supports under it. Each top ring's print STEP carries a breakaway tie across its front (label) gap:
+it holds the C shape true while the rods are epoxied; cut it off flush after the epoxy cures (a mask's label ear
+passes there). The 1 x 45 deg lead-in on the top ring's inner top edge runs into the rod holes' inner edges by up to
+0.6: the epoxy fills it.
+
 Build (once):
 1. Cut the 16 rods to 240 from the McMaster 1274T45 bars (two 6 ft, one 3 ft) and deburr both ends. Check each rod
    slides through a 6.2 hole of a ring.
 2. Lay the top ring upside down on a flat plate, push the eight rods into its holes until they stand on the plate (the
-   rods' tops are flush with the ring's top face), then lower the base ring over their other ends until their ends are
-   flush with its bottom face (the peg's side; the peg stops a rod pushed too far). Check the rings parallel at
+   rods' tops are flush with the ring's top face), then lower the base ring over their other ends until the rods' ends
+   are flush with the base ring's bottom face, the face the peg stands on. Check the rings parallel at
    240 apart with a square at three places, then fill each hole with epoxy (the beam holders' epoxy) from the outer side. Let it cure on the
    plate.
 3. Screw the two M3 x 6 set screws into 15-14's two tapped holes at each cage's tab until their tops stand 1.5 over
    15-14's top face (a 1.5 feeler as a gauge), flush with the tab's top. They are the cage's top locating pins.
-4. Screw each socket to the fin's -x face: 1 x M3 x 16 socket head through its counterbore, tapped through the fin.
+4. Screw each socket to the fin's -x face: 1 x M3 x 16 socket head through its counterbore, tapped through the fin,
+   with the socket's lip pressed against the fin's edge (A: its -y edge, B: its +y edge), which keeps the socket
+   from turning about its one screw.
 5. Stand the two loose legs where they go (15-10's model: A at 240 and 330 deg, B at 30 and 120 deg, under the base
    ring's outer edge).
 
@@ -247,10 +255,14 @@ Fit (seat) a cage:
    two holes over the set screws. Cage A's tab cannot reach 15-14 on column B, so each cage fits one way only.
 3. Slide each loose leg under the base ring's outer edge and add M5 washers under it until it just carries the ring
    with the tab lying on 15-14 (the legs stand on the bench, the tab on the tower).
-4. Lock: the knurled thumb screw (McMaster 92545A115) into the socket's -x face, through the peg, finger tight.
+4. Lock: the knurled M3 x 12 thumb screw into the socket's -x face, through the peg and into the socket's +x wall,
+   finger tight: the peg then hangs on the screw in double shear (the checks hold it at 150 N up, over the tower's
+   94 to 110 N stall).
 
-Lift a cage off: undo the thumb screw, then lift the cage straight up, at least 250 (the check sweeps it to +250 against
-every part of both towers); take the legs away only if you need their room.
+Lift a cage off: park the gantry first: the gantry parked at Y_MIN (rear) with the head moved in X off the library (over the control box side) and at Z0, the X beam's front face behind the cage's back edge + 1.0 (that face's y at Y_MIN is owed: the interface's gantry zone, GantryTallTop, is ASSUMED, and no ParkPosition is set). Undo the thumb screw, then lift the cage straight up,
+about 250, until its base ring clears the column's beam arms and holders (the check sweeps it to +250 against every
+part of both towers, 1.0 off them and 2.0 off the beam parts); then carry it off sideways. Take the legs away only if
+you need their room. Column B is lifted with its stack under the base ring's lift, or unloaded.
 
 Rules:
 - Load masks only through column A, each with its label ear to the front, toward the gap in the top ring between the

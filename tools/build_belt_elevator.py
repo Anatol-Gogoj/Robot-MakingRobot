@@ -2597,12 +2597,25 @@ CG = dict(
     # (B's tab from y 205: the column keep-in above 337 is r 80 round B's axis)
     TabX=(65.5, 79.5), TabY=dict(A=(150.0, 179.0), B=(205.0, 236.0)), TabT=1.5, BridgeZB=335.6,
     Pins=dict(A=((69.0, 174.5), (76.0, 174.5)), B=((69.0, 207.5), (76.0, 207.5))), PinL=6.0, PinHole=3.3,
-    # the peg under the base ring (r, deg) into the fin socket's hole (PegHole, from SocketZ[0] + 3); the socket on the
-    # fin's -x face; the lock: a knurled M3 x 9 thumb screw along +x through the socket's -x wall and the peg at LockZ
-    Peg=dict(A=(63.5, 118.0), B=(63.5, 242.0)), PegR=3.0, PegZ=88.0, PegHole=3.3,
-    Socket=dict(A=(32.0, 152.0, 172.0), B=(32.0, 213.0, 233.0)), SocketZ=(84.0, 96.0),
+    # the peg under the base ring (r, deg) into the fin socket's hole (PegHole, its radius, from SocketHoleZ0); the
+    # socket on the fin's -x face; the lock: a knurled M3 x 12 thumb screw along +x through the socket's -x wall, the
+    # peg and into the socket's +x wall, so the peg hangs on the screw in double shear (CHANGED, #482 review: M3 x 9
+    # into the peg only; the socket 2 lower, the peg 2.5 longer, so 3.85 of peg stays under the screw's hole)
+    Peg=dict(A=(63.5, 118.0), B=(63.5, 242.0)), PegR=3.0, PegZ=85.5, PegHole=3.3, SocketHoleZ0=85.0,
+    Socket=dict(A=(32.0, 152.0, 172.0), B=(32.0, 213.0, 233.0)), SocketZ=(82.0, 96.0),
     SocketScrew=dict(A=167.3, B=218.0), SocketScrewZ=90.0, SocketCbore=(3.25, 3.5), SocketScrewL=16.0,
-    LockZ=91.0, LockL=9.0, LockHead=(8.0, 5.0), LockHole=3.3,
+    LockZ=91.0, LockL=12.0, LockHead=(8.0, 5.0), LockHole=3.3,
+    # ADDED (#482 review): the socket's anti-rotation lip, in the fin's plane against the fin's y edge (A: its -y edge,
+    # B: its +y edge) over the socket's height, so the socket cannot turn about its one screw; and the retention gate:
+    # RetainN up on the cage (over the 94 to 110 N tower stall, LA StallN), the lock screw 18-8 stainless at ISO 3506
+    # A2-50's Rp0.2 210 MPa (ASSUMED: the thumb screw's class is not read), the M3 minor diameter 2.387 (ISO 724)
+    RetainN=150.0, LockYield=210.0, M3Minor=2.387,
+    # ADDED (#482 review): the top ring's bridges over the lobe ears at 120 and 240 deg out to r 72 (4.5 wide, were 1.5);
+    # the 0 deg bridges stay at r 69, held there by LibColXMax (A: D's tube; B: the same interface bound)
+    BridgeR=72.0, BridgeHalf=12.0, BridgeDeg=(120.0, 240.0),
+    # ADDED (#482 review): a breakaway print tie across the top ring's label gap at 270 deg, in its print STEP only (cut
+    # off after the rods' epoxy cures; it would stop a mask's label ear): r 61..65, 1.0 tall at the ring's bottom
+    Tie=dict(R=(61.0, 65.0), H=1.0, Over=1.5),
     # loose legs (15-104): a post r 5 at the old spider leg places (SI.SpiderLegXY, inside its keep-in boxes) and a
     # head under the base ring, radial r 50..70, 12 wide, z 85..97
     LegDeg=dict(A=(240.0, 330.0), B=(30.0, 120.0)), LegPostR=5.0, LegHead=(50.0, 70.0, 6.0, 85.0),
@@ -2670,6 +2683,17 @@ def BeamArmCuts(key, z0, z1):
     return cut
 
 
+def CageTie(key, g):
+    """ADDED (#482 review): the breakaway print tie across top ring key's label gap at 270 deg (CG Tie), joining the ring
+    either side; in the print STEP only, cut off after the rods' epoxy cures."""
+    cx, cy = g["Col"][key]
+    z0 = CG["TopZ"][0]
+    half = CG["LabelPass"][0] + CG["Tie"]["Over"]
+    t = Box(-half, half, cy - CG["Tie"]["R"][1], cy - CG["Tie"]["R"][0], z0, z0 + CG["Tie"]["H"])
+    t.translate(V(cx, 0, 0))
+    return t
+
+
 def CageParts(g):
     """ADDED (#482): the library cages (see CG): (refs, fixed). The refs are the lift-off units (rings, rods, the
     thumb screws) and the loose legs; the fixed parts are the fin sockets. Each lift-off item carries .Lift, its pieces
@@ -2682,6 +2706,9 @@ def CageParts(g):
         z0, z1 = CG["TopZ"]
         # ---- top ring
         band = _Sector(cx, cy, CG["TopR"][0], CG["TopR"][1], z0, z1, 0.0, 360.0)
+        for a in CG["BridgeDeg"]:          # ADDED (#482 review): the wide bridges over the 120 and 240 deg lobe ears
+            band = band.fuse(_Sector(cx, cy, CG["TopR"][1] - 0.5, CG["BridgeR"], z0, z1, a - CG["BridgeHalf"],
+                                     a + CG["BridgeHalf"]))
         for a in (0.0, 120.0, 240.0):
             band = band.cut(_Pass(cx, cy, a, CG["EarPass"][0], CG["EarPass"][1], z0 - 1, z1 + 1))
         band = band.cut(_Pass(cx, cy, SI.Item["LabelAngle"], CG["LabelPass"][0], CG["LabelPass"][1], z0 - 1, z1 + 1))
@@ -2779,8 +2806,12 @@ def CageParts(g):
         refs.append(it)
         # ---- the fin socket (fixed: screwed to the fin)
         fx0 = LA["SpineX"][0] - LA["FinT"]
-        so = Box(sx0, fx0, sy0, sy1, CG["SocketZ"][0], CG["SocketZ"][1]).cut(
-            Cyl(CG["PegHole"], CG["SocketZ"][0] + 3.0, CG["SocketZ"][1] + 1, px, py))
+        so = Box(sx0, fx0, sy0, sy1, CG["SocketZ"][0], CG["SocketZ"][1])
+        # ADDED (#482 review): the anti-rotation lip against the fin's y edge, in the fin's plane (designed contact)
+        fy0_, fy1_ = LA["FinY"]
+        lip = (Box(fx0, fx0 + LA["FinT"], sy0, fy0_, CG["SocketZ"][0], CG["SocketZ"][1]) if sy0 < fy0_ else
+               Box(fx0, fx0 + LA["FinT"], fy1_, sy1, CG["SocketZ"][0], CG["SocketZ"][1]))
+        so = so.fuse(lip).cut(Cyl(CG["PegHole"], CG["SocketHoleZ0"], CG["SocketZ"][1] + 1, px, py))
         fixed.append(Item("CageSocket" + key, "LibTower", so.removeSplitter(), "printed", TolPurple, None,
                           "CageSocket" + key))
         # ---- the loose legs (15-104, alike)
@@ -2819,7 +2850,10 @@ def IdlerGuards(g):
     x0, x1 = GD["LibShield"]
     y0, y1 = GD["LibShieldY"]
     bx0, bx1, by0, by1, bz0 = GD["LibBlock"]
-    lib = Box(x0, x1, y0, y1, GD["LibShieldZ"], hz1).fuse(Box(bx0, bx1, by0, by1, bz0, hz0)).removeSplitter()
+    lib = Box(x0, x1, y0, y1, GD["LibShieldZ"], hz1).fuse(Box(bx0, bx1, by0, by1, bz0, hz0))
+    # ADDED (#482 review): a key from the shield to the head plate's +x edge (LA CheekX[1]), over the plate's thickness:
+    # it bears on that edge both sides of the one screw, so the guard cannot turn about it (designed contact)
+    lib = lib.fuse(Box(LA["CheekX"][1], x0, y0, y1, hz0, hz1)).removeSplitter()
     tp = TieJoint["P"]
     fx0, fx1, fy0, fy1 = GD["CartFoot"]
     wx0, wx1, wy0, wy1 = GD["CartWall"]
@@ -2911,9 +2945,10 @@ def StackZones(g):
 # (15-73 three to 15-79 nine), equally spaced, TallyNotch W wide and D deep along the axis and in from the outside
 # diameter. The faces stay where they were, so the end play checks are unchanged; a notch takes the outer 0.5 of a face
 # at its n places only (on the 12 OD drive spacers the 608's inner ring bears on r 4 to 6).
-SpacerTally = {"DriveSpacerFace": 3, "DriveSpacerHub": 4, "DriveSpacerFaceCart": 5, "DriveSpacerHubCart": 6,
-               "WormSpacerLeft": 7, "WormSpacerRib": 8, "WormSpacerRibCart": 9}
-TallyNotch = dict(W=0.8, D=0.5)
+# CHANGED (#482 review): counts 1 to 7 (15-73 has 1 ... 15-79 has 7; were 3 to 9, too many to count on a 10 OD), 1.0 wide
+SpacerTally = {"DriveSpacerFace": 1, "DriveSpacerHub": 2, "DriveSpacerFaceCart": 3, "DriveSpacerHubCart": 4,
+               "WormSpacerLeft": 5, "WormSpacerRib": 6, "WormSpacerRibCart": 7}
+TallyNotch = dict(W=1.0, D=0.5)
 
 
 def Tally(shape, n):
@@ -5811,13 +5846,62 @@ def CageLiftChecks(g, fixed, refs):
                        "ok" if not hits else "FAILED: " + "; ".join(hits[:12]), nTxt, bTxt))
         out.append("    guidance: only the base ring's peg in its fin socket (0.30 a side) guides the first %.1f of the "
                    "lift; past it nothing guides the cage, so the gate assumes a straight lift" % (
-                       CG["SocketZ"][1] - (CG["SocketZ"][0] + 3.0)))
+                       CG["SocketZ"][1] - CG["SocketHoleZ0"]))
         for a, b in sorted(CageSeats):
             if b.endswith(key):
                 sa = [it for it in fixed if it.Name == a][0].Shape
                 sb = [it for it in refs if it.Name == b][0].Shape
-                out.append("    seat %s on %s: gap %.2f, overlap %.3f mm^3 (designed contact)" % (
-                    b, a, Gap(sa, sb), Overlap(sa, sb)))
+                ov = Overlap(sa, sb)       # CHANGED (#482 review): a seat that overlaps fails
+                bad += 0 if ov <= 0.01 else 1
+                out.append("    seat %s on %s: gap %.2f, overlap %.3f mm^3 (designed contact, at most 0.01): %s" % (
+                    b, a, Gap(sa, sb), ov, "ok" if ov <= 0.01 else "FAILED"))
+        # ADDED (#482 review): the thumb screw's head (it is out for the lift, so it has no sweep) keeps LiftGap to
+        # everything but its socket, seated
+        th_ = [it for it in refs if it.Name == "CageThumb" + key][0]
+        tn = (1e9, "")
+        for it, st in [(it, "fixed") for it in fixed] + [(it, "ref") for it in refs if it.Role != "zone"] + mv:
+            if it.Name in ("CageSocket" + key, th_.Name) or not Near(th_.Shape, it.Shape, CG["LiftGap"] + 1.0):
+                continue
+            d = Gap(th_.Shape, it.Shape)
+            if d < tn[0]:
+                tn = (d, "%s, %s" % (it.Name, st))
+        okT = tn[0] >= CG["LiftGap"] - 1e-6
+        bad += 0 if okT else 1
+        out.append("    thumb screw head, seated: nearest %s (gate %.1f): %s" % (
+            ("%.2f (%s)" % tn) if tn[1] else "none within %.1f" % (CG["LiftGap"] + 1.0), CG["LiftGap"],
+            "ok" if okT else "FAILED"))
+        # ADDED (#482 review): retention under CG RetainN up on the cage (over the tower stall, LA StallN): the peg
+        # hangs on the lock screw in double shear between the socket's walls
+        F = CG["RetainN"]
+        d3 = CG["M3Minor"]
+        tauS = F / (2 * math.pi * d3 ** 2 / 4)
+        allS = 0.58 * CG["LockYield"] / Mat["YieldSF"]
+        r_, hl = CG["PegR"], CG["LockHole"]
+        aNet = math.pi * r_ ** 2 - 2 * r_ * hl
+        sNet = F / aNet
+        e_ = CG["LockZ"] - hl / 2 - CG["PegZ"]
+        aOut = 2 * e_ * 2 * math.sqrt(r_ ** 2 - (hl / 2) ** 2)
+        tOut = F / aOut
+        pr, pa = CG["Peg"][key]
+        px_, py_ = _Polar(g["Col"][key][0], g["Col"][key][1], pr, pa)
+        wl = (px_ - r_ - 0.3) - CG["Socket"][key][0]
+        wr = (CG["Socket"][key][0] + CG["LockL"]) - (px_ + r_ + 0.3)
+        sBr = F / (3.0 * (wl + wr))
+        mT = F * abs(py_ - CG["SocketScrew"][key]) / 1000.0
+        hS = CG["SocketZ"][1] - CG["SocketZ"][0]
+        rLip = mT * 1000.0 / (hS / 2)
+        sLip = rLip / (LA["FinT"] * hS / 4)
+        allP = Mat["PetgAllow"]
+        okR = (F > LA["StallN"] and tauS <= allS and sNet <= allP and tOut <= 0.5 * allP and sBr <= allP and
+               sLip <= allP and wr >= 2.0 - 1e-6)
+        bad += 0 if okR else 1
+        out.append("    retention at %.0f N up (over the %.0f N tower stall): the M3 lock screw in double shear %.1f MPa "
+                   "(<= %.0f, A2-50 ASSUMED); the PETG peg (r %.1f) across its %.1f hole %.1f MPa (<= %.0f), its "
+                   "shear-out under the hole (%.2f deep) %.1f MPa (<= %.0f); the socket's walls (%.2f and %.2f of thread) "
+                   "in bearing %.1f MPa; the turning moment on the socket %.2f N.m about its screw, taken by the lip on "
+                   "the fin's edge as a couple over the socket's height: %.0f N, %.1f MPa: %s" % (
+                       F, LA["StallN"], tauS, allS, r_, hl, sNet, allP, e_, tOut, 0.5 * allP, wl, wr, sBr, mT, rLip,
+                       sLip, "ok" if okR else "FAILED"))
         # the rods against the pad and the mask's passes
         cx, cy = g["Col"][key]
         rods = CageRods(g, key)
@@ -5842,10 +5926,45 @@ def CageLiftChecks(g, fixed, refs):
         out.append("    key rods (C11): the label ear at %s: %s" % (
             ", ".join("%.0f %s" % (a, "stops on a key" if k_ else "passes (%.2f to a guide rod)" % gd)
                       for a, k_, gd in res), "ok" if okK else "FAILED"))
-    out.append("  operating rule: lift a cage only with the head parked off the library's plan (it rises to z %.0f), "
-               "its thumb screw out; cage A only with column A unloaded (rule 23)" % (CG["RodZ"][1] + CG["Lift"]))
+    # ADDED (#482 review): the gantry over the lifted cage. The cage must rise until its base ring clears the top of
+    # what stands inside its plan: the column's beam arms and holders and a full stack at S0 (the least lift that frees
+    # it); that lift is gated against the fixed frame bands of tools/enclosure_interface.py (the top members' top
+    # TopMemberTop, the side 2040s SideRailBand over the side members) and reported against its moving gantry zone
+    # (GantryTallTop over the frame's inner plan, ASSUMED): no park is set there (ParkPosition, owed), so that part is
+    # a warning (OWED), not a pass
+    import enclosure_interface as E
+    warnG = 0
+    for key in ("A", "B"):
+        cx, cy = g["Col"][key]
+        inside = [it for it in fixed if it.Name.startswith("Beam") and ("Library" + key) in it.Name]
+        topIn = max([it.Shape.BoundBox.ZMax for it in inside] + [P["S0"]])
+        lFree = topIn + CG["LiftGap"] - CG["BaseZ"][0]
+        topAt = CG["TopZ"][1] + lFree
+        rOut = CG["BridgeR"]
+        xs = (E.StripLeftX + cx - rOut, E.StripLeftX + cx + rOut)
+        ys = (cy - rOut, cy + rOut)
+        inPlan = E.Frame["InnerX"][0] <= xs[0] and xs[1] <= E.Frame["InnerX"][1] and \
+            E.Frame["InnerY"][0] <= ys[0] and ys[1] <= E.Frame["InnerY"][1]
+        bad += 0 if inPlan else 1
+        out.append("  cage %s against the gantry (tools/enclosure_interface.py): the least lift that frees it is %.1f (its "
+                   "base ring %.1f over the tallest part inside its plan, %.1f: the beam arms and holders, a full "
+                   "stack at S0 %.1f), which puts its top at z %.1f; its plan (machine X %.1f..%.1f, Y %.1f..%.1f) "
+                   "stays inside the frame's inner plan, clear of the top members and the side 2040s (h %.0f..%.0f): "
+                   "%s" % (key, lFree, CG["LiftGap"], topIn, P["S0"], topAt, xs[0], xs[1], ys[0], ys[1],
+                           E.SideRailBand[0], E.SideRailBand[1], "ok" if inPlan else "FAILED"))
+        if topAt + CG["LiftGap"] > E.TopMemberTop:
+            warnG += 1
+            out.append("    OWED: from h %.0f (TopMemberTop) to %.0f (GantryTallTop, ASSUMED) the X beam, carriages "
+                       "and chains may stand anywhere over the inner plan, and no park is set (ParkPosition, owed): "
+                       "the cage reaches %.1f, so it lifts off only with the gantry parked at Y_MIN (rear) and X "
+                       "clear of the library (head over the control box side), with the X beam's front face behind "
+                       "y %.1f (the cage's back edge + %.1f); that face's y at Y_MIN is not in the interface (owed "
+                       "measurement)  WARNING" % (E.TopMemberTop, E.GantryTallTop, topAt, ys[1] + CG["LiftGap"],
+                                                  CG["LiftGap"]))
+    out.append("  operating rule: lift a cage only with column A unloaded (rule 23; B too, or its stack under the "
+               "base ring's lift), its thumb screw out, the gantry parked as above")
     out.append("")
-    return out, bad
+    return out, bad, warnG
 
 
 def LibRunS2(g):
@@ -6775,13 +6894,15 @@ def Checks(g, fixed, refs, brackets, notch):
     out += xl
     bad += xb_
     warn += xw_
-    cl_, cb_ = CageLiftChecks(g, fixed, refs)    # ADDED (#482)
+    cl_, cb_, cw_ = CageLiftChecks(g, fixed, refs)    # ADDED (#482)
     out += cl_
     bad += cb_
+    warn += cw_
     Line("Not modelled")
     Line("  belt and rack teeth; the screws themselves (CHANGED #427: their holes are cut from the fastener table and")
     Line("  checked under Holes; the screws are BoM lines); threads (drawn at the tap drill); covers over the pulley nips")
-    Line("  and the worm mesh; the tubes' and cages' supports; D's optional beam (not placed); the beam elements inside")
+    Line("  and the worm mesh other than the two idler guards (#482: 15-105, 15-106); the tubes' supports; D's optional")
+    Line("  beam (not placed); the beam elements inside")
     Line("  their holders, their slits and leads (the leads are keep-in channels, checked above); the mounts' T-nuts and")
     Line("  nylocs, the T-slot tie mounts and the shims (#442: BoM); the StorageTie's screws (their heads are checked in")
     Line("  the StorageTie end joints section)")
@@ -9273,10 +9394,11 @@ BomBought["CageRod"] = (
     "6 mm -0.03/0, epoxied in the printed rings' 6.2 holes. Pre-cut option: Misumi SSFJ6-240 (440C, hardened, not "
     "needed), $16.64 each at 16, $266.24, ships Dec 10")
 BomBought["CageThumb"] = (
-    "Library cages", "Knurled-head thumb screw, M3 x 9, low profile, head 8 x 5", "pcs", False, "18-8 stainless",
-    "bought", "McMaster-Carr", "92545A115", "CHOSEN", "#482",
-    "$1.76 each, 'Delivers Thursday' (read 2026-12-09); one per cage, the lock: through the fin socket's wall into the "
-    "base ring's peg, finger tight, threads into the socket's printed 2.5 pilot (CG Lock)")
+    "Library cages", "Knurled-head thumb screw, M3 x 12, head about 8 x 5", "pcs", False, "18-8 stainless",
+    "bought", "McMaster-Carr", "-", "OPEN", "#482",
+    "CHANGED (#482 review): M3 x 12, was M3 x 9 (92545A115, $1.76, read 2026-12-09): one per cage, the lock, through "
+    "the fin socket's -x wall, the base ring's peg and into the +x wall (double shear), finger tight in the socket's "
+    "printed 2.5 pilots (CG Lock). Part number and price not read (mcmaster.com refused the builder on 2026-12-09)")
 BomBoughtOrder = list(BomBought)
 BomMadeVendor = {"LibSpineFin": "SendCutSend", "LibBasePlate": "SendCutSend", "LibCarriagePlateA": "SendCutSend",
                  "LibCarriagePlateB": "SendCutSend"}    # LA FinT, BaseT and PlateT name SendCutSend
@@ -9784,8 +9906,10 @@ def BomRows(g, fixed, moving):
          "T = 4 mu L^2 f^2, mu weighed on the EA rig (Seiffert 508C constants: 2M 1.4 g/m per mm of width, 8.4 g/m "
          "for 6 mm), calibrated against hanging weights on that rig; the bought fallback is McMaster 1455T103 "
          "(noncontact, keypad, 10 to 900 Hz; price not read)"],
-        ["Not modelled", "Guards over the pulley nips and the worm mesh", "", "", "", 0, "-", "not designed", "-", "-",
-         "-", "-", "OPEN", "#282", "listed under Not modelled in the checks; a pinch point at each pulley and the worm"],
+        ["Not modelled", "Guards over the drive pulley nips, the cartridge's D-side top idler and the worm mesh", "", "",
+         "", 0, "-", "not designed", "-", "-", "-", "-", "OPEN", "#282",
+         "listed under Not modelled in the checks; a pinch point at each of them. The library idler's cover and the "
+         "cartridge C-side idler's shield are printed parts (15-105, 15-106, #482)"],
         # ADDED (#442): the mounts' hardware the model does not draw
         ["Not modelled", "Cable tie mount for a 2020 slot (6 mm), T-slot", sum(1 for t in SI.CableTies["U"] if
                                                                             t[2] == "BarL"),
@@ -9910,9 +10034,14 @@ def BomRows(g, fixed, moving):
     rows += beltRows
     rows += [boughtRows[k] for k in BomBoughtOrder if BomBought[k][0] == "Guides"]
     rows += [boughtRows[k] for k in BomBoughtOrder if BomBought[k][0] == "Structure"]
+    rows += [boughtRows[k] for k in BomBoughtOrder if BomBought[k][0] == "Library cages"]     # ADDED (#482, review)
     rows += madeRows + notDrawn + fastRows
     rows += [boughtRows[k] for k in BomBoughtOrder if BomBought[k][0] == "Cable hardware"] + cableHw
     rows += electrics + spares
+    # ADDED (#482, review): every BomBought line is emitted once (a group no rows[] line names drops its parts)
+    emitted = [r for r in rows if any(r is boughtRows[k] for k in boughtRows)]
+    assert len(emitted) == len(boughtRows), "BoM: BomBought groups not emitted: %s" % sorted(
+        set(BomBought[k][0] for k in boughtRows if not any(r is boughtRows[k] for r in rows)))
     for r in rows:
         assert len(r) == len(BomCols) - 1, "BoM: row %s has %d values" % (r[1], len(r))
         for v in r:
@@ -11055,6 +11184,8 @@ def WriteBom(path, rows):
 
 # ---------------------------------------------------------------------------------------------------- output
 def Main():
+    import time
+    t0 = time.time() - 1.0        # ADDED (#482, review): the orphan-file check below
     g = Layout()
     fixed, refs, brackets, notch = Fixed(g)
     checks, bad, warn = Checks(g, fixed, refs, brackets, notch)
@@ -11090,6 +11221,8 @@ def Main():
     for key, it in first.items():
         recsOf[key] = HoleRecords(it, fasts)
         sh, nts = ShopShape(key, it.Shape, recsOf[key])
+        if key in ("CageTopRingA", "CageTopRingB"):     # ADDED (#482 review): the breakaway tie, print STEP only
+            sh = sh.fuse(CageTie(key[-1], g)).removeSplitter()
         bb = it.Shape.BoundBox
         sh.translate(V(-bb.XMin, -bb.YMin, -bb.ZMin))
         parts[key] = sh
@@ -11274,6 +11407,18 @@ def Main():
             nDrw += 1
     print("part files: %d notes, %d templates, %d drawings" % (nNotes, nTpl, nDrw))
     FreeCAD.closeDocument(doc.Name)
+    # ADDED (#482, review): no orphan shop files. Every file of this generator's IDs in the output folder (15-NN, not
+    # 15-00 and 15-01, which build_mask_stowage.py and build_stowage_interface.py write; FreeCAD's .FCBak backups aside)
+    # must have been written by this run, so a renamed or retired part leaves no stale STEP, notes, template or drawing
+    orphan = sorted(f for f in os.listdir(outDir) if re.match(r"15-\d+_", f) and not f.startswith(("15-00_", "15-01_"))
+                    and not f.endswith(".FCBak") and os.path.getmtime(os.path.join(outDir, f)) < t0)
+    tail = ["", "Orphan files (#482)",
+            "  every file of this generator's IDs in %s was written by this run: %s" % (
+                "/".join(OutDir), "ok" if not orphan else "FAILED: %d stale: %s" % (len(orphan), ", ".join(orphan)))]
+    bad += len(orphan)
+    print("\n".join(tail))
+    open(base + "_checks.txt", "w", encoding="ascii", newline="\n").write(
+        "\n".join(checks + tail) + "\n\n%d check(s) failed, %d warning(s)\n" % (bad, warn))
     print("\n%d check(s) failed, %d warning(s); wrote %s" % (bad, warn, outDir))
 
 
