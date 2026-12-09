@@ -1866,6 +1866,9 @@ Changed497 = {
     "15-27": ("v05", "3 x M3 tapped by SendCutSend (no countersinks: the screws come up from under disc A)"),
     "15-28": ("v04", "DIN 7991 countersinks made by SendCutSend: order with countersinking"),
     "15-46": ("v06", "DIN 7991 countersinks made by SendCutSend: order with countersinking"),
+    "15-41": ("v08", "machined by Xometry in 1018, its two taps and the post screw hole the vendor's (was laser with "
+                     "2 taps and a hole in house; SendCutSend CNC is 6061 only, #461 2026-12-09): Xometry quote owed "
+                     "(the owner signs in)"),
     "15-42": ("v04", "SendCutSend CNC (was laser with 3 taps in house): one M5 and two M4 roll-tapped"),
     "15-43": ("v07", "SendCutSend CNC (was laser with 2 taps and 2 countersinks in house): two M5 roll-tapped and two "
                      "DIN 7991 M4 countersinks"),
@@ -1941,6 +1944,8 @@ def Apply497():
                 Problem("%s: #497 expects %s, the part file is %s" % (pid, ver, PartVersion(pid)))
             if pid in ("15-42", "15-43"):
                 ln["Vendor"] = "SendCutSend CNC"
+            if pid == "15-41":
+                ln["Vendor"] = "Xometry"
             notes = ln["Notes"].replace("Order no SendCutSend countersinking. ", "")
             last = ("the last quote $%.2f each (%s, the previous file)" % (ln["Unit price"], ln["Price date"])
                     if isinstance(ln["Unit price"], (int, float)) else "no earlier price")
