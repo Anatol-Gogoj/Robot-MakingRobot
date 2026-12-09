@@ -56,13 +56,13 @@ Lines with `Status` ASSUMED or OPEN, or with process TBD:
 
 ## Not in this BoM
 
-- The library cages and spiders, the masks and cartridges: the model uses them as references only. The C and D tubes are printed parts since #436 (15-61, 15-62), with their flats, slot and lead-in built in; the checks still use them as references.
+- The masks and cartridges: the model uses them as references only. The library cages are built parts since #482 (15-98 to 15-104, PETG prints, with 16 rods of 6 mm 303 cut to 240 and two thumb screws, BoM lines "Cage rod" and "Knurled-head thumb screw"); the spiders are gone. The C and D tubes are printed parts since #436 (15-61, 15-62), with their flats, slot and lead-in built in; the checks still use them as references.
 - The control box and its pigtails' box side, apart from the U driver, the beam pull-ups and the P-UL terminal blocks (CHOSEN, WAGO 2020-1201, ordered on the control box's list), which the storage beams need. The beams' 0.2 A PTC on the Mega's 5V pin is the control box lead's.
 - The firmware for the U axis and the new I steps per mm (666.7 at 1/4 step, #396) and the 20 mm/s feed cap: separate work (#393).
 
 ## Safety notes
 
-- The guards over the pulley nips and the worm mesh are OPEN. Fit guards before the towers run with people near them.
+- The guards over the pulley nips and the worm mesh: #482 adds a cover on the library idler's open +x side (15-105) and a shield on the -x face of the cartridge's C-side top idler (15-106). OPEN: the cartridge's D-side top idler, the top span between the two (the head's D work volume and C1's beam lead leave no room) and the worm mesh. Keep hands off the cartridge tower's top while it runs.
 - The worm holds both stacks with the motor unpowered. Inspect the nylon wheel after any stall or crash; one spare wheel is on the order (owner, 2026-12-07).
 - The beam sensors must be NPN open collector (`BeamWiring`); the Adafruit 2167 receiver is. The beams run on 5 V, so no 24 V conductor shares a cable with a Mega input.
 - Every beam reads triggered when broken, so a dark emitter stops its axis. A cut receiver cable reads clear, as an open switch does: check every beam before the first move after wiring work (`OperatingRules`).

@@ -457,11 +457,11 @@ RequotePrices = {
     "15-63": (26.79, "MIC-6 cast plate .250, cut, qty 1, from the material list: config not read",
               " MIC-6 for the sole's flatness (#442); the 6061-T6 quote was 23.43 deburred. Read the full "
               "configuration (deburring, date) at ordering."),
-    "15-65": (2.88, ".135 CRS, the 2-piece unit price, deburring not offered; arrives Dec 12", NotStocked),
     "15-66": (5.19, ".135 CRS, deburring not offered; arrives Dec 12", NotStocked),
     "15-68": (3.44, "deburring not offered; arrives Dec 12", ""),
     "15-72": (1.60, ".135 CRS, the 2-piece unit price, deburring not offered; arrives Dec 12", NotStocked),
-    "15-85": (2.70, ".135 CRS, the 2-piece unit price, deburring not offered; arrives Dec 12", NotStocked),
+    "15-85": (2.70, ".135 CRS, the 2-piece unit price (#482: 4 pieces now, the file unchanged; the unit price at 4 "
+              "is at most this), deburring not offered; arrives Dec 12", NotStocked),
     # ADDED (#458, coordinator 2026-12-08): #461's price for 15-86 v02 x 8 ($3.84 for the 8)
     "15-86": (0.48, ".074 CRS, cut only, the 8-piece unit price ($3.84 for 8); arrives Dec 12", ""),
     "15-11": (305.04, "CNC 6061-T6, no finish, with SendCutSend's roll taps (4 x M5, 4 x M3, +16.00); arrives Dec 14",
@@ -556,6 +556,27 @@ Changed478 = {
 }
 
 
+# ADDED (#482): the cut parts whose SendCutSend file #482 changed after #461's quote: "to requote" (pid -> (version,
+# what changed))
+Changed482 = {
+    "15-12": ("v06", "2 x M3 tapped through for the library cages' fin sockets (15-102, 15-103), SendCutSend taps"),
+    "15-14": ("v08", "4 x M3 tapped through for the cages' locating pins (set screws) and 1 x M3 for the library idler "
+                     "guard 15-105, SendCutSend taps"),
+}
+
+
+def Requote482(ln, pid, price, how):
+    """ADDED (#482): a line whose part #482 changed: to requote; #461's price of the previous file in the note only."""
+    ver, what = Changed482[pid]
+    if PartVersion(pid) != ver:
+        Problem("%s: #482 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
+    ln["Status"] = "to requote"
+    ln["Unit price"] = None
+    ln["Price date"] = ""
+    ln["Notes"] = ("REQUOTE %s (#482): %s. %s quoted the previous file at $%.2f each (%s). " % (
+        ver, what, Requote461, price, how)) + ln["Notes"]
+
+
 def Requote478(ln, pid, price, how):
     """ADDED (#478): a line whose part #478 changed: to requote; #461's price of the previous file in the note only."""
     ver, what = Changed478[pid]
@@ -612,6 +633,9 @@ def ApplyRequotePrices():
         seen.add(pid)
         if pid in Changed478:            # ADDED (#478)
             Requote478(ln, pid, price, how)
+            continue
+        if pid in Changed482:            # ADDED (#482)
+            Requote482(ln, pid, price, how)
             continue
         if pid in Changed473:            # ADDED (#473)
             Requote473(ln, pid, price, how)
@@ -1015,6 +1039,15 @@ def HandLines():
         "with a screw hole for 4.8 mm ties (checked 2026-12-08 across its 76 tie mounts): the nearest is the "
         "screw-only 7566K12, 14.3 x 9.5 mm, No. 6 hole (clears M3), ties to 0.21 in, 100 for $17.90, which suits "
         "the 3 sole positions but not the bench, where no screws go. Black: 7582K11, 100 for $14.93")
+    # ADDED (#482): the library cages and the idler guards, printed in house; their M3 set screws from stock
+    Add("Required", s, "Library cages and idler guards, PETG prints: 15-98 to 15-101 (top and base rings A and B), "
+        "15-102 and 15-103 (fin sockets), 15-104 (4 loose legs), 15-105 and 15-106 (idler guards)", "in house", "-",
+        11, "pcs", None, "", bom % TL("Lib cage top ring A", "Lib idler guard") + "; #482", "on hand",
+        "printed in house in PETG; no purchase. The cages' rods (McMaster 1274T45) and lock screws (92545A115) are "
+        "on the McMaster lines")
+    Add("Required", s, "M3 x 6 set screws, cup point (4: the cages' locating pins in 15-14)", "-", "-", 4, "pcs", None,
+        "", bom.replace("#442", "#482") % TL("M3 set screw"), "stock first",
+        "from the screw assortment (order list: screw assortment kits); tapped into 15-14 flush with the tabs' tops")
     Add("Required", s, "Printed tie bases, 12 x 12 x 6, PETG (13 on the soles and the bench, 8 on the bars)", "in house",
         "-", 21, "pcs", None, "", bom % TL("Tie base") + "; #414", "on hand",
         "printed in house (owner 2026-12-07, #414) at the checks' 12 x 12; 3 screwed into a sole (M3), the rest on "
@@ -1033,8 +1066,8 @@ def HandLines():
             "a straightedge along the drive shaft line: at most %s mm over %s; a sole over it is fly-cut flat in that "
             "area by the owner, still at least 6.0 thick. Not quoted." % (flat, ln_))
     # CHANGED (#460): the straps .135 CRS (3.43); 15-86 one per MGN7H screw column, 8
-    for stem, q, mat in (("15-65 Storage strap short", 2, ".135 CRS 3.43"), ("15-85 Storage strap short narrow", 2,
-                                                                             ".135 CRS 3.43"),
+    # CHANGED (#482, C16): one short strap width, 18: 4 x 15-85, and 15-65 is dropped
+    for stem, q, mat in (("15-85 Storage strap short narrow", 4, ".135 CRS 3.43"),
                          ("15-66 Storage strap bridge", 1, ".135 CRS 3.43"), ("15-86 Cart block clamp bar", 8,
                                                                                "mild steel 1.9")):
         Add("Required", s, stem + " (%s mm)" % mat, "SendCutSend", stem.split()[0], q, "pcs", None, "",

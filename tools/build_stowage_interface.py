@@ -1269,13 +1269,15 @@ def Main():
         SI.Counts["CartMax"], "")
     Row("belt_elevator", "masks in the library, from its pad travel", int(round((g["LibPMax"] - g["LibPMin"]) / g["LibP"])),
         SI.Counts["LibMax"], "")
-    cage = [it for it in refs if it.Name == "CageRingA"][0].Shape.BoundBox
-    Row("belt_elevator", "cage top ring (reference) x min", cage.XMin, SI.Frame["StripUseX"][0],
-        "BELT MODEL MUST CHANGE: the top ring as three segments inside r 66 (S3 brief), which also removes this "
-        "overhang")
-    Row("belt_elevator", "cage top ring A x max (D's tube from x 138.0)", cage.XMax, SI.LibColXMax,
-        "BELT MODEL MUST CHANGE: ring A (r 72) and D's tube (r 58), axes 128.89 apart, collide 1.11 mm deep in plan "
-        "at z 332.5..337 (section 8); the top ring as three segments inside r 66 (S3 brief)")
+    # CHANGED (revision M, #482): the cages are built parts (one C-shaped top ring with outer bridges over the lobe ears,
+    # r 59.5..69, cut at x 1.5); the rows check that both rings stay inside the strip and short of D's tube
+    cage = [it for it in refs if it.Name in ("CageRingA", "CageRingB", "CageBaseA", "CageBaseB")]
+    cxMin = min(it.Shape.BoundBox.XMin for it in cage)
+    cxMax = max(it.Shape.BoundBox.XMax for it in cage)
+    Row("belt_elevator", "cage rings inside the strip (x min %.3f >= %.3f): 1 = yes" % (cxMin, SI.Frame["StripUseX"][0]),
+        1 if cxMin >= SI.Frame["StripUseX"][0] - 1e-6 else 0, 1, "BELT MODEL MUST CHANGE: a cage ring leaves the strip")
+    Row("belt_elevator", "cage rings short of D's tube (x max %.3f <= %.3f): 1 = yes" % (cxMax, SI.LibColXMax),
+        1 if cxMax <= SI.LibColXMax + 1e-6 else 0, 1, "BELT MODEL MUST CHANGE: a cage ring reaches D's tube")
     Row("belt_elevator", "head envelope", "coarse 77.5/81/50", "#278 tiers", "#278 (merged)")
     width = max(len(r[1]) for r in rows)
     agree = [r for r in rows if r[4] == "agrees"]
