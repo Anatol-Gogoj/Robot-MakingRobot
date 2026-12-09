@@ -27,7 +27,8 @@
 import math
 
 IN = 25.4
-Version = "v20261209-M"     # M: for #482, on L (see the end of this note); L: for #475 (design A2, owner 2026-12-08): the C and D magazines, CB1's receiver on
+Version = "v20261209-O"     # O: for #498 (the bars' end brackets EndBracket, the magazine keep-in to MagCupTop), on
+                            # N; N: for #494, on M (see the end of this note); M: for #482, on L; L: for #475 (design A2, owner 2026-12-08): the C and D magazines, CB1's receiver on
                             # a spine bracket (Rx 296 deg r 69, its height unchanged), C's riser tie L7 on the
                             # magazine seat, the seat's keep-in, the fill rule; B: interface revision for #282
                             # (storage lead, 2026-11-28); C: for #300, belt elevator
@@ -46,7 +47,10 @@ Version = "v20261209-M"     # M: for #482, on L (see the end of this note); L: f
                             # after a Z crash (OperatingRules); K: for #480 (storage lead, 2026-12-09), each library
                             # beam arm's tab carries two M3 at least 10 apart (BeamMounts tab field 8), the tabs grown (#480);
                             # M: for #482, every short strap 18 wide (StrapW, J1 and J2) and the library cages
-                            # designed (rule 23's cage mounts, OperatingRules), on L (#475)
+                            # designed (rule 23's cage mounts, OperatingRules), on L (#475); N: for #494 (owner,
+                            # 2026-12-09), the library's host fill limit LibFillMax 42 (nA + nB <= 42), so rules 17
+                            # and 19 lose their hand procedures for 43 or 44 masks; LibMax, every travel and every
+                            # firmware constant stay
 
 # ------------------------------------------------------------------------------------------------ frame
 Frame = dict(
@@ -401,7 +405,8 @@ for _k, _b in BeamPlaces.items():
 #     motor-power loss and has not moved since; it refuses nA outside 0 .. HomeMax U (0: EmptyTripU below) and nC
 #     outside 1 .. HomeMax I, the only counts a home can give (a full column cannot trip its beam, so a full count right
 #     after a home is a miscount). It moves nothing; a refusal prints one line and still answers ok (claude.md gotcha
-#     25). The host's own counts still go to LibMax and CartMax afterwards (revision L: the host fills C to
+#     25). The host's own counts afterwards go up to its fill limits (revision N: the library to LibFillMax, 42 in
+#     all, nA + nB; revision L: the host fills C to
 #     CartFillMax, 41, so D with its riser takes a whole C batch; CartMax stays 42).
 #   - A home needs a free slot, nA <= LibMax - 1 (G28 U) or nC <= CartMax - 1 (G28 A), and starts from the beam seen
 #     clear: a full column's top stands at the pick height at the bottom of its travel (S0, CPick) and above it
@@ -421,9 +426,9 @@ for _k, _b in BeamPlaces.items():
 #     cycle stops for a recount; only with nA + nB <= BeamBCheckMaxSum (42). At the home pose HomeU(nA) - BeamBTripU(nB)
 #     = (LibMax - nA - nB) * BarePitch - TripA - TripB: -5.0 with 44 masks (B already blocked: the two tops sum to
 #     2 * S0, so with a full library one beam is always blocked) and +0.13 with 43, inside the bands. Never move +U past
-#     A's trip to clear B: A's top would rise over S0, out of its payload zone, and nothing here checks that. With 43
-#     or 44 masks the operator lifts masks off the tops by hand until the sum is 42, runs the check, puts them back and
-#     enters the counts (storage lead, 2026-12-05). The tolerance carries A's
+#     A's trip to clear B: A's top would rise over S0, out of its payload zone, and nothing here checks that. CHANGED
+#     (#494, revision N, owner 2026-12-09): the host fills the library with at most LibFillMax (42) masks, so the check
+#     always runs; the hand procedure for 43 or 44 masks (storage lead, 2026-12-05) is gone. The tolerance carries A's
 #     band (A's trip set u), B's band and 0.5, under a fifth of BarePitch, so a count off by one mask fails. It catches
 #     a wrong sum nA + nB, not a wrong split (a mask counted in the wrong column), so the beams and the seek bound
 #     (OperatingRules, revision D) stay the primary limit.
@@ -857,26 +862,28 @@ OperatingRules = [
     "host sends nA, after G28 A it sends nC, and the RMR count-setting M-code (never G92) sets u = HomeU(nA) or "
     "i = HomeI(nC). The M-code refuses unless that axis homed since the last reset or motor-power loss and has not "
     "moved since, and refuses nA outside 0 .. 43 or nC outside 1 .. 41 (HomeMax: a home needs a free slot); nA = 0 "
-    "sets u = EmptyTripU (A's empty pad trips beam A). The host's own counts still go to 44 and 42 afterwards.",
+    "sets u = EmptyTripU (A's empty pad trips beam A). The host's own counts afterwards go up to its fill limits: "
+    "42 masks in all, nA + nB (LibFillMax, revision N), and 41 cartridges in C (CartFillMax, revision L).",
     "Revision E (#396): rule 13's 'seen clear' means clear over a continuous lowering of at least ClearRun (library "
     "and C); a shorter clear reading is a gap between items, and the lowering goes on. Every home and stack reference "
     "starts that way.",
     "Revision E (#396): the host keeps nA, nB, nC and nD across resets; the worm stages are self-locking, so a reset "
     "moves no stack. After a hand load the operator enters the counts. Before trusting a count, the host makes a "
     "bounded move toward beam B, which must trip at u = BeamBTripU(nB) within BeamBCheckTol (1.0); otherwise the "
-    "cycle stops for a recount. Run it only with nA + nB <= 42, and never move +U past A's trip to clear B: with 43 "
-    "or 44 masks, lift masks off the tops by hand until the sum is 42, run the check, put them back and enter the "
-    "counts. It catches a wrong sum nA + nB, not a wrong split, so the beams and the seek bound above stay the primary "
+    "cycle stops for a recount. Run it only with nA + nB <= 42, and never move +U past A's trip to clear B. Revision "
+    "N (#494, owner 2026-12-09): the host fills the library with at most LibFillMax (42) masks, so the check always "
+    "runs. It catches a wrong sum nA + nB, not a wrong split, so the beams and the seek bound above stay the primary "
     "limit.",
     "Revision E (#396), a fresh C load: with at least one cartridge in C, G28 A and send nC; then lower C to its load "
-    "position in the known frame, load by hand up to CartMax, and enter the new count. No home is needed while the "
+    "position in the known frame, load by hand up to CartFillMax (41; revision N corrects CartMax, a leftover from "
+    "revision L), and enter the new count. No home is needed while the "
     "board stays up.",
-    "Revision E (#396), a full A or a full C after a reset or a motor-power loss: lift the top item off by hand, "
-    "wherever it stands; lower the column in short steps until its beam reads clear over ClearRun, within the last "
-    "known u (or i) / pitch + 1 pitches, or the whole travel when the host has no last position, and for the library "
-    "stop at once if beam B reads blocked during the lowering (B's pad ring on an empty B); home with the count one "
-    "less and send that count; lower the column one pitch, put the item back on top and enter the count plus one. A "
-    "full B (A empty) is the same: take one mask off B, then home; its beam B check follows the rule above.",
+    "Revision N (#494, owner 2026-12-09; was revision E's hand procedure for a full A or a full C after a reset or a "
+    "motor-power loss): no column is full at a home. The host fills the library with at most LibFillMax (42) masks in "
+    "all (nA + nB) and C with at most CartFillMax (41), so nA <= 42 < HomeMax U (43) and nC <= HomeMax I (41): every "
+    "G28 U and G28 A has a free slot, and at every home pose within the limit beam B's trip lies 3.67 or more past "
+    "u (least with A empty and B at 42; build_stowage_interface.py checks it). If a hand load ever leaves a column past its limit, lift the extra items off by hand and enter the counts "
+    "before any home.",
     "Revision E (#396): load every mask with its label ear to the front (the owner's rule of 2026-12-04, #240): "
     "TripBelowPick A and B are computed at that seating (build_belt_elevator.py report, trip offsets).",
     "Revision E (#396, owner 2026-12-05 in #393): a bare G28 does not home the towers; G28 U and G28 A only. The "
@@ -910,6 +917,10 @@ PadBore = dict(PadR=40.0, MinR=40.5, FixR=41.0, FixIssue=281)
 # ADDED (#475, revision L): the host never fills C past CartFillMax, so D (with its riser, one pitch) always takes
 # a whole C batch; CartMax and every travel and firmware constant stay
 CartFillMax = Counts["CartMax"] - 1                                          # 41
+# ADDED (#494, revision N, owner 2026-12-09): the host never fills the library past LibFillMax masks in all
+# (nA + nB), so the beam B check always runs (BeamBCheckMaxSum) and every G28 U has a free slot (HomeMax U); LibMax 44
+# (the capacity every part is sized for), every travel and every firmware constant (M758 U 0..43) stay
+LibFillMax = Counts["LibMax"] - 2                                            # 42
 # Interface conflicts, open with the head lead (#274) and the Gripper-B designer:
 PadConflicts = [
     dict(What="bare mask picks in the raised ring state: the pad hangs 0.44 under the mask's bottom and presses its "
