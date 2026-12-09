@@ -836,8 +836,9 @@ LA = dict(
     IdPul=dict(ToothW=7.0, FlangeR=8.0, FlangeT=1.0, HubR=6.5, HubL=6.5, BoreR=2.5),
     Brg625=(5.0, 16.0, 5.0), Brg625C0=380.0, BrgSF=1.5,
     # CHANGED (#496, the 12-09 cost-down CS1.2, coordinator ruling): the floating 608's block is a laser 6061 .375
-    # plate (15-113, was 15-16 machined), its bore cut to size oversize, ShaftBoreD +- ShaftBoreTol (SendCutSend's laser
-    # tolerance, ASSUMED until its quote confirms; it sets no mesh), the 608 floating on its outer ring; 2 x M4 flat head
+    # plate (15-113, was 15-16 machined), its bore cut to size oversize, ShaftBoreD +- ShaftBoreTol (SendCutSend's cut
+    # tolerance for 6061 .375, +-0.005 in, read by builder #461 on 2026-12-09; no separate bore tolerance or taper is
+    # stated, so ASSEMBLY.md's receipt check gauges the bore; it sets no mesh), the 608 floating on its outer ring; 2 x M4 flat head
     # from below into DIN 562 thin square nuts (s 7.0 x m 2.2, McMaster 97259A112) in T-slots of its bottom edge, at
     # ShaftSlotX either side of the shaft (SI.SoleHoles, 15-16's two holes); ShaftNutFit round the nut. ShaftSlideMin:
     # the least diametral clearance the outer ring slides in; ShaftMeshAllow: the wheel's allowed move toward the worm
@@ -6036,7 +6037,8 @@ def ShaftPlateChecks(g, fixed):
     w1 = res[(gMax, "S1")]
     w0 = res[(0.0, "S2")]
     okS = bMin - b608[1] >= LA["ShaftSlideMin"] - 1e-9
-    bad += Say("slide: the bore %.2f +-%.3f (laser, ASSUMED until SendCutSend's quote confirms) is %.3f at its smallest, "
+    bad += Say("slide: the bore %.2f +-%.3f (SendCutSend's cut tolerance for 6061 .375, read 2026-12-09; no bore taper "
+               "stated: gauged on receipt) is %.3f at its smallest, "
                "%.3f over the 608's 22 OD (>= %.2f), so the outer ring slides" % (
                    LA["ShaftBoreD"], tol, bMin, bMin - b608[1], LA["ShaftSlideMin"]), okS)
     okB = w["sig"] <= LA["SSt"] + 1e-9 and w["p608"] > 0.0
@@ -8074,8 +8076,8 @@ def Joints(g, fixed, refs=()):
     rows.append(("library bias bar to carriage plate A: 4 x M4 flat head, tapped in the bar", "M4",
                  biasW * Mat["TowerAccel"] / 9810.0 + biasW / 4, "the bar's weight %.1f N and its start and stop, "
                  "shared, in shear (the tab's screws also clamp it)" % biasW, "s"))
-    rows.append((ShaftPlateLabel, "M4", (F2 + hangA) / 2,
-                 "the floating bearing's share of the S2 run pull, on the two, in tension (conservative)"))
+    rows.append((ShaftPlateLabel, "M4", max((F2 + hangA) / 2, STR.get("ShaftBlockRpS2", 0.0) / 2),
+                 "the floating bearing's share of the shaft's S2 load (LibStructural), on the two, in tension"))
     # CHANGED (#442): the library sole is held to the bars by straps J1, J2, J3, J5, not screwed to the bench; the whole
     # base moment on one screw over the least spacing between them (conservative: the sole bears on the bench)
     lsc = [p for j in SI.SoleJoints for p in j[4] if SI.SoleOf(*p) == "Library"]
@@ -9078,7 +9080,8 @@ def LigamentChecks(g, fixed):
     crash). Loads,
     each all on one seat (conservative, as Creep): the 608 carriers the drive shaft's uplift, S1 both runs at their
     preload's upper bound, S2 one run at its S2 tension and the other at that preload, the crash SI.TowerLoads
-    FaultDownN plus a preload; the library shaft block 15-16 its share of the shaft's load (LibStructural); the idler
+    FaultDownN plus a preload (CHANGED, #496: the library carriers at least ShaftPlateChecks' loads); the library shaft
+    plate 15-113 its share of the shaft's load (LibStructural); the idler
     cheeks' 625s the nearer cheek's share of the idler's load, which pulls down (LibStructural)."""
     out, bad = ["Bearing seat ligaments (ADDED #473, the gate from #409, storage lead: every part with a bearing seat; "
                 "gate on the simply supported beam, the ring model beside it)"], 0
@@ -9108,7 +9111,7 @@ def LigamentChecks(g, fixed):
         grp = [g_ for g_ in HoleGroups(it.Shape).values()
                if any(f_[0] == "Cylinder" and abs(2 * f_[1] - dn) < 0.02 for f_ in g_["faces"])]
         if not grp:
-            out.append("  %s: no %.0f seat found  FAILED" % (it.Name, dn))
+            out.append("  %s: no %g seat found  FAILED" % (it.Name, dn))
             bad += 1
             continue
         g_ = grp[0]
@@ -9134,7 +9137,7 @@ def LigamentChecks(g, fixed):
         ring = {k: 6 * (f * (dn + t) / 2 / math.pi) / (b * t ** 2) for k, f in loads.items()}
         ok = all(sig[k] <= aAl + 1e-9 for k in ("S1", "S2"))
         bad += 0 if ok else 1
-        out.append("  %-22s 6061, %.0f seat, %.2f of it bearing, ligament %.2f %s it: S1 %.0f N %.1f MPa, S2 %.0f N %.1f MPa "
+        out.append("  %-22s 6061, %g seat, %.2f of it bearing, ligament %.2f %s it: S1 %.0f N %.1f MPa, S2 %.0f N %.1f MPa "
                    "(<= %.0f; ring model S1 %.1f, S2 %.1f)%s  %s" % (
                        it.Name, dn, b, t, "over" if dirn.z > 0 else "under", loads["S1"], sig["S1"], loads["S2"],
                        sig["S2"], aAl, ring["S1"], ring["S2"],
@@ -10878,11 +10881,14 @@ ScsTapMinPart = (0.949 * 25.4, 1.5 * 25.4)
 # (sendcutsend.com/materials/mic-6-cast-aluminum, read 2026-12-08) gives at .250 in: smallest tap 4-40 (M3 is larger),
 # tap hole to edge .075 in, the same least part, "Min hole size" .060 in
 ScsSheetTap["mic6"] = {0.250: (3.0, 0.075)}
+# ADDED (#496): 6061 .375 (sendcutsend.com/materials/6061-aluminum, .375 selected, read by builder #461 on 2026-12-09):
+# least hole-to-edge .113 in; its smallest tap was not read (15-113 has no tapped hole), 6.0 as steel .375's, ASSUMED
+ScsSheetTap["6061"][0.375] = (6.0, 0.113)
 # ADDED (#473, storage lead: the nut's clearance hole one SendCutSend's laser can cut): the material pages' "Min hole
 # size" (in), per nominal thickness, read 2026-12-08 (sendcutsend.com/materials/6061-aluminum, /materials/mild-steel);
 # ASSUMED until #461's quote confirms. Used for the nut joints' holes only (the other clearance holes keep ClearDia's
 # rule: lasered at the sheet's thickness or more)
-ScsMinHole = {"6061": {0.125: 0.050, 0.187: 0.075, 0.250: 0.088}, "mic6": {0.250: 0.060},
+ScsMinHole = {"6061": {0.125: 0.050, 0.187: 0.075, 0.250: 0.088, 0.375: 0.085}, "mic6": {0.250: 0.060},
               "steel": {0.074: 0.028, 0.135: 0.051, 0.187: 0.070, 0.250: 0.095, 0.375: 0.188}}
 
 

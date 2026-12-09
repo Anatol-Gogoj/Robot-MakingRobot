@@ -905,8 +905,10 @@ Read489 = {
 # ADDED (#496, the 12-09 cost-down CS1.2): the library's floating 608 in the laser plate 15-113; 15-16 retired. The
 # fastener price read on McMaster's page 2026-12-09 by builder #496
 Retired496 = {"15-16": "RETIRED by #496: the floating 608 sits in the laser plate 15-113 (its line below; no ream)"}
-# SendCutSend's quote of 15-113 by builder #461: (version, unit price, what was quoted); None until read
-Quote496 = None
+# SendCutSend's quote of 15-113 v01 by builder #461 (2026-12-09, from 3ca4128, quote page only): (version, unit price,
+# what was quoted)
+Quote496 = ("v01", 8.28, "6061-T6 .375 laser, qty 1, cut only (deburring is not offered under 1 x 3 in), no DFM, "
+            "review or hole-to-edge flags; arrives Mon Dec 14")
 Quote496Ref = "SendCutSend quote of the #496 file 2026-12-09 (#461)"
 
 
