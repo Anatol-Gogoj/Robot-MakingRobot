@@ -378,8 +378,12 @@ PartFiles = {
     # CHANGED (#436): v05, tapped M5 for the spigot's axial screw
     "BaseBar": "15-41_Cart_base_bar_v07_1018_6.35mm_1pcs_laser",     # CHANGED (#430): v04 for the jack screw's hole
     # CHANGED (#430): 6061 .187, laser, around the 3693N11 idler, with face-drilled joints
-    "IdlerBlockCD": "15-42_Cart_idler_block_v03_6061_4.75mm_1pcs_laser",
-    "IdlerHeadCD": "15-43_Cart_idler_head_v06_6061_4.75mm_1pcs_laser",
+    # CHANGED (#497; coordinator ruling on #497 CS3.2, CS3.3): SendCutSend CNC, so the vendor taps and countersinks
+    # them (both are under SendCutSend's least laser part for tapping, 24.1 x 38.1, and 15-43 under its least part
+    # for countersinking, 1 x 4 in; a reversed or low head joint has no room: the StorageTie lands on the spine's -x
+    # face and the slide band ends at the head's +x face); the geometry is v03 and v06's
+    "IdlerBlockCD": "15-42_Cart_idler_block_v04_6061_4.75mm_1pcs_machined",
+    "IdlerHeadCD": "15-43_Cart_idler_head_v07_6061_4.75mm_1pcs_machined",
     # CHANGED (#439): v04, the belt groove and the rack's recess in the plate's inner face (PC Groove); (#460) v06: the
     # 1/4 in plate with a square -x end, both block screw columns and their bar pockets
     "CarriageArmC": "15-44_Cart_carriage_C_v07_6061_1pcs_machined",
@@ -932,7 +936,10 @@ ST = dict(X=(121.75, 233.95), Y=(152.75, 154.63), T=1.88, TubeFaceY=(151.69, 155
 TieJoint = dict(
     N=dict(X=(119.5, 133.0), Y=(154.63, 160.98), Z=(306.69, 332.09),
            TieScrewX=127.1, TieScrewZ=(316.0, 325.0), TieScrewL=8.0,
-           ArmScrewX=(123.55, 130.65), ArmScrewY=157.6, ArmScrewL=8.0, ArmCbore=(3.0, 3.2)),
+           # CHANGED (#497): M3 x 30 socket heads from under the bracket, through it, tapped through the arm by
+           # SendCutSend (were M3 x 8 socket heads in counterbores 6.0 x 3.2 made in house in the arm: 15-14 is under
+           # SendCutSend's least part for countersinking, 1 x 4 in); the tips stay under the plate's top
+           ArmScrewX=(123.55, 130.65), ArmScrewY=157.6, ArmScrewL=30.0),
     P=dict(X=(224.0, 234.45), Y=(147.0, 161.0), Z=(270.0, 318.0), StepZ=299.5,
            TieScrewX=229.2, TieScrewZ=(304.5, 313.5), TieScrewL=8.0,
            SpineScrewZ=(280.0, 292.0), SpineScrewL=8.0, SpineScrewSeatX=228.9, Cbore=(4.0, 4.9)),
@@ -2661,8 +2668,11 @@ CG = dict(
     # leads on the plate (SI.BeamLeads), the head angles' screw heads (x <= 64.4) and the hole (from y 185.1): x span,
     # the far y; on B the bridge from the plate to the ring stands 1.1 over pad arm B (334.5 at the top of travel)
     # (B's tab from y 205: the column keep-in above 337 is r 80 round B's axis)
-    TabX=(65.5, 79.5), TabY=dict(A=(150.0, 179.0), B=(205.0, 236.0)), TabT=1.5, BridgeZB=335.6,
-    Pins=dict(A=((69.0, 174.5), (76.0, 174.5)), B=((69.0, 207.5), (76.0, 207.5))), PinL=6.0, PinHole=3.3,
+    # CHANGED (#497): B's tab from y 204.8 (205.0 before), so its pin holes keep the printed wall with the pins 0.25 in
+    TabX=(65.5, 79.5), TabY=dict(A=(150.0, 179.0), B=(204.8, 236.0)), TabT=1.5, BridgeZB=335.6,
+    # CHANGED (#497): B's pins 0.25 in from the head plate's +y edge (y 210), so SendCutSend taps them (2.50 from it
+    # before, under its tap hole / 2 + 0.056 in = 2.72)
+    Pins=dict(A=((69.0, 174.5), (76.0, 174.5)), B=((69.0, 207.25), (76.0, 207.25))), PinL=6.0, PinHole=3.3,
     # the peg under the base ring (r, deg) into the fin socket's hole (PegHole, its radius, from SocketHoleZ0); the
     # socket on the fin's -x face; the lock: a knurled M3 x 14 thumb screw along +x through the socket's -x wall, the
     # peg and into the socket's +x wall, so the peg hangs on the screw in double shear (CHANGED, #482 review: M3 x 9
@@ -4698,6 +4708,9 @@ def ApplyHoles(items, fasts):
 
 
 AxleLabel = "cartridge idler axles: M5, tapped through the idler head (2) and the bottom block (1)"   # ADDED (#427)
+# ADDED (#497): the head plate's angles: the tube wall M4, the plate M3 (so its hole is lasered)
+HeadAngleLabel = ("library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M3 from "
+                  "the plate into the angle each")
 # ADDED (#497): the library tabs' two joints (tab A square nuts, tab B printed pilots)
 ClampLabel = ("library belt clamp plate and rack to the tab: 2 x M3 through both, tab A into DIN 562 square nuts, tab B "
               "thread-forming in printed pilots")
@@ -4869,8 +4882,8 @@ def NewAngles(g):
 TieLabels = dict(   # ADDED (#458): the StorageTie's end joints (Joints, BomFasteners, the fastener table)
     Tie="StorageTie ends to their brackets: 2 x M3 socket head per end, through the tie, tapped in the bracket",
     Spine="StorageTie +x bracket to the cartridge spine: 2 x M4 in counterbores, tapped in the spine's -x wall",
-    Arm="StorageTie -x bracket to the head plate arm: 2 x M3 socket head in counterbores in the arm, tapped in the "
-        "bracket")
+    Arm="StorageTie -x bracket to the head plate arm: 2 x M3 socket head from under the bracket, through it, tapped "
+        "in the arm")
 
 
 def TieFasteners(g):
@@ -4884,10 +4897,9 @@ def TieFasteners(g):
     for z in p["TieScrewZ"]:
         out.append(F_(TieLabels["Tie"], "M3", "SHCS", V(p["TieScrewX"], ST["Y"][0], z), YP, p["TieScrewL"],
                       [("StorageTie", "clear"), ("TieBracketP", "tap")]))
-    ar, ad = n["ArmCbore"]
-    for x in n["ArmScrewX"]:
-        out.append(F_(TieLabels["Arm"], "M3", "SHCS", V(x, n["ArmScrewY"], LA["HeadZ0"] + LA["HeadT"] - ad), ZN,
-                      n["ArmScrewL"], [("LibHeadPlate", "cbore", (ar, ad + 1.0)), ("TieBracketN", "tap")]))
+    for x in n["ArmScrewX"]:        # CHANGED (#497): from under the bracket, tapped through the arm (SendCutSend)
+        out.append(F_(TieLabels["Arm"], "M3", "SHCS", V(x, n["ArmScrewY"], n["Z"][0]), ZP, n["ArmScrewL"],
+                      [("TieBracketN", "clear"), ("LibHeadPlate", "tap", 0.0)]))
     cr, cd = p["Cbore"]
     for z in p["SpineScrewZ"]:
         # through-tapped in the wall (the drill runs 1.5 past the tip, out of the 3.05 wall into the bore)
@@ -4977,13 +4989,13 @@ def FixedFasteners(g):
     hz0, hz1 = LA["HeadZ0"], LA["HeadZ0"] + LA["HeadT"]
     hx = FX["HeadAngleScrewX"]
     for s, yf, nm in ((-1, fy0, "N"), (1, fy1, "P")):
-        out.append(F_("library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 "
-                      "from the plate into the angle each", "M4", "SHCS",
+        out.append(F_(HeadAngleLabel, "M4", "SHCS",
                       V(hx, yf + s * t_, hz0 - FX["HeadAngleWallDrop"]), V(0, -s, 0), t_ + w + 1.0,
                       [("HeadAngle" + nm, "clear"), ("SpineTube", "tap", 0.0)]))
         edge = LA["HeadNarrowY"][0] if s < 0 else LA["HeadNarrowY"][1]
-        out.append(F_("library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 "
-                      "from the plate into the angle each", "M4", "SHCS", V(hx, yf + s * FX["HeadAngleScrewOut"], hz1), ZN,
+        # CHANGED (#497): M3 (was M4): its lasered 3.4 hole keeps SendCutSend's .187 web to the plate's +y edge (the
+        # M4's 4.8 left 1.10, under 1.42, so it was drilled in house)
+        out.append(F_(HeadAngleLabel, "M3", "SHCS", V(hx, yf + s * FX["HeadAngleScrewOut"], hz1), ZN,
                       LA["HeadT"] + t_, [("LibHeadPlate", "clear"), ("HeadAngle" + nm, "tap", 0.5)]))
     # rail stops into the foot
     for key in ("A", "B"):
@@ -8211,8 +8223,7 @@ def Joints(g, fixed, refs=()):
     headAngleX = FX["HeadAngleScrewX"]   # CHANGED (#427): the angles 15-82 (FX HeadAngleX)
     fzT = 2 * (LA["BeltT0"] + LA["BeltTol"] + F2)
     pry = fzT * (P["LibShaftX"] - LA["SpineX"][1]) / (LA["SpineX"][1] - headAngleX)
-    rows.append(("library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 from "
-                 "the plate into the angle each", "M4", pry,
+    rows.append((HeadAngleLabel, "M3", pry,
                  "the idler's S2 load %.0f N at x %.0f pries the plate about the spine's +x face (lever %.1f) against "
                  "the angles at x %.1f (lever %.1f), all on one plate screw in tension; the StorageTie's prop %.1f N and "
                  "%.2f N.m about z add %.1f N per wall screw in shear (taken at the tube's corners, r %.1f)" % (
@@ -9372,7 +9383,7 @@ def TieJointChecks(g, fixed):
     # the tie screws carry the prop in shear (no tension); the bracket screws the prying tension (TieJointLoads)
     thr = [("tie screws in 15-88", "M3", TieJoint["TorqueM3"], n["TieScrewL"] - ST["T"], Mat["AlYield"], 4.5, 0.0),
            ("tie screws in 15-87", "M3", TieJoint["TorqueM3"], p["TieScrewL"] - ST["T"], Mat["AlYield"], 4.5, 0.0),
-           ("arm screws in 15-88", "M3", TieJoint["TorqueM3"], n["ArmScrewL"] - (LA["HeadT"] - n["ArmCbore"][1]),
+           ("arm screws in 15-14 (#497)", "M3", TieJoint["TorqueM3"], n["Z"][0] + n["ArmScrewL"] - LA["HeadZ0"],
             Mat["AlYield"], 4.5, tjl["N"]["t"]),
            ("15-87 to the spine wall", "M4", TieJoint["TorqueM4"], p["SpineScrewSeatX"] + p["SpineScrewL"] - p["X"][1],
             Mat["A36Yield"], None, tjl["P"]["t"])]
@@ -10269,12 +10280,11 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                                                   "through its -x wall for the StorageTie's bracket 15-87; the PE "
                                                   "lug's M5 at z 262 (#458)"),
                  # ADDED (#430): the cartridge idler mounts
-                 "IdlerHeadCD": ("CHOSEN", "-", "two M5 holes for the idler axles, drilled 4.2 and tapped after the "
-                                                "laser (under the sheet's thickness), and two 4.8 holes countersunk 90 "
-                                                "deg to 9.0 (SendCutSend's countersinking, or by hand)"),
-                 "IdlerBlockCD": ("CHOSEN", "-", "one M5 hole for the idler axle and two M4 holes for its guide "
-                                                 "screws, drilled 4.2 and 3.3 and tapped after the laser (under the "
-                                                 "sheet's thickness)"),
+                 # CHANGED (#497): SendCutSend CNC, every hole the vendor's
+                 "IdlerHeadCD": ("CHOSEN", "-", "SendCutSend CNC (#497): two M5 roll-tapped for the idler axles and "
+                                                "two 4.8 holes countersunk 90 deg to 8.0 (DIN 7991 M4), as the STEP"),
+                 "IdlerBlockCD": ("CHOSEN", "-", "SendCutSend CNC (#497): one M5 for the idler axle and two M4 for its "
+                                                 "guide screws, roll-tapped, as the STEP"),
                  "IdlerBlockAngleCD": ("ASSUMED", "#430", "steel angle 1 x 1 x 1/8 in, stock size ASSUMED, not "
                                                           "read; foot cut to 11.5, one 5.2 slot open at the leg's top "
                                                           "(two saw cuts and a file), 2 x 3.4 holes in the foot "
@@ -10434,8 +10444,7 @@ def BomFasteners(g, n, items):
         ("library shaft block 15-16 to the sole: 2 x M4 flat head from below", 0, [("M4 flat head screw (DIN 7991)", 2)]),
         ("library sole to the bars: 4 straps, 1 x M5 from above through each, tapped in the sole", 0,
          [("M5 screw", 4), ("M5 washer", 8)]),
-        ("library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 from the plate "
-         "into the angle each", 0, [("M4 screw", 4)]),
+        (HeadAngleLabel, 0, [("M4 screw", 2), ("M3 screw", 2)]),
         # CHANGED (#475): C's three and D's three (M3 x 16 through the D riser): the third pad has no screws of its own
         ("cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge", 1,
          [("M3 flat head screw (DIN 7991)", 3 * (n["PadCart"] - 1))]),
