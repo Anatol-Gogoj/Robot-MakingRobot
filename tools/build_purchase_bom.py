@@ -904,7 +904,8 @@ Read489 = {
 
 # ADDED (#496, the 12-09 cost-down CS1.2): the library's floating 608 in the laser plate 15-113; 15-16 retired. The
 # fastener price read on McMaster's page 2026-12-09 by builder #496
-Retired496 = {"15-16": "RETIRED by #496: the floating 608 sits in the laser plate 15-113 (its line below; no ream)"}
+Retired496 = {"15-16": "RETIRED by #496: the floating 608 sits in the laser plate 15-113 (its line below; its seat "
+                        "lasered as the 21.75 pilot and reamed with the carriers')"}
 # SendCutSend's quote of 15-113 v01 by builder #461 (2026-12-09, from 3ca4128, quote page only): (version, unit price,
 # what was quoted)
 Quote496 = ("v01", 8.28, "6061-T6 .375 laser, qty 1, cut only (deburring is not offered under 1 x 3 in), no DFM, "
@@ -928,7 +929,9 @@ def Apply496():
             ln["Notes"] = Retired496[pid] + ". Was: " + ln["Notes"]
         elif pid == "8851A76":
             seen.add(pid)
-            ln["Notes"] = "#496: now the four carriers 15-31 only (15-16 is retired). " + ln["Notes"]
+            ln["Notes"] = ("#496: the four carriers 15-31 and the shaft plate 15-113 (15-16 is retired), five seats in "
+                           "one set-up. ") + ln["Notes"].replace("15-31 (4) and 15-16 (#481)", "15-31 (4) and 15-16 (#481; "
+                                                                 "now 15-113, #496)")
         elif pid == "91294A194":
             seen.add(pid)
             ln["Notes"] = "2 used: the library shaft plate 15-113 to the sole from below, into square nuts (#496)"
@@ -939,8 +942,8 @@ def Apply496():
     if q != 1 or PartVersion("15-113") is None:
         Problem("15-113: #496 expects 1 piece, the part file says %s (%s)" % (q, PartVersion("15-113")))
     src = TowerBomCsv + " (line %s, #496)" % TL("Lib shaft plate")
-    what = ("the floating 608's 22.2 bore cut to size (no ream), 2 T-slots in its bottom edge for M4 square nuts; "
-            "6061-T6 .375 in, about 30 x 48.8 mm")
+    what = ("the floating 608's seat as a 21.75 pilot (reamed to 22 H7 in house with the carriers'), 2 T-slots in its "
+            "bottom edge for M4 square nuts; 6061-T6 .375 in, about 30 x 48.8 mm")
     if Quote496:
         v_, p_, h_ = Quote496
         Add("Required", s, "15-113 Lib shaft plate %s (6061-T6 .375 in, laser)" % v_, "SendCutSend", "15-113", 1, "pcs",

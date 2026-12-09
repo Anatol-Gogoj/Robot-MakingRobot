@@ -232,9 +232,10 @@
 # joints' stiffness is in the prop (kPropX) and their S1, S2 and S3 rows are under Structure.
 #
 # Shaft plate (#496; the 12-09 cost-down CS1.2, coordinator ruling). CHANGED: the library shaft's floating 608 sits in a
-# laser 6061 .375 plate (15-113) with a 22.2 bore cut to size, in place of the machined block 15-16 and its reamed 22 H7
-# seat; it stands on 2 x M4 from below into square nuts in T-slots of its bottom edge. ShaftPlateChecks gates the slide
-# at the smallest bore and, at the largest, the shaft's bending and the carriers' loads with the bore's play open.
+# laser 6061 .375 plate (15-113) in place of the machined block 15-16; its seat is lasered as the 21.75 pilot and reamed
+# to 22 H7 with the carriers' (storage lead's ruling F3: a 22.2 bore cut to size left the shaft's S2 bending 9 um from the
+# rule); it stands on 2 x M4 from below into square nuts in T-slots of its bottom edge. ShaftPlateChecks gates the fit
+# and, at its loosest, the shaft's bending and the carriers' loads.
 # CS1.1 (KFL08 flange units for the carriers) is not in this change: on the library's high side carriage A sweeps 2.1
 # behind the housing face, and on the cartridge the drive pulley and the library motor stand 0.5 off both faces.
 
@@ -835,15 +836,16 @@ LA = dict(
     CheekScrewL=14.0, CheekScrewHead=(5.5, 3.0), HeadWebX1=126.0, EdgeWallMin=1.75, EdgeLoadFrac=0.10,
     IdPul=dict(ToothW=7.0, FlangeR=8.0, FlangeT=1.0, HubR=6.5, HubL=6.5, BoreR=2.5),
     Brg625=(5.0, 16.0, 5.0), Brg625C0=380.0, BrgSF=1.5,
-    # CHANGED (#496, the 12-09 cost-down CS1.2, coordinator ruling): the floating 608's block is a laser 6061 .375
-    # plate (15-113, was 15-16 machined), its bore cut to size oversize, ShaftBoreD +- ShaftBoreTol (SendCutSend's cut
-    # tolerance for 6061 .375, +-0.005 in, read by builder #461 on 2026-12-09; no separate bore tolerance or taper is
-    # stated, so ASSEMBLY.md's receipt check gauges the bore; it sets no mesh), the 608 floating on its outer ring; 2 x M4 flat head
-    # from below into DIN 562 thin square nuts (s 7.0 x m 2.2, McMaster 97259A112) in T-slots of its bottom edge, at
-    # ShaftSlotX either side of the shaft (SI.SoleHoles, 15-16's two holes); ShaftNutFit round the nut. ShaftSlideMin:
-    # the least diametral clearance the outer ring slides in; ShaftMeshAllow: the wheel's allowed move toward the worm
-    # (ASSUMED: KHK lists no PG1 centre-distance tolerance on the pages read)
-    PillowT=0.375 * 25.4, ShaftBoreD=22.2, ShaftBoreTol=0.127, ShaftSlideMin=0.05, ShaftMeshAllow=0.10,
+    # CHANGED (#496, the 12-09 cost-down CS1.2; storage lead's ruling F3): the floating 608's block is a laser 6061
+    # .375 plate (15-113, was 15-16 machined). Its seat is lasered as the 21.75 pilot (PilotAllowBy) and reamed by the
+    # owner to 22 H7 in the same set-up as the four 15-31 seats (the idler cheeks' precedent, #480); ShaftBoreD is the
+    # finished seat, 22.000..22.021 (H7Up) on the 608's 22 0/-0.009 (Brg608OD), the 608 floating on its outer ring.
+    # (A 22.2 bore cut to size was tried first: at its largest the play left the shaft's S2 bending 9 um from the rule.)
+    # 2 x M4 flat head from below into DIN 562 thin square nuts (s 7.0 x m 2.2, McMaster 97259A112) in T-slots of its
+    # bottom edge, at ShaftSlotX either side of the shaft (SI.SoleHoles, 15-16's two holes); ShaftNutFit round the nut.
+    # ShaftMeshAllow: the wheel's allowed move toward the worm (ASSUMED: KHK lists no PG1 centre-distance tolerance on
+    # the pages read)
+    PillowT=0.375 * 25.4, ShaftBoreD=22.0, Brg608OD=(21.991, 22.0), ShaftMeshAllow=0.10,
     ShaftSlotX=8.0, ShaftSlotLen=12.0, ShaftNut=(7.0, 2.2), ShaftNutZ=5.0, ShaftNutFit=0.3, ShaftScrewL=16.0,
     # ADDED (#436, storage lead): 15-16 holds the shaft's floating bearing, a plain 608. CHANGED (#481, teardown C9):
     # its seat is a 22 H7 through bore reamed from a 21.75 pilot (was blind 8.5 deep with a 19.6 lip on the -y face).
@@ -1590,7 +1592,7 @@ def ShaftAndBlocks(g, tower, pin, sx, wy, ang):
         b0 = yb + (t - b608[2]) / 2
         # CHANGED (#481, teardown C9): a 22 H7 through bore, reamed (was #436's blind seat from +y with a 19.6 lip
         # hole on -y); the floating 608 slides in it
-        # CHANGED (#496): a laser plate (15-113), its bore LA ShaftBoreD cut to size, 4.0 over it; T-slots in its bottom
+        # CHANGED (#496): a laser plate (15-113), its seat LA ShaftBoreD (a 21.75 pilot reamed), 4.0 over it; T-slots in its bottom
         # edge for the M4 square nuts (was 15-16, machined, its base tapped M4)
         rB = LA["ShaftBoreD"] / 2
         blk = Box(sx - w, sx + w, yb, yb + t, z0, P["ShaftZ"] + rB + 4).cut(
@@ -6021,10 +6023,10 @@ def ShaftPlateChecks(g, fixed):
     tB = LA["BeltT0"] + LA["BeltTol"]
     Fd = {"S1": 2 * tB + whang, "S2": 2 * (tB + LA["StallN"]) + whang}       # as LibStructural's drive shaft rows
     c3 = -Defl([(s3, -1.0)], [s3])[0]
-    tol = LA["ShaftBoreTol"]
-    bMin, bMax = LA["ShaftBoreD"] - tol, LA["ShaftBoreD"] + tol
+    bMin, bMax = LA["ShaftBoreD"], LA["ShaftBoreD"] + H7Up[LA["ShaftBoreD"]]
+    odMin, odMax = LA["Brg608OD"]
     res = {}
-    for gap in (0.0, (bMax - b608[1]) / 2):
+    for gap in (0.0, (bMax - odMin) / 2):
         for case, F in Fd.items():
             d3 = Defl([(sF, F)], [s3])[0]
             r3 = max(0.0, (d3 - gap) / c3)
@@ -6032,25 +6034,23 @@ def ShaftPlateChecks(g, fixed):
             r0 = -(F - r3) - rL
             m = max(abs(F * (sF - Ls) - r3 * (s3 - Ls)), abs(r3 * (s3 - sF)))
             res[(gap, case)] = dict(F=F, rise=d3, p608=r3, lo=-r0, hi=-rL, sig=m / Zs)
-    gMax = (bMax - b608[1]) / 2
+    gMax = (bMax - odMin) / 2
     w = res[(gMax, "S2")]
     w1 = res[(gMax, "S1")]
     w0 = res[(0.0, "S2")]
-    okS = bMin - b608[1] >= LA["ShaftSlideMin"] - 1e-9
-    bad += Say("slide: the bore %.2f +-%.3f (SendCutSend's cut tolerance for 6061 .375, read 2026-12-09; no bore taper "
-               "stated: gauged on receipt) is %.3f at its smallest, "
-               "%.3f over the 608's 22 OD (>= %.2f), so the outer ring slides" % (
-                   LA["ShaftBoreD"], tol, bMin, bMin - b608[1], LA["ShaftSlideMin"]), okS)
+    okS = bMin - odMax >= -1e-9
+    bad += Say("slide: the seat 22 H7 (%.3f..%.3f, reamed from the laser's 21.75 pilot) on the 608's %.3f..%.3f OD is "
+               "a clearance fit, %.3f to %.3f, as #481's reamed seats: the outer ring slides" % (
+                   bMin, bMax, odMin, odMax, bMin - odMax, bMax - odMin), okS)
     okB = w["sig"] <= LA["SSt"] + 1e-9 and w["p608"] > 0.0
-    bad += Say("play: at the largest bore %.3f the 608 has %.3f radial play. The shaft (F608s at y %.1f and %.1f, the "
-               "608 at %.1f, the pulley's pull at %.1f, %.0f N at S1 and %.0f N at S2) rises %.3f there at S1 and %.3f at "
-               "S2 without it, so the 608 bears %.0f N at S2 (%.0f at S1, under the play); the shaft's bending is %.0f "
-               "MPa at S2 against %.0f allowed (LA SSt): a margin of %.0f %%, thin. With no play it is %.0f MPa (the "
-               "608 then bears %.0f N): the laser bore's play roughly doubles the shaft's S2 bending. A bore over %.3f "
-               "(the tolerance band's top) is a reject on receipt (a 22.3 plug gauge, or calipers across two axes)" % (
-                   bMax, gMax, yLo, yHi, yP, LA["LoopY"], w1["F"], w["F"], w1["rise"], w["rise"], w["p608"],
-                   w1["p608"], w["sig"], LA["SSt"], 100.0 * (LA["SSt"] - w["sig"]) / LA["SSt"], w0["sig"], w0["p608"],
-                   bMax), okB)
+    bad += Say("play: at the loosest fit the 608 has %.4f radial play. The shaft (F608s at y %.1f and %.1f, the 608 at "
+               "%.1f, the pulley's pull at %.1f, %.0f N at S1 and %.0f N at S2) rises %.3f there at S1 and %.3f at S2 "
+               "without it, so the 608 bears %.0f N at S1 and %.0f N at S2; the shaft's bending is %.0f MPa at S1 and %.0f "
+               "MPa at S2 against %.0f allowed (LA SSt; with no play %.0f MPa at S2). Not modelled: the bore's height "
+               "against the two F608s (each part's +-0.127), which over-constrains the shaft on three bearings; a "
+               "follow-up gates it (the issue named in the PR)" % (
+                   gMax, yLo, yHi, yP, LA["LoopY"], w1["F"], w["F"], w1["rise"], w["rise"], w1["p608"], w["p608"],
+                   w1["sig"], w["sig"], LA["SSt"], w0["sig"]), okB)
     # the play against the worm mesh and the bearing tilt rows: the shaft's deflection at the wheel and its slope at
     # each F608, under the pull and the 608's reaction, with no play and with the largest play (the F608s hold the
     # shaft, so the play is taken up by the overhang's bending, not by a swing)
@@ -7816,7 +7816,7 @@ def SpineBaseJoints(g, fixed, refs, m2, mB):
         ok = bool(near) and min(near)[0] >= LA["FloatGapMin"] - 1e-9 and lo[1] != "-" and hi[1] != "-" and \
             min(engLo, engHi) >= LA["PillowWalkMin"] - 1e-9
         bad += 0 if ok else 1
-        out.append("    15-113 at y %.0f: the floating 608 (y %.1f..%.1f) in a 22.2 laser bore (#496), the outer ring "
+        out.append("    15-113 at y %.0f: the floating 608 (y %.1f..%.1f) in a 22 H7 through seat (#496: reamed from the laser's 21.75 pilot), the outer ring "
                    "free to slide; its inner ring %.2f from %s at -y and %.2f from %s at +y, %d parts within 10 checked "
                    "(>= %.1f, nothing locates it); walked to either stop (plus the end play %.2f) %.2f and %.2f of the "
                    "outer ring stay in the bore (>= %.1f); at a stop the turning flange or collar may touch the outer "
@@ -9092,9 +9092,9 @@ def LigamentChecks(g, fixed):
     aAl = Mat["AlYield"] / Mat["YieldSF"]
     for it in fixed:
         key = it.PartKey
-        if (key not in SeatFits and key != "ShaftBlockLib") or (key == "BearingCarrier" and not it.Name.endswith("1")):
+        if key not in SeatFits or (key == "BearingCarrier" and not it.Name.endswith("1")):
             continue                         # one carrier per tower stands for its two (alike, #427)
-        dn = LA["ShaftBoreD"] if key == "ShaftBlockLib" else SeatFits[key][0]     # CHANGED (#496): a laser bore
+        dn = SeatFits[key][0]
         if key == "BearingCarrier":
             tw = "Lib" if it.Name.startswith("Lib") else "Cart"
             loads = {"S1": 2 * t0[tw], "S2": runS2[tw] + t0[tw], "crash": crash + t0[tw]}
@@ -10009,7 +10009,7 @@ BomBought = {
     "B626": ("Drive", "Ball bearing 626, 6 x 19 x 6", "pcs", False, "steel", "bought", "-", "626", "CHOSEN", "-",
              "worm shaft, in the housing's left wall and rib (P B626); standard size, no brand named"),
     "B608": ("Drive", "Ball bearing 608, 8 x 22 x 7", "pcs", False, "steel", "bought", "-", "608", "CHOSEN", "-",
-             "the library shaft plate 15-113, the floating bearing in its 22.2 laser bore (P B608, #496); standard "
+             "the library shaft plate 15-113, the floating bearing in its 22 H7 seat, reamed from the laser's 21.75 pilot (P B608, #496); standard "
              "size, no brand named"),
     # ADDED (#481, teardown C9): the carriers' flanged bearings
     "F608": ("Drive", "Flanged ball bearing F608-2Z, 8 x 22 x 7, flange 25 x 1.5", "pcs", False, "steel", "bought",
@@ -10209,8 +10209,9 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                                                  "FootSpigot), the 2 x M5 tapped through the spigot, the 0.3 relief "
                                                  "under each rail; holes for the rail stops and the base per #427"),
                  "ShaftBlockLib": ("CHOSEN", "-", "laser 6061 .375 (#496; 15-16, machined, is retired): the floating "
-                                                  "608's 22.2 bore cut to size (laser +-0.127; it sets no mesh), 2 "
-                                                  "T-slots in its bottom edge for M4 square nuts; no ream, no tap"),
+                                                  "608's seat lasered as the 21.75 pilot, which the owner reams to 22 "
+                                                  "H7 in the 15-31 set-up; 2 T-slots in its bottom edge for M4 square "
+                                                  "nuts; no tap"),
                  "CartSaddle": ("CHOSEN", "-", "McMaster 9143K19 (1018, 3/4 x 3/4 in, 1/2 ft): cut to length, the -x "
                                                "face ground to the drawn width, a 5.5 hole along its axis, the 0.3 x 3 "
                                                "relief band under each rail at its top"),
@@ -10778,9 +10779,11 @@ def BomRows(g, fixed, moving):
 #     each, to print at 100 % and centre-punch).
 # The seats (ISO 286-2 H7: 22 is +0.021/0, 16 is +0.018/0) and their depths come from the model; the fits are the
 # storage lead's (#427: outer ring stationary, light radial load).
-# CHANGED (#496): the shaft plate 15-113's 22.2 bore is laser cut to size, no fit (LA ShaftBoreD)
 SeatFits = {"BearingCarrier": (22.0, "F608-2Z outer ring (flanged, McMaster 57155K629)",
                                "through, the flange on the cavity face (#481)"),
+            # CHANGED (#496): the laser shaft plate 15-113 in 15-16's place, the seat lasered as the 21.75 pilot
+            "ShaftBlockLib": (22.0, "608-2Z outer ring (the floating bearing: it slides in the seat)",
+                              "through; ream 22 H7 from the 21.75 pilot, in the 15-31 set-up (#496)"),
             "LibIdlerCheek": (16.0, "625-2Z outer ring", "through"),
             "LibIdlerCheekPlain": (16.0, "625-2Z outer ring", "through")}
 H7Up = {22.0: 0.021, 16.0: 0.018}      # ISO 286-2, H7 upper deviation for 18..30 and 10..18 (lower deviation 0)
