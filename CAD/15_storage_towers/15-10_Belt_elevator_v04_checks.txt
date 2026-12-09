@@ -1,4 +1,4 @@
-Belt elevator v20261209-P: checks (tools/build_belt_elevator.py)
+Belt elevator v20261209-Q: checks (tools/build_belt_elevator.py)
 ====================================================================================================
 
 Geometry
@@ -93,7 +93,7 @@ Library stack zones inside the strip, x 1.0..257.5, y 0..458.8 (ADDED: build_mas
   StackZoneA x 1.09..134.00, y 31.19..163.53  ok
   StackZoneB x 1.09..134.00, y 211.19..343.53  ok
 
-Storage interface (#279, tools/stowage_interface.py v20261209-M): keep-ins and the head's swept volume
+Storage interface (#279, tools/stowage_interface.py v20261209-N): keep-ins and the head's swept volume
   792 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
   88 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   every part inside its owner's keep-in at every state: ok
@@ -516,7 +516,7 @@ Holes (ADDED #427): every screw of the fastener table against every part it join
       4 x M4  library bias bar to carriage plate A: 4 x M4 flat head, tapped in the bar
      16 x M3  library blocks: 4 x M3 per MGN12H into the plate
       2 x M3  library cage fin socket to the spine fin: 1 x M3 socket head, tapped through the fin
-      2 x M3  library cage lock: 1 knurled M3 x 14 thumb screw through the fin socket's -x wall, the base ring's peg and into the socket's +x wall (double shear)
+      2 x M3  library cage lock: 1 knurled M3 x 14 thumb screw (cut from x 16) through the fin socket's -x wall, the base ring's peg and into the socket's +x wall (double shear)
       4 x M3  library cage top ring's locating pins: 2 x M3 x 6 set screws, tapped in the head plate, flush with the tab
       2 x M4  library fin to spine tube: 2 x M4, tapped in the tube's -x wall
       4 x M4  library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 from the plate into the angle each
@@ -551,8 +551,8 @@ Holes (ADDED #427): every screw of the fastener table against every part it join
     CageRingB                M3 clear 0.85 (>= 0.80) at (76.0, 207.5, 338.4)  ok
   heads seated clear of every other part: ok
   every Joints() row has its screws in the table: ok
-  reported, not failed: library cage lock: 1 knurled M3 x 14 thumb screw through the fin socket's -x wall, the base ring's peg and into the socket's +x wall (double shear): M3 pilot in CageSocketA: wall 0.00 to a Cylinder face, under the 0.80 rule, at (30.00, 159.23, 91.00); M3 clear in CageBaseA: wall 0.00 to a Cylinder face, under the 0.80 rule, at (30.00, 159.23, 91.00); reported[wall]: a cross hole, through the socket's peg hole and the peg by design (#482)
-  reported, not failed: library cage lock: 1 knurled M3 x 14 thumb screw through the fin socket's -x wall, the base ring's peg and into the socket's +x wall (double shear): M3 pilot in CageSocketB: wall 0.00 to a Cylinder face, under the 0.80 rule, at (30.50, 227.62, 91.00); M3 clear in CageBaseB: wall 0.00 to a Cylinder face, under the 0.80 rule, at (30.50, 227.62, 91.00); reported[wall]: a cross hole, through the socket's peg hole and the peg by design (#482)
+  reported, not failed: library cage lock: 1 knurled M3 x 14 thumb screw (cut from x 16) through the fin socket's -x wall, the base ring's peg and into the socket's +x wall (double shear): M3 pilot in CageSocketA: wall 0.00 to a Cylinder face, under the 0.80 rule, at (30.00, 159.23, 91.00); M3 clear in CageBaseA: wall 0.00 to a Cylinder face, under the 0.80 rule, at (30.00, 159.23, 91.00); reported[wall]: a cross hole, through the socket's peg hole and the peg by design (#482)
+  reported, not failed: library cage lock: 1 knurled M3 x 14 thumb screw (cut from x 16) through the fin socket's -x wall, the base ring's peg and into the socket's +x wall (double shear): M3 pilot in CageSocketB: wall 0.00 to a Cylinder face, under the 0.80 rule, at (30.50, 227.62, 91.00); M3 clear in CageBaseB: wall 0.00 to a Cylinder face, under the 0.80 rule, at (30.50, 227.62, 91.00); reported[wall]: a cross hole, through the socket's peg hole and the peg by design (#482)
   reported, not failed: cartridge spine tube clamped on the spigot: 2 x M4 from its -x face: M4 tap in CartSaddleSpigot: wall 0.77 to a Cylinder face, under the 1.00 rule, at (234.45, 153.69, 101.00); reported[wall]: tapped through the spigot into its axial bore by design (#436, PC ClampL)
   reported, not failed: cartridge spine tube clamped on the spigot: 2 x M4 from its -x face: M4 tap in CartSaddleSpigot: wall 0.77 to a Cylinder face, under the 1.00 rule, at (234.45, 153.69, 129.00); reported[wall]: tapped through the spigot into its axial bore by design (#436, PC ClampL)
   reported, not failed: cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar: M5 cbore in CartSaddleSpigot: wall 0.00 to a Cylinder face, under the 1.00 rule, at (243.97, 153.69, 140.50); reported[wall]: the spigot's clamp screws are tapped through into this bore by design (#436); its counterbore (r 4.5) also stands 0.43 from the rail grooves' floors (#443), as on main
@@ -678,7 +678,7 @@ Magazines (#475, design A2): lift-out C and D tubes, comb ledges, the magazine s
     under 2.0 (flat faces a tilted lift slides on): StorageTie 1.06
   not checked here: the head's parked pose for a lift-out (machine X >= 724, Y at its rear end), the X beam (its front face about 126 behind C's tube at the rear park, the 2026-12-05 scan), the front top member (h 400..420: the lift clears it at about +285 for C and +290 for D) and the tent's F-STO flap
 
-Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface v20261209-M)
+Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface v20261209-N)
   owner 2026-12-07: "We cannot screw into the bench at this time." Two 2020 bars between the gantry's lower members, two MIC-6 sole plates 6.35 thick, straps on the bars' top slots; parts screw onto the soles from below (ISO 10642 flush with the bottom) before a sole goes down
   on the bench (z 0): the bars, their 4 end angles, the two soles, 10 adhesive tie bases and the stow and riser tie posts (not to be built: #390 removes them); nothing else  ok
   19 parts stand on a sole (bottom at z 6.35): the least share of a part's footprint over a sole is 90.5 % (IdlerBlockAngleCD) (the idler angle's foot reaches 1.0 over the notch that clears the idler block's tension travel)  ok
@@ -747,7 +747,7 @@ Library cages (#482): lift-off as one unit, seated to +335.5 (the exit lift)
     seat CageBaseA on CageSocketA: gap 0.30, overlap 0.000 mm^3 (designed contact, at most 0.01): ok
     seat CageThumbA on CageSocketA: gap 0.00, overlap 0.000 mm^3 (designed contact, at most 0.01): ok
     seat CageRingA on LibHeadPlate: gap 0.00, overlap 0.000 mm^3 (designed contact, at most 0.01): ok
-    thumb screw head, seated: nearest 2.00 (CageBaseA, ref) (gate 1.0): ok
+    thumb screw head, seated: nearest 2.36 (CageBaseA, ref) (gate 1.0): ok
     retention at 150 N up (over the 110 N tower stall): the M3 x 14 lock screw in double shear 16.8 MPa (<= 81, A2-50 ASSUMED); the PETG peg (r 3.5) across its 3.3 hole, net 16.27 mm^2 (exact), 9.2 MPa across the layers (<= 15, 0.5 x 30), its shear-out under the hole (3.85 deep) 3.2 MPa (<= 15); the socket's walls (2.91 and 3.49 of thread, at least 2.0) in bearing 7.8 MPa; the turning moment on the socket 1.21 N.m about its screw, taken by the lip on the fin's edge over the socket's upper 6.0 (a triangle): 303 N, peak 21.2 MPa (<= 30): ok
     guide rods' inner faces at r 59.98 (>= 59.5, the pad r 58.0): ok
     key rods (C11): the label ear at 270 passes (14.29 to a guide rod), 30 stops on a key, 150 stops on a key: ok
@@ -756,7 +756,7 @@ Library cages (#482): lift-off as one unit, seated to +335.5 (the exit lift)
     seat CageBaseB on CageSocketB: gap 0.30, overlap 0.000 mm^3 (designed contact, at most 0.01): ok
     seat CageThumbB on CageSocketB: gap 0.00, overlap 0.000 mm^3 (designed contact, at most 0.01): ok
     seat CageRingB on LibHeadPlate: gap 0.00, overlap 0.000 mm^3 (designed contact, at most 0.01): ok
-    thumb screw head, seated: nearest 2.00 (CageBaseB, ref) (gate 1.0): ok
+    thumb screw head, seated: nearest 2.39 (CageBaseB, ref) (gate 1.0): ok
     retention at 150 N up (over the 110 N tower stall): the M3 x 14 lock screw in double shear 16.8 MPa (<= 81, A2-50 ASSUMED); the PETG peg (r 3.5) across its 3.3 hole, net 16.27 mm^2 (exact), 9.2 MPa across the layers (<= 15, 0.5 x 30), its shear-out under the hole (3.85 deep) 3.2 MPa (<= 15); the socket's walls (3.39 and 3.01 of thread, at least 2.0) in bearing 7.8 MPa; the turning moment on the socket 1.44 N.m about its screw, taken by the lip on the fin's edge over the socket's upper 6.0 (a triangle): 361 N, peak 25.3 MPa (<= 30): ok
     guide rods' inner faces at r 59.98 (>= 59.5, the pad r 58.0): ok
     key rods (C11): the label ear at 270 passes (14.29 to a guide rod), 30 stops on a key, 150 stops on a key: ok

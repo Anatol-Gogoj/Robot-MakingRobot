@@ -1247,40 +1247,29 @@ def HandLines():
         "ships in 5 business days) is the alternate. No boring head needed")
     # ADDED (#481, coordinator 2026-12-09): hand tools the tower assembly calls for, "stock first" (out of the totals)
     # until the owner checks his bins; McMaster pages read 2026-12-09 (logged-out list prices)
+    # REMOVED (#494, owner 2026-12-09): the torque screwdrivers 2781N11, 2781N12 and 5716A74 and the pin punch 3421A14
+    # are not bought; the feeler gauges 2334A66 are on hand (their own line below). The 2 mm drift stays
+    # (docs/storage/ASSEMBLY.md, the wheel pin)
     for part, pn, price, use in (
-            ("Torque screwdriver, click, 0.10 to 0.34 N.m, 0.015 graduations, 1/4 in hex bits, +-6 %", "2781N11",
-             112.94, "the M2 joints: the MGN7H block screws 0.12 N.m (#427), the MGN7 rail screws 0.25 N.m (#481)"),
-            ("Torque screwdriver, click, 0.3 to 1.2 N.m, 0.05 graduations, 1/4 in hex bits, +-6 %", "2781N12",
-             116.88, "the M3 joints: the MGN12 rail screws 0.6, the StorageTie 0.6, the pad arms' nuts 1.0 N.m "
-             "(ASSEMBLY.md). With 2781N11 it spans 0.1 to 1.2; no single McMaster driver spans 0.1 to 1.0 (the "
-             "nearest, 5716A65, 0.1 to 0.6 N.m, $243.12, stops short of 1.0)"),
-            ("Torque screwdriver, slip release, 0.5 to 4.5 N.m (50 to 450 N-cm), 1/4 in hex bits, +-6 %, NIST "
-             "certificate", "5716A74", 330.56, "the M4 and M5 joints: 1.35, 2.0, 4.0 and 4.5 N.m (ASSEMBLY.md). "
-             "McMaster's N.m drivers stop at 4.5, which is the highest tower torque; 2781N13 (1.2 to 3 N.m, $116.88) "
-             "misses the M5 joints"),
-            ("Feeler gauge set, metric, 25 leaves 0.04 to 1.0 mm (0.05 steps from 0.10), tool steel", "2334A66",
-             12.67, "the drive and worm shafts' end play 0.1 to 0.3 (#441), the 15-16 float, the clamps"),
-            ("Pin removal punch for 2 mm spring pins, 31.75 (1-1/4 in) tip, 114.3 overall, steel", "3421A14", 5.07,
-             "the starter: drives the 2 x 30 spring pin out of the hub through the housing's 3.0 access hole to its "
-             "31.75 of reach (#441, #481 review); the rod below follows it"),
             ("Drift for the wheel's 2 mm roll pin: hardened M2 HSS rod, 2 mm -0.005/0, 85.7 long (3-3/8 in), Rc 60",
-             "2900A118", 9.20, "the follower, after the 3421A14 punch: guided in the housing's 3.0 access hole, it "
-             "pushes the pin on to the 55 of reach that frees the shaft (41) and drops the pin (about 52) (#441). "
-             "No 2 mm pin punch with a 55 mm tip was found at McMaster or MSC"),
+             "2900A118", 9.20, "the wheel's roll pin out (#441): guided in the housing's 3.0 access hole, it starts "
+             "the pin and pushes it on to the 55 of reach that frees the shaft (41) and drops the pin (about 52). "
+             "No pin punch is bought (owner 2026-12-09, #494); no 2 mm pin punch with a 55 mm tip was found at "
+             "McMaster or MSC"),
             ("Telescoping magnetic pickup, 7 to 33 in, 2.5 lbf, 7/16 in head, stainless", "3835A22", 15.51,
              "screws and nuts dropped into the towers' tubes and housings")):
         Add("Required", s, part, "McMaster-Carr", pn, 1, "pcs", price, "2026-12-09", "issue #481 (coordinator "
             "2026-12-09); docs/storage/ASSEMBLY.md", "stock first",
             "Delivers the next day (McMaster, read 2026-12-09). Check the lab's bins first; buy only if missing. "
             + use)
-    # ADDED (#480, C3; coordinator 2026-12-09): the countersinks of the laser parts are made in house on the lasered
-    # pilots (no SendCutSend countersinking)
-    Add("Required", s, "Countersink for screws, 90 deg, 3 flutes, uncoated HSS, 1/2 in (12.7) body, 1/4 in round "
-        "shank, 2 in long (Keo)", "McMaster-Carr", "3013A43", 1, "pcs", 21.12, "2026-12-09", ht, "stock first",
-        "#480: every countersunk hole of a SendCutSend laser part arrives with its pilot lasered; countersink it in "
-        "house to the diameter its _holes.txt lists (M3 flat head 6.92, M4 about 9.2; the 12.7 body covers both), "
-        "about 30 s a hole, in a drill press. Part number and price read on McMaster's 90 deg countersinks-for-screws "
-        "page 2026-12-09. Use the lab's 90 deg bit if it has one")
+    # CHANGED (#494, owner 2026-12-09): the feeler gauges are on hand, no purchase
+    Add("Required", s, "Feeler gauge set, metric, 25 leaves 0.04 to 1.0 mm (0.05 steps from 0.10), tool steel",
+        "McMaster-Carr", "2334A66", 1, "pcs", None, "", "issue #481 (coordinator 2026-12-09); "
+        "docs/storage/ASSEMBLY.md; issue #494", "on hand",
+        "owner 2026-12-09 (#494): on hand, not bought. The drive and worm shafts' end play 0.1 to 0.3 (#441), the "
+        "15-16 float, the clamps")
+    # REMOVED (#494, owner 2026-12-09): the countersink 3013A43 is not bought; the laser parts' countersinks are still
+    # made in house on the lasered pilots (#480, docs/storage/ASSEMBLY.md)
     Add("Required", s, "Thin hex nut M5 x 0.8, DIN 439B / ISO 4035, class 04 steel, 2.7 thick (cartridge idler axles)",
         "McMaster-Carr", "90695A037", 1, "pack of 100", 5.09, "2026-12-08",
         TowerBomCsv + " (cartridge idlers); tools/build_belt_elevator.py PC AxleNutX; " + ht, "to buy",
@@ -1729,9 +1718,12 @@ Read482 = {"Library cage rods (#482)": "303 stainless rod, 6 mm diameter -0.03/0
 Read482Check = "read by builder #482 on 2026-12-09, not reviewed by the storage lead"
 # CHANGED (#489, storage lead's ruling 2026-12-09): the cage lock is McMaster 92545A123, M3 x 13 (the order list's
 # line); the part is the lead's choice, its price ($1.92 each, sold each) was read by builder #489
-CageLock489 = ("Library cage locks (#482)", "92545A123",
-               "unchecked (part number: the storage lead's ruling of 2026-12-09; price read by builder #489 on "
-               "McMaster's page on 2026-12-09, $1.92 each, not reviewed by the storage lead)")
+# CHANGED (#494, owner 2026-12-09): a generic M3 x 14 knurled thumb screw; no stocked knurled M3 x 14 was found, so
+# McMaster 99607A273 (18-8, flared collar, M3 x 16, in stock) cut to 14 in house (DIN 464's 12 head fails the cage's
+# gate); part number and price read by builder #494
+CageLock489 = ("Library cage locks (#482)", "99607A273",
+               "unchecked (the owner's generic lock of 2026-12-09, #494; part number and price read by builder #494 on "
+               "McMaster's page on 2026-12-09, $8.09 each, in stock; not reviewed by the storage lead)")
 
 
 # ADDED (#489, storage lead's block 2026-12-09): a tower line whose price or part number came from a quote or a page
@@ -1753,9 +1745,6 @@ def Label1209(ln):
             extra = "; qty 3 from #475 on 2026-12-09" if pid == Quote475["pid"] else ""
             return ("unchecked (SendCutSend quote by #461 on 2026-12-09 from the #480 files at 5cba29e%s; not reviewed "
                     "by the storage lead)" % extra)
-        if pid == "3013A43":
-            return ("unchecked (McMaster page read by the coordinator on 2026-12-09, #480 C3; not reviewed by the "
-                    "storage lead)")
         return None
     if scs and pid in Quote473 and pid in CncPrices:      # CHANGED (#492): no test of the label it replaces
         # its note was edited by #480 (C5) on 2026-12-09; the price is #461's of 2026-12-08

@@ -587,7 +587,20 @@ def Main():
          "%.1f by %.2f" % (SI.Faces["DRelease"] - SI.Travel["DPadMax"], SI.Faces["DRelease"], SI.Travel["DPadMax"],
                           SI.Faces["DLandTop"], SI.Faces["DRelease"] - SI.Faces["DLandTop"]),
          SI.Faces["DRelease"] > SI.Faces["DLandTop"]),
+        # ADDED (#494, revision N): the host fill limits keep every home's free slot and the beam B check
+        ("host fill limits (revision N): library %d masks in all (nA + nB) <= the beam B check's sum %d and <= HomeMax U "
+         "%d; C %d <= HomeMax I %d" % (SI.LibFillMax, SI.BeamBCheckMaxSum, SI.HomeMax["U"], SI.CartFillMax,
+                                       SI.HomeMax["I"]),
+         SI.LibFillMax <= SI.BeamBCheckMaxSum and SI.LibFillMax <= SI.HomeMax["U"]
+         and SI.CartFillMax <= SI.HomeMax["I"]),
     ]
+    # ADDED (#494, revision N): at every library home pose within the fill limit, beam B's trip lies past u by more
+    # than both beams' bands, so B reads clear when U homes (the least gap over every nA + nB <= LibFillMax)
+    gB = min((SI.HomeU(a) - SI.BeamBTripU(b), a, b) for a in range(0, SI.HomeMax["U"] + 1)
+             for b in range(0, SI.LibFillMax + 1) if a + b <= SI.LibFillMax)
+    checks.append(("library home poses within the fill limit: beam B's trip lies at least %.3f past u (nA %d, nB %d), "
+                   "over both beams' bands %.2f" % (gB[0], gB[1], gB[2], 2 * SI.BeamHalfBand),
+                   gB[0] > 2 * SI.BeamHalfBand))
     for txt, ok in checks:
         Line("  " + txt + "  ok") if ok else Fail("  " + txt)
     Line("  steps: %.3f per mm (%dT GT2 on a 50:1 worm, %d steps per motor turn, 1/4 step: owner 2026-12-05, #393); "

@@ -4,7 +4,7 @@ Frame: millimetres from the corner of the part's bounding box, as in 15-100_Lib_
 Process: printed. Size 134.00 x 132.51 x 16.50.
 
 Holes of the fastener table (screw size x length, head kind: joint):
-  H1      31.71   123.54     5.50  +x   3.3 clearance, through; printed (M3 x 14 thumb: library cage lock: 1 knurled M3 x 14 thumb screw through the fin socket's -x wall, the base ring's peg and into the socket's +x wall (double shear))
+  H1      31.71   123.54     5.50  +x   3.3 clearance, through; printed (M3 x 14 thumb: library cage lock: 1 knurled M3 x 14 thumb screw (cut from x 16) through the fin socket's -x wall, the base ring's peg and into the socket's +x wall (double shear))
 
 Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 9
   P1     66.00    68.00    11.50  +z   119.00 round hole, bore or arc, 5.0 long; printed (in the STEP)

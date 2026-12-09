@@ -4,7 +4,7 @@ Frame: millimetres from the corner of the part's bounding box, as in 15-103_Lib_
 Process: printed. Size 22.40 x 22.00 x 14.00.
 
 Holes of the fastener table (screw size x length, head kind: joint):
-  H1       0.00    14.62     9.00  +x   2.5 pilot for a self-tapping M3, 16.0 deep; printed (M3 x 14 thumb: library cage lock: 1 knurled M3 x 14 thumb screw through the fin socket's -x wall, the base ring's peg and into the socket's +x wall (double shear))
+  H1       0.00    14.62     9.00  +x   2.5 pilot for a self-tapping M3, 16.0 deep; printed (M3 x 14 thumb: library cage lock: 1 knurled M3 x 14 thumb screw (cut from x 16) through the fin socket's -x wall, the base ring's peg and into the socket's +x wall (double shear))
   H2       0.00     5.00     8.00  +x   3.4 clearance, counterbore 6.5 x 5.0 deep; printed (M3 x 16 SHCS: library cage fin socket to the spine fin: 1 x M3 socket head, tapped through the fin)
 
 Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 1
