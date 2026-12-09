@@ -5768,6 +5768,68 @@ HeadSweepKnown = {
 }
 
 
+# ADDED (#497, the storage lead's flat-head rules 2 and 3): the torque each remaining flat head is set to (ASSUMED: no
+# torque was set for them; at most these), and each material's bearing allowable under a head, MPa (storage lead)
+FlatTorque = {"M3": 0.6, "M4": 1.0, "M5": 2.0}
+FlatBearing = (("MIC-6", 69.0), ("6061", 184.0), ("mild_steel", 167.0), ("1018", 167.0), ("A36", 167.0),
+               ("PET", 15.0))
+
+
+def FlatHeadChecks(g, fixed, refs):
+    """ADDED (#497, storage lead's rules 2 and 3): every flat head left in the towers: the land under its countersink's
+    cone (at least 0.5), the cone's contact with the head (the countersink's cone depth over the head's, at least 50 %),
+    and its bearing at the highest preload (FlatTorque at K 0.15) on the cone's projected ring, at most the part's
+    allowable (FlatBearing). Rule 1 (no SendCutSend countersink in a flush-critical face) is met by design: the soles'
+    and pads' joints are reversed or layered (#497), and the list prints where each flat head sits."""
+    out, bad = ["Flat heads (ADDED #497, the storage lead's rules 2 and 3): land under the cone >= 0.5, cone contact >= "
+                "50 %, bearing at the highest preload (K %.2f) within the part's allowable" % Mat["TorqueK"][0]], 0
+    mv = Moving(g, "lib", 0.0)
+    mc = Moving(g, "cart", 0.0)
+    pads = dict(mv[1])
+    pads.update(mc[1])
+    items = {it.Name: it for it in list(fixed) + list(refs) + mv[0] + mc[0]}
+    fasts = FixedFasteners(g) + MagazineFasteners(g) + MovingFasteners(g, pads)
+    seen = set()
+    for f in fasts:
+        if f.Kind != "FHCS":
+            continue
+        for nm, op, extra in f.Stack:
+            if op != "csk" or nm not in items:
+                continue
+            it = items[nm]
+            key_ = (f.Label, it.PartKey)
+            if key_ in seen:
+                continue
+            seen.add(key_)
+            fd = FastData[f.Size]
+            dk, k = SI.ScrewSizes[f.Size]["HeadD"], SI.ScrewSizes[f.Size]["HeadK"]
+            d = float(f.Size[1:])
+            cl = (extra or fd["Clear"])
+            cone = (dk - cl) / 2.0
+            headCone = (dk - d) / 2.0
+            ax = _Ax(f.P0, f.D, cl / 2.0, -20.0, 40.0).common(it.Shape)
+            bb = ax.BoundBox
+            ss = [(V(x_, y_, z_) - f.P0).dot(f.D) for x_ in (bb.XMin, bb.XMax) for y_ in (bb.YMin, bb.YMax)
+                  for z_ in (bb.ZMin, bb.ZMax)]
+            thick = max(ss) - min(ss) if ax.Volume > 1e-6 else 0.0
+            land = thick - cone
+            contact = cone / headCone
+            name = PartFiles.get(it.PartKey, it.Name)
+            allow = next((a_ for tag, a_ in FlatBearing if tag in name), 167.0)
+            pre = FlatTorque[f.Size] * 1000.0 / (Mat["TorqueK"][0] * d)
+            area = math.pi / 4.0 * (dk ** 2 - cl ** 2)
+            sb = pre / area
+            ok = land >= 0.5 - 1e-9 and contact >= 0.5 - 1e-9 and sb <= allow + 1e-9
+            bad += 0 if ok else 1
+            out.append("  %s in %s: %.2f thick, cone %.2f deep, land %.2f (>= 0.5), contact %.0f %% of the head's %.2f "
+                       "cone (>= 50); at %.1f N.m %.0f N on %.1f mm^2: %.1f MPa (<= %.0f) %s" % (
+                           f.Label[:70], name.split("_v")[0], thick, cone, land, 100 * contact, headCone,
+                           FlatTorque[f.Size], pre, area, sb, allow, "ok" if ok else "FAILED"))
+    if len(out) == 1:
+        out.append("  none")
+    return out, bad
+
+
 def HeadSweep(g, fixed, refs):
     """ADDED (#497): HoleChecks seats every head at one snapshot; this sweeps them. Every socket, button or low head of
     a carriage's screws at every travel state (both towers, SweepSteps + 1 states, the other tower at both ends)
@@ -7881,7 +7943,10 @@ def Checks(g, fixed, refs, brackets, notch):
     bad += hb_
     hs_, hsb_ = HeadSweep(g, fixed, refs)    # ADDED (#497): every proud head over the travel
     out += hs_
-    bad += hsb_
+    bad += hsb_
+    fh_, fhb_ = FlatHeadChecks(g, fixed, refs)    # ADDED (#497): flat-head rules 2 and 3
+    out += fh_
+    bad += fhb_
     gl_, gb_ = LigamentChecks(g, fixed)      # ADDED (#473, from #409's parked branch: the storage lead's gate)
     out += gl_
     bad += gb_
