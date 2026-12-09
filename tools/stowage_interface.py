@@ -1299,8 +1299,8 @@ LibSpineX = (46.0, 148.0)                # the corner (148, 180) is 0.14 off C's
 # foot (r 61 from 10.5 under the foot to MagCupTop over it), the legs on bar M, the bridge on the spine's -x face, and the lug
 # for C's riser tie L7 (tools/build_belt_elevator.py MG)
 MagFootZ = dict(C=145.1, D=round(Travel["DPadMin"] + 4.76 - 0.6 - 3.0, 3))    # build_belt_elevator.py P TubeZ0
-MagCupTop = 85.5                         # CHANGED (#498, CS4.2): the cup is 85 over the foot (45 before), its flexure
-                                         # ribs reach r 60.5 deflected; the keep-in stays r 61
+MagCupTop = 112.5                        # CHANGED (#498, CS4.2): the cup is 112 over the foot (45 before), its flexure
+                                         # ribs reach r 60.8 deflected; the keep-in stays r 61
 MagazineKeep = [
     ("cylclip", Axes["C"][0], Axes["C"][1], 61.0, MagFootZ["C"] - 10.5, MagFootZ["C"] + MagCupTop,
      Axes["C"][0] - CartColR - 1.0, SlideBand["RigidX"]),

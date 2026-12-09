@@ -2977,26 +2977,34 @@ MG = dict(
     # the reach of the spine clamp screw's hex key at z 129 (the Joints access check)
     # CHANGED (storage lead 2026-12-09, tilt): the cup's radial play is 0.05, hand-fitted (sanded or reamed to the
     # printed tube), so a seated tube's rim stays within (2 x play / CupUp) x its length + TubeStraight of its axis
-    # CHANGED (#498, CS4.2, coordinator's ruling 2026-12-09): no hand fitting. The bore is CupR[0], RibBore over the
-    # tube's r 58, and the tube is centred by flexure ribs (Rib* below), so neither print's tolerance needs sanding. The
-    # cup is CupUp 85 tall (45 before): with the ribs relaxed to the print tolerance (RibPlay) the rim must still keep 1.0
-    # of the pad-to-bore clearance (MagazineChecks, tilt); 85 keeps 1.03 on C
-    CupR=(58.5, 60.2), CupDown=6.0, CupUp=85.0, FloorR0=55.5, CupOpen=16.0, CupGapC=(168.0, 234.0),
+    # CHANGED (#498, CS4.2, coordinator's ruling and the storage lead's option A, 2026-12-09): no hand fitting. The bore
+    # is CupR[0], RibBore over the tube's r 58, and the tube is centred by the elastic contact of flexure ribs (Rib*
+    # below), so neither print's tolerance needs sanding. The cup is CupUp 112 tall (45 before; 85 fails the tilt check by
+    # 0.45 with option A's spreads, so it is 112 for the storage lead to decide); MagazineChecks' tilt
+    # check solves each row's force balance over the ribs' interference and stiffness spread
+    CupR=(58.5, 60.2), CupDown=6.0, CupUp=112.0, FloorR0=55.5, CupOpen=16.0, CupGapC=(168.0, 234.0),
     TubeStraight=0.2,       # ASSUMED: a printed tube's straightness over its length
-    # ADDED (#498, CS4.2): three flexure ribs at about 120 deg in each of two rows, a lower row whose tongues hang from
-    # their root down to a free end RibSlot over the floor's top, and an upper row whose tongues stand from their root
-    # up to a free end at the cup's top edge. A tongue is the cup wall (CupR) RibW wide and RibL long, cut free on its
-    # sides (and, in the lower row, under its free end) by RibSlot slots; at its free end a pad RibPadH tall stands
-    # inward to the tube's r 58, plus RibFit as printed (the interference), with a 45 deg lead-in on its top. The
-    # model draws each tongue deflected outward by RibFit (pad on the tube, zero overlap); the print STEP has the tongue
-    # straight in the wall and the pad RibFit proud (MagRibs). RibA: the plan angles of the three ribs, kept off the
-    # web opening, C's gap, the legs (and the seat switches under them), the key, the bridge and the box's slide cut
-    RibA={"C": (-100.0, 25.0, 152.0), "D": (100.0, -25.0, -152.0)},
-    RibW=10.0, RibL=20.0, RibSlot=1.0, RibPadH=5.0, RibFit=0.3, RibBore=0.5,
-    # the worst-case centring (skeptic, held): ribs that have crept open, or a second D tube smaller than the one the
-    # ribs set to, leave the print tolerance as radial play at each row (0.15 to 0.2; the larger taken)
-    RibPlay=0.2, RibTolEach=0.15,        # RibTolEach: one print's tolerance on the rib's and the tube's r (ASSUMED)
+    # ADDED (#498, CS4.2, option A): three flexure ribs in each of two rows. Every tongue roots at its bottom and has
+    # its free end up, so the seat prints upright with no support under a free end: the lower row's tongues stand from
+    # the floor's top (the foot), the upper row's end at the cup's top edge. A tongue is the cup wall (CupR) RibW wide
+    # and RibL long, cut free on both sides by RibSlot slots; at its free end a pad RibPadH tall stands inward to the
+    # tube's r 58, plus RibFit as printed (the interference), with a 45 deg lead-in over its whole depth on its top, so
+    # the tube's edge cannot catch. The model draws each tongue deflected outward by RibFit (pad on the tube, zero
+    # overlap); the print STEP has the tongue straight in the wall and the pad RibFit proud (MagRibs). RibA: (lower
+    # row, upper row) plan angles, kept 5.8 deg (half a tongue and its slot) or more off the web opening, C's gap, the
+    # neck where the two cups meet (+-4.7 deg about the line between the axes), the slide cut and, in the lower row
+    # (under z foot + LegUp), the legs and seat switches, the bridge and the key. The upper row is 120 deg apart; the
+    # lower row cannot be (the bridge, the neck and the web opening leave 124 deg open toward the spine)
+    RibA={"C": ((-110.0, 30.0, 156.0), (-78.0, 42.0, 162.0)), "D": ((110.0, -30.0, -156.0), (78.0, -42.0, -162.0))},
+    RibW=10.0, RibL=18.0, RibSlot=1.0, RibPadH=5.0, RibFit=0.6, RibBore=0.5,
+    RibTolEach=0.15,        # ASSUMED: a printed pad's place on r within +-0.15 (0.3 interference at the worst)
+    RibTolT=0.1,            # ASSUMED: a printed tongue's thickness within +-0.1 (the stiffness spread, k ~ t^3)
+    RibSet=0.3,             # ASSUMED: the creep allowance, a permanent set of 30 % of a rib's installed deflection
+    TubeRadSpread=0.1,      # storage lead, option A: two D tubes' r differ by up to 0.1 (diameter +-0.1, ASSUMED)
+    RibStrainMax=0.01,      # storage lead: bending strain at most 1 % in PETG
+    RibForceMax=20.0,       # storage lead: the friction of all the ribs at most 20 N by hand
     RibMu=0.3,                           # PETG on PETG friction (ASSUMED), for the seating force
+    TubeN=1.8, MagFullN=1.2 * 9.81,      # an empty tube's weight and a full D magazine's (the seat switch note; ASSUMED)
     # C's cup above CupWinZ over the foot (the old top) is open from CupWin[0] to the slide cut, for D3's tie base on
     # C's tube (z 230, plan angle -26) and its cable down to L7
     CupWinZ=45.0, CupWin=(-24.0, -10.0),
@@ -3176,15 +3184,13 @@ def MagRibs(g, key, printed):
     aw = math.degrees(MG["RibW"] / 2 / rm)
     asl = math.degrees(MG["RibSlot"] / rm)
     top = f + MG["CupUp"]
-    # (tongue z0, z1, pad z0, pad z1, slot under the free end)
-    rows = [(f + MG["RibSlot"], f + MG["RibSlot"] + MG["RibL"], f + MG["RibSlot"], f + MG["RibSlot"] + MG["RibPadH"],
-             True),
-            (top - MG["RibL"], top, top - MG["RibPadH"], top, False)]
+    # (tongue z0, z1, pad z0, pad z1, the row's angles): both rows rooted at their bottom, the pad at the free top
+    rows = [(f, f + MG["RibL"], f + MG["RibL"] - MG["RibPadH"], f + MG["RibL"], MG["RibA"][key][0]),
+            (top - MG["RibL"], top, top - MG["RibPadH"], top, MG["RibA"][key][1])]
     free, ribs = None, []
-    for a in MG["RibA"][key]:
-        for tz0, tz1, pz0, pz1, under in rows:
-            zs0 = tz0 - MG["RibSlot"] if under else tz0
-            fr = AnnSector(cx, cy, a - aw - asl, a + aw + asl, r0 - 0.01, r1 + 0.01 + sh, zs0, tz1)
+    for tz0, tz1, pz0, pz1, angs in rows:
+        for a in angs:
+            fr = AnnSector(cx, cy, a - aw - asl, a + aw + asl, r0 - 0.01, r1 + 0.01 + sh, tz0, tz1)
             free = fr if free is None else free.fuse(fr)
             tongue = AnnSector(cx, cy, a - aw, a + aw, r0 + sh, r1 + sh, tz0, tz1)
             rin = rt - (0.0 if not printed else MG["RibFit"])
@@ -3196,7 +3202,40 @@ def MagRibs(g, key, printed):
     comp = ribs[0]
     for r_ in ribs[1:]:
         comp = comp.fuse(r_)
-    return dict(free=free, ribs=comp, each=ribs, rows=[(r_[2] - f, r_[3] - f) for r_ in rows])
+    return dict(free=free, ribs=comp, each=ribs, rows=[(r_[2] - f, r_[3] - f, r_[4]) for r_ in rows])
+
+
+def RibCentre(angs, es, ks):
+    """ADDED (#498, option A): the tube centre's plan offset (dx, dy) where the ribs' radial forces balance: rib i at
+    plan angle angs[i] (deg) pushes the tube inward with ks[i] x (es[i] + d . u_i), es[i] its interference with the
+    tube centred, u_i its outward unit vector; so (sum k u u^T) d = -sum k e u."""
+    a11 = a12 = a22 = b1 = b2 = 0.0
+    for a, e, k in zip(angs, es, ks):
+        ux, uy = math.cos(math.radians(a)), math.sin(math.radians(a))
+        a11 += k * ux * ux
+        a12 += k * ux * uy
+        a22 += k * uy * uy
+        b1 -= k * e * ux
+        b2 -= k * e * uy
+    det = a11 * a22 - a12 * a12
+    return ((a22 * b1 - a12 * b2) / det, (a11 * b2 - a12 * b1) / det)
+
+
+def RibWorst(angs):
+    """ADDED (#498, option A): the largest centre offset of a row over every corner of the ribs' interference spread
+    (RibFit +- RibTolEach, less the creep set) and stiffness spread (thickness +- RibTolT), and the least interference
+    left after the set and a tube TubeRadSpread smaller in r."""
+    import itertools
+    t0 = MG["CupR"][1] - MG["CupR"][0]
+    eLo = (MG["RibFit"] - MG["RibTolEach"]) * (1 - MG["RibSet"])
+    eHi = (MG["RibFit"] + MG["RibTolEach"]) * (1 - MG["RibSet"])
+    kLo, kHi = (t0 - MG["RibTolT"]) ** 3, (t0 + MG["RibTolT"]) ** 3
+    worst = 0.0
+    for es in itertools.product((eLo, eHi), repeat=len(angs)):
+        for ks in itertools.product((kLo, kHi), repeat=len(angs)):
+            dx, dy = RibCentre(angs, es, ks)
+            worst = max(worst, math.hypot(dx, dy))
+    return worst, eLo - MG["TubeRadSpread"]
 
 
 def MagRibPrint(g, key, sh):
@@ -3361,50 +3400,82 @@ def MagazineChecks(g, fixed, refs):
                        MG["KeyW"] + 2 * MG["KeyFit"], d, ov, "ok" if ok else "FAIL"))
     # tilt (storage lead, 2026-12-09): the rim's worst offset in the cup's play, against the pad-to-bore clearance;
     # the ledges sit in the cup, so they move by the play only
-    # CHANGED (#498, CS4.2): the tube is centred by two rows of ribs, not a hand-fitted bore. Worst-case centring: each
-    # row leaves RibPlay (the print tolerance: crept ribs, or a second D tube smaller than the first), the lower row's
-    # pads lean one way and the upper row's the other, so the rim at L over the foot is RibPlay x (2 (L - zl) / (zu -
-    # zl) - 1) + TubeStraight off axis (zl, zu: the rows' pad middles over the foot). The ledges sit at the lower row,
-    # so they move by RibPlay. The 0.05 of the old hand fit stays the acceptance test (ASSEMBLY.md), checked here too
-    play = MG["RibPlay"]
+    # CHANGED (#498, CS4.2, the storage lead's option A): the tube is centred by the elastic contact of two rows of ribs,
+    # not a hand-fitted bore. Each row's centre offset is the worst force balance over the ribs' interference spread
+    # (less the creep set) and stiffness spread (RibWorst); a tube smaller than the one the ribs set to shifts every
+    # rib alike and moves no centre while every rib keeps contact (checked below). The axis through the two rows'
+    # centres, the rows leaning opposite ways, puts the rim at L over the foot at Du + (Du + Dl) (L - zu) / (zu - zl) +
+    # TubeStraight off axis, and the ledges at the foot at Dl + (Du + Dl) zl / (zu - zl) (zl, zu: the rows' pad
+    # middles over the foot). The 0.05 at each row stays the acceptance test (ASSEMBLY.md)
     need = max(P["MinGap"], 0.3)
     padBore = P["TubeBore"] / 2 - PC["PadR"]
     notchSide = (PC["PadNotchW"] - MG["LedgeW"]) / 2
-    rows = MagRibs(g, "C", False)["rows"]
-    zl, zu = (rows[0][0] + rows[0][1]) / 2, (rows[1][0] + rows[1][1]) / 2
     bore = MG["CupR"][0] - (P["TubeBore"] / 2 + P["TubeWall"])
     for key in "CD":
+        rows = MagRibs(g, key, False)["rows"]
+        zl, zu = (rows[0][0] + rows[0][1]) / 2, (rows[1][0] + rows[1][1]) / 2
+        Dl, eL = RibWorst(rows[0][2])
+        Du, eU = RibWorst(rows[1][2])
         L = byR["Tube" + key].Shape.BoundBox.ZMax - MagFoot(key)
-        off = play * (2 * (L - zl) / (zu - zl) - 1) + MG["TubeStraight"]
-        acc = 0.05 * (2 * (L - zl) / (zu - zl) - 1) + MG["TubeStraight"]
-        ok = padBore - off >= need - 1e-6 and notchSide - play >= need - 1e-6 and bore > play + 1e-6
+        off = Du + (Du + Dl) * (L - zu) / (zu - zl) + MG["TubeStraight"]
+        foot = Dl + (Du + Dl) * zl / (zu - zl)
+        acc = 0.05 + 0.1 * (L - zu) / (zu - zl) + MG["TubeStraight"]
+        ok = padBore - off >= need - 1e-6 and notchSide - foot >= need - 1e-6 and bore > max(Dl, Du, foot) + 1e-6
         bad += 0 if ok else 1
-        out.append("  tilt %s (worst-case centring, #498): ribs relaxed to %.2f radial play at each row (the print "
-                   "tolerance), rows' pads at %.1f and %.1f over the foot, tube %.1f long, straightness %.1f: the rim at "
-                   "most %.2f off axis; pad to bore %.2f - %.2f = %.2f, ledge to notch side %.2f - %.2f = %.2f, against "
-                   "max(MinGap, 0.3) = %.1f; the bore keeps %.2f round the tube, over the play, so the tube centres on "
-                   "the pads: %s. At the 0.05 acceptance play the rim is %.2f off" % (
-                       key, play, zl, zu, L, MG["TubeStraight"], off, padBore, off, padBore - off, notchSide, play,
-                       notchSide - play, need, bore, "ok" if ok else "FAIL", acc))
-    # ADDED (#498): the ribs as flexures: a tongue RibW x (CupR wall) x RibL, a cantilever with the pad at its free end
+        out.append("  tilt %s (elastic centring, #498 option A): rows' pads at %.1f and %.1f over the foot, at %s and %s "
+                   "deg; worst centre offset %.3f (lower) and %.3f (upper) over the interference spread %.2f +- %.2f less "
+                   "a %.0f %% creep set and the tongue thickness +- %.2f; tube %.1f long, straightness %.1f: the rim at "
+                   "most %.2f off axis, the ledges %.2f; pad to bore %.2f - %.2f = %.2f, ledge to notch side %.2f - %.2f "
+                   "= %.2f, against max(MinGap, 0.3) = %.1f; the bore keeps %.2f round the tube: %s. At the 0.05 "
+                   "acceptance at each row the rim is %.2f off" % (
+                       key, zl, zu, "/".join("%.0f" % a for a in rows[0][2]), "/".join("%.0f" % a for a in rows[1][2]),
+                       Dl, Du, MG["RibFit"], MG["RibTolEach"], 100 * MG["RibSet"], MG["RibTolT"], L, MG["TubeStraight"],
+                       off, foot, padBore, off, padBore - off, notchSide, foot, notchSide - foot, need, bore,
+                       "ok" if ok else "FAIL", acc))
+    # ADDED (#498, option A, the storage lead's gates 1 to 3): the ribs as flexures (a cantilever RibW x wall x RibL,
+    # the pad at its free end): strain, contact after creep, insertion and lift-out force, seating
     t_ = MG["CupR"][1] - MG["CupR"][0]
-    I_ = MG["RibW"] * t_ ** 3 / 12.0
-    dN, dW = MG["RibFit"], MG["RibFit"] + 2 * MG["RibTolEach"]
-    sW = 3 * Mat["PetgE"] * dW * t_ / (2 * MG["RibL"] ** 2)
-    sS = 3 * Mat["PetgESus"] * dW * t_ / (2 * MG["RibL"] ** 2)
-    fN = 3 * Mat["PetgE"] * I_ * dN / MG["RibL"] ** 3
-    fW = 3 * Mat["PetgE"] * I_ * dW / MG["RibL"] ** 3
-    drag = 2 * len(MG["RibA"]["C"]) * MG["RibMu"] * fN
-    ok = sW <= Mat["PetgAllow"] and sS <= Mat["PetgAllowSus"]
-    bad += 0 if ok else 1
-    out.append("  ribs (#498): 3 per row at %s (C) and %s (D) deg, 2 rows; tongue %.0f wide, %.2f thick, %.0f long, "
-               "pad %.0f tall with a 45 deg lead-in, %.1f interference as printed (%.1f worst with %.2f on each print): "
-               "root stress %.1f MPa short term (allowable %.0f) and %.1f sustained (allowable %.0f): %s; %.2f N a pad "
-               "(%.2f worst), so the ribs hold a tube with about %.1f N of friction (mu %.1f, ASSUMED): an empty tube "
-               "(about 1.8 N) may stop on them, so the person pushes it down until the seat switch closes" % (
-                   ", ".join("%.0f" % a for a in MG["RibA"]["C"]), ", ".join("%.0f" % a for a in MG["RibA"]["D"]),
-                   MG["RibW"], t_, MG["RibL"], MG["RibPadH"], dN, dW, MG["RibTolEach"], sW, Mat["PetgAllow"], sS,
-                   Mat["PetgAllowSus"], "ok" if ok else "FAIL", fN, fW, drag, MG["RibMu"]))
+    nR = sum(len(a) for a in MG["RibA"]["C"])
+    dN, dW = MG["RibFit"], MG["RibFit"] + MG["RibTolEach"]
+    eps = {d_: 1.5 * (t_ + MG["RibTolT"]) * d_ / MG["RibL"] ** 2 for d_ in (dN, dW)}
+    sW = Mat["PetgE"] * eps[dW]
+    sS = Mat["PetgESus"] * eps[dW]
+
+    def F_rib(d_, t):
+        return 3 * Mat["PetgE"] * (MG["RibW"] * t ** 3 / 12.0) * d_ / MG["RibL"] ** 3
+
+    fN, fW = F_rib(dN, t_), F_rib(dW, t_ + MG["RibTolT"])
+    drag = nR * MG["RibMu"] * fW
+    eLeft = (MG["RibFit"] - MG["RibTolEach"]) * (1 - MG["RibSet"]) - MG["TubeRadSpread"]
+    ok1 = eps[dN] <= MG["RibStrainMax"] + 1e-9 and eps[dW] <= MG["RibStrainMax"] + 1e-9 and \
+        sW <= Mat["PetgAllow"] and sS <= Mat["PetgAllowSus"] and eLeft > 0
+    bad += 0 if ok1 else 1
+    out.append("  ribs as flexures (#498, option A, gate 1): %d per cup (lower row %s, upper %s for C; D mirrored); tongue "
+               "%.0f wide, %.2f thick (+- %.2f), %.0f long, rooted at its bottom; %.1f interference as printed (%.1f at "
+               "the worst print, %.1f at the other end): bending strain %.2f %% at %.1f and %.2f %% at %.1f (at most "
+               "%.0f %%, PETG: the storage lead's limit), root stress %.1f MPa short term (allowable %.0f) and %.1f "
+               "sustained (allowable %.0f); after a %.0f %% creep set (ASSUMED allowance) and a tube %.2f smaller in r, "
+               "the least rib still presses %.2f into the tube (contact kept): %s" % (
+                   nR, "/".join("%.0f" % a for a in MG["RibA"]["C"][0]), "/".join("%.0f" % a for a in MG["RibA"]["C"][1]),
+                   MG["RibW"], t_, MG["RibTolT"], MG["RibL"], dN, dN - MG["RibTolEach"], dW, 100 * eps[dN], dN,
+                   100 * eps[dW], dW, 100 * MG["RibStrainMax"], sW, Mat["PetgAllow"], sS, Mat["PetgAllowSus"],
+                   100 * MG["RibSet"], MG["TubeRadSpread"], eLeft, "ok" if ok1 else "FAIL"))
+    lift = drag + MG["MagFullN"]
+    push = drag + 0.74 - MG["TubeN"]
+    ok2 = drag <= MG["RibForceMax"] + 1e-9
+    bad += 0 if ok2 else 1
+    out.append("  rib forces (#498, gate 2): %.2f N a rib at %.1f, %.2f N at %.1f with the thick tongue; all %d ribs "
+               "engaged hold the tube with at most %.1f N of friction (mu %.1f, ASSUMED), at most %.0f by hand: %s. "
+               "Insertion and lift-out each take that friction at most; a full D magazine (%.1f N) lifts out with at "
+               "most %.1f N. Every pad's top is a 45 deg lead-in over its whole depth, so the tube's edge cannot catch" % (
+                   fN, dN, fW, dW, nR, drag, MG["RibMu"], MG["RibForceMax"], "ok" if ok2 else "FAIL", MG["MagFullN"],
+                   lift))
+    out.append("  seating (#498, gate 3): an empty tube (%.1f N) no longer drops by its own weight against up to %.1f N of "
+               "rib friction, so the operator pushes it home: at most %.1f N down (the friction and the seat switch's OF "
+               "max 0.74 N, less the tube's weight) until it bottoms on the floor, where the switch, set to operate in "
+               "the last 0.2 (OT min 0.25), is pressed by the bottomed tube, not by the push. A tube held short of the "
+               "floor by friction reads unseated (fail-safe); the ribs stay elastic over that push (gate 1)" % (
+                   MG["TubeN"], drag, max(push, 0.0)))
     # the D riser in rotation: located by its three screws in the pad's clearance holes, its notches over the pad's
     # within the ledges' side clearance less MinGap
     cl = (FastData["M3"]["Clear"] - 3.0) / 2
