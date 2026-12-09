@@ -257,6 +257,7 @@ A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by f
   library sole around its carriage hole (#473): a crack at its east ligament (a crash's load reaches 1.48 to MIC-6's
   yield there); replace the sole if one shows.
 - Cartridge: re-teach the C and D picks (the spine tube's clamp on its spigot can slip, #436).
+- Cartridge: check rail straightness on the cartridge spine: the MGN7 rail joint opens at S2 (#481, the check report's Rail screws), so run a straightedge or an indicator along both MGN7 rails and check each carriage's play; re-torque any loose M2 to 0.25 N.m.
 - Library: re-teach the A and B picks (each pad arm's two M3 flat head screws into its root block can slip into bearing, #440).
 - Library pad arm nuts (#473): to reach them, lift cages A and B off (as for the worm stage service) and park pad A (B)
   at 231.1, mid travel, where both pads stand level: jog U, or turn the U motor's shaft by hand (1.2 mm of pad per turn;
