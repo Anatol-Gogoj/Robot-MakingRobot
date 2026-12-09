@@ -244,6 +244,31 @@ M5 5.5), opened to the sheet's thickness in a laser part where ISO 273 coarse al
 A hole SendCutSend taps is drawn at its size instead (#473): sheet M2 1.66, M3 2.60, M4 3.41, M5 4.32, which it
 resizes to its drill; CNC at the major diameter (M3 3.0, M4 4.0, M5 5.0) for its roll taps.
 
+## Cartridge magazines (#475)
+
+The C and D tubes are lift-out magazines (INTERFACE.md, revision L). Build:
+- Print two of each tube (15-61, 15-62 v03): one in the machine, one at the bench. Print the seat (15-89, 15-91) and
+  CB1's receiver bracket (15-90), bonded on the spine's -x face over 15-87. Each C magazine carries its own CB2 receiver (a 15-57 saddle and a 15-50 holder),
+  its lead ending in a keyed 3-pin inline plug.
+- Bond the D riser (the third 15-46) on D's pad with epoxy, faces abraded, its four notches over the pad's. Its screws
+  are then under the riser, so do it after the pad's screws are torqued.
+- Fit the seat before the tubes: 15-89 with 2 x M4 x 12 into the spine's -x wall (drill and tap from 15-37 v09's
+  drawing) and its leg on bar M (2 x M5 into T-nuts); 15-91 with its leg on bar M (2 x M5 into T-nuts). Press the
+  4 mm rod into 15-91's lug. Snap a seat switch into each pocket; shim it so it operates in the last 0.3 of a tube's
+  seat (OP 5.5 +-0.3).
+
+Swap (C empty, D full, both referenced; the head parked at the back right, machine X >= 724, Y at its rear end):
+1. Open the tent's F-STO flap.
+2. Lift D straight up by its rim about 290, clear of the front top member, and out. Its stack rides the ledges.
+3. Seat an empty D magazine: line its notch up with the seat's tongue and lower it until it sits on the floor.
+4. Hands out. Move A until C's pad is at 154.758 (about 12 s). Both tubes stay seated.
+5. Unplug CB2's receiver at its inline plug. Lift C straight up about 285, and out.
+6. Seat a loaded C magazine (41 at most), tongue in the notch. Plug CB2 in (keyed, one way).
+7. Close the flap. Run the count check (`G28 A`, `M758 A41` or the seek and compare, then `M757`): CB1 and CB2 must
+   agree. A CB2 left unplugged reads clear and stops the cycle at the first disagreement.
+At the bench, fill a C magazine with the tube held at about 30 deg, ledge end down, so each cartridge slides down
+onto the one below and none falls the length of the tube. Empty a D magazine by tipping it rim down over a tray; the cartridges slide out of the rim.
+
 ## After a stall
 
 A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by friction. After one:

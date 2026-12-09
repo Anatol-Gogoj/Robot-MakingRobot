@@ -1,7 +1,7 @@
 ISO-10303-21;
 HEADER;
 FILE_DESCRIPTION(('FreeCAD Model'),'2;1');
-FILE_NAME('Open CASCADE Shape Model','2026-12-08T06:52:07',('FreeCAD'),(
+FILE_NAME('Open CASCADE Shape Model','2026-12-09T01:40:36',('FreeCAD'),(
     'FreeCAD'),'Open CASCADE STEP processor 7.8','FreeCAD','Unknown');
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
 ENDSEC;
@@ -14,8 +14,8 @@ DATA;
 #4 = PRODUCT_DEFINITION_SHAPE('','',#5);
 #5 = PRODUCT_DEFINITION('design','',#6,#9);
 #6 = PRODUCT_DEFINITION_FORMATION('','',#7);
-#7 = PRODUCT('Open CASCADE STEP translator 7.8 23',
-  'Open CASCADE STEP translator 7.8 23','',(#8));
+#7 = PRODUCT('Open CASCADE STEP translator 7.8 27',
+  'Open CASCADE STEP translator 7.8 27','',(#8));
 #8 = PRODUCT_CONTEXT('',#2,'mechanical');
 #9 = PRODUCT_DEFINITION_CONTEXT('part definition',#2,'design');
 #10 = ADVANCED_BREP_SHAPE_REPRESENTATION('',(#11,#15),#107);
@@ -31,7 +31,7 @@ DATA;
 #20 = ORIENTED_EDGE('',*,*,#21,.F.);
 #21 = EDGE_CURVE('',#22,#22,#24,.T.);
 #22 = VERTEX_POINT('',#23);
-#23 = CARTESIAN_POINT('',(0.,6.,12.));
+#23 = CARTESIAN_POINT('',(5.329070518201E-15,6.,12.));
 #24 = CIRCLE('',#25,6.);
 #25 = AXIS2_PLACEMENT_3D('',#26,#27,#28);
 #26 = CARTESIAN_POINT('',(5.329070518201E-15,6.,6.));
@@ -67,7 +67,7 @@ DATA;
 #56 = ORIENTED_EDGE('',*,*,#57,.F.);
 #57 = EDGE_CURVE('',#58,#58,#60,.T.);
 #58 = VERTEX_POINT('',#59);
-#59 = CARTESIAN_POINT('',(0.,6.,10.05));
+#59 = CARTESIAN_POINT('',(5.329070518201E-15,6.,10.05));
 #60 = CIRCLE('',#61,4.05);
 #61 = AXIS2_PLACEMENT_3D('',#62,#63,#64);
 #62 = CARTESIAN_POINT('',(5.329070518201E-15,6.,6.));

@@ -419,9 +419,10 @@ def TowerLines():
         "stock first", "order list, From stock")
     Add("Required", "storage towers", "Taps M4 and M5 and tap wrench", "McMaster-Carr", "8305A34, 8305A36, 25605A63",
         1, "set", None, "", src, "on hand", "owner 2026-12-07: on hand, dropped from the order (-$32.19)")
-    Add("Required", "storage towers", "Cable clips with standoff on C's tube (#414)", "in house", "-", 3, "pcs", None,
-        "", src, "on hand", "printed in house in PETG; no purchase. The tie bases are now bought adhesive-backed "
-        "mounts (#442, line below)")
+    Add("Required", "storage towers", "Cable clips for C's riser on the magazine seat's lug and rod (#414, #475)",
+        "in house", "-", 3, "pcs", None, "", src, "on hand",
+        "printed in house in PETG; no purchase (they were on C's tube until #475: it lifts out now). The tie bases are "
+        "now bought adhesive-backed mounts (#442, line below)")
 
 
 # ADDED (#451, coordinator 2026-12-08): the SendCutSend requote of the #427 part files (#461, 2026-12-08, the owner's
@@ -631,12 +632,61 @@ def ApplyRequotePrices():
         Problem("requote price for %s matches no SendCutSend tower line" % pid)
 
 
+# ADDED (#475, design A2): the lift-out C and D magazines. The tubes, the magazine seat 15-89 and CB1's receiver bracket
+# 15-90 are printed in house; the third 15-46 v04 is the D riser (bonded on D's pad). SendCutSend quoted 15-46 v04 on
+# 2026-12-09 (the coordinator's relay): $15.48 each deburred at qty 2, earliest arrival Mon Dec 14.
+Quote475 = dict(pid="15-46", price=15.48, date="2026-12-09",
+                how="SendCutSend quote 2026-12-09 (relayed by the coordinator): 6061-T6 .187 in, laser, $15.48 each "
+                    "deburred at qty 2, earliest arrival Mon Dec 14; the third (the D riser, #475) is priced at the same "
+                    "unit price (a qty-3 cart may price lower)")
+
+
+def Apply475():
+    """ADDED (#475): price 15-46 v04 from its quote, and add the magazines' bought and in-house lines."""
+    hit = 0
+    for ln in Lines:
+        if ln["Subsystem"] == "storage towers" and ln["Vendor part number"] == Quote475["pid"] and \
+                ln["Vendor"].startswith("SendCutSend"):
+            if PartVersion(Quote475["pid"]) != "v04":
+                Problem("15-46: #475 expects v04, the part file is %s" % PartVersion(Quote475["pid"]))
+            ln["Qty"] = PartCount(Quote475["pid"])
+            ln["Status"] = "to buy"
+            ln["Unit price"] = Quote475["price"]
+            ln["Price date"] = Quote475["date"]
+            ln["Notes"] = Quote475["how"] + ". " + re.sub(r"^REQUOTE v04 \(#478\): [^.]*\. [^)]*\)\. ", "", ln["Notes"])
+            hit += 1
+    if hit != 1:
+        Problem("15-46: %d SendCutSend lines for the #475 quote, expected 1" % hit)
+    src = "tools/build_belt_elevator.py MG (#475)"
+    Add("Required", "storage towers", "Magazine seat switch: snap-action, pin plunger, SPDT, 30 VDC 0.1 A micro load "
+        "(one per magazine and a spare; #475)", "Digi-Key", "Omron D2F-01F", 3, "pcs", None, "", src, "to buy",
+        "OF max 0.74 N, PT max 0.5, OT min 0.25, MD max 0.12, OP 5.5 +-0.3 (Omron D2F datasheet, Dimensions/Operating "
+        "Characteristics); the tube's own weight (about 1.8 N) presses it. Price at ordering: not read for D2F-01F (a "
+        "Digi-Key search showed $2.08 for D2F-01FL, the lever version, not read as a product page). Wired by #476")
+    Add("Required", "storage towers", "IR break-beam pair, 3 mm (CB2's receiver on the bench C magazine; #475)",
+        "Digi-Key", "2167-ND", 1, "pcs", 2.95, "2026-12-07", OrderMd, "to buy",
+        "each C magazine carries its own CB2 receiver on a keyed inline plug (no fixed part reaches CB2's receiver at 60 "
+        "deg); the order list's price for Adafruit 2167")
+    Add("Required", "storage towers", "Keyed 3-pin inline plug and socket pair for CB2's receiver lead (JST SM or "
+        "equal; #475)", "-", "-", 2, "pair", None, "", src, "stock first",
+        "one per C magazine; keyed so it mates one way only")
+    Add("Required", "storage towers", "Steel rod 4 mm, cut to 185 (C's riser ties, pressed into the magazine seat; "
+        "#475)", "-", "-", 1, "pcs", None, "", src, "stock first", "drill rod or any 4 mm steel rod from stock")
+    Add("Required", "storage towers", "M5 T-nuts for 2020 and M5 x 12 socket head screws (the magazine seat's legs on "
+        "bar M; #475)", "-", "-", 4, "pcs", None, "", src, "stock first", "the control box's 2020 hardware")
+    Add("Required", "storage towers", "Printed in house for the magazines (#475): 15-61 and 15-62 v03 twice each (one "
+        "in the machine, one at the bench), 15-89 magazine seat, 15-90 CB1 receiver bracket, a second 15-57 and 15-50 "
+        "for the bench C magazine's CB2 receiver", "in house", "-", 1, "set", None, "", src, "on hand",
+        "PETG; no purchase")
+
+
 def TowerCrossCheck():
     """Every bought part number in the generated tower BoM must appear in the order list (or be replaced)."""
     order = Read(OrderMd)
     replaced = {"626": "626ZZ", "608": "608ZZ", "625-2Z": "6153K15", "MGN12H": "MGN12H", "MGN7H": "MGN7H",
                 "TB6600": "EASON TB6600", "GT2 6 mm": "3682N1", "2020-1201": "control box list",
-                "GX16-5": "control box list", "2168": "2168", "2167": "2167"}
+                "GX16-5": "control box list", "2168": "2168", "2167": "2167",
+                "D2F-01F": "purchase BoM (#475)"}
     n = 0
     for r in csv.DictReader(io.StringIO(Read(TowerBomCsv))):
         pn = r.get("Part number", "").strip()
@@ -1357,6 +1407,7 @@ def Main():
     LeadLines()
     ApplyRequotePrices()
     ApplyCnc()                   # ADDED (owner 2026-12-08)
+    Apply475()                   # ADDED (#475)
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
                  DiffuserCsv: "checked (spin coater lead)", OrderMd: "checked (storage lead)"}
     for ln in Lines:
