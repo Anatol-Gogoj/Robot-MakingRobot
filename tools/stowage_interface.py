@@ -508,21 +508,30 @@ _TabZ = (Faces["LibCeiling"] - 0.15, Faces["LibCeiling"] - 0.15 + 1.5)          
 _CArmZ = (BeamZ["Cart"] - BeamHolder["Down"] - 4.0, BeamZ["Cart"] - BeamHolder["Down"])            # 338.4..342.4
 _FlangeZ1 = _TabZ[0] + 2.5                                                                        # 339.35
 _SaddleZ = (Faces["LibCeiling"] + 0.5, _CArmZ[1])   # 337.5..342.4: over the StorageTie's keep-in (to 337), under C's rim
+# CHANGED (#480, C4; 12-09 tower teardown): each library arm's tab carries two M3 at least 10 apart (a tab's 8th field
+# lists its screws' (x, y); a tab without it has one screw at its centre), so one knock cannot turn the arm about a
+# single screw. The two -x arms' tabs grow along the plate's -x edge, parallel to their webs; A Tx's runs from the
+# plate's corner as a strip over the arm band to the bridge (its screws clear the StorageTie bracket's counterbores,
+# whose heads sit 0.2 under the plate's top, under the strip); B Tx's grows an ear toward -x, clear of the plain
+# cheek's draw screw (x 101.25, y 205.93) and C2's standoff. Every screw hole in the head plate stays at least 2.72
+# (SendCutSend's tap hole / 2 + 0.056 in, 6061 .187) from the plate's edges and holes, so SendCutSend taps it
 BeamMounts = dict(
     LibraryA=dict(
         Rx=[("arm", (9.88, 167.43), (45.6, 174.0), 6.0, _LibArmZ),
             ("box", 45.6, 48.1, 170.5, 177.5, _LibArmZ[0], _TabZ[1]),
-            ("tab", 48.1, 56.1, 170.0, 178.0, _TabZ[0], _TabZ[1])],
+            ("tab", 48.1, 56.1, 170.0, 188.0, _TabZ[0], _TabZ[1], ((52.1, 174.0), (52.1, 184.0)))],
         Tx=[("arm", (146.92, 141.54), (140.5, 150.8), 6.0, _LibArmZ),
             ("box", 138.0, 140.5, 149.5, 152.0, _LibArmZ[0], _TabZ[1]),
-            ("tab", 131.0, 138.0, 150.0, 157.0, _TabZ[0], _TabZ[1])]),
+            ("tab", 131.0, 138.0, 150.0, 157.0, _TabZ[0], _TabZ[1], ((135.0, 153.0), (118.0, 168.0))),
+            ("arm", (134.5, 153.5), (115.0, 170.64), 7.0, _TabZ)]),
     LibraryB=dict(
         Rx=[("arm", (13.46, 211.56), (45.6, 206.0), 6.0, _LibArmZ),
             ("box", 45.6, 48.1, 202.5, 209.5, _LibArmZ[0], _TabZ[1]),
-            ("tab", 48.1, 56.1, 202.0, 210.0, _TabZ[0], _TabZ[1])],
+            ("tab", 48.1, 56.1, 192.0, 210.0, _TabZ[0], _TabZ[1], ((52.1, 206.0), (52.1, 196.0)))],
         Tx=[("arm", (145.51, 258.69), (109.0, 212.5), 8.0, _LibArmZ),
             ("box", 105.5, 112.5, 209.1, 212.5, _LibArmZ[0], _TabZ[1]),
-            ("tab", 105.0, 113.0, 201.0, 209.1, _TabZ[0], _TabZ[1])]),
+            ("tab", 105.0, 113.0, 201.0, 209.1, _TabZ[0], _TabZ[1], ((109.0, 205.05), (100.0, 197.5))),
+            ("tab", 96.0, 105.5, 194.0, 201.5, _TabZ[0], _TabZ[1], ())]),
     CB1=dict(
         Rx=[("saddle", 294.8, 10.0, _SaddleZ),
             # 1.8 thick: its underside stays 1.1 over D's tube rim (339.5), which it passes 3.2 off in plan

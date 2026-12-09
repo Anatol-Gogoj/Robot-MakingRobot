@@ -530,7 +530,7 @@ Quote473Ref = "SendCutSend requote of the #473 files 2026-12-08 (#461, from 91ba
 def Requote473(ln, pid, price, how):
     """ADDED (#473): a line whose part #473 changed: to requote with tapping; #461's price in the note only."""
     ver, what = Changed473[pid]
-    if PartVersion(pid) != ver:
+    if PartVersion(pid) != ver and pid not in Changed480:     # CHANGED (#480): a later file is #480's to check
         Problem("%s: #473 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
     if pid in Quote473:
         p_, h_ = Quote473[pid]
@@ -546,6 +546,35 @@ def Requote473(ln, pid, price, how):
     ln["Price date"] = ""
     ln["Notes"] = ("REQUOTE %s WITH SENDCUTSEND TAPPING (#473): %s. %s quoted the previous file at $%.2f each (%s). "
                    % (ver, what, Requote461, price, how)) + ln["Notes"]
+
+
+# ADDED (#480, the 12-09 tower teardown set A): the SendCutSend parts whose shop file #480 changed: "to requote" until
+# requoted, the last quoted price kept in the note only. pid -> (version on this branch, what changed, the estimate of
+# the change from #461's quotes, or "")
+Changed480 = {}
+
+
+def ApplyChanged480():
+    """ADDED (#480): put the lines of Changed480 back to "to requote"; a part whose file is not the version named is a
+    problem, not a guess."""
+    seen = set()
+    for ln in Lines:
+        pid = ln["Vendor part number"]
+        if ln["Subsystem"] != "storage towers" or pid not in Changed480 or not ln["Vendor"].startswith("SendCutSend"):
+            continue
+        ver, what, est = Changed480[pid]
+        seen.add(pid)
+        if PartVersion(pid) != ver:
+            Problem("%s: #480 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
+        last = ("the last quote $%.2f each (%s, the previous file)" % (ln["Unit price"], ln["Price date"])
+                if isinstance(ln["Unit price"], (int, float)) else "no earlier price")
+        ln["Status"] = "to requote"
+        ln["Unit price"] = None
+        ln["Price date"] = ""
+        ln["Notes"] = ("REQUOTE %s (#480, 12-09 teardown): %s; %s%s. Order no SendCutSend countersinking. " % (
+            ver, what, last, ("; " + est) if est else "")) + ln["Notes"]
+    for pid in sorted(set(Changed480) - seen):
+        Problem("#480 change for %s matches no SendCutSend tower line" % pid)
 
 
 def ApplyCnc():
@@ -570,6 +599,8 @@ def ApplyCnc():
         seen.add(pid)
         ln["Tier"] = "Required"
         ln["Vendor"] = "SendCutSend CNC"
+        # ADDED (#480, C5): a Required CNC line is no longer "only if the PET-CF carriages fail"
+        ln["Notes"] = ln["Notes"].replace("only if the PET-CF printed carriages (#409) fail; ", "")
         ln["Status"] = "to buy"
         ln["Unit price"] = price
         ln["Price date"] = "2026-12-08"
@@ -911,6 +942,13 @@ def HandLines():
              "reamer route). Cuts +0.0025 to +0.01 over size per McMaster, inside H7's +0 to +0.018. The laser pilot "
              "is 15.5, more stock than a reamer takes: open it to about 15.75 first")):
         Add("Required", s, part, "McMaster-Carr", pn, qty, "pcs", price, "2026-12-08", ht, "to buy", use)
+    # ADDED (#480, C3; coordinator 2026-12-09): the countersinks of the laser parts are made in house on the lasered
+    # pilots (no SendCutSend countersinking)
+    Add("Required", s, "Countersink bit, 90 deg, HSS, 3 flutes, 1/2 in (12.7) body or larger", "McMaster-Carr", "-", 1,
+        "pcs", None, "", ht, "stock first",
+        "#480: every countersunk hole of a SendCutSend laser part arrives with its pilot lasered; countersink it in "
+        "house to the diameter its _holes.txt lists (M3 flat head 6.92, M4 about 9.2), about 30 s a hole. Part number "
+        "and price not read: use the lab's bit if it has one")
     Add("Required", s, "Thin hex nut M5 x 0.8, DIN 439B / ISO 4035, class 04 steel, 2.7 thick (cartridge idler axles)",
         "McMaster-Carr", "90695A037", 1, "pack of 100", 5.09, "2026-12-08",
         TowerBomCsv + " (cartridge idlers); tools/build_belt_elevator.py PC AxleNutX; " + ht, "to buy",
@@ -1334,6 +1372,7 @@ def Main():
     LeadLines()
     ApplyRequotePrices()
     ApplyCnc()                   # ADDED (owner 2026-12-08)
+    ApplyChanged480()            # ADDED (#480)
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
                  DiffuserCsv: "checked (spin coater lead)", OrderMd: "checked (storage lead)"}
     for ln in Lines:
