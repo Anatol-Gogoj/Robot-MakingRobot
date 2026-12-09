@@ -1,15 +1,17 @@
-15-12_Lib_spine_fin_v05_6061_4.76mm_1pcs_laser: holes and fits (tools/build_belt_elevator.py, #427)
+15-12_Lib_spine_fin_v06_6061_4.76mm_1pcs_laser: holes and fits (tools/build_belt_elevator.py, #427)
 
-Frame: millimetres from the corner of the part's bounding box, as in 15-12_Lib_spine_fin_v05_6061_4.76mm_1pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Frame: millimetres from the corner of the part's bounding box, as in 15-12_Lib_spine_fin_v06_6061_4.76mm_1pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
 Process: laser. Size 4.76 x 59.50 x 325.74.
 
 Laser holes are in the STEP, and so are the holes SendCutSend taps (at its sheet tap size: order the part with tapping). Every clearance hole and every countersink or counterbore pilot at least SendCutSend's least hole for this material and thickness is lasered (#480); its countersink or counterbore is made in house (listed below; order no SendCutSend countersinking). Every hole of this part is in the STEP (no template).
 
 Holes of the fastener table (screw size x length, head kind: joint):
-  H1       0.00    29.50    25.50  +x   5.5 clearance, through; laser (M5 x 16 SHCS: library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin)
-  H2       0.00    29.50    55.50  +x   5.5 clearance, through; laser (M5 x 16 SHCS: library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin)
-  H3       0.00    29.50   173.65  +x   4.8 clearance, through; laser (M4 x 10 SHCS: library fin to spine tube: 2 x M4, tapped in the tube's -x wall)
-  H4       0.00    29.50   283.65  +x   4.8 clearance, through; laser (M4 x 10 SHCS: library fin to spine tube: 2 x M4, tapped in the tube's -x wall)
+  H1       0.00     5.80    83.65  +x   M3 x 0.5 tapped through, drawn at 2.60 in the STEP (SendCutSend's sheet tap size; it drills to its own size); SendCutSend tap (sheet tapping; the rule ASSUMED until #461 confirms) (M3 x 16 SHCS: library cage fin socket to the spine fin: 1 x M3 socket head, tapped through the fin)
+  H2       0.00    56.50    83.65  +x   M3 x 0.5 tapped through, drawn at 2.60 in the STEP (SendCutSend's sheet tap size; it drills to its own size); SendCutSend tap (sheet tapping; the rule ASSUMED until #461 confirms) (M3 x 16 SHCS: library cage fin socket to the spine fin: 1 x M3 socket head, tapped through the fin)
+  H3       0.00    29.50    25.50  +x   5.5 clearance, through; laser (M5 x 16 SHCS: library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin)
+  H4       0.00    29.50    55.50  +x   5.5 clearance, through; laser (M5 x 16 SHCS: library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin)
+  H5       0.00    29.50   173.65  +x   4.8 clearance, through; laser (M4 x 10 SHCS: library fin to spine tube: 2 x M4, tapped in the tube's -x wall)
+  H6       0.00    29.50   283.65  +x   4.8 clearance, through; laser (M4 x 10 SHCS: library fin to spine tube: 2 x M4, tapped in the tube's -x wall)
 
 Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
   none
