@@ -324,11 +324,14 @@ PartFiles = {
     "LibCarriagePlateB": "15-19_Lib_carriage_plate_B_v07_6061_6.35mm_1pcs_laser",
     # CHANGED (#497): two layers (was one .375): 15-20 v05 the inner (.250), 15-107 the outer (.135 CRS, tapped)
     "LibBiasBar": "15-20_Lib_bias_bar_A_v05_mild_steel_6.35mm_1pcs_laser",
-    "LibBiasBarOuter": "15-107_Lib_bias_bar_A_outer_v01_mild_steel_3.43mm_1pcs_laser",
+    "LibBiasBarOuter": "15-116_Lib_bias_bar_A_outer_v01_mild_steel_3.43mm_1pcs_laser",
     # CHANGED (#410): v04, 17.0 deep (bias bar face). CHANGED (#439): v05 (B v04), the rack's pocket in the belt face
     # and grown in y to the rack's width (LA RackY)
     # CHANGED (#497): tab A v07 with no pocket and square nut windows; tab B printed in PET-CF with its pocket
-    "LibTabA": "15-21_Lib_tab_A_v07_steel_6.35mm_1pcs_laser",
+    "LibTabA": "15-21_Lib_tab_A_v07_mild_steel_1.52mm_1pcs_laser",
+    # ADDED (#497, storage lead 2026-12-09): tab A's back layer, the clamp screws' nut windows (its front layer 15-21
+    # is the lip the nuts bear on, so the clamp holds the tab)
+    "LibTabABack": "15-115_Lib_tab_A_back_v01_mild_steel_4.75mm_1pcs_laser",
     "LibTabB": "15-22_Lib_tab_B_v06_1pcs_N0.4_PET-CF",
     # CHANGED (#440): v03, the root notched over block 1's screw heads
     # CHANGED (#497): the arms' square nut windows; disc A two .187 layers (15-25 v03 the lower, 15-108 the upper);
@@ -336,14 +339,16 @@ PartFiles = {
     "LibPadArmA": "15-23_Lib_pad_arm_A_v05_mild_steel_6.35mm_1pcs_laser",
     "LibPadArmB": "15-24_Lib_pad_arm_B_v05_6061_6.35mm_1pcs_laser",
     "LibPadDiscA": "15-25_Lib_pad_disc_A_v03_mild_steel_4.75mm_1pcs_laser",
-    "LibPadDiscAUpper": "15-108_Lib_pad_disc_A_upper_v01_mild_steel_4.75mm_1pcs_laser",
+    "LibPadDiscAUpper": "15-117_Lib_pad_disc_A_upper_v01_mild_steel_4.75mm_1pcs_laser",
     "LibPadDiscB": "15-26_Lib_pad_disc_B_v04_6061_6.35mm_1pcs_laser",
     "LibPadRingA": "15-27_Lib_pad_ring_A_v05_mild_steel_3.43mm_1pcs_laser",
     "LibPadRingB": "15-28_Lib_pad_ring_B_v04_6061_3.18mm_1pcs_laser",
     # CHANGED (#442): v05, 6.35 off its bottom (it stands on the sole)
     # CHANGED (#441): v06, the pin access hole, the 626 lip, the inserts; upper v05, the clearance holes
-    "WormHousingLower": "15-29_Worm_housing_lower_lib_v06_1pcs_N0.4_PETG",
-    "WormHousingUpper": "15-30_Worm_housing_upper_lib_v05_1pcs_N0.4_PETG",
+    # CHANGED (#497, storage lead 2026-12-09): v07 and v06, their +y wall trimmed 0.6 (P HousingTrimY) so plate A's
+    # button heads pass it at MinGap
+    "WormHousingLower": "15-29_Worm_housing_lower_lib_v07_1pcs_N0.4_PETG",
+    "WormHousingUpper": "15-30_Worm_housing_upper_lib_v06_1pcs_N0.4_PETG",
     # CHANGED (#442): v03, on the sole, an L with an 8 deep foot (15 overall): machined from 5/8 in bar, not 7 mm plate
     # CHANGED (#441): v04, the blind 22 H7 seat from the cavity face with the 1.5 outboard lip
     # CHANGED (#427): v05, its holes; the cartridge's two (15-36 until v04) are the same part, so 4 pcs
@@ -444,7 +449,7 @@ PartFiles = {
     "LibArmRoot": "15-64_Lib_arm_root_block_A_v02_6061_bar_0.5x0.75in_1pcs_stock",
     "LibArmRootB": "15-84_Lib_arm_root_block_B_v01_6061_bar_0.5x0.75in_1pcs_stock",
     # ADDED (#439): the belt clamps' printed toothed racks and the library clamp plates (LA Rack, PC Groove)
-    "LibBeltRack": "15-69_Lib_belt_rack_v02_2pcs_N0.4_PET-CF",
+    "LibBeltRack": "15-69_Lib_belt_rack_v03_2pcs_N0.4_PET-CF",     # CHANGED (#497): v03, 21.0 long (RackEnd 1.5)
     "CartBeltRack": "15-70_Cart_belt_rack_v01_2pcs_N0.4_PET-CF",
     # ADDED (#427); CHANGED (#460): one per screw column, 8
     "CartBlockClamp": "15-86_Cart_block_clamp_bar_v02_mild_steel_1.9mm_8pcs_laser",
@@ -796,8 +801,10 @@ LA = dict(
     # (8.0 before), so their windows keep SqNutWeb to the tab's ends. Tab B (printed) has no room for a 5.5 nut behind
     # its pocket's 4.85 floor: its five M3 thread-form into printed pilots (no inserts, docs/storage/ASSEMBLY.md), the
     # edge screws on an axis TabBPilotX from its back face, so the pilot keeps a printed wall to the pocket's floor
-    TabAShift=1.5, TabAY1=202.2, TabNutIn=2.0, TabNutInMid=5.9, TabBPilotX=2.4, TabBPilotIn=9.65,
-    TabScrewN=3, TabScrewDepth=6.0, TabScrewPitch=7.3, RackToothRoot=1.0, PrintTol=0.2, LiftMargin=0.25,
+    # CHANGED (#497, storage lead): tab A is two laser layers, TabALayers (front .060, the lip; back .187, the windows)
+    TabAShift=1.5, TabAY1=202.3, TabNutIn=2.0, TabNutInMid=6.0, TabBPilotX=2.4, TabBPilotIn=9.65,
+    TabALayers=(1.52, 4.75), TabBTorque=0.25,
+    TabScrewN=3, TabScrewDepth=6.0, TabScrewPitch=7.2, RackToothRoot=1.0, PrintTol=0.2, LiftMargin=0.25,
     CheekHoleFloat=0.2,     # ADDED (#439, review): the draw screws' 3.4 holes on a 3.0 shank, the yoke's sideways float
     # CHANGED (v4): x 70.5..76.85 -> 69.0..75.35, 1.65 off the library worm housing (x 77), which the arm passes at the
     # low pads (arm bottom 75.4)
@@ -858,12 +865,12 @@ LA = dict(
     # nut window keeps SqNutWeb to the cheek's end and its slot SqNutWeb to the 625 bore, with the heads where #451 put
     # them clear of the beam standoffs CB1Tx and CB2Tx and arm BTx (the hub's +x screw moves out to 125.6); the head
     # plate's wide part follows CheekX
-    CheekT=6.35, CheekX=(94.8, 133.7), CheekBelowAxle=11.0, CheekGapHub=0.75,
-    CheekXSide={"hub": (94.8, 130.3), "plain": (96.55, 133.7)}, IdlerTakeUp=2.5,
+    CheekT=6.35, CheekX=(94.7, 133.8), CheekBelowAxle=11.0, CheekGapHub=0.75,
+    CheekXSide={"hub": (94.7, 130.5), "plain": (96.45, 133.8)}, IdlerTakeUp=2.5,
     # CHANGED (#497; coordinator ruling CS3.1): each draw screw goes into a DIN 562 square nut in a window CheekNutIn
     # under the cheek's top, its slot running the take-up past the screw's tip; the screws move inboard (3.0 and 3.25
     # from the cheeks' ends before) so each window keeps SqNutWeb to the cheek's ends: 15-14's holes follow
-    CheekScrewX={"hub": (99.5, 125.6), "plain": (101.25, 129.0)}, CheekScrewDepth=10.0, CheekTapDrill=2.5,
+    CheekScrewX={"hub": (99.5, 125.7), "plain": (101.25, 129.0)}, CheekScrewDepth=10.0, CheekTapDrill=2.5,
     CheekNutIn=2.0,
     CheekScrewL=14.0, CheekScrewHead=(5.5, 3.0), HeadWebX1=126.0, EdgeWallMin=1.75, EdgeLoadFrac=0.10,
     IdPul=dict(ToothW=7.0, FlangeR=8.0, FlangeT=1.0, HubR=6.5, HubL=6.5, BoreR=2.5),
@@ -1391,6 +1398,12 @@ WormFrames = {}     # ADDED (#441): each stage's placement and its hold-down, jo
 StudLen = [0.0]     # ADDED (#441): the studs' cut length, set by the worm stage checks for the BoM
 
 
+def HousingTrimY():
+    """ADDED (#497, storage lead 2026-12-09): the library worm housing's +y face: plate A's outer face less an M3 button
+    head (FastData Bhcs k) and MinGap, rounded down to 0.1 (159.4; 160.0 before)."""
+    return math.floor((LibCarriageY("A")["plateOut"] - FastData["M3"]["Bhcs"][1] - P["MinGap"]) * 10.0) / 10.0
+
+
 def WormStage(g, tower):
     """Housing halves, worm, wheel, bearings, coupler and motor, built in the local frame (u, v, z) and placed."""
     u0, u1 = P["Hu"]
@@ -1551,6 +1564,10 @@ def WormStage(g, tower):
         if ang:
             s.rotate(V(0, 0, 0), V(0, 0, 1), ang)
         s.translate(V(sx, wy, 0))
+        if tower == "lib" and nm in ("HousingLower", "HousingUpper"):
+            # ADDED (#497, storage lead 2026-12-09): the +y wall trimmed to HousingTrimY (7.0 -> 6.4), so plate A's
+            # button heads pass it at MinGap at the lowest pads
+            s = s.cut(Box(-1e3, 1e3, HousingTrimY(), 1e3, -1e3, 1e3)).removeSplitter()
         # CHANGED (v2): the cartridge housing is 1.5 mm narrower (PC["Hv"]), so its halves get their own STEP names;
         # with v1's shared names only the library housing was exported
         # CHANGED (#427): the cartridge's 608 carriers are the library's part (15-31, checked identical in Main)
@@ -1679,7 +1696,7 @@ def LibTabX(g, key):
     """Belt clamp tab x range: on the inner face of its run (A: -x run, B: +x run), on the mean line (v4)."""
     xs, f = P["LibShaftX"], LibRunFace(g)
     if key == "A":          # CHANGED (#497): tab A has no pocket, so it stands RackT behind the clamp line
-        return xs - f + LA["TabAShift"], xs - f + LA["TabAShift"] + LA["TabT"]
+        return xs - f + LA["TabAShift"], xs - f + LA["TabAShift"] + sum(LA["TabALayers"])
     return xs + f - LA["TabT"], xs + f
 
 
@@ -1950,9 +1967,16 @@ def LibCarriage(g, key, pad):
     rk = RackBox(g, key, zc)
     if key == "B":
         tab = tab.cut(rk).removeSplitter()
-    # CHANGED (#497): tab B is printed (PET-CF)
-    items.append(Item("CarriageTab" + key, grp, tab, "steel" if key == "A" else "printed", TolBlue, key,
-                      "LibTab" + key))
+        # CHANGED (#497): tab B is printed (PET-CF)
+        items.append(Item("CarriageTabB", grp, tab, "printed", TolBlue, key, "LibTabB"))
+    else:
+        # CHANGED (#497, storage lead): two laser layers, the front (belt side) the lip the clamp nuts bear on
+        xf_ = tx0 + LA["TabALayers"][0]
+        bb_ = tab.BoundBox
+        items.append(Item("CarriageTabA", grp, tab.common(Box(tx0 - 1, xf_, bb_.YMin - 1, bb_.YMax + 1, tz0 - 1, tz1 + 1)),
+                          "steel", TolBlue, key, "LibTabA"))
+        items.append(Item("CarriageTabA2", grp, tab.common(Box(xf_, tx1 + 1, bb_.YMin - 1, bb_.YMax + 1, tz0 - 1,
+                                                               tz1 + 1)), "steel", TolBlue, key, "LibTabABack"))
     items.append(Item("CarriageTabRack" + key, grp, rk, "printed", TolGreen, key, "LibBeltRack"))
     items.append(Item("CarriageTabClamp" + key, grp, ClampPlateBox(g, key, zc), "steel", Dark, key, "LibBeltClamp"))
     # arm (y-z plane) from the plate's outer face to past the pad centre, under the pad disc
@@ -4546,7 +4570,10 @@ NutData = {"M2": (4.0, 1.6), "M3": (5.5, 2.4), "M4": (7.0, 3.2), "M5": (8.0, 4.7
 SqNutData = {"M3": (5.5, 1.8)}
 SqNutWin = {"M3": (5.6, 2.0)}
 SqNutSlot = {"M3": 3.4}
-SqNutPast, SqNutWeb = 0.5, 1.9
+SqNutPast, SqNutWeb = 0.5, 2.0
+# ADDED (#497, storage lead 2026-12-09): the torque of every square nut joint: its highest preload (Mat TorqueK 0.15)
+# stays under the DIN 562 class 04 nut's proof load (380 MPa x the stress area, ASSUMED) / Mat StripSF
+SqNutTorque = 0.6
 
 
 def _OBox(p0, d, w, n, s, a, b):
@@ -5283,14 +5310,16 @@ def MovingFasteners(g, pads):
         rb_ = RackBox(g, key, zc).BoundBox
         for dz in LA["ClampScrewZ"]:
             if key == "A":
-                p0, d_, seat_ = V(cb.XMin, LA["ClampScrewY"], zc + dz), XP, rb_.XMax - cb.XMin
-                L_, st_ = SqNutScrewL("M3", seat_), ("CarriageTab" + key, "sqnut", seat_)
+                p0, d_ = V(cb.XMin, LA["ClampScrewY"], zc + dz), XP
+                seat_ = rb_.XMax - cb.XMin + LA["TabALayers"][0]
+                L_, st_ = SqNutScrewL("M3", seat_), ("CarriageTabA2", "sqnut", seat_)
             else:
                 p0, d_ = V(cb.XMax, LA["ClampScrewY"], zc + dz), XN
                 L_ = max(x for x in ScrewLengths if x <= cb.XMax - tx0 - HoleWallPrint + 1e-9)
                 st_ = ("CarriageTab" + key, "pilot", 0.0)
             out.append(F_(ClampLabel, "M3", "SHCS", p0, d_, L_,
-                          [("CarriageTabClamp" + key, "clear"), ("CarriageTabRack" + key, "clear"), st_], key))
+                          [("CarriageTabClamp" + key, "clear"), ("CarriageTabRack" + key, "clear")] +
+                          ([("CarriageTabA", "clear")] if key == "A" else []) + [st_], key))
         # tab to its carriage plate (#439): along y from the plate's outer face, edge-tapped in the tab's end
         txm = (tx0 + tx1) / 2
         thick = LA["PlateT"] + (LA["BiasY1"] - c["plateIn"] if key == "A" else 0.0)
@@ -5302,7 +5331,7 @@ def MovingFasteners(g, pads):
             if key == "A":
                 seat_ = thick + (LA["TabNutInMid"] if abs(dz) < 1e-6 else LA["TabNutIn"])
                 stack = [(pl, "clear"), ("BiasBarA", "clear"), ("BiasBarA2", "clear"),
-                         ("CarriageTab" + key, "sqnut", seat_)]
+                         ("CarriageTabA", "sqnut", seat_), ("CarriageTabA2", "sqnut", seat_)]
                 out.append(F_(TabLabel, "M3", "BHCS", V(txm, c["plateOut"], zc + dz), V(0, -s, 0),
                               SqNutScrewL("M3", seat_, BhcsLengths), stack, key))
             else:
@@ -5641,15 +5670,24 @@ def HoleChecks(g, fixed, refs):
     return out, bad
 
 
+# ADDED (#497): heads under MinGap over the travel in joints #497 does not change (HeadSweep reports them)
+HeadSweepKnown = {
+    "cartridge base bar to posts: 2 x M4 each": "the M4 socket heads on the base bar's top pass carriages C and D at "
+                                                "their lowest pads (#436's joint, first swept by #497): for the storage "
+                                                "lead (a low head or a relief in 15-44 and 15-45)",
+}
+
+
 def HeadSweep(g, fixed, refs):
     """ADDED (#497): HoleChecks seats every head at one snapshot; this sweeps them. Every socket, button or low head of
     a carriage's screws at every travel state (both towers, SweepSteps + 1 states, the other tower at both ends)
     against every part but its own joint's and its own carriage's (which move with it and are checked at the
     snapshot), and every such head of a fixed screw against every moving part at every state: at least HeadGap (LA,
-    the least gap a head may have; a bought head's size is exact, so the travel sweep's MinGap is not asked)."""
+    the travel sweep's MinGap, storage lead 2026-12-09). Joints that stood under it before #497 and are not its own
+    are listed in HeadSweepKnown with their reason and reported, not failed."""
     out, bad = ["Heads over the travel (ADDED #497): every proud head (socket, button, low) of a moving or fixed screw "
                 "against every part that moves past it, %d states per tower, the other tower at both ends, at least "
-                "HeadGap %.1f" % (P["SweepSteps"] + 1, LA["HeadGap"])], 0
+                "MinGap %.1f" % (P["SweepSteps"] + 1, P["MinGap"])], 0
     kinds = {"SHCS": "Shcs", "BHCS": "Bhcs", "low": "Low"}
 
     def HeadOf(f):
@@ -5657,7 +5695,7 @@ def HeadSweep(g, fixed, refs):
         return _Ax(f.P0, f.D, dk / 2, -k, -0.02)
     statics = [o for o in list(fixed) + list(refs) if o.Role not in ("belt", "zone")]
     fixedHeads = [(f, HeadOf(f)) for f in FixedFasteners(g) + MagazineFasteners(g) if f.Kind in kinds]
-    worst, fails = {}, []
+    worst, fails, known = {}, [], []
     for tower, other in (("lib", "cart"), ("cart", "lib")):
         for i in range(P["SweepSteps"] + 1):
             t = i / float(P["SweepSteps"])
@@ -5677,9 +5715,9 @@ def HeadSweep(g, fixed, refs):
                         key = (f.Label[:44], f.Mover, o.Name)
                         if key not in worst or d_ < worst[key][0]:
                             worst[key] = (d_, "%s t %.2f" % (tower, t))
-                        if d_ < LA["HeadGap"] - 1e-6:
-                            fails.append("%s head of '%s' at %s t %.2f / %s %.2f" % (f.Mover, f.Label[:44], tower, t,
-                                                                                      o.Name, d_))
+                        if d_ < P["MinGap"] - 1e-6:
+                            (known if f.Label in HeadSweepKnown else fails).append(
+                                "%s head of '%s' at %s t %.2f / %s %.2f" % (f.Mover, f.Label[:44], tower, t, o.Name, d_))
                 for f, hd in fixedHeads:
                     own = set(s_[0] for s_ in f.Stack)
                     for o in movers:
@@ -5689,14 +5727,17 @@ def HeadSweep(g, fixed, refs):
                         key = (f.Label[:44], "fixed", o.Name)
                         if key not in worst or d_ < worst[key][0]:
                             worst[key] = (d_, "%s t %.2f" % (tower, t))
-                        if d_ < LA["HeadGap"] - 1e-6:
-                            fails.append("fixed head of '%s' / %s %.2f at %s t %.2f" % (f.Label[:44], o.Name, d_,
-                                                                                       tower, t))
+                        if d_ < P["MinGap"] - 1e-6:
+                            (known if f.Label in HeadSweepKnown else fails).append(
+                                "fixed head of '%s' / %s %.2f at %s t %.2f" % (f.Label[:44], o.Name, d_, tower, t))
     fails = sorted(set(fails))
     bad += len(fails)
     out.append("  %s" % ("ok" if not fails else "FAILED: %d" % len(fails)))
     for x in fails[:20]:
         out.append("    " + x)
+    for lbl in sorted(set(k_ for k_ in HeadSweepKnown if any(lbl_ in x for x in known for lbl_ in (k_[:44],)))):
+        out.append("  reported, not failed (before #497): '%s': %s; least %s" % (
+            lbl, HeadSweepKnown[lbl], min((x.split(" / ")[-1] for x in known if lbl[:44] in x), default="-")))
     out.append("  tightest (head of / part, over the travel):")
     for (lbl, who, on), (d_, at) in sorted(worst.items(), key=lambda kv: kv[1][0])[:8]:
         out.append("    %-6s %-46s %-24s %5.2f at %s" % (who, lbl, on, d_, at))
@@ -5945,7 +5986,10 @@ def LibStructural(g, fixed):
             Lt = c["plateIn"] - min(LA["LoopY"] - P["BeltW"] / 2 - 1.0, LA["RackY"][0] - 1.0)    # CHANGED (#439)
             hP = LA["TabH"]
         tDisc = LA["PadDiscT"][key]
-        discTxt = "%s %.2f, tapered" % ("steel" if key == "A" else "6061", tDisc)
+        if key == "A":      # ADDED (#497, storage lead): two clamped layers taken as acting separately (stiffness)
+            tDisc = 2.0 ** (1.0 / 3.0) * LA["PadDiscLayerT"]
+        discTxt = "%s %.2f, tapered%s" % ("steel" if key == "A" else "6061", tDisc,
+                                          ", two .187 layers acting separately (#497)" if key == "A" else "")
         armTxt = "%s 6.35 x 30" % ("steel" if key == "A" else "6061")
         Ed, Sd = (Est, LA["SSt"]) if key == "A" else (E, LA["SAl"])
         tT = LA["TabT"] - LA["RackT"]     # CHANGED (#439): the tab's least thickness, at the rack's pocket
