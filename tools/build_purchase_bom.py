@@ -906,11 +906,11 @@ Read489 = {
 # fastener price read on McMaster's page 2026-12-09 by builder #496
 Retired496 = {"15-16": "RETIRED by #496: the floating 608 sits in the laser plate 15-113 (its line below; its seat "
                         "lasered as the 21.75 pilot and reamed with the carriers')"}
-# SendCutSend's quote of 15-113 v01 by builder #461 (2026-12-09, from 3ca4128, quote page only): (version, unit price,
-# what was quoted)
+# SendCutSend's quote of 15-113 v01 by builder #461 (2026-12-09; requoted from b19d546, the 21.75 pilot, the same price as
+# the 22.2 file of 3ca4128; quote page only): (version, unit price, what was quoted)
 Quote496 = ("v01", 8.28, "6061-T6 .375 laser, qty 1, cut only (deburring is not offered under 1 x 3 in), no DFM, "
             "review or hole-to-edge flags; arrives Mon Dec 14")
-Quote496Ref = "SendCutSend quote of the #496 file 2026-12-09 (#461)"
+Quote496Ref = "SendCutSend quote of the #496 file (b19d546, the 21.75 pilot) 2026-12-09 (#461)"
 
 
 def Apply496():
