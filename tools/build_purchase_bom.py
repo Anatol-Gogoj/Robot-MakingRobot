@@ -450,6 +450,8 @@ RequotePrices = {
     "15-42": (2.83, "6061-T6 .187, deburring not offered; arrives Dec 12", ""),
     "15-43": (2.86, "6061-T6 .187, deburring not offered; arrives Dec 12", ""),
     "15-46": (15.49, "deburred, the 2-piece unit price; arrives Dec 12", ""),
+    # ADDED (owner 2026-12-08, CNC everything; #461's comment of 20:52Z): 15-47 v04 laser .074 CRS
+    "15-47": (8.66, "A36/1008 .074 CRS, v04, deburred ($6.12 cut only); arrives Dec 12", ""),
     "15-63": (26.79, "MIC-6 cast plate .250, cut, qty 1, from the material list: config not read",
               " MIC-6 for the sole's flatness (#442); the 6061-T6 quote was 23.43 deburred. Read the full "
               "configuration (deburring, date) at ordering."),
@@ -468,6 +470,41 @@ RequotePrices = {
     "15-31": (102.29, "CNC 6061-T6, no finish, with roll taps (2 x M4 each), the 4-piece unit price; arrives Dec 14",
               " The owner mills the 22 H7 seats from the 21.5 pilots."),
 }
+
+
+# ADDED (owner 2026-12-08: "let's just get everything CNC'd since the cost isn't really that big of an issue"): the
+# machined tower parts that had no SendCutSend CNC price on the order go to SendCutSend CNC at #461's quotes of main's
+# files (comments of 2026-12-08 20:18Z and 20:52Z), no finish. pid -> (version quoted, unit price, what was quoted)
+CncPrices = {
+    "15-44": ("v06", 386.80, "CNC 6061-T6, 3 x M3 x 0.5 roll tap (+$6.00), no finish ($400.13 media blasted); ships Dec 14"),
+    "15-45": ("v06", 392.41, "CNC 6061-T6, 3 x M3 x 0.5 roll tap (+$6.00), no finish ($405.74 media blasted); ships Dec 14"),
+    "15-87": ("v01", 63.59, "CNC 6061-T6, 2 x M3 x 0.5 roll tap (+$6.00), no finish ($76.92 media blasted); ships Dec 14"),
+}
+
+
+def ApplyCnc():
+    """ADDED (owner 2026-12-08): put #461's SendCutSend CNC quotes on the lines of CncPrices, Required and to buy; a
+    part whose file on main is not the version quoted is a problem, not a guess."""
+    seen = set()
+    for ln in Lines:
+        pid = ln["Vendor part number"]
+        if ln["Subsystem"] != "storage towers" or pid not in CncPrices:
+            continue
+        ver, price, how = CncPrices[pid]
+        if PartVersion(pid) != ver:
+            Problem("%s: main has %s, #461 quoted %s" % (pid, PartVersion(pid), ver))
+            continue
+        seen.add(pid)
+        ln["Tier"] = "Required"
+        ln["Vendor"] = "SendCutSend CNC"
+        ln["Status"] = "to buy"
+        ln["Unit price"] = price
+        ln["Price date"] = "2026-12-08"
+        ln["Part"] = ln["Part"].replace(", fallback", "")
+        ln["Notes"] = ("%s: $%.2f each, %s %s. Owner 2026-12-08: every machined tower part is SendCutSend CNC (the "
+                       "PET-CF prints of #409 are parked). Was: " % (Requote461, price, ver, how)) + ln["Notes"]
+    for pid in sorted(set(CncPrices) - seen):
+        Problem("CNC price for %s matches no storage towers line" % pid)
 
 
 def ApplyRequotePrices():
@@ -689,7 +726,7 @@ def HandLines():
         "docs/storage/ORDER_2026-12-07.md (From stock)", "already ordered",
         "on an earlier request; prints for the towers, tip cap, diffuser, camera holder and operator panel")
     Add("Required", s, "PET-CF filament", "-", "-", 1, "set", None, "", "docs/storage/ORDER_2026-12-07.md (totals)",
-        "on hand", "for the catch basin and the PET-CF carriages (#409)")
+        "on hand", "for the catch basin (the cartridge carriages are SendCutSend CNC, owner 2026-12-08; #409 parked)")
 
     # Control box additions with no line in bom_frame.csv. The Z-crash input network goes with the Z-crash
     # switch, which the owner's issue puts in Required; the control box lead had it as Tier 1 (Gripper-B only).
@@ -1208,6 +1245,7 @@ def Main():
     HandLines()
     LeadLines()
     ApplyRequotePrices()
+    ApplyCnc()                   # ADDED (owner 2026-12-08)
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
                  DiffuserCsv: "checked (spin coater lead)", OrderMd: "checked (storage lead)"}
     for ln in Lines:
