@@ -6,18 +6,17 @@ Torques are for 8.8 steel screws with medium-strength threadlocker on the thread
 
 ## On arrival
 
-- Each 22 H7 seat arrives as a 21.5 pilot, 0.2 short of a blind seat's floor (#427): the owner bores it to 22.000..22.021 and faces the floor to its depth (+0.05/0), as the part's drawing PDF says. These are the four carriers 15-31 (the library's two and the cartridge's two are one part since #427) and the library shaft block 15-16. The idler cheeks' 625 seats (15-15, 15-68) arrive lasered at 15.5: ream them to 16 H7 (16.000..16.018). Check each with a bore gauge over its whole depth.
+- Each 22 H7 seat is a through bore that arrives as a 21.75 pilot (#481): ream it once to 22.000..22.021 with the 22 mm machine reamer (McMaster 8851A76, 19.03 straight shank) in the knee mill's 3/4 in R8 collet, the part clamped square in the vise with its seat axis on the spindle (indicate the pilot first), slow speed, cutting fluid, a steady feed through and out the far side, and the spindle stopped before the reamer is withdrawn. No boring head and no floor to face. These are the four carriers 15-31 (the library's two and the cartridge's two are one part since #427) and the library shaft block 15-16. The idler cheeks' 625 seats (15-15, 15-68) arrive lasered at 15.5: ream them to 16 H7 (16.000..16.018). Check each with a bore gauge over its whole depth.
 - SendCutSend taps every tapped hole its tapping rules allow (#473): those holes are in the part's STEP at its tap size, so order those parts with tapping; each `_holes.txt` says who taps each hole, and the check report's Part files section lists them. Holes the laser cannot cut (under the sheet's thickness, in its edge, countersunk, or tapped in house) are not in the laser files (#427); the pad arms' 3.4 nut holes are lasered, at SendCutSend's least hole (#473). Each such part has a `_template.pdf`: print it at 100 %, check its 50 mm bar, centre-punch through it, and drill and tap as its `_holes.txt` says. Tap edge holes on the mill in a vise (INTERFACE.md, the edge-tap rule).
-- Drill the spines' rail holes through the cut rails, not to the model's coordinates (#435): M3 tapped in the library tube (15-80) at the MGN12's 25 pitch, none on the foot; M2 tapped in the cartridge tube and the saddle at the MGN7's 15 pitch, 17 per rail, none within 2 of the saddle-to-tube joint or in the saddle's rail relief.
+- Drill the spines' rail holes through the cut rails, not to the model's coordinates (#435): M3 tapped in the library tube (15-80) in every second MGN12 rail hole (a 50 pitch) and both end holes, 7 per rail, none on the foot (#481; the skipped holes can be added later); M2 tapped in the cartridge tube and the saddle at the MGN7's 15 pitch, 17 per rail, none within 2 of the saddle-to-tube joint or in the saddle's rail relief.
 - Measure the cartridge spine tube's bore (15-37, nominal 12.95 square). The saddle spigot 15-60 is fitted to it at most 0.05 a side. Either mill a larger bar to size, or shim the 1/2 in bar with steel shim stock on its +x face and one y face. Never shim the -x face: the clamp screws go through it. Keep the shim off the 1.5 mm groove down each y face. Slide the spigot into the tube before anything is fastened: it must enter over its full 50 mm without force.
 - Pass each cartridge pad through its printed tube (15-61, 15-62), both ways, over the tube's full height, before assembly. Print the tubes with the axis vertical and the seam on the slot side, away from the pad's path.
 
 ## Library shaft block 15-16 (the floating bearing)
 
-- 15-16 holds the library shaft's third 608 as the floating bearing. #441 locates the shaft at the two carriers, so nothing pushes this bearing along the shaft.
-- Press the 608 into the block from its +y face (the open side of the blind seat) until its outer ring meets the 1.5 lip on the -y face. Push on the outer ring only.
-- The outer ring slides in the H7 seat. The model keeps at least 0.5 between the inner ring and every part on the shaft on both sides (the check report prints the gaps: 2.5 to the drive pulley's flange, 2.0 to the collar).
-- The lip's 19.6 hole clears the turning inner ring. Do not fit a washer between the lip and the bearing.
+- 15-16 holds the library shaft's third 608 (a plain 608, not flanged) as the floating bearing. #441 locates the shaft at the two carriers, so nothing pushes this bearing along the shaft.
+- The seat is a reamed 22 H7 through bore (#481). Slide the 608 into the middle of the block, 1.5 in from each face. Push on the outer ring only.
+- The outer ring slides in the bore. Its inner ring sits between the drive pulley's flange (-y) and the collar (+y), at least 0.5 from both (the check report prints the gaps: 2.5 and 2.0), and those bound its walk: at either end at least 5.0 of the outer ring stays in the bore (the check report's 15-16 line).
 
 ## Library spine foot 15-11 and tube
 
@@ -161,8 +160,10 @@ Before assembly:
   end), clamped in a V-block jig on the drill press, 2.0 HSS through the hub and the shaft at the hub's middle, 4.0
   from the tooth band. Use cutting oil, a sharp bit and a steady feed: 303 work-hardens if the bit rubs. Deburr and
   mark the wheel's clocking on the shaft.
-- Press each 608 into its carrier from the carrier's cavity face, against the lip. The seat is a 22 H7 counterbore
-  5.5 deep, so the bearing stands 1.5 out of the face.
+- Push each flanged F608 (McMaster 57155K629) into its carrier's reamed through bore from the carrier's cavity face,
+  until its flange (25 x 1.5) sits on that face (#481). The flange is the 1.5 that #441's 608 stood out of the face, so
+  the bearing's place, the spacers and the 0.2 end play do not change. Each flange stops its bearing moving outboard:
+  the shaft's thrust either way goes from a spacer into one bearing's inner ring and out through its flange.
 - No heat-set inserts. The lower half's 4 hold-down screws thread into the sole; at the left wall 2 M3 studs (threaded
   rod, cut to the BoM's length) run down through both halves into the sole; at the motor end the motor's 4 screws join
   the halves.
@@ -276,6 +277,8 @@ A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by f
 | Cartridge tube on the spigot | 2 x M4 x 6, from the -x face | 1.35 N.m | medium strength |
 | Library pad arm root block to the plate's ear (#440) | 2 x M4 x 25 socket head, from the block's free face | 2.0 N.m | medium strength |
 | Library pad arm to its root block (#440, #473) | 2 x M3 x 25 flat head, from the block's -x face through the arm, an ISO 7089 washer and an ISO 4032 class 8 M3 nut on the arm's +x face | 1.0 N.m | medium strength (Loctite 243 or equal) |
+| MGN12 rails to the library tube 15-80 (#481) | M3 x 8 socket head, every second rail hole and both end holes, 7 per rail, tapped in the tube's 3.175 wall | 0.6 N.m (ASSUMED: the highest preload within the wall's thread strip / 1.3; HIWIN's rail torque table not read) | none |
+| MGN7 rails to the cartridge spine 15-37 and the saddle 15-38 (#481) | M2 x 6 socket head, every hole, 17 per rail | 0.25 N.m (ASSUMED: the highest preload within the 8.8 bolt allowable) | none |
 | StorageTie -x bracket 15-88 to the head plate's arm (#458) | 2 x M3 x 8 socket head, in the arm's counterbores | 0.6 N.m | medium strength |
 | StorageTie to its brackets 15-88 and 15-87 (#458) | 2 x M3 x 8 socket head per end, from the tie's -y side | 0.6 N.m | medium strength |
 | StorageTie +x bracket 15-87 to the cartridge spine (#458) | 2 x M4 x 8 socket head, in its counterbores | 0.4 N.m at most (2.45 of thread in the tube's wall: an over-torque strips it with no warning) | medium strength |

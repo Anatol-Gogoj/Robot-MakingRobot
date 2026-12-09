@@ -205,6 +205,21 @@
 # (machined, stock), with the STEP as the shop gets it (ShopShape). #427 left the StorageTie's end joints out (no room in
 # the interface's keep-ins); #458 designs them (below).
 #
+# Teardown set B (#481; the 12-09 tower teardown C9, C12, C13, coordinator rulings and the storage lead's conditions).
+# CHANGED:
+#   bearing seats (C9): the four carriers 15-31 (v07) and 15-16 (v07) get 22 H7 through bores, ordered at a 21.75
+#   pilot and reamed once by the owner (PilotAllowBy; a 22 mm machine reamer, McMaster 8851A76, 19.03 shank in the knee
+#   mill's 3/4 in R8 collet), so no seat needs a boring head. The carriers' bearings are flanged F608-2Z (McMaster
+#   57155K629, drawing read 2026-12-09: width 7.00 over the flange, flange 25 x 1.5); each flange lies on its
+#   carrier's cavity face, where #441's 608 stood 1.5 out of it, so the bearing keeps #441's place: each flange stops
+#   its bearing moving outboard, the pair locates the shaft both ways, and the spacers, the 0.2 end play and the wheel
+#   are unchanged. 15-16 keeps a plain 608, now free to slide in its bore; its walk is bounded by its inner ring's
+#   gaps (the float check), with at least PillowWalkMin of the outer ring in the bore at either end.
+#   rail screws (C13): the MGN12 rails take an M3 in every second hole and both end holes (FX Mgn12Skip), 7 per rail
+#   (was 12), gated by a rail-screw row under Joints (RailScrewChecks) and the S1 chain with the rail's span between
+#   screws; every MGN7 screw stays (ruling). 15-80 v02.
+#   rails (C12): matched HIWIN sets, bought cut to the model's lengths; no model change (the purchase BoM).
+#
 # StorageTie end joints (#458; storage lead 2026-12-08, interface: SI TieJointKeep). Bent end tabs on the tie were ruled
 # out: SendCutSend's .074 mild steel bend (effective radius .063, die .472, cut features at least half the die from the
 # bend line, https://sendcutsend.com/bending-calculator/ and /guidelines/bend-deformation/) puts any hole beside a bend
@@ -256,7 +271,8 @@ def LoadGenerator(name):
 
 IF = LoadGenerator("build_stowage_interface.py")
 
-Version = "v20261208-L"     # CHANGED (#478): the cartridge pad's four comb notches (15-46 v04); v20261208-K
+Version = "v20261209-M"     # CHANGED (#481): reamed through seats, F608s at the carriers, the MGN12 rail screws in
+                            # every second hole; v20261208-L (#478): the cartridge pad's four comb notches (15-46 v04); v20261208-K
                             # (#473): the cheeks' 3.0 ligament, M3 nuts on the pad arms' root screws,
                             # SendCutSend's taps; v20261208-J (#458): the StorageTie's end joints (TieJoint);
                             # v20261208-I (#460): both MGN7H screw columns (RailX 243, 1/4 in carriage plates, square
@@ -288,7 +304,8 @@ PartFiles = {
     "LibIdlerCheek": "15-15_Lib_idler_cheek_hub_v06_6061_6.35mm_1pcs_laser",
     "LibIdlerCheekPlain": "15-68_Lib_idler_cheek_plain_v03_6061_6.35mm_1pcs_laser",
     # CHANGED (#436): v04, the blind 22 H7 seat with a 19.6 lip hole (the floating bearing); the owner mills it
-    "ShaftBlockLib": "15-16_Lib_shaft_block_v06_6061_10mm_1pcs_machined",
+    # CHANGED (#481): v07, the seat a 22 H7 through bore (21.75 pilot, reamed), no lip
+    "ShaftBlockLib": "15-16_Lib_shaft_block_v07_6061_10mm_1pcs_machined",
     "RailStopLib": "15-17_Lib_rail_stop_v04_1018_bar_0.1875x1.25in_2pcs_stock",
     # CHANGED (#440): v04, the ear behind the pad arm's root block
     "LibCarriagePlateA": "15-18_Lib_carriage_plate_A_v05_mild_steel_6.35mm_1pcs_laser",
@@ -312,7 +329,8 @@ PartFiles = {
     # CHANGED (#442): v03, on the sole, an L with an 8 deep foot (15 overall): machined from 5/8 in bar, not 7 mm plate
     # CHANGED (#441): v04, the blind 22 H7 seat from the cavity face with the 1.5 outboard lip
     # CHANGED (#427): v05, its holes; the cartridge's two (15-36 until v04) are the same part, so 4 pcs
-    "BearingCarrier": "15-31_Bearing_carrier_v06_6061_15mm_4pcs_machined",
+    # CHANGED (#481): v07, the seat a 22 H7 through bore (21.75 pilot, reamed) for an F608, no lip
+    "BearingCarrier": "15-31_Bearing_carrier_v07_6061_15mm_4pcs_machined",
     "FlangeHubSide": "15-32_Drive_flange_hub_side_v04_2pcs_N0.4_PETG",
     "FlangePlainSide": "15-33_Drive_flange_plain_side_v04_2pcs_N0.4_PETG",
     # CHANGED (#430): v04, the relief round the bottom idler axle's nut (PC NutRelief)
@@ -389,7 +407,8 @@ PartFiles = {
     "CartBlockClamp": "15-86_Cart_block_clamp_bar_v02_mild_steel_1.9mm_8pcs_laser",
     "LibBeltClamp": "15-72_Lib_belt_clamp_plate_v03_mild_steel_3.43mm_2pcs_laser",     # CHANGED (#460): .135 CRS
     # ADDED (#427): the library spine tube (drilled and tapped), and the angles this issue designs (FX, NewAngles)
-    "LibSpineTube": "15-80_Lib_spine_tube_v01_6061_tube_1.5x0.75x0.125in_1pcs_stock",
+    # CHANGED (#481): v02, the rail screws in every second rail hole and both end holes (FX Mgn12Skip)
+    "LibSpineTube": "15-80_Lib_spine_tube_v02_6061_tube_1.5x0.75x0.125in_1pcs_stock",
     "LibFootAngle": "15-81_Lib_foot_angle_v01_steel_angle_0.75x0.75x0.125in_2pcs_stock",
     "LibHeadAngle": "15-82_Lib_head_angle_v01_steel_angle_0.75x0.75x0.125in_2pcs_stock",
     # ADDED (#427, coordinator 2026-12-08; the owner prints the tie bases and clips, #414): the tie base
@@ -517,11 +536,16 @@ P = dict(
     RollPinL=30.0, RollPinShearN=600.0 * 4.44822, PinAccessR=1.5,
     # ADDED (#441): the hub faced 2.0 shorter (10 -> 8; McMaster lists hub 30 x 10, overall width 20)
     WheelHubFace=2.0,
-    # ADDED (#441): cross-located drive shafts (storage lead, 2026-12-07). Each carrier's 608 sits in a blind seat
-    # SeatDepth608 deep from the cavity face against an outboard lip with a 2 x LipR608 hole; SKF 608-2Z (skf.com, read
-    # 2026-12-07): d1 12.15, D2 19.2, da 10..12, Da max 20, C0 1.37 kN. A 22 H7 seat (22.000..22.021) is a clearance
-    # fit on the 608's 22 0/-0.009, so the seat alone holds the outer ring in no direction
-    SeatDepth608=5.5, LipR608=9.8, Spacer608=(4.05, 6.0), EndPlayEach=0.1,
+    # ADDED (#441): cross-located drive shafts (storage lead, 2026-12-07). SKF 608-2Z (skf.com, read 2026-12-07): d1
+    # 12.15, D2 19.2, da 10..12, Da max 20, C0 1.37 kN. A 22 H7 seat (22.000..22.021) is a clearance fit on the 608's
+    # 22 0/-0.009, so the seat alone holds the outer ring in no direction.
+    # CHANGED (#481, teardown C9): each carrier's seat is a 22 H7 through bore, reamed from a 21.75 pilot, and its
+    # bearing is a flanged F608, McMaster 57155K629 (608-2Z, drawing read 2026-12-09: flange OD 25.0 x 1.5, width 7.00
+    # over the flange). The flange lies on the carrier's cavity face, where #441's 608 stood 1.5 out of it, so the body
+    # is SeatDepth608 in the bore and each bearing keeps #441's place: the flange stops it moving outboard, each of the
+    # pair takes the thrust toward its own side, and the spacers, the 0.2 end play and the wheel do not move.
+    # F608Flange: (OD, thickness)
+    SeatDepth608=5.5, F608Flange=(25.0, 1.5), Spacer608=(4.05, 6.0), EndPlayEach=0.1,
     # ADDED (#441): cross-located worm shafts. SKF 626-2Z (skf.com, read 2026-12-08): D2 16.5, da 8.4..11, Da max 16.6,
     # C0 0.95 kN. The left 626 sits flush with the left wall's cavity face against a Lip626 lip, the rib's 626 against a
     # Lip626 shoulder on the rib's +u side, both with a 2 x LipR626 hole
@@ -773,10 +797,12 @@ LA = dict(
     IdPul=dict(ToothW=7.0, FlangeR=8.0, FlangeT=1.0, HubR=6.5, HubL=6.5, BoreR=2.5),
     Brg625=(5.0, 16.0, 5.0), Brg625C0=380.0, BrgSF=1.5,
     PillowT=10.0,           # CHANGED from 9 for the library block: 48.7 tall / 10 = 4.9, under the 6x rule
-    # ADDED (#436, storage lead): 15-16 holds the shaft's floating bearing, in a blind 22 H7 seat 8.5 deep from its +y
-    # face; the 1.5 lip on its -y face has a 19.6 hole (as #441's carriers: SKF 608 Da max 20, D2 19.2), so the lip
-    # bears on the outer ring only and never rubs the turning inner ring. The outer ring slides in the seat
-    PillowLipR=9.8, FloatGapMin=0.5,
+    # ADDED (#436, storage lead): 15-16 holds the shaft's floating bearing, a plain 608. CHANGED (#481, teardown C9):
+    # its seat is a 22 H7 through bore reamed from a 21.75 pilot (was blind 8.5 deep with a 19.6 lip on the -y face).
+    # The outer ring slides in the bore; the bearing's walk is bounded by its inner ring's gaps to the drive flange
+    # (-y) and the collar (+y), which the float check reads, and PillowWalkMin is the least length of the outer ring
+    # that stays in the bore at either end of that walk
+    FloatGapMin=0.5, PillowWalkMin=5.0,
     # CHANGED (v4): the base plate steps round carriage A's bias bar (x > 95.0 only from y 180.5)
     BaseStepX=95.0, BaseStepY0=180.5,
     # structural inputs (v2 brief, except where ASSUMED)
@@ -1385,11 +1411,15 @@ def WormStage(g, tower):
         CylX(P["MotorPilotD"] / 2, u1 - P["MotorPilotH"], u1, 0, zw)).fuse(
         CylX(P["MotorShaftD"] / 2, u1 - P["MotorShaftL"], u1 - P["MotorPilotH"], 0, zw))
     items.append(("Motor17HS08", motor, "bought", Dark, None))
-    # CHANGED (#441): each 608 sits in its carrier's blind seat, standing out of the cavity face by the lip
+    # CHANGED (#441): each 608 stands out of its carrier's cavity face by lip8. CHANGED (#481): an F608 whose flange
+    # (P F608Flange) is that part, on the cavity face (the low bearing's flange at its +v end, the high one's at -v)
     lip8 = b608[2] - P["SeatDepth608"]
     b8 = (v0 + lip8, v1 - lip8 - b608[2])
-    for nm, va in (("Bearing608WallLow", b8[0]), ("Bearing608WallHigh", b8[1])):
-        items.append((nm, RingY(b608[0] / 2, b608[1] / 2, va, va + b608[2], 0, zs), "bought", TolGrey, None))
+    fOD, fT = P["F608Flange"]
+    for nm, va, fa in (("Bearing608WallLow", b8[0], b8[0] + b608[2] - fT), ("Bearing608WallHigh", b8[1], b8[1])):
+        brg_ = RingY(b608[0] / 2, b608[1] / 2, va, va + b608[2], 0, zs).fuse(
+            RingY(b608[0] / 2, fOD / 2, fa, fa + fT, 0, zs)).removeSplitter()
+        items.append((nm, brg_, "bought", TolGrey, None))
     # ADDED (#441): the drive spacers, from the wheel's face and its hub's end to the 608s' inner rings
     ri8, ro8 = P["Spacer608"]
     items.append(("DriveSpacerFace", RingY(ri8, ro8, b8[0] + b608[2] + ep, -P["WheelFace"] / 2, 0, zs), "printed",
@@ -1418,13 +1448,9 @@ def WormStage(g, tower):
             plate_ = Box(-cw, cw, va, va + b608[2], SoleT, zs + b608[1] / 2 + 4.0)
             fv = (va + b608[2], va + b608[2] + fd) if va == v0 else (va - fd, va)
             foot_ = Box(-cw, cw, fv[0], fv[1], SoleT, fz)
-            # CHANGED (#441): a blind seat from the cavity face and a lip outboard (P SeatDepth608, LipR608)
-            if va == v0:
-                seat_ = CylY(b608[1] / 2, va + lip8, va + b608[2] + 1, 0, zs).fuse(
-                    CylY(P["LipR608"], va - 1, va + lip8 + 0.01, 0, zs))
-            else:
-                seat_ = CylY(b608[1] / 2, va - 1, va + P["SeatDepth608"], 0, zs).fuse(
-                    CylY(P["LipR608"], va + P["SeatDepth608"] - 0.01, va + b608[2] + 1, 0, zs))
+            # CHANGED (#481, teardown C9): a 22 H7 through bore (was #441's blind seat with a 19.6 lip outboard); the
+            # F608's flange bears on the cavity face
+            seat_ = CylY(b608[1] / 2, va - 1, va + b608[2] + 1, 0, zs)
             cpl_ = plate_.fuse(foot_).removeSplitter().cut(seat_)
             carrier.append(cpl_)
             cutBoxes += [plate_, foot_]
@@ -1507,11 +1533,10 @@ def ShaftAndBlocks(g, tower, pin, sx, wy, ang):
         t, w = LA["PillowT"], P["ShaftBlockW"] / 2
         z0 = LA["BaseT"]
         b0 = yb + (t - b608[2]) / 2
-        # CHANGED (#436, storage lead): a blind 22 H7 seat from the +y face down to the bearing's -y face, and a 19.6
-        # hole through the -y lip (LA PillowLipR), so the floating 608 is pressed in from +y against the lip
+        # CHANGED (#481, teardown C9): a 22 H7 through bore, reamed (was #436's blind seat from +y with a 19.6 lip
+        # hole on -y); the floating 608 slides in it
         blk = Box(sx - w, sx + w, yb, yb + t, z0, P["ShaftZ"] + b608[1] / 2 + 4).cut(
-            CylY(b608[1] / 2, b0, yb + t + 1, sx, P["ShaftZ"])).cut(
-            CylY(LA["PillowLipR"], yb - 1, b0 + 0.01, sx, P["ShaftZ"]))
+            CylY(b608[1] / 2, yb - 1, yb + t + 1, sx, P["ShaftZ"]))
         # CHANGED (v3, review): the pillow block is 6061 (it carries the belt's sustained pull; PETG would creep)
         items.append(Item("ShaftBlock%s_y%.0f" % (tower.capitalize(), yb), grp, blk, "cut", TolBlue, None,
                           "ShaftBlockLib"))
@@ -3625,6 +3650,14 @@ def NutScrewL(size, seat, kind="hex"):
 # pilot, PilotAllow under on diameter and PilotShort short of a blind seat's floor, finished on the mill (coordinator
 # 2026-12-08: SendCutSend CNC holds +-0.005 in and reads no drawing); the drawing PDF gives the finish size and fit
 PilotAllow, PilotShort = 0.5, 0.2
+# ADDED (#481, teardown C9): the 22 H7 seats (15-31, 15-16) are through bores the owner reams once from a 21.75 pilot
+# (a 22 mm machine reamer in the knee mill's 3/4 in R8 collet, docs/storage/ASSEMBLY.md); other seats keep PilotAllow
+PilotAllowBy = {22.0: 0.25}
+
+
+def PilotDia(dn):
+    """ADDED (#481): the pilot diameter the part STEP gets for a seat of nominal diameter dn."""
+    return dn - PilotAllowBy.get(dn, PilotAllow)
 
 
 class Fast:
@@ -3734,8 +3767,14 @@ FX = dict(
     # (#442: 5.65 of thread), the flat head's length to the foot's top (PC CarrierFoot), so no tip reaches the wheel
     CarrierTap=10.0,
     # MGN12 rail screws: M3 x 8 from the counterbore floor (HIWIN MGN12: hole counterbore depth ASSUMED 4.5, not read),
-    # pitch 25, the end distance set so no screw lands on the foot (#436: the rails seat on the tube only)
-    Mgn12Pitch=25.0, Mgn12Cb=4.5, Mgn12L=8.0,
+    # pitch 25, the end distance set so no screw lands on the foot (#436: the rails seat on the tube only).
+    # ADDED (#481, teardown C13): Mgn12Skip 2 screws every second rail hole, from the lowest one the foot leaves,
+    # and always the highest (both end screws kept); RailScrewChecks gates it (the screw rows and the S1 chain with the
+    # rail's span between screws). Mgn12Cbd: the counterbore's diameter (HIWIN MGN12R: 6.0, ASSUMED, not read).
+    # RailTorque: the rail screws' torque, N.m (ASSUMED: HIWIN's table not read), set by RailScrewChecks: M3 into
+    # the 6061 tube's 3.175 wall (the highest preload within its strip / 1.3), M2 into the steel spine 15-37 and the
+    # 1018 saddle (the highest preload within the 8.8 bolt allowable on 2.07 mm^2)
+    Mgn12Pitch=25.0, Mgn12Cb=4.5, Mgn12L=8.0, Mgn12Skip=2, Mgn12Cbd=6.0, RailTorque={"M3": 0.6, "M2": 0.25},
     # MGN7 rail screws: M2, pitch 15, first hole MgnE7 over the rail's bottom, so none lands in the saddle's rail relief
     # or on the saddle-to-tube joint (z 92.2..98); 17 per rail
     Mgn7Pitch=15.0, Mgn7E=9.15, Mgn7N=17, Mgn7Cb=2.4, Mgn7L=6.0, Mgn7SaddleTap=4.0,
@@ -3942,14 +3981,13 @@ def FixedFasteners(g):
     ra, rb = LA["RailZ"]
     n12 = int((rb - ra) // FX["Mgn12Pitch"]) + 1
     e12 = ((rb - ra) - (n12 - 1) * FX["Mgn12Pitch"]) / 2
+    zs12 = RailScrewZ12(fd["M3"]["Tap"])
     for key in ("A", "B"):
         c = LibCarriageY(key)
         s = c["sign"]
-        for i in range(n12):
-            z = ra + e12 + i * FX["Mgn12Pitch"]
-            if z - fd["M3"]["Tap"] / 2 < LA["FootZ1"] + 1.0:     # not into the foot (the rail seats on the tube only)
-                continue
-            out.append(F_("MGN12 rails to the spine tube: M3 at a 25 pitch, transfer-drilled from the cut rail", "M3",
+        for z in zs12:
+            out.append(F_("MGN12 rails to the spine tube: M3 in every second rail hole and both end holes (#481), "
+                          "transfer-drilled from the cut rail", "M3",
                           "SHCS", V(LA["RailX"], c["railTop"] - s * FX["Mgn12Cb"], z), V(0, -s, 0), FX["Mgn12L"],
                           [("Rail" + key, "bought"), ("SpineTube", "tap", 0.0)]))
     # PE lead on the spine's -y wall (#416: tapped M5, a star washer under the ring lug)
@@ -4782,6 +4820,12 @@ def LibStructural(g, fixed):
                                                 "UNDER THE 1.5 STATIC FACTOR"))
         if M2 / s * 1.5 > LA["BlockC0N"]:
             nbad[0] += 1
+        # ADDED (#481, teardown C13): each block's pull-off (the pitch couple over the block pitch) and its lateral
+        # force along x (the yaw couple of the loads' x offset from the rail, the far rim R farther), S1 and S2, the S1
+        # chain total and the far rim's lever, for RailScrewChecks
+        dxR = abs(cx - LA["RailX"])
+        STR["LibRail" + key] = dict(key=key, radS1=M1 / s, latS1=wh * dxR / s, radS2=M2 / s,
+                                    latS2=(wh * dxR + F2 * (dxR + R)) / s, tot=tot, Lfar=Lfar, s=s)
         Row("Spine (carriage %s stalled)" % key, "S2", "%.0f N.mm" % M2, None, None, M2 / sp["Zw"], LA["SAl"])
         T2 = (F2 + wh) * yoff
         Row("CarriagePlate%s" % key, "S2", "%.0f N.mm twist" % T2, None, None,
@@ -5073,18 +5117,55 @@ def WormStageChecks(g, fixed, refs, s2):
         sw = {n: byName[tw + n].Shape.BoundBox.XLength if tw == "Lib" else byName[tw + n].Shape.BoundBox.YLength
               for n in ("WormSpacerLeft", "WormSpacerRib")}
         tname = "library" if tw == "Lib" else "cartridge"
-        bad += Say("%s drive shaft: cross-located at its two 608s (blind seats, lips outboard); spacers on the wheel's "
+        bad += Say("%s drive shaft: cross-located at its two F608s (#481: through seats, each flange on its carrier's "
+                   "cavity face stops that bearing moving outboard); spacers on the wheel's "
                    "face and hub end touch them, and leave %.2f and %.2f to the inner rings: end play %.2f "
                    "(0.1 to 0.3, checked with feelers at assembly)" % (tname, d1, d2, playD), okD)
         bad += Say("%s worm shaft: cross-located at its two 626s (left lip, rib shoulder); spacers %.1f and %.1f long, "
                    "%.2f and %.2f to the inner rings: end play %.2f (0.1 to 0.3)" % (
                        tname, sw["WormSpacerLeft"], sw["WormSpacerRib"],
                        w1, w2, playW), okW)
-    okL = 19.2 <= 2 * P["LipR608"] <= 20.0 and 16.5 <= 2 * P["LipR626"] <= 16.6 and 2 * P["Spacer608"][1] <= 12.0 and \
+    # CHANGED (#481, teardown C9): the 608 lip is gone; the F608's flange bears on the carrier's cavity face
+    fOD, fT = P["F608Flange"]
+    okL = fOD - P["B608"][1] >= 2.0 and 2 * P["Spacer608"][1] <= 12.0 and 16.5 <= 2 * P["LipR626"] <= 16.6 and \
         8.4 <= 2 * P["Spacer626"][1] <= 11.0
-    bad += Say("abutments: 608 lip hole %.1f between SKF 608-2Z's D2 19.2 and Da max 20, its spacers %.1f OD under da "
-               "max 12; 626 lip and shoulder holes %.1f between D2 16.5 and Da max 16.6, its spacers %.1f OD in da "
-               "8.4..11" % (2 * P["LipR608"], 2 * P["Spacer608"][1], 2 * P["LipR626"], 2 * P["Spacer626"][1]), okL)
+    bad += Say("abutments: F608 flange %.1f x %.1f (McMaster 57155K629) on the carrier's cavity face round the 22 bore, "
+               "a %.2f wide ring; its spacers %.1f OD under the 608's da max 12; 626 lip and shoulder holes %.1f "
+               "between D2 16.5 and Da max 16.6, its spacers %.1f OD in da 8.4..11" % (
+                   fOD, fT, (fOD - P["B608"][1]) / 2, 2 * P["Spacer608"][1], 2 * P["LipR626"],
+                   2 * P["Spacer626"][1]), okL)
+    # ADDED (#481): the flange's thrust on the 6061 carrier face. The wheel's axial force is the worm's tangential
+    # force, at most the wheel's tangential force ft (tan(lead + friction) < 1 in a self-locking stage), so ft bounds
+    # it; the unbounded crash's the same way. Ring area pi / 4 (OD^2 - 22^2)
+    aF = math.pi / 4 * (fOD ** 2 - P["B608"][1] ** 2)
+    okF = ft / aF <= Mat["AlYield"] / Mat["YieldSF"]
+    bad += Say("F608 flange on the carrier face: S2 axial at most %.1f N (the wheel's Ft bounds it) on %.1f mm^2, "
+               "%.2f MPa (<= %.0f, 6061); an unbounded Z crash %.0f N, %.1f MPa" % (
+                   ft, aF, ft / aF, Mat["AlYield"] / Mat["YieldSF"], tC * 1000.0 / rW,
+                   tC * 1000.0 / rW / aF), okF)
+    # ADDED (#481, storage lead): each flange (OD 25 x 1.5, in the cavity) against the worm housing halves, as cut by
+    # the carriers, the sole and every other fixed part but its own carrier, the shaft and its spacer
+    for tw in ("Lib", "Cart"):
+        for side in ("Low", "High"):
+            brg = byName[tw + "Bearing608Wall" + side]
+            fl_ = [f_ for f_ in brg.Shape.Faces if f_.Surface.__class__.__name__ == "Cylinder" and
+                   abs(f_.Surface.Radius - fOD / 2) < 0.01]
+            fb_ = fl_[0].BoundBox if fl_ else brg.Shape.BoundBox
+            near_ = []
+            for it in fixed:
+                if it.Name == brg.Name or it.Role in ("belt", "zone") or it.Name.endswith("CommonShaft") or \
+                        "DriveSpacer" in it.Name or "BearingCarrier" in it.Name:
+                    continue
+                if not Near(brg.Shape, it.Shape, 10.0):
+                    continue
+                near_.append((Gap(brg.Shape, it.Shape), it.Name))
+            d_, w_ = min(near_ + [(99.0, "nothing within 10")])
+            okN = d_ >= 0.5 - 1e-9
+            bad += Say("%s F608 %s: flange (y or x %.2f..%.2f) to the nearest other fixed part %.2f (%s), the housing "
+                       "halves and the sole among %d checked (>= 0.5)" % (
+                           "library" if tw == "Lib" else "cartridge", side.lower(),
+                           fb_.YMin if tw == "Lib" else fb_.XMin, fb_.YMax if tw == "Lib" else fb_.XMax, d_, w_,
+                           len(near_)), okN)
     # the turning parts on the library shaft beside 15-16 (its block and its floating 608), less the shaft's end play
     # (storage lead, 2026-12-08: at least 0.5; the collar faces the seat's open 22 bore, so the block is farther)
     blk = [it for it in fixed if it.Name.startswith("ShaftBlockLib_y") or it.Name.startswith("Shaft608Lib_y")]
@@ -6395,12 +6476,24 @@ def SpineBaseJoints(g, fixed, refs, m2, mB):
                 lo = min(lo, (d_, it.Name))
             else:
                 hi = min(hi, (d_, it.Name))
-        ok = bool(near) and min(near)[0] >= LA["FloatGapMin"] - 1e-9 and lo[1] != "-" and hi[1] != "-"
+        # CHANGED (#481, teardown C9): the seat is a through bore, so nothing stops the outer ring: the bearing walks
+        # until its inner ring meets the part beside it (lo, hi), plus the shaft's end play; at either end of that walk
+        # at least PillowWalkMin of the outer ring stays in the bore
+        bn_ = {it_.Name: it_ for it_ in fixed}
+        playS = Gap(bn_["LibDriveSpacerFace"].Shape, bn_["LibBearing608WallLow"].Shape) + Gap(
+            bn_["LibDriveSpacerHub"].Shape, bn_["LibBearing608WallHigh"].Shape)
+        y0b, y1b = yb, yb + LA["PillowT"]
+        engLo = min(b1 - lo[0] - playS, y1b) - max(b0 - lo[0] - playS, y0b)
+        engHi = min(b1 + hi[0] + playS, y1b) - max(b0 + hi[0] + playS, y0b)
+        ok = bool(near) and min(near)[0] >= LA["FloatGapMin"] - 1e-9 and lo[1] != "-" and hi[1] != "-" and \
+            min(engLo, engHi) >= LA["PillowWalkMin"] - 1e-9
         bad += 0 if ok else 1
-        out.append("    15-16 at y %.0f: the floating 608 (y %.1f..%.1f) in a blind 22 H7 seat from +y, lip hole %.1f; its "
-                   "inner ring %.2f from %s at -y and %.2f from %s at +y, %d parts within 10 checked (>= %.1f, nothing "
-                   "locates it)  %s" % (yb, b0, b1, 2 * LA["PillowLipR"], lo[0], lo[1], hi[0], hi[1], len(near),
-                                        LA["FloatGapMin"], "ok" if ok else "FAILED"))
+        out.append("    15-16 at y %.0f: the floating 608 (y %.1f..%.1f) in a 22 H7 through bore (#481), the outer ring "
+                   "free to slide; its inner ring %.2f from %s at -y and %.2f from %s at +y, %d parts within 10 checked "
+                   "(>= %.1f, nothing locates it); walked to either stop (plus the end play %.2f) %.2f and %.2f of the "
+                   "outer ring stay in the bore (>= %.1f)  %s" % (
+                       yb, b0, b1, lo[0], lo[1], hi[0], hi[1], len(near), LA["FloatGapMin"], playS, engLo, engHi,
+                       LA["PillowWalkMin"], "ok" if ok else "FAILED"))
     return out, bad
 
 
@@ -6454,6 +6547,86 @@ def EdgeTapChecks(g):
         out.append("    %-40s %s: S1/S3 %.0f N, %.1f %% (< 10); S2 %.0f N: strip %.0f N, SF %.1f; wall %.2f x %.2f "
                    "engaged, burst SF %.1f (>= 1.5)  %s  (%s)" % (nm, sz, f1, 100 * frac, f2, strip, strip / f2, wall,
                                                                   le, burst, "ok" if ok else "FAILED", why))
+    return out, bad
+
+
+def RailScrewZ12(tap=2.5):
+    """ADDED (#481, teardown C13): the MGN12 rail screws' heights: the rail's holes at Mgn12Pitch, centred on the rail
+    (#427), none into the foot (#436), then every Mgn12Skip-th from the lowest and always the highest (both end screws
+    kept). tap: the M3 tap drill (FastData)."""
+    ra, rb = LA["RailZ"]
+    n12 = int((rb - ra) // FX["Mgn12Pitch"]) + 1
+    e12 = ((rb - ra) - (n12 - 1) * FX["Mgn12Pitch"]) / 2
+    zs = [ra + e12 + i * FX["Mgn12Pitch"] for i in range(n12)]
+    zs = [z for z in zs if z - tap / 2 >= LA["FootZ1"] + 1.0]
+    return [z for i, z in enumerate(zs) if i % FX["Mgn12Skip"] == 0 or i == len(zs) - 1]
+
+
+def RailScrewChecks(g):
+    """ADDED (#481, teardown C13; coordinator ruling: a rail-screw row before any hole is skipped). Each rail screw's
+    tension from a block's pull-off and its lateral force, the rail prying about its edge (lateral force x rail height
+    over half the rail's width), all on ONE screw: a block can stand over a single screw at any pitch, so this bound
+    does not change with the pitch. The pitch enters through the rail's span: a block pulling off between two screws
+    bends the rail (simply supported over the span, the section less its counterbore: (W - Cbd) H^3 / 12, ASSUMED), and
+    the lifted block tilts the carriage over the block pitch to the far rim; that is added to the S1 chain. Gates: S1,
+    the joint stays closed (load <= the lowest preload / 1.5); the preload within strip / StripSF; S2, the load within
+    strip / 1.5 and the bolt allowable; a joint that opens at S2 is reported (check the rail's straightness after a
+    stall). Library pitch: FX Mgn12Pitch x Mgn12Skip; MGN7 keeps every hole (ruling). HIWIN gives no rail-screw load
+    guidance in the catalog read (G99TE24-2410); the model is this generator's, ASSUMED."""
+    out, bad = ["  Rail screws (ADDED #481, teardown C13): a block's pull-off and lateral force on one screw (any pitch); "
+                "the span between screws in the S1 chain"], 0
+    kLo, kHi = Mat["TorqueK"]
+    aBo = Mat["BoltYield"] / Mat["YieldSF"]
+    As = {"M2": 2.07, "M3": 5.03}
+    pitch12 = FX["Mgn12Pitch"] * FX["Mgn12Skip"]
+    # (label, size, d, tapped wall, its yield, rail W, H, Cbd, loads per block, pitch now, pitch before)
+    rows = [("library MGN12 into the 6061 tube", "M3", 3.0, LA["SpineWall"], Mat["AlYield"], LA["RailW"], LA["RailH"],
+             FX["Mgn12Cbd"], [STR["LibRail" + k] for k in "AB" if "LibRail" + k in STR], pitch12, FX["Mgn12Pitch"]),
+            ("cartridge MGN7 into the steel spine 15-37", "M2", 2.0, PC["SpineWall"], Mat["StYield"], PC["RailWR"],
+             PC["RailHR"], 4.2, [STR["CartRail" + k] for k in "CD" if "CartRail" + k in STR], FX["Mgn7Pitch"],
+             FX["Mgn7Pitch"])]
+    for lab, sz, d, wall, yld, W, H, cbd, loads, pNow, pWas in rows:
+        if not loads:
+            out.append("    %s: no block loads recorded  FAILED" % lab)
+            bad += 1
+            continue
+        tq = FX["RailTorque"][sz]
+        pLo, pHi = tq * 1000.0 / (kHi * d), tq * 1000.0 / (kLo * d)
+        le = wall - Mat["LeadIn"][sz]
+        strip = math.pi * d * le / 2.0 * 0.58 * yld
+        t1 = max(L["radS1"] + L["latS1"] * H / (W / 2) for L in loads)
+        t2 = max(L["radS2"] + L["latS2"] * H / (W / 2) for L in loads)
+        ok1 = t1 <= pLo / 1.5 + 1e-9
+        okP = pHi <= strip / Mat["StripSF"] + 1e-9
+        ok2 = t2 <= strip / 1.5 + 1e-9 and max(t2, pHi) / As[sz] <= aBo + 1e-9
+        ok = ok1 and okP and ok2
+        bad += 0 if ok else 1
+        out.append("    %s: %s at %.2f N.m (ASSUMED), preload %.0f..%.0f N; %.2f engaged, strip %.0f N. Per screw S1 %.0f N "
+                   "(closed: <= %.0f, SF %.1f), S2 %.0f N (strip / 1.5 %.0f; bolt %.0f MPa <= %.0f); preload <= strip "
+                   "/ %.1f: %s; S2 %s  %s" % (
+                       lab, sz, tq, pLo, pHi, le, strip, t1, pLo / 1.5, pLo / max(t1, 1e-9), t2, strip / 1.5,
+                       max(t2, pHi) / As[sz], aBo, Mat["StripSF"], "yes" if okP else "NO",
+                       "keeps the joint closed" if t2 <= pLo else "opens the joint (reported: check the rail's "
+                       "straightness after a stall)", "ok" if ok else "FAILED"))
+        # the span: a block pulling off mid-span between two screws (S1), the carriage's tilt to the far rim
+        I_ = (W - cbd) * H ** 3 / 12.0
+        for L in loads:
+            if "tot" not in L:
+                continue
+            dNow = L["radS1"] * pNow ** 3 / (48 * Mat["StE"] * I_)
+            dWas = L["radS1"] * pWas ** 3 / (48 * Mat["StE"] * I_)
+            rim = dNow / L["s"] * L["Lfar"]
+            totN = L["tot"] + rim
+            okS = totN <= LA["PadS1Limit"] + 1e-9
+            bad += 0 if okS else 1
+            out.append("      carriage %s, S1 span %.0f (was %.0f): the rail lifts %.5f (was %.5f) under %.1f N mid-span (I %.0f mm^4), "
+                       "%.4f at the far rim over the block pitch %.1f: the S1 chain %.4f + %.4f = %.4f (<= %.2f)  %s" % (
+                           L["key"], pNow, pWas, dNow, dWas, L["radS1"], I_, rim, L["s"], L["tot"], rim, totN,
+                           LA["PadS1Limit"], "ok" if okS else "FAILED"))
+    out.append("    MGN12: %d screws per rail at a %.0f pitch with both end screws (#481; %s 25); MGN7: every hole, %d per "
+               "rail at %.0f (ruling: the thin steel spine keeps them all)" % (
+                   len(RailScrewZ12(FastData["M3"]["Tap"])), pitch12, "Mgn12Skip %d over" % FX["Mgn12Skip"], FX["Mgn7N"],
+                   FX["Mgn7Pitch"]))
     return out, bad
 
 
@@ -6705,6 +6878,9 @@ def Joints(g, fixed, refs=()):
         bad += 0 if ok else 1
         out.append("  %-62s %6.0f N per bolt  %6.1f MPa (<= %.0f, %s) %s  (%s)" % (
             name, force, sig, lim, "shear" if shear else "tension", "ok" if ok else "FAILED", why))
+    rl_, rb_ = RailScrewChecks(g)      # ADDED (#481, teardown C13): the rail screws, their pitch gated
+    out += rl_
+    bad += rb_
     el, eb = EdgeTapChecks(g)          # ADDED (#427): the edge-tap rule, the storage lead's wording of 2026-12-08
     out += el
     bad += eb
@@ -7590,6 +7766,12 @@ def LigamentChecks(g, fixed):
         seat = [f_ for f_ in g_["faces"] if f_[0] == "Cylinder" and abs(2 * f_[1] - dn) < 0.02]
         s0, s1 = min(f_[2] for f_ in seat), max(f_[3] for f_ in seat)
         b = s1 - s0
+        # CHANGED (#481, storage lead): a through seat bears only over the outer ring's length in it: an F608's body
+        # (SeatDepth608, the flange is outside) in a carrier, the floating 608's least length in 15-16 over its walk
+        # (at least PillowWalkMin, the 15-16 float check)
+        bLen = {"BearingCarrier": P["SeatDepth608"], "ShaftBlockLib": LA["PillowWalkMin"]}.get(key)
+        if bLen is not None:
+            b = min(b, bLen)
         c = g_["p"] + g_["d"] * ((s0 + s1) / 2)
         seg = Part.LineSegment(c, c + dirn * 60.0).toShape().common(it.Shape)
         ts = sorted(tuple(sorted(((e.Vertexes[0].Point - c).Length, (e.Vertexes[-1].Point - c).Length)))
@@ -7603,7 +7785,7 @@ def LigamentChecks(g, fixed):
         ring = {k: 6 * (f * (dn + t) / 2 / math.pi) / (b * t ** 2) for k, f in loads.items()}
         ok = all(sig[k] <= aAl + 1e-9 for k in ("S1", "S2"))
         bad += 0 if ok else 1
-        out.append("  %-22s 6061, %.0f seat %.2f long, ligament %.2f %s it: S1 %.0f N %.1f MPa, S2 %.0f N %.1f MPa "
+        out.append("  %-22s 6061, %.0f seat, %.2f of it bearing, ligament %.2f %s it: S1 %.0f N %.1f MPa, S2 %.0f N %.1f MPa "
                    "(<= %.0f; ring model S1 %.1f, S2 %.1f)%s  %s" % (
                        it.Name, dn, b, t, "over" if dirn.z > 0 else "under", loads["S1"], sig["S1"], loads["S2"],
                        sig["S2"], aAl, ring["S1"], ring["S2"],
@@ -8087,6 +8269,10 @@ def CartStructure(g):
         # the couple's forces on the outer blocks (radial from pitch, lateral from yaw), summed as one load against C0
         arm = max(zb) - min(zb)
         pb = (mxb + myb) / arm
+        # ADDED (#481, teardown C13): the per-block pull-off and lateral force, S2 and (scaled to the S1 pad load) S1
+        f1_ = Mat["NCart"] * Mat["CartN"] + wt[k]
+        STR["CartRail" + k] = dict(radS2=mxb / arm, latS2=myb / arm, radS1=mxb / arm * f1_ / f2[k],
+                                   latS1=myb / arm * f1_ / f2[k])
         fs = PC["BlkC0"] / pb
         ok = fs >= Mat["BlkSF"]
         bad[0] += 0 if ok else 1
@@ -8433,7 +8619,7 @@ ShaftStockL = 200.0
 BomBoughtMatch = [
     (r"^(Lib|Cart)Motor17HS08$", "Motor"), (r"^(Lib|Cart)Worm$", "Worm"), (r"^(Lib|Cart)Wheel$", "Wheel"),
     (r"^(Lib|Cart)WormShaft$", "WormShaft"), (r"^(Lib|Cart)Coupler$", "Coupler"), (r"^(Lib|Cart)RollPin$", "RollPin"),
-    (r"^(Lib|Cart)Bearing626", "B626"), (r"^(Lib|Cart)Bearing608|^Shaft608", "B608"), (r"^Idler625_", "B625"),
+    (r"^(Lib|Cart)Bearing626", "B626"), (r"^(Lib|Cart)Bearing608", "F608"), (r"^Shaft608", "B608"), (r"^Idler625_", "B625"),
     (r"^(Lib|Cart)CommonShaft$", "Shaft8"), (r"^PulleyDrive", "Pulley30T"), (r"^CollarDrive", "Collar8"),
     (r"^PulleyIdlerAB$", "Idler20TLib"), (r"^IdlerShaftAB$", "Shaft5"), (r"^IdlerPulleyCD", "Idler20TCart"),
     (r"^IdlerAxleCD", "AxleM5"), (r"^IdlerNutCD", "NutM5Thin"), (r"^SpacerHeadCD", "SpacerM4"),
@@ -8469,8 +8655,14 @@ BomBought = {
     "B626": ("Drive", "Ball bearing 626, 6 x 19 x 6", "pcs", False, "steel", "bought", "-", "626", "CHOSEN", "-",
              "worm shaft, in the housing's left wall and rib (P B626); standard size, no brand named"),
     "B608": ("Drive", "Ball bearing 608, 8 x 22 x 7", "pcs", False, "steel", "bought", "-", "608", "CHOSEN", "-",
-             "common shafts: two per stage in the 6061 carriers, one in the library pillow block (P B608); standard "
+             "the library pillow block 15-16, the floating bearing in its reamed through bore (P B608, #481); standard "
              "size, no brand named"),
+    # ADDED (#481, teardown C9): the carriers' flanged bearings
+    "F608": ("Drive", "Flanged ball bearing F608-2Z, 8 x 22 x 7, flange 25 x 1.5", "pcs", False, "steel", "bought",
+             "McMaster-Carr", "57155K629", "CHOSEN", "#481",
+             "common shafts: two per stage in the 6061 carriers 15-31, the flange on the carrier's cavity face, so each "
+             "takes the thrust toward its own side (P F608Flange; McMaster drawing read 2026-12-09: width 7.00 over the "
+             "flange, flange 25 x 1.5, ABEC 3, shielded)"),
     "B625": ("Drive", "Ball bearing 625-2Z, 5 x 16 x 5", "pcs", False, "steel", "bought", "SKF", "625-2Z", "CHOSEN",
              "-", "library top idler shaft, one per 6061 cheek; C0 0.38 kN (SKF table read through RS Components, "
              "2026-11-28, LA Brg625)"),
@@ -8630,21 +8822,21 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                  "TieBracketP": ("CHOSEN", "-", "SendCutSend CNC from 6061: an L block (the lower part across the "
                                                 "spine's face, the upper part on the tie's +y face), 2 x M4 counterbored "
                                                 "along x, 2 x M3 tapped along y"),
-                 "BearingCarrier": ("CHOSEN", "-", "machined: the carriers locate the drive shafts' 608s and so set "
+                 "BearingCarrier": ("CHOSEN", "-", "machined: the carriers locate the drive shafts' F608s and so set "
                                                    "the worm-to-wheel mesh, which a laser-cut seat (+-0.127, kerf "
                                                    "taper) does not hold; the library's two and the cartridge's two are "
                                                    "one part (#427, checked identical); SendCutSend CNC (#472), the 22 "
-                                                   "H7 seat bored by the owner (2026-12-07) from the STEP's pilot; 2 x "
-                                                   "M4 in the foot from below, roll-tapped by SendCutSend (#473)"),
+                                                   "H7 seat a through bore reamed by the owner from the STEP's 21.75 "
+                                                   "pilot (#481); 2 x M4 in the foot from below, roll-tapped by "
+                                                   "SendCutSend (#473)"),
                  # ADDED (#436, #443)
                  "LibSpineFoot": ("CHOSEN", "-", "SendCutSend CNC from 6061: the foot with its integral spigot (LA "
                                                  "FootSpigot), the 2 x M5 tapped through the spigot, the 0.3 relief "
                                                  "under each rail; holes for the rail stops and the base per #427"),
-                 "ShaftBlockLib": ("CHOSEN", "-", "machined: the floating bearing's blind 22 H7 seat, 8.5 deep from "
-                                                  "the +y face, a 19.6 hole through the -y lip; SendCutSend CNC "
-                                                  "(#472) with the seat as a pilot, which the owner bores (knee mill, "
-                                                  "boring head); its base holes per #427, #442, roll-tapped by "
-                                                  "SendCutSend (#473)"),
+                 "ShaftBlockLib": ("CHOSEN", "-", "machined: the floating bearing's 22 H7 seat, a through bore "
+                                                  "(#481); SendCutSend CNC (#472) with the seat as a 21.75 pilot, "
+                                                  "which the owner reams (knee mill, 22 mm reamer); its base holes per "
+                                                  "#427, #442, roll-tapped by SendCutSend (#473)"),
                  "CartSaddle": ("CHOSEN", "-", "McMaster 9143K19 (1018, 3/4 x 3/4 in, 1/2 ft): cut to length, the -x "
                                                "face ground to the drawn width, a 5.5 hole along its axis, the 0.3 x 3 "
                                                "relief band under each rail at its top"),
@@ -8807,8 +8999,10 @@ def BomFasteners(g, n, items):
     rows += [
         ("motor to worm housing: 4 x M3 per NEMA 17 face", None, [("M3 screw", 4)]),
         # CHANGED (#427): the rail screws are the fastener table's (none on the library foot; 17 per MGN7 rail)
-        ("MGN12 rails to the spine tube: M3 at a 25 pitch, transfer-drilled from the cut rail", 0,
-         [("M3 screw", tableN["MGN12 rails to the spine tube: M3 at a 25 pitch, transfer-drilled from the cut rail"])]),
+        ("MGN12 rails to the spine tube: M3 in every second rail hole and both end holes (#481), transfer-drilled "
+         "from the cut rail", 0,
+         [("M3 screw", tableN["MGN12 rails to the spine tube: M3 in every second rail hole and both end holes "
+                              "(#481), transfer-drilled from the cut rail"])]),
         ("MGN7 rails to the spine and saddle: M2 at a 15 pitch, transfer-drilled from the cut rail", 1,
          [("M2 screw", tableN["MGN7 rails to the spine and saddle: M2 at a 15 pitch, transfer-drilled from the cut "
                               "rail"])]),
@@ -9195,9 +9389,10 @@ def BomRows(g, fixed, moving):
 #     each, to print at 100 % and centre-punch).
 # The seats (ISO 286-2 H7: 22 is +0.021/0, 16 is +0.018/0) and their depths come from the model; the fits are the
 # storage lead's (#427: outer ring stationary, light radial load).
-SeatFits = {"BearingCarrier": (22.0, "608-2Z outer ring", "P SeatDepth608 from the cavity face, a 1.5 lip outboard"),
+SeatFits = {"BearingCarrier": (22.0, "F608-2Z outer ring (flanged, McMaster 57155K629)",
+                               "through, the flange on the cavity face (#481)"),
             "ShaftBlockLib": (22.0, "608-2Z outer ring (the floating bearing: it slides in the seat)",
-                              "8.5 deep from the +y face, a 1.5 lip on the -y face"),
+                              "through (#481)"),
             "LibIdlerCheek": (16.0, "625-2Z outer ring", "through"),
             "LibIdlerCheekPlain": (16.0, "625-2Z outer ring", "through")}
 H7Up = {22.0: 0.021, 16.0: 0.018}      # ISO 286-2, H7 upper deviation for 18..30 and 10..18 (lower deviation 0)
@@ -9522,7 +9717,7 @@ def ShopShape(key, sh, recs):
                     a0 = s0 + PilotShort            # the floor (the lip) at s0
                 else:
                     a1 = s1 - PilotShort
-            out = out.cut(_Plug(g_, dn / 2 - PilotAllow / 2, a0 - (0.01 if not lip else 0.0), a1 + (0.01 if not lip else 0.0)))
+            out = out.cut(_Plug(g_, PilotDia(dn) / 2, a0 - (0.01 if not lip else 0.0), a1 + (0.01 if not lip else 0.0)))
             notes.append((g_, "pilot"))
     if BomMadeVendor.get(key, "").startswith("SendCutSend (CNC)"):
         for rec in recs:
@@ -9739,10 +9934,17 @@ def WritePartNotes(outDir, key, it, shopNotes, fasts, textOnly=False):
         lines.append(RecLine(n + 1, rec, bbMin, it, key))
     if key in SeatFits:
         dn, what, where = SeatFits[key]
-        lines += ["", "Fits:",
-                  "  %.0f H7 seat (%.3f..%.3f) for the %s, %s; outer ring stationary, light radial load (#427). The "
-                  "STEP has a %.1f pilot, %.1f short of a blind seat's floor: bore it to size on the mill and face the "
-                  "floor to its depth, +0.05/0." % (dn, dn, dn + H7Up[dn], what, where, dn - PilotAllow, PilotShort)]
+        if dn in PilotAllowBy:      # CHANGED (#481, storage lead): a through seat, reamed
+            lines += ["", "Fits:",
+                      "  %.0f H7 seat (%.3f..%.3f) for the %s, %s; outer ring stationary, light radial load (#427). "
+                      "Ream %.0f H7 through from a %.2f pilot (the STEP's; a through bore, no floor to face)." % (
+                          dn, dn, dn + H7Up[dn], what, where, dn, PilotDia(dn))]
+        else:
+            lines += ["", "Fits:",
+                      "  %.0f H7 seat (%.3f..%.3f) for the %s, %s; outer ring stationary, light radial load (#427). The "
+                      "STEP has a %.1f pilot, %.1f short of a blind seat's floor: bore it to size on the mill and face "
+                      "the floor to its depth, +0.05/0." % (dn, dn, dn + H7Up[dn], what, where, PilotDia(dn),
+                                                            PilotShort)]
     # CHANGED (#458): every other round face listed (HoleCoverage), not only counted
     cov = CoverLines(key, it, HoleCoverage(key, it, recs), bbMin)
     lines += ["", "Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, "
@@ -9922,8 +10124,12 @@ def WriteDrawing(outDir, key, it, shop, recs):
         lines.append(PartNotesExtra[key][:215])
     if key in SeatFits:
         dn, what, where = SeatFits[key]
-        lines.append("FIT: %.0f H7 (%.3f..%.3f) for the %s, %s; depth +0.05/0. The STEP has a %.1f pilot." % (
-            dn, dn, dn + H7Up[dn], what, where, dn - PilotAllow))
+        if dn in PilotAllowBy:      # CHANGED (#481): a through seat, reamed
+            lines.append("FIT: %.0f H7 (%.3f..%.3f) for the %s, %s. REAM %.0f H7 THROUGH FROM A %.2f PILOT." % (
+                dn, dn, dn + H7Up[dn], what, where, dn, PilotDia(dn)))
+        else:
+            lines.append("FIT: %.0f H7 (%.3f..%.3f) for the %s, %s; depth +0.05/0. The STEP has a %.1f pilot." % (
+                dn, dn, dn + H7Up[dn], what, where, PilotDia(dn)))
     lines.append("General tolerances ISO 2768-m. Break sharp edges 0.2 to 0.5. Material and stock: the file name; "
                  "BoM 15-10_Belt_elevator_v04_bom.csv.")
     _TextBlock(fig, 8.0, 80.0, lines[:40], 5.6)
@@ -10120,8 +10326,8 @@ def Main():
              "  (#427) every copy of a part is its first copy turned, so one file makes them all: %s" % (
                  "ok" if not unlike else "FAILED: " + "; ".join(unlike)),
              "  (#427) the STEPs as the shop gets them: %d round holes of laser parts left for in-house drilling (each "
-             "on its part's template), %d bearing seats as %.1f-under pilots (finished on the mill)" % (
-                 nIn, nPil, PilotAllow),
+             "on its part's template), %d bearing seats as pilots %.2f under (22 H7 through seats %.2f under, #481), "
+             "finished on the mill" % (nIn, nPil, PilotAllow, PilotAllowBy[22.0]),
              "  (#427) every hole a laser part's STEP leaves out is a hole of the fastener table, so its template shows "
              "it: %s" % ("ok" if not orphan else "FAILED: " + "; ".join(orphan)),
              "  (#458) every round face (cylinder or cone) of every part's model has a line in its _holes.txt, and "
