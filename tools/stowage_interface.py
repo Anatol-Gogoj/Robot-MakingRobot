@@ -27,7 +27,7 @@
 import math
 
 IN = 25.4
-Version = "v20261209-L"     # L: for #475 (design A2, owner 2026-12-08): the C and D magazines, CB1's receiver on
+Version = "v20261209-M"     # M: for #482, on L (see the end of this note); L: for #475 (design A2, owner 2026-12-08): the C and D magazines, CB1's receiver on
                             # a spine bracket (Rx 296 deg r 69, its height unchanged), C's riser tie L7 on the
                             # magazine seat, the seat's keep-in, the fill rule; B: interface revision for #282
                             # (storage lead, 2026-11-28); C: for #300, belt elevator
@@ -44,7 +44,9 @@ Version = "v20261209-L"     # L: for #475 (design A2, owner 2026-12-08): the C a
                             # end joints (TieJointKeep N and P) and the cartridge spine's PE lug at z 256..268; J:
                             # for #473 (storage lead, 2026-12-08), the 608 carriers' seats (15-31) on the inspection
                             # after a Z crash (OperatingRules); K: for #480 (storage lead, 2026-12-09), each library
-                            # beam arm's tab carries two M3 at least 10 apart (BeamMounts tab field 8), the tabs grown
+                            # beam arm's tab carries two M3 at least 10 apart (BeamMounts tab field 8), the tabs grown (#480);
+                            # M: for #482, every short strap 18 wide (StrapW, J1 and J2) and the library cages
+                            # designed (rule 23's cage mounts, OperatingRules), on L (#475)
 
 # ------------------------------------------------------------------------------------------------ frame
 Frame = dict(
@@ -886,10 +888,15 @@ OperatingRules = [
     "stall bends past yield: build_belt_elevator.py, Bearing seat ligaments; #473) and the library sole around its "
     "carriage hole (a crack at the east ligament: 1.48 to MIC-6's yield at a crash, #473). An unbounded Z stall (FaultDownN) puts about 14.6 N.m on the wheel, past the pin's 10.7; a "
     "spare wheel and a spare shaft length are kept (docs/storage/ASSEMBLY.md has the swap).",
-    "Any library worm stage service (inspection, pin, wheel) first unloads column A and lifts cage A (rods, rings, "
-    "spider) off as one unit (#441; storage lead, 2026-12-08): the upper housing half sits 2.0 under the spider and "
-    "needs 9.5 to clear its 626s. The cage mounts are not designed; they must let cage A lift off without taking the "
-    "tower apart and without bench screws.",
+    "Any library worm stage service (inspection, pin, wheel) first unloads column A and lifts cage A (rods and "
+    "rings) off as one unit (#441). The upper housing half sits 2.0 under the cage's base ring and needs 9.5 to clear "
+    "its 626s. Revision M (#482): the cage mounts are designed: undo the cage's thumb screw at the fin socket and take "
+    "the cage: "
+    "lift it straight up about 336, until its lowest point, the peg's tip, is 1.0 over the front top member (h 421; the check sweeps it there), then carry it out forward over that member through the open F-STO flap, with the gantry parked at Y_MIN (rear), the head moved in X off the library and at Z0, and the X beam's front face behind the cage's back edge + 1.0 (that face's y at Y_MIN is owed: the interface's gantry zone, GantryTallTop, is ASSUMED, and no ParkPosition is set). A freed cage cannot go sideways: the top members, the side 2040s and C's legs box it in; nothing is taken apart and nothing screws into the bench (docs/storage/ASSEMBLY.md, Library cages).",
+    "Revision M (#482, C14): the library idler's open +x side has a printed cover (15-105) and the cartridge's C-side "
+    "top idler a shield on its -x face (15-106). The D-side top idler and the top span between the two are not "
+    "guarded (the head's D work volume comes down to 332.7 beside it, and C1's beam lead runs 1.9 over the span): "
+    "keep hands off the cartridge tower's top while it runs.",
     "Revision L (#475): D is a lift-out magazine; C has the same ledges and seat but stays seated while CB2's "
     "receiver is on its tube (no chord with both ends on fixed parts fits yet), so C is refilled by the handful "
     "method. The host fills C with at most CartFillMax (41) cartridges; D carries a fixed riser (a third 15-46 screwed "
@@ -1156,14 +1163,16 @@ EndAngle = dict(Leg=19.05, T=3.175, H=20.0, HoleFromCorner=12.0, Slot=1.5, Side=
 # .135 in CRS (CHANGED, rev H: 1/8 in mild steel before), StrapW wide (laser), on the bar's top (z 20 .. 20 + StrapT); its
 # T-nut hole is slotted +-1.5 in
 # x; each sole screw passes a spacer (SpacerOD, SoleT .. bar top) between the sole's top and the strap
-StrapT, StrapW = 0.135 * IN, 20.0       # CHANGED (rev H, #460): 3.429 (3.175 before)
+StrapT, StrapW = 0.135 * IN, 18.0       # CHANGED (rev H, #460): 3.429 (3.175 before). CHANGED (#482, C16): every
+                                         # short strap 18 wide (J1 to J4, one part, 15-85; J1 and J2 were 20), the
+                                         # bridge J5 20 (its own part)
 SpacerOD = 3 / 8 * IN                    # ASSUMED: aluminum round spacer for M5, cut to length (Spacer L below)
 # The sole screws stand 24 off the bar's slot (StrapPitch): at bar L the U cable runs on the sole beside the bar's +x face
 # (x 22.5..28.5), under the straps (z 20) and inside their spacers (from x 31.24), never over the strap's T-nut screw
 StrapPitch = 24.0
 SoleJoints = [
-    ("J1", "L", (4.0, 44.0, 120.0, 140.0), 12.0, [(36.0, 130.0)]),          # library, front region
-    ("J2", "L", (4.0, 44.0, 200.0, 220.0), 12.0, [(36.0, 210.0)]),          # library, west region
+    ("J1", "L", (4.0, 44.0, 121.0, 139.0), 12.0, [(36.0, 130.0)]),          # library, front region (#482: 18 wide)
+    ("J2", "L", (4.0, 44.0, 201.0, 219.0), 12.0, [(36.0, 210.0)]),          # library, west region (#482: 18 wide)
     ("J3", "M", (152.0, 192.0, 163.0, 181.0), 184.0, [(160.0, 172.0)]),      # library, east wing
     ("J4", "M", (176.0, 216.0, 82.0, 100.0), 184.0, [(208.0, 91.0)]),       # cartridge, front wing
     ("J5", "M", (152.0, 216.0, 216.0, 236.0), 184.0, [(160.0, 226.0), (208.0, 226.0)]),   # bridge: both soles
@@ -1229,6 +1238,10 @@ _A, _B, _C, _D = Axes["A"], Axes["B"], Axes["C"], Axes["D"]
 # brief, which gives 2.39 mm to D): the merged #272 model's full ring (r 60..72) reaches x -4.5 and clashes with D's
 # tube. The belt model must change: its part issue does it, not this interface.
 LibraryCageTopRing = dict(Form="three segments", OuterR=66.0, Z=(332.5, 337.0))
+# Revision M (#482): the cages are built (build_belt_elevator.py CG): the top ring is one C-shaped part, r 59.5..69,
+# open over each lobe ear inside r 67.5 and over the label ear at 270, bridged outside the lobe ears from r 67.5 to 69
+# (1.5 short of D's tube at A's 0 deg: LibColXMax), cut at x 1.5 and 1.0 under the head plate's edge
+LibraryCageTopRing.update(Form="one C ring, bridged over the lobe ears", OuterR=69.0)
 LibColR = 80.0                           # riser center r 74 (LibRiserR), its 8 x 8 section reaches r 79.66; cage ring r 72
 LibColXMax = 136.5                       # INTERFACE: between library stack zone A (x 134.0) and D's tube (x 138.0)
 CartColR = 58.5                          # tube r 58 (TubeBore 112 / 2 + TubeWall 2) + 0.5
@@ -1579,6 +1592,9 @@ KeepIns = [
              # B: cut at x = RigidX, the tubes' slide flats (#282)
              ("cylclip", _C[0], _C[1], CartColR, 0.0, Faces["CRim"] + 1.5, _C[0] - CartColR - 1.0, SlideBand["RigidX"]),
              ("cylclip", _D[0], _D[1], CartColR, 0.0, Faces["DLandTop"] + 0.5, _D[0] - CartColR - 1.0, SlideBand["RigidX"]),
+             # Revision M (#482, C14): the shield on the C-side top idler's -x face (15-106), its foot on 15-87's top
+             ("box", 226.0, 233.5, 155.6, 161.0, 318.0, 321.0),
+             ("box", 232.3, 233.5, 155.6, 167.0, 318.0, 341.0),
              # Revision B: CartridgeSpine (spine, saddle, rails, carriages, webs' roots, idlers, idler head and its PE
              # screw, up to z 347, under C's grown legs at 348), its base under the tubes, and CartridgeDrive (the turned
              # worm stage, shaft and drive pulley, the motor under C's tube)

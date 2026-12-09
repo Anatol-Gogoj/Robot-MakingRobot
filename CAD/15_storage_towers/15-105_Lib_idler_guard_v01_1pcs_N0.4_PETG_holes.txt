@@ -1,0 +1,11 @@
+15-105_Lib_idler_guard_v01_1pcs_N0.4_PETG: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-105_Lib_idler_guard_v01_1pcs_N0.4_PETG.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: printed. Size 9.20 x 29.10 x 26.85.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1       3.70    14.00    13.00  +z   3.4 clearance, through; printed (M3 x 12 SHCS: library idler guard to the head plate: 1 x M3 socket head from below, tapped in the head plate)
+
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

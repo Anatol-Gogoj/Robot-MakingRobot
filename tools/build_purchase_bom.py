@@ -462,7 +462,6 @@ RequotePrices = {
     "15-63": (26.79, "MIC-6 cast plate .250, cut, qty 1, from the material list: config not read",
               " MIC-6 for the sole's flatness (#442); the 6061-T6 quote was 23.43 deburred. Read the full "
               "configuration (deburring, date) at ordering."),
-    "15-65": (2.88, ".135 CRS, the 2-piece unit price, deburring not offered; arrives Dec 12", NotStocked),
     "15-66": (5.19, ".135 CRS, deburring not offered; arrives Dec 12", NotStocked),
     "15-68": (3.44, "deburring not offered; arrives Dec 12", ""),
     "15-72": (1.60, ".135 CRS, the 2-piece unit price, deburring not offered; arrives Dec 12", NotStocked),
@@ -669,8 +668,13 @@ def ApplyChanged480():
             continue
         ver, what, est = Changed480[pid]
         seen.add(pid)
-        if PartVersion(pid) != ver:
+        if PartVersion(pid) != ver and pid not in Changed482:     # CHANGED (#482): a later file is #482's
             Problem("%s: #480 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
+        if pid in Changed482:            # ADDED (#482): name the file to requote, #482's, after #480's change
+            ver = "%s (now %s with #482)" % (ver, PartVersion(pid))
+        if pid in Quote482:              # ADDED (#482): quoted on #482's file (ApplyRequotePrices): to buy
+            ln["Notes"] = ln["Notes"] + " #480 (12-09 teardown) changed it first: %s." % what
+            continue
         last = ("the last quote $%.2f each (%s, the previous file)" % (ln["Unit price"], ln["Price date"])
                 if isinstance(ln["Unit price"], (int, float)) else "no earlier price")
         if pid in Quote480Prev:          # ADDED (#480): its 5cba29e file's price, before the web gate changed it
@@ -711,6 +715,38 @@ Changed478 = {
     "15-46": ("v04", "four comb notches 14 wide at +-60 and +-120 deg from the web, r 42 out through the rim, corners "
                      "r 1, for the lift-out tube magazines' ledges (#475, the owner's choice of 2026-12-08)"),
 }
+
+
+# ADDED (#482): the cut parts whose SendCutSend file #482 changed after #461's quote: "to requote" (pid -> (version,
+# what changed))
+Changed482 = {
+    "15-14": ("v09", "on #480's v08: M3 tapped through for the library cages' locating pins (set screws) and the "
+                     "library idler guard 15-105 (the SendCutSend taps where the edge web gate allows, the others in "
+                     "house from the template)"),
+}
+
+
+# ADDED (#482, coordinator 2026-12-09): SendCutSend's quotes of this branch's 15-12 v06 and 15-85 v02 x 4 (the owner's
+# account): pid -> (version, unit price, what was quoted). Their lines become "to buy"
+Quote482 = {
+    "15-12": ("v06", 46.84, "6061-T6 .187, 2 x M3 taps, deburred, no flags; arrives Dec 14"),
+    "15-85": ("v02", 2.58, ".135 CRS, the 4-piece unit price ($10.32 for 4), no finish offered; arrives Dec 14"),
+    # ADDED (coordinator 2026-12-09): SendCutSend's quote of f2a05d8's 15-14 v09 (#480's 12 taps and #482's 3)
+    "15-14": ("v09", 36.31, "6061-T6 .187, 15 x M3 taps accepted, deburred, no flags; arrives Dec 14"),
+}
+Quote482Ref = "SendCutSend quote of the #482 files 2026-12-09"
+
+
+def Requote482(ln, pid, price, how):
+    """ADDED (#482): a line whose part #482 changed: to requote; #461's price of the previous file in the note only."""
+    ver, what = Changed482[pid]
+    if PartVersion(pid) != ver:
+        Problem("%s: #482 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
+    ln["Status"] = "to requote"
+    ln["Unit price"] = None
+    ln["Price date"] = ""
+    ln["Notes"] = ("REQUOTE %s (#482): %s. %s quoted the previous file at $%.2f each (%s). " % (
+        ver, what, Requote461, price, how)) + ln["Notes"]
 
 
 def Requote478(ln, pid, price, how):
@@ -769,8 +805,22 @@ def ApplyRequotePrices():
             continue
         price, how, extra = RequotePrices[pid]
         seen.add(pid)
+        if pid in Quote482:              # ADDED (#482): SendCutSend's quote of this branch's file
+            ver, p_, h_ = Quote482[pid]
+            if PartVersion(pid) != ver:
+                Problem("%s: #482's quote is for %s, the part file is %s" % (pid, ver, PartVersion(pid)))
+            ln["Status"] = "to buy"
+            ln["Unit price"] = p_
+            ln["Price date"] = "2026-12-09"
+            ln["Notes"] = ("%s: $%.2f each, %s %s. %s quoted the previous file at $%.2f each (%s). " % (
+                Quote482Ref, p_, ver, h_, Requote461, price, how)) + ln["Notes"].replace("; not quoted", "").replace(
+                " Not quoted.", "")
+            continue
         if pid in Changed478:            # ADDED (#478)
             Requote478(ln, pid, price, how)
+            continue
+        if pid in Changed482:            # ADDED (#482)
+            Requote482(ln, pid, price, how)
             continue
         if pid in Changed473:            # ADDED (#473)
             Requote473(ln, pid, price, how)
@@ -1306,6 +1356,15 @@ def HandLines():
         "with a screw hole for 4.8 mm ties (checked 2026-12-08 across its 76 tie mounts): the nearest is the "
         "screw-only 7566K12, 14.3 x 9.5 mm, No. 6 hole (clears M3), ties to 0.21 in, 100 for $17.90, which suits "
         "the 3 sole positions but not the bench, where no screws go. Black: 7582K11, 100 for $14.93")
+    # ADDED (#482): the library cages and the idler guards, printed in house; their M3 set screws from stock
+    Add("Required", s, "Library cages and idler guards, PETG prints: 15-98 to 15-101 (top and base rings A and B), "
+        "15-102 and 15-103 (fin sockets), 15-104 (4 loose legs), 15-105 and 15-106 (idler guards)", "in house", "-",
+        12, "pcs", None, "", bom % TL("Lib cage top ring A", "Lib idler guard") + "; #482", "on hand",
+        "printed in house in PETG; no purchase. The cages' rods (McMaster 1274T45) and lock screws (M3 x 14 thumb screws) are "
+        "on the McMaster lines")
+    Add("Required", s, "M3 x 6 set screws, cup point (4: the cages' locating pins in 15-14)", "-", "-", 4, "pcs", None,
+        "", bom.replace("#442", "#482") % TL("M3 set screw"), "stock first",
+        "from the screw assortment (order list: screw assortment kits); tapped into 15-14 flush with the tabs' tops")
     Add("Required", s, "Printed tie bases, 12 x 12 x 6, PETG (13 on the soles and the bench, 8 on the bars)", "in house",
         "-", 21, "pcs", None, "", bom % TL("Tie base") + "; #414", "on hand",
         "printed in house (owner 2026-12-07, #414) at the checks' 12 x 12; 3 screwed into a sole (M3), the rest on "
@@ -1324,8 +1383,8 @@ def HandLines():
             "a straightedge along the drive shaft line: at most %s mm over %s; a sole over it is fly-cut flat in that "
             "area by the owner, still at least 6.0 thick. Not quoted." % (flat, ln_))
     # CHANGED (#460): the straps .135 CRS (3.43); 15-86 one per MGN7H screw column, 8
-    for stem, q, mat in (("15-65 Storage strap short", 2, ".135 CRS 3.43"), ("15-85 Storage strap short narrow", 2,
-                                                                             ".135 CRS 3.43"),
+    # CHANGED (#482, C16): one short strap width, 18: 4 x 15-85, and 15-65 is dropped
+    for stem, q, mat in (("15-85 Storage strap short narrow", 4, ".135 CRS 3.43"),
                          ("15-66 Storage strap bridge", 1, ".135 CRS 3.43"), ("15-86 Cart block clamp bar", 8,
                                                                                "mild steel 1.9")):
         Add("Required", s, stem + " (%s mm)" % mat, "SendCutSend", stem.split()[0], q, "pcs", None, "",
@@ -1652,6 +1711,14 @@ def WriteCsv(path, rows):
             w.writerow(r)
 
 
+# ADDED (#482): the McMaster lines #482 read (the cage rods and their lock screws): part number -> what was read
+# (keyed by the order list's line name; the lock screw's part number is not read)
+Read482 = {"Library cage rods (#482)": "303 stainless rod, 6 mm diameter -0.03/0, 6 ft lengths",
+           "Library cage rods, rest (#482)": "303 stainless rod, 6 mm diameter -0.03/0, a 3 ft length",
+           "Library cage locks (#482)": "18-8 stainless knurled-head thumb screw, M3 x 14; McMaster sells no M3 x 14 knurled thumb screw (read 2026-12-09, #489): check at order, the length is the storage lead's choice"}
+Read482Check = "read by builder #482 on 2026-12-09, not reviewed by the storage lead"
+
+
 def Main():
     TowerLines()
     TowerCrossCheck()
@@ -1674,6 +1741,14 @@ def Main():
             ln["Lead check"] = LeadCheck[ln["Source"]]
         elif ln["Subsystem"] == "enclosure":
             ln["Lead check"] = "not asked (enclosure paused)"
+        # ADDED (#482, storage lead 2026-12-09): the cage rods and lock screws were read by #482's builder and are not
+        # reviewed by the storage lead; no line claims a check that did not happen
+        if ln["Part"] in Read482:
+            ln["Lead check"] = Read482Check + ": " + Read482[ln["Part"]]
+            ln["Price date"] = "2026-12-09" if ln["Unit price"] is not None else ""
+            if ln["Unit price"] is None:      # CHANGED (#482, second review): no part number: to choose, held
+                ln["Status"] = "held"
+                ln["Notes"] = "TO CHOOSE: no part number or price read (held until one is chosen). " + ln["Notes"]
     ordered = Order()
     for ln in ordered:
         if ln["Status"] == "to buy" and not isinstance(ln["Qty"], (int, float)):

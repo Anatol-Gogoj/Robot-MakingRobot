@@ -16,6 +16,9 @@ Torques are for 8.8 steel screws with medium-strength threadlocker on the thread
 - Before the bench (#481 review): read HIWIN's rail-bolt torque table (its MGN catalog) for the M2 and M3 rail screws, and compare it with the ASSUMED 0.6 N.m (M3) and 0.25 N.m (M2) in the torque table below. If HIWIN's value is lower, use it; if it is higher, ask the storage lead first: the M3 is limited by the thread strip of the 6061 tube's 3.175 wall, not by the screw.
 - Measure the cartridge spine tube's bore (15-37, nominal 12.95 square). The saddle spigot 15-60 is fitted to it at most 0.05 a side. Either mill a larger bar to size, or shim the 1/2 in bar with steel shim stock on its +x face and one y face. Never shim the -x face: the clamp screws go through it. Keep the shim off the 1.5 mm groove down each y face. Slide the spigot into the tube before anything is fastened: it must enter over its full 50 mm without force.
 - Pass each cartridge pad through its printed tube (15-61, 15-62), both ways, over the tube's full height, before assembly. Print the tubes with the axis vertical and the seam on the slot side, away from the pad's path.
+- Look down the cartridge spine tube 15-37 (6527K97) with a light for an internal weld seam before anything is fitted (#482; no seam is in the model). If there is one, turn the tube so the seam lies on a y wall, over the spigot's 1.5 groove, or file a relief over it where it meets the spigot 15-60. Fit the spigot (above) before you drill any rail hole.
+- The printed spacers carry their number as edge notches on both end faces (#482): 15-73 has 1, 15-74 2, 15-75 3, 15-76 4, 15-77 5, 15-78 6 and 15-79 7 (1.0 wide). Count them before each spacer goes on its shaft.
+- Break the StorageTie's (15-47) top edge to about R0.5 with a file over its whole length: a hand reaching over the cartridge tower meets it (#482).
 
 ## Library shaft block 15-16 (the floating bearing)
 
@@ -68,7 +71,7 @@ plate):
 6. The head plate with its cheeks on their 4 draw screws (M3 x 14, backed off: the cheek tops 2.5 under the plate),
    the 625 bearings, the pulley and its shaft; the two angles 15-82 (each 1 x M4 into the tube's wall, tapped, #416,
    and 1 x M4 from the plate's top into the angle). Then the belt, the racks and clamp plates (Belt, below).
-7. The StorageTie, then the cages and the stacks (#458). First the -x bracket 15-88 under the head plate's arm: 2 x
+7. The StorageTie, then the cages (Library cages, below) and the stacks (#458). First the -x bracket 15-88 under the head plate's arm: 2 x
    M3 x 8 socket head in the arm's counterbores, from its top, into the bar. The +x bracket 15-87 goes on with the cartridge spine
    (Cartridge, step 5). Then the tie: its end under the arm against the bar's -y face and its +x end against 15-87's
    upper part, 0.5 off the spine; 2 x M3 x 8 socket head at each end from the tie's -y side, tapped in the bracket.
@@ -115,7 +118,8 @@ Cartridge (the control box out: the cartridge shaft goes in or out only with the
    toward -y (Worm stage, Service).
 
 Other limits found by the audit:
-- The library shaft needs about 92 mm of room at +y to go in, and spider leg B1 is 87.5 away: fit the shaft before cage B.
+- The library shaft needs about 92 mm of room at +y to go in, and cage B's loose leg at 30 deg (15-104, where the
+  spider leg B1 stood) is 87.5 away: fit the shaft before cage B, or lift cage B and take that leg away first.
 - A carriage leaves its rail only with the head plate (library) or the idler head (cartridge) off.
 - To change a wheel after a stall, the shaft comes out through its bearings.
 
@@ -140,7 +144,7 @@ Nothing screws into the bench. In this order:
    its +x side, bar M's on its -x side.
 3. The bars into the angles (an M5 and a T-nut in each angle's slotted leg), 1.0 off each member, then tighten.
 4. Each sole with its tower's lower parts on it (above) goes onto the bench beside its bars.
-5. The straps (15-65, 15-66) onto the bars' tops: an M5 and a T-nut in each bar's top slot (the strap's slot takes
+5. The straps (15-85, four alike since #482, and the bridge 15-66) onto the bars' tops: an M5 and a T-nut in each bar's top slot (the strap's slot takes
    +-1.5 in x), and at each sole screw an M5 x 25 socket head with two washers through the strap and a 13.65 spacer,
    (cut to 20 less the sole's measured thickness) into the sole's tapped hole. Snug only.
 6. Register the towers in y with a gauge from the front member's inner face: at their drawn place to 0.5 behind it,
@@ -197,8 +201,8 @@ then a washer and a nut on the step in the housing's top corner, snug (about 0.2
 by tension, not by preload.
 
 Service (the inspection after a crash, or a wheel swap):
-- Library: unload column A and lift cage A off as one unit first. The upper half sits 2.0 under the spider and needs
-  9.5 to clear its 626s.
+- Library: unload column A and lift cage A off as one unit first (Library cages, below). The upper half sits 2.0 under
+  cage A's base ring and needs 9.5 to clear its 626s.
 - Cartridge: run carriages C and D up. The housing's +x face is trimmed 1.0 inside the spine, so its halves lift out and leave toward -y.
 - Take the 2 studs' nuts off, unscrew the studs (two nuts locked together), take the motor's 4 screws out and lift the
   upper half 12 off its 626s, then take it out
@@ -213,6 +217,65 @@ Service (the inspection after a crash, or a wheel swap):
   with the wheel inside it, and take it out sideways (cartridge: toward -y, under the tubes). The sole, its straps,
   shims and plumb are never touched; re-teach the picks after. Drill
   the spare's hub through the shaft's own hole in the jig, or co-drill it with the spare shaft.
+
+## Library cages (#482)
+
+Each cage (A, B) is one unit: a printed top ring (15-98 A, 15-99 B), a printed base ring (15-100 A, 15-101 B) and
+eight 6 mm stainless rods, 240 long, epoxied into both: six guide rods, two on each side of each lobe ear, and two key
+rods at 30 and 150 deg. The cage stands on two loose printed legs (15-104) on the bench and on a printed socket
+(15-102 A, 15-103 B) on the spine fin's -x face, and lies with a tab on the head plate 15-14. The checks are under
+"Library cages" in `15-10_Belt_elevator_v04_checks.txt`.
+
+Print notes: print each top ring flat, its top face up; its tab (onto 15-14) stands 1.5 over the plate's top on a
+bridge and needs supports under it. Each top ring's print STEP carries a breakaway tie across its front (label) gap:
+it holds the C shape true while the rods are epoxied; cut it off flush after the epoxy cures (a mask's label ear
+passes there). The 1 x 45 deg lead-in on the top ring's inner top edge runs into the rod holes' inner edges by up to
+0.6: the epoxy fills it.
+
+Build (once):
+1. Cut the 16 rods to 240 from the McMaster 1274T45 bars (two 6 ft, one 3 ft) and deburr both ends. Check each rod
+   slides through a 6.2 hole of a ring.
+2. Lay the top ring upside down on a flat plate, push the eight rods into its holes until they stand on the plate (the
+   rods' tops are flush with the ring's top face), then lower the base ring over their other ends until the rods' ends
+   are flush with the base ring's bottom face, the face the peg stands on. Check the rings parallel at
+   240 apart with a square at three places, then fill each hole with epoxy (the beam holders' epoxy) from the outer side. Let it cure on the
+   plate.
+3. Screw the two M3 x 6 set screws into 15-14's two tapped holes at each cage's tab until their tops stand 1.5 over
+   15-14's top face (a 1.5 feeler as a gauge), flush with the tab's top. They are the cage's top locating pins.
+4. Screw each socket to the fin's -x face: 1 x M3 x 16 socket head through its counterbore, tapped through the fin,
+   with the socket's lip pressed against the fin's edge (A: its -y edge, B: its +y edge), which keeps the socket
+   from turning about its one screw.
+5. Stand the two loose legs where they go (15-10's model: A at 240 and 330 deg, B at 30 and 120 deg, under the base
+   ring's outer edge).
+
+Fit (seat) a cage:
+1. Park the head off the library, and the cage's pad anywhere (the rings pass the pad, the pad arm and a loaded stack).
+2. Hold the cage over its column with its tab over 15-14 and its front arrows (the two debossed arrows on the top ring,
+   either side of the gap) toward the front, lower it straight down: the base ring's peg goes into the socket, the tab's
+   two holes over the set screws. Cage A's tab cannot reach 15-14 on column B, so each cage fits one way only.
+3. Slide each loose leg under the base ring's outer edge and add M5 washers under it until it just carries the ring
+   with the tab lying on 15-14 (the legs stand on the bench, the tab on the tower).
+4. Lock: the knurled M3 x 14 thumb screw into the socket's -x face, through the peg and into the socket's +x wall,
+   finger tight: the peg then hangs on the screw in double shear (the checks hold it at 150 N up, over the tower's
+   94 to 110 N stall).
+
+Lift a cage off: open the tent's F-STO flap and park the gantry: Y_MIN (rear), the head moved in X off the
+library (over the control box side) and at Z0, so the X beam stands behind the cage. Undo the thumb screw,
+lift the cage straight up about 336, until its lowest point, the peg's tip, is 1.0 over the front top member (h 421), then carry
+it out forward over that member. Before you carry it out, clear the floor path in front of F-STO: the operator panel's arm is
+not in the model (#489). A cage only freed from its column (about 260 up) cannot go sideways: the top
+members, the side 2040s and C's legs box it in. The check sweeps the lift to the exit height, 1.0 off every
+part and 2.0 off the beam parts, and the carry out forward. The X beam's front face at Y_MIN is not measured
+yet (owed): check it clears the cage before the first lift. Take the legs away only if you need their room.
+Column B is lifted with its stack under the base ring's lift, or unloaded.
+
+Rules:
+- Load masks only through column A, each with its label ear to the front, toward the gap in the top ring between the
+  arrows (owner, #240). A mask loaded 120 deg off puts its label ear on a key rod and stops at the top: take it off and
+  turn it. The ears pass between the guide rods with 0.25 a side; never force a mask down.
+- The top ring's top face is 7.0 under S0: a full column's top mask stands one and a third masks over it, at the
+  debossed MAX tick (at 300 deg). Do not load past it.
+- Keep D cleared to its rim (empty it by hand at the end of a run); never type a count for D (nD): the host counts it.
 
 ## Belt (#439)
 
@@ -301,6 +364,25 @@ its rear end). No latch holds a tube: never move A with a tube lifted (until #47
    a pinch (`M410` keeps the reference).
 6. Close the F-STO flap. Run `G28 A`, `M758 A<nC>` and `M757`.
 Empty a D magazine at the bench by tipping it rim down over a tray; the cartridges slide out of the rim.
+
+## Pulley set screws and witness marks (#482)
+
+- Spot-drill each drive pulley's shaft under its set screws (a 3 mm drill, 0.5 deep, through the set screw holes with
+  the pulley at its place), then fit the set screws with medium-strength threadlocker.
+- Paint a torque-seal stripe across every friction joint after torquing it: the pulley set screws, the shaft collar,
+  the spine clamps, the pad arm screws and the StorageTie's screws. A stripe is only a loosening witness: a broken
+  stripe means that joint moved. It does not replace the re-teach below: re-teach after ANY stall, stripes intact or
+  not (storage lead, #482).
+
+## Bench steps (#482)
+
+- Tooth-jump check at the cartridge drive: with C at its lowest pad, mark the belt and the 30T drive pulley with a
+  witness line across both. Push 110 N down on carriage C (a hanging scale), then the same on D at its lowest pad. The
+  lines must still meet. Repeat at the highest pads. A line that moved is a tooth jump: retension (Belt, step 5) and
+  repeat.
+- Jam: if a mask or a cartridge jams in a column, stop the tower with M410 (the sequencer's Stop), then lift the part
+  out with a magnetic pickup tool (the masks' and cartridges' steel parts). Never reach in with fingers while the
+  tower can move.
 
 ## After a stall
 
