@@ -275,7 +275,7 @@ Storage towers interface v20261208-J: checks (tools/build_stowage_interface.py f
   the box's front-to-back place (box x = strip y - 3.175, the frame PanelT behind the front lower member, #276) is ASSUMED; open owner measurement: between the lower members the box needs 463.35 against the strip's 458.79, which may shift every strip y, WARNING
   beams (#387): Adafruit 2167 placed (BeamPlaces); the elements' size out of their housings and the range behind the 0.5 mm slits are bench steps (wiring rule: NPN open collector only), WARNING
 
-8. Today's tools/build_belt_elevator.py (v20261208-K) against the keep-ins and the head (13 states per tower)
+8. Today's tools/build_belt_elevator.py (v20261208-L) against the keep-ins and the head (13 states per tower)
   767 part states checked (13 per tower and the two at the library state rule's limit); 88 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   box slide path: the belt model's parts end by x 257.00 (TieBase_I4), against 257.525  ok
   hand paths against every belt-model part at every state  ok, none

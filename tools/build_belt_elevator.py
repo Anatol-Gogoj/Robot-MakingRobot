@@ -256,7 +256,8 @@ def LoadGenerator(name):
 
 IF = LoadGenerator("build_stowage_interface.py")
 
-Version = "v20261208-K"     # CHANGED (#473): the cheeks' 3.0 ligament, M3 nuts on the pad arms' root screws,
+Version = "v20261208-L"     # CHANGED (#478): the cartridge pad's four comb notches (15-46 v04); v20261208-K
+                            # (#473): the cheeks' 3.0 ligament, M3 nuts on the pad arms' root screws,
                             # SendCutSend's taps; v20261208-J (#458): the StorageTie's end joints (TieJoint);
                             # v20261208-I (#460): both MGN7H screw columns (RailX 243, 1/4 in carriage plates, square
                             # -x end, 8 clamp bars); v20261208-H (#427): every screw's holes and the part files;
@@ -346,7 +347,7 @@ PartFiles = {
     # 1/4 in plate with a square -x end, both block screw columns and their bar pockets
     "CarriageArmC": "15-44_Cart_carriage_C_v07_6061_1pcs_machined",
     "CarriageArmD": "15-45_Cart_carriage_D_v07_6061_1pcs_machined",
-    "PadCart": "15-46_Cart_pad_v03_6061_4.76mm_2pcs_laser",
+    "PadCart": "15-46_Cart_pad_v04_6061_4.76mm_2pcs_laser",     # CHANGED (#478): v04, the four comb notches
     "StorageTie": "15-47_Storage_tie_v04_mild_steel_1.88mm_1pcs_laser",     # CHANGED (#458): bracket holes
     # ADDED (#458): the StorageTie's end brackets (storage lead's numbers)
     "TieBracketP": "15-87_Tie_bracket_cart_v01_6061_1pcs_machined",
@@ -1098,6 +1099,12 @@ PC = dict(
     # and the end walls RackEnd long: each is a lip RackEnd x the rack's backing that bridges the recess's width
     GrooveW=6.2, GrooveLift=0.1, RackEnd=6.0,
     WebT=9.525, WebAimX=245.0, WebFar=-48.0, PadR=54.0, PadT=4.76,
+    # ADDED (#478, owner 2026-12-08, #475 design A2): four comb notches in each pad, open at the rim, for the ledges of
+    # the lift-out tube magazines (printed into the C and D tubes' feet, #475): at +-60 and +-120 deg from the column's
+    # own web direction (0 = toward the web slot), PadNotchW wide (ledge 10 + 2 x (MinGap 1.0 + key play 1.0)), from
+    # r PadNotchR0 out through the rim (r 54), every corner r PadNotchCr. Harmless with today's tubes; the ledges and
+    # their checks come with #475
+    PadNotchA=(60.0, 120.0, -60.0, -120.0), PadNotchW=14.0, PadNotchR0=42.0, PadNotchCr=1.0,
     # CHANGED (v3, interface revision): the tubes get two flats each, ground along their full height (ASSUMED done by
     # the tube's supplier or in the lab): one at x = SlideX on the +x side (the box's slide), and one facing the spine,
     # 1.0 mm inside the r the blocks' -x corners reach, so they keep MinGap; each leaves >= 1.5 mm of the 2 mm wall.
@@ -2104,8 +2111,7 @@ def CartCarriage(g, key, pad):
     cx, cy = g["Col"][key]
     items = [Item("Carriage" + key, "Moving" + key, car, "cut", TolBlue, key, "CarriageArm" + key)] + bars
     items.append(Item("CarriageRack" + key, "Moving" + key, rack, "printed", TolGreen, key, "CartBeltRack"))
-    items.append(Item("Pad" + key, "Moving" + key, Cyl(PC["PadR"], pad - PC["PadT"], pad, cx, cy), "cut", TolGreen,
-                      key, "PadCart"))
+    items.append(Item("Pad" + key, "Moving" + key, PadSolid(g, key, pad), "cut", TolGreen, key, "PadCart"))
     # blocks: from the top face to H1 off the spine face, notched round the rail with 0.2 clearance; two blocks
     # BlkGap apart, centred on the plate
     f, sg = q["Face"][key], q["Sgn"][key]
@@ -2123,6 +2129,53 @@ def CartCarriage(g, key, pad):
         items.append(Item("CarriageClamp%s%d" % (key, n + 1), "Moving" + key,
                           Box(PC["ClampX"][0], PC["ClampX"][1], py0, py1, za, zb), "cut", TolGrey, key, "BeltClamp"))
     return items
+
+
+def PadNotchCut(z0, z1):
+    """ADDED (#478): one comb notch along +x at the origin, z0 to z1: from r PadNotchR0 out past the rim, PadNotchW
+    wide, its two inner corners round at PadNotchCr."""
+    w, r0, c = PC["PadNotchW"] / 2, PC["PadNotchR0"], PC["PadNotchCr"]
+    x1 = PC["PadR"] + 2.0
+    cut = Box(r0 + c, x1, -w, w, z0, z1).fuse(Box(r0, x1, -w + c, w - c, z0, z1))
+    for sy in (-1, 1):
+        cut = cut.fuse(Cyl(c, z0, z1, r0 + c, sy * (w - c)))
+    return cut.removeSplitter()
+
+
+def PadNotchCorners(cx, cy, th):
+    """ADDED (#478): the plan points of the notches' rim corners (where a notch's side meets the rim), for the fillet."""
+    w, r = PC["PadNotchW"] / 2, PC["PadR"]
+    out = []
+    for a in PC["PadNotchA"]:
+        t = th + math.radians(a)
+        u, n = (math.cos(t), math.sin(t)), (-math.sin(t), math.cos(t))
+        al = math.sqrt(r * r - w * w)
+        for sy in (-1, 1):
+            out.append((cx + al * u[0] + sy * w * n[0], cy + al * u[1] + sy * w * n[1]))
+    return out
+
+
+def PadSolid(g, key, pad):
+    """ADDED (#478): the cartridge pad of C or D: the r PadR disc PadT thick, with the four comb notches (PC
+    PadNotchA) turned with the column's web; the notches' rim corners are rounded PadNotchCr too. The screw holes are
+    cut from the fastener table."""
+    cx, cy = g["Col"][key]
+    th = CartGeom(g)["Theta"][key]
+    z0, z1 = pad - PC["PadT"], pad
+    sol = Cyl(PC["PadR"], z0, z1, cx, cy)
+    for a in PC["PadNotchA"]:
+        cut = PadNotchCut(z0 - 1.0, z1 + 1.0)
+        cut.rotate(V(0, 0, 0), V(0, 0, 1), math.degrees(th) + a)
+        cut.translate(V(cx, cy, 0))
+        sol = sol.cut(cut)
+    sol = sol.removeSplitter()
+    corners = PadNotchCorners(cx, cy, th)
+    edges = [e for e in sol.Edges if e.Curve.__class__.__name__ == "Line" and
+             abs(abs(e.Vertexes[0].Point.z - e.Vertexes[1].Point.z) - PC["PadT"]) < 1e-6 and
+             min(math.hypot(e.Vertexes[0].Point.x - px, e.Vertexes[0].Point.y - py) for px, py in corners) < 0.05]
+    if len(edges) != len(corners):
+        raise ValueError("pad %s: %d notch rim corners found, %d expected" % (key, len(edges), len(corners)))
+    return sol.makeFillet(PC["PadNotchCr"], edges)
 
 
 def BarPockets():
@@ -7822,6 +7875,25 @@ def CartStructure(g):
     def WebEI(k, s):
         return Ea * tw * WebDepth(Web(k), s) ** 3 / 12
 
+    # ADDED (#478): the pad's comb notches (PC PadNotchA). The notched area comes from the model (PadSolid, holes not
+    # cut); the stack's pressure is spread over what is left (S1), and the side-edge strip (S2, S3) is no wider than
+    # the land the two notches next to it leave (sharp inner corners: their r 1 only widens it)
+    padT = PC["PadT"]
+    notchA = math.pi * PC["PadR"] ** 2 - PadSolid(g, "C", padT).Volume / padT
+    ringA = math.pi * (PC["PadR"] ** 2 - PC["PadNotchR0"] ** 2)
+
+    def NotchLand(phi):
+        """Width of the pad left along the ray at phi (deg from the web) between the notches either side of it."""
+        half = PC["PadR"]
+        for a_ in PC["PadNotchA"]:
+            d_ = math.radians(abs((phi - a_ + 180.0) % 360.0 - 180.0))
+            if d_ < math.pi / 2:
+                half = min(half, PC["PadNotchR0"] * math.sin(d_) - PC["PadNotchW"] / 2 * math.cos(d_))
+        return 2 * half
+    sideLand = min(NotchLand(90.0), NotchLand(-90.0))
+    beffSide = min(30.0, sideLand)
+    padPA = math.pi * PC["PadR"] ** 2 / (math.pi * PC["PadR"] ** 2 - notchA)     # pressure factor on the lands
+
     def WebInt(k, sF, sP, fn):
         """Integral over the web from max(sF, sP, WebFar) to its root sH of (s - sF)(s - sP) / fn(s)."""
         w = Web(k)
@@ -7902,6 +7974,34 @@ def CartStructure(g):
                " N.mm/rad," % (nb, sb, PC["BlkK"] / 1000, kBlk))
     out.append("  roll %.2e (moment stiffness models ASSUMED: HIWIN gives none); moving mass C %.0f g, D %.0f g"
                % (kRoll, wt["C"] / 9.81e-3, wt["D"] / 9.81e-3))
+    # ADDED (#478): the pad's comb notches against the pad screws' heads and the web under the pad, and what they cost
+    hd3 = FastData["M3"]["Fhcs"] / 2
+    w_ = PC["PadNotchW"] / 2
+    for k in "CD":
+        wv = Web(k)
+        gS, gW = [], []
+        for a_ in PC["PadNotchA"]:
+            t_ = math.radians(a_)
+            for s_ in FX["PadScrewS"]:
+                s2 = min(s_, wv["sT"] - 4.0)
+                al, lat = s2 * math.cos(t_), abs(s2 * math.sin(t_))
+                dx_, dy_ = max(0.0, PC["PadNotchR0"] - al), max(0.0, lat - w_)
+                gS.append(math.hypot(dx_, dy_) - hd3)
+            # the web under the pad (|lateral| <= WebT/2 along the web's line): the notch's inner corner nearest it
+            th_ = math.radians(min(abs(a_), 180.0 - abs(a_)))
+            gW.append(PC["PadNotchR0"] * math.sin(th_) - w_ * math.cos(th_) - PC["WebT"] / 2)
+        ok = min(gS) >= 2.0 and min(gW) >= 2.0
+        bad[0] += 0 if ok else 1
+        out.append("  pad %s comb notches (#478): 4 x %.1f wide at +-%.0f and +-%.0f deg from the web, r %.1f out through "
+                   "the rim, corners r %.1f; the least web from a notch to a pad screw's head (M3 flat head d %.2f) %.1f, "
+                   "to the web under the pad %.1f (>= 2.0)  %s" % (
+                       k, PC["PadNotchW"], PC["PadNotchA"][0], PC["PadNotchA"][1], PC["PadNotchR0"], PC["PadNotchCr"],
+                       2 * hd3, min(gS), min(gW), "ok" if ok else "FAILED"))
+    out.append("  pad comb notches (#478): %.0f mm^2 of the %.0f mm^2 disc (%.1f %%) and %.1f %% of the ring r %.0f..%.0f "
+               "under the bottom cartridge; S1 spreads the stack over what is left (x %.3f); the side-edge strip is "
+               "%.2f wide (the land between the notches %.2f, 30 ASSUMED before)" % (
+                   notchA, math.pi * PC["PadR"] ** 2, 100 * notchA / (math.pi * PC["PadR"] ** 2), 100 * notchA / ringA,
+                   PC["PadNotchR0"], PC["PadR"], padPA, beffSide, sideLand))
     for k in "CD":
         w = Web(k)
         out.append("  web %s: 6061 %.2f thick, inner depth %.1f (s %.1f..%.1f), neck %.1f deep (s %.1f..%.1f), root %.0f "
@@ -7929,7 +8029,7 @@ def CartStructure(g):
                 dWeb = -f[k] * WebInt(k, 0.0, s, lambda ss: WebEI(k, ss))
                 dPad = 0.0
                 if side:
-                    pr = sStack / (math.pi * PC["PadR"] ** 2)
+                    pr = sStack / (math.pi * PC["PadR"] ** 2) * padPA      # CHANGED (#478): on the lands only
                     dPad = -pr * PC["PadR"] ** 4 / (8 * Ea * PC["PadT"] ** 3 / 12)
                 dd = dRot + dWeb + dPad
                 if k not in worst or abs(dd) > abs(worst[k][0]):
@@ -7977,9 +8077,11 @@ def CartStructure(g):
                 PC["WebChStep"], PC["WebChS0"], sR0, 100 * rz[0], 100 * rz[1], rz[2]))
         Row("web %s neck" % k, "S2", "%.0f N at the pad's side edge" % f2[k], None, 0,
             math.sqrt(sBs ** 2 + 3 * tau ** 2), aAl, "bending %.1f, torsion %.1f MPa (von Mises)" % (sBs, tau))
-        beff = 30.0
+        beff = beffSide          # CHANGED (#478): 30 (ASSUMED), or the land between the notches if narrower
         Row("pad %s plate" % k, "S2", "%.0f N at the side edge" % f2[k], None, 0,
-            f2[k] * PC["PadR"] / (beff * PC["PadT"] ** 2 / 6), aAl, "cantilever strip %.0f wide (ASSUMED)" % beff)
+            f2[k] * PC["PadR"] / (beff * PC["PadT"] ** 2 / 6), aAl,
+            "cantilever strip %.2f wide (30 ASSUMED, at most the %.2f land between the comb notches, #478)" % (
+                beff, sideLand))
         bxp, byp = q["BeltPt"][k]
         mxb, myb = f2[k] * abs(far[1][1] - byp), f2[k] * abs(far[1][0] - bxp)
         # the couple's forces on the outer blocks (radial from pitch, lateral from yaw), summed as one load against C0
@@ -8211,7 +8313,7 @@ def CartStructure(g):
             dd = VertAt(k, rot[k], pt) - fh * WebInt(k, s, s, lambda ss: WebEI(k, ss))
             note = ""
             if side:
-                beff = 30.0
+                beff = beffSide      # CHANGED (#478): as S2's strip
                 dPl = fh * PC["PadR"] ** 3 / (3 * Ea * beff * PC["PadT"] ** 3 / 12)
                 dTw = WebTwist(k, 0.0, fh * PC["PadR"]) * PC["PadR"]
                 dd = dd - dPl - dTw
@@ -9349,9 +9451,16 @@ def HoleGroups(sh):
                 w = w - a * w.dot(a)
                 rr.append(w.Length)
             r = max(rr) if rr else 0.0
-        g_ = groups.setdefault(key, dict(d=a, p=off, faces=[]))
+        g_ = groups.setdefault(key, dict(d=a, p=off, faces=[], span=0.0))
         g_["faces"].append((nm_, r, min(ss), max(ss)))
+        g_["span"] += abs(u1 - u0) if nm_ == "Cylinder" else 2 * math.pi     # ADDED (#478): its arc, OutlineCorner
     return groups
+
+
+def OutlineCorner(g_):
+    """ADDED (#478): whether a round face group is a rounded inner corner of a part's outline (one cylinder arc of a
+    quarter turn at most, as the pad's comb notches have), not a hole: a laser cuts it with the outline."""
+    return all(f_[0] == "Cylinder" for f_ in g_["faces"]) and g_["span"] <= math.pi / 2 + 1e-3
 
 
 def _Plug(g_, r, s0, s1):
@@ -9374,6 +9483,9 @@ def ShopShape(key, sh, recs):
             s1 = max(f_[3] for f_ in g_["faces"])
             seat = key in SeatFits and abs(2 * rmin - SeatFits[key][0]) < 0.01
             if seat:
+                continue
+            if OutlineCorner(g_) and _Parallel(g_["d"], n_):      # ADDED (#478): cut with the outline
+                notes.append((g_, "laser"))
                 continue
             cone = any(f_[0] == "Cone" for f_ in g_["faces"])
             # ADDED (#473): a hole SendCutSend taps: drawn through at its sheet tap size (LaserVendorTap)
@@ -9533,7 +9645,8 @@ def HoleCoverage(key, it, recs):
                 tag = "S"
             if tag == "P" and key in ("CarriageArmC", "CarriageArmD") and abs(r - PC["ScrewAccessR"]) < 0.02 and coax:
                 tag, n = "A", coax[0][0] + 1
-            out.append(dict(tag=tag, n=n, kind=kind, d=g_["d"], p=g_["p"], r=r, s0=s0, s1=s1))
+            out.append(dict(tag=tag, n=n, kind=kind, d=g_["d"], p=g_["p"], r=r, s0=s0, s1=s1,
+                            corner=OutlineCorner(g_)))      # ADDED (#478)
     return out
 
 
@@ -9559,10 +9672,12 @@ def CoverLines(key, it, cov, bbMin):
             np_ += 1
             if c["kind"] == "Cone":
                 what = "%.2f cone (a chamfer or countersink's widest), %.1f long" % (dia, dep)
+            elif c.get("corner") and proc == "laser":        # ADDED (#478)
+                what = "%.2f arc: a round inner corner of the outline (r %.2f), %.1f long" % (dia, c["r"], dep)
             else:
                 what = "%.2f round hole, bore or arc, %.1f long" % (dia, dep)
             if proc == "laser":
-                lz = c["kind"] == "Cylinder" and dia >= t - 1e-6 and _Parallel(c["d"], n_)
+                lz = c["kind"] == "Cylinder" and _Parallel(c["d"], n_) and (dia >= t - 1e-6 or c.get("corner"))
                 how = "laser (in the STEP)" if lz else "in house (from the template)"
             elif proc == "printed":
                 how = "printed (in the STEP)"
