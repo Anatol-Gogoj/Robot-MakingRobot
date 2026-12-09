@@ -1328,9 +1328,10 @@ def HandLines():
         "(136 before #498 moved the bar end angles to cast brackets); no shorter length is sold")
     Add("Required", s, "Corner bracket, cast, 2020 series, 17 x 20 mm, with its M5 T-nuts and screws: the bars' end "
         "brackets (4, #498)", "on hand", "B0FK9W8KGW (the box frame's kit)", 4, "pcs", None, "",
-        bom % TL("Corner bracket, cast, 2020"), "on hand",
+        bom.replace("#442", "#498") % TL("Corner bracket, cast, 2020"), "on hand",
         "from the control box frame's two TOCLUX kits of 40 (docs/wiring/bom_frame.csv: 38 spare after the box and the "
-        "operator panel, 2 to the tip cap's post), with 2 of the kit's M5 sliding T-nuts and screws each; in place of "
+        "operator panel, 2 to the tip cap's post); their 8 M5 screws and 8 T-nuts are counted on the M5 screw and "
+        "T-nut lines (stock first: the kit's spares); in place of "
         "the cut and drilled steel angles 15-67 (#498, CS6a.3: no cutting or drilling). Leg 3.5 and hole 10 from the "
         "corner are ASSUMED: caliper the first bracket against SI.EndBracket")
     # ADDED (#498, CS4.4): the end-play shim rings, in place of sanding a printed spacer
@@ -1338,7 +1339,8 @@ def HandLines():
         Add("Required", s, "Shim ring, 304 stainless, %s, pack of 10: %s" % (
             {"608": "8 x 12 x 0.1", "626": "6 x 10 x 0.1"}[sz], use), "Misumi",
             {"608": "PACK10-CIMRS8-12-0.1", "626": "PACK10-CIMRS6-10-0.1"}[sz], 1, "pack of 10", None, "",
-            bom % TL("Shim ring, 304 stainless, %s" % {"608": "8 x 12", "626": "6 x 10"}[sz]), "to buy",
+            bom.replace("#442", "#498") % TL("Shim ring, 304 stainless, %s" % {"608": "8 x 12", "626": "6 x 10"}[sz]),
+            "to buy",
             "check at order: the price; us.misumi-ec.com confirmed the part number on 2026-12-09 (Shim Rings - Standard, "
             "304H, pack of 10, 4 days to ship) but showed no price without an account. 0 to 2 rings a shaft, chosen with "
             "feelers when the end play reads over 0.3 (the printed spacers are 0.15 short, so it is never under 0.1 and "

@@ -196,7 +196,8 @@ Pinning and end play:
   go on to the 55 mark (#481 review; the storage lead's notes, 2026-12-09, #494): the pin frees the shaft at 41 mm of
   reach and drops into the cavity at about 52.
 - Check the shaft's end play with feelers: 0.1 to 0.3. The printed spacers are 0.15 short each (#498), so it is
-  never under 0.1 and nothing is sanded. Over 0.3, slip shim rings onto one spacer, 0.1 each: 8 x 12 x 0.1 on a drive
+  not under 0.1 from the spacers' print tolerance; if a shaft still reads under 0.1 (the carriers and the hub add
+  their own tolerances), print that spacer again 0.1 shorter, never sand it. Over 0.3, slip shim rings onto one spacer, 0.1 each: 8 x 12 x 0.1 on a drive
   shaft (Misumi PACK10-CIMRS8-12-0.1), 6 x 10 x 0.1 on a worm shaft (PACK10-CIMRS6-10-0.1), at most 2 a shaft. Never
   use an 8 x 14 or 6 x 12 ring: its OD reaches past the inner ring onto the shield. Do the same for the worm shaft
   once the worm unit is in.

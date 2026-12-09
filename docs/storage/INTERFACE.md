@@ -300,7 +300,7 @@ mounts are added. Design agreed with the storage lead and the control box lead o
   T-nut screw (storage lead, 2026-12-08). It crosses bar M on its top at y 106 and y 432, with a T-slot tie mount on
   the bar at every crossing (control box lead). The beam cable crosses bar M
   at y 189..209 (L3 on it). L2 and L4 screw into the soles. The other bench tie bases are adhesive. U2 became two bench
-  bases (x 128 and 58), and the back channel's centreline moved from y 438 to 432 (6.8 clear of the end angles; the brackets of #498 keep more). The
+  bases (x 128 and 58), and the back channel's centreline moved from y 438 to 432 (6.8 clear of the end brackets of #498). The
   beam cable runs at z 10.5 over the cartridge sole at x 251 (cable OD ASSUMED 6.0). That makes 32 tie points.
 - Keep-ins `StorageMounts`, `LibrarySole` (in `LibraryTower`'s group) and `CartridgeSole` (in `CartridgeTower`'s) come
   first. Both cable routes cut them, so a cable lies on a sole's or a bar's top, and the beam plug stow's floor is the

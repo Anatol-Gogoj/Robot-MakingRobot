@@ -212,7 +212,7 @@
 #   mill's 3/4 in R8 collet), so no seat needs a boring head. The carriers' bearings are flanged F608-2Z (McMaster
 #   57155K629, drawing read 2026-12-09: width 7.00 over the flange, flange 25 x 1.5); each flange lies on its
 #   carrier's cavity face, where #441's 608 stood 1.5 out of it, so the bearing keeps #441's place: each flange stops
-#   its bearing moving outboard, the pair locates the shaft both ways, and the spacers, the 0.2 end play and the wheel
+#   its bearing moving outboard, the pair locates the shaft both ways, and the spacers, the end play and the wheel
 #   are unchanged. 15-16 keeps a plain 608, now free to slide in its bore; its walk is bounded by its inner ring's
 #   gaps (the float check), with at least PillowWalkMin of the outer ring in the bore at either end.
 #   rail screws (C13): the MGN12 rails take an M3 in every second hole and both end holes (FX Mgn12Skip), 7 per rail
@@ -574,7 +574,7 @@ P = dict(
     # bearing is a flanged F608, McMaster 57155K629 (608-2Z, drawing read 2026-12-09: flange OD 25.0 x 1.5, width 7.00
     # over the flange). The flange lies on the carrier's cavity face, where #441's 608 stood 1.5 out of it, so the body
     # is SeatDepth608 in the bore and each bearing keeps #441's place: the flange stops it moving outboard, each of the
-    # pair takes the thrust toward its own side, and the spacers, the 0.2 end play and the wheel do not move.
+    # pair takes the thrust toward its own side, and the spacers, the end play and the wheel do not move.
     # F608Flange: (OD, thickness)
     SeatDepth608=5.5, F608Flange=(25.0, 1.5), Spacer608=(4.05, 6.0), EndPlayEach=0.15,
     # CHANGED (#498, CS4.4, coordinator's ruling 2026-12-09): no sanding. Every printed spacer (15-73 to 15-79, v03) is
@@ -2969,7 +2969,7 @@ MG = dict(
     # LedgeR0 into the wall. The notches are 14 wide from r 42 with r 1 inner corners, so a 10 wide ledge from r 45 keeps
     # 2.0 to each notch side and 1.24 to the corner arcs (sqrt(2^2 + 1^2) - 1), over MinGap
     LedgeW=10.0, LedgeT=3.0, LedgeR0=45.0,
-    # the cup: a slide fit round the tube (0.05 on its r 58, hand-fitted; CupR below), from
+    # the cup (until #498 a slide fit round the tube, 0.05 on its r 58, hand-fitted; CupR below), from
     # CupDown under the tube's foot to CupUp over it, on a floor ring under the tube's bottom edge from FloorR0 (1.5
     # outside the pad's r 54); open +-CupOpen about the web (the carriage's blocks, clamp bars, rack and belt), and at C
     # over CupGapC, where library bias bar A and carriage plate A pass (0.02 from r 60.2 at lib t 0.25..0.75, probe
@@ -3665,7 +3665,7 @@ def SolePlate(name):
 
 
 def MountParts():
-    """ADDED (#442): the bars, their end angles, the straps and their spacers (SI mounts section), group StorageMounts.
+    """ADDED (#442): the bars, their end brackets (#498), the straps and their spacers (SI mounts section), group StorageMounts.
     Screws, T-nuts and nylocs are not modelled (BoM)."""
     items = []
     b, a = SI.StorageBars, SI.EndBracket
@@ -3827,8 +3827,12 @@ def MountChecks(g, fixed):
                "gantry is 2020 with a 6 mm slot (enclosure interface Member, MEAS, ADR-0015); M1 owed: a bench-level "
                "lower member with its inner slot at z 10 facing the bar is ASSUMED. The screw line is the angle's z %.0f "
                "and the bar's top stays at z %.0f, so the straps and their spacers (%.2f) do not change; bar L's on its "
-               "+x face, bar M's on its -x face" % (a["Leg"], a["T"], a["W"], a["Z"][0], a["Z"][1], b["SlotZ"],
-                                                    a["HoleFromCorner"], b["SlotZ"], b["H"], SI.SpacerL))
+               "+x face, bar M's on its -x face. OWED (measure the first bracket): with both holes %.0f from the "
+               "corner, two M5 socket heads (8.5 x 5) meet near it; the box frame joins its members with the same kit "
+               "brackets and the kit's screws in the same two-leg pattern (tools/draw_wiring.py), so the bracket as "
+               "bought admits them, and the hole place here is the ASSUMED one" % (a["Leg"], a["T"], a["W"], a["Z"][0], a["Z"][1], b["SlotZ"],
+                                                    a["HoleFromCorner"], b["SlotZ"], b["H"], SI.SpacerL,
+                                                    a["HoleFromCorner"]))
     mounts = [it for it in fixed if it.Group == "StorageMounts"]
     soles = [byName["LibBasePlate"], byName["CartSolePlate"]]
     gaps = []
@@ -3848,7 +3852,7 @@ def MountChecks(g, fixed):
             gaps.append((m.Shape.distToShape(o.Shape)[0], m.Name, o.Name))
     gaps.sort()
     bmin = gaps[0] if gaps else (99.0, "-", "-")
-    Res("  the bars, end angles, straps and spacers to every other fixed part: nearest %.2f (%s to %s); next %s" % (
+    Res("  the bars, end brackets, straps and spacers to every other fixed part: nearest %.2f (%s to %s); next %s" % (
         bmin[0], bmin[1], bmin[2], ", ".join("%.2f %s/%s" % g_ for g_ in gaps[1:5])), bmin[0] >= 1.0 - 1e-6)
     fr = [p for n_, p, ax_ in SI.IMotorRoute if n_ == "floor run"][0]
     frS = Box(*fr[1:7])
@@ -4741,7 +4745,7 @@ FX = dict(
     # fin to spine tube: 2 x M4 socket head from the fin's -x face, tapped in the tube's -x wall (z), the tips short of
     # the beam cables in the bore (x >= 63.5)
     FinScrewZ=(180.0, 290.0), FinScrewL=10.0,
-    # spine foot to the sole: two angles 15-81 (3/4 x 3/4 x 1/8 in, as 15-67) on the foot's y faces over x FootAngleX,
+    # spine foot to the sole: two angles 15-81 (3/4 x 3/4 x 1/8 in, SI.EndAngle) on the foot's y faces over x FootAngleX,
     # each with 1 x M5 into the foot (tapped, FootAngleScrewZ, depth FootAngleTap) and 1 x M5 into the sole (tapped,
     # FootAngleSoleOff out from the foot's face)
     # (x 67.4: 1.1 off the library blocks' sweep at x 68.5)
@@ -5209,7 +5213,7 @@ def FixedFasteners(g):
                           FX["Mgn7L"], [("Rail" + k, "bought"),
                                         ("CartSaddle" if inSaddle else "CartSpine", "tap",
                                          (1.0 if inSaddle else 0.0))]))
-    # ---- mounts (#442): straps to the soles and the bars, the bar end angles (their holes are #442's)
+    # ---- mounts (#442): straps to the soles and the bars, the bar end brackets (#498)
     H = SI.StorageBars["H"]
     for jn, bar, (bx0, bx1, by0, by1), tx, screws in SI.SoleJoints:
         nmS = "Strap" + jn
@@ -6180,7 +6184,8 @@ def WormStageChecks(g, fixed, refs, s2):
         bad += Say("%s drive shaft: cross-located at its two F608s (#481: through seats, each flange on its carrier's "
                    "cavity face stops that bearing moving outboard); spacers on the wheel's "
                    "face and hub end touch them, and leave %.2f and %.2f to the inner rings: end play %.2f as drawn, "
-                   "%.2f..%.2f with the spacers' print tolerance (+-%.2f each): never under 0.1, so never sanded; "
+                   "%.2f..%.2f with the spacers' print tolerance (+-%.2f each; the carriers' and hub's own tolerances "
+                   "add to it: a shaft still under 0.1 gets that spacer printed 0.1 shorter, never sanded); "
                    "over 0.3 (feelers at assembly), up to %d x %.1f shim rings %s (8 x 12, inside the 608's da 10..12) "
                    "bring it to 0.1..0.3 (#498)" % (tname, d1, d2, playD, playD - tl, playD + tl, P["SpacerLenTol"], nD,
                                                    th, P["ShimRings"]["608"][3]), okD)
