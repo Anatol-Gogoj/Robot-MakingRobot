@@ -783,8 +783,13 @@ LA = dict(
     # two clamp screws' shanks in bearing into their DIN 562 nuts and the windows' walls (SqNutChecks). Every tab
     # screw goes into a DIN 562 square nut (TabNutIn: the window's near wall from the tab's joint face)
     RackT=1.5, RackEnd=1.5, RackY=(187.0, 201.5), ClampPlateT=3.43, ClampScrewY=197.5, ClampScrewZ=(-6.0, 6.0),
-    TabAShift=1.5, TabAY1=202.2, TabNutIn=2.0,
-    TabScrewN=3, TabScrewDepth=6.0, TabScrewPitch=8.0, RackToothRoot=1.0, PrintTol=0.2, LiftMargin=0.25,
+    # tab A's three nut windows: the outer two TabNutIn from the joint face, the middle one TabNutInMid (behind them,
+    # so three 5.6 windows fit in the 24 tab with their webs); the outer screws TabScrewPitch from the middle one
+    # (8.0 before), so their windows keep SqNutWeb to the tab's ends. Tab B (printed) has no room for a 5.5 nut behind
+    # its pocket's 4.85 floor: its five M3 thread-form into printed pilots (no inserts, docs/storage/ASSEMBLY.md), the
+    # edge screws on an axis TabBPilotX from its back face, so the pilot keeps a printed wall to the pocket's floor
+    TabAShift=1.5, TabAY1=202.2, TabNutIn=2.0, TabNutInMid=5.9, TabBPilotX=2.4, TabBPilotIn=9.0,
+    TabScrewN=3, TabScrewDepth=6.0, TabScrewPitch=7.3, RackToothRoot=1.0, PrintTol=0.2, LiftMargin=0.25,
     CheekHoleFloat=0.2,     # ADDED (#439, review): the draw screws' 3.4 holes on a 3.0 shank, the yoke's sideways float
     # CHANGED (v4): x 70.5..76.85 -> 69.0..75.35, 1.65 off the library worm housing (x 77), which the arm passes at the
     # low pads (arm bottom 75.4)
@@ -842,13 +847,17 @@ LA = dict(
     # clamp window is v4's. The screws sit where their heads clear the beam standoffs CB1Tx and CB2Tx (#451) and arm
     # BTx, so the
     # two cheeks differ (CheekXSide; CheekX is their envelope); their 625 seats are lasered undersize and reamed 16 H7
-    CheekT=6.35, CheekX=(96.5, 132.75), CheekBelowAxle=11.0, CheekGapHub=0.75,
-    CheekXSide={"hub": (96.5, 130.0), "plain": (98.0, 132.75)}, IdlerTakeUp=2.5,
+    # CHANGED (#497): the cheeks grow at their ends (hub 96.5..130.0, plain 98.0..132.75 before) so each draw screw's
+    # nut window keeps SqNutWeb to the cheek's end and its slot SqNutWeb to the 625 bore, with the heads where #451 put
+    # them clear of the beam standoffs CB1Tx and CB2Tx and arm BTx (the hub's +x screw moves out to 125.6); the head
+    # plate's wide part follows CheekX
+    CheekT=6.35, CheekX=(94.8, 133.7), CheekBelowAxle=11.0, CheekGapHub=0.75,
+    CheekXSide={"hub": (94.8, 130.3), "plain": (96.55, 133.7)}, IdlerTakeUp=2.5,
     # CHANGED (#497; coordinator ruling CS3.1): each draw screw goes into a DIN 562 square nut in a window CheekNutIn
     # under the cheek's top, its slot running the take-up past the screw's tip; the screws move inboard (3.0 and 3.25
     # from the cheeks' ends before) so each window keeps SqNutWeb to the cheek's ends: 15-14's holes follow
-    CheekScrewX={"hub": (101.2, 125.3), "plain": (102.7, 128.05)}, CheekScrewDepth=10.0, CheekTapDrill=2.5,
-    CheekNutIn=3.6,
+    CheekScrewX={"hub": (99.5, 125.6), "plain": (101.25, 129.0)}, CheekScrewDepth=10.0, CheekTapDrill=2.5,
+    CheekNutIn=2.0,
     CheekScrewL=14.0, CheekScrewHead=(5.5, 3.0), HeadWebX1=126.0, EdgeWallMin=1.75, EdgeLoadFrac=0.10,
     IdPul=dict(ToothW=7.0, FlangeR=8.0, FlangeT=1.0, HubR=6.5, HubL=6.5, BoreR=2.5),
     Brg625=(5.0, 16.0, 5.0), Brg625C0=380.0, BrgSF=1.5,
@@ -4689,6 +4698,11 @@ def ApplyHoles(items, fasts):
 
 
 AxleLabel = "cartridge idler axles: M5, tapped through the idler head (2) and the bottom block (1)"   # ADDED (#427)
+# ADDED (#497): the library tabs' two joints (tab A square nuts, tab B printed pilots)
+ClampLabel = ("library belt clamp plate and rack to the tab: 2 x M3 through both, tab A into DIN 562 square nuts, tab B "
+              "thread-forming in printed pilots")
+TabLabel = ("library tab to its carriage plate: 3 x M3 along y, tab A into DIN 562 square nuts in its end, tab B "
+            "thread-forming in printed pilots")
 
 
 def F_(label, size, kind, p0, d, L, stack, mover=None, note=""):
@@ -5241,30 +5255,38 @@ def MovingFasteners(g, pads):
         zc = pad - ClampDrop(key)
         cb = ClampPlateBox(g, key, zc).BoundBox
         tx0, tx1 = LibTabX(g, key)
-        # CHANGED (#497): into a DIN 562 square nut in a window through the tab, the nut against the rack's back
+        # CHANGED (#497): tab A: into a DIN 562 square nut in a window through the tab, the nut against the rack's
+        # back; tab B (printed): thread-forming into a printed pilot in the pocket's floor, the tip HoleWallPrint inside
+        # its back face
         rb_ = RackBox(g, key, zc).BoundBox
         for dz in LA["ClampScrewZ"]:
             if key == "A":
                 p0, d_, seat_ = V(cb.XMin, LA["ClampScrewY"], zc + dz), XP, rb_.XMax - cb.XMin
+                L_, st_ = SqNutScrewL("M3", seat_), ("CarriageTab" + key, "sqnut", seat_)
             else:
-                p0, d_, seat_ = V(cb.XMax, LA["ClampScrewY"], zc + dz), XN, cb.XMax - rb_.XMin
-            out.append(F_("library belt clamp plate and rack to the tab: 2 x M3 through both into DIN 562 square nuts "
-                          "in the tab", "M3", "SHCS", p0, d_, SqNutScrewL("M3", seat_),
-                          [("CarriageTabClamp" + key, "clear"), ("CarriageTabRack" + key, "clear"),
-                           ("CarriageTab" + key, "sqnut", seat_)], key))
+                p0, d_ = V(cb.XMax, LA["ClampScrewY"], zc + dz), XN
+                L_ = max(x for x in ScrewLengths if x <= cb.XMax - tx0 - HoleWallPrint - 0.5 + 1e-9)
+                st_ = ("CarriageTab" + key, "pilot", 0.5)
+            out.append(F_(ClampLabel, "M3", "SHCS", p0, d_, L_,
+                          [("CarriageTabClamp" + key, "clear"), ("CarriageTabRack" + key, "clear"), st_], key))
         # tab to its carriage plate (#439): along y from the plate's outer face, edge-tapped in the tab's end
         txm = (tx0 + tx1) / 2
         thick = LA["PlateT"] + (LA["BiasY1"] - c["plateIn"] if key == "A" else 0.0)
         for i in range(LA["TabScrewN"]):
             dz = (i - (LA["TabScrewN"] - 1) / 2.0) * LA["TabScrewPitch"]
-            # CHANGED (#497): into DIN 562 square nuts in T-slots in the tab's end; button heads on plate A (steel: no
-            # SendCutSend countersink), socket heads on B
-            seat_ = thick + LA["TabNutIn"]
-            stack = [(pl, "clear")] + ([("BiasBarA", "clear"), ("BiasBarA2", "clear")] if key == "A" else []) + \
-                [("CarriageTab" + key, "sqnut", seat_)]
-            out.append(F_("library tab to its carriage plate: 3 x M3 along y into DIN 562 square nuts in the tab's end",
-                          "M3", "BHCS" if key == "A" else "SHCS", V(txm, c["plateOut"], zc + dz), V(0, -s, 0),
-                          SqNutScrewL("M3", seat_), stack, key))
+            # CHANGED (#497): tab A: into DIN 562 square nuts in T-slots in its end (the middle one deeper,
+            # TabNutInMid), button heads on plate A (steel: no SendCutSend countersink); tab B (printed): thread-forming
+            # into printed pilots TabBPilotIn deep on an axis TabBPilotX from its back face, socket heads on plate B
+            if key == "A":
+                seat_ = thick + (LA["TabNutInMid"] if abs(dz) < 1e-6 else LA["TabNutIn"])
+                stack = [(pl, "clear"), ("BiasBarA", "clear"), ("BiasBarA2", "clear"),
+                         ("CarriageTab" + key, "sqnut", seat_)]
+                out.append(F_(TabLabel, "M3", "BHCS", V(txm, c["plateOut"], zc + dz), V(0, -s, 0),
+                              SqNutScrewL("M3", seat_), stack, key))
+            else:
+                stack = [(pl, "clear"), ("CarriageTab" + key, "pilot", 0.5)]
+                out.append(F_(TabLabel, "M3", "SHCS", V(tx0 + LA["TabBPilotX"], c["plateOut"], zc + dz), V(0, -s, 0),
+                              thick + LA["TabBPilotIn"], stack, key))
         # root block to the plate ear (2 x M4) and the arm to the root block (2 x M3 flat head), #440
         box, screws, pins, armBot = ArmRoot(key, pad)
         bx0, bx1, by0, by1 = box[:4]
@@ -5310,7 +5332,8 @@ def MovingFasteners(g, pads):
                 out.append(F_("library pad ring to disc: 3 x M3, ring A from under the disc, tapped in the ring; ring B "
                               "flat head, tapped in the disc", "M3", "SHCS", V(rx, ry, armTop), ZP,
                               FX["RingScrewL"][key],
-                              [("PadDiscA", "clear"), ("PadDiscA2", "clear"), ("PadRingA", "tap", 0.0)], key))
+                              [("PadDiscA", "clear"), ("PadDiscA2", "clear"),
+                               ("PadRingA", "tap", LA["PadRingT"]["A"])], key))      # tapped through by SendCutSend
             else:
                 out.append(F_("library pad ring to disc: 3 x M3, ring A from under the disc, tapped in the ring; ring B "
                               "flat head, tapped in the disc", "M3", "FHCS",
@@ -5374,8 +5397,8 @@ def HoleRadius(f, op, extra, it=None):
         return ClearDia(f, extra, it) / 2
     if op == "nut":          # ADDED (#473)
         return ClearDia(f, None, it) / 2
-    if op == "sqnut":        # ADDED (#497): the slot's half width
-        return SqNutSlot[f.Size] / 2
+    if op == "sqnut":        # ADDED (#497): the slot's half width; a window across the sheet: its half width
+        return SqNutSlot[f.Size] / 2 if it is None or SqNutFrame(f, it)[2] else SqNutWin[f.Size][0] / 2
     if op == "headwin":      # ADDED (#497)
         return extra[0] / 2
     if op == "csk":
@@ -6904,9 +6927,17 @@ def TensionChecks(g, fixed):
         f_, lev, zs = TabJoint(g, k)
         c_ = LibCarriageY(k)
         face = LA["BiasY1"] if k == "A" else c_["plateIn"]
-        win = LA["TabNutIn"] + SqNutWin["M3"][1]
+        if k == "B":        # ADDED (#497): printed pilots, checked under Joints (square nuts and pilots)
+            L("    tab B to its plate: %d x M3 thread-forming in printed pilots %.1f deep on an axis %.1f from its back "
+              "face (#497: no room for a 5.5 nut behind the pocket's floor), %.1f apart; the pull %.1f from the joint "
+              "face: %.0f N on the farthest = %.1f %% of %.0f N %s" % (
+                  LA["TabScrewN"], LA["TabBPilotIn"], LA["TabBPilotX"], LA["TabScrewPitch"], lev, f_,
+                  100 * f_ / aM3, aM3, "ok" if f_ <= LA["EdgeLoadFrac"] * aM3 + 1e-9 else "FAILED"))
+            bad += 0 if f_ <= LA["EdgeLoadFrac"] * aM3 + 1e-9 else 1
+            continue
+        win = max(LA["TabNutIn"], LA["TabNutInMid"]) + SqNutWin["M3"][1]
         tipD = SqNutScrewL("M3", LA["PlateT"] + (LA["BiasY1"] - c_["plateIn"] if k == "A" else 0.0) +
-                           LA["TabNutIn"]) - LA["PlateT"] - (LA["BiasY1"] - c_["plateIn"] if k == "A" else 0.0) + \
+                           LA["TabNutInMid"]) - LA["PlateT"] - (LA["BiasY1"] - c_["plateIn"] if k == "A" else 0.0) + \
             SqNutPast
         reach = max(win, tipD)
         toPocket = (LA["RackY"][0] - (face + reach)) if k == "A" else ((face - reach) - LA["RackY"][1])
@@ -6916,7 +6947,7 @@ def TensionChecks(g, fixed):
             nearZ - (SqNutWin["M3"][0] / 2) * 2 >= SqNutWeb
         okJ = f_ <= LA["EdgeLoadFrac"] * aM3 + 1e-9 and toPocket >= SqNutWeb - 1e-9 and crossOk
         bad += 0 if okJ else 1
-        L("    tab %s to its plate: %d x M3 into DIN 562 square nuts in T-slots in the tab's end (#497), %.0f apart; "
+        L("    tab %s to its plate: %d x M3 into DIN 562 square nuts in T-slots in the tab's end (#497), %.1f apart; "
           "the pull %.1f from the joint face: %.0f N on the farthest = %.1f %% of %.0f N; the slot and window reach %.2f "
           "into the tab, %.2f to the rack's %s, clear of the clamp screws' windows %s" % (
               k, LA["TabScrewN"], LA["TabScrewPitch"], lev, f_, 100 * f_ / aM3, aM3, reach, toPocket,
@@ -7900,13 +7931,11 @@ def EdgeTapChecks(g):
     rows.append(("library idler cheek draw screws (6061)", f1c, STR["LibIdlerS2"] / n4, f1c, Mat["AlYield"],
                  LA["CheekNutIn"], LA["CheekT"], False,
                  "S1 the loop's preload on the idler, S2 the idler's S2 load, shared by %d" % n4))
-    # library tabs to their plates (#439): the farthest screw; tab B printed PET-CF
-    for k in "AB":
-        tj = TabJoint(g, k)[0]
-        s1 = tj * (LA["BeltT0"] + LA["BeltTol"]) / LibRunS2(g)
-        rows.append(("library tab %s to its plate (%s)" % (k, "mild steel" if k == "A" else "PET-CF, printed"), s1,
-                     tj, s1, Mat["StYield"] if k == "A" else None, LA["TabNutIn"], LA["TabT"], k == "B",
-                     "S1 the run's preload, S2 its S2 pull"))
+    # library tab A to its plate (#439): the farthest screw (tab B: printed pilots, below)
+    tj = TabJoint(g, "A")[0]
+    s1 = tj * (LA["BeltT0"] + LA["BeltTol"]) / LibRunS2(g)
+    rows.append(("library tab A to its plate (mild steel)", s1, tj, s1, Mat["StYield"], LA["TabNutIn"], LA["TabT"], False,
+                 "S1 the run's preload, S2 its S2 pull"))
     for nm, f1, f2, fs, yl, h, t, printed, why in rows:
         frac = f1 / (aBo * StressArea["M3"])
         tIn = min(s_, t)
@@ -7927,6 +7956,18 @@ def EdgeTapChecks(g):
                        nm, f1, 100 * frac, f2, sBr, aBr, alB, sSh, h, t, alS, sfN,
                        "; S1 bearing %.1f MPa (<= %.0f sustained)" % (sus, Mat["PrintBearing"][1]) if printed else "",
                        "ok" if ok else "FAILED", why))
+    # ADDED (#497): tab B's screws thread-form into printed PET-CF pilots: the thread's strip, pi d Le / 2 at 0.58 x the
+    # print's limits (Mat PrintBearing, short and sustained, ASSUMED), against 1.5 x the S2 pull and the S1 pull
+    tjB = TabJoint(g, "B")[0]
+    s1B = tjB * (LA["BeltT0"] + LA["BeltTol"]) / LibRunS2(g)
+    le = LA["TabBPilotIn"] - Mat["LeadIn"]["M3"]
+    stS, stL = [math.pi * 3.0 * le / 2.0 * 0.58 * x for x in Mat["PrintBearing"]]
+    okB = stS >= 1.5 * tjB - 1e-9 and stL >= 1.5 * s1B - 1e-9
+    bad += 0 if okB else 1
+    out.append("    library tab B to its plate (PET-CF, printed pilots): S2 %.0f N on the farthest, the printed thread's "
+               "strip %.0f N short-term (SF %.1f >= 1.5); S1 %.0f N against %.0f N sustained (SF %.1f) %s  (%.1f "
+               "engaged; Mat PrintBearing ASSUMED)" % (tjB, stS, stS / max(1e-9, tjB), s1B, stL, stL / max(1e-9, s1B),
+                                                       "ok" if okB else "FAILED", le))
     # the pad arm's section where its near window's slot cuts the top edge: the S2 rim load's moment there
     for k in "AB":
         c = LibCarriageY(k)
@@ -8054,12 +8095,12 @@ def Joints(g, fixed, refs=()):
     # CHANGED (#480, review; storage lead 2026-12-09): the rack bears on the tab pocket's end walls (the row after
     # the bolt rows); the clamp screws only hold the rack and the belt ends down, against the teeth's separating force,
     # taken as the run's pull x tan 20 deg (ASSUMED, the GT2 flank), shared, in tension
-    rows.append(("library belt clamp plate and rack to the tab: 2 x M3 through both into DIN 562 square nuts in the tab", "M3",
+    rows.append((ClampLabel, "M3",
                  tEnd * math.tan(math.radians(20.0)) / 2,
                  "hold-down only (#480): the teeth's separating force at the run's S2 pull %.0f N x tan 20 deg "
                  "(ASSUMED), shared; the pull itself bears on the pocket's end walls (below)" % tEnd))
     tj = max(TabJoint(g, k)[0] for k in "AB")
-    rows.append(("library tab to its carriage plate: 3 x M3 along y into DIN 562 square nuts in the tab's end", "M3", tj,
+    rows.append((TabLabel, "M3", tj,
                  "the run's S2 pull %.0f N at the belt, on the tab's end face: the farthest screw in tension (the "
                  "worse tab)" % tEnd))
     rows.append(("library idler cheeks to the head plate: 4 x M3 draw screws into DIN 562 square nuts in the cheeks", "M3",
@@ -8965,7 +9006,7 @@ def TieJointLoads(g, f):
 # seats on (name start), the holes, converted to a nut). NutChecks checks every one at every state, converted or not; a
 # converted joint that fails is a FAIL, and a joint that fails stays tapped (its reason is in the report).
 NutJoints = [
-    ("library belt clamp plate and rack to the tab", "CarriageTab", "15-21 and 15-22 H1, H2", False),
+    # CHANGED (#497): the library clamp screws go into DIN 562 square nuts (tab A) or printed pilots (tab B): SqNutChecks
     ("library pad arm to root block", "PadArm", "15-23 and 15-24 H1, H2", True),
     ("library head plate to spine top", "HeadAngle", "15-82 H2", False),
     ("cartridge idler axles", "IdlerHeadCD", "15-43 H3, H4", False),
@@ -10365,11 +10406,11 @@ def BomFasteners(g, n, items):
         # CHANGED (#497): button heads on plate A (steel, no SendCutSend countersink)
         ("library blocks: 4 x M3 per MGN12H into the plate", 0,
          [("M3 button head screw (ISO 7380)", 4), ("M3 screw", 4 * n["BlockMGN12H"] - 4)]),
-        ("library belt clamp plate and rack to the tab: 2 x M3 through both into DIN 562 square nuts in the tab", 0,
-         [("M3 screw", 2 * n["LibTab"]), ("M3 square nut (DIN 562)", 2 * n["LibTab"])]),
-        ("library tab to its carriage plate: 3 x M3 along y into DIN 562 square nuts in the tab's end", 0,
+        (ClampLabel, 0,
+         [("M3 screw", 2 * n["LibTab"]), ("M3 square nut (DIN 562)", 2 * n["LibTabA"])]),
+        (TabLabel, 0,
          [("M3 button head screw (ISO 7380)", LA["TabScrewN"]), ("M3 screw", LA["TabScrewN"] * (n["LibTab"] - 1)),
-          ("M3 square nut (DIN 562)", LA["TabScrewN"] * n["LibTab"])]),
+          ("M3 square nut (DIN 562)", LA["TabScrewN"] * n["LibTabA"])]),
         ("library idler cheeks to the head plate: 4 x M3 draw screws into DIN 562 square nuts in the cheeks", 0,
          [("M3 screw", 4), ("M3 square nut (DIN 562)", 4)]),
         ("library pad arm root block to plate ear: 2 x M4 socket head, 8 apart in z", 0,
