@@ -4742,11 +4742,12 @@ FX = dict(
     # CHANGED (#497): ring A's screws come up from under disc A's two layers: M3 x 12, the tip 0.93 under the pick face
     RingScrewR=52.5, RingScrewDeg=(0.0, 120.0, 240.0), RingScrewL={"A": 12.0, "B": 8.0},
     # bias bar to carriage plate A: 4 x M4 flat head from the plate's outer face (flush, so the worm housing passes),
-    # tapped in the bar, at x BiasScrewX and BiasScrewDrop under the pad top (off the notch and the tab's screws)
+    # tapped in the bar, at (x, drop under the pad top) BiasScrews (off the notch and the tab's screws)
     # CHANGED (#497): M3 x 16 button heads, tapped in the outer layer (0.13 short of its far face); the +x pair at x
     # 128 (140 before): a head at 140 meets the StorageTie's PE lug at the top of the travel; the -x pair at 100.2
     # (100.0 before), so the inner layer's 3.4 holes keep SendCutSend's .250 web to its end
-    BiasScrewX=(100.2, 128.0), BiasScrewDrop=(20.0, 60.0), BiasScrewL=16.0,
+    # and the upper +x one at x 116, clear of the StorageTie's -x bracket 15-88 at the top of the travel
+    BiasScrews=((100.2, 20.0), (116.0, 20.0), (100.2, 60.0), (128.0, 60.0)), BiasScrewL=16.0,
     # fin to spine tube: 2 x M4 socket head from the fin's -x face, tapped in the tube's -x wall (z), the tips short of
     # the beam cables in the bore (x >= 63.5)
     FinScrewZ=(180.0, 290.0), FinScrewL=10.0,
@@ -5361,8 +5362,8 @@ def MovingFasteners(g, pads):
         if key == "A":
             # CHANGED (#497): 4 x M3 button head (was M4 flat head) through plate A and the inner layer, tapped in the
             # outer layer (SendCutSend), so they clamp both layers; the tips stay inside it
-            for xb_ in FX["BiasScrewX"]:
-                for dr in FX["BiasScrewDrop"]:
+            for xb_, dr in FX["BiasScrews"]:
+                if True:
                     out.append(F_("library bias bar to carriage plate A: 4 x M3 button head through the inner layer, "
                                   "tapped in the outer", "M3", "BHCS", V(xb_, c["plateOut"], pad - dr), YP,
                                   FX["BiasScrewL"],
@@ -8003,7 +8004,7 @@ def EdgeTapChecks(g):
     nut's strip (its proof load, DIN 562 class 04, ASSUMED 380 MPa x the stress area); the S1 sustained bearing of a
     printed part under its sustained limit; and the windows' least web (SqNutWeb) from the Holes section. The pad
     arm's section at its near window (the slot cuts its top) is checked against the S2 bending there."""
-    out, bad = ["  Square nut joints (#497, were edge-tapped (#427)): S1/S3 load under 10 % of the allowable; at S2 a "
+    out, bad = ["  Square nut joints (#497, were edge-tapped (#427)): S1/S3 load under 10 %% of the allowable; at S2 a "
                 "factor of at least 1.5 on the nut's bearing in its window, on the wall's shear-out to the edge and on "
                 "the thin nut's strip (DIN 562 class 04, proof 380 MPa ASSUMED); web >= %.1f (Holes)" % SqNutWeb], 0
     aBo = Mat["BoltYield"] / Mat["YieldSF"]
