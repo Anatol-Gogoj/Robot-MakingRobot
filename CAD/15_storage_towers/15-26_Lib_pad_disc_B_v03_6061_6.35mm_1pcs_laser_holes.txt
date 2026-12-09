@@ -1,0 +1,21 @@
+15-26_Lib_pad_disc_B_v03_6061_6.35mm_1pcs_laser: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-26_Lib_pad_disc_B_v03_6061_6.35mm_1pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: laser. Size 116.00 x 116.00 x 6.35.
+
+Laser holes are in the STEP, and so are the holes SendCutSend taps (at its sheet tap size: order the part with tapping). Every clearance hole and every countersink or counterbore pilot at least SendCutSend's least hole for this material and thickness is lasered (#480); its countersink or counterbore is made in house (listed below; order no SendCutSend countersinking). Every hole of this part is in the STEP (no template).
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1      62.67    93.00     6.35  -z   3.4 clearance, 90 deg countersink to 6.92 (M3 flat head flush); laser (the 3.4 pilot); in house: countersink 90 deg to 6.92 (no SendCutSend countersinking, #480) (M3 x 14 FHCS: library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge)
+  H2      62.67    21.60     6.35  -z   3.4 clearance, 90 deg countersink to 6.92 (M3 flat head flush); laser (the 3.4 pilot); in house: countersink 90 deg to 6.92 (no SendCutSend countersinking, #480) (M3 x 14 FHCS: library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge)
+  H3     110.50    58.00     6.35  -z   M3 x 0.5 tapped through, drawn at 2.60 in the STEP (SendCutSend's sheet tap size; it drills to its own size); through the sheet (#480), the screw's tip 1.53 short of the far face, which opens into air; SendCutSend tap (sheet tapping; the rule ASSUMED until #461 confirms) (M3 x 8 FHCS: library pad ring to disc: 3 x M3 flat head, tapped in the disc)
+  H4      31.75   103.47     6.35  -z   M3 x 0.5 tapped through, drawn at 2.60 in the STEP (SendCutSend's sheet tap size; it drills to its own size); through the sheet (#480), the screw's tip 1.53 short of the far face, which opens into air; SendCutSend tap (sheet tapping; the rule ASSUMED until #461 confirms) (M3 x 8 FHCS: library pad ring to disc: 3 x M3 flat head, tapped in the disc)
+  H5      31.75    12.53     6.35  -z   M3 x 0.5 tapped through, drawn at 2.60 in the STEP (SendCutSend's sheet tap size; it drills to its own size); through the sheet (#480), the screw's tip 1.53 short of the far face, which opens into air; SendCutSend tap (sheet tapping; the rule ASSUMED until #461 confirms) (M3 x 8 FHCS: library pad ring to disc: 3 x M3 flat head, tapped in the disc)
+
+In-house countersinks on lasered pilots (#480; countersink with a 90 deg countersink bit, about 30 s a hole, centred on the pilot, until a flat head sits flush or just under the face):
+  H1      62.67    93.00     6.35  -z   countersink 90 deg to 6.92 across on the 3.4 pilot (M3 flat head flush)
+  H2      62.67    21.60     6.35  -z   countersink 90 deg to 6.92 across on the 3.4 pilot (M3 flat head flush)
+
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 1
+  P1     58.00    58.00     0.00  +z   60.00 round hole, bore or arc, 6.3 long; laser (in the STEP)
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.
