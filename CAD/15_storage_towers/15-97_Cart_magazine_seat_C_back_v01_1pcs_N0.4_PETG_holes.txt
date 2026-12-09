@@ -7,8 +7,7 @@ Holes of the fastener table (screw size x length, head kind: joint):
   H1      46.88   116.50     8.00  -z   5.5 clearance, through; printed (M5 x 12 SHCS: magazine seat legs to bar M: 2 x M5 into a T-nut in the bar's top slot each)
   H2      46.88   125.50     8.00  -z   5.5 clearance, through; printed (M5 x 12 SHCS: magazine seat legs to bar M: 2 x M5 into a T-nut in the bar's top slot each)
 
-Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 3
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 2
   P1     58.88    35.19   115.10  +z   116.10 round hole, bore or arc, 55.0 long; printed (in the STEP)
   P2     58.88    35.19   119.10  +z   111.00 round hole, bore or arc, 6.0 long; printed (in the STEP)
-  P3     48.56    92.26   124.75  +z   1.80 round hole, bore or arc, 1.3 long; printed (in the STEP)
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

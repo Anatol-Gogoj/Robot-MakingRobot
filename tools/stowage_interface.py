@@ -1269,6 +1269,9 @@ MagazineKeep = [
      Axes["D"][0] - CartColR - 1.0, SlideBand["RigidX"]),
     ("box", 176.5, 191.5, 271.5, 310.5, 20.0, MagFootZ["C"] + 20.5),
     ("box", 176.5, 191.5, 0.5, 35.5, 20.0, MagFootZ["D"] + 20.5),
+    # ADDED (reviewer's delta 2026-12-09): each seat switch's boss, pocket and body corners (r 61.23) at the leg
+    ("box", 176.5, 194.5, 268.5, 280.0, MagFootZ["C"] - 15.5, MagFootZ["C"]),
+    ("box", 176.5, 194.5, 27.5, 39.0, MagFootZ["D"] - 15.5, MagFootZ["D"]),
     ("box", 213.5, 234.45, 146.0, 161.5, 149.5, 180.5),
     ("box", 244.5, 250.0, 178.0, 192.5, 134.6, 190.5),
 ]

@@ -1050,8 +1050,13 @@ def HandLines():
              "1.0 N.m)"),
             ("Flat head screw M3 x 14, ISO 10642, black oxide", "91294A133", "pack of 100", 8.27,
              "2 used: pad disc B to arm"),
+            # ADDED (#475): D's three pad screws run through the D riser; read on McMaster's page 2026-12-09 (class 10.9,
+            # fully threaded)
+            ("Flat head screw M3 x 16, ISO 10642, black oxide", "91294A134", "pack of 100", 10.84,
+             "3 used: the D riser and D's pad to carriage D's web (#475), 6.48 into the web's 7.0 tap (15-45 unchanged)"),
+            # CHANGED (#475): D's three moved to M3 x 16 (line above)
             ("Flat head screw M3 x 12, ISO 10642, black oxide", "91294A132", "pack of 100", 7.34,
-             "6 used: cartridge pads to their carriages' webs (3 each)"),
+             "3 used: C's pad to carriage C's web"),
             ("Flat head screw M3 x 10, ISO 10642, black oxide", "91294A130", "pack of 100", 6.36,
              "9 used: cartridge idler angle to the sole (2), MGN12H blocks into carriage plate A (4), pad ring A to "
              "disc (3)"),

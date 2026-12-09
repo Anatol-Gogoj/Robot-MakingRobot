@@ -261,22 +261,34 @@ D is a lift-out magazine; C has the same ledges and seat but stays seated until 
 - Print two D tubes (15-62 v03; one in the machine, one at the bench) and one C tube (15-61 v03). Print the seat
   (15-89, 15-97) and CB1's receiver bracket (15-90), bonded on the spine's -x face over 15-87 (the bond carries only
   the receiver's weight).
-- D riser: lay the third 15-46 on D's pad, notches over notches, and fit D's three pad screws as M3 x 18 flat heads
-  from the riser's countersinks through both plates into the web's taps (8.48 engaged); torque them as the pad
-  screws. One set clamps both, so the riser cannot turn (a turned riser puts solid plate over a ledge).
+- D riser: lay the third 15-46 on D's pad, notches over notches, and fit D's three pad screws as M3 x 16 flat heads
+  (McMaster 91294A134) from the riser's countersinks through both plates into the web's taps (6.48 engaged; the
+  taps are 15-45's own, 7.0 deep, so the tip stops 0.52 short of the thread's end and cannot bottom); torque them as
+  the pad screws. One set clamps both, so the riser cannot turn (a turned riser puts solid plate over a ledge). A
+  printed carriage (#409) must recheck the heat-set insert's length and the tip's clearance under it before using
+  this set.
 - Fit each cup to its tube by hand: sand or ream until the tube drops in with 0.05 radial play at most and no rock.
 - Fit the seat before the tubes: 15-89 with 2 x M4 x 12 into the spine's -x wall (drill and tap from 15-37 v09's
   drawing; 0.4 N.m at most, 2.45 of thread in the 3.05 wall, as for 15-87) and its leg on bar M (2 x M5 into
-  T-nuts); 15-97 with its leg on bar M (2 x M5 into T-nuts). Tie C's riser at z 140 to 15-97's lug. Snap a seat
-  switch (D2F-01F-D3) into each pocket, its body 0.35 under the floor; shim it so it operates in the last 0.2 of a
-  tube's seat (OT min 0.25). Break the tongue's top edges with a file (a lead-in), and mark each tube's rim and the
-  seat beside it with one witness line, notch to tongue.
+  T-nuts); 15-97 with its leg on bar M (2 x M5 into T-nuts). Tie C's riser at z 140 to 15-97's lug.
+- Seat switches (D2F-01F-D3), one per cup, fitted with the tube out and the carriage raised:
+  - Solder two leads (NO and COM) to the switch and feed them, from inside the cup, down the terminal slot and out
+    through the lead channel in the leg's outer face.
+  - Hold the switch plunger up and terminals down, its long side along the cup. Lower it through the opening in the
+    floor beside the leg, about 3.6 inward of the pocket, to the pocket's floor, then slide it 3.6 outward under the
+    cup wall until it stops. The plunger then stands under the tube's bottom edge, in the notch in the wall's foot.
+  - Shim it on the pocket's floor (0.2 nominal) so it operates in the last 0.2 of a tube's seat (OT min 0.25).
+    Check with a meter: a seated tube closes NO; lifted 0.5, it opens.
+  - Fix it with a dab of RTV at its inner end, so it cannot slide back into the opening. Cut the RTV to remove it.
+- Break the tongue's top edges with a file (a lead-in), and mark each tube's rim and the seat beside it with one
+  witness line, notch to tongue.
 - Bench check: set each tube in its cup and turn it; it drops 5 onto the floor only with its notch on the tongue. On
   C, check that the tongue's angle puts C's ledges in C's pad notches (look down the bore at the lowest pad).
 
 Swap D (C empty, so D's pad is at its lowest; A referenced; the head parked at the back right, machine X >= 724, Y at
 its rear end). No latch holds a tube: never move A with a tube lifted (until #476's seat-switch refusal exists).
-1. Lock motion: the UI's lock, or one sender only (round one's one-sender rule).
+1. Lock motion: one sender only (round one's one-sender rule); no other page or button sends while D is out. (A UI
+   lock comes with #477; until then this rule is the lock.)
 2. Open the tent's F-STO flap.
 3. Lift D straight up by its rim, about 290, clear of the front top member, and out. Its stack rides the ledges.
 4. Seat an empty D magazine: lower it into the cup and turn it until it drops about 5 onto the floor. It must not turn

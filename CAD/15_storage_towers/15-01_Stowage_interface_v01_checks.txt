@@ -24,7 +24,7 @@ Storage towers interface v20261209-L: checks (tools/build_stowage_interface.py f
   MotorCableRoute: its cuts (StorageMounts, LibrarySole, CartridgeSole) remove 183831 of 1096841 mm^3, so it touches what cut it (gap 0.00 below)
   SensorCableRoute: its cuts (StorageMounts, LibrarySole, CartridgeSole) remove 19317 of 99632 mm^3, so it touches what cut it (gap 0.00 below)
   LibraryTower: its cuts (MotorCableRoute, SensorCableRoute) remove 15710 of 11685826 mm^3, so it touches what cut it (gap 0.00 below)
-  CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, LibraryTower, StorageMounts, LibrarySole) remove 306859 of 7984659 mm^3, so it touches what cut it (gap 0.00 below)
+  CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, LibraryTower, StorageMounts, LibrarySole) remove 306859 of 7985376 mm^3, so it touches what cut it (gap 0.00 below)
   CartridgeBeams: its cuts (MotorCableRoute, SensorCableRoute) remove 0 of 3978 mm^3, so it touches what cut it (gap 0.00 below)
   closest pairs (gap, mm):
     CartridgeSole    SensorCableRoute   0.00

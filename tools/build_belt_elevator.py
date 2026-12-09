@@ -2670,8 +2670,19 @@ MG = dict(
     # pocket under the floor at the leg, its plunger SwitchR from the axis under the tube's bottom edge. The pin works
     # about 0.5 over the body's top, so the body sits SwitchDrop under the floor top (CHANGED, reviewer 2026-12-09: 2.0
     # left the pin under the floor), set with a shim so the switch operates in the last 0.2 of a seat (inside OT 0.25);
-    # body 12.7 x 5.8 x 6.5 (ASSUMED plunger at mid-length); SwitchR keeps the body 1.1 off the pads radially
-    SwitchBody=(12.7, 5.8, 6.5), SwitchR={"C": 58.0, "D": 58.0}, SwitchDrop=0.35, PlungerR=0.6,
+    # SwitchR keeps the body 1.1 off the pads radially
+    # CHANGED (reviewer 2026-12-09, delta on 20beb43): the switch at its datasheet size and the pocket made fittable.
+    # Body 12.7 long (along the tangent n) x 5.8 wide (radial u) x 6.6 tall (5.0 over the mounting holes' line and 1.6
+    # under it, scaled from the datasheet's dimension drawing, ASSUMED); the plunger a 1.2 (n) x 2.9 (u) tab 4.4 from
+    # one end (PlungerN from the body's middle), free at most 1.3 over the body (OP 5.5 + 0.3 + PT 0.5 - 5.0); the
+    # terminals at n -4.75, 0 and +5.2, ASSUMED 4.0 deep with their solder (SwitchTermN, SwitchTermD). The switch goes
+    # in from inside the cup with the tube out: lowered at SwitchEntry inward of its place through an opening in the
+    # floor (the floor's 0.35 skin over its inner half is gone), then slid SwitchEntry outward under the cup wall onto
+    # the pocket's floor (a 0.2 shim seat) on a boss under the leg; the terminals run in a slot along that path and the
+    # leads leave through a channel out of the leg's outer face. The wall's foot is notched over the plunger
+    SwitchBody=(12.7, 5.8, 6.6), SwitchR={"C": 58.0, "D": 58.0}, SwitchDrop=0.35,
+    Plunger=(1.2, 2.9), PlungerN=-1.95, PlungerFree=1.3, SwitchShim=0.2, SwitchFit=0.2, SwitchEntry=3.6,
+    SwitchTermN=(-5.4, 5.8), SwitchTermD=4.0, SwitchBoss=(-3.4, 7.0, 8.0), LeadCh=(2.5, 2.5, 25.0),
     # the D riser: a third 15-46 (the same file) on D's pad with its notches over the pad's, so an empty D magazine's
     # first landing is D's rim (DPadMax 334.738 + PadT = 339.5) and the drop stays 15.5; CartMax 42 and every travel
     # and firmware constant stay; the host fills C with at most CartMax - 1 (SI CartFillMax, the coordinator's teardown
@@ -2679,8 +2690,12 @@ MG = dict(
     HandOff=0.6,
     # the riser is SCREWED (reviewer and coordinator, 2026-12-09; not bonded): D's three pad screws become RiserScrewL
     # flat heads from the riser's countersinks through both plates' holes into the web's taps, so one set clamps both
-    # and the riser cannot turn (a turned riser puts solid plate over a ledge)
-    RiserScrewL=18.0,
+    # and the riser cannot turn (a turned riser puts solid plate over a ledge). CHANGED (storage lead and coordinator,
+    # 2026-12-09): M3 x 16, not x 18, whose tip left 0.02 of full thread in the web's tap; and (reviewer's delta,
+    # 2026-12-09) the web's tap and drill are main's (7.0 and 9.0 deep, FX PadScrewTap), so 15-45 is main's part and its
+    # quote stands: the x 16 stops RiserPast() short of the full thread's end
+    RiserScrewL=16.0,
+    InsertL=3.8,            # the printed carriage's M3 heat-set insert (McMaster 94180A331), installed length ASSUMED
     # C's riser cables: L7 (z 142 on C's tube until #475, now under the tube's foot) is tied to a lug on the seat; D2
     # and D3 stay on C's tube (C is not lifted out while CB2's receiver is on it: the storage lead's fallback)
     LugX=(244.5, 249.9), LugY=(178.5, 192.0), LugZ=(135.1, 190.0),
@@ -2696,6 +2711,11 @@ MG = dict(
 )
 # CHANGED (#475): the ledges' bottoms (v4 140.0 and 133.5). C: 1.9 under the lowest pad (CPMin 149.996) less LedgeT;
 # D: HandOff under the riser's top at D's lowest pad (139.496 + 4.76), less LedgeT
+# ADDED (reviewer's delta 2026-12-09): how far short of the web's full thread the D riser's x 16 screws end
+def RiserPast():
+    return FX["PadScrewTap"] - (MG["RiserScrewL"] - 2 * PC["PadT"])
+
+
 P["TubeZ0"] = {"C": 145.1, "D": round(SI.Travel["DPadMin"] + PC["PadT"] - MG["HandOff"] - MG["LedgeT"], 3)}
 
 
@@ -2743,6 +2763,51 @@ def MagFoot(key):
     return P["TubeZ0"][key]
 
 
+def SwitchFrame(g, key):
+    """ADDED (#475, reviewer's delta 2026-12-09): column key's seat switch in its own frame (u radial outward along the
+    leg, n tangential, z absolute) at SwitchR: the switch solid, the boss fused to the seat, the cuts (pocket, entry
+    opening, terminal slot, lead channel, plunger notch), and a function placing a local box, for the checks."""
+    cx, cy = g["Col"][key]
+    f = MagFoot(key)
+    la = MagLegAngle(g, key)
+    rl = math.radians(la)
+    pc = V(cx, cy, 0) + V(math.cos(rl), math.sin(rl), 0) * MG["SwitchR"][key]
+
+    def LB(u0, u1, n0, n1, z0, z1):
+        b = Part.makeBox(u1 - u0, n1 - n0, z1 - z0, V(u0, n0, z0))
+        b.rotate(V(0, 0, 0), V(0, 0, 1), la)
+        b.translate(V(pc.x, pc.y, 0))
+        return b
+    bl, bw, bh = MG["SwitchBody"]
+    pl, pw = MG["Plunger"]
+    c, e = MG["SwitchFit"], MG["SwitchEntry"]
+    zt = f - MG["SwitchDrop"]
+    zb = zt - bh
+    zf = zb - MG["SwitchShim"]
+    tn0, tn1 = MG["SwitchTermN"]
+    zT = zb - MG["SwitchTermD"]
+    pn = MG["PlungerN"]
+    body = LB(-bw / 2, bw / 2, -bl / 2, bl / 2, zb, zt)
+    term = LB(-0.5, 0.5, tn0, tn1, zT, zb)
+    plunger = LB(-pw / 2, pw / 2, pn - pl / 2, pn + pl / 2, zt, f)
+    switch = body.fuse(term).fuse(plunger).removeSplitter()
+    chW, chH, chL = MG["LeadCh"]
+    zc0 = zT - 0.5
+    bu0, bu1, bn = MG["SwitchBoss"]
+    boss = LB(bu0, bu1, -bn, bn, zc0 - 3.0, zf)
+    cuts = [LB(-bw / 2 - c - e, bw / 2 + c, -bl / 2 - c, bl / 2 + c, zf, zt + c),        # pocket and slide path
+            LB(-bw / 2 - c - e, bw / 2 - e + c, -bl / 2 - c, bl / 2 + c, zf, f + 1.0),     # the entry opening
+            LB(-0.5 - c - e, 0.5 + c, tn0 - c, tn1 + c, zc0, zf + 0.01),                  # the terminals' slot
+            LB(-chW / 2, chL, -chW / 2, chW / 2, zc0, zc0 + chH),                         # the lead channel
+            LB(-pw / 2 - 0.3, pw / 2 + 0.3, pn - pl / 2 - 0.3, pn + pl / 2 + 0.3, zt - 0.01,
+               zt + MG["PlungerFree"] + 0.3)]                                             # the plunger's notch
+    cut = cuts[0]
+    for c_ in cuts[1:]:
+        cut = cut.fuse(c_)
+    return dict(switch=switch, body=body.fuse(term).removeSplitter(), boss=boss, cut=cut, LB=LB, zt=zt, zb=zb, zf=zf,
+                f=f, pn=pn)
+
+
 def MagazineParts(g):
     """ADDED (#475): the magazine seat (15-89 and 15-97: both cups, the bridge on the spine, the two legs on bar M and
     the riser tie's lug) and the two seat switches (bought)."""
@@ -2772,21 +2837,11 @@ def MagazineParts(g):
         cup = cup.fuse(leg)
         la = math.radians(MagLegAngle(g, key))
         u = V(math.cos(la), math.sin(la), 0)
-        # the seat switch: its pocket and the bought switch (body and pressed plunger)
-        bl, bw, bh = MG["SwitchBody"]
-        rs = MG["SwitchR"][key]
-        zt = f - MG["SwitchDrop"]
-        n = V(-math.sin(la), math.cos(la), 0)
-        pc = V(cx, cy, 0) + u * rs
-        body = Part.makeBox(bw, bl, bh, V(-bw / 2, -bl / 2, zt - bh))
-        body.rotate(V(0, 0, 0), V(0, 0, 1), math.degrees(la))
-        body.translate(V(pc.x, pc.y, 0))
-        plunger = Part.makeCylinder(MG["PlungerR"], f - zt, V(pc.x, pc.y, zt))
-        pocket = Part.makeBox(bw + 0.4, bl + 0.4, bh + 0.2, V(-bw / 2 - 0.2, -bl / 2 - 0.2, zt - bh - 0.2))
-        pocket.rotate(V(0, 0, 0), V(0, 0, 1), math.degrees(la))
-        pocket.translate(V(pc.x, pc.y, 0))
-        cup = cup.cut(pocket).cut(Part.makeCylinder(MG["PlungerR"] + 0.3, f - zt + 2, V(pc.x, pc.y, zt - 1)))
-        switches.append(Item("SeatSwitch" + key, "TowerCD", body.fuse(plunger).removeSplitter(), "bought", Dark))
+        # the seat switch: its boss, pocket, entry, terminal slot, lead channel and plunger notch, and the bought
+        # switch (body, plunger pressed to the floor's top, terminals) (CHANGED, reviewer's delta 2026-12-09)
+        sw = SwitchFrame(g, key)
+        cup = cup.fuse(sw["boss"]).cut(sw["cut"])
+        switches.append(Item("SeatSwitch" + key, "TowerCD", sw["switch"], "bought", Dark))
         seat = cup if seat is None else seat.fuse(cup)
     # the bridge between the cups, on the spine's -x face, kept out of both tubes
     bx0, bx1 = MG["BridgeX"]
@@ -2923,6 +2978,50 @@ def MagazineChecks(g, fixed, refs):
     ok = rOff <= room + 1e-6
     bad += 0 if ok else 1
     eng = MG["RiserScrewL"] - 2 * PC["PadT"]
+    tip = eng - MG["InsertL"]
+    past = FX["PadScrewTap"] - eng
+    ok = past >= 0.5 - 1e-6
+    bad += 0 if ok else 1
+    out.append("  D riser, metal carriage 15-45 (main's part, unchanged): M3 x %.0f, %.2f into the web, whose tap is main's "
+               "%.1f deep (%.2f of full thread past the tip, at least 0.5) and drill %.1f: %s. Printed carriage (#409, to "
+               "recheck there): the screw takes the heat-set insert's %.1f (McMaster 94180A331, ASSUMED length) and its "
+               "tip runs %.2f past the insert, so the printed web's clear hole under the insert must be at least %.2f deep "
+               "(0.5 spare); #409 must recheck the insert length and this tip clearance" % (
+                   MG["RiserScrewL"], eng, FX["PadScrewTap"], past, FX["PadScrewTap"] + 2.0, "ok" if ok else "FAIL",
+                   MG["InsertL"], tip, tip + 0.5))
+    # ADDED (reviewer's delta 2026-12-09): each seat switch can be fitted and withdrawn along its path, and its plunger
+    # is free to its free position
+    for key in "CD":
+        sw = SwitchFrame(g, key)
+        hold = [it for it in seat if it.Shape.common(sw["body"]).Volume > 1e-6 or
+                it.Shape.distToShape(sw["body"])[0] < 1.0]
+        minD, worst = 99.0, ""
+        steps = [(-MG["SwitchEntry"] * i / 12.0, 0.0) for i in range(13)] + \
+                [(-MG["SwitchEntry"], (sw["f"] + 1.0 - sw["zb"]) * i / 16.0) for i in range(1, 17)]
+        rl = math.radians(MagLegAngle(g, key))
+        uv = V(math.cos(rl), math.sin(rl), 0)
+        for du, dz in steps:
+            b = sw["body"].copy()
+            b.translate(uv * du + V(0, 0, dz))
+            for it in hold:
+                d = it.Shape.distToShape(b)[0] if it.Shape.common(b).Volume < 1e-6 else 0.0
+                if d < minD:
+                    minD, worst = d, "%s at slide %.2f, lift %.2f" % (it.Name, -du, dz)
+        ok = minD >= 0.1
+        bad += 0 if ok else 1
+        out.append("  seat switch %s: fitted from inside the cup (tube out, carriage raised): lowered %.2f inward of its "
+                   "place through the floor's opening, then slid %.2f outward under the cup wall onto its shim seat; the "
+                   "body and terminals keep %.2f from the seat along that path, least %s (at least 0.1): %s" % (
+                       key, MG["SwitchEntry"], MG["SwitchEntry"], minD, worst, "ok" if ok else "FAIL"))
+        pl, pw = MG["Plunger"]
+        free = sw["LB"](-pw / 2, pw / 2, sw["pn"] - pl / 2, sw["pn"] + pl / 2, sw["zt"], sw["zt"] + MG["PlungerFree"])
+        d = min(it.Shape.distToShape(free)[0] if it.Shape.common(free).Volume < 1e-6 else 0.0 for it in hold)
+        ok = d >= 0.2 - 1e-6
+        bad += 0 if ok else 1
+        out.append("  seat switch %s: the plunger (%.1f x %.1f, %.2f from the body's middle) free to %.1f over the body "
+                   "keeps %.2f from the seat (at least 0.2): %s; its leads leave by a %.1f x %.1f channel out of the "
+                   "leg's outer face" % (key, pl, pw, sw["pn"], MG["PlungerFree"], d, "ok" if ok else "FAIL",
+                                         MG["LeadCh"][0], MG["LeadCh"][1]))
     out.append("  D riser: screwed with D's pad by three M3 x %.0f flat heads into the web (%.2f engaged, the pad alone had "
                "%.1f); the clearance holes (%.1f) let it shift %.2f and turn %.2f at the rim: its notches sit at most %.2f "
                "to the side of the pad's, against the ledges' side clearance %.2f less MinGap = %.2f: %s" % (
@@ -4721,10 +4820,14 @@ def MovingFasteners(g, pads):
             s2 = min(s_, wv["sT"] - 4.0)
             if key == "D":
                 # CHANGED (#475): through the D riser and the pad (whose holes are cut as C's: Moving, MagPadHoles)
-                out.append(F_("cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge", "M3", "FHCS",
-                              V(cx + s2 * math.cos(th), cy + s2 * math.sin(th), pad + PC["PadT"]), ZN, MG["RiserScrewL"],
-                              [("PadRiserD", "csk"), ("PadD", "slot"), ("CarriageD", "tap")], key,
-                              note="M3 x %.0f through the D riser (#475)" % MG["RiserScrewL"]))
+                f_ = F_("cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge", "M3", "FHCS",
+                        V(cx + s2 * math.cos(th), cy + s2 * math.sin(th), pad + PC["PadT"]), ZN, MG["RiserScrewL"],
+                        [("PadRiserD", "csk"), ("PadD", "slot"), ("CarriageD", "tap", RiserPast() + 2.0)], key,
+                        note="M3 x %.0f through the D riser (#475)" % MG["RiserScrewL"])
+                # ADDED (#475; reviewer's delta 2026-12-09): the web's tap and drill are main's (FX PadScrewTap deep
+                # and a 2.0 drill point past it), so 15-45 is main's part: the x 16 ends RiserPast short of the thread
+                f_.ThreadExtra = RiserPast()
+                out.append(f_)
                 continue
             out.append(F_("cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge", "M3", "FHCS",
                           V(cx + s2 * math.cos(th), cy + s2 * math.sin(th), pad), ZN, PC["PadT"] + FX["PadScrewTap"],
@@ -9424,7 +9527,7 @@ def BomFasteners(g, n, items):
          [("M5 screw", 4), ("M5 washer", 8)]),
         ("library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 from the plate "
          "into the angle each", 0, [("M4 screw", 4)]),
-        # CHANGED (#475): C's three and D's three (M3 x 18 through the D riser): the third pad has no screws of its own
+        # CHANGED (#475): C's three and D's three (M3 x 16 through the D riser): the third pad has no screws of its own
         ("cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge", 1,
          [("M3 flat head screw (ISO 10642)", 3 * (n["PadCart"] - 1))]),
         ("cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar", 1, [("M5 screw", 1)]),
@@ -10226,7 +10329,7 @@ def HoleRecords(it, fasts):
             rec = dict(f=f, op=op, extra=extra, r=r, entry=f.P0 + f.D * s0, s0=s0, depth=s2 - s0,
                        thru=(op in ("clear", "nut", "csk", "cbore", "slot") or s1 > s2 + 0.05), s1=s1)
             if op == "tap":
-                rec["thread"] = min(f.L, s2) - s0
+                rec["thread"] = min(f.L + getattr(f, "ThreadExtra", 0.0), s2) - s0     # CHANGED (#475): ThreadExtra
                 # ADDED (#480, C2): a tapped hole of a laser part across the sheet is through when the sheet's material
                 # spans it at the hole, whatever the screw's length (SheetThruTap)
                 if not rec["thru"]:
