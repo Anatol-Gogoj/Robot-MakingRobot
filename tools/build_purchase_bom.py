@@ -823,6 +823,52 @@ def Apply475():
         "PETG; no purchase")
 
 
+# ADDED (#489): the Required tower lines that had no part number or price, read on the vendor's page on 2026-12-09:
+# (vendor, the line's part number before) -> (part number, unit price, vendor after, what was read). Digi-Key's search
+# page answered with a bot check, so the seat switches are priced at Mouser
+Read489 = {
+    ("Digi-Key", "Omron D2F-01F-D3"): (
+        "653-D2F01FD3", 1.93, "Mouser",
+        "Mouser 653-D2F01FD3, Mfr. # D2F-01F-D3 (Mouser lists the maker as Aratas): ultra subminiature, SPDT, plunger, "
+        "100 mA 30 VDC, operating force 0.74 N, solder lug; $1.93 each at 1 to 9 ($1.60 at 10), 258 in stock, read "
+        "2026-12-09; Mouser notes a tariff of up to 7% may be added shipping to the US. Digi-Key's page answered with "
+        "a bot check and was not read"),
+    ("McMaster-Carr", "not read (6061 bar 1/4 x 1 in)"): (
+        "8975K596", 3.31, "McMaster-Carr",
+        "McMaster 8975K596, multipurpose 6061 bar 1/4 in thick (-0.012/+0.012) x 1 in wide, extruded, T6511, ASTM B221: "
+        "$3.31 for 1/2 ft, read 2026-12-09 in the Multipurpose 6061 Aluminum Bars table"),
+    ("McMaster-Carr", "not read (6061 bar 1/2 x 3/4 in)"): (
+        "8975K618", 4.04, "McMaster-Carr",
+        "McMaster 8975K618, multipurpose 6061 bar 1/2 in thick (-0.009/+0.009) x 3/4 in wide, extruded, T6511, ASTM "
+        "B221: $4.04 for 1/2 ft, read 2026-12-09 in the Multipurpose 6061 Aluminum Bars table (the row #451 could not "
+        "see on 2026-12-08)"),
+}
+
+
+def Apply489():
+    """ADDED (#489): put the parts read on 2026-12-09 on the lines of Read489; every key must match one line."""
+    seen = {}
+    for ln in Lines:
+        k = (ln["Vendor"], ln["Vendor part number"])
+        if ln["Subsystem"] != "storage towers" or k not in Read489:
+            continue
+        pn, price, vendor, what = Read489[k]
+        seen[k] = seen.get(k, 0) + 1
+        ln["Vendor"] = vendor
+        ln["Vendor part number"] = pn
+        ln["Unit price"] = price
+        ln["Price date"] = "2026-12-09"
+        ln["Status"] = "to buy"
+        ln["Lead check"] = "unchecked (#489: part number and price read by the builder)"
+        ln["Notes"] = (what + ". ") + ln["Notes"].replace(" Price at ordering: not read.", "").replace(
+            "the part number read at ordering, as 15-64's bar", "read 2026-12-09 (#489)").replace(
+            "McMaster's multipurpose 6061 bar table (8975K series) did not show its 1/2 x 3/4 in row on 2026-12-08: read "
+            "the part number at ordering (tower review #451). ", "")
+    for k in Read489:
+        if seen.get(k) != 1:
+            Problem("#489 read for %s %s matches %d lines, expected 1" % (k[0], k[1], seen.get(k, 0)))
+
+
 def TowerCrossCheck():
     """Every bought part number in the generated tower BoM must appear in the order list (or be replaced)."""
     order = Read(OrderMd)
@@ -1618,6 +1664,7 @@ def Main():
     ApplyCnc()                   # ADDED (owner 2026-12-08)
     ApplyChanged480()            # ADDED (#480)
     Apply475()                   # ADDED (#475)
+    Apply489()                   # ADDED (#489)
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
                  DiffuserCsv: "checked (spin coater lead)", OrderMd: "checked (storage lead)"}
     for ln in Lines:

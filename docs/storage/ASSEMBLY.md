@@ -280,6 +280,9 @@ D is a lift-out magazine; C has the same ledges and seat but stays seated until 
   - Shim it on the pocket's floor (0.2 nominal) so it operates in the last 0.2 of a tube's seat (OT min 0.25).
     Check with a meter: a seated tube closes NO; lifted 0.5, it opens.
   - Fix it with a dab of RTV at its inner end, so it cannot slide back into the opening. Cut the RTV to remove it.
+  - Replacing C's switch means lifting C's tube, which carries CB2's receiver. Afterward, seat C on its witness
+    line and recheck CB2 with `M757` before the next A move: C2 must read 0 with the beam clear and 1 with a card
+    held in it (#489).
 - Break the tongue's top edges with a file (a lead-in), and mark each tube's rim and the seat beside it with one
   witness line, notch to tongue.
 - Bench check: set each tube in its cup and turn it; it drops 5 onto the floor only with its notch on the tongue. On
