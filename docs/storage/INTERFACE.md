@@ -282,10 +282,10 @@ mounts are added. Design agreed with the storage lead and the control box lead o
 - Flatness on receipt (storage lead, 2026-12-08): a straightedge and feelers along each sole's drive shaft, the
   library sole along y (123) and the cartridge sole along x (58.5); the limits are the bows that tilt the 608s to
   10 arcmin (`BearingTiltGuide`: SKF's "about 2 to 10 minutes of arc" for single row deep groove bearings, read
-  through a reseller's copy: SECONDARY), printed in the 15-10 checks (0.133 and 0.074). On arrival the owner
-  fly-cuts each sole's top flat on the knee mill (at most the bow off, the sole at least `SoleMinT` 6.0 thick); the
-  machined top is the parts' datum and the bottom's bow goes into the shims. A sole that still fails is re-cut in
-  MIC-6 (storage lead, 2026-12-08). The straps' spacers are cut to 20 less the sole's measured thickness.
+  through a reseller's copy: SECONDARY), printed in the 15-10 checks (0.136 and 0.082). Both soles are MIC-6 cast
+  plate (#473); a sole over its limit is fly-cut flat in that area on the knee mill, the sole at least `SoleMinT` 6.0
+  thick (storage lead, 2026-12-08). The top is the parts' datum and the bottom's bow goes into the shims. The straps'
+  spacers are cut to 20 less the sole's measured thickness.
 - The soles' rise (shims and bow, at most 1.85) lifts the whole storage frame. With both soles at one height every
   storage-internal margin stands; the pick program adds the measured rise to every storage Z, the transit plane
   included. At the full rise 0.35 is left under `StorageCeiling`.
@@ -311,7 +311,7 @@ mounts are added. Design agreed with the storage lead and the control box lead o
 | Value | Revision F | Revision G |
 |---|---|---|
 | `MemberGap` | none | 461.80: MEAS, the owner's tape reading A2 at the strip centre (2026-12-07), relayed by the coordinator; PROVISIONAL at the bars (M2) |
-| `SoleT`, `SoleMinT`, `SoleFlatness`, `ShimMax` | none | 6.35, 6.0 (after the fly-cut), 0.25 (ASSUMED), 1.6 |
+| `SoleT`, `SoleMinT`, `SoleFlatness`, `ShimMax` | none | 6.35, 6.0 (after a fly-cut), 0.25 (ASSUMED), 1.6 |
 | `SoleLevelTol`, `RegisterY` | none | 0.05; 0..+0.5 behind the drawn place |
 | `StorageBars` | none | 2020, x 2..22 and 174..194, y 1..460.80 (cut 459.80; a gap of 459.80..470.80 at the bar takes it) |
 | `StowPoint` | x 156..190 | x 139..173 (model only) |
@@ -990,7 +990,9 @@ plate as steel). That is 0.27 kg static per tower.
     order when named is Z, lid, Y, B, gripper, X, U, A, then C.
 22. After any Z crash at a tower (#441), before the tower moves again: support carriage A by hand or lower it to its
     stop, since a sheared wheel pin frees the shaft and the heavier side runs down. Then check the wheel pin, the shaft
-    at the pin (twist, an oval hole), the wheel's teeth, and the housing's left wall and rib (the worm's thrust). The Z
+    at the pin (twist, an oval hole), the wheel's teeth, the housing's left wall and rib (the worm's thrust), and the
+    15-31 seats (an unbounded Z stall bends the 4.0 ligament over each 608 past yield) and the library sole around its
+    carriage hole (1.48 to MIC-6's yield at a crash; #473). The Z
     float over the towers is bounded at 110 N (#446, `TowerLoads` `FloatBoundN`), which every tower member carries
     with a factor of 1.5. An unbounded Z stall (`FaultDownN`) puts about 14.6 N.m on the wheel, past the pin's
     10.7 N.m. A spare wheel and a spare shaft length are kept; `ASSEMBLY.md` has the swap.

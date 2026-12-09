@@ -4,10 +4,10 @@ Frame: millimetres from the corner of the part's bounding box, as in 15-88_Tie_b
 Process: stock. Size 13.50 x 6.35 x 25.40.
 
 Holes of the fastener table (screw size x length, head kind: joint):
-  H1       7.60     0.00     9.31  +y   M3 x 0.5 tapped through, tap drill 2.5; drill and tap (M3 x 8 SHCS: StorageTie ends to their brackets: 2 x M3 socket head per end, through the tie, tapped in the bracket)
-  H2       7.60     0.00    18.31  +y   M3 x 0.5 tapped through, tap drill 2.5; drill and tap (M3 x 8 SHCS: StorageTie ends to their brackets: 2 x M3 socket head per end, through the tie, tapped in the bracket)
-  H3       4.05     2.97    25.40  -z   M3 x 0.5 tapped 6.4 deep (full thread), tap drill 2.5 x 8.4 deep; drill and tap (M3 x 8 SHCS: StorageTie -x bracket to the head plate arm: 2 x M3 socket head in counterbores in the arm, tapped in the bracket)
-  H4      11.15     2.97    25.40  -z   M3 x 0.5 tapped 6.4 deep (full thread), tap drill 2.5 x 8.4 deep; drill and tap (M3 x 8 SHCS: StorageTie -x bracket to the head plate arm: 2 x M3 socket head in counterbores in the arm, tapped in the bracket)
+  H1       7.60     0.00     9.31  +y   M3 x 0.5 tapped through, tap drill 2.5; in house: drill and tap (SendCutSend cannot: a stock part (SendCutSend does not cut or tap stock bar, tube or angle)) (M3 x 8 SHCS: StorageTie ends to their brackets: 2 x M3 socket head per end, through the tie, tapped in the bracket)
+  H2       7.60     0.00    18.31  +y   M3 x 0.5 tapped through, tap drill 2.5; in house: drill and tap (SendCutSend cannot: a stock part (SendCutSend does not cut or tap stock bar, tube or angle)) (M3 x 8 SHCS: StorageTie ends to their brackets: 2 x M3 socket head per end, through the tie, tapped in the bracket)
+  H3       4.05     2.97    25.40  -z   M3 x 0.5 tapped 6.4 deep (full thread), tap drill 2.5 x 8.4 deep; in house: drill and tap (SendCutSend cannot: a stock part (SendCutSend does not cut or tap stock bar, tube or angle)) (M3 x 8 SHCS: StorageTie -x bracket to the head plate arm: 2 x M3 socket head in counterbores in the arm, tapped in the bracket)
+  H4      11.15     2.97    25.40  -z   M3 x 0.5 tapped 6.4 deep (full thread), tap drill 2.5 x 8.4 deep; in house: drill and tap (SendCutSend cannot: a stock part (SendCutSend does not cut or tap stock bar, tube or angle)) (M3 x 8 SHCS: StorageTie -x bracket to the head plate arm: 2 x M3 socket head in counterbores in the arm, tapped in the bracket)
 
 Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
   none

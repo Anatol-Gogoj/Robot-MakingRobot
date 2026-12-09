@@ -1,4 +1,4 @@
-Storage towers interface v20261208-I: checks (tools/build_stowage_interface.py from tools/stowage_interface.py)
+Storage towers interface v20261208-J: checks (tools/build_stowage_interface.py from tools/stowage_interface.py)
 ====================================================================================================
 
 1. Mask and cartridge numbers against tools/build_filter_cartridge.py (lobe hold variant, rebuilt)
@@ -257,7 +257,7 @@ Storage towers interface v20261208-I: checks (tools/build_stowage_interface.py f
     - Revision E (#396), a full A or a full C after a reset or a motor-power loss: lift the top item off by hand, wherever it stands; lower the column in short steps until its beam reads clear over ClearRun, within the last known u (or i) / pitch + 1 pitches, or the whole travel when the host has no last position, and for the library stop at once if beam B reads blocked during the lowering (B's pad ring on an empty B); home with the count one less and send that count; lower the column one pitch, put the item back on top and enter the count plus one. A full B (A empty) is the same: take one mask off B, then home; its beam B check follows the rule above.
     - Revision E (#396): load every mask with its label ear to the front (the owner's rule of 2026-12-04, #240): TripBelowPick A and B are computed at that seating (build_belt_elevator.py report, trip offsets).
     - Revision E (#396, owner 2026-12-05 in #393): a bare G28 does not home the towers; G28 U and G28 A only. The homing order when named is Z, lid, Y, B, gripper, X, U, A, then C (HomingOrder).
-    - After any Z crash at a tower (#441; storage lead, 2026-12-07): before the tower moves again, support carriage A by hand or lower it to its stop (a sheared wheel pin frees the shaft, and the heavier side runs down), then check the wheel pin, the shaft at the pin (twist, an oval hole), the wheel's teeth and the housing's left wall and rib (the worm's thrust). An unbounded Z stall (FaultDownN) puts about 14.6 N.m on the wheel, past the pin's 10.7; a spare wheel and a spare shaft length are kept (docs/storage/ASSEMBLY.md has the swap).
+    - After any Z crash at a tower (#441; storage lead, 2026-12-07): before the tower moves again, support carriage A by hand or lower it to its stop (a sheared wheel pin frees the shaft, and the heavier side runs down), then check the wheel pin, the shaft at the pin (twist, an oval hole), the wheel's teeth, the housing's left wall and rib (the worm's thrust), the 15-31 seats (the 608 carriers' 4.0 ligament over each seat, which an unbounded Z stall bends past yield: build_belt_elevator.py, Bearing seat ligaments; #473) and the library sole around its carriage hole (a crack at the east ligament: 1.48 to MIC-6's yield at a crash, #473). An unbounded Z stall (FaultDownN) puts about 14.6 N.m on the wheel, past the pin's 10.7; a spare wheel and a spare shaft length are kept (docs/storage/ASSEMBLY.md has the swap).
     - Any library worm stage service (inspection, pin, wheel) first unloads column A and lifts cage A (rods, rings, spider) off as one unit (#441; storage lead, 2026-12-08): the upper housing half sits 2.0 under the spider and needs 9.5 to clear its 626s. The cage mounts are not designed; they must let cage A lift off without taking the tower apart and without bench screws.
   interface conflicts, open with the head lead and the Gripper-B designer:
     - bare mask picks in the raised ring state: the pad hangs 0.44 under the mask's bottom and presses its stencil 0.94 mm (rim 0.5 thick); interim: seated-only picks (OperatingRules)
@@ -275,7 +275,7 @@ Storage towers interface v20261208-I: checks (tools/build_stowage_interface.py f
   the box's front-to-back place (box x = strip y - 3.175, the frame PanelT behind the front lower member, #276) is ASSUMED; open owner measurement: between the lower members the box needs 463.35 against the strip's 458.79, which may shift every strip y, WARNING
   beams (#387): Adafruit 2167 placed (BeamPlaces); the elements' size out of their housings and the range behind the 0.5 mm slits are bench steps (wiring rule: NPN open collector only), WARNING
 
-8. Today's tools/build_belt_elevator.py (v20261208-J) against the keep-ins and the head (13 states per tower)
+8. Today's tools/build_belt_elevator.py (v20261208-K) against the keep-ins and the head (13 states per tower)
   767 part states checked (13 per tower and the two at the library state rule's limit); 88 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   box slide path: the belt model's parts end by x 257.00 (TieBase_I4), against 257.525  ok
   hand paths against every belt-model part at every state  ok, none

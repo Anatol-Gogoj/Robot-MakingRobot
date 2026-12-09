@@ -4,8 +4,8 @@ Frame: millimetres from the corner of the part's bounding box, as in 15-87_Tie_b
 Process: machined. Size 10.45 x 14.00 x 48.00.
 
 Holes of the fastener table (screw size x length, head kind: joint):
-  H1       5.20     7.63    34.50  +y   M3 x 0.5 tapped through, drawn at the 3.0 major diameter, roll-tapped (form tap) by SendCutSend at its own drill; SendCutSend CNC tapping (roll tap): M3, through (M3 x 8 SHCS: StorageTie ends to their brackets: 2 x M3 socket head per end, through the tie, tapped in the bracket)
-  H2       5.20     7.63    43.50  +y   M3 x 0.5 tapped through, drawn at the 3.0 major diameter, roll-tapped (form tap) by SendCutSend at its own drill; SendCutSend CNC tapping (roll tap): M3, through (M3 x 8 SHCS: StorageTie ends to their brackets: 2 x M3 socket head per end, through the tie, tapped in the bracket)
+  H1       5.20     7.63    34.50  +y   M3 x 0.5 tapped through, drawn at the 3.0 major diameter, roll-tapped (form tap) by SendCutSend at its own drill; SendCutSend tap (CNC roll tap; the rule ASSUMED until #461 confirms): M3, through (M3 x 8 SHCS: StorageTie ends to their brackets: 2 x M3 socket head per end, through the tie, tapped in the bracket)
+  H2       5.20     7.63    43.50  +y   M3 x 0.5 tapped through, drawn at the 3.0 major diameter, roll-tapped (form tap) by SendCutSend at its own drill; SendCutSend tap (CNC roll tap; the rule ASSUMED until #461 confirms): M3, through (M3 x 8 SHCS: StorageTie ends to their brackets: 2 x M3 socket head per end, through the tie, tapped in the bracket)
   H3       0.00     6.69    10.00  +x   4.5 clearance, counterbore 8.0 x 4.9 deep; drill (M4 x 8 SHCS: StorageTie +x bracket to the cartridge spine: 2 x M4 in counterbores, tapped in the spine's -x wall)
   H4       0.00     6.69    22.00  +x   4.5 clearance, counterbore 8.0 x 4.9 deep; drill (M4 x 8 SHCS: StorageTie +x bracket to the cartridge spine: 2 x M4 in counterbores, tapped in the spine's -x wall)
 

@@ -27,7 +27,7 @@
 import math
 
 IN = 25.4
-Version = "v20261208-I"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
+Version = "v20261208-J"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
                             # v4 (layout D1, owner 2026-11-28): counts 44 and 42, the 30T drives, new pad lows and
                             # travels, the library carriage sweep below z 97, and the routes moved out of it; D: for
                             # #387, the beams placed (BeamPlaces) and their keep-ins, and the beams on 5 V; E: for
@@ -38,7 +38,9 @@ Version = "v20261208-I"     # B: interface revision for #282 (storage lead, 2026
                             # plates, straps), the cable ties onto the bars and soles, StowPoint 17 west; H: for
                             # #460 (storage lead, 2026-12-08), the straps .135 in CRS (StrapT 3.429): SendCutSend
                             # stocks no 1/8 in mild steel; I: for #458 (storage lead, 2026-12-08), the StorageTie's
-                            # end joints (TieJointKeep N and P) and the cartridge spine's PE lug at z 256..268
+                            # end joints (TieJointKeep N and P) and the cartridge spine's PE lug at z 256..268; J:
+                            # for #473 (storage lead, 2026-12-08), the 608 carriers' seats (15-31) on the inspection
+                            # after a Z crash (OperatingRules)
 
 # ------------------------------------------------------------------------------------------------ frame
 Frame = dict(
@@ -861,8 +863,10 @@ OperatingRules = [
     "homing order when named is Z, lid, Y, B, gripper, X, U, A, then C (HomingOrder).",
     "After any Z crash at a tower (#441; storage lead, 2026-12-07): before the tower moves again, support carriage A by "
     "hand or lower it to its stop (a sheared wheel pin frees the shaft, and the heavier side runs down), then check "
-    "the wheel pin, the shaft at the pin (twist, an oval hole), the wheel's teeth and the housing's left wall and rib "
-    "(the worm's thrust). An unbounded Z stall (FaultDownN) puts about 14.6 N.m on the wheel, past the pin's 10.7; a "
+    "the wheel pin, the shaft at the pin (twist, an oval hole), the wheel's teeth, the housing's left wall and rib "
+    "(the worm's thrust), the 15-31 seats (the 608 carriers' 4.0 ligament over each seat, which an unbounded Z "
+    "stall bends past yield: build_belt_elevator.py, Bearing seat ligaments; #473) and the library sole around its "
+    "carriage hole (a crack at the east ligament: 1.48 to MIC-6's yield at a crash, #473). An unbounded Z stall (FaultDownN) puts about 14.6 N.m on the wheel, past the pin's 10.7; a "
     "spare wheel and a spare shaft length are kept (docs/storage/ASSEMBLY.md has the swap).",
     "Any library worm stage service (inspection, pin, wheel) first unloads column A and lifts cage A (rods, rings, "
     "spider) off as one unit (#441; storage lead, 2026-12-08): the upper housing half sits 2.0 under the spider and "
@@ -1044,7 +1048,7 @@ ShimMax = 1.6                            # INTERFACE (storage lead): the most sh
 # The most a 608 may tilt against its shaft (arcmin): "Single bearings  ~ 2 to 10 minutes of arc" under "Permissible
 # misalignment" in SKF's deep groove ball bearing specifications, read through a reseller's copy (coolenbearings.com,
 # 2026-12-08; SKF's own page did not render): SECONDARY. The upper value is used: a sole whose bow tilts a drive
-# shaft's 608 past it is re-cut in MIC-6 (storage lead, 2026-12-07)
+# shaft's 608 past it is fly-cut flat there (storage lead, 2026-12-08, #473: the soles are MIC-6 cast plate)
 BearingTiltGuide = 10.0
 # Level and register (#442; tower review #451, 2026-12-08). The cross-tower margins are small (the head's legs at C to
 # the library beam holders 0.10; the transit plane to C's top item 0.44), so both soles are set to one height:
@@ -1057,11 +1061,11 @@ SoleRiseMax = ShimMax + SoleFlatness     # the most the shims and a bowed sole r
 HousingUplift = 213.0                    # #441, 2026-12-07: a crash's separating force on a worm housing, up (N)
 RegisterY = (0.0, 0.5)                   # INTERFACE (storage lead, 2026-12-08): towers' y registration, drawn place to
                                          # +0.5 behind it
-# Fly-cut (storage lead, 2026-12-08): on arrival the owner fly-cuts each sole's top face flat on the knee mill in one
-# setup, lightly clamped, taking off at most the measured bow, so the sole stays at least SoleMinT thick; the top is
-# then checked against the receipt limits (the checks' Mounts section) and is the datum for every part on it, the
-# bottom's bow going into the shims. A sole that still fails is re-cut in MIC-6, with its yield read then. The straps'
-# spacers are cut at assembly to the bar's top less the sole's measured thickness
+# Receipt (storage lead, 2026-12-08; reversed in #473: MIC-6 primary): both soles are MIC-6 cast plate. On arrival a
+# straightedge along each drive shaft line against the receipt limits (the checks' Mounts section); a sole over its
+# limit is fly-cut flat in that area on the knee mill (one setup, lightly clamped), staying at least SoleMinT thick.
+# The top is the datum for every part on it, the bottom's bow going into the shims. The straps' spacers are cut at
+# assembly to the bar's top less the sole's measured thickness
 SoleMinT = 6.0
 MemberGap = 461.80                       # MEAS, the owner's tape reading A2 at the strip centre (2026-12-07), relayed by
                                          # the coordinator; PROVISIONAL at the bars (M2). The box-end residuals 3.85..3.90
