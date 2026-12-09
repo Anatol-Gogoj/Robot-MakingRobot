@@ -322,9 +322,9 @@ PartFiles = {
     # countersinks gone: button heads)
     "LibCarriagePlateA": "15-18_Lib_carriage_plate_A_v07_mild_steel_6.35mm_1pcs_laser",
     "LibCarriagePlateB": "15-19_Lib_carriage_plate_B_v07_6061_6.35mm_1pcs_laser",
-    # CHANGED (#497): two .187 layers (was one .375): 15-20 v05 the inner, 15-107 the outer (tapped)
-    "LibBiasBar": "15-20_Lib_bias_bar_A_v05_mild_steel_4.75mm_1pcs_laser",
-    "LibBiasBarOuter": "15-107_Lib_bias_bar_A_outer_v01_mild_steel_4.75mm_1pcs_laser",
+    # CHANGED (#497): two layers (was one .375): 15-20 v05 the inner (.250), 15-107 the outer (.135 CRS, tapped)
+    "LibBiasBar": "15-20_Lib_bias_bar_A_v05_mild_steel_6.35mm_1pcs_laser",
+    "LibBiasBarOuter": "15-107_Lib_bias_bar_A_outer_v01_mild_steel_3.43mm_1pcs_laser",
     # CHANGED (#410): v04, 17.0 deep (bias bar face). CHANGED (#439): v05 (B v04), the rack's pocket in the belt face
     # and grown in y to the rack's width (LA RackY)
     # CHANGED (#497): tab A v07 with no pocket and square nut windows; tab B printed in PET-CF with its pocket
@@ -757,11 +757,12 @@ LA = dict(
     # CHANGED (#410): the bias bar is mild steel .375 = 9.525 thick (SendCutSend), so it ends at y 178.0, not
     # 178.25: 1.40 off the idler's -y cheek and 2.50 off the drive hub; carriage A's steel is 2 g lighter, offset by
     # pad ring A. Tab A starts at the bar's face and keeps its belt face, so it grows 16.75 -> 17.0 in y (v04)
-    # CHANGED (#497): the bias bar is two .187 mild steel layers (SendCutSend), BiasLayerT each, 9.50 in all (was one
-    # .375, 9.525): SendCutSend taps no M3 or M4 in .375 steel and lasers no 3.4 hole in it; the outer layer is tapped
-    # for the bias screws, which clamp both layers to plate A
-    BiasX=(96.5, 147.5), BiasLayerT=4.75,
-    BiasY1=168.475 + 2 * 4.75, BiasTopDrop=13.5, BiasBotDrop=116.0, NotchX=(108.5, 119.5), NotchTopDrop=72.5,
+    # CHANGED (#497): the bias bar is two mild steel layers (SendCutSend), BiasLayerT (inner .250, outer .135 CRS),
+    # 9.78 in all (was one .375, 9.525: SendCutSend taps no M3 or M4 in .375 steel and lasers no 3.4 hole in it); the
+    # outer layer is tapped for the bias screws, M3 x 16 button heads (McMaster stocks no M3 x 14), which clamp both
+    # layers to plate A with their tips 0.13 inside the outer face; the bar's face moves 0.255 toward the idler cheek
+    BiasX=(96.5, 147.5), BiasLayerT=(6.35, 3.43),
+    BiasY1=168.475 + 6.35 + 3.43, BiasTopDrop=13.5, BiasBotDrop=116.0, NotchX=(108.5, 119.5), NotchTopDrop=72.5,
     TabT=6.35, TabH=24.0,   # belt clamp tab, on the run's inner face
     # ADDED (#439, storage lead 2026-12-08): the belt clamp. Both belt ends of a run mesh, teeth to teeth, with a
     # printed PET-CF toothed rack (15-69, GT2 profile, teeth not modelled) set RackT deep into a pocket in the tab's
@@ -792,7 +793,7 @@ LA = dict(
     # (8.0 before), so their windows keep SqNutWeb to the tab's ends. Tab B (printed) has no room for a 5.5 nut behind
     # its pocket's 4.85 floor: its five M3 thread-form into printed pilots (no inserts, docs/storage/ASSEMBLY.md), the
     # edge screws on an axis TabBPilotX from its back face, so the pilot keeps a printed wall to the pocket's floor
-    TabAShift=1.5, TabAY1=202.2, TabNutIn=2.0, TabNutInMid=5.9, TabBPilotX=2.4, TabBPilotIn=9.0,
+    TabAShift=1.5, TabAY1=202.2, TabNutIn=2.0, TabNutInMid=5.9, TabBPilotX=2.4, TabBPilotIn=9.65,
     TabScrewN=3, TabScrewDepth=6.0, TabScrewPitch=7.3, RackToothRoot=1.0, PrintTol=0.2, LiftMargin=0.25,
     CheekHoleFloat=0.2,     # ADDED (#439, review): the draw screws' 3.4 holes on a 3.0 shank, the yoke's sideways float
     # CHANGED (v4): x 70.5..76.85 -> 69.0..75.35, 1.65 off the library worm housing (x 77), which the arm passes at the
@@ -1932,7 +1933,7 @@ def LibCarriage(g, key, pad):
     ry0, ry1 = LA["RackY"]
     if key == "A":
         # CHANGED (#497): two layers, the inner on plate A, the outer tapped for the bias screws
-        yb_ = c["plateIn"] + LA["BiasLayerT"]
+        yb_ = c["plateIn"] + LA["BiasLayerT"][0]
         for nm_, ya_, yb2_, pk_ in (("BiasBarA", c["plateIn"], yb_, "LibBiasBar"),
                                      ("BiasBarA2", yb_, LA["BiasY1"], "LibBiasBarOuter")):
             bias = Box(LA["BiasX"][0], LA["BiasX"][1], ya_, yb2_, pad - LA["BiasBotDrop"],
@@ -4582,11 +4583,15 @@ def SqNutCut(f, seat, it, grow=0.0):
     return win.fuse(slot)
 
 
-def SqNutScrewL(size, seat):
+# ADDED (#497): the M3 button heads McMaster stocks (91239A, read 2026-12-09: no 14 or 22)
+BhcsLengths = (6, 8, 10, 12, 16, 18, 20, 25, 30)
+
+
+def SqNutScrewL(size, seat, lengths=ScrewLengths):
     """ADDED (#497): the screw length for a square nut whose near face is 'seat' from the head: through the nut and
-    NutProtrude pitches past it, rounded up to ScrewLengths."""
+    NutProtrude pitches past it, rounded up to the lengths given (ScrewLengths)."""
     need = seat + SqNutData[size][1] + NutProtrude * FastData[size]["Pitch"]
-    fit = [L for L in ScrewLengths if L >= need - 1e-9]
+    fit = [L for L in lengths if L >= need - 1e-9]
     return float(min(fit)) if fit else float(math.ceil(need))
 
 
@@ -4738,9 +4743,9 @@ FX = dict(
     RingScrewR=52.5, RingScrewDeg=(0.0, 120.0, 240.0), RingScrewL={"A": 12.0, "B": 8.0},
     # bias bar to carriage plate A: 4 x M4 flat head from the plate's outer face (flush, so the worm housing passes),
     # tapped in the bar, at x BiasScrewX and BiasScrewDrop under the pad top (off the notch and the tab's screws)
-    # CHANGED (#497): M3 x 14 button heads, tapped in the outer layer (1.85 short of its far face); the +x pair at x
+    # CHANGED (#497): M3 x 16 button heads, tapped in the outer layer (0.13 short of its far face); the +x pair at x
     # 128 (140 before): a head at 140 meets the StorageTie's PE lug at the top of the travel
-    BiasScrewX=(100.0, 128.0), BiasScrewDrop=(20.0, 60.0), BiasScrewL=14.0,
+    BiasScrewX=(100.0, 128.0), BiasScrewDrop=(20.0, 60.0), BiasScrewL=16.0,
     # fin to spine tube: 2 x M4 socket head from the fin's -x face, tapped in the tube's -x wall (z), the tips short of
     # the beam cables in the bore (x >= 63.5)
     FinScrewZ=(180.0, 290.0), FinScrewL=10.0,
@@ -5278,8 +5283,8 @@ def MovingFasteners(g, pads):
                 L_, st_ = SqNutScrewL("M3", seat_), ("CarriageTab" + key, "sqnut", seat_)
             else:
                 p0, d_ = V(cb.XMax, LA["ClampScrewY"], zc + dz), XN
-                L_ = max(x for x in ScrewLengths if x <= cb.XMax - tx0 - HoleWallPrint - 0.5 + 1e-9)
-                st_ = ("CarriageTab" + key, "pilot", 0.5)
+                L_ = max(x for x in ScrewLengths if x <= cb.XMax - tx0 - HoleWallPrint + 1e-9)
+                st_ = ("CarriageTab" + key, "pilot", 0.0)
             out.append(F_(ClampLabel, "M3", "SHCS", p0, d_, L_,
                           [("CarriageTabClamp" + key, "clear"), ("CarriageTabRack" + key, "clear"), st_], key))
         # tab to its carriage plate (#439): along y from the plate's outer face, edge-tapped in the tab's end
@@ -5295,7 +5300,7 @@ def MovingFasteners(g, pads):
                 stack = [(pl, "clear"), ("BiasBarA", "clear"), ("BiasBarA2", "clear"),
                          ("CarriageTab" + key, "sqnut", seat_)]
                 out.append(F_(TabLabel, "M3", "BHCS", V(txm, c["plateOut"], zc + dz), V(0, -s, 0),
-                              SqNutScrewL("M3", seat_), stack, key))
+                              SqNutScrewL("M3", seat_, BhcsLengths), stack, key))
             else:
                 stack = [(pl, "clear"), ("CarriageTab" + key, "pilot", 0.5)]
                 out.append(F_(TabLabel, "M3", "SHCS", V(tx0 + LA["TabBPilotX"], c["plateOut"], zc + dz), V(0, -s, 0),
@@ -7002,7 +7007,10 @@ def TensionChecks(g, fixed):
           "ok" if okA else "FAILED"))
     # ADDED (#497): tab B's rack also bears on its two clamp screws (pins in bearing, rule 2), threaded into the printed
     # pocket floor (LA RackT under the belt face, TabT - RackT thick, the tip HoleWallPrint + 0.5 inside the back)
-    engB = LA["TabT"] - LA["RackT"] - HoleWallPrint - 0.5
+    cbB = ClampPlateBox(g, "B", 0.0).BoundBox
+    tx0B = LibTabX(g, "B")[0]
+    engB = max(x for x in ScrewLengths if x <= cbB.XMax - tx0B - HoleWallPrint + 1e-9) - (cbB.XMax - (
+        LibTabX(g, "B")[1] - LA["RackT"]))
     sPB, sPBs = tE / 2 / (3.0 * engB), (LA["BeltT0"] + LA["BeltTol"]) / 2 / (3.0 * engB)
     okPB = sPB <= LA["SPetgST"] + 1e-9 and sPBs <= LA["SPetgS"] + 1e-9 and sR <= LA["SPetgST"] + 1e-9
     bad += 0 if okPB else 1
@@ -7023,7 +7031,7 @@ def TensionChecks(g, fixed):
             continue
         win = max(LA["TabNutIn"], LA["TabNutInMid"]) + SqNutWin["M3"][1]
         tipD = SqNutScrewL("M3", LA["PlateT"] + (LA["BiasY1"] - c_["plateIn"] if k == "A" else 0.0) +
-                           LA["TabNutInMid"]) - LA["PlateT"] - (LA["BiasY1"] - c_["plateIn"] if k == "A" else 0.0) + \
+                           LA["TabNutInMid"], BhcsLengths) - LA["PlateT"] - (LA["BiasY1"] - c_["plateIn"] if k == "A" else 0.0) + \
             SqNutPast
         reach = max(win, tipD)
         toPocket = (LA["RackY"][0] - (face + reach)) if k == "A" else ((face - reach) - LA["RackY"][1])
