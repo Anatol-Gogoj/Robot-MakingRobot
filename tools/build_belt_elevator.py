@@ -271,7 +271,9 @@ def LoadGenerator(name):
 
 IF = LoadGenerator("build_stowage_interface.py")
 
-Version = "v20261209-Q"     # CHANGED (#494): the cage lock is McMaster 99607A273, M3 x 16 uncut on a 2.0 printed
+Version = "v20261209-R"     # CHANGED (#498): ribbed magazine cups (seats v02), spacers 0.15 short with shim rings
+                            # (15-73 to 15-79 v03), the bars' end angles 15-67 replaced by cast 2020 brackets;
+                            # interface revision O. Q: CHANGED (#494): the cage lock is McMaster 99607A273, M3 x 16 uncut on a 2.0 printed
                             # boss on the fin socket, its head modelled as a 6 x 3.5 collar and a 7.5 x 3 knurl;
                             # interface revision N (the library's
                             # host fill limit 42); v20261209-P (#482): the library cages built (CG), the ear keys, the idler
