@@ -11,5 +11,5 @@ Fits:
   22 H7 seat (22.000..22.021) for the F608-2Z outer ring (flanged, McMaster 57155K629), through, the flange on the cavity face (#481); outer ring stationary, light radial load (#427). Ream 22 H7 through from a 21.75 pilot (the STEP's; a through bore, no floor to face).
 
 Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 1
-  S      15.00     0.00    33.65  +y   22.0 H7 seat, 7.0 deep (Fits below)
+  S      15.00     0.00    33.65  +y   22.0 H7 seat, through (7.0 long) (Fits below)
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

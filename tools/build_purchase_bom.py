@@ -91,7 +91,10 @@ def Add(tier, subsystem, part, vendor, pn, qty, unit, price, date, source, statu
 
 
 def LineTotal(ln):
-    if ln["Status"] in ("held", "alternate", "not needed", "not designed", "stock first"):
+    if ln["Status"] in ("held", "alternate", "not needed", "not designed"):
+        return None
+    # ADDED (#481): the #481 hand tools held as "stock first" show no line total; other stock-first lines keep theirs
+    if ln["Status"] == "stock first" and "#481" in ln["Source"]:
         return None
     if isinstance(ln["Qty"], (int, float)) and isinstance(ln["Unit price"], (int, float)):
         return round(ln["Qty"] * ln["Unit price"], 2)
@@ -149,7 +152,8 @@ def MdSections(text):
 
 # ADDED (#481): order-list lines whose prices were read on 2026-12-09 (part number -> date); the storage lead has not
 # checked them yet
-Read481 = {"57155K629": "2026-12-09", "MGN12HZ0C 320 x 2 x 2": "2026-12-09", "MGN7H_0280_2_2": "2026-12-09"}
+Read481 = {"57155K629": "2026-12-09", "MGN12H_0320_2_2": "2026-12-09", "MGN7H_0280_2_2": "2026-12-09",
+           "91290A013": "2026-12-09", "91290A113": "2026-12-09"}
 TowerVendors = {"McMaster-Carr": "McMaster-Carr", "StepperOnline": "StepperOnline", "VXB": "VXB",
                 "Digi-Key": "Digi-Key", "Amazon": "Amazon"}
 # Tower lines that are not Required (storage lead may move more; tell the builder)
@@ -1003,10 +1007,13 @@ def HandLines():
              "misses the M5 joints"),
             ("Feeler gauge set, metric, 25 leaves 0.04 to 1.0 mm (0.05 steps from 0.10), tool steel", "2334A66",
              12.67, "the drive and worm shafts' end play 0.1 to 0.3 (#441), the 15-16 float, the clamps"),
+            ("Pin removal punch for 2 mm spring pins, 31.75 (1-1/4 in) tip, 114.3 overall, steel", "3421A14", 5.07,
+             "the starter: drives the 2 x 30 spring pin out of the hub through the housing's 3.0 access hole to its "
+             "31.75 of reach (#441, #481 review); the rod below follows it"),
             ("Drift for the wheel's 2 mm roll pin: hardened M2 HSS rod, 2 mm -0.005/0, 85.7 long (3-3/8 in), Rc 60",
-             "2900A118", 9.20, "punches the 2 x 30 spring pin out of the hub through the housing's 3.0 access hole "
-             "(#441; it needs at least 55 of reach). No 2 mm pin punch with a 55 mm tip was found at McMaster or MSC "
-             "(the longest, 3421A14, has a 31.75 tip), so a hardened rod serves as the drift"),
+             "2900A118", 9.20, "the follower, after the 3421A14 punch: guided in the housing's 3.0 access hole, it "
+             "pushes the pin on to the 55 of reach that frees the shaft (41) and drops the pin (about 52) (#441). "
+             "No 2 mm pin punch with a 55 mm tip was found at McMaster or MSC"),
             ("Telescoping magnetic pickup, 7 to 33 in, 2.5 lbf, 7/16 in head, stainless", "3835A22", 15.51,
              "screws and nuts dropped into the towers' tubes and housings")):
         Add("Required", s, part, "McMaster-Carr", pn, 1, "pcs", price, "2026-12-09", "issue #481 (coordinator "
@@ -1439,10 +1446,10 @@ def Main():
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
                  DiffuserCsv: "checked (spin coater lead)", OrderMd: "checked (storage lead)"}
     for ln in Lines:
-        if ln["Source"] in LeadCheck:
-            ln["Lead check"] = LeadCheck[ln["Source"]]
         if ln["Vendor part number"] in Read481 or "#481" in ln["Part"] or "#481" in ln["Notes"]:
             ln["Lead check"] = "unchecked (#481)"      # ADDED (#481): until the storage lead clears the head
+        elif ln["Source"] in LeadCheck:
+            ln["Lead check"] = LeadCheck[ln["Source"]]
         elif ln["Subsystem"] == "enclosure":
             ln["Lead check"] = "not asked (enclosure paused)"
     ordered = Order()

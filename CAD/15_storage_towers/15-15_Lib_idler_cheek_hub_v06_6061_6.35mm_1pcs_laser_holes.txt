@@ -13,5 +13,5 @@ Fits:
   16 H7 seat (16.000..16.018) for the 625-2Z outer ring, through; outer ring stationary, light radial load (#427). The STEP has a 15.5 pilot, 0.2 short of a blind seat's floor: bore it to size on the mill and face the floor to its depth, +0.05/0.
 
 Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 1
-  S      17.50     0.00    11.00  +y   16.0 H7 seat, 6.3 deep (Fits below)
+  S      17.50     0.00    11.00  +y   16.0 H7 seat, through (6.3 long) (Fits below)
 General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

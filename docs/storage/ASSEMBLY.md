@@ -6,9 +6,11 @@ Torques are for 8.8 steel screws with medium-strength threadlocker on the thread
 
 ## On arrival
 
-- Each 22 H7 seat is a through bore that arrives as a 21.75 pilot (#481): ream it once to 22.000..22.021 with the 22 mm machine reamer (McMaster 8851A76, 19.03 straight shank) in the knee mill's 3/4 in R8 collet, the part clamped square in the vise with its seat axis on the spindle (indicate the pilot first), slow speed, cutting fluid, a steady feed through and out the far side, and the spindle stopped before the reamer is withdrawn. No boring head and no floor to face. These are the four carriers 15-31 (the library's two and the cartridge's two are one part since #427) and the library shaft block 15-16. The idler cheeks' 625 seats (15-15, 15-68) arrive lasered at 15.5: ream them to 16 H7 (16.000..16.018). Check each with a bore gauge over its whole depth.
+- Each 22 H7 seat is a through bore that arrives as a 21.75 pilot (#481): ream it once to 22.000..22.021 with the 22 mm machine reamer (McMaster 8851A76, 19.03 straight shank) in the knee mill's 3/4 in R8 collet. The reamer is 254 long overall: before the first part, check the spindle-to-vise daylight with the knee fully down, which must take the reamer out of the collet, the part standing in the vise, and the reamer's run out of the far face; if it does not, clamp the part on the table or on parallels without the vise. Then ream with the part clamped square in the vise with its seat axis on the spindle (indicate the pilot first), slow speed, cutting fluid, a steady feed through and out the far side, and the spindle stopped before the reamer is withdrawn. No boring head and no floor to face. These are the four carriers 15-31 (the library's two and the cartridge's two are one part since #427) and the library shaft block 15-16. The idler cheeks' 625 seats (15-15, 15-68) arrive lasered at 15.5: ream them to 16 H7 (16.000..16.018). Check each with a bore gauge over its whole depth.
 - SendCutSend taps every tapped hole its tapping rules allow (#473): those holes are in the part's STEP at its tap size, so order those parts with tapping; each `_holes.txt` says who taps each hole, and the check report's Part files section lists them. Holes the laser cannot cut (under the sheet's thickness, in its edge, countersunk, or tapped in house) are not in the laser files (#427); the pad arms' 3.4 nut holes are lasered, at SendCutSend's least hole (#473). Each such part has a `_template.pdf`: print it at 100 %, check its 50 mm bar, centre-punch through it, and drill and tap as its `_holes.txt` says. Tap edge holes on the mill in a vise (INTERFACE.md, the edge-tap rule).
 - Drill the spines' rail holes through the cut rails, not to the model's coordinates (#435): M3 tapped in the library tube (15-80) in every second MGN12 rail hole (a 50 pitch) and both end holes, 7 per rail, none on the foot (#481; the skipped holes can be added later); M2 tapped in the cartridge tube and the saddle at the MGN7's 15 pitch, 17 per rail, none within 2 of the saddle-to-tube joint or in the saddle's rail relief.
+- The rail screws are the black class 12.9 socket heads (McMaster 91290A113 M3 x 8 for the MGN12 rails, 91290A013 M2 x 6 for the MGN7 rails, #481), not the 304 stainless kits: the check report's Rail screws rows are rated at 12.9.
+- Before the bench (#481 review): read HIWIN's rail-bolt torque table (its MGN catalog) for the M2 and M3 rail screws, and compare it with the ASSUMED 0.6 N.m (M3) and 0.25 N.m (M2) in the torque table below. If HIWIN's value is lower, use it; if it is higher, ask the storage lead first: the M3 is limited by the thread strip of the 6061 tube's 3.175 wall, not by the screw.
 - Measure the cartridge spine tube's bore (15-37, nominal 12.95 square). The saddle spigot 15-60 is fitted to it at most 0.05 a side. Either mill a larger bar to size, or shim the 1/2 in bar with steel shim stock on its +x face and one y face. Never shim the -x face: the clamp screws go through it. Keep the shim off the 1.5 mm groove down each y face. Slide the spigot into the tube before anything is fastened: it must enter over its full 50 mm without force.
 - Pass each cartridge pad through its printed tube (15-61, 15-62), both ways, over the tube's full height, before assembly. Print the tubes with the axis vertical and the seam on the slot side, away from the pad's path.
 
@@ -17,6 +19,7 @@ Torques are for 8.8 steel screws with medium-strength threadlocker on the thread
 - 15-16 holds the library shaft's third 608 (a plain 608, not flanged) as the floating bearing. #441 locates the shaft at the two carriers, so nothing pushes this bearing along the shaft.
 - The seat is a reamed 22 H7 through bore (#481). Slide the 608 into the middle of the block, 1.5 in from each face. Push on the outer ring only.
 - The outer ring slides in the bore. Its inner ring sits between the drive pulley's flange (-y) and the collar (+y), at least 0.5 from both (the check report prints the gaps: 2.5 and 2.0), and those bound its walk: at either end at least 5.0 of the outer ring stays in the bore (the check report's 15-16 line).
+- At the -y end of that walk the printed drive flange 15-33 (25 OD, 1.5 PETG) can touch the outer ring's face, and at the +y end the collar can. This is accepted, with no spacer (#481 review): the floating 608 carries no axial load (the carriers' F608 pair locates the shaft, end play 0.2), so it reaches a stop only by creeping along its bore; there the force on it is only what slides the outer ring in its bore, and the shaft turns at most 20 RPM (20 mm/s over the 30T GT2 pulley's 60 mm a turn). The rub wears the PETG flange, not the bearing. At service, look for a polished ring on 15-33's face; if one shows, fit a printed 8 x 12 ring between the flange and the inner ring to close the gap.
 
 ## Library spine foot 15-11 and tube
 
@@ -175,9 +178,10 @@ Pinning and end play:
   until the holes line up. Sight through the 3 mm hole in the housing's left wall, and gauge with a 1.9 mm drill
   shank.
 - Push the 2 x 30 spring pin (McMaster 91611A114) in through that hole with a 2 mm pin punch, 22 mm of reach, until it
-  sits centred in the hub. To take it out, drive it toward the motor end with a 2 mm drift at least 55 mm long (a
-  long-series pin punch or a 2 mm drill blank): it frees the shaft at 41 mm of reach and drops into the cavity at
-  about 52.
+  sits centred in the hub. To take it out, drive it toward the motor end: start it with the 2 mm pin removal punch
+  (McMaster 3421A14, a 31.75 tip), then follow with the 2 mm hardened rod (McMaster 2900A118, 85.7 long) guided in
+  the housing's 3.0 hole, to at least 55 mm of reach (#481 review): the pin frees the shaft at 41 mm of reach and
+  drops into the cavity at about 52.
 - Check the shaft's end play with feelers: 0.1 to 0.3. Sand a printed spacer if it is tight. Do the same for the worm
   shaft once the worm unit is in.
 
@@ -278,8 +282,8 @@ A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by f
 | Cartridge tube on the spigot | 2 x M4 x 6, from the -x face | 1.35 N.m | medium strength |
 | Library pad arm root block to the plate's ear (#440) | 2 x M4 x 25 socket head, from the block's free face | 2.0 N.m | medium strength |
 | Library pad arm to its root block (#440, #473) | 2 x M3 x 25 flat head, from the block's -x face through the arm, an ISO 7089 washer and an ISO 4032 class 8 M3 nut on the arm's +x face | 1.0 N.m | medium strength (Loctite 243 or equal) |
-| MGN12 rails to the library tube 15-80 (#481) | M3 x 8 socket head, every second rail hole and both end holes, 7 per rail, tapped in the tube's 3.175 wall | 0.6 N.m (ASSUMED: the highest preload within the wall's thread strip / 1.3; HIWIN's rail torque table not read) | none |
-| MGN7 rails to the cartridge spine 15-37 and the saddle 15-38 (#481) | M2 x 6 socket head, every hole, 17 per rail | 0.25 N.m (ASSUMED: the highest preload within the 8.8 bolt allowable) | none |
+| MGN12 rails to the library tube 15-80 (#481) | M3 x 8 socket head, class 12.9 black oxide (McMaster 91290A113), every second rail hole and both end holes, 7 per rail, tapped in the tube's 3.175 wall | 0.6 N.m (ASSUMED: the highest preload within the wall's thread strip / 1.3; read HIWIN's rail torque table before the bench) | none |
+| MGN7 rails to the cartridge spine 15-37 and the saddle 15-38 (#481) | M2 x 6 socket head, class 12.9 black oxide (McMaster 91290A013), every hole, 17 per rail | 0.25 N.m (ASSUMED: set within the 8.8 bolt allowable, so the 12.9 screw keeps margin; read HIWIN's rail torque table before the bench) | none |
 | StorageTie -x bracket 15-88 to the head plate's arm (#458) | 2 x M3 x 8 socket head, in the arm's counterbores | 0.6 N.m | medium strength |
 | StorageTie to its brackets 15-88 and 15-87 (#458) | 2 x M3 x 8 socket head per end, from the tie's -y side | 0.6 N.m | medium strength |
 | StorageTie +x bracket 15-87 to the cartridge spine (#458) | 2 x M4 x 8 socket head, in its counterbores | 0.4 N.m at most (2.45 of thread in the tube's wall: an over-torque strips it with no warning) | medium strength |

@@ -1154,6 +1154,10 @@ Mat = dict(
     AlE=69000.0, AlG=26000.0, AlYield=276.0,                             # brief: 6061-T6; G 26 GPa ASSUMED
     StE=200000.0, StG=80000.0, StYield=370.0,                            # brief: E; G and 1018 CD yield ASSUMED
     ShaftYield=350.0, BoltYield=640.0,                                   # 5 mm idler shaft, 8.8 bolts: ASSUMED
+    # ADDED (#481 review): the rail screws are bought as class 12.9 alloy socket heads (McMaster 91290A013 M2 x 6,
+    # 91290A113 M3 x 8, pages read 2026-12-09: "Class 12.9", ISO 4762), not the 304 kits: ISO 898-1 12.9 yield
+    # Rp0.2 1080 MPa nominal (the same nominal basis as BoltYield's 640 for 8.8); RailScrewChecks uses it
+    RailBoltYield=1080.0,
     # ADDED (#410): the 8 mm common shafts are 303 stainless (McMaster 4143N18); yield about 240 MPa annealed
     # (typical handbook value, ASSUMED: McMaster's page gives none)
     CommonShaftYield=240.0,
@@ -3771,9 +3775,10 @@ FX = dict(
     # ADDED (#481, teardown C13): Mgn12Skip 2 screws every second rail hole, from the lowest one the foot leaves,
     # and always the highest (both end screws kept); RailScrewChecks gates it (the screw rows and the S1 chain with the
     # rail's span between screws). Mgn12Cbd: the counterbore's diameter (HIWIN MGN12R: 6.0, ASSUMED, not read).
-    # RailTorque: the rail screws' torque, N.m (ASSUMED: HIWIN's table not read), set by RailScrewChecks: M3 into
-    # the 6061 tube's 3.175 wall (the highest preload within its strip / 1.3), M2 into the steel spine 15-37 and the
-    # 1018 saddle (the highest preload within the 8.8 bolt allowable on 2.07 mm^2)
+    # RailTorque: the rail screws' torque, N.m (ASSUMED: HIWIN's table not read; ASSEMBLY.md asks for it before the
+    # bench), set by RailScrewChecks: M3 into the 6061 tube's 3.175 wall (the highest preload within its strip / 1.3),
+    # M2 into the steel spine 15-37 and the 1018 saddle (set within the 8.8 bolt allowable on 2.07 mm^2; the screws
+    # are bought in 12.9, Mat RailBoltYield, so the row is checked against 12.9 and keeps margin)
     Mgn12Pitch=25.0, Mgn12Cb=4.5, Mgn12L=8.0, Mgn12Skip=2, Mgn12Cbd=6.0, RailTorque={"M3": 0.6, "M2": 0.25},
     # MGN7 rail screws: M2, pitch 15, first hole MgnE7 over the rail's bottom, so none lands in the saddle's rail relief
     # or on the saddle-to-tube joint (z 92.2..98); 17 per rail
@@ -6478,7 +6483,11 @@ def SpineBaseJoints(g, fixed, refs, m2, mB):
                 hi = min(hi, (d_, it.Name))
         # CHANGED (#481, teardown C9): the seat is a through bore, so nothing stops the outer ring: the bearing walks
         # until its inner ring meets the part beside it (lo, hi), plus the shaft's end play; at either end of that walk
-        # at least PillowWalkMin of the outer ring stays in the bore
+        # at least PillowWalkMin of the outer ring stays in the bore. At a stop the turning neighbour (the printed drive
+        # flange 15-33, 25 OD, at -y; the collar at +y) can also touch the outer ring's face: accepted, no spacer
+        # (#481 review; ASSEMBLY.md, 15-16): the floating 608 carries no axial load (the F608 pair locates the
+        # shaft), so it reaches a stop only by creeping, and the force there is bounded by the outer ring's slip in
+        # its bore; the shaft turns at most 20 RPM (20 mm/s over the 30T GT2's 60 mm a turn)
         bn_ = {it_.Name: it_ for it_ in fixed}
         playS = Gap(bn_["LibDriveSpacerFace"].Shape, bn_["LibBearing608WallLow"].Shape) + Gap(
             bn_["LibDriveSpacerHub"].Shape, bn_["LibBearing608WallHigh"].Shape)
@@ -6491,7 +6500,9 @@ def SpineBaseJoints(g, fixed, refs, m2, mB):
         out.append("    15-16 at y %.0f: the floating 608 (y %.1f..%.1f) in a 22 H7 through bore (#481), the outer ring "
                    "free to slide; its inner ring %.2f from %s at -y and %.2f from %s at +y, %d parts within 10 checked "
                    "(>= %.1f, nothing locates it); walked to either stop (plus the end play %.2f) %.2f and %.2f of the "
-                   "outer ring stay in the bore (>= %.1f)  %s" % (
+                   "outer ring stay in the bore (>= %.1f); at a stop the turning flange or collar may touch the outer "
+                   "ring's face, a light rub at <= 20 RPM bounded by the ring's slip in the bore (accepted, #481 "
+                   "review: ASSEMBLY.md, 15-16)  %s" % (
                        yb, b0, b1, lo[0], lo[1], hi[0], hi[1], len(near), LA["FloatGapMin"], playS, engLo, engHi,
                        LA["PillowWalkMin"], "ok" if ok else "FAILED"))
     return out, bad
@@ -6572,11 +6583,12 @@ def RailScrewChecks(g):
     the joint stays closed (load <= the lowest preload / 1.5); the preload within strip / StripSF; S2, the load within
     strip / 1.5 and the bolt allowable; a joint that opens at S2 is reported (check the rail's straightness after a
     stall). Library pitch: FX Mgn12Pitch x Mgn12Skip; MGN7 keeps every hole (ruling). HIWIN gives no rail-screw load
-    guidance in the catalog read (G99TE24-2410); the model is this generator's, ASSUMED."""
+    guidance in the catalog read (G99TE24-2410); the model is this generator's, ASSUMED. The bolt allowable is class
+    12.9's (Mat RailBoltYield / YieldSF, #481 review): the rail screws are bought in 12.9, not the 304 kits."""
     out, bad = ["  Rail screws (ADDED #481, teardown C13): a block's pull-off and lateral force on one screw (any pitch); "
-                "the span between screws in the S1 chain"], 0
+                "the span between screws in the S1 chain; class 12.9 screws (McMaster 91290A113 M3 x 8, 91290A013 M2 x 6)"], 0
     kLo, kHi = Mat["TorqueK"]
-    aBo = Mat["BoltYield"] / Mat["YieldSF"]
+    aBo = Mat["RailBoltYield"] / Mat["YieldSF"]
     As = {"M2": 2.07, "M3": 5.03}
     pitch12 = FX["Mgn12Pitch"] * FX["Mgn12Skip"]
     # (label, size, d, tapped wall, its yield, rail W, H, Cbd, loads per block, pitch now, pitch before)
@@ -6602,7 +6614,7 @@ def RailScrewChecks(g):
         ok = ok1 and okP and ok2
         bad += 0 if ok else 1
         out.append("    %s: %s at %.2f N.m (ASSUMED), preload %.0f..%.0f N; %.2f engaged, strip %.0f N. Per screw S1 %.0f N "
-                   "(closed: <= %.0f, SF %.1f), S2 %.0f N (strip / 1.5 %.0f; bolt %.0f MPa <= %.0f); preload <= strip "
+                   "(closed: <= %.0f, SF %.1f), S2 %.0f N (strip / 1.5 %.0f; bolt %.0f MPa <= %.0f, 12.9); preload <= strip "
                    "/ %.1f: %s; S2 %s  %s" % (
                        lab, sz, tq, pLo, pHi, le, strip, t1, pLo / 1.5, pLo / max(t1, 1e-9), t2, strip / 1.5,
                        max(t2, pHi) / As[sz], aBo, Mat["StripSF"], "yes" if okP else "NO",
@@ -9862,7 +9874,20 @@ def CoverLines(key, it, cov, bbMin):
             lines.append("  A%-3d %s   %.1f screw access hole, %.1f deep: through the web's root, coaxial with H%d "
                          "(drive its screw through it); drill from the plate's outer face" % (na, where, dia, dep, c["n"]))
         elif c["tag"] == "S":
-            lines.append("  S    %s   %.1f H7 seat, %.1f deep (Fits below)" % (where, dia, dep))
+            # CHANGED (#481 review): a seat open at both ends (no material just past either end, between its bore
+            # and a lip's hole) is a through bore and says so
+            pr_ = c["d"].cross(ZP) if abs(c["d"].z) < 0.9 else c["d"].cross(XP)
+            pr_.normalize()
+            pq_ = c["d"].cross(pr_)
+            thru = True
+            for s_ in (c["s0"] - 0.2, c["s1"] + 0.2):
+                for u_ in (pr_, -pr_, pq_, -pq_):
+                    if it.Shape.isInside(c["p"] + c["d"] * s_ + u_ * (c["r"] - 0.6), 1e-6, True):
+                        thru = False
+            if thru:
+                lines.append("  S    %s   %.1f H7 seat, through (%.1f long) (Fits below)" % (where, dia, dep))
+            else:
+                lines.append("  S    %s   %.1f H7 seat, %.1f deep (Fits below)" % (where, dia, dep))
         else:
             np_ += 1
             if c["kind"] == "Cone":
