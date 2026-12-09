@@ -57,7 +57,7 @@ bars (Mounts, below); #441 adds the worm housings' hold-down and the worm stage 
 Library (on its sole, 15-13, upside down on a clean bench first: every screw from below goes in before the sole goes
 down; the spine foot's angles and the shaft block 15-16 screw in from above, tapped in the sole, as on the old base
 plate):
-1. The bearing carriers (2 x M4 flat head each, through the sole into its foot), then the shaft block 15-16 (with its 608).
+1. The bearing carriers (2 x M4 x 10 button head each, from above through the foot into the sole's tapped holes, 0.6 N.m, #497), then the shaft block 15-16 (with its 608; 2 x M4 flat head through the sole into its foot, until #496's 15-113 replaces it).
 2. The lower housing half over the carriers (its slots are open at the bottom), with its 4 x M3 x 10 low head from
    above through the cavity floor's corners into the sole's tapped holes. Then the wheel and its two drive spacers into
    the cavity.
@@ -68,7 +68,7 @@ plate):
    comes out from above with the worm (#441); it no longer needs +x room past the cartridge housing.
 5. The spine: foot, tube and fin as above; the foot's two angles 15-81 (1 x M5 into the foot's y face and 1 x M5 into
    the sole each) and the fin's 2 x M4 into the tube's -x wall (#427). Then the rails with their blocks (screw the rails to the tube on the bench
-   first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451), the rail stops (2 x M3 each into the foot), the carriage plates (all 8 M3 block screws first; plate A's +x column button heads (ISO 7380), at least 1.0 from the worm housing at the lowest pads, whose halves 15-29 and 15-30 are trimmed for them: plate A is steel, and SendCutSend countersinks no steel; the rest socket heads, #427, #497), the bias bar's two layers (4 x M3 x 12 button head from plate A's outer face through the inner layer 15-20 (.074) into the outer layer 15-116's (.250) tapped holes, #497) and the tabs (3 x M3 each from the plate's outer face: button heads into tab A's square nuts, socket heads into tab B's printed pilots, #497). Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 25 button head (#497), from the block's -x face through the arm, a washer and an M3 nut on the arm's +x face, #473; reach the nuts with the cages off and pad A (B) parked at 231.1, After a stall), then the disc and the ring (#497). On B: the disc with 2 x M3 flat head (DIN 7991) into square nuts in the arm's top edge, then the ring with 3 x M3 flat head into the disc. On A: first the ring onto the disc's two layers (15-25 under 15-117) with 3 x M3 x 12 socket head from under the lower layer into the ring's tapped holes, then the disc with 2 x M3 socket head through the upper layer's windows and the lower layer into square nuts in the arm's top edge. The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
+   first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451), the rail stops (2 x M3 each into the foot), the carriage plates (all 8 M3 block screws first; plate A's +x column button heads (ISO 7380), at least 1.0 from the worm housing at the lowest pads, whose halves 15-29 and 15-30 are trimmed for them: plate A is steel, and SendCutSend countersinks no steel; the rest socket heads, #427, #497), the bias bar's two layers (4 x M3 x 12 button head from plate A's outer face through the inner layer 15-20 (.074) into the outer layer 15-116's (.250) tapped holes, #497) and the tabs (3 x M3 each from the plate's outer face: button heads into tab A's square nuts, socket heads into tab B's printed pilots, #497). Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 25 button head (#497), from the block's -x face through the arm, a washer and an M3 nut on the arm's +x face, #473; reach the nuts with the cages off and pad A (B) parked at 231.1, After a stall), then the disc and the ring (#497). Both pads alike (#497): first the ring onto the disc's two layers (A: 15-25 under 15-117, mild steel .187 each; B: 15-26 under 15-120, 6061 .125 each) with 3 x M3 socket head from under the lower layer into the ring's tapped holes (A x 12, B x 8; 0.2 N.m), then the disc with 2 x M3 socket head through the upper layer's windows and the lower layer into square nuts in the arm's top edge (0.6 N.m). No screw head stands in a ring's pick face. The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
 6. The head plate with its cheeks on their 4 draw screws (M2.5 x 12 socket head, backed off: the cheek tops 2.5 under the plate),
    the 625 bearings, the pulley and its shaft; the two angles 15-82 (each 1 x M4 into the tube's wall, tapped, #416,
    and 1 x M3 from the plate's top into the angle, #497). Each draw screw goes into an M2.5 thin square nut (18-8, 5.0 x 1.6) in its
@@ -81,10 +81,11 @@ plate):
    nut.
 
 Cartridge (the control box out: the cartridge shaft goes in or out only with the box lifted out; on its sole, 15-63):
-1. The bearing carriers (2 x M4 flat head each, from below into its foot), the lower housing half (4 x M3 x 10 low
+1. The bearing carriers (2 x M4 x 10 button head each, from above through the foot into the sole's tapped holes, 0.6 N.m, #497), the lower housing half (4 x M3 x 10 low
    head from above through its floor's corners, tapped in the sole) and the wheel with its two drive spacers.
-2. The posts (1 x M5 flat head each, from below, and 2 x M4 each from the base bar into their tops, #427), the bottom idler block and its angle (2 x M3 button head from above, #497,
-   tapped into the sole), and the base bar. Build the bottom idler on its block before the lower housing goes on: the
+2. The posts (standing on the sole; 2 x M4 each from the base bar into their tops, #427), the bottom idler block and its angle (2 x M3 button head from above, #497,
+   tapped into the sole), and the base bar. Then one M5 x 60 socket head per post on an ISO 7089 washer, from the bar's top
+   through the bar and the post into the sole's tapped hole, 1.2 N.m (#497: no countersink in the sole's bench face). Build the bottom idler on its block before the lower housing goes on: the
    axle, the shims, the idler and its thin nut, torqued with threadlocker from -x while that side is open. The lower
    housing is lowered over the nut afterwards (its full-height relief passes it; the check report tests it, #439);
    with the housing on, the nut can no longer be held (#451).
@@ -335,10 +336,14 @@ D is a lift-out magazine; C has the same ledges and seat but stays seated until 
 - Print two D tubes (15-62 v03; one in the machine, one at the bench) and one C tube (15-61 v03). Print the seat
   (15-89, 15-97) and CB1's receiver bracket (15-90), bonded on the spine's -x face over 15-87 (the bond carries only
   the receiver's weight).
-- D riser: lay the third 15-46 on D's pad, notches over notches, and fit D's three pad screws as M3 x 16 flat heads
-  (McMaster 91294A134) from the riser's countersinks through both plates into the web's taps (6.48 engaged; the
-  taps are 15-45's own, 7.0 deep, so the tip stops 0.52 short of the thread's end and cannot bottom); torque them as
-  the pad screws. One set clamps both, so the riser cannot turn (a turned riser puts solid plate over a ledge). A
+- Pads (#497): each pad is two 6061 layers, a lower 15-46 (.063) and an upper (.125): 15-118 on C and on the D riser,
+  15-119 on D's pad. Join each pair first, notches over notches: 3 x M3 x 4 socket head from under the lower layer into
+  the upper's tapped holes, snug. On C, fit the pad with its three M3 x 8 socket heads in the upper's windows, through
+  the lower layer into the web's taps.
+- D riser: lay the riser pair on D's pad pair, notches over notches; the riser's three M3 x 4 heads drop into 15-119's
+  windows. Fit D's three pad screws as M3 x 12 socket heads in the riser's upper windows, through all four layers into
+  the web's taps (5.66 engaged; the taps are 15-45's own, 7.0 deep, so the tip stops 1.35 short of the thread's end and
+  cannot bottom); snug. One set clamps both, so the riser cannot turn (a turned riser puts solid plate over a ledge). A
   printed carriage (#409) must recheck the heat-set insert's length and the tip's clearance under it before using
   this set.
 - Fit each cup to its tube by hand: sand or ream until the tube drops in with 0.05 radial play at most and no rock.
@@ -436,7 +441,12 @@ one and pull F = T / L. Wear eye protection with the small keys. (Storage lead's
 | Cartridge spigot and saddle to the base bar, M5 x 90 | 4 mm | 4.0 N.m | 75 mm | 53.3 N, 5.44 kg |
 | Library pad arm root block to the plate's ear, 2 x M4 x 25 | 3 mm | 2.0 N.m | 60 mm | 33.3 N, 3.40 kg |
 | Cartridge tube on the spigot, 2 x M4 x 6 | 3 mm | 1.35 N.m | 60 mm | 22.5 N, 2.29 kg |
-| Library pad arm to its root block, 2 x M3 x 25 flat head | 2 mm | 1.0 N.m | 50 mm | 20.0 N, 2.04 kg |
+| Library pad arm to its root block, 2 x M3 x 25 button head | 2 mm | 1.0 N.m | 50 mm | 20.0 N, 2.04 kg |
+| Cartridge base bar and posts to the sole, M5 x 60 on a washer (#497) | 4 mm | 1.2 N.m | 60 mm | 20.0 N, 2.04 kg |
+| Bearing carriers to the soles, M4 x 10 button head (#497) | 2.5 mm | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
+| Square nut joints, M3: the pad discs to their arms, tab A to its plate, clamp A (#497) | 2.5 mm (2 mm for tab A's button heads) | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
+| Tab B and clamp B into tab B's printed pilots, M3 (#497) | 2.5 mm | 0.25 N.m | 50 mm | 5.0 N, 0.51 kg |
+| Pad rings from under the disc, M3 x 12 (A) and x 8 (B) (#497) | 2.5 mm | 0.2 N.m | 50 mm | 4.0 N, 0.41 kg |
 | MGN12 rails to the library tube, M3 x 8 (ASSUMED torque: read HIWIN's table first, On arrival) | 2.5 mm | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
 | StorageTie: the -x bracket to the arm, and the tie to its brackets, M3 x 8 | 2.5 mm | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
 | StorageTie +x bracket 15-87 to the cartridge spine, 2 x M4 x 8 (at most: an over-torque strips the tube's wall with no warning) | 3 mm | 0.4 N.m | 40 mm | 10.0 N, 1.02 kg |
