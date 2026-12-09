@@ -35,12 +35,14 @@ Rule (storage lead, 2026-12-08; `INTERFACE.md`, Manufacturing rules): no credit 
 tower belt clamp. Each belt end meshes, teeth to teeth, with a printed PET-CF GT2 rack, and the rack is held by
 bearing on metal.
 
-- **Library (15-69 rack, 15-72 clamp plate).** The rack sits 1.5 deep in a pocket of the tab's belt face (15-21,
-  15-22), so the run's tooth tips stay on the clamp line. Both belt ends of the run mesh with it, 5 teeth each. The
-  clamp plate on the run's back holds the teeth in mesh; its 2 x M3 (both on the rack's +y side, at y 197.5, z +-6
-  from the tab's centre) go through the plate and the rack and are tapped through the tab's face, so their shanks
-  pin the rack. The tab is joined to its carriage plate by 3 x M3 edge-tapped 6 deep into its end, on the mill; on
-  tab A they stop 1.75 short of the rack's pocket.
+- **Library (15-69 rack, 15-72 clamp plate).** The run's tooth tips stay on the clamp line: on tab B (15-22, printed
+  PET-CF since #497) the rack sits 1.5 deep in a printed pocket of its belt face, with 1.5 end walls (the rack is
+  21.0 long); tab A (15-21) has no pocket since #497 and stands 1.5 back from the clamp line, the rack on its face.
+  Both belt ends of the run mesh with the rack, 5 teeth each. The clamp plate on the run's back holds the teeth in
+  mesh; its 2 x M3 (both on the rack's +y side, at y 197.5, z +-6 from the tab's centre) go through the plate and the
+  rack, so their shanks pin the rack: on tab A into DIN 562 square nuts in windows through the tab, on tab B into
+  printed pilots in its pocket's floor (#497). Each tab is joined to its carriage plate by 3 x M3 along y: tab A into
+  square nuts in T-slots in its end, tab B thread-forming in printed pilots (#497; they were edge-tapped on the mill).
 - **Cartridge (15-70 rack).** The run's teeth face the MGN7H blocks, 1.32 off their top. The rack lies on the blocks
   in a recess of the carriage's inner face (15-44, 15-45), at the belt's 6.0 width, and bears on the plate's own end
   walls, each 6.0 long so it carries the rack's pull in bending (58.8 MPa against 6061's 138, as a cantilever from its
