@@ -2644,9 +2644,11 @@ MG = dict(
     LugX=(244.5, 249.9), LugY=(178.5, 192.0), LugZ=(135.1, 190.0),
     # service: a tube lifts straight up LiftH (the issue's 285 to clear the front top member, plus margin)
     LiftH=300.0, LowerMargin=1.0,      # LowerMargin: Configuration_adv.h RMR_LOWER_MARGIN
-    # a lift-out is by hand, out of the cup's 0.2 slide fit: its clearance rule is LiftGap (ASSUMED), not the powered
-    # MinGap; anything closer than MinGap is reported by name
-    LiftGap=0.25,
+    # a lift-out is by hand and a 1.2 kg magazine tilts as it rises: every fixed part keeps LiftGap (= MinGap) from the
+    # tube's path, and the beam hardware (names Beam*) BeamLiftGap, so a scrape cannot move a beam (the coordinator,
+    # 2026-12-09); parts under BeamLiftGap are reported by name. The StorageTie (1.06) and 15-87 (1.67) are flat
+    # smooth faces at the tubes' tangent (4.0 between the tubes there), so a tilted lift slides on them
+    LiftGap=1.0, BeamLiftGap=2.0,
     # CB2's receiver rides C's magazine (no fixed part reaches 60 deg: the slide band on C's +x side, B's head volume
     # round its back), on a keyed inline plug: these lift out with C
     RideC=("BeamArmCB2Rx", "BeamHolderCB2Rx"),
@@ -2863,47 +2865,36 @@ def MagazineChecks(g, fixed, refs):
     for key, t in (("C", (homeLow + lower - g["CPMin"]) / (g["CPMax"] - g["CPMin"])), ("D", 1.0)):
         cx, cy = g["Col"][key]
         tb = byR["Tube" + key].Shape
-        bb = tb.BoundBox
-        col = Cyl(P["TubeBore"] / 2 + P["TubeWall"], bb.ZMax, bb.ZMax + MG["LiftH"], cx, cy)
         ride = rideOn[key]
         for it in ride:
             tb = tb.fuse(it.Shape)
-        stay = [it for it in others if it not in ride]
-        hits, nearest, close = [], (1e9, ""), []
-        for it in stay + [r for r in refs if r.Name.startswith("Tube") and r.Name != "Tube" + key]:
-            if not Near(it.Shape, col, P["MinGap"] + 5.0):
-                continue
-            dd = Gap(it.Shape, col)
-            nearest = min(nearest, (dd, it.Name))
-            if dd < MG["LiftGap"] - 1e-6:
-                hits.append("%s %.2f" % (it.Name, dd))
-            elif dd < P["MinGap"] - 1e-6:
-                close.append("%s %.2f" % (it.Name, dd))
+        stay = [it for it in others if it not in ride] + [r for r in refs if r.Name.startswith("Tube") and
+                                                           r.Name != "Tube" + key]
         mv = Moving(g, "cart", t)[0]
-        stepHits, stepNear = [], (1e9, "")
-        for s in [0.5 * i for i in range(1, 41)] + [25.0 * i for i in range(1, int(MG["LiftH"] / 25.0) + 1)]:
+        best = {}
+        for s in [0.5 * i for i in range(0, 41)] + [25.0 * i for i in range(1, int(MG["LiftH"] / 25.0) + 1)]:
             sh = tb.copy()
             sh.translate(V(0, 0, s))
             for m in mv + stay:
-                if not Near(m.Shape, sh, P["MinGap"] + 0.01):
+                if not Near(m.Shape, sh, MG["BeamLiftGap"] + 0.01):
                     continue
                 dd = Gap(m.Shape, sh)
-                if dd < stepNear[0]:
-                    stepNear = (dd, "%s at +%.1f" % (m.Name, s))
-                if dd < MG["LiftGap"] - 1e-6:
-                    stepHits.append("%s %.2f at +%.1f" % (m.Name, dd, s))
-                elif dd < P["MinGap"] - 1e-6:
-                    close.append("%s %.2f at +%.1f" % (m.Name, dd, s))
-        ok = not hits and not stepHits
+                if m.Name not in best or dd < best[m.Name][0]:
+                    best[m.Name] = (dd, s)
+        hits = ["%s %.2f at +%.1f" % (n, d_, s_) for n, (d_, s_) in best.items()
+                if d_ < (MG["BeamLiftGap"] if n.startswith("Beam") else MG["LiftGap"]) - 1e-6]
+        close = ["%s %.2f" % (n, d_) for n, (d_, s_) in sorted(best.items(), key=lambda kv: kv[1][0])
+                 if d_ < MG["BeamLiftGap"] - 1e-6 and not n.startswith("Beam")]
+        near = min(best.items(), key=lambda kv: kv[1][0]) if best else ("none", (99.0, 0.0))
+        ok = not hits
         bad += 0 if ok else 1
-        out.append("  lift-out %s by hand (pad %s at %.3f%s): over the rim to +%.0f, nearest fixed part %.2f (%s); the "
-                   "tube lifted in steps to +%.0f, nearest %.2f (%s); rule LiftGap %.2f: %s" % (
-                       key, key, Pads(g, "cart", t)[key], ", with %s riding it" % " and ".join(MG["RideC"]) if ride
-                       else "", MG["LiftH"], nearest[0], nearest[1], MG["LiftH"], stepNear[0], stepNear[1],
-                       MG["LiftGap"], "ok" if ok else "FAIL: " + "; ".join(sorted(set(hits + stepHits))[:8])))
+        out.append("  lift-out %s by hand, the tube lifted straight up in steps to +%.0f (pad %s at %.3f%s): nearest "
+                   "%.2f (%s at +%.1f); rules LiftGap %.1f, beam hardware %.1f: %s" % (
+                       key, MG["LiftH"], key, Pads(g, "cart", t)[key], ", with %s riding it" % " and ".join(MG["RideC"])
+                       if ride else "", near[1][0], near[0], near[1][1], MG["LiftGap"], MG["BeamLiftGap"],
+                       "ok" if ok else "FAIL: " + "; ".join(sorted(hits)[:8])))
         if close:
-            out.append("    reported, under MinGap %.1f but over LiftGap (a hand lift passes them): %s" % (
-                P["MinGap"], "; ".join(sorted(set(c.split(" at ")[0] for c in close)))))
+            out.append("    under %.1f (flat faces a tilted lift slides on): %s" % (MG["BeamLiftGap"], "; ".join(close)))
     out.append("  not checked here: the head's parked pose for a lift-out (machine X >= 724, Y at its rear end), the X "
                "beam (its front face about 126 behind C's tube at the rear park, the 2026-12-05 scan), the front top "
                "member (h 400..420: the lift clears it at about +285 for C and +290 for D) and the tent's F-STO flap")

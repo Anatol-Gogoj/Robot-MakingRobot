@@ -27,7 +27,7 @@ Clamp window (centre of the clamped part = pad top - clamp drop, set per column)
 D's landing (lane cart-d): eject face 355.0, landing top 339.50, so a spent cartridge drops 15.5 mm
   grown head envelope bottom at a library pick 340.83: D's top (landing top = tube rim) 1.33 under it ok
   grown head envelope bottom at a C pick 346.50: D's top (landing top = tube rim) 7.00 under it ok
-  fixed parts to D's whole tube (no notch): nearest StorageTie 1.06, BeamArmCB1Rx 1.79, TieBracketP 2.22, IdlerAxleCD1 2.68 ok
+  fixed parts to D's whole tube (no notch): nearest StorageTie 1.06, TieBracketP 2.22, IdlerAxleCD1 2.68, IdlerNutCD1 2.68 ok
   drop path (r 54.5, z 339.50..350.24, unguided above the rim): ok; nearest 3.66 (IdlerPulleyCD1 at t 0.00)
 
 Fixed parts against each other (snapshot; overlap volume > 0.01 mm^3)
@@ -473,7 +473,7 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
   StowPointPost under S3 (20 N at its top, z 214): 12 mm square steel post 0.169 mm plus the foot tipping on its 2 x M4 0.038 = 0.206 against 0.5; post 14.9 MPa (<= 247), bolt 225 N, 25.7 MPa (<= 427); welds (2 x 3 mm fillet on the y faces) 42.5 MPa (<= 144); screw heads 2.50 from the post, 1.00 inside the plate's edge  ok
 
 Holes (ADDED #427): every screw of the fastener table against every part it joins (snapshot: both towers at t 0)
-  245 fasteners (screws and the idler axles) in 48 joints, 398 holes in parts checked (bought parts with their own threads not counted)
+  246 fasteners (screws and the idler axles) in 49 joints, 400 holes in parts checked (bought parts with their own threads not counted)
      24 x M3  MGN12 rails to the spine tube: M3 at a 25 pitch, transfer-drilled from the cut rail
      34 x M2  MGN7 rails to the spine and saddle: M2 at a 15 pitch, transfer-drilled from the cut rail
      16 x M2  MGN7H blocks into the carriage plates: 4 x M2 per block
@@ -484,6 +484,7 @@ Holes (ADDED #427): every screw of the fastener table against every part it join
       4 x M3  StorageTie ends to their brackets: 2 x M3 socket head per end, through the tie, tapped in the bracket
       8 x M5  bar ends to the lower members: a steel angle each end, 1 x M5 and a T-nut in each leg
       4 x M3  beam arms' tabs to the library head plate: 1 x M3 each, tapped into the plate
+      1 x M2  beam holders on C's tube to their saddles' arms: 1 x M2 each
       1 x M2  beam holders on the library tower to their mounts: 1 x M2 each
       4 x M3  beam standoffs to the library head plate: 2 x M3 button head (ISO 7380) each, tapped into the plate
       4 x M4  cartridge 608 bearing carriers to the sole: 2 x M4 flat head each, from below
@@ -586,9 +587,9 @@ Storage beams (#387): Adafruit 2167 IR break-beam sensor pair, 3 mm LEDs, $2.95 
     pick state: frame 338.866..342.400 (frame 3.53 tall) holds the beam 339.65..340.15 with 0.78 to spare; one pitch lower its top 337.266 is 2.38 under it; balls and bosses there reach 338.866, 0.78 under it: ok
     crossing the beam: no fixed part, reference or other beam's holder; over the travel its own column's PadDiscB (read as the stack's top, as a mask or cartridge would)
   CB1 (pin 15, column C): I_MAX (pin 15): blocked while C's top cartridge is at the pick face, clear after a pick (which proves it); the stack is raised in short steps until it blocks, then about 3.9 more brings the next top to the pick face (the trip point lies anywhere in the 0.5 beam: +-0.25). For a home on it, the U and I firmware issue must make a move toward I_MAX raise C (AxisMap I: A- raises C today, UNCONFIRMED for the belt drive)
-    receiver (224.06, 150.65) at 294.0 deg r 69.0, emitter (126.27, 207.59) at 185.0 deg r 70.0, beam at z 346.10; chord 113.2 long, 40.36 from the column axis
+    receiver (226.25, 151.67) at 296.0 deg r 69.0, emitter (126.27, 207.59) at 185.0 deg r 70.0, beam at z 346.10; chord 114.6 long, 39.36 from the column axis
     length against the pair's bare range 250: ok; the range behind two 0.5 mm slits is not rated (bench step)
-    chord 40.36 from the axis, inside the cartridge body (r 50.20 less the stack's 1.50 of play = 48.70): ok
+    chord 39.36 from the axis, inside the cartridge body (r 50.20 less the stack's 1.50 of play = 48.70): ok
     stack top 350.000 standing: the beam 345.85..346.35 is under it by 3.65 (blocked); after a pick the top 345.238 is 0.61 under the beam (clear, which proves the pick): ok
     C's tube rim 344.238, 1.61 under the beam: ok, the tube is not cut
     crossing the beam: no fixed part, reference or other beam's holder; over the travel its own column's nothing (read as the stack's top, as a mask or cartridge would); an empty C (pad top at most 345.238) reads clear
@@ -602,7 +603,7 @@ Storage beams (#387): Adafruit 2167 IR break-beam sensor pair, 3 mm LEDs, $2.95 
   each beam through the real item (build_filter_cartridge.py solids, not a solid ring; nine rays over the 0.5 slit and 1.0 across, each must cross at least 0.5 of material):
     LibraryA  the printed mask alone (balls, magnets and tag left out, so pockets count as open), 0.78..1.28 over its bottom, at its 3 seatings: shortest blocked length 42.9 mm, ok
     LibraryB  the printed mask alone (balls, magnets and tag left out, so pockets count as open), 0.78..1.28 over its bottom, at its 3 seatings: shortest blocked length 30.7 mm, ok
-    CB1       the cartridge's collar, body and plate, 3.65..4.15 under its top face, at 72 angles (every 5 deg): shortest blocked length 45.7 mm, ok
+    CB1       the cartridge's collar, body and plate, 3.65..4.15 under its top face, at 72 angles (every 5 deg): shortest blocked length 47.4 mm, ok
     CB2       the cartridge's collar, body and plate, 3.65..4.15 under its top face, at 72 angles (every 5 deg): shortest blocked length 26.1 mm, ok
   trip offsets (#396; home frame, SI.HomeU): the highest mask, ball, magnet or tag material on each library beam's three rays, over the mask's bottom, by seating (label ear angle); TripBelowPick = its height at the pick pose less the beam's centre (+-0.25, the beam band):
     LibraryA  seating 30: top 3.534, trip 2.500, seating 150: top 3.534, trip 2.500, seating 270: top 3.534, trip 2.500; interface TripBelowPick A 2.500: ok (0 < trip < BarePitch, COMPUTED; bench-calibrated)
@@ -625,7 +626,7 @@ Storage beams (#387): Adafruit 2167 IR break-beam sensor pair, 3 mm LEDs, $2.95 
     LibraryA Tx     96 mm along BeamArmLibraryATx and LibHeadPlate, longest free 7: ok
     LibraryB Rx     69 mm along BeamArmLibraryBRx and LibHeadPlate, longest free 5: ok
     LibraryB Tx    111 mm along BeamArmLibraryBTx and LibHeadPlate, longest free 5: ok
-    CB1 Rx          53 mm along BeamArmCB1Rx and IdlerHeadCD, longest free 18: ok
+    CB1 Rx          51 mm along BeamArmCB1Rx and IdlerHeadCD, longest free 16: ok
     CB1 Tx          61 mm along BeamStandCB1Tx and LibHeadPlate, longest free 6: ok
     CB2 Rx         128 mm along BeamArmCB2Rx and TubeC, longest free 9: ok
     CB2 Tx          46 mm along BeamStandCB2Tx and LibHeadPlate, longest free 7: ok
@@ -640,9 +641,10 @@ Magazines (#475, design A2): lift-out C and D tubes, comb ledges, the magazine s
     C pad at 148.608 (G28 A's bound, reported over 0): least gap from the pad to the tube's ledges 2.00 (PadC): ok
   seat C: cup r 58.2..60.2 from 6.0 under the foot to 45.0 over it, tongue 8.0 wide in a 8.4 notch (web + 180 deg): the tube rests on the floor (least gap 0.00), overlap 0.000 mm^3: ok
   seat D: cup r 58.2..60.2 from 6.0 under the foot to 45.0 over it, tongue 8.0 wide in a 8.4 notch (web + 180 deg): the tube rests on the floor (least gap 0.00), overlap 0.000 mm^3: ok
-  lift-out C by hand (pad C at 154.758, with BeamArmCB2Rx and BeamHolderCB2Rx riding it): over the rim to +300, nearest fixed part 2.61 (IdlerPulleyCD2); the tube lifted in steps to +300, nearest 1.67 (TieBracketP at +0.5); rule LiftGap 0.25: ok
-  lift-out D by hand (pad D at 139.496): over the rim to +300, nearest fixed part 0.27 (IdlerPulleyCD1); the tube lifted in steps to +300, nearest 1.41 (BeamArmCB1Rx at +2.5); rule LiftGap 0.25: ok
-    reported, under MinGap 1.0 but over LiftGap (a hand lift passes them): IdlerPulleyCD1 0.27
+  lift-out C by hand, the tube lifted straight up in steps to +300 (pad C at 154.758, with BeamArmCB2Rx and BeamHolderCB2Rx riding it): nearest 1.06 (StorageTie at +0.0); rules LiftGap 1.0, beam hardware 2.0: ok
+    under 2.0 (flat faces a tilted lift slides on): StorageTie 1.06; TieBracketP 1.67
+  lift-out D by hand, the tube lifted straight up in steps to +300 (pad D at 139.496): nearest 1.06 (StorageTie at +0.0); rules LiftGap 1.0, beam hardware 2.0: ok
+    under 2.0 (flat faces a tilted lift slides on): StorageTie 1.06
   not checked here: the head's parked pose for a lift-out (machine X >= 724, Y at its rear end), the X beam (its front face about 126 behind C's tube at the rear park, the 2026-12-05 scan), the front top member (h 400..420: the lift clears it at about +285 for C and +290 for D) and the tent's F-STO flap
 
 Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface v20261209-L)
@@ -712,7 +714,7 @@ Part files
   (#427) every copy of a part is its first copy turned, so one file makes them all: ok
   (#427) the STEPs as the shop gets them: 109 round holes of laser parts left for in-house drilling (each on its part's template), 4 bearing seats as 0.5-under pilots (finished on the mill)
   (#427) every hole a laser part's STEP leaves out is a hole of the fastener table, so its template shows it: ok
-  (#458) every round face (cylinder or cone) of every part's model has a line in its _holes.txt, and every part with one has the file: 454 faces in 76 parts: 363 fastener holes (H), 4 seats (S), 4 screw access holes (A), 83 other (P): ok
+  (#458) every round face (cylinder or cone) of every part's model has a line in its _holes.txt, and every part with one has the file: 455 faces in 77 parts: 364 fastener holes (H), 4 seats (S), 4 screw access holes (A), 83 other (P): ok
   (#473) tapped holes of laser and machined parts: 49 tapped by SendCutSend in 10 parts (each STEP has them at its tap size: order those parts with tapping), 43 tapped in house:
     SendCutSend taps: 15-31_Bearing_carrier_v06_6061_15mm_4pcs_machined 2
     SendCutSend taps: 15-44_Cart_carriage_C_v07_6061_1pcs_machined 3

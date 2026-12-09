@@ -28,7 +28,7 @@ import math
 
 IN = 25.4
 Version = "v20261209-L"     # L: for #475 (design A2, owner 2026-12-08), the lift-out C and D magazines: CB1's
-                            # receiver on a spine bracket (Rx 294 deg r 69, its height unchanged), C's riser ties on
+                            # receiver on a spine bracket (Rx 296 deg r 69, its height unchanged), C's riser ties on
                             # the magazine seat and a rod, the seat's keep-in, the fill rule (K unused); B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
                             # v4 (layout D1, owner 2026-11-28): counts 44 and 42, the 30T drives, new pad lows and
                             # travels, the library carriage sweep below z 97, and the routes moved out of it; D: for
@@ -356,8 +356,9 @@ BeamPlaces = dict(
     LibraryB=dict(Column="B", Z=BeamZ["Library"], Rx=(235.0, 86.0), Tx=(340.0, 78.0),
                   Job="U_MIN: as LibraryA for B (U- raises B)",
                   EmitterFeed="LibraryB's cable at the library head plate hole"),
-    # CHANGED (#475): Rx 292.5 deg r 70 -> 294 r 69: its holder and bracket stay 1.6 or more outside D's lift column
-    CB1=dict(Column="C", Z=BeamZ["Cart"], Rx=(294.0, 69.0), Tx=(185.0, 70.0),
+    # CHANGED (#475): Rx 292.5 deg r 70 -> 296 r 69: its holder and bracket stay 3.3 or more outside D's lift column
+    # (a hand lift tilts; the coordinator's 2 mm rule, 2026-12-09) and 1.3 off cartridge idler CD1
+    CB1=dict(Column="C", Z=BeamZ["Cart"], Rx=(296.0, 69.0), Tx=(185.0, 70.0),
              Job="I_MAX (pin 15): blocked while C's top cartridge is at the pick face, clear after a pick (which "
                  "proves it); the stack is raised in short steps until it blocks, then about %.1f more brings the "
                  "next top to the pick face (the trip point lies anywhere in the 0.5 beam: +-0.25). For a home on it, "
@@ -528,8 +529,9 @@ BeamMounts = dict(
             ("tab", 105.0, 113.0, 201.0, 209.1, _TabZ[0], _TabZ[1])]),
     CB1=dict(
         # CHANGED (#475): off C's tube (C lifts out): an arm under the holder and a web down the cartridge spine's
-        # -x face, bonded to it (epoxy, as the saddle was); the web stays 1.09 off the StorageTie and 1.1 over 15-87
-        Rx=[("arm", (223.55, 151.0), (232.2, 146.0), 8.0, (_CArmZ[1] - 1.8, _CArmZ[1])),
+        # -x face, bonded to it (epoxy, as the saddle was; the bond carries only the receiver's own weight, no load path:
+        # no bond credit); the web stays 1.09 off the StorageTie and 1.1 over 15-87
+        Rx=[("arm", (225.81, 151.91), (233.67, 147.52), 8.0, (_CArmZ[1] - 1.8, _CArmZ[1])),
             ("box", 230.45, 234.45, 146.0, 151.6, 319.1, _CArmZ[1])],
         # a column under the holder on a 2.5 flange; 2 x M3 button heads (1.65 tall, ISO 7380) in the flange at
         # (116.5, 201.5) and (123.0, 201.5), their tops 1.4 under the holder; the holder goes on after them
@@ -559,7 +561,7 @@ BeamLeads = dict(
                       _Hole],
                   Tx=[(150.22, 260.37, 336.6), (109.0, 212.5, 335.5), (109.0, 205.0, _PlateZ), (85.0, 200.0, _PlateZ),
                       _Hole]),
-    CB1=dict(Rx=[(232.71, 145.63, 345.9), (236.0, 146.0, 345.9), (246.0, 149.5, 345.9), (248.0, 149.5, 345.4),
+    CB1=dict(Rx=[(234.98, 146.79, 345.9), (236.0, 146.0, 345.9), (246.0, 149.5, 345.9), (248.0, 149.5, 345.4),
                  (251.0, 150.0, 342.0), (251.0, 177.0, 342.0), _Riser],
              Tx=[(117.72, 212.78, 343.0), (121.5, 207.0, _PlateZ), (100.0, 200.0, _PlateZ), _Hole]),
     CB2=dict(Rx=[(245.93, 292.52, 343.0), (226.6, 264.2, 342.6), (239.3, 256.1, 342.6), (249.2, 243.4, 342.6),

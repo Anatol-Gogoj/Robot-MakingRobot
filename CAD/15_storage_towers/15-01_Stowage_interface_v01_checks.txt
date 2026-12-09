@@ -25,7 +25,7 @@ Storage towers interface v20261209-L: checks (tools/build_stowage_interface.py f
   SensorCableRoute: its cuts (StorageMounts, LibrarySole, CartridgeSole) remove 19317 of 99632 mm^3, so it touches what cut it (gap 0.00 below)
   LibraryTower: its cuts (MotorCableRoute, SensorCableRoute) remove 15710 of 11685826 mm^3, so it touches what cut it (gap 0.00 below)
   CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, LibraryTower, StorageMounts, LibrarySole) remove 306859 of 7987349 mm^3, so it touches what cut it (gap 0.00 below)
-  CartridgeBeams: its cuts (MotorCableRoute, SensorCableRoute) remove 0 of 4030 mm^3, so it touches what cut it (gap 0.00 below)
+  CartridgeBeams: its cuts (MotorCableRoute, SensorCableRoute) remove 0 of 3978 mm^3, so it touches what cut it (gap 0.00 below)
   closest pairs (gap, mm):
     CartridgeSole    SensorCableRoute   0.00
     LibrarySole      CartridgeTower     0.00
@@ -52,7 +52,7 @@ Storage towers interface v20261209-L: checks (tools/build_stowage_interface.py f
   LibraryPadRise   x 1.00..136.50 y 23.69..363.69 z 337.00..344.00  in the strip
   CartridgeTower   x 136.50..253.50 y 1.00..310.50 z 0.00..346.50  in the strip
   LibraryBeams     x 3.73..153.17 y 136.59..264.31 z 332.70..347.90  in the strip
-  CartridgeBeams   x 216.37..257.52 y 141.91..296.00 z 318.60..347.90  in the strip
+  CartridgeBeams   x 216.37..257.52 y 143.05..296.00 z 318.60..347.90  in the strip
   PrepTowers       x 284.00..406.00 y 42.69..344.69 z 295.53..315.53  on the lid
   CameraKeepIn     x 300.00..390.00 y 385.00..455.00 z 300.53..450.00  on the lid
   Payload_A        x 1.00..134.00 y 31.19..170.19 z 118.12..344.00  in the strip
@@ -122,7 +122,7 @@ Storage towers interface v20261209-L: checks (tools/build_stowage_interface.py f
     HeadWorkInner_T2   x 275.86..414.14 y 19.19..182.19 z 311.43..360.00  ok; nearest SensorCableRoute 21.36 mm
     HeadWorkOuter_A    x -22.20..157.20 y 3.99..203.39 z 340.23..560.00  hits LibraryBeams 27.82 mm^3 (information)
     HeadWorkOuter_B    x -22.20..157.20 y 183.99..383.39 z 340.23..560.00  hits LibraryBeams 21.15 mm^3 (information)
-    HeadWorkOuter_C    x 106.30..285.70 y 123.99..303.39 z 345.90..560.00  hits SensorCableRoute 15.51 mm^3; CartridgeTower 299.51 mm^3; LibraryBeams 126.12 mm^3; CartridgeBeams 145.32 mm^3 (information)
+    HeadWorkOuter_C    x 106.30..285.70 y 123.99..303.39 z 345.90..560.00  hits SensorCableRoute 15.51 mm^3; CartridgeTower 299.51 mm^3; LibraryBeams 124.89 mm^3; CartridgeBeams 144.11 mm^3 (information)
     HeadWorkOuter_D    x 106.30..285.70 y 3.99..183.39 z 350.90..560.00  ok; nearest Payload_C 0.90 mm
     HeadWorkOuter_T1   x 255.30..434.70 y 183.99..383.39 z 316.89..560.00  ok; nearest PrepTowers 1.36 mm
     HeadWorkOuter_T2   x 255.30..434.70 y 3.99..203.39 z 316.89..560.00  ok; nearest SensorCableRoute 1.09 mm
