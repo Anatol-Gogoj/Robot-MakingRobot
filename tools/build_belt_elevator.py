@@ -257,8 +257,8 @@ def LoadGenerator(name):
 IF = LoadGenerator("build_stowage_interface.py")
 
 Version = "v20261209-M"     # CHANGED (#475): the lift-out C and D tube magazines (design A2): comb ledges, the
-                            # magazine seat 15-89, the D riser, CB1's receiver on a spine bracket, C's riser ties
-                            # on the seat and a rod; v20261208-L (#478): the cartridge pad's four comb notches
+                            # magazine seat 15-89 and 15-97, the D riser, CB1's receiver on a spine bracket, C's riser
+                            # tie L7 on the seat (D lifts out; C waits for CB2's fixed ends); v20261208-L (#478): the cartridge pad's four comb notches
                             # (15-46 v04); v20261208-K
                             # (#473): the cheeks' 3.0 ligament, M3 nuts on the pad arms' root screws,
                             # SendCutSend's taps; v20261208-J (#458): the StorageTie's end joints (TieJoint);
@@ -375,7 +375,7 @@ PartFiles = {
     "TubeD": "15-62_Cart_tube_D_v03_1pcs_N0.4_PETG",
     # ADDED (#475): the magazine seat (storage lead's numbers 15-89 to 15-97)
     "MagazineSeat": "15-89_Cart_magazine_seat_v01_1pcs_N0.4_PETG",
-    "MagazineSeatCBack": "15-91_Cart_magazine_seat_C_back_v01_1pcs_N0.4_PETG",
+    "MagazineSeatCBack": "15-97_Cart_magazine_seat_C_back_v01_1pcs_N0.4_PETG",     # 15-91/92 kept for CB2
     # ADDED (#387): the storage beams' printed holders and mounts (SI.BeamPlaces, SI.BeamMounts)
     "BeamHolder": "15-50_Beam_holder_v02_8pcs_N0.4_PETG",
     "BeamMountLibraryARx": "15-51_Beam_arm_A_rx_v02_1pcs_N0.4_PETG",
@@ -2593,7 +2593,8 @@ def References(g):
 
 
 # ---------------------------------------------------------------------------------------------------- magazines
-# ADDED (#475, design A2, owner 2026-12-08; interface revision L): the C and D tubes are lift-out magazines. Four comb
+# ADDED (#475, design A2, owner 2026-12-08; interface revision L): the C and D tubes are magazines; D lifts out now, C
+# once CB2's receiver has fixed ends (it is on C's tube: the storage lead's fallback, 2026-12-09). Four comb
 # ledges printed into each tube's foot stand in the pad's notches (#478); lifting a seated tube carries its stack on
 # them, so a person lifts a whole column out and empties or fills it at the bench. The tubes stay plain cylinders
 # outside (nothing past r 58 at any height), because anything on a tube's outside would rise through the StorageTie,
@@ -2611,7 +2612,10 @@ MG = dict(
     # over CupGapC, where library bias bar A and carriage plate A pass (0.02 from r 60.2 at lib t 0.25..0.75, probe
     # 2026-12-09) and the library tower's keep-in reaches past x 136.5 (y up to 222). CupDown 6 keeps both cups 2 over
     # the reach of the spine clamp screw's hex key at z 129 (the Joints access check)
-    CupR=(58.2, 60.2), CupDown=6.0, CupUp=45.0, FloorR0=55.5, CupOpen=16.0, CupGapC=(168.0, 234.0),
+    # CHANGED (storage lead 2026-12-09, tilt): the cup's radial play is 0.05, hand-fitted (sanded or reamed to the
+    # printed tube), so a seated tube's rim stays within (2 x play / CupUp) x its length + TubeStraight of its axis
+    CupR=(58.05, 60.2), CupDown=6.0, CupUp=45.0, FloorR0=55.5, CupOpen=16.0, CupGapC=(168.0, 234.0),
+    TubeStraight=0.2,       # ASSUMED: a printed tube's straightness over its length
     # the key: a tongue on the floor at the web's far side (web + 180 deg, clear of every ledge by 60 deg) in a notch cut
     # in the tube's bottom edge, KeyFit each side
     KeyW=8.0, KeyH=5.0, KeyFit=0.2, KeyR=(56.2, 58.6),
@@ -2637,10 +2641,8 @@ MG = dict(
     # travel and firmware constant stay; the host fills C with at most CartMax - 1 (SI CartFillMax, the coordinator's
     # teardown condition 3, 2026-12-09). D's ledges sit HandOff under the riser's top at D's lowest pad
     HandOff=0.6,
-    # C's riser cables (BeamLib up to UL, BeamCD down from the top) were tied to C's tube at z 142, 230 and 320; they
-    # are tied to the seat's lug (L7) and to a 4 mm steel rod pressed into it (D2, D3): RodXY 1.2 off C's lift column
-    # (r 58 + MinGap + rod r 2 + 0.2), outside the riser route's box (x < 250) and 2.4 off carriage C's plate
-    RodXY=(248.0, SI.Axes["C"][1] - math.sqrt(61.2 ** 2 - 52.0 ** 2)), RodR=2.0, RodZ=(150.0, 335.0),
+    # C's riser cables: L7 (z 142 on C's tube until #475, now under the tube's foot) is tied to a lug on the seat; D2
+    # and D3 stay on C's tube (C is not lifted out while CB2's receiver is on it: the storage lead's fallback)
     LugX=(244.5, 249.9), LugY=(178.5, 192.0), LugZ=(135.1, 190.0),
     # service: a tube lifts straight up LiftH (the issue's 285 to clear the front top member, plus margin)
     LiftH=300.0, LowerMargin=1.0,      # LowerMargin: Configuration_adv.h RMR_LOWER_MARGIN
@@ -2649,9 +2651,8 @@ MG = dict(
     # 2026-12-09); parts under BeamLiftGap are reported by name. The StorageTie (1.06) and 15-87 (1.67) are flat
     # smooth faces at the tubes' tangent (4.0 between the tubes there), so a tilted lift slides on them
     LiftGap=1.0, BeamLiftGap=2.0,
-    # CB2's receiver rides C's magazine (no fixed part reaches 60 deg: the slide band on C's +x side, B's head volume
-    # round its back), on a keyed inline plug: these lift out with C
-    RideC=("BeamArmCB2Rx", "BeamHolderCB2Rx"),
+    # CB2's receiver stays on C's tube (storage lead's fallback, 2026-12-09: no chord with both ends on fixed parts
+    # fits tonight), so C is refilled by the handful method and only D lifts out; C's tube keeps the ledges and seat
 )
 # CHANGED (#475): the ledges' bottoms (v4 140.0 and 133.5). C: 1.9 under the lowest pad (CPMin 149.996) less LedgeT;
 # D: HandOff under the riser's top at D's lowest pad (139.496 + 4.76), less LedgeT
@@ -2703,8 +2704,8 @@ def MagFoot(key):
 
 
 def MagazineParts(g):
-    """ADDED (#475): the magazine seat (15-89, one PETG print: both cups, the bridge on the spine, the two legs on bar M
-    and the riser rod's lug), the two seat switches and the riser rod (bought)."""
+    """ADDED (#475): the magazine seat (15-89 and 15-97: both cups, the bridge on the spine, the two legs on bar M and
+    the riser tie's lug) and the two seat switches (bought)."""
     r0, r1 = MG["CupR"]
     seat = None
     switches = []
@@ -2758,12 +2759,10 @@ def MagazineParts(g):
     ym = (by0 + by1) / 2
     for zs in MG["BridgeScrewZ"]:
         br = br.cut(CylX(MG["BridgeCbore"], bx0 - 1.0, MG["BridgeHeadX"], ym, zs))
-    # the riser rod's lug, on C's cup, and the rod (bought: 4 mm steel rod, pressed into the lug's blind hole)
+    # the lug for C's riser tie L7, on C's cup
     cx, cy = g["Col"]["C"]
-    rx, ry = MG["RodXY"]
     lug = Box(MG["LugX"][0], MG["LugX"][1], MG["LugY"][0], MG["LugY"][1], MG["LugZ"][0], MG["LugZ"][1])
     lug = lug.cut(Cyl(r0, MG["LugZ"][0] - 1, MG["LugZ"][1] + 1, cx, cy))
-    lug = lug.cut(Cyl(MG["RodR"] + 0.05, MG["RodZ"][0], MG["LugZ"][1] + 1, rx, ry))
     # kept out of carriage C's web's slab (its half thickness + MinGap either side of the web's plane)
     web = math.radians(ArmAngle(g, "C"))
     hw = PC["WebT"] / 2 + P["MinGap"]
@@ -2777,14 +2776,13 @@ def MagazineParts(g):
     # and nothing past the cartridge columns' -x boundary (SI.LibColXMax: the library tower's side)
     seat = seat.cut(Box(-50.0, SI.LibColXMax, -50.0, 500.0, -1.0, 400.0)).removeSplitter()
     # C's cup is open over its carriage and over bias bar A, so its back arc (with C's leg, the tongue, C's switch
-    # and the rod's lug) is a second print, 15-91; the rest (D's cup, the bridge, C's front arc) is 15-89
+    # and the riser tie's lug) is a second print, 15-97; the rest (D's cup, the bridge, C's front arc) is 15-89
     sols = sorted(seat.Solids, key=lambda s_: s_.BoundBox.YMax)
     if len(sols) != 2:
         raise ValueError("magazine seat: %d solids, expected 2 (main and C's back arc)" % len(sols))
     main, back = sols[0], sols[1]
-    rod = Item("RiserRod", "TowerCD", Cyl(MG["RodR"], MG["RodZ"][0], MG["RodZ"][1], rx, ry), "bought", Dark)
     return [Item("MagazineSeat", "TowerCD", main, "printed", TolCyan, None, "MagazineSeat"),
-            Item("MagazineSeatCBack", "TowerCD", back, "printed", TolCyan, None, "MagazineSeatCBack")] + switches +         [rod]
+            Item("MagazineSeatCBack", "TowerCD", back, "printed", TolCyan, None, "MagazineSeatCBack")] + switches
 
 
 MagHolders = ("MagazineSeat", "MagazineSeatCBack", "SeatSwitchC", "SeatSwitchD")
@@ -2855,21 +2853,36 @@ def MagazineChecks(g, fixed, refs):
         d = min(Gap(x.Shape, tb) for x in seat)
         ok = ov < 0.01
         bad += 0 if ok else 1
-        out.append("  seat %s: cup r %.1f..%.1f from %.1f under the foot to %.1f over it, tongue %.1f wide in a %.1f notch "
+        out.append("  seat %s: cup r %.2f..%.1f from %.1f under the foot to %.1f over it, tongue %.1f wide in a %.1f notch "
                    "(web + 180 deg): the tube rests on the floor (least gap %.2f), overlap %.3f mm^3: %s" % (
                        key, MG["CupR"][0], MG["CupR"][1], MG["CupDown"], MG["CupUp"], MG["KeyW"],
                        MG["KeyW"] + 2 * MG["KeyFit"], d, ov, "ok" if ok else "FAIL"))
-    # the lift-out: the space over each tube's rim up to LiftH, and the tube itself in steps at its service state
+    # tilt (storage lead, 2026-12-09): the rim's worst offset in the cup's play, against the pad-to-bore clearance;
+    # the ledges sit in the cup, so they move by the play only
+    play = MG["CupR"][0] - (P["TubeBore"] / 2 + P["TubeWall"])
+    need = max(P["MinGap"], 0.3)
+    padBore = P["TubeBore"] / 2 - PC["PadR"]
+    notchSide = (PC["PadNotchW"] - MG["LedgeW"]) / 2
+    for key in "CD":
+        L = byR["Tube" + key].Shape.BoundBox.ZMax - MagFoot(key)
+        off = 2 * play / MG["CupUp"] * L + MG["TubeStraight"]
+        ok = padBore - off >= need - 1e-6 and notchSide - play >= need - 1e-6
+        bad += 0 if ok else 1
+        out.append("  tilt %s: cup play %.2f radial (hand-fitted) over %.0f, tube %.1f long, straightness %.1f: the rim at "
+                   "most %.2f off axis; pad to bore %.2f - %.2f = %.2f, ledge to notch side %.2f - %.2f = %.2f, against "
+                   "max(MinGap, 0.3) = %.1f: %s" % (key, play, MG["CupUp"], L, MG["TubeStraight"], off, padBore, off,
+                                                   padBore - off, notchSide, play, notchSide - play, need,
+                                                   "ok" if ok else "FAIL"))
+    out.append("  lift-out C: not done while CB2's receiver is on C's tube (no chord with both ends on fixed parts fits: "
+               "the spine pocket holds CB1's receiver, the tie line between the tubes has no room outside both lift "
+               "columns, and round C's back crosses B's head volume above 339.8); C is refilled by the handful method "
+               "(the storage lead's fallback, 2026-12-09)")
+    # the lift-out of D: the tube itself lifted in steps at its service state
     others = [it for it in fixed if it.Name not in MagHolders]
-    rideOn = {"C": [it for it in fixed if it.Name in MG["RideC"]], "D": []}
-    for key, t in (("C", (homeLow + lower - g["CPMin"]) / (g["CPMax"] - g["CPMin"])), ("D", 1.0)):
+    for key, t in (("D", 1.0),):
         cx, cy = g["Col"][key]
         tb = byR["Tube" + key].Shape
-        ride = rideOn[key]
-        for it in ride:
-            tb = tb.fuse(it.Shape)
-        stay = [it for it in others if it not in ride] + [r for r in refs if r.Name.startswith("Tube") and
-                                                           r.Name != "Tube" + key]
+        stay = others + [r for r in refs if r.Name.startswith("Tube") and r.Name != "Tube" + key]
         mv = Moving(g, "cart", t)[0]
         best = {}
         for s in [0.5 * i for i in range(0, 41)] + [25.0 * i for i in range(1, int(MG["LiftH"] / 25.0) + 1)]:
@@ -2888,11 +2901,10 @@ def MagazineChecks(g, fixed, refs):
         near = min(best.items(), key=lambda kv: kv[1][0]) if best else ("none", (99.0, 0.0))
         ok = not hits
         bad += 0 if ok else 1
-        out.append("  lift-out %s by hand, the tube lifted straight up in steps to +%.0f (pad %s at %.3f%s): nearest "
+        out.append("  lift-out %s by hand, the tube lifted straight up in steps to +%.0f (pad %s at %.3f): nearest "
                    "%.2f (%s at +%.1f); rules LiftGap %.1f, beam hardware %.1f: %s" % (
-                       key, MG["LiftH"], key, Pads(g, "cart", t)[key], ", with %s riding it" % " and ".join(MG["RideC"])
-                       if ride else "", near[1][0], near[0], near[1][1], MG["LiftGap"], MG["BeamLiftGap"],
-                       "ok" if ok else "FAIL: " + "; ".join(sorted(hits)[:8])))
+                       key, MG["LiftH"], key, Pads(g, "cart", t)[key], near[1][0], near[0], near[1][1], MG["LiftGap"],
+                       MG["BeamLiftGap"], "ok" if ok else "FAIL: " + "; ".join(sorted(hits)[:8])))
         if close:
             out.append("    under %.1f (flat faces a tilted lift slides on): %s" % (MG["BeamLiftGap"], "; ".join(close)))
     out.append("  not checked here: the head's parked pose for a lift-out (machine X >= 724, Y at its rear end), the X "
@@ -8790,7 +8802,7 @@ BomBoughtMatch = [
     (r"^JackScrewCD$", "SetScrewM4"), (r"^IdlerShimCD", "ShimM5"), (r"^SleeveBlockCD", "SleeveM4"),
     (r"^Rail[AB]$", "RailMGN12"), (r"^Block[AB]\d$", "BlockMGN12H"), (r"^Rail[CD]$", "RailMGN7"),
     (r"^Block[CD]\d$", "BlockMGN7H"), (r"^PeLug", "PeLug"), 
-    (r"^SeatSwitch[CD]$", "SeatSwitch"), (r"^RiserRod$", "RiserRod"),     # ADDED (#475)
+    (r"^SeatSwitch[CD]$", "SeatSwitch"),     # ADDED (#475)
     (r"^Bar[LM]$", "Bar2020"), (r"^SpacerJ\d", "SpacerStrap"),       # ADDED (#442)
 ]
 # BomBought: group, part, unit, length ("cut": the solids' lengths are the size), material, process, vendor, part
@@ -8884,14 +8896,11 @@ BomBought = {
               "ASSUMED", "#282", "one per PE point (SI.PeRule, ADR-0009): library spine, StorageTie, cartridge spine; "
               "OD 9.5 on the spines, 8 on the StorageTie (PC PeLugR, ST PeR), ASSUMED"),
     # ADDED (#442): the bars and the straps' spacers
-    # ADDED (#475): the magazine seat switches and C's riser rod
+    # ADDED (#475): the magazine seat switches
     "SeatSwitch": ("Cable hardware", "Snap-action switch, pin plunger, SPDT, 30 VDC 0.1 A micro load", "pcs", False,
                    "-", "bought", "Digi-Key", "Omron D2F-01F", "CHOSEN", "#475",
                    "one under each magazine seat's floor, pressed by the tube's bottom edge (OF max 0.74 N, PT max 0.5, "
                    "OP 5.5 +-0.3: Omron D2F datasheet); wired C to NO (closed = seated) by #476"),
-    "RiserRod": ("Cable hardware", "Steel rod, 4 mm, cut to length", "cut piece", "cut", "steel",
-                 "stock, cut to length", "McMaster-Carr", "-", "ASSUMED", "#475",
-                 "C's riser cables tied to it at z 230 and 320 (SI.CableTies D2, D3), pressed into the magazine seat's lug"),
     "Bar2020": ("Structure", "Aluminum extrusion 2020, 6 mm slot, cut to length", "cut piece", "cut", "aluminum",
                 "stock, cut to length", "Misumi or the owner's 2020 stock", "HFS5-2020", "ASSUMED", "#442",
                 "two bars between the gantry's lower members' inner faces, cut to MemberGap - 2 (SI.StorageBars); the "

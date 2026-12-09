@@ -419,10 +419,9 @@ def TowerLines():
         "stock first", "order list, From stock")
     Add("Required", "storage towers", "Taps M4 and M5 and tap wrench", "McMaster-Carr", "8305A34, 8305A36, 25605A63",
         1, "set", None, "", src, "on hand", "owner 2026-12-07: on hand, dropped from the order (-$32.19)")
-    Add("Required", "storage towers", "Cable clips for C's riser on the magazine seat's lug and rod (#414, #475)",
-        "in house", "-", 3, "pcs", None, "", src, "on hand",
-        "printed in house in PETG; no purchase (they were on C's tube until #475: it lifts out now). The tie bases are "
-        "now bought adhesive-backed mounts (#442, line below)")
+    Add("Required", "storage towers", "Cable clips with standoff for C's riser: two on C's tube, one on the magazine "
+        "seat's lug (#414, #475)", "in house", "-", 3, "pcs", None, "", src, "on hand",
+        "printed in house in PETG; no purchase. The tie bases are now bought adhesive-backed mounts (#442, line below)")
 
 
 # ADDED (#451, coordinator 2026-12-08): the SendCutSend requote of the #427 part files (#461, 2026-12-08, the owner's
@@ -663,20 +662,11 @@ def Apply475():
         "OF max 0.74 N, PT max 0.5, OT min 0.25, MD max 0.12, OP 5.5 +-0.3 (Omron D2F datasheet, Dimensions/Operating "
         "Characteristics); the tube's own weight (about 1.8 N) presses it. Price at ordering: not read for D2F-01F (a "
         "Digi-Key search showed $2.08 for D2F-01FL, the lever version, not read as a product page). Wired by #476")
-    Add("Required", "storage towers", "IR break-beam pair, 3 mm (CB2's receiver on the bench C magazine; #475)",
-        "Digi-Key", "2167-ND", 1, "pcs", 2.95, "2026-12-07", OrderMd, "to buy",
-        "each C magazine carries its own CB2 receiver on a keyed inline plug (no fixed part reaches CB2's receiver at 60 "
-        "deg); the order list's price for Adafruit 2167")
-    Add("Required", "storage towers", "Keyed 3-pin inline plug and socket pair for CB2's receiver lead (JST SM or "
-        "equal; #475)", "-", "-", 2, "pair", None, "", src, "stock first",
-        "one per C magazine; keyed so it mates one way only")
-    Add("Required", "storage towers", "Steel rod 4 mm, cut to 185 (C's riser ties, pressed into the magazine seat; "
-        "#475)", "-", "-", 1, "pcs", None, "", src, "stock first", "drill rod or any 4 mm steel rod from stock")
     Add("Required", "storage towers", "M5 T-nuts for 2020 and M5 x 12 socket head screws (the magazine seat's legs on "
         "bar M; #475)", "-", "-", 4, "pcs", None, "", src, "stock first", "the control box's 2020 hardware")
-    Add("Required", "storage towers", "Printed in house for the magazines (#475): 15-61 and 15-62 v03 twice each (one "
-        "in the machine, one at the bench), 15-89 magazine seat, 15-90 CB1 receiver bracket, a second 15-57 and 15-50 "
-        "for the bench C magazine's CB2 receiver", "in house", "-", 1, "set", None, "", src, "on hand",
+    Add("Required", "storage towers", "Printed in house for the magazines (#475): 15-62 v03 twice (one in the machine, "
+        "one at the bench), 15-61 v03 once (C stays seated until CB2's receiver has fixed ends), 15-89 and 15-97 "
+        "magazine seat, 15-90 CB1 receiver bracket", "in house", "-", 1, "set", None, "", src, "on hand",
         "PETG; no purchase")
 
 

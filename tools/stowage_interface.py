@@ -28,8 +28,8 @@ import math
 
 IN = 25.4
 Version = "v20261209-L"     # L: for #475 (design A2, owner 2026-12-08), the lift-out C and D magazines: CB1's
-                            # receiver on a spine bracket (Rx 296 deg r 69, its height unchanged), C's riser ties on
-                            # the magazine seat and a rod, the seat's keep-in, the fill rule (K unused); B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
+                            # receiver on a spine bracket (Rx 296 deg r 69, its height unchanged), C's riser tie L7 on
+                            # the magazine seat, the seat's keep-in, the fill rule (K unused); B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
                             # v4 (layout D1, owner 2026-11-28): counts 44 and 42, the 30T drives, new pad lows and
                             # travels, the library carriage sweep below z 97, and the routes moved out of it; D: for
                             # #387, the beams placed (BeamPlaces) and their keep-ins, and the beams on 5 V; E: for
@@ -878,13 +878,12 @@ OperatingRules = [
     "spider) off as one unit (#441; storage lead, 2026-12-08): the upper housing half sits 2.0 under the spider and "
     "needs 9.5 to clear its 626s. The cage mounts are not designed; they must let cage A lift off without taking the "
     "tower apart and without bench screws.",
-    "Revision L (#475): C and D are lift-out magazines. The host fills C with at most CartFillMax (41) cartridges; D "
-    "carries a fixed riser (a third 15-46 bonded on its pad), so an empty D magazine's first landing is its rim. A swap "
-    "runs with the head parked at the back right (machine X >= 724, Y at its rear end), A referenced, C empty and D "
-    "full: lift D out (its stack rides its ledges), seat an empty D, move A so C's pad is at 154.758, unplug CB2's "
-    "receiver at its keyed inline plug, lift C out, seat a loaded C (41), plug CB2, then G28 A and M758 A41 (or the "
-    "seek and compare) and M757: CB1 and CB2 must agree. A CB2 left unplugged reads clear (its input pulled up), "
-    "which disagrees with CB1 at the first raise and stops the cycle (BeamPlaces CB2).",
+    "Revision L (#475): D is a lift-out magazine; C has the same ledges and seat but stays seated while CB2's "
+    "receiver is on its tube (no chord with both ends on fixed parts fits yet), so C is refilled by the handful "
+    "method. The host fills C with at most CartFillMax (41) cartridges; D carries a fixed riser (a third 15-46 bonded "
+    "on its pad), so an empty D magazine's first landing is its rim. A D swap runs with the head parked at the back "
+    "right (machine X >= 724, Y at its rear end) and D's pad at its lowest (C empty): lift D straight out (its stack "
+    "rides its ledges), seat an empty D (notch over the tongue), then refill C by hand, G28 A, M758 A<nC> and M757.",
 ]
 # The cartridge body's bore against the pad: the bore must be at least the pad's r 40 plus 0.5. The owner's fix
 # (2026-11-28) is a bore of r 41 (SleeveID 82), issue #281, after this interface merges; the pad stays at r 40.
@@ -1247,9 +1246,9 @@ LibSpineX = (46.0, 148.0)                # the corner (148, 180) is 0.14 off C's
                                          # >= 1.1 (BiasBarA); above y 180 the box stops at x 137
 # CartSpine: next to C's riser (x >= 249.5) its +y edge is carriage C's plate (y 175.97) plus 1.0 (storage lead:
 # trim rather than an overlap with the riser); further -x it runs to y 183, where carriage C's web crosses to C's tube
-# ADDED (#475, revision L): the magazine seat (15-89) and C's riser rod, owned with the cartridge tower: a cup round
-# each tube's foot (r 61 from 10.5 under the foot to 45.5 over it), the legs on bar M, the bridge on the spine's -x face,
-# and the rod's lug and rod beside C's riser (tools/build_belt_elevator.py MG)
+# ADDED (#475, revision L): the magazine seat (15-89, 15-97), owned with the cartridge tower: a cup round each tube's
+# foot (r 61 from 10.5 under the foot to 45.5 over it), the legs on bar M, the bridge on the spine's -x face, and the lug
+# for C's riser tie L7 (tools/build_belt_elevator.py MG)
 MagFootZ = dict(C=145.1, D=round(Travel["DPadMin"] + 4.76 - 0.6 - 3.0, 3))    # build_belt_elevator.py P TubeZ0
 MagazineKeep = [
     ("cylclip", Axes["C"][0], Axes["C"][1], 61.0, MagFootZ["C"] - 10.5, MagFootZ["C"] + 45.5,
@@ -1259,7 +1258,7 @@ MagazineKeep = [
     ("box", 176.5, 191.5, 271.5, 310.5, 20.0, MagFootZ["C"] + 20.5),
     ("box", 176.5, 191.5, 0.5, 35.5, 20.0, MagFootZ["D"] + 20.5),
     ("box", 213.5, 234.45, 146.0, 161.5, 149.5, 180.5),
-    ("box", 244.5, 250.0, 178.0, 192.5, 134.6, 335.5),
+    ("box", 244.5, 250.0, 178.0, 192.5, 134.6, 190.5),
 ]
 CartSpine = dict(X=(234.45, 253.5), Y=(125.0, 183.0), YRiser=177.0, Z=(96.0, 346.5), SaddleX0=235.75,
                  BaseY=(110.0, 197.0), BaseZ1=70.0, BaseX1Riser=249.5)
@@ -1381,9 +1380,9 @@ CableTies = dict(
     BeamLib=[("L1", (110.0, 189.0, 12.35), "base"), ("L2", (160.0, 189.0, 12.35), "base"),
              ("L3", (187.0, 199.0, 20.5), "BarM"), ("L4", (220.0, 209.0, 12.35), "base"),
              ("L5", (250.0, 209.0, 6.0), "base"), ("L6", (248.5, 182.5, 45.0), "BasePostCD2"),
-             ("L7", (250.5, 182.5, 140.0), "MagazineSeatCBack")],      # CHANGED (#475): off C's tube (it lifts out)
-    BeamCD=[("D1", (251.25, 150.0, 341.0), "IdlerHeadCD"), ("D2", (250.5, 182.0, 320.0), "RiserRod"),
-            ("D3", (250.5, 182.0, 230.0), "RiserRod")],
+             ("L7", (250.5, 182.5, 140.0), "MagazineSeatCBack")],      # CHANGED (#475): under C's new tube foot
+    BeamCD=[("D1", (251.25, 150.0, 341.0), "IdlerHeadCD"), ("D2", (248.13, 188.26, 320.0), "TubeC"),
+            ("D3", (248.13, 188.26, 230.0), "TubeC")],
 )
 TieBaseOnPlate = {"L1": 6.35, "L2": 6.35, "L4": 6.35}   # CHANGED (#442): bases on a sole plate (z0), screwed into it
                                         # (M3 tapped in the sole); every other base stands on the bench on its adhesive

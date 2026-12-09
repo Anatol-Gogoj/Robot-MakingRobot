@@ -285,7 +285,7 @@ Each part's version counts the sets in `main`'s history that exported a STEP und
 | 15-88 | TieBracketN | `15-88_Tie_bracket_lib_v01_6061_bar_0.25x1in_1pcs_stock` | v01 (#458) | 1 | stock | the StorageTie's -x bracket: 6061 flat bar 1/4 x 1 in sawn 13.5 long under the head plate's arm, 2 x M3 tapped from its top for the arm's screws and 2 x M3 tapped through for the tie (#458) |
 | 15-89 | MagazineSeat | `15-89_Cart_magazine_seat_v01_1pcs_N0.4_PETG` | v01 (#475) | 1 | N0.4_PETG | printed: the magazine seat: D's cup, C's front arc and the bridge on the cartridge spine's -x face (2 x M4), D's leg on bar M; the seat switch pockets |
 | 15-90 | BeamMountCB1Rx | `15-90_Beam_bracket_B1_rx_v01_1pcs_N0.4_PETG` | v01 (#475) | 1 | N0.4_PETG | printed: CB1's receiver bracket, an arm under the holder and a web bonded on the cartridge spine's -x face (replaces 15-55) |
-| 15-91 | MagazineSeatCBack | `15-91_Cart_magazine_seat_C_back_v01_1pcs_N0.4_PETG` | v01 (#475) | 1 | N0.4_PETG | printed: the magazine seat's C back arc, C's leg on bar M, the riser rod's lug |
+| 15-97 | MagazineSeatCBack | `15-97_Cart_magazine_seat_C_back_v01_1pcs_N0.4_PETG` | v01 (#475) | 1 | N0.4_PETG | printed: the magazine seat's C back arc, C's leg on bar M, the lug for C's riser tie L7 (15-91 and 15-92 are kept for CB2's fixed brackets, 15-93 to 15-96 reserved by the storage lead) |
 
 For the owner: 2 rows are `TBD`: 15-48 and 15-49, which #390 removes. #436 made 15-11 and 15-16 `machined` and 15-38 `stock`. #430 made 15-42 and 15-43 `laser` around the 3693N11 idler. #410 set the other flat parts to `laser` at SendCutSend stock thicknesses, or to `machined` (the 608 carriers). The process token in each name changes when the owner picks one; the ID, name, version, tags and pcs stay.
 
