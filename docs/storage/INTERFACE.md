@@ -1,4 +1,4 @@
-# Storage towers interface (v20261208-H)
+# Storage towers interface (v20261209-M)
 
 This file states the interface between the storage towers, the prep towers, the control box and the gantry head
 (issue #275). The numbers live in [`tools/stowage_interface.py`](../../tools/stowage_interface.py), which imports
@@ -64,7 +64,7 @@ and flexible routes at x <= 256.5 in the slide band, and floor routes with tops 
 | `Travel` | library pads 179.726..344.0, U 164.274; C 159.52..345.238, D 149.02..334.738, I 185.718 | library pads 118.123..344.0 (pad A + pad B = 462.123), U 225.877; C 149.996..345.238, D 139.496..334.738 (pad C + pad D = 484.734), I 195.242 |
 | Drive | GT2 60T, 2.4 mm per motor turn, 666.667 steps per mm | GT2 30T (`DriveTeeth`), 1.2 mm per motor turn, 1333.333 steps per mm and a 20 mm/s cap on U and I (`MaxTowerFeed`; firmware is a later issue); U and I drivers at 0.5 A (owner decision 2026-11-28: the lowest setting on the common TB6600 DIP table, a 94 N stall at the pad), confirmed on the installed units' printed table by a bench step |
 | `LibraryTower` columns | r 80 from z 97 | r 80 from z 74 (`LibColZ0`): the pad arms reach z 75.4 |
-| Library cage spiders | posts 23 x 23 on the column axes | three legs per column, 10 mm square at r 55 (A at 120, 240 and 330 deg, B at 30, 120 and 240 deg; `LibSpider`), keep-in boxes 12 x 12 to z 74; the spider is a ring r 45..65.5 at z 97..102, gapped at the pad arm |
+| Library cage spiders | posts 23 x 23 on the column axes | three legs per column, 10 mm square at r 55 (A at 120, 240 and 330 deg, B at 30, 120 and 240 deg; `LibSpider`), keep-in boxes 12 x 12 to z 74; the spider is a ring r 45..65.5 at z 97..102, gapped at the pad arm (revision M, #482: no spider ring; the cages' loose legs use two of the places) |
 | `LibrarySpine` below z 30 | x 46..137, y 171..211 | x 46..148 at y 160..180 and x 46..137 at y 180..222: the carriages' sweep |
 | StorageTie arm | z 320..331 | z 320..337 (the head plate is at z 332.09..336.85) |
 | `CartridgeDrive` | y 114..211 | y 106..202: the worm wheel's axis moves from y 153.69 to 144.15 for the 30T on D's run |
@@ -398,6 +398,34 @@ leads leave through a 2.5 x 2.5 channel out of the leg's outer face, and the wal
 The generator checks that the body keeps 0.1 or more from the seat along the whole path and that the plunger is free
 to 1.3 over the body. Wired C to NO, so closed means seated, LOW with the input pulled up; a broken lead reads unseated. The
 pins and the firmware are #476, the UI #477.
+
+## Revision M (#482)
+
+Revision M follows L (#475). The library cages are designed (teardown set C; `build_belt_elevator.py` `CG`), and every short strap is 18 wide.
+
+- Each cage is one unit that lifts off with no tool: a printed top ring, a printed base ring and eight 6 mm rods (six
+  guide rods, two key rods at 30 and 150 deg that stop a mask loaded 120 deg off, C11). The spider ring is gone: it
+  sat under the pad and stopped the lift-off. Both rings stay outside r 59.5 (1.5 off the pad), so a cage lifts past
+  the pad, the pad arm and a loaded stack.
+- The top ring is one C-shaped part, r 59.5..69: open over each lobe ear inside r 67.5 and over the label ear at 270,
+  bridged outside the lobe ears from r 67.5 to 69 (at A's 0 deg it reaches x 136.5, `LibColXMax`, 1.5 short of D's
+  tube), cut at x 1.5 and 1.0 under the head plate's -y edge. A tab lies on the head plate's top in the beam mounts'
+  tab band (336.85..338.35), clear of the beam leads, and drops over two M3 set screws in 15-14. The base ring's peg
+  drops into a printed socket on the spine fin's -x face (z 84..96), where a knurled thumb screw locks it.
+- Two loose legs per cage stand on the bench at two of the old spider leg places (A at 240 and 330 deg, B at 30 and 120
+  deg), inside their keep-in boxes; the boxes at A 120 and B 240 are now unused.
+- `CartridgeTower` gains two boxes for the shield on the C-side top idler's -x face (15-106, C14), bonded on the
+  StorageTie bracket 15-87's top: x 226..233.5, y 155.6..161, z 318..321 (its foot) and x 232.3..233.5,
+  y 155.6..167.0, z 318..341 (the shield, under the head's inner work volume at C), 1.0 off carriage C's blocks and C's tube.
+- The straps J1 and J2 are 18 wide, as J3 and J4 (`StrapW`): one part, 15-85, four pieces; 15-65 is dropped. The
+  narrow strap's reason, its clearance at J3 and J4, is unchanged.
+
+| Value | Revision L | Revision M |
+|---|---|---|
+| `LibraryCageTopRing` | three segments inside r 66 (reference) | one C ring, r 59.5..69, bridged over the lobe ears (built) |
+| `LibSpider` | ring r 45..65.5 at z 97..102 on three legs | no ring; its leg places hold the cages' loose legs |
+| `StrapW`, `SoleJoints` J1 and J2 | 20 (J1, J2), 18 (J3, J4) | 18 for all four |
+| `CartridgeTower` | no box on 15-87's top | two boxes for the idler shield 15-106 |
 
 ## Source tags
 
@@ -1041,11 +1069,16 @@ plate as steel). That is 0.27 kg static per tower.
     float over the towers is bounded at 110 N (#446, `TowerLoads` `FloatBoundN`), which every tower member carries
     with a factor of 1.5. An unbounded Z stall (`FaultDownN`) puts about 14.6 N.m on the wheel, past the pin's
     10.7 N.m. A spare wheel and a spare shaft length are kept; `ASSEMBLY.md` has the swap.
-23. Any library worm stage service (inspection, pin, wheel) first unloads column A and lifts cage A (rods, rings,
-    spider) off as one unit (#441). The upper housing half sits 2.0 under the spider and needs 9.5 to clear its 626s.
-    The cage mounts are not designed yet; they must let cage A lift off without taking the tower apart and without
-    bench screws. The cartridge housing's +x face is trimmed 1.0 inside the spine, so its halves lift out and leave toward -y with C
+23. Any library worm stage service (inspection, pin, wheel) first unloads column A and lifts cage A (rods and rings)
+    off as one unit (#441). The upper housing half sits 2.0 under the cage's base ring and needs 9.5 to clear its 626s.
+    Revision M (#482): the cage mounts are designed: undo the cage's thumb screw at the fin socket and take the cage
+    out: lift it straight up about 336, until its lowest point, the peg's tip, is 1.0 over the front top member (h 421; the check sweeps it there), then carry it out forward over that member through the open F-STO flap, with the gantry parked at Y_MIN (rear), the head moved in X off the library and at Z0, and the X beam's front face behind the cage's back edge + 1.0 (that face's y at Y_MIN is owed: the interface's gantry zone, GantryTallTop, is ASSUMED, and no ParkPosition is set). A freed cage cannot go sideways: the top members, the side 2040s and C's legs box it in; nothing
+    is taken apart and nothing screws into the bench (`ASSEMBLY.md`, Library cages). The cartridge housing's +x face is trimmed 1.0 inside the spine, so its halves lift out and leave toward -y with C
     and D run up.
+24. Revision M (#482): the library idler's open +x side has a printed cover (15-105) and the cartridge's C-side top
+    idler a shield on its -x face (15-106). The D-side top idler and the top span between the two are not guarded (the
+    head's D work volume comes down to 332.7 beside it, and C1's beam lead runs 1.9 over the span): keep hands off the
+    cartridge tower's top while it runs.
 
 ## Manufacturing rules
 
@@ -1085,11 +1118,11 @@ head. The differences:
 | mask stowage | transit | 377.0 for every straight move | 360.0 for every storage move | its 365 screw top is gone |
 | belt model | A to B transit | 354.0 (L-E) | 360.0 | one plane for every move (storage lead, 2026-11-28); at 354 the move relied on a plan gap to C's column |
 | mask stowage | head envelope | r 77.5 / 81 / 50 | #278 tiers 40 / 74.2 / 87.7 / 60.1 | #278 (merged) |
-| belt model | cage top rings A and B (references) | r 72, out to x -4.5 | three segments inside r 66 | BELT MODEL MUST CHANGE (S3 brief); its part issue does it |
-| belt model | cage top ring A against D's tube | they collide: 56.3 mm3 shared, 1.11 mm deep in plan at z 332.5 to 337 (axes 128.89 apart; r 72 and r 58) | three segments inside r 66 (S3 brief: 2.39 mm to D) | BELT MODEL MUST CHANGE; its part issue does it |
+| belt model | cage top rings A and B | r 72, out to x -4.5 (references) | inside the strip | resolved by revision M (#482): built rings r 59.5..69, cut at x 1.5 |
+| belt model | cage top ring A against D's tube | they collided: 56.3 mm3 shared (r 72 reference) | short of D's tube | resolved by revision M (#482): x max 136.5 (`LibColXMax`), 1.5 off the tube |
 | belt model | head envelope | `build_mask_stowage.py` HeadEnvelope | #274 steps | with the #274 steps every belt-model part clears the head (checks section 8) |
 
-The two generators agree with the interface on 31 other values (a drift in any of them fails the checks), listed in the checks file: the six axes, S0, the
+The two generators agree with the interface on 32 other values (a drift in any of them fails the checks), listed in the checks file: the six axes, S0, the
 library ceiling, the C pick, D's eject and landing, the pad ranges, the tube bore, the counts,
 the tower seat and pick, the head reach and the head margin.
 
@@ -1098,5 +1131,6 @@ the tower seat and pick, the head reach and the head margin.
 - The beams' range behind their 0.5 mm slits (Adafruit rates the bare pair only), the elements' size out of their
   housings, and the threshold at which a partly covered beam switches: bench steps of #387.
 - D's optional beam (pin 59): not placed.
-- The C and D tube supports and the library cages' supports: inside their tower's keep-in, not drawn.
+- The C and D tube supports: inside their tower's keep-in, not drawn. The library cages' supports are drawn since
+  revision M (#482).
 - The head's route west of the strip, toward the spin coater: the head lead's.
