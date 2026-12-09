@@ -6,10 +6,10 @@ Process: laser. Size 58.50 x 156.00 x 6.35.
 Laser holes are in the STEP. Holes under the sheet's thickness (6.35), across its edge, tapped, countersunk or counterbored are not in the STEP: drill them in house from 15-63_Cart_sole_plate_v03_6061_6.35mm_1pcs_laser_template.pdf (print it at 100 %), as this table says.
 
 Holes of the fastener table (screw size x length, head kind: joint):
-  H1      11.00    54.15     0.00  +z   4.5 clearance, 90 deg countersink to 9.16 (M4 flat head flush); in house: drill and countersink (M4 x 12 FHCS: cartridge 608 bearing carriers to the sole: 2 x M4 flat head each, from below)
-  H2      11.00    74.15     0.00  +z   4.5 clearance, 90 deg countersink to 9.16 (M4 flat head flush); in house: drill and countersink (M4 x 12 FHCS: cartridge 608 bearing carriers to the sole: 2 x M4 flat head each, from below)
-  H3      29.50    54.15     0.00  +z   4.5 clearance, 90 deg countersink to 9.16 (M4 flat head flush); in house: drill and countersink (M4 x 12 FHCS: cartridge 608 bearing carriers to the sole: 2 x M4 flat head each, from below)
-  H4      29.50    74.15     0.00  +z   4.5 clearance, 90 deg countersink to 9.16 (M4 flat head flush); in house: drill and countersink (M4 x 12 FHCS: cartridge 608 bearing carriers to the sole: 2 x M4 flat head each, from below)
+  H1      10.50    54.15     0.00  +z   3.4 clearance, 90 deg countersink to 6.92 (M3 flat head flush); in house: drill and countersink (M3 x 10 FHCS: cartridge 608 bearing carriers to the sole: 2 x M3 flat head each, from below)
+  H2      10.50    74.15     0.00  +z   3.4 clearance, 90 deg countersink to 6.92 (M3 flat head flush); in house: drill and countersink (M3 x 10 FHCS: cartridge 608 bearing carriers to the sole: 2 x M3 flat head each, from below)
+  H3      30.00    54.15     0.00  +z   3.4 clearance, 90 deg countersink to 6.92 (M3 flat head flush); in house: drill and countersink (M3 x 10 FHCS: cartridge 608 bearing carriers to the sole: 2 x M3 flat head each, from below)
+  H4      30.00    74.15     0.00  +z   3.4 clearance, 90 deg countersink to 6.92 (M3 flat head flush); in house: drill and countersink (M3 x 10 FHCS: cartridge 608 bearing carriers to the sole: 2 x M3 flat head each, from below)
   H5      10.20    38.35     6.35  -z   M3 x 0.5 tapped through, tap drill 2.5; in house: drill and tap (M3 x 10 low: worm housing to its sole: 4 x M3 low head from above, tapped in the sole)
   H6      30.30    38.35     6.35  -z   M3 x 0.5 tapped through, tap drill 2.5; in house: drill and tap (M3 x 10 low: worm housing to its sole: 4 x M3 low head from above, tapped in the sole)
   H7      10.20   109.25     6.35  -z   M3 x 0.5 tapped through, tap drill 2.5; in house: drill and tap (M3 x 10 low: worm housing to its sole: 4 x M3 low head from above, tapped in the sole)

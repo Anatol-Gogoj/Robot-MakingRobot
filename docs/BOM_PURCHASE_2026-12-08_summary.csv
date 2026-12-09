@@ -1,14 +1,14 @@
 "Totals of the lines to buy, before shipping and tax. Unpriced lines count 0: see the Unpriced column."
 
 Tier,To buy,Unpriced to buy,Check first,Held (no total),Meaning
-Required,2882.33,2,183.52,2,the RMR cannot run its process without it
-Tier 1,256.51,6,0,13,an enhancement the machine can run without for now
+Required,2113.93,3,183.52,2,the RMR cannot run its process without it
+Tier 1,256.51,5,0,13,an enhancement the machine can run without for now
 Tier 2,326.98,11,0,7,a later enhancement
-All,3465.82,19,183.52,22,
+All,2697.42,19,183.52,22,
 Required without the storage towers,411.78,,,,"Required by issue #452's definition, which names the towers; the storage lead (2026-12-08) would make the section Tier 1 as a whole, since the machine runs without the towers (filters pressed by hand). The owner decides; the Summary gives the Required total both ways."
 
 Subsystem,Required,Tier 1,Tier 2,All tiers,Check first,Held lines
-storage towers,2470.55,0,14.66,2485.21,0,1
+storage towers,1702.15,0,14.66,1716.81,0,1
 control box,275.79,0.84,0,276.63,183.52,3
 operator panel,88.04,0,0,88.04,0,0
 frame,10.38,0,0,10.38,0,0
@@ -22,25 +22,24 @@ Vendor,Required,Tier 1,Tier 2,All tiers,Check first,Lines to buy
 Amazon,352.53,42.88,0,395.41,183.52,21
 Bambu Lab,0,0,0,0,0,1
 Digi-Key,113.77,10.0,14.66,138.43,0,7
-McMaster-Carr,845.47,28.53,312.32,1186.32,0,61
+McMaster-Carr,900.8,28.53,312.32,1241.65,0,64
 Mouser,56.0,30.74,0,86.74,0,5
 Peerless-AV,49.0,0,0,49.0,0,1
 RobotShop,0,132.83,0,132.83,0,2
 STOVIL,129.8,0,0,129.8,0,1
-SendCutSend,396.51,0,0,396.51,0,26
-SendCutSend CNC,832.39,0,0,832.39,0,3
+SendCutSend,405.17,0,0,405.17,0,27
 StepperOnline,23.06,11.53,0,34.59,0,2
 TRC Electronics,43.82,0,0,43.82,0,1
 VXB,39.98,0,0,39.98,0,1
 
 Status,Lines,Meaning
-to buy,147,buy in this order
-to requote,4,"its part files are final (#427: holes, fits, notes, template or drawing): requote with them, then buy; the 12-07 quote in the notes was for a blank"
+to buy,148,buy in this order
+to requote,0,"its part files are final (#427: holes, fits, notes, template or drawing): requote with them, then buy; the 12-07 quote in the notes was for a blank"
 check first,9,on an earlier request that was most likely never placed: buy only if it never arrived
 held,22,"do not order yet: waits on a part choice, a measurement or a bench step (see the notes)"
 already ordered,22,on an earlier request; do not buy again
-on hand,47,in the lab; no purchase
-stock first,36,take from the lab's bins or kits; buy only what is missing
-alternate,3,a priced or named alternative to the line above it; not in any total
+on hand,51,in the lab; no purchase
+stock first,37,take from the lab's bins or kits; buy only what is missing
+alternate,9,a priced or named alternative to the line above it; not in any total
 not designed,5,"needed later, but nothing is chosen yet"
-not needed,22,dropped by a decision; listed so the source line is accounted for
+not needed,21,dropped by a decision; listed so the source line is accounted for

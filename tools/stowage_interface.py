@@ -27,7 +27,7 @@
 import math
 
 IN = 25.4
-Version = "v20261208-I"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
+Version = "v20261208-J"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
                             # v4 (layout D1, owner 2026-11-28): counts 44 and 42, the 30T drives, new pad lows and
                             # travels, the library carriage sweep below z 97, and the routes moved out of it; D: for
                             # #387, the beams placed (BeamPlaces) and their keep-ins, and the beams on 5 V; E: for
@@ -38,7 +38,10 @@ Version = "v20261208-I"     # B: interface revision for #282 (storage lead, 2026
                             # plates, straps), the cable ties onto the bars and soles, StowPoint 17 west; H: for
                             # #460 (storage lead, 2026-12-08), the straps .135 in CRS (StrapT 3.429): SendCutSend
                             # stocks no 1/8 in mild steel; I: for #458 (storage lead, 2026-12-08), the StorageTie's
-                            # end joints (TieJointKeep N and P) and the cartridge spine's PE lug at z 256..268
+                            # end joints (TieJointKeep N and P) and the cartridge spine's PE lug at z 256..268; J: for
+                            # #409 (storage lead, 2026-12-08), the 608 carriers held by 2 x M3 flat head each (M3csk),
+                            # 0.5 toward their plate, tapped in the 6061 carriers (set for a printed carrier's insert,
+                            # which #409 then dropped)
 
 # ------------------------------------------------------------------------------------------------ frame
 Frame = dict(
@@ -1079,7 +1082,9 @@ Soles = dict(
 # Holes in the soles: (x, y, kind). Kinds: "M3csk", "M4csk", "M5csk" (ISO 10642 from below, countersunk flush with the
 # sole's bottom, the mating part tapped); "M3tap" (tapped through the sole, screw from above).
 #   carriers (15-31, 15-36): 2 x M4 each through its foot (build_belt_elevator.py PC CarrierFoot: 8 deep, inboard),
-#     10 either side of the shaft's line; a carrier's plate stands on a sole edge in each tower
+#     10 either side of the shaft's line; a carrier's plate stands on a sole edge in each tower. CHANGED (rev J, #409):
+#     2 x M3 each (M3csk), 3.5 from the foot's plate side (4.0 before), tapped in the 6061 carrier (a printed
+#     carrier's M3 insert, hole 5.05, would keep 1.975 to the foot's inboard face; #409 kept the carriers 6061)
 #   worm housings' lower halves (15-29, 15-34): 4 x M3 tapped each, the screws from above through the cavity floor's
 #     corners (#441, storage lead 2026-12-08: a wheel swap lifts the lower half off without moving a sole; #442 had
 #     them from below into inserts, 6 inside each end face); and 2 x M3 tapped for the studs through both halves'
@@ -1093,13 +1098,13 @@ Soles = dict(
 #     block 15-16 (2 x M4 flat head from below, tapped in its bottom): #427
 #   tie bases on a sole (TieBaseOnPlate): 1 x M3 tapped each
 SoleHoles = dict(
-    Library=[(104.0, 129.0, "M4csk"), (124.0, 129.0, "M4csk"), (104.0, 149.0, "M4csk"), (124.0, 149.0, "M4csk"),
+    Library=[(104.0, 128.5, "M3csk"), (124.0, 128.5, "M3csk"), (104.0, 149.5, "M3csk"), (124.0, 149.5, "M3csk"),
              (88.2, 128.2, "M3tap"), (88.2, 149.8, "M3tap"), (160.8, 128.2, "M3tap"), (160.8, 149.8, "M3tap"),
              (81.0, 122.0, "M3tap"), (81.0, 155.5, "M3tap"),
              (113.0, 189.0, "M3tap"), (163.0, 189.0, "M3tap"),    # CHANGED (#427): the tie bases' M3, HoleX off
              # ADDED (#427): the spine foot's two angles (M5 tapped, from above) and 15-16 (2 x M4 flat head from below)
              (60.4, 169.975, "M5tap"), (60.4, 212.025, "M5tap"), (106.0, 204.0, "M4csk"), (122.0, 204.0, "M4csk")],
-    Cartridge=[(206.0, 134.15, "M4csk"), (206.0, 154.15, "M4csk"), (224.5, 134.15, "M4csk"), (224.5, 154.15, "M4csk"),
+    Cartridge=[(205.5, 134.15, "M3csk"), (205.5, 154.15, "M3csk"), (225.0, 134.15, "M3csk"), (225.0, 154.15, "M3csk"),
                (205.2, 118.35, "M3tap"), (225.3, 118.35, "M3tap"), (205.2, 189.25, "M3tap"), (225.3, 189.25, "M3tap"),
                (231.5, 111.15, "M3tap"), (199.5, 111.15, "M3tap"),
                (242.15, 120.36, "M5csk"), (242.15, 187.0, "M5csk"),

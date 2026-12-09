@@ -275,6 +275,11 @@ mounts are added. Design agreed with the storage lead and the control box lead o
   (through its two steel angles) and the shaft block 15-16 screw in from above, tapped in the sole as they were in
   15-13 v03. Those holes are #427's to draw. The 608 carriers screw on from below through an 8 deep inboard foot, so
   their 2 x M4 thread into 5.65 of the foot with 2.35 walls; the 7.0 edge taps that review #451 flagged are gone.
+  Revision J (#409, storage lead 2026-12-08): the carriers take 2 x M3 flat head each (`M3csk`, 3.4 with a 90 deg
+  countersink in the soles), moved 0.5 toward the carrier's plate (library y 128.5 and 149.5, cartridge x 205.5 and
+  225.0), tapped in the 6061 foot. It was set for a PET-CF carrier's M3 insert (hole 5.05, 1.975 to the foot's inboard
+  face, which is line to line with the worm housing's slot); the carriers then stayed 6061, since the print's ligament
+  over the 608 seat failed, and kept this pattern.
 - Level and register (tower review #451; storage lead, 2026-12-08): both soles' tops within `SoleLevelTol` (0.05) of
   each other across bar M, against cross-tower margins of 0.10 and 0.44. The towers are registered in y at their
   drawn place to `RegisterY` (+0.5) behind it, never in front, with a gauge from the front member's face: column D's

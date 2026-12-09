@@ -12,6 +12,59 @@ Torques are for 8.8 steel screws with medium-strength threadlocker on the thread
 - Measure the cartridge spine tube's bore (15-37, nominal 12.95 square). The saddle spigot 15-60 is fitted to it at most 0.05 a side. Either mill a larger bar to size, or shim the 1/2 in bar with steel shim stock on its +x face and one y face. Never shim the -x face: the clamp screws go through it. Keep the shim off the 1.5 mm groove down each y face. Slide the spigot into the tube before anything is fastened: it must enter over its full 50 mm without force.
 - Pass each cartridge pad through its printed tube (15-61, 15-62), both ways, over the tube's full height, before assembly. Print the tubes with the axis vertical and the seam on the slot side, away from the pad's path.
 
+## Printed parts (#409)
+
+The owner decided on 2026-12-08 to print the machined tower parts in PET-CF for now, and to make the metal parts only
+if testing shows the need. Printed: the carriages 15-44 and 15-45 and the StorageTie's +x bracket 15-87. Each metal
+part's STEP, notes and drawing stay beside the print as the fallback, and the purchase BoM lists them as Tier 2
+alternates, not ordered. Three parts stay 6061 because their PET-CF versions failed a strength check (#409): the
+library spine foot 15-11 (its insert walls; the owner mills it from 3/4 x 1-1/2 in bar), and the bearing carriers 15-31
+and the shaft block 15-16 (the ligament over the 608 seat; their checks are under "Bearing seat ligaments"). The check
+report's "Printed parts" section has the poses, the supports, the inserts and the PET-CF they need. The checks the
+prints do not pass are listed at the report's top, each with the bench sign that calls for the metal part.
+
+Printing:
+- PET-CF on the hardened 0.6 mm nozzle, solid (100 % infill). Print each part in its STEP's pose: the part as the file
+  stands is the part on the bed. No part needs support on itself.
+- The carriages print upright, the pad seat up (storage lead): the web's length then lies in the layers. They need
+  removable supports under the inner part's flat underside only (about 1400 mm^2 of flat ceilings in the report). Put none in the bar pockets, the
+  belt groove or the block lands.
+  The carriage stands on about 100 mm^2 of its own bottom, 80 tall: print it with a brim (5 mm or more), tree
+  supports and slow first layers, so it cannot tip or lift.
+- The carriages' 8 x M2 holes are printed at 2.6. An M2 must pass through each freely. If one is tight, open it with a
+  2.5 drill by hand, square to the face.
+
+Heat-set inserts (McMaster 94180A331, M3):
+- Each insert's hole is printed at the size its notes line gives. Open it with the drill the line names, to the depth
+  it gives.
+- Set each insert with a soldering iron, square to the face, 0.2 under the face it enters, so the clamped face is the
+  print's. Let it cool before any screw goes in.
+- Torque into an insert, dry: 0.3 N.m. Do not exceed it: the preload at a higher torque can pull the
+  insert out of the print (the report's estimate, ASSUMED).
+- Pull check, once: set one insert in a scrap print of the same settings and torque a screw into it to
+  twice the torque above. The insert must not turn or lift. If it does, stop and tell the storage lead.
+- Where the inserts go: 3 x M3 in each carriage web's top edge (the pad), 2 x M3 in 15-87 (the tie's screws).
+
+15-87, printed: the 2 x M4 into the spine sit on ISO 7089 (DIN 125) M4 steel washers, 9 OD, in its 9.4 counterbores, at
+0.4 N.m. The washers keep the print's bearing under 15 MPa. Its metal fallback is sawn and milled in house from 3/8 in
+6061 bar, like 15-88 (its notes file gives the M3 edge taps, the edge-tap rule), or made by SendCutSend CNC from the v01
+STEP (quoted $63.59; the file is in git history at 0358a4b). SendCutSend cannot laser it: it is under their 0.748 in least width.
+
+Bearing carriers 15-31 (6061): since #409 (interface rev J) each takes 2 x M3 x 10 flat head from below, tapped in
+its foot (M4 before), 0.5 toward its plate. The countersunk heads centre the carrier on the sole's holes.
+
+Carriages 15-44 and 15-45, before they go on the rail:
+1. Lay the carriage's block face on a surface plate (the lands are a printed wall, not a bed face). A 0.05 feeler
+   must not enter under either block's land. If it does, face the lands flat with a sanding block on the plate, or
+   fall back to the machined carriage.
+2. Belt clamp (Belt, step 3): with the rack and both belt ends laid on the blocks, the carriage must sit on both blocks
+   with no rock before its screws go in. A printed groove ceiling that sagged pinches the belt and holds the plate
+   off. If it rocks, scrape the groove's ceiling.
+3. After the blocks' 8 x M2 are in at 0.12 N.m (Cartridge, step 4), run the carriage by hand over its full travel and
+   feel for binding. If it binds, take it off, face the lands flat (step 1) and try again, or fall back to the
+   machined carriage.
+4. Recheck the M2 torque the next day (#427: a printed joint creeps).
+
 ## Library shaft block 15-16 (the floating bearing)
 
 - 15-16 holds the library shaft's third 608 as the floating bearing. #441 locates the shaft at the two carriers, so nothing pushes this bearing along the shaft.
@@ -48,7 +101,7 @@ bars (Mounts, below); #441 adds the worm housings' hold-down and the worm stage 
 Library (on its sole, 15-13, upside down on a clean bench first: every screw from below goes in before the sole goes
 down; the spine foot's angles and the shaft block 15-16 screw in from above, tapped in the sole, as on the old base
 plate):
-1. The bearing carriers (2 x M4 flat head each, through the sole into its foot), then the shaft block 15-16 (with its 608).
+1. The bearing carriers (2 x M3 x 10 flat head each since #409, through the sole into its foot), then the shaft block 15-16 (with its 608).
 2. The lower housing half over the carriers (its slots are open at the bottom), with its 4 x M3 x 10 low head from
    above through the cavity floor's corners into the sole's tapped holes. Then the wheel and its two drive spacers into
    the cavity.
@@ -71,7 +124,7 @@ plate):
    nut.
 
 Cartridge (the control box out: the cartridge shaft goes in or out only with the box lifted out; on its sole, 15-63):
-1. The bearing carriers (2 x M4 flat head each, from below into its foot), the lower housing half (4 x M3 x 10 low
+1. The bearing carriers (2 x M3 x 10 flat head each since #409, from below into its foot), the lower housing half (4 x M3 x 10 low
    head from above through its floor's corners, tapped in the sole) and the wheel with its two drive spacers.
 2. The posts (1 x M5 flat head each, from below, and 2 x M4 each from the base bar into their tops, #427), the bottom idler block and its angle (2 x M3 flat head from above,
    tapped into the sole), and the base bar. Build the bottom idler on its block before the lower housing goes on: the
@@ -165,7 +218,7 @@ Before assembly:
   mark the wheel's clocking on the shaft.
 - Press each 608 into its carrier from the carrier's cavity face, against the lip. The seat is a 22 H7 counterbore
   5.5 deep, so the bearing stands 1.5 out of the face.
-- No heat-set inserts. The lower half's 4 hold-down screws thread into the sole; at the left wall 2 M3 studs (threaded
+- No heat-set inserts in the worm housings. The lower half's 4 hold-down screws thread into the sole; at the left wall 2 M3 studs (threaded
   rod, cut to the BoM's length) run down through both halves into the sole; at the motor end the motor's 4 screws join
   the halves.
 - Fit each worm's 626s into the left wall's blind seat (against its lip) and against the rib's shoulder only when the
@@ -267,5 +320,7 @@ A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by f
 | Library pad arm root block to the plate's ear (#440) | 2 x M4 x 25 socket head, from the block's free face | 2.0 N.m | medium strength |
 | Library pad arm to its root block (#440) | 2 x M3 x 18 flat head, from the block's -x face | 1.0 N.m | medium strength |
 | StorageTie -x bracket 15-88 to the head plate's arm (#458) | 2 x M3 x 8 socket head, in the arm's counterbores | 0.6 N.m | medium strength |
-| StorageTie to its brackets 15-88 and 15-87 (#458) | 2 x M3 x 8 socket head per end, from the tie's -y side | 0.6 N.m | medium strength |
-| StorageTie +x bracket 15-87 to the cartridge spine (#458) | 2 x M4 x 8 socket head, in its counterbores | 0.4 N.m at most (2.45 of thread in the tube's wall: an over-torque strips it with no warning) | medium strength |
+| StorageTie to its bracket 15-88 (#458) | 2 x M3 x 8 socket head, from the tie's -y side | 0.6 N.m | medium strength |
+| StorageTie to its bracket 15-87, printed (#409) | 2 x M3 x 8 socket head, from the tie's -y side, into heat-set inserts | 0.3 N.m | none |
+| Cartridge pads to the printed carriages' webs (#409) | 3 x M3 x 12 flat head each, into heat-set inserts | 0.3 N.m | none |
+| StorageTie +x bracket 15-87 to the cartridge spine (#458) | 2 x M4 x 8 socket head on ISO 7089 washers (#409: the print and the sawn fallback; the v01 CNC part has an 8.0 counterbore and no washer), in its counterbores | 0.4 N.m at most (2.45 of thread in the tube's wall: an over-torque strips it with no warning) | medium strength |

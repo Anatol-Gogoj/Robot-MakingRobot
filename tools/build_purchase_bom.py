@@ -185,6 +185,12 @@ SCSExtra = {
              "6061 plate, its +x part (x from 244.5) milled to 3/16 in, a square -x end, both MGN7H screw columns and "
              "their bar pockets.",
     "15-45": "; v04 (#439): as 15-44; v06 (#460): as 15-44.",
+    # ADDED (#409, storage lead 2026-12-08): 15-31 and 15-16 stay 6061 (a PET-CF print failed the seat ligament)
+    "15-31": "; v06 (#409, interface rev J): 2 x M3 tapped from below where v05 had M4; the price is #461's for v05, "
+             "confirm it at checkout. Route 1 (storage lead): the owner mills the four from 5/8 x 1-1/4 in 6061 bar, faced "
+             "to 15, the seats bored to 22 H7.",
+    "15-16": "; Route 1 (storage lead): the owner mills it from 1/2 x 1-1/4 in 6061 bar, faced to 10, the seat bored "
+             "to 22 H7.",
     "15-47": "; v04 (#458): flat, reaching under the head plate's arm, with 4 x 3.4 holes for its brackets' M3 "
              "(15-87, 15-88): quote the v04 file.",
 }
@@ -205,11 +211,39 @@ TowerPartDir = os.path.join(Root, "CAD", "15_storage_towers")
 
 
 def PartFile(pid):
-    """ADDED (#451): the part's STEP name in CAD/15_storage_towers/, or None."""
+    """ADDED (#451): the part's STEP name in CAD/15_storage_towers/, or None. CHANGED (#409): the metal part's, where
+    the part is also printed (PrintedPids)."""
     for fn in sorted(os.listdir(TowerPartDir)):
-        if fn.startswith(pid + "_") and fn.endswith(".step"):
+        if fn.startswith(pid + "_") and fn.endswith(".step") and "_N0.6_PET-CF" not in fn:
             return fn
     return None
+
+
+def PrintFile(pid):
+    """ADDED (#409): the part's PET-CF print STEP in CAD/15_storage_towers/, or None."""
+    for fn in sorted(os.listdir(TowerPartDir)):
+        if fn.startswith(pid + "_") and fn.endswith("_N0.6_PET-CF.step"):
+            return fn
+    return None
+
+
+def PrintedPids():
+    """ADDED (#409, owner 2026-12-08): the machined tower parts printed in PET-CF for now: the tower BoM's FALLBACK rows
+    (tools/build_belt_elevator.py PrintedNow). Each must have its print STEP and its metal STEP in the folder, or a
+    missing file would quietly put a metal line back into the order (review)."""
+    out = set()
+    for r in csv.DictReader(io.StringIO(Read(TowerBomCsv))):
+        if r.get("Status", "") == "FALLBACK":
+            m = re.match(r"^CAD (15-\d\d) ", r.get("Part number", ""))
+            if not m:
+                Problem("tower BoM FALLBACK row without a part id: %s" % r.get("Part", ""))
+                continue
+            pid = m.group(1)
+            if not PrintFile(pid) or not PartFile(pid):
+                Problem("%s: the print or the metal STEP is missing in %s" % (pid, TowerPartDir))
+                continue
+            out.add(pid)
+    return sorted(out)
 
 
 def PartVersion(pid):
@@ -450,6 +484,8 @@ RequotePrices = {
     "15-42": (2.83, "6061-T6 .187, deburring not offered; arrives Dec 12", ""),
     "15-43": (2.86, "6061-T6 .187, deburring not offered; arrives Dec 12", ""),
     "15-46": (15.49, "deburred, the 2-piece unit price; arrives Dec 12", ""),
+    # ADDED (#409, coordinator 2026-12-08, from #461's comment): 15-47 v04 laser .074 CRS
+    "15-47": (8.66, "CRS 1008 .074, v04, deburred; arrives Dec 12", ""),
     "15-63": (26.79, "MIC-6 cast plate .250, cut, qty 1, from the material list: config not read",
               " MIC-6 for the sole's flatness (#442); the 6061-T6 quote was 23.43 deburred. Read the full "
               "configuration (deburring, date) at ordering."),
@@ -688,8 +724,12 @@ def HandLines():
     Add("Required", s, "ASA and PETG filament, high-flow hotend", "Bambu Lab", "-", 1, "set", None, "",
         "docs/storage/ORDER_2026-12-07.md (From stock)", "already ordered",
         "on an earlier request; prints for the towers, tip cap, diffuser, camera holder and operator panel")
-    Add("Required", s, "PET-CF filament", "-", "-", 1, "set", None, "", "docs/storage/ORDER_2026-12-07.md (totals)",
-        "on hand", "for the catch basin and the PET-CF carriages (#409)")
+    # CHANGED (#409): the storage towers' machined parts print in PET-CF now; about 400 g on hand (coordinator)
+    Add("Required", s, "PET-CF filament", "-", "-", 1, "set", None, "", "docs/storage/ORDER_2026-12-07.md (totals); "
+        + TowerChecks + " (Printed parts)", "stock first",
+        "CHECK STOCK FIRST: an earlier PET-CF order may already cover it. Uses: the catch basin and the storage "
+        "towers' printed parts (#409: %s), which need %s of PET-CF solid, before supports and spares; about 400 g "
+        "on hand (coordinator, 2026-12-08)" % (", ".join(PrintedPids()), PrintGrams()))
 
     # Control box additions with no line in bom_frame.csv. The Z-crash input network goes with the Z-crash
     # switch, which the owner's issue puts in Required; the control box lead had it as Tier 1 (Gripper-B only).
@@ -721,15 +761,18 @@ def HandLines():
         "clamps spigot 15-60, saddle 15-38 and base bar 15-41 at 4.0 N.m; the M5 kits run 8 to 35 mm; its tip "
         "stands 2.45 from the drive pulley's hub flange, so do not use a longer screw. Black oxide 12.9 (stronger "
         "than the 8.8 the torque assumes); blue zinc 91502A158 is 10 for $8.96")
-    Add("Required", s, "Heat-set inserts M3 x 0.5 for PETG, brass, tapered, 3.8 mm long (8 used)", "McMaster-Carr",
-        "94180A331", 1, "pack of 100", 20.44, "2026-12-08",
-        TowerBomCsv + "; " + rv, "not needed",
-        "NOT NEEDED (tower review #451, final): docs/storage/ASSEMBLY.md says \"No heat-set inserts\": the housings "
-        "stand on M3 studs and low head screws tapped in the sole, and the motor screws thread into the motor. Was: "
-        "count: 8 for the motor faces on the printed worm housings (4 x M3 per NEMA 17; skip if the housings are "
-        "tapped or self-threaded). Tab B 15-22 is laser 6061 with tapped M3 since #439, and #441 dropped its 16: the "
-        "housings now stand on M3 studs and screws tapped in the sole. Size the holes to this insert in #427 (the "
-        "6.4 mm long 94180A333 is 100 for $27.84)")
+    # CHANGED (#409, owner 2026-12-08): the printed PET-CF tower parts take their screws in heat-set inserts; the
+    # counts are the tower BoM's (one per screw that ends in a print), the part numbers and prices read on
+    # McMaster's pages on 2026-12-08. The worm housings still take none (#451)
+    for sz, pn, price in (("M3", "94180A331", 20.44), ("M4", "94180A351", 21.82)):
+        used = sum(int(r["Qty"]) for r in csv.DictReader(io.StringIO(Read(TowerBomCsv)))
+                   if r.get("Part", "").startswith(sz + " heat-set insert"))
+        Add("Required", s, "Heat-set inserts %s for plastic, brass, tapered (McMaster %s), %d used" % (sz, pn, used),
+            "McMaster-Carr", pn, 1, "pack of 100", price, "2026-12-08", TowerBomCsv + " (#409)",
+            "to buy" if used else "not needed",
+            "the printed PET-CF tower parts (#409): %d inserts, one per screw ending in a print (the tower BoM's "
+            "Fasteners lines say where); set with a soldering iron, holes printed to McMaster's size "
+            "(CAD/15_storage_towers/*_holes.txt); the worm housings still take none (#451)" % used)
     # Flat and button heads: the screw kits are socket head only. CHANGED (#451 final review): the lengths and counts
     # are #427's fastener table, read from the parts' _holes.txt files; the new part numbers and prices were read on
     # McMaster's pages on 2026-12-08 (black-oxide alloy steel, ISO 10642, 90 deg). McMaster lists 120 ksi (about
@@ -741,10 +784,10 @@ def HandLines():
             ("Flat head screw M3 x 14, ISO 10642, black oxide", "91294A133", "pack of 100", 8.27,
              "2 used: pad disc B to arm"),
             ("Flat head screw M3 x 12, ISO 10642, black oxide", "91294A132", "pack of 100", 7.34,
-             "6 used: cartridge pads to their carriages' webs (3 each)"),
+             "6 used: cartridge pads to their carriages' webs (3 each, into inserts since #409)"),
             ("Flat head screw M3 x 10, ISO 10642, black oxide", "91294A130", "pack of 100", 6.36,
-             "9 used: cartridge idler angle to the sole (2), MGN12H blocks into carriage plate A (4), pad ring A to "
-             "disc (3)"),
+             "17 used: cartridge idler angle to the sole (2), MGN12H blocks into carriage plate A (4), pad ring A to "
+             "disc (3), the 608 bearing carriers to the soles from below (8, M3 since #409, interface rev J)"),
             ("Flat head screw M3 x 8, ISO 10642, black oxide", "91294A128", "pack of 100", 5.82,
              "3 used: pad ring B to disc"),
             ("Flat head screw M4 x 18, ISO 10642, black oxide", "91294A195", "pack of 100", 8.24,
@@ -752,7 +795,7 @@ def HandLines():
             ("Flat head screw M4 x 16, ISO 10642, black oxide", "91294A194", "pack of 100", 7.57,
              "2 used: library shaft block 15-16 to the sole from below"),
             ("Flat head screw M4 x 12, ISO 10642, black oxide", "91294A192", "pack of 100", 6.38,
-             "12 used: 608 bearing carriers to the soles from below (8, #442), bias bar to carriage plate A (4)"),
+             "4 used: bias bar to carriage plate A (the 608 carriers take M3 x 10 since #409, interface rev J)"),
             ("Flat head screw M5 x 18, ISO 10642, black oxide", "91294A213", "pack of 100", 15.00,
              "2 used: cartridge posts to the sole from below (#442), into holes tapped 12 deep")):
         Add("Required", s, part, "McMaster-Carr", pn, 1, pack, price, "2026-12-08", ht, "to buy", use)
@@ -893,11 +936,13 @@ def HandLines():
             bom % TL(stem.split(" ", 1)[1].capitalize()), Requote(stem.split()[0])[0],
             Requote(stem.split()[0])[1] + "; not quoted")
     # ADDED (#458): the StorageTie's end brackets and their screws
-    Add("Required", s, "15-87 Tie bracket cart (6061, machined)", "SendCutSend CNC", "15-87", 1, "pcs", None, "",
-        bom.replace("#442", "#458") % TL("Tie bracket cart"), "to requote",
-        "NEW in #458, not quoted yet: quote 15-87's part files in CAD/15_storage_towers/ (the STEP, _holes.txt, "
-        "_drawing.pdf) at SendCutSend CNC, 6061-T6, no finish: an L block 10.45 x 14 x 48, 2 x M4 counterbored, 2 x "
-        "M3 tapped (their roll taps, or tapped in house)")
+    # CHANGED (#409): printed in PET-CF; this line is its metal fallback (ApplyPrintedNow makes it Tier 2, alternate)
+    Add("Required", s, "15-87 Tie bracket cart (6061, machined)", "SendCutSend CNC", "15-87", 1, "pcs", 63.59,
+        "2026-12-08", bom.replace("#442", "#458") % TL("Tie bracket cart"), "to buy",
+        "SendCutSend CNC quote of the v01 STEP (#461; the file is in git history at 0358a4b, not in the tree since #409): $63.59, 6061-T6, no finish (an L block 10.45 x 14 x 48, 2 x M4 "
+        "counterbored, 2 x M3 tapped). The other metal route: sawn and milled in house from 3/8 in 6061 bar, like "
+        "15-88, from CAD/15_storage_towers/15-87_Tie_bracket_cart_v02_6061_bar_0.375x0.625in_1pcs_stock.step "
+        "(#458's blank, 9.525 thick; its M3 edge-tapped); SendCutSend cannot laser it (under their 0.748 in least width)")
     Add("Required", s, "15-88 Tie bracket lib stock: 6061-T6 bar 1/4 x 1 in, 1/2 ft (1 piece cut 13.5 long)",
         "McMaster-Carr", "not read (6061 bar 1/4 x 1 in)", 1, "length", None, "",
         bom.replace("#442", "#458") % TL("Tie bracket lib"), "to buy",
@@ -937,6 +982,70 @@ def HandLines():
                           ("Bulkhead fitting for the plenum dP tube", 1, "pcs"),
                           ("Capped 50 mm duct stub (P-EXT)", 1, "pcs")):
         Add("Tier 2", s, part, "-", "-", q, unit, Unread, "", src, "to buy", note + "price not read")
+
+
+TowerChecks = "CAD/15_storage_towers/15-10_Belt_elevator_v04_checks.txt"
+
+
+def PrintGrams():
+    """ADDED (#409): the PET-CF the printed tower parts need, from the tower checks' Printed parts section."""
+    m = re.search(r"PET-CF for all the prints: (\d+) g", Read(TowerChecks))
+    if not m:
+        Problem("%s: no PET-CF total in its Printed parts section" % TowerChecks)
+        return "?"
+    return m.group(1) + " g"
+
+
+def ApplyPrintedNow():
+    """ADDED (#409, owner 2026-12-08: print every machined tower part in PET-CF for now, metal later only if testing
+    shows the need): each printed part's metal line becomes an unordered fallback (Tier 2, alternate: in no total, its
+    quote kept), and an in-house print line is added; the hardened 0.6 nozzle the prints need becomes Required."""
+    pids = PrintedPids()
+    found = set()
+    for ln in Lines:
+        pid = ln["Vendor part number"]
+        if ln["Subsystem"] != "storage towers" or pid not in pids or ln["Vendor"] == "in house":
+            continue
+        found.add(pid)
+        price = " (quoted $%.2f each, %s)" % (ln["Unit price"], ln["Vendor"]) if isinstance(
+            ln["Unit price"], (int, float)) else ""
+        ln["Tier"] = "Tier 2"
+        ln["Status"] = "alternate"
+        ln["Part"] = ln["Part"] + ", METAL FALLBACK"
+        ln["Notes"] = ("METAL FALLBACK, NOT ORDERED (#409, owner 2026-12-08): %s is printed in PET-CF for now (%s); make "
+                       "this only if testing shows the print is not enough%s. " % (pid, PrintFile(pid), price)) +             ln["Notes"]
+    for pid in sorted(set(pids) - found):
+        Problem("printed part %s has no metal line to make its fallback" % pid)
+    for pid in pids:
+        fn = PrintFile(pid)
+        m = re.match(r"^\d+-\d+_(.+?)_v(\d+)_(\d+)pcs_", fn)
+        Add("Required", "storage towers", "%s %s v%s, PET-CF print" % (pid, m.group(1).replace("_", " "), m.group(2)),
+            "in house", pid, int(m.group(3)), "pcs", None, "", TowerBomCsv + " (#409); " + TowerChecks,
+            "on hand", "printed in house from the PET-CF on hand (its line under head and dispense: check stock "
+            "first) on the hardened 0.6 nozzle, from CAD/15_storage_towers/%s in its print pose; the heat-set inserts "
+            "and the finishing steps are in docs/storage/ASSEMBLY.md (Printed parts); the metal fallback is the Tier 2 "
+            "line of the same id" % fn)
+    # 15-11 stays metal (storage lead 2026-12-08: a print failed its insert walls) and the owner mills it in house
+    # (coordinator 2026-12-08): the bar to buy, SendCutSend CNC kept as the unordered fallback
+    for ln in Lines:
+        if ln["Subsystem"] == "storage towers" and ln["Vendor part number"] == "15-11" and ln["Vendor"] != "in house":
+            price = " (quoted $%.2f)" % ln["Unit price"] if isinstance(ln["Unit price"], (int, float)) else ""
+            ln["Tier"] = "Tier 2"
+            ln["Status"] = "alternate"
+            ln["Part"] = ln["Part"] + ", CNC FALLBACK"
+            ln["Notes"] = ("FALLBACK, NOT ORDERED (#409): the owner mills 15-11 in house from the 6061 bar on its "
+                           "Required line%s. " % price) + ln["Notes"]
+    Add("Required", "storage towers", "15-11 Lib spine foot, milled in house: 6061-T6511 bar 3/4 x 1-1/2 in, 1/2 ft "
+        "(one foot and a spare, 60 long each)", "McMaster-Carr", "8975K45", 1, "1/2 ft", 13.07, "2026-12-08",
+        TowerBomCsv + " (#409); storage lead and coordinator 2026-12-08", "to buy",
+        "the owner mills 15-11 (%s, 38.1 x 19.1 x 60) from this bar: two 60 mm pieces with saw and facing stock "
+        "out of 152; the SendCutSend CNC part is the Tier 2 fallback. 15-11 stays metal: a PET-CF print failed its "
+        "insert walls (#409)" % PartFile("15-11"))
+    for ln in Lines:
+        if ln["Part"].startswith("Hardened 0.6 mm nozzle") and ln["Status"] == "to buy":
+            ln["Tier"] = "Required"
+            ln["Notes"] = ("REQUIRED since #409: the storage towers' parts print in PET-CF (%s). " % ", ".join(pids)) + \
+                ln["Notes"]
 
 
 LeadLinesCsv = "tools/purchase_bom_lead_lines.csv"
@@ -1208,6 +1317,7 @@ def Main():
     HandLines()
     LeadLines()
     ApplyRequotePrices()
+    ApplyPrintedNow()            # ADDED (#409)
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
                  DiffuserCsv: "checked (spin coater lead)", OrderMd: "checked (storage lead)"}
     for ln in Lines:

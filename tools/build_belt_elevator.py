@@ -256,7 +256,7 @@ def LoadGenerator(name):
 
 IF = LoadGenerator("build_stowage_interface.py")
 
-Version = "v20261208-J"     # CHANGED (#458): the StorageTie's end joints (TieJoint); v20261208-I (#460): both MGN7H screw columns (RailX 243, 1/4 in carriage plates, square
+Version = "v20261208-K"     # CHANGED (#409): the machined parts printed in PET-CF (PrintedNow); v20261208-J (#458): the StorageTie's end joints (TieJoint); v20261208-I (#460): both MGN7H screw columns (RailX 243, 1/4 in carriage plates, square
                             # -x end, 8 clamp bars); v20261208-H (#427): every screw's holes and the part files;
                             # v20261208-G (#441): worm stage
                             # pinned, held down and located; v20261208-F (#442) put
@@ -309,7 +309,9 @@ PartFiles = {
     # CHANGED (#442): v03, on the sole, an L with an 8 deep foot (15 overall): machined from 5/8 in bar, not 7 mm plate
     # CHANGED (#441): v04, the blind 22 H7 seat from the cavity face with the 1.5 outboard lip
     # CHANGED (#427): v05, its holes; the cartridge's two (15-36 until v04) are the same part, so 4 pcs
-    "BearingCarrier": "15-31_Bearing_carrier_v05_6061_15mm_4pcs_machined",
+    # CHANGED (#409): v06, 2 x M3 tapped from below (interface rev J; v05 had M4). It stays 6061: printed in PET-CF its
+    # 4.0 ligament over the 608 seat failed (LigamentChecks)
+    "BearingCarrier": "15-31_Bearing_carrier_v06_6061_15mm_4pcs_machined",
     "FlangeHubSide": "15-32_Drive_flange_hub_side_v04_2pcs_N0.4_PETG",
     "FlangePlainSide": "15-33_Drive_flange_plain_side_v04_2pcs_N0.4_PETG",
     # CHANGED (#430): v04, the relief round the bottom idler axle's nut (PC NutRelief)
@@ -342,12 +344,13 @@ PartFiles = {
     "IdlerHeadCD": "15-43_Cart_idler_head_v05_6061_4.75mm_1pcs_laser",
     # CHANGED (#439): v04, the belt groove and the rack's recess in the plate's inner face (PC Groove); (#460) v06: the
     # 1/4 in plate with a square -x end, both block screw columns and their bar pockets
-    "CarriageArmC": "15-44_Cart_carriage_C_v06_6061_1pcs_machined",
-    "CarriageArmD": "15-45_Cart_carriage_D_v06_6061_1pcs_machined",
+    # CHANGED (#409): printed in PET-CF (PrintedNow keeps the machined 6061 parts as the fallback)
+    "CarriageArmC": "15-44_Cart_carriage_C_v07_1pcs_N0.6_PET-CF",
+    "CarriageArmD": "15-45_Cart_carriage_D_v07_1pcs_N0.6_PET-CF",
     "PadCart": "15-46_Cart_pad_v03_6061_4.76mm_2pcs_laser",
     "StorageTie": "15-47_Storage_tie_v04_mild_steel_1.88mm_1pcs_laser",     # CHANGED (#458): bracket holes
     # ADDED (#458): the StorageTie's end brackets (storage lead's numbers)
-    "TieBracketP": "15-87_Tie_bracket_cart_v01_6061_1pcs_machined",
+    "TieBracketP": "15-87_Tie_bracket_cart_v02_1pcs_N0.6_PET-CF",     # CHANGED (#409): printed (PrintedNow)
     "TieBracketN": "15-88_Tie_bracket_lib_v01_6061_bar_0.25x1in_1pcs_stock",
     "StowPointPost": "15-48_Stow_point_post_v02_1018_bar_12mm_welded_1pcs_TBD",
     "RiserTiePost": "15-49_Riser_tie_post_v01_1018_bar_12mm_welded_1pcs_TBD",
@@ -840,13 +843,21 @@ TieJoint = dict(
            ArmScrewX=(123.55, 130.65), ArmScrewY=157.6, ArmScrewL=8.0, ArmCbore=(3.0, 3.2)),
     P=dict(X=(224.0, 234.45), Y=(147.0, 161.0), Z=(270.0, 318.0), StepZ=299.5,
            TieScrewX=229.2, TieScrewZ=(304.5, 313.5), TieScrewL=8.0,
-           SpineScrewZ=(280.0, 292.0), SpineScrewL=8.0, SpineScrewSeatX=228.9, Cbore=(4.0, 4.9)),
+           SpineScrewZ=(280.0, 292.0), SpineScrewL=8.0, SpineScrewSeatX=228.9, Cbore=(4.7, 4.9),
+           # ADDED (#409, storage lead 2026-12-08): a steel washer under each M4 head, so the print bears less; ISO 7089
+           # (DIN 125) M4, 9 OD x 0.8 (from memory of the standard, ASSUMED): the storage lead's ISO 7093 (12 OD) does
+           # not fit, two of them 12 apart in z overlap. The counterbore is 9.4 (CHANGED from 8.0) and its seat lies the
+           # washer's thickness under the head's (SpineScrewSeatX), so the screw's tip stays where it was
+           Washer=(9.0, 0.8)),
     # tightening torques (ASSUMED; dry or with medium threadlocker, Mat TorqueK) and the friction faces (Mat Mu). The M4
     # into the spine's 3.05 wall engages only 2.45 (its tip stays out of the bore). CHANGED (storage lead 2026-12-08):
     # 0.4 N.m, not 0.6: at 0.6 the highest preload with the S2 tension (1065 N) stood close to that thread's strip / 1.3
     # (1226 N), and a hand over-torque strips it with no warning; the bracket's own friction on the spine (TieJointChecks)
     # needs only the lowest preload at 0.4 (500 N each)
     TorqueM3=0.6, TorqueM4=0.4,
+    # ADDED (#409, storage lead's fallback 2026-12-08): 15-87 printed in PET-CF takes the tie's 2 x M3 in heat-set
+    # inserts at 0.3 N.m (the -x end's tapped 6061 bar keeps TorqueM3)
+    TorqueM3P=0.3,
 )
 
 
@@ -1094,7 +1105,9 @@ PC = dict(
     # clear of the groove since RailX 243),
     # and the end walls RackEnd long: each is a lip RackEnd x the rack's backing that bridges the recess's width
     GrooveW=6.2, GrooveLift=0.1, RackEnd=6.0,
-    WebT=9.525, WebAimX=245.0, WebFar=-48.0, PadR=54.0, PadT=4.76,
+    # CHANGED (#409, storage lead 2026-12-08): WebT 9.525 -> 12.7 for both builds (the print and its machined fallback):
+    # printed in PET-CF at 9.525 the web's root (the -x bar's relief channel) read 30.7 MPa at S2 against 30
+    WebT=12.7, WebAimX=245.0, WebFar=-48.0, PadR=54.0, PadT=4.76,
     # CHANGED (v3, interface revision): the tubes get two flats each, ground along their full height (ASSUMED done by
     # the tube's supplier or in the lab): one at x = SlideX on the +x side (the box's slide), and one facing the spine,
     # 1.0 mm inside the r the blocks' -x corners reach, so they keep MinGap; each leaves >= 1.5 mm of the 2 mm wall.
@@ -1133,7 +1146,66 @@ Mat = dict(
     # ADDED (#427, storage lead 2026-12-08): printed PET-CF under a clamp, bearing limits (short-term, sustained) in MPa,
     # and the share of a screw's preload a printed joint loses to creep; all ASSUMED (no data sheet read)
     PrintBearing=(30.0, 15.0), PrintCreepLoss=0.5,
+    # ADDED (#409, owner 2026-12-08: print the machined tower parts in PET-CF for now, metal later only if testing
+    # shows the need): PET-CF's tensile modulus in the print plane (Exy) and across the layers (Ez), Bambu PET-CF data
+    # sheets V1 and V2, ISO 527 (as read for docs/storage/COST_STUDY_2026-12-07.md); sustained at SusFrac of it (the
+    # generator's PETG ratio, ASSUMED); G across the layers ASSUMED (no sheet value), at which Ez bounds the modulus in
+    # every direction from below; allowables the PETG ones (short, sustained), ASSUMED as the cost study did, since
+    # the sheets give no usable strength; density ASSUMED (the BoM's filament estimate)
+    PetCf=dict(Exy=4730.0, Ez=2160.0, SusFrac=0.5, Gz=800.0, Allow=(30.0, 15.0), Rho=1.30e-3),
 )
+
+# ADDED (#409): heat-set inserts for the printed parts' screws, McMaster tapered brass inserts for plastic (product
+# pages read 2026-12-08): installed length, the largest hole the insert takes (the drill gauge it names), the least
+# material thickness it asks; the hole is printed at Hole and opened with the named drill. InsertWall: the least wall
+# round an insert's hole (tools/build_camera_holder.py InsertWall, the repo's printed-insert rule). Recess: the insert
+# is set this far under the face it enters, so the clamped face is the print's and the insert is loaded in pull-out
+Inserts = {
+    "M3": dict(PN="94180A331", L=3.8, Hole=5.05, Drill="8 ga (0.199 in)", MinT=4.57, Price=20.44, Pack=100),
+    "M4": dict(PN="94180A351", L=4.7, Hole=5.74, Drill="2 ga (0.221 in)", MinT=5.47, Price=21.82, Pack=100),
+}
+InsertWall, InsertRecess = 1.5, 0.2
+
+
+def InsertPull(sz, sustained=False):
+    """ADDED (#409): an insert's pull-out in PET-CF, ESTIMATED (McMaster rates none: "Tensile Strength Not Rated"):
+    the print sheared over the insert's hole wall (pi x Hole x L) at half the PET-CF tensile allowable (Mat PetCf
+    Allow, short or sustained), ASSUMED; ASSEMBLY.md has a bench pull check on a scrap print."""
+    ins = Inserts[sz]
+    return math.pi * ins["Hole"] * ins["L"] * Mat["PetCf"]["Allow"][1 if sustained else 0] / 2.0
+# ADDED (#409): a clearance hole in a printed part, drawn this much over ISO 273 medium, since an FFF hole comes out
+# about 0.1 to 0.2 under (ASSUMED, the lab's P1S not measured); the metal fallback keeps ISO 273 medium
+PrintClear = {"M2": 2.6}
+# ADDED (#409, storage lead 2026-12-08): the carriers take 2 x M3 each (interface rev J), 0.5 toward their plate (set
+# for a printed carrier's M3 insert, 1.975 of wall; the carriers then stayed 6061, LigamentChecks, and keep rev J),
+# tapped in the 6061 foot, CarrierBlind short of the foot's top so the hole stays blind: M3 x 10
+
+
+def CarrierScrewL():
+    """ADDED (#409): the carriers' M3 flat heads, from the sole's bottom, CarrierBlind short of the foot's top."""
+    return PC["CarrierFoot"][1] - CarrierBlind
+
+
+CarrierBlind = 2.0
+# ADDED (#409): the machined tower parts printed in PET-CF now (PartFiles has their print names); Metal: the metal part
+# kept as the unordered fallback, its file written beside the print (holes as before: an insert's hole becomes the
+# metal hole the stack entry names); Down: the model direction that faces the bed in the print pose (the print STEP is
+# written in it); Face: what lies on the bed (the storage lead's pose)
+PrintedNow = {
+    # CHANGED (storage lead 2026-12-08): upright (the pad seat up), so the web's length lies in the layers (Exy); with
+    # the block face on the bed it took Ez and the S1 chain read C 0.057, D 0.068. The block lands are a printed wall
+    # (ASSEMBLY.md: the feeler check). Supports only under the inner part's ceiling
+    "CarriageArmC": dict(Metal="15-44_Cart_carriage_C_v07_6061_1pcs_machined", Down=V(0, 0, -1),
+                         Face="the carriage upright (the plate's and the web's bottom; the pad seat up)"),
+    "CarriageArmD": dict(Metal="15-45_Cart_carriage_D_v07_6061_1pcs_machined", Down=V(0, 0, -1),
+                         Face="the carriage upright (the plate's and the web's bottom; the pad seat up)"),
+    # its metal fallback (coordinator and storage lead 2026-12-08): #458's 3/8 in blank, sawn and milled in house from
+    # 6061 bar like 15-88 (x from 234.45 - 9.525; SendCutSend cannot laser it, under its 0.748 in least width), its M3
+    # edge-tapped (the edge-tap rule, EdgeTapChecks); or SendCutSend CNC from the v01 STEP (10.45 thick, quoted $63.59)
+    "TieBracketP": dict(Metal="15-87_Tie_bracket_cart_v02_6061_bar_0.375x0.625in_1pcs_stock", Down=V(1, 0, 0),
+                        Face="the face on the cartridge spine", MetalX0=234.45 - 0.375 * 25.4,
+                        MetalVendor="McMaster-Carr"),
+}
 
 # Paul Tol bright and muted
 TolBlue, TolCyan, TolGreen, TolYellow = (0x44, 0x77, 0xAA), (0x66, 0xCC, 0xEE), (0x22, 0x88, 0x33), (0xCC, 0xBB, 0x44)
@@ -1141,10 +1213,39 @@ TolRed, TolPurple, TolGrey = (0xEE, 0x66, 0x77), (0xAA, 0x33, 0x77), (0xBB, 0xBB
 Dark = (0x33, 0x33, 0x33)
 
 
+# ADDED (#409, storage lead 2026-12-08): a deflection or registration gate (an S1 or S3 chain, a tilt, a drift) that
+# a part printed in PET-CF for now fails is accepted as a temporary print: printed as an accepted FAIL with its metal
+# replacement and the bench sign that orders it, counted as a warning and listed at the top of the report. Strength
+# gates (stress, strip, insert pull-out, a slip that drops or loses a part) are never accepted
+TempAccepted = []
+TempSign = {"S1": "at the S1 re-teach the pad height drifts more than 0.05 between a full and an empty stack, or more "
+                  "than 0.05 over a week",
+            "S3": "a 20 N push (spring scale) at the pad's far edge moves it more than 0.5 (dial indicator), or a pick "
+                  "misses after a carriage was pushed"}
+
+
+def TempMetal(tower, case):
+    """ADDED (#409): the metal parts whose print a tower's S1 or S3 chain runs through, or "" (none printed)."""
+    keys = {("lib", "S1"): ("BearingCarrier", "ShaftBlockLib"),
+            ("cart", "S1"): ("BearingCarrier", "CarriageArmC", "CarriageArmD"),
+            ("cart", "S3"): ("CarriageArmC", "CarriageArmD"),
+            ("tie", "S1"): ("TieBracketP",), ("tie", "S3"): ("TieBracketP",)}.get((tower, case), ())
+    return ", ".join(PrintedNow[k]["Metal"] for k in keys if k in PrintedNow)
+
+
+def TempAccept(member, case, metal):
+    """ADDED (#409): record an accepted deflection gate; returns its verdict text."""
+    TempAccepted.append((member, case, metal))
+    return "FAIL, accepted as a temporary print (owner 2026-12-08), metal replacement %s; bench sign: %s" % (
+        metal, TempSign[case])
+
+
 class Item:
     """One solid. Role: printed, bought, steel, belt or ref. Mover: None for fixed parts, else the column key."""
 
     def __init__(self, name, group, shape, role, color, mover=None, partKey=None):
+        if partKey in PrintedNow and role == "cut":     # ADDED (#409): printed in PET-CF now
+            role = "printed"
         self.Name, self.Group, self.Shape, self.Role = name, group, shape, role
         self.Color, self.Mover, self.PartKey = color, mover, partKey
 
@@ -3550,12 +3651,15 @@ def HoleTool(f, op, extra=None, it=None):
         rc, rk = (extra or fd["Clear"]) / 2, fd["Fhcs"] / 2 + 0.1
         cone = Part.makeCone(rk + 1.0, rc, rk + 1.0 - rc, f.P0 - f.D * 1.0, f.D)
         return cone.fuse(_Ax(f.P0, f.D, rc, -1.0, f.L + 0.01))
-    if op == "cbore":          # extra (r, depth + 1): the counterbore from the head seat back out of the part
-        rcb, dep = extra
-        return _Ax(f.P0, f.D, rcb, -dep, 0.0).fuse(_Ax(f.P0, f.D, fd["Clear"] / 2, -1.0, f.L + 0.01))
+    if op == "cbore":          # extra (r, depth + 1[, washer]): the counterbore from the head seat back out of the part
+        rcb, dep = extra[:2]
+        wsh = extra[2] if len(extra) > 2 else 0.0      # ADDED (#409): its seat a washer's thickness under the head
+        return _Ax(f.P0, f.D, rcb, -dep, wsh).fuse(_Ax(f.P0, f.D, fd["Clear"] / 2, -1.0, f.L + 0.01))
     if op in ("tap", "pilot"):
         r = (fd["Tap"] if op == "tap" else fd["Pilot"]) / 2
         return _Ax(f.P0, f.D, r, -1.0, f.L + (extra if extra is not None else 0.5 * dn + 0.5))
+    if op == "insert":         # ADDED (#409): a printed part's heat-set insert hole, one size to the screw's tip + 0.5
+        return _Ax(f.P0, f.D, Inserts[f.Size]["Hole"] / 2, -1.0, f.L + 0.5)
     raise ValueError("hole op %s" % op)
 
 
@@ -3575,6 +3679,8 @@ def ApplyHoles(items, fasts):
                     tools.setdefault(nm, []).append(t_)
     for nm, ts in tools.items():
         it = byName[nm]
+        if getattr(it, "Raw", None) is None:
+            it.Raw = it.Shape          # ADDED (#409): the shape before its holes (the metal fallback is cut from it)
         bb = it.Shape.BoundBox
         key = (nm, round(bb.XMin, 4), round(bb.YMin, 4), round(bb.ZMin, 4))
         if key not in _HoleMemo:
@@ -3587,6 +3693,12 @@ def ApplyHoles(items, fasts):
 
 
 AxleLabel = "cartridge idler axles: M5, tapped through the idler head (2) and the bottom block (1)"   # ADDED (#427)
+
+
+def Ins(name, key, metalOp, metalExtra):
+    """ADDED (#409): a stack entry for a screw that ends in part key: a heat-set insert where the part is printed
+    (PrintedNow), else the metal hole."""
+    return (name, "insert", (metalOp, metalExtra)) if key in PrintedNow else (name, metalOp, metalExtra)
 
 
 def F_(label, size, kind, p0, d, L, stack, mover=None, note=""):
@@ -3756,7 +3868,7 @@ def TieFasteners(g):
                       [("StorageTie", "clear"), ("TieBracketN", "tap")]))
     for z in p["TieScrewZ"]:
         out.append(F_(TieLabels["Tie"], "M3", "SHCS", V(p["TieScrewX"], ST["Y"][0], z), YP, p["TieScrewL"],
-                      [("StorageTie", "clear"), ("TieBracketP", "tap")]))
+                      [("StorageTie", "clear"), Ins("TieBracketP", "TieBracketP", "tap", None)]))     # CHANGED (#409)
     ar, ad = n["ArmCbore"]
     for x in n["ArmScrewX"]:
         out.append(F_(TieLabels["Arm"], "M3", "SHCS", V(x, n["ArmScrewY"], LA["HeadZ0"] + LA["HeadT"] - ad), ZN,
@@ -3764,8 +3876,9 @@ def TieFasteners(g):
     cr, cd = p["Cbore"]
     for z in p["SpineScrewZ"]:
         # through-tapped in the wall (the drill runs 1.5 past the tip, out of the 3.05 wall into the bore)
+        # CHANGED (#409): the counterbore runs on under the head by the washer's thickness (p Washer)
         out.append(F_(TieLabels["Spine"], "M4", "SHCS", V(p["SpineScrewSeatX"], yL, z), XP, p["SpineScrewL"],
-                      [("TieBracketP", "cbore", (cr, cd + 1.0)), ("CartSpine", "tap", 1.5)]))
+                      [("TieBracketP", "cbore", (cr, cd + 1.0, p["Washer"][1])), ("CartSpine", "tap", 1.5)]))
     return out
 
 
@@ -3869,18 +3982,21 @@ def FixedFasteners(g):
         if kind == "M4csk" and y_ > 170.0:
             out.append(F_("library shaft block 15-16 to the sole: 2 x M4 flat head from below", "M4", "FHCS",
                           V(x_, y_, 0.0), ZP, SoleT + FX["CarrierTap"],
-                          [("LibBasePlate", "csk"), ("ShaftBlockLib_y%.0f" % P["LibShaftBlocks"][0], "tap")]))
-    # carriers to the soles (from below; SI.SoleHoles M4csk), library then cartridge
+                          [("LibBasePlate", "csk"), Ins("ShaftBlockLib_y%.0f" % P["LibShaftBlocks"][0],
+                                                         "ShaftBlockLib", "tap", None)]))     # CHANGED (#409)
+    # carriers to the soles (from below; SI.SoleHoles M3csk since rev J, #409: M4 before), library then cartridge
     for x_, y_, kind in SI.SoleHoles["Library"]:
-        if kind == "M4csk" and y_ < 170.0:
+        if kind == "M3csk" and y_ < 170.0:     # CHANGED (#409, rev J): M3
             nm = "LibBearingCarrier1" if y_ < 140 else "LibBearingCarrier2"
-            out.append(F_("library 608 bearing carriers to the sole: 2 x M4 flat head each, from below", "M4", "FHCS",
-                          V(x_, y_, 0.0), ZP, PC["CarrierFoot"][1], [("LibBasePlate", "csk"), (nm, "tap", 0.0)]))
+            out.append(F_("library 608 bearing carriers to the sole: 2 x M3 flat head each, from below", "M3", "FHCS",
+                          V(x_, y_, 0.0), ZP, CarrierScrewL(), [("LibBasePlate", "csk"),
+                                                                     Ins(nm, "BearingCarrier", "tap", 0.0)]))     # CHANGED (#409)
     for x_, y_, kind in SI.SoleHoles["Cartridge"]:
-        if kind == "M4csk":
+        if kind == "M3csk":     # CHANGED (#409, rev J): M3
             nm = "CartBearingCarrier1" if x_ > 215 else "CartBearingCarrier2"
-            out.append(F_("cartridge 608 bearing carriers to the sole: 2 x M4 flat head each, from below", "M4", "FHCS",
-                          V(x_, y_, 0.0), ZP, PC["CarrierFoot"][1], [("CartSolePlate", "csk"), (nm, "tap", 0.0)]))
+            out.append(F_("cartridge 608 bearing carriers to the sole: 2 x M3 flat head each, from below", "M3", "FHCS",
+                          V(x_, y_, 0.0), ZP, CarrierScrewL(), [("CartSolePlate", "csk"),
+                                                                     Ins(nm, "BearingCarrier", "tap", 0.0)]))     # CHANGED (#409)
     # worm housings: hold-down (low head from above, counterbored in the floor, tapped in the sole), studs, motor screws
     for tw, sole, lower, upper in (("Library", "LibBasePlate", "LibHousingLower", "LibHousingUpper"),
                                    ("Cartridge", "CartSolePlate", "CartHousingLower", "CartHousingUpper")):
@@ -4160,7 +4276,8 @@ def MovingFasteners(g, pads):
                     out.append(F_("MGN7H blocks into the carriage plates: 4 x M2 per block", "M2",
                                   "SHCS", V(xs_, ColFace(q, key, side) - sg * st_, zb + dz),
                                   V(0, -sg, 0), sl_,
-                                  [("BlkClamp%s%d%s" % (key, n_ + 1, side), "slot"), ("Carriage" + key, "clear"),
+                                  [("BlkClamp%s%d%s" % (key, n_ + 1, side), "slot"),
+                                   ("Carriage" + key, "clear", PrintClear["M2"] if "CarriageArm" + key in PrintedNow else None),
                                    ("Block%s%d" % (key, n_ + 1), "bought")], key, note=nt_))
         cx, cy = g["Col"][key]
         th = q["Theta"][key]
@@ -4169,7 +4286,7 @@ def MovingFasteners(g, pads):
             s2 = min(s_, wv["sT"] - 4.0)
             out.append(F_("cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge", "M3", "FHCS",
                           V(cx + s2 * math.cos(th), cy + s2 * math.sin(th), pad), ZN, PC["PadT"] + FX["PadScrewTap"],
-                          [("Pad" + key, "csk"), ("Carriage" + key, "tap")], key))
+                          [("Pad" + key, "csk"), Ins("Carriage" + key, "CarriageArm" + key, "tap", None)], key))     # CHANGED (#409)
     return out
 
 
@@ -4186,6 +4303,8 @@ def HoleRadius(f, op, extra, it=None):
         return fd["Tap"] / 2
     if op == "pilot":
         return fd["Pilot"] / 2
+    if op == "insert":          # ADDED (#409)
+        return Inserts[f.Size]["Hole"] / 2
     return None
 
 
@@ -4193,6 +4312,8 @@ def HoleExt(f, op, extra):
     """How far past the screw's tip a stack entry's hole runs (the drill point of a tapped or pilot hole)."""
     if op in ("tap", "pilot"):
         return extra if extra is not None else 0.5 * float(f.Size[1:]) + 0.5
+    if op == "insert":          # ADDED (#409)
+        return 0.5
     return 0.01
 
 
@@ -4212,7 +4333,7 @@ def HoleWall(f, op, extra, sh, it=None):
         rk = FastData[f.Size]["Fhcs"] / 2 + 0.1
         tool = tool.fuse(_Ax(f.P0, f.D, rk, 0.0, max(0.05, rk - r - 0.05)))
     elif op == "cbore":
-        tool = tool.fuse(_Ax(f.P0, f.D, extra[0], -(extra[1] - 1.0), 0.0))
+        tool = tool.fuse(_Ax(f.P0, f.D, extra[0], -(extra[1] - 1.0), extra[2] if len(extra) > 2 else 0.0))
     bb = tool.BoundBox
     bb.enlarge(6.0)
     best = (99.0, "")
@@ -4247,6 +4368,21 @@ def IsEdgeTap(f, it):
 HoleExempt = {}     # CHANGED (#458): the StorageTie's end joints are designed (TieJoint); nothing is left out
 
 
+InsertLog = []      # ADDED (#409): (part, screw, material along the axis, thread engaged) of every insert, by HoleChecks
+
+
+def AxisSpan(f, r, s1, sh, s0=-1.0):
+    """ADDED (#409): where a hole of radius r along f's axis enters the part's material and where that material ends,
+    as distances from f.P0 (the same ring as HoleRecords), searched from s0."""
+    ring = _Ax(f.P0, f.D, r + 0.6, s0, s1).cut(_Ax(f.P0, f.D, r + 0.05, s0, s1))
+    c = ring.common(sh)
+    if c.Volume < 1e-3:
+        return 0.0, 0.0
+    bb = c.BoundBox
+    ss = [(V(x, y, z) - f.P0).dot(f.D) for x in (bb.XMin, bb.XMax) for y in (bb.YMin, bb.YMax) for z in (bb.ZMin, bb.ZMax)]
+    return max(s0, min(ss)), max(ss)
+
+
 def HoleChecks(g, fixed, refs):
     """ADDED (#427): every screw of the fastener table (Fasteners) against every part it joins, at the snapshot (both
     towers at t 0): the hole is in the part's material (a ring 0.05..0.6 outside it holds metal over at least 1 mm of
@@ -4262,6 +4398,7 @@ def HoleChecks(g, fixed, refs):
     allItems = list(fixed) + list(refs) + mv
     byName = {it.Name: it for it in allItems}
     fasts = Fasteners(g, pads)
+    InsertLog[:] = []
     fails, walls, heads, reported = [], [], [], []
     nEntries = 0
     for f in fasts:
@@ -4292,14 +4429,29 @@ def HoleChecks(g, fixed, refs):
                     tagged.append(("material", "%s in %s: hole not in the part's material (%.2f of %.2f mm^3) at %s" % (
                         f.Size, nm, vm, need, "(%.2f, %.2f, %.2f)" % (f.P0.x, f.P0.y, f.P0.z))))
                 wl, wk = HoleWall(f, op, extra, sh, it)
-                rule = HoleWallPrint if it.Role == "printed" else (
+                rule = InsertWall if op == "insert" else HoleWallPrint if it.Role == "printed" else (
                     LA["EdgeWallMin"] if op == "tap" and IsEdgeTap(f, it) else HoleWallMetal)
                 walls.append((wl, rule, nm, f))
                 if wl < rule - 1e-6:
                     tagged.append(("wall", "%s %s in %s: wall %.2f to a %s face, under the %.2f rule, at %s" % (
                         f.Size, op, nm, wl, wk, rule, "(%.2f, %.2f, %.2f)" % (f.P0.x, f.P0.y, f.P0.z))))
+                # ADDED (#409): an insert's hole: the part's material along the axis from the entry at least the
+                # insert's MinT, and the screw's thread through the insert's whole length but one pitch
+                if op == "insert":
+                    ins = Inserts[f.Size]
+                    # the part's material along the axis from the entry to its far face (past a blind hole's floor)
+                    s0_, s2_ = AxisSpan(f, r, s1 + 20.0, sh)
+                    eng_ = min(f.L, s0_ + InsertRecess + ins["L"]) - (s0_ + InsertRecess)
+                    need_ = ins["L"] - FastData[f.Size]["Pitch"]
+                    InsertLog.append((nm, f, s2_ - s0_, eng_))
+                    if s2_ - s0_ < ins["MinT"] - 1e-6:
+                        tagged.append(("insert", "%s insert in %s: %.2f of material along its axis, under the "
+                                                   "insert's %.2f" % (f.Size, nm, s2_ - s0_, ins["MinT"])))
+                    if eng_ < need_ - 1e-6:
+                        tagged.append(("insert", "%s insert in %s: the screw engages %.2f of its %.1f (>= %.2f)" % (
+                            f.Size, nm, eng_, ins["L"], need_)))
                 # a blind hole's floor: the material past its end along the axis, if any, at least the rule
-                if op in ("tap", "pilot"):
+                if op in ("tap", "pilot", "insert"):
                     pr_ = _Ax(f.P0, f.D, min(0.3, r), s1, s1 + 40.0).common(sh)
                     if pr_.Volume > 1e-4:
                         sol = sorted(pr_.Solids, key=lambda x_: (x_.CenterOfMass - f.P0).dot(f.D))[0]
@@ -4365,6 +4517,21 @@ def HoleChecks(g, fixed, refs):
         out.append("  reported, not failed: " + x)
     for lbl, why in sorted(HoleExempt.items()):
         out.append("  left out on purpose: %s (%s)" % (lbl, why))
+    # ADDED (#409): the heat-set inserts of the printed parts
+    if InsertLog:
+        out.append("  heat-set inserts (#409; McMaster tapered brass, set %.1f under the face; wall rule %.1f): every "
+                   "insert has at least its MinT of material along its axis and the screw through its length but one "
+                   "pitch:" % (InsertRecess, InsertWall))
+        seen = {}
+        for nm, f, mt, eng in InsertLog:
+            k_ = (re.sub(r"\d+$", "", nm), f.Size, f.Label)
+            seen.setdefault(k_, []).append((mt, eng))
+        for (nm, sz, lbl), v_ in sorted(seen.items()):
+            ins = Inserts[sz]
+            out.append("    %d x %s in %s (%s): material %.2f (>= %.2f), thread engaged %.2f of %.1f  %s" % (
+                len(v_), sz, nm, lbl[:60], min(x[0] for x in v_), ins["MinT"], min(x[1] for x in v_), ins["L"],
+                "ok" if min(x[0] for x in v_) >= ins["MinT"] - 1e-6 and min(x[1] for x in v_) >= ins["L"] -
+                FastData[sz]["Pitch"] - 1e-6 else "FAILED"))
     out.append("")
     return out, bad
 
@@ -4438,6 +4605,8 @@ def AllowedContact(m, o):
 # part rules, for the library tower's parts. Beam formulas per member; sections and lengths come from LA and the model.
 def Weight(it):
     rho = {"steel": LA["RhoSt"], "cut": LA["RhoAl"], "printed": LA["RhoPetg"], "bought": LA["RhoSt"]}.get(it.Role, 0.0)
+    if it.PartKey in PrintedNow:         # ADDED (#409)
+        rho = Mat["PetCf"]["Rho"]
     return it.Shape.Volume * rho * 9.81e-3          # N (blocks counted as solid steel: an overestimate)
 
 
@@ -4489,6 +4658,9 @@ def SpineSection():
                 Am=Am, t=t, Iwt=Iwt, Ist=Ist, IsTube=Ist, Dmin=Dmin)
 
 
+CreepMetal = {}      # ADDED (#409): Creep's supports' lift with the metal parts, by tower (TempAccept's guard)
+
+
 def Creep(g):
     """ADDED (v3, #282 review; CHANGED after the adversarial review): sustained (S1) displacement under the belt and the
     stack, added to each S1 chain.
@@ -4503,10 +4675,14 @@ def Creep(g):
     Returns {tower: (pad movement, text)}."""
     b = P["B608"]
     Ea, Ep = Mat["AlE"], LA["EPetgS"]
+    # ADDED (#409): the carriers (15-31) and the library shaft block (15-16) printed in PET-CF, mounting face on the bed:
+    # the ligament over the bore bends along the layers, so it is taken at Exy, sustained
+    prS = "BearingCarrier" in PrintedNow
+    Es_ = Mat["PetCf"]["Exy"] * Mat["PetCf"]["SusFrac"] if prS else Ea
     Ilig = b[2] * 4.0 ** 3 / 12.0
 
     def Lift(F):
-        return F * b[1] ** 3 / (48 * Ea * Ilig)
+        return F * b[1] ** 3 / (48 * Es_ * Ilig)
 
     rWheel = 50.1 / 2                                   # KHK PG1-50R1 pitch diameter 50.1 (catalog p. 345)
     D = Ep * P["HLeftWall"] ** 3 / (12 * (1 - 0.36 ** 2))
@@ -4525,9 +4701,12 @@ def Creep(g):
         bw = (hv[1] - hv[0]) - 2 * P["HWallV"]
         kw = 16 * math.pi * D / bw ** 2
         dw = thrust / kw * g["R"] / rWheel
-        out[tower] = (dl + dw, "drive supports (6061) lift %.5f under %.0f N up (in PETG %.4f); worm thrust %.1f N into the"
+        CreepMetal[tower] = dl * Es_ / Ea + dw          # ADDED (#409): the creep with the 6061 supports (fallback)
+        out[tower] = (dl + dw, "drive supports (%s) lift %.5f under %.0f N up (%s %.4f); worm thrust %.1f N into the"
                                " printed end wall (plate k %.0f N/mm, ASSUMED) -> %.4f at the belt" % (
-                                   dl, F, dl * Ea / Ep, thrust, kw, dw))
+                                   "PET-CF, #409, Exy sustained %.0f" % Es_ if prS else "6061", dl, F,
+                                   "in 6061, the fallback," if prS else "in PETG", dl * Es_ / (Ea if prS else Ep),
+                                   thrust, kw, dw))
     return out
 
 
@@ -4537,13 +4716,21 @@ def LibStructural(g, fixed):
     E, G, Est, Gst = LA["EAl"], LA["GAl"], LA["ESt"], LA["GSt"]
     S3L = LA["S3Limit"]
 
+    LibMetalOk = [False]     # ADDED (#409): set before each PAD row: the chain passes with the metal parts
+
     def Row(member, case, load, defl, dlim, sig, slim, note=""):
-        ok = (dlim is None or defl <= dlim + 1e-9) and (slim is None or sig <= slim + 1e-9)
-        nbad[0] += 0 if ok else 1
+        okD = dlim is None or defl <= dlim + 1e-9
+        okS = slim is None or sig <= slim + 1e-9
+        ok = okD and okS
+        # ADDED (#409): a pad's S1 chain through the printed carriers and shaft block: accepted as a temporary print
+        met = TempMetal("lib", case) if (not okD and okS and member.startswith("PAD ") and case == "S1" and
+                                         LibMetalOk[0]) else ""
+        acc = TempAccept(member, case, met) if met else ""
+        nbad[0] += 0 if ok or acc else 1
         rows.append("%-34s | %-4s | %-22s | %s | %s | %s%s" % (
             member, case, load, ("%.4f mm" % defl).rjust(11) if defl is not None else "          -",
             ("%6.2f MPa" % sig) if sig is not None else "        -",
-            ("ok" if ok else "FAIL") + ("" if dlim is None else " (<= %.2f mm)" % dlim) +
+            ("ok" if ok else (acc if acc else "FAIL")) + ("" if dlim is None else " (<= %.2f mm)" % dlim) +
             ("" if slim is None else " (<= %.0f MPa)" % slim), ("; " + note) if note else ""))
 
     sp = SpineSection()
@@ -4626,6 +4813,8 @@ def LibStructural(g, fixed):
         dAT = (wst / 2) * abs(e) * La / (G * RectJ(dA, tA)) * abs(e)
         crp = Creep(g)["lib"][0]
         tot = dP + dA_ + dT + dB + dS + dPl + dAT + crp
+        # ADDED (#409, review): the chain with the metal carriers and shaft block, for the temporary-print guard
+        LibMetalOk[0] = tot - crp + CreepMetal["lib"] <= LA["PadS1Limit"] + 1e-9
         Row("Pad%s disc (%s)" % (key, discTxt), "S1", "%.2f N at the rim" % (wst / 2), dP, None, sP, Sd)
         Row("PadArm%s (%s)" % (key, armTxt), "S1", "%.2f N, L %.1f" % (Fa, La), dA_, None, Fa * La / Za, Sd)
         Row("CarriageTab%s (%s)" % (key, "steel" if steel else "6061"), "S1", "%.2f N, L %.1f" % (wh, Lt), dT, None,
@@ -4756,6 +4945,7 @@ def LibStructural(g, fixed):
             F / ((cw - LA["Brg625"][1]) * LA["CheekT"]) + F * ecc / ((cw - LA["Brg625"][1]) * LA["CheekT"] ** 2 / 6), Sa,
             "the two walls beside the bearing seat")
         STR["LibIdler" + case] = F
+        STR["LibCheekF" + case] = F * max(LA["LoopY"] - ySa, ySb - LA["LoopY"]) / (ySb - ySa)     # ADDED (#409)
         # CHANGED (v4): the 5 mm shaft between the two 625s, loaded at the pulley's teeth (off centre: the hub is on +y)
         aS, bS = LA["LoopY"] - ySa, ySb - LA["LoopY"]
         LS = aS + bS
@@ -4774,8 +4964,12 @@ def LibStructural(g, fixed):
         Row("LibCommonShaft (steel 8)", case, "%.1f N, a %.1f b %.1f" % (F, a_, b_),
             F * a_ ** 2 * b_ ** 2 / (3 * Est * Iax * Ls_), dl, F * a_ * b_ / Ls_ / Zax, LA["SSt"])
         Rp = F * a_ / Ls_
-        Row("ShaftBlockLib (6061)", case, "%.1f N" % Rp, None, None,
-            max(Rp / (22.0 * 7.0), Rp / (P["ShaftBlockW"] * LA["PillowT"])), Sa, "608 seat and section")
+        STR["ShaftBlockRp" + case] = Rp          # ADDED (#409): for LigamentChecks
+        # CHANGED (#409): printed in PET-CF (PrintedNow): its allowable, sustained in S1
+        prB = "ShaftBlockLib" in PrintedNow
+        Row("ShaftBlockLib (%s)" % ("PET-CF" if prB else "6061"), case, "%.1f N" % Rp, None, None,
+            max(Rp / (22.0 * 7.0), Rp / (P["ShaftBlockW"] * LA["PillowT"])),
+            (Mat["PetCf"]["Allow"][1 if case == "S1" else 0] if prB else Sa), "608 seat and section")
     # S3 at the head plate's corner and the cheek's bottom corner
     F3 = LA["HandN"]
     Lsp = geo["head"][1] - z0
@@ -5519,6 +5713,7 @@ def TensionChecks(g, fixed):
 
 def Checks(g, fixed, refs, brackets, notch):
     out, bad, warn = [], 0, 0
+    TempAccepted[:] = []          # ADDED (#409)
 
     def Line(s=""):
         out.append(s)
@@ -6045,6 +6240,12 @@ def Checks(g, fixed, refs, brackets, notch):
     hl, hb_ = HoleChecks(g, fixed, refs)      # ADDED (#427)
     out += hl
     bad += hb_
+    pl_, pb_ = PrintedChecks(g, fixed)       # ADDED (#409)
+    out += pl_
+    bad += pb_
+    gl_, gb_ = LigamentChecks(g, fixed)      # ADDED (#409, storage lead)
+    out += gl_
+    bad += gb_
     tl, tb_ = TieChecks(g, fixed, refs)
     out += tl
     bad += tb_
@@ -6059,6 +6260,12 @@ def Checks(g, fixed, refs, brackets, notch):
     out += xl
     bad += xb_
     warn += xw_
+    # ADDED (#409, storage lead 2026-12-08): the accepted temporary-print items, listed at the top and counted as warnings
+    warn += len(TempAccepted)
+    top = ["ACCEPTED AS TEMPORARY PRINTS (#409, owner 2026-12-08: the machined tower parts printed in PET-CF for now): "
+           "%d deflection gate(s), each a warning, each ordering its metal part on its bench sign:" % len(TempAccepted)]
+    top += ["  %s, %s: metal replacement %s" % (m_, c_, x_) for m_, c_, x_ in TempAccepted] or ["  none"]
+    out[3:3] = top + [""]
     Line("Not modelled")
     Line("  belt and rack teeth; the screws themselves (CHANGED #427: their holes are cut from the fastener table and")
     Line("  checked under Holes; the screws are BoM lines); threads (drawn at the tap drill); covers over the pulley nips")
@@ -6315,8 +6522,18 @@ def EdgeTapChecks(g):
                      Mat["StYield"] if k == "A" else Mat["AlYield"], "S1 the run's preload, S2 its S2 pull"))
     # cartridge pad to web: the web's top edge (6061, 9.525)
     f2c = Mat["StallN"] + Mat["NCart"] * Mat["CartN"] + 5.0
-    rows.append(("cartridge pad to web (6061)", "M3", Mat["HandN"] / 3, f2c / 3, FX["PadScrewTap"] - Mat["LeadIn"]["M3"],
+    rows.append(("cartridge pad to web (%s)" % ("the 6061 fallback" if "CarriageArmC" in PrintedNow else "6061"), "M3",
+                 Mat["HandN"] / 3, f2c / 3, FX["PadScrewTap"] - Mat["LeadIn"]["M3"],
                  (PC["WebT"] - tap["M3"]) / 2, Mat["AlYield"], "S3 20 N and S2 shared by three, in shear"))
+    # ADDED (#409, from #458's blank): 15-87's metal fallback, sawn from 3/8 in 6061 bar, takes the tie's 2 x M3 tapped
+    # in its edge (the print takes them in inserts): the S1/S3 and S2 prop forces shared by two, as a pull
+    if "TieBracketP" in PrintedNow and "MetalX0" in PrintedNow["TieBracketP"]:
+        p_ = TieJoint["P"]
+        x0_ = PrintedNow["TieBracketP"]["MetalX0"]
+        wTie = min(p_["TieScrewX"] - tap["M3"] / 2 - x0_, p_["X"][1] - p_["TieScrewX"] - tap["M3"] / 2)
+        rows.append(("StorageTie to 15-87, the 6061 fallback", "M3", max(STR["TieS1"], STR["TieS3"]) / 2,
+                     STR["TieS2"] / 2, p_["TieScrewL"] - ST["T"] - Mat["LeadIn"]["M3"], wTie, Mat["AlYield"],
+                     "S1/S3 and S2 prop forces shared by two, as a pull"))
     for nm, sz, f1, f2, le, wall, yl, why in rows:
         frac = f1 / (aBo * As[sz])
         strip = math.pi * float(sz[1:]) * le / 2 * 0.58 * yl
@@ -7209,6 +7426,242 @@ def TieJointLoads(g, f):
     return dict(N=dict(t=tN, lever=levN), P=dict(t=tP, lever=levP, d=dP))
 
 
+PrintBed = 256.0      # ADDED (#409): the Bambu P1S's build volume, 256 mm a side (the owner's printer)
+PrintBridge = 10.0    # ADDED (#409 review): a flat ceiling this narrow or narrower is bridged, not supported (ASSUMED)
+# ADDED (#409): the torque of a screw into a heat-set insert (ASSUMED, dry K Mat TorqueK): at its highest preload the
+# insert's estimated pull-out / StripSF holds (PrintedChecks)
+InsertTorque = {"M3": 0.3, "M4": 0.5}
+
+
+def PoseReport(it, down):
+    """ADDED (#409): a printed part in its print pose: (size, bed contact area, steep down faces' area, the share of
+    their grid points (2 mm) whose support lands on the bed, flat ceilings' area and widest short span, the largest
+    horizontal round hole's diameter)."""
+    pi_ = PosedItem(it, [], down)[0].Shape
+    pi_.translate(V(0, 0, -pi_.BoundBox.ZMin))
+    bb = pi_.BoundBox
+    bed = steep = ceil = 0.0
+    span = 0.0
+    pts = onBed = 0
+    holeD = 0.0
+    for f in pi_.Faces:
+        nm_ = f.Surface.__class__.__name__
+        if nm_ == "Plane":
+            n = f.normalAt(0, 0)
+            if n.z < -0.999 and f.BoundBox.ZMax < 1e-3:
+                bed += f.Area
+            elif n.z < -math.cos(math.radians(45.0)) + 1e-6:
+                # CHANGED (#409 review): ceilings too: where their supports land (bed or part)
+                if n.z < -0.999:
+                    ceil += f.Area
+                    span = max(span, min(f.BoundBox.XLength, f.BoundBox.YLength))
+                    if min(f.BoundBox.XLength, f.BoundBox.YLength) <= PrintBridge:
+                        continue        # a bridge: printed without support
+                else:
+                    steep += f.Area
+                u0, u1, v0, v1 = f.ParameterRange
+                nu, nv = max(1, int((u1 - u0) / 2.0)), max(1, int((v1 - v0) / 2.0))
+                for i in range(nu):
+                    for j in range(nv):
+                        q_ = f.Surface.value(u0 + (u1 - u0) * (i + 0.5) / nu, v0 + (v1 - v0) * (j + 0.5) / nv)
+                        if not f.isInside(q_, 1e-6, True):
+                            continue
+                        pts += 1
+                        ln = Part.LineSegment(q_ + V(0, 0, -0.05), V(q_.x, q_.y, -1.0)).toShape()
+                        onBed += 0 if ln.common(pi_).Edges else 1
+        elif nm_ == "Cylinder" and abs(V(f.Surface.Axis).z) < 1e-6:
+            u0, u1, v0, v1 = f.ParameterRange
+            q_ = f.valueAt((u0 + u1) / 2, (v0 + v1) / 2)
+            if f.normalAt((u0 + u1) / 2, (v0 + v1) / 2).dot(q_ - V(f.Surface.Center)) < 0:
+                holeD = max(holeD, 2 * f.Surface.Radius)
+    return dict(size=(bb.XLength, bb.YLength, bb.ZLength), bed=bed, steep=steep, share=(onBed / pts if pts else 1.0),
+                ceil=ceil, span=span, holeD=holeD)
+
+
+def LigamentChecks(g, fixed):
+    """ADDED (#409, storage lead 2026-12-08): a hard gate for every part with a bearing seat (SeatFits): the ligament
+    between the seat and the part's face in the direction the bearing pushes, bent over the seat's diameter as a simply
+    supported beam (sigma = 3 F D / (2 b t^2), b the seat's length; the generator's Creep model of the same ligament,
+    conservative against a ring model, M = P R / pi, which reads about 0.75 of it), at S1 (sustained for a print) and
+    S2, against the part's material; an unbounded Z crash reported against yield (inspect after any crash). Loads, each
+    all on one seat (conservative, as Creep): the 608 carriers the drive shaft's uplift, S1 both runs at their preload,
+    S2 one run at its S2 tension and the other at its preload, the crash SI.TowerLoads FaultDownN plus a preload; the
+    library shaft block 15-16 its share of the shaft's load (LibStructural); the idler cheeks' 625s the nearer cheek's
+    share of the idler's load, which pulls down. And the carriers' 2 x M3 (interface rev J) tapped in the 6061 foot."""
+    out, bad = ["Bearing seat ligaments (ADDED #409, storage lead: a hard gate for every part with a bearing seat)"], 0
+    tLib, tCart = LA["BeltT0"] + LA["BeltTol"], PC["BeltPreload"] + LA["BeltTol"]
+    runS2 = {"Lib": LibRunS2(g), "Cart": STR.get("CartRunS2", 0.0)}
+    t0 = {"Lib": tLib, "Cart": tCart}
+    crash = SI.TowerLoads["FaultDownN"]
+    aAl = Mat["AlYield"] / Mat["YieldSF"]
+    for it in fixed:
+        key = it.PartKey
+        if key not in SeatFits or not (it.Name.endswith("1") or key != "BearingCarrier"):
+            continue                         # one carrier per tower stands for its two (alike, #427)
+        dn = SeatFits[key][0]
+        if key == "BearingCarrier":
+            tw = "Lib" if it.Name.startswith("Lib") else "Cart"
+            loads = {"S1": 2 * t0[tw], "S2": runS2[tw] + t0[tw], "crash": crash + t0[tw]}
+            dirn = V(0, 0, 1)
+        elif key == "ShaftBlockLib":
+            loads = {"S1": STR.get("ShaftBlockRpS1", 0.0), "S2": STR.get("ShaftBlockRpS2", 0.0)}
+            dirn = V(0, 0, 1)
+        else:
+            loads = {"S1": STR.get("LibCheekFS1", 0.0), "S2": STR.get("LibCheekFS2", 0.0)}
+            dirn = V(0, 0, -1)
+        grp = [g_ for g_ in HoleGroups(it.Shape).values()
+               if any(f_[0] == "Cylinder" and abs(2 * f_[1] - dn) < 0.02 for f_ in g_["faces"])]
+        if not grp:
+            out.append("  %s: no %.0f seat found  FAILED" % (it.Name, dn))
+            bad += 1
+            continue
+        g_ = grp[0]
+        seat = [f_ for f_ in g_["faces"] if f_[0] == "Cylinder" and abs(2 * f_[1] - dn) < 0.02]
+        s0, s1 = min(f_[2] for f_ in seat), max(f_[3] for f_ in seat)
+        b = s1 - s0
+        c = g_["p"] + g_["d"] * ((s0 + s1) / 2)
+        seg = Part.LineSegment(c, c + dirn * 60.0).toShape().common(it.Shape)
+        ts = sorted(tuple(sorted(((e.Vertexes[0].Point - c).Length, (e.Vertexes[-1].Point - c).Length)))
+                    for e in seg.Edges)
+        if not ts:
+            out.append("  %s: no ligament over its seat  FAILED" % it.Name)
+            bad += 1
+            continue
+        lo, hi = min(ts[0]), max(ts[0])
+        t = hi - lo
+        pr = key in PrintedNow
+        allow = {"S1": Mat["PetCf"]["Allow"][1] if pr else aAl, "S2": Mat["PetCf"]["Allow"][0] if pr else aAl}
+        sig = {k: 3 * f * dn / (2 * b * t ** 2) for k, f in loads.items()}
+        ok = all(sig[k] <= allow[k] + 1e-9 for k in ("S1", "S2"))
+        bad += 0 if ok else 1
+        out.append("  %-22s %s, %.0f seat %.2f long, ligament %.2f %s of it: S1 %.0f N %.1f MPa, S2 %.0f N %.1f MPa "
+                   "(<= %.0f)%s  %s" % (
+                       it.Name, "PET-CF" if pr else "6061", dn, b, t, "over" if dirn.z > 0 else "under",
+                       loads["S1"], sig["S1"], loads["S2"], sig["S2"], allow["S2"],
+                       "; an unbounded Z crash, %.0f N, %.0f MPa against the yield %.0f: %s" % (
+                           loads["crash"], sig["crash"], Mat["AlYield"],
+                           "holds" if sig["crash"] <= Mat["AlYield"] else "yields (inspect after any crash)")
+                       if "crash" in loads else "", "ok" if ok else "FAILED"))
+    # the carriers' 2 x M3 tapped in the 6061 foot (rev J): the uplift on one carrier's two screws
+    if "BearingCarrier" not in PrintedNow:
+        eng = CarrierScrewL() - SoleT
+        le = eng - Mat["LeadIn"]["M3"]
+        strip = math.pi * 3.0 * le / 2 * 0.58 * Mat["AlYield"]
+        f2 = max(runS2[k] + t0[k] for k in t0) / 2
+        fc = (crash + max(t0.values())) / 2
+        ok = f2 * Mat["StripSF"] <= strip and f2 / 5.03 <= Mat["BoltYield"] / Mat["YieldSF"]
+        bad += 0 if ok else 1
+        out.append("  608 carriers to the soles, 2 x M3 x %.0f flat head each, tapped %.2f in the 6061 foot (%.2f engaged): "
+                   "S2 %.0f N on one screw, strip %.0f N (SF %.1f, >= %.1f), %.0f MPa in the screw; an unbounded Z "
+                   "crash %.0f N on one screw, %.0f MPa (8.8 yield %.0f)  %s" % (
+                       CarrierScrewL(), eng, le, f2, strip, strip / f2, Mat["StripSF"], f2 / 5.03, fc, fc / 5.03,
+                       Mat["BoltYield"], "ok" if ok else "FAILED"))
+    out.append("")
+    return out, bad
+
+
+def PrintedChecks(g, fixed):
+    """ADDED (#409, owner 2026-12-08): the machined tower parts printed in PET-CF now (PrintedNow). For each: its print
+    pose (the face on the bed, the P1S's volume, the steep faces and where their supports land, the flat ceilings, the
+    horizontal round holes); the heat-set inserts' pull-out against their screws' preload at InsertTorque; 15-87's M4
+    heads on the print. The structural checks with PET-CF are in their own sections (Structure, StorageTie end joints,
+    Creep), and the metal fallbacks are written beside the prints."""
+    out, bad = ["Printed parts (ADDED #409; owner 2026-12-08: the machined tower parts printed in PET-CF for now, metal "
+                "later only if testing shows the need)"], 0
+    mv = Moving(g, "cart", 0.0)[0]
+    first = {}
+    for it in list(fixed) + mv:
+        if it.PartKey in PrintedNow and it.PartKey not in first:
+            first[it.PartKey] = it
+    out.append("  PET-CF (Mat PetCf): E %.0f in the layers, %.0f across, sustained %.0f %%; allowables %.0f short, %.0f "
+               "sustained (the PETG ones, ASSUMED); printed solid on the 0.6 nozzle; the P1S builds %.0f a side" % (
+                   Mat["PetCf"]["Exy"], Mat["PetCf"]["Ez"], 100 * Mat["PetCf"]["SusFrac"], Mat["PetCf"]["Allow"][0],
+                   Mat["PetCf"]["Allow"][1], PrintBed))
+    gram = 0.0
+    for key in sorted(PrintedNow):
+        if key not in first:
+            out.append("  %s: no part in the model  FAILED" % key)
+            bad += 1
+            continue
+        it = first[key]
+        pr = PoseReport(it, PrintedNow[key]["Down"])
+        n_ = sum(1 for x in list(fixed) + mv if x.PartKey == key)
+        gram += n_ * it.Shape.Volume * Mat["PetCf"]["Rho"]
+        ok = max(pr["size"]) <= PrintBed and pr["bed"] > 1.0 and pr["share"] > 0.999
+        bad += 0 if ok else 1
+        out.append("  %s (%d): %.1f x %.1f x %.1f in its pose, %s on the bed (%.0f mm^2); faces steeper than 45 deg "
+                   "%.0f mm^2 and flat ceilings %.0f mm^2 (widest short side %.1f: a bridge or a supported ceiling), "
+                   "their supports %.0f %% on the bed (support on the build plate only); horizontal round holes up to %.1f "
+                   "(their crowns print as an arch)  %s" % (
+                       PartFiles[key], n_, pr["size"][0], pr["size"][1], pr["size"][2], PrintedNow[key]["Face"],
+                       pr["bed"], pr["steep"], pr["ceil"], pr["span"], 100 * pr["share"], pr["holeD"],
+                       "ok" if ok else "FAILED"))
+    out.append("  PET-CF for all the prints: %.0f g solid, before supports and spares (about 400 g on hand)" % gram)
+    # ADDED (#409, storage lead 2026-12-08, interface rev J): the carriers on 2 x M3 each into inserts. Their walls are
+    # in the Holes section (InsertWall); here the clamp after creep against S2, the uplift of an unbounded Z crash
+    # against the inserts' pull-out (a strength gate), the countersink's seat and the carrier's float on its screws
+    if "BearingCarrier" in PrintedNow:
+        kLo_, kHi_ = Mat["TorqueK"]
+        tq3 = InsertTorque["M3"]
+        lo3 = tq3 * 1000.0 / (kHi_ * 3.0) * (1 - Mat["PrintCreepLoss"])
+        # the drive shaft's uplift shared by a tower's two carriers and their two screws each (equal shares, ASSUMED;
+        # the library's floating 15-16 left out, conservative): S2 with both runs at the larger run's S2 tension; an
+        # unbounded Z stall (SI.TowerLoads FaultDownN at a pad) on one run plus the other run's preload
+        s2c = 2 * max(STR.get("CartRunS2", 0.0), LibRunS2(g)) / 4.0
+        zc = (SI.TowerLoads["FaultDownN"] + max(PC["BeltPreload"], LA["BeltT0"]) + LA["BeltTol"]) / 4.0
+        pull3 = InsertPull("M3")
+        okS = lo3 >= s2c - 1e-9 and zc <= pull3 + 1e-9
+        bad += 0 if okS else 1
+        flo = (FastData["M3"]["Clear"] - 3.0) / 2
+        out.append("  608 carriers on 2 x M3 flat head each (interface rev J), into M3 inserts at %.1f N.m: after creep %.0f "
+                   "N each against the S2 uplift %.0f N on one screw; an unbounded Z crash's uplift %.0f N on one screw "
+                   "against the insert's pull-out %.0f N (ESTIMATED; a strength gate)  %s" % (
+                       tq3, lo3, s2c, zc, pull3, "ok" if okS else "FAILED"))
+        out.append("    the countersunk M3 (ISO 10642, 90 deg) seats in the sole's %.1f clearance with its head's cone, so "
+                   "the screws centre the carrier; a carrier that does not seat on both cones can float %.1f a side "
+                   "(clearance less the M3's 3.0), against the shaft alignment rows (Worm stage)" % (
+                       FastData["M3"]["Clear"], flo))
+        out.append("    the carriers' feet stay line to line with the lower worm housing's slots (storage lead): "
+                   "ASSEMBLY.md test-fits each printed carrier in its slot before anything is set")
+    # the inserts: the highest preload at InsertTorque (K low) under the pull-out estimate / StripSF
+    kLo, kHi = Mat["TorqueK"]
+    for sz in sorted(InsertTorque):
+        d = float(sz[1:])
+        pHi = InsertTorque[sz] * 1000.0 / (kLo * d)
+        pLo = InsertTorque[sz] * 1000.0 / (kHi * d) * (1 - Mat["PrintCreepLoss"])
+        pull, pullS = InsertPull(sz), InsertPull(sz, True)
+        # the highest preload short-term, and once creep has relaxed it, against the sustained pull-out (review)
+        ok = pHi <= pull / Mat["StripSF"] + 1e-9 and pHi * (1 - Mat["PrintCreepLoss"]) <= pullS / Mat["StripSF"] + 1e-9
+        bad += 0 if ok else 1
+        out.append("  %s inserts (McMaster %s): %.1f N.m gives %.0f..%.0f N (%.0f after creep, %.0f %% lost, ASSUMED); "
+                   "pull-out ESTIMATED %.0f N short, %.0f sustained (InsertPull); the highest preload <= %.0f / %.1f = "
+                   "%.0f, and after creep %.0f <= %.0f / %.1f = %.0f  %s" % (
+                       sz, Inserts[sz]["PN"], InsertTorque[sz], pLo / (1 - Mat["PrintCreepLoss"]), pHi, pLo,
+                       100 * Mat["PrintCreepLoss"], pull, pullS, pull, Mat["StripSF"], pull / Mat["StripSF"],
+                       pHi * (1 - Mat["PrintCreepLoss"]), pullS, Mat["StripSF"], pullS / Mat["StripSF"],
+                       "ok" if ok else "FAILED"))
+    f2c = (Mat["StallN"] + Mat["NCart"] * Mat["CartN"] + 5.0) / 3
+    kn = f2c / (Inserts["M3"]["Hole"] * Inserts["M3"]["L"])
+    okK = kn <= Mat["PetCf"]["Allow"][0] + 1e-9
+    bad += 0 if okK else 1
+    out.append("    cartridge pad screws: S2 %.0f N each across the screw (the pad on the web's top edge); the insert's "
+               "knurl bears %.1f MPa on the print over its length (<= %.0f)  %s" % (
+                   f2c, kn, Mat["PetCf"]["Allow"][0], "ok" if okK else "FAILED"))
+    # 15-87's M4 heads on the print, and its friction on the spine after creep
+    if "TieBracketP" in PrintedNow:
+        pre = TieJoint["TorqueM4"] * 1000.0 / (kLo * 4.0)
+        wd = TieJoint["P"]["Washer"][0]
+        a_ = math.pi / 4 * (wd ** 2 - FastData["M4"]["Clear"] ** 2)
+        ok = pre / a_ <= Mat["PetCf"]["Allow"][1] + 1e-9
+        bad += 0 if ok else 1
+        out.append("    15-87's 2 x M4 on %.0f OD steel washers (ISO 7089): %.0f N at %.1f N.m on %.1f mm^2 of print, "
+                   "%.1f MPa (<= %.0f sustained); the slip rows with half the preload lost are under StorageTie end "
+                   "joints  %s" % (wd, pre, TieJoint["TorqueM4"], a_, pre / a_, Mat["PetCf"]["Allow"][1],
+                                   "ok" if ok else "FAILED"))
+    out.append("")
+    return out, bad
+
+
 def TieJointStiffness(g):
     """ADDED (#458): each end joint's stiffness along x at the tie screws (N/mm), friction holding (no slip).
     N: the head plate's bridge twists under the prop's moment about y (lever: the tie screws to the arm's mid-plane;
@@ -7238,7 +7691,9 @@ def TieJointStiffness(g):
     lev = sum(p["TieScrewZ"]) / 2 - p["Z"][0]
     kRockP = kSP * sum((z - p["Z"][0]) ** 2 for z in p["SpineScrewZ"]) / lev ** 2
     xP, yP, lU = p["X"][1] - p["X"][0], p["Y"][1] - ST["Y"][1], sum(p["TieScrewZ"]) / 2 - p["StepZ"]
-    kLeg = 3 * Ea * (yP * xP ** 3 / 12) / lU ** 3
+    # CHANGED (#409): 15-87 printed in PET-CF (on its spine face: the leg's bending runs in the layers), Exy sustained
+    eLeg = Mat["PetCf"]["Exy"] * Mat["PetCf"]["SusFrac"] if "TieBracketP" in PrintedNow else Ea
+    kLeg = 3 * eLeg * (yP * xP ** 3 / 12) / lU ** 3
     kP = 1.0 / (1.0 / kRockP + 1.0 / kLeg)
     return dict(N=dict(k=kN, twist=kTw, rock=kRock, bar=kBarN, e=e, J=RectJ(hb, hT), hb=hb, hL=hL),
                 P=dict(k=kP, rock=kRockP, leg=kLeg, wall=kWall, lever=lev, lU=lU, xP=xP, yP=yP))
@@ -7272,7 +7727,13 @@ def TieJointChecks(g, fixed):
     dmax = {"S1": Mat["S1Max"], "S2": None, "S3": Mat["S3Max"]}
     preLo = TieJoint["TorqueM3"] * 1000.0 / (kHi * 3.0)
     fric = Mat["Mu"] * 2 * preLo
-    preLoM4 = TieJoint["TorqueM4"] * 1000.0 / (kHi * 4.0)      # ADDED (storage lead): 15-87 on the spine
+    prP = "TieBracketP" in PrintedNow       # ADDED (#409): 15-87 printed, its tie screws in inserts
+    tqP = TieJoint["TorqueM3P"] if prP else TieJoint["TorqueM3"]
+    # the print loses PrintCreepLoss of each preload that clamps it (storage lead 2026-12-08: the slip rows with half
+    # the preload lost)
+    crP = (1 - Mat["PrintCreepLoss"]) if prP else 1.0
+    fricP = Mat["Mu"] * 2 * tqP * 1000.0 / (kHi * 3.0) * crP
+    preLoM4 = TieJoint["TorqueM4"] * 1000.0 / (kHi * 4.0) * crP      # ADDED (storage lead): 15-87 on the spine
     fricM4 = Mat["Mu"] * 2 * preLoM4
     out.append("  prop force: S1 %.1f N (every fill), S2 %.1f N (stall), S3 %.1f N (20 N on the idler head); friction per "
                "end %.0f N (2 x M3 at %.1f N.m, the lowest preload %.0f N, Mu %.2f); 15-87 on the spine %.0f N (2 x M4 at "
@@ -7284,7 +7745,14 @@ def TieJointChecks(g, fixed):
 
     def Row(member, case, load, defl, dlim, sig, slim, note="", extraOk=True):
         nonlocal bad
-        ok = (defl is None or dlim is None or abs(defl) <= dlim + 1e-9) and (sig is None or sig <= slim + 1e-9) and extraOk
+        okD = defl is None or dlim is None or abs(defl) <= dlim + 1e-9
+        ok = okD and (sig is None or sig <= slim + 1e-9) and extraOk
+        # ADDED (#409): the printed 15-87's own deflection (S1, S3): accepted as a temporary print
+        met = TempMetal("tie", case) if (not okD and ok is False and (sig is None or sig <= slim + 1e-9) and extraOk
+                                         and "15-87" in member and case in ("S1", "S3")) else ""
+        if met:
+            note = (note + "; " if note else "") + TempAccept(member, case, met)
+            ok = True
         bad += 0 if ok else 1
         dtx = "-" if defl is None else ("%.4f mm" % abs(defl) + ("" if dlim is None else " (<= %.2f)" % dlim))
         stx = "-" if sig is None else "%.1f MPa (<= %.0f)" % (sig, slim)
@@ -7312,9 +7780,11 @@ def TieJointChecks(g, fixed):
         pp = tjk["P"]
         sigLeg = f * pp["lU"] / (pp["yP"] * pp["xP"] ** 2 / 6)
         Row("+x joint (15-87, spine)", case, "prop %.1f N, %.1f over its bottom edge" % (f, pp["lever"]),
-            f / pp["k"], dmax[case], sigLeg, aAl, "the block rocking on the M4 and the wall %.0f, its upper part %.0f "
-            "N/mm (wall %.0f per screw); no slip (%.1f N on %.0f N): %s" % (pp["rock"], pp["leg"], pp["wall"], f, fric,
-                                                                            "ok" if slipOk else "FAILED"), slipOk)
+            f / pp["k"], dmax[case], sigLeg, (Mat["PetCf"]["Allow"][1 if case == "S1" else 0] if prP else aAl),
+            "the block rocking on the M4 and the wall %.0f, its upper part %.0f N/mm%s (wall %.0f per screw); no slip "
+            "(%.1f N on %.0f N%s): %s" % (pp["rock"], pp["leg"], " (PET-CF, #409)" if prP else "", pp["wall"], f, fricP,
+                                         ", 2 x M3 in inserts at %.1f N.m" % tqP if prP else "",
+                                         "ok" if f <= fricP / 1.5 else "FAILED"), f <= fricP / 1.5)
     # threads: engagement and strip (the preload at its highest under strip / StripSF, Mat)
     tjl = TieJointLoads(g, fs["S2"])
     out.append("  threads (engaged length less one pitch's lead-in; strip pi d Le / 2 x 0.58 x yield of the tapped part; "
@@ -7322,7 +7792,7 @@ def TieJointChecks(g, fixed):
                "lead):" % Mat["StripSF"])
     # the tie screws carry the prop in shear (no tension); the bracket screws the prying tension (TieJointLoads)
     thr = [("tie screws in 15-88", "M3", TieJoint["TorqueM3"], n["TieScrewL"] - ST["T"], Mat["AlYield"], 4.5, 0.0),
-           ("tie screws in 15-87", "M3", TieJoint["TorqueM3"], p["TieScrewL"] - ST["T"], Mat["AlYield"], 4.5, 0.0),
+           ("tie screws in 15-87", "M3", tqP, p["TieScrewL"] - ST["T"], Mat["AlYield"], 4.5, 0.0),
            ("arm screws in 15-88", "M3", TieJoint["TorqueM3"], n["ArmScrewL"] - (LA["HeadT"] - n["ArmCbore"][1]),
             Mat["AlYield"], 4.5, tjl["N"]["t"]),
            ("15-87 to the spine wall", "M4", TieJoint["TorqueM4"], p["SpineScrewSeatX"] + p["SpineScrewL"] - p["X"][1],
@@ -7331,6 +7801,17 @@ def TieJointChecks(g, fixed):
         d = float(sz[1:])
         le = eng - Mat["LeadIn"][sz]
         strip = math.pi * d * le / 2 * 0.58 * yld
+        if prP and nm == "tie screws in 15-87":     # ADDED (#409): an insert in the print: its pull-out (InsertPull)
+            pHi = tq * 1000.0 / (kLo * d)
+            pull = InsertPull(sz)
+            ok = pHi + tS2 <= pull / Mat["StripSF"] + 1e-9 and eng >= Inserts[sz]["L"] + InsertRecess - 1e-9
+            bad += 0 if ok else 1
+            out.append("    %-24s %s at %.1f N.m into heat-set inserts (#409): the screw reaches %.2f (>= the insert's "
+                       "%.1f + %.1f), preload up to %.0f N + S2 %.0f N, the insert's pull-out %.0f N (ESTIMATED, "
+                       "InsertPull) / %.1f = %.0f  %s" % (nm, sz, tq, eng, Inserts[sz]["L"], InsertRecess, pHi, tS2,
+                                                         pull, Mat["StripSF"], pull / Mat["StripSF"],
+                                                         "ok" if ok else "FAILED"))
+            continue
         pHi = tq * 1000.0 / (kLo * d)
         ok = pHi + tS2 <= strip / Mat["StripSF"] + 1e-9 and (need is None or eng >= need - 1e-9)
         bad += 0 if ok else 1
@@ -7384,6 +7865,19 @@ def TieJointChecks(g, fixed):
     return out, bad
 
 
+def PetCfAlong(q, k):
+    """ADDED (#409): a printed carriage's web modulus along its length (the direction its bending stress runs) and a
+    note: Exy when that direction lies within 15 deg of the layers in the print pose (PrintedNow Down), else Ez (the
+    lower bound, Mat PetCf)."""
+    th = q["Theta"][k]
+    sd = V(math.cos(th), math.sin(th), 0.0)
+    dn = PrintedNow["Carriage" + "Arm" + k]["Down"]
+    ang = math.degrees(math.asin(min(1.0, abs(sd.dot(dn)))))
+    inL = ang <= 15.0
+    return (Mat["PetCf"]["Exy"] if inL else Mat["PetCf"]["Ez"]), "its length %.1f deg to the layers, %s" % (
+        ang, "Exy" if inL else "Ez")
+
+
 def CartStructure(g):
     """S1 working (sustained), S2 stall, S3 handling, and the brief's rules, for the parts of the shared tower."""
     q = CartGeom(g)
@@ -7394,16 +7888,26 @@ def CartStructure(g):
     aSh, aBo = Mat["CommonShaftYield"] / Mat["YieldSF"], Mat["BoltYield"] / Mat["YieldSF"]
     s1Max, s3Max = Mat["S1Max"], Mat["S3Max"]
 
-    def Row(member, case, load, defl, dmax, stress, smax, note=""):
-        ok = (defl is None or abs(defl) <= dmax + 1e-9) and (stress is None or stress <= smax + 1e-9)
-        bad[0] += 0 if ok else 1
+    def Row(member, case, load, defl, dmax, stress, smax, note="", metalOk=False):
+        okD = defl is None or abs(defl) <= dmax + 1e-9
+        okS = stress is None or stress <= smax + 1e-9
+        ok = okD and okS
+        # ADDED (#409): a pad's S1 or S3 deflection through a printed part: accepted as a temporary print, only where
+        # the same chain passes with the metal parts (metalOk, review), so a metal-side failure is never accepted
+        met = TempMetal("cart", case) if (not okD and okS and member.startswith("pad ") and
+                                          case in ("S1", "S3") and metalOk) else ""
+        acc = TempAccept(member, case, met) if met else ""
+        bad[0] += 0 if ok or acc else 1
         dtx = "-" if defl is None else "%.4f mm (<= %.2f)" % (abs(defl), dmax)
         stx = "-" if stress is None else "%.1f MPa (<= %.0f)" % (stress, smax)
-        line = "%-24s | %-2s | %-40s | %-21s | %-20s | %s" % (member, case, load, dtx, stx, "ok" if ok else "FAIL")
+        line = "%-24s | %-2s | %-40s | %-21s | %-20s | %s" % (member, case, load, dtx, stx,
+                                                             "ok" if ok else ("ACCEPTED" if acc else "FAIL"))
         rows.append(line + (" (%s)" % note if note else ""))
         out.append("  " + line)
         if note:
             out.append("      " + note)
+        if acc:
+            out.append("      " + acc)
 
     # ---- sections
     # CHANGED (v3): the spine is a hollow square steel tube (closed section, Bredt torsion); the StorageTie props its
@@ -7459,14 +7963,27 @@ def CartStructure(g):
     wt = {}
     for k in "CD":
         p0, p1 = PadRange(g, k)
-        vol = sum(it.Shape.Volume for it in CartCarriage(g, k, (p0 + p1) / 2) if it.Role == "cut")
-        wt[k] = (vol * Mat["AlRho"] + PC["BlkN"] * PC["BlkG"]) * 9.81e-3
+        # CHANGED (#409): each part at its own density (the carriage printed in PET-CF, the pad and bars metal)
+        wt[k] = sum(Weight(it) for it in CartCarriage(g, k, (p0 + p1) / 2) if it.Role == "cut" or it.PartKey in PrintedNow) + \
+            PC["BlkN"] * PC["BlkG"] * 9.81e-3
 
     def Web(k):
         return q["Web"][k]
 
-    def WebEI(k, s):
-        return Ea * tw * WebDepth(Web(k), s) ** 3 / 12
+    # ADDED (#409): the carriages printed in PET-CF (PrintedNow): the web's modulus along its length s from the print
+    # pose (PetCfAlong: in the layers Exy, else Ez), sustained in S1, short in S2 and S3; G across the layers (Gz); the
+    # PET-CF allowables. The 6061 fallback's web share is printed beside the S1 chain
+    webPr = "CarriageArmC" in PrintedNow
+    if webPr:
+        EwT, webDir = PetCfAlong(q, "C")
+        EwS = EwT * Mat["PetCf"]["SusFrac"]
+        GwT = Mat["PetCf"]["Gz"]
+        aW, aWs = Mat["PetCf"]["Allow"]
+    else:
+        EwT, EwS, GwT, aW, aWs, webDir = Ea, Ea, Ga, aAl, aAl, ""
+
+    def WebEI(k, s, e=None):
+        return (EwS if e is None else e) * tw * WebDepth(Web(k), s) ** 3 / 12
 
     def WebInt(k, sF, sP, fn):
         """Integral over the web from max(sF, sP, WebFar) to its root sH of (s - sF)(s - sP) / fn(s)."""
@@ -7487,7 +8004,7 @@ def CartStructure(g):
         for i in range(n):
             s = a + (b - a) * (i + 0.5) / n
             dpt = WebDepth(w, s)
-            tot += torque / (Ga * RectJ(dpt, tw)) * (b - a) / n
+            tot += torque / (GwT * RectJ(dpt, tw)) * (b - a) / n
         return tot
 
     def Pts(k):
@@ -7550,8 +8067,8 @@ def CartStructure(g):
                % (kRoll, wt["C"] / 9.81e-3, wt["D"] / 9.81e-3))
     for k in "CD":
         w = Web(k)
-        out.append("  web %s: 6061 %.2f thick, inner depth %.1f (s %.1f..%.1f), neck %.1f deep (s %.1f..%.1f), root %.0f "
-                   "deep to s %.1f" % (k, tw, w["Din"] - PC["PadT"], PC["WebFar"], w["sT"], w["Top2"] + w["Din"],
+        out.append("  web %s: %s %.2f thick, inner depth %.1f (s %.1f..%.1f), neck %.1f deep (s %.1f..%.1f), root %.0f "
+                   "deep to s %.1f" % (k, "PET-CF (#409, %s)" % webDir if webPr else "6061", tw, w["Din"] - PC["PadT"], PC["WebFar"], w["sT"], w["Top2"] + w["Din"],
                                        w["sT"], w["sH"], PC["PlateH"], w["sEnd"]))
     out.append("  member                   | case | load                                     | deflection            | "
                "stress               | verdict")
@@ -7583,9 +8100,12 @@ def CartStructure(g):
     crp, crpTxt = Creep(g)["cart"]
     for k in "CD":
         dd, n, nm, dRot, dWeb, dPad, fk = worst[k]
+        ddM = abs(dRot + dWeb * EwS / Ea + dPad) + CreepMetal["cart"]
         Row("pad %s top (whole chain)" % k, "S1", "%.1f N stack+parts, C holds %d" % (fk, n), abs(dd) + crp, s1Max,
-            None, 0, "worst point %s: spine, base and block %.4f, web %.4f, pad plate %.4f, creep %.4f" % (
-                nm, dRot, dWeb, dPad, crp))
+            None, 0, "worst point %s: spine, base and block %.4f, web %.4f, pad plate %.4f, creep %.4f%s" % (
+                nm, dRot, dWeb, dPad, crp, "; the web printed in PET-CF, %s, %.0f MPa sustained (#409); with the metal "
+                "parts: web %.4f, creep %.4f, chain %.4f" % (webDir, EwS, dWeb * EwS / Ea, CreepMetal["cart"], ddM)
+                if webPr else ""), metalOk=ddM <= s1Max + 1e-9)
     out.append("      creep: " + crpTxt)
     # S1 stresses at the heaviest stack
     for k in "CD":
@@ -7593,7 +8113,7 @@ def CartStructure(g):
         fk = Mat["NCart"] * Mat["CartN"] + wt[k]
         neck = w["Top2"] + w["Din"]
         sig = fk * w["sH"] / (tw * neck ** 2 / 6)
-        Row("web %s neck" % k, "S1", "%.1f N at the column axis" % fk, None, 0, sig, aAl)
+        Row("web %s neck" % k, "S1", "%.1f N at the column axis" % fk, None, 0, sig, aWs)
 
     # ---- S2: 110 N at the worst pad point, plus the full stack and the parts, the other column at S1
     f2 = {k: Mat["StallN"] + Mat["NCart"] * Mat["CartN"] + wt[k] for k in "CD"}
@@ -7606,7 +8126,7 @@ def CartStructure(g):
         pts = Pts(k)
         far, side = pts[0], pts[2]
         sB = f2[k] * (w["sH"] - far[2]) / zN
-        Row("web %s neck" % k, "S2", "%.0f N at the pad's far edge" % f2[k], None, 0, sB, aAl)
+        Row("web %s neck" % k, "S2", "%.0f N at the pad's far edge" % f2[k], None, 0, sB, aW)
         tq = f2[k] * PC["PadR"]
         sBs = f2[k] * w["sH"] / zN
         tau = tq * tw / jN
@@ -7617,12 +8137,12 @@ def CartStructure(g):
         sR = max(f2[k] * (s_ - far[2]) * a_[2] / a_[1] for s_, a_, b_ in secs)
         sR0 = max(f2[k] * (s_ - far[2]) * b_[2] / b_[1] for s_, a_, b_ in secs)
         rz = min((a_[0] / b_[0], a_[1] / b_[1], s_) for s_, a_, b_ in secs)
-        Row("web %s root (channel)" % k, "S2", "%.0f N at the pad's far edge" % f2[k], None, 0, sR, aAl,
+        Row("web %s root (channel)" % k, "S2", "%.0f N at the pad's far edge" % f2[k], None, 0, sR, aW,
             "sliced from the model every %.2f from s %.0f to the web's end: %.1f MPa without the -x pocket; the "
             "channel leaves %.0f %% of Iz and %.0f %% of In at s %.2f at the least (#460)" % (
                 PC["WebChStep"], PC["WebChS0"], sR0, 100 * rz[0], 100 * rz[1], rz[2]))
         Row("web %s neck" % k, "S2", "%.0f N at the pad's side edge" % f2[k], None, 0,
-            math.sqrt(sBs ** 2 + 3 * tau ** 2), aAl, "bending %.1f, torsion %.1f MPa (von Mises)" % (sBs, tau))
+            math.sqrt(sBs ** 2 + 3 * tau ** 2), aW, "bending %.1f, torsion %.1f MPa (von Mises)" % (sBs, tau))
         beff = 30.0
         Row("pad %s plate" % k, "S2", "%.0f N at the side edge" % f2[k], None, 0,
             f2[k] * PC["PadR"] / (beff * PC["PadT"] ** 2 / 6), aAl, "cantilever strip %.0f wide (ASSUMED)" % beff)
@@ -7854,7 +8374,7 @@ def CartStructure(g):
         for idx in (0, 2):
             nm, pt, s, side = pts[idx]
             rot, my0, mx0, ry = Rot({k: (fh, pt, a)}, k)
-            dd = VertAt(k, rot[k], pt) - fh * WebInt(k, s, s, lambda ss: WebEI(k, ss))
+            dd = VertAt(k, rot[k], pt) - fh * WebInt(k, s, s, lambda ss: WebEI(k, ss, EwT))
             note = ""
             if side:
                 beff = 30.0
@@ -7863,12 +8383,12 @@ def CartStructure(g):
                 dd = dd - dPl - dTw
                 note = "pad strip %.4f, web twist %.4f" % (dPl, dTw)
             sig = fh * (w["sH"] - s) / (tw * (w["Top2"] + w["Din"]) ** 2 / 6)
-            Row("pad %s %s" % (k, nm), "S3", "20 N vertical, pad at its top", dd, s3Max, sig, aAl, note)
+            Row("pad %s %s" % (k, nm), "S3", "20 N vertical, pad at its top", dd, s3Max, sig, aW, note)
             STR["S3Vert" + k] = max(STR.get("S3Vert" + k, 0.0), abs(dd))     # ADDED (#439)
         # horizontal, tangential (across the web) at the far edge
         nm, pt, s, side = pts[0]
         ft = (fh * nrm[0], fh * nrm[1])
-        dLat = fh * WebInt(k, s, s, lambda ss: Ea * WebDepth(w, ss) * tw ** 3 / 12)
+        dLat = fh * WebInt(k, s, s, lambda ss: EwT * WebDepth(w, ss) * tw ** 3 / 12)
         dTw = WebTwist(k, s, fh * (w["Din"] - PC["PadT"]) / 2) * (w["Din"] - PC["PadT"]) / 2
         rpx, rpy = q["RailPt"][k]
         mz = (pt[0] - rpx) * ft[1] - (pt[1] - rpy) * ft[0]
@@ -7891,13 +8411,15 @@ def CartStructure(g):
         dBend = abs((vxx(a) + sxx(a) * d) * nrm[0] + (vyy(a) + syy(a) * d) * nrm[1])
         # ADDED (#460, storage lead): the -x bar's relief channel through the web's root, from the model's sections
         secs = WebChannelSections(g, k)
-        dCh = sum(fh * (s_ - s) ** 2 / Ea * (1.0 / a_[0] - 1.0 / b_[0]) * PC["WebChStep"] for s_, a_, b_ in secs)
+        dCh = sum(fh * (s_ - s) ** 2 / EwT * (1.0 / a_[0] - 1.0 / b_[0]) * PC["WebChStep"] for s_, a_, b_ in secs)
         dd = dLat + dTw + dRoll + dTor + dBend + dCh
+        ddM = (dLat + dCh) * EwT / Ea + dTw * GwT / Ga + dRoll + dTor + dBend     # ADDED (#409): with the 6061 web
         sig = fh * (w["sH"] - s) / ((w["Top2"] + w["Din"]) * tw ** 2 / 6)
-        Row("pad %s far edge" % k, "S3", "20 N across the web, pad at its top", dd, s3Max, sig, aAl,
+        Row("pad %s far edge" % k, "S3", "20 N across the web, pad at its top", dd, s3Max, sig, aW,
             "web bending %.4f, web twist %.4f, block roll %.4f, spine twist %.4f (%.4f of it over %.1f of the head's "
-            "slot, open J %.0f), spine bending %.4f, the -x bar's relief channel in the web's root %.4f (#460)" % (
-                dLat, dTw, dRoll, dTor, dTorO, lOpen, jOpen, dBend, dCh))
+            "slot, open J %.0f), spine bending %.4f, the -x bar's relief channel in the web's root %.4f (#460)%s" % (
+                dLat, dTw, dRoll, dTor, dTorO, lOpen, jOpen, dBend, dCh,
+                "; with the 6061 web %.4f" % ddM if webPr else ""), metalOk=ddM <= s3Max + 1e-9)
         # horizontal, along the web
         syy, vyy, _, _ = SpineSolve([(a, fh * u[1] * d)], [(a, fh * u[1])], Es * spIx, ls, lp, cbx, 0.0)
         sxx, vxx, _, _ = SpineSolve([(a, fh * u[0] * d)], [(a, fh * u[0])], Es * spIy, ls, lp, cby, kPropX)
@@ -8174,15 +8696,18 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                                                    "the worm-to-wheel mesh, which a laser-cut seat (+-0.127, kerf "
                                                    "taper) does not hold; the library's two and the cartridge's two are "
                                                    "one part (#427, checked identical); the 22 H7 seat milled by the "
-                                                   "owner (2026-12-07) from the STEP's pilot; 2 x M4 tapped in the foot "
-                                                   "from below"),
+                                                   "owner (2026-12-07) from the STEP's pilot; 2 x M3 tapped in the foot "
+                                                   "from below (interface rev J, #409); the owner may mill it from 5/8 x "
+                                                   "1-1/4 in 6061 bar, faced to 15 (storage lead)"),
                  # ADDED (#436, #443)
                  "LibSpineFoot": ("CHOSEN", "-", "SendCutSend CNC from 6061: the foot with its integral spigot (LA "
                                                  "FootSpigot), the 2 x M5 tapped through the spigot, the 0.3 relief "
                                                  "under each rail; holes for the rail stops and the base per #427"),
                  "ShaftBlockLib": ("CHOSEN", "-", "machined: the floating bearing's blind 22 H7 seat, 8.5 deep from "
                                                   "the +y face, a 19.6 hole through the -y lip; the owner mills it "
-                                                  "(knee mill, boring head); its blank and base holes per #427, #442"),
+                                                  "(knee mill, boring head); its blank and base holes per #427, #442; "
+                                                  "from 1/2 x 1-1/4 in 6061 bar, faced to 10, if the owner mills it "
+                                                  "whole (storage lead, #409)"),
                  "CartSaddle": ("CHOSEN", "-", "McMaster 9143K19 (1018, 3/4 x 3/4 in, 1/2 ft): cut to length, the -x "
                                                "face ground to the drawn width, a 5.5 hole along its axis, the 0.3 x 3 "
                                                "relief band under each rail at its top"),
@@ -8259,6 +8784,25 @@ BomMadeStatus.update({
                                        "GrooveW, GrooveLift, RackEnd); " + _gate),
     "CarriageArmD": ("ASSUMED", "#439 pull test", "as 15-44; " + _gate),
 })
+# ADDED (#409, owner 2026-12-08): the parts printed in PET-CF now. Their metal notes go to the fallback lines; a print's
+# own note says the pose, the inserts and the finishing (docs/storage/ASSEMBLY.md, Printed parts)
+_pr = ("PET-CF on the 0.6 mm nozzle, solid (100 %% infill), printed in the STEP's pose (%s on the bed); %s; temporary: "
+       "the metal fallback is made only if testing shows the need (owner 2026-12-08)")
+for _k, _txt in (
+        ("CarriageArmC", "upright, a brim, tree supports on the build plate only under the inner part's underside; 3 x "
+                         "M3 heat-set inserts in the web's top edge for the pad; the 8 x M2 holes printed at 2.6; then "
+                         "the feeler check and the hand run (ASSEMBLY.md); " + _gate),
+        ("CarriageArmD", "as 15-44; " + _gate),
+        ("TieBracketP", "2 x M3 heat-set inserts for the tie's screws (0.3 N.m), 2 x M4 counterbored along x into the "
+                        "spine on ISO 7089 washers (0.4 N.m)")):
+    _st, _dec, _old = BomMadeStatus[_k]
+    PrintedNow[_k]["MetalNote"] = _old
+    BomMadeStatus[_k] = ("ASSUMED", "#409 testing", _pr % (PrintedNow[_k]["Face"], _txt))
+# the 15-87 fallback is #458's 3/8 in blank, not the CNC block the note above described (review)
+PrintedNow["TieBracketP"]["MetalNote"] = (
+    "sawn and milled in house from 3/8 in 6061 bar like 15-88 (#458's blank, x from 224.925): 2 x M4 counterbored 9.4 "
+    "for ISO 7089 washers, 2 x M3 edge-tapped in its cut edge (the edge-tap rule); or SendCutSend CNC from the v01 STEP "
+    "(git history at 0358a4b, an 8.0 counterbore with no washer), quoted $63.59")
 
 
 def BomFasteners(g, n, items):
@@ -8336,10 +8880,15 @@ def BomFasteners(g, n, items):
     pads = dict(Pads(g, "lib", 0.0))
     pads.update(Pads(g, "cart", 0.0))
     tableN = {}
+    insN = {}            # ADDED (#409): heat-set inserts by (size, tower column)
     for f in Fasteners(g, pads):
         if f.Kind == "axle":          # the idler axles: their own BoM line (AxleM5), not a screw row
             continue
         tableN[f.Label] = tableN.get(f.Label, 0) + 1
+        for nm, op, extra in f.Stack:
+            if op == "insert":
+                k_ = (f.Size, 0 if f.Label.startswith("library") else 1)
+                insN[k_] = insN.get(k_, 0) + 1
     rows += [
         ("motor to worm housing: 4 x M3 per NEMA 17 face", None, [("M3 screw", 4)]),
         # CHANGED (#427): the rail screws are the fastener table's (none on the library foot; 17 per MGN7 rail)
@@ -8353,10 +8902,11 @@ def BomFasteners(g, n, items):
          [("M2 x 6 screw, the block screws' +x column only", 2 * n["BlockMGN7H"]),
           ("M2 x 8 screw, the block screws' -x column only", 2 * n["BlockMGN7H"])]),
         ("library rail stops into the foot: 2 x M3 each", 0, [("M3 screw", 2 * n["RailStopLib"])]),
-        ("library 608 bearing carriers to the sole: 2 x M4 flat head each, from below", 0,
-         [("M4 flat head screw (ISO 10642)", 2 * (n["BearingCarrier"] // 2))]),      # 2 a carrier, 2 a tower
-        ("cartridge 608 bearing carriers to the sole: 2 x M4 flat head each, from below", 1,
-         [("M4 flat head screw (ISO 10642)", 2 * (n["BearingCarrier"] // 2))]),
+        # CHANGED (#409, interface rev J): M3 flat heads into the printed carriers' inserts (M3 tapped in the fallback)
+        ("library 608 bearing carriers to the sole: 2 x M3 flat head each, from below", 0,
+         [("M3 flat head screw (ISO 10642)", 2 * (n["BearingCarrier"] // 2))]),      # 2 a carrier, 2 a tower
+        ("cartridge 608 bearing carriers to the sole: 2 x M3 flat head each, from below", 1,
+         [("M3 flat head screw (ISO 10642)", 2 * (n["BearingCarrier"] // 2))]),
         # CHANGED (#442): the stow and riser tie posts are not to be built (#390 removes them); no screws
         ("tie bases on a sole: 1 x M3 each, tapped in the sole", 2,
          [("M3 low head screw (DIN 7984)", len(SI.TieBaseOnPlate))]),
@@ -8382,6 +8932,11 @@ def BomFasteners(g, n, items):
         ("beam holders on C's tube to their saddles' arms: 1 x M2 each", 1,
          [("M2 screw", tableN.get("beam holders on C's tube to their saddles' arms: 1 x M2 each", 0))]),
     ]
+    # ADDED (#409): the heat-set inserts of the printed PET-CF parts, one per screw that ends in a print
+    for (sz, col), c_ in sorted(insN.items()):
+        rows.append(("heat-set inserts in the printed PET-CF parts (#409): one per screw ending in a print", col,
+                     [("%s heat-set insert, brass, tapered, %.1f installed (McMaster %s)" % (
+                         sz, Inserts[sz]["L"], Inserts[sz]["PN"]), c_)]))
     # ADDED (#427): every BoM screw is in the fastener table and every table screw in the BoM, by label and count
     bomN = {lbl: sum(c for k, c in kinds if "screw" in k or "stud" in k) * (2 if col is None else 1)
             for lbl, col, kinds in rows}
@@ -8391,7 +8946,7 @@ def BomFasteners(g, n, items):
     return rows
 
 
-def BomRows(g, fixed, moving):
+def BomRows(g, fixed, moving, metal=None):
     """Every BoM line as a list of the BomCols values after Line."""
     rows = []
     snap = fixed + moving
@@ -8408,7 +8963,8 @@ def BomRows(g, fixed, moving):
             made.setdefault(it.PartKey, []).append(it)
     madeRows = []
     for key, stem in sorted(PartFiles.items(), key=lambda kv: kv[1]):
-        its = made[key]
+        fb = key.endswith("Metal") and key[:-5] in PrintedNow      # ADDED (#409): a printed part's metal fallback
+        its = made[key[:-5] if fb else key]
         m = re.match(r"^(\d+-\d+)_(.+?)_v(\d+)_(?:(.*)_)?(\d+)pcs_(.+)$", stem)
         assert m, "BoM: PartFiles name %s does not parse" % stem
         cid, part, ver, mat, npcs, proc = m.groups()
@@ -8416,9 +8972,9 @@ def BomRows(g, fixed, moving):
         q = [0, 0, 0]
         for it in its:
             q[BomTower(it)] += 1
-        d = BomDims(its[0])
-        if proc.startswith("N0.4_"):
-            mat, proc = proc[len("N0.4_"):], "printed (FFF, 0.4 mm nozzle)"
+        d = BomDims((metal or {}).get(key, its[0]))       # CHANGED (#409): a metal fallback's own size
+        if proc.startswith("N0.4_") or proc.startswith("N0.6_"):     # CHANGED (#409): PET-CF on the 0.6 nozzle
+            mat, proc = proc[len("N0.4_"):], "printed (FFF, %s mm nozzle)" % proc[1:4]
             vendor = "in house"
         else:
             mat = mat.replace("_", " ").replace("6061", "6061-T6")
@@ -8427,6 +8983,11 @@ def BomRows(g, fixed, moving):
         size = ("cut length %s mm (section %s x %s)" % (BomMm(d[0]), BomMm(d[1]), BomMm(d[2])) if "stock" in proc
                 else "%s x %s x %s mm (bounding box)" % tuple(BomMm(v) for v in d))
         st, dec, note = BomMadeStatus.get(key, ("CHOSEN", "-", ""))
+        if fb:
+            st, dec, note = ("FALLBACK", "testing", "the metal version of %s, not ordered: made only if testing shows the "
+                                                    "print is not enough (owner 2026-12-08, #409); %s" % (
+                                                        PartFiles[key[:-5]].split("_")[0],
+                                                        PrintedNow[key[:-5]].get("MetalNote", "")))
         if proc == "TBD":
             dec = "#326" if dec == "-" else dec + ", #326"
         note = ("; ".join(x for x in (note, "STEP: %s.step" % stem) if x))
@@ -8527,7 +9088,9 @@ def BomRows(g, fixed, moving):
              "M3 button head screw (ISO 7380)", "M3 stud (DIN 976 threaded rod)", "M3 nut", "M3 washer", "M4 screw",
              "M4 flat head screw (ISO 10642)", "M4 cup-point set screw, nylon patch",
              "M5 screw", "M5 flat head screw (ISO 10642)", "M5 nut", "M5 washer", "M5 star washer", "M5 T-nut for 2020",
-             "steel angle")     # CHANGED (#430): the flat head M4s; CHANGED (#427, #416): no rivet nuts
+             "steel angle") + tuple("%s heat-set insert, brass, tapered, %.1f installed (McMaster %s)" % (
+                 sz, Inserts[sz]["L"], Inserts[sz]["PN"]) for sz in sorted(Inserts))
+    # CHANGED (#430): the flat head M4s; CHANGED (#427, #416): no rivet nuts; ADDED (#409): the heat-set inserts
     assert set(fast) <= set(order), "BoM: fastener kind not ordered: %s" % sorted(set(fast) - set(order))
     for kind in order:
         if kind not in fast:
@@ -8543,6 +9106,16 @@ def BomRows(g, fixed, moving):
                              "-", "ASSUMED", "#441", "cut from M3 rod, %.0f mm in all (a 500 mm length; part number not chosen); " % (
                                  sum(fast[kind]) * StudLen[0]) +
                              "threadlocked into the sole; used in: " + "; ".join(uses[kind])])
+            continue
+        if "heat-set insert" in kind:       # ADDED (#409): McMaster's tapered brass inserts for plastic
+            sz = kind.split()[0]
+            fastRows.append(["Fasteners", kind] + Cols(fast[kind]) +
+                            ["pcs", "%.1f installed" % Inserts[sz]["L"], "brass", "bought", "McMaster-Carr",
+                             Inserts[sz]["PN"], "CHOSEN", "#409",
+                             "pack of %d, $%.2f (read 2026-12-08); hole printed at %.2f, opened with a %s drill, set %.1f "
+                             "under the face with a soldering iron; used in: %s" % (
+                                 Inserts[sz]["Pack"], Inserts[sz]["Price"], Inserts[sz]["Hole"], Inserts[sz]["Drill"],
+                                 InsertRecess, "; ".join(uses[kind]))])
             continue
         if kind.startswith("M2 x "):        # ADDED (#460): the block screws, one line per length
             fastRows.append(["Fasteners", kind.replace(" screw,", " screw, socket head,")] + Cols(fast[kind]) +
@@ -8804,6 +9377,10 @@ def HoleRecords(it, fasts):
                 s0 = 0.0                    # the flush head's face: the hole starts at p0
             elif op == "cbore":
                 s0 = -(extra[1] - 1.0)      # the counterbore's mouth
+                # CHANGED (#409): where the part's face meets the counterbore (a part shorter than the counterbore's
+                # drawn depth, 15-87's metal fallback, starts later), and the washer's seat under the head
+                a0_ = AxisSpan(f, extra[0], s1, it.Shape, s0 - 1.0)[0]
+                s0 = max(s0, a0_)
             rec = dict(f=f, op=op, extra=extra, r=r, entry=f.P0 + f.D * s0, s0=s0, depth=s2 - s0,
                        thru=(op in ("clear", "csk", "cbore", "slot") or s1 > s2 + 0.05), s1=s1)
             if op == "tap":
@@ -8915,7 +9492,10 @@ def RecLine(n, rec, bbMin, it, key):
     elif op == "csk":
         what = "%.1f clearance, 90 deg countersink to %.2f (%s flat head flush)" % (dia, fd["Fhcs"] + 0.2, f.Size)
     elif op == "cbore":
-        what = "%.1f clearance, counterbore %.1f x %.1f deep" % (dia, 2 * rec["extra"][0], rec["extra"][1] - 1.0)
+        wsh = rec["extra"][2] if len(rec["extra"]) > 2 else 0.0
+        what = "%.1f clearance, counterbore %.1f x %.2f deep" % (dia, 2 * rec["extra"][0], -rec["s0"] + wsh) + (
+            " (its floor seats an M4 washer %.0f OD x %.1f under the head, ISO 7089)" % (TieJoint["P"]["Washer"][0], wsh)
+            if wsh else "")
     elif op == "tap" and proc == "machined" and BomMadeVendor.get(key, "").startswith("SendCutSend (CNC)"):
         # CHANGED (#460, coordinator 2026-12-08, #461's requote): SendCutSend's billet tapping is roll-tapped (form
         # tap): the STEP draws the hole at the major diameter (BilletTap), and the vendor drills it to its own size
@@ -8927,6 +9507,12 @@ def RecLine(n, rec, bbMin, it, key):
             "" if rec["thru"] else " x %.1f deep" % (rec["s1"] - rec["s0"]))
     elif op == "pilot":
         what = "%.1f pilot for a self-tapping %s, %.1f deep" % (dia, f.Size, rec["s1"] - rec["s0"])
+    elif op == "insert":       # ADDED (#409)
+        ins = Inserts[f.Size]
+        what = ("%.2f printed, %s, opened with a %s drill; a heat-set insert %s x %.1f (McMaster %s, %.1f installed) set "
+                "%.1f under the face with a soldering iron, square to the face" % (
+                    dia, "through" if rec["thru"] else "%.1f deep" % (rec["s1"] - rec["s0"]), ins["Drill"], f.Size,
+                    fd["Pitch"], ins["PN"], ins["L"], InsertRecess))
     else:
         what = "slot (in the part's profile)"
     if proc == "laser":
@@ -8938,7 +9524,8 @@ def RecLine(n, rec, bbMin, it, key):
         if op == "tap" and IsEdgeTap(f, it):
             how = "in house, on the mill: drill and tap the edge (the edge-tap rule)"
     elif proc == "printed":
-        how = "printed" if op != "tap" else "printed at the tap drill, tapped by hand"
+        how = {"tap": "printed at the tap drill, tapped by hand", "insert": "printed, insert set in house"}.get(
+            op, "printed")
     elif proc == "machined" and BomMadeVendor.get(key, "").startswith("SendCutSend (CNC)") and op == "tap":
         how = "SendCutSend CNC tapping (roll tap): %s, %s" % (f.Size, "through" if rec["thru"] else "%.1f deep" % rec["thread"])
     else:
@@ -9357,6 +9944,57 @@ def WriteBom(path, rows):
 
 
 # ---------------------------------------------------------------------------------------------------- output
+def PosedItem(it, fasts, down):
+    """ADDED (#409): a printed part's item turned into its print pose (down to -z, about the origin), with the screws of
+    the fastener table that name it turned alike, so the notes and the STEP share the print frame."""
+    rot = FreeCAD.Rotation(down, V(0, 0, -1))
+    sh = it.Shape.copy()
+    sh.rotate(V(0, 0, 0), rot.Axis, math.degrees(rot.Angle))
+    out = Item(it.Name, it.Group, sh, it.Role, it.Color, it.Mover, it.PartKey)
+
+    def Turn(v):
+        w = rot.multVec(v)
+        return V(*(round(c, 9) for c in (w.x, w.y, w.z)))
+
+    fs = [Fast(f.Label, f.Size, f.Kind, Turn(f.P0), Turn(f.D), f.L, f.Stack, f.Mover, f.Note)
+          for f in fasts if any(st[0] == it.Name for st in f.Stack)]
+    return out, fs
+
+
+def MetalStack(f):
+    """ADDED (#409): a screw's stack as the metal fallback of a printed part has it: an insert's hole becomes the metal
+    hole its entry names, a clearance drawn over size for printing (PrintClear) the ISO 273 medium one."""
+    st = []
+    for nm, op, extra in f.Stack:
+        if op == "insert":
+            op, extra = extra
+        elif op == "clear" and extra is not None and abs(extra - PrintClear.get(f.Size, -1.0)) < 1e-9:
+            extra = None
+        st.append((nm, op, extra))
+    return st
+
+
+def MetalFallback(it, fasts, key):
+    """ADDED (#409): the metal fallback of a printed part: its shape before its holes (ApplyHoles keeps it) with the
+    metal holes, in the model's orientation, and the fastener table's screws that name it, their stacks made metal."""
+    fs = [Fast(f.Label, f.Size, f.Kind, f.P0, f.D, f.L, MetalStack(f), f.Mover, f.Note)
+          for f in fasts if any(st[0] == it.Name for st in f.Stack)]
+    out = Item(it.Name, it.Group, getattr(it, "Raw", None) or it.Shape, "cut", it.Color, it.Mover, key)
+    sh = out.Shape
+    x0 = PrintedNow[key[:-5]].get("MetalX0")
+    if x0 is not None:          # the metal part's -x face lies here (inside the print's volume, so its gaps are larger)
+        bb = sh.BoundBox
+        sh = sh.cut(Box(bb.XMin - 1.0, x0, bb.YMin - 1.0, bb.YMax + 1.0, bb.ZMin - 1.0, bb.ZMax + 1.0))
+    for f in fs:
+        for nm, op, extra in f.Stack:
+            if nm == it.Name:
+                t_ = HoleTool(f, op, extra, out)
+                if t_ is not None:
+                    sh = sh.cut(t_)
+    out.Shape = sh.removeSplitter()
+    return out, fs
+
+
 def Main():
     g = Layout()
     fixed, refs, brackets, notch = Fixed(g)
@@ -9387,9 +10025,23 @@ def Main():
         if it.Role in ("printed", "steel", "cut") and it.PartKey:
             first.setdefault(it.PartKey, it)
             copies.setdefault(it.PartKey, []).append(it)
+    # ADDED (#409): a printed part's files are in its print pose (PrintedNow Down to -z), and its metal fallback's
+    # (key + "Metal") in the model's orientation, from the part's shape before its holes with the metal holes
+    fastsOf = {}
+    for key in sorted(PrintedNow):
+        if key not in first:
+            continue
+        mk = key + "Metal"
+        PartFiles[mk] = PrintedNow[key]["Metal"]
+        if key in SeatFits:
+            SeatFits[mk] = SeatFits[key]
+        if key in BomMadeVendor:
+            BomMadeVendor[mk] = PrintedNow[key].get("MetalVendor", BomMadeVendor[key])
+        first[mk], fastsOf[mk] = MetalFallback(first[key], fasts, mk)
+        first[key], fastsOf[key] = PosedItem(first[key], fasts, PrintedNow[key]["Down"])
     parts, recsOf, shopNotes = {}, {}, {}
     for key, it in first.items():
-        recsOf[key] = HoleRecords(it, fasts)
+        recsOf[key] = HoleRecords(it, fastsOf.get(key, fasts))
         sh, nts = ShopShape(key, it.Shape, recsOf[key])
         bb = it.Shape.BoundBox
         sh.translate(V(-bb.XMin, -bb.YMin, -bb.ZMin))
@@ -9440,7 +10092,7 @@ def Main():
     for k, cv in sorted(coverOf.items()):
         if not cv:
             continue
-        txt = WritePartNotes(None, k, first[k], shopNotes[k], fasts, textOnly=True)
+        txt = WritePartNotes(None, k, first[k], shopNotes[k], fastsOf.get(k, fasts), textOnly=True)
         untagged += ["%s (%s %s d %.2f)" % (PartFiles[k], c["tag"], c["kind"], 2 * c["r"])
                      for c in NotesCoverCheck(k, first[k], txt, cv)]
     bad += len(untagged)
@@ -9467,7 +10119,7 @@ def Main():
     open(base + "_checks.txt", "w", encoding="ascii", newline="\n").write(
         "\n".join(checks) + "\n\n%d check(s) failed, %d warning(s)\n" % (bad, warn))
     # ADDED (#376): the BoM, from the same snapshot (docs/storage/BOM.md)
-    bom = BomRows(g, fixed + madeRefs, moving)
+    bom = BomRows(g, fixed + madeRefs, moving, {k: v for k, v in first.items() if k.endswith("Metal")})
     WriteBom(os.path.join(outDir, BomFile), bom)
     print("BoM: %d lines -> %s" % (len(bom), BomFile))
 
@@ -9505,7 +10157,7 @@ def Main():
     for key, it in sorted(first.items()):
         recs = recsOf[key]
         if recs or key in SeatFits or shopNotes[key] or coverOf[key]:      # CHANGED (#458): any round face
-            WritePartNotes(outDir, key, it, shopNotes[key], fasts)
+            WritePartNotes(outDir, key, it, shopNotes[key], fastsOf.get(key, fasts))
             nNotes += 1
         proc = PartProcess(key)
         if proc == "laser" and WriteTemplate(outDir, key, it, recs):
