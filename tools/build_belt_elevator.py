@@ -2852,8 +2852,9 @@ def IdlerGuards(g):
     bx0, bx1, by0, by1, bz0 = GD["LibBlock"]
     lib = Box(x0, x1, y0, y1, GD["LibShieldZ"], hz1).fuse(Box(bx0, bx1, by0, by1, bz0, hz0))
     # ADDED (#482 review): a key from the shield to the head plate's +x edge (LA CheekX[1]), over the plate's thickness:
-    # it bears on that edge both sides of the one screw, so the guard cannot turn about it (designed contact)
-    lib = lib.fuse(Box(LA["CheekX"][1], x0, y0, y1, hz0, hz1)).removeSplitter()
+    # it bears on that edge both sides of the one screw, so the guard cannot turn about it (designed contact); from
+    # 1.2 over the plate's underside, which the cheeks' tops reach at the top of their take-up
+    lib = lib.fuse(Box(LA["CheekX"][1], x0, y0, y1, hz0 + 1.2, hz1)).removeSplitter()
     tp = TieJoint["P"]
     fx0, fx1, fy0, fy1 = GD["CartFoot"]
     wx0, wx1, wy0, wy1 = GD["CartWall"]
