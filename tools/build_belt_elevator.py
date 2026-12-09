@@ -376,7 +376,10 @@ PartFiles = {
     "BasePost1": "15-39_Cart_base_post_1_v04_1018_bar_0.5x0.75in_1pcs_stock",
     "BasePost2": "15-40_Cart_base_post_2_v04_1018_bar_0.5x0.75in_1pcs_stock",
     # CHANGED (#436): v05, tapped M5 for the spigot's axial screw
-    "BaseBar": "15-41_Cart_base_bar_v07_1018_6.35mm_1pcs_laser",     # CHANGED (#430): v04 for the jack screw's hole
+    # CHANGED (#497): machined by Xometry in 1018, its M5 and M4 tapped and the 4.5 drilled by the vendor (it is under
+    # SendCutSend's least laser part for tapping, 24.1 x 38.1, no wider bar fits between the cartridge housing and the
+    # slide band, and SendCutSend CNC is 6061 only (#461, 2026-12-09)); the geometry is v07's
+    "BaseBar": "15-41_Cart_base_bar_v08_1018_6.35mm_1pcs_machined",     # CHANGED (#430): v04 for the jack screw's hole
     # CHANGED (#430): 6061 .187, laser, around the 3693N11 idler, with face-drilled joints
     # CHANGED (#497; coordinator ruling on #497 CS3.2, CS3.3): SendCutSend CNC, so the vendor taps and countersinks
     # them (both are under SendCutSend's least laser part for tapping, 24.1 x 38.1, and 15-43 under its least part
@@ -10327,6 +10330,7 @@ BomMadeVendor["TieBracketN"] = "McMaster-Carr"     # ADDED (#458): sawn and dril
 BomMadeVendor["TieBracketP"] = "SendCutSend (CNC)"  # ADDED (#458): machined (the owner picks SendCutSend CNC)
 # ADDED (#473; owner 2026-12-08, #472: every machined tower part SendCutSend CNC): its taps are SendCutSend's roll taps
 BomMadeVendor.update({k: "SendCutSend (CNC)" for k, v in PartFiles.items() if v.endswith("_machined")})
+BomMadeVendor["BaseBar"] = "Xometry"     # ADDED (#497): machined in 1018 (SendCutSend CNC is 6061 only)
 # ADDED (#436): the spine foot is SendCutSend CNC; the saddle and its spigot are McMaster bar, cut in house
 BomMadeVendor.update({"LibSpineFoot": "SendCutSend (CNC)", "CartSaddle": "McMaster-Carr",
                       "CartSaddleSpigot": "McMaster-Carr"})
@@ -10376,9 +10380,9 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                                                           "read; foot cut to 11.5, one 5.2 slot open at the leg's top "
                                                           "(two saw cuts and a file), 2 x 3.4 holes in the foot "
                                                           "countersunk 90 deg to 6.8"),
-                 "BaseBar": ("CHOSEN", "-", "one M4 hole for the bottom idler's jack screw (#430), drilled 3.3 and "
-                                            "tapped after the laser; one M5 hole for the saddle spigot's axial "
-                                            "screw (#436), drilled 4.2 and tapped through"),
+                 "BaseBar": ("CHOSEN", "-", "Xometry, machined from 1018 (#497): the jack screw's M4 (#430) and the "
+                                            "saddle spigot's axial M5 (#436) tapped and the post screws' holes "
+                                            "drilled by the vendor, per the drawing"),
                  # CHANGED (#410): the StorageTie is laser cut from .074 mild steel (no 37 mm flat bar question); the
                  # four 608 carriers are machined (storage lead, 2026-12-07)
                  "RailStopLib": ("CHOSEN", "-", "McMaster 8910K265 (1018, 3/16 x 1-1/4 in, 1/2 ft): cut 22.5 long, rip "
@@ -11703,6 +11707,9 @@ def RecLine(n, rec, bbMin, it, key):
             how += " (SendCutSend cannot: %s)" % scs[1]
     elif proc == "printed":
         how = "printed" if op != "tap" else "printed at the tap drill, tapped by hand"
+    elif proc == "machined" and op == "tap" and BomMadeVendor.get(key, "").startswith("Xometry"):     # ADDED (#497)
+        how = "Xometry: drill and tap per the drawing (%s, %s)" % (f.Size, "through" if rec["thru"] else
+                                                                   "%.1f deep" % rec["thread"])
     elif proc == "machined" and op == "tap" and scs[0]:
         how = "SendCutSend tap (CNC roll tap; the rule ASSUMED until #461 confirms): %s, %s" % (
             f.Size, "through" if rec["thru"] else "%.1f deep" % rec["thread"])
