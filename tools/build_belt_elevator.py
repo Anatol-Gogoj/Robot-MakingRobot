@@ -271,7 +271,7 @@ def LoadGenerator(name):
 
 IF = LoadGenerator("build_stowage_interface.py")
 
-Version = "v20261209-P"     # CHANGED (#482): the library cages built (CG), the ear keys, the idler
+Version = "v20261209-Q"     # CHANGED (#497): the library cages built (CG), the ear keys, the idler
                             # guards (GD), one short strap width; v20261209-O (#475): the C and D tube magazines (design A2): comb ledges, the
                             # magazine seat 15-89 and 15-97, the D riser, CB1's receiver on a spine bracket, C's riser
                             # tie L7 on the seat (D lifts out; C waits for CB2's fixed ends); v20261209-N (#481):
