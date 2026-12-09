@@ -1446,7 +1446,7 @@ def Main():
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
                  DiffuserCsv: "checked (spin coater lead)", OrderMd: "checked (storage lead)"}
     for ln in Lines:
-        if ln["Vendor part number"] in Read481 or "#481" in ln["Part"] or "#481" in ln["Notes"]:
+        if ln["Vendor part number"] in Read481 or any("#481" in ln[k] for k in ("Part", "Notes", "Source")):
             ln["Lead check"] = "unchecked (#481)"      # ADDED (#481): until the storage lead clears the head
         elif ln["Source"] in LeadCheck:
             ln["Lead check"] = LeadCheck[ln["Source"]]
