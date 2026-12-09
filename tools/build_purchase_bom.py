@@ -1964,8 +1964,8 @@ def Apply497():
             ln["Notes"] = "NOT NEEDED (#497): %s. " % FlatGone497[pn] + ln["Notes"]
             continue
         if pn in FlatUse497 and ln["Vendor"] == "McMaster-Carr":
-            ln["Notes"] = FlatUse497[pn] + " (#497: the counts as the fastener table now has them; McMaster's 91294A "
-                                           "meets DIN 7991, read 2026-12-09). " + ln["Notes"]
+            ln["Notes"] = (FlatUse497[pn] + " (#497: the counts as the fastener table now has them; McMaster's 91294A "
+                           "meets DIN 7991, read 2026-12-09). " + ln["Notes"])
             continue
         if ln["Part"].startswith("M3 x 8 socket head (6: the StorageTie to its brackets, 4; 15-88 to the head plate"):
             ln["Part"] = ("M3 x 8 socket head (4: the StorageTie to its brackets; #497 moved 15-88's two to M3 x 30, "
