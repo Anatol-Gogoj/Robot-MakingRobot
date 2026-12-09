@@ -990,7 +990,8 @@ plate as steel). That is 0.27 kg static per tower.
     order when named is Z, lid, Y, B, gripper, X, U, A, then C.
 22. After any Z crash at a tower (#441), before the tower moves again: support carriage A by hand or lower it to its
     stop, since a sheared wheel pin frees the shaft and the heavier side runs down. Then check the wheel pin, the shaft
-    at the pin (twist, an oval hole), the wheel's teeth, and the housing's left wall and rib (the worm's thrust). The Z
+    at the pin (twist, an oval hole), the wheel's teeth, the housing's left wall and rib (the worm's thrust), and the
+    15-31 seats: an unbounded Z stall bends the 4.0 ligament over each 608 past yield (#473). The Z
     float over the towers is bounded at 110 N (#446, `TowerLoads` `FloatBoundN`), which every tower member carries
     with a factor of 1.5. An unbounded Z stall (`FaultDownN`) puts about 14.6 N.m on the wheel, past the pin's
     10.7 N.m. A spare wheel and a spare shaft length are kept; `ASSEMBLY.md` has the swap.

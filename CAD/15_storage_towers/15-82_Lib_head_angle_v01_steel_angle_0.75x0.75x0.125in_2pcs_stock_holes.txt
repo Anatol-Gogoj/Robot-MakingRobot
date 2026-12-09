@@ -4,8 +4,8 @@ Frame: millimetres from the corner of the part's bounding box, as in 15-82_Lib_h
 Process: stock. Size 14.00 x 8.97 x 19.05.
 
 Holes of the fastener table (screw size x length, head kind: joint):
-  H1       7.00     5.80    10.05  +y   4.5 clearance, through; drill (M4 x 7 SHCS: library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 from the plate into the angle each)
-  H2       7.00     3.00    19.05  -z   M4 x 0.7 tapped through, tap drill 3.3; drill and tap (M4 x 8 SHCS: library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 from the plate into the angle each)
+  H1       7.00     5.80    10.05  +y   4.5 clearance, through; in house: drill (M4 x 7 SHCS: library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 from the plate into the angle each)
+  H2       7.00     3.00    19.05  -z   M4 x 0.7 tapped through, tap drill 3.3; in house: drill and tap (SendCutSend cannot: a stock part (SendCutSend does not cut or tap stock bar, tube or angle)) (M4 x 8 SHCS: library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 from the plate into the angle each)
 
 Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
   none

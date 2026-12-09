@@ -256,7 +256,9 @@ def LoadGenerator(name):
 
 IF = LoadGenerator("build_stowage_interface.py")
 
-Version = "v20261208-J"     # CHANGED (#458): the StorageTie's end joints (TieJoint); v20261208-I (#460): both MGN7H screw columns (RailX 243, 1/4 in carriage plates, square
+Version = "v20261208-K"     # CHANGED (#473): the cheeks' 3.0 ligament, M3 nuts on the pad arms' root screws,
+                            # SendCutSend's taps; v20261208-J (#458): the StorageTie's end joints (TieJoint);
+                            # v20261208-I (#460): both MGN7H screw columns (RailX 243, 1/4 in carriage plates, square
                             # -x end, 8 clamp bars); v20261208-H (#427): every screw's holes and the part files;
                             # v20261208-G (#441): worm stage
                             # pinned, held down and located; v20261208-F (#442) put
@@ -277,27 +279,27 @@ PartFiles = {
     "LibSpineFin": "15-12_Lib_spine_fin_v05_6061_4.76mm_1pcs_laser",
     # CHANGED (#442): v04, grown into the library sole plate under the whole library tower (SI.Soles), with its holes
     # CHANGED (#441): v05, the worm housing's 4 holes tapped M3 at the floor's corners (were M3 countersunk from below)
-    "LibBasePlate": "15-13_Lib_sole_plate_v06_6061_6.35mm_1pcs_laser",
+    "LibBasePlate": "15-13_Lib_sole_plate_v07_6061_6.35mm_1pcs_laser",
     # CHANGED (#417): v04, the web joins the arm. CHANGED (#439): v05, its wide part over the wider cheeks (to x 132.75)
     "LibHeadPlate": "15-14_Lib_head_plate_v07_6061_4.76mm_1pcs_laser",     # CHANGED (#458): 2 x M3 counterbores
     # CHANGED (#439): the cheeks hang on draw screws and differ (LA CheekXSide): 15-15 is the hub (-y) cheek, v04, and
     # the plain (+y) cheek is 15-68
-    "LibIdlerCheek": "15-15_Lib_idler_cheek_hub_v05_6061_6.35mm_1pcs_laser",
-    "LibIdlerCheekPlain": "15-68_Lib_idler_cheek_plain_v02_6061_6.35mm_1pcs_laser",
+    "LibIdlerCheek": "15-15_Lib_idler_cheek_hub_v06_6061_6.35mm_1pcs_laser",
+    "LibIdlerCheekPlain": "15-68_Lib_idler_cheek_plain_v03_6061_6.35mm_1pcs_laser",
     # CHANGED (#436): v04, the blind 22 H7 seat with a 19.6 lip hole (the floating bearing); the owner mills it
-    "ShaftBlockLib": "15-16_Lib_shaft_block_v05_6061_10mm_1pcs_machined",
+    "ShaftBlockLib": "15-16_Lib_shaft_block_v06_6061_10mm_1pcs_machined",
     "RailStopLib": "15-17_Lib_rail_stop_v04_1018_bar_0.1875x1.25in_2pcs_stock",
     # CHANGED (#440): v04, the ear behind the pad arm's root block
-    "LibCarriagePlateA": "15-18_Lib_carriage_plate_A_v04_mild_steel_6.35mm_1pcs_laser",
-    "LibCarriagePlateB": "15-19_Lib_carriage_plate_B_v04_6061_6.35mm_1pcs_laser",
+    "LibCarriagePlateA": "15-18_Lib_carriage_plate_A_v05_mild_steel_6.35mm_1pcs_laser",
+    "LibCarriagePlateB": "15-19_Lib_carriage_plate_B_v05_6061_6.35mm_1pcs_laser",
     "LibBiasBar": "15-20_Lib_bias_bar_A_v04_mild_steel_9.53mm_1pcs_laser",
     # CHANGED (#410): v04, 17.0 deep (bias bar face). CHANGED (#439): v05 (B v04), the rack's pocket in the belt face
     # and grown in y to the rack's width (LA RackY)
     "LibTabA": "15-21_Lib_tab_A_v05_steel_6.35mm_1pcs_laser",
     "LibTabB": "15-22_Lib_tab_B_v04_6061_6.35mm_1pcs_laser",
     # CHANGED (#440): v03, the root notched over block 1's screw heads
-    "LibPadArmA": "15-23_Lib_pad_arm_A_v03_mild_steel_6.35mm_1pcs_laser",
-    "LibPadArmB": "15-24_Lib_pad_arm_B_v03_6061_6.35mm_1pcs_laser",
+    "LibPadArmA": "15-23_Lib_pad_arm_A_v04_mild_steel_6.35mm_1pcs_laser",
+    "LibPadArmB": "15-24_Lib_pad_arm_B_v04_6061_6.35mm_1pcs_laser",
     "LibPadDiscA": "15-25_Lib_pad_disc_A_v02_mild_steel_9.53mm_1pcs_laser",
     "LibPadDiscB": "15-26_Lib_pad_disc_B_v02_6061_6.35mm_1pcs_laser",
     "LibPadRingA": "15-27_Lib_pad_ring_A_v03_mild_steel_3.43mm_1pcs_laser",
@@ -309,7 +311,7 @@ PartFiles = {
     # CHANGED (#442): v03, on the sole, an L with an 8 deep foot (15 overall): machined from 5/8 in bar, not 7 mm plate
     # CHANGED (#441): v04, the blind 22 H7 seat from the cavity face with the 1.5 outboard lip
     # CHANGED (#427): v05, its holes; the cartridge's two (15-36 until v04) are the same part, so 4 pcs
-    "BearingCarrier": "15-31_Bearing_carrier_v05_6061_15mm_4pcs_machined",
+    "BearingCarrier": "15-31_Bearing_carrier_v06_6061_15mm_4pcs_machined",
     "FlangeHubSide": "15-32_Drive_flange_hub_side_v04_2pcs_N0.4_PETG",
     "FlangePlainSide": "15-33_Drive_flange_plain_side_v04_2pcs_N0.4_PETG",
     # CHANGED (#430): v04, the relief round the bottom idler axle's nut (PC NutRelief)
@@ -342,8 +344,8 @@ PartFiles = {
     "IdlerHeadCD": "15-43_Cart_idler_head_v05_6061_4.75mm_1pcs_laser",
     # CHANGED (#439): v04, the belt groove and the rack's recess in the plate's inner face (PC Groove); (#460) v06: the
     # 1/4 in plate with a square -x end, both block screw columns and their bar pockets
-    "CarriageArmC": "15-44_Cart_carriage_C_v06_6061_1pcs_machined",
-    "CarriageArmD": "15-45_Cart_carriage_D_v06_6061_1pcs_machined",
+    "CarriageArmC": "15-44_Cart_carriage_C_v07_6061_1pcs_machined",
+    "CarriageArmD": "15-45_Cart_carriage_D_v07_6061_1pcs_machined",
     "PadCart": "15-46_Cart_pad_v03_6061_4.76mm_2pcs_laser",
     "StorageTie": "15-47_Storage_tie_v04_mild_steel_1.88mm_1pcs_laser",     # CHANGED (#458): bracket holes
     # ADDED (#458): the StorageTie's end brackets (storage lead's numbers)
@@ -355,7 +357,7 @@ PartFiles = {
     # CHANGED (#442): v02, its foot on the cartridge sole and its leg cut to 19.05 (the top stays at z 25.4)
     "IdlerBlockAngleCD": "15-59_Cart_idler_block_angle_v03_steel_angle_1x1x0.125in_1pcs_stock",
     # ADDED (#442): the cartridge sole plate, the straps that hold the soles to the bars, the bars' end angles
-    "CartSolePlate": "15-63_Cart_sole_plate_v03_6061_6.35mm_1pcs_laser",     # CHANGED (#441): v02, as 15-13 v05
+    "CartSolePlate": "15-63_Cart_sole_plate_v04_6061_6.35mm_1pcs_laser",     # CHANGED (#441): v02, as 15-13 v05
     # CHANGED (#427): J3 and J4 are 18 wide, J1 and J2 20 (SI.SoleJoints): two parts, 15-65 (20) and 15-85 (18)
     "StrapShort": "15-65_Storage_strap_short_v02_mild_steel_3.43mm_2pcs_laser",     # CHANGED (#460): .135 CRS
     "StrapShortNarrow": "15-85_Storage_strap_short_narrow_v02_mild_steel_3.43mm_2pcs_laser",
@@ -737,9 +739,10 @@ LA = dict(
     # The joint is counted rigid only while every separating force stays under the ear screws' lowest preload and the
     # arm screws' shear under their friction, under S1 and S3 (checked); under S2 the arm screws may slip into
     # bearing (reported, as #436's spigot clamps). RootScrewL: the ear screws (socket head, length under the head) and
-    # the arm screws (flat head, overall); RootHeadD: ISO 10642 head diameter, theoretical maximum (from memory of the
+    # the arm screws (flat head, overall: 25 since #473, through the arm into a nut, NutScrewL); RootHeadD: ISO 10642
+    # head diameter, theoretical maximum (from memory of the
     # standard, ASSUMED until a vendor drawing is read)
-    RootScrew=("M4", "M3"), RootTorque=(2.0, 1.0), RootScrewL=(25.0, 18.0), RootHeadD=6.72, RootHeadWall=1.0,
+    RootScrew=("M4", "M3"), RootTorque=(2.0, 1.0), RootScrewL=(25.0, 25.0), RootHeadD=6.72, RootHeadWall=1.0,
     # CHANGED (v4): A's pad disc is 9.53 steel (bias), B's 6.35 6061 (v3: both 6.35)
     # CHANGED (#410): ring A is mild steel .135 = 3.43 (SendCutSend has no .125 mild steel), ring B 6061 .125 = 3.18;
     # the ring tops stay the pad tops, so the stacks and the beams' trip heights do not move
@@ -762,7 +765,7 @@ LA = dict(
     # clamp window is v4's. The screws sit where their heads clear the beam standoffs CB1Tx and CB2Tx (#451) and arm
     # BTx, so the
     # two cheeks differ (CheekXSide; CheekX is their envelope); their 625 seats are lasered undersize and reamed 16 H7
-    CheekT=6.35, CheekX=(96.5, 132.75), CheekBelowAxle=10.0, CheekGapHub=0.75,
+    CheekT=6.35, CheekX=(96.5, 132.75), CheekBelowAxle=11.0, CheekGapHub=0.75,
     CheekXSide={"hub": (96.5, 130.0), "plain": (98.0, 132.75)}, IdlerTakeUp=2.5,
     CheekScrewX={"hub": (99.5, 127.0), "plain": (101.25, 129.75)}, CheekScrewDepth=10.0, CheekTapDrill=2.5,
     CheekScrewL=14.0, CheekScrewHead=(5.5, 3.0), HeadWebX1=126.0, EdgeWallMin=1.75, EdgeLoadFrac=0.10,
@@ -1189,6 +1192,7 @@ def CheekZ(key):
     if TowerOf(key) == "lib":
         # CHANGED (v4): the library cheeks run from 7.5 under the M5 axle (bore 2.5 and a 5 mm web) to the head plate
         # CHANGED (#439): at the lowest take-up setting, IdlerTakeUp under the head plate
+        # CHANGED (#473): 11.0 under the axle (was 10.0): the 625 seat's ligament 3.0, was 2.0 (LigamentChecks)
         return z - LA["CheekBelowAxle"], LA["HeadZ0"] - LA["IdlerTakeUp"]
     half = P["SliderH"] / 2 + P["TakeUp"]
     return z - half - P["CheekBar"][0], z + half + P["CheekBar"][1]
@@ -3494,8 +3498,10 @@ def TieChecks(g, fixed, refs):
 # length from p0 to the tip (L), and the parts it passes in order, each with what that part gets: "clear" (a clearance
 # hole, ISO 273 medium), "csk" (clearance plus a 90 deg countersink for an ISO 10642 head flush with p0), "cbore"
 # (clearance plus a counterbore), "tap" (the tap drill, ISO 2306, to the tip plus a drill point; the thread is listed in
-# the part's notes file), "pilot" (a printed part's pilot for a self-tapping screw), "slot" (a slot the part already
-# has), "bought" (a bought part with its own threads or holes: a rail, a block, the motor, a tie base). ApplyHoles() cuts
+# the part's notes file), "nut" (ADDED #473: a clearance hole through the part, with an ISO 4032 nut on its far
+# face, the entry's extra the nut's seat along the axis from p0; NutChecks), "pilot" (a printed part's pilot for a
+# self-tapping screw), "slot" (a slot the part already has), "bought" (a bought part with its own threads or holes: a
+# rail, a block, the motor, a tie base). ApplyHoles() cuts
 # the holes into the parts from this table, so the checks, the assembly STEP and the part STEPs see the same holes, and
 # HoleChecks() checks every screw against every part it joins. A screw whose hole another feature already drew (the
 # spigot clamps, the idler head, the soles) is in the table too; its cut is the same, so cutting again changes nothing.
@@ -3515,6 +3521,38 @@ FastData = dict(
 # plate, the storage lead's edge-tap rule (LA EdgeWallMin, docs/storage/INTERFACE.md); any other tapped or clearance hole
 # in metal HoleWallMetal; in a printed part HoleWallPrint (two 0.4 perimeters)
 HoleWallMetal, HoleWallPrint = 1.0, 0.8
+# ADDED (#473, owner 2026-12-08: "let's keep the nut replacement for through holes and then keep the SCS taps"): a
+# screw whose tapped hole already went through its part, with room for a nut on the far face as drawn, takes a
+# clearance hole and an ISO 4032 hex nut there (op "nut"). Nut: (across flats s, height m), ISO 4032 from memory of the
+# standard's table (ASSUMED until a vendor drawing is read). The screw stands NutProtrude pitches past the nut and is
+# the next length of ScrewLengths (the ISO 4762 / ISO 10642 series, from memory). NutDriverOD: the OD of a nut driver
+# or socket over the nut (ASSUMED), NutDriverReach how far it must reach clear along the axis (ASSUMED).
+NutData = {"M2": (4.0, 1.6), "M3": (5.5, 2.4), "M4": (7.0, 3.2), "M5": (8.0, 4.7)}
+# a nylon-insert lock nut where the joint can back off (the storage lead: the idler axles), ISO 10511 from memory of
+# the standard's table (ASSUMED)
+NylockData = {"M3": (5.5, 4.0), "M4": (7.0, 5.0), "M5": (8.0, 5.0)}
+# the hex key or driver on the head (HexKeyOD: a hex driver's shank, ASSUMED), over NutDriverReach along the axis
+HexKeyOD = {"M2": 3.0, "M3": 4.0, "M4": 5.0, "M5": 6.0}
+# a nut's thread strip, taken as its proof load (ISO 898-2, from memory, ASSUMED): proof stress (MPa) x the screw's
+# tensile stress area (ISO 898-1). ISO 4032 class 8 (800); ISO 10511 thin nylocks class 05 (500)
+NutProof = {"hex": 800.0, "nylock": 500.0}
+# ADDED (#473, review): an ISO 7089 washer under every nut (OD, thickness; from memory, ASSUMED): an M3 nut's own face
+# (dw about 4.6) on a 3.4 hole would bear about 295 MPa on 6061 at the highest preload, over its yield
+NutWasher = {"M2": (5.0, 0.3), "M3": (7.0, 0.5), "M4": (9.0, 0.8), "M5": (10.0, 1.0)}
+StressArea = {"M2": 2.07, "M3": 5.03, "M4": 8.78, "M5": 14.2}
+NutProtrude = 2.0
+ScrewLengths = (5, 6, 8, 10, 12, 14, 16, 18, 20, 22, 25, 30, 35, 40)
+NutDriverOD = {"M2": 7.0, "M3": 9.0, "M4": 11.0, "M5": 12.0}
+NutDriverReach = 25.0
+
+
+def NutScrewL(size, seat, kind="hex"):
+    """ADDED (#473): the screw length for a nut seated 'seat' from the head on its washer: through the washer and the
+    nut and NutProtrude pitches past it, rounded up to ScrewLengths (past their end, to the next whole mm)."""
+    need = seat + NutWasher[size][1] + (NylockData if kind == "nylock" else NutData)[size][1] + \
+        NutProtrude * FastData[size]["Pitch"]
+    fit = [L for L in ScrewLengths if L >= need - 1e-9]
+    return float(min(fit)) if fit else float(math.ceil(need))
 # ADDED (#427): the cut and machined parts' bearing seats and other fits, by part key: (kind, axis, centre, radius,
 # span along the axis, the open end, the fit). The model and every check keep the finished seat; the part STEP gets the
 # pilot, PilotAllow under on diameter and PilotShort short of a blind seat's floor, finished on the mill (coordinator
@@ -3546,6 +3584,8 @@ def HoleTool(f, op, extra=None, it=None):
         return None
     if op == "clear":
         return _Ax(f.P0, f.D, ClearDia(f, extra, it) / 2, -1.0, f.L + 0.01)
+    if op == "nut":          # ADDED (#473): extra is the nut's seat, not a hole size
+        return _Ax(f.P0, f.D, ClearDia(f, None, it) / 2, -1.0, f.L + 0.01)
     if op == "csk":
         rc, rk = (extra or fd["Clear"]) / 2, fd["Fhcs"] / 2 + 0.1
         cone = Part.makeCone(rk + 1.0, rc, rk + 1.0 - rc, f.P0 - f.D * 1.0, f.D)
@@ -4116,9 +4156,11 @@ def MovingFasteners(g, pads):
                           V(sx_, yFree, sz_), V(0, -s, 0), LA["RootScrewL"][0],
                           [("ArmRoot" + key, "clear"), (pl, "tap", 0.5)], key))
         for py_, pz_ in pins:
+            # CHANGED (#473): the arm's tapped hole went through it; now a clearance hole and a nut on its +x face
+            seat = LA["RootBlockX"] + LA["ArmX"][1] - LA["ArmX"][0]
             out.append(F_("library pad arm to root block: 2 x M3 flat head, 8.5 apart in y", "M3", "FHCS",
-                          V(bx0, py_, pz_), XP, LA["RootScrewL"][1], [("ArmRoot" + key, "csk"), ("PadArm" + key, "tap")],
-                          key))
+                          V(bx0, py_, pz_), XP, NutScrewL("M3", seat, PadArmNut),
+                          [("ArmRoot" + key, "csk"), ("PadArm" + key, "nut", seat)], key))
         # pad disc to arm, ring to disc
         cx, cy = g["Col"][key]
         padT = LA["PadDiscT"][key] + LA["PadRingT"][key]
@@ -4178,6 +4220,8 @@ def HoleRadius(f, op, extra, it=None):
     fd = FastData[f.Size]
     if op == "clear":
         return ClearDia(f, extra, it) / 2
+    if op == "nut":          # ADDED (#473)
+        return ClearDia(f, None, it) / 2
     if op == "csk":
         return (extra or fd["Clear"]) / 2
     if op in ("cbore", "slot"):
@@ -4756,6 +4800,7 @@ def LibStructural(g, fixed):
             F / ((cw - LA["Brg625"][1]) * LA["CheekT"]) + F * ecc / ((cw - LA["Brg625"][1]) * LA["CheekT"] ** 2 / 6), Sa,
             "the two walls beside the bearing seat")
         STR["LibIdler" + case] = F
+        STR["LibCheekF" + case] = F * max(LA["LoopY"] - ySa, ySb - LA["LoopY"]) / (ySb - ySa)     # ADDED (#473)
         # CHANGED (v4): the 5 mm shaft between the two 625s, loaded at the pulley's teeth (off centre: the hub is on +y)
         aS, bS = LA["LoopY"] - ySa, ySb - LA["LoopY"]
         LS = aS + bS
@@ -4774,6 +4819,7 @@ def LibStructural(g, fixed):
         Row("LibCommonShaft (steel 8)", case, "%.1f N, a %.1f b %.1f" % (F, a_, b_),
             F * a_ ** 2 * b_ ** 2 / (3 * Est * Iax * Ls_), dl, F * a_ * b_ / Ls_ / Zax, LA["SSt"])
         Rp = F * a_ / Ls_
+        STR["ShaftBlockRp" + case] = Rp          # ADDED (#473): for LigamentChecks
         Row("ShaftBlockLib (6061)", case, "%.1f N" % Rp, None, None,
             max(Rp / (22.0 * 7.0), Rp / (P["ShaftBlockW"] * LA["PillowT"])), Sa, "608 seat and section")
     # S3 at the head plate's corner and the cheek's bottom corner
@@ -4831,14 +4877,22 @@ def RootPreload(i=0):
     return LA["RootTorque"][i] * 1000.0 / (kHi * d), LA["RootTorque"][i] * 1000.0 / (kLo * d)
 
 
+# ADDED (#473, storage lead 2026-12-08): the pad arm screws' nut. An ISO 10511 nylock (class 05) would hold 2515 N,
+# under the highest preload at 1.0 N.m (2222 N) x StripSF 1.3: so an ISO 4032 class 8 nut with medium threadlocker
+# (the lead's fallback), reported in the root rows
+PadArmNut = "hex"
+
+
 def RootStrip(key):
     """ADDED (#440): the strip strength (N) of the root joint's tapped threads, (ear, arm): engaged length less one
     pitch at the tip (Mat LeadIn), shear area pi d Le / 2 at 0.58 x the tapped part's yield (#436's formula)."""
     yld = Mat["StYield"] if key == "A" else Mat["AlYield"]     # plate and arm A mild steel, B 6061
     se, sa = LA["RootScrew"]
+    # CHANGED (#473): the arm screws go through the arm into an ISO 4032 class 8 nut on its +x face (PadArmNut): the
+    # strip is the nut's proof load (NutProof), the engaged length its height
     le = (min(LA["RootScrewL"][0] - LA["RootBlockY"], LA["PlateT"]) - Mat["LeadIn"][se],
-          min(LA["RootScrewL"][1] - LA["RootBlockX"], LA["ArmX"][1] - LA["ArmX"][0]) - Mat["LeadIn"][sa])
-    return tuple(math.pi * float(s[1:]) * x / 2.0 * 0.58 * yld for s, x in ((se, le[0]), (sa, le[1]))), le
+          (NylockData if PadArmNut == "nylock" else NutData)[sa][1])
+    return (math.pi * float(se[1:]) * le[0] / 2.0 * 0.58 * yld, NutProof[PadArmNut] * StressArea[sa]), le
 
 
 def ArmRootLoads(key, pad, M, F):
@@ -6045,6 +6099,12 @@ def Checks(g, fixed, refs, brackets, notch):
     hl, hb_ = HoleChecks(g, fixed, refs)      # ADDED (#427)
     out += hl
     bad += hb_
+    gl_, gb_ = LigamentChecks(g, fixed)      # ADDED (#473, from #409's parked branch: the storage lead's gate)
+    out += gl_
+    bad += gb_
+    nl_, nb_ = NutChecks(g, fixed, refs)     # ADDED (#473)
+    out += nl_
+    bad += nb_
     tl, tb_ = TieChecks(g, fixed, refs)
     out += tl
     bad += tb_
@@ -6374,16 +6434,38 @@ def Joints(g, fixed, refs=()):
             pLo, pHi = RootPreload(i)
             okS = pHi <= st[i] / Mat["StripSF"] + 1e-9
             bad += 0 if okS else 1
-            out.append("  library pad arm root %s, %s screws %s at %.1f N.m: preload %.0f..%.0f N; tapped in %s, %.2f "
+            out.append("  library pad arm root %s, %s screws %s at %.1f N.m: preload %.0f..%.0f N; %s, %.2f "
                        "engaged, strip %.0f N / %.1f = %.0f %s" % (
                            k_, nm, LA["RootScrew"][i], LA["RootTorque"][i], pLo, pHi,
-                           "mild steel" if k_ == "A" else "6061", le[i], st[i], Mat["StripSF"], st[i] / Mat["StripSF"],
+                           ("tapped in mild steel" if k_ == "A" else "tapped in 6061") if i == 0 else
+                           "into an ISO 4032 class 8 nut, medium threadlocker (#473; strip = its proof load)", le[i],
+                           st[i], Mat["StripSF"], st[i] / Mat["StripSF"],
                            "ok" if okS else "FAILED (preload over it)"))
-    tip = LA["ArmX"][0] + LA["RootScrewL"][1] - LA["RootBlockX"]
-    okT = tip <= LA["ArmX"][1] - 0.5
-    bad += 0 if okT else 1
-    out.append("  library pad arm screws: %s x %.0f flat head, tips at x %.2f, %.2f inside the arm's +x face %s" % (
-        LA["RootScrew"][1], LA["RootScrewL"][1], tip, LA["ArmX"][1] - tip, "ok" if okT else "FAILED (under 0.5)"))
+    # ADDED (#473, storage lead): the nylock the lead asked for first, against the same preload
+    pLo1, pHi1 = RootPreload(1)
+    nyl = NutProof["nylock"] * StressArea[LA["RootScrew"][1]]
+    out.append("  library pad arm screws' nut (#473): an ISO 10511 nylock (class 05, 4.0 tall) would strip at %.0f N "
+               "(proof load, ASSUMED), %.0f / %.1f = %.0f under the highest preload %.0f: not used; an ISO 4032 class 8 "
+               "nut with medium threadlocker instead (the storage lead's fallback; the arm screws can slip at S2)" % (
+                   nyl, nyl, Mat["StripSF"], nyl / Mat["StripSF"], pHi1))
+    # CHANGED (#473): through the arm, a nut on its +x face; the screw's length (NutScrewL) and its end past the nut
+    seat = LA["RootBlockX"] + LA["ArmX"][1] - LA["ArmX"][0]
+    sa = LA["RootScrew"][1]
+    Lsa = NutScrewL(sa, seat, PadArmNut)
+    past = Lsa - seat - NutWasher[sa][1] - (NylockData if PadArmNut == "nylock" else NutData)[sa][1]
+    out.append("  library pad arm screws: %s x %.0f flat head through the arm (#473), an ISO 7089 washer and an ISO "
+               "4032 nut on its +x face at x %.2f; the end stands %.2f past the nut (report; the nut, washer and "
+               "drivers are checked under Nuts on the through holes)" % (sa, Lsa, LA["ArmX"][1], past))
+    # ADDED (#473, review): the washer's bearing on the arm at the highest preload, against the arm's yield
+    wd, wt = NutWasher[sa]
+    aw = math.pi / 4 * (wd ** 2 - FastData[sa]["Clear"] ** 2)
+    for k_ in "AB":
+        yb = Mat["StYield"] if k_ == "A" else Mat["AlYield"]
+        okB = pHi1 / aw <= yb + 1e-9
+        bad += 0 if okB else 1
+        out.append("  library pad arm %s's nut washer (%.0f x %.1f on the %.1f hole, %.1f mm^2): %.0f N, %.0f MPa on the "
+                   "arm (%s yield %.0f) %s" % (k_, wd, wt, FastData[sa]["Clear"], aw, pHi1, pHi1 / aw,
+                                               "mild steel" if k_ == "A" else "6061", yb, "ok" if okB else "FAILED"))
     # the two countersunk heads on the block's -x face: apart, and inside the face (RootHeadWall)
     hR = LA["RootHeadD"] / 2
     py0, py1 = sorted(LA["RootPinY"])
@@ -7207,6 +7289,255 @@ def TieJointLoads(g, f):
         dN = [abs(x - edge) for x in n["ArmScrewX"]]
         tN = max(tN, f * levN * max(dN) / sum(d * d for d in dN))
     return dict(N=dict(t=tN, lever=levN), P=dict(t=tP, lever=levP, d=dP))
+
+
+# ADDED (#473; the storage lead's group (a), owner 2026-12-08): the joints whose tapped hole went through its part with
+# room for a nut on the far face as drawn (no geometry changed to make room): (the label's start, the part the nut
+# seats on (name start), the holes, converted to a nut). NutChecks checks every one at every state, converted or not; a
+# converted joint that fails is a FAIL, and a joint that fails stays tapped (its reason is in the report).
+NutJoints = [
+    ("library belt clamp plate and rack to the tab", "CarriageTab", "15-21 and 15-22 H1, H2", False),
+    ("library pad arm to root block", "PadArm", "15-23 and 15-24 H1, H2", True),
+    ("library head plate to spine top", "HeadAngle", "15-82 H2", False),
+    ("cartridge idler axles", "IdlerHeadCD", "15-43 H3, H4", False),
+]
+NutToolSkip = ("CageRod", "CageRing", "Spider")     # the library cages (rods, rings, spider): off to assemble
+NutKind = {"cartridge idler axles": "nylock",    # the storage lead: a nylock where the joint can back off
+           "library pad arm to root block": None}    # PadArmNut (set below RootStrip's comment)
+
+
+def NutBody(f, seat, kind="hex"):
+    """ADDED (#473): the nut (its circumscribed cylinder, so any turn of the hex is covered) and the screw's end past
+    it, for a nut seated 'seat' along the screw from p0."""
+    s_, m_ = (NylockData if kind == "nylock" else NutData)[f.Size]
+    wd, wt = NutWasher[f.Size]
+    washer = _Ax(f.P0, f.D, wd / 2, seat + 0.01, seat + wt)
+    nut = _Ax(f.P0, f.D, s_ / math.sqrt(3.0), seat + wt, seat + wt + m_)
+    tail = NutScrewL(f.Size, seat, kind)
+    return washer.fuse(nut).fuse(_Ax(f.P0, f.D, float(f.Size[1:]) / 2, seat + wt + m_,
+                                     max(tail, seat + wt + m_ + 0.01)))
+
+
+def NutChecks(g, fixed, refs):
+    """ADDED (#473): every NutJoints screw at every interface state (13 per tower and the two LibraryPadRise states;
+    the other tower at t 0): its nut's seat on the part's far face (read from the model, against the table's), the nut
+    and the screw's end past it (NutBody) at least MinGap from every part but the joint's own and the screw itself,
+    inside its owner's keep-in, out of the slide band and the head's swept volume (as InterfaceChecks); and a nut
+    driver (NutDriverOD over NutDriverReach along the axis) clear of every part at one state at least, to tighten it."""
+    out, bad = ["Nuts on the through holes (ADDED #473, the storage lead's group (a); owner 2026-12-08: a nut where the "
+                "tapped hole already went through and a nut fits as drawn, else the hole stays tapped)"], 0
+    out.append("  nut ISO 4032 (ISO 10511 nylock on the idler axles; each taken as its circumscribed cylinder) and the "
+               "screw's end %.0f pitches past it, at least %.1f from every other part and payload zone at every state; "
+               "a nut driver (%s) over the nut and a hex driver (%s) on the head, %.0f along the axis, both clear at "
+               "one state at least, to assemble (ASSUMED sizes). Thread strip: in the nut (the joint rows)" % (
+                   NutProtrude, P["MinGap"], ", ".join("%s OD %.0f" % kv for kv in sorted(NutDriverOD.items())),
+                   ", ".join("%s OD %.0f" % kv for kv in sorted(HexKeyOD.items())), NutDriverReach))
+    tol = IF["Tol"]
+    keep, _ = IF["KeepInSolids"]()
+    groupSolid = {}
+    for n_, s_ in keep.items():
+        grp = IF["GroupOf"][n_]
+        groupSolid[grp] = s_ if grp not in groupSolid else groupSolid[grp].fuse(s_)
+    sb = SI.SlideBand
+    band = Box(sb["RigidX"], sb["RigidX"] + 50.0, -50.0, 600.0, sb["FloorZ1"], sb["Z1"])
+    head = IF["HeadVolumes"](SI.HeadPassFail)
+    padLimit = SI.Faces["S0"] - SI.Item["BarePitch"] + 1e-6
+    stat = {}       # (joint index, screw key) -> dict
+    for tower, t in InterfaceStates(g):
+        other = "cart" if tower == "lib" else "lib"
+        mv, pads = Moving(g, tower, t)
+        mvO, padsO = Moving(g, other, 0.0)
+        allPads = dict(pads)
+        allPads.update(padsO)
+        # CHANGED (storage lead): the payload too. A stack zone is the column's whole height; at a state its payload
+        # stands on the pad, so the zone is taken from the column's pad top up (a nut under its own pad is in the
+        # zone's envelope, never in the payload)
+        items = []
+        for it in list(fixed) + list(refs) + mv + mvO:
+            k_ = it.Name[len("StackZone"):] if it.Role == "zone" and it.Name.startswith("StackZone") else None
+            if k_ in allPads:
+                bz = it.Shape.BoundBox
+                it = Item(it.Name, it.Group, it.Shape.common(Box(bz.XMin - 1, bz.XMax + 1, bz.YMin - 1, bz.YMax + 1,
+                                                                 allPads[k_], bz.ZMax + 1)), "zone", it.Color)
+                if it.Shape.isNull() or not it.Shape.Solids or it.Shape.Volume < 1e-6:
+                    continue        # the pad at the zone's top: no payload
+            items.append(it)
+        byName = {it.Name: it for it in items}
+        for f in Fasteners(g, allPads):
+            for j, (lbl, pfx, holes, conv) in enumerate(NutJoints):
+                if not f.Label.startswith(lbl):
+                    continue
+                ent = [e for e in f.Stack if e[0].startswith(pfx) and e[1] in ("tap", "nut")]
+                if not ent or ent[0][0] not in byName:
+                    continue
+                part = byName[ent[0][0]]
+                off_ = f.P0 - part.Shape.BoundBox.Center
+                key = (j, ent[0][0], round(off_.x, 2), round(off_.y, 2), round(off_.z, 2))
+                st = stat.setdefault(key, dict(j=j, nm=ent[0][0], size=f.Size, near=(99.0, ""), hits=set(),
+                                               toolOk=[], toolHit={}, seat=None, seatTab=None, n=0,
+                                               kind=NutKind.get(lbl, "hex") or PadArmNut))
+                st["n"] += 1
+                r_ = FastData[f.Size]["Clear"] / 2
+                ring = _Ax(f.P0, f.D, r_ + 0.3, -2.0, f.L + 40.0).cut(_Ax(f.P0, f.D, r_ + 0.05, -2.0, f.L + 40.0))
+                c_ = ring.common(part.Shape).BoundBox
+                seat = max((V(x, y, z) - f.P0).dot(f.D) for x in (c_.XMin, c_.XMax) for y in (c_.YMin, c_.YMax)
+                           for z in (c_.ZMin, c_.ZMax))
+                st["seat"] = seat
+                st["seatTab"] = ent[0][2] if ent[0][1] == "nut" else None
+                body = NutBody(f, seat, st["kind"])
+                line = Part.LineSegment(f.P0 - f.D * 2.0, f.P0 + f.D * (seat - 0.05)).toShape()
+                own = set(e[0] for e in f.Stack)
+                # the nut driver over the nut, and the hex key on the head (axles: the axle's own end) at once
+                drv = _Ax(f.P0, f.D, NutDriverOD[f.Size] / 2, seat + NutWasher[f.Size][1] + 0.01,
+                          seat + NutDriverReach).fuse(
+                    _Ax(f.P0, f.D, HexKeyOD[f.Size] / 2, -NutDriverReach, -0.01))
+                tHit = []
+                for o in items:
+                    if o.Name in own:
+                        # the joint's own parts: the nut stands on the seat part's face, so no gap, but no overlap
+                        for sol_, w_ in ((body, "nut"), (drv, "driver")):
+                            if Near(sol_, o.Shape, 0.0) and sol_.common(o.Shape).Volume > 0.01:
+                                (st["hits"].add("overlaps %s" % o.Name) if w_ == "nut" else tHit.append(o.Name))
+                        continue
+                    if o.Role == "bought" and Near(line, o.Shape, 0.0) and line.common(o.Shape).Edges:
+                        continue        # the screw's own axle (a bought part on the hole's axis)
+                    if Near(body, o.Shape, P["MinGap"] + 0.5):
+                        d_ = body.distToShape(o.Shape)[0]
+                        if d_ < st["near"][0]:
+                            st["near"] = (d_, "%s (%s t %.3f)" % (o.Name, tower, t))
+                    # the drivers: not through the payload (empty to assemble) nor the cage, which lifts off as one
+                    # unit for assembly and service (ASSEMBLY.md, the cages)
+                    if o.Role != "zone" and not o.Name.startswith(NutToolSkip) and Near(drv, o.Shape, 0.0):
+                        v_ = drv.common(o.Shape).Volume
+                        if v_ > 0.01:
+                            tHit.append(o.Name)
+                if tHit:
+                    st["toolHit"]["%s t %.3f" % (tower, t)] = tHit
+                else:
+                    st["toolOk"].append("%s t %.3f%s" % (tower, t, " pad %s %.1f" % (f.Mover, allPads[f.Mover])
+                                                          if f.Mover in allPads else ""))
+                own_ = OwnerOf(part)
+                rest = body.cut(groupSolid[own_])
+                if not rest.isNull() and rest.Volume > tol:
+                    st["hits"].add("%.2f mm^3 outside %s's keep-in" % (rest.Volume, own_))
+                if IF["Shared"](body, band) > tol:
+                    st["hits"].add("in the box's slide band (x > %.1f)" % sb["RigidX"])
+                for hn, hs in head.items():
+                    k = hn.split("_")[1] if "_" in hn else None
+                    if k in ("A", "B") and k in allPads and allPads[k] > padLimit:
+                        continue
+                    if IF["Shared"](hs, body) > tol:
+                        st["hits"].add("in the head's volume %s" % hn)
+    for j, (lbl, pfx, holes, conv) in enumerate(NutJoints):
+        sts = [v for k, v in sorted(stat.items()) if v["j"] == j]
+        if not sts:
+            out.append("  %s (%s): no screw found  FAILED" % (holes, lbl))
+            bad += 1
+            continue
+        why = []
+        for st in sts:
+            if st["near"][0] < P["MinGap"] - 1e-6:
+                why.append("%s's nut %.2f from %s" % (st["nm"], st["near"][0], st["near"][1]))
+            why += ["%s's nut %s" % (st["nm"], h) for h in sorted(st["hits"])]
+            if not st["toolOk"]:
+                why.append("%s: no state where both drivers reach (%s)" % (
+                    st["nm"], "; ".join("%s: %s" % (k, ", ".join(v)) for k, v in sorted(st["toolHit"].items())[:2])))
+            if conv and (st["seatTab"] is None or abs(st["seatTab"] - st["seat"]) > 0.05):
+                why.append("%s: the table's seat %s, the model's %.2f" % (st["nm"], st["seatTab"], st["seat"]))
+        fits = not why
+        st0 = sts[0]
+        near = min(sts, key=lambda x: x["near"][0])["near"]
+        nTool = min(len(x["toolOk"]) for x in sts)
+        okStates = {}
+        for x in sts:
+            okStates[x["nm"]] = set(x["toolOk"]) if x["nm"] not in okStates else okStates[x["nm"]] & set(x["toolOk"])
+        if conv:
+            bad += 0 if fits else 1
+            out.append("  %s, %s: NUT, %d screws, %s x %.0f (the nut's seat %.2f from the head); nearest %.2f (%s); "
+                       "both drivers reach at %d of %d states%s  %s" % (
+                           holes, lbl, len(sts), st0["size"], NutScrewL(st0["size"], st0["seat"], st0["kind"]),
+                           st0["seat"],
+                           near[0], near[1], nTool, st0["n"], "" if fits else ": " + "; ".join(why),
+                           "ok" if fits else "FAILED"))
+            for nm_, ss_ in sorted(okStates.items()):
+                out.append("    %s: both drivers reach all its screws at %s" % (nm_, "; ".join(sorted(ss_)) or "none"))
+        else:
+            out.append("  %s, %s: stays TAPPED, a nut does not fit as drawn: %s%s" % (
+                holes, lbl, "; ".join(sorted(set(why))[:4]) if why else "it fits now (could take a nut)",
+                "" if why else "  NOTE"))
+    out.append("")
+    return out, bad
+
+
+def LigamentChecks(g, fixed):
+    """ADDED (#473; the gate from #409's parked branch 4400318, storage lead 2026-12-08): a hard gate for every part
+    with a bearing seat (SeatFits): the ligament between the seat and the part's face in the direction the bearing
+    pushes, bent over the seat's diameter as a simply supported beam, sigma = 3 F D / (2 b t^2) with b the seat's length
+    (the generator's Creep model of the same ligament). The gate is on that model. A ring model, M = P R / pi at the
+    load with R the ligament's mean radius (D + t) / 2 (Roark, thin ring under diametral load), sigma = 6 M / (b t^2),
+    is reported beside it; it reads about 0.7..0.8 of the beam. Both at S1 and S2 against the 6061 allowable (yield /
+    YieldSF); an unbounded Z crash on a 608 carrier is reported against yield, not gated (inspect after any
+    crash). Loads,
+    each all on one seat (conservative, as Creep): the 608 carriers the drive shaft's uplift, S1 both runs at their
+    preload's upper bound, S2 one run at its S2 tension and the other at that preload, the crash SI.TowerLoads
+    FaultDownN plus a preload; the library shaft block 15-16 its share of the shaft's load (LibStructural); the idler
+    cheeks' 625s the nearer cheek's share of the idler's load, which pulls down (LibStructural)."""
+    out, bad = ["Bearing seat ligaments (ADDED #473, the gate from #409, storage lead: every part with a bearing seat; "
+                "gate on the simply supported beam, the ring model beside it)"], 0
+    tLib, tCart = LA["BeltT0"] + LA["BeltTol"], PC["BeltPreload"] + LA["BeltTol"]
+    runS2 = {"Lib": LibRunS2(g), "Cart": STR["CartRunS2"]}
+    t0 = {"Lib": tLib, "Cart": tCart}
+    crash = SI.TowerLoads["FaultDownN"]
+    aAl = Mat["AlYield"] / Mat["YieldSF"]
+    for it in fixed:
+        key = it.PartKey
+        if key not in SeatFits or (key == "BearingCarrier" and not it.Name.endswith("1")):
+            continue                         # one carrier per tower stands for its two (alike, #427)
+        dn = SeatFits[key][0]
+        if key == "BearingCarrier":
+            tw = "Lib" if it.Name.startswith("Lib") else "Cart"
+            loads = {"S1": 2 * t0[tw], "S2": runS2[tw] + t0[tw], "crash": crash + t0[tw]}
+            dirn = V(0, 0, 1)
+        elif key == "ShaftBlockLib":
+            loads = {"S1": STR["ShaftBlockRpS1"], "S2": STR["ShaftBlockRpS2"]}
+            dirn = V(0, 0, 1)
+        else:
+            loads = {"S1": STR["LibCheekFS1"], "S2": STR["LibCheekFS2"]}
+            dirn = V(0, 0, -1)
+        grp = [g_ for g_ in HoleGroups(it.Shape).values()
+               if any(f_[0] == "Cylinder" and abs(2 * f_[1] - dn) < 0.02 for f_ in g_["faces"])]
+        if not grp:
+            out.append("  %s: no %.0f seat found  FAILED" % (it.Name, dn))
+            bad += 1
+            continue
+        g_ = grp[0]
+        seat = [f_ for f_ in g_["faces"] if f_[0] == "Cylinder" and abs(2 * f_[1] - dn) < 0.02]
+        s0, s1 = min(f_[2] for f_ in seat), max(f_[3] for f_ in seat)
+        b = s1 - s0
+        c = g_["p"] + g_["d"] * ((s0 + s1) / 2)
+        seg = Part.LineSegment(c, c + dirn * 60.0).toShape().common(it.Shape)
+        ts = sorted(tuple(sorted(((e.Vertexes[0].Point - c).Length, (e.Vertexes[-1].Point - c).Length)))
+                    for e in seg.Edges)
+        if not ts:
+            out.append("  %s: no ligament over its seat  FAILED" % it.Name)
+            bad += 1
+            continue
+        t = ts[0][1] - ts[0][0]
+        sig = {k: 3 * f * dn / (2 * b * t ** 2) for k, f in loads.items()}
+        ring = {k: 6 * (f * (dn + t) / 2 / math.pi) / (b * t ** 2) for k, f in loads.items()}
+        ok = all(sig[k] <= aAl + 1e-9 for k in ("S1", "S2"))
+        bad += 0 if ok else 1
+        out.append("  %-22s 6061, %.0f seat %.2f long, ligament %.2f %s it: S1 %.0f N %.1f MPa, S2 %.0f N %.1f MPa "
+                   "(<= %.0f; ring model S1 %.1f, S2 %.1f)%s  %s" % (
+                       it.Name, dn, b, t, "over" if dirn.z > 0 else "under", loads["S1"], sig["S1"], loads["S2"],
+                       sig["S2"], aAl, ring["S1"], ring["S2"],
+                       "; an unbounded Z crash, %.0f N, %.0f MPa (ring %.0f) against the yield %.0f: %s" % (
+                           loads["crash"], sig["crash"], ring["crash"], Mat["AlYield"],
+                           "holds" if sig["crash"] <= Mat["AlYield"] else
+                           "yields, reported, not gated (inspect the 15-31 seats after any crash)")
+                       if "crash" in loads else "", "ok" if ok else "FAILED"))
+    out.append("")
+    return out, bad
 
 
 def TieJointStiffness(g):
@@ -8097,6 +8428,8 @@ BomMadeVendor["LibArmRootB"] = "McMaster-Carr"     # ADDED (#427)
 BomMadeVendor["BarEndAngle"] = "McMaster-Carr"     # ADDED (#442): cut and drilled by hand from steel angle
 BomMadeVendor["TieBracketN"] = "McMaster-Carr"     # ADDED (#458): sawn and drilled by hand from 6061 bar
 BomMadeVendor["TieBracketP"] = "SendCutSend (CNC)"  # ADDED (#458): machined (the owner picks SendCutSend CNC)
+# ADDED (#473; owner 2026-12-08, #472: every machined tower part SendCutSend CNC): its taps are SendCutSend's roll taps
+BomMadeVendor.update({k: "SendCutSend (CNC)" for k, v in PartFiles.items() if v.endswith("_machined")})
 # ADDED (#436): the spine foot is SendCutSend CNC; the saddle and its spigot are McMaster bar, cut in house
 BomMadeVendor.update({"LibSpineFoot": "SendCutSend (CNC)", "CartSaddle": "McMaster-Carr",
                       "CartSaddleSpigot": "McMaster-Carr"})
@@ -8173,16 +8506,18 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                  "BearingCarrier": ("CHOSEN", "-", "machined: the carriers locate the drive shafts' 608s and so set "
                                                    "the worm-to-wheel mesh, which a laser-cut seat (+-0.127, kerf "
                                                    "taper) does not hold; the library's two and the cartridge's two are "
-                                                   "one part (#427, checked identical); the 22 H7 seat milled by the "
-                                                   "owner (2026-12-07) from the STEP's pilot; 2 x M4 tapped in the foot "
-                                                   "from below"),
+                                                   "one part (#427, checked identical); SendCutSend CNC (#472), the 22 "
+                                                   "H7 seat bored by the owner (2026-12-07) from the STEP's pilot; 2 x "
+                                                   "M4 in the foot from below, roll-tapped by SendCutSend (#473)"),
                  # ADDED (#436, #443)
                  "LibSpineFoot": ("CHOSEN", "-", "SendCutSend CNC from 6061: the foot with its integral spigot (LA "
                                                  "FootSpigot), the 2 x M5 tapped through the spigot, the 0.3 relief "
                                                  "under each rail; holes for the rail stops and the base per #427"),
                  "ShaftBlockLib": ("CHOSEN", "-", "machined: the floating bearing's blind 22 H7 seat, 8.5 deep from "
-                                                  "the +y face, a 19.6 hole through the -y lip; the owner mills it "
-                                                  "(knee mill, boring head); its blank and base holes per #427, #442"),
+                                                  "the +y face, a 19.6 hole through the -y lip; SendCutSend CNC "
+                                                  "(#472) with the seat as a pilot, which the owner bores (knee mill, "
+                                                  "boring head); its base holes per #427, #442, roll-tapped by "
+                                                  "SendCutSend (#473)"),
                  "CartSaddle": ("CHOSEN", "-", "McMaster 9143K19 (1018, 3/4 x 3/4 in, 1/2 ft): cut to length, the -x "
                                                "face ground to the drawn width, a 5.5 hole along its axis, the 0.3 x 3 "
                                                "relief band under each rail at its top"),
@@ -8279,7 +8614,8 @@ def BomFasteners(g, n, items):
         ("library pad arm root block to plate ear: 2 x M4 socket head, 8 apart in z", 0,
          [("M4 screw", 2 * n["LibPadArm"])]),
         ("library pad arm to root block: 2 x M3 flat head, 8.5 apart in y", 0,
-         [("M3 flat head screw (ISO 10642)", 2 * n["LibPadArm"])]),
+         [("M3 flat head screw (ISO 10642)", 2 * n["LibPadArm"]), ("M3 nut", 2 * n["LibPadArm"]),
+          ("M3 washer", 2 * n["LibPadArm"])]),     # nuts and washers: #473
         ("library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge", 0,
          [("M3 flat head screw (ISO 10642)", 2 * n["LibPadDisc"])]),
         ("library pad ring to disc: 3 x M3 flat head, tapped in the disc", 0,
@@ -8739,6 +9075,148 @@ H7Up = {22.0: 0.021, 16.0: 0.018}      # ISO 286-2, H7 upper deviation for 18..3
 ClearCoarse = {"M2": 2.6, "M3": 3.6, "M4": 4.8, "M5": 5.8}      # ISO 273 coarse (from memory of the standard)
 LaserVendorTap = {"M2": 1.66, "M3": 2.60, "M4": 3.41, "M5": 4.32}   # SendCutSend sheet tapping (services/tapping, 2026-12-08)
 BilletTap = {"M3": 3.0, "M4": 4.0, "M5": 5.0}                   # SendCutSend billet (CNC) tapping: draw the major diameter
+# ADDED (#473; owner 2026-12-08: "keep the SCS taps"): which tapped holes SendCutSend taps. Read 2026-12-08:
+# - sendcutsend.com/services/tapping, sheet: "Model your hole at the size listed below for the tap you want" (M2 1.66,
+#   M3 2.60, M4 3.41, M5 4.32: LaserVendorTap), which it resizes to its drill; "Tapping direction is perpendicular to
+#   the main surface only" (no edge taps); thread depth at most 3 x the tap diameter (ScsTapDepthD).
+# - the material pages' TAPPING SPECIFICATIONS, per thickness (sendcutsend.com/materials/6061-aluminum and
+#   /materials/mild-steel, A36/1008): the smallest tap, "Tapping Min Hole to Edge" (the hole's centre stands at least
+#   "Tap hole size/2 +" it from the material's edge) and "Min Flat Part Size Tapping" 0.949 x 1.5 in for every thickness
+#   (ScsSheetTap, ScsTapMinPart). Keyed by the nominal thickness in inches: (the smallest metric tap's diameter, the
+#   tap hole to edge in inches). 6061 .125's smallest is 1-64 (under M2).
+# - billet (CNC), the same tapping page and sendcutsend.com/guidelines/cnc-machining: holes drawn at the listed size,
+#   M3 3.000, M4 4.000, M5 5.000 (BilletTap: the major diameter, "simple holes"); "Keep tapped hole centers at least
+#   1.5x the tap diameter from any part edge or shoulder" (ScsTapEdgeD; reported, not gated: SendCutSend's CNC tapping
+#   panel accepted 15-11's, 15-16's and 15-31's tapped holes, some under it, in #461's quote); thread at most 3 x d.
+# - nothing on stock tube, bar or angle: those are in-house parts (the spine tubes' rail holes among them).
+# A laser hole SendCutSend taps also goes through the sheet's blank (a laser cuts through): a blind one is in house.
+# The tap hole's distance to the edge is taken to every other face of the part, holes included (CentreDist).
+ScsSheetTap = {"6061": {0.125: (2.0, 0.038), 0.187: (2.0, 0.056), 0.250: (2.5, 0.075)},
+               "steel": {0.074: (2.0, 0.022), 0.135: (2.0, 0.041), 0.187: (2.0, 0.056), 0.250: (2.5, 0.075),
+                         0.375: (6.0, 0.113)}}
+ScsTapMinPart = (0.949 * 25.4, 1.5 * 25.4)
+# ADDED (#473, review): the two soles are quoted in MIC-6 cast plate (the purchase BoM, #442's flatness); its page
+# (sendcutsend.com/materials/mic-6-cast-aluminum, read 2026-12-08) gives at .250 in: smallest tap 4-40 (M3 is larger),
+# tap hole to edge .075 in, the same least part. A sole's tap must meet both its 6061 and its MIC-6 spec
+ScsSheetTap["mic6"] = {0.250: (3.0, 0.075)}
+ScsAlsoMat = {"LibBasePlate": "mic6", "CartSolePlate": "mic6"}
+# ADDED (#473, storage lead: the nut's clearance hole one SendCutSend's laser can cut): the material pages' "Min hole
+# size" (in), per nominal thickness, read 2026-12-08 (sendcutsend.com/materials/6061-aluminum, /materials/mild-steel);
+# ASSUMED until #461's quote confirms. Used for the nut joints' holes only (the other clearance holes keep ClearDia's
+# rule: lasered at the sheet's thickness or more)
+ScsMinHole = {"6061": {0.125: 0.050, 0.187: 0.075, 0.250: 0.088},
+              "steel": {0.074: 0.028, 0.135: 0.051, 0.187: 0.070, 0.250: 0.095, 0.375: 0.188}}
+
+
+def ScsLaserHole(key, sh, dia):
+    """ADDED (#473): True if SendCutSend's laser cuts a hole this size in this sheet part (ScsMinHole)."""
+    mat = ScsMaterial(key)
+    if mat is None or BomMadeVendor.get(key, "") != "SendCutSend" or PartProcess(key) != "laser":
+        return False
+    t = PartThick(key, sh) / 25.4
+    tin = min(ScsMinHole[mat], key=lambda x: abs(x - t))
+    return abs(tin - t) <= 0.006 and dia >= ScsMinHole[mat][tin] * 25.4 - 1e-6
+ScsTapEdgeD = 1.5
+ScsTapDepthD = 3.0
+_ScsMemo = {}
+
+
+def ScsMaterial(key):
+    """ADDED (#473): the tapping list's material of a part, from its file name: 6061, steel (mild steel, 1018) or
+    None."""
+    stem = PartFiles[key]
+    if "_6061_" in stem:
+        return "6061"
+    if "_mild_steel_" in stem or "_steel_" in stem or "_1018_" in stem:
+        return "steel"
+    return None
+
+
+def CentreDist(f, sh, s0, s1):
+    """ADDED (#473): the least distance from a hole's axis (s0..s1 along it) to any face of the part but the hole's own
+    (a cylinder or cone on its axis) and the faces across the axis (HoleWall's rule, from the centre)."""
+    seg = Part.LineSegment(f.P0 + f.D * s0, f.P0 + f.D * s1).toShape()
+    bb = seg.BoundBox
+    bb.enlarge(30.0)
+    best = 99.0
+    for fc in sh.Faces:
+        if not bb.intersect(fc.BoundBox):
+            continue
+        su = fc.Surface
+        nm_ = su.__class__.__name__
+        if nm_ == "Plane" and _Parallel(su.Axis, f.D):
+            continue
+        if nm_ in ("Cylinder", "Cone"):
+            a_, c_ = su.Axis, (su.Center if nm_ == "Cylinder" else su.Apex)
+            off = (c_ - f.P0) - f.D * (c_ - f.P0).dot(f.D)
+            if _Parallel(a_, f.D) and off.Length < 0.05:
+                continue
+        best = min(best, seg.distToShape(fc)[0])
+    return best
+
+
+def ScsTap(key, sh, rec):
+    """ADDED (#473): (True, why) if SendCutSend taps this tapped hole of part 'key' (shape sh, record rec of
+    HoleRecords), else (False, why not). See ScsSheetTap."""
+    f = rec["f"]
+    mk = (key, f.Label, f.Size, round(rec["s0"], 2), tuple(round(x, 2) for x in (rec["entry"] - V(
+        sh.BoundBox.XMin, sh.BoundBox.YMin, sh.BoundBox.ZMin))), AxisName(f.D))
+    if mk in _ScsMemo:
+        return _ScsMemo[mk]
+    d = float(f.Size[1:])
+    vendor, proc = BomMadeVendor.get(key, ""), PartProcess(key)
+    res = None
+    cd = CentreDist(f, sh, rec["s0"], rec["s0"] + rec["depth"])
+    if rec["op"] != "tap":
+        res = (False, "not a tapped hole")
+    elif proc == "machined" and vendor.startswith("SendCutSend (CNC)"):
+        th = rec["depth"] if rec["thru"] else rec["thread"]
+        if f.Size not in BilletTap:
+            res = (False, "SendCutSend's billet tapping has no %s here" % f.Size)
+        elif th > ScsTapDepthD * d + 1e-6:
+            res = (False, "thread %.1f over SendCutSend's %.0f x d" % (th, ScsTapDepthD))
+        else:
+            res = (True, "billet: thread %.1f (<= %.0f); centre %.2f from the nearest edge or shoulder%s" % (
+                th, ScsTapDepthD * d, cd, " (>= %.2f)" % (ScsTapEdgeD * d) if cd >= ScsTapEdgeD * d - 1e-6 else
+                ", under SendCutSend's %.1f x d guideline (%.2f): its tapping panel must accept it at the quote" % (
+                    ScsTapEdgeD, ScsTapEdgeD * d)))
+    elif proc == "laser" and vendor == "SendCutSend":
+        mat = ScsMaterial(key)
+        t = PartThick(key, sh)
+        tin = min(ScsSheetTap.get(mat, {0.0: None}), key=lambda x: abs(x - t / 25.4))
+        bb_ = sorted((sh.BoundBox.XLength, sh.BoundBox.YLength, sh.BoundBox.ZLength))
+        if mat is None:
+            res = (False, "material not on SendCutSend's tapping list")
+        elif abs(tin - t / 25.4) > 0.006:
+            res = (False, "%.2f %s: no SendCutSend tapping spec read for it" % (t, mat))
+        elif bb_[1] < ScsTapMinPart[0] - 1e-6 or bb_[2] < ScsTapMinPart[1] - 1e-6:
+            res = (False, "the part, %.1f x %.1f, is under SendCutSend's least part for tapping, %.1f x %.1f" % (
+                bb_[1], bb_[2], ScsTapMinPart[0], ScsTapMinPart[1]))
+        elif d < ScsSheetTap[mat][tin][0] - 1e-6:
+            res = (False, "%s is under SendCutSend's smallest tap in %.3f in %s (%.1f)" % (
+                f.Size, tin, mat, ScsSheetTap[mat][tin][0]))
+        elif key in ScsAlsoMat and (d < ScsSheetTap[ScsAlsoMat[key]][tin][0] - 1e-6 or
+                                    cd < LaserVendorTap[f.Size] / 2 + ScsSheetTap[ScsAlsoMat[key]][tin][1] * 25.4 - 1e-6):
+            res = (False, "fails SendCutSend's %s tapping spec at %.3f in (the sole may be cut from it)" % (
+                ScsAlsoMat[key], tin))
+        elif not _Parallel(f.D, SheetNormal(sh)):
+            res = (False, "an edge tap (SendCutSend taps perpendicular to the sheet's face only)")
+        elif not rec["thru"]:
+            res = (False, "blind (a laser cuts through: SendCutSend taps a sheet's through holes)")
+        elif t > ScsTapDepthD * d + 1e-6:
+            res = (False, "thread %.2f over SendCutSend's %.0f x d" % (t, ScsTapDepthD))
+        elif cd < LaserVendorTap[f.Size] / 2 + ScsSheetTap[mat][tin][1] * 25.4 - 1e-6:
+            res = (False, "centre %.2f from the nearest edge or hole, under SendCutSend's tap hole / 2 + %.3f in = %.2f"
+                   % (cd, ScsSheetTap[mat][tin][1], LaserVendorTap[f.Size] / 2 + ScsSheetTap[mat][tin][1] * 25.4))
+        else:
+            res = (True, "sheet: drawn at %.2f, centre %.2f from the nearest edge or hole (>= %.2f), %.2f thick" % (
+                LaserVendorTap[f.Size], cd, LaserVendorTap[f.Size] / 2 + ScsSheetTap[mat][tin][1] * 25.4, t))
+    else:
+        res = (False, {"stock": "a stock part (SendCutSend does not cut or tap stock bar, tube or angle)",
+                       "printed": "a printed part", "TBD": "a welded part, made in house"}.get(
+            proc, "not a SendCutSend part (%s)" % (vendor or "made in house")))
+    _ScsMemo[mk] = res
+    return res
 
 
 def PartProcess(key):
@@ -8766,7 +9244,10 @@ def SheetNormal(sh):
 
 def ClearDia(f, extra, it):
     """The clearance hole an entry cuts: the given size, else ISO 273 medium; in a laser part, opened to the sheet's
-    thickness where ISO 273 coarse allows it, so the laser cuts it (the rule SendCutSend's laser asks, #430's 4.8)."""
+    thickness where ISO 273 coarse allows it, so the laser cuts it (the rule SendCutSend's laser asks, #430's 4.8).
+    CHANGED (#473): the 6061 page's design advice ("Design holes no smaller than material thickness"); its spec table
+    lists a smaller "Min hole size" (ScsMinHole), which only the nut joints' holes use (storage lead, ASSUMED until a
+    quote confirms; ScsLaserHole). The other clearance holes keep this rule."""
     d = extra or FastData[f.Size]["Clear"]
     if it is not None and it.PartKey and PartProcess(it.PartKey) == "laser" and not extra:
         t = PartThick(it.PartKey, it.Shape)
@@ -8805,7 +9286,7 @@ def HoleRecords(it, fasts):
             elif op == "cbore":
                 s0 = -(extra[1] - 1.0)      # the counterbore's mouth
             rec = dict(f=f, op=op, extra=extra, r=r, entry=f.P0 + f.D * s0, s0=s0, depth=s2 - s0,
-                       thru=(op in ("clear", "csk", "cbore", "slot") or s1 > s2 + 0.05), s1=s1)
+                       thru=(op in ("clear", "nut", "csk", "cbore", "slot") or s1 > s2 + 0.05), s1=s1)
             if op == "tap":
                 rec["thread"] = min(f.L, s2) - s0
             recs.append(rec)
@@ -8871,7 +9352,20 @@ def ShopShape(key, sh, recs):
             if seat:
                 continue
             cone = any(f_[0] == "Cone" for f_ in g_["faces"])
-            if 2 * rmin < t - 1e-6 or not _Parallel(g_["d"], n_) or cone:
+            # ADDED (#473): a hole SendCutSend taps: drawn through at its sheet tap size (LaserVendorTap)
+            scs = [rec for rec in recs if rec["op"] == "tap" and _Parallel(rec["f"].D, g_["d"]) and (
+                (rec["f"].P0 - g_["p"]) - g_["d"] * (rec["f"].P0 - g_["p"]).dot(g_["d"])).Length < 0.05 and
+                   ScsTap(key, sh, rec)[0]]
+            if scs:
+                f = scs[0]["f"]
+                out = out.fuse(_Plug(g_, rmax + 0.001, s0, s1)).cut(
+                    _Plug(g_, LaserVendorTap[f.Size] / 2, s0 - 0.01, s1 + 0.01))
+                notes.append((g_, "SendCutSend tap"))
+            elif any(rec["op"] == "nut" and _Parallel(rec["f"].D, g_["d"]) and (
+                    (rec["f"].P0 - g_["p"]) - g_["d"] * (rec["f"].P0 - g_["p"]).dot(g_["d"])).Length < 0.05
+                    for rec in recs) and _Parallel(g_["d"], n_) and not cone and ScsLaserHole(key, sh, 2 * rmin):
+                notes.append((g_, "laser"))         # ADDED (#473): a nut joint's clearance hole, lasered
+            elif 2 * rmin < t - 1e-6 or not _Parallel(g_["d"], n_) or cone:
                 out = out.fuse(_Plug(g_, rmax + 0.001, s0, s1))
                 notes.append((g_, "in house"))
             else:
@@ -8896,7 +9390,7 @@ def ShopShape(key, sh, recs):
             notes.append((g_, "pilot"))
     if BomMadeVendor.get(key, "").startswith("SendCutSend (CNC)"):
         for rec in recs:
-            if rec["op"] == "tap":
+            if rec["op"] == "tap" and ScsTap(key, sh, rec)[0]:      # CHANGED (#473): only where SendCutSend taps
                 f = rec["f"]
                 out = out.cut(_Ax(f.P0, f.D, BilletTap[f.Size] / 2, rec["s0"] - 0.01, rec["s1"]))
                 notes.append((None, "billet tap"))
@@ -8910,17 +9404,24 @@ def RecLine(n, rec, bbMin, it, key):
     proc = PartProcess(key)
     fd = FastData[f.Size]
     dia = 2 * rec["r"]
+    scs = ScsTap(key, it.Shape, rec) if op == "tap" else (False, "")      # ADDED (#473)
     if op == "clear":
         what = "%.1f clearance%s" % (dia, ", through" if rec["thru"] else "")
+    elif op == "nut":           # ADDED (#473)
+        what = "%.1f clearance, through; an ISO 4032 %s nut on the far face, %.1f from the head" % (
+            dia, f.Size, rec["extra"])
     elif op == "csk":
         what = "%.1f clearance, 90 deg countersink to %.2f (%s flat head flush)" % (dia, fd["Fhcs"] + 0.2, f.Size)
     elif op == "cbore":
         what = "%.1f clearance, counterbore %.1f x %.1f deep" % (dia, 2 * rec["extra"][0], rec["extra"][1] - 1.0)
-    elif op == "tap" and proc == "machined" and BomMadeVendor.get(key, "").startswith("SendCutSend (CNC)"):
+    elif op == "tap" and proc == "machined" and scs[0]:
         # CHANGED (#460, coordinator 2026-12-08, #461's requote): SendCutSend's billet tapping is roll-tapped (form
         # tap): the STEP draws the hole at the major diameter (BilletTap), and the vendor drills it to its own size
         what = "%s x %.1f tapped %s, drawn at the %.1f major diameter, roll-tapped (form tap) by SendCutSend at its own "                "drill%s" % (f.Size, fd["Pitch"], "through" if rec["thru"] else "%.1f deep (full thread)" % rec["thread"],
                             BilletTap[f.Size], "" if rec["thru"] else ", %.1f deep" % (rec["s1"] - rec["s0"]))
+    elif op == "tap" and proc == "laser" and scs[0]:       # ADDED (#473)
+        what = "%s x %.1f tapped through, drawn at %.2f in the STEP (SendCutSend's sheet tap size; it drills to its " \
+               "own size)" % (f.Size, fd["Pitch"], LaserVendorTap[f.Size])
     elif op == "tap":
         what = "%s x %.1f tapped %s, tap drill %.1f%s" % (
             f.Size, fd["Pitch"], "through" if rec["thru"] else "%.1f deep (full thread)" % rec["thread"], dia,
@@ -8930,19 +9431,28 @@ def RecLine(n, rec, bbMin, it, key):
     else:
         what = "slot (in the part's profile)"
     if proc == "laser":
-        lz = (op in ("clear",) and dia >= PartThick(key, it.Shape) - 1e-6 and _Parallel(f.D, SheetNormal(it.Shape))) or (
-            op == "slot")
+        lz = (op in ("clear", "nut") and dia >= PartThick(key, it.Shape) - 1e-6 and
+              _Parallel(f.D, SheetNormal(it.Shape))) or (op == "slot") or (
+            op == "nut" and _Parallel(f.D, SheetNormal(it.Shape)) and ScsLaserHole(key, it.Shape, dia))
         how = "laser" if lz else ("in house: drill and tap" if op == "tap" else "in house: drill" + (
             " and countersink" if op == "csk" else (" and counterbore (not on SendCutSend's part)" if op == "cbore"
                                                     else "")))
         if op == "tap" and IsEdgeTap(f, it):
             how = "in house, on the mill: drill and tap the edge (the edge-tap rule)"
+        # CHANGED (#473): who taps each hole
+        if op == "tap" and scs[0]:
+            how = "SendCutSend tap (sheet tapping; the rule ASSUMED until #461 confirms)"
+        elif op == "tap":
+            how += " (SendCutSend cannot: %s)" % scs[1]
     elif proc == "printed":
         how = "printed" if op != "tap" else "printed at the tap drill, tapped by hand"
-    elif proc == "machined" and BomMadeVendor.get(key, "").startswith("SendCutSend (CNC)") and op == "tap":
-        how = "SendCutSend CNC tapping (roll tap): %s, %s" % (f.Size, "through" if rec["thru"] else "%.1f deep" % rec["thread"])
+    elif proc == "machined" and op == "tap" and scs[0]:
+        how = "SendCutSend tap (CNC roll tap; the rule ASSUMED until #461 confirms): %s, %s" % (
+            f.Size, "through" if rec["thru"] else "%.1f deep" % rec["thread"])
     else:
-        how = "drill" + (" and tap" if op == "tap" else "") + (" and countersink" if op == "csk" else "")
+        how = ("in house: " if proc in ("stock", "TBD") or op == "tap" else "") + "drill" + (
+            " and tap" if op == "tap" else "") + (" and countersink" if op == "csk" else "") + (
+            " (SendCutSend cannot: %s)" % scs[1] if op == "tap" else "")
     return "  H%-3d %8.2f %8.2f %8.2f  %-3s  %s; %s (%s x %.0f %s: %s)" % (
         n, e.x, e.y, e.z, AxisName(f.D), what, how, f.Size, f.L, f.Kind, f.Label)
 
@@ -9076,9 +9586,12 @@ def WritePartNotes(outDir, key, it, shopNotes, fasts, textOnly=False):
              "model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in." % stem,
              "Process: %s. Size %.2f x %.2f x %.2f." % (proc, bb.XLength, bb.YLength, bb.ZLength), ""]
     if proc == "laser":
-        lines.append("Laser holes are in the STEP. Holes under the sheet's thickness (%.2f), across its edge, tapped, "
-                     "countersunk or counterbored are not in the STEP: drill them in house from %s_template.pdf (print it at 100 %%), "
-                     "as this table says." % (PartThick(key, it.Shape), stem))
+        # CHANGED (#473): the holes SendCutSend taps are in the STEP at its tap size
+        lines.append("Laser holes are in the STEP, and so are the holes SendCutSend taps (at its sheet tap size: order "
+                     "the part with tapping), and a nut joint's clearance hole SendCutSend's least hole allows. Other "
+                     "holes under the sheet's thickness (%.2f), across its edge, countersunk, counterbored or tapped "
+                     "in house are not in the STEP: drill them in house from %s_template.pdf "
+                     "(print it at 100 %%), as this table says." % (PartThick(key, it.Shape), stem))
         lines.append("")
     lines.append("Holes of the fastener table (screw size x length, head kind: joint):")
     if not recs:
@@ -9174,7 +9687,9 @@ def WriteTemplate(outDir, key, it, recs):
     stem = PartFiles[key]
     n_ = SheetNormal(it.Shape)
     inh = [r for r in recs if r["op"] != "slot" and not (
-        r["op"] == "clear" and 2 * r["r"] >= PartThick(key, it.Shape) - 1e-6 and _Parallel(r["f"].D, n_))]
+        r["op"] in ("clear", "nut") and 2 * r["r"] >= PartThick(key, it.Shape) - 1e-6 and _Parallel(r["f"].D, n_)) and
+           not (r["op"] == "nut" and _Parallel(r["f"].D, n_) and ScsLaserHole(key, it.Shape, 2 * r["r"])) and
+           not (r["op"] == "tap" and ScsTap(key, it.Shape, r)[0])]      # CHANGED (#473): the nut op; SendCutSend's taps
     if not inh:
         return None
     # look along the sheet's normal from the side most screws enter
@@ -9445,6 +9960,22 @@ def Main():
                      for c in NotesCoverCheck(k, first[k], txt, cv)]
     bad += len(untagged)
     nTag = {t_: sum(1 for cv in coverOf.values() for c in cv if c["tag"] == t_) for t_ in "HSAP"}
+    # ADDED (#473): who taps each tapped hole of a laser or machined part
+    scsBy, inBy = {}, {}
+    for k, rs in sorted(recsOf.items()):
+        if PartProcess(k) not in ("laser", "machined"):
+            continue
+        for rec in rs:
+            if rec["op"] != "tap":
+                continue
+            ok_, why_ = ScsTap(k, first[k].Shape, rec)
+            (scsBy if ok_ else inBy).setdefault(k, []).append(why_)
+    scsLines = ["  (#473) tapped holes of laser and machined parts: %d tapped by SendCutSend in %d parts (each STEP has "
+                "them at its tap size: order those parts with tapping), %d tapped in house:" % (
+                    sum(len(v) for v in scsBy.values()), len(scsBy), sum(len(v) for v in inBy.values()))]
+    scsLines += ["    SendCutSend taps: %s %d" % (PartFiles[k], len(v)) for k, v in sorted(scsBy.items())]
+    scsLines += ["    in house: %s %d (%s)" % (PartFiles[k], len(v), "; ".join(sorted(set(v))))
+                 for k, v in sorted(inBy.items())]
     lines = ["Part files", "  every part STEP holds exactly one valid solid, also as written and read back (a vendor "
              "reads more as an assembly): %d parts ok" % len(parts),
              "  (#427) every copy of a part is its first copy turned, so one file makes them all: %s" % (
@@ -9458,7 +9989,7 @@ def Main():
              "every part with one has the file: %d faces in %d parts: %d fastener holes (H), %d seats (S), %d screw "
              "access holes (A), %d other (P): %s" % (
                  sum(nTag.values()), sum(1 for cv in coverOf.values() if cv), nTag["H"], nTag["S"], nTag["A"],
-                 nTag["P"], "ok" if not untagged else "FAILED: " + "; ".join(untagged)), ""]
+                 nTag["P"], "ok" if not untagged else "FAILED: " + "; ".join(untagged))] + scsLines + [""]
     at = checks.index("Not modelled") if "Not modelled" in checks else len(checks)
     checks[at:at] = lines
     outDir = os.path.join(Root, *OutDir)

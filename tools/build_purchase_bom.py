@@ -482,6 +482,40 @@ CncPrices = {
 }
 
 
+# ADDED (#473): the cut and machined parts whose SendCutSend file #473 changed: "to requote" with tapping, #461's price
+# kept in the note only (pid -> (version, what changed)). The STEPs were compared with main's (volume, area, faces): 15-11
+# and 15-87 did not change (their taps were already SendCutSend's)
+Changed473 = {
+    "15-13": ("v07", "14 tapped holes now in the STEP at SendCutSend's sheet tap size: order with tapping"),
+    "15-15": ("v06", "1.0 taller under the 625 seat (the ligament 3.0, was 2.0: 197 MPa against 184 at S2)"),
+    "15-16": ("v06", "its 2 x M4 drawn at 4.0, SendCutSend's billet size for its roll taps (was the 3.3 tap drill)"),
+    "15-18": ("v05", "2 tapped M4 now in the STEP at SendCutSend's sheet tap size: order with tapping"),
+    "15-19": ("v05", "2 tapped M4 now in the STEP at SendCutSend's sheet tap size: order with tapping"),
+    "15-31": ("v06", "its 2 x M4 drawn at 4.0, SendCutSend's billet size for its roll taps (was the 3.3 tap drill)"),
+    "15-44": ("v07", "its 3 x M3 drawn at 3.0, SendCutSend's billet size for its roll taps (was the 2.5 tap drill)"),
+    "15-45": ("v07", "its 3 x M3 drawn at 3.0, SendCutSend's billet size for its roll taps (was the 2.5 tap drill)"),
+    "15-63": ("v04", "11 tapped holes now in the STEP at SendCutSend's sheet tap size: order with tapping"),
+    "15-68": ("v03", "1.0 taller under the 625 seat (the ligament 3.0, was 2.0: 197 MPa against 184 at S2)"),
+    "15-23": ("v04", "the 2 root-block holes are 3.4 clearance holes for M3 nuts (was tapped in house), lasered: "
+                     "SendCutSend's least hole in .250 mild steel is .095 in (ASSUMED until the quote)"),
+    "15-24": ("v04", "the 2 root-block holes are 3.4 clearance holes for M3 nuts (was tapped in house), lasered: "
+                     "SendCutSend's least hole in .250 6061 is .088 in (ASSUMED until the quote)"),
+}
+Unchanged473 = {}     # parts whose holes changed but whose SendCutSend file did not (none since the nut holes are lasered)
+
+
+def Requote473(ln, pid, price, how):
+    """ADDED (#473): a line whose part #473 changed: to requote with tapping; #461's price in the note only."""
+    ver, what = Changed473[pid]
+    if PartVersion(pid) != ver:
+        Problem("%s: #473 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
+    ln["Status"] = "to requote"
+    ln["Unit price"] = None
+    ln["Price date"] = ""
+    ln["Notes"] = ("REQUOTE %s WITH SENDCUTSEND TAPPING (#473): %s. %s quoted the previous file at $%.2f each (%s). "
+                   % (ver, what, Requote461, price, how)) + ln["Notes"]
+
+
 def ApplyCnc():
     """ADDED (owner 2026-12-08): put #461's SendCutSend CNC quotes on the lines of CncPrices, Required and to buy; a
     part whose file on main is not the version quoted is a problem, not a guess."""
@@ -491,6 +525,13 @@ def ApplyCnc():
         if ln["Subsystem"] != "storage towers" or pid not in CncPrices:
             continue
         ver, price, how = CncPrices[pid]
+        if pid in Changed473:            # ADDED (#473)
+            seen.add(pid)
+            ln["Tier"] = "Required"
+            ln["Vendor"] = "SendCutSend CNC"
+            ln["Part"] = ln["Part"].replace(", fallback", "")
+            Requote473(ln, pid, price, ver + " " + how)
+            continue
         if PartVersion(pid) != ver:
             Problem("%s: main has %s, #461 quoted %s" % (pid, PartVersion(pid), ver))
             continue
@@ -517,6 +558,11 @@ def ApplyRequotePrices():
             continue
         price, how, extra = RequotePrices[pid]
         seen.add(pid)
+        if pid in Changed473:            # ADDED (#473)
+            Requote473(ln, pid, price, how)
+            continue
+        if pid in Unchanged473:          # ADDED (#473)
+            extra = extra + " %s (#473): %s." % Unchanged473[pid]
         quote = "%s: $%.2f each, %s.%s" % (Requote461, price, how, extra)
         if ln["Status"] == "to requote":
             ln["Status"] = "to buy"
@@ -774,7 +820,11 @@ def HandLines():
     ht = "CAD/15_storage_towers/*_holes.txt (#427 fastener table); tower review #451 (final)"
     for part, pn, pack, price, use in (
             ("Flat head screw M3 x 18, ISO 10642, black oxide", "91294A135", "pack of 100", 14.47,
-             "6 used: pad arm to root block (4, #440; ASSEMBLY.md: 1.0 N.m), pad disc A to arm (2)"),
+             "2 used: pad disc A to arm (the pad arm's 4 are M3 x 25 since #473, line below)"),
+            # ADDED (#473): through the arm with an M3 nut on its +x face; read on McMaster's page 2026-12-08
+            ("Flat head screw M3 x 25, ISO 10642, black oxide", "91294A138", "pack of 50", 9.32,
+             "4 used: pad arm to root block (#440), through the arm with an M3 nut on its +x face (#473; ASSEMBLY.md: "
+             "1.0 N.m)"),
             ("Flat head screw M3 x 14, ISO 10642, black oxide", "91294A133", "pack of 100", 8.27,
              "2 used: pad disc B to arm"),
             ("Flat head screw M3 x 12, ISO 10642, black oxide", "91294A132", "pack of 100", 7.34,
@@ -808,16 +858,18 @@ def HandLines():
         "soles)", "McMaster-Carr", "93070A070", 1, "pack of 25", 8.51, "2026-12-08", ht, "to buy",
         "price and part number as read by builder #452 on 2026-12-08 (the low head M3 x 10 line's note)")
     # ADDED (#451, coordinator 2026-12-08): the tooling the hole files call for that the lab does not have (the M4
-    # and M5 taps and the wrench are on hand). Counts from CAD/15_storage_towers/*_holes.txt: 34 M2 x 0.4 and 93 (#458)
-    # M3 x 0.5 tapped holes, and the 16 H7 625 seats in 15-15 and 15-68. Part numbers and prices read on McMaster's
+    # and M5 taps and the wrench are on hand). Counts from CAD/15_storage_towers/*_holes.txt: 34 M2 x 0.4 and 45
+    # (#473; 93 before) M3 x 0.5 tapped holes, and the 16 H7 625 seats in 15-15 and 15-68. Part numbers and prices read on McMaster's
     # pages on 2026-12-08.
     for part, pn, qty, price, use in (
-            ("Tap M2 x 0.4, uncoated HSS, plug chamfer", "8305A78", 2, 22.87,
+            ("Tap M2 x 0.4, uncoated HSS, plug chamfer", "8305A78", 4, 22.87,
              "34 M2 tapped holes (the MGN7 rails into the steel spine 15-37 and the saddle 15-38, the MGN7H blocks, "
              "the beam holders): one and a spare, since an M2 tap breaks easily. Check that the on-hand tap wrench "
-             "(25605A63) closes on its 1.6 mm square"),
+             "(25605A63) closes on its 1.6 mm square; spares: 30 M2 holes in 3.05 mild steel (coordinator 2026-12-08, #473: "
+             "4, was 2)"),
             ("Tap M3 x 0.5, uncoated HSS, plug chamfer", "8305A32", 2, 11.42,
-             "93 M3 tapped holes (#458 added 6), several in A36 and 1018 steel: one and a spare"),
+             "45 M3 holes tapped in house (#473: SendCutSend taps 44 more and 4 became nuts; 93 before), several in "
+             "A36 and 1018 steel: one and a spare"),
             ("Drill bit 1.6 mm, black-oxide HSS jobber's, 43 mm", "2958A38", 3, 2.78,
              "the M2 tap drill: 34 holes"),
             ("Drill bit 2.5 mm, black-oxide HSS jobber's, 57 mm", "2958A55", 3, 2.56,
@@ -844,7 +896,8 @@ def HandLines():
         "the soles)", "McMaster-Carr", "93070A067", 1, "pack of 25", 8.17, "2026-12-08", b441 % TL("M3 low head screw"), "to buy",
         "4 per housing from above, tapped in the sole; the kits are DIN 912 socket heads. Length not designed: 10 mm "
         "ASSUMED by builder #452 (12 mm is 93070A070, 25 for $8.51; 16 mm is 93070A073, 50 for $12.94)")
-    Add("Required", s, "M3 nuts (4) and washers 7 x 0.5 (4) for the housing studs", "-", "-", 1, "set", None, "",
+    Add("Required", s, "M3 nuts (8: 4 on the housing studs, 4 on the pad arms' screws, #473) and washers 7 x 0.5 (8: the same) "
+        "for the housing studs and the pad arm nuts", "-", "-", 1, "set", None, "",
         TowerBomCsv + " (lines %s, #441)" % TL("M3 nut", "M3 washer"), "stock first", "the M3 socket head kit includes nuts and washers")
 
     # Belt tension and clamps, #439 (merged as #457)

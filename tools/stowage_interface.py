@@ -27,7 +27,7 @@
 import math
 
 IN = 25.4
-Version = "v20261208-I"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
+Version = "v20261208-J"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
                             # v4 (layout D1, owner 2026-11-28): counts 44 and 42, the 30T drives, new pad lows and
                             # travels, the library carriage sweep below z 97, and the routes moved out of it; D: for
                             # #387, the beams placed (BeamPlaces) and their keep-ins, and the beams on 5 V; E: for
@@ -38,7 +38,9 @@ Version = "v20261208-I"     # B: interface revision for #282 (storage lead, 2026
                             # plates, straps), the cable ties onto the bars and soles, StowPoint 17 west; H: for
                             # #460 (storage lead, 2026-12-08), the straps .135 in CRS (StrapT 3.429): SendCutSend
                             # stocks no 1/8 in mild steel; I: for #458 (storage lead, 2026-12-08), the StorageTie's
-                            # end joints (TieJointKeep N and P) and the cartridge spine's PE lug at z 256..268
+                            # end joints (TieJointKeep N and P) and the cartridge spine's PE lug at z 256..268; J:
+                            # for #473 (storage lead, 2026-12-08), the 608 carriers' seats (15-31) on the inspection
+                            # after a Z crash (OperatingRules)
 
 # ------------------------------------------------------------------------------------------------ frame
 Frame = dict(
@@ -861,8 +863,9 @@ OperatingRules = [
     "homing order when named is Z, lid, Y, B, gripper, X, U, A, then C (HomingOrder).",
     "After any Z crash at a tower (#441; storage lead, 2026-12-07): before the tower moves again, support carriage A by "
     "hand or lower it to its stop (a sheared wheel pin frees the shaft, and the heavier side runs down), then check "
-    "the wheel pin, the shaft at the pin (twist, an oval hole), the wheel's teeth and the housing's left wall and rib "
-    "(the worm's thrust). An unbounded Z stall (FaultDownN) puts about 14.6 N.m on the wheel, past the pin's 10.7; a "
+    "the wheel pin, the shaft at the pin (twist, an oval hole), the wheel's teeth, the housing's left wall and rib "
+    "(the worm's thrust) and the 15-31 seats (the 608 carriers' 4.0 ligament over each seat, which an unbounded Z "
+    "stall bends past yield: build_belt_elevator.py, Bearing seat ligaments; #473). An unbounded Z stall (FaultDownN) puts about 14.6 N.m on the wheel, past the pin's 10.7; a "
     "spare wheel and a spare shaft length are kept (docs/storage/ASSEMBLY.md has the swap).",
     "Any library worm stage service (inspection, pin, wheel) first unloads column A and lifts cage A (rods, rings, "
     "spider) off as one unit (#441; storage lead, 2026-12-08): the upper housing half sits 2.0 under the spider and "

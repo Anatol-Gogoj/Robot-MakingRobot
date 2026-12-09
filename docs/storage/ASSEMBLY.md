@@ -7,7 +7,7 @@ Torques are for 8.8 steel screws with medium-strength threadlocker on the thread
 ## On arrival
 
 - Each 22 H7 seat arrives as a 21.5 pilot, 0.2 short of a blind seat's floor (#427): the owner bores it to 22.000..22.021 and faces the floor to its depth (+0.05/0), as the part's drawing PDF says. These are the four carriers 15-31 (the library's two and the cartridge's two are one part since #427) and the library shaft block 15-16. The idler cheeks' 625 seats (15-15, 15-68) arrive lasered at 15.5: ream them to 16 H7 (16.000..16.018). Check each with a bore gauge over its whole depth.
-- Holes the laser cannot cut (under the sheet's thickness, in its edge, tapped or countersunk) are not in the laser files (#427). Each such part has a `_template.pdf`: print it at 100 %, check its 50 mm bar, centre-punch through it, and drill and tap as its `_holes.txt` says. Tap edge holes on the mill in a vise (INTERFACE.md, the edge-tap rule).
+- SendCutSend taps every tapped hole its tapping rules allow (#473): those holes are in the part's STEP at its tap size, so order those parts with tapping; each `_holes.txt` says who taps each hole, and the check report's Part files section lists them. Holes the laser cannot cut (under the sheet's thickness, in its edge, countersunk, or tapped in house) are not in the laser files (#427); the pad arms' 3.4 nut holes are lasered, at SendCutSend's least hole (#473). Each such part has a `_template.pdf`: print it at 100 %, check its 50 mm bar, centre-punch through it, and drill and tap as its `_holes.txt` says. Tap edge holes on the mill in a vise (INTERFACE.md, the edge-tap rule).
 - Drill the spines' rail holes through the cut rails, not to the model's coordinates (#435): M3 tapped in the library tube (15-80) at the MGN12's 25 pitch, none on the foot; M2 tapped in the cartridge tube and the saddle at the MGN7's 15 pitch, 17 per rail, none within 2 of the saddle-to-tube joint or in the saddle's rail relief.
 - Measure the cartridge spine tube's bore (15-37, nominal 12.95 square). The saddle spigot 15-60 is fitted to it at most 0.05 a side. Either mill a larger bar to size, or shim the 1/2 in bar with steel shim stock on its +x face and one y face. Never shim the -x face: the clamp screws go through it. Keep the shim off the 1.5 mm groove down each y face. Slide the spigot into the tube before anything is fastened: it must enter over its full 50 mm without force.
 - Pass each cartridge pad through its printed tube (15-61, 15-62), both ways, over the tube's full height, before assembly. Print the tubes with the axis vertical and the seam on the slot side, away from the pad's path.
@@ -59,7 +59,7 @@ plate):
    comes out from above with the worm (#441); it no longer needs +x room past the cartridge housing.
 5. The spine: foot, tube and fin as above; the foot's two angles 15-81 (1 x M5 into the foot's y face and 1 x M5 into
    the sole each) and the fin's 2 x M4 into the tube's -x wall (#427). Then the rails with their blocks (screw the rails to the tube on the bench
-   first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451), the rail stops (2 x M3 each into the foot), the carriage plates (all 8 M3 block screws first; plate A's +x column flat heads, flush with its outer face, because at the lowest pads the worm housing stands 2.1 in front of plate A; the rest socket heads, #427), the bias bar (4 x M4 flat head from plate A's outer face) and tabs (3 x M3 each from the plate's outer face: flat heads on A, socket heads on B). Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 18 flat head, from the block's -x face), then the disc (2 x M3 flat head into the arm's top edge) and the ring (3 x M3 flat head into the disc, #427). The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
+   first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451), the rail stops (2 x M3 each into the foot), the carriage plates (all 8 M3 block screws first; plate A's +x column flat heads, flush with its outer face, because at the lowest pads the worm housing stands 2.1 in front of plate A; the rest socket heads, #427), the bias bar (4 x M4 flat head from plate A's outer face) and tabs (3 x M3 each from the plate's outer face: flat heads on A, socket heads on B). Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 25 flat head, from the block's -x face through the arm, a washer and an M3 nut on the arm's +x face, #473; reach the nuts with the cages off and pad A (B) parked at 231.1, After a stall), then the disc (2 x M3 flat head into the arm's top edge) and the ring (3 x M3 flat head into the disc, #427). The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
 6. The head plate with its cheeks on their 4 draw screws (M3 x 14, backed off: the cheek tops 2.5 under the plate),
    the 625 bearings, the pulley and its shaft; the two angles 15-82 (each 1 x M4 into the tube's wall, tapped, #416,
    and 1 x M4 from the plate's top into the angle). Then the belt, the racks and clamp plates (Belt, below).
@@ -243,6 +243,8 @@ Bond all eight beam holders (15-50) to their mounts with epoxy (storage lead 202
 
 Tap drills are ISO 2306 (M2 1.6, M3 2.5, M4 3.3, M5 4.2), clearance holes ISO 273 medium (M2 2.4, M3 3.4, M4 4.5,
 M5 5.5), opened to the sheet's thickness in a laser part where ISO 273 coarse allows it, so the laser cuts them.
+A hole SendCutSend taps is drawn at its size instead (#473): sheet M2 1.66, M3 2.60, M4 3.41, M5 4.32, which it
+resizes to its drill; CNC at the major diameter (M3 3.0, M4 4.0, M5 5.0) for its roll taps.
 
 ## After a stall
 
@@ -250,9 +252,17 @@ A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by f
 - Inspect the worm wheel of the tower that stalled.
 - After any Z crash at a tower (INTERFACE.md rule 22): support carriage A by hand or lower it to its stop first (a
   sheared wheel pin frees the shaft), then open the worm stage (Worm stage, Service) and check the pin, the shaft at
-  the pin (twist, an oval hole), the teeth, and the housing's left wall and rib.
+  the pin (twist, an oval hole), the teeth, and the housing's left wall and rib. Then the 15-31 seats (#473): an
+  unbounded Z stall bends the 4.0 ligament over each 608 past yield (the check report's Bearing seat ligaments), so
+  look for a seat that is no longer round or a crack at its top; replace the carrier if either shows.
 - Cartridge: re-teach the C and D picks (the spine tube's clamp on its spigot can slip, #436).
 - Library: re-teach the A and B picks (each pad arm's two M3 flat head screws into its root block can slip into bearing, #440).
+- Library pad arm nuts (#473): to reach them, lift cages A and B off (as for the worm stage service) and park pad A (B)
+  at 231.1, mid travel, where both pads stand level: jog U, or turn the U motor's shaft by hand (1.2 mm of pad per turn;
+  the worm stage holds the carriage when you let go). A nut driver reaches each arm's two nuts from +x and a hex driver
+  their flat heads from -x (the check report's Nuts on the through holes: with the cages off both reach at every state,
+  so any park height serves). Re-torque them (1.0 N.m) at the same state whenever they are re-torqued (after a stall,
+  or for creep in the 6061 arm B).
 - Edge-tapped joints (INTERFACE.md, Manufacturing rules 1, #427): check the pad disc to arm screws (2 x M3 in each
   arm's top edge), the library tabs' screws into their plates and the idler cheeks' draw screws for a split edge or a
   pulled thread; replace the part if either shows.
@@ -265,7 +275,7 @@ A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by f
 | Cartridge spigot and saddle to the base bar | 1 x M5 x 90, axial | 4.0 N.m | medium strength |
 | Cartridge tube on the spigot | 2 x M4 x 6, from the -x face | 1.35 N.m | medium strength |
 | Library pad arm root block to the plate's ear (#440) | 2 x M4 x 25 socket head, from the block's free face | 2.0 N.m | medium strength |
-| Library pad arm to its root block (#440) | 2 x M3 x 18 flat head, from the block's -x face | 1.0 N.m | medium strength |
+| Library pad arm to its root block (#440, #473) | 2 x M3 x 25 flat head, from the block's -x face through the arm, an ISO 7089 washer and an ISO 4032 class 8 M3 nut on the arm's +x face | 1.0 N.m | medium strength |
 | StorageTie -x bracket 15-88 to the head plate's arm (#458) | 2 x M3 x 8 socket head, in the arm's counterbores | 0.6 N.m | medium strength |
 | StorageTie to its brackets 15-88 and 15-87 (#458) | 2 x M3 x 8 socket head per end, from the tie's -y side | 0.6 N.m | medium strength |
 | StorageTie +x bracket 15-87 to the cartridge spine (#458) | 2 x M4 x 8 socket head, in its counterbores | 0.4 N.m at most (2.45 of thread in the tube's wall: an over-torque strips it with no warning) | medium strength |

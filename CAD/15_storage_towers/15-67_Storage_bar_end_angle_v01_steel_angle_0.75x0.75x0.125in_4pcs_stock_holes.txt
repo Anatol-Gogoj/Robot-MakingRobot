@@ -4,8 +4,8 @@ Frame: millimetres from the corner of the part's bounding box, as in 15-67_Stora
 Process: stock. Size 19.05 x 19.05 x 20.00.
 
 Holes of the fastener table (screw size x length, head kind: joint):
-  H1       3.18    12.00    10.00  -x   slot (in the part's profile); drill (M5 x 7 SHCS: bar ends to the lower members: a steel angle each end, 1 x M5 and a T-nut in each leg)
-  H2      12.00     3.17    10.00  -y   5.5 clearance, through; drill (M5 x 7 SHCS: bar ends to the lower members: a steel angle each end, 1 x M5 and a T-nut in each leg)
+  H1       3.18    12.00    10.00  -x   slot (in the part's profile); in house: drill (M5 x 7 SHCS: bar ends to the lower members: a steel angle each end, 1 x M5 and a T-nut in each leg)
+  H2      12.00     3.17    10.00  -y   5.5 clearance, through; in house: drill (M5 x 7 SHCS: bar ends to the lower members: a steel angle each end, 1 x M5 and a T-nut in each leg)
 
 Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 2
   P1      0.00    13.50    10.00  +x   5.50 round hole, bore or arc, 3.2 long; made as the STEP draws it

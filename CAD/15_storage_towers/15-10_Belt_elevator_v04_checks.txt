@@ -1,4 +1,4 @@
-Belt elevator v20261208-J: checks (tools/build_belt_elevator.py)
+Belt elevator v20261208-K: checks (tools/build_belt_elevator.py)
 ====================================================================================================
 
 Geometry
@@ -6,7 +6,7 @@ Geometry
   belt loops in the model: 2 (AB, CD), one per tower: ok
   library (one shared loop AB): plane y 191.0, 30T drive on a shaft along y at x 114.0, z 40.0; 20T idler axle z 320.0;
     loop about 610.0 mm on the pitch lines (both ends in carriage A's and B's clamp tabs); idler flanges z 312.0..328.0 (r 8.0,
-    ASSUMED), idler cheeks z 310.0..329.6; spine x 52.9..91.0, y 181.47..200.53; head plate z 332.09..336.85
+    ASSUMED), idler cheeks z 309.0..329.6; spine x 52.9..91.0, y 181.47..200.53; head plate z 332.09..336.85
   library runs tilt 0.65 deg between the pulleys; clamp faces on the mean line, 7.704 from the loop axis; a run bends at most 6.3 deg at its clamp (B at pad 344.0), a side load on the tab of 3.6 N at the 33 N preload and 15.6 N under S2: the clamp's entry edges are rounded (r 2, ASSUMED, not drawn)
   cartridge (one shared loop): plane x 243.0, 30T drive on D's run at y 144.15 and a 20T idler on C's run at y 166.42, both on axles along x at z 40.0; two 20T top idlers
     at z 336.5 (y 140.97 and 166.42), runs at y 133.47..134.85 (D) and 172.53..173.91 (C); loop length about 686 mm
@@ -15,12 +15,12 @@ Geometry
   library pad top 118.12..344.00 (PA + PB = 462.12); C 150.00..345.24, D 139.50..334.74 (PC + PD = 484.73)
 
 Clamp window (centre of the clamped part = pad top - clamp drop, set per column)
-  library (clamp tab 24 tall): centre at least 66.50 (2 mm over the drive flanges) and at most 296.00 (2 mm
+  library (clamp tab 24 tall): centre at least 66.50 (2 mm over the drive flanges) and at most 295.00 (2 mm
   under the idler flanges and the cheeks); cartridge (carriage 62.6 tall): at least 93.15 (2 mm over the base
   bar) and at most 293.20 (2 mm under the idler flanges and the idler head)
   the study's 66 puts every carriage top into its idler pulley at the top of its travel: CHANGED
-    A pad 118.12..344.00, drop window 48.00..51.62, drop 49.3 ok -> carriage centre 68.82..294.70 inside
-    B pad 118.12..344.00, drop window 48.00..51.62, drop 49.3 ok -> carriage centre 68.82..294.70 inside
+    A pad 118.12..344.00, drop window 49.00..51.62, drop 49.3 ok -> carriage centre 68.82..294.70 inside
+    B pad 118.12..344.00, drop window 49.00..51.62, drop 49.3 ok -> carriage centre 68.82..294.70 inside
     C pad 150.00..345.24, drop window 52.04..56.85, drop 54.4 ok -> carriage centre 95.60..290.84 inside
     D pad 139.50..334.74, drop window 41.54..46.35, drop 43.9 ok -> carriage centre 95.60..290.84 inside
 
@@ -93,7 +93,7 @@ Library stack zones inside the strip, x 1.0..257.5, y 0..458.8 (ADDED: build_mas
   StackZoneA x 1.09..134.00, y 31.19..163.53  ok
   StackZoneB x 1.09..134.00, y 211.19..343.53  ok
 
-Storage interface (#279, tools/stowage_interface.py v20261208-I): keep-ins and the head's swept volume
+Storage interface (#279, tools/stowage_interface.py v20261208-J): keep-ins and the head's swept volume
   767 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
   88 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   every part inside its owner's keep-in at every state: ok
@@ -233,7 +233,7 @@ Structure of the shared library tower (ADDED, lane lib-alt; v2 brief S1/S2/S3 an
   LibHeadPlate corner, vertical      | S3   | 20 N, L 41.8           |   0.0196 mm |   5.53 MPa | ok (<= 0.50 mm) (<= 138 MPa)
   LibHeadPlate corner, y (spine)     | S3   | 20 N at z 336.9        |   0.1152 mm |   3.15 MPa | ok (<= 0.50 mm) (<= 138 MPa)
   LibHeadPlate corner, x (spine)     | S3   | 20 N at z 336.9        |   0.0651 mm |   2.32 MPa | ok (<= 0.50 mm) (<= 138 MPa)
-  LibIdlerCheek bottom corner, y     | S3   | 20 N, L 22.1, + hole float 0.2 |   0.3169 mm |   2.31 MPa | ok (<= 0.50 mm) (<= 138 MPa)
+  LibIdlerCheek bottom corner, y     | S3   | 20 N, L 23.1, + hole float 0.2 |   0.3172 mm |   2.41 MPa | ok (<= 0.50 mm) (<= 138 MPa)
   Rules (v2 brief)
     the 20T pulley turns on its shaft's two SKF 625-2Z (rated above); the cartridge tower's three 20T idlers
     run on two MR105ZZ each (rated in the cartridge section); the
@@ -385,10 +385,13 @@ StorageTie end joints (ADDED #458; storage lead 2026-12-08): flat tie, side brac
 
 Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
   library pad arm root A, ear screws M4 at 2.0 N.m: preload 2500..3333 N; tapped in mild steel, 5.25 engaged, strip 7079 N / 1.3 = 5445 ok
-  library pad arm root A, arm screws M3 at 1.0 N.m: preload 1667..2222 N; tapped in mild steel, 4.80 engaged, strip 4854 N / 1.3 = 3734 ok
+  library pad arm root A, arm screws M3 at 1.0 N.m: preload 1667..2222 N; into an ISO 4032 class 8 nut, medium threadlocker (#473; strip = its proof load), 2.40 engaged, strip 4024 N / 1.3 = 3095 ok
   library pad arm root B, ear screws M4 at 2.0 N.m: preload 2500..3333 N; tapped in 6061, 5.25 engaged, strip 5281 N / 1.3 = 4062 ok
-  library pad arm root B, arm screws M3 at 1.0 N.m: preload 1667..2222 N; tapped in 6061, 4.80 engaged, strip 3621 N / 1.3 = 2785 ok
-  library pad arm screws: M3 x 18 flat head, tips at x 74.30, 1.05 inside the arm's +x face ok
+  library pad arm root B, arm screws M3 at 1.0 N.m: preload 1667..2222 N; into an ISO 4032 class 8 nut, medium threadlocker (#473; strip = its proof load), 2.40 engaged, strip 4024 N / 1.3 = 3095 ok
+  library pad arm screws' nut (#473): an ISO 10511 nylock (class 05, 4.0 tall) would strip at 2515 N (proof load, ASSUMED), 2515 / 1.3 = 1935 under the highest preload 2222: not used; an ISO 4032 class 8 nut with medium threadlocker instead (the storage lead's fallback; the arm screws can slip at S2)
+  library pad arm screws: M3 x 25 flat head through the arm (#473), an ISO 7089 washer and an ISO 4032 nut on its +x face at x 75.35; the end stands 3.05 past the nut (report; the nut, washer and drivers are checked under Nuts on the through holes)
+  library pad arm A's nut washer (7 x 0.5 on the 3.4 hole, 29.4 mm^2): 2222 N, 76 MPa on the arm (mild steel yield 370) ok
+  library pad arm B's nut washer (7 x 0.5 on the 3.4 hole, 29.4 mm^2): 2222 N, 76 MPa on the arm (6061 yield 276) ok
   library pad arm screws' heads (d 6.72) on the block's -x face: 1.78 apart, 2.14 and 1.69 to the y faces, 1.64 to the top ok (>= 1.0)
   library blocks: 4 x M3 per MGN12H into the plate                  180 N per bolt    35.8 MPa (<= 427, tension) ok  (the S2 couple over the block pitch, on two screws)
   library belt clamp plate and rack to the tab: 2 x M3 through both, tapped through the tab     85 N per bolt    16.8 MPa (<= 246, shear) ok  (the run's S2 pull 169 N through the rack, shared, in shear (the shanks pin the rack))
@@ -539,6 +542,22 @@ Holes (ADDED #427): every screw of the fastener table against every part it join
   reported, not failed: MGN7H blocks into the carriage plates: 4 x M2 per block: M2 clear in CarriageD: wall 0.70 to a Plane face, under the 1.00 rule, at (249.00, 132.40, 300.24); reported[wall]: the +x hole meets its pocket's floor 0.70 from the pocket's closed end (a ledge, not a wall); under the floor its wall to the belt groove is 1.70 (#460)
   reported, not failed: MGN7H blocks into the carriage plates: 4 x M2 per block: M2 clear in CarriageD: wall 0.70 to a Plane face, under the 1.00 rule, at (249.00, 132.40, 313.24); reported[wall]: the +x hole meets its pocket's floor 0.70 from the pocket's closed end (a ledge, not a wall); under the floor its wall to the belt groove is 1.70 (#460)
 
+Bearing seat ligaments (ADDED #473, the gate from #409, storage lead: every part with a bearing seat; gate on the simply supported beam, the ring model beside it)
+  LibBearingCarrier1     6061, 22 seat 5.50 long, ligament 4.00 over it: S1 72 N 27.0 MPa, S2 205 N 77.0 MPa (<= 184; ring model S1 20.3, S2 58.0); an unbounded Z crash, 1566 N, 587 MPa (ring 442) against the yield 276: yields, reported, not gated (inspect the 15-31 seats after any crash)  ok
+  ShaftBlockLib_y199     6061, 22 seat 8.50 long, ligament 4.00 over it: S1 78 N 18.9 MPa, S2 240 N 58.1 MPa (<= 184; ring model S1 14.2, S2 43.7)  ok
+  IdlerCheek_hub         6061, 16 seat 6.35 long, ligament 3.00 under it: S1 68 N 28.5 MPa, S2 208 N 87.5 MPa (<= 184; ring model S1 21.5, S2 66.2)  ok
+  IdlerCheek_plain       6061, 16 seat 6.35 long, ligament 3.00 under it: S1 68 N 28.5 MPa, S2 208 N 87.5 MPa (<= 184; ring model S1 21.5, S2 66.2)  ok
+  CartBearingCarrier1    6061, 22 seat 5.50 long, ligament 4.00 over it: S1 56 N 21.0 MPa, S2 182 N 68.2 MPa (<= 184; ring model S1 15.8, S2 51.3); an unbounded Z crash, 1558 N, 584 MPa (ring 440) against the yield 276: yields, reported, not gated (inspect the 15-31 seats after any crash)  ok
+
+Nuts on the through holes (ADDED #473, the storage lead's group (a); owner 2026-12-08: a nut where the tapped hole already went through and a nut fits as drawn, else the hole stays tapped)
+  nut ISO 4032 (ISO 10511 nylock on the idler axles; each taken as its circumscribed cylinder) and the screw's end 2 pitches past it, at least 1.0 from every other part and payload zone at every state; a nut driver (M2 OD 7, M3 OD 9, M4 OD 11, M5 OD 12) over the nut and a hex driver (M2 OD 3, M3 OD 4, M4 OD 5, M5 OD 6) on the head, 25 along the axis, both clear at one state at least, to assemble (ASSUMED sizes). Thread strip: in the nut (the joint rows)
+  15-21 and 15-22 H1, H2, library belt clamp plate and rack to the tab: stays TAPPED, a nut does not fit as drawn: CarriageTabA's nut 0.00 from CarriageTabB (lib t 0.500); CarriageTabA: no state where both drivers reach (cart t 0.000: SpineTube, BeltAB; cart t 0.083: SpineTube, BeltAB); CarriageTabB's nut 0.00 from CarriageTabA (lib t 0.500); CarriageTabB: no state where both drivers reach (cart t 0.000: SpineTube, TubeC, BeltAB; cart t 0.083: SpineTube, TubeC, BeltAB)
+  15-23 and 15-24 H1, H2, library pad arm to root block: NUT, 4 screws, M3 x 25 (the nut's seat 19.05 from the head); nearest 1.49 (LibHousingUpper (lib t 0.000)); both drivers reach at 28 of 28 states  ok
+    PadArmA: both drivers reach all its screws at cart t 0.000 pad A 118.1; cart t 0.083 pad A 118.1; cart t 0.167 pad A 118.1; cart t 0.250 pad A 118.1; cart t 0.333 pad A 118.1; cart t 0.417 pad A 118.1; cart t 0.500 pad A 118.1; cart t 0.583 pad A 118.1; cart t 0.667 pad A 118.1; cart t 0.750 pad A 118.1; cart t 0.833 pad A 118.1; cart t 0.917 pad A 118.1; cart t 1.000 pad A 118.1; lib t 0.000 pad A 118.1; lib t 0.023 pad A 123.3; lib t 0.083 pad A 136.9; lib t 0.167 pad A 155.8; lib t 0.250 pad A 174.6; lib t 0.333 pad A 193.4; lib t 0.417 pad A 212.2; lib t 0.500 pad A 231.1; lib t 0.583 pad A 249.9; lib t 0.667 pad A 268.7; lib t 0.750 pad A 287.5; lib t 0.833 pad A 306.4; lib t 0.917 pad A 325.2; lib t 0.977 pad A 338.9; lib t 1.000 pad A 344.0
+    PadArmB: both drivers reach all its screws at cart t 0.000 pad B 344.0; cart t 0.083 pad B 344.0; cart t 0.167 pad B 344.0; cart t 0.250 pad B 344.0; cart t 0.333 pad B 344.0; cart t 0.417 pad B 344.0; cart t 0.500 pad B 344.0; cart t 0.583 pad B 344.0; cart t 0.667 pad B 344.0; cart t 0.750 pad B 344.0; cart t 0.833 pad B 344.0; cart t 0.917 pad B 344.0; cart t 1.000 pad B 344.0; lib t 0.000 pad B 344.0; lib t 0.023 pad B 338.9; lib t 0.083 pad B 325.2; lib t 0.167 pad B 306.4; lib t 0.250 pad B 287.5; lib t 0.333 pad B 268.7; lib t 0.417 pad B 249.9; lib t 0.500 pad B 231.1; lib t 0.583 pad B 212.2; lib t 0.667 pad B 193.4; lib t 0.750 pad B 174.6; lib t 0.833 pad B 155.8; lib t 0.917 pad B 136.9; lib t 0.977 pad B 123.3; lib t 1.000 pad B 118.1
+  15-82 H2, library head plate to spine top: stays TAPPED, a nut does not fit as drawn: HeadAngleN's nut overlaps HeadAngleN; HeadAngleN: no state where both drivers reach (cart t 0.000: HeadAngleN; cart t 0.083: HeadAngleN); HeadAngleP's nut 0.19 from StackZoneB (lib t 0.083); HeadAngleP's nut overlaps HeadAngleP
+  15-43 H3, H4, cartridge idler axles: stays TAPPED, a nut does not fit as drawn: IdlerHeadCD's nut 457.82 mm^3 outside CartridgeTower's keep-in; IdlerHeadCD's nut in the head's volume HeadWorkOuter_T2; IdlerHeadCD: no state where both drivers reach (cart t 0.000: IdlerPulleyCD1, IdlerShimCD1P, IdlerShimCD1N, IdlerNutCD1, TubeD, PadD; cart t 0.083: IdlerPulleyCD1, IdlerShimCD1P, IdlerShimCD1N, IdlerNutCD1, TubeD); IdlerHeadCD: no state where both drivers reach (cart t 0.000: IdlerPulleyCD2, IdlerShimCD2P, IdlerShimCD2N, IdlerNutCD2, BeamArmCB1Rx, TubeC; cart t 0.083: IdlerPulleyCD2, IdlerShimCD2P, IdlerShimCD2N, IdlerNutCD2, BeamArmCB1Rx, TubeC)
+
 Cable ties (ADDED v4, interface revision C): every tie point on a modelled support
   32 tie points, 13 tie bases (12 x 12 x 6, M3, ASSUMED) and the riser tie post: ok; farthest 0.50 mm (U U8 on BarL)
   clips on C's tube: every one outside the web's slot; nearest 13.33 mm from the web's plane (BeamCD D2), slot half-width 12.0, the web 9.53 thick
@@ -607,12 +626,12 @@ Storage beams (#387): Adafruit 2167 IR break-beam sensor pair, 3 mm LEDs, $2.95 
   feeds: LibraryA's emitter from LibraryA's cable at the library head plate hole; LibraryB's emitter from LibraryB's cable at the library head plate hole; CB1's emitter from LibraryA's cable at the library head plate hole (control box lead, 2026-12-05); CB2's emitter from LibraryA's cable at the library head plate hole (control box lead, 2026-12-05)
   3 per beam at P-UL (5 V, 0 V, output); each emitter takes its 5 V and 0 V from a 2-core jumper off a beam cable at the column (BeamPlaces EmitterFeed); the D beam (pin 59) is not placed (no field rail room, PR #377)
 
-Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface v20261208-I)
+Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface v20261208-J)
   owner 2026-12-07: "We cannot screw into the bench at this time." Two 2020 bars between the gantry's lower members, two 6061 sole plates 6.35 thick, straps on the bars' top slots; parts screw onto the soles from below (ISO 10642 flush with the bottom) before a sole goes down
   on the bench (z 0): the bars, their 4 end angles, the two soles, 10 adhesive tie bases and the stow and riser tie posts (not to be built: #390 removes them); nothing else  ok
   19 parts stand on a sole (bottom at z 6.35): the least share of a part's footprint over a sole is 90.5 % (IdlerBlockAngleCD) (the idler angle's foot reaches 1.0 over the notch that clears the idler block's tension travel)  ok
-  library sole (15-13_Lib_sole_plate_v06_6061_6.35mm_1pcs_laser): 150.0 x 123.0 outline, 157 cm^2, 8 M3tap, 6 M4csk, 6 M5tap holes; least web 6.18, M3tap (88.2, 149.8) to M3tap (81.0, 155.5) (rule 2.0: countersinks at the bottom face)  ok
-  cartridge sole (15-63_Cart_sole_plate_v03_6061_6.35mm_1pcs_laser): 58.5 x 156.0 outline, 78 cm^2, 9 M3tap, 4 M4csk, 2 M5csk, 2 M5tap holes; least web 3.00, M3tap (199.5, 111.2) to the edge (rule 2.0: countersinks at the bottom face)  ok
+  library sole (15-13_Lib_sole_plate_v07_6061_6.35mm_1pcs_laser): 150.0 x 123.0 outline, 157 cm^2, 8 M3tap, 6 M4csk, 6 M5tap holes; least web 6.18, M3tap (88.2, 149.8) to M3tap (81.0, 155.5) (rule 2.0: countersinks at the bottom face)  ok
+  cartridge sole (15-63_Cart_sole_plate_v04_6061_6.35mm_1pcs_laser): 58.5 x 156.0 outline, 78 cm^2, 9 M3tap, 4 M4csk, 2 M5csk, 2 M5tap holes; least web 3.00, M3tap (199.5, 111.2) to the edge (rule 2.0: countersinks at the bottom face)  ok
   library sole: every hole's centre at least 1.5 d from the outline: least 1.99 d (M5tap at (60.4, 212.0))  ok
   cartridge sole: every hole's centre at least 1.5 d from the outline: least 1.50 d (M3tap at (199.5, 111.2))  ok
   bars: 2020 cut 459.80 (MemberGap 461.80, PROVISIONAL; OWED at the bars, M2), 1.0 off each member; the angle's bar leg bolts to a T-nut (10 long, ASSUMED) in the bar's side slot, which slides along the bar, so a gap at the bar of 459.80..470.80 takes the cut bar (each end gap 0..5.5); the box-end reading (about 460.9) and MemberGap inside  ok
@@ -671,9 +690,33 @@ Belt tension and clamps (ADDED, #439; docs/storage/BELT_TENSION.md)
 Part files
   every part STEP holds exactly one valid solid, also as written and read back (a vendor reads more as an assembly): 76 parts ok
   (#427) every copy of a part is its first copy turned, so one file makes them all: ok
-  (#427) the STEPs as the shop gets them: 142 round holes of laser parts left for in-house drilling (each on its part's template), 4 bearing seats as 0.5-under pilots (finished on the mill)
+  (#427) the STEPs as the shop gets them: 109 round holes of laser parts left for in-house drilling (each on its part's template), 4 bearing seats as 0.5-under pilots (finished on the mill)
   (#427) every hole a laser part's STEP leaves out is a hole of the fastener table, so its template shows it: ok
   (#458) every round face (cylinder or cone) of every part's model has a line in its _holes.txt, and every part with one has the file: 427 faces in 75 parts: 355 fastener holes (H), 4 seats (S), 4 screw access holes (A), 64 other (P): ok
+  (#473) tapped holes of laser and machined parts: 49 tapped by SendCutSend in 10 parts (each STEP has them at its tap size: order those parts with tapping), 43 tapped in house:
+    SendCutSend taps: 15-31_Bearing_carrier_v06_6061_15mm_4pcs_machined 2
+    SendCutSend taps: 15-44_Cart_carriage_C_v07_6061_1pcs_machined 3
+    SendCutSend taps: 15-45_Cart_carriage_D_v07_6061_1pcs_machined 3
+    SendCutSend taps: 15-63_Cart_sole_plate_v04_6061_6.35mm_1pcs_laser 11
+    SendCutSend taps: 15-13_Lib_sole_plate_v07_6061_6.35mm_1pcs_laser 14
+    SendCutSend taps: 15-18_Lib_carriage_plate_A_v05_mild_steel_6.35mm_1pcs_laser 2
+    SendCutSend taps: 15-19_Lib_carriage_plate_B_v05_6061_6.35mm_1pcs_laser 2
+    SendCutSend taps: 15-11_Lib_spine_foot_v04_6061_1pcs_machined 8
+    SendCutSend taps: 15-16_Lib_shaft_block_v06_6061_10mm_1pcs_machined 2
+    SendCutSend taps: 15-87_Tie_bracket_cart_v01_6061_1pcs_machined 2
+    in house: 15-41_Cart_base_bar_v06_1018_6.35mm_1pcs_laser 2 (the part, 17.8 x 85.7, is under SendCutSend's least part for tapping, 24.1 x 38.1)
+    in house: 15-42_Cart_idler_block_v03_6061_4.75mm_1pcs_laser 3 (the part, 18.0 x 46.9, is under SendCutSend's least part for tapping, 24.1 x 38.1)
+    in house: 15-43_Cart_idler_head_v05_6061_4.75mm_1pcs_laser 2 (the part, 37.5 x 37.5, is under SendCutSend's least part for tapping, 24.1 x 38.1)
+    in house: 15-20_Lib_bias_bar_A_v04_mild_steel_9.53mm_1pcs_laser 4 (M4 is under SendCutSend's smallest tap in 0.375 in steel (6.0))
+    in house: 15-14_Lib_head_plate_v07_6061_4.76mm_1pcs_laser 8 (blind (a laser cuts through: SendCutSend taps a sheet's through holes))
+    in house: 15-15_Lib_idler_cheek_hub_v06_6061_6.35mm_1pcs_laser 2 (the part, 20.6 x 33.5, is under SendCutSend's least part for tapping, 24.1 x 38.1)
+    in house: 15-68_Lib_idler_cheek_plain_v03_6061_6.35mm_1pcs_laser 2 (the part, 20.6 x 34.8, is under SendCutSend's least part for tapping, 24.1 x 38.1)
+    in house: 15-23_Lib_pad_arm_A_v04_mild_steel_6.35mm_1pcs_laser 2 (an edge tap (SendCutSend taps perpendicular to the sheet's face only))
+    in house: 15-24_Lib_pad_arm_B_v04_6061_6.35mm_1pcs_laser 2 (an edge tap (SendCutSend taps perpendicular to the sheet's face only))
+    in house: 15-25_Lib_pad_disc_A_v02_mild_steel_9.53mm_1pcs_laser 3 (M3 is under SendCutSend's smallest tap in 0.375 in steel (6.0))
+    in house: 15-26_Lib_pad_disc_B_v02_6061_6.35mm_1pcs_laser 3 (blind (a laser cuts through: SendCutSend taps a sheet's through holes))
+    in house: 15-21_Lib_tab_A_v05_steel_6.35mm_1pcs_laser 5 (the part, 23.5 x 24.0, is under SendCutSend's least part for tapping, 24.1 x 38.1)
+    in house: 15-22_Lib_tab_B_v04_6061_6.35mm_1pcs_laser 5 (the part, 24.0 x 27.5, is under SendCutSend's least part for tapping, 24.1 x 38.1)
 
 Not modelled
   belt and rack teeth; the screws themselves (CHANGED #427: their holes are cut from the fastener table and

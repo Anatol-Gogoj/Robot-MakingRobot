@@ -4,9 +4,9 @@ Frame: millimetres from the corner of the part's bounding box, as in 15-60_Cart_
 Process: stock. Size 12.85 x 12.85 x 50.00.
 
 Holes of the fastener table (screw size x length, head kind: joint):
-  H1       0.00     6.43     5.00  +x   M4 x 0.7 tapped 2.9 deep (full thread), tap drill 3.3 x 2.9 deep; drill and tap (M4 x 6 SHCS: cartridge spine tube clamped on the spigot: 2 x M4 from its -x face)
-  H2       0.00     6.43    33.00  +x   M4 x 0.7 tapped 2.9 deep (full thread), tap drill 3.3 x 2.9 deep; drill and tap (M4 x 6 SHCS: cartridge spine tube clamped on the spigot: 2 x M4 from its -x face)
-  H3       6.43     6.43    50.00  -z   5.5 clearance, counterbore 9.0 x 5.5 deep; drill (M5 x 90 SHCS: cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar)
+  H1       0.00     6.43     5.00  +x   M4 x 0.7 tapped 2.9 deep (full thread), tap drill 3.3 x 2.9 deep; in house: drill and tap (SendCutSend cannot: a stock part (SendCutSend does not cut or tap stock bar, tube or angle)) (M4 x 6 SHCS: cartridge spine tube clamped on the spigot: 2 x M4 from its -x face)
+  H2       0.00     6.43    33.00  +x   M4 x 0.7 tapped 2.9 deep (full thread), tap drill 3.3 x 2.9 deep; in house: drill and tap (SendCutSend cannot: a stock part (SendCutSend does not cut or tap stock bar, tube or angle)) (M4 x 6 SHCS: cartridge spine tube clamped on the spigot: 2 x M4 from its -x face)
+  H3       6.43     6.43    50.00  -z   5.5 clearance, counterbore 9.0 x 5.5 deep; in house: drill (M5 x 90 SHCS: cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar)
 
 Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
   none
