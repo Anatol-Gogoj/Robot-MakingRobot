@@ -6995,10 +6995,20 @@ def TensionChecks(g, fixed):
     okA = sR <= LA["SPetgST"] + 1e-9 and sRs <= LA["SPetgS"] + 1e-9 and sW <= alA + 1e-9 and \
         tauS <= 0.58 * Mat["BoltYield"] / Mat["YieldSF"] + 1e-9
     bad += 0 if okA else 1
-    L("    tab A: the rack on its face (no pocket, #497), its pull through the 2 clamp screws' shanks: the rack bears "
-      "%.1f MPa (<= %.0f short; %.1f sustained <= %.0f), each nut on its window's wall %.1f MPa (<= %.0f, steel), the "
-      "screw in shear %.1f MPa (<= %.0f) %s" % (sR, LA["SPetgST"], sRs, LA["SPetgS"], sW, alA, tauS,
-                                                 0.58 * Mat["BoltYield"] / Mat["YieldSF"], "ok" if okA else "FAILED"))
+    L("    tab A: the rack on its face (no pocket, #497), its pull through the 2 clamp screws' shanks (pins in bearing, "
+      "Manufacturing rule 2): the rack bears %.1f MPa (<= %.0f short; %.1f sustained <= %.0f), each nut on its "
+      "window's wall %.1f MPa (<= %.0f, steel), the screw in shear %.1f MPa (<= %.0f) %s" % (
+          sR, LA["SPetgST"], sRs, LA["SPetgS"], sW, alA, tauS, 0.58 * Mat["BoltYield"] / Mat["YieldSF"],
+          "ok" if okA else "FAILED"))
+    # ADDED (#497): tab B's rack also bears on its two clamp screws (pins in bearing, rule 2), threaded into the printed
+    # pocket floor (LA RackT under the belt face, TabT - RackT thick, the tip HoleWallPrint + 0.5 inside the back)
+    engB = LA["TabT"] - LA["RackT"] - HoleWallPrint - 0.5
+    sPB, sPBs = tE / 2 / (3.0 * engB), (LA["BeltT0"] + LA["BeltTol"]) / 2 / (3.0 * engB)
+    okPB = sPB <= LA["SPetgST"] + 1e-9 and sPBs <= LA["SPetgS"] + 1e-9 and sR <= LA["SPetgST"] + 1e-9
+    bad += 0 if okPB else 1
+    L("    tab B: the rack's pull also through its 2 clamp screws' shanks into the printed floor (%.2f engaged): %.1f "
+      "MPa on the PET-CF (<= %.0f short; %.1f sustained <= %.0f) %s" % (engB, sPB, LA["SPetgST"], sPBs, LA["SPetgS"],
+                                                                         "ok" if okPB else "FAILED"))
     for k in "AB":
         f_, lev, zs = TabJoint(g, k)
         c_ = LibCarriageY(k)
