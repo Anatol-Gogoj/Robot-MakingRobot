@@ -1250,7 +1250,7 @@ def HandLines():
     Add("Required", s, "Library cages and idler guards, PETG prints: 15-98 to 15-101 (top and base rings A and B), "
         "15-102 and 15-103 (fin sockets), 15-104 (4 loose legs), 15-105 and 15-106 (idler guards)", "in house", "-",
         12, "pcs", None, "", bom % TL("Lib cage top ring A", "Lib idler guard") + "; #482", "on hand",
-        "printed in house in PETG; no purchase. The cages' rods (McMaster 1274T45) and lock screws (M3 x 12 thumb screws) are "
+        "printed in house in PETG; no purchase. The cages' rods (McMaster 1274T45) and lock screws (M3 x 14 thumb screws) are "
         "on the McMaster lines")
     Add("Required", s, "M3 x 6 set screws, cup point (4: the cages' locating pins in 15-14)", "-", "-", 4, "pcs", None,
         "", bom.replace("#442", "#482") % TL("M3 set screw"), "stock first",
@@ -1605,7 +1605,7 @@ def WriteCsv(path, rows):
 # (keyed by the order list's line name; the lock screw's part number is not read)
 Read482 = {"Library cage rods (#482)": "303 stainless rod, 6 mm diameter -0.03/0, 6 ft lengths",
            "Library cage rods, rest (#482)": "303 stainless rod, 6 mm diameter -0.03/0, a 3 ft length",
-           "Library cage locks (#482)": "18-8 stainless knurled-head thumb screw, M3 x 12; part number and price not read"}
+           "Library cage locks (#482)": "18-8 stainless knurled-head thumb screw, M3 x 14; part number and price not read"}
 Read482Check = "read by builder #482 on 2026-12-09, not reviewed by the storage lead"
 
 
@@ -1634,6 +1634,9 @@ def Main():
         if ln["Part"] in Read482:
             ln["Lead check"] = Read482Check + ": " + Read482[ln["Part"]]
             ln["Price date"] = "2026-12-09" if ln["Unit price"] is not None else ""
+            if ln["Unit price"] is None:      # CHANGED (#482, second review): no part number: to choose, held
+                ln["Status"] = "held"
+                ln["Notes"] = "TO CHOOSE: no part number or price read (held until one is chosen). " + ln["Notes"]
     ordered = Order()
     for ln in ordered:
         if ln["Status"] == "to buy" and not isinstance(ln["Qty"], (int, float)):

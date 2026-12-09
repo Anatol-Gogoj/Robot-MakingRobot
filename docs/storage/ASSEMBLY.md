@@ -255,14 +255,18 @@ Fit (seat) a cage:
    two holes over the set screws. Cage A's tab cannot reach 15-14 on column B, so each cage fits one way only.
 3. Slide each loose leg under the base ring's outer edge and add M5 washers under it until it just carries the ring
    with the tab lying on 15-14 (the legs stand on the bench, the tab on the tower).
-4. Lock: the knurled M3 x 12 thumb screw into the socket's -x face, through the peg and into the socket's +x wall,
+4. Lock: the knurled M3 x 14 thumb screw into the socket's -x face, through the peg and into the socket's +x wall,
    finger tight: the peg then hangs on the screw in double shear (the checks hold it at 150 N up, over the tower's
    94 to 110 N stall).
 
-Lift a cage off: park the gantry first: the gantry parked at Y_MIN (rear) with the head moved in X off the library (over the control box side) and at Z0, the X beam's front face behind the cage's back edge + 1.0 (that face's y at Y_MIN is owed: the interface's gantry zone, GantryTallTop, is ASSUMED, and no ParkPosition is set). Undo the thumb screw, then lift the cage straight up,
-about 250, until its base ring clears the column's beam arms and holders (the check sweeps it to +250 against every
-part of both towers, 1.0 off them and 2.0 off the beam parts); then carry it off sideways. Take the legs away only if
-you need their room. Column B is lifted with its stack under the base ring's lift, or unloaded.
+Lift a cage off: open the tent's F-STO flap and park the gantry: Y_MIN (rear), the head moved in X off the
+library (over the control box side) and at Z0, so the X beam stands behind the cage. Undo the thumb screw,
+lift the cage straight up about 325, until its base ring is 1.0 over the front top member (h 421), then carry
+it out forward over that member. A cage only freed from its column (about 248 up) cannot go sideways: the top
+members, the side 2040s and C's legs box it in. The check sweeps the lift to the exit height, 1.0 off every
+part and 2.0 off the beam parts, and the carry out forward. The X beam's front face at Y_MIN is not measured
+yet (owed): check it clears the cage before the first lift. Take the legs away only if you need their room.
+Column B is lifted with its stack under the base ring's lift, or unloaded.
 
 Rules:
 - Load masks only through column A, each with its label ear to the front, toward the gap in the top ring between the

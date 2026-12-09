@@ -2598,13 +2598,17 @@ CG = dict(
     TabX=(65.5, 79.5), TabY=dict(A=(150.0, 179.0), B=(205.0, 236.0)), TabT=1.5, BridgeZB=335.6,
     Pins=dict(A=((69.0, 174.5), (76.0, 174.5)), B=((69.0, 207.5), (76.0, 207.5))), PinL=6.0, PinHole=3.3,
     # the peg under the base ring (r, deg) into the fin socket's hole (PegHole, its radius, from SocketHoleZ0); the
-    # socket on the fin's -x face; the lock: a knurled M3 x 12 thumb screw along +x through the socket's -x wall, the
+    # socket on the fin's -x face; the lock: a knurled M3 x 14 thumb screw along +x through the socket's -x wall, the
     # peg and into the socket's +x wall, so the peg hangs on the screw in double shear (CHANGED, #482 review: M3 x 9
-    # into the peg only; the socket 2 lower, the peg 2.5 longer, so 3.85 of peg stays under the screw's hole)
-    Peg=dict(A=(63.5, 118.0), B=(63.5, 242.0)), PegR=3.0, PegZ=85.5, PegHole=3.3, SocketHoleZ0=85.0,
-    Socket=dict(A=(32.0, 152.0, 172.0), B=(32.0, 213.0, 233.0)), SocketZ=(82.0, 96.0),
+    # into the peg only; the socket 2 lower, the peg 2.5 longer, so 3.85 of peg stays under the screw's hole).
+    # CHANGED (#482, second review): the peg r 3.5 (was 3.0) for its net section across the layers, peg A at 119 deg
+    # (was 118) to keep 1.0 between its hole and the socket screw's counterbore (15-12's hole stays), the socket's
+    # -x face at x 30 (was 32) for 2.9 of thread there, the lock M3 x 14 (was x 12) for 2.5 of thread in the +x wall,
+    # its tip 2.0 off the fin
+    Peg=dict(A=(63.5, 119.0), B=(63.5, 242.0)), PegR=3.5, PegZ=85.5, PegHole=3.8, SocketHoleZ0=85.0,
+    Socket=dict(A=(30.0, 152.0, 172.0), B=(30.0, 213.0, 235.0)), SocketZ=(82.0, 96.0),
     SocketScrew=dict(A=167.3, B=218.0), SocketScrewZ=90.0, SocketCbore=(3.25, 3.5), SocketScrewL=16.0,
-    LockZ=91.0, LockL=12.0, LockHead=(8.0, 5.0), LockHole=3.3,
+    LockZ=91.0, LockL=14.0, LockHead=(8.0, 5.0), LockHole=3.3,
     # ADDED (#482 review): the socket's anti-rotation lip, in the fin's plane against the fin's y edge (A: its -y edge,
     # B: its +y edge) over the socket's height, so the socket cannot turn about its one screw; and the retention gate:
     # RetainN up on the cage (over the 94 to 110 N tower stall, LA StallN), the lock screw 18-8 stainless at ISO 3506
@@ -4308,7 +4312,8 @@ def Fasteners(g, pads=None, fixed=True):
 
 CageLabels = dict(   # ADDED (#482): the library cages' screws (CG)
     Pins="library cage top ring's locating pins: 2 x M3 x 6 set screws, tapped in the head plate, flush with the tab",
-    Lock="library cage lock: 1 knurled M3 x 9 thumb screw through the fin socket's wall into the base ring's peg",
+    Lock="library cage lock: 1 knurled M3 x 14 thumb screw through the fin socket's -x wall, the base ring's peg "
+         "and into the socket's +x wall (double shear)",
     Socket="library cage fin socket to the spine fin: 1 x M3 socket head, tapped through the fin",
     Guard="library idler guard to the head plate: 1 x M3 socket head from below, tapped in the head plate")
 
@@ -5797,7 +5802,13 @@ def CageLiftChecks(g, fixed, refs):
     (LiftGapBeam to the beam arms and holders) to every part a prism is not seated on (CHANGED, #482 storage lead: the
     gate was overlap only), so no rod or ring stands under a beam arm, the head plate or a tie in plan. Reported: the nearest part to each sweep and each seat's gap; the rods' place against the pad; the key rods
     against a mask seated 120 deg off."""
-    out, bad = ["Library cages (#482): lift-off as one unit, seated to +%.0f" % CG["Lift"]], 0
+    # CHANGED (#482, second review): the cage leaves the machine forward, over the front top member, so it is swept up
+    # to the exit lift (its base ring LiftGap over the front top member's top, tools/enclosure_interface.py), at least
+    # CG Lift
+    import enclosure_interface as E
+    lExit = E.MemberBands["front"]["top"][1] + CG["LiftGap"] - CG["BaseZ"][0]
+    lUse = max(CG["Lift"], lExit)
+    out, bad = ["Library cages (#482): lift-off as one unit, seated to +%.1f (the exit lift)" % lUse], 0
     states = [("lib", t) for t in (0.0, 0.25, 0.5, 0.75, 1.0)] + [("cart", 0.0), ("cart", 1.0)]
     mv = []
     for tw, t in states:
@@ -5812,7 +5823,7 @@ def CageLiftChecks(g, fixed, refs):
                     continue
                 # CHANGED (#482, storage lead): each prism names the parts it is seated on (its 4th field), the
                 # only parts it may come nearer than LiftGap to
-                sweeps.append((it.Name, _LiftSweep(sh, z0, z1, CG["Lift"]), pr_[3] if len(pr_) > 3 else set()))
+                sweeps.append((it.Name, _LiftSweep(sh, z0, z1, lUse), pr_[3] if len(pr_) > 3 else set()))
         own = set(it.Name for it in unit)
         others = [(it, "fixed") for it in fixed] + [(it, "ref") for it in refs if it.Name not in own and
                                                       it.Role != "zone"] + mv
@@ -5878,7 +5889,10 @@ def CageLiftChecks(g, fixed, refs):
         tauS = F / (2 * math.pi * d3 ** 2 / 4)
         allS = 0.58 * CG["LockYield"] / Mat["YieldSF"]
         r_, hl = CG["PegR"], CG["LockHole"]
-        aNet = math.pi * r_ ** 2 - 2 * r_ * hl
+        # CHANGED (#482, second review): the exact net section (the circle less the cross hole's band |y| < hl / 2),
+        # and its tension runs across the printed layers: 0.5 x PetgAllow, as the shear-out line
+        a_ = hl / 2
+        aNet = math.pi * r_ ** 2 - 2 * (a_ * math.sqrt(r_ ** 2 - a_ ** 2) + r_ ** 2 * math.asin(a_ / r_))
         sNet = F / aNet
         e_ = CG["LockZ"] - hl / 2 - CG["PegZ"]
         aOut = 2 * e_ * 2 * math.sqrt(r_ ** 2 - (hl / 2) ** 2)
@@ -5889,20 +5903,23 @@ def CageLiftChecks(g, fixed, refs):
         wr = (CG["Socket"][key][0] + CG["LockL"]) - (px_ + r_ + 0.3)
         sBr = F / (3.0 * (wl + wr))
         mT = F * abs(py_ - CG["SocketScrew"][key]) / 1000.0
-        hS = CG["SocketZ"][1] - CG["SocketZ"][0]
-        rLip = mT * 1000.0 / (hS / 2)
-        sLip = rLip / (LA["FinT"] * hS / 4)
+        # CHANGED (#482, second review): the lip bears over the socket's upper part only, from the screw's height to
+        # the top (hU), as a triangle: its resultant at 2/3 hU from the screw, its peak twice the mean
+        hU = CG["SocketZ"][1] - CG["SocketScrewZ"]
+        rLip = mT * 1000.0 / (2.0 / 3.0 * hU)
+        sLip = 2 * rLip / (LA["FinT"] * hU)
         allP = Mat["PetgAllow"]
-        okR = (F > LA["StallN"] and tauS <= allS and sNet <= allP and tOut <= 0.5 * allP and sBr <= allP and
-               sLip <= allP and wr >= 2.0 - 1e-6)
+        okR = (F > LA["StallN"] and tauS <= allS and sNet <= 0.5 * allP and tOut <= 0.5 * allP and sBr <= allP and
+               sLip <= allP and wl >= 2.0 - 1e-6 and wr >= 2.0 - 1e-6)
         bad += 0 if okR else 1
-        out.append("    retention at %.0f N up (over the %.0f N tower stall): the M3 lock screw in double shear %.1f MPa "
-                   "(<= %.0f, A2-50 ASSUMED); the PETG peg (r %.1f) across its %.1f hole %.1f MPa (<= %.0f), its "
-                   "shear-out under the hole (%.2f deep) %.1f MPa (<= %.0f); the socket's walls (%.2f and %.2f of thread) "
-                   "in bearing %.1f MPa; the turning moment on the socket %.2f N.m about its screw, taken by the lip on "
-                   "the fin's edge as a couple over the socket's height: %.0f N, %.1f MPa: %s" % (
-                       F, LA["StallN"], tauS, allS, r_, hl, sNet, allP, e_, tOut, 0.5 * allP, wl, wr, sBr, mT, rLip,
-                       sLip, "ok" if okR else "FAILED"))
+        out.append("    retention at %.0f N up (over the %.0f N tower stall): the M3 x %.0f lock screw in double shear %.1f "
+                   "MPa (<= %.0f, A2-50 ASSUMED); the PETG peg (r %.1f) across its %.1f hole, net %.2f mm^2 (exact), "
+                   "%.1f MPa across the layers (<= %.0f, 0.5 x %.0f), its shear-out under the hole (%.2f deep) %.1f MPa "
+                   "(<= %.0f); the socket's walls (%.2f and %.2f of thread, at least 2.0) in bearing %.1f MPa; the "
+                   "turning moment on the socket %.2f N.m about its screw, taken by the lip on the fin's edge over the "
+                   "socket's upper %.1f (a triangle): %.0f N, peak %.1f MPa (<= %.0f): %s" % (
+                       F, LA["StallN"], CG["LockL"], tauS, allS, r_, hl, aNet, sNet, 0.5 * allP, allP, e_, tOut,
+                       0.5 * allP, wl, wr, sBr, mT, hU, rLip, sLip, allP, "ok" if okR else "FAILED"))
         # the rods against the pad and the mask's passes
         cx, cy = g["Col"][key]
         rods = CageRods(g, key)
@@ -5927,43 +5944,63 @@ def CageLiftChecks(g, fixed, refs):
         out.append("    key rods (C11): the label ear at %s: %s" % (
             ", ".join("%.0f %s" % (a, "stops on a key" if k_ else "passes (%.2f to a guide rod)" % gd)
                       for a, k_, gd in res), "ok" if okK else "FAILED"))
-    # ADDED (#482 review): the gantry over the lifted cage. The cage must rise until its base ring clears the top of
-    # what stands inside its plan: the column's beam arms and holders and a full stack at S0 (the least lift that frees
-    # it); that lift is gated against the fixed frame bands of tools/enclosure_interface.py (the top members' top
-    # TopMemberTop, the side 2040s SideRailBand over the side members) and reported against its moving gantry zone
-    # (GantryTallTop over the frame's inner plan, ASSUMED): no park is set there (ParkPosition, owed), so that part is
-    # a warning (OWED), not a pass
-    import enclosure_interface as E
+    # ADDED (#482 review), CHANGED (second review): the exit path. A cage freed from its column (its base ring LiftGap
+    # over the beam parts and a full stack at S0) still stands between the top members (h 400..420) and the side 2040s,
+    # with C's legs and StorageCeiling on its +x: it cannot be carried off sideways. Two ways were weighed: (a) lift on
+    # until the base ring is LiftGap over the front top member and carry the cage out forward through the tent's F-STO
+    # flap (tools/enclosure_interface.py StorageFlap), the gantry at Y_MIN; (b) set it down inside the frame. (b) needs
+    # a free floor spot west of the strip that no generator models, measured, plus the same gantry band for the carry to
+    # it; (a) needs only the band in front of the cage, which a rear park leaves open, so (a) is the path. Gated: the
+    # carry's volume (the cage's plan swept forward past the frame's front outer face, at the exit lift) against the
+    # front top member's top, the side 2040s (the cage's X inside the inner plan), the F-STO flap's X span, and every
+    # part of both towers; reported OWED: the gantry band (GantryTallTop, ASSUMED) over that volume, with no park set
+    # (ParkPosition, owed)
     warnG = 0
+    mvT = [it for it, st in mv]
     for key in ("A", "B"):
         cx, cy = g["Col"][key]
+        unit = [it for it in refs if it.Name.startswith(CageLiftNames(key)) and getattr(it, "Lift", None)]
+        bb = unit[0].Shape.BoundBox
+        for it in unit[1:]:
+            bb.add(it.Shape.BoundBox)
         inside = [it for it in fixed if it.Name.startswith("Beam") and ("Library" + key) in it.Name]
         topIn = max([it.Shape.BoundBox.ZMax for it in inside] + [P["S0"]])
         lFree = topIn + CG["LiftGap"] - CG["BaseZ"][0]
-        topAt = CG["TopZ"][1] + lFree
-        rOut = CG["BridgeR"]
-        xs = (E.StripLeftX + cx - rOut, E.StripLeftX + cx + rOut)
-        ys = (cy - rOut, cy + rOut)
-        inPlan = E.Frame["InnerX"][0] <= xs[0] and xs[1] <= E.Frame["InnerX"][1] and \
-            E.Frame["InnerY"][0] <= ys[0] and ys[1] <= E.Frame["InnerY"][1]
-        bad += 0 if inPlan else 1
-        out.append("  cage %s against the gantry (tools/enclosure_interface.py): the least lift that frees it is %.1f (its "
-                   "base ring %.1f over the tallest part inside its plan, %.1f: the beam arms and holders, a full "
-                   "stack at S0 %.1f), which puts its top at z %.1f; its plan (machine X %.1f..%.1f, Y %.1f..%.1f) "
-                   "stays inside the frame's inner plan, clear of the top members and the side 2040s (h %.0f..%.0f): "
-                   "%s" % (key, lFree, CG["LiftGap"], topIn, P["S0"], topAt, xs[0], xs[1], ys[0], ys[1],
-                           E.SideRailBand[0], E.SideRailBand[1], "ok" if inPlan else "FAILED"))
-        if topAt + CG["LiftGap"] > E.TopMemberTop:
+        z0c, z1c = bb.ZMin + lExit, bb.ZMax + lExit
+        yFront = E.Frame["OuterY"][0] - (bb.YMax - bb.YMin) - CG["LiftGap"]
+        carry = Box(bb.XMin, bb.XMax, yFront, bb.YMax, z0c, z1c)
+        xs = (E.StripLeftX + bb.XMin, E.StripLeftX + bb.XMax)
+        hitC = sorted(set(it.Name for it in fixed + [r for r in refs if r.Role != "zone" and r not in unit] + mvT
+                          if not it.Name.startswith(CageLiftNames(key)) and Near(carry, it.Shape, CG["LiftGap"])))
+        okM = z0c - E.MemberBands["front"]["top"][1] >= CG["LiftGap"] - 1e-6
+        okX = E.Frame["InnerX"][0] <= xs[0] and xs[1] <= E.Frame["InnerX"][1]
+        okF = E.StorageFlap["X"][0] <= xs[0] and xs[1] <= E.StorageFlap["X"][1]
+        ok = okM and okX and okF and not hitC
+        bad += 0 if ok else 1
+        out.append("  cage %s exit (tools/enclosure_interface.py): freed at a lift of %.1f (its base ring %.1f over %.1f: the "
+                   "beam parts and a full stack at S0 %.1f), but then it stands between the top members and the side "
+                   "2040s; it leaves forward: lifted %.1f, its base ring %.1f over the front top member's top (h %.0f), "
+                   "its top at z %.1f, carried out over the front top member through the open F-STO flap (X %.1f..%.1f) "
+                   "to y %.1f; its machine X %.1f..%.1f inside the inner plan, clear of the side 2040s (h %.0f..%.0f), "
+                   "within F-STO's span; the carry volume %.1f or more off every part of both towers: %s" % (
+                       key, lFree, CG["LiftGap"], topIn, P["S0"], lExit, z0c - E.MemberBands["front"]["top"][1],
+                       E.MemberBands["front"]["top"][1], z1c, E.StorageFlap["X"][0], E.StorageFlap["X"][1], yFront,
+                       xs[0], xs[1], E.SideRailBand[0], E.SideRailBand[1], CG["LiftGap"],
+                       "ok" if ok else "FAILED: %s%s%s%s" % ("" if okM else "under the front member; ",
+                                                            "" if okX else "outside the inner plan; ",
+                                                            "" if okF else "outside F-STO; ",
+                                                            ", ".join(hitC))))
+        if z1c > E.TopMemberTop and z0c < E.GantryTallTop:
             warnG += 1
-            out.append("    OWED: from h %.0f (TopMemberTop) to %.0f (GantryTallTop, ASSUMED) the X beam, carriages "
-                       "and chains may stand anywhere over the inner plan, and no park is set (ParkPosition, owed): "
-                       "the cage reaches %.1f, so it lifts off only with the gantry parked at Y_MIN (rear) and X "
-                       "clear of the library (head over the control box side), with the X beam's front face behind "
-                       "y %.1f (the cage's back edge + %.1f); that face's y at Y_MIN is not in the interface (owed "
-                       "measurement)  WARNING" % (E.TopMemberTop, E.GantryTallTop, topAt, ys[1] + CG["LiftGap"],
-                                                  CG["LiftGap"]))
+            out.append("    OWED: the carry volume (h %.1f..%.1f) crosses the gantry band, h %.0f (TopMemberTop) to %.0f "
+                       "(GantryTallTop, ASSUMED), where the X beam, carriages and chains may stand anywhere over the "
+                       "inner plan, and no park is set (ParkPosition, owed): the cage leaves only with the gantry at "
+                       "Y_MIN (rear), the head moved in X off the library (over the control box side) and at Z0, and "
+                       "the X beam's front face behind y %.1f (the cage's back edge + %.1f); that face's y at Y_MIN is "
+                       "owed  WARNING" % (z0c, z1c, E.TopMemberTop, E.GantryTallTop, bb.YMax + CG["LiftGap"],
+                                          CG["LiftGap"]))
     out.append("  operating rule: lift a cage only with column A unloaded (rule 23; B too, or its stack under the "
-               "base ring's lift), its thumb screw out, the gantry parked as above")
+               "base ring's lift), its thumb screw out, the gantry parked as above, the F-STO flap open")
     out.append("")
     return out, bad, warnG
 
@@ -9395,9 +9432,9 @@ BomBought["CageRod"] = (
     "6 mm -0.03/0, epoxied in the printed rings' 6.2 holes. Pre-cut option: Misumi SSFJ6-240 (440C, hardened, not "
     "needed), $16.64 each at 16, $266.24, ships Dec 10")
 BomBought["CageThumb"] = (
-    "Library cages", "Knurled-head thumb screw, M3 x 12, head about 8 x 5", "pcs", False, "18-8 stainless",
+    "Library cages", "Knurled-head thumb screw, M3 x 14, head about 8 x 5", "pcs", False, "18-8 stainless",
     "bought", "McMaster-Carr", "-", "OPEN", "#482",
-    "CHANGED (#482 review): M3 x 12, was M3 x 9 (92545A115, $1.76, read 2026-12-09): one per cage, the lock, through "
+    "CHANGED (#482 review): M3 x 14 (second review; M3 x 12 before), was M3 x 9 (92545A115, $1.76, read 2026-12-09): one per cage, the lock, through "
     "the fin socket's -x wall, the base ring's peg and into the +x wall (double shear), finger tight in the socket's "
     "printed 2.5 pilots (CG Lock). Part number and price not read (mcmaster.com refused the builder on 2026-12-09)")
 BomBoughtOrder = list(BomBought)
