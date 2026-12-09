@@ -935,12 +935,13 @@ ST = dict(X=(121.75, 233.95), Y=(152.75, 154.63), T=1.88, TubeFaceY=(151.69, 155
 # flat), which no constant section beside the tie reaches; at -x a 3/4 x 3/4 x 1/8 angle needs a ripped leg, and the nut
 # under its horizontal leg meets the leg's fillet or comes 0.9 off carriage A.
 TieJoint = dict(
-    N=dict(X=(119.5, 133.0), Y=(154.63, 160.98), Z=(306.69, 332.09),
+    # CHANGED (#497): the bar cut 15.0 long (13.5 before), so the arm screws' through holes clear the tie screws'
+    N=dict(X=(119.5, 134.5), Y=(154.63, 160.98), Z=(306.69, 332.09),
            TieScrewX=127.1, TieScrewZ=(316.0, 325.0), TieScrewL=8.0,
            # CHANGED (#497): M3 x 30 socket heads from under the bracket, through it, tapped through the arm by
            # SendCutSend (were M3 x 8 socket heads in counterbores 6.0 x 3.2 made in house in the arm: 15-14 is under
            # SendCutSend's least part for countersinking, 1 x 4 in); the tips stay under the plate's top
-           ArmScrewX=(123.55, 130.65), ArmScrewY=157.6, ArmScrewL=30.0),
+           ArmScrewX=(122.6, 131.6), ArmScrewY=157.6, ArmScrewL=30.0),
     P=dict(X=(224.0, 234.45), Y=(147.0, 161.0), Z=(270.0, 318.0), StepZ=299.5,
            TieScrewX=229.2, TieScrewZ=(304.5, 313.5), TieScrewL=8.0,
            SpineScrewZ=(280.0, 292.0), SpineScrewL=8.0, SpineScrewSeatX=228.9, Cbore=(4.0, 4.9)),
@@ -4744,8 +4745,9 @@ FX = dict(
     # bias bar to carriage plate A: 4 x M4 flat head from the plate's outer face (flush, so the worm housing passes),
     # tapped in the bar, at x BiasScrewX and BiasScrewDrop under the pad top (off the notch and the tab's screws)
     # CHANGED (#497): M3 x 16 button heads, tapped in the outer layer (0.13 short of its far face); the +x pair at x
-    # 128 (140 before): a head at 140 meets the StorageTie's PE lug at the top of the travel
-    BiasScrewX=(100.0, 128.0), BiasScrewDrop=(20.0, 60.0), BiasScrewL=16.0,
+    # 128 (140 before): a head at 140 meets the StorageTie's PE lug at the top of the travel; the -x pair at 100.2
+    # (100.0 before), so the inner layer's 3.4 holes keep SendCutSend's .250 web to its end
+    BiasScrewX=(100.2, 128.0), BiasScrewDrop=(20.0, 60.0), BiasScrewL=16.0,
     # fin to spine tube: 2 x M4 socket head from the fin's -x face, tapped in the tube's -x wall (z), the tips short of
     # the beam cables in the bore (x >= 63.5)
     FinScrewZ=(180.0, 290.0), FinScrewL=10.0,
@@ -4905,7 +4907,7 @@ def TieFasteners(g):
                       [("StorageTie", "clear"), ("TieBracketP", "tap")]))
     for x in n["ArmScrewX"]:        # CHANGED (#497): from under the bracket, tapped through the arm (SendCutSend)
         out.append(F_(TieLabels["Arm"], "M3", "SHCS", V(x, n["ArmScrewY"], n["Z"][0]), ZP, n["ArmScrewL"],
-                      [("TieBracketN", "clear"), ("LibHeadPlate", "tap", 0.0)]))
+                      [("TieBracketN", "clear"), ("LibHeadPlate", "tap", 1.0)]))
     cr, cd = p["Cbore"]
     for z in p["SpineScrewZ"]:
         # through-tapped in the wall (the drill runs 1.5 past the tip, out of the 3.05 wall into the bore)
@@ -5365,7 +5367,7 @@ def MovingFasteners(g, pads):
                     out.append(F_("library bias bar to carriage plate A: 4 x M3 button head through the inner layer, "
                                   "tapped in the outer", "M3", "BHCS", V(xb_, c["plateOut"], pad - dr), YP,
                                   FX["BiasScrewL"],
-                                  [(pl, "clear"), ("BiasBarA", "clear"), ("BiasBarA2", "tap", 0.0)], key))
+                                  [(pl, "clear"), ("BiasBarA", "clear"), ("BiasBarA2", "tap", 1.0)], key))
     # ---- cartridge carriages
     for key in [k for k in ("C", "D") if k in pads]:
         pad = pads[key]
