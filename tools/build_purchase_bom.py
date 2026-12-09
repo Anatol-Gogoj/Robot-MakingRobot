@@ -1766,17 +1766,29 @@ Relabelled1209 = []      # ADDED (#489): (part, label before, label after)
 # then. Later on 2026-12-08, #451, #458, #460, #461, #472 and #473 changed some of its lines. The lead reviewed the
 # designs and check reports of #458, #460 and #473 that day, not their vendor part numbers, prices or quotes, and none
 # of #451's, #461's or #472's lines. Each rule below finds the lines one PR changed from the provenance this script
-# already holds (Changed473, SCSExtra, CncPrices, RequotePrices), so a line keeps "checked (storage lead)" only if no
-# rule covers it. A line changed again on 2026-12-09 keeps its Label1209 label. The design PRs come first, the last
-# merged first (#473 after #458 after #460), then the price sources (#472 after #461), then #451's note and #427's
-# retirement. #427 is not one of #492's six PRs; it retired 15-36 after the lead's check, so that line is labelled too
+# already holds (Changed473, SCSExtra, CncPrices, RequotePrices, the lead-lines CSV's notes), so a line keeps "checked
+# (storage lead)" only if no rule covers it. A line changed again on 2026-12-09 keeps its Label1209 label. Builder
+# #452's own choices after the lead's check (4843d0c, 2026-12-08: class 8.8, part number not read) come first, then the
+# design PRs, the last merged first (#473 after #458 after #460), then the price sources (#472 after #461), then
+# #451's splits, holds and notes and #427's retirement. #427 is not one of #492's six PRs; it retired 15-36 after the
+# lead's check, so that line is labelled too
+Chosen452 = "Priced by builder #452"     # the lead-lines CSV notes of the lines builder #452 chose at 60f1622
+Chosen452Label = ("unchecked (class 12.9, part number and price chosen by builder #452 on 2026-12-08; not reviewed by "
+                  "the storage lead)")
 Design1208 = ("#473", "#458", "#460")
 Design1208Label = ("part chosen in %s, design reviewed by the storage lead; part number and price not reviewed by the "
                    "storage lead")
-# tower review #451's changes to an order-list line that no other table records: part number -> what #451 changed
-# (#467 held the base posts until the VXB pulley is measured, #468 released them with a check on arrival)
-Changed451 = {"8910K693": "hold and note changed by tower review #451"}
 Source1208Label = "%s on 2026-12-08; not reviewed by the storage lead"
+# tower review #451's changes to an order-list line that no other table records: part number (before any comma) ->
+# label. #451's fixes at 8175f6f split the coupler hubs by bore, noted the VXB bore and held the collar (released by
+# builder #452 at 37ac991 once #441 kept it); #467 held the base posts until the VXB pulley is measured, #468 released
+# them with a check on arrival
+_Checked0712 = "part number and price checked by the storage lead (12-07); %s by tower review #451 on 2026-12-08, not " \
+               "reviewed by the storage lead"
+Changed451 = {"8910K693": Source1208Label % "hold and note changed by tower review #451",
+              "6133N11": _Checked0712 % "split",
+              "1120-7744": _Checked0712 % "note changed",
+              "6056N16": _Checked0712 % "held (released by builder #452 after #441)"}
 
 
 def Changed1208(ln):
@@ -1786,6 +1798,8 @@ def Changed1208(ln):
         return None
     pid = ln["Vendor part number"]
     scs = ln["Vendor"].startswith("SendCutSend")
+    if LeadLinesCsv in ln["Source"] and Chosen452 in ln["Notes"]:
+        return "#452", Chosen452Label
     for pr in Design1208:
         if scs and ((pr == "#473" and pid in Changed473) or (pr != "#473" and "(%s)" % pr in SCSExtra.get(pid, ""))):
             return pr, Design1208Label % pr
@@ -1797,8 +1811,8 @@ def Changed1208(ln):
                                           "(every machined tower part CNC)")
     if scs and pid in RequotePrices:
         return "#461", Source1208Label % "SendCutSend requote by builder #461"
-    if pid in Changed451:
-        return "#451", Source1208Label % Changed451[pid]
+    if pid.split(",")[0] in Changed451:
+        return "#451", Changed451[pid.split(",")[0]]
     if ln["Notes"].startswith("RETIRED by #427"):
         return "#427", ("retired by #427 on 2026-12-08 (no purchase: the cartridge carriers are 15-31); not reviewed "
                         "by the storage lead")
