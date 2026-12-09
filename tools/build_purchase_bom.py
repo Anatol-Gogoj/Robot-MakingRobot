@@ -537,11 +537,30 @@ Changed481 = {
 }
 
 
+# ADDED (#481): SendCutSend's CNC requote of the #481 files (from d0d3be2; coordinator 2026-12-09): no DFM, hole-to-edge
+# or manual-review flags, the M4 roll taps accepted; no finish (a reamed bearing block gains nothing from media blasting):
+# pid -> (unit price, what was quoted)
+Quote481 = {
+    "15-16": (120.97, "v07 CNC 6061, 2 x M4 roll taps, no finish (media blasted $134.30); arrives Mon Dec 14"),
+    "15-31": (103.31, "v07 CNC 6061, 2 x M4 roll taps each, no finish, the 4-piece unit price ($413.24 for 4; media "
+                      "blasted $110.22 each); arrives Tue Dec 15"),
+}
+
+
 def Requote481(ln, pid, price, how):
-    """ADDED (#481): a line whose part #481 changed: to requote; the last quote's price in the note only."""
+    """ADDED (#481): a line whose part #481 changed: to buy at the #481 requote (Quote481), else to requote; the last
+    quote's price in the note."""
     ver, what = Changed481[pid]
     if PartVersion(pid) != ver:
         Problem("%s: #481 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
+    if pid in Quote481:
+        p_, h_ = Quote481[pid]
+        ln["Status"] = "to buy"
+        ln["Unit price"] = p_
+        ln["Price date"] = "2026-12-09"
+        ln["Notes"] = ("SendCutSend CNC requote of the #481 files 2026-12-09: $%.2f each, %s. #481: %s. %s quoted the "
+                       "previous file at $%.2f each (%s). " % (p_, h_, what, Quote473Ref, price, how)) + ln["Notes"]
+        return
     ln["Status"] = "to requote"
     ln["Unit price"] = None
     ln["Price date"] = ""
