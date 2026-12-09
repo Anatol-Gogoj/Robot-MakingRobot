@@ -1,0 +1,11 @@
+15-90_Beam_bracket_B1_rx_v01_1pcs_N0.4_PETG: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-90_Beam_bracket_B1_rx_v01_1pcs_N0.4_PETG.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: printed. Size 11.76 x 11.37 x 23.30.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1       8.85     4.03    23.30  -z   1.6 pilot for a self-tapping M2, 4.0 deep; printed (M2 x 9 SHCS: beam holders on the cartridge tower to their mounts: 1 x M2 each)
+
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

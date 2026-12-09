@@ -271,11 +271,14 @@ def LoadGenerator(name):
 
 IF = LoadGenerator("build_stowage_interface.py")
 
-Version = "v20261209-O"     # CHANGED (#482): the library cages built (CG), the ear keys, the idler
-                            # guards (GD), one short strap width; v20261209-N (#481): reamed through seats, F608s at the carriers, the MGN12 rail screws in
-                            # every second hole; v20261209-M (#480): the 12-09 teardown set A (shop files: laser
-                            # profiles, through taps, least-hole pilots; two screws per library beam arm); v20261208-L
-                            # (#478): the cartridge pad's four comb notches (15-46 v04); v20261208-K
+Version = "v20261209-P"     # CHANGED (#482): the library cages built (CG), the ear keys, the idler
+                            # guards (GD), one short strap width; v20261209-O (#475): the C and D tube magazines (design A2): comb ledges, the
+                            # magazine seat 15-89 and 15-97, the D riser, CB1's receiver on a spine bracket, C's riser
+                            # tie L7 on the seat (D lifts out; C waits for CB2's fixed ends); v20261209-N (#481):
+                            # reamed through seats, F608s at the carriers, the MGN12 rail screws in every second hole;
+                            # v20261209-M (#480): the 12-09 teardown set A (shop files: laser profiles, through taps,
+                            # least-hole pilots; two screws per library beam arm); v20261208-L (#478): the cartridge
+                            # pad's four comb notches (15-46 v04); v20261208-K
                             # (#473): the cheeks' 3.0 ligament, M3 nuts on the pad arms' root screws,
                             # SendCutSend's taps; v20261208-J (#458): the StorageTie's end joints (TieJoint);
                             # v20261208-I (#460): both MGN7H screw columns (RailX 243, 1/4 in carriage plates, square
@@ -356,7 +359,7 @@ PartFiles = {
     # CHANGED (#430): v04, the head's slot down the +x wall and 2 x M4 tapped in the -x wall
     # CHANGED (#436): v05, the spigot clamp's 2 x 4.5 holes in the -x wall
     # CHANGED (#460): v07, the rail holes; CHANGED (#458): v08, the tie bracket's 2 x M4 and the PE lug at z 262
-    "CartSpine": "15-37_Cart_spine_v08_steel_tube_0.75in_0.120in_wall_1pcs_stock",
+    "CartSpine": "15-37_Cart_spine_v09_steel_tube_0.75in_0.120in_wall_1pcs_stock",     # CHANGED (#475): v09
     # CHANGED (#436): v03, 3/4 in 1018 bar, the axial M5's hole and the rail relief band
     "CartSaddle": "15-38_Cart_saddle_v05_1018_bar_0.75in_1pcs_stock",     # CHANGED (#460): the rail relief band
     # CHANGED (#442): v03, 6.35 shorter (they stand on the sole)
@@ -371,7 +374,9 @@ PartFiles = {
     # 1/4 in plate with a square -x end, both block screw columns and their bar pockets
     "CarriageArmC": "15-44_Cart_carriage_C_v07_6061_1pcs_machined",
     "CarriageArmD": "15-45_Cart_carriage_D_v07_6061_1pcs_machined",
-    "PadCart": "15-46_Cart_pad_v05_6061_4.76mm_2pcs_laser",     # CHANGED (#478): v04, the four comb notches
+    # CHANGED (#478): v04, the four comb notches; (#480) v05; (#475) 3 pcs: the third is the D riser, screwed to D's
+    # pad through the same three holes
+    "PadCart": "15-46_Cart_pad_v05_6061_4.76mm_3pcs_laser",
     "StorageTie": "15-47_Storage_tie_v04_mild_steel_1.88mm_1pcs_laser",     # CHANGED (#458): bracket holes
     # ADDED (#458): the StorageTie's end brackets (storage lead's numbers)
     "TieBracketP": "15-87_Tie_bracket_cart_v01_6061_1pcs_machined",
@@ -401,15 +406,19 @@ PartFiles = {
     "BarEndAngle": "15-67_Storage_bar_end_angle_v01_steel_angle_0.75x0.75x0.125in_4pcs_stock",
     # ADDED (#436): the cartridge spine's spigot on the saddle, and the C and D tubes as printed parts
     "CartSaddleSpigot": "15-60_Cart_saddle_spigot_v02_1018_bar_0.5in_1pcs_stock",     # CHANGED (#460): rail grooves
-    "TubeC": "15-61_Cart_tube_C_v02_1pcs_N0.4_PETG",     # CHANGED (#460): no flat facing the spine
-    "TubeD": "15-62_Cart_tube_D_v02_1pcs_N0.4_PETG",
+    # CHANGED (#475): v03, lift-out magazines: comb ledges, the key notch, new feet (TubeZ0), C's rim lead-in
+    "TubeC": "15-61_Cart_tube_C_v03_1pcs_N0.4_PETG",
+    "TubeD": "15-62_Cart_tube_D_v03_1pcs_N0.4_PETG",
+    # ADDED (#475): the magazine seat (storage lead's numbers 15-89 to 15-97)
+    "MagazineSeat": "15-89_Cart_magazine_seat_v01_1pcs_N0.4_PETG",
+    "MagazineSeatCBack": "15-97_Cart_magazine_seat_C_back_v01_1pcs_N0.4_PETG",     # 15-91/92 kept for CB2
     # ADDED (#387): the storage beams' printed holders and mounts (SI.BeamPlaces, SI.BeamMounts)
     "BeamHolder": "15-50_Beam_holder_v02_8pcs_N0.4_PETG",
     "BeamMountLibraryARx": "15-51_Beam_arm_A_rx_v03_1pcs_N0.4_PETG",
     "BeamMountLibraryATx": "15-52_Beam_arm_A_tx_v03_1pcs_N0.4_PETG",
     "BeamMountLibraryBRx": "15-53_Beam_arm_B_rx_v03_1pcs_N0.4_PETG",
     "BeamMountLibraryBTx": "15-54_Beam_arm_B_tx_v03_1pcs_N0.4_PETG",
-    "BeamMountCB1Rx": "15-55_Beam_saddle_B1_rx_v01_1pcs_N0.4_PETG",
+    "BeamMountCB1Rx": "15-90_Beam_bracket_B1_rx_v01_1pcs_N0.4_PETG",     # CHANGED (#475): off C's tube (was 15-55)
     "BeamMountCB1Tx": "15-56_Beam_standoff_B1_tx_v02_1pcs_N0.4_PETG",
     "BeamMountCB2Rx": "15-57_Beam_saddle_B2_rx_v01_1pcs_N0.4_PETG",
     "BeamMountCB2Tx": "15-58_Beam_standoff_B2_tx_v02_1pcs_N0.4_PETG",
@@ -2161,6 +2170,9 @@ def CartCarriage(g, key, pad):
     items = [Item("Carriage" + key, "Moving" + key, car, "cut", TolBlue, key, "CarriageArm" + key)] + bars
     items.append(Item("CarriageRack" + key, "Moving" + key, rack, "printed", TolGreen, key, "CartBeltRack"))
     items.append(Item("Pad" + key, "Moving" + key, PadSolid(g, key, pad), "cut", TolGreen, key, "PadCart"))
+    if key == "D":
+        # ADDED (#475): the D riser, a third 15-46 screwed with D's pad, notches aligned (Moving gives it the pad's holes)
+        items.append(Item("PadRiserD", "MovingD", PadSolid(g, key, pad + PC["PadT"]), "cut", TolGreen, key, "PadCart"))
     # blocks: from the top face to H1 off the spine face, notched round the rail with 0.2 clearance; two blocks
     # BlkGap apart, centred on the plate
     f, sg = q["Face"][key], q["Sgn"][key]
@@ -2884,8 +2896,9 @@ def References(g):
         cx, cy = g["Col"][key]
         tz0 = P["TubeZ0"][key]
         tube = Cyl(ro, tz0, rim, cx, cy).cut(Cyl(rb, tz0 - 1, rim + 1, cx, cy))
-        if key == "D":
-            # CHANGED, new (lane cart-d): 45 deg lead-in on the inside of D's rim, inside the 2 mm wall
+        if True:
+            # CHANGED, new (lane cart-d): 45 deg lead-in on the inside of D's rim, inside the 2 mm wall. CHANGED (#475):
+            # on C's rim too (round one's condition 1: a hand-placed handful has a 3.0 capture)
             ch = P["DRimChamfer"]
             tube = tube.cut(Part.makeCone(rb, rb + ch + 0.5, ch + 0.5, V(cx, cy, rim - ch)))
         # CHANGED (v3, interface revision): two flats, the full height: one at x = SlideX (the box's slide), one facing
@@ -2909,9 +2922,454 @@ def References(g):
         slot.rotate(V(0, 0, 0), V(0, 0, 1), a)
         slot.translate(V(cx, cy, 0))
         tube = tube.cut(slot)
+        # ADDED (#475): the magazine's four comb ledges and the key notch in the bottom edge
+        ledges, mcut = MagTubeFeatures(g, key, tz0, rb)
+        tube = tube.fuse(ledges).cut(mcut)
         # CHANGED (#436): printed PETG parts with STEPs (15-61, 15-62), still in the reference set for the checks
         items.append(Item("Tube" + key, "Ref" + key, tube.removeSplitter(), "printed", TolGrey, None, "Tube" + key))
     return items
+
+
+# ---------------------------------------------------------------------------------------------------- magazines
+# ADDED (#475, design A2, owner 2026-12-08; interface revision L): the C and D tubes are magazines; D lifts out now, C
+# once CB2's receiver has fixed ends (it is on C's tube: the storage lead's fallback, 2026-12-09). Four comb
+# ledges printed into each tube's foot stand in the pad's notches (#478); lifting a seated tube carries its stack on
+# them, so a person lifts a whole column out and empties or fills it at the bench. The tubes stay plain cylinders
+# outside (nothing past r 58 at any height), because anything on a tube's outside would rise through the StorageTie,
+# 15-87 or the CB1 receiver as the tube leaves; the fixed magazine seat (15-89) does the locating instead: a cup round
+# each foot, a tongue into a notch in the tube's bottom edge (one way in) and a seat switch. No latch: gravity and the
+# cup hold a seated tube (the coordinator's teardown condition 1, 2026-12-09).
+MG = dict(
+    # ledges: at the pad notches' angles (PC PadNotchA, from the column's web), LedgeW wide, LedgeT thick, from r
+    # LedgeR0 into the wall. The notches are 14 wide from r 42 with r 1 inner corners, so a 10 wide ledge from r 45 keeps
+    # 2.0 to each notch side and 1.24 to the corner arcs (sqrt(2^2 + 1^2) - 1), over MinGap
+    LedgeW=10.0, LedgeT=3.0, LedgeR0=45.0,
+    # the cup: a slide fit round the tube (0.05 on its r 58, hand-fitted; CupR below), from
+    # CupDown under the tube's foot to CupUp over it, on a floor ring under the tube's bottom edge from FloorR0 (1.5
+    # outside the pad's r 54); open +-CupOpen about the web (the carriage's blocks, clamp bars, rack and belt), and at C
+    # over CupGapC, where library bias bar A and carriage plate A pass (0.02 from r 60.2 at lib t 0.25..0.75, probe
+    # 2026-12-09) and the library tower's keep-in reaches past x 136.5 (y up to 222). CupDown 6 keeps both cups 2 over
+    # the reach of the spine clamp screw's hex key at z 129 (the Joints access check)
+    # CHANGED (storage lead 2026-12-09, tilt): the cup's radial play is 0.05, hand-fitted (sanded or reamed to the
+    # printed tube), so a seated tube's rim stays within (2 x play / CupUp) x its length + TubeStraight of its axis
+    CupR=(58.05, 60.2), CupDown=6.0, CupUp=45.0, FloorR0=55.5, CupOpen=16.0, CupGapC=(168.0, 234.0),
+    TubeStraight=0.2,       # ASSUMED: a printed tube's straightness over its length
+    # the key: a tongue on the floor at the web's far side (web + 180 deg, clear of every ledge by 60 deg) in a notch cut
+    # in the tube's bottom edge, KeyFit each side
+    KeyW=8.0, KeyH=5.0, KeyFit=0.2, KeyR=(56.2, 58.6),
+    # the bridge: between the cups, in the free channel on the cartridge spine's -x face (above the spigot at 146, under
+    # the PE lug at 256), 2 x M4 along +x, tapped through the spine's wall; their heads in an open counterbore toward -x
+    BridgeX=(214.0, 234.45), BridgeY=(146.5, 161.0), BridgeZ=(150.0, 180.0), BridgeScrewZ=(157.0, 173.0),
+    BridgeHeadX=226.0, BridgeCbore=4.4,
+    # the legs: one each on bar M's top (z 20), under C's back and D's front (the only bar M crossings with nothing
+    # over them up to the foot, probe 2026-12-09), each with 2 x M5 into T-nuts in the bar's top slot (x 184)
+    # The leg's foot runs on along the bar, outward, past the column (C to y 310, D to y 1) and takes the two screws
+    # there, so a hex key reaches them from above with the seat in place and no tube
+    LegX=(177.0, 191.0), LegY={"C": (272.0, 288.0), "D": (19.0, 35.0)}, LegUp=20.0,
+    LegFootY={"C": (272.0, 310.0), "D": (1.0, 35.0)}, LegScrewY={"C": (295.0, 304.0), "D": (6.0, 14.0)},
+    LegFootT=8.0,
+    # the seat switch: Omron D2F-01F-D3 (pin plunger, solder terminals, 30 VDC 0.1 A micro load: OF max 0.74 N, PT
+    # max 0.5, OT min 0.25, MD max 0.12, OP 5.5 +-0.3; Omron D2F datasheet, Dimensions/Operating Characteristics) in a
+    # pocket under the floor at the leg, its plunger SwitchR from the axis under the tube's bottom edge. The pin works
+    # about 0.5 over the body's top, so the body sits SwitchDrop under the floor top (CHANGED, reviewer 2026-12-09: 2.0
+    # left the pin under the floor), set with a shim so the switch operates in the last 0.2 of a seat (inside OT 0.25);
+    # SwitchR keeps the body 1.1 off the pads radially
+    # CHANGED (reviewer 2026-12-09, delta on 20beb43): the switch at its datasheet size and the pocket made fittable.
+    # Body 12.7 long (along the tangent n) x 5.8 wide (radial u) x 6.6 tall (5.0 over the mounting holes' line and 1.6
+    # under it, scaled from the datasheet's dimension drawing, ASSUMED); the plunger a 1.2 (n) x 2.9 (u) tab 4.4 from
+    # one end (PlungerN from the body's middle), free at most 1.3 over the body (OP 5.5 + 0.3 + PT 0.5 - 5.0); the
+    # terminals at n -4.75, 0 and +5.2, ASSUMED 4.0 deep with their solder (SwitchTermN, SwitchTermD). The switch goes
+    # in from inside the cup with the tube out: lowered at SwitchEntry inward of its place through an opening in the
+    # floor (the floor's 0.35 skin over its inner half is gone), then slid SwitchEntry outward under the cup wall onto
+    # the pocket's floor (a 0.2 shim seat) on a boss under the leg; the terminals run in a slot along that path and the
+    # leads leave through a channel out of the leg's outer face. The wall's foot is notched over the plunger
+    SwitchBody=(12.7, 5.8, 6.6), SwitchR={"C": 58.0, "D": 58.0}, SwitchDrop=0.35,
+    Plunger=(1.2, 2.9), PlungerN=-1.95, PlungerFree=1.3, SwitchShim=0.2, SwitchFit=0.2, SwitchEntry=3.6,
+    SwitchTermN=(-5.4, 5.8), SwitchTermD=4.0, SwitchBoss=(-3.4, 7.0, 8.0), LeadCh=(2.5, 2.5, 25.0),
+    # the D riser: a third 15-46 (the same file) on D's pad with its notches over the pad's, so an empty D magazine's
+    # first landing is D's rim (DPadMax 334.738 + PadT = 339.5) and the drop stays 15.5; CartMax 42 and every travel
+    # and firmware constant stay; the host fills C with at most CartMax - 1 (SI CartFillMax, the coordinator's teardown
+    # condition 3, 2026-12-09). D's ledges sit HandOff under the riser's top at D's lowest pad
+    HandOff=0.6,
+    # the riser is SCREWED (reviewer and coordinator, 2026-12-09; not bonded): D's three pad screws become RiserScrewL
+    # flat heads from the riser's countersinks through both plates' holes into the web's taps, so one set clamps both
+    # and the riser cannot turn (a turned riser puts solid plate over a ledge). CHANGED (storage lead and coordinator,
+    # 2026-12-09): M3 x 16, not x 18, whose tip left 0.02 of full thread in the web's tap; and (reviewer's delta,
+    # 2026-12-09) the web's tap and drill are main's (7.0 and 9.0 deep, FX PadScrewTap), so 15-45 is main's part and its
+    # quote stands: the x 16 stops RiserPast() short of the full thread's end
+    RiserScrewL=16.0,
+    InsertL=3.8,            # the printed carriage's M3 heat-set insert (McMaster 94180A331), installed length ASSUMED
+    # C's riser cables: L7 (z 142 on C's tube until #475, now under the tube's foot) is tied to a lug on the seat; D2
+    # and D3 stay on C's tube (C is not lifted out while CB2's receiver is on it: the storage lead's fallback)
+    LugX=(244.5, 249.9), LugY=(178.5, 192.0), LugZ=(135.1, 190.0),
+    # service: a tube lifts straight up LiftH (the issue's 285 to clear the front top member, plus margin)
+    LiftH=300.0, LowerMargin=1.0,      # LowerMargin: Configuration_adv.h RMR_LOWER_MARGIN
+    # a lift-out is by hand and a 1.2 kg magazine tilts as it rises: every fixed part keeps LiftGap (= MinGap) from the
+    # tube's path, and the beam hardware (names Beam*) BeamLiftGap, so a scrape cannot move a beam (the coordinator,
+    # 2026-12-09); parts under BeamLiftGap are reported by name. The StorageTie (1.06) is a flat smooth face at the
+    # tubes' tangent (4.0 between the tubes there), so a tilted lift slides on it; 15-87 keeps 2.22 from D's path
+    LiftGap=1.0, BeamLiftGap=2.0,
+    # CB2's receiver stays on C's tube (storage lead's fallback, 2026-12-09: no chord with both ends on fixed parts
+    # fits tonight), so C is refilled by the handful method and only D lifts out; C's tube keeps the ledges and seat
+)
+# CHANGED (#475): the ledges' bottoms (v4 140.0 and 133.5). C: 1.9 under the lowest pad (CPMin 149.996) less LedgeT;
+# D: HandOff under the riser's top at D's lowest pad (139.496 + 4.76), less LedgeT
+# ADDED (reviewer's delta 2026-12-09): how far short of the web's full thread the D riser's x 16 screws end
+def RiserPast():
+    return FX["PadScrewTap"] - (MG["RiserScrewL"] - 2 * PC["PadT"])
+
+
+P["TubeZ0"] = {"C": 145.1, "D": round(SI.Travel["DPadMin"] + PC["PadT"] - MG["HandOff"] - MG["LedgeT"], 3)}
+
+
+def MagAngle(g, key, a):
+    """ADDED (#475): column key's absolute plan angle (deg) of the angle a measured from its web direction."""
+    return ArmAngle(g, key) + a
+
+
+def Wedge(cx, cy, a0, a1, z0, z1, r=90.0):
+    """ADDED (#475): a pie wedge round (cx, cy) from plan angle a0 to a1 (deg, counterclockwise), z0 to z1."""
+    w = Part.makeCylinder(r, z1 - z0, V(cx, cy, z0), V(0, 0, 1), (a1 - a0) % 360.0)
+    w.rotate(V(cx, cy, 0), V(0, 0, 1), a0)
+    return w
+
+
+def RadialBox(cx, cy, a, r0, r1, w, z0, z1):
+    """ADDED (#475): a box from r0 to r1 along plan angle a (deg) from (cx, cy), w wide, z0 to z1."""
+    b = Part.makeBox(r1 - r0, w, z1 - z0, V(r0, -w / 2, z0))
+    b.rotate(V(0, 0, 0), V(0, 0, 1), a)
+    b.translate(V(cx, cy, 0))
+    return b
+
+
+def MagTubeFeatures(g, key, tz0, rb):
+    """ADDED (#475): (ledges to fuse, cuts) of a tube: the four comb ledges and the key notch in its bottom edge."""
+    cx, cy = g["Col"][key]
+    ledges = None
+    for a in PC["PadNotchA"]:
+        lg = RadialBox(cx, cy, MagAngle(g, key, a), MG["LedgeR0"], rb + 0.5, MG["LedgeW"], tz0, tz0 + MG["LedgeT"])
+        ledges = lg if ledges is None else ledges.fuse(lg)
+    w = MG["KeyW"] + 2 * MG["KeyFit"]
+    cuts = RadialBox(cx, cy, MagAngle(g, key, 180.0), rb - 1.0, rb + P["TubeWall"] + 1.0, w, tz0 - 1.0,
+                     tz0 + MG["KeyH"] + MG["KeyFit"])
+    return ledges, cuts
+
+
+def MagLegAngle(g, key):
+    """ADDED (#475): the plan angle (deg) from column key's axis to its leg's centre."""
+    cx, cy = g["Col"][key]
+    y0, y1 = MG["LegY"][key]
+    return math.degrees(math.atan2((y0 + y1) / 2 - cy, (MG["LegX"][0] + MG["LegX"][1]) / 2 - cx))
+
+
+def MagFoot(key):
+    return P["TubeZ0"][key]
+
+
+def SwitchFrame(g, key):
+    """ADDED (#475, reviewer's delta 2026-12-09): column key's seat switch in its own frame (u radial outward along the
+    leg, n tangential, z absolute) at SwitchR: the switch solid, the boss fused to the seat, the cuts (pocket, entry
+    opening, terminal slot, lead channel, plunger notch), and a function placing a local box, for the checks."""
+    cx, cy = g["Col"][key]
+    f = MagFoot(key)
+    la = MagLegAngle(g, key)
+    rl = math.radians(la)
+    pc = V(cx, cy, 0) + V(math.cos(rl), math.sin(rl), 0) * MG["SwitchR"][key]
+
+    def LB(u0, u1, n0, n1, z0, z1):
+        b = Part.makeBox(u1 - u0, n1 - n0, z1 - z0, V(u0, n0, z0))
+        b.rotate(V(0, 0, 0), V(0, 0, 1), la)
+        b.translate(V(pc.x, pc.y, 0))
+        return b
+    bl, bw, bh = MG["SwitchBody"]
+    pl, pw = MG["Plunger"]
+    c, e = MG["SwitchFit"], MG["SwitchEntry"]
+    zt = f - MG["SwitchDrop"]
+    zb = zt - bh
+    zf = zb - MG["SwitchShim"]
+    tn0, tn1 = MG["SwitchTermN"]
+    zT = zb - MG["SwitchTermD"]
+    pn = MG["PlungerN"]
+    body = LB(-bw / 2, bw / 2, -bl / 2, bl / 2, zb, zt)
+    term = LB(-0.5, 0.5, tn0, tn1, zT, zb)
+    plunger = LB(-pw / 2, pw / 2, pn - pl / 2, pn + pl / 2, zt, f)
+    switch = body.fuse(term).fuse(plunger).removeSplitter()
+    chW, chH, chL = MG["LeadCh"]
+    zc0 = zT - 0.5
+    bu0, bu1, bn = MG["SwitchBoss"]
+    boss = LB(bu0, bu1, -bn, bn, zc0 - 3.0, zf)
+    cuts = [LB(-bw / 2 - c - e, bw / 2 + c, -bl / 2 - c, bl / 2 + c, zf, zt + c),        # pocket and slide path
+            LB(-bw / 2 - c - e, bw / 2 - e + c, -bl / 2 - c, bl / 2 + c, zf, f + 1.0),     # the entry opening
+            LB(-0.5 - c - e, 0.5 + c, tn0 - c, tn1 + c, zc0, zf + 0.01),                  # the terminals' slot
+            LB(-chW / 2, chL, -chW / 2, chW / 2, zc0, zc0 + chH),                         # the lead channel
+            LB(-pw / 2 - 0.3, pw / 2 + 0.3, pn - pl / 2 - 0.3, pn + pl / 2 + 0.3, zt - 0.01,
+               zt + MG["PlungerFree"] + 0.3)]                                             # the plunger's notch
+    cut = cuts[0]
+    for c_ in cuts[1:]:
+        cut = cut.fuse(c_)
+    return dict(switch=switch, body=body.fuse(term).removeSplitter(), boss=boss, cut=cut, LB=LB, zt=zt, zb=zb, zf=zf,
+                f=f, pn=pn)
+
+
+def MagazineParts(g):
+    """ADDED (#475): the magazine seat (15-89 and 15-97: both cups, the bridge on the spine, the two legs on bar M and
+    the riser tie's lug) and the two seat switches (bought)."""
+    r0, r1 = MG["CupR"]
+    seat = None
+    switches = []
+    for key in ("C", "D"):
+        cx, cy = g["Col"][key]
+        f = MagFoot(key)
+        z0, z1 = f - MG["CupDown"], f + MG["CupUp"]
+        cup = Cyl(r1, z0, z1, cx, cy).cut(Cyl(r0, z0 - 1, z1 + 1, cx, cy))
+        cup = cup.fuse(Cyl(r1, z0, f, cx, cy).cut(Cyl(MG["FloorR0"], z0 - 1, f + 1, cx, cy)))
+        web = ArmAngle(g, key)
+        cup = cup.cut(Wedge(cx, cy, web - MG["CupOpen"], web + MG["CupOpen"], z0 - 1, z1 + 1))
+        if key == "C":
+            cup = cup.cut(Wedge(cx, cy, MG["CupGapC"][0], MG["CupGapC"][1], z0 - 1, z1 + 1))
+        # the key tongue
+        cup = cup.fuse(RadialBox(cx, cy, MagAngle(g, key, 180.0), MG["KeyR"][0], MG["KeyR"][1], MG["KeyW"], f,
+                                 f + MG["KeyH"]))
+        # the leg, from bar M's top to LegUp over the foot, kept out of the tube (r0)
+        lx0, lx1 = MG["LegX"]
+        ly0, ly1 = MG["LegY"][key]
+        fy0, fy1 = MG["LegFootY"][key]
+        hb = SI.StorageBars["H"]
+        leg = Box(lx0, lx1, ly0, ly1, hb, f + MG["LegUp"]).fuse(Box(lx0, lx1, fy0, fy1, hb, hb + MG["LegFootT"]))
+        leg = leg.cut(Cyl(r0, z0 - 30, z1 + 1, cx, cy))
+        cup = cup.fuse(leg)
+        la = math.radians(MagLegAngle(g, key))
+        u = V(math.cos(la), math.sin(la), 0)
+        # the seat switch: its boss, pocket, entry, terminal slot, lead channel and plunger notch, and the bought
+        # switch (body, plunger pressed to the floor's top, terminals) (CHANGED, reviewer's delta 2026-12-09)
+        sw = SwitchFrame(g, key)
+        cup = cup.fuse(sw["boss"]).cut(sw["cut"])
+        switches.append(Item("SeatSwitch" + key, "TowerCD", sw["switch"], "bought", Dark))
+        seat = cup if seat is None else seat.fuse(cup)
+    # the bridge between the cups, on the spine's -x face, kept out of both tubes
+    bx0, bx1 = MG["BridgeX"]
+    by0, by1 = MG["BridgeY"]
+    bz0, bz1 = MG["BridgeZ"]
+    br = Box(bx0, bx1, by0, by1, bz0, bz1)
+    for key in ("C", "D"):
+        cx, cy = g["Col"][key]
+        br = br.cut(Cyl(r0, bz0 - 1, bz1 + 1, cx, cy))
+    ym = (by0 + by1) / 2
+    for zs in MG["BridgeScrewZ"]:
+        br = br.cut(CylX(MG["BridgeCbore"], bx0 - 1.0, MG["BridgeHeadX"], ym, zs))
+    # the lug for C's riser tie L7, on C's cup
+    cx, cy = g["Col"]["C"]
+    lug = Box(MG["LugX"][0], MG["LugX"][1], MG["LugY"][0], MG["LugY"][1], MG["LugZ"][0], MG["LugZ"][1])
+    lug = lug.cut(Cyl(r0, MG["LugZ"][0] - 1, MG["LugZ"][1] + 1, cx, cy))
+    # kept out of carriage C's web's slab (its half thickness + MinGap either side of the web's plane)
+    web = math.radians(ArmAngle(g, "C"))
+    hw = PC["WebT"] / 2 + P["MinGap"]
+    slab = Part.makeBox(300.0, 2 * hw, 400.0, V(-150.0, -hw, 0.0))
+    slab.rotate(V(0, 0, 0), V(0, 0, 1), math.degrees(web))
+    slab.translate(V(cx, cy, 0))
+    lug = lug.cut(slab)
+    seat = seat.fuse(br).fuse(lug)
+    # nothing rigid past the box's slide plane (the tubes' flats are there too)
+    seat = seat.cut(Box(PC["SlideX"], PC["SlideX"] + 50.0, -50.0, 500.0, -1.0, 400.0))
+    # and nothing past the cartridge columns' -x boundary (SI.LibColXMax: the library tower's side)
+    seat = seat.cut(Box(-50.0, SI.LibColXMax, -50.0, 500.0, -1.0, 400.0)).removeSplitter()
+    # C's cup is open over its carriage and over bias bar A, so its back arc (with C's leg, the tongue, C's switch
+    # and the riser tie's lug) is a second print, 15-97; the rest (D's cup, the bridge, C's front arc) is 15-89
+    sols = sorted(seat.Solids, key=lambda s_: s_.BoundBox.YMax)
+    if len(sols) != 2:
+        raise ValueError("magazine seat: %d solids, expected 2 (main and C's back arc)" % len(sols))
+    main, back = sols[0], sols[1]
+    return [Item("MagazineSeat", "TowerCD", main, "printed", TolCyan, None, "MagazineSeat"),
+            Item("MagazineSeatCBack", "TowerCD", back, "printed", TolCyan, None, "MagazineSeatCBack")] + switches
+
+
+MagHolders = ("MagazineSeat", "MagazineSeatCBack", "SeatSwitchC", "SeatSwitchD")
+
+
+def MagazineFasteners(g):
+    """ADDED (#475): the magazine seat's screws: 2 x M4 into the spine, 4 x M5 into T-nuts in bar M."""
+    out = []
+    ym = (MG["BridgeY"][0] + MG["BridgeY"][1]) / 2
+    wall = PC["SpineWall"]
+    for zs in MG["BridgeScrewZ"]:
+        L = MG["BridgeX"][1] - MG["BridgeHeadX"] + wall
+        out.append(F_("magazine seat to the cartridge spine: 2 x M4, tapped through the spine's -x wall", "M4", "SHCS",
+                      V(MG["BridgeHeadX"], ym, zs), XP, round(L + 0.5),
+                      [("MagazineSeat", "clear"), ("CartSpine", "tap", 0.0)]))
+    xm = (MG["LegX"][0] + MG["LegX"][1]) / 2
+    for key in ("C", "D"):
+        for ys in MG["LegScrewY"][key]:
+            out.append(F_("magazine seat legs to bar M: 2 x M5 into a T-nut in the bar's top slot each", "M5", "SHCS",
+                          V(xm, ys, SI.StorageBars["H"] + MG["LegFootT"]), ZN, MG["LegFootT"] + 4.0,
+                          [("MagazineSeat" if key == "D" else "MagazineSeatCBack", "clear"), ("BarM", "bought")]))
+    # CB1's receiver bracket (15-90) is bonded on the spine's -x face, as the saddle it replaces was bonded on C's
+    # tube: its web (y 146..151.6, between D's lift column and the StorageTie) leaves no room for an M3's head with the
+    # hole rule's walls
+    return out
+
+
+def MagazineChecks(g, fixed, refs):
+    """ADDED (#475): the A2 magazines: ledge heights, the ledges in the pad and riser notches, the seat's fit, and the
+    lift-out (each tube lifted LiftH straight up against every fixed part and the moving parts at its service state)."""
+    out, bad = ["Magazines (#475, design A2): lift-out C and D tubes, comb ledges, the magazine seat 15-89"], 0
+    byR = {r.Name: r for r in refs}
+    seat = [it for it in fixed if it.Name in ("MagazineSeat", "MagazineSeatCBack")]
+    lt = {k: MagFoot(k) + MG["LedgeT"] for k in "CD"}
+    lower = SI.TripBelowPick["C"] + SI.BeamHalfBand + SI.ClearRun["Cart"] + MG["LowerMargin"]
+    homeLow = SI.Faces["CPick"] - SI.HomeMax["I"] * SI.Item["CartPitch"] - lower
+    m1, m2 = g["CPMin"] - lt["C"], homeLow - lt["C"]
+    ok = m1 > 0 and m2 > 0
+    bad += 0 if ok else 1
+    out.append("  C: ledges z %.2f..%.2f (r %.1f..%.1f, %.0f wide); the lowest pad (%.3f) %.2f over their top, and G28 A's "
+               "deepest lowering with %d (pad %.3f less %.2f = TripBelowPick + half band + ClearRun + margin, "
+               "Configuration_adv.h RMR_LOWER_MAX_I) %.2f over it, so a stack never rests on them in the machine: %s" % (
+                   MagFoot("C"), lt["C"], MG["LedgeR0"], P["TubeBore"] / 2, MG["LedgeW"], g["CPMin"], m1,
+                   SI.HomeMax["I"], homeLow + lower, lower, m2, "ok" if ok else "FAIL"))
+    dLow = g["CartK"] - g["CPMax"]
+    hand = dLow + PC["PadT"] - lt["D"]
+    ok = 0 < hand <= 1.0 + 1e-6
+    bad += 0 if ok else 1
+    out.append("  D: ledges z %.2f..%.2f; the riser's top at D's lowest pad (%.3f + %.2f) %.3f over them: a lift of %.2f "
+               "hands D's whole stack to the ledges (at most 1.0): %s" % (
+                   MagFoot("D"), lt["D"], dLow, PC["PadT"], hand, hand, "ok" if ok else "FAIL"))
+    # the ledges in the notches, at each column's lowest pad (C also at G28 A's bound)
+    for key, t, pad0 in (("C", 0.0, None), ("D", 1.0, None), ("C", None, homeLow)):
+        if pad0 is not None:
+            t = (pad0 - g["CPMin"]) / (g["CPMax"] - g["CPMin"])
+        mv = Moving(g, "cart", t)[0]
+        near = min((Gap(m.Shape, byR["Tube" + key].Shape), m.Name) for m in mv
+                   if m.Mover == key and m.Name.startswith(("Pad", "PadRiser")))
+        ok = near[0] >= P["MinGap"] - 1e-6 or (pad0 is not None and near[0] > 0.0)
+        bad += 0 if ok else 1
+        out.append("    %s pad at %.3f%s: least gap from the pad%s to the tube's ledges %.2f (%s): %s" % (
+            key, Pads(g, "cart", t)[key], " (G28 A's bound, reported over 0)" if pad0 is not None else "",
+            " and riser" if key == "D" else "", near[0], near[1], "ok" if ok else "FAIL"))
+    # the seat's fit and the key
+    for key in "CD":
+        tb = byR["Tube" + key].Shape
+        ov = sum(Overlap(x.Shape, tb) for x in seat)
+        d = min(Gap(x.Shape, tb) for x in seat)
+        ok = ov < 0.01
+        bad += 0 if ok else 1
+        out.append("  seat %s: cup r %.2f..%.1f from %.1f under the foot to %.1f over it, tongue %.1f wide in a %.1f notch "
+                   "(web + 180 deg): the tube rests on the floor (least gap %.2f), overlap %.3f mm^3: %s" % (
+                       key, MG["CupR"][0], MG["CupR"][1], MG["CupDown"], MG["CupUp"], MG["KeyW"],
+                       MG["KeyW"] + 2 * MG["KeyFit"], d, ov, "ok" if ok else "FAIL"))
+    # tilt (storage lead, 2026-12-09): the rim's worst offset in the cup's play, against the pad-to-bore clearance;
+    # the ledges sit in the cup, so they move by the play only
+    play = MG["CupR"][0] - (P["TubeBore"] / 2 + P["TubeWall"])
+    need = max(P["MinGap"], 0.3)
+    padBore = P["TubeBore"] / 2 - PC["PadR"]
+    notchSide = (PC["PadNotchW"] - MG["LedgeW"]) / 2
+    for key in "CD":
+        L = byR["Tube" + key].Shape.BoundBox.ZMax - MagFoot(key)
+        off = 2 * play / MG["CupUp"] * L + MG["TubeStraight"]
+        ok = padBore - off >= need - 1e-6 and notchSide - play >= need - 1e-6
+        bad += 0 if ok else 1
+        out.append("  tilt %s: cup play %.2f radial (hand-fitted) over %.0f, tube %.1f long, straightness %.1f: the rim at "
+                   "most %.2f off axis; pad to bore %.2f - %.2f = %.2f, ledge to notch side %.2f - %.2f = %.2f, against "
+                   "max(MinGap, 0.3) = %.1f: %s" % (key, play, MG["CupUp"], L, MG["TubeStraight"], off, padBore, off,
+                                                   padBore - off, notchSide, play, notchSide - play, need,
+                                                   "ok" if ok else "FAIL"))
+    # the D riser in rotation: located by its three screws in the pad's clearance holes, its notches over the pad's
+    # within the ledges' side clearance less MinGap
+    cl = (FastData["M3"]["Clear"] - 3.0) / 2
+    wvD = CartGeom(g)["Web"]["D"]
+    ss = [min(s_, wvD["sT"] - 4.0) for s_ in FX["PadScrewS"]]
+    rOff = cl + 2 * cl / (max(ss) - min(ss)) * PC["PadR"]
+    room = notchSide - P["MinGap"]
+    ok = rOff <= room + 1e-6
+    bad += 0 if ok else 1
+    eng = MG["RiserScrewL"] - 2 * PC["PadT"]
+    tip = eng - MG["InsertL"]
+    past = FX["PadScrewTap"] - eng
+    ok = past >= 0.5 - 1e-6
+    bad += 0 if ok else 1
+    out.append("  D riser, metal carriage 15-45 (main's part, unchanged): M3 x %.0f, %.2f into the web, whose tap is main's "
+               "%.1f deep (%.2f of full thread past the tip, at least 0.5) and drill %.1f: %s. Printed carriage (#409, to "
+               "recheck there): the screw takes the heat-set insert's %.1f (McMaster 94180A331, ASSUMED length) and its "
+               "tip runs %.2f past the insert, so the printed web's clear hole under the insert must be at least %.2f deep "
+               "(0.5 spare); #409 must recheck the insert length and this tip clearance" % (
+                   MG["RiserScrewL"], eng, FX["PadScrewTap"], past, FX["PadScrewTap"] + 2.0, "ok" if ok else "FAIL",
+                   MG["InsertL"], tip, tip + 0.5))
+    # ADDED (reviewer's delta 2026-12-09): each seat switch can be fitted and withdrawn along its path, and its plunger
+    # is free to its free position
+    for key in "CD":
+        sw = SwitchFrame(g, key)
+        hold = [it for it in seat if it.Shape.common(sw["body"]).Volume > 1e-6 or
+                it.Shape.distToShape(sw["body"])[0] < 1.0]
+        minD, worst = 99.0, ""
+        steps = [(-MG["SwitchEntry"] * i / 12.0, 0.0) for i in range(13)] + \
+                [(-MG["SwitchEntry"], (sw["f"] + 1.0 - sw["zb"]) * i / 16.0) for i in range(1, 17)]
+        rl = math.radians(MagLegAngle(g, key))
+        uv = V(math.cos(rl), math.sin(rl), 0)
+        for du, dz in steps:
+            b = sw["body"].copy()
+            b.translate(uv * du + V(0, 0, dz))
+            for it in hold:
+                d = it.Shape.distToShape(b)[0] if it.Shape.common(b).Volume < 1e-6 else 0.0
+                if d < minD:
+                    minD, worst = d, "%s at slide %.2f, lift %.2f" % (it.Name, -du, dz)
+        ok = minD >= 0.1
+        bad += 0 if ok else 1
+        out.append("  seat switch %s: fitted from inside the cup (tube out, carriage raised): lowered %.2f inward of its "
+                   "place through the floor's opening, then slid %.2f outward under the cup wall onto its shim seat; the "
+                   "body and terminals keep %.2f from the seat along that path, least %s (at least 0.1): %s" % (
+                       key, MG["SwitchEntry"], MG["SwitchEntry"], minD, worst, "ok" if ok else "FAIL"))
+        pl, pw = MG["Plunger"]
+        free = sw["LB"](-pw / 2, pw / 2, sw["pn"] - pl / 2, sw["pn"] + pl / 2, sw["zt"], sw["zt"] + MG["PlungerFree"])
+        d = min(it.Shape.distToShape(free)[0] if it.Shape.common(free).Volume < 1e-6 else 0.0 for it in hold)
+        ok = d >= 0.2 - 1e-6
+        bad += 0 if ok else 1
+        out.append("  seat switch %s: the plunger (%.1f x %.1f, %.2f from the body's middle) free to %.1f over the body "
+                   "keeps %.2f from the seat (at least 0.2): %s; its leads leave by a %.1f x %.1f channel out of the "
+                   "leg's outer face" % (key, pl, pw, sw["pn"], MG["PlungerFree"], d, "ok" if ok else "FAIL",
+                                         MG["LeadCh"][0], MG["LeadCh"][1]))
+    out.append("  D riser: screwed with D's pad by three M3 x %.0f flat heads into the web (%.2f engaged, the pad alone had "
+               "%.1f); the clearance holes (%.1f) let it shift %.2f and turn %.2f at the rim: its notches sit at most %.2f "
+               "to the side of the pad's, against the ledges' side clearance %.2f less MinGap = %.2f: %s" % (
+                   MG["RiserScrewL"], eng, FX["PadScrewTap"], FastData["M3"]["Clear"], cl, rOff - cl, rOff, notchSide,
+                   room, "ok" if ok else "FAIL"))
+    out.append("  lift-out C: not done while CB2's receiver is on C's tube (no chord with both ends on fixed parts fits: "
+               "the spine pocket holds CB1's receiver, the tie line between the tubes has no room outside both lift "
+               "columns, and round C's back crosses B's head volume above 339.8); C is refilled by the handful method "
+               "(the storage lead's fallback, 2026-12-09)")
+    # the lift-out of D: the tube itself lifted in steps at its service state
+    others = [it for it in fixed if it.Name not in MagHolders]
+    for key, t in (("D", 1.0),):
+        cx, cy = g["Col"][key]
+        tb = byR["Tube" + key].Shape
+        stay = others + [r for r in refs if r.Name.startswith("Tube") and r.Name != "Tube" + key]
+        mv = Moving(g, "cart", t)[0]
+        best = {}
+        for s in [0.5 * i for i in range(0, 41)] + [25.0 * i for i in range(1, int(MG["LiftH"] / 25.0) + 1)]:
+            sh = tb.copy()
+            sh.translate(V(0, 0, s))
+            for m in mv + stay:
+                if not Near(m.Shape, sh, MG["BeamLiftGap"] + 0.01):
+                    continue
+                dd = Gap(m.Shape, sh)
+                if m.Name not in best or dd < best[m.Name][0]:
+                    best[m.Name] = (dd, s)
+        hits = ["%s %.2f at +%.1f" % (n, d_, s_) for n, (d_, s_) in best.items()
+                if d_ < (MG["BeamLiftGap"] if n.startswith("Beam") else MG["LiftGap"]) - 1e-6]
+        close = ["%s %.2f" % (n, d_) for n, (d_, s_) in sorted(best.items(), key=lambda kv: kv[1][0])
+                 if d_ < MG["BeamLiftGap"] - 1e-6 and not n.startswith("Beam")]
+        near = min(best.items(), key=lambda kv: kv[1][0]) if best else ("none", (99.0, 0.0))
+        ok = not hits
+        bad += 0 if ok else 1
+        out.append("  lift-out %s by hand, the tube lifted straight up in steps to +%.0f (pad %s at %.3f): nearest "
+                   "%.2f (%s at +%.1f); rules LiftGap %.1f, beam hardware %.1f: %s" % (
+                       key, MG["LiftH"], key, Pads(g, "cart", t)[key], near[1][0], near[0], near[1][1], MG["LiftGap"],
+                       MG["BeamLiftGap"], "ok" if ok else "FAIL: " + "; ".join(sorted(hits)[:8])))
+        if close:
+            out.append("    under %.1f (flat faces a tilted lift slides on): %s" % (MG["BeamLiftGap"], "; ".join(close)))
+    out.append("  not checked here: the head's parked pose for a lift-out (machine X >= 724, Y at its rear end), the X "
+               "beam (its front face about 126 behind C's tube at the rear park, the 2026-12-05 scan), the front top "
+               "member (h 400..420: the lift clears it at about +285 for C and +290 for D) and the tent's F-STO flap")
+    out.append("")
+    return out, bad
+
 
 
 def SlotOffset(g, key, x, y):
@@ -2939,7 +3397,9 @@ def StackZones(g):
             z = z.fuse(Box(b[0], b[1], b[2], b[3], z0, z1))
         items.append(Item("StackZone" + key, "Zone" + key, z.removeSplitter(), "zone", TolCyan))
     plateR = CartP["PlateOD"] / 2
-    for key, z0, z1 in (("C", g["CPMin"], P["CPick"]), ("D", g["CartK"] - g["CPMax"], g["DPMax"] + g["CartP"])):
+    # CHANGED (#475): D's stack starts on the D riser, one PadT over D's pad
+    for key, z0, z1 in (("C", g["CPMin"], P["CPick"]), ("D", g["CartK"] - g["CPMax"] + PC["PadT"],
+                                                         g["DPMax"] + g["CartP"])):
         cx, cy = g["Col"][key]
         items.append(Item("StackZone" + key, "Zone" + key, Cyl(plateR, z0, z1, cx, cy), "zone", TolCyan))
     return items
@@ -3012,6 +3472,7 @@ def Fixed(g):
     items.append(Item("StowPointPost", "StowPoint", stow, "steel", Dark, None, "StowPointPost"))
     items += CableTieParts()
     items += BeamParts(g)          # ADDED (#387)
+    items += MagazineParts(g)      # ADDED (#475)
     items += MountParts()          # ADDED (#442)
     items += NewAngles(g)          # ADDED (#427): the angles at the spine foot and under the head plate
     for it in items:               # ADDED (#482, C16 a): the spacers' numbers
@@ -3233,6 +3694,8 @@ def MountChecks(g, fixed):
                 continue
             if m.Name.startswith("Spacer") and o in soles:
                 continue                                  # a spacer stands on its sole by design
+            if m.Name == "BarM" and o.Name in ("MagazineSeat", "MagazineSeatCBack"):
+                continue                                  # ADDED (#475): the seat's legs stand on bar M by design
             bbm, bbo = m.Shape.BoundBox, o.Shape.BoundBox
             bbe = FreeCAD.BoundBox(bbm)
             bbe.enlarge(5.0)
@@ -4305,7 +4768,7 @@ def Fasteners(g, pads=None, fixed=True):
     include ({key: pad}); None gives the fixed screws only; fixed=False leaves the fixed screws out."""
     out = []
     if fixed:
-        out += FixedFasteners(g)
+        out += FixedFasteners(g) + MagazineFasteners(g)      # CHANGED (#475): and the magazine seat's
     if pads is None:
         return out
     return out + MovingFasteners(g, pads)
@@ -4525,7 +4988,7 @@ def FixedFasteners(g):
             ms = SI.BeamMounts[key_][end]
             kind = "Stand" if all(m[0] == "box" for m in ms) else "Arm"
             lbl = ("beam holders on the library tower to their mounts: 1 x M2 each" if (key_, end) in onLib else
-                   "beam holders on C's tube to their saddles' arms: 1 x M2 each")
+                   "beam holders on the cartridge tower to their mounts: 1 x M2 each")
             out.append(F_(lbl, "M2", "SHCS", V(px_, py_, z1_), ZN, (z1_ - z0_) + 4.0,
                           [("BeamHolder%s%s" % (key_, end), "clear"), ("Beam%s%s%s" % (kind, key_, end), "pilot",
                                                                          0.0)], note=ntB))
@@ -4737,6 +5200,17 @@ def MovingFasteners(g, pads):
         wv = q["Web"][key]
         for s_ in FX["PadScrewS"]:
             s2 = min(s_, wv["sT"] - 4.0)
+            if key == "D":
+                # CHANGED (#475): through the D riser and the pad (whose holes are cut as C's: Moving, MagPadHoles)
+                f_ = F_("cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge", "M3", "FHCS",
+                        V(cx + s2 * math.cos(th), cy + s2 * math.sin(th), pad + PC["PadT"]), ZN, MG["RiserScrewL"],
+                        [("PadRiserD", "csk"), ("PadD", "slot"), ("CarriageD", "tap", RiserPast() + 2.0)], key,
+                        note="M3 x %.0f through the D riser (#475)" % MG["RiserScrewL"])
+                # ADDED (#475; reviewer's delta 2026-12-09): the web's tap and drill are main's (FX PadScrewTap deep
+                # and a 2.0 drill point past it), so 15-45 is main's part: the x 16 ends RiserPast short of the thread
+                f_.ThreadExtra = RiserPast()
+                out.append(f_)
+                continue
             out.append(F_("cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge", "M3", "FHCS",
                           V(cx + s2 * math.cos(th), cy + s2 * math.sin(th), pad), ZN, PC["PadT"] + FX["PadScrewTap"],
                           [("Pad" + key, "csk"), ("Carriage" + key, "tap")], key))
@@ -4952,6 +5426,19 @@ def Moving(g, tower, t):
         for key, pad in pads.items():
             out += CartCarriage(g, key, pad) + CartBelt(g, key, pad)
     ApplyHoles(out, Fasteners(g, pads, fixed=False))      # ADDED (#427): the carriages' holes
+    # ADDED (#475): D's pad gets the same holes as C's (its screws now start on the riser), and the D riser is that
+    # same part one PadT higher
+    byN = {it.Name: it for it in out}
+    if "PadRiserD" in byN:
+        q_, (cx_, cy_) = CartGeom(g), g["Col"]["D"]
+        th_, wv_ = q_["Theta"]["D"], q_["Web"]["D"]
+        virt = [F_("pad hole", "M3", "FHCS", V(cx_ + min(s_, wv_["sT"] - 4.0) * math.cos(th_),
+                                                cy_ + min(s_, wv_["sT"] - 4.0) * math.sin(th_), pads["D"]), ZN,
+                   PC["PadT"] + FX["PadScrewTap"], [("PadD", "csk")], "D") for s_ in FX["PadScrewS"]]
+        ApplyHoles([byN["PadD"]], virt)
+        sh = byN["PadD"].Shape.copy()
+        sh.translate(V(0, 0, PC["PadT"]))
+        byN["PadRiserD"].Shape = sh
     return out, pads
 
 
@@ -6494,6 +6981,8 @@ def Checks(g, fixed, refs, brackets, notch):
     tubeD = [r for r in refs if r.Name == "TubeD"][0]
     near = []
     for a in fixed:
+        if a.Name in MagHolders:
+            continue          # ADDED (#475): the magazine seat holds the tube by design (Magazines below)
         if Near(a.Shape, tubeD.Shape, 5.0):
             near.append((Gap(a.Shape, tubeD.Shape), a.Name))
     near.sort()
@@ -6513,6 +7002,8 @@ def Checks(g, fixed, refs, brackets, notch):
         t = i / float(P["SweepSteps"])
         parts = fixed + Moving(g, "cart", t)[0] + Moving(g, "lib", 0.0)[0] + Moving(g, "lib", 1.0)[0]
         for a in parts:
+            if a.Name == "PadRiserD":
+                continue          # ADDED (#475): its top is D's first landing (an empty D magazine stands on it)
             if not Near(a.Shape, path, 5.0):
                 continue
             gd = Gap(a.Shape, path)
@@ -6564,6 +7055,8 @@ def Checks(g, fixed, refs, brackets, notch):
                     continue
                 if (a.Name, b.Name) in CageSeats:
                     continue         # CHANGED (#482): a cage's designed seats on the tower (CageLiftChecks)
+                if a.Name in MagHolders and b.Name in ("TubeC", "TubeD"):
+                    continue         # ADDED (#475): the seat holds the tubes (Magazines section)
                 dd = Gap(a.Shape, b.Shape)
                 near.append((dd, a.Name, b.Name))
                 if dd < P["MinGap"] - 1e-6:
@@ -6931,6 +7424,9 @@ def Checks(g, fixed, refs, brackets, notch):
     bl, bb_ = BeamChecks(g, fixed, refs)        # ADDED (#387)
     out += bl
     bad += bb_
+    gl2, gb2 = MagazineChecks(g, fixed, refs)    # ADDED (#475)
+    out += gl2
+    bad += gb2
     ml, mb_, mw_ = MountChecks(g, fixed)        # ADDED (#442)
     out += ml
     bad += mb_
@@ -7488,6 +7984,11 @@ def Joints(g, fixed, refs=()):
     rows.append(("straps to the bars: 1 x M5 into a T-nut in the bar's top slot each", "M5",
                  max(m2 / lL, mB / cL) * (SI.StrapPitch - SI.StorageBars["W"] / 2) / (SI.StorageBars["W"] / 2),
                  "the larger sole screw's load through the strap as a lever on the bar's edge (Mounts), in tension"))
+    # ADDED (#475): the magazine seat and CB1's receiver bracket: the S3 hand push on a seated tube, all on one screw
+    rows.append(("magazine seat to the cartridge spine: 2 x M4, tapped through the spine's -x wall", "M4", Mat["HandN"],
+                 "the S3 hand push on a seated magazine all on one screw, in tension (ASSUMED path)"))
+    rows.append(("magazine seat legs to bar M: 2 x M5 into a T-nut in the bar's top slot each", "M5", Mat["HandN"],
+                 "the S3 hand push on a seated magazine all on one leg screw, in tension (ASSUMED path)"))
     rows.append(("bar ends to the lower members: a steel angle each end, 1 x M5 and a T-nut in each leg", "M5",
                  Mat["HandN"], "the S3 hand push on a tower's top all on one angle's screw (ASSUMED path: the bars "
                  "carry it to the members)", "s"))
@@ -9321,6 +9822,7 @@ BomBoughtMatch = [
     (r"^JackScrewCD$", "SetScrewM4"), (r"^IdlerShimCD", "ShimM5"), (r"^SleeveBlockCD", "SleeveM4"),
     (r"^Rail[AB]$", "RailMGN12"), (r"^Block[AB]\d$", "BlockMGN12H"), (r"^Rail[CD]$", "RailMGN7"),
     (r"^Block[CD]\d$", "BlockMGN7H"), (r"^PeLug", "PeLug"), 
+    (r"^SeatSwitch[CD]$", "SeatSwitch"),     # ADDED (#475)
     (r"^Bar[LM]$", "Bar2020"), (r"^SpacerJ\d", "SpacerStrap"),       # ADDED (#442)
     (r"^Cage(Rod|Key)[AB]_", "CageRod"), (r"^CageThumb[AB]$", "CageThumb"),      # ADDED (#482)
 ]
@@ -9421,6 +9923,12 @@ BomBought = {
               "ASSUMED", "#282", "one per PE point (SI.PeRule, ADR-0009): library spine, StorageTie, cartridge spine; "
               "OD 9.5 on the spines, 8 on the StorageTie (PC PeLugR, ST PeR), ASSUMED"),
     # ADDED (#442): the bars and the straps' spacers
+    # ADDED (#475): the magazine seat switches
+    "SeatSwitch": ("Cable hardware", "Snap-action switch, pin plunger, SPDT, solder terminals, 30 VDC 0.1 A micro "
+                   "load", "pcs", False, "-", "bought", "Digi-Key", "Omron D2F-01F-D3", "CHOSEN", "#475",
+                   "one under each magazine seat's floor, pressed by the tube's bottom edge (OF max 0.74 N, PT max 0.5, "
+                   "OT min 0.25, OP 5.5 +-0.3: Omron D2F datasheet), shimmed to operate in the last 0.2 of a seat; wired "
+                   "C to NO (closed = seated) by #476"),
     "Bar2020": ("Structure", "Aluminum extrusion 2020, 6 mm slot, cut to length", "cut piece", "cut", "aluminum",
                 "stock, cut to length", "Misumi or the owner's 2020 stock", "HFS5-2020", "ASSUMED", "#442",
                 "two bars between the gantry's lower members' inner faces, cut to MemberGap - 2 (SI.StorageBars); the "
@@ -9659,8 +10167,9 @@ def BomFasteners(g, n, items):
          [("M5 screw", 4), ("M5 washer", 8)]),
         ("library head plate to spine top: 2 steel angles, 1 x M4 tapped in the tube's wall and 1 x M4 from the plate "
          "into the angle each", 0, [("M4 screw", 4)]),
+        # CHANGED (#475): C's three and D's three (M3 x 16 through the D riser): the third pad has no screws of its own
         ("cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge", 1,
-         [("M3 flat head screw (ISO 10642)", 3 * n["PadCart"])]),
+         [("M3 flat head screw (ISO 10642)", 3 * (n["PadCart"] - 1))]),
         ("cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar", 1, [("M5 screw", 1)]),
         ("cartridge spine tube clamped on the spigot: 2 x M4 from its -x face", 1, [("M4 screw", 2)]),
         ("cartridge base bar to posts: 2 x M4 each", 1, [("M4 screw", 2 * n["BasePost"])]),
@@ -9672,6 +10181,10 @@ def BomFasteners(g, n, items):
          [("M5 screw", len(SI.SoleJoints)), ("M5 T-nut for 2020", len(SI.SoleJoints))]),
         ("bar ends to the lower members: a steel angle each end, 1 x M5 and a T-nut in each leg", 0,
          [("M5 screw", 8), ("M5 T-nut for 2020", 8)]),
+        # ADDED (#475)
+        ("magazine seat to the cartridge spine: 2 x M4, tapped through the spine's -x wall", 1, [("M4 screw", 2)]),
+        ("magazine seat legs to bar M: 2 x M5 into a T-nut in the bar's top slot each", 1,
+         [("M5 screw", 4), ("M5 T-nut for 2020", 4)]),
         ("cartridge idler head tongue in the spine's slot: 2 x M4 flat head across the bore", 1,
          [("M4 flat head screw (ISO 10642)", 2)]),
         ("cartridge bottom idler block to its angle: 2 x M4 over sleeves in the angle's slot, tapped in the block", 1,
@@ -9749,8 +10262,8 @@ def BomFasteners(g, n, items):
         # (the fastener table's count); every holder is bonded to its mount as well (no load path)
         ("beam holders on the library tower to their mounts: 1 x M2 each", 0,
          [("M2 screw", tableN.get("beam holders on the library tower to their mounts: 1 x M2 each", 0))]),
-        ("beam holders on C's tube to their saddles' arms: 1 x M2 each", 1,
-         [("M2 screw", tableN.get("beam holders on C's tube to their saddles' arms: 1 x M2 each", 0))]),
+        ("beam holders on the cartridge tower to their mounts: 1 x M2 each", 1,
+         [("M2 screw", tableN.get("beam holders on the cartridge tower to their mounts: 1 x M2 each", 0))]),
     ]
     # ADDED (#427): every BoM screw is in the fastener table and every table screw in the BoM, by label and count
     bomN = {lbl: sum(c for k, c in kinds if "screw" in k or "stud" in k) * (2 if col is None else 1)
@@ -10466,7 +10979,7 @@ def HoleRecords(it, fasts):
             rec = dict(f=f, op=op, extra=extra, r=r, entry=f.P0 + f.D * s0, s0=s0, depth=s2 - s0,
                        thru=(op in ("clear", "nut", "csk", "cbore", "slot") or s1 > s2 + 0.05), s1=s1)
             if op == "tap":
-                rec["thread"] = min(f.L, s2) - s0
+                rec["thread"] = min(f.L + getattr(f, "ThreadExtra", 0.0), s2) - s0     # CHANGED (#475): ThreadExtra
                 # ADDED (#480, C2): a tapped hole of a laser part across the sheet is through when the sheet's material
                 # spans it at the hole, whatever the screw's length (SheetThruTap)
                 if not rec["thru"]:
