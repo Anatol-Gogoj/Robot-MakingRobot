@@ -2606,7 +2606,8 @@ CG = dict(
     # -x face at x 30 (was 32) for 2.9 of thread there, the lock M3 x 14 (was x 12) for 2.5 of thread in the +x wall,
     # its tip 2.0 off the fin
     Peg=dict(A=(63.5, 119.0), B=(63.5, 242.0)), PegR=3.5, PegZ=85.5, PegHole=3.8, SocketHoleZ0=85.0,
-    Socket=dict(A=(30.0, 152.0, 172.0), B=(30.0, 213.0, 235.0)), SocketZ=(82.0, 96.0),
+    # (B's -x face at 30.5: its -x, -y corner stays inside the library tower's keep-in, r 80 round B's axis)
+    Socket=dict(A=(30.0, 152.0, 172.0), B=(30.5, 213.0, 235.0)), SocketZ=(82.0, 96.0),
     SocketScrew=dict(A=167.3, B=218.0), SocketScrewZ=90.0, SocketCbore=(3.25, 3.5), SocketScrewL=16.0,
     LockZ=91.0, LockL=14.0, LockHead=(8.0, 5.0), LockHole=3.3,
     # ADDED (#482 review): the socket's anti-rotation lip, in the fin's plane against the fin's y edge (A: its -y edge,
@@ -5806,7 +5807,10 @@ def CageLiftChecks(g, fixed, refs):
     # to the exit lift (its base ring LiftGap over the front top member's top, tools/enclosure_interface.py), at least
     # CG Lift
     import enclosure_interface as E
-    lExit = E.MemberBands["front"]["top"][1] + CG["LiftGap"] - CG["BaseZ"][0]
+    # the lift is counted from the cage's lowest point (its peg's tip), not the base ring
+    zLow = min(it.Shape.BoundBox.ZMin for it in refs if it.Name.startswith(CageLiftNames("A") + CageLiftNames("B"))
+               and getattr(it, "Lift", None))
+    lExit = E.MemberBands["front"]["top"][1] + CG["LiftGap"] - zLow
     lUse = max(CG["Lift"], lExit)
     out, bad = ["Library cages (#482): lift-off as one unit, seated to +%.1f (the exit lift)" % lUse], 0
     states = [("lib", t) for t in (0.0, 0.25, 0.5, 0.75, 1.0)] + [("cart", 0.0), ("cart", 1.0)]
@@ -5965,7 +5969,7 @@ def CageLiftChecks(g, fixed, refs):
             bb.add(it.Shape.BoundBox)
         inside = [it for it in fixed if it.Name.startswith("Beam") and ("Library" + key) in it.Name]
         topIn = max([it.Shape.BoundBox.ZMax for it in inside] + [P["S0"]])
-        lFree = topIn + CG["LiftGap"] - CG["BaseZ"][0]
+        lFree = topIn + CG["LiftGap"] - bb.ZMin
         z0c, z1c = bb.ZMin + lExit, bb.ZMax + lExit
         yFront = E.Frame["OuterY"][0] - (bb.YMax - bb.YMin) - CG["LiftGap"]
         carry = Box(bb.XMin, bb.XMax, yFront, bb.YMax, z0c, z1c)
@@ -5977,9 +5981,9 @@ def CageLiftChecks(g, fixed, refs):
         okF = E.StorageFlap["X"][0] <= xs[0] and xs[1] <= E.StorageFlap["X"][1]
         ok = okM and okX and okF and not hitC
         bad += 0 if ok else 1
-        out.append("  cage %s exit (tools/enclosure_interface.py): freed at a lift of %.1f (its base ring %.1f over %.1f: the "
+        out.append("  cage %s exit (tools/enclosure_interface.py): freed at a lift of %.1f (its lowest point, the peg's tip, %.1f over %.1f: the "
                    "beam parts and a full stack at S0 %.1f), but then it stands between the top members and the side "
-                   "2040s; it leaves forward: lifted %.1f, its base ring %.1f over the front top member's top (h %.0f), "
+                   "2040s; it leaves forward: lifted %.1f, its lowest point %.1f over the front top member's top (h %.0f), "
                    "its top at z %.1f, carried out over the front top member through the open F-STO flap (X %.1f..%.1f) "
                    "to y %.1f; its machine X %.1f..%.1f inside the inner plan, clear of the side 2040s (h %.0f..%.0f), "
                    "within F-STO's span; the carry volume %.1f or more off every part of both towers: %s" % (

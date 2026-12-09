@@ -261,8 +261,8 @@ Fit (seat) a cage:
 
 Lift a cage off: open the tent's F-STO flap and park the gantry: Y_MIN (rear), the head moved in X off the
 library (over the control box side) and at Z0, so the X beam stands behind the cage. Undo the thumb screw,
-lift the cage straight up about 325, until its base ring is 1.0 over the front top member (h 421), then carry
-it out forward over that member. A cage only freed from its column (about 248 up) cannot go sideways: the top
+lift the cage straight up about 336, until its lowest point, the peg's tip, is 1.0 over the front top member (h 421), then carry
+it out forward over that member. A cage only freed from its column (about 260 up) cannot go sideways: the top
 members, the side 2040s and C's legs box it in. The check sweeps the lift to the exit height, 1.0 off every
 part and 2.0 off the beam parts, and the carry out forward. The X beam's front face at Y_MIN is not measured
 yet (owed): check it clears the cage before the first lift. Take the legs away only if you need their room.
