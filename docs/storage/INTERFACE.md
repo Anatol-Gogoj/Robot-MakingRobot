@@ -1,4 +1,4 @@
-# Storage towers interface (v20261209-M)
+# Storage towers interface (v20261209-N)
 
 This file states the interface between the storage towers, the prep towers, the control box and the gantry head
 (issue #275). The numbers live in [`tools/stowage_interface.py`](../../tools/stowage_interface.py), which imports
@@ -219,7 +219,8 @@ The host (a UI follow-up):
   -5.0 with a full library (the two tops sum to 2 x `S0`, so one beam is always blocked) and +0.13 with 43, inside
   the bands. Never move +U past A's trip to clear B: A's top would rise over `S0`, out of its payload zone, and
   nothing in this interface checks that. With 43 or 44 masks the operator lifts masks off the tops by hand until the
-  sum is 42, runs the check, puts them back and enters the counts.
+  sum is 42, runs the check, puts them back and enters the counts. (Revision N withdraws this procedure: the host
+  never fills the library past 42.)
 
 Considered, not taken (storage lead, 2026-12-05): homing a full column from a D or pad-low reference, and one pitch
 more bottom travel on the pads. The lead raises the second at the post-scan tower revision.
@@ -411,9 +412,9 @@ Revision M follows L (#475). The library cages are designed (teardown set C; `bu
   with a bridge outside each lobe ear; the bridges at 120 and 240 deg reach r 72 (at A's 0 deg the ring reaches
   x 136.5, `LibColXMax`, 1.5 short of D's tube), cut at x 1.5 and 1.0 under the head plate's -y edge. A tab lies on
   the head plate's top in the beam mounts' tab band (336.85..338.35), clear of the beam leads, and drops over two M3 set screws in 15-14. The base ring's peg
-  drops into a printed socket on the spine fin's -x face (z 82..96), where a knurled M3 x 13 thumb screw (McMaster
-  92545A123) locks it, as a cross pin in double shear. It gets 1.5 of thread in the socket's far wall until #491
-  thickens that wall to give it 2.0, before the sockets are printed.
+  drops into a printed socket on the spine fin's -x face (z 82..96), where a knurled M3 x 14 thumb screw locks it, as
+  a cross pin in double shear (since #494: McMaster 99607A273, M3 x 16 uncut, its collar on a printed 2.0 boss on the
+  socket's -x face, 2.5 of thread in the socket's far wall; #491's thicker wall is not needed).
 - Two loose legs per cage stand on the bench at two of the old spider leg places (A at 240 and 330 deg, B at 30 and 120
   deg), inside their keep-in boxes; the boxes at A 120 and B 240 are now unused.
 - `CartridgeTower` gains two boxes for the shield on the C-side top idler's -x face (15-106, C14), bonded on the
@@ -428,6 +429,36 @@ Revision M follows L (#475). The library cages are designed (teardown set C; `bu
 | `LibSpider` | ring r 45..65.5 at z 97..102 on three legs | no ring; its leg places hold the cages' loose legs |
 | `StrapW`, `SoleJoints` J1 and J2 | 20 (J1, J2), 18 (J3, J4) | 18 for all four |
 | `CartridgeTower` | no box on 15-87's top | two boxes for the idler shield 15-106 |
+
+## Revision N (#494)
+
+The owner set the library's fill limit to 42 masks on 2026-12-09: the host never puts more than 42 masks in the
+library, A and B together (nA + nB <= 42). The capacity every part is sized for stays 44 (`LibMax`), and so do every
+travel and every firmware constant: `M758 U` still takes 0 to 43 per column (`HomeMax` U), and nothing in the firmware
+changes. The limit is a host rule, as C's fill limit of 41 (`CartFillMax`, revision L) is
+([ADR-0037](../adr/0037-storage-library-fill-limit-42.md)).
+
+Two hand procedures go with it (the 12-09 tower teardown, finding C20 item 4):
+
+- Operating rule 17: the beam B check needs nA + nB <= 42. Within the fill limit it always runs, so the operator no
+  longer lifts masks off the tops to run it.
+- Operating rule 19: a full column can no longer meet a home. The library holds at most 42 masks in all, so
+  nA <= 42 < 43 (`HomeMax` U); C holds at most 41, which is `HomeMax` I. Every `G28 U` and `G28 A` has a free slot.
+  At every library home pose within the limit, beam B's trip lies 3.667 or more past u (least with A empty and B at
+  42), over both beams' bands (0.5), so B reads clear when U homes.
+
+`tools/build_stowage_interface.py` checks both: the fill limits against the beam B check's sum and `HomeMax`, and the
+least gap to B's trip over every home pose within the limit. Either one failing fails the build.
+
+Operating rule 18 also changes: a fresh C load goes up to 41 (`CartFillMax`), not 42. That corrects a leftover from
+revision L, which set C's fill limit but left rule 18 at `CartMax` (storage lead, 2026-12-09).
+
+| Value | Revision M | Revision N |
+|---|---|---|
+| `LibFillMax` | none (the host filled to 44) | 42 = `LibMax` - 2, nA + nB |
+| `LibMax`, travels, `HomeMax`, `BeamBCheckMaxSum` | 44, as revision C; 43 and 41; 42 | unchanged |
+| Operating rules 17, 19 | hand procedures for 43 or 44 masks and for a full A or C after a reset | withdrawn: the fill limits keep a free slot at every home |
+| Operating rule 18 | a fresh C load up to 42 | up to 41 (`CartFillMax`) |
 
 ## Source tags
 
@@ -516,7 +547,7 @@ the head's reach band, so a pick can slide 10 mm either way (latch test, issue 2
 | C pad | 149.996 to 345.238 | revision C (#300) |
 | D pad | 139.496 to 334.738; pad C + pad D = 484.734 | revision C (#300) |
 | I travel (pad C) | 195.242 = 41 cartridge pitches | derived |
-| Library | 44 masks | revision C (#300, layout D1) |
+| Library | 44 masks; the host fills at most 42 in all, nA + nB (`LibFillMax`) | revision C (#300, layout D1); the fill limit revision N (#494) |
 | C | 42 cartridges when full; D takes all 42 | revision C (#300, layout D1) |
 | Largest device | 32 layers | `build_mask_stowage.py` DeviceLayers |
 
@@ -1034,7 +1065,8 @@ plate as steel). That is 0.27 kg static per tower.
     stay on for U and I. After `G28 U` the host sends nA, and after `G28 A` it sends nC. The RMR count-setting M-code
     (never `G92`) then sets u = `HomeU(nA)` or i = `HomeI(nC)`. It refuses unless that axis homed since the last reset
     or motor-power loss and has not moved since. It refuses nA outside 0 to 43 and nC outside 1 to 41, since a home
-    needs a free slot. nA = 0 sets u = `EmptyTripU`. The host's own counts still go to 44 and 42 afterwards.
+    needs a free slot. nA = 0 sets u = `EmptyTripU`. The host's own counts afterwards go up to its fill limits: 42
+    masks in all, nA + nB (`LibFillMax`, revision N), and 41 cartridges in C (`CartFillMax`, revision L).
 16. Revision E: rule 13's "seen clear" means clear over a continuous lowering of at least `ClearRun`. A shorter clear
     reading is a gap between items, and the lowering goes on. Every home and stack reference starts that way.
     `G28 U` and `G28 A` do this lowering themselves (#393), since a tower that is not referenced refuses every
@@ -1044,21 +1076,18 @@ plate as steel). That is 0.27 kg static per tower.
 17. Revision E: the host keeps nA, nB, nC and nD across resets (the worm stages are self-locking). After a hand load
     the operator enters the counts. Before trusting a count, the host makes a bounded move toward beam B, which must
     trip at u = `BeamBTripU(nB)` within 1.0; otherwise the cycle stops for a recount. Run it only with nA + nB <= 42.
-    Never move +U past A's trip to clear B. With 43 or 44 masks, lift masks off the tops by hand until the sum is 42,
-    run the check, put them back and enter the counts. It catches a wrong sum, not a wrong split, so rule 14 stays the
-    primary limit.
+    Never move +U past A's trip to clear B. Revision N (#494, owner 2026-12-09): the host fills the library with at
+    most 42 masks (`LibFillMax`), so the check always runs. It catches a wrong sum, not a wrong split, so rule 14
+    stays the primary limit.
 18. Revision E, a fresh C load: with at least one cartridge in C, run `G28 A` and send nC. Then lower C to its load
-    position in the known frame, load by hand up to 42, and enter the new count. No home is needed while the board
-    stays up.
-19. Revision E, a full A or a full C after a reset or a motor-power loss:
-    1. Lift the top item off by hand, wherever it stands.
-    2. Lower the column in short steps until its beam reads clear over `ClearRun`. Bound the lowering by the last
-       known u (or i) / pitch + 1 pitches, or by the whole travel when the host has no last position. For the library,
-       stop at once if beam B reads blocked during the lowering (B's pad ring on an empty B).
-    3. Home with the count one less, and send that count.
-    4. Lower the column one pitch, put the item back on top, and enter the count plus one.
-
-    A full B (A empty) is the same: take one mask off B, then home. Its beam B check follows rule 17.
+    position in the known frame, load by hand up to 41 (`CartFillMax`; revision N corrects 42, a leftover from
+    revision L), and enter the new count. No home is needed while the board stays up.
+19. Revision N (#494, owner 2026-12-09; was revision E's hand procedure for a full A or a full C after a reset or
+    a motor-power loss): no column is full at a home. The host fills the library with at most 42 masks in all
+    (`LibFillMax`, nA + nB) and C with at most 41 (`CartFillMax`), so nA <= 42 < 43 (`HomeMax` U) and nC <= 41
+    (`HomeMax` I): every `G28 U` and `G28 A` has a free slot. At every home pose within the limit beam B's trip lies
+    3.67 or more past u (least with A empty and B at 42; `build_stowage_interface.py` checks it). If a hand load ever
+    leaves a column past its limit, lift the extra items off by hand and enter the counts before any home.
 20. Revision E: load every mask with its label ear to the front (the owner's rule of 2026-12-04, #240).
     `TripBelowPick` A and B are computed at that seating (the trip offsets in `15-10_Belt_elevator_v04_checks.txt`).
 21. Revision E (owner, 2026-12-05, #393): a bare `G28` does not home the towers; `G28 U` and `G28 A` only. The homing
