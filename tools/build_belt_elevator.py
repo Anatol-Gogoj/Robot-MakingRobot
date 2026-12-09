@@ -822,10 +822,9 @@ LA = dict(
     # The joint is counted rigid only while every separating force stays under the ear screws' lowest preload and the
     # arm screws' shear under their friction, under S1 and S3 (checked); under S2 the arm screws may slip into
     # bearing (reported, as #436's spigot clamps). RootScrewL: the ear screws (socket head, length under the head) and
-    # the arm screws (flat head, overall: 25 since #473, through the arm into a nut, NutScrewL); RootHeadD: DIN 7991
-    # head diameter, dk max (CHANGED #497: ISO 10642's 6.72 before; from memory of the
-    # standard, ASSUMED until a vendor drawing is read)
-    RootScrew=("M4", "M3"), RootTorque=(2.0, 1.0), RootScrewL=(25.0, 25.0), RootHeadD=6.0, RootHeadWall=1.0,
+    # the arm screws (button head since #497, was flat head; 25 since #473, through the arm into a nut, NutScrewL);
+    # RootHeadD: the ISO 7380 head's diameter, 5.7 (McMaster 91239A, read 2026-12-09; ISO 10642's 6.72 before)
+    RootScrew=("M4", "M3"), RootTorque=(2.0, 1.0), RootScrewL=(25.0, 25.0), RootHeadD=5.7, RootHeadWall=1.0,
     # CHANGED (v4): A's pad disc is 9.53 steel (bias), B's 6.35 6061 (v3: both 6.35)
     # CHANGED (#410): ring A is mild steel .135 = 3.43 (SendCutSend has no .125 mild steel), ring B 6061 .125 = 3.18;
     # the ring tops stay the pad tops, so the stacks and the beams' trip heights do not move
@@ -5183,11 +5182,10 @@ def FixedFasteners(g):
                       PC["AngleT"] + PC["SleeveFloat"] + PC["BotBlockX"][1] - bb0,
                       [("IdlerBlockAngleCD", "slot"), ("IdlerBlockCDBot", "tap", 1.0)]))
     for yh in PC["AngleFootScrewY"]:
-        out.append(F_("cartridge bottom idler angle to the sole: 2 x M3 flat head, tapped in the sole", "M3", "FHCS",
+        # CHANGED (#497): button heads (were flat heads countersunk in the stock angle by hand)
+        out.append(F_("cartridge bottom idler angle to the sole: 2 x M3 button head, tapped in the sole", "M3", "BHCS",
                       V(PC["AngleFootScrewX"], yh, SoleT + PC["AngleT"]), ZN, PC["AngleT"] + SoleT,
-                      [("IdlerBlockAngleCD", "csk"), ("CartSolePlate", "tap", 0.5)],
-                      note="reported[wall]: #430's countersinks in the angle's 11.5 foot (PC AngleFootScrewX), as #430 "
-                           "drew them: the mouth's wall to the foot's cut end, hand-drilled"))
+                      [("IdlerBlockAngleCD", "clear"), ("CartSolePlate", "tap", 0.5)]))
     # the jack: an M4 cup-point set screw in the base bar
     jx, jy = PC["JackXY"]
     out.append(F_("cartridge bottom idler jack: 1 x M4 cup-point set screw, tapped in the base bar", "M4", "set",
@@ -5318,9 +5316,10 @@ def MovingFasteners(g, pads):
         for py_, pz_ in pins:
             # CHANGED (#473): the arm's tapped hole went through it; now a clearance hole and a nut on its +x face
             seat = LA["RootBlockX"] + LA["ArmX"][1] - LA["ArmX"][0]
-            out.append(F_("library pad arm to root block: 2 x M3 flat head, 8.5 apart in y", "M3", "FHCS",
+            # CHANGED (#497): button heads (were flat heads countersunk in the stock block by hand)
+            out.append(F_("library pad arm to root block: 2 x M3 button head, 8.5 apart in y", "M3", "BHCS",
                           V(bx0, py_, pz_), XP, NutScrewL("M3", seat, PadArmNut),
-                          [("ArmRoot" + key, "csk"), ("PadArm" + key, "nut", seat)], key))
+                          [("ArmRoot" + key, "clear"), ("PadArm" + key, "nut", seat)], key))
         # pad disc to arm, ring to disc
         cx, cy = g["Col"][key]
         padT = LA["PadDiscT"][key] + LA["PadRingT"][key]
@@ -8269,7 +8268,7 @@ def Joints(g, fixed, refs=()):
                "faces, %.2f to the top %s" % ((LA["RootHeadD"],) + walls +
                                              ("ok (>= %.1f)" % LA["RootHeadWall"] if okW else
                                               "FAILED (under %.1f)" % LA["RootHeadWall"],)))
-    rows.append(("library pad arm to root block: 2 x M3 flat head, 8.5 apart in y", "M3", rp[0]["pin"],
+    rows.append(("library pad arm to root block: 2 x M3 button head, 8.5 apart in y", "M3", rp[0]["pin"],
                  "the root's pull %.0f N and 110 N shared, at pad %s, as if slipped (friction %.0f N per screw)" % (
                      rp[0]["T"], rp[2], Mat["Mu"] * RootPreload(1)[0]), "s"))
     # CHANGED (#427, review #451): 2 x M3 flat head in the arm's top edge (3 x M4 left 1.53 walls in the 6.35 arm)
@@ -8386,7 +8385,7 @@ def Joints(g, fixed, refs=()):
     # reaction goes into the base bar and its posts, not through the angle)
     lFoot = PC["AngleFootScrewY"][1] - PC["AngleY"][0]
     mT_ = fyB * (P["ShaftZ"] - SoleT)          # CHANGED (#442): the foot on the sole
-    rows.append(("cartridge bottom idler angle to the sole: 2 x M3 flat head, tapped in the sole", "M3", mT_ / lFoot,
+    rows.append(("cartridge bottom idler angle to the sole: 2 x M3 button head, tapped in the sole", "M3", mT_ / lFoot,
                  "the strand's %.0f N at z %.0f, %.2f N.m about the foot's -y edge, on the far screw %.1f from it, in "
                  "tension" % (fyB, P["ShaftZ"], mT_ / 1000.0, lFoot)))
     # CHANGED (#458): the end joints (TieJoint, TieJointLoads); friction carries the prop (TieJointChecks), the rows
@@ -10512,8 +10511,8 @@ def BomFasteners(g, n, items):
          [("M3 screw", 4), ("M3 square nut (DIN 562)", 4)]),
         ("library pad arm root block to plate ear: 2 x M4 socket head, 8 apart in z", 0,
          [("M4 screw", 2 * n["LibPadArm"])]),
-        ("library pad arm to root block: 2 x M3 flat head, 8.5 apart in y", 0,
-         [("M3 flat head screw (DIN 7991)", 2 * n["LibPadArm"]),
+        ("library pad arm to root block: 2 x M3 button head, 8.5 apart in y", 0,
+         [("M3 button head screw (ISO 7380)", 2 * n["LibPadArm"]),
           ("M3 lock nut (ISO 7040)" if PadArmNut == "nylock" else "M3 nut", 2 * n["LibPadArm"]),
           ("M3 washer", 2 * n["LibPadArm"])]),     # nuts and washers: #473
         # CHANGED (#497): disc A's socket heads in its upper layer's windows, disc B's flat heads; square nuts in the
@@ -10554,8 +10553,8 @@ def BomFasteners(g, n, items):
          [("M4 flat head screw (DIN 7991)", 2)]),
         ("cartridge bottom idler block to its angle: 2 x M4 over sleeves in the angle's slot, tapped in the block", 1,
          [("M4 screw", 2)]),
-        ("cartridge bottom idler angle to the sole: 2 x M3 flat head, tapped in the sole", 1,
-         [("M3 flat head screw (DIN 7991)", 2)]),
+        ("cartridge bottom idler angle to the sole: 2 x M3 button head, tapped in the sole", 1,
+         [("M3 button head screw (ISO 7380)", 2)]),
         # CHANGED (#458): the end joints (TieJoint); the brackets are parts 15-87 and 15-88
         (TieLabels["Tie"], 0, [("M3 screw", 4)]),
         (TieLabels["Spine"], 1, [("M4 screw", 2)]),
