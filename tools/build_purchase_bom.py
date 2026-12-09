@@ -645,6 +645,20 @@ Quote480Prev = {"15-14": 32.17, "15-18": 32.67, "15-19": 24.82, "15-41": 7.74}
 Quote480Ref = "SendCutSend requote of the #480 files 2026-12-09 (#461, from 5cba29e)"
 
 
+# ADDED (#489, coordinator 2026-12-09): SendCutSend's requote of PR #485's head f7d15de (the owner's account), deburred
+# where offered, tapped as the files ask, no review flags, without shipping and tax: pid -> (version, unit price, what
+# was quoted). The five STEPs on this branch differ from f7d15de's in their header lines only (timestamp and product
+# name, git diff), so the geometry quoted is the geometry ordered. Their lines become "to buy"
+Quote489 = {
+    "15-15": ("v07", 3.46, "6061 .250, deburred where offered, no flags; arrives by Dec 14"),
+    "15-18": ("v06", 31.95, "A36 .250, deburred where offered, no flags; arrives by Dec 14"),
+    "15-19": ("v06", 21.73, "6061 .250, deburred where offered, no flags; arrives by Dec 14"),
+    "15-41": ("v07", 7.50, "A36 .250, deburred where offered, no flags; arrives Dec 10"),
+    "15-68": ("v04", 3.55, "6061 .250, deburred where offered, no flags; arrives by Dec 14"),
+}
+Quote489Ref = "SendCutSend requote of the #480 files 2026-12-09 (from f7d15de, #489)"
+
+
 def ApplyChanged480():
     """ADDED (#480): put the lines of Changed480 back to "to requote"; a part whose file is not the version named is a
     problem, not a guess."""
@@ -662,6 +676,17 @@ def ApplyChanged480():
         if pid in Quote480Prev:          # ADDED (#480): its 5cba29e file's price, before the web gate changed it
             last = "%s; #461 quoted this branch's 5cba29e file at $%.2f each before the web gate changed it" % (
                 last, Quote480Prev[pid])
+        if pid in Quote489:              # ADDED (#489): SendCutSend's requote of f7d15de's file
+            v_, p_, h_ = Quote489[pid]
+            if PartVersion(pid) != v_:
+                Problem("%s: #489's quote is for %s, the part file is %s" % (pid, v_, PartVersion(pid)))
+            ln["Status"] = "to buy"
+            ln["Unit price"] = round(p_, 2)
+            ln["Price date"] = "2026-12-09"
+            ln["Notes"] = ("%s: $%.2f each, %s %s. #480 (12-09 teardown): %s; %s. Order no SendCutSend countersinking. "
+                           % (Quote489Ref, p_, v_, h_, what, last)) + ln["Notes"].replace("; not quoted", "").replace(
+                " Not quoted.", "")
+            continue
         if pid in Quote480:              # ADDED (#480): #461's requote of this branch's file
             p_, h_ = Quote480[pid]
             ln["Status"] = "to buy"
