@@ -948,12 +948,13 @@ def HandLines():
              "(25605A63) closes on its 1.6 mm square; spares: 30 M2 holes in 3.05 mild steel (coordinator 2026-12-08, #473: "
              "4, was 2)"),
             ("Tap M3 x 0.5, uncoated HSS, plug chamfer", "8305A32", 2, 11.42,
-             "45 M3 holes tapped in house (#473: SendCutSend taps 44 more and 4 became nuts; 93 before), several in "
+             "35 M3 holes tapped in house (#481: 10 fewer MGN12 rail holes in 15-80; #473: SendCutSend taps 44 more "
+             "and 4 became nuts; 93 before), several in "
              "A36 and 1018 steel: one and a spare"),
             ("Drill bit 1.6 mm, black-oxide HSS jobber's, 43 mm", "2958A38", 3, 2.78,
              "the M2 tap drill: 34 holes"),
             ("Drill bit 2.5 mm, black-oxide HSS jobber's, 57 mm", "2958A55", 3, 2.56,
-             "the M3 tap drill: 93 holes"),
+             "the M3 tap drill: 35 holes tapped in house (#481)"),
             ("Reamer 16.0000 mm, HSS, straight flute, 228.6 long (Yankee)", "8851A32", 1, 71.53,
              "the 16 H7 625 seats in the idler cheeks 15-15 and 15-68 (the drawings say bore on the mill; this is the "
              "reamer route). Cuts +0.0025 to +0.01 over size per McMaster, inside H7's +0 to +0.018. The laser pilot "
