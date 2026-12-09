@@ -644,6 +644,20 @@ Quote480Prev = {"15-14": 32.17, "15-18": 32.67, "15-19": 24.82, "15-41": 7.74}
 Quote480Ref = "SendCutSend requote of the #480 files 2026-12-09 (#461, from 5cba29e)"
 
 
+# ADDED (#489, coordinator 2026-12-09): SendCutSend's requote of PR #485's head f7d15de (the owner's account), deburred
+# where offered, tapped as the files ask, no review flags, without shipping and tax: pid -> (version, unit price, what
+# was quoted). The five STEPs on this branch differ from f7d15de's in their header lines only (timestamp and product
+# name, git diff), so the geometry quoted is the geometry ordered. Their lines become "to buy"
+Quote489 = {
+    "15-15": ("v07", 3.46, "6061 .250, deburred where offered, no flags; arrives by Dec 14"),
+    "15-18": ("v06", 31.95, "A36 .250, deburred where offered, no flags; arrives by Dec 14"),
+    "15-19": ("v06", 21.73, "6061 .250, deburred where offered, no flags; arrives by Dec 14"),
+    "15-41": ("v07", 7.50, "A36 .250, deburred where offered, no flags; arrives Dec 10"),
+    "15-68": ("v04", 3.55, "6061 .250, deburred where offered, no flags; arrives by Dec 14"),
+}
+Quote489Ref = "SendCutSend requote of the #480 files 2026-12-09 (from f7d15de, #489)"
+
+
 def ApplyChanged480():
     """ADDED (#480): put the lines of Changed480 back to "to requote"; a part whose file is not the version named is a
     problem, not a guess."""
@@ -666,6 +680,17 @@ def ApplyChanged480():
         if pid in Quote480Prev:          # ADDED (#480): its 5cba29e file's price, before the web gate changed it
             last = "%s; #461 quoted this branch's 5cba29e file at $%.2f each before the web gate changed it" % (
                 last, Quote480Prev[pid])
+        if pid in Quote489:              # ADDED (#489): SendCutSend's requote of f7d15de's file
+            v_, p_, h_ = Quote489[pid]
+            if PartVersion(pid) != v_:
+                Problem("%s: #489's quote is for %s, the part file is %s" % (pid, v_, PartVersion(pid)))
+            ln["Status"] = "to buy"
+            ln["Unit price"] = round(p_, 2)
+            ln["Price date"] = "2026-12-09"
+            ln["Notes"] = ("%s: $%.2f each, %s %s. #480 (12-09 teardown): %s; %s. Order no SendCutSend countersinking. "
+                           % (Quote489Ref, p_, v_, h_, what, last)) + ln["Notes"].replace("; not quoted", "").replace(
+                " Not quoted.", "")
+            continue
         if pid in Quote480:              # ADDED (#480): #461's requote of this branch's file
             p_, h_ = Quote480[pid]
             ln["Status"] = "to buy"
@@ -846,6 +871,53 @@ def Apply475():
         "one at the bench), 15-61 v03 once (C stays seated until CB2's receiver has fixed ends), 15-89 and 15-97 "
         "magazine seat, 15-90 CB1 receiver bracket", "in house", "-", 1, "set", None, "", src, "on hand",
         "PETG; no purchase")
+
+
+# ADDED (#489): the Required tower lines that had no part number or price, read on the vendor's page on 2026-12-09:
+# (vendor, the line's part number before) -> (part number, unit price, vendor after, what was read). Digi-Key's search
+# page answered with a bot check, so the seat switches are priced at Mouser
+Read489 = {
+    ("Digi-Key", "Omron D2F-01F-D3"): (
+        "653-D2F01FD3", 1.93, "Mouser",
+        "Mouser 653-D2F01FD3, Mfr. # D2F-01F-D3 (Mouser lists the maker as Aratas): ultra subminiature, SPDT, plunger, "
+        "100 mA 30 VDC, operating force 0.74 N, solder lug; $1.93 each at 1 to 9 ($1.60 at 10), 258 in stock, read "
+        "2026-12-09; Mouser notes a tariff of up to 7% may be added shipping to the US. Digi-Key's page answered with "
+        "a bot check and was not read"),
+    ("McMaster-Carr", "not read (6061 bar 1/4 x 1 in)"): (
+        "8975K596", 3.31, "McMaster-Carr",
+        "McMaster 8975K596, multipurpose 6061 bar 1/4 in thick (-0.012/+0.012) x 1 in wide, extruded, T6511, ASTM B221: "
+        "$3.31 for 1/2 ft, read 2026-12-09 in the Multipurpose 6061 Aluminum Bars table"),
+    ("McMaster-Carr", "not read (6061 bar 1/2 x 3/4 in)"): (
+        "8975K618", 4.04, "McMaster-Carr",
+        "McMaster 8975K618, multipurpose 6061 bar 1/2 in thick (-0.009/+0.009) x 3/4 in wide, extruded, T6511, ASTM "
+        "B221: $4.04 for 1/2 ft, read 2026-12-09 in the Multipurpose 6061 Aluminum Bars table (the row #451 could not "
+        "see on 2026-12-08)"),
+}
+
+
+def Apply489():
+    """ADDED (#489): put the parts read on 2026-12-09 on the lines of Read489; every key must match one line."""
+    seen = {}
+    for ln in Lines:
+        k = (ln["Vendor"], ln["Vendor part number"])
+        if ln["Subsystem"] != "storage towers" or k not in Read489:
+            continue
+        pn, price, vendor, what = Read489[k]
+        seen[k] = seen.get(k, 0) + 1
+        ln["Vendor"] = vendor
+        ln["Vendor part number"] = pn
+        ln["Unit price"] = price
+        ln["Price date"] = "2026-12-09"
+        ln["Status"] = "to buy"
+        ln["Lead check"] = ("unchecked (part number and price read by builder #489 on %s's page on 2026-12-09; not "
+                            "reviewed by the storage lead)" % vendor)
+        ln["Notes"] = (what + ". ") + ln["Notes"].replace(" Price at ordering: not read.", "").replace(
+            "the part number read at ordering, as 15-64's bar", "read 2026-12-09 (#489)").replace(
+            "McMaster's multipurpose 6061 bar table (8975K series) did not show its 1/2 x 3/4 in row on 2026-12-08: read "
+            "the part number at ordering (tower review #451). ", "")
+    for k in Read489:
+        if seen.get(k) != 1:
+            Problem("#489 read for %s %s matches %d lines, expected 1" % (k[0], k[1], seen.get(k, 0)))
 
 
 def TowerCrossCheck():
@@ -1643,9 +1715,48 @@ def WriteCsv(path, rows):
 # ADDED (#482): the McMaster lines #482 read (the cage rods and their lock screws): part number -> what was read
 # (keyed by the order list's line name; the lock screw's part number is not read)
 Read482 = {"Library cage rods (#482)": "303 stainless rod, 6 mm diameter -0.03/0, 6 ft lengths",
-           "Library cage rods, rest (#482)": "303 stainless rod, 6 mm diameter -0.03/0, a 3 ft length",
-           "Library cage locks (#482)": "18-8 stainless knurled-head thumb screw, M3 x 14; part number and price not read"}
+           "Library cage rods, rest (#482)": "303 stainless rod, 6 mm diameter -0.03/0, a 3 ft length"}
 Read482Check = "read by builder #482 on 2026-12-09, not reviewed by the storage lead"
+# CHANGED (#489, storage lead's ruling 2026-12-09): the cage lock is McMaster 92545A123, M3 x 13 (the order list's
+# line); the part is the lead's choice, its price ($1.92 each, sold each) was read by builder #489
+CageLock489 = ("Library cage locks (#482)", "92545A123",
+               "unchecked (part number: the storage lead's ruling of 2026-12-09; price read by builder #489 on "
+               "McMaster's page on 2026-12-09, $1.92 each, not reviewed by the storage lead)")
+
+
+# ADDED (#489, storage lead's block 2026-12-09): a tower line whose price or part number came from a quote or a page
+# read on 2026-12-09 was never seen by the storage lead, whose check covers the storage section it corrected for #452
+# on 2026-12-08. Every such line says who read the price and when: pid or part number -> label
+def Label1209(ln):
+    if ln["Subsystem"] != "storage towers":
+        return None
+    pid = ln["Vendor part number"]
+    scs = ln["Vendor"].startswith("SendCutSend")
+    if ln["Price date"] == "2026-12-09":
+        if scs and pid in Quote489:
+            return ("unchecked (SendCutSend quote by #461 on 2026-12-09 from the #480 files at f7d15de, relayed by the "
+                    "coordinator; not reviewed by the storage lead)")
+        if scs and pid in Quote482:
+            return ("unchecked (SendCutSend quote of the #482 files on 2026-12-09, relayed by the coordinator; not "
+                    "reviewed by the storage lead)")
+        if scs and pid in Quote480:
+            extra = "; qty 3 from #475 on 2026-12-09" if pid == Quote475["pid"] else ""
+            return ("unchecked (SendCutSend quote by #461 on 2026-12-09 from the #480 files at 5cba29e%s; not reviewed "
+                    "by the storage lead)" % extra)
+        if pid == "3013A43":
+            return ("unchecked (McMaster page read by the coordinator on 2026-12-09, #480 C3; not reviewed by the "
+                    "storage lead)")
+        return None
+    if scs and pid in Quote473 and pid in CncPrices and ln["Lead check"] == "checked (storage lead)":
+        # its note was edited by #480 (C5) on 2026-12-09; the price is #461's of 2026-12-08
+        return ("unchecked (SendCutSend CNC quote by #461 on 2026-12-08 from the #473 files; note edited by #480 on "
+                "2026-12-09; not reviewed by the storage lead)")
+    if ln["Part"].startswith("Cable clips with standoff for C's riser"):
+        return "unchecked (in house, no purchase; renamed by #475 on 2026-12-09; not reviewed by the storage lead)"
+    return None
+
+
+Relabelled1209 = []      # ADDED (#489): (part, label before, label after)
 
 
 def Main():
@@ -1660,6 +1771,7 @@ def Main():
     ApplyCnc()                   # ADDED (owner 2026-12-08)
     ApplyChanged480()            # ADDED (#480)
     Apply475()                   # ADDED (#475)
+    Apply489()                   # ADDED (#489)
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
                  DiffuserCsv: "checked (spin coater lead)", OrderMd: "checked (storage lead)"}
     for ln in Lines:
@@ -1671,12 +1783,24 @@ def Main():
             ln["Lead check"] = "not asked (enclosure paused)"
         # ADDED (#482, storage lead 2026-12-09): the cage rods and lock screws were read by #482's builder and are not
         # reviewed by the storage lead; no line claims a check that did not happen
+        lab = Label1209(ln)              # ADDED (#489)
+        if lab:
+            Relabelled1209.append((ln["Part"], ln["Lead check"], lab))
+            ln["Lead check"] = lab
+        if ln["Part"] == CageLock489[0]:     # ADDED (#489)
+            if ln["Vendor part number"] != CageLock489[1]:
+                Problem("cage lock: the order list names %s, the ruling %s" % (ln["Vendor part number"], CageLock489[1]))
+            ln["Lead check"] = CageLock489[2]
+            ln["Price date"] = "2026-12-09"
         if ln["Part"] in Read482:
             ln["Lead check"] = Read482Check + ": " + Read482[ln["Part"]]
             ln["Price date"] = "2026-12-09" if ln["Unit price"] is not None else ""
             if ln["Unit price"] is None:      # CHANGED (#482, second review): no part number: to choose, held
                 ln["Status"] = "held"
                 ln["Notes"] = "TO CHOOSE: no part number or price read (held until one is chosen). " + ln["Notes"]
+    for ln in Lines:                     # ADDED (#489): no 12-09 price claims the storage lead's check
+        if ln["Subsystem"] == "storage towers" and ln["Price date"] == "2026-12-09" and                 ln["Lead check"].startswith("checked"):
+            Problem("12-09 price on a line marked %s: %s" % (ln["Lead check"], ln["Part"]))
     ordered = Order()
     for ln in ordered:
         if ln["Status"] == "to buy" and not isinstance(ln["Qty"], (int, float)):
@@ -1705,6 +1829,9 @@ def Main():
     WriteCsv(os.path.join(OutDir, Stem + "_by_vendor.csv"), bv)
     WriteCsv(os.path.join(OutDir, Stem + "_sources.csv"), SourceRows())
     print("lines: %d" % len(Lines))
+    print("relabelled 12-09 lines (#489): %d" % len(Relabelled1209))
+    for part, old, new in Relabelled1209:
+        print("  %s: %s -> %s" % (part[:70], old, new[:60]))
     for t in Tiers:
         print("%-9s to buy $%9.2f  (%d unpriced lines)  check first $%.2f  held %d" % (
             t, Sum(lambda x: x["Tier"] == t and x["Status"] == "to buy"),

@@ -255,14 +255,16 @@ Fit (seat) a cage:
    two holes over the set screws. Cage A's tab cannot reach 15-14 on column B, so each cage fits one way only.
 3. Slide each loose leg under the base ring's outer edge and add M5 washers under it until it just carries the ring
    with the tab lying on 15-14 (the legs stand on the bench, the tab on the tower).
-4. Lock: the knurled M3 x 14 thumb screw into the socket's -x face, through the peg and into the socket's +x wall,
-   finger tight: the peg then hangs on the screw in double shear (the checks hold it at 150 N up, over the tower's
-   94 to 110 N stall).
+4. Lock: the knurled M3 x 13 thumb screw (McMaster 92545A123, the storage lead's ruling of 2026-12-09) into the
+   socket's -x face, through the peg and into the socket's +x wall, finger tight: the peg then hangs on the screw in
+   double shear (the checks, run with an M3 x 14, hold it at 150 N up, over the tower's 94 to 110 N stall). The 13
+   gets 1.5 of thread in the +x wall until #491 thickens that wall to give 2.0, before the sockets are printed.
 
 Lift a cage off: open the tent's F-STO flap and park the gantry: Y_MIN (rear), the head moved in X off the
 library (over the control box side) and at Z0, so the X beam stands behind the cage. Undo the thumb screw,
 lift the cage straight up about 336, until its lowest point, the peg's tip, is 1.0 over the front top member (h 421), then carry
-it out forward over that member. A cage only freed from its column (about 260 up) cannot go sideways: the top
+it out forward over that member. Before you carry it out, clear the floor path in front of F-STO: the operator panel's arm is
+not in the model (#489). A cage only freed from its column (about 260 up) cannot go sideways: the top
 members, the side 2040s and C's legs box it in. The check sweeps the lift to the exit height, 1.0 off every
 part and 2.0 off the beam parts, and the carry out forward. The X beam's front face at Y_MIN is not measured
 yet (owed): check it clears the cage before the first lift. Take the legs away only if you need their room.
@@ -342,6 +344,9 @@ D is a lift-out magazine; C has the same ledges and seat but stays seated until 
   - Shim it on the pocket's floor (0.2 nominal) so it operates in the last 0.2 of a tube's seat (OT min 0.25).
     Check with a meter: a seated tube closes NO; lifted 0.5, it opens.
   - Fix it with a dab of RTV at its inner end, so it cannot slide back into the opening. Cut the RTV to remove it.
+  - Replacing C's switch means lifting C's tube, which carries CB2's receiver. Afterward, seat C on its witness
+    line and recheck CB2 with `M757` before the next A move: C2 must read 0 with the beam clear and 1 with a card
+    held in it (#489).
 - Break the tongue's top edges with a file (a lead-in), and mark each tube's rim and the seat beside it with one
   witness line, notch to tongue.
 - Bench check: set each tube in its cup and turn it; it drops 5 onto the floor only with its notch on the tongue. On
