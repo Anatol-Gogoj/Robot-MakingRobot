@@ -18,11 +18,12 @@ take the preload's upper bound (T0 + 3 N).
 
 ## Take-up
 
-- **Library.** Each idler cheek (15-15 hub, 15-68 plain) hangs from the head plate 15-14 on two M3 x 14 socket head
-  draw screws, their heads on the plate's top. Their threads are in holes tapped 10 deep (tap drill 2.5 x 11.5) in
-  the cheek's top edge, on the mill. Tightening them lifts the cheeks, the 625s, the shaft and the 20T pulley by up to
-  2.5 mm, which is 5.0 mm of loop. The cheek tops meeting the head plate are the stop. 30 deg on one screw moves the
-  tension 0.17 to 0.68 N (EA 5 to 20 kN), so turn the four in turn, a quarter turn at most each time, and keep the
+- **Library.** Each idler cheek (15-15 hub, 15-68 plain) hangs from the head plate 15-14 on two M2.5 x 12 socket head
+  draw screws, their heads on the plate's top. Each goes into an M2.5 thin square nut (18-8, 5.0 x 1.6) in a laser
+  window 2.0 under the cheek's top, through a slot that leaves the screw room for the whole take-up (#497: no tapped
+  edge, no owner hole work). Tightening them lifts the cheeks, the 625s, the shaft and the 20T pulley by up to
+  2.5 mm, which is 5.0 mm of loop. The cheek tops meeting the head plate are the stop. 30 deg on one screw (M2.5, 0.45 pitch) moves the
+  tension 0.15 to 0.61 N (EA 5 to 20 kN), so turn the four in turn, a quarter turn at most each time, and keep the
   cheeks level (a feeler under each cheek's top).
 - **Cartridge.** The bottom idler block 15-42 slides +-2.0 mm in z on its angle 15-59; an M4 set screw in the base bar
   pushes it down (#430). 1/8 turn is 0.66 to 2.6 N.

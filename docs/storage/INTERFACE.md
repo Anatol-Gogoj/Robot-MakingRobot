@@ -1136,8 +1136,9 @@ The storage lead's rules for every tower part, from #439 (2026-12-08). A builder
    `tools/build_belt_elevator.py` checks every edge-tapped joint against it (Joints, Edge-tapped holes): the library
    idler cheeks' draw screws and the tabs' plate joints (#439), the pad discs to their arms and the cartridge pads to
    their webs (#427). Since #497 (owner 2026-12-09: no owner hole work) no laser part is edge-tapped: the library's
-   edge joints go into DIN 562 M3 square nuts in laser windows (the cheeks, the pad arms, tab A) or printed pilots
-   (tab B), checked under Joints (Square nut joints) with the windows' web at least 1.9; the cartridge pads' web taps
+   edge joints go into square nuts in laser windows (DIN 562 M3 in the pad arms and tab A, 18-8 M2.5 thin square
+   nuts in the idler cheeks) or printed pilots (tab B), checked under Joints (Square nut joints) with the windows' web
+   at least 2.0; the cartridge pads' web taps
    are SendCutSend CNC's (15-44, 15-45).
 2. **Belt clamps.** No credit for a bond or for friction in any tower belt clamp. Each belt end meshes, teeth to
    teeth, with a toothed rack that bears on metal or on pins in bearing; a clamp plate or cap only keeps the teeth in

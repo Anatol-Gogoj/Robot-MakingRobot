@@ -1845,9 +1845,9 @@ Changed497 = {
     "15-68": ("v05", "grown at both ends, square nut windows and slots for the draw screws (were edge-tapped)"),
     "15-18": ("v07", "its upper part 0.15 wider each side, so every hole is lasered; no countersinks (button heads)"),
     "15-19": ("v07", "its upper part 0.15 wider each side, so every hole is lasered"),
-    "15-20": ("v05", "the bias bar's inner layer, .250 mild steel (was one .375 bar), every hole lasered"),
-    "15-21": ("v07", "tab A with no pocket, grown in y to 202.2, square nut windows and slots (was a milled pocket and "
-                     "5 taps in house)"),
+    "15-20": ("v05", "the bias bar's inner layer, .074 mild steel (was one .375 bar), every hole lasered"),
+    "15-21": ("v07", "tab A's front layer, .060 mild steel, with no pocket (was one .250 tab with a milled pocket and "
+                     "5 taps in house); its back layer is the new 15-115"),
     "15-23": ("v05", "square nut windows in its top edge (were edge taps)"),
     "15-24": ("v05", "square nut windows in its top edge (were edge taps)"),
     "15-25": ("v03", "disc A's lower layer, .187 mild steel (was one .375 disc), every hole lasered"),
@@ -1866,8 +1866,9 @@ Changed497 = {
 Quote497 = {}
 Quote497Ref = "SendCutSend requote of the #497 files 2026-12-09 (#461)"
 # the new cut parts of #497 (pid, name, material and thickness, qty)
-New497 = [("15-107", "Lib bias bar A outer", ".135 CRS 3.43 mm, laser, 4 x M3 tapped", 1),
-          ("15-108", "Lib pad disc A upper", "mild steel .187 4.75 mm, laser", 1)]
+New497 = [("15-115", "Lib tab A back", "mild steel .187 4.75 mm, laser, square nut windows", 1),
+          ("15-116", "Lib bias bar A outer", "mild steel .250 6.35 mm, laser, 4 x M3 tapped", 1),
+          ("15-117", "Lib pad disc A upper", "mild steel .187 4.75 mm, laser", 1)]
 # McMaster pages read 2026-12-09 (logged-out list prices); the 91294A flat heads meet DIN 7991 (91294A128's page:
 # "Specifications Met: DIN 7991, ISO 10642", head 6 mm x 1.7 mm)
 Fast497 = [
@@ -1979,7 +1980,7 @@ def Apply497():
             elif n > 0:
                 ln["Notes"] = "(#497: the part files list %d lines of %s.) " % (n, what) + ln["Notes"]
     for pid in sorted(set(Changed497) - seen):
-        if pid in ("15-107", "15-108"):
+        if pid in ("15-115", "15-116", "15-117"):
             continue
         Problem("#497 change for %s matches no SendCutSend tower line" % pid)
     for pid, nm, mat, q in New497:
