@@ -155,6 +155,8 @@ def MdSections(text):
 # checked them yet
 Read481 = {"57155K629": "2026-12-09", "MGN12H_0320_2_2": "2026-12-09", "MGN7H_0280_2_2": "2026-12-09",
            "91290A013": "2026-12-09", "91290A113": "2026-12-09"}
+# ADDED (#492, fresh reviewer 2026-12-09): order-list prices read on 2026-12-08 by #441's builder (part number -> date)
+Read441 = {"91611A114": "2026-12-08"}
 TowerVendors = {"McMaster-Carr": "McMaster-Carr", "StepperOnline": "StepperOnline", "VXB": "VXB",
                 "Digi-Key": "Digi-Key", "Amazon": "Amazon"}
 # Tower lines that are not Required (storage lead may move more; tell the builder)
@@ -353,7 +355,8 @@ def TowerLines():
                 continue
             if pn in TowerNote:
                 notes = TowerNote[pn] + " " + notes
-            Add(tier, "storage towers", name, vendor, pn, q, unit, price, Read481.get(pn, date), src, status, notes)
+            Add(tier, "storage towers", name, vendor, pn, q, unit, price, Read481.get(pn, Read441.get(pn, date)), src,
+                status, notes)
             Lines[-1]["_sec"] = title
     # Cut parts: SendCutSend, held until #427
     for r in sec.get("SendCutSend", []):
@@ -1441,6 +1444,9 @@ def HandLines():
 
 
 LeadLinesCsv = "tools/purchase_bom_lead_lines.csv"
+# ADDED (#492, storage lead's ruling 2026-12-09): in the lead's #452 correction "storage lead" means the line was
+# specified by the storage lead, on 7 lines; the lead never checked a vendor part number or price
+Specified452 = "specified by the storage lead (12-08); part number and price not reviewed by the storage lead"
 StorageCheck = "pending (storage lead)"
 
 
@@ -1449,7 +1455,8 @@ def LeadLines():
     for r in csv.DictReader(io.StringIO(Read(LeadLinesCsv))):
         q = Qty(r["qty"])[0] if r["qty"] else 1
         Add(r["tier"], r["subsystem"], r["part"], r["vendor"], r["vendor_pn"], q, r["unit"], Money(r["unit_price"]),
-            r["price_date"], r["source"], r["status"], r["notes"], "checked (%s)" % r["lead"])
+            r["price_date"], r["source"], r["status"], r["notes"],
+            Specified452 if r["lead"] == "storage lead" else "checked (%s)" % r["lead"])     # CHANGED (#492)
         Lines[-1]["Source"] = r["source"] + "; " + LeadLinesCsv
         if "Added by builder" in r["notes"]:
             Lines[-1]["Lead check"] = "unchecked"
@@ -1762,16 +1769,25 @@ def Label1209(ln):
 Relabelled1209 = []      # ADDED (#489): (part, label before, label after)
 
 
-# ADDED (#492): the storage lead's check covers the storage section it corrected for #452 on 2026-12-08, as it stood
-# then. Later on 2026-12-08, #451, #458, #460, #461, #472 and #473 changed some of its lines. The lead reviewed the
-# designs and check reports of #458, #460 and #473 that day, not their vendor part numbers, prices or quotes, and none
-# of #451's, #461's or #472's lines. Each rule below finds the lines one PR changed from the provenance this script
-# already holds (Changed473, SCSExtra, CncPrices, RequotePrices, the lead-lines CSV's notes), so a line keeps "checked
-# (storage lead)" only if no rule covers it. A line changed again on 2026-12-09 keeps its Label1209 label. Builder
-# #452's own choices after the lead's check (4843d0c, 2026-12-08: class 8.8, part number not read) come first, then the
+# ADDED (#492, storage lead's ruling 2026-12-09): the storage lead never checked a vendor part number or price, on
+# 2026-12-07 or since. Its #452 correction (4843d0c) marks every bought line unchecked, and 7 lead lines "specified by
+# the storage lead" (Specified452). No storage line says "checked" (the build check below). On 2026-12-08 the lead
+# reviewed the designs and check reports of #458, #460 and #473, not their vendor part numbers, prices or quotes, and
+# none of #451's, #461's or #472's lines. Each rule below finds the lines one change made after 4843d0c from the
+# provenance this script already holds (LeadRuling492, Changed473, SCSExtra, CncPrices, RequotePrices, Changed451, the
+# lead-lines CSV's notes) and names it. A line changed again on 2026-12-09 keeps its Label1209 label. The lead's own
+# rulings come first, then builder #452's choices after 4843d0c (class 8.8, part number not read there), then the
 # design PRs, the last merged first (#473 after #458 after #460), then the price sources (#472 after #461), then
 # #451's splits, holds and notes and #427's retirement. #427 is not one of #492's six PRs; it retired 15-36 after the
-# lead's check, so that line is labelled too
+# lead's check, so that line is named too
+# the storage lead's ruling of 2026-12-09 on lines #441 and #442 changed: part number -> label
+LeadRuling492 = {
+    "4143N12": ("shaft type from the owner's 12-07 decision (#434, unhardened 303); cut lengths 74 + 72.3 from #441, "
+                "design reviewed by the storage lead; part number and price not reviewed by the storage lead"),
+    "91611A114": ("part number chosen by the storage lead in #441 (2 x 30, 2.67 kN double shear); price not reviewed by "
+                  "the storage lead"),
+    "15-13 v03": "not needed: superseded by #442's sole 15-13 (MIC-6)",
+}
 Chosen452 = "Priced by builder #452"     # the lead-lines CSV notes of the lines builder #452 chose at 60f1622
 Chosen452Label = ("unchecked (class 12.9, part number and price chosen by builder #452 on 2026-12-08; not reviewed by "
                   "the storage lead)")
@@ -1783,12 +1799,11 @@ Source1208Label = "%s on 2026-12-08; not reviewed by the storage lead"
 # label. #451's fixes at 8175f6f split the coupler hubs by bore, noted the VXB bore and held the collar (released by
 # builder #452 at 37ac991 once #441 kept it); #467 held the base posts until the VXB pulley is measured, #468 released
 # them with a check on arrival
-_Checked0712 = "part number and price checked by the storage lead (12-07); %s by tower review #451 on 2026-12-08, not " \
-               "reviewed by the storage lead"
 Changed451 = {"8910K693": Source1208Label % "hold and note changed by tower review #451",
-              "6133N11": _Checked0712 % "split",
-              "1120-7744": _Checked0712 % "note changed",
-              "6056N16": _Checked0712 % "held (released by builder #452 after #441)"}
+              "6133N11": Source1208Label % "split by bore by tower review #451",
+              "1120-7744": Source1208Label % "bore note added by tower review #451",
+              "6056N16": ("held by tower review #451 on 2026-12-08, released by builder #452 after #441; not reviewed "
+                          "by the storage lead")}
 
 
 def Changed1208(ln):
@@ -1798,6 +1813,8 @@ def Changed1208(ln):
         return None
     pid = ln["Vendor part number"]
     scs = ln["Vendor"].startswith("SendCutSend")
+    if pid in LeadRuling492:
+        return "lead ruling", LeadRuling492[pid]
     if LeadLinesCsv in ln["Source"] and Chosen452 in ln["Notes"]:
         return "#452", Chosen452Label
     for pr in Design1208:
@@ -1836,7 +1853,7 @@ def Main():
     Apply475()                   # ADDED (#475)
     Apply489()                   # ADDED (#489)
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
-                 DiffuserCsv: "checked (spin coater lead)", OrderMd: "checked (storage lead)"}
+                 DiffuserCsv: "checked (spin coater lead)", OrderMd: "unchecked"}     # CHANGED (#492)
     for ln in Lines:
         if ln["Vendor part number"] in Read481 or any("#481" in ln[k] for k in ("Part", "Notes", "Source")):
             ln["Lead check"] = "unchecked (#481)"      # ADDED (#481): until the storage lead clears the head
@@ -1850,7 +1867,7 @@ def Main():
         if lab:
             Relabelled1209.append((ln["Part"], ln["Lead check"], lab))
             ln["Lead check"] = lab
-        elif ln["Lead check"] == "checked (storage lead)" and Changed1208(ln):      # ADDED (#492)
+        elif ln["Lead check"] in ("unchecked", Specified452) and Changed1208(ln):      # ADDED (#492)
             pr, lab = Changed1208(ln)
             Relabelled1208.append((ln["Part"], pr, lab))
             ln["Lead check"] = lab
@@ -1865,16 +1882,15 @@ def Main():
             if ln["Unit price"] is None:      # CHANGED (#482, second review): no part number: to choose, held
                 ln["Status"] = "held"
                 ln["Notes"] = "TO CHOOSE: no part number or price read (held until one is chosen). " + ln["Notes"]
-    # CHANGED (#492): no storage line that a 12-09 price, Label1209 or a 12-08 rule (Changed1208) covers claims the
-    # storage lead's check (the #489 check looked at the 12-09 price date only, so it missed 15-44 and 15-45)
+    # CHANGED (#492, storage lead's ruling 2026-12-09): no storage line claims a check (the #489 check looked at the
+    # 12-09 price date only, so it missed 15-44 and 15-45); the rule that covers the line is named
     for ln in Lines:
         if ln["Subsystem"] != "storage towers" or not ln["Lead check"].startswith("checked"):
             continue
         ch = Changed1208(ln)
         why = ("a 12-09 price" if ln["Price date"] == "2026-12-09" else "a 12-09 change (Label1209)" if Label1209(ln)
-               else "a 12-08 change by %s (Changed1208)" % ch[0] if ch else None)
-        if why:
-            Problem("%s on a line marked %s: %s" % (why, ln["Lead check"], ln["Part"]))
+               else "a 12-08 change by %s (Changed1208)" % ch[0] if ch else "no review by the storage lead")
+        Problem("%s on a storage line marked %s: %s" % (why, ln["Lead check"], ln["Part"]))
     ordered = Order()
     for ln in ordered:
         if ln["Status"] == "to buy" and not isinstance(ln["Qty"], (int, float)):
@@ -1891,6 +1907,12 @@ def Main():
     if not (whole == tiers == subs == vend):
         Problem("totals disagree: all %.2f, tiers %.2f, subsystems %.2f, vendors %.2f" % (whole, tiers, subs, vend))
     summary = SummaryRows()
+    # ADDED (#492, storage lead's ruling 2026-12-09): the storage lead's check claimed nowhere in the outputs
+    for sheet, rows in (("lines", [Row(x) for x in ordered]), ("summary", summary), ("sources", SourceRows())):
+        for r in rows:
+            for cell in r:
+                if re.search(r"checked \(storage lead\)|checked by the storage lead", str(cell), re.I):
+                    Problem("%s sheet claims the storage lead's check: %s" % (sheet, str(cell)[:100]))
     WriteXlsx(os.path.join(OutDir, Stem + ".xlsx"), ordered, summary)
     WriteCsv(os.path.join(OutDir, Stem + "_summary.csv"), summary)
     WriteCsv(os.path.join(OutDir, Stem + "_lines.csv"), [Columns] + [Row(x) for x in ordered])
