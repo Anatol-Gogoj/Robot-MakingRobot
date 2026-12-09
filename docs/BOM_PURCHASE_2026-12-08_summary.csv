@@ -1,14 +1,14 @@
 "Totals of the lines to buy, before shipping and tax. Unpriced lines count 0: see the Unpriced column."
 
 Tier,To buy,Unpriced to buy,Check first,Held (no total),Meaning
-Required,4357.67,0,183.52,0,the RMR cannot run its process without it
+Required,4370.01,0,183.52,0,the RMR cannot run its process without it
 Tier 1,256.51,6,0,15,an enhancement the machine can run without for now
 Tier 2,326.98,11,0,9,a later enhancement
-All,4941.16,17,183.52,24,
+All,4953.5,17,183.52,24,
 Required without the storage towers,411.78,,,,"Required by issue #452's definition, which names the towers; the storage lead (2026-12-08) would make the section Tier 1 as a whole, since the machine runs without the towers (filters pressed by hand). The owner decides; the Summary gives the Required total both ways."
 
 Subsystem,Required,Tier 1,Tier 2,All tiers,Check first,Held lines
-storage towers,3945.89,0,14.66,3960.55,0,1
+storage towers,3958.23,0,14.66,3972.89,0,1
 control box,275.79,0.84,0,276.63,183.52,5
 operator panel,88.04,0,0,88.04,0,0
 frame,10.38,0,0,10.38,0,0
@@ -22,7 +22,7 @@ Vendor,Required,Tier 1,Tier 2,All tiers,Check first,Lines to buy
 Amazon,239.82,42.88,0,282.7,183.52,18
 Bambu Lab,0,0,0,0,0,1
 Digi-Key,113.77,10.0,14.66,138.43,0,7
-McMaster-Carr,1226.49,28.53,312.32,1567.34,0,70
+McMaster-Carr,1238.83,28.53,312.32,1579.68,0,70
 Motion Constrained,345.48,0,0,345.48,0,2
 Mouser,61.79,30.74,0,92.53,0,6
 Peerless-AV,49.0,0,0,49.0,0,1
@@ -39,8 +39,8 @@ to requote,0,"its part file changed since its last quote (the notes say what cha
 check first,9,on an earlier request that was most likely never placed: buy only if it never arrived
 held,24,"do not order yet: waits on a part choice, a measurement or a bench step (see the notes)"
 already ordered,22,on an earlier request; do not buy again
-on hand,49,in the lab; no purchase
-stock first,46,take from the lab's bins or kits; buy only what is missing
+on hand,50,in the lab; no purchase
+stock first,40,take from the lab's bins or kits; buy only what is missing
 alternate,5,a priced or named alternative to the line above it; not in any total
 not designed,5,"needed later, but nothing is chosen yet"
 not needed,22,dropped by a decision; listed so the source line is accounted for

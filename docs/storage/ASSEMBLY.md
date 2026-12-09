@@ -92,7 +92,7 @@ Cartridge (the control box out: the cartridge shaft goes in or out only with the
    upper half and its 2 studs (Worm stage).
 4. The saddle, the spigot and the axial M5, then the tube and its 2 x M4 (above). Then the rails and blocks, and
    carriages C and D: per block, two steel clamp bars (15-86), one per screw column, and 4 x M2 socket head, two
-   through each bar's notches, 0.12 N.m with a torque driver: the printed plate keeps the preload low (#427). A bar
+   through each bar's notches, 0.12 N.m, measured with the scale (Threadlocker and torques): the printed plate keeps the preload low (#427). A bar
    has no holes: two notches open on one long edge take the screws. Put both bars in with the notches toward the
    plate's -x end, each pushed home against its pocket's closed end; then the notches sit on the screw holes. Seen
    from the plate's outer face (#460):
@@ -112,7 +112,7 @@ Cartridge (the control box out: the cartridge shaft goes in or out only with the
 
    Recheck the torque after a day; a printed joint creeps.
 5. The StorageTie's +x bracket 15-87 on the spine's -x face under the tie's line: 2 x M4 x 8 socket head in its
-   counterbores, tapped through the spine's wall, 0.4 N.m at most with a torque driver; the tips stop 0.6 short of the bore, where D's beam cable runs, so
+   counterbores, tapped through the spine's wall, 0.4 N.m at most, measured with the scale (Threadlocker and torques); the tips stop 0.6 short of the bore, where D's beam cable runs, so
    use no longer screw. That margin rests on the tube's nominal 0.120 in wall: measure the wall at the -x face before
    drilling, and after fitting check with a probe through the bore that no tip stands in it. The spine's PE lead is now at z 262, under the bracket (#458). Then the idler head, the belt,
    the StorageTie (Library, step 7).
@@ -186,11 +186,14 @@ Pinning and end play:
 - With the shaft through both carriers and the wheel, and the spacers on either side of the wheel, turn the shaft
   until the holes line up. Sight through the 3 mm hole in the housing's left wall, and gauge with a 1.9 mm drill
   shank.
-- Push the 2 x 30 spring pin (McMaster 91611A114) in through that hole with a 2 mm pin punch, 22 mm of reach, until it
-  sits centred in the hub. To take it out, drive it toward the motor end: start it with the 2 mm pin removal punch
-  (McMaster 3421A14, a 31.75 tip), then follow with the 2 mm hardened rod (McMaster 2900A118, 85.7 long) guided in
-  the housing's 3.0 hole, to at least 55 mm of reach (#481 review): the pin frees the shaft at 41 mm of reach and
-  drops into the cavity at about 52.
+- The one tool for the wheel pin is the 2 mm hardened rod drift (McMaster 2900A118, 2 mm -0.005/0, 85.7 long): no pin
+  punch is bought (owner 2026-12-09, #494). Mark it at 22 and at 55 from one end. Push the 2 x 30 spring pin (McMaster
+  91611A114) in through that hole with the drift, to the 22 mark, until it sits centred in the hub. To take it out,
+  drive it toward the motor end with the drift guided in the housing's 3.0 hole: grind the rod's end square first,
+  wear eye protection (a hardened 2 mm rod can snap), support the housing under the pin, and use light taps; start it
+  with the drift held short (no more than about 10 of it standing out of the hole, so the thin rod cannot bow), then
+  go on to the 55 mark (#481 review; the storage lead's notes, 2026-12-09, #494): the pin frees the shaft at 41 mm of
+  reach and drops into the cavity at about 52.
 - Check the shaft's end play with feelers: 0.1 to 0.3. Sand a printed spacer if it is tight. Do the same for the worm
   shaft once the worm unit is in.
 
@@ -257,10 +260,11 @@ Fit (seat) a cage:
    two holes over the set screws. Cage A's tab cannot reach 15-14 on column B, so each cage fits one way only.
 3. Slide each loose leg under the base ring's outer edge and add M5 washers under it until it just carries the ring
    with the tab lying on 15-14 (the legs stand on the bench, the tab on the tower).
-4. Lock: the knurled M3 x 13 thumb screw (McMaster 92545A123, the storage lead's ruling of 2026-12-09) into the
-   socket's -x face, through the peg and into the socket's +x wall, finger tight: the peg then hangs on the screw in
-   double shear (the checks, run with an M3 x 14, hold it at 150 N up, over the tower's 94 to 110 N stall). The 13
-   gets 1.5 of thread in the +x wall until #491 thickens that wall to give 2.0, before the sockets are printed.
+4. Lock: the knurled M3 x 16 thumb screw (McMaster 99607A273, flared collar, the owner's generic lock of 2026-12-09,
+   #494), as bought, uncut, into the boss on the socket's -x face, through the peg and into the socket's +x wall,
+   finger tight: the peg then hangs on the screw in double shear (the checks hold it at 150 N up, over the tower's 94
+   to 110 N stall). Its collar seats on the printed 2.0 boss round the hole, so it gets 2.5 of thread in the +x wall
+   and stops 2.0 short of the fin.
 
 Lift a cage off: open the tent's F-STO flap and park the gantry: Y_MIN (rear), the head moved in X off the
 library (over the control box side) and at Z0, so the X beam stands behind the cage. Undo the thumb screw,
@@ -278,6 +282,10 @@ Rules:
   turn it. The ears pass between the guide rods with 0.25 a side; never force a mask down.
 - The top ring's top face is 7.0 under S0: a full column's top mask stands one and a third masks over it, at the
   debossed MAX tick (at 300 deg). Do not load past it.
+- Load at most 42 masks into the library, A and B together (nA + nB <= 42: the host's fill limit, interface revision N,
+  owner 2026-12-09, #494), and enter the counts after every hand load. The columns are sized for 44; the two spare
+  slots keep a free slot at every `G28 U` and let the beam B check run, so no mask is ever lifted off by hand for a
+  home or a recount. If a column holds more, lift the extra masks off before any home.
 - Keep D cleared to its rim (empty it by hand at the end of a run); never type a count for D (nD): the host counts it.
 
 ## Belt (#439)
@@ -412,6 +420,34 @@ A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by f
   tab B's screws for a stripped printed pilot; replace the part if either shows.
 
 ## Threadlocker and torques
+
+No torque screwdriver is bought (owner 2026-12-09, #494). The torques below stay the targets. Feel cannot tell 4.5
+from 7 N.m, so every joint whose check counts friction or a least preload (the Joints, Spine base joints and Rail
+screws rows of `15-10_Belt_elevator_v04_checks.txt`), and the StorageTie's screws, gets a measured torque with no
+purchase: a hex key with a mark on its long arm at the length below, measured from the screw's axis, and the lab's
+luggage scale or spring balance hooked at the mark (a loop of cord) and pulled square to the arm, in the plane the key
+turns in. Torque = force x arm. Pull slowly and stop when the scale reads the value in the table; with threadlocker,
+read it while the screw still turns, not the break-away jump. If the arm cannot swing at that length, mark a shorter
+one and pull F = T / L. Wear eye protection with the small keys. (Storage lead's rule, 2026-12-09, #494.)
+
+| Joint (Threadlocker and torques row) | Key | Torque | Arm | Scale reading |
+|---|---|---|---|---|
+| Library tube on the foot's spigot, 2 x M5 x 16 | 4 mm | 4.5 N.m | 75 mm | 60.0 N, 6.12 kg |
+| Cartridge spigot and saddle to the base bar, M5 x 90 | 4 mm | 4.0 N.m | 75 mm | 53.3 N, 5.44 kg |
+| Library pad arm root block to the plate's ear, 2 x M4 x 25 | 3 mm | 2.0 N.m | 60 mm | 33.3 N, 3.40 kg |
+| Cartridge tube on the spigot, 2 x M4 x 6 | 3 mm | 1.35 N.m | 60 mm | 22.5 N, 2.29 kg |
+| Library pad arm to its root block, 2 x M3 x 25 flat head | 2 mm | 1.0 N.m | 50 mm | 20.0 N, 2.04 kg |
+| MGN12 rails to the library tube, M3 x 8 (ASSUMED torque: read HIWIN's table first, On arrival) | 2.5 mm | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
+| StorageTie: the -x bracket to the arm, and the tie to its brackets, M3 x 8 | 2.5 mm | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
+| StorageTie +x bracket 15-87 to the cartridge spine, 2 x M4 x 8 (at most: an over-torque strips the tube's wall with no warning) | 3 mm | 0.4 N.m | 40 mm | 10.0 N, 1.02 kg |
+| MGN7 rails to the cartridge spine and the saddle, M2 x 6 (ASSUMED torque, as the MGN12 row) | 1.5 mm | 0.25 N.m | 25 mm | 10.0 N, 1.02 kg |
+| MGN7H blocks to the carriage plates, M2 through the clamp bars 15-86 (Order of assembly, step 4; at most: above about 0.25 N.m the bar bends past its limit, #480 C5) | 1.5 mm, a short key held square | 0.12 N.m | 20 mm | 6.0 N, 0.61 kg |
+
+The luggage scale must read to 0.05 kg or finer for the M2 and M3 rows; otherwise use the check-first torque
+screwdriver below. Any screw the steps above call snug and that has no row here: hold the key's short arm between
+finger and thumb and stop at the first firm resistance, never a turn past it. If the lab has no luggage scale or
+spring balance, or none that reads to 0.05 kg, one adjustable torque screwdriver of about 0.1 to 5 N.m with hex bits
+covers the table: then add one to the purchase BoM as "check first" (#494).
 
 | Joint | Screws | Torque | Threadlocker |
 |---|---|---|---|
