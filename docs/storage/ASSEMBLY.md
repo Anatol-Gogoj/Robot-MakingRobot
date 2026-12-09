@@ -267,8 +267,9 @@ Fit (seat) a cage:
 4. Lock: the knurled M3 x 16 thumb screw (McMaster 99607A273, flared collar, the owner's generic lock of 2026-12-09,
    #494), as bought, uncut, into the boss on the socket's -x face, through the peg and into the socket's +x wall,
    finger tight: the peg then hangs on the screw in double shear (the checks hold it at 150 N up, over the tower's 94
-   to 110 N stall). Its collar seats on the printed 2.0 boss round the hole, so it gets 2.5 of thread in the +x wall
-   and stops 2.0 short of the fin.
+   to 110 N stall). The first fit forms the thread in the printed walls: pliers on the collar are allowed for that
+   first fit only, finger tight after. Its collar seats on the printed 2.0 boss round the hole, so it gets about 3.0
+   to 3.5 of thread in the +x wall and its tip stops about 3.6 to 4.1 short of the fin.
 
 Lift a cage off: open the tent's F-STO flap and park the gantry: Y_MIN (rear), the head moved in X off the
 library (over the control box side) and at Z0, so the X beam stands behind the cage. Undo the thumb screw,
@@ -288,8 +289,10 @@ Rules:
   debossed MAX tick (at 300 deg). Do not load past it.
 - Load at most 42 masks into the library, A and B together (nA + nB <= 42: the host's fill limit, interface revision N,
   owner 2026-12-09, #494), and enter the counts after every hand load. The columns are sized for 44; the two spare
-  slots keep a free slot at every `G28 U` and let the beam B check run, so no mask is ever lifted off by hand for a
-  home or a recount. If a column holds more, lift the extra masks off before any home.
+  slots keep a free slot at every `G28 U` and let the beam B check run, so the full-column and recount hand procedures
+  are gone. A home can still be refused when column B was left at its pick height (beam B broken before the lowering:
+  the clear-run lowering ends about 2.85 below the home pose); then lift B's top mask and home again. If a column holds
+  more than the limit, lift the extra masks off before any home.
 - Keep D cleared to its rim (empty it by hand at the end of a run); never type a count for D (nD): the host counts it.
 
 ## Belt (#439)
@@ -439,22 +442,22 @@ one and pull F = T / L. Wear eye protection with the small keys. (Storage lead's
 
 | Joint (Threadlocker and torques row) | Key | Torque | Arm | Scale reading |
 |---|---|---|---|---|
-| Library tube on the foot's spigot, 2 x M5 x 16 | 4 mm | 4.5 N.m | 75 mm | 60.0 N, 6.12 kg |
-| Cartridge spigot and saddle to the base bar, M5 x 90 | 4 mm | 4.0 N.m | 75 mm | 53.3 N, 5.44 kg |
+| Library tube on the foot's spigot, 2 x M5 x 16 | 4 mm | 4.5 N.m | 60 mm | 75.0 N, 7.65 kg |
+| Cartridge spigot and saddle to the base bar, M5 x 90 | 4 mm | 4.0 N.m | 60 mm | 66.7 N, 6.80 kg |
 | Library pad arm root block to the plate's ear, 2 x M4 x 25 | 3 mm | 2.0 N.m | 60 mm | 33.3 N, 3.40 kg |
 | Cartridge tube on the spigot, 2 x M4 x 6 | 3 mm | 1.35 N.m | 60 mm | 22.5 N, 2.29 kg |
-| Library pad arm to its root block, 2 x M3 x 25 flat head | 2 mm | 1.0 N.m | 50 mm | 20.0 N, 2.04 kg |
+| Library pad arm to its root block, 2 x M3 x 25 flat head | 2 mm | 1.0 N.m | 40 mm | 25.0 N, 2.55 kg |
 | MGN12 rails to the library tube, M3 x 8 (ASSUMED torque: read HIWIN's table first, On arrival) | 2.5 mm | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
 | StorageTie: the -x bracket to the arm, and the tie to its brackets, M3 x 8 | 2.5 mm | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
 | StorageTie +x bracket 15-87 to the cartridge spine, 2 x M4 x 8 (at most: an over-torque strips the tube's wall with no warning) | 3 mm | 0.4 N.m | 40 mm | 10.0 N, 1.02 kg |
 | MGN7 rails to the cartridge spine and the saddle, M2 x 6 (ASSUMED torque, as the MGN12 row) | 1.5 mm | 0.25 N.m | 25 mm | 10.0 N, 1.02 kg |
 | MGN7H blocks to the carriage plates, M2 through the clamp bars 15-86 (Order of assembly, step 4; at most: above about 0.25 N.m the bar bends past its limit, #480 C5) | 1.5 mm, a short key held square | 0.12 N.m | 20 mm | 6.0 N, 0.61 kg |
 
-The luggage scale must read to 0.05 kg or finer for the M2 and M3 rows; otherwise use the check-first torque
-screwdriver below. Any screw the steps above call snug and that has no row here: hold the key's short arm between
-finger and thumb and stop at the first firm resistance, never a turn past it. If the lab has no luggage scale or
-spring balance, or none that reads to 0.05 kg, one adjustable torque screwdriver of about 0.1 to 5 N.m with hex bits
-covers the table: then add one to the purchase BoM as "check first" (#494).
+The arms fit standard hex keys' long arms (about 60 mm on a 4 mm key, 40 mm on a 2 mm key). The luggage scale
+must read to 0.05 kg or finer for the M2 and M3 rows. Any screw the steps above call snug and that has no row here:
+hold the key's short arm between finger and thumb and stop at the first firm resistance, never a turn past it. If
+the lab has no luggage scale or spring balance, or none that reads to 0.05 kg, tell the storage lead before assembly:
+no single adjustable torque screwdriver spans the table (0.12 to 4.5 N.m), and none is on the purchase BoM (#494).
 
 | Joint | Screws | Torque | Threadlocker |
 |---|---|---|---|

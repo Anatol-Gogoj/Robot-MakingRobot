@@ -1374,7 +1374,7 @@ def HandLines():
     Add("Required", s, "Library cages and idler guards, PETG prints: 15-98 to 15-101 (top and base rings A and B), "
         "15-102 and 15-103 (fin sockets), 15-104 (4 loose legs), 15-105 and 15-106 (idler guards)", "in house", "-",
         12, "pcs", None, "", bom % TL("Lib cage top ring A", "Lib idler guard") + "; #482", "on hand",
-        "printed in house in PETG; no purchase. The cages' rods (McMaster 1274T45) and lock screws (M3 x 14 thumb screws) are "
+        "printed in house in PETG; no purchase. The cages' rods (McMaster 1274T45) and lock screws (M3 x 16 thumb screws, 99607A273) are "
         "on the McMaster lines")
     Add("Required", s, "M3 x 6 set screws, cup point (4: the cages' locating pins in 15-14)", "-", "-", 4, "pcs", None,
         "", bom.replace("#442", "#482") % TL("M3 set screw"), "stock first",
@@ -1737,7 +1737,7 @@ Read482 = {"Library cage rods (#482)": "303 stainless rod, 6 mm diameter -0.03/0
 Read482Check = "read by builder #482 on 2026-12-09, not reviewed by the storage lead"
 # CHANGED (#489, storage lead's ruling 2026-12-09): the cage lock is McMaster 92545A123, M3 x 13 (the order list's
 # line); the part is the lead's choice, its price ($1.92 each, sold each) was read by builder #489
-# CHANGED (#494, owner 2026-12-09): a generic M3 x 14 knurled thumb screw; no stocked knurled M3 x 14 was found, so
+# CHANGED (#494, owner 2026-12-09): a generic knurled thumb screw; no stocked knurled M3 x 14 was found, so
 # McMaster 99607A273 (18-8, flared collar, M3 x 16, in stock) used uncut on a printed 2.0 boss on the fin socket
 # (DIN 464's 12 head fails the cage's gate); part number and price read by builder #494
 CageLock489 = ("Library cage locks (#482)", "99607A273",

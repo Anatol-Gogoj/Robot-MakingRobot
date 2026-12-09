@@ -2622,7 +2622,7 @@ CG = dict(
     TabX=(65.5, 79.5), TabY=dict(A=(150.0, 179.0), B=(205.0, 236.0)), TabT=1.5, BridgeZB=335.6,
     Pins=dict(A=((69.0, 174.5), (76.0, 174.5)), B=((69.0, 207.5), (76.0, 207.5))), PinL=6.0, PinHole=3.3,
     # the peg under the base ring (r, deg) into the fin socket's hole (PegHole, its radius, from SocketHoleZ0); the
-    # socket on the fin's -x face; the lock: a knurled M3 x 14 thumb screw along +x through the socket's -x wall, the
+    # socket on the fin's -x face; the lock: a knurled M3 thumb screw (x 16 since #494) along +x through the socket's -x wall, the
     # peg and into the socket's +x wall, so the peg hangs on the screw in double shear (CHANGED, #482 review: M3 x 9
     # into the peg only; the socket 2 lower, the peg 2.5 longer, so 3.85 of peg stays under the screw's hole).
     # CHANGED (#482, second review): the peg r 3.5 (was 3.0) for its net section across the layers, peg A at 119 deg
@@ -2637,8 +2637,8 @@ CG = dict(
     # collar, M3 x 16 under the collar, in stock; read 2026-12-09), used uncut (no cutting, drilling or tapping beyond
     # assembly, the owner's goal): no stocked knurled M3 x 14 was found. Its head is a 6 x 3.5 collar and a 7.5 x 3
     # knurl (the page's drawing); was one 8 x 5 cylinder (McMaster 92545A, low profile, 5 to 7 weeks). The collar seats
-    # on a printed boss (LockBoss: radius, height) on the socket's -x face round the hole, so the 16 ends where the 14
-    # did (tip 2.0 off the fin) with 2.0 more thread in the socket's -x wall. DIN 464 (McMaster 92558A340, a 12 x 2.5
+    # on a printed boss (LockBoss: radius, height) on the socket's -x face round the hole; its tip ends about 3.6 to
+    # 4.1 off the fin with about 3.0 to 3.5 of thread in the +x wall (#495 review), and 2.0 more thread in the -x wall. DIN 464 (McMaster 92558A340, a 12 x 2.5
     # knurl on a 6 x 5 collar) was tried and rejected: its knurl came 0.46 from the base ring, under LiftGap 1.0
     LockZ=91.0, LockL=16.0, LockHead=(6.0, 3.5, 7.5, 3.0), LockHole=3.3, LockBoss=(3.5, 2.0),
     # ADDED (#482 review): the socket's anti-rotation lip, in the fin's plane against the fin's y edge (A: its -y edge,
@@ -10115,9 +10115,11 @@ BomBought["CageThumb"] = (
     "pcs", False, "18-8 stainless", "bought", "McMaster-Carr", "99607A273", "CHOSEN", "#482, #494",
     "CHANGED (#494, owner 2026-12-09): a generic lock, McMaster 99607A273 (M3 x 16 under the collar, in stock, $8.09 "
     "each, read 2026-12-09), used uncut on the socket's 2.0 boss: no stocked knurled M3 x 14 was found, and DIN 464's "
-    "12 knurl (92558A340) fails the cage's LiftGap; was 92545A123 (M3 x 13, 5 to 7 weeks). CHANGED (#482 review): M3 x 14 (second review; M3 x 12 before), was M3 x 9 (92545A115, $1.76, read 2026-12-09): one per cage, the lock, through "
-    "the fin socket's -x wall, the base ring's peg and into the +x wall (double shear), finger tight in the socket's "
-    "printed 2.5 pilots (CG Lock). Part number and price not read (mcmaster.com refused the builder on 2026-12-09)")
+    "12 knurl (92558A340) fails the cage's LiftGap; was 92545A123 (M3 x 13, 5 to 7 weeks), and before that M3 x 14 "
+    "(#482 review) and M3 x 9: one per cage, the lock, through the fin socket's boss and -x wall, the base ring's peg "
+    "and into the +x wall (double shear), its tip about 3.6 to 4.1 off the fin with about 3.0 to 3.5 of thread there; "
+    "the first fit forms the thread in the printed pilots (pliers on the collar for that fit only), finger tight after "
+    "(CG Lock)")
 BomBoughtOrder = list(BomBought)
 BomMadeVendor = {"LibSpineFin": "SendCutSend", "LibBasePlate": "SendCutSend", "LibCarriagePlateA": "SendCutSend",
                  "LibCarriagePlateB": "SendCutSend"}    # LA FinT, BaseT and PlateT name SendCutSend
