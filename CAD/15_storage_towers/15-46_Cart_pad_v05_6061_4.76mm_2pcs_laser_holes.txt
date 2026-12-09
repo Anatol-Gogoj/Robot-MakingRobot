@@ -1,0 +1,27 @@
+15-46_Cart_pad_v05_6061_4.76mm_2pcs_laser: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-46_Cart_pad_v05_6061_4.76mm_2pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: laser. Size 108.00 x 108.00 x 4.76.
+
+Laser holes are in the STEP, and so are the holes SendCutSend taps (at its sheet tap size: order the part with tapping). Every clearance hole and every countersink or counterbore pilot at least SendCutSend's least hole for this material and thickness is lasered (#480); its countersink or counterbore is made in house (listed below; order no SendCutSend countersinking). Other holes (under that least hole, across the sheet's edge, or tapped in house) are not in the STEP: drill them in house from 15-46_Cart_pad_v05_6061_4.76mm_2pcs_laser_template.pdf (print it at 100 %), as this table says.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1      24.59    78.06     4.76  -z   3.4 clearance, 90 deg countersink to 6.92 (M3 flat head flush); laser (the 3.4 pilot); in house: countersink 90 deg to 6.92 (no SendCutSend countersinking, #480) (M3 x 12 FHCS: cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge)
+  H2      46.26    60.33     4.76  -z   3.4 clearance, 90 deg countersink to 6.92 (M3 flat head flush); laser (the 3.4 pilot); in house: countersink 90 deg to 6.92 (no SendCutSend countersinking, #480) (M3 x 12 FHCS: cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge)
+  H3      67.93    42.60     4.76  -z   3.4 clearance, 90 deg countersink to 6.92 (M3 flat head flush); laser (the 3.4 pilot); in house: countersink 90 deg to 6.92 (no SendCutSend countersinking, #480) (M3 x 12 FHCS: cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge)
+
+In-house countersinks and counterbores on lasered pilots (#480; a 90 deg countersink bit, about 30 s a hole; centre the bit on the pilot; check a flat head sits flush or under the face):
+  H1      24.59    78.06     4.76  -z   countersink 90 deg to 6.92 across on the 3.4 pilot (M3 flat head flush)
+  H2      46.26    60.33     4.76  -z   countersink 90 deg to 6.92 across on the 3.4 pilot (M3 flat head flush)
+  H3      67.93    42.60     4.76  -z   countersink 90 deg to 6.92 across on the 3.4 pilot (M3 flat head flush)
+
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 8
+  P1     92.10    74.82     0.00  +z   2.00 arc: a round inner corner of the outline (r 1.00), 4.8 long; laser (in the STEP)
+  P2     96.34    63.59     0.00  +z   2.00 arc: a round inner corner of the outline (r 1.00), 4.8 long; laser (in the STEP)
+  P3     66.86    95.47     0.00  +z   2.00 arc: a round inner corner of the outline (r 1.00), 4.8 long; laser (in the STEP)
+  P4     55.02    97.40     0.00  +z   2.00 arc: a round inner corner of the outline (r 1.00), 4.8 long; laser (in the STEP)
+  P5     52.98    10.60     0.00  +z   2.00 arc: a round inner corner of the outline (r 1.00), 4.8 long; laser (in the STEP)
+  P6     41.14    12.53     0.00  +z   2.00 arc: a round inner corner of the outline (r 1.00), 4.8 long; laser (in the STEP)
+  P7     11.66    44.41     0.00  +z   2.00 arc: a round inner corner of the outline (r 1.00), 4.8 long; laser (in the STEP)
+  P8     15.90    33.18     0.00  +z   2.00 arc: a round inner corner of the outline (r 1.00), 4.8 long; laser (in the STEP)
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

@@ -1,0 +1,20 @@
+15-21_Lib_tab_A_v06_steel_6.35mm_1pcs_laser: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-21_Lib_tab_A_v06_steel_6.35mm_1pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: laser. Size 6.35 x 23.50 x 24.00.
+
+Laser holes are in the STEP, and so are the holes SendCutSend taps (at its sheet tap size: order the part with tapping). Every clearance hole and every countersink or counterbore pilot at least SendCutSend's least hole for this material and thickness is lasered (#480); its countersink or counterbore is made in house (listed below; order no SendCutSend countersinking). Other holes (under that least hole, across the sheet's edge, or tapped in house) are not in the STEP: drill them in house from 15-21_Lib_tab_A_v06_steel_6.35mm_1pcs_laser_template.pdf (print it at 100 %), as this table says.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1       1.50    19.50     6.00  +x   M3 x 0.5 tapped through, tap drill 2.5; in house: drill and tap (SendCutSend cannot: the part, 23.5 x 24.0, is under SendCutSend's least part for tapping, 24.1 x 38.1) (M3 x 11 SHCS: library belt clamp plate and rack to the tab: 2 x M3 through both, tapped through the tab)
+  H2       1.50    19.50    18.00  +x   M3 x 0.5 tapped through, tap drill 2.5; in house: drill and tap (SendCutSend cannot: the part, 23.5 x 24.0, is under SendCutSend's least part for tapping, 24.1 x 38.1) (M3 x 11 SHCS: library belt clamp plate and rack to the tab: 2 x M3 through both, tapped through the tab)
+  H3       3.17     0.00     4.00  +y   M3 x 0.5 tapped 6.0 deep (full thread), tap drill 2.5 x 7.3 deep; in house, on the mill: drill and tap the edge (the edge-tap rule) (SendCutSend cannot: the part, 23.5 x 24.0, is under SendCutSend's least part for tapping, 24.1 x 38.1) (M3 x 22 FHCS: library tab to its carriage plate: 3 x M3 along y, edge-tapped in the tab's end)
+  H4       3.17     0.00    12.00  +y   M3 x 0.5 tapped 6.0 deep (full thread), tap drill 2.5 x 7.3 deep; in house, on the mill: drill and tap the edge (the edge-tap rule) (SendCutSend cannot: the part, 23.5 x 24.0, is under SendCutSend's least part for tapping, 24.1 x 38.1) (M3 x 22 FHCS: library tab to its carriage plate: 3 x M3 along y, edge-tapped in the tab's end)
+  H5       3.17     0.00    20.00  +y   M3 x 0.5 tapped 6.0 deep (full thread), tap drill 2.5 x 7.3 deep; in house, on the mill: drill and tap the edge (the edge-tap rule) (SendCutSend cannot: the part, 23.5 x 24.0, is under SendCutSend's least part for tapping, 24.1 x 38.1) (M3 x 22 FHCS: library tab to its carriage plate: 3 x M3 along y, edge-tapped in the tab's end)
+
+In-house mill step (#480: not in the STEP, which is the sheet's through profile only):
+  the PET-CF rack's pocket (15-69, #439) in the tab's belt face: mill a pocket 14.5 (y) x 22.0 (z), 1.50 deep from the -x face (x 0.00..1.50), over y 9.00..23.50 (at -y a 9.00 wall, at +y open) and z 1.00..23.00: end walls 1.0 thick at both z ends, square-cornered or relieved at the floor corners; +0.1/0 on the 22.0 length so the rack seats on both end walls (the load path, #439). The 15-69 rack bears on these walls in shear; the clamp screws only hold it down. About 30 min on the knee mill with a 6 mm end mill (from the 12-09 tower teardown).
+
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

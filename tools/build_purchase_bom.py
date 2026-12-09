@@ -551,7 +551,25 @@ def Requote473(ln, pid, price, how):
 # ADDED (#480, the 12-09 tower teardown set A): the SendCutSend parts whose shop file #480 changed: "to requote" until
 # requoted, the last quoted price kept in the note only. pid -> (version on this branch, what changed, the estimate of
 # the change from #461's quotes, or "")
-Changed480 = {}
+_Csk480 = "the countersink pilots lasered (C3; countersunk in house)"
+Changed480 = {
+    "15-13": ("v08", _Csk480, ""),
+    "15-14": ("v08", "12 x M3 tapped through by SendCutSend (C2; the beam arms' 4 + 4 new and the standoffs' 4, were "
+                     "in house) and the 2 counterbore pilots lasered (C3)",
+              "tapping adds about $16 (12 x $1.33, #461's rate) and may move it to about Dec 14 (ESTIMATE)"),
+    "15-18": ("v06", "every clearance hole and countersink pilot lasered (C3)", ""),
+    "15-19": ("v06", "every clearance hole lasered (C3)", ""),
+    "15-21": ("v06", "the through profile only: the rack pocket is milled in house (C1)", ""),
+    "15-22": ("v05", "the through profile only: the rack pocket is milled in house (C1)", ""),
+    "15-26": ("v03", "3 x M3 tapped through by SendCutSend (C2) and the countersink pilots lasered (C3)",
+              "tapping adds about $4 (3 x $1.33, ESTIMATE)"),
+    "15-27": ("v04", _Csk480, ""),
+    "15-28": ("v03", _Csk480, ""),
+    "15-41": ("v07", "its clearance holes lasered (C3)", ""),
+    "15-43": ("v06", _Csk480, ""),
+    "15-46": ("v05", _Csk480 + ", on #478's v04 with the comb notches", ""),
+    "15-63": ("v05", _Csk480, ""),
+}
 
 
 def ApplyChanged480():
@@ -575,6 +593,26 @@ def ApplyChanged480():
             ver, what, last, ("; " + est) if est else "")) + ln["Notes"]
     for pid in sorted(set(Changed480) - seen):
         Problem("#480 change for %s matches no SendCutSend tower line" % pid)
+
+
+# ADDED (#478): the cut parts whose SendCutSend file #478 changed after #461's quote: "to requote", that price kept in
+# the note only (pid -> (version, what changed))
+Changed478 = {
+    "15-46": ("v04", "four comb notches 14 wide at +-60 and +-120 deg from the web, r 42 out through the rim, corners "
+                     "r 1, for the lift-out tube magazines' ledges (#475, the owner's choice of 2026-12-08)"),
+}
+
+
+def Requote478(ln, pid, price, how):
+    """ADDED (#478): a line whose part #478 changed: to requote; #461's price of the previous file in the note only."""
+    ver, what = Changed478[pid]
+    if PartVersion(pid) != ver and pid not in Changed480:     # CHANGED (#480): a later file is #480's
+        Problem("%s: #478 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
+    ln["Status"] = "to requote"
+    ln["Unit price"] = None
+    ln["Price date"] = ""
+    ln["Notes"] = ("REQUOTE %s (#478): %s. %s quoted the previous file at $%.2f each (%s). " % (
+        ver, what, Requote461, price, how)) + ln["Notes"]
 
 
 def ApplyCnc():
@@ -621,6 +659,9 @@ def ApplyRequotePrices():
             continue
         price, how, extra = RequotePrices[pid]
         seen.add(pid)
+        if pid in Changed478:            # ADDED (#478)
+            Requote478(ln, pid, price, how)
+            continue
         if pid in Changed473:            # ADDED (#473)
             Requote473(ln, pid, price, how)
             continue
