@@ -3,7 +3,7 @@
 Frame: millimetres from the corner of the part's bounding box, as in 15-25_Lib_pad_disc_A_v02_mild_steel_9.53mm_1pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
 Process: laser. Size 116.00 x 116.00 x 9.53.
 
-Laser holes are in the STEP, and so are the holes SendCutSend taps (at its sheet tap size: order the part with tapping), and a nut joint's clearance hole SendCutSend's least hole allows. Other holes under the sheet's thickness (9.53), across its edge, countersunk, counterbored or tapped in house are not in the STEP: drill them in house from 15-25_Lib_pad_disc_A_v02_mild_steel_9.53mm_1pcs_laser_template.pdf (print it at 100 %), as this table says.
+Laser holes are in the STEP, and so are the holes SendCutSend taps (at its sheet tap size: order the part with tapping). Every clearance hole and every countersink or counterbore pilot at least SendCutSend's least hole for this material and thickness is lasered (#480); its countersink or counterbore is made in house (listed below; order no SendCutSend countersinking). Other holes (under that least hole or SendCutSend's web to the outline, across the sheet's edge, or tapped in house) are not in the STEP: drill them in house from 15-25_Lib_pad_disc_A_v02_mild_steel_9.53mm_1pcs_laser_template.pdf (print it at 100 %), as this table says.
 
 Holes of the fastener table (screw size x length, head kind: joint):
   H1      62.67    23.00     9.53  -z   3.4 clearance, 90 deg countersink to 6.92 (M3 flat head flush); in house: drill and countersink (M3 x 18 FHCS: library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge)

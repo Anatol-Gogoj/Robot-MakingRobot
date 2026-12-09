@@ -94,7 +94,7 @@ it on 2026-12-05 (geometry, keep-ins and B2), with the reader, seek-bound and re
 | `BeamHolder` | none | a printed holder (black PETG) that takes the element out of its Adafruit housing, with a 0.5 mm horizontal slit of black tape in front: L 10 along the beam, W 7, 1.7 over and 3.7 under the beam (ASSUMED; the owner chose on 2026-12-05 to print without a bench gate, and one pair is opened and checked at assembly) |
 | `BeamZ` | none | library 339.9, C 346.1 (below) |
 | `BeamPlaces` | "not designed" | each beam a chord across its own column, both ends on the column's near side, found by a free-space search against the head's swept volumes, the stack zones, every other keep-in and every part at all states (table below) |
-| `BeamMounts` | none | library ends: a printed arm under the holder, a web up the library head plate's edge and a tab screwed onto its top; C's emitters: printed standoffs on the head plate's wide part; C's receivers: printed saddles bonded on C's tube below its rim (z 337.5 to 342.4) with an arm out under the holder |
+| `BeamMounts` | none | library ends: a printed arm under the holder, a web up the library head plate's edge and a tab screwed onto its top with two M3 at least 10 apart (revision K, #480: one screw let a knock turn the arm); C's emitters: printed standoffs on the head plate's wide part; C's receivers: printed saddles bonded on C's tube below its rim (z 337.5 to 342.4) with an arm out under the holder |
 | `BeamLeads` | none | each element's own 230 mm lead runs on its mount to a splice: the library ends and C's emitters at the library head plate's hole (BeamLib's start), C's receivers at the top of C's riser (BeamCD's third point); C2's receiver lead runs round C's tube outside its keep-in, B1's over the cartridge idler head |
 | `LibraryBeams`, `CartridgeBeams` | none | keep-ins round every holder, mount and lead channel (0.5 in plan and down, 0.1 up), owned by the tower each end stands on: C's emitters stand on the library head plate, so they are `LibraryBeams` |
 | `OperatingRules` | 11 | 14: a first-power beam check (each pin clear, then triggered by a card; then LibraryA's cable unplugged: CB1 and CB2 read triggered, LibraryA clear); every home or stack reference starts from a beam seen clear, with CB1 and CB2 agreeing; and a bound on every library stack seek (last trip plus one pitch plus 1 mm), `G28 U` only with the head outside both library columns, U's homing distance one column's stroke (storage lead) |
@@ -356,7 +356,7 @@ x 121.75 under the arm (its top 331.5 there) and stops 0.5 short of the spine.
 
 ## Revision M (#482)
 
-The library cages are designed (teardown set C; `build_belt_elevator.py` `CG`), and every short strap is 18 wide.
+Revision M follows K (#480); L is reserved for #475. The library cages are designed (teardown set C; `build_belt_elevator.py` `CG`), and every short strap is 18 wide.
 
 - Each cage is one unit that lifts off with no tool: a printed top ring, a printed base ring and eight 6 mm rods (six
   guide rods, two key rods at 30 and 150 deg that stop a mask loaded 120 deg off, C11). The spider ring is gone: it
@@ -375,7 +375,7 @@ The library cages are designed (teardown set C; `build_belt_elevator.py` `CG`), 
 - The straps J1 and J2 are 18 wide, as J3 and J4 (`StrapW`): one part, 15-85, four pieces; 15-65 is dropped. The
   narrow strap's reason, its clearance at J3 and J4, is unchanged.
 
-| Value | Revision J | Revision M |
+| Value | Revision K | Revision M |
 |---|---|---|
 | `LibraryCageTopRing` | three segments inside r 66 (reference) | one C ring, r 59.5..69, bridged over the lobe ears (built) |
 | `LibSpider` | ring r 45..65.5 at z 97..102 on three legs | no ring; its leg places hold the cages' loose legs |

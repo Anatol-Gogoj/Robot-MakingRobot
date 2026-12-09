@@ -1,0 +1,12 @@
+15-54_Beam_arm_B_tx_v03_1pcs_N0.4_PETG: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-54_Beam_arm_B_tx_v03_1pcs_N0.4_PETG.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: printed. Size 52.65 x 67.17 x 5.15.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1      13.00    11.05     5.15  -z   3.4 clearance, through; printed (M3 x 6 BHCS: beam arms' tabs to the library head plate: 2 x M3 each (#480), tapped into the plate)
+  H2       4.00     3.50     5.15  -z   3.4 clearance, through; printed (M3 x 6 BHCS: beam arms' tabs to the library head plate: 2 x M3 each (#480), tapped into the plate)
+
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.
