@@ -27,7 +27,10 @@
 import math
 
 IN = 25.4
-Version = "v20261209-K"     # B: interface revision for #282 (storage lead, 2026-11-28); C: for #300, belt elevator
+Version = "v20261209-L"     # L: for #475 (design A2, owner 2026-12-08): the C and D magazines, CB1's receiver on
+                            # a spine bracket (Rx 296 deg r 69, its height unchanged), C's riser tie L7 on the
+                            # magazine seat, the seat's keep-in, the fill rule; B: interface revision for #282
+                            # (storage lead, 2026-11-28); C: for #300, belt elevator
                             # v4 (layout D1, owner 2026-11-28): counts 44 and 42, the 30T drives, new pad lows and
                             # travels, the library carriage sweep below z 97, and the routes moved out of it; D: for
                             # #387, the beams placed (BeamPlaces) and their keep-ins, and the beams on 5 V; E: for
@@ -355,7 +358,9 @@ BeamPlaces = dict(
     LibraryB=dict(Column="B", Z=BeamZ["Library"], Rx=(235.0, 86.0), Tx=(340.0, 78.0),
                   Job="U_MIN: as LibraryA for B (U- raises B)",
                   EmitterFeed="LibraryB's cable at the library head plate hole"),
-    CB1=dict(Column="C", Z=BeamZ["Cart"], Rx=(292.5, 70.0), Tx=(185.0, 70.0),
+    # CHANGED (#475): Rx 292.5 deg r 70 -> 296 r 69: its holder and bracket stay 3.3 or more outside D's lift column
+    # (a hand lift tilts; the coordinator's 2 mm rule, 2026-12-09) and 1.3 off cartridge idler CD1
+    CB1=dict(Column="C", Z=BeamZ["Cart"], Rx=(296.0, 69.0), Tx=(185.0, 70.0),
              Job="I_MAX (pin 15): blocked while C's top cartridge is at the pick face, clear after a pick (which "
                  "proves it); the stack is raised in short steps until it blocks, then about %.1f more brings the "
                  "next top to the pick face (the trip point lies anywhere in the 0.5 beam: +-0.25). For a home on it, "
@@ -394,7 +399,8 @@ for _k, _b in BeamPlaces.items():
 #     motor-power loss and has not moved since; it refuses nA outside 0 .. HomeMax U (0: EmptyTripU below) and nC
 #     outside 1 .. HomeMax I, the only counts a home can give (a full column cannot trip its beam, so a full count right
 #     after a home is a miscount). It moves nothing; a refusal prints one line and still answers ok (claude.md gotcha
-#     25). The host's own counts still go to LibMax and CartMax afterwards.
+#     25). The host's own counts still go to LibMax and CartMax afterwards (revision L: the host fills C to
+#     CartFillMax, 41, so D with its riser takes a whole C batch; CartMax stays 42).
 #   - A home needs a free slot, nA <= LibMax - 1 (G28 U) or nC <= CartMax - 1 (G28 A), and starts from the beam seen
 #     clear: a full column's top stands at the pick height at the bottom of its travel (S0, CPick) and above it
 #     everywhere else, so its beam never sees the top come up from below. Capacity stays 44 and 42: the frame is the
@@ -534,9 +540,11 @@ BeamMounts = dict(
             ("tab", 105.0, 113.0, 201.0, 209.1, _TabZ[0], _TabZ[1], ((109.0, 205.05), (100.0, 197.5))),
             ("tab", 96.0, 105.5, 194.0, 201.5, _TabZ[0], _TabZ[1], ())]),
     CB1=dict(
-        Rx=[("saddle", 294.8, 10.0, _SaddleZ),
-            # 1.8 thick: its underside stays 1.1 over D's tube rim (339.5), which it passes 3.2 off in plan
-            ("arm", (220.69, 160.11), (227.07, 146.43), 8.0, (_CArmZ[1] - 1.8, _CArmZ[1]))],
+        # CHANGED (#475): off C's tube (C lifts out): an arm under the holder and a web down the cartridge spine's
+        # -x face, bonded to it (epoxy, as the saddle was; the bond carries only the receiver's own weight, no load path:
+        # no bond credit); the web stays 1.09 off the StorageTie and 1.1 over 15-87
+        Rx=[("arm", (225.81, 151.91), (233.67, 147.52), 8.0, (_CArmZ[1] - 1.8, _CArmZ[1])),
+            ("box", 230.45, 234.45, 146.0, 151.6, 319.1, _CArmZ[1])],
         # a column under the holder on a 2.5 flange; 2 x M3 button heads (1.65 tall, ISO 7380) in the flange at
         # (116.5, 201.5) and (123.0, 201.5), their tops 1.4 under the holder; the holder goes on after them
         Tx=[("box", 114.0, 125.5, 199.0, 209.0, _TabZ[0], _FlangeZ1),
@@ -565,7 +573,7 @@ BeamLeads = dict(
                       _Hole],
                   Tx=[(150.22, 260.37, 336.6), (109.0, 212.5, 335.5), (109.0, 205.0, _PlateZ), (85.0, 200.0, _PlateZ),
                       _Hole]),
-    CB1=dict(Rx=[(231.34, 143.83, 345.9), (236.0, 146.0, 345.9), (246.0, 149.5, 345.9), (248.0, 149.5, 345.4),
+    CB1=dict(Rx=[(234.98, 146.79, 345.9), (236.0, 146.0, 345.9), (246.0, 149.5, 345.9), (248.0, 149.5, 345.4),
                  (251.0, 150.0, 342.0), (251.0, 177.0, 342.0), _Riser],
              Tx=[(117.72, 212.78, 343.0), (121.5, 207.0, _PlateZ), (100.0, 200.0, _PlateZ), _Hole]),
     CB2=dict(Rx=[(245.93, 292.52, 343.0), (226.6, 264.2, 342.6), (239.3, 256.1, 342.6), (249.2, 243.4, 342.6),
@@ -882,10 +890,19 @@ OperatingRules = [
     "spider) off as one unit (#441; storage lead, 2026-12-08): the upper housing half sits 2.0 under the spider and "
     "needs 9.5 to clear its 626s. The cage mounts are not designed; they must let cage A lift off without taking the "
     "tower apart and without bench screws.",
+    "Revision L (#475): D is a lift-out magazine; C has the same ledges and seat but stays seated while CB2's "
+    "receiver is on its tube (no chord with both ends on fixed parts fits yet), so C is refilled by the handful "
+    "method. The host fills C with at most CartFillMax (41) cartridges; D carries a fixed riser (a third 15-46 screwed "
+    "with its pad), so an empty D magazine's first landing is its rim. A D swap runs with the head parked at the back "
+    "right (machine X >= 724, Y at its rear end) and D's pad at its lowest (C empty): lift D straight out (its stack "
+    "rides its ledges), seat an empty D (notch over the tongue), then refill C by hand, G28 A, M758 A<nC> and M757.",
 ]
 # The cartridge body's bore against the pad: the bore must be at least the pad's r 40 plus 0.5. The owner's fix
 # (2026-11-28) is a bore of r 41 (SleeveID 82), issue #281, after this interface merges; the pad stays at r 40.
 PadBore = dict(PadR=40.0, MinR=40.5, FixR=41.0, FixIssue=281)
+# ADDED (#475, revision L): the host never fills C past CartFillMax, so D (with its riser, one pitch) always takes
+# a whole C batch; CartMax and every travel and firmware constant stay
+CartFillMax = Counts["CartMax"] - 1                                          # 41
 # Interface conflicts, open with the head lead (#274) and the Gripper-B designer:
 PadConflicts = [
     dict(What="bare mask picks in the raised ring state: the pad hangs 0.44 under the mask's bottom and presses its "
@@ -1241,6 +1258,23 @@ LibSpineX = (46.0, 148.0)                # the corner (148, 180) is 0.14 off C's
                                          # >= 1.1 (BiasBarA); above y 180 the box stops at x 137
 # CartSpine: next to C's riser (x >= 249.5) its +y edge is carriage C's plate (y 175.97) plus 1.0 (storage lead:
 # trim rather than an overlap with the riser); further -x it runs to y 183, where carriage C's web crosses to C's tube
+# ADDED (#475, revision L): the magazine seat (15-89, 15-97), owned with the cartridge tower: a cup round each tube's
+# foot (r 61 from 10.5 under the foot to 45.5 over it), the legs on bar M, the bridge on the spine's -x face, and the lug
+# for C's riser tie L7 (tools/build_belt_elevator.py MG)
+MagFootZ = dict(C=145.1, D=round(Travel["DPadMin"] + 4.76 - 0.6 - 3.0, 3))    # build_belt_elevator.py P TubeZ0
+MagazineKeep = [
+    ("cylclip", Axes["C"][0], Axes["C"][1], 61.0, MagFootZ["C"] - 10.5, MagFootZ["C"] + 45.5,
+     Axes["C"][0] - CartColR - 1.0, SlideBand["RigidX"]),
+    ("cylclip", Axes["D"][0], Axes["D"][1], 61.0, MagFootZ["D"] - 10.5, MagFootZ["D"] + 45.5,
+     Axes["D"][0] - CartColR - 1.0, SlideBand["RigidX"]),
+    ("box", 176.5, 191.5, 271.5, 310.5, 20.0, MagFootZ["C"] + 20.5),
+    ("box", 176.5, 191.5, 0.5, 35.5, 20.0, MagFootZ["D"] + 20.5),
+    # ADDED (reviewer's delta 2026-12-09): each seat switch's boss, pocket and body corners (r 61.23) at the leg
+    ("box", 176.5, 194.5, 268.5, 280.0, MagFootZ["C"] - 15.5, MagFootZ["C"]),
+    ("box", 176.5, 194.5, 27.5, 39.0, MagFootZ["D"] - 15.5, MagFootZ["D"]),
+    ("box", 213.5, 234.45, 146.0, 161.5, 149.5, 180.5),
+    ("box", 244.5, 250.0, 178.0, 192.5, 134.6, 190.5),
+]
 CartSpine = dict(X=(234.45, 253.5), Y=(125.0, 183.0), YRiser=177.0, Z=(96.0, 346.5), SaddleX0=235.75,
                  BaseY=(110.0, 197.0), BaseZ1=70.0, BaseX1Riser=249.5)
 CartDrive = dict(X=(194.75, 235.75), Y=(106.0, 202.0), Z1=LowFloorTop)   # revision C: housing y 107.15..201.45
@@ -1361,7 +1395,7 @@ CableTies = dict(
     BeamLib=[("L1", (110.0, 189.0, 12.35), "base"), ("L2", (160.0, 189.0, 12.35), "base"),
              ("L3", (187.0, 199.0, 20.5), "BarM"), ("L4", (220.0, 209.0, 12.35), "base"),
              ("L5", (250.0, 209.0, 6.0), "base"), ("L6", (248.5, 182.5, 45.0), "BasePostCD2"),
-             ("L7", (248.13, 188.26, 142.0), "TubeC")],
+             ("L7", (250.5, 182.5, 140.0), "MagazineSeatCBack")],      # CHANGED (#475): under C's new tube foot
     BeamCD=[("D1", (251.25, 150.0, 341.0), "IdlerHeadCD"), ("D2", (248.13, 188.26, 320.0), "TubeC"),
             ("D3", (248.13, 188.26, 230.0), "TubeC")],
 )
@@ -1564,7 +1598,7 @@ KeepIns = [
              ("box", CartSpine["SaddleX0"], CartSpine["BaseX1Riser"], CartSpine["YRiser"], CartSpine["BaseY"][1], 0.0,
               CartSpine["BaseZ1"]),
              ("box", CartDrive["X"][0], CartDrive["X"][1], CartDrive["Y"][0], CartDrive["Y"][1], 0.0, CartDrive["Z1"]),
-         ],
+         ] + MagazineKeep,
          Cuts=["MotorCableRoute", "SensorCableRoute", "LibraryTower", "StorageMounts", "LibrarySole"]),
     # #387: the beams' holders, mounts and leads (BeamPlaces, BeamMounts, BeamLeads), owned with their tower
     dict(Name="LibraryBeams", Group="LibraryTower", Owner="storage lead; #387 builder",

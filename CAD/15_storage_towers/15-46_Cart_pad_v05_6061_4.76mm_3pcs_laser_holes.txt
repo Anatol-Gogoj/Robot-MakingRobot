@@ -1,6 +1,6 @@
-15-46_Cart_pad_v05_6061_4.76mm_2pcs_laser: holes and fits (tools/build_belt_elevator.py, #427)
+15-46_Cart_pad_v05_6061_4.76mm_3pcs_laser: holes and fits (tools/build_belt_elevator.py, #427)
 
-Frame: millimetres from the corner of the part's bounding box, as in 15-46_Cart_pad_v05_6061_4.76mm_2pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Frame: millimetres from the corner of the part's bounding box, as in 15-46_Cart_pad_v05_6061_4.76mm_3pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
 Process: laser. Size 108.00 x 108.00 x 4.76.
 
 Laser holes are in the STEP, and so are the holes SendCutSend taps (at its sheet tap size: order the part with tapping). Every clearance hole and every countersink or counterbore pilot at least SendCutSend's least hole for this material and thickness is lasered (#480); its countersink or counterbore is made in house (listed below; order no SendCutSend countersinking). Every hole of this part is in the STEP (no template).

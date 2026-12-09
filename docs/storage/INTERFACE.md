@@ -354,6 +354,51 @@ x 121.75 under the arm (its top 331.5 there) and stops 0.5 short of the spine.
 | `CartridgeTower` spine PE lug box | x 228.5..234.45, y 148..160, z 284..296 | z 256..268 (the lug at z 262, under the bracket) |
 | `TieKeep` | x 138..234.45, y 152.69..154.69, z 300..337 | unchanged (the corridor through the C-D gap) |
 
+## Revision L (#475)
+
+The C and D tubes are magazines (design A2, the owner's choice of 2026-12-08). D lifts out now. C gets the same
+ledges and seat, but stays seated while CB2's receiver is on its tube (see the table); until then C is refilled by
+the handful method (round one). Revision K is not used. Four
+comb ledges, printed into each tube's foot, stand in the four notches of the cartridge pad 15-46 v04 (#478). Lifting a
+seated tube 0.6 hands D's whole stack to the ledges, so a person lifts a whole column out and empties it or fills it at
+the bench. The tubes stay plain cylinders outside. Anything on a tube's outside would rise through the StorageTie,
+15-87 or the CB1 receiver during the lift. The fixed magazine seat does the locating: 15-89 (D's cup, the bridge on
+the cartridge spine's -x face and C's front arc) and 15-97 (C's back arc with C's leg and the lug for riser tie L7).
+Each cup is a slide fit round the tube's foot (r 58.05..60.2, from 6 under the foot to 45 over it). Its radial play
+is 0.05, hand-fitted, so a seated tube's rim stays within 0.64 of its axis (2 x 0.05 / 45 x 199 + 0.2 straightness),
+against the 2.0 pad-to-bore clearance. A tongue on the cup's
+floor at the web's far side enters a notch in the tube's bottom edge, so a magazine seats one way only. There is no
+latch: gravity and the cup hold a seated tube.
+
+| Value | Revision J | Revision L |
+|---|---|---|
+| Tube feet (`TubeZ0`, generator) | C 140.0, D 133.5 | C 145.1 (the ledges' top 1.90 under the lowest pad, 0.51 under `G28 A`'s deepest lowering with 41), D 140.656 (0.6 under the D riser's top at D's lowest pad) |
+| D's pad | 15-46 alone | 15-46 plus a third 15-46 on it, the notches aligned (the D riser), screwed with the pad by D's three pad screws, now M3 x 16 flat heads from the riser's countersinks into the web (6.48 engaged; the web's tap is 15-45's own, 7.0 deep, so 15-45 is main's part; #409 rechecks this for a printed carriage): an empty D magazine's first landing is D's rim, the drop stays 15.5 |
+| Fill rule | C to `CartMax` (42) | C to `CartFillMax` (41). `CartMax`, every travel and every firmware constant (`I_MAX_POS`, `HomeMax`) stay |
+| CB1 receiver | 292.5 deg, r 70, on a saddle bonded on C's tube | 296 deg, r 69, on a printed bracket (15-90) bonded on the cartridge spine's -x face (epoxy, as the saddle was). The bond carries only the receiver's own weight; it is no load path. Its holder and arm stay 3.3 or more outside D's lift column. The beam's height is unchanged, so `TripBelowPick` C and the firmware constants stay |
+| CB2 receiver | on a saddle bonded on C's tube | unchanged, so C stays seated. No chord with both ends on fixed parts fits: the spine pocket holds CB1's receiver, the tie line between the tubes has no room outside both lift columns, C's +x side is the slide band, and the way round C's back crosses B's head volume above 339.8. Re-placing CB2 (15-91, 15-92 kept for its brackets) makes C lift out too |
+| C's riser ties `L7`, `D2`, `D3` | on C's tube at z 142, 320, 230 (standoff clips) | `L7` on 15-97's lug at z 140 (C's new foot is at 145.1); `D2` and `D3` unchanged. When C lifts out, they move to the spine's -x face (storage lead, 2026-12-09) |
+| `CartridgeTower` | the columns, spine, base and drive | plus `MagazineKeep`: a cylinder r 61 round each tube's foot (foot - 10.5 to foot + 45.5), the two legs on bar M, a box round each seat switch's boss and body at its leg (x 176.5..194.5, 11.5 along y, foot - 15.5 to foot), the bridge, and the lug for tie L7 |
+
+Lift path. D leaves straight up about 290 (C would need 285), over the front top member (h 400..420), through the
+tent's F-STO flap. Nothing lower works: the gap between the front middle and top members is 45. The head parks at the
+back right (machine X >= 724, Y at its rear end). The 2026-12-05 scan (local) puts the X beam's front face at y 398 at
+the rear park, 126 behind C's tube (y 271.7). The beam sits 104..142 behind the head's axis, not on it, so #349's
+"half-width under 21" condition does not apply. The generator lifts D's tube 300 in steps against every fixed part
+(`LiftGap` 1.0; 2.0 for the beam hardware, so a tilted hand lift cannot move a beam). Only the StorageTie is under
+2.0 (1.06: it sits at the tubes' tangent, where they are 4.0 apart), a flat face a tilted lift slides on.
+
+Seat switches. One Omron D2F-01F-D3 per cup (pin plunger, solder terminals, micro load: OF max 0.74 N, PT max 0.5,
+OT min 0.25, MD max 0.12, OP 5.5 +-0.3; Omron D2F datasheet), its body 0.35 under the floor at the leg, pressed by the
+tube's bottom edge (the tube weighs about 1.8 N) and shimmed to operate in the last 0.2 of a seat. The body is modelled
+at the datasheet's 12.7 x 5.8 (6.6 tall, scaled from its drawing) with the 1.2 x 2.9 plunger tab 4.4 from one end. It
+goes in from inside the cup (tube out): down through an opening in the floor 3.6 inward of its place, then 3.6 outward
+under the cup wall onto a 0.2 shim seat on a boss under the leg. The terminals run in a slot along that path, the
+leads leave through a 2.5 x 2.5 channel out of the leg's outer face, and the wall's foot is notched over the plunger.
+The generator checks that the body keeps 0.1 or more from the seat along the whole path and that the plunger is free
+to 1.3 over the body. Wired C to NO, so closed means seated, LOW with the input pulled up; a broken lead reads unseated. The
+pins and the firmware are #476, the UI #477.
+
 ## Source tags
 
 | Tag | Meaning |

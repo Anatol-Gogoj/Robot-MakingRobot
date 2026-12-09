@@ -424,9 +424,9 @@ def TowerLines():
         "stock first", "order list, From stock")
     Add("Required", "storage towers", "Taps M4 and M5 and tap wrench", "McMaster-Carr", "8305A34, 8305A36, 25605A63",
         1, "set", None, "", src, "on hand", "owner 2026-12-07: on hand, dropped from the order (-$32.19)")
-    Add("Required", "storage towers", "Cable clips with standoff on C's tube (#414)", "in house", "-", 3, "pcs", None,
-        "", src, "on hand", "printed in house in PETG; no purchase. The tie bases are now bought adhesive-backed "
-        "mounts (#442, line below)")
+    Add("Required", "storage towers", "Cable clips with standoff for C's riser: two on C's tube, one on the magazine "
+        "seat's lug (#414, #475)", "in house", "-", 3, "pcs", None, "", src, "on hand",
+        "printed in house in PETG; no purchase. The tie bases are now bought adhesive-backed mounts (#442, line below)")
 
 
 # ADDED (#451, coordinator 2026-12-08): the SendCutSend requote of the #427 part files (#461, 2026-12-08, the owner's
@@ -765,12 +765,46 @@ def ApplyRequotePrices():
         Problem("requote price for %s matches no SendCutSend tower line" % pid)
 
 
+# ADDED (#475, design A2): the C and D magazines. The tubes, the magazine seat 15-89 and 15-97 and CB1's receiver
+# bracket 15-90 are printed in house; the third 15-46 is the D riser, screwed to D's pad (its price is #480's quote)
+Quote475 = dict(pid="15-46")
+
+
+def Apply475():
+    """ADDED (#475): 15-46's line takes the third piece (the D riser) at #480's quote, and the magazines' bought and
+    in-house lines are added."""
+    hit = 0
+    for ln in Lines:
+        if ln["Subsystem"] == "storage towers" and ln["Vendor part number"] == Quote475["pid"] and \
+                ln["Vendor"].startswith("SendCutSend"):
+            ln["Qty"] = PartCount(Quote475["pid"])
+            ln["Notes"] = ("3 pcs (#475): the third is the D riser, screwed to D's pad through the same holes; the unit "
+                           "price is the 2-piece quote's (a 3-piece cart may price lower). ") + ln["Notes"]
+            hit += 1
+    if hit != 1:
+        Problem("15-46: %d SendCutSend lines for the #475 quote, expected 1" % hit)
+    src = "tools/build_belt_elevator.py MG (#475)"
+    Add("Required", "storage towers", "Magazine seat switch: snap-action, pin plunger, SPDT, solder terminals, 30 VDC "
+        "0.1 A micro load (one per magazine and a spare; #475)", "Digi-Key", "Omron D2F-01F-D3", 3, "pcs", None, "", src,
+        "to buy",
+        "OF max 0.74 N, PT max 0.5, OT min 0.25, MD max 0.12, OP 5.5 +-0.3 (Omron D2F datasheet, Dimensions/Operating "
+        "Characteristics); the tube's own weight (about 1.8 N) presses it; shimmed to operate in the last 0.2 of a seat. "
+        "Solder terminals (-D3), not the PCB pins. Price at ordering: not read. Wired by #476")
+    Add("Required", "storage towers", "M5 T-nuts for 2020 and M5 x 12 socket head screws (the magazine seat's legs on "
+        "bar M; #475)", "-", "-", 4, "pcs", None, "", src, "stock first", "the control box's 2020 hardware")
+    Add("Required", "storage towers", "Printed in house for the magazines (#475): 15-62 v03 twice (one in the machine, "
+        "one at the bench), 15-61 v03 once (C stays seated until CB2's receiver has fixed ends), 15-89 and 15-97 "
+        "magazine seat, 15-90 CB1 receiver bracket", "in house", "-", 1, "set", None, "", src, "on hand",
+        "PETG; no purchase")
+
+
 def TowerCrossCheck():
     """Every bought part number in the generated tower BoM must appear in the order list (or be replaced)."""
     order = Read(OrderMd)
     replaced = {"626": "626ZZ", "608": "608ZZ", "625-2Z": "6153K15", "MGN12H": "MGN12H", "MGN7H": "MGN7H",
                 "TB6600": "EASON TB6600", "GT2 6 mm": "3682N1", "2020-1201": "control box list",
-                "GX16-5": "control box list", "2168": "2168", "2167": "2167"}
+                "GX16-5": "control box list", "2168": "2168", "2167": "2167",
+                "D2F-01F-D3": "purchase BoM (#475)"}
     n = 0
     for r in csv.DictReader(io.StringIO(Read(TowerBomCsv))):
         pn = r.get("Part number", "").strip()
@@ -1016,8 +1050,13 @@ def HandLines():
              "1.0 N.m)"),
             ("Flat head screw M3 x 14, ISO 10642, black oxide", "91294A133", "pack of 100", 8.27,
              "2 used: pad disc B to arm"),
+            # ADDED (#475): D's three pad screws run through the D riser; read on McMaster's page 2026-12-09 (class 10.9,
+            # fully threaded)
+            ("Flat head screw M3 x 16, ISO 10642, black oxide", "91294A134", "pack of 100", 10.84,
+             "3 used: the D riser and D's pad to carriage D's web (#475), 6.48 into the web's 7.0 tap (15-45 unchanged)"),
+            # CHANGED (#475): D's three moved to M3 x 16 (line above)
             ("Flat head screw M3 x 12, ISO 10642, black oxide", "91294A132", "pack of 100", 7.34,
-             "6 used: cartridge pads to their carriages' webs (3 each)"),
+             "3 used: C's pad to carriage C's web"),
             ("Flat head screw M3 x 10, ISO 10642, black oxide", "91294A130", "pack of 100", 6.36,
              "9 used: cartridge idler angle to the sole (2), MGN12H blocks into carriage plate A (4), pad ring A to "
              "disc (3)"),
@@ -1553,6 +1592,7 @@ def Main():
     ApplyRequotePrices()
     ApplyCnc()                   # ADDED (owner 2026-12-08)
     ApplyChanged480()            # ADDED (#480)
+    Apply475()                   # ADDED (#475)
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
                  DiffuserCsv: "checked (spin coater lead)", OrderMd: "checked (storage lead)"}
     for ln in Lines:
