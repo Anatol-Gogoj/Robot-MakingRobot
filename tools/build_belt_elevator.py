@@ -305,7 +305,7 @@ PartFiles = {
     "LibSpineFin": "15-12_Lib_spine_fin_v06_6061_4.76mm_1pcs_laser",     # CHANGED (#482): v06, the cage sockets' 2 x M3
     # CHANGED (#442): v04, grown into the library sole plate under the whole library tower (SI.Soles), with its holes
     # CHANGED (#441): v05, the worm housing's 4 holes tapped M3 at the floor's corners (were M3 countersunk from below)
-    "LibBasePlate": "15-13_Lib_sole_plate_v09_MIC-6_6.35mm_1pcs_laser",     # CHANGED (#497): v09, DIN 7991 countersinks by SendCutSend
+    "LibBasePlate": "15-13_Lib_sole_plate_v10_MIC-6_6.35mm_1pcs_laser",     # CHANGED (#497): v10, the carriers' M4 tapped (from above); 15-16's two DIN 7991 countersinks stay until #496's 15-113
     # CHANGED (#417): v04, the web joins the arm. CHANGED (#439): v05, its wide part over the wider cheeks (to x 132.75)
     # CHANGED (#497): v10, the draw screws' holes moved in, SendCutSend countersinks for the tie bracket's flat heads
     "LibHeadPlate": "15-14_Lib_head_plate_v10_6061_4.76mm_1pcs_laser",     # CHANGED (#458): 2 x M3 counterbores
@@ -357,7 +357,7 @@ PartFiles = {
     # CHANGED (#441): v04, the blind 22 H7 seat from the cavity face with the 1.5 outboard lip
     # CHANGED (#427): v05, its holes; the cartridge's two (15-36 until v04) are the same part, so 4 pcs
     # CHANGED (#481): v07, the seat a 22 H7 through bore (21.75 pilot, reamed) for an F608, no lip
-    "BearingCarrier": "15-31_Bearing_carrier_v07_6061_15mm_4pcs_machined",
+    "BearingCarrier": "15-31_Bearing_carrier_v08_6061_15mm_4pcs_machined",     # CHANGED (#497): v08, M4 through holes in the foot (was tapped from below)
     "FlangeHubSide": "15-32_Drive_flange_hub_side_v04_2pcs_N0.4_PETG",
     "FlangePlainSide": "15-33_Drive_flange_plain_side_v04_2pcs_N0.4_PETG",
     # CHANGED (#430): v04, the relief round the bottom idler axle's nut (PC NutRelief)
@@ -390,7 +390,7 @@ PartFiles = {
     # CHANGED (#497): machined by Xometry in 1018, its M5 and M4 tapped and the 4.5 drilled by the vendor (it is under
     # SendCutSend's least laser part for tapping, 24.1 x 38.1, no wider bar fits between the cartridge housing and the
     # slide band, and SendCutSend CNC is 6061 only (#461, 2026-12-09)); the geometry is v07's
-    "BaseBar": "15-41_Cart_base_bar_v08_1018_6.35mm_1pcs_machined",     # CHANGED (#430): v04 for the jack screw's hole
+    "BaseBar": "15-41_Cart_base_bar_v09_1018_6.35mm_1pcs_machined",     # CHANGED (#497): v09, the posts' M4 at +-6.75 and the posts' M5 through     # CHANGED (#430): v04 for the jack screw's hole
     # CHANGED (#430): 6061 .187, laser, around the 3693N11 idler, with face-drilled joints
     # CHANGED (#497; coordinator ruling on #497 CS3.2, CS3.3): SendCutSend CNC, so the vendor taps and countersinks
     # them (both are under SendCutSend's least laser part for tapping, 24.1 x 38.1, and 15-43 under its least part
@@ -404,7 +404,11 @@ PartFiles = {
     "CarriageArmD": "15-45_Cart_carriage_D_v07_6061_1pcs_machined",
     # CHANGED (#478): v04, the four comb notches; (#480) v05; (#475) 3 pcs: the third is the D riser, screwed to D's
     # pad through the same three holes
-    "PadCart": "15-46_Cart_pad_v06_6061_4.76mm_3pcs_laser",     # CHANGED (#497): v06, DIN 7991 countersinks by SendCutSend
+    # CHANGED (#497, storage lead's ruling (c)): the pad's lower layer (C, D and the D riser), its upper layer (C and
+    # the riser) and D's upper (15-118 with the riser screws' head windows)
+    "PadCart": "15-46_Cart_pad_v07_6061_1.6mm_3pcs_laser",
+    "PadCartUpper": "15-118_Cart_pad_upper_v01_6061_3.18mm_2pcs_laser",
+    "PadCartUpperD": "15-119_Cart_pad_upper_D_v01_6061_3.18mm_1pcs_laser",
     "StorageTie": "15-47_Storage_tie_v04_mild_steel_1.88mm_1pcs_laser",     # CHANGED (#458): bracket holes
     # ADDED (#458): the StorageTie's end brackets (storage lead's numbers)
     "TieBracketP": "15-87_Tie_bracket_cart_v01_6061_1pcs_machined",
@@ -415,7 +419,7 @@ PartFiles = {
     # CHANGED (#442): v02, its foot on the cartridge sole and its leg cut to 19.05 (the top stays at z 25.4)
     "IdlerBlockAngleCD": "15-59_Cart_idler_block_angle_v03_steel_angle_1x1x0.125in_1pcs_stock",
     # ADDED (#442): the cartridge sole plate, the straps that hold the soles to the bars, the bars' end angles
-    "CartSolePlate": "15-63_Cart_sole_plate_v06_MIC-6_6.35mm_1pcs_laser",     # CHANGED (#497): v06, as 15-13 v09
+    "CartSolePlate": "15-63_Cart_sole_plate_v07_MIC-6_6.35mm_1pcs_laser",     # CHANGED (#497): v07, every hole tapped (carriers and posts from above), no countersink
     # CHANGED (#427): J3 and J4 are 18 wide, J1 and J2 20 (SI.SoleJoints): two parts, 15-65 (20) and 15-85 (18)
     # CHANGED (#482, C16): J1 and J2 are 18 wide too: 4 x 15-85, and 15-65 is dropped (the narrow strap's reason, its
     # clearance at J3 and J4, is unchanged; the strap lever check takes the 18 width)
@@ -1220,6 +1224,15 @@ PC = dict(
     # and the end walls RackEnd long: each is a lip RackEnd x the rack's backing that bridges the recess's width
     GrooveW=6.2, GrooveLift=0.1, RackEnd=6.0,
     WebT=9.525, WebAimX=245.0, WebFar=-48.0, PadR=54.0, PadT=4.76,
+    # CHANGED (#497, storage lead's ruling (c)): each pad is two laser layers, PadLayerT (lower .063, upper .125: 4.76
+    # in the model, 4.78 nominal): the lower screwed to the web by socket heads in the upper's windows (LA PadHeadWin),
+    # the upper held to the lower by PadHoldL socket heads from under the lower into its SendCutSend taps at PadHoldP
+    # (deg from the web direction, r); the D riser is the same two parts, held to each other at PadHoldQ, its screws'
+    # heads in windows of D's own upper (15-119). Every layer has the P and Q holes, so C's, D's and the riser's lower
+    # layers are one part (15-46) and C's and the riser's uppers another (15-118). Location holes PadFineClear (ISO 273
+    # fine), so the notches of the four D layers stay aligned (MagChecks)
+    PadLayerT=(1.585, 3.175), PadHoldP=((60.0, 30.0), (-60.0, 30.0), (150.0, 30.0)),
+    PadHoldQ=((30.0, 30.0), (120.0, 30.0), (-120.0, 30.0)), PadHoldL=4.0, PadFineClear=3.2,
     # ADDED (#478, owner 2026-12-08, #475 design A2): four comb notches in each pad, open at the rim, for the ledges of
     # the lift-out tube magazines (printed into the C and D tubes' feet, #475): at +-60 and +-120 deg from the column's
     # own web direction (0 = toward the web slot), PadNotchW wide (ledge 10 + 2 x (MinGap 1.0 + key play 1.0)), from
@@ -2265,10 +2278,18 @@ def CartCarriage(g, key, pad):
     cx, cy = g["Col"][key]
     items = [Item("Carriage" + key, "Moving" + key, car, "cut", TolBlue, key, "CarriageArm" + key)] + bars
     items.append(Item("CarriageRack" + key, "Moving" + key, rack, "printed", TolGreen, key, "CartBeltRack"))
-    items.append(Item("Pad" + key, "Moving" + key, PadSolid(g, key, pad), "cut", TolGreen, key, "PadCart"))
+    # CHANGED (#497): two layers; the upper keeps the name Pad<key> (its top is the pad face)
+    lt0, lt1 = PC["PadLayerT"]
+    items.append(Item("Pad%sL" % key, "Moving" + key, PadSolid(g, key, pad, (0.0, lt0)), "cut", TolGreen, key,
+                      "PadCart"))
+    items.append(Item("Pad" + key, "Moving" + key, PadSolid(g, key, pad, (lt0, PC["PadT"])), "cut", TolGreen, key,
+                      "PadCartUpper" if key == "C" else "PadCartUpperD"))
     if key == "D":
         # ADDED (#475): the D riser, a third 15-46 screwed with D's pad, notches aligned (Moving gives it the pad's holes)
-        items.append(Item("PadRiserD", "MovingD", PadSolid(g, key, pad + PC["PadT"]), "cut", TolGreen, key, "PadCart"))
+        items.append(Item("PadRiserDL", "MovingD", PadSolid(g, key, pad + PC["PadT"], (0.0, lt0)), "cut", TolGreen,
+                          key, "PadCart"))
+        items.append(Item("PadRiserD", "MovingD", PadSolid(g, key, pad + PC["PadT"], (lt0, PC["PadT"])), "cut",
+                          TolGreen, key, "PadCartUpper"))
     # blocks: from the top face to H1 off the spine face, notched round the rail with 0.2 clearance; two blocks
     # BlkGap apart, centred on the plate
     f, sg = q["Face"][key], q["Sgn"][key]
@@ -2312,7 +2333,7 @@ def PadNotchCorners(cx, cy, th):
     return out
 
 
-def PadSolid(g, key, pad):
+def PadSolid(g, key, pad, zr=None):
     """ADDED (#478): the cartridge pad of C or D: the r PadR disc PadT thick, with the four comb notches (PC
     PadNotchA) turned with the column's web; the notches' rim corners are rounded PadNotchCr too. The screw holes are
     cut from the fastener table."""
@@ -2332,7 +2353,10 @@ def PadSolid(g, key, pad):
              min(math.hypot(e.Vertexes[0].Point.x - px, e.Vertexes[0].Point.y - py) for px, py in corners) < 0.05]
     if len(edges) != len(corners):
         raise ValueError("pad %s: %d notch rim corners found, %d expected" % (key, len(edges), len(corners)))
-    return sol.makeFillet(PC["PadNotchCr"], edges)
+    sol = sol.makeFillet(PC["PadNotchCr"], edges)
+    if zr is not None:      # ADDED (#497): one layer, from zr[0] to zr[1] over the pad's bottom
+        sol = sol.common(Box(cx - 99, cx + 99, cy - 99, cy + 99, z0 + zr[0], z0 + zr[1]))
+    return sol
 
 
 def BarPockets():
@@ -3109,7 +3133,7 @@ MG = dict(
     # 2026-12-09): M3 x 16, not x 18, whose tip left 0.02 of full thread in the web's tap; and (reviewer's delta,
     # 2026-12-09) the web's tap and drill are main's (7.0 and 9.0 deep, FX PadScrewTap), so 15-45 is main's part and its
     # quote stands: the x 16 stops RiserPast() short of the full thread's end
-    RiserScrewL=16.0,
+    RiserScrewL=12.0,       # CHANGED (#497): socket heads on the riser's lower layer (were x 16 flat heads)
     InsertL=3.8,            # the printed carriage's M3 heat-set insert (McMaster 94180A331), installed length ASSUMED
     # C's riser cables: L7 (z 142 on C's tube until #475, now under the tube's foot) is tied to a lug on the seat; D2
     # and D3 stay on C's tube (C is not lifted out while CB2's receiver is on it: the storage lead's fallback)
@@ -3127,8 +3151,14 @@ MG = dict(
 # CHANGED (#475): the ledges' bottoms (v4 140.0 and 133.5). C: 1.9 under the lowest pad (CPMin 149.996) less LedgeT;
 # D: HandOff under the riser's top at D's lowest pad (139.496 + 4.76), less LedgeT
 # ADDED (reviewer's delta 2026-12-09): how far short of the web's full thread the D riser's x 16 screws end
+def PadT3():
+    """ADDED (#497, storage lead): the pad's two layers taken as acting separately (screwed, not bonded): the sum of
+    their thickness cubed, for its bending stiffness (each layer's stress is 6 M t_i / (b PadT3))."""
+    return sum(t_ ** 3 for t_ in PC["PadLayerT"])
+
+
 def RiserPast():
-    return FX["PadScrewTap"] - (MG["RiserScrewL"] - 2 * PC["PadT"])
+    return FX["PadScrewTap"] - (MG["RiserScrewL"] - PC["PadT"] - PC["PadLayerT"][0])     # CHANGED (#497): on the riser's lower layer
 
 
 P["TubeZ0"] = {"C": 145.1, "D": round(SI.Travel["DPadMin"] + PC["PadT"] - MG["HandOff"] - MG["LedgeT"], 3)}
@@ -3385,14 +3415,25 @@ def MagazineChecks(g, fixed, refs):
                                                    "ok" if ok else "FAIL"))
     # the D riser in rotation: located by its three screws in the pad's clearance holes, its notches over the pad's
     # within the ledges' side clearance less MinGap
-    cl = (FastData["M3"]["Clear"] - 3.0) / 2
+    # CHANGED (#497, storage lead): four layers; each joint's float (shift cl and turn 2 cl over its screw span, at the
+    # rim) summed along the worst chain: the riser's upper on its lower (Q), the riser's lower and the pad's lower on
+    # the web screws (two joints), against the pad's lower; the pad's upper on its lower (P) is the shorter chain
+    cl = (PC["PadFineClear"] - 3.0) / 2
     wvD = CartGeom(g)["Web"]["D"]
     ss = [min(s_, wvD["sT"] - 4.0) for s_ in FX["PadScrewS"]]
-    rOff = cl + 2 * cl / (max(ss) - min(ss)) * PC["PadR"]
+
+    def _Span(pts):
+        xy = [(r_ * math.cos(math.radians(a_)), r_ * math.sin(math.radians(a_))) for a_, r_ in pts]
+        return max(math.hypot(a[0] - b[0], a[1] - b[1]) for a in xy for b in xy)
+
+    jWeb = cl + 2 * cl / (max(ss) - min(ss)) * PC["PadR"]
+    jQ = cl + 2 * cl / _Span(PC["PadHoldQ"]) * PC["PadR"]
+    jP = cl + 2 * cl / _Span(PC["PadHoldP"]) * PC["PadR"]
+    rOff = max(2 * jWeb + jQ, jP)
     room = notchSide - P["MinGap"]
     ok = rOff <= room + 1e-6
     bad += 0 if ok else 1
-    eng = MG["RiserScrewL"] - 2 * PC["PadT"]
+    eng = MG["RiserScrewL"] - PC["PadT"] - PC["PadLayerT"][0]     # CHANGED (#497): the head on the riser's lower layer
     tip = eng - MG["InsertL"]
     past = FX["PadScrewTap"] - eng
     ok = past >= 0.5 - 1e-6
@@ -3437,10 +3478,12 @@ def MagazineChecks(g, fixed, refs):
                    "keeps %.2f from the seat (at least 0.2): %s; its leads leave by a %.1f x %.1f channel out of the "
                    "leg's outer face" % (key, pl, pw, sw["pn"], MG["PlungerFree"], d, "ok" if ok else "FAIL",
                                          MG["LeadCh"][0], MG["LeadCh"][1]))
-    out.append("  D riser: screwed with D's pad by three M3 x %.0f flat heads into the web (%.2f engaged, the pad alone had "
-               "%.1f); the clearance holes (%.1f) let it shift %.2f and turn %.2f at the rim: its notches sit at most %.2f "
-               "to the side of the pad's, against the ledges' side clearance %.2f less MinGap = %.2f: %s" % (
-                   MG["RiserScrewL"], eng, FX["PadScrewTap"], FastData["M3"]["Clear"], cl, rOff - cl, rOff, notchSide,
+    out.append("  D riser (#497: four layers, 15-46 under 15-119 under 15-46 under 15-118): screwed with D's pad by three "
+               "M3 x %.0f socket heads into the web (%.2f engaged, the pad alone had %.1f); the location holes (%.1f, "
+               "ISO 273 fine) let each joint shift %.2f and turn it at the rim: %.2f on the web screws, %.2f riser layers "
+               "(Q), %.2f pad layers (P); the worst layer's notches sit at most %.2f to the side of the pad's lower layer's "
+               "(the web joint twice and Q), against the ledges' side clearance %.2f less MinGap = %.2f: %s" % (
+                   MG["RiserScrewL"], eng, FX["PadScrewTap"], PC["PadFineClear"], cl, jWeb, jQ, jP, rOff, notchSide,
                    room, "ok" if ok else "FAIL"))
     out.append("  lift-out C: not done while CB2's receiver is on C's tube (no chord with both ends on fixed parts fits: "
                "the spine pocket holds CB1's receiver, the tie line between the tubes has no room outside both lift "
@@ -4778,6 +4821,8 @@ HeadAngleLabel = ("library head plate to spine top: 2 steel angles, 1 x M4 tappe
 RingLabel = "library pad ring to disc: 3 x M3 from under the disc's two layers, tapped in the ring (SendCutSend)"
 CarrierLabel = "%s 608 bearing carriers to the sole: 2 x M4 button head each, from above on the foot, tapped in the sole"
 PostLabel = "cartridge base bar and posts to the sole: 1 x M5 each, from the bar's top through the post, tapped in the sole"
+PadLabel = "cartridge pad to web: 3 x M3 socket head in the upper layer's windows, tapped in the web's top edge"
+PadHoldLabel = "cartridge pad layers: 3 x M3 x 4 socket head from under the lower layer, tapped in the upper"
 ClampLabel = ("library belt clamp plate and rack to the tab: 2 x M3 through both, tab A into DIN 562 square nuts, tab B "
               "thread-forming in printed pilots")
 TabLabel = ("library tab to its carriage plate: 3 x M3 along y, tab A into DIN 562 square nuts in its end, tab B "
@@ -5452,22 +5497,38 @@ def MovingFasteners(g, pads):
         cx, cy = g["Col"][key]
         th = q["Theta"][key]
         wv = q["Web"][key]
+        # CHANGED (#497, storage lead's ruling (c)): socket heads in the upper layer's windows, through the lower
+        # layer into the web's tap; on D through all four layers (the riser's and the pad's); each upper held to its
+        # lower from below (PC PadHoldP, PadHoldQ)
+        lt0, lt1 = PC["PadLayerT"]
+        win, fc = LA["PadHeadWin"], PC["PadFineClear"]
         for s_ in FX["PadScrewS"]:
             s2 = min(s_, wv["sT"] - 4.0)
+            xy = (cx + s2 * math.cos(th), cy + s2 * math.sin(th))
             if key == "D":
-                # CHANGED (#475): through the D riser and the pad (whose holes are cut as C's: Moving, MagPadHoles)
-                f_ = F_("cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge", "M3", "FHCS",
-                        V(cx + s2 * math.cos(th), cy + s2 * math.sin(th), pad + PC["PadT"]), ZN, MG["RiserScrewL"],
-                        [("PadRiserD", "csk"), ("PadD", "slot"), ("CarriageD", "tap", RiserPast() + 2.0)], key,
-                        note="M3 x %.0f through the D riser (#475)" % MG["RiserScrewL"])
+                f_ = F_(PadLabel, "M3", "SHCS", V(xy[0], xy[1], pad + lt0), ZN, MG["RiserScrewL"],
+                        [("PadRiserD", "headwin", (win, lt1 + 1.0)), ("PadRiserDL", "clear", fc), ("PadD", "clear", win),
+                         ("PadDL", "clear", fc), ("CarriageD", "tap", RiserPast() + 2.0)], key,
+                        note="M3 x %.0f through the D riser (#475, #497)" % MG["RiserScrewL"])
                 # ADDED (#475; reviewer's delta 2026-12-09): the web's tap and drill are main's (FX PadScrewTap deep
-                # and a 2.0 drill point past it), so 15-45 is main's part: the x 16 ends RiserPast short of the thread
+                # and a 2.0 drill point past it), so 15-45 is main's part: the screw ends RiserPast short of the thread
                 f_.ThreadExtra = RiserPast()
                 out.append(f_)
                 continue
-            out.append(F_("cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge", "M3", "FHCS",
-                          V(cx + s2 * math.cos(th), cy + s2 * math.sin(th), pad), ZN, PC["PadT"] + FX["PadScrewTap"],
-                          [("Pad" + key, "csk"), ("Carriage" + key, "tap")], key))
+            L_ = max(x_ for x_ in ScrewLengths if x_ <= lt0 + FX["PadScrewTap"] + 1e-9)
+            out.append(F_(PadLabel, "M3", "SHCS", V(xy[0], xy[1], pad - PC["PadT"] + lt0), ZN, L_,
+                          [("Pad" + key, "headwin", (win, lt1 + 1.0)), ("Pad%sL" % key, "clear", fc),
+                           ("Carriage" + key, "tap")], key))
+        for a_, r_ in PC["PadHoldP"]:
+            ang = th + math.radians(a_)
+            out.append(F_(PadHoldLabel, "M3", "SHCS", V(cx + r_ * math.cos(ang), cy + r_ * math.sin(ang), pad - PC["PadT"]),
+                          ZP, PC["PadHoldL"], [("Pad%sL" % key, "clear", fc), ("Pad" + key, "tap", lt1)], key))
+        if key == "D":
+            for a_, r_ in PC["PadHoldQ"]:
+                ang = th + math.radians(a_)
+                out.append(F_(PadHoldLabel, "M3", "SHCS", V(cx + r_ * math.cos(ang), cy + r_ * math.sin(ang), pad), ZP,
+                              PC["PadHoldL"], [("PadD", "headwin", (win, lt1 + 1.0)), ("PadRiserDL", "clear", fc),
+                                               ("PadRiserD", "tap", lt1)], key))
     return out
 
 
@@ -5785,19 +5846,28 @@ def Moving(g, tower, t):
         for key, pad in pads.items():
             out += CartCarriage(g, key, pad) + CartBelt(g, key, pad)
     ApplyHoles(out, Fasteners(g, pads, fixed=False))      # ADDED (#427): the carriages' holes
-    # ADDED (#475): D's pad gets the same holes as C's (its screws now start on the riser), and the D riser is that
-    # same part one PadT higher
+    # CHANGED (#497): the pad layers are two parts each, cut alike: every lower layer (15-46) has the web, P and Q
+    # holes, every 15-118 the web windows and the P and Q taps; a layer that has no screw at a place gets its hole
+    # here (C's Q; D's lower layer's Q; the riser's P). 15-119 (D's upper) has the web windows, the P taps and the Q
+    # screws' head windows
     byN = {it.Name: it for it in out}
-    if "PadRiserD" in byN:
-        q_, (cx_, cy_) = CartGeom(g), g["Col"]["D"]
-        th_, wv_ = q_["Theta"]["D"], q_["Web"]["D"]
-        virt = [F_("pad hole", "M3", "FHCS", V(cx_ + min(s_, wv_["sT"] - 4.0) * math.cos(th_),
-                                                cy_ + min(s_, wv_["sT"] - 4.0) * math.sin(th_), pads["D"]), ZN,
-                   PC["PadT"] + FX["PadScrewTap"], [("PadD", "csk")], "D") for s_ in FX["PadScrewS"]]
-        ApplyHoles([byN["PadD"]], virt)
-        sh = byN["PadD"].Shape.copy()
-        sh.translate(V(0, 0, PC["PadT"]))
-        byN["PadRiserD"].Shape = sh
+    lt0, lt1 = PC["PadLayerT"]
+    fc = PC["PadFineClear"]
+    q_ = CartGeom(g)
+    virt = []
+    for key, lname, uname, z0_, holes in (("C", "PadCL", "PadC", None, "Q"), ("D", "PadDL", None, None, "Q"),
+                                          ("D", "PadRiserDL", "PadRiserD", PC["PadT"], "P")):
+        if key not in pads or lname not in byN:
+            continue
+        cx_, cy_ = g["Col"][key]
+        th_ = q_["Theta"][key]
+        zb = pads[key] - PC["PadT"] + (z0_ or 0.0)
+        for a_, r_ in PC["PadHold" + holes]:
+            ang = th_ + math.radians(a_)
+            st_ = [(lname, "clear", fc)] + ([(uname, "tap", lt1)] if uname else [])
+            virt.append(F_("pad hole", "M3", "SHCS", V(cx_ + r_ * math.cos(ang), cy_ + r_ * math.sin(ang), zb), ZP,
+                           PC["PadHoldL"], st_, key))
+    ApplyHoles([it for it in out if it.Name in ("PadCL", "PadC", "PadDL", "PadRiserDL", "PadRiserD")], virt)
     return out, pads
 
 
@@ -8459,7 +8529,7 @@ def Joints(g, fixed, refs=()):
     # cartridge
     q = CartGeom(g)
     f2c = Mat["StallN"] + Mat["NCart"] * Mat["CartN"] + 5.0
-    rows.append(("cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge", "M3", f2c / 3, "shear", "s"))
+    rows.append((PadLabel, "M3", f2c / 3, "shear", "s"))
     mB = max(STR["CartBaseMx"], STR["CartBaseMy"])
     # CHANGED (#436, #443): one axial M5 clamps the spigot, the saddle and the base bar; its load is the clamp that keeps
     # the saddle's narrower side (aS) closed under the S2 base moment (a contact opens at F a / 6); the tube is clamped
@@ -9910,7 +9980,7 @@ def CartStructure(g):
                 dPad = 0.0
                 if side:
                     pr = sStack / (math.pi * PC["PadR"] ** 2) * padPA      # CHANGED (#478): on the lands only
-                    dPad = -pr * PC["PadR"] ** 4 / (8 * Ea * PC["PadT"] ** 3 / 12)
+                    dPad = -pr * PC["PadR"] ** 4 / (8 * Ea * PadT3() / 12)      # CHANGED (#497): two layers
                 dd = dRot + dWeb + dPad
                 if k not in worst or abs(dd) > abs(worst[k][0]):
                     worst[k] = (dd, n, nm, dRot, dWeb, dPad, f[k])
@@ -9959,7 +10029,7 @@ def CartStructure(g):
             math.sqrt(sBs ** 2 + 3 * tau ** 2), aAl, "bending %.1f, torsion %.1f MPa (von Mises)" % (sBs, tau))
         beff = beffSide          # CHANGED (#478): 30 (ASSUMED), or the land between the notches if narrower
         Row("pad %s plate" % k, "S2", "%.0f N at the side edge" % f2[k], None, 0,
-            f2[k] * PC["PadR"] / (beff * PC["PadT"] ** 2 / 6), aAl,
+            f2[k] * PC["PadR"] * 6 * max(PC["PadLayerT"]) / (beff * PadT3()), aAl,      # CHANGED (#497): the thicker layer
             "cantilever strip %.2f wide (30 ASSUMED, at most the %.2f land between the comb notches, #478)" % (
                 beff, sideLand))
         bxp, byp = q["BeltPt"][k]
@@ -10199,7 +10269,7 @@ def CartStructure(g):
             note = ""
             if side:
                 beff = beffSide      # CHANGED (#478): as S2's strip
-                dPl = fh * PC["PadR"] ** 3 / (3 * Ea * beff * PC["PadT"] ** 3 / 12)
+                dPl = fh * PC["PadR"] ** 3 / (3 * Ea * beff * PadT3() / 12)      # CHANGED (#497): two layers
                 dTw = WebTwist(k, 0.0, fh * PC["PadR"]) * PC["PadR"]
                 dd = dd - dPl - dTw
                 note = "pad strip %.4f, web twist %.4f" % (dPl, dTw)
@@ -10675,8 +10745,8 @@ def BomFasteners(g, n, items):
          [("M5 screw", 4), ("M5 washer", 8)]),
         (HeadAngleLabel, 0, [("M4 screw", 2), ("M3 screw", 2)]),
         # CHANGED (#475): C's three and D's three (M3 x 16 through the D riser): the third pad has no screws of its own
-        ("cartridge pad to web: 3 x M3 flat head, tapped in the web's top edge", 1,
-         [("M3 flat head screw (DIN 7991)", 3 * (n["PadCart"] - 1))]),
+        (PadLabel, 1, [("M3 screw", 3 * (n["PadCart"] - 1))]),
+        (PadHoldLabel, 1, [("M3 screw", 3 * n["PadCart"])]),
         ("cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar", 1, [("M5 screw", 1)]),
         ("cartridge spine tube clamped on the spigot: 2 x M4 from its -x face", 1, [("M4 screw", 2)]),
         ("cartridge base bar to posts: 2 x M4 each", 1, [("M4 screw", 2 * n["BasePost"])]),
@@ -12275,7 +12345,7 @@ def WriteDrawing(outDir, key, it, shop, recs):
 _Rots24 = []
 
 
-RotCopies = ("PadCart", "BeamHolder", "CageLeg")    # ADDED (#427): copies turned about z through any angle, built alike
+RotCopies = ("PadCart", "PadCartUpper", "BeamHolder", "CageLeg")    # ADDED (#427): copies turned about z through any angle, built alike
 
 
 def Inertia3(s_):
