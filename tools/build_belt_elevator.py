@@ -3425,8 +3425,8 @@ def MagazineChecks(g, fixed, refs):
         out.append("  tilt %s (elastic centring, #498 option A): rows' pads at %.1f and %.1f over the foot, at %s and %s "
                    "deg; worst centre offset %.3f (lower) and %.3f (upper) over the interference spread %.2f +- %.2f less "
                    "a %.0f %% creep set and the tongue thickness +- %.2f; tube %.1f long, straightness %.1f: the rim at "
-                   "most %.2f off axis, the ledges %.2f; pad to bore %.2f - %.2f = %.2f, ledge to notch side %.2f - %.2f "
-                   "= %.2f, against max(MinGap, 0.3) = %.1f; the bore keeps %.2f round the tube: %s. At the 0.05 "
+                   "most %.3f off axis, the ledges %.3f; pad to bore %.3f - %.3f = %.3f (gated unrounded), ledge to notch side %.3f - %.3f "
+                   "= %.3f, against max(MinGap, 0.3) = %.1f; the bore keeps %.2f round the tube: %s. At the 0.05 "
                    "acceptance at each row the rim is %.2f off" % (
                        key, zl, zu, "/".join("%.0f" % a for a in rows[0][2]), "/".join("%.0f" % a for a in rows[1][2]),
                        Dl, Du, MG["RibFit"], MG["RibTolEach"], 100 * MG["RibSet"], MG["RibTolT"], L, MG["TubeStraight"],
