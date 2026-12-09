@@ -688,7 +688,7 @@ Belt tension and clamps (ADDED, #439; docs/storage/BELT_TENSION.md)
     EA 5000 N (3682N1's modulus not read, bench step BELT_TENSION.md): 8.2 N per mm of loop, 16.4 N per tooth; from slack to 33 N 4.03 mm; reserve after the worst tooth 24.6 N
     EA 20000 N (3682N1's modulus not read, bench step BELT_TENSION.md): 32.8 N per mm of loop, 65.6 N per tooth; from slack to 33 N 1.01 mm; reserve after the worst tooth 98.4 N
     resolution: 30 deg on all 4 screws (M3 x 0.5) moves the loop 0.083: 0.68..2.73 N; on one of them 0.17..0.68 N; within the +-3 N setting ok
-    the yoke at the top of its travel (+2.50; the cheek tops on the head plate, the stop): FAIL: IdlerCheek_plain/IdlerGuardAB 0.00; nearest IdlerCheek_plain/IdlerGuardAB 0.00, IdlerCheek_plain/BeamArmLibraryBTx 1.11, IdlerCheek_hub/IdlerGuardAB 1.25, Idler625_hub/LibHeadPlate 1.59
+    the yoke at the top of its travel (+2.50; the cheek tops on the head plate, the stop): ok, every gap >= 1.0; nearest IdlerCheek_plain/IdlerGuardAB 1.05, IdlerCheek_plain/BeamArmLibraryBTx 1.11, IdlerCheek_hub/IdlerGuardAB 1.25, Idler625_hub/LibHeadPlate 1.59
     draw screw heads (d 5.5 x 3.0) on the head plate's top, >= 0.2 from every other part: ok; nearest IdlerGuardAB 0.25 at (129.75, 205.925), BeamStandCB2Tx 0.75 at (99.50, 182.575), BeamArmLibraryBTx 1.00 at (101.25, 205.925)
     draw screws M3 x 14: 6.74 engaged at the lowest setting, 9.24 at the top, in a 10.0 thread (>= 6.0 engaged, >= 0.5 to the thread's end) ok
     edge-tapped holes (tap drill 2.5 x 11.5, on the mill): least wall 1.75 (hub cheek end; rule >= 1.75); S2 82 N per screw = 3.8 % of the M3's 2146 N (rule <= 10 %) ok
@@ -788,4 +788,4 @@ Not modelled
 Orphan files (#482)
   every file of this generator's IDs in CAD/15_storage_towers was written by this run: ok
 
-1 check(s) failed, 9 warning(s)
+0 check(s) failed, 9 warning(s)

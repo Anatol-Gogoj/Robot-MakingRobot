@@ -1,4 +1,4 @@
-Storage towers interface v20261209-K: checks (tools/build_stowage_interface.py from tools/stowage_interface.py)
+Storage towers interface v20261209-M: checks (tools/build_stowage_interface.py from tools/stowage_interface.py)
 ====================================================================================================
 
 1. Mask and cartridge numbers against tools/build_filter_cartridge.py (lobe hold variant, rebuilt)
@@ -21,10 +21,10 @@ Storage towers interface v20261209-K: checks (tools/build_stowage_interface.py f
 
 2. Keep-ins and payload zones of different owners against each other (shared volume > 1e-03 mm^3)
   ok, no overlaps among 20 solids
-  MotorCableRoute: its cuts (StorageMounts, LibrarySole, CartridgeSole) remove 183831 of 1096841 mm^3, so it touches what cut it (gap 0.00 below)
+  MotorCableRoute: its cuts (StorageMounts, LibrarySole, CartridgeSole) remove 183447 of 1096841 mm^3, so it touches what cut it (gap 0.00 below)
   SensorCableRoute: its cuts (StorageMounts, LibrarySole, CartridgeSole) remove 19317 of 99632 mm^3, so it touches what cut it (gap 0.00 below)
   LibraryTower: its cuts (MotorCableRoute, SensorCableRoute) remove 15710 of 11685826 mm^3, so it touches what cut it (gap 0.00 below)
-  CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, LibraryTower, StorageMounts, LibrarySole) remove 304735 of 7733736 mm^3, so it touches what cut it (gap 0.00 below)
+  CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, LibraryTower, StorageMounts, LibrarySole) remove 304735 of 7734153 mm^3, so it touches what cut it (gap 0.00 below)
   CartridgeBeams: its cuts (MotorCableRoute, SensorCableRoute) remove 0 of 3816 mm^3, so it touches what cut it (gap 0.00 below)
   closest pairs (gap, mm):
     CartridgeSole    SensorCableRoute   0.00
@@ -258,7 +258,8 @@ Storage towers interface v20261209-K: checks (tools/build_stowage_interface.py f
     - Revision E (#396): load every mask with its label ear to the front (the owner's rule of 2026-12-04, #240): TripBelowPick A and B are computed at that seating (build_belt_elevator.py report, trip offsets).
     - Revision E (#396, owner 2026-12-05 in #393): a bare G28 does not home the towers; G28 U and G28 A only. The homing order when named is Z, lid, Y, B, gripper, X, U, A, then C (HomingOrder).
     - After any Z crash at a tower (#441; storage lead, 2026-12-07): before the tower moves again, support carriage A by hand or lower it to its stop (a sheared wheel pin frees the shaft, and the heavier side runs down), then check the wheel pin, the shaft at the pin (twist, an oval hole), the wheel's teeth, the housing's left wall and rib (the worm's thrust), the 15-31 seats (the 608 carriers' 4.0 ligament over each seat, which an unbounded Z stall bends past yield: build_belt_elevator.py, Bearing seat ligaments; #473) and the library sole around its carriage hole (a crack at the east ligament: 1.48 to MIC-6's yield at a crash, #473). An unbounded Z stall (FaultDownN) puts about 14.6 N.m on the wheel, past the pin's 10.7; a spare wheel and a spare shaft length are kept (docs/storage/ASSEMBLY.md has the swap).
-    - Any library worm stage service (inspection, pin, wheel) first unloads column A and lifts cage A (rods, rings, spider) off as one unit (#441; storage lead, 2026-12-08): the upper housing half sits 2.0 under the spider and needs 9.5 to clear its 626s. The cage mounts are not designed; they must let cage A lift off without taking the tower apart and without bench screws.
+    - Any library worm stage service (inspection, pin, wheel) first unloads column A and lifts cage A (rods and rings) off as one unit (#441). The upper housing half sits 2.0 under the cage's base ring and needs 9.5 to clear its 626s. Revision M (#482): the cage mounts are designed: undo the cage's thumb screw at the fin socket and lift the cage straight up until its base ring clears the column's beam arms and holders (about 250), with the gantry parked at Y_MIN (rear) with the head moved in X off the library (over the control box side) and at Z0, the X beam's front face behind the cage's back edge + 1.0 (that face's y at Y_MIN is owed: the interface's gantry zone, GantryTallTop, is ASSUMED, and no ParkPosition is set); nothing is taken apart and nothing screws into the bench (docs/storage/ASSEMBLY.md, Library cages).
+    - Revision M (#482, C14): the library idler's open +x side has a printed cover (15-105) and the cartridge's C-side top idler a shield on its -x face (15-106). The D-side top idler and the top span between the two are not guarded (the head's D work volume comes down to 332.7 beside it, and C1's beam lead runs 1.9 over the span): keep hands off the cartridge tower's top while it runs.
   interface conflicts, open with the head lead and the Gripper-B designer:
     - bare mask picks in the raised ring state: the pad hangs 0.44 under the mask's bottom and presses its stencil 0.94 mm (rim 0.5 thick); interim: seated-only picks (OperatingRules)
     - the pad (r 40) is wider than the cartridge body's bore (r 39.0, build_filter_cartridge.py SleeveID 78.0, 'proven bore'): at every cartridge and armed-mask pose the pad lands on the body's rim (0.762 under the ring face, compressing 3.04 seated, 5.14 raised) and, raised, reaches the filter; interim: until #281: cartridge and armed-mask picks with Gripper-B are not allowed; the pad would land 3.04 mm on the body rim even seated (OperatingRules); closes with #281: bore r 41 (SleeveID 82 in tools/build_filter_cartridge.py), 1 mm radial clearance to the pad, which stays at r 40 (owner, 2026-11-28). The minimum is r 40.5 (PadBore). It leaves the proven FilterSandwich_v20260909 bore of 78. #281 must also move the body's roof notches (RoofNotchR 40.0..44.2, which the r 41 bore cuts; build_filter_cartridge.py requires 0.8 of wall to the bore and 1.0 to the plate ID r 46, so they fit only from r 41.8 to about r 44.46). The 1 mm clearance is under HeadMargin 2, and the head's XY position is UNMEASURED
@@ -275,32 +276,30 @@ Storage towers interface v20261209-K: checks (tools/build_stowage_interface.py f
   the box's front-to-back place (box x = strip y - 3.175, the frame PanelT behind the front lower member, #276) is ASSUMED; open owner measurement: between the lower members the box needs 463.35 against the strip's 458.79, which may shift every strip y, WARNING
   beams (#387): Adafruit 2167 placed (BeamPlaces); the elements' size out of their housings and the range behind the 0.5 mm slits are bench steps (wiring rule: NPN open collector only), WARNING
 
-8. Today's tools/build_belt_elevator.py (v20261209-N) against the keep-ins and the head (13 states per tower)
-  767 part states checked (13 per tower and the two at the library state rule's limit); 88 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
+8. Today's tools/build_belt_elevator.py (v20261209-O) against the keep-ins and the head (13 states per tower)
+  775 part states checked (13 per tower and the two at the library state rule's limit); 88 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   box slide path: the belt model's parts end by x 257.00 (TieBase_I4), against 257.525  ok
   hand paths against every belt-model part at every state  ok, none
   every part inside its owner's keep-in at every state
   no part meets the head's swept volume (the inner work volume at its own tower excepted)
 
 9. Mismatch report: today's generators against the interface (the interface keeps its value; why)
-  mask_stowage  library: fixed piles L1/L2, lowest pick face                 185.462 -> 344.328      S3: coupled columns put every pick and place at LibFace (ADR-0024)
-  mask_stowage  library: highest pick face                                   344.603 -> 344.328      as above
-  mask_stowage  library stand top (bottom mask)                              180.000 -> 118.123      S3: pad A/B travel 118.12..344.0
-  mask_stowage  library capacity                                              32.000 -> 44.000       revision C (#300): the coupled library holds 44; build_mask_stowage.py's #233 piles keep 32, and its search simulation runs with them (the 44-mask layer time is SI.LayerTime)
-  mask_stowage  C capacity                                                    40.000 -> 42.000       revision C (#300): the coupled cartridge tower holds 42; build_mask_stowage.py's #233 column keeps its 40
-  mask_stowage  C elevator: I-axis lead screw, rods at y +95, screw top      365.000 -> 350.000      K1 belt drive (#272); nothing in the strip above StorageCeiling
-  mask_stowage  D rim (fixed bin)                                            180.000 -> 339.500      S3: D is C's coupled column, landing 339.5 (#272 lane cart-d)
-  mask_stowage  D drop: eject face to the landing                            175.000 -> 15.500       the coupled D lands its top cartridge 15.5 under the eject face (#272)
-  mask_stowage  D bore radial clearance to the plate                           3.500 -> 1.500        issue 275: C and D bore = plate r + 1.5
-  mask_stowage  D wall                                                         2.500 -> 2.000        #272: D gets C's tube
-  mask_stowage  transit face for straight moves                              377.000 -> 360.000      its ElevatorScrew (365) is gone in S3; 360 clears StorageCeiling with a combo and the margin
-  mask_stowage  head low step r (face -1.5..+19.8)                            77.500 -> 74.200       #278 legs r 74.2 at P+3.8..25.7
-  mask_stowage  head mid step r (+19.8..+61.3)                                81.000 -> 87.700       #278 body r 87.7 (racks extended) at P+25.7..67.2, larger than the coarse 81
-  mask_stowage  head top step r (+61.3..+111.3)                               50.000 -> 60.100       #278 carriages r 60.1 to the head top
-  belt_elevator A-B transit face                                             354.000 -> 360.000      one transit plane for every storage move (storage lead, 2026-11-28): at 354 the A-B move depended on a plan gap to C's column; the cost is in section 5
-  belt_elevator cage top ring (reference) x min                                1.500 -> 1.000        BELT MODEL MUST CHANGE: the top ring as three segments inside r 66 (S3 brief), which also removes this overhang
-  belt_elevator cage top ring A x max (D's tube from x 138.0)                118.059 -> 136.500      BELT MODEL MUST CHANGE: ring A (r 72) and D's tube (r 58), axes 128.89 apart, collide 1.11 mm deep in plan at z 332.5..337 (section 8); the top ring as three segments inside r 66 (S3 brief)
-  belt_elevator head envelope                                           coarse 77.5/81/50 -> #278 tiers   #278 (merged)
-  agree (30): mask_stowage axis A (L2) x; mask_stowage axis A (L2) y; mask_stowage axis B (L1) x; mask_stowage axis B (L1) y; mask_stowage axis C (C) x; mask_stowage axis C (C) y; mask_stowage axis D (D) x; mask_stowage axis D (D) y; mask_stowage axis T1 (T1) x; mask_stowage axis T1 (T1) y; mask_stowage axis T2 (T2) x; mask_stowage axis T2 (T2) y; mask_stowage C pick face; mask_stowage C tube rim; mask_stowage D eject face; mask_stowage tower seat; mask_stowage tower pick; mask_stowage head X reach (assumed); mask_stowage head margin; belt_elevator S0; belt_elevator library ceiling; belt_elevator C pick; belt_elevator D eject; belt_elevator D landing top; belt_elevator library pad min; belt_elevator C pad max; belt_elevator D pad min; belt_elevator tube bore r - plate r; belt_elevator cartridges in C, from its pad travel; belt_elevator masks in the library, from its pad travel
+  mask_stowage  library: fixed piles L1/L2, lowest pick face                          185.462 -> 344.328      S3: coupled columns put every pick and place at LibFace (ADR-0024)
+  mask_stowage  library: highest pick face                                            344.603 -> 344.328      as above
+  mask_stowage  library stand top (bottom mask)                                       180.000 -> 118.123      S3: pad A/B travel 118.12..344.0
+  mask_stowage  library capacity                                                       32.000 -> 44.000       revision C (#300): the coupled library holds 44; build_mask_stowage.py's #233 piles keep 32, and its search simulation runs with them (the 44-mask layer time is SI.LayerTime)
+  mask_stowage  C capacity                                                             40.000 -> 42.000       revision C (#300): the coupled cartridge tower holds 42; build_mask_stowage.py's #233 column keeps its 40
+  mask_stowage  C elevator: I-axis lead screw, rods at y +95, screw top               365.000 -> 350.000      K1 belt drive (#272); nothing in the strip above StorageCeiling
+  mask_stowage  D rim (fixed bin)                                                     180.000 -> 339.500      S3: D is C's coupled column, landing 339.5 (#272 lane cart-d)
+  mask_stowage  D drop: eject face to the landing                                     175.000 -> 15.500       the coupled D lands its top cartridge 15.5 under the eject face (#272)
+  mask_stowage  D bore radial clearance to the plate                                    3.500 -> 1.500        issue 275: C and D bore = plate r + 1.5
+  mask_stowage  D wall                                                                  2.500 -> 2.000        #272: D gets C's tube
+  mask_stowage  transit face for straight moves                                       377.000 -> 360.000      its ElevatorScrew (365) is gone in S3; 360 clears StorageCeiling with a combo and the margin
+  mask_stowage  head low step r (face -1.5..+19.8)                                     77.500 -> 74.200       #278 legs r 74.2 at P+3.8..25.7
+  mask_stowage  head mid step r (+19.8..+61.3)                                         81.000 -> 87.700       #278 body r 87.7 (racks extended) at P+25.7..67.2, larger than the coarse 81
+  mask_stowage  head top step r (+61.3..+111.3)                                        50.000 -> 60.100       #278 carriages r 60.1 to the head top
+  belt_elevator A-B transit face                                                      354.000 -> 360.000      one transit plane for every storage move (storage lead, 2026-11-28): at 354 the A-B move depended on a plan gap to C's column; the cost is in section 5
+  belt_elevator head envelope                                                    coarse 77.5/81/50 -> #278 tiers   #278 (merged)
+  agree (32): mask_stowage axis A (L2) x; mask_stowage axis A (L2) y; mask_stowage axis B (L1) x; mask_stowage axis B (L1) y; mask_stowage axis C (C) x; mask_stowage axis C (C) y; mask_stowage axis D (D) x; mask_stowage axis D (D) y; mask_stowage axis T1 (T1) x; mask_stowage axis T1 (T1) y; mask_stowage axis T2 (T2) x; mask_stowage axis T2 (T2) y; mask_stowage C pick face; mask_stowage C tube rim; mask_stowage D eject face; mask_stowage tower seat; mask_stowage tower pick; mask_stowage head X reach (assumed); mask_stowage head margin; belt_elevator S0; belt_elevator library ceiling; belt_elevator C pick; belt_elevator D eject; belt_elevator D landing top; belt_elevator library pad min; belt_elevator C pad max; belt_elevator D pad min; belt_elevator tube bore r - plate r; belt_elevator cartridges in C, from its pad travel; belt_elevator masks in the library, from its pad travel; belt_elevator cage rings inside the strip (x min 1.500 >= 1.000): 1 = yes; belt_elevator cage rings short of D's tube (x max 136.500 <= 136.500): 1 = yes
 
 0 check(s) failed, 27 warning(s)
