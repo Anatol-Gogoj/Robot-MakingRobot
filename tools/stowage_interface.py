@@ -1143,9 +1143,13 @@ SoleHoles = dict(
                (242.15, 120.36, "M5csk"), (242.15, 187.0, "M5csk"),
                (241.0, 162.0, "M3tap"), (241.0, 172.0, "M3tap"), (223.0, 209.0, "M3tap")],   # (#427: L4's M3)
 )
-# ISO 10642 heads (dk max) and clearance holes, and tap drills (ASSUMED from the standard's tables, not re-read here)
-ScrewSizes = dict(M3=dict(Clear=3.4, HeadD=6.72, Tap=2.5), M4=dict(Clear=4.5, HeadD=8.96, Tap=3.3),
-                  M5=dict(Clear=5.5, HeadD=11.2, Tap=4.2))
+# CHANGED (#497; storage lead 2026-12-09, coordinator ruling on #497): every tower flat head is DIN 7991 (dk max
+# HeadD, head height HeadK), and every countersink is drawn with its mouth at HeadD: 6.0 / 8.0 / 10.0, SendCutSend's
+# countersink sizes for M3 / M4 / M5. Was ISO 10642 (6.72 / 8.96 / 11.2), whose heads stood 0.4 to 0.6 proud in those
+# countersinks. Clearance holes and tap drills ISO 273 medium and ISO 2306; DIN 7991 dk and k from memory of the
+# standard's table (ASSUMED until a vendor drawing is read)
+ScrewSizes = dict(M3=dict(Clear=3.4, HeadD=6.0, HeadK=1.7, Tap=2.5), M4=dict(Clear=4.5, HeadD=8.0, HeadK=2.3, Tap=3.3),
+                  M5=dict(Clear=5.5, HeadD=10.0, HeadK=2.8, Tap=4.2))
 SoleWebMin = 2.0                         # INTERFACE: the least web from a hole (its countersink) to another or an edge
 # Bars: 2020 (Misumi HFS5-2020 or equal, ASSUMED: slot 6.2, centred on each face), cut MemberGap - 2 EndGap long
 StorageBars = dict(Profile="2020", W=20.0, H=20.0, SlotZ=10.0, SlotW=6.2,
