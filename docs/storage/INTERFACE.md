@@ -270,7 +270,7 @@ mounts are added. Design agreed with the storage lead and the control box lead o
   into the sole (5.57 of thread since #501, 5.92 at revision H; a countersunk screw from below could not be held while its
   nut was tightened). The strap's other hole is slotted +-1.5 in x for an M5 and a T-nut in the bar's top slot, 24
   (`StrapPitch`) from the sole screw, over shim stock equal to that sole's shim plus (its measured thickness + `SpacerL` - 20), `StrapShimNom` 0.35 as
-  drawn, to `StrapShimTol` 0.05, so the strap stays level (`StrapZ0` its bottom, #501). As a lever
+  drawn, to `StrapShimTol` 0.05, so the strap stays level (`StrapZ0` its bottom; revision O, #501). As a lever
   on the bar's edge the strap puts 1.4 times the sole screw's load on the T-nut screw; the T-nut's pull-out is not
   read from a maker's data (OWED). Every sole hole's centre stands at least 1.5 d from the sole's edge
   (`SoleEdgeMin`, storage lead).
@@ -288,7 +288,7 @@ mounts are added. Design agreed with the storage lead and the control box lead o
   through a reseller's copy: SECONDARY), printed in the 15-10 checks (0.136 and 0.082). Both soles are MIC-6 cast
   plate (#473); a sole over its limit is fly-cut flat in that area on the knee mill, the sole at least `SoleMinT` 6.0
   thick (storage lead, 2026-12-08). The top is the parts' datum and the bottom's bow goes into the shims. The straps'
-  spacers are cut to 20 less the sole's measured thickness.
+  spacers are the stock 14 (#501); the shim under each strap's bar end takes up the sole's measured thickness.
 - The soles' rise (shims and bow, at most 1.85) lifts the whole storage frame. With both soles at one height every
   storage-internal margin stands; the pick program adds the measured rise to every storage Z, the transit plane
   included. At the full rise 0.35 is left under `StorageCeiling`.

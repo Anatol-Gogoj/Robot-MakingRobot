@@ -1108,8 +1108,8 @@ RegisterY = (0.0, 0.5)                   # INTERFACE (storage lead, 2026-12-08):
 # Receipt (storage lead, 2026-12-08; reversed in #473: MIC-6 primary): both soles are MIC-6 cast plate. On arrival a
 # straightedge along each drive shaft line against the receipt limits (the checks' Mounts section); a sole over its
 # limit is fly-cut flat in that area on the knee mill (one setup, lightly clamped), staying at least SoleMinT thick.
-# The top is the datum for every part on it, the bottom's bow going into the shims. The straps' spacers are cut at
-# assembly to the bar's top less the sole's measured thickness
+# The top is the datum for every part on it, the bottom's bow going into the shims. CHANGED (#501): the straps'
+# spacers are the stock 14.0 (SpacerL); the shim under each strap's bar end takes up the sole's measured thickness
 SoleMinT = 6.0
 MemberGap = 461.80                       # MEAS, the owner's tape reading A2 at the strip centre (2026-12-07), relayed by
                                          # the coordinator; PROVISIONAL at the bars (M2). The box-end residuals 3.85..3.90
@@ -1192,18 +1192,19 @@ SoleJoints = [
 # Edge breaks (control box lead, 2026-12-08): where the U cable climbs onto the library sole (its front edge, y 113) and
 # off it (its back edge, y 222) at x UBarLX, the sole's top edge is broken 1 x 45 deg over (x0, x1), so the cable never
 # lies on a cut 6061 corner; filed by hand after the laser (SendCutSend cuts, it does not chamfer). The straps' spacers
-# get their ends deburred, and the ties hold the cable against bar L, never pulling it onto a spacer
+# come finished (CHANGED, #501: no deburring), and the ties hold the cable against bar L, never pulling it onto a spacer
 SoleEdgeBreaks = dict(Library=[(23.0, 34.0, 113.0, 1), (23.0, 34.0, 222.0, -1)], Cartridge=[])   # (x0, x1, y, +1: the
                                          # sole lies at +y of the edge, -1: at -y); 1.0 x 45 deg
 SoleEdgeMin = 1.5                        # INTERFACE (storage lead, 2026-12-08): a sole hole's centre at least 1.5 d from
                                          # the sole's edge (d its nominal size)
-# CHANGED (#501): SpacerL is the stock 14.0 (was StorageBars H - SoleT, 13.65, cut to the sole's measured thickness).
+# CHANGED (#501, revision O, the storage lead's provisional letter): SpacerL is the stock 14.0 (was StorageBars H - SoleT, 13.65, cut to the sole's measured thickness).
 # The strap stays level: its bar end stands on shim stock StrapShimNom thick as drawn (14.0 - 13.65), at assembly that
 # sole's own shim + (its measured thickness + SpacerL - StorageBars H), to StrapShimTol (the 9301K5 shim stock's
 # steps, 0.05 or finer); the strap's bottom is StrapZ0 as drawn
 SpacerL = 14.0
 StrapShimNom = SpacerL - (StorageBars["H"] - SoleT)
 StrapShimTol = 0.05
+SpacerLTol = 0.13                        # ADDED (#501, review): 94669A085's length tolerance, -0.13/+0.13 (read)
 StrapZ0 = StorageBars["H"] + StrapShimNom
 
 

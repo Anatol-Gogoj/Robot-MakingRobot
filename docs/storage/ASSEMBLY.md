@@ -170,9 +170,9 @@ Before assembly:
   Do the spare the same way before it goes on the shelf. The hub then leaves room for the 608 that stands out of its
   carrier.
 - Co-drill each wheel and its shaft together: the wheel on the shaft at its place (a gauge block from the shaft's
-  end), clamped in a V-block jig on the drill press, 2.0 HSS through the hub and the shaft at the hub's middle, 4.0
-  from the tooth band. Use cutting oil, a sharp bit and a steady feed: the shafts are 304 since #501 (Misumi SSFR8,
-  not hardened), which work-hardens if the bit rubs and drills harder than 303; go slow. Keep the hole off the shaft's
+  end), clamped in a V-block jig on the drill press, the 2.0 cobalt drill (McMaster 2771N43, #501) through the hub and the shaft at the hub's middle, 4.0
+  from the tooth band. Use cutting oil, a sharp bit, a low speed and a steady peck feed: the shafts are 304 since #501
+  (Misumi SSFR8, not hardened), which work-hardens if the bit rubs and drills harder than 303. Keep the hole off the shaft's
   set-screw flat (it is under the pulley's hub, at the other end). Deburr and mark the wheel's clocking on the shaft.
 - Push each flanged F608 (McMaster 57155K629) into its carrier's reamed through bore from the carrier's cavity face,
   until its flange (25 x 1.5) sits on that face (#481). The flange is the 1.5 that #441's 608 stood out of the face, so
@@ -241,7 +241,8 @@ passes there). The 1 x 45 deg lead-in on the top ring's inner top edge runs into
 
 Build (once):
 1. The 16 rods come to length, 240, with chamfered ends (Misumi PSSFG6-240, 304 with hard chrome, non-magnetic,
-   #501): nothing to cut. Check each rod
+   #501): nothing to cut. Abrade each rod's two bonded ends with 120 grit (the epoxy holds poorly on bare chrome).
+   Check each rod
    slides through a 6.2 hole of a ring.
 2. Lay the top ring upside down on a flat plate, push the eight rods into its holes until they stand on the plate (the
    rods' tops are flush with the ring's top face), then lower the base ring over their other ends until the rods' ends

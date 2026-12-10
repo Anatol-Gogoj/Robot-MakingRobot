@@ -59,8 +59,6 @@ Travel sweep: moving parts against everything else, 13 states per tower, other t
     CarriagePlateA         LibBasePlate                     1.00 mm at t 0.00
     BiasBarA               LibBasePlate                     1.00 mm at t 0.00
     BlockC2                IdlerGuardCD                     1.00 mm at t 1.00
-    BlockA2                SpineFoot                        1.03 mm at t 0.00
-    BlockB2                SpineFoot                        1.03 mm at t 1.00
     CarriageC              CartHousingLower                 1.05 mm at t 0.00
     CarriageC              CartHousingUpper                 1.05 mm at t 0.00
     CarriageD              CartHousingUpper                 1.05 mm at t 0.92
@@ -68,6 +66,8 @@ Travel sweep: moving parts against everything else, 13 states per tower, other t
     PadRiserD              SeatSwitchD                      1.10 mm at t 1.00
     PadD                   SeatSwitchD                      1.10 mm at t 1.00
     PadArmB                CageRingB                        1.13 mm at t 0.00
+    BlockA2                SpineFoot                        1.16 mm at t 0.00
+    BlockB2                SpineFoot                        1.16 mm at t 1.00
     PadC                   SeatSwitchC                      1.20 mm at t 0.00
   tightest gaps of the cartridge tower's moving parts (C and D):
     CarriageC              MagazineSeatCBack                1.00 mm at t 0.08
@@ -154,10 +154,10 @@ Worm stage
   library pin access: the 2 x 30 pin and a 2 mm punch, 52 out from the left wall's hole on the pin's axis, meet nothing (cage A off)  ok
   cartridge pin access: the 2 x 30 pin and a 2 mm punch, 52 out from the left wall's hole on the pin's axis, meet nothing  ok
   Shafts bought to length (ADDED, #501): Misumi SSFR, 304 stainless, not hardened, g6, set-screw flats machined; the roll-pin holes still co-drilled
-  LibCommonShaft: 101.0 long (whole mm), 8 mm; flats 61..71 from the low end over the drive pulley's hub, 12.5 off Shaft608Lib_y199 (>= 1.0); Misumi SSFR8-101-FC61-G10 (not the code read on 2026-12-09: check at order)  ok
-  CartCommonShaft: 58.0 long (whole mm), 8 mm; flats 51..58 from the low end over the drive pulley's hub, 12.5 off CartBearing608WallLow (>= 1.0); Misumi SSFR8-58-FC51-G7 (not the code read on 2026-12-09: check at order)  ok
-  LibWormShaft: 74.0 long (whole mm), 6 mm; flats 17..53 from the low end over the worm, 1.0 off LibBearing626Rib (>= 1.0); 62..74 from the low end over the coupler's 6 mm hub, 2.0 off LibBearing626Rib (>= 1.0); Misumi SSFR6-74-FC17-G36-AG180-SFC62-SG12 (not the code read on 2026-12-09: check at order)  ok
-  CartWormShaft: 72.0 long (whole mm), 6 mm; flats 17..51 from the low end over the worm, 1.3 off CartBearing626Rib (>= 1.0); 60..72 from the low end over the coupler's 6 mm hub, 1.7 off CartBearing626Rib (>= 1.0); Misumi SSFR6-72-FC17-G34-AG180-SFC60-SG12 (not the code read on 2026-12-09: check at order)  ok
+  LibCommonShaft: 101.0 long (whole mm), 8 mm; flats 43..82 from the low end over the drive pulley, 1.5 off LibBearing608WallHigh (>= 1.0); Misumi SSFR8-101-FC43-G39  ok
+  CartCommonShaft: 58.0 long (whole mm), 8 mm; flats 40..58 from the low end over the drive pulley, 1.5 off CartBearing608WallLow (>= 1.0); Misumi SSFR8-58-FC40-G18  ok
+  LibWormShaft: 71.0 long (whole mm), 6 mm; flats 17..53 from the low end over the worm, 1.0 off LibBearing626Rib (>= 1.0); 62..71 from the low end over the coupler's 6 mm hub, 2.0 off LibBearing626Rib (>= 1.0); Misumi SSFR6-71-FC17-G36-AG180-SFC62-SG9  ok
+  CartWormShaft: 69.0 long (whole mm), 6 mm; flats 17..51 from the low end over the worm, 1.3 off CartBearing626Rib (>= 1.0); 60..69 from the low end over the coupler's 6 mm hub, 1.7 off CartBearing626Rib (>= 1.0); Misumi SSFR6-69-FC17-G34-AG180-SFC60-SG9  ok
   v3's owner decision (2026-11-28, Accept, inspect after stall) is retired: the S2 stall is 0.65x the life rating and the motor-limited stall 0.46x; the rule to inspect the worm wheel's teeth after any elevator stall or crash stays (operating rule)
   running, library: the larger one-way load 18.8 N needs 2.89 N.cm at the motor (mu 0.4), against 6.5 N.cm holding torque: margin 2.3 ok
   running, cartridge: the larger one-way load 13.8 N needs 2.12 N.cm at the motor (mu 0.4), against 6.5 N.cm holding torque: margin 3.1 ok
@@ -479,7 +479,8 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
   library blocks: bottom stop 1.03 below the lowest block, top stop 1.03 over the highest, on the rail when stopped: True  ok
   cartridge blocks: bottom stop 4.45 below the lowest block, top stop 4.36 over the highest, on the rail when stopped: True  ok
   stops: library, a ledge of the 6061 foot 15-11 under each rail's end (#501) and the head plate; cartridge, the base plate and the idler head
-  library ledge stops (#501): the run's S2 pull 169 N + the bounded Z crash 110 N = 279 N on one ledge: bearing 7.1 MPa on 1.75 x 22.5 (the block's end over the ledge), root bending 8.0 MPa (22.5 x 6.0 section), allowable 184 (6061); inside corners R0.5 under the block's 3.0 under-clearance  ok
+  library ledge stops (#501): the run's S2 pull 169 N + the bounded Z crash 110 N = 279 N on one ledge: bearing 17.7 MPa on the block's legs (9.0 either side of the rail x 1.75), root bending 9.4 MPa (21.0 x 5.74 section, cut short), allowable 184 (6061); the block's end cap and seal (plastic and rubber, no strength published) take the same contact, as on the old bar stop; inside corners at most R1.5, 0.5 inside the block's 3.0 under-clearance and the 2.6 to foot angle 15-81  ok
+  library ledge stops cut tallest (#501): to the rails' ends 0.00 RailA, 0.00 RailB (they may meet: the rail's end is the ledge's top at worst); 2.60 FootAngleN, 2.60 FootAngleP, 17.10 SpineFin, 81.43 CageBaseB, 89.03 CageThumbB, 90.11 CageRodB_240p; to the library's moving parts over 13 states nearest 1.03 (BlockA2 at t 0.00) (all >= 1.0)  ok
   MGN7H roll, carriage C: S3 20 N at the pad's far edge, 1210 N.mm per block against MR 7640: static fs 6.3 ok
   MGN7H roll, carriage D: S3 20 N at the pad's far edge, 1210 N.mm per block against MR 7640: static fs 6.3 ok
   StorageTie to the tubes at x 196 under S2: the spines' tops move at most 0.281 in y (library 0.281, cartridge 0.171) against 1.0  ok
@@ -699,7 +700,7 @@ Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface 
   cartridge sole to the I motor cable's tie bases I1..I4: 2.00 (at least 1); the soles and mounts end by x 253.50 (BoxSlideClear line 257.525)  ok
   the U cable's back channel at y 432.0 (r 3, OD ASSUMED 6) to the back end angles: 7.75 (at least 3, control box lead)  ok
   straps (J1, J2, J3, J4, J5): 4 short (15-85, one width since #482) and 1 bridge (15-66), 3.429 CRS on the bars' tops; each sole screw an M5 x 25 socket head from above through two M5 washers (1.0 each, ASSUMED), the strap 3.429 and a stock spacer 14.00 (OD 10.000, McMaster 94669A085, uncut since #501), tapped 6.35 into the sole: 5.57 of thread, the tip 0.779 over the sole's bottom; each strap's other hole an M5 into a T-nut in the bar's top slot, slotted +-1.5 in x, over shim stock equal to that sole's shim + (its measured thickness + 14.0 - 20), 0.35 as drawn, so the strap stays level to 0.05 (#501)
-  strap level (#501): the stock spacer stands 0.35 over the bar's top; shim stock under the strap's bar end takes it up to 0.05, a 0.12 deg tilt over the 24 pitch at most, within the washers' seat (no strap is bent flat by its screws)  ok
+  strap level (#501): the stock spacer stands 0.35 over the bar's top as drawn; shim stock under the strap's bar end takes it up to the shim's step 0.05 plus the spacer's +-0.13, a 0.43 deg tilt over the 24 pitch at most (at most 0.5 deg, within the washers' seat, ASSUMED; no strap is bent flat by its screws)  ok
   the straps and their screws (2 washers and an M5 head, 7.0, ASSUMED) end by x 216.0 and z 30.78: none in the box's slide band (x > 253.5, under FloorZ1 32.954)  ok
   the straps (3.429, rev H) and their screw heads to every fixed part other than the mounts and soles: nearest 3.00 (strap J3 to CartHousingLower); next 3.00 J3/LibHousingLower, 4.14 J2/SpineFin, 4.88 J3/CartBearingCarrier2; their tops at z 23.78, the heads to z 30.78  ok
   the mounts and soles to every moving part over 13 states per tower: nearest 1.00 (LibBasePlate to BiasBarA at lib t 0.00); next 1.00 LibBasePlate/CarriagePlateA  ok
@@ -819,6 +820,6 @@ Not modelled
   the StorageTie end joints section)
 
 Orphan files (#482)
-  every file of this generator's IDs in CAD/15_storage_towers was written by this run: FAILED: 6 stale: 15-11_Lib_spine_foot_v04_6061_1pcs_machined.step, 15-11_Lib_spine_foot_v04_6061_1pcs_machined_drawing.pdf, 15-11_Lib_spine_foot_v04_6061_1pcs_machined_holes.txt, 15-17_Lib_rail_stop_v04_1018_bar_0.1875x1.25in_2pcs_stock.step, 15-17_Lib_rail_stop_v04_1018_bar_0.1875x1.25in_2pcs_stock_drawing.pdf, 15-17_Lib_rail_stop_v04_1018_bar_0.1875x1.25in_2pcs_stock_holes.txt
+  every file of this generator's IDs in CAD/15_storage_towers was written by this run: ok
 
-6 check(s) failed, 9 warning(s)
+0 check(s) failed, 9 warning(s)

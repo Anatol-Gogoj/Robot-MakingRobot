@@ -159,9 +159,9 @@ Read481 = {"57155K629": "2026-12-09", "MGN12H_0320_2_2": "2026-12-09", "MGN7H_02
 Read441 = {"91611A114": "2026-12-08"}
 # ADDED (#501): order-list lines read on 2026-12-09 by builder #501 in the owner's browser (Misumi configurator and
 # mcmaster.com); not reviewed by the storage lead
-Read501 = {pn: "2026-12-09" for pn in ("SSFR6-74-FC17-G36-AG180-SFC62-SG12", "SSFR6-72-FC17-G34-AG180-SFC60-SG12",
-                                        "SSFR8-101-FC61-G10", "SSFR8-58-FC51-G7", "PSSFG6-240", "FABS3-94",
-                                        "HFS5-2020-<L>", "94669A085")}
+Read501 = {pn: "2026-12-09" for pn in ("SSFR6-71-FC17-G36-AG180-SFC62-SG9", "SSFR6-69-FC17-G34-AG180-SFC60-SG9",
+                                        "SSFR8-101-FC43-G39", "SSFR8-58-FC40-G18", "PSSFG6-240", "FABS3-94",
+                                        "HFS5-2020-<L>", "94669A085", "2771N43")}
 Read501Check = "unchecked (read by builder #501 on 2026-12-09 in the owner's browser; not reviewed by the storage lead)"
 TowerVendors = {"McMaster-Carr": "McMaster-Carr", "StepperOnline": "StepperOnline", "VXB": "VXB",
                 "Digi-Key": "Digi-Key", "Amazon": "Amazon", "Misumi": "Misumi"}       # CHANGED (#501): Misumi
@@ -447,9 +447,9 @@ def TowerLines():
 # "to buy"; a held line keeps its hold and carries the price in its note.
 Requote461 = "SendCutSend requote 2026-12-08 (#461)"
 # ADDED (#501): the SendCutSend parts whose file #501 changed after #461's quote: pid -> (version, what changed)
-Changed501 = {"15-11": ("v05", "the library rail stops are two ledges of the foot, 4.75 out of its y faces and 6.0 "
-                                "tall, inside corners R0.5 at most; the 4 M3 taps for the old stops (15-17, retired) "
-                                "are gone, so 4 x M5 roll taps remain")}
+Changed501 = {"15-11": ("v05", "the library rail stops are two ledges of the foot, 4.75 out of its y faces and 5.87 "
+                                "tall (at SendCutSend's standard +-0.13), inside corners R1.5 at most; the 4 M3 taps "
+                                "for the old stops (15-17, retired) are gone, so 4 x M5 roll taps remain")}
 NotStocked = (" Drawn at .135 CRS (3.43) since #460 (SendCutSend stocks no 1/8 in mild steel; as #410 did for 15-27).")
 RequotePrices = {
     "15-12": (39.56, "deburred; arrives Dec 12", ""),
@@ -1788,8 +1788,7 @@ Relabelled1209 = []      # ADDED (#489): (part, label before, label after)
 # lead's check, so that line is named too
 # the storage lead's ruling of 2026-12-09 on lines #441 and #442 changed: part number -> label
 LeadRuling492 = {
-    "4143N12": ("shaft type from the owner's 12-07 decision (#434, unhardened 303); cut lengths 74 + 72.3 from #441, "
-                "design reviewed by the storage lead; part number and price not reviewed by the storage lead"),
+    # REMOVED (#501): "4143N12" (the worm shafts are Misumi SSFR6 bought to length, Read501)
     "91611A114": ("part number chosen by the storage lead in #441 (2 x 30, 2.67 kN double shear); price not reviewed by "
                   "the storage lead"),
     "15-13 v03": "not needed: superseded by #442's sole 15-13 (MIC-6)",

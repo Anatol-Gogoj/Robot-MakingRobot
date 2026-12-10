@@ -1,14 +1,14 @@
 "Totals of the lines to buy, before shipping and tax. Unpriced lines count 0: see the Unpriced column."
 
 Tier,To buy,Unpriced to buy,Check first,Held (no total),Meaning
-Required,4459.24,0,183.52,1,the RMR cannot run its process without it
+Required,4461.06,0,183.52,1,the RMR cannot run its process without it
 Tier 1,256.51,6,0,15,an enhancement the machine can run without for now
 Tier 2,326.98,11,0,9,a later enhancement
-All,5042.73,17,183.52,25,
+All,5044.55,17,183.52,25,
 Required without the storage towers,411.78,,,,"Required by issue #452's definition, which names the towers; the storage lead (2026-12-08) would make the section Tier 1 as a whole, since the machine runs without the towers (filters pressed by hand). The owner decides; the Summary gives the Required total both ways."
 
 Subsystem,Required,Tier 1,Tier 2,All tiers,Check first,Held lines
-storage towers,4047.46,0,14.66,4062.12,0,2
+storage towers,4049.28,0,14.66,4063.94,0,2
 control box,275.79,0.84,0,276.63,183.52,5
 operator panel,88.04,0,0,88.04,0,0
 frame,10.38,0,0,10.38,0,0
@@ -22,7 +22,7 @@ Vendor,Required,Tier 1,Tier 2,All tiers,Check first,Lines to buy
 Amazon,239.82,42.88,0,282.7,183.52,18
 Bambu Lab,0,0,0,0,0,1
 Digi-Key,113.77,10.0,14.66,138.43,0,7
-McMaster-Carr,1091.66,28.53,312.32,1432.51,0,64
+McMaster-Carr,1093.48,28.53,312.32,1434.33,0,64
 Misumi,541.44,0,0,541.44,0,6
 Motion Constrained,345.48,0,0,345.48,0,2
 Mouser,61.79,30.74,0,92.53,0,6
