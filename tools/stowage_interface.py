@@ -1150,7 +1150,7 @@ SoleHoles = dict(
              (81.0, 122.0, "M3tap"), (81.0, 155.5, "M3tap"),
              (113.0, 189.0, "M3tap"), (163.0, 189.0, "M3tap"),    # CHANGED (#427): the tie bases' M3, HoleX off
              # ADDED (#427): the spine foot's two angles (M5 tapped, from above) and 15-16 (2 x M4 flat head from below)
-             (60.4, 169.975, "M5tap"), (60.4, 212.025, "M5tap"), (106.0, 204.0, "M4csk"), (122.0, 204.0, "M4csk")],
+             (60.4, 169.975, "M5tap"), (60.4, 212.025, "M5tap"), (94.0, 203.765, "M4tap"), (134.0, 203.765, "M4tap")],
     Cartridge=[(206.0, 134.15, "M4tap"), (206.0, 154.15, "M4tap"), (224.5, 134.15, "M4tap"), (224.5, 154.15, "M4tap"),
                (205.2, 118.35, "M3tap"), (225.3, 118.35, "M3tap"), (205.2, 189.25, "M3tap"), (225.3, 189.25, "M3tap"),
                (231.5, 111.15, "M3tap"), (199.5, 111.15, "M3tap"),

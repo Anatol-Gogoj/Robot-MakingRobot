@@ -332,7 +332,7 @@ PartFiles = {
     # CHANGED (#481): v07, the seat a 22 H7 through bore (21.75 pilot, reamed), no lip
     # CHANGED (#496): 15-16 is RETIRED (as 15-36 by #427; its number is not reused): the floating 608's plate is the
     # laser part 15-113
-    "ShaftBlockLib": "15-113_Lib_shaft_plate_v01_6061_9.53mm_1pcs_laser",
+    "ShaftBlockLib": "15-113_Lib_shaft_plate_v02_6061_1pcs_machined",      # CHANGED (#497): CNC with its base flange
     "RailStopLib": "15-17_Lib_rail_stop_v04_1018_bar_0.1875x1.25in_2pcs_stock",
     # CHANGED (#440): v04, the ear behind the pad arm's root block
     # CHANGED (#497): v07, every hole lasered or SendCutSend-tapped (the upper part 0.15 wider each side; plate A's
@@ -921,7 +921,16 @@ LA = dict(
     # ShaftMeshAllow: the wheel's allowed move toward the worm (ASSUMED: KHK lists no PG1 centre-distance tolerance on
     # the pages read)
     PillowT=0.375 * 25.4, ShaftBoreD=22.0, Brg608OD=(21.991, 22.0), ShaftMeshAllow=0.10,
-    ShaftSlotX=8.0, ShaftSlotLen=12.0, ShaftNut=(7.0, 2.2), ShaftNutZ=5.0, ShaftNutFit=0.3, ShaftScrewL=16.0,
+    # CHANGED (#497, absorbing #503; storage lead's ruling (B), 2026-12-09): 15-113 v02 is SendCutSend CNC 6061 with a
+    # base flange (ShaftFlangeT thick, +-ShaftFlangeX in x), its seat still the 21.75 pilot reamed with the 15-31 seats
+    # (SendCutSend CNC holds +-0.005 in, not H7). It stands ShaftGap over the sole on a shim stack under each end, set
+    # at assembly so the 608's seat takes the shaft's line (fit, then tighten), and is held by one M4 socket head per
+    # end (x sx +-ShaftScrewDx) through an x slot (+-ShaftFloat, normal to S2, which is +z only) into SendCutSend's tap
+    # in the sole: S2's uplift in the screws' tension, the weight and preload down through the shims, nothing on
+    # friction or under the sole. One length ShaftScrewLs serves every stack at ShaftTorque (ShaftPlateChecks). Shims in
+    # ShimStep steps (a stainless shim assortment, check first); the stack is read with feelers to FeelerTol
+    ShaftFlangeT=6.0, ShaftFlangeX=25.0, ShaftScrewDx=20.0, ShaftGap=1.0, ShaftFloat=0.2,
+    ShaftScrewLs=(12.0,), ShaftTorque=0.4, ShimStep=0.05, FeelerTol=0.025, ShaftSeatTol=0.127,
     # ADDED (#436, storage lead): 15-16 holds the shaft's floating bearing, a plain 608. CHANGED (#481, teardown C9):
     # its seat is a 22 H7 through bore reamed from a 21.75 pilot (was blind 8.5 deep with a 19.6 lip on the -y face).
     # The outer ring slides in the bore; the bearing's walk is bounded by its inner ring's gaps to the drive flange
@@ -1695,14 +1704,21 @@ def ShaftAndBlocks(g, tower, pin, sx, wy, ang):
         # CHANGED (#496): a laser plate (15-113), its seat LA ShaftBoreD (a 21.75 pilot reamed), 4.0 over it; T-slots in its bottom
         # edge for the M4 square nuts (was 15-16, machined, its base tapped M4)
         rB = LA["ShaftBoreD"] / 2
-        blk = Box(sx - w, sx + w, yb, yb + t, z0, P["ShaftZ"] + rB + 4).cut(
+        # CHANGED (#497): v02, CNC with a base flange ShaftGap over the sole (shims under its ends), an x slot at each
+        # end for its M4 from above (was #496's T-slots for square nuts and flat heads from below)
+        zf = z0 + LA["ShaftGap"]
+        fx = LA["ShaftFlangeX"]
+        blk = Box(sx - w, sx + w, yb, yb + t, zf, P["ShaftZ"] + rB + 4).fuse(
+            Box(sx - fx, sx + fx, yb, yb + t, zf, zf + LA["ShaftFlangeT"])).cut(
             CylY(rB, yb - 1, yb + t + 1, sx, P["ShaftZ"]))
-        for dx in (-LA["ShaftSlotX"], LA["ShaftSlotX"]):
+        yc_ = yb + t / 2
+        for dx in (-LA["ShaftScrewDx"], LA["ShaftScrewDx"]):
             cl = FastData["M4"]["Clear"] / 2
-            blk = blk.cut(Box(sx + dx - cl, sx + dx + cl, yb - 1, yb + t + 1, z0 - 1, z0 + LA["ShaftSlotLen"]))
-            nw = (LA["ShaftNut"][0] + LA["ShaftNutFit"]) / 2
-            blk = blk.cut(Box(sx + dx - nw, sx + dx + nw, yb - 1, yb + t + 1, z0 + LA["ShaftNutZ"],
-                              z0 + LA["ShaftNutZ"] + LA["ShaftNut"][1] + LA["ShaftNutFit"]))
+            fl = LA["ShaftFloat"]
+            slot = Box(sx + dx - fl, sx + dx + fl, yc_ - cl, yc_ + cl, zf - 1, zf + LA["ShaftFlangeT"] + 1)
+            for ex in (-fl, fl):
+                slot = slot.fuse(Cyl(cl, zf - 1, zf + LA["ShaftFlangeT"] + 1, sx + dx + ex, yc_))
+            blk = blk.cut(slot)
         blk = blk.removeSplitter()
         # CHANGED (v3, review): the pillow block is 6061 (it carries the belt's sustained pull; PETG would creep)
         items.append(Item("ShaftBlock%s_y%.0f" % (tower.capitalize(), yb), grp, blk, "cut", TolBlue, None,
@@ -4896,7 +4912,8 @@ ClampLabel = ("library belt clamp plate and rack to the tab: 2 x M3 through both
               "thread-forming in printed pilots")
 TabLabel = ("library tab to its carriage plate: 3 x M3 along y, tab A into DIN 562 square nuts in its end, tab B "
             "thread-forming in printed pilots")
-ShaftPlateLabel = "library shaft plate 15-113 to the sole: 2 x M4 flat head from below, into square nuts"   # (#496)
+ShaftPlateLabel = ("library shaft plate 15-113 to the sole: 2 x M4 socket head from its flange's top, on shim stacks, "
+                   "tapped in the sole")      # CHANGED (#497, absorbing #503; was #496's flat heads into square nuts)
 
 
 def F_(label, size, kind, p0, d, L, stack, mover=None, note=""):
@@ -5236,12 +5253,14 @@ def FixedFasteners(g):
                     [("LibHeadPlate", "clear"), ("IdlerCheek_" + side, "sqnut", seat_)])
             f_.SlotPast = LA["IdlerTakeUp"] + SqNutPast
             out.append(f_)
-    # the shaft plate 15-113 to the sole (from below; SI.SoleHoles M4csk at y > 170). CHANGED (#496): into square nuts
-    # in its T-slots (was tapped in 15-16's base)
+    # the shaft plate 15-113 to the sole. CHANGED (#497, absorbing #503): one M4 socket head from the flange's top at each
+    # end, through its x slot and a shim stack, tapped in the sole by SendCutSend (SI.SoleHoles M4tap at y > 190); the
+    # model draws the nominal stack ShaftGap and the middle length
     for x_, y_, kind in SI.SoleHoles["Library"]:
-        if kind == "M4csk" and y_ > 170.0:
-            out.append(F_(ShaftPlateLabel, "M4", "FHCS", V(x_, y_, 0.0), ZP, LA["ShaftScrewL"],
-                          [("LibBasePlate", "csk"), ("ShaftBlockLib_y%.0f" % P["LibShaftBlocks"][0], "slot")]))
+        if kind == "M4tap" and y_ > 190.0:
+            out.append(F_(ShaftPlateLabel, "M4", "SHCS", V(x_, y_, SoleT + LA["ShaftGap"] + LA["ShaftFlangeT"]), ZN,
+                          LA["ShaftScrewLs"][len(LA["ShaftScrewLs"]) // 2],
+                          [("ShaftBlockLib_y%.0f" % P["LibShaftBlocks"][0], "slot"), ("LibBasePlate", "tap", 0.0)]))
     # carriers to the soles (SI.SoleHoles M4tap), library then cartridge
     # CHANGED (#497, storage lead's ruling (d)): reversed: M4 button heads from above on the carrier's foot (a through
     # hole, SendCutSend CNC), tapped in the sole by SendCutSend; no countersink in the sole's bench face (rule 1)
@@ -6623,6 +6642,71 @@ def ShaftPlateChecks(g, fixed):
     Say("loads: with that play the high F608's carrier takes %.0f N up and the low one's %.0f N down at S2 (%.0f and %.0f "
         "at S1); the larger goes to the carriers' seat ligament rows (LigamentChecks), the seats rigid both ways" % (
             w["hi"], -w["lo"], w1["hi"], -w1["lo"]))
+    # ADDED (#497, absorbing #503; storage lead's rulings 2026-12-09): the three bearings' heights. The shaft's line at
+    # the 608 follows the two F608 seats (each CNC +-ShaftSeatTol), extrapolated past the high one; 15-113's seat to its
+    # flange's bottom is CNC +-ShaftSeatTol; the sole is flat to SI.SoleFlatness. With no float that offset is forced
+    # into the shaft on every turn; with the shim fit (the plate hangs on the 608 at the shaft's line, the stack under
+    # each end is measured and filled, then the screws are tightened) only the shim step and the feeler's error remain
+    aX = s3 / Ls
+    eLine = LA["ShaftSeatTol"] * (abs(aX) + abs(1.0 - aX))
+    wStack = eLine + LA["ShaftSeatTol"] + SI.SoleFlatness
+    gMin, gMax_ = LA["ShaftGap"] - wStack, LA["ShaftGap"] + wStack
+    okG = gMin >= 0.1 - 1e-9
+    bad += Say("15-113's height (#497, #503): the shaft's line at the 608 (y %.1f, %.2f x the F608s' span past the low "
+               "one) moves %.3f with the two F608 seats (+-%.3f each, CNC), plus 15-113's seat to its flange (+-%.3f) and "
+               "the sole's flatness (%.2f): worst %.3f either way. The flange stands %.2f over the sole, so the shim stack "
+               "runs %.3f to %.3f and the flange's bottom stays %.3f over the sole at the worst (>= 0.1)" % (
+                   yP, aX, eLine, LA["ShaftSeatTol"], LA["ShaftSeatTol"], SI.SoleFlatness, wStack, LA["ShaftGap"],
+                   gMin, gMax_, gMin), okG)
+    # the screws: one length per stack band (caliper-select), the tip at or inside the sole's bottom at js15 on the
+    # length, the sole's thread strip / StripSF over the highest preload at the shortest engagement
+    T_ = LA["ShaftFlangeT"]
+    js = 0.215          # ISO 4762 M4 x 10..14: js15 (+-0.215) on the length
+    pHi = LA["ShaftTorque"] * 1000.0 / (Mat["TorqueK"][0] * 4.0)
+    pLo = LA["ShaftTorque"] * 1000.0 / (Mat["TorqueK"][1] * 4.0)
+    eNeed = Mat["StripSF"] * pHi / (math.pi * 4.0 / 2.0 * 0.58 * Mat["SoleYield"]) + Mat["LeadIn"]["M4"]
+    eMax = SoleT - js
+    bands, gap_ = [], None
+    for L_ in LA["ShaftScrewLs"]:
+        lo_, hi_ = L_ + js - T_ - eMax, L_ - js - T_ - eNeed     # the stacks this length serves
+        bands.append((L_, lo_, hi_))
+    gs = [gMin + i * (gMax_ - gMin) / 200.0 for i in range(201)]
+    uncovered = [g_ for g_ in gs if not any(lo_ - 1e-9 <= g_ <= hi_ + 1e-9 for _, lo_, hi_ in bands)]
+    okL = not uncovered
+    bad += Say("15-113's screws: M4 x %s, caliper-selected by the measured stack: %s; each keeps its tip at or inside "
+               "the sole's bottom (engaged <= %.3f at +js15) and at least %.2f engaged (strip / %.1f over the highest "
+               "preload %.0f N at %.1f N.m, MIC-6 %.1f MPa); the stacks %.3f..%.3f are %s" % (
+                   "/".join("%.0f" % b_[0] for b_ in bands),
+                   "; ".join("x %.0f for stacks %.2f..%.2f" % b_ for b_ in bands), eMax, eNeed, Mat["StripSF"], pHi,
+                   LA["ShaftTorque"], Mat["SoleYield"], gMin, gMax_,
+                   "all covered" if okL else "NOT covered at %.3f..%.3f" % (min(uncovered), max(uncovered))), okL)
+    upl = w["p608"]
+    pry = 0.3 * upl          # ASSUMED: the shims sit under the screw only, so prying is small; 30 % taken
+    okC = 2 * pLo >= upl + pry - 1e-9
+    bad += Say("15-113's clamp: S2 lifts the plate %.0f N (the 608's load at the loosest fit), plus %.0f N of prying "
+               "(30 %%, ASSUMED: shims under the screws only), against the two screws' least preload 2 x %.0f N (K %.2f "
+               "at %.1f N.m); the weight and the preload go down through the shims; x (+-%.1f slots) and y carry no S2 "
+               "component (the outer ring slides in y; the belt runs' tilts cancel in x)" % (
+                   upl, pry, pLo, Mat["TorqueK"][1], LA["ShaftTorque"], LA["ShaftFloat"]), okC)
+    # the fatigue row: an offset d at the 608 forces P = d / c3 into the shaft there, and the moment P (s3 - Ls) at the
+    # high F608, fully reversed as the shaft turns, on top of the running bending (S1, also reversed); against 303's
+    # endurance estimate / YieldSF (ASSUMED: Shigley Se' = 0.5 Sut with a ground-surface factor 0.9 and a size factor
+    # 0.9 on Sut 515 MPa, ASTM A582 303 condition A, not read)
+    Se = 0.5 * 515.0 * 0.9 * 0.9
+    allowF = Se / Mat["YieldSF"]
+    resid = LA["ShimStep"] / 2 + LA["FeelerTol"]
+
+    def SigImp(d_):
+        return (d_ / c3) * abs(s3 - Ls) / Zs
+
+    sRun = w1["sig"]
+    sFit, sNo = SigImp(resid) + sRun, SigImp(wStack - SI.SoleFlatness) + sRun
+    okF = sFit <= allowF + 1e-9
+    bad += Say("library drive shaft fatigue (#503): fit, then tighten: the residual %.3f (half the %.2f shim step and "
+               "the feeler's %.3f) forces %.1f MPa reversed, with the running %.1f MPa (S1) %.1f MPa, against %.0f MPa "
+               "(303's endurance estimate %.0f MPa / %.1f, ASSUMED); for information, with no float (the seats' stack "
+               "%.3f): %.0f MPa" % (resid, LA["ShimStep"], LA["FeelerTol"], SigImp(resid), sRun, sFit, allowF, Se,
+                                    Mat["YieldSF"], wStack - SI.SoleFlatness, sNo), okF)
     return out, bad
 
 
@@ -11045,7 +11129,7 @@ def BomFasteners(g, n, items):
         ("library fin to spine tube: 2 x M4, tapped in the tube's -x wall", 0, [("M4 screw", 2)]),
         ("library bias bar to carriage plate A: 4 x M3 button head through the inner layer, tapped in the outer", 0,
          [("M3 button head screw (ISO 7380)", 4)]),
-        (ShaftPlateLabel, 0, [("M4 flat head screw (DIN 7991)", 2), ("M4 square nut (DIN 562)", 2)]),
+        (ShaftPlateLabel, 0, [("M4 screw", 2)]),      # CHANGED (#497): the shims are a purchase BoM line
         ("library sole to the bars: 4 straps, 1 x M5 from above through each, tapped in the sole", 0,
          [("M5 screw", 4), ("M5 washer", 8)]),
         (HeadAngleLabel, 0, [("M4 screw", 2), ("M3 screw", 2)]),
