@@ -4019,6 +4019,24 @@ def JunctionPlugBox(i, side, grow=0.0):
                lj["ZF"] + sz[1] + grow)
 
 
+def JunctionHooks(hx0, hx1):
+    """ADDED (#502): one span of L-J's hold (SI.LibJunction Hold): a rigid hook under J5's north edge (hung from the
+    floor) and a snap leg under its south edge (hung from the south tie bar's top through a bridge, LegGap off the
+    tray's south face), as one solid."""
+    lj = SI.LibJunction
+    h = lj["Hold"]
+    zl = SI.StorageBars["H"] - h["LipGap"] - h["LipT"]        # the lips' bottom, under J5's bottom
+    yS, yN = SJ5Y()
+    ys1 = yS - h["LegGap"]
+    zt = lj["ZF"] + lj["TieBarH"]
+    north = Box(hx0, hx1, yN + h["LipGap"], yN + h["LipGap"] + h["LegT"], zl, lj["Z0"]).fuse(
+        Box(hx0, hx1, yN - h["Lip"], yN + h["LipGap"] + h["LegT"], zl, zl + h["LipT"]))
+    south = Box(hx0, hx1, ys1 - h["LegT"], ys1, zl, zt).fuse(
+        Box(hx0, hx1, ys1 - h["LegT"], lj["Y0"] + 0.01, zt - 2.0, zt)).fuse(
+        Box(hx0, hx1, ys1 - h["LegT"], yS + h["Lip"], zl, zl + h["LipT"]))
+    return north.fuse(south)
+
+
 def SJ5Y():
     """ADDED (#502): strap J5's south and north edges (y), from SI.SoleJoints."""
     box = [j[2] for j in SI.SoleJoints if j[0] == "J5"][0]
@@ -4061,17 +4079,8 @@ def JunctionParts():
     # the hold (storage lead, 2026-12-09: no tape): a rigid hook under J5's north edge, hung from the floor, and a snap
     # leg under its south edge, hung from the south tie bar's top through a bridge, LegGap off the tray's south face
     h = lj["Hold"]
-    hx0, hx1 = h["X"]
-    zb = SI.StorageBars["H"]                 # J5's bottom
-    zl = zb - h["LipGap"] - h["LipT"]        # the lips' bottom
-    yS, yN = SJ5Y()
-    tray = tray.fuse(Box(hx0, hx1, yN + h["LipGap"], yN + h["LipGap"] + h["LegT"], zl, z0)).fuse(
-        Box(hx0, hx1, yN - h["Lip"], yN + h["LipGap"] + h["LegT"], zl, zl + h["LipT"]))
-    ys1 = yS - h["LegGap"]
-    zt = zf + lj["TieBarH"]
-    tray = tray.fuse(Box(hx0, hx1, ys1 - h["LegT"], ys1, zl, zt)).fuse(
-        Box(hx0, hx1, ys1 - h["LegT"], y0 + 0.01, zt - 2.0, zt)).fuse(
-        Box(hx0, hx1, ys1 - h["LegT"], yS + h["Lip"], zl, zl + h["LipT"]))
+    for hx0, hx1 in h["X"]:
+        tray = tray.fuse(JunctionHooks(hx0, hx1))
     items = [Item("JunctionTrayLib", "BeamJunction", tray.removeSplitter(), "printed", TolCyan, None,
                   "JunctionTrayLib")]
     for i, bn in enumerate(lj["Slots"]):
@@ -4101,7 +4110,8 @@ def PigtailReach(g):
             lead = BomPathLen(SI.BeamLeads[jack[0]][jack[1]])
             if side == "S":       # the emitters' branch (the polyline's): off the band at L2 to the tray's south side
                 head = pp[:5]
-                tail = [(xc, 205.0, 15.0), (xc, lj["Y0"] - 2.0, 32.0),
+                tail = [(xc, 205.0, 15.0), (xc, lj["Y0"] - 2.0, lj["ZF"] + lj["TieBarH"] + 1.6),
+                        (xc, lj["Y0"] + lj["TieBarT"] / 2, lj["ZF"] + lj["TieBarH"] + 1.6),
                         (xc, lj["Y0"] + lj["TieBarT"] + lj["PlugZone"] / 2, lj["ZF"] + 9.0)]
             else:                 # the receivers' and CB2 Tx's branch: off the band at x 130, up the tray's west side,
                 head = pp[:4]     # along its north edge to the north jack
@@ -4154,31 +4164,64 @@ def JunctionChecks(g, fixed, refs):
     yS, yN = SJ5Y()
     zt = lj["ZF"] + lj["TieBarH"]
     Lleg = (zt - 2.0) - (SI.StorageBars["H"] - h["LipGap"] - h["LipT"])
-    dFit = h["Lip"]
+    # to fit, each snap leg's foot is held out so both lips clear J5 with the tray 1.5 north of its place (#502 review):
+    # the south lip passes 2 x Lip and LipGap
+    dFit = 2.0 * h["Lip"] + h["LipGap"]
     eps = 1.5 * h["LegT"] * dFit / Lleg ** 2
-    w = h["X"][1] - h["X"][0]
+    w = sum(x1 - x0 for x0, x1 in h["X"])
     sig = 6.0 * (h["PlugN"] / 2.0) * h["Lip"] / (w * h["LipT"] ** 2)
-    rel = Box(h["X"][0], h["X"][1], yS - h["LegGap"] - h["LegT"] - h["Release"], yS - h["LegGap"] - h["LegT"],
-              SI.StorageBars["H"] - h["LipGap"] - h["LipT"], zt)
-    dRel = min([Gap(rel, b.Shape) for b in others if Near(rel, b.Shape, 2.0)] + [99.0])
+    rels = [Box(x0, x1, yS - h["LegGap"] - h["LegT"] - h["Release"], yS - h["LegGap"] - h["LegT"],
+                SI.StorageBars["H"] - h["LipGap"] - h["LipT"], zt) for x0, x1 in h["X"]]
+    dRel = min([Gap(r_, b.Shape) for r_ in rels for b in others if Near(r_, b.Shape, 2.0)] + [99.0])
     clampN = min(Gap(tray.Shape, b.Shape) for b in fixed if b.Name in ("BarM", "SpacerJ51", "SpacerJ52"))
+    # the hooks against J5 itself: no overlap, and each lip LipGap under it (the seat test above only sees contact)
+    hooks = [JunctionHooks(x0, x1) for x0, x1 in h["X"]]
+    vJ5 = Overlap(tray.Shape, seat.Shape)
+    dHook = min(Gap(k_, seat.Shape) for k_ in hooks)
     # a push on the farthest north plug levers the tray about J5's north edge: the south lip takes it alone
     yPlug = lj["Y1"] - lj["TieBarT"] - lj["PlugZone"] / 2
     fLip = h["PlugN"] * (yPlug - yN) / (yN - yS)
     sigL = 6.0 * fLip * h["Lip"] / (w * h["LipT"] ** 2)
     sig = max(sig, sigL)
     ok = (h["Lip"] >= 1.0 - 1e-6 and eps <= h["StrainMax"] + 1e-9 and sig <= h["SigmaY"] / 3.0
-          and dRel >= 0.0 and clampN >= P["MinGap"] - 1e-6)
+          and dRel >= 0.5 and clampN >= P["MinGap"] - 1e-6 and vJ5 <= 0.01 and dHook >= h["LipGap"] - 1e-3)
     bad += 0 if ok else 1
-    out.append("  hold (no tape): a rigid hook under J5's north edge (y %.0f) and a snap leg under its south edge (y %.0f), "
-               "x %.0f..%.0f, each lip %.1f under J5 and %.1f below it; snap leg %.1f long, %.1f thick: %.2f %% strain to "
-               "fit over J5's edge (limit %.1f %%, ASSUMED); a %.0f N plug pull on the two lips, or a push on the farthest "
+    out.append("  hold (no tape): rigid hooks under J5's north edge (y %.0f) and snap legs under its south edge (y %.0f), "
+               "x %s, each lip %.1f under J5 and %.1f below it; snap leg %.1f long, %.1f thick, held out %.1f to fit "
+               "(both lips clear J5 with the tray 1.5 north): %.2f %% strain (limit %.1f %%, ASSUMED); a %.0f N plug "
+               "pull on the lips, or a push on the farthest "
                "north plug levered onto the south lip (%.1f N): %.1f MPa at most (PETG yield %.0f, ASSUMED, a factor of 3 "
-               "asked); a push over J5 bears on its top; the snap leg's foot has %.1f free outside "
-               "it to release (nearest part %.2f); hooks %.2f from bar M and J5's spacers (J5's clamp): %s" % (
-                   yN, yS, h["X"][0], h["X"][1], h["Lip"], h["LipGap"], Lleg, h["LegT"], 100 * eps,
-                   100 * h["StrainMax"], h["PlugN"], fLip, sig, h["SigmaY"], h["Release"], dRel, clampN,
-                   "ok" if ok else "FAILED"))
+               "asked); a push over J5 bears on its top; %.1f free outside each snap foot to hold it out (nearest part "
+               "%.2f, at least 0.5); hooks %.2f from bar M and J5's spacers (J5's clamp); the tray against J5: overlap "
+               "%.3f mm^3, hooks %.2f from it (at least %.1f): %s" % (
+                   yN, yS, " and ".join("%.1f..%.1f" % x_ for x_ in h["X"]), h["Lip"], h["LipGap"], Lleg, h["LegT"],
+                   dFit, 100 * eps, 100 * h["StrainMax"], h["PlugN"], fLip, sig, h["SigmaY"], h["Release"], dRel,
+                   clampN, vJ5, dHook, h["LipGap"], "ok" if ok else "FAILED"))
+    # every used tie slot reachable from outside its bar, and every emitter pigtail's path to the tray's south side clear
+    # of the tray's own solid (#502 review: the first hook span walled both in)
+    blocked = []
+    trayS = tray.Shape
+    for i, bn in enumerate(lj["Slots"]):
+        x0, x1 = SI.LibJunctionSlotX(i)
+        xc = (x0 + x1) / 2
+        for side, jack in zip("SN", SI.JunctionBoards[bn]["Jacks"]):
+            if jack is None:
+                continue
+            ya, yb = (lj["Y0"] - 2.5, lj["Y0"]) if side == "S" else (lj["Y1"], lj["Y1"] + 2.5)
+            acc = Box(xc - 1.5, xc + 1.5, ya, yb, lj["ZF"] + 3.5, lj["ZF"] + lj["TieBarH"] + 2.0)
+            if Overlap(acc, trayS) > 0.01:
+                blocked.append("%s's %s tie slot" % (bn, side))
+            if side == "S" and jack != "link":
+                pts = [V(xc, 205.0, 15.0), V(xc, lj["Y0"] - 2.0, zt + 1.6), V(xc, lj["Y0"] + lj["TieBarT"] / 2,
+                                                                          zt + 1.6)]
+                for a_, b_ in zip(pts[:-1], pts[1:]):
+                    cyl = Part.makeCylinder(1.5, (b_ - a_).Length, a_, b_ - a_)
+                    if Overlap(cyl, trayS) > 0.01:
+                        blocked.append("%s %s's pigtail path" % jack)
+    bad += len(blocked)
+    out.append("  every used tie slot reachable outside its bar (a 3 x 2.5 tie path) and every emitter pigtail's path over "
+               "the south tie bar clear of the tray's own solid (hooks included): %s" % (
+                   "ok" if not blocked else "FAILED: " + ", ".join(sorted(set(blocked)))))
     # MinGap to every other fixed part (the travel sweep checks the moving parts at every state)
     near, close = [], []
     for a in own:

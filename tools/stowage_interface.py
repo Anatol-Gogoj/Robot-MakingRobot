@@ -1481,12 +1481,15 @@ IMotorRoute = [
 # FloorT thick with pockets from below over J5's M5 screws (Pockets: x, y, size along x and y; PocketH deep): each
 # head stands on two M5 washers (OD 10), 7.0 tall in all (build_belt_elevator.py MountChecks), so a pocket takes the
 # washers with 1.0 round them and the head with 1.0 over it. CHANGED (storage lead, 2026-12-09: no tape, no bond
-# credit; plugging pushes the tray 10 to 20 N, and J5's screws must stay reachable): the tray is held by hand-fitted
-# printed hooks over J5's long edges (Hold), out of J5's clamp: at x Hold X, west of bar M (x 174..194) and 3.8 off
-# spacer J51 (y 221.24..230.76), with nothing under J5's heads. A rigid hook takes J5's north edge; a snap leg, hung from
-# the south tie bar's top so it is long enough to flex, takes its south edge. Fit: hook the north lip under J5 with the
-# tray tilted, then lower the south side until the snap clicks. Remove: press the snap leg's foot outward (-y), lift the
-# south side and unhook the north lip; the tray comes off by hand to reach J5's screws. A tie bar
+# credit; plugging pushes the tray 10 to 20 N, and J5's screws must stay reachable): the tray is held by tool-free
+# printed hooks over J5's long edges (Hold), out of J5's clamp: two spans in x (Hold X), west of bar M (x 174..194),
+# off spacer J51 at the edges, with nothing under J5's heads, and clear of the boards' tie slots and the emitters'
+# pigtails (CHANGED, #502 review: one span at x 155..171 walled in E1's and E2's south ties). A rigid hook takes J5's
+# north edge; a snap leg, hung from the south tie bar's top so it is long enough to flex, takes its south edge. Fit
+# (#502 review: a tilt about the north hook has only about 4 deg of play): set the tray on J5 about 1.5 north of its
+# place, so the north lips pass outside J5's north edge, pull the snap legs' feet out (south) about 3, lower the tray
+# flat, slide it south until the north lips are under J5, and let the snap legs go. Remove: the same in reverse; the
+# tray comes off by hand to reach J5's screws. A tie bar
 # at each end (TieBarT x TieBarH, tie slots TieSlot wide x tall at each board) takes the PH plugs' and the cables' ties
 # within BeamPigtail TieWithin. X0 keeps
 # 0.5 off the library tower's keep-in (x <= 137 at y <= 222). The pocket over J5's T-nut screw (x 184) is 16 long:
@@ -1499,8 +1502,8 @@ LibJunction = dict(X0=137.5, Y0=216.0, Z0=StorageBars["H"] + StrapT, Rib=1.2, Sl
                    # bottom; legs LegT thick, the snap leg LegGap off the tray's south face; Release free outside the
                    # snap leg's foot; checked against PlugN (a PH plug's push or pull, storage lead) with PETG's
                    # yield SigmaY and a repeated-snap strain limit StrainMax (both ASSUMED, from memory)
-                   Hold=dict(X=(155.0, 171.0), Lip=1.4, LipT=1.3, LipGap=0.1, LegT=1.6, LegGap=0.5, Release=1.5,
-                             PlugN=20.0, SigmaY=50.0, StrainMax=0.015))
+                   Hold=dict(X=((158.5, 164.0), (170.0, 173.0)), Lip=1.4, LipT=1.3, LipGap=0.1, LegT=1.4,
+                             LegGap=0.5, Release=3.0, PlugN=20.0, SigmaY=50.0, StrainMax=0.015))
 _LJ = LibJunction
 _LJ["X1"] = _LJ["X0"] + len(_LJ["Slots"]) * (_LJ["Slot"] + _LJ["Rib"]) + _LJ["Rib"]                    # 196.7
 _LJ["Y1"] = _LJ["Y0"] + 2 * (_LJ["TieBarT"] + _LJ["PlugZone"]) + BeamPigtail["Board"]["Size"][0]      # 265.3
@@ -1606,7 +1609,7 @@ CablePaths = dict(
                     Anchor="the library head plate's hole, where the library-tower elements' leads enter the conduit "
                            "(BeamLeads)",
                     Points=[(72.0, 191.0, 336.85), (72.0, 191.0, 18.0), (91.0, 189.0, 15.0), (130.0, 189.0, 15.0),
-                            (160.0, 189.0, 15.0), (167.1, 205.0, 15.0), (167.1, 214.0, 34.0), (167.1, 217.5, 44.0),
+                            (160.0, 189.0, 15.0), (167.1, 205.0, 15.0), (167.1, 214.0, 44.0), (167.1, 217.5, 44.0),
                             (167.1, 223.5, 41.4)],
                     Conduit=[(0, 2)]),
     BeamLib=dict(Entry="UL",

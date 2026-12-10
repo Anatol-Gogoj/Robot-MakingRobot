@@ -387,11 +387,11 @@ pulled PH plug reads clear, and a home on it drives the column into its top stop
 flashed, the library beams stay on #483's wiring, or the U tower is not homed.
 
 1. Torque strap J5's three screws first (Mounts). The tray covers two of them; it comes off by hand to reach them.
-2. Tray: no tape and no tools. Tilt the tray north side down, hook its north lip under J5's north edge, then lower
-   the south side, its pockets over J5's screw heads, until the snap leg clicks under J5's south edge. To remove it,
-   press the snap leg's foot outward (south), lift the south side and unhook the north lip. Print one tray and fit it
-   before printing the final one: the snap should click with a firm press and the tray should not rock. Hold the
-   tray while plugging.
+2. Tray: no tape and no tools. Set the tray on J5 about 1.5 north of its place, so its two north hooks pass
+   outside J5's north edge. Pull the two snap legs' feet out (south) about 3, lower the tray flat with its pockets
+   over J5's screw heads, slide it south until the north hooks are under J5, and let the snap legs go: their lips
+   click under J5's south edge. To remove it, do the same in reverse. Print one tray and fit it before printing the
+   final one: the snaps should click, and the tray should not rock. Hold the tray while plugging.
 3. At the bench, for each library-tower element: plug its pins into the 826 extensions and those into a 3894,
    colour to colour (red to red, black to black, white to white). An emitter has no white lead, so the 3894's white
    socket stays empty in its own housing. Label each 3894's plug with its element (A Rx, A Tx, B Rx, B Tx, B1 Tx,

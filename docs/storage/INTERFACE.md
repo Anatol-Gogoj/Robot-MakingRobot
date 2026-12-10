@@ -475,9 +475,10 @@ there (`BeamPigtail`, `JunctionBoards`, `LibJunction`; control box lead and stor
 - L-J: five boards (west to east E3, E2, E1, RA, RB) stand on edge in a printed PETG tray, 15-138. The tray sits on
   strap J5's top (z 23.43), under C's magazine seat and west of the cartridge worm motor. A free-space probe found
   it at all 13 states of both towers; the strip beside the spine foot has no room. The tray has pockets over J5's
-  screws and is held by hand-fitted printed hooks over J5's long edges, x 155..171, out of J5's clamp (no tape: the
-  storage lead takes no bond credit, plugging pushes the tray 10 to 20 N, and J5's screws must stay reachable). A
-  rigid hook takes J5's north edge and a snap leg its south edge; the tray lifts off by hand.
+  screws and is held by tool-free printed hooks over J5's long edges, at x 158.5..164 and 170..173, out of J5's
+  clamp and clear of the boards' tie slots and the emitters' pigtails (no tape: the storage lead takes no bond credit,
+  plugging pushes the tray 10 to 20 N, and J5's screws must stay reachable). Rigid hooks take J5's north edge and snap
+  legs its south edge; the tray slides on and off by hand (ASSEMBLY.md).
 - Each board's cable is landed in its screw block at the bench, with a 0.34 mm2 ferrule on each conductor. A board
   lifts straight out of its slot for service, since its screws face the next board.
 - Cables (`BeamCables`): LibraryA's Belden 8771 becomes an Encore C0763A.41.10 (6 x 22 AWG, overall foil and drain,
