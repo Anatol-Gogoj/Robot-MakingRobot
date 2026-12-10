@@ -33,7 +33,7 @@ Torques are for 8.8 steel screws with medium-strength threadlocker on the thread
 
 ## Library spine foot 15-11 and tube
 
-1. Stand the foot on its base. The foot's integral spigot fills the -x end of the tube's bore. The bore's +x part stays open for the two beam cables.
+1. Stand the foot on its base. The foot's integral spigot fills the -x end of the tube's bore. The bore's +x part stays open for the library beam pigtails (#502; the two beam cables before).
 2. Lower the tube over the spigot onto the foot's top.
 3. Put the fin on the tube's -x face.
 4. Fit 2 x M5 x 16 socket head screws from the fin's -x face, through the fin and the tube's -x wall, into the spigot's tapped holes. Use medium-strength threadlocker and tighten to 4.5 N.m. Each tip stops 1.86 short of the open bore, so the cables are not touched.
@@ -394,6 +394,62 @@ its rear end). No latch holds a tube: never move A with a tube lifted (until #47
    a pinch (`M410` keeps the reference).
 6. Close the F-STO flap. Run `G28 A`, `M758 A<nC>` and `M757`.
 Empty a D magazine at the bench by tipping it rim down over a tray; the cartridges slide out of the rim.
+
+## Beam wiring at L-J (#502)
+
+The library side of the beams plugs together; nothing is soldered there. Parts: the six library-tower 2167 elements
+(their leads end in factory-crimped 0.1 in male pins), Adafruit 826 extension jumpers (how many each element needs:
+the check report's Beam junction section), six Adafruit 3894 pigtails, five Adafruit 5971 boards, two board links
+(each an Adafruit 4336 plug-to-plug and an Adafruit 4046), the tray 15-138, 0.34 mm2 ferrules and 2.5 mm cable ties. INTERFACE.md, revision R, has the layout.
+
+**Precondition (storage lead, 2026-12-09):** L-J's library beam wiring is not connected to the Mega until #504's
+firmware (the emitter-off self-test in `rmr_towers::home()`) is flashed. On this wiring a broken element lead or a
+pulled PH plug reads clear, and a home on it drives the column into its top stop and loads its worm wheel. Until #504 is
+flashed, the library beams stay on #483's wiring, or the U tower is not homed.
+
+1. Torque strap J5's three screws first (Mounts). The tray covers two of them; it comes off by hand to reach them.
+2. Tray: no tape and no tools. Set the tray on J5 about 1.8 north of its place (the middle of the set-down window
+   in the check report's hold line), so its two north hooks pass outside J5's north edge. Pull the two snap legs'
+   feet out (south) about 3.4, lower the tray flat with its pockets
+   over J5's screw heads, slide it south until the north hooks are under J5, and let the snap legs go: their lips
+   click under J5's south edge. To remove it, do the same in reverse. Print one tray and fit it before printing the
+   final one: the snaps should click, and the tray should not rock. One person with two hands must fit and remove it:
+   one hand holds both snap feet out (they sit within about 15 mm of each other), the other moves the tray. If it needs
+   a third hand, the snap lips get a lead-in so the tray clicks home when lowered (tell the storage lead). With the
+   test print seated, pull one plug's wires straight up with 20 N (about 2 kg on a luggage scale): the tray must stay
+   on J5 at the lip that looks shortest (1.0 at the worst print). If it slips, tell the storage lead before reprinting.
+   Hold the tray while plugging.
+3. At the bench, for each library-tower element: plug its pins into the 826 extensions and those into a 3894,
+   colour to colour (red to red, black to black, white to white). An emitter has no white lead, so the 3894's white
+   socket stays empty in its own housing. Label each 3894's plug with its element (A Rx, A Tx, B Rx, B Tx, B1 Tx,
+   B2 Tx).
+4. Feed each pigtail, plug first, through the library head plate's hole, down the spine's conduit and out of the
+   foot's +x channel, then along the band (ties L1 and L2). The emitters' plugs go to the tray's south jacks: A Tx
+   to E1, B Tx to E2, B1 Tx to E3. The receivers' plugs and B2 Tx's go up the tray's west side and along its north
+   edge to the north jacks: A Rx to RA, B Rx to RB, B2 Tx to E3.
+5. Land the cables at the bench, one conductor per screw, a 0.34 mm2 ferrule on each:
+   - LibraryA's cable (Encore C0763A, 6 conductors): RA takes 5 V, signal A and 0 V (signal A and its 0 V on
+     neighbouring conductors); E1 takes 5 V Sw on VIN and 0 V Sw on GND, its SIGNAL screw empty. Fold the sixth
+     conductor and the drain back and insulate them.
+   - LibraryB's Belden 8771: RB takes 5 V, signal B and 0 V. Fold the drain back and insulate it.
+   - The links: a 4336's one plug into E1's north jack, its other plug into a 4046's socket, and the 4046's leads
+     into E2's screw block (red VIN, white SIGNAL, black GND); a second link from E2's north jack into E3's block. The
+     4046's socket mates a cable's plug, not a board's jack, so it never goes into a board.
+   If a ferrule does not fit the board's 2.54 mm block, stop: the fallback is a WAGO 221-413 joining the conductor to
+   a 4046's tinned lead, with the 4046 on a 4336 in the jack (control box lead).
+6. Seat the boards in their slots, west to east E3, E2, E1, RA, RB, terminal block up, and plug each pigtail into
+   its jack. Tie each plug's wires through its tie bar's slot, and the two cables at LJS on the south tie bar, then
+   at L3 on bar M. No plug or cable hangs on a board.
+7. Commissioning check after any plug work at L-J or P-UL (INTERFACE.md, operating rule 25), not the safeguard:
+   block each beam by hand in turn and read `M757`: that beam's key (A, B, C1, C2) reads 1 and every other key 0;
+   unblock it and all read 0. A swapped A Rx and B Rx plug (the same plug at RA's and RB's north jacks) fails this. The safeguard is #504's self-test, which
+   must be flashed before this wiring is connected (the precondition above).
+
+C's two receivers keep their solder splice at the top of C's riser (3 joints each) until the C lift-out issue moves
+them to a junction on the spine's -x face. Each splice also takes a 4.7 k from the receiver's output (white) to its
+5 V (red), at the receiver end (#483, control box lead): without it B1 and B2 read broken always and `G28 A` is
+refused. Slide heat-shrink over each resistor and each splice joint before soldering, and shrink it after.
+After wiring, read `M757`: C1=0 and C2=0 with the beams clear, and 1 with each beam blocked by hand in turn. The magazine seat switches' solder joints are #476's.
 
 ## Pulley set screws and witness marks (#482)
 
