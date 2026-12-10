@@ -931,6 +931,9 @@ LA = dict(
     # ShimStep steps (a stainless shim assortment, check first); the stack is read with feelers to FeelerTol
     ShaftFlangeT=6.0, ShaftFlangeX=25.0, ShaftScrewDx=20.0, ShaftGap=1.0, ShaftFloat=0.2,
     ShaftScrewLs=(12.0,), ShaftTorque=0.4, ShimStep=0.05, FeelerTol=0.025, ShaftSeatTol=0.127,
+    # the shim washers under the flange (OD ShimOD, its outer edge the prying fulcrum) and the flange's machined
+    # flatness (ASSUMED until SendCutSend CNC's figure is read)
+    ShimOD=9.0, FlangeFlat=0.05,
     # ADDED (#436, storage lead): 15-16 holds the shaft's floating bearing, a plain 608. CHANGED (#481, teardown C9):
     # its seat is a 22 H7 through bore reamed from a 21.75 pilot (was blind 8.5 deep with a 19.6 lip on the -y face).
     # The outer ring slides in the bore; the bearing's walk is bounded by its inner ring's gaps to the drive flange
@@ -6681,20 +6684,50 @@ def ShaftPlateChecks(g, fixed):
                    LA["ShaftTorque"], Mat["SoleYield"], gMin, gMax_,
                    "all covered" if okL else "NOT covered at %.3f..%.3f" % (min(uncovered), max(uncovered))), okL)
     upl = w["p608"]
-    pry = 0.3 * upl          # ASSUMED: the shims sit under the screw only, so prying is small; 30 % taken
-    okC = 2 * pLo >= upl + pry - 1e-9
-    bad += Say("15-113's clamp: S2 lifts the plate %.0f N (the 608's load at the loosest fit), plus %.0f N of prying "
-               "(30 %%, ASSUMED: shims under the screws only), against the two screws' least preload 2 x %.0f N (K %.2f "
-               "at %.1f N.m); the weight and the preload go down through the shims; x (+-%.1f slots) and y carry no S2 "
-               "component (the outer ring slides in y; the belt runs' tilts cancel in x)" % (
-                   upl, pry, pLo, Mat["TorqueK"][1], LA["ShaftTorque"], LA["ShaftFloat"]), okC)
+    # ADDED (#497, storage lead): the flange cantilevers from the plate's side (x sx +-ShaftBlockW/2) to each screw; at
+    # S2 the uplift's half lifts the plate side and the flange levers about its shim's outer edge (the fulcrum,
+    # ShimOD/2 past the screw), so the screw takes the half times (a + b) / b (a: plate side to screw, b: screw to
+    # fulcrum); the prying is the excess. Its bending at the plate's side: the half times a
+    aP = LA["ShaftScrewDx"] - P["ShaftBlockW"] / 2
+    bP = LA["ShimOD"] / 2
+    half = upl / 2
+    bolt = half * (aP + bP) / bP
+    pry = 2 * (bolt - half)
+    okC = pLo >= bolt - 1e-9
+    bad += Say("15-113's clamp: S2 lifts the plate %.0f N (the 608's load at the loosest fit), %.0f N an end; the flange "
+               "levers about the shim's outer edge (plate side to screw %.1f, screw to edge %.1f), so each screw takes "
+               "%.0f N (prying %.0f N in all), against its least preload %.0f N (K %.2f at %.1f N.m); the weight and "
+               "the preload go down through the shims; x (+-%.1f slots) and y carry no S2 component (the outer ring "
+               "slides in y; the belt runs' tilts cancel in x)" % (
+                   upl, half, aP, bP, bolt, pry, pLo, Mat["TorqueK"][1], LA["ShaftTorque"], LA["ShaftFloat"]), okC)
+    zF = LA["PillowT"] * LA["ShaftFlangeT"] ** 2 / 6
+    sFl = max(half * aP, pLo * aP / 2) / zF
+    okFl = sFl <= Mat["AlYield"] / Mat["YieldSF"] + 1e-9
+    bad += Say("15-113's flange (6061, %.1f thick x %.2f wide): at its root by the plate %.1f MPa, the larger of S2's "
+               "%.0f N an end over %.1f and the screw's preload on the shim's inner edge (<= %.0f)" % (
+                   LA["ShaftFlangeT"], LA["PillowT"], sFl, half, aP, Mat["AlYield"] / Mat["YieldSF"]), okFl)
+    # the flange's room: every other fixed part at least MinGap away (the moving parts are swept with the rest)
+    pl_ = [it for it in fixed if it.Name.startswith("ShaftBlockLib_y")]
+    nearF = []
+    if pl_:
+        fb = pl_[0].Shape.common(Box(-1e3, 1e3, -1e3, 1e3, -1e3, SoleT + LA["ShaftGap"] + LA["ShaftFlangeT"] + 0.01))
+        for it in fixed:
+            if it.Name == pl_[0].Name or it.Name == "LibBasePlate" or it.Role == "zone" or not Near(fb, it.Shape, 5.0):
+                continue
+            nearF.append((Gap(fb, it.Shape), it.Name))
+    nearF.sort()
+    okR = not nearF or nearF[0][0] >= P["MinGap"] - 1e-9
+    bad += Say("15-113's flange (x %.0f..%.0f) to every other fixed part within 5: %s (>= MinGap %.1f; the moving parts "
+               "and the worm wheel's swap path are in the travel sweep and the service paths)" % (
+                   P["LibShaftX"] - LA["ShaftFlangeX"], P["LibShaftX"] + LA["ShaftFlangeX"],
+                   ", ".join("%s %.2f" % (n_, d_) for d_, n_ in nearF[:4]) or "none", P["MinGap"]), okR)
     # the fatigue row: an offset d at the 608 forces P = d / c3 into the shaft there, and the moment P (s3 - Ls) at the
     # high F608, fully reversed as the shaft turns, on top of the running bending (S1, also reversed); against 303's
     # endurance estimate / YieldSF (ASSUMED: Shigley Se' = 0.5 Sut with a ground-surface factor 0.9 and a size factor
     # 0.9 on Sut 515 MPa, ASTM A582 303 condition A, not read)
     Se = 0.5 * 515.0 * 0.9 * 0.9
     allowF = Se / Mat["YieldSF"]
-    resid = LA["ShimStep"] / 2 + LA["FeelerTol"]
+    resid = LA["ShimStep"] + LA["FlangeFlat"]       # CHANGED (storage lead): the shim step plus the flange's flatness
 
     def SigImp(d_):
         return (d_ / c3) * abs(s3 - Ls) / Zs
@@ -6702,10 +6735,10 @@ def ShaftPlateChecks(g, fixed):
     sRun = w1["sig"]
     sFit, sNo = SigImp(resid) + sRun, SigImp(wStack - SI.SoleFlatness) + sRun
     okF = sFit <= allowF + 1e-9
-    bad += Say("library drive shaft fatigue (#503): fit, then tighten: the residual %.3f (half the %.2f shim step and "
-               "the feeler's %.3f) forces %.1f MPa reversed, with the running %.1f MPa (S1) %.1f MPa, against %.0f MPa "
+    bad += Say("library drive shaft fatigue (#503): fit, then tighten: the residual %.3f (the %.2f shim step and "
+               "the flange's flatness %.3f, ASSUMED) forces %.1f MPa reversed, with the running %.1f MPa (S1) %.1f MPa, against %.0f MPa "
                "(303's endurance estimate %.0f MPa / %.1f, ASSUMED); for information, with no float (the seats' stack "
-               "%.3f): %.0f MPa" % (resid, LA["ShimStep"], LA["FeelerTol"], SigImp(resid), sRun, sFit, allowF, Se,
+               "%.3f): %.0f MPa" % (resid, LA["ShimStep"], LA["FlangeFlat"], SigImp(resid), sRun, sFit, allowF, Se,
                                     Mat["YieldSF"], wStack - SI.SoleFlatness, sNo), okF)
     return out, bad
 

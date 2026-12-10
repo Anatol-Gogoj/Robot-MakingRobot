@@ -30,6 +30,12 @@ Torques are for 8.8 steel screws with medium-strength threadlocker on the thread
   2. Turn the shaft by hand: the plate hangs on the 608 at the shaft's line. Read the gap under each end of the flange, beside its screw, with feelers (to 0.025). Expect 0.1 to 1.9; outside that, stop and check the carriers' seats.
   3. Lift the plate off its screws, lay a shim stack equal to each gap (to the nearest 0.05, from the shim assortment) round each screw hole, and refit the plate on the stacks.
   4. Turn the shaft again: it must turn as freely as before, with no tight spot. Then tighten the two screws to 0.4 N.m (Threadlocker and torques).
+
+  | Measured stack under the flange end | Screw |
+  |---|---|
+  | 0.1 to 1.9 | M4 x 12 socket head (McMaster 91290A148): at 0.4 N.m one length keeps the tip inside the sole's bottom and enough thread for the strip gate over the whole range (the check report's 15-113 screw line) |
+
+  A stack outside 0.1 to 1.9 means a seat is out of tolerance: stop and measure the carriers' and 15-113's seats.
 - The outer ring slides in the bore. Its inner ring sits between the drive pulley's flange (-y) and the collar (+y), at least 0.5 from both (the check report prints the gaps), and those bound its walk: at either end at least 5.0 of the outer ring stays in the bore (the check report's 15-113 line).
 - At the -y end of that walk the printed drive flange 15-33 (25 OD, 1.5 PETG) can touch the outer ring's face, and at the +y end the collar can. This is accepted, with no spacer (#481 review): the floating 608 carries no axial load (the carriers' F608 pair locates the shaft, end play 0.1 to 0.3 after the shim rings of #498), so it reaches a stop only by creeping along its bore; there the force on it is only what slides the outer ring in its bore, and the shaft turns at most 20 RPM (20 mm/s over the 30T GT2 pulley's 60 mm a turn). The rub wears the PETG flange, not the bearing. At service, look for a polished ring on 15-33's face; if one shows, fit a printed 8 x 12 ring between the flange and the inner ring to close the gap.
 
