@@ -5698,7 +5698,7 @@ def HoleChecks(g, fixed, refs):
                 need = math.pi * ((r + 0.6) ** 2 - (r + 0.05) ** 2) * 1.0
                 # ADDED (#497): a layer of a nut joint that holds only the nut's window (tab A's front lip: the screw
                 # runs in the back layer, the nut spans both) is in its material if the window is
-                winOnly = op == "sqnut" and vm < 1e-3 and SqNutCut(f, extra, it).common(sh).Volume > 1.0
+                winOnly = op == "sqnut" and vm < 1e-3 and SqNutCut(f, extra, it, 0.6).common(sh).Volume > 1.0
                 if vm < need * 0.999 and not winOnly:
                     tagged.append(("material", "%s in %s: hole not in the part's material (%.2f of %.2f mm^3) at %s" % (
                         f.Size, nm, vm, need, "(%.2f, %.2f, %.2f)" % (f.P0.x, f.P0.y, f.P0.z))))
@@ -5830,7 +5830,8 @@ def FlatHeadChecks(g, fixed, refs):
             cl = (extra or fd["Clear"])
             cone = (dk - cl) / 2.0
             headCone = (dk - d) / 2.0
-            ax = _Ax(f.P0, f.D, cl / 2.0, -20.0, 40.0).common(it.Shape)
+            ax = _Ax(f.P0, f.D, dk / 2.0 + 1.0, -20.0, 40.0).cut(_Ax(f.P0, f.D, dk / 2.0 + 0.2, -20.0, 40.0)).common(
+                it.Shape)
             bb = ax.BoundBox
             ss = [(V(x_, y_, z_) - f.P0).dot(f.D) for x_ in (bb.XMin, bb.XMax) for y_ in (bb.YMin, bb.YMax)
                   for z_ in (bb.ZMin, bb.ZMax)]
@@ -8629,6 +8630,10 @@ def Joints(g, fixed, refs=()):
     # cartridge
     q = CartGeom(g)
     f2c = Mat["StallN"] + Mat["NCart"] * Mat["CartN"] + 5.0
+    # ADDED (#497): the pad layers' screws only hold the upper layer flat on the lower (the stack bears on it): the
+    # S3 hand pull on the upper layer's rim, shared
+    rows.append((PadHoldLabel, "M3", Mat["HandN"] / 3,
+                 "the S3 hand pull on the upper layer's rim, shared (the stack bears on the layers)"))
     rows.append((PadLabel, "M3", f2c / 3, "shear", "s"))
     mB = max(STR["CartBaseMx"], STR["CartBaseMy"])
     # CHANGED (#436, #443): one axial M5 clamps the spigot, the saddle and the base bar; its load is the clamp that keeps
@@ -10025,7 +10030,7 @@ def CartStructure(g):
     out.append("  roll %.2e (moment stiffness models ASSUMED: HIWIN gives none); moving mass C %.0f g, D %.0f g"
                % (kRoll, wt["C"] / 9.81e-3, wt["D"] / 9.81e-3))
     # ADDED (#478): the pad's comb notches against the pad screws' heads and the web under the pad, and what they cost
-    hd3 = FastData["M3"]["Fhcs"] / 2
+    hd3 = LA["PadHeadWin"] / 2       # CHANGED (#497): the pad screws' low heads sit in the upper layer's windows
     w_ = PC["PadNotchW"] / 2
     for k in "CD":
         wv = Web(k)
@@ -10043,7 +10048,7 @@ def CartStructure(g):
         ok = min(gS) >= 2.0 and min(gW) >= 2.0
         bad[0] += 0 if ok else 1
         out.append("  pad %s comb notches (#478): 4 x %.1f wide at +-%.0f and +-%.0f deg from the web, r %.1f out through "
-                   "the rim, corners r %.1f; the least web from a notch to a pad screw's head (M3 flat head d %.2f) %.1f, "
+                   "the rim, corners r %.1f; the least web from a notch to a pad screw's head window (d %.2f) %.1f, "
                    "to the web under the pad %.1f (>= 2.0)  %s" % (
                        k, PC["PadNotchW"], PC["PadNotchA"][0], PC["PadNotchA"][1], PC["PadNotchR0"], PC["PadNotchCr"],
                        2 * hd3, min(gS), min(gW), "ok" if ok else "FAILED"))
