@@ -5938,14 +5938,25 @@ def Moving(g, tower, t):
     # holes, every 15-118 the web windows and the P and Q taps; a layer that has no screw at a place gets its hole
     # here (C's Q; D's lower layer's Q; the riser's P). 15-119 (D's upper) has the web windows, the P taps and the Q
     # screws' head windows
-    byN = {it.Name: it for it in out}
+    ApplyHoles([it for it in out if it.Name in ("PadCL", "PadC", "PadDL", "PadRiserDL", "PadRiserD")],
+               PadSpareHoles(g, pads))
+    return out, pads
+
+
+PadSpareLabel = "cartridge pad layers: a hole cut alike in every copy of the layer, with no screw at this column"
+
+
+def PadSpareHoles(g, pads):
+    """ADDED (#497): the pad layers' holes that have no screw at their column (C's Q, D's lower layer's Q, the
+    riser's P), so every copy of 15-46 and of 15-118 is one part: cut by Moving() and listed in the part notes (Main
+    adds them to the fastener list the notes are written from), so SendCutSend taps them too. No screw, no BoM line."""
     lt0, lt1 = PC["PadLayerT"]
     fc = PC["PadFineClear"]
     q_ = CartGeom(g)
-    virt = []
+    out = []
     for key, lname, uname, z0_, holes in (("C", "PadCL", "PadC", None, "Q"), ("D", "PadDL", None, None, "Q"),
                                           ("D", "PadRiserDL", "PadRiserD", PC["PadT"], "P")):
-        if key not in pads or lname not in byN:
+        if key not in pads:
             continue
         cx_, cy_ = g["Col"][key]
         th_ = q_["Theta"][key]
@@ -5953,10 +5964,9 @@ def Moving(g, tower, t):
         for a_, r_ in PC["PadHold" + holes]:
             ang = th_ + math.radians(a_)
             st_ = [(lname, "clear", fc)] + ([(uname, "tap", lt1)] if uname else [])
-            virt.append(F_("pad hole", "M3", "SHCS", V(cx_ + r_ * math.cos(ang), cy_ + r_ * math.sin(ang), zb), ZP,
-                           PC["PadHoldL"], st_, key))
-    ApplyHoles([it for it in out if it.Name in ("PadCL", "PadC", "PadDL", "PadRiserDL", "PadRiserD")], virt)
-    return out, pads
+            out.append(F_(PadSpareLabel, "M3", "SHCS", V(cx_ + r_ * math.cos(ang), cy_ + r_ * math.sin(ang), zb), ZP,
+                          PC["PadHoldL"], st_, key))
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------- checks
@@ -12556,7 +12566,7 @@ def Main():
     # STEP's; every copy of a part must be the first copy turned (SameSolid), or one file would make wrong parts
     pads = dict(Moving(g, "lib", libT)[1])
     pads.update(Moving(g, "cart", 0.0)[1])
-    fasts = Fasteners(g, pads)
+    fasts = Fasteners(g, pads) + PadSpareHoles(g, pads)     # CHANGED (#497): the pad layers' spare holes in the notes
     # ADDED (#480, C2): what a through tapped hole's far face may open onto (SheetThruTap)
     _ExitParts[:] = [(it.Name, it.Shape) for it in fixed + moving + refs if it.Role != "zone"]
     first, copies = {}, {}
