@@ -578,6 +578,8 @@ def Requote481(ln, pid, price, how):
     """ADDED (#481): a line whose part #481 changed: to buy at the #481 requote (Quote481), else to requote; the last
     quote's price in the note."""
     ver, what = Changed481[pid]
+    if pid in Retired496:             # ADDED (#496): no part file any more (Apply496)
+        return
     if PartVersion(pid) != ver:
         Problem("%s: #481 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
     if pid in Quote481:
@@ -937,6 +939,63 @@ Read489 = {
         "B221: $4.04 for 1/2 ft, read 2026-12-09 in the Multipurpose 6061 Aluminum Bars table (the row #451 could not "
         "see on 2026-12-08)"),
 }
+
+
+# ADDED (#496, the 12-09 cost-down CS1.2): the library's floating 608 in the laser plate 15-113; 15-16 retired. The
+# fastener price read on McMaster's page 2026-12-09 by builder #496
+Retired496 = {"15-16": "RETIRED by #496: the floating 608 sits in the laser plate 15-113 (its line below; its seat "
+                        "lasered as the 21.75 pilot and reamed with the carriers')"}
+# SendCutSend's quote of 15-113 v01 by builder #461 (2026-12-09; requoted from b19d546, the 21.75 pilot, the same price as
+# the 22.2 file of 3ca4128; quote page only): (version, unit price, what was quoted)
+Quote496 = ("v01", 8.28, "6061-T6 .375 laser, qty 1, cut only (deburring is not offered under 1 x 3 in), no DFM, "
+            "review or hole-to-edge flags; arrives Mon Dec 14")
+Quote496Ref = "SendCutSend quote of the #496 file (b19d546, the 21.75 pilot) 2026-12-09 (#461)"
+
+
+def Apply496():
+    """ADDED (#496): retire 15-16, add 15-113 and its square nuts, and say so on the lines that named 15-16."""
+    s = "storage towers"
+    seen = set()
+    for ln in Lines:
+        pid = ln["Vendor part number"]
+        if ln["Subsystem"] != s:
+            continue
+        if pid in Retired496:
+            seen.add(pid)
+            ln["Status"] = "not needed"
+            ln["Unit price"] = None
+            ln["Price date"] = ""
+            ln["Notes"] = Retired496[pid] + ". Was: " + ln["Notes"]
+        elif pid == "8851A76":
+            seen.add(pid)
+            ln["Notes"] = ("#496: the four carriers 15-31 and the shaft plate 15-113 (15-16 is retired), five seats in "
+                           "one set-up. ") + ln["Notes"].replace("15-31 (4) and 15-16 (#481)", "15-31 (4) and 15-16 (#481; "
+                                                                 "now 15-113, #496)")
+        elif pid == "91294A194":
+            seen.add(pid)
+            ln["Notes"] = "2 used: the library shaft plate 15-113 to the sole from below, into square nuts (#496)"
+    for pid in sorted(set(Retired496) | {"8851A76", "91294A194"}):
+        if pid not in seen:
+            Problem("#496 change for %s matches no storage towers line" % pid)
+    q = PartCount("15-113")
+    if q != 1 or PartVersion("15-113") is None:
+        Problem("15-113: #496 expects 1 piece, the part file says %s (%s)" % (q, PartVersion("15-113")))
+    src = TowerBomCsv + " (line %s, #496)" % TL("Lib shaft plate")
+    what = ("the floating 608's seat as a 21.75 pilot (reamed to 22 H7 in house with the carriers'), 2 T-slots in its "
+            "bottom edge for M4 square nuts; 6061-T6 .375 in, about 30 x 48.8 mm")
+    if Quote496:
+        v_, p_, h_ = Quote496
+        Add("Required", s, "15-113 Lib shaft plate %s (6061-T6 .375 in, laser)" % v_, "SendCutSend", "15-113", 1, "pcs",
+            p_, "2026-12-09", src, "to buy", "NEW in #496 (replaces 15-16): %s. %s: $%.2f, %s" % (
+                what, Quote496Ref, p_, h_), "unchecked (#496)")
+    else:
+        Add("Required", s, "15-113 Lib shaft plate %s (6061-T6 .375 in, laser)" % PartVersion("15-113"), "SendCutSend",
+            "15-113", 1, "pcs", None, "", src, "to requote", "NEW in #496 (replaces 15-16), not quoted yet: quote "
+            "15-113's part files in CAD/15_storage_towers/ at SendCutSend: %s" % what, "unchecked (#496)")
+    Add("Required", s, "Thin square nut M4, DIN 562, class 04 steel, 7 x 2.2", "McMaster-Carr", "97259A112", 1,
+        "pack of 10", 7.47, "2026-12-09", "issue #496, builder #496; " + TowerBomCsv, "to buy",
+        "2 used: in the shaft plate 15-113's T-slots, under the M4 x 16 flat heads from the sole (#496); read on "
+        "McMaster's page 2026-12-09 by builder #496", "unchecked (#496)")
 
 
 def Apply489():
@@ -1356,11 +1415,36 @@ def HandLines():
     bom = TowerBomCsv + " (line %s, #442)"
     # REMOVED (#501): the 2020 bars cut in house from the box's stock; bought to length from Misumi once the gap is read
     # (the order list's Misumi section, held in TowerHold)
-    Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, A36 hot rolled, 1 ft, for the bar end angles 15-67 (4 cut 20), "
-        "the foot angles 15-81 (2 cut 14.0) and the head plate angles 15-82 (2 cut 14.0, #427)",
-        "McMaster-Carr", "9017K424", 1, "1 ft length", 3.71, "2026-12-08", bom % TL("Storage bar end angle", "Lib foot angle", "Lib head angle"), "to buy",
-        "cut and drilled in house per each part's STEP and _holes.txt; 136 of the 305 mm length with the saw cuts; "
-        "no shorter length is sold")
+    # CHANGED (#498, CS6a.3): the bar end angles 15-67 are cast 2020 corner brackets from the box kit's spares
+    Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, A36 hot rolled, 1 ft, for the foot angles 15-81 (2 cut 14.0) "
+        "and the head plate angles 15-82 (2 cut 14.0, #427)",
+        "McMaster-Carr", "9017K424", 1, "1 ft length", 3.71, "2026-12-08", bom % TL("Lib foot angle", "Lib head angle"), "to buy",
+        "cut and drilled in house per each part's STEP and _holes.txt; 56 of the 305 mm length with the saw cuts "
+        "(136 before #498 moved the bar end angles to cast brackets); no shorter length is sold")
+    Add("Required", s, "Corner bracket, cast, 2020 series, 17 x 20 mm, with its M5 T-nuts and screws: the bars' end "
+        "brackets (4, #498)", "on hand", "B0FK9W8KGW (the box frame's kit)", 4, "pcs", None, "",
+        bom.replace("#442", "#498") % TL("Corner bracket, cast, 2020"), "on hand",
+        "from the control box frame's two TOCLUX kits of 40 (docs/wiring/bom_frame.csv: 38 spare after the box and the "
+        "operator panel, 2 to the tip cap's post); their 8 M5 screws and 8 T-nuts are counted on the M5 screw and "
+        "T-nut lines (stock first: the kit's spares); in place of "
+        "the cut and drilled steel angles 15-67 (#498, CS6a.3: no cutting or drilling). Leg 3.5 and hole 10 from the "
+        "corner are ASSUMED: caliper the first bracket against SI.EndBracket")
+    # ADDED (#498, CS4.4): the end-play shim rings, in place of sanding a printed spacer
+    for sz, use in (("608", "the drive shafts' spacers, beside a 608"), ("626", "the worm shafts' spacers, beside a 626")):
+        Add("Required", s, "Shim ring, 304 stainless, %s, pack of 10: %s" % (
+            {"608": "8 x 12 x 0.1", "626": "6 x 10 x 0.1"}[sz], use), "Misumi",
+            {"608": "PACK10-CIMRS8-12-0.1", "626": "PACK10-CIMRS6-10-0.1"}[sz], 1, "pack of 10", None, "",
+            bom.replace("#442", "#498") % TL("Shim ring, 304 stainless, %s" % {"608": "8 x 12", "626": "6 x 10"}[sz]),
+            "to buy",
+            "check at order: the price; us.misumi-ec.com confirmed the part number on 2026-12-09 (Shim Rings - Standard, "
+            "304H, pack of 10, 4 days to ship) but showed no price without an account. 0 to 2 rings a shaft, chosen with "
+            "feelers when the end play reads over 0.3 (the printed spacers are 0.15 short, so their own tolerance never "
+            "takes it under 0.1; a shaft still under 0.1 gets its spacer reprinted 0.1 shorter, never sanded). The OD "
+            "stays inside the bearing's inner-ring abutment (%s)%s; a DIN 988 %s ring rubs the shield. Misumi is a new "
+            "vendor on this order (one more order form and its shipping) (#498)" % (
+                {"608": "da 10..12", "626": "da 8.4..11"}[sz],
+                {"608": ": the 12 OD is at da max with no margin, so caliper a ring on arrival and use none over 12.0",
+                 "626": ""}[sz], {"608": "8 x 14", "626": "6 x 12"}[sz]))
     # REMOVED (#501): 92510A285 cut to 13.65 and drilled to 5.2; the stock 14 mm 94669A085 is on the order list
     Add("Required", s, "Shim stock assortment, carbon steel, 9 sheets 8 x 12 in, 0.002 to 0.020 in (0.05 to 0.51 mm)",
         "McMaster-Carr", "9301K5", 1, "assortment", 33.03, "2026-12-08", bom % TL("Shim pack"), "to buy",
@@ -1750,7 +1834,7 @@ Read482 = {"Library cage rods (#482)": "303 stainless rod, 6 mm diameter -0.03/0
 Read482Check = "read by builder #482 on 2026-12-09, not reviewed by the storage lead"
 # CHANGED (#489, storage lead's ruling 2026-12-09): the cage lock is McMaster 92545A123, M3 x 13 (the order list's
 # line); the part is the lead's choice, its price ($1.92 each, sold each) was read by builder #489
-# CHANGED (#494, owner 2026-12-09): a generic M3 x 14 knurled thumb screw; no stocked knurled M3 x 14 was found, so
+# CHANGED (#494, owner 2026-12-09): a generic knurled thumb screw; no stocked knurled M3 x 14 was found, so
 # McMaster 99607A273 (18-8, flared collar, M3 x 16, in stock) used uncut on a printed 2.0 boss on the fin socket
 # (DIN 464's 12 head fails the cage's gate); part number and price read by builder #494
 CageLock489 = ("Library cage locks (#482)", "99607A273",
@@ -1872,6 +1956,7 @@ def Main():
     ApplyChanged480()            # ADDED (#480)
     Apply475()                   # ADDED (#475)
     Apply489()                   # ADDED (#489)
+    Apply496()                   # ADDED (#496)
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
                  DiffuserCsv: "checked (spin coater lead)", OrderMd: "unchecked"}     # CHANGED (#492)
     for ln in Lines:
