@@ -4164,9 +4164,30 @@ def JunctionChecks(g, fixed, refs):
     yS, yN = SJ5Y()
     zt = lj["ZF"] + lj["TieBarH"]
     Lleg = (zt - 2.0) - (SI.StorageBars["H"] - h["LipGap"] - h["LipT"])
-    # to fit, each snap leg's foot is held out so both lips clear J5 with the tray 1.5 north of its place (#502 review):
-    # the south lip passes 2 x Lip and LipGap
-    dFit = 2.0 * h["Lip"] + h["LipGap"]
+    # the set-down window (storage lead, 2026-12-09): the north offsets s at which the tray is lowered flat for the
+    # slide-on fit. Low end: the north lips' tips (Lip + Tol long) 0.05 outside J5's north face. High end: the pockets
+    # (Tol short) 0.25 off J5's screw stacks, and the snap legs (LegT + Tol thick, Lleg - Tol long) held out to clear
+    # J5's south edge (Lip + Tol + s + LipGap) within StrainMax. The operator sets down at the middle
+    tl = h["Tol"]
+    sLo = h["Lip"] + tl + 0.05
+    probe = 2.0
+    fit = tray.Shape.copy()
+    fit.translate(V(0, probe, 0))
+    dProbe = min(Gap(fit, s_) for s_ in heads)
+    sHi1 = probe + dProbe - (0.25 + tl)
+    # the lip's top edge sits up the leg from its foot, so it moves the cantilever's share fLip of the foot's travel
+    # (#502 review): the foot is held out (Lip + Tol + s + LipGap) / fLip
+    zl_ = SI.StorageBars["H"] - h["LipGap"] - h["LipT"]
+    aL = ((zt - 2.0) - (zl_ + h["LipT"])) / Lleg
+    fLip = aL ** 2 * (3.0 - aL) / 2.0
+    dMax = h["StrainMax"] * (Lleg - tl) ** 2 / (1.5 * (h["LegT"] + tl))
+    sHi2 = dMax * fLip - (h["Lip"] + tl) - h["LipGap"]
+    sHi = min(sHi1, sHi2)
+    sMid = (sLo + sHi) / 2.0
+    fit = tray.Shape.copy()
+    fit.translate(V(0, sHi1, 0))
+    dAtHi = min(Gap(fit, s_) for s_ in heads)
+    dFit = (h["Lip"] + sMid + h["LipGap"]) / fLip
     eps = 1.5 * h["LegT"] * dFit / Lleg ** 2
     w = sum(x1 - x0 for x0, x1 in h["X"])
     sig = 6.0 * (h["PlugN"] / 2.0) * h["Lip"] / (w * h["LipT"] ** 2)
@@ -4178,34 +4199,33 @@ def JunctionChecks(g, fixed, refs):
     hooks = [JunctionHooks(x0, x1) for x0, x1 in h["X"]]
     vJ5 = Overlap(tray.Shape, seat.Shape)
     dHook = min(Gap(k_, seat.Shape) for k_ in hooks)
-    # the fit path (#502 review): set down FitShift north of its place, the floor must clear J5's screw stacks (washers
-    # and heads) so it lies flat on J5's top, and the north lips' tips must pass outside J5's north face; then it slides
-    # south onto them
-    fit = tray.Shape.copy()
-    fit.translate(V(0, h["FitShift"], 0))
-    dFitStack = min(Gap(fit, s_) for s_ in heads)
-    lipPass = (yN - h["Lip"] + h["FitShift"]) - yN
+
     # a push on the farthest north plug levers the tray about J5's north edge: the south lip takes it alone
     yPlug = lj["Y1"] - lj["TieBarT"] - lj["PlugZone"] / 2
-    fLip = h["PlugN"] * (yPlug - yN) / (yN - yS)
-    sigL = 6.0 * fLip * h["Lip"] / (w * h["LipT"] ** 2)
+    fPush = h["PlugN"] * (yPlug - yN) / (yN - yS)
+    sigL = 6.0 * fPush * h["Lip"] / (w * h["LipT"] ** 2)
     sig = max(sig, sigL)
-    ok = (h["Lip"] >= 1.0 - 1e-6 and eps <= h["StrainMax"] + 1e-9 and sig <= h["SigmaY"] / 3.0
+    ok = (h["Lip"] >= 1.0 - 1e-6 and sHi - sLo >= h["WindowMin"] - 1e-6 and abs(dAtHi - (0.25 + tl)) < 0.05
+          and sig <= h["SigmaY"] / 3.0
           and dRel >= 0.5 and clampN >= P["MinGap"] - 1e-6 and vJ5 <= 0.01 and dHook >= h["LipGap"] - 1e-3
-          and dFitStack >= 0.25 and lipPass >= 0.05)
+          )
     bad += 0 if ok else 1
     out.append("  hold (no tape): rigid hooks under J5's north edge (y %.0f) and snap legs under its south edge (y %.0f), "
-               "x %s, each lip %.1f under J5 and %.1f below it; snap leg %.1f long, %.1f thick, held out %.1f to fit "
-               "(both lips clear J5 with the tray 1.5 north): %.2f %% strain (limit %.1f %%, ASSUMED); a %.0f N plug "
+               "x %s, each lip %.1f under J5 and %.1f below it; snap legs %.1f long, %.1f thick; set-down window, every "
+               "printed feature %.1f against the design (ASSUMED): %.2f (lips' tips 0.05 outside J5's north face) to %.2f "
+               "(the pockets 0.25 off J5's screw stacks at %.2f, the legs' feet held out within %.1f %% strain at %.2f; the lip "
+               "moves %.2f of the foot's travel), %.2f wide (at least %.1f); set down at %.2f, the feet held out %.1f: "
+               "%.2f %% strain at nominal; a %.0f N plug "
                "pull on the lips, or a push on the farthest "
                "north plug levered onto the south lip (%.1f N): %.1f MPa at most (PETG yield %.0f, ASSUMED, a factor of 3 "
                "asked); a push over J5 bears on its top; %.1f free outside each snap foot to hold it out (nearest part "
                "%.2f, at least 0.5); hooks %.2f from bar M and J5's spacers (J5's clamp); the tray against J5: overlap "
-               "%.3f mm^3, hooks %.2f from it (at least %.1f); set down %.1f north to fit: the floor %.2f from J5's "
-               "screw stacks (at least 0.25) and the north lips' tips %.2f outside J5's north face (at least 0.05): %s" % (
+               "%.3f mm^3, hooks %.2f from it (at least %.1f): %s" % (
                    yN, yS, " and ".join("%.1f..%.1f" % x_ for x_ in h["X"]), h["Lip"], h["LipGap"], Lleg, h["LegT"],
-                   dFit, 100 * eps, 100 * h["StrainMax"], h["PlugN"], fLip, sig, h["SigmaY"], h["Release"], dRel,
-                   clampN, vJ5, dHook, h["LipGap"], h["FitShift"], dFitStack, lipPass, "ok" if ok else "FAILED"))
+                   tl, sLo, sHi, sHi1, 100 * h["StrainMax"], sHi2, fLip, sHi - sLo, h["WindowMin"], sMid, dFit,
+                   100 * eps,
+                   h["PlugN"], fPush, sig, h["SigmaY"], h["Release"], dRel, clampN, vJ5, dHook, h["LipGap"],
+                   "ok" if ok else "FAILED"))
     # every used tie slot reachable from outside its bar, and every emitter pigtail's path to the tray's south side clear
     # of the tray's own solid (#502 review: the first hook span walled both in)
     blocked = []

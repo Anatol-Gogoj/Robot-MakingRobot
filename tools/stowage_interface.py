@@ -1486,8 +1486,9 @@ IMotorRoute = [
 # off spacer J51 at the edges, with nothing under J5's heads, and clear of the boards' tie slots and the emitters'
 # pigtails (CHANGED, #502 review: one span at x 155..171 walled in E1's and E2's south ties). A rigid hook takes J5's
 # north edge; a snap leg, hung from the south tie bar's top so it is long enough to flex, takes its south edge. Fit
-# (#502 review: a tilt about the north hook has only about 4 deg of play): set the tray on J5 about 1.5 north of its
-# place, so the north lips pass outside J5's north edge, pull the snap legs' feet out (south) about 3, lower the tray
+# (#502 review: a tilt about the north hook has only about 4 deg of play): set the tray on J5 at the middle of the
+# set-down window north of its place (about 1.75), so the north lips pass outside J5's north edge, pull the snap legs'
+# feet out (south) about 3.5, lower the tray
 # flat, slide it south until the north lips are under J5, and let the snap legs go. Remove: the same in reverse; the
 # tray comes off by hand to reach J5's screws. A tie bar
 # at each end (TieBarT x TieBarH, tie slots TieSlot wide x tall at each board) takes the PH plugs' and the cables' ties
@@ -1496,16 +1497,19 @@ IMotorRoute = [
 # its strap hole is slotted +-1.5 in x
 LibJunction = dict(X0=137.5, Y0=216.0, Z0=StorageBars["H"] + StrapT, Rib=1.2, Slot=10.4, RibH=8.0, FloorT=9.0,
                    TieBarT=3.0, TieBarH=10.0, PlugZone=9.0, Slots=("E3", "E2", "E1", "RA", "RB"),
-                   # CHANGED (#502 review): 13.5 in y, from y 218.5, so the floor clears the washers with the tray
-                   # set Hold FitShift north of its place for the slide-on fit (12 from y 220 landed on them)
-                   Pockets=[(160.0, 225.25, 12.0, 13.5), (184.0, 225.25, 15.0, 13.5)], PocketH=8.0,
+                   # CHANGED (#502 review; storage lead): 14 in y, from y 218.0, so the floor clears the washers
+                   # over the whole set-down window of the slide-on fit (build_belt_elevator.py, the hold check)
+                   Pockets=[(160.0, 225.0, 12.0, 14.0), (184.0, 225.0, 15.0, 14.0)], PocketH=8.0,
                    TieSlot=(4.0, 2.5), Finger=20.0, FingerH=30.0, Lift=30.0,
                    # the hold: hooks at x X; each lip Lip under J5 (from its edge), LipT thick, LipGap under J5's
                    # bottom; legs LegT thick, the snap leg LegGap off the tray's south face; Release free outside the
                    # snap leg's foot; checked against PlugN (a PH plug's push or pull, storage lead) with PETG's
                    # yield SigmaY and a repeated-snap strain limit StrainMax (both ASSUMED, from memory)
-                   Hold=dict(X=((158.5, 164.0), (170.0, 173.0)), Lip=1.4, LipT=1.3, LipGap=0.1, LegT=1.4,
-                             LegGap=0.5, Release=3.0, PlugN=20.0, SigmaY=50.0, StrainMax=0.015, FitShift=1.5))
+                   # Tol: every printed feature +-Tol (ASSUMED), applied against the design on each limit of the
+                   # set-down window (storage lead, 2026-12-09), which must be at least WindowMin wide
+                   Hold=dict(X=((158.5, 164.0), (170.0, 173.0)), Lip=1.2, LipT=1.3, LipGap=0.1, LegT=1.0,
+                             LegGap=0.5, Release=3.0, PlugN=20.0, SigmaY=50.0, StrainMax=0.015, Tol=0.2,
+                             WindowMin=0.5))
 _LJ = LibJunction
 _LJ["X1"] = _LJ["X0"] + len(_LJ["Slots"]) * (_LJ["Slot"] + _LJ["Rib"]) + _LJ["Rib"]                    # 196.7
 _LJ["Y1"] = _LJ["Y0"] + 2 * (_LJ["TieBarT"] + _LJ["PlugZone"]) + BeamPigtail["Board"]["Size"][0]      # 265.3
