@@ -4633,16 +4633,15 @@ FX = dict(
     FootAngleX=(53.4, 67.4), FootAngleScrewX=60.4, FootAngleScrewZ=20.0, FootAngleTap=8.0, FootAngleSoleOff=13.6,
     FootAngleHole=6.1,
     # ADDED (#500, review): the screws' bought lengths (ISO 4762 stock lengths, no odd ones): into the foot M5 x 10, into
-    # the sole M5 x 10 over a washer (FootAngleWasher; the tip inside the sole's bottom: a screw through it would rock
-    # the tower on the bench). The sole entry's L is its length under the washer
+    # the sole M5 x 10 over a washer and a shim ring (FootAngleWasher, FootAngleShim; the tip inside the sole's bottom:
+    # a screw through it would rock the tower on the bench). The sole entry's L is its length under the shim
     FootAngleScrewL=(10.0, 10.0),
-    # ADDED (#500, storage lead's seating and prying gates): the sole screw is M5 x 10 over an ISO 7089 washer
-    # (FootAngleWasher thick), so 9.0 of it lies under the washer and more of its thread is in the MIC-6 sole (the tip
-    # still inside its bottom); both screws at FootAngleTorque (N.m), held under the sole thread's strip / StripSF
-    FootAngleWasher=1.0, FootAngleTorque=1.4,
-    # the torque as applied by the scale method (docs/storage/ASSEMBLY.md's table): +-10 % (ASSUMED, storage lead
-    # 2026-12-09), on top of Mat TorqueK, in the least and the highest preload
-    FootAngleTorqueTol=0.10,
+    # ADDED (#500, storage lead's seating and prying gates, 2026-12-09): the sole screw is M5 x 10 over an ISO 7089
+    # washer (FootAngleWasher) and one DIN 988 5 x 10 shim ring (FootAngleShim) under it (head, washer, shim, angle), so
+    # 8.7 of it lies under the shim, the tip stays inside the sole's bottom at ISO 4762's longest (js15, FootAngleLenTol)
+    # and the MIC-6 thread holds the highest preload; both screws at FootAngleTorque (N.m) with a torque screwdriver,
+    # +-FootAngleTorqueTol (its rating, ASSUMED until the tool is read at order), on top of Mat TorqueK
+    FootAngleWasher=1.0, FootAngleShim=0.3, FootAngleLenTol=0.29, FootAngleTorque=1.34, FootAngleTorqueTol=0.06,
     # (the out leg stays inside the LibraryTower keep-in at y 160.0 / 222.0: 21.475 at most)
     FootAngleLeg=(22.7, 21.4),
     # head plate to spine top: two angles 15-82 (3/4 x 3/4 x 1/8 in) on the tube's y faces over x HeadAngleX, their
@@ -4724,8 +4723,10 @@ def FootAngleClamp(fFa, lLeg, wLeg, bF):
     iLeg = wLeg * t ** 3 / 12.0
     dEl = (wLeg * t ** 2 * Mat["CrsYield"] / 6.0) * lLeg ** 2 / (3.0 * Mat["StE"] * iLeg)
     pry = fFa + fFa * lLeg / 2.0 / lever
-    eng = FX["FootAngleScrewL"][1] - FX["FootAngleWasher"] - t - Mat["LeadIn"]["M5"]
+    under = FX["FootAngleScrewL"][1] - FX["FootAngleWasher"] - FX["FootAngleShim"] - t     # thread in the sole
+    eng = under - Mat["LeadIn"]["M5"]
     strip = math.pi * 5.0 * eng / 2.0 * 0.58 * Mat["SoleYield"]
+    stripShort = math.pi * 5.0 * (eng - FX["FootAngleLenTol"]) / 2.0 * 0.58 * Mat["SoleYield"]
     kLo, kHi = Mat["TorqueK"]
     tq = FX["FootAngleTorque"]
     pLo = tq * (1.0 - FX["FootAngleTorqueTol"]) * 1000.0 / (kHi * 5.0)
@@ -4733,23 +4734,29 @@ def FootAngleClamp(fFa, lLeg, wLeg, bF):
     okStrip = pHi <= strip / Mat["StripSF"] + 1e-9
     need = [sd + pry for sd in seat]
     ok = okStrip and pLo >= need[1] - 1e-9
-    tip = SoleT - (FX["FootAngleScrewL"][1] - FX["FootAngleWasher"] - t)
+    tip = SoleT - under
+    tipLong = tip - FX["FootAngleLenTol"]
     lines = ["  %-62s %d deg leaves %.3f at the screw (elastic limit %.3f): the leg seats as a plastic hinge, a "
              "one-time set (ductile 1008 CRS), %.0f N at yield, %.0f N at the flow stress %.0f MPa; prying at S2 %.0f N "
              "(%.0f N and %.0f N.mm over the tip's %.1f); needs %.0f / %.0f N against the sole screw's least preload %.0f N "
-             "(M5 x %.0f over a %.1f washer at %.1f N.m +-%.0f %% (scale method), K %.2f..%.2f; gated on the flow "
-             "stress, margin %.2f; %.2f engaged in MIC-6, highest %.0f <= strip %.0f / "
-             "%.1f = %.0f; the tip %.2f inside the sole's bottom) %s" % (
+             "(M5 x %.0f over a %.1f washer and a %.1f shim at %.2f N.m +-%.0f %% (torque screwdriver), K %.2f..%.2f; "
+             "gated on the flow stress, margin %.2f, the yield basis %.2f; %.2f engaged in MIC-6, highest %.0f <= strip "
+             "%.0f / %.1f = %.0f; the tip %.2f inside the sole's bottom, %.2f at ISO 4762's longest (js15 +-%.2f): never "
+             "proud) %s" % (
                  "library foot angle 15-81: seating and prying, sole screw (#500)", 1, gap, dEl, seat[0], seat[1], sTen,
                  pry, fFa, fFa * lLeg / 2.0, lever, need[0], need[1], pLo, FX["FootAngleScrewL"][1],
-                 FX["FootAngleWasher"], FX["FootAngleTorque"], 100 * FX["FootAngleTorqueTol"], kLo, kHi,
-                 pLo / need[1], eng, pHi, strip, Mat["StripSF"],
-                 strip / Mat["StripSF"], tip, "ok" if ok else "FAILED"),
+                 FX["FootAngleWasher"], FX["FootAngleShim"], FX["FootAngleTorque"], 100 * FX["FootAngleTorqueTol"], kLo,
+                 kHi, pLo / need[1], pLo / need[0], eng, pHi, strip, Mat["StripSF"],
+                 strip / Mat["StripSF"], tip, tipLong, FX["FootAngleLenTol"], "ok" if ok and tipLong >= -1e-9 else "FAILED"),
+             "  %-62s reported, not gated (storage lead's nominal basis): at ISO 4762's shortest the thread engages %.2f, "
+             "strip / %.1f = %.0f against the highest preload %.0f (x%.2f)" % (
+                 "", eng - FX["FootAngleLenTol"], Mat["StripSF"], stripShort / Mat["StripSF"], pHi,
+                 stripShort / Mat["StripSF"] / pHi),
              "  %-62s the bend's outside radius %.2f faces the foot-to-sole corner (the inside radius %.2f faces away "
              "from both): each leg bears flat from %.2f out, so 15-11's edge break (SendCutSend's 0.25) sits in the "
              "void; no edge break or stand-off is needed (the model: the angle touches the foot and the sole, no "
              "overlap) ok" % ("library foot angle 15-81: the bend in the corner (#500)", rIn + t, rIn, rIn + t)]
-    return lines, (0 if ok else 1) + (0 if tip > 0 else 1)
+    return lines, (0 if ok else 1) + (0 if tipLong >= -1e-9 else 1)
 
 
 def BentData(key):
@@ -5039,7 +5046,7 @@ def FixedFasteners(g):
                                                  ("SpineFoot", "tap", 0.5)]))
         ys = yf + s * FX["FootAngleSoleOff"]
         out.append(F_("library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole "
-                      "each", "M5", "SHCS", V(ax, ys, SoleT + tb_), ZN, FX["FootAngleScrewL"][1] - FX["FootAngleWasher"],
+                      "each", "M5", "SHCS", V(ax, ys, SoleT + tb_), ZN, FX["FootAngleScrewL"][1] - FX["FootAngleWasher"] - FX["FootAngleShim"],
                       [("FootAngle" + nm, "clear", FX["FootAngleHole"]), ("LibBasePlate", "tap", 1.0)]))
     # the head plate angles (#416: the tube's wall tapped M4)
     hz0, hz1 = LA["HeadZ0"], LA["HeadZ0"] + LA["HeadT"]

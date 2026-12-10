@@ -672,11 +672,10 @@ Changed500 = {
                      "the bent angles 15-81 v02 (#500)"),
 }
 # SendCutSend's quotes of the #500 files by RMR Builder #461 at 32ee7a0 (2026-12-09, quote page only, no DFM, review
-# or refusal flag, no drawing-check warning): pid -> (version, unit price, what was quoted). 15-81 v02 is to requote: it
-# was quoted at .119 ($8.83 each, qty 2, one bend detected by SendCutSend) before the storage lead moved it to .104
+# or refusal flag, no drawing-check warning): pid -> (version, unit price, what was quoted). To requote: 15-81 v02, quoted
+# at .119 ($8.83 each, qty 2, one bend detected by SendCutSend) before the storage lead moved it to .104; and 15-11 v05,
+# quoted at $304.96 (CNC, 4 x M5 and 4 x M3 roll taps, Dec 15) before the thinner angle deepened its two M5 by 0.38
 Quote500 = {
-    "15-11": ("v05", 304.96, "CNC 6061-T6, no finish, 4 x M5 and 4 x M3 roll taps; arrives Dec 15 (media blasted about "
-                             "$318); stored at SendCutSend as 15_11_Lib_spine_foot_v05_pr500, apart from #501's v05"),
     "15-13": ("v09", 86.59, "MIC-6 .250, 14 taps, deburred; arrives Dec 16"),
     "15-64": ("v03", 43.87, "CNC 6061-T6, no finish, no taps, the countersinks machined as modelled; arrives Dec 15"),
     "15-84": ("v02", 43.87, "CNC 6061-T6, no finish, no taps, the countersinks machined as modelled; arrives Dec 15"),
@@ -729,6 +728,21 @@ def Apply500():
         ln["Notes"] = "REQUOTE %s (#500): %s; %s. " % (ver, what, last) + ln["Notes"]
     for pid in sorted((set(Changed500) | {"15-81"}) - seen):
         Problem("#500 change for %s matches no SendCutSend tower line" % pid)
+    # the foot angles' sole screws (storage lead 2026-12-09): a torque screwdriver and a shim ring under each washer
+    src_ = TowerBomCsv + " (#500; docs/storage/ASSEMBLY.md, the torque table)"
+    Add("Required", "storage towers", "Torque screwdriver, adjustable, covering 1.34 N.m (about 11.9 in-lbf), +-6 % or "
+        "better, 1/4 in hex bits, with a 4 mm hex bit", "-", "-", 1, "pcs", None, "", src_, "check first",
+        "CHECK AT ORDER (#500): sets the foot angles 15-81's four M5 to 1.34 N.m; the seating and prying gate takes "
+        "+-6 % (checks: library foot angle 15-81, seating and prying). Not read: McMaster's torque screwdriver page gave "
+        "no rows to the agent and Wiha's store refused it (2026-12-09); estimate $40-60. Check first whether the lab "
+        "has one that covers 1.34 N.m at +-6 %", "unchecked (#500)")
+    Add("Required", "storage towers", "Shim ring DIN 988, steel, 5 x 10 x 0.3 mm (OD 10 or under), small pack", "-", "-",
+        1, "pack", None, "", src_, "check first",
+        "CHECK AT ORDER (#500): 2 used, one under the washer of each foot angle sole screw (head, washer, shim, angle), "
+        "so the M5 x 10's tip stays inside the sole's bottom; the OD must be 10 or under (over the washer's seat on the "
+        "6.1 hole is fine; larger than the washer is not). Not read: McMaster's page was empty and Misumi refused the "
+        "agent (2026-12-09); estimate under $10 (McMaster or Misumi). The M5 washers come from the M5 kit",
+        "unchecked (#500)")
     # the pad arm root blocks 15-64 and 15-84: SendCutSend CNC 6061, no longer sawn and drilled from McMaster bar
     bar = [ln for ln in Lines if ln["Subsystem"] == "storage towers" and ln["Vendor part number"] == "8975K618"]
     if len(bar) != 1:
