@@ -341,8 +341,8 @@ D is a lift-out magazine; C has the same ledges and seat but stays seated until 
   the upper's tapped holes, snug. On C, fit the pad with its three M3 x 8 low head screws (DIN 7984) in the upper's windows, through
   the lower layer into the web's taps.
 - D riser: lay the riser pair on D's pad pair, notches over notches; the riser's three M3 x 4 heads drop into 15-119's
-  windows. Fit D's three pad screws as M3 x 12 low head screws (DIN 7984) in the riser's upper windows, through all four layers into
-  the web's taps (5.66 engaged; the taps are 15-45's own, 7.0 deep, so the tip stops 1.35 short of the thread's end and
+  windows. Fit D's three pad screws as M3 x 10 low head screws (DIN 7984) in the riser's upper windows, through all four layers into
+  the web's taps (3.66 engaged; the taps are 15-45's own, 7.0 deep, so the tip stops 3.35 short of the thread's end and
   cannot bottom); snug. One set clamps both, so the riser cannot turn (a turned riser puts solid plate over a ledge). A
   printed carriage (#409) must recheck the heat-set insert's length and the tip's clearance under it before using
   this set.

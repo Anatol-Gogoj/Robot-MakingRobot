@@ -3133,7 +3133,8 @@ MG = dict(
     # 2026-12-09): M3 x 16, not x 18, whose tip left 0.02 of full thread in the web's tap; and (reviewer's delta,
     # 2026-12-09) the web's tap and drill are main's (7.0 and 9.0 deep, FX PadScrewTap), so 15-45 is main's part and its
     # quote stands: the x 16 stops RiserPast() short of the full thread's end
-    RiserScrewL=12.0,       # CHANGED (#497): socket heads on the riser's lower layer (were x 16 flat heads)
+    RiserScrewL=10.0,       # CHANGED (#497): DIN 7984 low heads on the riser's lower layer (were x 16 flat heads); McMaster's
+                            # 92855A has M3 x 8 and x 10 but no x 12 (read 2026-12-09)
     InsertL=3.8,            # the printed carriage's M3 heat-set insert (McMaster 94180A331), installed length ASSUMED
     # C's riser cables: L7 (z 142 on C's tube until #475, now under the tube's foot) is tied to a lug on the seat; D2
     # and D3 stay on C's tube (C is not lifted out while CB2's receiver is on it: the storage lead's fallback)
