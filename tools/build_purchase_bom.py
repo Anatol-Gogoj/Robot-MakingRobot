@@ -719,13 +719,13 @@ def Apply500():
             continue
         seen.add(pid)
         ver, what = Changed500[pid]
-        if PartVersion(pid) != ver:
+        if PartVersion(pid) != ver and pid not in Changed497:     # CHANGED (#497): a later file is #497's
             Problem("%s: #500 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
         last = ("the last quote $%.2f each (%s, the previous file)" % (ln["Unit price"], ln["Price date"])
                 if isinstance(ln["Unit price"], (int, float)) else "no earlier price")
         if pid in Quote500:
             v_, p_, h_ = Quote500[pid]
-            if PartVersion(pid) != v_:
+            if PartVersion(pid) != v_ and pid not in Changed497:     # CHANGED (#497): a later file is #497's
                 Problem("%s: #500's quote is for %s, the part file is %s" % (pid, v_, PartVersion(pid)))
             ln["Status"] = "to buy"
             ln["Unit price"] = round(p_, 2)
@@ -762,7 +762,7 @@ def Apply500():
         src = TowerBomCsv + " (line %s, #500)" % TL(nm)
         if pid in Quote500:
             v_, p_, h_ = Quote500[pid]
-            if PartVersion(pid) != v_:
+            if PartVersion(pid) != v_ and pid not in Changed497:     # CHANGED (#497): a later file is #497's
                 Problem("%s: #500's quote is for %s, the part file is %s" % (pid, v_, PartVersion(pid)))
             Add("Required", "storage towers", "%s %s %s (6061-T6, SendCutSend CNC)" % (pid, nm, v_), "SendCutSend CNC",
                 pid, 1, "pcs", round(p_, 2), "2026-12-09", src, "to buy", "%s: $%.2f, %s. CHANGED in #500: machined "
@@ -2079,6 +2079,9 @@ Changed497 = {
                      "2 taps and a hole in house; SendCutSend CNC is 6061 only, #461 2026-12-09): Xometry quote owed "
                      "(the owner signs in)"),
     "15-42": ("v04", "SendCutSend CNC (was laser with 3 taps in house): one M5 and two M4 roll-tapped"),
+    "15-64": ("v04", "SendCutSend CNC (#500): its 2 x M3 for the pad arm's button heads are clearance holes (were DIN 7991 "
+                     "countersinks)"),
+    "15-84": ("v03", "SendCutSend CNC (#500): as 15-64 v04"),
     "15-43": ("v07", "SendCutSend CNC (was laser with 2 taps and 2 countersinks in house): two M5 roll-tapped and two "
                      "DIN 7991 M4 countersinks"),
 }

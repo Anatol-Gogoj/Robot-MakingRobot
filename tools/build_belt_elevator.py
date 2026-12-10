@@ -481,8 +481,8 @@ PartFiles = {
     # CHANGED (#500, coordinator and storage lead 2026-12-09): SendCutSend CNC 6061, not sawn and drilled from bar: no
     # bent or stacked sheet part takes the root joint (a .119 L twists at yield under the S2 arm moment; a .187 L's ear
     # screws would land in the spine fin and cage rods; a laser stack cannot carry holes on two axes)
-    "LibArmRoot": "15-64_Lib_arm_root_block_A_v03_6061_1pcs_machined",
-    "LibArmRootB": "15-84_Lib_arm_root_block_B_v02_6061_1pcs_machined",
+    "LibArmRoot": "15-64_Lib_arm_root_block_A_v04_6061_1pcs_machined",     # CHANGED (#497): v04, clearance holes for button heads (were countersinks)
+    "LibArmRootB": "15-84_Lib_arm_root_block_B_v03_6061_1pcs_machined",     # CHANGED (#497): v03, as 15-64 v04
     # ADDED (#439): the belt clamps' printed toothed racks and the library clamp plates (LA Rack, PC Groove)
     "LibBeltRack": "15-69_Lib_belt_rack_v03_2pcs_N0.4_PET-CF",     # CHANGED (#497): v03, 21.0 long (RackEnd 1.5)
     "CartBeltRack": "15-70_Cart_belt_rack_v01_2pcs_N0.4_PET-CF",
