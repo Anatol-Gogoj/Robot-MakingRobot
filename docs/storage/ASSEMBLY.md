@@ -445,7 +445,8 @@ one and pull F = T / L. Wear eye protection with the small keys. (Storage lead's
 | Cartridge base bar and posts to the sole, M5 x 60 on a washer (#497) | 4 mm | 1.2 N.m | 60 mm | 20.0 N, 2.04 kg |
 | Bearing carriers to the soles, M4 x 10 button head (#497) | 2.5 mm | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
 | Square nut joints, M3: the pad discs to their arms, tab A to its plate, clamp A (#497) | 2.5 mm (2 mm for tab A's button heads) | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
-| Tab B and clamp B into tab B's printed pilots, M3 (#497) | 2.5 mm | 0.25 N.m | 20 mm | 12.5 N, 1.27 kg |
+| Tab B to its plate, 3 x M3 into its printed pilots (#497) | 2.5 mm | 0.25 N.m | 20 mm | 12.5 N, 1.27 kg |
+| Clamp B, 2 x M3 into tab B's printed pocket floor (#497: a short thread, hold-down only) | 2.5 mm | 0.08 N.m | 20 mm | 4.0 N, 0.41 kg |
 | Pad rings from under the disc, M3 x 12 (A) and x 8 (B) (#497) | 2.5 mm | 0.2 N.m | 20 mm | 10.0 N, 1.02 kg |
 | MGN12 rails to the library tube, M3 x 8 (ASSUMED torque: read HIWIN's table first, On arrival) | 2.5 mm | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
 | StorageTie: the -x bracket to the arm, and the tie to its brackets, M3 x 8 | 2.5 mm | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |

@@ -813,7 +813,7 @@ LA = dict(
     # edge screws on an axis TabBPilotX from its back face, so the pilot keeps a printed wall to the pocket's floor
     # CHANGED (#497, storage lead): tab A is two laser layers, TabALayers (front .060, the lip; back .187, the windows)
     TabAShift=1.5, TabAY1=202.3, TabNutIn=2.0, TabNutInMid=6.0, TabBPilotX=2.4, TabBPilotIn=9.65,
-    TabALayers=(1.52, 4.75), TabBTorque=0.25,
+    TabALayers=(1.52, 4.75), TabBTorque=0.25, ClampBTorque=0.08,
     TabScrewN=3, TabScrewDepth=6.0, TabScrewPitch=7.2, RackToothRoot=1.0, PrintTol=0.2, LiftMargin=0.25,
     CheekHoleFloat=0.2,     # ADDED (#439, review): the draw screws' 3.4 holes on a 3.0 shank, the yoke's sideways float
     # CHANGED (v4): x 70.5..76.85 -> 69.0..75.35, 1.65 off the library worm housing (x 77), which the arm passes at the
@@ -4864,7 +4864,9 @@ FX = dict(
     # and the upper +x one at x 116, clear of the StorageTie's -x bracket 15-88 at the top of the travel
     # ADDED (#497): the carriers' M4 from above: the foot 5.65 tall, 4.35 into the sole's tap, the tip 2.0 over the bench
     CarrierScrewL=10.0, CarrierTorque=0.6,
-    BiasScrews=((100.2, 20.0), (116.0, 20.0), (100.2, 60.0), (128.0, 60.0)), BiasScrewL=12.0,
+    # CHANGED (#497, run 4's head sweep): the lower pair at drop 50 (60 met carrier 2 at the lowest pad, 0.55) and the
+    # upper +x one at x 113 (116 met the tie bracket 15-88 at the top, 0.65)
+    BiasScrews=((100.2, 20.0), (113.0, 20.0), (100.2, 50.0), (128.0, 50.0)), BiasScrewL=12.0,
     # fin to spine tube: 2 x M4 socket head from the fin's -x face, tapped in the tube's -x wall (z), the tips short of
     # the beam cables in the bore (x >= 63.5)
     FinScrewZ=(180.0, 290.0), FinScrewL=10.0,
@@ -5683,15 +5685,20 @@ def HoleChecks(g, fixed, refs):
             r = HoleRadius(f, op, extra, it)
             s1 = f.L + HoleExt(f, op, extra)
             sh = it.Shape
-            core = _Ax(f.P0, f.D, 0.7 * r, -1.0, s1).common(sh).Volume
+            # CHANGED (#497): a head window lies behind p0 (extra[1] deep), so its core and ring are probed there
+            sa_, sb_ = (-extra[1], 0.0) if op == "headwin" else (-1.0, s1)
+            core = _Ax(f.P0, f.D, 0.7 * r, sa_, sb_).common(sh).Volume
             if core > 0.02:
                 tagged.append(("open", "%s in %s: hole not open (%.2f mm^3 of material in its core) at %s" % (
                     f.Size, nm, core, "(%.2f, %.2f, %.2f)" % (f.P0.x, f.P0.y, f.P0.z))))
             if op != "slot":
-                ring = _Ax(f.P0, f.D, r + 0.6, -1.0, s1).cut(_Ax(f.P0, f.D, r + 0.05, -1.0, s1))
+                ring = _Ax(f.P0, f.D, r + 0.6, sa_, sb_).cut(_Ax(f.P0, f.D, r + 0.05, sa_, sb_))
                 vm = ring.common(sh).Volume
                 need = math.pi * ((r + 0.6) ** 2 - (r + 0.05) ** 2) * 1.0
-                if vm < need:
+                # ADDED (#497): a layer of a nut joint that holds only the nut's window (tab A's front lip: the screw
+                # runs in the back layer, the nut spans both) is in its material if the window is
+                winOnly = op == "sqnut" and vm < 1e-3 and SqNutCut(f, extra, it).common(sh).Volume > 1.0
+                if vm < need * 0.999 and not winOnly:
                     tagged.append(("material", "%s in %s: hole not in the part's material (%.2f of %.2f mm^3) at %s" % (
                         f.Size, nm, vm, need, "(%.2f, %.2f, %.2f)" % (f.P0.x, f.P0.y, f.P0.z))))
                 wl, wk = HoleWall(f, op, extra, sh, it)
@@ -5777,6 +5784,9 @@ HeadSweepKnown = {
     "cartridge base bar to posts: 2 x M4 each": "the M4 socket heads on the base bar's top pass carriages C and D at "
                                                 "their lowest pads (#436's joint, first swept by #497): for the storage "
                                                 "lead (a low head or a relief in 15-44 and 15-45)",
+    "MGN7 rails to the spine and saddle: M2 at a 15 pitch, transfer-drilled from the cut rail":
+        "the rail screws' heads sit in the rail's counterbores (HIWIN MGN7), 0.60 under the blocks that ride over the "
+        "rail (#481's joint, first swept by #497; the HIWIN geometry, not a clearance the model can change)",
 }
 
 
@@ -8317,11 +8327,18 @@ def EdgeTapChecks(g):
     leC = max(x_ for x_ in ScrewLengths if x_ <= cbB.XMax - tx0B - HoleWallPrint + 1e-9) - (cbB.XMax - (tx1B - LA["RackT"]))
     leC -= Mat["LeadIn"]["M3"]
     stC = math.pi * 3.0 * leC / 2.0 * 0.58 * Mat["PrintBearing"][0]
-    okC = stC >= Mat["StripSF"] * pHiB - 1e-9
+    # CHANGED (#497): their own torque ClampBTorque: the floor's thread is short; they only hold the rack and the belt
+    # ends down against the teeth's separating force (Joints: the run's S2 pull x tan 20 deg, shared), which the clamp
+    # left after half the lowest preload creeps away must still hold
+    pHiC = LA["ClampBTorque"] * 1000.0 / (Mat["TorqueK"][0] * 3.0)
+    pLoC = LA["ClampBTorque"] * 1000.0 / (Mat["TorqueK"][1] * 3.0) * (1.0 - Mat["PrintCreepLoss"])
+    sep = LibRunS2(g) * math.tan(math.radians(20.0)) / 2
+    okC = stC >= Mat["StripSF"] * pHiC - 1e-9 and pLoC >= sep - 1e-9
     bad += 0 if okC else 1
     out.append("    library clamp B screws (PET-CF, printed pilots in the pocket's floor): the printed thread's strip %.0f N "
-               "(%.1f engaged) against %.1f x the highest preload %.0f N at %.2f N.m  %s" % (
-                   stC, leC, Mat["StripSF"], pHiB, LA["TabBTorque"], "ok" if okC else "FAILED"))
+               "(%.1f engaged) against %.1f x the highest preload %.0f N at %.2f N.m; after creep %.0f N of clamp "
+               "against the teeth's separating force at S2 %.0f N per screw  %s" % (
+                   stC, leC, Mat["StripSF"], pHiC, LA["ClampBTorque"], pLoC, sep, "ok" if okC else "FAILED"))
     # ADDED (#497, storage lead's ruling (a)): the pad rings' screws come up from under the disc into SendCutSend's
     # taps in the ring (no countersink in the pick face): the ring's thread at RingTorque, its strip at least StripSF x
     # the highest preload, and the tip under the ring's top (the pick face stays flush)
