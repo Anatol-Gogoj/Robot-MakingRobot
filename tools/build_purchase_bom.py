@@ -558,7 +558,7 @@ def Requote481(ln, pid, price, how):
     """ADDED (#481): a line whose part #481 changed: to buy at the #481 requote (Quote481), else to requote; the last
     quote's price in the note."""
     ver, what = Changed481[pid]
-    if PartVersion(pid) != ver:
+    if PartVersion(pid) != ver and pid not in Changed497:  # CHANGED (#497): a later file is #497's (Apply497)
         Problem("%s: #481 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
     if pid in Quote481:
         p_, h_ = Quote481[pid]
@@ -581,7 +581,7 @@ def Requote473(ln, pid, price, how):
         Requote481(ln, pid, Quote473[pid][0], Quote473[pid][1])
         return
     ver, what = Changed473[pid]
-    if PartVersion(pid) != ver and pid not in Changed480:     # CHANGED (#480): a later file is #480's to check
+    if PartVersion(pid) != ver and pid not in Changed480 and pid not in Changed497:     # CHANGED (#480, #497)
         Problem("%s: #473 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
     if pid in Quote473:
         p_, h_ = Quote473[pid]
@@ -673,7 +673,8 @@ def ApplyChanged480():
             continue
         ver, what, est = Changed480[pid]
         seen.add(pid)
-        if PartVersion(pid) != ver and pid not in Changed482:     # CHANGED (#482): a later file is #482's
+        # CHANGED (#482, #497): a later file is #482's or #497's (15-22 is printed since #497: not needed)
+        if PartVersion(pid) != ver and pid not in Changed482 and pid not in Changed497 and pid != "15-22":
             Problem("%s: #480 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
         if pid in Changed482:            # ADDED (#482): name the file to requote, #482's, after #480's change
             ver = "%s (now %s with #482)" % (ver, PartVersion(pid))
@@ -687,7 +688,7 @@ def ApplyChanged480():
                 last, Quote480Prev[pid])
         if pid in Quote489:              # ADDED (#489): SendCutSend's requote of f7d15de's file
             v_, p_, h_ = Quote489[pid]
-            if PartVersion(pid) != v_:
+            if PartVersion(pid) != v_ and pid not in Changed497:  # CHANGED (#497): a later file is #497's (Apply497)
                 Problem("%s: #489's quote is for %s, the part file is %s" % (pid, v_, PartVersion(pid)))
             ln["Status"] = "to buy"
             ln["Unit price"] = round(p_, 2)
@@ -745,7 +746,7 @@ Quote482Ref = "SendCutSend quote of the #482 files 2026-12-09"
 def Requote482(ln, pid, price, how):
     """ADDED (#482): a line whose part #482 changed: to requote; #461's price of the previous file in the note only."""
     ver, what = Changed482[pid]
-    if PartVersion(pid) != ver:
+    if PartVersion(pid) != ver and pid not in Changed497:  # CHANGED (#497): a later file is #497's (Apply497)
         Problem("%s: #482 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
     ln["Status"] = "to requote"
     ln["Unit price"] = None
@@ -757,7 +758,7 @@ def Requote482(ln, pid, price, how):
 def Requote478(ln, pid, price, how):
     """ADDED (#478): a line whose part #478 changed: to requote; #461's price of the previous file in the note only."""
     ver, what = Changed478[pid]
-    if PartVersion(pid) != ver and pid not in Changed480:     # CHANGED (#480): a later file is #480's
+    if PartVersion(pid) != ver and pid not in Changed480 and pid not in Changed497:     # CHANGED (#480, #497)
         Problem("%s: #478 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
     ln["Status"] = "to requote"
     ln["Unit price"] = None
@@ -812,7 +813,7 @@ def ApplyRequotePrices():
         seen.add(pid)
         if pid in Quote482:              # ADDED (#482): SendCutSend's quote of this branch's file
             ver, p_, h_ = Quote482[pid]
-            if PartVersion(pid) != ver:
+            if PartVersion(pid) != ver and pid not in Changed497:  # CHANGED (#497): a later file is #497's (Apply497)
                 Problem("%s: #482's quote is for %s, the part file is %s" % (pid, ver, PartVersion(pid)))
             ln["Status"] = "to buy"
             ln["Unit price"] = p_

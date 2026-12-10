@@ -1153,8 +1153,8 @@ SoleHoles = dict(
                (205.2, 118.35, "M3tap"), (225.3, 118.35, "M3tap"), (205.2, 189.25, "M3tap"), (225.3, 189.25, "M3tap"),
                (231.5, 111.15, "M3tap"), (199.5, 111.15, "M3tap"),
                # CHANGED (#497, storage lead's ruling (d)): the posts' M5 come from the base bar's top, tapped in
-               # the sole, at x 240.0 (was 242.15: the post's tie holes)
-               (240.0, 120.36, "M5tap"), (240.0, 187.0, "M5tap"),
+               # the sole, at x 240.75 (was 242.15: the post's tie holes), y 120.2 and 187.2 (the bar's M4s and edges)
+               (240.75, 120.2, "M5tap"), (240.75, 187.2, "M5tap"),
                (241.0, 162.0, "M3tap"), (241.0, 172.0, "M3tap"), (223.0, 209.0, "M3tap")],   # (#427: L4's M3)
 )
 # CHANGED (#497; storage lead 2026-12-09, coordinator ruling on #497): every tower flat head is DIN 7991 (dk max
