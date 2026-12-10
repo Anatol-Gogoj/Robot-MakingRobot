@@ -1,4 +1,4 @@
-# Storage towers interface (v20261209-O)
+# Storage towers interface (v20261209-P)
 
 This file states the interface between the storage towers, the prep towers, the control box and the gantry head
 (issue #275). The numbers live in [`tools/stowage_interface.py`](../../tools/stowage_interface.py), which imports
@@ -255,8 +255,9 @@ mounts are added. Design agreed with the storage lead and the control box lead o
 
 - Two 2020 bars lie on the bench from the front lower member's inner face to the back one's: bar L at x 2..22 and
   bar M at x 174..194 (`StorageBars`). These are the only full-length free bands at z 0..20: bar L left of the
-  library spider legs, bar M 1.0 off both worm housings. Each end sits in a steel angle 3/4 x 3/4 x 1/8 in (`EndAngle`)
-  on the member's inner-face slot, the bar's leg slotted +-1.5 in y. Bar L's angles are on its +x face and bar M's on
+  library spider legs, bar M 1.0 off both worm housings. Each end sits in a cast 2020 corner bracket (`EndBracket`,
+  #498: four spares of the control box frame's kit, in place of the steel angles 15-67) on the member's inner-face
+  slot; the bar's T-nut slides in the bar's side slot, so the bar's end gap stays free. Bar L's angles are on its +x face and bar M's on
   its -x face, clear of #390's crossing over the back member at x 236..253.5.
 - Every part that stood on the bench stands on one of two 6.35 6061 sole plates (`Soles`). The library sole is 15-13
   grown, and the cartridge sole is the new part 15-63. Each part that stood at z 0 loses `SoleT` at its bottom, so no
@@ -273,8 +274,8 @@ mounts are added. Design agreed with the storage lead and the control box lead o
   read from a maker's data (OWED). Every sole hole's centre stands at least 1.5 d from the sole's edge
   (`SoleEdgeMin`, storage lead).
 - The parts that sat on the old base plate keep their joints to it, now to the library sole: the spine foot 15-11
-  (through its two steel angles) and the shaft block 15-16 screw in from above, tapped in the sole as they were in
-  15-13 v03. Those holes are #427's to draw. The 608 carriers screw on from below through an 8 deep inboard foot, so
+  (through its two steel angles) screws in from above, tapped in the sole as it was in 15-13 v03. The shaft plate
+  15-113 (#496, in 15-16's place and on its two M4 holes) takes 2 x M4 from below into square nuts in its T-slots. Those holes are #427's to draw. The 608 carriers screw on from below through an 8 deep inboard foot, so
   their 2 x M4 thread into 5.65 of the foot with 2.35 walls; the 7.0 edge taps that review #451 flagged are gone.
 - Level and register (tower review #451; storage lead, 2026-12-08): both soles' tops within `SoleLevelTol` (0.05) of
   each other across bar M, against cross-tower margins of 0.10 and 0.44. The towers are registered in y at their
@@ -299,7 +300,7 @@ mounts are added. Design agreed with the storage lead and the control box lead o
   T-nut screw (storage lead, 2026-12-08). It crosses bar M on its top at y 106 and y 432, with a T-slot tie mount on
   the bar at every crossing (control box lead). The beam cable crosses bar M
   at y 189..209 (L3 on it). L2 and L4 screw into the soles. The other bench tie bases are adhesive. U2 became two bench
-  bases (x 128 and 58), and the back channel's centreline moved from y 438 to 432 (6.8 clear of the end angles). The
+  bases (x 128 and 58), and the back channel's centreline moved from y 438 to 432 (6.8 clear of the end brackets of #498). The
   beam cable runs at z 10.5 over the cartridge sole at x 251 (cable OD ASSUMED 6.0). That makes 32 tie points.
 - Keep-ins `StorageMounts`, `LibrarySole` (in `LibraryTower`'s group) and `CartridgeSole` (in `CartridgeTower`'s) come
   first. Both cable routes cut them, so a cable lies on a sole's or a bar's top, and the beam plug stow's floor is the
@@ -460,8 +461,20 @@ revision L, which set C's fill limit but left rule 18 at `CartMax` (storage lead
 | Operating rules 17, 19 | hand procedures for 43 or 44 masks and for a full A or C after a reset | withdrawn: the fill limits keep a free slot at every home |
 | Operating rule 18 | a fresh C load up to 42 | up to 41 (`CartFillMax`) |
 
+## Revision O (#498)
 
-## Revision O (#497)
+A catalog swap from the 12-09 cost-down study (wave 1) changes the interface; it moves no column, face, travel or
+firmware constant.
+
+- The bars' end angles 15-67 (steel angle, cut and drilled) are four cast 2020 corner brackets from the control box
+  frame kit's spares (`EndBracket`, CS6a.3). The same corner and the same screw line at z 10, so the bars, the straps
+  and their spacers do not change. `MountBoxes` draws the brackets, 17 wide in z (1.5..18.5).
+
+| Value | Revision N | Revision O |
+|---|---|---|
+| Bar end hardware | `EndAngle`, 3/4 x 3/4 x 1/8 in steel, 20 tall, slotted +-1.5 | `EndBracket`, cast 2020 corner bracket, legs 20 x 3.5, 17 wide, hole 10 from the corner (ASSUMED until measured); `EndAngle` stays the section of 15-81 and 15-82 |
+
+## Revision P (#497)
 
 Every tower flat head is DIN 7991 (storage lead and coordinator, 2026-12-09): `ScrewSizes` gives its head's dk max
 (`HeadD`, 6.0 / 8.0 / 10.0 for M3 / M4 / M5, the sizes of SendCutSend's countersinks) and its head height (`HeadK`,
@@ -472,7 +485,7 @@ standards (read 2026-12-09), so the bought screws do not change.
 No SendCutSend countersink stays in a sole's bench face (the storage lead's flat-head rule 1, 2026-12-09: SendCutSend's
 fixed countersinks hold +-0.38 mm, so a head can stand proud). `SoleHoles` changes:
 
-| Holes | Revision N | Revision O |
+| Holes | Revision O | Revision P |
 |---|---|---|
 | Library 608 carriers, 4 | `M4csk`, flat heads from below into the carrier's foot | `M4tap`, M4 x 10 button heads from above through the foot |
 | Cartridge 608 carriers, 4 | `M4csk`, as the library's | `M4tap`, as the library's |

@@ -27,7 +27,9 @@
 import math
 
 IN = 25.4
-Version = "v20261209-O"     # O: for #497, on N: every tower flat head DIN 7991 (ScrewSizes HeadD, HeadK); N: for #494, on M (see the end of this note); M: for #482, on L; L: for #475 (design A2, owner 2026-12-08): the C and D magazines, CB1's receiver on
+Version = "v20261209-P"     # P: for #497, on O: every tower flat head DIN 7991 (ScrewSizes HeadD,
+                            # HeadK), the soles' joints from above (SoleHoles M4tap, M5tap); O: for #498 (the bars' end brackets EndBracket), on
+                            # N; N: for #494, on M (see the end of this note); M: for #482, on L; L: for #475 (design A2, owner 2026-12-08): the C and D magazines, CB1's receiver on
                             # a spine bracket (Rx 296 deg r 69, its height unchanged), C's riser tie L7 on the
                             # magazine seat, the seat's keep-in, the fill rule; B: interface revision for #282
                             # (storage lead, 2026-11-28); C: for #300, belt elevator
@@ -1176,7 +1178,20 @@ StorageBars["Y"] = (StorageBars["EndGap"], MemberGap - StorageBars["EndGap"])
 # the gantry by clamping, and their place in y is set with a gauge (RegisterY), not by a feature. Side: bar L's angles
 # on its +x face, bar M's on its -x face (clear of #390's crossing at
 # x 236..253.5; storage and control box leads 2026-12-07); the same side at the front member
-EndAngle = dict(Leg=19.05, T=3.175, H=20.0, HoleFromCorner=12.0, Slot=1.5, Side=dict(L=1, M=-1), TNutL=10.0)
+# CHANGED (#498, CS6a.3, coordinator's ruling 2026-12-09): the bars' end angles are cast 2020 corner brackets (EndBracket), four spares of
+# the control box frame's kit (TOCLUX, 17 x 20 mm, docs/wiring/bom_frame.csv; 36 spare after the box, the operator
+# panel and the tip cap), not cut and drilled steel angle (15-67, gone). The same corner and the same z SlotZ screw
+# line, so the bar's height and the straps' spacers do not change. Leg 20 along each face, legs T thick, W wide in z
+# (centred on SlotZ), two side walls SideT thick at its z edges (the cast envelope: tools/draw_wiring.py BracketW and
+# BracketLegT, tools/build_enclosure_tent.py BracketLeg; T, SideT and the hole place ASSUMED, measure the first
+# bracket), one 5.5 hole a leg HoleFromCorner from the inside corner (tools/draw_wiring.py BracketHoleIn). No slot:
+# the T-nut in the bar's side slot slides along the bar, so the end gap stays free up to where that T-nut still lies
+# inside the bar, as with the angle's slot
+EndAngle = dict(Leg=19.05, T=3.175, H=20.0, HoleFromCorner=12.0, Slot=1.5, Side=dict(L=1, M=-1), TNutL=10.0)   # the steel
+                                         # angle section, still used by 15-81 and 15-82 (#427)
+EndBracket = dict(Leg=20.0, T=3.5, W=17.0, SideT=2.0, HoleFromCorner=10.0, Slot=0.0, Side=dict(L=1, M=-1),
+                  TNutL=10.0)
+EndBracket["Z"] = (StorageBars["SlotZ"] - EndBracket["W"] / 2, StorageBars["SlotZ"] + EndBracket["W"] / 2)
 # Straps on the bars' top slots: (name, bar, (x0, x1, y0, y1), the T-nut's x, [the sole screws' (x, y)]). A strap is
 # .135 in CRS (CHANGED, rev H: 1/8 in mild steel before), StrapW wide (laser), on the bar's top (z 20 .. 20 + StrapT); its
 # T-nut hole is slotted +-1.5 in
@@ -1217,15 +1232,15 @@ def SoleOf(x, y):
 
 
 def MountBoxes():
-    """("box", ...) primitives of the bars, the end angles, the straps and the spacers (the StorageMounts keep-in)."""
-    b, a = StorageBars, EndAngle
+    """("box", ...) primitives of the bars, the end brackets, the straps and the spacers (the StorageMounts keep-in)."""
+    b, a = StorageBars, EndBracket
     out = []
     for k, (x0, x1) in b["X"].items():
         out.append(("box", x0, x1, b["Y"][0], b["Y"][1], 0.0, b["H"]))
         s = a["Side"][k]
         ax = (x1, x1 + a["Leg"]) if s > 0 else (x0 - a["Leg"], x0)
-        out.append(("box", ax[0], ax[1], 0.0, a["Leg"], 0.0, a["H"]))
-        out.append(("box", ax[0], ax[1], MemberGap - a["Leg"], MemberGap, 0.0, a["H"]))
+        out.append(("box", ax[0], ax[1], 0.0, a["Leg"], a["Z"][0], a["Z"][1]))      # CHANGED (#498): the brackets
+        out.append(("box", ax[0], ax[1], MemberGap - a["Leg"], MemberGap, a["Z"][0], a["Z"][1]))
     for nm_, bar_, (x0, x1, y0, y1), tx_, screws_ in SoleJoints:
         out.append(("box", x0, x1, y0, y1, b["H"], b["H"] + StrapT))
         for sx_, sy_ in screws_:

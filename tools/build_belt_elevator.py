@@ -212,7 +212,7 @@
 #   mill's 3/4 in R8 collet), so no seat needs a boring head. The carriers' bearings are flanged F608-2Z (McMaster
 #   57155K629, drawing read 2026-12-09: width 7.00 over the flange, flange 25 x 1.5); each flange lies on its
 #   carrier's cavity face, where #441's 608 stood 1.5 out of it, so the bearing keeps #441's place: each flange stops
-#   its bearing moving outboard, the pair locates the shaft both ways, and the spacers, the 0.2 end play and the wheel
+#   its bearing moving outboard, the pair locates the shaft both ways, and the spacers, the end play and the wheel
 #   are unchanged. 15-16 keeps a plain 608, now free to slide in its bore; its walk is bounded by its inner ring's
 #   gaps (the float check), with at least PillowWalkMin of the outer ring in the bore at either end.
 #   rail screws (C13): the MGN12 rails take an M3 in every second hole and both end holes (FX Mgn12Skip), 7 per rail
@@ -230,6 +230,14 @@
 # 2 x M3 tapped in it; at +x a machined 6061 block on the spine's -x face (15-87, SendCutSend CNC), 2 x M4 into the
 # spine's wall under the tie and 2 x M3 tapped in it for the tie. The spine's PE lug moves to z 262 (PC PeZ). The
 # joints' stiffness is in the prop (kPropX) and their S1, S2 and S3 rows are under Structure.
+#
+# Shaft plate (#496; the 12-09 cost-down CS1.2, coordinator ruling). CHANGED: the library shaft's floating 608 sits in a
+# laser 6061 .375 plate (15-113) in place of the machined block 15-16; its seat is lasered as the 21.75 pilot and reamed
+# to 22 H7 with the carriers' (storage lead's ruling F3: a 22.2 bore cut to size left the shaft's S2 bending 9 um from the
+# rule); it stands on 2 x M4 from below into square nuts in T-slots of its bottom edge. ShaftPlateChecks gates the fit
+# and, at its loosest, the shaft's bending and the carriers' loads.
+# CS1.1 (KFL08 flange units for the carriers) is not in this change: on the library's high side carriage A sweeps 2.1
+# behind the housing face, and on the cartridge the drive pulley and the library motor stand 0.5 off both faces.
 
 import csv
 import math
@@ -271,7 +279,11 @@ def LoadGenerator(name):
 
 IF = LoadGenerator("build_stowage_interface.py")
 
-Version = "v20261209-R"     # CHANGED (#497): no owner hole work in the laser parts; v20261209-Q (#494): the cage lock is McMaster 99607A273, M3 x 16 uncut on a 2.0 printed
+Version = "v20261209-T"     # CHANGED (#497): no owner hole work in the laser parts (merged onto S).
+                            # v20261209-S (#498): spacers 0.15 short with shim rings (15-73 to 15-79 v03), the bars'
+                            # end angles 15-67 replaced by cast 2020 brackets; interface revision O.
+                            # v20261209-R (#496): the library shaft plate 15-113 (laser, 15-16 retired);
+                            # v20261209-Q (#494): the cage lock is McMaster 99607A273, M3 x 16 uncut on a 2.0 printed
                             # boss on the fin socket, its head modelled as a 6 x 3.5 collar and a 7.5 x 3 knurl;
                             # interface revision N (the library's
                             # host fill limit 42); v20261209-P (#482): the library cages built (CG), the ear keys, the idler
@@ -318,7 +330,9 @@ PartFiles = {
     "LibIdlerCheekPlain": "15-68_Lib_idler_cheek_plain_v05_6061_6.35mm_1pcs_laser",
     # CHANGED (#436): v04, the blind 22 H7 seat with a 19.6 lip hole (the floating bearing); the owner mills it
     # CHANGED (#481): v07, the seat a 22 H7 through bore (21.75 pilot, reamed), no lip
-    "ShaftBlockLib": "15-16_Lib_shaft_block_v07_6061_10mm_1pcs_machined",
+    # CHANGED (#496): 15-16 is RETIRED (as 15-36 by #427; its number is not reused): the floating 608's plate is the
+    # laser part 15-113
+    "ShaftBlockLib": "15-113_Lib_shaft_plate_v01_6061_9.53mm_1pcs_laser",
     "RailStopLib": "15-17_Lib_rail_stop_v04_1018_bar_0.1875x1.25in_2pcs_stock",
     # CHANGED (#440): v04, the ear behind the pad arm's root block
     # CHANGED (#497): v07, every hole lasered or SendCutSend-tapped (the upper part 0.15 wider each side; plate A's
@@ -368,13 +382,13 @@ PartFiles = {
     # CHANGED (#427): 15-36 is retired: the cartridge's carriers are 15-31 (BearingCarrier)
     # ADDED (#441): the printed spacers that locate the drive and worm shafts against their bearings' inner rings
     # CHANGED (#482, C16): v02, each marked with its number as edge notches (SpacerTally)
-    "DriveSpacerFace": "15-73_Lib_drive_spacer_face_v02_1pcs_N0.4_PETG",
-    "DriveSpacerHub": "15-74_Lib_drive_spacer_hub_v02_1pcs_N0.4_PETG",
-    "DriveSpacerFaceCart": "15-75_Cart_drive_spacer_face_v02_1pcs_N0.4_PETG",
-    "DriveSpacerHubCart": "15-76_Cart_drive_spacer_hub_v02_1pcs_N0.4_PETG",
-    "WormSpacerLeft": "15-77_Worm_spacer_left_v02_2pcs_N0.4_PETG",
-    "WormSpacerRib": "15-78_Lib_worm_spacer_rib_v02_1pcs_N0.4_PETG",
-    "WormSpacerRibCart": "15-79_Cart_worm_spacer_rib_v02_1pcs_N0.4_PETG",
+    "DriveSpacerFace": "15-73_Lib_drive_spacer_face_v03_1pcs_N0.4_PETG",
+    "DriveSpacerHub": "15-74_Lib_drive_spacer_hub_v03_1pcs_N0.4_PETG",
+    "DriveSpacerFaceCart": "15-75_Cart_drive_spacer_face_v03_1pcs_N0.4_PETG",
+    "DriveSpacerHubCart": "15-76_Cart_drive_spacer_hub_v03_1pcs_N0.4_PETG",
+    "WormSpacerLeft": "15-77_Worm_spacer_left_v03_2pcs_N0.4_PETG",
+    "WormSpacerRib": "15-78_Lib_worm_spacer_rib_v03_1pcs_N0.4_PETG",
+    "WormSpacerRibCart": "15-79_Cart_worm_spacer_rib_v03_1pcs_N0.4_PETG",
     # CHANGED (#430): v04, the head's slot down the +x wall and 2 x M4 tapped in the -x wall
     # CHANGED (#436): v05, the spigot clamp's 2 x 4.5 holes in the -x wall
     # CHANGED (#460): v07, the rail holes; CHANGED (#458): v08, the tie bracket's 2 x M4 and the PE lug at z 262
@@ -435,7 +449,7 @@ PartFiles = {
     "CageLeg": "15-104_Lib_cage_leg_v01_4pcs_N0.4_PETG",
     "LibIdlerGuard": "15-105_Lib_idler_guard_v01_1pcs_N0.4_PETG",
     "CartIdlerGuard": "15-106_Cart_idler_guard_v01_1pcs_N0.4_PETG",
-    "BarEndAngle": "15-67_Storage_bar_end_angle_v01_steel_angle_0.75x0.75x0.125in_4pcs_stock",
+    # REMOVED (#498, CS6a.3): 15-67, the bar end angles; four cast 2020 corner brackets (bought, the box kit's spares)
     # ADDED (#436): the cartridge spine's spigot on the saddle, and the C and D tubes as printed parts
     "CartSaddleSpigot": "15-60_Cart_saddle_spigot_v02_1018_bar_0.5in_1pcs_stock",     # CHANGED (#460): rail grooves
     # CHANGED (#475): v03, lift-out magazines: comb ledges, the key notch, new feet (TubeZ0), C's rim lead-in
@@ -601,9 +615,18 @@ P = dict(
     # bearing is a flanged F608, McMaster 57155K629 (608-2Z, drawing read 2026-12-09: flange OD 25.0 x 1.5, width 7.00
     # over the flange). The flange lies on the carrier's cavity face, where #441's 608 stood 1.5 out of it, so the body
     # is SeatDepth608 in the bore and each bearing keeps #441's place: the flange stops it moving outboard, each of the
-    # pair takes the thrust toward its own side, and the spacers, the 0.2 end play and the wheel do not move.
+    # pair takes the thrust toward its own side, and the spacers, the end play and the wheel do not move.
     # F608Flange: (OD, thickness)
-    SeatDepth608=5.5, F608Flange=(25.0, 1.5), Spacer608=(4.05, 6.0), EndPlayEach=0.1,
+    SeatDepth608=5.5, F608Flange=(25.0, 1.5), Spacer608=(4.05, 6.0), EndPlayEach=0.15,
+    # CHANGED (#498, CS4.4, coordinator's ruling 2026-12-09): no sanding. Every printed spacer (15-73 to 15-79, v03) is
+    # EndPlayEach 0.15 short (0.1 before), so a shaft's end play with its two spacers is 0.30 as drawn and at least
+    # 0.10 with both printed SpacerLenTol long: never tight, never sanded. Read with feelers at assembly; over 0.3, stock
+    # 304 shim rings, n x 0.1 on one spacer, bring it back into 0.1..0.3. Each ring's OD stays inside its bearing's
+    # inner-ring abutment (da min..da max; an 8 x 14 or 6 x 12 DIN 988 ring would rub the shield): Misumi standard
+    # shim rings, part numbers read on us.misumi-ec.com 2026-12-09 (Shim Rings - Standard, 304H, pack of 10, 4 days to
+    # ship; the page showed no price without an account): ShimRings (bore, OD, thickness, part number)
+    SpacerLenTol=0.1,       # ASSUMED: a printed spacer's length within +-0.1
+    ShimRings={"608": (8.0, 12.0, 0.1, "PACK10-CIMRS8-12-0.1"), "626": (6.0, 10.0, 0.1, "PACK10-CIMRS6-10-0.1")},
     # ADDED (#441): cross-located worm shafts. SKF 626-2Z (skf.com, read 2026-12-08): D2 16.5, da 8.4..11, Da max 16.6,
     # C0 0.95 kN. The left 626 sits flush with the left wall's cavity face against a Lip626 lip, the rib's 626 against a
     # Lip626 shoulder on the rib's +u side, both with a 2 x LipR626 hole
@@ -888,7 +911,17 @@ LA = dict(
     CheekScrewL=12.0, CheekScrewHead=(4.5, 2.5), CheekScrewSize="M2.5", HeadWebX1=126.0, EdgeWallMin=1.75, EdgeLoadFrac=0.10,
     IdPul=dict(ToothW=7.0, FlangeR=8.0, FlangeT=1.0, HubR=6.5, HubL=6.5, BoreR=2.5),
     Brg625=(5.0, 16.0, 5.0), Brg625C0=380.0, BrgSF=1.5,
-    PillowT=10.0,           # CHANGED from 9 for the library block: 48.7 tall / 10 = 4.9, under the 6x rule
+    # CHANGED (#496, the 12-09 cost-down CS1.2; storage lead's ruling F3): the floating 608's block is a laser 6061
+    # .375 plate (15-113, was 15-16 machined). Its seat is lasered as the 21.75 pilot (PilotAllowBy) and reamed by the
+    # owner to 22 H7 in the same set-up as the four 15-31 seats (the idler cheeks' precedent, #480); ShaftBoreD is the
+    # finished seat, 22.000..22.021 (H7Up) on the 608's 22 0/-0.009 (Brg608OD), the 608 floating on its outer ring.
+    # (A 22.2 bore cut to size was tried first: at its largest the play left the shaft's S2 bending 9 um from the rule.)
+    # 2 x M4 flat head from below into DIN 562 thin square nuts (s 7.0 x m 2.2, McMaster 97259A112) in T-slots of its
+    # bottom edge, at ShaftSlotX either side of the shaft (SI.SoleHoles, 15-16's two holes); ShaftNutFit round the nut.
+    # ShaftMeshAllow: the wheel's allowed move toward the worm (ASSUMED: KHK lists no PG1 centre-distance tolerance on
+    # the pages read)
+    PillowT=0.375 * 25.4, ShaftBoreD=22.0, Brg608OD=(21.991, 22.0), ShaftMeshAllow=0.10,
+    ShaftSlotX=8.0, ShaftSlotLen=12.0, ShaftNut=(7.0, 2.2), ShaftNutZ=5.0, ShaftNutFit=0.3, ShaftScrewL=16.0,
     # ADDED (#436, storage lead): 15-16 holds the shaft's floating bearing, a plain 608. CHANGED (#481, teardown C9):
     # its seat is a 22 H7 through bore reamed from a 21.75 pilot (was blind 8.5 deep with a 19.6 lip on the -y face).
     # The outer ring slides in the bore; the bearing's walk is bounded by its inner ring's gaps to the drive flange
@@ -1659,8 +1692,18 @@ def ShaftAndBlocks(g, tower, pin, sx, wy, ang):
         b0 = yb + (t - b608[2]) / 2
         # CHANGED (#481, teardown C9): a 22 H7 through bore, reamed (was #436's blind seat from +y with a 19.6 lip
         # hole on -y); the floating 608 slides in it
-        blk = Box(sx - w, sx + w, yb, yb + t, z0, P["ShaftZ"] + b608[1] / 2 + 4).cut(
-            CylY(b608[1] / 2, yb - 1, yb + t + 1, sx, P["ShaftZ"]))
+        # CHANGED (#496): a laser plate (15-113), its seat LA ShaftBoreD (a 21.75 pilot reamed), 4.0 over it; T-slots in its bottom
+        # edge for the M4 square nuts (was 15-16, machined, its base tapped M4)
+        rB = LA["ShaftBoreD"] / 2
+        blk = Box(sx - w, sx + w, yb, yb + t, z0, P["ShaftZ"] + rB + 4).cut(
+            CylY(rB, yb - 1, yb + t + 1, sx, P["ShaftZ"]))
+        for dx in (-LA["ShaftSlotX"], LA["ShaftSlotX"]):
+            cl = FastData["M4"]["Clear"] / 2
+            blk = blk.cut(Box(sx + dx - cl, sx + dx + cl, yb - 1, yb + t + 1, z0 - 1, z0 + LA["ShaftSlotLen"]))
+            nw = (LA["ShaftNut"][0] + LA["ShaftNutFit"]) / 2
+            blk = blk.cut(Box(sx + dx - nw, sx + dx + nw, yb - 1, yb + t + 1, z0 + LA["ShaftNutZ"],
+                              z0 + LA["ShaftNutZ"] + LA["ShaftNut"][1] + LA["ShaftNutFit"]))
+        blk = blk.removeSplitter()
         # CHANGED (v3, review): the pillow block is 6061 (it carries the belt's sustained pull; PETG would creep)
         items.append(Item("ShaftBlock%s_y%.0f" % (tower.capitalize(), yb), grp, blk, "cut", TolBlue, None,
                           "ShaftBlockLib"))
@@ -2737,7 +2780,7 @@ CG = dict(
     # before, under its tap hole / 2 + 0.056 in = 2.72)
     Pins=dict(A=((69.0, 174.5), (76.0, 174.5)), B=((69.0, 207.25), (76.0, 207.25))), PinL=6.0, PinHole=3.3,
     # the peg under the base ring (r, deg) into the fin socket's hole (PegHole, its radius, from SocketHoleZ0); the
-    # socket on the fin's -x face; the lock: a knurled M3 x 14 thumb screw along +x through the socket's -x wall, the
+    # socket on the fin's -x face; the lock: a knurled M3 thumb screw (x 16 since #494) along +x through the socket's -x wall, the
     # peg and into the socket's +x wall, so the peg hangs on the screw in double shear (CHANGED, #482 review: M3 x 9
     # into the peg only; the socket 2 lower, the peg 2.5 longer, so 3.85 of peg stays under the screw's hole).
     # CHANGED (#482, second review): the peg r 3.5 (was 3.0) for its net section across the layers, peg A at 119 deg
@@ -2752,8 +2795,8 @@ CG = dict(
     # collar, M3 x 16 under the collar, in stock; read 2026-12-09), used uncut (no cutting, drilling or tapping beyond
     # assembly, the owner's goal): no stocked knurled M3 x 14 was found. Its head is a 6 x 3.5 collar and a 7.5 x 3
     # knurl (the page's drawing); was one 8 x 5 cylinder (McMaster 92545A, low profile, 5 to 7 weeks). The collar seats
-    # on a printed boss (LockBoss: radius, height) on the socket's -x face round the hole, so the 16 ends where the 14
-    # did (tip 2.0 off the fin) with 2.0 more thread in the socket's -x wall. DIN 464 (McMaster 92558A340, a 12 x 2.5
+    # on a printed boss (LockBoss: radius, height) on the socket's -x face round the hole; its tip ends about 3.6 to
+    # 4.1 off the fin with about 3.0 to 3.5 of thread in the +x wall (#495 review), and 2.0 more thread in the -x wall. DIN 464 (McMaster 92558A340, a 12 x 2.5
     # knurl on a 6 x 5 collar) was tried and rejected: its knurl came 0.46 from the base ring, under LiftGap 1.0
     LockZ=91.0, LockL=16.0, LockHead=(6.0, 3.5, 7.5, 3.0), LockHole=3.3, LockBoss=(3.5, 2.0),
     # ADDED (#482 review): the socket's anti-rotation lip, in the fin's plane against the fin's y edge (A: its -y edge,
@@ -3698,10 +3741,10 @@ def SolePlate(name):
 
 
 def MountParts():
-    """ADDED (#442): the bars, their end angles, the straps and their spacers (SI mounts section), group StorageMounts.
+    """ADDED (#442): the bars, their end brackets (#498), the straps and their spacers (SI mounts section), group StorageMounts.
     Screws, T-nuts and nylocs are not modelled (BoM)."""
     items = []
-    b, a = SI.StorageBars, SI.EndAngle
+    b, a = SI.StorageBars, SI.EndBracket
     H, T, L, gap = b["H"], a["T"], a["Leg"], SI.MemberGap
     zc, rh = b["SlotZ"], SI.ScrewSizes["M5"]["Clear"] / 2
     for k, (x0, x1) in b["X"].items():
@@ -3710,18 +3753,22 @@ def MountParts():
         xf = x1 if s > 0 else x0                      # the bar's face the angles stand on
         for end, ym, sy in (("F", 0.0, 1), ("B", gap, -1)):
             yIn = ym + sy * L
-            barLeg = Box(min(xf, xf + s * T), max(xf, xf + s * T), min(ym, yIn), max(ym, yIn), 0.0, a["H"])
-            memLeg = Box(min(xf, xf + s * L), max(xf, xf + s * L), min(ym, ym + sy * T), max(ym, ym + sy * T), 0.0,
-                         a["H"])
+            barLeg = Box(min(xf, xf + s * T), max(xf, xf + s * T), min(ym, yIn), max(ym, yIn), a["Z"][0], a["Z"][1])
+            memLeg = Box(min(xf, xf + s * L), max(xf, xf + s * L), min(ym, ym + sy * T), max(ym, ym + sy * T), a["Z"][0],
+                         a["Z"][1])
             ang = barLeg.fuse(memLeg).removeSplitter()
+            # CHANGED (#498, CS6a.3): a cast 2020 corner bracket: its two legs W tall about the slot line and two
+            # triangular side walls at its z edges (the hollow between them takes the screw heads)
+            za, zb = a["Z"]
+            tri = Part.Face(Part.makePolygon([V(xf, ym, 0), V(xf, ym + sy * L, 0), V(xf + s * L, ym, 0), V(xf, ym, 0)]))
+            for w0 in (za, zb - a["SideT"]):
+                wall = tri.extrude(V(0, 0, a["SideT"]))
+                wall.translate(V(0, 0, w0))
+                ang = ang.fuse(wall)
             yh = ym + sy * a["HoleFromCorner"]
-            slot = CylX(rh, min(xf, xf + s * T) - 1, max(xf, xf + s * T) + 1, yh - a["Slot"], zc).fuse(
-                CylX(rh, min(xf, xf + s * T) - 1, max(xf, xf + s * T) + 1, yh + a["Slot"], zc)).fuse(
-                Box(min(xf, xf + s * T) - 1, max(xf, xf + s * T) + 1, yh - a["Slot"], yh + a["Slot"], zc - rh, zc + rh))
-            ang = ang.cut(slot).cut(CylY(rh, min(ym, ym + sy * T) - 1, max(ym, ym + sy * T) + 1,
-                                         xf + s * a["HoleFromCorner"], zc))
-            items.append(Item("BarEndAngle%s%s" % (k, end), "StorageMounts", ang.removeSplitter(), "steel", Dark, None,
-                              "BarEndAngle"))
+            ang = ang.cut(CylX(rh, min(xf, xf + s * T) - 1, max(xf, xf + s * T) + 1, yh, zc)).cut(
+                CylY(rh, min(ym, ym + sy * T) - 1, max(ym, ym + sy * T) + 1, xf + s * a["HoleFromCorner"], zc))
+            items.append(Item("BarBracket%s%s" % (k, end), "StorageMounts", ang.removeSplitter(), "bought", Dark))
     for jn, bar, (x0, x1, y0, y1), tx, screws in SI.SoleJoints:
         st = Box(x0, x1, y0, y1, H, H + SI.StrapT)
         yc = (y0 + y1) / 2
@@ -3772,14 +3819,15 @@ def MountChecks(g, fixed):
                "members, two MIC-6 sole plates %.2f thick, straps on the bars' top slots; parts screw onto the soles from "
                "above into SendCutSend's taps (#497; 15-16's two flat heads from below until #496's 15-113)" % SoleT)
     # ---- 1. what stands on the bench
-    benchOk = re.compile(r"^(Bar[LM]$|BarEndAngle|LibBasePlate$|CartSolePlate$|StowPointPost$|RiserTiePost$)")
+    benchOk = re.compile(r"^(Bar[LM]$|BarBracket|LibBasePlate$|CartSolePlate$|StowPointPost$|RiserTiePost$)")
     benchTies = ["TieBase_" + t for v in SI.CableTies.values() for t, p, s in v if s == "base" and
                  t not in SI.TieBaseOnPlate]
     onBench = sorted(it.Name for it in fixed if it.Role != "zone" and it.Shape.BoundBox.ZMin < 0.01)
     stray = [n for n in onBench if not benchOk.match(n) and n not in benchTies]
-    Res("  on the bench (z 0): the bars, their %d end angles, the two soles, %d adhesive tie bases and the stow and riser "
-        "tie posts (not to be built: #390 removes them); nothing else%s" % (
-            sum(1 for n in onBench if n.startswith("BarEndAngle")), sum(1 for n in onBench if n in benchTies),
+    Res("  on the bench (z 0): the bars, the two soles, %d adhesive tie bases and the stow and riser tie posts (not to "
+        "be built: #390 removes them); nothing else (the %d end brackets stand %.1f over it, #498)%s" % (
+            sum(1 for n in onBench if n in benchTies), sum(1 for it in fixed if it.Name.startswith("BarBracket")),
+            SI.EndBracket["Z"][0],
             "" if not stray else ": ALSO " + ", ".join(stray)), not stray)
     # ---- 2. every part that stood on the bench stands on a sole
     tops = {}
@@ -3840,18 +3888,27 @@ def MountChecks(g, fixed):
         Res("  %s sole: every hole's centre at least %.1f d from the outline: least %.2f d (%s at (%.1f, %.1f))" % (
             nm.lower(), SI.SoleEdgeMin, rat[0], rat[3], rat[1], rat[2]), rat[0] >= SI.SoleEdgeMin - 1e-6)
     # ---- 4. the bars between the members
-    b, a = SI.StorageBars, SI.EndAngle
+    b, a = SI.StorageBars, SI.EndBracket
     cut = b["Y"][1] - b["Y"][0]
     endMax = a["HoleFromCorner"] - a["Slot"] - a["TNutL"] / 2      # the end gap at which the T-nut leaves the bar
     gLo, gHi = cut, cut + 2 * endMax
-    Res("  bars: 2020 cut %.2f (MemberGap %.2f, PROVISIONAL; OWED at the bars, M2), %.1f off each member; the angle's "
+    Res("  bars: 2020 cut %.2f (MemberGap %.2f, PROVISIONAL; OWED at the bars, M2), %.1f off each member; the bracket's "
         "bar leg bolts to a T-nut (%.0f long, ASSUMED) in the bar's side slot, which slides along the bar, so a gap at "
         "the bar of %.2f..%.2f takes the cut bar (each end gap 0..%.1f); the box-end reading (about 460.9) and "
         "MemberGap inside" % (cut, SI.MemberGap, b["EndGap"], a["TNutL"], gLo, gHi, endMax),
         gLo <= 460.9 <= gHi and gLo <= SI.MemberGap <= gHi)
-    out.append("  bar end angles: steel angle %.2f x %.2f x %.3f, %.0f tall, on the member's inner-face slot and the bar's "
-               "side slot at z %.0f (M1 owed: a bench-level 2020 member with its inner slot at z 10 is ASSUMED); bar L's "
-               "on its +x face, bar M's on its -x face" % (a["Leg"], a["Leg"], a["T"], a["H"], b["SlotZ"]))
+    out.append("  bar end brackets (#498, CS6a.3): cast 2020 corner brackets, legs %.0f, %.1f thick, %.0f wide in z (%.1f..%.1f, "
+               "about the slot line z %.0f), holes %.0f from the inside corner (ASSUMED until one is measured; the "
+               "control box kit's spares, 17 x 20 mm), on the member's inner-face slot and the bar's side slot. The "
+               "gantry is 2020 with a 6 mm slot (enclosure interface Member, MEAS, ADR-0015); M1 owed: a bench-level "
+               "lower member with its inner slot at z 10 facing the bar is ASSUMED. The screw line is the angle's z %.0f "
+               "and the bar's top stays at z %.0f, so the straps and their spacers (%.2f) do not change; bar L's on its "
+               "+x face, bar M's on its -x face. OWED (measure the first bracket): with both holes %.0f from the "
+               "corner, two M5 socket heads (8.5 x 5) meet near it; the box frame joins its members with the same kit "
+               "brackets and the kit's screws in the same two-leg pattern (tools/draw_wiring.py), so the bracket as "
+               "bought admits them, and the hole place here is the ASSUMED one" % (a["Leg"], a["T"], a["W"], a["Z"][0], a["Z"][1], b["SlotZ"],
+                                                    a["HoleFromCorner"], b["SlotZ"], b["H"], SI.SpacerL,
+                                                    a["HoleFromCorner"]))
     mounts = [it for it in fixed if it.Group == "StorageMounts"]
     soles = [byName["LibBasePlate"], byName["CartSolePlate"]]
     gaps = []
@@ -3871,7 +3928,7 @@ def MountChecks(g, fixed):
             gaps.append((m.Shape.distToShape(o.Shape)[0], m.Name, o.Name))
     gaps.sort()
     bmin = gaps[0] if gaps else (99.0, "-", "-")
-    Res("  the bars, end angles, straps and spacers to every other fixed part: nearest %.2f (%s to %s); next %s" % (
+    Res("  the bars, end brackets, straps and spacers to every other fixed part: nearest %.2f (%s to %s); next %s" % (
         bmin[0], bmin[1], bmin[2], ", ".join("%.2f %s/%s" % g_ for g_ in gaps[1:5])), bmin[0] >= 1.0 - 1e-6)
     fr = [p for n_, p, ax_ in SI.IMotorRoute if n_ == "floor run"][0]
     frS = Box(*fr[1:7])
@@ -3885,9 +3942,9 @@ def MountChecks(g, fixed):
         "(BoxSlideClear line %.3f)" % (dI, xMax, SI.Frame["BoxLeft"] - SI.BoxSlideClear),
         dI >= 1.0 - 1e-6 and xMax <= SI.Frame["BoxLeft"] - SI.BoxSlideClear + 1e-6)
     yBack = SI.UBackY
-    dAng = min(it.Shape.BoundBox.YMin for it in mounts if it.Name.startswith("BarEndAngle") and it.Name.endswith("B")) \
+    dAng = min(it.Shape.BoundBox.YMin for it in mounts if it.Name.startswith("BarBracket") and it.Name.endswith("B")) \
         - (yBack + 3.0)
-    Res("  the U cable's back channel at y %.1f (r 3, OD ASSUMED 6) to the back end angles: %.2f (at least 3, control box "
+    Res("  the U cable's back channel at y %.1f (r 3, OD ASSUMED 6) to the back end brackets: %.2f (at least 3, control box "
         "lead)" % (yBack, dAng), dAng >= 3.0 - 1e-6)
     # ---- 5. the straps
     out.append("  straps (%s): %d short (15-85, one width since #482) and %d bridge (15-66), %.3f CRS on the bars' tops; each sole screw an "
@@ -4839,6 +4896,7 @@ ClampLabel = ("library belt clamp plate and rack to the tab: 2 x M3 through both
               "thread-forming in printed pilots")
 TabLabel = ("library tab to its carriage plate: 3 x M3 along y, tab A into DIN 562 square nuts in its end, tab B "
             "thread-forming in printed pilots")
+ShaftPlateLabel = "library shaft plate 15-113 to the sole: 2 x M4 flat head from below, into square nuts"   # (#496)
 
 
 def F_(label, size, kind, p0, d, L, stack, mover=None, note=""):
@@ -4873,7 +4931,7 @@ FX = dict(
     # fin to spine tube: 2 x M4 socket head from the fin's -x face, tapped in the tube's -x wall (z), the tips short of
     # the beam cables in the bore (x >= 63.5)
     FinScrewZ=(180.0, 290.0), FinScrewL=10.0,
-    # spine foot to the sole: two angles 15-81 (3/4 x 3/4 x 1/8 in, as 15-67) on the foot's y faces over x FootAngleX,
+    # spine foot to the sole: two angles 15-81 (3/4 x 3/4 x 1/8 in, SI.EndAngle) on the foot's y faces over x FootAngleX,
     # each with 1 x M5 into the foot (tapped, FootAngleScrewZ, depth FootAngleTap) and 1 x M5 into the sole (tapped,
     # FootAngleSoleOff out from the foot's face)
     # (x 67.4: 1.1 off the library blocks' sweep at x 68.5)
@@ -5178,12 +5236,12 @@ def FixedFasteners(g):
                     [("LibHeadPlate", "clear"), ("IdlerCheek_" + side, "sqnut", seat_)])
             f_.SlotPast = LA["IdlerTakeUp"] + SqNutPast
             out.append(f_)
-    # 15-16 to the sole (from below; SI.SoleHoles M4csk at y > 170)
+    # the shaft plate 15-113 to the sole (from below; SI.SoleHoles M4csk at y > 170). CHANGED (#496): into square nuts
+    # in its T-slots (was tapped in 15-16's base)
     for x_, y_, kind in SI.SoleHoles["Library"]:
         if kind == "M4csk" and y_ > 170.0:
-            out.append(F_("library shaft block 15-16 to the sole: 2 x M4 flat head from below", "M4", "FHCS",
-                          V(x_, y_, 0.0), ZP, SoleT + FX["CarrierTap"],
-                          [("LibBasePlate", "csk"), ("ShaftBlockLib_y%.0f" % P["LibShaftBlocks"][0], "tap")]))
+            out.append(F_(ShaftPlateLabel, "M4", "FHCS", V(x_, y_, 0.0), ZP, LA["ShaftScrewL"],
+                          [("LibBasePlate", "csk"), ("ShaftBlockLib_y%.0f" % P["LibShaftBlocks"][0], "slot")]))
     # carriers to the soles (SI.SoleHoles M4tap), library then cartridge
     # CHANGED (#497, storage lead's ruling (d)): reversed: M4 button heads from above on the carrier's foot (a through
     # hole, SendCutSend CNC), tapped in the sole by SendCutSend; no countersink in the sole's bench face (rule 1)
@@ -5353,7 +5411,7 @@ def FixedFasteners(g):
                           FX["Mgn7L"], [("Rail" + k, "bought"),
                                         ("CartSaddle" if inSaddle else "CartSpine", "tap",
                                          (1.0 if inSaddle else 0.0))]))
-    # ---- mounts (#442): straps to the soles and the bars, the bar end angles (their holes are #442's)
+    # ---- mounts (#442): straps to the soles and the bars, the bar end brackets (#498)
     H = SI.StorageBars["H"]
     for jn, bar, (bx0, bx1, by0, by1), tx, screws in SI.SoleJoints:
         nmS = "Strap" + jn
@@ -5366,19 +5424,19 @@ def FixedFasteners(g):
                           [(nmS, "clear"), ("Spacer%s%d" % (jn, n_ + 1), "bought"), (sole, "tap", 1.0)]))
         out.append(F_("straps to the bars: 1 x M5 into a T-nut in the bar's top slot each", "M5", "SHCS",
                       V(tx, (by0 + by1) / 2, H + SI.StrapT), ZN, SI.StrapT + 4.0, [(nmS, "slot"), ("Bar" + bar, "bought")]))
-    a_ = SI.EndAngle
+    a_ = SI.EndBracket
     for k_, (bx0, bx1) in SI.StorageBars["X"].items():
         s_ = a_["Side"][k_]
         xf = bx1 if s_ > 0 else bx0
         for end, ym, sy in (("F", 0.0, 1), ("B", SI.MemberGap, -1)):
-            nmA = "BarEndAngle%s%s" % (k_, end)
+            nmA = "BarBracket%s%s" % (k_, end)
             yh = ym + sy * a_["HoleFromCorner"]
-            out.append(F_("bar ends to the lower members: a steel angle each end, 1 x M5 and a T-nut in each leg", "M5",
-                          "SHCS", V(xf + s_ * a_["T"], yh, SI.StorageBars["SlotZ"]), V(-s_, 0, 0), a_["T"] + 4.0,
-                          [(nmA, "slot"), ("Bar" + k_, "bought")]))
-            out.append(F_("bar ends to the lower members: a steel angle each end, 1 x M5 and a T-nut in each leg", "M5",
+            out.append(F_("bar ends to the lower members: a cast corner bracket each end, 1 x M5 and a T-nut in each leg",
+                          "M5", "SHCS", V(xf + s_ * a_["T"], yh, SI.StorageBars["SlotZ"]), V(-s_, 0, 0), a_["T"] + 4.0,
+                          [(nmA, "bought"), ("Bar" + k_, "bought")]))
+            out.append(F_("bar ends to the lower members: a cast corner bracket each end, 1 x M5 and a T-nut in each leg", "M5",
                           "SHCS", V(xf + s_ * a_["HoleFromCorner"], ym + sy * a_["T"], SI.StorageBars["SlotZ"]),
-                          V(0, -sy, 0), a_["T"] + 4.0, [(nmA, "clear"), ("LowerMember" + end, "bought")]))
+                          V(0, -sy, 0), a_["T"] + 4.0, [(nmA, "bought"), ("LowerMember" + end, "bought")]))
     return out
 
 
@@ -6373,7 +6431,8 @@ def LibStructural(g, fixed):
         Rp = F * a_ / Ls_
         STR["ShaftBlockRp" + case] = Rp          # ADDED (#473): for LigamentChecks
         Row("ShaftBlockLib (6061)", case, "%.1f N" % Rp, None, None,
-            max(Rp / (22.0 * 7.0), Rp / (P["ShaftBlockW"] * LA["PillowT"])), Sa, "608 seat and section")
+            max(Rp / (LA["ShaftBoreD"] * LA["PillowWalkMin"]), Rp / (P["ShaftBlockW"] * LA["PillowT"])), Sa,
+            "608 bore and section")
     # S3 at the head plate's corner and the cheek's bottom corner
     F3 = LA["HandN"]
     Lsp = geo["head"][1] - z0
@@ -6465,6 +6524,107 @@ def ArmRootLoads(key, pad, M, F):
     C = T * (hp * sum(hs) / sum(x * x for x in hs) - 1.0)   # the ear's push on the block's bottom edge
     return dict(screw=sc, pin=math.hypot(T, F) / len(pins), T=T, bear=C / (2.0 * LA["RootBlockX"]))
 
+def ShaftPlateChecks(g, fixed):
+    """ADDED (#496): the floating 608 in the shaft plate 15-113's laser bore (the storage lead's gates): the outer ring
+    slides at the smallest bore, and at the largest the shaft rises by the bore's radial play before the 608 bears.
+    The shaft on the two F608s (s 0 and Ls from the low one) and the floating 608 (s3), the drive pulley's pull F up at
+    sF; the 608's reaction comes in once the overhang has risen the play there (superposition, Euler-Bernoulli, the
+    303 shaft at E 193 GPa). Gives the shaft's bending and the carriers' loads; the larger carrier load goes to
+    LigamentChecks (STR LibCarrierS1, LibCarrierS2)."""
+    out, bad = ["  Library shaft plate %s: the floating 608 in a laser bore (ADDED, #496)" % "15-113"], 0
+
+    def Say(s_, ok=None):
+        out.append("  " + s_ + ("" if ok is None else ("  ok" if ok else "  FAILED")))
+        return 0 if ok is None or ok else 1
+
+    b608 = P["B608"]
+    lip8 = b608[2] - P["SeatDepth608"]
+    yLo = P["LibWheelY"] + P["Hv"][0] + lip8 + b608[2] / 2
+    yHi = P["LibWheelY"] + P["Hv"][1] - lip8 - b608[2] / 2
+    yP = P["LibShaftBlocks"][0] + LA["PillowT"] / 2
+    Ls, sF, s3 = yHi - yLo, LA["LoopY"] - yLo, yP - yLo
+    EI = 193000.0 * math.pi * P["ShaftD"] ** 4 / 64
+    Zs = math.pi * P["ShaftD"] ** 3 / 32
+
+    def Defl(loads, at):
+        # supports at 0 and Ls; loads [(s, P up)]; the deflection (up) at each s of 'at'
+        rL = -sum(f * x for x, f in loads) / Ls
+        r0 = -sum(f for _, f in loads) - rL
+        fs = [(0.0, r0), (Ls, rL)] + list(loads)
+        n = 8000
+        h = max([x for x, _ in fs] + list(at)) / n
+        ys, sl, y = [0.0], 0.0, 0.0
+        for i in range(n):
+            x = (i + 0.5) * h
+            sl += sum(f * (x - xf) for xf, f in fs if xf <= x) / EI * h
+            y += sl * h
+            ys.append(y)
+        c1 = -ys[int(round(Ls / h))] / Ls
+        return [ys[int(round(a / h))] + c1 * a for a in at]
+
+    whang = sum(sum(Weight(it) for it in LibCarriage(g, k, g["LibPMax"])) + LA["StackN"] for k in "AB")
+    tB = LA["BeltT0"] + LA["BeltTol"]
+    Fd = {"S1": 2 * tB + whang, "S2": 2 * (tB + LA["StallN"]) + whang}       # as LibStructural's drive shaft rows
+    c3 = -Defl([(s3, -1.0)], [s3])[0]
+    bMin, bMax = LA["ShaftBoreD"], LA["ShaftBoreD"] + H7Up[LA["ShaftBoreD"]]
+    odMin, odMax = LA["Brg608OD"]
+    res = {}
+    for gap in (0.0, (bMax - odMin) / 2):
+        for case, F in Fd.items():
+            d3 = Defl([(sF, F)], [s3])[0]
+            r3 = max(0.0, (d3 - gap) / c3)
+            rL = -(F * sF - r3 * s3) / Ls
+            r0 = -(F - r3) - rL
+            m = max(abs(F * (sF - Ls) - r3 * (s3 - Ls)), abs(r3 * (s3 - sF)))
+            res[(gap, case)] = dict(F=F, rise=d3, p608=r3, lo=-r0, hi=-rL, sig=m / Zs)
+    gMax = (bMax - odMin) / 2
+    w = res[(gMax, "S2")]
+    w1 = res[(gMax, "S1")]
+    w0 = res[(0.0, "S2")]
+    okS = bMin - odMax >= -1e-9
+    bad += Say("slide: the seat 22 H7 (%.3f..%.3f, reamed from the laser's 21.75 pilot) on the 608's %.3f..%.3f OD is "
+               "a clearance fit, %.3f to %.3f, as #481's reamed seats: the outer ring slides" % (
+                   bMin, bMax, odMin, odMax, bMin - odMax, bMax - odMin), okS)
+    okB = w["sig"] <= LA["SSt"] + 1e-9 and w["p608"] > 0.0
+    bad += Say("play: at the loosest fit the 608 has %.4f radial play. The shaft (F608s at y %.1f and %.1f, the 608 at "
+               "%.1f, the pulley's pull at %.1f, %.0f N at S1 and %.0f N at S2) rises %.3f there at S1 and %.3f at S2 "
+               "without it, so the 608 bears %.0f N at S1 and %.0f N at S2; the shaft's bending is %.0f MPa at S1 and %.0f "
+               "MPa at S2 against %.0f allowed (LA SSt; with no play %.0f MPa at S2). Not modelled: the bore's height "
+               "against the two F608s (each part's +-0.127), which over-constrains the shaft on three bearings; a "
+               "follow-up gates it (the issue named in the PR)" % (
+                   gMax, yLo, yHi, yP, LA["LoopY"], w1["F"], w["F"], w1["rise"], w["rise"], w1["p608"], w["p608"],
+                   w1["sig"], w["sig"], LA["SSt"], w0["sig"]), okB)
+    # the play against the worm mesh and the bearing tilt rows: the shaft's deflection at the wheel and its slope at
+    # each F608, under the pull and the 608's reaction, with no play and with the largest play (the F608s hold the
+    # shaft, so the play is taken up by the overhang's bending, not by a swing)
+    sW = P["LibWheelY"] - yLo
+    dd = 0.05
+    tilt = {}
+    for gap in (0.0, gMax):
+        r_ = res[(gap, "S2")]
+        lo_ = [(sF, r_["F"]), (s3, -r_["p608"])]
+        ys_ = Defl(lo_, [sW, dd, Ls - dd, Ls + dd])
+        tilt[gap] = (ys_[0], abs(ys_[1] - 0.0) / dd, abs(ys_[3] - ys_[2]) / (2 * dd))
+    dW = tilt[gMax][0]
+    okT = abs(dW) <= LA["ShaftMeshAllow"] + 1e-9
+    tg = SI.BearingTiltGuide / 60.0 * math.pi / 180.0
+    bad += Say("mesh: at S2 the shaft's deflection at the wheel (y %.1f, between the F608s) is %.3f with the largest "
+               "play and %.3f with none (+ toward the worm), against %.2f allowed (ASSUMED: KHK lists no centre-distance "
+               "tolerance for PG1 on the pages read; the housing is printed at the mounting distance + 0.1)" % (
+                   P["LibWheelY"], dW, tilt[0.0][0], LA["ShaftMeshAllow"]), okT)
+    tl, th = tilt[gMax][1], tilt[gMax][2]
+    Say("bearing tilt: at S2 the shaft's slope at the low and high F608 is %.2f and %.2f mrad with the largest play "
+        "(%.2f and %.2f with none), against the %.0f arcmin guideline (%.2f mrad; SI.BearingTiltGuide): %s; it adds to "
+        "the bowed sole's tilt below, at a stall only" % (
+            1000.0 * tl, 1000.0 * th, 1000.0 * tilt[0.0][1], 1000.0 * tilt[0.0][2], SI.BearingTiltGuide, 1000.0 * tg,
+            "under it" if max(tl, th) <= tg else "OVER it, reported"))
+    STR["LibCarrierS1"] = max(abs(w1["lo"]), abs(w1["hi"]))
+    STR["LibCarrierS2"] = max(abs(w["lo"]), abs(w["hi"]))
+    Say("loads: with that play the high F608's carrier takes %.0f N up and the low one's %.0f N down at S2 (%.0f and %.0f "
+        "at S1); the larger goes to the carriers' seat ligament rows (LigamentChecks), the seats rigid both ways" % (
+            w["hi"], -w["lo"], w1["hi"], -w1["lo"]))
+    return out, bad
+
 
 def WormStageChecks(g, fixed, refs, s2):
     """ADDED (#441): the worm stages' wheel pin, hold-down, axial location of both shafts, the crash bound (#446) and
@@ -6553,28 +6713,42 @@ def WormStageChecks(g, fixed, refs, s2):
         k1 = G_("WormSpacerLeft", "Worm")
         k2 = G_("WormSpacerRib", "Worm")
         playD, playW = d1 + d2, w1 + w2
-        okD = 0.1 - 1e-6 <= playD <= 0.3 + 1e-6 and c1 < 1e-6 and c2 < 1e-6
-        okW = 0.1 - 1e-6 <= playW <= 0.3 + 1e-6 and k1 < 1e-6 and k2 < 1e-6
+        # CHANGED (#498, CS4.4): as drawn 0.30; at worst (both spacers SpacerLenTol long) still 0.1 or more, so never
+        # tight; the most shim rings a shaft takes (both short) to come back to 0.3
+        tl = 2 * P["SpacerLenTol"]
+        th = P["ShimRings"]["608"][2]
+        nD = max(0, math.ceil((playD + tl - 0.3) / th - 1e-6))
+        nW = max(0, math.ceil((playW + tl - 0.3) / th - 1e-6))
+        okD = playD - tl >= 0.1 - 1e-6 and playD + tl - nD * th <= 0.3 + 1e-6 and c1 < 1e-6 and c2 < 1e-6
+        okW = playW - tl >= 0.1 - 1e-6 and playW + tl - nW * th <= 0.3 + 1e-6 and k1 < 1e-6 and k2 < 1e-6
         sw = {n: byName[tw + n].Shape.BoundBox.XLength if tw == "Lib" else byName[tw + n].Shape.BoundBox.YLength
               for n in ("WormSpacerLeft", "WormSpacerRib")}
         tname = "library" if tw == "Lib" else "cartridge"
         bad += Say("%s drive shaft: cross-located at its two F608s (#481: through seats, each flange on its carrier's "
                    "cavity face stops that bearing moving outboard); spacers on the wheel's "
-                   "face and hub end touch them, and leave %.2f and %.2f to the inner rings: end play %.2f "
-                   "(0.1 to 0.3, checked with feelers at assembly)" % (tname, d1, d2, playD), okD)
+                   "face and hub end touch them, and leave %.2f and %.2f to the inner rings: end play %.2f as drawn, "
+                   "%.2f..%.2f with the spacers' print tolerance (+-%.2f each; the carriers' and hub's own tolerances "
+                   "add to it: a shaft still under 0.1 gets that spacer printed 0.1 shorter, never sanded); "
+                   "over 0.3 (feelers at assembly), up to %d x %.1f shim rings %s (8 x 12, inside the 608's da 10..12) "
+                   "bring it to 0.1..0.3 (#498)" % (tname, d1, d2, playD, playD - tl, playD + tl, P["SpacerLenTol"], nD,
+                                                   th, P["ShimRings"]["608"][3]), okD)
         bad += Say("%s worm shaft: cross-located at its two 626s (left lip, rib shoulder); spacers %.1f and %.1f long, "
-                   "%.2f and %.2f to the inner rings: end play %.2f (0.1 to 0.3)" % (
+                   "%.2f and %.2f to the inner rings: end play %.2f as drawn, %.2f..%.2f with the print tolerance; "
+                   "over 0.3, up to %d x %.1f shim rings %s (6 x 10, inside the 626's da 8.4..11) (#498)" % (
                        tname, sw["WormSpacerLeft"], sw["WormSpacerRib"],
-                       w1, w2, playW), okW)
+                       w1, w2, playW, playW - tl, playW + tl, nW, th, P["ShimRings"]["626"][3]), okW)
     # CHANGED (#481, teardown C9): the 608 lip is gone; the F608's flange bears on the carrier's cavity face
     fOD, fT = P["F608Flange"]
+    sr8, sr6 = P["ShimRings"]["608"], P["ShimRings"]["626"]
     okL = fOD - P["B608"][1] >= 2.0 and 2 * P["Spacer608"][1] <= 12.0 and 16.5 <= 2 * P["LipR626"] <= 16.6 and \
-        8.4 <= 2 * P["Spacer626"][1] <= 11.0
+        8.4 <= 2 * P["Spacer626"][1] <= 11.0 and 10.0 <= sr8[1] <= 12.0 and 8.4 <= sr6[1] <= 11.0 and \
+        sr8[0] <= 2 * P["Spacer608"][0] and sr6[0] <= 2 * P["Spacer626"][0]
     bad += Say("abutments: F608 flange %.1f x %.1f (McMaster 57155K629) on the carrier's cavity face round the 22 bore, "
                "a %.2f wide ring; its spacers %.1f OD under the 608's da max 12; 626 lip and shoulder holes %.1f "
-               "between D2 16.5 and Da max 16.6, its spacers %.1f OD in da 8.4..11" % (
+               "between D2 16.5 and Da max 16.6, its spacers %.1f OD in da 8.4..11; the shim rings (#498) %.0f x %.0f "
+               "in the 608's da 10..12 and %.0f x %.0f in the 626's da 8.4..11" % (
                    fOD, fT, (fOD - P["B608"][1]) / 2, 2 * P["Spacer608"][1], 2 * P["LipR626"],
-                   2 * P["Spacer626"][1]), okL)
+                   2 * P["Spacer626"][1], sr8[0], sr8[1], sr6[0], sr6[1]), okL)
     # ADDED (#481): the flange's thrust on the 6061 carrier face. The wheel's axial force is the worm's tangential
     # force, at most the wheel's tangential force ft (tan(lead + friction) < 1 in a self-locking stage), so ft bounds
     # it; the unbounded crash's the same way. Ring area pi / 4 (OD^2 - 22^2)
@@ -6607,7 +6781,10 @@ def WormStageChecks(g, fixed, refs, s2):
                            "library" if tw == "Lib" else "cartridge", side.lower(),
                            fb_.YMin if tw == "Lib" else fb_.XMin, fb_.YMax if tw == "Lib" else fb_.XMax, d_, w_,
                            len(near_)), okN)
-    # the turning parts on the library shaft beside 15-16 (its block and its floating 608), less the shaft's end play
+    ko_, kb_ = ShaftPlateChecks(g, fixed)        # ADDED (#496)
+    out += ko_
+    bad += kb_
+    # the turning parts on the library shaft beside 15-113 (its plate and its floating 608), less the shaft's end play
     # (storage lead, 2026-12-08: at least 0.5; the collar faces the seat's open 22 bore, so the block is farther)
     blk = [it for it in fixed if it.Name.startswith("ShaftBlockLib_y") or it.Name.startswith("Shaft608Lib_y")]
     playL = Gap(byName["LibDriveSpacerFace"].Shape, byName["LibBearing608WallLow"].Shape) + Gap(
@@ -8235,12 +8412,12 @@ def SpineBaseJoints(g, fixed, refs, m2, mB):
         ok = bool(near) and min(near)[0] >= LA["FloatGapMin"] - 1e-9 and lo[1] != "-" and hi[1] != "-" and \
             min(engLo, engHi) >= LA["PillowWalkMin"] - 1e-9
         bad += 0 if ok else 1
-        out.append("    15-16 at y %.0f: the floating 608 (y %.1f..%.1f) in a 22 H7 through bore (#481), the outer ring "
+        out.append("    15-113 at y %.0f: the floating 608 (y %.1f..%.1f) in a 22 H7 through seat (#496: reamed from the laser's 21.75 pilot), the outer ring "
                    "free to slide; its inner ring %.2f from %s at -y and %.2f from %s at +y, %d parts within 10 checked "
                    "(>= %.1f, nothing locates it); walked to either stop (plus the end play %.2f) %.2f and %.2f of the "
                    "outer ring stay in the bore (>= %.1f); at a stop the turning flange or collar may touch the outer "
                    "ring's face, a light rub at <= 20 RPM bounded by the ring's slip in the bore (accepted, #481 "
-                   "review: ASSEMBLY.md, 15-16)  %s" % (
+                   "review: ASSEMBLY.md, the shaft plate)  %s" % (
                        yb, b0, b1, lo[0], lo[1], hi[0], hi[1], len(near), LA["FloatGapMin"], playS, engLo, engHi,
                        LA["PillowWalkMin"], "ok" if ok else "FAILED"))
     return out, bad
@@ -8609,8 +8786,8 @@ def Joints(g, fixed, refs=()):
     rows.append(("library bias bar to carriage plate A: 4 x M3 button head through the inner layer, tapped in the outer", "M3",
                  biasW * Mat["TowerAccel"] / 9810.0 + biasW / 4, "the bar's weight %.1f N and its start and stop, "
                  "shared, in shear (the tab's screws also clamp it)" % biasW, "s"))
-    rows.append(("library shaft block 15-16 to the sole: 2 x M4 flat head from below", "M4", (F2 + hangA) / 2,
-                 "the floating bearing's share of the S2 run pull, on the two, in tension (conservative)"))
+    rows.append((ShaftPlateLabel, "M4", max((F2 + hangA) / 2, STR.get("ShaftBlockRpS2", 0.0) / 2),
+                 "the floating bearing's share of the shaft's S2 load (LibStructural), on the two, in tension"))
     # CHANGED (#442): the library sole is held to the bars by straps J1, J2, J3, J5, not screwed to the bench; the whole
     # base moment on one screw over the least spacing between them (conservative: the sole bears on the bench)
     lsc = [p for j in SI.SoleJoints for p in j[4] if SI.SoleOf(*p) == "Library"]
@@ -8677,8 +8854,8 @@ def Joints(g, fixed, refs=()):
                  "the S3 hand push on a seated magazine all on one screw, in tension (ASSUMED path)"))
     rows.append(("magazine seat legs to bar M: 2 x M5 into a T-nut in the bar's top slot each", "M5", Mat["HandN"],
                  "the S3 hand push on a seated magazine all on one leg screw, in tension (ASSUMED path)"))
-    rows.append(("bar ends to the lower members: a steel angle each end, 1 x M5 and a T-nut in each leg", "M5",
-                 Mat["HandN"], "the S3 hand push on a tower's top all on one angle's screw (ASSUMED path: the bars "
+    rows.append(("bar ends to the lower members: a cast corner bracket each end, 1 x M5 and a T-nut in each leg", "M5",
+                 Mat["HandN"], "the S3 hand push on a tower's top all on one bracket's screw (ASSUMED path: the bars "
                  "carry it to the members)", "s"))
     # CHANGED (#430): the head's tongue in the spine's +x slot. The idlers' S2 load (down) bears on the spine's y walls
     # (the slot runs under the tongue); the head tips about its -x bottom edge, so the two screws take the moment in tension, shared
@@ -9617,7 +9794,8 @@ def LigamentChecks(g, fixed):
     crash). Loads,
     each all on one seat (conservative, as Creep): the 608 carriers the drive shaft's uplift, S1 both runs at their
     preload's upper bound, S2 one run at its S2 tension and the other at that preload, the crash SI.TowerLoads
-    FaultDownN plus a preload; the library shaft block 15-16 its share of the shaft's load (LibStructural); the idler
+    FaultDownN plus a preload (CHANGED, #496: the library carriers at least ShaftPlateChecks' loads); the library shaft
+    plate 15-113 its share of the shaft's load (LibStructural); the idler
     cheeks' 625s the nearer cheek's share of the idler's load, which pulls down (LibStructural)."""
     out, bad = ["Bearing seat ligaments (ADDED #473, the gate from #409, storage lead: every part with a bearing seat; "
                 "gate on the simply supported beam, the ring model beside it)"], 0
@@ -9634,6 +9812,9 @@ def LigamentChecks(g, fixed):
         if key == "BearingCarrier":
             tw = "Lib" if it.Name.startswith("Lib") else "Cart"
             loads = {"S1": 2 * t0[tw], "S2": runS2[tw] + t0[tw], "crash": crash + t0[tw]}
+            if tw == "Lib":     # ADDED (#496): with the shaft plate's play open the carriers can take more
+                loads["S1"] = max(loads["S1"], STR["LibCarrierS1"])
+                loads["S2"] = max(loads["S2"], STR["LibCarrierS2"])
             dirn = V(0, 0, 1)
         elif key == "ShaftBlockLib":
             loads = {"S1": STR["ShaftBlockRpS1"], "S2": STR["ShaftBlockRpS2"]}
@@ -9644,7 +9825,7 @@ def LigamentChecks(g, fixed):
         grp = [g_ for g_ in HoleGroups(it.Shape).values()
                if any(f_[0] == "Cylinder" and abs(2 * f_[1] - dn) < 0.02 for f_ in g_["faces"])]
         if not grp:
-            out.append("  %s: no %.0f seat found  FAILED" % (it.Name, dn))
+            out.append("  %s: no %g seat found  FAILED" % (it.Name, dn))
             bad += 1
             continue
         g_ = grp[0]
@@ -9670,7 +9851,7 @@ def LigamentChecks(g, fixed):
         ring = {k: 6 * (f * (dn + t) / 2 / math.pi) / (b * t ** 2) for k, f in loads.items()}
         ok = all(sig[k] <= aAl + 1e-9 for k in ("S1", "S2"))
         bad += 0 if ok else 1
-        out.append("  %-22s 6061, %.0f seat, %.2f of it bearing, ligament %.2f %s it: S1 %.0f N %.1f MPa, S2 %.0f N %.1f MPa "
+        out.append("  %-22s 6061, %g seat, %.2f of it bearing, ligament %.2f %s it: S1 %.0f N %.1f MPa, S2 %.0f N %.1f MPa "
                    "(<= %.0f; ring model S1 %.1f, S2 %.1f)%s  %s" % (
                        it.Name, dn, b, t, "over" if dirn.z > 0 else "under", loads["S1"], sig["S1"], loads["S2"],
                        sig["S2"], aAl, ring["S1"], ring["S2"],
@@ -10514,6 +10695,7 @@ BomBoughtMatch = [
     (r"^Block[CD]\d$", "BlockMGN7H"), (r"^PeLug", "PeLug"), 
     (r"^SeatSwitch[CD]$", "SeatSwitch"),     # ADDED (#475)
     (r"^Bar[LM]$", "Bar2020"), (r"^SpacerJ\d", "SpacerStrap"),       # ADDED (#442)
+    (r"^BarBracket", "Bracket2020"),     # ADDED (#498, CS6a.3)
     (r"^Cage(Rod|Key)[AB]_", "CageRod"), (r"^CageThumb[AB]$", "CageThumb"),      # ADDED (#482)
 ]
 # BomBought: group, part, unit, length ("cut": the solids' lengths are the size), material, process, vendor, part
@@ -10543,7 +10725,7 @@ BomBought = {
     "B626": ("Drive", "Ball bearing 626, 6 x 19 x 6", "pcs", False, "steel", "bought", "-", "626", "CHOSEN", "-",
              "worm shaft, in the housing's left wall and rib (P B626); standard size, no brand named"),
     "B608": ("Drive", "Ball bearing 608, 8 x 22 x 7", "pcs", False, "steel", "bought", "-", "608", "CHOSEN", "-",
-             "the library pillow block 15-16, the floating bearing in its reamed through bore (P B608, #481); standard "
+             "the library shaft plate 15-113, the floating bearing in its 22 H7 seat, reamed from the laser's 21.75 pilot (P B608, #496); standard "
              "size, no brand named"),
     # ADDED (#481, teardown C9): the carriers' flanged bearings
     "F608": ("Drive", "Flanged ball bearing F608-2Z, 8 x 22 x 7, flange 25 x 1.5", "pcs", False, "steel", "bought",
@@ -10619,6 +10801,13 @@ BomBought = {
                    "one under each magazine seat's floor, pressed by the tube's bottom edge (OF max 0.74 N, PT max 0.5, "
                    "OT min 0.25, OP 5.5 +-0.3: Omron D2F datasheet), shimmed to operate in the last 0.2 of a seat; wired "
                    "C to NO (closed = seated) by #476"),
+    # ADDED (#498, CS6a.3): the bars' end brackets, in place of the cut and drilled angles 15-67
+    "Bracket2020": ("Structure", "Corner bracket, cast, 2020 series, 17 x 20 mm", "pcs", False, "aluminum", "bought",
+                    "on hand (the control box frame's kit)", "Amazon B0FK9W8KGW", "CHOSEN", "#498",
+                    "two at each bar's ends, a leg on the member's inner-face slot and one on the bar's side slot, an M5 "
+                    "and a T-nut in each leg (the kit's); from the box kit's spares (docs/wiring/bom_frame.csv: 38 after "
+                    "the box and the operator panel, 2 to the tip cap); leg 3.5 and hole 10 from the corner ASSUMED "
+                    "(SI.EndBracket), measure the first"),
     "Bar2020": ("Structure", "Aluminum extrusion 2020, 6 mm slot, cut to length", "cut piece", "cut", "aluminum",
                 "stock, cut to length", "Misumi or the owner's 2020 stock", "HFS5-2020", "ASSUMED", "#442",
                 "two bars between the gantry's lower members' inner faces, cut to MemberGap - 2 (SI.StorageBars); the "
@@ -10641,9 +10830,11 @@ BomBought["CageThumb"] = (
     "pcs", False, "18-8 stainless", "bought", "McMaster-Carr", "99607A273", "CHOSEN", "#482, #494",
     "CHANGED (#494, owner 2026-12-09): a generic lock, McMaster 99607A273 (M3 x 16 under the collar, in stock, $8.09 "
     "each, read 2026-12-09), used uncut on the socket's 2.0 boss: no stocked knurled M3 x 14 was found, and DIN 464's "
-    "12 knurl (92558A340) fails the cage's LiftGap; was 92545A123 (M3 x 13, 5 to 7 weeks). CHANGED (#482 review): M3 x 14 (second review; M3 x 12 before), was M3 x 9 (92545A115, $1.76, read 2026-12-09): one per cage, the lock, through "
-    "the fin socket's -x wall, the base ring's peg and into the +x wall (double shear), finger tight in the socket's "
-    "printed 2.5 pilots (CG Lock). Part number and price not read (mcmaster.com refused the builder on 2026-12-09)")
+    "12 knurl (92558A340) fails the cage's LiftGap; was 92545A123 (M3 x 13, 5 to 7 weeks), and before that M3 x 14 "
+    "(#482 review) and M3 x 9: one per cage, the lock, through the fin socket's boss and -x wall, the base ring's peg "
+    "and into the +x wall (double shear), its tip about 3.6 to 4.1 off the fin with about 3.0 to 3.5 of thread there; "
+    "the first fit forms the thread in the printed pilots (pliers on the collar for that fit only), finger tight after "
+    "(CG Lock)")
 BomBoughtOrder = list(BomBought)
 BomMadeVendor = {"LibSpineFin": "SendCutSend", "LibBasePlate": "SendCutSend", "LibCarriagePlateA": "SendCutSend",
                  "LibCarriagePlateB": "SendCutSend"}    # LA FinT, BaseT and PlateT name SendCutSend
@@ -10652,7 +10843,6 @@ BomMadeVendor.update({k: "SendCutSend" for k, v in PartFiles.items() if v.endswi
 BomMadeVendor["RailStopLib"] = "McMaster-Carr"     # ADDED (#410): cut by hand from bar
 BomMadeVendor["LibArmRoot"] = "McMaster-Carr"      # ADDED (#440): cut by hand from bar
 BomMadeVendor["LibArmRootB"] = "McMaster-Carr"     # ADDED (#427)
-BomMadeVendor["BarEndAngle"] = "McMaster-Carr"     # ADDED (#442): cut and drilled by hand from steel angle
 BomMadeVendor["TieBracketN"] = "McMaster-Carr"     # ADDED (#458): sawn and drilled by hand from 6061 bar
 BomMadeVendor["TieBracketP"] = "SendCutSend (CNC)"  # ADDED (#458): machined (the owner picks SendCutSend CNC)
 # ADDED (#473; owner 2026-12-08, #472: every machined tower part SendCutSend CNC): its taps are SendCutSend's roll taps
@@ -10687,8 +10877,6 @@ BomMadeStatusAdd = {     # ADDED (#442)
                                           "it spreads their preload over the printed carriage plate (PC BlkClamp)"),
     "StrapBridge": ("ASSUMED", "#442", "SI.SoleJoints J5, over bar M to both soles: 64 x 20, a hole 24 either side of "
                                        "the slot"),
-    "BarEndAngle": ("ASSUMED", "#442", "steel angle 3/4 x 3/4 x 1/8 in, stock size ASSUMED, not read; cut 20, one hole "
-                                       "and one slot (+-1.5) at 12 from the corner, z 10 (SI.EndAngle)"),
 }
 BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon steel tube, 0.120 in wall: stock size "
                                                   "ASSUMED, not read (PC SpineWall); the idler head's 12.0 slot down "
@@ -10742,10 +10930,10 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                  "LibSpineFoot": ("CHOSEN", "-", "SendCutSend CNC from 6061: the foot with its integral spigot (LA "
                                                  "FootSpigot), the 2 x M5 tapped through the spigot, the 0.3 relief "
                                                  "under each rail; holes for the rail stops and the base per #427"),
-                 "ShaftBlockLib": ("CHOSEN", "-", "machined: the floating bearing's 22 H7 seat, a through bore "
-                                                  "(#481); SendCutSend CNC (#472) with the seat as a 21.75 pilot, "
-                                                  "which the owner reams (knee mill, 22 mm reamer); its base holes per "
-                                                  "#427, #442, roll-tapped by SendCutSend (#473)"),
+                 "ShaftBlockLib": ("CHOSEN", "-", "laser 6061 .375 (#496; 15-16, machined, is retired): the floating "
+                                                  "608's seat lasered as the 21.75 pilot, which the owner reams to 22 "
+                                                  "H7 in the 15-31 set-up; 2 T-slots in its bottom edge for M4 square "
+                                                  "nuts; no tap"),
                  "CartSaddle": ("CHOSEN", "-", "McMaster 9143K19 (1018, 3/4 x 3/4 in, 1/2 ft): cut to length, the -x "
                                                "face ground to the drawn width, a 5.5 hole along its axis, the 0.3 x 3 "
                                                "relief band under each rail at its top"),
@@ -10784,7 +10972,7 @@ def BomTower(it):
         # ADDED (#442): bar L and its straps count with the library, bar M and its straps with the cartridge
         bar = {j[0]: j[1] for j in SI.SoleJoints}
         m = re.match(r"^(?:Strap|Spacer)(J\d)", it.Name)
-        k = bar[m.group(1)] if m else ("L" if it.Name == "BarL" or it.Name.startswith("BarEndAngleL") else "M")
+        k = bar[m.group(1)] if m else ("L" if it.Name == "BarL" or it.Name.startswith("BarBracketL") else "M")
         return 0 if k == "L" else 1
     return {"LibraryTower": 0, "CartridgeTower": 1, "CableRoutes": 2}[own]
 
@@ -10857,7 +11045,7 @@ def BomFasteners(g, n, items):
         ("library fin to spine tube: 2 x M4, tapped in the tube's -x wall", 0, [("M4 screw", 2)]),
         ("library bias bar to carriage plate A: 4 x M3 button head through the inner layer, tapped in the outer", 0,
          [("M3 button head screw (ISO 7380)", 4)]),
-        ("library shaft block 15-16 to the sole: 2 x M4 flat head from below", 0, [("M4 flat head screw (DIN 7991)", 2)]),
+        (ShaftPlateLabel, 0, [("M4 flat head screw (DIN 7991)", 2), ("M4 square nut (DIN 562)", 2)]),
         ("library sole to the bars: 4 straps, 1 x M5 from above through each, tapped in the sole", 0,
          [("M5 screw", 4), ("M5 washer", 8)]),
         (HeadAngleLabel, 0, [("M4 screw", 2), ("M3 screw", 2)]),
@@ -10872,7 +11060,7 @@ def BomFasteners(g, n, items):
          [("M5 screw", 2), ("M5 washer", 4)]),
         ("straps to the bars: 1 x M5 into a T-nut in the bar's top slot each", 0,
          [("M5 screw", len(SI.SoleJoints)), ("M5 T-nut for 2020", len(SI.SoleJoints))]),
-        ("bar ends to the lower members: a steel angle each end, 1 x M5 and a T-nut in each leg", 0,
+        ("bar ends to the lower members: a cast corner bracket each end, 1 x M5 and a T-nut in each leg", 0,
          [("M5 screw", 8), ("M5 T-nut for 2020", 8)]),
         # ADDED (#475)
         ("magazine seat to the cartridge spine: 2 x M4, tapped through the spine's -x wall", 1, [("M4 screw", 2)]),
@@ -11103,6 +11291,7 @@ def BomRows(g, fixed, moving):
              "M3 button head screw (ISO 7380)", "M3 stud (DIN 976 threaded rod)", "M3 nut", "M3 square nut (DIN 562)",
              "M3 lock nut (ISO 7040)", "M3 washer", "M3 set screw", "M4 screw",
              "M4 flat head screw (DIN 7991)", "M4 button head screw (ISO 7380)", "M4 cup-point set screw, nylon patch",
+             "M4 square nut (DIN 562)",
              "M5 screw", "M5 flat head screw (DIN 7991)", "M5 nut", "M5 washer", "M5 star washer", "M5 T-nut for 2020",
              "steel angle")     # CHANGED (#430): the flat head M4s; CHANGED (#427, #416): no rivet nuts
     assert set(fast) <= set(order), "BoM: fastener kind not ordered: %s" % sorted(set(fast) - set(order))
@@ -11168,6 +11357,17 @@ def BomRows(g, fixed, moving):
          sum(1 for v in SI.CableTies.values() for t in v if t[2] in ("BarL", "BarM")), "pcs", "-", "nylon or steel",
          "bought", "-", "-", "ASSUMED", "#442", "SI.CableTies support BarL (side slot) and BarM (top slot): a tie at "
          "every place a cable crosses or follows a bar (control box lead); size and part not chosen"],
+        # ADDED (#498, CS4.4): the end-play shim rings (P ShimRings), not drawn: 0 to 2 a shaft, chosen by feelers
+        ["Drive", "Shim ring, 304 stainless, %.0f x %.0f x %.1f, pack of 10 (drive shafts, beside a 608)" %
+         P["ShimRings"]["608"][:3], "", "", "", 1, "pack of 10", "%.0f x %.0f x %.1f mm" % P["ShimRings"]["608"][:3],
+         "304 stainless", "bought", "Misumi", P["ShimRings"]["608"][3], "CHOSEN", "#498",
+         "on a drive spacer when the shaft's end play reads over 0.3: up to 2 a shaft, 2 shafts; OD 12 inside the "
+         "608's inner-ring abutment da 10..12 (an 8 x 14 DIN 988 ring rubs the shield)"],
+        ["Drive", "Shim ring, 304 stainless, %.0f x %.0f x %.1f, pack of 10 (worm shafts, beside a 626)" %
+         P["ShimRings"]["626"][:3], "", "", "", 1, "pack of 10", "%.0f x %.0f x %.1f mm" % P["ShimRings"]["626"][:3],
+         "304 stainless", "bought", "Misumi", P["ShimRings"]["626"][3], "CHOSEN", "#498",
+         "on a worm spacer when the worm shaft's end play reads over 0.3: up to 2 a shaft, 2 shafts; OD 10 inside the "
+         "626's inner-ring abutment da 8.4..11 (a 6 x 12 DIN 988 ring rubs the shield)"],
         ["Not modelled", "Shim pack, steel or brass, 0.05 to 0.5", 1, 1, "", 2, "packs", "-", "steel or brass", "bought",
          "-", "-", "ASSUMED", "#442", "under the soles' corners (at most SI.ShimMax %.1f) and as washers under each "
          "strap's bar end, equal to that sole's shim (storage lead)" % SI.ShimMax],
@@ -11316,8 +11516,9 @@ def BomRows(g, fixed, moving):
 # storage lead's (#427: outer ring stationary, light radial load).
 SeatFits = {"BearingCarrier": (22.0, "F608-2Z outer ring (flanged, McMaster 57155K629)",
                                "through, the flange on the cavity face (#481)"),
+            # CHANGED (#496): the laser shaft plate 15-113 in 15-16's place, the seat lasered as the 21.75 pilot
             "ShaftBlockLib": (22.0, "608-2Z outer ring (the floating bearing: it slides in the seat)",
-                              "through (#481)"),
+                              "through; ream 22 H7 from the 21.75 pilot, in the 15-31 set-up (#496)"),
             "LibIdlerCheek": (16.0, "625-2Z outer ring", "through"),
             "LibIdlerCheekPlain": (16.0, "625-2Z outer ring", "through")}
 H7Up = {22.0: 0.021, 16.0: 0.018}      # ISO 286-2, H7 upper deviation for 18..30 and 10..18 (lower deviation 0)
@@ -11419,13 +11620,16 @@ ScsTapMinPart = (0.949 * 25.4, 1.5 * 25.4)
 # (sendcutsend.com/materials/mic-6-cast-aluminum, read 2026-12-08) gives at .250 in: smallest tap 4-40 (M3 is larger),
 # tap hole to edge .075 in, the same least part, "Min hole size" .060 in
 ScsSheetTap["mic6"] = {0.250: (3.0, 0.075)}
+# ADDED (#496): 6061 .375 (sendcutsend.com/materials/6061-aluminum, .375 selected, read by builder #461 on 2026-12-09):
+# least hole-to-edge .113 in; its smallest tap was not read (15-113 has no tapped hole), 6.0 as steel .375's, ASSUMED
+ScsSheetTap["6061"][0.375] = (6.0, 0.113)
 # ADDED (#473, storage lead: the nut's clearance hole one SendCutSend's laser can cut): the material pages' "Min hole
 # size" (in), per nominal thickness, read 2026-12-08 (sendcutsend.com/materials/6061-aluminum, /materials/mild-steel);
 # ASSUMED until #461's quote confirms. Used for the nut joints' holes only (the other clearance holes keep ClearDia's
 # rule: lasered at the sheet's thickness or more)
 # ADDED (#497): 6061 .063 (Recommended Min hole size .025 in) and mild steel .059 (Min hole size .023 in), read
 # 2026-12-09 from the same pages; SendCutSend stocks no .060 mild steel, so tab A's lip is .059 (1.50)
-ScsMinHole = {"6061": {0.063: 0.025, 0.125: 0.050, 0.187: 0.075, 0.250: 0.088}, "mic6": {0.250: 0.060},
+ScsMinHole = {"6061": {0.063: 0.025, 0.125: 0.050, 0.187: 0.075, 0.250: 0.088, 0.375: 0.085}, "mic6": {0.250: 0.060},
               "steel": {0.059: 0.023, 0.074: 0.028, 0.135: 0.051, 0.187: 0.070, 0.250: 0.095, 0.375: 0.188}}
 
 

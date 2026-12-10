@@ -1,0 +1,11 @@
+15-74_Lib_drive_spacer_hub_v03_1pcs_N0.4_PETG: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-74_Lib_drive_spacer_hub_v03_1pcs_N0.4_PETG.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: printed. Size 12.00 x 2.35 x 12.00.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  none
+
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 1
+  P1      6.00     0.00     6.00  +y   8.10 round hole, bore or arc, 2.3 long; printed (in the STEP)
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.
