@@ -1123,9 +1123,7 @@ MemberGap = 461.80                       # MEAS, the owner's tape reading A2 at 
 Soles = dict(
     Library=dict(Rects=[(23.0, 173.0, 113.0, 161.0), (23.0, 94.5, 161.0, 222.0), (94.5, 173.0, 179.0, 222.0),
                         (148.5, 173.0, 161.0, 236.0)], Notches=[]),
-    # CHANGED (#497, #461's SendCutSend requote of 15-63 v07: "Hole-to-Edge Bridging", 0.135 in least): the -x edge at
-    # 194.6 (was 195.0), so the housing hold-down's M3 tap at x 199.5 keeps 3.60 of web, 3.43 needed
-    Cartridge=dict(Rects=[(194.6, 253.5, 106.0, 202.0), (194.6, 234.0, 80.0, 106.0), (194.6, 234.0, 202.0, 236.0)],
+    Cartridge=dict(Rects=[(195.0, 253.5, 106.0, 202.0), (195.0, 234.0, 80.0, 106.0), (195.0, 234.0, 202.0, 236.0)],
                    Notches=[(247.5, 253.5, 157.0, 177.0)]),    # 1.0 off the block (x 248.5) over its travel
 )
 # Holes in the soles: (x, y, kind). Kinds: "M3csk", "M4csk", "M5csk" (ISO 10642 from below, countersunk flush with the
@@ -1152,10 +1150,12 @@ SoleHoles = dict(
              (81.0, 122.0, "M3tap"), (81.0, 155.5, "M3tap"),
              (113.0, 189.0, "M3tap"), (163.0, 189.0, "M3tap"),    # CHANGED (#427): the tie bases' M3, HoleX off
              # ADDED (#427): the spine foot's two angles (M5 tapped, from above) and 15-16 (2 x M4 flat head from below)
-             (60.4, 169.975, "M5tap"), (60.4, 212.025, "M5tap"), (95.8, 195.23, "M4tap"), (132.2, 212.3, "M4tap")],
+             (60.4, 169.975, "M5tap"), (60.4, 212.025, "M5tap"), (99.5, 203.765, "M3tap"), (133.0, 203.765, "M4tap")],
     Cartridge=[(206.0, 134.15, "M4tap"), (206.0, 154.15, "M4tap"), (224.5, 134.15, "M4tap"), (224.5, 154.15, "M4tap"),
                (205.2, 118.35, "M3tap"), (225.3, 118.35, "M3tap"), (205.2, 189.25, "M3tap"), (225.3, 189.25, "M3tap"),
-               (231.5, 111.15, "M3tap"), (199.5, 111.15, "M3tap"),
+               # CHANGED (#497, #461's requote of 15-63 v07: "Hole-to-Edge Bridging", 0.135 in least): the -x
+               # hold-down at x 199.8 (was 199.5), 3.50 of web to the edge at 195.0 (moving the edge cut bar M's gap)
+               (231.5, 111.15, "M3tap"), (199.8, 111.15, "M3tap"),
                # CHANGED (#497, storage lead's ruling (d)): the posts' M5 come from the base bar's top, tapped in
                # the sole, at x 240.75 (was 242.15: the post's tie holes), y 120.2 and 187.2 (the bar's M4s and edges)
                (240.75, 120.2, "M5tap"), (240.75, 187.2, "M5tap"),

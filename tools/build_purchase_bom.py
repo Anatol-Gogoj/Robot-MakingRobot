@@ -1922,7 +1922,8 @@ Relabelled1208 = []      # ADDED (#492): (part, PR, label after)
 Changed497 = {
     "15-13": ("v10", "every hole tapped, no countersink: the 608 carriers' and 15-113's M4 come from above (storage "
                      "lead's ruling (d); #503 folded into #497): order with tapping"),
-    "15-113": ("v02", "SendCutSend CNC 6061 with a base flange on two shim stacks, 2 x M4 from above (was a .375 laser "
+    "15-113": ("v02", "SendCutSend CNC 6061 on two shim stacks, an M3 down its -x side and an M4 through its +x tab, "
+                      "both from above (was a .375 laser "
                       "plate on square nuts and flat heads from below, #496; #503 folded into #497); its seat still the "
                       "21.75 pilot, reamed in house with the carriers'"),
     "15-63": ("v08", "every hole tapped, no countersink (the carriers' M4 and the posts' M5 from above, storage lead's "
@@ -2029,8 +2030,11 @@ Fast497 = [
      "2 used: the base bar and each post to the cartridge sole, from the bar's top on an M5 washer (the M5 washers "
      "line: 2 more) into SendCutSend's tap (#497, ruling (d))"),
     ("Socket head screw M4 x 12, black-oxide alloy steel", "91290A148", "pack of 100", 12.30,
-     "2 used: 15-113's flange to the sole, from above through its shim stacks into SendCutSend's taps, 0.4 N.m (#497, "
+     "1 used: 15-113's +x tab to the sole, from above through its shim stack into SendCutSend's tap, 0.4 N.m (#497, "
      "absorbing #503)"),
+    ("Socket head screw M3 x 50, black-oxide alloy steel", "91290A137", "pack of 25", 6.69,
+     "1 used: 15-113's -x side to the sole, from a counterbore in its top down its full height through a shim stack "
+     "into SendCutSend's tap, 0.2 N.m (#497, absorbing #503)"),
     ("Low head socket screw M3 x 8, DIN 7984, 18-8 stainless (A2-50 class)", "92855A309", "pack of 25", 7.55,
      "3 used: C's pad to its web, the heads in the upper layer's windows 1.18 under the pad face (#497, ruling (c)); "
      "McMaster's class 8.8 low heads (93070A) have no M3 x 8; the pad joint's S2 shear is far under A2-50's allowable"),
@@ -2172,7 +2176,7 @@ def Apply497():
     for part, pn, pack, price, use in Fast497:
         Add("Required", "storage towers", part, "McMaster-Carr", pn, 1, pack, price, "2026-12-09", src, "to buy", use)
     Add("Required", "storage towers", "Shim washers for M4 (about 4.3 ID x 9 OD), stainless, an assortment of 0.05, 0.1, "
-        "0.2 and 0.5 thick: 15-113's two shim stacks, 0.1 to 1.9 each (#497, absorbing #503)", "-", "-", 1, "assortment",
+        "0.2 and 0.5 thick: 15-113's two shim stacks (its -x end and its +x tab), 0.1 to 1.9 each (#497, absorbing #503)", "-", "-", 1, "assortment",
         None, "", src, "check first", "check at order (part number and price not read): any precision shim-washer set that "
         "reaches 1.9 in 0.05 steps under an M4 x 12 head's 7.0 and the flange's 9.5 width; the shim stock already on "
         "this list (9301K5, 0.05 to 0.51 sheets) cut round each screw is the fallback")

@@ -25,15 +25,15 @@ Torques are for 8.8 steel screws with medium-strength threadlocker on the thread
 
 - 15-113 (#496, replaces the machined block 15-16) holds the library shaft's third 608 (a plain 608, not flanged) as the floating bearing. #441 locates the shaft at the two carriers, so nothing pushes this bearing along the shaft.
 - The plate is SendCutSend CNC 6061 with a base flange (v02, #497, absorbing #503). Its seat arrives as the 21.75 pilot: ream it to 22 H7 with the carriers (On arrival, above), then check it with the bore gauge over its whole depth. The 608 (22 OD) slides in the reamed seat, as in 15-16's. A 22.2 bore cut to size was tried first and refused (#496 review): at its largest it left the shaft's stall bending 9 um from the rule. Slide the 608 into the middle of the plate. Push on the outer ring only.
-- It stands on two shim stacks, one under each of its flange's two tabs (set diagonally about the bore, one toward -x and -y, one toward +x and +y), and is held by 2 x M4 x 12 socket head from the flange's top through its x slots into the sole's tapped holes (#497, absorbing #503). Nothing stands under the sole. The stacks set its height so its seat takes the shaft's line: fit, then tighten.
+- It stands on two shim stacks, one under its -x end and one under its +x tab, and is held by one M3 x 50 socket head from a counterbore in its top, down its -x side into the sole's tapped hole, and one M4 x 12 socket head through the tab into the sole's tapped hole (#497, absorbing #503). One screw each side of the shaft keeps the plate from turning about it. Nothing stands under the sole. The stacks set its height so its seat takes the shaft's line: fit, then tighten.
   1. With the two carriers screwed down, slide the shaft through both F608s, the pulley and 15-113's 608, the plate's two screws in but loose, and no shims.
-  2. Turn the shaft by hand: the plate hangs on the 608 at the shaft's line. Read the gap under each tab, beside its screw, with feelers (to 0.025). Expect 0.1 to 1.9; outside that, stop and check the carriers' seats.
+  2. Turn the shaft by hand: the plate hangs on the 608 at the shaft's line. Read the gap under each support (the -x end and the +x tab), beside its screw, with feelers (to 0.025). Expect 0.1 to 1.9; outside that, stop and check the carriers' seats.
   3. Lift the plate off its screws, lay a shim stack equal to each gap (to the nearest 0.05, from the shim assortment) round each screw hole, and refit the plate on the stacks.
-  4. Turn the shaft again: it must turn as freely as before, with no tight spot. Then tighten the two screws to 0.4 N.m (Threadlocker and torques).
+  4. Turn the shaft again: it must turn as freely as before, with no tight spot. Then tighten the M4 to 0.4 N.m and the M3 to 0.2 N.m (Threadlocker and torques).
 
-  | Measured stack under a tab | Screw |
+  | Measured stack under a support | Screws |
   |---|---|
-  | 0.1 to 1.9 | M4 x 12 socket head (McMaster 91290A148): at 0.4 N.m one length keeps the tip inside the sole's bottom and enough thread for the strip gate over the whole range (the check report's 15-113 screw line) |
+  | 0.1 to 1.9 | M4 x 12 socket head through the tab (McMaster 91290A148) and M3 x 50 socket head down the -x side (McMaster 91290A137): one length each keeps the tip inside the sole's bottom and enough thread for the strip gate over the whole range (the check report's 15-113 lines) |
 
   A stack outside 0.1 to 1.9 means a seat is out of tolerance: stop and measure the carriers' and 15-113's seats.
 - The outer ring slides in the bore. Its inner ring sits between the drive pulley's flange (-y) and the collar (+y), at least 0.5 from both (the check report prints the gaps), and those bound its walk: at either end at least 5.0 of the outer ring stays in the bore (the check report's 15-113 line).
@@ -465,7 +465,8 @@ one and pull F = T / L. Wear eye protection with the small keys. (Storage lead's
 | Library pad arm to its root block, 2 x M3 x 25 button head | 2 mm | 1.0 N.m | 50 mm | 20.0 N, 2.04 kg |
 | Cartridge base bar and posts to the sole, M5 x 60 on a washer (#497) | 4 mm | 1.1 N.m | 60 mm | 18.3 N, 1.87 kg |
 | Bearing carriers to the soles, M4 x 10 button head (#497) | 2.5 mm | 0.55 N.m | 50 mm | 11.0 N, 1.12 kg |
-| Library shaft plate 15-113 to the sole, M4 x 12 on shim stacks (#497) | 3 mm | 0.4 N.m | 75 mm | 5.3 N, 0.54 kg |
+| Library shaft plate 15-113 to the sole, M4 x 12 through its tab (#497) | 3 mm | 0.4 N.m | 75 mm | 5.3 N, 0.54 kg |
+| Library shaft plate 15-113 to the sole, M3 x 50 down its -x side (#497) | 2.5 mm | 0.2 N.m | 20 mm | 10.0 N, 1.02 kg |
 | Square nut joints, M3: the pad discs to their arms, tab A to its plate, clamp A (#497) | 2.5 mm (2 mm for tab A's button heads) | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
 | Tab B to its plate, 3 x M3 into its printed pilots (#497) | 2.5 mm | 0.22 N.m | 20 mm | 11.0 N, 1.12 kg |
 | Clamp B, 2 x M3 into tab B's printed pocket floor (#497: a short thread, hold-down only) | 2.5 mm | 0.08 N.m | 15 mm | 5.3 N, 0.54 kg |
