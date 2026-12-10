@@ -836,7 +836,7 @@ LA = dict(
     # edge screws on an axis TabBPilotX from its back face, so the pilot keeps a printed wall to the pocket's floor
     # CHANGED (#497, storage lead): tab A is two laser layers, TabALayers (front .059, the lip; back .187, the windows)
     TabAShift=1.5, TabAY1=202.3, TabNutIn=2.0, TabNutInMid=6.0, TabBPilotX=2.4, TabBPilotIn=9.65,
-    TabALayers=(1.50, 4.75), TabBTorque=0.25, ClampBTorque=0.08,
+    TabALayers=(1.50, 4.75), TabBTorque=0.22, ClampBTorque=0.08,
     TabScrewN=3, TabScrewDepth=6.0, TabScrewPitch=7.2, RackToothRoot=1.0, PrintTol=0.2, LiftMargin=0.25,
     CheekHoleFloat=0.2,     # ADDED (#439, review): the draw screws' 3.4 holes on a 3.0 shank, the yoke's sideways float
     # CHANGED (v4): x 70.5..76.85 -> 69.0..75.35, 1.65 off the library worm housing (x 77), which the arm passes at the
@@ -1323,7 +1323,8 @@ Mat = dict(
     # the internal thread's shear area pi d Le / 2 at 0.58 x yield of the tapped part; StripSF: preload at most
     # strip / 1.3 (storage lead); LeadIn: one pitch at a screw's tip carries no load (ASSUMED); A36 yield 250 (ASSUMED,
     # the base bar); TowerAccel: the towers' firmware acceleration, 50 mm/s^2 (CLAUDE.md, Configuration.h, #393)
-    Mu=0.15, TorqueK=(0.15, 0.20), StripSF=1.3, LeadIn={"M2": 0.4, "M2.5": 0.45, "M3": 0.5, "M4": 0.7, "M5": 0.8}, A36Yield=250.0, TowerAccel=50.0,
+    # ADDED (#497, storage lead 2026-12-09): the scale method's +-10 % on a set torque (#497's rows take it)
+    Mu=0.15, TorqueK=(0.15, 0.20), ScaleTol=0.10, StripSF=1.3, LeadIn={"M2": 0.4, "M2.5": 0.45, "M3": 0.5, "M4": 0.7, "M5": 0.8}, A36Yield=250.0, TowerAccel=50.0,
     AlRho=2.70e-3, StRho=7.85e-3,                                        # g/mm^3
     CartN=0.31, NCart=SI.Counts["CartMax"], StallN=110.0, HandN=20.0,    # brief: S1 cartridge weight, S2, S3
     S1Max=0.05, S3Max=0.5,
@@ -4944,7 +4945,7 @@ FX = dict(
     # (100.0 before), so the inner layer's 3.4 holes keep SendCutSend's .250 web to its end
     # and the upper +x one at x 116, clear of the StorageTie's -x bracket 15-88 at the top of the travel
     # ADDED (#497): the carriers' M4 from above: the foot 5.65 tall, 4.35 into the sole's tap, the tip 2.0 over the bench
-    CarrierScrewL=10.0, CarrierTorque=0.6,
+    CarrierScrewL=10.0, CarrierTorque=0.55,
     # CHANGED (#497, run 4's head sweep): the lower pair at drop 50 (60 met carrier 2 at the lowest pad, 0.55) and the
     # upper +x one at x 113 (116 met the tie bracket 15-88 at the top, 0.65)
     BiasScrews=((100.2, 20.0), (113.0, 20.0), (100.2, 50.0), (128.0, 50.0)), BiasScrewL=12.0,
@@ -4988,7 +4989,7 @@ FX = dict(
     # more inside the bar's edge at the post's outer end and its tap 1.0 inside the post; post 2's M5 at x PostScrewX,
     # 1.0 off the motor notch (BaseBarMotorNotch), its tie holes 1.0 beyond it
     BasePostScrewX=240.5, BasePostScrewY=((114.1, 126.3), (181.1, 193.3)), BasePostTap=8.0, BasePostBotTap=12.0,
-    PostScrewX=240.75, PostScrewY=(120.2, 187.2), PostScrewL=60.0, PostWasherT=1.0, PostTorque=1.2, PostTieX=2.5,
+    PostScrewX=240.75, PostScrewY=(120.2, 187.2), PostScrewL=60.0, PostWasherT=1.0, PostTorque=1.1, PostTieX=2.5,
     # the base bar's -x edge notched over the cartridge worm motor's lower screw head (x <= 236.25, at #441's trim):
     # (x to, y from); the base bar to post 2 screws keep 1.25 to it (storage lead 2026-12-08)
     BaseBarMotorNotch=(237.0, 186.5),
@@ -5922,7 +5923,7 @@ def FlatHeadChecks(g, fixed, refs):
             contact = cone / headCone
             name = PartFiles.get(it.PartKey, it.Name)
             allow = next((a_ for tag, a_ in FlatBearing if tag in name), 167.0)
-            pre = FlatTorque[f.Size] * 1000.0 / (Mat["TorqueK"][0] * d)
+            pre = (1 + Mat["ScaleTol"]) * FlatTorque[f.Size] * 1000.0 / (Mat["TorqueK"][0] * d)
             area = math.pi / 4.0 * (dk ** 2 - cl ** 2)
             sb = pre / area
             ok = land >= 0.5 - 1e-9 and contact >= 0.5 - 1e-9 and sb <= allow + 1e-9
@@ -6665,8 +6666,8 @@ def ShaftPlateChecks(g, fixed):
     # length, the sole's thread strip / StripSF over the highest preload at the shortest engagement
     T_ = LA["ShaftFlangeT"]
     js = 0.215          # ISO 4762 M4 x 10..14: js15 (+-0.215) on the length
-    pHi = LA["ShaftTorque"] * 1000.0 / (Mat["TorqueK"][0] * 4.0)
-    pLo = LA["ShaftTorque"] * 1000.0 / (Mat["TorqueK"][1] * 4.0)
+    pHi = (1 + Mat["ScaleTol"]) * LA["ShaftTorque"] * 1000.0 / (Mat["TorqueK"][0] * 4.0)
+    pLo = (1 - Mat["ScaleTol"]) * LA["ShaftTorque"] * 1000.0 / (Mat["TorqueK"][1] * 4.0)
     eNeed = Mat["StripSF"] * pHi / (math.pi * 4.0 / 2.0 * 0.58 * Mat["SoleYield"]) + Mat["LeadIn"]["M4"]
     eMax = SoleT - js
     bands, gap_ = [], None
@@ -8589,10 +8590,10 @@ def EdgeTapChecks(g):
         slot = SqNutSlot[sz]
         d = float(sz[1:])
         proof = SqNutProof[sz] * StressArea[sz]
-        pHi = tq * 1000.0 / (Mat["TorqueK"][0] * d) if tq else 0.0
+        pHi = (1 + Mat["ScaleTol"]) * tq * 1000.0 / (Mat["TorqueK"][0] * d) if tq else 0.0
         # ADDED (#497, storage lead): the least preload (K 0.20; none of these joints holds a printed part, so no creep
         # loss) at least the S1/S3 load
-        pLo = tq * 1000.0 / (Mat["TorqueK"][1] * d) if tq else None
+        pLo = (1 - Mat["ScaleTol"]) * tq * 1000.0 / (Mat["TorqueK"][1] * d) if tq else None
         frac = f1 / (aBo * StressArea[sz])
         aBr = (s_ - slot) * min(s_, t)
         aSh = 2 * h * t
@@ -8618,8 +8619,8 @@ def EdgeTapChecks(g):
     s1B = tjB * (LA["BeltT0"] + LA["BeltTol"]) / LibRunS2(g)
     le = LA["TabBPilotIn"] - Mat["LeadIn"]["M3"]
     stS = math.pi * 3.0 * le / 2.0 * 0.58 * Mat["PrintBearing"][0]
-    pHiB = LA["TabBTorque"] * 1000.0 / (Mat["TorqueK"][0] * 3.0)
-    pLoB = LA["TabBTorque"] * 1000.0 / (Mat["TorqueK"][1] * 3.0)
+    pHiB = (1 + Mat["ScaleTol"]) * LA["TabBTorque"] * 1000.0 / (Mat["TorqueK"][0] * 3.0)
+    pLoB = (1 - Mat["ScaleTol"]) * LA["TabBTorque"] * 1000.0 / (Mat["TorqueK"][1] * 3.0)
     left = pLoB * (1.0 - Mat["PrintCreepLoss"])
     okB = stS >= Mat["StripSF"] * pHiB - 1e-9 and stS >= 1.5 * tjB - 1e-9 and left >= s1B - 1e-9
     bad += 0 if okB else 1
@@ -8638,8 +8639,8 @@ def EdgeTapChecks(g):
     # CHANGED (#497): their own torque ClampBTorque: the floor's thread is short; they only hold the rack and the belt
     # ends down against the teeth's separating force (Joints: the run's S2 pull x tan 20 deg, shared), which the clamp
     # left after half the lowest preload creeps away must still hold
-    pHiC = LA["ClampBTorque"] * 1000.0 / (Mat["TorqueK"][0] * 3.0)
-    pLoC = LA["ClampBTorque"] * 1000.0 / (Mat["TorqueK"][1] * 3.0) * (1.0 - Mat["PrintCreepLoss"])
+    pHiC = (1 + Mat["ScaleTol"]) * LA["ClampBTorque"] * 1000.0 / (Mat["TorqueK"][0] * 3.0)
+    pLoC = (1 - Mat["ScaleTol"]) * LA["ClampBTorque"] * 1000.0 / (Mat["TorqueK"][1] * 3.0) * (1.0 - Mat["PrintCreepLoss"])
     sep = LibRunS2(g) * math.tan(math.radians(20.0)) / 2
     okC = stC >= Mat["StripSF"] * pHiC - 1e-9 and pLoC >= sep - 1e-9
     bad += 0 if okC else 1
@@ -8655,7 +8656,7 @@ def EdgeTapChecks(g):
         le = eng - Mat["LeadIn"]["M3"]
         yl = Mat["StYield"] if k == "A" else Mat["AlYield"]
         stR = math.pi * 3.0 * le / 2.0 * 0.58 * yl
-        pHiR = LA["RingTorque"] * 1000.0 / (Mat["TorqueK"][0] * 3.0)
+        pHiR = (1 + Mat["ScaleTol"]) * LA["RingTorque"] * 1000.0 / (Mat["TorqueK"][0] * 3.0)
         below = LA["PadRingT"][k] - eng
         okR = stR >= Mat["StripSF"] * pHiR - 1e-9 and below >= 0.0 and Mat["HandN"] / 3 <= stR / Mat["StripSF"]
         bad += 0 if okR else 1
@@ -8677,7 +8678,7 @@ def EdgeTapChecks(g):
         tip = SoleT - eng
         le = eng - Mat["LeadIn"][sz]
         stS = math.pi * d * le / 2.0 * 0.58 * Mat["SoleYield"]
-        pHiS = tq * 1000.0 / (Mat["TorqueK"][0] * d)
+        pHiS = (1 + Mat["ScaleTol"]) * tq * 1000.0 / (Mat["TorqueK"][0] * d)
         okS = stS >= Mat["StripSF"] * pHiS - 1e-9 and tip >= 0.5 - 1e-9
         bad += 0 if okS else 1
         out.append("    %s (#497): %s x %.0f, %.2f in the sole's thread (%.2f past the lead-in), its strip %.0f N (MIC-6 "
