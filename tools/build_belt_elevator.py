@@ -985,7 +985,7 @@ LA = dict(
     # the bore's uplift then sits off the screws' line, so a compression-only shim pad (ShaftPad: x0, x1, y0, y1) under
     # the body's -x/+y corner takes the tipping in bearing; the M3's shims are ShimODN across, clear of the pad
     ShaftFlangeT=6.0, ShaftGap=1.0, ShaftFloat=0.2, ShaftBodyX0=96.65, CncTol=0.127, ShaftStep=51.5,
-    ShaftTabs=(("P", (122.83, 130.0, 208.53, 216.3), (126.35, 212.1)),),
+    ShaftTabs=(("P", (122.83, 130.0, 208.53, 216.3), (126.35, 212.4)),),     # the head 0.2 + CncTol off the body's +y face
     ShaftPad=(96.65, 102.65, 207.53, 208.53), ShimODN=7.0,
     ShaftScrewN=(99.7, 203.765, 50.0), ShaftCbore=(6.5, 3.0), ShaftHoleN=3.6, ShaftTorqueN=0.25,
     ShaftScrewLs=(12.0,), ShaftTorque=0.4, ShimStep=0.05, FeelerTol=0.025, ShaftSeatTol=0.127,
@@ -7286,6 +7286,11 @@ def ShaftPlateChecks(g, fixed):
                "with a dab of adhesive or tape, for location only (no bond is credited in any row)" % (
                    dn, dist, mRev / 1000.0, mKern / 1000.0, LA["ShimODN"], LA["ShimOD"]), okK)
     rP = T2
+    # ADDED (storage lead): the M4's head seats on the tab clear of the body's +y face at the worst of CncTol
+    hGap = (yP_ - FastData["M4"]["Shcs"][0] / 2) - (P["LibShaftBlocks"][0] + LA["PillowT"])
+    okHd = hGap - LA["CncTol"] >= 0.2 - 1e-9
+    bad += Say("15-113's M4 head (d %.1f) on its tab: %.2f off the body's +y face, %.2f at the worst of +-%.3f (>= 0.2)" % (
+        FastData["M4"]["Shcs"][0], hGap, hGap - LA["CncTol"], LA["CncTol"]), okHd)
     zF = (ty1 - ty0) * LA["ShaftFlangeT"] ** 2 / 6
     sFl = max(rP * aP, pLo * aP / 2) / zF
     okFl = sFl <= Mat["AlYield"] / Mat["YieldSF"] + 1e-9
