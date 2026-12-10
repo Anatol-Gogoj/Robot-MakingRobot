@@ -27,7 +27,8 @@
 import math
 
 IN = 25.4
-Version = "v20261209-O"     # O: for #498 (the bars' end brackets EndBracket), on
+Version = "v20261210-Q"     # Q: for #500 (the foot's ears' two sole taps, SoleHoles), on P; P: for #501 (the stock
+                            # strap spacers), on O; O: for #498 (the bars' end brackets EndBracket), on
                             # N; N: for #494, on M (see the end of this note); M: for #482, on L; L: for #475 (design A2, owner 2026-12-08): the C and D magazines, CB1's receiver on
                             # a spine bracket (Rx 296 deg r 69, its height unchanged), C's riser tie L7 on the
                             # magazine seat, the seat's keep-in, the fill rule; B: interface revision for #282
@@ -1146,7 +1147,7 @@ SoleHoles = dict(
              (88.2, 128.2, "M3tap"), (88.2, 149.8, "M3tap"), (160.8, 128.2, "M3tap"), (160.8, 149.8, "M3tap"),
              (81.0, 122.0, "M3tap"), (81.0, 155.5, "M3tap"),
              (113.0, 189.0, "M3tap"), (163.0, 189.0, "M3tap"),    # CHANGED (#427): the tie bases' M3, HoleX off
-             # ADDED (#427): the spine foot's two angles (M5 tapped, from above) and 15-16 (2 x M4 flat head from below)
+             # ADDED (#427): the spine foot's two screws (M5 tapped, from above; its ears since #500) and 15-16 (2 x M4 flat head from below)
              # CHANGED (#500, revision Q, provisional): the foot's ears' screws (15-81's angles are gone), 7.0 off the
              # foot's faces (11.5)
              (60.4, 174.475, "M5tap"), (60.4, 207.525, "M5tap"), (106.0, 204.0, "M4csk"), (122.0, 204.0, "M4csk")],

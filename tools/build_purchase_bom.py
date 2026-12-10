@@ -689,17 +689,16 @@ Quote489Ref = ("SendCutSend requote of the #480 files at f7d15de 2026-12-09 (run
 # two machined ears with one vertical M5 each into the sole, whose two tapped holes move to 7.0 off the foot's faces.
 # pid -> (version, what changed)
 Changed500 = {
-    "15-11": ("v06", "two ears machined on the y faces (13.4 x 12.5 x 8.2), each with a 5.5 hole for a vertical M5 into "
+    "15-11": ("v06", "two ears machined on the y faces (12.6 x 12.5 x 10.6), each with a 5.5 hole for a vertical M5 into "
                      "the sole; the two y-face M5 taps for the old angles removed; on #501's v05 with its rail-stop "
                      "ledges, which #461 quoted at $357.45 as v05 (#500)"),
     "15-13": ("v09", "the foot's two M5 tapped holes moved to 7.0 off the foot's faces (11.5) for the ears' screws "
                      "(#500)"),
 }
 # SendCutSend's quotes of the #500 files by RMR Builder #461 (2026-12-09, quote page only, no DFM, review or refusal
-# flag): pid -> (version, unit price, what was quoted). 15-11 v06 and 15-13 v09 were quoted at 705bdaf
+# flag): pid -> (version, unit price, what was quoted). 15-13 v09 was quoted at 705bdaf; 15-11 v06 too ($391.05), but
+# its ears grew after that quote (the review of 705bdaf: 10.6 tall, to x 66.0), so it is to requote
 Quote500 = {
-    "15-11": ("v06", 391.05, "CNC 6061-T6, no finish, 2 x M5 roll taps (the spigot clamp's) and the ears' 2 x 5.5 holes, "
-                             "no flag on the 3.2 slot to the ledges; arrives Dec 15 (media blasted $404.38)"),
     "15-13": ("v09", 86.59, "MIC-6 .250, 14 taps (6 x M5, 8 x M3), deburred; arrives Dec 16"),
     "15-64": ("v03", 43.87, "CNC 6061-T6, no finish, no taps, the countersinks machined as modelled; arrives Dec 15"),
     "15-84": ("v02", 43.87, "CNC 6061-T6, no finish, no taps, the countersinks machined as modelled; arrives Dec 15"),
@@ -730,14 +729,22 @@ def Apply500():
             ln["Status"] = "to buy"
             ln["Unit price"] = round(p_, 2)
             ln["Price date"] = "2026-12-09"
+            ln["Lead check"] = "unchecked (#500)"
             ln["Notes"] = "%s: $%.2f each, %s %s. #500: %s; %s. " % (Quote500Ref, p_, v_, h_, what, last) + ln["Notes"]
             continue
         ln["Status"] = "to requote"
         ln["Unit price"] = None
         ln["Price date"] = ""
+        ln["Lead check"] = "unchecked (#500)"
         ln["Notes"] = "REQUOTE %s (#500): %s; %s. " % (ver, what, last) + ln["Notes"]
     for pid in sorted(set(Changed500) - seen):
         Problem("#500 change for %s matches no SendCutSend tower line" % pid)
+    # the foot's ears' two screws (the review of 705bdaf): the frame's stocked M5 x 16 (docs/wiring/bom_frame.csv)
+    Add("Required", "storage towers", "Socket head M5 x 16, 304: the foot 15-11's two ears into the sole (2, #500)",
+        "Amazon", "B0GHN9C98P", 2, "pcs", None, "", "docs/wiring/bom_frame.csv (the frame's 100-pack, 20 used); #500",
+        "stock first", "from the control box frame's M5 x 16 pack (100, 20 used there); 1.0 N.m by the scale method. "
+        "The ears are sized for this length (the check report's foot ears rows: strip at its shortest, the tip at its "
+        "longest on the sole's least thickness)", "unchecked (#500)")
     # the pad arm root blocks 15-64 and 15-84: SendCutSend CNC 6061, no longer sawn and drilled from McMaster bar
     bar = [ln for ln in Lines if ln["Subsystem"] == "storage towers" and ln["Vendor part number"] == "8975K618"]
     if len(bar) != 1:

@@ -746,7 +746,7 @@ LA = dict(
     # RailStopT out of each y face, RailStopH tall on the sole), so RailZ and the 1.03 overtravel do not change; its
     # inside corners at most RailStopR (the end mill's radius, under the block's 3.0 under-clearance)
     # CHANGED (#501, review): the ledge starts at RailStopX0 (the block's -x edge is 68.5), so its -x inside corner's
-    # radius clears the foot angle 15-81 (x to 67.4); its top is drawn RailStopTol under the rail's end (SendCutSend
+    # radius clears the foot's ear (#500, x to 66.0); its top is drawn RailStopTol under the rail's end (SendCutSend
     # CNC's standard tolerance, +-0.005 in, ASSUMED as remembered, not re-read), so a ledge cut tall never stands
     # over the rail's end and never takes the 1.03 bottom gap under MinGap
     # CHANGED (#501, second review): RailStopR is the vertical inside edge at RailStopX0 only; the edge along the ledge's
@@ -4773,10 +4773,13 @@ FX = dict(
     # into a SendCutSend tap in the sole, at FootEarTorque by the scale method (+-FootEarTorqueTol). FootEarX ends short
     # of 67.4 by more than the CNC tolerance (FootEarTol), so the ear at its largest keeps MinGap to the library blocks and
     # carriage plates at their lowest (x 68.5); FootEarLenTol: ISO 4762's js15 on the screw's length; FootEarHeadK: its
-    # head height, the standard's maximum (from memory, ASSUMED). The ear ends 3.2 short of #501's ledge (x 70.0), over
-    # SendCutSend CNC's least machined cutout (.125 in, sendcutsend.com/guidelines/cnc-machining/, read 2026-12-09)
-    FootEarX=(53.4, 66.8), FootEarOut=12.5, FootEarH=8.2, FootEarScrewX=60.4, FootEarScrewOut=7.0, FootEarScrewL=14.0,
-    FootEarTorque=1.1, FootEarTorqueTol=0.10, FootEarTol=0.13, FootEarLenTol=0.29, FootEarHeadK=5.0,
+    # head height, the standard's maximum (from memory, ASSUMED). The ear ends 4.0 short of #501's ledge (x 70.0), so
+    # the slot between them stays over SendCutSend CNC's least machined cutout (.125 in, sendcutsend.com/guidelines/
+    # cnc-machining/, read 2026-12-09) with the ear at its largest. CHANGED (#500, the review of 705bdaf): the screw is
+    # the M5 x 16 the frame already stocks (docs/wiring/bom_frame.csv, B0GHN9C98P), so the ear is 10.6 tall; its tip is
+    # gated at the sole's least thickness (SI.SoleMinT) and ISO 4762's js15 for 10..18 mm (IT15 0.70, +-0.35)
+    FootEarX=(53.4, 66.0), FootEarOut=12.5, FootEarH=10.6, FootEarScrewX=60.4, FootEarScrewOut=7.0, FootEarScrewL=16.0,
+    FootEarTorque=1.0, FootEarTorqueTol=0.10, FootEarTol=0.13, FootEarLenTol=0.35, FootEarHeadK=5.0,
     # head plate to spine top: two angles 15-82 (3/4 x 3/4 x 1/8 in) on the tube's y faces over x HeadAngleX, their
     # top legs under the head plate (cut to the narrow part's edge), each with 1 x M4 tapped in the tube's wall (#416:
     # tapped, no rivet nut; HeadAngleWallZ under the plate) and 1 x M4 from the plate's top, tapped in the angle's leg
@@ -4838,7 +4841,7 @@ def FootEarChecks(g, fixed, refs, m2):
     L, lt, et = fx["FootEarScrewL"], fx["FootEarLenTol"], fx["FootEarTol"]
     engMin = (L - lt) - (h + et) - Mat["LeadIn"]["M5"]
     strip = math.pi * 5.0 * engMin / 2.0 * 0.58 * Mat["SoleYield"] / Mat["StripSF"]
-    tipMin = SoleT - ((L + lt) - (h - et))
+    tipMin = SI.SoleMinT - ((L + lt) - (h - et))     # the sole at its least thickness after a fly-cut
     okC, okS, okT = pLo >= pry - 1e-9, pHi <= strip + 1e-9, tipMin >= -1e-9
     bad += (0 if okC else 1) + (0 if okS else 1) + (0 if okT else 1)
     lines.append("  %-62s S2 %.0f N per screw (the base moment %.0f N.mm over %.2f); prying (guided ear, %.1f out of %.1f) "
@@ -4848,9 +4851,9 @@ def FootEarChecks(g, fixed, refs, m2):
                      tq, 100 * tt, kLo, kHi, pLo / pry, pLo / T, "ok" if okC else "FAILED"))
     lines.append("  %-62s the shortest screw (%.2f) on the thickest ear (%.2f) engages %.2f in the MIC-6 sole: strip / %.1f = "
                  "%.0f against the highest preload %.0f %s; the longest (%.2f) on the thinnest ear (%.2f) leaves the tip "
-                 "%.2f inside the sole's bottom %s" % (
+                 "%.2f inside the bottom of the sole at its least thickness, %.1f %s" % (
                      "library foot 15-11's ears: strip and tip (#500)", L - lt, h + et, engMin, Mat["StripSF"], strip, pHi,
-                     "ok" if okS else "FAILED", L + lt, h - et, tipMin, "ok" if okT else "FAILED"))
+                     "ok" if okS else "FAILED", L + lt, h - et, tipMin, SI.SoleMinT, "ok" if okT else "FAILED"))
     aw = Mat["AlYield"] / Mat["YieldSF"]
     sRoot = T * out_ / (w * h ** 2 / 6.0)
     wall = eo - out_ - FastData["M5"]["Clear"] / 2.0
@@ -4886,19 +4889,20 @@ def FootEarChecks(g, fixed, refs, m2):
                 if d < leastF[0]:
                     leastF = (d, it.Name)
     leastM, leastD = (99.0, ""), (99.0, "")
-    for pad in (g["LibPMin"], (g["LibPMin"] + g["LibPMax"]) / 2.0, g["LibPMax"]):
-        movers = LibCarriage(g, "A", pad) + LibCarriage(g, "B", g["LibPMin"] + g["LibPMax"] - pad)
-        for it in movers:
+    # CHANGED (#500, review): every library moving part (Moving: carriages, pads, cages' moving parts) over 13 states,
+    # as #501's ledge check does
+    for k_ in range(13):
+        for it in Moving(g, "lib", k_ / 12.0)[0]:
             for v in vols + heads:
                 if near(v, it.Shape):
                     d = v.distToShape(it.Shape)[0]
                     if d < leastM[0]:
-                        leastM = (d, "%s at pad %.1f" % (it.Name, pad))
+                        leastM = (d, "%s at t %.2f" % (it.Name, k_ / 12.0))
             for v in drivers:
                 if near(v, it.Shape):
                     d = v.distToShape(it.Shape)[0]
                     if d < leastD[0]:
-                        leastD = (d, "%s at pad %.1f" % (it.Name, pad))
+                        leastD = (d, "%s at t %.2f" % (it.Name, k_ / 12.0))
     for v in drivers:
         for it in fixedOthers:
             if near(v, it.Shape):
@@ -8761,9 +8765,11 @@ def Joints(g, fixed, refs=()):
     sB = Fst / (legs * band)
     sR = Fst * (LA["BlockH1"] + LA["RailStopT"]) / 2 / (lx_ * hS ** 2 / 6)
     alS = Mat["AlYield"] / Mat["YieldSF"]
-    angGap = LA["RailStopX0"] - FX["FootEarX"][1]     # CHANGED (#500): the foot's ear (15-81 is gone)
+    # CHANGED (#500, review): the foot's ear is part of the same solid, so the limit is the slot between them, which
+    # SendCutSend's least machined cutout must pass with the ear at its largest (15-81's separate-part gap is gone)
+    angGap = LA["RailStopX0"] - FX["FootEarX"][1] - FX["FootEarTol"]
     okSt = band > 0 and legs > 0 and sB <= alS + 1e-9 and sR <= alS + 1e-9 and \
-        LA["RailStopR"] <= angGap - P["MinGap"] + 1e-9 and LA["RailStopRTop"] < LA["BlockH1"] and \
+        angGap >= 0.125 * 25.4 - 1e-9 and LA["RailStopRTop"] < LA["BlockH1"] and \
         LA["RailStopRTop"] <= LA["RailStopTol"] + 0.1 + 1e-9 and \
         LA["RailStopX0"] >= LA["RailX"] - LA["BlockW"] / 2 - 1e-9
     bad += 0 if okSt else 1
@@ -8771,14 +8777,15 @@ def Joints(g, fixed, refs=()):
                "ledge: bearing %.1f MPa on the ledge over the block's legs (%.1f in all, either side of the rail, x "
                "%.2f; the block's plastic end cap and rubber seal meet it first and take that contact, as on the old "
                "bar stop: no strength published for them), root bending %.1f MPa (%.1f x %.2f section, cut short), "
-               "allowable %.0f (6061); the vertical inside edge at x %.1f R%.1f at most, leaving %.1f to the foot's "
-               "ear (#500; >= %.1f); the edge under the rail's end sharp, R%.1f at most  %s" % (
+               "allowable %.0f (6061); the vertical inside edge at x %.1f R%.1f at most; the slot to the foot's ear "
+               "%.2f with the ear at its largest (#500; >= %.3f, SendCutSend CNC's least cutout); the edge under the "
+               "rail's end sharp, R%.1f at most  %s" % (
                    LibRunS2(g), SI.TowerLoads["FloatBoundN"], Fst, sB, legs, band, sR, lx_, hS, alS,
-                   LA["RailStopX0"], LA["RailStopR"], angGap - LA["RailStopR"], P["MinGap"], LA["RailStopRTop"],
+                   LA["RailStopX0"], LA["RailStopR"], angGap, 0.125 * 25.4, LA["RailStopRTop"],
                    "ok" if okSt else "FAILED"))
     # ADDED (#501, storage lead): the ledges' clearances, drawn and cut tallest (+RailStopTol): to the fin, the rails'
-    # ends (the rail's end stands RailStopTol over a ledge drawn, so a ledge cut tallest just meets it), the foot angles,
-    # cage B and every library moving part over 13 states (carriage B's blocks are the nearest by design: the bottom
+    # ends (the rail's end stands RailStopTol over a ledge drawn, so a ledge cut tallest just meets it), cage B and
+    # every library moving part over 13 states (CHANGED, #500: the foot angles are gone) (carriage B's blocks are the nearest by design: the bottom
     # gap above)
     ledges = []
     for key in ("A", "B"):
@@ -8787,7 +8794,7 @@ def Joints(g, fixed, refs=()):
         ledges.append(Box(LA["RailStopX0"], x1_, sa, sb_, LA["RailZ"][0] - LA["RailStopH"], LA["RailZ"][0]))
     byN = {it.Name: it for it in list(fixed) + list(refs)}
     rows_ = []
-    for nm_ in ["SpineFin", "RailA", "RailB"] + sorted(n for n in byN if n.startswith("FootAngle")) +             sorted(n for n in byN if n.startswith(CageLiftNames("B"))):
+    for nm_ in ["SpineFin", "RailA", "RailB"] +             sorted(n for n in byN if n.startswith(CageLiftNames("B"))):
         if nm_ in byN:
             rows_.append((min(l_.distToShape(byN[nm_].Shape)[0] for l_ in ledges), nm_))
     mv_ = []
@@ -8804,7 +8811,7 @@ def Joints(g, fixed, refs=()):
     okC = all(r[0] >= 0.0 - 1e-6 for r in rails_) and all(r[0] >= P["MinGap"] - 1e-6 for r in others_) and         (not mv_ or mv_[0][0] >= P["MinGap"] - 1e-6)
     bad += 0 if okC else 1
     out.append("  library ledge stops cut tallest (#501): to the rails' ends %s (they may meet: the rail's end is the "
-               "ledge's top at worst); %s (the foot angles on the ledge's square box: less the R at x 70, above); to "
+               "ledge's top at worst); %s (on the ledge's square box: less the R at x 70, above); to "
                "the library's moving parts over 13 states nearest %.2f (%s at t %.2f) "
                "(all >= %.1f)  %s" % (
                    ", ".join("%.2f %s" % r for r in rails_),
@@ -10810,7 +10817,7 @@ def BomFasteners(g, n, items):
         ("library pad ring to disc: 3 x M3 flat head, tapped in the disc", 0,
          [("M3 flat head screw (ISO 10642)", 3 * n["LibPadDisc"])]),
         ("library spine foot to the sole: 2 ears on the foot, 1 x M5 down through each into the sole", 0,
-         [("M5 screw", 2)]),     # CHANGED (#500): the foot's ears, M5 x 14
+         [("M5 screw", 2)]),     # CHANGED (#500): the foot's ears, M5 x 16
         ("library fin to spine tube: 2 x M4, tapped in the tube's -x wall", 0, [("M4 screw", 2)]),
         ("library bias bar to carriage plate A: 4 x M4 flat head, tapped in the bar", 0,
          [("M4 flat head screw (ISO 10642)", 4)]),
