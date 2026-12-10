@@ -1,0 +1,12 @@
+15-69_Lib_belt_rack_v03_2pcs_N0.4_PET-CF: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-69_Lib_belt_rack_v03_2pcs_N0.4_PET-CF.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: printed. Size 1.50 x 14.50 x 21.00.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1       0.00    10.50     4.50  +x   3.4 clearance, through; printed (M3 x 12 SHCS: library belt clamp plate and rack to the tab: 2 x M3 through both, tab A into DIN 562 square nuts, tab B thread-forming in printed pilots)
+  H2       0.00    10.50    16.50  +x   3.4 clearance, through; printed (M3 x 12 SHCS: library belt clamp plate and rack to the tab: 2 x M3 through both, tab A into DIN 562 square nuts, tab B thread-forming in printed pilots)
+
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

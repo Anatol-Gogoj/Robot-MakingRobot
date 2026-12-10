@@ -6,10 +6,11 @@ Torques are for 8.8 steel screws with medium-strength threadlocker on the thread
 
 ## On arrival
 
-- Each 22 H7 seat is a through bore that arrives as a 21.75 pilot (#481): ream it once to 22.000..22.021 with the 22 mm machine reamer (McMaster 8851A76, 19.03 straight shank) in the knee mill's 3/4 in R8 collet. The reamer is 254 long overall: before the first part, check the spindle-to-vise daylight with the knee fully down, which must take the reamer out of the collet, the part standing in the vise, and the reamer's run out of the far face; if it does not, clamp the part on the table or on parallels without the vise. Then ream with the part clamped square in the vise with its seat axis on the spindle (indicate the pilot first), slow speed, cutting fluid, a steady feed through and out the far side, and the spindle stopped before the reamer is withdrawn. No boring head and no floor to face. These are the four carriers 15-31 (the library's two and the cartridge's two are one part since #427) and the library shaft plate 15-113 (#496, a laser plate in place of the machined block 15-16, its seat lasered as the same 21.75 pilot): five seats in one set-up. The idler cheeks' 625 seats (15-15, 15-68) arrive lasered at 15.3 (#480: 15.5 left the outline under SendCutSend's 1.9 web): open them to about 15.75, then ream to 16 H7 (16.000..16.018). Check each with a bore gauge over its whole depth.
-- SendCutSend taps every tapped hole its tapping rules allow (#473): those holes are in the part's STEP at its tap size, so order those parts with tapping; each `_holes.txt` says who taps each hole, and the check report's Part files section lists them. A tapped hole across a laser part's sheet counts as through when the sheet's material spans it, whatever the screw's length (#480): the head plate 15-14's beam mount holes are tapped by SendCutSend so. Every clearance hole and every countersink or counterbore pilot of a laser part at least SendCutSend's least hole for its material and thickness is lasered (#480; the 9.53 steel parts' 3.4 holes stay drilled in house: .375 steel's least hole is 4.78). Holes the laser cannot cut (under that least hole, closer to the outline or another cut than SendCutSend's instant-quote web, 0.056 in up to .187 and 0.075 in at .250 (#480), in its edge, or tapped in house) are not in the laser files (#427). Each such part has a `_template.pdf`: print it at 100 %, check its 50 mm bar, centre-punch through it, and drill and tap as its `_holes.txt` says. Tap edge holes on the mill in a vise (INTERFACE.md, the edge-tap rule).
-- Countersinks and counterbores of laser parts are made in house on the lasered pilot (#480): order no SendCutSend countersinking. Use the lab's 90 deg countersink bit (none is bought, owner 2026-12-09, #494) to the diameter the part's `_holes.txt` gives in its own section (about 30 s a hole), and check that a flat head sits flush or just under the face.
-- Mill the rack pocket in the belt face of tabs 15-21 and 15-22 (#480): they arrive as through profiles, since a laser-only vendor cuts no pocket. Mill the pocket first, then drill and tap the clamp screws' holes (H1, H2) from its floor. Each `_holes.txt` and template gives the pocket in the STEP's frame: 14.5 (y) x 22.0 (z), 1.5 deep, with an end wall 1.0 thick at both z ends (its y ends are in the notes file: tab A's is open at one end). Hold the 22.0 to +0.1/0 so the rack seats on both end walls. The PET-CF rack (15-69) bears on those walls in shear (#439): the clamp screws only hold it down, never carry the belt load in friction.
+- Each 22 H7 seat is a through bore that arrives as a 21.75 pilot (#481): ream it once to 22.000..22.021 with the 22 mm machine reamer (McMaster 8851A76, 19.03 straight shank) in the knee mill's 3/4 in R8 collet. The reamer is 254 long overall: before the first part, check the spindle-to-vise daylight with the knee fully down, which must take the reamer out of the collet, the part standing in the vise, and the reamer's run out of the far face; if it does not, clamp the part on the table or on parallels without the vise. Then ream with the part clamped square in the vise with its seat axis on the spindle (indicate the pilot first), slow speed, cutting fluid, a steady feed through and out the far side, and the spindle stopped before the reamer is withdrawn. No boring head and no floor to face. These are the four carriers 15-31 (the library's two and the cartridge's two are one part since #427) and the library shaft plate 15-113 (#496 in place of the machined block 15-16; SendCutSend CNC since #497, its seat machined as the same 21.75 pilot): five seats in one set-up. The idler cheeks' 625 seats (15-15, 15-68) arrive lasered at 15.3 (#480: 15.5 left the outline under SendCutSend's 1.9 web): open them to about 15.75, then ream to 16 H7 (16.000..16.018). Check each with a bore gauge over its whole depth.
+- Every hole of a laser part arrives finished (#497): no laser part has a hole to drill, tap, countersink or counterbore in house, and none has a pocket to mill or a template. SendCutSend lasers every clearance hole, slot and window, taps every tapped hole (order those parts with tapping, #473) and and no laser part has a countersunk hole: order none with countersinking (#497; the only flat heads left are on the machined 15-43, whose countersinks SendCutSend CNC machines). Each `_holes.txt` says who makes each hole, and the check report's Part files section lists the parts and gates it: a laser part with owner hole work fails the build. A tapped hole across a laser part's sheet counts as through when the sheet's material spans it, whatever the screw's length (#480).
+- Every flat head of the towers is DIN 7991 (#497: was ISO 10642, whose heads stood 0.4 to 0.6 proud in SendCutSend's 6 / 8 / 10 mm countersinks). A head sits flush or up to about 0.3 under the face.
+- The screws that were tapped into a plate's edge go into DIN 562 M3 square nuts (5.5 square x 1.8) in laser windows (#497): the idler cheeks' draw screws (15-15, 15-68; M2.5 thin square nuts, 5.0 x 1.6, 18-8), the pad disc screws in the pad arms' top edges (15-23, 15-24), tab A's three screws in its end and its two clamp screws (15-21). Drop each nut into its window before its screw; a dab of grease holds it there. The nut cannot turn in its window.
+- Tab A (15-21) has no pocket (#497): the rack (15-69) lies on its face, and its two clamp screws go through the clamp plate, the belt and the rack into square nuts in tab A's windows, which carry the belt's pull in bearing. Tab B (15-22) is printed in PET-CF with the rack's pocket in it, and its five M3 screws thread-form into its printed pilots: drive each in once, straight, by hand, and do not over-tighten (no heat-set inserts). Tighten them to 0.22 N.m. A printed thread takes about three reassemblies; after that, or when a screw turns without tightening, reprint tab B.
 - Before carriages C and D go on (#480): thread an M2 into one hole of each MGN7H block and measure how deep it runs to the floor. The model takes HIWIN's 2.5 thread depth (ASSUMED for these blocks): the M2 x 6 (+x column) and the M2 x 8 (-x column) each engage 2.24 and stop 0.26 short of the floor. If a block's depth is under 2.5, tell the storage lead before assembly: the screw lengths are then set from the measured depth, so no screw bottoms.
 - Library rails' height (#501): stand each MGN12 rail's lower end on its ledge of the foot 15-11 (or up to 0.2 over
   it, a feeler under the end) while you mark and drill its holes, so the ledge top never stands over the rail's end. The
@@ -26,8 +27,19 @@ Torques are for 8.8 steel screws with medium-strength threadlocker on the thread
 ## Library shaft plate 15-113 (the floating bearing)
 
 - 15-113 (#496, replaces the machined block 15-16) holds the library shaft's third 608 (a plain 608, not flanged) as the floating bearing. #441 locates the shaft at the two carriers, so nothing pushes this bearing along the shaft.
-- The plate is laser-cut 6061 .375. Its seat arrives as the 21.75 pilot: ream it to 22 H7 with the carriers (On arrival, above), then check it with the bore gauge over its whole depth. The 608 (22 OD) slides in the reamed seat, as in 15-16's. A 22.2 bore cut to size was tried first and refused (#496 review): at its largest it left the shaft's stall bending 9 um from the rule. Slide the 608 into the middle of the plate. Push on the outer ring only.
-- It stands on the sole on 2 x M4 x 16 flat head from below, into M4 thin square nuts (DIN 562, McMaster 97259A112) in the two T-slots of its bottom edge: drop each nut into its slot's pocket before the plate goes on the sole.
+- The plate is SendCutSend CNC 6061 with a base flange (v02, #497, absorbing #503). Its seat arrives as the 21.75 pilot: ream it to 22 H7 with the carriers (On arrival, above), then check it with the bore gauge over its whole depth. On 15-113 the M3's hole runs 1.4 beside the seat's -x side: ream with a light feed and cutting fluid, and gauge the bore there over its depth; if it reads undersize beside the hole, the web has sprung: stop and ask the storage lead. The 608 (22 OD) slides in the reamed seat, as in 15-16's. A 22.2 bore cut to size was tried first and refused (#496 review): at its largest it left the shaft's stall bending 9 um from the rule. Slide the 608 into the middle of the plate. Push on the outer ring only.
+- It stands on three shim stacks and is held by two screws (#497, absorbing #503): one M3 x 50 socket head from a step in its top's -x corner, down its -x side into the sole's tapped hole (its shims 7 across, round the screw); one M4 x 12 socket head through the tab on its +y face into the sole's tapped hole (its shims 9 across); and, with no screw, a pad of shims (9 across, the M4's washers) under a thin foot that runs from the body's -x end out to the tab's y, which takes the plate's tipping in compression (the M3 then carries about the uplift alone). One screw each side of the shaft keeps the plate from turning about it. Nothing stands under the sole. The stacks set its height so its seat takes the shaft's line: fit, then tighten.
+  1. With the two carriers screwed down, slide the shaft through both F608s, the pulley and 15-113's 608, the plate's two screws in but loose, and no shims.
+  2. Turn the shaft by hand: the plate hangs on the 608 at the shaft's line. Read the gap under each screw's support (the -x end and the tab), beside its screw, with feelers (to 0.025). Expect 0.1 to 1.9; outside that, stop and check the carriers' seats.
+  3. Lift the plate off its screws, lay a shim stack equal to each gap (to the nearest 0.05, from the shim assortments: 7 OD at the M3, 9 OD at the M4) round each screw hole, and refit the plate on the stacks; run the screws in snug, not tight.
+  4. Read the gap under the foot's end (the 2.5 thick foot under the body's -x end) with feelers and build the pad's stack of 9 OD washers to light contact: it slides in with a light drag, no preload. Fix the pad's shims to the foot's bottom face with a dab of adhesive or a piece of tape: this only keeps them in place when the pad unloads; no load is carried by it.
+  5. Turn the shaft again: it must turn as freely as before, with no tight spot. Then tighten the M4 to 0.4 N.m and the M3 to 0.25 N.m (Threadlocker and torques).
+
+  | Measured stack under a support | Screws |
+  |---|---|
+  | 0.1 to 1.9 | M4 x 12 socket head through the tab (McMaster 91290A148) and M3 x 50 socket head down the -x side (McMaster 91290A137): one length each keeps the tip inside the sole's bottom and enough thread for the strip gate over the whole range (the check report's 15-113 lines) |
+
+  A stack outside 0.1 to 1.9 means a seat is out of tolerance: stop and measure the carriers' and 15-113's seats.
 - The outer ring slides in the bore. Its inner ring sits between the drive pulley's flange (-y) and the collar (+y), at least 0.5 from both (the check report prints the gaps), and those bound its walk: at either end at least 5.0 of the outer ring stays in the bore (the check report's 15-113 line).
 - At the -y end of that walk the printed drive flange 15-33 (25 OD, 1.5 PETG) can touch the outer ring's face, and at the +y end the collar can. This is accepted, with no spacer (#481 review): the floating 608 carries no axial load (the carriers' F608 pair locates the shaft, end play 0.1 to 0.3 after the shim rings of #498), so it reaches a stop only by creeping along its bore; there the force on it is only what slides the outer ring in its bore, and the shaft turns at most 20 RPM (20 mm/s over the 30T GT2 pulley's 60 mm a turn). The rub wears the PETG flange, not the bearing. At service, look for a polished ring on 15-33's face; if one shows, fit a printed 8 x 12 ring between the flange and the inner ring to close the gap.
 
@@ -57,10 +69,9 @@ The joint is made from the top, before the tube goes on. Nothing can be reached 
 From the tower audit (#435), with the spine base joints above. #442 puts every tower on a sole plate held to two 2020
 bars (Mounts, below); #441 adds the worm housings' hold-down and the worm stage steps (Worm stage, below).
 
-Library (on its sole, 15-13, upside down on a clean bench first: every screw from below goes in before the sole goes
-down; the spine foot's two ears screw in from above, tapped in the sole, as on the old base plate):
-1. The bearing carriers (2 x M4 flat head each, through the sole into its foot), then the shaft plate 15-113 (with its
-   608; 2 x M4 flat head through the sole into the square nuts in its T-slots).
+Library (on its sole, 15-13, on the bench: since #497 every screw comes from above into SendCutSend's taps, and
+nothing stands under a sole; the spine foot's two ears screw in from above, #500):
+1. The bearing carriers (2 x M4 x 10 button head each, from above through the foot into the sole's tapped holes, 0.55 N.m, #497), and 15-113's 608 in its seat. 15-113 goes on its shim stacks once the shaft is in (step 3; Library shaft plate 15-113 above: fit, then tighten).
 2. The lower housing half over the carriers (its slots are open at the bottom), with its 4 x M3 x 10 low head from
    above through the cavity floor's corners into the sole's tapped holes. Then the wheel and its two drive spacers into
    the cavity.
@@ -70,22 +81,24 @@ down; the spine foot's two ears screw in from above, tapped in the sole, as on t
    motor wall's two halves. The motor wall splits at the worm axis, so the motor goes in and
    comes out from above with the worm (#441); it no longer needs +x room past the cartridge housing.
 5. The spine: foot, tube and fin as above; the foot's two ears (#500) with 1 x M5 x 16 each, vertical, from the ear's top into the sole's tap, at 1.0 N.m (the torque table) and the fin's 2 x M4 into the tube's -x wall (#427). Then the rails with their blocks (screw the rails to the tube on the bench
-   first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451; the rail stops are ledges of the foot 15-11 since #501, nothing to fit), the carriage plates (all 8 M3 block screws first; plate A's +x column flat heads, flush with its outer face, because at the lowest pads the worm housing stands 2.1 in front of plate A; the rest socket heads, #427), the bias bar (4 x M4 flat head from plate A's outer face) and tabs (3 x M3 each from the plate's outer face: flat heads on A, socket heads on B). Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 25 flat head, from the block's -x face through the arm, a washer and an M3 nut on the arm's +x face, #473; reach the nuts with the cages off and pad A (B) parked at 231.1, After a stall), then the disc (2 x M3 flat head into the arm's top edge) and the ring (3 x M3 flat head into the disc, #427). The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
-6. The head plate with its cheeks on their 4 draw screws (M3 x 14, backed off: the cheek tops 2.5 under the plate),
+   first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451; the rail stops are ledges of the foot 15-11 since #501, nothing to fit), the carriage plates (all 8 M3 block screws first; plate A's +x column button heads (ISO 7380), at least 1.0 from the worm housing at the lowest pads, whose halves 15-29 and 15-30 are trimmed for them: plate A is steel, and SendCutSend countersinks no steel; the rest socket heads, #427, #497), the bias bar's two layers (4 x M3 x 12 button head from plate A's outer face through the inner layer 15-20 (.074) into the outer layer 15-116's (.250) tapped holes, #497) and the tabs (3 x M3 each from the plate's outer face: button heads into tab A's square nuts, socket heads into tab B's printed pilots, #497). Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 25 button head (#497), from the block's -x face through the arm, a washer and an M3 nut on the arm's +x face, #473; reach the nuts with the cages off and pad A (B) parked at 231.1, After a stall), then the disc and the ring (#497). Both pads alike (#497): first the ring onto the disc's two layers (A: 15-25 under 15-117, mild steel .187 each; B: 15-26 under 15-120, 6061 .125 each) with 3 x M3 socket head from under the lower layer into the ring's tapped holes (A x 12, B x 8; 0.2 N.m), then the disc with 2 x M3 socket head through the upper layer's windows and the lower layer into square nuts in the arm's top edge (0.6 N.m). No screw head stands in a ring's pick face. The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
+6. The head plate with its cheeks on their 4 draw screws (M2.5 x 12 socket head, backed off: the cheek tops 2.5 under the plate),
    the 625 bearings, the pulley and its shaft; the two angles 15-82 (each 1 x M4 into the tube's wall, tapped, #416,
-   and 1 x M4 from the plate's top into the angle). Then the belt, the racks and clamp plates (Belt, below).
+   and 1 x M3 from the plate's top into the angle, #497). Each draw screw goes into an M2.5 thin square nut (18-8, 5.0 x 1.6) in its
+   cheek's window (#497). Then the belt, the racks and clamp plates (Belt, below).
 7. The StorageTie, then the cages (Library cages, below) and the stacks (#458). First the -x bracket 15-88 under the head plate's arm: 2 x
-   M3 x 8 socket head in the arm's counterbores, from its top, into the bar. The +x bracket 15-87 goes on with the cartridge spine
+   M3 x 30 socket head from under the bar, through it, into the arm's holes (tapped by SendCutSend, #497). The +x bracket 15-87 goes on with the cartridge spine
    (Cartridge, step 5). Then the tie: its end under the arm against the bar's -y face and its +x end against 15-87's
    upper part, 0.5 off the spine; 2 x M3 x 8 socket head at each end from the tie's -y side, tapped in the bracket.
    Tighten the bracket screws before the tie's, so the tie takes no bend. Its PE lead goes on a 5.5 hole with an M5
    nut.
 
 Cartridge (the control box out: the cartridge shaft goes in or out only with the box lifted out; on its sole, 15-63):
-1. The bearing carriers (2 x M4 flat head each, from below into its foot), the lower housing half (4 x M3 x 10 low
+1. The bearing carriers (2 x M4 x 10 button head each, from above through the foot into the sole's tapped holes, 0.55 N.m, #497), the lower housing half (4 x M3 x 10 low
    head from above through its floor's corners, tapped in the sole) and the wheel with its two drive spacers.
-2. The posts (1 x M5 flat head each, from below, and 2 x M4 each from the base bar into their tops, #427), the bottom idler block and its angle (2 x M3 flat head from above,
-   tapped into the sole), and the base bar. Build the bottom idler on its block before the lower housing goes on: the
+2. The posts (standing on the sole; 2 x M4 each from the base bar into their tops, #427), the bottom idler block and its angle (2 x M3 button head from above, #497,
+   tapped into the sole), and the base bar. Then one M5 x 60 socket head per post on an ISO 7089 washer, from the bar's top
+   through the bar and the post into the sole's tapped hole, 1.1 N.m (#497: no countersink in the sole's bench face). Build the bottom idler on its block before the lower housing goes on: the
    axle, the shims, the idler and its thin nut, torqued with threadlocker from -x while that side is open. The lower
    housing is lowered over the nut afterwards (its full-height relief passes it; the check report tests it, #439);
    with the housing on, the nut can no longer be held (#451).
@@ -313,7 +326,7 @@ Rules:
 1. Cut each loop in two pieces. Library: the lower piece runs from tab A's lower end round the drive to tab B's lower
    end, and the upper piece from tab B's upper end over the idler to tab A's upper end. The lower piece's length sets
    PA + PB (K), one tooth at a time.
-2. Library clamp: set each rack (15-69) in its tab's pocket, lay both belt ends on it, teeth in its teeth, the ends
+2. Library clamp: set rack B (15-69) in tab B's pocket and rack A on tab A's face (tab A has no pocket, #497), lay both belt ends on it, teeth in its teeth, the ends
    short of each other. Fit the clamp plate (15-72) and its 2 x M3 (at the rack's +y side) through the plate and the
    rack into the tab.
 3. Cartridge clamp: with the carriage off its blocks, lay the rack (15-70) on the blocks, mesh both belt ends on it,
@@ -336,7 +349,7 @@ checks use (Holes in the check report: each screw against every part it joins, i
 part's STEP in `CAD/15_storage_towers/`:
 - `<part>_holes.txt`: every hole in the STEP's frame (the corner of the part's bounding box at 0), its size, depth,
   thread, the screw it takes and what makes it;
-- `<part>_template.pdf` (laser parts with holes made in house): a 1:1 drilling template;
+- `<part>_template.pdf` (a laser part with holes made in house): none since #497, which gates it;
 - `<part>_drawing.pdf` (machined, stock and welded parts): three views, the hole table and the fits.
 Each library beam arm (15-51 to 15-54) takes 2 x M3 button head into the head plate 15-14, at least 10 apart (#480), so a knock cannot turn the arm about one screw; the check report's beams section gives the worst turn and slit move after a knock. Fit both screws before the holder's bond cures.
 Bond all eight beam holders (15-50) to their mounts with epoxy (storage lead 2026-12-08: the holders carry no load, so a bond is allowed). The holder's M2 goes in only where its mount gives the pilot a wall (the check report's Holes section counts them); the other holders are bonded only.
@@ -354,10 +367,14 @@ D is a lift-out magazine; C has the same ledges and seat but stays seated until 
 - Print two D tubes (15-62 v03; one in the machine, one at the bench) and one C tube (15-61 v03). Print the seat
   (15-89, 15-97) and CB1's receiver bracket (15-90), bonded on the spine's -x face over 15-87 (the bond carries only
   the receiver's weight).
-- D riser: lay the third 15-46 on D's pad, notches over notches, and fit D's three pad screws as M3 x 16 flat heads
-  (McMaster 91294A134) from the riser's countersinks through both plates into the web's taps (6.48 engaged; the
-  taps are 15-45's own, 7.0 deep, so the tip stops 0.52 short of the thread's end and cannot bottom); torque them as
-  the pad screws. One set clamps both, so the riser cannot turn (a turned riser puts solid plate over a ledge). A
+- Pads (#497): each pad is two 6061 layers, a lower 15-46 (.063) and an upper (.125): 15-118 on C and on the D riser,
+  15-119 on D's pad. Join each pair first, notches over notches: 3 x M3 x 4 socket head from under the lower layer into
+  the upper's tapped holes, snug. On C, fit the pad with its three M3 x 8 low head screws (DIN 7984) in the upper's windows, through
+  the lower layer into the web's taps.
+- D riser: lay the riser pair on D's pad pair, notches over notches; the riser's three M3 x 4 heads drop into 15-119's
+  windows. Fit D's three pad screws as M3 x 10 low head screws (DIN 7984) in the riser's upper windows, through all four layers into
+  the web's taps (3.66 engaged; the taps are 15-45's own, 7.0 deep, so the tip stops 3.35 short of the thread's end and
+  cannot bottom); snug. One set clamps both, so the riser cannot turn (a turned riser puts solid plate over a ledge). A
   printed carriage (#409) must recheck the heat-set insert's length and the tip's clearance under it before using
   this set.
 - Fit each cup to its tube by hand: sand or ream until the tube drops in with 0.05 radial play at most and no rock.
@@ -492,16 +509,16 @@ A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by f
   15-10 BoM's Spares) and the pin, and co-drill the new shaft with the wheel as in Build.
 - Cartridge: re-teach the C and D picks (the spine tube's clamp on its spigot can slip, #436).
 - Cartridge: check rail straightness on the cartridge spine: the MGN7 rail joint opens at S2 (#481, the check report's Rail screws), so run a straightedge or an indicator along both MGN7 rails and check each carriage's play; re-torque any loose M2 to 0.25 N.m.
-- Library: re-teach the A and B picks (each pad arm's two M3 flat head screws into its root block can slip into bearing, #440).
+- Library: re-teach the A and B picks (each pad arm's two M3 button head screws into its root block can slip into bearing, #440, #497).
 - Library pad arm nuts (#473): to reach them, lift cages A and B off (as for the worm stage service) and park pad A (B)
   at 231.1, mid travel, where both pads stand level: jog U, or turn the U motor's shaft by hand (1.2 mm of pad per turn;
   the worm stage holds the carriage when you let go). A nut driver reaches each arm's two nuts from +x and a hex driver
-  their flat heads from -x (the check report's Nuts on the through holes: with the cages off both reach at every state,
+  their button heads from -x (the check report's Nuts on the through holes: with the cages off both reach at every state,
   so any park height serves). Re-torque them (1.0 N.m) at the same state whenever they are re-torqued (after a stall,
   or for creep in the 6061 arm B).
-- Edge-tapped joints (INTERFACE.md, Manufacturing rules 1, #427): check the pad disc to arm screws (2 x M3 in each
-  arm's top edge), the library tabs' screws into their plates and the idler cheeks' draw screws for a split edge or a
-  pulled thread; replace the part if either shows.
+- Square nut joints (#497, were edge-tapped): check the pad disc to arm screws (2 x M3 into square nuts in each arm's
+  top edge), tab A's screws and the idler cheeks' draw screws for a nut that has pulled into its window's wall, and
+  tab B's screws for a stripped printed pilot; replace the part if either shows.
 
 ## Threadlocker and torques
 
@@ -521,7 +538,15 @@ one and pull F = T / L. Wear eye protection with the small keys. (Storage lead's
 | Cartridge spigot and saddle to the base bar, M5 x 90 | 4 mm | 4.0 N.m | 60 mm | 66.7 N, 6.80 kg |
 | Library pad arm root block to the plate's ear, 2 x M4 x 25 | 3 mm | 2.0 N.m | 60 mm | 33.3 N, 3.40 kg |
 | Cartridge tube on the spigot, 2 x M4 x 6 | 3 mm | 1.35 N.m | 60 mm | 22.5 N, 2.29 kg |
-| Library pad arm to its root block, 2 x M3 x 25 flat head | 2 mm | 1.0 N.m | 40 mm | 25.0 N, 2.55 kg |
+| Library pad arm to its root block, 2 x M3 x 25 button head | 2 mm | 1.0 N.m | 50 mm | 20.0 N, 2.04 kg |
+| Cartridge base bar and posts to the sole, M5 x 60 on a washer (#497) | 4 mm | 1.1 N.m | 60 mm | 18.3 N, 1.87 kg |
+| Bearing carriers to the soles, M4 x 10 button head (#497) | 2.5 mm | 0.55 N.m | 50 mm | 11.0 N, 1.12 kg |
+| Library shaft plate 15-113 to the sole, M4 x 12 through its tab (#497) | 3 mm | 0.4 N.m | 75 mm | 5.3 N, 0.54 kg |
+| Library shaft plate 15-113 to the sole, M3 x 50 down its -x side (#497) | 2.5 mm | 0.25 N.m | 20 mm | 12.5 N, 1.27 kg |
+| Square nut joints, M3: the pad discs to their arms, tab A to its plate, clamp A (#497) | 2.5 mm (2 mm for tab A's button heads) | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
+| Tab B to its plate, 3 x M3 into its printed pilots (#497) | 2.5 mm | 0.22 N.m | 20 mm | 11.0 N, 1.12 kg |
+| Clamp B, 2 x M3 into tab B's printed pocket floor (#497: a short thread, hold-down only) | 2.5 mm | 0.08 N.m | 15 mm | 5.3 N, 0.54 kg |
+| Pad rings from under the disc, M3 x 12 (A) and x 8 (B) (#497) | 2.5 mm | 0.2 N.m | 20 mm | 10.0 N, 1.02 kg |
 | MGN12 rails to the library tube, M3 x 8 (ASSUMED torque: read HIWIN's table first, On arrival) | 2.5 mm | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
 | StorageTie: the -x bracket to the arm, and the tie to its brackets, M3 x 8 | 2.5 mm | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
 | StorageTie +x bracket 15-87 to the cartridge spine, 2 x M4 x 8 (at most: an over-torque strips the tube's wall with no warning) | 3 mm | 0.4 N.m | 40 mm | 10.0 N, 1.02 kg |
@@ -541,9 +566,9 @@ no single adjustable torque screwdriver spans the table (0.12 to 4.5 N.m), and n
 | Cartridge spigot and saddle to the base bar | 1 x M5 x 90, axial | 4.0 N.m | medium strength |
 | Cartridge tube on the spigot | 2 x M4 x 6, from the -x face | 1.35 N.m | medium strength |
 | Library pad arm root block to the plate's ear (#440) | 2 x M4 x 25 socket head, from the block's free face | 2.0 N.m | medium strength |
-| Library pad arm to its root block (#440, #473) | 2 x M3 x 25 flat head, from the block's -x face through the arm, an ISO 7089 washer and an ISO 4032 class 8 M3 nut on the arm's +x face | 1.0 N.m | medium strength (Loctite 243 or equal) |
+| Library pad arm to its root block (#440, #473) | 2 x M3 x 25 button head (#497), from the block's -x face through the arm, an ISO 7089 washer and an ISO 4032 class 8 M3 nut on the arm's +x face | 1.0 N.m | medium strength (Loctite 243 or equal) |
 | MGN12 rails to the library tube 15-80 (#481) | M3 x 8 socket head, class 12.9 black oxide (McMaster 91290A113), every second rail hole and both end holes, 7 per rail, tapped in the tube's 3.175 wall | 0.6 N.m (ASSUMED: the highest preload within the wall's thread strip / 1.3; read HIWIN's rail torque table before the bench) | none |
 | MGN7 rails to the cartridge spine 15-37 and the saddle 15-38 (#481) | M2 x 6 socket head, class 12.9 black oxide (McMaster 91290A013), every hole, 17 per rail | 0.25 N.m (ASSUMED: set within the 8.8 bolt allowable, so the 12.9 screw keeps margin; read HIWIN's rail torque table before the bench) | none |
-| StorageTie -x bracket 15-88 to the head plate's arm (#458) | 2 x M3 x 8 socket head, in the arm's counterbores | 0.6 N.m | medium strength |
+| StorageTie -x bracket 15-88 to the head plate's arm (#458, #497) | 2 x M3 x 30 socket head from under the bar, tapped in the arm | 0.6 N.m | medium strength |
 | StorageTie to its brackets 15-88 and 15-87 (#458) | 2 x M3 x 8 socket head per end, from the tie's -y side | 0.6 N.m | medium strength |
 | StorageTie +x bracket 15-87 to the cartridge spine (#458) | 2 x M4 x 8 socket head, in its counterbores | 0.4 N.m at most (2.45 of thread in the tube's wall: an over-torque strips it with no warning) | medium strength |

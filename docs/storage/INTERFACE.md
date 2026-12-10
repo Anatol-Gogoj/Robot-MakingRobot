@@ -1,4 +1,4 @@
-# Storage towers interface (v20261209-N)
+# Storage towers interface (v20261210-S)
 
 This file states the interface between the storage towers, the prep towers, the control box and the gantry head
 (issue #275). The numbers live in [`tools/stowage_interface.py`](../../tools/stowage_interface.py), which imports
@@ -261,7 +261,7 @@ mounts are added. Design agreed with the storage lead and the control box lead o
   its -x face, clear of #390's crossing over the back member at x 236..253.5.
 - Every part that stood on the bench stands on one of two 6.35 6061 sole plates (`Soles`). The library sole is 15-13
   grown, and the cartridge sole is the new part 15-63. Each part that stood at z 0 loses `SoleT` at its bottom, so no
-  bearing, shaft, pad or face moves in z. Parts screw on from below (ISO 10642 flush with the sole's bottom, `SoleHoles`)
+  bearing, shaft, pad or face moves in z. Parts screw on from below (DIN 7991 flush with the sole's bottom, #497, `SoleHoles`)
   before a sole goes down.
 - Each sole is held to the bars by straps on the bars' top slots (`SoleJoints`: J1..J4 short, J5 a bridge over bar M to
   both soles), .135 in CRS (`StrapT` 3.429, revision H, #460: SendCutSend stocks no 1/8 in mild steel). The straps lie
@@ -551,6 +551,24 @@ there (`BeamPigtail`, `JunctionBoards`, `LibJunction`; control box lead and stor
 | `KeepIns` | none for L-J | `BeamJunction` (`CableRoutes` group, cut by `CartridgeTower`); four `SensorCableRoute` boxes round the tray |
 | `BeamWiring` `Poles` | 3 per beam at P-UL | 5 for LibraryA (5 V, signal, 0 V, 5 V Sw, 0 V Sw), 3 for the others |
 | Operating rules | 24 | 25: L-J's library wiring not connected to the Mega until #504 is flashed; the hand block check after plug work as commissioning |
+
+## Revision S (#497)
+
+Every tower flat head is DIN 7991 (storage lead and coordinator, 2026-12-09): `ScrewSizes` gives its head's dk max
+(`HeadD`, 6.0 / 8.0 / 10.0 for M3 / M4 / M5, the sizes of SendCutSend's countersinks) and its head height (`HeadK`,
+1.7 / 2.3 / 2.8); revision N gave ISO 10642's 6.72 / 8.96 / 11.2, whose heads stood 0.4 to 0.6 proud in those
+countersinks. Every countersink is drawn with its mouth at `HeadD`. McMaster's 91294A flat heads meet both
+standards (read 2026-12-09), so the bought screws do not change.
+
+No SendCutSend countersink stays in a sole's bench face (the storage lead's flat-head rule 1, 2026-12-09: SendCutSend's
+fixed countersinks hold +-0.38 mm, so a head can stand proud). `SoleHoles` changes (#500's foot ear holes of revision Q stay as they are; the soles are requoted once, after both):
+
+| Holes | Revision R | Revision S |
+|---|---|---|
+| Library 608 carriers, 4 | `M4csk`, flat heads from below into the carrier's foot | `M4tap`, M4 x 10 button heads from above through the foot |
+| Cartridge 608 carriers, 4 | `M4csk`, as the library's | `M4tap`, as the library's |
+| Cartridge base posts, 2 | `M5csk` at x 242.15, a flat head from below into the post | `M5tap` at x 240.0, one M5 x 60 from the base bar's top through the bar and the post (the post's tie holes need the 2.15) |
+| Library shaft plate 15-113 (was 15-16), 2 | `M4csk` at (106, 204) and (122, 204), flat heads from below into square nuts (#496) | `M3tap` at (99.7, 203.765), an M3 x 50 down 15-113 v02's -x side, and `M4tap` at (126.35, 212.65), an M4 x 12 through its +y tab (clear of #502's route at x 131), each on a shim stack, with a third, compression-only shim pad under a foot at its -x end (#497, absorbing #503) |
 
 ## Source tags
 
@@ -1226,7 +1244,11 @@ The storage lead's rules for every tower part, from #439 (2026-12-08). A builder
    4. the drawing calls it out (tap drill, depth, thread).
    `tools/build_belt_elevator.py` checks every edge-tapped joint against it (Joints, Edge-tapped holes): the library
    idler cheeks' draw screws and the tabs' plate joints (#439), the pad discs to their arms and the cartridge pads to
-   their webs (#427).
+   their webs (#427). Since #497 (owner 2026-12-09: no owner hole work) no laser part is edge-tapped: the library's
+   edge joints go into square nuts in laser windows (DIN 562 M3 in the pad arms and tab A, 18-8 M2.5 thin square
+   nuts in the idler cheeks) or printed pilots (tab B), checked under Joints (Square nut joints) with the windows' web
+   at least 2.0; the cartridge pads' web taps
+   are SendCutSend CNC's (15-44, 15-45).
 2. **Belt clamps.** No credit for a bond or for friction in any tower belt clamp. Each belt end meshes, teeth to
    teeth, with a toothed rack that bears on metal or on pins in bearing; a clamp plate or cap only keeps the teeth in
    mesh, and its lift room at zero clamp force stays under the tooth height (0.75) less 0.25. A clamp design is

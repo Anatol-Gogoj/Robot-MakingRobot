@@ -27,7 +27,8 @@
 import math
 
 IN = 25.4
-Version = "v20261210-R"     # R: for #502 (L-J, the library beams' junction tray on strap J5, plugged pigtails), on Q; Q: for #500 (the foot's ears' two sole taps, SoleHoles), on P; P: for #501 (the stock
+Version = "v20261210-S"     # S: for #497, on R: every tower flat head DIN 7991 (ScrewSizes HeadD,
+                            # HeadK), the soles' joints from above (SoleHoles M3tap, M4tap, M5tap); R: for #502 (L-J, the library beams' junction tray on strap J5, plugged pigtails), on Q; Q: for #500 (the foot's ears' two sole taps, SoleHoles), on P; P: for #501 (the stock
                             # strap spacers), on O; O: for #498 (the bars' end brackets EndBracket), on
                             # N; N: for #494, on M (see the end of this note); M: for #482, on L; L: for #475 (design A2, owner 2026-12-08): the C and D magazines, CB1's receiver on
                             # a spine bracket (Rx 296 deg r 69, its height unchanged), C's riser tie L7 on the
@@ -1247,23 +1248,33 @@ Soles = dict(
 #     block 15-16 (2 x M4 flat head from below, tapped in its bottom): #427
 #   tie bases on a sole (TieBaseOnPlate): 1 x M3 tapped each
 SoleHoles = dict(
-    Library=[(104.0, 129.0, "M4csk"), (124.0, 129.0, "M4csk"), (104.0, 149.0, "M4csk"), (124.0, 149.0, "M4csk"),
+    # CHANGED (#497, storage lead's ruling (d)): the 608 carriers' holes are M4 tapped (screws from above on the foot):
+    # no SendCutSend countersink in a sole's bench face
+    Library=[(104.0, 129.0, "M4tap"), (124.0, 129.0, "M4tap"), (104.0, 149.0, "M4tap"), (124.0, 149.0, "M4tap"),
              (88.2, 128.2, "M3tap"), (88.2, 149.8, "M3tap"), (160.8, 128.2, "M3tap"), (160.8, 149.8, "M3tap"),
              (81.0, 122.0, "M3tap"), (81.0, 155.5, "M3tap"),
              (113.0, 189.0, "M3tap"), (163.0, 189.0, "M3tap"),    # CHANGED (#427): the tie bases' M3, HoleX off
-             # ADDED (#427): the spine foot's two screws (M5 tapped, from above; its ears since #500) and 15-16 (2 x M4 flat head from below)
+             # ADDED (#427): the spine foot's two screws (M5 tapped, from above; its ears since #500) and 15-113 (#497: an M3 and an M4 from above, tapped)
              # CHANGED (#500, revision Q, provisional): the foot's ears' screws (15-81's angles are gone), 7.0 off the
              # foot's faces (11.5)
-             (60.4, 174.475, "M5tap"), (60.4, 207.525, "M5tap"), (106.0, 204.0, "M4csk"), (122.0, 204.0, "M4csk")],
-    Cartridge=[(206.0, 134.15, "M4csk"), (206.0, 154.15, "M4csk"), (224.5, 134.15, "M4csk"), (224.5, 154.15, "M4csk"),
+             (60.4, 174.475, "M5tap"), (60.4, 207.525, "M5tap"), (99.7, 203.765, "M3tap"), (126.35, 212.65, "M4tap")],
+    Cartridge=[(206.0, 134.15, "M4tap"), (206.0, 154.15, "M4tap"), (224.5, 134.15, "M4tap"), (224.5, 154.15, "M4tap"),
                (205.2, 118.35, "M3tap"), (225.3, 118.35, "M3tap"), (205.2, 189.25, "M3tap"), (225.3, 189.25, "M3tap"),
-               (231.5, 111.15, "M3tap"), (199.5, 111.15, "M3tap"),
-               (242.15, 120.36, "M5csk"), (242.15, 187.0, "M5csk"),
+               # CHANGED (#497, #461's requote of 15-63 v07: "Hole-to-Edge Bridging", 0.135 in least): the -x
+               # hold-down at x 199.8 (was 199.5), 3.50 of web to the edge at 195.0 (moving the edge cut bar M's gap)
+               (231.5, 111.15, "M3tap"), (199.8, 111.15, "M3tap"),
+               # CHANGED (#497, storage lead's ruling (d)): the posts' M5 come from the base bar's top, tapped in
+               # the sole, at x 240.75 (was 242.15: the post's tie holes), y 120.2 and 187.2 (the bar's M4s and edges)
+               (240.75, 120.2, "M5tap"), (240.75, 187.2, "M5tap"),
                (241.0, 162.0, "M3tap"), (241.0, 172.0, "M3tap"), (223.0, 209.0, "M3tap")],   # (#427: L4's M3)
 )
-# ISO 10642 heads (dk max) and clearance holes, and tap drills (ASSUMED from the standard's tables, not re-read here)
-ScrewSizes = dict(M3=dict(Clear=3.4, HeadD=6.72, Tap=2.5), M4=dict(Clear=4.5, HeadD=8.96, Tap=3.3),
-                  M5=dict(Clear=5.5, HeadD=11.2, Tap=4.2))
+# CHANGED (#497; storage lead 2026-12-09, coordinator ruling on #497): every tower flat head is DIN 7991 (dk max
+# HeadD, head height HeadK), and every countersink is drawn with its mouth at HeadD: 6.0 / 8.0 / 10.0, SendCutSend's
+# countersink sizes for M3 / M4 / M5. Was ISO 10642 (6.72 / 8.96 / 11.2), whose heads stood 0.4 to 0.6 proud in those
+# countersinks. Clearance holes and tap drills ISO 273 medium and ISO 2306; DIN 7991 dk and k from memory of the
+# standard's table (ASSUMED until a vendor drawing is read)
+ScrewSizes = dict(M3=dict(Clear=3.4, HeadD=6.0, HeadK=1.7, Tap=2.5), M4=dict(Clear=4.5, HeadD=8.0, HeadK=2.3, Tap=3.3),
+                  M5=dict(Clear=5.5, HeadD=10.0, HeadK=2.8, Tap=4.2))
 SoleWebMin = 2.0                         # INTERFACE: the least web from a hole (its countersink) to another or an edge
 # Bars: 2020 (Misumi HFS5-2020 or equal, ASSUMED: slot 6.2, centred on each face), cut MemberGap - 2 EndGap long
 StorageBars = dict(Profile="2020", W=20.0, H=20.0, SlotZ=10.0, SlotW=6.2,
