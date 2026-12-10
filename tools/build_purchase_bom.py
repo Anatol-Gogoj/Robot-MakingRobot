@@ -685,6 +685,94 @@ Quote489Ref = ("SendCutSend requote of the #480 files at f7d15de 2026-12-09 (run
                "browser, relayed by the coordinator; #489)")
 
 
+# ADDED (#500, the 12-09 cost-down CS6b.1; storage lead 2026-12-09): the foot angles 15-81 are gone; the foot 15-11 has
+# two machined ears with one vertical M5 each into the sole, whose two tapped holes move to 7.0 off the foot's faces.
+# pid -> (version, what changed)
+Changed500 = {
+    "15-11": ("v06", "two ears machined on the y faces (12.6 x 12.5 x 10.6), each with a 5.5 hole for a vertical M5 into "
+                     "the sole; the two y-face M5 taps for the old angles removed; on #501's v05 with its rail-stop "
+                     "ledges, which #461 quoted at $357.45 as v05 (#500)"),
+    "15-13": ("v09", "the foot's two M5 tapped holes moved to 7.0 off the foot's faces (11.5) for the ears' screws "
+                     "(#500)"),
+}
+# SendCutSend's quotes of the #500 files by RMR Builder #461 (2026-12-09, quote page only, no DFM, review or refusal
+# flag): pid -> (version, unit price, what was quoted). 15-13 v09 was quoted at 705bdaf; 15-11 v06 too ($391.05), but
+# its ears grew after that quote (the review of 705bdaf: 10.6 tall, to x 66.0), so it is to requote
+Quote500 = {
+    "15-13": ("v09", 86.59, "MIC-6 .250, 14 taps (6 x M5, 8 x M3), deburred; arrives Dec 16"),
+    "15-64": ("v03", 43.87, "CNC 6061-T6, no finish, no taps, the countersinks machined as modelled; arrives Dec 15"),
+    "15-84": ("v02", 43.87, "CNC 6061-T6, no finish, no taps, the countersinks machined as modelled; arrives Dec 15"),
+}
+Quote500Ref = "SendCutSend quote of the #500 files (15-64/84 at 32ee7a0, 15-11/13 at 705bdaf), 2026-12-09/10 (#461)"
+
+
+def Apply500():
+    """ADDED (#500): the lines of the parts #500 changed: to buy at #461's quote of the #500 file (Quote500), else to
+    requote with the last price in the note; a part file that is not the version named is a problem."""
+    seen = set()
+    for ln in Lines:
+        pid = ln["Vendor part number"]
+        if ln["Subsystem"] != "storage towers" or not ln["Vendor"].startswith("SendCutSend"):
+            continue
+        if pid not in Changed500:
+            continue
+        seen.add(pid)
+        ver, what = Changed500[pid]
+        if PartVersion(pid) != ver:
+            Problem("%s: #500 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
+        last = ("the last quote $%.2f each (%s, the previous file)" % (ln["Unit price"], ln["Price date"])
+                if isinstance(ln["Unit price"], (int, float)) else "no earlier price")
+        if pid in Quote500:
+            v_, p_, h_ = Quote500[pid]
+            if PartVersion(pid) != v_:
+                Problem("%s: #500's quote is for %s, the part file is %s" % (pid, v_, PartVersion(pid)))
+            ln["Status"] = "to buy"
+            ln["Unit price"] = round(p_, 2)
+            ln["Price date"] = "2026-12-09"
+            ln["Lead check"] = "unchecked (#500)"
+            ln["Notes"] = "%s: $%.2f each, %s %s. #500: %s; %s. " % (Quote500Ref, p_, v_, h_, what, last) + ln["Notes"]
+            continue
+        ln["Status"] = "to requote"
+        ln["Unit price"] = None
+        ln["Price date"] = ""
+        ln["Lead check"] = "unchecked (#500)"
+        ln["Notes"] = "REQUOTE %s (#500): %s; %s. " % (ver, what, last) + ln["Notes"]
+    for pid in sorted(set(Changed500) - seen):
+        Problem("#500 change for %s matches no SendCutSend tower line" % pid)
+    # the foot's ears' two screws (the review of 705bdaf): the frame's stocked M5 x 16 (docs/wiring/bom_frame.csv)
+    Add("Required", "storage towers", "Socket head M5 x 16, 304: the foot 15-11's two ears into the sole (2, #500)",
+        "Amazon", "B0GHN9C98P", 2, "pcs", None, "", "docs/wiring/bom_frame.csv (the frame's 100-pack, 20 used); #500",
+        "stock first", "from the control box frame's M5 x 16 pack (100, 20 used there); 1.0 N.m by the scale method. "
+        "The ears are sized for this length (the check report's foot ears rows: strip at its shortest, the tip at its "
+        "longest on the sole's least thickness)", "unchecked (#500)")
+    # the pad arm root blocks 15-64 and 15-84: SendCutSend CNC 6061, no longer sawn and drilled from McMaster bar
+    bar = [ln for ln in Lines if ln["Subsystem"] == "storage towers" and ln["Vendor part number"] == "8975K618"]
+    if len(bar) != 1:
+        Problem("#500: the root blocks' 6061 bar line (8975K618) matches %d lines, expected 1" % len(bar))
+    for ln in bar:
+        ln["Status"] = "not needed"
+        ln["Unit price"] = None
+        ln["Price date"] = ""
+        ln["Notes"] = ("NOT NEEDED since #500: the root blocks 15-64 and 15-84 are SendCutSend CNC (lines below). "
+                       "Was: ") + ln["Notes"]
+    for pid, nm in (("15-64", "Lib arm root block A"), ("15-84", "Lib arm root block B")):
+        if PartVersion(pid) is None or PartCount(pid) != 1:
+            Problem("%s: #500 expects 1 piece, the part file says %s (%s)" % (pid, PartCount(pid), PartVersion(pid)))
+        src = TowerBomCsv + " (line %s, #500)" % TL(nm)
+        if pid in Quote500:
+            v_, p_, h_ = Quote500[pid]
+            if PartVersion(pid) != v_:
+                Problem("%s: #500's quote is for %s, the part file is %s" % (pid, v_, PartVersion(pid)))
+            Add("Required", "storage towers", "%s %s %s (6061-T6, SendCutSend CNC)" % (pid, nm, v_), "SendCutSend CNC",
+                pid, 1, "pcs", round(p_, 2), "2026-12-09", src, "to buy", "%s: $%.2f, %s. CHANGED in #500: machined "
+                "with its holes, no longer sawn and drilled from 6061 bar" % (Quote500Ref, p_, h_), "unchecked (#500)")
+        else:
+            Add("Required", "storage towers", "%s %s %s (6061-T6, SendCutSend CNC)" % (pid, nm, PartVersion(pid)),
+                "SendCutSend CNC", pid, 1, "pcs", None, "", src, "to requote", "CHANGED in #500: machined with its "
+                "holes (2 x 4.5 along y, 2 x M3 countersinks along x), no longer sawn and drilled from 6061 bar; quote "
+                "the STEP at SendCutSend CNC (RMR Builder #461). 12.7 is SendCutSend's CNC least size", "unchecked (#500)")
+
+
 def ApplyChanged480():
     """ADDED (#480): put the lines of Changed480 back to "to requote"; a part whose file is not the version named is a
     problem, not a guess."""
@@ -695,7 +783,7 @@ def ApplyChanged480():
             continue
         ver, what, est = Changed480[pid]
         seen.add(pid)
-        if PartVersion(pid) != ver and pid not in Changed482:     # CHANGED (#482): a later file is #482's
+        if PartVersion(pid) != ver and pid not in Changed482 and pid not in Changed500:  # CHANGED (#482, #500)
             Problem("%s: #480 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
         if pid in Changed482:            # ADDED (#482): name the file to requote, #482's, after #480's change
             ver = "%s (now %s with #482)" % (ver, PartVersion(pid))
@@ -854,7 +942,8 @@ def ApplyRequotePrices():
             continue
         if pid in Changed501:            # ADDED (#501): the file changed after #461's quote
             ver, what = Changed501[pid]
-            if PartVersion(pid) != ver:
+            if PartVersion(pid) != ver and not (pid in Changed500 and PartVersion(pid) == Changed500[pid][0]):
+                # CHANGED (#500): a later file is #500's (Apply500 requotes it)
                 Problem("%s: #501 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
             if pid in Quote501 and Quote501[pid][0] == ver:
                 q_ = Quote501[pid]
@@ -1416,11 +1505,13 @@ def HandLines():
     # REMOVED (#501): the 2020 bars cut in house from the box's stock; bought to length from Misumi once the gap is read
     # (the order list's Misumi section, held in TowerHold)
     # CHANGED (#498, CS6a.3): the bar end angles 15-67 are cast 2020 corner brackets from the box kit's spares
-    Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, A36 hot rolled, 1 ft, for the foot angles 15-81 (2 cut 14.0) "
-        "and the head plate angles 15-82 (2 cut 14.0, #427)",
-        "McMaster-Carr", "9017K424", 1, "1 ft length", 3.71, "2026-12-08", bom % TL("Lib foot angle", "Lib head angle"), "to buy",
-        "cut and drilled in house per each part's STEP and _holes.txt; 56 of the 305 mm length with the saw cuts "
-        "(136 before #498 moved the bar end angles to cast brackets); no shorter length is sold")
+    # CHANGED (#500): the foot angles 15-81 are gone (the foot 15-11's ears hold it to the sole)
+    Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, A36 hot rolled, 1 ft, for the head plate angles 15-82 (2 cut "
+        "14.0, #427)",
+        "McMaster-Carr", "9017K424", 1, "1 ft length", 3.71, "2026-12-08", bom % TL("Lib head angle"), "to buy",
+        "cut and drilled in house per each part's STEP and _holes.txt; 28 of the 305 mm length with the saw cuts "
+        "(136 before #498 moved the bar end angles to cast brackets and #500 removed the foot angles); no shorter "
+        "length is sold")
     Add("Required", s, "Corner bracket, cast, 2020 series, 17 x 20 mm, with its M5 T-nuts and screws: the bars' end "
         "brackets (4, #498)", "on hand", "B0FK9W8KGW (the box frame's kit)", 4, "pcs", None, "",
         bom.replace("#442", "#498") % TL("Corner bracket, cast, 2020"), "on hand",
@@ -1957,6 +2048,7 @@ def Main():
     Apply475()                   # ADDED (#475)
     Apply489()                   # ADDED (#489)
     Apply496()                   # ADDED (#496)
+    Apply500()                   # ADDED (#500)
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
                  DiffuserCsv: "checked (spin coater lead)", OrderMd: "unchecked"}     # CHANGED (#492)
     for ln in Lines:

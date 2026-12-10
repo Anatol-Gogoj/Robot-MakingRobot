@@ -490,6 +490,15 @@ or firmware constant, and no sole or tower seat.
 | `SpacerOD` | 3/8 in (9.525) | 10.0 |
 | Strap bottom | the bar's top, z 20 | `StrapZ0` = 20 + `StrapShimNom` (0.35 as drawn), on shim stock to `StrapShimTol` 0.05 |
 
+
+## Revision Q (#500, provisional)
+
+Letters settle at merge (storage lead, 2026-12-09): O is #498's, P #501's. The library spine foot's two angles 15-81
+are gone (#500): the foot 15-11 (v06, SendCutSend CNC) has two machined ears on its y faces, x 53.4..66.0, 12.5 out
+and 10.6 tall on the sole, each held by one vertical M5 x 16 into a SendCutSend tap in the sole. The two M5 tapped
+holes in the library sole (`SoleHoles` Library) move from (60.4, 169.975) and (60.4, 212.025) to (60.4, 174.475) and
+(60.4, 207.525), 7.0 off the foot's y faces. Nothing else in the interface changes. #497 also changes the soles'
+holes: whichever merges second reconciles `SoleHoles`, and the soles are requoted once, after both.
 ## Source tags
 
 | Tag | Meaning |
