@@ -5114,6 +5114,7 @@ FX = dict(
     # more inside the bar's edge at the post's outer end and its tap 1.0 inside the post; post 2's M5 at x PostScrewX,
     # 1.0 off the motor notch (BaseBarMotorNotch), its tie holes 1.0 beyond it
     BasePostScrewX=240.5, BasePostScrewY=((114.1, 126.3), (181.1, 193.3)), BasePostTap=8.0, BasePostBotTap=12.0,
+    BasePostScrewL=12.0,      # (#497) DIN 7984 M4 x 12 (McMaster 93070A has no x 14): 5.65 into the post's 8.0 tap
     PostScrewX=240.75, PostScrewY=(120.2, 187.2), PostScrewL=60.0, PostWasherT=1.0, PostTorque=1.1, PostTieX=2.5,
     # the base bar's -x edge notched over the cartridge worm motor's lower screw head (x <= 236.25, at #441's trim):
     # (x to, y from); the base bar to post 2 screws keep 1.25 to it (storage lead 2026-12-08)
@@ -5630,7 +5631,7 @@ def FixedFasteners(g):
         for ys_ in FX["BasePostScrewY"][n]:
             # CHANGED (#497, storage lead): DIN 7984 low heads (k 2.8), 1.2 more room to carriage C and D at their lowest
             out.append(F_("cartridge base bar to posts: 2 x M4 each", "M4", "low",
-                          V(FX["BasePostScrewX"], ys_, q["BaseTop"]), ZN, PC["BaseBarT"] + FX["BasePostTap"],
+                          V(FX["BasePostScrewX"], ys_, q["BaseTop"]), ZN, FX["BasePostScrewL"],
                           [("BaseBarCD", "clear"), ("BasePostCD%d" % (n + 1), "tap")]))
     # CHANGED (#497, storage lead's ruling (d)): one M5 from the bar's top through the bar and the post, tapped in the
     # sole by SendCutSend (was an M5 flat head from below, countersunk in the sole's bench face)

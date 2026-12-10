@@ -2157,6 +2157,9 @@ Fast497 = [
     ("Socket head screw M4 x 12, black-oxide alloy steel", "91290A148", "pack of 100", 12.30,
      "1 used: 15-113's +x tab to the sole, from above through its shim stack into SendCutSend's tap, 0.4 N.m (#497, "
      "absorbing #503)"),
+    ("Low head socket screw M4 x 12, DIN 7984, black-oxide alloy steel", "93070A103", "pack of 50", 11.76,
+     "4 used: the cartridge base bar to its posts (2 a post), low heads so carriages C and D pass them at MinGap at "
+     "their lowest pads (#497, storage lead); McMaster's 93070A has no M4 x 14, so x 12, 5.65 into the post's tap"),
     ("Socket head screw M3 x 50, black-oxide alloy steel", "91290A137", "pack of 25", 6.69,
      "1 used: 15-113's -x side to the sole, from a counterbore in its top down its full height through a shim stack "
      "into SendCutSend's tap, 0.2 N.m (#497, absorbing #503)"),
