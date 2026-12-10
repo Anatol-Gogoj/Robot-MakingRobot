@@ -458,6 +458,16 @@ revision L, which set C's fill limit but left rule 18 at `CartMax` (storage lead
 | `LibFillMax` | none (the host filled to 44) | 42 = `LibMax` - 2, nA + nB |
 | `LibMax`, travels, `HomeMax`, `BeamBCheckMaxSum` | 44, as revision C; 43 and 41; 42 | unchanged |
 | Operating rules 17, 19 | hand procedures for 43 or 44 masks and for a full A or C after a reset | withdrawn: the fill limits keep a free slot at every home |
+
+## Revision Q (#500, provisional)
+
+Letters settle at merge (storage lead, 2026-12-09): O is held by #501 and #498, P by #502. The library spine foot's two
+angles 15-81 are bent sheet since #500 (v02: SendCutSend laser cut and bent .119 1008 CRS). SendCutSend puts every cut
+feature at least half its die (.630 in, 8.0 mm) from the bend line, so the angles' sole screws move 2.1 outboard: the
+two M5 tapped holes in the library sole (`SoleHoles` Library) go from (60.4, 169.975) and (60.4, 212.025) to
+(60.4, 167.875) and (60.4, 214.125), 13.6 off the foot's y faces. Nothing else in the interface changes. #497 also
+changes the soles' holes: whichever merges second reconciles `SoleHoles`, and the soles are requoted once, after both.
+
 | Operating rule 18 | a fresh C load up to 42 | up to 41 (`CartFillMax`) |
 
 ## Source tags

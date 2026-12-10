@@ -409,7 +409,7 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
   library pad arm to root block: 2 x M3 flat head, 8.5 apart in y    310 N per bolt    61.7 MPa (<= 246, shear) ok  (the root's pull 611 N and 110 N shared, at pad B, as if slipped (friction 250 N per screw))
   library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge     55 N per bolt    10.9 MPa (<= 246, shear) ok  (shear)
   library pad ring to disc: 3 x M3 flat head, tapped in the disc      7 N per bolt     1.3 MPa (<= 427, tension) ok  (the S3 hand pull on the ring, shared (the stack bears on it, the screws only locate it))
-  library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each    363 N per bolt    25.5 MPa (<= 427, tension) ok  (the spine's S2 base moment over the angles' sole screws, 46.0 apart, on one)
+  library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each    361 N per bolt    25.4 MPa (<= 427, tension) ok  (the spine's S2 base moment over the angles' sole screws, 46.2 apart, on one)
   library fin to spine tube: 2 x M4, tapped in the tube's -x wall     10 N per bolt     1.1 MPa (<= 246, shear) ok  (the S3 hand push on the fin, shared (the spigot clamp's 2 x M5 hold it at the foot))
   library bias bar to carriage plate A: 4 x M4 flat head, tapped in the bar      1 N per bolt     0.1 MPa (<= 246, shear) ok  (the bar's weight 3.5 N and its start and stop, shared, in shear (the tab's screws also clamp it))
   library shaft block 15-16 to the sole: 2 x M4 flat head from below     67 N per bolt     7.6 MPa (<= 427, tension) ok  (the floating bearing's share of the S2 run pull, on the two, in tension (conservative))
@@ -462,7 +462,7 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
     cartridge M4 at z 101: head and a 30 mm hex key along -x, seated on CartSpine: nearest 1.98 (CartSaddle) over 13 states per tower (>= 1.0)  ok
     cartridge M4 at z 129: head and a 30 mm hex key along -x, seated on CartSpine: nearest 3.10 (CartSaddleSpigot) over 13 states per tower (>= 1.0)  ok
     15-16 at y 199: the floating 608 (y 200.5..207.5) in a 22 H7 through bore (#481), the outer ring free to slide; its inner ring 2.50 from FlangePlainDriveAB at -y and 2.00 from CollarDriveAB at +y, 3 parts within 10 checked (>= 0.5, nothing locates it); walked to either stop (plus the end play 0.20) 5.80 and 6.30 of the outer ring stay in the bore (>= 5.0); at a stop the turning flange or collar may touch the outer ring's face, a light rub at <= 20 RPM bounded by the ring's slip in the bore (accepted, #481 review: ASSEMBLY.md, 15-16)  ok
-  library foot angle 15-130's out leg in bending (#500)             363 N at the sole screw, 8.88 from the bend's tangent, the leg 14.0 wide x 3.02: 75.7 MPa (<= 115, 1008 CRS yield 172 / 1.5) ok  (a guided cantilever between the two preloaded screws, ASSUMED; as a free cantilever 151.3 MPa)
+  library foot angle 15-81's out leg in bending (#500)              361 N at the sole screw, 8.98 from the bend's tangent, the leg 14.0 wide x 3.02: 76.2 MPa (<= 115, 1008 CRS yield 172 / 1.5) ok  (a guided cantilever between the two preloaded screws, ASSUMED; as a free cantilever 152.4 MPa)
   carriage A block screws (8 x M3): under PadArmA at x 72 z -13; PadArmA at x 72 z -33 -> the arm is fitted after the block screws (it is a separate part screwed to the root block) and its root is notched over their heads (drawn)
     M3 heads (d 5.5 x 3.0, the ISO 4762 maximum) to the arm and the root block: nearest 0.25 (ArmRootA, head at x 72 z -13) ok (>= 0.2)
     root joint (2 ear screws from the block's free y face, 2 arm screws from its -x face): all reachable with the arm, pad disc and ring fitted
@@ -683,9 +683,9 @@ Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface 
   owner 2026-12-07: "We cannot screw into the bench at this time." Two 2020 bars between the gantry's lower members, two MIC-6 sole plates 6.35 thick, straps on the bars' top slots; parts screw onto the soles from below (ISO 10642 flush with the bottom) before a sole goes down
   on the bench (z 0): the bars, their 4 end angles, the two soles, 10 adhesive tie bases and the stow and riser tie posts (not to be built: #390 removes them); nothing else  ok
   19 parts stand on a sole (bottom at z 6.35): the least share of a part's footprint over a sole is 90.5 % (IdlerBlockAngleCD) (the idler angle's foot reaches 1.0 over the notch that clears the idler block's tension travel)  ok
-  library sole (15-13_Lib_sole_plate_v09_MIC-6_6.35mm_1pcs_laser): 150.0 x 123.0 outline, 157 cm^2, 8 M3tap, 6 M4csk, 6 M5tap holes; least web 5.47, M5tap (60.4, 214.0) to the edge (rule 2.0: countersinks at the bottom face)  ok
+  library sole (15-13_Lib_sole_plate_v09_MIC-6_6.35mm_1pcs_laser): 150.0 x 123.0 outline, 157 cm^2, 8 M3tap, 6 M4csk, 6 M5tap holes; least web 5.38, M5tap (60.4, 214.1) to the edge (rule 2.0: countersinks at the bottom face)  ok
   cartridge sole (15-63_Cart_sole_plate_v05_MIC-6_6.35mm_1pcs_laser): 58.5 x 156.0 outline, 78 cm^2, 9 M3tap, 4 M4csk, 2 M5csk, 2 M5tap holes; least web 3.00, M3tap (199.5, 111.2) to the edge (rule 2.0: countersinks at the bottom face)  ok
-  library sole: every hole's centre at least 1.5 d from the outline: least 1.59 d (M5tap at (60.4, 214.0))  ok
+  library sole: every hole's centre at least 1.5 d from the outline: least 1.57 d (M5tap at (60.4, 214.1))  ok
   cartridge sole: every hole's centre at least 1.5 d from the outline: least 1.50 d (M3tap at (199.5, 111.2))  ok
   bars: 2020 cut 459.80 (MemberGap 461.80, PROVISIONAL; OWED at the bars, M2), 1.0 off each member; the angle's bar leg bolts to a T-nut (10 long, ASSUMED) in the bar's side slot, which slides along the bar, so a gap at the bar of 459.80..470.80 takes the cut bar (each end gap 0..5.5); the box-end reading (about 460.9) and MemberGap inside  ok
   bar end angles: steel angle 19.05 x 19.05 x 3.175, 20 tall, on the member's inner-face slot and the bar's side slot at z 10 (M1 owed: a bench-level 2020 member with its inner slot at z 10 is ASSUMED); bar L's on its +x face, bar M's on its -x face
@@ -803,9 +803,11 @@ Part files
     in house: 15-21_Lib_tab_A_v06_steel_6.35mm_1pcs_laser 5 (the part, 23.5 x 24.0, is under SendCutSend's least part for tapping, 24.1 x 38.1)
     in house: 15-22_Lib_tab_B_v05_6061_6.35mm_1pcs_laser 5 (the part, 24.0 x 27.5, is under SendCutSend's least part for tapping, 24.1 x 38.1)
   (#500) bent parts, laser cut and bent by SendCutSend (SB: its bending calculator and rules, read 2026-12-09): 1
-  15-130: 3.02 thick, inside radius 1.60 (SendCutSend's effective radius, ASSUMED inside), K 0.38; legs 22.70 and 21.40 (least formed flange 11.84); flat blank 39.13 x 14.00 (bend deduction 4.97; least bent part 9.5 x 38.1)  ok
-    H1 M5 5.5 in the first leg: centre 13.65 from the other leg's outer face, its edge 8.44 from the bend line along the flat (>= half the die, 8.00)  ok
-    H2 M5 5.5 in the second leg: centre 13.50 from the other leg's outer face, its edge 8.29 from the bend line along the flat (>= half the die, 8.00)  ok
+  15-81_: 3.02 thick, inside radius 1.60 (SendCutSend's effective radius, ASSUMED inside), K 0.38; legs 22.70 and 21.40 (least formed flange 11.84); flat blank 39.13 x 14.00 (bend deduction 4.97; least bent part 9.5 x 38.1)  ok
+    H1 M5 6.1 in the first leg: centre 13.65 from the other leg's outer face, its edge 8.14 from the bend line along the flat (>= half the die, 8.00)  ok
+      float 0.55 about the M5 against SendCutSend's bend-to-hole 0.38 + the tapped hole's 0.13 = 0.51  ok
+    H2 M5 6.1 in the second leg: centre 13.60 from the other leg's outer face, its edge 8.09 from the bend line along the flat (>= half the die, 8.00)  ok
+      float 0.55 about the M5 against SendCutSend's bend-to-hole 0.38 + the tapped hole's 0.13 = 0.51  ok
 
 Not modelled
   belt and rack teeth; the screws themselves (CHANGED #427: their holes are cut from the fastener table and

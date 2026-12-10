@@ -663,13 +663,13 @@ Quote489Ref = ("SendCutSend requote of the #480 files at f7d15de 2026-12-09 (run
                "browser, relayed by the coordinator; #489)")
 
 
-# ADDED (#500, the 12-09 cost-down CS6b.1): the bent foot angles 15-130 replace 15-81, so their screws moved off the bend:
+# ADDED (#500, the 12-09 cost-down CS6b.1): the foot angles 15-81 v02 are bent sheet, so their screws moved off the bend:
 # the foot's M5 at z 20 (15-11 v05) and the sole's 13.5 out (15-13 v09). pid -> (version, what changed)
 Changed500 = {
     "15-11": ("v05", "the foot angles' 2 x M5 tapped holes in the y faces moved up 4.0 (z 16 -> 20) for the bent angles "
-                     "15-130 (#500)"),
+                     "15-81 v02 (#500)"),
     "15-13": ("v09", "the foot angles' 2 x M5 tapped holes moved 2.0 outboard (11.5 -> 13.5 off the foot's faces) for "
-                     "the bent angles 15-130 (#500)"),
+                     "the bent angles 15-81 v02 (#500)"),
 }
 # SendCutSend's quotes of the #500 files by RMR Builder #461 (quote page only): pid -> (version, unit price, what was
 # quoted); empty until #461 quotes them
@@ -685,10 +685,10 @@ def Apply500():
         pid = ln["Vendor part number"]
         if ln["Subsystem"] != "storage towers" or not ln["Vendor"].startswith("SendCutSend"):
             continue
-        if pid == "15-130":
+        if pid == "15-81":
             seen.add(pid)
             if PartVersion(pid) is None or PartCount(pid) != 2:
-                Problem("15-130: #500 expects 2 pieces, the part file says %s (%s)" % (PartCount(pid),
+                Problem("15-81: #500 expects 2 pieces, the part file says %s (%s)" % (PartCount(pid),
                                                                                      PartVersion(pid)))
             if pid in Quote500:
                 v_, p_, h_ = Quote500[pid]
@@ -720,8 +720,34 @@ def Apply500():
         ln["Unit price"] = None
         ln["Price date"] = ""
         ln["Notes"] = "REQUOTE %s (#500): %s; %s. " % (ver, what, last) + ln["Notes"]
-    for pid in sorted((set(Changed500) | {"15-130"}) - seen):
+    for pid in sorted((set(Changed500) | {"15-81"}) - seen):
         Problem("#500 change for %s matches no SendCutSend tower line" % pid)
+    # the pad arm root blocks 15-64 and 15-84: SendCutSend CNC 6061, no longer sawn and drilled from McMaster bar
+    bar = [ln for ln in Lines if ln["Subsystem"] == "storage towers" and ln["Vendor part number"] == "8975K618"]
+    if len(bar) != 1:
+        Problem("#500: the root blocks' 6061 bar line (8975K618) matches %d lines, expected 1" % len(bar))
+    for ln in bar:
+        ln["Status"] = "not needed"
+        ln["Unit price"] = None
+        ln["Price date"] = ""
+        ln["Notes"] = ("NOT NEEDED since #500: the root blocks 15-64 and 15-84 are SendCutSend CNC (lines below). "
+                       "Was: ") + ln["Notes"]
+    for pid, nm in (("15-64", "Lib arm root block A"), ("15-84", "Lib arm root block B")):
+        if PartVersion(pid) is None or PartCount(pid) != 1:
+            Problem("%s: #500 expects 1 piece, the part file says %s (%s)" % (pid, PartCount(pid), PartVersion(pid)))
+        src = TowerBomCsv + " (line %s, #500)" % TL(nm)
+        if pid in Quote500:
+            v_, p_, h_ = Quote500[pid]
+            if PartVersion(pid) != v_:
+                Problem("%s: #500's quote is for %s, the part file is %s" % (pid, v_, PartVersion(pid)))
+            Add("Required", "storage towers", "%s %s %s (6061-T6, SendCutSend CNC)" % (pid, nm, v_), "SendCutSend CNC",
+                pid, 1, "pcs", round(p_, 2), "2026-12-09", src, "to buy", "%s: $%.2f, %s. CHANGED in #500: machined "
+                "with its holes, no longer sawn and drilled from 6061 bar" % (Quote500Ref, p_, h_), "unchecked (#500)")
+        else:
+            Add("Required", "storage towers", "%s %s %s (6061-T6, SendCutSend CNC)" % (pid, nm, PartVersion(pid)),
+                "SendCutSend CNC", pid, 1, "pcs", None, "", src, "to requote", "CHANGED in #500: machined with its "
+                "holes (2 x 4.5 along y, 2 x M3 countersinks along x), no longer sawn and drilled from 6061 bar; quote "
+                "the STEP at SendCutSend CNC (RMR Builder #461). 12.7 is SendCutSend's CNC least size", "unchecked (#500)")
 
 
 def ApplyChanged480():
@@ -1381,17 +1407,17 @@ def HandLines():
         "from the box's 2020 10-pack (2 sticks spare after the box and the operator panel), else Misumi HFS5-2020; "
         "cut to the gap between the lower members' inner faces - 2: the gap at each bar is OWED (M2), read it before "
         "cutting")
-    # CHANGED (#500): the foot angles 15-81 are now 15-130, laser cut and bent by SendCutSend (below)
+    # CHANGED (#500): the foot angles 15-81 are now v02, laser cut and bent by SendCutSend (below)
     Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, A36 hot rolled, 1 ft, for the bar end angles 15-67 (4 cut 20) "
         "and the head plate angles 15-82 (2 cut 14.0, #427)",
         "McMaster-Carr", "9017K424", 1, "1 ft length", 3.71, "2026-12-08", bom % TL("Storage bar end angle", "Lib head angle"), "to buy",
         "cut and drilled in house per each part's STEP and _holes.txt; 108 of the 305 mm length with the saw cuts; "
         "no shorter length is sold")
-    Add("Required", s, "15-130 Lib foot angle (.119 CRS 3.02 mm, laser cut and bent), replaces 15-81", "SendCutSend",
-        "15-130", 2, "pcs", None, "", TowerBomCsv + " (line %s, #500)" % TL("Lib foot angle"), "to requote",
-        "NEW in #500: the spine foot's two angles, laser cut and bent by SendCutSend with both M5 clearance holes lasered "
-        "(each 8.0 or more from the bend line, half SendCutSend's .630 in die); nothing made in house. Quote the formed "
-        "STEP with bending, qty 2 (RMR Builder #461)")
+    Add("Required", s, "15-81 Lib foot angle v02 (.119 CRS 3.02 mm, laser cut and bent)", "SendCutSend",
+        "15-81", 2, "pcs", None, "", TowerBomCsv + " (line %s, #500)" % TL("Lib foot angle"), "to requote",
+        "CHANGED in #500 (v01 was cut and drilled from steel angle): the spine foot's two angles, laser cut and bent by "
+        "SendCutSend with both 6.1 holes for the M5 lasered (each 8.0 or more from the bend line, half SendCutSend's "
+        ".630 in die); nothing made in house. Quote the formed STEP with bending, qty 2 (RMR Builder #461)")
     Add("Required", s, "Round spacer, aluminum, 3/8 in OD x 9/16 in, for #10 (cut to 13.65, bore drilled to 5.2)",
         "McMaster-Carr", "92510A285", 6, "pcs", 1.58, "2026-12-08", bom % TL("Round spacer, aluminum, 3/8"), "to buy",
         "one per strap sole screw. Its bore is 0.192 in (4.88), so drill it to 5.2 for the M5 and face it to 13.65 "

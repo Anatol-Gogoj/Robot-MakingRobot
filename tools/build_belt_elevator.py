@@ -198,7 +198,7 @@
 # screw of both towers is one row of a fastener table (Fasteners: its BoM label, size, head, axis, length, and what each
 # part it passes gets), and the holes are cut from it (ApplyHoles), so the checks, the assembly STEP and the part STEPs
 # see the same holes. CHANGED: the rivet nuts are tapped holes (#416); the undesigned joints are designed (the spine
-# foot's two angles 15-81, the head plate's two angles 15-82, bias bar, fin, pad ring, disc, 15-16, base bar to posts);
+# foot's two angles 15-81 (bent sheet since #500), the head plate's two angles 15-82, bias bar, fin, pad ring, disc, 15-16, base bar to posts);
 # the library block and tab screws are flat heads (the worm housing stands 2.1 in front of plate A); the four 608
 # carriers are one part (15-31); the spine tube (15-80) and the printed tie base (15-83) are parts. ADDED: the Holes
 # check, the copies check, and per part a holes notes file, a template (laser, drilled in house) or a drawing
@@ -427,8 +427,11 @@ PartFiles = {
     "BeamMountCB2Tx": "15-58_Beam_standoff_B2_tx_v02_1pcs_N0.4_PETG",
     # ADDED (#440): the pad arms' root blocks (LA RootBlockX), one per library carriage
     # CHANGED (#427): A's and B's root blocks are mirror images once drilled: two parts, 15-64 (A) and 15-84 (B)
-    "LibArmRoot": "15-64_Lib_arm_root_block_A_v02_6061_bar_0.5x0.75in_1pcs_stock",
-    "LibArmRootB": "15-84_Lib_arm_root_block_B_v01_6061_bar_0.5x0.75in_1pcs_stock",
+    # CHANGED (#500, coordinator and storage lead 2026-12-09): SendCutSend CNC 6061, not sawn and drilled from bar: no
+    # bent or stacked sheet part takes the root joint (a .119 L twists at yield under the S2 arm moment; a .187 L's ear
+    # screws would land in the spine fin and cage rods; a laser stack cannot carry holes on two axes)
+    "LibArmRoot": "15-64_Lib_arm_root_block_A_v03_6061_1pcs_machined",
+    "LibArmRootB": "15-84_Lib_arm_root_block_B_v02_6061_1pcs_machined",
     # ADDED (#439): the belt clamps' printed toothed racks and the library clamp plates (LA Rack, PC Groove)
     "LibBeltRack": "15-69_Lib_belt_rack_v02_2pcs_N0.4_PET-CF",
     "CartBeltRack": "15-70_Cart_belt_rack_v01_2pcs_N0.4_PET-CF",
@@ -438,10 +441,10 @@ PartFiles = {
     # ADDED (#427): the library spine tube (drilled and tapped), and the angles this issue designs (FX, NewAngles)
     # CHANGED (#481): v02, the rail screws in every second rail hole and both end holes (FX Mgn12Skip)
     "LibSpineTube": "15-80_Lib_spine_tube_v02_6061_tube_1.5x0.75x0.125in_1pcs_stock",
-    # CHANGED (#500): 15-81 (cut and drilled from 3/4 in angle) is now a SendCutSend laser-cut and bent .119 CRS
-    # angle with its holes lasered (SB, BentAngle); a new number, since the stock part is retired. A bent sheet part
-    # keeps the process token laser (docs/layout/CAD_NAMING.md: every profile-cut sheet part) with the tag bent
-    "LibFootAngle": "15-130_Lib_foot_angle_v01_mild_steel_3.02mm_bent_2pcs_laser",
+    # CHANGED (#500): v02, no longer cut and drilled from 3/4 in angle: a SendCutSend laser-cut and bent .119 CRS angle
+    # with its holes lasered (SB, BentAngle); the same number, as the same part in the same place (storage lead's rule,
+    # 2026-12-09). A bent sheet part keeps the process token laser (docs/layout/CAD_NAMING.md) with the tag bent
+    "LibFootAngle": "15-81_Lib_foot_angle_v02_mild_steel_3.02mm_bent_2pcs_laser",
     "LibHeadAngle": "15-82_Lib_head_angle_v01_steel_angle_0.75x0.75x0.125in_2pcs_stock",
     # ADDED (#427, coordinator 2026-12-08; the owner prints the tie bases and clips, #414): the tie base
     "TieBase": "15-83_Tie_base_v01_13pcs_N0.4_PETG",
@@ -4619,13 +4622,19 @@ FX = dict(
     FinScrewZ=(180.0, 290.0), FinScrewL=10.0,
     # spine foot to the sole: two angles 15-81 (3/4 x 3/4 x 1/8 in, as 15-67) on the foot's y faces over x FootAngleX,
     # each with 1 x M5 into the foot (tapped, FootAngleScrewZ, depth FootAngleTap) and 1 x M5 into the sole (tapped,
-    # FootAngleSoleOff out from the foot's face)
+    # FootAngleSoleOff out from the foot's face) (#427's stock angle; #500 bends it, below)
     # (x 67.4: 1.1 off the library blocks' sweep at x 68.5)
-    # CHANGED (#500): the angle is bent .119 CRS (15-130, SB), not 3/4 in stock angle: its legs FootAngleLeg (up from
+    # CHANGED (#500): the angle is bent .119 CRS (15-81 v02, SB), not 3/4 in stock angle: its legs FootAngleLeg (up from
     # the sole, out from the foot's face; their sum sets the flat blank over SendCutSend's least bent part, SB
     # MinBentFlat) and both screws moved off the bend so each hole keeps SendCutSend's half die from the bend line
-    # (z 16 -> 20, out 11.5 -> 13.5; BentChecks)
-    FootAngleX=(53.4, 67.4), FootAngleScrewX=60.4, FootAngleScrewZ=20.0, FootAngleTap=8.0, FootAngleSoleOff=13.5,
+    # (z 16 -> 20, out 11.5 -> 13.6; BentChecks). FootAngleHole: both holes 6.1 for the M5, so the screw passes at
+    # SendCutSend's bend-to-hole tolerance and the mating tapped hole's (SB Tol, BentChecks)
+    FootAngleX=(53.4, 67.4), FootAngleScrewX=60.4, FootAngleScrewZ=20.0, FootAngleTap=8.0, FootAngleSoleOff=13.6,
+    FootAngleHole=6.1,
+    # ADDED (#500, review): the screws' bought lengths (ISO 4762 stock lengths, no odd ones): into the foot M5 x 10 (7.0
+    # of thread in the 8.5 tapped hole), into the sole M5 x 8 (5.0 of thread, the tip 1.4 inside the sole's bottom: a
+    # screw through it would rock the tower on the bench)
+    FootAngleScrewL=(10.0, 8.0),
     # (the out leg stays inside the LibraryTower keep-in at y 160.0 / 222.0: 21.475 at most)
     FootAngleLeg=(22.7, 21.4),
     # head plate to spine top: two angles 15-82 (3/4 x 3/4 x 1/8 in) on the tube's y faces over x HeadAngleX, their
@@ -4679,6 +4688,11 @@ FX = dict(
 # bends, .375 x 1.5 in (.375 x 2.5 at .250).
 SB = {"steel": {0.119: dict(T=3.02, R=0.063, K=0.38, BD=0.1955, Die=0.630, Formed=0.466, Flat=0.368)}}
 MinBentFlat = (0.375 * 25.4, 1.5 * 25.4)
+# ADDED (#500): the tolerances a bent part's hole must take up against the tapped hole it meets: SendCutSend's bend-to-
+# edge tolerance, +-0.015 in per bend (sendcutsend.com/guidelines/bending/, read 2026-12-09; taken for hole to bend
+# too, ASSUMED), and the mating part's positional tolerance, +-0.005 in (SendCutSend's laser and CNC); the bend's angle
+# (+-1 deg) is taken up as the screws pull each leg flat on its face (both legs are clamped, ASSUMED)
+SbTol = dict(Bend=0.015 * 25.4, Mate=0.005 * 25.4)
 BentGeo = {}    # ADDED (#500): item name -> (corner, (leg unit 1, leg unit 2), the thickness key, length dir)
 
 
@@ -4740,6 +4754,17 @@ def BentChecks(key, it, recs):
             lines.append("    H%d %s: not square to one leg  FAILED" % (n + 1, f.Label))
             continue
         h = (rec["entry"] - corner).dot(units[leg[0]])
+        # ADDED (#500, review): a bent part has lasered holes only (SendCutSend does not tap or countersink it here),
+        # and each lies inside its leg, its web to the leg's end and to the part's ends at least the sheet's thickness
+        if rec["op"] not in ("clear", "nut"):
+            bad += 1
+            lines.append("    H%d %s %s: a bent part takes lasered clearance holes only  FAILED" % (n + 1, f.Size, rec["op"]))
+        xa = (rec["entry"] - corner).dot(ax)
+        webs = (legs[leg[0]] - h - rec["r"], xa - rec["r"], ln_ - xa - rec["r"])
+        if min(webs) < t - 1e-6:
+            bad += 1
+            lines.append("    H%d %s: web %.2f to the leg's end or the part's ends, under the sheet's %.2f  FAILED" % (
+                n + 1, f.Size, min(webs), t))
         d_ = h - (ri + t) + arc - rec["r"]
         ok_ = d_ >= half - 1e-6
         bad += 0 if ok_ else 1
@@ -4747,6 +4772,13 @@ def BentChecks(key, it, recs):
                      "bend line along the flat (>= half the die, %.2f)  %s" % (
                          n + 1, f.Size, 2 * rec["r"], ("first", "second")[leg[0]], h, d_, half,
                          "ok" if ok_ else "FAILED"))
+        # the hole's radial float about the screw against the bend's and the mating hole's tolerances (SbTol)
+        fl = rec["r"] - float(f.Size[1:]) / 2
+        need = SbTol["Bend"] + SbTol["Mate"]
+        okT = rec["op"] != "clear" or fl >= need - 1e-6
+        bad += 0 if okT else 1
+        lines.append("      float %.2f about the %s against SendCutSend's bend-to-hole %.2f + the tapped hole's %.2f = %.2f"
+                     "  %s" % (fl, f.Size, SbTol["Bend"], SbTol["Mate"], need, "ok" if okT else "FAILED"))
     return lines, bad
 
 
@@ -4820,8 +4852,9 @@ def CartGeom_SpineX0():
 
 
 def NewAngles(g):
-    """ADDED (#427): the steel angles this issue designs (FX): 15-81 at the spine foot and 15-82 under the head plate
-    Leg and thickness from SI.EndAngle (3/4 x 3/4 x 1/8 in, ASSUMED)."""
+    """ADDED (#427): the steel angles this issue designs (FX): 15-81 at the spine foot and 15-82 under the head plate.
+    15-82's leg and thickness from SI.EndAngle (3/4 x 3/4 x 1/8 in, ASSUMED); 15-81 is bent .119 CRS since #500
+    (BentAngle, FX FootAngleLeg)."""
     a = SI.EndAngle
     t, leg = a["T"], a["Leg"]
     items = []
@@ -4831,7 +4864,7 @@ def NewAngles(g):
     ax0, ax1 = FX["FootAngleX"]
     for s, yf, nm in ((-1, fy[0], "N"), (1, fy[1], "P")):
         # the vertical leg on the foot's face from the sole up; the horizontal leg on the sole, outward
-        # CHANGED (#500): bent .119 CRS (15-130), its bend as SendCutSend forms it (BentAngle)
+        # CHANGED (#500): bent .119 CRS (15-81 v02), its bend as SendCutSend forms it (BentAngle)
         lu, lo = FX["FootAngleLeg"]
         items.append(Item("FootAngle" + nm, "LibTower", BentAngle("FootAngle" + nm, "LibFootAngle", ax0, ax1, yf, s,
                                                                   SoleT, lu, lo), "steel", Dark, None, "LibFootAngle"))
@@ -4946,11 +4979,12 @@ def FixedFasteners(g):
         tb_ = BentData("LibFootAngle")["T"]       # CHANGED (#500): the bent angle's own thickness
         out.append(F_("library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole "
                       "each", "M5", "SHCS", V(ax, yf + s * tb_, FX["FootAngleScrewZ"]), V(0, -s, 0),
-                      tb_ + FX["FootAngleTap"], [("FootAngle" + nm, "clear"), ("SpineFoot", "tap", 0.5)]))
+                      FX["FootAngleScrewL"][0], [("FootAngle" + nm, "clear", FX["FootAngleHole"]),
+                                                 ("SpineFoot", "tap", 0.5)]))
         ys = yf + s * FX["FootAngleSoleOff"]
         out.append(F_("library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole "
-                      "each", "M5", "SHCS", V(ax, ys, SoleT + tb_), ZN, tb_ + SoleT,
-                      [("FootAngle" + nm, "clear"), ("LibBasePlate", "tap", 1.0)]))
+                      "each", "M5", "SHCS", V(ax, ys, SoleT + tb_), ZN, FX["FootAngleScrewL"][1],
+                      [("FootAngle" + nm, "clear", FX["FootAngleHole"]), ("LibBasePlate", "tap", 1.0)]))
     # the head plate angles (#416: the tube's wall tapped M4)
     hz0, hz1 = LA["HeadZ0"], LA["HeadZ0"] + LA["HeadT"]
     hx = FX["HeadAngleScrewX"]
@@ -8026,7 +8060,8 @@ def Joints(g, fixed, refs=()):
     rows.append(("library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge", "M3", F2 / 2, "shear", "s"))
     rows.append(("library pad ring to disc: 3 x M3 flat head, tapped in the disc", "M3", Mat["HandN"] / 3,
                  "the S3 hand pull on the ring, shared (the stack bears on it, the screws only locate it)"))
-    # CHANGED (#427): the foot's angles (15-81) on its y faces; the base moment on one sole screw over their spacing
+    # CHANGED (#427): the foot's angles (15-81, bent .119 CRS since #500) on its y faces; the base moment on one sole
+    # screw over their spacing
     lFa = 2 * FX["FootAngleSoleOff"] + LA["SpineH"]
     rows.append(("library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each",
                  "M5", m2 / lFa, "the spine's S2 base moment over the angles' sole screws, %.1f apart, on one" % lFa))
@@ -8194,7 +8229,7 @@ def Joints(g, fixed, refs=()):
     sl, sb = SpineBaseJoints(g, fixed, refs, m2, mB)       # ADDED (#436, #443)
     out += sl
     bad += sb
-    # ADDED (#500): the bent foot angle's out leg (15-130, 1008 CRS) under the spine's S2 base moment on one sole screw.
+    # ADDED (#500): the bent foot angle's out leg (15-81 v02, 1008 CRS) under the spine's S2 base moment on one sole screw.
     # Both legs are clamped by a preloaded M5 (the up leg to the foot, the out leg to the sole), so the out leg is taken
     # as a guided cantilever between the bend's tangent and the screw (ASSUMED): M = F L / 2 at each end
     bF = BentData("LibFootAngle")
@@ -8209,7 +8244,7 @@ def Joints(g, fixed, refs=()):
     out.append("  %-62s %6.0f N at the sole screw, %.2f from the bend's tangent, the leg %.1f wide x %.2f: %.1f MPa "
                "(<= %.0f, 1008 CRS yield %.0f / %.1f) %s  (a guided cantilever between the two preloaded screws, "
                "ASSUMED; as a free cantilever %.1f MPa)" % (
-                   "library foot angle 15-130's out leg in bending (#500)", fFa, lLeg, wLeg, bF["T"], sLeg, aLeg,
+                   "library foot angle 15-81's out leg in bending (#500)", fFa, lLeg, wLeg, bF["T"], sLeg, aLeg,
                    Mat["CrsYield"], Mat["YieldSF"], "ok" if okLeg else "FAILED", 2 * sLeg))
     # reach of the block screws: a screw axis from the plate's outer face outward, head clearance r 3 (M3) or r 2 (M2),
     # 20 mm long for the key; blocked if another part of the same carriage is in it
@@ -10089,8 +10124,7 @@ BomMadeVendor = {"LibSpineFin": "SendCutSend", "LibBasePlate": "SendCutSend", "L
 # ADDED (#410): every part whose file name says laser is cut by SendCutSend at one of its stock thicknesses
 BomMadeVendor.update({k: "SendCutSend" for k, v in PartFiles.items() if v.endswith("_laser")})
 BomMadeVendor["RailStopLib"] = "McMaster-Carr"     # ADDED (#410): cut by hand from bar
-BomMadeVendor["LibArmRoot"] = "McMaster-Carr"      # ADDED (#440): cut by hand from bar
-BomMadeVendor["LibArmRootB"] = "McMaster-Carr"     # ADDED (#427)
+# (#440, #427: the root blocks were cut by hand from McMaster bar; SendCutSend CNC since #500, by the _machined rule)
 BomMadeVendor["BarEndAngle"] = "McMaster-Carr"     # ADDED (#442): cut and drilled by hand from steel angle
 BomMadeVendor["TieBracketN"] = "McMaster-Carr"     # ADDED (#458): sawn and drilled by hand from 6061 bar
 BomMadeVendor["TieBracketP"] = "SendCutSend (CNC)"  # ADDED (#458): machined (the owner picks SendCutSend CNC)
@@ -10156,12 +10190,13 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                                                 "bottom overtravel; it must not grow); 2 x M3 clearance holes drilled "
                                                 "by hand, holes per #427; under SendCutSend's minimum part size"),
                  # ADDED (#440)
-                 "LibArmRoot": ("ASSUMED", "#427", "6061 rectangular bar 1/2 x 3/4 in, cut 26.9 long, square ends; "
-                                                   "stock size ASSUMED, part number not read; holes drilled by hand "
-                                                   "(holes per #427: 2 x M4 clearance along y at the x centre, 2 x M4 "
-                                                   "countersunk along x); A (15-64) and B (15-84) are mirror images "
-                                                   "once drilled (#427); under SendCutSend's minimum part size"),
-                 "LibArmRootB": ("ASSUMED", "#427", "as 15-64, mirrored: B's root block"),
+                 "LibArmRoot": ("ASSUMED", "#500", "SendCutSend CNC from 6061 (#500): the 12.7 x 19.05 x 26.9 block "
+                                                   "with its holes machined (2 x M4 clearance along y at the x centre, "
+                                                   "2 x M3 countersunk along x); A (15-64) and B (15-84) are mirror "
+                                                   "images; 12.7 is SendCutSend's CNC least size (0.5 in, its CNC "
+                                                   "guideline; its FAQ says 1 in): ASSUMED until #461's quote accepts "
+                                                   "it"),
+                 "LibArmRootB": ("ASSUMED", "#500", "as 15-64, mirrored: B's root block (SendCutSend CNC, #500)"),
                  # ADDED (#458): the StorageTie's end brackets (TieJoint)
                  "TieBracketN": ("ASSUMED", "#458", "6061 flat bar 1/4 x 1 in (stock size ASSUMED, part number not "
                                                     "read), sawn 13.5 long, square ends; 2 x M3 tapped down from its "
@@ -11502,7 +11537,8 @@ def CoverLines(key, it, cov, bbMin):
             elif proc == "printed":
                 how = "printed (in the STEP)"
             elif proc == "bent":        # ADDED (#500)
-                how = "the bend's %s radius, formed by SendCutSend" % ("inside" if c["r"] < PartThick(key, None)
+                rIn_ = BentData(key)["R"] * 25.4
+                how = "the bend's %s radius, formed by SendCutSend" % ("inside" if abs(c["r"] - rIn_) < 0.05
                                                                        else "outside")
             else:
                 how = "made as the STEP draws it"
