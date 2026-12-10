@@ -2242,6 +2242,10 @@ def Apply497():
                 ln["Vendor"] = "SendCutSend CNC"
             if pid == "15-113":
                 ln["Part"] = "15-113 Lib shaft plate %s (6061-T6, CNC, on shim stacks)" % ver
+            # ADDED (#497 review): a laser part's sheet thickness in its name comes from its file (several changed)
+            mT = re.search(r"_(\d+(?:\.\d+)?)mm_\d+pcs_laser", PartFile(pid) or "")
+            if mT and re.search(r"\.\d+ in\)", ln["Part"]):
+                ln["Part"] = re.sub(r"\.\d+ in\)", "%s mm)" % mT.group(1), ln["Part"])
             if pid in ("15-64", "15-84"):
                 ln["Part"] = "%s Lib arm root block %s %s (6061-T6, SendCutSend CNC)" % (pid, "A" if pid == "15-64" else "B", ver)
             if pid == "15-41":
