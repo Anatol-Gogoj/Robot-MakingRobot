@@ -1320,11 +1320,17 @@ def HandLines():
         "from the box's 2020 10-pack (2 sticks spare after the box and the operator panel), else Misumi HFS5-2020; "
         "cut to the gap between the lower members' inner faces - 2: the gap at each bar is OWED (M2), read it before "
         "cutting")
-    Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, A36 hot rolled, 1 ft, for the bar end angles 15-67 (4 cut 20), "
-        "the foot angles 15-81 (2 cut 14.0) and the head plate angles 15-82 (2 cut 14.0, #427)",
-        "McMaster-Carr", "9017K424", 1, "1 ft length", 3.71, "2026-12-08", bom % TL("Storage bar end angle", "Lib foot angle", "Lib head angle"), "to buy",
-        "cut and drilled in house per each part's STEP and _holes.txt; 136 of the 305 mm length with the saw cuts; "
+    # CHANGED (#500): the foot angles 15-81 are now 15-130, laser cut and bent by SendCutSend (below)
+    Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, A36 hot rolled, 1 ft, for the bar end angles 15-67 (4 cut 20) "
+        "and the head plate angles 15-82 (2 cut 14.0, #427)",
+        "McMaster-Carr", "9017K424", 1, "1 ft length", 3.71, "2026-12-08", bom % TL("Storage bar end angle", "Lib head angle"), "to buy",
+        "cut and drilled in house per each part's STEP and _holes.txt; 108 of the 305 mm length with the saw cuts; "
         "no shorter length is sold")
+    Add("Required", s, "15-130 Lib foot angle (.119 CRS 3.02 mm, laser cut and bent), replaces 15-81", "SendCutSend",
+        "15-130", 2, "pcs", None, "", TowerBomCsv + " (line %s, #500)" % TL("Lib foot angle"), "to requote",
+        "NEW in #500: the spine foot's two angles, laser cut and bent by SendCutSend with both M5 clearance holes lasered "
+        "(each 8.0 or more from the bend line, half SendCutSend's .630 in die); nothing made in house. Quote the formed "
+        "STEP with bending, qty 2 (RMR Builder #461)")
     Add("Required", s, "Round spacer, aluminum, 3/8 in OD x 9/16 in, for #10 (cut to 13.65, bore drilled to 5.2)",
         "McMaster-Carr", "92510A285", 6, "pcs", 1.58, "2026-12-08", bom % TL("Round spacer, aluminum, 3/8"), "to buy",
         "one per strap sole screw. Its bore is 0.192 in (4.88), so drill it to 5.2 for the M5 and face it to 13.65 "

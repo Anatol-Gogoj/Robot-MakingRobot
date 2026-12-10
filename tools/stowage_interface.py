@@ -1137,7 +1137,7 @@ Soles = dict(
 #     at y 193.05
 #   the bottom idler block's angle (15-59): 2 x M3 tapped, its flat heads from above (#430's pattern)
 #   straps: the sole screw of each joint (Joints below), M5 tapped (the screw from above)
-#   the spine foot 15-11 through its two steel angles 15-81 (1 x M5 each, tapped in the sole from above) and the shaft
+#   the spine foot 15-11 through its two bent angles 15-130 (#500; 15-81 until then) (1 x M5 each, tapped in the sole from above) and the shaft
 #     block 15-16 (2 x M4 flat head from below, tapped in its bottom): #427
 #   tie bases on a sole (TieBaseOnPlate): 1 x M3 tapped each
 SoleHoles = dict(
@@ -1146,7 +1146,9 @@ SoleHoles = dict(
              (81.0, 122.0, "M3tap"), (81.0, 155.5, "M3tap"),
              (113.0, 189.0, "M3tap"), (163.0, 189.0, "M3tap"),    # CHANGED (#427): the tie bases' M3, HoleX off
              # ADDED (#427): the spine foot's two angles (M5 tapped, from above) and 15-16 (2 x M4 flat head from below)
-             (60.4, 169.975, "M5tap"), (60.4, 212.025, "M5tap"), (106.0, 204.0, "M4csk"), (122.0, 204.0, "M4csk")],
+             # CHANGED (#500): the angles are bent .119 CRS (15-130): their sole holes 13.5 off the foot's faces (11.5),
+             # so each lasered hole keeps half SendCutSend's die from the bend line
+             (60.4, 167.975, "M5tap"), (60.4, 214.025, "M5tap"), (106.0, 204.0, "M4csk"), (122.0, 204.0, "M4csk")],
     Cartridge=[(206.0, 134.15, "M4csk"), (206.0, 154.15, "M4csk"), (224.5, 134.15, "M4csk"), (224.5, 154.15, "M4csk"),
                (205.2, 118.35, "M3tap"), (225.3, 118.35, "M3tap"), (205.2, 189.25, "M3tap"), (225.3, 189.25, "M3tap"),
                (231.5, 111.15, "M3tap"), (199.5, 111.15, "M3tap"),

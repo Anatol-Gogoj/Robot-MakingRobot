@@ -65,7 +65,7 @@ plate):
 4. The worm unit (Worm stage), then the upper housing half, its 2 studs and the motor's 4 screws, which join the
    motor wall's two halves. The motor wall splits at the worm axis, so the motor goes in and
    comes out from above with the worm (#441); it no longer needs +x room past the cartridge housing.
-5. The spine: foot, tube and fin as above; the foot's two angles 15-81 (1 x M5 into the foot's y face and 1 x M5 into
+5. The spine: foot, tube and fin as above; the foot's two bent angles 15-130 (#500; 1 x M5 into the foot's y face and 1 x M5 into
    the sole each) and the fin's 2 x M4 into the tube's -x wall (#427). Then the rails with their blocks (screw the rails to the tube on the bench
    first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451), the rail stops (2 x M3 each into the foot), the carriage plates (all 8 M3 block screws first; plate A's +x column flat heads, flush with its outer face, because at the lowest pads the worm housing stands 2.1 in front of plate A; the rest socket heads, #427), the bias bar (4 x M4 flat head from plate A's outer face) and tabs (3 x M3 each from the plate's outer face: flat heads on A, socket heads on B). Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 25 flat head, from the block's -x face through the arm, a washer and an M3 nut on the arm's +x face, #473; reach the nuts with the cages off and pad A (B) parked at 231.1, After a stall), then the disc (2 x M3 flat head into the arm's top edge) and the ring (3 x M3 flat head into the disc, #427). The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
 6. The head plate with its cheeks on their 4 draw screws (M3 x 14, backed off: the cheek tops 2.5 under the plate),
@@ -317,6 +317,7 @@ part's STEP in `CAD/15_storage_towers/`:
   thread, the screw it takes and what makes it;
 - `<part>_template.pdf` (laser parts with holes made in house): a 1:1 drilling template;
 - `<part>_drawing.pdf` (machined, stock and welded parts): three views, the hole table and the fits.
+Bent parts (`_bent` in the file name, #500) arrive laser cut and bent by SendCutSend with every hole in place: order them with bending from the formed STEP. Each hole keeps half SendCutSend's die from its bend line (the check report's Part files section), so no hole is distorted by the bend and nothing is drilled in house.
 Each library beam arm (15-51 to 15-54) takes 2 x M3 button head into the head plate 15-14, at least 10 apart (#480), so a knock cannot turn the arm about one screw; the check report's beams section gives the worst turn and slit move after a knock. Fit both screws before the holder's bond cures.
 Bond all eight beam holders (15-50) to their mounts with epoxy (storage lead 2026-12-08: the holders carry no load, so a bond is allowed). The holder's M2 goes in only where its mount gives the pilot a wall (the check report's Holes section counts them); the other holders are bonded only.
 

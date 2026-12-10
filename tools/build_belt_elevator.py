@@ -300,12 +300,12 @@ OutDir = ("CAD", "15_storage_towers")
 ModelStem = "15-10_Belt_elevator_v04"
 PartFiles = {
     # CHANGED (#436): v03, the integral spigot, the rail relief; SendCutSend CNC
-    "LibSpineFoot": "15-11_Lib_spine_foot_v04_6061_1pcs_machined",
+    "LibSpineFoot": "15-11_Lib_spine_foot_v05_6061_1pcs_machined",     # CHANGED (#500): v05, the angles' M5 at z 20
     # CHANGED (#436): v04, the spigot clamp's 2 x 5.5 holes
     "LibSpineFin": "15-12_Lib_spine_fin_v06_6061_4.76mm_1pcs_laser",     # CHANGED (#482): v06, the cage sockets' 2 x M3
     # CHANGED (#442): v04, grown into the library sole plate under the whole library tower (SI.Soles), with its holes
     # CHANGED (#441): v05, the worm housing's 4 holes tapped M3 at the floor's corners (were M3 countersunk from below)
-    "LibBasePlate": "15-13_Lib_sole_plate_v08_MIC-6_6.35mm_1pcs_laser",
+    "LibBasePlate": "15-13_Lib_sole_plate_v09_MIC-6_6.35mm_1pcs_laser",     # CHANGED (#500): v09, the angles' M5 13.5 out
     # CHANGED (#417): v04, the web joins the arm. CHANGED (#439): v05, its wide part over the wider cheeks (to x 132.75)
     "LibHeadPlate": "15-14_Lib_head_plate_v09_6061_4.76mm_1pcs_laser",     # CHANGED (#458): 2 x M3 counterbores
     # CHANGED (#482): v09, 2 x M3 tapped for each cage's locating pins (set screws) and 1 x M3 for the library
@@ -438,7 +438,9 @@ PartFiles = {
     # ADDED (#427): the library spine tube (drilled and tapped), and the angles this issue designs (FX, NewAngles)
     # CHANGED (#481): v02, the rail screws in every second rail hole and both end holes (FX Mgn12Skip)
     "LibSpineTube": "15-80_Lib_spine_tube_v02_6061_tube_1.5x0.75x0.125in_1pcs_stock",
-    "LibFootAngle": "15-81_Lib_foot_angle_v01_steel_angle_0.75x0.75x0.125in_2pcs_stock",
+    # CHANGED (#500): 15-81 (cut and drilled from 3/4 in angle) is now a SendCutSend laser-cut and bent .119 CRS
+    # angle with its holes lasered (SB, BentAngle); a new number, since the stock part is retired
+    "LibFootAngle": "15-130_Lib_foot_angle_v01_mild_steel_3.02mm_2pcs_bent",
     "LibHeadAngle": "15-82_Lib_head_angle_v01_steel_angle_0.75x0.75x0.125in_2pcs_stock",
     # ADDED (#427, coordinator 2026-12-08; the owner prints the tie bases and clips, #414): the tie base
     "TieBase": "15-83_Tie_base_v01_13pcs_N0.4_PETG",
@@ -1201,6 +1203,9 @@ Mat = dict(
     # strip / 1.3 (storage lead); LeadIn: one pitch at a screw's tip carries no load (ASSUMED); A36 yield 250 (ASSUMED,
     # the base bar); TowerAccel: the towers' firmware acceleration, 50 mm/s^2 (CLAUDE.md, Configuration.h, #393)
     Mu=0.15, TorqueK=(0.15, 0.20), StripSF=1.3, LeadIn={"M2": 0.4, "M3": 0.5, "M4": 0.7, "M5": 0.8}, A36Yield=250.0, TowerAccel=50.0,
+    # ADDED (#500): SendCutSend's 1008 cold rolled steel, "Yield strength: ~25 ksi" (sendcutsend.com/materials/mild-steel/
+    # cold-rolled/, read 2026-12-09)
+    CrsYield=172.4,
     AlRho=2.70e-3, StRho=7.85e-3,                                        # g/mm^3
     CartN=0.31, NCart=SI.Counts["CartMax"], StallN=110.0, HandN=20.0,    # brief: S1 cartridge weight, S2, S3
     S1Max=0.05, S3Max=0.5,
@@ -4615,7 +4620,13 @@ FX = dict(
     # each with 1 x M5 into the foot (tapped, FootAngleScrewZ, depth FootAngleTap) and 1 x M5 into the sole (tapped,
     # FootAngleSoleOff out from the foot's face)
     # (x 67.4: 1.1 off the library blocks' sweep at x 68.5)
-    FootAngleX=(53.4, 67.4), FootAngleScrewX=60.4, FootAngleScrewZ=16.0, FootAngleTap=8.0, FootAngleSoleOff=11.5,
+    # CHANGED (#500): the angle is bent .119 CRS (15-130, SB), not 3/4 in stock angle: its legs FootAngleLeg (up from
+    # the sole, out from the foot's face; their sum sets the flat blank over SendCutSend's least bent part, SB
+    # MinBentFlat) and both screws moved off the bend so each hole keeps SendCutSend's half die from the bend line
+    # (z 16 -> 20, out 11.5 -> 13.5; BentChecks)
+    FootAngleX=(53.4, 67.4), FootAngleScrewX=60.4, FootAngleScrewZ=20.0, FootAngleTap=8.0, FootAngleSoleOff=13.5,
+    # (the out leg stays inside the LibraryTower keep-in at y 160.0 / 222.0: 21.475 at most)
+    FootAngleLeg=(22.7, 21.4),
     # head plate to spine top: two angles 15-82 (3/4 x 3/4 x 1/8 in) on the tube's y faces over x HeadAngleX, their
     # top legs under the head plate (cut to the narrow part's edge), each with 1 x M4 tapped in the tube's wall (#416:
     # tapped, no rivet nut; HeadAngleWallZ under the plate) and 1 x M4 from the plate's top, tapped in the angle's leg
@@ -4653,6 +4664,89 @@ FX = dict(
     # CHANGED (#427): CB2's pair moved off its column (SI.BeamMounts CB2 Tx flange widened to x 120, y 180)
     BeamStandScrews={"CB1": [(116.5, 201.5), (123.0, 201.5)], "CB2": [(110.5, 182.5), (117.0, 188.5)]},
 )
+
+
+# ADDED (#500): SendCutSend's bending data for the bent sheet parts, read 2026-12-09 from
+# sendcutsend.com/bending-calculator/ (K, bend deduction, effective radius, die width, least formed flange) and
+# sendcutsend.com/materials/processing-min-max/ (least flat flange before the bend, least flat part for bending), and the
+# rules of sendcutsend.com/guidelines/bending/ and /guidelines/bend-deformation/: "Place tapped holes at least 1/2 the
+# full die width away from the bend line", and cut features "at least half the die's width away from the bend line" (a
+# feature closer distorts). SendCutSend bends mild steel (1008 CRS to .135, A36 HRP&O from .187) and 5052, not 6061.
+# Keyed by the nominal thickness (in): t (mm), the effective bend radius at 90 deg (in; taken as the inside radius,
+# ASSUMED: the calculator calls it "effective"), K, the bend deduction at 90 deg (in), the die width (in), the least
+# formed flange after the bend (in) and the least flat flange before it (in). MinBentFlat: the least flat part SendCutSend
+# bends, .375 x 1.5 in (.375 x 2.5 at .250).
+SB = {"steel": {0.119: dict(T=3.02, R=0.063, K=0.38, BD=0.1955, Die=0.630, Formed=0.466, Flat=0.368)}}
+MinBentFlat = (0.375 * 25.4, 1.5 * 25.4)
+BentGeo = {}    # ADDED (#500): item name -> (corner, (leg unit 1, leg unit 2), the thickness key, length dir)
+
+
+def BentData(key):
+    """ADDED (#500): the SB row of a bent part (from its file name's material and thickness)."""
+    mat = ScsMaterial(key)
+    t = PartThick(key, None) / 25.4
+    tin = min(SB[mat], key=lambda x: abs(x - t))
+    assert abs(tin - t) < 0.006, "no SendCutSend bending data for %s" % PartFiles[key]
+    return SB[mat][tin]
+
+
+def BentAngle(name, key, x0, x1, yFace, s, zBase, legUp, legOut):
+    """ADDED (#500): a sheet angle bent along x, as SendCutSend forms it: its outer faces on a y face (yFace, the leg up
+    from zBase legUp, outward s) and on a z plane (zBase, the leg out legOut from the face), the bend's inside radius
+    SB R and outside R + t. Registers the bend for BentChecks."""
+    b = BentData(key)
+    t, ri = b["T"], b["R"] * 25.4
+    ro = ri + t
+    ys = lambda a, c: (min(yFace + s * a, yFace + s * c), max(yFace + s * a, yFace + s * c))
+    up = Box(x0, x1, ys(0.0, t)[0], ys(0.0, t)[1], zBase + ro, zBase + legUp)
+    out = Box(x0, x1, ys(ro, legOut)[0], ys(ro, legOut)[1], zBase, zBase + t)
+    yc = yFace + s * ro
+    ring = CylX(ro, x0, x1, yc, zBase + ro).cut(CylX(ri, x0 - 1.0, x1 + 1.0, yc, zBase + ro))
+    quad = Box(x0 - 1.0, x1 + 1.0, ys(0.0, ro)[0], ys(0.0, ro)[1], zBase, zBase + ro)
+    sh = up.fuse(out).fuse(ring.common(quad)).removeSplitter()
+    BentGeo[name] = (V(x0, yFace, zBase), (V(0, 0, 1), V(0, s, 0)), (legUp, legOut), XP)
+    return sh
+
+
+def BentChecks(key, it, recs):
+    """ADDED (#500): a bent part against SendCutSend's bending rules (SB): each leg at least the least formed flange,
+    the flat blank at least the least bent part, and every hole (a fastener-table record) through one leg, square to
+    it, its edge at least half the die from the bend line along the flat (the hole centre's distance from the other
+    leg's outer face, less R + t, plus the arc's half on the neutral line, pi/4 (R + K t), less its radius). Returns
+    (lines, failures)."""
+    b = BentData(key)
+    t, ri, kk = b["T"], b["R"] * 25.4, b["K"]
+    corner, units, legs, ax = BentGeo[it.Name]
+    lines, bad = [], 0
+    half = b["Die"] * 25.4 / 2
+    arc = math.pi / 4 * (ri + kk * t)
+    flat = sum(legs) - b["BD"] * 25.4
+    ln_ = getattr(it.Shape.BoundBox, {0: "XLength", 1: "YLength", 2: "ZLength"}[[abs(ax.x), abs(ax.y),
+                                                                                   abs(ax.z)].index(1.0)])
+    small, large = sorted((flat, ln_))
+    okF = min(legs) >= b["Formed"] * 25.4 - 1e-6 and small >= MinBentFlat[0] - 1e-6 and large >= MinBentFlat[1] - 1e-6
+    bad += 0 if okF else 1
+    lines.append("  %s: %.2f thick, inside radius %.2f (SendCutSend's effective radius, ASSUMED inside), K %.2f; legs "
+                 "%s (least formed flange %.2f); flat blank %.2f x %.2f (bend deduction %.2f; least bent part %.1f x %.1f)"
+                 "  %s" % (PartFiles[key][:6], t, ri, kk, " and ".join("%.2f" % l_ for l_ in legs), b["Formed"] * 25.4,
+                           flat, ln_, b["BD"] * 25.4, MinBentFlat[0], MinBentFlat[1], "ok" if okF else "FAILED"))
+    for n, rec in enumerate(recs):
+        f = rec["f"]
+        leg = [i for i, u in enumerate(units) if abs(f.D.dot(u)) < 1e-6 and abs(f.D.dot(ax)) < 1e-6]
+        other = [u for i, u in enumerate(units) if i not in leg]
+        if len(leg) != 1:
+            bad += 1
+            lines.append("    H%d %s: not square to one leg  FAILED" % (n + 1, f.Label))
+            continue
+        h = (rec["entry"] - corner).dot(units[leg[0]])
+        d_ = h - (ri + t) + arc - rec["r"]
+        ok_ = d_ >= half - 1e-6
+        bad += 0 if ok_ else 1
+        lines.append("    H%d %s %.1f in the %s leg: centre %.2f from the other leg's outer face, its edge %.2f from the "
+                     "bend line along the flat (>= half the die, %.2f)  %s" % (
+                         n + 1, f.Size, 2 * rec["r"], ("first", "second")[leg[0]], h, d_, half,
+                         "ok" if ok_ else "FAILED"))
+    return lines, bad
 
 
 def LibAngle(x0, x1, yFace, s, z0, legDown, legOut, t):
@@ -4736,9 +4830,10 @@ def NewAngles(g):
     ax0, ax1 = FX["FootAngleX"]
     for s, yf, nm in ((-1, fy[0], "N"), (1, fy[1], "P")):
         # the vertical leg on the foot's face from the sole up; the horizontal leg on the sole, outward
-        v = Box(ax0, ax1, min(yf, yf + s * t), max(yf, yf + s * t), SoleT, SoleT + leg)
-        h = Box(ax0, ax1, min(yf, yf + s * leg), max(yf, yf + s * leg), SoleT, SoleT + t)
-        items.append(Item("FootAngle" + nm, "LibTower", v.fuse(h).removeSplitter(), "steel", Dark, None, "LibFootAngle"))
+        # CHANGED (#500): bent .119 CRS (15-130), its bend as SendCutSend forms it (BentAngle)
+        lu, lo = FX["FootAngleLeg"]
+        items.append(Item("FootAngle" + nm, "LibTower", BentAngle("FootAngle" + nm, "LibFootAngle", ax0, ax1, yf, s,
+                                                                  SoleT, lu, lo), "steel", Dark, None, "LibFootAngle"))
     hz0 = LA["HeadZ0"]
     hx0, hx1 = FX["HeadAngleX"]
     for s, yf, nm in ((-1, fy[0], "N"), (1, fy[1], "P")):
@@ -4847,12 +4942,13 @@ def FixedFasteners(g):
     # the foot angles
     ax = FX["FootAngleScrewX"]
     for s, yf, nm in ((-1, fy0, "N"), (1, fy1, "P")):
+        tb_ = BentData("LibFootAngle")["T"]       # CHANGED (#500): the bent angle's own thickness
         out.append(F_("library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole "
-                      "each", "M5", "SHCS", V(ax, yf + s * t_, FX["FootAngleScrewZ"]), V(0, -s, 0),
-                      t_ + FX["FootAngleTap"], [("FootAngle" + nm, "clear"), ("SpineFoot", "tap", 0.5)]))
+                      "each", "M5", "SHCS", V(ax, yf + s * tb_, FX["FootAngleScrewZ"]), V(0, -s, 0),
+                      tb_ + FX["FootAngleTap"], [("FootAngle" + nm, "clear"), ("SpineFoot", "tap", 0.5)]))
         ys = yf + s * FX["FootAngleSoleOff"]
         out.append(F_("library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole "
-                      "each", "M5", "SHCS", V(ax, ys, SoleT + t_), ZN, t_ + SoleT,
+                      "each", "M5", "SHCS", V(ax, ys, SoleT + tb_), ZN, tb_ + SoleT,
                       [("FootAngle" + nm, "clear"), ("LibBasePlate", "tap", 1.0)]))
     # the head plate angles (#416: the tube's wall tapped M4)
     hz0, hz1 = LA["HeadZ0"], LA["HeadZ0"] + LA["HeadT"]
@@ -8097,6 +8193,23 @@ def Joints(g, fixed, refs=()):
     sl, sb = SpineBaseJoints(g, fixed, refs, m2, mB)       # ADDED (#436, #443)
     out += sl
     bad += sb
+    # ADDED (#500): the bent foot angle's out leg (15-130, 1008 CRS) under the spine's S2 base moment on one sole screw.
+    # Both legs are clamped by a preloaded M5 (the up leg to the foot, the out leg to the sole), so the out leg is taken
+    # as a guided cantilever between the bend's tangent and the screw (ASSUMED): M = F L / 2 at each end
+    bF = BentData("LibFootAngle")
+    lFa_ = 2 * FX["FootAngleSoleOff"] + LA["SpineH"]
+    fFa = m2 / lFa_
+    lLeg = FX["FootAngleSoleOff"] - (bF["R"] * 25.4 + bF["T"])
+    wLeg = FX["FootAngleX"][1] - FX["FootAngleX"][0]
+    sLeg = fFa * lLeg / 2 / (wLeg * bF["T"] ** 2 / 6)
+    aLeg = Mat["CrsYield"] / Mat["YieldSF"]
+    okLeg = sLeg <= aLeg + 1e-9
+    bad += 0 if okLeg else 1
+    out.append("  %-62s %6.0f N at the sole screw, %.2f from the bend's tangent, the leg %.1f wide x %.2f: %.1f MPa "
+               "(<= %.0f, 1008 CRS yield %.0f / %.1f) %s  (a guided cantilever between the two preloaded screws, "
+               "ASSUMED; as a free cantilever %.1f MPa)" % (
+                   "library foot angle 15-130's out leg in bending (#500)", fFa, lLeg, wLeg, bF["T"], sLeg, aLeg,
+                   Mat["CrsYield"], Mat["YieldSF"], "ok" if okLeg else "FAILED", 2 * sLeg))
     # reach of the block screws: a screw axis from the plate's outer face outward, head clearance r 3 (M3) or r 2 (M2),
     # 20 mm long for the key; blocked if another part of the same carriage is in it
     for key in ("A", "B"):
@@ -9974,6 +10087,8 @@ BomMadeVendor = {"LibSpineFin": "SendCutSend", "LibBasePlate": "SendCutSend", "L
                  "LibCarriagePlateB": "SendCutSend"}    # LA FinT, BaseT and PlateT name SendCutSend
 # ADDED (#410): every part whose file name says laser is cut by SendCutSend at one of its stock thicknesses
 BomMadeVendor.update({k: "SendCutSend" for k, v in PartFiles.items() if v.endswith("_laser")})
+# ADDED (#500): and every part whose file name says bent is laser cut and bent by SendCutSend
+BomMadeVendor.update({k: "SendCutSend" for k, v in PartFiles.items() if v.endswith("_bent")})
 BomMadeVendor["RailStopLib"] = "McMaster-Carr"     # ADDED (#410): cut by hand from bar
 BomMadeVendor["LibArmRoot"] = "McMaster-Carr"      # ADDED (#440): cut by hand from bar
 BomMadeVendor["LibArmRootB"] = "McMaster-Carr"     # ADDED (#427)
@@ -10323,7 +10438,8 @@ def BomRows(g, fixed, moving):
         else:
             mat = mat.replace("_", " ").replace("6061", "6061-T6").replace("MIC-6", "MIC-6 cast plate")
             vendor = BomMadeVendor.get(key, "-")
-            proc = {"laser": "laser cut", "stock": "stock, cut to length"}.get(proc, proc)
+            proc = {"laser": "laser cut", "bent": "laser cut and bent (#500)",
+                    "stock": "stock, cut to length"}.get(proc, proc)
         size = ("cut length %s mm (section %s x %s)" % (BomMm(d[0]), BomMm(d[1]), BomMm(d[2])) if "stock" in proc
                 else "%s x %s x %s mm (bounding box)" % tuple(BomMm(v) for v in d))
         st, dec, note = BomMadeStatus.get(key, ("CHOSEN", "-", ""))
@@ -10928,9 +11044,10 @@ def ScsTap(key, sh, rec):
 
 
 def PartProcess(key):
-    """The process token of a part's file name: laser, machined, stock, TBD or printed."""
+    """The process token of a part's file name: laser, bent (#500: laser cut and bent by SendCutSend), machined, stock,
+    TBD or printed."""
     stem = PartFiles[key]
-    for tok in ("laser", "machined", "stock", "TBD"):
+    for tok in ("laser", "bent", "machined", "stock", "TBD"):
         if stem.endswith("_" + tok):
             return tok
     return "printed"
@@ -10941,6 +11058,7 @@ def PartThick(key, sh):
     m = re.search(r"_(\d+(?:\.\d+)?)mm_", PartFiles[key])
     if m:
         return float(m.group(1))
+    assert sh is not None, "no thickness in %s" % PartFiles[key]
     bb = sh.BoundBox
     return min(bb.XLength, bb.YLength, bb.ZLength)
 
@@ -11264,6 +11382,9 @@ def RecLine(n, rec, bbMin, it, key):
             how += " (SendCutSend cannot: %s)" % scs[1]
     elif proc == "printed":
         how = "printed" if op != "tap" else "printed at the tap drill, tapped by hand"
+    elif proc == "bent":        # ADDED (#500): every hole lasered with the blank, before SendCutSend bends it
+        how = "laser (in the STEP; SendCutSend cuts it with the blank, then bends)" if op in ("clear", "nut") else (
+            "SendCutSend tap" if op == "tap" and scs[0] else "NOT MADE: a bent part has lasered holes only")
     elif proc == "machined" and op == "tap" and scs[0]:
         how = "SendCutSend tap (CNC roll tap; the rule ASSUMED until #461 confirms): %s, %s" % (
             f.Size, "through" if rec["thru"] else "%.1f deep" % rec["thread"])
@@ -11376,6 +11497,9 @@ def CoverLines(key, it, cov, bbMin):
                 how = "laser (in the STEP)" if lz else "in house (from the template)"
             elif proc == "printed":
                 how = "printed (in the STEP)"
+            elif proc == "bent":        # ADDED (#500)
+                how = "the bend's %s radius, formed by SendCutSend" % ("inside" if c["r"] < PartThick(key, None)
+                                                                       else "outside")
             else:
                 how = "made as the STEP draws it"
             lines.append("  P%-3d %s   %s; %s" % (np_, where, what, how))
@@ -11419,6 +11543,10 @@ def WritePartNotes(outDir, key, it, shopNotes, fasts, textOnly=False):
              "Frame: millimetres from the corner of the part's bounding box, as in %s.step (the part placed in the "
              "model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in." % stem,
              "Process: %s. Size %.2f x %.2f x %.2f." % (proc, bb.XLength, bb.YLength, bb.ZLength), ""]
+    if proc == "bent":      # ADDED (#500)
+        lines += ["SendCutSend cuts the flat blank with every hole and bends it (order with bending; the STEP is the "
+                  "formed part). Every hole is in the STEP, and each keeps half SendCutSend's die from the bend line "
+                  "(BentChecks in the checks file). Nothing is made in house.", ""]
     if proc == "laser":
         # CHANGED (#473): the holes SendCutSend taps are in the STEP at its tap size
         # CHANGED (#480, C3): clearance holes and countersink or counterbore pilots down to SendCutSend's least hole
@@ -11853,6 +11981,13 @@ def Main():
                 webBad.append("%s cut at (%.1f, %.1f, %.1f): web %.2f < %.2f" % (PartFiles[key], c_.x, c_.y, c_.z,
                                                                                  d_, wm))
     bad += len(webBad)
+    # ADDED (#500): every bent part against SendCutSend's bending rules (BentChecks)
+    bentLines = []
+    for k in sorted(first):
+        if PartProcess(k) == "bent":
+            bl_, bb_ = BentChecks(k, first[k], recsOf[k])
+            bentLines += bl_
+            bad += bb_
     nLaser = sum(1 for k in parts if PartProcess(k) == "laser")
     nLp = sum(1 for k in shopNotes for g_, why in shopNotes[k] if why == "laser pilot")
     nIn = sum(1 for k in shopNotes for g_, why in shopNotes[k] if why == "in house")
@@ -11924,7 +12059,9 @@ def Main():
              "every part with one has the file: %d faces in %d parts: %d fastener holes (H), %d seats (S), %d screw "
              "access holes (A), %d other (P): %s" % (
                  sum(nTag.values()), sum(1 for cv in coverOf.values() if cv), nTag["H"], nTag["S"], nTag["A"],
-                 nTag["P"], "ok" if not untagged else "FAILED: " + "; ".join(untagged))] + scsLines + [""]
+                 nTag["P"], "ok" if not untagged else "FAILED: " + "; ".join(untagged))] + scsLines + [
+        "  (#500) bent parts, laser cut and bent by SendCutSend (SB: its bending calculator and rules, read "
+        "2026-12-09): %d" % sum(1 for k in first if PartProcess(k) == "bent")] + bentLines + [""]
     at = checks.index("Not modelled") if "Not modelled" in checks else len(checks)
     checks[at:at] = lines
     outDir = os.path.join(Root, *OutDir)
