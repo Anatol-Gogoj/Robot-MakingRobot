@@ -331,7 +331,7 @@ PartFiles = {
     # CHANGED (#410): v04, 17.0 deep (bias bar face). CHANGED (#439): v05 (B v04), the rack's pocket in the belt face
     # and grown in y to the rack's width (LA RackY)
     # CHANGED (#497): tab A v07 with no pocket and square nut windows; tab B printed in PET-CF with its pocket
-    "LibTabA": "15-21_Lib_tab_A_v07_mild_steel_1.52mm_1pcs_laser",
+    "LibTabA": "15-21_Lib_tab_A_v07_mild_steel_1.50mm_1pcs_laser",
     # ADDED (#497, storage lead 2026-12-09): tab A's back layer, the clamp screws' nut windows (its front layer 15-21
     # is the lip the nuts bear on, so the clamp holds the tab)
     "LibTabABack": "15-115_Lib_tab_A_back_v01_mild_steel_4.75mm_1pcs_laser",
@@ -811,9 +811,9 @@ LA = dict(
     # (8.0 before), so their windows keep SqNutWeb to the tab's ends. Tab B (printed) has no room for a 5.5 nut behind
     # its pocket's 4.85 floor: its five M3 thread-form into printed pilots (no inserts, docs/storage/ASSEMBLY.md), the
     # edge screws on an axis TabBPilotX from its back face, so the pilot keeps a printed wall to the pocket's floor
-    # CHANGED (#497, storage lead): tab A is two laser layers, TabALayers (front .060, the lip; back .187, the windows)
+    # CHANGED (#497, storage lead): tab A is two laser layers, TabALayers (front .059, the lip; back .187, the windows)
     TabAShift=1.5, TabAY1=202.3, TabNutIn=2.0, TabNutInMid=6.0, TabBPilotX=2.4, TabBPilotIn=9.65,
-    TabALayers=(1.52, 4.75), TabBTorque=0.25, ClampBTorque=0.08,
+    TabALayers=(1.50, 4.75), TabBTorque=0.25, ClampBTorque=0.08,
     TabScrewN=3, TabScrewDepth=6.0, TabScrewPitch=7.2, RackToothRoot=1.0, PrintTol=0.2, LiftMargin=0.25,
     CheekHoleFloat=0.2,     # ADDED (#439, review): the draw screws' 3.4 holes on a 3.0 shank, the yoke's sideways float
     # CHANGED (v4): x 70.5..76.85 -> 69.0..75.35, 1.65 off the library worm housing (x 77), which the arm passes at the
@@ -11411,8 +11411,10 @@ ScsSheetTap["mic6"] = {0.250: (3.0, 0.075)}
 # size" (in), per nominal thickness, read 2026-12-08 (sendcutsend.com/materials/6061-aluminum, /materials/mild-steel);
 # ASSUMED until #461's quote confirms. Used for the nut joints' holes only (the other clearance holes keep ClearDia's
 # rule: lasered at the sheet's thickness or more)
-ScsMinHole = {"6061": {0.125: 0.050, 0.187: 0.075, 0.250: 0.088}, "mic6": {0.250: 0.060},
-              "steel": {0.074: 0.028, 0.135: 0.051, 0.187: 0.070, 0.250: 0.095, 0.375: 0.188}}
+# ADDED (#497): 6061 .063 (Recommended Min hole size .025 in) and mild steel .059 (Min hole size .023 in), read
+# 2026-12-09 from the same pages; SendCutSend stocks no .060 mild steel, so tab A's lip is .059 (1.50)
+ScsMinHole = {"6061": {0.063: 0.025, 0.125: 0.050, 0.187: 0.075, 0.250: 0.088}, "mic6": {0.250: 0.060},
+              "steel": {0.059: 0.023, 0.074: 0.028, 0.135: 0.051, 0.187: 0.070, 0.250: 0.095, 0.375: 0.188}}
 
 
 def ScsLaserHole(key, sh, dia):

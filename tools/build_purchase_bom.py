@@ -1849,7 +1849,7 @@ Changed497 = {
     "15-18": ("v07", "its upper part 0.15 wider each side, so every hole is lasered; no countersinks (button heads)"),
     "15-19": ("v07", "its upper part 0.15 wider each side, so every hole is lasered"),
     "15-20": ("v05", "the bias bar's inner layer, .074 mild steel (was one .375 bar), every hole lasered"),
-    "15-21": ("v07", "tab A's front layer, .060 mild steel, with no pocket (was one .250 tab with a milled pocket and "
+    "15-21": ("v07", "tab A's front layer, .059 mild steel, with no pocket (was one .250 tab with a milled pocket and "
                      "5 taps in house); its back layer is the new 15-115"),
     "15-23": ("v05", "square nut windows in its top edge (were edge taps)"),
     "15-24": ("v05", "square nut windows in its top edge (were edge taps)"),
