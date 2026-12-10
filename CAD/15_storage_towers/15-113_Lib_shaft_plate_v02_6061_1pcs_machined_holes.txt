@@ -1,0 +1,17 @@
+15-113_Lib_shaft_plate_v02_6061_1pcs_machined: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-113_Lib_shaft_plate_v02_6061_1pcs_machined.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: machined. Size 40.25 x 9.53 x 47.65.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1       3.05     4.76    44.65  -z   3.6 clearance, through; drill (M3 x 50 SHCS: library shaft plate 15-113 to the sole: 1 x M3 socket head from a step in its top down its -x side, on a shim stack, tapped in the sole)
+  H2      36.35     4.76     6.00  -z   slot (in the part's profile); drill (M4 x 12 SHCS: library shaft plate 15-113 to the sole: 1 x M4 socket head through its +x tab, on a shim stack, tapped in the sole)
+
+Fits:
+  22 H7 seat (22.000..22.021) for the 608-2Z outer ring (the floating bearing: it slides in the seat), through; ream 22 H7 from the 21.75 pilot, in the 15-31 set-up (#496); outer ring stationary, light radial load (#427). Ream 22 H7 through from the STEP's 21.75 pilot (a through bore, no floor to face).
+
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 3
+  S      17.35     0.00    32.65  +y   22.0 H7 seat, through (9.5 long) (Fits below)
+  P1     36.15     4.76     0.00  +z   4.50 round hole, bore or arc, 6.0 long; made as the STEP draws it
+  P2     36.55     4.76     0.00  +z   4.50 round hole, bore or arc, 6.0 long; made as the STEP draws it
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

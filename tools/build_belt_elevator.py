@@ -6676,7 +6676,7 @@ def ShaftPlateChecks(g, fixed):
     gs = [gMin + i * (gMax_ - gMin) / 200.0 for i in range(201)]
     uncovered = [g_ for g_ in gs if not any(lo_ - 1e-9 <= g_ <= hi_ + 1e-9 for _, lo_, hi_ in bands)]
     okL = not uncovered
-    bad += Say("15-113's screws: M4 x %s, caliper-selected by the measured stack: %s; each keeps its tip at or inside "
+    bad += Say("15-113's +x screw: M4 x %s, by the measured stack: %s; each keeps its tip at or inside "
                "the sole's bottom (engaged <= %.3f at +js15) and at least %.2f engaged (strip / %.1f over the highest "
                "preload %.0f N at %.1f N.m, MIC-6 %.1f MPa); the stacks %.3f..%.3f are %s" % (
                    "/".join("%.0f" % b_[0] for b_ in bands),
