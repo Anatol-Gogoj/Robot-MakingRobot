@@ -2099,8 +2099,11 @@ def Apply497():
                 Problem("%s: #497 expects %s, the part file is %s" % (pid, ver, PartVersion(pid)))
             if pid in ("15-42", "15-43", "15-113"):
                 ln["Vendor"] = "SendCutSend CNC"
+            if pid == "15-113":
+                ln["Part"] = "15-113 Lib shaft plate %s (6061-T6, CNC, on shim stacks)" % ver
             if pid == "15-41":
                 ln["Vendor"] = "Xometry"
+                ln["Part"] = "15-41 Cart base bar %s (1018 .250 in, machined)" % ver
             notes = ln["Notes"].replace("Order no SendCutSend countersinking. ", "")
             last = ("the last quote $%.2f each (%s, the previous file)" % (ln["Unit price"], ln["Price date"])
                     if isinstance(ln["Unit price"], (int, float)) else "no earlier price")
@@ -2133,6 +2136,10 @@ def Apply497():
             continue
         if ln["Part"].startswith(LowHead497[0]) and ln["Vendor"] == "McMaster-Carr":
             ln["Part"] = re.sub(r"\(\d+ used: [^)]*\)", "(" + LowHead497[1] + ")", ln["Part"])
+            continue
+        if ln["Part"].startswith("M3 x 14 draw screws (4, cheeks)"):
+            ln["Part"] = ("M3 clamp plate screws (4: M3 x 10 for clamp A, M3 x 12 for clamp B, from the M3 kit line); the "
+                          "cheeks' draw screws are M2.5 x 12 since #497 (their McMaster line)")
             continue
         if ln["Part"].startswith("Base posts 15-39, 15-40") and ln["Vendor"] == "McMaster-Carr":
             ln["Status"] = "not needed"
