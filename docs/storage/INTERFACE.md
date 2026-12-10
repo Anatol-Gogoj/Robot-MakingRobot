@@ -255,8 +255,9 @@ mounts are added. Design agreed with the storage lead and the control box lead o
 
 - Two 2020 bars lie on the bench from the front lower member's inner face to the back one's: bar L at x 2..22 and
   bar M at x 174..194 (`StorageBars`). These are the only full-length free bands at z 0..20: bar L left of the
-  library spider legs, bar M 1.0 off both worm housings. Each end sits in a steel angle 3/4 x 3/4 x 1/8 in (`EndAngle`)
-  on the member's inner-face slot, the bar's leg slotted +-1.5 in y. Bar L's angles are on its +x face and bar M's on
+  library spider legs, bar M 1.0 off both worm housings. Each end sits in a cast 2020 corner bracket (`EndBracket`,
+  #498: four spares of the control box frame's kit, in place of the steel angles 15-67) on the member's inner-face
+  slot; the bar's T-nut slides in the bar's side slot, so the bar's end gap stays free. Bar L's angles are on its +x face and bar M's on
   its -x face, clear of #390's crossing over the back member at x 236..253.5.
 - Every part that stood on the bench stands on one of two 6.35 6061 sole plates (`Soles`). The library sole is 15-13
   grown, and the cartridge sole is the new part 15-63. Each part that stood at z 0 loses `SoleT` at its bottom, so no
@@ -299,7 +300,7 @@ mounts are added. Design agreed with the storage lead and the control box lead o
   T-nut screw (storage lead, 2026-12-08). It crosses bar M on its top at y 106 and y 432, with a T-slot tie mount on
   the bar at every crossing (control box lead). The beam cable crosses bar M
   at y 189..209 (L3 on it). L2 and L4 screw into the soles. The other bench tie bases are adhesive. U2 became two bench
-  bases (x 128 and 58), and the back channel's centreline moved from y 438 to 432 (6.8 clear of the end angles). The
+  bases (x 128 and 58), and the back channel's centreline moved from y 438 to 432 (6.8 clear of the end brackets of #498). The
   beam cable runs at z 10.5 over the cartridge sole at x 251 (cable OD ASSUMED 6.0). That makes 32 tie points.
 - Keep-ins `StorageMounts`, `LibrarySole` (in `LibraryTower`'s group) and `CartridgeSole` (in `CartridgeTower`'s) come
   first. Both cable routes cut them, so a cable lies on a sole's or a bar's top, and the beam plug stow's floor is the
@@ -459,6 +460,19 @@ revision L, which set C's fill limit but left rule 18 at `CartMax` (storage lead
 | `LibMax`, travels, `HomeMax`, `BeamBCheckMaxSum` | 44, as revision C; 43 and 41; 42 | unchanged |
 | Operating rules 17, 19 | hand procedures for 43 or 44 masks and for a full A or C after a reset | withdrawn: the fill limits keep a free slot at every home |
 | Operating rule 18 | a fresh C load up to 42 | up to 41 (`CartFillMax`) |
+
+## Revision O (#498)
+
+A catalog swap from the 12-09 cost-down study (wave 1) changes the interface; it moves no column, face, travel or
+firmware constant.
+
+- The bars' end angles 15-67 (steel angle, cut and drilled) are four cast 2020 corner brackets from the control box
+  frame kit's spares (`EndBracket`, CS6a.3). The same corner and the same screw line at z 10, so the bars, the straps
+  and their spacers do not change. `MountBoxes` draws the brackets, 17 wide in z (1.5..18.5).
+
+| Value | Revision N | Revision O |
+|---|---|---|
+| Bar end hardware | `EndAngle`, 3/4 x 3/4 x 1/8 in steel, 20 tall, slotted +-1.5 | `EndBracket`, cast 2020 corner bracket, legs 20 x 3.5, 17 wide, hole 10 from the corner (ASSUMED until measured); `EndAngle` stays the section of 15-81 and 15-82 |
 
 ## Source tags
 

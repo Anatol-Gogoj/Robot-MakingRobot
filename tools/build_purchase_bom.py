@@ -1379,11 +1379,36 @@ def HandLines():
         "from the box's 2020 10-pack (2 sticks spare after the box and the operator panel), else Misumi HFS5-2020; "
         "cut to the gap between the lower members' inner faces - 2: the gap at each bar is OWED (M2), read it before "
         "cutting")
-    Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, A36 hot rolled, 1 ft, for the bar end angles 15-67 (4 cut 20), "
-        "the foot angles 15-81 (2 cut 14.0) and the head plate angles 15-82 (2 cut 14.0, #427)",
-        "McMaster-Carr", "9017K424", 1, "1 ft length", 3.71, "2026-12-08", bom % TL("Storage bar end angle", "Lib foot angle", "Lib head angle"), "to buy",
-        "cut and drilled in house per each part's STEP and _holes.txt; 136 of the 305 mm length with the saw cuts; "
-        "no shorter length is sold")
+    # CHANGED (#498, CS6a.3): the bar end angles 15-67 are cast 2020 corner brackets from the box kit's spares
+    Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, A36 hot rolled, 1 ft, for the foot angles 15-81 (2 cut 14.0) "
+        "and the head plate angles 15-82 (2 cut 14.0, #427)",
+        "McMaster-Carr", "9017K424", 1, "1 ft length", 3.71, "2026-12-08", bom % TL("Lib foot angle", "Lib head angle"), "to buy",
+        "cut and drilled in house per each part's STEP and _holes.txt; 56 of the 305 mm length with the saw cuts "
+        "(136 before #498 moved the bar end angles to cast brackets); no shorter length is sold")
+    Add("Required", s, "Corner bracket, cast, 2020 series, 17 x 20 mm, with its M5 T-nuts and screws: the bars' end "
+        "brackets (4, #498)", "on hand", "B0FK9W8KGW (the box frame's kit)", 4, "pcs", None, "",
+        bom.replace("#442", "#498") % TL("Corner bracket, cast, 2020"), "on hand",
+        "from the control box frame's two TOCLUX kits of 40 (docs/wiring/bom_frame.csv: 38 spare after the box and the "
+        "operator panel, 2 to the tip cap's post); their 8 M5 screws and 8 T-nuts are counted on the M5 screw and "
+        "T-nut lines (stock first: the kit's spares); in place of "
+        "the cut and drilled steel angles 15-67 (#498, CS6a.3: no cutting or drilling). Leg 3.5 and hole 10 from the "
+        "corner are ASSUMED: caliper the first bracket against SI.EndBracket")
+    # ADDED (#498, CS4.4): the end-play shim rings, in place of sanding a printed spacer
+    for sz, use in (("608", "the drive shafts' spacers, beside a 608"), ("626", "the worm shafts' spacers, beside a 626")):
+        Add("Required", s, "Shim ring, 304 stainless, %s, pack of 10: %s" % (
+            {"608": "8 x 12 x 0.1", "626": "6 x 10 x 0.1"}[sz], use), "Misumi",
+            {"608": "PACK10-CIMRS8-12-0.1", "626": "PACK10-CIMRS6-10-0.1"}[sz], 1, "pack of 10", None, "",
+            bom.replace("#442", "#498") % TL("Shim ring, 304 stainless, %s" % {"608": "8 x 12", "626": "6 x 10"}[sz]),
+            "to buy",
+            "check at order: the price; us.misumi-ec.com confirmed the part number on 2026-12-09 (Shim Rings - Standard, "
+            "304H, pack of 10, 4 days to ship) but showed no price without an account. 0 to 2 rings a shaft, chosen with "
+            "feelers when the end play reads over 0.3 (the printed spacers are 0.15 short, so their own tolerance never "
+            "takes it under 0.1; a shaft still under 0.1 gets its spacer reprinted 0.1 shorter, never sanded). The OD "
+            "stays inside the bearing's inner-ring abutment (%s)%s; a DIN 988 %s ring rubs the shield. Misumi is a new "
+            "vendor on this order (one more order form and its shipping) (#498)" % (
+                {"608": "da 10..12", "626": "da 8.4..11"}[sz],
+                {"608": ": the 12 OD is at da max with no margin, so caliper a ring on arrival and use none over 12.0",
+                 "626": ""}[sz], {"608": "8 x 14", "626": "6 x 12"}[sz]))
     Add("Required", s, "Round spacer, aluminum, 3/8 in OD x 9/16 in, for #10 (cut to 13.65, bore drilled to 5.2)",
         "McMaster-Carr", "92510A285", 6, "pcs", 1.58, "2026-12-08", bom % TL("Round spacer, aluminum, 3/8"), "to buy",
         "one per strap sole screw. Its bore is 0.192 in (4.88), so drill it to 5.2 for the M5 and face it to 13.65 "
@@ -1414,7 +1439,7 @@ def HandLines():
     Add("Required", s, "Library cages and idler guards, PETG prints: 15-98 to 15-101 (top and base rings A and B), "
         "15-102 and 15-103 (fin sockets), 15-104 (4 loose legs), 15-105 and 15-106 (idler guards)", "in house", "-",
         12, "pcs", None, "", bom % TL("Lib cage top ring A", "Lib idler guard") + "; #482", "on hand",
-        "printed in house in PETG; no purchase. The cages' rods (McMaster 1274T45) and lock screws (M3 x 14 thumb screws) are "
+        "printed in house in PETG; no purchase. The cages' rods (McMaster 1274T45) and lock screws (M3 x 16 thumb screws, 99607A273) are "
         "on the McMaster lines")
     Add("Required", s, "M3 x 6 set screws, cup point (4: the cages' locating pins in 15-14)", "-", "-", 4, "pcs", None,
         "", bom.replace("#442", "#482") % TL("M3 set screw"), "stock first",
@@ -1777,7 +1802,7 @@ Read482 = {"Library cage rods (#482)": "303 stainless rod, 6 mm diameter -0.03/0
 Read482Check = "read by builder #482 on 2026-12-09, not reviewed by the storage lead"
 # CHANGED (#489, storage lead's ruling 2026-12-09): the cage lock is McMaster 92545A123, M3 x 13 (the order list's
 # line); the part is the lead's choice, its price ($1.92 each, sold each) was read by builder #489
-# CHANGED (#494, owner 2026-12-09): a generic M3 x 14 knurled thumb screw; no stocked knurled M3 x 14 was found, so
+# CHANGED (#494, owner 2026-12-09): a generic knurled thumb screw; no stocked knurled M3 x 14 was found, so
 # McMaster 99607A273 (18-8, flared collar, M3 x 16, in stock) used uncut on a printed 2.0 boss on the fin socket
 # (DIN 464's 12 head fails the cage's gate); part number and price read by builder #494
 CageLock489 = ("Library cage locks (#482)", "99607A273",
