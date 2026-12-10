@@ -1920,8 +1920,11 @@ Relabelled1208 = []      # ADDED (#492): (part, PR, label after)
 # every tower tool line is tied to the in-house operations its part files still list (ToolTie497)
 # ---------------------------------------------------------------------------------------------------------
 Changed497 = {
-    "15-13": ("v10", "the 608 carriers' four M4 tapped (screws from above, storage lead's ruling (d)); 15-16's two DIN "
-                     "7991 countersinks (8.0 across, M4) stay until #496's 15-113: order with tapping and countersinking"),
+    "15-13": ("v10", "every hole tapped, no countersink: the 608 carriers' and 15-113's M4 come from above (storage "
+                     "lead's ruling (d); #503 folded into #497): order with tapping"),
+    "15-113": ("v02", "SendCutSend CNC 6061 with a base flange on two shim stacks, 2 x M4 from above (was a .375 laser "
+                      "plate on square nuts and flat heads from below, #496; #503 folded into #497); its seat still the "
+                      "21.75 pilot, reamed in house with the carriers'"),
     "15-63": ("v07", "every hole tapped, no countersink (the carriers' M4 and the posts' M5 from above, storage lead's "
                      "ruling (d)): order with tapping"),
     "15-31": ("v08", "2 x M4 clearance holes through each foot (were roll-tapped from below): the screws come from above "
@@ -1997,6 +2000,9 @@ Fast497 = [
     ("Socket head screw M5 x 60, black-oxide alloy steel", "91290A268", "pack of 25", 7.86,
      "2 used: the base bar and each post to the cartridge sole, from the bar's top on an M5 washer (the M5 washers "
      "line: 2 more) into SendCutSend's tap (#497, ruling (d))"),
+    ("Socket head screw M4 x 12, black-oxide alloy steel", "91290A148", "pack of 100", 12.30,
+     "2 used: 15-113's flange to the sole, from above through its shim stacks into SendCutSend's taps, 0.4 N.m (#497, "
+     "absorbing #503)"),
     ("Low head socket screw M3 x 8, DIN 7984, 18-8 stainless (A2-50 class)", "92855A309", "pack of 25", 7.55,
      "3 used: C's pad to its web, the heads in the upper layer's windows 1.18 under the pad face (#497, ruling (c)); "
      "McMaster's class 8.8 low heads (93070A) have no M3 x 8; the pad joint's S2 shear is far under A2-50's allowable"),
@@ -2010,10 +2016,10 @@ FlatGone497 = {"91294A130": "the idler angle and plate A's block screws are butt
                "91294A132": "the cartridge pads are two layers with low heads (ruling (c)); disc B's are socket heads",
                "91294A134": "the D riser's three are M3 x 10 low heads (ruling (c))",
                "91294A192": "the 608 carriers take M4 x 10 button heads from above (ruling (d))",
-               "91294A213": "the posts take one M5 x 60 from the base bar's top (ruling (d))"}
-FlatUse497 = {"91294A194": "2 used: 15-16 to the library sole from below (until #496's 15-113 takes a joint from "
-                           "above)",
-              "91294A195": "2 used: the cartridge idler head's tongue across the spine's slot (SendCutSend CNC "
+               "91294A213": "the posts take one M5 x 60 from the base bar's top (ruling (d))",
+               "91294A194": "15-113 v02 takes 2 x M4 x 12 socket head from above on shims (#503 folded into #497)",
+               "97259A112": "15-113 v02 has no T-slots: its M4 come from above into the sole's taps (#497)"}
+FlatUse497 = {"91294A195": "2 used: the cartridge idler head's tongue across the spine's slot (SendCutSend CNC "
                            "countersinks)"}
 LowHead497 = ("Low head socket cap screw M3 x 10, DIN 7984",
               "11 used: the worm housings to the soles (8) and the D pad stack to its web (3, #497)")
@@ -2059,7 +2065,7 @@ def Apply497():
             seen.add(pid)
             if PartVersion(pid) != ver:
                 Problem("%s: #497 expects %s, the part file is %s" % (pid, ver, PartVersion(pid)))
-            if pid in ("15-42", "15-43"):
+            if pid in ("15-42", "15-43", "15-113"):
                 ln["Vendor"] = "SendCutSend CNC"
             if pid == "15-41":
                 ln["Vendor"] = "Xometry"
@@ -2137,6 +2143,11 @@ def Apply497():
         "M3 x 30 is the McMaster line below")
     for part, pn, pack, price, use in Fast497:
         Add("Required", "storage towers", part, "McMaster-Carr", pn, 1, pack, price, "2026-12-09", src, "to buy", use)
+    Add("Required", "storage towers", "Shim washers for M4 (about 4.3 ID x 9 OD), stainless, an assortment of 0.05, 0.1, "
+        "0.2 and 0.5 thick: 15-113's two shim stacks, 0.1 to 1.9 each (#497, absorbing #503)", "-", "-", 1, "assortment",
+        None, "", src, "check first", "check at order (part number and price not read): any precision shim-washer set that "
+        "reaches 1.9 in 0.05 steps under an M4 x 12 head's 7.0 and the flange's 9.5 width; the shim stock already on "
+        "this list (9301K5, 0.05 to 0.51 sheets) cut round each screw is the fallback")
     # every tool line still needed has the operations it is for, and none is dropped while they remain
     for pn, (what, pat) in sorted(ToolTie497.items()):
         n = InHouseOps497(pat)

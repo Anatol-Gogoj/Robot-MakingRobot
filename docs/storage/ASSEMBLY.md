@@ -24,8 +24,12 @@ Torques are for 8.8 steel screws with medium-strength threadlocker on the thread
 ## Library shaft plate 15-113 (the floating bearing)
 
 - 15-113 (#496, replaces the machined block 15-16) holds the library shaft's third 608 (a plain 608, not flanged) as the floating bearing. #441 locates the shaft at the two carriers, so nothing pushes this bearing along the shaft.
-- The plate is laser-cut 6061 .375. Its seat arrives as the 21.75 pilot: ream it to 22 H7 with the carriers (On arrival, above), then check it with the bore gauge over its whole depth. The 608 (22 OD) slides in the reamed seat, as in 15-16's. A 22.2 bore cut to size was tried first and refused (#496 review): at its largest it left the shaft's stall bending 9 um from the rule. Slide the 608 into the middle of the plate. Push on the outer ring only.
-- It stands on the sole on 2 x M4 x 16 flat head from below, into M4 thin square nuts (DIN 562, McMaster 97259A112) in the two T-slots of its bottom edge: drop each nut into its slot's pocket before the plate goes on the sole.
+- The plate is SendCutSend CNC 6061 with a base flange (v02, #497, absorbing #503). Its seat arrives as the 21.75 pilot: ream it to 22 H7 with the carriers (On arrival, above), then check it with the bore gauge over its whole depth. The 608 (22 OD) slides in the reamed seat, as in 15-16's. A 22.2 bore cut to size was tried first and refused (#496 review): at its largest it left the shaft's stall bending 9 um from the rule. Slide the 608 into the middle of the plate. Push on the outer ring only.
+- It stands on two shim stacks, one under each end of its flange, and is held by 2 x M4 x 12 socket head from the flange's top through its x slots into the sole's tapped holes (#497, absorbing #503). Nothing stands under the sole. The stacks set its height so its seat takes the shaft's line: fit, then tighten.
+  1. With the two carriers screwed down, slide the shaft through both F608s, the pulley and 15-113's 608, the plate's two screws in but loose, and no shims.
+  2. Turn the shaft by hand: the plate hangs on the 608 at the shaft's line. Read the gap under each end of the flange, beside its screw, with feelers (to 0.025). Expect 0.1 to 1.9; outside that, stop and check the carriers' seats.
+  3. Lift the plate off its screws, lay a shim stack equal to each gap (to the nearest 0.05, from the shim assortment) round each screw hole, and refit the plate on the stacks.
+  4. Turn the shaft again: it must turn as freely as before, with no tight spot. Then tighten the two screws to 0.4 N.m (Threadlocker and torques).
 - The outer ring slides in the bore. Its inner ring sits between the drive pulley's flange (-y) and the collar (+y), at least 0.5 from both (the check report prints the gaps), and those bound its walk: at either end at least 5.0 of the outer ring stays in the bore (the check report's 15-113 line).
 - At the -y end of that walk the printed drive flange 15-33 (25 OD, 1.5 PETG) can touch the outer ring's face, and at the +y end the collar can. This is accepted, with no spacer (#481 review): the floating 608 carries no axial load (the carriers' F608 pair locates the shaft, end play 0.1 to 0.3 after the shim rings of #498), so it reaches a stop only by creeping along its bore; there the force on it is only what slides the outer ring in its bore, and the shaft turns at most 20 RPM (20 mm/s over the 30T GT2 pulley's 60 mm a turn). The rub wears the PETG flange, not the bearing. At service, look for a polished ring on 15-33's face; if one shows, fit a printed 8 x 12 ring between the flange and the inner ring to close the gap.
 
@@ -55,9 +59,9 @@ The joint is made from the top, before the tube goes on. Nothing can be reached 
 From the tower audit (#435), with the spine base joints above. #442 puts every tower on a sole plate held to two 2020
 bars (Mounts, below); #441 adds the worm housings' hold-down and the worm stage steps (Worm stage, below).
 
-Library (on its sole, 15-13, upside down on a clean bench first: every screw from below goes in before the sole goes
-down; the spine foot's angles screw in from above, tapped in the sole, as on the old base plate):
-1. The bearing carriers (2 x M4 x 10 button head each, from above through the foot into the sole's tapped holes, 0.6 N.m, #497), then the shaft plate 15-113 (with its 608; 2 x M4 flat head through the sole into the square nuts in its T-slots, #496; its joint from above is still to come, so these two are the last heads under a sole).
+Library (on its sole, 15-13, on the bench: since #497 every screw comes from above into SendCutSend's taps, and
+nothing stands under a sole):
+1. The bearing carriers (2 x M4 x 10 button head each, from above through the foot into the sole's tapped holes, 0.6 N.m, #497), and 15-113's 608 in its seat. 15-113 goes on its shim stacks once the shaft is in (step 3; Library shaft plate 15-113 above: fit, then tighten).
 2. The lower housing half over the carriers (its slots are open at the bottom), with its 4 x M3 x 10 low head from
    above through the cavity floor's corners into the sole's tapped holes. Then the wheel and its two drive spacers into
    the cavity.
@@ -455,6 +459,7 @@ one and pull F = T / L. Wear eye protection with the small keys. (Storage lead's
 | Library pad arm to its root block, 2 x M3 x 25 button head | 2 mm | 1.0 N.m | 50 mm | 20.0 N, 2.04 kg |
 | Cartridge base bar and posts to the sole, M5 x 60 on a washer (#497) | 4 mm | 1.2 N.m | 60 mm | 20.0 N, 2.04 kg |
 | Bearing carriers to the soles, M4 x 10 button head (#497) | 2.5 mm | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
+| Library shaft plate 15-113 to the sole, M4 x 12 on shim stacks (#497) | 3 mm | 0.4 N.m | 20 mm | 20.0 N, 2.04 kg |
 | Square nut joints, M3: the pad discs to their arms, tab A to its plate, clamp A (#497) | 2.5 mm (2 mm for tab A's button heads) | 0.6 N.m | 50 mm | 12.0 N, 1.22 kg |
 | Tab B to its plate, 3 x M3 into its printed pilots (#497) | 2.5 mm | 0.25 N.m | 20 mm | 12.5 N, 1.27 kg |
 | Clamp B, 2 x M3 into tab B's printed pocket floor (#497: a short thread, hold-down only) | 2.5 mm | 0.08 N.m | 20 mm | 4.0 N, 0.41 kg |
