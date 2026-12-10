@@ -2646,7 +2646,7 @@ def CartFixed(g):
             # ADDED (v4): the library beam cables' tie point in C's riser (SI.CableTies L6), two 3.5 mm holes across
             # the post 3.5 from its +x face
             # CHANGED (#497): 3.0 holes at x px1 - PostTieX (were 3.5 at px1 - 3.5), clear of the base bar's M5 through
-            # the post (FX PostScrewX): web 1.35, wall 1.4; the tie at most 2.5 wide (ASSUMED)
+            # the post (FX PostScrewX): web 1.0, wall 1.0; the tie at most 2.5 wide (ASSUMED)
             for zt in (40.0, 50.0):
                 post = post.cut(CylY(1.5, y0 - 1, y1 + 1, px1 - FX["PostTieX"], zt))
         items.append(Item("BasePostCD%d" % (n + 1), "TowerCD", post, "cut", Dark, None, "BasePost%d" % (n + 1)))
@@ -4901,8 +4901,11 @@ FX = dict(
     # CHANGED (#497): y +-6.75 (was +-5.0), 2.35 off the M5 through the post; the M5 from the bar's top through the bar
     # and the post into the sole's tap (SI.SoleHoles M5tap at x PostScrewX), on an ISO 7089 washer (PostWasherT),
     # PostScrewL long: the tip PostTipOver over the bench face; PostTorque (the stack row under Joints)
-    BasePostScrewX=240.5, BasePostScrewDy=6.75, BasePostTap=8.0, BasePostBotTap=12.0,
-    PostScrewX=240.0, PostScrewL=60.0, PostWasherT=1.0, PostTorque=1.2, PostTieX=2.9,
+    # (#497) per post (BasePostScrewY, PostScrewY): the M4s 6.1 either side of the M5 (bar web 1.1), each M4 1.25 or
+    # more inside the bar's edge at the post's outer end and its tap 1.0 inside the post; post 2's M5 at x PostScrewX,
+    # 1.0 off the motor notch (BaseBarMotorNotch), its tie holes 1.0 beyond it
+    BasePostScrewX=240.5, BasePostScrewY=((114.1, 126.3), (181.1, 193.3)), BasePostTap=8.0, BasePostBotTap=12.0,
+    PostScrewX=240.75, PostScrewY=(120.2, 187.2), PostScrewL=60.0, PostWasherT=1.0, PostTorque=1.2, PostTieX=2.5,
     # the base bar's -x edge notched over the cartridge worm motor's lower screw head (x <= 236.25, at #441's trim):
     # (x to, y from); the base bar to post 2 screws keep 1.25 to it (storage lead 2026-12-08)
     BaseBarMotorNotch=(237.0, 186.5),
@@ -5322,9 +5325,9 @@ def FixedFasteners(g):
     # below, tapped in its bottom; SI.SoleHoles M5csk)
     for n, (pya, pyb) in enumerate(PC["BasePostY"]):
         yc = (pya + pyb) / 2
-        for dy in (-FX["BasePostScrewDy"], FX["BasePostScrewDy"]):
+        for ys_ in FX["BasePostScrewY"][n]:
             out.append(F_("cartridge base bar to posts: 2 x M4 each", "M4", "SHCS",
-                          V(FX["BasePostScrewX"], yc + dy, q["BaseTop"]), ZN, PC["BaseBarT"] + FX["BasePostTap"],
+                          V(FX["BasePostScrewX"], ys_, q["BaseTop"]), ZN, PC["BaseBarT"] + FX["BasePostTap"],
                           [("BaseBarCD", "clear"), ("BasePostCD%d" % (n + 1), "tap")]))
     # CHANGED (#497, storage lead's ruling (d)): one M5 from the bar's top through the bar and the post, tapped in the
     # sole by SendCutSend (was an M5 flat head from below, countersunk in the sole's bench face)
@@ -5791,7 +5794,7 @@ def FlatHeadChecks(g, fixed, refs):
     allowable (FlatBearing). Rule 1 (no SendCutSend countersink in a flush-critical face) is met by design: the soles'
     and pads' joints are reversed or layered (#497), and the list prints where each flat head sits."""
     out, bad = ["Flat heads (ADDED #497, the storage lead's rules 2 and 3): land under the cone >= 0.5, cone contact >= "
-                "50 %, bearing at the highest preload (K %.2f) within the part's allowable" % Mat["TorqueK"][0]], 0
+                "50 %%, bearing at the highest preload (K %.2f) within the part's allowable" % Mat["TorqueK"][0]], 0
     mv = Moving(g, "lib", 0.0)
     mc = Moving(g, "cart", 0.0)
     pads = dict(mv[1])
@@ -7952,7 +7955,7 @@ def Checks(g, fixed, refs, brackets, notch):
     bad += hb_
     hs_, hsb_ = HeadSweep(g, fixed, refs)    # ADDED (#497): every proud head over the travel
     out += hs_
-    bad += hsb_
+    bad += hsb_
     fh_, fhb_ = FlatHeadChecks(g, fixed, refs)    # ADDED (#497): flat-head rules 2 and 3
     out += fh_
     bad += fhb_
