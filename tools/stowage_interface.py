@@ -27,7 +27,8 @@
 import math
 
 IN = 25.4
-Version = "v20261209-N"     # N: for #494, on M (see the end of this note); M: for #482, on L; L: for #475 (design A2, owner 2026-12-08): the C and D magazines, CB1's receiver on
+Version = "v20261209-O"     # O: for #498 (the bars' end brackets EndBracket), on
+                            # N; N: for #494, on M (see the end of this note); M: for #482, on L; L: for #475 (design A2, owner 2026-12-08): the C and D magazines, CB1's receiver on
                             # a spine bracket (Rx 296 deg r 69, its height unchanged), C's riser tie L7 on the
                             # magazine seat, the seat's keep-in, the fill rule; B: interface revision for #282
                             # (storage lead, 2026-11-28); C: for #300, belt elevator
@@ -1108,8 +1109,8 @@ RegisterY = (0.0, 0.5)                   # INTERFACE (storage lead, 2026-12-08):
 # Receipt (storage lead, 2026-12-08; reversed in #473: MIC-6 primary): both soles are MIC-6 cast plate. On arrival a
 # straightedge along each drive shaft line against the receipt limits (the checks' Mounts section); a sole over its
 # limit is fly-cut flat in that area on the knee mill (one setup, lightly clamped), staying at least SoleMinT thick.
-# The top is the datum for every part on it, the bottom's bow going into the shims. The straps' spacers are cut at
-# assembly to the bar's top less the sole's measured thickness
+# The top is the datum for every part on it, the bottom's bow going into the shims. CHANGED (#501): the straps'
+# spacers are the stock 14.0 (SpacerL); the shim under each strap's bar end takes up the sole's measured thickness
 SoleMinT = 6.0
 MemberGap = 461.80                       # MEAS, the owner's tape reading A2 at the strip centre (2026-12-07), relayed by
                                          # the coordinator; PROVISIONAL at the bars (M2). The box-end residuals 3.85..3.90
@@ -1137,7 +1138,7 @@ Soles = dict(
 #     at y 193.05
 #   the bottom idler block's angle (15-59): 2 x M3 tapped, its flat heads from above (#430's pattern)
 #   straps: the sole screw of each joint (Joints below), M5 tapped (the screw from above)
-#   the spine foot 15-11 through its two bent angles 15-81 (v02 bent since #500) (1 x M5 each, tapped in the sole from above) and the shaft
+#   the spine foot 15-11 through its two ears (#500: one vertical M5 each, from above, tapped in the sole) and the shaft
 #     block 15-16 (2 x M4 flat head from below, tapped in its bottom): #427
 #   tie bases on a sole (TieBaseOnPlate): 1 x M3 tapped each
 SoleHoles = dict(
@@ -1146,9 +1147,9 @@ SoleHoles = dict(
              (81.0, 122.0, "M3tap"), (81.0, 155.5, "M3tap"),
              (113.0, 189.0, "M3tap"), (163.0, 189.0, "M3tap"),    # CHANGED (#427): the tie bases' M3, HoleX off
              # ADDED (#427): the spine foot's two angles (M5 tapped, from above) and 15-16 (2 x M4 flat head from below)
-             # CHANGED (#500, revision Q, provisional): the angles are bent .104 CRS (15-81 v02): their sole holes
-             # 13.6 off the foot's faces (11.5), so each lasered hole keeps half SendCutSend's die from the bend line
-             (60.4, 167.875, "M5tap"), (60.4, 214.125, "M5tap"), (106.0, 204.0, "M4csk"), (122.0, 204.0, "M4csk")],
+             # CHANGED (#500, revision Q, provisional): the foot's ears' screws (15-81's angles are gone), 7.0 off the
+             # foot's faces (11.5)
+             (60.4, 174.475, "M5tap"), (60.4, 207.525, "M5tap"), (106.0, 204.0, "M4csk"), (122.0, 204.0, "M4csk")],
     Cartridge=[(206.0, 134.15, "M4csk"), (206.0, 154.15, "M4csk"), (224.5, 134.15, "M4csk"), (224.5, 154.15, "M4csk"),
                (205.2, 118.35, "M3tap"), (225.3, 118.35, "M3tap"), (205.2, 189.25, "M3tap"), (225.3, 189.25, "M3tap"),
                (231.5, 111.15, "M3tap"), (199.5, 111.15, "M3tap"),
@@ -1170,7 +1171,20 @@ StorageBars["Y"] = (StorageBars["EndGap"], MemberGap - StorageBars["EndGap"])
 # the gantry by clamping, and their place in y is set with a gauge (RegisterY), not by a feature. Side: bar L's angles
 # on its +x face, bar M's on its -x face (clear of #390's crossing at
 # x 236..253.5; storage and control box leads 2026-12-07); the same side at the front member
-EndAngle = dict(Leg=19.05, T=3.175, H=20.0, HoleFromCorner=12.0, Slot=1.5, Side=dict(L=1, M=-1), TNutL=10.0)
+# CHANGED (#498, CS6a.3, coordinator's ruling 2026-12-09): the bars' end angles are cast 2020 corner brackets (EndBracket), four spares of
+# the control box frame's kit (TOCLUX, 17 x 20 mm, docs/wiring/bom_frame.csv; 36 spare after the box, the operator
+# panel and the tip cap), not cut and drilled steel angle (15-67, gone). The same corner and the same z SlotZ screw
+# line, so the bar's height and the straps' spacers do not change. Leg 20 along each face, legs T thick, W wide in z
+# (centred on SlotZ), two side walls SideT thick at its z edges (the cast envelope: tools/draw_wiring.py BracketW and
+# BracketLegT, tools/build_enclosure_tent.py BracketLeg; T, SideT and the hole place ASSUMED, measure the first
+# bracket), one 5.5 hole a leg HoleFromCorner from the inside corner (tools/draw_wiring.py BracketHoleIn). No slot:
+# the T-nut in the bar's side slot slides along the bar, so the end gap stays free up to where that T-nut still lies
+# inside the bar, as with the angle's slot
+EndAngle = dict(Leg=19.05, T=3.175, H=20.0, HoleFromCorner=12.0, Slot=1.5, Side=dict(L=1, M=-1), TNutL=10.0)   # the steel
+                                         # angle section, still used by 15-81 and 15-82 (#427)
+EndBracket = dict(Leg=20.0, T=3.5, W=17.0, SideT=2.0, HoleFromCorner=10.0, Slot=0.0, Side=dict(L=1, M=-1),
+                  TNutL=10.0)
+EndBracket["Z"] = (StorageBars["SlotZ"] - EndBracket["W"] / 2, StorageBars["SlotZ"] + EndBracket["W"] / 2)
 # Straps on the bars' top slots: (name, bar, (x0, x1, y0, y1), the T-nut's x, [the sole screws' (x, y)]). A strap is
 # .135 in CRS (CHANGED, rev H: 1/8 in mild steel before), StrapW wide (laser), on the bar's top (z 20 .. 20 + StrapT); its
 # T-nut hole is slotted +-1.5 in
@@ -1178,7 +1192,9 @@ EndAngle = dict(Leg=19.05, T=3.175, H=20.0, HoleFromCorner=12.0, Slot=1.5, Side=
 StrapT, StrapW = 0.135 * IN, 18.0       # CHANGED (rev H, #460): 3.429 (3.175 before). CHANGED (#482, C16): every
                                          # short strap 18 wide (J1 to J4, one part, 15-85; J1 and J2 were 20), the
                                          # bridge J5 20 (its own part)
-SpacerOD = 3 / 8 * IN                    # ASSUMED: aluminum round spacer for M5, cut to length (Spacer L below)
+# CHANGED (#501): a stock spacer bought finished, McMaster 94669A085 (aluminum, 10 OD -0.13/+0.13, 14 long
+# -0.13/+0.13, ID 5.3, read 2026-12-09); was 3/8 in OD cut to length in house
+SpacerOD = 10.0
 # The sole screws stand 24 off the bar's slot (StrapPitch): at bar L the U cable runs on the sole beside the bar's +x face
 # (x 22.5..28.5), under the straps (z 20) and inside their spacers (from x 31.24), never over the strap's T-nut screw
 StrapPitch = 24.0
@@ -1192,12 +1208,20 @@ SoleJoints = [
 # Edge breaks (control box lead, 2026-12-08): where the U cable climbs onto the library sole (its front edge, y 113) and
 # off it (its back edge, y 222) at x UBarLX, the sole's top edge is broken 1 x 45 deg over (x0, x1), so the cable never
 # lies on a cut 6061 corner; filed by hand after the laser (SendCutSend cuts, it does not chamfer). The straps' spacers
-# get their ends deburred, and the ties hold the cable against bar L, never pulling it onto a spacer
+# come finished (CHANGED, #501: no deburring), and the ties hold the cable against bar L, never pulling it onto a spacer
 SoleEdgeBreaks = dict(Library=[(23.0, 34.0, 113.0, 1), (23.0, 34.0, 222.0, -1)], Cartridge=[])   # (x0, x1, y, +1: the
                                          # sole lies at +y of the edge, -1: at -y); 1.0 x 45 deg
 SoleEdgeMin = 1.5                        # INTERFACE (storage lead, 2026-12-08): a sole hole's centre at least 1.5 d from
                                          # the sole's edge (d its nominal size)
-SpacerL = StorageBars["H"] - SoleT       # 13.65 as drawn; cut to StorageBars H - the sole's measured thickness
+# CHANGED (#501, revision P): SpacerL is the stock 14.0 (was StorageBars H - SoleT, 13.65, cut to the sole's measured thickness).
+# The strap stays level: its bar end stands on shim stock StrapShimNom thick as drawn (14.0 - 13.65), at assembly that
+# sole's own shim + (its measured thickness + the spacer's measured length - StorageBars H), to StrapShimTol (the 9301K5 shim stock's
+# steps, 0.05 or finer); the strap's bottom is StrapZ0 as drawn
+SpacerL = 14.0
+StrapShimNom = SpacerL - (StorageBars["H"] - SoleT)
+StrapShimTol = 0.05
+SpacerLTol = 0.13                        # ADDED (#501, review): 94669A085's length tolerance, -0.13/+0.13 (read)
+StrapZ0 = StorageBars["H"] + StrapShimNom
 
 
 def SoleOf(x, y):
@@ -1211,19 +1235,19 @@ def SoleOf(x, y):
 
 
 def MountBoxes():
-    """("box", ...) primitives of the bars, the end angles, the straps and the spacers (the StorageMounts keep-in)."""
-    b, a = StorageBars, EndAngle
+    """("box", ...) primitives of the bars, the end brackets, the straps and the spacers (the StorageMounts keep-in)."""
+    b, a = StorageBars, EndBracket
     out = []
     for k, (x0, x1) in b["X"].items():
         out.append(("box", x0, x1, b["Y"][0], b["Y"][1], 0.0, b["H"]))
         s = a["Side"][k]
         ax = (x1, x1 + a["Leg"]) if s > 0 else (x0 - a["Leg"], x0)
-        out.append(("box", ax[0], ax[1], 0.0, a["Leg"], 0.0, a["H"]))
-        out.append(("box", ax[0], ax[1], MemberGap - a["Leg"], MemberGap, 0.0, a["H"]))
+        out.append(("box", ax[0], ax[1], 0.0, a["Leg"], a["Z"][0], a["Z"][1]))      # CHANGED (#498): the brackets
+        out.append(("box", ax[0], ax[1], MemberGap - a["Leg"], MemberGap, a["Z"][0], a["Z"][1]))
     for nm_, bar_, (x0, x1, y0, y1), tx_, screws_ in SoleJoints:
-        out.append(("box", x0, x1, y0, y1, b["H"], b["H"] + StrapT))
+        out.append(("box", x0, x1, y0, y1, b["H"], StrapZ0 + StrapT))    # CHANGED (#501): the shims under it
         for sx_, sy_ in screws_:
-            out.append(("cyl", sx_, sy_, SpacerOD / 2, SoleT, b["H"]))
+            out.append(("cyl", sx_, sy_, SpacerOD / 2, SoleT, SoleT + SpacerL))
     return out
 
 

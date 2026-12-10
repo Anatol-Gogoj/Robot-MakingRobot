@@ -255,8 +255,9 @@ mounts are added. Design agreed with the storage lead and the control box lead o
 
 - Two 2020 bars lie on the bench from the front lower member's inner face to the back one's: bar L at x 2..22 and
   bar M at x 174..194 (`StorageBars`). These are the only full-length free bands at z 0..20: bar L left of the
-  library spider legs, bar M 1.0 off both worm housings. Each end sits in a steel angle 3/4 x 3/4 x 1/8 in (`EndAngle`)
-  on the member's inner-face slot, the bar's leg slotted +-1.5 in y. Bar L's angles are on its +x face and bar M's on
+  library spider legs, bar M 1.0 off both worm housings. Each end sits in a cast 2020 corner bracket (`EndBracket`,
+  #498: four spares of the control box frame's kit, in place of the steel angles 15-67) on the member's inner-face
+  slot; the bar's T-nut slides in the bar's side slot, so the bar's end gap stays free. Bar L's angles are on its +x face and bar M's on
   its -x face, clear of #390's crossing over the back member at x 236..253.5.
 - Every part that stood on the bench stands on one of two 6.35 6061 sole plates (`Soles`). The library sole is 15-13
   grown, and the cartridge sole is the new part 15-63. Each part that stood at z 0 loses `SoleT` at its bottom, so no
@@ -265,10 +266,12 @@ mounts are added. Design agreed with the storage lead and the control box lead o
 - Each sole is held to the bars by straps on the bars' top slots (`SoleJoints`: J1..J4 short, J5 a bridge over bar M to
   both soles), .135 in CRS (`StrapT` 3.429, revision H, #460: SendCutSend stocks no 1/8 in mild steel). The straps lie
   on the bars' tops beside the soles, never under them, so the soles' datum does not change. The bars' side slot, at z 10, is only 3.65 over the sole's top, so no angle bracket's screw head fits
-  there. At each sole screw an M5 x 25 socket head goes in from above through two washers, the strap and a 3/8 OD
-  spacer 13.65 long, tapped into the sole (5.92 of thread since revision H; a countersunk screw from below could not be held while its
+  there. At each sole screw an M5 x 25 socket head goes in from above through two washers, the strap and a 10 OD
+  stock spacer 14 long (`SpacerL`, `SpacerOD`: McMaster 94669A085, uncut since #501; was 3/8 OD cut to 13.65), tapped
+  into the sole (5.57 of thread since #501, 5.92 at revision H; a countersunk screw from below could not be held while its
   nut was tightened). The strap's other hole is slotted +-1.5 in x for an M5 and a T-nut in the bar's top slot, 24
-  (`StrapPitch`) from the sole screw, over shim washers equal to that sole's shim so the strap stays level. As a lever
+  (`StrapPitch`) from the sole screw, over shim stock equal to that sole's shim plus (its measured thickness + `SpacerL` - 20), `StrapShimNom` 0.35 as
+  drawn, to `StrapShimTol` 0.05, so the strap stays level (`StrapZ0` its bottom; revision P, #501). As a lever
   on the bar's edge the strap puts 1.4 times the sole screw's load on the T-nut screw; the T-nut's pull-out is not
   read from a maker's data (OWED). Every sole hole's centre stands at least 1.5 d from the sole's edge
   (`SoleEdgeMin`, storage lead).
@@ -286,7 +289,7 @@ mounts are added. Design agreed with the storage lead and the control box lead o
   through a reseller's copy: SECONDARY), printed in the 15-10 checks (0.136 and 0.082). Both soles are MIC-6 cast
   plate (#473); a sole over its limit is fly-cut flat in that area on the knee mill, the sole at least `SoleMinT` 6.0
   thick (storage lead, 2026-12-08). The top is the parts' datum and the bottom's bow goes into the shims. The straps'
-  spacers are cut to 20 less the sole's measured thickness.
+  spacers are the stock 14 (#501); the shim under each strap's bar end takes up the sole's measured thickness.
 - The soles' rise (shims and bow, at most 1.85) lifts the whole storage frame. With both soles at one height every
   storage-internal margin stands; the pick program adds the measured rise to every storage Z, the transit plane
   included. At the full rise 0.35 is left under `StorageCeiling`.
@@ -299,7 +302,7 @@ mounts are added. Design agreed with the storage lead and the control box lead o
   T-nut screw (storage lead, 2026-12-08). It crosses bar M on its top at y 106 and y 432, with a T-slot tie mount on
   the bar at every crossing (control box lead). The beam cable crosses bar M
   at y 189..209 (L3 on it). L2 and L4 screw into the soles. The other bench tie bases are adhesive. U2 became two bench
-  bases (x 128 and 58), and the back channel's centreline moved from y 438 to 432 (6.8 clear of the end angles). The
+  bases (x 128 and 58), and the back channel's centreline moved from y 438 to 432 (6.8 clear of the end brackets of #498). The
   beam cable runs at z 10.5 over the cartridge sole at x 251 (cable OD ASSUMED 6.0). That makes 32 tie points.
 - Keep-ins `StorageMounts`, `LibrarySole` (in `LibraryTower`'s group) and `CartridgeSole` (in `CartridgeTower`'s) come
   first. Both cable routes cut them, so a cable lies on a sole's or a bar's top, and the beam plug stow's floor is the
@@ -458,18 +461,44 @@ revision L, which set C's fill limit but left rule 18 at `CartMax` (storage lead
 | `LibFillMax` | none (the host filled to 44) | 42 = `LibMax` - 2, nA + nB |
 | `LibMax`, travels, `HomeMax`, `BeamBCheckMaxSum` | 44, as revision C; 43 and 41; 42 | unchanged |
 | Operating rules 17, 19 | hand procedures for 43 or 44 masks and for a full A or C after a reset | withdrawn: the fill limits keep a free slot at every home |
+| Operating rule 18 | a fresh C load up to 42 | up to 41 (`CartFillMax`) |
+
+## Revision O (#498)
+
+A catalog swap from the 12-09 cost-down study (wave 1) changes the interface; it moves no column, face, travel or
+firmware constant.
+
+- The bars' end angles 15-67 (steel angle, cut and drilled) are four cast 2020 corner brackets from the control box
+  frame kit's spares (`EndBracket`, CS6a.3). The same corner and the same screw line at z 10, so the bars, the straps
+  and their spacers do not change. `MountBoxes` draws the brackets, 17 wide in z (1.5..18.5).
+
+| Value | Revision N | Revision O |
+|---|---|---|
+| Bar end hardware | `EndAngle`, 3/4 x 3/4 x 1/8 in steel, 20 tall, slotted +-1.5 | `EndBracket`, cast 2020 corner bracket, legs 20 x 3.5, 17 wide, hole 10 from the corner (ASSUMED until measured); `EndAngle` stays the section of 15-81 and 15-82 |
+
+## Revision P (#501)
+
+Stock bought to length (wave 2 of the 12-09 cost-down study) changes the strap stack; it moves no column, face, travel
+or firmware constant, and no sole or tower seat.
+
+- The strap spacers are a stock part used uncut (McMaster 94669A085), so the strap's bar end stands on shim stock to
+  keep the strap level. The strap's top rises 0.35 as drawn; the sole screws keep 5.57 of thread.
+
+| Value | Revision O | Revision P |
+|---|---|---|
+| `SpacerL` | `StorageBars` H - `SoleT`, 13.65, cut to the sole's measured thickness | 14.0, stock (`SpacerLTol` +-0.13, measured at assembly) |
+| `SpacerOD` | 3/8 in (9.525) | 10.0 |
+| Strap bottom | the bar's top, z 20 | `StrapZ0` = 20 + `StrapShimNom` (0.35 as drawn), on shim stock to `StrapShimTol` 0.05 |
+
 
 ## Revision Q (#500, provisional)
 
-Letters settle at merge (storage lead, 2026-12-09): O is held by #501 and #498, P by #502. The library spine foot's two
-angles 15-81 are bent sheet since #500 (v02: SendCutSend laser cut and bent .104 1008 CRS). SendCutSend puts every cut
-feature at least half its die (.630 in, 8.0 mm) from the bend line, so the angles' sole screws move 2.1 outboard: the
-two M5 tapped holes in the library sole (`SoleHoles` Library) go from (60.4, 169.975) and (60.4, 212.025) to
-(60.4, 167.875) and (60.4, 214.125), 13.6 off the foot's y faces. Nothing else in the interface changes. #497 also
-changes the soles' holes: whichever merges second reconciles `SoleHoles`, and the soles are requoted once, after both.
-
-| Operating rule 18 | a fresh C load up to 42 | up to 41 (`CartFillMax`) |
-
+Letters settle at merge (storage lead, 2026-12-09): O is #498's, P #501's. The library spine foot's two angles 15-81
+are gone (#500): the foot 15-11 (v06, SendCutSend CNC) has two machined ears on its y faces, x 53.4..66.8, 12.5 out
+and 8.2 tall on the sole, each held by one vertical M5 x 14 into a SendCutSend tap in the sole. The two M5 tapped
+holes in the library sole (`SoleHoles` Library) move from (60.4, 169.975) and (60.4, 212.025) to (60.4, 174.475) and
+(60.4, 207.525), 7.0 off the foot's y faces. Nothing else in the interface changes. #497 also changes the soles'
+holes: whichever merges second reconciles `SoleHoles`, and the soles are requoted once, after both.
 ## Source tags
 
 | Tag | Meaning |
