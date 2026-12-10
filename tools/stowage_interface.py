@@ -1514,8 +1514,8 @@ IMotorRoute = [
 # pigtails (CHANGED, #502 review: one span at x 155..171 walled in E1's and E2's south ties). A rigid hook takes J5's
 # north edge; a snap leg, hung from the south tie bar's top so it is long enough to flex, takes its south edge. Fit
 # (#502 review: a tilt about the north hook has only about 4 deg of play): set the tray on J5 at the middle of the
-# set-down window north of its place (about 1.75), so the north lips pass outside J5's north edge, pull the snap legs'
-# feet out (south) about 3.5, lower the tray
+# set-down window north of its place (about 1.8), so the north lips pass outside J5's north edge, pull the snap legs'
+# feet out (south) about 3.4, lower the tray
 # flat, slide it south until the north lips are under J5, and let the snap legs go. Remove: the same in reverse; the
 # tray comes off by hand to reach J5's screws. A tie bar
 # at each end (TieBarT x TieBarH, tie slots TieSlot wide x tall at each board) takes the PH plugs' and the cables' ties

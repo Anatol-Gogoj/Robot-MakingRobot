@@ -408,9 +408,9 @@ pulled PH plug reads clear, and a home on it drives the column into its top stop
 flashed, the library beams stay on #483's wiring, or the U tower is not homed.
 
 1. Torque strap J5's three screws first (Mounts). The tray covers two of them; it comes off by hand to reach them.
-2. Tray: no tape and no tools. Set the tray on J5 about 1.75 north of its place (the middle of the set-down window
+2. Tray: no tape and no tools. Set the tray on J5 about 1.8 north of its place (the middle of the set-down window
    in the check report's hold line), so its two north hooks pass outside J5's north edge. Pull the two snap legs'
-   feet out (south) about 3.5, lower the tray flat with its pockets
+   feet out (south) about 3.4, lower the tray flat with its pockets
    over J5's screw heads, slide it south until the north hooks are under J5, and let the snap legs go: their lips
    click under J5's south edge. To remove it, do the same in reverse. Print one tray and fit it before printing the
    final one: the snaps should click, and the tray should not rock. One person with two hands must fit and remove it:
