@@ -295,8 +295,10 @@ BeamWiring = dict(
     Output="NPN open collector only: the Mega's internal pull-up plus 4.7 k to the Mega's 5 V. Never PNP or "
            "push-pull",
     Return="the beam's 0 V returns to 0V-S",
-    Poles="3 per beam at P-UL (5 V, 0 V, output); each emitter takes its 5 V and 0 V from a 2-core jumper off a "
-          "beam cable at the column (BeamPlaces EmitterFeed)",
+    Poles="3 per beam at P-UL (5 V, 0 V, output); CHANGED (#502): LibraryA's cable has 5 (5 V, signal, 0 V and the "
+          "emitters' switched 5 V Sw and its return 0 V Sw, BeamPigtail Cables); the emitters no longer tap a beam "
+          "cable at the column: all four (A, B, CB1 and CB2 Tx, on the library head plate) take the switched emitter "
+          "bus (BeamPlaces EmitterFeed), switched in the box for #504's emitter-off self-test",
     Sense="beam broken = triggered, for every beam (the receiver's output sinks, the pin reads LOW, "
           "*_ENDSTOP_INVERTING true as for the NO switches). A dark emitter reads triggered: in a move toward the "
           "beam it stops the axis, but a home that starts on a dark beam ends at once, in the wrong place, so every "
@@ -307,6 +309,13 @@ BeamWiring = dict(
           "On main only pin 15 has a reader (M119); pins 57, 58 and 47 have none (PINS_DEBUGGING is off, so M43 is not "
           "compiled): the U and I firmware issue must add one (M119 entries or an M756-style report) before any U move "
           "or beam-checked C pick",
+    # ADDED (#502; control box lead, 2026-12-09): the library beams' pull-up sits on their junction board (L-J), on
+    # the box side of the receiver's plug. A break between the board and the box reads broken (#483's 47 k pull-down
+    # at the Mega); a break between the board and the receiver (the element's lead, a 0.1 in joint, the PH plug pulled)
+    # reads CLEAR. Only #504's emitter-off self-test catches that, so it is a precondition (OperatingRules)
+    SenseGap="library beams (#502): a receiver-side break (element lead, 0.1 in joint, PH plug) reads clear, not "
+             "broken; #504's emitter-off self-test in rmr_towers::home() closes it; until #504 is flashed, the hand "
+             "block rule (OperatingRules) before every tower home. C's receivers keep their splice and today's scheme",
 )
 
 # ------------------------------------------------------------------------------------------ beams (#387)
@@ -359,10 +368,10 @@ BeamPlaces = dict(
     LibraryA=dict(Column="A", Z=BeamZ["Library"], Rx=(130.0, 82.0), Tx=(27.5, 84.0),
                   Job="U_MAX: blocked when A's top mask is at the pick height, clear one pitch lower; G28 U (+U "
                       "raises A) homes on it",
-                  EmitterFeed="LibraryA's cable at the library head plate hole"),
+                  EmitterFeed="the switched emitter bus (LibraryA's cable, 5 V Sw, #502)"),
     LibraryB=dict(Column="B", Z=BeamZ["Library"], Rx=(235.0, 86.0), Tx=(340.0, 78.0),
                   Job="U_MIN: as LibraryA for B (U- raises B)",
-                  EmitterFeed="LibraryB's cable at the library head plate hole"),
+                  EmitterFeed="the switched emitter bus (LibraryA's cable, 5 V Sw, #502)"),
     # CHANGED (#475): Rx 292.5 deg r 70 -> 296 r 69: its holder and bracket stay 3.3 or more outside D's lift column
     # (a hand lift tilts; the coordinator's 2 mm rule, 2026-12-09) and 1.3 off cartridge idler CD1
     CB1=dict(Column="C", Z=BeamZ["Cart"], Rx=(296.0, 69.0), Tx=(185.0, 70.0),
@@ -371,14 +380,16 @@ BeamPlaces = dict(
                  "next top to the pick face (the trip point lies anywhere in the 0.5 beam: +-0.25). For a home on it, "
                  "the U and I firmware issue must make a move toward I_MAX raise C (AxisMap I: A- raises C today, "
                  "UNCONFIRMED for the belt drive)" % (Faces["CPick"] - BeamZ["Cart"]),
-             EmitterFeed="LibraryA's cable at the library head plate hole (control box lead, 2026-12-05)"),
+             EmitterFeed="the switched emitter bus (LibraryA's cable, 5 V Sw, #502; on LibraryA's cable since "
+                         "the control box lead's 2026-12-05 rule)"),
     CB2=dict(Column="C", Z=BeamZ["Cart"], Rx=(60.0, 84.0), Tx=(195.0, 84.0),
              Job="a second stack-top beam on its own chord at B1's height (pin 47, no firmware endstop); the host "
                  "reads B1 and B2 after every short raise and stops on any disagreement, so a beam stuck clear (a cut "
                  "receiver lead reads clear) costs at most one step past the pick face; both emitters hang on "
                  "LibraryA's cable, so a dead feed darkens both and they agree: the start-from-clear rule catches "
                  "that. Pin 47 has no reader on main: the U and I firmware issue adds one first (BeamWiring Sense)",
-             EmitterFeed="LibraryA's cable at the library head plate hole (control box lead, 2026-12-05)"),
+             EmitterFeed="the switched emitter bus (LibraryA's cable, 5 V Sw, #502; on LibraryA's cable since "
+                         "the control box lead's 2026-12-05 rule)"),
 )
 for _k, _b in BeamPlaces.items():
     _b["RxXY"] = _Polar(_b["Column"], *_b["Rx"])
@@ -601,6 +612,80 @@ BeamEndsOn = dict(LibraryTower=[("LibraryA", "Rx"), ("LibraryA", "Tx"), ("Librar
                                 ("CB1", "Tx"), ("CB2", "Tx")],
                   CartridgeTower=[("CB1", "Rx"), ("CB2", "Rx")])
 BeamLeadW, BeamLeadH = 3.0, 1.4      # a lead's width and height: 3 x 26 AWG side by side (ASSUMED)
+
+# ------------------------------------------------------------------------------------- beam pigtails (#502)
+# ADDED (#502, revision P; control box lead and storage lead, 2026-12-09): the library side of the beams is wired with
+# bought, pre-crimped, keyed parts, so the owner solders nothing there. Each 2167 element now ships with factory-crimped
+# 0.1 in male header pins on its 230 mm leads ("IR Break Beam Sensors with Premium Wire Header Ends", adafruit.com
+# product 2167, read 2026-12-09). Each library element's pins plug, colour to colour, into an Adafruit 826 extension
+# (0.1 in female to male, 150 mm, 28 AWG), and that into an Adafruit 3894 (three 0.1 in female sockets to a JST PH 3-pin
+# plug, 200 mm). The PH plug is polarized, so it cannot go on reversed, and it plugs into a jack of an Adafruit 5971
+# junction board at L-J (LibJunction below). The 0.1 in joints are made once at the bench and ride the spine conduit;
+# only the PH plug is unplugged in service. Every PH plug is tied to its board's tray within 30 mm (PH has no positive
+# latch; control box lead). Family and pinout: JST PH 2.0 mm, STEMMA order (the 5971's jacks: pin 1 GND, 2 VIN, 3
+# SIGNAL, from its schematic in adafruit/Adafruit-Chainable-DS18B20-Extender-Breakout-PCB, read 2026-12-09)
+# C's two receivers keep their solder splice at the top of C's riser and today's wiring (storage lead, 2026-12-09):
+# no fixed place on the cartridge tower reaches UL (the spine's -x face is walled off by the carriages and the bridge,
+# and at the riser the wedge between C's tube and RigidX is under 10.2 x 18); they move to a junction on the spine's
+# -x face in the C lift-out issue, which re-places CB2
+BeamPigtail = dict(
+    Family="JST PH 2.0 mm 3-pin, STEMMA pinout: black 0 V, red 5 V, white signal",
+    ElementEnds="0.1 in male header pins, factory-crimped on the 2167's 230 mm leads (adafruit.com/product/2167)",
+    Ext=dict(Vendor="Adafruit", PartNumber="826", DigiKey="1528-826-ND", Price=3.95, Pack=40, Length=150.0,
+             Awg=28, Note="Premium Female/Male 'Extension' Jumper Wires, 40 x 6 in (150 mm), 28 AWG; Digi-Key "
+                          "$3.95 a pack, 262 in stock, read 2026-12-09"),
+    Adapter=dict(Vendor="Adafruit", PartNumber="3894", DigiKey="1528-3894-ND", Price=1.25, Length=200.0,
+                 Note="STEMMA JST PH 2mm 3-Pin to Female Socket Cable, 200 mm; Digi-Key $1.25, 2,173 in stock, read "
+                      "2026-12-09; wire gauge not stated"),
+    Board=dict(Vendor="Adafruit", PartNumber="5971", DigiKey="1528-5971-ND", Price=4.50, Size=(25.3, 18.0, 10.2),
+               PullUp=4.7,
+               Note="Chainable DS18B20 Extender Breakout: two JST PH 3-pin jacks (X1, X4) and a 1x3 screw block "
+                    "(JP3, 2.54 mm pitch: VIN, SIGNAL, GND), all bussed; R2 4.7 k SIGNAL to VIN (jumper SJ3); red Sig "
+                    "LED behind 4.7 k from a 74LVC1G04 inverter (lit while SIGNAL is LOW); green ON LED behind 47 k; "
+                    "25.3 x 18.0 x 10.2 mm, 3.1 g (adafruit.com/product/5971 and its schematic); Digi-Key $4.50, 77 in "
+                    "stock, read 2026-12-09"),
+    # the emitter boards' link: a PH plug into one board's jack, its three tinned leads into the next board's screw
+    # block, one per screw (a jack-to-jack link would leave only two emitter jacks in the chain). Digi-Key lists it
+    # as "Rectangular Plug to Individual Wire Leads", the same end as the 4336's plug-to-plug, so it mates the board's
+    # jack (ASSUMED from that listing; the gauge is not stated)
+    Link=dict(Vendor="Adafruit", PartNumber="4046", DigiKey="1528-2826-ND", Price=0.95, Length=200.0,
+              Note="JST PH 2mm 3-Pin Socket to Color Coded Cable, 200 mm, tinned leads; Digi-Key $0.95, 926 in stock, "
+                   "read 2026-12-09; wire gauge not stated"),
+    # the board's 3D envelope (ASSUMED but for the outline): the jacks face out of its two short ends (along L), the
+    # screw block on one long edge (W); a mated PH plug and its wires' bend take PlugOut beyond each short end, the
+    # cable's conductors TermOut beyond the long edge
+    PlugOut=10.0, TermOut=12.0,
+    TieWithin=30.0,          # control box lead: every PH plug and every cable tied within this of its board
+    # OWED until a board is in hand: the screw block's wire range. The cables' conductors take 0.34 mm2 (22 AWG)
+    # ferrules (control box lead); if one does not fit the 2.54 mm block, the fallback is a WAGO 221-413 joining the
+    # conductor to the tinned lead of an Adafruit 4046 plugged into the jack (whose mating type and gauge are unread)
+    BlockRange="OWED",
+)
+# The cables from L-J to UL (control box lead, 2026-12-09). UL is full (4 cables), so the emitters' switched feed
+# rides in LibraryA's cable: Encore C0763A.41.10, 6 x 22 AWG 7/30, overall Flexfoil 100 % and drain, PVC, 300 V,
+# -20..80 C, 5.56 OD (Digi-Key attributes; the Encore datasheet is OWED), $1.73/ft, 500 ft in stock, read 2026-12-09.
+# No pairs: signal A and its 0 V on adjacent conductors. LibraryB stays on Belden 8771 (3 x 22 AWG, foil, drain).
+# Drains folded back and insulated at L-J, bonded at the box only (ShieldRule)
+BeamCables = dict(
+    LibraryA=dict(Cable="Encore C0763A.41.10", DigiKey="6135-C0763A.41.10-DS-ND", PricePerFt=1.73, OD=5.56,
+                  Conductors="5 V, signal A, 0 V (to RA); 5 V Sw, 0 V Sw (to E1); one spare, folded back at both ends"),
+    LibraryB=dict(Cable="Belden 8771", DigiKey="135-877106010000-DS-ND", PricePerFt=3.241, OD=5.06,
+                  Conductors="5 V, signal B, 0 V (to RB)"),
+)
+# The junction boards at L-J: what lands in each board's screw block and what plugs into its two jacks. The receiver
+# boards' signal nets carry one 4.7 k each (#483's 1.06 mA and 4.55 V hold); the emitter boards' signal net joins only
+# the emitters' empty white sockets and the links' white leads, so their pull-ups load nothing and no jumper is cut
+# Jacks: (south jack, north jack), an element (BeamPlaces key and end), "link" (the 4046 to the next board) or None.
+# The receivers' boards sit east, under the cartridge worm motor's corner (x >= 196.85, y <= 222.95, z >= 51.85), so
+# their used jack is the north one, which a finger reaches from above (Beam junction check)
+JunctionBoards = dict(
+    E3=dict(Block="link from E2 (red 5 V Sw, white -, black 0 V Sw)", Jacks=(("CB1", "Tx"), ("CB2", "Tx")),
+            Bus="emitters"),
+    E2=dict(Block="link from E1", Jacks=(("LibraryB", "Tx"), "link"), Bus="emitters"),
+    E1=dict(Block="LibraryA: 5 V Sw, -, 0 V Sw", Jacks=(("LibraryA", "Tx"), "link"), Bus="emitters"),
+    RA=dict(Block="LibraryA: 5 V, signal A, 0 V", Jacks=(None, ("LibraryA", "Rx")), Bus="beam A"),
+    RB=dict(Block="LibraryB: 5 V, signal B, 0 V", Jacks=(None, ("LibraryB", "Rx")), Bus="beam B"),
+)
 
 
 def BeamSaddleBar(deg, half, z, grow=0.0):
@@ -843,9 +928,9 @@ OperatingRules = [
     "Revision D (#387): every beam reads triggered when its beam is broken (BeamWiring Sense). Before the first U or I "
     "move after any wiring work, read each beam's pin (M119 for pin 15; pins 57, 58 and 47 have no reader on main, so "
     "the U and I firmware issue's reader comes first): clear, then triggered with a card in the beam. Then unplug "
-    "LibraryA's cable at P-UL: CB1 "
-    "and CB2 must read triggered (their emitters hang on it) and LibraryA reads clear (its own receiver is "
-    "unplugged). A beam that reads clear while blocked has a cut receiver lead or cable, as an open NO switch would: "
+    "LibraryA's cable at P-UL: CB1, "
+    "CB2 and (since #502) LibraryB must read triggered (all four emitters hang on it) and LibraryA reads clear (its own "
+    "receiver is unplugged). A beam that reads clear while blocked has a cut receiver lead or cable, as an open NO switch would: "
     "repair it before the axis moves.",
     "Revision D (#387): every home on a beam (G28 U, and I once its firmware homes on B1) and every C stack reference "
     "starts from the beam seen clear: lower the stack (or drive U away) until the beam reads clear, within one pitch; "
@@ -909,6 +994,12 @@ OperatingRules = [
     "with its pad), so an empty D magazine's first landing is its rim. A D swap runs with the head parked at the back "
     "right (machine X >= 724, Y at its rear end) and D's pad at its lowest (C empty): lift D straight out (its stack "
     "rides its ledges), seat an empty D (notch over the tongue), then refill C by hand, G28 A, M758 A<nC> and M757.",
+    "Revision P (#502), TEMPORARY until #504's firmware is flashed: the library beams' pull-ups sit on their junction "
+    "boards at L-J, so a receiver-side break (the element's lead, a 0.1 in joint, a PH plug pulled) reads clear, not "
+    "broken (BeamWiring SenseGap), and a home on it runs the column into its top stop (rule 11's inspection). #504 "
+    "makes rmr_towers::home() refuse a home unless every beam reads broken with the emitters off. Until then, before "
+    "every tower home after any plug work at L-J or P-UL: block each beam by hand and read M757 = 1, then unblock it "
+    "and read 0. A beam that fails either reading is not homed on.",
 ]
 # The cartridge body's bore against the pad: the bore must be at least the pad's r 40 plus 0.5. The owner's fix
 # (2026-11-28) is a bore of r 41 (SleeveID 82), issue #281, after this interface merges; the pad stays at r 40.
@@ -1367,6 +1458,37 @@ IMotorRoute = [
 # The 42 / 150 / 6 mm near-length rule (CloseRoutes, CloseRouteMin) is the control box lead's judgment, not a
 # standard; the bench step in #282's Testing (the I motor at its maximum feed and acceleration while M119 is polled)
 # is the real test, with a rigid tie rail at x <= RigidX as the fallback
+# ------------------------------------------------------------------------------------- library junction (#502)
+# ADDED (#502, revision P; storage lead's rules, 2026-12-09): L-J, the library beams' junction boards (JunctionBoards)
+# in a printed PETG tray (15-138) on strap J5's top, under C's magazine seat and west of the cartridge worm motor. A
+# free-space probe at all 13 states of both towers found no room beside the spine foot (carriage A sweeps x 55..147.5
+# down to z 2.1, carriage B x 55..121.7 down to 12.4; the worm stage and the drive fill the rest), and room here. The
+# boards stand on edge in slots west to east (Slots), faces along y, terminal block up; each board's cable is landed at
+# the bench, so a board lifts straight out of its slot for service (its screws face the next board). The floor is
+# FloorT thick with pockets from below over J5's M5 heads (Pockets: x, y, size along x and y; PocketH deep). The tray is
+# held on J5 by VHB-class foam tape (storage lead, 2026-12-09), so J5's screws are torqued before it goes on. A tie bar
+# at each end (TieBarT x TieBarH, tie slots TieSlot wide x tall at each board) takes the PH plugs' and the cables' ties
+# within BeamPigtail TieWithin. X0 keeps
+# 0.5 off the library tower's keep-in (x <= 137 at y <= 222). The pocket over J5's T-nut screw (x 184) is 16 long:
+# its strap hole is slotted +-1.5 in x
+LibJunction = dict(X0=137.5, Y0=216.0, Z0=StorageBars["H"] + StrapT, Rib=1.2, Slot=10.4, RibH=8.0, FloorT=7.0,
+                   TieBarT=3.0, TieBarH=10.0, PlugZone=9.0, Slots=("E3", "E2", "E1", "RA", "RB"),
+                   Pockets=[(160.0, 226.0, 13.0, 11.0), (184.0, 226.0, 16.0, 11.0)], PocketH=6.0,
+                   TieSlot=(4.0, 2.5), Finger=20.0, FingerH=30.0, Lift=30.0)
+_LJ = LibJunction
+_LJ["X1"] = _LJ["X0"] + len(_LJ["Slots"]) * (_LJ["Slot"] + _LJ["Rib"]) + _LJ["Rib"]                    # 196.7
+_LJ["Y1"] = _LJ["Y0"] + 2 * (_LJ["TieBarT"] + _LJ["PlugZone"]) + BeamPigtail["Board"]["Size"][0]      # 265.3
+_LJ["ZF"] = _LJ["Z0"] + _LJ["FloorT"]                                                                   # 30.429
+LibJunctionKeep = ("box", _LJ["X0"] - 0.5, _LJ["X1"] + 0.3, _LJ["Y0"] - 2.0, _LJ["Y1"] + 0.7,
+                   _LJ["Z0"], 51.0)    # z <= 51: 0.85 under the cartridge worm motor (z >= 51.85)
+
+
+def LibJunctionSlotX(i):
+    """The x range of slot i (0 = west) of L-J's tray."""
+    x0 = _LJ["X0"] + _LJ["Rib"] + i * (_LJ["Slot"] + _LJ["Rib"])
+    return x0, x0 + _LJ["Slot"]
+
+
 # ------------------------------------------------------------------------------------- cable paths and ties
 # Revision C (#300; control box lead's rule, #277: ties every RouteTieMax or less): every storage cable's centreline as a
 # polyline, from its anchor at the strip end (the motor body, a drilled exit, a beam) to its grommet in the box's left
@@ -1415,7 +1537,11 @@ CableTies = dict(
        ("I4", (251.0, 372.0, 6.0), "base"), ("I5", (251.0, 391.0, 15.0), "RiserTiePost"),
        ("I6", (251.0, 391.0, 100.0), "RiserTiePost"), ("I7", (251.0, 391.0, 185.0), "RiserTiePost")],
     # CHANGED (#442): L2 and L4 stand on the soles (screwed, M3 tapped in the sole), L3 is a T-slot mount on bar M
-    BeamLib=[("L1", (110.0, 189.0, 12.35), "base"), ("L2", (160.0, 189.0, 12.35), "base"),
+    # CHANGED (#502): L1 and L2 now hold the library pigtails (PigtailLib, the emitters' branch to L-J's south side,
+    # LJP on its south tie bar); the library cables start at L-J (LJS on its south tie bar) and keep L3 on bar M
+    PigtailLib=[("L1", (110.0, 189.0, 12.35), "base"), ("L2", (160.0, 189.0, 12.35), "base"),
+                ("LJP", (167.1, 217.5, _LJ["ZF"] + _LJ["TieBarH"]), "JunctionTrayLib")],
+    BeamLib=[("LJS", (184.5, 217.5, _LJ["ZF"] + _LJ["TieBarH"]), "JunctionTrayLib"),
              ("L3", (187.0, 199.0, 20.5), "BarM"), ("L4", (220.0, 209.0, 12.35), "base"),
              ("L5", (250.0, 209.0, 6.0), "base"), ("L6", (248.5, 182.5, 45.0), "BasePostCD2"),
              ("L7", (250.5, 182.5, 140.0), "MagazineSeatCBack")],      # CHANGED (#475): under C's new tube foot
@@ -1445,17 +1571,29 @@ CablePaths = dict(
            Points=[(218.0, 225.2, 73.0), (242.0, 225.2, 73.0), (242.0, 225.2, 9.0), (242.0, 234.0, 9.0),
                    (254.0, 234.0, 9.0), (254.0, 391.0, 9.0), (254.0, 391.0, 184.3), (_WallX, 391.0, 184.3)],
            Conduit=[]),
+    # ADDED (#502): the library pigtails (2167 lead, 826, 3894) from the head plate's hole down the spine's conduit
+    # and along the band to L-J; the polyline is the emitters' branch, to E1's south jack (the receivers' branch, and
+    # CB2 Tx's, leave it at x 130 for the tray's west side and its north edge: build_belt_elevator.py PigtailReach).
+    # Entry names its end, L-J (no grommet)
+    PigtailLib=dict(Entry="L-J",
+                    Anchor="the library head plate's hole, where the library-tower elements' leads enter the conduit "
+                           "(BeamLeads)",
+                    Points=[(72.0, 191.0, 336.85), (72.0, 191.0, 18.0), (91.0, 189.0, 15.0), (130.0, 189.0, 15.0),
+                            (160.0, 189.0, 15.0), (167.1, 205.0, 15.0), (167.1, 214.0, 32.0), (167.1, 217.5, 42.0),
+                            (167.1, 223.5, 39.4)],
+                    Conduit=[(0, 2)]),
     BeamLib=dict(Entry="UL",
-                 Anchor="the splice at the library head plate's hole, where the library beams' leads join their "
-                        "cables (BeamLeads, #387)",
+                 Anchor="L-J: LibraryA's cable at E1 and RA, LibraryB's at RB (#502; before, the splice at the library "
+                        "head plate's hole, #387)",
                  # CHANGED (#442): on the library sole to bar M (z 15, over the sole's tie bases), along bar M's top
                  # (z 23), onto the cartridge sole's back wing (z 15), then z 10.5 over the cartridge sole at x 251
                  # (its top 6.35 + the cable's r 3.0, OD ASSUMED 6.0, + 1.15; control box lead 2026-12-07)
-                 Points=[(72.0, 191.0, 336.85), (72.0, 191.0, 18.0), (91.0, 189.0, 15.0), (130.0, 189.0, 15.0),
-                         (168.0, 189.0, 15.0), (174.0, 189.0, 23.0), (187.0, 189.0, 23.0), (187.0, 209.0, 23.0),
-                         (194.0, 209.0, 23.0), (200.0, 209.0, 15.0), (236.0, 209.0, 15.0), (244.0, 209.0, 10.5),
-                         (251.0, 209.0, 10.5), (251.0, 182.5, 10.5), (251.0, 182.5, 184.3), (_WallX, 185.2, 184.3)],
-                 Conduit=[(0, 2)]),      # points 0..2: inside the spine and its foot; C's riser cable at x 251
+                 # CHANGED (#502): from L-J's boards over their tops, down past the south tie bar to the band
+                 Points=[(184.5, 240.65, 50.0), (184.5, 222.0, 50.0), (184.5, 217.5, 43.4), (184.5, 214.0, 38.0),
+                         (187.0, 203.0, 23.0), (194.0, 209.0, 23.0), (200.0, 209.0, 15.0), (236.0, 209.0, 15.0),
+                         (244.0, 209.0, 10.5), (251.0, 209.0, 10.5), (251.0, 182.5, 10.5), (251.0, 182.5, 184.3),
+                         (_WallX, 185.2, 184.3)],
+                 Conduit=[]),      # C's riser cable at x 251
     BeamCD=dict(Entry="UL",
                 Anchor="D's optional beam (not placed) beside D's rim; C's beam cables start at the riser top, where "
                        "C's receivers' leads splice to them (BeamLeads, #387)",
@@ -1546,8 +1684,24 @@ KeepIns = [
              # y >= 121 keeps it over D's rim, z <= 346 keeps it under the head's grown ball pairs at a C pick (346.5).
              # The beam's place on D is not designed
              ("box", 249.0, 254.5, 121.0, 177.0, 341.5, 346.0),
+             # ADDED (#502): round L-J (LibJunction): the drop between the band and the tray's south edge (pigtails up,
+             # cables down; x <= 194.5, clear of the cartridge worm housing at y <= 201.45), the receivers' and CB2 Tx's
+             # pigtails up the tray's west side (x 131..137: clear of carriage B, x <= 121.7, and the shaft block, x <=
+             # 129; inside the library tower's keep-in only to y 222, which cuts this route) and along its north edge
+             # (y to 270.5, 1.5 off C's seat leg), and the cables over the boards' tops, under the cartridge worm motor
+             # (z >= 51.85). Not up the tray's east side: there the I motor route would run within 42 mm of a sensor
+             # route for over 150 mm (#277's rule)
+             ("box", 150.0, 194.5, 197.0, _LJ["Y0"] - 2.5, SoleT, 51.0),
+             ("box", 131.0, _LJ["X0"] - 0.5, 197.0, _LJ["Y1"] + 5.2, SoleT, 51.0),
+             ("box", _LJ["X0"] - 0.5, _LJ["X1"], _LJ["Y1"] + 0.2, _LJ["Y1"] + 5.2, 23.5, 51.0),
+             ("box", 160.0, _LJ["X1"], _LJ["Y0"] - 2.0, 257.0, 51.0, 60.0),
          ],
          Cuts=["StorageMounts", "LibrarySole", "CartridgeSole"]),
+    # ADDED (#502, revision P): L-J, the library beams' junction tray and boards (LibJunction)
+    dict(Name="BeamJunction", Group="CableRoutes",
+         Owner="storage lead for the tray (15-138, on strap J5); control box lead for the boards and their wiring (#502)",
+         Status="revision P (#502): the library beams' five junction boards in their tray, found by a free-space probe",
+         Adds=[LibJunctionKeep], Cuts=["StorageMounts", "LibrarySole", "CartridgeSole"]),
     dict(Name="LibraryTower", Owner="storage lead; part builder of the belt model migration",
          Status="revision C: from build_belt_elevator.py v20261128-E (#300; revision B: v20261128-D, #282)",
          Adds=[
@@ -1625,7 +1779,8 @@ KeepIns = [
               CartSpine["BaseZ1"]),
              ("box", CartDrive["X"][0], CartDrive["X"][1], CartDrive["Y"][0], CartDrive["Y"][1], 0.0, CartDrive["Z1"]),
          ] + MagazineKeep,
-         Cuts=["MotorCableRoute", "SensorCableRoute", "LibraryTower", "StorageMounts", "LibrarySole"]),
+         Cuts=["MotorCableRoute", "SensorCableRoute", "BeamJunction", "LibraryTower", "StorageMounts",
+               "LibrarySole"]),     # CHANGED (#502): and L-J
     # #387: the beams' holders, mounts and leads (BeamPlaces, BeamMounts, BeamLeads), owned with their tower
     dict(Name="LibraryBeams", Group="LibraryTower", Owner="storage lead; #387 builder",
          Status="#387: the beam ends on the library tower: both ends of LibraryA and LibraryB (arms on the library head "
