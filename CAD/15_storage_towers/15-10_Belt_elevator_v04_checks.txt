@@ -59,6 +59,8 @@ Travel sweep: moving parts against everything else, 13 states per tower, other t
     CarriagePlateA         LibBasePlate                     1.00 mm at t 0.00
     BiasBarA               LibBasePlate                     1.00 mm at t 0.00
     BlockC2                IdlerGuardCD                     1.00 mm at t 1.00
+    BlockA2                SpineFoot                        1.03 mm at t 0.00
+    BlockB2                SpineFoot                        1.03 mm at t 1.00
     CarriageC              CartHousingLower                 1.05 mm at t 0.00
     CarriageC              CartHousingUpper                 1.05 mm at t 0.00
     CarriageD              CartHousingUpper                 1.05 mm at t 0.92
@@ -67,8 +69,6 @@ Travel sweep: moving parts against everything else, 13 states per tower, other t
     PadD                   SeatSwitchD                      1.10 mm at t 1.00
     PadArmB                CageRingB                        1.13 mm at t 0.00
     PadC                   SeatSwitchC                      1.20 mm at t 0.00
-    BeltC                  BaseBarCD                        1.25 mm at t 0.00
-    BeltD                  BaseBarCD                        1.25 mm at t 0.00
   tightest gaps of the cartridge tower's moving parts (C and D):
     CarriageC              MagazineSeatCBack                1.00 mm at t 0.08
     BlockC2                IdlerGuardCD                     1.00 mm at t 1.00
@@ -94,7 +94,7 @@ Library stack zones inside the strip, x 1.0..257.5, y 0..458.8 (ADDED: build_mas
   StackZoneB x 1.09..134.00, y 211.19..343.53  ok
 
 Storage interface (#279, tools/stowage_interface.py v20261209-N): keep-ins and the head's swept volume
-  792 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
+  790 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
   88 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   every part inside its owner's keep-in at every state: ok
   no part enters a cable route, a connector park, the prep towers or the camera keep-in: ok
@@ -123,7 +123,7 @@ Worm stage
   crash case: the Z float over the towers is bounded at 110 N at trip + 1.0 mm overtravel (#446 float spec, head lead 2026-12-08 (coordinator decision: no tower part changes for the crash case)); every S2 row is checked at 110 N (library) and 110 N (cartridge), at or above it  ok
   wheel pin (McMaster 91611A114, 2669 N double shear): holds 10.7 N.m through the 8 mm shaft against S2's 1.27 N.m, 8.4x (>= 1.5)  ok
       for information: the nylon hub bears on the pin at 3.0 MPa mean under S2 (T / (d (R^2 - r^2)), the hub faced to 8.0 long); an unbounded Z stall (1530 N at a pad, SI.TowerLoads FaultDownN) puts 14.6 N.m on the wheel, past the pin's 10.7: inspect after any crash (OperatingRules)
-  hold-down: the worm's S2 separating force 18.6 N (Ft 51.0 N at r 25.0), 213 N at an unbounded Z stall. Lower half to sole, 4 x M3 low head from above into M3 tapped in the MIC-6 sole (5.5 engaged after a fly-cut): strip 1554 N / 1.3 = 1196 N per screw against 53 N at the stall. Upper half: the left 626 takes 41 % of the uplift (by lever) into 2 M3 studs through both halves, tapped 5.5 into the sole (tip 0.5 over its bottom at 6.0 thick, 11 threads, 5.0 engaged): strip 1413 N / 1.3 = 1087 N against 3.8 N each at S2 and 43 N at the stall; the washer bears 1.48 MPa on the step at the stall (PETG 30). The studs carry the uplift in tension through the nut on the step, so the joint holds without preload (creep relaxes it); fit the nuts snug, about 0.2 N.m. The rib 626's 59 % goes through the upper half to the split motor wall, whose halves the motor's 4 M3 screws join  ok
+  hold-down: the worm's S2 separating force 18.6 N (Ft 51.0 N at r 25.0), 213 N at an unbounded Z stall. Lower half to sole, 4 x M3 low head from above into M3 tapped in the MIC-6 sole (5.5 engaged after a fly-cut): strip 1554 N / 1.3 = 1196 N per screw against 53 N at the stall. Upper half: the left 626 takes 41 % of the uplift (by lever) into 2 M3 studs through both halves, tapped 5.1 into the sole (tip 0.9 over its bottom at 6.0 thick, 10 threads, 4.6 engaged): strip 1300 N / 1.3 = 1000 N against 3.8 N each at S2 and 43 N at the stall; the washer bears 1.48 MPa on the step at the stall (PETG 30). The studs carry the uplift in tension through the nut on the step, so the joint holds without preload (creep relaxes it); fit the nuts snug, about 0.2 N.m. The rib 626's 59 % goes through the upper half to the split motor wall, whose halves the motor's 4 M3 screws join  ok
   worm thrust: S2 51.0 N (the wheel's Ft) on the 626's outer ring, into the printed lip or shoulder (ring 69.7 mm^2): 0.73 MPa against PETG 30; the motor's bearings take no thrust (before #441 the worm's 51.0 N went through the coupler into them)  ok
       for information: an unbounded Z stall pushes 584 N, 8.4 MPa on the ring
   library drive shaft: cross-located at its two F608s (#481: through seats, each flange on its carrier's cavity face stops that bearing moving outboard); spacers on the wheel's face and hub end touch them, and leave 0.10 and 0.10 to the inner rings: end play 0.20 (0.1 to 0.3, checked with feelers at assembly)  ok
@@ -139,7 +139,8 @@ Worm stage
   library CollarDriveAB: 2.00 from Shaft608Lib_y199, 1.80 at the worst end play 0.20 (>= 0.5)  ok
   library FlangePlainDriveAB: 1.00 from ShaftBlockLib_y199, 0.80 at the worst end play 0.20 (>= 0.5)  ok
   printed: the stud holes leave 2.3 to the left wall's faces (an exception to the 4.0 rule: a clearance hole clamped in compression, no insertion pressure or pull-out; storage lead, 2026-12-08) and 2.30 to the 626 seat at the split face (>= 2.0); the washers sit on 9.0 x 9.0 steps 3.0 deep, 1.0 inside their edges; the hold-down heads' pockets 6.0 x 1.65 deep leave 4.00 of floor under each head (>= 4.0)  ok
-  studs: cut to 94.4 (tip 0.5 over the sole's bottom, top flush with the nut at z 94.9); the nut and washer on each step keep 1.75 to CarriageD over the towers' travel (>= 1.0)  ok
+  studs bought to length (#501): Misumi FABS3-94, 94.0 long against the 94.0 from the tip to the nut's top  ok
+  studs: 94.0 long (tip 0.9 over the sole's bottom, top flush with the nut at z 94.9); the nut and washer on each step keep 1.75 to CarriageD over the towers' travel (>= 1.0)  ok
   service, cartridge: the upper half (its +x face trimmed to x 233.45, 1.0 inside the spine's -x face, over its length) lifts 30 clear of every fixed part and reference, carriages C and D run up  ok
   service, library: with the upper half off and the motor's 4 screws out, the worm and motor lift 12 as one unit (the motor wall split at the worm axis, its pilot in half-bores) (cage A off)  ok
   service, library: a 2.0 mm hex key straight down to each lower-half hold-down head, the upper half and the worm unit out and the wheel in place: nearest 1.80 (LibWheel), 4.01 (LibBasePlate), 4.01 (LibBasePlate), 4.01 (LibBasePlate) (cage A off)  ok
@@ -152,6 +153,11 @@ Worm stage
   service, library: the upper half sits 2.0 under cage A's base ring (it needs 9.5 to clear the 626s): any library worm stage service lifts cage A off first (OperatingRules; ASSEMBLY.md)
   library pin access: the 2 x 30 pin and a 2 mm punch, 52 out from the left wall's hole on the pin's axis, meet nothing (cage A off)  ok
   cartridge pin access: the 2 x 30 pin and a 2 mm punch, 52 out from the left wall's hole on the pin's axis, meet nothing  ok
+  Shafts bought to length (ADDED, #501): Misumi SSFR, 304 stainless, not hardened, g6, set-screw flats machined; the roll-pin holes still co-drilled
+  LibCommonShaft: 101.0 long (whole mm), 8 mm; flats 61..71 from the low end over the drive pulley's hub, 12.5 off Shaft608Lib_y199 (>= 1.0); Misumi SSFR8-101-FC61-G10 (not the code read on 2026-12-09: check at order)  ok
+  CartCommonShaft: 58.0 long (whole mm), 8 mm; flats 51..58 from the low end over the drive pulley's hub, 12.5 off CartBearing608WallLow (>= 1.0); Misumi SSFR8-58-FC51-G7 (not the code read on 2026-12-09: check at order)  ok
+  LibWormShaft: 74.0 long (whole mm), 6 mm; flats 17..53 from the low end over the worm, 1.0 off LibBearing626Rib (>= 1.0); 62..74 from the low end over the coupler's 6 mm hub, 2.0 off LibBearing626Rib (>= 1.0); Misumi SSFR6-74-FC17-G36-AG180-SFC62-SG12 (not the code read on 2026-12-09: check at order)  ok
+  CartWormShaft: 72.0 long (whole mm), 6 mm; flats 17..51 from the low end over the worm, 1.3 off CartBearing626Rib (>= 1.0); 60..72 from the low end over the coupler's 6 mm hub, 1.7 off CartBearing626Rib (>= 1.0); Misumi SSFR6-72-FC17-G34-AG180-SFC60-SG12 (not the code read on 2026-12-09: check at order)  ok
   v3's owner decision (2026-11-28, Accept, inspect after stall) is retired: the S2 stall is 0.65x the life rating and the motor-limited stall 0.46x; the rule to inspect the worm wheel's teeth after any elevator stall or crash stays (operating rule)
   running, library: the larger one-way load 18.8 N needs 2.89 N.cm at the motor (mu 0.4), against 6.5 N.cm holding torque: margin 2.3 ok
   running, cartridge: the larger one-way load 13.8 N needs 2.12 N.cm at the motor (mu 0.4), against 6.5 N.cm holding torque: margin 3.1 ok
@@ -327,7 +333,7 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
       top idlers' bearings (2 x MR105ZZ each): ASSUMED NSK MR105ZZMC3 class, C0r 168 N (the 3693N11 lists none; read the marking on arrival); assumes the belt runs centred, so the two share the load (a belt riding one flange loads one bearing more; the belt tension and tracking check at assembly protects the margin)
   bottom idler's bearings  | S2 | 202 N on the idler, 101 N per bearing    | -                     | static fs 1.66 (>= 1.5) | ok
       bottom idler's bearings (2 x MR105ZZ): ASSUMED NSK MR105ZZMC3 class, C0r 168 N (the 3693N11 lists none; read the marking on arrival); assumes the belt runs centred, so the two share the load (a belt riding one flange loads one bearing more; the belt tension and tracking check at assembly protects the margin)
-  drive shaft overhang     | S2 | 309 N (both runs) at 12.5 from the 608   | -                     | 76.9 MPa (<= 160)    | ok
+  drive shaft overhang     | S2 | 309 N (both runs) at 12.5 from the 608   | -                     | 76.9 MPa (<= 137)    | ok
   belt clamp: the S2 run tension is 155 N; the toothed rack in the plate's groove carries it (#439, checked under Belt tension and clamps)
   pad C far edge           | S3 | 20 N vertical, pad at its top            | 0.0442 mm (<= 0.50)   | 1.5 MPa (<= 184)     | ok
   pad C side edge +        | S3 | 20 N vertical, pad at its top            | 0.0976 mm (<= 0.50)   | 0.8 MPa (<= 184)     | ok
@@ -472,7 +478,8 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
   carriage D block screws (8 x M2, both columns, #460): every head (3.8 across) has a clear path 20 out from the plate's outer face, on the axis of a 4.5 access hole where the web covers it (the -x column), so the head passes and the 1.5 hex key reaches it
   library blocks: bottom stop 1.03 below the lowest block, top stop 1.03 over the highest, on the rail when stopped: True  ok
   cartridge blocks: bottom stop 4.45 below the lowest block, top stop 4.36 over the highest, on the rail when stopped: True  ok
-  stops: library, a steel stop under each rail's end (RailStop parts) and the head plate; cartridge, the base plate and the idler head
+  stops: library, a ledge of the 6061 foot 15-11 under each rail's end (#501) and the head plate; cartridge, the base plate and the idler head
+  library ledge stops (#501): the run's S2 pull 169 N + the bounded Z crash 110 N = 279 N on one ledge: bearing 7.1 MPa on 1.75 x 22.5 (the block's end over the ledge), root bending 8.0 MPa (22.5 x 6.0 section), allowable 184 (6061); inside corners R0.5 under the block's 3.0 under-clearance  ok
   MGN7H roll, carriage C: S3 20 N at the pad's far edge, 1210 N.mm per block against MR 7640: static fs 6.3 ok
   MGN7H roll, carriage D: S3 20 N at the pad's far edge, 1210 N.mm per block against MR 7640: static fs 6.3 ok
   StorageTie to the tubes at x 196 under S2: the spines' tops move at most 0.281 in y (library 0.281, cartridge 0.171) against 1.0  ok
@@ -485,7 +492,7 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
   StowPointPost under S3 (20 N at its top, z 214): 12 mm square steel post 0.169 mm plus the foot tipping on its 2 x M4 0.038 = 0.206 against 0.5; post 14.9 MPa (<= 247), bolt 225 N, 25.7 MPa (<= 427); welds (2 x 3 mm fillet on the y faces) 42.5 MPa (<= 144); screw heads 2.50 from the post, 1.00 inside the plate's edge  ok
 
 Holes (ADDED #427): every screw of the fastener table against every part it joins (snapshot: both towers at t 0)
-  249 fasteners (screws and the idler axles) in 53 joints, 419 holes in parts checked (bought parts with their own threads not counted)
+  245 fasteners (screws and the idler axles) in 52 joints, 411 holes in parts checked (bought parts with their own threads not counted)
      14 x M3  MGN12 rails to the spine tube: M3 in every second rail hole and both end holes (#481), transfer-drilled from the cut rail
      34 x M2  MGN7 rails to the spine and saddle: M2 at a 15 pitch, transfer-drilled from the cut rail
      16 x M2  MGN7H blocks into the carriage plates: 4 x M2 per block
@@ -526,7 +533,6 @@ Holes (ADDED #427): every screw of the fastener table against every part it join
       4 x M3  library pad arm to root block: 2 x M3 flat head, 8.5 apart in y
       4 x M3  library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge
       6 x M3  library pad ring to disc: 3 x M3 flat head, tapped in the disc
-      4 x M3  library rail stops into the foot: 2 x M3 each
       2 x M4  library shaft block 15-16 to the sole: 2 x M4 flat head from below
       4 x M5  library sole to the bars: 4 straps, 1 x M5 from above through each, tapped in the sole
       4 x M5  library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each
@@ -681,7 +687,7 @@ Magazines (#475, design A2): lift-out C and D tubes, comb ledges, the magazine s
 Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface v20261209-N)
   owner 2026-12-07: "We cannot screw into the bench at this time." Two 2020 bars between the gantry's lower members, two MIC-6 sole plates 6.35 thick, straps on the bars' top slots; parts screw onto the soles from below (ISO 10642 flush with the bottom) before a sole goes down
   on the bench (z 0): the bars, their 4 end angles, the two soles, 10 adhesive tie bases and the stow and riser tie posts (not to be built: #390 removes them); nothing else  ok
-  19 parts stand on a sole (bottom at z 6.35): the least share of a part's footprint over a sole is 90.5 % (IdlerBlockAngleCD) (the idler angle's foot reaches 1.0 over the notch that clears the idler block's tension travel)  ok
+  17 parts stand on a sole (bottom at z 6.35): the least share of a part's footprint over a sole is 90.5 % (IdlerBlockAngleCD) (the idler angle's foot reaches 1.0 over the notch that clears the idler block's tension travel)  ok
   library sole (15-13_Lib_sole_plate_v08_MIC-6_6.35mm_1pcs_laser): 150.0 x 123.0 outline, 157 cm^2, 8 M3tap, 6 M4csk, 6 M5tap holes; least web 6.18, M3tap (88.2, 149.8) to M3tap (81.0, 155.5) (rule 2.0: countersinks at the bottom face)  ok
   cartridge sole (15-63_Cart_sole_plate_v05_MIC-6_6.35mm_1pcs_laser): 58.5 x 156.0 outline, 78 cm^2, 9 M3tap, 4 M4csk, 2 M5csk, 2 M5tap holes; least web 3.00, M3tap (199.5, 111.2) to the edge (rule 2.0: countersinks at the bottom face)  ok
   library sole: every hole's centre at least 1.5 d from the outline: least 1.99 d (M5tap at (60.4, 212.0))  ok
@@ -692,12 +698,13 @@ Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface 
   the I motor cable's floor run (x 236.0..257.525, y 227.45..365.9, z 0..30) to the mounts and soles: 2.00 (at least 1; control box lead)  ok
   cartridge sole to the I motor cable's tie bases I1..I4: 2.00 (at least 1); the soles and mounts end by x 253.50 (BoxSlideClear line 257.525)  ok
   the U cable's back channel at y 432.0 (r 3, OD ASSUMED 6) to the back end angles: 7.75 (at least 3, control box lead)  ok
-  straps (J1, J2, J3, J4, J5): 4 short (15-85, one width since #482) and 1 bridge (15-66), 3.429 CRS on the bars' tops; each sole screw an M5 x 25 socket head from above through two M5 washers (1.0 each, ASSUMED), the strap 3.429 and a spacer 13.65 (OD 9.525, ASSUMED stock; cut at assembly to the bar's top less the sole's measured thickness, so the tip stays the same over the bottom after a fly-cut), tapped 6.35 into the sole: 5.92 of thread, the tip 0.429 over the sole's bottom; each strap's other hole an M5 into a T-nut in the bar's top slot, slotted +-1.5 in x, over shim washers equal to that sole's shim (assembly)
-  the straps and their screws (2 washers and an M5 head, 7.0, ASSUMED) end by x 216.0 and z 30.43: none in the box's slide band (x > 253.5, under FloorZ1 32.954)  ok
-  the straps (3.429, rev H) and their screw heads to every fixed part other than the mounts and soles: nearest 3.00 (strap J3 to CartHousingLower); next 3.00 J3/LibHousingLower, 4.14 J2/SpineFin, 4.88 J3/CartBearingCarrier2; their tops at z 23.43, the heads to z 30.43  ok
+  straps (J1, J2, J3, J4, J5): 4 short (15-85, one width since #482) and 1 bridge (15-66), 3.429 CRS on the bars' tops; each sole screw an M5 x 25 socket head from above through two M5 washers (1.0 each, ASSUMED), the strap 3.429 and a stock spacer 14.00 (OD 10.000, McMaster 94669A085, uncut since #501), tapped 6.35 into the sole: 5.57 of thread, the tip 0.779 over the sole's bottom; each strap's other hole an M5 into a T-nut in the bar's top slot, slotted +-1.5 in x, over shim stock equal to that sole's shim + (its measured thickness + 14.0 - 20), 0.35 as drawn, so the strap stays level to 0.05 (#501)
+  strap level (#501): the stock spacer stands 0.35 over the bar's top; shim stock under the strap's bar end takes it up to 0.05, a 0.12 deg tilt over the 24 pitch at most, within the washers' seat (no strap is bent flat by its screws)  ok
+  the straps and their screws (2 washers and an M5 head, 7.0, ASSUMED) end by x 216.0 and z 30.78: none in the box's slide band (x > 253.5, under FloorZ1 32.954)  ok
+  the straps (3.429, rev H) and their screw heads to every fixed part other than the mounts and soles: nearest 3.00 (strap J3 to CartHousingLower); next 3.00 J3/LibHousingLower, 4.14 J2/SpineFin, 4.88 J3/CartBearingCarrier2; their tops at z 23.78, the heads to z 30.78  ok
   the mounts and soles to every moving part over 13 states per tower: nearest 1.00 (LibBasePlate to BiasBarA at lib t 0.00); next 1.00 LibBasePlate/CarriagePlateA  ok
   strap as a lever (the sole screw's 309 N up, the library sole's worst, Joints): it pivots on the bar's edge 14.0 from the sole screw, 10.0 from the T-nut: the T-nut screw takes 433 N (Joints), the strap bends 123 MPa at the bar's edge (mild steel, allowable 167, A36 yield ASSUMED); the T-nut's pull-out from the 2020 slot is not read from a maker's data: OWED  ok
-  sole screws (M5 x 25, rev H): 5.92 of thread in the MIC-6 sole (6.17 before rev H), Le 5.12 less the lead-in: strip 2412 N against the 309 N worst (Joints): SF 7.8 (>= 1.5); the soles stand on their spacers and the bench, never on the straps, so StrapT moves no tower seat or pick  ok
+  sole screws (M5 x 25, rev H): 5.57 of thread in the MIC-6 sole (5.82 before rev H), Le 4.77 less the lead-in: strip 2247 N against the 309 N worst (Joints): SF 7.3 (>= 1.5); the soles stand on their spacers and the bench, never on the straps, so StrapT moves no tower seat or pick  ok
   highest part z 347.800 (BeamHolderCB2Tx) + the most shim 1.60 + the soles' flatness 0.25 (ASSUMED, storage lead; OWED on receipt) = 349.650, StorageCeiling 350.0: 0.35 left at the full rise  ok
     the soles' rise (at most 1.85) lifts the whole storage frame: with both soles at one height every storage-internal margin stands (the library hardware under LibCeiling 337.0, C's items under the transit plane, D's landing); the pick program adds the measured rise to every storage Z, the transit plane included, and every pick is taught on the machine after assembly (audit #435, review #451)
     both soles set to one height (tower review #451): their tops within 0.05 of each other across bar M, against the least cross-tower margins 0.10 (the head's legs at C to the library beam holders) and 0.44 (the transit plane to C's top item)  ok
@@ -767,15 +774,15 @@ Library cages (#482): lift-off as one unit, seated to +335.5 (the exit lift)
   operating rule: lift a cage only with column A unloaded (rule 23; B too, or its stack under the base ring's lift), its thumb screw out, the gantry parked as above, the F-STO flap open
 
 Part files
-  every part STEP holds exactly one valid solid, also as written and read back (a vendor reads more as an assembly): 86 parts ok
+  every part STEP holds exactly one valid solid, also as written and read back (a vendor reads more as an assembly): 85 parts ok
   (#427) every copy of a part is its first copy turned, so one file makes them all: ok
   (#427) the STEPs as the shop gets them: 54 round holes of laser parts left for in-house drilling (each on its part's template), 4 bearing seats as pilots 0.50 under (22 H7 through seats 0.25 under, #481; a laser seat smaller for the web), finished on the mill or reamed
   (#480, C1) every laser STEP has exactly two face levels along its sheet's normal (planes only), so a laser-only vendor cuts what it gets; a pocket is an in-house mill step (15-21, 15-22): 26 laser parts: ok
   (#480, #461's requote) every cut of a SendCutSend laser STEP keeps SendCutSend's instant-quote web to the outline and every other cut (0.056 in up to .187, 0.075 in at .250; a hole under it is drilled in house, a seat's pilot drawn smaller): ok, least margin 0.04
   (#480, C3) 38 countersink or counterbore pilots lasered at SendCutSend's least hole or more (the countersink or counterbore in house, each on its notes file's own line; no SendCutSend countersinking)
   (#427) every hole a laser part's STEP leaves out is a hole of the fastener table, so its template shows it: ok
-  (#458) every round face (cylinder or cone) of every part's model has a line in its _holes.txt, and every part with one has the file: 513 faces in 84 parts: 386 fastener holes (H), 4 seats (S), 4 screw access holes (A), 119 other (P): ok
-  (#473) tapped holes of laser and machined parts: 69 tapped by SendCutSend in 13 parts (each STEP has them at its tap size: order those parts with tapping), 34 tapped in house:
+  (#458) every round face (cylinder or cone) of every part's model has a line in its _holes.txt, and every part with one has the file: 509 faces in 83 parts: 382 fastener holes (H), 4 seats (S), 4 screw access holes (A), 119 other (P): ok
+  (#473) tapped holes of laser and machined parts: 65 tapped by SendCutSend in 13 parts (each STEP has them at its tap size: order those parts with tapping), 34 tapped in house:
     SendCutSend taps: 15-31_Bearing_carrier_v07_6061_15mm_4pcs_machined 2
     SendCutSend taps: 15-44_Cart_carriage_C_v07_6061_1pcs_machined 3
     SendCutSend taps: 15-45_Cart_carriage_D_v07_6061_1pcs_machined 3
@@ -786,7 +793,7 @@ Part files
     SendCutSend taps: 15-14_Lib_head_plate_v09_6061_4.76mm_1pcs_laser 15
     SendCutSend taps: 15-26_Lib_pad_disc_B_v03_6061_6.35mm_1pcs_laser 3
     SendCutSend taps: 15-12_Lib_spine_fin_v06_6061_4.76mm_1pcs_laser 2
-    SendCutSend taps: 15-11_Lib_spine_foot_v04_6061_1pcs_machined 8
+    SendCutSend taps: 15-11_Lib_spine_foot_v05_6061_1pcs_machined 4
     SendCutSend taps: 15-16_Lib_shaft_block_v07_6061_10mm_1pcs_machined 2
     SendCutSend taps: 15-87_Tie_bracket_cart_v01_6061_1pcs_machined 2
     in house: 15-41_Cart_base_bar_v07_1018_6.35mm_1pcs_laser 2 (the part, 17.8 x 85.7, is under SendCutSend's least part for tapping, 24.1 x 38.1)
@@ -812,6 +819,6 @@ Not modelled
   the StorageTie end joints section)
 
 Orphan files (#482)
-  every file of this generator's IDs in CAD/15_storage_towers was written by this run: ok
+  every file of this generator's IDs in CAD/15_storage_towers was written by this run: FAILED: 6 stale: 15-11_Lib_spine_foot_v04_6061_1pcs_machined.step, 15-11_Lib_spine_foot_v04_6061_1pcs_machined_drawing.pdf, 15-11_Lib_spine_foot_v04_6061_1pcs_machined_holes.txt, 15-17_Lib_rail_stop_v04_1018_bar_0.1875x1.25in_2pcs_stock.step, 15-17_Lib_rail_stop_v04_1018_bar_0.1875x1.25in_2pcs_stock_drawing.pdf, 15-17_Lib_rail_stop_v04_1018_bar_0.1875x1.25in_2pcs_stock_holes.txt
 
-0 check(s) failed, 9 warning(s)
+6 check(s) failed, 9 warning(s)

@@ -1176,7 +1176,9 @@ EndAngle = dict(Leg=19.05, T=3.175, H=20.0, HoleFromCorner=12.0, Slot=1.5, Side=
 StrapT, StrapW = 0.135 * IN, 18.0       # CHANGED (rev H, #460): 3.429 (3.175 before). CHANGED (#482, C16): every
                                          # short strap 18 wide (J1 to J4, one part, 15-85; J1 and J2 were 20), the
                                          # bridge J5 20 (its own part)
-SpacerOD = 3 / 8 * IN                    # ASSUMED: aluminum round spacer for M5, cut to length (Spacer L below)
+# CHANGED (#501): a stock spacer bought finished, McMaster 94669A085 (aluminum, 10 OD -0.13/+0.13, 14 long
+# -0.13/+0.13, ID 5.3, read 2026-12-09); was 3/8 in OD cut to length in house
+SpacerOD = 10.0
 # The sole screws stand 24 off the bar's slot (StrapPitch): at bar L the U cable runs on the sole beside the bar's +x face
 # (x 22.5..28.5), under the straps (z 20) and inside their spacers (from x 31.24), never over the strap's T-nut screw
 StrapPitch = 24.0
@@ -1195,7 +1197,14 @@ SoleEdgeBreaks = dict(Library=[(23.0, 34.0, 113.0, 1), (23.0, 34.0, 222.0, -1)],
                                          # sole lies at +y of the edge, -1: at -y); 1.0 x 45 deg
 SoleEdgeMin = 1.5                        # INTERFACE (storage lead, 2026-12-08): a sole hole's centre at least 1.5 d from
                                          # the sole's edge (d its nominal size)
-SpacerL = StorageBars["H"] - SoleT       # 13.65 as drawn; cut to StorageBars H - the sole's measured thickness
+# CHANGED (#501): SpacerL is the stock 14.0 (was StorageBars H - SoleT, 13.65, cut to the sole's measured thickness).
+# The strap stays level: its bar end stands on shim stock StrapShimNom thick as drawn (14.0 - 13.65), at assembly that
+# sole's own shim + (its measured thickness + SpacerL - StorageBars H), to StrapShimTol (the 9301K5 shim stock's
+# steps, 0.05 or finer); the strap's bottom is StrapZ0 as drawn
+SpacerL = 14.0
+StrapShimNom = SpacerL - (StorageBars["H"] - SoleT)
+StrapShimTol = 0.05
+StrapZ0 = StorageBars["H"] + StrapShimNom
 
 
 def SoleOf(x, y):
@@ -1219,9 +1228,9 @@ def MountBoxes():
         out.append(("box", ax[0], ax[1], 0.0, a["Leg"], 0.0, a["H"]))
         out.append(("box", ax[0], ax[1], MemberGap - a["Leg"], MemberGap, 0.0, a["H"]))
     for nm_, bar_, (x0, x1, y0, y1), tx_, screws_ in SoleJoints:
-        out.append(("box", x0, x1, y0, y1, b["H"], b["H"] + StrapT))
+        out.append(("box", x0, x1, y0, y1, b["H"], StrapZ0 + StrapT))    # CHANGED (#501): the shims under it
         for sx_, sy_ in screws_:
-            out.append(("cyl", sx_, sy_, SpacerOD / 2, SoleT, b["H"]))
+            out.append(("cyl", sx_, sy_, SpacerOD / 2, SoleT, SoleT + SpacerL))
     return out
 
 

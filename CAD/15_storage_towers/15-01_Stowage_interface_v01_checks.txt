@@ -21,10 +21,10 @@ Storage towers interface v20261209-N: checks (tools/build_stowage_interface.py f
 
 2. Keep-ins and payload zones of different owners against each other (shared volume > 1e-03 mm^3)
   ok, no overlaps among 20 solids
-  MotorCableRoute: its cuts (StorageMounts, LibrarySole, CartridgeSole) remove 183447 of 1096841 mm^3, so it touches what cut it (gap 0.00 below)
+  MotorCableRoute: its cuts (StorageMounts, LibrarySole, CartridgeSole) remove 183839 of 1096841 mm^3, so it touches what cut it (gap 0.00 below)
   SensorCableRoute: its cuts (StorageMounts, LibrarySole, CartridgeSole) remove 19317 of 99632 mm^3, so it touches what cut it (gap 0.00 below)
   LibraryTower: its cuts (MotorCableRoute, SensorCableRoute) remove 15710 of 11685826 mm^3, so it touches what cut it (gap 0.00 below)
-  CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, LibraryTower, StorageMounts, LibrarySole) remove 306859 of 7985793 mm^3, so it touches what cut it (gap 0.00 below)
+  CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, LibraryTower, StorageMounts, LibrarySole) remove 308155 of 7985793 mm^3, so it touches what cut it (gap 0.00 below)
   CartridgeBeams: its cuts (MotorCableRoute, SensorCableRoute) remove 0 of 3978 mm^3, so it touches what cut it (gap 0.00 below)
   closest pairs (gap, mm):
     CartridgeSole    SensorCableRoute   0.00
@@ -41,7 +41,7 @@ Storage towers interface v20261209-N: checks (tools/build_stowage_interface.py f
     StorageMounts    SensorCableRoute   0.00
 
 3. Every keep-in and payload zone inside the strip (x 1.0..257.525, y 1.0..457.787, z >= 0) or on the box lid (x 266.7..609.6, y 3.175..460.175, z >= 295.529)
-  StorageMounts    x 2.00..216.00 y 0.00..461.80 z 0.00..23.43  in the strip between the members (y 0..MemberGap 461.80)
+  StorageMounts    x 2.00..216.00 y 0.00..461.80 z 0.00..23.78  in the strip between the members (y 0..MemberGap 461.80)
   LibrarySole      x 23.00..173.00 y 113.00..236.00 z 0.00..6.35  in the strip
   CartridgeSole    x 195.00..253.50 y 80.00..236.00 z 0.00..6.35  in the strip
   MotorCableRoute  x 1.00..257.52 y 100.00..457.79 z 0.00..215.00  in the strip
@@ -280,7 +280,7 @@ Storage towers interface v20261209-N: checks (tools/build_stowage_interface.py f
   beams (#387): Adafruit 2167 placed (BeamPlaces); the elements' size out of their housings and the range behind the 0.5 mm slits are bench steps (wiring rule: NPN open collector only), WARNING
 
 8. Today's tools/build_belt_elevator.py (v20261209-Q) against the keep-ins and the head (13 states per tower)
-  792 part states checked (13 per tower and the two at the library state rule's limit); 88 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
+  790 part states checked (13 per tower and the two at the library state rule's limit); 88 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   box slide path: the belt model's parts end by x 257.00 (TieBase_I4), against 257.525  ok
   hand paths against every belt-model part at every state  ok, none
   every part inside its owner's keep-in at every state

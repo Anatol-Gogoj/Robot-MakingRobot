@@ -265,10 +265,12 @@ mounts are added. Design agreed with the storage lead and the control box lead o
 - Each sole is held to the bars by straps on the bars' top slots (`SoleJoints`: J1..J4 short, J5 a bridge over bar M to
   both soles), .135 in CRS (`StrapT` 3.429, revision H, #460: SendCutSend stocks no 1/8 in mild steel). The straps lie
   on the bars' tops beside the soles, never under them, so the soles' datum does not change. The bars' side slot, at z 10, is only 3.65 over the sole's top, so no angle bracket's screw head fits
-  there. At each sole screw an M5 x 25 socket head goes in from above through two washers, the strap and a 3/8 OD
-  spacer 13.65 long, tapped into the sole (5.92 of thread since revision H; a countersunk screw from below could not be held while its
+  there. At each sole screw an M5 x 25 socket head goes in from above through two washers, the strap and a 10 OD
+  stock spacer 14 long (`SpacerL`, `SpacerOD`: McMaster 94669A085, uncut since #501; was 3/8 OD cut to 13.65), tapped
+  into the sole (5.57 of thread since #501, 5.92 at revision H; a countersunk screw from below could not be held while its
   nut was tightened). The strap's other hole is slotted +-1.5 in x for an M5 and a T-nut in the bar's top slot, 24
-  (`StrapPitch`) from the sole screw, over shim washers equal to that sole's shim so the strap stays level. As a lever
+  (`StrapPitch`) from the sole screw, over shim stock equal to that sole's shim plus (its measured thickness + `SpacerL` - 20), `StrapShimNom` 0.35 as
+  drawn, to `StrapShimTol` 0.05, so the strap stays level (`StrapZ0` its bottom, #501). As a lever
   on the bar's edge the strap puts 1.4 times the sole screw's load on the T-nut screw; the T-nut's pull-out is not
   read from a maker's data (OWED). Every sole hole's centre stands at least 1.5 d from the sole's edge
   (`SoleEdgeMin`, storage lead).

@@ -67,7 +67,7 @@ plate):
    comes out from above with the worm (#441); it no longer needs +x room past the cartridge housing.
 5. The spine: foot, tube and fin as above; the foot's two angles 15-81 (1 x M5 into the foot's y face and 1 x M5 into
    the sole each) and the fin's 2 x M4 into the tube's -x wall (#427). Then the rails with their blocks (screw the rails to the tube on the bench
-   first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451), the rail stops (2 x M3 each into the foot), the carriage plates (all 8 M3 block screws first; plate A's +x column flat heads, flush with its outer face, because at the lowest pads the worm housing stands 2.1 in front of plate A; the rest socket heads, #427), the bias bar (4 x M4 flat head from plate A's outer face) and tabs (3 x M3 each from the plate's outer face: flat heads on A, socket heads on B). Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 25 flat head, from the block's -x face through the arm, a washer and an M3 nut on the arm's +x face, #473; reach the nuts with the cages off and pad A (B) parked at 231.1, After a stall), then the disc (2 x M3 flat head into the arm's top edge) and the ring (3 x M3 flat head into the disc, #427). The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
+   first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451; the rail stops are ledges of the foot 15-11 since #501, nothing to fit), the carriage plates (all 8 M3 block screws first; plate A's +x column flat heads, flush with its outer face, because at the lowest pads the worm housing stands 2.1 in front of plate A; the rest socket heads, #427), the bias bar (4 x M4 flat head from plate A's outer face) and tabs (3 x M3 each from the plate's outer face: flat heads on A, socket heads on B). Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 25 flat head, from the block's -x face through the arm, a washer and an M3 nut on the arm's +x face, #473; reach the nuts with the cages off and pad A (B) parked at 231.1, After a stall), then the disc (2 x M3 flat head into the arm's top edge) and the ring (3 x M3 flat head into the disc, #427). The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
 6. The head plate with its cheeks on their 4 draw screws (M3 x 14, backed off: the cheek tops 2.5 under the plate),
    the 625 bearings, the pulley and its shaft; the two angles 15-82 (each 1 x M4 into the tube's wall, tapped, #416,
    and 1 x M4 from the plate's top into the angle). Then the belt, the racks and clamp plates (Belt, below).
@@ -126,7 +126,8 @@ Other limits found by the audit:
 ## Mounts (#442)
 
 On receipt of the soles, file the library sole's top edge 1 x 45 deg where the U cable crosses it (x 23..34 at its
-front edge y 113 and its back edge y 222; control box lead), and deburr both ends of every strap spacer.
+front edge y 113 and its back edge y 222; control box lead). The strap spacers come finished (McMaster 94669A085,
+14 mm, #501): nothing to cut or deburr.
 
 On receipt of the soles (storage lead, 2026-12-08; MIC-6 cast plate first since #473):
 1. Measure each sole's thickness.
@@ -135,23 +136,25 @@ On receipt of the soles (storage lead, 2026-12-08; MIC-6 cast plate first since 
    checks, Mounts, "receipt").
 3. A sole over its limit: fly-cut that area flat on the knee mill, in one setup, lightly clamped; the sole stays at
    least 6.0 thick. The top is the datum for every part on it; the bottom's bow goes into the shims.
-4. Write each sole's final thickness on it: each strap spacer is cut to 20 less that thickness.
+4. Write each sole's final thickness on it: the shim under each strap's bar end follows from it (Mounts step 6).
 
 Nothing screws into the bench. In this order:
 1. Read the owed measurements first: the lower members' section and inner slot height (M1), the gap at each bar
-   (M2: cut each bar to that gap less 2), the bench under the footprints (M3) and what is already in the strip (M4).
+   (M2: order each bar from Misumi as HFS5-2020-L, L that gap less 2, #501), the bench under the footprints (M3) and
+   what is already in the strip (M4).
 2. The end angles (15-67) on the front and back members' inner-face slots, an M5 and a T-nut each, loose. Bar L's on
    its +x side, bar M's on its -x side.
 3. The bars into the angles (an M5 and a T-nut in each angle's slotted leg), 1.0 off each member, then tighten.
 4. Each sole with its tower's lower parts on it (above) goes onto the bench beside its bars.
 5. The straps (15-85, four alike since #482, and the bridge 15-66) onto the bars' tops: an M5 and a T-nut in each bar's top slot (the strap's slot takes
-   +-1.5 in x), and at each sole screw an M5 x 25 socket head with two washers through the strap and a 13.65 spacer,
-   (cut to 20 less the sole's measured thickness) into the sole's tapped hole. Snug only.
+   +-1.5 in x), and at each sole screw an M5 x 25 socket head with two washers through the strap and a stock 14 mm
+   spacer (McMaster 94669A085, uncut, #501) into the sole's tapped hole. Snug only.
 6. Register the towers in y with a gauge from the front member's inner face: at their drawn place to 0.5 behind it,
    never in front (column D's axis is at the head's front reach). Shim under the soles' corners (at most 1.6) until
    each spine stands plumb to the square in x and y, and both soles' tops are within 0.05 of each other across bar M
-   (a straightedge across it). Put shim washers equal to each sole's shim under the strap's bar end, so the strap
-   stays level, then tighten the straps. Record the soles' rise: the pick program adds it to every storage Z.
+   (a straightedge across it). Put shim stock (9301K5) under the strap's bar end equal to that sole's shim plus (its
+   measured thickness + 14 - 20), about 0.35 on a 6.35 sole (#501: the spacer is the stock 14, not cut to 20 less the
+   sole), to the nearest 0.05, so the strap stays level, then tighten the straps. Record the soles' rise: the pick program adds it to every storage Z.
 7. The rest of each tower, then the T-slot tie mounts, the adhesive tie bases (bench cleaned with alcohol) and the
    cables (`CableTies`). The U cable runs on the sole beside bar L's +x face, under the straps J1 and J2, tied to bar
    L's side slot; it never goes over a strap's screw, and its ties hold it against bar L, never onto a spacer.
@@ -168,14 +171,15 @@ Before assembly:
   carrier.
 - Co-drill each wheel and its shaft together: the wheel on the shaft at its place (a gauge block from the shaft's
   end), clamped in a V-block jig on the drill press, 2.0 HSS through the hub and the shaft at the hub's middle, 4.0
-  from the tooth band. Use cutting oil, a sharp bit and a steady feed: 303 work-hardens if the bit rubs. Deburr and
-  mark the wheel's clocking on the shaft.
+  from the tooth band. Use cutting oil, a sharp bit and a steady feed: the shafts are 304 since #501 (Misumi SSFR8,
+  not hardened), which work-hardens if the bit rubs and drills harder than 303; go slow. Keep the hole off the shaft's
+  set-screw flat (it is under the pulley's hub, at the other end). Deburr and mark the wheel's clocking on the shaft.
 - Push each flanged F608 (McMaster 57155K629) into its carrier's reamed through bore from the carrier's cavity face,
   until its flange (25 x 1.5) sits on that face (#481). The flange is the 1.5 that #441's 608 stood out of the face, so
   the bearing's place, the spacers and the 0.2 end play do not change. Each flange stops its bearing moving outboard:
   the shaft's thrust either way goes from a spacer into one bearing's inner ring and out through its flange.
 - No heat-set inserts. The lower half's 4 hold-down screws thread into the sole; at the left wall 2 M3 studs (threaded
-  rod, cut to the BoM's length) run down through both halves into the sole; at the motor end the motor's 4 screws join
+  rod bought to length, Misumi FABS3-94, #501) run down through both halves into the sole; at the motor end the motor's 4 screws join
   the halves.
 - Fit each worm's 626s into the left wall's blind seat (against its lip) and against the rib's shoulder only when the
   worm unit goes in.
@@ -212,7 +216,7 @@ Service (the inspection after a crash, or a wheel swap):
   sideways (cartridge: toward -y, under the tubes). The worm unit then lifts 12 out as one piece, with the motor. The
   wheel's teeth, the pin and the left wall and rib are then in view.
 - A wheel swap: the rib's lower half-bore sits over the wheel's rim, so the wheel comes out inside the lower half.
-  The 2 studs are already out (with the upper half): the lower half cannot rise over a stud's 94.4. Draw the shaft
+  The 2 studs are already out (with the upper half): the lower half cannot rise over a stud's 94. Draw the shaft
   out through its bearings and take its two spacers out (library: from +y, with cage B off too, as
   above; cartridge: from +x, only with the control box lifted out). Take the lower half's 4 low head screws out from
   above with a 2 mm hex key (their heads overlap the wheel's rim in plan, so they stay loose in their pockets and come
@@ -236,7 +240,8 @@ passes there). The 1 x 45 deg lead-in on the top ring's inner top edge runs into
 0.6: the epoxy fills it.
 
 Build (once):
-1. Cut the 16 rods to 240 from the McMaster 1274T45 bars (two 6 ft, one 3 ft) and deburr both ends. Check each rod
+1. The 16 rods come to length, 240, with chamfered ends (Misumi PSSFG6-240, 304 with hard chrome, non-magnetic,
+   #501): nothing to cut. Check each rod
    slides through a 6.2 hole of a ring.
 2. Lay the top ring upside down on a flat plate, push the eight rods into its holes until they stand on the plate (the
    rods' tops are flush with the ring's top face), then lower the base ring over their other ends until the rods' ends
@@ -376,8 +381,10 @@ Empty a D magazine at the bench by tipping it rim down over a tray; the cartridg
 
 ## Pulley set screws and witness marks (#482)
 
-- Spot-drill each drive pulley's shaft under its set screws (a 3 mm drill, 0.5 deep, through the set screw holes with
-  the pulley at its place), then fit the set screws with medium-strength threadlocker.
+- Each common shaft comes with a set-screw flat under its drive pulley's hub, and each worm shaft with flats under the
+  worm's and the coupler hub's set screws (Misumi, #501; the 15-10 BoM gives where): no spot-drilling or filing. Turn
+  the pulley so one of its two set screws lands on the flat (the other bears on the round shaft), then fit the set
+  screws with medium-strength threadlocker.
 - Paint a torque-seal stripe across every friction joint after torquing it: the pulley set screws, the shaft collar,
   the spine clamps, the pad arm screws and the StorageTie's screws. A stripe is only a loosening witness: a broken
   stripe means that joint moved. It does not replace the re-teach below: re-teach after ANY stall, stripes intact or

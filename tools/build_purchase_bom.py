@@ -157,8 +157,14 @@ Read481 = {"57155K629": "2026-12-09", "MGN12H_0320_2_2": "2026-12-09", "MGN7H_02
            "91290A013": "2026-12-09", "91290A113": "2026-12-09"}
 # ADDED (#492, fresh reviewer 2026-12-09): order-list prices read on 2026-12-08 by #441's builder (part number -> date)
 Read441 = {"91611A114": "2026-12-08"}
+# ADDED (#501): order-list lines read on 2026-12-09 by builder #501 in the owner's browser (Misumi configurator and
+# mcmaster.com); not reviewed by the storage lead
+Read501 = {pn: "2026-12-09" for pn in ("SSFR6-74-FC17-G36-AG180-SFC62-SG12", "SSFR6-72-FC17-G34-AG180-SFC60-SG12",
+                                        "SSFR8-101-FC61-G10", "SSFR8-58-FC51-G7", "PSSFG6-240", "FABS3-94",
+                                        "HFS5-2020-<L>", "94669A085")}
+Read501Check = "unchecked (read by builder #501 on 2026-12-09 in the owner's browser; not reviewed by the storage lead)"
 TowerVendors = {"McMaster-Carr": "McMaster-Carr", "StepperOnline": "StepperOnline", "VXB": "VXB",
-                "Digi-Key": "Digi-Key", "Amazon": "Amazon"}
+                "Digi-Key": "Digi-Key", "Amazon": "Amazon", "Misumi": "Misumi"}       # CHANGED (#501): Misumi
 # Tower lines that are not Required (storage lead may move more; tell the builder)
 TowerTier1 = {"1528-2526-ND": "range fallback: needed only if the 3 mm pair is too weak behind its slits (#387 bench)"}
 TowerFallbackTier = "Tier 2"
@@ -292,6 +298,9 @@ def Requote(pid):
 
 # Tower lines held after the tower review (#451 pass 1, coordinator 2026-12-08): pn -> reason
 TowerHold = {
+    # ADDED (#501): the storage bars are bought cut to length, so their length waits on the gap reading
+    "HFS5-2020-<L>": "the gap between the lower members' inner faces at each bar is owed (M2, ASSEMBLY.md Mounts); "
+                     "order each bar at that gap less 2, L in the part number",
 }     # storage lead 2026-12-08: the fallbacks are bought only if the primary fails
 # ADDED (#451 final review): order-list lines held by name
 TowerHoldByName = {
@@ -355,7 +364,8 @@ def TowerLines():
                 continue
             if pn in TowerNote:
                 notes = TowerNote[pn] + " " + notes
-            Add(tier, "storage towers", name, vendor, pn, q, unit, price, Read481.get(pn, Read441.get(pn, date)), src,
+            Add(tier, "storage towers", name, vendor, pn, q, unit, price,
+                Read481.get(pn, Read441.get(pn, Read501.get(pn, date))), src,
                 status, notes)
             Lines[-1]["_sec"] = title
     # Cut parts: SendCutSend, held until #427
@@ -436,6 +446,10 @@ def TowerLines():
 # account): unit price at the BoM quantity, deburred where offered, and a note. A "to requote" line it quoted becomes
 # "to buy"; a held line keeps its hold and carries the price in its note.
 Requote461 = "SendCutSend requote 2026-12-08 (#461)"
+# ADDED (#501): the SendCutSend parts whose file #501 changed after #461's quote: pid -> (version, what changed)
+Changed501 = {"15-11": ("v05", "the library rail stops are two ledges of the foot, 4.75 out of its y faces and 6.0 "
+                                "tall, inside corners R0.5 at most; the 4 M3 taps for the old stops (15-17, retired) "
+                                "are gone, so 4 x M5 roll taps remain")}
 NotStocked = (" Drawn at .135 CRS (3.43) since #460 (SendCutSend stocks no 1/8 in mild steel; as #410 did for 15-27).")
 RequotePrices = {
     "15-12": (39.56, "deburred; arrives Dec 12", ""),
@@ -830,6 +844,16 @@ def ApplyRequotePrices():
         if pid in Changed473:            # ADDED (#473)
             Requote473(ln, pid, price, how)
             continue
+        if pid in Changed501:            # ADDED (#501): the file changed after #461's quote
+            ver, what = Changed501[pid]
+            if PartVersion(pid) != ver:
+                Problem("%s: #501 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
+            ln["Status"] = "to requote"
+            ln["Unit price"] = None
+            ln["Price date"] = ""
+            ln["Notes"] = ("REQUOTE %s (#501): %s. %s quoted the previous file at $%.2f each (%s). " % (
+                ver, what, Requote461, price, how)) + ln["Notes"]
+            continue
         if pid in Unchanged473:          # ADDED (#473)
             extra = extra + " %s (#473): %s." % Unchanged473[pid]
         quote = "%s: $%.2f each, %s.%s" % (Requote461, price, how, extra)
@@ -937,8 +961,10 @@ def TowerCrossCheck():
         pn = r.get("Part number", "").strip()
         if r.get("Process", "").startswith("bought") and pn not in ("", "-"):
             n += 1
-            if pn not in order and replaced.get(pn, "") not in order and replaced.get(pn) != "control box list":
-                Problem("%s: bought part %s (%s) is not in %s" % (TowerBomCsv, pn, r["Part"], OrderMd))
+            # CHANGED (#501): a line with one part number per tower ("code (library); code (cartridge)")
+            for pn_ in [re.sub(r" \(.*\)$", "", x.strip()) for x in pn.split(";")]:
+                if pn_ not in order and replaced.get(pn_, "") not in order and                         replaced.get(pn_) != "control box list":
+                    Problem("%s: bought part %s (%s) is not in %s" % (TowerBomCsv, pn_, r["Part"], OrderMd))
     print("tower BoM cross-check: %d bought part numbers traced to the order list" % n)
 
 
@@ -1279,10 +1305,8 @@ def HandLines():
         "stock for these axles")
     # Worm stage, #441 (merged as #456): studs and low head screws replace the housing inserts
     b441 = TowerBomCsv + " (line %s, #441)"
-    Add("Required", s, "Threaded rod M3 x 0.5, DIN 976, 18-8 stainless, 500 mm (4 studs cut 94.4)", "McMaster-Carr",
-        "90024A219", 1, "500 mm length", 8.38, "2026-12-08", b441 % TL("M3 stud"), "to buy",
-        "#441 allows 8.8 steel or A2 stainless; McMaster has no M3 rod in 8.8 or higher (its steel M3 rod is "
-        "50 ksi), so 18-8 (A2); 378 mm in all, threadlocked into the sole, 2 per tower")
+    # REMOVED (#501): the M3 rod 90024A219 cut to 4 x 94.4 in house; the studs are bought to length (Misumi FABS3-94,
+    # the order list's Misumi section)
     Add("Required", s, "Low head socket cap screw M3 x 10, DIN 7984, class 8.8 black oxide (8 used: worm housings to "
         "the soles)", "McMaster-Carr", "93070A067", 1, "pack of 25", 8.17, "2026-12-08", b441 % TL("M3 low head screw"), "to buy",
         "4 per housing from above, tapped in the sole; the kits are DIN 912 socket heads. Length not designed: 10 mm "
@@ -1315,21 +1339,14 @@ def HandLines():
 
     # Tower mounts to the gantry, #442 (merged as #455): from the generated BoM, no bench screws
     bom = TowerBomCsv + " (line %s, #442)"
-    Add("Required", s, "Aluminum extrusion 2020, 6 mm slot: 2 bars cut 459.8", "-", "HFS5-2020 or the owner's stock",
-        2, "cut pieces", None, "", bom % TL("Aluminum extrusion 2020"), "stock first",
-        "from the box's 2020 10-pack (2 sticks spare after the box and the operator panel), else Misumi HFS5-2020; "
-        "cut to the gap between the lower members' inner faces - 2: the gap at each bar is OWED (M2), read it before "
-        "cutting")
+    # REMOVED (#501): the 2020 bars cut in house from the box's stock; bought to length from Misumi once the gap is read
+    # (the order list's Misumi section, held in TowerHold)
     Add("Required", s, "Steel angle 3/4 x 3/4 x 1/8 in, A36 hot rolled, 1 ft, for the bar end angles 15-67 (4 cut 20), "
         "the foot angles 15-81 (2 cut 14.0) and the head plate angles 15-82 (2 cut 14.0, #427)",
         "McMaster-Carr", "9017K424", 1, "1 ft length", 3.71, "2026-12-08", bom % TL("Storage bar end angle", "Lib foot angle", "Lib head angle"), "to buy",
         "cut and drilled in house per each part's STEP and _holes.txt; 136 of the 305 mm length with the saw cuts; "
         "no shorter length is sold")
-    Add("Required", s, "Round spacer, aluminum, 3/8 in OD x 9/16 in, for #10 (cut to 13.65, bore drilled to 5.2)",
-        "McMaster-Carr", "92510A285", 6, "pcs", 1.58, "2026-12-08", bom % TL("Round spacer, aluminum, 3/8"), "to buy",
-        "one per strap sole screw. Its bore is 0.192 in (4.88), so drill it to 5.2 for the M5 and face it to 13.65 "
-        "(ASSEMBLY.md: 20 less the sole's final thickness); deburr both ends (the U cable passes 1.74 from two of "
-        "them). Kept at the modelled 3/8 in OD; the M5-bore 94669A085 is 10 mm OD (1.50 to the cable), $2.64 each")
+    # REMOVED (#501): 92510A285 cut to 13.65 and drilled to 5.2; the stock 14 mm 94669A085 is on the order list
     Add("Required", s, "Shim stock assortment, carbon steel, 9 sheets 8 x 12 in, 0.002 to 0.020 in (0.05 to 0.51 mm)",
         "McMaster-Carr", "9301K5", 1, "assortment", 33.03, "2026-12-08", bom % TL("Shim pack"), "to buy",
         "under the soles' corners (at most 1.6) and as washers under each strap's bar end; cut to size in house. "
@@ -1355,8 +1372,8 @@ def HandLines():
     Add("Required", s, "Library cages and idler guards, PETG prints: 15-98 to 15-101 (top and base rings A and B), "
         "15-102 and 15-103 (fin sockets), 15-104 (4 loose legs), 15-105 and 15-106 (idler guards)", "in house", "-",
         12, "pcs", None, "", bom % TL("Lib cage top ring A", "Lib idler guard") + "; #482", "on hand",
-        "printed in house in PETG; no purchase. The cages' rods (McMaster 1274T45) and lock screws (M3 x 14 thumb screws) are "
-        "on the McMaster lines")
+        "printed in house in PETG; no purchase. The cages' rods (Misumi PSSFG6-240, #501) and lock screws (McMaster "
+        "99607A273) are on the Misumi and McMaster lines")
     Add("Required", s, "M3 x 6 set screws, cup point (4: the cages' locating pins in 15-14)", "-", "-", 4, "pcs", None,
         "", bom.replace("#442", "#482") % TL("M3 set screw"), "stock first",
         "from the screw assortment (order list: screw assortment kits); tapped into 15-14 flush with the tabs' tops")
@@ -1850,6 +1867,8 @@ def Main():
             ln["Lead check"] = LeadCheck[ln["Source"]]
         elif ln["Subsystem"] == "enclosure":
             ln["Lead check"] = "not asked (enclosure paused)"
+        if ln["Vendor part number"] in Read501:      # ADDED (#501)
+            ln["Lead check"] = Read501Check
         # ADDED (#482, storage lead 2026-12-09): the cage rods and lock screws were read by #482's builder and are not
         # reviewed by the storage lead; no line claims a check that did not happen
         lab = Label1209(ln)              # ADDED (#489)
@@ -1860,6 +1879,8 @@ def Main():
             pr, lab = Changed1208(ln)
             Relabelled1208.append((ln["Part"], pr, lab))
             ln["Lead check"] = lab
+        if ln["Subsystem"] == "storage towers" and ln["Vendor part number"] in Changed501 and                 ln["Vendor"].startswith("SendCutSend"):      # ADDED (#501): no price, so no price provenance
+            ln["Lead check"] = "unchecked (changed by #501 after #461's quote; to requote, not reviewed by the storage lead)"
         if ln["Part"] == CageLock489[0]:     # ADDED (#489)
             if ln["Vendor part number"] != CageLock489[1]:
                 Problem("cage lock: the order list names %s, the ruling %s" % (ln["Vendor part number"], CageLock489[1]))
