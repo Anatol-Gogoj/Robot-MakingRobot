@@ -4638,8 +4638,9 @@ FX = dict(
     FootAngleScrewL=(10.0, 10.0),
     # ADDED (#500, storage lead's seating and prying gates, 2026-12-09): the sole screw is M5 x 10 over an ISO 7089
     # washer (FootAngleWasher) and one DIN 988 5 x 10 shim ring (FootAngleShim) under it (head, washer, shim, angle), so
-    # 8.7 of it lies under the shim, the tip stays inside the sole's bottom at ISO 4762's longest (js15, FootAngleLenTol)
-    # and the MIC-6 thread holds the highest preload; both screws at FootAngleTorque (N.m) with a torque screwdriver,
+    # 8.7 of it lies under the shim; the two sole screws are selected by caliper at 10.00 or longer (storage lead
+    # 2026-12-09: the worst corner is gated, never a nominal basis), so the MIC-6 thread holds the highest preload at the
+    # shortest (10.00) and the tip stays inside the sole's bottom at ISO 4762's longest (js15, FootAngleLenTol); both screws at FootAngleTorque (N.m) with a torque screwdriver,
     # +-FootAngleTorqueTol (its rating, ASSUMED until the tool is read at order), on top of Mat TorqueK
     FootAngleWasher=1.0, FootAngleShim=0.3, FootAngleLenTol=0.29, FootAngleTorque=1.34, FootAngleTorqueTol=0.06,
     # (the out leg stays inside the LibraryTower keep-in at y 160.0 / 222.0: 21.475 at most)
@@ -4726,7 +4727,6 @@ def FootAngleClamp(fFa, lLeg, wLeg, bF):
     under = FX["FootAngleScrewL"][1] - FX["FootAngleWasher"] - FX["FootAngleShim"] - t     # thread in the sole
     eng = under - Mat["LeadIn"]["M5"]
     strip = math.pi * 5.0 * eng / 2.0 * 0.58 * Mat["SoleYield"]
-    stripShort = math.pi * 5.0 * (eng - FX["FootAngleLenTol"]) / 2.0 * 0.58 * Mat["SoleYield"]
     kLo, kHi = Mat["TorqueK"]
     tq = FX["FootAngleTorque"]
     pLo = tq * (1.0 - FX["FootAngleTorqueTol"]) * 1000.0 / (kHi * 5.0)
@@ -4748,10 +4748,11 @@ def FootAngleClamp(fFa, lLeg, wLeg, bF):
                  FX["FootAngleWasher"], FX["FootAngleShim"], FX["FootAngleTorque"], 100 * FX["FootAngleTorqueTol"], kLo,
                  kHi, pLo / need[1], pLo / need[0], eng, pHi, strip, Mat["StripSF"],
                  strip / Mat["StripSF"], tip, tipLong, FX["FootAngleLenTol"], "ok" if ok and tipLong >= -1e-9 else "FAILED"),
-             "  %-62s reported, not gated (storage lead's nominal basis): at ISO 4762's shortest the thread engages %.2f, "
-             "strip / %.1f = %.0f against the highest preload %.0f (x%.2f)" % (
-                 "", eng - FX["FootAngleLenTol"], Mat["StripSF"], stripShort / Mat["StripSF"], pHi,
-                 stripShort / Mat["StripSF"] / pHi),
+             "  %-62s the two sole screws are selected by caliper at %.2f or longer (ASSEMBLY.md): the band's shortest "
+             "(%.2f) engages %.2f, strip / %.1f = %.0f >= the highest preload %.0f; its longest (%.2f, js15) leaves the "
+             "tip %.2f inside the sole's bottom; both ends gated above" % (
+                 "", FX["FootAngleScrewL"][1], FX["FootAngleScrewL"][1], eng, Mat["StripSF"], strip / Mat["StripSF"],
+                 pHi, FX["FootAngleScrewL"][1] + FX["FootAngleLenTol"], tipLong),
              "  %-62s the bend's outside radius %.2f faces the foot-to-sole corner (the inside radius %.2f faces away "
              "from both): each leg bears flat from %.2f out, so 15-11's edge break (SendCutSend's 0.25) sits in the "
              "void; no edge break or stand-off is needed (the model: the angle touches the foot and the sole, no "

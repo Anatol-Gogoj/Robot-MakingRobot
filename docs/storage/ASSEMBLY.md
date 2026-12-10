@@ -65,7 +65,7 @@ plate):
 4. The worm unit (Worm stage), then the upper housing half, its 2 studs and the motor's 4 screws, which join the
    motor wall's two halves. The motor wall splits at the worm axis, so the motor goes in and
    comes out from above with the worm (#441); it no longer needs +x room past the cartridge housing.
-5. The spine: foot, tube and fin as above; the foot's two bent angles 15-81 (v02, #500: bare 1008 CRS, wipe them with light oil at assembly, as they stay indoors; each takes a one-time set as its screws pull it flat on both faces, so do not straighten them by hand; the sole screw is an M5 x 10 with, from the head down, an M5 washer and a DIN 988 5 x 10 x 0.3 shim ring, then the angle; all four screws at 1.34 N.m with the torque screwdriver; 1 x M5 into the foot's y face and 1 x M5 into
+5. The spine: foot, tube and fin as above; the foot's two bent angles 15-81 (v02, #500: bare 1008 CRS, wipe them with light oil at assembly, as they stay indoors; each takes a one-time set as its screws pull it flat on both faces, so do not straighten them by hand; the sole screw is an M5 x 10, chosen by caliper at 10.00 long or longer, with, from the head down, an M5 washer and a DIN 988 5 x 10 x 0.3 shim ring, then the angle; all four screws at 1.34 N.m with the torque screwdriver; 1 x M5 into the foot's y face and 1 x M5 into
    the sole each) and the fin's 2 x M4 into the tube's -x wall (#427). Then the rails with their blocks (screw the rails to the tube on the bench
    first: rail A's lower screws are 13.46 from the lower housing, against about 18 for a 2.5 key; review #451), the rail stops (2 x M3 each into the foot), the carriage plates (all 8 M3 block screws first; plate A's +x column flat heads, flush with its outer face, because at the lowest pads the worm housing stands 2.1 in front of plate A; the rest socket heads, #427), the bias bar (4 x M4 flat head from plate A's outer face) and tabs (3 x M3 each from the plate's outer face: flat heads on A, socket heads on B). Then each pad arm (#440): its root block onto the plate's ear (2 x M4 x 25 socket head, from the block's free face), then the arm against the block with its notched root pressed onto the plate (2 x M3 x 25 flat head, from the block's -x face through the arm, a washer and an M3 nut on the arm's +x face, #473; reach the nuts with the cages off and pad A (B) parked at 231.1, After a stall), then the disc (2 x M3 flat head into the arm's top edge) and the ring (3 x M3 flat head into the disc, #427). The arm covers block screw heads (two on A, one on B), so take the arm off before those screws.
 6. The head plate with its cheeks on their 4 draw screws (M3 x 14, backed off: the cheek tops 2.5 under the plate),
@@ -432,7 +432,7 @@ one and pull F = T / L. Wear eye protection with the small keys. (Storage lead's
 | Joint (Threadlocker and torques row) | Key | Torque | Arm | Scale reading |
 |---|---|---|---|---|
 | Library tube on the foot's spigot, 2 x M5 x 16 | 4 mm | 4.5 N.m | 75 mm | 60.0 N, 6.12 kg |
-| Library foot angles 15-81 to the foot and the sole, 4 x M5 x 10 (#500): NOT by the scale: with the torque screwdriver set to 1.34 N.m (+-6 % or better); each sole screw's stack is head, M5 washer, 0.3 shim ring, angle | 4 mm bit | 1.34 N.m | - | - |
+| Library foot angles 15-81 to the foot and the sole, 4 x M5 x 10 (#500): NOT by the scale: with the torque screwdriver set to 1.34 N.m (+-6 % or better); each sole screw's stack is head, M5 washer, 0.3 shim ring, angle; caliper each sole screw first and use one 10.00 long or longer | 4 mm bit | 1.34 N.m | - | - |
 | Cartridge spigot and saddle to the base bar, M5 x 90 | 4 mm | 4.0 N.m | 75 mm | 53.3 N, 5.44 kg |
 | Library pad arm root block to the plate's ear, 2 x M4 x 25 | 3 mm | 2.0 N.m | 60 mm | 33.3 N, 3.40 kg |
 | Cartridge tube on the spigot, 2 x M4 x 6 | 3 mm | 1.35 N.m | 60 mm | 22.5 N, 2.29 kg |
@@ -452,7 +452,7 @@ covers the table: then add one to the purchase BoM as "check first" (#494).
 | Joint | Screws | Torque | Threadlocker |
 |---|---|---|---|
 | Library tube on the foot's spigot | 2 x M5 x 16, through the fin | 4.5 N.m | medium strength |
-| Library foot angles 15-81 to the foot and the sole (#500) | 4 x M5 x 10; each sole screw over an M5 washer and a 0.3 shim ring | 1.34 N.m with the torque screwdriver (+-6 %: the seating and prying gate below, and no more: the sole's MIC-6 thread) | none |
+| Library foot angles 15-81 to the foot and the sole (#500) | 4 x M5 x 10; each sole screw over an M5 washer and a 0.3 shim ring, and calipered 10.00 or longer | 1.34 N.m with the torque screwdriver (+-6 %: the seating and prying gate below, and no more: the sole's MIC-6 thread) | none |
 | Cartridge spigot and saddle to the base bar | 1 x M5 x 90, axial | 4.0 N.m | medium strength |
 | Cartridge tube on the spigot | 2 x M4 x 6, from the -x face | 1.35 N.m | medium strength |
 | Library pad arm root block to the plate's ear (#440) | 2 x M4 x 25 socket head, from the block's free face | 2.0 N.m | medium strength |

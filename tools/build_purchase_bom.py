@@ -741,7 +741,8 @@ def Apply500():
         "CHECK AT ORDER (#500): 2 used, one under the washer of each foot angle sole screw (head, washer, shim, angle), "
         "so the M5 x 10's tip stays inside the sole's bottom; the OD must be 10 or under (over the washer's seat on the "
         "6.1 hole is fine; larger than the washer is not). Not read: McMaster's page was empty and Misumi refused the "
-        "agent (2026-12-09); estimate under $10 (McMaster or Misumi). The M5 washers come from the M5 kit",
+        "agent (2026-12-09); estimate under $10 (McMaster or Misumi). The M5 washers come from the M5 kit; the two "
+        "sole M5 x 10 are chosen by caliper at 10.00 or longer from the kit, so keep 4 or more M5 x 10 in it",
         "unchecked (#500)")
     # the pad arm root blocks 15-64 and 15-84: SendCutSend CNC 6061, no longer sawn and drilled from McMaster bar
     bar = [ln for ln in Lines if ln["Subsystem"] == "storage towers" and ln["Vendor part number"] == "8975K618"]
