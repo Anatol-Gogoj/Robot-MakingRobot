@@ -474,8 +474,10 @@ there (`BeamPigtail`, `JunctionBoards`, `LibJunction`; control box lead and stor
   3 SIGNAL). Every plug is tied to its tray within 30 mm, since PH has no positive latch.
 - L-J: five boards (west to east E3, E2, E1, RA, RB) stand on edge in a printed PETG tray, 15-138. The tray sits on
   strap J5's top (z 23.43), under C's magazine seat and west of the cartridge worm motor. A free-space probe found
-  it at all 13 states of both towers; the strip beside the spine foot has no room. The tray is held by VHB-class
-  foam tape, with pockets over J5's M5 heads, so J5's screws are torqued before the tray goes on.
+  it at all 13 states of both towers; the strip beside the spine foot has no room. The tray has pockets over J5's
+  screws and is held by hand-fitted printed hooks over J5's long edges, x 155..171, out of J5's clamp (no tape: the
+  storage lead takes no bond credit, plugging pushes the tray 10 to 20 N, and J5's screws must stay reachable). A
+  rigid hook takes J5's north edge and a snap leg its south edge; the tray lifts off by hand.
 - Each board's cable is landed in its screw block at the bench, with a 0.34 mm2 ferrule on each conductor. A board
   lifts straight out of its slot for service, since its screws face the next board.
 - Cables (`BeamCables`): LibraryA's Belden 8771 becomes an Encore C0763A.41.10 (6 x 22 AWG, overall foil and drain,
@@ -483,20 +485,21 @@ there (`BeamPigtail`, `JunctionBoards`, `LibJunction`; control box lead and stor
   UL is full (4 cables), so the emitter feed rides in A's cable. LibraryB stays on 8771.
 - `CablePaths` `BeamLib` now starts at L-J (tie LJS on the tray, L3 on bar M); `PigtailLib` is the pigtails' path
   from the head plate's hole down the conduit and along the band to the tray (ties L1, L2, LJP).
-- Emitters: all four emitters ride one switched bus (E1, E2, E3, linked by Adafruit 4046 plug-to-tinned-lead
-  cables) for #504's emitter-off self-test. `BeamPlaces` `EmitterFeed` names that bus. A dead feed darkens every
+- Emitters: all four emitters ride one switched bus (E1, E2, E3; each link an Adafruit 4336 plug-to-plug from a
+  board's jack into an Adafruit 4046, whose tinned leads go into the next board's screw block) for #504's emitter-off
+  self-test. `BeamPlaces` `EmitterFeed` names that bus. A dead feed darkens every
   emitter, so every beam reads broken: the safe side.
 - Sense (`BeamWiring` `SenseGap`): each receiver's 4.7 k pull-up is on its board. A break between the board and the
-  box reads broken (#483's 47 k pull-down at the Mega), but a break on the receiver side (the element's lead, a
-  0.1 in joint, the PH plug pulled) reads CLEAR. #504's emitter-off self-test in `rmr_towers::home()` closes that.
-  Until #504's firmware is flashed, operating rule 25 applies.
+  box reads broken only with #483's 47 k pull-down at the Mega (#391, open), but a break on the receiver side (the element's lead, a
+  0.1 in joint, the PH plug pulled) reads CLEAR. #504's emitter-off self-test in `rmr_towers::home()` closes that,
+  and it is a hard precondition (operating rule 25): L-J's library beam wiring is not connected to the Mega until #504's
+  firmware is flashed.
 - C's two receivers keep their solder splice at the top of C's riser and today's wiring (storage lead, 2026-12-09).
   No fixed place on the cartridge tower reaches UL with a board: the spine's -x face is walled off by the carriages
   and the bridge, and at the riser the wedge between C's tube and `RigidX` is under 10.2 x 18. They move to a
   junction on the spine's -x face in the C lift-out issue, which also re-places CB2.
 - Owed: the 5971 screw block's wire range (if a 0.34 mm2 ferrule does not fit, a WAGO 221-413 joins the conductor
-  to a 4046's tinned lead); the Encore datasheet; the 4046's gauge and mating end (Digi-Key lists it as a plug, like
-  the 4336's).
+  to a 4046's tinned lead); the Encore datasheet; the 4046's gauge; the hooks' fit on J5 (a bench print first).
 
 | Value | Revision N | Revision P |
 |---|---|---|
@@ -506,7 +509,7 @@ there (`BeamPigtail`, `JunctionBoards`, `LibJunction`; control box lead and stor
 | `CableTies` | `BeamLib` L1 to L7 | `PigtailLib` L1, L2, LJP; `BeamLib` LJS, L3 to L7 |
 | `KeepIns` | none for L-J | `BeamJunction` (`CableRoutes` group, cut by `CartridgeTower`); four `SensorCableRoute` boxes round the tray |
 | `BeamWiring` `Poles` | 3 per beam at P-UL | 5 for LibraryA (5 V, signal, 0 V, 5 V Sw, 0 V Sw), 3 for the others |
-| Operating rules | 24 | 25: the hand block check before every tower home until #504 is flashed |
+| Operating rules | 24 | 25: L-J's library wiring not connected to the Mega until #504 is flashed; the hand block check after plug work as commissioning |
 
 ## Source tags
 
@@ -1158,11 +1161,14 @@ plate as steel). That is 0.27 kg static per tower.
     idler a shield on its -x face (15-106). The D-side top idler and the top span between the two are not guarded (the
     head's D work volume comes down to 332.7 beside it, and C1's beam lead runs 1.9 over the span): keep hands off the
     cartridge tower's top while it runs.
-25. Revision P (#502), TEMPORARY until #504's firmware is flashed: a receiver-side break at the library beams (the
-    element's lead, a 0.1 in joint, a PH plug pulled at L-J) reads clear, not broken, and a home on it runs the
-    column into its top stop (rule 11's inspection). Before every tower home after any plug work at L-J or P-UL,
-    block each beam by hand and read `M757` = 1, then unblock it and read 0. A beam that fails either reading is not
-    homed on. #504 makes `rmr_towers::home()` refuse a home unless every beam reads broken with the emitters off.
+25. Revision P (#502), a hard precondition (storage lead, 2026-12-09): a receiver-side break at the library beams
+    (the element's lead, a 0.1 in joint, a PH plug pulled at L-J) reads clear, not broken, and a home on it drives the
+    column into its top stop and loads its worm wheel (rule 11's inspection). L-J's library beam wiring is not
+    connected to the Mega until #504's firmware is flashed: its emitter-off self-test makes `rmr_towers::home()` refuse
+    a home unless every beam reads broken with the emitters off. Until then the library beams stay on #483's wiring,
+    or the U tower is not homed. After any plug work at L-J or P-UL, the commissioning check (not the safeguard):
+    block each beam by hand in turn and read `M757`: that beam's key (A, B, C1, C2) reads 1 and every other key 0;
+    unblock it and all read 0 (a swapped A and B receiver plug fails it).
 
 ## Manufacturing rules
 

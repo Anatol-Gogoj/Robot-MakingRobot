@@ -318,8 +318,10 @@ BeamWiring = dict(
     # at the Mega); a break between the board and the receiver (the element's lead, a 0.1 in joint, the PH plug pulled)
     # reads CLEAR. Only #504's emitter-off self-test catches that, so it is a precondition (OperatingRules)
     SenseGap="library beams (#502): a receiver-side break (element lead, 0.1 in joint, PH plug) reads clear, not "
-             "broken; #504's emitter-off self-test in rmr_towers::home() closes it; until #504 is flashed, the hand "
-             "block rule (OperatingRules) before every tower home. C's receivers keep their splice and today's scheme",
+             "broken; a box-side break reads broken only with #483's 47 k pull-down at the Mega (#391, open); "
+             "#504's emitter-off self-test in rmr_towers::home() closes the receiver side, so L-J's library wiring is not "
+             "connected to the Mega until #504's firmware is flashed (OperatingRules, a hard precondition; storage lead, "
+             "2026-12-09). C's receivers keep their splice and today's scheme",
 )
 
 # ------------------------------------------------------------------------------------------ beams (#387)
@@ -648,13 +650,17 @@ BeamPigtail = dict(
                     "LED behind 4.7 k from a 74LVC1G04 inverter (lit while SIGNAL is LOW); green ON LED behind 47 k; "
                     "25.3 x 18.0 x 10.2 mm, 3.1 g (adafruit.com/product/5971 and its schematic); Digi-Key $4.50, 77 in "
                     "stock, read 2026-12-09"),
-    # the emitter boards' link: a PH plug into one board's jack, its three tinned leads into the next board's screw
-    # block, one per screw (a jack-to-jack link would leave only two emitter jacks in the chain). Digi-Key lists it
-    # as "Rectangular Plug to Individual Wire Leads", the same end as the 4336's plug-to-plug, so it mates the board's
-    # jack (ASSUMED from that listing; the gauge is not stated)
+    # the emitter boards' link (CHANGED, #502 review): an Adafruit 4336 plug-to-plug from one board's jack into an
+    # Adafruit 4046, whose three tinned leads go into the next board's screw block, one per screw (a jack-to-jack link
+    # would leave only two emitter jacks in the chain). The 4046's end is a "JST PH 3-pin cable socket", the inline
+    # mate of a STEMMA cable's plug (adafruit.com product 4046, read 2026-12-09), not of a board's jack; the 4336's two
+    # plugs are the STEMMA boards' (product 4336)
     Link=dict(Vendor="Adafruit", PartNumber="4046", DigiKey="1528-2826-ND", Price=0.95, Length=200.0,
-              Note="JST PH 2mm 3-Pin Socket to Color Coded Cable, 200 mm, tinned leads; Digi-Key $0.95, 926 in stock, "
-                   "read 2026-12-09; wire gauge not stated"),
+              Note="JST PH 2mm 3-Pin Socket to Color Coded Cable, 200 mm, tinned leads, the inline mate of a STEMMA "
+                   "cable's plug; Digi-Key $0.95, 926 in stock, read 2026-12-09; wire gauge not stated"),
+    LinkPlug=dict(Vendor="Adafruit", PartNumber="4336", DigiKey="1528-4336-ND", Price=0.75, Length=100.0, Awg=22,
+                  Note="JST PH 2mm 3-pin Plug-Plug Cable, 100 mm, 22 AWG, red power, black ground, white signal, "
+                       "for STEMMA boards; Digi-Key $0.75, 1,471 in stock, read 2026-12-09"),
     # the board's 3D envelope (ASSUMED but for the outline): the jacks face out of its two short ends (along L), the
     # screw block on one long edge (W); a mated PH plug and its wires' bend take PlugOut beyond each short end, the
     # cable's conductors TermOut beyond the long edge
@@ -662,7 +668,7 @@ BeamPigtail = dict(
     TieWithin=30.0,          # control box lead: every PH plug and every cable tied within this of its board
     # OWED until a board is in hand: the screw block's wire range. The cables' conductors take 0.34 mm2 (22 AWG)
     # ferrules (control box lead); if one does not fit the 2.54 mm block, the fallback is a WAGO 221-413 joining the
-    # conductor to the tinned lead of an Adafruit 4046 plugged into the jack (whose mating type and gauge are unread)
+    # conductor to the tinned lead of an Adafruit 4046 on a 4336 in the jack (the 4046's gauge is unread)
     BlockRange="OWED",
 )
 # The cables from L-J to UL (control box lead, 2026-12-09). UL is full (4 cables), so the emitters' switched feed
@@ -998,12 +1004,15 @@ OperatingRules = [
     "with its pad), so an empty D magazine's first landing is its rim. A D swap runs with the head parked at the back "
     "right (machine X >= 724, Y at its rear end) and D's pad at its lowest (C empty): lift D straight out (its stack "
     "rides its ledges), seat an empty D (notch over the tongue), then refill C by hand, G28 A, M758 A<nC> and M757.",
-    "Revision P (#502), TEMPORARY until #504's firmware is flashed: the library beams' pull-ups sit on their junction "
-    "boards at L-J, so a receiver-side break (the element's lead, a 0.1 in joint, a PH plug pulled) reads clear, not "
-    "broken (BeamWiring SenseGap), and a home on it runs the column into its top stop (rule 11's inspection). #504 "
-    "makes rmr_towers::home() refuse a home unless every beam reads broken with the emitters off. Until then, before "
-    "every tower home after any plug work at L-J or P-UL: block each beam by hand and read M757 = 1, then unblock it "
-    "and read 0. A beam that fails either reading is not homed on.",
+    "Revision P (#502), a hard precondition (storage lead, 2026-12-09): the library beams' pull-ups sit on their "
+    "junction boards at L-J, so a receiver-side break (the element's lead, a 0.1 in joint, a PH plug pulled) reads "
+    "clear, not broken (BeamWiring SenseGap), and a home on it drives the column into its top stop and loads its worm "
+    "wheel (rule 11's inspection). L-J's library beam wiring is not connected to the Mega until #504's firmware (the "
+    "emitter-off self-test in rmr_towers::home(), which refuses a home unless every beam reads broken with the emitters "
+    "off) is flashed. Until then the library beams stay on #483's wiring, or the U tower is not homed. After any plug "
+    "work at L-J or P-UL, the commissioning check (not the safeguard): block each beam by hand in turn and read M757: "
+    "that beam's key (A, B, C1, C2) reads 1 and every other key 0; unblock it and all read 0 (a swapped A and B "
+    "receiver plug fails it).",
 ]
 # The cartridge body's bore against the pad: the bore must be at least the pad's r 40 plus 0.5. The owner's fix
 # (2026-11-28) is a bore of r 41 (SleeveID 82), issue #281, after this interface merges; the pad stays at r 40.
@@ -1471,8 +1480,13 @@ IMotorRoute = [
 # the bench, so a board lifts straight out of its slot for service (its screws face the next board). The floor is
 # FloorT thick with pockets from below over J5's M5 screws (Pockets: x, y, size along x and y; PocketH deep): each
 # head stands on two M5 washers (OD 10), 7.0 tall in all (build_belt_elevator.py MountChecks), so a pocket takes the
-# washers with 1.0 round them and the head with 1.0 over it. The tray is
-# held on J5 by VHB-class foam tape (storage lead, 2026-12-09), so J5's screws are torqued before it goes on. A tie bar
+# washers with 1.0 round them and the head with 1.0 over it. CHANGED (storage lead, 2026-12-09: no tape, no bond
+# credit; plugging pushes the tray 10 to 20 N, and J5's screws must stay reachable): the tray is held by hand-fitted
+# printed hooks over J5's long edges (Hold), out of J5's clamp: at x Hold X, west of bar M (x 174..194) and 3.8 off
+# spacer J51 (y 221.24..230.76), with nothing under J5's heads. A rigid hook takes J5's north edge; a snap leg, hung from
+# the south tie bar's top so it is long enough to flex, takes its south edge. Fit: hook the north lip under J5 with the
+# tray tilted, then lower the south side until the snap clicks. Remove: press the snap leg's foot outward (-y), lift the
+# south side and unhook the north lip; the tray comes off by hand to reach J5's screws. A tie bar
 # at each end (TieBarT x TieBarH, tie slots TieSlot wide x tall at each board) takes the PH plugs' and the cables' ties
 # within BeamPigtail TieWithin. X0 keeps
 # 0.5 off the library tower's keep-in (x <= 137 at y <= 222). The pocket over J5's T-nut screw (x 184) is 16 long:
@@ -1480,13 +1494,20 @@ IMotorRoute = [
 LibJunction = dict(X0=137.5, Y0=216.0, Z0=StorageBars["H"] + StrapT, Rib=1.2, Slot=10.4, RibH=8.0, FloorT=9.0,
                    TieBarT=3.0, TieBarH=10.0, PlugZone=9.0, Slots=("E3", "E2", "E1", "RA", "RB"),
                    Pockets=[(160.0, 226.0, 12.0, 12.0), (184.0, 226.0, 15.0, 12.0)], PocketH=8.0,
-                   TieSlot=(4.0, 2.5), Finger=20.0, FingerH=30.0, Lift=30.0)
+                   TieSlot=(4.0, 2.5), Finger=20.0, FingerH=30.0, Lift=30.0,
+                   # the hold: hooks at x X; each lip Lip under J5 (from its edge), LipT thick, LipGap under J5's
+                   # bottom; legs LegT thick, the snap leg LegGap off the tray's south face; Release free outside the
+                   # snap leg's foot; checked against PlugN (a PH plug's push or pull, storage lead) with PETG's
+                   # yield SigmaY and a repeated-snap strain limit StrainMax (both ASSUMED, from memory)
+                   Hold=dict(X=(155.0, 171.0), Lip=1.4, LipT=1.3, LipGap=0.1, LegT=1.6, LegGap=0.5, Release=1.5,
+                             PlugN=20.0, SigmaY=50.0, StrainMax=0.015))
 _LJ = LibJunction
 _LJ["X1"] = _LJ["X0"] + len(_LJ["Slots"]) * (_LJ["Slot"] + _LJ["Rib"]) + _LJ["Rib"]                    # 196.7
 _LJ["Y1"] = _LJ["Y0"] + 2 * (_LJ["TieBarT"] + _LJ["PlugZone"]) + BeamPigtail["Board"]["Size"][0]      # 265.3
 _LJ["ZF"] = _LJ["Z0"] + _LJ["FloorT"]                                                                   # 32.429
-LibJunctionKeep = ("box", _LJ["X0"] - 0.5, _LJ["X1"] + 0.3, _LJ["Y0"] - 2.0, _LJ["Y1"] + 0.7,
-                   _LJ["Z0"], 51.0)    # z <= 51: 0.85 under the cartridge worm motor (z >= 51.85)
+LibJunctionKeep = ("box", _LJ["X0"] - 0.5, _LJ["X1"] + 0.3, _LJ["Y0"] - 2.5, _LJ["Y1"] + 0.7,
+                   StorageBars["H"] - 1.5, 51.0)    # z <= 51: 0.85 under the cartridge worm motor (z >= 51.85); down
+                                                    # to the hooks' lips under J5 (StorageMounts cuts J5 out of it)
 
 
 def LibJunctionSlotX(i):
@@ -1547,7 +1568,7 @@ CableTies = dict(
     # LJP on its south tie bar); the library cables start at L-J (LJS on its south tie bar) and keep L3 on bar M
     PigtailLib=[("L1", (110.0, 189.0, 12.35), "base"), ("L2", (160.0, 189.0, 12.35), "base"),
                 ("LJP", (167.1, 217.5, _LJ["ZF"] + _LJ["TieBarH"]), "JunctionTrayLib")],
-    BeamLib=[("LJS", (184.5, 217.5, _LJ["ZF"] + _LJ["TieBarH"]), "JunctionTrayLib"),
+    BeamLib=[("LJS", (176.0, 217.5, _LJ["ZF"] + _LJ["TieBarH"]), "JunctionTrayLib"),
              ("L3", (187.0, 199.0, 20.5), "BarM"), ("L4", (220.0, 209.0, 12.35), "base"),
              ("L5", (250.0, 209.0, 6.0), "base"), ("L6", (248.5, 182.5, 45.0), "BasePostCD2"),
              ("L7", (250.5, 182.5, 140.0), "MagazineSeatCBack")],      # CHANGED (#475): under C's new tube foot
@@ -1595,7 +1616,7 @@ CablePaths = dict(
                  # (z 23), onto the cartridge sole's back wing (z 15), then z 10.5 over the cartridge sole at x 251
                  # (its top 6.35 + the cable's r 3.0, OD ASSUMED 6.0, + 1.15; control box lead 2026-12-07)
                  # CHANGED (#502): from L-J's boards over their tops, down past the south tie bar to the band
-                 Points=[(184.5, 240.65, 53.0), (184.5, 222.0, 53.0), (184.5, 217.5, 45.4), (184.5, 214.0, 40.0),
+                 Points=[(176.0, 240.65, 53.0), (176.0, 222.0, 53.0), (176.0, 217.5, 45.4), (176.0, 214.0, 40.0),
                          (187.0, 203.0, 23.0), (194.0, 209.0, 23.0), (200.0, 209.0, 15.0), (236.0, 209.0, 15.0),
                          (244.0, 209.0, 10.5), (251.0, 209.0, 10.5), (251.0, 182.5, 10.5), (251.0, 182.5, 184.3),
                          (_WallX, 185.2, 184.3)],

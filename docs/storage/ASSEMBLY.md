@@ -378,15 +378,20 @@ Empty a D magazine at the bench by tipping it rim down over a tray; the cartridg
 
 The library side of the beams plugs together; nothing is soldered there. Parts: the six library-tower 2167 elements
 (their leads end in factory-crimped 0.1 in male pins), Adafruit 826 extension jumpers (how many each element needs:
-the check report's Beam junction section), six Adafruit 3894 pigtails, five Adafruit 5971 boards, two Adafruit 4046
-links, the tray 15-138, VHB-class foam tape, 0.34 mm2 ferrules and 2.5 mm cable ties. INTERFACE.md, revision P,
-has the layout.
+the check report's Beam junction section), six Adafruit 3894 pigtails, five Adafruit 5971 boards, two board links
+(each an Adafruit 4336 plug-to-plug and an Adafruit 4046), the tray 15-138, 0.34 mm2 ferrules and 2.5 mm cable ties. INTERFACE.md, revision P, has the layout.
 
-1. Torque strap J5's three screws first (Mounts): the tray covers them. To reach them later, the tray comes off by
-   cutting its tape with a putty knife.
-2. Tray: clean J5's top and the tray's underside with isopropyl alcohol, lay the tape on the tray's underside
-   around its two pockets, set the tray on J5 with the pockets over J5's screw heads and the tray's south edge on
-   J5's south edge, and press for 30 s. Wait 24 h before the first plugging. Hold the tray while plugging.
+**Precondition (storage lead, 2026-12-09):** L-J's library beam wiring is not connected to the Mega until #504's
+firmware (the emitter-off self-test in `rmr_towers::home()`) is flashed. On this wiring a broken element lead or a
+pulled PH plug reads clear, and a home on it drives the column into its top stop and loads its worm wheel. Until #504 is
+flashed, the library beams stay on #483's wiring, or the U tower is not homed.
+
+1. Torque strap J5's three screws first (Mounts). The tray covers two of them; it comes off by hand to reach them.
+2. Tray: no tape and no tools. Tilt the tray north side down, hook its north lip under J5's north edge, then lower
+   the south side, its pockets over J5's screw heads, until the snap leg clicks under J5's south edge. To remove it,
+   press the snap leg's foot outward (south), lift the south side and unhook the north lip. Print one tray and fit it
+   before printing the final one: the snap should click with a firm press and the tray should not rock. Hold the
+   tray while plugging.
 3. At the bench, for each library-tower element: plug its pins into the 826 extensions and those into a 3894,
    colour to colour (red to red, black to black, white to white). An emitter has no white lead, so the 3894's white
    socket stays empty in its own housing. Label each 3894's plug with its element (A Rx, A Tx, B Rx, B Tx, B1 Tx,
@@ -400,16 +405,18 @@ has the layout.
      neighbouring conductors); E1 takes 5 V Sw on VIN and 0 V Sw on GND, its SIGNAL screw empty. Fold the sixth
      conductor and the drain back and insulate them.
    - LibraryB's Belden 8771: RB takes 5 V, signal B and 0 V. Fold the drain back and insulate it.
-   - The links: a 4046's plug into E1's north jack, its leads into E2's screw block (red VIN, white SIGNAL, black
-     GND); a second from E2's north jack into E3's block.
+   - The links: a 4336's one plug into E1's north jack, its other plug into a 4046's socket, and the 4046's leads
+     into E2's screw block (red VIN, white SIGNAL, black GND); a second link from E2's north jack into E3's block. The
+     4046's socket mates a cable's plug, not a board's jack, so it never goes into a board.
    If a ferrule does not fit the board's 2.54 mm block, stop: the fallback is a WAGO 221-413 joining the conductor to
-   a 4046's tinned lead, with the 4046 in the jack (control box lead).
+   a 4046's tinned lead, with the 4046 on a 4336 in the jack (control box lead).
 6. Seat the boards in their slots, west to east E3, E2, E1, RA, RB, terminal block up, and plug each pigtail into
    its jack. Tie each plug's wires through its tie bar's slot, and the two cables at LJS on the south tie bar, then
    at L3 on bar M. No plug or cable hangs on a board.
-7. Until #504's firmware is flashed (INTERFACE.md, operating rule 25): before every tower home after any plug work
-   at L-J or P-UL, block each beam by hand and read `M757` = 1, then unblock it and read 0. A pulled PH plug or a
-   broken element lead reads clear, not broken, until #504 tests the emitters off.
+7. Commissioning check after any plug work at L-J or P-UL (INTERFACE.md, operating rule 25), not the safeguard:
+   block each beam by hand in turn and read `M757`: that beam's key (A, B, C1, C2) reads 1 and every other key 0;
+   unblock it and all read 0. A swapped A Rx and B Rx plug (the same plug at RA's and RB's north jacks) fails this. The safeguard is #504's self-test, which
+   must be flashed before this wiring is connected (the precondition above).
 
 C's two receivers keep their solder splice at the top of C's riser (3 joints each) until the C lift-out issue moves
 them to a junction on the spine's -x face. Each splice also takes a 4.7 k from the receiver's output (white) to its
