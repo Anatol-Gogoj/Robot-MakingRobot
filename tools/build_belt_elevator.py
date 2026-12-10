@@ -980,9 +980,14 @@ LA = dict(
     # on a step milled into the top's -x corner (ShaftStep: its floor z, open to the -x face; no counterbore to break
     # out), its hole ShaftHoleN drilled from both faces (SendCutSend CNC: a hole up to .500 in may be 8 x its diameter
     # deep, sendcutsend.com/guidelines/cnc-machining, read 2026-12-10), the two halves offset at most 2 x CncTol
-    ShaftFlangeT=6.0, ShaftGap=1.0, ShaftFloat=0.2, ShaftBodyX0=96.65, CncTol=0.127, ShaftStep=52.0,
-    ShaftTabs=(("P", (129.0, 136.9, 199.0, 208.53), (133.0, 203.765)),),
-    ShaftScrewN=(99.7, 203.765, 50.0), ShaftCbore=(6.5, 3.0), ShaftHoleN=3.6, ShaftTorqueN=0.2,
+    # CHANGED (#497, after #502's SensorCableRoute box at x 131..137, y >= 197; storage lead's option (1),
+    # 2026-12-10): the M4's tab goes +y of the body (ShaftTabs), 1.0 + CncTol off plate B (x <= 121.7) and inside x 130;
+    # the bore's uplift then sits off the screws' line, so a compression-only shim pad (ShaftPad: x0, x1, y0, y1) under
+    # the body's -x/+y corner takes the tipping in bearing; the M3's shims are ShimODN across, clear of the pad
+    ShaftFlangeT=6.0, ShaftGap=1.0, ShaftFloat=0.2, ShaftBodyX0=96.65, CncTol=0.127, ShaftStep=51.5,
+    ShaftTabs=(("P", (122.83, 130.0, 208.53, 216.3), (126.35, 212.1)),),
+    ShaftPad=(96.65, 102.65, 207.53, 208.53), ShimODN=7.0,
+    ShaftScrewN=(99.7, 203.765, 50.0), ShaftCbore=(6.5, 3.0), ShaftHoleN=3.6, ShaftTorqueN=0.25,
     ShaftScrewLs=(12.0,), ShaftTorque=0.4, ShimStep=0.05, FeelerTol=0.025, ShaftSeatTol=0.127,
     # the shim washers under the flange (OD ShimOD, its outer edge the prying fulcrum) and the flange's machined
     # flatness (ASSUMED until SendCutSend CNC's figure is read)
@@ -7238,25 +7243,49 @@ def ShaftPlateChecks(g, fixed):
     # (ShimOD/2 past the screw), so its screw takes its share times (a + b) / b; the prying is the excess
     xN, yN, LN = LA["ShaftScrewN"]
     (_, (tx0, tx1, ty0, ty1), (xP_, yP_)), = LA["ShaftTabs"]
-    xc = P["LibShaftX"]
-    rN = upl * (xP_ - xc) / (xP_ - xN)
-    rP = upl - rN
-    aP = xP_ - (P["LibShaftX"] + P["ShaftBlockW"] / 2)
+    xc, yc = P["LibShaftX"], P["LibShaftBlocks"][0] + LA["PillowT"] / 2
+    px0, px1, py0, py1 = LA["ShaftPad"]
+    xR, yR = (px0 + px1) / 2, (py0 + py1) / 2
+    # S2: the uplift U at the bore (up) against the M3 T1 at (xN, yN) and the M4 T2 at (xP_, yP_) (down) and the pad R
+    # at (xR, yR) (up, compression only): moments about the M3's axis in x and in y
+    U = upl
+    m11, m12, r1_ = -(xP_ - xN), (xR - xN), -U * (xc - xN)
+    m21, m22, r2_ = -(yP_ - yN), (yR - yN), -U * (yc - yN)
+    det = m11 * m22 - m12 * m21
+    T2 = (r1_ * m22 - m12 * r2_) / det
+    R_ = (m11 * r2_ - r1_ * m21) / det
+    T1 = U + R_ - T2
+    aP = yP_ - (P["LibShaftBlocks"][0] + LA["PillowT"])     # the tab: body face to screw
     bP = LA["ShimOD"] / 2
-    boltP = rP * (aP + bP) / bP
+    boltP = T2 * (aP + bP) / bP
     pLoN = (1 - Mat["ScaleTol"]) * LA["ShaftTorqueN"] * 1000.0 / (Mat["TorqueK"][1] * 3.0)
     pHiN = (1 + Mat["ScaleTol"]) * LA["ShaftTorqueN"] * 1000.0 / (Mat["TorqueK"][0] * 3.0)
-    okC = pLo >= boltP - 1e-9 and pLoN >= rN - 1e-9
-    bad += Say("15-113's clamp: S2 lifts the plate %.0f N at the bore (x %.1f, the 608's load at the loosest fit), "
-               "shared %.0f N by the -x M3 (x %.1f) and %.0f N by the +x M4 (x %.1f); the tab levers about the shim's "
-               "outer edge (body to screw %.1f, screw to edge %.1f), so the M4 takes %.0f N (prying %.0f N), against "
-               "its least preload %.0f N (K %.2f at %.1f N.m, scale -%.0f %%), and the M3 %.0f N against its %.0f N "
-               "(at %.2f N.m); the weight and the preload go down through the shims; x and y carry no S2 component "
-               "(the outer ring slides in y; the belt runs' tilts cancel in x), so the M4's x slot and the M3's %.1f "
-               "hole (+-%.2f) float only across S2" % (
-                   upl, xc, rN, xN, rP, xP_, aP, bP, boltP, boltP - rP, pLo, Mat["TorqueK"][1], LA["ShaftTorque"],
-                   100 * Mat["ScaleTol"], rN, pLoN, LA["ShaftTorqueN"], LA["ShaftHoleN"],
-                   (LA["ShaftHoleN"] - FastData["M3"]["Clear"]) / 2 + (FastData["M3"]["Clear"] - 3.0) / 2), okC)
+    padA = (px1 - px0) * (py1 - py0)
+    sPad = R_ / padA
+    okC = R_ >= 0.0 and T2 >= 0.0 and pLo >= boltP - 1e-9 and pLoN >= T1 - 1e-9 and sPad <= Mat["SoleYield"] / 1.5 + 1e-9
+    bad += Say("15-113's supports at S2: the bore's uplift %.0f N at (%.1f, %.2f) on the -x M3 at (%.1f, %.2f), the +y "
+               "tab's M4 at (%.2f, %.1f) and a compression-only shim pad (%.1f x %.1f at (%.2f, %.2f)): the M3 takes "
+               "%.0f N against its least preload %.0f N (%.2f N.m, K %.2f, scale -%.0f %%), the M4 %.0f N, %.0f N with "
+               "the tab's prying (body to screw %.2f, screw to shim edge %.1f), against %.0f N; the pad %.0f N, %.1f MPa "
+               "on the MIC-6 sole (<= %.0f); x and y carry no S2 component, so the M4's x slot and the M3's %.1f hole "
+               "float only across S2" % (
+                   U, xc, yc, xN, yN, xP_, yP_, px1 - px0, py1 - py0, xR, yR, T1, pLoN, LA["ShaftTorqueN"],
+                   Mat["TorqueK"][1], 100 * Mat["ScaleTol"], T2, boltP, aP, bP, pLo, R_, sPad, Mat["SoleYield"] / 1.5,
+                   LA["ShaftHoleN"]), okC)
+    # S1 or any reversal: a 61 N load down at the bore tips the plate the other way, unloading the pad; the screws'
+    # shim washers hold the moment without gapping by the kern rule (M <= P_least x a / 4 each, a the washer's radius)
+    dx_, dy_ = xP_ - xN, yP_ - yN
+    dist = abs(dx_ * (yc - yN) - dy_ * (xc - xN)) / math.hypot(dx_, dy_)
+    dn = w1["p608"]
+    mRev = dn * dist
+    mKern = pLoN * LA["ShimODN"] / 2 / 4 + pLo * LA["ShimOD"] / 2 / 4
+    okK = mRev <= mKern + 1e-9
+    bad += Say("15-113 at S1 or a reversal: %.0f N down at the bore, %.2f off the screws' line, is %.3f N.m; the two "
+               "shim washers hold it without gapping by the kern rule, %.3f N.m (each least preload x its washer's "
+               "radius / 4: M3 %.1f, M4 %.1f across); the pad unloads, so its shims are held to the plate's pad face "
+               "with a dab of adhesive or tape, for location only (no bond is credited in any row)" % (
+                   dn, dist, mRev / 1000.0, mKern / 1000.0, LA["ShimODN"], LA["ShimOD"]), okK)
+    rP = T2
     zF = (ty1 - ty0) * LA["ShaftFlangeT"] ** 2 / 6
     sFl = max(rP * aP, pLo * aP / 2) / zF
     okFl = sFl <= Mat["AlYield"] / Mat["YieldSF"] + 1e-9
