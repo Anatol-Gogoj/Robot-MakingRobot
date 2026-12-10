@@ -433,7 +433,8 @@ def TowerLines():
         "sleeves 5 x 4.2, 2 aluminum spacers 7 x 4.3, 1 x 1 x 1/8 in steel angle", "-", "-", 1, "set", None, "",
         src, "stock first", "kits and stock first (order list: ASSUMED, not priced)")
     Add("Required", "storage towers", "Cable ties 4.8 mm and 2.5 mm, M5 nuts, ring lugs, PE lead, edge trim, vinyl "
-        "tape, epoxy, heat-shrink, 26 AWG lead, 4.7 k resistors", "-", "-", 1, "set", None, "", src,
+        "tape, epoxy, heat-shrink, 26 AWG lead, 4.7 k resistors (C's two, #502), 0.34 mm2 ferrules (#502)", "-", "-",
+        1, "set", None, "", src,
         "stock first", "order list, From stock")
     Add("Required", "storage towers", "Taps M4 and M5 and tap wrench", "McMaster-Carr", "8305A34, 8305A36, 25605A63",
         1, "set", None, "", src, "on hand", "owner 2026-12-07: on hand, dropped from the order (-$32.19)")
