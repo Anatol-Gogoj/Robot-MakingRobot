@@ -490,7 +490,7 @@ fixed countersinks hold +-0.38 mm, so a head can stand proud). `SoleHoles` chang
 | Library 608 carriers, 4 | `M4csk`, flat heads from below into the carrier's foot | `M4tap`, M4 x 10 button heads from above through the foot |
 | Cartridge 608 carriers, 4 | `M4csk`, as the library's | `M4tap`, as the library's |
 | Cartridge base posts, 2 | `M5csk` at x 242.15, a flat head from below into the post | `M5tap` at x 240.0, one M5 x 60 from the base bar's top through the bar and the post (the post's tie holes need the 2.15) |
-| Library shaft plate 15-113 (was 15-16), 2 | `M4csk` at (106, 204) and (122, 204), flat heads from below into square nuts (#496) | `M4tap` at (94, 203.765) and (134, 203.765), M4 x 12 from 15-113 v02's flange top on shim stacks (#497, absorbing #503) |
+| Library shaft plate 15-113 (was 15-16), 2 | `M4csk` at (106, 204) and (122, 204), flat heads from below into square nuts (#496) | `M4tap` at (95.8, 195.23) and (132.2, 212.3), M4 x 12 from 15-113 v02's two flange tabs (set diagonally about the bore) on shim stacks (#497, absorbing #503) |
 
 ## Source tags
 

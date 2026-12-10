@@ -25,13 +25,13 @@ Torques are for 8.8 steel screws with medium-strength threadlocker on the thread
 
 - 15-113 (#496, replaces the machined block 15-16) holds the library shaft's third 608 (a plain 608, not flanged) as the floating bearing. #441 locates the shaft at the two carriers, so nothing pushes this bearing along the shaft.
 - The plate is SendCutSend CNC 6061 with a base flange (v02, #497, absorbing #503). Its seat arrives as the 21.75 pilot: ream it to 22 H7 with the carriers (On arrival, above), then check it with the bore gauge over its whole depth. The 608 (22 OD) slides in the reamed seat, as in 15-16's. A 22.2 bore cut to size was tried first and refused (#496 review): at its largest it left the shaft's stall bending 9 um from the rule. Slide the 608 into the middle of the plate. Push on the outer ring only.
-- It stands on two shim stacks, one under each end of its flange, and is held by 2 x M4 x 12 socket head from the flange's top through its x slots into the sole's tapped holes (#497, absorbing #503). Nothing stands under the sole. The stacks set its height so its seat takes the shaft's line: fit, then tighten.
+- It stands on two shim stacks, one under each of its flange's two tabs (set diagonally about the bore, one toward -x and -y, one toward +x and +y), and is held by 2 x M4 x 12 socket head from the flange's top through its x slots into the sole's tapped holes (#497, absorbing #503). Nothing stands under the sole. The stacks set its height so its seat takes the shaft's line: fit, then tighten.
   1. With the two carriers screwed down, slide the shaft through both F608s, the pulley and 15-113's 608, the plate's two screws in but loose, and no shims.
-  2. Turn the shaft by hand: the plate hangs on the 608 at the shaft's line. Read the gap under each end of the flange, beside its screw, with feelers (to 0.025). Expect 0.1 to 1.9; outside that, stop and check the carriers' seats.
+  2. Turn the shaft by hand: the plate hangs on the 608 at the shaft's line. Read the gap under each tab, beside its screw, with feelers (to 0.025). Expect 0.1 to 1.9; outside that, stop and check the carriers' seats.
   3. Lift the plate off its screws, lay a shim stack equal to each gap (to the nearest 0.05, from the shim assortment) round each screw hole, and refit the plate on the stacks.
   4. Turn the shaft again: it must turn as freely as before, with no tight spot. Then tighten the two screws to 0.4 N.m (Threadlocker and torques).
 
-  | Measured stack under the flange end | Screw |
+  | Measured stack under a tab | Screw |
   |---|---|
   | 0.1 to 1.9 | M4 x 12 socket head (McMaster 91290A148): at 0.4 N.m one length keeps the tip inside the sole's bottom and enough thread for the strip gate over the whole range (the check report's 15-113 screw line) |
 

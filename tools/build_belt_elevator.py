@@ -922,14 +922,19 @@ LA = dict(
     # the pages read)
     PillowT=0.375 * 25.4, ShaftBoreD=22.0, Brg608OD=(21.991, 22.0), ShaftMeshAllow=0.10,
     # CHANGED (#497, absorbing #503; storage lead's ruling (B), 2026-12-09): 15-113 v02 is SendCutSend CNC 6061 with a
-    # base flange (ShaftFlangeT thick, +-ShaftFlangeX in x), its seat still the 21.75 pilot reamed with the 15-31 seats
+    # base flange (ShaftFlangeT thick, the footprint and two tabs), its seat still the 21.75 pilot reamed with the 15-31 seats
     # (SendCutSend CNC holds +-0.005 in, not H7). It stands ShaftGap over the sole on a shim stack under each end, set
     # at assembly so the 608's seat takes the shaft's line (fit, then tighten), and is held by one M4 socket head per
-    # end (x sx +-ShaftScrewDx) through an x slot (+-ShaftFloat, normal to S2, which is +z only) into SendCutSend's tap
+    # tab (ShaftTabs) through an x slot (+-ShaftFloat, normal to S2, which is +z only) into SendCutSend's tap
     # in the sole: S2's uplift in the screws' tension, the weight and preload down through the shims, nothing on
     # friction or under the sole. One length ShaftScrewLs serves every stack at ShaftTorque (ShaftPlateChecks). Shims in
     # ShimStep steps (a stainless shim assortment, check first); the stack is read with feelers to FeelerTol
-    ShaftFlangeT=6.0, ShaftFlangeX=25.0, ShaftScrewDx=20.0, ShaftGap=1.0, ShaftFloat=0.2,
+    # The flange is the plate's footprint and two tabs (ShaftTabs: name, (x0, x1, y0, y1), its screw's (x, y)), set
+    # diagonally about the bore so the screws' line passes under the 608 (S2's line): tab N toward -x and -y, clear of
+    # the rail stop B (x <= 91), block B2 at its lowest (x <= 95.5, y >= 203.5, z >= 13.4) and tie base L1 (x >= 104,
+    # y <= 195); tab P toward +x and +y, inside the keep-in (x <= 137) (run 12's probe, 2026-12-10)
+    ShaftFlangeT=6.0, ShaftGap=1.0, ShaftFloat=0.2,
+    ShaftTabs=(("N", (92.0, 104.0, 191.5, 202.5), (95.8, 195.23)), ("P", (124.0, 136.5, 205.0, 216.0), (132.2, 212.3))),
     ShaftScrewLs=(12.0,), ShaftTorque=0.4, ShimStep=0.05, FeelerTol=0.025, ShaftSeatTol=0.127,
     # the shim washers under the flange (OD ShimOD, its outer edge the prying fulcrum) and the flange's machined
     # flatness (ASSUMED until SendCutSend CNC's figure is read)
@@ -1710,17 +1715,17 @@ def ShaftAndBlocks(g, tower, pin, sx, wy, ang):
         # CHANGED (#497): v02, CNC with a base flange ShaftGap over the sole (shims under its ends), an x slot at each
         # end for its M4 from above (was #496's T-slots for square nuts and flat heads from below)
         zf = z0 + LA["ShaftGap"]
-        fx = LA["ShaftFlangeX"]
-        blk = Box(sx - w, sx + w, yb, yb + t, zf, P["ShaftZ"] + rB + 4).fuse(
-            Box(sx - fx, sx + fx, yb, yb + t, zf, zf + LA["ShaftFlangeT"])).cut(
-            CylY(rB, yb - 1, yb + t + 1, sx, P["ShaftZ"]))
-        yc_ = yb + t / 2
-        for dx in (-LA["ShaftScrewDx"], LA["ShaftScrewDx"]):
+        zt = zf + LA["ShaftFlangeT"]
+        blk = Box(sx - w, sx + w, yb, yb + t, zf, P["ShaftZ"] + rB + 4)
+        for nm_, (x0_, x1_, y0_, y1_), _ in LA["ShaftTabs"]:
+            blk = blk.fuse(Box(x0_, x1_, y0_, y1_, zf, zt))
+        blk = blk.cut(CylY(rB, yb - 1, yb + t + 1, sx, P["ShaftZ"]))
+        for nm_, _, (xs_, ys_) in LA["ShaftTabs"]:
             cl = FastData["M4"]["Clear"] / 2
             fl = LA["ShaftFloat"]
-            slot = Box(sx + dx - fl, sx + dx + fl, yc_ - cl, yc_ + cl, zf - 1, zf + LA["ShaftFlangeT"] + 1)
+            slot = Box(xs_ - fl, xs_ + fl, ys_ - cl, ys_ + cl, zf - 1, zt + 1)
             for ex in (-fl, fl):
-                slot = slot.fuse(Cyl(cl, zf - 1, zf + LA["ShaftFlangeT"] + 1, sx + dx + ex, yc_))
+                slot = slot.fuse(Cyl(cl, zf - 1, zt + 1, xs_ + ex, ys_))
             blk = blk.cut(slot)
         blk = blk.removeSplitter()
         # CHANGED (v3, review): the pillow block is 6061 (it carries the belt's sustained pull; PETG would creep)
@@ -6662,7 +6667,11 @@ def ShaftPlateChecks(g, fixed):
     # S2 the uplift's half lifts the plate side and the flange levers about its shim's outer edge (the fulcrum,
     # ShimOD/2 past the screw), so the screw takes the half times (a + b) / b (a: plate side to screw, b: screw to
     # fulcrum); the prying is the excess. Its bending at the plate's side: the half times a
-    aP = LA["ShaftScrewDx"] - P["ShaftBlockW"] / 2
+    # the screw's distance to the plate's footprint (the larger of the two tabs)
+    x0b, x1b = P["LibShaftX"] - P["ShaftBlockW"] / 2, P["LibShaftX"] + P["ShaftBlockW"] / 2
+    y0b, y1b = P["LibShaftBlocks"][0], P["LibShaftBlocks"][0] + LA["PillowT"]
+    aP = max(math.hypot(max(x0b - xs_, 0.0, xs_ - x1b), max(y0b - ys_, 0.0, ys_ - y1b))
+             for _, _, (xs_, ys_) in LA["ShaftTabs"])
     bP = LA["ShimOD"] / 2
     half = upl / 2
     bolt = half * (aP + bP) / bP
@@ -6674,12 +6683,12 @@ def ShaftPlateChecks(g, fixed):
                "the preload go down through the shims; x (+-%.1f slots) and y carry no S2 component (the outer ring "
                "slides in y; the belt runs' tilts cancel in x)" % (
                    upl, half, aP, bP, bolt, pry, pLo, Mat["TorqueK"][1], LA["ShaftTorque"], LA["ShaftFloat"]), okC)
-    zF = LA["PillowT"] * LA["ShaftFlangeT"] ** 2 / 6
+    zF = 5.0 * LA["ShaftFlangeT"] ** 2 / 6       # ASSUMED: each tab's root to the footprint, 5 wide
     sFl = max(half * aP, pLo * aP / 2) / zF
     okFl = sFl <= Mat["AlYield"] / Mat["YieldSF"] + 1e-9
-    bad += Say("15-113's flange (6061, %.1f thick x %.2f wide): at its root by the plate %.1f MPa, the larger of S2's "
-               "%.0f N an end over %.1f and the screw's preload on the shim's inner edge (<= %.0f)" % (
-                   LA["ShaftFlangeT"], LA["PillowT"], sFl, half, aP, Mat["AlYield"] / Mat["YieldSF"]), okFl)
+    bad += Say("15-113's flange tabs (6061, %.1f thick, their roots taken 5 wide, ASSUMED): at the root by the plate "
+               "%.1f MPa, the larger of S2's %.0f N a tab over %.1f and the screw's preload on the shim's inner edge "
+               "(<= %.0f)" % (LA["ShaftFlangeT"], sFl, half, aP, Mat["AlYield"] / Mat["YieldSF"]), okFl)
     # the flange's room: every other fixed part at least MinGap away (the moving parts are swept with the rest)
     pl_ = [it for it in fixed if it.Name.startswith("ShaftBlockLib_y")]
     nearF = []
@@ -6691,9 +6700,9 @@ def ShaftPlateChecks(g, fixed):
             nearF.append((Gap(fb, it.Shape), it.Name))
     nearF.sort()
     okR = not nearF or nearF[0][0] >= P["MinGap"] - 1e-9
-    bad += Say("15-113's flange (x %.0f..%.0f) to every other fixed part within 5: %s (>= MinGap %.1f; the moving parts "
+    bad += Say("15-113's flange (tabs %s) to every other fixed part within 5: %s (>= MinGap %.1f; the moving parts "
                "and the worm wheel's swap path are in the travel sweep and the service paths)" % (
-                   P["LibShaftX"] - LA["ShaftFlangeX"], P["LibShaftX"] + LA["ShaftFlangeX"],
+                   ", ".join("%s x %.1f..%.1f y %.1f..%.1f" % ((n_,) + b_) for n_, b_, _ in LA["ShaftTabs"]),
                    ", ".join("%s %.2f" % (n_, d_) for d_, n_ in nearF[:4]) or "none", P["MinGap"]), okR)
     # the fatigue row: an offset d at the 608 forces P = d / c3 into the shaft there, and the moment P (s3 - Ls) at the
     # high F608, fully reversed as the shaft turns, on top of the running bending (S1, also reversed); against 303's
