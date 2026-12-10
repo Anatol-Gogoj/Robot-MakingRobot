@@ -936,9 +936,13 @@ LA = dict(
     # through a tab (ShaftTabs: name, (x0, x1, y0, y1), the screw's (x, y)) at the bore's y. A screw on each side of
     # the shaft holds the plate against turning about it (the 608 lets it turn otherwise); the M3's hole is round
     # ShaftHoleN across (+-0.2 in x and y, no S2 component in either), the tab's an x slot
-    ShaftFlangeT=6.0, ShaftGap=1.0, ShaftFloat=0.2, ShaftBodyX0=96.5,
+    # CHANGED (storage lead's gates 2026-12-10): the -x face at ShaftBodyX0, 1.0 + CncTol off block B2; the M3's head
+    # on a step milled into the top's -x corner (ShaftStep: its floor z, open to the -x face; no counterbore to break
+    # out), its hole ShaftHoleN drilled from both faces (SendCutSend CNC: a hole up to .500 in may be 8 x its diameter
+    # deep, sendcutsend.com/guidelines/cnc-machining, read 2026-12-10), the two halves offset at most 2 x CncTol
+    ShaftFlangeT=6.0, ShaftGap=1.0, ShaftFloat=0.2, ShaftBodyX0=96.65, CncTol=0.127, ShaftStep=52.0,
     ShaftTabs=(("P", (129.0, 136.9, 199.0, 208.53), (133.0, 203.765)),),
-    ShaftScrewN=(99.5, 203.765, 50.0), ShaftCbore=(6.5, 3.0), ShaftHoleN=3.8, ShaftTorqueN=0.2,
+    ShaftScrewN=(99.7, 203.765, 50.0), ShaftCbore=(6.5, 3.0), ShaftHoleN=3.6, ShaftTorqueN=0.2,
     ShaftScrewLs=(12.0,), ShaftTorque=0.4, ShimStep=0.05, FeelerTol=0.025, ShaftSeatTol=0.127,
     # the shim washers under the flange (OD ShimOD, its outer edge the prying fulcrum) and the flange's machined
     # flatness (ASSUMED until SendCutSend CNC's figure is read)
@@ -1720,7 +1724,9 @@ def ShaftAndBlocks(g, tower, pin, sx, wy, ang):
         # end for its M4 from above (was #496's T-slots for square nuts and flat heads from below)
         zf = z0 + LA["ShaftGap"]
         zt = zf + LA["ShaftFlangeT"]
-        blk = Box(LA["ShaftBodyX0"], sx + w, yb, yb + t, zf, P["ShaftZ"] + rB + 4)
+        blk = Box(LA["ShaftBodyX0"], sx + w, yb, yb + t, zf, P["ShaftZ"] + rB + 4).cut(
+            Box(LA["ShaftBodyX0"] - 1, LA["ShaftScrewN"][0] + FastData["M3"]["Shcs"][0] / 2 + 0.5, yb - 1, yb + t + 1,
+                LA["ShaftStep"], P["ShaftZ"] + rB + 5))
         for nm_, (x0_, x1_, y0_, y1_), _ in LA["ShaftTabs"]:
             blk = blk.fuse(Box(x0_, x1_, y0_, y1_, zf, zt))
         blk = blk.cut(CylY(rB, yb - 1, yb + t + 1, sx, P["ShaftZ"]))
@@ -4926,8 +4932,8 @@ TabLabel = ("library tab to its carriage plate: 3 x M3 along y, tab A into DIN 5
             "thread-forming in printed pilots")
 ShaftPlateLabel = ("library shaft plate 15-113 to the sole: 1 x M4 socket head through its +x tab, on a shim stack, "
                    "tapped in the sole")
-ShaftPlateLabelN = ("library shaft plate 15-113 to the sole: 1 x M3 socket head from its top's counterbore down its "
-                    "-x side, on a shim stack, tapped in the sole")      # CHANGED (#497, absorbing #503; was #496's flat heads into square nuts)
+ShaftPlateLabelN = ("library shaft plate 15-113 to the sole: 1 x M3 socket head from a step in its top down its -x "
+                    "side, on a shim stack, tapped in the sole")      # CHANGED (#497, absorbing #503; was #496's flat heads into square nuts)
 
 
 def F_(label, size, kind, p0, d, L, stack, mover=None, note=""):
@@ -5278,10 +5284,8 @@ def FixedFasteners(g):
                           LA["ShaftScrewLs"][len(LA["ShaftScrewLs"]) // 2],
                           [(pn_, "slot"), ("LibBasePlate", "tap", 0.0)]))
         if kind == "M3tap" and y_ > 200.0:
-            out.append(F_(ShaftPlateLabelN, "M3", "SHCS", V(x_, y_, zTop_ - LA["ShaftCbore"][1]), ZN,
-                          LA["ShaftScrewN"][2],
-                          [(pn_, "cbore", (LA["ShaftCbore"][0] / 2, LA["ShaftCbore"][1] + 1.0)),
-                           (pn_, "clear", LA["ShaftHoleN"]),
+            out.append(F_(ShaftPlateLabelN, "M3", "SHCS", V(x_, y_, LA["ShaftStep"]), ZN, LA["ShaftScrewN"][2],
+                          [(pn_, "clear", LA["ShaftHoleN"]),
                            ("LibBasePlate", "tap", 0.0)]))
     # carriers to the soles (SI.SoleHoles M4tap), library then cartridge
     # CHANGED (#497, storage lead's ruling (d)): reversed: M4 button heads from above on the carrier's foot (a through
@@ -6710,16 +6714,35 @@ def ShaftPlateChecks(g, fixed):
                    LA["ShaftFlangeT"], ty1 - ty0, sFl, rP, aP, Mat["AlYield"] / Mat["YieldSF"]), okFl)
     # the M3 through the body: its tip and the sole's strip over the stack range (the head in the counterbore moves
     # with the plate): engaged = L - (the body's height from the head seat to its bottom) - the stack
-    zSeat = (P["ShaftZ"] + LA["ShaftBoreD"] / 2 + 4) - LA["BaseT"] - LA["ShaftCbore"][1]
+    zSeat = LA["ShaftStep"] - LA["BaseT"]
     jsN = 0.5           # ISO 4762 M3 x 50: js15 (+-0.5) on the length
     eLoN = LN - jsN - zSeat - (gMax_ - LA["ShaftGap"])
     eHiN = LN + jsN - zSeat - (gMin - LA["ShaftGap"])
     eNeedN = Mat["StripSF"] * pHiN / (math.pi * 3.0 / 2.0 * 0.58 * Mat["SoleYield"]) + Mat["LeadIn"]["M3"]
     okN = eHiN <= SoleT + 1e-9 and eLoN >= eNeedN - 1e-9
-    bad += Say("15-113's -x M3 x %.0f: from its counterbore (%.1f deep) down %.2f of body; over the stack %.3f..%.3f "
+    # ADDED (storage lead's gates): the -x face to block B2 at its lowest, and the hole's webs to that face and to
+    # the reamed seat, each at the worst of SendCutSend CNC's +-CncTol; the hole's depth from each face in diameters
+    ct = LA["CncTol"]
+    b2 = [it for it in Moving(g, "lib", 1.0)[0] if it.Name == "BlockB2"]
+    gB2 = LA["ShaftBodyX0"] - b2[0].Shape.BoundBox.XMax if b2 else 99.0
+    rH = LA["ShaftHoleN"] / 2
+    wFace = xN - rH - LA["ShaftBodyX0"]
+    wBore = (xc - (LA["ShaftBoreD"] + H7Up[LA["ShaftBoreD"]]) / 2) - (xN + rH)
+    zBot = SoleT + LA["ShaftGap"]
+    dep = (LA["ShaftStep"] - zBot) / 2 / LA["ShaftHoleN"]
+    offOk = (LA["ShaftHoleN"] - 3.0) / 2 >= 2 * ct - 1e-9
+    okH = gB2 - ct >= P["MinGap"] - 1e-9 and wFace - ct >= HoleWallMetal - 1e-9 and \
+        wBore - ct >= HoleWallMetal - 1e-9 and dep <= 8.0 + 1e-9 and offOk
+    bad += Say("15-113's -x side: the face %.2f from block B2 at its lowest (%.2f at the worst of +-%.3f, >= MinGap "
+               "%.1f); the %.1f hole's web %.2f to the face and %.2f to the reamed seat (%.2f and %.2f at the worst, "
+               ">= %.1f); drilled from both faces, %.1f d deep each (SendCutSend's 8 d); the halves may be %.2f apart, "
+               "the shank keeps %.2f a side" % (gB2, gB2 - ct, ct, P["MinGap"], LA["ShaftHoleN"], wFace, wBore,
+                                                 wFace - ct, wBore - ct, HoleWallMetal, dep, 2 * ct,
+                                                 (LA["ShaftHoleN"] - 3.0) / 2), okH)
+    bad += Say("15-113's -x M3 x %.0f: from the step in its top (z %.1f) down %.2f of body; over the stack %.3f..%.3f "
                "and js15 it engages %.2f..%.2f in the sole (tip at or inside the bottom: <= %.2f; strip / %.1f over the "
                "highest preload %.0f N at %.2f N.m needs %.2f)" % (
-                   LN, LA["ShaftCbore"][1], zSeat, gMin, gMax_, eLoN, eHiN, SoleT, Mat["StripSF"], pHiN,
+                   LN, LA["ShaftStep"], zSeat, gMin, gMax_, eLoN, eHiN, SoleT, Mat["StripSF"], pHiN,
                    LA["ShaftTorqueN"], eNeedN), okN)
     # the flange's room: every other fixed part at least MinGap away (the moving parts are swept with the rest)
     pl_ = [it for it in fixed if it.Name.startswith("ShaftBlockLib_y")]
