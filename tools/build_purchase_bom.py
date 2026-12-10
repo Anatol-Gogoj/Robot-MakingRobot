@@ -1886,26 +1886,52 @@ Fast497 = [
     ("Button head screw M3 x 10, ISO 7380, class 10.9 black oxide", "91239A115", "pack of 100", 10.22,
      "6 used: plate A's +x block screws (4) and the cartridge idler angle to the sole (2) (#497: button heads, no "
      "countersink in the steel plate or the stock angle)"),
-    ("Button head screw M3 x 16, ISO 7380, class 10.9 black oxide", "91239A120", "pack of 100", 14.07,
-     "4 used: bias bar to plate A, tapped in the bias bar's outer layer 15-107 (#497)"),
+    ("Button head screw M3 x 12, ISO 7380, class 10.9 black oxide", "91239A117", "pack of 100", 12.26,
+     "4 used: the bias bar's two layers to plate A, tapped in the outer layer 15-116 (#497)"),
+    ("Button head screw M3 x 20, ISO 7380, class 10.9 black oxide", "91239A122", "pack of 100", 12.70,
+     "2 used: tab A's outer two screws to plate A, into square nuts (#497)"),
     ("Button head screw M3 x 25, ISO 7380, class 10.9 black oxide", "91239A126", "pack of 50", 10.34,
-     "7 used: tab A to plate A into square nuts (3) and the pad arms to their root blocks with a nut (4) (#497)"),
+     "5 used: tab A's middle screw into its deeper square nut (1) and the pad arms to their root blocks with a nut "
+     "(4) (#497)"),
     ("Square nut M3, DIN 562 thin, 5.5 x 1.8, class 04 zinc-plated steel", "97259A101", "pack of 100", 7.20,
-     "13 used (#497): the idler cheeks' draw screws (4), the pad disc to arm screws (4), tab A's three to its plate "
-     "(3) and its two clamp screws (2); a dab of grease holds each in its window"),
+     "9 used (#497): the pad discs to their arms (4), tab A's three to its plate (3) and clamp A's two (2); a dab of "
+     "grease holds each in its window"),
+    ("Thin square nut M2.5, 5.0 x 1.6, 18-8 stainless", "97258A122", "pack of 25", 10.29,
+     "4 used: the idler cheeks' draw screws (#497; McMaster has no steel M2.5 in DIN 562)"),
+    ("Socket head screw M2.5 x 12, black-oxide alloy steel", "91290A104", "pack of 50", 12.58,
+     "4 used: the idler cheeks' draw screws into the square nuts (#497)"),
     ("Socket head screw M3 x 30, black-oxide alloy steel", "91290A130", "pack of 50", 14.01,
      "2 used: the StorageTie's -x bracket 15-88 to the head plate's arm, from under the bar into SendCutSend's taps "
      "(#497)"),
+    ("Button head screw M4 x 10, ISO 7380, class 10.9 black oxide", "91239A144", "pack of 100", 14.07,
+     "8 used: the 608 carriers to the soles, from above through the foot into SendCutSend's taps (#497, storage lead's "
+     "ruling (d): no countersink in a sole's bench face)"),
+    ("Socket head screw M3 x 4, black-oxide alloy steel", "91290A109", "pack of 100", 13.80,
+     "9 used: each pad's upper layer held to its lower from below, into SendCutSend's taps (C, D and the D riser, 3 "
+     "each; #497, ruling (c))"),
+    ("Socket head screw M5 x 60, black-oxide alloy steel", "91290A268", "pack of 25", 7.86,
+     "2 used: the base bar and each post to the cartridge sole, from the bar's top on an M5 washer (the M5 washers "
+     "line: 2 more) into SendCutSend's tap (#497, ruling (d))"),
+    ("Low head socket screw M3 x 8, DIN 7984, 18-8 stainless (A2-50 class)", "92855A309", "pack of 25", 7.55,
+     "3 used: C's pad to its web, the heads in the upper layer's windows 1.18 under the pad face (#497, ruling (c)); "
+     "McMaster's class 8.8 low heads (93070A) have no M3 x 8; the pad joint's S2 shear is far under A2-50's allowable"),
 ]
 FlatGone497 = {"91294A130": "the idler angle and plate A's block screws are button heads, ring A's are socket heads",
-               "91294A133": "pad disc B's two are M3 x 12 into square nuts",
+               "91294A133": "pad disc B's two are socket heads into square nuts (disc B in two layers, ruling (b))",
                "91294A135": "pad disc A's two are socket heads in its upper layer's windows",
                "91294A136": "tab A's three are button heads into square nuts",
-               "91294A138": "the pad arms' four are button heads"}
-FlatUse497 = {"91294A128": "3 used: pad ring B to disc (DIN 7991, SendCutSend countersinks)",
-              "91294A132": "5 used: C's pad to carriage C's web (3) and pad disc B to its arm into square nuts (2)",
-              "91294A192": "8 used: the 608 bearing carriers to the soles from below (#442); the bias bar's are M3 "
-                           "button heads since #497"}
+               "91294A138": "the pad arms' four are button heads",
+               "91294A128": "ring B's three come from under disc B into SendCutSend's taps (ruling (a))",
+               "91294A132": "the cartridge pads are two layers with low heads (ruling (c)); disc B's are socket heads",
+               "91294A134": "the D riser's three are M3 x 10 low heads (ruling (c))",
+               "91294A192": "the 608 carriers take M4 x 10 button heads from above (ruling (d))",
+               "91294A213": "the posts take one M5 x 60 from the base bar's top (ruling (d))"}
+FlatUse497 = {"91294A194": "2 used: 15-16 to the library sole from below (until #496's 15-113 takes a joint from "
+                           "above)",
+              "91294A195": "2 used: the cartridge idler head's tongue across the spine's slot (SendCutSend CNC "
+                           "countersinks)"}
+LowHead497 = ("Low head socket cap screw M3 x 10, DIN 7984",
+              "11 used: the worm housings to the soles (8) and the D pad stack to its web (3, #497)")
 # the tower tools tied to the in-house operations of the part files (CAD/15_storage_towers/*_holes.txt): pn -> (what
 # it does, the line pattern of an operation that needs it)
 ToolTie497 = {
@@ -1982,6 +2008,9 @@ def Apply497():
             ln["Part"] = ("M3 x 8 socket head (4: the StorageTie to its brackets; #497 moved 15-88's two to M3 x 30, "
                           "line below) and M4 x 8 socket head (2, 15-87 to the cartridge spine)")
             continue
+        if ln["Part"].startswith(LowHead497[0]) and ln["Vendor"] == "McMaster-Carr":
+            ln["Part"] = re.sub(r"\(\d+ used: [^)]*\)", "(" + LowHead497[1] + ")", ln["Part"])
+            continue
         if ln["Part"].startswith("Base posts 15-39, 15-40") and ln["Vendor"] == "McMaster-Carr":
             ln["Status"] = "not needed"
             ln["Notes"] = ("NOT NEEDED (#497, storage lead's ruling (d)): the posts are 6061 SendCutSend CNC parts "
@@ -2015,9 +2044,10 @@ def Apply497():
         else:
             Add("Required", "storage towers", "%s %s %s (%s)" % (pid, nm, ver, mat), Vend497(mat), pid, q, "pcs", None,
                 "", src, "to requote", "NEW in #497: quote its part files in CAD/15_storage_towers/ (STEP, _holes.txt)")
-    Add("Required", "storage towers", "M3 socket heads from the M3 kit (#497): M3 x 10 (2, disc A to its arm; 4, the "
-        "belt clamp screws), M3 x 12 (3, ring A from under disc A), M3 x 8 (2, the head plate to its angles), M3 x 16 "
-        "(3, tab B's printed pilots)", "-", "-", 1, "set", None, "", src, "stock first",
+    Add("Required", "storage towers", "M3 socket heads from the M3 kit (#497): M3 x 10 (2, disc A to its arm; 2, clamp A), "
+        "M3 x 12 (3, ring A from under disc A; 2, clamp B), M3 x 8 (2, the head plate to its angles; 2, disc B to its "
+        "arm; 3, ring B from under disc B), M3 x 16 (3, tab B's printed pilots)", "-", "-", 1, "set", None, "", src,
+        "stock first",
         "from the M3 socket head kit (lengths 8, 10, 12 and 16 are in it, as the kit's other tower lines take); the "
         "M3 x 30 is the McMaster line below")
     for part, pn, pack, price, use in Fast497:

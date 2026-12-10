@@ -1231,8 +1231,10 @@ PC = dict(
     # heads in windows of D's own upper (15-119). Every layer has the P and Q holes, so C's, D's and the riser's lower
     # layers are one part (15-46) and C's and the riser's uppers another (15-118). Location holes PadFineClear (ISO 273
     # fine), so the notches of the four D layers stay aligned (MagChecks)
-    PadLayerT=(1.585, 3.175), PadHoldP=((60.0, 30.0), (-60.0, 30.0), (150.0, 30.0)),
-    PadHoldQ=((30.0, 30.0), (120.0, 30.0), (-120.0, 30.0)), PadHoldL=4.0, PadFineClear=3.2,
+    # (P and Q together are symmetric about the web line, so D's column, whose frame is C's mirrored, takes the same
+    # parts: run 8's copy check)
+    PadLayerT=(1.585, 3.175), PadHoldP=((30.0, 30.0), (150.0, 30.0), (-90.0, 30.0)),
+    PadHoldQ=((-30.0, 30.0), (-150.0, 30.0), (90.0, 30.0)), PadHoldL=4.0, PadFineClear=3.2,
     # ADDED (#478, owner 2026-12-08, #475 design A2): four comb notches in each pad, open at the rim, for the ledges of
     # the lift-out tube magazines (printed into the C and D tubes' feet, #475): at +-60 and +-120 deg from the column's
     # own web direction (0 = toward the web slot), PadNotchW wide (ledge 10 + 2 x (MinGap 1.0 + key play 1.0)), from
