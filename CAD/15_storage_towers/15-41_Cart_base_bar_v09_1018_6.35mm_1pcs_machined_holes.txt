@@ -6,10 +6,10 @@ Process: machined. Size 17.75 x 85.72 x 6.35.
 Holes of the fastener table (screw size x length, head kind: joint):
   H1       8.22    42.86     6.35  -z   M5 x 0.8 tapped through, tap drill 4.2; Xometry: drill and tap per the drawing (M5, through) (M5 x 90 SHCS: cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar)
   H2      15.12    56.17     6.35  -z   M4 x 0.7 tapped through, tap drill 3.3; Xometry: drill and tap per the drawing (M4, through) (M4 x 8 set: cartridge bottom idler jack: 1 x M4 cup-point set screw, tapped in the base bar)
-  H3       4.75     3.27     6.35  -z   4.5 clearance, through; drill (M4 x 14 SHCS: cartridge base bar to posts: 2 x M4 each)
-  H4       4.75    15.47     6.35  -z   4.5 clearance, through; drill (M4 x 14 SHCS: cartridge base bar to posts: 2 x M4 each)
-  H5       4.75    70.27     6.35  -z   4.5 clearance, through; drill (M4 x 14 SHCS: cartridge base bar to posts: 2 x M4 each)
-  H6       4.75    82.47     6.35  -z   4.5 clearance, through; drill (M4 x 14 SHCS: cartridge base bar to posts: 2 x M4 each)
+  H3       4.75     3.27     6.35  -z   4.5 clearance, through; drill (M4 x 12 low: cartridge base bar to posts: 2 x M4 each)
+  H4       4.75    15.47     6.35  -z   4.5 clearance, through; drill (M4 x 12 low: cartridge base bar to posts: 2 x M4 each)
+  H5       4.75    70.27     6.35  -z   4.5 clearance, through; drill (M4 x 12 low: cartridge base bar to posts: 2 x M4 each)
+  H6       4.75    82.47     6.35  -z   4.5 clearance, through; drill (M4 x 12 low: cartridge base bar to posts: 2 x M4 each)
   H7       5.00     9.37     6.35  -z   5.5 clearance, through; drill (M5 x 60 SHCS: cartridge base bar and posts to the sole: 1 x M5 each, from the bar's top through the post, tapped in the sole)
   H8       5.00    76.37     6.35  -z   5.5 clearance, through; drill (M5 x 60 SHCS: cartridge base bar and posts to the sole: 1 x M5 each, from the bar's top through the post, tapped in the sole)
 
