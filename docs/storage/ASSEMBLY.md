@@ -57,7 +57,7 @@ bars (Mounts, below); #441 adds the worm housings' hold-down and the worm stage 
 
 Library (on its sole, 15-13, upside down on a clean bench first: every screw from below goes in before the sole goes
 down; the spine foot's angles screw in from above, tapped in the sole, as on the old base plate):
-1. The bearing carriers (2 x M4 x 10 button head each, from above through the foot into the sole's tapped holes, 0.6 N.m, #497), then the shaft plate 15-113 (with its 608; see its joint in Library, step 1 note, #497).
+1. The bearing carriers (2 x M4 x 10 button head each, from above through the foot into the sole's tapped holes, 0.6 N.m, #497), then the shaft plate 15-113 (with its 608; 2 x M4 flat head through the sole into the square nuts in its T-slots, #496; its joint from above is still to come, so these two are the last heads under a sole).
 2. The lower housing half over the carriers (its slots are open at the bottom), with its 4 x M3 x 10 low head from
    above through the cavity floor's corners into the sole's tapped holes. Then the wheel and its two drive spacers into
    the cavity.
