@@ -159,7 +159,7 @@ Read481 = {"57155K629": "2026-12-09", "MGN12H_0320_2_2": "2026-12-09", "MGN7H_02
 Read441 = {"91611A114": "2026-12-08"}
 # ADDED (#501): order-list lines read on 2026-12-09 by builder #501 in the owner's browser (Misumi configurator and
 # mcmaster.com); not reviewed by the storage lead
-Read501 = {pn: "2026-12-09" for pn in ("SSFR6-71-FC17-G36-AG180-SFC62-SG9", "SSFR6-69-FC17-G34-AG180-SFC60-SG9",
+Read501 = {pn: "2026-12-09" for pn in ("SSFR6-70-FC17-G36-AG180-SFC62-SG8", "SSFR6-68-FC17-G34-AG180-SFC60-SG8",
                                         "SSFR8-101-FC43-G39", "SSFR8-58-FC40-G18", "PSSFG6-240", "FABS3-94",
                                         "HFS5-2020-<L>", "94669A085", "2771N43")}
 Read501Check = "unchecked (read by builder #501 on 2026-12-09 in the owner's browser; not reviewed by the storage lead)"
@@ -448,8 +448,10 @@ def TowerLines():
 Requote461 = "SendCutSend requote 2026-12-08 (#461)"
 # ADDED (#501): the SendCutSend parts whose file #501 changed after #461's quote: pid -> (version, what changed)
 Changed501 = {"15-11": ("v05", "the library rail stops are two ledges of the foot, 4.75 out of its y faces and 5.87 "
-                                "tall (at SendCutSend's standard +-0.13), inside corners R1.5 at most; the 4 M3 taps "
-                                "for the old stops (15-17, retired) are gone, so 4 x M5 roll taps remain")}
+                                "tall (at SendCutSend's standard +-0.13); the vertical inside edge at x 70 R1.5 at most, "
+                                "the edge along the ledge's top and the foot's face sharp (R0.2 at most, the rail's end "
+                                "sits over it); the 4 M3 taps for the old stops (15-17, retired) are gone, so 4 x M5 "
+                                "roll taps remain")}
 # ADDED (#501): #461's SendCutSend CNC requote of #501's file (pid -> version, unit price, what was quoted), read in the
 # owner's browser on 2026-12-09
 Quote501 = {"15-11": ("v05", 357.45, "CNC 6061-T6, no finish, 4 x M5 roll taps, no warnings or review flags; arrives "

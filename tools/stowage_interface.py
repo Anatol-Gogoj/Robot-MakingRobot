@@ -1199,7 +1199,7 @@ SoleEdgeMin = 1.5                        # INTERFACE (storage lead, 2026-12-08):
                                          # the sole's edge (d its nominal size)
 # CHANGED (#501, revision O, the storage lead's provisional letter): SpacerL is the stock 14.0 (was StorageBars H - SoleT, 13.65, cut to the sole's measured thickness).
 # The strap stays level: its bar end stands on shim stock StrapShimNom thick as drawn (14.0 - 13.65), at assembly that
-# sole's own shim + (its measured thickness + SpacerL - StorageBars H), to StrapShimTol (the 9301K5 shim stock's
+# sole's own shim + (its measured thickness + the spacer's measured length - StorageBars H), to StrapShimTol (the 9301K5 shim stock's
 # steps, 0.05 or finer); the strap's bottom is StrapZ0 as drawn
 SpacerL = 14.0
 StrapShimNom = SpacerL - (StorageBars["H"] - SoleT)

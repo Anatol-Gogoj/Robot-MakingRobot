@@ -11,6 +11,9 @@ Torques are for 8.8 steel screws with medium-strength threadlocker on the thread
 - Countersinks and counterbores of laser parts are made in house on the lasered pilot (#480): order no SendCutSend countersinking. Use the lab's 90 deg countersink bit (none is bought, owner 2026-12-09, #494) to the diameter the part's `_holes.txt` gives in its own section (about 30 s a hole), and check that a flat head sits flush or just under the face.
 - Mill the rack pocket in the belt face of tabs 15-21 and 15-22 (#480): they arrive as through profiles, since a laser-only vendor cuts no pocket. Mill the pocket first, then drill and tap the clamp screws' holes (H1, H2) from its floor. Each `_holes.txt` and template gives the pocket in the STEP's frame: 14.5 (y) x 22.0 (z), 1.5 deep, with an end wall 1.0 thick at both z ends (its y ends are in the notes file: tab A's is open at one end). Hold the 22.0 to +0.1/0 so the rack seats on both end walls. The PET-CF rack (15-69) bears on those walls in shear (#439): the clamp screws only hold it down, never carry the belt load in friction.
 - Before carriages C and D go on (#480): thread an M2 into one hole of each MGN7H block and measure how deep it runs to the floor. The model takes HIWIN's 2.5 thread depth (ASSUMED for these blocks): the M2 x 6 (+x column) and the M2 x 8 (-x column) each engage 2.24 and stop 0.26 short of the floor. If a block's depth is under 2.5, tell the storage lead before assembly: the screw lengths are then set from the measured depth, so no screw bottoms.
+- Library rails' height (#501): stand each MGN12 rail's lower end on its ledge of the foot 15-11 (or up to 0.2 over
+  it, a feeler under the end) while you mark and drill its holes, so the ledge top never stands over the rail's end. The
+  edge along the ledge's top is sharp; if it is not, check the rail still lies flat on the tube there.
 - Drill the spines' rail holes through the cut rails, not to the model's coordinates (#435): M3 tapped in the library tube (15-80) in every second MGN12 rail hole (a 50 pitch) and both end holes, 7 per rail, none on the foot (#481; the skipped holes can be added later); M2 tapped in the cartridge tube and the saddle at the MGN7's 15 pitch, 17 per rail, none within 2 of the saddle-to-tube joint or in the saddle's rail relief.
 - The rail screws are the black class 12.9 socket heads (McMaster 91290A113 M3 x 8 for the MGN12 rails, 91290A013 M2 x 6 for the MGN7 rails, #481), not the 304 stainless kits: the check report's Rail screws rows are rated at 12.9.
 - Before the bench (#481 review): read HIWIN's rail-bolt torque table (its MGN catalog) for the M2 and M3 rail screws, and compare it with the ASSUMED 0.6 N.m (M3) and 0.25 N.m (M2) in the torque table below. If HIWIN's value is lower, use it; if it is higher, ask the storage lead first: the M3 is limited by the thread strip of the 6061 tube's 3.175 wall, not by the screw.
@@ -152,9 +155,10 @@ Nothing screws into the bench. In this order:
 6. Register the towers in y with a gauge from the front member's inner face: at their drawn place to 0.5 behind it,
    never in front (column D's axis is at the head's front reach). Shim under the soles' corners (at most 1.6) until
    each spine stands plumb to the square in x and y, and both soles' tops are within 0.05 of each other across bar M
-   (a straightedge across it). Put shim stock (9301K5) under the strap's bar end equal to that sole's shim plus (its
-   measured thickness + 14 - 20), about 0.35 on a 6.35 sole (#501: the spacer is the stock 14, not cut to 20 less the
-   sole), to the nearest 0.05, so the strap stays level, then tighten the straps. Record the soles' rise: the pick program adds it to every storage Z.
+   (a straightedge across it). Measure each strap spacer's length (14 +-0.13). Put shim stock (9301K5) under the
+   strap's bar end equal to that sole's shim plus (its measured thickness + that spacer's measured length - 20), about
+   0.35 on a 6.35 sole (#501: the spacer is the stock 14, not cut to 20 less the sole), to the nearest 0.05, so the
+   strap stays level, then tighten the straps. Record the soles' rise: the pick program adds it to every storage Z.
 7. The rest of each tower, then the T-slot tie mounts, the adhesive tie bases (bench cleaned with alcohol) and the
    cables (`CableTies`). The U cable runs on the sole beside bar L's +x face, under the straps J1 and J2, tied to bar
    L's side slot; it never goes over a strap's screw, and its ties hold it against bar L, never onto a spacer.

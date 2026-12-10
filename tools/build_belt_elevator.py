@@ -599,10 +599,11 @@ P = dict(
     B626=(6.0, 19.0, 6.0), B608=(8.0, 22.0, 7.0),            # bore, OD, width
     B688=(8.0, 16.0, 5.0),  # 688ZZ, ASSUMED (ISO 15 dimension series 18; no datasheet read). CHANGED: new, D's idler
     CouplerD=14.0, CouplerL=20.0,                            # 5-to-6 mm coupler, ASSUMED
-    # ADDED (#501, review): the jaw hub's solid body from its outer face (McMaster 6133N11, L035: 21 long over both
-    # hubs; the body about 7 scaled from McMaster's drawing, read 2026-12-09, not dimensioned there): a bought worm
-    # shaft ends in it, short of the jaws and the spider
-    CouplerBody=7.0,
+    # ADDED (#501, review): the L035 jaw hub (McMaster 6133N11) as Lovejoy dimensions its L035 hub (Timken's Lovejoy
+    # page for L035, read 2026-12-09): length thru bore CouplerLTB 6.86, its set screw CouplerSL 3.30 from the hub's
+    # outer end; McMaster's hub takes an 8-32 (CouplerScrewD 4.17, its page). A bought worm shaft ends inside the bore
+    # (never in the jaws or the spider) and past the screw's far edge: WormInHub, the middle of that window
+    CouplerLTB=6.86, CouplerSL=3.30, CouplerScrewD=4.17,
     # 17HS08-1004S: CHANGED from 22 / 24 (ASSUMED) to the StepperOnline listing read 2026-11-28: 42 x 42 x 21.5 mm
     # body, 5 mm shaft 20 mm long
     MotorSide=42.3, MotorL=21.5, MotorShaftD=5.0, MotorShaftL=20.0,
@@ -718,7 +719,10 @@ LA = dict(
     # radius clears the foot angle 15-81 (x to 67.4); its top is drawn RailStopTol under the rail's end (SendCutSend
     # CNC's standard tolerance, +-0.005 in, ASSUMED as remembered, not re-read), so a ledge cut tall never stands
     # over the rail's end and never takes the 1.03 bottom gap under MinGap
-    RailStopR=1.5, RailStopX0=70.0, RailStopTol=0.13,
+    # CHANGED (#501, second review): RailStopR is the vertical inside edge at RailStopX0 only; the edge along the ledge's
+    # top and the foot's face runs under the rail's lower end, so it is sharp (RailStopRTop, the end mill's corner) and
+    # the rail's chamfer clears it
+    RailStopR=1.5, RailStopX0=70.0, RailStopTol=0.13, RailStopRTop=0.2,
     # MGN12H end cap and seal past the steel body (each end): (45.4 - 32.4) / 2 = 6.5, from memory of HIWIN's MGN
     # table, ASSUMED, not read: a block landing on a ledge cut short overhangs the rail's end by at most this
     BlockEndCap=6.5,
@@ -1377,14 +1381,14 @@ ShaftMisumi = {}
 # Codes Misumi's configurator confirmed with a price, read 2026-12-09 in the owner's browser (code -> unit price at
 # 1-9, ship date). A code the model derives that is not here is "check at order" in the purchase BoM
 ShaftMisumiRead = {"SSFR8-101-FC43-G39": (24.38, "Dec 17, 2026"), "SSFR8-58-FC40-G18": (21.13, "Dec 17, 2026"),
-                   "SSFR6-71-FC17-G36-AG180-SFC62-SG9": (26.99, "Dec 15, 2026"),
-                   "SSFR6-69-FC17-G34-AG180-SFC60-SG9": (26.99, "Dec 15, 2026")}
+                   "SSFR6-70-FC17-G36-AG180-SFC62-SG8": (26.99, "Dec 15, 2026"),
+                   "SSFR6-68-FC17-G34-AG180-SFC60-SG8": (26.99, "Dec 15, 2026")}
 # the set-screw parts on each shaft and the end FC is measured from (the end at the smaller coordinate: the wheel end
 # of the common shafts, the left 626 end of the worm shafts); a flat keeps FlatClear off every bearing, the wheel and
 # its roll pin, and covers the whole hub it serves (the set screw's place along it is not read: VXB lists none)
 # CHANGED (#501, review): the pulley's flat fills the whole free stretch between its bearings (FlatFree, at most
 # FlatMaxG), since VXB lists neither the hub's length nor the screws' place; the worm (McMaster, its screw in a known
-# 32 length) and the coupler hub (its body, P CouplerBody) take their span widened up to FlatWiden each way
+# 32 length) and the coupler hub (its bore, P CouplerLTB) take their span widened up to 2 each way
 ShaftFlatPlan = [("LibCommonShaft", [("PulleyDriveAB", "FlangeHubDriveAB", "the drive pulley", "free")]),
                  ("CartCommonShaft", [("PulleyDriveCD", "FlangeHubDriveCD", "the drive pulley", "free")]),
                  ("LibWormShaft", [("LibWorm", None, "the worm", 2), ("LibCoupler", None, "the coupler's 6 mm hub", 2)]),
@@ -1393,10 +1397,10 @@ ShaftFlatPlan = [("LibCommonShaft", [("PulleyDriveAB", "FlangeHubDriveAB", "the 
 FlatMaxG = 40
 # ADDED (#501, storage lead): each hub's set screw(s), for the check that a screw lands wholly on its flat: (centre
 # rule, screw diameter). The worm 57545K633's M4 sits about 5.3 from one end (scaled from McMaster's drawing, read
-# 2026-12-09; the worm goes on either way round); the 6133N11 hub's 8-32 (4.17) at its body's middle (scaled, the same
-# day); the VXB pulley's screws are unread, so anywhere in the modelled hub, M4 ASSUMED. FlatPosTol: Misumi's flat
+# 2026-12-09; the worm goes on either way round); the 6133N11 hub's 8-32 at P CouplerSL from its outer end (Lovejoy's
+# L035 figure); the VXB pulley's screws are unread, so anywhere in the modelled hub, M4 ASSUMED. FlatPosTol: Misumi's flat
 # position tolerance, ASSUMED (not read); the shaft's end play (2 x P EndPlayEach + 0.1, its upper limit 0.3) is added
-SetScrew = {"worm": ("ends", 5.3, 4.0), "coupler": ("body", None, 4.17), "pulley": ("hub", None, 4.0)}
+SetScrew = {"worm": ("ends", 5.3, 4.0), "coupler": ("body", None, P["CouplerScrewD"]), "pulley": ("hub", None, 4.0)}
 FlatPosTol = 0.3
 # Misumi's set-screw flat depth is not read: the strength row takes the flat FlatDepth deep and the section as a round
 # of the remaining across-flat size (ASSUMED, conservative); the roll-pin hole a stress factor PinKt on the gross
@@ -1488,9 +1492,11 @@ def WormStage(g, tower):
     # cavity face and against the rib's shoulder
     uL626 = u0 + P["HLeftWall"] - b626[2]
     uR626 = ribU[1] - P["Lip626"] - b626[2]
-    # CHANGED (#501): bought to a whole mm (Misumi SSFR), so it ends in the coupler hub's solid body (CouplerBody),
-    # rounded down, never in the jaws or the spider (was to the coupler's middle, cut at assembly: 74.0 and 72.3)
-    wshaft = CylX(P["WormBore"] / 2, uL626, uL626 + math.floor(cpl0 + P["CouplerBody"] - uL626 + 1e-6), 0, zw)
+    # CHANGED (#501): bought to a whole mm (Misumi SSFR), so it ends in the coupler hub's bore between the set screw's
+    # far edge and the jaws (P CouplerSL, CouplerScrewD, CouplerLTB), rounded to the nearest mm (was to the coupler's
+    # middle, cut at assembly: 74.0 and 72.3)
+    winH = (P["CouplerSL"] + P["CouplerScrewD"] / 2 + P["CouplerLTB"]) / 2
+    wshaft = CylX(P["WormBore"] / 2, uL626, uL626 + round(cpl0 + winH - uL626), 0, zw)
     items += [("Worm", worm, "bought", Dark, None), ("WormShaft", wshaft, "bought", TolGrey, None)]
     # ADDED (#441): the worm spacers, from the worm's ends to the 626s' inner rings, EndPlayEach short
     ri6, ro6 = P["Spacer626"]
@@ -3818,14 +3824,15 @@ def MountChecks(g, fixed):
                    SI.StrapT, SI.StrapT, SI.SpacerL, SI.SpacerOD, SoleT, 25.0 - 2.0 - SI.StrapT - SI.SpacerL,
                    SoleT - (25.0 - 2.0 - SI.StrapT - SI.SpacerL), SI.StrapShimNom, SI.StrapShimTol))
     # ADDED (#501): the leftover tilt of a strap over its shortest span (the T-nut to a sole screw) at the shim's step
-    # CHANGED (#501, review): with the spacer's own length tolerance (SI.SpacerLTol) when it is not measured
-    resid = SI.StrapShimTol + SI.SpacerLTol
+    # CHANGED (#501, second review): each spacer is measured and its length goes into the shim (ASSEMBLY.md), so the
+    # leftover is the shim stock's step alone, not the spacer's +-SI.SpacerLTol
+    resid = SI.StrapShimTol
     tilt = math.degrees(math.atan(resid / SI.StrapPitch))
-    Res("  strap level (#501): the stock spacer stands %.2f over the bar's top as drawn; shim stock under the strap's "
-        "bar end takes it up to the shim's step %.2f plus the spacer's +-%.2f, a %.2f deg tilt over the %.0f pitch at "
-        "most (at most 0.5 deg, within the washers' seat, ASSUMED; no strap is bent flat by its screws)" % (
-            SI.StrapShimNom, SI.StrapShimTol, SI.SpacerLTol, tilt, SI.StrapPitch),
-        SI.StrapShimNom >= 0 and tilt <= 0.5)
+    Res("  strap level (#501): the stock spacer stands %.2f over the bar's top as drawn; the shim stock under the "
+        "strap's bar end takes up that sole's shim, its thickness and the spacer's measured length (its +-%.2f), to the "
+        "shim's step %.2f: a %.2f deg tilt over the %.0f pitch at most (<= 0.25; no strap is bent flat by its screws)" % (
+            SI.StrapShimNom, SI.SpacerLTol, SI.StrapShimTol, tilt, SI.StrapPitch),
+        SI.StrapShimNom >= 0 and tilt <= 0.25)
     sx_ = max(it.Shape.BoundBox.XMax for it in mounts if it.Name.startswith("Strap"))
     sz_ = max(it.Shape.BoundBox.ZMax for it in mounts if it.Name.startswith("Strap")) + 2.0 + 5.0
     Res("  the straps and their screws (2 washers and an M5 head, 7.0, ASSUMED) end by x %.1f and z %.2f: none in the "
@@ -6417,15 +6424,25 @@ def ShaftFlats(fixed, Say, g, s2, frW):
             if rule == "ends":
                 cs = [hb[0] + off, hb[1] - off]
             elif rule == "body":
-                cs = [max(hb[0], 0.0) + P["CouplerBody"] / 2]
+                cs = [max(hb[0], 0.0) + P["CouplerSL"]]
             else:
                 f_ = Span(byName[flange].Shape.BoundBox)
                 h_ = (hb[0], f_[1]) if (f_[0] + f_[1]) < (hb[0] + hb[1]) else (f_[0], hb[1])
                 cs = [h_[0] + d / 2, h_[1] - d / 2]          # the hub's two extreme screw places
             need = (min(cs) - d / 2 - play, min(max(cs) + d / 2 + play, L))
-            okL = fa <= need[0] + 1e-6 and fb_ >= need[1] - 1e-6
+            # CHANGED (#501, review): a screw past the shaft's end fails; a flat that runs to the end covers the play
+            onShaft = max(cs) + d / 2 <= L + 1e-6
+            okL = fa <= need[0] + 1e-6 and fb_ >= need[1] - 1e-6 and onShaft
+            extra = ""
+            if kind == "coupler":       # the shaft in the hub's bore: past the screw's far edge, short of the jaws
+                eng = L - max(hb[0], 0.0)
+                okE = P["CouplerSL"] + d / 2 <= eng + 1e-6 and eng <= P["CouplerLTB"] + 1e-6
+                okL = okL and okE
+                extra = " (the shaft %.2f into the hub's %.2f bore, the screw's far edge at %.2f)" % (
+                    eng, P["CouplerLTB"], P["CouplerSL"] + d / 2)
             okLs = okLs and okL
-            land.append("%s %.1f..%.1f in %d..%d" % (kind, need[0], need[1], fa, fb_))
+            land.append("%s %.1f..%.1f in %d..%d%s%s" % (kind, need[0], need[1], fa, fb_, extra,
+                                                       "" if onShaft else " SCREW PAST THE SHAFT'S END"))
         bad += Say("%s set screws (the screw's width + the end play and the flat's place, %.1f each side): %s" % (
             sname, play, "; ".join(land)), okLs)
         # ADDED (#501, storage lead): strength at the flats and at the roll-pin hole, S2 torque and bending, 304 at
@@ -6502,8 +6519,10 @@ def ShaftFlats(fixed, Say, g, s2, frW):
             crash = "; for information, no gate: the unbounded crash's %.1f N.m gives %.0f MPa at the pin hole" % (
                 tC_ / 1000.0, PinKt * math.sqrt(3) * 16 * tC_ / (math.pi * dia ** 3))
         okS = all(r_[2] <= aS + 1e-9 for r_ in rows)
-        bad += Say("%s strength at S2 (torque %.0f N.mm %s; bending from %.0f N at %.1f): %s; allowable %.0f (304 at %.0f "
+        bad += Say("%s strength at S2 (torque %.0f N.mm %s; bending from %.0f N at %.1f%s): %s; allowable %.0f (304 at %.0f "
                    "/ %.1f)%s" % (sname, T, "on the wheel" if common else "(the motor's holding torque)", F, pL,
+                                 ", 2 x the library's S2 run, the larger, for both towers" if common else
+                                 ", the worm's S2 separating force",
                                  "; ".join("%s %.0f N.mm, %.1f MPa" % r_ for r_ in rows), aS,
                                  Mat["CommonShaftYield"], Mat["YieldSF"], crash), okS)
         bad += Say("%s: %.1f long (%s), %.0f mm; flats %s; Misumi %s%s" % (
@@ -8453,16 +8472,19 @@ def Joints(g, fixed, refs=()):
     alS = Mat["AlYield"] / Mat["YieldSF"]
     angGap = LA["RailStopX0"] - FX["FootAngleX"][1]
     okSt = band > 0 and legs > 0 and sB <= alS + 1e-9 and sR <= alS + 1e-9 and \
-        LA["RailStopR"] <= min(LA["BlockH1"], angGap) - 0.5 + 1e-9 and \
+        LA["RailStopR"] <= angGap - P["MinGap"] + 1e-9 and LA["RailStopRTop"] < LA["BlockH1"] and \
+        LA["RailStopRTop"] <= LA["RailStopTol"] + 0.1 + 1e-9 and \
         LA["RailStopX0"] >= LA["RailX"] - LA["BlockW"] / 2 - 1e-9
     bad += 0 if okSt else 1
     out.append("  library ledge stops (#501): the run's S2 pull %.0f N + the bounded Z crash %.0f N = %.0f N on one "
-               "ledge: bearing %.1f MPa on the block's legs (%.1f either side of the rail x %.2f), root bending %.1f "
-               "MPa (%.1f x %.2f section, cut short), allowable %.0f (6061); the block's end cap and seal (plastic and "
-               "rubber, no strength published) take the same contact, as on the old bar stop; inside corners at most "
-               "R%.1f, 0.5 inside the block's %.1f under-clearance and the %.1f to foot angle 15-81  %s" % (
+               "ledge: bearing %.1f MPa on the ledge over the block's legs (%.1f in all, either side of the rail, x "
+               "%.2f; the block's plastic end cap and rubber seal meet it first and take that contact, as on the old "
+               "bar stop: no strength published for them), root bending %.1f MPa (%.1f x %.2f section, cut short), "
+               "allowable %.0f (6061); the vertical inside edge at x %.1f R%.1f at most, leaving %.1f to foot angle "
+               "15-81 (>= %.1f); the edge under the rail's end sharp, R%.1f at most  %s" % (
                    LibRunS2(g), SI.TowerLoads["FloatBoundN"], Fst, sB, legs, band, sR, lx_, hS, alS,
-                   LA["RailStopR"], LA["BlockH1"], angGap, "ok" if okSt else "FAILED"))
+                   LA["RailStopX0"], LA["RailStopR"], angGap - LA["RailStopR"], P["MinGap"], LA["RailStopRTop"],
+                   "ok" if okSt else "FAILED"))
     # ADDED (#501, storage lead): the ledges' clearances, drawn and cut tallest (+RailStopTol): to the fin, the rails'
     # ends (the rail's end stands RailStopTol over a ledge drawn, so a ledge cut tallest just meets it), the foot angles,
     # cage B and every library moving part over 13 states (carriage B's blocks are the nearest by design: the bottom
@@ -8491,7 +8513,8 @@ def Joints(g, fixed, refs=()):
     okC = all(r[0] >= 0.0 - 1e-6 for r in rails_) and all(r[0] >= P["MinGap"] - 1e-6 for r in others_) and         (not mv_ or mv_[0][0] >= P["MinGap"] - 1e-6)
     bad += 0 if okC else 1
     out.append("  library ledge stops cut tallest (#501): to the rails' ends %s (they may meet: the rail's end is the "
-               "ledge's top at worst); %s; to the library's moving parts over 13 states nearest %.2f (%s at t %.2f) "
+               "ledge's top at worst); %s (the foot angles on the ledge's square box: less the R at x 70, above); to "
+               "the library's moving parts over 13 states nearest %.2f (%s at t %.2f) "
                "(all >= %.1f)  %s" % (
                    ", ".join("%.2f %s" % r for r in rails_),
                    ", ".join("%.2f %s" % r for r in others_[:6]) if others_ else "nothing else near",
@@ -10373,8 +10396,10 @@ BomMadeStatus = {"CartSpine": ("ASSUMED", "#282", "3/4 in square low-carbon stee
                                                  "under each rail; the rail stops as two ledges, 4.75 out of its y "
                                                  "faces from x 70 to the +x end, drawn 5.87 tall over its bottom "
                                                  "(0.13 under the rails' ends, so SendCutSend's +-0.13 never puts a "
-                                                 "ledge over a rail's end), inside corners R1.5 at most (#501); holes "
-                                                 "for the base per #427"),
+                                                 "ledge over a rail's end); the vertical inside edge at x 70 R1.5 at "
+                                                 "most, the edge along the ledge's top and the foot's face sharp (R0.2 "
+                                                 "at most: the rail's end sits over it) (#501); holes for the base per "
+                                                 "#427"),
                  "ShaftBlockLib": ("CHOSEN", "-", "machined: the floating bearing's 22 H7 seat, a through bore "
                                                   "(#481); SendCutSend CNC (#472) with the seat as a 21.75 pilot, "
                                                   "which the owner reams (knee mill, 22 mm reamer); its base holes per "
