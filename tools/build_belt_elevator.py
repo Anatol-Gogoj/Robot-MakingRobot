@@ -1215,9 +1215,10 @@ Mat = dict(
     RailBoltYield=1080.0,
     # ADDED (#410): the 8 mm common shafts were 303 stainless (McMaster 4143N18), yield about 240 MPa annealed
     # (typical handbook value, ASSUMED: McMaster's page gives none)
-    # CHANGED (#501): Misumi SSFR8 304, not hardened: 205 MPa, the ASTM A276 minimum for annealed 304 (ASSUMED from
-    # the standard's table as remembered, not re-read; Misumi's page gives no yield)
-    CommonShaftYield=205.0,
+    # CHANGED (#501): Misumi SSFR 304, not hardened: 172 MPa (25,000 psi), the yield McMaster lists for its ASTM A276
+    # annealed 304 rod 1272T38 (read 2026-12-09; "not guaranteed, for comparison"), the lowest of the sources at hand:
+    # the A276 Table 2 minimum (30 ksi as remembered) was not read, and Misumi's page gives none
+    CommonShaftYield=172.0,
     YieldSF=1.5,            # short-term allowable of a metal part = yield / 1.5 (ASSUMED, the brief gives PETG only)
     # ADDED (#436, #443): the spigot joints. Mu: dry steel and aluminum faces (ASSUMED); TorqueK: T = K F d, from 0.15
     # (threads with medium threadlocker, ASSUMED: no data sheet read) to 0.20 (dry, ASSUMED), so the preload is checked
@@ -1390,6 +1391,18 @@ ShaftFlatPlan = [("LibCommonShaft", [("PulleyDriveAB", "FlangeHubDriveAB", "the 
                  ("CartWormShaft", [("CartWorm", None, "the worm", 2), ("CartCoupler", None, "the coupler's 6 mm hub",
                                                                             2)])]
 FlatMaxG = 40
+# ADDED (#501, storage lead): each hub's set screw(s), for the check that a screw lands wholly on its flat: (centre
+# rule, screw diameter). The worm 57545K633's M4 sits about 5.3 from one end (scaled from McMaster's drawing, read
+# 2026-12-09; the worm goes on either way round); the 6133N11 hub's 8-32 (4.17) at its body's middle (scaled, the same
+# day); the VXB pulley's screws are unread, so anywhere in the modelled hub, M4 ASSUMED. FlatPosTol: Misumi's flat
+# position tolerance, ASSUMED (not read); the shaft's end play (2 x P EndPlayEach + 0.1, its upper limit 0.3) is added
+SetScrew = {"worm": ("ends", 5.3, 4.0), "coupler": ("body", None, 4.17), "pulley": ("hub", None, 4.0)}
+FlatPosTol = 0.3
+# Misumi's set-screw flat depth is not read: the strength row takes the flat FlatDepth deep and the section as a round
+# of the remaining across-flat size (ASSUMED, conservative); the roll-pin hole a stress factor PinKt on the gross
+# section (as #441, ASSUMED); bending from the belt's S2 pull on the pulley (both runs, LibRunS2 each), the shaft
+# continuous over its bearings as simple supports (no bearing moment)
+FlatDepth, PinKt = 1.0, 3.0
 FlatClear = 1.0
 
 
@@ -6334,11 +6347,11 @@ def WormStageChecks(g, fixed, refs, s2):
             " (cage A off)" if tw == "lib" else ""), ok_)
     out.append("  Shafts bought to length (ADDED, #501): Misumi SSFR, 304 stainless, not hardened, g6, set-screw flats "
                "machined; the roll-pin holes still co-drilled")
-    bad += ShaftFlats(fixed, Say)
+    bad += ShaftFlats(fixed, Say, g, s2, fr)
     return out, bad
 
 
-def ShaftFlats(fixed, Say):
+def ShaftFlats(fixed, Say, g, s2, frW):
     """ADDED (#501): each bought shaft's whole-mm length and its set-screw flats from the model (ShaftFlatPlan): a flat
     covers its hub, keeps FlatClear off every bearing, wheel and roll pin on the shaft, and the Misumi code follows
     (ShaftMisumi). Returns the number of failed checks."""
@@ -6394,6 +6407,105 @@ def ShaftFlats(fixed, Say):
             code += "-AG180-SFC%d-SG%d" % (flats[1][0], flats[1][1] - flats[1][0])
             okF = okF and flats[1][0] >= flats[0][1] + 2
         ShaftMisumi[sname] = (code, round(L), [(f[0], f[1], f[2]) for f in flats])
+        # ADDED (#501, storage lead): every set screw lands wholly on its flat, with the end play and FlatPosTol
+        play = 2 * P["EndPlayEach"] + 0.1 + FlatPosTol
+        land, okLs = [], True
+        for (hub, flange, what, widen), (fa, fb_, _w, _c, _n, _o) in zip(hubs, flats):
+            hb = Span(byName[hub].Shape.BoundBox)
+            kind = "worm" if hub.endswith("Worm") else "coupler" if "Coupler" in hub else "pulley"
+            rule, off, d = SetScrew[kind]
+            if rule == "ends":
+                cs = [hb[0] + off, hb[1] - off]
+            elif rule == "body":
+                cs = [max(hb[0], 0.0) + P["CouplerBody"] / 2]
+            else:
+                f_ = Span(byName[flange].Shape.BoundBox)
+                h_ = (hb[0], f_[1]) if (f_[0] + f_[1]) < (hb[0] + hb[1]) else (f_[0], hb[1])
+                cs = [h_[0] + d / 2, h_[1] - d / 2]          # the hub's two extreme screw places
+            need = (min(cs) - d / 2 - play, min(max(cs) + d / 2 + play, L))
+            okL = fa <= need[0] + 1e-6 and fb_ >= need[1] - 1e-6
+            okLs = okLs and okL
+            land.append("%s %.1f..%.1f in %d..%d" % (kind, need[0], need[1], fa, fb_))
+        bad += Say("%s set screws (the screw's width + the end play and the flat's place, %.1f each side): %s" % (
+            sname, play, "; ".join(land)), okLs)
+        # ADDED (#501, storage lead): strength at the flats and at the roll-pin hole, S2 torque and bending, 304 at
+        # Mat CommonShaftYield / YieldSF; the crash torque reported without a gate
+        common = sname.endswith("CommonShaft")
+        T = s2 * 1000.0 if common else P["MotorTorqueNcm"] * 10.0      # N.mm: the wheel's S2, or the motor's hold
+        sups = sorted(((k0 + k1) / 2) for (k0, k1), n_ in keep if re.search(r"(Bearing6|608|626|KFL)", n_))
+
+        def Mom(x, F, pL):
+            # the bending moment at x from F at pL on the supports sups, the shaft continuous over them (the
+            # redundant interior reactions from zero deflection at each, by the simply supported span's deflection
+            # formula; EI cancels). A load past the end supports (overhung) on two supports is statically determinate
+            sp = sorted(sups)
+            if pL < sp[0] or pL > sp[-1]:
+                sA = sp[-1] if pL > sp[-1] else sp[0]
+                sB = sp[-2] if pL > sp[-1] else sp[1]
+                if len(sp) > 2:
+                    raise ValueError("ShaftFlats: an overhung load on more than two supports is not modelled")
+                if min(sA, pL) <= x <= max(sA, pL):
+                    return F * abs(pL - x)
+                if min(sA, sB) <= x <= max(sA, sB):
+                    return F * abs(pL - sA) * abs(x - sB) / abs(sA - sB)
+                return 0.0
+            a0, Lt = sp[0], sp[-1] - sp[0]
+
+            def Dfl(Fp, ap, xx):          # simply supported span Lt, point load Fp at ap from a0, deflection at xx
+                bp = Lt - ap
+                if xx <= ap:
+                    return Fp * bp * xx * (Lt * Lt - bp * bp - xx * xx) / (6 * Lt)
+                x2 = Lt - xx
+                return Fp * ap * x2 * (Lt * Lt - ap * ap - x2 * x2) / (6 * Lt)
+            mid = sp[1:-1]
+            n_ = len(mid)
+            Amat = [[Dfl(1.0, mj - a0, mi - a0) for mj in mid] for mi in mid]
+            bvec = [Dfl(F, pL - a0, mi - a0) for mi in mid]
+            for c_ in range(n_):                                 # Gauss-Jordan on the small system
+                piv = max(range(c_, n_), key=lambda r_: abs(Amat[r_][c_]))
+                Amat[c_], Amat[piv], bvec[c_], bvec[piv] = Amat[piv], Amat[c_], bvec[piv], bvec[c_]
+                for r_ in range(n_):
+                    if r_ != c_:
+                        k_ = Amat[r_][c_] / Amat[c_][c_]
+                        Amat[r_] = [u_ - k_ * v_ for u_, v_ in zip(Amat[r_], Amat[c_])]
+                        bvec[r_] -= k_ * bvec[c_]
+            Rm = [bvec[k] / Amat[k][k] for k in range(n_)]
+            RA_ = (F * (sp[-1] - pL) - sum(r_ * (sp[-1] - m_) for r_, m_ in zip(Rm, mid))) / Lt
+            m = RA_ * (x - a0) if x >= a0 else 0.0
+            for r_, m_ in zip(Rm, mid):
+                if x > m_:
+                    m += r_ * (x - m_)
+            if x > pL:
+                m -= F * (x - pL)
+            return abs(m) if a0 <= x <= sp[-1] else 0.0
+        if common:
+            pul = Span(byName[hubs[0][0]].Shape.BoundBox)
+            F, pL = 2 * LibRunS2(g), (pul[0] + pul[1]) / 2
+        else:
+            wm = Span(byName[hubs[0][0]].Shape.BoundBox)
+            F, pL = frW, (wm[0] + wm[1]) / 2
+        aS = Mat["CommonShaftYield"] / Mat["YieldSF"]
+        rows = []
+        for (fa, fb_, what, _c, _n, _o) in flats:
+            M = max(Mom(x_ * 0.5, F, pL) for x_ in range(int(2 * fa), int(2 * fb_) + 1))
+            dR = dia - FlatDepth
+            sv = math.sqrt((32 * M / (math.pi * dR ** 3)) ** 2 + 3 * (16 * T / (math.pi * dR ** 3)) ** 2)
+            rows.append(("flat %d..%d" % (fa, fb_), M, sv))
+        pins = [Span(it.Shape.BoundBox) for it in fixed if it.Name.endswith("RollPin") and OnShaft(it.Shape.BoundBox)]
+        crash = ""
+        for pn_ in pins:
+            xp = (pn_[0] + pn_[1]) / 2
+            M = Mom(xp, F, pL)
+            sv = PinKt * math.sqrt((32 * M / (math.pi * dia ** 3)) ** 2 + 3 * (16 * T / (math.pi * dia ** 3)) ** 2)
+            rows.append(("roll-pin hole at %.1f (x%.0f)" % (xp, PinKt), M, sv))
+            tC_ = SI.TowerLoads["FaultDownN"] * g["R"]          # N.mm, the unbounded Z stall (#441)
+            crash = "; for information, no gate: the unbounded crash's %.1f N.m gives %.0f MPa at the pin hole" % (
+                tC_ / 1000.0, PinKt * math.sqrt(3) * 16 * tC_ / (math.pi * dia ** 3))
+        okS = all(r_[2] <= aS + 1e-9 for r_ in rows)
+        bad += Say("%s strength at S2 (torque %.0f N.mm %s; bending from %.0f N at %.1f): %s; allowable %.0f (304 at %.0f "
+                   "/ %.1f)%s" % (sname, T, "on the wheel" if common else "(the motor's holding torque)", F, pL,
+                                 "; ".join("%s %.0f N.mm, %.1f MPa" % r_ for r_ in rows), aS,
+                                 Mat["CommonShaftYield"], Mat["YieldSF"], crash), okS)
         bad += Say("%s: %.1f long (%s), %.0f mm; flats %s; Misumi %s%s" % (
             sname, L, "whole mm" if whole else "NOT whole mm: Misumi SSFR lengths are whole mm", dia,
             "; ".join("%d..%d from the %s end over %s, %.1f off %s (>= %.1f)" % (

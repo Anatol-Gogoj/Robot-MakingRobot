@@ -450,6 +450,10 @@ Requote461 = "SendCutSend requote 2026-12-08 (#461)"
 Changed501 = {"15-11": ("v05", "the library rail stops are two ledges of the foot, 4.75 out of its y faces and 5.87 "
                                 "tall (at SendCutSend's standard +-0.13), inside corners R1.5 at most; the 4 M3 taps "
                                 "for the old stops (15-17, retired) are gone, so 4 x M5 roll taps remain")}
+# ADDED (#501): #461's SendCutSend CNC requote of #501's file (pid -> version, unit price, what was quoted), read in the
+# owner's browser on 2026-12-09
+Quote501 = {"15-11": ("v05", 357.45, "CNC 6061-T6, no finish, 4 x M5 roll taps, no warnings or review flags; arrives "
+                                     "Dec 15 (#461, 2026-12-09, the file at #501's f50452f)")}
 NotStocked = (" Drawn at .135 CRS (3.43) since #460 (SendCutSend stocks no 1/8 in mild steel; as #410 did for 15-27).")
 RequotePrices = {
     "15-12": (39.56, "deburred; arrives Dec 12", ""),
@@ -848,6 +852,15 @@ def ApplyRequotePrices():
             ver, what = Changed501[pid]
             if PartVersion(pid) != ver:
                 Problem("%s: #501 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
+            if pid in Quote501 and Quote501[pid][0] == ver:
+                q_ = Quote501[pid]
+                ln["Status"] = "to buy"
+                ln["Unit price"] = q_[1]
+                ln["Price date"] = "2026-12-09"
+                ln["Notes"] = ("SendCutSend CNC requote 2026-12-09 (#461): $%.2f each, %s %s. #501: %s. %s quoted the "
+                               "previous file at $%.2f each (%s). " % (q_[1], ver, q_[2], what, Requote461, price,
+                                                                     how)) + ln["Notes"]
+                continue
             ln["Status"] = "to requote"
             ln["Unit price"] = None
             ln["Price date"] = ""
@@ -1879,7 +1892,9 @@ def Main():
             Relabelled1208.append((ln["Part"], pr, lab))
             ln["Lead check"] = lab
         if ln["Subsystem"] == "storage towers" and ln["Vendor part number"] in Changed501 and                 ln["Vendor"].startswith("SendCutSend"):      # ADDED (#501): no price, so no price provenance
-            ln["Lead check"] = "unchecked (changed by #501 after #461's quote; to requote, not reviewed by the storage lead)"
+            ln["Lead check"] = ("unchecked (SendCutSend CNC requote by builder #461 on 2026-12-09 of #501's file; not "
+                                "reviewed by the storage lead)" if ln["Vendor part number"] in Quote501 else
+                                "unchecked (changed by #501 after #461's quote; to requote, not reviewed by the storage lead)")
         if ln["Part"] == CageLock489[0]:     # ADDED (#489)
             if ln["Vendor part number"] != CageLock489[1]:
                 Problem("cage lock: the order list names %s, the ruling %s" % (ln["Vendor part number"], CageLock489[1]))

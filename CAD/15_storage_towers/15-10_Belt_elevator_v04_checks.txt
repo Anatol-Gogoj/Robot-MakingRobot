@@ -154,9 +154,17 @@ Worm stage
   library pin access: the 2 x 30 pin and a 2 mm punch, 52 out from the left wall's hole on the pin's axis, meet nothing (cage A off)  ok
   cartridge pin access: the 2 x 30 pin and a 2 mm punch, 52 out from the left wall's hole on the pin's axis, meet nothing  ok
   Shafts bought to length (ADDED, #501): Misumi SSFR, 304 stainless, not hardened, g6, set-screw flats machined; the roll-pin holes still co-drilled
+  LibCommonShaft set screws (the screw's width + the end play and the flat's place, 0.6 each side): pulley 62.9..69.1 in 43..82  ok
+  LibCommonShaft strength at S2 (torque 1274 N.mm on the wheel; bending from 339 N at 71.5): flat 43..82 3138 N.mm, 98.8 MPa; roll-pin hole at 28.0 (x3) 983 N.mm, 88.2 MPa; allowable 115 (304 at 172 / 1.5); for information, no gate: the unbounded crash's 14.6 N.m gives 755 MPa at the pin hole  ok
   LibCommonShaft: 101.0 long (whole mm), 8 mm; flats 43..82 from the low end over the drive pulley, 1.5 off LibBearing608WallHigh (>= 1.0); Misumi SSFR8-101-FC43-G39  ok
+  CartCommonShaft set screws (the screw's width + the end play and the flat's place, 0.6 each side): pulley 52.4..58.0 in 40..58  ok
+  CartCommonShaft strength at S2 (torque 1274 N.mm on the wheel; bending from 339 N at 50.0): flat 40..58 3388 N.mm, 105.8 MPa; roll-pin hole at 13.5 (x3) 1500 N.mm, 111.1 MPa; allowable 115 (304 at 172 / 1.5); for information, no gate: the unbounded crash's 14.6 N.m gives 755 MPa at the pin hole  ok
   CartCommonShaft: 58.0 long (whole mm), 8 mm; flats 40..58 from the low end over the drive pulley, 1.5 off CartBearing608WallLow (>= 1.0); Misumi SSFR8-58-FC40-G18  ok
+  LibWormShaft set screws (the screw's width + the end play and the flat's place, 0.6 each side): worm 21.7..48.3 in 17..53; coupler 64.8..70.2 in 62..71  ok
+  LibWormShaft strength at S2 (torque 160 N.mm (the motor's holding torque); bending from 19 N at 35.0): flat 17..53 242 N.mm, 22.7 MPa; flat 62..71 0 N.mm, 11.3 MPa; allowable 115 (304 at 172 / 1.5)  ok
   LibWormShaft: 71.0 long (whole mm), 6 mm; flats 17..53 from the low end over the worm, 1.0 off LibBearing626Rib (>= 1.0); 62..71 from the low end over the coupler's 6 mm hub, 2.0 off LibBearing626Rib (>= 1.0); Misumi SSFR6-71-FC17-G36-AG180-SFC62-SG9  ok
+  CartWormShaft set screws (the screw's width + the end play and the flat's place, 0.6 each side): worm 21.7..48.3 in 17..51; coupler 63.1..68.5 in 60..69  ok
+  CartWormShaft strength at S2 (torque 160 N.mm (the motor's holding torque); bending from 19 N at 35.0): flat 17..51 231 N.mm, 21.9 MPa; flat 60..69 0 N.mm, 11.3 MPa; allowable 115 (304 at 172 / 1.5)  ok
   CartWormShaft: 69.0 long (whole mm), 6 mm; flats 17..51 from the low end over the worm, 1.3 off CartBearing626Rib (>= 1.0); 60..69 from the low end over the coupler's 6 mm hub, 1.7 off CartBearing626Rib (>= 1.0); Misumi SSFR6-69-FC17-G34-AG180-SFC60-SG9  ok
   v3's owner decision (2026-11-28, Accept, inspect after stall) is retired: the S2 stall is 0.65x the life rating and the motor-limited stall 0.46x; the rule to inspect the worm wheel's teeth after any elevator stall or crash stays (operating rule)
   running, library: the larger one-way load 18.8 N needs 2.89 N.cm at the motor (mu 0.4), against 6.5 N.cm holding torque: margin 2.3 ok
@@ -333,7 +341,7 @@ Structure of the shared cartridge tower (lane cart-fixed; v2 brief S1 to S3 and 
       top idlers' bearings (2 x MR105ZZ each): ASSUMED NSK MR105ZZMC3 class, C0r 168 N (the 3693N11 lists none; read the marking on arrival); assumes the belt runs centred, so the two share the load (a belt riding one flange loads one bearing more; the belt tension and tracking check at assembly protects the margin)
   bottom idler's bearings  | S2 | 202 N on the idler, 101 N per bearing    | -                     | static fs 1.66 (>= 1.5) | ok
       bottom idler's bearings (2 x MR105ZZ): ASSUMED NSK MR105ZZMC3 class, C0r 168 N (the 3693N11 lists none; read the marking on arrival); assumes the belt runs centred, so the two share the load (a belt riding one flange loads one bearing more; the belt tension and tracking check at assembly protects the margin)
-  drive shaft overhang     | S2 | 309 N (both runs) at 12.5 from the 608   | -                     | 76.9 MPa (<= 137)    | ok
+  drive shaft overhang     | S2 | 309 N (both runs) at 12.5 from the 608   | -                     | 76.9 MPa (<= 115)    | ok
   belt clamp: the S2 run tension is 155 N; the toothed rack in the plate's groove carries it (#439, checked under Belt tension and clamps)
   pad C far edge           | S3 | 20 N vertical, pad at its top            | 0.0442 mm (<= 0.50)   | 1.5 MPa (<= 184)     | ok
   pad C side edge +        | S3 | 20 N vertical, pad at its top            | 0.0976 mm (<= 0.50)   | 0.8 MPa (<= 184)     | ok
