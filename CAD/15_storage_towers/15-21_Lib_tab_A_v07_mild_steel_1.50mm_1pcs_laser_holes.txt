@@ -1,0 +1,14 @@
+15-21_Lib_tab_A_v07_mild_steel_1.50mm_1pcs_laser: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-21_Lib_tab_A_v07_mild_steel_1.50mm_1pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: laser. Size 1.50 x 25.60 x 24.00.
+
+Laser holes are in the STEP, and so are the holes SendCutSend taps (at its sheet tap size: order the part with tapping). Every clearance hole and every countersink or counterbore pilot at least SendCutSend's least hole for this material and thickness is lasered (#480); its countersink or counterbore is made in house (listed below; order no SendCutSend countersinking). Every hole of this part is in the STEP (no template).
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1       0.00    20.80     6.00  +x   3.4 clearance, through; laser (M3 x 12 SHCS: library belt clamp plate and rack to the tab: 2 x M3 through both, tab A into DIN 562 square nuts, tab B thread-forming in printed pilots)
+  H2       0.00    20.80    18.00  +x   3.4 clearance, through; laser (M3 x 12 SHCS: library belt clamp plate and rack to the tab: 2 x M3 through both, tab A into DIN 562 square nuts, tab B thread-forming in printed pilots)
+
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.
