@@ -645,6 +645,9 @@ P = dict(
     HoldFloorIn=3.2, HoldPocketR=3.0, HoldPocketD=1.65, HoldKeyR=1.0, SoleTapLen=6.0,
     LeftJointIn=4.0, JointClearR=1.7,
     LeftJointInV1=4.5,      # the +v stud 4.5 in, so its sole hole keeps 1.5 d from the cartridge sole's edge (x 195)
+    # CHANGED (#497, #461's requote of 15-63 v07: SendCutSend's "Hole-to-Edge Bridging", 0.135 in least): the
+    # cartridge's +v stud 4.8 in, its sole hole at x 199.8 with 3.50 of web to the edge at 195.0
+    LeftJointInV1Cart=4.8,
     B626=(6.0, 19.0, 6.0), B608=(8.0, 22.0, 7.0),            # bore, OD, width
     B688=(8.0, 16.0, 5.0),  # 688ZZ, ASSUMED (ISO 15 dimension series 18; no datasheet read). CHANGED: new, D's idler
     CouplerD=14.0, CouplerL=20.0,                            # 5-to-6 mm coupler, ASSUMED
@@ -1535,7 +1538,7 @@ def WormStage(g, tower):
     lj = P["LeftJointIn"]
     # CHANGED (review): no joint insert in the rib (it came 1.25 to 1.75 from the 626 seat); at the motor end the
     # motor's 4 screws join the split motor wall's halves
-    jointUV = [(u0 + lj, v0 + lj), (u0 + lj, v1 - P["LeftJointInV1"])]
+    jointUV = [(u0 + lj, v0 + lj), (u0 + lj, v1 - P["LeftJointInV1Cart" if tower == "cart" else "LeftJointInV1"])]
     for (u, v) in jointUV:
         h = h.cut(Cyl(P["JointClearR"], SoleT - 0.01, z1 + 1, u, v))
     sw_, sd_ = P["StepW"], P["StepD"]
