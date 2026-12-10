@@ -2119,6 +2119,8 @@ Quote497 = {
     "15-113": ("v02", 244.14, "CNC 6061, no taps, no finish (2026-12-10, at 8358f20: the pad foot, the M4 at y 212.65); "
                "no flag (instant quote only: SendCutSend's CNC route runs no DFM check, so the 2.5 foot passed no wall "
                "check; it reads the 3.6 hole 44.15 deep from the step)"),
+    "15-13": ("v11", 94.3, "MIC-6 .250, 20 taps (6 x M5, 5 x M4, 9 x M3), deburred (2026-12-10, at 8358f20: 15-113's "
+             "M4 tap at y 212.65); no flags"),
     "15-64": ("v04", 43.48, "CNC 6061, no taps, no finish, 4 through clearance holes (2 x 3.4, 2 x 4.5) (2026-12-10); no "
               "flag (instant quote only)"),
     "15-84": ("v03", 43.48, "CNC 6061, no taps, no finish, 4 through clearance holes (2 x 3.4, 2 x 4.5) (2026-12-10); no "
