@@ -273,8 +273,8 @@ mounts are added. Design agreed with the storage lead and the control box lead o
   read from a maker's data (OWED). Every sole hole's centre stands at least 1.5 d from the sole's edge
   (`SoleEdgeMin`, storage lead).
 - The parts that sat on the old base plate keep their joints to it, now to the library sole: the spine foot 15-11
-  (through its two steel angles) and the shaft block 15-16 screw in from above, tapped in the sole as they were in
-  15-13 v03. Those holes are #427's to draw. The 608 carriers screw on from below through an 8 deep inboard foot, so
+  (through its two steel angles) screws in from above, tapped in the sole as it was in 15-13 v03. The shaft plate
+  15-113 (#496, in 15-16's place and on its two M4 holes) takes 2 x M4 from below into square nuts in its T-slots. Those holes are #427's to draw. The 608 carriers screw on from below through an 8 deep inboard foot, so
   their 2 x M4 thread into 5.65 of the foot with 2.35 walls; the 7.0 edge taps that review #451 flagged are gone.
 - Level and register (tower review #451; storage lead, 2026-12-08): both soles' tops within `SoleLevelTol` (0.05) of
   each other across bar M, against cross-tower margins of 0.10 and 0.44. The towers are registered in y at their
