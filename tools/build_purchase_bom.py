@@ -691,7 +691,7 @@ Quote489Ref = ("SendCutSend requote of the #480 files at f7d15de 2026-12-09 (run
 Changed500 = {
     "15-11": ("v06", "two ears machined on the y faces (13.4 x 12.5 x 8.2), each with a 5.5 hole for a vertical M5 into "
                      "the sole; the two y-face M5 taps for the old angles removed; on #501's v05 with its rail-stop "
-                     "ledges (#500)"),
+                     "ledges, which #461 quoted at $357.45 as v05 (#500)"),
     "15-13": ("v09", "the foot's two M5 tapped holes moved to 7.0 off the foot's faces (11.5) for the ears' screws "
                      "(#500)"),
 }
@@ -932,7 +932,8 @@ def ApplyRequotePrices():
             continue
         if pid in Changed501:            # ADDED (#501): the file changed after #461's quote
             ver, what = Changed501[pid]
-            if PartVersion(pid) != ver:
+            if PartVersion(pid) != ver and not (pid in Changed500 and PartVersion(pid) == Changed500[pid][0]):
+                # CHANGED (#500): a later file is #500's (Apply500 requotes it)
                 Problem("%s: #501 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
             if pid in Quote501 and Quote501[pid][0] == ver:
                 q_ = Quote501[pid]
