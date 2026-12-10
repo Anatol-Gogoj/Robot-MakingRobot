@@ -1,0 +1,14 @@
+15-11_Lib_spine_foot_v06_6061_1pcs_machined: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-11_Lib_spine_foot_v06_6061_1pcs_machined.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: machined. Size 38.10 x 44.05 x 60.00.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1       3.30    22.03    25.50  +x   M5 x 0.8 tapped through, drawn at the 5.0 major diameter, roll-tapped (form tap) by SendCutSend at its own drill; SendCutSend tap (CNC roll tap; the rule ASSUMED until #461 confirms): M5, through (M5 x 16 SHCS: library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin)
+  H2       3.30    22.03    55.50  +x   M5 x 0.8 tapped through, drawn at the 5.0 major diameter, roll-tapped (form tap) by SendCutSend at its own drill; SendCutSend tap (CNC roll tap; the rule ASSUMED until #461 confirms): M5, through (M5 x 16 SHCS: library spine tube clamped on the foot's spigot: 2 x M5 along x through the fin)
+  H3       7.50     5.50    10.60  -z   5.5 clearance, through; drill (M5 x 16 SHCS: library spine foot to the sole: 2 ears on the foot, 1 x M5 down through each into the sole)
+  H4       7.50    38.55    10.60  -z   5.5 clearance, through; drill (M5 x 16 SHCS: library spine foot to the sole: 2 ears on the foot, 1 x M5 down through each into the sole)
+
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 0
+  none
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.
