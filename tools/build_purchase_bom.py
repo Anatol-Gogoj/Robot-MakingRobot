@@ -2048,7 +2048,8 @@ Relabelled1208 = []      # ADDED (#492): (part, PR, label after)
 Changed497 = {
     "15-13": ("v11", "every hole tapped, no countersink (merged with #500's foot ears, v09): the 608 carriers' and 15-113's M4 come from above (storage "
                      "lead's ruling (d); #503 folded into #497): order with tapping"),
-    "15-113": ("v02", "SendCutSend CNC 6061 on two shim stacks, an M3 down its -x side and an M4 through its +x tab, "
+    "15-113": ("v02", "SendCutSend CNC 6061 on three shim stacks, an M3 down its -x side, an M4 through its +y tab "
+                      "and a compression-only pad on a foot under its -x end, "
                       "both from above (was a .375 laser "
                       "plate on square nuts and flat heads from below, #496; #503 folded into #497); its seat still the "
                       "21.75 pilot, reamed in house with the carriers'"),
@@ -2325,11 +2326,13 @@ def Apply497():
         "M3 x 30 is the McMaster line below")
     for part, pn, pack, price, use in Fast497:
         Add("Required", "storage towers", part, "McMaster-Carr", pn, 1, pack, price, "2026-12-09", src, "to buy", use)
-    Add("Required", "storage towers", "Shim washers for M4 (about 4.3 ID x 9 OD), stainless, an assortment of 0.05, 0.1, "
-        "0.2 and 0.5 thick: 15-113's three shim stacks (its -x end, its +y tab and its pad), 0.1 to 1.9 each (#497, absorbing #503)", "-", "-", 1, "assortment",
-        None, "", src, "check first", "check at order (part number and price not read): any precision shim-washer set that "
-        "reaches 1.9 in 0.05 steps under an M4 x 12 head's 7.0 and the flange's 9.5 width; the shim stock already on "
-        "this list (9301K5, 0.05 to 0.51 sheets) cut round each screw is the fallback")
+    Add("Required", "storage towers", "Shim washers, stainless, assortments of 0.05, 0.1, 0.2 and 0.5 thick in two "
+        "sizes: for M4 (about 4.3 ID x 9 OD; 15-113's +y tab stack and its pad stack on the foot) and for M3 (about 3.2 "
+        "ID x 7 OD; its -x end, round the M3, clear of nothing wider), 0.1 to 1.9 each (#497, absorbing #503)", "-", "-", 1,
+        "2 assortments", None, "", src, "check first", "check at order (part numbers and prices not read): any precision "
+        "shim-washer sets that reach 1.9 in 0.05 steps, 9 OD under the M4 x 12 head's 7.0 and 7 OD under the M3 x 50 "
+        "head's 5.5; the shim stock already on this list (9301K5, 0.05 to 0.51 sheets) cut round each screw is the "
+        "fallback")
     # every tool line still needed has the operations it is for, and none is dropped while they remain
     for pn, (what, pat) in sorted(ToolTie497.items()):
         n = InHouseOps497(pat)
