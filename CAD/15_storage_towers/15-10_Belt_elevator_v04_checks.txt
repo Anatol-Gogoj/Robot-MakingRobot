@@ -1,4 +1,4 @@
-Belt elevator v20261209-Q: checks (tools/build_belt_elevator.py)
+Belt elevator v20261209-R: checks (tools/build_belt_elevator.py)
 ====================================================================================================
 
 Geometry
@@ -93,8 +93,8 @@ Library stack zones inside the strip, x 1.0..257.5, y 0..458.8 (ADDED: build_mas
   StackZoneA x 1.09..134.00, y 31.19..163.53  ok
   StackZoneB x 1.09..134.00, y 211.19..343.53  ok
 
-Storage interface (#279, tools/stowage_interface.py v20261209-N): keep-ins and the head's swept volume
-  792 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
+Storage interface (#279, tools/stowage_interface.py v20261209-P): keep-ins and the head's swept volume
+  806 part states (13 per tower and the two at the LibraryPadRise rule's limit); head mode Union (ring floor at A, B, C, T1, T2);
   88 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   every part inside its owner's keep-in at every state: ok
   no part enters a cable route, a connector park, the prep towers or the camera keep-in: ok
@@ -585,7 +585,7 @@ Nuts on the through holes (ADDED #473, the storage lead's group (a); owner 2026-
   15-43 H3, H4, cartridge idler axles: stays TAPPED, a nut does not fit as drawn: IdlerHeadCD's nut 457.82 mm^3 outside CartridgeTower's keep-in; IdlerHeadCD's nut in the head's volume HeadWorkOuter_T2; IdlerHeadCD: no state where both drivers reach (cart t 0.000: IdlerPulleyCD1, IdlerShimCD1P, IdlerShimCD1N, IdlerNutCD1, TubeD, PadD, PadRiserD; cart t 0.083: IdlerPulleyCD1, IdlerShimCD1P, IdlerShimCD1N, IdlerNutCD1, TubeD); IdlerHeadCD: no state where both drivers reach (cart t 0.000: IdlerPulleyCD2, IdlerShimCD2P, IdlerShimCD2N, IdlerNutCD2, IdlerGuardCD, TubeC; cart t 0.083: IdlerPulleyCD2, IdlerShimCD2P, IdlerShimCD2N, IdlerNutCD2, IdlerGuardCD, TubeC)
 
 Cable ties (ADDED v4, interface revision C): every tie point on a modelled support
-  32 tie points, 13 tie bases (12 x 12 x 6, M3, ASSUMED) and the riser tie post: ok; farthest 0.60 mm (BeamLib L7 on MagazineSeatCBack)
+  34 tie points, 13 tie bases (12 x 12 x 6, M3, ASSUMED) and the riser tie post: ok; farthest 0.60 mm (BeamLib L7 on MagazineSeatCBack)
   clips on C's tube: every one outside the web's slot; nearest 13.33 mm from the web's plane (BeamCD D2), slot half-width 12.0, the web 9.53 thick
   every tie base inside its own cable kind's route keep-in (interface section above); its size SI.TieBase is ASSUMED until the part is chosen
   the spacing along each cable path is checked by tools/build_stowage_interface.py (section 6)
@@ -654,8 +654,20 @@ Storage beams (#387): Adafruit 2167 IR break-beam sensor pair, 3 mm LEDs, $2.95 
     CB1 Tx          61 mm along BeamStandCB1Tx and LibHeadPlate, longest free 6: ok
     CB2 Rx         128 mm along BeamArmCB2Rx and TubeC, longest free 9: ok
     CB2 Tx          46 mm along BeamStandCB2Tx and LibHeadPlate, longest free 7: ok
-  feeds: LibraryA's emitter from LibraryA's cable at the library head plate hole; LibraryB's emitter from LibraryB's cable at the library head plate hole; CB1's emitter from LibraryA's cable at the library head plate hole (control box lead, 2026-12-05); CB2's emitter from LibraryA's cable at the library head plate hole (control box lead, 2026-12-05)
-  3 per beam at P-UL (5 V, 0 V, output); each emitter takes its 5 V and 0 V from a 2-core jumper off a beam cable at the column (BeamPlaces EmitterFeed); the D beam (pin 59) is not placed (no field rail room, PR #377)
+  feeds: LibraryA's emitter from the switched emitter bus (LibraryA's cable, 5 V Sw, #502); LibraryB's emitter from the switched emitter bus (LibraryA's cable, 5 V Sw, #502); CB1's emitter from the switched emitter bus (LibraryA's cable, 5 V Sw, #502; on LibraryA's cable since the control box lead's 2026-12-05 rule); CB2's emitter from the switched emitter bus (LibraryA's cable, 5 V Sw, #502; on LibraryA's cable since the control box lead's 2026-12-05 rule)
+  3 per beam at P-UL (5 V, 0 V, output); CHANGED (#502): LibraryA's cable has 5 (5 V, signal, 0 V and the emitters' switched 5 V Sw and its return 0 V Sw, BeamPigtail Cables); the emitters no longer tap a beam cable at the column: all four (A, B, CB1 and CB2 Tx, on the library head plate) take the switched emitter bus (BeamPlaces EmitterFeed), switched in the box for #504's emitter-off self-test; the D beam (pin 59) is not placed (no field rail room, PR #377)
+
+Beam junction L-J (ADDED #502; storage lead's rules, 2026-12-09)
+  v20261209-P: tray 15-138 x 137.5..196.7, y 216.0..265.3, floor z 23.429..32.429 on strap J5's top (VHB-class tape), boards E3, E2, E1, RA, RB west to east, each 25.3 x 18.0 x 10.2 (L x W x T), standing in a 10.4 slot, terminal block up
+  seated on strap J5 (gap 0.00) with J5's screws (two washers OD 10 and an M5 head d 8.5 x 5.0, 7.0 in all; the T-nut screw at both ends of its slot) 1.00 from the floor's pockets (>= 1.0): ok
+  to every other fixed part, at least 1.0: ok; nearest JunctionTrayLib/BarM 3.43, JunctionTrayLib/SpacerJ51 3.65, JunctionBoard_RB/CartMotor17HS08 5.44, JunctionTrayLib/MagazineSeatCBack 6.70
+  a 20 mm finger from above over every mated plug (30 up from the boards' tops) and every board lifted 30 out of its slot, at all 13 states of both towers: 13 volumes clear; nearest 4.20 (finger over RA's N plug (LibraryA Rx) / MagazineSeatCBack)
+  every plug's wires and every cable tied within 30 of its board (control box lead): farthest 24.5 (RB's cable to its slot in the south tie bar): ok
+  pigtail reach (element lead 230 + 2 x 826 (150) + 3894 (200) against the path x 1.15): CB1 Tx 602 / 730 (2 ext.); CB2 Tx 606 / 730 (2 ext.); LibraryA Rx 679 / 730 (2 ext.); LibraryA Tx 636 / 730 (2 ext.); LibraryB Rx 686 / 730 (2 ext.); LibraryB Tx 653 / 730 (2 ext.)
+  ok
+  sense (#483, #504): library beams (#502): a receiver-side break (element lead, 0.1 in joint, PH plug) reads clear, not broken; #504's emitter-off self-test in rmr_towers::home() closes it; until #504 is flashed, the hand block rule (OperatingRules) before every tower home. C's receivers keep their splice and today's scheme
+  5 V load on the beam rail, worst case (control box lead, #391's 0.2 A hold PTC): 4 emitters x 20 mA (2167 product page) + 4 receivers x 10 mA (the 2167 datasheet C2916's one 'working current 10MA' line, charged to each receiver, an upper bound) + 4 x 5 V / 4.7 k pull-ups at a broken beam + 4 Sig LEDs (4.7 k, Vf 1.8 ASSUMED) + 5 + 2 ON LEDs (47 k, Vf 2.0 ASSUMED) = 127.4 mA, under the 150 mA line
+  OWED: the 5971's screw block wire range (0.34 mm2 ferrules; fallback WAGO 221-413 and a 4046); the Encore C0763A datasheet; the 4046's gauge and mating end (Digi-Key: plug, as the 4336)
 
 Magazines (#475, design A2): lift-out C and D tubes, comb ledges, the magazine seat 15-89
   C: ledges z 145.10..148.10 (r 45.0..56.0, 10 wide); the lowest pad (149.996) 1.90 over their top, and G28 A's deepest lowering with 41 (pad 154.758 less 6.15 = TripBelowPick + half band + ClearRun + margin, Configuration_adv.h RMR_LOWER_MAX_I) 0.51 over it, so a stack never rests on them in the machine: ok
@@ -678,7 +690,7 @@ Magazines (#475, design A2): lift-out C and D tubes, comb ledges, the magazine s
     under 2.0 (flat faces a tilted lift slides on): StorageTie 1.06
   not checked here: the head's parked pose for a lift-out (machine X >= 724, Y at its rear end), the X beam (its front face about 126 behind C's tube at the rear park, the 2026-12-05 scan), the front top member (h 400..420: the lift clears it at about +285 for C and +290 for D) and the tent's F-STO flap
 
-Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface v20261209-N)
+Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface v20261209-P)
   owner 2026-12-07: "We cannot screw into the bench at this time." Two 2020 bars between the gantry's lower members, two MIC-6 sole plates 6.35 thick, straps on the bars' top slots; parts screw onto the soles from below (ISO 10642 flush with the bottom) before a sole goes down
   on the bench (z 0): the bars, their 4 end angles, the two soles, 10 adhesive tie bases and the stow and riser tie posts (not to be built: #390 removes them); nothing else  ok
   19 parts stand on a sole (bottom at z 6.35): the least share of a part's footprint over a sole is 90.5 % (IdlerBlockAngleCD) (the idler angle's foot reaches 1.0 over the notch that clears the idler block's tension travel)  ok
@@ -694,7 +706,7 @@ Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface 
   the U cable's back channel at y 432.0 (r 3, OD ASSUMED 6) to the back end angles: 7.75 (at least 3, control box lead)  ok
   straps (J1, J2, J3, J4, J5): 4 short (15-85, one width since #482) and 1 bridge (15-66), 3.429 CRS on the bars' tops; each sole screw an M5 x 25 socket head from above through two M5 washers (1.0 each, ASSUMED), the strap 3.429 and a spacer 13.65 (OD 9.525, ASSUMED stock; cut at assembly to the bar's top less the sole's measured thickness, so the tip stays the same over the bottom after a fly-cut), tapped 6.35 into the sole: 5.92 of thread, the tip 0.429 over the sole's bottom; each strap's other hole an M5 into a T-nut in the bar's top slot, slotted +-1.5 in x, over shim washers equal to that sole's shim (assembly)
   the straps and their screws (2 washers and an M5 head, 7.0, ASSUMED) end by x 216.0 and z 30.43: none in the box's slide band (x > 253.5, under FloorZ1 32.954)  ok
-  the straps (3.429, rev H) and their screw heads to every fixed part other than the mounts and soles: nearest 3.00 (strap J3 to CartHousingLower); next 3.00 J3/LibHousingLower, 4.14 J2/SpineFin, 4.88 J3/CartBearingCarrier2; their tops at z 23.43, the heads to z 30.43  ok
+  the straps (3.429, rev H) and their screw heads to every fixed part other than the mounts and soles: nearest 1.00 (strap J5 to JunctionTrayLib); next 2.00 J5/JunctionBoard_E1, 2.00 J5/JunctionBoard_E2, 2.00 J5/JunctionBoard_RA; their tops at z 23.43, the heads to z 30.43  ok
   the mounts and soles to every moving part over 13 states per tower: nearest 1.00 (LibBasePlate to BiasBarA at lib t 0.00); next 1.00 LibBasePlate/CarriagePlateA  ok
   strap as a lever (the sole screw's 309 N up, the library sole's worst, Joints): it pivots on the bar's edge 14.0 from the sole screw, 10.0 from the T-nut: the T-nut screw takes 433 N (Joints), the strap bends 123 MPa at the bar's edge (mild steel, allowable 167, A36 yield ASSUMED); the T-nut's pull-out from the 2020 slot is not read from a maker's data: OWED  ok
   sole screws (M5 x 25, rev H): 5.92 of thread in the MIC-6 sole (6.17 before rev H), Le 5.12 less the lead-in: strip 2412 N against the 309 N worst (Joints): SF 7.8 (>= 1.5); the soles stand on their spacers and the bench, never on the straps, so StrapT moves no tower seat or pick  ok
@@ -767,7 +779,7 @@ Library cages (#482): lift-off as one unit, seated to +335.5 (the exit lift)
   operating rule: lift a cage only with column A unloaded (rule 23; B too, or its stack under the base ring's lift), its thumb screw out, the gantry parked as above, the F-STO flap open
 
 Part files
-  every part STEP holds exactly one valid solid, also as written and read back (a vendor reads more as an assembly): 86 parts ok
+  every part STEP holds exactly one valid solid, also as written and read back (a vendor reads more as an assembly): 87 parts ok
   (#427) every copy of a part is its first copy turned, so one file makes them all: ok
   (#427) the STEPs as the shop gets them: 54 round holes of laser parts left for in-house drilling (each on its part's template), 4 bearing seats as pilots 0.50 under (22 H7 through seats 0.25 under, #481; a laser seat smaller for the web), finished on the mill or reamed
   (#480, C1) every laser STEP has exactly two face levels along its sheet's normal (planes only), so a laser-only vendor cuts what it gets; a pocket is an in-house mill step (15-21, 15-22): 26 laser parts: ok

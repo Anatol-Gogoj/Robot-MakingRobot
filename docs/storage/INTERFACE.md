@@ -460,6 +460,54 @@ revision L, which set C's fill limit but left rule 18 at `CartMax` (storage lead
 | Operating rules 17, 19 | hand procedures for 43 or 44 masks and for a full A or C after a reset | withdrawn: the fill limits keep a free slot at every home |
 | Operating rule 18 | a fresh C load up to 42 | up to 41 (`CartFillMax`) |
 
+## Revision P (#502)
+
+The library side of the storage beams is wired with bought, pre-crimped, keyed parts, so the owner solders nothing
+there (`BeamPigtail`, `JunctionBoards`, `LibJunction`; control box lead and storage lead, 2026-12-09).
+
+- The Adafruit 2167 ships with factory-crimped 0.1 in male header pins on its 230 mm leads (adafruit.com, product
+  2167). Each library-tower element (A Rx, A Tx, B Rx, B Tx, CB1 Tx, CB2 Tx) plugs, colour to colour, into Adafruit
+  826 extension jumpers (150 mm, 28 AWG), as many as its path needs, and those into an Adafruit 3894 (0.1 in sockets
+  to a JST PH 3-pin plug, 200 mm). The 0.1 in joints are made once at the bench and ride the spine's conduit.
+- The PH plug is polarized, so it cannot go on reversed. It plugs into a jack of an Adafruit 5971 junction board
+  at L-J. The pinout is STEMMA order: black 0 V, red 5 V, white signal (the 5971's schematic: pin 1 GND, 2 VIN,
+  3 SIGNAL). Every plug is tied to its tray within 30 mm, since PH has no positive latch.
+- L-J: five boards (west to east E3, E2, E1, RA, RB) stand on edge in a printed PETG tray, 15-138. The tray sits on
+  strap J5's top (z 23.43), under C's magazine seat and west of the cartridge worm motor. A free-space probe found
+  it at all 13 states of both towers; the strip beside the spine foot has no room. The tray is held by VHB-class
+  foam tape, with pockets over J5's M5 heads, so J5's screws are torqued before the tray goes on.
+- Each board's cable is landed in its screw block at the bench, with a 0.34 mm2 ferrule on each conductor. A board
+  lifts straight out of its slot for service, since its screws face the next board.
+- Cables (`BeamCables`): LibraryA's Belden 8771 becomes an Encore C0763A.41.10 (6 x 22 AWG, overall foil and drain,
+  5.56 OD). It carries the receiver's 5 V, signal and 0 V to RA, and the emitters' switched 5 V Sw and 0 V Sw to E1.
+  UL is full (4 cables), so the emitter feed rides in A's cable. LibraryB stays on 8771.
+- `CablePaths` `BeamLib` now starts at L-J (tie LJS on the tray, L3 on bar M); `PigtailLib` is the pigtails' path
+  from the head plate's hole down the conduit and along the band to the tray (ties L1, L2, LJP).
+- Emitters: all four emitters ride one switched bus (E1, E2, E3, linked by Adafruit 4046 plug-to-tinned-lead
+  cables) for #504's emitter-off self-test. `BeamPlaces` `EmitterFeed` names that bus. A dead feed darkens every
+  emitter, so every beam reads broken: the safe side.
+- Sense (`BeamWiring` `SenseGap`): each receiver's 4.7 k pull-up is on its board. A break between the board and the
+  box reads broken (#483's 47 k pull-down at the Mega), but a break on the receiver side (the element's lead, a
+  0.1 in joint, the PH plug pulled) reads CLEAR. #504's emitter-off self-test in `rmr_towers::home()` closes that.
+  Until #504's firmware is flashed, operating rule 25 applies.
+- C's two receivers keep their solder splice at the top of C's riser and today's wiring (storage lead, 2026-12-09).
+  No fixed place on the cartridge tower reaches UL with a board: the spine's -x face is walled off by the carriages
+  and the bridge, and at the riser the wedge between C's tube and `RigidX` is under 10.2 x 18. They move to a
+  junction on the spine's -x face in the C lift-out issue, which also re-places CB2.
+- Owed: the 5971 screw block's wire range (if a 0.34 mm2 ferrule does not fit, a WAGO 221-413 joins the conductor
+  to a 4046's tinned lead); the Encore datasheet; the 4046's gauge and mating end (Digi-Key lists it as a plug, like
+  the 4336's).
+
+| Value | Revision N | Revision P |
+|---|---|---|
+| `BeamLeads` | each element's lead to a solder splice at the head plate's hole (library, C's emitters) or the riser top (C's receivers) | unchanged geometry; the library-tower leads end in their 0.1 in pins at the hole, C's receivers still at a splice |
+| `BeamPigtail`, `JunctionBoards`, `LibJunction` | none | the parts, the five boards and their jacks, and L-J's tray on strap J5 |
+| `CablePaths` `BeamLib` | the head plate's hole to UL, 740 mm, 338 in the spine's conduit | L-J to UL, 336 mm; `PigtailLib` (new) carries the pigtails through the conduit, 461 mm |
+| `CableTies` | `BeamLib` L1 to L7 | `PigtailLib` L1, L2, LJP; `BeamLib` LJS, L3 to L7 |
+| `KeepIns` | none for L-J | `BeamJunction` (`CableRoutes` group, cut by `CartridgeTower`); four `SensorCableRoute` boxes round the tray |
+| `BeamWiring` `Poles` | 3 per beam at P-UL | 5 for LibraryA (5 V, signal, 0 V, 5 V Sw, 0 V Sw), 3 for the others |
+| Operating rules | 24 | 25: the hand block check before every tower home until #504 is flashed |
+
 ## Source tags
 
 | Tag | Meaning |
@@ -1110,6 +1158,11 @@ plate as steel). That is 0.27 kg static per tower.
     idler a shield on its -x face (15-106). The D-side top idler and the top span between the two are not guarded (the
     head's D work volume comes down to 332.7 beside it, and C1's beam lead runs 1.9 over the span): keep hands off the
     cartridge tower's top while it runs.
+25. Revision P (#502), TEMPORARY until #504's firmware is flashed: a receiver-side break at the library beams (the
+    element's lead, a 0.1 in joint, a PH plug pulled at L-J) reads clear, not broken, and a home on it runs the
+    column into its top stop (rule 11's inspection). Before every tower home after any plug work at L-J or P-UL,
+    block each beam by hand and read `M757` = 1, then unblock it and read 0. A beam that fails either reading is not
+    homed on. #504 makes `rmr_towers::home()` refuse a home unless every beam reads broken with the emitters off.
 
 ## Manufacturing rules
 

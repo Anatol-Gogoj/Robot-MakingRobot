@@ -1,4 +1,4 @@
-Storage towers interface v20261209-N: checks (tools/build_stowage_interface.py from tools/stowage_interface.py)
+Storage towers interface v20261209-P: checks (tools/build_stowage_interface.py from tools/stowage_interface.py)
 ====================================================================================================
 
 1. Mask and cartridge numbers against tools/build_filter_cartridge.py (lobe hold variant, rebuilt)
@@ -22,9 +22,9 @@ Storage towers interface v20261209-N: checks (tools/build_stowage_interface.py f
 2. Keep-ins and payload zones of different owners against each other (shared volume > 1e-03 mm^3)
   ok, no overlaps among 21 solids
   MotorCableRoute: its cuts (StorageMounts, LibrarySole, CartridgeSole) remove 183447 of 1096841 mm^3, so it touches what cut it (gap 0.00 below)
-  SensorCableRoute: its cuts (StorageMounts, LibrarySole, CartridgeSole) remove 20669 of 169339 mm^3, so it touches what cut it (gap 0.00 below)
+  SensorCableRoute: its cuts (StorageMounts, LibrarySole, CartridgeSole) remove 20669 of 172495 mm^3, so it touches what cut it (gap 0.00 below)
   LibraryTower: its cuts (MotorCableRoute, SensorCableRoute) remove 22408 of 11685826 mm^3, so it touches what cut it (gap 0.00 below)
-  CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, BeamJunction, LibraryTower, StorageMounts, LibrarySole) remove 421919 of 7985793 mm^3, so it touches what cut it (gap 0.00 below)
+  CartridgeTower: its cuts (MotorCableRoute, SensorCableRoute, BeamJunction, LibraryTower, StorageMounts, LibrarySole) remove 425075 of 7985793 mm^3, so it touches what cut it (gap 0.00 below)
   CartridgeBeams: its cuts (MotorCableRoute, SensorCableRoute) remove 0 of 3978 mm^3, so it touches what cut it (gap 0.00 below)
   closest pairs (gap, mm):
     BeamJunction     CartridgeTower     0.00
@@ -215,8 +215,8 @@ Storage towers interface v20261209-N: checks (tools/build_stowage_interface.py f
   the I motor floor run: top z 30.0 (FloorZ1 32.954), x to 257.525 (slide line 257.525)  ok
   ties along the U cable (the library worm motor's cable exit, south face to ULM, 1022 mm): 15 ties, largest free length 90.0 mm (U6 to U7), limit 100  ok
   ties along the I cable (the cartridge worm motor's cable exit, +y face to ULM, 451 mm): 7 ties, largest free length 96.8 mm (anchor to I1), limit 100  ok
-  ties along the PigtailLib cable (the library head plate's hole, where the library-tower elements' leads enter the conduit (BeamLeads) to L-J, 461 mm; 338 mm in a conduit): 3 ties, largest free length 50.0 mm (L1 to L2), limit 100  ok
-  ties along the BeamLib cable (L-J: LibraryA's cable at E1 and RA, LibraryB's at RB (#502; before, the splice at the library head plate's hole, #387) to UL, 336 mm): 6 ties, largest free length 95.0 mm (L6 to L7), limit 100  ok
+  ties along the PigtailLib cable (the library head plate's hole, where the library-tower elements' leads enter the conduit (BeamLeads) to L-J, 463 mm; 338 mm in a conduit): 3 ties, largest free length 50.0 mm (L1 to L2), limit 100  ok
+  ties along the BeamLib cable (L-J: LibraryA's cable at E1 and RA, LibraryB's at RB (#502; before, the splice at the library head plate's hole, #387) to UL, 339 mm): 6 ties, largest free length 95.0 mm (L6 to L7), limit 100  ok
   ties along the BeamCD cable (D's optional beam (not placed) beside D's rim; C's beam cables start at the riser top, where C's receivers' leads splice to them (BeamLeads, #387) to UL, 234 mm): 3 ties, largest free length 90.0 mm (D2 to D3), limit 100  ok
   tie hardware (#442: nothing screws into the bench): 13 tie bases (12 x 12 x 6, ASSUMED), 3 screwed into a sole (L1, L2, L4, M3 tapped in it) and 10 on their adhesive pads on the bench; 8 T-slot tie mounts in the bars' top slots; the riser tie post (x 239..251, y 387..399, to z 200, not to be built: #390 removes it); in the storage BoM; the I motor floor run, 138 mm long, is 21.5 wide (revision B: 7.5)
   motor routes crossing sensor routes: none (the pieces' nearest approach 7.9 mm); where a motor cable crosses a sensor route it crosses at about 90 deg (the two run along different axes) and never runs along it (control box lead, #277)  ok
@@ -282,7 +282,7 @@ Storage towers interface v20261209-N: checks (tools/build_stowage_interface.py f
   the box's front-to-back place (box x = strip y - 3.175, the frame PanelT behind the front lower member, #276) is ASSUMED; open owner measurement: between the lower members the box needs 463.35 against the strip's 458.79, which may shift every strip y, WARNING
   beams (#387): Adafruit 2167 placed (BeamPlaces); the elements' size out of their housings and the range behind the 0.5 mm slits are bench steps (wiring rule: NPN open collector only), WARNING
 
-8. Today's tools/build_belt_elevator.py (v20261209-Q) against the keep-ins and the head (13 states per tower)
+8. Today's tools/build_belt_elevator.py (v20261209-R) against the keep-ins and the head (13 states per tower)
   806 part states checked (13 per tower and the two at the library state rule's limit); 88 head checks skipped at library states the state rule excludes (pad K above 338.866 while the head is at K)
   box slide path: the belt model's parts end by x 257.00 (TieBase_I4), against 257.525  ok
   hand paths against every belt-model part at every state  ok, none

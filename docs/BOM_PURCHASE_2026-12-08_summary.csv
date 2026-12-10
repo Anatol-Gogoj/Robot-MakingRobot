@@ -1,14 +1,14 @@
 "Totals of the lines to buy, before shipping and tax. Unpriced lines count 0: see the Unpriced column."
 
 Tier,To buy,Unpriced to buy,Check first,Held (no total),Meaning
-Required,4370.01,0,183.52,0,the RMR cannot run its process without it
+Required,4401.28,0,183.52,0,the RMR cannot run its process without it
 Tier 1,256.51,6,0,15,an enhancement the machine can run without for now
 Tier 2,326.98,11,0,9,a later enhancement
-All,4953.5,17,183.52,24,
+All,4984.77,17,183.52,24,
 Required without the storage towers,411.78,,,,"Required by issue #452's definition, which names the towers; the storage lead (2026-12-08) would make the section Tier 1 as a whole, since the machine runs without the towers (filters pressed by hand). The owner decides; the Summary gives the Required total both ways."
 
 Subsystem,Required,Tier 1,Tier 2,All tiers,Check first,Held lines
-storage towers,3958.23,0,14.66,3972.89,0,1
+storage towers,3989.5,0,14.66,4004.16,0,1
 control box,275.79,0.84,0,276.63,183.52,5
 operator panel,88.04,0,0,88.04,0,0
 frame,10.38,0,0,10.38,0,0
@@ -21,7 +21,7 @@ Vendor,Required,Tier 1,Tier 2,All tiers,Check first,Lines to buy
 (vendor not chosen),0,0,0,0,0,15
 Amazon,239.82,42.88,0,282.7,183.52,18
 Bambu Lab,0,0,0,0,0,1
-Digi-Key,113.77,10.0,14.66,138.43,0,7
+Digi-Key,145.04,10.0,14.66,169.7,0,12
 McMaster-Carr,1238.83,28.53,312.32,1579.68,0,70
 Motion Constrained,345.48,0,0,345.48,0,2
 Mouser,61.79,30.74,0,92.53,0,6
@@ -34,7 +34,7 @@ TRC Electronics,43.82,0,0,43.82,0,1
 VXB,39.98,0,0,39.98,0,1
 
 Status,Lines,Meaning
-to buy,158,buy in this order
+to buy,163,buy in this order
 to requote,0,"its part file changed since its last quote (the notes say what changed and give that price): requote the file in CAD/15_storage_towers/ with its notes, then buy; listed in the vendor's block, and that vendor is not ordered until every one is requoted"
 check first,9,on an earlier request that was most likely never placed: buy only if it never arrived
 held,24,"do not order yet: waits on a part choice, a measurement or a bench step (see the notes)"

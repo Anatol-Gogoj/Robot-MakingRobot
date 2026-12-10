@@ -271,7 +271,9 @@ def LoadGenerator(name):
 
 IF = LoadGenerator("build_stowage_interface.py")
 
-Version = "v20261209-Q"     # CHANGED (#494): the cage lock is McMaster 99607A273, M3 x 16 uncut on a 2.0 printed
+Version = "v20261209-R"     # CHANGED (#502, provisional letter): L-J, the library beams' junction tray 15-138 on
+                            # strap J5 with its boards and plugs (JunctionParts), the Beam junction checks, the plugged
+                            # pigtails' BoM lines; v20261209-Q (#494): the cage lock is McMaster 99607A273, M3 x 16 uncut on a 2.0 printed
                             # boss on the fin socket, its head modelled as a 6 x 3.5 collar and a 7.5 x 3 knurl;
                             # interface revision N (the library's
                             # host fill limit 42); v20261209-P (#482): the library cages built (CG), the ear keys, the idler
@@ -3713,6 +3715,8 @@ def MountChecks(g, fixed):
                 continue                                  # a spacer stands on its sole by design
             if m.Name == "BarM" and o.Name in ("MagazineSeat", "MagazineSeatCBack"):
                 continue                                  # ADDED (#475): the seat's legs stand on bar M by design
+            if m.Name == "StrapJ5" and o.Name == "JunctionTrayLib":
+                continue                                  # ADDED (#502): L-J's tray stands on J5 by design (Beam junction)
             bbm, bbo = m.Shape.BoundBox, o.Shape.BoundBox
             bbe = FreeCAD.BoundBox(bbm)
             bbe.enlarge(5.0)
@@ -3761,12 +3765,17 @@ def MountChecks(g, fixed):
     # or a sole (tie bases, beam parts, the towers' lower parts, the box's lift-out band above), the least gap
     hd5 = FastData["M5"]["Shcs"][0] / 2
     tops = []
+    headsOnly = {}          # ADDED (#502): L-J's tray stands on J5's top by design, so it is held to the heads alone
     for jn, bar, (bx0, bx1, by0, by1), tx, screws in SI.SoleJoints:
         zt = SI.StorageBars["H"] + SI.StrapT
         env = Box(bx0, bx1, by0, by1, SI.StorageBars["H"], zt)
+        hs = None
         for hx, hy in list(screws) + [(tx, (by0 + by1) / 2)]:
-            env = env.fuse(Cyl(hd5, zt, zt + 7.0, hx, hy))
+            h_ = Cyl(hd5, zt, zt + 7.0, hx, hy)
+            env = env.fuse(h_)
+            hs = h_ if hs is None else hs.fuse(h_)
         tops.append((jn, env))
+        headsOnly[jn] = hs
     nb = []
     skip = set(m.Name for m in mounts + soles)
     for jn, env in tops:
@@ -3776,7 +3785,8 @@ def MountChecks(g, fixed):
             bbe = FreeCAD.BoundBox(env.BoundBox)
             bbe.enlarge(10.0)
             if bbe.intersect(it.Shape.BoundBox):
-                nb.append((env.distToShape(it.Shape)[0], jn, it.Name))
+                e_ = headsOnly[jn] if it.Group == "BeamJunction" else env
+                nb.append((e_.distToShape(it.Shape)[0], jn, it.Name))
     nb.sort()
     nbMin = nb[0] if nb else (99.0, "-", "-")
     Res("  the straps (%.3f, rev H) and their screw heads to every fixed part other than the mounts and soles: nearest "
@@ -4100,14 +4110,23 @@ def JunctionChecks(g, fixed, refs):
     # seat: the floor on J5's top, and J5's M5 heads (ISO 4762, FastData) inside the floor's pockets
     seat = [it for it in fixed if it.Name == "StrapJ5"][0]
     dS = Gap(tray.Shape, seat.Shape)
+    # each J5 screw: two M5 washers (OD 10, 1.0 each, ASSUMED as MountChecks) under an ISO 4762 head, 7.0 in all; the
+    # T-nut screw anywhere in its +-1.5 slot
     hd, hk = FastData["M5"]["Shcs"]
-    heads = [Cyl(hd / 2, lj["Z0"], lj["Z0"] + hk, x, y) for x, y in
-             [(160.0, 226.0), (184.0, 226.0), (208.0, 226.0)]]
+    heads = []
+    for jn_, bar_, (bx0, bx1, by0, by1), tx_, scr_ in SI.SoleJoints:
+        if jn_ != "J5":
+            continue
+        for x, y, sl in [(sx_, sy_, 0.0) for sx_, sy_ in scr_] + [(tx_, (by0 + by1) / 2, 1.5)]:
+            for dx in sorted(set((-sl, sl))):
+                heads.append(Cyl(5.0, lj["Z0"], lj["Z0"] + 2.0, x + dx, y).fuse(
+                    Cyl(hd / 2, lj["Z0"] + 2.0, lj["Z0"] + 2.0 + hk, x + dx, y)))
     dH = min(Gap(tray.Shape, h) for h in heads)
     ok = dS < 0.01 and dH >= P["MinGap"] - 1e-6
     bad += 0 if ok else 1
-    out.append("  seated on strap J5 (gap %.2f) with J5's three M5 heads (d %.1f x %.1f) %.2f from the floor's pockets "
-               "(>= %.1f): %s" % (dS, hd, hk, dH, P["MinGap"], "ok" if ok else "FAILED"))
+    out.append("  seated on strap J5 (gap %.2f) with J5's screws (two washers OD 10 and an M5 head d %.1f x %.1f, 7.0 in "
+               "all; the T-nut screw at both ends of its slot) %.2f from the floor's pockets (>= %.1f): %s" % (
+                   dS, hd, hk, dH, P["MinGap"], "ok" if ok else "FAILED"))
     # MinGap to every other fixed part (the travel sweep checks the moving parts at every state)
     near, close = [], []
     for a in own:
@@ -4170,14 +4189,14 @@ def JunctionChecks(g, fixed, refs):
             pb = JunctionPlugBox(i, side).BoundBox
             tw_.append((abs((lj["Y0"] + lj["TieBarT"] / 2) - pb.YMin) if side == "S" else
                         abs((lj["Y1"] - lj["TieBarT"] / 2) - pb.YMax), "%s %s plug" % (bn, side)))
-    ljs = [p for n_, p, s_ in SI.CableTies["BeamLib"] if n_ == "LJS"][0]
     for i, bn in enumerate(lj["Slots"]):
         if not SI.JunctionBoards[bn]["Block"].startswith("Library"):
             continue
         x0, x1 = SI.LibJunctionSlotX(i)
         bb = JunctionBoardBox(i).BoundBox
-        d = math.dist(((x0 + x1) / 2, (bb.YMin + bb.YMax) / 2, bb.ZMax), ljs)
-        tw_.append((d, "%s's cable to tie LJS" % bn))
+        slot = ((x0 + x1) / 2, lj["Y0"] + lj["TieBarT"] / 2, lj["ZF"] + lj["TieBarH"])
+        d = math.dist(((x0 + x1) / 2, (bb.YMin + bb.YMax) / 2, bb.ZMax), slot)
+        tw_.append((d, "%s's cable to its slot in the south tie bar" % bn))
     worst = max(tw_)
     ok = worst[0] <= bp["TieWithin"] + 1e-6
     bad += 0 if ok else 1
@@ -10834,8 +10853,11 @@ def BomRows(g, fixed, moving):
         # CHANGED (#502): the library beams' pull-ups are on their junction boards (SI.BeamPigtail Board); C's two
         # keep today's scheme
         ["Electrics", "Pull-up resistor 4.7 k, beam input", "", len(cart_beams), "", len(cart_beams), "pcs", "-", "-",
-         "bought", "-", "-", "CHOSEN", "-", "C's receivers, as today (SI.BeamWiring); the library beams' 4.7 k is on "
-                                           "their junction boards (#502); none for D's optional beam (its own line)"],
+         "bought", "-", "-", "CHOSEN", "#483 (control box lead, 2026-12-09)",
+         "C's two receivers: each 4.7 k from the receiver's output to its 5 V at the receiver end, soldered into C's "
+         "splice at the top of C's riser, so an open line reads broken against #483's 47 k pull-down at the Mega (without "
+         "it B1 and B2 read broken always and every G28 A is refused); the library beams' 4.7 k is on their junction "
+         "boards (#502); none for D's optional beam (its own line)"],
         ["Electrics", "Pluggable terminal block, beam cables at P-UL", len(lib_beams), len(cart_beams), "", nb,
          "3-pole sets", "plug about %s x %s mm" % tuple(BomMm(v) for v in SI.Pigtail["BeamPlug"]), "-", "bought", "WAGO",
          "2020-1201", "CHOSEN", "ADR-0031",

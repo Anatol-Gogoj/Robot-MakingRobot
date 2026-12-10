@@ -27,7 +27,7 @@
 import math
 
 IN = 25.4
-Version = "v20261209-N"     # N: for #494, on M (see the end of this note); M: for #482, on L; L: for #475 (design A2, owner 2026-12-08): the C and D magazines, CB1's receiver on
+Version = "v20261209-P"     # P (provisional; #501 holds O): for #502, on N (see the end of this note); N: for #494, on M; M: for #482, on L; L: for #475 (design A2, owner 2026-12-08): the C and D magazines, CB1's receiver on
                             # a spine bracket (Rx 296 deg r 69, its height unchanged), C's riser tie L7 on the
                             # magazine seat, the seat's keep-in, the fill rule; B: interface revision for #282
                             # (storage lead, 2026-11-28); C: for #300, belt elevator
@@ -50,6 +50,10 @@ Version = "v20261209-N"     # N: for #494, on M (see the end of this note); M: f
                             # 2026-12-09), the library's host fill limit LibFillMax 42 (nA + nB <= 42), so rules 17
                             # and 19 lose their hand procedures for 43 or 44 masks; LibMax, every travel and every
                             # firmware constant stay
+                            # P: for #502 (storage and control box leads, 2026-12-09), the library beams' keyed
+                            # pigtails and their junction L-J (BeamPigtail, BeamCables, JunctionBoards, LibJunction, the
+                            # BeamJunction keep-in and four SensorCableRoute boxes), BeamLib from L-J and PigtailLib, the
+                            # switched emitter bus (EmitterFeed, #504), and operating rule 25 until #504 is flashed
 
 # ------------------------------------------------------------------------------------------------ frame
 Frame = dict(
@@ -1465,20 +1469,22 @@ IMotorRoute = [
 # down to z 2.1, carriage B x 55..121.7 down to 12.4; the worm stage and the drive fill the rest), and room here. The
 # boards stand on edge in slots west to east (Slots), faces along y, terminal block up; each board's cable is landed at
 # the bench, so a board lifts straight out of its slot for service (its screws face the next board). The floor is
-# FloorT thick with pockets from below over J5's M5 heads (Pockets: x, y, size along x and y; PocketH deep). The tray is
+# FloorT thick with pockets from below over J5's M5 screws (Pockets: x, y, size along x and y; PocketH deep): each
+# head stands on two M5 washers (OD 10), 7.0 tall in all (build_belt_elevator.py MountChecks), so a pocket takes the
+# washers with 1.0 round them and the head with 1.0 over it. The tray is
 # held on J5 by VHB-class foam tape (storage lead, 2026-12-09), so J5's screws are torqued before it goes on. A tie bar
 # at each end (TieBarT x TieBarH, tie slots TieSlot wide x tall at each board) takes the PH plugs' and the cables' ties
 # within BeamPigtail TieWithin. X0 keeps
 # 0.5 off the library tower's keep-in (x <= 137 at y <= 222). The pocket over J5's T-nut screw (x 184) is 16 long:
 # its strap hole is slotted +-1.5 in x
-LibJunction = dict(X0=137.5, Y0=216.0, Z0=StorageBars["H"] + StrapT, Rib=1.2, Slot=10.4, RibH=8.0, FloorT=7.0,
+LibJunction = dict(X0=137.5, Y0=216.0, Z0=StorageBars["H"] + StrapT, Rib=1.2, Slot=10.4, RibH=8.0, FloorT=9.0,
                    TieBarT=3.0, TieBarH=10.0, PlugZone=9.0, Slots=("E3", "E2", "E1", "RA", "RB"),
-                   Pockets=[(160.0, 226.0, 13.0, 11.0), (184.0, 226.0, 16.0, 11.0)], PocketH=6.0,
+                   Pockets=[(160.0, 226.0, 12.0, 12.0), (184.0, 226.0, 15.0, 12.0)], PocketH=8.0,
                    TieSlot=(4.0, 2.5), Finger=20.0, FingerH=30.0, Lift=30.0)
 _LJ = LibJunction
 _LJ["X1"] = _LJ["X0"] + len(_LJ["Slots"]) * (_LJ["Slot"] + _LJ["Rib"]) + _LJ["Rib"]                    # 196.7
 _LJ["Y1"] = _LJ["Y0"] + 2 * (_LJ["TieBarT"] + _LJ["PlugZone"]) + BeamPigtail["Board"]["Size"][0]      # 265.3
-_LJ["ZF"] = _LJ["Z0"] + _LJ["FloorT"]                                                                   # 30.429
+_LJ["ZF"] = _LJ["Z0"] + _LJ["FloorT"]                                                                   # 32.429
 LibJunctionKeep = ("box", _LJ["X0"] - 0.5, _LJ["X1"] + 0.3, _LJ["Y0"] - 2.0, _LJ["Y1"] + 0.7,
                    _LJ["Z0"], 51.0)    # z <= 51: 0.85 under the cartridge worm motor (z >= 51.85)
 
@@ -1579,8 +1585,8 @@ CablePaths = dict(
                     Anchor="the library head plate's hole, where the library-tower elements' leads enter the conduit "
                            "(BeamLeads)",
                     Points=[(72.0, 191.0, 336.85), (72.0, 191.0, 18.0), (91.0, 189.0, 15.0), (130.0, 189.0, 15.0),
-                            (160.0, 189.0, 15.0), (167.1, 205.0, 15.0), (167.1, 214.0, 32.0), (167.1, 217.5, 42.0),
-                            (167.1, 223.5, 39.4)],
+                            (160.0, 189.0, 15.0), (167.1, 205.0, 15.0), (167.1, 214.0, 34.0), (167.1, 217.5, 44.0),
+                            (167.1, 223.5, 41.4)],
                     Conduit=[(0, 2)]),
     BeamLib=dict(Entry="UL",
                  Anchor="L-J: LibraryA's cable at E1 and RA, LibraryB's at RB (#502; before, the splice at the library "
@@ -1589,7 +1595,7 @@ CablePaths = dict(
                  # (z 23), onto the cartridge sole's back wing (z 15), then z 10.5 over the cartridge sole at x 251
                  # (its top 6.35 + the cable's r 3.0, OD ASSUMED 6.0, + 1.15; control box lead 2026-12-07)
                  # CHANGED (#502): from L-J's boards over their tops, down past the south tie bar to the band
-                 Points=[(184.5, 240.65, 50.0), (184.5, 222.0, 50.0), (184.5, 217.5, 43.4), (184.5, 214.0, 38.0),
+                 Points=[(184.5, 240.65, 53.0), (184.5, 222.0, 53.0), (184.5, 217.5, 45.4), (184.5, 214.0, 40.0),
                          (187.0, 203.0, 23.0), (194.0, 209.0, 23.0), (200.0, 209.0, 15.0), (236.0, 209.0, 15.0),
                          (244.0, 209.0, 10.5), (251.0, 209.0, 10.5), (251.0, 182.5, 10.5), (251.0, 182.5, 184.3),
                          (_WallX, 185.2, 184.3)],
@@ -1694,7 +1700,7 @@ KeepIns = [
              ("box", 150.0, 194.5, 197.0, _LJ["Y0"] - 2.5, SoleT, 51.0),
              ("box", 131.0, _LJ["X0"] - 0.5, 197.0, _LJ["Y1"] + 5.2, SoleT, 51.0),
              ("box", _LJ["X0"] - 0.5, _LJ["X1"], _LJ["Y1"] + 0.2, _LJ["Y1"] + 5.2, 23.5, 51.0),
-             ("box", 160.0, _LJ["X1"], _LJ["Y0"] - 2.0, 257.0, 51.0, 60.0),
+             ("box", 160.0, _LJ["X1"], _LJ["Y0"] - 2.0, 257.0, 51.0, 62.0),
          ],
          Cuts=["StorageMounts", "LibrarySole", "CartridgeSole"]),
     # ADDED (#502, revision P): L-J, the library beams' junction tray and boards (LibJunction)
