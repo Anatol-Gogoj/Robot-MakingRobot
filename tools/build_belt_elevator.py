@@ -6730,15 +6730,16 @@ def ShaftPlateChecks(g, fixed):
     wBore = (xc - (LA["ShaftBoreD"] + H7Up[LA["ShaftBoreD"]]) / 2) - (xN + rH)
     zBot = SoleT + LA["ShaftGap"]
     dep = (LA["ShaftStep"] - zBot) / 2 / LA["ShaftHoleN"]
-    offOk = (LA["ShaftHoleN"] - 3.0) / 2 >= 2 * ct - 1e-9
+    sideN = (LA["ShaftHoleN"] - 2 * ct - 3.0) / 2      # the shank's room a side through the halves' worst offset
+    offOk = sideN >= 0.02 - 1e-9
     okH = gB2 - ct >= P["MinGap"] - 1e-9 and wFace - ct >= HoleWallMetal - 1e-9 and \
         wBore - ct >= HoleWallMetal - 1e-9 and dep <= 8.0 + 1e-9 and offOk
     bad += Say("15-113's -x side: the face %.2f from block B2 at its lowest (%.2f at the worst of +-%.3f, >= MinGap "
                "%.1f); the %.1f hole's web %.2f to the face and %.2f to the reamed seat (%.2f and %.2f at the worst, "
                ">= %.1f); drilled from both faces, %.1f d deep each (SendCutSend's 8 d); the halves may be %.2f apart, "
-               "the shank keeps %.2f a side" % (gB2, gB2 - ct, ct, P["MinGap"], LA["ShaftHoleN"], wFace, wBore,
+               "the 3.0 shank keeps %.3f a side (>= 0.02)" % (gB2, gB2 - ct, ct, P["MinGap"], LA["ShaftHoleN"], wFace, wBore,
                                                  wFace - ct, wBore - ct, HoleWallMetal, dep, 2 * ct,
-                                                 (LA["ShaftHoleN"] - 3.0) / 2), okH)
+                                                 sideN), okH)
     bad += Say("15-113's -x M3 x %.0f: from the step in its top (z %.1f) down %.2f of body; over the stack %.3f..%.3f "
                "and js15 it engages %.2f..%.2f in the sole (tip at or inside the bottom: <= %.2f; strip / %.1f over the "
                "highest preload %.0f N at %.2f N.m needs %.2f)" % (
