@@ -4178,13 +4178,21 @@ def JunctionChecks(g, fixed, refs):
     hooks = [JunctionHooks(x0, x1) for x0, x1 in h["X"]]
     vJ5 = Overlap(tray.Shape, seat.Shape)
     dHook = min(Gap(k_, seat.Shape) for k_ in hooks)
+    # the fit path (#502 review): set down FitShift north of its place, the floor must clear J5's screw stacks (washers
+    # and heads) so it lies flat on J5's top, and the north lips' tips must pass outside J5's north face; then it slides
+    # south onto them
+    fit = tray.Shape.copy()
+    fit.translate(V(0, h["FitShift"], 0))
+    dFitStack = min(Gap(fit, s_) for s_ in heads)
+    lipPass = (yN - h["Lip"] + h["FitShift"]) - yN
     # a push on the farthest north plug levers the tray about J5's north edge: the south lip takes it alone
     yPlug = lj["Y1"] - lj["TieBarT"] - lj["PlugZone"] / 2
     fLip = h["PlugN"] * (yPlug - yN) / (yN - yS)
     sigL = 6.0 * fLip * h["Lip"] / (w * h["LipT"] ** 2)
     sig = max(sig, sigL)
     ok = (h["Lip"] >= 1.0 - 1e-6 and eps <= h["StrainMax"] + 1e-9 and sig <= h["SigmaY"] / 3.0
-          and dRel >= 0.5 and clampN >= P["MinGap"] - 1e-6 and vJ5 <= 0.01 and dHook >= h["LipGap"] - 1e-3)
+          and dRel >= 0.5 and clampN >= P["MinGap"] - 1e-6 and vJ5 <= 0.01 and dHook >= h["LipGap"] - 1e-3
+          and dFitStack >= 0.25 and lipPass >= 0.05)
     bad += 0 if ok else 1
     out.append("  hold (no tape): rigid hooks under J5's north edge (y %.0f) and snap legs under its south edge (y %.0f), "
                "x %s, each lip %.1f under J5 and %.1f below it; snap leg %.1f long, %.1f thick, held out %.1f to fit "
@@ -4193,10 +4201,11 @@ def JunctionChecks(g, fixed, refs):
                "north plug levered onto the south lip (%.1f N): %.1f MPa at most (PETG yield %.0f, ASSUMED, a factor of 3 "
                "asked); a push over J5 bears on its top; %.1f free outside each snap foot to hold it out (nearest part "
                "%.2f, at least 0.5); hooks %.2f from bar M and J5's spacers (J5's clamp); the tray against J5: overlap "
-               "%.3f mm^3, hooks %.2f from it (at least %.1f): %s" % (
+               "%.3f mm^3, hooks %.2f from it (at least %.1f); set down %.1f north to fit: the floor %.2f from J5's "
+               "screw stacks (at least 0.25) and the north lips' tips %.2f outside J5's north face (at least 0.05): %s" % (
                    yN, yS, " and ".join("%.1f..%.1f" % x_ for x_ in h["X"]), h["Lip"], h["LipGap"], Lleg, h["LegT"],
                    dFit, 100 * eps, 100 * h["StrainMax"], h["PlugN"], fLip, sig, h["SigmaY"], h["Release"], dRel,
-                   clampN, vJ5, dHook, h["LipGap"], "ok" if ok else "FAILED"))
+                   clampN, vJ5, dHook, h["LipGap"], h["FitShift"], dFitStack, lipPass, "ok" if ok else "FAILED"))
     # every used tie slot reachable from outside its bar, and every emitter pigtail's path to the tray's south side clear
     # of the tray's own solid (#502 review: the first hook span walled both in)
     blocked = []
@@ -4312,7 +4321,8 @@ def JunctionChecks(g, fixed, refs):
                "charged to each receiver, an upper bound) + 4 x 5 V / 4.7 k pull-ups at a broken beam (RA's, RB's and "
                "C's two) + 2 Sig LEDs on RA and RB (4.7 k, Vf 1.8 ASSUMED) + 5 ON LEDs (47 k, Vf 2.0 ASSUMED) = %.1f "
                "mA, under the 150 mA line" % (80.0 + 40.0 + 4 * 5.0 / 4.7 + 2 * 3.2 / 4.7 + 5 * 3.0 / 47.0))
-    out.append("  OWED: the hooks' fit on J5 (a bench print first: the snap's feel and the lips' 0.1 under J5); the 5971's screw block wire range (0.34 mm2 ferrules; fallback WAGO 221-413 and a 4046); the "
+    out.append("  OWED: the hooks' fit on J5 (a bench print first: the snaps' feel, the lips' 0.1 under J5, and one person "
+               "with two hands fits and removes it, else a lead-in on the snap lips); the 5971's screw block wire range (0.34 mm2 ferrules; fallback WAGO 221-413 and a 4046); the "
                "Encore C0763A datasheet; the 4046's gauge")
     out.append("")
     return out, bad

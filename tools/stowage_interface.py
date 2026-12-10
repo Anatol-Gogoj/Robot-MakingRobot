@@ -1496,14 +1496,16 @@ IMotorRoute = [
 # its strap hole is slotted +-1.5 in x
 LibJunction = dict(X0=137.5, Y0=216.0, Z0=StorageBars["H"] + StrapT, Rib=1.2, Slot=10.4, RibH=8.0, FloorT=9.0,
                    TieBarT=3.0, TieBarH=10.0, PlugZone=9.0, Slots=("E3", "E2", "E1", "RA", "RB"),
-                   Pockets=[(160.0, 226.0, 12.0, 12.0), (184.0, 226.0, 15.0, 12.0)], PocketH=8.0,
+                   # CHANGED (#502 review): 13.5 in y, from y 218.5, so the floor clears the washers with the tray
+                   # set Hold FitShift north of its place for the slide-on fit (12 from y 220 landed on them)
+                   Pockets=[(160.0, 225.25, 12.0, 13.5), (184.0, 225.25, 15.0, 13.5)], PocketH=8.0,
                    TieSlot=(4.0, 2.5), Finger=20.0, FingerH=30.0, Lift=30.0,
                    # the hold: hooks at x X; each lip Lip under J5 (from its edge), LipT thick, LipGap under J5's
                    # bottom; legs LegT thick, the snap leg LegGap off the tray's south face; Release free outside the
                    # snap leg's foot; checked against PlugN (a PH plug's push or pull, storage lead) with PETG's
                    # yield SigmaY and a repeated-snap strain limit StrainMax (both ASSUMED, from memory)
                    Hold=dict(X=((158.5, 164.0), (170.0, 173.0)), Lip=1.4, LipT=1.3, LipGap=0.1, LegT=1.4,
-                             LegGap=0.5, Release=3.0, PlugN=20.0, SigmaY=50.0, StrainMax=0.015))
+                             LegGap=0.5, Release=3.0, PlugN=20.0, SigmaY=50.0, StrainMax=0.015, FitShift=1.5))
 _LJ = LibJunction
 _LJ["X1"] = _LJ["X0"] + len(_LJ["Slots"]) * (_LJ["Slot"] + _LJ["Rib"]) + _LJ["Rib"]                    # 196.7
 _LJ["Y1"] = _LJ["Y0"] + 2 * (_LJ["TieBarT"] + _LJ["PlugZone"]) + BeamPigtail["Board"]["Size"][0]      # 265.3

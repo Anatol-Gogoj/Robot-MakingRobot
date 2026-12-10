@@ -391,7 +391,10 @@ flashed, the library beams stay on #483's wiring, or the U tower is not homed.
    outside J5's north edge. Pull the two snap legs' feet out (south) about 3, lower the tray flat with its pockets
    over J5's screw heads, slide it south until the north hooks are under J5, and let the snap legs go: their lips
    click under J5's south edge. To remove it, do the same in reverse. Print one tray and fit it before printing the
-   final one: the snaps should click, and the tray should not rock. Hold the tray while plugging.
+   final one: the snaps should click, and the tray should not rock. One person with two hands must fit and remove it:
+   one hand holds both snap feet out (they sit within about 15 mm of each other), the other moves the tray. If it needs
+   a third hand, the snap lips get a lead-in so the tray clicks home when lowered (tell the storage lead). Hold the tray
+   while plugging.
 3. At the bench, for each library-tower element: plug its pins into the 826 extensions and those into a 3894,
    colour to colour (red to red, black to black, white to white). An emitter has no white lead, so the 3894's white
    socket stays empty in its own housing. Label each 3894's plug with its element (A Rx, A Tx, B Rx, B Tx, B1 Tx,
