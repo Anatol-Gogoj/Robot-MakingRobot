@@ -1925,8 +1925,9 @@ Changed497 = {
     "15-113": ("v02", "SendCutSend CNC 6061 with a base flange on two shim stacks, 2 x M4 from above (was a .375 laser "
                       "plate on square nuts and flat heads from below, #496; #503 folded into #497); its seat still the "
                       "21.75 pilot, reamed in house with the carriers'"),
-    "15-63": ("v07", "every hole tapped, no countersink (the carriers' M4 and the posts' M5 from above, storage lead's "
-                     "ruling (d)): order with tapping"),
+    "15-63": ("v08", "every hole tapped, no countersink (the carriers' M4 and the posts' M5 from above, storage lead's "
+                     "ruling (d)); its -x edge 0.4 out for SendCutSend's hole-to-edge (v07 was flagged, $59.95): order "
+                     "with tapping"),
     "15-31": ("v08", "2 x M4 clearance holes through each foot (were roll-tapped from below): the screws come from above "
                      "into the soles' taps"),
     "15-14": ("v10", "the draw screws' holes moved with the grown cheeks, the cage pins 0.25 in from the +y edge (now "
@@ -1957,8 +1958,35 @@ Changed497 = {
                      "DIN 7991 M4 countersinks"),
 }
 # SendCutSend's quotes of the #497 files (pid -> (version, unit price, what was quoted)); filled from #461's requote
-Quote497 = {}
-Quote497Ref = "SendCutSend requote of the #497 files 2026-12-09 (#461)"
+Quote497 = {
+    "15-14": ("v10", 42.39, "6061 .187, 19 taps, deburred; no flags"),
+    "15-15": ("v08", 3.72, "6061 .250, cut only (deburring not offered at its size); no flags"),
+    "15-68": ("v05", 3.83, "6061 .250, cut only (deburring not offered at its size); no flags"),
+    "15-18": ("v07", 32.6, "A36 .250, 2 taps, deburred; no flags"),
+    "15-19": ("v07", 24.87, "6061 .250, 2 taps, deburred; no flags"),
+    "15-20": ("v05", 9.9, "CRS .074, deburred; no flags"),
+    "15-116": ("v01", 23.26, "A36 .250, 4 x M3 taps, deburred; no flags"),
+    "15-21": ("v07", 1.84, "CRS .059, cut only (deburring not offered at its size); no flags"),
+    "15-115": ("v01", 3.52, "A36 .187, cut only (deburring not offered at its size); no flags"),
+    "15-23": ("v05", 11.61, "A36 .250, deburred; no flags"),
+    "15-24": ("v05", 12.92, "6061 .250, deburred; no flags"),
+    "15-25": ("v03", 22.18, "A36 .187, deburred; no flags"),
+    "15-117": ("v01", 22.3, "A36 .187, deburred; no flags"),
+    "15-26": ("v05", 17.04, "6061 .125, deburred; no flags"),
+    "15-120": ("v01", 17.18, "6061 .125, deburred; no flags"),
+    "15-27": ("v05", 26.46, "CRS .135, 3 x M3 taps, deburred; no flags"),
+    "15-28": ("v05", 22.1, "6061 .125, 3 x M3 taps, deburred; no flags"),
+    "15-46": ("v07", 8.53, "6061 .063, qty 3 ($25.59), deburred; no flags"),
+    "15-118": ("v01", 14.98, "6061 .125, 3 x M3 taps, qty 2 ($29.96), deburred; no flags"),
+    "15-119": ("v01", 22.97, "6061 .125, 3 x M3 taps, deburred; no flags"),
+    "15-31": ("v08", 101.5, "CNC 6061, no finish, qty 4 ($406.00); no flags"),
+    "15-39": ("v05", 81.45, "CNC 6061, 2 x M4 roll taps, the 5.5 x 47.15 through hole listed with no warning; no finish"),
+    "15-40": ("v05", 85.7, "CNC 6061, 2 x M4 roll taps, the 5.5 x 47.15 through hole listed with no warning; no finish"),
+    "15-42": ("v04", 47.66, "CNC 6061, 3 roll taps, no finish; no flags"),
+    "15-43": ("v07", 70.44, "CNC 6061, 2 roll taps, the two modelled DIN 7991 countersinks listed with no warning"),
+}
+Quote497Ref = ("SendCutSend requote of the #497 files 2026-12-09 (#461, quote page only, earliest arrival Dec 11 to "
+               "16)")
 # the new cut parts of #497 (pid, name, material and thickness, qty)
 New497 = [("15-115", "Lib tab A back", "mild steel .187 4.75 mm, laser, square nut windows", 1),
           ("15-118", "Cart pad upper", "6061 .125 3.18 mm, laser, 6 x M3 tapped, 3 head windows", 2),

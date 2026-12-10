@@ -433,7 +433,7 @@ PartFiles = {
     # CHANGED (#442): v02, its foot on the cartridge sole and its leg cut to 19.05 (the top stays at z 25.4)
     "IdlerBlockAngleCD": "15-59_Cart_idler_block_angle_v03_steel_angle_1x1x0.125in_1pcs_stock",
     # ADDED (#442): the cartridge sole plate, the straps that hold the soles to the bars, the bars' end angles
-    "CartSolePlate": "15-63_Cart_sole_plate_v07_MIC-6_6.35mm_1pcs_laser",     # CHANGED (#497): v07, every hole tapped (carriers and posts from above), no countersink
+    "CartSolePlate": "15-63_Cart_sole_plate_v08_MIC-6_6.35mm_1pcs_laser",     # CHANGED (#497): v08, its -x edge at 194.6 (SendCutSend hole-to-edge); v07, every hole tapped (carriers and posts from above), no countersink
     # CHANGED (#427): J3 and J4 are 18 wide, J1 and J2 20 (SI.SoleJoints): two parts, 15-65 (20) and 15-85 (18)
     # CHANGED (#482, C16): J1 and J2 are 18 wide too: 4 x 15-85, and 15-65 is dropped (the narrow strap's reason, its
     # clearance at J3 and J4, is unchanged; the strap lever check takes the 18 width)
