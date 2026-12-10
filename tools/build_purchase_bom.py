@@ -2118,6 +2118,10 @@ Quote497 = {
     "15-113": ("v02", 238.73, "CNC 6061, no taps, no finish (2026-12-10, the +y tab geometry); no flag (instant quote "
                "only: SendCutSend's CNC route runs no DFM check; it reads the 3.6 hole 44.15 deep from the step)"),
     "15-13": ("v11", 94.3, "MIC-6 .250, 20 taps (6 x M5, 5 x M4, 9 x M3), deburred (2026-12-10); no flags"),
+    "15-64": ("v04", 43.48, "CNC 6061, no taps, no finish, 4 through clearance holes (2 x 3.4, 2 x 4.5) (2026-12-10); no "
+              "flag (instant quote only)"),
+    "15-84": ("v03", 43.48, "CNC 6061, no taps, no finish, 4 through clearance holes (2 x 3.4, 2 x 4.5) (2026-12-10); no "
+              "flag (instant quote only)"),
 }
 Quote497Ref = ("SendCutSend requote of the #497 files 2026-12-09 (#461, quote page only, earliest arrival Dec 11 to "
                "16)")
@@ -2237,6 +2241,8 @@ def Apply497():
                 ln["Vendor"] = "SendCutSend CNC"
             if pid == "15-113":
                 ln["Part"] = "15-113 Lib shaft plate %s (6061-T6, CNC, on shim stacks)" % ver
+            if pid in ("15-64", "15-84"):
+                ln["Part"] = "%s Lib arm root block %s %s (6061-T6, SendCutSend CNC)" % (pid, "A" if pid == "15-64" else "B", ver)
             if pid == "15-41":
                 ln["Vendor"] = "Xometry"
                 ln["Part"] = "15-41 Cart base bar %s (1018 .250 in, machined)" % ver
@@ -2247,7 +2253,8 @@ def Apply497():
                 v_, p_, h_ = Quote497[pid]
                 if v_ != ver:
                     Problem("%s: #497's quote is for %s, the part file is %s" % (pid, v_, ver))
-                ln["Status"], ln["Unit price"], ln["Price date"] = "to buy", round(p_, 2), "2026-12-09"
+                day = "2026-12-10" if "2026-12-10" in h_ else "2026-12-09"     # batches 3 and 4 were read 12-10
+                ln["Status"], ln["Unit price"], ln["Price date"] = "to buy", round(p_, 2), day
                 ln["Notes"] = "%s: $%.2f each, %s %s. #497: %s; %s. " % (Quote497Ref, p_, ver, h_, what, last) + notes
             else:
                 ln["Status"], ln["Unit price"], ln["Price date"] = "to requote", None, ""
