@@ -985,7 +985,7 @@ LA = dict(
     # the bore's uplift then sits off the screws' line, so a compression-only shim pad (ShaftPad: x0, x1, y0, y1) under
     # the body's -x/+y corner takes the tipping in bearing; the M3's shims are ShimODN across, clear of the pad
     ShaftFlangeT=6.0, ShaftGap=1.0, ShaftFloat=0.2, ShaftBodyX0=96.65, CncTol=0.127, ShaftStep=51.5,
-    ShaftTabs=(("P", (122.83, 130.0, 208.53, 216.3), (126.35, 212.4)),),     # the head 0.2 + CncTol off the body's +y face
+    ShaftTabs=(("P", (122.83, 130.0, 208.03, 216.3), (126.35, 212.4)),),     # the head 0.2 + CncTol off the body's +y face
     ShaftPad=(96.65, 102.65, 207.53, 208.53), ShimODN=7.0,
     ShaftScrewN=(99.7, 203.765, 50.0), ShaftCbore=(6.5, 3.0), ShaftHoleN=3.6, ShaftTorqueN=0.25,
     ShaftScrewLs=(12.0,), ShaftTorque=0.4, ShimStep=0.05, FeelerTol=0.025, ShaftSeatTol=0.127,
@@ -5393,7 +5393,7 @@ ClampLabel = ("library belt clamp plate and rack to the tab: 2 x M3 through both
               "thread-forming in printed pilots")
 TabLabel = ("library tab to its carriage plate: 3 x M3 along y, tab A into DIN 562 square nuts in its end, tab B "
             "thread-forming in printed pilots")
-ShaftPlateLabel = ("library shaft plate 15-113 to the sole: 1 x M4 socket head through its +x tab, on a shim stack, "
+ShaftPlateLabel = ("library shaft plate 15-113 to the sole: 1 x M4 socket head through its +y tab, on a shim stack, "
                    "tapped in the sole")
 ShaftPlateLabelN = ("library shaft plate 15-113 to the sole: 1 x M3 socket head from a step in its top down its -x "
                     "side, on a shim stack, tapped in the sole")      # CHANGED (#497, absorbing #503; was #496's flat heads into square nuts)
@@ -7228,7 +7228,7 @@ def ShaftPlateChecks(g, fixed):
     gs = [gMin + i * (gMax_ - gMin) / 200.0 for i in range(201)]
     uncovered = [g_ for g_ in gs if not any(lo_ - 1e-9 <= g_ <= hi_ + 1e-9 for _, lo_, hi_ in bands)]
     okL = not uncovered
-    bad += Say("15-113's +x screw: one length, M4 x %s; %s; each keeps its tip at or inside "
+    bad += Say("15-113's tab screw: one length, M4 x %s; %s; each keeps its tip at or inside "
                "the sole's bottom (engaged <= %.3f at +js15) and at least %.2f engaged (strip / %.1f over the highest "
                "preload %.0f N at %.1f N.m, MIC-6 %.1f MPa); the stacks %.3f..%.3f are %s" % (
                    "/".join("%.0f" % b_[0] for b_ in bands),
@@ -7291,12 +7291,13 @@ def ShaftPlateChecks(g, fixed):
     okHd = hGap - LA["CncTol"] >= 0.2 - 1e-9
     bad += Say("15-113's M4 head (d %.1f) on its tab: %.2f off the body's +y face, %.2f at the worst of +-%.3f (>= 0.2)" % (
         FastData["M4"]["Shcs"][0], hGap, hGap - LA["CncTol"], LA["CncTol"]), okHd)
-    zF = (ty1 - ty0) * LA["ShaftFlangeT"] ** 2 / 6
+    wRoot = min(tx1, P["LibShaftX"] + P["ShaftBlockW"] / 2) - tx0     # the tab's root along the body's +y face
+    zF = wRoot * LA["ShaftFlangeT"] ** 2 / 6
     sFl = max(rP * aP, pLo * aP / 2) / zF
     okFl = sFl <= Mat["AlYield"] / Mat["YieldSF"] + 1e-9
-    bad += Say("15-113's +x tab (6061, %.1f thick, %.2f wide): at its root by the body %.1f MPa, the larger of S2's "
+    bad += Say("15-113's +y tab (6061, %.1f thick, %.2f wide): at its root by the body %.1f MPa, the larger of S2's "
                "%.0f N over %.1f and the screw's preload on the shim's inner edge (<= %.0f)" % (
-                   LA["ShaftFlangeT"], ty1 - ty0, sFl, rP, aP, Mat["AlYield"] / Mat["YieldSF"]), okFl)
+                   LA["ShaftFlangeT"], wRoot, sFl, rP, aP, Mat["AlYield"] / Mat["YieldSF"]), okFl)
     # the M3 through the body: its tip and the sole's strip over the stack range (the head in the counterbore moves
     # with the plate): engaged = L - (the body's height from the head seat to its bottom) - the stack
     zSeat = LA["ShaftStep"] - LA["BaseT"]
