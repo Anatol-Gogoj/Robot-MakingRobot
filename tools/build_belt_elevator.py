@@ -5628,7 +5628,8 @@ def FixedFasteners(g):
     for n, (pya, pyb) in enumerate(PC["BasePostY"]):
         yc = (pya + pyb) / 2
         for ys_ in FX["BasePostScrewY"][n]:
-            out.append(F_("cartridge base bar to posts: 2 x M4 each", "M4", "SHCS",
+            # CHANGED (#497, storage lead): DIN 7984 low heads (k 2.8), 1.2 more room to carriage C and D at their lowest
+            out.append(F_("cartridge base bar to posts: 2 x M4 each", "M4", "low",
                           V(FX["BasePostScrewX"], ys_, q["BaseTop"]), ZN, PC["BaseBarT"] + FX["BasePostTap"],
                           [("BaseBarCD", "clear"), ("BasePostCD%d" % (n + 1), "tap")]))
     # CHANGED (#497, storage lead's ruling (d)): one M5 from the bar's top through the bar and the post, tapped in the
@@ -6082,9 +6083,6 @@ def HoleChecks(g, fixed, refs):
 
 # ADDED (#497): heads under MinGap over the travel in joints #497 does not change (HeadSweep reports them)
 HeadSweepKnown = {
-    "cartridge base bar to posts: 2 x M4 each": "the M4 socket heads on the base bar's top pass carriages C and D at "
-                                                "their lowest pads (#436's joint, first swept by #497): for the storage "
-                                                "lead (a low head or a relief in 15-44 and 15-45)",
     "MGN7 rails to the spine and saddle: M2 at a 15 pitch, transfer-drilled from the cut rail":
         "the rail screws' heads sit in the rail's counterbores (HIWIN MGN7), 0.60 under the blocks that ride over the "
         "rail (#481's joint, first swept by #497; the HIWIN geometry, not a clearance the model can change)",
@@ -6868,11 +6866,12 @@ def ShaftPlateChecks(g, fixed):
     gs = [gMin + i * (gMax_ - gMin) / 200.0 for i in range(201)]
     uncovered = [g_ for g_ in gs if not any(lo_ - 1e-9 <= g_ <= hi_ + 1e-9 for _, lo_, hi_ in bands)]
     okL = not uncovered
-    bad += Say("15-113's +x screw: M4 x %s, by the measured stack: %s; each keeps its tip at or inside "
+    bad += Say("15-113's +x screw: one length, M4 x %s; %s; each keeps its tip at or inside "
                "the sole's bottom (engaged <= %.3f at +js15) and at least %.2f engaged (strip / %.1f over the highest "
                "preload %.0f N at %.1f N.m, MIC-6 %.1f MPa); the stacks %.3f..%.3f are %s" % (
                    "/".join("%.0f" % b_[0] for b_ in bands),
-                   "; ".join("x %.0f for stacks %.2f..%.2f" % b_ for b_ in bands), eMax, eNeed, Mat["StripSF"], pHi,
+                   "; ".join("x %.0f for stacks %.2f..%.2f" % b_ for b_ in bands) if len(bands) > 1 else
+                   "for stacks %.2f..%.2f" % bands[0][1:], eMax, eNeed, Mat["StripSF"], pHi,
                    LA["ShaftTorque"], Mat["SoleYield"], gMin, gMax_,
                    "all covered" if okL else "NOT covered at %.3f..%.3f" % (min(uncovered), max(uncovered))), okL)
     upl = w["p608"]
@@ -11671,7 +11670,7 @@ def BomFasteners(g, n, items):
         (PadHoldLabel, 1, [("M3 screw", 3 * n["PadCart"])]),
         ("cartridge spigot and saddle to the base bar: 1 x M5 axial, tapped into the bar", 1, [("M5 screw", 1)]),
         ("cartridge spine tube clamped on the spigot: 2 x M4 from its -x face", 1, [("M4 screw", 2)]),
-        ("cartridge base bar to posts: 2 x M4 each", 1, [("M4 screw", 2 * n["BasePost"])]),
+        ("cartridge base bar to posts: 2 x M4 each", 1, [("M4 low head screw (DIN 7984)", 2 * n["BasePost"])]),
         (PostLabel, 1, [("M5 screw", n["BasePost"]), ("M5 washer", n["BasePost"])]),
         ("cartridge sole to bar M: 2 straps, 1 x M5 from above through each, tapped in the sole", 1,
          [("M5 screw", 2), ("M5 washer", 4)]),
@@ -11912,7 +11911,7 @@ def BomRows(g, fixed, moving):
              "M2 x 8 screw, the block screws' -x column only", "M2.5 screw", "M2.5 square nut (thin, 18-8)", "M3 screw", "M3 flat head screw (DIN 7991)", "M3 low head screw (DIN 7984)",
              "M3 button head screw (ISO 7380)", "M3 stud (DIN 976 threaded rod)", "M3 nut", "M3 square nut (DIN 562)",
              "M3 lock nut (ISO 7040)", "M3 washer", "M3 set screw", "M4 screw",
-             "M4 flat head screw (DIN 7991)", "M4 button head screw (ISO 7380)", "M4 cup-point set screw, nylon patch",
+             "M4 flat head screw (DIN 7991)", "M4 button head screw (ISO 7380)", "M4 low head screw (DIN 7984)", "M4 cup-point set screw, nylon patch",
              "M4 square nut (DIN 562)",
              "M5 screw", "M5 flat head screw (DIN 7991)", "M5 nut", "M5 washer", "M5 star washer", "M5 T-nut for 2020",
              "steel angle")     # CHANGED (#430): the flat head M4s; CHANGED (#427, #416): no rivet nuts
