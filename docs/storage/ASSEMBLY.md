@@ -317,7 +317,7 @@ part's STEP in `CAD/15_storage_towers/`:
   thread, the screw it takes and what makes it;
 - `<part>_template.pdf` (laser parts with holes made in house): a 1:1 drilling template;
 - `<part>_drawing.pdf` (machined, stock and welded parts): three views, the hole table and the fits.
-Bent parts (`_bent` in the file name, #500) arrive laser cut and bent by SendCutSend with every hole in place: order them with bending from the formed STEP. Each hole keeps half SendCutSend's die from its bend line (the check report's Part files section), so no hole is distorted by the bend and nothing is drilled in house.
+Bent parts (the tag `bent` before the `laser` process token, #500) arrive laser cut and bent by SendCutSend with every hole in place: order them with bending from the formed STEP. Each hole keeps half SendCutSend's die from its bend line (the check report's Part files section), so no hole is distorted by the bend and nothing is drilled in house.
 Each library beam arm (15-51 to 15-54) takes 2 x M3 button head into the head plate 15-14, at least 10 apart (#480), so a knock cannot turn the arm about one screw; the check report's beams section gives the worst turn and slit move after a knock. Fit both screws before the holder's bond cures.
 Bond all eight beam holders (15-50) to their mounts with epoxy (storage lead 2026-12-08: the holders carry no load, so a bond is allowed). The holder's M2 goes in only where its mount gives the pilot a wall (the check report's Holes section counts them); the other holders are bonded only.
 

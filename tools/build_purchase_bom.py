@@ -663,6 +663,67 @@ Quote489Ref = ("SendCutSend requote of the #480 files at f7d15de 2026-12-09 (run
                "browser, relayed by the coordinator; #489)")
 
 
+# ADDED (#500, the 12-09 cost-down CS6b.1): the bent foot angles 15-130 replace 15-81, so their screws moved off the bend:
+# the foot's M5 at z 20 (15-11 v05) and the sole's 13.5 out (15-13 v09). pid -> (version, what changed)
+Changed500 = {
+    "15-11": ("v05", "the foot angles' 2 x M5 tapped holes in the y faces moved up 4.0 (z 16 -> 20) for the bent angles "
+                     "15-130 (#500)"),
+    "15-13": ("v09", "the foot angles' 2 x M5 tapped holes moved 2.0 outboard (11.5 -> 13.5 off the foot's faces) for "
+                     "the bent angles 15-130 (#500)"),
+}
+# SendCutSend's quotes of the #500 files by RMR Builder #461 (quote page only): pid -> (version, unit price, what was
+# quoted); empty until #461 quotes them
+Quote500 = {}
+Quote500Ref = "SendCutSend quote of the #500 files 2026-12-09 (#461)"
+
+
+def Apply500():
+    """ADDED (#500): the lines of the parts #500 changed: to buy at #461's quote of the #500 file (Quote500), else to
+    requote with the last price in the note; a part file that is not the version named is a problem."""
+    seen = set()
+    for ln in Lines:
+        pid = ln["Vendor part number"]
+        if ln["Subsystem"] != "storage towers" or not ln["Vendor"].startswith("SendCutSend"):
+            continue
+        if pid == "15-130":
+            seen.add(pid)
+            if PartVersion(pid) is None or PartCount(pid) != 2:
+                Problem("15-130: #500 expects 2 pieces, the part file says %s (%s)" % (PartCount(pid),
+                                                                                     PartVersion(pid)))
+            if pid in Quote500:
+                v_, p_, h_ = Quote500[pid]
+                if PartVersion(pid) != v_:
+                    Problem("%s: #500's quote is for %s, the part file is %s" % (pid, v_, PartVersion(pid)))
+                ln["Status"] = "to buy"
+                ln["Unit price"] = round(p_, 2)
+                ln["Price date"] = "2026-12-09"
+                ln["Notes"] = "%s: $%.2f each, %s %s. " % (Quote500Ref, p_, v_, h_) + ln["Notes"]
+            continue
+        if pid not in Changed500:
+            continue
+        seen.add(pid)
+        ver, what = Changed500[pid]
+        if PartVersion(pid) != ver:
+            Problem("%s: #500 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
+        last = ("the last quote $%.2f each (%s, the previous file)" % (ln["Unit price"], ln["Price date"])
+                if isinstance(ln["Unit price"], (int, float)) else "no earlier price")
+        if pid in Quote500:
+            v_, p_, h_ = Quote500[pid]
+            if PartVersion(pid) != v_:
+                Problem("%s: #500's quote is for %s, the part file is %s" % (pid, v_, PartVersion(pid)))
+            ln["Status"] = "to buy"
+            ln["Unit price"] = round(p_, 2)
+            ln["Price date"] = "2026-12-09"
+            ln["Notes"] = "%s: $%.2f each, %s %s. #500: %s; %s. " % (Quote500Ref, p_, v_, h_, what, last) + ln["Notes"]
+            continue
+        ln["Status"] = "to requote"
+        ln["Unit price"] = None
+        ln["Price date"] = ""
+        ln["Notes"] = "REQUOTE %s (#500): %s; %s. " % (ver, what, last) + ln["Notes"]
+    for pid in sorted((set(Changed500) | {"15-130"}) - seen):
+        Problem("#500 change for %s matches no SendCutSend tower line" % pid)
+
+
 def ApplyChanged480():
     """ADDED (#480): put the lines of Changed480 back to "to requote"; a part whose file is not the version named is a
     problem, not a guess."""
@@ -673,7 +734,7 @@ def ApplyChanged480():
             continue
         ver, what, est = Changed480[pid]
         seen.add(pid)
-        if PartVersion(pid) != ver and pid not in Changed482:     # CHANGED (#482): a later file is #482's
+        if PartVersion(pid) != ver and pid not in Changed482 and pid not in Changed500:  # CHANGED (#482, #500)
             Problem("%s: #480 expects %s on this branch, the part file is %s" % (pid, ver, PartVersion(pid)))
         if pid in Changed482:            # ADDED (#482): name the file to requote, #482's, after #480's change
             ver = "%s (now %s with #482)" % (ver, PartVersion(pid))
@@ -1847,6 +1908,7 @@ def Main():
     ApplyChanged480()            # ADDED (#480)
     Apply475()                   # ADDED (#475)
     Apply489()                   # ADDED (#489)
+    Apply500()                   # ADDED (#500)
     LeadCheck = {FrameBomCsv: "checked (control box lead)", TipCapCsv: "checked (head and dispense lead)",
                  DiffuserCsv: "checked (spin coater lead)", OrderMd: "unchecked"}     # CHANGED (#492)
     for ln in Lines:

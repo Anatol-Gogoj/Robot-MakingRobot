@@ -439,8 +439,9 @@ PartFiles = {
     # CHANGED (#481): v02, the rail screws in every second rail hole and both end holes (FX Mgn12Skip)
     "LibSpineTube": "15-80_Lib_spine_tube_v02_6061_tube_1.5x0.75x0.125in_1pcs_stock",
     # CHANGED (#500): 15-81 (cut and drilled from 3/4 in angle) is now a SendCutSend laser-cut and bent .119 CRS
-    # angle with its holes lasered (SB, BentAngle); a new number, since the stock part is retired
-    "LibFootAngle": "15-130_Lib_foot_angle_v01_mild_steel_3.02mm_2pcs_bent",
+    # angle with its holes lasered (SB, BentAngle); a new number, since the stock part is retired. A bent sheet part
+    # keeps the process token laser (docs/layout/CAD_NAMING.md: every profile-cut sheet part) with the tag bent
+    "LibFootAngle": "15-130_Lib_foot_angle_v01_mild_steel_3.02mm_bent_2pcs_laser",
     "LibHeadAngle": "15-82_Lib_head_angle_v01_steel_angle_0.75x0.75x0.125in_2pcs_stock",
     # ADDED (#427, coordinator 2026-12-08; the owner prints the tie bases and clips, #414): the tie base
     "TieBase": "15-83_Tie_base_v01_13pcs_N0.4_PETG",
@@ -10087,8 +10088,6 @@ BomMadeVendor = {"LibSpineFin": "SendCutSend", "LibBasePlate": "SendCutSend", "L
                  "LibCarriagePlateB": "SendCutSend"}    # LA FinT, BaseT and PlateT name SendCutSend
 # ADDED (#410): every part whose file name says laser is cut by SendCutSend at one of its stock thicknesses
 BomMadeVendor.update({k: "SendCutSend" for k, v in PartFiles.items() if v.endswith("_laser")})
-# ADDED (#500): and every part whose file name says bent is laser cut and bent by SendCutSend
-BomMadeVendor.update({k: "SendCutSend" for k, v in PartFiles.items() if v.endswith("_bent")})
 BomMadeVendor["RailStopLib"] = "McMaster-Carr"     # ADDED (#410): cut by hand from bar
 BomMadeVendor["LibArmRoot"] = "McMaster-Carr"      # ADDED (#440): cut by hand from bar
 BomMadeVendor["LibArmRootB"] = "McMaster-Carr"     # ADDED (#427)
@@ -10438,6 +10437,8 @@ def BomRows(g, fixed, moving):
         else:
             mat = mat.replace("_", " ").replace("6061", "6061-T6").replace("MIC-6", "MIC-6 cast plate")
             vendor = BomMadeVendor.get(key, "-")
+            if mat.endswith(" bent"):        # ADDED (#500): a bent sheet part (PartProcess)
+                mat, proc = mat[:-len(" bent")], "bent"
             proc = {"laser": "laser cut", "bent": "laser cut and bent (#500)",
                     "stock": "stock, cut to length"}.get(proc, proc)
         size = ("cut length %s mm (section %s x %s)" % (BomMm(d[0]), BomMm(d[1]), BomMm(d[2])) if "stock" in proc
@@ -11044,10 +11045,13 @@ def ScsTap(key, sh, rec):
 
 
 def PartProcess(key):
-    """The process token of a part's file name: laser, bent (#500: laser cut and bent by SendCutSend), machined, stock,
-    TBD or printed."""
+    """The process token of a part's file name: laser, machined, stock, TBD or printed; bent (#500) for a laser part
+    with the tag bent, which SendCutSend laser cuts and bends (its STEP is the formed part, so no flat-sheet rule
+    applies to it)."""
     stem = PartFiles[key]
-    for tok in ("laser", "bent", "machined", "stock", "TBD"):
+    if stem.endswith("_laser") and "_bent_" in stem:
+        return "bent"
+    for tok in ("laser", "machined", "stock", "TBD"):
         if stem.endswith("_" + tok):
             return tok
     return "printed"

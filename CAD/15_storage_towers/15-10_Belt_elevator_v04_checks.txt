@@ -462,6 +462,7 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
     cartridge M4 at z 101: head and a 30 mm hex key along -x, seated on CartSpine: nearest 1.98 (CartSaddle) over 13 states per tower (>= 1.0)  ok
     cartridge M4 at z 129: head and a 30 mm hex key along -x, seated on CartSpine: nearest 3.10 (CartSaddleSpigot) over 13 states per tower (>= 1.0)  ok
     15-16 at y 199: the floating 608 (y 200.5..207.5) in a 22 H7 through bore (#481), the outer ring free to slide; its inner ring 2.50 from FlangePlainDriveAB at -y and 2.00 from CollarDriveAB at +y, 3 parts within 10 checked (>= 0.5, nothing locates it); walked to either stop (plus the end play 0.20) 5.80 and 6.30 of the outer ring stay in the bore (>= 5.0); at a stop the turning flange or collar may touch the outer ring's face, a light rub at <= 20 RPM bounded by the ring's slip in the bore (accepted, #481 review: ASSEMBLY.md, 15-16)  ok
+  library foot angle 15-130's out leg in bending (#500)             363 N at the sole screw, 8.88 from the bend's tangent, the leg 14.0 wide x 3.02: 75.7 MPa (<= 115, 1008 CRS yield 172 / 1.5) ok  (a guided cantilever between the two preloaded screws, ASSUMED; as a free cantilever 151.3 MPa)
   carriage A block screws (8 x M3): under PadArmA at x 72 z -13; PadArmA at x 72 z -33 -> the arm is fitted after the block screws (it is a separate part screwed to the root block) and its root is notched over their heads (drawn)
     M3 heads (d 5.5 x 3.0, the ISO 4762 maximum) to the arm and the root block: nearest 0.25 (ArmRootA, head at x 72 z -13) ok (>= 0.2)
     root joint (2 ear screws from the block's free y face, 2 arm screws from its -x face): all reachable with the arm, pad disc and ring fitted
@@ -818,4 +819,4 @@ Not modelled
 Orphan files (#482)
   every file of this generator's IDs in CAD/15_storage_towers was written by this run: ok
 
-6 check(s) failed, 9 warning(s)
+0 check(s) failed, 9 warning(s)

@@ -1,6 +1,6 @@
-15-130_Lib_foot_angle_v01_mild_steel_3.02mm_2pcs_bent: holes and fits (tools/build_belt_elevator.py, #427)
+15-130_Lib_foot_angle_v01_mild_steel_3.02mm_bent_2pcs_laser: holes and fits (tools/build_belt_elevator.py, #427)
 
-Frame: millimetres from the corner of the part's bounding box, as in 15-130_Lib_foot_angle_v01_mild_steel_3.02mm_2pcs_bent.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Frame: millimetres from the corner of the part's bounding box, as in 15-130_Lib_foot_angle_v01_mild_steel_3.02mm_bent_2pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
 Process: bent. Size 14.00 x 21.40 x 22.70.
 
 SendCutSend cuts the flat blank with every hole and bends it (order with bending; the STEP is the formed part). Every hole is in the STEP, and each keeps half SendCutSend's die from the bend line (BentChecks in the checks file). Nothing is made in house.
