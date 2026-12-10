@@ -672,15 +672,19 @@ Changed500 = {
                      "the bent angles 15-81 v02 (#500)"),
 }
 # SendCutSend's quotes of the #500 files by RMR Builder #461 at 32ee7a0 (2026-12-09, quote page only, no DFM, review
-# or refusal flag, no drawing-check warning): pid -> (version, unit price, what was quoted). To requote: 15-81 v02, quoted
-# at .119 ($8.83 each, qty 2, one bend detected by SendCutSend) before the storage lead moved it to .104; and 15-11 v05,
-# quoted at $304.96 (CNC, 4 x M5 and 4 x M3 roll taps, Dec 15) before the thinner angle deepened its two M5 by 0.38
+# or refusal flag, no drawing-check warning): pid -> (version, unit price, what was quoted). 15-81 v02 (.104) and 15-11
+# v05 were requoted at aea2689 (their files have not changed since); the .119 15-81 had been $8.83 and the earlier 15-11
+# file $304.96
 Quote500 = {
+    "15-81": ("v02", 8.95, "1008 CRS .104, qty 2, one 90 deg bend (detected by SendCutSend), flat 14.0 x 39.8, no "
+                           "deburring (too small); arrives Dec 15"),
+    "15-11": ("v05", 305.00, "CNC 6061-T6, no finish, 4 x M5 and 4 x M3 roll taps; arrives Dec 15 (media blasted about "
+                             "$318); stored at SendCutSend as 15_11_Lib_spine_foot_v05_pr500, apart from #501's v05"),
     "15-13": ("v09", 86.59, "MIC-6 .250, 14 taps, deburred; arrives Dec 16"),
     "15-64": ("v03", 43.87, "CNC 6061-T6, no finish, no taps, the countersinks machined as modelled; arrives Dec 15"),
     "15-84": ("v02", 43.87, "CNC 6061-T6, no finish, no taps, the countersinks machined as modelled; arrives Dec 15"),
 }
-Quote500Ref = "SendCutSend quote of the #500 files at 32ee7a0, 2026-12-09 (#461)"
+Quote500Ref = "SendCutSend quote of the #500 files (32ee7a0; 15-81 and 15-11 at aea2689), 2026-12-09 (#461)"
 
 
 def Apply500():
