@@ -412,6 +412,13 @@ A stall (S2, 110 N at a pad) can slip two clamped joints that hold position by f
   look for a seat that is no longer round or a crack at its top; replace the carrier if either shows. And the
   library sole around its carriage hole (#473): a crack at its east ligament (a crash's load reaches 1.48 to MIC-6's
   yield there); replace the sole if one shows.
+- Shaft twist after a crash (#501): the common shafts are 304 since #501, and the unbounded crash's 14.6 N.m on a
+  wheel puts about 755 MPa on the shaft at the roll-pin hole (the 15-10 checks, stress factor 3, ASSUMED), far past
+  304's yield (172 MPa as the checks take it), so a crash can twist the shaft there even when the pin survives. With
+  the shaft out, sight along it: the wheel's clocking mark on the shaft (Worm stage, Build) must still line up with
+  the pin hole, the hole must be round with the pin going in straight, and the shaft must roll straight on a flat plate
+  over its length. If any of these fails, replace the shaft with the spare of its length (bought with its flats, the
+  15-10 BoM's Spares) and the pin, and co-drill the new shaft with the wheel as in Build.
 - Cartridge: re-teach the C and D picks (the spine tube's clamp on its spigot can slip, #436).
 - Cartridge: check rail straightness on the cartridge spine: the MGN7 rail joint opens at S2 (#481, the check report's Rail screws), so run a straightedge or an indicator along both MGN7 rails and check each carriage's play; re-torque any loose M2 to 0.25 N.m.
 - Library: re-teach the A and B picks (each pad arm's two M3 flat head screws into its root block can slip into bearing, #440).
