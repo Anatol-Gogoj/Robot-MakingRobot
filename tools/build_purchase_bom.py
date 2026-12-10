@@ -696,12 +696,15 @@ Changed500 = {
                      "(#500)"),
 }
 # SendCutSend's quotes of the #500 files by RMR Builder #461 (2026-12-09, quote page only, no DFM, review or refusal
-# flag): pid -> (version, unit price, what was quoted). 15-11 v06 and 15-13 v09 changed after their quotes (to requote)
+# flag): pid -> (version, unit price, what was quoted). 15-11 v06 and 15-13 v09 were quoted at 705bdaf
 Quote500 = {
+    "15-11": ("v06", 391.05, "CNC 6061-T6, no finish, 2 x M5 roll taps (the spigot clamp's) and the ears' 2 x 5.5 holes, "
+                             "no flag on the 3.2 slot to the ledges; arrives Dec 15 (media blasted $404.38)"),
+    "15-13": ("v09", 86.59, "MIC-6 .250, 14 taps (6 x M5, 8 x M3), deburred; arrives Dec 16"),
     "15-64": ("v03", 43.87, "CNC 6061-T6, no finish, no taps, the countersinks machined as modelled; arrives Dec 15"),
     "15-84": ("v02", 43.87, "CNC 6061-T6, no finish, no taps, the countersinks machined as modelled; arrives Dec 15"),
 }
-Quote500Ref = "SendCutSend quote of the #500 files at 32ee7a0, 2026-12-09 (#461)"
+Quote500Ref = "SendCutSend quote of the #500 files (15-64/84 at 32ee7a0, 15-11/13 at 705bdaf), 2026-12-09/10 (#461)"
 
 
 def Apply500():
