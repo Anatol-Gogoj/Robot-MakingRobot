@@ -441,10 +441,11 @@ PartFiles = {
     # ADDED (#427): the library spine tube (drilled and tapped), and the angles this issue designs (FX, NewAngles)
     # CHANGED (#481): v02, the rail screws in every second rail hole and both end holes (FX Mgn12Skip)
     "LibSpineTube": "15-80_Lib_spine_tube_v02_6061_tube_1.5x0.75x0.125in_1pcs_stock",
-    # CHANGED (#500): v02, no longer cut and drilled from 3/4 in angle: a SendCutSend laser-cut and bent .119 CRS angle
+    # CHANGED (#500): v02, no longer cut and drilled from 3/4 in angle: a SendCutSend laser-cut and bent .104 CRS angle (storage lead's option 3: .119 needed more
+    # clamp to seat at +-1 deg than the MIC-6 thread holds)
     # with its holes lasered (SB, BentAngle); the same number, as the same part in the same place (storage lead's rule,
     # 2026-12-09). A bent sheet part keeps the process token laser (docs/layout/CAD_NAMING.md) with the tag bent
-    "LibFootAngle": "15-81_Lib_foot_angle_v02_mild_steel_3.02mm_bent_2pcs_laser",
+    "LibFootAngle": "15-81_Lib_foot_angle_v02_mild_steel_2.64mm_bent_2pcs_laser",
     "LibHeadAngle": "15-82_Lib_head_angle_v01_steel_angle_0.75x0.75x0.125in_2pcs_stock",
     # ADDED (#427, coordinator 2026-12-08; the owner prints the tie bases and clips, #414): the tie base
     "TieBase": "15-83_Tie_base_v01_13pcs_N0.4_PETG",
@@ -1209,7 +1210,7 @@ Mat = dict(
     Mu=0.15, TorqueK=(0.15, 0.20), StripSF=1.3, LeadIn={"M2": 0.4, "M3": 0.5, "M4": 0.7, "M5": 0.8}, A36Yield=250.0, TowerAccel=50.0,
     # ADDED (#500): SendCutSend's 1008 cold rolled steel, "Yield strength: ~25 ksi" (sendcutsend.com/materials/mild-steel/
     # cold-rolled/, read 2026-12-09)
-    CrsYield=172.4,
+    CrsYield=172.4, CrsTensile=(275.8, 310.3),     # ADDED (#500): "Tensile strength: ~40-45 ksi" (the same page)
     AlRho=2.70e-3, StRho=7.85e-3,                                        # g/mm^3
     CartN=0.31, NCart=SI.Counts["CartMax"], StallN=110.0, HandN=20.0,    # brief: S1 cartridge weight, S2, S3
     S1Max=0.05, S3Max=0.5,
@@ -4624,17 +4625,24 @@ FX = dict(
     # each with 1 x M5 into the foot (tapped, FootAngleScrewZ, depth FootAngleTap) and 1 x M5 into the sole (tapped,
     # FootAngleSoleOff out from the foot's face) (#427's stock angle; #500 bends it, below)
     # (x 67.4: 1.1 off the library blocks' sweep at x 68.5)
-    # CHANGED (#500): the angle is bent .119 CRS (15-81 v02, SB), not 3/4 in stock angle: its legs FootAngleLeg (up from
+    # CHANGED (#500): the angle is bent .104 CRS (15-81 v02, SB), not 3/4 in stock angle: its legs FootAngleLeg (up from
     # the sole, out from the foot's face; their sum sets the flat blank over SendCutSend's least bent part, SB
     # MinBentFlat) and both screws moved off the bend so each hole keeps SendCutSend's half die from the bend line
     # (z 16 -> 20, out 11.5 -> 13.6; BentChecks). FootAngleHole: both holes 6.1 for the M5, so the screw passes at
     # SendCutSend's bend-to-hole tolerance and the mating tapped hole's (SB Tol, BentChecks)
     FootAngleX=(53.4, 67.4), FootAngleScrewX=60.4, FootAngleScrewZ=20.0, FootAngleTap=8.0, FootAngleSoleOff=13.6,
     FootAngleHole=6.1,
-    # ADDED (#500, review): the screws' bought lengths (ISO 4762 stock lengths, no odd ones): into the foot M5 x 10 (7.0
-    # of thread in the 8.5 tapped hole), into the sole M5 x 8 (5.0 of thread, the tip 1.4 inside the sole's bottom: a
-    # screw through it would rock the tower on the bench)
-    FootAngleScrewL=(10.0, 8.0),
+    # ADDED (#500, review): the screws' bought lengths (ISO 4762 stock lengths, no odd ones): into the foot M5 x 10, into
+    # the sole M5 x 10 over a washer (FootAngleWasher; the tip inside the sole's bottom: a screw through it would rock
+    # the tower on the bench). The sole entry's L is its length under the washer
+    FootAngleScrewL=(10.0, 10.0),
+    # ADDED (#500, storage lead's seating and prying gates): the sole screw is M5 x 10 over an ISO 7089 washer
+    # (FootAngleWasher thick), so 9.0 of it lies under the washer and more of its thread is in the MIC-6 sole (the tip
+    # still inside its bottom); both screws at FootAngleTorque (N.m), held under the sole thread's strip / StripSF
+    FootAngleWasher=1.0, FootAngleTorque=1.4,
+    # the torque as applied by the scale method (docs/storage/ASSEMBLY.md's table): +-10 % (ASSUMED, storage lead
+    # 2026-12-09), on top of Mat TorqueK, in the least and the highest preload
+    FootAngleTorqueTol=0.10,
     # (the out leg stays inside the LibraryTower keep-in at y 160.0 / 222.0: 21.475 at most)
     FootAngleLeg=(22.7, 21.4),
     # head plate to spine top: two angles 15-82 (3/4 x 3/4 x 1/8 in) on the tube's y faces over x HeadAngleX, their
@@ -4686,7 +4694,8 @@ FX = dict(
 # ASSUMED: the calculator calls it "effective"), K, the bend deduction at 90 deg (in), the die width (in), the least
 # formed flange after the bend (in) and the least flat flange before it (in). MinBentFlat: the least flat part SendCutSend
 # bends, .375 x 1.5 in (.375 x 2.5 at .250).
-SB = {"steel": {0.119: dict(T=3.02, R=0.063, K=0.38, BD=0.1955, Die=0.630, Formed=0.466, Flat=0.368)}}
+SB = {"steel": {0.104: dict(T=2.64, R=0.063, K=0.34, BD=0.1815, Die=0.630, Formed=0.459, Flat=0.368),
+                0.119: dict(T=3.02, R=0.063, K=0.38, BD=0.1955, Die=0.630, Formed=0.466, Flat=0.368)}}
 MinBentFlat = (0.375 * 25.4, 1.5 * 25.4)
 # ADDED (#500): the tolerances a bent part's hole must take up against the tapped hole it meets: SendCutSend's bend-to-
 # edge tolerance, +-0.015 in per bend (sendcutsend.com/guidelines/bending/, read 2026-12-09; taken for hole to bend
@@ -4694,6 +4703,53 @@ MinBentFlat = (0.375 * 25.4, 1.5 * 25.4)
 # (+-1 deg) is taken up as the screws pull each leg flat on its face (both legs are clamped, ASSUMED)
 SbTol = dict(Bend=0.015 * 25.4, Mate=0.005 * 25.4)
 BentGeo = {}    # ADDED (#500): item name -> (corner, (leg unit 1, leg unit 2), the thickness key, length dir)
+
+
+def FootAngleClamp(fFa, lLeg, wLeg, bF):
+    """ADDED (#500, storage lead 2026-12-09): the bent foot angle's sole screw. (a) Seating: SendCutSend's +-1 deg bend
+    angle leaves the out leg up to FootAngleSoleOff tan 1 deg off the sole at the screw (or the up leg as far off the
+    foot); the leg's elastic limit closes only a few hundredths of that, so the screw seats it as a plastic hinge at the
+    bend: a one-time set in ductile 1008 CRS, at M = w t^2 sigma / 4 over L, with sigma its yield and, for hardening, the
+    mean of yield and tensile (SendCutSend: ~25 and ~40-45 ksi). (b) Prying: the guided model of the out-leg row holds
+    while the clamp left after seating carries the S2 pull and the moment F L / 2, reacted at the leg's tip past the
+    screw. (c) The preload: the lowest at FootAngleTorque (Mat TorqueK), the highest under the MIC-6 thread's strip /
+    StripSF (#436's formula, the engaged length less one pitch). Nothing printed is in the clamp (no preload loss).
+    (d) The bend's corner: the outside radius faces the foot-to-sole corner, so each leg bears flat from R + t out and
+    15-11's edge break sits in the void. Returns (lines, failures)."""
+    t, rIn = bF["T"], bF["R"] * 25.4
+    gap = FX["FootAngleSoleOff"] * math.tan(math.radians(1.0))
+    lever = FX["FootAngleLeg"][1] - FX["FootAngleSoleOff"]
+    sTen = (Mat["CrsYield"] + sum(Mat["CrsTensile"]) / 2.0) / 2.0      # the flow stress, (yield + tensile) / 2
+    seat = [wLeg * t ** 2 * sg / 4.0 / lLeg for sg in (Mat["CrsYield"], sTen)]
+    iLeg = wLeg * t ** 3 / 12.0
+    dEl = (wLeg * t ** 2 * Mat["CrsYield"] / 6.0) * lLeg ** 2 / (3.0 * Mat["StE"] * iLeg)
+    pry = fFa + fFa * lLeg / 2.0 / lever
+    eng = FX["FootAngleScrewL"][1] - FX["FootAngleWasher"] - t - Mat["LeadIn"]["M5"]
+    strip = math.pi * 5.0 * eng / 2.0 * 0.58 * Mat["SoleYield"]
+    kLo, kHi = Mat["TorqueK"]
+    tq = FX["FootAngleTorque"]
+    pLo = tq * (1.0 - FX["FootAngleTorqueTol"]) * 1000.0 / (kHi * 5.0)
+    pHi = tq * (1.0 + FX["FootAngleTorqueTol"]) * 1000.0 / (kLo * 5.0)
+    okStrip = pHi <= strip / Mat["StripSF"] + 1e-9
+    need = [sd + pry for sd in seat]
+    ok = okStrip and pLo >= need[1] - 1e-9
+    tip = SoleT - (FX["FootAngleScrewL"][1] - FX["FootAngleWasher"] - t)
+    lines = ["  %-62s %d deg leaves %.3f at the screw (elastic limit %.3f): the leg seats as a plastic hinge, a "
+             "one-time set (ductile 1008 CRS), %.0f N at yield, %.0f N at the flow stress %.0f MPa; prying at S2 %.0f N "
+             "(%.0f N and %.0f N.mm over the tip's %.1f); needs %.0f / %.0f N against the sole screw's least preload %.0f N "
+             "(M5 x %.0f over a %.1f washer at %.1f N.m +-%.0f %% (scale method), K %.2f..%.2f; gated on the flow "
+             "stress, margin %.2f; %.2f engaged in MIC-6, highest %.0f <= strip %.0f / "
+             "%.1f = %.0f; the tip %.2f inside the sole's bottom) %s" % (
+                 "library foot angle 15-81: seating and prying, sole screw (#500)", 1, gap, dEl, seat[0], seat[1], sTen,
+                 pry, fFa, fFa * lLeg / 2.0, lever, need[0], need[1], pLo, FX["FootAngleScrewL"][1],
+                 FX["FootAngleWasher"], FX["FootAngleTorque"], 100 * FX["FootAngleTorqueTol"], kLo, kHi,
+                 pLo / need[1], eng, pHi, strip, Mat["StripSF"],
+                 strip / Mat["StripSF"], tip, "ok" if ok else "FAILED"),
+             "  %-62s the bend's outside radius %.2f faces the foot-to-sole corner (the inside radius %.2f faces away "
+             "from both): each leg bears flat from %.2f out, so 15-11's edge break (SendCutSend's 0.25) sits in the "
+             "void; no edge break or stand-off is needed (the model: the angle touches the foot and the sole, no "
+             "overlap) ok" % ("library foot angle 15-81: the bend in the corner (#500)", rIn + t, rIn, rIn + t)]
+    return lines, (0 if ok else 1) + (0 if tip > 0 else 1)
 
 
 def BentData(key):
@@ -4853,7 +4909,7 @@ def CartGeom_SpineX0():
 
 def NewAngles(g):
     """ADDED (#427): the steel angles this issue designs (FX): 15-81 at the spine foot and 15-82 under the head plate.
-    15-82's leg and thickness from SI.EndAngle (3/4 x 3/4 x 1/8 in, ASSUMED); 15-81 is bent .119 CRS since #500
+    15-82's leg and thickness from SI.EndAngle (3/4 x 3/4 x 1/8 in, ASSUMED); 15-81 is bent .104 CRS since #500
     (BentAngle, FX FootAngleLeg)."""
     a = SI.EndAngle
     t, leg = a["T"], a["Leg"]
@@ -4864,7 +4920,7 @@ def NewAngles(g):
     ax0, ax1 = FX["FootAngleX"]
     for s, yf, nm in ((-1, fy[0], "N"), (1, fy[1], "P")):
         # the vertical leg on the foot's face from the sole up; the horizontal leg on the sole, outward
-        # CHANGED (#500): bent .119 CRS (15-81 v02), its bend as SendCutSend forms it (BentAngle)
+        # CHANGED (#500): bent .104 CRS (15-81 v02), its bend as SendCutSend forms it (BentAngle)
         lu, lo = FX["FootAngleLeg"]
         items.append(Item("FootAngle" + nm, "LibTower", BentAngle("FootAngle" + nm, "LibFootAngle", ax0, ax1, yf, s,
                                                                   SoleT, lu, lo), "steel", Dark, None, "LibFootAngle"))
@@ -4983,7 +5039,7 @@ def FixedFasteners(g):
                                                  ("SpineFoot", "tap", 0.5)]))
         ys = yf + s * FX["FootAngleSoleOff"]
         out.append(F_("library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole "
-                      "each", "M5", "SHCS", V(ax, ys, SoleT + tb_), ZN, FX["FootAngleScrewL"][1],
+                      "each", "M5", "SHCS", V(ax, ys, SoleT + tb_), ZN, FX["FootAngleScrewL"][1] - FX["FootAngleWasher"],
                       [("FootAngle" + nm, "clear", FX["FootAngleHole"]), ("LibBasePlate", "tap", 1.0)]))
     # the head plate angles (#416: the tube's wall tapped M4)
     hz0, hz1 = LA["HeadZ0"], LA["HeadZ0"] + LA["HeadT"]
@@ -8060,7 +8116,7 @@ def Joints(g, fixed, refs=()):
     rows.append(("library pad disc to arm: 2 x M3 flat head, tapped in the arm's top edge", "M3", F2 / 2, "shear", "s"))
     rows.append(("library pad ring to disc: 3 x M3 flat head, tapped in the disc", "M3", Mat["HandN"] / 3,
                  "the S3 hand pull on the ring, shared (the stack bears on it, the screws only locate it)"))
-    # CHANGED (#427): the foot's angles (15-81, bent .119 CRS since #500) on its y faces; the base moment on one sole
+    # CHANGED (#427): the foot's angles (15-81, bent .104 CRS since #500) on its y faces; the base moment on one sole
     # screw over their spacing
     lFa = 2 * FX["FootAngleSoleOff"] + LA["SpineH"]
     rows.append(("library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each",
@@ -8246,6 +8302,11 @@ def Joints(g, fixed, refs=()):
                "ASSUMED; as a free cantilever %.1f MPa)" % (
                    "library foot angle 15-81's out leg in bending (#500)", fFa, lLeg, wLeg, bF["T"], sLeg, aLeg,
                    Mat["CrsYield"], Mat["YieldSF"], "ok" if okLeg else "FAILED", 2 * sLeg))
+    out.append("  %-62s the guided model above holds only while the sole screw keeps the out leg's tip clamped: the "
+               "seating and prying row below (as a free cantilever %.0f MPa, over %.0f)" % ("", 2 * sLeg, aLeg))
+    fl_, fb_ = FootAngleClamp(fFa, lLeg, wLeg, bF)
+    out += fl_
+    bad += fb_
     # reach of the block screws: a screw axis from the plate's outer face outward, head clearance r 3 (M3) or r 2 (M2),
     # 20 mm long for the key; blocked if another part of the same carriage is in it
     for key in ("A", "B"):
@@ -10324,7 +10385,7 @@ def BomFasteners(g, n, items):
         ("library pad ring to disc: 3 x M3 flat head, tapped in the disc", 0,
          [("M3 flat head screw (ISO 10642)", 3 * n["LibPadDisc"])]),
         ("library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each", 0,
-         [("M5 screw", 4)]),
+         [("M5 screw", 4), ("M5 washer", 2)]),     # CHANGED (#500): a washer under each sole screw
         ("library fin to spine tube: 2 x M4, tapped in the tube's -x wall", 0, [("M4 screw", 2)]),
         ("library bias bar to carriage plate A: 4 x M4 flat head, tapped in the bar", 0,
          [("M4 flat head screw (ISO 10642)", 4)]),

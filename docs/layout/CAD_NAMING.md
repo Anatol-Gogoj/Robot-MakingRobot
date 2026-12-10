@@ -28,7 +28,7 @@ Every FFF print is on the 0.4 mm nozzle except PET-CF, which is printed on the 0
 | `machined` | a part with milled features |
 | `stock` | cut and drilled by hand from bought bar or tube |
 
-A profile-cut sheet part carries its material and thickness as feature tags and stays `laser`, as `6-04_Plate_G90_galvanized_0.030in_..._laser` does (owner, 2026-11-29). A sheet part the vendor also bends adds the tag `bent` and stays `laser`, as `15-81_Lib_foot_angle_v02_mild_steel_3.02mm_bent_2pcs_laser` does (#500).
+A profile-cut sheet part carries its material and thickness as feature tags and stays `laser`, as `6-04_Plate_G90_galvanized_0.030in_..._laser` does (owner, 2026-11-29). A sheet part the vendor also bends adds the tag `bent` and stays `laser`, as `15-81_Lib_foot_angle_v02_mild_steel_2.64mm_bent_2pcs_laser` does (#500).
 
 A process note follows the process when one part comes in several prints, for example `_N0.4_PLA_white` and `_N0.4_PLA_black` for the two colors of a two-color print.
 
@@ -274,7 +274,7 @@ Each part's version counts the sets in `main`'s history that exported a STEP und
 | 15-57 | BeamMountCB2Rx | `15-57_Beam_saddle_B2_rx_v01_1pcs_N0.4_PETG` | v01 (#387) | 1 | N0.4_PETG | printed: CB2's receiver saddle, as 15-55; not listed here before #427 |
 | 15-58 | BeamMountCB2Tx | `15-58_Beam_standoff_B2_tx_v02_1pcs_N0.4_PETG` | v02 (#427; v01 #387) | 1 | N0.4_PETG | printed: CB2's emitter standoff, as 15-56; its flange widened to x 120 and y 180 for its two M3 (#427); not listed here before #427 |
 | 15-80 | LibSpineTube | `15-80_Lib_spine_tube_v02_6061_tube_1.5x0.75x0.125in_1pcs_stock` | v02 (#481, rail screws in every second hole; v01 (#427)) | 1 | stock | 6061 rectangular tube 1.5 x 0.75 x 0.125 in (stock size ASSUMED), the library spine: the spigot clamp's 2 x 5.5, the PE lead's M5, the fin's 2 x M4, the head plate angles' 2 x M4 and the MGN12 rails' M3, transfer-drilled from the rails (#427) |
-| 15-81 | LibFootAngle | `15-81_Lib_foot_angle_v02_mild_steel_3.02mm_bent_2pcs_laser` | v02 (#500: SendCutSend laser cut and bent .119 1008 CRS, legs 22.7 up and 21.4 out, both 6.1 holes lasered at least half the die from the bend line; v01 (#427), steel angle 3/4 x 3/4 x 1/8 in cut 14.0) | 2 | laser (bent) | on the library spine foot's y faces: 1 x M5 into the foot, 1 x M5 into the sole (#427, #500) |
+| 15-81 | LibFootAngle | `15-81_Lib_foot_angle_v02_mild_steel_2.64mm_bent_2pcs_laser` | v02 (#500: SendCutSend laser cut and bent .104 1008 CRS (storage lead: thinner so the screw seats it), legs 22.7 up and 21.4 out, both 6.1 holes lasered at least half the die from the bend line; v01 (#427), steel angle 3/4 x 3/4 x 1/8 in cut 14.0) | 2 | laser (bent) | on the library spine foot's y faces: 1 x M5 into the foot, 1 x M5 into the sole (#427, #500) |
 | 15-82 | LibHeadAngle | `15-82_Lib_head_angle_v01_steel_angle_0.75x0.75x0.125in_2pcs_stock` | v01 (#427) | 2 | stock | steel angle 3/4 x 3/4 x 1/8 in cut 14.0, under the library head plate on the tube's y faces: 1 x M4 tapped in the tube's wall (#416), 1 x M4 from the plate into its leg (#427) |
 | 15-83 | TieBase | `15-83_Tie_base_v01_13pcs_N0.4_PETG` | v01 (#427) | 13 | N0.4_PETG | printed PETG tie base 12 x 12 x 6, an M3 hole 3.0 off the tie point and a tunnel for the tie; 3 screwed into a sole, 10 on the bench on acrylic foam tape (#427, #414) |
 | 15-84 | LibArmRootB | `15-84_Lib_arm_root_block_B_v02_6061_1pcs_machined` | v02 (#500: SendCutSend CNC; v01 (#427)) | 1 | machined | B's root block, the mirror image of 15-64 (SendCutSend CNC, #500) |

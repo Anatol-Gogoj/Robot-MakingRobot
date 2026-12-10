@@ -671,10 +671,17 @@ Changed500 = {
     "15-13": ("v09", "the foot angles' 2 x M5 tapped holes moved 2.0 outboard (11.5 -> 13.5 off the foot's faces) for "
                      "the bent angles 15-81 v02 (#500)"),
 }
-# SendCutSend's quotes of the #500 files by RMR Builder #461 (quote page only): pid -> (version, unit price, what was
-# quoted); empty until #461 quotes them
-Quote500 = {}
-Quote500Ref = "SendCutSend quote of the #500 files 2026-12-09 (#461)"
+# SendCutSend's quotes of the #500 files by RMR Builder #461 at 32ee7a0 (2026-12-09, quote page only, no DFM, review
+# or refusal flag, no drawing-check warning): pid -> (version, unit price, what was quoted). 15-81 v02 is to requote: it
+# was quoted at .119 ($8.83 each, qty 2, one bend detected by SendCutSend) before the storage lead moved it to .104
+Quote500 = {
+    "15-11": ("v05", 304.96, "CNC 6061-T6, no finish, 4 x M5 and 4 x M3 roll taps; arrives Dec 15 (media blasted about "
+                             "$318); stored at SendCutSend as 15_11_Lib_spine_foot_v05_pr500, apart from #501's v05"),
+    "15-13": ("v09", 86.59, "MIC-6 .250, 14 taps, deburred; arrives Dec 16"),
+    "15-64": ("v03", 43.87, "CNC 6061-T6, no finish, no taps, the countersinks machined as modelled; arrives Dec 15"),
+    "15-84": ("v02", 43.87, "CNC 6061-T6, no finish, no taps, the countersinks machined as modelled; arrives Dec 15"),
+}
+Quote500Ref = "SendCutSend quote of the #500 files at 32ee7a0, 2026-12-09 (#461)"
 
 
 def Apply500():
@@ -1413,7 +1420,7 @@ def HandLines():
         "McMaster-Carr", "9017K424", 1, "1 ft length", 3.71, "2026-12-08", bom % TL("Storage bar end angle", "Lib head angle"), "to buy",
         "cut and drilled in house per each part's STEP and _holes.txt; 108 of the 305 mm length with the saw cuts; "
         "no shorter length is sold")
-    Add("Required", s, "15-81 Lib foot angle v02 (.119 CRS 3.02 mm, laser cut and bent)", "SendCutSend",
+    Add("Required", s, "15-81 Lib foot angle v02 (.104 CRS 2.64 mm, laser cut and bent)", "SendCutSend",
         "15-81", 2, "pcs", None, "", TowerBomCsv + " (line %s, #500)" % TL("Lib foot angle"), "to requote",
         "CHANGED in #500 (v01 was cut and drilled from steel angle): the spine foot's two angles, laser cut and bent by "
         "SendCutSend with both 6.1 holes for the M5 lasered (each 8.0 or more from the bend line, half SendCutSend's "

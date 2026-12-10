@@ -462,7 +462,10 @@ Joints (ADDED v3): fasteners and their worst S2 load (bolt allowable 427 MPa)
     cartridge M4 at z 101: head and a 30 mm hex key along -x, seated on CartSpine: nearest 1.98 (CartSaddle) over 13 states per tower (>= 1.0)  ok
     cartridge M4 at z 129: head and a 30 mm hex key along -x, seated on CartSpine: nearest 3.10 (CartSaddleSpigot) over 13 states per tower (>= 1.0)  ok
     15-16 at y 199: the floating 608 (y 200.5..207.5) in a 22 H7 through bore (#481), the outer ring free to slide; its inner ring 2.50 from FlangePlainDriveAB at -y and 2.00 from CollarDriveAB at +y, 3 parts within 10 checked (>= 0.5, nothing locates it); walked to either stop (plus the end play 0.20) 5.80 and 6.30 of the outer ring stay in the bore (>= 5.0); at a stop the turning flange or collar may touch the outer ring's face, a light rub at <= 20 RPM bounded by the ring's slip in the bore (accepted, #481 review: ASSEMBLY.md, 15-16)  ok
-  library foot angle 15-81's out leg in bending (#500)              361 N at the sole screw, 8.98 from the bend's tangent, the leg 14.0 wide x 3.02: 76.2 MPa (<= 115, 1008 CRS yield 172 / 1.5) ok  (a guided cantilever between the two preloaded screws, ASSUMED; as a free cantilever 152.4 MPa)
+  library foot angle 15-81's out leg in bending (#500)              361 N at the sole screw, 9.36 from the bend's tangent, the leg 14.0 wide x 2.64: 103.9 MPa (<= 115, 1008 CRS yield 172 / 1.5) ok  (a guided cantilever between the two preloaded screws, ASSUMED; as a free cantilever 207.8 MPa)
+                                                                 the guided model above holds only while the sole screw keeps the out leg's tip clamped: the seating and prying row below (as a free cantilever 208 MPa, over 115)
+  library foot angle 15-81: seating and prying, sole screw (#500) 1 deg leaves 0.237 at the screw (elastic limit 0.019): the leg seats as a plastic hinge, a one-time set (ductile 1008 CRS), 449 N at yield, 607 N at the flow stress 233 MPa; prying at S2 578 N (361 N and 1690 N.mm over the tip's 7.8); needs 1027 / 1184 N against the sole screw's least preload 1260 N (M5 x 10 over a 1.0 washer at 1.4 N.m +-10 % (scale method), K 0.15..0.20; gated on the flow stress, margin 1.06; 5.56 engaged in MIC-6, highest 2053 <= strip 2619 / 1.3 = 2015; the tip -0.01 inside the sole's bottom) FAILED
+  library foot angle 15-81: the bend in the corner (#500)        the bend's outside radius 4.24 faces the foot-to-sole corner (the inside radius 1.60 faces away from both): each leg bears flat from 4.24 out, so 15-11's edge break (SendCutSend's 0.25) sits in the void; no edge break or stand-off is needed (the model: the angle touches the foot and the sole, no overlap) ok
   carriage A block screws (8 x M3): under PadArmA at x 72 z -13; PadArmA at x 72 z -33 -> the arm is fitted after the block screws (it is a separate part screwed to the root block) and its root is notched over their heads (drawn)
     M3 heads (d 5.5 x 3.0, the ISO 4762 maximum) to the arm and the root block: nearest 0.25 (ArmRootA, head at x 72 z -13) ok (>= 0.2)
     root joint (2 ear screws from the block's free y face, 2 arm screws from its -x face): all reachable with the arm, pad disc and ring fitted
@@ -803,10 +806,10 @@ Part files
     in house: 15-21_Lib_tab_A_v06_steel_6.35mm_1pcs_laser 5 (the part, 23.5 x 24.0, is under SendCutSend's least part for tapping, 24.1 x 38.1)
     in house: 15-22_Lib_tab_B_v05_6061_6.35mm_1pcs_laser 5 (the part, 24.0 x 27.5, is under SendCutSend's least part for tapping, 24.1 x 38.1)
   (#500) bent parts, laser cut and bent by SendCutSend (SB: its bending calculator and rules, read 2026-12-09): 1
-  15-81_: 3.02 thick, inside radius 1.60 (SendCutSend's effective radius, ASSUMED inside), K 0.38; legs 22.70 and 21.40 (least formed flange 11.84); flat blank 39.13 x 14.00 (bend deduction 4.97; least bent part 9.5 x 38.1)  ok
-    H1 M5 6.1 in the first leg: centre 13.65 from the other leg's outer face, its edge 8.14 from the bend line along the flat (>= half the die, 8.00)  ok
+  15-81_: 2.64 thick, inside radius 1.60 (SendCutSend's effective radius, ASSUMED inside), K 0.34; legs 22.70 and 21.40 (least formed flange 11.66); flat blank 39.49 x 14.00 (bend deduction 4.61; least bent part 9.5 x 38.1)  ok
+    H1 M5 6.1 in the first leg: centre 13.65 from the other leg's outer face, its edge 8.32 from the bend line along the flat (>= half the die, 8.00)  ok
       float 0.55 about the M5 against SendCutSend's bend-to-hole 0.38 + the tapped hole's 0.13 = 0.51  ok
-    H2 M5 6.1 in the second leg: centre 13.60 from the other leg's outer face, its edge 8.09 from the bend line along the flat (>= half the die, 8.00)  ok
+    H2 M5 6.1 in the second leg: centre 13.60 from the other leg's outer face, its edge 8.27 from the bend line along the flat (>= half the die, 8.00)  ok
       float 0.55 about the M5 against SendCutSend's bend-to-hole 0.38 + the tapped hole's 0.13 = 0.51  ok
 
 Not modelled
@@ -821,4 +824,4 @@ Not modelled
 Orphan files (#482)
   every file of this generator's IDs in CAD/15_storage_towers was written by this run: ok
 
-0 check(s) failed, 9 warning(s)
+2 check(s) failed, 9 warning(s)

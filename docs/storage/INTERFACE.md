@@ -462,7 +462,7 @@ revision L, which set C's fill limit but left rule 18 at `CartMax` (storage lead
 ## Revision Q (#500, provisional)
 
 Letters settle at merge (storage lead, 2026-12-09): O is held by #501 and #498, P by #502. The library spine foot's two
-angles 15-81 are bent sheet since #500 (v02: SendCutSend laser cut and bent .119 1008 CRS). SendCutSend puts every cut
+angles 15-81 are bent sheet since #500 (v02: SendCutSend laser cut and bent .104 1008 CRS). SendCutSend puts every cut
 feature at least half its die (.630 in, 8.0 mm) from the bend line, so the angles' sole screws move 2.1 outboard: the
 two M5 tapped holes in the library sole (`SoleHoles` Library) go from (60.4, 169.975) and (60.4, 212.025) to
 (60.4, 167.875) and (60.4, 214.125), 13.6 off the foot's y faces. Nothing else in the interface changes. #497 also

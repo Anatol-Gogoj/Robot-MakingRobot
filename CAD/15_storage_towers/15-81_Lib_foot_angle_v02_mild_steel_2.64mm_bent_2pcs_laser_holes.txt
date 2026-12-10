@@ -1,0 +1,14 @@
+15-81_Lib_foot_angle_v02_mild_steel_2.64mm_bent_2pcs_laser: holes and fits (tools/build_belt_elevator.py, #427)
+
+Frame: millimetres from the corner of the part's bounding box, as in 15-81_Lib_foot_angle_v02_mild_steel_2.64mm_bent_2pcs_laser.step (the part placed in the model's orientation, its lowest x, y and z at 0). Axis: the direction the screw goes in.
+Process: bent. Size 14.00 x 21.40 x 22.70.
+
+SendCutSend cuts the flat blank with every hole and bends it (order with bending; the STEP is the formed part). Every hole is in the STEP, and each keeps half SendCutSend's die from the bend line (BentChecks in the checks file). Nothing is made in house.
+
+Holes of the fastener table (screw size x length, head kind: joint):
+  H1       7.00    18.76    13.65  +y   6.1 clearance, through; laser (in the STEP; SendCutSend cuts it with the blank, then bends) (M5 x 10 SHCS: library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each)
+  H2       7.00     7.80     2.64  -z   6.1 clearance, through; laser (in the STEP; SendCutSend cuts it with the blank, then bends) (M5 x 9 SHCS: library spine foot to the sole: 2 steel angles, 1 x M5 into the foot and 1 x M5 into the sole each)
+
+Other round holes, bores and arcs of the part's shape (A access, S seat, P other; position, axis, what, how): 1
+  P1      0.00    17.16     4.24  +x   3.20 round hole, bore or arc, 14.0 long; the bend's inside radius, formed by SendCutSend
+General tolerances ISO 2768-m; break sharp edges 0.2 to 0.5.

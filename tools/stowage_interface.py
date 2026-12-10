@@ -1146,7 +1146,7 @@ SoleHoles = dict(
              (81.0, 122.0, "M3tap"), (81.0, 155.5, "M3tap"),
              (113.0, 189.0, "M3tap"), (163.0, 189.0, "M3tap"),    # CHANGED (#427): the tie bases' M3, HoleX off
              # ADDED (#427): the spine foot's two angles (M5 tapped, from above) and 15-16 (2 x M4 flat head from below)
-             # CHANGED (#500, revision Q, provisional): the angles are bent .119 CRS (15-81 v02): their sole holes
+             # CHANGED (#500, revision Q, provisional): the angles are bent .104 CRS (15-81 v02): their sole holes
              # 13.6 off the foot's faces (11.5), so each lasered hole keeps half SendCutSend's die from the bend line
              (60.4, 167.875, "M5tap"), (60.4, 214.125, "M5tap"), (106.0, 204.0, "M4csk"), (122.0, 204.0, "M4csk")],
     Cartridge=[(206.0, 134.15, "M4csk"), (206.0, 154.15, "M4csk"), (224.5, 134.15, "M4csk"), (224.5, 154.15, "M4csk"),
