@@ -1123,7 +1123,9 @@ MemberGap = 461.80                       # MEAS, the owner's tape reading A2 at 
 Soles = dict(
     Library=dict(Rects=[(23.0, 173.0, 113.0, 161.0), (23.0, 94.5, 161.0, 222.0), (94.5, 173.0, 179.0, 222.0),
                         (148.5, 173.0, 161.0, 236.0)], Notches=[]),
-    Cartridge=dict(Rects=[(195.0, 253.5, 106.0, 202.0), (195.0, 234.0, 80.0, 106.0), (195.0, 234.0, 202.0, 236.0)],
+    # CHANGED (#497, #461's SendCutSend requote of 15-63 v07: "Hole-to-Edge Bridging", 0.135 in least): the -x edge at
+    # 194.6 (was 195.0), so the housing hold-down's M3 tap at x 199.5 keeps 3.60 of web, 3.43 needed
+    Cartridge=dict(Rects=[(194.6, 253.5, 106.0, 202.0), (194.6, 234.0, 80.0, 106.0), (194.6, 234.0, 202.0, 236.0)],
                    Notches=[(247.5, 253.5, 157.0, 177.0)]),    # 1.0 off the block (x 248.5) over its travel
 )
 # Holes in the soles: (x, y, kind). Kinds: "M3csk", "M4csk", "M5csk" (ISO 10642 from below, countersunk flush with the

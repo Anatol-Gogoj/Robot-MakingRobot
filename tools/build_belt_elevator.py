@@ -1273,11 +1273,10 @@ PC = dict(
     # in the model, 4.78 nominal): the lower screwed to the web by socket heads in the upper's windows (LA PadHeadWin),
     # the upper held to the lower by PadHoldL socket heads from under the lower into its SendCutSend taps at PadHoldP
     # (deg from the web direction, r); the D riser is the same two parts, held to each other at PadHoldQ, its screws'
-    # heads in windows of D's own upper (15-119). Every layer has the P and Q holes, so C's, D's and the riser's lower
-    # layers are one part (15-46) and C's and the riser's uppers another (15-118). Location holes PadFineClear (ISO 273
-    # fine), so the notches of the four D layers stay aligned (MagChecks)
-    # (P and Q together are symmetric about the web line, so D's column, whose frame is C's mirrored, takes the same
-    # parts: run 8's copy check)
+    # heads in windows of D's own upper (15-119). P and Q are mirror images about the web line and D's frame is C's
+    # mirrored, so C's lower layer, D's and the riser's are one part (15-46), and C's and the riser's uppers another
+    # (15-118), each with three holes. Location holes PadFineClear (ISO 273 fine), so the notches of the four D layers
+    # stay aligned (MagChecks)
     PadLayerT=(1.585, 3.175), PadHoldP=((30.0, 30.0), (150.0, 30.0), (-90.0, 30.0)),
     PadHoldQ=((-30.0, 30.0), (-150.0, 30.0), (90.0, 30.0)), PadHoldL=4.0, PadFineClear=3.2,
     # ADDED (#478, owner 2026-12-08, #475 design A2): four comb notches in each pad, open at the rim, for the ledges of
@@ -6019,35 +6018,9 @@ def Moving(g, tower, t):
     # holes, every 15-118 the web windows and the P and Q taps; a layer that has no screw at a place gets its hole
     # here (C's Q; D's lower layer's Q; the riser's P). 15-119 (D's upper) has the web windows, the P taps and the Q
     # screws' head windows
-    ApplyHoles([it for it in out if it.Name in ("PadCL", "PadC", "PadDL", "PadRiserDL", "PadRiserD")],
-               PadSpareHoles(g, pads))
+    # (#497) no spare holes: P and Q are mirror images about the web line and D's frame is C's mirrored, so C's pad
+    # (P), D's pad (P) and the riser (Q) are each the same two parts turned (the copy check under Part files)
     return out, pads
-
-
-PadSpareLabel = "cartridge pad layers: a hole cut alike in every copy of the layer, with no screw at this column"
-
-
-def PadSpareHoles(g, pads):
-    """ADDED (#497): the pad layers' holes that have no screw at their column (C's Q, D's lower layer's Q, the
-    riser's P), so every copy of 15-46 and of 15-118 is one part: cut by Moving() and listed in the part notes (Main
-    adds them to the fastener list the notes are written from), so SendCutSend taps them too. No screw, no BoM line."""
-    lt0, lt1 = PC["PadLayerT"]
-    fc = PC["PadFineClear"]
-    q_ = CartGeom(g)
-    out = []
-    for key, lname, uname, z0_, holes in (("C", "PadCL", "PadC", None, "Q"), ("D", "PadDL", None, None, "Q"),
-                                          ("D", "PadRiserDL", "PadRiserD", PC["PadT"], "P")):
-        if key not in pads:
-            continue
-        cx_, cy_ = g["Col"][key]
-        th_ = q_["Theta"][key]
-        zb = pads[key] - PC["PadT"] + (z0_ or 0.0)
-        for a_, r_ in PC["PadHold" + holes]:
-            ang = th_ + math.radians(a_)
-            st_ = [(lname, "clear", fc)] + ([(uname, "tap", lt1)] if uname else [])
-            out.append(F_(PadSpareLabel, "M3", "SHCS", V(cx_ + r_ * math.cos(ang), cy_ + r_ * math.sin(ang), zb), ZP,
-                          PC["PadHoldL"], st_, key))
-    return out
 
 
 # ---------------------------------------------------------------------------------------------------- checks
@@ -12888,7 +12861,7 @@ def Main():
     # STEP's; every copy of a part must be the first copy turned (SameSolid), or one file would make wrong parts
     pads = dict(Moving(g, "lib", libT)[1])
     pads.update(Moving(g, "cart", 0.0)[1])
-    fasts = Fasteners(g, pads) + PadSpareHoles(g, pads)     # CHANGED (#497): the pad layers' spare holes in the notes
+    fasts = Fasteners(g, pads)
     # ADDED (#480, C2): what a through tapped hole's far face may open onto (SheetThruTap)
     _ExitParts[:] = [(it.Name, it.Shape) for it in fixed + moving + refs if it.Role != "zone"]
     first, copies = {}, {}
