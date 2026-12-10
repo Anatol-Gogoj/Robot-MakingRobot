@@ -27,7 +27,7 @@
 import math
 
 IN = 25.4
-Version = "v20261209-O"     # O: for #498 (the bars' end brackets EndBracket, the magazine keep-in to MagCupTop), on
+Version = "v20261209-O"     # O: for #498 (the bars' end brackets EndBracket), on
                             # N; N: for #494, on M (see the end of this note); M: for #482, on L; L: for #475 (design A2, owner 2026-12-08): the C and D magazines, CB1's receiver on
                             # a spine bracket (Rx 296 deg r 69, its height unchanged), C's riser tie L7 on the
                             # magazine seat, the seat's keep-in, the fill rule; B: interface revision for #282
@@ -1296,15 +1296,13 @@ LibSpineX = (46.0, 148.0)                # the corner (148, 180) is 0.14 off C's
 # CartSpine: next to C's riser (x >= 249.5) its +y edge is carriage C's plate (y 175.97) plus 1.0 (storage lead:
 # trim rather than an overlap with the riser); further -x it runs to y 183, where carriage C's web crosses to C's tube
 # ADDED (#475, revision L): the magazine seat (15-89, 15-97), owned with the cartridge tower: a cup round each tube's
-# foot (r 61 from 10.5 under the foot to MagCupTop over it), the legs on bar M, the bridge on the spine's -x face, and the lug
+# foot (r 61 from 10.5 under the foot to 45.5 over it), the legs on bar M, the bridge on the spine's -x face, and the lug
 # for C's riser tie L7 (tools/build_belt_elevator.py MG)
 MagFootZ = dict(C=145.1, D=round(Travel["DPadMin"] + 4.76 - 0.6 - 3.0, 3))    # build_belt_elevator.py P TubeZ0
-MagCupTop = 112.5                        # CHANGED (#498, CS4.2): the cup is 112 over the foot (45 before), its flexure
-                                         # ribs reach r 60.8 deflected; the keep-in stays r 61
 MagazineKeep = [
-    ("cylclip", Axes["C"][0], Axes["C"][1], 61.0, MagFootZ["C"] - 10.5, MagFootZ["C"] + MagCupTop,
+    ("cylclip", Axes["C"][0], Axes["C"][1], 61.0, MagFootZ["C"] - 10.5, MagFootZ["C"] + 45.5,
      Axes["C"][0] - CartColR - 1.0, SlideBand["RigidX"]),
-    ("cylclip", Axes["D"][0], Axes["D"][1], 61.0, MagFootZ["D"] - 10.5, MagFootZ["D"] + MagCupTop,
+    ("cylclip", Axes["D"][0], Axes["D"][1], 61.0, MagFootZ["D"] - 10.5, MagFootZ["D"] + 45.5,
      Axes["D"][0] - CartColR - 1.0, SlideBand["RigidX"]),
     ("box", 176.5, 191.5, 271.5, 310.5, 20.0, MagFootZ["C"] + 20.5),
     ("box", 176.5, 191.5, 0.5, 35.5, 20.0, MagFootZ["D"] + 20.5),

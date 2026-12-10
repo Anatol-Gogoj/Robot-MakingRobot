@@ -350,11 +350,7 @@ D is a lift-out magazine; C has the same ledges and seat but stays seated until 
   the pad screws. One set clamps both, so the riser cannot turn (a turned riser puts solid plate over a ledge). A
   printed carriage (#409) must recheck the heat-set insert's length and the tip's clearance under it before using
   this set.
-- No fitting (#498): each cup centres its tube on six printed flexure ribs (three near the floor, three at the cup's
-  top, each a tongue standing from its root with a pad 0.6 proud as printed). Print the seats upright as their STEPs
-  stand, so no rib needs support. Acceptance test: push a tube home; at each row of ribs it shows 0.05 radial play
-  at most (rock it by hand at the rim: about 0.35 there at most) and it does not rock on the floor. If it fails (a
-  tube printed small, or a rib that does not touch), print that seat again; never sand the ribs.
+- Fit each cup to its tube by hand: sand or ream until the tube drops in with 0.05 radial play at most and no rock.
 - Fit the seat before the tubes: 15-89 with 2 x M4 x 12 into the spine's -x wall (drill and tap from 15-37 v09's
   drawing; 0.4 N.m at most, 2.45 of thread in the 3.05 wall, as for 15-87) and its leg on bar M (2 x M5 into
   T-nuts); 15-97 with its leg on bar M (2 x M5 into T-nuts). Tie C's riser at z 140 to 15-97's lug.
@@ -381,10 +377,7 @@ its rear end). No latch holds a tube: never move A with a tube lifted (until #47
    lock comes with #477; until then this rule is the lock.)
 2. Open the tent's F-STO flap.
 3. Lift D straight up by its rim, about 290, clear of the front top member, and out. Its stack rides the ledges.
-4. Seat an empty D magazine: lower it into the cup, turn it until its notch is over the tongue, and push it down
-   until it bottoms on the floor and the witness marks line up (the ribs hold it with up to about 7 N, so it no longer
-   drops by its own weight; push at most about 6 N). Then check that the seat switch reads seated: a tube held short of
-   the floor reads unseated. It must not turn
+4. Seat an empty D magazine: lower it into the cup and turn it until it drops about 5 onto the floor. It must not turn
    any more, and its witness line must meet the seat's. If it does not drop, it is on the tongue: turn, never force.
 5. Hands out of the tower. Then refill C by the handful method (at most 41), with round one's rules for every A move:
    hands off during a move, a move only on a confirm given with hands clear, Stop (`M410`) and not the E-stop to free

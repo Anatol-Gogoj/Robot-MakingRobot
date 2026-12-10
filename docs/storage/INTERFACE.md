@@ -366,16 +366,9 @@ seated tube 0.6 hands D's whole stack to the ledges, so a person lifts a whole c
 the bench. The tubes stay plain cylinders outside. Anything on a tube's outside would rise through the StorageTie,
 15-87 or the CB1 receiver during the lift. The fixed magazine seat does the locating: 15-89 (D's cup, the bridge on
 the cartridge spine's -x face and C's front arc) and 15-97 (C's back arc with C's leg and the lug for riser tie L7).
-Each cup stands round the tube's foot (bore r 58.5, outside r 60.2, from 6 under the foot to 112 over it; 45
-before #498). It centres the tube on six flexure ribs in two rows, each a tongue cut free in the cup wall, rooted at
-its bottom (so the seat prints upright), with a pad at its free top that stands 0.6 into the tube as printed (#498,
-CS4.2, the storage lead's option A: no hand fitting). The tube is centred by the ribs' elastic contact. Over every
-corner of the interference spread (0.6 +- 0.15, less a 30 % creep set, ASSUMED) and the stiffness spread (tongue
-1.7 +- 0.1), the worst centre offset is 0.32 at the lower row and 0.25 at the upper row, so a seated tube's rim stays
-within 1.00 of its axis, against the 2.0 pad-to-bore clearance and the 1.0 floor; 85 over the foot left 1.45. The
-ribs keep contact after that set with a second tube 0.1 smaller in r, their strain stays under 1 %, and all six hold a
-tube with at most about 7 N of friction, so a tube is pushed home and the seat switch confirms it. The 0.05 at each row
-is the acceptance test. A tongue on the cup's
+Each cup is a slide fit round the tube's foot (r 58.05..60.2, from 6 under the foot to 45 over it). Its radial play
+is 0.05, hand-fitted, so a seated tube's rim stays within 0.64 of its axis (2 x 0.05 / 45 x 199 + 0.2 straightness),
+against the 2.0 pad-to-bore clearance. A tongue on the cup's
 floor at the web's far side enters a notch in the tube's bottom edge, so a magazine seats one way only. There is no
 latch: gravity and the cup hold a seated tube.
 
@@ -387,7 +380,7 @@ latch: gravity and the cup hold a seated tube.
 | CB1 receiver | 292.5 deg, r 70, on a saddle bonded on C's tube | 296 deg, r 69, on a printed bracket (15-90) bonded on the cartridge spine's -x face (epoxy, as the saddle was). The bond carries only the receiver's own weight; it is no load path. Its holder and arm stay 3.3 or more outside D's lift column. The beam's height is unchanged, so `TripBelowPick` C and the firmware constants stay |
 | CB2 receiver | on a saddle bonded on C's tube | unchanged, so C stays seated. No chord with both ends on fixed parts fits: the spine pocket holds CB1's receiver, the tie line between the tubes has no room outside both lift columns, C's +x side is the slide band, and the way round C's back crosses B's head volume above 339.8. Re-placing CB2 (15-91, 15-92 kept for its brackets) makes C lift out too |
 | C's riser ties `L7`, `D2`, `D3` | on C's tube at z 142, 320, 230 (standoff clips) | `L7` on 15-97's lug at z 140 (C's new foot is at 145.1); `D2` and `D3` unchanged. When C lifts out, they move to the spine's -x face (storage lead, 2026-12-09) |
-| `CartridgeTower` | the columns, spine, base and drive | plus `MagazineKeep`: a cylinder r 61 round each tube's foot (foot - 10.5 to foot + 112.5 since #498), the two legs on bar M, a box round each seat switch's boss and body at its leg (x 176.5..194.5, 11.5 along y, foot - 15.5 to foot), the bridge, and the lug for tie L7 |
+| `CartridgeTower` | the columns, spine, base and drive | plus `MagazineKeep`: a cylinder r 61 round each tube's foot (foot - 10.5 to foot + 45.5), the two legs on bar M, a box round each seat switch's boss and body at its leg (x 176.5..194.5, 11.5 along y, foot - 15.5 to foot), the bridge, and the lug for tie L7 |
 
 Lift path. D leaves straight up about 290 (C would need 285), over the front top member (h 400..420), through the
 tent's F-STO flap. Nothing lower works: the gap between the front middle and top members is 45. The head parks at the
@@ -470,19 +463,16 @@ revision L, which set C's fill limit but left rule 18 at `CartMax` (storage lead
 
 ## Revision O (#498)
 
-Two print and catalog swaps from the 12-09 cost-down study (wave 1) change the interface; neither moves a column, a
-face, a travel or a firmware constant.
+A catalog swap from the 12-09 cost-down study (wave 1) changes the interface; it moves no column, face, travel or
+firmware constant.
 
 - The bars' end angles 15-67 (steel angle, cut and drilled) are four cast 2020 corner brackets from the control box
   frame kit's spares (`EndBracket`, CS6a.3). The same corner and the same screw line at z 10, so the bars, the straps
   and their spacers do not change. `MountBoxes` draws the brackets, 17 wide in z (1.5..18.5).
-- The magazine cups centre the tubes on printed flexure ribs and stand 112 over the foot (CS4.2), so `MagazineKeep`'s
-  cylinders run to `MagCupTop` (112.5) over each foot, still r 61.
 
 | Value | Revision N | Revision O |
 |---|---|---|
 | Bar end hardware | `EndAngle`, 3/4 x 3/4 x 1/8 in steel, 20 tall, slotted +-1.5 | `EndBracket`, cast 2020 corner bracket, legs 20 x 3.5, 17 wide, hole 10 from the corner (ASSUMED until measured); `EndAngle` stays the section of 15-81 and 15-82 |
-| `MagazineKeep` cylinders | foot - 10.5 to foot + 45.5 | foot - 10.5 to foot + 112.5 (`MagCupTop`) |
 
 ## Source tags
 
