@@ -199,7 +199,8 @@ Pinning and end play:
   not under 0.1 from the spacers' print tolerance; if a shaft still reads under 0.1 (the carriers and the hub add
   their own tolerances), print that spacer again 0.1 shorter, never sand it. Over 0.3, slip shim rings onto one spacer, 0.1 each: 8 x 12 x 0.1 on a drive
   shaft (Misumi PACK10-CIMRS8-12-0.1), 6 x 10 x 0.1 on a worm shaft (PACK10-CIMRS6-10-0.1), at most 2 a shaft. Never
-  use an 8 x 14 or 6 x 12 ring: its OD reaches past the inner ring onto the shield. Do the same for the worm shaft
+  use an 8 x 14 or 6 x 12 ring: its OD reaches past the inner ring onto the shield. The 8 x 12 ring's OD equals the
+  608's da max, so caliper the rings on arrival and use none over 12.0. Do the same for the worm shaft
   once the worm unit is in.
 
 The worm unit: the worm on its shaft (set screw on the flat), the left spacer (15-77) and the rib spacer, the two

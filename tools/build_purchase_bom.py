@@ -1343,9 +1343,13 @@ def HandLines():
             "to buy",
             "check at order: the price; us.misumi-ec.com confirmed the part number on 2026-12-09 (Shim Rings - Standard, "
             "304H, pack of 10, 4 days to ship) but showed no price without an account. 0 to 2 rings a shaft, chosen with "
-            "feelers when the end play reads over 0.3 (the printed spacers are 0.15 short, so it is never under 0.1 and "
-            "never sanded). The OD stays inside the bearing's inner-ring abutment (%s); a DIN 988 %s ring rubs the "
-            "shield (#498)" % ({"608": "da 10..12", "626": "da 8.4..11"}[sz], {"608": "8 x 14", "626": "6 x 12"}[sz]))
+            "feelers when the end play reads over 0.3 (the printed spacers are 0.15 short, so their own tolerance never "
+            "takes it under 0.1; a shaft still under 0.1 gets its spacer reprinted 0.1 shorter, never sanded). The OD "
+            "stays inside the bearing's inner-ring abutment (%s)%s; a DIN 988 %s ring rubs the shield. Misumi is a new "
+            "vendor on this order (one more order form and its shipping) (#498)" % (
+                {"608": "da 10..12", "626": "da 8.4..11"}[sz],
+                {"608": ": the 12 OD is at da max with no margin, so caliper a ring on arrival and use none over 12.0",
+                 "626": ""}[sz], {"608": "8 x 14", "626": "6 x 12"}[sz]))
     Add("Required", s, "Round spacer, aluminum, 3/8 in OD x 9/16 in, for #10 (cut to 13.65, bore drilled to 5.2)",
         "McMaster-Carr", "92510A285", 6, "pcs", 1.58, "2026-12-08", bom % TL("Round spacer, aluminum, 3/8"), "to buy",
         "one per strap sole screw. Its bore is 0.192 in (4.88), so drill it to 5.2 for the M5 and face it to 13.65 "
