@@ -3488,7 +3488,7 @@ def MagazineChecks(g, fixed, refs):
                    "leg's outer face" % (key, pl, pw, sw["pn"], MG["PlungerFree"], d, "ok" if ok else "FAIL",
                                          MG["LeadCh"][0], MG["LeadCh"][1]))
     out.append("  D riser (#497: four layers, 15-46 under 15-119 under 15-46 under 15-118): screwed with D's pad by three "
-               "M3 x %.0f socket heads into the web (%.2f engaged, the pad alone had %.1f); the location holes (%.1f, "
+               "M3 x %.0f low heads (DIN 7984) into the web (%.2f engaged, the pad alone had %.1f); the location holes (%.1f, "
                "ISO 273 fine) let each joint shift %.2f and turn it at the rim: %.2f on the web screws, %.2f riser layers "
                "(Q), %.2f pad layers (P); the worst layer's notches sit at most %.2f to the side of the pad's lower layer's "
                "(the web joint twice and Q), against the ledges' side clearance %.2f less MinGap = %.2f: %s" % (
