@@ -1109,8 +1109,8 @@ RegisterY = (0.0, 0.5)                   # INTERFACE (storage lead, 2026-12-08):
 # Receipt (storage lead, 2026-12-08; reversed in #473: MIC-6 primary): both soles are MIC-6 cast plate. On arrival a
 # straightedge along each drive shaft line against the receipt limits (the checks' Mounts section); a sole over its
 # limit is fly-cut flat in that area on the knee mill (one setup, lightly clamped), staying at least SoleMinT thick.
-# The top is the datum for every part on it, the bottom's bow going into the shims. The straps' spacers are cut at
-# assembly to the bar's top less the sole's measured thickness
+# The top is the datum for every part on it, the bottom's bow going into the shims. CHANGED (#501): the straps'
+# spacers are the stock 14.0 (SpacerL); the shim under each strap's bar end takes up the sole's measured thickness
 SoleMinT = 6.0
 MemberGap = 461.80                       # MEAS, the owner's tape reading A2 at the strip centre (2026-12-07), relayed by
                                          # the coordinator; PROVISIONAL at the bars (M2). The box-end residuals 3.85..3.90
@@ -1190,7 +1190,9 @@ EndBracket["Z"] = (StorageBars["SlotZ"] - EndBracket["W"] / 2, StorageBars["Slot
 StrapT, StrapW = 0.135 * IN, 18.0       # CHANGED (rev H, #460): 3.429 (3.175 before). CHANGED (#482, C16): every
                                          # short strap 18 wide (J1 to J4, one part, 15-85; J1 and J2 were 20), the
                                          # bridge J5 20 (its own part)
-SpacerOD = 3 / 8 * IN                    # ASSUMED: aluminum round spacer for M5, cut to length (Spacer L below)
+# CHANGED (#501): a stock spacer bought finished, McMaster 94669A085 (aluminum, 10 OD -0.13/+0.13, 14 long
+# -0.13/+0.13, ID 5.3, read 2026-12-09); was 3/8 in OD cut to length in house
+SpacerOD = 10.0
 # The sole screws stand 24 off the bar's slot (StrapPitch): at bar L the U cable runs on the sole beside the bar's +x face
 # (x 22.5..28.5), under the straps (z 20) and inside their spacers (from x 31.24), never over the strap's T-nut screw
 StrapPitch = 24.0
@@ -1204,12 +1206,20 @@ SoleJoints = [
 # Edge breaks (control box lead, 2026-12-08): where the U cable climbs onto the library sole (its front edge, y 113) and
 # off it (its back edge, y 222) at x UBarLX, the sole's top edge is broken 1 x 45 deg over (x0, x1), so the cable never
 # lies on a cut 6061 corner; filed by hand after the laser (SendCutSend cuts, it does not chamfer). The straps' spacers
-# get their ends deburred, and the ties hold the cable against bar L, never pulling it onto a spacer
+# come finished (CHANGED, #501: no deburring), and the ties hold the cable against bar L, never pulling it onto a spacer
 SoleEdgeBreaks = dict(Library=[(23.0, 34.0, 113.0, 1), (23.0, 34.0, 222.0, -1)], Cartridge=[])   # (x0, x1, y, +1: the
                                          # sole lies at +y of the edge, -1: at -y); 1.0 x 45 deg
 SoleEdgeMin = 1.5                        # INTERFACE (storage lead, 2026-12-08): a sole hole's centre at least 1.5 d from
                                          # the sole's edge (d its nominal size)
-SpacerL = StorageBars["H"] - SoleT       # 13.65 as drawn; cut to StorageBars H - the sole's measured thickness
+# CHANGED (#501, revision P): SpacerL is the stock 14.0 (was StorageBars H - SoleT, 13.65, cut to the sole's measured thickness).
+# The strap stays level: its bar end stands on shim stock StrapShimNom thick as drawn (14.0 - 13.65), at assembly that
+# sole's own shim + (its measured thickness + the spacer's measured length - StorageBars H), to StrapShimTol (the 9301K5 shim stock's
+# steps, 0.05 or finer); the strap's bottom is StrapZ0 as drawn
+SpacerL = 14.0
+StrapShimNom = SpacerL - (StorageBars["H"] - SoleT)
+StrapShimTol = 0.05
+SpacerLTol = 0.13                        # ADDED (#501, review): 94669A085's length tolerance, -0.13/+0.13 (read)
+StrapZ0 = StorageBars["H"] + StrapShimNom
 
 
 def SoleOf(x, y):
@@ -1233,9 +1243,9 @@ def MountBoxes():
         out.append(("box", ax[0], ax[1], 0.0, a["Leg"], a["Z"][0], a["Z"][1]))      # CHANGED (#498): the brackets
         out.append(("box", ax[0], ax[1], MemberGap - a["Leg"], MemberGap, a["Z"][0], a["Z"][1]))
     for nm_, bar_, (x0, x1, y0, y1), tx_, screws_ in SoleJoints:
-        out.append(("box", x0, x1, y0, y1, b["H"], b["H"] + StrapT))
+        out.append(("box", x0, x1, y0, y1, b["H"], StrapZ0 + StrapT))    # CHANGED (#501): the shims under it
         for sx_, sy_ in screws_:
-            out.append(("cyl", sx_, sy_, SpacerOD / 2, SoleT, b["H"]))
+            out.append(("cyl", sx_, sy_, SpacerOD / 2, SoleT, SoleT + SpacerL))
     return out
 
 
