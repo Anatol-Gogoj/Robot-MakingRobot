@@ -3768,7 +3768,7 @@ def MountChecks(g, fixed):
     out.append("Mounts (ADDED #442: nothing screws into the bench; SI mounts section, interface %s)" % SI.Version)
     out.append("  owner 2026-12-07: \"We cannot screw into the bench at this time.\" Two 2020 bars between the gantry's lower "
                "members, two MIC-6 sole plates %.2f thick, straps on the bars' top slots; parts screw onto the soles from "
-               "below (DIN 7991 flush with the bottom) before a sole goes down" % SoleT)
+               "above into SendCutSend's taps (#497; 15-16's two flat heads from below until #496's 15-113)" % SoleT)
     # ---- 1. what stands on the bench
     benchOk = re.compile(r"^(Bar[LM]$|BarEndAngle|LibBasePlate$|CartSolePlate$|StowPointPost$|RiserTiePost$)")
     benchTies = ["TieBase_" + t for v in SI.CableTies.values() for t, p, s in v if s == "base" and
