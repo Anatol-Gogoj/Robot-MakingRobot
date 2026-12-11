@@ -77,7 +77,7 @@ J = dict(
     WeightWall=2.0,        # cavity walls, inner and outer (five 0.4 mm lines: solid)
     WeightTopT=1.6,        # use-top skin (print bed side), with the fill hole
     WeightBottomT=1.6,     # least skin between the cavity's gable apex and the neck
-    CavityRectH=66.0,      # straight part of the cavity; a 45 deg gable closes it toward the neck. Sized so the least
+    CavityRectH=73.0,      # straight part of the cavity; a 45 deg gable closes it toward the neck. Sized so the least
                            # force (loosest packing) is ForceMargin x the need (Check 4)
     PadInset=(0.25, 0.2),  # the pad ring stays this far inside the body's flat bottom ring (GrooveOD / 2 out to
                            # BodyOD / 2 - BodyChamfer), inner and outer
@@ -145,6 +145,8 @@ M = dict(
     RingTRange=(2.54, 3.56),  # McMaster 8560K259: 1/8 in cast acrylic, -0.025 to +0.015 in (tools/draw_wiring.py)
     RingDiaTol=0.25,       # ASSUMED: +-0.25 on a diameter cut on the owner's laser, kerf not compensated
     AcrylicDensity=1.19,   # g/cm^3, ASSUMED handbook value
+    AcrylicE=3300.0,       # MPa, ASSUMED handbook value, high end
+    RingSaddle=0.05,       # the README rejects a ring that lets a 0.05 feeler under it on glass
     Sheets=((609.6, 457.2, 20, "PlateBondJig-Ring-20pcs-24x18in.dxf"),   # one 24 x 24 in sheet, trimmed for the 18 in
             (609.6, 152.4, 5, "PlateBondJig-Ring-5pcs-24x6in.dxf")),     # laser bed, and its offcut
     PlateTTol=0.076,       # ASSUMED: +-0.003 in on 0.030 in G90 sheet
@@ -284,6 +286,7 @@ def RingDxf(p, path, w=None, h=None, count=1):
     with open(path, "w", encoding="ascii", newline="\n") as f:
         f.write("\n".join(out) + "\n")
     sys.path.insert(0, Here)
+    sys.dont_write_bytecode = True
     from check_dxf import Bbox, Load                 # read back with the repo's own reader
     polys, circles = Load(path)
     boxes = [Bbox(q) for q in polys]
@@ -291,6 +294,8 @@ def RingDxf(p, path, w=None, h=None, count=1):
           and all(abs(c[2] - r0) < 1e-3 for c in circles)
           and all(abs(b[2] - b[0] - 2 * r1) < 1e-3 and abs(b[3] - b[1] - 2 * r1) < 1e-3 for b in boxes)
           and min(b[0] for b in boxes) >= -1e-3 and max(b[2] for b in boxes) <= w + 1e-3
+          and all(math.hypot(a[0] - b[0], a[1] - b[1]) >= 2 * r1 + 2.0 - 1e-3 for i, a in enumerate(circles)
+                  for b in circles[i + 1:])            # 2 between rings at least
           and min(b[1] for b in boxes) >= -1e-3 and max(b[3] for b in boxes) <= h + 1e-3)
     if not ok:
         raise RuntimeError("%s does not read back as written" % path)
@@ -549,7 +554,8 @@ def Check(parts, cart, lv, L, p):
     Log("  every plate lies on a flat r %.2f..%.2f (base) or %.2f..%.2f (ring); the load runs ring or pads -> body wall -> "
         "land r %.2f..%.2f -> plate -> ring or seat" % (seatFlat, RibR(p), rr0, rr1, landIn, landOut))
     boreIn, idOut = rr0 - tl - ringLoose, landIn + tp + plateLoose
-    bear = (f1 - boreLoose) - max(f0 - boreLoose, rr0 + tl + ringLoose)
+    apart = boreLoose + cx + ro_                     # the body's wall against the ribs the ring follows
+    bear = (f1 - apart) - max(f0 - apart, rr0 + tl + ringLoose)
     Log("  ring off centre, worst corner: its bore edge comes in to r %.2f, the plate above's ID edge goes out to r %.2f "
         "(the ring must stay outside it, clear of any squeeze-out); it keeps %.2f of the body's flat wall under it (must "
         "be >= 0.5)" % (boreIn, idOut, bear))
@@ -588,7 +594,10 @@ def Check(parts, cart, lv, L, p):
     landL = 2 * math.pi * (landIn + landOut) / 2
     href, h0, ts = M["BondlineRef"], J["StencilT"], M["SqueezeS"]
     fSq = M["PasteVisc"] * landL * landW ** 3 * (1 / href ** 2 - 1 / h0 ** 2) / (2 * ts)
-    need = fPlate + fBody + fSq
+    rT = M["RingTRange"][1]
+    fRing = RingSaddleForce(M["AcrylicE"], M["AcrylicE"] / 2.7, (rr1 - rr0) * rT ** 3 / 12, RectJ(rr1 - rr0, rT),
+                            (rr0 + rr1) / 2, M["RingSaddle"])
+    need = fPlate + fBody + fRing + fSq
     g = 9.81e-3                                      # N per g
     shell = weight.Volume / 1000 * M["PetgDensity"]
     cav = wk["cavity"] / 1000
@@ -605,18 +614,19 @@ def Check(parts, cart, lv, L, p):
             shell, bb[0], bb[1], cav, M["SteelDensity"], M["BBPacking"][0], M["BBPacking"][1], shell + bb[0],
             shell + bb[1], fMin, fMax, fMin / landA, fMax / landA, landA))
     Log("  need: %.2f N = flatten a %.2f saddle in the plate (ring, steel) %.2f + a %.2f saddle in the body (ring, E %.0f, "
-        "J of the solid section) %.2f + squeeze the paste from %.2f to %.2f in %.0f min %.2f (%.0f Pa s ASSUMED: J-B "
-        "Weld publishes no viscosity)" % (need, M["PlateSaddle"], fPlate, M["BodySaddle"], Ep, fBody, h0, href, ts / 60,
+        "J of the solid section) %.2f + a %.2f saddle in a %.2f thick ring (E %.0f) %.2f + squeeze the paste from %.2f to %.2f in %.0f min %.2f (%.0f Pa s ASSUMED: J-B "
+        "Weld publishes no viscosity)" % (need, M["PlateSaddle"], fPlate, M["BodySaddle"], Ep, fBody,
+                                         M["RingSaddle"], rT, M["AcrylicE"], fRing, h0, href, ts / 60,
                                          fSq, M["PasteVisc"] * 1e6))
     Log("  least force / need = %.2f at the top level (must be >= %.1f); the bottom level also carries %.0f g of stack" % (
         fMin / need, M["ForceMargin"], level * (N - 1)))
     bad += fMin < M["ForceMargin"] * need
     Log("  J-B Weld asks for light contact, not heavy clamping, and names no pressure; the most here, at the bottom level, "
         "is %.3f MPa (%.1f psi)" % ((fMax + level * (N - 1) * g) / landA, (fMax + level * (N - 1) * g) / landA * 145.04))
-    spare = fMin - fPlate - fBody
+    spare = fMin - fPlate - fBody - fRing
     hStall = M["PasteYield"] * landW ** 2 * landL / (2 * spare)
     Log("  information: a paste with a yield stress stops thinning at h = tau b^2 L / (2 F). At %.0f Pa (ASSUMED) and the "
-        "%.2f N left after both saddles that is %.2f; the bondline adds to the cartridge's height (bench item)" % (
+        "%.2f N left after the three saddles that is %.2f; the bondline adds to the cartridge's height (bench item)" % (
             M["PasteYield"] * 1e6, spare, hStall))
     Log("  fill gate for the README: a filled weight must weigh %.3f kg or more (%.1f x the need); a full fill at the "
         "loosest packing gives %.3f kg" % (gate, M["ForceMargin"], (shell + bb[0]) / 1000))
@@ -649,6 +659,8 @@ def Check(parts, cart, lv, L, p):
         "under the plate's %.3f so it does not reach the ring face (the roof notches' corners are %.2f in); r %.2f at the "
         "land's outer edge, %.2f above the mask frame's top in service, leaving %.2f (must be >= 0.3)" % (
             rIn, p["PlateT"], notch, rOut, gap, gap - rOut))
+    Log("  information: a plate at the thin end (%.3f), or more than half the paste going inward, could still let a bead "
+        "reach the plate's ring face; the README checks that face on every cartridge" % (p["PlateT"] - M["PlateTTol"]))
     bad += rIn >= p["PlateT"] or rIn >= notch or gap - rOut < 0.3
     dRelief = base.distToShape(Part.Vertex(V(landIn, 0, L["PlateTop"])))[0]
     Log("  the land's inner edge is %.2f from the nearest jig face (groove %.1f deep under the bottom plate, an open ring under the others)" % (
@@ -713,6 +725,9 @@ def Export(name, shape, flip):
 
 
 def Main():
+    old = os.path.join(Out, "PlateBondJig_checks.txt")
+    if os.path.exists(old):                          # a run that stops half way must not leave a passing report behind
+        os.remove(old)
     cart, lv, p = Cartridge()
     L = Levels(p, lv)
     base, bk = BuildBase(p, L)
