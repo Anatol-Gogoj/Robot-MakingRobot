@@ -1,0 +1,22 @@
+Public domain dedications quoted from the files they cover
+
+Files annotated LicenseRef-PublicDomain in REUSE.toml carry no license. Their
+authors placed them in the public domain. Each statement below is copied
+verbatim from the file header named above it.
+
+firmware/Marlin-2.1.2.7/Marlin/src/HAL/shared/backtrace/unwarm*, unwinder*,
+unwmemaccess* (ARM Stack Unwinder, Michael McTernan):
+
+  This program is PUBLIC DOMAIN.
+  This means that there is no copyright and anyone is able to take a copy
+  for free and use it as they wish, with or without modifications, and in
+  any context, commercially or otherwise. The only limitation is that I
+  don't guarantee that the software is fit for any purpose or accept any
+  liability for its use or misuse - this software is without warranty.
+
+firmware/Marlin-2.1.2.7/buildroot/share/fonts/marlin-*.bdf (BDF COPYRIGHT
+property):
+
+  Public domain terminal emulator font.  Share and enjoy.
+
+  Public domain font.  Share and enjoy.

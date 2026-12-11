@@ -1,0 +1,10 @@
+No license granted
+
+Files annotated LicenseRef-NoLicense in REUSE.toml are not licensed by the
+Robot-Making Robot project. Copyright in them stays with the holder named in
+their REUSE.toml annotation, and all rights are reserved by that holder.
+
+They are in this repository only as reference material. Nothing in LICENSE, in the other files
+of this LICENSES directory, or in REUSE.toml grants any right to copy, modify
+or distribute them. Ask the holder for permission before any use beyond what
+the law allows without it.

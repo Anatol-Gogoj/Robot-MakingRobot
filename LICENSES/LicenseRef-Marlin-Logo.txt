@@ -1,0 +1,19 @@
+Marlin logo terms
+
+Files annotated LicenseRef-Marlin-Logo in REUSE.toml are the Marlin logos in
+firmware/Marlin-2.1.2.7/buildroot/share/pixmaps/logo/. The two SVG files,
+marlin.svg and marlin-old.svg, state in their header comment:
+
+  License: CC-BY-NC-SA
+
+and in their metadata:
+
+  <license>CC-BY-NC-SA</license>
+
+No version of the Creative Commons Attribution-NonCommercial-ShareAlike
+license is given. The PNG files in the same folder are renderings of the same
+logos and carry no notice of their own, so they are given the same terms.
+
+This is a non-commercial license. It is neither a free software license nor
+compatible with the GPL. The Robot-Making Robot project grants nothing for
+these files beyond what their holder states.
