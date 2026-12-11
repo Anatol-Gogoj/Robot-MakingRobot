@@ -34,7 +34,7 @@ A process note follows the process when one part comes in several prints, for ex
 
 ## 2. Rules for RMR
 
-1. **One ID space with the partner head-CAD repo.** Groups 1 to 9 are taken: 1 to 5 by the head, 6 to 8 by the shared filter cartridge, mask and latch test, and 9 by the head proposal. RMR-only subsystems take groups 10 and up, so an ID never means two parts. The same part gets the same name in both repos (6-01 is 6-01 everywhere). The groups below are agreed with the partner head-CAD repo.
+1. **One ID space with the partner head-CAD repo.** Groups 1 to 9 are taken: 1 to 5 by the head, 6 to 8 by the shared filter cartridge, mask and latch test, and 9 by the head proposal. Groups 1 to 5 and 9 are in `CAD/R210_redesign/` (#519), copied byte-identical with their source names. RMR-only subsystems take groups 10 and up, so an ID never means two parts. The same part gets the same name in both repos (6-01 is 6-01 everywhere). The groups below are agreed with the partner head-CAD repo.
 2. **Print files** (STEP/STL/DXF that someone prints or cuts) take the full name, with `Npcs` and process.
 3. **Sources and companions** take `ID_Part_vNN` plus a role suffix and no pcs or process: `.FCStd`, `.SLDPRT`, `_assembly.step`, `_checks.txt`, `_sketch.png`, `_section.png`. Use group ID `-00` for a model that covers several parts. Use `_ref` for reference geometry nobody prints. Two more conventions (owner, 2026-11-29):
    - **A block of ten per subassembly.** A subassembly takes the next round ID of its group, and its parts take the IDs after it: 10-10 the tip cap, 11-10 the lid diffuser, 13-10 the operator panel, 14-10 the finger and 14-20 the pad mold. A subassembly with more than nine parts runs on through the next blocks: 15-10 the belt elevator, with its 39 parts at 15-11 to 15-49. The IDs a block leaves unused are intended gaps, not missing files.
@@ -47,9 +47,11 @@ Groups:
 
 | Group | Holds | RMR folders before the move | Folder |
 | --- | --- | --- | --- |
+| 1 to 5 | RMR 210 redesign head, cassette and magazine (designer credited in its README) | (new, #519) | `R210_redesign/` (`01_head_test_MG995/`, `02_head_and_cassette/`, `03_stand_ins/`, `05_magazine/`, assembly in `00_assembly/`) |
 | 6 | filter cartridge (shared) | `Filter Cartridge/` (cartridge, print set, `Assembly jig/`) | `6_filter_cartridge/` |
 | 7 | mask (shared) | `Filter Cartridge/Lobe hold/` mask, `Exploratory Masks/` (7-9x, reference) | `7_mask/` |
 | 8 | latch test (shared) | `Filter Cartridge/Latch test/` | `8_latch_test/` |
+| 9 | head proposal (2-05P, 2-11P, 2-13P) | (new, #519) | `R210_redesign/09_head_proposal/` |
 | 10 | dispense | `150 mL Syringe Adapter/`, `Tip Cap/` | `10_dispense/` |
 | 11 | spin coater | `Spincoater/`, `Spincoater/Lid Diffuser/` | `11_spin_coater/` |
 | 12 | frame | `Endstops/`, `PowerSwitch2020Mount`, `PSU DIN mount` | `12_frame/` |
