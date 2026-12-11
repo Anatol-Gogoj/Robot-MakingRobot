@@ -17,7 +17,7 @@ Hardware: CERN-OHL-S-2.0 (CERN Open Hardware Licence Version 2, Strongly
 Reciprocal)
   The hardware design sources and their outputs: everything under CAD/
   (FreeCAD and SolidWorks models, STEP, DXF and PDF files, check reports,
-  bills of materials, renders), and the drawings, wiring sheets, laser files,
+  bills of materials, renders) except CAD/14_gripper_a/ (see below), and the drawings, wiring sheets, laser files,
   bills of materials and study models under docs/. The scripts that generate
   these files are software and stay GPL-3.0-or-later.
   Text: LICENSES/CERN-OHL-S-2.0.txt
@@ -41,12 +41,18 @@ Third-party files keep their own terms
   their holder and license.
 
 Not licensed by this project
-  Files annotated LicenseRef-NoLicense in REUSE.toml are not covered by any of
-  the licenses above (LICENSES/LicenseRef-NoLicense.txt):
-  - docs/spincoater/SpincoaterPinMap.jfif, a photo of ODrive Robotics'
-    ODrive S1 pinout diagram, kept as a wiring reference.
-  - archive/e-axis-programs/fullcode.gcode, co-authored by vanremenar, until
-    the co-author agrees to a license.
+  docs/spincoater/SpincoaterPinMap.jfif, a photo of ODrive Robotics' ODrive S1
+  pinout diagram kept as a wiring reference, is annotated LicenseRef-NoLicense
+  in REUSE.toml. None of the licenses above covers it
+  (LICENSES/LicenseRef-NoLicense.txt).
+
+CAD/14_gripper_a/ (Gripper-A): CC-BY-SA-4.0
+  Gripper-A was modified from OpenBuilds designs, which OpenBuilds shared
+  under CC BY-SA 4.0. An adaptation of CC BY-SA 4.0 material cannot be
+  licensed under CERN-OHL-S-2.0, so this folder stays CC-BY-SA-4.0.
+  "This design incorporates OpenBuilds, LLC design work(s) shared Open
+  Source under the CC BY-SA 4.0 License." (https://openbuilds.com,
+  https://creativecommons.org/licenses/by-sa/4.0/)
 
 CAD/R210_redesign/
   The RMR 210 redesign by Wonjin Kim follows the same split, by the

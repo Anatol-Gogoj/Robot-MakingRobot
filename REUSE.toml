@@ -714,16 +714,19 @@ SPDX-FileCopyrightText = [
 precedence = "aggregate"
 SPDX-License-Identifier = "GPL-3.0-or-later"
 
-# EXCLUDED until its co-author agrees to a license. fullcode.gcode came from the "VanVersion" drop and its
-# commit (222189db, #106) carries "Co-authored-by: vanremenar". It is a standalone program, not a Marlin
-# derivative, so the project cannot license it alone.
+# Gripper-A was modified from OpenBuilds designs (project lead, 2026-12-11). OpenBuilds shared its branded
+# works, designs and builds under CC BY-SA 4.0 (openbuilds open-source-license page, Wayback snapshot 2025-12-10),
+# and BY-SA 4.0 lets adaptations be licensed only under BY-SA 4.0 or later, the Free Art License 1.3 or GPLv3
+# (creativecommons.org compatible-licenses page). CERN-OHL-S-2.0 is not among them, so this folder stays
+# CC-BY-SA-4.0. Required attribution: "This design incorporates OpenBuilds, LLC design work(s) shared Open Source
+# under the CC BY-SA 4.0 License." It is repeated in CAD/14_gripper_a/README.md.
 [[annotations]]
-path = "archive/e-axis-programs/fullcode.gcode"
+path = "CAD/14_gripper_a/**"
 SPDX-FileCopyrightText = [
-    "vanremenar (GitHub)",
+    "OpenBuilds, LLC",
     "2026 Anatol Gogoj and contributors",
 ]
-SPDX-License-Identifier = "LicenseRef-NoLicense"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 # EXCLUDED. Photo of ODrive Robotics' ODrive S1 J11 pinout diagram (s1_pinout.png from the ODrive
 # documentation), kept as a wiring reference. The diagram is ODrive Robotics' work and is not licensed by this project.
