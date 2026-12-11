@@ -64,8 +64,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="sg" d="M8 149.06 L75 149.06"/>
 <path class="sg" d="M8 152.75 L75 152.75"/>
 <path class="sg" d="M8 156.45 L75 156.45"/>
-<path class="sg" d="M8 160.14 L75 160.14"/>
-<path class="zl" d="M8 163.84 L75 163.84"/>
+<path class="zl" d="M8 160.14 L75 160.14"/>
 <path class="zl" d="M83 123.19 L150 123.19"/>
 <path class="zl" d="M83 126.89 L150 126.89"/>
 <path class="sg" d="M83 130.58 L150 130.58"/>
@@ -221,31 +220,29 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="8.8" y="133.03" font-size="2.15">kit M5 screw</text>
 <text x="74.2" y="133.03" font-size="2.15" text-anchor="end">56</text>
 <text x="8.8" y="136.72" font-size="2.15">kit sliding T-nut</text>
-<text x="74.2" y="136.72" font-size="2.15" text-anchor="end">56</text>
-<text x="8.8" y="140.42" font-size="2.15">M4 nyloc</text>
-<text x="74.2" y="140.42" font-size="2.15" text-anchor="end">33</text>
-<text x="8.8" y="144.11" font-size="2.15">M4 roll-in T-nut</text>
-<text x="74.2" y="144.11" font-size="2.15" text-anchor="end">40</text>
-<text x="8.8" y="147.81" font-size="2.15">M4 x 10</text>
-<text x="74.2" y="147.81" font-size="2.15" text-anchor="end">8</text>
-<text x="8.8" y="151.5" font-size="2.15">M4 x 12</text>
-<text x="74.2" y="151.5" font-size="2.15" text-anchor="end">33</text>
-<text x="8.8" y="155.2" font-size="2.15">M4 x 6</text>
-<text x="74.2" y="155.2" font-size="2.15" text-anchor="end">32</text>
-<text x="8.8" y="158.89" font-size="2.15">M5 flat washer, back panel screws</text>
-<text x="74.2" y="158.89" font-size="2.15" text-anchor="end">4</text>
-<text x="8.8" y="162.59" font-size="2.15">M5 flat washer, mount screws</text>
-<text x="74.2" y="162.59" font-size="2.15" text-anchor="end">4</text>
+<text x="74.2" y="136.72" font-size="2.15" text-anchor="end">96</text>
+<text x="8.8" y="140.42" font-size="2.15">M5 flat washer, back panel screws</text>
+<text x="74.2" y="140.42" font-size="2.15" text-anchor="end">4</text>
+<text x="8.8" y="144.11" font-size="2.15">M5 flat washer, mount screws</text>
+<text x="74.2" y="144.11" font-size="2.15" text-anchor="end">4</text>
+<text x="8.8" y="147.81" font-size="2.15">M5 nyloc</text>
+<text x="74.2" y="147.81" font-size="2.15" text-anchor="end">33</text>
+<text x="8.8" y="151.5" font-size="2.15">M5 roll-in T-nut</text>
+<text x="74.2" y="151.5" font-size="2.15" text-anchor="end">56</text>
+<text x="8.8" y="155.2" font-size="2.15">M5 x 10</text>
+<text x="74.2" y="155.2" font-size="2.15" text-anchor="end">8</text>
+<text x="8.8" y="158.89" font-size="2.15">M5 x 12</text>
+<text x="74.2" y="158.89" font-size="2.15" text-anchor="end">33</text>
 <text x="83.8" y="125.64" font-size="2.15" font-weight="bold">Hardware</text>
 <text x="149.2" y="125.64" font-size="2.15" text-anchor="end" font-weight="bold">Qty</text>
-<text x="83.8" y="129.33" font-size="2.15">M5 roll-in T-nut</text>
-<text x="149.2" y="129.33" font-size="2.15" text-anchor="end">56</text>
-<text x="83.8" y="133.03" font-size="2.15">M5 x 20</text>
-<text x="149.2" y="133.03" font-size="2.15" text-anchor="end">2</text>
-<text x="83.8" y="136.72" font-size="2.15">M5 x 35</text>
+<text x="83.8" y="129.33" font-size="2.15">M5 x 20</text>
+<text x="149.2" y="129.33" font-size="2.15" text-anchor="end">2</text>
+<text x="83.8" y="133.03" font-size="2.15">M5 x 35</text>
+<text x="149.2" y="133.03" font-size="2.15" text-anchor="end">4</text>
+<text x="83.8" y="136.72" font-size="2.15">M5 x 50 threaded rod</text>
 <text x="149.2" y="136.72" font-size="2.15" text-anchor="end">4</text>
-<text x="83.8" y="140.42" font-size="2.15">M5 x 50 threaded rod</text>
-<text x="149.2" y="140.42" font-size="2.15" text-anchor="end">4</text>
+<text x="83.8" y="140.42" font-size="2.15">M5 x 6</text>
+<text x="149.2" y="140.42" font-size="2.15" text-anchor="end">32</text>
 <text x="83.8" y="144.11" font-size="2.15">M5 x 8</text>
 <text x="149.2" y="144.11" font-size="2.15" text-anchor="end">42</text>
 <text x="83.8" y="147.81" font-size="2.15">M5 x 8 button head, ISO 7380</text>
@@ -269,8 +266,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="257.8" y="33.35" font-size="2">1</text>
 <text x="162.8" y="41.75" font-size="2">Base plate to bottom ring</text>
 <text x="205.2" y="41.75" font-size="2" text-anchor="end">16</text>
-<text x="206.8" y="41.75" font-size="2">M4 x 6 from below into an M4</text>
-<text x="206.8" y="44.25" font-size="2">roll-in T-nut, tip 4.4</text>
+<text x="206.8" y="41.75" font-size="2">M5 x 6 from below into a kit</text>
+<text x="206.8" y="44.25" font-size="2">sliding T-nut (step 1), tip 4.4</text>
 <text x="257.8" y="41.75" font-size="2">2</text>
 <text x="162.8" y="47.65" font-size="2">Feet, through the plate</text>
 <text x="205.2" y="47.65" font-size="2" text-anchor="end">4</text>
@@ -285,8 +282,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="257.8" y="56.05" font-size="2">2</text>
 <text x="162.8" y="61.95" font-size="2">DIN rails, lower deck</text>
 <text x="205.2" y="61.95" font-size="2" text-anchor="end">19</text>
-<text x="206.8" y="61.95" font-size="2">M4 x 12 down through the plate,</text>
-<text x="206.8" y="64.45" font-size="2">M4 nyloc under it</text>
+<text x="206.8" y="61.95" font-size="2">M5 x 12 down through the plate,</text>
+<text x="206.8" y="64.45" font-size="2">M5 nyloc under it</text>
 <text x="257.8" y="61.95" font-size="2">3</text>
 <text x="162.8" y="67.85" font-size="2">Mid ring corners</text>
 <text x="205.2" y="67.85" font-size="2" text-anchor="end">4</text>
@@ -295,20 +292,20 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="257.8" y="67.85" font-size="2">4</text>
 <text x="162.8" y="73.75" font-size="2">Upper plate to mid ring</text>
 <text x="205.2" y="73.75" font-size="2" text-anchor="end">16</text>
-<text x="206.8" y="73.75" font-size="2">M4 x 6, M4 roll-in T-nut,</text>
-<text x="206.8" y="76.25" font-size="2">tip 4.4</text>
+<text x="206.8" y="73.75" font-size="2">M5 x 6, kit sliding T-nut</text>
+<text x="206.8" y="76.25" font-size="2">(step 4), tip 4.4</text>
 <text x="257.8" y="73.75" font-size="2">5</text>
 <text x="162.8" y="79.65" font-size="2">Upper posts on the plate</text>
 <text x="205.2" y="79.65" font-size="2" text-anchor="end">8</text>
 <text x="206.8" y="79.65" font-size="2">1 bracket; post leg: kit M5 screw</text>
 <text x="206.8" y="82.15" font-size="2">and kit sliding T-nut; plate leg:</text>
-<text x="206.8" y="84.65" font-size="2">M4 x 10 through the plate's slot</text>
-<text x="206.8" y="87.15" font-size="2">into an M4 roll-in T-nut, tip 4.9</text>
+<text x="206.8" y="84.65" font-size="2">M5 x 10 through the plate's slot</text>
+<text x="206.8" y="87.15" font-size="2">into its second kit T-nut (step 4), tip 4.9</text>
 <text x="257.8" y="79.65" font-size="2">6</text>
 <text x="162.8" y="90.55" font-size="2">DIN rails, upper deck</text>
 <text x="205.2" y="90.55" font-size="2" text-anchor="end">14</text>
-<text x="206.8" y="90.55" font-size="2">M4 x 12 down through the plate,</text>
-<text x="206.8" y="93.05" font-size="2">M4 nyloc under it</text>
+<text x="206.8" y="90.55" font-size="2">M5 x 12 down through the plate,</text>
+<text x="206.8" y="93.05" font-size="2">M5 nyloc under it</text>
 <text x="257.8" y="90.55" font-size="2">7</text>
 <text x="162.8" y="96.45" font-size="2">Lid ring corners</text>
 <text x="205.2" y="96.45" font-size="2" text-anchor="end">4</text>

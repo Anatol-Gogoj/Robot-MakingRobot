@@ -3362,9 +3362,11 @@ BracketLegT = 3.5                  # cast 2020 corner bracket leg; assumed, meas
 BracketW = 17.0                    # across the bracket: the BoM's TOCLUX kit lists 17 x 20 mm
 JointScrews = [
     # (joint, thread, length, stack under the head: plate, leg and washers)
-    ("base plate to bottom ring, from below", "M4", 6, [BasePlateT]),
-    ("upper plate to mid ring", "M4", 6, [UpPlateT]),
-    ("upper-post bracket leg through the upper plate", "M4", 10, [BracketLegT, UpPlateT]),
+    # The plate rows are M5 since rev C of both plates (issue #516): M5 x 8 would leave 6.41 past the face, over
+    # SlotDepth - 0.5, so the plates take M5 x 6 and the bracket leg M5 x 10, each into a kit sliding T-nut.
+    ("base plate to bottom ring, from below", "M5", 6, [BasePlateT]),
+    ("upper plate to mid ring", "M5", 6, [UpPlateT]),
+    ("upper-post bracket leg through the upper plate", "M5", 10, [BracketLegT, UpPlateT]),
     ("acrylic panel to the frame", "M5", 8, [PanelT]),
     ("aluminum back panel to the frame", "M5", 8, [WasherM5, BasePlateT]),
     # the gantry mount (GantryChecks) adds its rows with the mount: through a bracket leg, its spacer and the
@@ -3391,10 +3393,11 @@ def ScrewFits():
 # carry the nut's full height and two threads past it. Under the base plate a tip must end 1 mm over
 # the floor where the plate sags most. Under the upper plate the nut and tail hang into the lower bay,
 # so they must end PartClear over whatever stands under the rail or duct they hold down (HangGaps).
-# DIN 985 makes an M4 nyloc 5.0 mm tall (the TFC, McMaster and RS DIN 985 tables, read 2026-10-18). The
-# DIN rail's and the duct's base thicknesses are assumed: measure one of each.
-NylocH = {"M4": 5.0}
-NylocAcross = 7 / math.cos(math.radians(30))   # M4 nyloc across corners, sharp: 7 across flats (DIN 985)
+# DIN 985 makes an M4 nyloc 5.0 mm tall and 7 across flats (the TFC, McMaster and RS DIN 985 tables, read
+# 2026-10-18), and an M5 nyloc 5.0 tall and 8 across flats (DIN 985; issue #516, where the rail and duct screws
+# became M5). The DIN rail's and the duct's base thicknesses are assumed: measure one of each.
+NylocH = {"M4": 5.0, "M5": 5.0}
+NylocAcross = {t: s / math.cos(math.radians(30)) for t, s in (("M4", 7.0), ("M5", 8.0))}   # across corners, sharp
 # The ground bars' screws take a plain nut from the M5 assortment (ISO 4032: 4.7 tall, 8 across flats)
 # and an external tooth washer (DIN 6797 A, 0.6 thick; measure one) between bar and plate. The bar is
 # not chosen, so sheet 4 gives their length from its foot (OpenScrews). The shield bar is the same part
@@ -3421,8 +3424,10 @@ MidBracket = 20.0                  # the mid ring's inside corner brackets in pl
                                    # each corner, up to the plate (TOCLUX lists 17 x 20 mm; not measured)
 ThroughScrews = [
     # (joint, thread, length, stack under the head over the plate, the DeckSolids kind it holds down)
-    ("DIN rail to its plate", "M4", 12, [DinRailBaseT], "rail"),
-    ("duct to its plate", "M4", 12, [DuctBaseT], "duct"),
+    # M5 since issue #516. OWED: the slot width of the aluminum DIN rails on hand (an M5 needs 5.2 or more) and
+    # the McMaster duct base's holes; neither is measured, so neither is checked here.
+    ("DIN rail to its plate", "M5", 12, [DinRailBaseT], "rail"),
+    ("duct to its plate", "M5", 12, [DuctBaseT], "duct"),
 ]
 
 
@@ -3471,34 +3476,93 @@ def TailRoom(fp):
     return LowBay - PlateSag(E5052, Nu5052, UpPlateT) - PartClear - top, name
 
 
-def RunFootprint(s, r, onCentre):
+def RunFootprint(s, r, onCentre, head, ends=None):
     """Plan footprint of the nuts of screws along an upper run s (a DeckSolids dict) whose holes come from
-    the final layout: anywhere along it at least ScrewEnd from either end, on its centre line (a DIN
-    rail's slots) or across its base with an M4 head on the base, and the nut's half across corners r
-    past that. Raises if the run is too short to take a screw ScrewEnd from both ends."""
+    the final layout: anywhere along it at least ends (low end, high end; ScrewEnd at both if None) from its
+    ends, on its centre line (a DIN rail's slots) or across its base with a socket head head across on the
+    base, and the nut's half across corners r past that. Raises if the run is too short for both."""
+    ends = (ScrewEnd, ScrewEnd) if ends is None else ends
     x0, y0, x1, y1 = s["box"]
     a0, b0, a1, b1 = (x0, y0, x1, y1) if s["alongX"] else (y0, x0, y1, x1)   # a along the run
-    if a1 - a0 < 2 * ScrewEnd:
-        raise ValueError("the upper deck's %s is %.1f mm long, too short for a screw %s mm from each end"
-                         % (s["label"] or s["block"], a1 - a0, Mm(ScrewEnd)))
-    b0, b1 = ((b0 + b1) / 2, (b0 + b1) / 2) if onCentre else (b0 + HeadM4 / 2, b1 - HeadM4 / 2)
-    fp = (a0 + ScrewEnd - r, b0 - r, a1 - ScrewEnd + r, b1 + r)
+    if a1 - a0 < ends[0] + ends[1] - 1e-9:
+        raise ValueError("the upper deck's %s is %.1f mm long, too short for a screw %s and %s mm from its ends"
+                         % (s["label"] or s["block"], a1 - a0, Mm(ends[0]), Mm(ends[1])))
+    b0, b1 = ((b0 + b1) / 2, (b0 + b1) / 2) if onCentre else (b0 + head / 2, b1 - head / 2)
+    fp = (a0 + ends[0] - r, b0 - r, a1 - ends[1] + r, b1 + r)
     return fp if s["alongX"] else (fp[1], fp[0], fp[3], fp[2])
+
+
+EndStep = 0.1                      # a run's first-screw distance (RunScrewEnds) goes up in these steps
+
+
+def RunScrewEnds(u, thread, tail):
+    """(low end, high end, what sets them): the least distance from each end of the upper run u (a DeckSolids
+    dict) to its first screw, ScrewEnd or more in EndStep steps, at which every nut from there to the run's
+    middle keeps its tail PartClear over what stands under it (TailRoom; the plate sagged by PlateSag). The low
+    end is the run's front end (along x) or its left end (along y). What sets them names what stands under a
+    nut at ScrewEnd, at either end, or is None when ScrewEnd clears at both ends. Issue #516: an M5 nyloc under the upper
+    FIELD rail at ScrewEnd from its front end stands over the mid ring's corner bracket (MidBracket, modelled
+    as a solid square, not measured). Raises if no distance up to the run's middle clears."""
+    x0, y0, x1, y1 = u["box"]
+    half = ((x1 - x0) if u["alongX"] else (y1 - y0)) / 2
+    r, onCentre, head = NylocAcross[thread] / 2, u["kind"] == "rail", SocketHead[thread][0]
+    RunFootprint(u, r, onCentre, head)    # raises if the run is too short for a screw ScrewEnd from each end
+    out, why = [], []
+    for side in (0, 1):
+        k = 0
+        while True:
+            e = round(ScrewEnd + k * EndStep, 6)
+            if e > half + 1e-9:
+                raise ValueError("the upper deck's %s: no first screw up to its middle keeps an %s tail %s mm over "
+                                 "what stands under it" % (u["label"] or u["block"], thread, Mm(PartClear)))
+            room, name = TailRoom(RunFootprint(u, r, onCentre, head, (e, half) if side == 0 else (half, e)))
+            if room >= tail - 1e-9:
+                out.append(e)
+                break
+            if k == 0:
+                why.append(name)
+            k += 1
+    return out[0], out[1], " and ".join(dict.fromkeys(why)) or None
+
+
+def ScrewEndRules():
+    """[(run, thread, low end, high end, what sets them)] for each upper rail or duct whose first screw must
+    stand further than ScrewEnd from an end (RunScrewEnds); sheet 4 and sheet 7 print each one."""
+    out = []
+    for _, thread, length, stack, kind in ThroughScrews:
+        tail = length - sum(stack) - UpPlateT
+        for u in DeckSolids():
+            if u["deck"] == "upper" and u["kind"] == kind:
+                lo, hi, why = RunScrewEnds(u, thread, tail)
+                if lo > ScrewEnd + 1e-9 or hi > ScrewEnd + 1e-9:
+                    out.append((u, thread, lo, hi, why))
+    return out
+
+
+def ScrewEndText(u, lo, hi):
+    """The first-screw rule of an upper run as sheet text, for each end where it exceeds ScrewEnd."""
+    x0, y0, x1, y1 = u["box"]
+    ax, a0, a1, low, high = (("x", x0, x1, "front", "back") if u["alongX"] else ("y", y0, y1, "left", "right"))
+    parts = ["%s or more from its %s end (%s %s)" % (Mm(e), side, ax, Mm(a))
+             for e, side, a in ((lo, low, a0), (hi, high, a1)) if e > ScrewEnd + 1e-9]
+    return "%s %s: first screw %s" % (u["label"] or u["block"], u["kind"], " and ".join(parts))
 
 
 def HangGaps():
     """{joint: (gap, upper solid, name)} for each screw through the upper plate: the least height from
     the top of anything under the plate (UnderUpperPlate) to the tip of its tail, with the plate sagged
     by PlateSag, over every upper rail or duct it holds down (RunFootprint: on a rail's centre line,
-    across a duct's base). Raises if a run is too short for its screws (RunFootprint) or a gap is under
-    PartClear."""
+    across a duct's base), each run's first screw at its RunScrewEnds() distance from each end. Raises if a
+    run is too short for its screws (RunFootprint, RunScrewEnds) or a gap is under PartClear."""
     out = {}
     for joint, thread, length, stack, kind in ThroughScrews:
         tail = length - sum(stack) - UpPlateT
         for u in DeckSolids():
             if u["deck"] != "upper" or u["kind"] != kind:
                 continue
-            room, name = TailRoom(RunFootprint(u, NylocAcross / 2, kind == "rail"))
+            lo, hi, _ = RunScrewEnds(u, thread, tail)
+            room, name = TailRoom(RunFootprint(u, NylocAcross[thread] / 2, kind == "rail", SocketHead[thread][0],
+                                               (lo, hi)))
             if joint not in out or room + PartClear - tail < out[joint][0]:
                 out[joint] = (room + PartClear - tail, u, name)
         if joint in out and out[joint][0] < PartClear - 1e-6:
@@ -3666,9 +3730,12 @@ SlotUse = ["driver 24 V feeds, 0V-P returns", "SSR feeds and returns, servo 5.4 
 # motor cables' back run, clear of the mid ring's back right corner bracket under the plate
 # (OpenScrews, issue #154).
 PeStud = {"base": (330.0, 150.0), "upper": (425.0, 280.0)}
-HeadM4, HeadM4H = 7.0, 4.0         # M4 socket head across and tall, as the BoM's M4 x 12 pack lists them
-                                   # (7.00, 3.91); ISO 4762 allows 7.22 across knurled, 4.0 tall
-HoleRing, HoleM5 = 4.5, 5.5        # clearance: M4 into the ring T-nuts; M5 into posts, PE studs
+HeadM4, HeadM4H = 7.0, 4.0         # M4 socket head across and tall (7.00, 3.91 as the M4 x 12 pack of
+                                   # 2026-10-18 listed it); ISO 4762 allows 7.22 across knurled, 4.0 tall
+SocketHead = {"M4": (HeadM4, HeadM4H), "M5": (HeadM5, HeadM5H)}   # (across, tall) by thread
+# Clearance holes in the deck plates, ISO 273 medium for M5. Every hole and slot is 5.5 since rev C (issue
+# #516): until rev B the ring holes and the bracket slots were 4.5, for M4; opening a 4.5 hole to 5.5 is a redrill.
+HoleRing, HoleM5 = 5.5, 5.5        # M5 into the ring T-nuts and the bracket legs; M5 into posts, feet, PE studs
 Dia = "\u00d8"
 
 
@@ -3695,9 +3762,9 @@ def RingHoles():
             + [(BoxD - c, y) for y in ys])
 
 
-def BracketSlots():
-    """Upper-post bracket screw slots, HoleRing wide, along the ring rails beside each post."""
-    a, b, c, h = BracketSlotA, BracketSlotB, Frame / 2, HoleRing / 2
+def BracketSlots(ring=None):
+    """Upper-post bracket screw slots, HoleRing wide (ring if given), along the ring rails beside each post."""
+    a, b, c, h = BracketSlotA, BracketSlotB, Frame / 2, (HoleRing if ring is None else ring) / 2
     out = []
     for x0, x1 in ((a, b), (BoxD - b, BoxD - a)):
         for yc in (c, BoxW - c):
@@ -3708,17 +3775,19 @@ def BracketSlots():
     return out
 
 
-def PlateGeom(kind):
+def PlateGeom(kind, ring=None):
     """Deck plate seen from above: (outline points, holes [(x, y, dia)], slots [(x0, y0, x1, y1)]).
     Both plates are plain rectangles. The upper plate has a hole at each post, which the locating studs
     pass; the base plate has one at each foot instead (FootCentres, rev B, #350: its post holes took the feet
-    screws until then, and the plate was not cut yet when they went, owner 2026-12-07)."""
+    screws until then, and the plate was not cut yet when they went, owner 2026-12-07). ring, if given, sizes
+    the ring holes and bracket slots in place of HoleRing (ShopRetag(): rev B's 4.5)."""
+    ring = HoleRing if ring is None else ring
     outline = [(0.0, 0.0), (BoxD, 0.0), (BoxD, BoxW), (0.0, BoxW)]
     holes = [(x, y, HoleM5) for x, y in (FootCentres if kind == "base" else PostCentres)]
-    holes += [(x, y, HoleRing) for x, y in RingHoles()]
+    holes += [(x, y, ring) for x, y in RingHoles()]
     if kind in PeStud:
         holes.append(PeStud[kind] + (HoleM5,))
-    slots = [] if kind == "base" else list(CableSlots) + BracketSlots()
+    slots = [] if kind == "base" else list(CableSlots) + BracketSlots(ring)
     return outline, holes, slots
 
 
@@ -4377,11 +4446,21 @@ def MountWasherText(wall):
 FootScrew = ("M5", None if FootStack is None else SizeScrew("M5", [FootStack, BasePlateT])[0])
 
 
+def RingThread():
+    """The thread of the plate screws into the ring T-nuts (JointScrews); both plates use the same."""
+    threads = {r[1] for r in JointScrews if r[0] in ("base plate to bottom ring, from below",
+                                                     "upper plate to mid ring")}
+    if len(threads) != 1:
+        raise ValueError("the two plates' ring screws differ: %s" % sorted(threads))
+    return threads.pop()
+
+
 def FootChecks():
     """Raise unless each foot lies inside the frame's front and back faces and the side panels' planes, under its
     long bottom rail with its
-    roll-in nut RollInNutL clear of the rail's end and of every plate screw in that slot, off every plate screw's
-    head (HeadM4) under the plate and off the PE stud, and nothing on the lower deck stands over its hole within
+    roll-in nut RollInNutL clear of the rail's end and of every plate screw's nut in that slot (a kit sliding T-nut
+    since issue #516, taken as RollInNutL long too), off every plate screw's
+    head (SocketHead) under the plate and off the PE stud, and nothing on the lower deck stands over its hole within
     the nut's reach. Returns the least of those margins."""
     r = FootD / 2
     least = None
@@ -4391,7 +4470,7 @@ def FootChecks():
         for hx, hy in RingHoles():
             if abs(hy - y) < 1e-6:
                 margins.append(abs(hx - x) - RollInNutL)
-            margins.append(math.hypot(hx - x, hy - y) - r - HeadM4 / 2)
+            margins.append(math.hypot(hx - x, hy - y) - r - SocketHead[RingThread()][0] / 2)
         px, py = PeStud["base"]
         margins.append(math.hypot(px - x, py - y) - r - HexNutAcross["M5"] / 2)
         for s in DeckSolids():
@@ -5398,11 +5477,12 @@ def HubBand():
     sag = PlateSag(E5052, Nu5052, UpPlateT)
     hubBox = (run["sensor hub"][0], r["centre"] - half, run["sensor hub"][1], r["centre"] + half)
     top = LowBay - sag - PartClear
-    for _, _, length, stack, kind in ThroughScrews:
+    for _, thread, length, stack, kind in ThroughScrews:
         tail = length - sum(stack) - UpPlateT
         for u in DeckSolids():
             if u["deck"] == "upper" and u["kind"] == kind:
-                fp = RunFootprint(u, NylocAcross / 2, kind == "rail")
+                fp = RunFootprint(u, NylocAcross[thread] / 2, kind == "rail", SocketHead[thread][0],
+                                  RunScrewEnds(u, thread, tail)[:2])
                 if fp[0] < hubBox[2] and hubBox[0] < fp[2] and fp[1] < hubBox[3] and hubBox[1] < fp[3]:
                     top = min(top, LowBay - sag - tail - PartClear)
     height = top - DinRailH
@@ -6316,6 +6396,12 @@ def BuildFrame():
         v.OrdY(ys, 0)
         v.DimV(0, BoxW, BoxD, Mm(BoxW))
         nRing = len(RingHoles())
+        ringScr = {j: s for j, s, _, _ in ScrewFits()}
+        thruScr = " or ".join(sorted({"%s x %d" % (t, L) for _, t, L, _, _ in ThroughScrews}))
+        thruThread = ThroughScrews[0][1]
+        owed = ("OWED before drilling: the DIN rails' slot width (an %s needs 5.2 or more) and the duct base's holes. "
+                "An %s head stands %s under a rail's top face: check a clipped part's latch clears it"
+                % (thruThread, thruThread, Mm(DinRailH - DinRailBaseT - SocketHead[thruThread][1])))
         tails = [length - sum(stack) - BasePlateT for _, _, length, stack, _ in ThroughScrews]
         floorGap = FootH - PlateSag(E5052, Nu5052, BasePlateT) - max(tails)
         hangGap = min((g for g, _, _ in HangGaps().values()), default=LowBay)
@@ -6330,24 +6416,33 @@ def BuildFrame():
             px, py = PeStud[kind]
             sched = ["%d x %s%s at the feet (circles): M5 into roll-in T-nuts in the long bottom rails"
                      % (len(FootCentres), Dia, Mm(HoleM5)),
-                     "%d x %s%s: M4 x 6 into the bottom ring T-nuts, from below" % (nRing, Dia, Mm(HoleRing)),
+                     "%d x %s%s: %s into kit sliding T-nuts in the bottom ring, from below; slide them in before "
+                     "the ring closes" % (nRing, Dia, Mm(HoleRing), ringScr["base plate to bottom ring, from below"]),
                      "%s%s at (%s, %s): PE stud, first screw of the lower ground bar" % (Dia, Mm(HoleM5), Mm(px), Mm(py)),
                      "Drill through the acrylic template (sheet B's DXF plus this PE stud).",
-                     "DIN rail and duct holes from the final layout: M4 x 12, nyloc nut below; the tails end %s mm "
-                     "or more over the floor with the plate's sag (NutFits)" % Mm(math.floor(floorGap * 10) / 10),
+                     "DIN rail and duct holes from the final layout, %s%s: %s, nyloc nut below; the tails end %s mm "
+                     "or more over the floor with the plate's sag (NutFits)"
+                     % (Dia, Mm(HoleM5), thruScr, Mm(math.floor(floorGap * 10) / 10)),
+                     owed,
                      "Ground bar screws, both plates: M5, plain nut below, tooth washer under the bar; the bar's foot "
                      "+ %s to + %s long (OpenScrews)" % (Mm(barLen[0]), Mm(barLen[1]))]
         else:
             px, py = PeStud[kind]
-            sched = ["%d x %s%s: the locating studs. %d x %s%s: M4 x 6 into the mid ring T-nuts"
-                     % (len(PostCentres), Dia, Mm(HoleM5), nRing, Dia, Mm(HoleRing)),
-                     "%d slots %s wide, %s to %s from the edges: upper-post bracket screws, M4 x 10. PE stud at (%s, %s)"
-                     % (len(BracketSlots()), Mm(HoleRing), Mm(BracketSlotA), Mm(BracketSlotB), Mm(px), Mm(py)),
+            sched = ["%d x %s%s: the locating studs. %d x %s%s: %s into kit sliding T-nuts in the mid ring, slid "
+                     "in before the ring closes"
+                     % (len(PostCentres), Dia, Mm(HoleM5), nRing, Dia, Mm(HoleRing),
+                        ringScr["upper plate to mid ring"]),
+                     "%d slots %s wide, %s to %s from the edges: upper-post bracket screws, %s into the brackets' "
+                     "second kit nuts, also in the mid ring. PE stud at (%s, %s)"
+                     % (len(BracketSlots()), Mm(HoleRing), Mm(BracketSlotA), Mm(BracketSlotB),
+                        ringScr["upper-post bracket leg through the upper plate"], Mm(px), Mm(py)),
                      "Template: cut this DXF from 1/8 in acrylic; drill, then nibble the slots to it.",
-                     "DIN rail and duct holes from the final layout: M4 x 12, nyloc below, %s mm or more from each end"
-                     % Mm(ScrewEnd),
+                     "DIN rail and duct holes from the final layout, %s%s: %s, nyloc below, %s mm or more from each "
+                     "end" % (Dia, Mm(HoleM5), thruScr, Mm(ScrewEnd)),
                      "of the run; the tails end %s mm or more over what stands below (HangGaps)"
-                     % Mm(math.floor(hangGap * 10) / 10),
+                     % Mm(math.floor(hangGap * 10) / 10)] + [
+                     "%s, so its nut clears the %s (RunScrewEnds)" % (ScrewEndText(u, lo, hi), why)
+                     for u, _, lo, hi, why in ScrewEndRules()] + [owed,
                      "Shield bar: M5, plain nut, tooth washer, the bar's foot + %s to + %s long; ground bar screws off the mid "
                      "ring and its corner brackets (OpenScrews)" % (Mm(clampLen[0]), Mm(clampLen[1])),
                      "Cable slots, round ends, edge trim:  " +
@@ -6393,8 +6488,11 @@ def BuildFrame():
     de.Box(6.0, 20 - SlotLip - 3.5, 14.0, 20 - SlotLip, fill="#666666", stroke=0.2)
     scr, tipLen = fits["upper plate to mid ring"]
     tip = 20 - tipLen
-    de.Box(8.0, tip, 12.0, top, fill="#BBBBBB", stroke=0.2)
-    de.Box(10 - HeadM4 / 2, top, 10 + HeadM4 / 2, top + HeadM4H, fill="#BBBBBB", stroke=0.25)
+    thread = RingThread()
+    shank = float(thread[1:])
+    headD, headH = SocketHead[thread]
+    de.Box(10 - shank / 2, tip, 10 + shank / 2, top, fill="#BBBBBB", stroke=0.2)
+    de.Box(10 - headD / 2, top, 10 + headD / 2, top + headH, fill="#BBBBBB", stroke=0.25)
     de.DimH(10 - SlotOpen / 2, 10 + SlotOpen / 2, 0, "%s opening" % Mm(SlotOpen), off=2.4)
     de.DimV(20 - SlotDepth, 20, 20, "%s slot" % Mm(SlotDepth), off=2.0)
     de.DimV(tip, 20, 0, "%s tip" % Mm(tipLen), right=False, off=2.0)
@@ -6448,7 +6546,8 @@ def BuildFrame():
             "square: no diagonal braces."]),
         ("Screws, checked by ScrewFits()", [
             "Each stops 0.5 short of the slot floor and",
-            "catches 3 or more threads of its spring T-nut:"] +
+            "catches 3 or more threads of its T-nut (the",
+            "plates' and bracket legs': kit sliding nuts):"] +
             ["%s: %s, tip %s" % (short[j], scr, Mm(t)) for j, (scr, t) in fits.items()] +
             ["Lid %s needs %s of end tap; feet %s." % (ScrewName(LidScrew), Mm(LidScrew[1] - Frame),
                                                        ScrewName(FootScrew))]),
@@ -7272,8 +7371,8 @@ def BuildCutList():
 # feet's screws (base plate) pass, not the cut edges. Every centre is +/-ShopPosTol from them and every edge lies on its
 # nominal line or up to ShopOutlineTol[1] inside it, so the plate is never larger than nominal round
 # its holes; how far the studs let it shift against the frame is not covered here.
-# Holes: 5.5 mm is ISO 273 medium clearance for M5 and 4.5 mm for M4, 0.25 mm of radial float at the
-# smallest hole; a centre at the corner of its +/-ShopPosTol zone is ShopPosTol x 1.41 = 0.21 mm off,
+# Holes: 5.5 mm is ISO 273 medium clearance for M5, the size of every hole and slot since rev C (issue
+# #516), 0.25 mm of radial float at the smallest hole; a centre at the corner of its +/-ShopPosTol zone is ShopPosTol x 1.41 = 0.21 mm off,
 # so one hole still passes a screw at true position (ShopChecks). That is per hole: where the
 # hand-built frame puts each stud and T-nut is not. A CNC punch, laser, waterjet or mill holds it.
 # Revisions: ShopRevs lists each plate's revisions, newest last, and ShopGeomPin the ShopGeomId() of
@@ -7286,14 +7385,16 @@ ShopDrawn = "A. GOGOJ"
 ShopDwg = {"base": ("RMR-CB-DECK-BASE", "DECK PLATE, BASE"),
            "upper": ("RMR-CB-DECK-UPPER", "DECK PLATE, UPPER")}
 ShopRevs = {"base": [("A", "FIRST RELEASE, ISSUE #213", "2026-10-27", "AG"),   # (rev, what, date, by)
-                     ("B", "HOLES A1-A4 MOVED TO THE FEET, ISSUE #350", "2026-12-07", "AG")],
+                     ("B", "HOLES A1-A4 MOVED TO THE FEET, ISSUE #350", "2026-12-07", "AG"),
+                     ("C", "ALL HOLES AND SLOTS 5.5 FOR M5, ISSUE #516", "2026-12-11", "AG")],
             "upper": [("A", "FIRST RELEASE, ISSUE #213", "2026-10-27", "AG"),
-                      ("B", "SLOT D1 MOVED 32.5 BACK, ISSUE #264", "2026-11-28", "AG")]}
-ShopGeomPin = {"base": "21f092af2760", "upper": "8630abdf620a"}
+                      ("B", "SLOT D1 MOVED 32.5 BACK, ISSUE #264", "2026-11-28", "AG"),
+                      ("C", "ALL HOLES AND SLOTS 5.5 FOR M5, ISSUE #516", "2026-12-11", "AG")]}
+ShopGeomPin = {"base": "eb847be17db4", "upper": "2b3bd6c73b19"}
 ShopPosTol = 0.15                  # hole and slot centres from the datums, plus or minus
 ShopSizeTol = (0.2, 0.0)           # hole and slot sizes: plus, minus
 ShopOutlineTol = (0.0, 0.5)        # each edge from its nominal line: outward, inward
-ShopScrews = [(HoleM5, 5.0), (HoleRing, 4.0)]   # (hole, the screw through it)
+ShopScrews = [(HoleM5, 5.0), (HoleRing, 5.0)]   # (hole, the screw through it): all M5 since rev C (#516)
 ShopTextH = 3.0                    # notes, chart and dimensions
 ShopTagH = 2.5                     # feature tags in the view
 ShopMark = 1.5                     # centre marks run this far past a hole or slot, on paper
@@ -7356,12 +7457,13 @@ def ShopSize(shape, unit="mm"):
     return "SLOT %s X %s, ALONG %s" % (f(shape[1]), f(shape[2]), shape[3])
 
 
-def ShopFeatures(kind):
+def ShopFeatures(kind, ring=None):
     """[(tag, x, y, size, shape)] for each hole and slot of PlateGeom(kind) in the DXF's frame, x and y at
     its centre; shape is ("hole", dia) or ShopShape(). One letter per size: holes first, largest first,
     then slots, narrowest first. Each letter numbers its features in PlateGeom()'s order, so on the upper
-    plate D1 to D3 are sheet 4's cable slots 1 to 3."""
-    _, holes, slots = PlateGeom(kind)
+    plate C1 to C3 are sheet 4's cable slots 1 to 3 (D1 to D3 until rev C, issue #516, when the ring holes
+    joined the A holes)."""
+    _, holes, slots = PlateGeom(kind, ring)
     items = [((0, -round(d, 3)), x, y, ("hole", d)) for x, y, d in holes]
     items += [((1, round(min(x1 - x0, y1 - y0), 3)), (x0 + x1) / 2, (y0 + y1) / 2, ShopShape(x0, y0, x1, y1))
               for x0, y0, x1, y1 in slots]
@@ -7370,6 +7472,26 @@ def ShopFeatures(kind):
         group = [(x, y, s) for k, x, y, s in items if k == key]
         out += [("%s%d" % (chr(ord("A") + i), n + 1), x, y, ShopSize(s), s) for n, (x, y, s) in enumerate(group)]
     return out
+
+
+RevBRing = 4.5                     # rev B's ring holes and bracket slots, for M4 (issue #516 opened them to 5.5)
+
+
+def ShopRetag(kind):
+    """'B1-B16 ARE A5-A20, ...': how rev B's tags map onto this revision's for the features whose tag changed,
+    each run of one letter given as a range; a plate cut to rev B is opened to rev C by these (issue #516)."""
+    new = {(round(x, 3), round(y, 3)): tag for tag, x, y, _, _ in ShopFeatures(kind)}
+    pairs = [(tag, new[(round(x, 3), round(y, 3))]) for tag, x, y, _, _ in ShopFeatures(kind, RevBRing)]
+    runs = []
+    for old, nw in pairs:
+        if old == nw:
+            continue
+        if runs and runs[-1][0][0] == old[0] and runs[-1][2][0] == nw[0] and \
+                int(old[1:]) == int(runs[-1][1][1:]) + 1 and int(nw[1:]) == int(runs[-1][3][1:]) + 1:
+            runs[-1][1], runs[-1][3] = old, nw
+        else:
+            runs.append([old, old, nw, nw])
+    return ", ".join("%s IS %s" % (a, c) if a == b else "%s-%s ARE %s-%s" % (a, b, c, d) for a, b, c, d in runs)
 
 
 def ShopRows(kind, unit="mm"):
@@ -7557,7 +7679,10 @@ def ShopNotes(kind, unit="mm"):
             "DATUMS: THE CENTERS OF HOLES %s (X %s, Y %s) AND %s (Y %s). MEASURE EVERY CENTER AND EDGE FROM "
             "THEM, NOT FROM THE CUT EDGES. EACH EDGE LIES %s." % (d0, at[d0][0], at[d0][1], d1, at[d1][1], edge),
             "ALL HOLES AND SLOTS THRU. DEBURR EVERY EDGE, HOLE AND SLOT ON BOTH FACES.",
-            
+            ] + ([  # rev C only changed sizes, so a rev B plate opens to it; a later revision drops the note
+            "A REV B PLATE: OPEN ITS SMALLER HOLES%s TO SIZE, SAME CENTERS. REV B'S %s HERE."
+            % (" AND SLOTS" if kind == "upper" else "", ShopRetag(kind))]
+            if ShopRevs[kind][-1][0] == "C" else []) + [
             'MARK THE PART NUMBER "%s REV %s"%s IN PERMANENT INK ON THE FACE SHOWN, NEAR THE ORIGIN.'
             % (no, ShopRevs[kind][-1][0], "" if unit == "mm" else " (THE MILLIMETER DRAWING'S NUMBER)"),
             "THE CUSTOMER MAY SUPPLY THE MATERIAL AS ONE 18 X 24 IN SHEET OF 5052: USE IT AS SUPPLIED, NO "
@@ -7649,20 +7774,27 @@ def BuildShopPlate(kind, unit="mm"):
     rx, rw = W - M - 120.0, 120.0
     revs = ShopRevs[kind]
     rev, revDate = revs[-1][0], revs[0][2]       # the current revision; the date first drawn
-    cols = [("REV", 12.0), ("DESCRIPTION", 66.0), ("DATE", 24.0), ("BY", 18.0)]
+    # DESCRIPTION was 66 wide and REV 12, DATE 24, BY 18 until rev C's text needed the room (issue #516)
+    cols = [("REV", 10.0), ("DESCRIPTION", 78.0), ("DATE", 22.0), ("BY", 10.0)]
+    rh = 6.0                                     # a revision row: 7 until rev C made three rows (issue #516)
+    for r in revs:
+        for (head, cw), cell in zip(cols, r):
+            if len(cell) * 2.6 * ShopCapW > cw - 2.0:
+                raise ValueError("%s: revision %s's %s %r is wider than its %s mm column" % (no, r[0], head, cell,
+                                                                                          Mm(cw)))
     cx = rx
     for i, (head, cw) in enumerate(cols):
         sh.Add('<rect x="%s" y="%s" width="%s" height="5" fill="#E6E6E6" stroke="#000" stroke-width=".35"/>'
                % (Fmt(cx), Fmt(M), Fmt(cw)))
         sh.Text(cx + cw / 2, M + 3.7, head, size=2.2, anchor="middle", weight="bold")
         for j, r in enumerate(revs):
-            sh.Add('<rect x="%s" y="%s" width="%s" height="7" fill="none" stroke="#000" stroke-width=".35"/>'
-                   % (Fmt(cx), Fmt(M + 5 + 7 * j), Fmt(cw)))
-            sh.Text(cx + cw / 2, M + 10.5 + 7 * j, r[i], size=2.6, anchor="middle")
+            sh.Add('<rect x="%s" y="%s" width="%s" height="%s" fill="none" stroke="#000" stroke-width=".35"/>'
+                   % (Fmt(cx), Fmt(M + 5 + rh * j), Fmt(cw), Fmt(rh)))
+            sh.Text(cx + cw / 2, M + 5 + rh * j + rh / 2 + 0.95, r[i], size=2.6, anchor="middle")
         cx += cw
 
     # ------------------------------------------------ hole and slot chart, under the revision block
-    cy = M + 5 + 7 * len(revs) + 7.5
+    cy = M + 5 + rh * len(revs) + 7.5
     sh.Text(rx, cy, "HOLE AND SLOT CHART", size=T, weight="bold")
     cols = [("TAG", 14.0, "middle"), ("X", 22.0, "end"), ("Y", 22.0, "end"), ("SIZE", 62.0, "start")]
     rowH, cy = 4.4, cy + 2.0
@@ -7950,6 +8082,40 @@ def Link(src, part):
     return ""
 
 
+# The deck plates' screws and nuts since issue #516, all M5: McMaster 18-8 packs where their pages were read on
+# PlateFastDate ({screw: (part, pack, price)}); a screw or nut without an entry comes from the lab's M5 stock, which
+# is on hand (owner, 2026-12-11), unpriced.
+PlateFastDate = "2026-12-11"
+PlateFast = {"M5 x 10": ("91292A124", 100, 13.07), "M5 x 12": ("91292A125", 100, 14.86)}
+PlateNyloc = {}
+
+
+def ScrewLine(screw, qty, use, note):
+    """A BomRows() line for qty socket head screws through a deck plate (issue #516)."""
+    thread, L = screw.split(" x ")
+    desc = "18-8 stainless socket head screw %s x %s mm thread, %s mm long, fully threaded" % (
+        thread, Mm(ThreadPitch[thread]), L)
+    note = note + ". " if note else ""
+    if screw in PlateFast:
+        part, pack, price = PlateFast[screw]
+        return ("Frame", Mc, LabFirst, "Socket head %s, 18-8, %d" % (screw, pack), part, "McMaster " + desc,
+                qty, "pack of %d" % pack, -(-qty // pack), price, use, note + "Price read %s" % PlateFastDate)
+    return ("Frame", "lab stock", NotBought, "Socket head %s, 18-8 or 304" % screw, "-", desc, qty, "each", 0, None,
+            use, note + "From the lab's M5 stock (on hand, owner, 2026-12-11); no pack priced yet")
+
+
+def NylocLine(thread, qty, use, note):
+    """A BomRows() line for qty DIN 985 nylocs under a deck plate (issue #516)."""
+    desc = "DIN 985 nylon insert lock nut %s x %s, 18-8 stainless" % (thread, Mm(ThreadPitch[thread]))
+    if thread in PlateNyloc:
+        part, pack, price = PlateNyloc[thread]
+        return ("Frame", Mc, LabFirst, "Nylon insert lock nut %s, DIN 985, 18-8, %d" % (thread, pack), part,
+                "McMaster " + desc, qty, "pack of %d" % pack, -(-qty // pack), price, use,
+                note + ". Price read %s" % PlateFastDate)
+    return ("Frame", "lab stock", NotBought, "Nylon insert lock nut %s, DIN 985" % thread, "-", desc, qty, "each", 0,
+            None, use, note + ". From the lab's M5 stock (on hand, owner, 2026-12-11); no pack priced yet")
+
+
 def BomRows():
     """(section, source, plan, item, part or ASIN, description, qty needed, order unit, units to
     order, price per unit or None, used for, notes)."""
@@ -7966,6 +8132,17 @@ def BomRows():
     sticks, pieces = NestSticks(), CutPieces()
     nPieces = sum(n for _, n, _, _ in pieces)
     op = OpBomUse()                # the operator panel's 2020 frame (issue #219) draws on the same stock
+    fits = {j: s for j, s, _, _ in ScrewFits()}
+    plateScr, plateLeg = fits["base plate to bottom ring, from below"], fits["upper-post bracket leg through the upper plate"]
+    if fits["upper plate to mid ring"] != plateScr:
+        raise ValueError("the two plates' ring screws differ: %s, %s" % (plateScr, fits["upper plate to mid ring"]))
+    thru = sorted({(t, L) for _, t, L, _, _ in ThroughScrews})
+    if len(thru) != 1:
+        raise ValueError("the rail and duct screws differ: %s" % thru)
+    thruThread, thruScr, thruHead = thru[0][0], "%s x %d" % thru[0], SocketHead[thru[0][0]]
+    # the kit's sliding nuts: 2 per bracket and one per plate screw; enough kits for both
+    kitNuts = 2 * (FrameBrackets + op["brackets"]) + 2 * ringScrews   # the mount brackets take roll-in nuts
+    kits = max(-(-(brackets + op["brackets"] + 1) // 40), -(-kitNuts // 80))
     nSheets = PanelNest()
     nEntries = PanelChecks()
     dinRails = [s for s in DeckSolids() if s["kind"] == "rail"]
@@ -8015,10 +8192,14 @@ def BomRows():
          % (10 - len(sticks) - op["sticks"])),
         ("Frame", Amz, Buy, "Corner bracket kit, 2020, 40 sets", "B0FK9W8KGW",
          "TOCLUX 40 cast corner brackets 17 x 20 mm, 80 M5 sliding T-nuts, 80 M5 socket cap screws, hex key",
-         brackets + op["brackets"], "kit of 40", -(-(brackets + op["brackets"] + 1) // 40), 24.99,
+         brackets + op["brackets"], "kit of 40", kits, 24.99,
          "bottom 8, lower posts to mid ring 8, mid ring 4, upper posts 8, lid ring 4, gantry mount %d (right), "
-         "operator panel risers %d; one more for the length stop" % (mounts, op["brackets"]),
-         "Slide the kit's nuts in from the rail ends before each joint closes"),
+         "operator panel risers %d; one more for the length stop. Sliding T-nuts: 2 per frame and operator panel bracket (the upper posts' "
+         "second nut takes the plate leg's %s), and the plate screws %d (%d per plate), %d of the %d"
+         % (mounts, op["brackets"], plateLeg, 2 * ringScrews, ringScrews, kitNuts, 80 * kits),
+         "Slide the kit's nuts in from the rail ends before each joint closes; the plates' ring nuts go into the "
+         "bottom ring's bottom slots and the mid ring's top slots before each ring closes. The kit's M5 sliding "
+         "nuts fit the 6 mm slot (owner, 2026-12-11)"),
         ("Frame", Amz, Buy, "Roll-in spring T-nut M5, 2020, 100", "B0DX7B5ZNN",
          "Yaocom 100 pcs 2020 series M5 half roll-in spring T-nuts",
          panelScrews + mounts + len(FootCentres) + op["m5 nuts"], "pack of 100", 1, 9.99,
@@ -8027,8 +8208,9 @@ def BomRows():
          "Spring-leaf roll-in nut: drops in after assembly, so it also goes into the standing gantry. Ball-spring nuts were $8.89 for 25 (B082F9B1TZ)"),
         ("Frame", Amz, Buy, "Roll-in spring T-nut M4, 2020, 100", "B0FLP1BW2M",
          "Yaocom 100 pcs 2020 series M4 half roll-in spring T-nuts",
-         2 * ringScrews + legs + op["m4 nuts"], "pack of 100", 1, 9.99,
-         "plate screws %d, upper-post bracket legs %d, monitor arm plate %d" % (2 * ringScrews, legs, op["m4 nuts"]), ""),
+         op["m4 nuts"], "pack of 100", 1, 9.99,
+         "monitor arm plate %d" % op["m4 nuts"],
+         "The deck plates' screws took these until issue #516; they are M5 into the kit's sliding T-nuts now"),
         ("Frame", Amz, LabFirst, "Socket head M5 x 8, 304, 100", "B0DF75LXL4",
          "Joamang 100 pcs M5-0.8 x 8 304 (A2-70) stainless socket head cap screws, fully threaded, head %s "
          "across, 5 tall" % Mm(HeadM5),
@@ -8060,30 +8242,26 @@ def BomRows():
         ("Frame", Amz, LabFirst, "M4 socket head assortment, 304", "B0CLM7VMB8",
          "Sutemribor 385 pcs M4 x 5, 6, 8, 10, 12, 16, 20 304 stainless socket head cap screws with nuts, "
          "lock and flat washers",
-         "x 10: %d; x 8: %d" % (legs, op["m4 x 8"]), "kit", 1, 9.99,
-         "upper-post bracket legs (x 10), the monitor arm's plate to the operator panel's spines (x 8), and spare sizes",
-         "Per-size counts are not listed on the page, so the DIN rail and duct screws have their own pack. "
-         "No hex key in the kit. " + read),
-        ("Frame", Amz, LabFirst, "Socket head M4 x 12, 304, 100", "B089M2LTHX",
-         "iexcell 100 pcs M4-0.7 x 12 304 stainless socket head cap screws, head 7.00 across, 3.91 tall, "
-         "3 mm hex key",
-         dinScrews + ductScrews, "pack of 100", 1, 8.86,
-         "DIN rails %d, duct %d (one per 150 mm of rail or duct, 2 at least), through the plate"
-         % (dinScrews, ductScrews),
-         "In a DIN rail the head stands %s mm over the plate, %s under the rail's top face: check that a "
-         "part's foot clears one before fitting the rest. %s"
-         % (Mm(DinRailBaseT + HeadM4H), Mm(DinRailH - DinRailBaseT - HeadM4H), read)),
-        ("Frame", Amz, LabFirst, "Nylon insert lock nut M4, DIN 985, 304, 120", "B09PF5WCZL",
-         "STORMCUBE 120 pcs M4-0.7 DIN 985 nylon insert lock nuts, 304 (A2-70)", dinScrews + ductScrews,
-         "pack of 120", 1, 6.99, "under the plate, on each M4 x 12",
-         "M4 x 12 leaves %s mm or more past the nut (NutFits). A nut from lab stock must keep NutFits "
-         "passing: DIN 985 is %s mm tall, so if the lab's nuts are taller, set NylocH to their height and "
-         "rerun NutFits. %s" % (Mm(round(min(p for _, _, p in NutFits()), 1)), Mm(NylocH["M4"]), read)),
-        ("Frame", Amz, LabFirst, "Socket head M4 x 6, 304, 100", "B07CK187DR",
-         "FULLERKREG 100 pcs M4-0.7 x 6 18-8 (304) stainless socket head cap screws, DIN 912, fully threaded",
-         2 * ringScrews, "pack of 100", 1, 8.99, "both plates to their rings, %d each" % ringScrews,
-         "Under the base plate the heads stand %s mm clear of the floor on the feet. %s"
-         % (Mm(FootH - HeadM4H), read)),
+         "x 8: %d" % op["m4 x 8"], "kit", 1, 9.99,
+         "the monitor arm's plate to the operator panel's spines (x 8), and spare sizes",
+         "Per-size counts are not listed on the page. No hex key in the kit. " + read),
+        ScrewLine(thruScr, dinScrews + ductScrews,
+                  "DIN rails %d, duct %d (one per 150 mm of rail or duct, 2 at least), through the plate"
+                  % (dinScrews, ductScrews),
+                  "In a DIN rail the head stands %s mm over the plate, %s under the rail's top face: check that a "
+                  "part's foot clears one before fitting the rest, or use low-head screws there. OWED: the slot "
+                  "width of the rails on hand (an %s needs 5.2 or more) and the duct base's holes"
+                  % (Mm(DinRailBaseT + thruHead[1]), Mm(DinRailH - DinRailBaseT - thruHead[1]), thruThread)),
+        NylocLine(thruThread, dinScrews + ductScrews, "under the plate, on each %s" % thruScr,
+                  "%s leaves %s mm or more past the nut (NutFits). A nut from lab stock must keep NutFits "
+                  "passing: DIN 985 is %s mm tall, so if the lab's nuts are taller, set NylocH to their height and "
+                  "rerun NutFits" % (thruScr, Mm(round(min(p for _, _, p in NutFits()), 1)), Mm(NylocH[thruThread]))),
+        ScrewLine(plateScr, 2 * ringScrews, "both plates to their rings, %d each, into the kit's sliding T-nuts"
+                  % ringScrews,
+                  "Under the base plate the heads stand %s mm clear of the floor on the feet"
+                  % Mm(FootH - SocketHead[RingThread()][1])),
+        ScrewLine(plateLeg, legs, "upper-post bracket legs through the upper plate's slots, into the kit's "
+                  "sliding T-nuts", ""),
         ("Frame", "on hand", NotBought, "Rubber feet 1 x 0.51 in, steel washer, 10-pack", "B08B87SRRG",
          "Round rubber bumper feet with built-in stainless washer, 0.51 in high, 1 in diameter",
          feet, "pack of 10", 0, None,
@@ -8418,11 +8596,11 @@ def BomCsv():
           "Optional: the alternatives are the shop's saw (no cost) or Misumi cut to order, which ADR-0009 "
           "priced at $146 against $75 for the sticks (+$71)")
     Total("Total, all priced lines", sum(bySrc.values()),
-          "Amazon prices read on %s (the cutting tools, the M5 x 8 and M4 screw packs, the nut pack, the "
+          "Amazon prices read on %s (the cutting tools, the M5 x 8 pack and the M4 assortment, the "
           "cable gland, the gantry PE wire, the acrylic cement and the issue #158 lines on %s; the issue #205 "
           "wire and fuse lines and the issue #209 terminal block packs on %s), McMaster on 2026-10-15 (the "
-          "acrylic on 2026-10-18), TRC Electronics and Digi-Key on %s (the 12 V DC-DC and its pigtail), TRC on %s (the two "
-          "DDR-30G-5); shipping and tax extra" % (BomDate, ToolDate, WireDate, Dc12Date, DdrDate))
+          "acrylic on 2026-10-18, the issue #516 M5 screws on %s), TRC Electronics and Digi-Key on %s (the 12 V DC-DC and its pigtail), TRC on %s (the two "
+          "DDR-30G-5); shipping and tax extra" % (BomDate, ToolDate, WireDate, PlateFastDate, Dc12Date, DdrDate))
     return out.getvalue()
 
 # ---------------------------------------------------------------- the interface table (issue #276)
