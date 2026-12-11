@@ -461,7 +461,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="146" y="97.25" font-size="2.15">150), its 16 ring holes under the slot centre lines: 12 x M5 x 6 from below into the step 1 kit T-nuts, the 4</text>
 <text x="146" y="100" font-size="2.15">holes of the feet left free. Feet (21): 4, on the first ring hole in from each end of the long bottom rails,</text>
 <text x="146" y="102.76" font-size="2.15">41.7 from the rail's end, each M5 (length owed) through the foot's washer and the plate into that hole's kit</text>
-<text x="146" y="105.51" font-size="2.15">T-nut. An older plate's corner or foot holes stay empty. They stand 12.95 (0.51 in), so every head and nyloc</text>
+<text x="146" y="105.51" font-size="2.15">T-nut. An older plate's corner or foot holes stay empty. They stand 12.95 (0.51 in), so every head and nut</text>
 <text x="146" y="108.26" font-size="2.15">under the plate clears the bench, and stay inside the frame's front and back faces (ADR-0036).</text>
 <text x="144" y="111.51" font-size="2.15">-</text>
 <text x="146" y="111.51" font-size="2.15">Ground bar on the base plate's PE stud (sheet 4).</text>
@@ -552,9 +552,11 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="199.2" y="154.81" font-size="2.15" text-anchor="end">256.9</text>
 <text x="212.2" y="154.81" font-size="2.15" text-anchor="end">3</text>
 <text x="101" y="159.46" font-size="2.15">Piece: the rail's mark on sheet 6, section R. From, To and Centre are deck mm: x from the frame's front face, y from</text>
-<text x="101" y="162.21" font-size="2.15">its left face (the plate's edges). Screws: M5 x 12 down through a Ø5.5 hole, an M5 nyloc under it, at least 15 from a</text>
-<text x="101" y="164.96" font-size="2.15">rail end (sheet 4); drill the plate at assembly, the holes are not in its DXF. OWED: the rails' slot width (an M5</text>
-<text x="101" y="167.72" font-size="2.15">needs 5.2 or more). Dashed: the wire ducts (sheet 2), fitted with the wiring. Under the base plate the nylocs and</text>
-<text x="101" y="170.47" font-size="2.15">tails stand clear of the bench on the feet (NutFits, sheet 4). Wire the lower deck (sheet 2A) before step 9, every 110</text>
-<text x="101" y="173.22" font-size="2.15">VAC terminal finger-safe or covered (ADR-0013); bond each part to PE and measure it (sheet 4).</text>
+<text x="101" y="162.21" font-size="2.15">its left face (the plate's edges). Screws: M5 x 12 down through a Ø5.5 hole, a plain M5 nut under it, no washer, at</text>
+<text x="101" y="164.96" font-size="2.15">least 15 from a rail end (sheet 4); drill the plate at assembly, the holes are not in its DXF. Blue threadlocker on</text>
+<text x="101" y="167.72" font-size="2.15">the threads below the plate just before each nut; let it cure (time on its label) before the module is moved. OWED:</text>
+<text x="101" y="170.47" font-size="2.15">the rails' slot width (an M5 needs 5.2 or more). Dashed: the wire ducts (sheet 2), fitted with the wiring: the same</text>
+<text x="101" y="173.22" font-size="2.15">nuts, screws only snug, threadlocker kept off their plastic base. Under the base plate the nuts and tails stand clear</text>
+<text x="101" y="175.97" font-size="2.15">of the bench on the feet (NutFits, sheet 4). Wire the lower deck (sheet 2A) before step 9, every 110 VAC terminal</text>
+<text x="101" y="178.72" font-size="2.15">finger-safe or covered (ADR-0013); bond each part to PE and measure it (sheet 4).</text>
 </svg>

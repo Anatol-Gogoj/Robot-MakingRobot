@@ -225,7 +225,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="74.2" y="140.42" font-size="2.15" text-anchor="end">4</text>
 <text x="8.8" y="144.11" font-size="2.15">M5 flat washer, mount screws</text>
 <text x="74.2" y="144.11" font-size="2.15" text-anchor="end">4</text>
-<text x="8.8" y="147.81" font-size="2.15">M5 nyloc</text>
+<text x="8.8" y="147.81" font-size="2.15">M5 plain nut</text>
 <text x="74.2" y="147.81" font-size="2.15" text-anchor="end">33</text>
 <text x="8.8" y="151.5" font-size="2.15">M5 roll-in T-nut</text>
 <text x="74.2" y="151.5" font-size="2.15" text-anchor="end">52</text>
@@ -297,7 +297,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="162.8" y="61.95" font-size="2">DIN rails, lower deck</text>
 <text x="205.2" y="61.95" font-size="2" text-anchor="end">19</text>
 <text x="206.8" y="61.95" font-size="2">M5 x 12 down through the plate,</text>
-<text x="206.8" y="64.45" font-size="2">M5 nyloc under it</text>
+<text x="206.8" y="64.45" font-size="2">M5 plain nut under it, blue threadlocker</text>
 <text x="257.8" y="61.95" font-size="2">3</text>
 <text x="162.8" y="67.85" font-size="2">Mid ring corners</text>
 <text x="205.2" y="67.85" font-size="2" text-anchor="end">4</text>
@@ -319,7 +319,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="162.8" y="90.55" font-size="2">DIN rails, upper deck</text>
 <text x="205.2" y="90.55" font-size="2" text-anchor="end">14</text>
 <text x="206.8" y="90.55" font-size="2">M5 x 12 down through the plate,</text>
-<text x="206.8" y="93.05" font-size="2">M5 nyloc under it</text>
+<text x="206.8" y="93.05" font-size="2">M5 plain nut under it, blue threadlocker</text>
 <text x="257.8" y="90.55" font-size="2">7</text>
 <text x="162.8" y="96.45" font-size="2">Lid ring corners</text>
 <text x="205.2" y="96.45" font-size="2" text-anchor="end">4</text>

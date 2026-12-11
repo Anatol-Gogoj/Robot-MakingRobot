@@ -3400,21 +3400,17 @@ def ScrewFits():
     return out
 
 
-# Screws through a deck plate into a nyloc nut under it (DIN rails, ducts, on either deck): each must
+# Screws through a deck plate into a plain nut under it (DIN rails, ducts, on either deck): each must
 # carry the nut's full height and two threads past it. Under the base plate a tip must end 1 mm over
 # the floor where the plate sags most. Under the upper plate the nut and tail hang into the lower bay,
 # so they must end PartClear over whatever stands under the rail or duct they hold down (HangGaps).
-# DIN 985 makes an M4 nyloc 5.0 mm tall and 7 across flats (the TFC, McMaster and RS DIN 985 tables, read
-# 2026-10-18), and an M5 nyloc 5.0 tall and 8 across flats (DIN 985; issue #516, where the rail and duct screws
-# became M5). The DIN rail's and the duct's base thicknesses are assumed: measure one of each.
-NylocH = {"M4": 5.0, "M5": 5.0}
-NylocAcross = {t: s / math.cos(math.radians(30)) for t, s in (("M4", 7.0), ("M5", 8.0))}   # across corners, sharp
-# The ground bars' screws take a plain nut from the M5 assortment (ISO 4032: 4.7 tall, 8 across flats)
-# and an external tooth washer (DIN 6797 A, 0.6 thick; measure one) between bar and plate. The bar is
-# not chosen, so sheet 4 gives their length from its foot (OpenScrews). The shield bar is the same part
-# and takes the same screws (issue #264).
+# The nut is ISO 4032's: 4.7 tall at most, 8 across flats. A DIN 934 nut is shorter (4) and as wide, so it passes
+# too. The DIN rail's and the duct's base thicknesses are assumed: measure one of each.
+# The ground bars' screws take the same nut, from the M5 assortment, and an external tooth washer (DIN 6797 A,
+# 0.6 thick; measure one) between bar and plate. The bar is not chosen, so sheet 4 gives their length from its
+# foot (OpenScrews). The shield bar is the same part and takes the same screws (issue #264).
 PlainNutH = {"M5": 4.7}
-HexNutAcross = {"M5": 8 / math.cos(math.radians(30))}
+HexNutAcross = {"M5": 8 / math.cos(math.radians(30))}   # across corners, sharp
 ToothWasherT = 0.6
 DinRailBaseT = 1.0                 # TS35 x 7.5 steel rail base, assumed
 DuctBaseT = 2.5                    # McMaster slotted duct base, assumed
@@ -3437,6 +3433,13 @@ DeckPlateT = {"base": BasePlateT, "upper": UpPlateT}
 ScrewEnd = 15.0                    # least distance from a rail or duct screw to either end of its run
 MidBracket = 20.0                  # the mid ring's inside corner brackets in plan: a square this wide in
                                    # each corner, up to the plate (TOCLUX lists 17 x 20 mm; not measured)
+# Each rail and duct screw takes a plain nut with medium strength (blue) threadlocker and no washer (owner,
+# 2026-12-11, issue #535). The nylon insert lock nuts drawn until then were never ordered. The threadlocker goes on
+# the threads below the plate just before the nut: the duct's base is plastic, so it stays off that, and a duct
+# screw is only snugged. LockLines is that rule as sheet 4 prints it.
+LockLines = ["Rail and duct nuts, both plates: no washer; blue threadlocker on the threads below the plate just before "
+             "the nut, kept off",
+             "the duct's plastic base. Duct screws only snug. Let it cure (time on its label) before the box is moved."]
 ThroughScrews = [
     # (joint, thread, length, stack under the head over the plate, the DeckSolids kind it holds down)
     # M5 since issue #516. OWED: the slot width of the aluminum DIN rails on hand (an M5 needs 5.2 or more) and
@@ -3448,16 +3451,16 @@ ThroughScrews = [
 
 def NutFits():
     """[(joint, screw, thread past the nut)]; raises if a screw leaves under two threads past its
-    nyloc, if its tip under the base plate ends within 1 mm of the floor where that plate sags most
+    nut, if its tip under the base plate ends within 1 mm of the floor where that plate sags most
     (PlateSag), or if its nut and tail under the upper plate end within PartClear of what stands
     under them (HangGaps); OpenScrews checks the plate screws not chosen yet."""
     floor = FootH - PlateSag(E5052, Nu5052, BasePlateT) - 1.0
     out = []
     for joint, thread, length, stack, _ in ThroughScrews:
         tails = {p: length - sum(stack) - t for p, t in DeckPlateT.items()}
-        past = min(tails.values()) - NylocH[thread]
+        past = min(tails.values()) - PlainNutH[thread]
         if past < 2 * ThreadPitch[thread]:
-            raise ValueError("%s: %s x %d leaves %.1f mm past the nyloc" % (joint, thread, length, past))
+            raise ValueError("%s: %s x %d leaves %.1f mm past the nut" % (joint, thread, length, past))
         if tails["base"] > floor + 1e-6:
             raise ValueError("%s: %s x %d ends %.2f mm under the base plate, past the %.2f mm that the feet "
                              "leave over the floor less the plate's sag and 1 mm"
@@ -3515,12 +3518,12 @@ def RunScrewEnds(u, thread, tail):
     dict) to its first screw, ScrewEnd or more in EndStep steps, at which every nut from there to the run's
     middle keeps its tail PartClear over what stands under it (TailRoom; the plate sagged by PlateSag). The low
     end is the run's front end (along x) or its left end (along y). What sets them names what stands under a
-    nut at ScrewEnd, at either end, or is None when ScrewEnd clears at both ends. Issue #516: an M5 nyloc under the upper
+    nut at ScrewEnd, at either end, or is None when ScrewEnd clears at both ends. Issue #516: an M5 nut under the upper
     FIELD rail at ScrewEnd from its front end stands over the mid ring's corner bracket (MidBracket, modelled
     as a solid square, not measured). Raises if no distance up to the run's middle clears."""
     x0, y0, x1, y1 = u["box"]
     half = ((x1 - x0) if u["alongX"] else (y1 - y0)) / 2
-    r, onCentre, head = NylocAcross[thread] / 2, u["kind"] == "rail", SocketHead[thread][0]
+    r, onCentre, head = HexNutAcross[thread] / 2, u["kind"] == "rail", SocketHead[thread][0]
     RunFootprint(u, r, onCentre, head)    # raises if the run is too short for a screw ScrewEnd from each end
     out, why = [], []
     for side in (0, 1):
@@ -3576,7 +3579,7 @@ def HangGaps():
             if u["deck"] != "upper" or u["kind"] != kind:
                 continue
             lo, hi, _ = RunScrewEnds(u, thread, tail)
-            room, name = TailRoom(RunFootprint(u, NylocAcross[thread] / 2, kind == "rail", SocketHead[thread][0],
+            room, name = TailRoom(RunFootprint(u, HexNutAcross[thread] / 2, kind == "rail", SocketHead[thread][0],
                                                (lo, hi)))
             if joint not in out or room + PartClear - tail < out[joint][0]:
                 out[joint] = (room + PartClear - tail, u, name)
@@ -5743,7 +5746,7 @@ def HubBand():
         tail = length - sum(stack) - UpPlateT
         for u in DeckSolids():
             if u["deck"] == "upper" and u["kind"] == kind:
-                fp = RunFootprint(u, NylocAcross[thread] / 2, kind == "rail", SocketHead[thread][0],
+                fp = RunFootprint(u, HexNutAcross[thread] / 2, kind == "rail", SocketHead[thread][0],
                                   RunScrewEnds(u, thread, tail)[:2])
                 if fp[0] < hubBox[2] and hubBox[0] < fp[2] and fp[1] < hubBox[3] and hubBox[1] < fp[3]:
                     top = min(top, LowBay - sag - tail - PartClear)
@@ -6699,9 +6702,9 @@ def BuildFrame():
                      "a plate already drilled with them, or with rev A's corner holes, is fine",
                      "%s%s at (%s, %s): PE stud, first screw of the lower ground bar" % (Dia, Mm(HoleM5), Mm(px), Mm(py)),
                      "Drill through the acrylic template (sheet B's DXF plus this PE stud).",
-                     "DIN rail and duct holes from the final layout, %s%s: %s, nyloc nut below; the tails end %s mm "
+                     "DIN rail and duct holes from the final layout, %s%s: %s, plain nut below; the tails end %s mm "
                      "or more over the floor with the plate's sag (NutFits)"
-                     % (Dia, Mm(HoleM5), thruScr, Mm(math.floor(floorGap * 10) / 10)),
+                     % (Dia, Mm(HoleM5), thruScr, Mm(math.floor(floorGap * 10) / 10))] + LockLines + [
                      owed,
                      "Ground bar screws, both plates: M5, plain nut below, tooth washer under the bar; the bar's foot "
                      "+ %s to + %s long (OpenScrews)" % (Mm(barLen[0]), Mm(barLen[1]))]
@@ -6716,8 +6719,8 @@ def BuildFrame():
                      % (len(BracketSlots()), Mm(HoleRing), Mm(BracketSlotA), Mm(BracketSlotB),
                         ringScr["upper-post bracket leg through the upper plate"], Mm(px), Mm(py)),
                      "Template: cut this DXF from 1/8 in acrylic; drill, then nibble the slots to it.",
-                     "DIN rail and duct holes from the final layout, %s%s: %s, nyloc below, %s mm or more from each "
-                     "end" % (Dia, Mm(HoleM5), thruScr, Mm(ScrewEnd)),
+                     "DIN rail and duct holes from the final layout, %s%s: %s, plain nut and threadlocker below as in A, "
+                     "%s mm or more from each end" % (Dia, Mm(HoleM5), thruScr, Mm(ScrewEnd)),
                      "of the run; the tails end %s mm or more over what stands below (HangGaps)"
                      % Mm(math.floor(hangGap * 10) / 10)] + [
                      "%s, so its nut clears the %s (RunScrewEnds)" % (ScrewEndText(u, lo, hi), why)
@@ -8385,12 +8388,13 @@ def Link(src, part):
     return ""
 
 
-# The deck plates' screws and nuts since issue #516, all M5: McMaster 18-8 packs where their pages were read on
-# PlateFastDate ({screw: (part, pack, price)}); a screw or nut without an entry comes from the lab's M5 stock, which
-# is on hand (owner, 2026-12-11), unpriced.
+# The deck plates' screws since issue #516, all M5: McMaster 18-8 packs where their pages were read on
+# PlateFastDate ({screw: (part, pack, price)}); a screw without an entry comes from the lab's M5 stock, which is on
+# hand (owner, 2026-12-11), unpriced. PlateNut is the rail and duct screws' plain nut (issue #535) and PlateNutH its
+# height, both from its page, read the same day.
 PlateFastDate = "2026-12-11"
 PlateFast = {"M5 x 10": ("91292A124", 100, 13.07), "M5 x 12": ("91292A125", 100, 14.86)}
-PlateNyloc = {}
+PlateNut, PlateNutH = ("91828A241", 100, 9.77), 4.0   # part, pack, price; DIN 934, 8 across flats
 # The M6 post ends' hardware (issue #527), read on McMaster's product pages on PlateFastDate.
 PostFastStud, PostFastLid = ("94595A329", 5, 8.33), ("91292A141", 25, 10.50)   # part, pack, price
 PostTapPart, PostDrillPart = ("8305A37", 9.96), ("2951A137", 3.67)
@@ -8408,18 +8412,6 @@ def ScrewLine(screw, qty, use, note):
                 qty, "pack of %d" % pack, -(-qty // pack), price, use, note + "Price read %s" % PlateFastDate)
     return ("Frame", "lab stock", NotBought, "Socket head %s, 18-8 or 304" % screw, "-", desc, qty, "each", 0, None,
             use, note + "From the lab's M5 stock (on hand, owner, 2026-12-11); no pack priced yet")
-
-
-def NylocLine(thread, qty, use, note):
-    """A BomRows() line for qty DIN 985 nylocs under a deck plate (issue #516)."""
-    desc = "DIN 985 nylon insert lock nut %s x %s, 18-8 stainless" % (thread, Mm(ThreadPitch[thread]))
-    if thread in PlateNyloc:
-        part, pack, price = PlateNyloc[thread]
-        return ("Frame", Mc, LabFirst, "Nylon insert lock nut %s, DIN 985, 18-8, %d" % (thread, pack), part,
-                "McMaster " + desc, qty, "pack of %d" % pack, -(-qty // pack), price, use,
-                note + ". Price read %s" % PlateFastDate)
-    return ("Frame", "lab stock", NotBought, "Nylon insert lock nut %s, DIN 985" % thread, "-", desc, qty, "each", 0,
-            None, use, note + ". From the lab's M5 stock (on hand, owner, 2026-12-11); no pack priced yet")
 
 
 def BomRows():
@@ -8569,10 +8561,17 @@ def BomRows():
                   "part's foot clears one before fitting the rest, or use low-head screws there. OWED: the slot "
                   "width of the rails on hand (an %s needs 5.2 or more) and the duct base's holes"
                   % (Mm(DinRailBaseT + thruHead[1]), Mm(DinRailH - DinRailBaseT - thruHead[1]), thruThread)),
-        NylocLine(thruThread, dinScrews + ductScrews, "under the plate, on each %s" % thruScr,
-                  "%s leaves %s mm or more past the nut (NutFits). A nut from lab stock must keep NutFits "
-                  "passing: DIN 985 is %s mm tall, so if the lab's nuts are taller, set NylocH to their height and "
-                  "rerun NutFits" % (thruScr, Mm(round(min(p for _, _, p in NutFits()), 1)), Mm(NylocH[thruThread]))),
+        ("Frame", Mc, Buy, "Hex nut %s, plain, 18-8, %d" % (thruThread, PlateNut[1]), PlateNut[0],
+         "McMaster 18-8 stainless steel hex nut %s x %s mm, DIN 934, 8 mm wide, %s mm high"
+         % (thruThread, Mm(ThreadPitch[thruThread]), Mm(PlateNutH)), dinScrews + ductScrews,
+         "pack of %d" % PlateNut[1], -(-(dinScrews + ductScrews) // PlateNut[1]), PlateNut[2],
+         "under the plate, on each %s, with blue threadlocker and no washer" % thruScr,
+         "To buy, not lab stock: the lock nuts it replaces were listed as stock and were not there. It takes %d; any "
+         "plain %s nut up to %s mm tall (ISO 4032) does, and "
+         "%s leaves %s mm or more past it (NutFits). The M5 assortment's 40 do not cover these and the ground bar, "
+         "shield bar and PE stud nuts. Price read %s"
+         % (dinScrews + ductScrews, thruThread, Mm(PlainNutH[thruThread]), thruScr,
+            Mm(round(min(p for _, _, p in NutFits()), 1)), PlateFastDate)),
         ScrewLine(plateScr, BaseRingScrews() + ringScrews, "both plates to their rings, base plate %d (the feet's "
                   "screws take its other %d) and upper plate %d, into the kit's sliding T-nuts"
                   % (BaseRingScrews(), feet, ringScrews),
@@ -8588,14 +8587,17 @@ def BomRows():
          "2026-12-11); the gantry stands on the bench with none (owner, 2026-12-07, ADR-0036)"
          % (len(FootCentres), Mm(FootRailIn), ScrewName(FootScrew)),
          "On hand (owner, 2026-12-07). They add 0.51 in below the 11 in envelope and keep the base plate's screw "
-         "heads and nylocs off the bench. Caliper one: its washer to its bottom face sets the screw (FootStack)"),
+         "heads and nuts off the bench. Caliper one: its washer to its bottom face sets the screw (FootStack)"),
         ("Frame", "lab stock", NotBought, "Button head M5 x %d, ISO 7380, 304" % [r for r in JointScrews
                                                                                  if r[0].startswith("button")][0][2],
          "-", "ISO 7380-1 M5 button head socket screws (head 9.5 across, 2.75 tall)", nButton, "each", 0, None,
          "the %d panel screws beside the right gantry member (ButtonScrews(), sheet 5): never socket heads there"
          % nButton, "A socket head there meets the member: its heads stand 5 out, the member %s" % Mm(MountPlay["right"])),
         ("Frame", "on hand", NotBought, "Blue threadlocker", "-", "", 1, "-", 0, None,
-         "studs into the lower posts", ""),
+         "studs into the lower posts; the plain nuts under the DIN rail and duct screws, both plates (%d)"
+         % (dinScrews + ductScrews),
+         "Medium strength. On the rail and duct screws: on the threads below the plate just before the nut, kept off "
+         "the duct's plastic base; let it cure before the box is moved"),
         # ---- plates and panels
         ("Plates and panels", Amz, Buy, "Aluminum 5052, 1/16 x 18 x 24 in", "B084KZ756P",
          "2TWENTYTWO STEEL DESIGNS 1/16 in 5052 aluminum plate, 18 x 24 in, laser-cut blank", 2, "each", 2,
@@ -8926,7 +8928,7 @@ def BomCsv():
           "Amazon prices read on %s (the cutting tools, the M5 x 8 pack and the M4 assortment, the "
           "cable gland, the gantry PE wire, the acrylic cement and the issue #158 lines on %s; the issue #205 "
           "wire and fuse lines and the issue #209 terminal block packs on %s), McMaster on 2026-10-15 (the "
-          "acrylic on 2026-10-18, the issue #516 M5 screws on %s), TRC Electronics and Digi-Key on %s (the 12 V DC-DC and its pigtail), TRC on %s (the two "
+          "acrylic on 2026-10-18, the issue #516 M5 screws and the issue #535 M5 nut on %s), TRC Electronics and Digi-Key on %s (the 12 V DC-DC and its pigtail), TRC on %s (the two "
           "DDR-30G-5); shipping and tax extra" % (BomDate, ToolDate, WireDate, PlateFastDate, Dc12Date, DdrDate))
     return out.getvalue()
 
