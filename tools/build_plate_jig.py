@@ -4,7 +4,7 @@
 # The bond is made upside down, one cartridge above the other. The base has a flat seat ring, a spigot and three curved
 # guide ribs. Each level goes: a plate, face down (its ring face, the face the head's ring meets) on the seat, centred
 # by its OD inside the ribs; the bare body (no collar, no filter) over the spigot, which centres it by its sleeve bore,
-# its roof and bond land down onto the plate's back face; then a printed spacer on the body's bottom, whose top is the
+# its roof and bond land down onto the plate's back face; then a laser-cut 1/8 in acrylic ring on the body's bottom, which is the
 # next level's seat. A weight, a printed shell filled with steel BBs, slides down the spigot onto the top body, and its
 # force passes through every bond below. Nothing holds a wet bond centred except the jig, so the pairs stay in it until
 # they have cured. A printed stencil lays the epoxy on each plate as one even band.
@@ -13,8 +13,8 @@
 #
 # Run with FreeCAD's console, from the repo root:
 #   freecadcmd -c "exec(open('tools/build_plate_jig.py').read())"
-# Writes CAD/Filter Cartridge/Plate jig/: PlateBondJig-Base.step, -Spacer.step, -Weight.step and -Stencil.step in print
-# orientation, PlateBondJig.FCStd (one whole stack) and PlateBondJig_checks.txt.
+# Writes CAD/Filter Cartridge/Plate jig/: PlateBondJig-Base.step, -Weight.step and -Stencil.step in print
+# orientation, PlateBondJig-Ring.dxf (one ring), -Ring-20pcs-24x18in.dxf and -Ring-5pcs-24x6in.dxf (nests), PlateBondJig.FCStd (one whole stack) and PlateBondJig_checks.txt.
 #
 # The cartridge geometry comes from tools/build_filter_cartridge.py (its P dict and Build()), printed-flange variant
 # (the body of the print set), loaded without running its Main(), as tools/build_cartridge_jig.py does. No cartridge
@@ -26,6 +26,7 @@
 import math
 import os
 import re
+import sys
 
 import FreeCAD
 import Part
@@ -57,19 +58,22 @@ J = dict(
     RibSpanDeg=60.0,       # each; the 60 deg gaps give a finger and a swab room at every level
     RibAngle0=30.0,
     RibLeadIn=1.0,         # 45 deg inside the rib tops: a plate starts between them easily
-    RibOverStack=6.0,      # rib top above the nominal stack top: the top plate is still inside them at the tallest
+    RibOverStack=7.0,      # rib top above the nominal stack top: the top plate is still inside them at the tallest
                            # stack (Check 3)
     SpigotWall=3.0,
     SpigotOverStack=30.0,  # spigot top above the nominal stack top: guides the weight
     SpigotChamfer=1.0,     # 45 deg lead-in
-    # spacer: one between two levels, flat underside, the base's seat and groove on top
-    SpacerBoreClear=0.26,  # radial, to the spigot: it locates nothing
-    SpacerR=54.0,          # inside the ribs (plate OD / 2 + PlateClear = 54.65) with the spacer off centre
+    # ring: one between two levels, laser cut from 1/8 in cast acrylic, the same both ways up. It stands on the body's
+    # wall, right over the land, and its open middle leaves the plate's ID edge and the roof notches in the air
+    RingRibClear=0.35,     # radial, ring OD to the ribs, which keep it in place
+    RingInset=1.3,         # ring bore outside the plate's ID edge
+    RingT=3.175,
+    NestGap=2.0,
     # weight
     WeightBoreClear=0.26,  # radial, weight bore to the spigot: slides freely, and keeps the pads on the body's flat
     WeightR=61.0,          # OD 122: four fit a 256 bed
     NeckR=53.0,            # the weight's lower end goes down inside the ribs
-    NeckH=15.0,            # and its wide part stays above the rib tops at the lowest stack (Check 3)
+    NeckH=17.0,            # and its wide part stays above the rib tops at the lowest stack (Check 3)
     WeightWall=2.0,        # cavity walls, inner and outer (five 0.4 mm lines: solid)
     WeightTopT=1.6,        # use-top skin (print bed side), with the fill hole
     WeightBottomT=1.6,     # least skin between the cavity's gable apex and the neck
@@ -137,7 +141,12 @@ M = dict(
     CoaxTol=0.10,          # ASSUMED: rib walls to spigot, one print, over the stack's height (a lean counts here)
     RunoutTol=0.05,        # ASSUMED: the printed body's sleeve bore to its OD, radially (the jig locates the bore, the
                            # mask and the tubes the OD)
-    PrintHTol=0.10,        # ASSUMED: a printed height (body, spacer)
+    PrintHTol=0.10,        # ASSUMED: a printed height (the body)
+    RingTRange=(2.54, 3.56),  # McMaster 8560K259: 1/8 in cast acrylic, -0.025 to +0.015 in (tools/draw_wiring.py)
+    RingDiaTol=0.25,       # ASSUMED: +-0.25 on a diameter cut on the owner's laser, kerf not compensated
+    AcrylicDensity=1.19,   # g/cm^3, ASSUMED handbook value
+    Sheets=((609.6, 457.2, 20, "PlateBondJig-Ring-20pcs-24x18in.dxf"),   # one 24 x 24 in sheet, trimmed for the 18 in
+            (609.6, 152.4, 5, "PlateBondJig-Ring-5pcs-24x6in.dxf")),     # laser bed, and its offcut
     PlateTTol=0.076,       # ASSUMED: +-0.003 in on 0.030 in G90 sheet
     StorageInsideRule=2.0, # the storage lead's rule: a beam chord stays 2 inside the body's guaranteed edge
     # the head's pusher (the worst case the head lead set until the Gripper-B designer confirms the upper step):
@@ -174,10 +183,9 @@ def Levels(p, lv):
     """Heights in the jig frame. Level i's seat is at i * Pitch; StackTop is the top body's bottom face."""
     zb = p["FlangeT"] if p["PrintedFlange"] else p["ShimT"]
     bodyH = p["BodyTop"] - zb                       # body from its bottom face to its roof
-    spacerT = J["GrooveDepth"] + J["FloorT"]
-    pitch = p["PlateT"] + bodyH + spacerT
+    pitch = p["PlateT"] + bodyH + J["RingT"]
     top = (J["Levels"] - 1) * pitch + p["PlateT"] + bodyH
-    return dict(PlateTop=p["PlateT"], BodyBottom=p["PlateT"] + bodyH, BodyH=bodyH, zb=zb, SpacerT=spacerT, Pitch=pitch,
+    return dict(PlateTop=p["PlateT"], BodyBottom=p["PlateT"] + bodyH, BodyH=bodyH, zb=zb, Pitch=pitch,
                 StackTop=top, RibTop=top + J["RibOverStack"], SpigotTop=top + J["SpigotOverStack"])
 
 
@@ -215,7 +223,7 @@ def Revolved(pts):
     return Part.Solid(s) if s.ShapeType == "Shell" else s
 
 
-# ------------------------------------------------------------------ base and spacer
+# ------------------------------------------------------------------ base and ring
 def BuildBase(p, L):
     rs = SpigotR(p)
     ri = RibR(p)
@@ -237,13 +245,57 @@ def BuildBase(p, L):
     return base.removeSplitter(), dict(z0=z0, zg=zg, ro=ro, rs=rs, rsi=rsi, ri=ri)
 
 
-def BuildSpacer(p, L):
-    """The spacer, its flat underside at z 0 and its seat at SpacerT."""
-    rb = SpigotR(p) + J["SpacerBoreClear"]
-    s0, ce, t = SeatR0(p), J["SeatEdgeChamfer"], L["SpacerT"]
-    prof = [(rb, 0.0), (J["SpacerR"], 0.0), (J["SpacerR"], t), (s0 + ce, t), (s0, t - ce), (s0, t - J["GrooveDepth"]),
-            (rb, t - J["GrooveDepth"])]
-    return Revolved(prof).removeSplitter(), dict(rb=rb)
+def RingDims(p):
+    """Ring bore radius and outer radius."""
+    return p["PlateID"] / 2 + J["RingInset"], RibR(p) - J["RingRibClear"]
+
+
+def BuildRing(p):
+    r0, r1 = RingDims(p)
+    return Annulus(r0, r1, 0.0, J["RingT"])
+
+
+def RingDxf(p, path, w=None, h=None, count=1):
+    """ASCII R12 DXF in mm on layer CUT, in the form tools/check_dxf.py reads: each ring's outer edge a closed
+    360-segment polygon, its bore a circle. With a sheet w x h, count rings in a centred grid. Returns the pitch."""
+    r0, r1 = RingDims(p)
+    pitch = 2 * r1 + J["NestGap"]
+    if w is None:
+        w = h = 2 * r1
+    nx = int((w + J["NestGap"] + 1e-6) // pitch)
+    ny = int((h + J["NestGap"] + 1e-6) // pitch)
+    if nx * ny != count:
+        raise RuntimeError("%s: %d x %d rings fit, not %d" % (os.path.basename(path), nx, ny, count))
+    x0, y0 = (w - (nx - 1) * pitch) / 2, (h - (ny - 1) * pitch) / 2
+    out = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1009", "9", "$INSUNITS", "70", "4",
+           "9", "$EXTMIN", "10", "0.0", "20", "0.0", "30", "0.0",
+           "9", "$EXTMAX", "10", "%.4f" % w, "20", "%.4f" % h, "30", "0.0", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES"]
+    for i in range(nx):
+        for j in range(ny):
+            x, y = x0 + i * pitch, y0 + j * pitch
+            out += ["0", "POLYLINE", "8", "CUT", "66", "1", "10", "0.0", "20", "0.0", "30", "0.0", "70", "1"]
+            for k in range(360):
+                a = math.radians(k)
+                out += ["0", "VERTEX", "8", "CUT", "10", "%.4f" % (x + r1 * math.cos(a)),
+                        "20", "%.4f" % (y + r1 * math.sin(a)), "30", "0.0"]
+            out += ["0", "SEQEND", "8", "CUT", "0", "CIRCLE", "8", "CUT", "10", "%.4f" % x, "20", "%.4f" % y,
+                    "30", "0.0", "40", "%.4f" % r0]
+    out += ["0", "ENDSEC", "0", "EOF"]
+    with open(path, "w", encoding="ascii", newline="\n") as f:
+        f.write("\n".join(out) + "\n")
+    sys.path.insert(0, Here)
+    from check_dxf import Bbox, Load                 # read back with the repo's own reader
+    polys, circles = Load(path)
+    boxes = [Bbox(q) for q in polys]
+    ok = (len(polys) == count and len(circles) == count and all(q["closed"] for q in polys)
+          and all(abs(c[2] - r0) < 1e-3 for c in circles)
+          and all(abs(b[2] - b[0] - 2 * r1) < 1e-3 and abs(b[3] - b[1] - 2 * r1) < 1e-3 for b in boxes)
+          and min(b[0] for b in boxes) >= -1e-3 and max(b[2] for b in boxes) <= w + 1e-3
+          and min(b[1] for b in boxes) >= -1e-3 and max(b[3] for b in boxes) <= h + 1e-3)
+    if not ok:
+        raise RuntimeError("%s does not read back as written" % path)
+    Log("  wrote %s: %d ring(s) of OD %.1f, ID %.1f, on %.1f x %.1f, read back ok" % (
+        os.path.basename(path), count, 2 * r1, 2 * r0, w, h))
 
 
 def StencilDims(p):
@@ -386,7 +438,7 @@ def StorageNumbers():
 
 def Check(parts, cart, lv, L, p):
     bad = 0
-    base, bk, spacer, sk, weight, wk = (parts[n] for n in ("base", "bk", "spacer", "sk", "weight", "wk"))
+    base, bk, ring, weight, wk = (parts[n] for n in ("base", "bk", "ring", "weight", "wk"))
     stencil, tk = parts["stencil"], parts["tk"]
     plate, body = cart["Plate"], cart["Body"]
     N = J["Levels"]
@@ -395,10 +447,10 @@ def Check(parts, cart, lv, L, p):
         "sleeve bore %.1f, body height %.2f (BodyTop %.1f less the %.1f flange); bond land r %.2f..%.2f" % (
             p["PlateID"], p["PlateOD"], p["PlateT"], p["BodyOD"], p["SleeveID"], L["BodyH"], p["BodyTop"], L["zb"],
             landIn, landOut))
-    Log("Stack: %d levels of %.3f (plate %.3f, body %.2f, spacer %.1f); bottom seat z 0, top body's face z %.2f, rib tops "
-        "%.2f, spigot top %.2f" % (N, L["Pitch"], p["PlateT"], L["BodyH"], L["SpacerT"], L["StackTop"], L["RibTop"],
+    Log("Stack: %d levels of %.3f (plate %.3f, body %.2f, ring %.3f); bottom seat z 0, top body's face z %.2f, rib tops "
+        "%.2f, spigot top %.2f" % (N, L["Pitch"], p["PlateT"], L["BodyH"], J["RingT"], L["StackTop"], L["RibTop"],
                                    L["SpigotTop"]))
-    solids = (("base", base), ("spacer", spacer), ("weight", weight), ("stencil", stencil))
+    solids = (("base", base), ("ring", ring), ("weight", weight), ("stencil", stencil))
     for name, s in solids:
         err = GeometryErrors(s)
         ok = len(s.Solids) == 1 and s.isValid() and not err
@@ -410,7 +462,7 @@ def Check(parts, cart, lv, L, p):
     worst, near = {}, {}
     plates = [Moved(plate, i * L["Pitch"]) for i in range(N)]
     bodies = [Moved(body, i * L["Pitch"]) for i in range(N)]
-    spacers = [Moved(spacer, i * L["Pitch"] + L["BodyBottom"]) for i in range(N - 1)]
+    rings = [Moved(ring, i * L["Pitch"] + L["BodyBottom"]) for i in range(N - 1)]
 
     def Note(key, a, b):
         worst[key] = max(worst.get(key, 0.0), a.common(b).Volume)
@@ -420,24 +472,24 @@ def Check(parts, cart, lv, L, p):
         Note("base / body", base, bodies[i])
         Note("plate / body (the bond)", plates[i], bodies[i])
         if i < N - 1:
-            Note("base / spacer", base, spacers[i])
-            Note("spacer / body below", spacers[i], bodies[i])
-            Note("spacer / plate above", spacers[i], plates[i + 1])
-            Note("spacer / plate below", spacers[i], plates[i])
+            Note("base / ring", base, rings[i])
+            Note("ring / body below", rings[i], bodies[i])
+            Note("ring / plate above", rings[i], plates[i + 1])
+            Note("ring / plate below", rings[i], plates[i])
     Note("weight / top body", weight, bodies[-1])
     Note("weight / top plate", weight, plates[-1])
     Note("weight / base (spigot and ribs)", weight, base)
     for k in worst:
         Log("  %-32s overlap %.4f mm^3, nearest %.3f" % (k, worst[k], near[k]))
         bad += worst[k] > 1e-3
-    for k in ("base / plate", "plate / body (the bond)", "spacer / body below", "spacer / plate above", "weight / top body"):
+    for k in ("base / plate", "plate / body (the bond)", "ring / body below", "ring / plate above", "weight / top body"):
         bad += near[k] > 1e-3                        # these must touch
     cPlate = Moved(plate, -0.05).common(base).Volume
-    cSpacer = Moved(spacers[0], -0.05).common(body).Volume
+    cRing = Moved(rings[0], -0.05).common(body).Volume
     cWeight = Moved(weight, -0.05).common(bodies[-1]).Volume
-    Log("  control, each 0.05 lower: bottom plate into the seat %.3f, spacer into the body %.3f, weight into the top body "
-        "%.3f (all must be > 0: each rests where it should)" % (cPlate, cSpacer, cWeight))
-    bad += min(cPlate, cSpacer, cWeight) <= 0
+    Log("  control, each 0.05 lower: bottom plate into the seat %.3f, ring into the body %.3f, weight into the top body "
+        "%.3f (all must be > 0: each rests where it should)" % (cPlate, cRing, cWeight))
+    bad += min(cPlate, cRing, cWeight) <= 0
     ribs = base.common(Annulus(bk["ri"] - 0.05, bk["ro"] + 1.0, 0.01, L["RibTop"] + 1.0))
     dWall, dSpig = ribs.distToShape(plate)[0], near["base / body"]
     Log("  measured: plate edge to the ribs %.3f (PlateClear %.2f); body to the spigot %.3f (BoreClear %.2f)" % (
@@ -452,18 +504,21 @@ def Check(parts, cart, lv, L, p):
     plateTight = J["PlateClear"] - t - tp
     plateLoose = (J["PlateClear"] + t + tp) * toGap
     boreTight, boreLoose = J["BoreClear"] - 2 * t, J["BoreClear"] + 2 * t
-    spTight, spLoose = J["SpacerBoreClear"] - 2 * t, J["SpacerBoreClear"] + 2 * t
     wTight = J["WeightBoreClear"] - 2 * t
-    spRib = bk["ri"] - t - (J["SpacerR"] + t + spLoose)
+    tl = M["RingDiaTol"] / 2
+    rr0, rr1 = RingDims(p)
+    ringTight = bk["ri"] - t - (rr1 + tl)
+    ringLoose = (bk["ri"] + t - (rr1 - tl)) * toGap
     ecc = plateLoose + boreLoose + cx + ro_
     Log("2. Fits (radial; printed diameters +-%.2f ASSUMED, plate +-%.3f SendCutSend; no tape or film in any fit):" % (
         M["PrintDiaTol"], M["PlateDiaTol"]))
     Log("  plate in the ribs: nominal %.3f, tight corner %.3f, loose corner %.3f (x%.3f toward a %.0f deg gap)" % (
         J["PlateClear"], plateTight, plateLoose, toGap, gapDeg))
     Log("  body bore on the spigot: nominal %.3f, tight corner %.3f, loose corner %.3f" % (J["BoreClear"], boreTight, boreLoose))
-    Log("  spacer bore on the spigot: tight corner %.3f; spacer rim to the ribs, off centre: %.3f" % (spTight, spRib))
+    Log("  ring in the ribs (cut diameters +-%.2f ASSUMED): tight corner %.3f, loose corner %.3f" % (
+        M["RingDiaTol"], ringTight, ringLoose))
     Log("  weight bore on the spigot: tight corner %.3f" % wTight)
-    bad += plateTight < 0 or boreTight < 0 or spTight < 0.1 or wTight < 0.1 or spRib <= 0
+    bad += plateTight < 0 or boreTight < 0 or ringTight <= 0 or wTight < 0.1
     Log("  STATED LIMIT e, the plate's centring error on the body's OD, worst corner, every level: %.3f = plate loose %.3f "
         "+ body bore loose %.3f + ribs-to-spigot coaxiality %.2f (ASSUMED) + body bore-to-OD runout %.2f (ASSUMED)" % (
             ecc, plateLoose, boreLoose, cx, ro_))
@@ -491,8 +546,14 @@ def Check(parts, cart, lv, L, p):
     f0, f1 = FlatRing(p)
     seatFlat = SeatR0(p) + J["SeatEdgeChamfer"]
     Log("3. Seats, load path and stack height:")
-    Log("  every plate lies on a flat r %.2f..%.2f (base) or ..%.2f (spacer); the load runs spacer or pads -> body wall -> "
-        "land r %.2f..%.2f -> plate -> seat" % (seatFlat, RibR(p), J["SpacerR"], landIn, landOut))
+    Log("  every plate lies on a flat r %.2f..%.2f (base) or %.2f..%.2f (ring); the load runs ring or pads -> body wall -> "
+        "land r %.2f..%.2f -> plate -> ring or seat" % (seatFlat, RibR(p), rr0, rr1, landIn, landOut))
+    boreIn, idOut = rr0 - tl - ringLoose, landIn + tp + plateLoose
+    bear = (f1 - boreLoose) - max(f0 - boreLoose, rr0 + tl + ringLoose)
+    Log("  ring off centre, worst corner: its bore edge comes in to r %.2f, the plate above's ID edge goes out to r %.2f "
+        "(the ring must stay outside it, clear of any squeeze-out); it keeps %.2f of the body's flat wall under it (must "
+        "be >= 0.5)" % (boreIn, idOut, bear))
+    bad += boreIn <= idOut or bear < 0.5
     Log("  weight pads r %.2f..%.2f on the top body's flat bottom ring r %.2f..%.2f" % (r0, r1, f0, f1))
     bad += r0 < max(seatFlat, landIn) or r1 > min(landOut, f1)
     off = wk["offset"]
@@ -500,28 +561,20 @@ def Check(parts, cart, lv, L, p):
     Log("  pads stay on the flat with the weight and body off centre by %.3f: at least %.2f of pad width on it" % (
         off, onFlat))
     bad += onFlat < 0.2
-    bridgeT = p["BodyTop"] - p["CavityTop"]
     film = J["StencilT"]                             # wet, as screeded: the tallest the stack ever stands
-    up = N * (M["PlateTTol"] + M["PrintHTol"] + film) + (N - 1) * M["PrintHTol"]
-    dn = N * (M["PlateTTol"] + M["PrintHTol"]) + (N - 1) * M["PrintHTol"]
+    up = N * (M["PlateTTol"] + M["PrintHTol"] + film) + (N - 1) * (M["RingTRange"][1] - J["RingT"])
+    dn = N * (M["PlateTTol"] + M["PrintHTol"]) + (N - 1) * (J["RingT"] - M["RingTRange"][0])
     topPlate = L["StackTop"] - L["BodyH"] - p["PlateT"]
     ribLow = L["RibTop"] - J["RibLeadIn"] - (topPlate + up)
     neckLow = (L["StackTop"] - dn + J["PadH"] + J["NeckH"]) - L["RibTop"]
     guide = L["SpigotTop"] - J["SpigotChamfer"] - (L["StackTop"] + up)
-    Log("  stack height, worst corner over %d levels: +%.2f / -%.2f (plate +-%.3f, printed heights +-%.2f, both "
-        "ASSUMED; epoxy from the wet %.2f band down to nothing)" % (N, up, dn, M["PlateTTol"], M["PrintHTol"], film))
+    Log("  stack height, worst corner over %d levels: +%.2f / -%.2f (plate +-%.3f, bodies +-%.2f, both "
+        "ASSUMED; rings %.2f..%.2f; epoxy from the wet %.2f band down to nothing)" % (
+            N, up, dn, M["PlateTTol"], M["PrintHTol"], M["RingTRange"][0], M["RingTRange"][1], film))
     Log("    tallest, every band still wet: the top plate's underside is %.2f below the ribs' straight walls (must be > the plate's %.3f); the spigot guides the weight "
         "over %.1f" % (ribLow, p["PlateT"], guide))
     Log("    lowest: the weight's wide part stays %.2f above the rib tops (must be > 0: it must not land on them)" % neckLow)
     bad += ribLow <= p["PlateT"] or guide < 15.0 or neckLow <= 0
-    worstShort = 1e9
-    for m in range(1, N):                            # m levels short: two spare spacers for each, under the weight
-        drop = m * (L["Pitch"] - 2 * L["SpacerT"])
-        tol = (N - m) * (M["PlateTTol"] + M["PrintHTol"]) + (N - m - 1 + 2 * m) * M["PrintHTol"]
-        worstShort = min(worstShort, L["StackTop"] - drop - tol + J["PadH"] + J["NeckH"] - L["RibTop"])
-    Log("    a stack 1 to %d levels short, with two spare spacers per missing level under the weight: the wide part stays "
-        "at least %.2f above the rib tops (must be > 0)" % (N - 1, worstShort))
-    bad += worstShort <= 0
 
     # 4. clamp force against the need, at the top level (the levels below also carry the stack above them)
     Ep = M["PetgE"][1]                               # stiffer body: more force to flatten (conservative)
@@ -545,7 +598,7 @@ def Check(parts, cart, lv, L, p):
     landA = math.pi * (landOut ** 2 - landIn ** 2)
     bbG = M["BBGrain"] * 0.06479891
     packKg = M["BBPerPack"] * bbG / 1000
-    level = (plate.Volume * M["SteelDensity"] + (body.Volume + spacer.Volume) * M["PetgDensity"]) / 1000
+    level = (plate.Volume * M["SteelDensity"] + body.Volume * M["PetgDensity"] + ring.Volume * M["AcrylicDensity"]) / 1000
     Log("4. Clamp force (dead weight, steel BBs in a printed PETG shell):")
     Log("  weight: shell %.0f g (solid) + BBs %.0f..%.0f g (cavity %.1f cm^3 x steel %.2f x packing %.2f..%.2f) = "
         "%.0f..%.0f g: %.2f..%.2f N, %.4f..%.4f MPa on the %.0f mm^2 land" % (
@@ -576,10 +629,6 @@ def Check(parts, cart, lv, L, p):
     Log("  springback once the stack is taken apart, upper bound (plate and body as separate rings, no composite action): "
         "the plate's %.2f saddle returns to %.3f; the weight stays on %.0f h (full cure)" % (
             M["PlateSaddle"], M["PlateSaddle"] * kPl / (kPl + kBo), M["CureS"] / 3600))
-    lever = landIn - (p["SleeveID"] + p["SleeveOD"]) / 4
-    mBr = fMax / (2 * math.pi * p["SleeveOD"] / 2) * lever
-    Log("  a spacer also presses the body's sleeve: the %.1f roof over the collar pocket bends by at most %.2f MPa if the "
-        "sleeve took the whole weight" % (bridgeT, 6 * mBr / bridgeT ** 2))
 
     # 5. adhesive: dose, squeeze-out, working time
     Log("5. Adhesive (J-B Weld Original), laid by the stencil:")
@@ -602,7 +651,7 @@ def Check(parts, cart, lv, L, p):
             rIn, p["PlateT"], notch, rOut, gap, gap - rOut))
     bad += rIn >= p["PlateT"] or rIn >= notch or gap - rOut < 0.3
     dRelief = base.distToShape(Part.Vertex(V(landIn, 0, L["PlateTop"])))[0]
-    Log("  the land's inner edge is %.2f from the nearest jig face (relief groove %.1f deep below every seat)" % (
+    Log("  the land's inner edge is %.2f from the nearest jig face (groove %.1f deep under the bottom plate, an open ring under the others)" % (
         dRelief, J["GrooveDepth"]))
     bad += dRelief < 1.0
     build = N * M["LevelS"]
@@ -613,7 +662,7 @@ def Check(parts, cart, lv, L, p):
 
     # 6. print: bed, orientation, overhangs
     Log("6. Print (Bambu P1S %.0f bed, no supports, PETG):" % J["PrintBed"])
-    for name, s, flip in (("base", base, False), ("spacer", spacer, False), ("weight", weight, True),
+    for name, s, flip in (("base", base, False), ("weight", weight, True),
                           ("stencil", stencil, False)):
         q = PrintPose(s, flip)
         bb_ = q.BoundBox
@@ -624,8 +673,8 @@ def Check(parts, cart, lv, L, p):
                 name, "upside down" if flip else "as used", bb_.XLength, bb_.YLength, bb_.ZLength,
                 "yes" if four <= J["PrintBed"] else "no", four, ang, "" if z is None else " at z %.2f" % z))
         bad += max(bb_.XLength, bb_.YLength, bb_.ZLength) > J["PrintBed"] or ang > 45.0 + 1e-3
-    for name, s in (("weight printed as used", weight), ("spacer printed upside down", spacer)):
-        ang, _ = Overhangs(PrintPose(s, name.startswith("spacer")))
+    for name, s in (("weight printed as used", weight), ("base printed upside down", base)):
+        ang, _ = Overhangs(PrintPose(s, name.startswith("base")))
         Log("  control: the %s shows a %.1f deg ceiling (must be > 45: the check sees it)" % (name, ang))
         bad += ang <= 45.0
 
@@ -667,28 +716,31 @@ def Main():
     cart, lv, p = Cartridge()
     L = Levels(p, lv)
     base, bk = BuildBase(p, L)
-    spacer, sk = BuildSpacer(p, L)
+    ring = BuildRing(p)
     weight, wk = BuildWeight(p, L["StackTop"])
     stencil, tk = BuildStencil(p)
     t = M["PrintDiaTol"] / 2
     wk["offset"] = (J["WeightBoreClear"] + 2 * t) + (J["BoreClear"] + 2 * t)
     wk["cavity"] = Revolved(WeightProfile(p, L["StackTop"])[1]).Volume
     Log("Plate bond jig (issue 524), generated by tools/build_plate_jig.py")
-    Log("Base: OD %.1f, spigot r %.2f, %d ribs of %.0f deg at r %.2f; spacer: OD %.1f, bore r %.2f, %.1f thick; weight: "
-        "OD %.1f, neck r %.1f" % (2 * bk["ro"], bk["rs"], J["RibCount"], J["RibSpanDeg"], bk["ri"], 2 * J["SpacerR"],
-                                  sk["rb"], L["SpacerT"], 2 * J["WeightR"], J["NeckR"]))
-    bad = Check(dict(base=base, bk=bk, spacer=spacer, sk=sk, weight=weight, wk=wk, stencil=stencil, tk=tk),
+    Log("Base: OD %.1f, spigot r %.2f, %d ribs of %.0f deg at r %.2f; ring: OD %.1f, ID %.1f, %.3f acrylic; weight: "
+        "OD %.1f, neck r %.1f" % (2 * bk["ro"], bk["rs"], J["RibCount"], J["RibSpanDeg"], bk["ri"], 2 * RingDims(p)[1],
+                                  2 * RingDims(p)[0], J["RingT"], 2 * J["WeightR"], J["NeckR"]))
+    bad = Check(dict(base=base, bk=bk, ring=ring, weight=weight, wk=wk, stencil=stencil, tk=tk),
                 cart, lv, L, p)
     os.makedirs(Out, exist_ok=True)
     for old in os.listdir(Out):                        # a renamed or retired export must not linger
-        if old.endswith(".step"):
+        if old.endswith((".step", ".dxf")):
             os.remove(os.path.join(Out, old))
     if not bad:
         Log("Exports (print orientation):")
         Export("PlateBondJig-Base.step", base, False)
-        Export("PlateBondJig-Spacer.step", spacer, False)
         Export("PlateBondJig-Weight.step", weight, True)
         Export("PlateBondJig-Stencil.step", stencil, False)
+        Log("Laser files (cast acrylic, 1/8 in):")
+        RingDxf(p, os.path.join(Out, "PlateBondJig-Ring.dxf"))
+        for w, h, n, name in M["Sheets"]:
+            RingDxf(p, os.path.join(Out, name), w, h, n)
         doc = FreeCAD.newDocument("PlateBondJig")
         doc.addObject("Part::Feature", "Base").Shape = base
         doc.addObject("Part::Feature", "Weight").Shape = weight
@@ -697,7 +749,7 @@ def Main():
             doc.addObject("Part::Feature", "Plate%02d" % (i + 1)).Shape = Moved(cart["Plate"], dz)
             doc.addObject("Part::Feature", "Body%02d" % (i + 1)).Shape = Moved(cart["Body"], dz)
             if i < J["Levels"] - 1:
-                doc.addObject("Part::Feature", "Spacer%02d" % (i + 1)).Shape = Moved(spacer, dz + L["BodyBottom"])
+                doc.addObject("Part::Feature", "Ring%02d" % (i + 1)).Shape = Moved(ring, dz + L["BodyBottom"])
         doc.recompute()
         doc.saveAs(os.path.join(Out, "PlateBondJig.FCStd"))
         FreeCAD.closeDocument(doc.Name)
