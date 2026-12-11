@@ -92,4 +92,10 @@ The source's filter cartridge, mask and latch test files (groups 6 to 8) are not
 
 ## License
 
-None yet (on hold).
+The files in this folder are licensed by the designer's agreement of 2026-12-11, as mapped in the repository's `REUSE.toml`, which also gives the copyright holders:
+
+- CAD files and renders: CERN-OHL-S-2.0.
+- Scripts (`09_head_proposal/tools/*.py`): GPL-3.0-or-later.
+- This README, the archived drafts and the archived BoM: CC-BY-SA-4.0.
+
+The license texts are in `LICENSES/`, and `LICENSE` at the repository root explains the split.
