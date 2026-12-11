@@ -742,14 +742,14 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <circle cx="252.09" cy="143.23" r="0.45" fill="#000"/>
 <circle cx="269.3" cy="143.23" r="2.7" fill="#fff" stroke="#000" stroke-width="0.25"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: upper module, on the bench (steps 4 to 8)</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-07, issues #408 and #350, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-11, issues #408, #350 and #527, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 4 of 6</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">4  Mid ring</text>
 <text x="10.7" y="59.21" font-size="2.6" text-anchor="middle" font-weight="bold">4</text>
 <text x="10.7" y="65.49" font-size="2.6" text-anchor="middle" font-weight="bold">17</text>
 <text x="89.3" y="56.51" font-size="2.6" text-anchor="middle" font-weight="bold">5</text>
 <text x="8" y="88.5" font-size="2.15">-</text>
-<text x="10" y="88.5" font-size="2.15">2 long rails (5, 457 (18); drill Ø5.5 through,</text>
+<text x="10" y="88.5" font-size="2.15">2 long rails (5, 457 (18); drill Ø6.5 through,</text>
 <text x="10" y="91.25" font-size="2.15">10 from ends) along the side walls, 2 short</text>
 <text x="10" y="94" font-size="2.15">(4, 302.9 (11 15/16)) between them; 4 brackets</text>
 <text x="10" y="96.76" font-size="2.15">(17) in the inside corners, kit T-nuts in</text>
@@ -763,7 +763,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="10" y="114.27" font-size="2.15">T-nuts per long rail, 5 per short (24), for</text>
 <text x="10" y="117.02" font-size="2.15">steps 5 and 6.</text>
 <text x="8" y="120.27" font-size="2.15">-</text>
-<text x="10" y="120.27" font-size="2.15">The studs pass the long rails' Ø5.5 holes in</text>
+<text x="10" y="120.27" font-size="2.15">The studs pass the long rails' Ø6.5 holes in</text>
 <text x="10" y="123.02" font-size="2.15">step 9.</text>
 <text x="96" y="26" font-size="2.9" font-weight="bold">5  Upper plate</text>
 <text x="177.3" y="48.87" font-size="2.6" text-anchor="middle" font-weight="bold">7</text>
@@ -778,7 +778,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="186.7" y="66.85" font-size="2.6" text-anchor="middle" font-weight="bold">2</text>
 <text x="186.7" y="79.8" font-size="2.6" text-anchor="middle" font-weight="bold">17</text>
 <text x="184" y="88.5" font-size="2.15">-</text>
-<text x="186" y="88.5" font-size="2.15">4 upper posts (2, 150.2 (5 29/32)), the Ø5.5</text>
+<text x="186" y="88.5" font-size="2.15">4 upper posts (2, 150.2 (5 29/32)), the Ø6.5</text>
 <text x="186" y="91.25" font-size="2.15">socket down, over the plate's corner holes; a</text>
 <text x="186" y="94" font-size="2.15">loose stud as a pin lines each one up.</text>
 <text x="184" y="97.26" font-size="2.15">-</text>
@@ -858,7 +858,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="269.3" y="144.18" font-size="2.6" text-anchor="middle" font-weight="bold">5</text>
 <text x="218" y="162.5" font-size="2.15">-</text>
 <text x="220" y="162.5" font-size="2.15">Like the mid ring (5, 4; 4</text>
-<text x="220" y="165.25" font-size="2.15">brackets). 4 x M5 x 35</text>
+<text x="220" y="165.25" font-size="2.15">brackets). 4 x M6 x 35</text>
 <text x="220" y="168" font-size="2.15">through its holes into the</text>
 <text x="220" y="170.76" font-size="2.15">post tops: the lid comes off</text>
 <text x="220" y="173.51" font-size="2.15">alone with these.</text>

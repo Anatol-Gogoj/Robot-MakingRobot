@@ -31,107 +31,107 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="0" y="0" width="215.9" height="279.4" fill="#fff"/>
 <rect class="frame" x="19" y="10" width="186.9" height="259.4"/>
 <path class="sg" d="M19 262.2 L205.9 262.2"/>
-<path class="zl" d="M23 109.85 L201.9 109.85"/>
-<path class="zl" d="M23 140.85 L201.9 140.85"/>
-<path class="zl" d="M23 161.35 L201.9 161.35"/>
-<rect x="45.5" y="162.95" width="0.16" height="3.4" fill="#DDDDDD" stroke="none"/>
-<rect x="45.66" y="162.95" width="37.25" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M45.66 162.95 L82.91 162.95 L82.91 166.35 L45.66 166.35 L45.66 162.95"/>
-<rect x="83.15" y="162.95" width="37.25" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M83.15 162.95 L120.4 162.95 L120.4 166.35 L83.15 166.35 L83.15 162.95"/>
-<rect x="120.64" y="162.95" width="6.36" height="3.4" fill="#DDDDDD" stroke="none"/>
-<path class="sg" d="M45.5 162.95 L127 162.95 L127 166.35 L45.5 166.35 L45.5 162.95"/>
-<path class="ck" d="M130 162.65 L134 162.65 L134 166.65 L130 166.65 L130 162.65"/>
-<rect x="31.4" y="169.35" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
-<path class="ck" d="M130 169.25 L134 169.25 L134 173.25 L130 173.25 L130 169.25"/>
-<path class="ck" d="M135.6 169.25 L139.6 169.25 L139.6 173.25 L135.6 173.25 L135.6 169.25"/>
-<path class="sg" d="M23 174.55 L201.9 174.55"/>
-<rect x="45.5" y="176.15" width="0.16" height="3.4" fill="#DDDDDD" stroke="none"/>
-<rect x="45.66" y="176.15" width="37.25" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M45.66 176.15 L82.91 176.15 L82.91 179.55 L45.66 179.55 L45.66 176.15"/>
-<rect x="83.15" y="176.15" width="37.25" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M83.15 176.15 L120.4 176.15 L120.4 179.55 L83.15 179.55 L83.15 176.15"/>
-<rect x="120.64" y="176.15" width="6.36" height="3.4" fill="#DDDDDD" stroke="none"/>
-<path class="sg" d="M45.5 176.15 L127 176.15 L127 179.55 L45.5 179.55 L45.5 176.15"/>
-<path class="ck" d="M130 175.85 L134 175.85 L134 179.85 L130 179.85 L130 175.85"/>
-<rect x="31.4" y="182.55" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
-<path class="ck" d="M130 182.45 L134 182.45 L134 186.45 L130 186.45 L130 182.45"/>
-<path class="ck" d="M135.6 182.45 L139.6 182.45 L139.6 186.45 L135.6 186.45 L135.6 182.45"/>
-<path class="sg" d="M23 187.75 L201.9 187.75"/>
-<rect x="45.5" y="189.35" width="0.16" height="3.4" fill="#DDDDDD" stroke="none"/>
-<rect x="45.66" y="189.35" width="33.99" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M45.66 189.35 L79.65 189.35 L79.65 192.75 L45.66 192.75 L45.66 189.35"/>
-<rect x="79.89" y="189.35" width="33.99" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M79.89 189.35 L113.88 189.35 L113.88 192.75 L79.89 192.75 L79.89 189.35"/>
-<rect x="114.12" y="189.35" width="12.24" height="3.4" fill="#EEDD88" stroke="none"/>
-<path class="sg" d="M114.12 189.35 L126.37 189.35 L126.37 192.75 L114.12 192.75 L114.12 189.35"/>
-<rect x="126.61" y="189.35" width="0.39" height="3.4" fill="#DDDDDD" stroke="none"/>
-<path class="sg" d="M45.5 189.35 L127 189.35 L127 192.75 L45.5 192.75 L45.5 189.35"/>
-<path class="ck" d="M130 189.05 L134 189.05 L134 193.05 L130 193.05 L130 189.05"/>
-<rect x="31.4" y="195.75" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
-<path class="ck" d="M130 195.65 L134 195.65 L134 199.65 L130 199.65 L130 195.65"/>
-<path class="ck" d="M135.6 195.65 L139.6 195.65 L139.6 199.65 L135.6 199.65 L135.6 195.65"/>
-<rect x="31.4" y="202.35" width="4.6" height="3.8" fill="#EEDD88" stroke="none"/>
-<path class="ck" d="M130 202.25 L134 202.25 L134 206.25 L130 206.25 L130 202.25"/>
-<path class="sg" d="M23 207.55 L201.9 207.55"/>
-<rect x="45.5" y="209.15" width="0.16" height="3.4" fill="#DDDDDD" stroke="none"/>
-<rect x="45.66" y="209.15" width="24.69" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M45.66 209.15 L70.35 209.15 L70.35 212.55 L45.66 212.55 L45.66 209.15"/>
-<rect x="70.59" y="209.15" width="24.69" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M70.59 209.15 L95.28 209.15 L95.28 212.55 L70.59 212.55 L70.59 209.15"/>
-<rect x="95.52" y="209.15" width="24.69" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M95.52 209.15 L120.21 209.15 L120.21 212.55 L95.52 212.55 L95.52 209.15"/>
-<rect x="120.46" y="209.15" width="6.54" height="3.4" fill="#DDDDDD" stroke="none"/>
-<path class="sg" d="M45.5 209.15 L127 209.15 L127 212.55 L45.5 212.55 L45.5 209.15"/>
-<path class="ck" d="M130 208.85 L134 208.85 L134 212.85 L130 212.85 L130 208.85"/>
-<rect x="31.4" y="215.55" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
-<path class="ck" d="M130 215.45 L134 215.45 L134 219.45 L130 219.45 L130 215.45"/>
-<path class="ck" d="M135.6 215.45 L139.6 215.45 L139.6 219.45 L135.6 219.45 L135.6 215.45"/>
-<path class="ck" d="M141.2 215.45 L145.2 215.45 L145.2 219.45 L141.2 219.45 L141.2 215.45"/>
-<path class="sg" d="M23 220.75 L201.9 220.75"/>
-<rect x="45.5" y="222.35" width="0.16" height="3.4" fill="#DDDDDD" stroke="none"/>
-<rect x="45.66" y="222.35" width="24.69" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M45.66 222.35 L70.35 222.35 L70.35 225.75 L45.66 225.75 L45.66 222.35"/>
-<rect x="70.59" y="222.35" width="24.69" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M70.59 222.35 L95.28 222.35 L95.28 225.75 L70.59 225.75 L70.59 222.35"/>
-<rect x="95.52" y="222.35" width="24.69" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M95.52 222.35 L120.21 222.35 L120.21 225.75 L95.52 225.75 L95.52 222.35"/>
-<rect x="120.46" y="222.35" width="6.54" height="3.4" fill="#DDDDDD" stroke="none"/>
-<path class="sg" d="M45.5 222.35 L127 222.35 L127 225.75 L45.5 225.75 L45.5 222.35"/>
-<path class="ck" d="M130 222.05 L134 222.05 L134 226.05 L130 226.05 L130 222.05"/>
-<rect x="31.4" y="228.75" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
-<path class="ck" d="M130 228.65 L134 228.65 L134 232.65 L130 232.65 L130 228.65"/>
-<path class="ck" d="M135.6 228.65 L139.6 228.65 L139.6 232.65 L135.6 232.65 L135.6 228.65"/>
-<path class="ck" d="M141.2 228.65 L145.2 228.65 L145.2 232.65 L141.2 232.65 L141.2 228.65"/>
-<path class="sg" d="M23 233.95 L201.9 233.95"/>
-<rect x="45.5" y="235.55" width="0.16" height="3.4" fill="#DDDDDD" stroke="none"/>
-<rect x="45.66" y="235.55" width="12.24" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M45.66 235.55 L57.91 235.55 L57.91 238.95 L45.66 238.95 L45.66 235.55"/>
-<rect x="58.15" y="235.55" width="12.24" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M58.15 235.55 L70.39 235.55 L70.39 238.95 L58.15 238.95 L58.15 235.55"/>
-<rect x="70.64" y="235.55" width="12.24" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M70.64 235.55 L82.88 235.55 L82.88 238.95 L70.64 238.95 L70.64 235.55"/>
-<rect x="83.13" y="235.55" width="7.01" height="3.4" fill="#EEDD88" stroke="none"/>
-<path class="sg" d="M83.13 235.55 L90.14 235.55 L90.14 238.95 L83.13 238.95 L83.13 235.55"/>
-<rect x="90.38" y="235.55" width="7.01" height="3.4" fill="#EEDD88" stroke="none"/>
-<path class="sg" d="M90.38 235.55 L97.39 235.55 L97.39 238.95 L90.38 238.95 L90.38 235.55"/>
-<rect x="97.63" y="235.55" width="7.01" height="3.4" fill="#EEDD88" stroke="none"/>
-<path class="sg" d="M97.63 235.55 L104.64 235.55 L104.64 238.95 L97.63 238.95 L97.63 235.55"/>
-<rect x="104.89" y="235.55" width="7.01" height="3.4" fill="#EEDD88" stroke="none"/>
-<path class="sg" d="M104.89 235.55 L111.9 235.55 L111.9 238.95 L104.89 238.95 L104.89 235.55"/>
-<rect x="112.14" y="235.55" width="14.86" height="3.4" fill="#DDDDDD" stroke="none"/>
-<path class="sg" d="M45.5 235.55 L127 235.55 L127 238.95 L45.5 238.95 L45.5 235.55"/>
-<path class="ck" d="M130 235.25 L134 235.25 L134 239.25 L130 239.25 L130 235.25"/>
-<rect x="31.4" y="241.95" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
-<path class="ck" d="M130 241.85 L134 241.85 L134 245.85 L130 245.85 L130 241.85"/>
-<path class="ck" d="M135.6 241.85 L139.6 241.85 L139.6 245.85 L135.6 245.85 L135.6 241.85"/>
-<path class="ck" d="M141.2 241.85 L145.2 241.85 L145.2 245.85 L141.2 245.85 L141.2 241.85"/>
-<rect x="31.4" y="248.55" width="4.6" height="3.8" fill="#EEDD88" stroke="none"/>
-<path class="ck" d="M130 248.45 L134 248.45 L134 252.45 L130 252.45 L130 248.45"/>
-<path class="ck" d="M135.6 248.45 L139.6 248.45 L139.6 252.45 L135.6 252.45 L135.6 248.45"/>
-<path class="ck" d="M141.2 248.45 L145.2 248.45 L145.2 252.45 L141.2 252.45 L141.2 248.45"/>
-<path class="ck" d="M146.8 248.45 L150.8 248.45 L150.8 252.45 L146.8 252.45 L146.8 248.45"/>
-<path class="sg" d="M23 253.75 L201.9 253.75"/>
+<path class="zl" d="M23 115.55 L201.9 115.55"/>
+<path class="zl" d="M23 146.55 L201.9 146.55"/>
+<path class="zl" d="M23 167.05 L201.9 167.05"/>
+<rect x="45.5" y="168.65" width="0.16" height="3.4" fill="#DDDDDD" stroke="none"/>
+<rect x="45.66" y="168.65" width="37.25" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M45.66 168.65 L82.91 168.65 L82.91 172.05 L45.66 172.05 L45.66 168.65"/>
+<rect x="83.15" y="168.65" width="37.25" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M83.15 168.65 L120.4 168.65 L120.4 172.05 L83.15 172.05 L83.15 168.65"/>
+<rect x="120.64" y="168.65" width="6.36" height="3.4" fill="#DDDDDD" stroke="none"/>
+<path class="sg" d="M45.5 168.65 L127 168.65 L127 172.05 L45.5 172.05 L45.5 168.65"/>
+<path class="ck" d="M130 168.35 L134 168.35 L134 172.35 L130 172.35 L130 168.35"/>
+<rect x="31.4" y="175.05" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
+<path class="ck" d="M130 174.95 L134 174.95 L134 178.95 L130 178.95 L130 174.95"/>
+<path class="ck" d="M135.6 174.95 L139.6 174.95 L139.6 178.95 L135.6 178.95 L135.6 174.95"/>
+<path class="sg" d="M23 180.25 L201.9 180.25"/>
+<rect x="45.5" y="181.85" width="0.16" height="3.4" fill="#DDDDDD" stroke="none"/>
+<rect x="45.66" y="181.85" width="37.25" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M45.66 181.85 L82.91 181.85 L82.91 185.25 L45.66 185.25 L45.66 181.85"/>
+<rect x="83.15" y="181.85" width="37.25" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M83.15 181.85 L120.4 181.85 L120.4 185.25 L83.15 185.25 L83.15 181.85"/>
+<rect x="120.64" y="181.85" width="6.36" height="3.4" fill="#DDDDDD" stroke="none"/>
+<path class="sg" d="M45.5 181.85 L127 181.85 L127 185.25 L45.5 185.25 L45.5 181.85"/>
+<path class="ck" d="M130 181.55 L134 181.55 L134 185.55 L130 185.55 L130 181.55"/>
+<rect x="31.4" y="188.25" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
+<path class="ck" d="M130 188.15 L134 188.15 L134 192.15 L130 192.15 L130 188.15"/>
+<path class="ck" d="M135.6 188.15 L139.6 188.15 L139.6 192.15 L135.6 192.15 L135.6 188.15"/>
+<path class="sg" d="M23 193.45 L201.9 193.45"/>
+<rect x="45.5" y="195.05" width="0.16" height="3.4" fill="#DDDDDD" stroke="none"/>
+<rect x="45.66" y="195.05" width="33.99" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M45.66 195.05 L79.65 195.05 L79.65 198.45 L45.66 198.45 L45.66 195.05"/>
+<rect x="79.89" y="195.05" width="33.99" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M79.89 195.05 L113.88 195.05 L113.88 198.45 L79.89 198.45 L79.89 195.05"/>
+<rect x="114.12" y="195.05" width="12.24" height="3.4" fill="#EEDD88" stroke="none"/>
+<path class="sg" d="M114.12 195.05 L126.37 195.05 L126.37 198.45 L114.12 198.45 L114.12 195.05"/>
+<rect x="126.61" y="195.05" width="0.39" height="3.4" fill="#DDDDDD" stroke="none"/>
+<path class="sg" d="M45.5 195.05 L127 195.05 L127 198.45 L45.5 198.45 L45.5 195.05"/>
+<path class="ck" d="M130 194.75 L134 194.75 L134 198.75 L130 198.75 L130 194.75"/>
+<rect x="31.4" y="201.45" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
+<path class="ck" d="M130 201.35 L134 201.35 L134 205.35 L130 205.35 L130 201.35"/>
+<path class="ck" d="M135.6 201.35 L139.6 201.35 L139.6 205.35 L135.6 205.35 L135.6 201.35"/>
+<rect x="31.4" y="208.05" width="4.6" height="3.8" fill="#EEDD88" stroke="none"/>
+<path class="ck" d="M130 207.95 L134 207.95 L134 211.95 L130 211.95 L130 207.95"/>
+<path class="sg" d="M23 213.25 L201.9 213.25"/>
+<rect x="45.5" y="214.85" width="0.16" height="3.4" fill="#DDDDDD" stroke="none"/>
+<rect x="45.66" y="214.85" width="24.69" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M45.66 214.85 L70.35 214.85 L70.35 218.25 L45.66 218.25 L45.66 214.85"/>
+<rect x="70.59" y="214.85" width="24.69" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M70.59 214.85 L95.28 214.85 L95.28 218.25 L70.59 218.25 L70.59 214.85"/>
+<rect x="95.52" y="214.85" width="24.69" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M95.52 214.85 L120.21 214.85 L120.21 218.25 L95.52 218.25 L95.52 214.85"/>
+<rect x="120.46" y="214.85" width="6.54" height="3.4" fill="#DDDDDD" stroke="none"/>
+<path class="sg" d="M45.5 214.85 L127 214.85 L127 218.25 L45.5 218.25 L45.5 214.85"/>
+<path class="ck" d="M130 214.55 L134 214.55 L134 218.55 L130 218.55 L130 214.55"/>
+<rect x="31.4" y="221.25" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
+<path class="ck" d="M130 221.15 L134 221.15 L134 225.15 L130 225.15 L130 221.15"/>
+<path class="ck" d="M135.6 221.15 L139.6 221.15 L139.6 225.15 L135.6 225.15 L135.6 221.15"/>
+<path class="ck" d="M141.2 221.15 L145.2 221.15 L145.2 225.15 L141.2 225.15 L141.2 221.15"/>
+<path class="sg" d="M23 226.45 L201.9 226.45"/>
+<rect x="45.5" y="228.05" width="0.16" height="3.4" fill="#DDDDDD" stroke="none"/>
+<rect x="45.66" y="228.05" width="24.69" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M45.66 228.05 L70.35 228.05 L70.35 231.45 L45.66 231.45 L45.66 228.05"/>
+<rect x="70.59" y="228.05" width="24.69" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M70.59 228.05 L95.28 228.05 L95.28 231.45 L70.59 231.45 L70.59 228.05"/>
+<rect x="95.52" y="228.05" width="24.69" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M95.52 228.05 L120.21 228.05 L120.21 231.45 L95.52 231.45 L95.52 228.05"/>
+<rect x="120.46" y="228.05" width="6.54" height="3.4" fill="#DDDDDD" stroke="none"/>
+<path class="sg" d="M45.5 228.05 L127 228.05 L127 231.45 L45.5 231.45 L45.5 228.05"/>
+<path class="ck" d="M130 227.75 L134 227.75 L134 231.75 L130 231.75 L130 227.75"/>
+<rect x="31.4" y="234.45" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
+<path class="ck" d="M130 234.35 L134 234.35 L134 238.35 L130 238.35 L130 234.35"/>
+<path class="ck" d="M135.6 234.35 L139.6 234.35 L139.6 238.35 L135.6 238.35 L135.6 234.35"/>
+<path class="ck" d="M141.2 234.35 L145.2 234.35 L145.2 238.35 L141.2 238.35 L141.2 234.35"/>
+<path class="sg" d="M23 239.65 L201.9 239.65"/>
+<rect x="45.5" y="241.25" width="0.16" height="3.4" fill="#DDDDDD" stroke="none"/>
+<rect x="45.66" y="241.25" width="12.24" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M45.66 241.25 L57.91 241.25 L57.91 244.65 L45.66 244.65 L45.66 241.25"/>
+<rect x="58.15" y="241.25" width="12.24" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M58.15 241.25 L70.39 241.25 L70.39 244.65 L58.15 244.65 L58.15 241.25"/>
+<rect x="70.64" y="241.25" width="12.24" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M70.64 241.25 L82.88 241.25 L82.88 244.65 L70.64 244.65 L70.64 241.25"/>
+<rect x="83.13" y="241.25" width="7.01" height="3.4" fill="#EEDD88" stroke="none"/>
+<path class="sg" d="M83.13 241.25 L90.14 241.25 L90.14 244.65 L83.13 244.65 L83.13 241.25"/>
+<rect x="90.38" y="241.25" width="7.01" height="3.4" fill="#EEDD88" stroke="none"/>
+<path class="sg" d="M90.38 241.25 L97.39 241.25 L97.39 244.65 L90.38 244.65 L90.38 241.25"/>
+<rect x="97.63" y="241.25" width="7.01" height="3.4" fill="#EEDD88" stroke="none"/>
+<path class="sg" d="M97.63 241.25 L104.64 241.25 L104.64 244.65 L97.63 244.65 L97.63 241.25"/>
+<rect x="104.89" y="241.25" width="7.01" height="3.4" fill="#EEDD88" stroke="none"/>
+<path class="sg" d="M104.89 241.25 L111.9 241.25 L111.9 244.65 L104.89 244.65 L104.89 241.25"/>
+<rect x="112.14" y="241.25" width="14.86" height="3.4" fill="#DDDDDD" stroke="none"/>
+<path class="sg" d="M45.5 241.25 L127 241.25 L127 244.65 L45.5 244.65 L45.5 241.25"/>
+<path class="ck" d="M130 240.95 L134 240.95 L134 244.95 L130 244.95 L130 240.95"/>
+<rect x="31.4" y="247.65" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
+<path class="ck" d="M130 247.55 L134 247.55 L134 251.55 L130 251.55 L130 247.55"/>
+<path class="ck" d="M135.6 247.55 L139.6 247.55 L139.6 251.55 L135.6 251.55 L135.6 247.55"/>
+<path class="ck" d="M141.2 247.55 L145.2 247.55 L145.2 251.55 L141.2 251.55 L141.2 247.55"/>
+<rect x="31.4" y="254.25" width="4.6" height="3.8" fill="#EEDD88" stroke="none"/>
+<path class="ck" d="M130 254.15 L134 254.15 L134 258.15 L130 258.15 L130 254.15"/>
+<path class="ck" d="M135.6 254.15 L139.6 254.15 L139.6 258.15 L135.6 258.15 L135.6 254.15"/>
+<path class="ck" d="M141.2 254.15 L145.2 254.15 L145.2 258.15 L141.2 258.15 L141.2 254.15"/>
+<path class="ck" d="M146.8 254.15 L150.8 254.15 L150.8 258.15 L146.8 258.15 L146.8 254.15"/>
+<path class="sg" d="M23 259.45 L201.9 259.45"/>
 <text x="23" y="17" font-size="4.2" font-weight="bold">Cut list: 2020 extrusion and DIN rails</text>
 <text x="201.9" y="266.4" font-size="2.8" text-anchor="end" font-weight="bold">Page 1 of 2</text>
 <text x="23" y="266.4" font-size="2.1">RMR control box, sheet 6: cut list, 2020 and DIN rails. Continued overleaf.</text>
@@ -159,179 +159,181 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="41" y="74.45" font-size="2.25">Work down the Stops table, longest first. Each stick lists its pieces longest first, so one stop setting serves every stick that carries</text>
 <text x="41" y="77.3" font-size="2.25">that length. Cut equal parts against one stop: the plates set the squareness. Tick each piece's box as it comes off the saw.</text>
 <text x="23" y="81.15" font-size="2.25" font-weight="bold">Ends</text>
-<text x="41" y="81.15" font-size="2.25">Deburr both ends and mark each piece with its part and stick. Tap M5: drill 4.2 mm, then the M5 x 0.8 hand tap. Ø5.5 holes: the 7/32 in</text>
-<text x="41" y="84" font-size="2.25">drill (bom_frame.csv, Tools).</text>
-<text x="23" y="87.85" font-size="2.25" font-weight="bold">Bonds</text>
-<text x="41" y="87.85" font-size="2.25">Box only, after cutting: one M5 bond hole, drilled and tapped through the slot floor into the core, in each lower post (4), bottom ring</text>
-<text x="41" y="90.7" font-size="2.25">rail (4), mid ring rail (4), upper post (4), lid ring rail (4) (sheet 4, PE bonding).</text>
-<text x="23" y="94.55" font-size="2.25" font-weight="bold">DIN rails</text>
-<text x="41" y="94.55" font-size="2.25">Overleaf. Hacksaw. Square one factory end, mark each piece from the squared end with the try square, cut on the waste side of the line</text>
-<text x="41" y="97.4" font-size="2.25">and file to it. A cut and its filing may take up to 3 mm.</text>
-<text x="23" y="104.25" font-size="3" font-weight="bold">Stops, 2020 (B and P sticks), longest first</text>
-<text x="23" y="108.65" font-size="2.3" font-weight="bold">Stop mm</text>
-<text x="51" y="108.65" font-size="2.3" text-anchor="end" font-weight="bold">in</text>
-<text x="68" y="108.65" font-size="2.3" text-anchor="end" font-weight="bold">1/32 in</text>
-<text x="73" y="108.65" font-size="2.3" font-weight="bold">Pieces</text>
-<text x="88" y="108.65" font-size="2.3" font-weight="bold">Sticks</text>
-<text x="112" y="108.65" font-size="2.3" font-weight="bold">Part</text>
-<text x="40" y="113.15" font-size="2.4" text-anchor="end" font-weight="bold">457</text>
-<text x="51" y="113.15" font-size="2.4" text-anchor="end">17.99</text>
-<text x="68" y="113.15" font-size="2.4" text-anchor="end">18</text>
-<text x="73" y="113.15" font-size="2.4">4</text>
-<text x="88" y="113.15" font-size="2.4">B1, B2</text>
-<text x="112" y="113.15" font-size="2.4">Mid and lid ring, long</text>
-<text x="40" y="116.45" font-size="2.4" text-anchor="end" font-weight="bold">417</text>
-<text x="51" y="116.45" font-size="2.4" text-anchor="end">16.42</text>
-<text x="68" y="116.45" font-size="2.4" text-anchor="end">16 13/32</text>
-<text x="73" y="116.45" font-size="2.4">2</text>
-<text x="88" y="116.45" font-size="2.4">B3</text>
-<text x="112" y="116.45" font-size="2.4">Bottom ring, long</text>
-<text x="40" y="119.75" font-size="2.4" text-anchor="end" font-weight="bold">408</text>
-<text x="51" y="119.75" font-size="2.4" text-anchor="end">16.06</text>
-<text x="68" y="119.75" font-size="2.4" text-anchor="end">16 1/16</text>
-<text x="73" y="119.75" font-size="2.4">2</text>
-<text x="88" y="119.75" font-size="2.4">P1</text>
-<text x="112" y="119.75" font-size="2.4">Rail (top, bottom)</text>
-<text x="40" y="123.05" font-size="2.4" text-anchor="end" font-weight="bold">302.9</text>
-<text x="51" y="123.05" font-size="2.4" text-anchor="end">11.93</text>
-<text x="68" y="123.05" font-size="2.4" text-anchor="end">11 15/16</text>
-<text x="73" y="123.05" font-size="2.4">6</text>
-<text x="88" y="123.05" font-size="2.4">B4, B5</text>
-<text x="112" y="123.05" font-size="2.4">Ring rail, short</text>
-<text x="40" y="126.35" font-size="2.4" text-anchor="end" font-weight="bold">228</text>
-<text x="51" y="126.35" font-size="2.4" text-anchor="end">8.98</text>
-<text x="68" y="126.35" font-size="2.4" text-anchor="end">8 31/32</text>
-<text x="73" y="126.35" font-size="2.4">2</text>
-<text x="88" y="126.35" font-size="2.4">P2</text>
-<text x="112" y="126.35" font-size="2.4">Spine</text>
-<text x="40" y="129.65" font-size="2.4" text-anchor="end" font-weight="bold">188</text>
-<text x="51" y="129.65" font-size="2.4" text-anchor="end">7.40</text>
-<text x="68" y="129.65" font-size="2.4" text-anchor="end">7 13/32</text>
-<text x="73" y="129.65" font-size="2.4">2</text>
-<text x="88" y="129.65" font-size="2.4">P2</text>
-<text x="112" y="129.65" font-size="2.4">Post (left, right)</text>
-<text x="40" y="132.95" font-size="2.4" text-anchor="end" font-weight="bold">150.2</text>
-<text x="51" y="132.95" font-size="2.4" text-anchor="end">5.91</text>
-<text x="68" y="132.95" font-size="2.4" text-anchor="end">5 29/32</text>
-<text x="73" y="132.95" font-size="2.4">4</text>
-<text x="88" y="132.95" font-size="2.4">B3, B6</text>
-<text x="112" y="132.95" font-size="2.4">Upper post</text>
-<text x="40" y="136.25" font-size="2.4" text-anchor="end" font-weight="bold">86</text>
-<text x="51" y="136.25" font-size="2.4" text-anchor="end">3.39</text>
-<text x="68" y="136.25" font-size="2.4" text-anchor="end">3 3/8</text>
-<text x="73" y="136.25" font-size="2.4">4</text>
-<text x="88" y="136.25" font-size="2.4">B6</text>
-<text x="112" y="136.25" font-size="2.4">Lower post</text>
-<text x="40" y="139.55" font-size="2.4" text-anchor="end" font-weight="bold">42</text>
-<text x="51" y="139.55" font-size="2.4" text-anchor="end">1.65</text>
-<text x="68" y="139.55" font-size="2.4" text-anchor="end">1 21/32</text>
-<text x="73" y="139.55" font-size="2.4">4</text>
-<text x="88" y="139.55" font-size="2.4">P1, P2</text>
-<text x="112" y="139.55" font-size="2.4">Riser</text>
-<text x="23" y="148.85" font-size="3" font-weight="bold">B. Control box frame: 2020, 6 mm slot, from 1000 mm sticks</text>
-<text x="23" y="153.05" font-size="2.2">20 pieces, 5424 mm in all, from 6 sticks, B1 to B6. Kerf allowed 3 mm a cut, squaring cut 2 mm a stick. Pieces in cutting order, longest first; the bar</text>
-<text x="23" y="155.85" font-size="2.2">draws each stick to scale.</text>
-<text x="23" y="160.05" font-size="2.3" font-weight="bold">Stick</text>
-<text x="32" y="160.05" font-size="2.3" font-weight="bold">Cut</text>
-<text x="38.5" y="160.05" font-size="2.3" font-weight="bold">Qty</text>
-<text x="45.5" y="160.05" font-size="2.3" font-weight="bold">Part</text>
-<text x="99" y="160.05" font-size="2.3" text-anchor="end" font-weight="bold">mm</text>
-<text x="111" y="160.05" font-size="2.3" text-anchor="end" font-weight="bold">in</text>
-<text x="127" y="160.05" font-size="2.3" text-anchor="end" font-weight="bold">1/32 in</text>
-<text x="130" y="160.05" font-size="2.3" font-weight="bold">Done</text>
-<text x="155" y="160.05" font-size="2.3" font-weight="bold">End work and use</text>
-<text x="23" y="165.75" font-size="3" font-weight="bold">B1</text>
-<text x="64.29" y="165.45" font-size="2" text-anchor="middle">1</text>
-<text x="101.78" y="165.45" font-size="2" text-anchor="middle">1</text>
-<text x="135.2" y="165.45" font-size="2.1">squaring cut</text>
-<text x="155" y="165.45" font-size="2.1">drop 78 mm (3.07 in); kerf 2 x 3</text>
-<text x="33.7" y="172.15" font-size="2.5" text-anchor="middle">1</text>
-<text x="38.5" y="172.15" font-size="2.5">2 x</text>
-<text x="45.5" y="172.15" font-size="2.5">Mid and lid ring, long</text>
-<text x="99" y="172.15" font-size="2.7" text-anchor="end" font-weight="bold">457</text>
-<text x="111" y="172.15" font-size="2.5" text-anchor="end">17.99</text>
-<text x="127" y="172.15" font-size="2.5" text-anchor="end">18</text>
-<text x="155" y="171.95" font-size="2">drill Ø5.5 through, 10 from ends</text>
-<text x="23" y="178.95" font-size="3" font-weight="bold">B2</text>
-<text x="64.29" y="178.65" font-size="2" text-anchor="middle">1</text>
-<text x="101.78" y="178.65" font-size="2" text-anchor="middle">1</text>
-<text x="135.2" y="178.65" font-size="2.1">squaring cut</text>
-<text x="155" y="178.65" font-size="2.1">drop 78 mm (3.07 in); kerf 2 x 3</text>
-<text x="33.7" y="185.35" font-size="2.5" text-anchor="middle">1</text>
-<text x="38.5" y="185.35" font-size="2.5">2 x</text>
-<text x="45.5" y="185.35" font-size="2.5">Mid and lid ring, long</text>
-<text x="99" y="185.35" font-size="2.7" text-anchor="end" font-weight="bold">457</text>
-<text x="111" y="185.35" font-size="2.5" text-anchor="end">17.99</text>
-<text x="127" y="185.35" font-size="2.5" text-anchor="end">18</text>
-<text x="155" y="185.15" font-size="2">drill Ø5.5 through, 10 from ends</text>
-<text x="23" y="192.15" font-size="3" font-weight="bold">B3</text>
-<text x="62.66" y="191.85" font-size="2" text-anchor="middle">1</text>
-<text x="96.89" y="191.85" font-size="2" text-anchor="middle">1</text>
-<text x="120.24" y="191.85" font-size="2" text-anchor="middle">2</text>
-<text x="135.2" y="191.85" font-size="2.1">squaring cut</text>
-<text x="155" y="191.85" font-size="2.1">drop 4.8 mm (0.19 in); kerf 3 x 3</text>
-<text x="33.7" y="198.55" font-size="2.5" text-anchor="middle">1</text>
-<text x="38.5" y="198.55" font-size="2.5">2 x</text>
-<text x="45.5" y="198.55" font-size="2.5">Bottom ring, long</text>
-<text x="99" y="198.55" font-size="2.7" text-anchor="end" font-weight="bold">417</text>
-<text x="111" y="198.55" font-size="2.5" text-anchor="end">16.42</text>
-<text x="127" y="198.55" font-size="2.5" text-anchor="end">16 13/32</text>
-<text x="155" y="198.35" font-size="2">between the lower posts</text>
-<text x="33.7" y="205.15" font-size="2.5" text-anchor="middle">2</text>
-<text x="38.5" y="205.15" font-size="2.5">1 x</text>
-<text x="45.5" y="205.15" font-size="2.5">Upper post</text>
-<text x="99" y="205.15" font-size="2.7" text-anchor="end" font-weight="bold">150.2</text>
-<text x="111" y="205.15" font-size="2.5" text-anchor="end">5.91</text>
-<text x="127" y="205.15" font-size="2.5" text-anchor="end">5 29/32</text>
-<text x="155" y="204.95" font-size="2">tap M5 top; drill Ø5.5 x 19 bottom</text>
-<text x="23" y="211.95" font-size="3" font-weight="bold">B4</text>
-<text x="58.01" y="211.65" font-size="2" text-anchor="middle">1</text>
-<text x="82.94" y="211.65" font-size="2" text-anchor="middle">1</text>
-<text x="107.87" y="211.65" font-size="2" text-anchor="middle">1</text>
-<text x="135.2" y="211.65" font-size="2.1">squaring cut</text>
-<text x="155" y="211.65" font-size="2.1">drop 80.3 mm (3.16 in); kerf 3 x 3</text>
-<text x="33.7" y="218.35" font-size="2.5" text-anchor="middle">1</text>
-<text x="38.5" y="218.35" font-size="2.5">3 x</text>
-<text x="45.5" y="218.35" font-size="2.5">Ring rail, short</text>
-<text x="99" y="218.35" font-size="2.7" text-anchor="end" font-weight="bold">302.9</text>
-<text x="111" y="218.35" font-size="2.5" text-anchor="end">11.93</text>
-<text x="127" y="218.35" font-size="2.5" text-anchor="end">11 15/16</text>
-<text x="155" y="218.15" font-size="2">bottom, mid and lid ring</text>
-<text x="23" y="225.15" font-size="3" font-weight="bold">B5</text>
-<text x="58.01" y="224.85" font-size="2" text-anchor="middle">1</text>
-<text x="82.94" y="224.85" font-size="2" text-anchor="middle">1</text>
-<text x="107.87" y="224.85" font-size="2" text-anchor="middle">1</text>
-<text x="135.2" y="224.85" font-size="2.1">squaring cut</text>
-<text x="155" y="224.85" font-size="2.1">drop 80.3 mm (3.16 in); kerf 3 x 3</text>
-<text x="33.7" y="231.55" font-size="2.5" text-anchor="middle">1</text>
-<text x="38.5" y="231.55" font-size="2.5">3 x</text>
-<text x="45.5" y="231.55" font-size="2.5">Ring rail, short</text>
-<text x="99" y="231.55" font-size="2.7" text-anchor="end" font-weight="bold">302.9</text>
-<text x="111" y="231.55" font-size="2.5" text-anchor="end">11.93</text>
-<text x="127" y="231.55" font-size="2.5" text-anchor="end">11 15/16</text>
-<text x="155" y="231.35" font-size="2">bottom, mid and lid ring</text>
-<text x="23" y="238.35" font-size="3" font-weight="bold">B6</text>
-<text x="51.78" y="238.05" font-size="2" text-anchor="middle">1</text>
-<text x="64.27" y="238.05" font-size="2" text-anchor="middle">1</text>
-<text x="76.76" y="238.05" font-size="2" text-anchor="middle">1</text>
-<text x="86.63" y="238.05" font-size="2" text-anchor="middle">2</text>
-<text x="93.88" y="238.05" font-size="2" text-anchor="middle">2</text>
-<text x="101.14" y="238.05" font-size="2" text-anchor="middle">2</text>
-<text x="108.39" y="238.05" font-size="2" text-anchor="middle">2</text>
-<text x="135.2" y="238.05" font-size="2.1">squaring cut</text>
-<text x="155" y="238.05" font-size="2.1">drop 182.3 mm (7.18 in); kerf 7 x 3</text>
-<text x="33.7" y="244.75" font-size="2.5" text-anchor="middle">1</text>
-<text x="38.5" y="244.75" font-size="2.5">3 x</text>
-<text x="45.5" y="244.75" font-size="2.5">Upper post</text>
-<text x="99" y="244.75" font-size="2.7" text-anchor="end" font-weight="bold">150.2</text>
-<text x="111" y="244.75" font-size="2.5" text-anchor="end">5.91</text>
-<text x="127" y="244.75" font-size="2.5" text-anchor="end">5 29/32</text>
-<text x="155" y="244.55" font-size="2">tap M5 top; drill Ø5.5 x 19 bottom</text>
-<text x="33.7" y="251.35" font-size="2.5" text-anchor="middle">2</text>
-<text x="38.5" y="251.35" font-size="2.5">4 x</text>
-<text x="45.5" y="251.35" font-size="2.5">Lower post</text>
-<text x="99" y="251.35" font-size="2.7" text-anchor="end" font-weight="bold">86</text>
-<text x="111" y="251.35" font-size="2.5" text-anchor="end">3.39</text>
-<text x="127" y="251.35" font-size="2.5" text-anchor="end">3 3/8</text>
-<text x="155" y="251.15" font-size="2">tap M5 top</text>
+<text x="41" y="81.15" font-size="2.25">Deburr both ends and mark each piece with its part and stick. Box posts: the M6 x 1 plug tap straight into the bore, which is its 5 tap</text>
+<text x="41" y="84" font-size="2.25">drill; Ø6.5 holes and sockets: the 6.5 mm drill. Operator panel (Ø5.5 holes: the 7/32 in drill): assembled by the owner, no frame issues</text>
+<text x="41" y="86.85" font-size="2.25">reported, 2026-12-11; by the rail's drawing a 5.0 bore gives M5 little thread, so use M6 if a joint is rebuilt or works loose.</text>
+<text x="23" y="90.7" font-size="2.25" font-weight="bold">Bonds</text>
+<text x="41" y="90.7" font-size="2.25">One PE bond hole in each of the box's 20 pieces. Drill 4.2 and tap M5 straight through both core walls, slot to opposite slot, this far</text>
+<text x="41" y="93.55" font-size="2.25">from an end: lower post 33 from its tapped top; upper post 75.1; bottom long rail 166.8; mid and lid long rails 186.8, in the slots of</text>
+<text x="41" y="96.4" font-size="2.25">their Ø6.5 holes; short rails 101. Facing: sheet 4.</text>
+<text x="23" y="100.25" font-size="2.25" font-weight="bold">DIN rails</text>
+<text x="41" y="100.25" font-size="2.25">Overleaf. Hacksaw. Square one factory end, mark each piece from the squared end with the try square, cut on the waste side of the line</text>
+<text x="41" y="103.1" font-size="2.25">and file to it. A cut and its filing may take up to 3 mm.</text>
+<text x="23" y="109.95" font-size="3" font-weight="bold">Stops, 2020 (B and P sticks), longest first</text>
+<text x="23" y="114.35" font-size="2.3" font-weight="bold">Stop mm</text>
+<text x="51" y="114.35" font-size="2.3" text-anchor="end" font-weight="bold">in</text>
+<text x="68" y="114.35" font-size="2.3" text-anchor="end" font-weight="bold">1/32 in</text>
+<text x="73" y="114.35" font-size="2.3" font-weight="bold">Pieces</text>
+<text x="88" y="114.35" font-size="2.3" font-weight="bold">Sticks</text>
+<text x="112" y="114.35" font-size="2.3" font-weight="bold">Part</text>
+<text x="40" y="118.85" font-size="2.4" text-anchor="end" font-weight="bold">457</text>
+<text x="51" y="118.85" font-size="2.4" text-anchor="end">17.99</text>
+<text x="68" y="118.85" font-size="2.4" text-anchor="end">18</text>
+<text x="73" y="118.85" font-size="2.4">4</text>
+<text x="88" y="118.85" font-size="2.4">B1, B2</text>
+<text x="112" y="118.85" font-size="2.4">Mid and lid ring, long</text>
+<text x="40" y="122.15" font-size="2.4" text-anchor="end" font-weight="bold">417</text>
+<text x="51" y="122.15" font-size="2.4" text-anchor="end">16.42</text>
+<text x="68" y="122.15" font-size="2.4" text-anchor="end">16 13/32</text>
+<text x="73" y="122.15" font-size="2.4">2</text>
+<text x="88" y="122.15" font-size="2.4">B3</text>
+<text x="112" y="122.15" font-size="2.4">Bottom ring, long</text>
+<text x="40" y="125.45" font-size="2.4" text-anchor="end" font-weight="bold">408</text>
+<text x="51" y="125.45" font-size="2.4" text-anchor="end">16.06</text>
+<text x="68" y="125.45" font-size="2.4" text-anchor="end">16 1/16</text>
+<text x="73" y="125.45" font-size="2.4">2</text>
+<text x="88" y="125.45" font-size="2.4">P1</text>
+<text x="112" y="125.45" font-size="2.4">Rail (top, bottom)</text>
+<text x="40" y="128.75" font-size="2.4" text-anchor="end" font-weight="bold">302.9</text>
+<text x="51" y="128.75" font-size="2.4" text-anchor="end">11.93</text>
+<text x="68" y="128.75" font-size="2.4" text-anchor="end">11 15/16</text>
+<text x="73" y="128.75" font-size="2.4">6</text>
+<text x="88" y="128.75" font-size="2.4">B4, B5</text>
+<text x="112" y="128.75" font-size="2.4">Ring rail, short</text>
+<text x="40" y="132.05" font-size="2.4" text-anchor="end" font-weight="bold">228</text>
+<text x="51" y="132.05" font-size="2.4" text-anchor="end">8.98</text>
+<text x="68" y="132.05" font-size="2.4" text-anchor="end">8 31/32</text>
+<text x="73" y="132.05" font-size="2.4">2</text>
+<text x="88" y="132.05" font-size="2.4">P2</text>
+<text x="112" y="132.05" font-size="2.4">Spine</text>
+<text x="40" y="135.35" font-size="2.4" text-anchor="end" font-weight="bold">188</text>
+<text x="51" y="135.35" font-size="2.4" text-anchor="end">7.40</text>
+<text x="68" y="135.35" font-size="2.4" text-anchor="end">7 13/32</text>
+<text x="73" y="135.35" font-size="2.4">2</text>
+<text x="88" y="135.35" font-size="2.4">P2</text>
+<text x="112" y="135.35" font-size="2.4">Post (left, right)</text>
+<text x="40" y="138.65" font-size="2.4" text-anchor="end" font-weight="bold">150.2</text>
+<text x="51" y="138.65" font-size="2.4" text-anchor="end">5.91</text>
+<text x="68" y="138.65" font-size="2.4" text-anchor="end">5 29/32</text>
+<text x="73" y="138.65" font-size="2.4">4</text>
+<text x="88" y="138.65" font-size="2.4">B3, B6</text>
+<text x="112" y="138.65" font-size="2.4">Upper post</text>
+<text x="40" y="141.95" font-size="2.4" text-anchor="end" font-weight="bold">86</text>
+<text x="51" y="141.95" font-size="2.4" text-anchor="end">3.39</text>
+<text x="68" y="141.95" font-size="2.4" text-anchor="end">3 3/8</text>
+<text x="73" y="141.95" font-size="2.4">4</text>
+<text x="88" y="141.95" font-size="2.4">B6</text>
+<text x="112" y="141.95" font-size="2.4">Lower post</text>
+<text x="40" y="145.25" font-size="2.4" text-anchor="end" font-weight="bold">42</text>
+<text x="51" y="145.25" font-size="2.4" text-anchor="end">1.65</text>
+<text x="68" y="145.25" font-size="2.4" text-anchor="end">1 21/32</text>
+<text x="73" y="145.25" font-size="2.4">4</text>
+<text x="88" y="145.25" font-size="2.4">P1, P2</text>
+<text x="112" y="145.25" font-size="2.4">Riser</text>
+<text x="23" y="154.55" font-size="3" font-weight="bold">B. Control box frame: 2020, 6 mm slot, from 1000 mm sticks</text>
+<text x="23" y="158.75" font-size="2.2">20 pieces, 5424 mm in all, from 6 sticks, B1 to B6. Kerf allowed 3 mm a cut, squaring cut 2 mm a stick. Pieces in cutting order, longest first; the bar</text>
+<text x="23" y="161.55" font-size="2.2">draws each stick to scale.</text>
+<text x="23" y="165.75" font-size="2.3" font-weight="bold">Stick</text>
+<text x="32" y="165.75" font-size="2.3" font-weight="bold">Cut</text>
+<text x="38.5" y="165.75" font-size="2.3" font-weight="bold">Qty</text>
+<text x="45.5" y="165.75" font-size="2.3" font-weight="bold">Part</text>
+<text x="99" y="165.75" font-size="2.3" text-anchor="end" font-weight="bold">mm</text>
+<text x="111" y="165.75" font-size="2.3" text-anchor="end" font-weight="bold">in</text>
+<text x="127" y="165.75" font-size="2.3" text-anchor="end" font-weight="bold">1/32 in</text>
+<text x="130" y="165.75" font-size="2.3" font-weight="bold">Done</text>
+<text x="155" y="165.75" font-size="2.3" font-weight="bold">End work and use</text>
+<text x="23" y="171.45" font-size="3" font-weight="bold">B1</text>
+<text x="64.29" y="171.15" font-size="2" text-anchor="middle">1</text>
+<text x="101.78" y="171.15" font-size="2" text-anchor="middle">1</text>
+<text x="135.2" y="171.15" font-size="2.1">squaring cut</text>
+<text x="155" y="171.15" font-size="2.1">drop 78 mm (3.07 in); kerf 2 x 3</text>
+<text x="33.7" y="177.85" font-size="2.5" text-anchor="middle">1</text>
+<text x="38.5" y="177.85" font-size="2.5">2 x</text>
+<text x="45.5" y="177.85" font-size="2.5">Mid and lid ring, long</text>
+<text x="99" y="177.85" font-size="2.7" text-anchor="end" font-weight="bold">457</text>
+<text x="111" y="177.85" font-size="2.5" text-anchor="end">17.99</text>
+<text x="127" y="177.85" font-size="2.5" text-anchor="end">18</text>
+<text x="155" y="177.65" font-size="2">drill Ø6.5 through, 10 from ends</text>
+<text x="23" y="184.65" font-size="3" font-weight="bold">B2</text>
+<text x="64.29" y="184.35" font-size="2" text-anchor="middle">1</text>
+<text x="101.78" y="184.35" font-size="2" text-anchor="middle">1</text>
+<text x="135.2" y="184.35" font-size="2.1">squaring cut</text>
+<text x="155" y="184.35" font-size="2.1">drop 78 mm (3.07 in); kerf 2 x 3</text>
+<text x="33.7" y="191.05" font-size="2.5" text-anchor="middle">1</text>
+<text x="38.5" y="191.05" font-size="2.5">2 x</text>
+<text x="45.5" y="191.05" font-size="2.5">Mid and lid ring, long</text>
+<text x="99" y="191.05" font-size="2.7" text-anchor="end" font-weight="bold">457</text>
+<text x="111" y="191.05" font-size="2.5" text-anchor="end">17.99</text>
+<text x="127" y="191.05" font-size="2.5" text-anchor="end">18</text>
+<text x="155" y="190.85" font-size="2">drill Ø6.5 through, 10 from ends</text>
+<text x="23" y="197.85" font-size="3" font-weight="bold">B3</text>
+<text x="62.66" y="197.55" font-size="2" text-anchor="middle">1</text>
+<text x="96.89" y="197.55" font-size="2" text-anchor="middle">1</text>
+<text x="120.24" y="197.55" font-size="2" text-anchor="middle">2</text>
+<text x="135.2" y="197.55" font-size="2.1">squaring cut</text>
+<text x="155" y="197.55" font-size="2.1">drop 4.8 mm (0.19 in); kerf 3 x 3</text>
+<text x="33.7" y="204.25" font-size="2.5" text-anchor="middle">1</text>
+<text x="38.5" y="204.25" font-size="2.5">2 x</text>
+<text x="45.5" y="204.25" font-size="2.5">Bottom ring, long</text>
+<text x="99" y="204.25" font-size="2.7" text-anchor="end" font-weight="bold">417</text>
+<text x="111" y="204.25" font-size="2.5" text-anchor="end">16.42</text>
+<text x="127" y="204.25" font-size="2.5" text-anchor="end">16 13/32</text>
+<text x="155" y="204.05" font-size="2">between the lower posts</text>
+<text x="33.7" y="210.85" font-size="2.5" text-anchor="middle">2</text>
+<text x="38.5" y="210.85" font-size="2.5">1 x</text>
+<text x="45.5" y="210.85" font-size="2.5">Upper post</text>
+<text x="99" y="210.85" font-size="2.7" text-anchor="end" font-weight="bold">150.2</text>
+<text x="111" y="210.85" font-size="2.5" text-anchor="end">5.91</text>
+<text x="127" y="210.85" font-size="2.5" text-anchor="end">5 29/32</text>
+<text x="155" y="210.65" font-size="2">tap M6 top; drill Ø6.5 x 19 bottom</text>
+<text x="23" y="217.65" font-size="3" font-weight="bold">B4</text>
+<text x="58.01" y="217.35" font-size="2" text-anchor="middle">1</text>
+<text x="82.94" y="217.35" font-size="2" text-anchor="middle">1</text>
+<text x="107.87" y="217.35" font-size="2" text-anchor="middle">1</text>
+<text x="135.2" y="217.35" font-size="2.1">squaring cut</text>
+<text x="155" y="217.35" font-size="2.1">drop 80.3 mm (3.16 in); kerf 3 x 3</text>
+<text x="33.7" y="224.05" font-size="2.5" text-anchor="middle">1</text>
+<text x="38.5" y="224.05" font-size="2.5">3 x</text>
+<text x="45.5" y="224.05" font-size="2.5">Ring rail, short</text>
+<text x="99" y="224.05" font-size="2.7" text-anchor="end" font-weight="bold">302.9</text>
+<text x="111" y="224.05" font-size="2.5" text-anchor="end">11.93</text>
+<text x="127" y="224.05" font-size="2.5" text-anchor="end">11 15/16</text>
+<text x="155" y="223.85" font-size="2">bottom, mid and lid ring</text>
+<text x="23" y="230.85" font-size="3" font-weight="bold">B5</text>
+<text x="58.01" y="230.55" font-size="2" text-anchor="middle">1</text>
+<text x="82.94" y="230.55" font-size="2" text-anchor="middle">1</text>
+<text x="107.87" y="230.55" font-size="2" text-anchor="middle">1</text>
+<text x="135.2" y="230.55" font-size="2.1">squaring cut</text>
+<text x="155" y="230.55" font-size="2.1">drop 80.3 mm (3.16 in); kerf 3 x 3</text>
+<text x="33.7" y="237.25" font-size="2.5" text-anchor="middle">1</text>
+<text x="38.5" y="237.25" font-size="2.5">3 x</text>
+<text x="45.5" y="237.25" font-size="2.5">Ring rail, short</text>
+<text x="99" y="237.25" font-size="2.7" text-anchor="end" font-weight="bold">302.9</text>
+<text x="111" y="237.25" font-size="2.5" text-anchor="end">11.93</text>
+<text x="127" y="237.25" font-size="2.5" text-anchor="end">11 15/16</text>
+<text x="155" y="237.05" font-size="2">bottom, mid and lid ring</text>
+<text x="23" y="244.05" font-size="3" font-weight="bold">B6</text>
+<text x="51.78" y="243.75" font-size="2" text-anchor="middle">1</text>
+<text x="64.27" y="243.75" font-size="2" text-anchor="middle">1</text>
+<text x="76.76" y="243.75" font-size="2" text-anchor="middle">1</text>
+<text x="86.63" y="243.75" font-size="2" text-anchor="middle">2</text>
+<text x="93.88" y="243.75" font-size="2" text-anchor="middle">2</text>
+<text x="101.14" y="243.75" font-size="2" text-anchor="middle">2</text>
+<text x="108.39" y="243.75" font-size="2" text-anchor="middle">2</text>
+<text x="135.2" y="243.75" font-size="2.1">squaring cut</text>
+<text x="155" y="243.75" font-size="2.1">drop 182.3 mm (7.18 in); kerf 7 x 3</text>
+<text x="33.7" y="250.45" font-size="2.5" text-anchor="middle">1</text>
+<text x="38.5" y="250.45" font-size="2.5">3 x</text>
+<text x="45.5" y="250.45" font-size="2.5">Upper post</text>
+<text x="99" y="250.45" font-size="2.7" text-anchor="end" font-weight="bold">150.2</text>
+<text x="111" y="250.45" font-size="2.5" text-anchor="end">5.91</text>
+<text x="127" y="250.45" font-size="2.5" text-anchor="end">5 29/32</text>
+<text x="155" y="250.25" font-size="2">tap M6 top; drill Ø6.5 x 19 bottom</text>
+<text x="33.7" y="257.05" font-size="2.5" text-anchor="middle">2</text>
+<text x="38.5" y="257.05" font-size="2.5">4 x</text>
+<text x="45.5" y="257.05" font-size="2.5">Lower post</text>
+<text x="99" y="257.05" font-size="2.7" text-anchor="end" font-weight="bold">86</text>
+<text x="111" y="257.05" font-size="2.5" text-anchor="end">3.39</text>
+<text x="127" y="257.05" font-size="2.5" text-anchor="end">3 3/8</text>
+<text x="155" y="256.85" font-size="2">tap M6 top</text>
 </svg>

@@ -47,8 +47,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="61.37" y="56.73" width="0.64" height="38.36" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
 <rect x="153.4" y="95.09" width="0.32" height="15.32" fill="#555555" stroke="#000" stroke-width="0.12"/>
 <rect x="153.4" y="56.73" width="0.64" height="38.36" fill="#DDDDDD" stroke="#000" stroke-width="0.15"/>
-<rect x="66.46" y="112.61" width="5.08" height="2.59" fill="#555555" stroke="#000" stroke-width="0.12"/>
-<rect x="143.86" y="112.61" width="5.08" height="2.59" fill="#555555" stroke="#000" stroke-width="0.12"/>
+<rect x="71.8" y="112.61" width="5.08" height="2.59" fill="#555555" stroke="#000" stroke-width="0.12"/>
+<rect x="138.52" y="112.61" width="5.08" height="2.59" fill="#555555" stroke="#000" stroke-width="0.12"/>
 <rect x="60.37" y="108.54" width="1" height="1.74" fill="#BBBBBB" stroke="#000" stroke-width="0.12"/>
 <rect x="60.37" y="96.22" width="1" height="1.74" fill="#BBBBBB" stroke="#000" stroke-width="0.12"/>
 <rect x="60.37" y="92.22" width="1" height="1.74" fill="#BBBBBB" stroke="#000" stroke-width="0.12"/>
@@ -196,7 +196,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="202.8" y="110.8" font-size="1.35" stroke="#fff" stroke-width="0.61" paint-order="stroke" text-anchor="middle" transform="rotate(-90 202.8 110.8)">4</text>
 <text x="210" y="119.2" font-size="1.2">Lower front and back panels start at z 11 (h 24), 3 over the lower members' top faces; bottom post</text>
 <text x="210" y="120.9" font-size="1.2">screws at z 16, no ring screw: under them the bottom ring is the wall. Side and upper panels unchanged.</text>
-<text x="210" y="122.6" font-size="1.2">The gantry stands on the bench with no feet; only the box has feet, 4 under its long bottom rails, 15 in from</text>
+<text x="210" y="122.6" font-size="1.2">The gantry stands on the bench with no feet; only the box has feet, 4 under its long bottom rails, 41.7 in from</text>
 <text x="210" y="124.3" font-size="1.2">the rails' ends, so they stay inside the frame's front and back faces (457 front to back between the members).</text>
 <text x="289" y="28.4" font-size="2.2" font-weight="bold">C  Right mount bracket, 1:1</text>
 <text x="351" y="28.4" font-size="1.4" text-anchor="end">section on a post, looking forward</text>
@@ -252,7 +252,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="12" y="199.3" font-size="1.35">lower member; tape it; the spacer (5.9 thick) and the panel screw (M5 x 20) follow the tape</text>
 <text x="12" y="201.1" font-size="1.35">box feet: how far a foot settles under the box (FootSettle 1 assumed): every standing check allows for it; measure a loaded foot</text>
 <text x="12" y="202.9" font-size="1.35">box feet: caliper one foot from its steel washer to its bottom face (FootStack); it sets the length of the 4 foot screws into the long bottom rails'</text>
-<text x="12" y="204.7" font-size="1.35">roll-in T-nuts</text>
+<text x="12" y="204.7" font-size="1.35">kit sliding T-nuts</text>
 <text x="12" y="206.5" font-size="1.35">the 8 ISO 7380 button heads by the right members stand 3.15 inside the middle member's play (2.65 at its low end, 2 wanted) and 2.06 inside the lower</text>
 <text x="12" y="208.3" font-size="1.35">member's (1.56 at its low end, 1 wanted; the plays 5.9 and 4.81 are PROVISIONAL); tape both right members' inner faces at the box, and measure a</text>
 <text x="12" y="210.1" font-size="1.35">loaded foot's settling (FootSettle 1 assumed)</text>

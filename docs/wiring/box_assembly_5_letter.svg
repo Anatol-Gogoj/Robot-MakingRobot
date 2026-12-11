@@ -31,11 +31,11 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="0" y="0" width="279.4" height="215.9" fill="#fff"/>
 <rect class="frame" x="4" y="4" width="271.4" height="207.9"/>
 <path class="zl" d="M4 202.4 L275.4 202.4"/>
-<path d="M79.36 68.81 L80.07 69.22 L80.77 68.81 L80.07 68.4 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M80.07 77.38 L80.77 76.97 L80.77 68.81 L80.07 69.22 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M80.07 77.38 L80.77 76.97 L80.77 68.81 L80.07 69.22 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
-<path d="M79.36 76.97 L80.07 77.38 L80.07 69.22 L79.36 68.81 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M79.36 76.97 L80.07 77.38 L80.07 69.22 L79.36 68.81 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
+<path d="M79.22 68.81 L80.07 69.3 L80.91 68.81 L80.07 68.32 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M80.07 77.46 L80.91 76.97 L80.91 68.81 L80.07 69.3 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M80.07 77.46 L80.91 76.97 L80.91 68.81 L80.07 69.3 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
+<path d="M79.22 76.97 L80.07 77.46 L80.07 69.3 L79.22 68.81 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M79.22 76.97 L80.07 77.46 L80.07 69.3 L79.22 68.81 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
 <path d="M15.45 124.73 L63.93 152.72 L128.55 115.41 L80.07 87.42 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M63.93 152.98 L128.55 115.67 L128.55 115.41 L63.93 152.72 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M63.93 152.98 L128.55 115.67 L128.55 115.41 L63.93 152.72 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
@@ -190,11 +190,11 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path d="M82.4 65.26 L82.89 64.97 L82.89 62.19 L82.4 62.48 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
 <path d="M80.07 63.91 L82.4 65.26 L82.4 62.48 L80.07 61.13 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M80.07 63.91 L82.4 65.26 L82.4 62.48 L80.07 61.13 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
-<path d="M125.02 95.17 L125.72 95.58 L126.43 95.17 L125.72 94.76 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M125.72 103.74 L126.43 103.33 L126.43 95.17 L125.72 95.58 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M125.72 103.74 L126.43 103.33 L126.43 95.17 L125.72 95.58 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
-<path d="M125.02 103.33 L125.72 103.74 L125.72 95.58 L125.02 95.17 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M125.02 103.33 L125.72 103.74 L125.72 95.58 L125.02 95.17 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
+<path d="M124.87 95.17 L125.72 95.66 L126.57 95.17 L125.72 94.68 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M125.72 103.82 L126.57 103.33 L126.57 95.17 L125.72 95.66 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M125.72 103.82 L126.57 103.33 L126.57 95.17 L125.72 95.66 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
+<path d="M124.87 103.33 L125.72 103.82 L125.72 95.66 L124.87 95.17 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M124.87 103.33 L125.72 103.82 L125.72 95.66 L124.87 95.17 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
 <path d="M122.61 102.35 L125.02 103.74 L125.51 103.45 L123.11 102.07 Z" style="fill:#77AADD;fill-opacity:1" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
 <path d="M125.02 106.43 L125.51 106.15 L125.51 103.45 L125.02 103.74 Z" style="fill:#77AADD;fill-opacity:1" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
 <path d="M125.02 106.43 L125.51 106.15 L125.51 103.45 L125.02 103.74 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
@@ -249,11 +249,11 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path d="M120.07 89.7 L122.9 88.06 L122.9 85.29 L120.07 86.92 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
 <path d="M119.57 89.41 L120.07 89.7 L120.07 86.92 L119.57 86.64 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M119.57 89.41 L120.07 89.7 L120.07 86.92 L119.57 86.64 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
-<path d="M17.57 104.48 L18.28 104.89 L18.98 104.48 L18.28 104.07 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M18.28 113.05 L18.98 112.64 L18.98 104.48 L18.28 104.89 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M18.28 113.05 L18.98 112.64 L18.98 104.48 L18.28 104.89 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
-<path d="M17.57 112.64 L18.28 113.05 L18.28 104.89 L17.57 104.48 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M17.57 112.64 L18.28 113.05 L18.28 104.89 L17.57 104.48 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
+<path d="M17.43 104.48 L18.28 104.97 L19.13 104.48 L18.28 103.99 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M18.28 113.13 L19.13 112.64 L19.13 104.48 L18.28 104.97 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M18.28 113.13 L19.13 112.64 L19.13 104.48 L18.28 104.97 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
+<path d="M17.43 112.64 L18.28 113.13 L18.28 104.97 L17.43 104.48 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M17.43 112.64 L18.28 113.13 L18.28 104.97 L17.43 104.48 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
 <path d="M18.49 112.77 L18.98 113.05 L21.39 111.67 L20.89 111.38 Z" style="fill:#77AADD;fill-opacity:1" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
 <path d="M18.98 115.75 L21.39 114.36 L21.39 111.67 L18.98 113.05 Z" style="fill:#77AADD;fill-opacity:1" stroke="#000" stroke-width="0.2" stroke-linejoin="round"/>
 <path d="M18.98 115.75 L21.39 114.36 L21.39 111.67 L18.98 113.05 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
@@ -366,11 +366,11 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <line x1="64.92" y1="152.15" x2="64.92" y2="138.11" stroke="#555" stroke-width="0.07"/>
 <line x1="62.94" y1="152.15" x2="62.94" y2="138.11" stroke="#555" stroke-width="0.07"/>
 <line x1="65.77" y1="151.66" x2="65.77" y2="137.62" stroke="#555" stroke-width="0.07"/>
-<path d="M63.23 130.84 L63.93 131.25 L64.64 130.84 L63.93 130.43 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M63.93 139.41 L64.64 139 L64.64 130.84 L63.93 131.25 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M63.93 139.41 L64.64 139 L64.64 130.84 L63.93 131.25 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
-<path d="M63.23 139 L63.93 139.41 L63.93 131.25 L63.23 130.84 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M63.23 139 L63.93 139.41 L63.93 131.25 L63.23 130.84 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
+<path d="M63.09 130.84 L63.93 131.33 L64.78 130.84 L63.93 130.35 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M63.93 139.49 L64.78 139 L64.78 130.84 L63.93 131.33 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M63.93 139.49 L64.78 139 L64.78 130.84 L63.93 131.33 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
+<path d="M63.09 139 L63.93 139.49 L63.93 131.33 L63.09 130.84 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M63.09 139 L63.93 139.49 L63.93 131.33 L63.09 130.84 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
 <path d="M61.11 117.7 L63.44 119.05 L63.93 118.76 L61.6 117.41 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M63.44 121.82 L63.93 121.53 L63.93 118.76 L63.44 119.05 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M63.44 121.82 L63.93 121.53 L63.93 118.76 L63.44 119.05 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
@@ -1273,7 +1273,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <circle cx="264.66" cy="95.02" r="0.45" fill="#000"/>
 <circle cx="269.3" cy="95.02" r="2.7" fill="#fff" stroke="#000" stroke-width="0.25"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: join the modules, panels (steps 9 and 10)</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-07, issues #408 and #350, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-11, issues #408, #350 and #527, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 5 of 6</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">9  Upper module onto the lower one</text>
 <text x="10.7" y="135.79" font-size="2.6" text-anchor="middle" font-weight="bold">17</text>

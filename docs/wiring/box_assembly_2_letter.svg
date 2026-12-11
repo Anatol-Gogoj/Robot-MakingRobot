@@ -76,6 +76,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="sg" d="M83 152.75 L150 152.75"/>
 <path class="sg" d="M83 156.45 L150 156.45"/>
 <path class="zl" d="M83 160.14 L150 160.14"/>
+<rect x="8" y="163.64" width="148" height="29.98" fill="#fff" stroke="#000" stroke-width="0.4"/>
 <path class="zl" d="M162 27.8 L266 27.8"/>
 <path class="zl" d="M162 31.2 L266 31.2"/>
 <path class="sg" d="M162 39.6 L266 39.6"/>
@@ -95,9 +96,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="sg" d="M162 134.7 L266 134.7"/>
 <path class="sg" d="M162 145.6 L266 145.6"/>
 <path class="zl" d="M162 151.5 L266 151.5"/>
-<rect x="162" y="171.86" width="104" height="34.5" fill="#fff" stroke="#000" stroke-width="0.4"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: parts and fasteners</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-07, issues #408 and #350, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-11, issues #408, #350 and #527, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 2 of 6</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">A  Parts</text>
 <text x="15.2" y="30.24" font-size="2.15" text-anchor="end" font-weight="bold">Item</text>
@@ -109,12 +109,12 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="16.8" y="33.94" font-size="2.15">Lower post</text>
 <text x="56.8" y="33.94" font-size="2.15">86 (3 3/8)</text>
 <text x="92.2" y="33.94" font-size="2.15" text-anchor="end">4</text>
-<text x="93.8" y="33.94" font-size="2.15">2020, 6 mm slot; tap M5 top</text>
+<text x="93.8" y="33.94" font-size="2.15">2020, 6 mm slot; tap M6 top</text>
 <text x="15.2" y="37.63" font-size="2.15" text-anchor="end">2</text>
 <text x="16.8" y="37.63" font-size="2.15">Upper post</text>
 <text x="56.8" y="37.63" font-size="2.15">150.2 (5 29/32)</text>
 <text x="92.2" y="37.63" font-size="2.15" text-anchor="end">4</text>
-<text x="93.8" y="37.63" font-size="2.15">2020, 6 mm slot; tap M5 top; drill Ø5.5 x 19 bottom</text>
+<text x="93.8" y="37.63" font-size="2.15">2020, 6 mm slot; tap M6 top; drill Ø6.5 x 19 bottom</text>
 <text x="15.2" y="41.33" font-size="2.15" text-anchor="end">3</text>
 <text x="16.8" y="41.33" font-size="2.15">Bottom ring, long</text>
 <text x="56.8" y="41.33" font-size="2.15">417 (16 13/32)</text>
@@ -129,7 +129,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="16.8" y="48.72" font-size="2.15">Mid and lid ring, long</text>
 <text x="56.8" y="48.72" font-size="2.15">457 (18)</text>
 <text x="92.2" y="48.72" font-size="2.15" text-anchor="end">4</text>
-<text x="93.8" y="48.72" font-size="2.15">2020, 6 mm slot; drill Ø5.5 through, 10 from ends</text>
+<text x="93.8" y="48.72" font-size="2.15">2020, 6 mm slot; drill Ø6.5 through, 10 from ends</text>
 <text x="15.2" y="52.41" font-size="2.15" text-anchor="end">6</text>
 <text x="16.8" y="52.41" font-size="2.15">Base plate</text>
 <text x="56.8" y="52.41" font-size="2.15">457 x 342.9</text>
@@ -191,10 +191,10 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="92.2" y="93.06" font-size="2.15" text-anchor="end">34</text>
 <text x="93.8" y="93.06" font-size="2.15">kit: 32 frame + 2 mount = the box's 34</text>
 <text x="15.2" y="96.75" font-size="2.15" text-anchor="end">18</text>
-<text x="16.8" y="96.75" font-size="2.15">Locating stud, M5 x 50 rod</text>
+<text x="16.8" y="96.75" font-size="2.15">Locating stud, M6 x 50 rod</text>
 <text x="56.8" y="96.75" font-size="2.15">50</text>
 <text x="92.2" y="96.75" font-size="2.15" text-anchor="end">4</text>
-<text x="93.8" y="96.75" font-size="2.15">304; blue threadlocker</text>
+<text x="93.8" y="96.75" font-size="2.15">steel; blue threadlocker</text>
 <text x="15.2" y="100.45" font-size="2.15" text-anchor="end">19</text>
 <text x="16.8" y="100.45" font-size="2.15">DIN rail, as cut</text>
 <text x="56.8" y="100.45" font-size="2.15">pages 3 and 4</text>
@@ -228,7 +228,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="8.8" y="147.81" font-size="2.15">M5 nyloc</text>
 <text x="74.2" y="147.81" font-size="2.15" text-anchor="end">33</text>
 <text x="8.8" y="151.5" font-size="2.15">M5 roll-in T-nut</text>
-<text x="74.2" y="151.5" font-size="2.15" text-anchor="end">56</text>
+<text x="74.2" y="151.5" font-size="2.15" text-anchor="end">52</text>
 <text x="8.8" y="155.2" font-size="2.15">M5 x 10</text>
 <text x="74.2" y="155.2" font-size="2.15" text-anchor="end">8</text>
 <text x="8.8" y="158.89" font-size="2.15">M5 x 12</text>
@@ -237,22 +237,36 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="149.2" y="125.64" font-size="2.15" text-anchor="end" font-weight="bold">Qty</text>
 <text x="83.8" y="129.33" font-size="2.15">M5 x 20</text>
 <text x="149.2" y="129.33" font-size="2.15" text-anchor="end">2</text>
-<text x="83.8" y="133.03" font-size="2.15">M5 x 35</text>
-<text x="149.2" y="133.03" font-size="2.15" text-anchor="end">4</text>
-<text x="83.8" y="136.72" font-size="2.15">M5 x 50 threaded rod</text>
-<text x="149.2" y="136.72" font-size="2.15" text-anchor="end">4</text>
-<text x="83.8" y="140.42" font-size="2.15">M5 x 6</text>
-<text x="149.2" y="140.42" font-size="2.15" text-anchor="end">32</text>
-<text x="83.8" y="144.11" font-size="2.15">M5 x 8</text>
-<text x="149.2" y="144.11" font-size="2.15" text-anchor="end">42</text>
-<text x="83.8" y="147.81" font-size="2.15">M5 x 8 button head, ISO 7380</text>
-<text x="149.2" y="147.81" font-size="2.15" text-anchor="end">8</text>
+<text x="83.8" y="133.03" font-size="2.15">M5 x 6</text>
+<text x="149.2" y="133.03" font-size="2.15" text-anchor="end">28</text>
+<text x="83.8" y="136.72" font-size="2.15">M5 x 8</text>
+<text x="149.2" y="136.72" font-size="2.15" text-anchor="end">42</text>
+<text x="83.8" y="140.42" font-size="2.15">M5 x 8 button head, ISO 7380</text>
+<text x="149.2" y="140.42" font-size="2.15" text-anchor="end">8</text>
+<text x="83.8" y="144.11" font-size="2.15">M6 x 35</text>
+<text x="149.2" y="144.11" font-size="2.15" text-anchor="end">4</text>
+<text x="83.8" y="147.81" font-size="2.15">M6 x 50 threaded rod</text>
+<text x="149.2" y="147.81" font-size="2.15" text-anchor="end">4</text>
 <text x="83.8" y="151.5" font-size="2.15">foot screw, M5 (length owed)</text>
 <text x="149.2" y="151.5" font-size="2.15" text-anchor="end">4</text>
 <text x="83.8" y="155.2" font-size="2.15">rubber foot (21)</text>
 <text x="149.2" y="155.2" font-size="2.15" text-anchor="end">4</text>
 <text x="83.8" y="158.89" font-size="2.15">spacer (20)</text>
 <text x="149.2" y="158.89" font-size="2.15" text-anchor="end">2</text>
+<text x="10" y="167.84" font-size="2.4" font-weight="bold">OPEN: not settled when this sheet was drawn</text>
+<text x="10" y="171.64" font-size="2">-</text>
+<text x="12" y="171.64" font-size="2">#350: caliper one rubber foot, steel washer to bottom face: it sets the foot screws' length (FootStack; until then M5 (length owed)).</text>
+<text x="10" y="174.8" font-size="2">-</text>
+<text x="12" y="174.8" font-size="2">#350: the right middle member's inner face, taped from the right panels' outer face, sets the spacers (5.9 nominal, PROVISIONAL) and may</text>
+<text x="12" y="177.36" font-size="2">change the mount's panel screw (page 6).</text>
+<text x="10" y="180.52" font-size="2">-</text>
+<text x="12" y="180.52" font-size="2">#350: the 8 ISO 7380 button heads by the right members stand 3.15 inside the middle member's play (2.65 at its low end, 2 wanted) and 2.06</text>
+<text x="12" y="183.08" font-size="2">inside the lower member's (1.56 at its low end, 1 wanted; the plays 5.9 and 4.81 are PROVISIONAL). Tape both members' inner faces; measure a</text>
+<text x="12" y="185.64" font-size="2">loaded foot's settling (1 assumed).</text>
+<text x="10" y="188.8" font-size="2">-</text>
+<text x="12" y="188.8" font-size="2">The cast bracket's leg thickness (3.5 assumed) and hole positions. Measure the first bracket before tightening any joint.</text>
+<text x="10" y="191.96" font-size="2">-</text>
+<text x="12" y="191.96" font-size="2">#527: caliper the PE bond screws' ring lug: its tongue may be 1.5 mm thick at most (1 assumed, sheet 4).</text>
 <text x="162" y="26" font-size="2.9" font-weight="bold">B  Fasteners per joint</text>
 <text x="162.8" y="29.95" font-size="2" font-weight="bold">Joint</text>
 <text x="205.2" y="29.95" font-size="2" text-anchor="end" font-weight="bold">No.</text>
@@ -265,15 +279,15 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="206.8" y="38.35" font-size="2">(slide the nuts in first)</text>
 <text x="257.8" y="33.35" font-size="2">1</text>
 <text x="162.8" y="41.75" font-size="2">Base plate to bottom ring</text>
-<text x="205.2" y="41.75" font-size="2" text-anchor="end">16</text>
+<text x="205.2" y="41.75" font-size="2" text-anchor="end">12</text>
 <text x="206.8" y="41.75" font-size="2">M5 x 6 from below into a kit</text>
 <text x="206.8" y="44.25" font-size="2">sliding T-nut (step 1), tip 4.4</text>
 <text x="257.8" y="41.75" font-size="2">2</text>
 <text x="162.8" y="47.65" font-size="2">Feet, through the plate</text>
 <text x="205.2" y="47.65" font-size="2" text-anchor="end">4</text>
 <text x="206.8" y="47.65" font-size="2">1 rubber foot (21), M5 (length owed) through</text>
-<text x="206.8" y="50.15" font-size="2">it and the plate into an M5 roll-in</text>
-<text x="206.8" y="52.65" font-size="2">T-nut in the long bottom rail</text>
+<text x="206.8" y="50.15" font-size="2">it and a ring hole into that hole's</text>
+<text x="206.8" y="52.65" font-size="2">kit sliding T-nut (step 1)</text>
 <text x="257.8" y="47.65" font-size="2">2</text>
 <text x="162.8" y="56.05" font-size="2">Locating studs</text>
 <text x="205.2" y="56.05" font-size="2" text-anchor="end">4</text>
@@ -314,8 +328,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="257.8" y="96.45" font-size="2">8</text>
 <text x="162.8" y="102.35" font-size="2">Lid ring to upper posts</text>
 <text x="205.2" y="102.35" font-size="2" text-anchor="end">4</text>
-<text x="206.8" y="102.35" font-size="2">M5 x 35 through the lid ring's</text>
-<text x="206.8" y="104.85" font-size="2">Ø5.5 hole into the tapped post top</text>
+<text x="206.8" y="102.35" font-size="2">M6 x 35 through the lid ring's</text>
+<text x="206.8" y="104.85" font-size="2">Ø6.5 hole into the tapped post top</text>
 <text x="257.8" y="102.35" font-size="2">8</text>
 <text x="162.8" y="108.25" font-size="2">Lower posts to mid ring</text>
 <text x="205.2" y="108.25" font-size="2" text-anchor="end">8</text>
@@ -355,21 +369,6 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="162" y="157.06" font-size="2">Each tip is ScrewFits(): 0.5 short of the slot floor and 3</text>
 <text x="162" y="159.62" font-size="2">threads or more into its T-nut. Kit sliding T-nuts go into</text>
 <text x="162" y="162.18" font-size="2">the slot before the joint closes; roll-in T-nuts drop in</text>
-<text x="162" y="164.74" font-size="2">later. Not listed: the wire duct and ground bar screws,</text>
-<text x="162" y="167.3" font-size="2">fitted with the wiring (sheets 2 and 4).</text>
-<text x="164" y="176.06" font-size="2.4" font-weight="bold">OPEN: not settled when this sheet was drawn</text>
-<text x="164" y="179.86" font-size="2">-</text>
-<text x="166" y="179.86" font-size="2">#350: caliper one rubber foot, from its steel washer to its bottom face: it sets the foot</text>
-<text x="166" y="182.42" font-size="2">screws' length (FootStack in draw_wiring.py; until then M5 (length owed)).</text>
-<text x="164" y="185.58" font-size="2">-</text>
-<text x="166" y="185.58" font-size="2">#350: the right middle member's inner face, taped from the right panels' outer face, sets the</text>
-<text x="166" y="188.14" font-size="2">spacers (5.9 nominal, PROVISIONAL) and may change the mount's panel screw (page 6).</text>
-<text x="164" y="191.3" font-size="2">-</text>
-<text x="166" y="191.3" font-size="2">#350: the 8 ISO 7380 button heads by the right members stand 3.15 inside the middle member's</text>
-<text x="166" y="193.86" font-size="2">play (2.65 at its low end, 2 wanted) and 2.06 inside the lower member's (1.56 at its low end, 1</text>
-<text x="166" y="196.42" font-size="2">wanted; the plays 5.9 and 4.81 are PROVISIONAL). Tape both members' inner faces; measure a</text>
-<text x="166" y="198.98" font-size="2">loaded foot's settling (1 assumed).</text>
-<text x="164" y="202.14" font-size="2">-</text>
-<text x="166" y="202.14" font-size="2">The cast bracket's leg thickness (3.5 assumed) and hole positions. Measure the first bracket</text>
-<text x="166" y="204.7" font-size="2">before tightening any joint.</text>
+<text x="162" y="164.74" font-size="2">later. Not listed: the PE bond, wire duct and ground bar</text>
+<text x="162" y="167.3" font-size="2">screws, fitted with the wiring (sheets 2 and 4).</text>
 </svg>

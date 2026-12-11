@@ -41,7 +41,7 @@ check first,10,on an earlier request that was most likely never placed: buy only
 held,25,"do not order yet: waits on a part choice, a measurement or a bench step (see the notes)"
 already ordered,22,on an earlier request; do not buy again
 on hand,51,in the lab; no purchase
-stock first,41,take from the lab's bins or kits; buy only what is missing
+stock first,45,take from the lab's bins or kits; buy only what is missing
 alternate,5,a priced or named alternative to the line above it; not in any total
 not designed,5,"needed later, but nothing is chosen yet"
 not needed,38,dropped by a decision; listed so the source line is accounted for
