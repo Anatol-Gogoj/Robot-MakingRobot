@@ -76,7 +76,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="sg" d="M83 152.75 L150 152.75"/>
 <path class="sg" d="M83 156.45 L150 156.45"/>
 <path class="zl" d="M83 160.14 L150 160.14"/>
-<rect x="8" y="163.64" width="148" height="33.14" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<rect x="8" y="163.64" width="148" height="29.98" fill="#fff" stroke="#000" stroke-width="0.4"/>
 <path class="zl" d="M162 27.8 L266 27.8"/>
 <path class="zl" d="M162 31.2 L266 31.2"/>
 <path class="sg" d="M162 39.6 L266 39.6"/>
@@ -266,9 +266,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="10" y="188.8" font-size="2">-</text>
 <text x="12" y="188.8" font-size="2">The cast bracket's leg thickness (3.5 assumed) and hole positions. Measure the first bracket before tightening any joint.</text>
 <text x="10" y="191.96" font-size="2">-</text>
-<text x="12" y="191.96" font-size="2">#527: the feet on the first ring hole in from each end: the owner's placement, not confirmed yet (FootRingHole).</text>
-<text x="10" y="195.12" font-size="2">-</text>
-<text x="12" y="195.12" font-size="2">#527: caliper the PE bond screws' ring lug: its tongue may be 1.5 mm thick at most (1 assumed, sheet 4).</text>
+<text x="12" y="191.96" font-size="2">#527: caliper the PE bond screws' ring lug: its tongue may be 1.5 mm thick at most (1 assumed, sheet 4).</text>
 <text x="162" y="26" font-size="2.9" font-weight="bold">B  Fasteners per joint</text>
 <text x="162.8" y="29.95" font-size="2" font-weight="bold">Joint</text>
 <text x="205.2" y="29.95" font-size="2" text-anchor="end" font-weight="bold">No.</text>

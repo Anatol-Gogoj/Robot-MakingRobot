@@ -2611,14 +2611,16 @@ def OpLegScrews():
 # 4.2 core) and held by M5 x 30 through 5.56 mm holes drilled across the top and bottom rails, from the
 # rails' outer faces; each riser is tapped M5 at its back end and held by M5 x 30 through a 5.56 mm hole
 # drilled across its spine, from the spine's back face (never through the rail: that head would sit under
-# the acrylic). HOLD (issue #527): the same rail's bore is 5.0 (BoreD), so these M5 end taps find no thread; the
-# control box lead decides their fix. Each M5 x 30 takes a DIN 125 washer, since its head bridges the 6 mm slot
+# the acrylic). As built: OpAsBuilt. Each M5 x 30 takes a DIN 125 washer, since its head bridges the 6 mm slot
 # on 1.35 mm of lip.
 # Each riser's front end stands on the rail's back face with a cast corner bracket on both sides
 # (OpRiserBrackets), because pulling the panel to move the arm puts that joint in tension. The plate screws
 # to the ring with M5 x 8 into M5 roll-in T-nuts, and the arm's VESA plate to the spines with M4 x 8 into
 # M4 roll-in T-nuts: the arm's own M4 x 10 to 16 would bottom on the slot floor.
 OpProfile = 20.0                                   # 2020
+# The owner's word on the built frame (issue #527); how its joints hold was not reported.
+OpAsBuilt = ("assembled by the owner, no frame issues reported, 2026-12-11; by the rail's drawing a 5.0 bore gives M5 "
+             "little thread, so use M6 if a joint is rebuilt or works loose")
 OpFrameGap = 3.0                                   # least clearance from the ring to a control's body or the cradle
 OpFrameScrewD, OpFrameScrewHeadD = 5.5, 8.7        # M5 x 8 socket head through the plate into the ring's front slot
 OpSpineX, OpSpineY = 50.0, 62.0                    # spines' centre lines at x = +-50 (VESA 100), their front face
@@ -3421,7 +3423,7 @@ FootD = 25.4                       # ... and this far across (the BoM's B08B87SR
 # The feet stand under the long bottom rails, each on a plate-to-ring screw's hole: FootRingHole counts along a long
 # rail's ring holes (RingHoles()) from each end, 0 the first one in. The foot's M5 takes the place of that hole's
 # plate screw and goes through the foot and the base plate into the same kit sliding T-nut (issue #527: the owner's
-# placement, 2026-12-11, as the control box lead read it; NOT CONFIRMED yet, so it is this one constant).
+# placement, confirmed 2026-12-11).
 # FootCentres and FootRailIn follow from it. From issue #350 until then each foot had its own hole in the plate, 15
 # from the rail's end (RevCFeet); before that the feet were centred on the posts, where the 1 in feet reached 2.7
 # past the frame's front and back faces, into the gantry's lower members (GantryChecks() now checks it). FootStack
@@ -7582,10 +7584,9 @@ def BuildCutList():
                   "the plates set the squareness. Tick each piece's box as it comes off the saw."),
         ("Ends", "Deburr both ends and mark each piece with its part and stick. Box posts: the %s x %s plug tap "
                  "straight into the bore, which is its %s tap drill; %s%s holes and sockets: the %s mm drill. Operator "
-                 "panel: %s%s holes with the 7/32 in drill; HOLD its M5 end taps, since M5 finds no thread in this bore "
-                 "(issue #527)."
+                 "panel (%s%s holes: the 7/32 in drill): %s."
                  % (PostThread, Mm(ThreadPitch[PostThread]), Mm(tapDrill), Dia, Mm(HolePost), Mm(HolePost), Dia,
-                    Mm(HoleM5))),
+                    Mm(HoleM5), OpAsBuilt)),
         ("Bonds", "One PE bond hole in each of the box's %d pieces. Drill %s and tap %s straight through both core walls, "
                   "slot to opposite slot, this far from an end: lower post %s from its tapped top; upper post %s; "
                   "bottom long rail %s; mid and lid long rails %s, in the slots of their %s%s holes; short rails %s. "
@@ -8583,8 +8584,8 @@ def BomRows():
          "Round rubber bumper feet with built-in stainless washer, 0.51 in high, 1 in diameter",
          feet, "pack of 10", 0, None,
          "under the box's long bottom rails %d, their centres %s mm from the rails' ends, each on an %s through a "
-         "ring screw hole of the base plate into that hole's kit sliding T-nut (issue #527; the owner's placement as "
-         "read, not confirmed); the gantry stands on the bench with none (owner, 2026-12-07, ADR-0036)"
+         "ring screw hole of the base plate into that hole's kit sliding T-nut (issue #527; owner, "
+         "2026-12-11); the gantry stands on the bench with none (owner, 2026-12-07, ADR-0036)"
          % (len(FootCentres), Mm(FootRailIn), ScrewName(FootScrew)),
          "On hand (owner, 2026-12-07). They add 0.51 in below the 11 in envelope and keep the base plate's screw "
          "heads and nylocs off the bench. Caliper one: its washer to its bottom face sets the screw (FootStack)"),
@@ -8838,8 +8839,7 @@ def BomRows():
          PostDrillPart[1], "mid and lid rail holes, upper post sockets, and the upper plate's four post holes if a rev C "
          "plate is opened by hand", "Price read %s" % PlateFastDate),
         ("Tools", "on hand", NotBought, "M5 x 0.8 hand tap", "-", "", 1, "-", 0, None,
-         "every bond hole, through both walls of the rail's core", "Not the operator panel's frame ends: on HOLD, M5 "
-         "finds no thread in the rail's %s bore (issue #527)" % Mm(BoreD)),
+         "every bond hole, through both walls of the rail's core", "The operator panel's frame: " + OpAsBuilt),
         ("Tools", "shop", NotBought, "Sheet shear, hand nibbler, files", "-", "", "", "-", 0, None,
          "shear the plates and the back panel from the 18 x 24 in sheets; nibble and file the plate slots and "
          "the inlet cut-out", "Check the shop has them before ordering the sheet"),

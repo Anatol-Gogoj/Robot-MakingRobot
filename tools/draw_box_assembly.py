@@ -835,8 +835,6 @@ OpenItems = [
     "(%s assumed)." % W.Mm(W.FootSettle),
     "The cast bracket's leg thickness (%s assumed) and hole positions. Measure the first bracket before "
     "tightening any joint." % W.Mm(W.BracketLegT),
-    "#527: the feet on the %s ring hole in from each end: the owner's placement, not confirmed yet (FootRingHole)."
-    % ("first", "second", "third")[W.FootRingHole],
     "#527: caliper the PE bond screws' ring lug: its tongue may be %s mm thick at most (%s assumed, sheet 4)."
     % (W.Mm(W.BondFit()["lug max"]), W.Mm(W.BondLugT))]
 

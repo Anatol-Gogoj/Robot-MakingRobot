@@ -92,7 +92,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <circle cx="230.07" cy="62.25" r="0.35" fill="#000"/>
 <line x1="230.07" y1="67" x2="239.47" y2="59.3" stroke="#000" stroke-width="0.15"/>
 <circle cx="230.07" cy="67" r="0.35" fill="#000"/>
-<rect x="8" y="133.56" width="132" height="35.7" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<rect x="8" y="133.56" width="132" height="32.54" fill="#fff" stroke="#000" stroke-width="0.4"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: fit in the gantry</text>
 <text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-11, issues #408, #350 and #527, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 6 of 6</text>
@@ -139,9 +139,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="10" y="161.28" font-size="2">-</text>
 <text x="12" y="161.28" font-size="2">The cast bracket's leg thickness (3.5 assumed) and hole positions. Measure the first bracket before tightening any joint.</text>
 <text x="10" y="164.44" font-size="2">-</text>
-<text x="12" y="164.44" font-size="2">#527: the feet on the first ring hole in from each end: the owner's placement, not confirmed yet (FootRingHole).</text>
-<text x="10" y="167.6" font-size="2">-</text>
-<text x="12" y="167.6" font-size="2">#527: caliper the PE bond screws' ring lug: its tongue may be 1.5 mm thick at most (1 assumed, sheet 4).</text>
+<text x="12" y="164.44" font-size="2">#527: caliper the PE bond screws' ring lug: its tongue may be 1.5 mm thick at most (1 assumed, sheet 4).</text>
 <text x="150" y="97" font-size="2">Spacer drawn at its nominal 5.9; the two socket heads overlap in the corner, as on sheet 5.</text>
 <text x="150" y="103" font-size="2.9" font-weight="bold">Fit, in order</text>
 <text x="150" y="107" font-size="2.1">-</text>
