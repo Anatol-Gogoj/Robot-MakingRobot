@@ -92,4 +92,4 @@ The source's filter cartridge, mask and latch test files (groups 6 to 8) are not
 
 ## License
 
-The files in this folder are licensed as given in the repository's `REUSE.toml`: CERN-OHL-S-2.0 for the design files, with the designer's agreement of 2026-12-11.
+None yet (on hold).
