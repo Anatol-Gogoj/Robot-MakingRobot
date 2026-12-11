@@ -1,0 +1,13 @@
+License not stated
+
+Files annotated LicenseRef-NotStated in REUSE.toml are third-party files in the
+vendored Marlin tree (firmware/Marlin-2.1.2.7/). Each names a copyright holder,
+but its own text grants no license that can be identified: it points to a
+LICENSE file that is not shipped, names a license family without a version or
+variant ("License: BSD", __license__ = "GPL"), or carries only a copyright
+line.
+
+Marlin distributes its tree, these files included, under GPL-3.0-or-later.
+The holders' own terms for these files are not known, and the Robot-Making
+Robot project grants nothing for them. REUSE.toml names each file and its
+holder.
