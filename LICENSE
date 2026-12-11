@@ -17,7 +17,7 @@ Hardware: CERN-OHL-S-2.0 (CERN Open Hardware Licence Version 2, Strongly
 Reciprocal)
   The hardware design sources and their outputs: everything under CAD/
   (FreeCAD and SolidWorks models, STEP, DXF and PDF files, check reports,
-  bills of materials, renders) except CAD/14_gripper_a/ (see below), and the drawings, wiring sheets, laser files,
+  bills of materials, renders) except most of CAD/14_gripper_a/ (see below), and the drawings, wiring sheets, laser files,
   bills of materials and study models under docs/. The scripts that generate
   these files are software and stay GPL-3.0-or-later.
   Text: LICENSES/CERN-OHL-S-2.0.txt
@@ -47,9 +47,11 @@ Not licensed by this project
   (LICENSES/LicenseRef-NoLicense.txt).
 
 CAD/14_gripper_a/ (Gripper-A): CC-BY-SA-4.0
-  Gripper-A was modified from OpenBuilds designs, which OpenBuilds shared
-  under CC BY-SA 4.0. An adaptation of CC BY-SA 4.0 material cannot be
-  licensed under CERN-OHL-S-2.0, so this folder stays CC-BY-SA-4.0.
+  Gripper-A's rack-and-pinion gripper was modified from OpenBuilds designs,
+  which OpenBuilds shared under CC BY-SA 4.0. An adaptation of CC BY-SA 4.0
+  material cannot be licensed under CERN-OHL-S-2.0, so those files stay
+  CC-BY-SA-4.0. The rubber pad and its overmold (14-20, 14-21) are new work
+  under CERN-OHL-S-2.0.
   "This design incorporates OpenBuilds, LLC design work(s) shared Open
   Source under the CC BY-SA 4.0 License." (https://openbuilds.com,
   https://creativecommons.org/licenses/by-sa/4.0/)
