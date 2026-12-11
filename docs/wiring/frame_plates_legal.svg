@@ -44,22 +44,22 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <circle cx="23" cy="96.58" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
 <circle cx="100.4" cy="32" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
 <circle cx="100.4" cy="96.58" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="28.34" cy="32" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="45.02" cy="32" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="61.7" cy="32" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="78.38" cy="32" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="95.06" cy="32" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="28.34" cy="96.58" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="45.02" cy="96.58" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="61.7" cy="96.58" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="78.38" cy="96.58" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="95.06" cy="96.58" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="18" cy="44.1" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="18" cy="64.29" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="18" cy="84.48" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="105.4" cy="44.1" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="105.4" cy="64.29" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="105.4" cy="84.48" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="28.34" cy="32" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="45.02" cy="32" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="61.7" cy="32" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="78.38" cy="32" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="95.06" cy="32" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="28.34" cy="96.58" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="45.02" cy="96.58" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="61.7" cy="96.58" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="78.38" cy="96.58" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="95.06" cy="96.58" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="18" cy="44.1" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="18" cy="64.29" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="18" cy="84.48" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="105.4" cy="44.1" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="105.4" cy="64.29" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="105.4" cy="84.48" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
 <circle cx="82" cy="60" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
 <path class="sg" d="M16 99.08 L16 100.18"/>
 <path class="sg" d="M18 99.08 L18 100.18"/>
@@ -93,34 +93,34 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path d="M192.6 62.5 L192.6 64.3 A1.3 1.3 0 0 1 190 64.3 L190 62.5 A1.3 1.3 0 0 1 192.6 62.5 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
 <path d="M189.3 57.2 L198.7 57.2 A1.3 1.3 0 0 1 198.7 59.8 L189.3 59.8 A1.3 1.3 0 0 1 189.3 57.2 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
 <path d="M137.2 49.3 L137.2 49.9 A1.3 1.3 0 0 1 134.6 49.9 L134.6 49.3 A1.3 1.3 0 0 1 137.2 49.3 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
-<path d="M135.45 31.55 L137.35 31.55 A0.45 0.45 0 0 1 137.35 32.45 L135.45 32.45 A0.45 0.45 0 0 1 135.45 31.55 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
-<path d="M135.45 96.13 L137.35 96.13 A0.45 0.45 0 0 1 137.35 97.03 L135.45 97.03 A0.45 0.45 0 0 1 135.45 96.13 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
-<path d="M214.05 31.55 L215.95 31.55 A0.45 0.45 0 0 1 215.95 32.45 L214.05 32.45 A0.45 0.45 0 0 1 214.05 31.55 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
-<path d="M214.05 96.13 L215.95 96.13 A0.45 0.45 0 0 1 215.95 97.03 L214.05 97.03 A0.45 0.45 0 0 1 214.05 96.13 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
-<path d="M132.45 35.45 L132.45 37.35 A0.45 0.45 0 0 1 131.55 37.35 L131.55 35.45 A0.45 0.45 0 0 1 132.45 35.45 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
-<path d="M219.85 35.45 L219.85 37.35 A0.45 0.45 0 0 1 218.95 37.35 L218.95 35.45 A0.45 0.45 0 0 1 219.85 35.45 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
-<path d="M132.45 91.23 L132.45 93.13 A0.45 0.45 0 0 1 131.55 93.13 L131.55 91.23 A0.45 0.45 0 0 1 132.45 91.23 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
-<path d="M219.85 91.23 L219.85 93.13 A0.45 0.45 0 0 1 218.95 93.13 L218.95 91.23 A0.45 0.45 0 0 1 219.85 91.23 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
+<path d="M135.55 31.45 L137.25 31.45 A0.55 0.55 0 0 1 137.25 32.55 L135.55 32.55 A0.55 0.55 0 0 1 135.55 31.45 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
+<path d="M135.55 96.03 L137.25 96.03 A0.55 0.55 0 0 1 137.25 97.13 L135.55 97.13 A0.55 0.55 0 0 1 135.55 96.03 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
+<path d="M214.15 31.45 L215.85 31.45 A0.55 0.55 0 0 1 215.85 32.55 L214.15 32.55 A0.55 0.55 0 0 1 214.15 31.45 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
+<path d="M214.15 96.03 L215.85 96.03 A0.55 0.55 0 0 1 215.85 97.13 L214.15 97.13 A0.55 0.55 0 0 1 214.15 96.03 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
+<path d="M132.55 35.55 L132.55 37.25 A0.55 0.55 0 0 1 131.45 37.25 L131.45 35.55 A0.55 0.55 0 0 1 132.55 35.55 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
+<path d="M219.95 35.55 L219.95 37.25 A0.55 0.55 0 0 1 218.85 37.25 L218.85 35.55 A0.55 0.55 0 0 1 219.95 35.55 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
+<path d="M132.55 91.33 L132.55 93.03 A0.55 0.55 0 0 1 131.45 93.03 L131.45 91.33 A0.55 0.55 0 0 1 132.55 91.33 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
+<path d="M219.95 91.33 L219.95 93.03 A0.55 0.55 0 0 1 218.85 93.03 L218.85 91.33 A0.55 0.55 0 0 1 219.95 91.33 Z" style="fill:#fff" stroke="#000" stroke-width="0.25"/>
 <circle cx="132" cy="32" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
 <circle cx="132" cy="96.58" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
 <circle cx="219.4" cy="32" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
 <circle cx="219.4" cy="96.58" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="142.34" cy="32" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="159.02" cy="32" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="175.7" cy="32" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="192.38" cy="32" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="209.06" cy="32" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="142.34" cy="96.58" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="159.02" cy="96.58" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="175.7" cy="96.58" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="192.38" cy="96.58" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="209.06" cy="96.58" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="132" cy="44.1" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="132" cy="64.29" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="132" cy="84.48" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="219.4" cy="44.1" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="219.4" cy="64.29" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
-<circle cx="219.4" cy="84.48" r="0.45" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="142.34" cy="32" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="159.02" cy="32" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="175.7" cy="32" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="192.38" cy="32" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="209.06" cy="32" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="142.34" cy="96.58" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="159.02" cy="96.58" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="175.7" cy="96.58" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="192.38" cy="96.58" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="209.06" cy="96.58" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="132" cy="44.1" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="132" cy="64.29" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="132" cy="84.48" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="219.4" cy="44.1" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="219.4" cy="64.29" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
+<circle cx="219.4" cy="84.48" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
 <circle cx="215" cy="86" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
 <path class="sg" d="M130 99.08 L130 100.18"/>
 <path class="sg" d="M132 99.08 L132 100.18"/>
@@ -228,8 +228,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <circle cx="260" cy="67" r="4.2" fill="#fff" stroke="#000" stroke-width="0.18"/>
 <rect x="240" y="43.83" width="52" height="3.17" fill="#999999" stroke="#000" stroke-width="0.25"/>
 <rect x="252" y="50.6" width="16" height="7" fill="#666666" stroke="#000" stroke-width="0.2"/>
-<rect x="256" y="43.83" width="8" height="12" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
-<rect x="253" y="35.83" width="14" height="8" fill="#BBBBBB" stroke="#000" stroke-width="0.25"/>
+<rect x="255" y="43.83" width="10" height="12" fill="#BBBBBB" stroke="#000" stroke-width="0.2"/>
+<rect x="251.3" y="33.83" width="17.4" height="10" fill="#BBBBBB" stroke="#000" stroke-width="0.25"/>
 <path class="sg" d="M254 89.4 L266 89.4"/>
 <path class="sg" d="M254 88.5 L254 90.3"/>
 <path class="sg" d="M266 88.5 L266 90.3"/>
@@ -294,11 +294,12 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="14.1" y="98.97" font-size="1.1" text-anchor="end">342.9</text>
 <text x="110.6" y="64.29" font-size="1.35" stroke="#fff" stroke-width="0.61" paint-order="stroke" text-anchor="middle" transform="rotate(-90 110.6 64.29)">342.9</text>
 <text x="16" y="106.78" font-size="1.3">4 x Ø5.5 at the feet (circles): M5 into roll-in T-nuts in the long bottom rails</text>
-<text x="16" y="108.63" font-size="1.3">16 x Ø4.5: M4 x 6 into the bottom ring T-nuts, from below</text>
+<text x="16" y="108.63" font-size="1.3">16 x Ø5.5: M5 x 6 into kit sliding T-nuts in the bottom ring, from below; slide them in before the ring closes</text>
 <text x="16" y="110.48" font-size="1.3">Ø5.5 at (330, 150): PE stud, first screw of the lower ground bar</text>
 <text x="16" y="112.33" font-size="1.3">Drill through the acrylic template (sheet B's DXF plus this PE stud).</text>
-<text x="16" y="114.18" font-size="1.3">DIN rail and duct holes from the final layout: M4 x 12, nyloc nut below; the tails end 2.5 mm or more over the floor with the plate's sag (NutFits)</text>
-<text x="16" y="116.03" font-size="1.3">Ground bar screws, both plates: M5, plain nut below, tooth washer under the bar; the bar's foot + 8.5 to + 13.1 long (OpenScrews)</text>
+<text x="16" y="114.18" font-size="1.3">DIN rail and duct holes from the final layout, Ø5.5: M5 x 12, nyloc nut below; the tails end 2.5 mm or more over the floor with the plate's sag (NutFits)</text>
+<text x="16" y="116.03" font-size="1.3">OWED before drilling: the DIN rails' slot width (an M5 needs 5.2 or more) and the duct base's holes. An M5 head stands 1.5 under a rail's top face: check a clipped part's latch clears it</text>
+<text x="16" y="117.88" font-size="1.3">Ground bar screws, both plates: M5, plain nut below, tooth washer under the bar; the bar's foot + 8.5 to + 13.1 long (OpenScrews)</text>
 <text x="130" y="28.4" font-size="2.2" font-weight="bold">B  Upper plate</text>
 <text x="221.4" y="28.4" font-size="1.4" text-anchor="end">deck_upper_plate.dxf</text>
 <text x="191.3" y="60.6" font-size="1.3" text-anchor="middle" font-weight="bold">1</text>
@@ -327,14 +328,16 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="128.1" y="96.97" font-size="1.1" text-anchor="end">332.9</text>
 <text x="128.1" y="98.97" font-size="1.1" text-anchor="end">342.9</text>
 <text x="224.6" y="64.29" font-size="1.35" stroke="#fff" stroke-width="0.61" paint-order="stroke" text-anchor="middle" transform="rotate(-90 224.6 64.29)">342.9</text>
-<text x="130" y="106.78" font-size="1.3">4 x Ø5.5: the locating studs. 16 x Ø4.5: M4 x 6 into the mid ring T-nuts</text>
-<text x="130" y="108.63" font-size="1.3">8 slots 4.5 wide, 25 to 39 from the edges: upper-post bracket screws, M4 x 10. PE stud at (425, 280)</text>
+<text x="130" y="106.78" font-size="1.3">4 x Ø5.5: the locating studs. 16 x Ø5.5: M5 x 6 into kit sliding T-nuts in the mid ring, slid in before the ring closes</text>
+<text x="130" y="108.63" font-size="1.3">8 slots 5.5 wide, 25 to 39 from the edges: upper-post bracket screws, M5 x 10 into the brackets' second kit nuts, also in the mid ring. PE stud at (425, 280)</text>
 <text x="130" y="110.48" font-size="1.3">Template: cut this DXF from 1/8 in acrylic; drill, then nibble the slots to it.</text>
-<text x="130" y="112.33" font-size="1.3">DIN rail and duct holes from the final layout: M4 x 12, nyloc below, 15 mm or more from each end</text>
+<text x="130" y="112.33" font-size="1.3">DIN rail and duct holes from the final layout, Ø5.5: M5 x 12, nyloc below, 15 mm or more from each end</text>
 <text x="130" y="114.18" font-size="1.3">of the run; the tails end 13.1 mm or more over what stands below (HangGaps)</text>
-<text x="130" y="116.03" font-size="1.3">Shield bar: M5, plain nut, tooth washer, the bar's foot + 8.5 to + 21.7 long; ground bar screws off the mid ring and its corner brackets (OpenScrews)</text>
-<text x="130" y="117.88" font-size="1.3">Cable slots, round ends, edge trim:  1: x 300-313, y 156-178;  2: x 290-350, y 136-149;  3: x 23-36, y 90-106</text>
-<text x="130" y="119.73" font-size="1.3">1: driver 24 V feeds, 0V-P returns.  2: SSR feeds and returns, servo 5.4 V.  3: X2, the E-stop latch, pin 43 sense.  None over the 110 VAC compartment (y 183.9 up).</text>
+<text x="130" y="116.03" font-size="1.3">FIELD rail: first screw 21.7 or more from its front end (x 23), so its nut clears the mid ring's corner bracket (RunScrewEnds)</text>
+<text x="130" y="117.88" font-size="1.3">OWED before drilling: the DIN rails' slot width (an M5 needs 5.2 or more) and the duct base's holes. An M5 head stands 1.5 under a rail's top face: check a clipped part's latch clears it</text>
+<text x="130" y="119.73" font-size="1.3">Shield bar: M5, plain nut, tooth washer, the bar's foot + 8.5 to + 21.7 long; ground bar screws off the mid ring and its corner brackets (OpenScrews)</text>
+<text x="130" y="121.58" font-size="1.3">Cable slots, round ends, edge trim:  1: x 300-313, y 156-178;  2: x 290-350, y 136-149;  3: x 23-36, y 90-106</text>
+<text x="130" y="123.43" font-size="1.3">1: driver 24 V feeds, 0V-P returns.  2: SSR feeds and returns, servo 5.4 V.  3: X2, the E-stop latch, pin 43 sense.  None over the 110 VAC compartment (y 183.9 up).</text>
 <text x="18" y="131.4" font-size="2.2" font-weight="bold">C  Frame from the right side</text>
 <text x="109.4" y="131.4" font-size="1.4" text-anchor="end">studs dark, screws dashed</text>
 <text x="63.7" y="187" font-size="1.25" text-anchor="middle">bottom ring 417</text>
@@ -380,7 +383,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="237.4" y="51.41" font-size="1.35" stroke="#fff" stroke-width="0.61" paint-order="stroke" text-anchor="middle" transform="rotate(-90 237.4 51.41)">4.4 tip</text>
 <text x="294.6" y="45.41" font-size="1.35" stroke="#fff" stroke-width="0.61" paint-order="stroke" text-anchor="middle" transform="rotate(-90 294.6 45.41)">1.6</text>
 <text x="284" y="45.83" font-size="1.1" text-anchor="middle">plate</text>
-<text x="269.2" y="42.08" font-size="1.2">M4 x 6 socket head</text>
+<text x="269.2" y="42.08" font-size="1.2">M5 x 6 socket head</text>
 <text x="260" y="54.5" font-size="1" text-anchor="middle">T-nut</text>
 <text x="266" y="79.8" font-size="1.1" stroke="#fff" stroke-width="0.5" paint-order="stroke" text-anchor="middle">2020, simplified</text>
 <text x="240" y="94.6" font-size="1.2">Euro 2020, 6 mm slot. Depth 6, lip 1.8, bore 4.2:</text>
@@ -407,28 +410,29 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="300" y="64.4" font-size="1.35">square: no diagonal braces.</text>
 <text x="300" y="67.2" font-size="1.7" font-weight="bold">Screws, checked by ScrewFits()</text>
 <text x="300" y="69.5" font-size="1.35">Each stops 0.5 short of the slot floor and</text>
-<text x="300" y="71.3" font-size="1.35">catches 3 or more threads of its spring T-nut:</text>
-<text x="300" y="73.1" font-size="1.35">base plate: M4 x 6, tip 4.4</text>
-<text x="300" y="74.9" font-size="1.35">upper plate: M4 x 6, tip 4.4</text>
-<text x="300" y="76.7" font-size="1.35">bracket leg: M4 x 10, tip 4.9</text>
-<text x="300" y="78.5" font-size="1.35">acrylic panel: M5 x 8, tip 4.8</text>
-<text x="300" y="80.3" font-size="1.35">back panel + washer: M5 x 8, tip 5.4</text>
-<text x="300" y="82.1" font-size="1.35">mount, right panel, spacer, head washers: M5 x 20, tip 5.4</text>
-<text x="300" y="83.9" font-size="1.35">mount, gantry: M5 x 8, tip 4.5</text>
-<text x="300" y="85.7" font-size="1.35">ISO 7380 button head beside the member: M5 x 8, tip 4.8</text>
-<text x="300" y="87.5" font-size="1.35">Lid M5 x 35 needs 15 of end tap; feet M5 (length owed).</text>
-<text x="300" y="90.3" font-size="1.7" font-weight="bold">PE bonding</text>
-<text x="300" y="92.6" font-size="1.35">Anodize insulates: each rail is its own part.</text>
-<text x="300" y="94.4" font-size="1.35">Drill Ø4.2 through a slot floor into the bore,</text>
-<text x="300" y="96.2" font-size="1.35">tap M5; M5 x 16 with a ring lug and a tooth</text>
-<text x="300" y="98" font-size="1.35">washer. One 12 AWG home run per part to its</text>
-<text x="300" y="99.8" font-size="1.35">module's bar: lower 18 parts, 2 bars; upper 28, 2 bars.</text>
-<text x="300" y="101.6" font-size="1.35">DIN rails through their PE terminals, TB6600s</text>
-<text x="300" y="103.4" font-size="1.35">under an ear screw. Measure each part to PE</text>
-<text x="300" y="105.2" font-size="1.35">at 0.2 to 10 A (IEC 60204-1 18.2.2).</text>
-<text x="300" y="108" font-size="1.7" font-weight="bold">Stiffness</text>
-<text x="300" y="110.3" font-size="1.35">5 kg on a plate, simply supported on its ring</text>
-<text x="300" y="112.1" font-size="1.35">(Timoshenko Table 8): 1.0 mm for 1/16 in 5052.</text>
+<text x="300" y="71.3" font-size="1.35">catches 3 or more threads of its T-nut (the</text>
+<text x="300" y="73.1" font-size="1.35">plates' and bracket legs': kit sliding nuts):</text>
+<text x="300" y="74.9" font-size="1.35">base plate: M5 x 6, tip 4.4</text>
+<text x="300" y="76.7" font-size="1.35">upper plate: M5 x 6, tip 4.4</text>
+<text x="300" y="78.5" font-size="1.35">bracket leg: M5 x 10, tip 4.9</text>
+<text x="300" y="80.3" font-size="1.35">acrylic panel: M5 x 8, tip 4.8</text>
+<text x="300" y="82.1" font-size="1.35">back panel + washer: M5 x 8, tip 5.4</text>
+<text x="300" y="83.9" font-size="1.35">mount, right panel, spacer, head washers: M5 x 20, tip 5.4</text>
+<text x="300" y="85.7" font-size="1.35">mount, gantry: M5 x 8, tip 4.5</text>
+<text x="300" y="87.5" font-size="1.35">ISO 7380 button head beside the member: M5 x 8, tip 4.8</text>
+<text x="300" y="89.3" font-size="1.35">Lid M5 x 35 needs 15 of end tap; feet M5 (length owed).</text>
+<text x="300" y="92.1" font-size="1.7" font-weight="bold">PE bonding</text>
+<text x="300" y="94.4" font-size="1.35">Anodize insulates: each rail is its own part.</text>
+<text x="300" y="96.2" font-size="1.35">Drill Ø4.2 through a slot floor into the bore,</text>
+<text x="300" y="98" font-size="1.35">tap M5; M5 x 16 with a ring lug and a tooth</text>
+<text x="300" y="99.8" font-size="1.35">washer. One 12 AWG home run per part to its</text>
+<text x="300" y="101.6" font-size="1.35">module's bar: lower 18 parts, 2 bars; upper 28, 2 bars.</text>
+<text x="300" y="103.4" font-size="1.35">DIN rails through their PE terminals, TB6600s</text>
+<text x="300" y="105.2" font-size="1.35">under an ear screw. Measure each part to PE</text>
+<text x="300" y="107" font-size="1.35">at 0.2 to 10 A (IEC 60204-1 18.2.2).</text>
+<text x="300" y="109.8" font-size="1.7" font-weight="bold">Stiffness</text>
+<text x="300" y="112.1" font-size="1.35">5 kg on a plate, simply supported on its ring</text>
+<text x="300" y="113.9" font-size="1.35">(Timoshenko Table 8): 1.0 mm for 1/16 in 5052.</text>
 <text x="216" y="126" font-size="1.7" font-weight="bold">Cut list: 2020, 6 mm slot, from 1000 mm sticks (shop copy: sheet 6)</text>
 <text x="216.7" y="129.05" font-size="1.3" font-weight="bold">Part</text>
 <text x="243.7" y="129.05" font-size="1.3" font-weight="bold">Qty</text>

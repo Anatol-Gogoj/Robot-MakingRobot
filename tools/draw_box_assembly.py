@@ -171,9 +171,13 @@ def DinBox(deck, r):
     return (x0, y0, floor, x1, y1, floor + W.DinRailH)
 
 
+DinScrew = "%s x %d" % W.ThroughScrews[0][1:3]   # the DIN rail screw, as sheet 4 and NutFits() check it
+DinThread = W.ThroughScrews[0][1]
+
+
 def DinScrews(L):
-    """M4 x 12 screws for one DIN rail: one per 150 mm, 2 at least, as BomRows() counts them; the total
-    is checked against the BoM's own line (Checks)."""
+    """DIN rail screws (DinScrew) for one DIN rail: one per 150 mm, 2 at least, as BomRows() counts them; the
+    total is checked against the BoM's own line (Checks)."""
     return max(2, 1 + math.ceil(L / 150.0))
 
 
@@ -535,6 +539,8 @@ def SheetFourScrews():
 def Checks():
     """Run the generator's own checks first, and hold this sheet's counts to the BoM's."""
     fits = W.ScrewFits()
+    if fits[0][0] != "base plate to bottom ring, from below":
+        raise ValueError("ScrewFits() no longer starts with the base plate's ring screw")
     W.PanelChecks()
     W.GantryChecks()
     W.DinPlanChecks()
@@ -542,14 +548,20 @@ def Checks():
     if len(B.Brackets()) != W.FrameBrackets or len(B.MountBracketSolids()) != len(W.MountBrackets()):
         raise ValueError("build_box_model draws %d frame and %d mount brackets, draw_wiring counts %d and %d"
                          % (len(B.Brackets()), len(B.MountBracketSolids()), W.FrameBrackets, len(W.MountBrackets())))
-    m4x12 = [r for k, r in bom.items() if k.startswith("Socket head M4 x 12")][0]
-    m = re.search(r"DIN rails (\d+)", m4x12[10])
+    dinRow = [r for k, r in bom.items() if k.startswith("Socket head %s," % DinScrew)][0]
+    m = re.search(r"DIN rails (\d+)", dinRow[10])
     total = sum(DinScrews(L) for _, _, _, L, r in DinRails())
     if not m or int(m.group(1)) != total:
-        raise ValueError("the BoM's DIN rail screw count (%s) is not this sheet's %d" % (m4x12[10], total))
-    m4x6 = [r for k, r in bom.items() if k.startswith("Socket head M4 x 6")][0]
-    if int(m4x6[6]) != 2 * len(W.RingHoles()):
-        raise ValueError("the BoM's plate screw count %s is not 2 x %d" % (m4x6[6], len(W.RingHoles())))
+        raise ValueError("the BoM's DIN rail screw count (%s) is not this sheet's %d" % (dinRow[10], total))
+    plate = [r for k, r in bom.items()
+             if k.startswith("Socket head %s," % fits[0][1]) and "both plates" in r[10]][0]
+    if int(plate[6]) != 2 * len(W.RingHoles()):
+        raise ValueError("the BoM's plate screw count %s is not 2 x %d" % (plate[6], len(W.RingHoles())))
+    kitNuts = [r for k, r in bom.items() if k.startswith("Corner bracket kit")][0][10]
+    m = re.search(r"plate screws (\d+)", kitNuts)
+    if not m or int(m.group(1)) != 2 * len(W.RingHoles()):
+        raise ValueError("the BoM's kit nut use (%s) does not count the %d plate screws" % (
+            kitNuts, 2 * len(W.RingHoles())))
     # the M5 panel and mount screws and their roll-in nuts, against the BoM's "used for" text
     acr, alu, mount, button = PanelScrewCounts()
     m5x8 = [r for k, r in bom.items() if k.startswith("Socket head M5 x 8")][0][10]
@@ -563,6 +575,23 @@ def Checks():
         raise ValueError("the BoM's M5 roll-in nut use (%s) is not %d panel + %d mount" % (
             nuts, acr + alu + mount + button, len(W.MountBrackets())))
     return {j: (scr, tip, caught) for j, scr, tip, caught in fits}
+
+
+def RingNuts(slots):
+    """(per long rail, per short rail, in all): the kit T-nuts a ring's rails take for the plate's ring holes and,
+    with slots, the upper-post brackets' plate legs (BracketSlots(), one per rail at each end)."""
+    c = W.Frame / 2
+    holes = W.RingHoles()
+    long_ = sum(1 for _, y in holes if abs(y - c) < 1e-6)
+    short = sum(1 for x, _ in holes if abs(x - c) < 1e-6)
+    if slots:
+        alongX = sum(1 for x0, y0, x1, y1 in W.BracketSlots() if x1 - x0 > y1 - y0 and abs((y0 + y1) / 2 - c) < 1e-6)
+        alongY = sum(1 for x0, y0, x1, y1 in W.BracketSlots() if y1 - y0 > x1 - x0 and abs((x0 + x1) / 2 - c) < 1e-6)
+        long_, short = long_ + alongX, short + alongY
+    total = 2 * long_ + 2 * short
+    if total != len(holes) + (len(W.BracketSlots()) if slots else 0):
+        raise ValueError("the ring nuts per rail (%d long, %d short) do not add up" % (long_, short))
+    return long_, short, total
 
 
 def JoinShort():
@@ -723,7 +752,8 @@ def JointRows():
     """[(joint, count, each, step, [(hardware, per joint)])]: every joint of the box and what it takes."""
     kit, nut = "kit M5 screw", "kit sliding T-nut"
     br = "corner bracket (%s)" % ItemNo("bracket")
-    m4n, m5n = "M4 roll-in T-nut", "M5 roll-in T-nut"
+    m5n = "M5 roll-in T-nut"
+    nyloc = "%s nyloc" % DinThread
     din = DinRails()
     acr, alu, mount, button = PanelScrewCounts()
     nRing, nPost = len(W.RingHoles()), len(W.PostCentres)
@@ -747,8 +777,8 @@ def JointRows():
         ("Bottom ring to lower posts", KitCount("bottom ring to lower post"), ring + ["(slide the nuts in first)"],
          StepNo["bottom ring"], [(br, 1), (kit, 2), (nut, 2)]),
         ("Base plate to bottom ring", nRing,
-         ["%s from below into an M4" % F(bp), "roll-in T-nut, " + Tip(bp)],
-         StepNo["base plate"], [(F(bp), 1), (m4n, 1)]),
+         ["%s from below into a kit" % F(bp), "sliding T-nut (step %d), " % StepNo["bottom ring"] + Tip(bp)],
+         StepNo["base plate"], [(F(bp), 1), (nut, 1)]),
         ("Feet, through the plate", len(W.FootCentres),
          ["1 rubber foot (%s), %s through" % (ItemNo("foot"), Screws4["foot"]),
           "it and the plate into an M5 roll-in", "T-nut in the long bottom rail"],
@@ -757,18 +787,20 @@ def JointRows():
         ("Locating studs", nPost, ["%s into the lower post top," % W.Mm(W.StudLow), "blue threadlocker"],
          StepNo["base plate"], [("M5 x %s threaded rod" % W.Mm(W.StudL), 1)]),
         ("DIN rails, lower deck", sum(DinScrews(L) for d, _, _, L, _ in din if d == "lower"),
-         ["%s down through the plate," % DinScrew, "M4 nyloc under it"], StepNo["lower rails"],
-         [(DinScrew, 1), ("M4 nyloc", 1)]),
+         ["%s down through the plate," % DinScrew, "%s under it" % nyloc], StepNo["lower rails"],
+         [(DinScrew, 1), (nyloc, 1)]),
         ("Mid ring corners", KitCount("mid ring corner"), ring, StepNo["mid ring"], [(br, 1), (kit, 2), (nut, 2)]),
-        ("Upper plate to mid ring", nRing, ["%s, M4 roll-in T-nut," % F(up), Tip(up)], StepNo["upper plate"],
-         [(F(up), 1), (m4n, 1)]),
+        ("Upper plate to mid ring", nRing, ["%s, kit sliding T-nut" % F(up), "(step %d), " % StepNo["mid ring"]
+                                            + Tip(up)], StepNo["upper plate"],
+         [(F(up), 1), (nut, 1)]),
         ("Upper posts on the plate", KitCount("upper post on the upper plate"),
          ["1 bracket; post leg: kit M5 screw", "and kit sliding T-nut; plate leg:",
-          "%s through the plate's slot" % F(leg), "into an M4 roll-in T-nut, " + Tip(leg)], StepNo["upper posts"],
-         [(br, 1), (kit, 1), (nut, 1), (F(leg), 1), (m4n, 1)]),
+          "%s through the plate's slot" % F(leg), "into its second kit T-nut (step %d), %s"
+          % (StepNo["mid ring"], Tip(leg))], StepNo["upper posts"],
+         [(br, 1), (kit, 1), (nut, 2), (F(leg), 1)]),
         ("DIN rails, upper deck", sum(DinScrews(L) for d, _, _, L, _ in din if d == "upper"),
-         ["%s down through the plate," % DinScrew, "M4 nyloc under it"], StepNo["upper rails"],
-         [(DinScrew, 1), ("M4 nyloc", 1)]),
+         ["%s down through the plate," % DinScrew, "%s under it" % nyloc], StepNo["upper rails"],
+         [(DinScrew, 1), (nyloc, 1)]),
         ("Lid ring corners", KitCount("lid ring corner"), ring, StepNo["lid ring"], [(br, 1), (kit, 2), (nut, 2)]),
         ("Lid ring to upper posts", nPost, ["%s through the lid ring's" % Screws4["lid"],
                                             "%s5.5 hole into the tapped post top" % W.Dia],
@@ -994,13 +1026,11 @@ def PlanCell(sh, x, y, deck, scale, title):
     return rows
 
 
-DinScrew = "%s x %d" % W.ThroughScrews[0][1:3]   # the DIN rail screw, as sheet 4 and NutFits() check it
-
-
 RailNotes = ("Piece: the rail's mark on sheet 6, section R. From, To and Centre are deck mm: x from the frame's front "
-             "face, y from its left face (the plate's edges). Screws: %s down through the plate, an M4 nyloc "
-             "under it, at least %s from a rail end (sheet 4); drill the plate at assembly, the holes are not in its "
-             "DXF. Dashed: the wire ducts (sheet 2), fitted with the wiring." % (DinScrew, W.Mm(W.ScrewEnd)))
+             "face, y from its left face (the plate's edges). Screws: %s down through a %s%s hole, an %s nyloc under "
+             "it, at least %s from a rail end (sheet 4); drill the plate at assembly, the holes are not in its DXF. "
+             "OWED: the rails' slot width (an %s needs 5.2 or more). Dashed: the wire ducts (sheet 2), fitted with "
+             "the wiring." % (DinScrew, W.Dia, W.Mm(W.HoleM5), DinThread, W.Mm(W.ScrewEnd), DinThread))
 
 
 # ---------------------------------------------------------------- page 3: lower module
@@ -1021,19 +1051,23 @@ def BuildLowerSteps():
                 ItemNo("cut", "Ring rail, short"), MmIn(Ls)),
              "%d brackets (%s) on the ring's top face, one along each rail at each post. Slide each kit T-nut into "
              "its slot before the joint closes; square each corner with the try square, then tighten."
-             % (KitCount("bottom ring to lower post"), ItemNo("bracket"))], scale, width=70)
+             % (KitCount("bottom ring to lower post"), ItemNo("bracket")),
+             "Before each rail goes in, slide the base plate's kit T-nuts into its bottom slot for step %d: %d in "
+             "each long rail, %d in each short (%d in all). No nut passes once the ring is closed."
+             % ((StepNo["base plate"],) + RingNuts(False))], scale, width=70)
     IsoCell(sh, 144.0, 26.0, 128.0, 62.0, "base plate", "Base plate, feet, studs",
             ("posts_low", "ring_bottom", "br_bottom"), ("plate_base", "studs", "feet"),
             ["Set the frame on the base plate (%s), turned so its PE stud hole is toward the %s (x %s, y %s), "
-             "its %d ring holes under the slot centre lines: %d x %s from below into M4 roll-in T-nuts. First drop "
-             "those nuts and the feet's %d M5 roll-in T-nuts into the bottom ring's bottom slots at the plate's "
-             "holes: none goes in once the frame stands on the plate. Feet "
+             "its %d ring holes under the slot centre lines: %d x %s from below into the step %d kit T-nuts. "
+             "First drop the feet's %d M5 roll-in T-nuts into the long rails' bottom slots at the foot holes: "
+             "none goes in once the frame stands on the plate. Feet "
              "(%s): %d, under the long bottom rails %s from their ends, each %s through the foot's washer and the "
              "plate's foot hole into an M5 roll-in T-nut in the rail's bottom slot. They stand %s, so every head and "
              "nyloc under the plate clears the bench, and stay inside the frame's front and back faces (ADR-0036)."
              % (ItemNo("plate", "base"), Side(W.PeStud["base"]),
                 W.Mm(W.PeStud["base"][0]), W.Mm(W.PeStud["base"][1]), len(W.RingHoles()), len(W.RingHoles()),
-                Fits["base plate to bottom ring, from below"][0], len(W.FootCentres), ItemNo("foot"),
+                Fits["base plate to bottom ring, from below"][0], StepNo["bottom ring"], len(W.FootCentres),
+                ItemNo("foot"),
                 len(W.FootCentres),
                 W.Mm(W.FootRailIn), Screws4["foot"], FootText()),
              "Ground bar on the base plate's PE stud (sheet 4).",
@@ -1069,12 +1103,12 @@ def BuildUpperSteps():
              "Before each short rail goes in, slide %d kit T-nuts into its bottom slot for step %d (%d in all): "
              "the slot is closed once the ring is." % (
                  JoinShort() // len(ShortRails("ring_mid")), StepNo["join"], JoinShort()),
+             "Top slots, before each rail goes in: %d kit T-nuts per long rail, %d per short (%d), for steps %d "
+             "and %d." % (RingNuts(True) + (StepNo["upper plate"], StepNo["upper posts"])),
              "The studs pass the long rails' %s5.5 holes in step %d." % (W.Dia, StepNo["join"])], scale, dz, width=48)
     IsoCell(sh, Margin + cw, 26.0, cw - 4, 56.0, "upper plate", "Upper plate", ("ring_mid", "br_mid"), ("plate_up",),
-            ["%d M4 roll-in T-nuts in the ring's top slots: %d under the plate's ring holes and %d under its bracket "
-             "slots, for step %d (no nut passes a %s mm slot once the plate is on)." % (
-                 len(W.RingHoles()) + len(W.BracketSlots()), len(W.RingHoles()), len(W.BracketSlots()),
-                 StepNo["upper posts"], W.Mm(W.HoleRing)),
+            ["Line the kit T-nuts of step %d up under the plate's %d ring holes and %d bracket slots." % (
+                 StepNo["mid ring"], len(W.RingHoles()), len(W.BracketSlots())),
              "Upper plate (%s) on, turned so its PE stud hole is toward the %s, as on sheet 4; %d x %s. Edge "
              "trim on the %d cable slots." % (
                  ItemNo("plate", "upper"), Side(W.PeStud["upper"]),
@@ -1085,17 +1119,18 @@ def BuildUpperSteps():
             ["%d upper posts (%s, %s), the %s5.5 socket down, over the plate's corner holes; a loose stud as a pin "
              "lines each one up." % (Cut["Upper post"][0], ItemNo("cut", "Upper post"), MmIn(Cut["Upper post"][1]),
                                      W.Dia),
-             "%d brackets (%s): plate leg %s through the bracket's hole and the plate's slot into an M4 roll-in "
-             "T-nut in the mid ring."
+             "%d brackets (%s): plate leg %s through the bracket's hole and the plate's slot into the mid ring's "
+             "kit T-nut from step %d; the kit's second nut is that one."
              % (KitCount("upper post on the upper plate"), ItemNo("bracket"),
-                Fits["upper-post bracket leg through the upper plate"][0])],
+                Fits["upper-post bracket leg through the upper plate"][0], StepNo["mid ring"])],
             scale, dz, width=48)
     rows = PlanCell(sh, Margin, 130.0, "upper", 5.4, "Upper DIN rails on the upper plate")
     tx = 101.0
     y = Table(sh, tx, 126.5, [9.0, 11.0, 19.0, 11.0, 11.0, 12.0, 12.0, 14.0, 13.0], rows, size=SmallS,
               aligns=["l", "l", "l", "r", "l", "r", "r", "r", "r"])
-    Para(sh, tx, y + 3.0, "As in step %d. Ground bars on the upper PE stud; wire the upper deck (sheet 2B) before "
-         "step %d." % (StepNo["lower rails"], StepNo["join"]), 92, size=SmallS)
+    rules = " ".join("%s." % W.ScrewEndText(u, lo, hi) for u, _, lo, hi, _ in W.ScrewEndRules() if u["kind"] == "rail")
+    Para(sh, tx, y + 3.0, "As in step %d.%s Ground bars on the upper PE stud; wire the upper deck (sheet 2B) before "
+         "step %d." % (StepNo["lower rails"], " " + rules if rules else "", StepNo["join"]), 92, size=SmallS)
     IsoCell(sh, 218.0, 126.0, 54.0, 30.0, "lid ring", "Lid ring",
             ("ring_mid", "br_mid", "plate_up", "posts_up", "br_up", "din_upper"), ("ring_lid", "br_lid"),
             ["Like the mid ring (%s, %s; %d brackets). %d x %s through its holes into the post tops: the lid comes off "
