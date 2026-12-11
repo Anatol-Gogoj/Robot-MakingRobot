@@ -1,0 +1,55 @@
+Robot-Making Robot (RMR)
+Copyright (c) 2026 Anatol Gogoj and contributors
+
+This repository is licensed under three licenses, one per type of content.
+REUSE.toml maps every file to its license, following the REUSE
+specification (https://reuse.software). The full license texts are in the
+LICENSES/ directory.
+
+Software: GPL-3.0-or-later
+  The firmware (RMR's changes and additions to the vendored Marlin tree, and
+  the G-code programs), the browser UIs (ui/), the Raspberry Pi bridge
+  (pi-panel/), the generator and check scripts (tools/), the study scripts
+  under docs/, and the archived code (archive/).
+  Text: LICENSES/GPL-3.0-or-later.txt
+
+Hardware: CERN-OHL-S-2.0 (CERN Open Hardware Licence Version 2, Strongly
+Reciprocal)
+  The hardware design sources and their outputs: everything under CAD/
+  (FreeCAD and SolidWorks models, STEP, DXF and PDF files, check reports,
+  bills of materials, renders), and the drawings, wiring sheets, laser files,
+  bills of materials and study models under docs/. The scripts that generate
+  these files are software and stay GPL-3.0-or-later.
+  Text: LICENSES/CERN-OHL-S-2.0.txt
+
+Documentation: CC-BY-SA-4.0 (Creative Commons Attribution-ShareAlike 4.0
+International)
+  The Markdown documentation: README.md, claude.md, AI_ATTRIBUTION.md,
+  docs/**/*.md (including the decision records in docs/adr/), and the READMEs
+  and plans beside the code and the CAD.
+  Text: LICENSES/CC-BY-SA-4.0.txt
+
+Third-party files keep their own terms
+  firmware/Marlin-2.1.2.7/ is Marlin 2.1.2.7 (https://github.com/MarlinFirmware/Marlin),
+  distributed under GPL-3.0-or-later; see its own LICENSE file. Some files in
+  that tree carry other or additional licenses in their headers (BSD, MIT,
+  LGPL, GPL-2.0, ISC, MPL-2.0, Apache-2.0, OFL-1.1, Atmel, ChaN, public
+  domain), and REUSE.toml gives each of them that license. The Marlin logos
+  carry a non-commercial license (LICENSES/LicenseRef-Marlin-Logo.txt). Files
+  that name another holder but state no usable license are marked
+  LicenseRef-NotStated. Other third-party files are listed in REUSE.toml with
+  their holder and license.
+
+Not licensed by this project
+  Files annotated LicenseRef-NoLicense in REUSE.toml are not covered by any of
+  the licenses above (LICENSES/LicenseRef-NoLicense.txt):
+  - docs/spincoater/SpincoaterPinMap.jfif, a photo of ODrive Robotics'
+    ODrive S1 pinout diagram, kept as a wiring reference.
+  - archive/e-axis-programs/fullcode.gcode, co-authored by vanremenar, until
+    the co-author agrees to a license.
+
+CAD/R210_redesign/
+  The RMR 210 redesign by Wonjin Kim follows the same split, by the
+  designer's agreement of 2026-12-11: its CAD under CERN-OHL-S-2.0, its
+  scripts under GPL-3.0-or-later, and its Markdown and archived bill of
+  materials under CC-BY-SA-4.0.
