@@ -31,10 +31,10 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="0" y="0" width="431.8" height="279.4" fill="#fff"/>
 <rect x="10" y="10" width="411.8" height="259.4" fill="none" stroke="#000" stroke-width=".7"/>
 <path d="M34 191.45 L262.5 191.45 L262.5 20 L34 20 Z" style="fill:#fff" stroke="#000" stroke-width="0.6"/>
-<circle cx="39" cy="186.45" r="1.38" fill="#fff" stroke="#000" stroke-width="0.4"/>
-<circle cx="39" cy="25" r="1.38" fill="#fff" stroke="#000" stroke-width="0.4"/>
-<circle cx="257.5" cy="186.45" r="1.38" fill="#fff" stroke="#000" stroke-width="0.4"/>
-<circle cx="257.5" cy="25" r="1.38" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<circle cx="39" cy="186.45" r="1.62" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<circle cx="39" cy="25" r="1.62" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<circle cx="257.5" cy="186.45" r="1.62" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<circle cx="257.5" cy="25" r="1.62" fill="#fff" stroke="#000" stroke-width="0.4"/>
 <circle cx="64.85" cy="186.45" r="1.38" fill="#fff" stroke="#000" stroke-width="0.4"/>
 <circle cx="106.55" cy="186.45" r="1.38" fill="#fff" stroke="#000" stroke-width="0.4"/>
 <circle cx="148.25" cy="186.45" r="1.38" fill="#fff" stroke="#000" stroke-width="0.4"/>
@@ -63,14 +63,14 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path d="M258.88 177.57 L258.88 173.32 A1.38 1.38 0 0 0 256.12 173.32 L256.12 177.57 A1.38 1.38 0 0 0 258.88 177.57 Z" style="fill:#fff" stroke="#000" stroke-width="0.4"/>
 <path d="M40.38 38.12 L40.38 33.88 A1.38 1.38 0 0 0 37.62 33.88 L37.62 38.12 A1.38 1.38 0 0 0 40.38 38.12 Z" style="fill:#fff" stroke="#000" stroke-width="0.4"/>
 <path d="M258.88 38.12 L258.88 33.88 A1.38 1.38 0 0 0 256.12 33.88 L256.12 38.12 A1.38 1.38 0 0 0 258.88 38.12 Z" style="fill:#fff" stroke="#000" stroke-width="0.4"/>
-<path class="sg" d="M36.12 186.45 L41.88 186.45"/>
-<path class="sg" d="M39 183.57 L39 189.32"/>
-<path class="sg" d="M36.12 25 L41.88 25"/>
-<path class="sg" d="M39 22.12 L39 27.88"/>
-<path class="sg" d="M254.62 186.45 L260.38 186.45"/>
-<path class="sg" d="M257.5 183.57 L257.5 189.32"/>
-<path class="sg" d="M254.62 25 L260.38 25"/>
-<path class="sg" d="M257.5 22.12 L257.5 27.88"/>
+<path class="sg" d="M35.88 186.45 L42.12 186.45"/>
+<path class="sg" d="M39 183.32 L39 189.57"/>
+<path class="sg" d="M35.88 25 L42.12 25"/>
+<path class="sg" d="M39 21.88 L39 28.12"/>
+<path class="sg" d="M254.38 186.45 L260.62 186.45"/>
+<path class="sg" d="M257.5 183.32 L257.5 189.57"/>
+<path class="sg" d="M254.38 25 L260.62 25"/>
+<path class="sg" d="M257.5 21.88 L257.5 28.12"/>
 <path class="sg" d="M61.97 186.45 L67.72 186.45"/>
 <path class="sg" d="M64.85 183.57 L64.85 189.32"/>
 <path class="sg" d="M103.67 186.45 L109.42 186.45"/>
@@ -127,14 +127,14 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="sg" d="M194 115.45 L194 124.95"/>
 <path class="sg" d="M44 142.45 L53.5 142.45"/>
 <path class="sg" d="M48.75 136.95 L48.75 147.95"/>
-<path d="M43.72 181.73 L41.39 184.06" stroke="#000" stroke-width=".25"/>
-<path d="M39.97 185.48 L41.26 183.66 L41.79 184.19 Z" style="fill:#000" stroke="none"/>
-<path d="M43.72 29.72 L41.39 27.39" stroke="#000" stroke-width=".25"/>
-<path d="M39.97 25.97 L41.79 27.26 L41.26 27.79 Z" style="fill:#000" stroke="none"/>
-<path d="M252.78 181.73 L255.11 184.06" stroke="#000" stroke-width=".25"/>
-<path d="M256.53 185.48 L254.71 184.19 L255.24 183.66 Z" style="fill:#000" stroke="none"/>
-<path d="M252.78 29.72 L255.11 27.39" stroke="#000" stroke-width=".25"/>
-<path d="M256.53 25.97 L255.24 27.79 L254.71 27.26 Z" style="fill:#000" stroke="none"/>
+<path d="M43.97 181.48 L41.56 183.89" stroke="#000" stroke-width=".25"/>
+<path d="M40.15 185.3 L41.44 183.48 L41.97 184.01 Z" style="fill:#000" stroke="none"/>
+<path d="M43.97 29.97 L41.56 27.56" stroke="#000" stroke-width=".25"/>
+<path d="M40.15 26.15 L41.97 27.44 L41.44 27.97 Z" style="fill:#000" stroke="none"/>
+<path d="M252.53 181.48 L254.94 183.89" stroke="#000" stroke-width=".25"/>
+<path d="M256.35 185.3 L254.53 184.01 L255.06 183.48 Z" style="fill:#000" stroke="none"/>
+<path d="M252.53 29.97 L254.94 27.56" stroke="#000" stroke-width=".25"/>
+<path d="M256.35 26.15 L255.06 27.97 L254.53 27.44 Z" style="fill:#000" stroke="none"/>
 <path d="M35.5 198.95 H50 M26.5 189.95 V175.45" stroke="#000" stroke-width=".4"/>
 <path d="M52.5 198.95 L49.5 199.45 L49.5 198.45 Z" style="fill:#000" stroke="none"/>
 <path d="M26.5 172.95 L27 175.95 L26 175.95 Z" style="fill:#000" stroke="none"/>
@@ -150,57 +150,61 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path d="M278 20 L278.5 23 L277.5 23 Z" style="fill:#000" stroke="none"/>
 <path d="M278 191.45 L277.5 188.45 L278.5 188.45 Z" style="fill:#000" stroke="none"/>
 <rect x="301.8" y="10" width="10" height="5" fill="#E6E6E6" stroke="#000" stroke-width=".35"/>
-<rect x="301.8" y="15" width="10" height="6" fill="none" stroke="#000" stroke-width=".35"/>
-<rect x="301.8" y="21" width="10" height="6" fill="none" stroke="#000" stroke-width=".35"/>
-<rect x="301.8" y="27" width="10" height="6" fill="none" stroke="#000" stroke-width=".35"/>
+<rect x="301.8" y="15" width="10" height="5" fill="none" stroke="#000" stroke-width=".35"/>
+<rect x="301.8" y="20" width="10" height="5" fill="none" stroke="#000" stroke-width=".35"/>
+<rect x="301.8" y="25" width="10" height="5" fill="none" stroke="#000" stroke-width=".35"/>
+<rect x="301.8" y="30" width="10" height="5" fill="none" stroke="#000" stroke-width=".35"/>
 <rect x="311.8" y="10" width="78" height="5" fill="#E6E6E6" stroke="#000" stroke-width=".35"/>
-<rect x="311.8" y="15" width="78" height="6" fill="none" stroke="#000" stroke-width=".35"/>
-<rect x="311.8" y="21" width="78" height="6" fill="none" stroke="#000" stroke-width=".35"/>
-<rect x="311.8" y="27" width="78" height="6" fill="none" stroke="#000" stroke-width=".35"/>
+<rect x="311.8" y="15" width="78" height="5" fill="none" stroke="#000" stroke-width=".35"/>
+<rect x="311.8" y="20" width="78" height="5" fill="none" stroke="#000" stroke-width=".35"/>
+<rect x="311.8" y="25" width="78" height="5" fill="none" stroke="#000" stroke-width=".35"/>
+<rect x="311.8" y="30" width="78" height="5" fill="none" stroke="#000" stroke-width=".35"/>
 <rect x="389.8" y="10" width="22" height="5" fill="#E6E6E6" stroke="#000" stroke-width=".35"/>
-<rect x="389.8" y="15" width="22" height="6" fill="none" stroke="#000" stroke-width=".35"/>
-<rect x="389.8" y="21" width="22" height="6" fill="none" stroke="#000" stroke-width=".35"/>
-<rect x="389.8" y="27" width="22" height="6" fill="none" stroke="#000" stroke-width=".35"/>
+<rect x="389.8" y="15" width="22" height="5" fill="none" stroke="#000" stroke-width=".35"/>
+<rect x="389.8" y="20" width="22" height="5" fill="none" stroke="#000" stroke-width=".35"/>
+<rect x="389.8" y="25" width="22" height="5" fill="none" stroke="#000" stroke-width=".35"/>
+<rect x="389.8" y="30" width="22" height="5" fill="none" stroke="#000" stroke-width=".35"/>
 <rect x="411.8" y="10" width="10" height="5" fill="#E6E6E6" stroke="#000" stroke-width=".35"/>
-<rect x="411.8" y="15" width="10" height="6" fill="none" stroke="#000" stroke-width=".35"/>
-<rect x="411.8" y="21" width="10" height="6" fill="none" stroke="#000" stroke-width=".35"/>
-<rect x="411.8" y="27" width="10" height="6" fill="none" stroke="#000" stroke-width=".35"/>
-<rect x="301.8" y="42.5" width="120" height="4.4" fill="#E6E6E6" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="46.9" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="51.3" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="55.7" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="60.1" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="64.5" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="68.9" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="73.3" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="77.7" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="82.1" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="86.5" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="90.9" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="95.3" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="99.7" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="104.1" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="108.5" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="112.9" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="117.3" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="121.7" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="126.1" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="130.5" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="134.9" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="139.3" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="143.7" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="148.1" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="152.5" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="156.9" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="161.3" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="165.7" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="170.1" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="174.5" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="178.9" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
-<rect x="301.8" y="183.3" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
-<path d="M315.8 42.5 V187.7" stroke="#000" stroke-width=".25"/>
-<path d="M337.8 42.5 V187.7" stroke="#000" stroke-width=".25"/>
-<path d="M359.8 42.5 V187.7" stroke="#000" stroke-width=".25"/>
+<rect x="411.8" y="15" width="10" height="5" fill="none" stroke="#000" stroke-width=".35"/>
+<rect x="411.8" y="20" width="10" height="5" fill="none" stroke="#000" stroke-width=".35"/>
+<rect x="411.8" y="25" width="10" height="5" fill="none" stroke="#000" stroke-width=".35"/>
+<rect x="411.8" y="30" width="10" height="5" fill="none" stroke="#000" stroke-width=".35"/>
+<rect x="301.8" y="44.5" width="120" height="4.4" fill="#E6E6E6" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="48.9" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="53.3" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="57.7" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="62.1" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="66.5" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="70.9" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="75.3" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="79.7" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="84.1" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="88.5" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="92.9" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="97.3" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="101.7" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="106.1" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="110.5" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="114.9" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="119.3" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="123.7" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="128.1" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="132.5" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="136.9" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="141.3" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="145.7" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="150.1" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="154.5" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="158.9" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="163.3" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="167.7" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="172.1" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="176.5" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="180.9" width="120" height="4.4" fill="#fff" stroke="#000" stroke-width=".25"/>
+<rect x="301.8" y="185.3" width="120" height="4.4" fill="#F2F2F2" stroke="#000" stroke-width=".25"/>
+<path d="M315.8 44.5 V189.7" stroke="#000" stroke-width=".25"/>
+<path d="M337.8 44.5 V189.7" stroke="#000" stroke-width=".25"/>
+<path d="M359.8 44.5 V189.7" stroke="#000" stroke-width=".25"/>
 <rect x="271.8" y="213.4" width="150" height="56" fill="none" stroke="#000" stroke-width=".5"/>
 <path d="M326.8 213.4 V269.4" stroke="#000" stroke-width=".35"/>
 <rect x="326.8" y="213.4" width="95" height="13" fill="none" stroke="#000" stroke-width=".35"/>
@@ -215,38 +219,38 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="326.8" y="261.9" width="35" height="7.5" fill="none" stroke="#000" stroke-width=".35"/>
 <rect x="361.8" y="261.9" width="30" height="7.5" fill="none" stroke="#000" stroke-width=".35"/>
 <rect x="391.8" y="261.9" width="30" height="7.5" fill="none" stroke="#000" stroke-width=".35"/>
-<text x="45.01" y="181.38" font-size="2.5" text-anchor="middle" font-weight="bold">A1</text>
-<text x="45.01" y="31.95" font-size="2.5" text-anchor="middle" font-weight="bold">A2</text>
-<text x="251.49" y="181.38" font-size="2.5" text-anchor="middle" font-weight="bold">A3</text>
-<text x="251.49" y="31.95" font-size="2.5" text-anchor="middle" font-weight="bold">A4</text>
-<text x="69.26" y="182.97" font-size="2.5" text-anchor="middle" font-weight="bold">A5</text>
-<text x="108.38" y="182.97" font-size="2.5" text-anchor="middle" font-weight="bold">A6</text>
-<text x="148.25" y="182.97" font-size="2.5" text-anchor="middle" font-weight="bold">A7</text>
-<text x="188.12" y="182.97" font-size="2.5" text-anchor="middle" font-weight="bold">A8</text>
-<text x="227.24" y="182.97" font-size="2.5" text-anchor="middle" font-weight="bold">A9</text>
-<text x="69.26" y="30.35" font-size="2.5" text-anchor="middle" font-weight="bold">A10</text>
-<text x="108.38" y="30.35" font-size="2.5" text-anchor="middle" font-weight="bold">A11</text>
-<text x="148.25" y="30.35" font-size="2.5" text-anchor="middle" font-weight="bold">A12</text>
-<text x="188.12" y="30.35" font-size="2.5" text-anchor="middle" font-weight="bold">A13</text>
-<text x="227.24" y="30.35" font-size="2.5" text-anchor="middle" font-weight="bold">A14</text>
-<text x="44.95" y="154.68" font-size="2.5" text-anchor="middle" font-weight="bold">A15</text>
-<text x="44.95" y="106.66" font-size="2.5" text-anchor="middle" font-weight="bold">A16</text>
-<text x="44.95" y="58.64" font-size="2.5" text-anchor="middle" font-weight="bold">A17</text>
-<text x="251.55" y="154.68" font-size="2.5" text-anchor="middle" font-weight="bold">A18</text>
-<text x="251.55" y="106.66" font-size="2.5" text-anchor="middle" font-weight="bold">A19</text>
-<text x="253.09" y="60.59" font-size="2.5" text-anchor="middle" font-weight="bold">A20</text>
-<text x="240.55" y="54.85" font-size="2.5" text-anchor="middle" font-weight="bold">A21</text>
-<text x="50" y="182.97" font-size="2.5" text-anchor="middle" font-weight="bold">B1</text>
-<text x="50" y="30.35" font-size="2.5" text-anchor="middle" font-weight="bold">B2</text>
-<text x="246.5" y="182.97" font-size="2.5" text-anchor="middle" font-weight="bold">B3</text>
-<text x="246.5" y="30.35" font-size="2.5" text-anchor="middle" font-weight="bold">B4</text>
-<text x="44.12" y="176.39" font-size="2.5" text-anchor="middle" font-weight="bold">B5</text>
-<text x="252.38" y="176.39" font-size="2.5" text-anchor="middle" font-weight="bold">B6</text>
-<text x="44.12" y="36.94" font-size="2.5" text-anchor="middle" font-weight="bold">B7</text>
-<text x="252.38" y="36.94" font-size="2.5" text-anchor="middle" font-weight="bold">B8</text>
-<text x="180.25" y="108.89" font-size="2.5" text-anchor="middle" font-weight="bold">C1</text>
-<text x="194" y="127.42" font-size="2.5" text-anchor="middle" font-weight="bold">C2</text>
-<text x="55.75" y="143.39" font-size="2.5" text-anchor="middle" font-weight="bold">C3</text>
+<text x="45.26" y="181.12" font-size="2.5" text-anchor="middle" font-weight="bold">A1</text>
+<text x="45.26" y="32.2" font-size="2.5" text-anchor="middle" font-weight="bold">A2</text>
+<text x="251.24" y="181.12" font-size="2.5" text-anchor="middle" font-weight="bold">A3</text>
+<text x="251.24" y="32.2" font-size="2.5" text-anchor="middle" font-weight="bold">A4</text>
+<text x="69.26" y="182.97" font-size="2.5" text-anchor="middle" font-weight="bold">B1</text>
+<text x="108.38" y="182.97" font-size="2.5" text-anchor="middle" font-weight="bold">B2</text>
+<text x="148.25" y="182.97" font-size="2.5" text-anchor="middle" font-weight="bold">B3</text>
+<text x="188.12" y="182.97" font-size="2.5" text-anchor="middle" font-weight="bold">B4</text>
+<text x="227.24" y="182.97" font-size="2.5" text-anchor="middle" font-weight="bold">B5</text>
+<text x="69.26" y="30.35" font-size="2.5" text-anchor="middle" font-weight="bold">B6</text>
+<text x="108.38" y="30.35" font-size="2.5" text-anchor="middle" font-weight="bold">B7</text>
+<text x="148.25" y="30.35" font-size="2.5" text-anchor="middle" font-weight="bold">B8</text>
+<text x="188.12" y="30.35" font-size="2.5" text-anchor="middle" font-weight="bold">B9</text>
+<text x="227.24" y="30.35" font-size="2.5" text-anchor="middle" font-weight="bold">B10</text>
+<text x="44.95" y="154.68" font-size="2.5" text-anchor="middle" font-weight="bold">B11</text>
+<text x="44.95" y="106.66" font-size="2.5" text-anchor="middle" font-weight="bold">B12</text>
+<text x="44.95" y="58.64" font-size="2.5" text-anchor="middle" font-weight="bold">B13</text>
+<text x="251.55" y="154.68" font-size="2.5" text-anchor="middle" font-weight="bold">B14</text>
+<text x="251.55" y="106.66" font-size="2.5" text-anchor="middle" font-weight="bold">B15</text>
+<text x="253.09" y="60.59" font-size="2.5" text-anchor="middle" font-weight="bold">B16</text>
+<text x="240.55" y="54.85" font-size="2.5" text-anchor="middle" font-weight="bold">B17</text>
+<text x="50" y="182.97" font-size="2.5" text-anchor="middle" font-weight="bold">C1</text>
+<text x="50" y="30.35" font-size="2.5" text-anchor="middle" font-weight="bold">C2</text>
+<text x="246.5" y="182.97" font-size="2.5" text-anchor="middle" font-weight="bold">C3</text>
+<text x="246.5" y="30.35" font-size="2.5" text-anchor="middle" font-weight="bold">C4</text>
+<text x="44.12" y="176.39" font-size="2.5" text-anchor="middle" font-weight="bold">C5</text>
+<text x="252.38" y="176.39" font-size="2.5" text-anchor="middle" font-weight="bold">C6</text>
+<text x="44.12" y="36.94" font-size="2.5" text-anchor="middle" font-weight="bold">C7</text>
+<text x="252.38" y="36.94" font-size="2.5" text-anchor="middle" font-weight="bold">C8</text>
+<text x="180.25" y="108.89" font-size="2.5" text-anchor="middle" font-weight="bold">D1</text>
+<text x="194" y="127.42" font-size="2.5" text-anchor="middle" font-weight="bold">D2</text>
+<text x="55.75" y="143.39" font-size="2.5" text-anchor="middle" font-weight="bold">D3</text>
 <text x="148.25" y="18" font-size="2.5" text-anchor="middle">BOX RIGHT WALL</text>
 <text x="148.25" y="195.95" font-size="2.5" text-anchor="middle">BOX LEFT WALL</text>
 <text x="32" y="105.72" font-size="2.5" text-anchor="middle" transform="rotate(-90 32 105.72)">BOX FRONT</text>
@@ -270,166 +274,170 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="14" y="244.15" font-size="3">4.</text>
 <text x="20" y="244.15" font-size="3">ALL HOLES AND SLOTS THRU. DEBURR EVERY EDGE, HOLE AND SLOT ON BOTH FACES.</text>
 <text x="14" y="247.75" font-size="3">5.</text>
-<text x="20" y="247.75" font-size="3">A REV B PLATE: OPEN ITS SMALLER HOLES AND SLOTS TO SIZE, SAME CENTERS. REV B'S A5 IS A21, B1-B16 ARE A5-A20, C1-C8 ARE</text>
-<text x="20" y="251.35" font-size="3">B1-B8, D1-D3 ARE C1-C3 HERE.</text>
+<text x="20" y="247.75" font-size="3">A REV B OR C PLATE: OPEN ITS SMALLER HOLES AND SLOTS TO SIZE, SAME CENTERS. REV C'S A5-A21 ARE B1-B17, B1-B8 ARE C1-C8,</text>
+<text x="20" y="251.35" font-size="3">C1-C3 ARE D1-D3; REV B'S A5 IS B17.</text>
 <text x="14" y="254.95" font-size="3">6.</text>
-<text x="20" y="254.95" font-size="3">MARK THE PART NUMBER "RMR-CB-DECK-UPPER REV C" IN PERMANENT INK ON THE FACE SHOWN, NEAR THE ORIGIN.</text>
+<text x="20" y="254.95" font-size="3">MARK THE PART NUMBER "RMR-CB-DECK-UPPER REV D" IN PERMANENT INK ON THE FACE SHOWN, NEAR THE ORIGIN.</text>
 <text x="14" y="258.55" font-size="3">7.</text>
 <text x="20" y="258.55" font-size="3">THE CUSTOMER MAY SUPPLY THE MATERIAL AS ONE 18 X 24 IN SHEET OF 5052: USE IT AS SUPPLIED, NO CERTIFICATE NEEDED.</text>
 <text x="306.8" y="13.7" font-size="2.2" text-anchor="middle" font-weight="bold">REV</text>
-<text x="306.8" y="18.95" font-size="2.6" text-anchor="middle">A</text>
-<text x="306.8" y="24.95" font-size="2.6" text-anchor="middle">B</text>
-<text x="306.8" y="30.95" font-size="2.6" text-anchor="middle">C</text>
+<text x="306.8" y="18.45" font-size="2.6" text-anchor="middle">A</text>
+<text x="306.8" y="23.45" font-size="2.6" text-anchor="middle">B</text>
+<text x="306.8" y="28.45" font-size="2.6" text-anchor="middle">C</text>
+<text x="306.8" y="33.45" font-size="2.6" text-anchor="middle">D</text>
 <text x="350.8" y="13.7" font-size="2.2" text-anchor="middle" font-weight="bold">DESCRIPTION</text>
-<text x="350.8" y="18.95" font-size="2.6" text-anchor="middle">FIRST RELEASE, ISSUE #213</text>
-<text x="350.8" y="24.95" font-size="2.6" text-anchor="middle">SLOT D1 MOVED 32.5 BACK, ISSUE #264</text>
-<text x="350.8" y="30.95" font-size="2.6" text-anchor="middle">ALL HOLES AND SLOTS 5.5 FOR M5, ISSUE #516</text>
+<text x="350.8" y="18.45" font-size="2.6" text-anchor="middle">FIRST RELEASE, ISSUE #213</text>
+<text x="350.8" y="23.45" font-size="2.6" text-anchor="middle">SLOT D1 MOVED 32.5 BACK, ISSUE #264</text>
+<text x="350.8" y="28.45" font-size="2.6" text-anchor="middle">ALL HOLES AND SLOTS 5.5 FOR M5, ISSUE #516</text>
+<text x="350.8" y="33.45" font-size="2.6" text-anchor="middle">POST HOLES A1-A4 6.5 FOR M6, ISSUE #527</text>
 <text x="400.8" y="13.7" font-size="2.2" text-anchor="middle" font-weight="bold">DATE</text>
-<text x="400.8" y="18.95" font-size="2.6" text-anchor="middle">2026-10-27</text>
-<text x="400.8" y="24.95" font-size="2.6" text-anchor="middle">2026-11-28</text>
-<text x="400.8" y="30.95" font-size="2.6" text-anchor="middle">2026-12-11</text>
+<text x="400.8" y="18.45" font-size="2.6" text-anchor="middle">2026-10-27</text>
+<text x="400.8" y="23.45" font-size="2.6" text-anchor="middle">2026-11-28</text>
+<text x="400.8" y="28.45" font-size="2.6" text-anchor="middle">2026-12-11</text>
+<text x="400.8" y="33.45" font-size="2.6" text-anchor="middle">2026-12-11</text>
 <text x="416.8" y="13.7" font-size="2.2" text-anchor="middle" font-weight="bold">BY</text>
-<text x="416.8" y="18.95" font-size="2.6" text-anchor="middle">AG</text>
-<text x="416.8" y="24.95" font-size="2.6" text-anchor="middle">AG</text>
-<text x="416.8" y="30.95" font-size="2.6" text-anchor="middle">AG</text>
-<text x="301.8" y="40.5" font-size="3" font-weight="bold">HOLE AND SLOT CHART</text>
-<text x="308.8" y="45.75" font-size="3" text-anchor="middle" font-weight="bold">TAG</text>
-<text x="335.8" y="45.75" font-size="3" text-anchor="end" font-weight="bold">X</text>
-<text x="357.8" y="45.75" font-size="3" text-anchor="end" font-weight="bold">Y</text>
-<text x="361.8" y="45.75" font-size="3" font-weight="bold">SIZE</text>
-<text x="308.8" y="50.15" font-size="3" text-anchor="middle">A1</text>
-<text x="335.8" y="50.15" font-size="3" text-anchor="end">10.00</text>
-<text x="357.8" y="50.15" font-size="3" text-anchor="end">10.00</text>
-<text x="361.8" y="50.15" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="54.55" font-size="3" text-anchor="middle">A2</text>
-<text x="335.8" y="54.55" font-size="3" text-anchor="end">10.00</text>
-<text x="357.8" y="54.55" font-size="3" text-anchor="end">332.90</text>
-<text x="361.8" y="54.55" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="58.95" font-size="3" text-anchor="middle">A3</text>
-<text x="335.8" y="58.95" font-size="3" text-anchor="end">447.00</text>
-<text x="357.8" y="58.95" font-size="3" text-anchor="end">10.00</text>
-<text x="361.8" y="58.95" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="63.35" font-size="3" text-anchor="middle">A4</text>
-<text x="335.8" y="63.35" font-size="3" text-anchor="end">447.00</text>
-<text x="357.8" y="63.35" font-size="3" text-anchor="end">332.90</text>
-<text x="361.8" y="63.35" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="67.75" font-size="3" text-anchor="middle">A5</text>
-<text x="335.8" y="67.75" font-size="3" text-anchor="end">61.70</text>
-<text x="357.8" y="67.75" font-size="3" text-anchor="end">10.00</text>
-<text x="361.8" y="67.75" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="72.15" font-size="3" text-anchor="middle">A6</text>
-<text x="335.8" y="72.15" font-size="3" text-anchor="end">145.10</text>
-<text x="357.8" y="72.15" font-size="3" text-anchor="end">10.00</text>
-<text x="361.8" y="72.15" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="76.55" font-size="3" text-anchor="middle">A7</text>
-<text x="335.8" y="76.55" font-size="3" text-anchor="end">228.50</text>
-<text x="357.8" y="76.55" font-size="3" text-anchor="end">10.00</text>
-<text x="361.8" y="76.55" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="80.95" font-size="3" text-anchor="middle">A8</text>
-<text x="335.8" y="80.95" font-size="3" text-anchor="end">311.90</text>
-<text x="357.8" y="80.95" font-size="3" text-anchor="end">10.00</text>
-<text x="361.8" y="80.95" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="85.35" font-size="3" text-anchor="middle">A9</text>
-<text x="335.8" y="85.35" font-size="3" text-anchor="end">395.30</text>
-<text x="357.8" y="85.35" font-size="3" text-anchor="end">10.00</text>
-<text x="361.8" y="85.35" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="89.75" font-size="3" text-anchor="middle">A10</text>
-<text x="335.8" y="89.75" font-size="3" text-anchor="end">61.70</text>
-<text x="357.8" y="89.75" font-size="3" text-anchor="end">332.90</text>
-<text x="361.8" y="89.75" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="94.15" font-size="3" text-anchor="middle">A11</text>
-<text x="335.8" y="94.15" font-size="3" text-anchor="end">145.10</text>
-<text x="357.8" y="94.15" font-size="3" text-anchor="end">332.90</text>
-<text x="361.8" y="94.15" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="98.55" font-size="3" text-anchor="middle">A12</text>
-<text x="335.8" y="98.55" font-size="3" text-anchor="end">228.50</text>
-<text x="357.8" y="98.55" font-size="3" text-anchor="end">332.90</text>
-<text x="361.8" y="98.55" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="102.95" font-size="3" text-anchor="middle">A13</text>
-<text x="335.8" y="102.95" font-size="3" text-anchor="end">311.90</text>
-<text x="357.8" y="102.95" font-size="3" text-anchor="end">332.90</text>
-<text x="361.8" y="102.95" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="107.35" font-size="3" text-anchor="middle">A14</text>
-<text x="335.8" y="107.35" font-size="3" text-anchor="end">395.30</text>
-<text x="357.8" y="107.35" font-size="3" text-anchor="end">332.90</text>
-<text x="361.8" y="107.35" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="111.75" font-size="3" text-anchor="middle">A15</text>
-<text x="335.8" y="111.75" font-size="3" text-anchor="end">10.00</text>
-<text x="357.8" y="111.75" font-size="3" text-anchor="end">70.48</text>
-<text x="361.8" y="111.75" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="116.15" font-size="3" text-anchor="middle">A16</text>
-<text x="335.8" y="116.15" font-size="3" text-anchor="end">10.00</text>
-<text x="357.8" y="116.15" font-size="3" text-anchor="end">171.45</text>
-<text x="361.8" y="116.15" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="120.55" font-size="3" text-anchor="middle">A17</text>
-<text x="335.8" y="120.55" font-size="3" text-anchor="end">10.00</text>
-<text x="357.8" y="120.55" font-size="3" text-anchor="end">272.42</text>
-<text x="361.8" y="120.55" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="124.95" font-size="3" text-anchor="middle">A18</text>
-<text x="335.8" y="124.95" font-size="3" text-anchor="end">447.00</text>
-<text x="357.8" y="124.95" font-size="3" text-anchor="end">70.48</text>
-<text x="361.8" y="124.95" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="129.35" font-size="3" text-anchor="middle">A19</text>
-<text x="335.8" y="129.35" font-size="3" text-anchor="end">447.00</text>
-<text x="357.8" y="129.35" font-size="3" text-anchor="end">171.45</text>
-<text x="361.8" y="129.35" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="133.75" font-size="3" text-anchor="middle">A20</text>
-<text x="335.8" y="133.75" font-size="3" text-anchor="end">447.00</text>
-<text x="357.8" y="133.75" font-size="3" text-anchor="end">272.42</text>
-<text x="361.8" y="133.75" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="138.15" font-size="3" text-anchor="middle">A21</text>
-<text x="335.8" y="138.15" font-size="3" text-anchor="end">425.00</text>
-<text x="357.8" y="138.15" font-size="3" text-anchor="end">280.00</text>
-<text x="361.8" y="138.15" font-size="3">Ø5.5 THRU</text>
-<text x="308.8" y="142.55" font-size="3" text-anchor="middle">B1</text>
-<text x="335.8" y="142.55" font-size="3" text-anchor="end">32.00</text>
-<text x="357.8" y="142.55" font-size="3" text-anchor="end">10.00</text>
-<text x="361.8" y="142.55" font-size="3">SLOT 5.5 X 14.0, ALONG X</text>
-<text x="308.8" y="146.95" font-size="3" text-anchor="middle">B2</text>
-<text x="335.8" y="146.95" font-size="3" text-anchor="end">32.00</text>
-<text x="357.8" y="146.95" font-size="3" text-anchor="end">332.90</text>
-<text x="361.8" y="146.95" font-size="3">SLOT 5.5 X 14.0, ALONG X</text>
-<text x="308.8" y="151.35" font-size="3" text-anchor="middle">B3</text>
-<text x="335.8" y="151.35" font-size="3" text-anchor="end">425.00</text>
-<text x="357.8" y="151.35" font-size="3" text-anchor="end">10.00</text>
-<text x="361.8" y="151.35" font-size="3">SLOT 5.5 X 14.0, ALONG X</text>
-<text x="308.8" y="155.75" font-size="3" text-anchor="middle">B4</text>
-<text x="335.8" y="155.75" font-size="3" text-anchor="end">425.00</text>
-<text x="357.8" y="155.75" font-size="3" text-anchor="end">332.90</text>
-<text x="361.8" y="155.75" font-size="3">SLOT 5.5 X 14.0, ALONG X</text>
-<text x="308.8" y="160.15" font-size="3" text-anchor="middle">B5</text>
-<text x="335.8" y="160.15" font-size="3" text-anchor="end">10.00</text>
-<text x="357.8" y="160.15" font-size="3" text-anchor="end">32.00</text>
-<text x="361.8" y="160.15" font-size="3">SLOT 5.5 X 14.0, ALONG Y</text>
-<text x="308.8" y="164.55" font-size="3" text-anchor="middle">B6</text>
-<text x="335.8" y="164.55" font-size="3" text-anchor="end">447.00</text>
-<text x="357.8" y="164.55" font-size="3" text-anchor="end">32.00</text>
-<text x="361.8" y="164.55" font-size="3">SLOT 5.5 X 14.0, ALONG Y</text>
-<text x="308.8" y="168.95" font-size="3" text-anchor="middle">B7</text>
-<text x="335.8" y="168.95" font-size="3" text-anchor="end">10.00</text>
-<text x="357.8" y="168.95" font-size="3" text-anchor="end">310.90</text>
-<text x="361.8" y="168.95" font-size="3">SLOT 5.5 X 14.0, ALONG Y</text>
-<text x="308.8" y="173.35" font-size="3" text-anchor="middle">B8</text>
-<text x="335.8" y="173.35" font-size="3" text-anchor="end">447.00</text>
-<text x="357.8" y="173.35" font-size="3" text-anchor="end">310.90</text>
-<text x="361.8" y="173.35" font-size="3">SLOT 5.5 X 14.0, ALONG Y</text>
-<text x="308.8" y="177.75" font-size="3" text-anchor="middle">C1</text>
-<text x="335.8" y="177.75" font-size="3" text-anchor="end">306.50</text>
-<text x="357.8" y="177.75" font-size="3" text-anchor="end">167.00</text>
-<text x="361.8" y="177.75" font-size="3">SLOT 13.0 X 22.0, ALONG Y</text>
-<text x="308.8" y="182.15" font-size="3" text-anchor="middle">C2</text>
-<text x="335.8" y="182.15" font-size="3" text-anchor="end">320.00</text>
-<text x="357.8" y="182.15" font-size="3" text-anchor="end">142.50</text>
-<text x="361.8" y="182.15" font-size="3">SLOT 13.0 X 60.0, ALONG X</text>
-<text x="308.8" y="186.55" font-size="3" text-anchor="middle">C3</text>
-<text x="335.8" y="186.55" font-size="3" text-anchor="end">29.50</text>
-<text x="357.8" y="186.55" font-size="3" text-anchor="end">98.00</text>
-<text x="361.8" y="186.55" font-size="3">SLOT 13.0 X 16.0, ALONG Y</text>
-<text x="301.8" y="191.7" font-size="2.5">X, Y: CENTER FROM THE ORIGIN 0, 0, THE NOMINAL LOWER LEFT CORNER.</text>
-<text x="301.8" y="195.1" font-size="2.5">DATUMS: NOTE 3.</text>
-<text x="301.8" y="198.5" font-size="2.5">SLOT W X L: WIDTH X OVERALL LENGTH, FULL-RADIUS ENDS, LONG AXIS ALONG X</text>
-<text x="301.8" y="201.9" font-size="2.5">OR Y.</text>
-<text x="301.8" y="205.3" font-size="2.5">21 HOLES AND 11 SLOTS, ALL THRU.</text>
+<text x="416.8" y="18.45" font-size="2.6" text-anchor="middle">AG</text>
+<text x="416.8" y="23.45" font-size="2.6" text-anchor="middle">AG</text>
+<text x="416.8" y="28.45" font-size="2.6" text-anchor="middle">AG</text>
+<text x="416.8" y="33.45" font-size="2.6" text-anchor="middle">AG</text>
+<text x="301.8" y="42.5" font-size="3" font-weight="bold">HOLE AND SLOT CHART</text>
+<text x="308.8" y="47.75" font-size="3" text-anchor="middle" font-weight="bold">TAG</text>
+<text x="335.8" y="47.75" font-size="3" text-anchor="end" font-weight="bold">X</text>
+<text x="357.8" y="47.75" font-size="3" text-anchor="end" font-weight="bold">Y</text>
+<text x="361.8" y="47.75" font-size="3" font-weight="bold">SIZE</text>
+<text x="308.8" y="52.15" font-size="3" text-anchor="middle">A1</text>
+<text x="335.8" y="52.15" font-size="3" text-anchor="end">10.00</text>
+<text x="357.8" y="52.15" font-size="3" text-anchor="end">10.00</text>
+<text x="361.8" y="52.15" font-size="3">Ø6.5 THRU</text>
+<text x="308.8" y="56.55" font-size="3" text-anchor="middle">A2</text>
+<text x="335.8" y="56.55" font-size="3" text-anchor="end">10.00</text>
+<text x="357.8" y="56.55" font-size="3" text-anchor="end">332.90</text>
+<text x="361.8" y="56.55" font-size="3">Ø6.5 THRU</text>
+<text x="308.8" y="60.95" font-size="3" text-anchor="middle">A3</text>
+<text x="335.8" y="60.95" font-size="3" text-anchor="end">447.00</text>
+<text x="357.8" y="60.95" font-size="3" text-anchor="end">10.00</text>
+<text x="361.8" y="60.95" font-size="3">Ø6.5 THRU</text>
+<text x="308.8" y="65.35" font-size="3" text-anchor="middle">A4</text>
+<text x="335.8" y="65.35" font-size="3" text-anchor="end">447.00</text>
+<text x="357.8" y="65.35" font-size="3" text-anchor="end">332.90</text>
+<text x="361.8" y="65.35" font-size="3">Ø6.5 THRU</text>
+<text x="308.8" y="69.75" font-size="3" text-anchor="middle">B1</text>
+<text x="335.8" y="69.75" font-size="3" text-anchor="end">61.70</text>
+<text x="357.8" y="69.75" font-size="3" text-anchor="end">10.00</text>
+<text x="361.8" y="69.75" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="74.15" font-size="3" text-anchor="middle">B2</text>
+<text x="335.8" y="74.15" font-size="3" text-anchor="end">145.10</text>
+<text x="357.8" y="74.15" font-size="3" text-anchor="end">10.00</text>
+<text x="361.8" y="74.15" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="78.55" font-size="3" text-anchor="middle">B3</text>
+<text x="335.8" y="78.55" font-size="3" text-anchor="end">228.50</text>
+<text x="357.8" y="78.55" font-size="3" text-anchor="end">10.00</text>
+<text x="361.8" y="78.55" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="82.95" font-size="3" text-anchor="middle">B4</text>
+<text x="335.8" y="82.95" font-size="3" text-anchor="end">311.90</text>
+<text x="357.8" y="82.95" font-size="3" text-anchor="end">10.00</text>
+<text x="361.8" y="82.95" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="87.35" font-size="3" text-anchor="middle">B5</text>
+<text x="335.8" y="87.35" font-size="3" text-anchor="end">395.30</text>
+<text x="357.8" y="87.35" font-size="3" text-anchor="end">10.00</text>
+<text x="361.8" y="87.35" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="91.75" font-size="3" text-anchor="middle">B6</text>
+<text x="335.8" y="91.75" font-size="3" text-anchor="end">61.70</text>
+<text x="357.8" y="91.75" font-size="3" text-anchor="end">332.90</text>
+<text x="361.8" y="91.75" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="96.15" font-size="3" text-anchor="middle">B7</text>
+<text x="335.8" y="96.15" font-size="3" text-anchor="end">145.10</text>
+<text x="357.8" y="96.15" font-size="3" text-anchor="end">332.90</text>
+<text x="361.8" y="96.15" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="100.55" font-size="3" text-anchor="middle">B8</text>
+<text x="335.8" y="100.55" font-size="3" text-anchor="end">228.50</text>
+<text x="357.8" y="100.55" font-size="3" text-anchor="end">332.90</text>
+<text x="361.8" y="100.55" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="104.95" font-size="3" text-anchor="middle">B9</text>
+<text x="335.8" y="104.95" font-size="3" text-anchor="end">311.90</text>
+<text x="357.8" y="104.95" font-size="3" text-anchor="end">332.90</text>
+<text x="361.8" y="104.95" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="109.35" font-size="3" text-anchor="middle">B10</text>
+<text x="335.8" y="109.35" font-size="3" text-anchor="end">395.30</text>
+<text x="357.8" y="109.35" font-size="3" text-anchor="end">332.90</text>
+<text x="361.8" y="109.35" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="113.75" font-size="3" text-anchor="middle">B11</text>
+<text x="335.8" y="113.75" font-size="3" text-anchor="end">10.00</text>
+<text x="357.8" y="113.75" font-size="3" text-anchor="end">70.48</text>
+<text x="361.8" y="113.75" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="118.15" font-size="3" text-anchor="middle">B12</text>
+<text x="335.8" y="118.15" font-size="3" text-anchor="end">10.00</text>
+<text x="357.8" y="118.15" font-size="3" text-anchor="end">171.45</text>
+<text x="361.8" y="118.15" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="122.55" font-size="3" text-anchor="middle">B13</text>
+<text x="335.8" y="122.55" font-size="3" text-anchor="end">10.00</text>
+<text x="357.8" y="122.55" font-size="3" text-anchor="end">272.42</text>
+<text x="361.8" y="122.55" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="126.95" font-size="3" text-anchor="middle">B14</text>
+<text x="335.8" y="126.95" font-size="3" text-anchor="end">447.00</text>
+<text x="357.8" y="126.95" font-size="3" text-anchor="end">70.48</text>
+<text x="361.8" y="126.95" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="131.35" font-size="3" text-anchor="middle">B15</text>
+<text x="335.8" y="131.35" font-size="3" text-anchor="end">447.00</text>
+<text x="357.8" y="131.35" font-size="3" text-anchor="end">171.45</text>
+<text x="361.8" y="131.35" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="135.75" font-size="3" text-anchor="middle">B16</text>
+<text x="335.8" y="135.75" font-size="3" text-anchor="end">447.00</text>
+<text x="357.8" y="135.75" font-size="3" text-anchor="end">272.42</text>
+<text x="361.8" y="135.75" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="140.15" font-size="3" text-anchor="middle">B17</text>
+<text x="335.8" y="140.15" font-size="3" text-anchor="end">425.00</text>
+<text x="357.8" y="140.15" font-size="3" text-anchor="end">280.00</text>
+<text x="361.8" y="140.15" font-size="3">Ø5.5 THRU</text>
+<text x="308.8" y="144.55" font-size="3" text-anchor="middle">C1</text>
+<text x="335.8" y="144.55" font-size="3" text-anchor="end">32.00</text>
+<text x="357.8" y="144.55" font-size="3" text-anchor="end">10.00</text>
+<text x="361.8" y="144.55" font-size="3">SLOT 5.5 X 14.0, ALONG X</text>
+<text x="308.8" y="148.95" font-size="3" text-anchor="middle">C2</text>
+<text x="335.8" y="148.95" font-size="3" text-anchor="end">32.00</text>
+<text x="357.8" y="148.95" font-size="3" text-anchor="end">332.90</text>
+<text x="361.8" y="148.95" font-size="3">SLOT 5.5 X 14.0, ALONG X</text>
+<text x="308.8" y="153.35" font-size="3" text-anchor="middle">C3</text>
+<text x="335.8" y="153.35" font-size="3" text-anchor="end">425.00</text>
+<text x="357.8" y="153.35" font-size="3" text-anchor="end">10.00</text>
+<text x="361.8" y="153.35" font-size="3">SLOT 5.5 X 14.0, ALONG X</text>
+<text x="308.8" y="157.75" font-size="3" text-anchor="middle">C4</text>
+<text x="335.8" y="157.75" font-size="3" text-anchor="end">425.00</text>
+<text x="357.8" y="157.75" font-size="3" text-anchor="end">332.90</text>
+<text x="361.8" y="157.75" font-size="3">SLOT 5.5 X 14.0, ALONG X</text>
+<text x="308.8" y="162.15" font-size="3" text-anchor="middle">C5</text>
+<text x="335.8" y="162.15" font-size="3" text-anchor="end">10.00</text>
+<text x="357.8" y="162.15" font-size="3" text-anchor="end">32.00</text>
+<text x="361.8" y="162.15" font-size="3">SLOT 5.5 X 14.0, ALONG Y</text>
+<text x="308.8" y="166.55" font-size="3" text-anchor="middle">C6</text>
+<text x="335.8" y="166.55" font-size="3" text-anchor="end">447.00</text>
+<text x="357.8" y="166.55" font-size="3" text-anchor="end">32.00</text>
+<text x="361.8" y="166.55" font-size="3">SLOT 5.5 X 14.0, ALONG Y</text>
+<text x="308.8" y="170.95" font-size="3" text-anchor="middle">C7</text>
+<text x="335.8" y="170.95" font-size="3" text-anchor="end">10.00</text>
+<text x="357.8" y="170.95" font-size="3" text-anchor="end">310.90</text>
+<text x="361.8" y="170.95" font-size="3">SLOT 5.5 X 14.0, ALONG Y</text>
+<text x="308.8" y="175.35" font-size="3" text-anchor="middle">C8</text>
+<text x="335.8" y="175.35" font-size="3" text-anchor="end">447.00</text>
+<text x="357.8" y="175.35" font-size="3" text-anchor="end">310.90</text>
+<text x="361.8" y="175.35" font-size="3">SLOT 5.5 X 14.0, ALONG Y</text>
+<text x="308.8" y="179.75" font-size="3" text-anchor="middle">D1</text>
+<text x="335.8" y="179.75" font-size="3" text-anchor="end">306.50</text>
+<text x="357.8" y="179.75" font-size="3" text-anchor="end">167.00</text>
+<text x="361.8" y="179.75" font-size="3">SLOT 13.0 X 22.0, ALONG Y</text>
+<text x="308.8" y="184.15" font-size="3" text-anchor="middle">D2</text>
+<text x="335.8" y="184.15" font-size="3" text-anchor="end">320.00</text>
+<text x="357.8" y="184.15" font-size="3" text-anchor="end">142.50</text>
+<text x="361.8" y="184.15" font-size="3">SLOT 13.0 X 60.0, ALONG X</text>
+<text x="308.8" y="188.55" font-size="3" text-anchor="middle">D3</text>
+<text x="335.8" y="188.55" font-size="3" text-anchor="end">29.50</text>
+<text x="357.8" y="188.55" font-size="3" text-anchor="end">98.00</text>
+<text x="361.8" y="188.55" font-size="3">SLOT 13.0 X 16.0, ALONG Y</text>
+<text x="301.8" y="193.7" font-size="2.5">X, Y: CENTER FROM THE ORIGIN 0, 0, THE NOMINAL LOWER LEFT CORNER.</text>
+<text x="301.8" y="197.1" font-size="2.5">DATUMS: NOTE 3.</text>
+<text x="301.8" y="200.5" font-size="2.5">SLOT W X L: WIDTH X OVERALL LENGTH, FULL-RADIUS ENDS, LONG AXIS ALONG X</text>
+<text x="301.8" y="203.9" font-size="2.5">OR Y.</text>
+<text x="301.8" y="207.3" font-size="2.5">21 HOLES AND 11 SLOTS, ALL THRU.</text>
 <text x="273.3" y="217.9" font-size="2.2" font-weight="bold">UNLESS OTHERWISE SPECIFIED:</text>
 <text x="273.3" y="223.4" font-size="2.5" font-weight="bold">DIMENSIONS IN MILLIMETERS</text>
 <text x="273.3" y="227.6" font-size="2.5">CENTERS ±0.15 FROM A1, A3</text>
@@ -447,7 +455,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="328" y="244.8" font-size="1.8">DWG NO</text>
 <text x="328" y="252.8" font-size="4" font-weight="bold">RMR-CB-DECK-UPPER</text>
 <text x="398" y="244.8" font-size="1.8">REV</text>
-<text x="398" y="252.8" font-size="4" font-weight="bold">C</text>
+<text x="398" y="252.8" font-size="4" font-weight="bold">D</text>
 <text x="328" y="256.8" font-size="1.8">SIZE</text>
 <text x="328" y="260.3" font-size="2.6">B</text>
 <text x="346" y="256.8" font-size="1.8">SCALE</text>

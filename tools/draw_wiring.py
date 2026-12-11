@@ -2611,7 +2611,9 @@ def OpLegScrews():
 # 4.2 core) and held by M5 x 30 through 5.56 mm holes drilled across the top and bottom rails, from the
 # rails' outer faces; each riser is tapped M5 at its back end and held by M5 x 30 through a 5.56 mm hole
 # drilled across its spine, from the spine's back face (never through the rail: that head would sit under
-# the acrylic). Each M5 x 30 takes a DIN 125 washer, since its head bridges the 6 mm slot on 1.35 mm of lip.
+# the acrylic). HOLD (issue #527): the same rail's bore is 5.0 (BoreD), so these M5 end taps find no thread; the
+# control box lead decides their fix. Each M5 x 30 takes a DIN 125 washer, since its head bridges the 6 mm slot
+# on 1.35 mm of lip.
 # Each riser's front end stands on the rail's back face with a cast corner bracket on both sides
 # (OpRiserBrackets), because pulling the panel to move the arm puts that joint in tension. The plate screws
 # to the ring with M5 x 8 into M5 roll-in T-nuts, and the arm's VESA plate to the spines with M4 x 8 into
@@ -3185,7 +3187,7 @@ BracketFill = "#888888"
 # platform-framed house, in two modules. Lower module: the base plate (under the whole frame;
 # the box stands on it), the bottom ring and four lower posts. Upper module, built and wired on
 # the bench: the mid ring (the platform), the upper plate on top of it, four upper posts
-# standing on the plate, and the lid ring. It drops onto four M5 studs in the lower post tops,
+# standing on the plate, and the lid ring. It drops onto four M6 studs in the lower post tops,
 # which pass through the mid ring and the plate into sockets in the upper posts and locate the
 # two decks to each other.
 # Materials (ADR-0009): both decks are 1/16 in 5052-H32, sheared and drilled in the shop through
@@ -3342,18 +3344,25 @@ TopIn = BoxH - Frame               # underside of the lid ring = upper post tops
 LowPostL = MidF0 - LoDeck          # the lower posts set the mid ring height
 UpPostL = TopIn - UpDeck
 RingLong, RingShort = BoxD - 2 * Frame, BoxW - 2 * Frame
-StudL, StudLow = 50.0, 12.0        # M5 x 50 rod (45 is not stocked); thread in a lower post top
+# Every post end tap is M6 (owner, 2026-12-11, issue #527): the rail's centre bore BoreD is the M6 tap drill, and
+# an M5 tap cuts almost nothing in it. PostThread is the locating studs' and the lid screws'; PostTapChecks() holds
+# both to the bore.
+PostThread = "M6"
+StudL, StudLow = 50.0, 12.0        # M6 x 50 rod; thread in a lower post top
 StudSock = StudL - StudLow - Frame - UpPlateT  # what reaches into the upper post's socket
 # Slots in the upper plate for the rail-leg screw of each upper-post bracket, on the ring
 # centre line, 25 to 39 mm from the plate edge, so any 20 mm cast bracket lands in them.
 BracketSlotA, BracketSlotB = 25.0, 39.0
 # 2020 profile: European-standard 2020 with a 6 mm slot, the same slot as OpenBuilds V-slot
 # (Rat Rig lists V-slot 2020 with a 6 mm slot, 6 mm deep), bought as 1000 mm sticks (IXGNIJ
-# lists its 2020 series with a 6 mm slot and +/-0.5 mm cuts). The depth, lip, cavity and bore
-# are assumed until the first stick is measured. The photo in CAD/ is not this profile: it
-# measures a 5.2 to 5.3 mm slot and a 4.3 mm bore, which matches McMaster 5537T101 (5 mm slot,
-# 6.3 deep, 4.3 bore), so it no longer sets any value here.
-SlotOpen, SlotLip, SlotDepth, SlotCavity, BoreD = 6.0, 1.8, 6.0, 11.0, 4.2
+# B08PQPJYHX, 6 mm slot, +/-0.5 mm cuts). The profile drawing of the rail on hand (owner, 2026-12-11, issue
+# #527) gives a 6.2 slot, a 1.8 lip, an 11 chamber, a 7.8 square core and a 5.0 centre bore. BoreD was 4.2,
+# assumed, until then. SlotOpen and SlotDepth stay 6.0, on the safe side of the drawing's 6.2 and
+# (20 - RailCore) / 2 = 6.1: ScrewFits() then stops every tip 0.6 short of the real floor. The photo in CAD/ is
+# not this profile: it measures a 5.2 to 5.3 mm slot and a 4.3 mm bore, which matches McMaster 5537T101 (5 mm
+# slot, 6.3 deep, 4.3 bore), so it sets no value here.
+SlotOpen, SlotLip, SlotDepth, SlotCavity, BoreD = 6.0, 1.8, 6.0, 11.0, 5.0
+RailCore = 7.8                     # the square core round the bore (the same drawing)
 # A screw into a slot T-nut must stop short of the slot floor and still catch three threads of
 # the nut, which sits under the lip: SlotLip + 3 pitches <= tip past the rail face <=
 # SlotDepth - 0.5. ScrewFits() checks every joint against that before anything is drawn.
@@ -3372,7 +3381,7 @@ JointScrews = [
     # the gantry mount (GantryChecks) adds its rows with the mount: through a bracket leg, its spacer and the
     # panel into a lower post, and through the other leg into a gantry member, each into an M5 roll-in T-nut
 ]
-ThreadPitch = {"M4": 0.7, "M5": 0.8}
+ThreadPitch = {"M4": 0.7, "M5": 0.8, "M6": 1.0}
 
 
 def ScrewFits():
@@ -3409,13 +3418,17 @@ DinRailBaseT = 1.0                 # TS35 x 7.5 steel rail base, assumed
 DuctBaseT = 2.5                    # McMaster slotted duct base, assumed
 FootH = 0.51 * 25.4                # the rubber feet: the base plate's underside stands this high
 FootD = 25.4                       # ... and this far across (the BoM's B08B87SRRG, "1 in diameter", on hand)
-# The feet stand under the long bottom rails, FootRailIn from each rail's end (the post's inner face), each on an
-# M5 into a roll-in T-nut in the rail's bottom slot through a hole in the base plate (control box lead, 2026-12-07,
-# option B). Until #350 they were centred on the posts, where the 1 in feet reached 2.7 past the frame's front and
-# back faces, into the gantry's lower members (GantryChecks() now checks it). FootStack is the foot from its steel washer to its bottom
-# face, what the screw passes before the plate: OWED, caliper one foot. Until then FootScrew has no length.
-# RollInNutL is an M5 roll-in T-nut's length along the slot (assumed): a foot's nut keeps that from a plate screw's.
-FootRailIn = 15.0
+# The feet stand under the long bottom rails, each on a plate-to-ring screw's hole: FootRingHole counts along a long
+# rail's ring holes (RingHoles()) from each end, 0 the first one in. The foot's M5 takes the place of that hole's
+# plate screw and goes through the foot and the base plate into the same kit sliding T-nut (issue #527: the owner's
+# placement, 2026-12-11, as the control box lead read it; NOT CONFIRMED yet, so it is this one constant).
+# FootCentres and FootRailIn follow from it. From issue #350 until then each foot had its own hole in the plate, 15
+# from the rail's end (RevCFeet); before that the feet were centred on the posts, where the 1 in feet reached 2.7
+# past the frame's front and back faces, into the gantry's lower members (GantryChecks() now checks it). FootStack
+# is the foot from its steel washer to its bottom face, what the screw passes before the plate: OWED, caliper one
+# foot. Until then FootScrew has no length. RollInNutL is an M5 T-nut's length along the slot (assumed): a foot's
+# nut keeps that from the next plate screw's.
+FootRingHole = 0
 FootStack = None
 RollInNutL = 11.0
 DeckPlateT = {"base": BasePlateT, "upper": UpPlateT}
@@ -3622,7 +3635,6 @@ def PlateSag(eMpa, nu, t):
     q = DeckLoadKg * 9.81 / (a * b)              # N/mm2
     d = eMpa * t ** 3 / (12 * (1 - nu ** 2))     # N mm
     return alpha * q * a ** 4 / d
-FootCentres = [(x, y) for x in (Frame + FootRailIn, BoxD - Frame - FootRailIn) for y in (Frame / 2, BoxW - Frame / 2)]
 PostCentres = [(Frame / 2, Frame / 2), (Frame / 2, BoxW - Frame / 2),
                (BoxD - Frame / 2, Frame / 2), (BoxD - Frame / 2, BoxW - Frame / 2)]
 # Layout 3b (ADR-0010): the packing study's arrangement, with the field rail shifted and two upper
@@ -3732,10 +3744,14 @@ SlotUse = ["driver 24 V feeds, 0V-P returns", "SSR feeds and returns, servo 5.4 
 PeStud = {"base": (330.0, 150.0), "upper": (425.0, 280.0)}
 HeadM4, HeadM4H = 7.0, 4.0         # M4 socket head across and tall (7.00, 3.91 as the M4 x 12 pack of
                                    # 2026-10-18 listed it); ISO 4762 allows 7.22 across knurled, 4.0 tall
-SocketHead = {"M4": (HeadM4, HeadM4H), "M5": (HeadM5, HeadM5H)}   # (across, tall) by thread
+HeadM6, HeadM6H = 10.0, 6.0        # M6 socket head (ISO 4762; McMaster 91292A141 lists 10 and 6, 5 mm key)
+SocketHead = {"M4": (HeadM4, HeadM4H), "M5": (HeadM5, HeadM5H), "M6": (HeadM6, HeadM6H)}   # (across, tall) by thread
 # Clearance holes in the deck plates, ISO 273 medium for M5. Every hole and slot is 5.5 since rev C (issue
 # #516): until rev B the ring holes and the bracket slots were 4.5, for M4; opening a 4.5 hole to 5.5 is a redrill.
-HoleRing, HoleM5 = 5.5, 5.5        # M5 into the ring T-nuts and the bracket legs; M5 into posts, feet, PE studs
+# The upper plate's four post holes, which the M6 studs pass, are HolePost since its rev D (issue #527), between ISO
+# 273's fine 6.4 and medium 6.6 for M6. The mid and lid ring's long rails and the upper posts' sockets take the same.
+HoleRing, HoleM5 = 5.5, 5.5        # M5 into the ring T-nuts, the feet and the bracket legs; M5 PE studs
+HolePost = 6.5                     # M6 studs and lid screws
 Dia = "\u00d8"
 
 
@@ -3762,6 +3778,26 @@ def RingHoles():
             + [(BoxD - c, y) for y in ys])
 
 
+def LongRingXs():
+    """The x of a long ring rail's plate screw holes (RingHoles()), front to back."""
+    return sorted(x for x, y in RingHoles() if abs(y - Frame / 2) < 1e-6)
+
+
+# The feet: the holes FootRingHole in from each end of the two long bottom rails (front left, front right, back
+# left, back right), and their distance from the rails' ends (the posts' inner faces).
+FootCentres = [(x, y) for x in (LongRingXs()[FootRingHole], LongRingXs()[-1 - FootRingHole])
+               for y in (Frame / 2, BoxW - Frame / 2)]
+FootRailIn = FootCentres[0][0] - Frame
+
+
+def BaseRingScrews():
+    """How many of the base plate's ring holes take a plate screw: all but the ones a foot's screw takes."""
+    n = sum(1 for x, y in RingHoles() if all(math.hypot(x - fx, y - fy) > 1e-6 for fx, fy in FootCentres))
+    if n != len(RingHoles()) - len(FootCentres):
+        raise ValueError("a foot is not on a ring screw hole of the base plate")
+    return n
+
+
 def BracketSlots(ring=None):
     """Upper-post bracket screw slots, HoleRing wide (ring if given), along the ring rails beside each post."""
     a, b, c, h = BracketSlotA, BracketSlotB, Frame / 2, (HoleRing if ring is None else ring) / 2
@@ -3775,15 +3811,23 @@ def BracketSlots(ring=None):
     return out
 
 
-def PlateGeom(kind, ring=None):
+RevBRing = 4.5                     # rev B's ring holes and bracket slots, for M4 (issue #516 opened them to 5.5)
+# Revs B and C of the base plate (issue #350) had a 5.5 hole of its own for each foot, 15 from the long rails' ends.
+RevCFeet = [(x, y) for x in (Frame + 15.0, BoxD - Frame - 15.0) for y in (Frame / 2, BoxW - Frame / 2)]
+
+
+def PlateGeom(kind, rev=None):
     """Deck plate seen from above: (outline points, holes [(x, y, dia)], slots [(x0, y0, x1, y1)]).
-    Both plates are plain rectangles. The upper plate has a hole at each post, which the locating studs
-    pass; the base plate has one at each foot instead (FootCentres, rev B, #350: its post holes took the feet
-    screws until then, and the plate was not cut yet when they went, owner 2026-12-07). ring, if given, sizes
-    the ring holes and bracket slots in place of HoleRing (ShopRetag(): rev B's 4.5)."""
-    ring = HoleRing if ring is None else ring
+    Both plates are plain rectangles with the ring's screw holes. The upper plate also has a hole at each post,
+    which the locating studs pass; the base plate has none there, and none of their own for the feet, which share
+    ring holes since rev D (FootCentres, issue #527). rev "B" or "C" gives that earlier revision's holes and slots
+    instead (ShopRetag())."""
+    ring = RevBRing if rev == "B" else HoleRing
     outline = [(0.0, 0.0), (BoxD, 0.0), (BoxD, BoxW), (0.0, BoxW)]
-    holes = [(x, y, HoleM5) for x, y in (FootCentres if kind == "base" else PostCentres)]
+    if kind == "upper":
+        holes = [(x, y, HolePost if rev is None else HoleM5) for x, y in PostCentres]
+    else:
+        holes = [] if rev is None else [(x, y, HoleM5) for x, y in RevCFeet]
     holes += [(x, y, ring) for x, y in RingHoles()]
     if kind in PeStud:
         holes.append(PeStud[kind] + (HoleM5,))
@@ -3842,12 +3886,12 @@ StickL, Kerf, EndTrim = 1000.0, 3.0, 2.0   # 1000 mm sticks; saw kerf; one squar
 
 def CutPieces():
     """(part, qty, length, ends) for every rail, cut in the shop from 1000 mm sticks."""
-    return [("Lower post", len(PostCentres), LowPostL, "tap M5 top"),
+    return [("Lower post", len(PostCentres), LowPostL, "tap %s top" % PostThread),
             ("Upper post", len(PostCentres), UpPostL,
-             "tap M5 top; drill %s5.5 x %d bottom" % (Dia, math.ceil(StudSock) + 2)),
+             "tap %s top; drill %s%s x %d bottom" % (PostThread, Dia, Mm(HolePost), math.ceil(StudSock) + 2)),
             ("Bottom ring, long", 2, RingLong, "between the lower posts"),
             ("Ring rail, short", 6, RingShort, "bottom, mid and lid ring"),
-            ("Mid and lid ring, long", 4, BoxD, "drill %s5.5 through, 10 from ends" % Dia)]
+            ("Mid and lid ring, long", 4, BoxD, "drill %s%s through, 10 from ends" % (Dia, Mm(HolePost)))]
 
 
 def NestSticks():
@@ -3971,17 +4015,42 @@ PanelWall = {"Lower side, left": ("left", 0.0), "Lower side, right": ("right", 0
 BackPanel, TopPanel = "Lower back: inlet and Q0", "Top, on the lid ring"
 PanelWeb = 2.0                     # least material between two cuts, or between a cut and an edge
 PostScrewIn = Frame / 2            # post screws this far from each post end: level with the rings
-# The four lid screws (M5 x 35 socket head; ISO 4762 gives an 8.5 mm head, 5 tall) stand on the
-# lid ring under the top. The top clears each head and passes the 4 mm key to it. Each passes the lid ring into
+# The four lid screws (M6 x 35 socket head, issue #527; ISO 4762 gives a 10 mm head, 10.22 knurled, 6 tall) stand
+# on the lid ring under the top. The top clears each head by LidHeadPlay across and passes the 5 mm key to it. Each
+# passes the lid ring's HolePost into
 # its upper post's end tap, which must take LidScrew's length less the ring. The box's rubber feet go on FootScrew
-# into roll-in T-nuts in the long bottom rails, through the base plate (the #158 feet; ADR-0036). Sheet 4 and the box
+# into the kit's sliding T-nuts in the long bottom rails, through the base plate (FootRingHole). Sheet 4 and the box
 # assembly drawing read these two, never the sheet's text.
-LidScrew = ("M5", 35)
-LidAccess = 10.0
+LidScrew = (PostThread, 35)
+LidHeadPlay = 1.5                  # what the M5 heads had in their 10.0 holes until issue #527
+LidAccess = SocketHead[LidScrew[0]][0] + LidHeadPlay
+SocketWallMin = 0.5                # least wall of the rail's core round an upper post's stud socket
+
+
+def PostTapChecks():
+    """Raise unless the bore is PostThread's tap drill, each end tap holds 2 diameters of thread (the studs in the
+    lower posts, the lid screws in the upper ones), the stud socket leaves SocketWallMin of the core, and the stud
+    socket and the lid tap do not meet. Returns (thread height in %, the studs' thread, the lid screws' thread,
+    the socket's wall)."""
+    d, p = float(PostThread[1:]), ThreadPitch[PostThread]
+    if abs(d - p - BoreD) > 0.05:
+        raise ValueError("%s's tap drill is %s, the bore is %s" % (PostThread, Mm(d - p), Mm(BoreD)))
+    if LidScrew[0] != PostThread:
+        raise ValueError("the lid screws are %s, the post ends are tapped %s" % (LidScrew[0], PostThread))
+    lid = LidScrew[1] - Frame
+    for what, depth in (("studs", StudLow), ("lid screws", lid)):
+        if depth < 2 * d - 1e-9:
+            raise ValueError("the %s catch %s of thread, under 2 x %s" % (what, Mm(depth), PostThread))
+    wall = (RailCore - HolePost) / 2
+    if wall < SocketWallMin:
+        raise ValueError("a %s socket leaves %.2f of the rail's core" % (Mm(HolePost), wall))
+    if math.ceil(StudSock) + 2 + lid + 2 > UpPostL:
+        raise ValueError("the stud socket and the lid screw's tap meet in the upper post")
+    return 100 * (d - BoreD) / (1.299 * p), StudLow, lid, wall
 
 
 def ScrewName(screw):
-    """'M5 x 35' for ("M5", 35); 'M5 (length owed)' while the length is None."""
+    """'M6 x 35' for ("M6", 35); 'M5 (length owed)' while the length is None."""
     return "%s (length owed)" % screw[0] if screw[1] is None else "%s x %d" % screw
 
 
@@ -4456,18 +4525,20 @@ def RingThread():
 
 
 def FootChecks():
-    """Raise unless each foot lies inside the frame's front and back faces and the side panels' planes, under its
-    long bottom rail with its
-    roll-in nut RollInNutL clear of the rail's end and of every plate screw's nut in that slot (a kit sliding T-nut
-    since issue #516, taken as RollInNutL long too), off every plate screw's
-    head (SocketHead) under the plate and off the PE stud, and nothing on the lower deck stands over its hole within
-    the nut's reach. Returns the least of those margins."""
+    """Raise unless each foot is on a ring screw hole (BaseRingScrews()), whose plate screw its own screw replaces,
+    and lies inside the frame's front and back faces and the side panels' planes, under its long bottom rail with
+    its nut (a kit sliding T-nut, taken as RollInNutL long) clear of the rail's end and of every other plate
+    screw's nut in that slot, off every other plate screw's head (SocketHead) under the plate and off the PE stud,
+    and nothing on the lower deck stands over it. Returns the least of those margins."""
+    BaseRingScrews()
     r = FootD / 2
     least = None
     for x, y in FootCentres:
         margins = [x - r, BoxD - (x + r), x - Frame - RollInNutL / 2, BoxD - Frame - RollInNutL / 2 - x,
                    PanelT - (r - y), PanelT - (y + r - BoxW)]   # sideways, inside the side panels' planes
         for hx, hy in RingHoles():
+            if math.hypot(hx - x, hy - y) < 1e-6:
+                continue                  # the foot's own hole
             if abs(hy - y) < 1e-6:
                 margins.append(abs(hx - x) - RollInNutL)
             margins.append(math.hypot(hx - x, hy - y) - r - SocketHead[RingThread()][0] / 2)
@@ -4829,7 +4900,7 @@ def GantryOpen():
                    % (100 * vc["covered"], vc["slots"], Mm(round(vc["fan open"], 1)), Mm(round(vc["fan derated"], 1))))
     if FootScrew[1] is None:
         out.append("box feet: caliper one foot from its steel washer to its bottom face (FootStack); it sets the length of "
-                   "the %d foot screws into the long bottom rails' roll-in T-nuts" % len(FootCentres))
+                   "the %d foot screws into the long bottom rails' kit sliding T-nuts" % len(FootCentres))
     out.append(ButtonText(g) + "; tape both right members' inner faces at the box, and measure a loaded foot's "
                "settling (FootSettle %s assumed)" % Mm(FootSettle))
     return out
@@ -5170,6 +5241,14 @@ def BondSummary():
         out[module] = out.get(module, 0) + n
     out = {m: (n, math.ceil(n / BarTerminals)) for m, n in out.items()}
     return out, sum(n for n, _ in out.values())
+
+
+def BondWall():
+    """(wall, threads of M5 in it): what a bond hole tapped M5 through one slot floor finds between the slot and the
+    bore, the rail's core less the bore, halved. NEC 250.8(A)(5) wants two threads or a nut for a machine screw that
+    holds a bond, so this joint is on HOLD until the control box lead picks its fix (issue #527)."""
+    wall = (RailCore - BoreD) / 2
+    return wall, wall / ThreadPitch["M5"]
 
 
 class View:
@@ -6335,12 +6414,14 @@ def FrameElevation(sh, v, span, fromFront):
         sh.Text(v.X(a) + 0.45, v.Y((UpDeck + TopIn) / 2), "upper post %s" % Mm(UpPostL),
                 size=1.15, anchor="middle", rot=-90)
         # locating stud: lower post top, through the mid ring and the plate, into the upper post
-        v.Box(a - 2.5, MidF0 - StudLow, a + 2.5, UpDeck + StudSock, fill="#444444", stroke=0.1)
+        rs = float(PostThread[1:]) / 2
+        v.Box(a - rs, MidF0 - StudLow, a + rs, UpDeck + StudSock, fill="#444444", stroke=0.1)
         # lid screw into the upper post top
-        v.Box(a - 4.25, BoxH, a + 4.25, BoxH + 5, fill="#fff", stroke=0.2)
+        lidD, lidH = SocketHead[LidScrew[0]]
+        v.Box(a - lidD / 2, BoxH, a + lidD / 2, BoxH + lidH, fill="#fff", stroke=0.2)
         sh.Wire([(v.X(a), v.Y(BoxH)), (v.X(a), v.Y(BoxH - 35))], "sg", dash)
     for a in sorted(set((y if fromFront else x) for x, y in FootCentres)):
-        # foot: an M5 through the plate into a roll-in T-nut in the long bottom rail's bottom slot
+        # foot: an M5 through the plate into a kit sliding T-nut in the long bottom rail's bottom slot
         v.Box(a - FootD / 2, -8, a + FootD / 2, 0, fill="#fff", dashed=True, stroke=0.2)
         sh.Wire([(v.X(a), v.Y(-8)), (v.X(a), v.Y(LoDeck + SlotDepth))], "sg", dash)
     ModuleBrace(sh, v.X0 - 3.2, v.Y(MidF0), v.Y(0), "LOWER MODULE")
@@ -6414,10 +6495,12 @@ def BuildFrame():
                     math.floor((ToothWasherT + UpPlateT + clampW[4]) * 10) / 10]
         if kind == "base":
             px, py = PeStud[kind]
-            sched = ["%d x %s%s at the feet (circles): M5 into roll-in T-nuts in the long bottom rails"
-                     % (len(FootCentres), Dia, Mm(HoleM5)),
-                     "%d x %s%s: %s into kit sliding T-nuts in the bottom ring, from below; slide them in before "
-                     "the ring closes" % (nRing, Dia, Mm(HoleRing), ringScr["base plate to bottom ring, from below"]),
+            sched = ["%d x %s%s: %d take %s into kit sliding T-nuts in the bottom ring, from below; slide them in before "
+                     "the ring closes" % (nRing, Dia, Mm(HoleRing), BaseRingScrews(),
+                                          ringScr["base plate to bottom ring, from below"]),
+                     "The %d under the feet (circles) take the foot screw instead, %s, into the same kit T-nuts. No foot "
+                     "holes of their own since rev D;" % (len(FootCentres), ScrewName(FootScrew)),
+                     "a plate already drilled with them is fine",
                      "%s%s at (%s, %s): PE stud, first screw of the lower ground bar" % (Dia, Mm(HoleM5), Mm(px), Mm(py)),
                      "Drill through the acrylic template (sheet B's DXF plus this PE stud).",
                      "DIN rail and duct holes from the final layout, %s%s: %s, nyloc nut below; the tails end %s mm "
@@ -6428,9 +6511,9 @@ def BuildFrame():
                      "+ %s to + %s long (OpenScrews)" % (Mm(barLen[0]), Mm(barLen[1]))]
         else:
             px, py = PeStud[kind]
-            sched = ["%d x %s%s: the locating studs. %d x %s%s: %s into kit sliding T-nuts in the mid ring, slid "
+            sched = ["%d x %s%s: the %s locating studs. %d x %s%s: %s into kit sliding T-nuts in the mid ring, slid "
                      "in before the ring closes"
-                     % (len(PostCentres), Dia, Mm(HoleM5), nRing, Dia, Mm(HoleRing),
+                     % (len(PostCentres), Dia, Mm(HolePost), PostThread, nRing, Dia, Mm(HoleRing),
                         ringScr["upper plate to mid ring"]),
                      "%d slots %s wide, %s to %s from the edges: upper-post bracket screws, %s into the brackets' "
                      "second kit nuts, also in the mid ring. PE stud at (%s, %s)"
@@ -6504,8 +6587,8 @@ def BuildFrame():
     sh.Text(de.X(10), de.Y(20 - SlotLip - 1.75) + 0.4, "T-nut", size=1.0, anchor="middle")
     sh.Text(de.X(13), de.Y(3.6), "2020, simplified", size=1.1, anchor="middle", halo=True)
     sh.Lines(de.X(0), de.Y(-1) + 5.6, [
-        "Euro 2020, 6 mm slot. Depth %s, lip %s, bore %s:" % (Mm(SlotDepth), Mm(SlotLip), Mm(BoreD)),
-        "assumed; measure the first stick.",
+        "Euro 2020, 6 mm slot. Lip %s, bore %s (rail's drawing, 2026-12-11)." % (Mm(SlotLip), Mm(BoreD)),
+        "Drawn %s deep; the drawing's %s core gives %s." % (Mm(SlotDepth), Mm(RailCore), Mm((Frame - RailCore) / 2)),
         "Base plate: the same joint upside down, from below."],
         size=1.2, lead=1.7)
 
@@ -6531,9 +6614,9 @@ def BuildFrame():
             "module, built and wired on the bench: mid ring",
             "(the platform), upper plate, 4 upper posts",
             "standing on the plate, lid ring. It drops onto",
-            "4 M5 studs (%d long) in the lower post tops;" % round(StudL),
+            "%d %s studs (%d long) in the lower post tops;" % (len(PostCentres), PostThread, round(StudL)),
             "each passes the mid ring and the plate into a",
-            "%s5.5 socket in its upper post, so the decks" % Dia,
+            "%s%s socket in its upper post, so the decks" % (Dia, Mm(HolePost)),
             "line up within about 0.3 mm. 8 brackets from",
             "the lower posts to the mid ring hold it down."]),
         ("Joints", [
@@ -6553,8 +6636,9 @@ def BuildFrame():
                                                        ScrewName(FootScrew))]),
         ("PE bonding", [
             "Anodize insulates: each rail is its own part.",
-            "Drill %s4.2 through a slot floor into the bore," % Dia,
-            "tap M5; M5 x 16 with a ring lug and a tooth",
+            "HOLD, fix open (#527): an M5 tapped through a slot",
+            "floor into the %s bore finds %s of wall, %.2f" % (Mm(BoreD), Mm(BondWall()[0]), BondWall()[1]),
+            "threads. Then M5 x 16 with a ring lug and a tooth",
             "washer. One 12 AWG home run per part to its",
             "module's bar: lower %d parts, %s; upper %d, %s."
             % (bond["lower"][0], Bars(bond["lower"][1]), bond["upper"][0], Bars(bond["upper"][1])),
@@ -7263,7 +7347,8 @@ def BuildCutList():
         front.Text(x0, y, ln, size=2.3)
         y += 2.9
     y += 3.0
-    tapDrill = 5.0 - ThreadPitch["M5"]
+    tapDrill = float(PostThread[1:]) - ThreadPitch[PostThread]
+    PostTapChecks()
     bonds = [(part, n) for _, part, n, land in BondPoints() if land.startswith("tapped")]
     tight = min(((CutDrop(s, StickL), "%s%d" % (k, i + 1)) for k, _, _, _, ss, _ in nests[:2]
                  for i, s in enumerate(ss)))
@@ -7293,11 +7378,15 @@ def BuildCutList():
         ("Order", "Work down the Stops table, longest first. Each stick lists its pieces longest first, so one "
                   "stop setting serves every stick that carries that length. Cut equal parts against one stop: "
                   "the plates set the squareness. Tick each piece's box as it comes off the saw."),
-        ("Ends", "Deburr both ends and mark each piece with its part and stick. Tap M5: drill %s mm, then the "
-                 "M5 x %s hand tap. %s%s holes: the 7/32 in drill (bom_frame.csv, Tools)."
-                 % (Mm(tapDrill), Mm(ThreadPitch["M5"]), Dia, Mm(HoleM5))),
-        ("Bonds", "Box only, after cutting: one M5 bond hole, drilled and tapped through the slot floor into the "
-                  "core, in each %s (sheet 4, PE bonding)." % ", ".join("%s (%d)" % (p, n) for p, n in bonds)),
+        ("Ends", "Deburr both ends and mark each piece with its part and stick. Box posts: the %s x %s plug tap "
+                 "straight into the bore, which is its %s tap drill; %s%s holes and sockets: the %s mm drill. Operator "
+                 "panel: %s%s holes with the 7/32 in drill; HOLD its M5 end taps, since M5 finds no thread in this bore "
+                 "(issue #527)."
+                 % (PostThread, Mm(ThreadPitch[PostThread]), Mm(tapDrill), Dia, Mm(HolePost), Mm(HolePost), Dia,
+                    Mm(HoleM5))),
+        ("Bonds", "HOLD (issue #527): one PE bond in each %s. An M5 through the slot floor finds only %s mm of wall "
+                  "round the bore (sheet 4, PE bonding)."
+                  % (", ".join("%s (%d)" % (p, n) for p, n in bonds), Mm(BondWall()[0]))),
         ("DIN rails", "Overleaf. Hacksaw. Square one factory end, mark each piece from the squared end with the "
                       "try square, cut on the waste side of the line and file to it. A cut and its filing may "
                       "take up to %s mm." % Mm(Kerf)),
@@ -7367,14 +7456,16 @@ def BuildCutList():
 # hold each drawing against the file it cuts from. ShopChecks() reads each DXF back from disk and
 # refuses a chart, as printed, that differs from it. Only the plate's own holes and slots are drawn;
 # the DIN rail, duct, ground bar and shield bar holes are drilled at assembly (sheet 4).
-# Datums: the centres of the holes A1 and A3 (ShopDatums), which the frame's studs (upper plate) and the
-# feet's screws (base plate) pass, not the cut edges. Every centre is +/-ShopPosTol from them and every edge lies on its
-# nominal line or up to ShopOutlineTol[1] inside it, so the plate is never larger than nominal round
-# its holes; how far the studs let it shift against the frame is not covered here.
-# Holes: 5.5 mm is ISO 273 medium clearance for M5, the size of every hole and slot since rev C (issue
-# #516), 0.25 mm of radial float at the smallest hole; a centre at the corner of its +/-ShopPosTol zone is ShopPosTol x 1.41 = 0.21 mm off,
-# so one hole still passes a screw at true position (ShopChecks). That is per hole: where the
-# hand-built frame puts each stud and T-nut is not. A CNC punch, laser, waterjet or mill holds it.
+# Datums: the centres of two holes (ShopDatums), not the cut edges: on the upper plate two that the frame's
+# studs pass, on the base plate the end ring holes of the long left row (its foot holes until rev D, issue
+# #527). Every centre is +/-ShopPosTol from them and every edge lies on its nominal line or up to
+# ShopOutlineTol[1] inside it, so the plate is never larger than nominal round its holes; how far the studs let
+# it shift against the frame is not covered here.
+# Holes: 5.5 mm is ISO 273 medium clearance for M5, the size of every hole and slot since rev C (#516) but
+# the upper plate's post holes, 6.5 for M6 since its rev D (issue #527); 0.25 mm of radial float at the smallest
+# hole; a centre at the corner of its +/-ShopPosTol zone is ShopPosTol x 1.41 = 0.21 mm off, so one hole still
+# passes a screw at true position (ShopChecks). That is per hole: where the hand-built frame puts each stud and
+# T-nut is not. A CNC punch, laser, waterjet or mill holds it.
 # Revisions: ShopRevs lists each plate's revisions, newest last, and ShopGeomPin the ShopGeomId() of
 # the newest. A change to PlateGeom() changes the id, and ShopChecks() then refuses to write the
 # drawings until the plate gets a new revision and the pin is updated.
@@ -7386,15 +7477,17 @@ ShopDwg = {"base": ("RMR-CB-DECK-BASE", "DECK PLATE, BASE"),
            "upper": ("RMR-CB-DECK-UPPER", "DECK PLATE, UPPER")}
 ShopRevs = {"base": [("A", "FIRST RELEASE, ISSUE #213", "2026-10-27", "AG"),   # (rev, what, date, by)
                      ("B", "HOLES A1-A4 MOVED TO THE FEET, ISSUE #350", "2026-12-07", "AG"),
-                     ("C", "ALL HOLES AND SLOTS 5.5 FOR M5, ISSUE #516", "2026-12-11", "AG")],
+                     ("C", "ALL HOLES AND SLOTS 5.5 FOR M5, ISSUE #516", "2026-12-11", "AG"),
+                     ("D", "FOOT HOLES A1-A4 REMOVED, ISSUE #527", "2026-12-11", "AG")],
             "upper": [("A", "FIRST RELEASE, ISSUE #213", "2026-10-27", "AG"),
                       ("B", "SLOT D1 MOVED 32.5 BACK, ISSUE #264", "2026-11-28", "AG"),
-                      ("C", "ALL HOLES AND SLOTS 5.5 FOR M5, ISSUE #516", "2026-12-11", "AG")]}
-ShopGeomPin = {"base": "eb847be17db4", "upper": "2b3bd6c73b19"}
+                      ("C", "ALL HOLES AND SLOTS 5.5 FOR M5, ISSUE #516", "2026-12-11", "AG"),
+                      ("D", "POST HOLES A1-A4 6.5 FOR M6, ISSUE #527", "2026-12-11", "AG")]}
+ShopGeomPin = {"base": "96bf8bdc6296", "upper": "c1918276116e"}
 ShopPosTol = 0.15                  # hole and slot centres from the datums, plus or minus
 ShopSizeTol = (0.2, 0.0)           # hole and slot sizes: plus, minus
 ShopOutlineTol = (0.0, 0.5)        # each edge from its nominal line: outward, inward
-ShopScrews = [(HoleM5, 5.0), (HoleRing, 5.0)]   # (hole, the screw through it): all M5 since rev C (#516)
+ShopScrews = [(HoleM5, 5.0), (HoleRing, 5.0), (HolePost, float(PostThread[1:]))]   # (hole, the screw through it)
 ShopTextH = 3.0                    # notes, chart and dimensions
 ShopTagH = 2.5                     # feature tags in the view
 ShopMark = 1.5                     # centre marks run this far past a hole or slot, on paper
@@ -7457,13 +7550,13 @@ def ShopSize(shape, unit="mm"):
     return "SLOT %s X %s, ALONG %s" % (f(shape[1]), f(shape[2]), shape[3])
 
 
-def ShopFeatures(kind, ring=None):
+def ShopFeatures(kind, rev=None):
     """[(tag, x, y, size, shape)] for each hole and slot of PlateGeom(kind) in the DXF's frame, x and y at
     its centre; shape is ("hole", dia) or ShopShape(). One letter per size: holes first, largest first,
     then slots, narrowest first. Each letter numbers its features in PlateGeom()'s order, so on the upper
-    plate C1 to C3 are sheet 4's cable slots 1 to 3 (D1 to D3 until rev C, issue #516, when the ring holes
-    joined the A holes)."""
-    _, holes, slots = PlateGeom(kind, ring)
+    plate D1 to D3 are sheet 4's cable slots 1 to 3 (C1 to C3 in rev C, issue #516, when every hole was an A).
+    rev "B" or "C" gives that earlier revision's features."""
+    _, holes, slots = PlateGeom(kind, rev)
     items = [((0, -round(d, 3)), x, y, ("hole", d)) for x, y, d in holes]
     items += [((1, round(min(x1 - x0, y1 - y0), 3)), (x0 + x1) / 2, (y0 + y1) / 2, ShopShape(x0, y0, x1, y1))
               for x0, y0, x1, y1 in slots]
@@ -7474,17 +7567,15 @@ def ShopFeatures(kind, ring=None):
     return out
 
 
-RevBRing = 4.5                     # rev B's ring holes and bracket slots, for M4 (issue #516 opened them to 5.5)
-
-
-def ShopRetag(kind):
-    """'B1-B16 ARE A5-A20, ...': how rev B's tags map onto this revision's for the features whose tag changed,
-    each run of one letter given as a range; a plate cut to rev B is opened to rev C by these (issue #516)."""
+def ShopRetag(kind, rev):
+    """'B1-B16 ARE A1-A16, ...': how an earlier rev's tags ("B" or "C") map onto this revision's for the features
+    whose tag changed, each run of one letter given as a range, so a plate cut to that rev is opened to this one by
+    its chart; '' when none changed. Features this revision dropped are left out."""
     new = {(round(x, 3), round(y, 3)): tag for tag, x, y, _, _ in ShopFeatures(kind)}
-    pairs = [(tag, new[(round(x, 3), round(y, 3))]) for tag, x, y, _, _ in ShopFeatures(kind, RevBRing)]
+    pairs = [(tag, new.get((round(x, 3), round(y, 3)))) for tag, x, y, _, _ in ShopFeatures(kind, rev)]
     runs = []
     for old, nw in pairs:
-        if old == nw:
+        if nw is None or old == nw:
             continue
         if runs and runs[-1][0][0] == old[0] and runs[-1][2][0] == nw[0] and \
                 int(old[1:]) == int(runs[-1][1][1:]) + 1 and int(nw[1:]) == int(runs[-1][3][1:]) + 1:
@@ -7503,10 +7594,11 @@ def ShopRows(kind, unit="mm"):
 
 
 def ShopDatums(kind):
-    """The tags of the two datum holes: on the upper plate the posts' holes, on the base plate the feet's,
-    at the front left and the back left (the origin's side and the far end of the x axis)."""
+    """The tags of the two datum holes: on the upper plate the posts' holes, on the base plate the ring holes at the
+    ends of the long left row (the feet's own holes until rev D), front left and back left (the origin's side and
+    the far end of the x axis)."""
     at = {(round(x, 3), round(y, 3)): tag for tag, x, y, _, s in ShopFeatures(kind) if s[0] == "hole"}
-    pts = FootCentres if kind == "base" else PostCentres
+    pts = [(x, Frame / 2) for x in LongRingXs()] if kind == "base" else PostCentres
     left = sorted((x, y) for x, y in pts if abs(y - min(q for _, q in pts)) < 1e-6)
     tags = [at.get((round(x, 3), round(y, 3))) for x, y in (left[0], left[-1])]
     if None in tags:
@@ -7679,10 +7771,12 @@ def ShopNotes(kind, unit="mm"):
             "DATUMS: THE CENTERS OF HOLES %s (X %s, Y %s) AND %s (Y %s). MEASURE EVERY CENTER AND EDGE FROM "
             "THEM, NOT FROM THE CUT EDGES. EACH EDGE LIES %s." % (d0, at[d0][0], at[d0][1], d1, at[d1][1], edge),
             "ALL HOLES AND SLOTS THRU. DEBURR EVERY EDGE, HOLE AND SLOT ON BOTH FACES.",
-            ] + ([  # rev C only changed sizes, so a rev B plate opens to it; a later revision drops the note
-            "A REV B PLATE: OPEN ITS SMALLER HOLES%s TO SIZE, SAME CENTERS. REV B'S %s HERE."
-            % (" AND SLOTS" if kind == "upper" else "", ShopRetag(kind))]
-            if ShopRevs[kind][-1][0] == "C" else []) + [
+            ] + ([  # revs C and D only opened holes or dropped the feet's, so a rev B or C plate opens to rev D
+            "A REV B OR C PLATE%s. REV C'S %s; REV B'S %s."
+            % (": OPEN ITS SMALLER HOLES AND SLOTS TO SIZE, SAME CENTERS" if kind == "upper" else
+               " MAY KEEP ITS A1-A4; OPEN SMALLER HOLES",
+               ShopRetag(kind, "C"), ShopRetag(kind, "B"))]
+            if ShopRevs[kind][-1][0] == "D" else []) + [
             'MARK THE PART NUMBER "%s REV %s"%s IN PERMANENT INK ON THE FACE SHOWN, NEAR THE ORIGIN.'
             % (no, ShopRevs[kind][-1][0], "" if unit == "mm" else " (THE MILLIMETER DRAWING'S NUMBER)"),
             "THE CUSTOMER MAY SUPPLY THE MATERIAL AS ONE 18 X 24 IN SHEET OF 5052: USE IT AS SUPPLIED, NO "
@@ -7776,7 +7870,7 @@ def BuildShopPlate(kind, unit="mm"):
     rev, revDate = revs[-1][0], revs[0][2]       # the current revision; the date first drawn
     # DESCRIPTION was 66 wide and REV 12, DATE 24, BY 18 until rev C's text needed the room (issue #516)
     cols = [("REV", 10.0), ("DESCRIPTION", 78.0), ("DATE", 22.0), ("BY", 10.0)]
-    rh = 6.0                                     # a revision row: 7 until rev C made three rows (issue #516)
+    rh = 5.0                                     # a revision row: 7 until rev C, 6 until rev D made four (#527)
     for r in revs:
         for (head, cw), cell in zip(cols, r):
             if len(cell) * 2.6 * ShopCapW > cw - 2.0:
@@ -8088,6 +8182,9 @@ def Link(src, part):
 PlateFastDate = "2026-12-11"
 PlateFast = {"M5 x 10": ("91292A124", 100, 13.07), "M5 x 12": ("91292A125", 100, 14.86)}
 PlateNyloc = {}
+# The M6 post ends' hardware (issue #527), read on McMaster's product pages on PlateFastDate.
+PostFastStud, PostFastLid = ("94595A329", 5, 8.33), ("91292A141", 25, 10.50)   # part, pack, price
+PostTapPart, PostDrillPart = ("8305A37", 9.96), ("2951A137", 3.67)
 
 
 def ScrewLine(screw, qty, use, note):
@@ -8133,6 +8230,7 @@ def BomRows():
     nPieces = sum(n for _, n, _, _ in pieces)
     op = OpBomUse()                # the operator panel's 2020 frame (issue #219) draws on the same stock
     fits = {j: s for j, s, _, _ in ScrewFits()}
+    PostTapChecks()
     plateScr, plateLeg = fits["base plate to bottom ring, from below"], fits["upper-post bracket leg through the upper plate"]
     if fits["upper plate to mid ring"] != plateScr:
         raise ValueError("the two plates' ring screws differ: %s, %s" % (plateScr, fits["upper plate to mid ring"]))
@@ -8195,16 +8293,16 @@ def BomRows():
          brackets + op["brackets"], "kit of 40", kits, 24.99,
          "bottom 8, lower posts to mid ring 8, mid ring 4, upper posts 8, lid ring 4, gantry mount %d (right), "
          "operator panel risers %d; one more for the length stop. Sliding T-nuts: 2 per frame and operator panel bracket (the upper posts' "
-         "second nut takes the plate leg's %s), and the plate screws %d (%d per plate), %d of the %d"
-         % (mounts, op["brackets"], plateLeg, 2 * ringScrews, ringScrews, kitNuts, 80 * kits),
+         "second nut takes the plate leg's %s), and the plate screws %d (%d per plate, %d of the base plate's under the "
+         "feet), %d of the %d"
+         % (mounts, op["brackets"], plateLeg, 2 * ringScrews, ringScrews, feet, kitNuts, 80 * kits),
          "Slide the kit's nuts in from the rail ends before each joint closes; the plates' ring nuts go into the "
          "bottom ring's bottom slots and the mid ring's top slots before each ring closes. The kit's M5 sliding "
          "nuts fit the 6 mm slot (owner, 2026-12-11)"),
         ("Frame", Amz, Buy, "Roll-in spring T-nut M5, 2020, 100", "B0DX7B5ZNN",
          "Yaocom 100 pcs 2020 series M5 half roll-in spring T-nuts",
-         panelScrews + mounts + len(FootCentres) + op["m5 nuts"], "pack of 100", 1, 9.99,
-         "panels %d, gantry mount %d (sheet 5), box feet %d, operator plate %d"
-         % (panelScrews, mounts, len(FootCentres), op["m5 nuts"]),
+         panelScrews + mounts + op["m5 nuts"], "pack of 100", 1, 9.99,
+         "panels %d, gantry mount %d (sheet 5), operator plate %d" % (panelScrews, mounts, op["m5 nuts"]),
          "Spring-leaf roll-in nut: drops in after assembly, so it also goes into the standing gantry. Ball-spring nuts were $8.89 for 25 (B082F9B1TZ)"),
         ("Frame", Amz, Buy, "Roll-in spring T-nut M4, 2020, 100", "B0FLP1BW2M",
          "Yaocom 100 pcs 2020 series M4 half roll-in spring T-nuts",
@@ -8221,24 +8319,33 @@ def BomRows():
         ("Frame", Amz, LabFirst, "Socket head M5 x 16, 304, 100", "B0GHN9C98P",
          "100 pcs M5-0.8 x 16 304 stainless socket head cap screws",
          railBonds, "pack of 100", 1, 8.60,
-         "rail bond holes %d" % railBonds, "Also the gantry bond holes"),
+         "rail bond holes %d" % railBonds, "Also the gantry bond holes. The box's bond joint is on HOLD until its fix "
+         "is chosen (issue #527)"),
         ("Frame", Amz, LabFirst, "M5 socket head assortment, nuts and washers", "B0FGV561HZ",
          "Fgruh 272 pcs: 72 M5 socket cap screws 8 to 35 mm (9 per size), 40 nuts, 80 flat, 80 spring washers",
-         "%s: %d; x 30: %d; x %d: %d; flat washers: %d; box feet: %d, %s"
-         % (ScrewName(LidScrew), len(PostCentres), op["m5 x 30"], int(mnt["screw"].split(" x ")[1]), mounts,
+         "x 30: %d; x %d: %d; flat washers: %d; box feet: %d, %s"
+         % (op["m5 x 30"], int(mnt["screw"].split(" x ")[1]), mounts,
             washers, len(FootCentres), "length owed (caliper a foot: FootStack)" if FootScrew[1] is None
             else "x %d" % FootScrew[1]),
          "kit", 1, 9.99,
-         "lid ring to the upper posts, back panel washers and PE stud, ground bar screws (x 12) and nuts; the "
+         "back panel washers and PE stud, ground bar screws (x 12) and nuts; the "
          "right mount brackets' panel screws (%s, %d washers under each head, through a %s spacer under each leg, "
          "ADR-0036); the operator panel's frame joints (x 30, with flat washers)"
          % (mnt["screw"], mnt["head washers"], Mm(mnt["spacer"])),
          "Black 12.9 alloy steel. The listing gives 8 to 35 mm, 9 per size: check it has the sizes used, and buy "
          "a pack of one length if the ground bar screws land on it. The spacer follows the play at the right "
          "member, PROVISIONAL until taped (sheet 5); %s" % MountWasherText("right")),
-        ("Frame", Amz, LabFirst, "Threaded rod M5 x 50, 304, 5-pack", "B0BLGQLPDF",
-         "MECCANIXITY fully threaded rod M5 x 50, 304 stainless", len(PostCentres), "pack of 5", 1, 6.59,
-         "locating studs, lower posts to upper posts", "Blue threadlocker into the lower posts"),
+        ("Frame", Mc, LabFirst, "Threaded rod %s x %s, zinc-plated steel, %d" % (PostThread, Mm(StudL), PostFastStud[1]),
+         PostFastStud[0], "McMaster low-strength zinc-plated steel threaded rod %s x %s mm, %s mm long, fully threaded"
+         % (PostThread, Mm(ThreadPitch[PostThread]), Mm(StudL)), len(PostCentres), "pack of %d" % PostFastStud[1], 1,
+         PostFastStud[2], "locating studs, lower posts to upper posts",
+         "Blue threadlocker into the lower posts. The studs only locate, so the low strength grade is enough. Price "
+         "read %s" % PlateFastDate),
+        ("Frame", Mc, LabFirst, "Socket head %s, 18-8, %d" % (ScrewName(LidScrew), PostFastLid[1]), PostFastLid[0],
+         "McMaster 18-8 stainless socket head screw %s x %s mm thread, %d mm long, 24 mm of thread at least, 5 mm key"
+         % (LidScrew[0], Mm(ThreadPitch[LidScrew[0]]), LidScrew[1]), len(PostCentres), "pack of %d" % PostFastLid[1],
+         1, PostFastLid[2], "lid ring to the upper posts' end taps, %s mm of thread" % Mm(LidScrew[1] - Frame),
+         "Price read %s" % PlateFastDate),
         ("Frame", Amz, LabFirst, "M4 socket head assortment, 304", "B0CLM7VMB8",
          "Sutemribor 385 pcs M4 x 5, 6, 8, 10, 12, 16, 20 304 stainless socket head cap screws with nuts, "
          "lock and flat washers",
@@ -8256,8 +8363,9 @@ def BomRows():
                   "%s leaves %s mm or more past the nut (NutFits). A nut from lab stock must keep NutFits "
                   "passing: DIN 985 is %s mm tall, so if the lab's nuts are taller, set NylocH to their height and "
                   "rerun NutFits" % (thruScr, Mm(round(min(p for _, _, p in NutFits()), 1)), Mm(NylocH[thruThread]))),
-        ScrewLine(plateScr, 2 * ringScrews, "both plates to their rings, %d each, into the kit's sliding T-nuts"
-                  % ringScrews,
+        ScrewLine(plateScr, BaseRingScrews() + ringScrews, "both plates to their rings, base plate %d (the feet's "
+                  "screws take its other %d) and upper plate %d, into the kit's sliding T-nuts"
+                  % (BaseRingScrews(), feet, ringScrews),
                   "Under the base plate the heads stand %s mm clear of the floor on the feet"
                   % Mm(FootH - SocketHead[RingThread()][1])),
         ScrewLine(plateLeg, legs, "upper-post bracket legs through the upper plate's slots, into the kit's "
@@ -8265,9 +8373,9 @@ def BomRows():
         ("Frame", "on hand", NotBought, "Rubber feet 1 x 0.51 in, steel washer, 10-pack", "B08B87SRRG",
          "Round rubber bumper feet with built-in stainless washer, 0.51 in high, 1 in diameter",
          feet, "pack of 10", 0, None,
-         "under the box's long bottom rails %d, their centres %s mm from the rails' ends, each on an %s into a "
-         "roll-in T-nut in the "
-         "rail's bottom slot; the gantry stands on the bench with none (owner, 2026-12-07, ADR-0036)"
+         "under the box's long bottom rails %d, their centres %s mm from the rails' ends, each on an %s through a "
+         "ring screw hole of the base plate into that hole's kit sliding T-nut (issue #527; the owner's placement as "
+         "read, not confirmed); the gantry stands on the bench with none (owner, 2026-12-07, ADR-0036)"
          % (len(FootCentres), Mm(FootRailIn), ScrewName(FootScrew)),
          "On hand (owner, 2026-12-07). They add 0.51 in below the 11 in envelope and keep the base plate's screw "
          "heads and nylocs off the bench. Caliper one: its washer to its bottom face sets the screw (FootStack)"),
@@ -8511,13 +8619,23 @@ def BomRows():
          "over safety glasses: the saw throws aluminum chips", "Safety glasses and hearing protection: on hand. "
          + read),
         # ---- tools and parts not in this BoM
+        ("Tools", Mc, LabFirst, "%s x %s hand tap, plug" % (PostThread, Mm(ThreadPitch[PostThread])), PostTapPart[0],
+         "McMaster uncoated high-speed steel tap, plug chamfer, %s x %s mm, 1 in thread length"
+         % (PostThread, Mm(ThreadPitch[PostThread])), 1, "each", 1, PostTapPart[1],
+         "the box's %d post end taps (studs and lid screws), straight into the %s bore"
+         % (2 * len(PostCentres), Mm(BoreD)), "Price read %s" % PlateFastDate),
+        ("Tools", Mc, LabFirst, "%s mm drill bit, jobber" % Mm(HolePost), PostDrillPart[0],
+         "McMaster uncoated high-speed steel drill bit, jobbers', %s mm, 105 mm overall" % Mm(HolePost), 1, "each", 1,
+         PostDrillPart[1], "mid and lid rail holes, upper post sockets, and the upper plate's four post holes if a rev C "
+         "plate is opened by hand", "Price read %s" % PlateFastDate),
         ("Tools", "on hand", NotBought, "M5 x 0.8 hand tap", "-", "", 1, "-", 0, None,
-         "post ends and every bond hole", ""),
+         "bond holes and the operator panel's frame ends, both on HOLD: M5 finds little or no thread round the rail's "
+         "%s bore (issue #527)" % Mm(BoreD), ""),
         ("Tools", "shop", NotBought, "Sheet shear, hand nibbler, files", "-", "", "", "-", 0, None,
          "shear the plates and the back panel from the 18 x 24 in sheets; nibble and file the plate slots and "
          "the inlet cut-out", "Check the shop has them before ordering the sheet"),
         ("Tools", "shop", NotBought, "4.2 mm and 7/32 in (5.56 mm) drills", "-", "", "", "-", 0, None,
-         "bond holes (4.2, then tap M5); mid and lid rail holes and upper post sockets (5.56)", ""),
+         "bond holes (4.2, then tap M5; on HOLD, issue #527); the operator panel's frame holes (5.56)", ""),
         ("Not in this BoM", "ordered 2026-09-14", NotBought, "Electrical parts", "-",
          "K1 and K2, two 12-way fuse modules (FB1, FB2), two terminal kits with 8 USLKG 2.5 ground blocks, five "
          "uxcell 1-in 9-out blocks (Star S and 0V-P use 3), SSRs, buttons, E-stop, tower with buzzer, 20 AWG "

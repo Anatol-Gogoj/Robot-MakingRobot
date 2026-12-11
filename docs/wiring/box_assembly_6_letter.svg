@@ -41,8 +41,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="120.7" y="41.85" width="4.76" height="20.48" fill="#DDDDDD" stroke="#000" stroke-width="0.2"/>
 <rect x="21.41" y="57.57" width="99.29" height="4.76" fill="#DDDDDD" stroke="#000" stroke-width="0.2"/>
 <rect x="16.65" y="37.09" width="108.81" height="4.76" fill="#DDDDDD" stroke="#000" stroke-width="0.2"/>
-<rect x="21.96" y="62.71" width="6.05" height="3.08" fill="#555555" stroke="#000" stroke-width="0.15"/>
-<rect x="114.1" y="62.71" width="6.05" height="3.08" fill="#555555" stroke="#000" stroke-width="0.15"/>
+<rect x="28.32" y="62.71" width="6.05" height="3.08" fill="#555555" stroke="#000" stroke-width="0.15"/>
+<rect x="107.75" y="62.71" width="6.05" height="3.08" fill="#555555" stroke="#000" stroke-width="0.15"/>
 <rect x="16.19" y="36.71" width="109.73" height="4.76" fill="none" stroke="#000" stroke-width="0.3" stroke-dasharray="1.2 .7"/>
 <rect x="17.01" y="31.95" width="4.05" height="4.76" fill="#EE8866" stroke="#000" stroke-width="0.2"/>
 <rect x="121.06" y="31.95" width="4.05" height="4.76" fill="#EE8866" stroke="#000" stroke-width="0.2"/>
@@ -92,9 +92,9 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <circle cx="230.07" cy="62.25" r="0.35" fill="#000"/>
 <line x1="230.07" y1="67" x2="239.47" y2="59.3" stroke="#000" stroke-width="0.15"/>
 <circle cx="230.07" cy="67" r="0.35" fill="#000"/>
-<rect x="8" y="133.56" width="132" height="29.38" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<rect x="8" y="133.56" width="132" height="35.7" fill="#fff" stroke="#000" stroke-width="0.4"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: fit in the gantry</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-07, issues #408 and #350, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-11, issues #408, #350 and #527, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 6 of 6</text>
 <text x="8" y="27" font-size="2.9" font-weight="bold">A  From the right side, lower module and the mount (1:4.2)</text>
 <text x="71.06" y="60.75" font-size="2" text-anchor="middle">bottom ring</text>
@@ -127,8 +127,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="240.07" y="62.4" font-size="2" stroke="#fff" stroke-width="0.9" paint-order="stroke">top face h 122.13</text>
 <text x="10" y="137.76" font-size="2.4" font-weight="bold">OPEN: not settled when this sheet was drawn</text>
 <text x="10" y="141.56" font-size="2">-</text>
-<text x="12" y="141.56" font-size="2">#350: caliper one rubber foot, from its steel washer to its bottom face: it sets the foot screws' length (FootStack in</text>
-<text x="12" y="144.12" font-size="2">draw_wiring.py; until then M5 (length owed)).</text>
+<text x="12" y="141.56" font-size="2">#350: caliper one rubber foot, steel washer to bottom face: it sets the foot screws' length (FootStack; until then M5</text>
+<text x="12" y="144.12" font-size="2">(length owed)).</text>
 <text x="10" y="147.28" font-size="2">-</text>
 <text x="12" y="147.28" font-size="2">#350: the right middle member's inner face, taped from the right panels' outer face, sets the spacers (5.9 nominal,</text>
 <text x="12" y="149.84" font-size="2">PROVISIONAL) and may change the mount's panel screw (page 6).</text>
@@ -138,6 +138,10 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="12" y="158.12" font-size="2">both members' inner faces; measure a loaded foot's settling (1 assumed).</text>
 <text x="10" y="161.28" font-size="2">-</text>
 <text x="12" y="161.28" font-size="2">The cast bracket's leg thickness (3.5 assumed) and hole positions. Measure the first bracket before tightening any joint.</text>
+<text x="10" y="164.44" font-size="2">-</text>
+<text x="12" y="164.44" font-size="2">#527: the feet on the first ring hole in from each end: the owner's placement, not confirmed yet (FootRingHole).</text>
+<text x="10" y="167.6" font-size="2">-</text>
+<text x="12" y="167.6" font-size="2">#527: HOLD the rails' PE bond holes: an M5 finds 1.4 mm of wall, 1.75 threads; the fix is open (sheet 4).</text>
 <text x="150" y="97" font-size="2">Spacer drawn at its nominal 5.9; the two socket heads overlap in the corner, as on sheet 5.</text>
 <text x="150" y="103" font-size="2.9" font-weight="bold">Fit, in order</text>
 <text x="150" y="107" font-size="2.1">-</text>
