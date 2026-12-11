@@ -29,7 +29,7 @@ The print STEPs are in print orientation (bed at z = 0), in mm, z up. The STL fi
 
 The IDs of groups 1 to 5 and 9 are shared with the source, so the file names stay as they are there (`docs/layout/CAD_NAMING.md`, rule 1). A print file name is `ID_Part_version_Npcs_process.step`, where `Npcs` is how many to print.
 
-The animation of one stamping cycle (pick, stamp, place on the return stack), `stack_cycle.mp4`, is not in git. It is an asset of the release `r210-cad-2026-11-16`: RELEASE_URL
+The animation of one stamping cycle (pick, stamp, place on the return stack), `stack_cycle.mp4`, is not in git. It is an asset of the release [`r210-cad-2026-11-16`](https://github.com/Anatol-Gogoj/Robot-MakingRobot/releases/tag/r210-cad-2026-11-16).
 
 ## The redesign in short
 
