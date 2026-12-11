@@ -837,8 +837,8 @@ OpenItems = [
     "tightening any joint." % W.Mm(W.BracketLegT),
     "#527: the feet on the %s ring hole in from each end: the owner's placement, not confirmed yet (FootRingHole)."
     % ("first", "second", "third")[W.FootRingHole],
-    "#527: HOLD the rails' PE bond holes: an M5 finds %s mm of wall, %.2f threads; the fix is open (sheet 4)."
-    % (W.Mm(W.BondWall()[0]), W.BondWall()[1])]
+    "#527: caliper the PE bond screws' ring lug: its tongue may be %s mm thick at most (%s assumed, sheet 4)."
+    % (W.Mm(W.BondFit()["lug max"]), W.Mm(W.BondLugT))]
 
 
 def OpenBox(sh, x, y, w):
@@ -927,7 +927,7 @@ def BuildTables():
     Para(sh, fx, y + 3.0,
              "No. counts joints, or screws where a joint is one screw. Each tip is ScrewFits(): 0.5 short of the slot "
              "floor and 3 threads or more into its T-nut. Kit sliding T-nuts go into the slot before the joint "
-             "closes; roll-in T-nuts drop in later. Not listed: the wire duct and ground bar screws, fitted with the "
+             "closes; roll-in T-nuts drop in later. Not listed: the PE bond, wire duct and ground bar screws, fitted with the "
              "wiring (sheets 2 and 4).", 60, size=2.0)
     return sh
 
@@ -1058,16 +1058,19 @@ def BuildLowerSteps():
              "%d brackets (%s) on the ring's top face, one along each rail at each post. Slide each kit T-nut into "
              "its slot before the joint closes; square each corner with the try square, then tighten."
              % (KitCount("bottom ring to lower post"), ItemNo("bracket")),
+             "Every rail's PE bond hole is drilled and tapped before assembly (sheet 6). In each ring turn the %s; posts' "
+             "holes face along the side walls, the bottom ring's up, the mid and lid rings' down. Its %s goes in after "
+             "the T-nuts of its slot: it blocks the slot." % (W.BondEndText(), W.ScrewName(W.BondScrew)),
              "Before each rail goes in, slide the base plate's kit T-nuts into its bottom slot for step %d: %d in "
              "each long rail, %d in each short (%d in all). No nut passes once the ring is closed."
-             % ((StepNo["base plate"],) + RingNuts(False))], scale, width=70)
+             % ((StepNo["base plate"],) + RingNuts(False))], scale, width=112)
     IsoCell(sh, 144.0, 26.0, 128.0, 62.0, "base plate", "Base plate, feet, studs",
             ("posts_low", "ring_bottom", "br_bottom"), ("plate_base", "studs", "feet"),
             ["Set the frame on the base plate (%s), turned so its PE stud hole is toward the %s (x %s, y %s), "
              "its %d ring holes under the slot centre lines: %d x %s from below into the step %d kit T-nuts, the "
              "%d holes of the feet left free. Feet (%s): %d, on the %s ring hole in from each end of the long bottom "
              "rails, %s from the rail's end, each %s through the foot's washer and the plate into that hole's kit T-nut. "
-             "A rev B or C plate's own foot holes stay empty. They stand %s, so every head and "
+             "An older plate's corner or foot holes stay empty. They stand %s, so every head and "
              "nyloc under the plate clears the bench, and stay inside the frame's front and back faces (ADR-0036)."
              % (ItemNo("plate", "base"), Side(W.PeStud["base"]),
                 W.Mm(W.PeStud["base"][0]), W.Mm(W.PeStud["base"][1]), len(W.RingHoles()), W.BaseRingScrews(),

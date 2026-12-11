@@ -5243,12 +5243,193 @@ def BondSummary():
     return out, sum(n for n, _ in out.values())
 
 
-def BondWall():
-    """(wall, threads of M5 in it): what a bond hole tapped M5 through one slot floor finds between the slot and the
-    bore, the rail's core less the bore, halved. NEC 250.8(A)(5) wants two threads or a nut for a machine screw that
-    holds a bond, so this joint is on HOLD until the control box lead picks its fix (issue #527)."""
+# The rails' bond joint (control box lead, 2026-12-11, issue #527): drill the M5 tap drill and tap M5 straight through
+# both walls of the rail's core, from one slot to the opposite one, then BondScrew through a tooth washer and a ring
+# lug on the rail's face. One wall alone holds 1.75 threads round the 5.0 bore; NEC 250.8(A)(5) wants two or a nut.
+BondScrew = ("M5", 16)
+BondLugT = 1.0                     # a 12 AWG ring lug's tongue, assumed: caliper it (BondFit() gives the most it may be)
+BondThreadsMin = 2.0
+BondLugR = 6.0                     # the lug's ring and the screw head round the screw's axis, assumed
+BondHeadOut = ToothWasherT + BondLugT + HeadM5H   # how far the joint stands off the rail's face
+BracketLegL = 20.0                 # the kit's corner bracket along a rail (TOCLUX lists 17 x 20 mm)
+
+
+def BondFit():
+    """{"wall", "threads", "tip", "far", "lug max"}: the bond screw's hold in the rail's core. Raises unless its tip
+    passes the far wall and it engages BondThreadsMin threads in the two walls together."""
+    thread, L = BondScrew
+    far = (Frame + RailCore) / 2              # the far wall's outer side, from the face the lug lies on
+    tip = L - BondLugT - ToothWasherT
     wall = (RailCore - BoreD) / 2
-    return wall, wall / ThreadPitch["M5"]
+    threads = 2 * wall / ThreadPitch[thread]
+    if tip < far - 1e-9:
+        raise ValueError("the bond screw %s ends %.2f past the rail's face, short of the core's far wall at %.2f"
+                         % (ScrewName(BondScrew), tip, far))
+    if threads < BondThreadsMin:
+        raise ValueError("the bond screw engages %.2f threads, under %s" % (threads, Mm(BondThreadsMin)))
+    return {"wall": wall, "threads": threads, "tip": tip, "far": far, "lug max": L - ToothWasherT - far}
+
+
+def BondObstacles():
+    """[(name, (x0, y0, z0, x1, y1, z1))]: what a bond joint on the frame must clear, in box coordinates: the plates,
+    the panels, the frame's own members, the corner brackets, each deck's parts, the grommets with their cables over
+    the rails, and the 110 VAC stretch of the lower back wall (the inlet's cut-out is not known yet)."""
+    F, D, W_, big = Frame, BoxD, BoxW, 50.0
+    out = [("the base plate", (0, 0, 0, D, W_, LoDeck)), ("the upper plate", (0, 0, UpPlate0, D, W_, UpDeck)),
+           ("the left panels", (0, -big, 0, D, 0, BoxH)), ("the right panels", (0, W_, 0, D, W_ + big, BoxH)),
+           ("the front panels", (-big, 0, 0, 0, W_, BoxH)), ("the back panels", (D, 0, 0, D + big, W_, BoxH)),
+           ("the top panel", (0, 0, BoxH, D, W_, BoxH + big))]
+    for x, y in PostCentres:
+        for z0, z1, nm in ((LoDeck, MidF0, "a lower post"), (UpDeck, TopIn, "an upper post")):
+            out.append((nm, (x - F / 2, y - F / 2, z0, x + F / 2, y + F / 2, z1)))
+    for z0, nm in ((LoDeck, "the bottom ring"), (MidF0, "the mid ring"), (TopIn, "the lid ring")):
+        out += [(nm, b) for b in ((0, 0, z0, D, F, z0 + F), (0, W_ - F, z0, D, W_, z0 + F),
+                                  (0, F, z0, F, W_ - F, z0 + F), (D - F, F, z0, D, W_ - F, z0 + F))]
+    L, h = BracketLegL, BracketW / 2
+    for x, y in PostCentres:
+        dx, dy = (1 if x < D / 2 else -1), (1 if y < W_ / 2 else -1)
+        xi, yi = x + dx * F / 2, y + dy * F / 2
+        for z, up in ((LoDeck + F, 1), (MidF0, -1), (UpDeck, 1)):
+            z0, z1 = sorted((z, z + up * L))
+            out.append(("a corner bracket", (min(xi, xi + dx * L), y - h, z0, max(xi, xi + dx * L), y + h, z1)))
+            out.append(("a corner bracket", (x - h, min(yi, yi + dy * L), z0, x + h, max(yi, yi + dy * L), z1)))
+        for z in (MidF0 + F / 2, TopIn + F / 2):
+            out.append(("a corner bracket", (min(xi, xi + dx * L), min(yi, yi + dy * L), z - h,
+                                             max(xi, xi + dx * L), max(yi, yi + dy * L), z + h)))
+    for s in DeckSolids():
+        x0, y0, x1, y1 = s["box"]
+        z = LoDeck if s["deck"] == "lower" else UpDeck
+        out.append((s["label"] or s["key"] or s["kind"], (x0, y0, z, x1, y1, z + s["top"])))
+    for panel, u, v, _ in GrommetAt():
+        wall, z0 = PanelWall[panel]
+        r, z = RingOD / 2, z0 + v
+        out.append(("a grommet's cables", {"left": (u - r, 0, z - r, u + r, F, z + r),
+                                           "right": (u - r, W_ - F, z - r, u + r, W_, z + r),
+                                           "front": (0, u - r, z - r, F, u + r, z + r),
+                                           "back": (D - F, u - r, z - r, D, u + r, z + r)}[wall]))
+    out.append(("the 110 VAC stretch of the back wall", (D - F, MainsSpan[0], LoDeck + F, D, MainsSpan[1], MidF0)))
+    return out
+
+
+def BondHoles():
+    """[(part, (x, y, z), (dx, dy, dz))]: each rail's bond screw, the point where its axis meets the rail's face and the
+    way its head points. Posts: on the face that looks along the side wall, half way between the brackets on a lower
+    post and at mid-length of an upper one. Ring rails: on the bottom ring's top face and the underside of the mid and
+    lid rings, half way between two plate screws' holes, the pair nearest mid-length whose joint clears every
+    BondObstacles() entry on all three rings."""
+    F = Frame
+    fixed = BondObstacles()
+
+    def Head(p, d):
+        lo = [p[k] + (min(0.0, d[k] * BondHeadOut) if d[k] else -BondLugR) for k in range(3)]
+        hi = [p[k] + (max(0.0, d[k] * BondHeadOut) if d[k] else BondLugR) for k in range(3)]
+        return lo, hi
+
+    def Hit(p, d):
+        lo, hi = Head(p, d)
+        return [n for n, b in fixed if all(lo[k] < b[k + 3] - 1e-6 and b[k] < hi[k] - 1e-6 for k in range(3))]
+
+    out = []
+    for x, y in PostCentres:
+        dx = 1 if x < BoxD / 2 else -1
+        out.append(("lower post", (x + dx * F / 2, y, (LoDeck + F + MidF0) / 2), (dx, 0, 0)))
+        out.append(("upper post", (x + dx * F / 2, y, (UpDeck + TopIn) / 2), (dx, 0, 0)))
+    rings = (("bottom ring rail", LoDeck + F, 1), ("mid ring rail", MidF0, -1), ("lid ring rail", TopIn, -1))
+    ys = sorted(y for x, y in RingHoles() if abs(x - F / 2) < 1e-6)
+    for along, fix in (("x", F / 2), ("x", BoxW - F / 2), ("y", F / 2), ("y", BoxD - F / 2)):
+        row, mid = (LongRingXs(), BoxD / 2) if along == "x" else (ys, BoxW / 2)
+        for q in sorted(((a + b) / 2 for a, b in zip(row, row[1:])), key=lambda v: (round(abs(v - mid), 3), v)):
+            trio = [(nm, (q, fix, z) if along == "x" else (fix, q, z), (0, 0, dz)) for nm, z, dz in rings]
+            if not any(Hit(p, d) for _, p, d in trio):
+                out += trio
+                break
+        else:
+            raise ValueError("no place for the bond screws along %s at %s" % (along, Mm(fix)))
+    for nm, p, d in out:
+        if Hit(p, d):
+            raise ValueError("the bond screw of the %s at %s meets %s" % (nm, tuple(Mm(v) for v in p), Hit(p, d)[0]))
+    want = {part.replace(" rail", ""): n for _, part, n, land in BondPoints() if land.startswith("tapped")}
+    got = {}
+    for nm, _, _ in out:
+        got[nm.replace(" rail", "")] = got.get(nm.replace(" rail", ""), 0) + 1
+    if got != want:
+        raise ValueError("BondHoles() places %s, BondPoints() counts %s" % (got, want))
+    return out
+
+
+def BondChecks():
+    """Run BondFit() and BondHoles(), and raise unless each bond hole, the M5 across the core, keeps BondHoleWeb of metal
+    or air to what else enters that rail: in a post the stud, its socket and the lid screw's tap; in a long mid or lid
+    rail its HolePost cross holes; and, in the opposite slot that the tip just reaches, the plates', the feet's and the
+    panels' screws with their T-nuts. Returns the least of those margins."""
+    BondFit()
+    r, nut = float(BondScrew[0][1:]) / 2, RollInNutL / 2
+    margins = []
+    for nm, (x, y, z), d in BondHoles():
+        if nm == "lower post":
+            margins.append((MidF0 - StudLow - (z + r), "stud"))
+        elif nm == "upper post":
+            margins.append((z - r - (UpDeck + math.ceil(StudSock) + 2), "socket"))
+            margins.append((BoxH - LidScrew[1] - (z + r), "lid screw"))
+        if "post" in nm:
+            wall = "front" if d[0] > 0 else "back"     # the opposite slot opens on that outer face
+            for panel, (w, z0) in PanelWall.items():
+                if w == wall:
+                    margins += [(abs(z0 + v - z) - nut - r, "panel screw") for u, v in PanelScrews(panel)
+                                if abs(u - y) < 1e-6]
+            continue
+        screws = PanelScrews(TopPanel) if nm == "lid ring rail" else RingHoles()
+        margins += [(math.hypot(a - x, b - y) - nut - r, "plate or top panel screw") for a, b in screws]
+        if nm != "bottom ring rail":
+            margins += [(math.hypot(a - x, b - y) - HolePost / 2 - r, "cross hole") for a, b in PostCentres]
+    least, what = min(margins)
+    if least < BondHoleWeb:
+        raise ValueError("a bond hole comes within %.2f of a %s; %s wanted" % (least, what, Mm(BondHoleWeb)))
+    return least
+
+
+BondHoleWeb = 5.0                  # least distance from a bond hole to anything else in that rail
+
+
+def BondPlaces():
+    """{part: distance from a named end of the cut piece}: where the shop drills each bond hole. "lower post": from its
+    tapped top; "upper post": from either end; "bottom long", "ring long" and "short": from the nearer end."""
+    BondChecks()
+    out = {}
+
+    def Put(key, v):
+        if abs(out.setdefault(key, v) - v) > 1e-6:
+            raise ValueError("the bond holes of the %s pieces differ: %s and %s" % (key, Mm(out[key]), Mm(v)))
+    for nm, (x, y, z), d in BondHoles():
+        if nm == "lower post":
+            Put(nm, MidF0 - z)
+        elif nm == "upper post":
+            Put(nm, z - UpDeck)
+        elif min(y, BoxW - y) <= Frame / 2 + 1e-6:      # a long rail
+            if nm == "bottom ring rail":
+                Put("bottom long", min(x, BoxD - x) - Frame)
+            else:
+                Put("ring long", min(x, BoxD - x))
+        else:
+            Put("short", min(y, BoxW - y) - Frame)
+    return out
+
+
+def BondEndText():
+    """Which end of each ring rail its bond hole goes toward, in words, for the assembler: the holes are off mid-length
+    (BondHoles()), and a rail turned end for end puts the joint against a grommet's cables."""
+    at = {}
+    for nm, (x, y, z), d in BondHoles():
+        if "post" in nm:
+            continue
+        if min(y, BoxW - y) <= Frame / 2 + 1e-6:
+            at.setdefault("long", set()).add("front" if x < BoxD / 2 else "back")
+        else:
+            at.setdefault("front short" if x < BoxD / 2 else "back short", set()).add("left" if y < BoxW / 2 else "right")
+    if any(len(v) != 1 for v in at.values()):
+        raise ValueError("the rings' bond holes do not line up: %s" % at)
+    return "long rails' toward the %s, front short rails' toward the %s, back short rails' toward the %s" % tuple(
+        next(iter(at[k])) for k in ("long", "front short", "back short"))
 
 
 class View:
@@ -6424,6 +6605,19 @@ def FrameElevation(sh, v, span, fromFront):
         # foot: an M5 through the plate into a kit sliding T-nut in the long bottom rail's bottom slot
         v.Box(a - FootD / 2, -8, a + FootD / 2, 0, fill="#fff", dashed=True, stroke=0.2)
         sh.Wire([(v.X(a), v.Y(-8)), (v.X(a), v.Y(LoDeck + SlotDepth))], "sg", dash)
+    # the PE bond screws' heads (BondHoles()): each rail in the near or far wall of the view, the posts in profile
+    for nm, (x, y, z), d in BondHoles():
+        a, da, across = (y, d[1], x) if fromFront else (x, d[0], y)
+        if "post" not in nm and not (across < F if fromFront else across > BoxW - F):
+            continue
+        if fromFront and "post" in nm:
+            continue                      # end-on over the post's label here; the side view shows them
+        if da:
+            v.Box(min(a, a + da * BondHeadOut), z - HeadM5 / 2, max(a, a + da * BondHeadOut), z + HeadM5 / 2,
+                  fill="#000", stroke=0.1)
+        else:
+            v.Box(a - HeadM5 / 2, min(z, z + d[2] * BondHeadOut), a + HeadM5 / 2, max(z, z + d[2] * BondHeadOut),
+                  fill="#000", stroke=0.1)
     ModuleBrace(sh, v.X0 - 3.2, v.Y(MidF0), v.Y(0), "LOWER MODULE")
     ModuleBrace(sh, v.X0 - 3.2, v.Y(BoxH), v.Y(MidF0), "UPPER MODULE")
 
@@ -6500,7 +6694,7 @@ def BuildFrame():
                                           ringScr["base plate to bottom ring, from below"]),
                      "The %d under the feet (circles) take the foot screw instead, %s, into the same kit T-nuts. No foot "
                      "holes of their own since rev D;" % (len(FootCentres), ScrewName(FootScrew)),
-                     "a plate already drilled with them is fine",
+                     "a plate already drilled with them, or with rev A's corner holes, is fine",
                      "%s%s at (%s, %s): PE stud, first screw of the lower ground bar" % (Dia, Mm(HoleM5), Mm(px), Mm(py)),
                      "Drill through the acrylic template (sheet B's DXF plus this PE stud).",
                      "DIN rail and duct holes from the final layout, %s%s: %s, nyloc nut below; the tails end %s mm "
@@ -6537,7 +6731,7 @@ def BuildFrame():
 
     # ------------------------------------------------ the frame from the right and from the front
     sd = View(sh, 18.0, 133.0, BoxD, BoxH, S)
-    sd.Title("C  Frame from the right side", "studs dark, screws dashed")
+    sd.Title("C  Frame from the right side", "studs dark, screws dashed, PE bonds black")
     FrameElevation(sh, sd, BoxD, False)
     sd.DimV(LoDeck, UpPlate0, 300, "%s lower bay" % Mm(UpPlate0 - LoDeck))
     sd.DimV(UpDeck, TopIn, 300, "%s upper bay" % Mm(TopIn - UpDeck))
@@ -6602,6 +6796,8 @@ def BuildFrame():
              "button head panel screw beside the mount member": "ISO 7380 button head beside the member",
              "mount bracket to a gantry member": "mount, gantry"}
     bond, _ = BondSummary()
+    BondChecks()
+    bf, bondDrill = BondFit(), float(BondScrew[0][1:]) - ThreadPitch[BondScrew[0]]
 
     def Bars(n):
         return "%d bar%s" % (n, "" if n == 1 else "s")
@@ -6636,10 +6832,15 @@ def BuildFrame():
                                                        ScrewName(FootScrew))]),
         ("PE bonding", [
             "Anodize insulates: each rail is its own part.",
-            "HOLD, fix open (#527): an M5 tapped through a slot",
-            "floor into the %s bore finds %s of wall, %.2f" % (Mm(BoreD), Mm(BondWall()[0]), BondWall()[1]),
-            "threads. Then M5 x 16 with a ring lug and a tooth",
-            "washer. One 12 AWG home run per part to its",
+            "Drill %s%s, tap %s through both walls of the core" % (Dia, Mm(bondDrill), BondScrew[0]),
+            "(2 x %s, %s threads); %s, ring lug, tooth washer." % (Mm(bf["wall"]), Mm(bf["threads"]),
+                                                              ScrewName(BondScrew)),
+            "Caliper the lug: over %s it falls short." % Mm(bf["lug max"]),
+            "Black on C, D: posts facing along the side walls,",
+            "the bottom ring's top, the mid and lid rings' under-",
+            "side; from an end: sheet 6. The screw blocks its",
+            "slot: slide the kit T-nuts in first.",
+            "One 12 AWG home run per part to its",
             "module's bar: lower %d parts, %s; upper %d, %s."
             % (bond["lower"][0], Bars(bond["lower"][1]), bond["upper"][0], Bars(bond["upper"][1])),
             "DIN rails through their PE terminals, TB6600s",
@@ -7349,6 +7550,7 @@ def BuildCutList():
     y += 3.0
     tapDrill = float(PostThread[1:]) - ThreadPitch[PostThread]
     PostTapChecks()
+    places = BondPlaces()
     bonds = [(part, n) for _, part, n, land in BondPoints() if land.startswith("tapped")]
     tight = min(((CutDrop(s, StickL), "%s%d" % (k, i + 1)) for k, _, _, _, ss, _ in nests[:2]
                  for i, s in enumerate(ss)))
@@ -7384,9 +7586,13 @@ def BuildCutList():
                  "(issue #527)."
                  % (PostThread, Mm(ThreadPitch[PostThread]), Mm(tapDrill), Dia, Mm(HolePost), Mm(HolePost), Dia,
                     Mm(HoleM5))),
-        ("Bonds", "HOLD (issue #527): one PE bond in each %s. An M5 through the slot floor finds only %s mm of wall "
-                  "round the bore (sheet 4, PE bonding)."
-                  % (", ".join("%s (%d)" % (p, n) for p, n in bonds), Mm(BondWall()[0]))),
+        ("Bonds", "One PE bond hole in each of the box's %d pieces. Drill %s and tap %s straight through both core walls, "
+                  "slot to opposite slot, this far from an end: lower post %s from its tapped top; upper post %s; "
+                  "bottom long rail %s; mid and lid long rails %s, in the slots of their %s%s holes; short rails %s. "
+                  "Facing: sheet 4."
+                  % (sum(n for _, n in bonds), Mm(5.0 - ThreadPitch["M5"]), BondScrew[0],
+                     Mm(places["lower post"]), Mm(places["upper post"]), Mm(places["bottom long"]),
+                     Mm(places["ring long"]), Dia, Mm(HolePost), Mm(places["short"]))),
         ("DIN rails", "Overleaf. Hacksaw. Square one factory end, mark each piece from the squared end with the "
                       "try square, cut on the waste side of the line and file to it. A cut and its filing may "
                       "take up to %s mm." % Mm(Kerf)),
@@ -7772,10 +7978,12 @@ def ShopNotes(kind, unit="mm"):
             "THEM, NOT FROM THE CUT EDGES. EACH EDGE LIES %s." % (d0, at[d0][0], at[d0][1], d1, at[d1][1], edge),
             "ALL HOLES AND SLOTS THRU. DEBURR EVERY EDGE, HOLE AND SLOT ON BOTH FACES.",
             ] + ([  # revs C and D only opened holes or dropped the feet's, so a rev B or C plate opens to rev D
-            "A REV B OR C PLATE%s. REV C'S %s; REV B'S %s."
-            % (": OPEN ITS SMALLER HOLES AND SLOTS TO SIZE, SAME CENTERS" if kind == "upper" else
-               " MAY KEEP ITS A1-A4; OPEN SMALLER HOLES",
-               ShopRetag(kind, "C"), ShopRetag(kind, "B"))]
+            # (the upper plate's rev A has cable slot D1 elsewhere, so it does not). The base plate's rev A differs from
+            # its rev B only in where A1 to A4 stand, at the posts, so rev B's tags are rev A's too.
+            "A REV B OR C PLATE: OPEN ITS SMALLER HOLES AND SLOTS TO SIZE, SAME CENTERS. REV C'S %s; REV B'S %s."
+            % (ShopRetag(kind, "C"), ShopRetag(kind, "B")) if kind == "upper" else
+            "A REV A, B OR C PLATE MAY KEEP ITS A1-A4; OPEN SMALLER HOLES. REV C'S %s; REV A, B: %s."
+            % (ShopRetag(kind, "C"), ShopRetag(kind, "B").replace(" IS ", "=").replace(" ARE ", "="))]
             if ShopRevs[kind][-1][0] == "D" else []) + [
             'MARK THE PART NUMBER "%s REV %s"%s IN PERMANENT INK ON THE FACE SHOWN, NEAR THE ORIGIN.'
             % (no, ShopRevs[kind][-1][0], "" if unit == "mm" else " (THE MILLIMETER DRAWING'S NUMBER)"),
@@ -8319,8 +8527,9 @@ def BomRows():
         ("Frame", Amz, LabFirst, "Socket head M5 x 16, 304, 100", "B0GHN9C98P",
          "100 pcs M5-0.8 x 16 304 stainless socket head cap screws",
          railBonds, "pack of 100", 1, 8.60,
-         "rail bond holes %d" % railBonds, "Also the gantry bond holes. The box's bond joint is on HOLD until its fix "
-         "is chosen (issue #527)"),
+         "rail bond holes %d" % railBonds, "Also the gantry bond holes. Through both walls of the rail's core, %s "
+         "threads; the ring lug's tongue may be %s mm thick at most (BondFit): caliper one"
+         % (Mm(BondFit()["threads"]), Mm(BondFit()["lug max"]))),
         ("Frame", Amz, LabFirst, "M5 socket head assortment, nuts and washers", "B0FGV561HZ",
          "Fgruh 272 pcs: 72 M5 socket cap screws 8 to 35 mm (9 per size), 40 nuts, 80 flat, 80 spring washers",
          "x 30: %d; x %d: %d; flat washers: %d; box feet: %d, %s"
@@ -8629,13 +8838,13 @@ def BomRows():
          PostDrillPart[1], "mid and lid rail holes, upper post sockets, and the upper plate's four post holes if a rev C "
          "plate is opened by hand", "Price read %s" % PlateFastDate),
         ("Tools", "on hand", NotBought, "M5 x 0.8 hand tap", "-", "", 1, "-", 0, None,
-         "bond holes and the operator panel's frame ends, both on HOLD: M5 finds little or no thread round the rail's "
-         "%s bore (issue #527)" % Mm(BoreD), ""),
+         "every bond hole, through both walls of the rail's core", "Not the operator panel's frame ends: on HOLD, M5 "
+         "finds no thread in the rail's %s bore (issue #527)" % Mm(BoreD)),
         ("Tools", "shop", NotBought, "Sheet shear, hand nibbler, files", "-", "", "", "-", 0, None,
          "shear the plates and the back panel from the 18 x 24 in sheets; nibble and file the plate slots and "
          "the inlet cut-out", "Check the shop has them before ordering the sheet"),
         ("Tools", "shop", NotBought, "4.2 mm and 7/32 in (5.56 mm) drills", "-", "", "", "-", 0, None,
-         "bond holes (4.2, then tap M5; on HOLD, issue #527); the operator panel's frame holes (5.56)", ""),
+         "bond holes (4.2 through, then tap M5); the operator panel's frame holes (5.56)", ""),
         ("Not in this BoM", "ordered 2026-09-14", NotBought, "Electrical parts", "-",
          "K1 and K2, two 12-way fuse modules (FB1, FB2), two terminal kits with 8 USLKG 2.5 ground blocks, five "
          "uxcell 1-in 9-out blocks (Star S and 0V-P use 3), SSRs, buttons, E-stop, tower with buzzer, 20 AWG "

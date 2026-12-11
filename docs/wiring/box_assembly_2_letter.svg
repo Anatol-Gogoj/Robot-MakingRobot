@@ -268,7 +268,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="10" y="191.96" font-size="2">-</text>
 <text x="12" y="191.96" font-size="2">#527: the feet on the first ring hole in from each end: the owner's placement, not confirmed yet (FootRingHole).</text>
 <text x="10" y="195.12" font-size="2">-</text>
-<text x="12" y="195.12" font-size="2">#527: HOLD the rails' PE bond holes: an M5 finds 1.4 mm of wall, 1.75 threads; the fix is open (sheet 4).</text>
+<text x="12" y="195.12" font-size="2">#527: caliper the PE bond screws' ring lug: its tongue may be 1.5 mm thick at most (1 assumed, sheet 4).</text>
 <text x="162" y="26" font-size="2.9" font-weight="bold">B  Fasteners per joint</text>
 <text x="162.8" y="29.95" font-size="2" font-weight="bold">Joint</text>
 <text x="205.2" y="29.95" font-size="2" text-anchor="end" font-weight="bold">No.</text>
@@ -371,6 +371,6 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="162" y="157.06" font-size="2">Each tip is ScrewFits(): 0.5 short of the slot floor and 3</text>
 <text x="162" y="159.62" font-size="2">threads or more into its T-nut. Kit sliding T-nuts go into</text>
 <text x="162" y="162.18" font-size="2">the slot before the joint closes; roll-in T-nuts drop in</text>
-<text x="162" y="164.74" font-size="2">later. Not listed: the wire duct and ground bar screws,</text>
-<text x="162" y="167.3" font-size="2">fitted with the wiring (sheets 2 and 4).</text>
+<text x="162" y="164.74" font-size="2">later. Not listed: the PE bond, wire duct and ground bar</text>
+<text x="162" y="167.3" font-size="2">screws, fitted with the wiring (sheets 2 and 4).</text>
 </svg>

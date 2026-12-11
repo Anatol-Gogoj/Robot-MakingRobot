@@ -438,18 +438,20 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="10.7" y="86.35" font-size="2.6" text-anchor="middle" font-weight="bold">17</text>
 <text x="133.3" y="71.4" font-size="2.6" text-anchor="middle" font-weight="bold">3</text>
 <text x="8" y="94.5" font-size="2.15">-</text>
-<text x="10" y="94.5" font-size="2.15">On a flat bench, front toward you: 4 lower posts (1, 86 (3 3/8)),</text>
-<text x="10" y="97.25" font-size="2.15">the 2 long bottom rails (3, 417 (16 13/32)) between the posts along</text>
-<text x="10" y="100" font-size="2.15">the side walls, 2 short rails (4, 302.9 (11 15/16)) between the</text>
-<text x="10" y="102.76" font-size="2.15">posts at the front and the back.</text>
-<text x="8" y="106.01" font-size="2.15">-</text>
-<text x="10" y="106.01" font-size="2.15">8 brackets (17) on the ring's top face, one along each rail at each</text>
-<text x="10" y="108.76" font-size="2.15">post. Slide each kit T-nut into its slot before the joint closes;</text>
-<text x="10" y="111.51" font-size="2.15">square each corner with the try square, then tighten.</text>
-<text x="8" y="114.76" font-size="2.15">-</text>
-<text x="10" y="114.76" font-size="2.15">Before each rail goes in, slide the base plate's kit T-nuts into its</text>
-<text x="10" y="117.52" font-size="2.15">bottom slot for step 2: 5 in each long rail, 3 in each short (16 in</text>
-<text x="10" y="120.27" font-size="2.15">all). No nut passes once the ring is closed.</text>
+<text x="10" y="94.5" font-size="2.15">On a flat bench, front toward you: 4 lower posts (1, 86 (3 3/8)), the 2 long bottom rails (3, 417 (16 13/32))</text>
+<text x="10" y="97.25" font-size="2.15">between the posts along the side walls, 2 short rails (4, 302.9 (11 15/16)) between the posts at the front and</text>
+<text x="10" y="100" font-size="2.15">the back.</text>
+<text x="8" y="103.26" font-size="2.15">-</text>
+<text x="10" y="103.26" font-size="2.15">8 brackets (17) on the ring's top face, one along each rail at each post. Slide each kit T-nut into its slot</text>
+<text x="10" y="106.01" font-size="2.15">before the joint closes; square each corner with the try square, then tighten.</text>
+<text x="8" y="109.26" font-size="2.15">-</text>
+<text x="10" y="109.26" font-size="2.15">Every rail's PE bond hole is drilled and tapped before assembly (sheet 6). In each ring turn the long rails'</text>
+<text x="10" y="112.01" font-size="2.15">toward the front, front short rails' toward the right, back short rails' toward the left; posts' holes face</text>
+<text x="10" y="114.76" font-size="2.15">along the side walls, the bottom ring's up, the mid and lid rings' down. Its M5 x 16 goes in after the T-nuts</text>
+<text x="10" y="117.52" font-size="2.15">of its slot: it blocks the slot.</text>
+<text x="8" y="120.77" font-size="2.15">-</text>
+<text x="10" y="120.77" font-size="2.15">Before each rail goes in, slide the base plate's kit T-nuts into its bottom slot for step 2: 5 in each long</text>
+<text x="10" y="123.52" font-size="2.15">rail, 3 in each short (16 in all). No nut passes once the ring is closed.</text>
 <text x="144" y="26" font-size="2.9" font-weight="bold">2  Base plate, feet, studs</text>
 <text x="146.7" y="75.74" font-size="2.6" text-anchor="middle" font-weight="bold">18</text>
 <text x="146.7" y="89.2" font-size="2.6" text-anchor="middle" font-weight="bold">21</text>
@@ -459,7 +461,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="146" y="97.25" font-size="2.15">150), its 16 ring holes under the slot centre lines: 12 x M5 x 6 from below into the step 1 kit T-nuts, the 4</text>
 <text x="146" y="100" font-size="2.15">holes of the feet left free. Feet (21): 4, on the first ring hole in from each end of the long bottom rails,</text>
 <text x="146" y="102.76" font-size="2.15">41.7 from the rail's end, each M5 (length owed) through the foot's washer and the plate into that hole's kit</text>
-<text x="146" y="105.51" font-size="2.15">T-nut. A rev B or C plate's own foot holes stay empty. They stand 12.95 (0.51 in), so every head and nyloc</text>
+<text x="146" y="105.51" font-size="2.15">T-nut. An older plate's corner or foot holes stay empty. They stand 12.95 (0.51 in), so every head and nyloc</text>
 <text x="146" y="108.26" font-size="2.15">under the plate clears the bench, and stay inside the frame's front and back faces (ADR-0036).</text>
 <text x="144" y="111.51" font-size="2.15">-</text>
 <text x="146" y="111.51" font-size="2.15">Ground bar on the base plate's PE stud (sheet 4).</text>
