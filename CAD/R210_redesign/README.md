@@ -7,7 +7,7 @@ It is not the as-built machine. The machine as it is built and planned is in the
 ## Designer and source
 
 - **Wonjin Kim** designed the RMR 210 redesign: every file in this folder outside `09_head_proposal/`.
-- The files come from his RMR 210 / Gripper-B work, shared with this project. They are copied byte-identical from that source at its state of 2026-11-16. Only the folder names differ, and the archived bill of materials has a new file name.
+- The files come from his RMR 210 / Gripper-B work, shared with this project. They are copied byte-identical from that source at its state of 2026-11-16. Only the folder names differ, except for the archived bill of materials (see Archive).
 - `09_head_proposal/` is Anatol Gogoj's head proposal, built on Wonjin's v33 head.
 
 The design of the head belongs to Wonjin. Change requests for it go to him, not to this folder.
@@ -88,8 +88,8 @@ The source's filter cartridge, mask and latch test files (groups 6 to 8) are not
 
 ## Archive
 
-`archive/RMR210_BOM_ARCHIVED_2026-11-16.xlsx` is a snapshot of the redesign's bill of materials, not RMR's purchase list. Its prices are as of 2026-11-16. RMR's own purchase lists are `docs/BOM_ORDER.md` and the `docs/BOM_PURCHASE_2026-12-08` files.
+`archive/RMR210_BOM_ARCHIVED_2026-11-16.xlsx` is a snapshot of the redesign's bill of materials, not RMR's purchase list. Its prices are as of 2026-11-16. It is the one file here that is not byte-identical to its source: it has a new name, and the 25 links on its Fabrication sheet to the designer's own repository were removed. Every cell's text and the vendor links are kept. RMR's own purchase lists are `docs/BOM_ORDER.md` and the `docs/BOM_PURCHASE_2026-12-08` files.
 
 ## License
 
-No license is given for these files yet.
+The files in this folder are licensed as given in the repository's `REUSE.toml`: CERN-OHL-S-2.0 for the design files, with the designer's agreement of 2026-12-11.
