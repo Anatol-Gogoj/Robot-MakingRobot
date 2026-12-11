@@ -6,15 +6,15 @@
 # by its OD inside the ribs; the bare body (no collar, no filter) over the spigot, which centres it by its sleeve bore,
 # its roof and bond land down onto the plate's back face; then a printed spacer on the body's bottom, whose top is the
 # next level's seat. A weight, a printed shell filled with steel BBs, slides down the spigot onto the top body, and its
-# force passes through every bond below. Nothing holds a wet bond centred except the jig, so the stack is built in
-# place and not moved until it has cured.
+# force passes through every bond below. Nothing holds a wet bond centred except the jig, so the pairs stay in it until
+# they have cured. A printed stencil lays the epoxy on each plate as one even band.
 #
 # Adhesive: the owner's J-B Weld Original (8265S). The README has the procedure.
 #
 # Run with FreeCAD's console, from the repo root:
 #   freecadcmd -c "exec(open('tools/build_plate_jig.py').read())"
-# Writes CAD/Filter Cartridge/Plate jig/: PlateBondJig-Base.step, PlateBondJig-Spacer.step and PlateBondJig-Weight.step
-# in print orientation, PlateBondJig.FCStd (one whole stack) and PlateBondJig_checks.txt.
+# Writes CAD/Filter Cartridge/Plate jig/: PlateBondJig-Base.step, -Spacer.step, -Weight.step and -Stencil.step in print
+# orientation, PlateBondJig.FCStd (one whole stack) and PlateBondJig_checks.txt.
 #
 # The cartridge geometry comes from tools/build_filter_cartridge.py (its P dict and Build()), printed-flange variant
 # (the body of the print set), loaded without running its Main(), as tools/build_cartridge_jig.py does. No cartridge
@@ -57,7 +57,7 @@ J = dict(
     RibSpanDeg=60.0,       # each; the 60 deg gaps give a finger and a swab room at every level
     RibAngle0=30.0,
     RibLeadIn=1.0,         # 45 deg inside the rib tops: a plate starts between them easily
-    RibOverStack=4.0,      # rib top above the nominal stack top: the top plate is still inside them at the tallest
+    RibOverStack=6.0,      # rib top above the nominal stack top: the top plate is still inside them at the tallest
                            # stack (Check 3)
     SpigotWall=3.0,
     SpigotOverStack=30.0,  # spigot top above the nominal stack top: guides the weight
@@ -69,7 +69,7 @@ J = dict(
     WeightBoreClear=0.26,  # radial, weight bore to the spigot: slides freely, and keeps the pads on the body's flat
     WeightR=61.0,          # OD 122: four fit a 256 bed
     NeckR=53.0,            # the weight's lower end goes down inside the ribs
-    NeckH=12.0,            # and its wide part stays above the rib tops at the lowest stack (Check 3)
+    NeckH=15.0,            # and its wide part stays above the rib tops at the lowest stack (Check 3)
     WeightWall=2.0,        # cavity walls, inner and outer (five 0.4 mm lines: solid)
     WeightTopT=1.6,        # use-top skin (print bed side), with the fill hole
     WeightBottomT=1.6,     # least skin between the cavity's gable apex and the neck
@@ -78,31 +78,41 @@ J = dict(
     PadInset=(0.25, 0.2),  # the pad ring stays this far inside the body's flat bottom ring (GrooveOD / 2 out to
                            # BodyOD / 2 - BodyChamfer), inner and outer
     PadH=1.0,
-    FillHoleD=8.0,         # steel BBs (4.5 mm) pour in through it; tape over it after filling
+    FillHoleD=14.0,        # steel BBs (4.5 mm) pour in through it, three across; tape over it after filling
     WeightChamfer=1.0,     # lead-in on the bore's use-bottom edge
+    # stencil: one 0.2 layer with a ring-shaped window over the middle of the land, and a lip that drops over the
+    # plate's edge. Paste is screeded flush with it, so the window sets the dose
+    StencilT=0.2,
+    StencilBand=1.2,       # window width, radial
+    StencilBridges=6,
+    StencilBridgeW=1.6,
+    StencilClear=0.3,      # radial, lip to the plate OD
+    StencilLipH=0.6,       # below the sheet: less than the plate's thickness, so the sheet lies on the plate
+    StencilLipT=2.0,
+    StencilInset=3.0,      # the sheet reaches this far inside the plate's ID edge and keeps paste off it
     PrintBed=256.0,        # Bambu P1S
 )
 
 # ---- material and process data
 M = dict(
     # J-B Weld Original Cold Weld, twin tube 8265S (product page jbweld.com/product/j-b-weld-twin-tube, read
-    # 2026-12-11): "sets in 4-6 hours"; "Cures in 15-24 hours"; "15 hours (minimum) before putting object back in use";
-    # "Mixed at a ratio of 1:1"; "tensile strength of 6220 PSI" (other listings give 5020); "Sand both surfaces dull
-    # and rough, then clean with acetone and let them dry"; "hold the parts with tape or light contact rather than
-    # heavy clamping, which squeezes out too much epoxy"; "bonds ... rigid plastics including PVC"; "does not bond
-    # well to polyethylene, polypropylene, HDPE". Neither the page nor the SDS (2024-10-16) gives a viscosity, a joint
-    # strength, or the steel filler's particle size, and neither mentions zinc, galvanized steel, PETG or PLA.
+    # 2026-12-11): "sets in 4 to 6 hours and reaches full cure in 15 to 24 hours. Leave the parts undisturbed for the
+    # entire cure."; "Mixed at a ratio of 1:1"; "tensile strength of 6220 PSI" (other listings give 5020); "Sand both
+    # surfaces dull and rough, then clean with acetone and let them dry. For a bonded joint, aim for a 1/8 to 3/16 inch
+    # layer and hold the parts with tape or light contact rather than heavy clamping, which squeezes out too much
+    # epoxy."; "does not bond well to polyethylene, polypropylene, HDPE". THIS JOINT IS FAR THINNER than that advice (3.2
+    # to 4.8 mm): the plate has to lie on the body. Neither the page nor the SDS (2024-10-16) gives a working time, a
+    # viscosity, a joint strength or the steel filler's particle size, or mentions zinc, galvanized steel, PETG or PLA.
     SetS=(14400.0, 21600.0),
-    InUseS=54000.0,
+    CureS=86400.0,         # the long end of "15 to 24 hours"
     TensilePsi=6220.0,
     PasteVisc=1.0e-3,      # N s / mm^2 (1000 Pa s), ASSUMED for a steel-filled paste, high to be conservative
-    BondlineRef=0.05,      # ASSUMED reference bondline: the dose fills the land at it, and the weight must squeeze the
-                           # film to it within SqueezeS
-    FilmStart=0.5,         # ASSUMED film height of the dots before squeeze
+    PasteYield=3.0e-4,     # N / mm^2 (300 Pa), ASSUMED for a paste that does not sag; information only
+    BondlineRef=0.05,      # ASSUMED reference bondline: the dose must cover the land at it, and the weight must squeeze
+                           # the film to it within SqueezeS
     SqueezeS=3600.0,       # a quarter of the shortest set time
-    DotD=2.2,              # the dot size the README asks for (a 2.2 mm ball each); 12 of them fill the land at BondlineRef
-    DotCount=12,
-    LevelS=120.0,          # ASSUMED time to build one level (README steps 4 to 7)
+    LevelS=120.0,          # ASSUMED time to build one level (README steps 4 to 8)
+    BuildMaxS=2700.0,      # ASSUMED: one stack must go together within 45 min of mixing
     # Bambu PETG Basic, X-Y Young's modulus: 1460 +-190 MPa (Bambu TDS V2.0, third-party copy) and 2780 +-65 MPa (the
     # PETG Matte launch table); the two published figures disagree, so the band spans both
     PetgE=(1460.0, 2780.0),
@@ -129,7 +139,6 @@ M = dict(
                            # mask and the tubes the OD)
     PrintHTol=0.10,        # ASSUMED: a printed height (body, spacer)
     PlateTTol=0.076,       # ASSUMED: +-0.003 in on 0.030 in G90 sheet
-    BondlineMax=0.10,      # ASSUMED: thickest bondline a level may add
     StorageInsideRule=2.0, # the storage lead's rule: a beam chord stays 2 inside the body's guaranteed edge
     # the head's pusher (the worst case the head lead set until the Gripper-B designer confirms the upper step):
     # two 30 deg arc feet pushing the plate at its OD
@@ -235,6 +244,28 @@ def BuildSpacer(p, L):
     prof = [(rb, 0.0), (J["SpacerR"], 0.0), (J["SpacerR"], t), (s0 + ce, t), (s0, t - ce), (s0, t - J["GrooveDepth"]),
             (rb, t - J["GrooveDepth"])]
     return Revolved(prof).removeSplitter(), dict(rb=rb)
+
+
+def StencilDims(p):
+    mid = (p["PlateID"] + p["BodyOD"]) / 4           # the land's middle
+    r0, r1 = mid - J["StencilBand"] / 2, mid + J["StencilBand"] / 2
+    return r0, r1, p["PlateOD"] / 2 + J["StencilClear"]
+
+
+def BuildStencil(p):
+    """The stencil as printed: the sheet on the bed, the lip up. In use it is turned over onto the plate's back face."""
+    r0, r1, rl = StencilDims(p)
+    t = J["StencilT"]
+    s = Annulus(p["PlateID"] / 2 - J["StencilInset"], rl + J["StencilLipT"], 0, t)
+    s = s.fuse(Annulus(rl, rl + J["StencilLipT"], 0, t + J["StencilLipH"]))
+    window = Annulus(r0, r1, -1.0, t + 1.0)
+    n = J["StencilBridges"]
+    for i in range(n):
+        b = Part.makeBox(J["StencilBand"] + 2.0, J["StencilBridgeW"], t + 4.0,
+                         V(r0 - 1.0, -J["StencilBridgeW"] / 2, -2.0))
+        window = window.cut(Rotated(b, i * 360.0 / n))
+    dose = window.common(Annulus(r0 - 1.0, r1 + 1.0, 0, t)).Volume
+    return s.cut(window).removeSplitter(), dict(r0=r0, r1=r1, rl=rl, dose=dose)
 
 
 # ------------------------------------------------------------------ weight
@@ -356,6 +387,7 @@ def StorageNumbers():
 def Check(parts, cart, lv, L, p):
     bad = 0
     base, bk, spacer, sk, weight, wk = (parts[n] for n in ("base", "bk", "spacer", "sk", "weight", "wk"))
+    stencil, tk = parts["stencil"], parts["tk"]
     plate, body = cart["Plate"], cart["Body"]
     N = J["Levels"]
     landIn, landOut = p["PlateID"] / 2, p["BodyOD"] / 2
@@ -366,7 +398,7 @@ def Check(parts, cart, lv, L, p):
     Log("Stack: %d levels of %.3f (plate %.3f, body %.2f, spacer %.1f); bottom seat z 0, top body's face z %.2f, rib tops "
         "%.2f, spigot top %.2f" % (N, L["Pitch"], p["PlateT"], L["BodyH"], L["SpacerT"], L["StackTop"], L["RibTop"],
                                    L["SpigotTop"]))
-    solids = (("base", base), ("spacer", spacer), ("weight", weight))
+    solids = (("base", base), ("spacer", spacer), ("weight", weight), ("stencil", stencil))
     for name, s in solids:
         err = GeometryErrors(s)
         ok = len(s.Solids) == 1 and s.isValid() and not err
@@ -464,19 +496,21 @@ def Check(parts, cart, lv, L, p):
     Log("  weight pads r %.2f..%.2f on the top body's flat bottom ring r %.2f..%.2f" % (r0, r1, f0, f1))
     bad += r0 < max(seatFlat, landIn) or r1 > min(landOut, f1)
     off = wk["offset"]
+    onFlat = min(min(r1 + d, f1) - max(r0 + d, f0) for d in (-off, off))
     Log("  pads stay on the flat with the weight and body off centre by %.3f: at least %.2f of pad width on it" % (
-        off, min(r1 - off, f1) - max(r0 - off, f0)))
-    bad += (r1 - off) <= f0 + 0.2 or (r0 + off) >= f1 - 0.2
+        off, onFlat))
+    bad += onFlat < 0.2
     bridgeT = p["BodyTop"] - p["CavityTop"]
-    up = N * (M["PlateTTol"] + M["PrintHTol"] + M["BondlineMax"]) + (N - 1) * M["PrintHTol"]
+    film = J["StencilT"]                             # wet, as screeded: the tallest the stack ever stands
+    up = N * (M["PlateTTol"] + M["PrintHTol"] + film) + (N - 1) * M["PrintHTol"]
     dn = N * (M["PlateTTol"] + M["PrintHTol"]) + (N - 1) * M["PrintHTol"]
     topPlate = L["StackTop"] - L["BodyH"] - p["PlateT"]
     ribLow = L["RibTop"] - J["RibLeadIn"] - (topPlate + up)
     neckLow = (L["StackTop"] - dn + J["PadH"] + J["NeckH"]) - L["RibTop"]
     guide = L["SpigotTop"] - J["SpigotChamfer"] - (L["StackTop"] + up)
-    Log("  stack height, worst corner over %d levels: +%.2f / -%.2f (plate +-%.3f, printed heights +-%.2f, bondline 0..%.2f, "
-        "all ASSUMED)" % (N, up, dn, M["PlateTTol"], M["PrintHTol"], M["BondlineMax"]))
-    Log("    tallest: the top plate sits %.2f below the ribs' straight walls (must be > the plate's %.3f); the spigot guides the weight "
+    Log("  stack height, worst corner over %d levels: +%.2f / -%.2f (plate +-%.3f, printed heights +-%.2f, both "
+        "ASSUMED; epoxy from the wet %.2f band down to nothing)" % (N, up, dn, M["PlateTTol"], M["PrintHTol"], film))
+    Log("    tallest, every band still wet: the top plate's underside is %.2f below the ribs' straight walls (must be > the plate's %.3f); the spigot guides the weight "
         "over %.1f" % (ribLow, p["PlateT"], guide))
     Log("    lowest: the weight's wide part stays %.2f above the rib tops (must be > 0: it must not land on them)" % neckLow)
     bad += ribLow <= p["PlateT"] or guide < 15.0 or neckLow <= 0
@@ -499,7 +533,7 @@ def Check(parts, cart, lv, L, p):
     fBody = RingSaddleForce(Ep, Ep / 2.7, Ib, Jb, rb, M["BodySaddle"])
     landW = landOut - landIn
     landL = 2 * math.pi * (landIn + landOut) / 2
-    href, h0, ts = M["BondlineRef"], M["FilmStart"], M["SqueezeS"]
+    href, h0, ts = M["BondlineRef"], J["StencilT"], M["SqueezeS"]
     fSq = M["PasteVisc"] * landL * landW ** 3 * (1 / href ** 2 - 1 / h0 ** 2) / (2 * ts)
     need = fPlate + fBody + fSq
     g = 9.81e-3                                      # N per g
@@ -524,8 +558,13 @@ def Check(parts, cart, lv, L, p):
     Log("  least force / need = %.2f at the top level (must be >= %.1f); the bottom level also carries %.0f g of stack" % (
         fMin / need, M["ForceMargin"], level * (N - 1)))
     bad += fMin < M["ForceMargin"] * need
-    Log("  J-B Weld asks for light contact, not heavy clamping; the most here, %.3f MPa at the bottom level, is %.1f psi" % (
-        (fMax + level * (N - 1) * g) / landA, (fMax + level * (N - 1) * g) / landA * 145.04))
+    Log("  J-B Weld asks for light contact, not heavy clamping, and names no pressure; the most here, at the bottom level, "
+        "is %.3f MPa (%.1f psi)" % ((fMax + level * (N - 1) * g) / landA, (fMax + level * (N - 1) * g) / landA * 145.04))
+    spare = fMin - fPlate - fBody
+    hStall = M["PasteYield"] * landW ** 2 * landL / (2 * spare)
+    Log("  information: a paste with a yield stress stops thinning at h = tau b^2 L / (2 F). At %.0f Pa (ASSUMED) and the "
+        "%.2f N left after both saddles that is %.2f; the bondline adds to the cartridge's height (bench item)" % (
+            M["PasteYield"] * 1e6, spare, hStall))
     Log("  fill gate for the README: a filled weight must weigh %.3f kg or more (%.1f x the need); a full fill at the "
         "loosest packing gives %.3f kg" % (gate, M["ForceMargin"], (shell + bb[0]) / 1000))
     bad += (shell + bb[0]) / 1000 < gate
@@ -535,49 +574,52 @@ def Check(parts, cart, lv, L, p):
             math.ceil(2 * bb[1] / 1000 / packKg)))
     kPl, kBo = fPlate / M["PlateSaddle"], fBody / M["BodySaddle"]
     Log("  springback once the stack is taken apart, upper bound (plate and body as separate rings, no composite action): "
-        "the plate's %.2f saddle returns to %.3f; the weight stays on %.0f h (J-B Weld's least time before use)" % (
-            M["PlateSaddle"], M["PlateSaddle"] * kPl / (kPl + kBo), M["InUseS"] / 3600))
+        "the plate's %.2f saddle returns to %.3f; the weight stays on %.0f h (full cure)" % (
+            M["PlateSaddle"], M["PlateSaddle"] * kPl / (kPl + kBo), M["CureS"] / 3600))
     lever = landIn - (p["SleeveID"] + p["SleeveOD"]) / 4
     mBr = fMax / (2 * math.pi * p["SleeveOD"] / 2) * lever
     Log("  a spacer also presses the body's sleeve: the %.1f roof over the collar pocket bends by at most %.2f MPa if the "
         "sleeve took the whole weight" % (bridgeT, 6 * mBr / bridgeT ** 2))
 
     # 5. adhesive: dose, squeeze-out, working time
-    dotV = M["DotCount"] * math.pi * M["DotD"] ** 3 / 6
-    Log("5. Adhesive (J-B Weld Original):")
-    Log("  dose per bond: %d dots of %.1f = %.0f mm^3 (%.3f mL); the land at %.2f takes %.0f mm^3. For %d levels: %.2f mL "
-        "mixed" % (M["DotCount"], M["DotD"], dotV, dotV / 1000, href, landA * href, N, N * dotV / 1000))
+    Log("5. Adhesive (J-B Weld Original), laid by the stencil:")
+    dose, r0, r1 = tk["dose"], tk["r0"], tk["r1"]
+    shift = J["StencilClear"] + t + tp
+    Log("  stencil: a band r %.2f..%.2f, %.1f thick, %d bridges of %.1f; off centre by at most %.2f it still prints on the "
+        "land r %.2f..%.2f" % (r0, r1, J["StencilT"], J["StencilBridges"], J["StencilBridgeW"], shift, landIn, landOut))
+    bad += r0 - shift < landIn or r1 + shift > landOut or J["StencilLipH"] >= p["PlateT"]
+    Log("  dose per bond: %.0f mm^3 (%.3f mL); it must cover the land (%.0f mm^2) at %.2f: %.0f mm^3. For %d levels: %.2f mL "
+        "mixed, plus what stays on the card and the stencil" % (dose, dose / 1000, landA, href, landA * href, N,
+                                                                 N * dose / 1000))
+    bad += dose < landA * href
     notch = landIn - math.hypot(p["RoofNotchR"][1], p["RoofNotchWidth"] / 2)
     gap = (lv["CartridgeBottom"] + p["BodyTop"]) - lv["FrameTop"]
-    for k, lab in ((1.0, "as asked"), (2.0, "twice the dose")):
-        e = k * dotV                                  # the steel filler's size is unknown, so count no film
-        rIn = Meniscus(e / 2 / (2 * math.pi * landIn))
-        rOut = Meniscus(e / 2 / (2 * math.pi * landOut))
-        Log("  %s: all of it squeezed out, half each way, concave fillets: r %.2f at the plate's ID edge (the roof "
-            "notches' corners are %.2f further in); r %.2f at the land's outer edge, which in service hangs %.2f above the "
-            "mask frame's top, leaving %.2f (the dose as asked must leave >= 0.3)" % (lab, rIn, notch, rOut, gap, gap - rOut))
-        bad += rIn >= notch
-        if k == 1.0:
-            bad += gap - rOut < 0.3
-        else:
-            Log("    (an outer bead this size is what the README's swab step removes)")
+    rIn = Meniscus(dose / 2 / (2 * math.pi * landIn))
+    rOut = Meniscus(dose / 2 / (2 * math.pi * landOut))
+    Log("  worst squeeze-out (no film left, half each way, concave fillets): r %.2f at the plate's ID edge, which must stay "
+        "under the plate's %.3f so it does not reach the ring face (the roof notches' corners are %.2f in); r %.2f at the "
+        "land's outer edge, %.2f above the mask frame's top in service, leaving %.2f (must be >= 0.3)" % (
+            rIn, p["PlateT"], notch, rOut, gap, gap - rOut))
+    bad += rIn >= p["PlateT"] or rIn >= notch or gap - rOut < 0.3
     dRelief = base.distToShape(Part.Vertex(V(landIn, 0, L["PlateTop"])))[0]
     Log("  the land's inner edge is %.2f from the nearest jig face (relief groove %.1f deep below every seat)" % (
         dRelief, J["GrooveDepth"]))
     bad += dRelief < 1.0
     build = N * M["LevelS"]
-    Log("  working time: %d levels at %.0f s = %.0f min against the %.0f h J-B Weld needs to set; the page gives no "
-        "working time, so build one stack per mix" % (N, M["LevelS"], build / 60, M["SetS"][0] / 3600))
-    bad += build > M["SetS"][0] / 4
+    Log("  working time: %d levels at %.0f s (ASSUMED) = %.0f min; J-B Weld gives no working time, so %.0f min is ASSUMED "
+        "as the most from mixing to the weight (it sets in %.0f h at the earliest)" % (
+            N, M["LevelS"], build / 60, M["BuildMaxS"] / 60, M["SetS"][0] / 3600))
+    bad += build > M["BuildMaxS"]
 
     # 6. print: bed, orientation, overhangs
     Log("6. Print (Bambu P1S %.0f bed, no supports, PETG):" % J["PrintBed"])
-    for name, s, flip in (("base", base, False), ("spacer", spacer, False), ("weight", weight, True)):
+    for name, s, flip in (("base", base, False), ("spacer", spacer, False), ("weight", weight, True),
+                          ("stencil", stencil, False)):
         q = PrintPose(s, flip)
         bb_ = q.BoundBox
         ang, z = Overhangs(q)
         four = 2 * max(bb_.XLength, bb_.YLength) + 5.0
-        Log("  %-6s %s: %.1f x %.1f x %.1f; four per plate %s (%.0f with 5 gaps); worst down-facing surface off the bed "
+        Log("  %-7s %s: %.1f x %.1f x %.1f; four per plate %s (%.0f with 5 gaps); worst down-facing surface off the bed "
             "%.1f deg from vertical%s (limit 45.0)" % (
                 name, "upside down" if flip else "as used", bb_.XLength, bb_.YLength, bb_.ZLength,
                 "yes" if four <= J["PrintBed"] else "no", four, ang, "" if z is None else " at z %.2f" % z))
@@ -627,6 +669,7 @@ def Main():
     base, bk = BuildBase(p, L)
     spacer, sk = BuildSpacer(p, L)
     weight, wk = BuildWeight(p, L["StackTop"])
+    stencil, tk = BuildStencil(p)
     t = M["PrintDiaTol"] / 2
     wk["offset"] = (J["WeightBoreClear"] + 2 * t) + (J["BoreClear"] + 2 * t)
     wk["cavity"] = Revolved(WeightProfile(p, L["StackTop"])[1]).Volume
@@ -634,7 +677,8 @@ def Main():
     Log("Base: OD %.1f, spigot r %.2f, %d ribs of %.0f deg at r %.2f; spacer: OD %.1f, bore r %.2f, %.1f thick; weight: "
         "OD %.1f, neck r %.1f" % (2 * bk["ro"], bk["rs"], J["RibCount"], J["RibSpanDeg"], bk["ri"], 2 * J["SpacerR"],
                                   sk["rb"], L["SpacerT"], 2 * J["WeightR"], J["NeckR"]))
-    bad = Check(dict(base=base, bk=bk, spacer=spacer, sk=sk, weight=weight, wk=wk), cart, lv, L, p)
+    bad = Check(dict(base=base, bk=bk, spacer=spacer, sk=sk, weight=weight, wk=wk, stencil=stencil, tk=tk),
+                cart, lv, L, p)
     os.makedirs(Out, exist_ok=True)
     for old in os.listdir(Out):                        # a renamed or retired export must not linger
         if old.endswith(".step"):
@@ -644,6 +688,7 @@ def Main():
         Export("PlateBondJig-Base.step", base, False)
         Export("PlateBondJig-Spacer.step", spacer, False)
         Export("PlateBondJig-Weight.step", weight, True)
+        Export("PlateBondJig-Stencil.step", stencil, False)
         doc = FreeCAD.newDocument("PlateBondJig")
         doc.addObject("Part::Feature", "Base").Shape = base
         doc.addObject("Part::Feature", "Weight").Shape = weight
