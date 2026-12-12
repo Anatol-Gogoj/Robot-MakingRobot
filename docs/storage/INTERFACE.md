@@ -580,7 +580,7 @@ face, travel, keep-in or firmware constant changes: with the mirrored mask the l
 - `LegSectors` (information only, in no check) is now in this interface's frame. It listed the angles of Gripper-B's CAD
   frame, which is mounted turned 180 deg (owner, 2026-12-03).
 - **The library cages do not fit the mirrored mask.** The rods and ear passes of 15-98 to 15-101 still stand at the old
-  ear places, and `tools/build_belt_elevator.py` still models those. #531 redesigns them. Do not print them before that.
+  ear places, and `tools/build_belt_elevator.py` still models those. Do not print them. Their redesign, #531, is parked.
 
 | Value | Revision S | Revision T |
 |---|---|---|
