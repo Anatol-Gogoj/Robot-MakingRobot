@@ -85,7 +85,7 @@ The combined run, once both exports exist. Set `ExportB` to B's export folder.
 import os, sys
 Here = os.path.dirname(os.path.abspath(__file__))
 Tools = os.path.join(Here, "..", "x1_check")
-ExportB = os.path.join(Here, "..", "B_lifts", "export_B")
+ExportB = os.path.join(Here, "path", "to", "export_B")
 sys.path.insert(0, Tools)
 sys.dont_write_bytecode = True
 import x1_check_lib as CL
@@ -142,15 +142,6 @@ Does not prove (read the report with these in mind):
 - Strength is checked only where a sub gives `load_N` (strip) or a `margin` (anything else).
 - Kinematics are joint-space interpolations between states. A real trajectory that leaves that path (an S-curve
   overshoot, a servo's own path) is not covered.
-
-## Results from before contract v1.5 are void
-
-**A swept check that passed under contract v1.1 to v1.4 (2026-12-11, before about 19:00) is not proof. Rerun it.**
-That version missed clashes with round parts lying across the travel, read gaps to them too large, missed a
-part wholly inside the swept volume, and reported clashes for parts that only touch.
-
-Still valid from those versions: the checks of single states, holes, fasteners, DFM, drives, margins, and motions
-with a rotation (a different, sampled check).
 
 ## What the tests cover
 

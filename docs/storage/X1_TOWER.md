@@ -12,7 +12,7 @@ on its own lift.
 
 | | |
 |---|---|
-| Capacity | 39 masks at a pitch of 11.7: cassette B 22 (front, lifts out), rack A 17 (rear); 41 cartridges per stack |
+| Capacity | 39 masks at a pitch of 11.7: cassette B 22 (front, lifts out), rack A 17 (rear); 41 cartridges per stack at the drawn pitch of 4.762 (section 8) |
 | Mask | one print without supports: today's mask plus four tabs, one hole, one slot and four notches |
 | Presentation to the head | mask axis X 330.78, y 208.6; mask bottom at h 343.05 |
 | Checks | 195 at fixed positions and 115 movements, 0 FAIL; one gap at the fresh cartridge pick is OPEN (section 6) |
@@ -182,13 +182,27 @@ $5,104.23 before shipping and tax ([summary](../BOM_PURCHASE_2026-12-08_summary.
    and 358.8 (now 355); the control box's lift-out needs its underside at h 330.5 or higher.
 7. **The prep towers' seats must take the mirrored mask** and its 136.3 wide outline. Masks printed before the change do not
    fit X1.
-8. **OWED:** the footprint of the spin coater module's adjustable extrusions at its new place, before the rod's foot is fixed.
-9. **OWED:** the Z carriage above Gripper-B (#349). It passes the tie's height during a press.
+8. **The fresh pick may lie out of the head's reach.** The head's rearmost axis is 6.5 in from the back members, and Y travels
+   200. With the gantry's inner depth as used here (458.79, provisional), the pick at y 96 is at machine Y 197.7. With the
+   tape reading at the storage strip (461.80) it is at Y 200.7, past the soft limit, where no teaching can reach. Measure the
+   depth, then move the fresh stack or the whole tower at least 3 to the rear, with margin. A head adapter that hangs Gripper-B
+   25 further forward (#542, planned) would also give the reach.
+9. **The cartridge count waits on #529.** The pitch of 4.762 leaves out the glue under the steel plate. At 0.15 more per
+   cartridge the fresh stack holds 40.
+10. **The mask must lift off a fresh layer with its tabs on.** The contact outside the stencil grows by 45 %, and the head holds
+    the mask with about 7 N at most (an upper bound). Test this with the printed bench kit, before any metal is ordered.
+11. **OWED:** the footprint of the spin coater module's adjustable extrusions at its new place, before the rod's foot is fixed.
+12. **OWED:** the Z carriage above Gripper-B (#349). It passes the tie's height during a press.
 
 ## 9. Still to design
 
 - The axes, pins, drivers and firmware. X1 has four motors (elevator, fork, two cartridge lifts); the belt towers have two.
 - The fresh lift's rail and beam housing under the head (section 6).
+- Where the head camera reads a mask's label (#240). A mask in a rack is covered by the one above, so it must be read on the
+  deck. On paper that works: with the head's axis at about X 293, y 210 and at the top of its travel, the camera stands over the
+  label about 79 above it, close to its 80 focus. The head's lowest point is then at about h 390, well over the tie (361.35),
+  the tower's highest part. Not checked in CAD.
+- A way for the spent stack to find its top: it counts by steps, so an error in the pitch adds up.
 - The place of the elevator's motor, its belt and the screw's bearings. The nut's yoke passes the rail and the post at 1.0, with
   no tolerance counted yet.
 - What the fork and the deck do after a reset or a power loss in the middle of a pick, and the room that takes in the racks.
