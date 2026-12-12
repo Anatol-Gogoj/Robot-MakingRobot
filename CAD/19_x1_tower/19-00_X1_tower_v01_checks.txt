@@ -1,0 +1,247 @@
+X1 forklift storage tower, concept checks (v20261212-D)
+CONCEPT, approved 2026-12-11 (ADR-0040): not built, not ordered, not for cutting or printing.
+Distances in mm between the model's solids at fixed positions. Movements: 19-00_X1_tower_v01_motion_checks.txt.
+
+Pitch and capacity
+  assumed tolerances: pitch 11.7, cassette B 22 + rack A 17 = 39 masks; insertion gap 1.45, lift 1.85, deck step 4.30
+  measured tolerances: pitch 10.7, cassette B 24 + rack A 19 = 43 masks; insertion gap 1.00, lift 1.40, deck step 3.40
+  the model uses the assumed ones; what sets its pitch: ForkBesideEar 11.64, ForkOverTab 11.43, LiftedTabUnderTooth 11.20, LiftedMaskUnderMask 9.50
+  other fork blades, with the same nubs:
+    1.5 x 4 bar stock               pitch 12.6, 36 masks
+    1/16 x 3/16 in key stock        pitch 13.3, 34 masks
+    laser cut, 4.70 over the nubs   pitch 12.3, 37 masks
+    laser cut, 6.35 over the nubs   pitch 13.9, 32 masks
+
+Numbers shared with the rest of the repo
+  ok   gantry members: X -101.60..893.76, y -20.00..478.79, as in enclosure_interface.py
+  ok   heights of the front middle and back center members, as in enclosure_interface.py
+  ok   the head's radii and heights, as in build_head_interface.py
+  ok   cartridge radius 54.50
+
+Mask: four tabs, one hole, one slot and four notches added to the mask of tools/build_filter_cartridge.py
+  ok   the new mask body is one valid solid
+  ok   added 3285 mm3 between the print bed (z 0) and the frame's top (z 3.534); removed 0.0 mm3
+  ok   unchanged: the stencil and the frame's bore, r < 50.7 (2067.721 mm3)
+  ok   unchanged: ball at 180 deg (74.533 mm3)
+  ok   unchanged: ear magnet and its boss at 180 deg (123.596 mm3)
+  ok   unchanged: ball at 60 deg (74.533 mm3)
+  ok   unchanged: ear magnet and its boss at 60 deg (123.596 mm3)
+  ok   unchanged: ball at 300 deg (74.533 mm3)
+  ok   unchanged: ear magnet and its boss at 300 deg (123.596 mm3)
+  ok   unchanged: the face the ejector feet land on, r 55.0 to 58.3 (574.290 mm3)
+  ok   no face among the tabs, holes and notches needs a support (0 found)
+  contact with the layer at z 0 outside the stencil: 3334 mm2, out to r 78.75 (today 2303 mm2, r 72.77)
+  the mask in the strip: X 257.18..393.48, 136.30 wide
+  ok   the mask stays inside the strip's left edge, X 256.99
+
+Slots: one in the middle and the top one of each rack
+ cassette B, slot 18 of 22 (mask bottom 285.1)
+  ok   at rest: the mask on its own comb teeth                                    0.000, must touch
+  ok   fork in: blades to the mask they will lift                                 1.589, needs 1.42
+  ok   fork in: blades to the combs                                               1.516, needs 1.00
+  ok   fork in: deck to this rack's masks                                         2.000, needs 2.00
+  ok   fork in: deck to this rack's combs                                         1.500, needs 1.00
+  ok   lifted: the tabs on both blades                                            0.000, must touch
+  ok   lifted: nubs to the walls of the hole and the slot                         0.150, needs 0.14
+  ok   lifted: no blade cuts the mask (0.0000 mm3)
+  ok   lifted: mask to its own teeth and pins                                     1.481, needs 1.42
+  ok   lifted: mask to the next slots' teeth                                      2.816, needs 2.32
+  ok   half way out: mask to its own teeth and pins                               1.450, needs 1.42
+  ok   at rest: mask to the mask above                                            6.566, needs 2.00
+  ok   lifted: mask to the mask above                                             4.716, needs 2.52
+  ok   half way out: mask to the mask above                                       4.716, needs 2.52
+  ok   lifted: blades to the mask above                                           8.874, needs 2.32
+  ok   fork in: blades to the mask below                                          2.329, needs 2.32
+  ok   half way out: mask to the mask below                                       8.416, needs 2.52
+  ok   over the deck: mask to the masks in cassette B                             5.600, needs 2.52
+  ok   over the deck: mask to the masks in rack A                                10.749, needs 2.52
+  ok   over the deck: mask to the deck                                            2.930, needs 2.00
+  ok   passing the deck's end at y 104.5: mask to the deck                        2.000, needs 2.00
+  ok   passing the deck's end at y 311.0: mask to the deck                       16.094, needs 2.00
+  ok   over the deck: mask to the cartridge lifts and full stacks                 2.018, needs 2.00
+  ok   over the deck: mask to the elevator's screw                                4.501, needs 2.00
+  ok   deck, its guides left out, to the lifts and full stacks                    2.194, needs 2.00
+  ok   block, bracket, yoke and nut to the lifts and full stacks                  2.007, needs 2.00
+ cassette B, slot 22 of 22 (mask bottom 331.9)
+  ok   at rest: the mask on its own comb teeth                                    0.000, must touch
+  ok   fork in: blades to the mask they will lift                                 1.589, needs 1.42
+  ok   fork in: blades to the combs                                               1.516, needs 1.00
+  ok   fork in: deck to this rack's masks                                         2.000, needs 2.00
+  ok   fork in: deck to this rack's combs                                         1.500, needs 1.00
+  ok   lifted: the tabs on both blades                                            0.000, must touch
+  ok   lifted: nubs to the walls of the hole and the slot                         0.150, needs 0.14
+  ok   lifted: no blade cuts the mask (0.0000 mm3)
+  ok   lifted: mask to its own teeth and pins                                     1.481, needs 1.42
+  ok   lifted: mask to the next slots' teeth                                     13.153, needs 2.32
+  ok   half way out: mask to its own teeth and pins                               1.450, needs 1.42
+  ok   fork in: blades to the mask below                                          2.329, needs 2.32
+  ok   half way out: mask to the mask below                                       8.416, needs 2.52
+  ok   over the deck: mask to the masks in cassette B                             5.600, needs 2.52
+  ok   over the deck: mask to the deck                                            2.930, needs 2.00
+  ok   passing the deck's end at y 104.5: mask to the deck                        2.000, needs 2.00
+  ok   passing the deck's end at y 311.0: mask to the deck                       16.094, needs 2.00
+  ok   over the deck: mask to the cartridge lifts and full stacks                 2.018, needs 2.00
+  ok   over the deck: mask to the elevator's screw                               32.067, needs 2.00
+  ok   deck, its guides left out, to the lifts and full stacks                    2.194, needs 2.00
+  ok   block, bracket, yoke and nut to the lifts and full stacks                  2.007, needs 2.00
+ rack A, slot 15 of 17 (mask bottom 250.0)
+  ok   at rest: the mask on its own comb teeth                                    0.000, must touch
+  ok   fork in: blades to the mask they will lift                                 1.589, needs 1.42
+  ok   fork in: blades to the combs                                               1.516, needs 1.00
+  ok   fork in: deck to this rack's masks                                         6.969, needs 2.00
+  ok   fork in: deck to this rack's combs                                        45.500, needs 1.00
+  ok   lifted: the tabs on both blades                                            0.000, must touch
+  ok   lifted: nubs to the walls of the hole and the slot                         0.150, needs 0.14
+  ok   lifted: no blade cuts the mask (0.0000 mm3)
+  ok   lifted: mask to its own teeth and pins                                     1.481, needs 1.42
+  ok   lifted: mask to the next slots' teeth                                      2.816, needs 2.32
+  ok   half way out: mask to its own teeth and pins                               1.450, needs 1.42
+  ok   at rest: mask to the mask above                                            6.566, needs 2.00
+  ok   lifted: mask to the mask above                                             4.716, needs 2.52
+  ok   half way out: mask to the mask above                                       4.716, needs 2.52
+  ok   lifted: blades to the mask above                                           8.874, needs 2.32
+  ok   fork in: blades to the mask below                                          2.364, needs 2.32
+  ok   half way out: mask to the mask below                                       8.416, needs 2.52
+  ok   over the deck: mask to the masks in cassette B                             5.600, needs 2.52
+  ok   over the deck: mask to the masks in rack A                                 3.900, needs 2.52
+  ok   over the deck: mask to the deck                                            2.930, needs 2.00
+  ok   passing the deck's end at y 104.5: mask to the deck                        2.000, needs 2.00
+  ok   passing the deck's end at y 311.0: mask to the deck                       16.094, needs 2.00
+  ok   over the deck: mask to the cartridge lifts and full stacks                 2.018, needs 2.00
+  ok   over the deck: mask to the elevator's screw                                4.501, needs 2.00
+  ok   deck, its guides left out, to the lifts and full stacks                    2.194, needs 2.00
+  ok   block, bracket, yoke and nut to the lifts and full stacks                  2.007, needs 2.00
+ rack A, slot 17 of 17 (mask bottom 273.4)
+  ok   at rest: the mask on its own comb teeth                                    0.000, must touch
+  ok   fork in: blades to the mask they will lift                                 1.589, needs 1.42
+  ok   fork in: blades to the combs                                               1.516, needs 1.00
+  ok   fork in: deck to this rack's masks                                         6.969, needs 2.00
+  ok   fork in: deck to this rack's combs                                        45.500, needs 1.00
+  ok   lifted: the tabs on both blades                                            0.000, must touch
+  ok   lifted: nubs to the walls of the hole and the slot                         0.150, needs 0.14
+  ok   lifted: no blade cuts the mask (0.0000 mm3)
+  ok   lifted: mask to its own teeth and pins                                     1.481, needs 1.42
+  ok   lifted: mask to the next slots' teeth                                     13.153, needs 2.32
+  ok   half way out: mask to its own teeth and pins                               1.450, needs 1.42
+  ok   fork in: blades to the mask below                                          2.364, needs 2.32
+  ok   half way out: mask to the mask below                                       8.416, needs 2.52
+  ok   over the deck: mask to the masks in cassette B                             5.600, needs 2.52
+  ok   over the deck: mask to the masks in rack A                                 3.900, needs 2.52
+  ok   over the deck: mask to the deck                                            2.930, needs 2.00
+  ok   passing the deck's end at y 104.5: mask to the deck                        2.000, needs 2.00
+  ok   passing the deck's end at y 311.0: mask to the deck                       16.094, needs 2.00
+  ok   over the deck: mask to the cartridge lifts and full stacks                 2.018, needs 2.00
+  ok   over the deck: mask to the elevator's screw                                4.501, needs 2.00
+  ok   deck, its guides left out, to the lifts and full stacks                    2.194, needs 2.00
+  ok   block, bracket, yoke and nut to the lifts and full stacks                  2.007, needs 2.00
+
+Deck: limits and overlaps inside it
+  ok   left limit X 257.76, strip edge 256.99
+  ok   right limit X 393.30, at most 393.5 beside the spent stack
+  ok   no two deck parts overlap 
+  ok   the blades pass every deck part 
+
+Clashes between solids, both cartridge stacks full, the deck at its hard stop, at every slot and at the presentation
+  ok   no two solids clash 
+
+Presentation: deck at 339.92, mask bottom at h 343.05
+  ok   blades to cassette B's top masks, mask on seat B                          22.531, needs 2.00
+  ok   blades to cassette B's top masks, mask on seat A                           6.718, needs 2.00
+  ok   head's envelope (with its 2 of margin) to cassette B's top masks          13.019, needs 0.00
+  ok   head's envelope (with its 2 of margin) to cassette B's top tie            92.433, needs 0.00
+
+Head's low parts over the presented mask, nominal and at the worst of +-1 mm and +-2 deg
+  They count on one change to the head proposal: on the lobe beside the fork, the fingers and the saddle are cut back to r 66 from 1.5 under the ring face down
+  ok   finger  to the mask's tabs          nominal  4.600, worst  1.304
+  ok   saddle  to the mask's tabs          nominal  4.600, worst  1.299
+  ok   legs    to the mask's tabs          nominal  1.253, worst  1.253
+  ok   feet    to the mask's tabs          nominal  3.712, worst  2.430
+  ok   ring    to the mask's tabs          nominal  3.400, worst  2.288
+  ok   finger  to the deck                 nominal  5.157, worst  4.623
+  ok   saddle  to the deck                 nominal  5.157, worst  4.623
+  ok   finger  to the left blade, seat B   nominal  2.973, worst  1.904
+  ok   saddle  to the left blade, seat B   nominal  2.973, worst  1.904
+  ok   ring    to the left blade, seat B   nominal  4.491, worst  4.462
+  ok   legs    to the right blade, seat B  nominal  4.787, worst  4.787
+  ok   ring    to the right blade, seat B  nominal  5.817, worst  5.553
+  ok   finger  to the left blade, seat A   nominal  2.973, worst  1.904
+  ok   saddle  to the left blade, seat A   nominal  2.973, worst  1.904
+  ok   ring    to the left blade, seat A   nominal  4.491, worst  4.462
+  ok   legs    to the right blade, seat A  nominal  4.787, worst  4.787
+  ok   ring    to the right blade, seat A  nominal  5.817, worst  5.553
+  ok   every low part to a full spent stack: nominal 8.84, worst 8.84
+  without that change: fingers 0.50 and saddle 0.36 from the nearer blade
+
+Cassette B and its masks beside the cartridge lifts
+  masks end at X 393.48, 1.82 short of the lifts' leftmost plate (X 395.3), which must stay below them: h 69.7
+  ok   masks to the fresh lift's leg boss at X 395.8                              2.320, needs 2.00
+  ok   masks on their way out of cassette B to the lifts and full stacks          2.018, needs 2.00
+  ok   cassette B's combs to the lifts and full stacks                            2.456, needs 2.00
+
+Guide rod at the deck's far side (8 mm at X 251.18, y 151.5) and the elevator's top
+  ok   rod, foot and tie to masks over the whole bay                              2.021, needs 2.00
+  ok   deck at its lowest to the rod's foot and tie                               4.120, needs 2.00
+  ok   deck without its guide at its lowest to the rod                            4.100, needs 2.00
+  ok   deck at its lowest to the base frame                                       2.620, needs 2.00
+  ok   deck at its highest to the rod's foot and tie                             14.375, needs 2.00
+  ok   deck without its guide at its highest to the rod                           4.100, needs 2.00
+  ok   deck at its highest to the base frame                                    259.946, needs 2.00
+  ok   deck at its hard stop to the base frame and the rod's foot                 1.620, needs 1.00
+  ok   bushing and housing to the carried mask                                   25.911, needs 2.00
+  ok   bushing and housing to the blades                                         11.111, needs 0.50
+  ok   rod and tie to the head's envelope at the presentation                     9.121, needs 0.00
+  ok   rod, foot and housing to the spin coater (its place is assumed)           26.343, needs 5.00
+  ok   tie right of the syringe block                                            80.980, needs 2.00
+  ok   tie under the lowest armed mask in transit                                 5.790, needs 2.00
+  ok   elevator's post, rail and screw to the head's ring at the fresh pick       4.300, needs 2.00
+  ok   elevator's post, rail and screw to the head's ring at the spent release    8.300, needs 2.00
+  ok   rail block inside its rail at the deck's highest                           3.380, needs 0.50
+  ok   rail block inside its rail at the deck's hard stop                         4.420, needs 0.50
+
+Head over the cartridge stacks, with every mask in its slot
+  RULES: the deck's datum stays at h 327.92 or lower during both visits (the presentation is at 339.92), and the head brings no mask
+  ok   fresh pick: head to the stored masks                                       2.104, needs 2.00
+  ok   fresh pick: head to the racks and their ties                               6.543, needs 2.00
+  ok   fresh pick: head to the elevator                                           4.325, needs 2.00
+  ok   fresh pick: head to the rod, its foot and tie                             75.304, needs 2.00
+  OPEN fresh pick: head to the cartridge lifts                                    1.800, needs 2.00
+  ok   fresh pick: head to the other stack                                        3.000, needs 2.00
+  ok   fresh pick: head to the gantry's front middle member                      10.730, needs 2.00
+  ok   fresh pick: head to the deck at 327.92, a mask on seat B                   8.709, needs 2.00
+  ok   fresh pick: head to the deck at 327.92, a mask on seat A                   7.196, needs 2.00
+  ok   spent release: head to the stored masks                                   44.977, needs 2.00
+  ok   spent release: head to the racks and their ties                           52.494, needs 2.00
+  ok   spent release: head to the elevator                                        8.325, needs 2.00
+  ok   spent release: head to the rod, its foot and tie                         118.411, needs 2.00
+  ok   spent release: head to the cartridge lifts                                 2.777, needs 2.00
+  ok   spent release: head to the other stack                                     4.000, needs 2.00
+  ok   spent release: head to the gantry's front middle member                  128.754, needs 2.00
+  ok   spent release: head to the deck at 327.92, a mask on seat B                6.954, needs 2.00
+  ok   spent release: head to the deck at 327.92, a mask on seat A                6.954, needs 2.00
+
+Empty fork homing, y 175.0 to 212.6, at any deck height
+  ok   blades to the stored masks                                                 1.000, needs 1.00
+  ok   blades to the racks' teeth and ties                                        1.125, needs 1.00
+  ok   blades to the cartridge lifts and full stacks                              4.686, needs 1.00
+  ok   blades to the elevator                                                     4.788, needs 1.00
+  ok   blades to the rod, its foot and tie                                        5.068, needs 1.00
+
+Head at its presses: outer X 166.1, y 208.8 and from there to y 293.7, center X 116.0, y 251.0 (planned; the chuck turns the substrate, #339)
+  held mask r 78.8 from h 227.7 up, ring r 74.2 from h 233.2, body r 87.7 from h 250
+  ok   outer press and its way to the rear: head to the rod, its foot and tie     6.876, needs 2.00
+  ok   center press: head to the rod, its foot and tie                           72.151, needs 2.00
+  ok   outer press and its way to the rear: head to the racks and their ties      5.825, needs 2.00
+  ok   center press: head to the racks and their ties                            66.785, needs 2.00
+  ok   outer press and its way to the rear: head to the stored masks              5.402, needs 2.00
+  ok   center press: head to the stored masks                                    66.494, needs 2.00
+  ok   outer press and its way to the rear: head to a mask anywhere on its way    3.380, needs 2.00
+  ok   center press: head to a mask anywhere on its way                          53.480, needs 2.00
+  ok   outer press and its way to the rear: head to the deck at any height        3.676, needs 2.00
+  ok   center press: head to the deck at any height                              54.056, needs 2.00
+  ok   outer press and its way to the rear: head to the elevator                144.277, needs 2.00
+  ok   center press: head to the elevator                                       201.985, needs 2.00
+  ok   outer press and its way to the rear: head to the cartridge lifts and full stacks 141.698, needs 2.00
+  ok   center press: head to the cartridge lifts and full stacks                192.204, needs 2.00
+  the front middle member's top face may stand at h 330.9 to 358.8 for this tie (now 355.0)
+
+195 checks, 0 FAIL, 1 OPEN

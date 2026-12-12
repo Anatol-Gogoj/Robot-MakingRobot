@@ -57,10 +57,11 @@ Groups:
 | 12 | frame | `Endstops/`, `PowerSwitch2020Mount`, `PSU DIN mount` | `12_frame/` |
 | 13 | control box and operator panel | `Control Box/`, `Operator Panel/` | `13_control_box/` |
 | 14 | Gripper-A | `Gripper-A/` (SolidWorks assemblies, rule 6) | `14_gripper_a/` |
-| 15 | storage towers | `Mask Stowage/` (with the `StowageInterface` checks and envelope of #279; `StowageInterface.md` goes to `docs/storage/INTERFACE.md`), `Belt Elevator/` | `15_storage_towers/` |
+| 15 | storage towers (belt towers, parked: the fallback to group 19 since ADR-0040) | `Mask Stowage/` (with the `StowageInterface` checks and envelope of #279; `StowageInterface.md` goes to `docs/storage/INTERFACE.md`), `Belt Elevator/` | `15_storage_towers/` |
 | 16 | head interface | `Head Interface/` | `16_head_interface/` |
 | 17 | enclosure | (new) | `17_enclosure/` |
 | 18 | machine assembly | (new) | `18_machine_assembly/` |
+| 19 | X1 forklift storage tower, the plan for storage (#534, ADR-0040): a concept, not built, so it holds no print or cut files yet. Planned blocks: 19-10 fork and deck, 19-30 racks, 19-40 elevator, 19-60 cartridge lifts (19-60 itself holds their reference solids) | (new) | `19_x1_tower/` |
 | 90 | superseded | `Filter Sandwich Subassembly/` (90-00 to 90-02, #324; rule 3) | `90_superseded/` |
 
 ## 3. Mapping (current stem, then proposed stem)

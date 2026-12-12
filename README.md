@@ -31,8 +31,9 @@ Robot-MakingRobot/
 │   ├── 12_frame/                    # Endstop mounts and bumpers, power switch mount on 2020 extrusion, PSU DIN rail mount
 │   ├── 13_control_box/              # Control box block model, operator panel model and its printed parts
 │   ├── 14_gripper_a/                # Gripper-A assembly and pad overmold (SolidWorks)
-│   ├── 15_storage_towers/           # Mask stowage layout, storage interface, belt elevator
+│   ├── 15_storage_towers/           # Mask stowage layout, storage interface, belt elevator (the fallback since ADR-0040)
 │   ├── 16_head_interface/           # Gripper-A and Gripper-B envelopes and the head interface model
+│   ├── 19_x1_tower/                 # X1 forklift storage tower, the planned storage (concept, not built)
 │   ├── Exploratory Masks/           # Early resin and thin mask designs
 │   ├── Filter Cartridge/            # Filter cartridge and mask, print set, latch test, lobe hold, assembly jig
 │   └── Filter Sandwich Subassembly/ # Filter sandwich lower and upper disks
@@ -43,6 +44,7 @@ Robot-MakingRobot/
 │   ├── check_dxf.py, check_nest.py, check_wiring_pins.py  # Checks of the cut files and of the drawn Mega pins
 │   ├── draw_lid_diffuser.py         # Lid diffuser concept sheet in docs/spincoater/
 │   ├── layout_study/                # Control box packing study
+│   ├── x1_check/                    # Checker and BoM library for the X1 tower's detailed design (see its README)
 │   ├── contrast_check.py            # WCAG contrast check of the UI color themes
 │   └── sync_runlog.py               # Copies the shared Run Log module from the Controller to the Touch UI
 ├── docs/                         # Docs, one folder per subsystem (plan in docs/layout/README.md)
@@ -56,7 +58,7 @@ Robot-MakingRobot/
 │   │   ├── ODRIVE_CONFIG.md         # ODrive S1 configuration as recorded 2026-08-13
 │   │   ├── SpincoaterPinMap.jfif    # ODrive S1 J11 connector pinout image
 │   │   └── lid_diffuser_sketch.png/.svg  # Earlier lid diffuser concept sheet
-│   ├── storage/                     # Storage towers: INTERFACE.md and the v4 capacity study (v4-capacity/)
+│   ├── storage/                     # Storage: X1_TOWER.md (the plan, concept), INTERFACE.md (belt towers, the fallback), v4-capacity/
 │   └── wiring/                      # Control box drawings, cut files and BOMs (see its README)
 │       └── PIN_MAP.md               # Consolidated pin map + wiring reference (authoritative bench doc)
 ├── archive/

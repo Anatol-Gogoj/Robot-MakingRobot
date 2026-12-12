@@ -1,5 +1,7 @@
 # Storage towers: belt tension, clamps and the belt's EA
 
+**Parked (owner, 2026-12-11): the belt towers are the fallback to the X1 forklift tower (#534). Do not order or print any belt tower part.**
+
 How each tower's GT2 loop is clamped, set to its preload and checked (#439, from the tower audit #435 and review
 #451). The numbers come from `tools/build_belt_elevator.py` (LA `BeltT0`, `BeltTol`, `IdlerTakeUp`, `Rack*`; PC
 `BeltPreload`, `Groove*`, `TensionTravel`) and its check report, section "Belt tension and clamps". Where this page

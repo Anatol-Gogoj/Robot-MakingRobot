@@ -19,3 +19,11 @@ DemoProgram.txt
 # Raw 3D scans (scanner projects, meshes, point clouds; hundreds of MB). The dimensions taken
 # from them live in tools/draw_wiring.py and the models built from those under CAD/ (issue #219).
 CAD/DisplayScan/
+
+# Written by the X1 checker and its tests (tools/x1_check/README.md)
+tools/x1_check/payloads/
+tools/x1_check/fixture_reports/
+tools/x1_check/bom_selftest/
+
+# Python bytecode: it carries the local path of the file it was built from
+__pycache__/
