@@ -53,7 +53,7 @@ def Gap(a, b):
 
 class Report:
     def __init__(self):
-        self.Lines, self.Checks, self.Fails = [], 0, 0
+        self.Lines, self.Checks, self.Fails, self.Opens = [], 0, 0, 0
 
     def __call__(self, text=""):
         self.Lines.append(text)
@@ -65,6 +65,17 @@ class Report:
 
     def AtLeast(self, what, gap, need):
         self.Check(gap >= need - 1e-6, "%-72s %7.3f, needs %.2f" % (what, gap, need))
+
+    def Visit(self, key, what, gap, need):
+        """A gap that x1_tower_interface.py may list as open."""
+        known = I.OpenGaps.get(key)
+        if known is None:
+            self.AtLeast(what, gap, need)
+        elif known <= gap < need:
+            self.Opens += 1
+            self("  OPEN %-72s %7.3f, needs %.2f" % (what, gap, need))
+        else:
+            self.Check(False, "%-72s %7.3f; listed as open at %.2f" % (what, gap, known))
 
     def Touching(self, what, gap):
         self.Check(gap <= ContactTol, "%-72s %7.3f, must touch" % (what, gap))
@@ -84,6 +95,7 @@ def CheckSources(rep):
             (I.Members["BackCenter"][4], E.MemberBands["back"]["center"][0]))
     rep.Check(all(abs(a - b) < 0.02 for a, b in same),
               "heights of the front middle and back center members, as in enclosure_interface.py")
+    CheckHeadSource(rep)
     rep.Check(abs(M._P["PlateOD"] / 2 - I.Lifts["CartR"]) < 1e-6, "cartridge radius %.2f" % I.Lifts["CartR"])
     rep("")
 
@@ -189,7 +201,7 @@ def CheckSlot(rep, rack, i):
     rep.AtLeast("deck, its guides left out, to the lifts and full stacks",
                 Gap({n: s for n, s in deckUp.items() if n in M.FreeDeck}, lifts), 2.0)
     rep.AtLeast("block, bracket, yoke and nut to the lifts and full stacks",
-                Gap({n: s for n, s in deckUp.items() if n in M.Guided}, lifts), 1.0)
+                Gap({n: s for n, s in deckUp.items() if n in M.Guided}, lifts), 2.0)
 
 
 def CheckDeck(rep):
@@ -221,10 +233,11 @@ def CheckDeck(rep):
 
 
 def CheckClashes(rep):
-    """Every solid against every other, with both cartridge stacks full and the deck at every slot and at the
-    presentation. Masks in their slots are covered by the slot and movement checks."""
+    """Every solid against every other, with both cartridge stacks full and the deck at its hard stop, at every slot and
+    at the presentation. Masks in their slots are covered by the slot and movement checks."""
     m = M.Motion
-    rep("Clashes between solids, both cartridge stacks full, the deck at every slot and at the presentation")
+    rep("Clashes between solids, both cartridge stacks full, the deck at its hard stop, at every slot and at the "
+        "presentation")
     still = dict(M.Fixed, **M.RackTies())
     for rack in "BA":
         still.update({"Comb%s%s" % (rack, side): M.Comb(rack, side) for side in ("Lobe", "Plain")})
@@ -239,7 +252,7 @@ def CheckClashes(rep):
     for (a, s), (b, t) in itertools.combinations(still.items(), 2):
         if not (a.startswith("Lift") and b.startswith("Lift")):      # the lifts' own fits are not this model's
             Try(a, s, b, t, "fixed parts")
-    heights = sorted({m.Insert(m.SlotZ(r, i)) for r in "BA" for i in range(m.Counts[r])} | {m.Present})
+    heights = sorted({m.Insert(m.SlotZ(r, i)) for r in "BA" for i in range(m.Counts[r])} | {m.Present, m.Lowest, m.Stop})
     for d in heights:
         for n, s in M.DeckAt(d).items():
             for b, t in still.items():
@@ -328,7 +341,7 @@ def CheckFarSide(rep):
     over = [M.MaskAt(y, z) for y in (X["CassetteY"], 110.0, 151.5, 180.0, X["PassY"], X["RackY"])
             for z in (X["FirstSlotZ"], 200.0, X["PresentZ"])]
     rep.AtLeast("rod, foot and tie to masks over the whole bay", Gap(far, over), I.PayNominal)
-    low = m.Insert(m.SlotZ("B", 0))
+    low = m.Lowest
     base = M.FixedParts("Base")
     for what, d in (("lowest", low), ("highest", m.Present)):
         deck = M.DeckAt(d)
@@ -337,6 +350,7 @@ def CheckFarSide(rep):
                     Gap({n: s for n, s in deck.items() if not n.startswith("Far")}, [far["FarRod"]]), 2.0)
         rep.AtLeast("deck at its %s to the base frame" % what, Gap(deck, base), 2.0)
     guide = [M.Deck["FarBushing"], M.Deck["FarHousing"]]
+    rep.AtLeast("deck at its hard stop to the base frame and the rod's foot", Gap(M.DeckAt(m.Stop), list(base.values()) + ends), 1.0)
     rep.AtLeast("bushing and housing to the carried mask", Gap([M.At(g, 0, 0, m.Present) for g in guide],
                                                                [M.MaskAt(X["PassY"], X["PresentZ"])]), I.PayNominal)
     rep.AtLeast("bushing and housing to the blades", min(
@@ -358,20 +372,26 @@ def CheckFarSide(rep):
                     Gap(tops, [M.CylZ(I.RingPickR, x, y, face - 0.7, face + 60.0)]), 2.0)
     z0, z1 = X["BlockRelZ"]
     rep.AtLeast("rail block inside its rail at the deck's highest", X["RailZ"][1] - (m.Present + z1), 0.5)
-    rep.AtLeast("rail block inside its rail at the deck's lowest", low + z0 - X["RailZ"][0], 0.5)
+    rep.AtLeast("rail block inside its rail at the deck's hard stop", m.Stop + z0 - X["RailZ"][0], 0.5)
     rep("")
 
 
 def CheckPress(rep):
-    """The head at the press pose nearest the tower, straight down, so its whole height is there at once."""
+    """The head at the outer press with its way along y to the rear, and at the center press. It comes straight down, so
+    its whole height is there at once."""
     m, p = M.Motion, I.Press
     ring = p["ChuckTop"] + p["MaskBelowPad"] + I.RingOverPad
-    rep("Head at the press pose nearest the tower, X %.1f, y %.1f (the chuck turns the substrate, #339)" % (p["X"], p["Y"]))
+    (x, y), rear = p["Outer"], p["RearY"]
+    rep("Head at its presses: outer X %.1f, y %.1f and from there to y %.1f, center X %.1f, y %.1f (planned; the chuck turns "
+        "the substrate, #339)" % (x, y, rear, *p["Center"]))
     rep("  held mask r %.1f from h %.1f up, ring r %.1f from h %.1f, body r %.1f from h %.0f" % (
         p["MaskR"], p["ChuckTop"], p["RingR"], ring, p["BodyR"], p["BodyFrom"]))
-    head = [M.CylZ(r, p["X"], p["Y"], z, p["Top"]) for r, z in (
-        (p["MaskR"], p["ChuckTop"]), (p["RingR"], ring), (p["BodyR"], p["BodyFrom"]))]
-    low, b = m.Insert(m.SlotZ("B", 0)), M.Mask.BoundBox
+    tiers = ((p["MaskR"], p["ChuckTop"]), (p["RingR"], ring), (p["BodyR"], p["BodyFrom"]))
+    outer = []
+    for r, z in tiers:
+        outer += [M.CylZ(r, x, y, z, p["Top"]), M.CylZ(r, x, rear, z, p["Top"]), M.Box(x - r, x + r, y, rear, z, p["Top"])]
+    center = [M.CylZ(r, *p["Center"], z, p["Top"]) for r, z in tiers]
+    low, b = m.Lowest, M.Mask.BoundBox
     racks = [M.Comb(r, s) for r in "BA" for s in ("Lobe", "Plain")] + list(M.RackTies().values())
     stored = [M.SlotMask(r, i) for r in "BA" for i in range(m.Counts[r])]
     onTheWay = M.Box(X["MaskX"] + b.XMin, X["MaskX"] + b.XMax, X["CassetteY"] + b.YMin, X["RackY"] + b.YMax,
@@ -380,16 +400,87 @@ def CheckPress(rep):
     for s in M.Deck.values():
         d = s.BoundBox
         sweep.append(M.Box(d.XMin, d.XMax, d.YMin, d.YMax, d.ZMin + low, d.ZMax + m.Present))
+    rx, ry = X["RodAxis"]                      # but the bushing's housing is round on the head's side
+    d = M.Deck["FarHousing"].BoundBox
+    sweep = [s for n, s in zip(M.Deck, sweep) if n != "FarHousing"] + [
+        M.CylZ(X["HousingR"], rx, ry, d.ZMin + low, d.ZMax + m.Present),
+        M.Box(255.18, d.XMax, d.YMin, d.YMax, d.ZMin + low, d.ZMax + m.Present)]
     for what, parts in (("rod, its foot and tie", {n: M.Fixed[n] for n in M.FarSide}), ("racks and their ties", racks),
                         ("stored masks", stored), ("a mask anywhere on its way", [onTheWay]),
                         ("the deck at any height", sweep), ("elevator", M.FixedParts("Elevator")),
                         ("cartridge lifts and full stacks", M.FixedParts("Lift", "Stack"))):
-        rep.AtLeast("head to the %s" % what if not what.startswith(("a ", "the ")) else "head to %s" % what,
-                    Gap(head, parts), 2.0)
+        name = what if what.startswith(("a ", "the ")) else "the " + what
+        rep.AtLeast("outer press and its way to the rear: head to %s" % name, Gap(outer, parts), 2.0)
+        rep.AtLeast("center press: head to %s" % name, Gap(center, parts), 2.0)
     top, t = I.Members["FrontMiddle"][5], X["TieT"]
     rep("  the front middle member's top face may stand at h %.1f to %.1f for this tie (now %.1f)" % (
         m.Present + X["BushingRelZ"][1] + 2.0, I.ArmedTransitZ - 2.0 - t, top))
     rep("")
+
+
+def CheckVisits(rep):
+    """The head over the cartridge stacks: taking a fresh cartridge and dropping a spent one."""
+    m = M.Motion
+    deck = m.Present - I.Lifts["VisitDeckBelow"]
+    rep("Head over the cartridge stacks, with every mask in its slot")
+    rep("  RULES: the deck's datum stays at h %.2f or lower during both visits (the presentation is at %.2f), and the head "
+        "brings no mask" % (deck, m.Present))
+    stored = [M.SlotMask(r, i) for r in "BA" for i in range(m.Counts[r])]
+    racks = [M.Comb(r, s) for r in "BA" for s in ("Lobe", "Plain")] + list(M.RackTies().values())
+    for stack, what, face in (("F", "fresh pick", I.Lifts["FPickFace"]), ("S", "spent release", I.Lifts["SReleaseFace"])):
+        x, y = I.Lifts["Axis"][stack]
+        head = M.HeadLow(at=(x, y, face))
+        pad = face - I.RingOverPadRaised       # the body hangs lowest with the ring raised
+        for name, r, b0, o0, b1, o1 in I.HeadTiers:
+            if name not in ("FootR", "BallPairs"):
+                base = dict(R=face, P=pad)
+                head[name] = M.CylZ(r, x, y, base[b0] + o0, base[b1] + o1)
+        other = M.Fixed["Stack" + ("S" if stack == "F" else "F")]
+        for part, solids in (("stored masks", stored), ("racks and their ties", racks),
+                             ("elevator", M.FixedParts("Elevator")), ("rod, its foot and tie", M.FixedParts("Far")),
+                             ("cartridge lifts", M.LiftParts), ("other stack", [other]),
+                             ("gantry's front middle member", M.FixedParts("GantryFrontMiddle"))):
+            rep.Visit((stack, part), "%s: head to the %s" % (what, part), Gap(head, solids), 2.0)
+        for seat in "BA":
+            moving = list(M.DeckAt(deck).values()) + M.BladesAt(m.ForkAt(X["PassY"], seat), deck)
+            moving.append(M.MaskAt(X["PassY"], deck + m.Seat()))
+            rep.Visit((stack, "deck"), "%s: head to the deck at %.2f, a mask on seat %s" % (what, deck, seat),
+                      Gap(head, moving), 2.0)
+    rep("")
+
+
+def CheckHoming(rep):
+    """The empty fork finding its home, 4 past either seat's home, at any deck height: its blades as boxes over the
+    deck's whole travel."""
+    m, past = M.Motion, 4.0
+    y0, y1 = m.ForkAt(X["PassY"], "A") - past, X["PassY"] + past
+    rep("Empty fork homing, y %.1f to %.1f, at any deck height" % (y0, y1))
+    sweep = []
+    for b in (s.BoundBox for s in M.Blades.values()):
+        sweep.append(M.Box(b.XMin, b.XMax, b.YMin + y0, b.YMax + y1, m.Stop, m.Present + b.ZMax))
+    # the boxes reach every height, so one mask and one pair of teeth stand for a rack; its spines are far in y
+    stored = [M.SlotMask(r, 8) for r in "BA"]
+    teeth = M.CombTeeth("B", [8]) + M.CombTeeth("A", [8]) + list(M.RackTies().values())
+    for what, parts in (("stored masks", stored), ("racks' teeth and ties", teeth),
+                        ("cartridge lifts and full stacks", M.FixedParts("Lift", "Stack")),
+                        ("elevator", M.FixedParts("Elevator")), ("rod, its foot and tie", M.FixedParts("Far"))):
+        rep.AtLeast("blades to the %s" % what, Gap(sweep, parts), 1.0)
+    rep("")
+
+
+def CheckHeadSource(rep):
+    """The head's tiers repeated in x1_tower_interface.py against the head interface that owns them."""
+    path = os.path.join(Here, "build_head_interface.py")
+    with open(path, encoding="utf-8") as f:
+        src = f.read()
+    ns = {"__file__": path, "__name__": "build_head_interface"}
+    exec(compile(src[:src.rindex("\nMain()")], path, "exec"), ns)
+    g, tier = ns["G"], {t[0]: t for t in I.HeadTiers}
+    pairs = ((tier["Ring"][1], g["BRLegs"]), (tier["Ring"][5], g["BLegsH"]), (tier["BallPairs"][1], g["BRBalls"]),
+             (-tier["BallPairs"][3], g["BBallsBelowRing"]), (tier["FootR"][1], g["BRPad"]), (I.Press["RingR"], g["BRLegs"]))
+    body = max(r for n, r, a, b in ns["BHeadFixed"] if n != "mast")
+    rep.Check(all(abs(a - b) < 1e-6 for a, b in pairs) and abs(body - tier["Body"][1]) < 1e-6 and
+              abs(body - I.Press["BodyR"]) < 1e-6, "the head's radii and heights, as in build_head_interface.py")
 
 
 def Checks():
@@ -425,8 +516,10 @@ def Checks():
     CheckHead(rep)
     CheckNeighbors(rep)
     CheckFarSide(rep)
+    CheckVisits(rep)
+    CheckHoming(rep)
     CheckPress(rep)
-    rep("%d checks, %d FAIL" % (rep.Checks, rep.Fails))
+    rep("%d checks, %d FAIL, %d OPEN" % (rep.Checks, rep.Fails, rep.Opens))
     return rep
 
 

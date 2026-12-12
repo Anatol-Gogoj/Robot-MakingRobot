@@ -1,4 +1,18 @@
-# X1 data contract (checker and BoM), version 1.8
+# X1 data contract (checker and BoM), version 1.10
+
+v1.10 (2026-12-11): the X1 profile's covers follow the agreed fork rules and the new press path (5a). New:
+the slot covers, the deck with a mask, the two cartridge visits. Gone: `fork_in_lowest_slot_B`,
+`fork_in_lowest_slot_A`, `fork_raised_in_slot`, `head_press_nearest_tower`. A cover may be required more
+than once under one name, each time with other joint values or other payloads.
+
+v1.9 (2026-12-11): every rule now has a known-bad test (`run_rules.py`), and writing them found six
+faults in the rules, fixed here. **Rerun the hole, DFM and drive checks:** some parts that passed may FAIL.
+- A home switch that its flag never reaches is a FAIL. It was only printed.
+- A mover may home in mid travel: `drive["home_edges"]` (5).
+- Hole to bend is measured from the hole's edge, not its centre.
+- Hole to edge (2 t), press nut to edge and the wall round a hole had 2 to 3 % of slack, so a hole 16 %
+  too near an edge passed. The slack is gone. Another cut inside the 2 t ring counts as an edge.
+- A part on an undefined mover is reported, and no longer stops the run.
 
 v1.8 (2026-12-11): `S.cover(..., carrier=mover)` counts only payloads that ride that mover, and
 `fork_travel_during_press` needs it.
@@ -146,7 +160,9 @@ pos_tol=0.2, drive=None)`
 - `drive`: for every motor-driven mover, `dict(motor=part_id, kind="leadscrew"|"belt"|"servo",
   lead=2.0, dm=7.0, starts=1, speed=mm_s, accel=mm_s2, curve="17HS08-1004S", current_A=0.5,
   home=(switch_part, stop_part, flag_part, home_state), ends=(stop_low_part, stop_high_part),
-  extra_mass_g=0, friction_N=0, brake=False)`. A driven mover with no `home` or no `ends` is a FAIL
+  extra_mass_g=0, friction_N=0, brake=False)`. A mover that homes in mid travel gives
+  `home_edges=[(switch_part, flag_part, joint_value), ...]` in place of `home`: 0.5 to one side of each
+  value the flag must press the switch, and 0.5 to the other side it must not. A driven mover with no `home` or no `ends` is a FAIL
   (it cannot home, or it runs off its screw). At `home_state` the flag (a part on the mover) must
   touch its stop within 0.02, and the home value must be the lowest or highest joint value of all
   states; at every other extreme state the flag keeps 0.3 to both end stops. List the flag and
@@ -192,18 +208,23 @@ declared, and the checker verifies each one against the model.
 
 `Check([A, B], ..., profile="X1")` runs the whole tower and requires these covers by name:
 
-| Cover | Owner | Must hold | Finds |
-|---|---|---|---|
-| `fresh_stack_full` | B | 41 fresh cartridges | a fixed part standing in the stack or its collar |
-| `spent_stack_full` | B | 41 spent cartridges | the same for S |
-| `deck_travel_past_full_stacks` | A | all 82 cartridges, `swept` over the deck's whole travel | the nut, yoke, block or bracket in a stack |
-| `fork_in_lowest_slot_B`, `fork_in_lowest_slot_A` | A | the deck and fork joints there | the deck's low parts in the screw's coupling or the base |
-| `fork_raised_in_slot` | A | the deck and fork joints, fork in and lifted | the blade's ledge in the comb's spine |
-| `head_press_nearest_tower` | A | the head's joints at the press pose nearest the tower; say in `why` how it was found | the head in a standing part |
-| `deck_travel_during_press` | A | the head at that pose, `swept` over the deck's whole travel | the deck or its nut in the head |
-| `fork_travel_during_press` | A | the head at that pose, 1 mask with `carrier` the fork, `swept` over the fork's whole travel, both seats | a moving mask in the head |
+| Cover | Owner | Must hold |
+|---|---|---|
+| `fresh_stack_full`, `spent_stack_full` | B | 41 cartridges each |
+| `deck_travel_past_full_stacks` | A | all 82 cartridges, `swept` over the deck's whole travel |
+| `deck_travel_with_B_mask`, `deck_travel_with_A_mask` | A | 1 mask, `carrier` the fork, the fork at that mask's own home, `swept` over the deck's whole travel |
+| `slot_<rack>_<slot>_lift` | A | the fork at full depth, the deck `swept` from the insertion to the raised height |
+| `slot_<rack>_<slot>_empty` | A | 3 times, the empty fork `swept` from full depth to its home: the deck at the insertion height, and at the lowest and highest height of the lower recovery band |
+| `slot_<rack>_<slot>_mask` | A | 3 times, 1 mask, `carrier` the fork, `swept` the same way: the deck at the raised height, and at both ends of the upper recovery band |
+| `head_press_path` | A | the head's joints at the press |
+| `deck_travel_during_press` | A | the head there, `swept` over the deck's whole travel |
+| `fork_travel_during_press` | A | the head there, 1 mask, `carrier` the fork, `swept` over the fork's whole travel |
+| `head_at_fresh_pick`, `head_at_spent_release` | A | twice each, the head down at that stack, the deck as high as the rule allows: with an empty fork, and with a mask waiting on it |
 
-- The press pose needs the head as a `ref` part on its own mover.
+- `<rack>` is `B` or `A`; `<slot>` is `lowest`, `middle` or `top`. The slots between repeat at the same
+  pitch, so they need no state of their own.
+- **The press path:** the head comes down at one point and slides to others. Model it as one `ref` part, the
+  volume the head sweeps over the whole path, on the head's mover. Then one state stands for all of it.
 - A mask leaving its slot is checked against its own rack's ties because every pair is checked: do not
   list a contact between a mask and a tie.
 

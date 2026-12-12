@@ -146,8 +146,9 @@ def Misc(good=False):
            pn="X1-stopLo")
     S.part("M/stopHi", "High stop", "stop", "print", "PETG", Box(-10, 10, 12, 20, 40, 45), "M/base", vendor="in house",
            pn="X1-stopHi")
-    S.part("M/sw", "Home switch", "switch", "bought", "mixed", Box(-25, -15, -5, 5, -6, -1), "M/base", vendor="Mouser",
+    S.part("M/sw", "Home switch", "switch", "bought", "mixed", Box(-9, -6, -5, 5, -6, 0.5), "M/base", vendor="Mouser",
            pn="653-D2F01FD3")
+    S.contact("M/flag", "M/sw", "carriage presses its home switch", 20.0)
     # the flag sits on the lip at home
     S.part("M/lip", "Low stop lip", "stop", "print", "PETG", Box(-5, 5, -2, 2, -5, 0), "M/base", vendor="in house",
            pn="X1-lip")

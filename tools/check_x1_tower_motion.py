@@ -215,7 +215,7 @@ def DeckTravel():
     """The loaded deck over its whole height. A rack's masks and teeth pass it at every height, so one of each is run
     past the deck."""
     m, need = M.Motion, M.Design["Need"]
-    low, high, yPass = m.Insert(m.SlotZ("B", 0)), m.Present, X["PassY"]
+    low, high, yPass = m.Lowest, m.Present, X["PassY"]
     Say(" deck travel, datum %.2f to %.2f, a mask on either seat" % (low, high))
     up, down, zMask = V(0, 0, high - low), V(0, 0, -130.0), 25.0
     around = Surroundings()
@@ -223,16 +223,18 @@ def DeckTravel():
     Move("deck, its guides left out, to everything fixed", DeckAt(low, M.FreeDeck), around, up, 2.0)
     Move("bushing and housing to everything but their rod", DeckAt(low, ("FarBushing", "FarHousing")),
          {k: s for k, s in around.items() if k != "FarRod"}, up, 2.0)
-    Move("rail block and bracket to everything but their rail and post", DeckAt(low, ("RailBlock", "Bracket")),
-         {k: s for k, s in around.items() if k not in ("ElevatorRail", "ElevatorPost")}, up, 1.0)
-    Move("nut and its yoke to everything but their screw", DeckAt(low, ("ScrewNut", "NutYoke")),
-         {k: s for k, s in around.items() if k != "ElevatorScrew"}, up, 1.0)
+    Move("rail block, bracket, nut and yoke to everything but the elevator", DeckAt(low, ("RailBlock", "Bracket", "ScrewNut",
+         "NutYoke")), {k: s for k, s in around.items() if not k.startswith("Elevator")}, up, 2.0)
+    Move("rail block and bracket to the elevator's screw and pulley", DeckAt(low, ("RailBlock", "Bracket")),
+         M.FixedParts("ElevatorScrew", "ElevatorPulley"), up, 1.0)
+    Move("nut and its yoke to the elevator's post, rail and pulley", DeckAt(low, ("ScrewNut", "NutYoke")),
+         M.FixedParts("ElevatorPost", "ElevatorRail", "ElevatorPulley"), up, 1.0)
     top = I.Lifts["CarriageTop"]
     carriages = {n: M.At(s, 0, 0, top) for n, s in M.Carriages.items()}
     level = dict(DeckAt(0.0), Carried=M.MaskAt(yPass, m.Seat()))
     Move("the lifts' carriages past the deck and its mask, any heights", carriages,
          {n: M.At(s, 0, 0, 200.0) for n, s in level.items()}, V(0, 0, -top), 2.0)
-    Move("the lifts' carriages to the elevator, any height", carriages, M.FixedParts("Elevator"), V(0, 0, -top), 1.0)
+    Move("the lifts' carriages to the elevator, any height", carriages, M.FixedParts("Elevator"), V(0, 0, -top), 2.0)
     onDeck = {"Carried": M.MaskAt(yPass, m.Seat())}
     for rack in "BA":
         name, y = "cassette B" if rack == "B" else "rack A", m.MaskY[rack]
@@ -244,7 +246,7 @@ def DeckTravel():
         Move("any tooth of %s to the carried mask" % name, teeth, onDeck, down, I.PayNominal)
         for seat in "BA":
             Move("any mask of %s to the blades, seat %s" % (name, seat), one, Blades(m.ForkAt(yPass, seat), 0.0),
-                 V(0, 0, -60.0), 1.0)
+                 V(0, 0, -60.0), need["BladeToMaskBelow"])
     for seat in "BA":
         Move("blades to everything fixed, mask on seat %s" % seat, Blades(m.ForkAt(yPass, seat), low), around, up, 2.0)
 
@@ -268,7 +270,7 @@ def CassetteOut():
     parts.update({"Comb" + s: M.Comb("B", s) for s in ("Lobe", "Plain")})
     parts.update({k: s for k, s in M.RackTies().items() if k.startswith("Cassette")})
     beside = {k: s for k, s in Surroundings().items() if k.startswith(("Lift", "Elevator", "Far", "GantryFront", "Stack"))}
-    Move("cassette B to the lifts, elevator, rod and front members", parts, beside, V(0, 0, 280.0), 1.5)
+    Move("cassette B to the lifts, elevator, rod and front members", parts, beside, V(0, 0, 280.0), 2.0)
 
 
 def Main():

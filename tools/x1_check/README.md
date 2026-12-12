@@ -12,6 +12,7 @@ and run these tools on it.
 | `x1_bom_lib.py` | The BoM: `Bom([subs]).Build().Write(csv, txt, json)`, `Diff(csv, reference_csv, txt)` |
 | `make_payloads.py` | Builds the real mask and cartridge solids in `payloads/` from `tools/build_filter_cartridge.py` |
 | `x1_fixtures.py`, `run_fixtures.py` | Known-bad cases and their corrected twins, run through the whole checker |
+| `run_rules.py` | One known-bad case for every rule of the checker, and a proof that no rule is without one |
 | `run_sweep_test.py` | The swept check against known answers and brute force |
 | `run_bom_selftest.py` | The BoM rules on a demo subassembly |
 
@@ -32,6 +33,7 @@ Open a terminal in this folder and run the tests. On Windows, `freecadcmd` is
 
 ```
 freecadcmd run_fixtures.py
+freecadcmd run_rules.py
 freecadcmd run_bom_selftest.py
 freecadcmd run_sweep_test.py
 ```
@@ -39,6 +41,7 @@ freecadcmd run_sweep_test.py
 | Test | Time | Expected |
 |---|---|---|
 | `run_fixtures.py` | about 1 min | `FIXTURES: 48 of 48 as expected` |
+| `run_rules.py` | about 1 min | `RULES: all as expected` |
 | `run_bom_selftest.py` | seconds | `SELFTEST: all rules hold` |
 | `run_sweep_test.py` | about 11 min, or seconds with the environment variable `SWEEP_QUICK=1` | `SWEEP TEST: all as expected` |
 
@@ -109,8 +112,8 @@ The log (`log=`) gets one line per stage and per swept segment, so a long run ca
 ## What the checker proves, and what it does not
 
 Proves:
-- That the required states were there: full stacks, each drive's whole travel, the lowest slots, and X1's
-  moves while the head presses.
+- That the required states were there: full stacks, each drive's whole travel, the fork's ways in and out of the
+  racks, the recovery heights, and X1 beside the head at the press and at both cartridge stacks.
 - Every pair of items, screws, nuts and washers included, in every state. An overlap passes only for an
   explicit `contact(a, b, reason, max_mm3)`, or for a screw in its own joint (allowance computed from the joint).
 - Every payload keeps 2.000 nominal, with no slack, and 1.0 worst case after the tolerance chains. The report
@@ -127,11 +130,14 @@ Proves:
   design clash filed as OWED is a CONFLICT.
 
 Does not prove (read the report with these in mind):
+- **Two parts that are no payloads are only checked for overlap, over 0.01 mm3.** They need no gap: two moving parts
+  0.01 apart pass. Give running clearances as a `margin`, or check them by hand.
 - Tolerances are process defaults, all ASSUMED and listed as OWED, unless a part gives its own `tol`.
 - Thread geometry is not modeled. Engagement comes from the screw's length and the hole records. A tapped hole is
   its tap drill.
-- Switch plunger travel is not checked against the D2F's PT and OT. List the switch-to-flag contact with the
-  overlap you designed.
+- A home switch must be touched by its flag at home, or change state within 0.5 of a home edge. Its own travel (the
+  D2F's PT, OT and the spread of its trip point) is not checked. List the switch-to-flag contact with the overlap you
+  designed.
 - A listed contact that slides is sampled by volume every 1.0 of travel, not swept.
 - Strength is checked only where a sub gives `load_N` (strip) or a `margin` (anything else).
 - Kinematics are joint-space interpolations between states. A real trajectory that leaves that path (an S-curve
@@ -155,6 +161,13 @@ with a rotation (a different, sampled check).
   and 12 of 13 in set C. The one it gets right has only flat faces.
 - **Random:** 211 pairs against brute force along the travel. No gap was overstated by more than 0.0002, and no clash
   was missed.
+
+`run_rules.py`:
+- Two small correct models, and small variants just inside a limit, must pass with 0 FAIL.
+- Each known-bad case changes one thing and must produce that rule's own message.
+- The test then reads the checker's source. If any message the checker can file was not triggered by a case, it fails.
+  So a new rule needs a new case, and a rule that someone switches off is noticed.
+- The numbers a report must give (gaps, tolerance chains, motor margins, assumptions) are looked for as well.
 
 `run_fixtures.py`:
 

@@ -38,6 +38,7 @@ Repo = FindRepo()
 PayloadDir = os.path.join(Here, "payloads")
 
 # ====================================================================== rules and data
+RingFull = 0.9995           # a wall or edge ring counts as whole from this share of its volume (numerical noise only)
 Eps = 0.01                  # mm3: an overlap below this is numerical noise (touching faces)
 PayRule = 2.0               # every payload keeps 2.000 nominal to everything but its listed contacts
 PayWorstMin = 1.0           # and 1.0 after the tolerance chains
@@ -115,14 +116,25 @@ X1Profile = OrderedDict([
     ("spent_stack_full", dict(count=41, why="the same for S")),
     ("deck_travel_past_full_stacks", dict(count=82, swept=True, why="the deck, its nut, yoke, block and bracket pass both "
                                           "full stacks at every height")),
-    ("fork_in_lowest_slot_B", dict(joints=True, why="the deck's lowest parts near the coupling and the base")),
-    ("fork_in_lowest_slot_A", dict(joints=True, why="the same, in rack A")),
-    ("fork_raised_in_slot", dict(joints=True, why="the blade and its ledge against the whole comb, fork in and lifted")),
-    ("head_press_nearest_tower", dict(joints=True, why="the head at the press pose nearest the tower, against every standing "
-                                                       "part")),
-    ("deck_travel_during_press", dict(joints=True, swept=True, why="the deck may stand at any height while the head presses")),
-    ("fork_travel_during_press", dict(joints=True, swept=True, count=1, carrier=True, why="so may a mask, anywhere on its way to the deck")),
+    ("deck_travel_with_B_mask", dict(count=1, carrier=True, joints=True, swept=True, why="a cassette B mask on the fork at its "
+                                     "own home, at every height")),
+    ("deck_travel_with_A_mask", dict(count=1, carrier=True, joints=True, swept=True, why="the same for a rack A mask")),
+    ("head_press_path", dict(joints=True, why="the head over its whole press path, against every standing part")),
+    ("deck_travel_during_press", dict(joints=True, swept=True, why="the deck may stand at any height when the head comes down")),
+    ("fork_travel_during_press", dict(joints=True, swept=True, count=1, carrier=True, why="so may a mask, anywhere on its way "
+                                      "to the deck")),
+    ("head_at_fresh_pick", dict(joints=True, times=2, why="the head down at F with the deck as high as the rule allows, empty "
+                                "and with a mask waiting")),
+    ("head_at_spent_release", dict(joints=True, times=2, why="the same at S")),
 ])
+# and in the lowest, a middle and the top slot of each rack (the slots between repeat at the same pitch)
+for _r in "BA":
+    for _s in ("lowest", "middle", "top"):
+        X1Profile["slot_%s_%s_lift" % (_r, _s)] = dict(joints=True, swept=True, why="the deck's lift with the fork at full depth")
+        X1Profile["slot_%s_%s_empty" % (_r, _s)] = dict(joints=True, swept=True, times=3, why="the empty fork's way at the "
+                                                        "insertion height and at both ends of the lower recovery band")
+        X1Profile["slot_%s_%s_mask" % (_r, _s)] = dict(joints=True, swept=True, times=3, count=1, carrier=True, why="the loaded "
+                                                       "fork's way at the raised height and at both ends of the upper recovery band")
 
 
 def Profile2020(axis, a0, a1, c1, c2):
@@ -968,7 +980,7 @@ class World(object):
         for k, p in self.Parts.items():
             if p.Mover not in self.Movers:
                 self.Errors.append("part %s: mover '%s' not defined" % (k, p.Mover))
-                continue
+                p.Mover = "fixed"                            # reported; the rest of the check still runs
             self.Items[k] = Item(k, "part", p.Solid, p.Mover, ref=(p.Proc == "ref"))
         self.NutSeat = {}
         for k, f in self.Fasts.items():
@@ -1525,10 +1537,11 @@ class Checker(object):
                         w0 = max(w0, float(h.Cbore[1]))
                     elif h.Op == "csk":
                         w0 = max(w0, (FastData[h.Size]["Fhcs"] - h.Dia) / 2.0 + 0.1)
-                    full = math.pi * ((r + w) ** 2 - r ** 2) * max(s1 - w0 - 0.04, 0.0)
+                    full = math.pi * ((r + w) ** 2 - (r + 0.01) ** 2) * max(s1 - w0 - 0.04, 0.0)
                     if full > 1e-6:
                         vr, err = SafeCommonVol(Tube(r + 0.01, r + w, h.P, h.Axis, w0 + 0.02, s1 - 0.02), sol)
-                        if vr is not None and vr < 0.98 * full:
+                        if vr is None or vr < RingFull * full:
+                            vr = vr or 0.0
                             bad.append("wall under %.1f round the hole (%.0f%% of the ring)" % (w, 100.0 * vr / full))
                 if h.Depth is not None and sp[1] < float(h.Depth) - 0.05:
                     bad.append("blind depth %.2f but the material ends at %.2f" % (float(h.Depth), sp[1]))
@@ -1800,8 +1813,9 @@ class Checker(object):
                         ring = Tube(h.Dia / 2 + 0.01, 2 * t + h.Dia / 2, h.P, h.Axis, -0.5, t + 0.5)
                         vr, _ = SafeCommonVol(ring, p.Solid)
                         full = math.pi * ((2 * t + h.Dia / 2) ** 2 - (h.Dia / 2 + 0.01) ** 2) * t
-                        if vr is not None and vr < 0.97 * full and h.Op != "slot":
-                            bad.append("hole %s under 2 t of sheet to an edge (%.0f%%)" % (hid, 100 * vr / full))
+                        if h.Op != "slot" and (vr is None or vr < RingFull * full):
+                            bad.append("hole %s under 2 t of sheet to an edge or another cut (%.1f%% of the ring)" % (
+                                hid, 100 * (vr or 0.0) / full))
                         if h.Op == "tap":
                             if h.Size not in TapSizes.get(p.Stock, ()):
                                 bad.append("hole %s: %s tap not offered in %s" % (hid, h.Size, p.Stock))
@@ -1811,13 +1825,13 @@ class Checker(object):
                         if h.Op == "pem" and h.Pem and h.Pem[0] in PemData:
                             e = PemData[h.Pem[0]]["edge"]
                             ve, _ = SafeCommonVol(Cyl(e, h.P, h.Axis, -0.5, t + 0.5), p.Solid)
-                            if ve is not None and ve < 0.97 * (math.pi * e * e * t - math.pi * (h.Dia / 2) ** 2 * t):
+                            if ve is None or ve < RingFull * (math.pi * e * e * t - math.pi * (h.Dia / 2) ** 2 * t):
                                 bad.append("hole %s: %s under %.2f from an edge" % (hid, h.Pem[0], e))
                         for a, b in p.BendLines:
                             dmin = Part.LineSegment(a, b).toShape().distToShape(
-                                Part.LineSegment(h.P - h.Axis, h.P + h.Axis * (t + 1)).toShape())[0]
+                                Part.LineSegment(h.P - h.Axis, h.P + h.Axis * (t + 1)).toShape())[0] - h.Dia / 2.0
                             if dmin < BendKeep.get(p.Stock, 6.0) - 0.05:
-                                bad.append("hole %s %.1f from a bend (min %.1f)" % (hid, dmin, BendKeep.get(p.Stock, 6.0)))
+                                bad.append("hole %s: its edge is %.1f from a bend's centre line (min %.1f)" % (hid, dmin, BendKeep.get(p.Stock, 6.0)))
             elif p.Proc == "print":
                 msg = "%.0f x %.0f x %.0f" % (dims[2], dims[1], dims[0])
                 if dims[1] > P1SBed or dims[0] > P1SBed:
@@ -1839,6 +1853,39 @@ class Checker(object):
         p = self.W.Parts[pid]
         return p.Solid.Volume * Rho.get(p.Mat, 0.0)
 
+    def HomeEdges(self, mid, dr, bad):
+        """A mover that homes in mid travel on switch edges: home_edges=[(switch, flag, joint value), ...]. 0.5 to one side
+        of each edge the flag must press the switch, 0.5 to the other side it must not; its ends keep the StopGapEnd rule."""
+        states = list(self.W.States.values())
+        for sw, flag, at in dr["home_edges"]:
+            if sw not in self.W.Parts or flag not in self.W.Parts:
+                bad.append("home edge at %.2f names part '%s' or '%s', which is not defined" % (float(at), sw, flag))
+                continue
+            on = []
+            for v in (float(at) - 0.5, float(at) + 0.5):
+                J = dict(states[0].Joints)
+                J[mid] = v
+                on.append(self.W.ItemWorld(self.W.Items[flag], J).distToShape(self.W.ItemWorld(self.W.Items[sw], J))[0] <= HomeTouch)
+            self.R.Out("drives", "  %s home edge at %.2f: flag %s on switch %s %s 0.5 below, %s 0.5 above" % (
+                mid, float(at), flag, sw, "pressed" if on[0] else "free", "pressed" if on[1] else "free"))
+            if on[0] == on[1]:
+                bad.append("no switch edge at %.2f: the flag %s is %s the switch %s on both sides of it" % (
+                    float(at), flag, "on" if on[0] else "off", sw))
+        vs = [(float(s.Joints.get(mid, 0.0)), s) for s in states]
+        lo, hi = dr["ends"][0], dr["ends"][1]
+        for x in (lo, hi):
+            if x not in self.W.Parts:
+                bad.append("drive names end stop '%s', which is not defined" % x)
+                return
+        kids = [k for k, p in self.W.Parts.items() if mid in self.W.Chain(p.Mover)]
+        for v, s in (min(vs, key=lambda t: t[0]), max(vs, key=lambda t: t[0])):
+            for st in (lo, hi):
+                gg = min([self.W.ItemWorld(self.W.Items[k], s.Joints).distToShape(self.W.ItemWorld(self.W.Items[st], s.Joints))[0]
+                          for k in kids] or [1e9])
+                if gg < StopGapEnd - 1e-9:
+                    bad.append("at %s (joint %.2f, an end of its travel) it is %.3f from end stop %s (min %.1f)" % (
+                        s.Key, v, gg, st, StopGapEnd))
+
     def CheckDrives(self):
         states = list(self.W.States.values())
         for mid, m in self.W.Movers.items():
@@ -1848,13 +1895,17 @@ class Checker(object):
             cid = "drive:" + mid
             bad = []
             for k in ("motor", "kind", "home", "ends"):
+                if k == "home" and dr.get("home_edges"):
+                    continue                                 # a home in mid travel: switch edges, no stop
                 if k not in dr or not dr[k]:
                     bad.append("drive has no '%s'%s" % (k, ": it cannot home" if k == "home" else
                                                         (": nothing stops it at its ends" if k == "ends" else "")))
             if m.Joint[0] == "fixed":
                 bad.append("a driven mover with a fixed joint")
             vals = [(float(s.Joints.get(mid, 0.0)), s) for s in states]
-            if not bad:
+            if not bad and dr.get("home_edges"):
+                self.HomeEdges(mid, dr, bad)
+            elif not bad:
                 sw, stop, flag, hs = dr["home"]
                 lo, hi = dr["ends"][0], dr["ends"][1]
                 for x in (sw, stop, flag, lo, hi):
@@ -1862,14 +1913,17 @@ class Checker(object):
                         bad.append("drive names part '%s', which is not defined" % x)
                 if hs not in self.W.States:
                     bad.append("home state '%s' not defined" % hs)
-            if not bad:
+            if not bad and not dr.get("home_edges"):
                 Sh = self.W.States[hs]
                 hv = float(Sh.Joints.get(mid, 0.0))
                 fw = self.W.ItemWorld(self.W.Items[flag], Sh.Joints)
                 gs = fw.distToShape(self.W.ItemWorld(self.W.Items[stop], Sh.Joints))[0]
                 if gs > HomeTouch:
                     bad.append("at home (%s) the flag %s is %.3f off its home stop %s (max %.2f)" % (hs, flag, gs, stop, HomeTouch))
-                swv = fw.common(self.W.ItemWorld(self.W.Items[sw], Sh.Joints)).Volume
+                Ws = self.W.ItemWorld(self.W.Items[sw], Sh.Joints)
+                swv, gw = fw.common(Ws).Volume, fw.distToShape(Ws)[0]
+                if gw > HomeTouch:
+                    bad.append("at home (%s) the flag %s is %.3f off its switch %s: it never presses it" % (hs, flag, gw, sw))
                 self.R.Out("drives", "  %s home %s: flag %s to stop %.3f, on switch %s %.3f mm3 (list it as a contact)" % (
                     mid, hs, flag, gs, sw, swv))
                 vmin, vmax = min(v for v, s in vals), max(v for v, s in vals)
@@ -2001,20 +2055,33 @@ class Checker(object):
             if not have:
                 self.R.Fail("cover:" + nm, "required cover %s is missing: %s" % (nm, rq["why"]))
                 continue
-            c, need, keys, _ = have[0]
-            if need < rq.get("count", 0):
-                self.R.Fail("cover:" + nm, "cover %s asks for %d payloads, the X1 profile needs %d" % (nm, need, rq["count"]))
-            if rq.get("swept") and not c.Swept:
-                self.R.Fail("cover:" + nm, "cover %s must be swept=(mover, low, high)" % nm)
-            if rq.get("carrier") and not getattr(c, "Carrier", None):
-                self.R.Fail("cover:" + nm, "cover %s must name its carrier: a mask in a rack is not a mask on the fork" % nm)
-            if rq.get("joints") and not c.Joints:
-                self.R.Fail("cover:" + nm, "cover %s must name its joint values" % nm)
-            # states count once per pose: the same pose under two names is one state
-            poses = set(tuple(sorted((m, round(float(v), 3)) for m, v in St[k].Joints.items() if float(v))) for k in keys)
-            if len(poses) < rq.get("states", 0):
-                self.R.Fail("cover:" + nm, "cover %s has %d different poses, the X1 profile needs %d" % (
-                    nm, len(poses), rq["states"]))
+            # 'times': that many covers of this name, each at other joint values or with other payloads
+            kinds = set((tuple(sorted((m, round(float(v), 3)) for m, v in h[0].Joints.items())), tuple(h[0].Payloads)) for h in have)
+            if len(kinds) < rq.get("times", 1):
+                self.R.Fail("cover:" + nm, "cover %s is given for %d different conditions, the X1 profile needs %d: %s" % (
+                    nm, len(kinds), rq["times"], rq["why"]))
+            for c, need, keys, _ in have:
+                self.ProfileCover(nm, rq, c, need, keys)
+        self.CheckTravel(profile)
+
+    def ProfileCover(self, nm, rq, c, need, keys):
+        St = self.W.States
+        if need < rq.get("count", 0):
+            self.R.Fail("cover:" + nm, "cover %s asks for %d payloads, the X1 profile needs %d" % (nm, need, rq["count"]))
+        if rq.get("swept") and not c.Swept:
+            self.R.Fail("cover:" + nm, "cover %s must be swept=(mover, low, high)" % nm)
+        if rq.get("carrier") and not getattr(c, "Carrier", None):
+            self.R.Fail("cover:" + nm, "cover %s must name its carrier: a mask in a rack is not a mask on the fork" % nm)
+        if rq.get("joints") and not c.Joints:
+            self.R.Fail("cover:" + nm, "cover %s must name its joint values" % nm)
+        # states count once per pose: the same pose under two names is one state
+        poses = set(tuple(sorted((m, round(float(v), 3)) for m, v in St[k].Joints.items() if float(v))) for k in keys)
+        if len(poses) < rq.get("states", 0):
+            self.R.Fail("cover:" + nm, "cover %s has %d different poses, the X1 profile needs %d" % (
+                nm, len(poses), rq["states"]))
+
+    def CheckTravel(self, profile):
+        St = self.W.States
         # a driven mover is checked over its whole travel only if the states reach both ends of it
         for m, r in self.W.Movers.items():
             if not r.Drive:

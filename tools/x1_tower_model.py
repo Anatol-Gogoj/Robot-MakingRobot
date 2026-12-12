@@ -320,7 +320,7 @@ def BuildDeck():
     out["Plate"] = Box(bx - 50.0, bx + 62.0, 138.0, 263.0, -37.0, -33.8)
     for k, y in enumerate((139.6, 259.0)):
         out["Rib%d" % (k + 1)] = Box(274.0, 382.0, y, y + X["RibT"], -37.0 - X["RibH"], -37.0)
-    out["ForkMotor"] = Box(bx - 21.0, bx + 21.0, 199.0, 241.0, -58.0, -37.0)
+    out["ForkMotor"] = Box(bx - 21.0, bx + 21.0, 180.0, 222.0, -58.0, -37.0)
     (bx0, bx1), (y0, y1), (sx, sy) = X["BlockX"], X["BlockY"], X["ScrewAxis"]
     (r0, r1), (z0, z1) = X["RailY"], X["YokeRelZ"]
     out["RailBlock"] = Box(bx0, bx1, y0, y1, *X["BlockRelZ"]).cut(
@@ -333,7 +333,7 @@ def BuildDeck():
         CylZ(4.2, sx, sy, -80.0, 5.0))
     z0, z1 = X["BushingRelZ"]
     out["FarBushing"] = CylZ(X["BushingR"], rx, ry, z0, z1).cut(CylZ(X["RodR"], rx, ry, z0 - 1, z1 + 1))
-    housing = Box(240.0, 255.18, ry - 11.0, ry + 11.0, z0 + 4.0, z1 - 4.0).fuse(
+    housing = CylZ(X["HousingR"], rx, ry, z0 + 4.0, z1 - 4.0).common(Box(230.0, 255.18, ry - 20.0, ry + 20.0, z0, z1)).fuse(
         Box(255.18, 272.0, ry - 11.0, ry + 11.0, -50.0, -37.0))
     out["FarHousing"] = housing.cut(CylZ(X["BushingR"], rx, ry, z0 - 1, z1 + 1))
     return out
@@ -384,7 +384,7 @@ def BuildFixed():
     top = I.Members["FrontMiddle"][5]
     rod = CylZ(X["RodR"], rx, ry, X["RodFootZ"], top)
     out["FarRod"] = rod
-    out["FarFoot"] = Box(240.0, 259.8, ry - 11.0, ry + 11.0, 0.0, 22.0).cut(rod)
+    out["FarFoot"] = Box(240.0, 259.8, ry - 11.0, ry + 11.0, 0.0, X["FootTop"]).cut(rod)
     (a0, a1), (y0, y1), r, t = X["TieArmX"], X["TieY"], X["TieEyeR"], X["TieT"]
     edge = [V(a0, y0, top), V(a1, y0, top), V(a1, ry, top), V(rx - r, ry, top), V(a0, ry - r, top)]
     arm = Part.Face(Part.makePolygon(edge + edge[:1])).extrude(V(0, 0, t))
@@ -448,10 +448,11 @@ def LoadHeadLow():
 _HeadLow = None
 
 
-def HeadLow(trim=True, dz=0.0, dx=0.0, dy=0.0, turn=0.0):
-    """The head's low parts over the presented mask: the mounted head turns its 0 deg lobe toward -X."""
+def HeadLow(trim=True, dz=0.0, dx=0.0, dy=0.0, turn=0.0, at=None):
+    """The head's low parts over the presented mask, or with the ring face at (x, y, z): the mounted head turns its
+    0 deg lobe toward -X."""
     global _HeadLow
     if _HeadLow is None:
         _HeadLow = LoadHeadLow()
-    return {n: At(Turned(s, 180.0 + turn), X["MaskX"] + dx, X["PassY"] + dy,
-                  X["PresentZ"] + Levels["RingFace"] + dz) for n, s in _HeadLow[trim].items()}
+    x, y, z = at or (X["MaskX"], X["PassY"], X["PresentZ"] + Levels["RingFace"])
+    return {n: At(Turned(s, 180.0 + turn), x + dx, y + dy, z + dz) for n, s in _HeadLow[trim].items()}

@@ -101,7 +101,7 @@ def Run(post, deck, rib=X["RibH"], rodD=2 * X["RodR"], tie=None, postTie=0.0, sl
     right = mirror(X["BuildX"] + X["BladeXPlain"] - X["BladeT"] / 2)
     edge = 257.5
     f = Frame()
-    zPlate, zBlock, zBushing = deck - 35.0, deck + sum(X["BlockRelZ"]) / 2, deck + 6.0 + sum(X["BushingRelZ"]) / 2
+    zPlate, zBlock, zBushing = deck - 35.0, deck + sum(X["BlockRelZ"]) / 2, deck + sum(X["BushingRelZ"]) / 2
     xPost = sum(X["PostX"]) / 2
     xBlock = sum(X["BlockX"]) / 2
     foot, beside, top = f.Node(xPost, 20.0), f.Node(xPost, zBlock), f.Node(xPost, X["PostTop"])
@@ -126,7 +126,7 @@ def Run(post, deck, rib=X["RibH"], rodD=2 * X["RodR"], tie=None, postTie=0.0, sl
         at[x], last = n, n
     if rodD:
         bend = ESteel * math.pi * rodD ** 4 / 64
-        a, b, c = f.Node(rodX, 20.0), f.Node(rodX, zBushing), f.Node(rodX, 349.0)
+        a, b, c = f.Node(rodX, X["FootTop"]), f.Node(rodX, zBushing), f.Node(rodX, 349.0)
         for dof in range(3):
             f.Spring(a, None, dof, Rigid)
         f.Beam(a, b, bend)
@@ -158,7 +158,7 @@ def Main():
     high = X["PresentZ"] - X["BladeH"] + X["TabBottom"]
     cases = (("no rod, flat plate", dict(rodD=0.0, rib=0.0)), ("ribs only", dict(rodD=0.0)),
              ("rod only, flat plate", dict(rib=0.0)), ("the concept: rod and ribs", {}),
-             ("the concept at mid travel", dict(deck=210.0)), ("the concept at the lowest slot", dict(deck=82.4)),
+             ("the concept at mid travel", dict(deck=210.0)), ("the concept at the lowest slot", dict(deck=80.6)),
              ("the concept, tie half as stiff", dict(tie=TieStiffness() / 2)),
              ("the concept, rod's top not tied", dict(tie=0.0)),
              ("the concept, bushing free to slide in x", dict(slides=True)),

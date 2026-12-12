@@ -14,8 +14,8 @@ on its own lift.
 |---|---|
 | Capacity | 39 masks at a pitch of 11.7: cassette B 22 (front, lifts out), rack A 17 (rear); 41 cartridges per stack |
 | Mask | one print without supports: today's mask plus four tabs, one hole, one slot and four notches |
-| Presentation to the head | mask axis X 330.78, y 205.6; mask bottom at h 343.05 |
-| Checks | 164 at fixed positions and 114 movements, 0 FAIL, against the cartridge lifts' real solids (section 6) |
+| Presentation to the head | mask axis X 330.78, y 208.6; mask bottom at h 343.05 |
+| Checks | 195 at fixed positions and 115 movements, 0 FAIL; one gap at the fresh cartridge pick is OPEN (section 6) |
 | Cost | ESTIMATE: about $2,080 as designed, about $1,370 with cheaper parts (section 7) |
 
 Lengths are in mm. X is machine X, y runs from the inner face of the gantry's front lower member toward the rear, and h is
@@ -26,7 +26,7 @@ the height above the bench. In the mask's own frame, z 0 is the stencil's bottom
 ## 1. How a mask moves
 
 1. The deck stops with the fork's nubs 1.45 under the tabs of the chosen mask.
-2. The fork slides in: 131.1 into cassette B, or 135.4 into rack A. Each blade has one seat per rack, 29.6 apart.
+2. The fork slides in: 134.1 into cassette B, or 132.4 into rack A. Each blade has one seat per rack, 29.6 apart.
 3. The deck rises 4.3. The nubs enter the mask's hole and slot, and the mask rises 1.85 off its rack.
 4. The fork slides out, and the deck carries the mask up to the head.
 
@@ -63,7 +63,7 @@ to the rack whose seat it lies on. The pick from rack A is in
 - **Ordering the blades.** SendCutSend refused a bare blade as too narrow: its smallest part in this sheet is
   0.25 x 0.375 in. Both blades are therefore drawn in one carrier sheet and snapped out after cutting. The carrier has no
   quote yet.
-- **Other blades cost masks:** bar stock 1.5 x 4 gives 36 masks, 1/16 x 3/16 in key stock 34, and wider laser cut blades 36
+- **Other blades cost masks:** bar stock 1.5 x 4 gives 36 masks, 1/16 x 3/16 in key stock 34, and wider laser cut blades 37
   or 32. All are in the check report.
 - **Ledge.** A .020 in stainless wire bonded along each blade holds its tail down in the shoes. It clears the racks by 1.0.
 
@@ -86,10 +86,10 @@ How far the deck's far edge moves, from
 | | Own weight | Head crash, 110 N (assumed) |
 |---|---|---|
 | No rod, flat plate (the first layout) | 0.08 to 0.12 | 1.9 to 2.7 |
-| **Rod, ribs and narrow tie, at the presentation** | 0.02 to 0.03 | 0.30 to 0.41 |
-| The same at mid travel, the worst height | 0.02 to 0.03 | 0.30 to 0.46 |
-| The 8 mm rod without a tie | 0.03 to 0.07 | 0.52 to 1.18 |
-| A 12 mm rod without a tie | 0.03 to 0.05 | 0.40 to 0.77 |
+| **Rod, ribs and narrow tie, at the presentation** | 0.02 to 0.03 | 0.30 to 0.42 |
+| The same at mid travel, the worst height | 0.02 to 0.03 | 0.30 to 0.47 |
+| The 8 mm rod without a tie | 0.03 to 0.07 | 0.52 to 1.17 |
+| A 12 mm rod without a tie | 0.02 to 0.05 | 0.40 to 0.76 |
 
 - Without a tie the rod leans on its foot alone. The model takes that foot as rigid, but the base rail under it would twist,
   so the real movement would be larger.
@@ -107,17 +107,20 @@ How far the deck's far edge moves, from
 
 The pitch rests on ASSUMED tolerances that add up linearly: 0.13 per laser cut part, and 0.20 each for the mask, the deck,
 the fork and cassette B. If the first prints and bench runs measure 0.10, 0.05, 0.10 and 0.10 for those four, racks cut again
-at a pitch of 10.7 hold 42 masks within the same height. The masks would not change.
+at a pitch of 10.7 hold 43 masks within the same height. The masks would not change.
 
 ## 6. Checks
 
 | Report | What it checks |
 |---|---|
-| [`19-00_X1_tower_v01_checks.txt`](../../CAD/19_x1_tower/19-00_X1_tower_v01_checks.txt) | the model's solids at fixed positions, and every solid against every other with the deck at every slot |
+| [`19-00_X1_tower_v01_checks.txt`](../../CAD/19_x1_tower/19-00_X1_tower_v01_checks.txt) | gaps at fixed positions, and overlaps among the tower's parts with the deck at every slot |
 | [`19-00_X1_tower_v01_motion_checks.txt`](../../CAD/19_x1_tower/19-00_X1_tower_v01_motion_checks.txt) | the gaps along each whole movement, at 6 of the 39 slots, plus the deck's travel, the lifts' carriages at any height, the head coming down and cassette B lifting out |
 
 The rule for a mask is 2.0 to everything by the drawing, and 1.0 with every tolerance against it. The fits between the head
 and the tabs, the strip's edge and the cartridge lifts' lowest plate are exceptions.
+
+**OPEN: the head is too close to the fresh lift when it takes a cartridge.** With its ring face at h 342, its legs pass the top of
+the lift's rail and rail plate at 0.33, and its lead-in fingers a beam housing at 1.6. Both need 2.0. The lift has to change.
 
 | Gap | By the drawing | With the head 1 mm and 2 deg off |
 |---|---|---|
@@ -128,28 +131,23 @@ and the tabs, the strip's edge and the cartridge lifts' lowest plate are excepti
 | Mask to the strip's left edge | 0.19 | |
 | Mask to the cartridge lifts' lowest plate, in plan only: it lies below the masks | 1.82 | |
 
-**Press.** The chuck turns the substrate for stamping (owner, 2026-12-11, #339), so the head never presses toward the tower.
-Where it presses depends on the device layout. The pose nearest the tower is X 166, y 293; every other one lies farther away.
-There, with the head's whole height straight above:
+**Press.** The chuck turns the substrate for stamping (owner, 2026-12-11, #339), so the head never presses toward the tower. The
+head's planned axis is X 166.1, y 208.8 at the outer press, then along y to 293.7 on its way to the rear, and X 116, y 251 at the
+center press. With the head's whole height straight above the outer press and that way:
 
 | From the head to | Gap |
 |---|---|
-| A mask anywhere on its way | 3.5 |
-| Stored masks / racks and their ties | 5.6 / 6.1 |
-| The deck, at any height | 7.7 |
-| The rod, its foot and tie | 69.5 |
+| A mask anywhere on its way | 3.4 |
+| The deck and the bushing's housing, at any height | 3.7 |
+| Stored masks / racks and their ties | 5.4 / 5.8 |
+| The rod, its foot and tie | 6.9 |
 
-The pose is planned, and the chuck's height (h 227.7) comes from a 3D scan; neither is measured.
+At the center press every gap is over 50. The positions are planned and wait on a tape reading; the chuck's height (h 227.7)
+comes from a 3D scan.
 
-**What the first version of these checks missed.** An independent review found that the elevator's post stood inside the fresh
-cartridge stack, and that its nut passed through a full spent stack, while the reports read 0 FAIL. Three gaps hid that:
-
-- No check compared the fixed parts with each other, and the spent stack was drawn only partly full.
-- The deck's block, bracket, yoke and nut were left out of the movement check without saying so.
-- Simple rods and one collar stood in for the cartridge lifts.
-
-The elevator has moved since, the racks' ties are higher and the ledge wire is thinner. The checks now compare every solid with
-every other, use the lifts' real solids with both stacks full, and run the fork loaded as well as empty.
+**What the reports cover.** The overlap check compares the base frame, the gantry members, the elevator, the rod, the racks, the
+cartridge lifts, two full stacks and every deck part. The movement check covers the blades, the masks, the lifts' carriages and
+the head. An earlier layout passed narrower checks although the elevator's post stood inside the fresh stack; a review found it.
 
 Not covered: the fork in its own shoes and pinions, the deck on its own rail, rod and screw, and the fits inside the cartridge
 lifts.
@@ -158,7 +156,8 @@ lifts.
 
 **Every figure here is an ESTIMATE of 2026-12-11.** Only the four rack combs have a vendor quote behind them. Masks,
 cartridges, tax and labor are not included. The estimate is older than the last design changes: it carries an allowance for the
-far side guide, a guess for the fork's blades, and nothing for the deck's ribs.
+far side guide, a guess for the fork's blades, and nothing for the deck's ribs. The quoted combs had an
+earlier shape.
 
 | | Low | Expected | High |
 |---|---|---|---|
@@ -175,18 +174,24 @@ $5,104.23 before shipping and tax ([summary](../BOM_PURCHASE_2026-12-08_summary.
 2. **Gripper-B needs a trim.** On the lobe beside the fork, the fingers and the saddle are cut back to r 66 from 1.5 under the
    ring's face down. Without it the left blade has only 0.36 to 0.50 of room.
 3. **The head needs a keep-out zone** for the rod and its tie. Both stand inside the space the lowered head sweeps.
-4. **The presentation must be taught by jogging.** The frame's numbers come from tape and scan.
-5. **The front middle member's height** must be set before the rod's. This tie works with the member's top face between h 328.9
+4. **The deck must stand low while the head visits a cartridge stack:** its datum at h 327.92 or lower, against 339.92 at the
+   presentation. Higher up, the deck or a waiting mask comes too close to the head. No mask may leave cassette B's top slot
+   during a fresh pick, and the head must not bring a mask to either stack.
+5. **The presentation must be taught by jogging.** The frame's numbers come from tape and scan.
+6. **The front middle member's height** must be set before the rod's. This tie works with the member's top face between h 330.9
    and 358.8 (now 355); the control box's lift-out needs its underside at h 330.5 or higher.
-6. **The prep towers' seats must take the mirrored mask** and its 136.3 wide outline. Masks printed before the change do not
+7. **The prep towers' seats must take the mirrored mask** and its 136.3 wide outline. Masks printed before the change do not
    fit X1.
-7. **OWED:** the footprint of the spin coater module's adjustable extrusions at its new place, before the rod's foot is fixed.
-8. **OWED:** the Z carriage above Gripper-B (#349). It passes the tie's height during a press.
+8. **OWED:** the footprint of the spin coater module's adjustable extrusions at its new place, before the rod's foot is fixed.
+9. **OWED:** the Z carriage above Gripper-B (#349). It passes the tie's height during a press.
 
 ## 9. Still to design
 
 - The axes, pins, drivers and firmware. X1 has four motors (elevator, fork, two cartridge lifts); the belt towers have two.
-- The place of the elevator's motor, its belt and the screw's bearings.
+- The fresh lift's rail and beam housing under the head (section 6).
+- The place of the elevator's motor, its belt and the screw's bearings. The nut's yoke passes the rail and the post at 1.0, with
+  no tolerance counted yet.
+- What the fork and the deck do after a reset or a power loss in the middle of a pick, and the room that takes in the racks.
 - Fasteners, the base frame's mount, cassette B's locating pins, cables, home switches, the pinions' bearings, the fork
   motor's belt, the wire ledges' bond, and the load path of a head crash.
 - A priced bill of materials, and the cartridge lifts' own generator and documents.

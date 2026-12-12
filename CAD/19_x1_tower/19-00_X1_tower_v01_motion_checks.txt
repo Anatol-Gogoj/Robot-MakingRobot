@@ -1,4 +1,4 @@
-X1 forklift storage tower, gaps along whole movements (v20261211-B)
+X1 forklift storage tower, gaps along whole movements (v20261211-C)
 CONCEPT, approved 2026-12-11 (ADR-0040): not built, not ordered. Every part at its nominal size and place.
 'Nowhere under' is proven over the whole movement; it may lie up to 0.05 under the need.
 
@@ -18,57 +18,57 @@ The method on 13 cases with known answers
   ok   a box in the way of a drilled block            gap 0.00, clash
 
 Movements
- cassette B, slot 1 of 22 (mask bottom 88.0)
-  ok   empty fork in, to the mask it will lift                        needs 1.42: least found 1.450 (LobeBlade to Mask at 75 %), nowhere under 1.383
+ cassette B, slot 1 of 22 (mask bottom 86.2)
+  ok   empty fork in, to the mask it will lift                        needs 1.42: least found 1.450 (LobeBlade to Mask at 75 %), nowhere under 1.379
   ok   empty fork in, to the other masks                              needs 2.32: more than 3.32 everywhere
-  ok   empty fork in, to the combs                                    needs 1.00: least found 1.008 (LobeBlade to CombLobe at 100 %), nowhere under 0.958
+  ok   empty fork in, to the combs                                    needs 1.00: least found 1.008 (LobeBlade to CombLobe at 100 %), nowhere under 0.966
   ok   empty fork in, to everything fixed                             needs 1.00: more than 2.00 everywhere
   ok   deck step, blades to the masks below and above                 needs 2.32: more than 3.32 everywhere
   ok   deck step, blades to the combs                                 needs 1.00: least found 1.008 (LobeBlade to CombLobe at 0 %), nowhere under 0.974
-  ok   loaded fork out, to the combs                                  needs 1.00: least found 1.008 (LobeBlade to CombLobe at 0 %), nowhere under 0.955
+  ok   loaded fork out, to the combs                                  needs 1.00: least found 1.008 (LobeBlade to CombLobe at 0 %), nowhere under 0.956
   ok   deck step, deck to this rack's masks                           needs 2.00: more than 3.00 everywhere
   ok   mask rising off its pins, to the next teeth                    needs 2.32: least found 2.816 (Mask to NextTooth1 at 100 %), nowhere under 2.816
   ok   mask rising off its pins, to the mask above                    needs 2.52: more than 3.52 everywhere
-  ok   mask out, to its own teeth and pins                            needs 1.42: least found 1.450 (Mask to OwnTooth2 at 25 %), nowhere under 1.372
-  ok   mask out, to the next teeth                                    needs 2.32: least found 2.816 (Mask to NextTooth1 at 0 %), nowhere under 2.272
-  ok   mask out, to all other masks                                   needs 2.52: least found 22.352 (Mask to MaskA01 at 100 %), nowhere under 13.686
-  ok   mask out, to the deck                                          needs 2.00: least found 2.000 (Mask to DeckShoePlain2 at 50 %), nowhere under 1.950
-  ok   mask out, to everything fixed                                  needs 2.00: least found 2.000 (Mask to FarRod at 75 %), nowhere under 1.951
- cassette B, slot 12 of 22 (mask bottom 216.7)
-  ok   empty fork in, to the mask it will lift                        needs 1.42: least found 1.450 (LobeBlade to Mask at 75 %), nowhere under 1.383
+  ok   mask out, to its own teeth and pins                            needs 1.42: least found 1.450 (Mask to OwnTooth1 at 38 %), nowhere under 1.383
+  ok   mask out, to the next teeth                                    needs 2.32: least found 2.816 (Mask to NextTooth1 at 0 %), nowhere under 2.293
+  ok   mask out, to all other masks                                   needs 2.52: least found 6.038 (Mask to MaskA01 at 100 %), nowhere under 4.029
+  ok   mask out, to the deck                                          needs 2.00: least found 2.000 (Mask to DeckShoeLobe2 at 50 %), nowhere under 1.950
+  ok   mask out, to everything fixed                                  needs 2.00: least found 2.000 (Mask to FarRod at 38 %), nowhere under 1.951
+ cassette B, slot 12 of 22 (mask bottom 214.9)
+  ok   empty fork in, to the mask it will lift                        needs 1.42: least found 1.450 (LobeBlade to Mask at 75 %), nowhere under 1.379
   ok   empty fork in, to the other masks                              needs 2.32: least found 2.321 (LobeBlade to MaskB11 at 75 %), nowhere under 2.270
-  ok   empty fork in, to the combs                                    needs 1.00: least found 1.008 (LobeBlade to CombLobe at 100 %), nowhere under 0.958
+  ok   empty fork in, to the combs                                    needs 1.00: least found 1.008 (LobeBlade to CombLobe at 100 %), nowhere under 0.966
   ok   empty fork in, to everything fixed                             needs 1.00: more than 2.00 everywhere
   ok   deck step, blades to the masks below and above                 needs 2.32: least found 2.329 (LobeBlade to MaskB11 at 0 %), nowhere under 2.291
   ok   deck step, blades to the combs                                 needs 1.00: least found 1.008 (LobeBlade to CombLobe at 0 %), nowhere under 0.974
-  ok   loaded fork out, to the combs                                  needs 1.00: least found 1.008 (LobeBlade to CombLobe at 0 %), nowhere under 0.955
+  ok   loaded fork out, to the combs                                  needs 1.00: least found 1.008 (LobeBlade to CombLobe at 0 %), nowhere under 0.956
   ok   deck step, deck to this rack's masks                           needs 2.00: least found 2.000 (DeckSideLobe to MaskB09 at 0 %), nowhere under 1.966
   ok   mask rising off its pins, to the next teeth                    needs 2.32: least found 2.816 (Mask to NextTooth2 at 100 %), nowhere under 2.816
   ok   mask rising off its pins, to the mask above                    needs 2.52: more than 3.52 everywhere
-  ok   mask out, to its own teeth and pins                            needs 1.42: least found 1.450 (Mask to OwnTooth2 at 25 %), nowhere under 1.372
-  ok   mask out, to the next teeth                                    needs 2.32: least found 2.816 (Mask to NextTooth2 at 0 %), nowhere under 2.272
-  ok   mask out, to all other masks                                   needs 2.52: least found 22.352 (Mask to MaskA12 at 100 %), nowhere under 13.686
-  ok   mask out, to the deck                                          needs 2.00: least found 2.000 (Mask to DeckShoePlain2 at 50 %), nowhere under 1.950
-  ok   mask out, to everything fixed                                  needs 2.00: least found 2.000 (Mask to FarRod at 75 %), nowhere under 1.951
- cassette B, slot 22 of 22 (mask bottom 333.7)
-  ok   empty fork in, to the mask it will lift                        needs 1.42: least found 1.450 (LobeBlade to Mask at 75 %), nowhere under 1.383
+  ok   mask out, to its own teeth and pins                            needs 1.42: least found 1.450 (Mask to OwnTooth1 at 38 %), nowhere under 1.383
+  ok   mask out, to the next teeth                                    needs 2.32: least found 2.816 (Mask to NextTooth2 at 0 %), nowhere under 2.293
+  ok   mask out, to all other masks                                   needs 2.52: least found 6.038 (Mask to MaskA12 at 100 %), nowhere under 4.029
+  ok   mask out, to the deck                                          needs 2.00: least found 2.000 (Mask to DeckShoeLobe2 at 50 %), nowhere under 1.950
+  ok   mask out, to everything fixed                                  needs 2.00: least found 2.000 (Mask to FarRod at 38 %), nowhere under 1.951
+ cassette B, slot 22 of 22 (mask bottom 331.9)
+  ok   empty fork in, to the mask it will lift                        needs 1.42: least found 1.450 (LobeBlade to Mask at 75 %), nowhere under 1.379
   ok   empty fork in, to the other masks                              needs 2.32: least found 2.321 (LobeBlade to MaskB21 at 75 %), nowhere under 2.270
-  ok   empty fork in, to the combs                                    needs 1.00: least found 1.008 (LobeBlade to CombLobe at 100 %), nowhere under 0.958
+  ok   empty fork in, to the combs                                    needs 1.00: least found 1.008 (LobeBlade to CombLobe at 100 %), nowhere under 0.966
   ok   empty fork in, to everything fixed                             needs 1.00: more than 2.00 everywhere
   ok   deck step, blades to the masks below and above                 needs 2.32: least found 2.329 (LobeBlade to MaskB21 at 0 %), nowhere under 2.291
   ok   deck step, blades to the combs                                 needs 1.00: least found 1.008 (LobeBlade to CombLobe at 0 %), nowhere under 0.974
-  ok   loaded fork out, to the combs                                  needs 1.00: least found 1.008 (LobeBlade to CombLobe at 0 %), nowhere under 0.955
+  ok   loaded fork out, to the combs                                  needs 1.00: least found 1.008 (LobeBlade to CombLobe at 0 %), nowhere under 0.956
   ok   deck step, deck to this rack's masks                           needs 2.00: least found 2.000 (DeckSideLobe to MaskB19 at 0 %), nowhere under 1.966
   ok   mask rising off its pins, to the next teeth                    needs 2.32: more than 3.32 everywhere
-  ok   mask out, to its own teeth and pins                            needs 1.42: least found 1.450 (Mask to OwnTooth2 at 25 %), nowhere under 1.372
+  ok   mask out, to its own teeth and pins                            needs 1.42: least found 1.450 (Mask to OwnTooth1 at 38 %), nowhere under 1.383
   ok   mask out, to the next teeth                                    needs 2.32: more than 3.32 everywhere
   ok   mask out, to all other masks                                   needs 2.52: more than 3.52 everywhere
-  ok   mask out, to the deck                                          needs 2.00: least found 2.000 (Mask to DeckShoePlain2 at 50 %), nowhere under 1.950
-  ok   mask out, to everything fixed                                  needs 2.00: least found 2.000 (Mask to FarRod at 75 %), nowhere under 1.951
- rack A, slot 1 of 17 (mask bottom 88.0)
-  ok   empty fork in, to the mask it will lift                        needs 1.42: least found 1.450 (LobeBlade to Mask at 75 %), nowhere under 1.374
-  ok   empty fork in, to the other masks                              needs 2.32: least found 3.163 (LobeBlade to MaskB01 at 0 %), nowhere under 2.592
-  ok   empty fork in, to the combs                                    needs 1.00: least found 1.516 (LobeBlade to CombLobe at 100 %), nowhere under 0.987
+  ok   mask out, to the deck                                          needs 2.00: least found 2.000 (Mask to DeckShoeLobe2 at 50 %), nowhere under 1.950
+  ok   mask out, to everything fixed                                  needs 2.00: least found 2.000 (Mask to FarRod at 38 %), nowhere under 1.951
+ rack A, slot 1 of 17 (mask bottom 86.2)
+  ok   empty fork in, to the mask it will lift                        needs 1.42: least found 1.450 (LobeBlade to Mask at 75 %), nowhere under 1.375
+  ok   empty fork in, to the other masks                              needs 2.32: more than 3.32 everywhere
+  ok   empty fork in, to the combs                                    needs 1.00: least found 1.516 (LobeBlade to CombLobe at 100 %), nowhere under 0.999
   ok   empty fork in, to everything fixed                             needs 1.00: more than 2.00 everywhere
   ok   deck step, blades to the masks below and above                 needs 2.32: more than 3.32 everywhere
   ok   deck step, blades to the combs                                 needs 1.00: least found 1.008 (LobeBlade to CombLobe at 100 %), nowhere under 0.956
@@ -76,15 +76,15 @@ Movements
   ok   deck step, deck to this rack's masks                           needs 2.00: more than 3.00 everywhere
   ok   mask rising off its pins, to the next teeth                    needs 2.32: least found 2.816 (Mask to NextTooth1 at 100 %), nowhere under 2.816
   ok   mask rising off its pins, to the mask above                    needs 2.52: more than 3.52 everywhere
-  ok   mask out, to its own teeth and pins                            needs 1.42: least found 1.450 (Mask to OwnTooth1 at 38 %), nowhere under 1.372
-  ok   mask out, to the next teeth                                    needs 2.32: least found 2.816 (Mask to NextTooth1 at 0 %), nowhere under 2.288
-  ok   mask out, to all other masks                                   needs 2.52: least found 2.600 (Mask to MaskB01 at 100 %), nowhere under 2.600
-  ok   mask out, to the deck                                          needs 2.00: least found 2.000 (Mask to DeckShoeLobe4 at 50 %), nowhere under 1.951
-  ok   mask out, to everything fixed                                  needs 2.00: least found 2.772 (Mask to ElevatorScrew at 100 %), nowhere under 2.028
- rack A, slot 9 of 17 (mask bottom 181.6)
-  ok   empty fork in, to the mask it will lift                        needs 1.42: least found 1.450 (LobeBlade to Mask at 75 %), nowhere under 1.374
+  ok   mask out, to its own teeth and pins                            needs 1.42: least found 1.450 (Mask to OwnTooth1 at 38 %), nowhere under 1.375
+  ok   mask out, to the next teeth                                    needs 2.32: least found 2.816 (Mask to NextTooth1 at 0 %), nowhere under 2.299
+  ok   mask out, to all other masks                                   needs 2.52: least found 21.544 (Mask to MaskB01 at 100 %), nowhere under 12.632
+  ok   mask out, to the deck                                          needs 2.00: least found 2.000 (Mask to DeckShoePlain3 at 50 %), nowhere under 1.951
+  ok   mask out, to everything fixed                                  needs 2.00: least found 4.532 (Mask to ElevatorScrew at 100 %), nowhere under 3.981
+ rack A, slot 9 of 17 (mask bottom 179.8)
+  ok   empty fork in, to the mask it will lift                        needs 1.42: least found 1.450 (LobeBlade to Mask at 75 %), nowhere under 1.375
   ok   empty fork in, to the other masks                              needs 2.32: least found 2.321 (LobeBlade to MaskA08 at 88 %), nowhere under 2.271
-  ok   empty fork in, to the combs                                    needs 1.00: least found 1.516 (LobeBlade to CombLobe at 100 %), nowhere under 0.987
+  ok   empty fork in, to the combs                                    needs 1.00: least found 1.516 (LobeBlade to CombLobe at 100 %), nowhere under 0.999
   ok   empty fork in, to everything fixed                             needs 1.00: more than 2.00 everywhere
   ok   deck step, blades to the masks below and above                 needs 2.32: least found 2.364 (LobeBlade to MaskA08 at 0 %), nowhere under 2.292
   ok   deck step, blades to the combs                                 needs 1.00: least found 1.008 (LobeBlade to CombLobe at 100 %), nowhere under 0.956
@@ -92,46 +92,47 @@ Movements
   ok   deck step, deck to this rack's masks                           needs 2.00: more than 3.00 everywhere
   ok   mask rising off its pins, to the next teeth                    needs 2.32: least found 2.816 (Mask to NextTooth2 at 100 %), nowhere under 2.816
   ok   mask rising off its pins, to the mask above                    needs 2.52: more than 3.52 everywhere
-  ok   mask out, to its own teeth and pins                            needs 1.42: least found 1.450 (Mask to OwnTooth1 at 38 %), nowhere under 1.372
-  ok   mask out, to the next teeth                                    needs 2.32: least found 2.816 (Mask to NextTooth2 at 0 %), nowhere under 2.288
-  ok   mask out, to all other masks                                   needs 2.52: least found 2.600 (Mask to MaskB09 at 100 %), nowhere under 2.600
-  ok   mask out, to the deck                                          needs 2.00: least found 2.000 (Mask to DeckShoeLobe4 at 50 %), nowhere under 1.951
-  ok   mask out, to everything fixed                                  needs 2.00: least found 2.018 (Mask to LiftSSleeveRod1 at 88 %), nowhere under 1.952
- rack A, slot 17 of 17 (mask bottom 275.2)
-  ok   empty fork in, to the mask it will lift                        needs 1.42: least found 1.450 (LobeBlade to Mask at 75 %), nowhere under 1.374
+  ok   mask out, to its own teeth and pins                            needs 1.42: least found 1.450 (Mask to OwnTooth1 at 38 %), nowhere under 1.375
+  ok   mask out, to the next teeth                                    needs 2.32: least found 2.816 (Mask to NextTooth2 at 0 %), nowhere under 2.299
+  ok   mask out, to all other masks                                   needs 2.52: least found 21.544 (Mask to MaskB09 at 100 %), nowhere under 12.632
+  ok   mask out, to the deck                                          needs 2.00: least found 2.000 (Mask to DeckShoePlain3 at 50 %), nowhere under 1.951
+  ok   mask out, to everything fixed                                  needs 2.00: least found 2.018 (Mask to LiftSSleeveRod1 at 100 %), nowhere under 1.950
+ rack A, slot 17 of 17 (mask bottom 273.4)
+  ok   empty fork in, to the mask it will lift                        needs 1.42: least found 1.450 (LobeBlade to Mask at 75 %), nowhere under 1.375
   ok   empty fork in, to the other masks                              needs 2.32: least found 2.321 (LobeBlade to MaskA16 at 88 %), nowhere under 2.271
-  ok   empty fork in, to the combs                                    needs 1.00: least found 1.516 (LobeBlade to CombLobe at 100 %), nowhere under 0.987
+  ok   empty fork in, to the combs                                    needs 1.00: least found 1.516 (LobeBlade to CombLobe at 100 %), nowhere under 0.999
   ok   empty fork in, to everything fixed                             needs 1.00: more than 2.00 everywhere
   ok   deck step, blades to the masks below and above                 needs 2.32: least found 2.364 (LobeBlade to MaskA16 at 0 %), nowhere under 2.292
   ok   deck step, blades to the combs                                 needs 1.00: least found 1.008 (LobeBlade to CombLobe at 100 %), nowhere under 0.956
   ok   loaded fork out, to the combs                                  needs 1.00: least found 1.008 (LobeBlade to CombLobe at 0 %), nowhere under 0.966
   ok   deck step, deck to this rack's masks                           needs 2.00: more than 3.00 everywhere
   ok   mask rising off its pins, to the next teeth                    needs 2.32: more than 3.32 everywhere
-  ok   mask out, to its own teeth and pins                            needs 1.42: least found 1.450 (Mask to OwnTooth1 at 38 %), nowhere under 1.372
+  ok   mask out, to its own teeth and pins                            needs 1.42: least found 1.450 (Mask to OwnTooth1 at 38 %), nowhere under 1.375
   ok   mask out, to the next teeth                                    needs 2.32: more than 3.32 everywhere
-  ok   mask out, to all other masks                                   needs 2.52: least found 2.600 (Mask to MaskB17 at 100 %), nowhere under 2.600
-  ok   mask out, to the deck                                          needs 2.00: least found 2.000 (Mask to DeckShoeLobe4 at 50 %), nowhere under 1.951
-  ok   mask out, to everything fixed                                  needs 2.00: least found 2.018 (Mask to LiftSSleeveRod1 at 88 %), nowhere under 1.952
- deck travel, datum 82.42 to 339.92, a mask on either seat
-  ok   carried mask to everything fixed                               needs 2.00: least found 2.494 (Mask to LiftSSleeveRod1 at 50 %), nowhere under 1.991
-  ok   deck, its guides left out, to everything fixed                 needs 2.00: least found 2.194 (DeckSidePlain to LiftSSleeveRod1 at 100 %), nowhere under 1.967
-  ok   bushing and housing to everything but their rod                needs 2.00: least found 2.420 (DeckFarBushing to FarFoot at 0 %), nowhere under 2.420
-  ok   rail block and bracket to everything but their rail and post   needs 1.00: least found 1.200 (DeckRailBlock to ElevatorScrew at 0 %), nowhere under 1.074
-  ok   nut and its yoke to everything but their screw                 needs 1.00: least found 1.000 (DeckNutYoke to ElevatorPost at 0 %), nowhere under 0.969
+  ok   mask out, to all other masks                                   needs 2.52: least found 21.544 (Mask to MaskB17 at 100 %), nowhere under 12.632
+  ok   mask out, to the deck                                          needs 2.00: least found 2.000 (Mask to DeckShoePlain3 at 50 %), nowhere under 1.951
+  ok   mask out, to everything fixed                                  needs 2.00: least found 2.018 (Mask to LiftSSleeveRod1 at 100 %), nowhere under 1.950
+ deck travel, datum 79.12 to 339.92, a mask on either seat
+  ok   carried mask to everything fixed                               needs 2.00: least found 2.018 (Mask to LiftSSleeveRod1 at 50 %), nowhere under 1.954
+  ok   deck, its guides left out, to everything fixed                 needs 2.00: least found 2.194 (DeckSidePlain to LiftSSleeveRod1 at 100 %), nowhere under 2.022
+  ok   bushing and housing to everything but their rod                needs 2.00: more than 3.00 everywhere
+  ok   rail block, bracket, nut and yoke to everything but the elevator needs 2.00: least found 2.007 (DeckNutYoke to StackS at 86 %), nowhere under 1.954
+  ok   rail block and bracket to the elevator's screw and pulley      needs 1.00: least found 1.200 (DeckRailBlock to ElevatorScrew at 0 %), nowhere under 1.073
+  ok   nut and its yoke to the elevator's post, rail and pulley       needs 1.00: least found 1.000 (DeckNutYoke to ElevatorPost at 0 %), nowhere under 0.968
   ok   the lifts' carriages past the deck and its mask, any heights   needs 2.00: more than 3.00 everywhere
-  ok   the lifts' carriages to the elevator, any height               needs 1.00: more than 2.00 everywhere
+  ok   the lifts' carriages to the elevator, any height               needs 2.00: more than 3.00 everywhere
   ok   any mask of cassette B to the deck                             needs 2.00: least found 2.000 (Mask to DeckSideLobe at 44 %), nowhere under 1.952
-  ok   any mask of cassette B to the carried mask                     needs 2.52: least found 2.600 (Mask to Carried at 19 %), nowhere under 2.473
+  ok   any mask of cassette B to the carried mask                     needs 2.52: least found 28.291 (Mask to Carried at 0 %), nowhere under 2.542
   ok   any tooth of cassette B to the deck                            needs 1.00: least found 1.500 (Tooth1 to DeckSideLobe at 38 %), nowhere under 0.960
   ok   any tooth of cassette B to the carried mask                    needs 2.00: more than 3.00 everywhere
-  ok   any mask of cassette B to the blades, seat B                   needs 1.00: more than 2.00 everywhere
-  ok   any mask of cassette B to the blades, seat A                   needs 1.00: more than 2.00 everywhere
+  ok   any mask of cassette B to the blades, seat B                   needs 2.32: more than 3.32 everywhere
+  ok   any mask of cassette B to the blades, seat A                   needs 2.32: more than 3.32 everywhere
   ok   any mask of rack A to the deck                                 needs 2.00: more than 3.00 everywhere
-  ok   any mask of rack A to the carried mask                         needs 2.52: least found 28.911 (Mask to Carried at 0 %), nowhere under 2.935
+  ok   any mask of rack A to the carried mask                         needs 2.52: least found 5.867 (Mask to Carried at 16 %), nowhere under 4.013
   ok   any tooth of rack A to the deck                                needs 1.00: more than 2.00 everywhere
   ok   any tooth of rack A to the carried mask                        needs 2.00: more than 3.00 everywhere
-  ok   any mask of rack A to the blades, seat B                       needs 1.00: more than 2.00 everywhere
-  ok   any mask of rack A to the blades, seat A                       needs 1.00: more than 2.00 everywhere
+  ok   any mask of rack A to the blades, seat B                       needs 2.32: more than 3.32 everywhere
+  ok   any mask of rack A to the blades, seat A                       needs 2.32: more than 3.32 everywhere
   ok   blades to everything fixed, mask on seat B                     needs 2.00: more than 3.00 everywhere
   ok   blades to everything fixed, mask on seat A                     needs 2.00: more than 3.00 everywhere
  the head coming down 40 on the presented mask (its lobe beside the fork cut back, as in the position checks)
@@ -140,6 +141,6 @@ Movements
   ok   head's low parts to the blades, seat A                         needs 2.00: least found 2.973 (Finger0 to LobeBlade at 100 %), nowhere under 2.199
   ok   head's low parts to the deck and everything fixed              needs 2.00: more than 3.00 everywhere
  cassette B lifting out, 280 up: its lowest and top masks, combs and ties
-  ok   cassette B to the lifts, elevator, rod and front members       needs 1.50: least found 2.000 (LowMask to FarTie at 97 %), nowhere under 1.453
+  ok   cassette B to the lifts, elevator, rod and front members       needs 2.00: least found 2.000 (LowMask to FarTie at 97 %), nowhere under 1.951
 
-114 movements and 13 known cases, 0 FAIL
+115 movements and 13 known cases, 0 FAIL

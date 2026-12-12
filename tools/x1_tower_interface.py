@@ -15,7 +15,8 @@
 
 import math
 
-Version = "v20261211-B"     # B: the elevator between the cartridge stacks, the lifts as real solids, one press pose
+Version = "v20261211-C"     # B: the elevator between the cartridge stacks, the lifts as real solids, one press pose.
+                            # C: every slot 1.8 lower for the fresh pick, the carried mask 3 to the rear, room for homing
 IN = 25.4
 
 # ---- what the tower stands in. Boxes are (x0, x1, y0, y1, z0, z1)
@@ -26,11 +27,13 @@ Members = dict(                                            # CAD: tools/enclosur
     BackLower=(-101.6, 893.76, 458.79, 478.79, 0.0, 20.0),
     BackCenter=(-101.6, 893.76, 458.79, 478.79, 342.0, 362.0))
 MemberDrawX = (230.0, 540.0)                               # the stretch of the members the model draws
-SpinCoater = dict(X=114.3, Y=270.7, R=126.0, Top=276.2)    # ASSUMED place (the enclosure interface's envelope)
+SpinCoater = dict(X=116.0, Y=251.0, R=126.0, Top=276.2)    # planned place, not measured; the envelope of the enclosure
+                                                           # interface
 Press = dict(                                              # the head pressing a mask on the chuck
-    # the press pose nearest the tower over all device layouts, from the head and spin coater leads, 2026-12-11. The
-    # chuck turns the substrate (owner, 2026-12-11; issue 339), so the head never presses toward the tower
-    X=166.0, Y=293.0,
+    # planned poses of the head's axis, from the head lead, 2026-12-11: the outer press, its way along y to the rear, and
+    # the center press. The outer one waits on a tape reading. The chuck turns the substrate (owner, 2026-12-11; issue
+    # 339), so the head never presses toward the tower
+    Outer=(166.1, 208.8), RearY=293.7, Center=(116.0, 251.0),
     ChuckTop=227.7,                                        # read from a 3D scan of the machine, not measured
     MaskBelowPad=1.662,                                    # CAD: a held mask's bottom hangs this far under the press pad
     MaskR=78.8, RingR=74.2,                                # CAD: the tabbed mask's farthest corner; the head's ring
@@ -52,7 +55,12 @@ Lifts = dict(
     StackZ=dict(F=(134.3, 342.0), S=(134.3, 339.0)),       # both stacks full, on their seats at h 134.3
     WestX=395.3, LegBossX=395.8,                           # the lifts' lowest plate and its leg boss start here
     CarriageTop=340.0,                                     # no carriage's follower stands higher
-    FPickFace=342.0, SReleaseFace=346.0)
+    FPickFace=342.0, SReleaseFace=346.0,                   # the head's ring face when it takes or drops a cartridge
+    VisitDeckBelow=12.0)                                   # RULE: the deck stands this far under the presentation, or
+                                                           # lower, during either visit, and the head brings no mask
+# Gaps the concept misses today, with the least value measured: (visited stack, part): mm. They are reported as OPEN, and
+# one that shrinks or grows past its need fails the check, so this list cannot go stale
+OpenGaps = {("F", "cartridge lifts"): 0.32}
 
 # ---- Gripper-B over the presented mask: (name, radius, from, offset, to, offset); P = the press pad's bottom,
 # R = the ring face, RingOverPad above P when a mask is seated. CAD: tools/build_head_interface.py EnvB. HeadMargin grows
@@ -62,13 +70,14 @@ HeadTiers = (("FootR", 40.0, "P", 0.0, "R", 0.0), ("BallPairs", 60.5, "R", -1.5,
              ("Camera", 87.7, "P", 67.2, "P", 117.2), ("ZSlide", 50.0, "P", 117.2, "P", 169.2))
 HeadMargin = 2.0
 RingOverPad = 3.8
+RingOverPadRaised = 5.9                                    # CAD: the same with the ring raised, as when it meets a cartridge
 RingPickR = 76.2                                           # the ring and legs with 2 of margin
 
 # ---- the concept's own numbers
 X1 = dict(
     BuildX=320.0,          # the axis the handed parts are drawn on before the mirror (Handed() in x1_tower_model.py)
     MaskX=330.78,          # mask axis: puts the long tabs' outer edge at X 257.18, 0.19 inside the strip
-    CassetteY=74.5, RackY=341.0, PassY=205.6,              # mask axes: cassette B, rack A, the deck (and the head)
+    CassetteY=74.5, RackY=341.0, PassY=208.6,              # mask axes: cassette B, rack A, the deck (and the head)
     PresentZ=343.05,       # mask bottom when the deck presents it to the head
     # mask change: one print, four tabs standing on the bed
     TabBottom=0.0,
@@ -88,7 +97,7 @@ X1 = dict(
     # rack combs, 304 stainless .060 in
     CombT=1.524, CombXPlain=-61.04, CombXLobe=71.54, CombToothH=3.5, PinY=24.0, PinH=0.4, PinTop=1.0, PinBase=1.8,
     NotchHalfY=1.3, NotchPlayX=0.3, CombMargin=8.0, TieUp=9.2,       # TieUp: a rack's top tie above its top slot
-    FirstSlotZ=88.0, RackTopSlotMax=280.0,                 # owner: 17 slots in rack A; the strip has room for more
+    FirstSlotZ=86.2, RackTopSlotMax=280.0,                 # owner: 17 slots in rack A; the strip has room for more
     CassetteSpineY=(2.0, 30.0), CassetteToothTip=103.0, RackSpineY=(380.0, 404.0), RackToothTip=312.5,
     # deck stations
     PinionY=(120.0, 190.0, 255.0), PinionR=11.94, StationY=(110.0, 130.0, 244.0, 262.0), ShoeTop=1.13,
@@ -97,10 +106,11 @@ X1 = dict(
     # on a 1515 post. The nut hangs under its yoke, below the rail block, so it stays under the spent lift's collar
     ScrewAxis=(399.6, 174.7), ScrewZ=(2.0, 302.0), PulleyR=9.0, PulleyZ=(4.0, 13.0),
     BlockX=(398.0, 411.0), RailX=(403.0, 411.0), PostX=(411.0, 426.0), BlockY=(142.5, 169.5), RailY=(150.0, 162.0),
-    PostY=(148.5, 163.5), PostTop=337.0, RailZ=(30.0, 337.0), BlockRelZ=(-51.7, -6.3),
+    PostY=(148.5, 163.5), PostTop=337.0, RailZ=(22.0, 337.0), BlockRelZ=(-51.7, -6.3),
+    HomeTrip=1.5, HardStop=2.5,                            # the home switch and the hard stop, below the lowest slot's deck
     NutFlangeRelZ=(-60.0, -56.5), NutBodyRelZ=(-60.0, -45.0), YokeRelZ=(-56.5, -52.5),
     # far side guide: an 8 mm smooth rod and one LM8LUU ball bushing (15 x 45) on the deck's far edge
-    RodAxis=(251.18, 151.5), RodR=4.0, RodFootZ=8.0, BushingR=7.5, BushingRelZ=(-58.0, -13.0),
+    RodAxis=(251.18, 151.5), RodR=4.0, RodFootZ=6.0, FootTop=19.0, BushingR=7.5, HousingR=11.2, BushingRelZ=(-56.0, -11.0),
     # the rod's top tie: 304 stainless .250 in on the front middle member's top face, at whose height the rod ends; one M5
     # down into the rod's tapped end, so the tie comes off with the rod standing
     TieT=6.35, TieArmX=(240.98, 255.18), TieFootX1=320.0, TieY=(-19.0, -1.0), TieEyeR=8.0, TieHoleR=2.75,
@@ -169,6 +179,8 @@ class Motion:
         self.Counts = dict(B=design["Cassette"], A=design["Rack"])
         self.MaskY = dict(B=X1["CassetteY"], A=X1["RackY"])
         self.Present = X1["PresentZ"] - self.Seat()
+        self.Lowest = self.Insert(self.SlotZ("B", 0)) - X1["HomeTrip"]       # at its home switch
+        self.Stop = self.Insert(self.SlotZ("B", 0)) - X1["HardStop"]
 
     @staticmethod
     def Seat():

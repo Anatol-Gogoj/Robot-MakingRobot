@@ -11,7 +11,7 @@ import x1_fixtures as FX
 Out = os.path.join(Here, "fixture_reports")
 os.makedirs(Out, exist_ok=True)
 
-# (name, builder, must find these regexes among FAIL / CONFLICT lines, must NOT find these[, profile])
+# (name, builder, must find these regexes among FAIL / CONFLICT lines, must NOT find these[, profile[, must find in the report]])
 Cases = [
     ("corner_bracket_pass2", lambda: FX.CornerBracket(11.5), [r"F/scr_a x F/scr_b overlap|F/scr_b x F/scr_a overlap"], []),
     ("corner_bracket_pass3", lambda: FX.CornerBracket(12.5), [], [r"scr_a x F/scr_b|scr_b x F/scr_a"]),
@@ -59,8 +59,9 @@ Cases = [
     ("mask_racked_not_carried", lambda: FX.Carried("racked"), [r"cover fork_travel_with_mask .*cover K/fork only to 60\.00 of 0\.00\.\.100\.00"], []),
     ("drive_travel_not_reached", lambda: FX.Travel(40.0), [r"the states move M/lift over 0\.00\.\.25\.00 only, its travel is 0\.00\.\.40\.00"], []),
     ("drive_travel_reached", lambda: FX.Travel(25.0), [], [r"M/lift"]),
-    ("x1_profile_missing", lambda: FX.Stack("clear"), [r"required cover fresh_stack_full is missing", r"required cover head_press_nearest_tower is missing"], [], "X1"),
-    ("guide_gap_reported", lambda: FX.Guide(), [], [r"M/rod"]),
+    ("x1_profile_missing", lambda: FX.Stack("clear"), [r"required cover fresh_stack_full is missing", r"required cover head_press_path is missing"], [], "X1"),
+    ("guide_gap_reported", lambda: FX.Guide(), [], [r"M/rod"], None,
+     [r"M/flag - M/rod: .*never within 0\.01 in any state; least gap 0\.500 in state H"]),
     # export and load: the combined-run path (manifest.json + BREPs) must give the same verdicts
     ("roundtrip_pem_tie_pass2", lambda: CL.Load(FX.PemTie(False).export(os.path.join(Out, "rt_pem"))),
      [r"T/bTieFL.*tip 12\.00 short of the PEM's far face"], []),
@@ -95,6 +96,10 @@ for case in Cases:
         if hit:
             ok = False
             notes.append("UNWANTED %s: %s" % (pat, hit[0][:150]))
+    for pat in (case[5] if len(case) > 5 else []):
+        if not re.search(pat, open(os.path.join(Out, name + ".txt")).read()):
+            ok = False
+            notes.append("NOT REPORTED %s" % pat)
     bad += 0 if ok else 1
     Summary.append("%-4s %-22s %3d FAIL %2d CONFLICT %3.0f s  %s" % ("ok" if ok else "BAD", name, len(res["fails"]),
                                                                     len(res["conflicts"]), time.time() - t0,

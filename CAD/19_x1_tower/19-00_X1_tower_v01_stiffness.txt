@@ -1,4 +1,4 @@
-X1 forklift storage tower, stiffness of the deck (v20261211-B)
+X1 forklift storage tower, stiffness of the deck (v20261211-C)
 CONCEPT, approved 2026-12-11 (ADR-0040): not built, not ordered. ESTIMATES from the plane frame model in
 tools/x1_tower_stiffness.py, which lists what it leaves out.
 
@@ -17,51 +17,51 @@ ribs only
   crash       far edge down 1.410 .. 0.589 mm, tilt 0.568 .. 0.237 deg, rail block 7.57 .. 7.57 N m, bushing 0.00 .. 0.00 N m and 0 .. 0 N
 
 rod only, flat plate
-  own weight  far edge down 0.041 .. 0.036 mm, tilt 0.017 .. 0.015 deg, rail block 0.32 .. 0.33 N m, bushing 0.14 .. 0.13 N m and 2 .. 1 N
+  own weight  far edge down 0.042 .. 0.036 mm, tilt 0.017 .. 0.015 deg, rail block 0.32 .. 0.33 N m, bushing 0.15 .. 0.14 N m and 2 .. 1 N
   one mask    far edge down 0.002 .. 0.001 mm, tilt 0.001 .. 0.001 deg, rail block 0.01 .. 0.01 N m, bushing 0.01 .. 0.01 N m and 0 .. 0 N
-  crash       far edge down 0.689 .. 0.611 mm, tilt 0.286 .. 0.256 deg, rail block 4.74 .. 4.88 N m, bushing 2.84 .. 2.70 N m and 24 .. 23 N
+  crash       far edge down 0.689 .. 0.610 mm, tilt 0.286 .. 0.256 deg, rail block 4.72 .. 4.86 N m, bushing 2.95 .. 2.81 N m and 23 .. 22 N
 
 the concept: rod and ribs
-  own weight  far edge down 0.025 .. 0.018 mm, tilt 0.010 .. 0.007 deg, rail block 0.32 .. 0.36 N m, bushing 0.14 .. 0.11 N m and 2 .. 1 N
+  own weight  far edge down 0.025 .. 0.018 mm, tilt 0.010 .. 0.007 deg, rail block 0.32 .. 0.36 N m, bushing 0.15 .. 0.11 N m and 2 .. 1 N
   one mask    far edge down 0.001 .. 0.001 mm, tilt 0.000 .. 0.000 deg, rail block 0.01 .. 0.01 N m, bushing 0.01 .. 0.00 N m and 0 .. 0 N
-  crash       far edge down 0.414 .. 0.301 mm, tilt 0.165 .. 0.120 deg, rail block 5.25 .. 5.77 N m, bushing 2.34 .. 1.82 N m and 25 .. 23 N
+  crash       far edge down 0.416 .. 0.303 mm, tilt 0.166 .. 0.121 deg, rail block 5.21 .. 5.75 N m, bushing 2.47 .. 1.92 N m and 25 .. 22 N
 
 the concept at mid travel
-  own weight  far edge down 0.028 .. 0.018 mm, tilt 0.011 .. 0.007 deg, rail block 0.28 .. 0.33 N m, bushing 0.18 .. 0.13 N m and 1 .. 0 N
+  own weight  far edge down 0.028 .. 0.018 mm, tilt 0.011 .. 0.007 deg, rail block 0.28 .. 0.33 N m, bushing 0.19 .. 0.13 N m and 1 .. 0 N
   one mask    far edge down 0.001 .. 0.001 mm, tilt 0.000 .. 0.000 deg, rail block 0.01 .. 0.01 N m, bushing 0.01 .. 0.01 N m and 0 .. 0 N
-  crash       far edge down 0.457 .. 0.303 mm, tilt 0.182 .. 0.120 deg, rail block 4.49 .. 5.31 N m, bushing 3.08 .. 2.26 N m and 9 .. 1 N
+  crash       far edge down 0.465 .. 0.303 mm, tilt 0.185 .. 0.120 deg, rail block 4.47 .. 5.28 N m, bushing 3.13 .. 2.29 N m and 8 .. 1 N
 
 the concept at the lowest slot
-  own weight  far edge down 0.016 .. 0.012 mm, tilt 0.006 .. 0.005 deg, rail block 0.30 .. 0.31 N m, bushing 0.16 .. 0.15 N m and 3 .. 4 N
+  own weight  far edge down 0.015 .. 0.011 mm, tilt 0.006 .. 0.004 deg, rail block 0.27 .. 0.29 N m, bushing 0.17 .. 0.15 N m and 5 .. 6 N
   one mask    far edge down 0.001 .. 0.000 mm, tilt 0.000 .. 0.000 deg, rail block 0.01 .. 0.01 N m, bushing 0.01 .. 0.01 N m and 0 .. 0 N
-  crash       far edge down 0.262 .. 0.205 mm, tilt 0.104 .. 0.081 deg, rail block 4.76 .. 4.97 N m, bushing 2.78 .. 2.56 N m and 51 .. 69 N
+  crash       far edge down 0.239 .. 0.187 mm, tilt 0.094 .. 0.073 deg, rail block 4.30 .. 4.52 N m, bushing 2.91 .. 2.62 N m and 80 .. 96 N
 
 the concept, tie half as stiff
-  own weight  far edge down 0.029 .. 0.021 mm, tilt 0.012 .. 0.008 deg, rail block 0.33 .. 0.37 N m, bushing 0.14 .. 0.10 N m and 1 .. 1 N
+  own weight  far edge down 0.029 .. 0.021 mm, tilt 0.012 .. 0.008 deg, rail block 0.33 .. 0.36 N m, bushing 0.14 .. 0.10 N m and 1 .. 1 N
   one mask    far edge down 0.001 .. 0.001 mm, tilt 0.000 .. 0.000 deg, rail block 0.01 .. 0.01 N m, bushing 0.01 .. 0.00 N m and 0 .. 0 N
-  crash       far edge down 0.481 .. 0.345 mm, tilt 0.192 .. 0.138 deg, rail block 5.32 .. 5.91 N m, bushing 2.27 .. 1.67 N m and 23 .. 17 N
+  crash       far edge down 0.482 .. 0.346 mm, tilt 0.192 .. 0.138 deg, rail block 5.28 .. 5.88 N m, bushing 2.39 .. 1.76 N m and 22 .. 17 N
 
 the concept, rod's top not tied
-  own weight  far edge down 0.072 .. 0.032 mm, tilt 0.029 .. 0.013 deg, rail block 0.37 .. 0.40 N m, bushing 0.09 .. 0.06 N m and 0 .. 0 N
+  own weight  far edge down 0.072 .. 0.031 mm, tilt 0.029 .. 0.013 deg, rail block 0.37 .. 0.40 N m, bushing 0.09 .. 0.07 N m and 0 .. 0 N
   one mask    far edge down 0.003 .. 0.001 mm, tilt 0.001 .. 0.001 deg, rail block 0.01 .. 0.02 N m, bushing 0.00 .. 0.00 N m and 0 .. 0 N
-  crash       far edge down 1.179 .. 0.523 mm, tilt 0.474 .. 0.209 deg, rail block 6.02 .. 6.48 N m, bushing 1.55 .. 1.09 N m and 3 .. 4 N
+  crash       far edge down 1.174 .. 0.520 mm, tilt 0.472 .. 0.208 deg, rail block 5.95 .. 6.43 N m, bushing 1.60 .. 1.12 N m and 3 .. 4 N
 
 the concept, bushing free to slide in x
-  own weight  far edge down 0.047 .. 0.026 mm, tilt 0.019 .. 0.010 deg, rail block 0.26 .. 0.35 N m, bushing 0.20 .. 0.11 N m and 0 .. 0 N
+  own weight  far edge down 0.046 .. 0.026 mm, tilt 0.018 .. 0.010 deg, rail block 0.26 .. 0.35 N m, bushing 0.21 .. 0.12 N m and 0 .. 0 N
   one mask    far edge down 0.002 .. 0.001 mm, tilt 0.001 .. 0.000 deg, rail block 0.01 .. 0.01 N m, bushing 0.01 .. 0.00 N m and 0 .. 0 N
-  crash       far edge down 0.765 .. 0.428 mm, tilt 0.306 .. 0.171 deg, rail block 4.21 .. 5.64 N m, bushing 3.36 .. 1.93 N m and 0 .. 0 N
+  crash       far edge down 0.752 .. 0.423 mm, tilt 0.301 .. 0.169 deg, rail block 4.14 .. 5.58 N m, bushing 3.43 .. 1.99 N m and 0 .. 0 N
 
 the concept, the post's top tied as well
-  own weight  far edge down 0.023 .. 0.016 mm, tilt 0.009 .. 0.007 deg, rail block 0.36 .. 0.38 N m, bushing 0.11 .. 0.08 N m and 0 .. 0 N
+  own weight  far edge down 0.023 .. 0.016 mm, tilt 0.009 .. 0.007 deg, rail block 0.35 .. 0.38 N m, bushing 0.11 .. 0.09 N m and 0 .. 0 N
   one mask    far edge down 0.001 .. 0.001 mm, tilt 0.000 .. 0.000 deg, rail block 0.01 .. 0.01 N m, bushing 0.00 .. 0.00 N m and 0 .. 0 N
-  crash       far edge down 0.377 .. 0.273 mm, tilt 0.150 .. 0.109 deg, rail block 5.73 .. 6.13 N m, bushing 1.84 .. 1.44 N m and 7 .. 9 N
+  crash       far edge down 0.374 .. 0.272 mm, tilt 0.149 .. 0.108 deg, rail block 5.71 .. 6.12 N m, bushing 1.89 .. 1.49 N m and 6 .. 8 N
 
 a 12 mm rod with an LM12LUU
-  own weight  far edge down 0.019 .. 0.015 mm, tilt 0.007 .. 0.006 deg, rail block 0.23 .. 0.28 N m, bushing 0.23 .. 0.18 N m and 1 .. 1 N
+  own weight  far edge down 0.019 .. 0.015 mm, tilt 0.007 .. 0.006 deg, rail block 0.23 .. 0.28 N m, bushing 0.24 .. 0.19 N m and 1 .. 1 N
   one mask    far edge down 0.001 .. 0.001 mm, tilt 0.000 .. 0.000 deg, rail block 0.01 .. 0.01 N m, bushing 0.01 .. 0.01 N m and 0 .. 0 N
-  crash       far edge down 0.305 .. 0.239 mm, tilt 0.120 .. 0.094 deg, rail block 3.70 .. 4.48 N m, bushing 3.88 .. 3.10 N m and 17 .. 15 N
+  crash       far edge down 0.304 .. 0.239 mm, tilt 0.120 .. 0.094 deg, rail block 3.65 .. 4.43 N m, bushing 3.99 .. 3.20 N m and 16 .. 15 N
 
 the 12 mm rod, its top not tied
-  own weight  far edge down 0.047 .. 0.025 mm, tilt 0.019 .. 0.010 deg, rail block 0.25 .. 0.30 N m, bushing 0.21 .. 0.16 N m and 0 .. 0 N
+  own weight  far edge down 0.047 .. 0.024 mm, tilt 0.019 .. 0.010 deg, rail block 0.25 .. 0.30 N m, bushing 0.22 .. 0.16 N m and 0 .. 0 N
   one mask    far edge down 0.002 .. 0.001 mm, tilt 0.001 .. 0.000 deg, rail block 0.01 .. 0.01 N m, bushing 0.01 .. 0.01 N m and 0 .. 0 N
-  crash       far edge down 0.767 .. 0.404 mm, tilt 0.307 .. 0.161 deg, rail block 4.02 .. 4.80 N m, bushing 3.55 .. 2.77 N m and 2 .. 8 N
+  crash       far edge down 0.762 .. 0.400 mm, tilt 0.305 .. 0.159 deg, rail block 3.94 .. 4.72 N m, bushing 3.62 .. 2.81 N m and 2 .. 8 N
