@@ -232,16 +232,22 @@ lifts off with its stack inside, 41 cartridges at most. Cassette B lifts out wit
 
 ![Swapping the cartridge magazines, animated](../../CAD/19_x1_tower/19-00_X1_tower_v01_magazine_swap.gif)
 
-1. **Make room.** Send the deck to its lowest position and both lifts' followers to their homes (h 128). Park the head away from
-   the tower. Higher up, the deck leaves a full spent stack only 2.0.
-2. **Take the empty fresh magazine out.** Lift it straight up by 310. Its feet then stand 12 over the gantry's front top member
-   (h 420), and it comes out to the front.
-3. **Put the full one in** the same way, and lower it onto its three legs.
-4. **Let the lift find the stack.** The follower rises until the stack's top breaks the light beam at h 334.3. That gives
-   the count, and the follower goes on to the pick height, h 342.
-5. **Take the full spent magazine out,** also straight up by 310 and out to the front.
-6. **Put the empty one in.**
-7. **Send the spent lift's follower up** to take the first cartridge.
+1. **Make room and make it safe.** Send the deck to its lowest position with the fork home, and both lifts' followers to their homes
+   (h 128). Each stack then rests on its magazine's seat ring. Park the head away from the tower and switch the motor power off,
+   because a hand goes in. The lifts stand on their bottom stops and need no power.
+2. **Take the empty fresh magazine out.** Hold it near the top at its right side; there is no room for fingers elsewhere. Lift it
+   straight up by 310 and bring it out to the front. Its feet then pass 12 over the gantry's front top member (h 420).
+3. **Put the full one in** the same way, upright, and lower it onto its three legs. **Its seat ring must open toward the lift's
+   post.** The legs are evenly spaced, so it also sits down turned by a third of a turn and looks right, but then the lift would
+   push the magazine up.
+4. **Take the full spent magazine out,** held at two opposite sides near the top, also straight up by 310 and out to the front.
+   A full magazine weighs about 1.2 kg (ESTIMATE: the cartridges' density is assumed).
+5. **Put an empty one in.** It fits only one way round. Never put a filled one in, because the spent lift counts from zero.
+6. **Switch the motor power on and home the machine and both lifts.** The fresh lift rises until its stack breaks the light beam at
+   h 334.3. That gives the count, and the stack goes on to the pick height, h 342. The spent lift comes up to take its first
+   cartridge.
+
+Keep a magazine upright. Only the seat ring carries the stack, and nothing closes the top.
 
 ![The same steps as a storyboard](../../CAD/19_x1_tower/19-00_X1_tower_v01_magazine_swap.png)
 
@@ -260,8 +266,9 @@ nominal places. Each magazine stands on its legs, so it touches them at the star
 
 **Not proven:**
 
-- **Room for the hand.** Nobody has tried to hold a magazine by its collar between the stacks and the racks. The pictures mark the
-  collar and the cap as the place to hold it; neither is designed as a handle.
+- **Room for the hand.** Nobody has tried to reach in and hold a magazine there. The red marks show where the drawing leaves room
+  for fingers; there is no handle. Nothing guides the magazine once it is off its legs, so it will probably brush its neighbor.
+- **The fresh magazine can go in turned** (step 3). A key or a mark that prevents it is still to be designed.
 - **The lift ends at h 432 and the top of a magazine at h 647.** The way past the head's gantry, the tent and its flap is not
   checked.
 - **The way out to the front** is checked only in the pictures' frames, not along the whole path.

@@ -547,23 +547,22 @@ def SwapFilm():
     film = Film(RestPose(FreshCount=0, FreshTop=Rest, CarF=L["FPickFace"] - 4.0, SpentCount=full, SpentTop=fullTop,
                          CarS=Rest))
     step = lambda n, t: "%d. %s" % (n, t)
-    t = step(1, "Deck at its lowest, both followers home, head away from the tower")
+    t = step(1, "Deck at its lowest, followers home, head away, motor power off")
     film.Move(t, 1.2, 1.4, CarF=home, CarS=home)
-    for s, color, first, n in (("F", "fresh", "empty", 2), ("S", "spent", "full", 5)):
+    for s, color, first, n in (("F", "fresh", "empty", 2), ("S", "spent", "full", 4)):
         key, then = "Sleeve" + s, "full" if first == "empty" else "empty"
         count = "FreshCount" if s == "F" else "SpentCount"
         top = "FreshTop" if s == "F" else "SpentTop"
         film.Move(step(n, "Lift the %s %s magazine straight up, %.0f mm" % (first, color, Up)), 1.8, 0.3, **{key: (0, 0, Up)})
         film.Move(step(n, "Take it out over the front top member"), 1.0, 0.5, **{key: (0.0, Out, Up)})
         film.Set(**{count: full if then == "full" else 0, top: fullTop if then == "full" else Rest})
-        film.Move(step(n + 1, "Bring the %s one in and lower it onto its three legs" % then), 1.0, 0.1, **{key: (0.0, 0.0, Up)})
-        film.Move(step(n + 1, "Bring the %s one in and lower it onto its three legs" % then), 1.8, 0.5, **{key: (0.0, 0.0, 0.0)})
-        if s == "F":
-            film.Move(step(4, "The follower lifts the stack to the head's pick height"), 0.4, CarF=Rest)
-            film.Move(step(4, "The follower lifts the stack to the head's pick height"), 0.9, 0.8,
-                      CarF=L["FPickFace"] - full * Pitch, FreshTop=L["FPickFace"])
-        else:
-            film.Move(step(7, "The follower goes up to take the first spent cartridge"), 1.2, 1.6, CarS=339.0)
+        t = step(n + 1, "Bring the empty one in and lower it onto its three legs" if s == "S" else
+                 "Full one in, its ring open toward its post, onto its three legs")
+        film.Move(t, 1.0, 0.1, **{key: (0.0, 0.0, Up)})
+        film.Move(t, 1.8, 0.5, **{key: (0.0, 0.0, 0.0)})
+    t = step(6, "Motor power on, home everything: the followers come up")
+    film.Move(t, 0.4, CarF=Rest, CarS=home + 40.0)
+    film.Move(t, 1.2, 1.6, CarF=L["FPickFace"] - full * Pitch, FreshTop=L["FPickFace"], CarS=339.0)
     return film
 
 
@@ -572,14 +571,15 @@ def FrontTop():
     return M.Box(max(x0, I.MemberDrawX[0]), min(x1, I.MemberDrawX[1]), y0, y1, *I.FrontTopMember)
 
 
-Grips = dict(F=((400.8, 67.0), (509.0, 100.0)), S=((398.5, 235.8), (510.0, 205.0)))     # the sleeve's cap and collar
+# where fingers have room at a seated sleeve's top: F only at its right, S at two opposite sides
+Grips = dict(F=((509.0, 100.0),), S=((398.5, 235.8), (510.0, 205.0)))
 
 
 def GripMarks(d, j, text, P):
     """Arrows beside a magazine that a hand moves, and where the hand holds it."""
     for s, word in (("F", "fresh"), ("S", "spent")):
-        if word + " magazine" in text or ("onto its three legs" in text and text[0] == ("3" if s == "F" else "6")) or (
-                "out over" in text and text[0] == ("2" if s == "F" else "5")):
+        if word + " magazine" in text or ("onto its three legs" in text and text[0] == ("3" if s == "F" else "5")) or (
+                "out over" in text and text[0] == ("2" if s == "F" else "4")):
             (x, y), (dx, dy, dz) = L["Axis"][s], j["Sleeve" + s]
             high = 337.0 + dz
             if "onto" in text:
