@@ -216,6 +216,9 @@ $5,104.23 before shipping and tax ([summary](../BOM_PURCHASE_2026-12-08_summary.
   deck. On paper that works: with the head's axis at about X 293, y 210 and at the top of its travel, the camera stands over the
   label about 79 above it, close to its 80 focus. The head's lowest point is then at about h 390, well over the tie (361.35),
   the tower's highest part. Not checked in CAD.
+- Whether the two prep towers on the control box lid are still needed. They exist to put a cartridge into a mask before the press
+  and to take it out afterward. In the order of the animation, the head does both itself, so they would have no job in normal
+  running. That order is not confirmed, so they stay until it is tested.
 - A way for the spent stack to find its top: it counts by steps, so an error in the pitch adds up.
 - The place of the elevator's motor, its belt and the screw's bearings. The nut's yoke passes the rail and the post at 1.0, with
   no tolerance counted yet.
