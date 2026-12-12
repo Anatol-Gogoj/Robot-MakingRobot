@@ -1,5 +1,7 @@
 # Storage towers: bill of materials
 
+**Parked (owner, 2026-12-11): the belt towers are the fallback to the X1 forklift tower (#534). Do not order or print any belt tower part.**
+
 The bill of materials of the two belt towers of the storage strip: the library tower (mask columns A and B, the new U axis) and the cartridge tower (columns C and D, the reused I axis). It covers design v4 (revision `v20261128-E`, layout D1, ADR-0030) on the storage interface's revision C.
 
 The BoM is the generated file [`CAD/15_storage_towers/15-10_Belt_elevator_v04_bom.csv`](../../CAD/15_storage_towers/15-10_Belt_elevator_v04_bom.csv). Never edit it by hand.

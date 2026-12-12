@@ -34,6 +34,13 @@ FrameBomCsv = "docs/wiring/bom_frame.csv"
 TipCapCsv = "CAD/10_dispense/10-10_Tip_cap_v03_bom.csv"
 DiffuserCsv = "CAD/11_spin_coater/11-10_Lid_diffuser_v02_bom.csv"
 
+# ADDED (#533, owner 2026-12-11): the belt towers are parked, as the fallback to the X1 forklift tower (#534). The one
+# switch: True marks every storage towers line "parked" (but the "not needed" ones) and leaves it out of every total to
+# buy; False turns them back on as they were. Park() applies it, after every other rule.
+TowersParked = True
+ParkNotice = ("PARKED (owner, 2026-12-11): the belt towers (storage towers) are the fallback to the X1 forklift tower "
+              "(#534). Do not order any line with status parked.")
+
 Tiers = ["Required", "Tier 1", "Tier 2"]
 TierMeaning = {
     "Required": "the RMR cannot run its process without it",
@@ -41,7 +48,9 @@ TierMeaning = {
     "Tier 2": "a later enhancement",
 }
 SectionNote = {
-    "storage towers": "Required by issue #452's definition, which names the towers; the storage lead (2026-12-08) "
+    "storage towers": ParkNotice + " The tier is the one each line takes if the belt towers are built after all."
+                      if TowersParked else      # CHANGED (#533)
+                      "Required by issue #452's definition, which names the towers; the storage lead (2026-12-08) "
                       "would make the section Tier 1 as a whole, since the machine runs without the towers (filters "
                       "pressed by hand). The owner decides; the Summary gives the Required total both ways.",
     "enclosure": "Paused by the owner until the machine works: Tier 2 at most, lead not asked.",
@@ -51,7 +60,7 @@ Subsystems = ["storage towers", "control box", "operator panel", "frame", "head 
 # Status: only "to buy" lines make the order totals. "check first" lines were on an earlier request that was
 # most likely never placed: buy them only if they did not arrive, so they are totalled apart.
 Statuses = ["to buy", "to requote", "check first", "held", "already ordered", "on hand", "stock first", "alternate",
-            "not designed", "not needed"]
+            "not designed", "not needed", "parked"]
 StatusMeaning = {
     "to buy": "buy in this order",
     "check first": "on an earlier request that was most likely never placed: buy only if it never arrived",
@@ -65,6 +74,8 @@ StatusMeaning = {
     "alternate": "a priced or named alternative to the line above it; not in any total",
     "not designed": "needed later, but nothing is chosen yet",
     "not needed": "dropped by a decision; listed so the source line is accounted for",
+    "parked": "do not order, print or make: for the belt towers, which are parked as the fallback (owner 2026-12-11, "
+              "#533); the note gives the status it returns to; in no total to buy",      # ADDED (#533)
 }
 Columns = ["Tier", "Subsystem", "Part", "Vendor", "Vendor part number", "Qty", "Unit", "Unit price",
            "Line total", "Price date", "Source", "Status", "Lead check", "Notes"]
@@ -92,6 +103,8 @@ def Add(tier, subsystem, part, vendor, pn, qty, unit, price, date, source, statu
 
 
 def LineTotal(ln):
+    if ln["Status"] == "parked" and ln["_was"] != "to buy":      # ADDED (#533): the parked lines add to what they
+        return None                                              # would add to the total to buy
     if ln["Status"] in ("held", "alternate", "not needed", "not designed"):
         return None
     # ADDED (#481): the #481 hand tools held as "stock first" show no line total; other stock-first lines keep theirs
@@ -1676,7 +1689,8 @@ def Order():
     rank = {t: i for i, t in enumerate(Tiers)}
     srank = {s: i for i, s in enumerate(Statuses)}
     sub = {s: i for i, s in enumerate(Subsystems)}
-    return sorted(Lines, key=lambda x: (sub[x["Subsystem"]], rank[x["Tier"]], srank[x["Status"]], x["Vendor"]))
+    return sorted(Lines, key=lambda x: (sub[x["Subsystem"]], rank[x["Tier"]], srank[x["Status"]],
+                                        srank.get(x.get("_was"), 0), x["Vendor"]))      # CHANGED (#533)
 
 
 def Row(ln):
@@ -1690,34 +1704,68 @@ def VendorLabel(v):
     return "(vendor not chosen)" if v == "-" else v
 
 
+def Park():
+    """ADDED (#533): with TowersParked, every storage towers line but the "not needed" ones becomes "parked", and its
+    note says which status it returns to. There is nothing to order on a "not needed" line either way. Runs last, so every other rule
+    and check sees the line as it would be ordered."""
+    if not TowersParked:
+        return
+    for ln in Lines:
+        if ln["Subsystem"] == "storage towers" and ln["Status"] != "not needed":
+            ln["_was"] = ln["Status"]
+            ln["Status"] = "parked"
+            ln["Notes"] = ("PARKED, do not order (belt towers, #533); status if the belt towers are built: %s. "
+                           % ln["_was"]) + ln["Notes"]
+
+
+def ParkedSum(pred=lambda x: True):
+    """ADDED (#533): what the parked lines would add to the total to buy."""
+    return Sum(lambda x: x["Status"] == "parked" and pred(x))
+
+
+def ParkedUnpriced(pred=lambda x: True):
+    """ADDED (#533): how many of the parked lines that would be bought have no price, so count 0 in ParkedSum."""
+    return sum(1 for x in Lines if x["Status"] == "parked" and x["_was"] in ByVendorStatuses and LineTotal(x) is None
+               and pred(x))
+
+
 def SummaryRows():
-    out = [["Totals of the lines to buy, before shipping and tax. Unpriced lines count 0: see the Unpriced column."],
-           []]
-    out.append(["Tier", "To buy", "Unpriced to buy", "Check first", "Held (no total)", "Meaning"])
+    out = [["Totals of the lines to buy, before shipping and tax. Unpriced lines count 0: see the Unpriced column."]]
+    if TowersParked:      # ADDED (#533)
+        out.append([ParkNotice + " The Parked columns show what those lines would add; no other column counts them."])
+    out.append([])
+    # CHANGED (#533): a Parked column in the three tables
+    out.append(["Tier", "To buy", "Parked", "Parked, unpriced lines", "Unpriced to buy", "Check first", "Held (no total)", "Meaning"])
     for t in Tiers:
         out.append([t, Sum(lambda x: x["Tier"] == t and x["Status"] == "to buy"),
+                    ParkedSum(lambda x: x["Tier"] == t), ParkedUnpriced(lambda x: x["Tier"] == t),
                     sum(1 for x in Lines if x["Tier"] == t and x["Status"] == "to buy" and LineTotal(x) is None),
                     Sum(lambda x: x["Tier"] == t and x["Status"] == "check first"),
                     sum(1 for x in Lines if x["Tier"] == t and x["Status"] == "held"), TierMeaning[t]])
-    out.append(["All", Sum(lambda x: x["Status"] == "to buy"),
+    out.append(["All", Sum(lambda x: x["Status"] == "to buy"), ParkedSum(), ParkedUnpriced(),
                 sum(1 for x in Lines if x["Status"] == "to buy" and LineTotal(x) is None),
                 Sum(lambda x: x["Status"] == "check first"), sum(1 for x in Lines if x["Status"] == "held"), ""])
-    out.append(["Required without the storage towers",
-                Sum(lambda x: x["Tier"] == "Required" and x["Status"] == "to buy" and x["Subsystem"] != "storage towers"),
-                "", "", "", SectionNote["storage towers"]])
-    out += [[], ["Subsystem"] + Tiers + ["All tiers", "Check first", "Held lines"]]
+    if not TowersParked:      # CHANGED (#533): the Required total is already without them when they are parked
+        out.append(["Required without the storage towers",
+                    Sum(lambda x: x["Tier"] == "Required" and x["Status"] == "to buy"
+                        and x["Subsystem"] != "storage towers"),
+                    "", "", "", "", "", SectionNote["storage towers"]])
+    out += [[], ["Subsystem"] + Tiers + ["All tiers", "Parked", "Check first", "Held lines"]]
     for s in Subsystems:
         out.append([s] + [Sum(lambda x, t=t: x["Subsystem"] == s and x["Tier"] == t and x["Status"] == "to buy")
                           for t in Tiers]
                    + [Sum(lambda x: x["Subsystem"] == s and x["Status"] == "to buy"),
+                      ParkedSum(lambda x: x["Subsystem"] == s),
                       Sum(lambda x: x["Subsystem"] == s and x["Status"] == "check first"),
                       sum(1 for x in Lines if x["Subsystem"] == s and x["Status"] == "held")])
-    vendors = sorted({x["Vendor"] for x in Lines if x["Status"] in ("to buy", "check first")})
-    out += [[], ["Vendor"] + Tiers + ["All tiers", "Check first", "Lines to buy"]]
+    vendors = sorted({x["Vendor"] for x in Lines if x["Status"] in ("to buy", "check first")
+                      or (x["Status"] == "parked" and x["_was"] in ("to buy", "check first"))})      # CHANGED (#533)
+    out += [[], ["Vendor"] + Tiers + ["All tiers", "Parked", "Check first", "Lines to buy"]]
     for v in vendors:
         out.append([VendorLabel(v)] + [Sum(lambda x, t=t: x["Vendor"] == v and x["Tier"] == t and x["Status"] == "to buy")
                           for t in Tiers]
                    + [Sum(lambda x: x["Vendor"] == v and x["Status"] == "to buy"),
+                      ParkedSum(lambda x: x["Vendor"] == v),
                       Sum(lambda x: x["Vendor"] == v and x["Status"] == "check first"),
                       sum(1 for x in Lines if x["Vendor"] == v and x["Status"] == "to buy")])
     out += [[], ["Status", "Lines", "Meaning"]]
@@ -1730,7 +1778,7 @@ def SummaryRows():
 TierFill = {"Required": "FFCCCC", "Tier 1": "EEEEBB", "Tier 2": "BBCCEE"}
 BandFill = "77AADD"
 HeadFill = "DDDDDD"
-DimStatus = {"on hand", "already ordered", "not needed", "alternate", "stock first"}
+DimStatus = {"on hand", "already ordered", "not needed", "alternate", "stock first", "parked"}
 
 
 def Fill(hex6):
@@ -1766,7 +1814,7 @@ def WriteXlsx(path, ordered, summary):
                 c.fill = Fill(HeadFill)
         if r and r[0] in TierFill:
             ws.cell(ws.max_row, 1).fill = Fill(TierFill[r[0]])
-    for i, w in enumerate([22, 14, 14, 14, 14, 14, 14, 60], 1):
+    for i, w in enumerate([36, 14, 14, 22, 14, 14, 14, 14], 1):      # CHANGED (#533): the Parked column
         ws.column_dimensions[get_column_letter(i)].width = w
     for row in ws.iter_rows(min_row=2):
         for c in row:
@@ -1779,13 +1827,18 @@ def WriteXlsx(path, ordered, summary):
     ws.append(["Every line, a block per subsystem. Order totals count the 'to buy' lines only; 'check first' "
                "is listed apart. Line total = Qty x Unit price."])
     ws["A1"].font = Font(bold=True)
+    if TowersParked:      # ADDED (#533)
+        ws.append([ParkNotice])
+        ws["A2"].font = Font(bold=True)
     for s in Subsystems:
         block = [x for x in ordered if x["Subsystem"] == s]
         if not block:
             continue
         ws.append([])
+        parked = ParkedSum(lambda x: x["Subsystem"] == s)      # ADDED (#533)
         ws.append([s.upper() + "   to buy: Required $%.2f, Tier 1 $%.2f, Tier 2 $%.2f" % tuple(
-            Sum(lambda x, t=t: x["Subsystem"] == s and x["Tier"] == t and x["Status"] == "to buy") for t in Tiers)])
+            Sum(lambda x, t=t: x["Subsystem"] == s and x["Tier"] == t and x["Status"] == "to buy") for t in Tiers)
+            + ("   PARKED, do not order: $%.2f" % parked if parked else "")])
         for c in range(1, len(Columns) + 1):
             ws.cell(ws.max_row, c).fill = Fill(BandFill)
             ws.cell(ws.max_row, c).font = Font(bold=True, size=12)
@@ -1819,14 +1872,18 @@ def WriteXlsx(path, ordered, summary):
     ws.append(["The lines to buy (and to check first, and to requote), one block per vendor. Tier decides what to cut "
                "if the order must shrink. A vendor with lines to requote is not ordered until they are requoted."])
     ws["A1"].font = Font(bold=True)
-    buy = [x for x in ordered if x["Status"] in ByVendorStatuses]
-    for v in sorted({x["Vendor"] for x in buy}):
+    if TowersParked:      # ADDED (#533)
+        ws.append([ParkNotice + " They are at the end of this sheet, after the last vendor to order from."])
+        ws["A2"].font = Font(bold=True)
+    # CHANGED (#533): the blocks of VendorBlocks(), the parked lines' last
+    for v, parked, block in VendorBlocks(ordered):
         ws.append([])
-        ws.append(["%s   to buy $%.2f" % (VendorLabel(v), Sum(lambda x: x["Vendor"] == v and x["Status"] == "to buy"))])
+        ws.append([ParkedHead(v) if parked else "%s   to buy $%.2f" % (
+            VendorLabel(v), Sum(lambda x: x["Vendor"] == v and x["Status"] == "to buy"))])
         for c in range(1, len(Columns) + 1):
-            ws.cell(ws.max_row, c).fill = Fill(BandFill)
+            ws.cell(ws.max_row, c).fill = Fill(HeadFill if parked else BandFill)
             ws.cell(ws.max_row, c).font = Font(bold=True)
-        ban = RequoteBanner(v)
+        ban = "" if parked else RequoteBanner(v)
         if ban:
             ws.append([ban])
             ws.cell(ws.max_row, 1).font = Font(bold=True)
@@ -1834,10 +1891,13 @@ def WriteXlsx(path, ordered, summary):
         for c in ws[ws.max_row]:
             c.font = Font(bold=True)
             c.fill = Fill(HeadFill)
-        for ln in [x for x in buy if x["Vendor"] == v]:
+        for ln in block:
             ws.append(Row(ln))
             r = ws.max_row
             ws.cell(r, 1).fill = Fill(TierFill[ln["Tier"]])
+            if parked:
+                for c in range(2, len(Columns) + 1):
+                    ws.cell(r, c).font = Font(color="777777")
             if LineTotal(ln) is not None:
                 ws.cell(r, 9).value = "=F%d*H%d" % (r, r)
             for c in (8, 9):
@@ -1849,28 +1909,38 @@ def WriteXlsx(path, ordered, summary):
 
     # Flat table for filters and checks
     ws = wb.create_sheet("All lines")
+    if TowersParked:      # ADDED (#533)
+        ws.append([ParkNotice])
+        ws["A1"].font = Font(bold=True)
     ws.append(Columns)
-    for c in ws[1]:
+    h = ws.max_row      # CHANGED (#533): the header's row, 2 under the parked notice
+    for c in ws[h]:
         c.font = Font(bold=True)
         c.fill = Fill(HeadFill)
     for ln in ordered:
         ws.append(Row(ln))
         r = ws.max_row
+        if ln["Status"] == "parked":      # ADDED (#533)
+            for c in range(1, len(Columns) + 1):
+                ws.cell(r, c).font = Font(color="777777")
         if LineTotal(ln) is not None:
             ws.cell(r, 9).value = "=F%d*H%d" % (r, r)
         for c in (8, 9):
             ws.cell(r, c).number_format = '"$"#,##0.00'
-    ws.auto_filter.ref = "A1:%s%d" % (get_column_letter(len(Columns)), ws.max_row)
-    ws.freeze_panes = "A2"
+    ws.auto_filter.ref = "A%d:%s%d" % (h, get_column_letter(len(Columns)), ws.max_row)
+    ws.freeze_panes = "A%d" % (h + 1)
     for i, w in enumerate(widths, 1):
         ws.column_dimensions[get_column_letter(i)].width = w
     n = ws.max_row
     ws.append([])
     ws.append(["Check (formulas): to buy, all tiers", None, None, None, None, None, None, None,
-               '=SUMIFS(I2:I%d,L2:L%d,"to buy")' % (n, n)])
+               '=SUMIFS(I%d:I%d,L%d:L%d,"to buy")' % (h + 1, n, h + 1, n)])
     for t in Tiers:
         ws.append(["Check (formulas): to buy, " + t, None, None, None, None, None, None, None,
-                   '=SUMIFS(I2:I%d,L2:L%d,"to buy",A2:A%d,"%s")' % (n, n, n, t)])
+                   '=SUMIFS(I%d:I%d,L%d:L%d,"to buy",A%d:A%d,"%s")' % (h + 1, n, h + 1, n, h + 1, n, t)])
+    if TowersParked:      # ADDED (#533)
+        ws.append(["Check (formulas): parked, all tiers (do not order)", None, None, None, None, None, None, None,
+                   '=SUMIFS(I%d:I%d,L%d:L%d,"parked")' % (h + 1, n, h + 1, n)])
 
     ws = wb.create_sheet("Sources")
     for r in SourceRows():
@@ -1903,6 +1973,8 @@ def SourceRows():
                             "the repo by the builder; any other text says who chose or read the line and what its "
                             "lead did not review"],
              ["Prices", "before shipping and tax; a blank unit price was not read and counts 0 in the totals"]]
+    if TowersParked:      # ADDED (#533)
+        rows.append(["Parked", ParkNotice + " TowersParked in tools/build_purchase_bom.py turns them back on"])
     return rows
 
 
@@ -1914,6 +1986,22 @@ def RequoteBanner(v):
     n = sum(1 for x in Lines if x["Vendor"] == v and x["Status"] == "to requote")
     return ("%s: %d line%s to requote: do not order this vendor until requoted" % (VendorLabel(v), n, "" if n == 1
                                                                                      else "s")) if n else ""
+
+
+def VendorBlocks(ordered):
+    """ADDED (#533): the by-vendor view's blocks, (vendor, parked, lines): every vendor's lines to order first, then
+    every vendor's parked lines, so no parked line stands among the ones to buy."""
+    live = [x for x in ordered if x["Status"] in ByVendorStatuses]
+    parked = [x for x in ordered if x["Status"] == "parked" and x["_was"] in ByVendorStatuses]
+    return [(v, p, [x for x in xs if x["Vendor"] == v]) for p, xs in ((False, live), (True, parked))
+            for v in sorted({x["Vendor"] for x in xs})]
+
+
+def ParkedHead(v):
+    """ADDED (#533): the heading of a vendor's parked lines."""
+    n = ParkedUnpriced(lambda x: x["Vendor"] == v)
+    return "%s: PARKED, do not order (belt towers, #533); $%.2f%s if they were built" % (
+        VendorLabel(v), ParkedSum(lambda x: x["Vendor"] == v), " plus %d unpriced" % n if n else "")
 
 
 def WriteCsv(path, rows):
@@ -2117,8 +2205,8 @@ Quote497 = {
     "15-43": ("v07", 70.44, "CNC 6061, 2 roll taps, the two modelled DIN 7991 countersinks listed with no warning"),
     "15-63": ("v08", 59.95, "MIC-6 .250, 17 taps, deburred; no flag (v07's Hole-to-Edge Bridging cleared by H10's move)"),
     "15-113": ("v02", 244.14, "CNC 6061, no taps, no finish (2026-12-10, at 8358f20: the pad foot, the M4 at y 212.65); "
-               "no flag (instant quote only: SendCutSend's CNC route runs no DFM check, so the 2.5 foot passed no wall "
-               "check; it reads the 3.6 hole 44.15 deep from the step)"),
+               "no warning shown; SendCutSend's CNC route checks part volume, and nothing shows that it checks walls (the "
+               "foot is 2.5); it reads the 3.6 hole 44.15 deep from the step"),      # CHANGED (#533)
     "15-13": ("v11", 94.3, "MIC-6 .250, 20 taps (6 x M5, 5 x M4, 9 x M3), deburred (2026-12-10, at 8358f20: 15-113's "
              "M4 tap at y 212.65); no flags"),
     "15-64": ("v04", 43.48, "CNC 6061, no taps, no finish, 4 through clearance holes (2 x 3.4, 2 x 4.5) (2026-12-10); no "
@@ -2410,6 +2498,8 @@ def Main():
         why = ("a 12-09 price" if ln["Price date"] == "2026-12-09" else "a 12-09 change (Label1209)" if Label1209(ln)
                else "a 12-08 change by %s (Changed1208)" % ch[0] if ch else "no review by the storage lead")
         Problem("%s on a storage line marked %s: %s" % (why, ln["Lead check"], ln["Part"]))
+    unparked = Sum(lambda x: x["Status"] == "to buy")      # ADDED (#533)
+    Park()
     ordered = Order()
     for ln in ordered:
         if ln["Status"] == "to buy" and not isinstance(ln["Qty"], (int, float)):
@@ -2425,6 +2515,9 @@ def Main():
                      for v in {x["Vendor"] for x in Lines}), 2)
     if not (whole == tiers == subs == vend):
         Problem("totals disagree: all %.2f, tiers %.2f, subsystems %.2f, vendors %.2f" % (whole, tiers, subs, vend))
+    # ADDED (#533): parking moves money out of the totals and loses none
+    if round(whole + ParkedSum(), 2) != unparked:
+        Problem("parked %.2f and to buy %.2f do not add to the %.2f before parking" % (ParkedSum(), whole, unparked))
     summary = SummaryRows()
     # ADDED (#492, storage lead's ruling 2026-12-09): the storage lead's check claimed nowhere in the outputs
     for sheet, rows in (("lines", [Row(x) for x in ordered]), ("summary", summary), ("sources", SourceRows())):
@@ -2434,14 +2527,22 @@ def Main():
                     Problem("%s sheet claims the storage lead's check: %s" % (sheet, str(cell)[:100]))
     WriteXlsx(os.path.join(OutDir, Stem + ".xlsx"), ordered, summary)
     WriteCsv(os.path.join(OutDir, Stem + "_summary.csv"), summary)
-    WriteCsv(os.path.join(OutDir, Stem + "_lines.csv"), [Columns] + [Row(x) for x in ordered])
+    notice = [[ParkNotice] + [""] * (len(Columns) - 1)] if TowersParked else []      # ADDED (#533): in row 2, so
+    # that a script reading the CSV still finds the column names in row 1 (checked below)
+    WriteCsv(os.path.join(OutDir, Stem + "_lines.csv"), [Columns] + notice + [Row(x) for x in ordered])
     # CHANGED (#480, review): the to-requote lines too, and a banner line ahead of each vendor that has any
-    bv = [Columns]
-    for v in sorted({x["Vendor"] for x in ordered if x["Status"] in ByVendorStatuses}):
-        if RequoteBanner(v):
-            bv.append([RequoteBanner(v)] + [""] * (len(Columns) - 1))
-        bv += [Row(x) for x in ordered if x["Vendor"] == v and x["Status"] in ByVendorStatuses]
+    # CHANGED (#533): the parked lines at the end, each vendor's under its own banner
+    bv = [Columns] + notice
+    for v, parked, block in VendorBlocks(ordered):
+        ban = ParkedHead(v) if parked else RequoteBanner(v)
+        if ban:
+            bv.append([ban] + [""] * (len(Columns) - 1))
+        bv += [Row(x) for x in block]
     WriteCsv(os.path.join(OutDir, Stem + "_by_vendor.csv"), bv)
+    for k in ("lines", "by_vendor"):      # ADDED (#533, storage lead)
+        with open(os.path.join(OutDir, "%s_%s.csv" % (Stem, k)), encoding="utf-8", newline="") as f:
+            if next(csv.reader(f)) != Columns:
+                Problem("row 1 of the %s CSV is not the column header" % k)
     WriteCsv(os.path.join(OutDir, Stem + "_sources.csv"), SourceRows())
     print("lines: %d" % len(Lines))
     print("relabelled 12-09 lines (#489): %d" % len(Relabelled1209))
@@ -2457,6 +2558,7 @@ def Main():
             Sum(lambda x: x["Tier"] == t and x["Status"] == "check first"),
             sum(1 for x in Lines if x["Tier"] == t and x["Status"] == "held")))
     print("all tiers to buy $%.2f" % whole)
+    print("parked $%.2f (Required $%.2f)" % (ParkedSum(), ParkedSum(lambda x: x["Tier"] == "Required")))
     if Problems:
         print("%d check(s) failed" % len(Problems))
         return 1

@@ -22,8 +22,10 @@ stock first,take from the lab's bins or kits; buy only what is missing
 alternate,a priced or named alternative to the line above it; not in any total
 not designed,"needed later, but nothing is chosen yet"
 not needed,dropped by a decision; listed so the source line is accounted for
+parked,"do not order, print or make: for the belt towers, which are parked as the fallback (owner 2026-12-11, #533); the note gives the status it returns to; in no total to buy"
 
 Rules applied,
 Vendors,no AliExpress; Phidgets lines at McMaster-Carr; Adafruit lines at Digi-Key; Amazon only with prices already in the repo
 Lead check,checked = the subsystem's lead confirmed the line as it stands; unchecked = taken from the repo by the builder; any other text says who chose or read the line and what its lead did not review
 Prices,before shipping and tax; a blank unit price was not read and counts 0 in the totals
+Parked,"PARKED (owner, 2026-12-11): the belt towers (storage towers) are the fallback to the X1 forklift tower (#534). Do not order any line with status parked. TowersParked in tools/build_purchase_bom.py turns them back on"
