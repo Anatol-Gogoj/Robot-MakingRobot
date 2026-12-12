@@ -598,7 +598,7 @@ class Bom(object):
                 w.writerow(l_.d)
         T = self.Totals()
         if txt_path:
-            L = ["X1 v2 BoM (x1_bom_lib): %d lines" % T["lines"],
+            L = ["X1 BoM (x1_bom_lib): %d lines" % T["lines"],
                  "As designed $%.2f; cheaper options $%.2f (priced lines only)" % (T["total"], T["cheap"]),
                  "By price basis: " + ", ".join("%s $%.2f" % kv for kv in T["by_basis"].items()),
                  "UNPRICED lines: %d" % len(T["unpriced"])] + ["  - " + x for x in T["unpriced"]] + \

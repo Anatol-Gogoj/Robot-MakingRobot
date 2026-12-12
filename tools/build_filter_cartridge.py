@@ -116,8 +116,8 @@ P = dict(
                            # the ring face instead of 1.93 (bench, 2026-11-23)
     BallSeatDeg=120.0,     # included angle of the conical seat at the bottom of every mask ball pocket. The cone, not
                            # the floor, sets the ball's height and centres it in the looser bore. Seat the ball first,
-                           # then glue at the rim. The head proposal's ring pockets (build_head_proposal.py in Share_CAD,
-                           # not in this repo) use the same shape with a 90 deg seat; 90 here would leave only 0.31 mm
+                           # then glue at the rim. The head proposal's ring pockets (CAD/R210_redesign/
+                           # 09_head_proposal/tools/build_head_proposal.py) use the same shape with a 90 deg seat; 90 here would leave only 0.31 mm
                            # of floor under the cone tip
     MaskBallSink=0.4,      # mask ball centre below the ear top
     WeakMagD=3.0,
@@ -179,10 +179,37 @@ P = dict(
     OpenH=40.0,
 )
 
-EarAngles = (0.0, 120.0, 240.0)
+# Azimuths, deg, in this frame: x to the right, y toward the back of the machine, so the front is -y = 270.
+# The head as mounted (owner, 2026-12-03): Gripper-B's CAD +x points to machine -X and its +y to the front, so its CAD
+# frame is this one turned HeadMountDeg about z. Its ball lobes and ring legs are read from CAD/R210_redesign
+# (09_head_proposal/tools/build_head_proposal.py EarAngles; Leg_0 to Leg_2 in 09_head_proposal/HeadProposal_LobeHold.FCStd).
+HeadMountDeg = 180.0
+FrontDeg = 270.0           # the label ear's side (owner, 2026-12-04)
+HeadLobeCadDeg = (0.0, 120.0, 240.0)
+HeadLegCadDeg = (60.0, 180.0, 300.0)
+HeadLegHalfDeg = 8.0
+HeadLobeAngles = tuple(sorted((a + HeadMountDeg) % 360.0 for a in HeadLobeCadDeg))      # 60, 180, 300
+HeadLegAngles = tuple(sorted((a + HeadMountDeg) % 360.0 for a in HeadLegCadDeg))        # 0, 120, 240
+
+
+# The frame's handedness (issue 530): True mirrors its three ears, and what sits at them or between them, left to right
+# (x -> -x). Not in P: every angle below is set from it once
+MaskMirrorX = True
+
+
+def Handed(a):
+    """An azimuth of the frame as first drawn (ears at 0, 120, 240), in the handedness MaskMirrorX picks."""
+    return (180.0 - a) % 360.0 if MaskMirrorX else a % 360.0
+
+
+# issue 530 (owner, 2026-12-11): a mask is loaded with its label ear to the front (270; owner, 2026-12-04), and as first
+# drawn its ears then stood 180 deg off the head's lobes. The frame is mirrored, so the ears meet the lobes with the
+# label still in front. The label ear and the push flange gap lie on the mirror line and stay where they were. The
+# stencil is neither mirrored nor turned. Turning the whole mask instead would put the label at the back.
+EarAngles = tuple(sorted(Handed(a) for a in (0.0, 120.0, 240.0)))                       # 60, 180, 300
+MagAngles = tuple(sorted(Handed(a) for a in (60.0, 180.0, 300.0)))                      # 0, 120, 240: between the ears
 # the lobe hold variant as Main() builds it; build_mask_stowage.py uses the same set
 LobeVariant = dict(PrintedFlange=True, MaskHold="lobe", LabelEar=True)
-MagAngles = (60.0, 180.0, 300.0)
 
 
 def LugAngles(p):
@@ -501,7 +528,7 @@ def Build(p):
     ringOD = max(p["RingOD"], 2 * (p["LobeMagR"] + p["LobeMagD"] / 2 + 1.5)) if lobe else p["RingOD"]
     ring = Annulus(p["RingID"] / 2, ringOD / 2, zFace, zFace + p["RingT"])
     balls, strong = [], []
-    for a in EarAngles:
+    for a in HeadLobeAngles:                           # the head's own angles, so a wrong mask misses them
         for off in (-halfSpacing, halfSpacing):        # tangential pair per ear
             b = Rotated(Part.makeSphere(rb, V(p["BallR"], off, zBall)), a)
             ring = ring.cut(b)
@@ -512,7 +539,7 @@ def Build(p):
         ring = ring.cut(m)
         strong.append(m)
     lobeMags = []
-    for a in (EarAngles if lobe else ()):
+    for a in (HeadLobeAngles if lobe else ()):
         m = Rotated(Part.makeCylinder(p["LobeMagD"] / 2, p["LobeMagT"], V(p["LobeMagR"], 0, zFace)), a)
         ring = ring.cut(m)
         lobeMags.append(m)
@@ -541,7 +568,47 @@ def GeometryErrors(shape):
         return str(e).replace("\n", "; ")
 
 
+def AngleOff(a, b):
+    """Unsigned angle between two azimuths, deg."""
+    return abs((a - b + 180.0) % 360.0 - 180.0)
+
+
+def CheckMount(p):
+    """The mask on the head as mounted (issue 530), label ear in front: every ear under a lobe of the head, every lobe
+    over an ear, no ear under a leg of the ring, the label ear at the front and the push flange gap on the mirror line.
+    The generators that build masks from this one (build_latch_test.py, build_mask_stowage.py) call it too."""
+    # an ear is widest, in angle, where it leaves the frame
+    half = math.degrees(math.asin(p["EarWidth"] / 2 / (p["FrameOD"] / 2)))
+    old = (0.0, 120.0, 240.0)                          # the control: the frame as first drawn must fail
+
+    def Misfit(ears):
+        lobeOff = max([min(AngleOff(e, l) for l in HeadLobeAngles) for e in ears] +
+                      [min(AngleOff(e, l) for e in ears) for l in HeadLobeAngles])
+        legRoom = min(AngleOff(e, l) for e in ears for l in HeadLegAngles) - half - HeadLegHalfDeg
+        return lobeOff, legRoom
+
+    lobeOff, legRoom = Misfit(EarAngles)
+    oldOff, oldRoom = Misfit(old)
+    print("Mounted orientation (label ear at %.0f, the front):" % p["LabelAngle"])
+    print("  ears at %s, head lobes at %s: %.1f deg apart at most; %.1f deg from an ear's side to a ring leg's" % (
+        "/".join("%.0f" % a for a in EarAngles), "/".join("%.0f" % a for a in HeadLobeAngles), lobeOff, legRoom))
+    print("  control: ears at 0/120/240 are %.1f deg off the lobes, leg room %.1f (both must fail)" % (oldOff, oldRoom))
+    if lobeOff > 1e-6:
+        raise ValueError("the mask's ears are %.1f deg off the head's lobes as the head is mounted" % lobeOff)
+    if legRoom < 5.0:
+        raise ValueError("a mask ear is only %.1f deg from a leg of the head's ring" % legRoom)
+    if oldOff <= 1e-6 or oldRoom >= 5.0:
+        raise ValueError("the mounted orientation check does not reject ears at 0/120/240")
+    # the ears alone cannot tell the mirrored frame from the first one turned 180 deg; the label ear's side can
+    if AngleOff(p["LabelAngle"], FrontDeg) > 1e-6:
+        raise ValueError("the label ear is at %.0f deg, not at the front (%.0f)" % (p["LabelAngle"], FrontDeg))
+    g0, g1 = p["PushFlangeGap"]
+    if AngleOff(Handed((g0 + g1) / 2), (g0 + g1) / 2) > 1e-6:
+        raise ValueError("the push flange gap is not on the mirror line")
+
+
 def Check(parts, levels, p):
+    CheckMount(p)
     print("Geometry self-check:")
     badGeo = 0
     for name, shape in parts.items():
@@ -594,7 +661,7 @@ def Check(parts, levels, p):
         rBoss = p["LobeMagD"] / 2 + p["MagPocketClear"] + p["LobeBossWall"]
         zTop = levels["RingFace"] - p["LobeGap"]
         cyl = Part.makeCylinder(rBoss + 0.01, zTop - levels["FrameTop"] + 0.01, V(p["LobeMagR"], 0, levels["FrameTop"] + 0.001))
-        boss = parts["Mask"].common(cyl)
+        boss = parts["Mask"].common(Rotated(cyl, EarAngles[0]))
         pairs += [("ear magnet to head magnet", parts["EarMagnet1"], parts["HeadLobeMagnet1"]),
                   ("ear magnet to plate", parts["EarMagnet1"], parts["Plate"]),
                   ("head ball to ear boss", parts["Ball1"], boss),
@@ -639,7 +706,8 @@ def Check(parts, levels, p):
     # control: the seat is a cone, not a flat floor. A ball moved 0.05 sideways (radially or tangentially) rides up
     # the cone and cuts into it; on a flat floor in the 0.2 clearance bore it would cut nothing
     side = []
-    for d in (V(0.05, 0, 0), V(0, 0.05, 0)):
+    ear0 = math.radians(EarAngles[0])
+    for d in (V(0.05 * math.cos(ear0), 0.05 * math.sin(ear0), 0), V(-0.05 * math.sin(ear0), 0.05 * math.cos(ear0), 0)):
         s = parts["MaskBall1"].copy()
         s.translate(d)
         side.append(s.common(parts["Mask"]).Volume)

@@ -80,22 +80,16 @@ def CheckSources(rep):
             I.Members["BackLower"][3])
     rep.Check(all(abs(a - b) < 0.02 for a, b in zip(frame, mine)),
               "gantry members: X %.2f..%.2f, y %.2f..%.2f, as in enclosure_interface.py" % mine)
-    lid = (E.LidStowed["XMax"], E.LidStowed["Y"] - E.LidD / 2)
-    rep.Check(I.LidSlab[1] >= lid[0] and I.LidSlab[2] <= lid[1],
-              "parked lid: right edge X %.2f and front edge y %.2f in enclosure_interface.py lie inside the keep-out" % lid)
-    same = ((I.LidSlab[4], E.LidSlabH[0]), (I.LidSlab[5], E.LidSlabH[1]),
-            (I.Members["FrontMiddle"][4], E.MemberBands["front"]["middle"][0]),
+    same = ((I.Members["FrontMiddle"][4], E.MemberBands["front"]["middle"][0]),
             (I.Members["BackCenter"][4], E.MemberBands["back"]["center"][0]))
     rep.Check(all(abs(a - b) < 0.02 for a, b in same),
-              "heights of the parked lid and of the front middle and back center members, as in enclosure_interface.py")
+              "heights of the front middle and back center members, as in enclosure_interface.py")
     rep.Check(abs(M._P["PlateOD"] / 2 - I.Lifts["CartR"]) < 1e-6, "cartridge radius %.2f" % I.Lifts["CartR"])
     rep("")
 
 
 def CheckMask(rep):
     rep("Mask: four tabs, one hole, one slot and four notches added to the mask of tools/build_filter_cartridge.py")
-    rep("  %s" % ("the generator's mask already has its lobe ear at the left (#530)" if M.MirroredBySource else
-                  "the generator's mask is mirrored left-right here, stencil openings included, until #530 is on main"))
     old, new = M.MaskBefore, M.MaskBody
     rep.Check(new.isValid() and len(new.Solids) == 1, "the new mask body is one valid solid")
     added, removed = new.cut(old), old.cut(new)
@@ -189,10 +183,13 @@ def CheckSlot(rep, rack, i):
     for y in (X["CassetteY"] + 30.0, X["RackY"] - 30.0):
         rep.AtLeast("passing the deck's end at y %.1f: mask to the deck" % y, Gap([M.MaskAt(y, z + lift)], deckUp),
                     I.PayNominal)
-    rod = [M.Lift("S", 160)]
-    rep.AtLeast("over the deck: mask to the spent stack's near rod", Gap([carried], rod), I.PayNominal)
+    lifts = dict(M.LiftParts, StackF=M.Stack("F"), StackS=M.Stack("S"))
+    rep.AtLeast("over the deck: mask to the cartridge lifts and full stacks", Gap([carried], lifts), I.PayNominal)
     rep.AtLeast("over the deck: mask to the elevator's screw", Gap([carried], [M.Fixed["ElevatorScrew"]]), I.PayNominal)
-    rep.AtLeast("deck to the spent stack's near rod", Gap(deckUp, rod), 2.0)
+    rep.AtLeast("deck, its guides left out, to the lifts and full stacks",
+                Gap({n: s for n, s in deckUp.items() if n in M.FreeDeck}, lifts), 2.0)
+    rep.AtLeast("block, bracket, yoke and nut to the lifts and full stacks",
+                Gap({n: s for n, s in deckUp.items() if n in M.Guided}, lifts), 1.0)
 
 
 def CheckDeck(rep):
@@ -203,10 +200,10 @@ def CheckDeck(rep):
         min(b.XMin for b in xs), I.Strip["X0"]))
     rep.Check(max(b.XMax for b in xs) <= X["DeckLimitX"], "right limit X %.2f, at most %.1f beside the spent stack" % (
         max(b.XMax for b in xs), X["DeckLimitX"]))
-    joined = (("Shaft", "Pinion"), ("NutYoke", "ScrewNut"), ("FarBushing", "FarHousing"))
+    joined = (("Shaft", "Pinion"), ("FarBushing", "FarHousing"))
     clashes = []
     for (a, s), (b, t) in itertools.combinations(M.Deck.items(), 2):
-        if I.OpenItem(joined, a, b):
+        if any((a.startswith(p) and b.startswith(q)) or (a.startswith(q) and b.startswith(p)) for p, q in joined):
             continue                           # one part is mounted on the other
         if s.BoundBox.intersect(t.BoundBox) and s.common(t).Volume > 0.01:
             clashes.append("%s x %s" % (a, b))
@@ -220,9 +217,6 @@ def CheckDeck(rep):
             if sum(b.common(s).Volume for b in M.BladesAt(fork, 0.0)) > 1e-3:
                 hits.append("%s at fork %.1f" % (n, fork))
     rep.Check(not hits, "the blades pass every deck part %s" % ", ".join(hits))
-    third = M.DeckAt(M.Motion.Insert(M.Motion.SlotZ("B", 2)))
-    rep.AtLeast("from slot 3 up: every deck part to the lead screw's coupling", Gap(third, [M.Fixed["ElevatorCoupling"]]),
-                2.0)
     rep("")
 
 
@@ -231,52 +225,37 @@ def CheckClashes(rep):
     presentation. Masks in their slots are covered by the slot and movement checks."""
     m = M.Motion
     rep("Clashes between solids, both cartridge stacks full, the deck at every slot and at the presentation")
-    still = dict(M.Fixed, StackF=M.Stack("F", I.Lifts["FStackTop"]), StackS=M.Stack("S", I.Lifts["SStackTop"]))
-    still.update(M.RackTies())
+    still = dict(M.Fixed, **M.RackTies())
     for rack in "BA":
         still.update({"Comb%s%s" % (rack, side): M.Comb(rack, side) for side in ("Lobe", "Plain")})
-    mounted = (("DeckScrewNut", "ElevatorScrew"), ("DeckNutYoke", "ElevatorScrew"),     # drawn solid, they ride on it
-               ("LiftFRod", "LiftFCollar"))                                             # the collar sits on its rods
-    worst = {}
+    clashes = {}
 
     def Try(a, s, b, t, where):
-        if not s.BoundBox.intersect(t.BoundBox) or I.OpenItem(mounted, a, b):
-            return
-        v = s.common(t).Volume
-        if v > 0.01 and v > worst.get((a, b), (0.0,))[0]:
-            worst[(a, b)] = (v, where)
+        if s.BoundBox.intersect(t.BoundBox):
+            v = s.common(t).Volume
+            if v > 0.01 and v > clashes.get((a, b), (0.0,))[0]:
+                clashes[(a, b)] = (v, where)
 
     for (a, s), (b, t) in itertools.combinations(still.items(), 2):
-        Try(a, s, b, t, "fixed parts")
+        if not (a.startswith("Lift") and b.startswith("Lift")):      # the lifts' own fits are not this model's
+            Try(a, s, b, t, "fixed parts")
     heights = sorted({m.Insert(m.SlotZ(r, i)) for r in "BA" for i in range(m.Counts[r])} | {m.Present})
     for d in heights:
         for n, s in M.DeckAt(d).items():
             for b, t in still.items():
                 Try("Deck" + n, s, b, t, "deck at %.1f" % d)
-    seen, new = set(), []
-    for (a, b), (v, where) in sorted(worst.items()):
-        key = I.OpenItem(I.OpenClashes, a, b)
-        if key and v <= I.OpenClashes[key][1]:
-            seen.add(key)
-            rep("  OPEN %s: %.0f mm3 (%s)" % (I.OpenClashes[key][0], v, where))
-        else:
-            new.append("%s and %s share %.2f mm3 (%s)" % (a, b, v, where))
-    rep.Check(not new, "no other solids clash %s" % "; ".join(new))
-    gone = [w[0] for k, w in I.OpenClashes.items() if k not in seen]
-    rep.Check(not gone, "every open clash listed in x1_tower_interface.py still shows %s" % "; ".join(gone))
+    rep.Check(not clashes, "no two solids clash %s" % "; ".join(
+        "%s and %s share %.2f mm3 (%s)" % (a, b, v, where) for (a, b), (v, where) in sorted(clashes.items())))
     rep("")
 
 
 def CheckPresentation(rep):
     m, need = M.Motion, I.PayNominal
     rep("Presentation: deck at %.2f, mask bottom at h %.2f" % (m.Present, X["PresentZ"]))
-    lid, deck = [M.Fixed["LidSlab"]], M.DeckAt(m.Present)
     n = m.Counts["B"]
     top = [M.SlotMask("B", j) for j in range(n - 3, n)]
-    rep.AtLeast("deck to the parked lid", Gap(deck, lid), need)
     for seat in "BA":
         blades = M.BladesAt(m.ForkAt(X["PassY"], seat), m.Present)
-        rep.AtLeast("blades to the parked lid, mask on seat %s" % seat, Gap(blades, lid), need)
         rep.AtLeast("blades to cassette B's top masks, mask on seat %s" % seat, Gap(blades, top), need)
     head = M.HeadEnvelope()
     above = [s for k, s in head.items() if k not in ("FootR", "BallPairs")]
@@ -294,9 +273,8 @@ def CheckHead(rep):
     rep("  They count on one change to the head proposal: on the lobe beside the fork, the fingers and the saddle are cut "
         "back to r %.0f from %.1f under the ring face down" % (M.LobeTrim["R"], M.LobeTrim["Below"]))
     tabs = M.At(M.MaskBody.cut(M.MaskBefore), X["MaskX"], X["PassY"], X["PresentZ"])
-    targets = [("the mask's tabs", tabs, True), ("the parked lid", M.Fixed["LidSlab"], False),
-               ("the deck", Joined(M.DeckAt(m.Present)), False),
-               ("the elevator", Joined(M.FixedParts("ElevatorRail", "ElevatorPost", "ElevatorScrew")), False)]
+    targets = [("the mask's tabs", tabs, True), ("the deck", Joined(M.DeckAt(m.Present)), False),
+               ("the elevator", Joined(M.FixedParts("Elevator")), False), ("the cartridge lifts", Joined(M.LiftParts), False)]
     for seat in "BA":
         for side, b in zip(("left", "right"), M.BladesAt(m.ForkAt(X["PassY"], seat), m.Present)):
             targets.append(("the %s blade, seat %s" % (side, seat), b, False))
@@ -312,7 +290,7 @@ def CheckHead(rep):
             worst = min(p[g].distToShape(shape)[0] for p in moved)
             ok = worst > 0.2 if seated else (d >= I.PayNominal - 1e-6 and worst >= I.PayWorst - 1e-6)
             rep.Check(ok, "%-7s to %-24s nominal %6.3f, worst %6.3f" % (g.lower(), what, d, worst))
-    stack = M.Stack("S", I.Lifts["SStackTop"])
+    stack = M.Stack("S")
     d = Gap(M.HeadLow(), [stack])
     worst = min(Gap(p, [stack]) for p in moved)
     rep.Check(d >= I.PayNominal and worst >= I.PayWorst, "every low part to a full spent stack: nominal %.2f, worst %.2f" % (
@@ -335,13 +313,10 @@ def CheckNeighbors(rep):
                 I.PayNominal)
     out = [M.MaskAt(y, 200.0) for y in (X["CassetteY"], X["CassetteY"] + 30, X["CassetteY"] + 60, X["CassetteY"] + 90,
                                          X["PassY"])]
-    for s in "FS":
-        rods = [M.Lift(s, a) for a in I.Lifts["RodAngles"][s]]
-        rep.AtLeast("masks on their way out of cassette B to the rods of stack %s" % s, Gap(out, rods), I.PayNominal)
-    collar = [M.Fixed["LiftFCollar"]]
-    high = [M.MaskAt(X["CassetteY"] + dy, 332.0) for dy in (0, 15, 30, 45, 60)]
-    rep.AtLeast("masks at the height of the fresh stack's collar, to it", Gap(high, collar), I.PayNominal)
-    rep.AtLeast("cassette B's combs to the fresh stack's collar", Gap(combs, collar), 2.0)
+    lifts = dict(M.LiftParts, StackF=M.Stack("F"), StackS=M.Stack("S"))
+    out += [M.MaskAt(X["CassetteY"] + dy, 332.0) for dy in (0, 15, 30, 45, 60)]
+    rep.AtLeast("masks on their way out of cassette B to the lifts and full stacks", Gap(out, lifts), I.PayNominal)
+    rep.AtLeast("cassette B's combs to the lifts and full stacks", Gap(combs, lifts), 2.0)
     rep("")
 
 
@@ -376,7 +351,7 @@ def CheckFarSide(rep):
     tie = far["FarTie"].BoundBox
     rep.AtLeast("tie right of the syringe block", tie.XMin - I.SyringeRight, 2.0)
     rep.AtLeast("tie under the lowest armed mask in transit", I.ArmedTransitZ - tie.ZMax, 2.0)
-    tops = M.FixedParts("ElevatorPost", "ElevatorRail", "ElevatorScrew")
+    tops = M.FixedParts("Elevator")
     for what, s, face in (("fresh pick", "F", I.Lifts["FPickFace"]), ("spent release", "S", I.Lifts["SReleaseFace"])):
         x, y = I.Lifts["Axis"][s]
         rep.AtLeast("elevator's post, rail and screw to the head's ring at the %s" % what,
@@ -387,77 +362,30 @@ def CheckFarSide(rep):
     rep("")
 
 
-def PressTiers():
-    """What a pressing head fills from each height up: (radius with margin, lowest height)."""
-    pad = I.Press["ChuckTop"] + I.Press["MaskBelowPad"]
-    tier = {t[0]: t for t in I.HeadTiers}
-    return [(I.Press["MaskR"], I.Press["ChuckTop"]), (I.RingPickR, pad + I.RingOverPad),
-            (tier["Body"][1] + I.HeadMargin, pad + tier["Body"][3])]
-
-
-def PressReach(parts, deg):
-    """How far from the chuck's axis the head can press in one direction before it meets a part. The head comes straight
-    down, so each tier reaches up without end, and a vertical line's distance to the parts in its height range is the
-    distance in plan. A gap shrinks by no more than the distance moved, so stepping by the gap never jumps a part."""
-    ux, uy, t = math.cos(math.radians(deg)), math.sin(math.radians(deg)), 0.0
-    slabs = []
-    for r, z in PressTiers():
-        cut = [c for c in (p.common(M.Box(200.0, 520.0, -30.0, 480.0, z, 420.0)) for p in parts) if c.Solids]
-        if cut:
-            slabs.append((r, Joined(cut)))
-    while slabs and t < I.Press["MostReach"]:
-        x, y = I.Press["X"] + ux * t, I.Press["Y"] + uy * t
-        line = Part.makeLine(V(x, y, 200.0), V(x, y, 420.0))
-        gap = min(line.distToShape(s)[0] - r for r, s in slabs)
-        if gap < 0.05:
-            return max(t + min(gap, 0.0), 0.0)
-        t += gap
-    return I.Press["MostReach"]
-
-
-def RackCut(slots):
-    """Rack A with only its lowest slots, full."""
-    m, n = M.Motion, M.Motion.Counts["A"]
-    drop = m.SlotZ("A", slots - 1) - m.SlotZ("A", n - 1)
-    ties, top = M.RackTies(), M.CombZ("A")[1] + drop
-    above = M.Box(0, 600, 0, 600, top, 600)
-    combs = [M.Comb("A", s).cut(above) for s in ("Lobe", "Plain")]
-    back = ties["RackBack"].cut(M.Box(0, 600, 0, 600, top + 4.0, 600))
-    return combs + [M.At(ties["RackTieTop"], 0, 0, drop), back, M.SlotMask("A", slots - 1)]
-
-
 def CheckPress(rep):
-    m, want = M.Motion, I.Press["Reach"]
-    (rMask, zMask), (rRing, zRing), (rBody, zBody) = PressTiers()
-    rep("Press sites: how far from the chuck's axis (X %.1f, y %.1f) the head can press beside the tower" % (
-        I.Press["X"], I.Press["Y"]))
-    rep("  The owner wants a 210 mm substrate stamped: sites up to %.1f off the axis" % want)
-    rep("  with 2 of margin: held mask r %.1f from h %.1f up, ring r %.1f from h %.1f, body r %.1f from h %.1f; the deck "
-        "parked at its lowest" % (rMask, zMask, rRing, zRing, rBody, zBody))
-    n = m.Counts["A"]
-    cassette = [M.Comb("B", s) for s in ("Lobe", "Plain")] + [M.RackTies()["CassetteTieTop"], M.SlotMask("B", m.Counts["B"] - 1)]
-    groups = (("rod and tie", [M.Fixed[p] for p in M.FarSide]), ("cassette B", cassette),
-              ("elevator's post, rail and screw", list(M.FixedParts("ElevatorPost", "ElevatorRail", "ElevatorScrew").values())),
-              ("parked deck", list(M.DeckAt(m.Insert(m.SlotZ("B", 0))).values())))
-
-    def Least(parts):
-        """(least reach, its direction, the directions under the wanted reach)."""
-        reach = {a: PressReach(parts, a) for a in range(-90, 91, 3)}
-        worst = min(reach, key=reach.get)
-        return reach[worst], worst, [a for a in reach if reach[a] < want]
-
-    for name, parts in groups:
-        least, deg, _ = Least(parts)
-        rep.Check(least >= want, "%-32s least reach %s, needs %.1f" % (
-            name, "over %.0f everywhere" % least if least >= I.Press["MostReach"] else "%.1f at %d deg" % (least, deg), want))
-    for slots in range(n, 0, -1):
-        least, deg, near = Least(RackCut(slots))
-        text = "rack A with %d slots, %d masks in all: least reach %.1f at %d deg" % (slots, m.Counts["B"] + slots, least, deg)
-        if least >= want:
-            rep.Check(True, "%s, needs %.1f" % (text, want))
-            break
-        rep("  %s %s; under %.1f from %d to %d deg" % ("OPEN" if slots == n else "    ", text, want, near[0], near[-1]))
-    rep("  0 deg is +X (right), 90 the rear, -90 the front. X1 sets no limit on the side away from it.")
+    """The head at the press pose nearest the tower, straight down, so its whole height is there at once."""
+    m, p = M.Motion, I.Press
+    ring = p["ChuckTop"] + p["MaskBelowPad"] + I.RingOverPad
+    rep("Head at the press pose nearest the tower, X %.1f, y %.1f (the chuck turns the substrate, #339)" % (p["X"], p["Y"]))
+    rep("  held mask r %.1f from h %.1f up, ring r %.1f from h %.1f, body r %.1f from h %.0f" % (
+        p["MaskR"], p["ChuckTop"], p["RingR"], ring, p["BodyR"], p["BodyFrom"]))
+    head = [M.CylZ(r, p["X"], p["Y"], z, p["Top"]) for r, z in (
+        (p["MaskR"], p["ChuckTop"]), (p["RingR"], ring), (p["BodyR"], p["BodyFrom"]))]
+    low, b = m.Insert(m.SlotZ("B", 0)), M.Mask.BoundBox
+    racks = [M.Comb(r, s) for r in "BA" for s in ("Lobe", "Plain")] + list(M.RackTies().values())
+    stored = [M.SlotMask(r, i) for r in "BA" for i in range(m.Counts[r])]
+    onTheWay = M.Box(X["MaskX"] + b.XMin, X["MaskX"] + b.XMax, X["CassetteY"] + b.YMin, X["RackY"] + b.YMax,
+                     X["FirstSlotZ"], X["PresentZ"] + b.ZMax)
+    sweep = []                                 # each deck part's box over the deck's whole height
+    for s in M.Deck.values():
+        d = s.BoundBox
+        sweep.append(M.Box(d.XMin, d.XMax, d.YMin, d.YMax, d.ZMin + low, d.ZMax + m.Present))
+    for what, parts in (("rod, its foot and tie", {n: M.Fixed[n] for n in M.FarSide}), ("racks and their ties", racks),
+                        ("stored masks", stored), ("a mask anywhere on its way", [onTheWay]),
+                        ("the deck at any height", sweep), ("elevator", M.FixedParts("Elevator")),
+                        ("cartridge lifts and full stacks", M.FixedParts("Lift", "Stack"))):
+        rep.AtLeast("head to the %s" % what if not what.startswith(("a ", "the ")) else "head to %s" % what,
+                    Gap(head, parts), 2.0)
     top, t = I.Members["FrontMiddle"][5], X["TieT"]
     rep("  the front middle member's top face may stand at h %.1f to %.1f for this tie (now %.1f)" % (
         m.Present + X["BushingRelZ"][1] + 2.0, I.ArmedTransitZ - 2.0 - t, top))
@@ -498,19 +426,19 @@ def Checks():
     CheckNeighbors(rep)
     CheckFarSide(rep)
     CheckPress(rep)
-    rep("%d checks, %d FAIL, %d OPEN" % (rep.Checks, rep.Fails, sum("OPEN" in t for t in rep.Lines)))
+    rep("%d checks, %d FAIL" % (rep.Checks, rep.Fails))
     return rep
 
 
 # ---------------------------------------------------------------- output
 Colors = dict(Frame="#BBBBBB", Member="#BBBBBB", Comb="#4477AA", Tie="#77AADD", Mask="#AA3377", Moving="#EE6677",
               Fork="#228833", Deck="#CCBB44", Steel="#DDDDDD", Motor="#555555", Belt="#332288", Shoe="#FFFFFF",
-              Lid="#FFAABB", Head="#66CCEE", Cartridge="#CCBB44")           # Paul Tol: bright, light, muted
+              Head="#66CCEE", Cartridge="#CCBB44")           # Paul Tol: bright, light, muted
 
 
 def ColorOf(name):
     for key, c in (("Base", "Frame"), ("Gantry", "Member"), ("ElevatorPost", "Frame"), ("Elevator", "Steel"),
-                   ("FarRod", "Steel"), ("FarBushing", "Steel"), ("Far", "Deck"), ("Lift", "Steel"), ("Lid", "Lid"),
+                   ("FarRod", "Steel"), ("FarBushing", "Steel"), ("Far", "Deck"), ("Lift", "Steel"), ("Stack", "Cartridge"),
                    ("Pinion", "Steel"), ("Shaft", "Steel"), ("CrossShaft", "Steel"), ("RailBlock", "Steel"), ("ScrewNut", "Steel"),
                    ("ForkMotor", "Motor"), ("Belt", "Belt"), ("Shoe", "Shoe")):
         if name.startswith(key):
@@ -530,9 +458,7 @@ class Model:
         self.Doc = FreeCAD.newDocument("X1Tower")
         fixed = self.Fixed = self.Group("FixedParts")
         for n, s in M.Fixed.items():
-            self.Feature(n, s, ColorOf(n), fixed, 75 if n == "LidSlab" else 0)
-        for s, top in (("F", I.Lifts["FStackTop"]), ("S", 200.0)):
-            self.Feature("Stack%s" % s, M.Stack(s, top), "Cartridge", fixed, 60)
+            self.Feature(n, s, ColorOf(n), fixed, 60 if n.startswith("Stack") else 0)
         self.Racks = self.Group("Racks")
         for rack in "BA":
             for side in ("Lobe", "Plain"):

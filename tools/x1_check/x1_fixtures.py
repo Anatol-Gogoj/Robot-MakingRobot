@@ -17,6 +17,13 @@
 #   SameId()             a fastener named like a part
 #   CrossPin(case)       a pin lying across a vertical lift: 'hit' a block squarely in its path,
 #                        'mask_1p9' a payload 1.9 beside its path, 'clear' the same at 2.0
+#   Stack(case)          a post standing in a stack, both fixed: 'post' FAILs; 'short' states hold only a stack too short to
+#                        reach it, so the cover FAILs; 'clear' passes
+#   Rest(case)           two subs: one's deck rises past the other's full stack. 'hit': the rest state brings the stack in
+#                        and it FAILs; 'norest': no rest state, FAIL; 'clear' passes
+#   Press(case)          a deck rising past a head at its press pose: 'hit', 'still' (the motion was never run), 'clear'
+#   Carried(case)        a cover that needs a mask riding the fork: 'both' seats used, 'racked' one of them never
+#   Travel(high)         Misc(True) whose lift gives its travel as 0..high; its states reach 25
 #   Guide()              a listed contact that never touches: its least gap is reported
 import os, sys, math
 import FreeCAD as App
@@ -246,6 +253,94 @@ def CrossPin(case):
     S.state("HI", "pin high", joints={"X/lift": 100.0}, payloads=pl)
     S.sequence("rise", ["LO", "HI"])
     return S
+
+
+# ---------------------------------------------------------------------------------------------- required states
+def Disc(z):
+    return App.Placement(V(0, 0, z), App.Rotation())
+
+
+def StackSub(prefix="P", n=10, held=None, post_x=None, rest=True):
+    """A fixed stack of n discs, r 20, 5 high, at pitch 5 (standing for cartridges); 'held' of them in the only state. A
+    post from z 30 up stands at post_x."""
+    S = CL.Sub(prefix)
+    S.mover(prefix + "/m")
+    ids = [S.payload("%s/c%02d" % (prefix, i), "cartridge", solid=Part.makeCylinder(20, 5)) for i in range(n)]
+    for a, b in zip(ids, ids[1:]):
+        S.contact(a, b, "stack neighbors", 0.05)
+    if post_x is not None:
+        S.part(prefix + "/post", "Post", "post", "print", "PETG", Box(post_x, post_x + 10, -5, 5, 30, 100), prefix + "/m",
+               vendor="in house", pn="X1-post")
+    S.state("FULL" if prefix == "P" else prefix + "_FULL", "stack", payloads={
+        k: (prefix + "/m", Disc(5.0 * i)) for i, k in enumerate(ids[:n if held is None else held])})
+    S.sequence(prefix + "_static", [list(S.States)[0]])
+    S.cover("stack_full", payloads=[prefix + "/c*"], count=n, why="the post meets the upper half of the stack only")
+    if rest:
+        S.rest(list(S.States)[0])
+    return S
+
+
+def Stack(case):
+    return StackSub(held=4 if case == "short" else None, post_x=25.0 if case == "clear" else 15.0)
+
+
+def Press(case):
+    """A head parked beside a deck's way ('hit': 1 into it), and the deck rising past it. 'still': the deck never moves
+    while the head is there, so the swept cover FAILs."""
+    S = CL.Sub("H")
+    S.mover("H/head", joint=("prismatic", (1, 0, 0)), pos_tol=0.1)
+    S.mover("H/deck", joint=("prismatic", (0, 0, 1)), pos_tol=0.1)
+    S.part("H/ring", "Head ring", "head", "ref", "mixed", Part.makeCylinder(20, 10, V(0, 0, 50)), "H/head")
+    S.part("H/arm", "Deck arm", "deck", "print", "PETG", Box(19, 40, -5, 5, 0, 4), "H/deck", vendor="in house", pn="X1-arm")
+    at = -10.0 if case == "clear" else 0.0
+    S.state("AWAY", "head away, deck low", joints={"H/head": -100.0})
+    S.state("LO", "head at the press, deck low", joints={"H/head": at})
+    S.state("HI", "deck high", joints={"H/head": -100.0 if case == "still" else at, "H/deck": 100.0})
+    S.sequence("press", ["AWAY", "LO", "AWAY", "HI"] if case == "still" else ["AWAY", "LO", "HI"])
+    S.cover("deck_travel_during_press", joints={"H/head": at}, swept=("H/deck", 0.0, 100.0))
+    return S
+
+
+def Carried(case):
+    """A fork that runs out and back with two seats: disc a rides it over 0..60, disc b over 40..100. Together they cover
+    0..100. 'racked': b stays in its rack while the fork runs its part empty, so the cover FAILs."""
+    S = CL.Sub("K")
+    S.mover("K/rack")
+    S.mover("K/fork", joint=("prismatic", (0, 1, 0)), pos_tol=0.1)
+    for k in "ab":
+        S.payload("K/mask_" + k, "mask", solid=Part.makeCylinder(10, 3))
+    ra, rb = ("K/rack", Disc(0)), ("K/rack", App.Placement(V(0, 100, 0), App.Rotation()))
+    on = ("K/fork", Disc(0))
+    S.state("A0", "a on the fork at its rack", joints={"K/fork": 0.0}, payloads={"K/mask_a": on, "K/mask_b": rb})
+    S.state("A60", "a carried to 60", joints={"K/fork": 60.0}, payloads={"K/mask_a": on, "K/mask_b": rb})
+    b = on if case == "both" else ("K/rack", App.Placement(V(200, 100, 0), App.Rotation()))
+    S.state("B100", "b on the fork at its rack", joints={"K/fork": 100.0}, payloads={"K/mask_b": b})
+    S.state("B40", "b carried to 40", joints={"K/fork": 40.0}, payloads={"K/mask_b": b})
+    S.sequence("a", ["A0", "A60"])
+    S.sequence("b", ["B100", "B40"])
+    S.cover("fork_travel_with_mask", payloads=["K/mask_*"], count=1, carrier="K/fork", swept=("K/fork", 0.0, 100.0))
+    return S
+
+
+def Travel(high):
+    S = Misc(True)
+    S.Movers["M/lift"].Drive["travel"] = (0.0, high)
+    return S
+
+
+def Rest(case):
+    """A deck that rises from z -60 to 100 beside the stack of sub P, reaching 1 into its radius ('clear': 5 outside)."""
+    S = CL.Sub("Q")
+    S.mover("Q/deck", joint=("prismatic", (0, 0, 1)), pos_tol=0.1)
+    x = 25.0 if case == "clear" else 19.0
+    S.part("Q/arm", "Deck arm", "deck", "print", "PETG", Box(x, x + 20, -5, 5, 0, 4), "Q/deck", vendor="in house",
+           pn="X1-arm")
+    S.state("LO", "deck low", joints={"Q/deck": -60.0})
+    S.state("HI", "deck high", joints={"Q/deck": 100.0})
+    S.sequence("rise", ["LO", "HI"])
+    S.cover("deck_past_stack", payloads=["P/c*"], count=10, swept=("Q/deck", -60.0, 100.0))
+    S.rest("LO")
+    return [StackSub(rest=case != "norest"), S]
 
 
 # ---------------------------------------------------------------------------------------------- shared constants

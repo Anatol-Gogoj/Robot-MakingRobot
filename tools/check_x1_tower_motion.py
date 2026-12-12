@@ -7,8 +7,8 @@
 # matter. Parts are first cropped to what lies near the other part's path; nothing cropped away can come closer.
 # Thirteen cases with known answers test the method first.
 #
-# Every part is at its nominal size and place. Not covered: the fork sliding in its own shoes and on its pinions, the
-# deck on its own rail, rod and screw, and the cartridge lifts' own movements.
+# Every part is at its nominal size and place. Not covered: the fork sliding in its own shoes and on its pinions, and
+# the deck on its own rail, rod and screw.
 #
 # Run with FreeCAD's console:  freecadcmd tools/check_x1_tower_motion.py     (about 20 minutes)
 # It writes CAD/19_x1_tower/19-00_X1_tower_v01_motion_checks.txt when every movement passes, and nothing otherwise.
@@ -31,8 +31,8 @@ import x1_tower_model as M
 V = FreeCAD.Vector
 X = I.X1
 OutPath = os.path.join(os.path.dirname(Here), "CAD", "19_x1_tower", "19-00_X1_tower_v01_motion_checks.txt")
-Tol, OpenTol, Slack, MostSteps = 0.01, 0.1, 0.05, 20000     # OpenTol: how closely an OPEN gap is searched
-Lines, Fails, Count, OpenSeen = [], [], [0], {}
+Tol, Slack, MostSteps = 0.01, 0.05, 20000
+Lines, Fails, Count = [], [], [0]
 
 
 def Say(text=""):
@@ -41,7 +41,7 @@ def Say(text=""):
     sys.stdout.flush()
 
 
-def LeastGap(a, b, path, enough=None, tol=Tol):
+def LeastGap(a, b, path, enough=None):
     """(least gap found, proven lower bound, where on the path 0..1) of a moving along path past b."""
     length = path.Length
     Gap = lambda t: M.At(a, *(path * t)).distToShape(b)[0]
@@ -50,7 +50,7 @@ def LeastGap(a, b, path, enough=None, tol=Tol):
     heap, proven, steps = [((g0 + g1 - length) / 2, 0.0, 1.0, g0, g1)], math.inf, 2
     while heap:
         bound, t0, t1, d0, d1 = heap[0]
-        if best <= 1e-6 or bound >= best - tol:
+        if best <= 1e-6 or bound >= best - Tol:
             break
         if enough is not None and bound >= enough and best >= enough:
             break                              # the heap is ordered: every other stretch is at least this far
@@ -133,7 +133,7 @@ def Cropped(shape, box, margin):
 def Move(what, movers, fixed, path, need):
     """Every mover along the path past every fixed part must keep the need."""
     Count[0] += 1
-    results, left = [], set()
+    results = []
     for nameA, a in movers.items():
         sweep = Swept(a.BoundBox, path)
         for nameB, b in fixed.items():
@@ -143,41 +143,18 @@ def Move(what, movers, fixed, path, need):
             nearA = Cropped(a, Swept(b.BoundBox, path * -1.0), need + 1.0)
             if not nearA.Solids or not nearB.Solids:
                 continue
-            key = I.OpenItem(I.OpenClashes, nameA, nameB) or I.OpenItem(I.OpenGaps, nameA, nameB)
-            found, proven, where = LeastGap(nearA, nearB, path, need - Slack, OpenTol if key else Tol)
-            if key and (found < need - 1e-4 or proven < need - Slack - 1e-6):
-                if found < OpenSeen.get(key, (math.inf,))[0]:
-                    OpenSeen[key] = (found, need)
-                left.add("%s to %s" % (nameA, nameB))
-                continue
+            found, proven, where = LeastGap(nearA, nearB, path, need - Slack)
             results.append((found, proven, nameA, nameB, where))
-    apart = "; OPEN and left out: %s" % ", ".join(sorted(left)) if left else ""
     if not results:
-        Say("  ok   %-62s needs %.2f: more than %.2f everywhere%s" % (what, need, need + 1.0, apart))
+        Say("  ok   %-62s needs %.2f: more than %.2f everywhere" % (what, need, need + 1.0))
         return
     found, _, nameA, nameB, where = min(results)
     proven = min(r[1] for r in results)
     ok = found >= need - 1e-4 and proven >= need - Slack - 1e-6
     if not ok:
         Fails.append(what)
-    Say("  %-4s %-62s needs %.2f: least found %.3f (%s to %s at %.0f %%), nowhere under %.3f%s" % (
-        "ok" if ok else "FAIL", what, need, found, nameA, nameB, 100 * where, proven, apart))
-
-
-def Open():
-    """The gaps this concept misses, listed in x1_tower_interface.py, with the least value found in any movement."""
-    Say(" OPEN, to be solved in the detailed design")
-    for key, (what, limit) in list(I.OpenClashes.items()) + list(I.OpenGaps.items()):
-        if key in OpenSeen:
-            found, need = OpenSeen[key]
-            worse = key in I.OpenGaps and found < limit
-            if worse:
-                Fails.append(what)
-            Say("  %s %s: %s" % ("FAIL" if worse else "OPEN", what, "they meet" if found < 0.01 else
-                                 "least gap %.3f, needs %.2f" % (found, need)))
-        elif key in I.OpenGaps:
-            Fails.append(what)
-            Say("  FAIL %s: no longer shows, so take it off the list" % what)
+    Say("  %-4s %-62s needs %.2f: least found %.3f (%s to %s at %.0f %%), nowhere under %.3f" % (
+        "ok" if ok else "FAIL", what, need, found, nameA, nameB, 100 * where, proven))
 
 
 def Named(prefix, shapes):
@@ -193,11 +170,8 @@ def DeckAt(deck, names=None):
 
 
 def Surroundings():
-    """Everything fixed beside the masks and combs, both cartridge stacks full."""
-    out = M.FixedParts("Lift", "Elevator", "Far", "Base", "Gantry", "Lid")
-    out.update(M.RackTies())
-    out.update(StackF=M.Stack("F", I.Lifts["FStackTop"]), StackS=M.Stack("S", I.Lifts["SStackTop"]))
-    return out
+    """Everything fixed beside the masks and combs: the lifts' real solids, both cartridge stacks full."""
+    return dict(M.Fixed, **M.RackTies())
 
 
 def PickFrom(rack, i):
@@ -246,15 +220,19 @@ def DeckTravel():
     up, down, zMask = V(0, 0, high - low), V(0, 0, -130.0), 25.0
     around = Surroundings()
     Move("carried mask to everything fixed", {"Mask": M.MaskAt(yPass, low + m.Seat())}, around, up, I.PayNominal)
-    coupling = {"ElevatorCoupling": around["ElevatorCoupling"]}
-    third = m.Insert(m.SlotZ("B", 2))
-    Move("deck from slot 3 up, to the lead screw's coupling", DeckAt(third), coupling, V(0, 0, high - third), 2.0)
     Move("deck, its guides left out, to everything fixed", DeckAt(low, M.FreeDeck), around, up, 2.0)
     Move("bushing and housing to everything but their rod", DeckAt(low, ("FarBushing", "FarHousing")),
          {k: s for k, s in around.items() if k != "FarRod"}, up, 2.0)
-    Move("rail block, bracket, nut and yoke to all but their guides",
-         DeckAt(low, ("RailBlock", "Bracket", "ScrewNut", "NutYoke")),
-         {k: s for k, s in around.items() if k not in ("ElevatorRail", "ElevatorScrew")}, up, 2.0)
+    Move("rail block and bracket to everything but their rail and post", DeckAt(low, ("RailBlock", "Bracket")),
+         {k: s for k, s in around.items() if k not in ("ElevatorRail", "ElevatorPost")}, up, 1.0)
+    Move("nut and its yoke to everything but their screw", DeckAt(low, ("ScrewNut", "NutYoke")),
+         {k: s for k, s in around.items() if k != "ElevatorScrew"}, up, 1.0)
+    top = I.Lifts["CarriageTop"]
+    carriages = {n: M.At(s, 0, 0, top) for n, s in M.Carriages.items()}
+    level = dict(DeckAt(0.0), Carried=M.MaskAt(yPass, m.Seat()))
+    Move("the lifts' carriages past the deck and its mask, any heights", carriages,
+         {n: M.At(s, 0, 0, 200.0) for n, s in level.items()}, V(0, 0, -top), 2.0)
+    Move("the lifts' carriages to the elevator, any height", carriages, M.FixedParts("Elevator"), V(0, 0, -top), 1.0)
     onDeck = {"Carried": M.MaskAt(yPass, m.Seat())}
     for rack in "BA":
         name, y = "cassette B" if rack == "B" else "rack A", m.MaskY[rack]
@@ -308,9 +286,8 @@ def Main():
     DeckTravel()
     HeadDown()
     CassetteOut()
-    Open()
     Say()
-    Say("%d movements and 13 known cases, %d FAIL, %d OPEN" % (Count[0], len(Fails), len(OpenSeen)))
+    Say("%d movements and 13 known cases, %d FAIL" % (Count[0], len(Fails)))
     if Fails:
         print("checks failed: nothing written")
         sys.stdout.flush()

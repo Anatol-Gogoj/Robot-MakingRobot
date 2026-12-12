@@ -1,5 +1,7 @@
 # Storage towers: assembly notes
 
+**Parked (owner, 2026-12-11): the belt towers are the fallback to the X1 forklift tower (#534). Do not order or print any belt tower part.**
+
 How the two belt towers go together, in an order the geometry allows. The parts and their numbers are in [`BOM.md`](BOM.md) and the generated BoM; the interface they must stay inside is [`INTERFACE.md`](INTERFACE.md). Started by #436 (spine base joints, #443) from the tower audit of #435. #441 (worm stage hold-down and shaft location), #442 (mounts to the gantry instead of the bench) and #439 (belt tension) add their own steps here when they land.
 
 Torques are for 8.8 steel screws with medium-strength threadlocker on the threads, and come from `tools/build_belt_elevator.py` (LA `FootSpigot`, `RootTorque`, PC `ClampTorque`, `AxialTorque`). The model takes the torque factor K as 0.15 (with threadlocker) to 0.20 (dry), both ASSUMED: the highest preload stays under the thread's strip strength / 1.3, and the lowest still clamps. Its check report prints both preloads, the strip strength and the friction each joint carries. Do not exceed these torques.
@@ -251,6 +253,8 @@ Service (the inspection after a crash, or a wheel swap):
   the spare's hub through the shaft's own hole in the jig, or co-drill it with the spare shaft.
 
 ## Library cages (#482)
+
+**Do not print 15-98 to 15-101: they do not fit the mirrored mask (#530). Their redesign, #531, is parked.**
 
 Each cage (A, B) is one unit: a printed top ring (15-98 A, 15-99 B), a printed base ring (15-100 A, 15-101 B) and
 eight 6 mm stainless rods, 240 long, epoxied into both: six guide rods, two on each side of each lobe ear, and two key

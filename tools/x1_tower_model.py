@@ -20,6 +20,7 @@ X = I.X1
 Here = os.path.dirname(os.path.abspath(__file__))
 Root = os.path.dirname(Here)
 HeadDir = os.path.join(Root, "CAD", "R210_redesign", "09_head_proposal")
+LiftsFile = os.path.join(Root, "CAD", "19_x1_tower", "19-60_Cartridge_lifts_v01_ref.FCStd")
 SaddleFile = "2-13P_LobeSaddle_ear_lead-in_30deg_proposal_3pcs_SLA_ClearV5.step"
 LobeTrim = dict(R=66.0, Below=1.5)     # the trim the concept counts on: on the lobe beside the fork, no finger or saddle
                                        # beyond this radius from 1.5 under the ring face down; its root stays
@@ -82,9 +83,8 @@ def LoadGenerator():
 _Gen = LoadGenerator()
 _P = dict(_Gen["P"], **_Gen["LobeVariant"])
 _Parts, _Levels = _Gen["Build"](_P)
-# Issue 530 mirrors the mask frame left-right in the generator, so its lobe ear moves from 0 to 180 deg. Until that is
-# on main the whole mask is mirrored here, its stencil openings included; the real stencil is not mirrored.
-MirroredBySource = any(abs(a % 360.0 - 180.0) < 1e-6 for a in _Gen["EarAngles"])
+if not any(abs(a % 360.0 - 180.0) < 1e-6 for a in _Gen["EarAngles"]):
+    raise ValueError("the fork needs the mirrored mask frame of ADR-0039: an ear at 180 deg, toward -x")
 Levels = dict(FrameTop=_Levels["FrameTop"], RingFace=_Levels["RingFace"], MaskTop=_Levels["RingFace"] - _P["LobeGap"],
               StackPitch=_Levels["StackPitch"])
 MaskExtras = [n for n in _Parts if n.startswith(("MaskBall", "EarMagnet", "LabelTag"))]
@@ -93,13 +93,9 @@ LandingR = (_P["FrameOD"] / 2 - 1.0, _P["PushFlangeR"] - 0.5)      # where the h
 LandingGap = _P["PushFlangeGap"]
 
 
-def FromSource(shape):
-    return shape if MirroredBySource else MirrorX(shape)
-
-
 Design = I.Design(I.ActiveCase, Levels)
 Motion = I.Motion(Design)
-MaskBefore = FromSource(_Parts["Mask"])
+MaskBefore = _Parts["Mask"]
 
 
 def NubX(side):
@@ -151,7 +147,7 @@ def BuildMask():
 
 
 MaskBody = BuildMask()
-Mask = Part.makeCompound([MaskBody] + [FromSource(_Parts[n]) for n in MaskExtras])
+Mask = Part.makeCompound([MaskBody] + [_Parts[n] for n in MaskExtras])
 
 
 def MaskAt(y, z):
@@ -260,7 +256,7 @@ def CombTeeth(rack, slots):
 
 def CombZ(rack):
     z = Motion.SlotZ(rack, 0) + X["TabBottom"], Motion.SlotZ(rack, Motion.Counts[rack] - 1) + X["TabBottom"]
-    return z[0] - X["CombToothH"] - X["CombMargin"], z[1] + X["CombMargin"]
+    return z[0] - X["CombToothH"] - X["CombMargin"], z[1] + X["TieUp"]
 
 
 def Comb(rack, side):
@@ -325,12 +321,16 @@ def BuildDeck():
     for k, y in enumerate((139.6, 259.0)):
         out["Rib%d" % (k + 1)] = Box(274.0, 382.0, y, y + X["RibT"], -37.0 - X["RibH"], -37.0)
     out["ForkMotor"] = Box(bx - 21.0, bx + 21.0, 199.0, 241.0, -58.0, -37.0)
-    y0, y1 = X["BlockY"]
-    out["Bracket"] = Box(bx + 62.0, X["BlockX"][0], y0, y1, -46.0, -34.0)
-    out["RailBlock"] = Box(X["BlockX"][0], X["BlockX"][1], y0, y1, *X["BlockRelZ"])
-    sx, sy = X["ScrewAxis"]
-    out["NutYoke"] = Box(sx - 9.0, sx + 9.0, 175.0, 193.0, -44.0, -37.0)
-    out["ScrewNut"] = CylZ(11.0, sx, sy, -48.0, -44.0).fuse(CylZ(5.1, sx, sy, -44.0, -34.0))
+    (bx0, bx1), (y0, y1), (sx, sy) = X["BlockX"], X["BlockY"], X["ScrewAxis"]
+    (r0, r1), (z0, z1) = X["RailY"], X["YokeRelZ"]
+    out["RailBlock"] = Box(bx0, bx1, y0, y1, *X["BlockRelZ"]).cut(
+        Box(X["RailX"][0] - 0.3, bx1 + 1, r0 - 0.3, r1 + 0.3, -60.0, 0.0))
+    out["Bracket"] = Box(bx + 62.0, bx0, y0, 168.5, -46.0, -34.1).fuse(
+        Box(394.0, bx0, y0, 168.5, z1, -34.1)).removeSplitter()
+    out["NutYoke"] = CylZ(11.0, sx, sy, z0, z1).fuse([Box(394.0, 402.0, y0, sy, z0, z1), Box(394.0, 410.0, 163.5, sy, z0, z1)]
+                                                     ).cut(CylZ(5.3, sx, sy, -70.0, 0.0)).removeSplitter()
+    out["ScrewNut"] = CylZ(11.0, sx, sy, *X["NutFlangeRelZ"]).fuse(CylZ(5.1, sx, sy, *X["NutBodyRelZ"])).cut(
+        CylZ(4.2, sx, sy, -80.0, 5.0))
     z0, z1 = X["BushingRelZ"]
     out["FarBushing"] = CylZ(X["BushingR"], rx, ry, z0, z1).cut(CylZ(X["RodR"], rx, ry, z0 - 1, z1 + 1))
     housing = Box(240.0, 255.18, ry - 11.0, ry + 11.0, z0 + 4.0, z1 - 4.0).fuse(
@@ -351,25 +351,21 @@ FreeDeck = [n for n in Deck if n not in Guided]
 
 
 # ---------------------------------------------------------------- fixed parts
-def Lift(stack, angle):
+def LoadLifts():
+    """(fixed parts and seated sleeves, carriages with their follower's top at z 0) of both cartridge lifts."""
+    doc = FreeCAD.openDocument(LiftsFile)
+    fixed = {"Lift" + o.Name: o.Shape.copy() for o in doc.getObject("Fixed").Group}
+    moving = {"Carriage" + o.Name: o.Shape.copy() for o in doc.getObject("Carriages").Group}
+    FreeCAD.closeDocument(doc.Name)
+    return fixed, moving
+
+
+LiftParts, Carriages = LoadLifts()
+
+
+def Stack(stack):
     x, y = I.Lifts["Axis"][stack]
-    a, r = math.radians(angle), I.Lifts["RodPitchR"]
-    return CylZ(I.Lifts["RodR"], x + r * math.cos(a), y + r * math.sin(a), *I.Lifts["RodZ"])
-
-
-def Stack(stack, top):
-    x, y = I.Lifts["Axis"][stack]
-    return CylZ(I.Lifts["CartR"], x, y, I.Lifts["SeatTop"], top)
-
-
-def FreshCollar():
-    x, y = I.Lifts["Axis"]["F"]
-    c = I.Lifts["Collar"]
-    ring = CylZ(c["R"][1], x, y, *c["Z"]).cut(CylZ(c["R"][0], x, y, *c["Z"]))
-    a0, a1 = c["Opening"]
-    wedge = Part.makeCylinder(80.0, 40.0, V(x, y, c["Z"][0] - 16.0), V(0, 0, 1), a1 - a0)
-    wedge.rotate(V(x, y, 0), V(0, 0, 1), a0)
-    return ring.cut(wedge)
+    return CylZ(I.Lifts["CartR"], x, y, *I.Lifts["StackZ"][stack])
 
 
 def BuildFixed():
@@ -383,7 +379,7 @@ def BuildFixed():
     out["ElevatorPost"] = Box(*X["PostX"], *X["PostY"], 20.0, X["PostTop"])
     sx, sy = X["ScrewAxis"]
     out["ElevatorScrew"] = CylZ(4.0, sx, sy, *X["ScrewZ"])
-    out["ElevatorCoupling"] = CylZ(X["CouplingR"], sx, sy, *X["CouplingZ"])
+    out["ElevatorPulley"] = CylZ(X["PulleyR"], sx, sy, *X["PulleyZ"]).cut(CylZ(4.0, sx, sy, 0.0, 60.0))
     rx, ry = X["RodAxis"]
     top = I.Members["FrontMiddle"][5]
     rod = CylZ(X["RodR"], rx, ry, X["RodFootZ"], top)
@@ -395,11 +391,8 @@ def BuildFixed():
     eye = CylZ(r, rx, ry, top, top + t).common(Box(a0 - r, a1, ry - 2 * r, ry + 2 * r, top - 1, top + t + 1))
     foot = Box(a0, X["TieFootX1"], y0, y1, top, top + t)
     out["FarTie"] = arm.fuse(eye).fuse(foot).cut(CylZ(X["TieHoleR"], rx, ry, top - 1, top + t + 1)).removeSplitter()
-    for s, angles in I.Lifts["RodAngles"].items():
-        for a in angles:
-            out["Lift%sRod%d" % (s, a)] = Lift(s, a)
-    out["LiftFCollar"] = FreshCollar()
-    out["LidSlab"] = Box(*I.LidSlab)
+    out.update(LiftParts)
+    out.update(StackF=Stack("F"), StackS=Stack("S"))
     return out
 
 

@@ -25,6 +25,8 @@ Gen = {"__file__": os.path.join(Here, "build_filter_cartridge.py")}
 exec(compile(Src[:Cut], "build_filter_cartridge.py", "exec"), Gen)
 P, Build, Annulus, Sector, Rotated, GeometryErrors = (Gen[n] for n in
                                                       ("P", "Build", "Annulus", "Sector", "Rotated", "GeometryErrors"))
+# the mask's ears, and so the tool's lobes, ball pairs and lobe magnets and the seat's ear marks (issue 530: mirrored)
+EarAngles, Handed = Gen["EarAngles"], Gen["Handed"]
 
 # ---- latch test parameters
 L = dict(
@@ -37,7 +39,7 @@ L = dict(
     Slide=10.0,             # release slide in +Y
     # Gripper-B pick magnets, measured from the Gripper-B preview assembly STEP (not in the repo)
     HoldR=51.5,
-    HoldAngles=(50.0, 70.0, 170.0, 190.0, 290.0, 310.0),
+    HoldAngles=tuple(sorted(Handed(a) for a in (50.0, 70.0, 170.0, 190.0, 290.0, 310.0))),   # between the lobes
     HoldMagD=6.0,
     HoldMagT=3.5,           # two 6 x 1.75 discs stacked
     HoldFloor=1.375,        # magnet face above the ring face (Gripper-B: 379.8 - 378.425)
@@ -90,8 +92,8 @@ def TestMask(p, recess):
     mask = Build(p)[0]["Mask"].copy()
     for a in L["LatchAngles"]:
         mask = mask.cut(LatchPocket(recess, a))
-    # recess code on the frame top: 0, 1 or 2 dots at 150 deg, clear of the magnets (60/90/180/
-    # 270/300) and the ears (0/120/240), so the three prints can be told apart
+    # recess code on the frame top: 0, 1 or 2 dots at 150 deg, clear of the magnets (0/90/120/
+    # 240/270) and the ears (60/180/300), so the three prints can be told apart
     lv = Levels(p)
     n = L["Recesses"].index(recess)
     for i in range(n):
@@ -112,7 +114,7 @@ def PullTool(p):
     body = Annulus(L["ToolRingRI"], L["ToolRingRO"], 0, T)
     lobeHold = p["MaskHold"] == "lobe"
     lobeR = p["LobeEarOuterR"] if lobeHold else p["EarOuterR"]
-    for a in (0.0, 120.0, 240.0):
+    for a in EarAngles:
         lobe = Part.makeBox(lobeR - L["ToolRingRO"] + 1.0, L["LobeW"], T,
                             V(L["ToolRingRO"] - 1.0, -L["LobeW"] / 2, 0))
         body = body.fuse(Rotated(lobe, a))
@@ -129,7 +131,7 @@ def PullTool(p):
         body = body.cut(Rotated(pk, a))
     # ball pockets, open at the face; a pressed ball protrudes BallProtrusion below it
     balls = []
-    for a in (0.0, 120.0, 240.0):
+    for a in EarAngles:
         for off in (-half, half):
             # the pull tool keeps its press-fit pockets (0.075 over the ball radius) as printed for the latch test;
             # the generator's MaskBallPocketClear now belongs to the seated pockets of the masks
@@ -138,7 +140,7 @@ def PullTool(p):
             balls.append(Rotated(Part.makeSphere(rb, V(p["BallR"], off, zBallC)), a))
     # lobe hold: a magnet flush with the face in each lobe, over the mask's ear magnet (issue 230)
     if lobeHold:
-        for a in (0.0, 120.0, 240.0):
+        for a in EarAngles:
             pk = Part.makeCylinder(p["LobeMagD"] / 2 + L["PocketClear"], p["LobeMagT"] + 0.01,
                                    V(p["LobeMagR"], 0, -0.01))
             body = body.cut(Rotated(pk, a))
@@ -158,8 +160,8 @@ def PileSeat(p):
         hole = Part.makeCylinder(1.7, H + 1, V(L["SeatScrewR"], 0, -0.5))
         cb = Part.makeCylinder(3.1, H - 4.0 + 0.01, V(L["SeatScrewR"], 0, 4.0))   # head from the top
         s = s.cut(Rotated(hole.fuse(cb), a))
-    # ear marks (0/120/240) and +Y mark on the outer rim
-    for a in (0.0, 120.0, 240.0):
+    # ear marks (EarAngles) and +Y mark on the outer rim
+    for a in EarAngles:
         m = Part.makeBox(3, 1.2, 1.0, V(L["SeatOD"] / 2 - 2.5, -0.6, H - 1.0))
         s = s.cut(Rotated(m, a))
     s = s.cut(Part.makeBox(4, 6, 1.0, V(-2, L["SeatOD"] / 2 - 5, H - 1.0)))
@@ -286,10 +288,11 @@ def Checks(p, masks, tool, toolBalls, seat):
             bad += 1
     if "EarMagnet1" in parts:
         # lobe hold: seat a magnet against the tool pocket's ceiling, then measure it to the ear magnet
-        x, z = p["LobeMagR"], lv["RingFace"]
-        while not t.isInside(V(x, 0, z), 1e-4, True) and z < lv["RingFace"] + L["ToolT"]:
+        a0, z = math.radians(EarAngles[0]), lv["RingFace"]         # the ear of EarMagnet1
+        x, y = p["LobeMagR"] * math.cos(a0), p["LobeMagR"] * math.sin(a0)
+        while not t.isInside(V(x, y, z), 1e-4, True) and z < lv["RingFace"] + L["ToolT"]:
             z += 0.005
-        mag = Part.makeCylinder(p["LobeMagD"] / 2, p["LobeMagT"], V(x, 0, z - p["LobeMagT"]))
+        mag = Part.makeCylinder(p["LobeMagD"] / 2, p["LobeMagT"], V(x, y, z - p["LobeMagT"]))
         fit = t.common(mag).Volume
         face = z - p["LobeMagT"] - lv["RingFace"]
         gap = mag.distToShape(parts["EarMagnet1"])[0]
@@ -386,6 +389,7 @@ def Export(files, outDir):
 def Main():
     p = dict(P)
     p["PrintedFlange"] = True          # the cartridges printed for the owner have the printed jaw
+    Gen["CheckMount"](p)               # the masks' ears meet the head's lobes with the label ear in front (issue 530)
     masks = {r: TestMask(p, r) for r in L["Recesses"]}
     tool, toolBalls = PullTool(p)
     seat = PileSeat(p)

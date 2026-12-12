@@ -15,7 +15,7 @@
 
 import math
 
-Version = "v20261211-A"
+Version = "v20261211-B"     # B: the elevator between the cartridge stacks, the lifts as real solids, one press pose
 IN = 25.4
 
 # ---- what the tower stands in. Boxes are (x0, x1, y0, y1, z0, z1)
@@ -26,16 +26,15 @@ Members = dict(                                            # CAD: tools/enclosur
     BackLower=(-101.6, 893.76, 458.79, 478.79, 0.0, 20.0),
     BackCenter=(-101.6, 893.76, 458.79, 478.79, 342.0, 362.0))
 MemberDrawX = (230.0, 540.0)                               # the stretch of the members the model draws
-LidSlab = (256.0, 420.0, 269.0, 458.79, 295.25, 338.11)    # MEAS: the parked spin coater lid, as built
-                                                           # (enclosure_interface.py LidStowed, LidD, LidStackT)
 SpinCoater = dict(X=114.3, Y=270.7, R=126.0, Top=276.2)    # ASSUMED place (the enclosure interface's envelope)
 Press = dict(                                              # the head pressing a mask on the chuck
-    X=116.0, Y=251.0,                                      # CHOSEN: the chuck's planned axis
+    # the press pose nearest the tower over all device layouts, from the head and spin coater leads, 2026-12-11. The
+    # chuck turns the substrate (owner, 2026-12-11; issue 339), so the head never presses toward the tower
+    X=166.0, Y=293.0,
     ChuckTop=227.7,                                        # read from a 3D scan of the machine, not measured
     MaskBelowPad=1.662,                                    # CAD: a held mask's bottom hangs this far under the press pad
-    MaskR=80.75,                                           # the tabbed mask's farthest corner, 78.75, with 2 of margin
-    Reach=67.5, MostReach=120.0)                           # owner, 2026-12-11: stamp a 210 mm substrate, so sites go this far
-                                                           # off the axis; no direction is followed past MostReach
+    MaskR=78.8, RingR=74.2,                                # CAD: the tabbed mask's farthest corner; the head's ring
+    BodyR=87.7, BodyFrom=250.0, Top=430.0)                 # CAD: the body from this height up, camera and light inside it
 SyringeRight = 160.0                                       # the syringe block's right side
 ArmedTransitZ = 367.14                                     # an armed mask in transit hangs to 369.14; less 2
 
@@ -45,15 +44,15 @@ Base = dict(
     CrossFront=(280.0, 488.0, 2.0, 22.0, 0.0, 20.0), CrossMid=(280.0, 488.0, 140.0, 160.0, 0.0, 20.0),
     CrossPlate=(280.0, 488.0, 225.0, 245.0, 0.0, 20.0), CrossRear=(280.0, 488.0, 380.0, 400.0, 0.0, 20.0))
 
-# ---- fresh stack F and spent stack S: reference only, each on its own lead screw lift (not modelled here)
+# ---- fresh stack F and spent stack S, each on its own lead screw lift. The lifts' solids are a reference model,
+# CAD/19_x1_tower/19-60_Cartridge_lifts_v01_ref.FCStd
 Lifts = dict(
     Axis=dict(F=(451.0, 96.0), S=(453.0, 216.0)),
     Count=41, CartR=54.5,                                  # CAD: the cartridge's plate, build_filter_cartridge.py PlateOD
-    SeatTop=134.3, RodPitchR=58.0, RodR=3.0, RodZ=(134.0, 337.0),
-    RodAngles=dict(F=(90, 210, 330), S=(40, 160, 280)),
-    Collar=dict(R=(54.7, 57.7), Z=(331.0, 337.0), Opening=(160.0, 200.0)),    # F's collar, open toward cassette B
-    WestX=395.3, LegBossX=395.8,                           # the lifts' own parts stay right of these
-    FPickFace=342.0, SReleaseFace=346.0, SStackTop=339.0, FStackTop=334.0)
+    StackZ=dict(F=(134.3, 342.0), S=(134.3, 339.0)),       # both stacks full, on their seats at h 134.3
+    WestX=395.3, LegBossX=395.8,                           # the lifts' lowest plate and its leg boss start here
+    CarriageTop=340.0,                                     # no carriage's follower stands higher
+    FPickFace=342.0, SReleaseFace=346.0)
 
 # ---- Gripper-B over the presented mask: (name, radius, from, offset, to, offset); P = the press pad's bottom,
 # R = the ring face, RingOverPad above P when a mask is seated. CAD: tools/build_head_interface.py EnvB. HeadMargin grows
@@ -79,7 +78,7 @@ X1 = dict(
     EarTopAtEdge=4.884,                                    # CAD: lobe ear height at its outer edge
     # fork blade, 304 stainless .060 in, one per side
     BladeT=1.524, BladeXPlain=-58.0, BladeXLobe=68.5, BladeH=3.13, BladeY=(-71.5, 61.4),
-    LedgeW=0.635, LedgeH=0.635,                            # .025 in stainless wire bonded along the blade's foot
+    LedgeW=0.508, LedgeH=0.508,                            # .020 in stainless wire bonded along the blade's foot
     ToothY=(-66.0, 56.0), ToothPitch=5.0, ToothDepth=1.2, ToothGap=(2.65, 1.8),      # T5 rack cut into the blade's foot
     NubY=(-20.0, 9.6, 20.0, 49.6), NubH=1.0, NubStraight=0.8, NubTop=2.2, NubBase=2.6,
     SeatPitch=29.6,                                        # the rack A seat sits this far behind the cassette B seat
@@ -87,17 +86,19 @@ X1 = dict(
     # hole and slot in the lobe side tabs
     Fit=0.15, HoleY=-20.0, SlotY=20.0, SlotHalfY=2.3, HoleChamfer=0.5,
     # rack combs, 304 stainless .060 in
-    CombT=1.524, CombXPlain=-61.0, CombXLobe=71.5, CombToothH=3.5, PinY=24.0, PinH=0.4, PinTop=1.0, PinBase=1.8,
-    NotchHalfY=1.3, NotchPlayX=0.3, CombMargin=8.0,
-    FirstSlotZ=88.0,
+    CombT=1.524, CombXPlain=-61.04, CombXLobe=71.54, CombToothH=3.5, PinY=24.0, PinH=0.4, PinTop=1.0, PinBase=1.8,
+    NotchHalfY=1.3, NotchPlayX=0.3, CombMargin=8.0, TieUp=9.2,       # TieUp: a rack's top tie above its top slot
+    FirstSlotZ=88.0, RackTopSlotMax=280.0,                 # owner: 17 slots in rack A; the strip has room for more
     CassetteSpineY=(2.0, 30.0), CassetteToothTip=103.0, RackSpineY=(380.0, 404.0), RackToothTip=312.5,
     # deck stations
     PinionY=(120.0, 190.0, 255.0), PinionR=11.94, StationY=(110.0, 130.0, 244.0, 262.0), ShoeTop=1.13,
     DeckY=(104.5, 267.0), DeckLimitX=393.5, RibH=15.0, RibT=3.175,
-    # elevator: Tr8x2 lead screw, MGN12H on a 1515 post
-    ScrewAxis=(399.6, 184.0), ScrewZ=(55.0, 335.0), CouplingR=12.5, CouplingZ=(25.0, 55.0),
-    BlockX=(395.6, 408.6), RailX=(408.6, 416.6), PostX=(416.6, 431.6), BlockY=(138.0, 165.0), RailY=(145.5, 157.5),
-    PostY=(144.0, 159.0), PostTop=337.0, RailZ=(32.0, 337.0), BlockRelZ=(-49.7, -4.3),
+    # elevator, between the two cartridge stacks: a Tr8x2 lead screw 300 long with a belt pulley at its foot, and an MGN12H
+    # on a 1515 post. The nut hangs under its yoke, below the rail block, so it stays under the spent lift's collar
+    ScrewAxis=(399.6, 174.7), ScrewZ=(2.0, 302.0), PulleyR=9.0, PulleyZ=(4.0, 13.0),
+    BlockX=(398.0, 411.0), RailX=(403.0, 411.0), PostX=(411.0, 426.0), BlockY=(142.5, 169.5), RailY=(150.0, 162.0),
+    PostY=(148.5, 163.5), PostTop=337.0, RailZ=(30.0, 337.0), BlockRelZ=(-51.7, -6.3),
+    NutFlangeRelZ=(-60.0, -56.5), NutBodyRelZ=(-60.0, -45.0), YokeRelZ=(-56.5, -52.5),
     # far side guide: an 8 mm smooth rod and one LM8LUU ball bushing (15 x 45) on the deck's far edge
     RodAxis=(251.18, 151.5), RodR=4.0, RodFootZ=8.0, BushingR=7.5, BushingRelZ=(-58.0, -13.0),
     # the rod's top tie: 304 stainless .250 in on the front middle member's top face, at whose height the rod ends; one M5
@@ -151,42 +152,12 @@ def Design(case, levels, x=None):
         ForkBesideEar=x["EarTopAtEdge"] + math.sqrt(max(below ** 2 - 2.0 ** 2, 0.0)) + stack)
     pitch = RoundUp(max(terms.values()), 0.1)
     cassetteTop = x["PresentZ"] + b - x["BladeH"] - top - below                    # under the fork at the presentation
-    t = TolCases[case]
-    rackTop = LidSlab[4] - Need(t["Mask"] + 2 * t["Laser"] + t["Deck"] + t["Fork"]) - levels["MaskTop"] - lift
     count = lambda z: int((z - x["FirstSlotZ"]) // pitch) + 1
-    return dict(Case=case, Gap=gap, Lift=lift, Pitch=pitch, Cassette=count(cassetteTop), Rack=count(rackTop),
+    return dict(Case=case, Gap=gap, Lift=lift, Pitch=pitch, Cassette=count(cassetteTop), Rack=count(x["RackTopSlotMax"]),
                 Step=round(gap + x["NubH"] + lift, 4), Terms={k: round(v, 3) for k, v in terms.items()},
                 Need=dict(BladeToMaskBelow=below, LiftedToMaskAbove=Need(c["LiftedToMaskAbove"]),
                           LiftedToComb=Need(c["LiftedToComb"]), Approach=c["Approach"] + ApproachMin,
                           OwnPins=c["LiftedToComb"] + ApproachMin))
-
-
-# ---- what the concept does not solve yet. The checks report each of these as OPEN, not as ok. They fail on any other
-# clash or missed gap, on one of these that grows past the value here, and on one that no longer shows, so the list
-# cannot hide anything or go stale. Names are those of x1_tower_model.py; the deck's parts start with Deck, and a name
-# matches by its start.
-OpenClashes = {                                            # (what, most shared volume in mm3)
-    ("ElevatorPost", "StackF"): ("the elevator's post stands inside the fresh cartridge stack", 1985.0),
-    ("ElevatorPost", "LiftFCollar"): ("the elevator's post cuts the fresh stack's collar", 197.0),
-    ("DeckNutYoke", "StackS"): ("the screw's nut yoke passes through a full spent stack", 162.0),
-    ("DeckScrewNut", "StackS"): ("the screw's nut passes through a full spent stack", 130.0),
-    ("DeckNutYoke", "ElevatorCoupling"): ("the nut's yoke meets the screw's coupling at the two lowest slots", 2268.0),
-    ("DeckScrewNut", "ElevatorCoupling"): ("the nut meets the screw's coupling at the two lowest slots", 2339.0),
-    ("DeckSidePlain", "ElevatorCoupling"): ("the deck's right side frame meets the screw's coupling at the lowest slot",
-                                            626.0)}
-OpenGaps = {                                               # (what, least gap)
-    ("Mask", "CassetteTieTop"): ("the lifted top mask passes cassette B's top tie", 1.01),
-    ("Mask", "RackTieTop"): ("the lifted top mask passes rack A's top tie", 1.01),
-    ("LobeBlade", "Comb"): ("the left blade's wire ledge passes the combs", 0.84),
-    ("PlainBlade", "Comb"): ("the right blade's wire ledge passes the combs", 0.84)}
-
-
-def OpenItem(items, a, b):
-    """The key in items that names this pair, in either order, or None."""
-    for x, y in items:
-        if (a.startswith(x) and b.startswith(y)) or (a.startswith(y) and b.startswith(x)):
-            return x, y
-    return None
 
 
 class Motion:

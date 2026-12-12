@@ -11,7 +11,7 @@ import x1_fixtures as FX
 Out = os.path.join(Here, "fixture_reports")
 os.makedirs(Out, exist_ok=True)
 
-# (name, builder, must find these regexes among FAIL / CONFLICT lines, must NOT find these)
+# (name, builder, must find these regexes among FAIL / CONFLICT lines, must NOT find these[, profile])
 Cases = [
     ("corner_bracket_pass2", lambda: FX.CornerBracket(11.5), [r"F/scr_a x F/scr_b overlap|F/scr_b x F/scr_a overlap"], []),
     ("corner_bracket_pass3", lambda: FX.CornerBracket(12.5), [], [r"scr_a x F/scr_b|scr_b x F/scr_a"]),
@@ -45,6 +45,21 @@ Cases = [
     ("cross_pin_hits_block", lambda: FX.CrossPin("hit"), [r"sweep rise LO -> HI.*X/(pin x X/block|block x X/pin) overlap 125\.0"], []),
     ("cross_pin_mask_1p9", lambda: FX.CrossPin("mask_1p9"), [r"sweep rise LO -> HI.*payload gap X/(pin - X/mask|mask - X/pin) 1\.9000"], []),
     ("cross_pin_mask_2p0", lambda: FX.CrossPin("clear"), [], [r"X/"]),
+    # states that must have been looked at
+    ("post_in_stack", lambda: FX.Stack("post"), [r"payload overlap P/(post - P/c0[6-9]|c0[6-9] - P/post)"], [r"cover"]),
+    ("post_in_stack_short_state", lambda: FX.Stack("short"), [r"cover stack_full .*the most payloads any state holds is 4 of the 10"], []),
+    ("post_beside_stack", lambda: FX.Stack("clear"), [], [r"P/"]),
+    ("deck_past_other_subs_stack", lambda: FX.Rest("hit"), [r"sweep rise LO -> HI.*payload overlap (Q/arm - P/c|P/c\d+ - Q/arm)"], [r"cover|rest state"]),
+    ("no_rest_state", lambda: FX.Rest("norest"), [r"sub P has no rest state", r"cover deck_past_stack .*no motion runs with those payloads"], []),
+    ("deck_clear_of_stack", lambda: FX.Rest("clear"), [], [r"Q/|P/"]),
+    ("deck_passes_pressing_head", lambda: FX.Press("hit"), [r"sweep press LO -> HI.*H/(ring x H/arm|arm x H/ring) overlap"], [r"cover"]),
+    ("deck_never_moved_at_press", lambda: FX.Press("still"), [r"cover deck_travel_during_press .*the motions cover H/deck only to 0\.00"], []),
+    ("deck_clear_of_pressing_head", lambda: FX.Press("clear"), [], [r"H/"]),
+    ("mask_on_both_fork_seats", lambda: FX.Carried("both"), [], [r"K/|cover"]),
+    ("mask_racked_not_carried", lambda: FX.Carried("racked"), [r"cover fork_travel_with_mask .*cover K/fork only to 60\.00 of 0\.00\.\.100\.00"], []),
+    ("drive_travel_not_reached", lambda: FX.Travel(40.0), [r"the states move M/lift over 0\.00\.\.25\.00 only, its travel is 0\.00\.\.40\.00"], []),
+    ("drive_travel_reached", lambda: FX.Travel(25.0), [], [r"M/lift"]),
+    ("x1_profile_missing", lambda: FX.Stack("clear"), [r"required cover fresh_stack_full is missing", r"required cover head_press_nearest_tower is missing"], [], "X1"),
     ("guide_gap_reported", lambda: FX.Guide(), [], [r"M/rod"]),
     # export and load: the combined-run path (manifest.json + BREPs) must give the same verdicts
     ("roundtrip_pem_tie_pass2", lambda: CL.Load(FX.PemTie(False).export(os.path.join(Out, "rt_pem"))),
@@ -53,6 +68,8 @@ Cases = [
      [r"sweep pull P0 -> P1.*payload gap D/(mask - D/upper|upper - D/mask) 1\.6"], []),
     ("roundtrip_misc_bad", lambda: CL.Load(FX.Misc(False).export(os.path.join(Out, "rt_misc"))),
      [r"drive M/lift: drive has no 'home'", r"OWED item hides 1 failing check"], []),
+    ("roundtrip_rest_and_cover", lambda: [CL.Load(S.export(os.path.join(Out, "rt_rest_" + S.Prefix))) for S in FX.Rest("hit")],
+     [r"sweep rise LO -> HI.*payload overlap (Q/arm - P/c|P/c\d+ - Q/arm)"], [r"cover|rest state"]),
     # two subs together: ids from both, one combined report
     ("combined_bracket_and_tie", lambda: [FX.CornerBracket(11.5), FX.PemTie(False)],
      [r"F/scr_a x F/scr_b overlap|F/scr_b x F/scr_a overlap", r"T/bTieFL.*short of the PEM"], []),
@@ -60,11 +77,12 @@ Cases = [
 
 Summary = []
 bad = 0
-for name, build, must, mustnot in Cases:
+for case in Cases:
+    name, build, must, mustnot = case[:4]
     t0 = time.time()
     S = build()
     res = CL.Check(S if isinstance(S, list) else [S], out_txt=os.path.join(Out, name + ".txt"), log=os.path.join(Out, name + ".log"),
-                   title="FIXTURE " + name)
+                   title="FIXTURE " + name, profile=case[4] if len(case) > 4 else None)
     lines = [t for _, t in res["fails"]] + ["CONFLICT " + c for c in res["conflicts"]]
     ok = True
     notes = []

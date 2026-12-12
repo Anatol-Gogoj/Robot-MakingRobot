@@ -783,6 +783,7 @@ def Draw(d, c, fixtures, envelopes, checks, path):
 
 
 def Main():
+    Gen["CheckMount"](MaskP)     # the masks' ears meet the head's lobes with the label ear in front (issue 530)
     parts, c = Build(MaskP)
     bare = max(parts[n].BoundBox.ZMax for n in ("Mask", "MaskBall1", "MaskBall2", "MaskBall3", "EarMagnet1",
                                                  "EarMagnet2", "EarMagnet3") if n in parts)

@@ -38,7 +38,7 @@ freecadcmd run_sweep_test.py
 
 | Test | Time | Expected |
 |---|---|---|
-| `run_fixtures.py` | about 1 min | `FIXTURES: 33 of 33 as expected` |
+| `run_fixtures.py` | about 1 min | `FIXTURES: 48 of 48 as expected` |
 | `run_bom_selftest.py` | seconds | `SELFTEST: all rules hold` |
 | `run_sweep_test.py` | about 11 min, or seconds with the environment variable `SWEEP_QUICK=1` | `SWEEP TEST: all as expected` |
 
@@ -91,7 +91,7 @@ import x1_bom_lib as BL
 def Run():
     subs = [CL.Load(os.path.join(Here, "export_A")), CL.Load(ExportB)]
     res = CL.Check(subs, out_txt=os.path.join(Here, "X1_checks.txt"), out_json=os.path.join(Here, "X1_checks.json"),
-                   log=os.path.join(Here, "X1_checks.log"), title="X1 combined")
+                   log=os.path.join(Here, "X1_checks.log"), title="X1 combined", profile="X1")
     T = BL.Bom(subs).Build().Write(os.path.join(Here, "X1_bom.csv"), os.path.join(Here, "X1_bom.txt"),
                                    os.path.join(Here, "X1_bom.json"))
     print("X1: %d FAIL, %d CONFLICT; BoM $%.2f as designed, $%.2f cheaper, %d UNPRICED, %d NO_PN" % (
@@ -101,11 +101,16 @@ def Run():
 CL.Main(Run)
 ```
 
+`profile="X1"` makes the run FAIL when a required state is missing, such as both cartridge stacks full while the
+deck passes (CONTRACT 5a).
+
 The log (`log=`) gets one line per stage and per swept segment, so a long run can be watched.
 
 ## What the checker proves, and what it does not
 
 Proves:
+- That the required states were there: full stacks, each drive's whole travel, the lowest slots, and X1's
+  moves while the head presses.
 - Every pair of items, screws, nuts and washers included, in every state. An overlap passes only for an
   explicit `contact(a, b, reason, max_mm3)`, or for a screw in its own joint (allowance computed from the joint).
 - Every payload keeps 2.000 nominal, with no slack, and 1.0 worst case after the tolerance chains. The report
@@ -170,6 +175,10 @@ It also covers:
 - an engagement (CONTRACT 7a): a tine's 0.6 approach gap FAILs at -0.20 worst case (tolerances 0.80), and 1.0
   passes at 0.20, while the mask above keeps the 2.0 rule;
 - the shared 2020 rail and T-nut rules (CONTRACT 10);
+- a fixed post standing in a fixed stack; the same post with only a short stack in the states (the cover FAILs); a
+  deck passing another sub's full stack, with and without that sub's rest state; a drive whose states stop short of
+  its travel; a deck that passes the pressing head, or is never moved while it presses; a mask carried
+  on both fork seats, or left in its rack; and an X1 run with its required states missing;
 - an export and load round trip, and a combined run of two subs.
 
 `run_bom_selftest.py`: packs, kits, bundles, quote lines, price conflicts, missing part numbers, cut stock, shipping

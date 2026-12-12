@@ -107,6 +107,24 @@ LooseTNuts = {"B0DX7B5ZNN": "roll-in spring T-nut", "roll-in": "roll-in T-nut", 
 TNutCoreGap = 0.2           # a T-nut screw's tip keeps this to the profile's core (it must not bottom)
 
 
+# What a combined X1 check must contain (Check(..., profile="X1")). An overlap can only be found in a state that holds both
+# parts where they meet, so these states are required, and each is verified against the model, not taken on its name.
+#   count: payloads at least; swept: a motion over the whole given range; states: at least this many separate states
+X1Profile = OrderedDict([
+    ("fresh_stack_full", dict(count=41, why="every standing part near F meets the whole stack, not only its top")),
+    ("spent_stack_full", dict(count=41, why="the same for S")),
+    ("deck_travel_past_full_stacks", dict(count=82, swept=True, why="the deck, its nut, yoke, block and bracket pass both "
+                                          "full stacks at every height")),
+    ("fork_in_lowest_slot_B", dict(joints=True, why="the deck's lowest parts near the coupling and the base")),
+    ("fork_in_lowest_slot_A", dict(joints=True, why="the same, in rack A")),
+    ("fork_raised_in_slot", dict(joints=True, why="the blade and its ledge against the whole comb, fork in and lifted")),
+    ("head_press_nearest_tower", dict(joints=True, why="the head at the press pose nearest the tower, against every standing "
+                                                       "part")),
+    ("deck_travel_during_press", dict(joints=True, swept=True, why="the deck may stand at any height while the head presses")),
+    ("fork_travel_during_press", dict(joints=True, swept=True, count=1, carrier=True, why="so may a mask, anywhere on its way to the deck")),
+])
+
+
 def Profile2020(axis, a0, a1, c1, c2):
     """A 2020 profile from the shared numbers: along 'axis' ('x', 'y' or 'z') from a0 to a1, its section's low corner
     at (c1, c2) in the other two axes (x-y order). One slot per face: opening 6.2 through the 1.8 lips, an 11 wide
@@ -556,6 +574,7 @@ class Sub(object):
         self.Parts, self.Holes, self.Fasts, self.Movers = OrderedDict(), OrderedDict(), OrderedDict(), OrderedDict()
         self.States, self.Seqs, self.Pays = OrderedDict(), OrderedDict(), OrderedDict()
         self.Contacts, self.Margins, self.Params, self.Conflicts, self.Owed, self.BomExtra = [], [], [], [], [], []
+        self.Covers, self.Rest = [], None
         self.Errors = []
 
     def _id(self, i, what):
@@ -610,6 +629,20 @@ class Sub(object):
         self.States[key] = Rec(Key=key, Title=title, Joints=dict(joints or {}),
                                Pays={k: (v[0], PlIn(v[1])) for k, v in (payloads or {}).items()}, Note=note)
         return key
+
+    def rest(self, key):
+        """The state this sub stands in while another sub moves (CONTRACT 5a): give the fullest one. In a combined run its
+        joints and payloads are added to every state that only other subs define."""
+        self.Rest = key
+        return key
+
+    def cover(self, name, states=(), payloads=(), count=None, joints=None, swept=None, carrier=None, why=""):
+        """A condition the check must have looked at (CONTRACT 5a). At least one state (each of 'states', when named) must
+        hold 'joints' {mover: value} within 0.01 and at least 'count' (default all) of 'payloads', given as exact ids, or
+        as 'prefix*' with a count. carrier: only payloads riding that mover count. swept=(mover, low, high): motions
+        between such states must cover the whole range, together."""
+        self.Covers.append(Rec(Name=name, States=list(states), Payloads=list(payloads), Count=count,
+                               Joints=dict(joints or {}), Swept=list(swept) if swept else None, Carrier=carrier, Why=why, Sub=self.Prefix))
 
     def sequence(self, name, keys):
         self.Seqs[name] = list(keys)
@@ -685,8 +718,9 @@ class Sub(object):
         M["seqs"] = self.Seqs
         M["pays"] = [dict(Id=r.Id, Kind=r.Kind, Tol=r.Tol, LocatedBy=r.LocatedBy,
                           Solid=SolidFile(r.Id, r.Solid)) for r in self.Pays.values()]
-        for k in ("Contacts", "Margins", "Params", "Conflicts", "Owed", "BomExtra"):
+        for k in ("Contacts", "Margins", "Params", "Conflicts", "Owed", "BomExtra", "Covers"):
             M[k.lower()] = [r.__dict__ for r in getattr(self, k)]
+        M["rest"] = self.Rest
         json.dump(M, open(os.path.join(folder, "manifest.json"), "w"), indent=1, default=str)
         return folder
 
@@ -733,6 +767,8 @@ def Load(folder):
         S.Pays[r["Id"]] = Rec(Id=r["Id"], Kind=r["Kind"], Tol=r["Tol"], LocatedBy=r["LocatedBy"], Solid=Sh(r["Solid"]))
     for k in ("Contacts", "Margins", "Params", "Conflicts", "Owed", "BomExtra"):
         setattr(S, k, [Rec(**r) for r in M[k.lower()]])
+    S.Covers = [Rec(**r) for r in M.get("covers", [])]
+    S.Rest = M.get("rest")
     for c in S.Contacts:
         if not hasattr(c, "Kind"):
             c.Kind, c.Approach = "contact", None
@@ -850,6 +886,7 @@ class World(object):
             OrderedDict(), OrderedDict()
         self.States, self.Seqs = OrderedDict(), OrderedDict()
         self.Contacts, self.Margins, self.Params, self.Conflicts, self.Owed, self.Errors = [], [], [], [], [], []
+        self.Covers = []
         for S in subs:
             for nm in ("Parts", "Holes", "Fasts", "Movers", "Pays"):
                 d = getattr(self, nm)
@@ -872,7 +909,27 @@ class World(object):
             self.Params += S.Params
             self.Conflicts += S.Conflicts
             self.Owed += S.Owed
+            self.Covers += S.Covers
             self.Errors += S.Errors
+        # a state that only some subs define: the others stand in their rest state there, stacks included
+        for S in subs:
+            if S.Rest is not None and S.Rest not in S.States:
+                self.Errors.append("sub %s: its rest state '%s' is not defined" % (S.Prefix, S.Rest))
+                continue
+            for k in self.States:
+                if k in S.States:
+                    continue
+                if S.Rest is None:
+                    if S.Pays or any(float(v) for r in S.States.values() for v in r.Joints.values()):
+                        self.Errors.append("sub %s has no rest state, so state '%s' of another sub was checked without its "
+                                           "payloads and with its movers at 0: give S.rest()" % (S.Prefix, k))
+                        break
+                    continue
+                r = S.States[S.Rest]
+                for m, v in r.Joints.items():
+                    self.States[k].Joints.setdefault(m, v)
+                for q, v in r.Pays.items():
+                    self.States[k].Pays.setdefault(q, v)
         what = OrderedDict()                                 # one namespace: a screw named like a part hid the part
         for nm, d in (("part", self.Parts), ("fastener", self.Fasts), ("payload", self.Pays)):
             for k in d:
@@ -1877,6 +1934,102 @@ class Checker(object):
                         mg.Id, nm, v, src)))
 
     # ------------------------------------------------------------------ params, conflicts, owed, coverage
+    def CheckCover(self, profile):
+        """Each declared cover holds in the merged states, and the profile's required ones are all there."""
+        St = self.W.States
+
+        def Ids(c):
+            out = []
+            for p in c.Payloads:
+                hit = [k for k in self.W.Pays if k.startswith(p[:-1])] if p.endswith("*") else \
+                    [p] if p in self.W.Pays else []
+                if not hit:
+                    bad.append("payload '%s' matches nothing" % p)
+                if p.endswith("*") and c.Count is None:
+                    bad.append("'%s' needs a count" % p)
+                out += hit
+            return set(out)
+
+        def Count(S, c, ids):
+            car = getattr(c, "Carrier", None)
+            return sum(1 for k in ids if k in S.Pays and (car is None or S.Pays[k][0] == car))
+
+        def Holds(S, c, ids, need, skip=None):
+            return all(abs(float(S.Joints.get(m, 0.0)) - float(v)) <= 0.01 for m, v in c.Joints.items() if m != skip) and \
+                Count(S, c, ids) >= need
+
+        done = {}
+        for c in self.W.Covers:
+            bad = []
+            ids = Ids(c)
+            need = len(ids) if c.Count is None else int(c.Count)
+            for m in list(c.Joints) + ([c.Swept[0]] if c.Swept else []) + ([c.Carrier] if getattr(c, "Carrier", None) else []):
+                if m not in self.W.Movers:
+                    bad.append("mover '%s' not defined" % m)
+            most = max([Count(S, c, ids) for S in St.values()] or [0])
+            found = [k for k, S in St.items() if Holds(S, c, ids, need)]
+            for k in c.States:
+                if k not in St:
+                    bad.append("state '%s' not defined" % k)
+                elif k not in found:
+                    bad.append("state %s does not hold it" % k)
+            if c.Swept:
+                m, lo, hi = c.Swept[0], float(c.Swept[1]), float(c.Swept[2])
+                iv = []
+                for ks in self.W.Seqs.values():
+                    for a, b in zip(ks, ks[1:]):
+                        if a in St and b in St and Holds(St[a], c, ids, need, m) and Holds(St[b], c, ids, need, m):
+                            iv.append(sorted((float(St[a].Joints.get(m, 0.0)), float(St[b].Joints.get(m, 0.0)))))
+                at = lo
+                for a, b in sorted(iv):
+                    if a <= at + 0.01:
+                        at = max(at, b)
+                if at < hi - 0.01:
+                    bad.append("the motions cover %s only to %.2f of %.2f..%.2f%s" % (
+                        m, at, lo, hi, "" if iv else ": no motion runs with those payloads (the most any state holds is %d "
+                                                    "of the %d needed)" % (most, need)))
+            elif not c.States and not found:
+                bad.append("no state holds it (the most payloads any state holds is %d of the %d needed)" % (most, need))
+            for t in bad:
+                self.R.Fail("cover:" + c.Name, "cover %s (%s): %s" % (c.Name, c.Sub, t))
+            done.setdefault(c.Name, []).append((c, need, [k for k in (c.States or found) if k in found], not bad))
+            self.R.Out("cover", "  %-4s %-30s %s%s" % ("BAD" if bad else "ok", c.Name, "swept %s %.2f..%.2f, " % tuple(c.Swept)
+                                                      if c.Swept else "states %s, " % ", ".join((c.States or found)[:6]),
+                                                      "%d payloads" % need))
+        for nm, rq in (X1Profile if profile == "X1" else {}).items():
+            have = done.get(nm, [])
+            if not have:
+                self.R.Fail("cover:" + nm, "required cover %s is missing: %s" % (nm, rq["why"]))
+                continue
+            c, need, keys, _ = have[0]
+            if need < rq.get("count", 0):
+                self.R.Fail("cover:" + nm, "cover %s asks for %d payloads, the X1 profile needs %d" % (nm, need, rq["count"]))
+            if rq.get("swept") and not c.Swept:
+                self.R.Fail("cover:" + nm, "cover %s must be swept=(mover, low, high)" % nm)
+            if rq.get("carrier") and not getattr(c, "Carrier", None):
+                self.R.Fail("cover:" + nm, "cover %s must name its carrier: a mask in a rack is not a mask on the fork" % nm)
+            if rq.get("joints") and not c.Joints:
+                self.R.Fail("cover:" + nm, "cover %s must name its joint values" % nm)
+            # states count once per pose: the same pose under two names is one state
+            poses = set(tuple(sorted((m, round(float(v), 3)) for m, v in St[k].Joints.items() if float(v))) for k in keys)
+            if len(poses) < rq.get("states", 0):
+                self.R.Fail("cover:" + nm, "cover %s has %d different poses, the X1 profile needs %d" % (
+                    nm, len(poses), rq["states"]))
+        # a driven mover is checked over its whole travel only if the states reach both ends of it
+        for m, r in self.W.Movers.items():
+            if not r.Drive:
+                continue
+            tv = r.Drive.get("travel")
+            if not tv:
+                if profile == "X1":
+                    self.R.Fail("cover:travel:" + m, "drive %s gives no travel=(low, high), so nothing shows that its lowest "
+                                                     "and highest positions were checked" % m)
+                continue
+            js = [float(S.Joints.get(m, 0.0)) for S in St.values()] or [0.0]
+            if min(js) > float(tv[0]) + 0.01 or max(js) < float(tv[1]) - 0.01:
+                self.R.Fail("cover:travel:" + m, "the states move %s over %.2f..%.2f only, its travel is %.2f..%.2f" % (
+                    m, min(js), max(js), float(tv[0]), float(tv[1])))
+
     def CheckBook(self):
         seen = {}
         for p in self.W.Params:
@@ -1916,7 +2069,7 @@ class Checker(object):
             self.R.Fail("contract", e)
 
     # ------------------------------------------------------------------ run
-    def Run(self, out_txt=None, out_json=None, title="X1 v2 check"):
+    def Run(self, out_txt=None, out_json=None, title="X1 check", profile=None):
         R = self.R
         self.Log("start: %d parts, %d holes, %d fasteners, %d movers, %d payloads, %d states" % (
             len(self.W.Parts), len(self.W.Holes), len(self.W.Fasts), len(self.W.Movers), len(self.W.Pays),
@@ -1955,6 +2108,7 @@ class Checker(object):
         for k, (nom, worst, where, chain) in sorted(self.PayRows.items(), key=lambda t: t[1][0]):
             R.Out("payloads", "  %7.3f nom %7.3f worst  %s - %s  (%s; chain %s)" % (
                 nom, worst, k[0], k[1], where, ", ".join("%s %.2f" % (c[0], c[1]) for c in chain if c[1] > 0)))
+        self.CheckCover(profile)
         self.CheckBook()
         self.Log("done")
         return self.Report(out_txt, out_json, title)
@@ -1981,6 +2135,7 @@ class Checker(object):
         names = OrderedDict([("holes", "HOLES (the sub's hole table against its solids)"),
                              ("fasteners", "FASTENERS (alignment to the holes, thread engagement, heads)"),
                              ("process", "PROCESS AND DFM"), ("states", "STATES"), ("sweeps", "SWEEPS"),
+                             ("cover", "COVERAGE (conditions the check had to look at, CONTRACT 5a)"),
                              ("payloads", "PAYLOAD GAPS UNDER %.1f (nominal, worst case, tolerance chain)" % PayReport),
                              ("contacts", "LISTED CONTACTS (largest volume measured / allowed, mm3)"),
                              ("engage", "ENGAGEMENTS (carrier and its own payload: contact when engaged, approach gap "
@@ -2015,11 +2170,12 @@ class Checker(object):
         return data
 
 
-def Check(subs, out_txt=None, out_json=None, log=None, title="X1 v2 check"):
-    """Check one or more subs together. Returns the result dict (fails, conflicts, owed, warns, counts)."""
+def Check(subs, out_txt=None, out_json=None, log=None, title="X1 check", profile=None):
+    """Check one or more subs together. Returns the result dict (fails, conflicts, owed, warns, counts).
+    profile="X1": the whole tower; every cover of X1Profile and every drive's travel are then required."""
     lf = open(log, "w") if log else None
     try:
-        return Checker(subs, lf).Run(out_txt, out_json, title)
+        return Checker(subs, lf).Run(out_txt, out_json, title, profile)
     finally:
         if lf:
             lf.close()

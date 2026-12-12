@@ -1,4 +1,16 @@
-# X1 data contract (checker and BoM), version 1.5
+# X1 data contract (checker and BoM), version 1.8
+
+v1.8 (2026-12-11): `S.cover(..., carrier=mover)` counts only payloads that ride that mover, and
+`fork_travel_during_press` needs it.
+
+v1.7 (2026-12-11): the X1 profile's press cover is now the one pose nearest the tower (the chuck turns the
+substrate, so the head needs no poses all round it), plus the deck and the fork moving over their whole
+travel while the head stands there. `head_press_sites` is gone.
+
+v1.6 (2026-12-11): section 5a, the states a check must contain: `S.rest()`, `S.cover()`, a drive's
+`travel`, and `Check(..., profile="X1")` for the whole tower. Before it, a combined run checked one sub's
+motions without the other sub's payloads, so a deck could pass a full stack unseen. A sub that runs alone
+needs no change; the combined run needs all of 5a.
 
 v1.5 (2026-12-11): **the swept check up to v1.4 missed real clashes, so a sweep
 that passed under it proves nothing. Rerun every swept check.** It missed a part in the path of a round
@@ -158,6 +170,42 @@ pos_tol=0.2, drive=None)`
   past 600 samples per pair the interval is UNPROVEN, a FAIL.
 - Two parts that touch while they move relative to each other (a block on its rail, a tray on a
   rail) must be a listed contact (7): an unlisted touch cannot be proved clear while it moves.
+
+## 5a. The states a check must contain
+
+The checker compares every pair of items, but only where a state or a motion brings them together. A post
+that stands in a full stack is found only in a state with the full stack. So the important conditions are
+declared, and the checker verifies each one against the model.
+
+- `S.rest(key)`: the state this sub stands in while another sub moves. Give the fullest one: B's rest
+  state holds both full stacks. In a combined run its joints and payloads are added to every state that
+  only other subs define. A sub with payloads or movers and no rest state is a FAIL there.
+- `S.cover(name, states=[], payloads=[], count=None, joints={}, swept=None,
+  carrier=None, why="")`: a condition that
+  must have been looked at. Some state (or each state in `states`) must hold the `joints` and at least
+  `count` of the `payloads`. Payloads are exact ids, or `"B/cF*"` with a count. With
+  `carrier`, only payloads riding that mover count. With
+  `swept=(mover, low, high)`, motions under that condition must cover the whole range, together: a mask on the fork's
+  B seat may cover one part and a mask on its A seat the rest.
+- `drive["travel"] = (low, high)`: the mover's whole working travel, the lowest slot included. The states
+  must reach both ends.
+
+`Check([A, B], ..., profile="X1")` runs the whole tower and requires these covers by name:
+
+| Cover | Owner | Must hold | Finds |
+|---|---|---|---|
+| `fresh_stack_full` | B | 41 fresh cartridges | a fixed part standing in the stack or its collar |
+| `spent_stack_full` | B | 41 spent cartridges | the same for S |
+| `deck_travel_past_full_stacks` | A | all 82 cartridges, `swept` over the deck's whole travel | the nut, yoke, block or bracket in a stack |
+| `fork_in_lowest_slot_B`, `fork_in_lowest_slot_A` | A | the deck and fork joints there | the deck's low parts in the screw's coupling or the base |
+| `fork_raised_in_slot` | A | the deck and fork joints, fork in and lifted | the blade's ledge in the comb's spine |
+| `head_press_nearest_tower` | A | the head's joints at the press pose nearest the tower; say in `why` how it was found | the head in a standing part |
+| `deck_travel_during_press` | A | the head at that pose, `swept` over the deck's whole travel | the deck or its nut in the head |
+| `fork_travel_during_press` | A | the head at that pose, 1 mask with `carrier` the fork, `swept` over the fork's whole travel, both seats | a moving mask in the head |
+
+- The press pose needs the head as a `ref` part on its own mover.
+- A mask leaving its slot is checked against its own rack's ties because every pair is checked: do not
+  list a contact between a mask and a tie.
 
 ## 6. Payloads and tolerances
 

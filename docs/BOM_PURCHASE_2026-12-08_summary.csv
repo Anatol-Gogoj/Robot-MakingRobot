@@ -1,47 +1,48 @@
 "Totals of the lines to buy, before shipping and tax. Unpriced lines count 0: see the Unpriced column."
+"PARKED (owner, 2026-12-11): the belt towers (storage towers) are the fallback to the X1 forklift tower (#534). Do not order any line with status parked. The Parked columns show what those lines would add; no other column counts them."
 
-Tier,To buy,Unpriced to buy,Check first,Held (no total),Meaning
-Required,5511.12,2,183.52,1,the RMR cannot run its process without it
-Tier 1,256.51,6,0,15,an enhancement the machine can run without for now
-Tier 2,326.98,11,0,9,a later enhancement
-All,6094.61,19,183.52,25,
-Required without the storage towers,421.55,,,,"Required by issue #452's definition, which names the towers; the storage lead (2026-12-08) would make the section Tier 1 as a whole, since the machine runs without the towers (filters pressed by hand). The owner decides; the Summary gives the Required total both ways."
+Tier,To buy,Parked,"Parked, unpriced lines",Unpriced to buy,Check first,Held (no total),Meaning
+Required,421.55,5089.57,4,0,183.52,0,the RMR cannot run its process without it
+Tier 1,256.51,0,0,6,0,15,an enhancement the machine can run without for now
+Tier 2,312.32,14.66,0,11,0,8,a later enhancement
+All,990.38,5104.23,4,17,183.52,23,
 
-Subsystem,Required,Tier 1,Tier 2,All tiers,Check first,Held lines
-storage towers,5089.57,0,14.66,5104.23,0,2
-control box,285.56,0.84,0,286.4,183.52,5
-operator panel,88.04,0,0,88.04,0,0
-frame,10.38,0,0,10.38,0,0
-head and dispense,32.41,132.83,0,165.24,0,7
-spin coater,5.16,82.94,0,88.1,0,1
-sensors and data,0,39.9,0,39.9,0,10
-enclosure,0,0,312.32,312.32,0,0
+Subsystem,Required,Tier 1,Tier 2,All tiers,Parked,Check first,Held lines
+storage towers,0,0,0,0,5104.23,0,0
+control box,285.56,0.84,0,286.4,0,183.52,5
+operator panel,88.04,0,0,88.04,0,0,0
+frame,10.38,0,0,10.38,0,0,0
+head and dispense,32.41,132.83,0,165.24,0,0,7
+spin coater,5.16,82.94,0,88.1,0,0,1
+sensors and data,0,39.9,0,39.9,0,0,10
+enclosure,0,0,312.32,312.32,0,0,0
 
-Vendor,Required,Tier 1,Tier 2,All tiers,Check first,Lines to buy
-(vendor not chosen),0,0,0,0,0,15
-Amazon,239.82,42.88,0,282.7,183.52,18
-Bambu Lab,0,0,0,0,0,1
-Digi-Key,147.29,10.0,14.66,171.95,0,13
-McMaster-Carr,1154.83,28.53,312.32,1495.68,0,67
-Misumi,541.44,0,0,541.44,0,8
-Motion Constrained,345.48,0,0,345.48,0,2
-Mouser,61.79,30.74,0,92.53,0,6
-Peerless-AV,49.0,0,0,49.0,0,1
-RobotShop,0,132.83,0,132.83,0,2
-SendCutSend,608.54,0,0,608.54,0,28
-SendCutSend CNC,2256.07,0,0,2256.07,0,12
-StepperOnline,23.06,11.53,0,34.59,0,2
-TRC Electronics,43.82,0,0,43.82,0,1
-VXB,39.98,0,0,39.98,0,1
+Vendor,Required,Tier 1,Tier 2,All tiers,Parked,Check first,Lines to buy
+(vendor not chosen),0,0,0,0,0,0,15
+Amazon,179.78,42.88,0,222.66,60.04,183.52,13
+Bambu Lab,0,0,0,0,0,0,1
+Digi-Key,38.98,10.0,0,48.98,122.97,0,3
+McMaster-Carr,53.97,28.53,312.32,394.82,1100.86,0,8
+Misumi,0,0,0,0,541.44,0,0
+Motion Constrained,0,0,0,0,345.48,0,0
+Mouser,56.0,30.74,0,86.74,5.79,0,5
+Peerless-AV,49.0,0,0,49.0,0,0,1
+RobotShop,0,132.83,0,132.83,0,0,2
+SendCutSend,0,0,0,0,608.54,0,0
+SendCutSend CNC,0,0,0,0,2256.07,0,0
+StepperOnline,0,11.53,0,11.53,23.06,0,1
+TRC Electronics,43.82,0,0,43.82,0,0,1
+VXB,0,0,0,0,39.98,0,0
 
 Status,Lines,Meaning
-to buy,177,buy in this order
-to requote,1,"its part file changed since its last quote (the notes say what changed and give that price): requote the file in CAD/15_storage_towers/ with its notes, then buy; listed in the vendor's block, and that vendor is not ordered until every one is requoted"
-check first,10,on an earlier request that was most likely never placed: buy only if it never arrived
-held,25,"do not order yet: waits on a part choice, a measurement or a bench step (see the notes)"
+to buy,50,buy in this order
+to requote,0,"its part file changed since its last quote (the notes say what changed and give that price): requote the file in CAD/15_storage_towers/ with its notes, then buy; listed in the vendor's block, and that vendor is not ordered until every one is requoted"
+check first,9,on an earlier request that was most likely never placed: buy only if it never arrived
+held,23,"do not order yet: waits on a part choice, a measurement or a bench step (see the notes)"
 already ordered,22,on an earlier request; do not buy again
-on hand,51,in the lab; no purchase
-stock first,44,take from the lab's bins or kits; buy only what is missing
-alternate,5,a priced or named alternative to the line above it; not in any total
+on hand,42,in the lab; no purchase
+stock first,31,take from the lab's bins or kits; buy only what is missing
+alternate,2,a priced or named alternative to the line above it; not in any total
 not designed,5,"needed later, but nothing is chosen yet"
 not needed,38,dropped by a decision; listed so the source line is accounted for
+parked,156,"do not order, print or make: for the belt towers, which are parked as the fallback (owner 2026-12-11, #533); the note gives the status it returns to; in no total to buy"
