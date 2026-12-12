@@ -1,5 +1,9 @@
 # Storage towers interface (v20261210-S)
 
+> **Parked:** the X1 forklift tower is the plan for storage since 2026-12-11 ([X1_TOWER.md](X1_TOWER.md),
+> [ADR-0040](../adr/0040-x1-forklift-tower-replaces-the-belt-towers.md)). This file describes the belt towers, which
+> stay as the fallback.
+
 This file states the interface between the storage towers, the prep towers, the control box and the gantry head
 (issue #275). The numbers live in [`tools/stowage_interface.py`](../../tools/stowage_interface.py), which imports
 nothing from FreeCAD. [`tools/build_stowage_interface.py`](../../tools/build_stowage_interface.py) builds
