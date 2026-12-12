@@ -15,8 +15,9 @@
 
 import math
 
-Version = "v20261211-C"     # B: the elevator between the cartridge stacks, the lifts as real solids, one press pose.
+Version = "v20261212-D"     # B: the elevator between the cartridge stacks, the lifts as real solids, one press pose.
                             # C: every slot 1.8 lower for the fresh pick, the carried mask 3 to the rear, room for homing
+                            # D: the lifts' solids with one-piece seat rings and a lower fresh rail and beam
 IN = 25.4
 
 # ---- what the tower stands in. Boxes are (x0, x1, y0, y1, z0, z1)
@@ -26,6 +27,9 @@ Members = dict(                                            # CAD: tools/enclosur
     FrontMiddle=(-101.6, 893.76, -20.0, 0.0, 335.0, 355.0),
     BackLower=(-101.6, 893.76, 458.79, 478.79, 0.0, 20.0),
     BackCenter=(-101.6, 893.76, 458.79, 478.79, 342.0, 362.0))
+FrontTopMember = (400.0, 420.0)                            # its height band, h: tools/enclosure_interface.py MemberBands
+MagazineLiftOut = 310.0                                    # a magazine's feet stand at h 122.3: 12 over the front top
+CassetteLiftOut = 360.0                                    # member after this lift; cassette B's lowest part clears it too
 MemberDrawX = (230.0, 540.0)                               # the stretch of the members the model draws
 SpinCoater = dict(X=116.0, Y=251.0, R=126.0, Top=276.2)    # planned place, not measured; the envelope of the enclosure
                                                            # interface
@@ -54,13 +58,14 @@ Lifts = dict(
     Count=41, CartR=54.5,                                  # CAD: the cartridge's plate, build_filter_cartridge.py PlateOD
     StackZ=dict(F=(134.3, 342.0), S=(134.3, 339.0)),       # both stacks full, on their seats at h 134.3
     WestX=395.3, LegBossX=395.8,                           # the lifts' lowest plate and its leg boss start here
+    FollowerHome=128.0,                                    # a follower's top at its home switch
     CarriageTop=340.0,                                     # no carriage's follower stands higher
     FPickFace=342.0, SReleaseFace=346.0,                   # the head's ring face when it takes or drops a cartridge
     VisitDeckBelow=12.0)                                   # RULE: the deck stands this far under the presentation, or
                                                            # lower, during either visit, and the head brings no mask
 # Gaps the concept misses today, with the least value measured: (visited stack, part): mm. They are reported as OPEN, and
 # one that shrinks or grows past its need fails the check, so this list cannot go stale
-OpenGaps = {("F", "cartridge lifts"): 0.32}
+OpenGaps = {("F", "cartridge lifts"): 1.79}
 
 # ---- Gripper-B over the presented mask: (name, radius, from, offset, to, offset); P = the press pad's bottom,
 # R = the ring face, RingOverPad above P when a mask is seated. CAD: tools/build_head_interface.py EnvB. HeadMargin grows

@@ -1,4 +1,4 @@
-X1 forklift storage tower, gaps along whole movements (v20261211-C)
+X1 forklift storage tower, gaps along whole movements (v20261212-D)
 CONCEPT, approved 2026-12-11 (ADR-0040): not built, not ordered. Every part at its nominal size and place.
 'Nowhere under' is proven over the whole movement; it may lie up to 0.05 under the need.
 
@@ -140,7 +140,18 @@ Movements
   ok   head's low parts to the blades, seat B                         needs 2.00: least found 2.973 (Finger0 to LobeBlade at 100 %), nowhere under 2.199
   ok   head's low parts to the blades, seat A                         needs 2.00: least found 2.973 (Finger0 to LobeBlade at 100 %), nowhere under 2.199
   ok   head's low parts to the deck and everything fixed              needs 2.00: more than 3.00 everywhere
- cassette B lifting out, 280 up: its lowest and top masks, combs and ties
-  ok   cassette B to the lifts, elevator, rod and front members       needs 2.00: least found 2.000 (LowMask to FarTie at 97 %), nowhere under 1.951
+ cassette B lifting out, 360 up: its lowest and top masks, combs and ties
+  ok   cassette B to the lifts, elevator, rod and front members       needs 2.00: least found 2.000 (LowMask to FarTie at 75 %), nowhere under 1.951
+  ok   cassette B to the deck parked at its lowest                    needs 2.00: least found 3.163 (CombLobe to DeckShoeLobe1 at 0 %), nowhere under 2.809
+ cartridge magazines lifting out by hand, 310 up, each with its full stack: the deck parked at its lowest, both
+   followers at their homes, the head away from over the tower
+  ok   fresh magazine up off its own legs (it stands on them)         needs 0.00: least found 0.000 (LiftFSleevePrint to LiftFLeg0 at 0 %), nowhere under 0.000
+  ok   fresh magazine to both lifts' other parts                      needs 0.90: least found 2.022 (LiftFSleevePrint to CarriageFFollower at 0 %), nowhere under 1.349
+  ok   fresh magazine to the spent one in its place                   needs 1.00: least found 3.055 (LiftFSleevePrint to LiftSSleevePrint at 2 %), nowhere under 1.089
+  ok   fresh magazine to the racks, elevator, deck and front members  needs 2.00: least found 2.320 (LiftFSleevePrint to MaskB22 at 69 %), nowhere under 1.969
+  ok   spent magazine up off its own legs (it stands on them)         needs 0.00: least found 0.000 (LiftSSleevePrint to LiftSLeg0 at 0 %), nowhere under 0.000
+  ok   spent magazine to both lifts' other parts                      needs 0.90: least found 0.971 (LiftSSleevePrint to CarriageSFollower at 1 %), nowhere under 0.852
+  ok   spent magazine to the fresh one in its place                   needs 1.00: least found 1.353 (LiftSSleevePrint to LiftFSleevePrint at 64 %), nowhere under 1.051
+  ok   spent magazine to the racks, elevator, deck and front members  needs 2.00: more than 3.00 everywhere
 
-115 movements and 13 known cases, 0 FAIL
+124 movements and 13 known cases, 0 FAIL

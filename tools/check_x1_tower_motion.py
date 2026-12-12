@@ -263,14 +263,53 @@ def HeadDown():
     Move("head's low parts to the deck and everything fixed", head, rest, down, 2.0)
 
 
+def FrontTop():
+    """The gantry's front top member, which a magazine or cassette B goes over on its way to the operator."""
+    x0, x1, y0, y1 = I.Members["FrontMiddle"][:4]
+    return M.Box(max(x0, I.MemberDrawX[0]), min(x1, I.MemberDrawX[1]), y0, y1, *I.FrontTopMember)
+
+
 def CassetteOut():
     m = M.Motion
-    Say(" cassette B lifting out, 280 up: its lowest and top masks, combs and ties")
+    Say(" cassette B lifting out, %.0f up: its lowest and top masks, combs and ties" % I.CassetteLiftOut)
     parts = {"LowMask": M.SlotMask("B", 0), "TopMask": M.SlotMask("B", m.Counts["B"] - 1)}
     parts.update({"Comb" + s: M.Comb("B", s) for s in ("Lobe", "Plain")})
     parts.update({k: s for k, s in M.RackTies().items() if k.startswith("Cassette")})
     beside = {k: s for k, s in Surroundings().items() if k.startswith(("Lift", "Elevator", "Far", "GantryFront", "Stack"))}
-    Move("cassette B to the lifts, elevator, rod and front members", parts, beside, V(0, 0, 280.0), 2.0)
+    beside["GantryFrontTop"] = FrontTop()
+    up = V(0, 0, I.CassetteLiftOut)
+    Move("cassette B to the lifts, elevator, rod and front members", parts, beside, up, 2.0)
+    low = dict(DeckAt(m.Lowest), **Blades(m.ForkAt(X["PassY"], "B"), m.Lowest))
+    Move("cassette B to the deck parked at its lowest", parts, low, up, 2.0)
+
+
+def MagazinesOut():
+    """Each cartridge magazine, its sleeve with a full stack inside, straight up off its legs by hand."""
+    m, lifts = M.Motion, I.Lifts
+    Say(" cartridge magazines lifting out by hand, %.0f up, each with its full stack: the deck parked at its lowest, both"
+        % I.MagazineLiftOut)
+    Say("   followers at their homes, the head away from over the tower")
+    up, names = V(0, 0, I.MagazineLiftOut), dict(F="fresh", S="spent")
+    parts = M.LiftParts
+    others = {k: s for k, s in M.Fixed.items() if not k.startswith(("Lift", "Stack"))}
+    others.update(M.RackTies(), GantryFrontTop=FrontTop(), **DeckAt(m.Lowest))
+    others.update(Blades(m.ForkAt(X["PassY"], "B"), m.Lowest))
+    for rack in "BA":
+        others.update({"Comb%s%s" % (rack, side): M.Comb(rack, side) for side in ("Lobe", "Plain")})
+        others.update({"Mask%s%02d" % (rack, i + 1): M.SlotMask(rack, i) for i in (0, m.Counts[rack] - 1)})
+    for s, other in ("FS", "SF"):
+        Sleeve = lambda k: {n: p for n, p in parts.items() if n.startswith("Lift%sSleeve" % k)}
+        x, y = lifts["Axis"][s]
+        z = lifts["StackZ"][s][0]
+        magazine = dict(Sleeve(s), Stack=M.CylZ(lifts["CartR"], x, y, z, z + lifts["Count"] * M.Levels["StackPitch"]))
+        legs = {n: p for n, p in parts.items() if n.startswith("Lift%sLeg" % s)}
+        home = {n: M.At(p, 0, 0, lifts["FollowerHome"]) for n, p in M.Carriages.items()}
+        rest = {n: p for n, p in dict(parts, **home).items() if "Sleeve" not in n and n not in legs}
+        Move("%s magazine up off its own legs (it stands on them)" % names[s], magazine, legs, up, 0.0)
+        Move("%s magazine to both lifts' other parts" % names[s], magazine, rest, up, 0.9)
+        Move("%s magazine to the %s one in its place" % (names[s], names[other]), magazine,
+             dict(Sleeve(other), Stack=M.Stack(other)), up, 1.0)
+        Move("%s magazine to the racks, elevator, deck and front members" % names[s], magazine, others, up, 2.0)
 
 
 def Main():
@@ -288,6 +327,7 @@ def Main():
     DeckTravel()
     HeadDown()
     CassetteOut()
+    MagazinesOut()
     Say()
     Say("%d movements and 13 known cases, %d FAIL" % (Count[0], len(Fails)))
     if Fails:

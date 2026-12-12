@@ -1,4 +1,4 @@
-X1 forklift storage tower, concept checks (v20261211-C)
+X1 forklift storage tower, concept checks (v20261212-D)
 CONCEPT, approved 2026-12-11 (ADR-0040): not built, not ordered, not for cutting or printing.
 Distances in mm between the model's solids at fixed positions. Movements: 19-00_X1_tower_v01_motion_checks.txt.
 
@@ -204,7 +204,7 @@ Head over the cartridge stacks, with every mask in its slot
   ok   fresh pick: head to the racks and their ties                               6.543, needs 2.00
   ok   fresh pick: head to the elevator                                           4.325, needs 2.00
   ok   fresh pick: head to the rod, its foot and tie                             75.304, needs 2.00
-  OPEN fresh pick: head to the cartridge lifts                                    0.325, needs 2.00
+  OPEN fresh pick: head to the cartridge lifts                                    1.800, needs 2.00
   ok   fresh pick: head to the other stack                                        3.000, needs 2.00
   ok   fresh pick: head to the gantry's front middle member                      10.730, needs 2.00
   ok   fresh pick: head to the deck at 327.92, a mask on seat B                   8.709, needs 2.00
@@ -213,7 +213,7 @@ Head over the cartridge stacks, with every mask in its slot
   ok   spent release: head to the racks and their ties                           52.494, needs 2.00
   ok   spent release: head to the elevator                                        8.325, needs 2.00
   ok   spent release: head to the rod, its foot and tie                         118.411, needs 2.00
-  ok   spent release: head to the cartridge lifts                                 3.615, needs 2.00
+  ok   spent release: head to the cartridge lifts                                 2.777, needs 2.00
   ok   spent release: head to the other stack                                     4.000, needs 2.00
   ok   spent release: head to the gantry's front middle member                  128.754, needs 2.00
   ok   spent release: head to the deck at 327.92, a mask on seat B                6.954, needs 2.00

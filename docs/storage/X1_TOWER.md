@@ -15,13 +15,18 @@ on its own lift.
 | Capacity | 39 masks at a pitch of 11.7: cassette B 22 (front, lifts out), rack A 17 (rear); 41 cartridges per stack at the drawn pitch of 4.762 (section 8) |
 | Mask | one print without supports: today's mask plus four tabs, one hole, one slot and four notches |
 | Presentation to the head | mask axis X 330.78, y 208.6; mask bottom at h 343.05 |
-| Checks | 195 at fixed positions and 115 movements, 0 FAIL; one gap at the fresh cartridge pick is OPEN (section 6) |
+| Checks | 195 at fixed positions and 124 movements, 0 FAIL; one gap at the fresh cartridge pick is OPEN (section 6) |
 | Cost | ESTIMATE: about $2,080 as designed, about $1,370 with cheaper parts (section 7) |
 
 Lengths are in mm. X is machine X, y runs from the inner face of the gantry's front lower member toward the rear, and h is
 the height above the bench. In the mask's own frame, z 0 is the stencil's bottom face.
 
-![Pick from cassette B](../../CAD/19_x1_tower/19-00_X1_tower_v01_storyboard_B.png)
+![One cycle, animated](../../CAD/19_x1_tower/19-00_X1_tower_v01_cycle.gif)
+
+The animation shows the order that keeps the rules of section 8: the head takes the fresh cartridge first and the mask second.
+After the press it puts the mask back on the fork, and then it drops the spent cartridge. The head lead has not confirmed this
+order yet, and the two-stage release it needs (the mask first, the cartridge later) is not tested. The press itself is not
+shown.
 
 ## 1. How a mask moves
 
@@ -33,6 +38,14 @@ the height above the bench. In the mask's own frame, z 0 is the stencil's bottom
 Putting a mask back runs the same steps in reverse. The deck moves vertically only with the fork at home. A mask goes back
 to the rack whose seat it lies on. The pick from rack A is in
 [its own storyboard](../../CAD/19_x1_tower/19-00_X1_tower_v01_storyboard_A.png).
+
+![The fork takes a mask, animated](../../CAD/19_x1_tower/19-00_X1_tower_v01_closeup_fork.gif)
+
+![The head takes the mask at the presentation, animated](../../CAD/19_x1_tower/19-00_X1_tower_v01_closeup_presentation.gif)
+
+![Pick from cassette B](../../CAD/19_x1_tower/19-00_X1_tower_v01_storyboard_B.png)
+
+![Closeups: the deck, masks in the rack, the fresh and the spent lift](../../CAD/19_x1_tower/19-00_X1_tower_v01_closeups.png)
 
 ## 2. The mask
 
@@ -114,13 +127,14 @@ at a pitch of 10.7 hold 43 masks within the same height. The masks would not cha
 | Report | What it checks |
 |---|---|
 | [`19-00_X1_tower_v01_checks.txt`](../../CAD/19_x1_tower/19-00_X1_tower_v01_checks.txt) | gaps at fixed positions, and overlaps among the tower's parts with the deck at every slot |
-| [`19-00_X1_tower_v01_motion_checks.txt`](../../CAD/19_x1_tower/19-00_X1_tower_v01_motion_checks.txt) | the gaps along each whole movement, at 6 of the 39 slots, plus the deck's travel, the lifts' carriages at any height, the head coming down and cassette B lifting out |
+| [`19-00_X1_tower_v01_motion_checks.txt`](../../CAD/19_x1_tower/19-00_X1_tower_v01_motion_checks.txt) | the gaps along each whole movement, at 6 of the 39 slots, plus the deck's travel, the lifts' carriages at any height, the head coming down, and cassette B and both cartridge magazines lifting out by hand |
 
 The rule for a mask is 2.0 to everything by the drawing, and 1.0 with every tolerance against it. The fits between the head
 and the tabs, the strip's edge and the cartridge lifts' lowest plate are exceptions.
 
-**OPEN: the head is too close to the fresh lift when it takes a cartridge.** With its ring face at h 342, its legs pass the top of
-the lift's rail and rail plate at 0.33, and its lead-in fingers a beam housing at 1.6. Both need 2.0. The lift has to change.
+**OPEN: the head is 0.2 too close to the fresh lift when it takes a cartridge.** With its ring face at h 342 and the ring raised,
+the head's body starts at h 361.8. The tie on top of the lift's post ends at h 360.0, which leaves 1.80 where 2.0 is needed. The
+tie has to become thinner or lower.
 
 | Gap | By the drawing | With the head 1 mm and 2 deg off |
 |---|---|---|
@@ -197,7 +211,7 @@ $5,104.23 before shipping and tax ([summary](../BOM_PURCHASE_2026-12-08_summary.
 ## 9. Still to design
 
 - The axes, pins, drivers and firmware. X1 has four motors (elevator, fork, two cartridge lifts); the belt towers have two.
-- The fresh lift's rail and beam housing under the head (section 6).
+- The tie on the fresh lift's post, under the head (section 6).
 - Where the head camera reads a mask's label (#240). A mask in a rack is covered by the one above, so it must be read on the
   deck. On paper that works: with the head's axis at about X 293, y 210 and at the top of its travel, the camera stands over the
   label about 79 above it, close to its 80 focus. The head's lowest point is then at about h 390, well over the tie (361.35),
@@ -211,19 +225,64 @@ $5,104.23 before shipping and tax ([summary](../BOM_PURCHASE_2026-12-08_summary.
 - A priced bill of materials, and the cartridge lifts' own generator and documents.
 - Room for more: without the lid's old park, the strip has height for more slots in rack A. Nobody has asked for them.
 
-## 10. Files
+## 10. Swapping magazines by hand
+
+Each cartridge stack stands in a magazine: a seat ring, three rods and a collar. The magazine stands loose on three legs and
+lifts off with its stack inside, 41 cartridges at most. Cassette B lifts out with its 22 masks. Rack A stays in.
+
+![Swapping the cartridge magazines, animated](../../CAD/19_x1_tower/19-00_X1_tower_v01_magazine_swap.gif)
+
+1. **Make room.** Send the deck to its lowest position and both lifts' followers to their homes (h 128). Park the head away from
+   the tower. Higher up, the deck leaves a full spent stack only 2.0.
+2. **Take the empty fresh magazine out.** Lift it straight up by 310. Its feet then stand 12 over the gantry's front top member
+   (h 420), and it comes out to the front.
+3. **Put the full one in** the same way, and lower it onto its three legs.
+4. **Let the lift find the stack.** The follower rises until the stack's top breaks the light beam at h 334.3. That gives
+   the count, and the follower goes on to the pick height, h 342.
+5. **Take the full spent magazine out,** also straight up by 310 and out to the front.
+6. **Put the empty one in.**
+7. **Send the spent lift's follower up** to take the first cartridge.
+
+![The same steps as a storyboard](../../CAD/19_x1_tower/19-00_X1_tower_v01_magazine_swap.png)
+
+Cassette B goes the same way, but it needs a lift of 360 to bring its foot over the front top member.
+
+![Cassette B lifts out](../../CAD/19_x1_tower/19-00_X1_tower_v01_cassette_swap.png)
+
+The movement check proves these paths against the tower, the racks and the front members, straight up and with the parts at their
+nominal places. Each magazine stands on its legs, so it touches them at the start. The other smallest gaps:
+
+| Moved by hand | Smallest gap |
+|---|---|
+| Fresh magazine | 2.0 to its own follower, 2.3 to the top mask of cassette B |
+| Spent magazine | 0.97 to its own follower at the start, 1.35 to the fresh magazine on the way up |
+| Cassette B | 2.0 to the guide rod's tie |
+
+**Not proven:**
+
+- **Room for the hand.** Nobody has tried to hold a magazine by its collar between the stacks and the racks. The pictures mark the
+  collar and the cap as the place to hold it; neither is designed as a handle.
+- **The lift ends at h 432 and the top of a magazine at h 647.** The way past the head's gantry, the tent and its flap is not
+  checked.
+- **The way out to the front** is checked only in the pictures' frames, not along the whole path.
+- **The spent lift has no sensor for its stack's top.** It counts steps. After a swap it must be told that the stack is empty, and
+  a cartridge that lands crooked goes unnoticed.
+- **What holds cassette B in place** is not designed (locating pins, section 9).
+
+## 11. Files
 
 | File | What it is |
 |---|---|
 | [`tools/x1_tower_interface.py`](../../tools/x1_tower_interface.py) | every number, with its source; plain Python |
 | [`tools/x1_tower_model.py`](../../tools/x1_tower_model.py) | the geometry |
 | [`tools/build_x1_tower.py`](../../tools/build_x1_tower.py) | builds the model, checks it and writes the files |
-| [`tools/x1_tower_views.py`](../../tools/x1_tower_views.py) | the pictures, in a FreeCAD GUI run only |
+| [`tools/x1_tower_views.py`](../../tools/x1_tower_views.py) | the still pictures of the pick, the mask and the deck, in a FreeCAD GUI run only |
+| [`tools/x1_tower_animation.py`](../../tools/x1_tower_animation.py) | the animations, the closeups and the swap storyboards, also in the GUI only. It compares what moves with everything else and stops on an overlap |
 | [`tools/check_x1_tower_motion.py`](../../tools/check_x1_tower_motion.py) | the movement checks |
 | [`tools/x1_tower_stiffness.py`](../../tools/x1_tower_stiffness.py) | the deck's stiffness |
 | [`tools/x1_check/`](../../tools/x1_check/README.md) | the checker and the BoM library for the detailed design, with their data contract and tests; the concept does not use them |
 | `CAD/19_x1_tower/19-00_X1_tower_v01*` | their output: the model (`.FCStd`, `_assembly.step`), the mask and the blade carrier as reference shapes (`_ref.step`; this mask has the four tabs, so it is not the mask `tools/build_filter_cartridge.py` writes today), reports and pictures |
-| `CAD/19_x1_tower/19-60_Cartridge_lifts_v01_ref.FCStd` | an input: the solids of the two cartridge lifts as designed on 2026-12-11, for the checks. Their generator comes with the detailed design |
+| `CAD/19_x1_tower/19-60_Cartridge_lifts_v01_ref.FCStd` | an input: the solids of the two cartridge lifts as designed on 2026-12-11 (the state with one-piece seat rings), for the checks and the pictures. Their generator comes with the detailed design |
 
 ```
 freecadcmd tools/build_x1_tower.py
@@ -231,7 +290,8 @@ freecadcmd tools/check_x1_tower_motion.py
 python tools/x1_tower_stiffness.py
 ```
 
-The pictures need the FreeCAD GUI: run `tools/build_x1_tower.py` from a macro in `freecad.exe`.
+The pictures need the FreeCAD GUI: run `tools/build_x1_tower.py`, then `tools/x1_tower_animation.py`, each from a macro in
+`freecad.exe`.
 
 ## Sources
 
