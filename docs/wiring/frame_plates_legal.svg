@@ -304,9 +304,11 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="16" y="110.48" font-size="1.3">a plate already drilled with them, or with rev A's corner holes, is fine</text>
 <text x="16" y="112.33" font-size="1.3">Ø5.5 at (330, 150): PE stud, first screw of the lower ground bar</text>
 <text x="16" y="114.18" font-size="1.3">Drill through the acrylic template (sheet B's DXF plus this PE stud).</text>
-<text x="16" y="116.03" font-size="1.3">DIN rail and duct holes from the final layout, Ø5.5: M5 x 12, nyloc nut below; the tails end 2.5 mm or more over the floor with the plate's sag (NutFits)</text>
-<text x="16" y="117.88" font-size="1.3">OWED before drilling: the DIN rails' slot width (an M5 needs 5.2 or more) and the duct base's holes. An M5 head stands 1.5 under a rail's top face: check a clipped part's latch clears it</text>
-<text x="16" y="119.73" font-size="1.3">Ground bar screws, both plates: M5, plain nut below, tooth washer under the bar; the bar's foot + 8.5 to + 13.1 long (OpenScrews)</text>
+<text x="16" y="116.03" font-size="1.3">DIN rail and duct holes from the final layout, Ø5.5: M5 x 12, plain nut below; the tails end 2.5 mm or more over the floor with the plate's sag (NutFits)</text>
+<text x="16" y="117.88" font-size="1.3">Rail and duct nuts, both plates: no washer; blue threadlocker on the threads below the plate just before the nut, kept off</text>
+<text x="16" y="119.73" font-size="1.3">the duct's plastic base. Duct screws only snug. Let it cure (time on its label) before the box is moved.</text>
+<text x="16" y="121.58" font-size="1.3">OWED before drilling: the DIN rails' slot width (an M5 needs 5.2 or more) and the duct base's holes. An M5 head stands 1.5 under a rail's top face: check a clipped part's latch clears it</text>
+<text x="16" y="123.43" font-size="1.3">Ground bar screws, both plates: M5, plain nut below, tooth washer under the bar; the bar's foot + 8.5 to + 13.1 long (OpenScrews)</text>
 <text x="130" y="28.4" font-size="2.2" font-weight="bold">B  Upper plate</text>
 <text x="221.4" y="28.4" font-size="1.4" text-anchor="end">deck_upper_plate.dxf</text>
 <text x="191.3" y="60.6" font-size="1.3" text-anchor="middle" font-weight="bold">1</text>
@@ -338,7 +340,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="130" y="106.78" font-size="1.3">4 x Ø6.5: the M6 locating studs. 16 x Ø5.5: M5 x 6 into kit sliding T-nuts in the mid ring, slid in before the ring closes</text>
 <text x="130" y="108.63" font-size="1.3">8 slots 5.5 wide, 25 to 39 from the edges: upper-post bracket screws, M5 x 10 into the brackets' second kit nuts, also in the mid ring. PE stud at (425, 280)</text>
 <text x="130" y="110.48" font-size="1.3">Template: cut this DXF from 1/8 in acrylic; drill, then nibble the slots to it.</text>
-<text x="130" y="112.33" font-size="1.3">DIN rail and duct holes from the final layout, Ø5.5: M5 x 12, nyloc below, 15 mm or more from each end</text>
+<text x="130" y="112.33" font-size="1.3">DIN rail and duct holes from the final layout, Ø5.5: M5 x 12, plain nut and threadlocker below as in A, 15 mm or more from each end</text>
 <text x="130" y="114.18" font-size="1.3">of the run; the tails end 13.1 mm or more over what stands below (HangGaps)</text>
 <text x="130" y="116.03" font-size="1.3">FIELD rail: first screw 21.7 or more from its front end (x 23), so its nut clears the mid ring's corner bracket (RunScrewEnds)</text>
 <text x="130" y="117.88" font-size="1.3">OWED before drilling: the DIN rails' slot width (an M5 needs 5.2 or more) and the duct base's holes. An M5 head stands 1.5 under a rail's top face: check a clipped part's latch clears it</text>

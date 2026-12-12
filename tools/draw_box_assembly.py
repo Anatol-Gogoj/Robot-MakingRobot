@@ -754,7 +754,7 @@ def JointRows():
     kit, nut = "kit M5 screw", "kit sliding T-nut"
     br = "corner bracket (%s)" % ItemNo("bracket")
     m5n = "M5 roll-in T-nut"
-    nyloc = "%s nyloc" % DinThread
+    plain = "%s plain nut" % DinThread
     din = DinRails()
     acr, alu, mount, button = PanelScrewCounts()
     nRing, nPost = len(W.RingHoles()), len(W.PostCentres)
@@ -788,8 +788,8 @@ def JointRows():
         ("Locating studs", nPost, ["%s into the lower post top," % W.Mm(W.StudLow), "blue threadlocker"],
          StepNo["base plate"], [("%s x %s threaded rod" % (W.PostThread, W.Mm(W.StudL)), 1)]),
         ("DIN rails, lower deck", sum(DinScrews(L) for d, _, _, L, _ in din if d == "lower"),
-         ["%s down through the plate," % DinScrew, "%s under it" % nyloc], StepNo["lower rails"],
-         [(DinScrew, 1), (nyloc, 1)]),
+         ["%s down through the plate," % DinScrew, "%s under it, blue threadlocker" % plain], StepNo["lower rails"],
+         [(DinScrew, 1), (plain, 1)]),
         ("Mid ring corners", KitCount("mid ring corner"), ring, StepNo["mid ring"], [(br, 1), (kit, 2), (nut, 2)]),
         ("Upper plate to mid ring", nRing, ["%s, kit sliding T-nut" % F(up), "(step %d), " % StepNo["mid ring"]
                                             + Tip(up)], StepNo["upper plate"],
@@ -800,8 +800,8 @@ def JointRows():
           % (StepNo["mid ring"], Tip(leg))], StepNo["upper posts"],
          [(br, 1), (kit, 1), (nut, 2), (F(leg), 1)]),
         ("DIN rails, upper deck", sum(DinScrews(L) for d, _, _, L, _ in din if d == "upper"),
-         ["%s down through the plate," % DinScrew, "%s under it" % nyloc], StepNo["upper rails"],
-         [(DinScrew, 1), (nyloc, 1)]),
+         ["%s down through the plate," % DinScrew, "%s under it, blue threadlocker" % plain], StepNo["upper rails"],
+         [(DinScrew, 1), (plain, 1)]),
         ("Lid ring corners", KitCount("lid ring corner"), ring, StepNo["lid ring"], [(br, 1), (kit, 2), (nut, 2)]),
         ("Lid ring to upper posts", nPost, ["%s through the lid ring's" % Screws4["lid"],
                                             "%s%s hole into the tapped post top" % (W.Dia, W.Mm(W.HolePost))],
@@ -1031,10 +1031,13 @@ def PlanCell(sh, x, y, deck, scale, title):
 
 
 RailNotes = ("Piece: the rail's mark on sheet 6, section R. From, To and Centre are deck mm: x from the frame's front "
-             "face, y from its left face (the plate's edges). Screws: %s down through a %s%s hole, an %s nyloc under "
-             "it, at least %s from a rail end (sheet 4); drill the plate at assembly, the holes are not in its DXF. "
+             "face, y from its left face (the plate's edges). Screws: %s down through a %s%s hole, a plain %s nut under "
+             "it, no washer, at least %s from a rail end (sheet 4); drill the plate at assembly, the holes are not in "
+             "its DXF. Blue threadlocker on the threads below the plate just before each nut; let it cure (time on its "
+             "label) before the module is moved. "
              "OWED: the rails' slot width (an %s needs 5.2 or more). Dashed: the wire ducts (sheet 2), fitted with "
-             "the wiring." % (DinScrew, W.Dia, W.Mm(W.HoleM5), DinThread, W.Mm(W.ScrewEnd), DinThread))
+             "the wiring: the same nuts, screws only snug, threadlocker kept off their plastic base."
+             % (DinScrew, W.Dia, W.Mm(W.HoleM5), DinThread, W.Mm(W.ScrewEnd), DinThread))
 
 
 # ---------------------------------------------------------------- page 3: lower module
@@ -1069,7 +1072,7 @@ def BuildLowerSteps():
              "%d holes of the feet left free. Feet (%s): %d, on the %s ring hole in from each end of the long bottom "
              "rails, %s from the rail's end, each %s through the foot's washer and the plate into that hole's kit T-nut. "
              "An older plate's corner or foot holes stay empty. They stand %s, so every head and "
-             "nyloc under the plate clears the bench, and stay inside the frame's front and back faces (ADR-0036)."
+             "nut under the plate clears the bench, and stay inside the frame's front and back faces (ADR-0036)."
              % (ItemNo("plate", "base"), Side(W.PeStud["base"]),
                 W.Mm(W.PeStud["base"][0]), W.Mm(W.PeStud["base"][1]), len(W.RingHoles()), W.BaseRingScrews(),
                 Fits["base plate to bottom ring, from below"][0], StepNo["bottom ring"], len(W.FootCentres),
@@ -1082,7 +1085,7 @@ def BuildLowerSteps():
     tx = 101.0
     y = Table(sh, tx, 126.5, [9.0, 11.0, 19.0, 11.0, 11.0, 12.0, 12.0, 14.0, 13.0], rows, size=SmallS,
               aligns=["l", "l", "l", "r", "l", "r", "r", "r", "r"])
-    Para(sh, tx, y + 3.4, RailNotes + " Under the base plate the nylocs and tails stand clear of the bench on "
+    Para(sh, tx, y + 3.4, RailNotes + " Under the base plate the nuts and tails stand clear of the bench on "
          "the feet (NutFits, sheet 4). Wire the lower deck (sheet 2A) before step %d, every 110 VAC terminal "
          "finger-safe or covered (ADR-0013); bond each part to PE and measure it (sheet 4)." % StepNo["join"], 118,
          size=SmallS)

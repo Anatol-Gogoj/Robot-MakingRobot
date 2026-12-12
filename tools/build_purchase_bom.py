@@ -1147,7 +1147,7 @@ FrameOrdered = {"B0DX7B5ZNN", "B0FLP1BW2M", "B0CQLC4P4S", "B0DPK8KDLJ", "B0DM8FW
 FrameCheck = {"B0DS69HMN6", "B0G13JNC44", "B0G13KR5LS", "B0G13QR6XF", "B0G13KQKBG", "B0F1DQLG89", "B008R8XVHQ",
               "B0BKPRWN4N", "B0FJ25359S"}
 FrameToBuy = {"B0CJB9LSHR", "B0BXKCPVS1", "B0G13N5WGX", "B0FPX7D8BQ", "B0DWT4LT96", "B0DWT4SMSK", "B08XNZ4DG3",
-              "B0B9M66FCC", "B0B7MX355G", "DDR-60G-12", "DDR-30G-5", "10-02226"}
+              "B0B9M66FCC", "B0B7MX355G", "DDR-60G-12", "DDR-30G-5", "10-02226", "91828A241"}
 CheckNote = "on an earlier request whose second half was most likely never placed; confirm before buying"
 
 
