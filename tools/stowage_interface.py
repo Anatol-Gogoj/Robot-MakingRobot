@@ -27,7 +27,8 @@
 import math
 
 IN = 25.4
-Version = "v20261210-S"     # S: for #497, on R: every tower flat head DIN 7991 (ScrewSizes HeadD,
+Version = "v20261211-T"     # T: for #530 (the mirrored mask frame, lobe ears at 60, 180 and 300 deg), LegSectors
+                            # in this frame, no other value; S: for #497, on R: every tower flat head DIN 7991 (ScrewSizes HeadD,
                             # HeadK), the soles' joints from above (SoleHoles M3tap, M4tap, M5tap); R: for #502 (L-J, the library beams' junction tray on strap J5, plugged pigtails), on Q; Q: for #500 (the foot's ears' two sole taps, SoleHoles), on P; P: for #501 (the stock
                             # strap spacers), on O; O: for #498 (the bars' end brackets EndBracket), on
                             # N; N: for #494, on M (see the end of this note); M: for #482, on L; L: for #475 (design A2, owner 2026-12-08): the C and D magazines, CB1's receiver on
@@ -148,7 +149,7 @@ Item = dict(
     BarePitch=5.133573,                  # max ZMax of Mask, MaskBall1..3, EarMagnet1..3: one bare mask on another
     CartridgeBottom=0.7,                 # levels CartridgeBottom: collar bottom above the mask bottom
     MaskFrameR=56.0,                     # P FrameOD 112 / 2
-    MaskEarR=66.5,                       # P LobeEarOuterR: the three ball-lobe ears (0, 120, 240 deg)
+    MaskEarR=66.5,                       # P LobeEarOuterR: the three ball-lobe ears (60, 180, 300 deg since #530)
     MaskMaxR=72.769,                     # Mask solid's farthest vertex: the label ear's filleted corner
     PlateR=54.5,                         # P PlateOD 109 / 2: the cartridge's widest part
     BallR=58.5, BallD=4.0,               # P BallR, BallD: the head's ball pairs, r 56.5..60.5
@@ -1117,10 +1118,11 @@ MoveGateNote = ("the firmware move gate (#274) checks only its own obstacle zone
                 "every storage pose open, so these margins are pick-program clearances checked offline, not move gate "
                 "numbers")
 RingFloorRule = "R = max(P + ring offset, W) for ring-borne parts over the worked item; the item carries the ring"
-# Leg sectors, information only and in no check (#274, #278): three legs at 60, 180 and 300 deg, about +-8 deg wide,
-# reach r 74.2; elsewhere at that height the ring reaches r 65.3. The head's rotation against machine +X is not
-# confirmed, so every check uses the full circle.
-LegSectors = dict(Angles=(60.0, 180.0, 300.0), HalfWidthDeg=8.0, R=74.2, RElsewhere=65.3)
+# Leg sectors, information only and in no check (#274, #278): three legs, about +-8 deg wide, reach r 74.2; elsewhere at
+# that height the ring reaches r 65.3. They are at 60, 180 and 300 deg in Gripper-B's CAD frame, which is mounted turned
+# 180 deg (owner, 2026-12-03), so at 0, 120 and 240 deg here (#530; the CAD's angles stood here before). Every check uses
+# the full circle.
+LegSectors = dict(Angles=(0.0, 120.0, 240.0), HalfWidthDeg=8.0, R=74.2, RElsewhere=65.3)
 # Above the head: the Z carriage, as build_mask_stowage.py HeadMastR and MastTop (ASSUMED). #278 gives a mast
 # placeholder of r 50 from P+117.2 to P+169.2; this one runs from P+117.2 to z 560 at every pose, which is taller and
 # so more conservative.

@@ -97,7 +97,8 @@ G["Margin"] = N("Margin", SL["HeadMargin"], "CAD", "build_mask_stowage.py HeadMa
 # Gripper-B (the size the owner will build). Gripper-B envelope measured from the designer's assembly model
 # (2026-11-16), published with the designer's OK (2026-11-28), per solid: each solid's largest radius
 # about the head axis applied over its whole height, so the steps are conservative. Heights below the head top, which
-# is the top of the servo jig. Only these radii enter this repo, never the CAD.
+# is the top of the servo jig. These radii are what the zones use. The head's CAD is in the repo too, with the designer's
+# agreement: CAD/R210_redesign (#519); these numbers stay as measured until the head lead re-measures them from it.
 G["BTopToRingSeated"] = N("BTopToRingSeated", 113.4, "CAD", "assembly model: ring underside 113.4 below the head top, "
                           "ring seated on the legs")
 G["BRingFloat"] = N("BRingFloat", 2.1, "CAD", "the ring sits 2.1 higher on the head in the designer's stacking "
@@ -236,8 +237,12 @@ CI("AxisR", 74.0, "DERIV", "head lead's fit to the Gripper-B v33 assembly model:
 CI("AxisAz", 121.0, "DERIV", "designer-frame azimuth, the middle of the free sector 80..162 (owner 2026-12-04, "
    "#369; was 338, where the bridge hit the C2-parked UV lid while stamping, #365)")
 CI("FreeSector", (80.0, 162.0), "DERIV", "free sector at r 75 in the designer's frame (#369), clear of the legs (52..68, "
-   "172..188, 292..308), racks (18..22, 198..202), body bar ends (16..22, 196..202) and the label ear")
-CI("LabelEarAz", 270.0, "DERIV", "the held mask's label ear, toward machine -Y (#240)")
+   "172..188, 292..308), racks (18..22, 198..202) and body bar ends (16..22, 196..202). The held mask's label ear "
+   "(LabelEarAz) lies inside it in plan, and the camera clears the ear in height (HeldEarCheck, #530)")
+# The mask generator's azimuths (strip frame: front = 270) turned into the designer's by the head's mounting, so the ear
+# at the front, machine +Y, is at 90 here. It stood at 270, the rear, until #530.
+CI("LabelEarAz", (Sto["CartP"]["LabelAngle"] - Sto["Gen"]["HeadMountDeg"]) % 360.0, "DERIV",
+   "the held mask's label ear, toward the front, machine +Y (#240, #530)")
 CI("LensFront", 32.0, "DERIV", "lens front above P (F + 28.2)")
 CI("OpticalCentre", 35.0, "DERIV", "optical centre above P (head lead)")
 CI("LensW", 14.0, "LIST", "M12 lens barrel, 14 x 14 bounding square")
@@ -286,6 +291,25 @@ def CameraParts(az, tanSign=1.0):
             ("CamLed", Prism(Cam["LedPlan"][0], *Cam["LedAboveP"][0]))]
 
 
+def HeldEarCheck(rep, parts):
+    """The camera and its light over a held mask (issue 530): the label ear points to the front, inside the camera's free
+    sector, and a ball-lobe ear stands at designer azimuth 120, under the camera. So each camera part must stand over the
+    mask in height. The label ear's top is the mask's frame top, RingFace - FrameTop under the ring face; the lobe ears'
+    magnet bosses are the mask's highest part, LobeGap under it. With the ring raised both are at their highest."""
+    levels = Sto["Build"](Sto["MaskP"])[1]
+    ring = G["BPadDepth"] - G["BTopToRingSeated"]                       # the seated ring face over P
+    label = ring - (levels["RingFace"] - levels["FrameTop"])
+    boss = ring - Sto["MaskP"]["LobeGap"]
+    raised = boss + G["BRingFloat"]
+    rep("  held mask's label ear at designer azimuth %.0f (machine +Y, the front): its top at P%+.2f with the ring seated, "
+        "P%+.2f raised; the lobe ears' bosses, its highest part, at P%+.2f and P%+.2f" % (
+            Cam["LabelEarAz"][0], label, label + G["BRingFloat"], boss, raised))
+    for name, s in parts:
+        z0 = s.BoundBox.ZMin + G["BPadDepth"]
+        rep.Check(z0 >= raised + G["Margin"], "%-9s bottom P%+.1f, %.2f over the held mask's highest part (ring "
+                  "raised; at least %.1f)" % (name, z0, z0 - raised, G["Margin"]))
+
+
 def CameraChecks(rep, tiers):
     """The camera inside the sensor zone, its parts apart, each part inside the free sector, and each part inside the
     gate's checked envelope (issue 341: the sensor tier covers the zone, so a part outside the envelope is outside the
@@ -315,6 +339,7 @@ def CameraChecks(rep, tiers):
         for j in range(i + 1, len(parts)):
             v = parts[i][1].common(parts[j][1]).Volume
             rep.Check(v < 1e-6, "%s and %s do not overlap (common volume %.3f)" % (parts[i][0], parts[j][0], v))
+    HeldEarCheck(rep, parts)
     a, t = Cam["AxisR"][0], math.radians(Cam["AxisAz"][0])
     rep("  optical axis: designer (%.2f, %.2f), machine X %+.2f Y %+.2f from the head axis; %.0f deg from the "
         "label ear; lens front P%+.1f, optical centre P%+.1f" % (
