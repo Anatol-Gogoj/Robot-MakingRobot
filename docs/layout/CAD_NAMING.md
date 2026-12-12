@@ -111,7 +111,7 @@ For the groups already moved, the first column is the name before the move. Exte
 
 Refs: `build_latch_test.py` (writes every name, from line 393), `Latch test/README.md`.
 
-The version numbers in groups 6 to 8 come from the shared print list. #263 (the label ear, merged) changed the lobe-hold mask after that list was read, so its version is recounted in the group 6 to 8 PR. The seated ball pockets are on the unmerged `claude/ball-pocket-seats` branch, so RMR `main` may be one version behind on the masks. The group 6 to 8 PR checks with checksums which files are identical to the partner's. The shared print list and `Latch test/README.md` name the masks `N0.2`; the group 6 to 8 PR changes the README to the 0.4 mm nozzle and brings the shared print list's names in line with the partner head-CAD repo.
+The version numbers in groups 6 to 8 come from the shared print list. #263 (the label ear, merged) changed the lobe-hold mask after that list was read, so its version is recounted in the group 6 to 8 PR. The seated ball pockets are on the unmerged `claude/ball-pocket-seats` branch, so RMR `main` may be one version behind on the masks. #530 (2026-12-11) moved the ears of every mask, the lobes of both pull tools and the ear marks of the pile seat, so those count one version more. The group 6 to 8 PR checks with checksums which files are identical to the partner's. The shared print list and `Latch test/README.md` name the masks `N0.2`; the group 6 to 8 PR changes the README to the 0.4 mm nozzle and brings the shared print list's names in line with the partner head-CAD repo.
 
 ### 10 Dispense
 

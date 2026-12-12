@@ -1,4 +1,4 @@
-# Storage towers interface (v20261210-S)
+# Storage towers interface (v20261211-T)
 
 This file states the interface between the storage towers, the prep towers, the control box and the gantry head
 (issue #275). The numbers live in [`tools/stowage_interface.py`](../../tools/stowage_interface.py), which imports
@@ -570,6 +570,23 @@ fixed countersinks hold +-0.38 mm, so a head can stand proud). `SoleHoles` chang
 | Cartridge base posts, 2 | `M5csk` at x 242.15, a flat head from below into the post | `M5tap` at x 240.0, one M5 x 60 from the base bar's top through the bar and the post (the post's tie holes need the 2.15) |
 | Library shaft plate 15-113 (was 15-16), 2 | `M4csk` at (106, 204) and (122, 204), flat heads from below into square nuts (#496) | `M3tap` at (99.7, 203.765), an M3 x 50 down 15-113 v02's -x side, and `M4tap` at (126.35, 212.65), an M4 x 12 through its +y tab (clear of #502's route at x 131), each on a shim stack, with a third, compression-only shim pad under a foot at its -x end (#497, absorbing #503) |
 
+## Revision T (#530)
+
+The mask's frame is mirrored left to right (owner, 2026-12-11, [ADR-0039](../adr/0039-mask-frame-mirrored-to-meet-the-head.md)),
+so its ball-lobe ears meet Gripper-B's lobes with the label ear to the front. The label ear stays at 270 deg. No column,
+face, travel, keep-in or firmware constant changes: with the mirrored mask the library beams trip at the same height
+(`TripBelowPick` 2.500), and the clear runs and `HomeU` stay.
+
+- `LegSectors` (information only, in no check) is now in this interface's frame. It listed the angles of Gripper-B's CAD
+  frame, which is mounted turned 180 deg (owner, 2026-12-03).
+- **The library cages do not fit the mirrored mask.** The rods and ear passes of 15-98 to 15-101 still stand at the old
+  ear places, and `tools/build_belt_elevator.py` still models those. Do not print them. Their redesign, #531, is parked.
+
+| Value | Revision S | Revision T |
+|---|---|---|
+| Ball-lobe ears | 0, 120, 240 deg | 60, 180, 300 deg |
+| `LegSectors` angles | 60, 180, 300 deg | 0, 120, 240 deg |
+
 ## Source tags
 
 | Tag | Meaning |
@@ -672,7 +689,7 @@ run and fails if a value drifts by more than 0.001.
 | Cartridge pitch (bottom to plate face) | 4.762 | levels StackPitch |
 | Bare mask pitch (one bare mask on another) | 5.1336 | top of the balls and ear bosses |
 | Mask frame | r 56.0 | FrameOD |
-| Ball-lobe ears (0, 120, 240 deg) | r 66.5 | LobeEarOuterR |
+| Ball-lobe ears (60, 180, 300 deg, revision T) | r 66.5 | LobeEarOuterR, EarAngles |
 | Label ear | r 51.7 to 72.5, 14.5 wide, at 270 deg; filleted corner at r 72.77 | LabelEarDims(), LabelAngle |
 | Cartridge plate (widest part) | r 54.5 | PlateOD |
 | Head balls | r 56.5 to 60.5, 1.5 under the ring face | BallR, BallD, BallProtrusion |
@@ -697,7 +714,7 @@ Gripper-B, from the head interface (`docs/head/INTERFACE.md`, #278, merged 2026-
 |---|---|---|---|---|---|
 | Ball pairs | 60.5 | -1.5 to 0 | above R | inner | on the ring (#278; `build_filter_cartridge.py`) |
 | Ecoflex pad | 40.0 | 0 to R | above P | inner | the datum; fixed to the head, up to the ring face |
-| Legs | 74.2 | 0 to 21.9 | above R | outer | on the ring; a full circle. Sectors, information only (#274, #278): three legs at 60, 180 and 300 deg, about +-8 deg wide, reach r 74.2; elsewhere the ring reaches r 65.3 |
+| Legs | 74.2 | 0 to 21.9 | above R | outer | on the ring; a full circle. Sectors, information only (#274, #278): three legs at 0, 120 and 240 deg (60, 180 and 300 in Gripper-B's CAD frame, revision T), about +-8 deg wide, reach r 74.2; elsewhere the ring reaches r 65.3 |
 | Body and racks (extended) | 87.7 | 25.7 to 67.2 | above P | outer | fixed to the head |
 | Carriages | 60.1 | 67.2 to 117.2 | above P | outer | fixed to the head, to the head top |
 | Z carriage | 50.0 | 117.2 to z 560 | above P | outer | `build_mask_stowage.py` HeadMastR, MastTop: ASSUMED. #278's placeholder ends at P + 169.2; this one is taller, so more conservative |

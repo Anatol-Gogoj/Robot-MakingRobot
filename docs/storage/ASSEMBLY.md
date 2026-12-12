@@ -252,6 +252,8 @@ Service (the inspection after a crash, or a wheel swap):
 
 ## Library cages (#482)
 
+**Do not print 15-98 to 15-101: they do not fit the mirrored mask (#530). Their redesign, #531, is parked.**
+
 Each cage (A, B) is one unit: a printed top ring (15-98 A, 15-99 B), a printed base ring (15-100 A, 15-101 B) and
 eight 6 mm stainless rods, 240 long, epoxied into both: six guide rods, two on each side of each lobe ear, and two key
 rods at 30 and 150 deg. The cage stands on two loose printed legs (15-104) on the bench and on a printed socket

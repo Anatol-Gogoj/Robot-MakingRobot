@@ -51,7 +51,7 @@ Each envelope is a stack of tiers. A tier is a cylinder about the head axis. Eac
 
 **Datum: the pad bottom.** Gripper-B's primary datum is the bottom of its Ecoflex pad. It is fixed to the head: 117.2 below the head top, so 390.8 above the table at Z0, and 390.8 - Z at position Z. The ring face is derived from it, per ring state (see below): 3.8 above the pad bottom when seated (394.6 at Z0) and 5.9 above it when raised (396.7 at Z0). Every Gripper-B pose and floor in this file is stated as a pad-bottom height, with the ring face alongside. The zone checks run every pose in both ring states.
 
-Source: Gripper-B envelope measured from the designer's assembly model (2026-11-16), published with the designer's OK (2026-11-28). Only these radii enter this repo, never the CAD model. For each solid, its largest radius about the head axis is applied over its whole height, so each step is conservative.
+Source: Gripper-B envelope measured from the designer's assembly model (2026-11-16), published with the designer's OK (2026-11-28). The tiers use only these radii. The head's CAD is public in this repo since #519, with the designer's agreement: [`CAD/R210_redesign/`](../../CAD/R210_redesign/README.md) (CERN-OHL-S-2.0). For each solid, its largest radius about the head axis is applied over its whole height, so each step is conservative.
 
 **Checked envelope** (the generator's tiers). P is the pad bottom, R the ring face: R = P + 3.8 seated, P + 5.9 raised. Some tiers are fixed to the head; the others ride on the ring and move with R.
 
@@ -476,7 +476,7 @@ The head lead's re-measurement of the Gripper-B v33 assembly model (2026-12-02):
 
 | Band | Largest radius |
 | --- | --- |
-| Below F | The pad, r 40. A held mask reaches r 66.5, and its label ear reaches r 72.7 toward machine -Y |
+| Below F | The pad, r 40. A held mask reaches r 66.5, and its label ear reaches r 72.7 toward machine +Y, the front (90 deg) |
 | F to F + 25 | The legs, r 74.1 at 52 to 68, 172 to 188 and 292 to 308 deg; the ring, r 57.8, elsewhere |
 | F + 25 to F + 50 | The racks, r 83.5 at 18 to 22 and 198 to 202 deg; the legs, r 74.1 |
 | F + 50 to F + 63.4 | The body. It is lobed, not a disc: the bar ends reach r 86.6 at 16 to 22 and 196 to 202 deg, r 75 at the leg azimuths, and notches go down to r 33 at 78 to 110 and 248 to 282 deg |
@@ -485,7 +485,18 @@ The head lead's re-measurement of the Gripper-B v33 assembly model (2026-12-02):
 - **The body's top is F + 63.4** (P + 67.2), as in section 3 and the checked body tier (head lead's 0.5 mm voxel grid of the v33 model, 2026-12-03): F + 62.5 to 63.4 reaches r 86.6, and F + 63.4 to F + 70 reaches at most r 59.6. An earlier F + 65 was a 2.5 mm band edge.
 - **Body clearance to the camera** (#369). From the same grid: in a strip 12.5 either side of the 121 deg direction, over F + 50 to F + 65, the farthest head material is 43.9 out along 121 deg. The board's inner face is at r 62, so the gap is 18 between voxel centres. In a strip 19 either side, the bridge's band clears by 18 or more. At the earlier 338 deg the board's gap was 2.3. The generator does not hold the body model, so these are the head lead's figures, not generator checks.
 
-**Frame mapping (owner, 2026-12-03, #295).** The designer's +x is machine -X, and the designer's +y is machine +Y. The owner also measured that Y_MIN is at the rear and X_MIN at the left, seen from the front where the operator stands. So machine +Y runs toward the front, and the label ear (machine -Y) is at 270 deg in the designer's frame. A point at radius a and designer azimuth t sits at machine X offset -a cos t and Y offset a sin t from the head axis.
+**Frame mapping (owner, 2026-12-03, #295).** The designer's +x is machine -X, and the designer's +y is machine +Y. The owner also measured that Y_MIN is at the rear and X_MIN at the left, seen from the front where the operator stands. So machine +Y runs toward the front. A mask is loaded with its label ear to the front (owner, 2026-12-04, #240), so the ear is toward machine +Y, at 90 deg in the designer's frame. Until #530 this file put it at 270 deg, the rear. A point at radius a and designer azimuth t sits at machine X offset -a cos t and Y offset a sin t from the head axis.
+
+**The mask on the head (#530).** The mask and storage generators use a third frame, the strip frame: x to the right and y toward the back, so the front is 270 deg. It is the designer's frame turned 180 deg: strip azimuth = designer azimuth + 180.
+
+| Feature | Designer's frame, deg | Strip frame, deg |
+| --- | --- | --- |
+| The head's ball lobes, and the mask's ears (one ear under each lobe) | 0, 120, 240 | 180, 300, 60 |
+| The ring's legs, +-8 | 60, 180, 300 | 240, 0, 120 |
+| The mask's label ear | 90 | 270 |
+| The middle of the mask's push flange gap | 270 | 90 |
+
+The mask's frame was mirrored left to right in #530 to get there. As first drawn its ears were at 0, 120 and 240 deg in the strip frame, 180 deg off the lobes with the label in front. `tools/build_filter_cartridge.py` checks the ears against the lobes and the legs on every run.
 
 ### The head camera
 
@@ -500,13 +511,15 @@ The sensors lead chose a split camera, with the owner's OK of 2026-12-02. The he
 | Cable | USB 2.0 through the X and Y chains to the back grommet UB (ADR-0031) | | Section 10 |
 
 **Pose** (head-fixed):
-- The optical axis is vertical, looking down, at r 74.0 and designer azimuth 121 deg. That is machine X +38.1 and Y +63.4 from the head axis (X = -74.0 cos 121, Y = 74.0 sin 121), toward the front on the head's +X side, 149 deg from the label ear.
+- The optical axis is vertical, looking down, at r 74.0 and designer azimuth 121 deg. That is machine X +38.1 and Y +63.4 from the head axis (X = -74.0 cos 121, Y = 74.0 sin 121), toward the front on the head's +X side, 31 deg from the label ear.
 - It was at 338 deg until #369 (owner, 2026-12-04). There the bridge pointed within 4.6 deg of the line from the chuck centre to the UV lid at its C2 park (#365) and hit the lid while the head stamped, and it was the part that reached farthest toward the left frame (about 83.4 toward -X at X0, past the 81.6 inner face). At 121 deg the bridge clears the parked lid at every site of a 210 mm substrate, by 124 over the chuck centre; the head body alone then limits stamping to about 59 % of the substrate (#365).
 - The lens front is at P + 32.0 (F + 28.2), and the optical centre at P + 35.
 - The board stands 24 radially and 25 tangentially. Its outer corners reach sqrt((74.0 + 12)^2 + 12.5^2) = 86.9, 0.8 inside r 87.7.
 - The bridge's bottom is at F + 65 (P + 68.8). Its centre is at r 74.3, and its 38 x 38 face stands across the radius. As a 16 x 38 box squared to the radius its outer corners reach r 84.5; the head lead's fit gave r 87.2. Both are inside r 87.7.
 - Every part lies between 80 and 162 deg, the free sector at r 75 between the legs at 52 to 68 and 172 to 188 deg; 121 deg is its middle. The generator checks the azimuths; the clearance to the body inside that sector is the head lead's voxel figure (above).
 - **Light (#346, owner 2026-12-04).** One diffused amber LED 13 deg to one side of the camera, at CAD 108 deg (head lead's choice: the deepest part of the body's notch), r 74, 16.75 from the optical axis. Its star is tilted 12.0 deg in, so the diffuser points at the target under the optical axis, 80 below the optical centre. Glare is handled by a fixed reading offset: on a flat glossy target the specular spot lands 8.2 off the image centre on the light's side (machine dX -7.5, dY +3.4), and the head stops so the tag sits 10 off centre on the far side (machine dX +9.1, dY -4.1). Crossed polarizers or matte-laminated TZe are the fallbacks. The light's envelope here (`LedPlan`, `LedAboveP`) is the holder generator's light rounded outward; the holder generator checks that its light stays inside it.
+
+- **Over a held mask (#530).** The light (108 deg) and the lens (121 deg) stand between and over the held mask's label ear (90 deg) and one of its ball-lobe ears (120 deg) in plan, but well above both. The label ear's top is at P + 1.87 with the ring seated and P + 3.97 with it raised; the lobe ears' magnet bosses, the mask's highest part, are at P + 3.47 and P + 5.57. The light's bottom is at P + 29.3 and the lens front at P + 32.0. The generator checks every camera part against the bosses in the raised state. The tag is read before the pick, with no mask held.
 
 **What it sees.**
 - At Z0 the library tag is 84 mm from the optical centre, so the 80 mm image is taken about 4 mm below Z0.

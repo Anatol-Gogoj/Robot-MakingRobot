@@ -46,8 +46,9 @@ ID | title | status | scope
 0036 | The box stands on its own rubber feet and the gantry on the bench; two brackets hold it to the right middle member; its lower front and back panels are trimmed clear of the lower members; the rails stay as cut | Proposed (issue #350); its feet's holes amended by 0038 | `tools/draw_wiring.py` (feet, panel trim, gantry mount, `GantryChecks()`), `tools/build_box_model.py`, `docs/wiring` sheets 4 and 5, the panel DXFs and the back panel template PDF, `interface.md`, `bom_frame.csv`, `CAD/13_control_box/13-00`
 0037 | The host fills the library with at most 42 masks in all (nA + nB), so every tower home has a free slot and the beam B check always runs; capacity stays 44 | Proposed (issue #494); supersedes ADR-0034's hand procedures for 43 or 44 masks | `tools/stowage_interface.py` (`LibFillMax`, revision N), `tools/build_stowage_interface.py`, `docs/storage/INTERFACE.md`
 0038 | The control box's post ends are tapped M6 into the rail's 5.0 bore, and its feet share the base plate's ring screw holes | Proposed (issue #527); amends 0036 (the feet) | `tools/draw_wiring.py`, `docs/wiring` sheets 4 to 7, both deck plates rev D, `panels_acrylic_1.dxf`, `bom_frame.csv`
+0039 | The mask's frame is mirrored left to right so its ears meet Gripper-B's lobes with the label ear in front; the head and the stencil stay as they are | Accepted (issue #530) | `tools/build_filter_cartridge.py`, every mask print, the latch test, storage interface revision T, `docs/head/INTERFACE.md` section 13
 
-Numbers: 0007 was skipped, and no ADR carries it. The next number is 0039.
+Numbers: 0007 was skipped, and no ADR carries it. The next number is 0040.
 
 Paths: the scope column gives each file's path today, so it follows the moves of issue #271 (owner,
 2026-11-29). The ADR texts are dated records and keep the paths of their date.
