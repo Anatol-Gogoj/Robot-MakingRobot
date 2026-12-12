@@ -2527,17 +2527,22 @@ def Main():
                     Problem("%s sheet claims the storage lead's check: %s" % (sheet, str(cell)[:100]))
     WriteXlsx(os.path.join(OutDir, Stem + ".xlsx"), ordered, summary)
     WriteCsv(os.path.join(OutDir, Stem + "_summary.csv"), summary)
-    notice = [[ParkNotice] + [""] * (len(Columns) - 1)] if TowersParked else []      # ADDED (#533)
-    WriteCsv(os.path.join(OutDir, Stem + "_lines.csv"), notice + [Columns] + [Row(x) for x in ordered])
+    notice = [[ParkNotice] + [""] * (len(Columns) - 1)] if TowersParked else []      # ADDED (#533): in row 2, so
+    # that a script reading the CSV still finds the column names in row 1 (checked below)
+    WriteCsv(os.path.join(OutDir, Stem + "_lines.csv"), [Columns] + notice + [Row(x) for x in ordered])
     # CHANGED (#480, review): the to-requote lines too, and a banner line ahead of each vendor that has any
     # CHANGED (#533): the parked lines at the end, each vendor's under its own banner
-    bv = notice + [Columns]
+    bv = [Columns] + notice
     for v, parked, block in VendorBlocks(ordered):
         ban = ParkedHead(v) if parked else RequoteBanner(v)
         if ban:
             bv.append([ban] + [""] * (len(Columns) - 1))
         bv += [Row(x) for x in block]
     WriteCsv(os.path.join(OutDir, Stem + "_by_vendor.csv"), bv)
+    for k in ("lines", "by_vendor"):      # ADDED (#533, storage lead)
+        with open(os.path.join(OutDir, "%s_%s.csv" % (Stem, k)), encoding="utf-8", newline="") as f:
+            if next(csv.reader(f)) != Columns:
+                Problem("row 1 of the %s CSV is not the column header" % k)
     WriteCsv(os.path.join(OutDir, Stem + "_sources.csv"), SourceRows())
     print("lines: %d" % len(Lines))
     print("relabelled 12-09 lines (#489): %d" % len(Relabelled1209))

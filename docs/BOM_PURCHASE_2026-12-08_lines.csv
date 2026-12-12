@@ -1,5 +1,5 @@
-"PARKED (owner, 2026-12-11): the belt towers (storage towers) are the fallback to the X1 forklift tower (#534). Do not order any line with status parked.",,,,,,,,,,,,,
 Tier,Subsystem,Part,Vendor,Vendor part number,Qty,Unit,Unit price,Line total,Price date,Source,Status,Lead check,Notes
+"PARKED (owner, 2026-12-11): the belt towers (storage towers) are the fallback to the X1 forklift tower (#534). Do not order any line with status parked.",,,,,,,,,,,,,
 Required,storage towers,15-38 Cart saddle,-,15-38,1,pcs,,,,docs/storage/ORDER_2026-12-07.md,not needed,unchecked,not ordered: McMaster 9143K19 bar since #436
 Required,storage towers,15-48 Stow point post,-,15-48,1,pcs,,,,docs/storage/ORDER_2026-12-07.md,not needed,unchecked,not ordered: removed by #390
 Required,storage towers,15-49 Riser tie post,-,15-49,1,pcs,,,,docs/storage/ORDER_2026-12-07.md,not needed,unchecked,not ordered: removed by #390
