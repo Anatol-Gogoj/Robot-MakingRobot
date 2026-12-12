@@ -1,4 +1,4 @@
-X1 forklift storage tower, stiffness of the deck (v20261211-C)
+X1 forklift storage tower, stiffness of the deck (v20261212-D)
 CONCEPT, approved 2026-12-11 (ADR-0040): not built, not ordered. ESTIMATES from the plane frame model in
 tools/x1_tower_stiffness.py, which lists what it leaves out.
 
