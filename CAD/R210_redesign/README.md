@@ -8,7 +8,7 @@ It is not the as-built machine. The machine as it is built and planned is in the
 
 - **Wonjin Kim** designed the RMR 210 redesign: every file in this folder outside `09_head_proposal/`.
 - The files come from his RMR 210 / Gripper-B work, shared with this project. They are copied byte-identical from that source at its state of 2026-11-16. Only the folder names differ, except for the archived bill of materials (see Archive).
-- `09_head_proposal/` is Anatol Gogoj's head proposal, built on Wonjin's v33 head.
+- `09_head_proposal/` is Anatol Gogoj's head proposal, built on Wonjin's v33 head. RMR generates the [Clear V5 ring](#2-05p-clear-v5-ring) in `09_head_proposal/sla_ring/` from the imported PETG proposal.
 
 The design of the head belongs to Wonjin. Change requests for it go to him, not to this folder.
 
@@ -75,7 +75,7 @@ A proposal for Wonjin's head, not a change to his design: ring 2-05 with three l
 
 | ID | Part | Pieces | Process | File |
 | --- | --- | --- | --- | --- |
-| 2-05P | Ring 2-05 v27 with three lobes (Ø4 ball pairs, a 3 x 2 mm magnet and two lead-in fingers each), two 20 deg arc slots for the feet, and the pick magnet at 50 deg moved to 56 deg. Prints face up, with no supports | 1 | FDM, 0.2 mm nozzle, PETG | `2-05P_Ring_v27_lobes_lead-in_balls_3x2mag_arc_slots_proposal_1pcs_N0.2_PETG_face-up.step` |
+| 2-05P | Ring 2-05 v27 with three lobes (Ø4 ball pairs, a 3 x 2 mm magnet and two lead-in fingers each), two 20 deg arc slots for the feet, and the pick pocket beside the slot at 303.8795 deg in the print frame. Prints face up, with no supports | 1 | FDM, 0.2 mm nozzle, PETG | `2-05P_Ring_v27_lobes_lead-in_balls_3x2mag_arc_slots_proposal_1pcs_N0.2_PETG_face-up.step` |
 | 2-11P | Foot: a 20 deg stepped arc on push rod 2-12, in place of tip spacer 2-11 and the ball transfer | 2 | SLA, Clear V5 resin | `2-11P_Foot_20deg_arc_on_rod_2-12_LM4.0_proposal_2pcs_SLA_ClearV5.step` |
 | 2-13P | Lobe saddle: the lead-in fingers as a separate part, only for a lobe ring without fingers that is already printed | 3 | SLA, Clear V5 resin | `2-13P_LobeSaddle_ear_lead-in_30deg_proposal_3pcs_SLA_ClearV5.step` |
 
@@ -86,9 +86,21 @@ A proposal for Wonjin's head, not a change to his design: ring 2-05 with three l
 
 The source's filter cartridge, mask and latch test files (groups 6 to 8) are not copied: RMR's own generators make them (`tools/build_filter_cartridge.py`, `tools/build_latch_test.py`). Its filter and mask interface reference STEP is not copied either: `CAD/16_head_interface/` (16-00) supersedes it.
 
+### 2-05P Clear V5 ring
+
+Print one [SLA ring](09_head_proposal/sla_ring/2-05P_Ring_v27_lobes_lead-in_trim0_KC2fill_D6.16_R1_1pcs_SLA_ClearV5.step) for the resin version of 2-05P. Use Clear V5 on the Form 4L at 0.05 mm layers. Place supports on the back (z = 0) and keep the pockets, drains, V grooves, ball seats and fingers clear.
+
+The ring keeps the six ball seats in the lobes and fills the three old KC2 pockets in the ring face. All nine magnet pockets in the back have smooth Ø6.16 mm walls and a Ø2 mm drain through the 0.60 mm floor. The 20 upright outside corners have a 1 mm radius.
+
+Only the +X fingers step back from x = 68 to x = 66 mm above z = 11.25 mm. This flat cut leaves the outer corners at radius 66.42 mm. The [X1 concept](../../docs/storage/X1_TOWER.md) assumes a radial cut to 66 mm on both the fingers and the saddle. Check clearance to the fork before using this print there.
+
+Run [`tools/build_sla_ring.py`](../../tools/build_sla_ring.py) with FreeCAD's Python to compare a fresh build with the published STEP and checks. Pass `--write` to regenerate them. The imported PETG STEP is the only input.
+
+[Checks](09_head_proposal/sla_ring/2-05P_Ring_v27_checks.txt) · [Face](09_head_proposal/sla_ring/2-05P_Ring_v27_face.png) · [Back](09_head_proposal/sla_ring/2-05P_Ring_v27_back.png) · [Pocket section](09_head_proposal/sla_ring/2-05P_Ring_v27_section.png) · [Outer corners](09_head_proposal/sla_ring/2-05P_Ring_v27_corners.png)
+
 ## Archive
 
-`archive/RMR210_BOM_ARCHIVED_2026-11-16.xlsx` is a snapshot of the redesign's bill of materials, not RMR's purchase list. Its prices are as of 2026-11-16. It is the one file here that is not byte-identical to its source: it has a new name, and the 25 links on its Fabrication sheet to the designer's own repository were removed. Every cell's text and the vendor links are kept. RMR's own purchase lists are `docs/BOM_ORDER.md` and the `docs/BOM_PURCHASE_2026-12-08` files.
+`archive/RMR210_BOM_ARCHIVED_2026-11-16.xlsx` is a snapshot of the redesign's bill of materials, not RMR's purchase list. Its prices are as of 2026-11-16. It is the only imported file changed from its source. It has a new name, and the 25 links on its Fabrication sheet to the designer's own repository were removed. Every cell's text and the vendor links are kept. RMR's own purchase lists are `docs/BOM_ORDER.md` and the `docs/BOM_PURCHASE_2026-12-08` files.
 
 ## License
 
