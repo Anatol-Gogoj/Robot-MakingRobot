@@ -1,6 +1,6 @@
 # AI Attribution
 
-This project used **Claude** (Anthropic) as its main AI development tool, and GitHub **Copilot** once (see below). This document describes what was AI-assisted and how. Commits with AI help carry a `Co-Authored-By` trailer that names the model, so `git log` is the per-change record.
+This project used **Claude** (Anthropic) as its main AI development tool. The project author also used GitHub **Copilot**, **ChatGPT** and **Codex**. This document describes what was AI-assisted and how. Commits with AI help carry a `Co-Authored-By` trailer that names the model, so `git log` is the per-change record.
 
 ## What Claude Was Used For
 
@@ -13,15 +13,19 @@ This project used **Claude** (Anthropic) as its main AI development tool, and Gi
 - **Tooling and tests**: `tools/sync_runlog.py`, `tools/contrast_check.py` and the browser test harness under `ui/tests/` were written with Claude.
 - **Control box drawings**: the wiring, packing and frame sheets under `docs/wiring/`, their generator `tools/draw_wiring.py` with its check scripts, and the CP-SAT packing study under `tools/layout_study/` were written with Claude. The project author made the design decisions recorded in ADRs 0008 to 0011.
 - **Repository maintenance**: Claude Code did the September 2026 consolidation, which merged the August spincoater pull-request stack and the September UI work into `main` (PRs #106 and #107), including the conflict resolutions recorded in their merge commits. It also did the later documentation refreshes and the October 2026 move of session handoffs out of the repository (issue #129).
-- **CAD commits**: Claude Code committed the files under `CAD/`. The models themselves were designed by the project author (see below).
+- Claude Code made earlier **CAD commits** under `CAD/` for models the project author designed.
 
 ## What GitHub Copilot Was Used For
 
 - The GitHub Copilot coding agent contributed to the April to August 2026 work that was squashed into PR #106 (it is a co-author on that commit). That includes the `SpinCoatUVCure.gcode` protocol (now `archive/e-axis-programs/SpinCoatUVCure.gcode`), which has never been run on the machine.
 
+## What ChatGPT and Codex Were Used For
+
+- The project author used **ChatGPT-6.3 Astra** and **OpenAI Codex (GPT-6)** for the Gripper-B 2-05P Clear V5 ring in [PR #544](https://github.com/Anatol-Gogoj/Robot-MakingRobot/pull/544). Codex wrote the [FreeCAD script](tools/build_sla_ring.py) that builds the ring to the author's specifications and checks the exported STEP.
+
 ## What AI Was NOT Used For
 
-- Hardware design, mechanical engineering, CAD modelling and physical wiring decisions were made by the project author.
+- The project author made the hardware, mechanical design and physical wiring decisions.
 - DM556T driver DIP switch settings and motor selection are based on the author's hardware choices.
 - Bench testing was done by the project author on the physical machine.
 
@@ -40,3 +44,5 @@ Claude (Anthropic):
 - Claude Opus 5.5 (from October 2026), via Claude Code.
 
 GitHub Copilot coding agent (`copilot-swe-agent`), on work merged in PR #106.
+
+ChatGPT-6.3 Astra and Codex (GPT-6) from OpenAI, on the 2-05P ring in PR #544.
