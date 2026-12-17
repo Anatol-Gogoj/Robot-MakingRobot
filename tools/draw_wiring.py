@@ -2170,7 +2170,7 @@ def WireNotes(deck):
             "The PSU's terminal order is assumed. J11 runs in this duct beside the 24 V feeds to LB (ADR-0031): a",
             "shielded 3-core from slot 2, its drain to GB1 at the box end only.",
             "INLET: UNPLUG THE CORD before reaching in: with Q0 off its C14 pins and factory links stay live, and the links",
-            "(taken as bare) stand %s over X0. Cover them (part open). Land X0's wires with a service loop before the"
+            "(taken as bare) stand %s over X0. Fit the insulating cover before power. Land X0's wires with a loop before the"
             % Mm(math.floor(InletRoom()["X0"])),
             "panel goes on: the inlet hides X0's screws. 90 degree flag connectors, barrels up; about %s to F0 (estimate):"
             % Mm(math.floor(InletRoom()["F0"] * 10) / 10),
@@ -9243,11 +9243,12 @@ def BomRows():
         ("Power wiring", "lab stock", NotBought, "M3 x 10 countersunk screws and M3 nuts", "-",
          "flat head M3 x 10 with plain nuts", 2, "each", 0, None, "the inlet's flange to the lower back panel",
          "0.5 Nm at most (data sheet p. 1). Not confirmed on hand"),
-        ("Power wiring", "not chosen", NotBought, "Cover over the inlet's rear", "-",
-         "insulating cover over the DF11's C14 pins and factory links, live with the cord in even when Q0 is off", 1, "each",
-         0, None, "keeps every 110 VAC terminal finger-safe or covered (ADR-0013)",
-         "OPEN: Schurter lists a rear cover as an accessory (data sheet p. 7); its depth must leave the gap to F0. Fit it "
-         "before the box is powered"),
+        ("Power wiring", Mc, Buy, "Insulating sheet for the cover over the inlet's rear", "1451T11",
+         "McMaster flame-retardant polypropylene film, 12 x 12 x 0.017 in (0.43 mm), UL 94 V-0, black", 1, "each", 1, 6.36,
+         "a cover over the DF11's C14 pins and factory links, live with the cord in even when Q0 is off (ADR-0013)",
+         "Fold it into an open box over the inlet's rear with openings for the three wires, cut on the real inlet, and hold "
+         "it with a nylon cable tie round the breaker's body. Fit it before the box is powered. ITW Formex GK-17, 0.43 mm, "
+         "V-0, is an equal (its data sheet). Price read %s" % InletDate),
         ("Power supplies", Trc, Buy, "DC-DC converter, DIN rail, 24 to 12 V, 60 W, isolated", "DDR-60G-12",
          "Mean Well DDR-60G-12: 9 to 36 V DC in, 12 V 5 A out (adjustable 9 to 13.2 V), 60 W, 4 kV DC input to "
          "output isolation, 52.5 x 90 x 54.5 mm on TS35", 1, "each", 1, 43.82,

@@ -1163,6 +1163,7 @@ FrameCheck = {"B0DS69HMN6", "B0G13JNC44", "B0G13KR5LS", "B0G13QR6XF", "B0G13KQKB
 FrameToBuy = {"B0G13N5WGX", "B0FPX7D8BQ", "B0DWT4LT96", "B0DWT4SMSK", "B08XNZ4DG3",
               "B0B9M66FCC", "B0B7MX355G", "DDR-60G-12", "DDR-30G-5", "10-02226",
               "486-1097-ND", "TL460-ND", "4008-PK7GTA-ND", "7820K84"}      # ADDED (#546)
+FrameHeld = {"1451T11"}         # ADDED (#546): the cover over the inlet's rear
 CheckNote = "on an earlier request whose second half was most likely never placed; confirm before buying"
 
 
@@ -1210,9 +1211,6 @@ def FrameLines():
                     "bom_frame.csv says buy the same model as the seven on hand; the owner chose two EASON TB6600 "
                     "on 2026-12-07 (one for U, one spare or for I), listed in the storage towers section, so this "
                     "line is not bought (tower review #451)")
-            elif r["Source"] == "not chosen":             # ADDED (#546): needed, the part still open
-                Add(tier, sub, r["Item"], "-", pn, 1, r["Order unit"], None, "", FrameBomCsv, "held",
-                    "part not chosen. " + notes)
             elif r["Source"] in ("on hand", "lab stock", "shop", "printed", "spare parts"):
                 Add(tier, sub, r["Item"], "-", pn, q, r["Order unit"], None, "", FrameBomCsv,
                     "on hand" if r["Source"] in ("on hand", "shop", "printed", "spare parts") else "stock first",
@@ -1227,6 +1225,9 @@ def FrameLines():
             continue
         if pn in FrameOnHand:
             status = "on hand"
+        elif pn in FrameHeld:
+            status = "held"
+            notes = "HELD by the control box lead (2026-12-17): its cut is made on the real inlet. " + notes
         elif pn in FrameOrdered:
             status = "already ordered"
         elif pn in FrameCheck:

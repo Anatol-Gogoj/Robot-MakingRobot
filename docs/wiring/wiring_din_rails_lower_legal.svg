@@ -675,7 +675,7 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <text x="256" y="164.95" font-size="1.2">The PSU's terminal order is assumed. J11 runs in this duct beside the 24 V feeds to LB (ADR-0031): a</text>
 <text x="256" y="166.7" font-size="1.2">shielded 3-core from slot 2, its drain to GB1 at the box end only.</text>
 <text x="256" y="168.45" font-size="1.2">INLET: UNPLUG THE CORD before reaching in: with Q0 off its C14 pins and factory links stay live, and the links</text>
-<text x="256" y="170.2" font-size="1.2">(taken as bare) stand 10 over X0. Cover them (part open). Land X0's wires with a service loop before the</text>
+<text x="256" y="170.2" font-size="1.2">(taken as bare) stand 10 over X0. Fit the insulating cover before power. Land X0's wires with a loop before the</text>
 <text x="256" y="171.95" font-size="1.2">panel goes on: the inlet hides X0's screws. 90 degree flag connectors, barrels up; about 3.2 to F0 (estimate):</text>
 <text x="256" y="173.7" font-size="1.2">measure F0 and one fitted connector before cutting the panel. The load tabs are not marked L and N: with the</text>
 <text x="256" y="175.45" font-size="1.2">cord unplugged and Q0 on, meter the plug's L to X0 1, N to X0 3 and PE to X0 5 and GB2.</text>
