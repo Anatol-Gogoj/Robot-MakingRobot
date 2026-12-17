@@ -421,6 +421,9 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="65.58" y="167.33" width="2.35" height="13.61" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
 <rect x="15.19" y="180.94" width="64.69" height="4.7" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
 <rect x="79.87" y="141.96" width="4.7" height="43.69" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
+<rect x="14.72" y="187.6" width="13.52" height="2.06" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
+<rect x="87.68" y="153.35" width="2.06" height="13.52" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
+<rect x="87.68" y="167.61" width="2.06" height="13.52" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
 <circle cx="88.7" cy="185.85" r="1.02" fill="#fff" stroke="#000" stroke-width="0.18"/>
 <rect x="14.26" y="138.95" width="64.26" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
 <rect x="17.04" y="151.13" width="40.33" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
@@ -742,7 +745,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <circle cx="252.09" cy="143.23" r="0.45" fill="#000"/>
 <circle cx="269.3" cy="143.23" r="2.7" fill="#fff" stroke="#000" stroke-width="0.25"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: upper module, on the bench (steps 4 to 8)</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-11, issues #408, #350 and #527, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-17, issues #408, #350, #527 and #546, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 4 of 6</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">4  Mid ring</text>
 <text x="10.7" y="59.21" font-size="2.6" text-anchor="middle" font-weight="bold">4</text>
@@ -787,6 +790,9 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="186" y="102.76" font-size="2.15">mid ring's kit T-nut from step 4; the kit's</text>
 <text x="186" y="105.51" font-size="2.15">second nut is that one.</text>
 <text x="8" y="130" font-size="2.9" font-weight="bold">7  Upper DIN rails on the upper plate</text>
+<text x="21.48" y="189.23" font-size="1.6" text-anchor="middle">GB3</text>
+<text x="89.3" y="160.11" font-size="1.6" text-anchor="middle" transform="rotate(-90 89.3 160.11)">GB4</text>
+<text x="89.3" y="174.37" font-size="1.6" text-anchor="middle" transform="rotate(-90 89.3 174.37)">GB5</text>
 <text x="86.9" y="186.55" font-size="1.8" text-anchor="end">PE</text>
 <text x="46.39" y="142.94" font-size="2.1" text-anchor="middle" font-weight="bold">a  L1 field</text>
 <text x="37.2" y="155.12" font-size="2.1" text-anchor="middle" font-weight="bold">b  S2 logic</text>
@@ -850,8 +856,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="185.2" y="147.42" font-size="2.15" text-anchor="end">375.5</text>
 <text x="199.2" y="147.42" font-size="2.15" text-anchor="end">205.5</text>
 <text x="212.2" y="147.42" font-size="2.15" text-anchor="end">2</text>
-<text x="101" y="151.67" font-size="2.15">As in step 3. FIELD rail: first screw 21.7 or more from its front end (x 23). Ground bars on</text>
-<text x="101" y="154.42" font-size="2.15">the upper PE stud; wire the upper deck (sheet 2B) before step 9.</text>
+<text x="101" y="151.67" font-size="2.15">As in step 3. FIELD rail: first screw 21.7 or more from its front end (x 23). Ground bars</text>
+<text x="101" y="154.42" font-size="2.15">GB3, GB4, GB5 as in step 2, and the PE stud; wire the upper deck (sheet 2B) before step 9.</text>
 <text x="218" y="126" font-size="2.9" font-weight="bold">8  Lid ring</text>
 <text x="220.7" y="145.63" font-size="2.6" text-anchor="middle" font-weight="bold">4</text>
 <text x="220.7" y="151.83" font-size="2.6" text-anchor="middle" font-weight="bold">17</text>

@@ -41,8 +41,7 @@ Each grommet is a 50 mm hole halfway up its panel's window (flange 59.9 across).
 | LF | lower front | 130 | 43.59 | 0 | 130 | 54.59 | Ø 50 | Pi 5 V feed, screen 12 V, E-stop loop, sensor hub USB |
 | LB | lower back | 80 | 43.59 | 457 | 80 | 54.59 | Ø 50 | ODrive 24 V feed, J11, sensor hub cables, SDP810 tubes |
 | gland | lower back | 205 | 43.59 | 457 | 205 | 54.59 | Ø 20.5, M20 x 1.5 | the 110 VAC panel cable (ADR-0013) |
-| inlet | lower back | 256.9 | not set | 457 | 256.9 | not set | cut-out not set (`MainsCuts`) | mains L, N, PE; its switch is Q0 if 2-pole |
-| Q0 | lower back | | | | | | none while the inlet's switch is 2-pole; else `Q0Cut`, not set | the main switch |
+| inlet | lower back | 274 | 58 | 457 | 274 | 69 | 73.5 x 29, R 2.95; flange 91.5 x 32.5 | mains L, N, PE: C14, Schurter DF11.1089.0010.01; its 2-pole 15 A breaker is Q0 (ADR-0041); 52.3 deep behind the panel |
 
 Issue #277 (ADR-0031) set these entries: the left wall keeps only the storage strip's cables (UL, ULM), every gantry, syringe block and spin coater cable leaves by the right wall or the back, and the operator panel's by the front. UB, LB and LF keep their rings outside the back wall's mains span and the 110 VAC compartment's edge (y 183.9). Outside the box, a motor entry's hole stands at least 42 mm from a signal entry's, edge to edge (#275's near-length rule); the closest pair is ULM and UB at 61.6 mm.
 
