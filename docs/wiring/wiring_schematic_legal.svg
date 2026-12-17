@@ -558,16 +558,15 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="8" y="11.2" font-size="4.2" font-weight="bold">RMR control panel: wiring schematic</text>
 <text x="8" y="15.4" font-size="2.1">The layered E-stop panel of the 2026-10-06 panel reference, with the supplies of 2026-10-15. Planned wiring, not the machine as it is wired today.</text>
 <text x="8" y="21" font-size="2.4" font-weight="bold">Mains and 24 V supply</text>
-<text x="16.5" y="29" font-size="1.9" text-anchor="middle">Inlet</text>
-<text x="16.5" y="31.32" font-size="1.9" text-anchor="middle">110 VAC</text>
-<text x="16.5" y="33.64" font-size="1.9" text-anchor="middle">+ fuse</text>
-<text x="16.5" y="35.95" font-size="1.9" text-anchor="middle">(existing)</text>
+<text x="16.5" y="29" font-size="1.9" text-anchor="middle">Inlet C14</text>
+<text x="16.5" y="31.32" font-size="1.9" text-anchor="middle">with Q0</text>
+<text x="16.5" y="33.64" font-size="1.9" text-anchor="middle">110 VAC</text>
+<text x="16.5" y="35.95" font-size="1.9" text-anchor="middle">15 A cord</text>
 <text x="25.8" y="26.3" font-size="1.7">L</text>
 <text x="25.8" y="32.3" font-size="1.7">N</text>
 <text x="25.8" y="40.3" font-size="1.7">PE</text>
-<text x="31.9" y="23.9" font-size="1.7" text-anchor="middle">Q0 rear</text>
-<text x="31.9" y="37.6" font-size="1.7" text-anchor="middle">service</text>
-<text x="31.9" y="39.6" font-size="1.7" text-anchor="middle">isolator</text>
+<text x="31.9" y="23.9" font-size="1.7" text-anchor="middle">Q0 15 A</text>
+<text x="31.9" y="37.6" font-size="1.7" text-anchor="middle">breaker</text>
 <text x="39.64" y="23.05" font-size="1.8" text-anchor="middle">L1</text>
 <text x="40.56" y="39.25" font-size="1.8" text-anchor="middle">N1</text>
 <text x="48.9" y="23.9" font-size="1.7" text-anchor="middle">K1 1-2</text>
@@ -633,7 +632,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="210" y="76.6" font-size="1.6" text-anchor="middle">(driver end)</text>
 <text x="229" y="74.5" font-size="1.6" text-anchor="middle">operator</text>
 <text x="229" y="76.6" font-size="1.6" text-anchor="middle">plate</text>
-<text x="122" y="69" font-size="1.8" style="fill:#117733" font-weight="bold">PE bar</text>
+<text x="122" y="69" font-size="1.8" style="fill:#117733" font-weight="bold">PE bars</text>
 <text x="8" y="50.2" font-size="2.4" font-weight="bold">Control rungs</text>
 <text x="8" y="53.4" font-size="1.8" font-weight="bold">A  110 VAC: master contactor K1</text>
 <text x="9.64" y="56.65" font-size="1.8" text-anchor="middle">L1</text>
@@ -937,17 +936,21 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="244" y="79.1" font-size="1.65" font-weight="bold">6</text>
 <text x="247" y="79.1" font-size="1.65">12 V DC-DC (ADR-0020), isolated: the screen's DC-12V jack (12 V 2 A; adapter 3 A).</text>
 <text x="247" y="81.4" font-size="1.65">Its 0 V out is not tied in the box: the Pi's HDMI references it. Plug 5.5 x 2.5 mm.</text>
-<text x="258" y="165" font-size="2" font-weight="bold">Drive and wiring rules</text>
-<text x="258" y="168" font-size="1.6">Every driver: PUL-, DIR- and ENA- jumpered at the driver (COM);</text>
-<text x="258" y="170.3" font-size="1.6">one COM wire per driver to 0V-S. Driver top: +V, 0V, A+, A-, B+, B-.</text>
-<text x="258" y="172.6" font-size="1.6">F2-1 to F2-8 and F2-12 on 14 AWG copper. Motor shields to PE at the driver end only.</text>
-<text x="258" y="174.9" font-size="1.6">Mega pins are board labels (A0 = D54, A2 = D56, A8 = D62, A9 = D63).</text>
-<text x="258" y="177.2" font-size="1.6">1 k pull-ups on pin 43 and GPIO 20: they read power contacts.</text>
-<text x="258" y="179.5" font-size="1.6">Servo, lid and UV wires cross the hinge: stranded, service loop,</text>
-<text x="258" y="181.8" font-size="1.6">strain relief at both ends.</text>
+<text x="258" y="160.4" font-size="2" font-weight="bold">Drive and wiring rules</text>
+<text x="258" y="162.9" font-size="1.5">Every driver: PUL-, DIR- and ENA- jumpered at the driver (COM);</text>
+<text x="258" y="165" font-size="1.5">one COM wire per driver to 0V-S. Driver top: +V, 0V, A+, A-, B+, B-.</text>
+<text x="258" y="167.1" font-size="1.5">F2-1 to F2-8 and F2-12 on 14 AWG copper. Motor shields to PE at the driver end only.</text>
+<text x="258" y="169.2" font-size="1.5">Mega pins are board labels (A0 = D54, A2 = D56, A8 = D62, A9 = D63).</text>
+<text x="258" y="171.3" font-size="1.5">1 k pull-ups on pin 43 and GPIO 20: they read power contacts.</text>
+<text x="258" y="173.4" font-size="1.5">Servo, lid and UV wires cross the hinge: stranded, service loop,</text>
+<text x="258" y="175.5" font-size="1.5">strain relief at both ends.</text>
+<text x="258" y="177.6" font-size="1.5">Q0: the inlet's 2-pole 15 A breaker and switch (Schurter DF11, UL 1077, ADR-0041); no line fuse. It clears</text>
+<text x="258" y="179.7" font-size="1.5">300 A at most: use a 20 A circuit with nothing else large on it. It trips at 15.7 to 19.8 A, so clamp-meter</text>
+<text x="258" y="181.8" font-size="1.5">the cord's L in use and keep it at 12 A or less. Q0 off leaves the inlet's rear live: UNPLUG THE CORD first.</text>
+<text x="258" y="183.9" font-size="1.5">Before the first power-on: 24 V supply's selector to 110 V, if any; meter L, N, PE from the plug to X0 (2A).</text>
 <text x="258" y="190.6" font-size="3" font-weight="bold">RMR control panel: wiring schematic</text>
 <text x="258" y="194.4" font-size="2">Sheet 1. Legal 14 x 8.5 in, landscape. Print at 100 %.</text>
-<text x="258" y="197.15" font-size="2">Robot-MakingRobot, docs/wiring. Drawn 2026-10-14, revised 2026-11-12 (#220).</text>
+<text x="258" y="197.15" font-size="2">Robot-MakingRobot, docs/wiring. Drawn 2026-10-14, revised 2026-12-17 (#546).</text>
 <text x="258" y="199.9" font-size="2">Status: design, not yet wired or tested on the machine.</text>
 <text x="258" y="202.65" font-size="2">Sheets 2A and 2B show the same circuits on the two decks.</text>
 </svg>

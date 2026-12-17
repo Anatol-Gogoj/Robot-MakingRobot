@@ -412,6 +412,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="90.93" y="193.8" width="3.7" height="3.7" fill="#BBBBBB" stroke="#000" stroke-width="0.15"/>
 <rect x="14.26" y="147.6" width="59.63" height="2.35" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
 <rect x="59.06" y="169.91" width="2.35" height="23.33" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
+<rect x="61.2" y="150.38" width="13.52" height="2.06" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
+<rect x="61.2" y="157.05" width="13.52" height="2.06" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
 <circle cx="71.11" cy="161.78" r="1.02" fill="#fff" stroke="#000" stroke-width="0.18"/>
 <rect x="14.26" y="139.44" width="59.63" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
 <rect x="74.07" y="138.95" width="16.3" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
@@ -430,7 +432,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="sg" d="M101 152.36 L213 152.36"/>
 <path class="zl" d="M101 156.06 L213 156.06"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: lower module (steps 1 to 3)</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-11, issues #408, #350 and #527, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-17, issues #408, #350, #527 and #546, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 3 of 6</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">1  Bottom ring and lower posts</text>
 <text x="10.7" y="73.95" font-size="2.6" text-anchor="middle" font-weight="bold">4</text>
@@ -464,10 +466,13 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="146" y="105.51" font-size="2.15">T-nut. An older plate's corner or foot holes stay empty. They stand 12.95 (0.51 in), so every head and nut</text>
 <text x="146" y="108.26" font-size="2.15">under the plate clears the bench, and stay inside the frame's front and back faces (ADR-0036).</text>
 <text x="144" y="111.51" font-size="2.15">-</text>
-<text x="146" y="111.51" font-size="2.15">Ground bar on the base plate's PE stud (sheet 4).</text>
-<text x="144" y="114.76" font-size="2.15">-</text>
-<text x="146" y="114.76" font-size="2.15">Studs (18): 12 into each lower post top with blue threadlocker, 38 standing above it.</text>
+<text x="146" y="111.51" font-size="2.15">Ground bars GB1 and GB2: drill their holes with the bar as the template (sheet 4); an M5 and ring lug on the</text>
+<text x="146" y="114.26" font-size="2.15">PE stud.</text>
+<text x="144" y="117.52" font-size="2.15">-</text>
+<text x="146" y="117.52" font-size="2.15">Studs (18): 12 into each lower post top with blue threadlocker, 38 standing above it.</text>
 <text x="8" y="130" font-size="2.9" font-weight="bold">3  Lower DIN rails on the base plate</text>
+<text x="67.96" y="152.01" font-size="1.6" text-anchor="middle">GB1</text>
+<text x="67.96" y="158.67" font-size="1.6" text-anchor="middle">GB2</text>
 <text x="69.31" y="162.48" font-size="1.8" text-anchor="end">PE</text>
 <text x="44.07" y="143.44" font-size="2.1" text-anchor="middle" font-weight="bold">a  L2 fuses</text>
 <text x="82.22" y="142.94" font-size="2.1" text-anchor="middle" font-weight="bold">b</text>

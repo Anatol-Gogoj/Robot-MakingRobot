@@ -1183,7 +1183,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="208" y="186.1" width="4.5" height="2.8" fill="#44BB99" stroke="#000" stroke-width="0.15"/>
 <rect x="236" y="186.1" width="4.5" height="2.8" fill="#555555" stroke="#000" stroke-width="0.15"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: exploded view</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-11, issues #408, #350 and #527, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-17, issues #408, #350, #527 and #546, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 1 of 6</text>
 <text x="8" y="19.6" font-size="2.4">Left: the frame, plates, studs and DIN rails pulled apart along the lines they go together on. Right: the panels. Not to scale. The numbers are the items on page 2.</text>
 <text x="17" y="72.94" font-size="2.6" text-anchor="middle" font-weight="bold">4</text>

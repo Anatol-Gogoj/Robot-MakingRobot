@@ -97,7 +97,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="sg" d="M162 145.6 L266 145.6"/>
 <path class="zl" d="M162 151.5 L266 151.5"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: parts and fasteners</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-11, issues #408, #350 and #527, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-17, issues #408, #350, #527 and #546, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 2 of 6</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">A  Parts</text>
 <text x="15.2" y="30.24" font-size="2.15" text-anchor="end" font-weight="bold">Item</text>

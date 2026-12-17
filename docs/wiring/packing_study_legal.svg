@@ -84,6 +84,9 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="76.29" y="66.14" width="8" height="27.43" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
 <rect x="86" y="66.14" width="8" height="27.43" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
 <rect x="100.29" y="67.86" width="15" height="25.71" fill="#EEDD88" stroke="#000" stroke-width="0.25"/>
+<rect x="17.29" y="104.7" width="20.86" height="3.17" fill="#DDDDDD" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7"/>
+<rect x="129.84" y="51.86" width="3.17" height="20.86" fill="#DDDDDD" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7"/>
+<rect x="129.84" y="73.86" width="3.17" height="20.86" fill="#DDDDDD" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7"/>
 <rect x="55.51" y="105.69" width="61.71" height="3.71" fill="#77AADD" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7"/>
 <rect x="20.57" y="50.71" width="1.71" height="5.43" fill="#99DDFF" stroke="#000" stroke-width="0.2"/>
 <path d="M99.43 68.43 L99.43 71 A1.86 1.86 0 0 1 95.71 71 L95.71 68.43 A1.86 1.86 0 0 1 99.43 68.43 Z" style="fill:#fff" stroke="#000" stroke-width="0.35"/>
@@ -134,9 +137,16 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="245.97" y="83.69" width="10.31" height="23.43" fill="#FFAABB" stroke="#000" stroke-width="0.25"/>
 <rect x="257.43" y="83.97" width="5.14" height="22.86" fill="#FFAABB" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7"/>
 <rect x="263.71" y="89.33" width="8.86" height="12.14" fill="#FFAABB" stroke="#000" stroke-width="0.25"/>
+<rect x="229" y="47.27" width="20.86" height="3.17" fill="#DDDDDD" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7"/>
+<rect x="229" y="57.56" width="20.86" height="3.17" fill="#DDDDDD" stroke="#000" stroke-width="0.25" stroke-dasharray="1.2 .7"/>
 <path d="M274.86 74.54 L153.71 74.54 L153.71 114.26" fill="none" stroke="#CC3311" stroke-width=".6" stroke-dasharray="2.4 1.2"/>
 <rect x="274.86" y="76.29" width="5.71" height="8.57" fill="#fff" stroke="#000" stroke-width="0.3"/>
-<rect x="274.86" y="89.4" width="5.71" height="12" fill="#FFAABB" stroke="#000" stroke-width="0.35"/>
+<rect x="269.11" y="96.41" width="11.46" height="14.26" fill="none" stroke="#000" stroke-width="0.3" stroke-dasharray="1.2 .7"/>
+<rect x="266.08" y="97.61" width="3.03" height="1" fill="none" stroke="#000" stroke-width="0.2"/>
+<rect x="273.05" y="89.9" width="7.52" height="6.51" fill="none" stroke="#000" stroke-width="0.3" stroke-dasharray="1.2 .7"/>
+<rect x="266.08" y="107.87" width="3.03" height="0.23" fill="none" stroke="#000" stroke-width="0.2"/>
+<rect x="266.08" y="105.47" width="3.03" height="0.23" fill="none" stroke="#000" stroke-width="0.2"/>
+<rect x="273.05" y="91.01" width="1.91" height="0.23" fill="none" stroke="#000" stroke-width="0.2"/>
 <rect x="156.57" y="119.97" width="68.57" height="0.57" fill="#fff" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="149.43" y="52" width="0.57" height="14.29" fill="#000" stroke="#000" stroke-width="0.1"/>
 <rect x="280.57" y="37.71" width="0.57" height="14.29" fill="#000" stroke="#000" stroke-width="0.1"/>
@@ -156,6 +166,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="10" y="207.38" width="97.97" height="0.45" fill="#555555" stroke="#000" stroke-width="0.1"/>
 <rect x="10" y="176.64" width="97.97" height="0.45" fill="#555555" stroke="#000" stroke-width="0.1"/>
 <rect x="16.57" y="195.38" width="12.14" height="12" fill="#99DDFF" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
+<rect x="39.86" y="170.35" width="20.86" height="6.29" fill="#DDDDDD" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
+<rect x="61.86" y="170.35" width="20.86" height="6.29" fill="#DDDDDD" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="16.57" y="195.38" width="12.14" height="12" fill="#99DDFF" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="77.33" y="195.38" width="12.14" height="12" fill="#FFAABB" stroke="#000" stroke-width="0.2"/>
 <rect x="43.23" y="205.23" width="10" height="2.14" fill="#888888" stroke="#000" stroke-width="0.12"/>
@@ -180,6 +192,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="16.57" y="164.64" width="12.14" height="12" fill="#44BB99" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="77.33" y="195.38" width="12.14" height="12" fill="#FFAABB" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="78.4" y="205.23" width="10" height="2.14" fill="#888888" stroke="#000" stroke-width="0.12"/>
+<rect x="35.27" y="201.09" width="3.17" height="6.29" fill="#DDDDDD" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
+<rect x="45.56" y="201.09" width="3.17" height="6.29" fill="#DDDDDD" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="35.29" y="154.24" width="1.74" height="20.26" fill="#99DDFF" stroke="#000" stroke-width="0.2"/>
 <rect x="37.03" y="154.24" width="1.74" height="20.26" fill="#99DDFF" stroke="#000" stroke-width="0.2"/>
 <rect x="38.77" y="154.24" width="1.74" height="20.26" fill="#99DDFF" stroke="#000" stroke-width="0.2"/>
@@ -234,6 +248,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="54.14" y="152.21" width="27.43" height="19.43" fill="#77AADD" stroke="#000" stroke-width="0.2"/>
 <rect x="16.57" y="192.89" width="13.66" height="12.34" fill="#EEDD88" stroke="#000" stroke-width="0.2"/>
 <rect x="82.43" y="165.75" width="7.26" height="10.89" fill="#fff" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
+<rect x="92.7" y="170.35" width="3.17" height="6.29" fill="#DDDDDD" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="17.64" y="174.49" width="10" height="2.14" fill="#888888" stroke="#000" stroke-width="0.12"/>
 <rect x="62.86" y="174.49" width="10" height="2.14" fill="#888888" stroke="#000" stroke-width="0.12"/>
 <rect x="18.4" y="205.23" width="10" height="2.14" fill="#888888" stroke="#000" stroke-width="0.12"/>
@@ -291,6 +306,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="161.43" y="169.38" width="96.37" height="7.26" fill="#fff" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="156.57" y="200.12" width="92" height="7.26" fill="#fff" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="228.23" y="154.24" width="25.17" height="20.26" fill="#99DDFF" stroke="#000" stroke-width="0.2"/>
+<rect x="229" y="201.09" width="20.86" height="6.29" fill="#DDDDDD" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="228.23" y="154.24" width="25.17" height="20.26" fill="#99DDFF" stroke="#000" stroke-width="0.2"/>
 <rect x="228.23" y="154.24" width="25.17" height="20.26" fill="#99DDFF" stroke="#000" stroke-width="0.2"/>
 <rect x="228.23" y="154.24" width="25.17" height="20.26" fill="#99DDFF" stroke="#000" stroke-width="0.2"/>
@@ -303,6 +319,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="212.29" y="164.64" width="7.09" height="12" fill="#44BB99" stroke="#000" stroke-width="0.2"/>
 <rect x="219.37" y="164.64" width="2.29" height="12" fill="#44BB99" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="235.81" y="174.49" width="10" height="2.14" fill="#888888" stroke="#000" stroke-width="0.12"/>
+<rect x="229" y="201.09" width="20.86" height="6.29" fill="#DDDDDD" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="162.29" y="171.64" width="28.29" height="2.86" fill="#FFFFFF" stroke="#000" stroke-width="0.15" stroke-dasharray="1.2 .7"/>
 <rect x="162.29" y="161.64" width="28.29" height="10" fill="#99DDFF" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="223.84" y="169.38" width="3.63" height="7.26" fill="#fff" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
@@ -315,6 +332,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="203.46" y="190.09" width="5.71" height="15.14" fill="#EEDD88" stroke="#000" stroke-width="0.2"/>
 <rect x="160.57" y="186.38" width="15.43" height="18.86" fill="#EEDD88" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="177.14" y="185.77" width="10.31" height="19.46" fill="#EEDD88" stroke="#000" stroke-width="0.2"/>
+<rect x="269.84" y="170.35" width="3.17" height="6.29" fill="#DDDDDD" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="252" y="189.66" width="10" height="15.57" fill="#EEDD88" stroke="#000" stroke-width="0.2"/>
 <rect x="262.14" y="189.66" width="10" height="15.57" fill="#EEDD88" stroke="#000" stroke-width="0.2"/>
 <rect x="156.57" y="174.49" width="78.86" height="2.14" fill="#888888" stroke="#000" stroke-width="0.12"/>
@@ -337,6 +355,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="226" y="152.21" width="8" height="19.43" fill="#77AADD" stroke="#000" stroke-width="0.2"/>
 <rect x="240.29" y="158.92" width="15" height="15.57" fill="#EEDD88" stroke="#000" stroke-width="0.2"/>
 <rect x="235.76" y="169.38" width="3.63" height="7.26" fill="#fff" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
+<rect x="269.84" y="170.35" width="3.17" height="6.29" fill="#DDDDDD" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="156.57" y="205.23" width="68.57" height="2.14" fill="#888888" stroke="#000" stroke-width="0.12"/>
 <rect x="229.86" y="205.23" width="44.14" height="2.14" fill="#888888" stroke="#000" stroke-width="0.12"/>
 <rect x="231.29" y="195.38" width="7.09" height="12" fill="#FFAABB" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
@@ -346,6 +365,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="257.8" y="165.75" width="7.26" height="10.89" fill="#fff" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="257.43" y="188.09" width="5.14" height="17.14" fill="#FFAABB" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="245.97" y="186.66" width="10.31" height="18.57" fill="#FFAABB" stroke="#000" stroke-width="0.2"/>
+<rect x="157.29" y="170.35" width="20.86" height="6.29" fill="#DDDDDD" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="195.51" y="172.92" width="61.71" height="3.71" fill="#77AADD" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 .7"/>
 <rect x="156.57" y="202.38" width="68.57" height="2.86" fill="#FFFFFF" stroke="#000" stroke-width="0.15" stroke-dasharray="1.2 .7"/>
 <rect x="156.57" y="183.8" width="68.57" height="18.57" fill="#FFAABB" stroke="#000" stroke-width="0.2"/>
@@ -419,6 +439,9 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="107.79" y="79.8" font-size="1.1" text-anchor="middle" font-weight="bold">12 V DC-DC</text>
 <text x="107.79" y="81.1" font-size="1.1" text-anchor="middle">52.5 x 90</text>
 <text x="107.79" y="82.4" font-size="1.1" text-anchor="middle">screen</text>
+<text x="27.71" y="106.69" font-size="1.15" text-anchor="middle" font-weight="bold">GB3</text>
+<text x="131.43" y="62.69" font-size="1.15" text-anchor="middle" font-weight="bold">GB4</text>
+<text x="131.43" y="84.69" font-size="1.15" text-anchor="middle" font-weight="bold">GB5</text>
 <text x="86.37" y="107.93" font-size="1.1" text-anchor="middle" font-weight="bold">shield bar</text>
 <text x="20.29" y="57.26" font-size="1" text-anchor="end">USB</text>
 <text x="115.14" y="43.69" font-size="1" stroke="#fff" stroke-width="0.45" paint-order="stroke" text-anchor="end">field rail 318 mm</text>
@@ -466,9 +489,11 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="251.13" y="95.8" font-size="1.15" text-anchor="middle" font-weight="bold">K1</text>
 <text x="260" y="95.8" font-size="1.15" text-anchor="middle" font-weight="bold">F0</text>
 <text x="268.14" y="95.8" font-size="1.15" text-anchor="middle" font-weight="bold">X0</text>
+<text x="239.43" y="49.26" font-size="1.15" text-anchor="middle" font-weight="bold">GB1</text>
+<text x="239.43" y="59.55" font-size="1.15" text-anchor="middle" font-weight="bold">GB2</text>
 <text x="282.07" y="81.07" font-size="1.1" text-anchor="middle" transform="rotate(-90 282.07 81.07)">door 110 V</text>
 <text x="252.36" y="79.61" font-size="1.3" style="fill:#CC3311" text-anchor="middle" font-weight="bold">110 VAC compartment, no wall</text>
-<text x="282.07" y="95.9" font-size="1.2" text-anchor="middle" transform="rotate(-90 282.07 95.9)">mains in</text>
+<text x="282.07" y="100.79" font-size="1.2" text-anchor="middle" transform="rotate(-90 282.07 100.79)">inlet, 15 A breaker</text>
 <text x="165.14" y="117.51" font-size="1" stroke="#fff" stroke-width="0.45" paint-order="stroke">PSU vent (dashed)</text>
 <text x="153.26" y="59.14" font-size="1" stroke="#fff" stroke-width="0.45" paint-order="stroke" text-anchor="middle" transform="rotate(-90 153.26 59.14)">Pi, screen, E-stop, hub USB</text>
 <text x="278.11" y="44.86" font-size="1" stroke="#fff" stroke-width="0.45" paint-order="stroke" text-anchor="middle" transform="rotate(-90 278.11 44.86)">ODrive, J11, hub</text>
@@ -571,9 +596,9 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="291" y="133.55" font-size="1.45">upper right (6 motors), upper back (field), lower</text>
 <text x="291" y="135.5" font-size="1.45">front (Pi, screen, E-stop, hub USB), lower back</text>
 <text x="291" y="137.45" font-size="1.45">(ODrive, the sensor hub's cables).</text>
-<text x="291" y="139.4" font-size="1.45">Mains in at the back wall in line with the 110 V</text>
-<text x="291" y="141.35" font-size="1.45">rail; the 110 V door cable leaves beside it by an</text>
-<text x="291" y="143.3" font-size="1.45">M20 gland; no wall round the mains (ADR-0013).</text>
+<text x="291" y="139.4" font-size="1.45">Mains in at the back wall behind the 110 V rail, the</text>
+<text x="291" y="141.35" font-size="1.45">inlet's body over X0 (dashed); the 110 V door cable</text>
+<text x="291" y="143.3" font-size="1.45">beside it by an M20 gland; no wall (ADR-0013).</text>
 <text x="291" y="146.35" font-size="1.75" font-weight="bold">Sizes: along x across x high (mm)</text>
 <text x="291" y="148.75" font-size="1.45">TB6600 28 x 96 x 68 and 24 V PSU 240 x 126</text>
 <text x="291" y="150.7" font-size="1.45">x 65, measured. From the listings: K1 HC1-63</text>
@@ -583,8 +608,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="291" y="158.5" font-size="1.45">UK 2.5 B 6.2 x 42.5 x 42; 5 V and servo DDR-30G-5</text>
 <text x="291" y="160.45" font-size="1.45">35 x 90 x 54.5 (datasheet); Mega 99 x 53 (A000067);</text>
 <text x="291" y="162.4" font-size="1.45">12 V DC-DC 52.5 x 90 x 54.5 (datasheet). Assumed</text>
-<text x="291" y="164.35" font-size="1.45">(dashed): F0, F3, PE blocks, end clamps, the shield</text>
-<text x="291" y="166.3" font-size="1.45">bar, Mega height, sensor hub. Heights add the rail.</text>
+<text x="291" y="164.35" font-size="1.45">(dashed): F0, F3, PE blocks, end clamps, shield bar,</text>
+<text x="291" y="166.3" font-size="1.45">GB heights, Mega height, sensor hub; add the rail.</text>
 <text x="291" y="169.35" font-size="1.75" font-weight="bold">Layout 3b (ADR-0010)</text>
 <text x="291" y="171.75" font-size="1.45">From the CP-SAT packing study: 48,766</text>
 <text x="291" y="173.7" font-size="1.45">conductor-mm as drawn (47,946 at the study's</text>

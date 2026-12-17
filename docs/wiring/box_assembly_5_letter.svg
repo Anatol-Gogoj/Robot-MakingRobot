@@ -1273,7 +1273,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <circle cx="264.66" cy="95.02" r="0.45" fill="#000"/>
 <circle cx="269.3" cy="95.02" r="2.7" fill="#fff" stroke="#000" stroke-width="0.25"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: join the modules, panels (steps 9 and 10)</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-11, issues #408, #350 and #527, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-17, issues #408, #350, #527 and #546, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 5 of 6</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">9  Upper module onto the lower one</text>
 <text x="10.7" y="135.79" font-size="2.6" text-anchor="middle" font-weight="bold">17</text>

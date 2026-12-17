@@ -65,7 +65,7 @@ PaperW, PaperH = 279.4, 215.9      # US Letter, landscape
 Margin = 8.0
 Pages = 6
 SheetNo = 7                        # sheets 1 to 6 are draw_wiring.py's
-Drawn = "2026-12-11"
+Drawn = "2026-12-17"
 
 # Paul Tol colors. New parts in a step: Tol light blue; parts already placed: Tol light grey. The
 # exploded view sorts the parts into kinds, each a Tol light (or vibrant grey) fill.
@@ -465,8 +465,8 @@ def NewSheet(page, title):
     sh.Text(Margin, Margin + 6.2, "RMR control box assembly: " + title, size=4.4, weight="bold")
     sh.Wire([(Margin / 2, PaperH - 13.5), (PaperW - Margin / 2, PaperH - 13.5)], "zl")
     sh.Text(Margin, PaperH - 8.4, "Sheet %d, box assembly. US Letter, landscape, print at 100 %%. Millimetres, "
-            "inches in brackets where the shop works in inches. Drawn %s, issues #408, #350 and #527, from "
-            "tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py)."
+            "inches in brackets where the shop works in inches. Drawn %s, issues #408, #350, #527 and #546, "
+            "from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py)."
             % (SheetNo, Drawn), size=2.0)
     sh.Text(PaperW - Margin, PaperH - 8.2, "Page %d of %d" % (page, Pages), size=3.2, anchor="end", weight="bold")
     return sh
@@ -1000,6 +1000,13 @@ def PlanCell(sh, x, y, deck, scale, title):
         if s["deck"] == deck and s["kind"] == "duct":
             x0, y0, x1, y1 = s["box"]
             v.Box(x0, y0, x1, y1, fill="none", dashed=True, stroke=0.12)
+    for bar in W.BarsOn("base" if deck == "lower" else "upper"):
+        x0, y0, x1, y1 = W.BarBox(bar)
+        v.Box(x0, y0, x1, y1, fill="none", dashed=True, stroke=0.12)
+        if W.GroundBars[bar][3]:
+            sh.Text(v.X((x0 + x1) / 2), v.Y((y0 + y1) / 2) + 0.6, bar, size=1.6, anchor="middle")
+        else:
+            sh.Text(v.X((x0 + x1) / 2) + 0.6, v.Y((y0 + y1) / 2), bar, size=1.6, anchor="middle", rot=-90)
     px, py = W.PeStud["base" if deck == "lower" else "upper"]
     v.Hole(px, py, 2 * W.HoleM5, fill="#fff")
     sh.Text(v.X(px) - 1.8, v.Y(py) + 0.7, "PE", size=1.8, anchor="end")
@@ -1078,7 +1085,8 @@ def BuildLowerSteps():
                 Fits["base plate to bottom ring, from below"][0], StepNo["bottom ring"], len(W.FootCentres),
                 ItemNo("foot"), len(W.FootCentres), ("first", "second", "third")[W.FootRingHole],
                 W.Mm(W.FootRailIn), Screws4["foot"], FootText()),
-             "Ground bar on the base plate's PE stud (sheet 4).",
+             "Ground bars %s: drill their holes with the bar as the template (sheet 4); an M5 and ring lug on the PE stud."
+             % " and ".join(W.BarsOn("base")),
              "Studs (%s): %s into each lower post top with blue threadlocker, %s standing above it."
              % (ItemNo("stud"), W.Mm(W.StudLow), W.Mm(W.StudL - W.StudLow))], scale, width=112)
     rows = PlanCell(sh, Margin, 130.0, "lower", 5.4, "Lower DIN rails on the base plate")
@@ -1137,8 +1145,9 @@ def BuildUpperSteps():
     y = Table(sh, tx, 126.5, [9.0, 11.0, 19.0, 11.0, 11.0, 12.0, 12.0, 14.0, 13.0], rows, size=SmallS,
               aligns=["l", "l", "l", "r", "l", "r", "r", "r", "r"])
     rules = " ".join("%s." % W.ScrewEndText(u, lo, hi) for u, _, lo, hi, _ in W.ScrewEndRules() if u["kind"] == "rail")
-    Para(sh, tx, y + 3.0, "As in step %d.%s Ground bars on the upper PE stud; wire the upper deck (sheet 2B) before "
-         "step %d." % (StepNo["lower rails"], " " + rules if rules else "", StepNo["join"]), 92, size=SmallS)
+    Para(sh, tx, y + 3.0, "As in step %d.%s Ground bars %s as in step %d, and the PE stud; wire the upper deck (sheet 2B) before "
+         "step %d." % (StepNo["lower rails"], " " + rules if rules else "", ", ".join(W.BarsOn("upper")),
+                       StepNo["base plate"], StepNo["join"]), 92, size=SmallS)
     IsoCell(sh, 218.0, 126.0, 54.0, 30.0, "lid ring", "Lid ring",
             ("ring_mid", "br_mid", "plate_up", "posts_up", "br_up", "din_upper"), ("ring_lid", "br_lid"),
             ["Like the mid ring (%s, %s; %d brackets). %d x %s through its holes into the post tops: the lid comes off "

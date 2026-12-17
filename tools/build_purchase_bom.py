@@ -1154,13 +1154,16 @@ def TowerCrossCheck():
 # Status per ASIN or part number from the cross-check of 2026-12-07 against the earlier requests.
 # ---------------------------------------------------------------------------------------------------------
 
-FrameOnHand = {"B08PQPJYHX", "B084KZ756P", "8560K259", "B0DYZP4256", "7578K114", "7578K14", "B06XDLS4TC"}
+FrameOnHand = {"B08PQPJYHX", "B084KZ756P", "8560K259", "B0DYZP4256", "7578K114", "7578K14", "B06XDLS4TC",
+               "91828A241", "B0CJB9LSHR", "B0BXKCPVS1"}      # CHANGED (#546): the owner, 2026-12-17
 FrameOrdered = {"B0DX7B5ZNN", "B0FLP1BW2M", "B0CQLC4P4S", "B0DPK8KDLJ", "B0DM8FW4LV", "B0CP7YZ9JY",
                 "B07M9LDK8F", "B0DJXC78WR"}
 FrameCheck = {"B0DS69HMN6", "B0G13JNC44", "B0G13KR5LS", "B0G13QR6XF", "B0G13KQKBG", "B0F1DQLG89", "B008R8XVHQ",
               "B0BKPRWN4N", "B0FJ25359S"}
-FrameToBuy = {"B0CJB9LSHR", "B0BXKCPVS1", "B0G13N5WGX", "B0FPX7D8BQ", "B0DWT4LT96", "B0DWT4SMSK", "B08XNZ4DG3",
-              "B0B9M66FCC", "B0B7MX355G", "DDR-60G-12", "DDR-30G-5", "10-02226", "91828A241"}
+FrameToBuy = {"B0G13N5WGX", "B0FPX7D8BQ", "B0DWT4LT96", "B0DWT4SMSK", "B08XNZ4DG3",
+              "B0B9M66FCC", "B0B7MX355G", "DDR-60G-12", "DDR-30G-5", "10-02226",
+              "486-1097-ND", "TL460-ND", "4008-PK7GTA-ND", "7820K84"}      # ADDED (#546)
+FrameHeld = {"1451T11"}         # ADDED (#546): the cover over the inlet's rear
 CheckNote = "on an earlier request whose second half was most likely never placed; confirm before buying"
 
 
@@ -1168,7 +1171,6 @@ def FrameLines():
     rows = list(csv.DictReader(io.StringIO(Read(FrameBomCsv))))
     pricekey = [k for k in rows[0] if k.startswith("Price per unit")][0]
     date = re.search(r"(\d{4}-\d\d-\d\d)", pricekey).group(1)
-    groundbar = 0
     for r in rows:
         if not r["Section"] or not r["Item"]:
             continue
@@ -1184,7 +1186,8 @@ def FrameLines():
         if r["Used for"]:
             notes = "for: %s. %s" % (r["Used for"], notes)
         tier = "Required"
-        if r["Section"] in ("Power wiring", "PE bonding", "Gantry PE") and re.search(r"AWG|cord|SJOOW", r["Item"]):
+        if r["Section"] in ("Power wiring", "PE bonding", "Gantry PE") and re.search(r"AWG|cord|SJOOW", r["Item"]) \
+                and pn not in ("TL460-ND", "7820K84"):      # CHANGED (#546): not the made-up cord and its connectors
             notes = "COPPER ONLY: never the CCA wire on hand. " + notes
         if r["Section"] == "Not in this BoM":
             status = "on hand" if r["Source"] == "on hand" else ("already ordered" if "ordered" in r["Source"]
@@ -1220,15 +1223,11 @@ def FrameLines():
             Add(tier, sub, r["Item"] + " (second kit)", r["Source"], pn, q - 1, r["Order unit"], price, date,
                 FrameBomCsv, "to buy", "the BoM needs two kits; only one was requested before")
             continue
-        if pn == "B007ZZGSQI":           # ground bar kits: BoM 6 (4 + 1 + 1), five requested
-            groundbar += q
-            status = "already ordered" if groundbar <= 5 else "to buy"
-            Add(tier, sub, r["Item"], r["Source"], pn, q, r["Order unit"], price, date, FrameBomCsv, status,
-                ("five kits requested before, two delivered. " if status != "to buy" else
-                 "the sixth kit: five were requested before. ") + notes)
-            continue
         if pn in FrameOnHand:
             status = "on hand"
+        elif pn in FrameHeld:
+            status = "held"
+            notes = "HELD by the control box lead (2026-12-17): its cut is made on the real inlet. " + notes
         elif pn in FrameOrdered:
             status = "already ordered"
         elif pn in FrameCheck:
