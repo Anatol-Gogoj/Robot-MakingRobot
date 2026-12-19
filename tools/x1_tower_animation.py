@@ -2,7 +2,9 @@
 # under a mask, the presentation, and the swap of the cartridge magazines and of mask cassette B by hand. CONCEPT: not
 # built, not ordered.
 #
-# Geometry: tools/x1_tower_model.py. Runs in the FreeCAD GUI only: freecad.exe with a macro that runs this file.
+# Geometry: tools/x1_tower_model.py. Runs headless with freecadcmd (issue 560): the parts go to tools/cad_mesh.py's meshes
+# and tools/render_meshes.py draws them off screen with pyvista, below normal priority, with no window. It still runs in
+# the FreeCAD GUI by macro, where FreeCAD draws them; the closeups (_closeups.png) are drawn only there.
 # It writes CAD/19_x1_tower/19-00_X1_tower_v01_: _cycle.gif, _closeup_fork.gif, _closeup_presentation.gif,
 # _magazine_swap.gif, _magazine_swap.png, _cassette_swap.png and _closeups.png. The environment variable X1_SHOTS picks
 # some of them: cycle, fork, presentation, swap, cassette, closeups.
@@ -15,6 +17,7 @@
 
 import math
 import os
+import shutil
 import sys
 import tempfile
 
@@ -26,8 +29,9 @@ sys.dont_write_bytecode = True
 Here = os.path.dirname(os.path.abspath(__file__))
 if Here not in sys.path:
     sys.path.insert(0, Here)
-for Name in ("x1_tower_views", "x1_tower_model", "x1_tower_interface"):
+for Name in ("x1_tower_views", "x1_tower_model", "x1_tower_interface", "cad_mesh"):
     sys.modules.pop(Name, None)
+import cad_mesh as C
 import x1_tower_interface as I
 import x1_tower_model as M
 import x1_tower_views as W
@@ -69,17 +73,31 @@ class Scene:
 
     def __init__(self, title):
         self.Doc = FreeCAD.newDocument(title)
-        self.Camera = W.Camera(FreeCADGui.getDocument(self.Doc.Name).activeView())
         self.Objects, self.Shapes = {}, {}
+        self.Gui = FreeCAD.GuiUp
+        if self.Gui:
+            self.Camera = W.Camera(FreeCADGui.getDocument(self.Doc.Name).activeView())
+        else:                                               # headless: meshes to the off-screen renderer
+            self.MeshDir = tempfile.mkdtemp(prefix="x1_mesh_")
+            self.Parts, self.Visible = C.HeadlessParts(self.MeshDir, 0.2), {}
+            self.Camera = C.Camera(self.Parts.Client, self.State)
+
+    def State(self):
+        """Every part: (seen, its placement as a matrix)."""
+        return {n: (self.Visible[n], C.MatrixOf(o.Placement)) for n, o in self.Objects.items()}
 
     def Add(self, name, shape, color, see=0, lines=True):
         o = self.Doc.addObject("Part::Feature", name)
         o.Shape = shape
-        v = o.ViewObject
-        v.ShapeColor, v.LineColor = Rgb(color), (0.2, 0.2, 0.2)
-        v.LineWidth, v.PointSize, v.Transparency = 1.0, 1.0, see
-        v.DisplayMode = "Flat Lines" if lines else "Shaded"
-        v.Deviation = 0.2
+        if self.Gui:
+            v = o.ViewObject
+            v.ShapeColor, v.LineColor = Rgb(color), (0.2, 0.2, 0.2)
+            v.LineWidth, v.PointSize, v.Transparency = 1.0, 1.0, see
+            v.DisplayMode = "Flat Lines" if lines else "Shaded"
+            v.Deviation = 0.2
+        else:
+            self.Parts.Add(name, shape, Colors[color], see, lines, "#333333", 1.0)
+            self.Visible[name] = True
         self.Objects[name], self.Shapes[name] = o, shape
         return name
 
@@ -87,6 +105,9 @@ class Scene:
         """A part that shares the prototype's shape and color."""
         o = self.Doc.addObject("App::Link", name)
         o.LinkedObject = self.Objects[proto]
+        if not self.Gui:
+            self.Parts.Like(name, proto)
+            self.Visible[name] = True
         self.Objects[name], self.Shapes[name] = o, self.Shapes[proto]
         self.Place(name, x, y, z)
         return name
@@ -95,17 +116,23 @@ class Scene:
         self.Objects[name].Placement = FreeCAD.Placement(V(x, y, z), FreeCAD.Rotation())
 
     def Show(self, name, seen=True):
-        self.Objects[name].ViewObject.Visibility = bool(seen)
+        if self.Gui:
+            self.Objects[name].ViewObject.Visibility = bool(seen)
+        else:
+            self.Visible[name] = bool(seen)
 
     def Shape(self, name):
         p = self.Objects[name].Placement.Base
         return M.At(self.Shapes[name], p.x, p.y, p.z)
 
     def Seen(self, name):
-        return self.Objects[name].ViewObject.Visibility
+        return self.Objects[name].ViewObject.Visibility if self.Gui else self.Visible[name]
 
     def Close(self):
         FreeCAD.closeDocument(self.Doc.Name)
+        if not self.Gui:
+            self.Parts.Close()
+            shutil.rmtree(self.MeshDir, ignore_errors=True)
 
 
 def ColorOfDeck(name):
@@ -760,10 +787,17 @@ def Closeups(tmp):
 
 Shots = dict(cycle=Cycle, fork=ForkCloseup, presentation=PresentationCloseup, swap=MagazineSwap, cassette=CassetteSwap,
              closeups=Closeups)
+GuiOnly = ("closeups",)                                     # cuts parts through their view objects
 
 
 def Main():
+    if not FreeCAD.GuiUp:
+        C.LowPriority()
     wanted = [n for n in os.environ.get("X1_SHOTS", "").split(",") if n] or list(Shots)
+    if not FreeCAD.GuiUp:
+        for n in [n for n in wanted if n in GuiOnly]:
+            print("%s: drawn only in the FreeCAD GUI, skipped" % n)
+        wanted = [n for n in wanted if n not in GuiOnly]
     with tempfile.TemporaryDirectory(prefix="x1_tower_") as tmp:
         for n in wanted:
             Shots[n](tmp)
