@@ -49,8 +49,9 @@ ID | title | status | scope
 0039 | The mask's frame is mirrored left to right so its ears meet Gripper-B's lobes with the label ear in front; the head and the stencil stay as they are | Accepted (issue #530) | `tools/build_filter_cartridge.py`, every mask print, the latch test, storage interface revision T, `docs/head/INTERFACE.md` section 13
 0040 | The X1 forklift tower (39 masks, two fixed racks, one elevator with a two-blade fork) replaces the two belt towers as the planned storage; the belt towers stay as the fallback | Accepted (owner, issue #534), as a concept: not built, not ordered; supersedes 0024, 0028, 0030, 0033, 0034 and 0037 as the plan | `docs/storage/X1_TOWER.md`, `tools/x1_tower_*.py`, `tools/build_x1_tower.py`, `tools/check_x1_tower_motion.py`, `CAD/19_x1_tower/`; later the mask, the storage firmware and the prep towers
 0041 | The mains inlet is a C14 module with its own 2-pole 15 A breaker and no fuse, and five 7-terminal ground bars replace the 15-terminal ones on the deck plates | Accepted (owner, issue #546); amends 0009 and 0014 | `tools/draw_wiring.py`, `docs/wiring` sheets 1 to 4 and 7, `panel_lower_back_template.*`, `bom_frame.csv`, `interface.md`
+0042 | CAD pictures and animations render off screen: freecadcmd writes meshes (PLY and scene.json), pyvista (VTK) draws them; no FreeCAD window | Proposed (issue #560) | `tools/cad_mesh.py`, `tools/export_meshes.py`, `tools/render_meshes.py`, `tools/x1_tower_animation.py`
 
-Numbers: 0007 was skipped, and no ADR carries it. The next number is 0042.
+Numbers: 0007 was skipped, and no ADR carries it. The next number is 0043.
 
 Paths: the scope column gives each file's path today, so it follows the moves of issue #271 (owner,
 2026-11-29). The ADR texts are dated records and keep the paths of their date.
