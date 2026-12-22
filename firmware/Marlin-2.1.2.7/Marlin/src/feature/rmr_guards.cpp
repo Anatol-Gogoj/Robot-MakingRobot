@@ -53,8 +53,9 @@ namespace rmr_guards {
     // M280, M750 and M752 act when parsed, and moves sent before them may still run (gotcha 10):
     // judge the head where it ends up. While moves run, idle() runs in here, so M112, M410, a
     // motor-power loss and a Z crash are handled before the state is read.
-    // A Stop (M410) during the wait must also stop the command that waits. An older request is
-    // void: M410 cleared the queue then, so this command was sent after it.
+    // A Stop (M410) during the wait must also stop the command that waits. A request from before
+    // is dropped, as M750 always did. M410 does not clear the command queue, so a Stop ends only
+    // the command that waits here: one already queued behind it still runs.
     TERN_(RMR_GUARDS_STOP, Spincoater::abortRequested = false);
     planner.synchronize();
     #if ENABLED(RMR_GUARDS_STOP)
