@@ -43,7 +43,7 @@ Read this section before you touch the machine.
 > Put on UV eye protection before you energize the lamp.
 
 > **WARNING — INJURY TO PERSONS**
-> Keep your hands away from the chuck. The chuck turns at 5000 RPM.
+> Keep your hands away from the chuck. The chuck can turn at 1500 RPM.
 > Close the lid before each spin cycle.
 
 > **WARNING — INJURY TO PERSONS**
@@ -96,6 +96,14 @@ Read this section before you touch the machine.
 8. The failure markers are `ERR: CYCLE_COMPLETE_NO_HOME`, `ERR: INDEX_HOME_FAILED`,
    `ERR: HOME_SET_FAILED` and `ERR: INDEX_INCOMPLETE`.
 9. Some failures write no marker. If no marker comes, this is also a failure. Record it.
+10. **Send `G28` before the first `M750`, `M752` or `M280 P1` after each reset, each power-on and
+    each motor-power loss.** Keep the head at the top (`G1 Z0`). Since issue #567 the firmware
+    refuses these commands while Z is not at its home or the head is low. It then writes
+    `ERR: SPIN_HEAD_LOW` or `Lid refused:`. `G28` moves all four axes: a person must be in the room,
+    and the area must be clear. `G28` also opens the lid, so close the lid after it.
+    While pin 43 is not wired, the firmware does not see the E-stop. It can then think that a low
+    head is at the top. Send `G28` after **every** use of the E-stop.
+11. Since issue #567 the firmware refuses a spin above 1500 RPM (`ERR: SPIN_RPM_MAX`).
 
 ---
 
@@ -188,7 +196,7 @@ the four documents.
 
 Do these steps after the wiring inspection. Apply the power.
 
-**Step 1.8** — Connect to the machine. Send `M752`.
+**Step 1.8** — Connect to the machine. Send `G28` (rule 10 of section 5). Send `M752`.
 
 **Step 1.9** — Look at the `STATE:` lines. Use this table to find the firmware:
 
@@ -269,7 +277,8 @@ only for version 0.6.x.
 3. Send `M754`. Read `axis0.pos_estimate`. Record it. Call it **P1**.
    P1 must now be near 2 or 3, not near 0. If P1 is still near 0, the encoder does not count.
    Stop and tell the owner.
-4. Do an index search. Send `M752`, or use `odrivetool`.
+4. Do an index search. Send `G28` if the board was reset (rule 10 of section 5), then `M752`. Or use
+   `odrivetool`.
 5. Send `M754`. Read `axis0.pos_estimate`. Record it. Call it **P2**.
 
 **Step 2.7** — Read the result:
@@ -471,7 +480,7 @@ EEPROM button. Every reset erases `M201`, `M203` and `M92` changes. Do not send 
 > **WARNING — INJURY TO PERSONS**
 > Close the lid. The chuck turns freely after `M112`. It takes time to stop.
 
-**Step 6.1** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S1000 D30 A3 C3 H0`.
+**Step 6.1** — Send `G28`. Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S1000 D30 A3 C3 H0`.
 
 **Step 6.2** — Send `M112` while the chuck turns. The chuck must turn freely and then stop.
 Marlin stops. This is correct.
@@ -479,13 +488,13 @@ Marlin stops. This is correct.
 **Step 6.3** — Disconnect the USB cable. Connect it again. Marlin must start. The chuck must stay
 stopped.
 
-**Step 6.4** — Start a spin cycle again. Disconnect the USB cable while the chuck turns. Do not
+**Step 6.4** — Send `G28`, close the lid and start a spin cycle again. Disconnect the USB cable while the chuck turns. Do not
 send `M112`. Connect the cable again. The chuck must stop in a few seconds.
 
-**Step 6.5** — Start a spin cycle again. Send many jog commands. Then send `M112`. The chuck must
+**Step 6.5** — Send `G28`, close the lid and start a spin cycle again. Send many jog commands. Then send `M112`. The chuck must
 stop.
 
-**Step 6.6** — Send `M750`, `M751` and `M752` in the usual way. Make sure that they operate as before.
+**Step 6.6** — Connect the USB cable again after the `M112`. Send `G28` and close the lid. Send `M750`, `M751` and `M752` in the usual way. Make sure that they operate as before.
 
 **Step 6.7** — Record all the results.
 
@@ -509,7 +518,7 @@ Issue #81.
 > operations that looked correct before. This is the intended result. Do not report it as a new fault.
 
 > **NOTE — the firmware of issue #45 or later**
-> After each reset there is no datum. Before Step 7.1, send `M752` (it ends with
+> After each reset there is no datum. Before Step 7.1, send `G28` (rule 10 of section 5), then `M752` (it ends with
 > `OK: FRAME_REFERENCED`), then `M751` (it ends with `OK: HOME_SET`). Without the datum, Step 7.1
 > ends with `ERR: CYCLE_COMPLETE_NO_HOME` and Step 7.2 ends with `OK: FRAME_REFERENCED`.
 
@@ -536,7 +545,7 @@ is `ERR: CYCLE_COMPLETE_NO_HOME`. Make sure that the datum does not change.
 
 **Step 7.7** — Connect the index wire again.
 
-**Step 7.8** — Remove the power from the machine. Apply the power again. Send `M752`. Make sure
+**Step 7.8** — Remove the power from the machine. Apply the power again. Send `G28`, then `M752`. Make sure
 that a new `WARN:` line comes. The line tells you which type of datum the firmware made.
 With the firmware of issue #45 or later, the firmware makes no datum: the `WARN:` line is
 `Frame referenced, no datum; settle skipped, run M751 to set the zero`, and the last line is
@@ -577,7 +586,8 @@ All four steps pass. Pull request #57 is validated.
 
 **Step 9.1** — Remove all items from the chuck. Close the lid.
 
-**Step 9.2** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S5000 D30 A5 C1 H0`.
+**Step 9.2** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S1500 D30 A5 C1 H0`
+(1500 RPM is the highest speed that the firmware accepts since issue #567).
 
 **Step 9.3** — Use the stopwatch. Measure the time from the start of the slow-down to the stop of
 the chuck. Record the time in seconds.
@@ -690,7 +700,7 @@ voltage while the servo shakes. Record the value.
 **Step 13.4** — Compare the shake when the machine is not moving with the shake when an axis moves
 quickly. If the shake changes with the step rate, the fault is in the firmware timing.
 
-**Step 13.5** — Send `M280 P1 S90` to the lid servo with no load. Find if the lid servo shakes in
+**Step 13.5** — Send `G28`. Then send `M280 P1 S90` to the lid servo with no load. Find if the lid servo shakes in
 the same way. This step separates an electrical fault from a mechanical fault.
 
 **Step 13.6** — Install a digital servo in place of the analog servo. Find if the shake stops.
@@ -779,6 +789,10 @@ Added 2026-12-02. Do this task after the firmware of issue #45 is installed. A p
 room: the index search turns the chuck. Put nothing on the chuck. The lid can stay open for the
 index searches (ADR-0017). Close the lid before each `M750` (`M280 P1 S115`).
 
+Send `G28` after each reset, each power-on and each time you close the E-stop, before the first `M752`,
+`M750` or `M280 P1` (rule 10 of section 5). The steps below do not repeat this. Send `G28` with the lid
+clear, and close the lid after it.
+
 Make a mark on the chuck and a mark on the frame next to it before you start.
 
 **Step 16.1** — Reset the board (disconnect and connect the USB). Send `M752`. Make sure that:
@@ -840,6 +854,11 @@ Added 2026-12-03. Do this task after the firmware of issue #132 is installed. A 
 the room: the index search turns the chuck, and the E-stop stops the motors. Put nothing on the
 chuck. The lid can stay open for the index searches (ADR-0017). Close the lid before each `M750`
 (`M280 P1 S115`).
+
+Send `G28` after each reset, each power-on and each time you close the E-stop, before the first `M752`,
+`M750` or `M280 P1` (rule 10 of section 5). The steps below do not repeat this. Send `G28` with the lid
+clear, and close the lid after it.
+`G28` reads the chuck speed from the ODrive before it moves the lid: wait the 30 seconds first.
 
 You need the aux contact of the motor contactor wired to pin 43. Without it the firmware never
 sees a motor-power loss, and nothing in this task can pass. To check it, open the E-stop once
@@ -913,6 +932,62 @@ waits. Record the lines. Make sure that the search still ends with `ERR: INDEX_H
 
 ---
 
+## Task 18 — Test the guards for the head, the lid, the lamp and the speed (issue #567)
+
+Added 2026-12-22. Do this task after the firmware of issue #567 is installed. A person must be in the
+room with a hand on the E-stop: axes, the lid and the chuck move. Put nothing on the chuck.
+
+> **WARNING — INJURY TO PERSONS**
+> Unplug the UV lamp from its relay before Step 18.5. Listen to the relay, or measure its contact.
+
+**Step 18.1** — Reset the board (disconnect and connect the USB). Do not send `G28`. Send these commands
+one at a time. Nothing must move.
+
+| Send | The answer must be |
+|---|---|
+| `M280 P1 S115` | `Lid refused: Z not homed, home first (G28); lid left at 93 deg` |
+| `M752` | `SPIN ERR: SPIN_HEAD_LOW -- Z not homed, home first (G28)`, and no `STATE:BOOTING` |
+| `M750 S100 D5 A2 C2 H0` | the same `SPIN_HEAD_LOW` line |
+| `M753` | the usual bytes from the ODrive. This command must still operate. |
+
+**Step 18.2** — Send `G28`. Make sure that Z goes up first, then the lid opens. Send `M280 P1 S115`. The
+lid closes. Send `M750 S1000 D10 A3 C3 H0`. It must end with `OK: CYCLE_COMPLETE`.
+
+**Step 18.3** — Send `M280 P1 S30`. Move the head to a place away from the spin coater and the lid.
+Send `G1 Z20 F600`. Send `M280 P1 S115`. With Gripper-A the answer must be
+`Lid refused: head low (Z 20.00, limit 0.50), raise it first (G1 Z0); lid left at 30 deg`. The lid must
+not move. Send `M750 S100 D5 A2 C2 H0` and `M752`: each one gives a `SPIN_HEAD_LOW` line and the chuck
+does not turn. Send `G1 Z0 F600` and `M280 P1 S115` together. The lid must move only after Z is at the
+top.
+
+**Step 18.4** — Send `M84`. Send `M280 P1 S30`. The answer must be `Lid refused: Z not homed, ...`. Send
+`G28`.
+
+**Step 18.5** — Unplug the UV lamp. Send `M280 P1 S115`, then `M42 P4 S1`. The relay closes. Send
+`M280 P1 S30`. Make sure that the relay opens **before** the lid moves and that
+`UV LAMP OFF: lid opening` comes. Do this again with `G28` in place of `M280 P1 S30`.
+
+**Step 18.6** — Send `M280 P1 S115`, then `M42 P4 S1`. Start a stopwatch. Send no more commands. The
+relay must open after 600 seconds with `UV LAMP OFF: time limit (600 s)`. The UV button of the page must
+go to OFF.
+
+**Step 18.7** — Send `M280 P1 S900`. The answer must be `Lid refused: angle above 180 deg; lid left at
+<n> deg`, and the lid must not move. Send `M750 S1501`. The answer must be
+`SPIN ERR: SPIN_RPM_MAX -- target 1501 RPM is above the limit of 1500 RPM`. The chuck must not turn.
+
+**Step 18.8** — Close the lid (`M280 P1 S115`). Start a spin with the Process Sequencer (1000 RPM, 30 s).
+Send `M112`. The chuck must turn freely to a stop, as in Task 6. Reset the board.
+
+**Step 18.9** — Do one Run All with an empty chuck and the UV lamp unplugged. Enable the Homing block
+(All axes), the Spin Coater block (1000 RPM, 10 s) and the UV block (10 s). Clear the check boxes of the
+Syringe block and the Stamp block, so that nothing is dispensed or pressed. It must complete with no
+refusal.
+
+**Step 18.10** — Measure the height of the lowest point of Gripper-A above the bench with the head at the
+top (Z0). Send it to the owner. The limit for Gripper-A can then be set to this height - 338 - 5.
+
+---
+
 ## 7. What to send to the owner
 
 Send one report for each task. Put this in each report:
@@ -933,7 +1008,7 @@ Send an answer to each of these. The owner cannot continue without them.
 | No. | Question | Task |
 |---|---|---|
 | 1 | After an index search, does `pos_estimate` go to near 0, or hold its value? | 2 |
-| 2 | How many seconds does the chuck need to stop from 5000 RPM? | 9 |
+| 2 | How many seconds does the chuck need to stop from 1500 RPM (the limit since issue #567)? | 9 |
 | 3 | Does a good `M752` ever report a `procedure_result` that is not 0? | 7 |
 | 4 | Is a brake resistor fitted? What absorbs the regenerated energy? | 12 |
 | 5 | Does normal G-code still operate correctly at 250000 baud? **Part answered 2026-08-13: the serial link is correct. Motion is not tested.** | 5 |

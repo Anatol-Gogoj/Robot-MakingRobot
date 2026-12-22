@@ -1,0 +1,175 @@
+/**
+ * rmr_guards.cpp - RMR guards for the spin coater's chuck, its lid and the UV lamp (issue #567)
+ *
+ * check() is the shared rule: Z homed and trusted, no Z crash, head at or above RMR_LID_CLEAR_Z.
+ * It says nothing about X, Y or B, and it knows only what the firmware was told: a head pushed
+ * down by hand with the drivers off is not seen, except that M18/M84 and a motor-power loss make
+ * Z untrusted or unhomed. A motor-power loss needs the contactor's aux contact on pin 43 (gotcha
+ * 16): unwired, a raise that the E-stop cut short still counts to Z0 here, and so does a Z that
+ * stalled. Send G28 after every E-stop.
+ *
+ * The lamp's state is read from its pin, not taken from M42, so a lamp turned on by any path is
+ * timed. See Configuration_adv.h (RMR_GUARDS) and claude.md gotcha 33.
+ */
+#include "../inc/MarlinConfig.h"
+#include "../HAL/shared/Delay.h"
+
+#if ENABLED(RMR_GUARDS)
+
+#if !(HAS_SERVOS && NUM_SERVOS > 1)
+  #error "RMR_GUARDS needs the lid servo (NUM_SERVOS >= 2)."
+#endif
+#if !PIN_EXISTS(UV_LAMP)
+  #error "RMR_GUARDS needs UV_LAMP_PIN (Configuration_adv.h)."
+#endif
+#if ENABLED(NO_WORKSPACE_OFFSETS)
+  #error "RMR_GUARDS reads the native Z; with NO_WORKSPACE_OFFSETS a G92 would shift it."
+#endif
+static_assert((RMR_LID_CLEAR_Z) >= 0 && (RMR_LID_CLEAR_Z) < (Z_MAX_POS), "RMR_LID_CLEAR_Z must lie inside Z travel.");
+static_assert((UV_LAMP_MAX_ON_S) > 0, "UV_LAMP_MAX_ON_S must be above 0.");
+
+#include "rmr_guards.h"
+#include "rmr_relays.h"
+#include "../module/motion.h"
+#include "../module/planner.h"
+#include "../module/servo.h"
+#if ENABLED(Z_CRASH_SENSE)
+  #include "z_crash.h"
+#endif
+#if BOTH(SPINCOATER, EMERGENCY_PARSER)
+  #include "spincoater.h"
+  #define RMR_GUARDS_STOP   // M410 sets Spincoater::abortRequested
+#endif
+
+namespace rmr_guards {
+
+  // The planned Z and the Z the steppers stand at. After synchronize() they agree; taking the
+  // lower head (the larger number) keeps a stale one from passing.
+  static float headZ() {
+    return _MAX(float(current_position.z), planner.get_axis_position_mm(Z_AXIS));
+  }
+
+  Block check() {
+    // M280, M750 and M752 act when parsed, and moves sent before them may still run (gotcha 10):
+    // judge the head where it ends up. While moves run, idle() runs in here, so M112, M410, a
+    // motor-power loss and a Z crash are handled before the state is read.
+    // A Stop (M410) during the wait must also stop the command that waits. An older request is
+    // void: M410 cleared the queue then, so this command was sent after it.
+    TERN_(RMR_GUARDS_STOP, Spincoater::abortRequested = false);
+    planner.synchronize();
+    #if ENABLED(RMR_GUARDS_STOP)
+      if (Spincoater::abortRequested) { Spincoater::abortRequested = false; return Block::Stopped; }
+    #endif
+    #if ENABLED(Z_CRASH_SENSE)
+      // A trip unhomes Z in task(). 'pending' is a trip task() has not seen yet. A lock with Z
+      // homed again is a G28 past its Z home, which clears the lock only at its end.
+      if (z_crash::pending || (z_crash::locked() && !axis_was_homed(Z_AXIS))) return Block::ZCrash;
+    #endif
+    if (!axis_was_homed(Z_AXIS) || !axis_is_trusted(Z_AXIS)) return Block::ZNotHomed;
+    if (headZ() > float(RMR_LID_CLEAR_Z)) return Block::HeadLow;
+    return Block::None;
+  }
+
+  static void printWhy(const Block why) {
+    switch (why) {
+      case Block::Stopped:   SERIAL_ECHOPGM("stopped while waiting for a move (M410)"); break;
+      case Block::ZCrash:    SERIAL_ECHOPGM("Z crash stop, home Z first (G28)"); break;
+      case Block::ZNotHomed: SERIAL_ECHOPGM("Z not homed, home first (G28)"); break;
+      case Block::HeadLow:
+        SERIAL_ECHOPGM("head low (Z ");
+        SERIAL_ECHO(headZ());
+        SERIAL_ECHOPGM(", limit ");
+        SERIAL_ECHO(float(RMR_LID_CLEAR_Z));
+        SERIAL_ECHOPGM("), raise it first (G1 Z0)");
+        break;
+      case Block::None: break;
+    }
+  }
+
+  bool refusesChuck() {
+    const Block why = check();
+    if (why == Block::None) return false;
+    if (why == Block::Stopped) {        // the same ending as a Stop during a spin
+      SERIAL_ECHOLNPGM("echo:SPIN STATE:STOPPED");
+      SERIAL_ECHOLNPGM("echo:SPIN OK: ABORTED");
+      return true;
+    }
+    SERIAL_ECHOPGM("echo:SPIN ERR: SPIN_HEAD_LOW -- ");
+    printWhy(why);
+    SERIAL_EOL();
+    return true;
+  }
+
+  bool refusesLid(const int deg) {
+    // Servo::write() takes 544 and up as a pulse in microseconds: S900 is about 34 deg, open, but
+    // would pass the closed threshold below with the lamp lit.
+    if (deg > 180) {
+      SERIAL_ECHO_MSG("Lid refused: angle above 180 deg; lid left at ", servo[1].read(), " deg");
+      return true;
+    }
+    const Block why = check();
+    if (why != Block::None) {
+      SERIAL_ECHO_START();
+      SERIAL_ECHOPGM("Lid refused: ");
+      printWhy(why);
+      SERIAL_ECHOLNPGM("; lid left at ", servo[1].read(), " deg");
+      return true;
+    }
+    if (deg < LID_CLOSED_MIN_ANGLE) lampOffForLid();
+    return false;
+  }
+
+  bool lidMayOpenForHoming() {
+    const Block why = check();
+    if (why == Block::None) return true;
+    SERIAL_ECHOPGM("echo:SPIN WARN: G28_LID_HELD: ");
+    printWhy(why);
+    SERIAL_ECHOLNPGM("; lid left at ", servo[1].read(), " deg");
+    return false;
+  }
+
+  // ---- UV lamp ----
+
+  static bool     lampOn     = false;   // seen on, time limit running
+  static millis_t lampOnMs   = 0;       // when it was first seen on
+  static bool     offSeen    = false;   // every reading since offMs was OFF, while lampOn
+  static millis_t offMs      = 0;
+
+  // The lamp counts as off only once the pin has read OFF for this long. A PWM duty from
+  // M42 S2..254 makes single readings go either way, and an S0/S1 pair sent back to back would
+  // otherwise restart the time limit without the lamp going dark for a moment that matters.
+  // Time, not a number of idle() passes: safe_delay() makes few of them during a servo move.
+  #define UV_LAMP_OFF_MS 100
+
+  static bool lampPinOn() { return READ(UV_LAMP_PIN) != UV_LAMP_OFF_LEVEL; }
+
+  void lampOffForLid() {
+    // Read the pin now: lampOn lags an M42 S0 by UV_LAMP_OFF_MS, and a cure that ended
+    // just before the lid opens must not be reported. 2 ms covers two PWM periods of pin 4.
+    bool wasOn = false;
+    for (uint8_t i = 0; i < 20 && !wasOn; ++i) { wasOn = lampPinOn(); if (!wasOn) DELAY_US(100); }
+    RmrRelays::lampOff();               // always: it costs nothing and needs no reading to be right
+    lampOn = false;
+    if (!wasOn) return;
+    SERIAL_ECHO_MSG("UV LAMP OFF: lid opening");
+  }
+
+  void task() {
+    if (lampPinOn()) {
+      offSeen = false;
+      if (!lampOn) { lampOn = true; lampOnMs = millis(); }
+      else if (ELAPSED(millis(), lampOnMs + (UV_LAMP_MAX_ON_S) * 1000UL)) {
+        RmrRelays::lampOff();
+        lampOn = false;
+        SERIAL_ECHO_MSG("UV LAMP OFF: time limit (", UV_LAMP_MAX_ON_S, " s)");
+      }
+    }
+    else if (lampOn) {
+      if (!offSeen) { offSeen = true; offMs = millis(); }
+      else if (ELAPSED(millis(), offMs + UV_LAMP_OFF_MS)) lampOn = false;
+    }
+  }
+
+} // namespace rmr_guards
+
+#endif // RMR_GUARDS

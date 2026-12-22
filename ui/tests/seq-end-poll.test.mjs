@@ -176,6 +176,7 @@ for (const FILE of process.argv.slice(2)) {
     ev('seqSetHomed')(true, 'test');
     ev('seqRunBlock')('uv');
     await flush();
+    webOk(); await until(() => last() === 'M42 P4 S1');   // the lamp-off the block starts with (#567)
     ok('the UV block lit the lamp', last() === 'M42 P4 S1', last());
     webOk(); await flush();
     ok('the run sits in its cure with the poll paused', ev('seqRunning') === true && ev('seqWaiter') === null && polls.size === 0, [ev('seqRunning'), polls.size]);

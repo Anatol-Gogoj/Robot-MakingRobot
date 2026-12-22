@@ -339,6 +339,9 @@ ev('seqSetHomed')(true, 'test');
 el('uvTime').value = '0.05'; el('uvLid').checked = false; el('uvArgon').checked = false; el('uvSpinHome').checked = true;
 ev('seqRunBlock')('uv');
 await flush();
+ok('the lamp is turned off first (#567)', last() === 'M42 P4 S0');
+rx('ok');
+for (let i = 0; i < 100 && last() !== 'M42 P4 S1'; i++) await new Promise(r => setTimeout(r, 10));
 ok('lamp on sent', last() === 'M42 P4 S1');
 rx('ok');                                            // <- the lamp-on's own
 for (let i = 0; i < 100 && last() !== 'M42 P4 S0'; i++) await new Promise(r => setTimeout(r, 10));

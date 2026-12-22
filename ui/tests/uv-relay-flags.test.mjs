@@ -112,6 +112,12 @@ async function fresh({ argon, cure = 30, shortM42 = false }) {
   el('uvArgonLead').value = '0'; el('uvArgonLag').value = '0.05';
   ev('seqSetHomed')(true, 'test');
   ev('seqRunBlock')('uv');
+  // The block first turns the lamp off (#567), so every cure starts from a dark lamp. Answer that
+  // step and take it off the wire: the cases below are about the ONs that follow it.
+  const d = await pumpTo(LAMP_OFF);
+  if (d !== 0 || wire.length !== 1) ok('the block starts with the lamp-off alone', false, wire);
+  answer(d);
+  wire.length = 0; answered = 0; echoed.clear();
 }
 
 // Web Serial; the bridge before its echo; the bridge after its echo, before the 'ok'.

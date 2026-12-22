@@ -53,6 +53,7 @@ const checks = [
   { issue: '#290', name: 'firmware homed-state report: both pages', script: 'home-report.test.mjs',     args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#394', name: 'storage towers, full home X Y Z B, beams: both pages', script: 'storage-towers.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#447', name: 'Z crash input lines: both pages', script: 'z-crash.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#567', name: 'low head, speed and lamp guards: both pages', script: 'low-head-guard.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
 ];
 
 const verbose = process.argv.includes('-v');

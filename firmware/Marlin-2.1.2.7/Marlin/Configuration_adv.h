@@ -3510,11 +3510,21 @@
  * See pins_RAMPS_14_RMR.h and INTEGRATION_PLAN.md for wiring details.
  */
 #define SPINCOATER
+
+// Lid servo (servo 1): an angle at or past this counts as commanded closed (the lid closes at
+// 115 deg and opens at 30 deg). Used by M750's lid gate (#192, gotcha 26) and by the UV lamp
+// rule in M280 P1 (#567). Both pages mirror it (LID_CLOSED_MIN_DEG).
+#define LID_CLOSED_MIN_ANGLE  110
+
 #if ENABLED(SPINCOATER)
   #define SPINCOATER_SERIAL     Serial2
   #define SPINCOATER_BAUD       115200
   // Default spin parameters (overridable via M750 S/D/A/C/H params)
-  #define SPINCOATER_DEFAULT_RPM        5000
+  #define SPINCOATER_DEFAULT_RPM        1000    // target when S is omitted (5000 until #567)
+  // Highest target S that M750 accepts (#567, owner 2026-12-22). A higher one is refused before
+  // boot() with "echo:SPIN ERR: SPIN_RPM_MAX". The chuck holds S + 10 RPM. The ODrive's own
+  // velocity limit is set on the drive, never from here (docs/adr/0004). Both pages mirror it.
+  #define SPINCOATER_MAX_RPM            1500
   #define SPINCOATER_DEFAULT_DURATION   30      // seconds
   #define SPINCOATER_DEFAULT_RISE       5.0f    // ramp-up time (seconds)
   #define SPINCOATER_DEFAULT_SINK       1.0f    // ramp-down time (seconds)
@@ -3671,6 +3681,46 @@
 #define RMR_HEAD_GRIPPER_A 1
 #define RMR_HEAD_GRIPPER_B 2
 #define RMR_HEAD RMR_HEAD_GRIPPER_A
+
+/**
+ * Low-head and UV lamp guards (RMR, issue #567)
+ *
+ * 1. Low head: M750, M752 and M280 P1 (the lid) are refused, and G28 leaves the lid where it is,
+ *    unless Z is homed and trusted, no Z crash is latched, and the head is at Z <= RMR_LID_CLEAR_Z
+ *    (+Z is down, so "high" is a small number). The check first waits for the queued moves to
+ *    end, then reads the native Z, which G92 does not shift. The lines (all still answer 'ok'):
+ *      echo:SPIN ERR: SPIN_HEAD_LOW -- <why>              M750, M752
+ *      echo:Lid refused: <why>; lid left at <n> deg       M280 P1 S<n>
+ *      echo:SPIN WARN: G28_LID_HELD: <why>; lid left ...  G28; the other axes still home
+ * 2. UV lamp: turned off before M280 P1 to an angle below LID_CLOSED_MIN_ANGLE and before G28
+ *    opens the lid, and after UV_LAMP_MAX_ON_S on, whatever turned it on. The lines, printed only
+ *    if the lamp was on:
+ *      echo:UV LAMP OFF: lid opening
+ *      echo:UV LAMP OFF: time limit (600 s)
+ *    The limit runs from idle(), so a servo move (up to 2 s, a T ramp up to 10 s) can delay it.
+ *    It reads the pin, so it covers every sender and needs no UV_LID_INTERLOCK.
+ * M280 P1 also refuses S above 180: from 544 up the servo library reads it as microseconds.
+ * This is software. It replaces no hardware interlock on the lamp or the lid.
+ *
+ * RMR_LID_CLEAR_Z, one value per head. The lid sweeps flat, its top at h 338 above the bench:
+ * chuck top 235.0 (MEASURED, tape) + 60.3 to the lid's bottom (MEASURED) + a 42.9 mm stack, of
+ * which 3.2 mm of top plate is ASSUMED. Whether anything stands on the lid is not measured.
+ *   Gripper-B: 46. The pad's bottom is at h 390.8 - Z (head top 508.0 MEASURED, less 117.2 from
+ *     CAD) and a held mask reaches 1.7 lower, so h 343.1 at Z 46: 5 mm over the lid.
+ *   Gripper-A: 0.5, the top of travel. Its lowest point at Z 0 is NOT MEASURED. The 2026-12-05
+ *     scan gives h 332 or more for the pad's bottom, which does not prove that it clears the lid
+ *     at any Z, so the guard allows only the highest place there is. The 0.5 covers rounding.
+ *     Tape the pad's bottom at Z 0 (h), then set this to h - 338 - 5.
+ */
+#define RMR_GUARDS
+#if ENABLED(RMR_GUARDS)
+  #if RMR_HEAD == RMR_HEAD_GRIPPER_B
+    #define RMR_LID_CLEAR_Z     46.0    // (mm) the lid and the chuck may move with the head at or above this
+  #else
+    #define RMR_LID_CLEAR_Z      0.5    // (mm) Gripper-A: the top of travel only, see above
+  #endif
+  #define UV_LAMP_MAX_ON_S       600    // (s) longest time the UV lamp may stay on; both pages mirror it
+#endif
 
 /**
  * Z crash input (RMR, issue #447, the firmware half of #446)

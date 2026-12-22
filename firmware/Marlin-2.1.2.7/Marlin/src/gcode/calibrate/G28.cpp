@@ -44,6 +44,10 @@
   #include "../../feature/spincoater.h"  // RMR (#362): chuck-stopped check before the lid moves
 #endif
 
+#if ENABLED(RMR_GUARDS)
+  #include "../../feature/rmr_guards.h"  // RMR (#567): no lid move into a low head, UV lamp off first
+#endif
+
 #if ENABLED(RMR_STORAGE_TOWERS)
   #include "../../feature/rmr_towers.h"  // RMR (#393): tower homes (clear run, then one approach)
 #endif
@@ -499,25 +503,30 @@ void GcodeSuite::G28() {
     // still turning at the bound, or a speed that cannot be read, leaves the lid where it is
     // with one "echo:SPIN WARN: G28_LID_HELD: ... lid left at <n> deg ..." line (n = servo 1's
     // last commanded angle), and the other axes still home.
+    // RMR (#567): the same line, with its own reason, when Z is not homed or the head is low, which
+    // only a G28 that does not home Z can meet. Checked first, so no chuck wait for a lid that
+    // stays. The UV lamp goes off before the lid opens.
     #if HAS_SERVOS && NUM_SERVOS > 1
       #if DISABLED(HOME_Z_FIRST)
         #error "RMR (#364): G28 opens the lid after Z only with HOME_Z_FIRST enabled."
       #endif
       #if ENABLED(SPINCOATER)
-        // The check calls idle(), so the motor-power watcher runs during it. A loss there has
+        // The checks below call idle(), so the motor-power watcher runs during them. A loss there has
         // already unhomed every axis (set_all_unhomed()); homing on would end in clear_rehome()
-        // with Z unhomed if the E-stop were reset within the check. Kill instead, as a loss
+        // with Z unhomed if the E-stop were reset within a check. Kill instead, as a loss
         // during a homing move does (#364, #362).
         TERN_(MOTOR_POWER_SENSE, const uint16_t lossesBefore = motor_power::loss_count());
-        const bool lidMayOpen = Spincoater::lidMayOpenForHoming(servo[1].read());
+      #endif
+      bool lidMayOpen = TERN1(RMR_GUARDS, rmr_guards::lidMayOpenForHoming());
+      #if ENABLED(SPINCOATER)
+        if (lidMayOpen) lidMayOpen = Spincoater::lidMayOpenForHoming(servo[1].read());
         #if ENABLED(MOTOR_POWER_SENSE)
           if (motor_power::loss_count() != lossesBefore) kill(GET_TEXT_F(MSG_KILL_HOMING_FAILED));
         #endif
-      #else
-        constexpr bool lidMayOpen = true;
       #endif
       if (lidMayOpen) {
         TERN_(Z_CRASH_SENSE, z_crash::killIfTrippedSince(zcrashTripsBefore));   // #447: servo moves bypass the stepper hold
+        TERN_(RMR_GUARDS, rmr_guards::lampOffForLid());
         servo[1].move(30);
         safe_delay(300);  // Wait for the lid to open before any other axis moves
       }

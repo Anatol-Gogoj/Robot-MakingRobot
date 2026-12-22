@@ -164,7 +164,7 @@ A custom board `BOARD_RAMPS_14_RMR` (ID **1025**) inherits from stock RAMPS 1.4 
 | `Marlin/src/pins/ramps/pins_RAMPS_14_RMR.h` | Custom pin map, conflict resolution, J endstop on pin 23, K (syringe) pins and endstop on pin 63 |
 | `Marlin/src/core/boards.h` | Board ID `1025` registration (`boards.h:50`) |
 | `Marlin/src/pins/pins.h` | Routing `MB(RAMPS_14_RMR)` → pins file |
-| `Marlin/src/gcode/calibrate/G28.cpp` | Custom homing order: Z, lid open, Y, J, gripper close, X, I, then K only when the `G28` names C. A completed `G28` also clears the motor-power move lock |
+| `Marlin/src/gcode/calibrate/G28.cpp` | Custom homing order: Z, lid open, Y, J, gripper close, X, I, then K only when the `G28` names C. A completed `G28` also clears the motor-power move lock. Keeps the lid while the head is low or Z is not homed, and turns the UV lamp off before it opens |
 | `Marlin/src/gcode/motion/G0_G1.cpp` | Refuses moves after a motor-power loss until re-homed (`Move refused: re-home (G28) after motor power loss`), and any move with a C word until C is homed (`Move refused: C not homed (G28 C)`) |
 | `Marlin/src/gcode/control/M42.cpp` | Added a `pin_status <= 1` early return so digital-only writes skip `hal.set_pwm_duty()` on AVR (prevents Timer0/Timer1 conflicts); UV lid interlock hook |
 | `Marlin/src/gcode/control/M280.cpp` | Servo clamp removed (soft limits in the HTML only). POLARGRAPH gate on the T parameter removed, so `M280 Px S<angle> T<ms>` does timed linear interpolation on any servo |
@@ -175,6 +175,7 @@ A custom board `BOARD_RAMPS_14_RMR` (ID **1025**) inherits from stock RAMPS 1.4 
 | `Marlin/src/gcode/gcode.cpp`, `gcode.h` | Dispatch and declarations for M750 to M754 |
 | `Marlin/src/feature/spincoater.h/.cpp` | ODrive S1 Serial2 raw ASCII communication layer |
 | `Marlin/src/feature/uv_interlock.h/.cpp` | UV lid interlock (`UV_LID_INTERLOCK`) |
+| `Marlin/src/feature/rmr_guards.h/.cpp` | Low-head guard for the chuck and the lid, and the UV lamp's time limit (`RMR_GUARDS`) |
 | `Marlin/src/feature/motor_power.h/.cpp` | Motor-power sense (`MOTOR_POWER_SENSE`) |
 | `Marlin/src/module/temperature.cpp` | An `M410` also asks a running `M750` to stop the rotor (`Spincoater::requestAbort()`) |
 | `Marlin/src/MarlinCore.cpp` | Spincoater `safeStop()` and `emergencyStop()` in `kill()`, startup safety disarm in `setup()`, UV interlock and motor-power idle tasks |
@@ -206,7 +207,7 @@ Mega 2560 (Marlin + M750/M751/M752/M753/M754)  ──Serial2 (115200)──►  
 ### Spincoater G-Codes
 
 ```gcode
-M750 S5000 D30 A5 C1 H1   ; spin cycle: 5000 RPM, 30 s dwell, 5 s ramp-up, 1 s ramp-down, home after
+M750 S1000 D30 A5 C1 H1   ; spin cycle: 1000 RPM (1500 at most), 30 s dwell, 5 s ramp-up, 1 s ramp-down, home after
 M751                       ; set current position as the 0° home datum (after an M752)
 M752                       ; encoder index search, then move back to the saved datum if one exists
 M753                       ; UART diagnostic: probes the ODrive link, reports the raw response
@@ -215,9 +216,13 @@ M754                       ; ODrive configuration dump (read-only): encoder refe
 
 **M750** is a blocking spin cycle. `S` = RPM, `D` = dwell seconds, `A` = ramp-up **time in
 seconds**, `C` = ramp-down **time in seconds**, `H` = home after (0/1). Defaults are
-S5000 D30 A5 C1 H1. All four numeric values must be > 0 or the command aborts with
+S1000 D30 A5 C1 H1. `S` above 1500 is refused (`ERR: SPIN_RPM_MAX`). All four numeric values must be > 0 or the command aborts with
 `ERR: All values must be > 0`. `A`/`C` are converted internally to ODrive ramp rates
 (`accel = (rpm/60)/A` rev/s²); they are *not* accelerations.
+
+`M750`, `M752` and lid moves (`M280 P1`) are refused until Z is homed and the head is at the top:
+send `G28` after every reset, and raise the head first (`G1 Z0`). The refusals are
+`ERR: SPIN_HEAD_LOW` and `Lid refused: ...`; details are in `claude.md`, gotcha 33.
 
 The phase order is: boot (first call only), CONNECTING, Vbus read, CALIBRATING/CLOSED_LOOP,
 RAMP_UP, MEASURING, RAMP_DOWN, SETTLING, STOPPED, then the optional index home. The cycle emits
@@ -352,13 +357,17 @@ M42 P42 S0       ; solenoid valve CLOSED
 
 The current relay modules are active-HIGH (S1 = energize, S0 = de-energize). The original Bestep JQC3F-03VDC-C modules were active-LOW (S0 = ON, S1 = OFF). Always comment the intent in production G-code (for example `M42 P4 S1 ; UV_ON`), because the meaning of the S value depends on which relay module is installed.
 
+The firmware turns the UV lamp off by itself after 600 s on, and before it opens the lid.
+
 ### Spin Coating
 
 ```gcode
 M753                       ; UART diagnostic: safe first command, does not boot or move
+G28                        ; home X, Y, Z and B; opens the lid. The commands below that turn the chuck need it
 M752                       ; index search (+ return to datum, if set): THE CHUCK ROTATES
 M751                       ; set current position as 0° datum (needs the M752 first; refuses if the rotor is moving)
-M750 S3000 D10 A5 C1 H1    ; 3000 RPM, 10 s dwell, 5 s ramp-up, 1 s ramp-down, home after
+M280 P1 S115               ; close the lid (needed above 120 RPM)
+M750 S1000 D10 A5 C1 H1    ; 1000 RPM, 10 s dwell, 5 s ramp-up, 1 s ramp-down, home after
 ```
 
 `A` and `C` are ramp **times in seconds**, not accelerations. `A5 C1` means a 5-second

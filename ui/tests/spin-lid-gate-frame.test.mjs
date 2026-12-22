@@ -85,7 +85,7 @@ function marlin({ m750 = null, m752 = INDEX_OK, lidAtBoot = 93 } = {}) {
         if (p) lid = +p[1];
         if (/^M750\b/.test(cmd)) {
           const s = /S(\d+)/.exec(cmd.slice(4));
-          const rpm = s ? +s[1] : 5000;
+          const rpm = s ? +s[1] : 1000;
           if (m750) m750.forEach(rx);
           else if (rpm > 120 && lid < 110) rx(refusal(lid));
         }
@@ -122,12 +122,13 @@ async function runManual(fn, opts) {
 }
 
 // == 0: the threshold is the firmware's ==
-console.log('\n0  LID_CLOSED_MIN_DEG equals LID_CLOSED_MIN_ANGLE in M750.cpp');
+console.log('\n0  LID_CLOSED_MIN_DEG equals LID_CLOSED_MIN_ANGLE in Configuration_adv.h');
 {
   const here = dirname(fileURLToPath(import.meta.url));
   const src = readFileSync(join(here, '..', '..', 'firmware', 'Marlin-2.1.2.7', 'Marlin', 'src', 'gcode', 'control', 'M750.cpp'), 'utf8');
-  const m = /#define\s+LID_CLOSED_MIN_ANGLE\s+(\d+)/.exec(src);
-  ok('M750.cpp defines LID_CLOSED_MIN_ANGLE', !!m, null);
+  const cfg = readFileSync(join(here, '..', '..', 'firmware', 'Marlin-2.1.2.7', 'Marlin', 'Configuration_adv.h'), 'utf8');   // since #567
+  const m = /#define\s+LID_CLOSED_MIN_ANGLE\s+(\d+)/.exec(cfg);
+  ok('Configuration_adv.h defines LID_CLOSED_MIN_ANGLE', !!m, null);
   ok('the page uses the same angle', m && ev('LID_CLOSED_MIN_DEG') === +m[1], [m && m[1], ev('LID_CLOSED_MIN_DEG')]);
   const g = /#define\s+SPINCOATER_LID_MAX_OPEN_RPM\s+(\d+)/.exec(src);
   ok('and the same RPM threshold', g && ev('SPIN_LID_RPM') === +g[1], [g && g[1], ev('SPIN_LID_RPM')]);

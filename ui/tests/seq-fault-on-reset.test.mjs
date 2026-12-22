@@ -66,7 +66,9 @@ for (const FILE of process.argv.slice(2)) {
     ev('seqSetHomed')(true, 'test');
     ev('seqRunBlock')('uv');
     await flush();
-    ok(tag + ': argon open sent first', last() === 'M42 P42 S1', last());
+    ok(tag + ': the lamp is turned off first (#567)', last() === 'M42 P4 S0', last());
+    answer('M42 P4 S0'); await until(() => last() === 'M42 P42 S1');
+    ok(tag + ': argon open sent next', last() === 'M42 P42 S1', last());
     answer('M42 P42 S1'); await flush();
     ok(tag + ': lamp on sent', last() === 'M42 P4 S1', last());
     answer('M42 P4 S1'); await flush();

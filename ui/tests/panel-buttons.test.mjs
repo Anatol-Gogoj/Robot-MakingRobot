@@ -63,6 +63,8 @@ for (const FILE of process.argv.slice(2)) {
     ev('seqSetHomed')(true, 'test');
     ev('seqRunBlock')('uv');
     await flush();
+    ok('setup: the lamp is turned off first (#567)', wire.at(-1) === 'M42 P4 S0', wire.at(-1));
+    rx('ok'); await until(() => wire.at(-1) === 'M42 P4 S1');
     const n = wire.length;
     ok('setup: lamp on sent', wire.at(-1) === 'M42 P4 S1', wire.at(-1));
     rx('ok'); await flush();
