@@ -168,6 +168,8 @@ def Report():
         hot, ", ".join("%.0f C" % (r + hot) for r in Rooms), ", ".join("%.0f C" % (r + EnclosedRise + hot) for r in Rooms)))
     print("  the last one if the enclosure keeps the outlet's air: %.0f C" % (
         Rooms[-1] + EnclosedRise + hot + UpperHeat("nominal") / SupplyAir))
+    print("  with the outlet fan stopped too: +%.0f K, so %s; machine enclosed: %s" % (
+        both, ", ".join("%.0f C" % (r + both) for r in Rooms), ", ".join("%.0f C" % (r + EnclosedRise + both) for r in Rooms)))
     print("  a supply that gives 500 W with a fan of only 10 CFM blowing in: %.0f C in a %.0f C room, %.0f C enclosed, %.0f C if "
           "the enclosure keeps the outlet's air" % (Rooms[-1] + slow, Rooms[-1], Rooms[-1] + EnclosedRise + slow,
                                                     Rooms[-1] + EnclosedRise + slow + UpperHeat("heavy") / SupplyAir))

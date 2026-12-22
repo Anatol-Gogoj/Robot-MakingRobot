@@ -405,7 +405,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="140.57" y="20.4" font-size="1.4" text-anchor="end">1/16 in aluminum plate on the mid ring; parts at true size. Not in the box: the ODrive (spin coater base), the Pi (operator panel)</text>
 <text x="75.29" y="23.47" font-size="1.2" text-anchor="middle" font-weight="bold">LEFT SIDE</text>
 <text x="75.29" y="119.37" font-size="1.2" text-anchor="middle" font-weight="bold">RIGHT SIDE</text>
-<text x="75.29" y="117.92" font-size="1.2" text-anchor="middle">posts on the plate, mid ring (dashed) under it</text>
+<text x="111" y="117.92" font-size="1.2" text-anchor="middle">posts on the plate, mid ring (dashed) under it</text>
 <text x="16.86" y="24.6" font-size="1.2" font-style="italic">upper plate 457 x 342.9, part of the upper module</text>
 <text x="11.55" y="70.99" font-size="1.3" text-anchor="middle" font-weight="bold" transform="rotate(-90 11.55 70.99)">FRONT</text>
 <text x="139.97" y="70.99" font-size="1.3" text-anchor="middle" font-weight="bold" transform="rotate(-90 139.97 70.99)">BACK</text>

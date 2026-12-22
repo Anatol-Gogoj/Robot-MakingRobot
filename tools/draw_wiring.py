@@ -4007,7 +4007,7 @@ def BarChecks():
     """Raise unless the plates' ground bars hold together on paper: every part BondPoints() lists for a module lands on
     that module's bars as often as it counts, with each plate's PE stud; no bar has more than BarTerms terminals in
     use, no terminal more than BarWiresPerTerm wires, mixed sizes, or company for a BarAlone wire; the links join
-    all of a plate's bars; each bar has BarWireRoom of free floor on its wire side to itself; its screws' tails carry
+    all of a plate's bars; a bar in the 110 VAC compartment keeps MainsGap to its mains parts; each bar has BarWireRoom of free floor on its wire side to itself; its screws' tails carry
     the nut, keep clear of the floor or of what stands under the upper plate (TailRoom()), and its drilled holes keep
     PanelWeb to every hole and slot the plate already has. RunChecks() places the bars themselves. Returns
     {plate: (wires, terminals used, terminals)}."""
@@ -4076,6 +4076,14 @@ def BarChecks():
             gap = math.hypot(max(x0 - px, px - x1, 0.0), max(y0 - py, py - y1, 0.0)) - BarLugR
             if gap < 0:
                 raise ValueError("%s stands %.1f into the %s plate's PE stud's lug" % (b, -gap, plate))
+            if b in MainsBars:                       # PE only, but its screws are bare: the mains duct and the PE blocks aside
+                for s in solids:
+                    a = s["box"]
+                    if s["mains"] and s["kind"] == "part" and s["key"] != "PETerm":
+                        near = math.hypot(max(a[0] - x1, x0 - a[2], 0.0), max(a[1] - y1, y0 - a[3], 0.0))
+                        if near < MainsGap - 1e-9:
+                            raise ValueError("%s stands %.1f from %s; %s wanted from a mains part"
+                                             % (b, near, s["label"] or s["key"], Mm(MainsGap)))
             stud = BarStudGap(b)
             if stud is not None and stud <= 0:
                 raise ValueError("%s's wires leave %.2f to the %s plate's PE stud's lug" % (b, stud, plate))
@@ -6271,7 +6279,8 @@ def PlanFrame(v, deckLabel, upper=False):
         return edge + 1.47 + 1.13 * line if edge < v.Y(BoxW - b) else edge - 0.6 - 1.45 * line
     sh.Text(v.X(BoxD / 2), Band(0.0, 0), "LEFT SIDE", size=1.2, anchor="middle", weight="bold")
     sh.Text(v.X(BoxD / 2), Band(BoxW, 0), "RIGHT SIDE", size=1.2, anchor="middle", weight="bold")
-    sh.Text(v.X(BoxD / 2), Band(BoxW, 1), note, size=1.2, anchor="middle")
+    at = (FanAt[0] + FanSize[0] / 2 + BoxD - Frame) / 2 if upper else BoxD / 2    # behind the outlet fan's outline
+    sh.Text(v.X(at), Band(BoxW, 1), note, size=1.2, anchor="middle")
     sh.Text(v.X(Frame + 4), Band(0.0, 1), deckLabel, size=1.2, italic=True)
     # turned to read upward, a name stands left of its x: both sit 0.6 inside the plate's edge
     sh.Text(v.X(0) + 1.55, v.Y(BoxW / 2), "FRONT", size=1.3, anchor="middle", rot=-90, weight="bold")
