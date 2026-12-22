@@ -138,26 +138,26 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="22.4" y="187.4" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
 <path class="ck" d="M121 187.3 L125 187.3 L125 191.3 L121 191.3 L121 187.3"/>
 <path class="sg" d="M14 192.6 L192.9 192.6"/>
-<rect x="36.5" y="194.2" width="0.36" height="3.4" fill="#DDDDDD" stroke="none"/>
-<rect x="36.86" y="194.2" width="41.22" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M36.86 194.2 L78.08 194.2 L78.08 197.6 L36.86 197.6 L36.86 194.2"/>
-<rect x="78.62" y="194.2" width="15.28" height="3.4" fill="#DDDDDD" stroke="none"/>
+<rect x="36.5" y="194.2" width="57.39" height="3.4" fill="#ffffff" stroke="none"/>
 <path class="sg" d="M36.5 194.2 L93.89 194.2 L93.89 197.6 L36.5 197.6 L36.5 194.2"/>
-<path class="ck" d="M121 193.9 L125 193.9 L125 197.9 L121 197.9 L121 193.9"/>
-<rect x="22.4" y="200.6" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M14 199.2 L192.9 199.2"/>
+<rect x="36.5" y="200.8" width="0.36" height="3.4" fill="#DDDDDD" stroke="none"/>
+<rect x="36.86" y="200.8" width="39.37" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M36.86 200.8 L76.23 200.8 L76.23 204.2 L36.86 204.2 L36.86 200.8"/>
+<rect x="76.78" y="200.8" width="17.12" height="3.4" fill="#DDDDDD" stroke="none"/>
+<path class="sg" d="M36.5 200.8 L93.89 200.8 L93.89 204.2 L36.5 204.2 L36.5 200.8"/>
 <path class="ck" d="M121 200.5 L125 200.5 L125 204.5 L121 204.5 L121 200.5"/>
-<path class="sg" d="M14 205.8 L192.9 205.8"/>
-<rect x="36.5" y="207.4" width="0.36" height="3.4" fill="#DDDDDD" stroke="none"/>
-<rect x="36.86" y="207.4" width="39.37" height="3.4" fill="#99DDFF" stroke="none"/>
-<path class="sg" d="M36.86 207.4 L76.23 207.4 L76.23 210.8 L36.86 210.8 L36.86 207.4"/>
-<rect x="76.78" y="207.4" width="17.12" height="3.4" fill="#DDDDDD" stroke="none"/>
-<path class="sg" d="M36.5 207.4 L93.89 207.4 L93.89 210.8 L36.5 210.8 L36.5 207.4"/>
+<rect x="22.4" y="207.2" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
 <path class="ck" d="M121 207.1 L125 207.1 L125 211.1 L121 211.1 L121 207.1"/>
-<rect x="22.4" y="213.8" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M14 212.4 L192.9 212.4"/>
+<rect x="36.5" y="214" width="0.36" height="3.4" fill="#DDDDDD" stroke="none"/>
+<rect x="36.86" y="214" width="46.64" height="3.4" fill="#99DDFF" stroke="none"/>
+<path class="sg" d="M36.86 214 L83.5 214 L83.5 217.4 L36.86 217.4 L36.86 214"/>
+<rect x="84.04" y="214" width="9.85" height="3.4" fill="#DDDDDD" stroke="none"/>
+<path class="sg" d="M36.5 214 L93.89 214 L93.89 217.4 L36.5 217.4 L36.5 214"/>
 <path class="ck" d="M121 213.7 L125 213.7 L125 217.7 L121 217.7 L121 213.7"/>
-<path class="sg" d="M14 219 L192.9 219"/>
-<rect x="36.5" y="220.6" width="57.39" height="3.4" fill="#ffffff" stroke="none"/>
-<path class="sg" d="M36.5 220.6 L93.89 220.6 L93.89 224 L36.5 224 L36.5 220.6"/>
+<rect x="22.4" y="220.4" width="4.6" height="3.8" fill="#99DDFF" stroke="none"/>
+<path class="ck" d="M121 220.3 L125 220.3 L125 224.3 L121 224.3 L121 220.3"/>
 <path class="sg" d="M14 225.6 L192.9 225.6"/>
 <rect x="36.5" y="227.2" width="57.39" height="3.4" fill="#ffffff" stroke="none"/>
 <path class="sg" d="M36.5 227.2 L93.89 227.2 L93.89 230.6 L36.5 230.6 L36.5 227.2"/>
@@ -165,7 +165,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect class="bx" x="122.9" y="238.4" width="70" height="21.5"/>
 <text x="14" y="17" font-size="4.2" font-weight="bold">Cut list, continued</text>
 <text x="14" y="266.4" font-size="2.8" font-weight="bold">Page 2 of 2</text>
-<text x="192.9" y="266.4" font-size="2.1" text-anchor="end">RMR control box, sheet 6: cut list, 2020 and DIN rails. Issues #360 and #395.</text>
+<text x="192.9" y="266.4" font-size="2.1" text-anchor="end">RMR control box, sheet 6: cut list, 2020 and DIN rails. Issues #360, #395 and #571.</text>
 <text x="14" y="24" font-size="3" font-weight="bold">P. Operator panel frame: 2020, from the same sticks</text>
 <text x="14" y="28.2" font-size="2.2">10 pieces, 1816 mm in all, from 2 sticks, P1 to P2. Kerf allowed 3 mm a cut, squaring cut 2 mm a stick. Pieces in cutting order, longest first; the bar</text>
 <text x="14" y="31" font-size="2.2">draws each stick to scale.</text>
@@ -234,8 +234,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="146" y="78.9" font-size="2">tap M5 back end; front end on 2 corner</text>
 <text x="146" y="81.3" font-size="2">brackets</text>
 <text x="14" y="87.7" font-size="3" font-weight="bold">R. DIN rails: from the aluminum rails on hand, 4 x 450.85 mm (17.75 in) and 4 x 317.5 mm (12.5 in)</text>
-<text x="14" y="91.9" font-size="2.2">12 pieces, 2070.5 mm in all, from 6 rails, L1, L2, L3, L4, S1, S2; S3 and S4 stay whole as spares. Kerf allowed 3 mm a cut, squaring cut 2 mm a rail. Pieces</text>
-<text x="14" y="94.7" font-size="2.2">in cutting order, longest first; the bars draw every rail to one scale, so a short rail draws short.</text>
+<text x="14" y="91.9" font-size="2.2">12 pieces, 2100.5 mm in all, from 6 rails, L1, L2, L3, L4, S2, S3; S4 stays whole as spare. Kerf allowed 3 mm a cut, squaring cut 2 mm a rail. Pieces in</text>
+<text x="14" y="94.7" font-size="2.2">cutting order, longest first; the bars draw every rail to one scale, so a short rail draws short.</text>
 <text x="14" y="98.9" font-size="2.3" font-weight="bold">Rail</text>
 <text x="23" y="98.9" font-size="2.3" font-weight="bold">Cut</text>
 <text x="29.5" y="98.9" font-size="2.3" font-weight="bold">Qty</text>
@@ -338,36 +338,36 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="118" y="190.2" font-size="2.5" text-anchor="end">1 5/8</text>
 <text x="146" y="190" font-size="2">file square, deburr</text>
 <text x="14" y="197" font-size="3" font-weight="bold">S1</text>
-<text x="57.47" y="196.7" font-size="2" text-anchor="middle">1</text>
-<text x="126.2" y="196.7" font-size="2.1">squaring cut</text>
-<text x="146" y="196.7" font-size="2.1">12.5 in rail; drop 84.5 mm (3.33 in); kerf 1 x 3</text>
-<text x="24.7" y="203.4" font-size="2.5" text-anchor="middle">1</text>
-<text x="29.5" y="203.4" font-size="2.5">1 x</text>
-<text x="36.5" y="203.4" font-size="2.5">Lower deck, 24 V rail</text>
-<text x="90" y="203.4" font-size="2.7" text-anchor="end" font-weight="bold">228</text>
-<text x="102" y="203.4" font-size="2.5" text-anchor="end">8.98</text>
-<text x="118" y="203.4" font-size="2.5" text-anchor="end">8 31/32</text>
-<text x="146" y="203.2" font-size="2">file square, deburr</text>
-<text x="14" y="210.2" font-size="3" font-weight="bold">S2</text>
-<text x="56.55" y="209.9" font-size="2" text-anchor="middle">1</text>
-<text x="126.2" y="209.9" font-size="2.1">squaring cut</text>
-<text x="146" y="209.9" font-size="2.1">12.5 in rail; drop 94.7 mm (3.73 in); kerf 1 x 3</text>
-<text x="24.7" y="216.6" font-size="2.5" text-anchor="middle">1</text>
-<text x="29.5" y="216.6" font-size="2.5">1 x</text>
-<text x="36.5" y="216.6" font-size="2.5">Upper deck, logic rail</text>
-<text x="90" y="216.6" font-size="2.7" text-anchor="end" font-weight="bold">217.8</text>
-<text x="102" y="216.6" font-size="2.5" text-anchor="end">8.57</text>
-<text x="118" y="216.6" font-size="2.5" text-anchor="end">8 9/16</text>
-<text x="146" y="216.4" font-size="2">file square, deburr</text>
-<text x="14" y="223.4" font-size="3" font-weight="bold">S3</text>
-<text x="65.2" y="223.1" font-size="2" text-anchor="middle">spare, 317.5 mm (12.5 in): do not cut</text>
-<text x="121" y="223.1" font-size="2.1">keep whole</text>
+<text x="65.2" y="196.7" font-size="2" text-anchor="middle">was cut to 228, not used now</text>
+<text x="121" y="196.7" font-size="2.1">left over: the 24 V rail is S3's piece since issue #571</text>
+<text x="14" y="203.6" font-size="3" font-weight="bold">S2</text>
+<text x="56.55" y="203.3" font-size="2" text-anchor="middle">1</text>
+<text x="126.2" y="203.3" font-size="2.1">squaring cut</text>
+<text x="146" y="203.3" font-size="2.1">12.5 in rail; drop 94.7 mm (3.73 in); kerf 1 x 3</text>
+<text x="24.7" y="210" font-size="2.5" text-anchor="middle">1</text>
+<text x="29.5" y="210" font-size="2.5">1 x</text>
+<text x="36.5" y="210" font-size="2.5">Upper deck, logic rail</text>
+<text x="90" y="210" font-size="2.7" text-anchor="end" font-weight="bold">217.8</text>
+<text x="102" y="210" font-size="2.5" text-anchor="end">8.57</text>
+<text x="118" y="210" font-size="2.5" text-anchor="end">8 9/16</text>
+<text x="146" y="209.8" font-size="2">file square, deburr</text>
+<text x="14" y="216.8" font-size="3" font-weight="bold">S3</text>
+<text x="60.18" y="216.5" font-size="2" text-anchor="middle">1</text>
+<text x="126.2" y="216.5" font-size="2.1">squaring cut</text>
+<text x="146" y="216.5" font-size="2.1">12.5 in rail; drop 54.5 mm (2.15 in); kerf 1 x 3</text>
+<text x="24.7" y="223.2" font-size="2.5" text-anchor="middle">1</text>
+<text x="29.5" y="223.2" font-size="2.5">1 x</text>
+<text x="36.5" y="223.2" font-size="2.5">Lower deck, 24 V rail</text>
+<text x="90" y="223.2" font-size="2.7" text-anchor="end" font-weight="bold">258</text>
+<text x="102" y="223.2" font-size="2.5" text-anchor="end">10.16</text>
+<text x="118" y="223.2" font-size="2.5" text-anchor="end">10 5/32</text>
+<text x="146" y="223" font-size="2">file square, deburr</text>
 <text x="14" y="230" font-size="3" font-weight="bold">S4</text>
 <text x="65.2" y="229.7" font-size="2" text-anchor="middle">spare, 317.5 mm (12.5 in): do not cut</text>
 <text x="121" y="229.7" font-size="2.1">keep whole</text>
 <text x="124.9" y="243" font-size="3" font-weight="bold">Cut list, 2020 and DIN rails</text>
 <text x="124.9" y="246.8" font-size="2">Sheet 6. US Letter, portrait, 100 %, both sides.</text>
-<text x="124.9" y="249.55" font-size="2">Bars to scale per section. Drawn 2026-12-06.</text>
-<text x="124.9" y="252.3" font-size="2">Issues #360, #395 (DIN stock). Not yet cut.</text>
+<text x="124.9" y="249.55" font-size="2">Bars to scale per section. Drawn 2026-12-06, revised 2026-12-22.</text>
+<text x="124.9" y="252.3" font-size="2">Issues #360, #395, #571. S3 is the one rail still to cut.</text>
 <text x="124.9" y="255.05" font-size="2">Same nests as sheet 4 and bom_frame.csv.</text>
 </svg>

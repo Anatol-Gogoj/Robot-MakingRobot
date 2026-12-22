@@ -517,7 +517,8 @@ def BuildSchematic():
 
     # ------------------------------------------------ FB1 and its loads
     fb1Drops = [(118, "F1-1", ""), (142, "F1-2", "3 A"), (166, "F1-3", "3 A"),
-                (190, "F1-4", "3 A"), (210, "F1-5", "3 A"), (230, "F1-6", "")]
+                (190, "F1-4", "3 A"), (210, "F1-5", "3 A"),
+                (230, "F1-%d" % FanFuse, "%s A" % FuseAmps["FB1"][FanFuse - 1])]
     sh.Text(104, 23.3, "FB1", size=2.4, weight="bold", fill=TolBlue)
     sh.Text(104, 25.6, "12-way", size=1.6)
     for x, name, amp in fb1Drops:
@@ -551,6 +552,12 @@ def BuildSchematic():
     Tag(sh, 206.0, 30.2, "F1-5", "va")
     sh.Text(204.5, 34.0, "to E-stop latch", size=1.6)
     sh.Text(204.5, 36.0, "(rung B)", size=1.6)
+    sh.Wire([(230, 26.0), (230, 28.0)], "va")        # the outlet fan of the upper bay (issue #571, ADR-0044)
+    sh.Rect(223, 28.0, 14, 8.5, "bx")
+    sh.Text(230, 31.4, "outlet fan", size=1.7, anchor="middle", weight="bold")
+    sh.Text(230, 34.4, "24 V, 80 mm", size=1.6, anchor="middle")
+    sh.Wire([(230, 36.5), (230, 39.0)], "zp")
+    sh.Text(230, 41.2, "to 0V-P 2", size=1.6, anchor="middle")
 
     # S bar
     sh.Wire([(108.8, sY), (236, sY)], "zp")
@@ -1048,7 +1055,7 @@ def BuildSchematic():
     TitleBlock(sh, 256, 186, 92, 21.5, [
         "RMR control panel: wiring schematic",
         "Sheet 1. Legal 14 x 8.5 in, landscape. Print at 100 %.",
-        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-14, revised 2026-12-17 (#546).",
+        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-14, revised 2026-12-22 (#571).",
         "Status: design, not yet wired or tested on the machine.",
         "Sheets 2A and 2B show the same circuits on the two decks.",
     ])
@@ -1492,6 +1499,8 @@ def SlotWires():
              "ground bar GB1 to GB4: the decks' PE link"),
             (2, "va", "FB1.3", "12 V DC-DC.+Vin", "F1-3 to the 12 V DC-DC +Vin (screen supply)"),
             (2, "zp", "Star S.P12", "12 V DC-DC.-Vin", "12 V DC-DC -Vin to star S"),
+            (2, "va", "FB1.%d" % FanFuse, "fan", "F1-%d to the outlet fan +" % FanFuse),
+            (2, "zp", "0V-P 2.FN", "fan", "0V-P 2 to the outlet fan -"),
             (2, "lv", "LF", "12 V DC-DC.+Vo", "screen +12 V: the plug's pigtail, via the lower front grommet"),
             (2, "zl", "LF", "12 V DC-DC.-Vo", "screen 12 V return, isolated: the same pigtail"),
             (2, "sg", "LB", "MEGA.17", "J11: Mega 17 (RX2) from the ODrive's TX, via the lower back grommet"),
@@ -1518,29 +1527,30 @@ def LowerWiring(d):
     lo = LowerRails()
     r24, sp, k2, k1 = lo["24 V"], B["servo PSU"], B["K2"], B["K1"]
     r24a0, r24a1 = r24["a0"], r24["a1"]   # the rail as cut (issue #395): 47.9 mm longer at the back than its parts
-    # The floor behind the 24 V rail as cut (issue #395) holds the two ground bars (issue #546), side by side in front
-    # of slot 2: the channel runs between the rail's end and theirs, and past them, behind slot 2, a lane toward slot 1
+    # The floor behind the 24 V rail as cut holds ground bar GB1 at its back edge (issue #571): the channel between the
+    # rail's end and the bar's wires goes up to slots 2 and 1. GB2 stands in the 110 VAC compartment, at its front edge,
+    # and its wires reach it along the strip in front of it
     gb1, gb2 = BarBox("GB1"), BarBox("GB2")
     chan = (r24a1, gb1[0] - 1.5)
     if chan[1] - chan[0] < BackChanMin:
-        raise ValueError("lower deck: the channel between the 24 V rail and the ground bars is %s wide, %s wanted"
+        raise ValueError("lower deck: the channel between the 24 V rail and ground bar GB1 is %s wide, %s wanted"
                          % (Mm(chan[1] - chan[0]), Mm(BackChanMin)))
-    past = k2[1] + 63.0
+    past = CableSlots[0][1] - 4.0
     s1, s2, s3 = CableSlots
     u = dict((k, uu) for _, uu, _, k in CableEntries)
     # lanes: the duct between the fuse rail and the 24 V row runs on (free) to the back ring; free
-    # channels in front of the 24 V row, along its top, in the channel at its end, past the ground bars toward slots 2
-    # and 1, and between the two bars for their own wires; the mains duct, and the strips each side of the 110 V rail
+    # channels in front of the 24 V row, along its top, in the channel at its end and across it at slots 2 and 1, and
+    # the strip in front of GB2 for its PE wires; the mains duct, and the strips each side of the 110 V rail
     d.AddLane("duct", (In, low[1], BoxD - Frame, low[3]), "x")
     d.AddLane("front", (In, low[3], r24a0, MainsZoneY), "y")
     d.AddLane("slot 3", (In, s3[1], r24a0, s3[3]), "x")
     d.AddLane("top", (In, k2[3], r24a1, MainsZoneY), "x")
     d.AddLane("channel", (chan[0], low[3], chan[1], MainsZoneY), "y")
-    d.AddLane("slot 1", (r24a1, past, sp[0] - 8.0, MainsZoneY), "x")
-    d.AddLane("slot 2", (r24a1, s2[1], s2[2], s2[3]), "x")
-    d.AddLane("bars", (r24a1, gb1[3], gb1[2], gb2[1]), "x")
-    d.AddLane("mains duct", (mains[0], past, mains[2], mains[3]), "y")
-    d.AddLane("mains front", (mains[2], PsuY0, Out, k1[1]), "x")
+    d.AddLane("slot 1", (r24a1, past, chan[1], k2[3]), "x")
+    d.AddLane("slot 2", (r24a1, s2[1], chan[1], s2[3]), "x")
+    d.AddLane("PE strip", (mains[0], MainsZoneY, gb2[2], gb2[1]), "x")
+    d.AddLane("mains duct", (mains[0], k2[3], mains[2], mains[3]), "y")
+    d.AddLane("mains front", (mains[2], gb2[3], Out, k1[1]), "x")
     d.AddLane("mains back", (mains[2], k1[3], Out, PsuY1), "x")
     d.AddLane("back", (Out, PsuY0, BoxD, PsuY1), "y")
     # issue #277: the operator panel's feeds leave by the lower front grommet, from the channel in front of the 24 V
@@ -1568,7 +1578,9 @@ def LowerWiring(d):
     d.Face("FB2", "y1", "duct", out12 + ["IN"], [""] * 12 + ["IN"])
     d.Part("FB1", B["FB1"], ["FB1  12-way", "+24 V always on"], size=1.7, at=(0.5, 0.42))
     d.Face("FB1", "y1", "duct", ["IN"] + out12, ["IN"] + [""] * 12)
-    d.Part("K2", k2, ["K2", "BMC7-25U", "coil 24 V"], size=1.6)
+    d.Part("K2", k2, ["K2", "BMC7-25U today,", "coil 24 V;", "place 53.5 wide", "(#570), clip", "to the back"], size=1.4)
+    d.Part("KS", B["KS"], ["KS"], size=1.0, dashed=True)
+    d.Part("K3", B["K3"], ["K3", "place kept for", "the second", "contactor (#570)"], size=1.4, dashed=True)
     d.Face("K2", "y0", "duct", ["2", "4", "6", "8", "A2"])
     d.Face("K2", "y1", "top", ["1", "3", "5", "7", "A1"])
     d.Part("F3", B["F3"], ["F3", "RT18-32", "3-pole"], size=1.4, dashed=True)
@@ -1583,7 +1595,7 @@ def LowerWiring(d):
     d.Face("0V-P", "y1", "top", zp1, [""] * len(zp1))
     d.Part("0V-P 2", B["0V-P 2"], ["0V-P 2"], size=1.35, rot=-90)
     d.Face("0V-P 2", "y0", "duct", ["IN", "OD"], ["in", ""])
-    zp2 = ["UV", "V", "T"] + [ax for ax in DriveAxes if ax in ZpTwoAxes]
+    zp2 = ["UV", "V", "T", "FN"] + [ax for ax in DriveAxes if ax in ZpTwoAxes]
     d.Face("0V-P 2", "y1", "top", zp2, [""] * len(zp2))
     d.Part("servo PSU", sp, ["Servo PSU", "DDR-30G-5", "5.4 V"], size=1.3)
     d.Face("servo PSU", "y0", "duct", ["IN+", "IN-", "OUT+", "OUT-"], ["+24", "0V", "+5.4V", "0V"])
@@ -1604,9 +1616,9 @@ def LowerWiring(d):
     d.Block("X0", B["X0"], ["L", "L", "N", "N", "PE"], "mains front", "mains back", bridges=[(0, 1), (2, 3)],
             title="X0", note="mains in")
     ways = [str(i + 1) for i in range(BarTerms)]
-    for key, face in (("GB1", "y1"), ("GB2", "y0")):
-        d.Part(key, B[key], [key], size=1.2, dashed=True)
-        d.Face(key, face, "bars", ways, ways, size=0.8, pad=0.04)
+    for key, face, lane in (("GB1", "x0", "channel"), ("GB2", "y0", "PE strip")):
+        d.Part(key, B[key], [key], size=1.2, rot=0 if GroundBars[key][3] else -90, dashed=True)
+        d.Face(key, face, lane, ways, ways, size=0.8, pad=0.04)
     sens = ["S%d" % (i + 1) for i in range(HubCables)]
     d.Part("hub", hub, ["sensor hub", "DIN carrier", "(ADR-0027)"], size=1.3, dashed=not PartSize["Hub"][3])
     d.Face("hub", "y1", "hub", sens + ["USB"], [s[1:] for s in sens] + ["USB"])
@@ -1720,6 +1732,7 @@ def UpperWiring(d):
     d.Exit("UF", "front", "front", u["UF"] - 21.0, u["UF"] + 21.0)
     d.Exit("UR", "right wall", "right", u["UR"] - 21.0, u["UR"] + 21.0)
     d.Exit("UB", "behind", "back", u["UB"] - 21.0, u["UB"] + 21.0)
+    d.Exit("fan", "right wall", "right", FanAt[0] - 8.0, FanAt[0] + 8.0)      # the outlet fan's leads, up the wall
 
     # field rail
     ng = len(GantryEndstops)
@@ -1831,7 +1844,10 @@ def UpperWiring(d):
     W("pe", "GB3.%d" % BarTerm("GB3", "bars"), "GB4.%d" % BarTerm("GB4", "bars"))
     W("pe", "GB4.%d" % BarTerm("GB4", "bars"), "GB5.%d" % BarTerm("GB5", "bars"))
     for slot, cls, a, b, _ in SlotWires():
-        W(cls, "S%d" % slot, b)
+        if b == "fan":
+            d.Out(cls, "S%d" % slot, "fan")
+        else:
+            W(cls, "S%d" % slot, b)
     return d
 
 
@@ -1933,6 +1949,8 @@ def DeckExits(d, notes):
         marks += [("inlet", "back", MainsCuts[InletName][0][0] - MainsCuts[InletName][1][1] / 2,
                    MainsCuts[InletName][0][0] + MainsCuts[InletName][1][1] / 2),
                   ("gland", "back", DoorGland[0] - DoorGland[1] / 2, DoorGland[0] + DoorGland[1] / 2)]
+    else:
+        marks.append(("fan", "right", FanAt[0] - FanHole / 2, FanAt[0] + FanHole / 2))
     for key, wall, a, b in marks:
         if wall in ("left", "right"):
             y = M.Y(0.0) - 0.9 if wall == "left" else M.Y(BoxW)
@@ -2040,6 +2058,7 @@ def DeckSheet(deck):
     MainsWireChecks(d)
     if deck == "lower":
         BackChannel(d)
+        MainsBarStrips(d)
     d.Draw()
     CrossChecks(d)
     return sh, d, use, bands
@@ -2080,10 +2099,10 @@ def CrossChecks(d):
 
 
 def BackChannel(d):
-    """(wires, stack height, limit) in the channel between the 24 V rail and the ground bars, at its fullest place
-    beside them: the wires sheet 2A draws through that place and every other PE wire of the two bars, as if all of them
-    came this way. Raises if the stack rises over the bars' wire screws, where it would cover them."""
-    L, y0, y1 = d.Lanes["channel"], BarBox("GB1")[1], BarBox("GB2")[3]
+    """(wires, stack height, limit) in the channel between the 24 V rail and ground bar GB1, at its fullest place
+    beside it: the wires sheet 2A draws through that place and every other PE wire of the bar, as if all of them
+    came this way. Raises if the stack rises over the bar's wire screws, where it would cover them."""
+    L, y0, y1 = d.Lanes["channel"], BarBox("GB1")[1], BarBox("GB1")[3]
     spans = []
     for w in d.Wires:
         if "channel" in w["path"]:
@@ -2093,8 +2112,9 @@ def BackChannel(d):
     at = [d.M.Y(y0 + (y1 - y0) * i / 40) for i in range(41)]
     drawn = max(([w for lo, hi, w in spans if lo <= y <= hi] for y in at), key=lambda ws: sum(WireOD[w["cls"]] ** 2
                                                                                         for w in ws))
-    here = sum(1 for w in d.Wires for e in (w["a"], w["b"]) if e.split(".")[0] in BarsOn("base"))
-    rest = sum(len(t) for b in BarsOn("base") for t in BarLandings[b]) - here
+    bars = [b for b in BarsOn("base") if b not in MainsBars]      # GB2's wires keep to the strip in front of it
+    here = sum(1 for w in d.Wires for e in (w["a"], w["b"]) if e.split(".")[0] in bars)
+    rest = sum(len(t) for b in bars for t in BarLandings[b]) - here
     n = len(drawn) + rest
     r24, x1 = LowerRails()["24 V"], BarBox("GB1")[0] - 1.5
     floor, over = x1 - r24["a1"], x1 - r24["need"][1]
@@ -2102,9 +2122,28 @@ def BackChannel(d):
     low = floor * DinRailH
     h = area / floor if area <= low else DinRailH + (area - low) / over
     if h > MountedH("GndBar"):
-        raise ValueError("%d wires stack %.1f high in the channel beside the ground bars, over their %s"
+        raise ValueError("%d wires stack %.1f high in the channel beside ground bar GB1, over its %s"
                          % (n, h, Mm(MountedH("GndBar"))))
     return n, h, MountedH("GndBar")
+
+
+def MainsBarStrips(d):
+    """((wires, stack height), (wires, stack height), limit) on each side of ground bar GB2: all its PE wires in the
+    strip in front of it, as if every one ran the whole strip, and the 110 VAC lane's wires between it and K1, at the
+    fullest place beside it. Raises if a stack rises over the bar's wire screws."""
+    x0, y0, x1, y1 = BarBox("GB2")
+    front = max(s["box"][3] for s in DeckSolids() if s["deck"] == "lower" and s["box"][3] <= y0
+                and s["box"][0] < x1 and x0 < s["box"][2])
+    lane, limit, out = d.Lanes["mains front"], MountedH("GndBar"), []
+    beside = max((sum(1 for u in lane.Used for lo, hi, _ in u if lo <= d.M.X(x0 + (x1 - x0) * i / 40) <= hi)
+                  for i in range(41)))
+    for n, wide, what in ((sum(len(t) for t in BarLandings["GB2"]), y0 - front, "PE wires in front of"),
+                          (beside, lane.Real[3] - lane.Real[1], "110 VAC lane wires behind")):
+        h = n * WireOD["pe"] ** 2 / ChanFill / wide
+        if h > limit:
+            raise ValueError("%d %s ground bar GB2 stack %.1f high, over its %s" % (n, what, h, Mm(limit)))
+        out.append((n, h))
+    return out[0], out[1], limit
 
 
 def MainsWireChecks(d):
@@ -2120,6 +2159,7 @@ def MainsWireChecks(d):
             raise ValueError("low-voltage wire %s to %s runs in the 110 VAC compartment" % (w["a"], w["b"]))
 
 
+FanFuse = 8                        # the outlet fan's slot on FB1: always on, so it goes on cooling after an E-stop
 ExitNotes = {
     "LF": ["LF, lower front", "to the operator panel: Pi 5 V, screen 12 V,", "the E-stop loop (door cable from X2),",
            "sensor hub USB"],
@@ -2131,13 +2171,14 @@ ExitNotes = {
     "ULM": ["ULM", "the strip motors A and U"],
     "UF": ["UF, upper front", "to the operator panel: Mega USB, Pi GPIO", "to the tower SSRs, camera USB"],
     "UR": ["UR: the gantry and syringe block motors", "X, Y1, Y2, Z, B, C; the gantry PE trunk"],
+    "fan": ["outlet fan, inside the wall over the shield bar", "F1-%d, 1 A, always on; - to 0V-P 2" % FanFuse],
     "UB": ["UB, upper back", "X4 to X7: endstops, servos, lid", "and valve, tower; camera"],
 }
 FuseUse = {"FB2": ["X", "Y1", "Y2", "Z", "A", "B", "C", "ODrive", "servo", "UV", "valve", "U"],
-           "FB1": ["spare", "5 V PSU", "12 V DC-DC", "tower", "latch", "spare", "spare", "spare", "spare", "spare", "spare",
+           "FB1": ["spare", "5 V PSU", "12 V DC-DC", "tower", "latch", "spare", "spare", "fan", "spare", "spare", "spare",
                    "spare"]}
 FuseAmps = {"FB2": ["5", "5", "5", "5", "5", "5", "5", "10", "3", "2", "2", "5"],
-            "FB1": ["", "3", "3", "3", "3", "", "", "", "", "", "", ""]}
+            "FB1": ["", "3", "3", "3", "3", "", "", "1", "", "", "", ""]}
 # Spare fuse slots granted to another subsystem, not drawn yet: {(module, slot): (use, lead, issue)}. Each
 # must be a "spare" in FuseUse (InterfaceChecks()). FB1 stays live through the E-stop (K2 drops only FB2).
 ReservedFuses = {("FB1", 1): ("library beam supply, 24 V: NPN open-collector beams", "mask library", "#275")}
@@ -2166,7 +2207,7 @@ def WireNotes(deck):
         return common + [
             "Mains duct: a separator between the 110 VAC wires and the PSU's DC and PE leads. Every 110 VAC",
             "terminal finger-safe or covered (ADR-0013). Fuses: F3-1 25 A and F3-2 10 A (10 x 38 mm, DC),",
-            "F2-1 to F2-7 and F2-12 5 A, F2-8 10 A, F2-9 3 A, F2-10 and F2-11 2 A; F1-2 to F1-5 3 A; F0 1 A T.",
+            "F2-1 to F2-7 and F2-12 5 A, F2-8 10 A, F2-9 3 A, F2-10 and F2-11 2 A; F1-2 to F1-5 3 A, F1-%d 1 A; F0 1 A T." % FanFuse,
             "The PSU's terminal order is assumed. J11 runs in this duct beside the 24 V feeds to LB (ADR-0031): a",
             "shielded 3-core from slot 2, its drain to GB1 at the box end only.",
             "INLET: UNPLUG THE CORD before reaching in: with Q0 off its C14 pins and factory links stay live, and the links",
@@ -2220,7 +2261,7 @@ def BuildDeckWiring(deck):
         "RMR control panel: %s deck wiring" % deck,
         "Sheet 2%s (2%s: %s deck). Legal 14 x 8.5 in, landscape, 100 %%." % (("A", "B", "upper") if lower else
                                                                             ("B", "A", "lower")),
-        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-19 (issue #164), revised 2026-12-17 (#546).",
+        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-19 (issue #164), revised 2026-12-22 (#571).",
         "Status: design, not yet built or tested.",
         "Circuits: sheet 1. Positions: sheet 3. Frame and PE: sheet 4.",
     ])
@@ -2249,11 +2290,12 @@ NameParts = [
                "to FB1, F3-3 spare", "24 V rail"),
         ("K2", "24 V contactor BMC7-25U: 1-2 and 3-4 in series feed FB2, 5-6 seal in, 7-8 tell Mega pin 43 "
                "that motor power is on", "24 V rail"),
+        ("K3, KS", "places only: contactor, sense relay (#570)", "24 V rail"),
         ("star S", "the 0 V star at the PSU's -V; the only 0 V to PE bond", "24 V rail"),
         ("0V-P 1, 2", "0 V power buses, linked: drivers, ODrive, K2 coil, loads", "24 V rail"),
         ("servo PSU", "Mean Well DDR-30G-5 at 5.4 V for the gripper and lid servos, -Vo tied to -Vin", "24 V row, back"),
         ("5 V PSU", "Mean Well DDR-30G-5, set for 5.1 V at the Pi: feeds the Pi at the operator panel", "24 V row, back"),
-        ("GB1, GB2", "ground bars, Square D PK7GTA, on the base plate", "in front of slot 2"),
+        ("GB1, GB2", "ground bars, Square D PK7GTA, on the base plate", "slot 2; by K1"),
         ("sensor hub", "USB sensor hub on its DIN carrier (ADR-0027): sensor cables and SDP810 tubes by LB, USB "
                        "by LF; PE-H, two USLKG 5, takes their drains", "hub rail, behind FB1"),
     ]),
@@ -2266,7 +2308,7 @@ NameParts = [
         ("X5", "servos: V+ (5.4 V), 0 V and signal for the gripper and lid", "field rail"),
         ("X6", "lid (UV array, switch S5) and the argon valve", "field rail"),
         ("X7", "status tower: red, amber, green, buzzer, common", "field rail"),
-        ("X8", "spare (was the screen supply and the home button)", "field rail"),
+        ("X8", "spare", "field rail"),
         ("Mega", "Arduino Mega 2560 on a screw shield; runs on the Pi's USB", "logic rail"),
         ("0V-S", "signal 0 V bus, 10 linked: driver COMs, Mega GND, endstops", "logic rail"),
         ("0V-S2", "second 0V-S group: SSR input returns, S5 return", "logic rail"),
@@ -2277,11 +2319,12 @@ NameParts = [
         ("buzzer", "DC SSR: Pi GPIO %s switches the tower's buzzer" % Gpio("buzzer"), "SSR rail"),
         ("X ... C", "TB6600 drivers: X, Y1, Y2 (follows Y), Z, A (filter feed), B (syringe height), "
                     "C (syringe)", "drivers rail"),
-        ("U", "TB6600 driver of the mask library elevator (U axis, issue #264), on F2-12", "drivers rail"),
+        ("U", "TB6600 of the mask library elevator, on F2-12", "drivers rail"),
         ("shield bar", "Siemens EC2GB152: a terminal for each motor cable's drain wire, bonded to PE", "beside the motor duct"),
         ("GB3", "ground bar, Square D PK7GTA, on the upper plate", "front right corner"),
         ("GB4, GB5", "ground bars, the same", "behind back run"),
         ("12 V DC-DC", "Mean Well DDR-60G-12, isolated: 12 V for the screen, fed by F1-3", "behind slot 2"),
+        ("fan", "80 mm 24 V fan, blows out; F1-%d, 0V-P 2" % FanFuse, "right wall"),
     ]),
     ("Outside the box (sheet 1)", [
         ("S1, H1", "panel knob that switches K1 on; H1 its lamp, lit while K1 is in", "operator panel"),
@@ -2312,7 +2355,7 @@ NameEntries = [
     ("inlet", "IEC inlet with its 15 A breaker Q0, back panel"),
     ("gland", "M20 gland, back panel: door 110 V cable"),
     ("slot 1", "upper plate: driver +V and 0 V"),
-    ("slot 2", "upper plate: SSR feeds, returns, servo 5.4 V, PE link, 12 V DC-DC, J11"),
+    ("slot 2", "upper plate: SSR feeds, returns, servo 5.4 V, PE link, 12 V DC-DC, fan, J11"),
     ("slot 3", "upper plate: E-stop latch, pin 43, door cable"),
 ]
 
@@ -2529,7 +2572,7 @@ def BuildNomenclature():
     TitleBlock(sh, 256, 186, 92, 21.5, [
         "RMR control panel: names and terminals",
         "Sheet 2C (2A, 2B: the decks; 2D: the panel). Legal 14 x 8.5 in, 100 %.",
-        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-20 (issue #171), revised 2026-12-17.",
+        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-20 (issue #171), revised 2026-12-22.",
         "Status: design, not yet built or tested.",
         "Circuits: sheet 1. Positions: sheet 3. Wiring: sheets 2A, 2B.",
     ])
@@ -3281,6 +3324,12 @@ PartSize = {
                                                  # drawing: 0.24 x 3.47 x 2.79 in
     "K1": (36.1, 82.0, 65.0, True, "rail"),      # BAOMAIN HC1-63, B01J1RFZSY: 1.42 x 3.23 x 2.56 in
     "K2": (36.1, 85.1, 68.1, True, "rail"),      # BAOMAIN BMC7-25U, B0F9YJLLNB: 1.42 x 3.35 x 2.68 in
+    "Ctr": (53.5, 90.0, 68.1, True, "rail"),     # the place kept for each E-stop contactor of issue #570: a 40 or 63 A
+                                                 # Finder 22.44 or 22.64, 53.5 x 90 (95.8 with its clip out), 56.7 over
+                                                 # the rail (data sheet S22EN, XII-2026, p. 14). K2's BMC7-25U, on hand,
+                                                 # is smaller but taller: the place takes its 68.1
+    "KS": (6.2, 88.0, 76.0, False, "rail"),      # the place kept for #570's motor power sense relay, a Finder 38.51:
+                                                 # 6.2 wide (S38EN, I-2026, p. 5); the rest assumed, like the SSRs
     "FB1": (153.0, 47.8, 43.2, True, "rail"),    # 12-way like FB2: the 2026-09-14 order brought two
                                                  # 12-position modules, not the 6-way (issue #158)
     "FB2": (153.0, 47.8, 43.2, True, "rail"),    # OONO 12-way, B08PT47SFD drawing
@@ -3389,7 +3438,7 @@ BundleGap = 42.0
 # of both rails, 66 tall, so a 106 bay. At 85.5 that window is 45.5 tall: no 50 mm grommet fits a lower
 # wall, and the flat PSU's 65 mm fan face sits partly behind the rings. ADR-0011 records the change
 # from ADR-0010's 78.6.
-LowerKeys = ("K1", "K2", "FB1", "FB2", "Bar", "Term", "PETerm", "F0", "PSU24", "PSU6", "PSU5", "Hub")
+LowerKeys = ("K1", "K2", "Ctr", "KS", "FB1", "FB2", "Bar", "Term", "PETerm", "F0", "PSU24", "PSU6", "PSU5", "Hub")
 LowBayParts = max(MountedH(k) for k in LowerKeys) + PartClear
 LowTallest = {"PSU24": "The 24 V PSU"}.get(max(LowerKeys, key=MountedH), max(LowerKeys, key=MountedH))
 LowBayEntry = (RingOD + 2 * EntryEdge + 2 * Frame
@@ -3769,7 +3818,7 @@ HubLaneMin = 5.0                   # free floor kept between the hub and the low
 LbHubSpan, LbOdriveSpan, HubLbGap = (-21.0, -9.0), (5.0, 21.0), 12.0
 HubCables = 5                      # shielded twisted-pair sensor cables, GX12 pigtails at LB (ADR-0027)
 HubDrainClamps = (2 * HubPeBlocks - 1) * 2   # drains PE-H takes, two to a clamp in twin ferrules
-R24Rail0 = 32.0                    # front end of the 24 V rail: F3, K2, Star S, the 0V-P bars. F3
+R24Rail0 = 32.0                    # front end of the 24 V rail: F3, K2, K3, Star S, 0V-P, KS. F3
                                    # (issue #205) clears cable slot 3 by 1 mm; the study had 87
 # The front face of the 24 V PSU, RingClear from the front ring. The study put it at 46.5 for a 215 mm
 # PSU; the measured one is 240 long, and with the 110 V rail at the back ring that leaves 16.5 mm for
@@ -3808,11 +3857,17 @@ PeStud = {"base": (330.0, 150.0), "upper": (425.0, 280.0)}
 # no room on the base plate with its wires. {bar: (plate, x0, y0, runs along x, the side its wires enter: +1 toward the
 # higher x or y, -1 toward the lower)}. Places approved by the control box lead, 2026-12-17. Base: GB1 and GB2 side by
 # side on the free floor between the 24 V rail and the servo converter, in front of slot 2, their wires between them.
+# Since issue #571 (ADR-0044) the places of two E-stop contactors take that floor: GB1 stands across the channel's back
+# edge, under slot 2, its wires toward the front, with one of its mounting screws level with the plate's PE stud, so the
+# stud stands between two terminals' wires (BarStudGap()); and GB2 along the front edge of the 110 VAC compartment, its wires
+# toward the 24 V side; it holds no wire but PE, and MainsGap is between mains and low voltage, not PE.
 # Upper: GB3 in the front right corner by UR (the front posts, the drivers' cases, the gantry trunk), GB4 and GB5 in
 # line behind the back run: with the PE stud where it is, the strip there holds two, past UB's field cables.
-GroundBars = {"GB1": ("base", 276.5, 88.45, True, 1), "GB2": ("base", 276.5, 124.45, True, -1),
+GroundBars = {"GB1": ("base", 337.0, 97.5, False, -1), "GB2": ("base", 279.0, PsuY0, True, -1),
               "GB3": ("upper", 25.5, 289.45, True, 1),
               "GB4": ("upper", 419.45, 104.5, False, -1), "GB5": ("upper", 419.45, 181.5, False, -1)}
+MainsBars = ("GB2",)               # the ground bars inside the 110 VAC compartment
+SlotFree = 80.0                    # height kept free under a cable slot over a ground bar (RunChecks())
 BarPart = ("Square D PK7GTA", "4008-PK7GTA-ND")
 BarTerms = 7
 # Two wires of one size may share a terminal: Schneider FAQ FA298383 lists every PK ground bar for "up to (2) wires
@@ -3858,12 +3913,12 @@ def BarNames():
 
 BarAlone = ("pebar", "up", "down", "star", "shield", "trunk", "drain")
 BarLandings = {
-    "GB1": [[("up", "link to GB4 (slot 2)")],
-            [("drain", "J11 shield drain, 14 AWG lead")],
-            [("bars", "link to GB2")],
-            [("lpost", "lower post, front left"), ("lpost", "lower post, back left")],
+    "GB1": [[("lpost", "lower post, front left"), ("lpost", "lower post, back left")],
             [("bring", "bottom ring, left"), ("bring", "bottom ring, front")],
             [("lrail", "fuse rail"), ("lrail", "24 V rail")],
+            [("drain", "J11 shield drain, 14 AWG lead")],
+            [("up", "link to GB4 (slot 2)")],        # 5 and 6 stand each side of the PE stud: one wire each
+            [("bars", "link to GB2")],
             [("lrail", "sensor hub rail"), ("lrail", "servo PSU rail")]],
     "GB2": [[("pebar", "PE 4, the 110 V rail's PE blocks")],
             [("star", "star S, the 0 V to PE bond")],
@@ -3905,6 +3960,28 @@ def BarHoles(bar):
     x0, y0, x1, y1 = BarBox(bar)
     cx, cy, h = (x0 + x1) / 2, (y0 + y1) / 2, BarHoleSpan / 2
     return [(cx - h, cy), (cx + h, cy)] if GroundBars[bar][3] else [(cx, cy - h), (cx, cy + h)]
+
+
+def BarWays(bar):
+    """The coordinates of a bar's terminals 1 to 7 along it. Nine ways at a quarter of BarHoleSpan, the third from
+    each end a mounting screw: DERIVED from the photo and the 32 between the screws, not from a dimension."""
+    x0, y0, x1, y1 = BarBox(bar)
+    c = (x0 + x1) / 2 if GroundBars[bar][3] else (y0 + y1) / 2
+    return [c + k * BarHoleSpan / 4 for k in (-4, -3, -1, 0, 1, 3, 4)]
+
+
+def BarStudGap(bar):
+    """The gap between a bar's nearest wire, straight out of its terminal, and the PE stud's lug and nut, or None
+    where the stud is not in the floor its wires need (issue #571). Two wires of a terminal lie side by side."""
+    x0, y0, x1, y1 = BarBox(bar)
+    plate, _, _, alongX, side = GroundBars[bar]
+    along, across = PeStud[plate] if alongX else PeStud[plate][::-1]
+    lo, hi = (y0, y1) if alongX else (x0, x1)
+    depth = across - hi if side > 0 else lo - across
+    if not -BarLugR < depth < BarWireRoom[plate] + BarLugR:
+        return None
+    return min(abs(w - along) - len(wires) * WireOD["pe"] / 2
+               for w, wires in zip(BarWays(bar), BarLandings[bar])) - BarLugR
 
 
 def BarTerm(bar, code, what=None):
@@ -3999,6 +4076,9 @@ def BarChecks():
             gap = math.hypot(max(x0 - px, px - x1, 0.0), max(y0 - py, py - y1, 0.0)) - BarLugR
             if gap < 0:
                 raise ValueError("%s stands %.1f into the %s plate's PE stud's lug" % (b, -gap, plate))
+            stud = BarStudGap(b)
+            if stud is not None and stud <= 0:
+                raise ValueError("%s's wires leave %.2f to the %s plate's PE stud's lug" % (b, stud, plate))
             room = ((x0, y1, x1, y1 + w) if side > 0 else (x0, y0 - w, x1, y0)) if alongX else \
                 ((x1, y0, x1 + w, y1) if side > 0 else (x0 - w, y0, x0, y1))
             rooms.append((b, room))
@@ -4348,14 +4428,41 @@ def ScrewName(screw):
 VentW, VentPitch, VentInset = 4.0, 8.0, 4.0
 # The cable entries and their grommets are defined with the frame stack, which sizes the lower bay
 # to the lower grommet (GrommetHole, RingOD, CableEntries).
+# Air (issue #571, ADR-0044; the heat calculation is tools/box_heat.py). Wall slots stand in groups of VentGroup
+# with a VentRib of solid acrylic between groups, VentInset in from the frame: SlotGroups().
+VentGroup, VentRib = 9, 12.0
 # The 24 V PSU lies flat with its fan on a 240 x 65 face toward the right wall (ADR-0010), RingClear
 # from the right ring, so the vent goes in the lower right side panel, the outer wall of the 110 VAC
-# compartment: full-height slots from the PSU's front face along its length, as many as match the
-# fan's area, pi d^2 / 4. Where along that face the fan sits is still to be read off the PSU.
+# compartment: full-height slots over the PSU's whole face, because where on it the fan sits, how wide it is and
+# which way it blows are not known. The face is 65 tall, so no fan on it is wider: PsuVentChecks() holds the slots
+# to that fan's area, and the panel does not wait for a measurement.
 PsuVentPanel, PsuVentSpan = "Lower side, right", (PsuX0, PsuX0 + PartSize["PSU24"][0])
+PsuVentGroups = 3
+# Air in, in the left side panels: (panel, front edge of the first slot, groups, slot height or None for the whole
+# window). The upper row ends under UL's and ULM's flanges.
+AirIn = [("Upper side, left", 26.0, 5, 30.0), ("Lower side, left", 66.0, 4, None)]
+# The outlet fan of the upper bay: 80 x 80 x 25, 24 V DC, inside the upper right panel, blowing out, a wire finger
+# guard between the two (ASSUMED 5 thick, as is the fan's screw pattern until the fan is in hand: 71.5 is the usual
+# one of an 80 mm frame). FanAt is its centre, (x, z) of the box. Four M4 button heads stand outside, nothing else.
+FanPanel, FanSize, FanAt = "Upper side, right", (80.0, 25.0), (230.0, 205.0)
+FanHole, FanPitch, FanScrewD, FanGuardT = 76.0, 71.5, 4.5, 5.0      # 4.5 clears an M4
+ButtonM4D, ButtonM4H = 7.6, 2.2    # M4 button head across and tall, ISO 7380-1
+# PLACES KEPT, nothing cut or fitted. Two more TB6600 (drivers 9 and 10: the storage tower's fork and second lift) hang
+# by printed carriers from the inner slot of the lid ring's back rail, on edge, terminals down: (name, box, the way of
+# FB2 each shares, the driver on that way today). Every axis on those two ways is a 0.5 to 1 A motor.
+HungDrivers = [("9", (405.0, 104.0, 200.0, 433.0, 200.0, 268.0), "F2-5", "A"),
+               ("10", (405.0, 204.0, 200.0, 433.0, 300.0, 268.0), "F2-12", "U")]
+# Their terminals face down, so a hung driver is wired on the bench or in the open top, and then hung: the carrier's two
+# screws enter the rail's inner slot along x, over the driver, reached from the front with the top panel off. Its wires
+# get a loop of HungLoop, and HungWireRoom stays free under the terminals up to the sockets' backs: a 14 AWG THHN of
+# 2.8 (NEC Chapter 9 Table 5, 0.111 in) turns forward in 10 straight and a radius of 4 times that, 21 (ASSUMED rule).
+HungWireRoom, HungLoop = 25.0, 200.0
+# The motor sockets of issue #390 on the upper back panel, a place only: columns (y) and rows (z) of the box, hole and
+# depth behind the panel, both ASSUMED until one socket is measured. Nothing of it is in the DXFs.
+SocketCols, SocketRows, SocketHole, SocketDeep = [150.0 + 30.0 * k for k in range(5)], (148.0, 178.0), 16.0, 28.0
+WallClear = 2.0                    # least gap between a part on a wall and anything else (WallPartChecks())
 # PLACEHOLDERS, for the owner to supply. Nothing is cut while one is None, and PanelOpen() lists it
 # on sheet 4 and on the console.
-PsuFanD = None                     # the PSU fan's diameter
 # Cut-outs in the aluminum lower back panel: ((u, v) of the centre, ("rect", w, h) or ("round", d),
 # [(du, dv, dia)] screw holes about the centre); a "rect" may carry a corner radius as a fourth item.
 # The inlet (owner, 2026-12-17, issue #546, ADR-0041): Schurter DF11.1089.0010.01, a C14 inlet in one housing with a
@@ -4363,7 +4470,9 @@ PsuFanD = None                     # the PSU fan's diameter
 # line. Numbers from the DF11 data sheet, screw-on mounting: the cut-out 73.5 x 29 +/-0.1 with corners R 2.95 and two
 # 3.6 holes 82.5 apart (p. 3), the flange 91.5 x 32.5 (p. 3), 15 A 250 VAC by UL and 10 A by IEC (p. 1), 300 A short
 # circuit capacity (p. 1). It lies on its side, clear of the door cable's gland and over the panel's PE stud; its flange
-# ends 3.1 short of MainsSpan, inside the enclosure's mains collar.
+# ends 9.1 short of MainsSpan, inside the enclosure's mains collar.
+# Its centre was (274, 58) until issue #571: there the breaker's body overlapped by 1.8 the ring screw's head of the
+# corner bracket between the lower back right post and the mid ring. InletRoom() counts the brackets since then.
 InletName = "IEC inlet with breaker"
 InletPart = ("Schurter DF11.1089.0010.01", "486-1097-ND")
 InletAmps = (15, 10)               # UL and CSA, IEC
@@ -4393,7 +4502,7 @@ InletFlag = FlagL - FlagIn
 InletClear, InletWarn = 2.0, 5.0
 PlugAcross = 22.0                  # the cord's C13 plug along u, at most (ESTIMATE), centred on the C14 inlet,
 InletC14At = InletLong - 9.45      # which is 9.45 from the body's C14 end (p. 3)
-MainsCuts = {InletName: ((274.0, 58.0), ("rect",) + InletCut,
+MainsCuts = {InletName: ((268.0, 55.0), ("rect",) + InletCut,
                          [(s * InletScrews[0] / 2, 0.0, InletScrews[1]) for s in (-1, 1)])}
 Q0Cut = None                       # only if the inlet's switch is not 2-pole; the same form
 # The back panel's own PE stud (BondPoints), inside the 110 VAC compartment's span of the back
@@ -4611,50 +4720,119 @@ def PanelScrews(name):
     return [(u, v) for u in (c, span - c) for v in posts] + [(u, ring) for u in us]
 
 
+def SlotGroups(u0, groups, v0, v1):
+    """[(u0, v0, u1, v1)]: groups of VentGroup slots on VentPitch from u0 on, VentRib solid between groups."""
+    step = (VentGroup - 1) * VentPitch + VentW + VentRib
+    return [(u0 + g * step + k * VentPitch, v0, u0 + g * step + k * VentPitch + VentW, v1)
+            for g in range(groups) for k in range(VentGroup)]
+
+
+def SlotArea(slots):
+    """The open area of vent slots with round ends, mm2."""
+    out = 0.0
+    for u0, v0, u1, v1 in slots:
+        w, h = sorted((u1 - u0, v1 - v0))
+        out += w * (h - w) + math.pi * w ** 2 / 4
+    return out
+
+
+def SideVents(name):
+    """The air inlet slots of a left side panel (AirIn), on its (u, v)."""
+    out = []
+    for panel, u0, groups, tall in AirIn:
+        if panel == name:
+            _, w1, _, w3 = PanelWindow(name)
+            out += SlotGroups(u0, groups, w1 + VentInset, w3 - VentInset if tall is None else w1 + VentInset + tall)
+    return out
+
+
 def TopVents():
-    """Three slots over each TB6600 along its 96 mm length: (u0, v0, u1, v1) on the top."""
+    """Three slots over each TB6600 along its 96 mm length: (u0, v0, u1, v1) on the top; the last six over the places
+    of the two hung drivers (HungDrivers)."""
     y0, y1 = UpRows["drivers"]
     out = []
     for x in DrvX:
         for k in (-1, 0, 1):
             uc = x + 14.0 + VentPitch * k
             out.append((uc - VentW / 2, y0 + VentInset, uc + VentW / 2, y1 - VentInset))
+    for _, (x0, y0, _, x1, y1, _), _, _ in HungDrivers:
+        for k in (-1, 0, 1):
+            uc = (x0 + x1) / 2 + VentPitch * k
+            out.append((uc - VentW / 2, y0 + VentInset, uc + VentW / 2, y1 - VentInset))
     return out
 
 
-def PsuVentCover():
-    """What the right middle member does to the PSU vent: {"covered": the fraction of each slot's length behind a
-    right gantry member, "slots": how many slots the PSU's face span takes, "fan open" and "fan derated": the
-    largest fan diameter those slots match, all open and with the covered length counted as lost}. The member
-    stands MountPlay out from the panel, so counting it lost is the conservative end."""
-    w0, w1, w2, w3 = PanelWindow(PsuVentPanel)
-    v0, v1 = w1 + VentInset, w3 - VentInset
-    z0 = PanelWall[PsuVentPanel][1]
-    wall = PanelWall[PsuVentPanel][0]
-    covered = sum(max(0.0, min(v1, m1 - z0) - max(v0, m0 - z0)) for _, m0, m1 in MemberBands(wall)) / (v1 - v0)
-    u0, u1 = max(PsuVentSpan[0], w0 + VentInset), min(PsuVentSpan[1], w2 - VentInset)
-    n = int(math.floor((u1 - u0 - VentW) / VentPitch + 1e-9)) + 1
-    each = VentW * (v1 - v0 - VentW) + math.pi * VentW ** 2 / 4
-    return {"covered": covered, "slots": n, "fan open": math.sqrt(4 * n * each / math.pi),
-            "fan derated": math.sqrt(4 * n * each * (1 - covered) / math.pi)}
-
-
 def PsuVent():
-    """(panel, slots): full-height slots on PsuVentPanel, VentPitch apart from the PSU's front face,
-    as many as match the fan's area with the length behind a gantry member counted as lost (PsuVentCover()).
-    (None, []) while PsuFanD is open."""
-    if PsuFanD is None:
-        return None, []
-    w0, w1, w2, w3 = PanelWindow(PsuVentPanel)
-    v0, v1 = w1 + VentInset, w3 - VentInset
-    each = (VentW * (v1 - v0 - VentW) + math.pi * VentW ** 2 / 4) * (1 - PsuVentCover()["covered"])
-    n = math.ceil(math.pi * PsuFanD ** 2 / 4 / each)
-    u0 = max(PsuVentSpan[0], w0 + VentInset)
-    out = [(u0 + k * VentPitch, v0, u0 + k * VentPitch + VentW, v1) for k in range(n)]
-    if out[-1][2] > min(PsuVentSpan[1], w2 - VentInset):
-        raise ValueError("PSU vent: %d slots for a %s mm fan run past x %s"
-                         % (n, Mm(PsuFanD), Mm(PsuVentSpan[1])))
-    return PsuVentPanel, out
+    """(panel, slots): full-height slots over the PSU's whole fan face, PsuVentGroups groups centred on it."""
+    _, w1, _, w3 = PanelWindow(PsuVentPanel)
+    wide = PsuVentGroups * ((VentGroup - 1) * VentPitch + VentW) + (PsuVentGroups - 1) * VentRib
+    return PsuVentPanel, SlotGroups(sum(PsuVentSpan) / 2 - wide / 2, PsuVentGroups, w1 + VentInset, w3 - VentInset)
+
+
+def PsuVentChecks():
+    """{"covered": the fraction of each slot's length behind a right gantry member, "slots": their number, "fan": the
+    largest fan diameter their open area matches, the covered length counted as lost, "face": the PSU's fan face, which
+    no fan on it exceeds}. The member stands MountPlay out from the panel, so counting it lost is the conservative end.
+    Raises if the slots leave the PSU's face or match less than a fan as wide as the face is tall."""
+    name, slots = PsuVent()
+    wall, z0 = PanelWall[name]
+    v0, v1 = slots[0][1], slots[0][3]
+    covered = sum(max(0.0, min(v1, m1 - z0) - max(v0, m0 - z0)) for _, m0, m1 in MemberBands(wall)) / (v1 - v0)
+    fan, face = math.sqrt(4 * SlotArea(slots) * (1 - covered) / math.pi), PartSize["PSU24"][2]
+    if slots[0][0] < PsuVentSpan[0] - 1e-9 or slots[-1][2] > PsuVentSpan[1] + 1e-9:
+        raise ValueError("the PSU vent runs past the PSU's face, x %s to %s" % (Mm(PsuVentSpan[0]), Mm(PsuVentSpan[1])))
+    if fan < face - 1e-9:
+        raise ValueError("the PSU vent matches a %.1f fan; its face is %s tall" % (fan, Mm(face)))
+    return {"covered": covered, "slots": len(slots), "fan": fan, "face": face}
+
+
+def FanGeom():
+    """The outlet fan's holes on FanPanel, (u, v, dia): the opening and its four screws."""
+    u, v, h = FanAt[0], FanAt[1] - PanelWall[FanPanel][1], FanPitch / 2
+    return [(u, v, FanHole)] + [(u + i * h, v + j * h, FanScrewD) for i in (-1, 1) for j in (-1, 1)]
+
+
+def WallParts():
+    """[(name, (x0, y0, z0, x1, y1, z1))]: what the upper walls carry inside, in box coordinates: the outlet fan with its
+    guard, and the places kept for drivers 9 and 10 and for the motor sockets of issue #390."""
+    a, t = FanSize
+    (x, z), r = FanAt, SocketHole / 2
+    return ([("the outlet fan", (x - a / 2, BoxW - FanGuardT - t, z - a / 2, x + a / 2, BoxW, z + a / 2))]
+            + [("driver %s's place" % n, b) for n, b, _, _ in HungDrivers]
+            + [("a motor socket's place", (BoxD - SocketDeep, y - r, zz - r, BoxD, y + r, zz + r))
+               for y in SocketCols for zz in SocketRows])
+
+
+def WallPartChecks():
+    """{wall part: (least gap, to what)}. Raises unless each WallParts() entry keeps WallClear to every deck part, frame
+    member, corner bracket, plate, panel and grommet's cables (BondObstacles(), which holds the other wall parts too), its
+    own panel aside; HungWireRoom is free under drivers 9 and 10 from their front to the sockets' backs; the sockets' holes keep BundleGap to UB's (motor cables beside signal cables); and the fan's
+    opening and screws keep WallClear inside their panel's window."""
+    own = {"the outlet fan": "the right panels", "a motor socket's place": "the back panels"}
+    out = {}
+    for name, a in WallParts():
+        for what, b in BondObstacles():
+            if what == own.get(name) or b == a or what == name == "a motor socket's place":
+                continue
+            gap = max(max(b[k] - a[k + 3], a[k] - b[k + 3]) for k in range(3))
+            if gap < WallClear - 1e-9:
+                raise ValueError("%s comes %.2f from %s; %s wanted" % (name, gap, what, Mm(WallClear)))
+            if name not in out or gap < out[name][0]:
+                out[name] = (gap, what)
+    for n, (x0, y0, z0, _, y1, _), _, _ in HungDrivers:
+        under = (x0, y0, z0 - HungWireRoom, BoxD - SocketDeep, y1, z0)
+        for what, b in BondObstacles():
+            if max(max(b[k] - under[k + 3], under[k] - b[k + 3]) for k in range(3)) < -1e-9:
+                raise ValueError("%s stands in the %s under driver %s's terminals" % (what, Mm(HungWireRoom), n))
+    ub = [(BoxPoint(p, u, v)) for (p, u, v, _), e in zip(GrommetAt(), CableEntries) if e[3] == "UB"][0]
+    near = min(math.hypot(y - ub[1], z - ub[2]) for y in SocketCols for z in SocketRows) - (GrommetHole + SocketHole) / 2
+    if near < BundleGap - 1e-9:
+        raise ValueError("a motor socket's hole comes %.1f from UB's; %s wanted" % (near, Mm(BundleGap)))
+    w = PanelWindow(FanPanel)
+    for u, v, d in FanGeom():
+        if min(u - d / 2 - w[0], v - d / 2 - w[1], w[2] - u - d / 2, w[3] - v - d / 2) < WallClear:
+            raise ValueError("the outlet fan's holes run over the frame")
+    return out
 
 
 def GrommetAt():
@@ -4723,9 +4901,42 @@ def InletSolids(flag=True):
     return out
 
 
+def CornerBrackets():
+    """[(name, box)]: the frame's cast corner brackets in box coordinates, each as its two legs (BracketLegT thick,
+    BracketLegL long, BracketW wide) and its two M5 socket heads, BracketHoleIn from the corner (assumed until a bracket is
+    measured). tools/build_box_model.py draws the same 32."""
+    F, T, L, w = Frame, BracketLegT, BracketLegL, BracketW
+    out = []
+
+    def Add(name, p, a, b):
+        """The bracket with its inside corner at p and its legs along the unit vectors a and b."""
+        c = [1 - abs(a[k]) - abs(b[k]) for k in range(3)]                   # across the bracket
+        for leg, u, v in (("ring", a, b), ("post", b, a)):                  # the leg along u, standing T off along v
+            for what, u0, u1, v0, v1, half in (("leg", 0.0, L, 0.0, T, w / 2),
+                                               ("screw head", BracketHoleIn - HeadM5 / 2, BracketHoleIn + HeadM5 / 2, T,
+                                                T + HeadM5H, HeadM5 / 2)):
+                q = [[p[k] + u[k] * i + v[k] * j + c[k] * h for k in range(3)] for i in (u0, u1) for j in (v0, v1)
+                     for h in (-half, half)]
+                out.append(("corner bracket's %s %s, %s" % (leg, what, name),
+                            tuple(min(r[k] for r in q) for k in range(3)) + tuple(max(r[k] for r in q) for k in range(3))))
+
+    for x, y in PostCentres:
+        dx, dy = (1 if x < BoxD / 2 else -1), (1 if y < BoxW / 2 else -1)
+        xi, yi = x + dx * F / 2, y + dy * F / 2
+        at = "%s %s" % ("front" if dx > 0 else "back", "left" if dy > 0 else "right")
+        for z, up, joint in ((LoDeck + F, 1, "bottom ring to lower post"), (MidF0, -1, "lower post to mid ring"),
+                             (UpDeck, 1, "upper post on the upper plate")):
+            Add("%s, %s, long rail" % (joint, at), (xi, y, z), (dx, 0, 0), (0, 0, up))
+            Add("%s, %s, short rail" % (joint, at), (x, yi, z), (0, dy, 0), (0, 0, up))
+        for z, joint in ((MidF0 + F / 2, "mid ring corner"), (TopIn + F / 2, "lid ring corner")):
+            Add("%s, %s" % (joint, at), (xi, yi, z), (dx, 0, 0), (0, dy, 0))
+    return out
+
+
 def InletRoom(flag=True):
     """{name: gap}: from the inlet's solids, with the flag connectors on if flag, to each part, rail and duct on the
-    lower deck, the bottom and mid rings, the post beside it and the nuts under the upper plate, nearest first. The gap
+    lower deck, the bottom and mid rings, the post beside it, every corner bracket with its screws' heads
+    (CornerBrackets(), issue #571) and the nuts under the upper plate, nearest first. The gap
     between two boxes is the largest of the three axes' clearances, negative when they overlap."""
     fixed = [(s["label"] or s["key"] or s["kind"], s["box"][:2] + (LoDeck,) + s["box"][2:] + (LoDeck + s["top"],))
              for s in DeckSolids() if s["deck"] == "lower"]
@@ -4735,6 +4946,7 @@ def InletRoom(flag=True):
               ("lower post", (BoxD - Frame, BoxW - Frame, LoDeck, BoxD, BoxW, MidF0)),
               ("nuts under the upper plate", (0.0, 0.0, UpPlate0 - PlateSag(E5052, Nu5052, UpPlateT) - tail, BoxD, BoxW,
                                               UpPlate0))]
+    fixed += CornerBrackets()
     out = {}
     for gap, name in sorted((min(max(max(b[k] - a[k + 3], a[k] - b[k + 3]) for k in range(3))
                                  for _, a in InletSolids(flag)), name) for name, b in fixed):
@@ -4744,7 +4956,7 @@ def InletRoom(flag=True):
 
 def InletChecks():
     """Raise unless the inlet, with its flag connectors on, keeps InletClear to everything on the lower deck (F0 is the
-    nearest part behind its tabs), its flange keeps EntryEdge to the gland's locknut, the panel screws' heads and the PE
+    nearest part behind its tabs) and to the frame's corner brackets and their screws' heads, its flange keeps EntryEdge to the gland's locknut, the panel screws' heads and the PE
     stud's, and the cord's plug keeps it to the gland outside. Returns the room to F0, the least of the flange's gaps
     and the plug's to the gland."""
     for name, gap in InletRoom().items():
@@ -4781,13 +4993,24 @@ def InletBodyToF0():
     return min(s[0] for _, s in InletSolids(False)) - DeckBoxes("lower")["F0"][2]
 
 
+def InletBracketGap():
+    """(gap, which) of the corner bracket leg or screw head nearest the inlet."""
+    return min((g, n) for n, g in InletRoom().items() if n.startswith("corner bracket"))
+
+
 def InletMeasure():
-    """What to measure before the lower back panel is cut, or None once the gap behind the inlet is InletWarn or more."""
-    gap, name = min((g, n) for n, g in InletRoom().items() if "ring" not in n.split("'")[0])
-    if gap >= InletWarn:
-        return None
-    return ("measure the F0 fuse holder and one flag connector fitted on a tab: by the drawings %s is left between them "
-            "(ESTIMATE; under %s fails)" % (Mm(math.floor(gap * 10) / 10), Mm(InletClear)))
+    """What to measure before the lower back panel is cut, or None once every gap behind the inlet is InletWarn or more."""
+    out = []
+    gap = InletRoom()["F0"]
+    if gap < InletWarn:
+        out.append("the F0 fuse holder and one flag connector fitted on a tab: by the drawings %s is left between them "
+                   "(ESTIMATE; under %s fails)" % (Mm(math.floor(gap * 10) / 10), Mm(InletClear)))
+    gap, _ = InletBracketGap()
+    if gap < InletWarn:
+        out.append("one real corner bracket, its leg (%s assumed) and its hole's place (%s from the corner assumed): the "
+                   "inlet passes the back right one by %s" % (Mm(BracketLegT), Mm(BracketHoleIn),
+                                                              Mm(math.floor(gap * 10) / 10)))
+    return "measure " + "; and ".join(out) if out else None
 
 
 def PanelGeom(name):
@@ -4814,6 +5037,9 @@ def PanelGeom(name):
     vName, vSlots = PsuVent()
     if vName == name:
         slots += vSlots
+    slots += SideVents(name)
+    if name == FanPanel:
+        holes += FanGeom()
     holes += [(u, v, GrommetHole) for p, u, v, _ in GrommetAt() if p == name]
     return outline, holes, slots, polys
 
@@ -4831,6 +5057,17 @@ def PanelChecks():
     for u0, v0, u1, v1 in TopVents():
         if u0 < w0 + VentInset or v0 < w1 or u1 > w2 - VentInset or v1 > w3:
             raise ValueError("top vent at u %s runs over the lid ring" % Mm(u0))
+    for name, _, _, _ in AirIn:
+        w0, w1, w2, w3 = PanelWindow(name)
+        flanges = [(u, v) for p, u, v, _ in GrommetAt() if p == name]
+        for u0, v0, u1, v1 in SideVents(name):
+            if min(u0 - w0, v0 - w1, w2 - u1, w3 - v1) < VentInset - 1e-9:
+                raise ValueError("%s: the air slot at u %s runs over the frame" % (name, Mm(u0)))
+            for u, v in flanges:
+                if math.hypot(max(u0 - u, u - u1, 0.0), max(v0 - v, v - v1, 0.0)) < GrommetFlange / 2 + EntryEdge:
+                    raise ValueError("%s: the air slot at u %s meets a grommet's flange" % (name, Mm(u0)))
+    PsuVentChecks()
+    WallPartChecks()
     entries = GrommetAt()
     rings = sum(1 for parts in NestPlan().values() for p in parts if p[0] == RingName)
     if rings != len(entries):
@@ -4869,8 +5106,8 @@ def PanelChecks():
 def PanelOpen():
     """The placeholders still open, each a cut that is not in the DXFs yet."""
     out = []
-    if PsuFanD is None:
-        out.append("PSU fan diameter: no PSU vent in the lower right side panel")
+    out.append("upper right side panel, before cutting: the outlet fan and its guard in hand, its screw holes %s apart "
+               "and its %s opening checked against them" % (Mm(FanPitch), Mm(FanHole)))
     out += ["%s: body cut-out and screw spacing" % k for k, cut in MainsCuts.items() if cut is None]
     return out + (["lower back panel, before cutting: " + InletMeasure()] if InletMeasure() else [])
 
@@ -5063,6 +5300,10 @@ def FaceProtrusions(wall):
             else:
                 out.append(("%s screw at u %s" % (short, Mm(u)), u - HeadM5 / 2, u + HeadM5 / 2,
                             z0 + v - HeadM5 / 2, z0 + v + HeadM5 / 2, t + HeadM5H))
+        if name == FanPanel:
+            r = ButtonM4D / 2
+            out += [("outlet fan screw at u %s" % Mm(u), u - r, u + r, z0 + v - r, z0 + v + r, t + ButtonM4H)
+                    for u, v, _ in FanGeom()[1:]]
         for p, u, v, cables in GrommetAt():
             if p == name:
                 r = GrommetFlange / 2
@@ -5323,11 +5564,10 @@ def GantryOpen():
                       Mm(m["spacer"]), m["screw"]))
     out.append("box feet: how far a foot settles under the box (FootSettle %s assumed): every standing check allows "
                "for it; measure a loaded foot" % Mm(FootSettle))
-    vc = PsuVentCover()
+    vc = PsuVentChecks()
     if vc["covered"] > 0:
-        out.append("PSU vent: the right middle member covers %.0f %% of each slot's length; the %d slots under the PSU's "
-                   "face match a fan up to %s across open, %s with that length counted lost (PsuVent() sizes for it)"
-                   % (100 * vc["covered"], vc["slots"], Mm(round(vc["fan open"], 1)), Mm(round(vc["fan derated"], 1))))
+        out.append("PSU vent: the right middle member covers %.0f %% of each slot's length; with that counted lost the %d "
+                   "slots still match a %s fan" % (100 * vc["covered"], vc["slots"], Mm(round(vc["fan"], 1))))
     if FootScrew[1] is None:
         out.append("box feet: caliper one foot from its steel washer to its bottom face (FootStack); it sets the length of "
                    "the %d foot screws into the long bottom rails' kit sliding T-nuts" % len(FootCentres))
@@ -5770,7 +6010,7 @@ def BondObstacles():
                                            "front": (0, u - r, z - r, F, u + r, z + r),
                                            "back": (D - F, u - r, z - r, D, u + r, z + r)}[wall]))
     out.append(("the 110 VAC stretch of the back wall", (D - F, MainsSpan[0], LoDeck + F, D, MainsSpan[1], MidF0)))
-    return out
+    return out + WallParts()
 
 
 def BondHoles():
@@ -6017,7 +6257,7 @@ def PlanFrame(v, deckLabel, upper=False):
     if upper:
         v.Poly(PlateGeom("upper")[0], fill="#fff", stroke=0.35)
         v.Box(Frame, Frame, BoxD - Frame, BoxW - Frame, fill="none", dashed=True, stroke=0.2)
-        note = "upper posts stand on the plate; mid ring (dashed) under it"
+        note = "posts on the plate, mid ring (dashed) under it"
     else:
         v.Box(0, 0, BoxD, BoxW, fill=ZoneFill["frame"], stroke=0.35)
         v.Box(Frame, Frame, BoxD - Frame, BoxW - Frame, fill="#fff", stroke=0.25)
@@ -6143,9 +6383,10 @@ def LowerRails():
                    RailRun(x0 + 5.0, [("FB2", "FB2"), 6.0, ("FB1", "FB1")]), "RFB", ZoneFill["24"])
     yK = y0 + PartSize["FB2"][1] + Chan
     k2 = DinRun(True, yK + PartSize["K2"][1] / 2,
-                RailRun(R24Rail0 + 5.0, [("F3", "F3"), 4.0, ("K2", "K2"), 6.0, ("Bar", "Star S"), 6.0,
+                RailRun(R24Rail0 + 5.0, [("F3", "F3"), 4.0, ("Ctr", "K2"), ("Ctr", "K3"), 6.0, ("Bar", "Star S"), 6.0,
                                          ("Bar", "0V-P"), 4.0,
-                                         ("Bar", "0V-P")]), "R24", ZoneFill["24"])
+                                         ("Bar", "0V-P"), 0.5, ("KS", "KS")]), "R24", ZoneFill["24"])
+    k2["a1"] = CableSlots[1][0]     # cut to the front end of cable slot 2, 5.3 past KS (issue #571)
     mains = [("PETerm", "PE", PeBarTerms), 4.0, ("Term", "X1", 3), 4.0, ("K1", "K1"), 4.0, ("F0", "F0"), 4.0,
              ("Term", "X0", 5)]
     yM = (PsuY0 + PsuY1) / 2
@@ -6312,7 +6553,8 @@ def DeckSolids():
             for key, label, a0, a1 in r["run"]:
                 out.append(dict(deck=deck, kind="part", box=Box(a0, a1, PartSize[key][1] / 2), key=key,
                                 label=label, fill=KeyFill.get(key, r["fill"]), block=r["block"],
-                                mount=PartSize[key][4], top=MountedH(key), dashed=not PartSize[key][3],
+                                mount=PartSize[key][4], top=MountedH(key),
+                                dashed=label == "K3" or not PartSize[key][3],   # K3 is a place, not fitted (#570)
                                 alongX=ax, mains=mains))
     for deck, box, w, label, mains in Ducts():
         out.append(dict(deck=deck, kind="duct", box=box, key=None, label=label, fill="#fff", block=None,
@@ -6321,7 +6563,7 @@ def DeckSolids():
     for bar, (plate, _, _, alongX, _) in GroundBars.items():
         out.append(dict(deck="lower" if plate == "base" else "upper", kind="clamp", box=BarBox(bar), key="GndBar",
                         label=bar, fill=ZoneFill["frame"], block="GB", mount="plate", top=MountedH("GndBar"),
-                        dashed=not PartSize["GndBar"][3], alongX=alongX, mains=False))
+                        dashed=not PartSize["GndBar"][3], alongX=alongX, mains=bar in MainsBars))
     out.append(dict(deck="upper", kind="clamp", box=ShieldBarBox(), key="ShieldBar", label="shield bar",
                     fill=ZoneFill["drv"], block="SHIELD", mount="plate", top=MountedH("ShieldBar"),
                     dashed=not PartSize["ShieldBar"][3], alongX=True, mains=False))
@@ -6497,7 +6739,7 @@ def EntryGap(a, b):
 def RunChecks():
     """Raise unless every solid stands inside the frame ring (RingClear clear) and under its bay
     (PartClear clear); nothing on a deck overlaps anything but its own rail, or a duct its tees;
-    every plate slot lies over free lower deck, clear of everything on the upper plate and off the
+    every plate slot lies over free lower deck (a ground bar with SlotFree over it aside), clear of everything on the upper plate and off the
     110 VAC compartment; each PE stud is clear of its deck's parts; the mains parts stand MainsGap inside
     the 110 VAC compartment's edge and the rest outside it; the motor grommet clears the field rail and
     the front one is on the Mega's line; and the drawing matches the study (StudyMatch()). Returns the length
@@ -6531,6 +6773,8 @@ def RunChecks():
         if sl[0] < Frame or sl[1] < Frame or sl[2] > BoxD - Frame or sl[3] > BoxW - Frame:
             raise ValueError("slot %d runs over the mid ring" % (i + 1))
         for s in solids:
+            if s["key"] == "GndBar" and s["deck"] == "lower" and LowBay - s["top"] >= SlotFree - 1e-6:
+                continue          # a ground bar is low: SlotFree is left over it for the slot's wires (issue #571)
             if (s["deck"] == "upper" or s["kind"] != "duct") and Hit(sl, s["box"]):
                 raise ValueError("slot %d (%s) meets the %s" % (i + 1, SlotUse[i], Name(s)))
     for kind, (px, py) in PeStud.items():
@@ -6567,11 +6811,14 @@ DinCutPlan = [
     ("L2", "L", [("lower", "fuses", 322.0), ("upper", "SSR", 52.7), ("lower", "5 V PSU", 41.5)]),
     ("L3", "L", [("upper", "drivers", 276.0), ("lower", "110 V", 154.5)]),
     ("L4", "L", [("lower", "24 V PSU", 240.0), ("upper", "12 V DC-DC", 61.5), ("lower", "servo PSU", 41.5)]),
-    ("S1", "S", [("lower", "24 V", 228.0)]),
+    ("S1", "S", []),
     ("S2", "S", [("upper", "logic", 217.8)]),
-    ("S3", "S", []),
+    ("S3", "S", [("lower", "24 V", 258.0)]),
     ("S4", "S", []),
 ]
+# Rails cut before the plan changed, {rail id: the piece no longer used}: S1's 228 was the 24 V rail until issue #571
+# made that one 258 (ADR-0044). The piece and its offcut are left over, neither whole nor to cut again.
+DinLeftOver = {"S1": 228.0}
 # Where a rail's extra length goes, by DinAsCutGrow: "ring", it starts at the RingClear line at the front ring
 # and reaches back from there (control box lead, 2026-12-05: the field rail "front to the ring"); a number, its
 # a1 end is put there and it grows toward a0; any other rail keeps its a0 end and grows past a1. The SSR rail,
@@ -6776,6 +7023,14 @@ def BuildPacking():
         sh.Text(up.X((a0 + a1) / 2), up.Y((b0 + b1) / 2) + 0.45, "slot %d" % (i + 1), size=1.05,
                 anchor="middle", halo=True)
     Entries(up, "upper")
+    walls = WallParts()                      # over the deck, on the walls and the lid ring (issue #571): outlines only
+    for name, b in walls:
+        if name.startswith("driver"):
+            up.Box(b[0], b[1], b[3], b[4], fill="none", dashed=True, stroke=0.3)
+            sh.Text(up.X(b[0] + 7.0), up.Y((b[1] + b[4]) / 2), name, size=1.0, anchor="middle", rot=-90, halo=True)
+        elif name == "the outlet fan":
+            up.Box(b[0], b[1], b[3], b[4], fill="none", dashed=True, stroke=0.3,
+                   lines=["outlet fan, on the wall"], size=1.0)
     up.DimH(0, BoxD, up.Bottom, "18 in (457 mm)")
     up.DimV(0, BoxW, BoxD, "%s in (%s mm)" % (Mm(BoxW / 25.4), Mm(BoxW)))
 
@@ -6793,15 +7048,16 @@ def BuildPacking():
     lo.Box(BoxD - F, gu - DoorGland[2] / 2, BoxD, gu + DoorGland[2] / 2, fill="#fff", stroke=0.3)
     sh.Text(lo.X(BoxD) + 1.5, lo.Y(gu) + 0.5, "door 110 V", size=1.1, rot=-90, anchor="middle")
     r110 = LowerRails()["110 V"]
-    sh.Text(lo.X((r110["a0"] + BoxD - F) / 2), lo.Y((MainsZoneY + r110["centre"] - 41.0) / 2) + 0.5,
-            "110 VAC compartment, no wall", size=1.3, anchor="middle", weight="bold", fill=TolRed)
+    sh.Text(lo.X(BoxD - F - 2.0), lo.Y(MainsZoneY + 7.0) + 0.5,
+            "110 VAC, no wall", size=1.3, anchor="end", weight="bold", fill=TolRed)
     for nm, ib in InletSolids(False):  # over X0 and the bottom ring, so drawn dashed
         lo.Box(ib[0], ib[1], ib[3], ib[4], fill="none", dashed=nm in ("body", "C14 end"),
                stroke=0.3 if nm in ("body", "C14 end") else 0.2)
     iu = MainsCuts[InletName][0][0]
     sh.Text(lo.X(BoxD) + 1.5, lo.Y(iu) + 0.5, "inlet, 15 A breaker", size=1.2, rot=-90, anchor="middle")
     lo.Box(PsuVentSpan[0], BoxW, PsuVentSpan[1], BoxW + 2.0, fill="#fff", dashed=True, stroke=0.2)
-    sh.Text(lo.X(PsuVentSpan[0] + 30), lo.Y(BoxW - F / 2) + 0.4, "PSU vent (dashed)", size=1.0, halo=True)
+    sh.Text(lo.X(PsuVentSpan[0] + 30), lo.Y(BoxW - F / 2) + 0.4, "PSU vent, %d slots" % len(PsuVent()[1]), size=1.0,
+            halo=True)
     Entries(lo, "lower")
 
     # ------------------------------------------------ elevations
@@ -6856,10 +7112,14 @@ def BuildPacking():
     Tag(fr, upper["drivers"]["centre"], UpDeck + 50, ["TB6600s", "68 + clip 10 + rail 7.5"], size=1.15)
     Tag(fr, sum(UpRows["motor duct"]) / 2, UpDeck + 19, ["motor duct"], size=1.0, rot=-90)
     Tag(fr, (ShieldBarBox()[1] + ShieldBarBox()[3]) / 2, UpDeck + 22, ["shield bar"], size=1.0, rot=-90)
+    for name, b in walls:
+        if name.startswith("driver"):
+            fr.Box(b[1], b[2], b[4], b[5], fill="none", dashed=True, stroke=0.3)
+            Tag(fr, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2 - 8, [name + ","  , "hung from the lid ring"], size=1.0)
     fr.DimV(LoDeck, UpPlate0, BoxW, "%s mm lower" % Mm(UpPlate0 - LoDeck))
     fr.DimV(UpDeck, TopIn, BoxW, "%s mm upper" % Mm(round(TopIn - UpDeck, 1)))
-    sh.Text(fr.X(upper["drivers"]["centre"]), fr.Y(TopIn - 6) + 0.4,
-            "%d mm over the drivers for the top-face wires" % round(room), size=1.15, anchor="middle")
+    sh.Text(fr.X(upper["drivers"]["centre"]), fr.Y(UpDeck + 92) + 0.4,
+            "%d mm over the drivers for the top-face wires" % round(room), size=1.15, anchor="middle", halo=True)
     sh.Text(fr.X(56), fr.Y(MidF0 + F / 2) + 0.45, "mid ring", size=1.1, anchor="middle", halo=True)
     sh.Text(fr.X(BoxW / 2), fr.Y(TopIn + F / 2) + 0.45,
             "lid ring: off alone (4 screws) or with the upper module", size=1.15, anchor="middle",
@@ -6878,7 +7138,7 @@ def BuildPacking():
     clamp = ShieldBarBox()
     Tag(sd, Mid(lower["24 V PSU"]), LoDeck + 42, ["24 V PSU, flat", "fan face this side"])
     if MountedH("K2") > MountedH("PSU24"):    # the measured PSU stands taller and hides K2 (issue #202)
-        Tag(sd, Mid(lower["24 V"], "K2"), LoDeck + 71.6, ["K2 behind"], size=1.0)
+        Tag(sd, Mid(lower["24 V"], "K2"), LoDeck + 71.6, ["K2's place behind"], size=1.0)
     Tag(sd, (mainsDuct[0] + mainsDuct[2]) / 2, LoDeck + 12.7, ["mains"], size=1.0, rot=-90)
     for label, z in (("PE", 30), ("X1", 30), ("K1", 60), ("F0", 55), ("X0", 30)):
         Tag(sd, Mid(lower["110 V"], label), LoDeck + z, [label])
@@ -6891,6 +7151,13 @@ def BuildPacking():
         Tag(sd, (a0 + a1) / 2, UpDeck + 70, [label], size=1.4)
     Tag(sd, upper["SSR"]["centre"], UpDeck + 60, ["SSRs"])
     Tag(sd, BackRunX, UpDeck + 19, ["back run"], size=1.0, rot=-90)
+    for name, b in walls:
+        if name != "a motor socket's place":
+            sd.Box(b[0], b[2], b[3], b[5], fill="none", dashed=True, stroke=0.3)
+    fan = dict(walls)["the outlet fan"]
+    Tag(sd, (fan[0] + fan[3]) / 2, fan[5] - 9, ["outlet fan, this side"], size=1.0)
+    Tag(sd, (HungDrivers[0][1][0] + HungDrivers[0][1][3]) / 2, HungDrivers[0][1][5] - 32, ["drivers 9, 10: places"], size=1.0,
+        rot=-90)
     sd.DimV(0, BoxH, BoxD, "11 in (279 mm)")
     sh.Text(sd.X(2), sd.Y(0) + 2.4, "FRONT", size=1.2, weight="bold")
     sh.Text(sd.X(BoxD - 2), sd.Y(0) + 2.4, "BACK", size=1.2, weight="bold", anchor="end")
@@ -6952,9 +7219,9 @@ def BuildPacking():
             "locate the decks. Inter-deck wires cross on",
             "pluggable terminals. Frame: sheet 4."]),
         ("Heat and cables", [
-            "6 mm between drivers for air. The PSU fan",
-            "blows into the vent in the lower right panel;",
-            "its slots wait for the fan's size. Seven 50 mm",
+            "Air (ADR-0044): in by slots in the top and left",
+            "panels, out by an 80 mm fan upper right (F1-%d)" % FanFuse,
+            "and by the PSU's own slots. Seven 50 mm",
             "grommets (ADR-0031): upper left x %s (strip" % at["UL"],
             "beams) and %s (A, U), upper front (USB, GPIO)," % at["ULM"],
             "upper right (6 motors), upper back (field), lower",
@@ -6966,7 +7233,7 @@ def BuildPacking():
         ("Sizes: along x across x high (mm)", [
             "TB6600 28 x 96 x 68 and 24 V PSU 240 x 126",
             "x 65, measured. From the listings: K1 HC1-63",
-            "36 x 82 x 65; K2 BMC7-25U 36 x 85 x 68; FB1",
+            "36 x 82 x 65; K2, K3: places 53.5 x 90 x 68; FB1",
             "and FB2 153 x 48 x 43; uxcell bar 20 x 78 x",
             "53; SSR 6.1 x 88 x 71 (41F-1Z socket);",
             "UK 2.5 B 6.2 x 42.5 x 42; 5 V and servo DDR-30G-5",
@@ -6997,7 +7264,7 @@ def BuildPacking():
         "Sheet 3. Legal, landscape, 100 %. Scale 1:3.5.",
         "Layout 3b (ADR-0010), 2026-10-17; 13.5 in wide",
         "for the measured PSU (ADR-0018), 2026-10-21;",
-        "F3 on the 24 V rail (issue #205), 2026-10-22.",
+        "air, inlet and kept places (ADR-0044), 2026-12-22.",
         "Frame and plates: sheet 4. Measure dashed sizes.",
     ])
     return sh
@@ -7184,15 +7451,18 @@ def BuildFrame():
                      "The %d under the feet (circles) take the foot screw instead, %s, into the same kit T-nuts. No foot "
                      "holes of their own since rev D;" % (len(FootCentres), ScrewName(FootScrew)),
                      "a plate already drilled with them, or with rev A's corner holes, is fine",
-                     "%s%s at (%s, %s): PE stud, M5 and a ring lug on bare metal, wired to GB2" % (Dia, Mm(HoleM5), Mm(px), Mm(py)),
-                     "Drill through the acrylic template (sheet B's DXF plus this PE stud).",
+                     "%s%s at (%s, %s): PE stud, M5 and a ring lug on bare metal, wired to GB2. "
+                     "Drill through the acrylic template (sheet B's DXF plus this PE stud)." % (Dia, Mm(HoleM5), Mm(px), Mm(py)),
                      "DIN rail and duct holes from the final layout, %s%s: %s, plain nut below; the tails end %s mm "
                      "or more over the floor with the plate's sag (NutFits)"
                      % (Dia, Mm(HoleM5), thruScr, Mm(math.floor(floorGap * 10) / 10))] + LockLines + [
                      owed] + barText + [
                      "Ground bars, both plates (Square D PK7GTA): the kit's #8-32 x 0.68 in screws from above, tooth washer "
                      "under the bar, bare metal, a #8-32 nut below, %s;" % BarScrewTorque,
-                     "wires %s, two of one size at most (sheet 2C); GB1 and GB2 take theirs between them" % BarTorque]
+                     "wires %s, two of one size at most (sheet 2C); GB1 takes its wires from the front, GB2 from the left. "
+                     "A plate drilled for older places takes the new holes too" % BarTorque,
+                     "Before drilling GB1, check on the real bar that its wires clear the PE stud. GB2: no screw or wire tail "
+                     "points into the mains duct beside it, and the duct's cover is on"]
         else:
             px, py = PeStud[kind]
             sched = ["%d x %s%s: the %s locating studs. %d x %s%s: %s into kit sliding T-nuts in the mid ring, slid "
@@ -7397,9 +7667,6 @@ def BuildFrame():
     web = min(CheckWebs(t)[0] for t in PanelDxfFiles().values())
     vents = TopVents()
     pending, hold = [], []
-    if PsuFanD is None:
-        pending.append("the PSU fan vent (its diameter)")
-        hold.append("%s (%s)" % (PsuVentPanel.lower(), sheetOf[PsuVentPanel]))
     open_ = [k for k, cut in MainsCuts.items() if cut is None]
     if open_:
         pending += ["the %s cut-out" % k for k in open_]
@@ -7420,7 +7687,8 @@ def BuildFrame():
         "%s x %s vertical slots, and the %d screws beside the right gantry member are ISO 7380 button heads "
         "(sheet 5); the top has 8 "
         "into the lid ring and %s%s over each lid screw. Vents: %d slots %s x %s on %s over the "
-        "TB6600s. Cable entries: %d desk grommets in %s%s holes (%s), each held by a %s%s acrylic "
+        "TB6600s and drivers 9 and 10's places. The left panels, the upper right one's fan and the lower right one's slots "
+        "at the PSU make the rest of the air path (ADR-0044). Cable entries: %d desk grommets in %s%s holes (%s), each held by a %s%s acrylic "
         "ring pressed onto its sleeve behind the wall; caliper one grommet before cutting. Q0 is "
         "the inlet's own 2-pole breaker (Schurter DF11). Read back from the DXFs: least web %s mm (%s "
         "needed). Order list: bom_frame.csv."
@@ -7460,7 +7728,7 @@ def BuildFrame():
     TitleBlock(sh, 288, 186, 60, 21.5, [
         "Frame and deck plates",
         "Sheet 4. Legal, landscape, 100 %.",
-        "Views 1:5, detail E 2:1. Revised 2026-12-17.",
+        "Views 1:5, detail E 2:1. Revised 2026-12-22.",
         "Two modules. Design, not yet built.",
         "DXFs: both deck plates, panel sheets, template.",
     ])
@@ -7902,7 +8170,7 @@ def CutFrame(sh, page, title):
     sh.Wire([(x0, yb - 4.2), (x1, yb - 4.2)], "sg")
     sh.Text(outer, yb, "Page %d of %d" % (page, CutPages), size=2.8, weight="bold", anchor=oa)
     sh.Text(inner, yb, "RMR control box, sheet 6: cut list, 2020 and DIN rails. %s"
-            % ("Continued overleaf." if page < CutPages else "Issues #360 and #395."), size=2.1, anchor=ia)
+            % ("Continued overleaf." if page < CutPages else "Issues #360, #395 and #571."), size=2.1, anchor=ia)
     return x0 + 4.0, x1 - 4.0, CutMargin + 12.0, yb - 6.5
 
 
@@ -7922,7 +8190,7 @@ def CutSection(sh, x0, x1, y, nest):
     sh.Text(x0, y, "%s. %s" % (key, title), size=3.0, weight="bold")
     y += 4.2
     used = [r for r, s in zip(ids, sticks) if s]
-    spare = [r for r, s in zip(ids, sticks) if not s]
+    spare = [r for r, s in zip(ids, sticks) if not s and r not in DinLeftOver]
     if isinstance(stock, list):
         intro = ("%d pieces, %s mm in all, from %d %ss, %s; %s stay%s whole as spare%s. Kerf allowed %s mm a cut, "
                  "squaring cut %s mm a %s. Pieces in cutting order, longest first; the bars draw every %s to one "
@@ -7962,6 +8230,14 @@ def CutSection(sh, x0, x1, y, nest):
             # a spare: its whole length, uncut, and no box to tick
             sh.FillRect(xp, by, xr - xp, bh, "#ffffff")
             CutBox(sh, xp, by, xr - xp, bh)
+            if ids[i] in DinLeftOver:
+                sh.Text((xp + xr) / 2, by + 2.5, "was cut to %s, not used now" % Mm(DinLeftOver[ids[i]]), size=2.0,
+                        anchor="middle")
+                sh.Text(xk, yc + 0.8, "left over: the 24 V rail is %s's piece since issue #571"
+                        % [r for r, _, p in DinCutPlan if ("lower", "24 V") in [q[:2] for q in p]][0], size=2.1)
+                y += CutRow
+                sh.Wire([(x0, y), (x1, y)], "sg")
+                continue
             sh.Text((xp + xr) / 2, by + 2.5, "spare, %s mm (%s in): do not cut" % (Mm2(stocks[i]),
                                                                               Mm2(stocks[i] / 25.4)),
                     size=2.0, anchor="middle")
@@ -8138,8 +8414,8 @@ def BuildCutList():
     TitleBlock(back, x1 - tw, yEnd - th, tw, th, [
         "Cut list, 2020 and DIN rails",
         "Sheet 6. US Letter, portrait, 100 %, both sides.",
-        "Bars to scale per section. Drawn 2026-12-06.",
-        "Issues #360, #395 (DIN stock). Not yet cut.",
+        "Bars to scale per section. Drawn 2026-12-06, revised 2026-12-22.",
+        "Issues #360, #395, #571. S3 is the one rail still to cut.",
         "Same nests as sheet 4 and bom_frame.csv.",
     ])
     return front, back
@@ -8881,6 +9157,7 @@ def Link(src, part):
 # height, both from its page, read the same day.
 PlateFastDate = "2026-12-11"
 InletDate = "2026-12-17"           # prices of the inlet, its cord and connectors and the PK7GTA bars (issue #546)
+FanDate = "2026-12-22"             # the outlet fan's listing price and the finger guard's sizes (issue #571)
 PlateFast = {"M5 x 10": ("91292A124", 100, 13.07), "M5 x 12": ("91292A125", 100, 14.86)}
 PlateNut, PlateNutH = ("91828A241", 100, 9.77), 4.0   # part, pack, price; DIN 934, 8 across flats
 # The M6 post ends' hardware (issue #527), read on McMaster's product pages on PlateFastDate.
@@ -9249,6 +9526,22 @@ def BomRows():
          "Fold it into an open box over the inlet's rear with openings for the three wires, cut on the real inlet, and hold "
          "it with a nylon cable tie round the breaker's body. Fit it before the box is powered. ITW Formex GK-17, 0.43 mm, "
          "V-0, is an equal (its data sheet). Price read %s" % InletDate),
+        ("Cooling", Dk, Buy, "Fan 80 x 80 x 25 mm, 24 V DC", "MF80252V1-1000U-A99",
+         "Sunon MF80252V1-1000U-A99: 24 V DC, 75 mA, 41 CFM free, 0.18 in H2O shut off, two leads", 1, "each", 1, 8.20,
+         "the upper bay's outlet, upper right panel, on F1-%d (ADR-0044)" % FanFuse,
+         "Price read %s in a search listing, not on the page: Digi-Key refuses automated reads, and other listings say "
+         "6.59 and 8.47. Any 80 x 80 x 25, 24 V fan with flanges open at both faces and at least its flow and "
+         "pressure serves; measure it before cutting the panel" % FanDate),
+        ("Cooling", Dk, NotBought, "Wire finger guard for an 80 mm fan", "08172",
+         "Qualtek 08172: nickel-chrome steel wire, holes 71.4 apart, 4.95 thick (maker's page, read %s)" % FanDate,
+         1, "each", 1, None, "between the fan and the panel's opening",
+         "To buy with the fan; no price read (the sellers' pages refuse automated reads)"),
+        ("Cooling", "lab stock", NotBought, "M4 x 40 button head screws, ISO 7380, with nuts and washers", "-",
+         "through the panel, the guard and both of the fan's flanges", 4, "each", 0, None, "the outlet fan",
+         "Button heads because the right side slides past the gantry. Snug only: a tight nut bends the flanges. Not "
+         "confirmed on hand"),
+        ("Cooling", "lab stock", NotBought, "Blade fuse, 1 A, the FB modules' ATO/ATC size", "-",
+         "32 V blade fuse, 1 A", 1, "each", 0, None, "F1-%d, the outlet fan" % FanFuse, "Not confirmed on hand"),
         ("Power supplies", Trc, Buy, "DC-DC converter, DIN rail, 24 to 12 V, 60 W, isolated", "DDR-60G-12",
          "Mean Well DDR-60G-12: 9 to 36 V DC in, 12 V 5 A out (adjustable 9 to 13.2 V), 60 W, 4 kV DC input to "
          "output isolation, 52.5 x 90 x 54.5 mm on TS35", 1, "each", 1, 43.82,
@@ -9371,14 +9664,15 @@ def BomRows():
          "copper-clad aluminum wire (below), ferrules and crimper", "", "-", 0, None, "", ""),
         ("Not in this BoM", "on hand", NotBought, "Aluminum DIN rails, %s, slotted"
          % " and ".join("%s in" % Mm2(L / 25.4) for L, _ in sorted(DinStock.values(), reverse=True)), "B0BFFSMBC7",
-         "International Connector T&G 35 x 7.5 mm slotted aluminum (ordered 2026-09-14); on hand %s, uncut "
-         "(owner, 2026-12-05)" % " and ".join("%d x %s in" % (n, Mm2(L / 25.4))
+         "International Connector T&G 35 x 7.5 mm slotted aluminum (ordered 2026-09-14); %s on hand, uncut "
+         "on 2026-12-05, cut since" % " and ".join("%d x %s in" % (n, Mm2(L / 25.4))
                                             for L, n in sorted(DinStock.values(), reverse=True)),
          sum(1 for _, _, r in dinCuts if r), "each", 0, None,
-         "%d rail pieces, %s mm: %s; %s spare" % (len(dinRails), Mm(sum(dinLen)),
+         "%d rail pieces, %s mm: %s; %s spare; S1's 228 piece left over (issue #571)" % (len(dinRails), Mm(sum(dinLen)),
                                                "; ".join("%s %s" % (rid, " + ".join(Mm(L) for L in r))
                                                          for rid, _, r in dinCuts if r),
-                                               " and ".join(rid for rid, _, r in dinCuts if not r)),
+                                               " and ".join(rid for rid, _, r in dinCuts
+                                                             if not r and rid not in DinLeftOver)),
          "Cut with a hacksaw to the cut plan, " + Mm(Kerf) + " mm kerf a piece and " + Mm(EndTrim)
          + " mm squaring cut a rail (DinCutPlan, sheet 6); each piece is as long as or longer than its parts "
          "need. No steel rail needed: screwed down "
@@ -9447,8 +9741,8 @@ def BomCsv():
           "cable gland, the gantry PE wire, the acrylic cement and the issue #158 lines on %s; the issue #205 "
           "wire and fuse lines and the issue #209 terminal block packs on %s), McMaster on 2026-10-15 (the "
           "acrylic on 2026-10-18, the issue #516 M5 screws and the issue #535 M5 nut on %s), TRC Electronics and Digi-Key on %s (the 12 V DC-DC and its pigtail), TRC on %s (the two "
-          "DDR-30G-5), the issue #546 inlet, cord, ground bar, connector and #8-32 nut lines on %s; shipping and tax "
-          "extra" % (BomDate, ToolDate, WireDate, PlateFastDate, Dc12Date, DdrDate, InletDate))
+          "DDR-30G-5), the issue #546 inlet, cord, ground bar, connector and #8-32 nut lines on %s, the issue #571 fan from a search listing on %s; shipping and "
+          "tax extra" % (BomDate, ToolDate, WireDate, PlateFastDate, Dc12Date, DdrDate, InletDate, FanDate))
     return out.getvalue()
 
 # ---------------------------------------------------------------- the interface table (issue #276)
@@ -9862,7 +10156,7 @@ def InterfaceMd():
     rails = {s["block"]: s for s in DeckSolids() if s["deck"] == "upper" and s["kind"] == "rail"}
     drv = {s["label"]: s["box"] for s in DeckSolids() if s["deck"] == "upper" and s["key"] == "TB6600"}
     A("Eight TB6600 on the drivers' rail (x %s to %s at y %s), left edges at x = %s + %s i. Every slot is "
-      "used; there is no ninth: cable slot 1 starts at x %s, past the rail's end."
+      "used; the rail takes no ninth: cable slot 1 starts at x %s, past the rail's end."
       % (Mm(rails["DRV"]["box"][0]), Mm(rails["DRV"]["box"][2]), Fmt((rails["DRV"]["box"][1] + rails["DRV"]["box"][3]) / 2),
          Fmt(DrvX[0]), Fmt(DrvX[1] - DrvX[0]), Mm(CableSlots[0][0])))
     A("")
@@ -9875,6 +10169,16 @@ def InterfaceMd():
           % (i, ax, MarlinAxisOf[ax], ", firmware pending" if ax in PendingAxes else "", AxisRole[ax], Fmt(x0), Fmt(x1),
              Fmt(y0), Fmt(y1), f, FuseAmps["FB2"][f - 1], ", ".join(DriverPins[ax]), DriverAmps[ax],
              "ULM" if ax in UlmAxes else "UR"))
+    A("")
+    A("Places kept for drivers 9 and 10 (issue #571, ADR-0044), not fitted: each hangs from the lid ring's back rail by a "
+      "printed carrier, on edge. They have no Mega pins and no fuse way of their own: each would share one way of FB2 with "
+      "a driver set to 0.5 A.")
+    A("")
+    A("| Place | x | y | z | Shares |")
+    A("|---|---|---|---|---|")
+    for name, b, way, ax in HungDrivers:
+        A("| driver %s | %s to %s | %s to %s | %s to %s | %s with %s |"
+          % (name, Mm(b[0]), Mm(b[3]), Mm(b[1]), Mm(b[4]), Mm(b[2]), Mm(b[5]), way, ax))
     A("")
     A("Driver current (`DriverAmps`): the TB6600's DIP setting, on each driver's label on sheet 2B. U and A drive the "
       "storage towers' worm stages at 0.5 A, the lowest setting of the common TB6600 table (owner, 2026-11-28, #300, "

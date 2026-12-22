@@ -559,7 +559,7 @@ def NotesText():
         "right middle member set to h %s for the 2 mount brackets, which come off before the lift-out."
         % W.Mm(round(W.RightMidTopH, 1)),
         "Not modeled: wires, screws, T-nuts, nuts and tails under the plates, the locating studs,",
-        "ground bars, the IEC inlet and the PSU vent (both still open in PanelOpen()).",
+        "ground bars, the IEC inlet, the outlet fan and the places kept for drivers 9 and 10 (ADR-0044).",
     ])
 
 

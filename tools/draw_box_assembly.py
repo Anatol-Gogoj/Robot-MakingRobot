@@ -65,7 +65,7 @@ PaperW, PaperH = 279.4, 215.9      # US Letter, landscape
 Margin = 8.0
 Pages = 6
 SheetNo = 7                        # sheets 1 to 6 are draw_wiring.py's
-Drawn = "2026-12-17"
+Drawn = "2026-12-22"
 
 # Paul Tol colors. New parts in a step: Tol light blue; parts already placed: Tol light grey. The
 # exploded view sorts the parts into kinds, each a Tol light (or vibrant grey) fill.
@@ -465,8 +465,8 @@ def NewSheet(page, title):
     sh.Text(Margin, Margin + 6.2, "RMR control box assembly: " + title, size=4.4, weight="bold")
     sh.Wire([(Margin / 2, PaperH - 13.5), (PaperW - Margin / 2, PaperH - 13.5)], "zl")
     sh.Text(Margin, PaperH - 8.4, "Sheet %d, box assembly. US Letter, landscape, print at 100 %%. Millimetres, "
-            "inches in brackets where the shop works in inches. Drawn %s, issues #408, #350, #527 and #546, "
-            "from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py)."
+            "inches in brackets where the shop works in inches. Drawn %s, issues #408, #350, #527, #546 and #571, "
+            "from tools/draw_box_assembly.py (numbers: draw_wiring.py, build_box_model.py)."
             % (SheetNo, Drawn), size=2.0)
     sh.Text(PaperW - Margin, PaperH - 8.2, "Page %d of %d" % (page, Pages), size=3.2, anchor="end", weight="bold")
     return sh
@@ -1198,6 +1198,8 @@ def BuildFinalSteps():
              "gantry (page 6). The %d screws beside the right gantry member are ISO 7380 button heads, never "
              "socket heads (page 6)." % (W.Mm(W.LowerTrim), W.Mm(W.LowEndScrewZ), W.MountPanelOf("right").lower(),
                                         W.Mm(W.HoleM5), W.Mm(W.MountSlotL), mount, button),
+             "Outlet fan on the %s's inside before that panel goes on: its guard against the acrylic, 4 x M4 x 40 button "
+             "heads from outside, blowing out; F1-%d (ADR-0044)." % (W.FanPanel.lower(), W.FanFuse),
              "Top (%s) last: %d x %s into the lid ring only, so the lid comes off alone."
              % (ItemNo("panel", W.TopPanel), len(W.PanelScrews(W.TopPanel)), Fits["acrylic panel to the frame"][0])],
             scale, width=70)

@@ -133,9 +133,9 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path d="M114.26 172.22 L134.59 160.48 L134.59 159.34 L114.26 171.08 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
 <path d="M109.65 169.56 L114.26 172.22 L114.26 171.08 L109.65 168.42 Z" style="fill:#44BB99;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M109.65 169.56 L114.26 172.22 L114.26 171.08 L109.65 168.42 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
-<path d="M60.56 177.68 L65.17 180.34 L95.17 163.02 L90.57 160.36 Z" style="fill:#44BB99;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M65.17 181.48 L95.17 164.16 L95.17 163.02 L65.17 180.34 Z" style="fill:#44BB99;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M65.17 181.48 L95.17 164.16 L95.17 163.02 L65.17 180.34 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
+<path d="M60.56 177.68 L65.17 180.34 L99.12 160.74 L94.51 158.08 Z" style="fill:#44BB99;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M65.17 181.48 L99.12 161.88 L99.12 160.74 L65.17 180.34 Z" style="fill:#44BB99;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M65.17 181.48 L99.12 161.88 L99.12 160.74 L65.17 180.34 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
 <path d="M60.56 178.82 L65.17 181.48 L65.17 180.34 L60.56 177.68 Z" style="fill:#44BB99;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M60.56 178.82 L65.17 181.48 L65.17 180.34 L60.56 177.68 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
 <path d="M138.94 142.01 L141.57 143.53 L143.81 142.24 L141.17 140.72 Z" style="fill:#EE8866;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
@@ -1183,7 +1183,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="208" y="186.1" width="4.5" height="2.8" fill="#44BB99" stroke="#000" stroke-width="0.15"/>
 <rect x="236" y="186.1" width="4.5" height="2.8" fill="#555555" stroke="#000" stroke-width="0.15"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: exploded view</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-17, issues #408, #350, #527 and #546, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-22, issues #408, #350, #527, #546 and #571, from tools/draw_box_assembly.py (numbers: draw_wiring.py, build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 1 of 6</text>
 <text x="8" y="19.6" font-size="2.4">Left: the frame, plates, studs and DIN rails pulled apart along the lines they go together on. Right: the panels. Not to scale. The numbers are the items on page 2.</text>
 <text x="17" y="72.94" font-size="2.6" text-anchor="middle" font-weight="bold">4</text>
