@@ -509,11 +509,12 @@ def BuildSchematic():
     sh.Text(100, fb1Y - 1.0, "+24 V always on (while K1 is in), 12 AWG to FB1", size=1.7, fill=TolBlue)
     # one pole of K2 and one of K3 in series
     sh.Wire([(vpx, yL), (vpx, 29.5)], "va")
-    ContactV(sh, vpx, 29.5, "NO")
+    (kindA, nameA), (kindB, nameB) = [StopContact(c) for c in StopPaths["bus"][1]]
+    ContactV(sh, vpx, 29.5, kindA)
     sh.Wire([(vpx, 31.3), (vpx, 34.5)], "va")
-    ContactV(sh, vpx, 34.5, "NO")
-    sh.Text(vpx + 2.2, 31.0, "K2 1-2", size=1.7)
-    sh.Text(vpx + 2.2, 36.0, "K3 2-1", size=1.7)
+    ContactV(sh, vpx, 34.5, kindB)
+    sh.Text(vpx + 2.2, 31.0, nameA, size=1.7)
+    sh.Text(vpx + 2.2, 36.0, nameB, size=1.7)
     sh.Text(vpx + 2.2, 38.2, "each cuts the bus;", size=1.6)
     sh.Text(vpx + 2.2, 40.2, "Finder 22.64,", size=1.6)
     sh.Text(vpx + 2.2, 42.2, "63 A, 24 V DC", size=1.6)
@@ -652,33 +653,36 @@ def BuildSchematic():
     sh.Text(8, rb - 5.0, "B  24 V: motor contactors K2 and K3, E-stop latch", size=1.8, weight="bold")
     w = Tag(sh, 8, rb, "F1-5", "va")
     sh.Wire([(8 + w, rb), (16.5, rb)], "va")
-    ContactH(sh, 16.5, rb, "NC")
+    door = {dev: "NO" if no else "NC" for dev, no, _, _ in StopContacts}     # S2's and S3's contacts, by name
+    ContactH(sh, 16.5, rb, door["S2 NC1"])
     sh.Text(17.4, rb - 2.3, "S2 NC1", size=1.5, anchor="middle")
     sh.Wire([(18.3, rb), (27, rb)], "ve")
     xX, xY, rs, rc = 22.5, 52.0, rb + 5.0, 2.1
     sh.Dot(xX, rb, "ve")
     sh.Text(xX, rb - 1.0, "X", size=1.7, anchor="middle", weight="bold")
-    ContactH(sh, 27, rb, "NO")
+    ContactH(sh, 27, rb, door["S3"])
     sh.Wire([(27.9, rb - 2.4), (27.9, rb - 1.6)], "sym")
     sh.Wire([(26.5, rb - 2.4), (29.3, rb - 2.4)], "sym")
     sh.Text(27.9, rb - 3.0, "S3 Reset", size=1.5, anchor="middle")
     sh.Wire([(28.8, rb), (36, rb)], "ve")
     sh.Text(32.4, rb - 1.0, "Z", size=1.7, anchor="middle", weight="bold")
-    ContactH(sh, 36, rb, "NC")
-    sh.Text(36.9, rb - 2.3, "K2 11-12", size=1.5, anchor="middle")
+    (kindA, nameA), (kindB, nameB) = [StopContact(c) for c in StopPaths["reset"][1]]
+    ContactH(sh, 36, rb, kindA)
+    sh.Text(36.9, rb - 2.3, nameA, size=1.5, anchor="middle")
     sh.Wire([(37.8, rb), (45, rb)], "ve")
-    ContactH(sh, 45, rb, "NC")
-    sh.Text(45.9, rb - 2.3, "K3 12-11", size=1.5, anchor="middle")
+    ContactH(sh, 45, rb, kindB)
+    sh.Text(45.9, rb - 2.3, nameB, size=1.5, anchor="middle")
     sh.Wire([(46.8, rb), (59 - rc, rb)], "ve")
     sh.Dot(xY, rb, "ve")
     sh.Text(xY, rb - 1.0, "Y", size=1.7, anchor="middle", weight="bold")
     # seal-in
     sh.Wire([(xX, rb), (xX, rs), (36, rs)], "ve")
-    ContactH(sh, 36, rs, "NO")
-    sh.Text(36.9, rs + 3.0, "K2 7-8", size=1.4, anchor="middle")
+    (kindA, nameA), (kindB, nameB) = [StopContact(c) for c in StopPaths["hold"][1]]
+    ContactH(sh, 36, rs, kindA)
+    sh.Text(36.9, rs + 3.0, nameA, size=1.4, anchor="middle")
     sh.Wire([(37.8, rs), (45, rs)], "ve")
-    ContactH(sh, 45, rs, "NO")
-    sh.Text(45.9, rs + 3.0, "K3 8-7", size=1.4, anchor="middle")
+    ContactH(sh, 45, rs, kindB)
+    sh.Text(45.9, rs + 3.0, nameB, size=1.4, anchor="middle")
     sh.Wire([(46.8, rs), (59 - rc, rs)], "ve")
     sh.Wire([(xY, rs), (xY, rb)], "ve")
     sh.Dot(xY, rs, "ve")
@@ -690,12 +694,11 @@ def BuildSchematic():
     sh.Wire([(59 + rc, rb), (70, rb)], "zp")
     sh.Wire([(59 + rc, rs), (65, rs), (65, rb)], "zp")
     sh.Dot(65, rb)
-    ContactH(sh, 70, rb, "NC")
+    ContactH(sh, 70, rb, door["S2 NC3"])
     sh.Text(70.9, rb - 2.3, "S2 NC3", size=1.5, anchor="middle")
     sh.Wire([(71.8, rb), (76, rb), (76, rb + 2.6)], "zp")
     RailTag(sh, 76, rb + 2.6, "0V-P", "zp", size=1.5)
-    for i, s in enumerate(("Reset works only", "with both open:", "11-12 are mirror", "contacts. Freeing",
-                           "S2 starts nothing.")):
+    for i, s in enumerate(("Reset needs K2 and", "K3 both dropped", "out: 11-12 closed", "(mirror contacts).", "Freeing S2 starts", "nothing.")):
         sh.Text(80.0, rb - 1.9 + i * 1.8, s, size=1.4)
 
     # ------------------------------------------------ band 2: FB2, drives
@@ -1591,7 +1594,7 @@ def ChainAwg(a, b, slot=None):
             return ContactorAwg[term]
         if key == "KS":
             return 20
-    if (a, b) in ZpTrunk:
+    if (a, b) in ZpTrunk or (b, a) in ZpTrunk:
         return 10
     return {1: 14, 3: 20}.get(slot)
 
@@ -2622,11 +2625,30 @@ StopContacts = [(k, no, "%s.%s" % (k, a), "%s.%s" % (k, b)) for k in ("K2", "K3"
                 for a, b, no in (("1", "2", True), ("5", "6", True), ("7", "8", True), ("11", "12", False))]
 StopContacts += [("KS", True, "KS.11", "KS.14"), ("S2 NC1", False, "X2.1a", "X2.2a"), ("S3", True, "X2.2a", "X2.3a"),
                  ("S2 NC3", False, "X2.6a", "X2.7a")]
-DoorCores = ["X2.1a", "X2.2a", "X2.3a", "X2.6a", "X2.7a"]
+DoorCores = [("X2.1a", "va"), ("X2.2a", "ve"), ("X2.3a", "ve"), ("X2.6a", "zp"), ("X2.7a", "zp")]    # with their class
+# The three paths through the contactors: from, the contacts in order, to. Sheet 1 draws them from this table, and
+# StopChainChecks() finds the same contacts in the same order in the wire lists.
+StopPaths = {"reset": ("X2.3a", [("K2", "11", "12"), ("K3", "12", "11")], "X2.4a"),
+             "hold": ("X2.2a", [("K2", "7", "8"), ("K3", "8", "7")], "X2.4a"),
+             "bus": ("F3.out1", [("K2", "1", "2"), ("K3", "2", "1")], "FB2.IN")}
+# What may hang on each fuse module: the far end of every wire on it, its feed among them; FB2 has every driver's +V
+# besides (DriveAxes). All that moves, heats or doses is on FB2, which the E-stop cuts; FB1 stays live.
+BusEnds = {"FB2": ["K3.1", "LB", "servo PSU.IN+", "KS.A1", "SSR-valve.OUT+"],
+           "FB1": ["F3.out2", "5 V PSU.IN+", "12 V DC-DC.+Vin", "tower R.OUT+", "X2.1b", "fan", "supply fans"]}
 
 
-def StopNets(wires, blocks, operated, short=()):
-    """Net(end) -> its net's name, with the devices in operated operated, the fuses whole and short joined."""
+def StopContact(c):
+    """(NO or NC, name) of the contactor contact c, (device, terminal, terminal), as sheet 1 draws it."""
+    dev, a, b = c
+    for d, no, x, y in StopContacts:
+        if d == dev and {x, y} == {"%s.%s" % (dev, a), "%s.%s" % (dev, b)}:
+            return "NO" if no else "NC", "%s %s-%s" % c
+    raise ValueError("%s has no contact %s-%s" % c)
+
+
+def StopNets(wires, blocks, operated, short=(), contacts=True):
+    """Net(end) -> its net's name, with the devices in operated operated, the fuses whole and short joined; without
+    contacts, every contact counts as open."""
     parent = {}
 
     def Find(e):
@@ -2642,6 +2664,10 @@ def StopNets(wires, blocks, operated, short=()):
             if key in ("FB1", "FB2", "0V-P", "0V-P 2", "Star S"):
                 Join(e, key)
         Join(a, b)
+    for n in "123":
+        Join("F3.in" + n, "F3.out" + n)
+    Join("PSU.V+a", "PSU.V+b")
+    Join("PSU.V-a", "PSU.V-b")
     for key, (labels, bridges) in blocks.items():
         for n in range(1, len(labels) + 1):
             Join("%s.%da" % (key, n), "%s.%db" % (key, n))
@@ -2649,7 +2675,7 @@ def StopNets(wires, blocks, operated, short=()):
             for n in range(i + 1, j + 1):
                 Join("%s.%da" % (key, n), "%s.%da" % (key, n + 1))
     for dev, no, a, b in StopContacts:
-        if (dev in operated) == no:
+        if contacts and (dev in operated) == no:
             Join(a, b)
     if short:
         Join(*short)
@@ -2657,22 +2683,29 @@ def StopNets(wires, blocks, operated, short=()):
 
 
 def StopChainWires(lo, up):
-    """[(end, end, class, AWG or None)] of both decks' wires from terminal to terminal, those that change deck once and by
-    their two ends. A wire that leaves the box is left out: only the door cable matters here (StopContacts)."""
-    out = [(w["a"], w["b"], w["cls"], ChainAwg(w["a"], w["b"])) for d in (lo, up) for w in d.Wires if not w["slot"]]
-    out += [(a, b, c, ChainAwg(a, b, s)) for s, c, a, b, _ in SlotWires()]
-    return [w for w in out if "." in w[0] and "." in (w[1] or "")]
+    """[(end, end, class, AWG or None)] of both decks' wires, those that change deck once and by their two ends. The end of
+    a wire that leaves the box, or of a fan's, is its exit's name, which has no dot."""
+    exits = {id(w): name for d in (lo, up) for name, e in d.Exits.items() for w in e["wires"]}
+    out = [(w["a"], w["b"] or exits[id(w)], w["cls"], ChainAwg(w["a"], w["b"])) for d in (lo, up) for w in d.Wires if not w["slot"]]
+    return out + [(a, b, c, ChainAwg(a, b, s)) for s, c, a, b, _ in SlotWires()]
 
 
 def StopChainChecks():
     """Raise unless the wire lists of sheets 2A and 2B close the E-stop chain of ADR-0045 (issue #570): (1) K2, K3 and KS
-    have exactly StopWires, and no terminal of K2 or K3 has two; (2) walked through the contacts, the reset path, the
+    have exactly StopWires, the door cable's cores are on DoorCores, the two fuse modules carry exactly BusEnds, the 0 V
+    trunk is 10 AWG, and no terminal of K2, K3 or X2 has two wires but X2 4's twin ferrule; (2) the paths through the
+    contactors are StopPaths, which sheet 1 draws; (3) walked through the contacts from the supply, the reset path, the
     seal-in and the bus do what the ADR says in every state, also with one contactor stuck or one short in the door
-    cable; (3) slot 3 is at most SlotFillMax full. Returns (states walked, wires in slot 3, its fill)."""
+    cable; (4) slot 3's lines of the slot table name their wires' ends, and it is at most SlotFillMax full. Returns
+    (states walked, wires in slot 3, its fill).
+
+    The walk is static: it cannot show that both contactors latch before the reset path opens (the ADR's test step 3). The
+    texts written by hand, FieldUse on sheet 2C, OpWiring on 2D and the notes, are not compared."""
     lo, up = (DeckWiring(Sheet(""), deck, DeckMap()) for deck in ("lower", "upper"))
     LowerWiring(lo)
     UpperWiring(up)
-    wires = StopChainWires(lo, up)
+    every = StopChainWires(lo, up)
+    wires = [w for w in every if "." in w[0] and "." in w[1]]
     blocks = dict(list(lo.Labels.items()) + list(up.Labels.items()))
     parts = ("K2", "K3", "KS")
 
@@ -2683,19 +2716,38 @@ def StopChainChecks():
     if mine != want:
         raise ValueError("the wires on K2, K3 and KS are not those of ADR-0045: extra %s, missing %s"
                          % ([w for w in mine if w not in want], [w for w in want if w not in mine]))
-    ends = [e for w in wires for e in w[:2] if e.split(".")[0] in ("K2", "K3")]
-    twice = sorted(e for e in set(ends) if ends.count(e) > 1)
+    ends = [e for w in every for e in w[:2] if e.split(".")[0] in ("K2", "K3", "X2")]
+    twice = sorted(e for e in set(ends) if ends.count(e) > (2 if e == "X2.6b" else 1))
     if twice:
-        raise ValueError("%s has two wires: the data sheet lists one per terminal" % ", ".join(twice))
+        raise ValueError("%s has two wires: one per terminal, but for X2 4's twin ferrule" % ", ".join(twice))
+    door = sorted((b, c) for a, b, c, _ in every if a == "LF" and b.startswith("X2."))
+    if door != sorted(DoorCores):
+        raise ValueError("the door cable's cores are on %s, %s wanted" % (door, sorted(DoorCores)))
+    for bus, cls in (("FB1", "va"), ("FB2", "ve")):
+        on = [(b if a.split(".")[0] == bus else a, c) for a, b, c, _ in every if bus in (a.split(".")[0], b.split(".")[0])]
+        may = BusEnds[bus] + (["%s.+V" % ax for ax in DriveAxes] if bus == "FB2" else [])
+        if sorted(on) != sorted((e, cls) for e in may):
+            raise ValueError("the wires on %s go to %s, %s wanted, all %s" % (bus, sorted(on), sorted(may), cls))
+    trunk = sorted(tuple(sorted(w[:2])) + w[2:] for w in every if w[3] == 10)
+    if trunk != sorted(tuple(sorted(t)) + ("zp", 10) for t in ZpTrunk):
+        raise ValueError("the 0 V trunk is %s, not %s in 10 AWG" % (trunk, ZpTrunk))
+    net = StopNets(wires, blocks, (), contacts=False)
+    for name, (at, path, end) in StopPaths.items():
+        for dev, a, b in path:
+            if net(at) != net("%s.%s" % (dev, a)):
+                raise ValueError("the %s path does not run from %s to %s.%s" % (name, at, dev, a))
+            at = "%s.%s" % (dev, b)
+        if net(at) != net(end):
+            raise ValueError("the %s path does not run from %s to %s" % (name, at, end))
 
     def Walk(operated, short=()):
         """(K2's coil on, K3's, FB2 live, pin 43 low), or None if the 24 V is shorted to 0 V."""
         net = StopNets(wires, blocks, operated, short)
-        plus, zero = net("FB1.5"), net("0V-P")
-        if plus == zero or net("F3.out1") == zero:
+        plus, zero = net("PSU.V+a"), net("PSU.V-a")
+        if plus == zero:
             return None
         coils = [net(k + ".A1") == plus and net(k + ".A2") == zero for k in ("K2", "K3")]
-        return coils[0], coils[1], net("FB2") == net("F3.out1"), net("MEGA.43") == net("MEGA.GND")
+        return coils[0], coils[1], net("FB2") == plus, net("MEGA.43") == net("MEGA.GND")
     states = 0
     pressed = {"S2 NC1", "S2 NC3"}
     for k2 in (False, True):
@@ -2710,8 +2762,9 @@ def StopChainChecks():
                             raise ValueError("the E-stop chain with %s operated: (K2 coil, K3 coil, FB2, pin 43) is %s, "
                                              "%s wanted" % (sorted(on) or "nothing", Walk(on), (coil, coil, k2 and k3, ks)))
                         states += 1
-    for i, a in enumerate(DoorCores):
-        for b in DoorCores[i + 1:]:
+    cores = [x for x, _ in DoorCores]
+    for i, a in enumerate(cores):
+        for b in cores[i + 1:]:
             got = Walk(pressed | {"K2", "K3", "KS"}, (a, b))
             if got and (got[0] or got[1]):
                 raise ValueError("with the E-stop pressed, a short from %s to %s holds a contactor in" % (a, b))
@@ -2721,6 +2774,9 @@ def StopChainChecks():
         raise ValueError("KS is not across FB2 and 0V-P")
     x0, y0, x1, y1 = CableSlots[2]
     w, h = min(x1 - x0, y1 - y0), max(x1 - x0, y1 - y0)
+    for s, _, a, b, what in SlotWires():
+        if s == 3 and a != "LF" and (NameEnd(a) not in what or NameEnd(b) not in what):
+            raise ValueError("the slot table calls the wire from %s to %s %r" % (NameEnd(a), NameEnd(b), what))
     dias = [WireDia(c, a, b, s) for s, c, a, b, _ in SlotWires() if s == 3]
     fill = sum(math.pi * v * v / 4 for v in dias) / (w * (h - w) + math.pi * w * w / 4)
     if fill > SlotFillMax:
@@ -3187,7 +3243,7 @@ def BuildOperatorPanel():
     # the controls where OpControls puts them: the E-stop on its yellow plate and the power knob with its
     # lamp to the left of the screen; Reset, then the soft Start and Stop the Pi reads (issue #218), to its right
     text = {"S2": ["S2  E-STOP", "push to stop, twist to release"], "S1": ["S1  POWER, H1 lamp", "on: K1 in, lamp lit"],
-            "S3": ["S3  RESET", "starts the motors after an E-stop"], "S6": ["S6  START", "Run All, or resume a hold"],
+            "S3": ["S3  RESET", "motor power back after an E-stop"], "S6": ["S6  START", "Run All, or resume a hold"],
             "S7": ["S7  STOP", "soft stop (M410): the run ends"]}
     fills = {"blue": "url(#opBlue)", "green": "url(#opGreen)", "red": "url(#opRed)"}
     for name, kind, x, y in OpControls:
@@ -7713,7 +7769,7 @@ def BuildPacking():
         ("Layout 3b (ADR-0010)", [
             "From the CP-SAT packing study: %s" % "{:,}".format(wireDrawn),
             "conductor-mm as drawn (%s at the study's" % "{:,}".format(wireStudy),
-            "%s bay), against %s for the hand layout." % (Mm(LowBayParts), "{:,}".format(HandWire)),
+            "%s bay; wires before #570), %s by hand." % (Mm(LowBayParts), "{:,}".format(HandWire)),
             "Each block centre is held to layout3b_build",
             ".json; no box overlaps another, and no plate",
             "slot lies over the mains (y %s and up)." % Mm(MainsZoneY)]),
@@ -9960,12 +10016,12 @@ def BomRows():
          "Kimbluth THHN 14 AWG stranded copper, 600 V, nylon over PVC, 50 ft, blue",
          "the 14 AWG runs of sheet 2", "50 ft roll", 1, 23.99, "0 V returns of the same runs",
          "About 28 ft needed, 37 for the NFPA 79 version. " + wread),
-        ("Power wiring", "to choose", NotBought, "10 AWG stranded THHN, blue or white with blue bands", "-",
+        ("Power wiring", "to choose", NotBought, "10 AWG stranded THHN, blue", "-",
          "THHN/THWN-2 10 AWG stranded copper, 600 V", "the 0 V trunk of sheet 2", "roll", 1, None,
          "0 V power: PSU V- to Star S, Star S to 0V-P 1, the link to 0V-P 2 (issue #570, ADR-0045)",
          "To buy, no price read. 30 A of fuses return on it (F3-1 20 A, F3-2 10 A): 10 AWG in ADR-0019's 60 C column. Try one "
-         "in a uxcell block and in the 24 V board's terminal first: that they take 10 AWG is ASSUMED. It replaces the blue 12 "
-         "AWG roll that was on this list"),
+         "in a uxcell block and in the 24 V board's terminal first: that they take 10 AWG is ASSUMED. If blue is not to be had: "
+         "another color with blue bands, never white, the mains neutral's (ADR-0019). It replaces the blue 12 AWG roll that was on this list"),
         ("Power wiring", "to choose", NotBought, "16 AWG and 18 AWG stranded copper hookup wire, 300 V, red; 18 AWG also blue", "-",
          "UL 1007 or better", "K2's and K3's control wires of sheet 2", "roll", 3, None,
          "16 AWG on K2's and K3's contacts 7, 8, 11 and 12; 18 AWG on their coils, A1 and A2 (issue #570)",
@@ -10258,7 +10314,8 @@ def BomCsv():
     Total("Total, gantry PE", gantry, "Bought with the box; the survey sets how much of it the gantry takes")
     Total("New spend: control box and gantry PE, fasteners from lab stock, no cutting tools", box - lab + gantry,
           "New spend is what has to be bought new: the control box total less the lab-stock fasteners, "
-          "plus the gantry PE. The optional cutting tools are not in it")
+          "plus the gantry PE. The optional cutting tools are not in it, and neither are the lines without a price: "
+          "issue #570's contactors, relay, contact block, fuses and wire, and the fans")
     Total("Total, cutting tools", byPlan.get(Optional, 0.0),
           "Optional: the alternatives are the shop's saw (no cost) or Misumi cut to order, which ADR-0009 "
           "priced at $146 against $75 for the sticks (+$71)")

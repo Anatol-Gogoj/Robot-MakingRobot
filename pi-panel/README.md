@@ -233,7 +233,9 @@ is set the bridge also sends it (for example `M112`). Match `"pull"` to the cont
 pressed, so a cut wire also raises the alarm. The Mega also prints `MOTOR POWER LOST` when the
 motor bus goes dead (pin 43, once it is wired), which latches the tower red even without this input
 wired. That comes later than this input, because the bus has to discharge first: keep `"cmd": "M112"`
-on the control box of `docs/adr/0045`.
+on the control box of `docs/adr/0045`. After an `M112` the firmware stays dead until the board is
+reset: restart the bridge (`sudo systemctl restart rmr-bridge`), which reopens the port and so resets
+the Mega. The spin coater's zero is lost with it.
 
 A trimmed `rmr_io.json` (see `rmr_io.example.json` for every example button):
 

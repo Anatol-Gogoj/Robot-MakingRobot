@@ -641,7 +641,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="291" y="169.35" font-size="1.75" font-weight="bold">Layout 3b (ADR-0010)</text>
 <text x="291" y="171.75" font-size="1.45">From the CP-SAT packing study: 48,479</text>
 <text x="291" y="173.7" font-size="1.45">conductor-mm as drawn (47,639 at the study's</text>
-<text x="291" y="175.65" font-size="1.45">82.6 bay), against 57,478 for the hand layout.</text>
+<text x="291" y="175.65" font-size="1.45">82.6 bay; wires before #570), 57,478 by hand.</text>
 <text x="291" y="177.6" font-size="1.45">Each block centre is held to layout3b_build</text>
 <text x="291" y="179.55" font-size="1.45">.json; no box overlaps another, and no plate</text>
 <text x="291" y="181.5" font-size="1.45">slot lies over the mains (y 183.9 and up).</text>

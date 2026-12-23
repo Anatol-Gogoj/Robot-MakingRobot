@@ -142,7 +142,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="40.29" y="76.71" font-size="1.45" style="fill:#000" text-anchor="middle" font-weight="bold">S2  E-STOP</text>
 <text x="40.29" y="78.53" font-size="1.23" style="fill:#000" text-anchor="middle">push to stop, twist to release</text>
 <text x="40.29" y="105.86" font-size="1.45" style="fill:#000" text-anchor="middle" font-weight="bold">S3  RESET</text>
-<text x="40.29" y="107.67" font-size="1.23" style="fill:#000" text-anchor="middle">starts the motors after an E-stop</text>
+<text x="40.29" y="107.67" font-size="1.23" style="fill:#000" text-anchor="middle">motor power back after an E-stop</text>
 <text x="28.86" y="116.14" font-size="1.4" style="fill:#000" text-anchor="middle" font-weight="bold">0</text>
 <text x="51.71" y="116.14" font-size="1.4" style="fill:#000" text-anchor="middle" font-weight="bold">I</text>
 <text x="40.29" y="133.86" font-size="1.45" style="fill:#000" text-anchor="middle" font-weight="bold">S1  POWER, H1 lamp</text>
