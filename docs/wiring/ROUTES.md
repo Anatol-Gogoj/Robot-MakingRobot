@@ -49,14 +49,14 @@ Route length, plus 5 % of the fixed part, plus 150 mm at each end, rounded up to
 | X motor | 5 x 22 AWG, shielded, continuous flex | 3850 | box UR | X motor on the carriage | OPEN: which way the motor's plug faces (photo) |
 | Y1 motor (right) | 5 x 22 AWG, shielded, continuous flex | 1500 | box UR | right Y motor | PASS |
 | Y2 motor (left), moving part | 5 x 22 AWG, shielded, continuous flex | 1350 | box UR | inline connector on the Y arm | PASS |
-| Y2 motor (left), beam part | 4 x 22 AWG motor lead that lies in a 2020 slot | 1900 | inline connector on the Y arm | left Y motor | OPEN: a 4 x 22 AWG lead of at most 5.5 OD is not chosen |
+| Y2 motor (left), beam part | 4 x 24 AWG, shielded, thin enough for a 2020 slot | 1850 | inline connector on the Y arm | left Y motor | PASS |
 | Z motor | 5 x 22 AWG, shielded, continuous flex | 4050 | box UR | Z motor's lead, right of the column | OPEN: which way the Z motor's plug faces (photo): the lead passes a gap of 11 beside the motor |
 | Ground trunk | 12 AWG green THHN wire | 500 | box UR, bar GB3 | gantry's ground bar | PASS |
 | Ground wire, gantry | 12 AWG green silicone wire | 3850 | gantry's ground bar | carriage and Z module | OPEN: ring lugs on the beam, the carriage and the Z module: spots to scrape bare |
 | Ground wire, frame | 12 AWG green THHN wire | 350 | gantry's ground bar | right middle member | PASS |
 | X limit switch | 4 x 26 AWG, shielded, continuous flex | 3450 | box UB | switch at the beam's left end | OPEN: the switch's place along the beam (photo, +-4) |
 | Y limit switch | 4 x 26 AWG, shielded, continuous flex | 1400 | box UB | left rail, outer face at the rear | OPEN: the switch's place on the rail (photo, +-4) |
-| Z limit switch | 1 shielded twisted pair, 24 AWG, continuous flex | 4800 | box UB | switch on the column's right face | OPEN: the switch's height on the column (issue #542's photo) |
+| Z limit switch | 1 shielded twisted pair, 24 AWG, continuous flex | 4850 | box UB | switch on the column's right face | OPEN: the switch's size on the column (photo of issue #583): its board's top is at about h 517 at Z0, and h 480 to 520 is kept free for 20 to the right |
 | Gripper servo | 5 x 22 AWG, shielded, continuous flex | 4850 | box UB | head connector place | OPEN: the head's adapter (issue #542) is not designed, so its connector place is ASSUMED |
 | Head light | 4 x 26 AWG, shielded, continuous flex | 4850 | box UB | head connector place | OPEN: the head's adapter (issue #542) is not designed, so its connector place is ASSUMED |
 | Crash switch | 1 shielded twisted pair, 24 AWG, continuous flex | 4850 | box UB | head connector place | OPEN: the head's adapter (issue #542) is not designed, so its connector place is ASSUMED |
