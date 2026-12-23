@@ -209,6 +209,42 @@ class Library(FlowCase):
         self.assertEqual([(h.get("Change"), h["What"]) for h in self.History()][2:],
                          [(2, "mask retired"), (None, "Unfinished"), (3, "design added"), (3, "mask added")])
 
+    def test_save_with_more_in_the_same_change(self):
+        d, m = self.Item()
+        maskId = m["Record"]["Id"]
+
+        def Place(data):
+            next(x for x in data["Masks"] if x["Id"] == maskId).update(Place="library", Slot="B2")
+            data["Slots"].append({"Slot": "B2", "Id": maskId})
+            return [{"What": "placed", "Id": maskId, "Detail": {}}]
+        self.Library.Save([d], [m], by="machine", expect=0, more=Place)
+        again = L.MaskLibrary(self.Library.Folder)
+        self.assertEqual((again.Mask(maskId)["Slot"], len(again.Data["Slots"]), again.Data["Change"]), ("B2", 1, 1))
+        self.assertEqual([(h["Change"], h["By"], h["What"]) for h in self.History()],
+                         [(1, "machine", w) for w in ("design added", "mask added", "placed")])
+        before = open_bytes(self.Library.File), open_bytes(self.Library.History)
+        self.Library.Save([d], [m], more=lambda data: [])
+        d2, m2 = self.Item(design="e-P", n=2, number=2)
+        for more, expect, error in ((lambda data: 1 / 0, None, ZeroDivisionError), (None, 7, L.LibraryError)):
+            with self.assertRaises(error):
+                self.Library.Save([d2], [m2], expect=expect, more=more)
+        self.assertEqual((open_bytes(self.Library.File), open_bytes(self.Library.History)), before)
+        self.assertFalse(os.path.exists(self.Library.Path("designs/e-P")))
+
+    def test_library_file_without_its_fields_is_damaged(self):
+        self.Add()
+        good, history = json.loads(open_bytes(self.Library.File)), open_bytes(self.Library.History)
+        for change in (dict(Change="1"), dict(Change=True), dict(Change=None), dict(Designs={}), dict(Masks=None), dict(Slots="")):
+            with open(self.Library.File, "w") as f:
+                json.dump(dict(good, **change), f)
+            with self.assertRaisesRegex(L.LibraryError, "damaged"):
+                L.MaskLibrary(self.Library.Folder)
+        with open(self.Library.File, "w") as f:
+            json.dump({"Format": L.Format, "FormatVersion": 1, "Change": 0}, f)
+        with self.assertRaisesRegex(L.LibraryError, "damaged"):
+            L.MaskLibrary(self.Library.Folder)
+        self.assertEqual(open_bytes(self.Library.History), history)
+
     def test_refused_save_copies_nothing(self):
         self.Add()
         d, m = self.Item(design="e-P", n=1, number=2)          # an ID that is there already
