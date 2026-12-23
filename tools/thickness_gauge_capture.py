@@ -43,6 +43,7 @@ os.environ.setdefault("OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS", "0")  # the ca
 
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
+from scipy.optimize import curve_fit  # noqa: E402
 from scipy.signal import find_peaks  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -69,6 +70,9 @@ MinPeakRatio = 0.02         # and this fraction of the brightest line (the doc g
 MinColumnCounts = 1.5       # and this height in a single column's fit, counts
 ClipSigmas = 5.0            # columns further than this off their straight line are failed fits
 MinGoodPart = 0.5           # doc section 5: fewer good columns than this is norange
+FarPx = 40.0                # a second line further off than this can be one that the lens blurs (slab N1)
+WideFwhm = 2.0 * FwhmPx     # and it is, if it is wider than this
+SlabBlocks = 9              # such a pair is also fitted in this many stretches of the line, for its scatter
 Window = (0.5, 1.5)         # doc section 2: accepted range, in nominal thicknesses
 SatPart = 0.02              # a line counts as saturated above this part of its columns (a stuck pixel is one)
 ClipPart = 0.15             # this many columns with one and the same peak count: the camera clips there
@@ -89,6 +93,7 @@ SweepMm = 0.2               # doc step 10, focus sweep
 SweepTolMm = 0.05           # how far the measured stage move may be from it
 HeightErrMm = P["ZErrMm"]   # doc section 8: the height error the budget allows
 LensUm = 1000.0 * Calc.ThinLens(P["LensF"], P["Mag"])[0]    # object distance of the camera lens
+LensNa = Calc.NaObject(P["Mag"], P["LensN"])                # its aperture as the film sees it
 FocusTurnMm = 0.7           # the camera's focus screw, per turn (fixture, issue #558)
 FocusStep = 0.25            # turns each way in step 6; a full turn would blur the lines into each other
 AxisTolMm = P["AxisErrMm"]  # step 6: the electrode line is this near to the lens axis
@@ -198,8 +203,18 @@ def FindLines(Img, Want, Top, Roi=None):
         return None
     if Top == "high":
         Peaks = Peaks[::-1]
+    # Speckle breaks a line that the lens blurs into several peaks. Far from the first line they are
+    # joined: Wide holds the width of each such line by its row.
+    Broad, Wide = cv2.GaussianBlur(Prof.reshape(-1, 1), (0, 0), 3.0).ravel(), {}
+    Far, _ = find_peaks(Broad, height=0.5 * Floor, prominence=0.5 * Floor)
+    for Row in Far[np.abs(Far - Peaks[0]) > FarPx]:
+        Fwhm = HalfWidth(Prof, int(Row))[1]
+        if Fwhm > WideFwhm:
+            Wide[float(Row)] = Fwhm
+            Peaks = np.append(Peaks[np.abs(Peaks - Row) > 1.5 * Fwhm], Row)
+    Peaks = Peaks[np.argsort(np.abs(Peaks - Peaks[0]))]
     return {"Center": Center, "Cols": Cols, "Slope": float(Best), "Peaks": Peaks.astype(float),
-            "Fill": Fill}
+            "Fill": Fill, "Wide": Wide}
 
 
 def ClipLevel(Img, Cols):
@@ -212,9 +227,9 @@ def ClipLevel(Img, Cols):
     return FullScale
 
 
-def FitTop(Img, Found, Clip):
-    """The top line alone, with the same model as the pair: its row at the picture's middle, height
-    and width. A line too weak for that gets them from the averaged profile."""
+def TopColumns(Img, Found, Clip):
+    """The top line alone in every column, with the same model as the pair. Returns the parameters,
+    the widths, and which columns are good and which are saturated."""
     H, Cols, Slope, Center = Img.shape[0], Found["Cols"], Found["Slope"], Found["Center"]
     Pred = Found["Peaks"][0] + Slope * (Cols - Center)
     Reach = int(math.ceil(2.2 * FwhmPx))
@@ -223,9 +238,17 @@ def FitTop(Img, Found, Clip):
     Ones = np.ones(len(Cols))
     Par, Rms, Done = FitColumns(X, Y, np.stack([np.maximum(Y.max(axis=1) - Found["Fill"], 1.0), Pred, 0.0 * Ones, Pred,
                                                 2.0 * FwhmPx / GaussFwhm * Ones, Found["Fill"] * Ones], axis=1), (0, 1, 4, 5))
-    Fwhm = Par[:, 4] * math.sqrt(2.0 * math.log(2.0))
-    Good = (Done & (Y < Clip).all(axis=1) & (Rows.min(axis=1) >= 0) & (Rows.max(axis=1) < H) & (np.abs(Par[:, 1] - Pred) < 2.5)
+    Fwhm, Cut = Par[:, 4] * math.sqrt(2.0 * math.log(2.0)), (Y >= Clip).any(axis=1)
+    Good = (Done & ~Cut & (Rows.min(axis=1) >= 0) & (Rows.max(axis=1) < H) & (np.abs(Par[:, 1] - Pred) < 2.5)
             & (Par[:, 0] > np.maximum(MinColumnCounts, 2.0 * Rms)) & (Fwhm > 0.4 * FwhmPx) & (Fwhm < 3.0 * FwhmPx))
+    return Par, Fwhm, Good, Cut
+
+
+def FitTop(Img, Found, Clip):
+    """The top line alone: its row at the picture's middle, height and width. A line too weak for the
+    fit gets them from the averaged profile."""
+    Cols, Slope, Center = Found["Cols"], Found["Slope"], Found["Center"]
+    Par, Fwhm, Good, _ = TopColumns(Img, Found, Clip)
     if Good.sum() < MinGoodPart * len(Cols):
         Prof = Shear(Img.astype(float) - Found["Fill"], Cols, Center, Slope, 0.0)
         Peak, Wide = HalfWidth(Prof, int(Found["Peaks"][0]))
@@ -233,6 +256,75 @@ def FitTop(Img, Found, Clip):
     M, B = np.polyfit(Cols[Good] - 0.5 * Img.shape[1], Par[Good, 1], 1)
     return {"top_row": float(B), "top_peak": float(np.percentile(Par[Good, 0], 90)),
             "fwhm_px": float(np.median(Fwhm[Good])) * math.cos(math.atan(M))}
+
+
+# A point out of focus lights the round lens aperture; across the lines that is a half ellipse
+Aperture = np.cos(np.arange(1, 26) * math.pi / 26)
+ApertureW = np.sin(np.arange(1, 26) * math.pi / 26) ** 2 / 13.0
+
+
+def BlurredLine(X, A, C, R, B, W):
+    """A line of 1/e2 radius W, blurred by a lens aperture of radius R, plus an offset. A is its
+    height without the blur, so that it stands for the line's power."""
+    return A * (np.exp(-2.0 * ((np.asarray(X)[:, None] - C - R * Aperture) / W) ** 2) @ ApertureW) + B
+
+
+def FitProfile(Prof, Row1, Row2, Wide):
+    """The sharp top line near Row1 and the blurred electrode line near Row2 in one averaged profile:
+    (C1, C2, power 1, power 2, height 2), or None. Each line has its own width and window."""
+    X, Reach = np.arange(len(Prof)), 2.2 * FwhmPx
+    try:
+        Near = np.abs(X - Row1) <= Reach
+        (A1, C1, W, _), _ = curve_fit(lambda X, A, C, W, B: BlurredLine(X, A, C, 0.0, B, W), X[Near], Prof[Near],
+                                      [Prof[Near].max(), Row1, 2.0 * FwhmPx / GaussFwhm, 0.0])
+        W, C2, R = abs(W), Row2, Wide / math.sqrt(3.0)
+        for _ in range(3):                      # the window follows the line
+            Near = np.abs(X - C2) <= R + 1.5 * Reach
+            Line = curve_fit(lambda X, A, C, R, B: BlurredLine(X, A, C, R, B, W), X[Near], Prof[Near],
+                             [Prof[Near].max() * R / W, C2, R, 0.0])[0]
+            C2, R = float(Line[1]), min(abs(float(Line[2])), 2.0 * Wide)
+    except (RuntimeError, ValueError, TypeError):
+        return None
+    High = float(BlurredLine([C2], Line[0], C2, R, 0.0, W)[0])
+    Rms = float(np.std(Prof[Near] - BlurredLine(X[Near], *Line, W)))
+    if not (A1 > 0 and High > max(0.5 * MinPeakCounts, 2.0 * Rms) and abs(C1 - Row1) < 2.5 and abs(C2 - Row2) < 0.5 * Wide
+            and Reach <= C1 < len(Prof) - Reach and R + Reach <= C2 < len(Prof) - R - Reach):
+        return None
+    return float(C1), C2, float(A1), float(Line[0]), High
+
+
+def FitWide(Img, Want, Found, Clip, Out):
+    """Fill Out for a pair whose electrode line the lens blurs: under 1 mm of film its light seems to
+    come from 0.76 mm nearer, which makes it about 17 px wide. A single column shows only speckle
+    there, so both lines are fitted in the profile averaged along the top line."""
+    Cols, Center, Row1, Row2 = Found["Cols"], Found["Center"], Found["Peaks"][0], Found["Peaks"][1]
+    Par, Fwhm, Good, Cut = TopColumns(Img, Found, Clip)
+    Out["cols_saturated"] = Out["cols_top_saturated"] = int(Cut.sum())
+    Out.update(FitTop(Img, Found, Clip))
+    Pairs, Used, Slope = [], np.zeros(len(Cols), bool), Found["Slope"]
+    Light = Img.astype(float) - Found["Fill"]
+    if Good.sum() >= 10:
+        Slope = float(np.polyfit(Cols[Good] - float(Center), Par[Good, 1], 1)[0])
+        Row1 = float(np.median(Par[Good, 1] - Slope * (Cols[Good] - Center)))
+        for Block in np.array_split(np.arange(len(Cols)), SlabBlocks):
+            Mine = Block[Good[Block]]
+            Pair = FitProfile(Shear(Light, Cols[Mine], Center, Slope, 0.0), Row1, Row2, Found["Wide"][Row2]) \
+                if len(Mine) >= 0.5 * len(Block) else None
+            if Pair:
+                Pairs.append(Pair)
+                Used[Mine] = True
+    Out["cols_good"] = int(Used.sum())
+    Out["cols_failed"] = Want - Out["cols_good"] - Out["cols_saturated"]
+    Whole = FitProfile(Shear(Light, Cols[Used], Center, Slope, 0.0), Row1, Row2, Found["Wide"][Row2]) if len(Pairs) > 1 else None
+    if Used.sum() < MinGoodPart * Want or not Whole:
+        Out["reason"] = "saturated" if Out["cols_saturated"] > 0.5 * Want else "too few good columns"
+        return Out
+    Turn = math.cos(math.atan(Slope))
+    Off = np.array([Pair[1] - Pair[0] for Pair in Pairs]) * Turn
+    Out.update(state="ok", s_px=abs(Whole[1] - Whole[0]) * Turn, slope_deg=math.degrees(math.atan(Slope)),
+               scatter_px=float(Off.std(ddof=1)), s_sem_px=float(Off.std(ddof=1) / math.sqrt(len(Off))),
+               electrode_peak=Whole[4], ratio=Whole[2] / Whole[3])
+    return Out
 
 
 def FitFrame(Img, Want, Top="low", Roi=None):
@@ -268,6 +360,8 @@ def FitFrame(Img, Want, Top="low", Roi=None):
         return Out
     Turn = math.cos(math.atan(Slope))
     Out["other_lines_px"] = " ".join("%.2f" % (abs(R - Peaks[0]) * Turn) for R in Peaks[2:])
+    if Peaks[1] in Found["Wide"]:
+        return FitWide(Img, Want, Found, Clip, Out)
     # Rows used around the two lines, relative to the first one. A third line gets cut off halfway.
     Gap = int(round(Peaks[1] - Peaks[0]))
     Rel = np.union1d(np.arange(-Reach, Reach + 1), Gap + np.arange(-Reach, Reach + 1))
@@ -1079,19 +1173,20 @@ def Align(Sess, Op, Cam, Shoot):
 
     With E the electrode line's distance from the lens axis and A how much nearer than the focus plane
     its light seems to come from, S changes by E / U per mm of the camera's focus screw, and by
-    -(2 sin(I) A + |cos(2I) / cos(I)| E) / U per mm of stage height. Which way the screw goes and where
-    the lens axis is come out of the first test moves. Returns what was reached."""
+    -(2 sin(I) A + |cos(2I) / cos(I)| E) / U per mm of stage height. A stage move changes the focus too,
+    so the screw is turned back by as much; without that, S2's lines blur into each other. Should the
+    operator have the screw's direction wrong, the second reading shows it. Returns what was reached."""
     Toward = 1.0 if Sess.Data["setup"]["top"] == "low" else -1.0        # Y counts from the top line to the electrode line
     LensMm, SideMove = 1e-3 * LensUm, 2.0 * math.sin(Calc.Rad(IDes))
     AxisMove = abs(math.cos(Calc.Rad(2 * IDes)) / math.cos(Calc.Rad(IDes)))
     Got = {"ok": False, "axis_row": NaN, "center_mm": NaN, "um_per_mm": NaN, "focus_mm": NaN, "axis_err_mm": NaN}
-    Way = 0.0                   # +1 or -1 once known: what one turn the FIRST way does to A
+    Way = 1.0                   # what a turn the FIRST way does to A: toward the sample raises it
     Count, Off = 0, []          # Off: how far each spot's axis reading lies from the mean of its sweep, mm
 
     def Measure(Lift):
         """S in um and the top line's place Y in mm."""
         nonlocal Count
-        while True:
+        for _ in range(4):
             Cam.Drop()
             AutoExpose(Sess, Op, Cam)
             Count += 1
@@ -1101,6 +1196,8 @@ def Align(Sess, Op, Cam, Shoot):
                         1e-3 * UmPerPx * Toward * float(np.median([Number(Row["top_row"]) for Row in Good])))
             AskSkip(Op, "  The two lines cannot be fitted here. Clean the spot (laser off while you do). If the lines blur "
                     "into each other, answer 'skip', focus by eye on two thin lines, and run align again. Else", ("retry", 0))
+        raise GaugeError("The two lines are lost. Did FIRST move the camera toward the sample? Focus by eye on two thin "
+                         "lines (doc step 2), then run balance and align again.")
 
     def Spots(Order):
         """S and Y at each spot of S2, in this order. The first one is already under the line."""
@@ -1119,8 +1216,8 @@ def Align(Sess, Op, Cam, Shoot):
         Old = None
         for Try in range(8):
             Turns = FocusStep
-            AskSkip(Op, "  Turn the camera's focus screw by %g turn. The way you turn now is called FIRST below. Then" % Turns
-                    if Old is None and not Way else "  Turn the focus screw by %g turn the FIRST way, then" % Turns, ("focus", Turns))
+            AskSkip(Op, "  Turn the camera's focus screw by %g turn so that the camera moves TOWARD the sample. This way is "
+                    "called FIRST below. Then" % Turns if Old is None and not Got["axis_row"] > 0 else "  Turn the focus screw by %g turn the FIRST way, then" % Turns, ("focus", Turns))
             Plus = Spots(range(AxisSpots))
             AskSkip(Op, "  Turn it by %g turn the OTHER way (past where it was), then" % (2 * Turns), ("focus", -2 * Turns))
             Minus = Spots(range(AxisSpots - 1, -1, -1))
@@ -1140,12 +1237,15 @@ def Align(Sess, Op, Cam, Shoot):
             if abs(Far) <= AxisTolMm:
                 Got["center_mm"], Got["axis_row"] = Far * Way, 1e3 * Y * Toward / UmPerPx
                 return Try == 0
-            Goals = [1e3 * (Y - Sign * Far) * Toward / UmPerPx for Sign in ([Way] if Way else [1.0, -1.0])]
-            Goal = min(Goals, key=lambda Row: abs(Row - 0.5 * Height))
+            Goal = 1e3 * (Y - Way * Far) * Toward / UmPerPx
             if not 0.05 * Height < Goal < 0.95 * Height:
                 raise GaugeError("The lens axis would be on picture row %.0f. Move the camera across the lines first." % Goal)
             Old = (Y, Per)
             MoveRow(Sess, Op, Cam, Goal)
+            Back = AxisMove * Far / (SideMove * FocusTurnMm)
+            if abs(Back) > 0.03:
+                AskSkip(Op, "  The stage move changed the focus. Turn the focus screw by %.2f turn the %s way, then"
+                        % (abs(Back), "FIRST" if Back > 0 else "OTHER"), ("focus", Back))
         raise GaugeError("The electrode line does not get onto the lens axis. Did S2 lie flat at every spot, and is its line really speckled?")
 
     def Focus():
@@ -1166,7 +1266,7 @@ def Align(Sess, Op, Cam, Shoot):
             Op.Say("  S changes by %+.1f um per mm of height (limit %.0f): the focus is %.2f mm off." % (Per, SlopeLimit, abs(Away)))
             if abs(Per) <= SlopeLimit:
                 return Try == 0
-            Turned = -Away / ((Way or 1.0) * FocusTurnMm)
+            Turned = -Away / (Way * FocusTurnMm)
             Old = Per
             AskSkip(Op, "  Turn the camera's focus screw by %.2f turn the %s way, then"
                     % (abs(Turned), "FIRST" if Turned > 0 else "OTHER"), ("focus", Turned))
@@ -1896,16 +1996,18 @@ TestLimitPx = 0.03          # the doc's fit floor per line, here the limit on S 
 SpeckleFrames = 120         # enough to tell two paired scatters 10 % apart
 
 
-def Scene(Lines, Turn=0.0, MidRow=380.0, MidCol=640.0, Peak=0.7, Phase=None):
+def Scene(Lines, Turn=0.0, MidRow=380.0, MidCol=640.0, Peak=0.7, Phase=None, Grain=None):
     """The electrons a whole camera picture collects, with the calculator's line model: Gaussian
     lines of its waist and the beam's Gaussian along them. Returns the first row and the rows that
-    have light. Lines is a list of (distance from the first line in um, relative power). Phase adds
-    the first two lines as fields with that phase between them (specular electrode); None adds
+    have light. Lines is a list of (distance from the first line in um, relative power, and the radius
+    in um of the lens blur if there is one). Grain, a random generator, gives the blurred lines speckle:
+    its grain is under a pixel, so a pixel holds the mean of about four. Phase adds the first two lines as fields with that phase between them (specular electrode); None adds
     powers (no interference)."""
     W0 = P["LineFwhm"] / math.sqrt(2.0 * math.log(2.0))
     Along = 0.5 * P["BeamDiaMm"] * 1000.0
     T, Sub = math.radians(Turn), 6
-    Far = [X / UmPerPx for X, _ in Lines]
+    Lines = [tuple(Line) + (0.0,) * (3 - len(Line)) for Line in Lines]
+    Far = [(X + Side * R) / UmPerPx for X, _, R in Lines for Side in (-1, 1)]
     Tilt = abs(math.tan(T)) * max(MidCol, Width - MidCol)
     R0 = max(0, int(MidRow + min(Far) - Tilt - 12))
     R1 = min(Height, int(MidRow + max(Far) + Tilt + 13))
@@ -1913,8 +2015,16 @@ def Scene(Lines, Turn=0.0, MidRow=380.0, MidCol=640.0, Peak=0.7, Phase=None):
     Cols = np.arange(Width) - MidCol
     Across = (Rows[:, None] * math.cos(T) - Cols[None, :] * math.sin(T)) * UmPerPx
     Env = np.exp(-((Rows[:, None] * math.sin(T) + Cols[None, :] * math.cos(T)) * UmPerPx / Along) ** 2)
-    Fields = [math.sqrt(Power) * np.exp(-((Across - X) / W0) ** 2) * Env for X, Power in Lines]
+    Fields = [math.sqrt(Power) * np.exp(-((Across - X) / W0) ** 2) * Env for X, Power, R in Lines if not R]
     Light = sum(F ** 2 for F in Fields)
+    for X, Power, R in Lines:
+        if R:
+            Grid = np.linspace(-R - 4 * W0, R + 4 * W0, 2001)
+            Blur = np.interp(Across - X, Grid, BlurredLine(Grid, Power, 0.0, R, 0.0, W0))
+            Blur = (Blur * Env ** 2).reshape(R1 - R0, Sub, Width).mean(axis=1)
+            if Grain is not None:
+                Blur = Blur * Grain.exponential(1.0, Blur.shape + (4,)).mean(axis=2)
+            Light = Light + np.repeat(Blur, Sub, axis=0)
     if Phase is not None:
         Light = Light + 2.0 * math.cos(Phase) * Fields[0] * Fields[1]
     Light = Light.reshape(R1 - R0, Sub, Width).mean(axis=1)
@@ -1974,10 +2084,12 @@ class FakeDevice:
         Focus = 1000.0 * (self.Focus + Rise * math.cos(Calc.Rad(2 * IDes)) / math.cos(Calc.Rad(IDes)))
         Lines = [(0.0, 1.0)]
         for S, Power in self.Lines:
-            S += self.Drift
+            S, Blur = S + self.Drift, 0.0
             if self.Diffuse:
-                S = Calc.SpeckleSpacing(S / Calc.Gain(IDes, 1.476), IDes, 1.476, LensUm, Top, Focus)
-            Lines.append((S * UmPerPx / self.Px, Power))
+                D = S / Calc.Gain(IDes, 1.476)
+                S = Calc.SpeckleSpacing(D, IDes, 1.476, LensUm, Top, Focus)
+                Blur = LensNa * abs(Focus + Calc.Nearer(IDes, 1.476) * D)
+            Lines.append((S * UmPerPx / self.Px, Power, Blur * UmPerPx / self.Px))
         Row = self.AxisRow + Top / self.Px
         Peak = self.Power * 1000.0 * 2.0 ** self.Now["EXPOSURE"] / 7.8125 * 0.8
         if self.Seen != (Lines, Row, Peak):
@@ -2042,6 +2154,7 @@ class FakeOperator:
         self.Device, self.Answers, self.Said, self.Asked, self.Jitter = Device, Answers, [], [], 0.15
         self.Tilt, self.Laser, self.Wander, self.Stuck, self.Hide = 0.0, 0.2, 0.0, False, []
         self.Sharp, self.Glare, self.Film, self.Abort, self.Smear = False, None, 0.0, None, 0
+        self.Way = 1.0                  # -1 for an operator who has the focus screw's direction wrong
         G, F = Calc.Gain(IDes, P["NGlass"]), Calc.Gain(IDes, 1.476)
         self.Samples = {"C1": [(171.3 * G, 0.9)], "C2": [(101.2 * G, 0.9)], "N1": [(1003.0 * F, 0.8)], "card": [],
                         "S2": [(69.0 * F, 0.8)], "S4": [(70.5 * F, 0.8), (141.0 * F, 0.3)], "S1": [(71.0 * F, 0.1)],
@@ -2060,8 +2173,8 @@ class FakeOperator:
             return self.Answers.get(Key, "")
         Name, Place = Key
         if Name in ("focus", "spot"):                   # either way the lines sit on another piece of speckle
-            if Name == "focus":                         # the screw's first way happens to pull the focus back
-                D.Focus -= Place * FocusTurnMm
+            if Name == "focus":
+                D.Focus += Place * FocusTurnMm * self.Way
             else:
                 self.Film = 0.4 * Place                 # the film is not the same at the three spots
             D.Drift = self.Film + D.Rng.normal(0.0, SpeckleUm)
@@ -2112,7 +2225,8 @@ def SelfTest(Speckle=SpeckleFrames):
         Day = Pool.submit(Collect, DeskDay)             # the longest one first
         Noise = [Pool.submit(SpeckleJob, 5570 + K, Speckle // 3, 5.0) for K in range(3)]
         Parts = [("Fit and refusals", Pool.submit(Collect, FitTests)), ("The whole desk test on a fake camera and a "
-                 "scripted operator", Day), ("The same with the camera turned over", Pool.submit(Collect, TurnedOver))]
+                 "scripted operator", Day), ("The same with the camera turned over", Pool.submit(Collect, TurnedOver)),
+                 ("Step 6 from other starts", Pool.submit(Collect, AlignTests))]
         Pairs = np.array([Pair for Job in Noise for Pair in Job.result()])
         for Title, Lines in [(Title, Job.result()) for Title, Job in Parts] + [
                 ("Speckle, diffuse electrode, %d frames of 2 mm at 5:1" % Speckle, Collect(SpeckleTests, Pairs))]:
@@ -2137,6 +2251,22 @@ def Collect(Part, *Args):
     return Lines
 
 
+def BlurTests(Check, Rng):
+    """Speckled electrode lines with the lens blur they get at a focus error F: slab N1 and S2. The last
+    F is the worst case of the focus sweep: 0.20 mm left by step 6 and 0.134 mm from the stage."""
+    Count = 8
+    for D, Name, Fs, Limit in ((1000.0, "N1", (-200.0, 0.0, 200.0, 334.0), 0.03), (70.0, "S2", (-200.0, 0.0, 200.0), 0.05)):
+        for F in Fs:
+            STrue, R = Calc.SpeckleSpacing(D, IDes, P["NFilm"], LensUm, 0.0, F), LensNa * abs(F + Calc.Nearer(IDes, P["NFilm"]) * D)
+            Got = np.array([[FitFrame(Picture(Rng, [(0, 1), (STrue, 1.0 / Ratio, R)], Peak=Peak, Grain=Rng, MidRow=300.3,
+                                              Turn=Rng.uniform(-2, 2)), WantCols)["s_px"] - STrue / UmPerPx
+                             for _ in range(Count)] for Ratio, Peak in ((1.2, 0.9), (3.0, 0.7))])
+            One, Mean = float(np.std(Got, ddof=1)), float(np.mean(Got))
+            Check("%s speckled, %+.2f mm out of focus" % (Name, 1e-3 * F), np.isfinite(Got).all() and One < 0.10
+                  and abs(Mean) < Limit + 3.0 * One / math.sqrt(Got.size), "%d of %d frames read, lens blur %.0f px; one frame "
+                  "scatters by %.3f px, mean error %+.3f px" % (np.isfinite(Got).sum(), Got.size, 2.0 * R / UmPerPx, One, Mean))
+
+
 def FitTests(Check):
     Rng = np.random.default_rng(557)
     STrue = Calc.Spacing(P["DNominal"], IDes, P["NFilm"])
@@ -2144,7 +2274,7 @@ def FitTests(Check):
 
     def Errors(Name, Cases):
         """Each case: (true S in px, FitFrame result). All must be ok and inside the limit."""
-        Off = np.array([Fit["s_px"] - True_ if Fit["state"] == "ok" else 9.0 for True_, Fit in Cases])
+        Off = np.array([Fit["s_px"] - Right if Fit["state"] == "ok" else 9.0 for Right, Fit in Cases])
         Check(Name, np.max(np.abs(Off)) <= TestLimitPx,
               "worst %.4f px over %d frames" % (np.max(np.abs(Off)), len(Off)))
 
@@ -2213,6 +2343,7 @@ def FitTests(Check):
     Check("a top line beside a hopeless second one still has a height and a width", Fit["state"] == "norange" and
           abs(Fit["top_row"] - 380.0) < 0.1 and abs(Fit["fwhm_px"] / 2.82 - 1.0) < 0.05,
           "row %.2f, width %.2f px (%s)" % (Fit["top_row"], Fit["fwhm_px"], Fit["reason"]))
+    BlurTests(Check, Rng)
     for Um, Index, Text in ((170.0, P["NGlass"], "C1, 170 um of glass"), (1000.0, P["NFilm"], "N1, 1000 um")):
         S = Calc.Spacing(Um, IDes, Index)
         Errors(Text, [(S / UmPerPx, FitFrame(Picture(Rng, [(0, 1), (S, 0.6)], Turn=2.0), WantCols))])
@@ -2277,6 +2408,31 @@ def DeskDay(Check):
         DryRun(Path(Temp), Check)
 
 
+def AlignTests(Check):
+    """The alignment from other starts (lens axis row, focus error in mm, screw direction)."""
+    for Nr, (AxisRow, Focus, Way) in enumerate(((305.0, -0.08, 1.0), (465.0, 0.12, 1.0), (349.0, 0.15, -1.0))):
+        Device = FakeDevice(np.random.default_rng(560 + Nr))
+        Device.AxisRow, Device.Focus = AxisRow, Focus
+        Op = FakeOperator(Device, FakeAnswers)
+        Op.Way = Way
+        with tempfile.TemporaryDirectory(prefix="rmr_gauge_") as Temp:
+            Sess = Session.Create(Path(Temp) / "align", dict(DefaultSetup("msmf"), camera=1, readback_camera=1))
+            try:
+                for Name in ("side", "balance", "align"):
+                    RunSeries(Sess, Name, Op, Camera(Sess.Data["setup"], lambda _, Api, Params: FakeCap(Device, Api, Params)),
+                              None, None, 2)
+                Said, Got = "", Sess.Latest("align")[0]["align"]["ok"]
+            except GaugeError as Problem:
+                Said, Got = str(Problem), False
+        Row = 380.0 - 2000.0 * math.sin(Calc.Rad(IDes)) * Device.Base / Device.Px
+        Axis = 1e-3 * ((Row - AxisRow) * Device.Px + 69.0 * Calc.Gain(IDes, 1.476))
+        Off = Device.Focus + Device.Base * math.cos(Calc.Rad(2 * IDes)) / math.cos(Calc.Rad(IDes))
+        Right = abs(Axis) < 0.15 and abs(Off) < 0.2
+        Check("alignment from row %.0f, focus %+.2f mm%s" % (AxisRow, Focus, "" if Way > 0 else ", screw turned the wrong way"),
+              Got and Right if Way > 0 else Right if Got else "two lines are lost" in Said,
+              Said or "%.2f mm off the axis, %+.2f mm out of focus" % (Axis, Off))
+
+
 def TurnedOver(Check):
     """The camera mounted so that the laser's side is at the high rows."""
     Device = FakeDevice(np.random.default_rng(559))
@@ -2290,7 +2446,7 @@ def TurnedOver(Check):
         Lifts = list(FocusSpots(*Sess.Latest("focus-s2"))[1].mean(axis=1))
         Ratio = ExpectedRatio(Sess, "static")
         G9 = Criteria(Sess)[0]["G9"]
-        Check("side, balance and focus sweep", Sess.Data["setup"]["top"] == "high" and abs(Ratio - 1.25) < 0.1
+        Check("side, balance and focus sweep", Sess.Data["setup"]["top"] == "high" and 1.2 < Ratio < 1.6
               and Lifts[1] > 0.19 and G9[0] == "PASS",
               "top %s, ratio %.2f, stage %+.3f mm, %s" % (Sess.Data["setup"]["top"], Ratio, Lifts[1], G9[1]))
         Before = Sess.Data["mark"]["top_row"]
@@ -2298,7 +2454,7 @@ def TurnedOver(Check):
         Check("a changed side is in doubt until 'refit --use'", any("refit --use" in Line for Line in Doubts(Sess)))
         for Name in ("balance", "mark"):
             Refit(Sess, next(Sess.Folder.glob(Name + "_*")), True)
-        Check("  which swaps the lines and moves the mark", abs(ExpectedRatio(Sess, "static") - 0.8) < 0.06
+        Check("  which swaps the lines and moves the mark", abs(ExpectedRatio(Sess, "static") * Ratio - 1.0) < 0.06
               and abs(Before - Sess.Data["mark"]["top_row"]) > 5.0
               and not any("series mark (step 6) was fitted" in Line for Line in Doubts(Sess)))
 

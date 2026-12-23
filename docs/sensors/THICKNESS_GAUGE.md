@@ -213,6 +213,16 @@ Per frame:
 3. S is the distance between the two fitted lines, square to them, times the calibrated scale in um
    per pixel.
 
+**Slab N1 with a speckled electrode needs another fit.** At perfect focus its electrode line is blurred
+to about 105 um (17 px), because its light seems to come from 0.76 mm nearer (section 8), and a single
+column holds little but speckle. The capture script finds such a line by its width. It averages the
+picture along the top line and fits the two lines separately in that profile. The electrode line gets its
+own width and window, with the shape of a line seen through a round aperture out of focus. Nine
+stretches of the line, fitted one by one, give the scatter. The selftest checks it on synthetic speckled
+pictures from -0.2 to +0.33 mm of focus error, the worst case of the focus sweep (0.20 mm left by step 6
+and 0.13 mm from the stage). It reads every frame. One frame scatters by 0.02 to 0.05 px, and the mean
+is right within 0.02 px. The fit above lost every frame at +0.2 mm and scattered by up to 0.8 px elsewhere.
+
 The script's `FitTwo` is step 1 on a summed profile. Pixel columns with a saturated sample or a failed
 fit are dropped. A frame with fewer than half its columns good is reported as `state=norange`.
 
@@ -577,12 +587,15 @@ setting (`exposure=-8`).
    and move S2 only when the script asks. Do not use the middle of the picture as the lens axis: a
    sensor 0.15 mm off behind the lens puts the two 0.30 mm apart on the film.
    - **Lens axis.** Turn the camera's focus screw (0.7 mm per turn) a quarter turn each way and watch S.
+     The first way is the one that moves the camera toward the sample.
      S changes by the electrode line's distance from the lens axis over U: 0.3 mm gives 4 um per mm, or
      1.4 um between the ends. Set the stage height so that this is near zero (0.10 mm or less). A full
      turn would blur the electrode line to 97 um, wider than S. Speckle moves S by about 0.18 um at each
      end, and differently, because the pattern changes over about 0.26 mm of focus (8 lambda F#^2, F# at
-     the film 7.2). One spot finds the axis to about 0.05 mm (1 sigma), so read three spots at both ends
-     and take the mean. Their scatter goes into G8's uncertainty.
+     the film 7.2). One spot finds the axis to about 0.055 mm (1 sigma), and the budget holds 0.10. Read
+     three spots at both ends and take the mean, which gives 0.03 mm. Their scatter goes into G8's uncertainty.
+     The stage move changes the focus by 0.67 mm per mm, so turn the screw back by as much, as the
+     script says. Without that, a move of 0.3 mm blurs the two lines of S2 into each other.
    - **Focus.** With the electrode line on the axis, raise and lower the stage by 0.1 mm. S changes by
      1.66 f / U per unit of height. Turn the focus screw until this is 5 um per mm or less.
    - Do both once more, then clamp the camera sled.
