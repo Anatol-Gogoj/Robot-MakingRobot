@@ -1,8 +1,8 @@
-"""The control box's bare 24 V supply board: its sizes, in one place (issue #581).
+"""The control box's bare 24 V supply board: its sizes, and the printed cover's place, in one file (issue #581).
 
 THIS IS THE ONE FILE TO EDIT when the owner has measured the board. Change a value, and set its state from
 ASSUMED to MEASURED. tools/build_psu_cover.py builds the printed cover from it, and tools/draw_wiring.py takes
-the board and the cover's outside from it. Nothing else holds a copy.
+the board, the cover's outside, its fan and its openings from it. Nothing else holds a copy.
 
 While a single value is ASSUMED, the cover's files carry FIT_ONLY_NOT_FOR_USE in their names and the parts carry
 the words, engraved.
@@ -18,19 +18,28 @@ Plain Python: nothing is imported, so any tool can read it.
 MEASURED, ASSUMED = "MEASURED", "ASSUMED"
 
 # name: (value, state, how to measure it). None in a place means "not measured yet: put it where it fits best".
+# "Live" is every bare metal part, solder joint, track or component that is not proven to be earthed.
 Board = {
     # The way it lies in the box. The cover is drawn for this one way and for no other.
     "TerminalEdge": ("back", ASSUMED, "the board's edge with the terminals: front, back, left or right"),
     "Fins": ("across", ASSUMED, "the heatsink's fins run across (left to right, as the air does) or along (front to back)"),
     "Length": (210.0, ASSUMED, "board alone, front to back (the long side, x)"),
-    "Width": (114.0, ASSUMED, "board alone, left to right (the short side, y)"),
+    "Width": (111.0, ASSUMED, "board alone, left to right (the short side, y)"),
     "FrontGap": (None, ASSUMED, "inside of the bottom ring's front rail to the board's front edge"),
     "RightGap": (None, ASSUMED, "inside of the bottom ring's right rail to the board's right edge"),
-    # What reaches past the board's edge on each side: a heatsink, a terminal block, a coil. 0 if nothing does.
+    # What reaches past the board's edge on each side, live or not: a heatsink, a terminal block, a coil. 0 if nothing.
     "PastFront": (0.0, ASSUMED, "furthest part past the board's front edge"),
     "PastBack": (0.0, ASSUMED, "furthest part past the board's back edge"),
     "PastLeft": (0.0, ASSUMED, "furthest part past the board's left edge"),
     "PastRight": (0.0, ASSUMED, "furthest part past the board's right edge"),
+    # From the board's edge inward to the nearest live part. Negative if live metal reaches past the edge.
+    "LiveFront": (0.0, ASSUMED, "board's front edge inward to the nearest live part"),
+    "LiveBack": (0.0, ASSUMED, "board's back edge inward to the nearest live part, the terminals included"),
+    "LiveLeft": (0.0, ASSUMED, "board's left edge inward to the nearest live part"),
+    "LiveRight": (0.0, ASSUMED, "board's right edge inward to the nearest live part"),
+    # Beside the fan the openings need Air to live parts even where the rest of the wall is lined with film.
+    "FanStretch": (130.0, ASSUMED, "how much of the board, from its front edge, the next value covers"),
+    "LiveRightAtFan": (0.0, ASSUMED, "as LiveRight, but on that stretch only, the earthed heatsink not counted"),
     # Heights over the top of the base plate.
     "Standoff": (12.0, MEASURED, "standoffs under the board (owner, 2026-12-22)"),
     "BoardThick": (1.6, ASSUMED, "the bare board's thickness"),
@@ -39,9 +48,13 @@ Board = {
     "PartTop": (62.0, ASSUMED, "base plate to the top of the tallest part, the heatsink included"),
     "TerminalTop": (32.0, ASSUMED, "base plate to the top of the terminal block"),
     "LowestAbove": (87.5, ASSUMED, "base plate to the lowest thing over the board (as drawn: the mid ring's bracket)"),
-    # Along the board, from its front edge.
+    "BracketLeg": (18.0, ASSUMED, "a frame corner bracket: length of one leg"),
+    # Along the board, from its front edge; across it, from its left and right edges.
     "SinkFrom": (20.0, ASSUMED, "board's front edge to the heatsink's front end"),
     "SinkTo": (110.0, ASSUMED, "board's front edge to the heatsink's back end"),
+    "SinkLeft": (25.0, ASSUMED, "board's left edge to the heatsink's left side"),
+    "SinkRight": (12.0, ASSUMED, "board's right edge to the heatsink's right side"),
+    "SinkEarthed": ("yes", ASSUMED, "heatsink passed the meter check and has its own earth wire: yes or no"),
     "TerminalLength": (20.0, ASSUMED, "depth of the terminal block, from the board's back edge toward the front"),
 }
 
@@ -55,35 +68,50 @@ CapPoints = [
 ]
 CapPointsState = ASSUMED
 
+# The board's mounting holes: (from the front edge, from the right edge, diameter, "earth" if its ring reads 0 ohm to FG, else
+# "live"). For the base plate's drawing.
+MountHoles = [(5.0, 5.0, 3.5, "live"), (5.0, 106.0, 3.5, "live"), (205.0, 5.0, 3.5, "live"), (205.0, 106.0, 3.5, "live")]
+MountHolesState = ASSUMED
+
 # The wires on the supply's terminals, for the exits in the terminal cover: (name, outside diameter over the insulation),
-# left to right, 12 AWG THHN as on sheet 2A. The heatsink's own earth wire leaves with the mains wires. The 24 V wires and the mains wires leave in two groups; each group's middle
-# is given from the board's right edge.
+# left to right, 12 AWG THHN as on sheet 2A. The heatsink's own earth wire leaves beside FG. The 24 V wires and the mains
+# wires leave in two groups; each group's middle is given from the board's right edge.
 Wires24 = [("V+a", 3.3), ("V+b", 3.3), ("V-a", 3.3), ("V-b", 3.3)]
 WiresMains = [("heatsink earth", 3.3), ("FG", 3.3), ("N", 3.3), ("L", 3.3)]
 Wires24At, WiresMainsAt = 75.0, 27.0
 WiresState = ASSUMED
 
-# The cover's rules (issue #581). These are decisions, not sizes of the board.
-Air = 10.0             # from a live part to the cover. The whole board, edge to edge, counts as live
-AirFilm = 3.0          # the least, where V-0 film is fixed to the wall
+# The cover's rules (issue #581 and the control box lead, 2026-12-23). Decisions, not sizes of the board.
+Air = 10.0             # from a live part to the cover, to a screw or insert, and to every opening
+AirFilm = 3.0          # the least, where V-0 film is fixed to the wall; never within Air of an opening
 FilmT = 0.43           # that film: McMaster 1451T11, 0.017 in, UL 94 V-0
+Gap = 2.0              # from anything of the board, live or not, to the cover
 Wall = 3.0             # every wall, printed solid
 Around = 1.0           # free round the cover, to the parts beside it
 Above = 4.0            # free over the cover, to the lowest bracket or ring
+LeftFrom = 30.0        # the left wall's openings start here: the wires beside it are tied and stand 25 high
 # A corner screw comes from under the base plate into an M3 heat-set insert (the operator panel's: 4.0 long, 5.0 across, in
-# a 4.2 hole). ScrewIn is its axis from the cover's outer faces: Wall outside the hole. Its insert keeps Air to the
-# board's corner (ScrewLeast); with ScrewWall of plastic round the hole kept out of that too, no film is needed there
-# (ScrewClean).
+# a 4.2 hole). ScrewIn is its axis from the cover's outer faces: Wall outside the hole. InsertLeast is the least air from
+# the insert to live metal, with film over its boss. From ScrewClean on, axis to live metal, the boss needs no film.
+CoverScrew = "M3 x 6 pan head, from under the base plate"
+ScrewHole, ScrewHead = 3.4, 2.4                       # its hole in the base plate; its head below the plate
 InsertL, InsertD, InsertHole, ScrewWall = 4.0, 5.0, 4.2, 1.6
+Boss = InsertHole / 2 + ScrewWall
 ScrewIn = Wall + InsertHole / 2
-ScrewLeast = Air + InsertD / 2
-ScrewClean = Air + ScrewWall + InsertHole / 2
+InsertLeast = 5.0
+ScrewClean = Air + Boss
 Plenum = 8.0           # at most this much more room on the right, between the board and the fan
-FanSize, FanThick, FanUp = 60.0, 20.0, 53.0   # the fan's square, its thickness and its centre over the base plate
-
-# The room as drawn: x0 (front ring), y0 (K2 and K3), x1 (mains duct), y1 (right ring), over the base plate.
-# tools/build_psu_cover.py takes it from tools/draw_wiring.py and refuses to run when this copy differs.
-Room = (20.0, 176.3, 264.9, 322.9)
+FrontMore = 45.0       # at most this much more in front of a short board, for the right wall's slots
+FanSize, FanThick, FanUp = 60.0, 20.0, 53.0           # 24 V DC, blowing out; its centre over the base plate
+FanPitch = 50.0                                       # its screw holes; the guard is a pattern cut into the panel
+# The two pieces' joint, the hatch and the air slots.
+Lap, Slit, Play, Root, BehindTerminals = 12.0, 0.3, 0.8, 4.0, 3.0   # Play holds the film folded round the tongue's end
+PadT, HatchT, HatchLap, HatchMin, HatchZ0, HatchScrewIn = 5.0, 4.0, 11.0, 40.0, 21.0, 5.4
+DriverRoom = 120.0                                    # free to the right of the hatch for a screwdriver, panel off
+SlotW, Rib, SlotL, AreaRight = 4.0, 3.0, 40.0, 2912.0
+AreaLeast = 2800.0                                    # mm2 of slots on each side, for one fan
+Window = (20.0, 86.0)                                 # bottom ring's top, mid ring's underside: the lower panel's opening
+Sides = ("front", "back", "left", "right")
 
 
 def Value(name):
@@ -93,80 +121,159 @@ def Value(name):
 def Assumed():
     """The names still ASSUMED. An empty list means that the cover is built for the real board."""
     out = [k for k, (_, state, _) in Board.items() if state != MEASURED]
-    out += [n for n, state in (("CapPoints", CapPointsState), ("Wires", WiresState)) if state != MEASURED]
+    out += [n for n, state in (("CapPoints", CapPointsState), ("MountHoles", MountHolesState), ("Wires", WiresState))
+            if state != MEASURED]
     return out
 
 
-def CoverOutside(room=None, sizes=None):
-    """The cover's place: a dict with
-    board (x0, y0, x1, y1), live (the board with what reaches past its edges), box (the cover's outer faces x0, y0, x1, y1),
-    height, off {side: outer face to the live box}, film [sides whose wall needs film], screws [(x, y, needs film)], fan (x, y, z)
-    of the fan's centre, slack {"x", "y"} left in the room, why [reasons why it does not fit; empty if it does].
-    sizes overrides values of Board by name."""
+def Rows(z0, z1, w, rib):
+    out = []
+    while z0 + w <= z1 + 1e-6:
+        out.append((z0, z0 + w))
+        z0 += w + rib
+    return out
+
+
+def Segments(a0, a1, longest, rib):
+    """The run a0 to a1 as equal slots of at most longest, rib between them."""
+    n = max(1, int(-(-(a1 - a0 + rib - 1e-9) // (longest + rib))))
+    each = (a1 - a0 - (n - 1) * rib) / n
+    return [(a0 + i * (each + rib), a0 + i * (each + rib) + each) for i in range(n)]
+
+
+def CoverOutside(room, sizes=None, caps=None, design=None):
+    """The cover's place in room (x0, y0, x1, y1), the faces of what stands round it; Around is kept from each. A dict with
+    board, outline (with what reaches past its edges), lives [boxes that hold every live part, seen from above],
+    box (the cover's outer faces x0, y0, x1, y1), height, off {side: outer face to the outline}, film [sides whose wall needs
+    film], screws [(x, y, film, insert to live metal)], fan (x, y, z) of its centre, joint (x), root (x),
+    hatch {box: x0, z0, x1, z1 of the plate; opening: the same of the hole; face: y of its outside}, grille (x0, x1),
+    slots {side: [(a0, z0, a1, z1)]}, area {side: mm2}, why [plain reasons why it does not fit; empty if it does], sizes.
+    sizes overrides values of Board by name, caps the CapPoints, design the slots' and the hatch's numbers."""
     v = {k: row[0] for k, row in Board.items()}
     v.update(sizes or {})
-    x0, y0, x1, y1 = room or Room
+    d = {"SlotW": SlotW, "Rib": Rib, "SlotL": SlotL, "AreaRight": AreaRight, "HatchLap": HatchLap, "HatchZ0": HatchZ0, "Lap": Lap}
+    d.update({k: x for k, x in (design or {}).items() if k in d})
+    x0, y0, x1, y1 = room
     x0, y0, x1, y1 = x0 + Around, y0 + Around, x1 - Around, y1 - Around
-    lx = v["Length"] + v["PastFront"] + v["PastBack"]
-    ly = v["Width"] + v["PastLeft"] + v["PastRight"]
-    full, why = Air + Wall, []
+    past = {s: max(0.0, v["Past" + s.capitalize()], -v["Live" + s.capitalize()]) for s in Sides}
+    inn = {s: past[s] + v["Live" + s.capitalize()] for s in Sides}        # the outline's edge to the nearest live part
+    lx, ly = v["Length"] + past["front"] + past["back"], v["Width"] + past["left"] + past["right"]
+    wish = {s: Wall + max(Air - inn[s], Gap) for s in Sides}
+    least = {s: Wall + max(FilmT + AirFilm - inn[s], Gap) for s in Sides}
+    why = []
 
-    def Need(o):
-        """The other direction's offset that puts a corner screw clear without film, for the offset o in this one."""
-        d = o - ScrewIn
-        return ScrewIn + max(0.0, ScrewClean ** 2 - d * d) ** 0.5
+    def Other(o, sideO, side):
+        """The least offset on side that clears the corner screw without film, for the offset o on sideO."""
+        a, b = max(0.0, o + inn[sideO] - ScrewIn), max(0.0, o - ScrewIn)
+        return max(wish[side], ScrewIn - inn[side] + max(0.0, ScrewClean ** 2 - a * a) ** 0.5,
+                   ScrewIn + max(0.0, (Boss + Gap) ** 2 - b * b) ** 0.5)
 
     spareX, spareY = x1 - x0 - lx, y1 - y0 - ly
     if v["FrontGap"] is None:
-        back = max(spareX / 2, full)             # the back wall has the wires' exits, so it never takes film
+        back = wish["back"] + max(0.0, (spareX - wish["front"] - wish["back"]) / 2)
+        back = min(back, max(Other(wish[t], t, "back") for t in ("left", "right")))       # the rest of the room goes to the front
         front = spareX - back
     else:
-        front = v["FrontGap"] - Around - v["PastFront"]
+        front = v["FrontGap"] - Around - past["front"]
         back = spareX - front
-    offX = {"front": min(front, Need(full)), "back": min(back, Need(full))}
-    wantL = max(full, Need(min(offX.values())))
+    offX = {s: min(o, max(Other(wish[t], t, s) for t in ("left", "right"))) for s, o in (("front", front), ("back", back))}
+    wantL = max(Other(offX[s], s, "left") for s in ("front", "back"))
     if v["RightGap"] is None:
-        left = min(wantL, spareY / 2) if spareY >= 2 * full else spareY / 2
+        left = min(wantL, wish["left"] + max(0.0, (spareY - wish["left"] - wish["right"]) / 2))
         right = spareY - left
     else:
-        right = v["RightGap"] - Around - v["PastRight"]
+        right = v["RightGap"] - Around - past["right"]
         left = spareY - right
+    offX["front"] = max(offX["front"], min(front, offX["front"] + FrontMore))
     have = {"front": front, "back": back, "left": left, "right": right}
-    ex0, ey0 = x0 + front, y0 + left
-    live = (ex0, ey0, ex0 + lx, ey0 + ly)
-    off = dict(offX, left=min(left, wantL), right=min(right, full + Plenum))
+    out = (x0 + front, y0 + left, x0 + front + lx, y0 + left + ly)
+    off = dict(offX, left=min(left, wantL), right=min(right, wish["right"] + Plenum))
     film = []
-    for side in ("front", "back", "left", "right"):
-        o = off[side]
-        if o < Wall + FilmT + AirFilm - 1e-6:
-            why.append("%s side: %.1f from the board to the neighbor, %.1f is the least, even with film"
-                       % (side, have[side] + Around, Wall + FilmT + AirFilm + Around))
-        elif o < full - 1e-6:
-            film.append(side)
-            if side != "front":
-                why.append("%s side: %.1f from the board to the neighbor, %.1f wanted: a wall with air slots or wire exits "
-                           "cannot take film instead" % (side, have[side] + Around, full + Around))
-    box = (live[0] - off["front"], live[1] - off["left"], live[2] + off["back"], live[3] + off["right"])
+    for s in Sides:
+        o = off[s]
+        need = least[s] if s in ("front", "right") else wish[s]
+        if o < need - 1e-6:
+            why.append("%s side: %.1f from the board's outside to what stands there, %.1f is the least%s"
+                       % (s, have[s] + Around, need + Around, ", even with film" if s in ("front", "right") else
+                          ": this wall has openings all along and cannot take film"))
+        elif o < wish[s] - 1e-6:
+            film.append(s)
+    box = (out[0] - off["front"], out[1] - off["left"], out[2] + off["back"], out[3] + off["right"])
+    board = (out[0] + past["front"], out[1] + past["left"], out[2] - past["back"], out[3] - past["right"])
+    # two boxes hold the live parts: all of it, and beside the fan one that may stay further from the right edge
+    atFan = v["LiveRightAtFan"] if v["SinkEarthed"] == "yes" else min(v["LiveRightAtFan"], v["SinkRight"])
+    atFan = max(atFan, v["LiveRight"])
+    xf = board[0] + min(v["FanStretch"], v["Length"])
+    live = (out[0] + inn["front"], out[1] + inn["left"], out[2] - inn["back"], out[3] - inn["right"])
+    lives = [live] if atFan <= v["LiveRight"] + 1e-6 or xf >= live[2] else [(xf,) + live[1:], live[:3] + (board[3] - atFan,)]
     screws = []
-    for sx, cx, lxe in (("front", box[0] + ScrewIn, live[0]), ("back", box[2] - ScrewIn, live[2])):
-        for sy, cy, lye in (("left", box[1] + ScrewIn, live[1]), ("right", box[3] - ScrewIn, live[3])):
-            dx = max(0.0, lxe - cx if sx == "front" else cx - lxe)
-            dy = max(0.0, lye - cy if sy == "left" else cy - lye)
-            d = (dx * dx + dy * dy) ** 0.5
-            if d < ScrewLeast - 1e-6:
-                why.append("%s %s screw: its insert would be %.1f from the board's corner, %.0f wanted"
-                           % (sx, sy, d - InsertD / 2, Air))
-            screws.append((cx, cy, d < ScrewClean - 1e-6))
-    if v["TerminalEdge"] != "back":
-        why.append("the terminals are at the %s edge: this cover has them at the back, by the mains duct" % v["TerminalEdge"])
-    if v["Fins"] != "across":
-        why.append("the heatsink's fins run %s: the air crosses from left to right and needs fins that run across" % v["Fins"])
+    for sx, cx in (("front", box[0] + ScrewIn), ("back", box[2] - ScrewIn)):
+        for sy, cy in (("left", box[1] + ScrewIn), ("right", box[3] - ScrewIn)):
+            def Far(q):
+                a = max(0.0, q[0] - cx if sx == "front" else cx - q[2])
+                b = max(0.0, q[1] - cy if sy == "left" else cy - q[3])
+                return (a * a + b * b) ** 0.5
+            toLive = min(Far(q) for q in lives)
+            if toLive - InsertD / 2 < InsertLeast - 1e-6:
+                why.append("%s %s screw: its insert would be %.1f from live metal, %.0f is the least, even with film"
+                           % (sx, sy, toLive - InsertD / 2, InsertLeast))
+            elif Far(out) < Boss + Gap - 1e-6:
+                why.append("%s %s screw: no room for its boss beside the board's corner" % (sx, sy))
+            screws.append((cx, cy, toLive < ScrewClean - 1e-6, toLive - InsertD / 2))
     top = max(v["PartTop"], v["SinkTop"])
     height = top + Air + Wall
     if height + Above > v["LowestAbove"] + 1e-6:
         why.append("height: the cover's top is at %.1f and wants %.0f free over it, the lowest thing above is at %.1f"
                    % (height, Above, v["LowestAbove"]))
-    board = (live[0] + v["PastFront"], live[1] + v["PastLeft"], live[2] - v["PastBack"], live[3] - v["PastRight"])
-    fan = (board[0] + (v["SinkFrom"] + v["SinkTo"]) / 2, (room or Room)[3] + FanThick / 2, FanUp)
-    return {"board": board, "live": live, "box": box, "height": height, "off": off, "film": film, "screws": screws, "fan": fan,
-            "slack": {"x": spareX - 2 * full, "y": spareY - 2 * full}, "why": why, "sizes": v}
+    if v["TerminalEdge"] != "back":
+        why.append("the terminals are at the %s edge: this cover has them at the back, by the mains duct" % v["TerminalEdge"])
+    if v["Fins"] != "across":
+        why.append("the heatsink's fins run %s: the air crosses from left to right and needs fins that run across" % v["Fins"])
+
+    # ---- the joint: the tongue stops short of the terminals
+    joint = board[2] - v["TerminalLength"] - BehindTerminals - d["Lap"]
+    root = joint - Root - Play - Wall
+    fanX = board[0] + (v["SinkFrom"] + v["SinkTo"]) / 2
+    # ---- the hatch, over the capacitor points, between the bottom ring and the mid ring
+    m = d["HatchLap"]
+    hz0, hz1 = d["HatchZ0"], min(height, Window[1] - 1.0)
+    capX = [board[0] + p[1] for p in (caps or CapPoints)]
+    wide = max(HatchMin, max(capX) - min(capX) + 20.0)
+    hx1 = min((max(capX) + min(capX)) / 2 + wide / 2, joint - 1.0 - m)
+    hx0 = max(hx1 - wide, box[0] + 25.0 + m)
+    tall = hz1 - hz0 - 2 * m
+    if tall < 15.0 or hx1 - hx0 < 25.0:
+        why.append("hatch: only %.0f x %.0f left for its opening, 25 x 15 is the least" % (hx1 - hx0, tall))
+        tall, hx1 = max(tall, 15.0), max(hx1, hx0 + 25.0)
+    hatch = {"box": (hx0 - m, hz0, hx1 + m, hz0 + tall + 2 * m), "opening": (hx0, hz0 + m, hx1, hz0 + m + tall),
+             "face": box[3] + PadT + HatchT}
+    # ---- the air slots: in on the left and at the front, out on the right toward the fan
+    slots = {"left": [], "right": [], "front": []}
+    w, rib, long_ = d["SlotW"], d["Rib"], d["SlotL"]
+    rows = Rows(Window[0] + 2.0, min(height - Wall - 1.0, Window[1] - 1.0), w, rib)
+    n = max(1, int(-(-(d["AreaRight"] / (len(rows) * w) + rib) // (long_ + rib))))
+    span = d["AreaRight"] / (len(rows) * w) + (n - 1) * rib
+    lim = [box[0] + Wall + 3.0, hx0 - m - PadT - rib]
+    if hx1 + m < fanX:                                        # capacitors in front of the heatsink: slots behind the hatch
+        lim = [hx1 + m + rib, root - 1.0]
+    if "right" in film:
+        lim[1] = min(lim[1], xf - 2 * Air)                    # Air without film past the slots, then film before the live parts
+        clear = off["right"] - Wall + past["right"] + atFan
+        if clear < Air - 1e-6:
+            why.append("right side: live metal beside the fan is %.1f from the slots, %.0f wanted; film cannot help at an opening"
+                       % (clear, Air))
+    a0 = min(max(fanX - span / 2, lim[0]), max(lim[1] - span, lim[0]))
+    grille = (a0, min(a0 + span, lim[1]))
+    if grille[1] - grille[0] > 5.0:
+        slots["right"] = [(a, z, b, y) for z, y in rows for a, b in Segments(grille[0], grille[1], long_, rib)]
+    slots["left"] = [(a, z, b, y) for z, y in Rows(LeftFrom, height - Wall - 1.0, w, rib)
+                     for a, b in Segments(box[0] + Wall + 3.0, root - 1.0, long_, rib)]
+    if "front" not in film:
+        slots["front"] = [(a, z, b, y) for z, y in rows for a, b in Segments(box[1] + Wall + 3.0, box[3] - Wall - 3.0, long_, rib)]
+    area = {s: sum((q[2] - q[0]) * (q[3] - q[1]) for q in slots[s]) for s in slots}
+    for s in ("left", "right"):
+        if area[s] < AreaLeast:
+            why.append("%s side: only %.1f cm2 of slots fit, %.0f wanted" % (s, area[s] / 100, AreaLeast / 100))
+    return {"board": board, "outline": out, "lives": lives, "box": box, "height": height, "off": off, "film": film,
+            "screws": screws, "fan": (fanX, room[3] + FanThick / 2, FanUp), "joint": joint, "root": root, "hatch": hatch,
+            "grille": grille, "slots": slots, "area": area, "why": why, "sizes": v}
