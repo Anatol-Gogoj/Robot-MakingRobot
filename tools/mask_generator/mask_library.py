@@ -115,9 +115,16 @@ class MaskLibrary:
         self._MarkUnfinished()
 
     # ---- reading
+    @staticmethod
+    def _Empty():
+        return {"Format": Format, "FormatVersion": FormatVersion, "Change": 0, "Designs": [], "Masks": [], "Slots": []}
+
     def _Read(self):
         if not os.path.exists(self.File):
-            return {"Format": Format, "FormatVersion": FormatVersion, "Change": 0, "Designs": [], "Masks": [], "Slots": []}
+            if os.path.exists(self.History) and os.path.getsize(self.History):
+                raise LibraryError("The library file is missing, but its history is there: %s. Nothing was changed. Restore it from "
+                                   "its backup." % self.File)
+            return self._Empty()
         try:
             with open(self.File, encoding="utf-8") as f:
                 data = json.load(f)
@@ -135,7 +142,7 @@ class MaskLibrary:
             return
         with Lock(self.File + ".lock"):
             self.Data = self._Read()
-            with open(self.History, encoding="utf-8") as f:
+            with open(self.History, encoding="utf-8", errors="replace") as f:
                 text = f.read()
             late, marked = set(), set()
             for line in text.splitlines():
@@ -196,42 +203,55 @@ class MaskLibrary:
         return os.path.join(self.Folder, *relative.split("/"))
 
     # ---- writing
-    def _Change(self, change, events, by="person"):
-        """Run change(data) on the library as it is on disk now, log the events, and replace the file in one step."""
+    def _Write(self, data):
+        """Replace library.json in one step."""
+        temp = self.File + ".new"
+        with open(temp, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(data, f, indent=1, ensure_ascii=True)
+            f.flush()
+            os.fsync(f.fileno())
+        for k in range(20):
+            try:
+                os.replace(temp, self.File)
+                break
+            except PermissionError:                      # a virus scanner or a viewer holds the file for a moment
+                if k == 19:
+                    raise LibraryError("The library file cannot be replaced. Close programs that have it open: %s" % self.File)
+                time.sleep(0.1)
+        if os.name != "nt":                          # on Linux the folder's entry needs its own flush
+            fd = os.open(self.Folder, os.O_RDONLY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+
+    def Change(self, change, events, by="person", expect=None):
+        """The general change: run change(data) on the library as it is on disk now, log the events and replace the file, all
+        under the lock. events: [{"What": ..., "Id": ID or None, "Detail": {...}}], or None when change(data) returns them. No
+        events means that there was nothing to change, and nothing is written. expect: the Change number the caller worked
+        from; the change is refused when the library has moved on. An error in change(data) leaves everything as it was."""
         with Lock(self.File + ".lock"):
             data = self._Read()
-            change(data)
-            data["Change"] = self._LastNumber(data) + 1
-            at = Now()
-            self._Append("".join(json.dumps(dict({"Change": data["Change"], "ChangeId": str(uuid.uuid4()), "Time": at,
-                                                  "By": by}, **e), ensure_ascii=True)
-                                 + "\n" for e in events))
-            temp = self.File + ".new"
-            with open(temp, "w", encoding="utf-8", newline="\n") as f:
-                json.dump(data, f, indent=1, ensure_ascii=True)
-                f.flush()
-                os.fsync(f.fileno())
-            for k in range(20):
-                try:
-                    os.replace(temp, self.File)
-                    break
-                except PermissionError:                  # a virus scanner or a viewer holds the file for a moment
-                    if k == 19:
-                        raise LibraryError("The library file cannot be replaced. Close programs that have it open: %s" % self.File)
-                    time.sleep(0.1)
-            if os.name != "nt":                          # on Linux the folder's entry needs its own flush
-                fd = os.open(self.Folder, os.O_RDONLY)
-                try:
-                    os.fsync(fd)
-                finally:
-                    os.close(fd)
-            self.Data = data
+            if expect is not None and data["Change"] != expect:
+                raise LibraryError("The library has changed meanwhile (change %d, expected %d). Start again." % (data["Change"], expect))
+            made = change(data)
+            events = made if events is None else events
+            if events:
+                number = self._LastNumber(data) + 1
+                if not os.path.exists(self.File):        # so that a history never stands alone, unless the library was lost
+                    self._Write(self._Empty())
+                data["Change"], at = number, Now()
+                self._Append("".join(json.dumps(dict({"Change": number, "ChangeId": str(uuid.uuid4()), "Time": at, "By": by}, **e),
+                                                ensure_ascii=True) + "\n" for e in events))
+                self._Write(data)
+            self.Data = data if events else self._Read()
 
     def Save(self, designs, masks, voids=()):
         """Enter one run in one change. designs and masks are records from NewDesign and NewMask, each with the files to
         copy: {"Record": ..., "Files": {record field: source path}}. voids: (ID, state, note) for masks this run replaces.
-        Entries that are already in the library (same EntryId) are not entered twice."""
-        def Change(data):
+        Entries that are already in the library (same EntryId) are left alone, also in the history."""
+        def Enter(data):
+            events = []
             known = {r["EntryId"] for r in data["Designs"] + data["Masks"]}
             for item in designs:
                 r = item["Record"]
@@ -251,6 +271,7 @@ class MaskLibrary:
                                        r["Number"])
                 self._Copy(item, "designs/%s/r%d" % (r["Design"], r["Revision"]))
                 data["Designs"].append(r)
+                events.append({"What": "design added", "Id": None, "Detail": {"Design": r["Design"], "Revision": r["Revision"]}})
             for item in masks:
                 r = item["Record"]
                 if r["EntryId"] in known:
@@ -261,17 +282,15 @@ class MaskLibrary:
                     raise LibraryError("The library has no %s revision %d." % (r["Design"], r["Revision"]))
                 self._Copy(item, "masks/%s" % r["Id"])
                 data["Masks"].append(r)
+                events.append({"What": "mask added", "Id": r["Id"], "Detail": {"Design": r["Design"], "Revision": r["Revision"]}})
             for maskId, state, note in voids:
-                self._SetState(data, maskId, state, note)
+                if self._SetState(data, maskId, state, note):
+                    events.append({"What": "mask " + state, "Id": maskId, "Detail": {"Note": note}})
+            return events
 
-        events = [{"What": "design added", "Id": None, "Detail": {"Design": i["Record"]["Design"],
-                                                                  "Revision": i["Record"]["Revision"]}} for i in designs]
-        events += [{"What": "mask added", "Id": i["Record"]["Id"], "Detail": {
-            "Design": i["Record"]["Design"], "Revision": i["Record"]["Revision"]}} for i in masks]
-        events += [{"What": "mask " + state, "Id": maskId, "Detail": {"Note": note}} for maskId, state, note in voids]
-        self._Change(Change, events)
+        self.Change(Enter, None)
 
-    def Update(self, kind, key, fields, what, detail=None, by="person"):
+    def Update(self, kind, key, fields, what, detail=None, by="person", expect=None):
         """Change fields of one record, as one change with one history line. kind "mask" with key an ID, or "design" with key
         (design, revision). What a saved revision is never changes: of a design, only SentToPi and fields this class does not
         know can be set. Returns the record."""
@@ -282,7 +301,7 @@ class MaskLibrary:
             raise LibraryError("These fields of a %s never change: %s." % (kind, ", ".join(odd)))
         found = []
 
-        def Change(data):
+        def Set(data):
             if kind == "design":
                 r = next((d for d in data["Designs"] if d["Design"].lower() == key[0].lower() and d["Revision"] == key[1]), None)
             else:
@@ -293,12 +312,12 @@ class MaskLibrary:
             if kind == "mask" and "State" in rest:
                 self._SetState(data, key, rest.pop("State"), rest.pop("Note", ""))
             r.update(rest)
-            found.append(r)
+            found[:] = [r]
 
         event = {"What": what, "Id": key if kind == "mask" else None, "Detail": dict(detail or {})}
         if kind == "design":
             event["Detail"].update(Design=key[0], Revision=key[1])
-        self._Change(Change, [event], by)
+        self.Change(Set, [event], by, expect)
         return found[0]
 
     def _Copy(self, item, folder):
@@ -311,6 +330,7 @@ class MaskLibrary:
 
     @staticmethod
     def _SetState(data, maskId, state, note):
+        """True when this changed something."""
         if state not in States:
             raise LibraryError("There is no mask state called %s." % state)
         m = next((m for m in data["Masks"] if m["Id"] == maskId), None)
@@ -318,9 +338,11 @@ class MaskLibrary:
             raise LibraryError("The library has no mask %s." % maskId)
         if m["State"] in Gone and state != m["State"]:
             raise LibraryError("Mask %s is %s and stays so." % (maskId, m["State"]))
+        before = m["State"], m["Note"]
         m["State"] = state                                 # Place and Slot stay: a broken mask can still lie in its slot
         if note:
             m["Note"] = note
+        return (m["State"], m["Note"]) != before
 
 
 DesignFields = ("EntryId", "Design", "Number", "Revision", "Polarity", "Outlines", "Marks", "Contacts", "Shift", "MadeWith",

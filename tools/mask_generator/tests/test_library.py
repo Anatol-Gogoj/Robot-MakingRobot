@@ -46,8 +46,15 @@ class Library(FlowCase):
 
     def test_same_entry_is_entered_once(self):
         d, m = self.Add()
+        maskId = m["Record"]["Id"]
+        self.Library.Save([], [], [(maskId, "void", "note")])
+        before = open_bytes(self.Library.File), open_bytes(self.Library.History)
         self.Library.Save([d], [m])
-        self.assertEqual((len(self.Library.Designs()), len(self.Library.Masks())), (1, 1))
+        self.Library.Save([d], [m], [(maskId, "void", "note")])
+        self.assertEqual((open_bytes(self.Library.File), open_bytes(self.Library.History)), before)
+        d2, m2 = self.Item(design="e-P", n=2, number=2)    # sent again together with something new: only the new part counts
+        self.Library.Save([d, d2], [m, m2])
+        self.assertEqual([h["What"] for h in self.History() if h["Change"] == 3], ["design added", "mask added"])
 
     def test_id_used_twice_changes_nothing(self):
         self.Add()
@@ -112,6 +119,63 @@ class Library(FlowCase):
             with self.subTest(fields), self.assertRaises(L.LibraryError):
                 self.Library.Update(kind, key, fields, "no")
         self.assertEqual((open_bytes(self.Library.File), open_bytes(self.Library.History)), before)
+
+    def test_general_change(self):
+        a, b = self.Add()[1]["Record"]["Id"], self.Add(design="e-P", n=2, number=2)[1]["Record"]["Id"]
+
+        def Swap(data):
+            for m, slot in zip(data["Masks"], ("B1", "B2")):
+                m["Slot"] = slot
+            data["Slots"] = [{"Slot": "B3", "Seen": "empty"}]
+        events = [{"What": "relearned", "Id": i, "Detail": {}} for i in (a, b)]
+        self.Library.Change(Swap, events, "machine", expect=2)
+        again = L.MaskLibrary(self.Library.Folder)
+        self.assertEqual(([m["Slot"] for m in again.Masks()], len(again.Data["Slots"]), again.Data["Change"]), (["B1", "B2"], 1, 3))
+        self.assertEqual([h["Change"] for h in self.History()][-2:], [3, 3])
+        before = open_bytes(self.Library.File), open_bytes(self.Library.History)
+        with self.assertRaisesRegex(L.LibraryError, "changed meanwhile"):
+            self.Library.Change(Swap, events, expect=2)
+        with self.assertRaisesRegex(L.LibraryError, "changed meanwhile"):
+            self.Library.Update("mask", a, {"Slot": "C1"}, "x", expect=2)
+        with self.assertRaises(ZeroDivisionError):
+            self.Library.Change(lambda data: data["Masks"].clear() or 1 / 0, events)
+        self.Library.Change(lambda data: [], None)
+        self.assertEqual((open_bytes(self.Library.File), open_bytes(self.Library.History)), before)
+        self.assertEqual(len(self.Library.Masks()), 2)
+
+    def test_history_with_broken_bytes(self):
+        self.Add()
+        with open(self.Library.History, "ab") as f:
+            f.write(b"\xff\xfe\x00\xc3")
+        self.Add(L.MaskLibrary(self.Library.Folder), design="e-P", n=2, number=2)
+        self.assertEqual(L.MaskLibrary(self.Library.Folder).Data["Change"], 2)
+
+    def test_lost_library_file_is_not_an_empty_library(self):
+        self.Add()
+        os.remove(self.Library.File)
+        with self.assertRaisesRegex(L.LibraryError, "backup"):
+            L.MaskLibrary(self.Library.Folder)
+        with self.assertRaisesRegex(L.LibraryError, "backup"):
+            self.Add(design="e-P", n=2, number=2)
+        self.assertFalse(os.path.exists(self.Library.File))
+
+    def test_first_save_cut_off(self):
+        """A crash right after the history line of the very first save: the library starts, empty, and says so."""
+        old, calls = self.Library._Write, []
+
+        def Cut(data):
+            calls.append(data["Change"])
+            if data["Change"]:
+                raise KeyboardInterrupt()
+            old(data)
+        self.Library._Write = Cut
+        with self.assertRaises(KeyboardInterrupt):
+            self.Add()
+        self.assertEqual(calls, [0, 1])
+        again = L.MaskLibrary(self.Library.Folder)
+        self.assertEqual((again.Masks(), self.History()[-1]["What"]), ([], "Unfinished"))
+        self.Add(again)
+        self.assertEqual((len(again.Masks()), again.Data["Change"]), (1, 2))
 
     def test_design_without_a_drawing(self):
         d = L.NewDesign("old-P", 1, 1, "P", None, None, None, [], None, "by hand")
