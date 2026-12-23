@@ -556,6 +556,7 @@ setting (`exposure=-8`).
 - **C2:** one #0 cover glass slip, measured the same way.
 - **N1:** a cured slab of about 1 mm of the same resin over an electrode, cast over most of a glass
   slide. The route 1 reference and the index sample (section 9).
+  At least 0.4 mm thick: below that its two lines are too close for the fit of a blurred line (section 5).
 - **W1:** a wet, uncured film of the resin on a slide, made just before step 13.
 - **Reference thickness for S2:** a stylus profilometer at the film's edge step, if one can be used.
   Otherwise use the micrometer across two glass slides, as for N1. Record which.
