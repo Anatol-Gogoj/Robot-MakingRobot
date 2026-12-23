@@ -1049,6 +1049,37 @@ RailNotes = ("Piece: the rail's mark on sheet 6, section R. From, To and Centre 
 
 # ---------------------------------------------------------------- page 3: lower module
 
+def CoverSteps(sh, x, y, width):
+    """How the 24 V supply's board and cover go in with the mid ring on, as numbered steps (issue #581, whose
+    tools/build_psu_cover.py checks this way in: least gap 1.0); returns the y under them. The hood goes down Psu.PadT to the
+    left of its place until its foot is just over the wires beside K2 and K3. A board too wide for that, or a mid ring that
+    stands in the way (ringOff in tools/psu_board.py), needs the ring off, and the steps then say so."""
+    left, foot = W.Psu.PadT, math.floor(W.Psu.LaneTall + W.Psu.WayClear)
+    if foot < W.SupplyStack:
+        raise ValueError("the cover's foot at %s does not pass the wires beside K2 and K3, %s high" % (foot, W.Mm(W.SupplyStack)))
+    ringOff = W.SupplyCover()["ringOff"]
+    steps = ["Cord out, upper plate (%s) off with all that stands on it." % ItemNo("plate", "upper"),
+             "Mid ring's front right corner bracket (%s) out: two M5 screws, from above. The other brackets hold the ring."
+             % ItemNo("bracket"),
+             "Film, board on its standoffs, its wires on. Pull the fans' lead pair aside at the front right corner.",
+             "Front piece of the cover: down %s to the left of its place until its foot is %s over the plate, %s to the right, "
+             "then down. If it touches the ring, stop: loosen the ring or take it off." % (W.Mm(left), foot, W.Mm(left)),
+             "Rear piece straight down. Four M3 x 6 from under the base plate.",
+             "Bracket and upper plate back, hatch on, then the panel with the fans."]
+    if ringOff:
+        steps[1] = "Mid ring off: this board's cover does not pass it."
+        steps[3] = "Front piece of the cover straight down."
+        steps[5] = "Mid ring and upper plate back, hatch on, then the panel with the fans."
+    sh.Text(x, y, "24 V supply's cover, mid ring %s" % ("off" if ringOff else "on"), size=TitleS, weight="bold")
+    y += 4.2
+    for i, text in enumerate(steps):
+        sh.Text(x, y, "%d" % (i + 1), size=SmallS)
+        lines = textwrap.wrap(text, width - 2)
+        sh.Lines(x + 2.6, y, lines, size=SmallS, lead=SmallS * 1.28)
+        y += SmallS * 1.28 * len(lines) + 0.5
+    return y
+
+
 def BuildLowerSteps():
     sh = NewSheet(3, "lower module (steps 1 to 3)")
     lowGroups = ("posts_low", "ring_bottom", "br_bottom", "plate_base", "studs", "din_lower", "feet")
@@ -1096,9 +1127,10 @@ def BuildLowerSteps():
     Para(sh, tx, y + 3.4, RailNotes + " Under the base plate the nuts and tails stand clear of the bench on "
          "the feet (NutFits, sheet 4). The plate is already drilled for older rail places: sheet 4 says which old holes to "
          "reuse. The 24 V supply has no rail: its board stands on standoffs in front of the mains duct, under its printed "
-         "cover, to issue #581's drawing; leave it unpowered until the cover is on. Wire the lower deck (sheet 2A) before step %d, every 110 VAC terminal "
+         "cover (steps at the right), to issue #581's drawing; leave it unpowered until the cover is on. Wire the lower deck (sheet 2A) before step %d, every 110 VAC terminal "
          "finger-safe or covered (ADR-0013); bond each part to PE and measure it (sheet 4)." % StepNo["join"], 118,
          size=SmallS)
+    CoverSteps(sh, 217.0, 126.5, 44)
     return sh
 
 
