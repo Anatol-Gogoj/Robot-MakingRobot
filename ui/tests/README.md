@@ -49,7 +49,7 @@ to feed a line in. That is all of it: no browser, no headless Chrome, no mock fr
 
 ## Expected result
 
-**`node ui/tests/run.mjs` reports 35 passed, 0 failed, 0 skipped** (measured 2026-12-23). A change that
+**`node ui/tests/run.mjs` reports 36 passed, 0 failed, 0 skipped** (measured 2026-12-23). A change that
 adds a check raises this number here. Any failure, or any other change in the count, is a regression.
 
 A check whose target file is not on the branch is **skipped**. A section covering a feature the

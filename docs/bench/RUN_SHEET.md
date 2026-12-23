@@ -73,7 +73,7 @@ Read this section before you touch the machine.
 | USB cable to the Mega 2560 | All tasks |
 | Chrome browser or Edge browser | All tasks that use the UI |
 | Oscilloscope | Task 13 |
-| Multimeter | Tasks 1, 12, 13 and 18 |
+| Multimeter | Tasks 1, 12, 13, 18 and 20 |
 | Stopwatch | Tasks 9, 16, 17 and 18 |
 
 ---
@@ -120,9 +120,10 @@ Three lanes exist. Do them one after the other: they use the same machine.
 |---|---|---|
 | **A — ODrive** | 1 | Start now. |
 | **B — Firmware** | 5, 18, 19, 6 and 8, 7, 9, 10, 16, 17 | Start after Task 1 and "Install the firmware". |
+| **B, later** | 20, 21 | Only when the owner tells you to: Task 20 after pin 43 is wired, Task 21 for Gripper-B. |
 | **D — Shop** | 12, 13 | Start after Task 1. |
 
-Inside Lane B, do the tasks in the sequence of this sheet, which is the sequence of the table. Tasks 18 and 19
+Inside Lane B, do the tasks in the sequence of this sheet, which is the sequence of the table. Do not do Tasks 20 and 21 now. Tasks 18 and 19
 come early, because they test the guards that protect the machine in the other tasks.
 
 Tasks 2, 3, 4, 11, 14 and 15 are complete: [`RUN_SHEET_2026-08_results.md`](RUN_SHEET_2026-08_results.md). The task numbers did not change.
@@ -469,6 +470,78 @@ refused: the lid was last commanded closed`, and nothing moves. Open the lid. Th
 
 **Step 19.7** — Only with a special build that has `RMR_SYRINGE_GUARD_TIMING` on: send ten moves with X, Y and
 B. Record the largest `syringe guard us:` value. The estimate is 500. Then install the normal build again.
+
+---
+
+## Task 20 — Test the refusals without motor power (issue #569)
+
+Added 2026-12-23. **Do this task only when pin 43 is wired and the owner tells you to.** The function is off in the
+usual firmware. If pin 43 is not wired, the firmware with this function refuses each home, each move, each spin
+and the UV lamp.
+
+> **WARNING — INJURY TO PERSONS**
+> Disconnect the UV lamp from its relay for this task. A person must be in the room with a hand on the E-stop.
+> Put nothing on the chuck.
+
+**Step 20.1** — Do this before you install the firmware. Disconnect the wire of pin 43 from the Mega. Set the multimeter to
+resistance. Measure between this wire and the 0 V of the Mega. With motor power on, the value must be near 0 ohm. With the E-stop pushed, the circuit must be open. If not, stop and tell the owner.
+
+**Step 20.2** — Connect the wire again. In `Configuration_adv.h`, remove the `//` before
+`#define RMR_MOTOR_POWER_REQUIRED`. Build and install the firmware ("Install the firmware").
+
+**Step 20.3** — Push the E-stop. Reset the board (disconnect and connect the USB). Wait 5 seconds. This line must come
+one time: `Motor power not seen on pin 43: moves, G28, spins and the UV lamp are refused until it is`. Then send
+these commands one at a time. Nothing must move and the lamp relay must not click.
+
+| Send | The answer must be |
+|---|---|
+| `G28` | `Home refused: no motor power (E-stop, contactor or the wire to pin 43)` |
+| `G1 X10 F600` | `Move refused: no motor power (...)` |
+| `M752` | `ERR: SPIN_NO_POWER -- no motor power (...)` |
+| `M280 P1 S30` | `Lid refused: no motor power (...); lid left at 93 deg` |
+| `M42 P4 S1` | `UV refused: no motor power (...)` |
+| `M42 P4 S0` | `ok` only |
+
+**Step 20.4** — Release the E-stop and apply motor power again. `Motor power restored` must come. Send `G28`. It must
+operate as in Step 5.1.
+
+**Step 20.5** — Send `M280 P0 S90`. The board waits approximately 2 seconds in this command. In that time, push the E-stop
+and apply motor power again at once. `MOTOR POWER LOST` must come. Send `G1 X10 F600`: it must be refused. Send `G28`.
+If you cannot do this in 2 seconds, record that and continue.
+
+**Step 20.6** — Look for a false loss. Send the program of Step 5.4 again and again for 5 minutes. Then move Z and B between 0 and 20 at
+`F3000`, with X at 385 and Y at 0, for 2 minutes. `MOTOR POWER LOST` must not come.
+
+**Step 20.7** — With no axis in motion, disconnect the wire of pin 43 at its terminal. `MOTOR POWER LOST` must come. Connect it
+again and send `G28`.
+
+If a step fails, install the usual firmware again (put the `//` back) and tell the owner.
+
+---
+
+## Task 21 — Test `G28` with Gripper-B (issue #545)
+
+Added 2026-12-23. **Do this task only for the first firmware for Gripper-B, when the owner tells you to.** A person must
+be at the E-stop.
+
+> **CAUTION — DAMAGE TO EQUIPMENT**
+> With the X switch at its place for Gripper-A, Gripper-B hits the left side of the frame before the switch
+> operates. Do not define `RMR_X_SWITCH_MOVED` before Step 21.3 is complete.
+
+**Step 21.1** — Install the firmware for Gripper-B without `RMR_X_SWITCH_MOVED`. Put the head in the middle of the
+machine by hand. Send `G28`. Z, the lid, Y and B must go to their home positions. X and servo 0 must not move.
+This line must come: `Home refused: X switch not moved for Gripper-B (move it about 26 mm right, then set
+RMR_X_SWITCH_MOVED)`.
+
+**Step 21.2** — Send `G91`, then `G1 X10 F600`. X must move 10 mm to the right. Send `G1 B30 F600`: it must be refused with
+`Move refused: syringe guard, X, Y or B not homed (...)`. Send `G90`.
+
+**Step 21.3** — Send `G28` again, so that the head is up, Y is at the back and the syringe is up. Move the X switch or its
+bumper to the right (about 26 mm, the owner gives the value). Remove the motor power. Push the head slowly to the left by hand until the switch clicks. The head must not touch the frame. Measure the smallest
+gap between the head and the left side of the frame at the click. Record it. If there is no gap, stop and tell the owner.
+
+**Step 21.4** — Tell the owner the value. When the owner agrees, define `RMR_X_SWITCH_MOVED`, build and install the
+firmware. Send `G28` with a hand on the E-stop. X must stop at the switch with the same gap.
 
 ---
 
@@ -834,6 +907,8 @@ Send an answer to each of these. The numbers that are not in the table are answe
 | 12 | Which firmware is on the Mega? | 1 |
 | 15 | After a motor-power loss and one `M752`, does the chuck mark come back to the frame mark? | 17 |
 | 16 | At which Y does the X beam touch the lowered syringe? | 19 |
+| 17 | Does the motor power input give a false loss while the axes move? | 20 |
+| 18 | How large is the gap between Gripper-B and the frame when the moved X switch clicks? | 21 |
 
 ---
 

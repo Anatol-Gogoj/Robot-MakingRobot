@@ -138,6 +138,7 @@ Servos deactivate 2 seconds after positioning (`DEACTIVATE_SERVOS_AFTER_MOVE`) t
 ### Safety Inputs
 
 - **Motor-power sense (`MOTOR_POWER_SENSE`, enabled):** pin 43 reads the aux contact of the motor contactor (LOW = motors powered). When motor power drops, the firmware stops the planner, clears the queue, marks every axis unhomed, prints `MOTOR POWER LOST`, and refuses `G0`/`G1` moves until a `G28`. It arms only after it first sees motor power, so an unwired pin 43 does not fault at boot.
+- **Motor power required (`RMR_MOTOR_POWER_REQUIRED`, disabled):** the firmware would refuse moves, `G28`, spins, lid moves and the UV lamp while pin 43 shows no motor power, from the boot on. **Leave it off until pin 43 is wired and checked with a meter:** with nothing on the pin the board refuses all homing. Details are in `claude.md`, gotcha 16.
 - **UV lid interlock (`UV_LID_INTERLOCK`, disabled):** with a lid-closed microswitch on pin 39, the firmware would refuse `M42 P4 S1` while the lid is open and cut the lamp if the lid opens. It was disabled on 2026-09-17 because no switch is fitted, so it refused every UV-on. Re-enable it only once the switch is wired. Either way it is defense in depth; a hardware interlock in series with the lamp supply is the real safety layer.
 
 ### Limit Switches
@@ -164,7 +165,7 @@ A custom board `BOARD_RAMPS_14_RMR` (ID **1025**) inherits from stock RAMPS 1.4 
 | `Marlin/src/pins/ramps/pins_RAMPS_14_RMR.h` | Custom pin map, conflict resolution, J endstop on pin 23, K (syringe) pins and endstop on pin 63, U pins and the storage beams |
 | `Marlin/src/core/boards.h` | Board ID `1025` registration (`boards.h:50`) |
 | `Marlin/src/pins/pins.h` | Routing `MB(RAMPS_14_RMR)` → pins file |
-| `Marlin/src/gcode/calibrate/G28.cpp` | Custom homing order: Z, lid open, Y, J, gripper close, X. Then U, I and K, each only when the `G28` names it (`U`, `A`, `C`). A completed `G28` also clears the motor-power move lock. Keeps the lid while the head is low or Z is not homed, and turns the UV lamp off before it opens |
+| `Marlin/src/gcode/calibrate/G28.cpp` | Custom homing order: Z, lid open, Y, J, gripper close (Gripper-A only), X. Then U, I and K, each only when the `G28` names it (`U`, `A`, `C`). With Gripper-B, X homes only once its switch has moved (`RMR_X_SWITCH_MOVED`). A completed `G28` also clears the motor-power move lock. Keeps the lid while the head is low or Z is not homed, and turns the UV lamp off before it opens |
 | `Marlin/src/gcode/motion/G0_G1.cpp` | Refuses moves after a motor-power loss until re-homed (`Move refused: re-home (G28) after motor power loss`), and any move with a C word until C is homed (`Move refused: C not homed (G28 C)`), and any move with a U or A word until that storage tower is homed and counted (`Move refused: U not referenced (G28 U, then M758 U<n>)`). Calls the syringe guard, and the keep-out gate and the Z crash check in the builds that have them |
 | `Marlin/src/gcode/control/M42.cpp` | Added a `pin_status <= 1` early return so digital-only writes skip `hal.set_pwm_duty()` on AVR (prevents Timer0/Timer1 conflicts); UV lid interlock hook |
 | `Marlin/src/gcode/control/M280.cpp` | Servo clamp removed (soft limits in the HTML only). POLARGRAPH gate on the T parameter removed, so `M280 Px S<angle> T<ms>` does timed linear interpolation on any servo |
