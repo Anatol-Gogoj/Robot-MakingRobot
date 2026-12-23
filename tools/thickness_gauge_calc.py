@@ -673,7 +673,8 @@ def SectionMonteCarlo(P, IDes, Trials):
     return Speckle / math.sqrt(P["LineLenMm"] / 1.0)
 
 
-def Main():
+def Derived():
+    """The inputs plus the ones that follow from them: LineFwhm, NGlass and ScaleErrRel."""
     P = dict(Inputs)
     # Line width square to the beam: Gaussian waist of the collimated beam behind the cylinder lens
     W0 = P["Lambda"] * P["CylF"] * 1000.0 / (math.pi * 0.5 * P["BeamDiaMm"] * 1000.0)
@@ -687,6 +688,11 @@ def Main():
     TG = InnerAngle(round(Deg(math.atan(P["NFilm"]))), P["NGlass"])
     P["ScaleErrRel"] = math.sqrt((P["MicErrUm"] / P["GlassUm"]) ** 2
                                  + (P["NGlassErr"] / (P["NGlass"] * math.cos(TG) ** 2)) ** 2)
+    return P
+
+
+def Main():
+    P = Derived()
     Quick = "--quick" in sys.argv
     print("Double-reflection thickness gauge, issue #551. Inputs:")
     for K, V in P.items():
