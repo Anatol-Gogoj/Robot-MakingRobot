@@ -498,8 +498,9 @@ and the UV lamp.
 **Step 20.1** — Do this before you install the firmware. Disconnect the wire of pin 43 from the Mega. Set the multimeter to
 resistance. Measure between this wire and the 0 V of the Mega. With motor power on, the value must be near 0 ohm. With the E-stop pushed, the circuit must be open. If not, stop and tell the owner.
 
-**Step 20.2** — Connect the wire again. In `Configuration_adv.h`, remove the `//` before
-`#define RMR_MOTOR_POWER_REQUIRED`. Build and install the firmware ("Install the firmware").
+**Step 20.2** — Connect the wire again. Do Step I.1 of "Install the firmware" first. Then, in
+`firmware/Marlin-2.1.2.7/Marlin/Configuration_adv.h`, remove the `//` before `#define RMR_MOTOR_POWER_REQUIRED`. Then
+continue at Step I.2. Do not do Step I.1 again after the edit: `git` can refuse, or it can change the version.
 
 **Step 20.3** — Push the E-stop. Reset the board (disconnect and connect the USB). Wait 5 seconds. This line must come
 one time: `Motor power not seen on pin 43: moves, G28, spins and the UV lamp are refused until it is`. Then send
@@ -527,7 +528,10 @@ If you cannot do this in 2 seconds, record that and continue.
 **Step 20.7** — With no axis in motion, disconnect the wire of pin 43 at its terminal. `MOTOR POWER LOST` must come. Connect it
 again and send `G28`.
 
-If a step fails, install the usual firmware again (put the `//` back) and tell the owner.
+If a step fails, put the `//` back, install the usual firmware again from Step I.2 and tell the owner.
+
+At the end of this task, tell the owner that `Configuration_adv.h` has an edit that is not committed. The owner decides
+what to do with it.
 
 ---
 
@@ -550,7 +554,9 @@ Before you start, make sure that all of these are correct. If one is not, stop a
 If a Z crash stop or a motor-power loss occurs before Step 21.4, `G28` alone does not permit moves again, because it
 includes X. Send `G28 Y Z B`.
 
-**Step 21.1** — Install the firmware for Gripper-B without `RMR_X_SWITCH_MOVED`. Put the head in the middle of the
+**Step 21.1** — Do Step I.1 of "Install the firmware" first. Then, in
+`firmware/Marlin-2.1.2.7/Marlin/Configuration_adv.h`, make the edits for Gripper-B that the owner gives you. Do not define
+`RMR_X_SWITCH_MOVED`. Then continue at Step I.2. Do not do Step I.1 again after the edit. When the firmware is installed, put the head in the middle of the
 machine by hand. Send `G28`. Z, the lid, Y and B must go to their home positions. X and servo 0 must not move.
 This line must come: `Home refused: X switch not moved for Gripper-B (move it about 26 mm right, then set
 RMR_X_SWITCH_MOVED)`.
@@ -562,8 +568,12 @@ RMR_X_SWITCH_MOVED)`.
 bumper to the right (about 26 mm, the owner gives the value). Remove the motor power. Push the head slowly to the left by hand until the switch clicks. The head must not touch the frame. Measure the smallest
 gap between the head and the left side of the frame at the click. Record it. If there is no gap, stop and tell the owner.
 
-**Step 21.4** — Tell the owner the value. When the owner agrees, define `RMR_X_SWITCH_MOVED`, build and install the
-firmware. Send `G28` with a hand on the E-stop. X must stop at the switch with the same gap.
+**Step 21.4** — Tell the owner the value. When the owner agrees, remove the `//` before
+`#define RMR_X_SWITCH_MOVED` in the same file. Build and install from Step I.2, not from Step I.1. Send `G28` with a hand on
+the E-stop. X must stop at the switch with the same gap.
+
+At the end of this task, tell the owner that `Configuration_adv.h` has edits that are not committed. The owner decides
+what to do with them.
 
 ---
 
