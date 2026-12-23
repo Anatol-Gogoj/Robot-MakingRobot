@@ -64,11 +64,11 @@ Route length, plus 5 % of the fixed part, plus 150 mm at each end, rounded up to
 | Crash switch | 1 shielded twisted pair, 24 AWG, continuous flex | 4850 | box UB | head connector place | OPEN: the head's adapter (issue #542) is not designed, so its connector place is ASSUMED |
 | Camera USB, moving part | USB 2.0, continuous flex, A plug to A socket | 3600 | right rail's front end | camera on the head | OPEN: the fixed part to the Pi: the operator panel has no place on the machine yet |
 | B motor (syringe height) | 5 x 22 AWG, shielded, continuous flex | 2100 | box UR | B motor | PASS |
-| C motor (plunger) | 5 x 22 AWG, shielded, continuous flex | 2750 | box UR | C motor | PASS |
+| C motor (plunger) | 5 x 22 AWG, shielded, continuous flex | 2800 | box UR | C motor | PASS |
 | B limit switch | 4 x 26 AWG, shielded, continuous flex | 1950 | box UB | switch left of the B column | PASS |
-| C_MIN switch | 4 x 26 AWG, shielded, continuous flex | 2750 | box UB | plunger drive | PASS |
-| C_MAX switch | 4 x 26 AWG, shielded, continuous flex | 2750 | box UB | plunger drive | OPEN: the switch is not fitted; drawn to C_MIN's place |
-| Tip cap servo | 5 x 22 AWG, shielded, continuous flex | 2750 | box UB | plunger drive | OPEN: the box has no terminal for it yet; its lead's length down to the cap; drawn to C_MIN's place |
+| C_MIN switch | 4 x 26 AWG, shielded, continuous flex | 2650 | box UB | plunger drive | PASS |
+| C_MAX switch | 4 x 26 AWG, shielded, continuous flex | 2650 | box UB | plunger drive | OPEN: the switch is not fitted; drawn to C_MIN's place |
+| Tip cap servo | 5 x 22 AWG, shielded, continuous flex | 2650 | box UB | plunger drive | OPEN: the box has no terminal for it yet; its lead's length down to the cap; drawn to C_MIN's place |
 | Lamp supply | 5 x 22 AWG, shielded, continuous flex | 1250 | box UB | lid | OPEN: the place of lid switch S4, which this cable passes first: drawn at the lid loop's fixed end; where the LED drivers' terminals are on the lid; what carries the loop between the lid's plate and the member: its sag is not checked |
 | Lid servo | 5 x 22 AWG, shielded, continuous flex | 1050 | box UB | back center member at the pivot | OPEN: the lid's servo has no place yet (issue #540): cut length to the left rear corner, longer than to the pivot |
 | Lid switch S5 | 4 x 26 AWG, shielded, continuous flex | 800 | box UB | beside S4, at the lid loop's fixed end | OPEN: the two lid switches (S4 in the lamp's 24 V, S5 to pin 39) are not fitted and have no place |
