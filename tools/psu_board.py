@@ -1,7 +1,8 @@
 """The control box's bare 24 V supply board: its sizes, and the printed cover's place, in one file (issue #581).
 
 THIS IS THE ONE FILE TO EDIT when the owner has measured the board. Change a value, and set its state from
-ASSUMED to MEASURED. tools/build_psu_cover.py builds the printed cover from it, and tools/draw_wiring.py takes
+ASSUMED to MEASURED. (Only a RingUnder more than 0.5 off needs tools/draw_wiring.py's mid ring changed too: the
+generator then stops and says so.) tools/build_psu_cover.py builds the printed cover from it, and tools/draw_wiring.py takes
 the board, the cover's outside, its fan and its openings from it. Nothing else holds a copy.
 
 While a single value is ASSUMED, the cover's files carry FIT_ONLY_NOT_FOR_USE in their names and the parts carry
@@ -86,7 +87,8 @@ WiresState = ASSUMED
 
 # The cover's rules (issue #581 and the control box lead, 2026-12-23). Decisions, not sizes of the board.
 Air = 10.0             # from a live part to the cover, to a screw or insert, and to every opening
-AirFilm = 3.0          # the least, where V-0 film is fixed to the wall. An opening needs Air to live metal, film or not
+AirFilm = 3.0          # the least, where V-0 film is fixed: the tongue, and a front wall without slots. Never at an opening,
+                       # so never on the left wall (slots) or the right one (slots and the hatch's hole, which film cannot edge)
 FilmT = 0.43           # that film: McMaster 1451T11, 0.017 in, UL 94 V-0
 Gap = 2.0              # from anything of the board, live or not, to the cover, its tongue included
 Wall = 3.0             # every wall, printed solid
@@ -158,7 +160,8 @@ def Segments(a0, a1, longest, rib):
 def CoverOutside(room, sizes=None, caps=None, design=None):
     """The cover's place in room (x0, y0, x1, y1), the faces of what stands round it; Around is kept from each. A dict with
     board, outline (with what reaches past its edges), lives [boxes that hold every live part, seen from above],
-    box (the cover's outer faces x0, y0, x1, y1), height, off {side: outer face to the outline}, film [sides whose wall needs
+    box (the cover's outer faces x0, y0, x1, y1), height, off {side: outer face to the outline}, least {side: the same to the
+    board's own edge, the least that keeps every rule}, film [sides whose wall needs
     film], screws [(x, y, film, insert to live metal)], fans [(x, y, z) of each centre], fan (the middle of the pair), ringOff (the hood only goes in with the mid ring off), joint (x), root (x),
     hatch {box: x0, z0, x1, z1 of the plate; opening: the same of the hole; face: y of its outside}, grille (x0, x1),
     slots {side: [(a0, z0, a1, z1)]}, area {side: mm2}, fanArea (mm2 of the right slots straight in front of the fans), why [plain reasons why it does not fit; empty if it does], sizes.
@@ -213,11 +216,11 @@ def CoverOutside(room, sizes=None, caps=None, design=None):
     film = []
     for s in Sides:
         o = off[s]
-        need = least[s] if s in ("front", "right") else wish[s]
+        need = least[s] if s == "front" else wish[s]
         if o < need - 1e-6:
             why.append("%s side: %.1f from the board's outside to what stands there, %.1f is the least%s"
-                       % (s, have[s] + Around, need + Around, ", even with film" if s in ("front", "right") else
-                          ": this wall has openings all along and cannot take film"))
+                       % (s, have[s] + Around, need + Around, ", even with film" if s == "front" else
+                          ": this wall has openings and cannot take film"))
         elif o < wish[s] - 1e-6:
             film.append(s)
     box = (out[0] - off["front"], out[1] - off["left"], out[2] + off["back"], out[3] + off["right"])
@@ -286,12 +289,6 @@ def CoverOutside(room, sizes=None, caps=None, design=None):
     fanRows = [(a + roof - fanRows[-1][1], b + roof - fanRows[-1][1]) for a, b in fanRows]      # as high as they go: the fans reach higher
     span = d["AreaRight"] / (len(fanRows) * w) + 2 * rib
     lim = [box[0] + Wall + 3.0, hx0 - m - PadT - rib]
-    if "right" in film:
-        lim[1] = min(lim[1], xf - 2 * Air)                    # Air without film past the slots, then film before the live parts
-        clear = off["right"] - Wall + past["right"] + atFan
-        if clear < Air - 1e-6:
-            why.append("right side: live metal beside the fan is %.1f from the slots, %.0f wanted; film cannot help at an opening"
-                       % (clear, Air))
     a0 = min(max(fanX - span / 2, lim[0]), max(lim[1] - span, lim[0]))
     grille = (a0, min(a0 + span, lim[1]))
     if grille[1] - grille[0] > 5.0:
@@ -333,6 +330,7 @@ def CoverOutside(room, sizes=None, caps=None, design=None):
     ringOff = ringOff or max(v["RingFrontIn"], v["RingRightIn"]) > 1e-6         # the real ring stands in the hood's way
     if FanUp + FanSize / 2 + 1.0 > v["RingUnder"] + 1e-6:
         why.append("the fans reach %.0f over the base plate, the mid ring's underside is at %.1f" % (FanUp + FanSize / 2, v["RingUnder"]))
-    return {"board": board, "fanArea": sum(each), "fanAreas": each, "fans": fans, "ringOff": ringOff, "outline": out, "lives": lives, "box": box, "height": height, "off": off, "film": film,
+    return {"board": board, "fanArea": sum(each), "fanAreas": each, "fans": fans, "ringOff": ringOff, "outline": out, "lives": lives, "box": box, "height": height, "off": off,
+            "least": {s: (least if s in film else wish)[s] + past[s] for s in Sides}, "film": film,
             "screws": screws, "fan": (fanX, room[3] + FanThick / 2, FanUp), "joint": joint, "root": root, "hatch": hatch,
             "grille": grille, "slots": slots, "area": area, "why": why, "sizes": v}
