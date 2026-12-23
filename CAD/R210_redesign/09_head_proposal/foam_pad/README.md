@@ -39,6 +39,9 @@ Print everything in PETG with a 0.4 mm nozzle and 0.1 mm layers, as the files li
 needs 0.1 mm layers: its crown is four steps of one layer. The undersides of the base's four ears may droop a little.
 That does no harm. Do not print these parts in resin: it can stop some silicones from curing.
 
+Print the base with at least 4 walls and solid infill in its four ears. They are thin around the screws: 0.8 outside the
+countersink, 1.1 beside the nut and 0.3 under the nut pocket. If the 0.3 skin tears, it does no harm.
+
 ## 1. Measure the foam and pick the disc
 
 1. Cut a square of 76 x 76 from the sheet.
@@ -109,9 +112,12 @@ Take the bar off. Stand the pad on a flat plate, foam down, with nothing on it.
 
 | What | Must be |
 | --- | --- |
-| Base's seat (the flat between the ears) to the plate | 41.0 +-0.2 |
+| Base's seat (the flat between the ears) to the plate | 40.7 to 41.1 |
 | The same at both ends of the seat | within 0.2 of each other |
 | Radius of the foam | 36.0 to 36.45 |
+
+The jig sets 41.00, but a good pad reads about 40.85 to 40.95 here: its own weight squeezes the foam a little
+(calculated).
 
 Write the values on issue #580.
 
@@ -120,6 +126,8 @@ Write the values on issue #580.
 ![The parts in order](9-10_Foam_pad_v01_exploded.png)
 
 Motor power off and the head held up, so that nothing can move while your hands are in it.
+
+No mask and no cartridge may be on the head.
 
 **Do not pull the ring off.** It hangs on hooks of the three legs. Pulling breaks a leg, a foot or the ring. The ring and
 the legs come off together.
@@ -132,8 +140,8 @@ the legs come off together.
 5. Push the new base's ears over the plate's two tongues.
 6. Put a nut in the six-sided pocket of an ear, and the screw in from the ear across. The two screws point in opposite
    directions.
-7. Tighten both a little at a time. The screws pull the base up against the tongues. Stop when it sits tight: this is
-   plastic.
+7. Tighten both a little at a time. The screws pull the base up against the tongues. Tighten lightly and stop when it
+   sits tight: the plastic beside the countersink is only 0.8 thick and can split.
 8. Check with a strip of paper that there is no gap between base and tongue. If there is one, stop and measure the holes:
    the pad would hang too low.
 9. Lift the plate back and put in its two screws. Lift ring and legs back together and put in their three screws.
