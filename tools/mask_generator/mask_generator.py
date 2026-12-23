@@ -243,7 +243,7 @@ class Known:
         return best
 
     def _Newest(self, polarity):
-        return sorted(self.Library.Designs(polarity), key=lambda d: (d["Created"], d["Revision"]), reverse=True)
+        return sorted((d for d in self.Library.Designs(polarity) if d["Outlines"]), key=lambda d: (d["Created"], d["Revision"]), reverse=True)
 
 
 def Title(record):

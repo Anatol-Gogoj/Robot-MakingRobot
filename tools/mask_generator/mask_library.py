@@ -1,6 +1,7 @@
 # The mask library on this PC (issue 565): designs, masks and their history in one folder, until the library on the Pi
 # (issue 564) takes over. Everything else in the tool talks to the class MaskLibrary only. The format is described in
-# README.md, "The library folder". Standard library only.
+# README.md, "The library folder". The service on the Pi (issue 564) uses this same class, so: standard library only, Python
+# 3.9 or later, Windows and Linux.
 
 import datetime
 import json
@@ -270,6 +271,36 @@ class MaskLibrary:
         events += [{"What": "mask " + state, "Id": maskId, "Detail": {"Note": note}} for maskId, state, note in voids]
         self._Change(Change, events)
 
+    def Update(self, kind, key, fields, what, detail=None, by="person"):
+        """Change fields of one record, as one change with one history line. kind "mask" with key an ID, or "design" with key
+        (design, revision). What a saved revision is never changes: of a design, only SentToPi and fields this class does not
+        know can be set. Returns the record."""
+        fixed = set(DesignFields) - {"SentToPi"} if kind == "design" else {"EntryId", "Id", "Design", "Revision", "Polarity",
+                                                                       "FrameName", "FrameVersion", "Created"}
+        odd = sorted(fixed & set(fields))
+        if odd:
+            raise LibraryError("These fields of a %s never change: %s." % (kind, ", ".join(odd)))
+        found = []
+
+        def Change(data):
+            if kind == "design":
+                r = next((d for d in data["Designs"] if d["Design"].lower() == key[0].lower() and d["Revision"] == key[1]), None)
+            else:
+                r = next((m for m in data["Masks"] if m["Id"] == key), None)
+            if r is None:
+                raise LibraryError("The library has no %s %s." % (kind, key if kind == "mask" else "%s r%d" % tuple(key)))
+            rest = dict(fields)
+            if kind == "mask" and "State" in rest:
+                self._SetState(data, key, rest.pop("State"), rest.pop("Note", ""))
+            r.update(rest)
+            found.append(r)
+
+        event = {"What": what, "Id": key if kind == "mask" else None, "Detail": dict(detail or {})}
+        if kind == "design":
+            event["Detail"].update(Design=key[0], Revision=key[1])
+        self._Change(Change, [event], by)
+        return found[0]
+
     def _Copy(self, item, folder):
         target = self.Path(folder)
         os.makedirs(target, exist_ok=True)
@@ -292,10 +323,17 @@ class MaskLibrary:
             m["Note"] = note
 
 
+DesignFields = ("EntryId", "Design", "Number", "Revision", "Polarity", "Outlines", "Marks", "Contacts", "Shift", "MadeWith",
+                "Drawing", "Dxf", "DxfSha256", "Preview", "ToolVersion", "Created", "SentToPi")
+
+
 def NewDesign(design, number, revision, polarity, outlines, marks, shift, madeWith, dxfHash, toolVersion):
+    """outlines None: a mask that was made without this tool. Its design has no drawing in the library, so nothing is compared
+    with it."""
     return {"EntryId": str(uuid.uuid4()), "Design": design, "Number": number, "Revision": revision, "Polarity": polarity,
-            "Outlines": Rounded(outlines), "Marks": Rounded(marks), "Shift": [round(float(v), 4) + 0.0 for v in shift],
-            "MadeWith": madeWith, "DxfSha256": dxfHash, "ToolVersion": toolVersion, "Created": Now(), "SentToPi": None}
+            "Outlines": None if outlines is None else Rounded(outlines), "Marks": Rounded(marks or []), "Contacts": [],
+            "Shift": None if shift is None else [round(float(v), 4) + 0.0 for v in shift], "MadeWith": madeWith, "Drawing": None,
+            "Dxf": None, "DxfSha256": dxfHash, "Preview": None, "ToolVersion": toolVersion, "Created": Now(), "SentToPi": None}
 
 
 def NewMask(maskId, design, revision, polarity, frameName, frameVersion, toolVersion, note=""):

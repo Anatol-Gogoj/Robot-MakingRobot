@@ -95,6 +95,30 @@ class Library(FlowCase):
         with self.assertRaises(L.LibraryError):
             self.Library.Save([], [], [(MaskId("20260105", 99), "void", "")])
 
+    def test_update_one_record(self):
+        _, m = self.Add()
+        maskId = m["Record"]["Id"]
+        got = self.Library.Update("mask", maskId, {"Place": "library", "Slot": "B3", "SeenBy": "camera"}, "mask put in", {"Why": "x"}, by="machine")
+        self.assertEqual((got["Place"], got["Slot"], got["SeenBy"], got["State"]), ("library", "B3", "camera", "designed"))
+        h = self.History()[-1]
+        self.assertEqual((h["What"], h["By"], h["Id"], h["Detail"], h["Change"]), ("mask put in", "machine", maskId, {"Why": "x"}, 2))
+        self.Library.Update("mask", maskId, {"State": "retired", "Note": "bent"}, "mask retired")
+        self.assertEqual((self.Library.Mask(maskId)["State"], self.Library.Mask(maskId)["Note"]), ("retired", "bent"))
+        self.Library.Update("design", ("d-P", 1), {"SentToPi": "t", "Later": 1}, "design sent")
+        self.assertEqual(self.Library.Design("d-P", 1)["Later"], 1)
+        before = open_bytes(self.Library.File), open_bytes(self.Library.History)
+        for kind, key, fields in (("mask", maskId, {"State": "printed"}), ("mask", maskId, {"Id": "x"}), ("mask", "none", {"Slot": "A1"}),
+                                  ("design", ("d-P", 1), {"Outlines": []}), ("design", ("d-P", 2), {"SentToPi": "t"})):
+            with self.subTest(fields), self.assertRaises(L.LibraryError):
+                self.Library.Update(kind, key, fields, "no")
+        self.assertEqual((open_bytes(self.Library.File), open_bytes(self.Library.History)), before)
+
+    def test_design_without_a_drawing(self):
+        d = L.NewDesign("old-P", 1, 1, "P", None, None, None, [], None, "by hand")
+        self.Library.Save([dict(Record=d, Files={})], [])
+        again = L.MaskLibrary(self.Library.Folder).Design("old-P", 1)
+        self.assertEqual((again["Outlines"], again["Shift"], again["Dxf"]), (None, None, None))
+
     def test_crash_between_history_and_library(self):
         self.Add()
         with open(self.Library.History, "a", encoding="utf-8", newline="\n") as f:

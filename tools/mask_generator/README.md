@@ -89,7 +89,9 @@ Only the openings and the marks differ from today's mask. Before the tool saves 
 
 Designs and masks are kept in `RMR-mask-library` in your home folder, until the library on the Pi takes over (#564). Set the
 variable `RMR_MASK_LIBRARY` or use `--library` for another folder. The tool refuses a folder inside a git checkout, because real
-designs stay out of the repository. **Back this folder up.** Only the class `MaskLibrary` in `mask_library.py` reads and writes it.
+designs stay out of the repository. **Back this folder up.** Only the class
+`MaskLibrary` in `mask_library.py` reads and writes it: `Save` enters a run, and `Update` changes fields of one record. Both write
+one change. #564 uses the same class.
 
     library.json                  designs, masks and the change number, replaced in one step
     history.jsonl                 one line per change, only appended
@@ -113,6 +115,9 @@ A design is one stencil, P or N. Its records have the key `Design` + `Revision`:
 | `Drawing` | What was done to the DXF: scale, the role of each layer, and a turn, mirror or move |
 | `Dxf`, `DxfSha256`, `Preview`, `ToolVersion`, `Created`, `SentToPi` | `SentToPi` is null until #564 |
 
+A mask that was made without this tool can have records too. `Outlines`, `Shift`, `Drawing`, `Dxf` and `Preview` of its design are
+then null, and no drawing is compared with it.
+
 A mask record has the key `Id`:
 
 | Field | Meaning |
@@ -121,7 +126,7 @@ A mask record has the key `Id`:
 | `Design`, `Revision`, `Polarity`, `FrameName`, `FrameVersion` | What it is |
 | `State` | `designed`, `printed`, `void` (the print failed) or `retired` (broken or worn) |
 | `Place`, `Slot` | Where it is. Only #564 writes them. A retired mask can still lie in a slot |
-| `Step`, `FrameFile`, `Note`, `CarrierId`, `InsertId`, `EntryId`, `ToolVersion`, `Created`, `SentToPi` | The two carrier fields are room for #562 |
+| `Step`, `FrameFile`, `Note`, `CarrierId`, `InsertId`, `EntryId`, `ToolVersion`, `Created`, `SentToPi` | The two carrier fields are room for #562. The STEP file stays on the PC that made it, so on the Pi `Step` names a file that is not there |
 
 Rules: a saved revision never changes, except for `SentToPi`. A name belongs to one polarity, and names that differ only in upper
 and lower case are the same. IDs, void masks and design numbers are never used again. A history line has its change's number and a

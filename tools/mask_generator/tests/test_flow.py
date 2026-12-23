@@ -230,6 +230,11 @@ class Rules(FlowCase):
         # the first N again: its own P, at its own place
         self.Go(p, os.path.join(self.Dir, "N.dxf"), ("existing", "reuse"), ("existing", "reuse"))
 
+    def test_design_without_a_drawing_is_not_compared(self):
+        self.Library.Save([dict(Record=L.NewDesign("demo-P", 1, 1, "P", None, None, None, [], None, "by hand"), Files={})], [])
+        _, made = self.Go(self.Draw("P.dxf", Pads(-1)), self.Draw("N.dxf", Pads(1)), ("samename", "revision"), ids=2)
+        self.assertEqual([(m["Design"], m["Revision"]) for m in made], [("demo-P", 2), ("demo-N", 1)])
+
     def test_too_large_is_refused(self):
         big = [W.Box(-30, -30, 30, 30)]
         _, text = self.Unchanged(M.Refused, self.Draw("P.dxf", big), self.Draw("N.dxf", [W.Circle(0, 0, 5)]))
