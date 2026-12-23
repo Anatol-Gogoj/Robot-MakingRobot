@@ -118,6 +118,8 @@ function execute(cmd) {
       return;
     }
     if (to.B > fw.pos.B) fw.lowered.push({ X: fw.pos.X, Y: fw.pos.Y, Z: fw.pos.Z });
+    // Under the raised syringe (#539): no rise past the Stamp block's lift height, and never down to it
+    if (fw.pos.X < 300 && fw.pos.Y > REAR + 1 && to.Z !== fw.pos.Z && (to.Z < 75 || to.Z > fw.pos.Z)) fw.under.push(cmd);
     if ((to.X !== fw.pos.X || to.Y !== fw.pos.Y) && fw.pos.Z > 80) fw.dragged.push(cmd);   // sideways with a low head (80: above the post-press lift)
     fw.pos = to;
   }
@@ -132,7 +134,7 @@ function execute(cmd) {
       fw.homed[a] = true; fw.pos[a] = 0;
     }
   }
-  else if (cmd === 'M114') rx(`X:${fw.pos.X.toFixed(2)} Y:${fw.pos.Y.toFixed(2)} Z:${fw.pos.Z.toFixed(2)} A:0.00 B:${fw.pos.B.toFixed(2)} C:${fw.pos.C.toFixed(2)} Count X:0 Y:0 Z:0 A:0 B:0 C:0`);
+  else if (cmd === 'M114') { if (!fw.noPos) rx(`X:${fw.pos.X.toFixed(2)} Y:${fw.pos.Y.toFixed(2)} Z:${fw.pos.Z.toFixed(2)} A:0.00 B:${fw.pos.B.toFixed(2)} C:${fw.pos.C.toFixed(2)} Count X:0 Y:0 Z:0 A:0 B:0 C:0`); }
   else if (cmd === 'M752') ['echo:SPIN STATE:HOMING', 'echo:SPIN OK: INDEX_COMPLETE'].forEach(rx);
   else if ((m = /^M118 (.*)/.exec(cmd))) rx(m[1]);
 }
@@ -145,7 +147,7 @@ let answering = true;
 const jog = (axis, dir) => ev(TOUCH ? 'jogOnce' : axis === 'B' ? 'jogAxis' : 'jog')(axis, dir);
 // know: the page has seen an M114, so its mirror knows where the head is
 function fresh({ pos = {}, homed = true, place = fwPlace, know = true, lid = 30 } = {}) {
-  Object.assign(fw, { place, rel: false, refused: [], lowered: [], dragged: [], pos: { X: 0, Y: 0, Z: 0, B: 0, C: 10, ...pos },
+  Object.assign(fw, { place, rel: false, refused: [], lowered: [], dragged: [], under: [], noPos: false, pos: { X: 0, Y: 0, Z: 0, B: 0, C: 10, ...pos },
                       homed: { X: homed, Y: homed, Z: homed, B: homed, C: homed } });
   wire.length = 0; answered = 0; answering = true;
   setPlace(place);
@@ -247,7 +249,7 @@ el('homeAll').checked = true;
 console.log('\n5  the buttons and the blocks');
 ok('no button or function sends G28 X Y without B', !/G28 X Y(?! [ZB])/.test(html.replace(/<!--[\s\S]*?-->|\/\/.*$/gm, '')), html.match(/.*G28 X Y(?! [ZB]).*/g));
 ok('Home XYB sends G28 X Y B', /sendCmd\('G28 X Y B'\)/.test(html));
-const CLEAR = ['G90', 'G1 Z0 F3000', 'M400', 'G1 Y0 F24000', 'G1 X385 F24000', 'M400'];
+const CLEAR = ['G90', 'M114', 'G1 Z0 F3000', 'M400', 'G1 Y0 F24000', 'G1 X385 F24000', 'M400'];
 const idle = () => waitFor(() => !ev('seqRunning')).then(() => sleep(5));
 el('syrPos').value = '250'; el('syrPosFeed').value = '1500'; el('syrDwell').value = '0';
 fresh(); ev('syrLower')(); await idle();
@@ -278,6 +280,8 @@ const starts = {
   'after a G28': {},
   'after a stamp stopped at the pick': { X: 747, Y: 143, Z: 43 },
   'after a stamp stopped at the press': { X: 111, Y: 23, Z: 167 },
+  'under the raised syringe, above the lift height': { X: 111, Y: 23, Z: 40 },
+  'left with Y at the rear, head low': { X: 111, Y: 0, Z: 167 },
   'after a dispense stopped with the syringe down': { X: 385, B: 250 },
 };
 el('stampGrabDelay').value = '0'; el('stampHold').value = '0';
@@ -293,15 +297,27 @@ for (const place of ['today', 'new']) for (const [from, pos] of Object.entries(s
     let e1 = null;
     if (fn) { ev('seqBegin')(); await ev(fn)(false).catch(e => { e1 = e.message; }); ev('seqEnd')(''); }
     else { ev('syrLower')(); await idle(); e1 = msgs.filter(x => x.err).map(x => x.m)[0] || null; }
+    const g = gcode().filter(c => /^G1 /.test(c)), low = pos.X < 300, first = !low || !pos.Y ? /^G1 Z0 / : pos.Z > 75 ? /^G1 Z75\.000 / : /^G1 Y0 /;
+    const order = name === 'Homing' || !low && !pos.Z || first.test(g[0]) && (!low || !pos.Y || g.findIndex(c => /^G1 Y0 /.test(c)) < g.findIndex(c => /^G1 Z0 /.test(c)));
     const bAt = fw.lowered.every(p => p.X === 385 && p.Y === 0 && p.Z === 0);
-    if (e1 || fw.refused.length || !gcode().length || !bAt || fw.dragged.length) bad.push([name, e1, fw.refused, fw.lowered, fw.dragged]);
+    if (e1 || fw.refused.length || !gcode().length || !bAt || fw.dragged.length || !order || (!/^Stamp/.test(name) && fw.under.length)) bad.push([name, e1, fw.refused, fw.lowered, fw.dragged, fw.under, g]);
   }
-  ok(`${place}, ${from}: every block runs, B goes down only at X385 Y0 Z0, no sideways move with a low head`, bad.length === 0, bad);
+  ok(`${place}, ${from}: every block runs, B goes down only at X385 Y0 Z0, no sideways move with a low head, no rise under the syringe`, bad.length === 0, bad);
 }
 for (const place of ['today', 'new']) {
   fresh({ homed: false, place });
   for (const l of readFileSync(join(root, 'firmware', 'programs', 'DemoProgram.gcode'), 'utf8').split(/\r?\n/)) { const c = l.replace(/;.*/, '').trim(); if (c) execute(c); }
   ok(`${place}: DemoProgram.gcode meets no refusal (its press depth is another matter, #568)`, fw.refused.length === 0, fw.refused);
+}
+
+for (const [name, fn] of Object.entries(blocks)) {
+  if (name === 'Homing') continue;
+  fresh({ pos: { X: 111, Y: 23, Z: 167 } }); fw.noPos = true; el('syrStroke').value = '0';   // no stroke guard, so its own M114 cannot stop the run first
+  const before = ev('stampAltNext'); ev(`document.querySelector('input[name="stampSide"][value="alt"]').checked = true`);
+  let e1 = null;
+  if (fn) { ev('seqBegin')(); await ev(fn)(false).catch(e => { e1 = e.message; }); ev('seqEnd')(''); }
+  else { ev('syrLower')(); await idle(); e1 = msgs.filter(x => x.err).map(x => x.m)[0] || null; }
+  ok(`${name}: no position in the M114 reply, nothing moves`, /no X, Y and Z position/.test(e1 || '') && same(gcode(), ['G90', 'M114']) && ev('stampAltNext') === before, [e1, gcode()]);
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');

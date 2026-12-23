@@ -1053,6 +1053,10 @@ each move.
 Z 20, press `Lower` in the Syringe block. The head must go up, then Y to the back, then X to 385, and only then the
 syringe goes down. Press `Raise`. Do it again with `Purge`. There must be no refusal.
 
+Do not test the start from the press position (X 111, Y 23) at the place where the syringe is now: the Z
+column can touch the shelf there. After the work of issue #583, start `Lower` once from X 111, Y 23, Z 100, with nothing
+on the chuck. The head must go up only to Z 75, then Y to the back, then the head to the top, then X to 385.
+
 **Step 19.6** — Close the lid (`M280 P1 S115`). Press `Run` in the Stamp block. It must refuse with `Stamp
 refused: the lid was last commanded closed`, and nothing moves. Open the lid. Then connect the page again
 (this resets the board) and press `Run` before a `G28`: it must not start.

@@ -1879,6 +1879,7 @@ function processLine(line) {
   }
   const posMatch = line.match(/X:([\d.-]+)\s+Y:([\d.-]+)\s+Z:([\d.-]+)/);
   if (posMatch) {
+    reportedXYZ = posMatch.slice(1, 4).map(Number); reportedXYZSeq++;   // for headRead() (#568)
     document.getElementById('posX').textContent=parseFloat(posMatch[1]).toFixed(1);
     document.getElementById('posY').textContent=parseFloat(posMatch[2]).toFixed(1);
     document.getElementById('posZ').textContent=parseFloat(posMatch[3]).toFixed(1);
@@ -3386,13 +3387,33 @@ async function runHomingBlock() {
     await seqCmd('M118 ' + HOME_MARKER);   // let every other client on the bridge know, too
   }
 }
-// Head, column and X beam out of the syringe's way before B lowers (#568): Z up, Y to its rear end, then X to the bed's
-// middle (770/2). After a stopped stamp the head can stand low over the chuck, or Y at the picks. The Z and Y ends
-// come from the page's own limits.
-async function syrClearHead() {
+// Where the head is, from a fresh M114 through seqCmd() as in syrReadC(): refuses, rather than guessing, without one.
+let reportedXYZ = null, reportedXYZSeq = 0;
+async function headRead() {
+  const seq = reportedXYZSeq;
+  await seqCmd('M114');
+  if (reportedXYZSeq === seq || !reportedXYZ || reportedXYZ.some(isNaN)) throw new Error('no X, Y and Z position in the M114 reply, so the head cannot be raised safely');
+  return reportedXYZ;
+}
+// Raises the head to Z top (#568). Left of the syringe guard's X limit with Y off its rear end, as after a stamp stopped at
+// the press, the head stands under the raised syringe and must not rise straight into it (#539): there it first rises only
+// to the Stamp block's lift height, and never goes down to it, then Y goes back. At the picks straight up is right, since
+// Y back first would drag the head through the stack.
+async function headUp(top, zF) {
   await seqCmd('G90');
-  await seqCmd('G1 Z' + KEEPOUT.limits.Z[0] + ' F3000');
+  const [x, y, z] = await headRead(), lift = numv('stampLiftZ', 75), rear = KEEPOUT.limits.Y[0];
+  if (x < SYRINGE.sideX && y > rear + 1) {
+    if (z > lift) { await seqCmd('G1 Z' + lift.toFixed(3) + ' F' + zF); await seqCmd('M400'); }
+    await seqCmd('G1 Y' + rear + ' F24000');
+    await seqCmd('M400');
+  }
+  await seqCmd('G1 Z' + top + ' F' + zF);
   await seqCmd('M400');
+}
+// Head, column and X beam out of the syringe's way before B lowers (#568): head up, Y to its rear end, then X to the bed's
+// middle (770/2). The Z and Y ends come from the page's own limits.
+async function syrClearHead() {
+  await headUp(KEEPOUT.limits.Z[0], 3000);
   await seqCmd('G1 Y' + KEEPOUT.limits.Y[0] + ' F24000');
   await seqCmd('G1 X385 F24000');
   await seqCmd('M400');
@@ -4280,21 +4301,19 @@ async function runStampBlock() {
   // After a stopped spin the lid is still closed, and the block would lower the head onto it (#568). After a reset its
   // angle is unknown, also behind a G28 that held it (G28_LID_HELD), so only a lid commanded open will do.
   if (lidState() !== 'open') throw new Error('Stamp refused: ' + (lidLastDeg === null ? 'nothing has told this page where the lid is' : 'the lid was last commanded closed (' + lidLastDeg + ' deg; open is ' + lidOpenMax() + ' deg or less)') + ', and the head would come down on it. Open it with the Lid button once the chuck has stopped.');
-  const side = stampResolveSide();
   const gOpen = Math.round(numv('stGOpen', 170)), gClose = Math.round(numv('stGClose', 90)), safeZ = numv('stSafeZ', 0);
   const xyF = Math.round(numv('stXYF', 24000)), zF = Math.round(numv('stZF', 3000)), pF = Math.round(numv('stPF', 300));
   const grabDelay = numv('stampGrabDelay', 0), hold = numv('stampHold', 0);
   const spinX = numv('stSX', 111), spinY = numv('stSY', 23), disX = numv('stDX', 674), disZ = numv('stDZ', 15);
+  await headUp(safeZ, zF);   // before the alternating side is consumed: no position in the M114 reply refuses the run
+  const side = stampResolveSide();
   const pickX = side === 'left' ? numv('stLX', 607) : numv('stRX', 747);
   const pickY = side === 'left' ? numv('stLY', 143) : numv('stRY', 143);
   const grabZ = side === 'left' ? numv('stLZ', 41) : numv('stRZ', 43);
   logInfo('Stamp: picking from ' + side.toUpperCase() + ' feeder');
-  await seqCmd('G90');
   // Move the arm over the pick position FIRST, then open the gripper (not before moving) — the same
   // order as RMR_Controller.html, so the gripper never travels open (cf. gotcha #3: it is closed
   // before X homing to clear the frame).
-  await seqCmd('M400');
-  await seqCmd('G1 Z' + safeZ + ' F' + zF);
   await seqCmd('G1 B0 F' + fmtFeed(numv('syrPosFeed', 1500)));   // syringe up: Lower leaves it down, and Y goes forward (#568)
   await seqCmd('G1 X' + pickX + ' F' + xyF);
   await seqCmd('G1 Y' + pickY + ' F' + xyF);

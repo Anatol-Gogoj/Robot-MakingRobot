@@ -20,7 +20,8 @@ if (ev('typeof showToast') === 'function') ev('showToast = () => {}');
 ev('isConnected = true');
 ev('lidLastDeg = 30');   // the block needs a lid commanded open (#568)
 ev('globalThis.__sent = []');
-ev('writer = { write: async (b) => { globalThis.__sent.push(new TextDecoder().decode(b).trim()); } }');
+ev(`writer = { write: async (b) => { const c = new TextDecoder().decode(b).trim(); globalThis.__sent.push(c);
+  if (c === 'M114') processLine('X:0.00 Y:0.00 Z:0.00 A:0.00 B:0.00 C:0.00 Count X:0 Y:0 Z:0 A:0 B:0 C:0'); } }`);   // the block asks where the head is (#568)
 const sent = ev('__sent');
 
 // drive an async block: feed one 'ok' per pending command until it settles (the dispose step has a fixed 500 ms browser-side sleep)
@@ -55,7 +56,7 @@ setSide('left');
 {
   const r = await drive('runStampBlock');
   ok('left-only run completed', r.done && !r.err, r.err && r.err.message);
-  const head = ['G90', 'M400', 'G1 Z0 F3000', 'G1 B0 F' + el('syrPosFeed').value, 'G1 X607 F24000', 'G1 Y143 F24000', 'M400', 'M280 P0 S170',
+  const head = ['G90', 'M114', 'G1 Z0 F3000', 'M400', 'G1 B0 F' + el('syrPosFeed').value, 'G1 X607 F24000', 'G1 Y143 F24000', 'M400', 'M280 P0 S170',
                 'M400', 'G1 Z41 F3000', 'M400', 'M280 P0 S90',
                 'G1 Z0 F3000', 'G1 Y0 F24000', 'G1 X111 F24000', 'G1 Y23 F24000', 'G1 Z150 F3000', 'G1 Z167 F300', 'M400',
                 'G90', 'G1 Z75.000 F3000', 'G1 Y0 F24000', 'G1 Z0 F3000'];

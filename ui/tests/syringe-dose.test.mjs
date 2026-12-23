@@ -68,7 +68,7 @@ ev('__posC = 0'); el('posE').textContent = '118.0';   // the readout is stale (i
 {
   const r = await drive('runSyringeBlock');
   ok('dose block completed', r.done && !r.err, r.err && r.err.message);
-  const want = ['M114', 'G90', 'G1 Z0 F3000', 'M400', 'G1 Y0 F24000', 'G1 X385 F24000', 'M400', 'G1 B295.000 F1500', 'M400', 'G91', 'G1 C3.9790 F15.9', 'M400', 'G1 C-0.0181 F1', 'M400', 'G90', 'G1 B0 F1500', 'M400'];
+  const want = ['M114', 'G90', 'M114', 'G1 Z0 F3000', 'M400', 'G1 Y0 F24000', 'G1 X385 F24000', 'M400', 'G1 B295.000 F1500', 'M400', 'G91', 'G1 C3.9790 F15.9', 'M400', 'G1 C-0.0181 F1', 'M400', 'G90', 'G1 B0 F1500', 'M400'];
   ok('exact command order: position query · head up · Y back · center X · lower · dose · M400 · (dwell) · retract at its own feed · raise (no B snap lift)', JSON.stringify(r.cmds) === JSON.stringify(want), r.cmds);
   ok('the stroke guard used the M114 reply, not the stale readout, and the reply refreshed the readout', el('posE').textContent === '0.0', el('posE').textContent);
 }
@@ -108,7 +108,7 @@ ev('__posC = NaN');
 el('syrStroke').value = '0';
 {
   const r = await drive('runSyringeBlock');
-  ok('stroke guard off (0): no position query, the cycle starts with G90 as before', r.done && !r.err && r.cmds[0] === 'G90' && !r.cmds.includes('M114'), r.err ? r.err.message : r.cmds);
+  ok('stroke guard off (0): no plunger query, the cycle starts with G90 and the head position (#568)', r.done && !r.err && r.cmds[0] === 'G90' && r.cmds.filter(c => c === 'M114').length === 1 && r.cmds[1] === 'M114', r.err ? r.err.message : r.cmds);
 }
 el('syrStroke').value = '119.4'; ev('__posC = 0'); el('posE').textContent = '---';
 
