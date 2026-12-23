@@ -38,7 +38,7 @@ Board = {
     "LiveLeft": (0.0, ASSUMED, "board's left edge inward to the nearest live part"),
     "LiveRight": (0.0, ASSUMED, "board's right edge inward to the nearest live part"),
     # Beside the fan the openings need Air to live parts even where the rest of the wall is lined with film.
-    "FanStretch": (130.0, ASSUMED, "how much of the board, from its front edge, the next value covers"),
+    "FanStretch": (145.0, ASSUMED, "how much of the board, from its front edge, the next value covers"),
     "LiveRightAtFan": (0.0, ASSUMED, "as LiveRight, but on that stretch only, the earthed heatsink not counted"),
     # Heights over the top of the base plate.
     "Standoff": (12.0, MEASURED, "standoffs under the board (owner, 2026-12-22)"),
@@ -103,16 +103,24 @@ InsertLeast = 5.0
 ScrewClean = Air + Boss
 Plenum = 40.0          # at most this much more room on the right of a narrow board, so that the hood ends close to the fan
 FrontMore = 45.0       # at most this much more in front of a short board, for the right wall's slots
-FanSize, FanThick, FanUp = 60.0, 20.0, 53.0           # 24 V DC, blowing out; its centre over the base plate
-FanHole = 56.0                                        # the round opening of its frame
+FanSize, FanThick, FanUp = 60.0, 20.0, 53.0           # 24 V DC, blowing out; their centres over the base plate
+FanCount, FanGap, FanFromRing = 2, 1.0, 24.0          # side by side; the front ring's inside face to the first frame (corner brackets)
+FanClear = 0.5                                        # from the last frame to where the hatch's pad begins to stand out
+FanHole = 58.0                                        # each guard's round opening in the panel
 FanPitch = 50.0                                       # its screw holes; the guard is a pattern cut into the panel
 # The two pieces' joint, the hatch and the air slots.
 Lap, Slit, Play, Root, BehindTerminals = 12.0, 0.3, 0.8, 4.0, 3.0   # Play holds the film folded round the tongue's end
-PadT, HatchT, HatchLap, HatchMin, HatchZ0, HatchScrewIn = 5.0, 4.0, 11.0, 40.0, 21.0, 5.4
+PadT, HatchT, HatchLap, HatchMin, HatchZ0, HatchScrewIn = 5.0, 4.0, 8.0, 40.0, 21.0, 4.5
+HatchLeast = 22.0                                     # the narrowest opening for one probe at a time
+HatchPlug, HatchPlay = 3.0, 0.3                       # the hatch's rim reaches this far into its opening: seam = lap + rim, 10 or more
+# The way in. The hatch's pad stands PadT out, further than the 1 left beside the mid ring's right rail. With that ring on,
+# the hood comes down PadT further left, moves right with its foot just over the wires beside K2 and K3, and goes down.
+LaneTall, WayClear = 25.4, 1.0
 DriverRoom = 120.0                                    # free to the right of the hatch for a screwdriver, panel off
-SlotW, Rib, SlotL, AreaRight = 4.0, 3.0, 60.0, 2912.0
-AreaLeast = 2800.0                                    # mm2 of slots on each side, for one fan
-FanLeast = 1000.0                                     # mm2 of them straight in front of the fan's opening
+SlotW, Rib, SlotL, AreaRight = 4.0, 3.0, 60.0, 6000.0         # AreaRight: as much as fits, up to this
+RibFan = 2.0                                          # between the slots in front of the fans: a panel guard stands outside them
+AreaLeast = 2800.0                                    # mm2 of slots on each side
+FanLeast = 1000.0                                     # mm2 of them straight in front of each fan's opening
 WindowFrom = 20.0                                     # the bottom ring's top: the lower panel's opening starts there
 Sides = ("front", "back", "left", "right")
 
@@ -148,14 +156,14 @@ def CoverOutside(room, sizes=None, caps=None, design=None):
     """The cover's place in room (x0, y0, x1, y1), the faces of what stands round it; Around is kept from each. A dict with
     board, outline (with what reaches past its edges), lives [boxes that hold every live part, seen from above],
     box (the cover's outer faces x0, y0, x1, y1), height, off {side: outer face to the outline}, film [sides whose wall needs
-    film], screws [(x, y, film, insert to live metal)], fan (x, y, z) of its centre, joint (x), root (x),
+    film], screws [(x, y, film, insert to live metal)], fans [(x, y, z) of each centre], fan (the middle of the pair), ringOff (the hood only goes in with the mid ring off), joint (x), root (x),
     hatch {box: x0, z0, x1, z1 of the plate; opening: the same of the hole; face: y of its outside}, grille (x0, x1),
-    slots {side: [(a0, z0, a1, z1)]}, area {side: mm2}, fanArea (mm2 of the right slots straight in front of the fan), why [plain reasons why it does not fit; empty if it does], sizes.
+    slots {side: [(a0, z0, a1, z1)]}, area {side: mm2}, fanArea (mm2 of the right slots straight in front of the fans), why [plain reasons why it does not fit; empty if it does], sizes.
     A cover over low parts grows, while there is room above it, until its slots are large enough.
     sizes overrides values of Board by name, caps the CapPoints, design the slots' and the hatch's numbers."""
     v = {k: row[0] for k, row in Board.items()}
     v.update(sizes or {})
-    d = {"SlotW": SlotW, "Rib": Rib, "SlotL": SlotL, "AreaRight": AreaRight, "HatchLap": HatchLap, "HatchZ0": HatchZ0, "Lap": Lap, "Grow": 0.0}
+    d = {"SlotW": SlotW, "Rib": Rib, "RibFan": RibFan, "SlotL": SlotL, "AreaRight": AreaRight, "HatchLap": HatchLap, "HatchZ0": HatchZ0, "Lap": Lap, "Grow": 0.0}
     d.update({k: x for k, x in (design or {}).items() if k in d})
     x0, y0, x1, y1 = room
     x0, y0, x1, y1 = x0 + Around, y0 + Around, x1 - Around, y1 - Around
@@ -169,7 +177,8 @@ def CoverOutside(room, sizes=None, caps=None, design=None):
     lx, ly = v["Length"] + past["front"] + past["back"], v["Width"] + past["left"] + past["right"]
     free = {s: Gap + (Play + Wall if s in ("left", "right") else 0.0) for s in Sides}      # left and right, the tongue stands inside
     wish = {s: Wall + max(Air - inn[s], free[s]) for s in Sides}
-    least = {s: Wall + max(FilmT + AirFilm - inn[s], free[s]) for s in Sides}
+    tongue = {s: Play + Wall if s in ("left", "right") else 0.0 for s in Sides}
+    least = {s: Wall + max(tongue[s] + FilmT + AirFilm - inn[s], free[s]) for s in Sides}
     why = []
 
     def Other(o, sideO, side):
@@ -212,7 +221,9 @@ def CoverOutside(room, sizes=None, caps=None, design=None):
     board = (out[0] + past["front"], out[1] + past["left"], out[2] - past["back"], out[3] - past["right"])
     # two boxes hold the live parts: all of it, and beside the fan one that may stay further from the right edge
     atFan = v["LiveRightAtFan"] if v["SinkEarthed"] == "yes" else min(v["LiveRightAtFan"], v["SinkRight"])
-    atFan = max(atFan, inside["right"])
+    if v["LiveRightAtFan"] < v["LiveRight"] - 1e-6:
+        why.append("LiveRightAtFan (%.1f) is less than LiveRight (%.1f), which holds for the whole edge: measure again"
+                   % (v["LiveRightAtFan"], v["LiveRight"]))
     xf = board[0] + min(v["FanStretch"], v["Length"])
     live = (out[0] + inn["front"], out[1] + inn["left"], out[2] - inn["back"], out[3] - inn["right"])
     lives = [live] if atFan <= inside["right"] + 1e-6 or xf >= live[2] else [(xf,) + live[1:], live[:3] + (board[3] - atFan,)]
@@ -243,63 +254,77 @@ def CoverOutside(room, sizes=None, caps=None, design=None):
     # ---- the joint: the tongue stops short of the terminals
     joint = board[2] - v["TerminalLength"] - BehindTerminals - d["Lap"]
     root = joint - Root - Play - Wall
-    fanX = board[0] + (v["SinkFrom"] + v["SinkTo"]) / 2
+    half = (FanCount * FanSize + (FanCount - 1) * FanGap) / 2                   # of the row of fans
+    fanLow = room[0] + FanFromRing + half                                       # its middle, as far to the front as it goes
     # ---- the hatch, over the capacitor points, between the bottom ring and the mid ring
     m = d["HatchLap"]
-    hz0, hz1 = d["HatchZ0"], min(height, v["RingUnder"] - Above)
+    hz0, hz1 = d["HatchZ0"], min(height, v["RingUnder"] - Above, v["RingUnder"] - WayClear - LaneTall - WayClear)
     capX = [board[0] + p[1] for p in (caps or CapPoints)]
     wide = max(HatchMin, max(capX) - min(capX) + 20.0)
     hx1 = min((max(capX) + min(capX)) / 2 + wide / 2, joint - 1.0 - m)
-    hx0 = max(hx1 - wide, box[0] + 25.0 + m)
+    hx0 = max(hx1 - wide, fanLow + half + FanClear + PadT + m)
     tall = hz1 - hz0 - 2 * m
-    if tall < 15.0 or hx1 - hx0 < 25.0:
-        why.append("hatch: only %.0f x %.0f left for its opening, 25 x 15 is the least" % (hx1 - hx0, tall))
-        tall, hx1 = max(tall, 15.0), max(hx1, hx0 + 25.0)
+    if tall < 15.0 or hx1 - hx0 < HatchLeast:
+        why.append("hatch: only %.0f x %.0f left for its opening behind the fans, %.0f x 15 is the least" % (hx1 - hx0, tall, HatchLeast))
+        tall, hx1 = max(tall, 15.0), max(hx1, hx0 + HatchLeast)
+    elif min(capX) < hx0 - 4.0 or max(capX) > hx1 + 4.0:                       # a probe may lean a little
+        why.append("hatch: its opening behind the fans runs from %.0f to %.0f over the board, the capacitor points from %.0f to %.0f"
+                   % (hx0 - board[0], hx1 - board[0], min(capX) - board[0], max(capX) - board[0]))
+    fanX = max(fanLow, min(board[0] + (v["SinkFrom"] + v["SinkTo"]) / 2, hx0 - m - PadT - FanClear - half))
+    fans = [(fanX - half + FanSize / 2 + i * (FanSize + FanGap), room[3] + FanThick / 2, FanUp) for i in range(FanCount)]
     hatch = {"box": (hx0 - m, hz0, hx1 + m, hz0 + tall + 2 * m), "opening": (hx0, hz0 + m, hx1, hz0 + m + tall),
              "face": box[3] + PadT + HatchT}
     # ---- the air slots: in on the left and at the front, out on the right toward the fan
     slots = {"left": [], "right": [], "front": []}
     w, rib, long_ = d["SlotW"], d["Rib"], d["SlotL"]
     rows = Rows(WindowFrom + 2.0, min(height - Wall - 1.0, v["RingUnder"] - 1.0), w, rib)
-    n = max(1, int(-(-(d["AreaRight"] / (len(rows) * w) + rib) // (long_ + rib))))
-    span = d["AreaRight"] / (len(rows) * w) + (n - 1) * rib
+    fanRows = Rows(WindowFrom + 2.0, min(height - Wall - 1.0, v["RingUnder"] - 1.0), w, min(rib, d["RibFan"]))
+    span = d["AreaRight"] / (len(fanRows) * w) + 2 * rib
     lim = [box[0] + Wall + 3.0, hx0 - m - PadT - rib]
-    if hx1 + m < fanX:                                        # capacitors in front of the heatsink: slots behind the hatch
-        lim = [hx1 + m + rib, root - 1.0]
     if "right" in film:
         lim[1] = min(lim[1], xf - 2 * Air)                    # Air without film past the slots, then film before the live parts
         clear = off["right"] - Wall + past["right"] + atFan
         if clear < Air - 1e-6:
             why.append("right side: live metal beside the fan is %.1f from the slots, %.0f wanted; film cannot help at an opening"
                        % (clear, Air))
-    half = FanHole / 2                                        # the fan moves along the heatsink to where the slots can be
-    fanX = max(lim[0] + half, min(fanX, lim[1] - half))
     a0 = min(max(fanX - span / 2, lim[0]), max(lim[1] - span, lim[0]))
     grille = (a0, min(a0 + span, lim[1]))
     if grille[1] - grille[0] > 5.0:
-        slots["right"] = [(a, z, b, y) for z, y in rows for a, b in Segments(grille[0], grille[1], long_, rib)]
+        # upright ribs only between the fans' openings and before the first one, none in front of them
+        cut = [fans[0][0] - FanHole / 2 - rib / 2] + [(p[0] + q[0]) / 2 for p, q in zip(fans, fans[1:])]
+        a, runs = grille[0], []
+        for c in cut + [grille[1] + rib / 2]:
+            if c - rib / 2 - a > 5.0:
+                runs.append((a, min(c - rib / 2, grille[1])))
+            a = max(a, c + rib / 2)
+        slots["right"] = [(a, z, b, y) for z, y in fanRows for a, b in runs if b - a > 1.0]
     slots["left"] = [(a, z, b, y) for z, y in Rows(LeftFrom, height - Wall - 1.0, w, rib)
                      for a, b in Segments(box[0] + Wall + 3.0, root - 1.0, long_, rib)]
     if "front" not in film:
         slots["front"] = [(a, z, b, y) for z, y in rows for a, b in Segments(box[1] + Wall + 3.0, box[3] - Wall - 3.0, long_, rib)]
     area = {s: sum((q[2] - q[0]) * (q[3] - q[1]) for q in slots[s]) for s in slots}
-    if min(area["left"], area["right"]) < AreaLeast and height + 1.0 + Above <= v["LowestAbove"] and height < v["RingUnder"] + 2.0:
-        taller = CoverOutside(room, sizes, caps, dict(design or {}, Grow=d["Grow"] + 1.0))
-        if len(taller["why"]) <= len(why):
-            return taller
     for s in ("left", "right"):
         if area[s] < AreaLeast:
             why.append("%s side: only %.1f cm2 of slots fit, %.0f wanted" % (s, area[s] / 100, AreaLeast / 100))
-    # the slots straight in front of the fan's round opening: the fan stands close, so these carry most of the air
-    n, seen = 112, 0
-    for i in range(n):
-        for j in range(n):
-            a, z = ((i + 0.5) / n - 0.5) * FanHole, ((j + 0.5) / n - 0.5) * FanHole
-            if a * a + z * z < FanHole ** 2 / 4:
-                seen += any(q[0] < fanX + a < q[2] and q[1] < FanUp + z < q[3] for q in slots["right"])
-    fanArea = seen * (FanHole / n) ** 2
-    if fanArea < FanLeast:
-        why.append("right side: only %.1f cm2 of slots straight in front of the fan, %.0f wanted" % (fanArea / 100, FanLeast / 100))
-    return {"board": board, "fanArea": fanArea, "outline": out, "lives": lives, "box": box, "height": height, "off": off, "film": film,
+    # the slots straight in front of the fans' round openings: the fans stand close, so these carry most of the air
+    each = []
+    for fx, _, fz in fans:
+        seen = 0.0
+        for a0, z0, a1, z1 in slots["right"]:
+            for k in range(20):                                             # strips of the slot, each up to the circle's edge
+                z = z0 + (k + 0.5) * (z1 - z0) / 20 - fz
+                half = max(0.0, FanHole ** 2 / 4 - z * z) ** 0.5
+                seen += max(0.0, min(a1, fx + half) - max(a0, fx - half)) * (z1 - z0) / 20
+        each.append(seen)
+    if (min(area["left"], area["right"]) < AreaLeast or min(each) < FanLeast) and height + 1.0 + Above <= v["LowestAbove"] and height < v["RingUnder"] + 2.0:
+        taller = CoverOutside(room, sizes, caps, dict(design or {}, Grow=d["Grow"] + 1.0))
+        if len(taller["why"]) <= len(why):
+            return taller
+    if min(each) < FanLeast:
+        why.append("right side: only %.1f cm2 of slots straight in front of one fan, %.0f wanted" % (min(each) / 100, FanLeast / 100))
+    ringOff = off["right"] - 2 * Wall - Play - PadT < WayClear - 1e-6           # no room to come down PadT further left
+    if FanUp + FanSize / 2 + 1.0 > v["RingUnder"] + 1e-6:
+        why.append("the fans reach %.0f over the base plate, the mid ring's underside is at %.1f" % (FanUp + FanSize / 2, v["RingUnder"]))
+    return {"board": board, "fanArea": sum(each), "fanAreas": each, "fans": fans, "ringOff": ringOff, "outline": out, "lives": lives, "box": box, "height": height, "off": off, "film": film,
             "screws": screws, "fan": (fanX, room[3] + FanThick / 2, FanUp), "joint": joint, "root": root, "hatch": hatch,
             "grille": grille, "slots": slots, "area": area, "why": why, "sizes": v}
