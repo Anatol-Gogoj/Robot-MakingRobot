@@ -47,7 +47,7 @@ A STEP file opens in any CAD program. An `.FCStd` file needs FreeCAD 1.1. `.SLDP
 | `machined` | needs a mill or a lathe |
 | `stock` | cut by hand from bought bar, tube or film |
 
-A `.dxf` with `nest_sheet` in its name is several laser parts laid out on one sheet. Any other name with no `pcs` and no process is not a file to print or cut, with one exception: the pad's mold `20-11`, whose process is not recorded. It is a source (`.FCStd`, `.SLDPRT`), an `_assembly`, a check report (`_checks.txt`), a picture, or a reference shape (`_ref`).
+A `.dxf` with `nest_sheet` in its name is several laser parts laid out on one sheet. Any other name with no `pcs` and no process is not a file to print or cut: it is a source (`.FCStd`, `.SLDPRT`), an `_assembly`, a check report (`_checks.txt`), a picture, or a reference shape (`_ref`). One exception: the pad's mold `20-11` is a print, but its process is not recorded.
 
 `Filter Cartridge/` and `Exploratory Masks/` still have their old names. The files in `R210_redesign/` keep the names their designer gave them. The full naming rules are in [`docs/layout/CAD_NAMING.md`](../docs/layout/CAD_NAMING.md). They do not list group 20 (Gripper-B) yet.
 
