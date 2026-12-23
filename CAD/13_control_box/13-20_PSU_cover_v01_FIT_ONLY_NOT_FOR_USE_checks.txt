@@ -1,0 +1,150 @@
+Printed cover for the bare 24 V supply board: checks (tools/build_psu_cover.py, issue 581)
+
+FIT ONLY, NOT FOR USE. These sizes are ASSUMED, not measured: TerminalEdge, Fins, Length, Width, FrontGap, RightGap, PastFront, PastBack, PastLeft, PastRight, LiveFront, LiveBack, LiveLeft, LiveRight, FanStretch, LiveRightAtFan, BoardThick, TailLength, SinkTop, PartTop, TerminalTop, LowestAbove, RingUnder, RingFrontIn, RingRightIn, BracketLeg, SinkFrom, SinkTo, SinkLeft, SinkRight, SinkEarthed, TerminalLength, CapPoints, MountHoles, Wires.
+The board stays unpowered until the finished cover, solid, in a V-0 rated material, is screwed on.
+
+Sizes used (tools/psu_board.py), mm, heights over the base plate's top:
+  TerminalEdge        back  ASSUMED  the board's edge with the terminals: front, back, left or right
+  Fins              across  ASSUMED  the heatsink's fins run across (left to right, as the air does) or along (front to back)
+  Length             210.0  ASSUMED  board alone, front to back (the long side, x)
+  Width              111.0  ASSUMED  board alone, left to right (the short side, y)
+  FrontGap               -  ASSUMED  inside of the bottom ring's front rail to the board's front edge
+  RightGap               -  ASSUMED  inside of the bottom ring's right rail to the board's right edge
+  PastFront            0.0  ASSUMED  furthest part past the board's front edge
+  PastBack             0.0  ASSUMED  furthest part past the board's back edge, with the wires' lugs on: their bare metal counts
+  PastLeft             0.0  ASSUMED  furthest part past the board's left edge
+  PastRight            0.0  ASSUMED  furthest part past the board's right edge
+  LiveFront            0.0  ASSUMED  board's front edge inward to the nearest live part
+  LiveBack             0.0  ASSUMED  board's back edge inward to the nearest live part; minus if a terminal or a wire's lug reaches past it
+  LiveLeft             0.0  ASSUMED  board's left edge inward to the nearest live part
+  LiveRight            0.0  ASSUMED  board's right edge inward to the nearest live part
+  FanStretch         145.0  ASSUMED  how much of the board, from its front edge, the next value covers
+  LiveRightAtFan       0.0  ASSUMED  as LiveRight, but on that stretch only, the earthed heatsink not counted
+  Standoff            12.0  MEASURED standoffs under the board (owner, 2026-12-22)
+  BoardThick           1.6  ASSUMED  the bare board's thickness
+  TailLength           3.0  ASSUMED  longest solder tail under the board
+  SinkTop             58.0  ASSUMED  base plate to the top of the added heatsink
+  PartTop             62.0  ASSUMED  base plate to the top of the tallest part, the heatsink included
+  TerminalTop         32.0  ASSUMED  base plate to the top of the terminal block
+  LowestAbove         87.5  ASSUMED  base plate to the lowest thing over the board (as drawn: the mid ring's bracket)
+  RingUnder           86.0  ASSUMED  base plate to the underside of the mid ring's right rail: the lower panel's opening ends there
+  RingFrontIn          0.0  ASSUMED  how far the mid ring's front rail stands further in, over the board, than the bottom ring's; minus: further out
+  RingRightIn          0.0  ASSUMED  the same of the right rails
+  BracketLeg          18.0  ASSUMED  a frame corner bracket: length of one leg (for the box's drawing, the cover does not use it)
+  SinkFrom            20.0  ASSUMED  board's front edge to the heatsink's front end
+  SinkTo             110.0  ASSUMED  board's front edge to the heatsink's back end
+  SinkLeft            25.0  ASSUMED  board's left edge to the heatsink's left side
+  SinkRight           12.0  ASSUMED  board's right edge to the heatsink's right side
+  SinkEarthed          yes  ASSUMED  heatsink passed the meter check and has its own earth wire: yes or no
+  TerminalLength      20.0  ASSUMED  depth of the terminal block, from the board's back edge toward the front
+
+Results in the control box's own axes (x from the front, y from the left wall):
+  board            x 37.6 to 247.6, y 197.7 to 308.7
+  cover            x 21.0 to 263.9, y 184.7 to 321.9, top at 75.0
+  joint            x 212.6
+  60 mm fans       centres x 74.0 and 135.0, 53.0 over the base plate
+  hatch opening    x 178.5 to 203.6, z 29.0 to 50.6
+  base plate holes 3.4 mm for M3 x 6 pan head, from under the base plate: (26.1, 189.8); (26.1, 316.8); (258.8, 189.8); (258.8, 316.8)
+  hatch screws     4 x M3 x 8; 8 x M3 inserts 4.0 long, 5.0 across, in 4.2 holes
+
+Doubled film on the base plate: 10 past the board on every side, under the bosses and the tongue, but not under a wall. Room to the walls:
+  front 13.6, back 13.3, left 10.0, right 10.2. Where that is less than 10, turn the film's edge up along the inside of the wall, and of the tongue: never into the joint between the pieces.
+
+The hood passes the mid ring with a board up to about 111.2 wide, with what sticks out. Wider, with these live margins: the box has no room for the cover.
+
+How it goes together:
+  1. Cord out, plug in sight, 10 minutes, then measure each large capacitor: under 5 V.
+  2. Upper plate off, with all that stands on it. Mid ring's front right corner bracket out: two M5 screws, from above. The other brackets hold the ring.
+  3. Film on the base plate, board on its standoffs, its wires on. V-0 film into the hood, as below: it cannot go in later.
+  4. Hood: lower it 5 to the left of its place until its foot is 26 over the plate, just over the wires beside K2 and K3. Move it 5 right, then down.
+     First pull the fans' lead pair at the front right corner aside. If the hood touches the ring, stop: loosen the ring or take it
+     off. Never file or bend the final cover.
+  5. Terminal cover: straight down over the wires and the hood's tongue.
+  6. Four M3 x 6 from under the base plate.
+  7. Bracket and upper plate back, hatch on, then the panel with the fans.
+Later: only the hatch comes off with the upper plate on, through the lower right panel's opening. The terminal cover is 75 tall and
+that opening 66 high, so it only comes out upward, with the upper plate off.
+
+V-0 film 0.43 mm on the inside: tongue. On the tongue it is one folded piece, both sides and the roof, folded round the tongue's end, where the terminal cover holds it. No glue alone.
+Plastic at 1.2 g/cm3 (assumed density), solid: hood 210 g, terminal cover 93 g, hatch 9 g
+
+Checks:
+  PASS  place      the sizes leave room for the cover, its screws and its hatch
+  PASS  solid      each piece is one valid solid: hood 1, terminal cover 1, hatch 1
+  PASS  mesh       each piece makes a closed mesh of its own volume, for the slicer
+  PASS  air        bare plastic to live metal: 10.00 (terminal cover), 10 wanted
+  PASS  air        bare and lined plastic together are the whole piece, within 0.00 mm3
+  PASS  air        film to live metal where the inside is lined (tongue): 5.77, 3 wanted
+  PASS  gap        cover to anything of the board, live or not: 6.20 (hood), 2 wanted
+  PASS  insert     metal of a screw or insert to live metal: 12.27 (back left), 10 wanted; corners whose boss is lined with film: none
+  PASS  post       plastic 1.5 thick round each cover screw's insert hole and over its end: 100.0 % of it is there (back left)
+  PASS  under      longest solder tail to the doubled film on the base plate: 8.1, 5 wanted, on standoffs of 12, 12 wanted
+  PASS  under      the cover's screw heads to the box's feet: 23.4, 1 wanted
+  PASS  under      the cover's screw heads hang 2.4 below the base plate, 8 at most
+  PASS  openings   openings in the roof: 0
+  PASS  openings   widest opening: 4.00 (right), 4 at most
+  PASS  openings   nearest opening to live metal: 10.00 (left), 10 wanted
+  PASS  openings   lowest opening on the left, over the wires beside it: 30.0, 30 wanted
+  PASS  joint      the slit's open end at the base plate to live metal: 12.5, 10 wanted
+  PASS  joint      the tongue runs 12.0 behind the slit between the pieces, 10 wanted, open past it: 0.00 mm2
+  PASS  ribs       thinnest bar between two openings: 3.00 (back), 3 wanted
+  PASS  ribs       thinnest bar in front of the fans, behind the panel's guards: 2.00, 2 wanted, 28 long between uprights, 30 at most
+  PASS  wall       walls 3 thick or more on all five sides; area where they are thinner: 0.00 mm2 
+  PASS  wall       floor behind the hatch's inserts and the hatch itself: 3.0
+  PASS  area       open on the right: 40.2 cm2, 28 wanted
+  PASS  area       open on the left: 41.0 cm2, 28 wanted
+  PASS  area       intake with 4 mm or more free in front of it: left 41.0 + front 33.2 = 74.2 cm2, 28 wanted; the slots are cut as psu_board says: front 33.4, left 41.0, right 40.2
+  PASS  area       the areas psu_board gives to the heat calculation are the solids' own, within 0.00 mm2
+  PASS  fan        2 fans side by side, 1.0 apart, the first 24.0 behind the front rail
+  PASS  fan        draw_wiring has the fans at the same places, x 74.0 and 135.0, 53.0 up
+  PASS  fan        the 60 mm fans at x 44.0 to 165.0 stand in the lower right panel's opening
+  PASS  fan        fans to the cover: 1.00 (hood), 1.00 (hood), 1 to 2 wanted
+  PASS  fan        slots straight in front of each fan's 58 mm opening: 15.0 and 14.9 cm2, 10 wanted (psu_board counts 29.9 in all)
+  PASS  fan        fan to the nearest part of the box: 4.0 (corner bracket's ring leg, bottom ring to lower post, front right, long rail), 1 wanted
+  PASS  fan        fans to live metal: 14.2, 10 wanted
+  PASS  fan        slots in front of 58 or more of each fan's 60 mm width, 45 wanted
+  PASS  height     the cover's top is at 75.0: 26.6 + the tallest part's 48.4 over the board (the issue's sum is 26.6, more only for larger slots)
+  PASS  height     free up to the lowest thing above (87.5): 12.5, 4 wanted
+  PASS  neighbors  cover to the nearest part beside it: 1.00 (bottom ring, front), 1 wanted
+  PASS  neighbors  the left wall stands at y 184.7, the wires beside it need up to 184.7
+  PASS  neighbors  hatch and its pad to the mid ring's right rail above them: 27.4, 4 wanted
+  PASS  neighbors  cover to the nearest corner bracket: 2.50 (corner bracket's ring leg, bottom ring to lower post, front right, short rail), 1 wanted
+  PASS  neighbors  drawn bracket over the cover: none, 4 wanted
+  PASS  way        the wires beside K2 and K3 stand 25.4 high, the hood's way counts on 25.4 at most
+  PASS  way        the hood goes in down 5 further left, right by 5 with its foot 26.4 over the plate, then down, mid ring on, its front right corner bracket out: least gap 1.00, to: mid ring, front, on move 1; 1 wanted
+  PASS  way        the hood and the wires beside K2 and K3: never in them on any move, touching at most
+  PASS  way        the terminal cover goes in straight down, mid ring on: least gap 1.00, to: duct 1/2 x 1 in: mains, on move 1; 1 wanted
+  PASS  way        the terminal cover and the wires beside K2 and K3: never in them on any move, touching at most
+  PASS  way        the terminal cover passes the hood on its way down
+  PASS  overlap    no two solids share volume
+  PASS  hatch      the hatch laps its 25 x 22 opening by 8.0 all round and its rim stands 3.0 in it: 11.0 along the seam, 10 wanted
+  PASS  hatch      the hatch (z 21.0 to 58.6) stands inside the lower right panel's opening (z 20.0 to 86.0)
+  PASS  hatch      hatch and screwdriver come straight out to the right with the panel off and the upper plate on
+  PASS  hatch      nothing of the cover or the frame is in the way of a straight 4 mm probe to all 4 capacitor points (parts on the board are not known here: try it on the real one)
+  PASS  exits      8 slots for 8 wires in the back wall; 4.0 wide for a 3.3 wire
+  PASS  exits      a wire goes out over the mains duct's wall: 6.6 free for a 3.3 wire, 1 more wanted
+  PASS  exits      mains wires to 24 V wires at the wall: 23.0, 10 wanted
+  PASS  exits      each group has its own tie shelf, and its slots miss the screw posts
+  PASS  print      hood on the bed: 142 x 76 x 204, 250 at most
+  PASS  print      hood prints without supports
+  PASS  print      terminal cover on the bed: 137 x 60 x 75, 250 at most
+  PASS  print      terminal cover prints without supports
+  PASS  print      hatch on the bed: 38 x 41 x 7, 250 at most
+  PASS  print      hatch prints without supports
+
+The 10 mm are as drawn. Holes drilled by hand, the print and the tape can take 1 to 2 of them. So measure, with the trial cover
+screwed on and again with the final one, before any power: with a depth gauge through the slots (at the back through the wire
+slots), from the cover's outside to the board's edge. Less than this on any side: stop, do not use it.
+  front  16.6 as drawn, 13.0 the least
+  back   16.3 as drawn, 13.0 the least
+  left   13.0 as drawn, 13.0 the least
+  right  13.2 as drawn, 13.0 the least
+  Less than 1 to spare as drawn: left, right. The box has no more room for this board, so a cover fitted 1 off fails here. Live parts
+  measured further in from the board's edges (LiveLeft, LiveRight and so on) bring the least down.
+  roof   the cover's inside is 72.0 over the base plate; the tallest part, measured with the cover off, may reach 62.0
+Write FINAL, V-0 PC on the inside of the final hood and terminal cover after the print: only the hatch has room for the words.
+The slit between the two pieces is open below 1.5, where the tongue clears the film; the check "joint" gives its air.
+
+What these checks do not know: where a part really is on the board, whether the heatsink's insulation is sound, how
+much air the fan moves through 4 mm slots, and whether the print is solid. They count the board as live from one live
+margin to the other and up to its tallest part.
