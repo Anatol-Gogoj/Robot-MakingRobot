@@ -21,6 +21,18 @@
 #define ODRIVE_STATE_ENCODER_INDEX_SEARCH       6
 #define ODRIVE_STATE_CLOSED_LOOP_CONTROL        8
 
+// Longest G28 and M280 P1 wait for a turning chuck to stop before the lid moves
+// (issues #362, #576). PROVISIONAL: the coast-down from speed has never been
+// measured (gotcha 21, #80). The bound only trades a held lid against a longer
+// wait: a chuck that still turns at the bound keeps the lid where it is (safe).
+// The sequencer's G28 step allows 240 s; a full X Y Z A B home from the far ends
+// takes about 63 s (travel over homing feedrate, 57 s, plus bumps and servo
+// delays), so about 94 s with this wait and a dead-link read. Its M280 step
+// allows 90 s, against this wait plus the 2 s servo move.
+#ifndef SPINCOATER_G28_STOP_WAIT_MS
+  #define SPINCOATER_G28_STOP_WAIT_MS 30000UL
+#endif
+
 namespace Spincoater {
 
   /**
@@ -251,6 +263,31 @@ namespace Spincoater {
    * Issue #362.
    */
   ChuckMotion readChuckMotion(float &rpm);
+
+  /** How waitForChuckStop() ended (issue #576). */
+  enum class ChuckWait : uint8_t {
+    Stopped,      // the chuck reads stopped
+    Turning,      // still turning at the end of the wait
+    Unreadable,   // no usable speed: see waitForChuckStop()
+    Aborted       // a Stop (M410) came during the check; only for LidWaiter::M280
+  };
+
+  /** Who waits: it picks the line that announces the wait, and the rules below. */
+  enum class LidWaiter : uint8_t { G28, M280 };
+
+  /**
+   * Read the chuck speed, and while it turns wait up to SPINCOATER_G28_STOP_WAIT_MS
+   * for it to stop, polling with idle()/safe_delay(), so M112 still kills. Prints
+   * one line when a wait begins, and nothing else. Fills rpm with the last speed read.
+   * The two callers differ in two points:
+   *  - G28 ends the wait at the first unreadable speed, and keeps its lid then.
+   *    M280 P1 opens the lid on an unreadable speed, so for it a chuck that was
+   *    seen turning and then stops answering (its ODrive lost power, say) is
+   *    polled on to the end of the wait: it may still coast.
+   *  - A Stop (M410) ends the check for M280 P1 only. The caller must have
+   *    cleared abortRequested before; it is cleared again here when reported.
+   */
+  ChuckWait waitForChuckStop(const LidWaiter who, float &rpm);
 
   /**
    * G28's check before it moves the lid (issue #362, ADR-0017): returns true

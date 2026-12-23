@@ -1,5 +1,5 @@
 /**
- * rmr_guards.cpp - RMR guards for the spin coater's chuck, its lid and the UV lamp (issue #567)
+ * rmr_guards.cpp - RMR guards for the spin coater's chuck, its lid and the UV lamp (issues #567, #576)
  *
  * check() is the shared rule: Z homed and trusted, no Z crash, head at or above RMR_LID_CLEAR_Z.
  * It says nothing about X, Y or B, and it knows only what the firmware was told: a head pushed
@@ -7,6 +7,9 @@
  * Z untrusted or unhomed. A motor-power loss needs the contactor's aux contact on pin 43 (gotcha
  * 16): unwired, a raise that the E-stop cut short still counts to Z0 here, and so does a Z that
  * stalled. Send G28 after every E-stop.
+ *
+ * M280 P1 also waits for a turning chuck before it opens the lid (#576). G28 has its own chuck check
+ * (Spincoater::lidMayOpenForHoming(), #362), which keeps the lid when the speed cannot be read.
  *
  * The lamp's state is read from its pin, not taken from M42, so a lamp turned on by any path is
  * timed. See Configuration_adv.h (RMR_GUARDS) and claude.md gotcha 33.
@@ -36,8 +39,10 @@ static_assert((UV_LAMP_MAX_ON_S) > 0, "UV_LAMP_MAX_ON_S must be above 0.");
 #if ENABLED(Z_CRASH_SENSE)
   #include "z_crash.h"
 #endif
-#if BOTH(SPINCOATER, EMERGENCY_PARSER)
+#if ENABLED(SPINCOATER)
   #include "spincoater.h"
+#endif
+#if BOTH(SPINCOATER, EMERGENCY_PARSER)
   #define RMR_GUARDS_STOP   // M410 sets Spincoater::abortRequested
 #endif
 
@@ -101,6 +106,16 @@ namespace rmr_guards {
     return true;
   }
 
+  // One "echo:Lid refused:" line for a reason of check().
+  static bool refuseLidFor(const Block why) {
+    if (why == Block::None) return false;
+    SERIAL_ECHO_START();
+    SERIAL_ECHOPGM("Lid refused: ");
+    printWhy(why);
+    SERIAL_ECHOLNPGM("; lid left at ", servo[1].read(), " deg");
+    return true;
+  }
+
   bool refusesLid(const int deg) {
     // Servo::write() takes 544 and up as a pulse in microseconds: S900 is about 34 deg, open, but
     // would pass the closed threshold below with the lamp lit.
@@ -108,15 +123,33 @@ namespace rmr_guards {
       SERIAL_ECHO_MSG("Lid refused: angle above 180 deg; lid left at ", servo[1].read(), " deg");
       return true;
     }
-    const Block why = check();
-    if (why != Block::None) {
-      SERIAL_ECHO_START();
-      SERIAL_ECHOPGM("Lid refused: ");
-      printWhy(why);
-      SERIAL_ECHOLNPGM("; lid left at ", servo[1].read(), " deg");
-      return true;
-    }
-    if (deg < LID_CLOSED_MIN_ANGLE) lampOffForLid();
+    if (refuseLidFor(check())) return true;
+    if (deg >= LID_CLOSED_MIN_ANGLE) return false;    // closing: nothing more to test
+
+    #if ENABLED(SPINCOATER)
+      // The lid opens: not over a turning chuck (#576). After a Stop (M410) M750 has already
+      // ended with STATE:STOPPED while the chuck still slows down.
+      float rpm;
+      const Spincoater::ChuckWait chuck = Spincoater::waitForChuckStop(Spincoater::LidWaiter::M280, rpm);
+      if (chuck == Spincoater::ChuckWait::Aborted) {
+        SERIAL_ECHO_MSG("Lid refused: stopped while waiting for the chuck (M410); lid left at ", servo[1].read(), " deg");
+        return true;
+      }
+      if (chuck == Spincoater::ChuckWait::Turning) {
+        SERIAL_ECHO_MSG("Lid refused: chuck still turning at ", rpm, " RPM after ",
+                        (SPINCOATER_G28_STOP_WAIT_MS) / 1000UL, " s; lid left at ", servo[1].read(), " deg");
+        return true;
+      }
+      // The speed check calls idle(), so a motor-power loss or a Z crash can have unhomed Z since the
+      // first check(). This one also clears abortRequested, which is why the Stop is read above.
+      if (refuseLidFor(check())) return true;
+      // An unreadable speed does not refuse: with the ODrive off, G28 keeps the lid and sends the
+      // operator to this command, so a refusal here would leave no way to open it.
+      if (chuck == Spincoater::ChuckWait::Unreadable)
+        SERIAL_ECHOLNPGM("echo:SPIN WARN: LID_CHUCK_UNKNOWN: chuck speed unreadable; the lid opens anyway. Look at the chuck");
+    #endif
+
+    lampOffForLid();
     return false;
   }
 

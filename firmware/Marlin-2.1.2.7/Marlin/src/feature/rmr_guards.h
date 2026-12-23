@@ -1,5 +1,5 @@
 /**
- * rmr_guards.h - RMR guards for the spin coater's chuck, its lid and the UV lamp (issue #567)
+ * rmr_guards.h - RMR guards for the spin coater's chuck, its lid and the UV lamp (issues #567, #576)
  *
  * One place for "may the chuck turn" and "may the lid move", so M750, M752, M280 P1 and G28 apply
  * the same rule. A new condition goes into check(); every caller then refuses with its reason.
@@ -22,7 +22,9 @@ namespace rmr_guards {
   bool refusesChuck();         // M750, M752: true = refused, after one "echo:SPIN ERR: SPIN_HEAD_LOW" line,
                                //   or after STATE:STOPPED and OK: ABORTED if a Stop ended the wait
   bool refusesLid(int deg);    // M280 P1: true = refused, after one "echo:Lid refused:" line.
-                               //   false = move it; the lamp is off already if deg opens the lid
+                               //   false = move it; the lamp is off already if deg opens the lid.
+                               //   An angle that opens it first waits, up to 30 s, for a turning
+                               //   chuck to stop (#576)
   bool lidMayOpenForHoming();  // G28: false = keep the lid, after one "G28_LID_HELD" line
 
   void lampOffForLid();        // UV lamp off before the lid opens; one line only if it was on

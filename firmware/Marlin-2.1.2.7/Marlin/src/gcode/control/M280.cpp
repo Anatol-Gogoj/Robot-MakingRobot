@@ -51,7 +51,8 @@ void GcodeSuite::M280() {
       int anew = parser.value_int();
       if (anew >= 0) {
         // RMR (#567): servo 1 is the lid. Refused while the head is low or Z is not homed; the
-        // UV lamp goes off before a move to any angle below the closed threshold.
+        // UV lamp goes off before a move to any angle below the closed threshold. Such a move also
+        // waits for a turning chuck to stop, and is refused if it does not (#576).
         TERN_(RMR_GUARDS, if (servo_index == 1 && rmr_guards::refusesLid(anew)) return);
         // RMR patches:
         //  - Firmware servo clamp removed; HTML enforces soft limits.

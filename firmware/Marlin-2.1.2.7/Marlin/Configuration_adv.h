@@ -3745,7 +3745,7 @@
 #endif // RMR_SYRINGE_GUARD
 
 /**
- * Low-head and UV lamp guards (RMR, issue #567)
+ * Low-head, chuck and UV lamp guards (RMR, issues #567 and #576)
  *
  * 1. Low head: M750, M752 and M280 P1 (the lid) are refused, and G28 leaves the lid where it is,
  *    unless Z is homed and trusted, no Z crash is latched, and the head is at Z <= RMR_LID_CLEAR_Z
@@ -3761,7 +3761,18 @@
  *      echo:UV LAMP OFF: time limit (600 s)
  *    The limit runs from idle(), so a servo move (up to 2 s, a T ramp up to 10 s) can delay it.
  *    It reads the pin, so it covers every sender and needs no UV_LID_INTERLOCK.
+ * 3. Turning chuck (issue #576, needs SPINCOATER): M280 P1 to an angle below LID_CLOSED_MIN_ANGLE
+ *    reads the chuck speed first. At or below SPINCOATER_STOPPED_RPM (6) the lid opens. Above it
+ *    the command waits up to SPINCOATER_G28_STOP_WAIT_MS (30 s), as G28 does, then refuses; a Stop
+ *    (M410) ends the wait and refuses. Check 1 runs again after it. A speed that cannot be read
+ *    opens the lid with a warning, so the lid can be opened with the ODrive off; if the chuck was
+ *    seen turning first, only after the 30 s. Closing the lid is not checked. The lines:
+ *      echo:Lid: chuck turning at <rpm> RPM; waiting up to 30 s for it to stop before the lid opens
+ *      echo:Lid refused: chuck still turning at <rpm> RPM after 30 s; lid left at <n> deg
+ *      echo:Lid refused: stopped while waiting for the chuck (M410); lid left at <n> deg
+ *      echo:SPIN WARN: LID_CHUCK_UNKNOWN: chuck speed unreadable; the lid opens anyway. Look at the chuck
  * M280 P1 also refuses S above 180: from 544 up the servo library reads it as microseconds.
+ * Without RMR_GUARDS none of this runs: M280 P1 then opens the lid over a turning chuck too.
  * This is software. It replaces no hardware interlock on the lamp or the lid.
  *
  * RMR_LID_CLEAR_Z, one value per head. The lid sweeps flat, its top at h 338 above the bench:
