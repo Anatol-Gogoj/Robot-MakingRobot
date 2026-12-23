@@ -150,6 +150,18 @@ def Moved(outlines, motion):
 
 
 # ---------------------------------------------------------------- joining loose segments
+def OpenEnds(points):
+    """The problems for open ends: a missing line leaves two, so the nearest ones are named together."""
+    p = np.array(points[:200], float).reshape(-1, 2)                       # a message lists a few; more would only take time
+    far = np.hypot(*(p[:, None] - p[None]).transpose(2, 0, 1))
+    out, free = [], set(range(len(p)))
+    for a, b in sorted(((a, b) for a in range(len(p)) for b in range(a + 1, len(p))), key=lambda k: far[k]):
+        if a in free and b in free:
+            free -= {a, b}
+            out.append(("a line is missing or too short: one open end at x %.2f, y %.2f and the other" % tuple(p[a]), *p[b]))
+    return out + [("an open end: the outline is not closed", *p[a]) for a in sorted(free)]
+
+
 def Join(segments, tol=JoinTol):
     """(outlines, problems). Order and direction of the segments do not matter. A problem is (text, x, y). Ends that meet
     exactly are joined first; only ends that are then still open are joined over a gap up to tol, so an outline of very short
@@ -194,10 +206,9 @@ def Join(segments, tol=JoinTol):
         at.setdefault(b, []).append(i)
     if problems:
         return [], problems
+    problems += OpenEnds([where[n] for n, users in at.items() if len(users) == 1])
     for n, users in at.items():
-        if len(users) == 1:
-            problems.append(("an open end: the outline is not closed", where[n][0], where[n][1]))
-        elif len(users) > 2:
+        if len(users) > 2:
             problems.append(("%d lines meet in one point" % len(users), where[n][0], where[n][1]))
     if problems:
         return [], problems

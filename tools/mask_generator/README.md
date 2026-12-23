@@ -35,8 +35,8 @@ in place of the N shows how a changed drawing becomes a new revision. Keep real 
 | The same shapes, but the frame has changed | Print it on the new frame: same revision, new ID. The tool says whether the old masks still fit |
 | The same name with other shapes | New revision, one more stencil of the set, or a new design under another name. With several stencils, the most similar design is offered first |
 | The same shapes under another name | Use the design that is there, or stop |
-| The same shapes moved, turned or mirrored | Put it back as it was, or go on because it is intended. A mirrored copy is often an export mistake. For a symmetric drawing the tool compares the rest of the set, and says when that fits better mirrored |
-| P and N swapped | Exchange them, go on because it is intended, or stop |
+| The same shapes moved, turned or mirrored | Put it back as it was, or go on because it is intended. A mirrored copy is often an export mistake. For a symmetric drawing the tool compares the rest of the set, and says when that fits better mirrored. When another drawing of the set is in its place already, only the wrong one is put back |
+| P and N swapped, by the shapes in the library or, for a new design, by file names that end in the other letter | Exchange them, go on because it is intended, or stop |
 | Only P or only N changed | That one becomes a new revision. The other keeps its revision and its mask |
 | An earlier print failed or broke | The old ID is marked void or retired, and a new mask gets a new ID |
 

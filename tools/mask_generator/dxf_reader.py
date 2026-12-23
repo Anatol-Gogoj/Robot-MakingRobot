@@ -7,6 +7,7 @@
 # counter-clockwise, 0 for a straight line. Ellipses and splines become short lines within CurveTol.
 
 import math
+import re
 
 CurveTol = 0.002            # largest distance from a curve to its lines, in mm (scaled for inch files)
 UnitNames = {1: ("inch", 25.4), 2: ("feet", 304.8), 4: ("mm", 1.0), 5: ("cm", 10.0), 6: ("m", 1000.0),
@@ -44,6 +45,8 @@ def Pairs(path):
     except UnicodeDecodeError:
         text = raw.decode("cp1252", "replace")
     lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    if text.strip() and not re.fullmatch(r"\s*[0-9]+\s*", lines[0]):
+        raise DxfError("This is not a DXF drawing. Export the sketch as DXF.")
     while lines and not lines[-1].strip():
         lines.pop()
     if len(lines) < 4 or len(lines) % 2:
@@ -53,7 +56,7 @@ def Pairs(path):
         try:
             out.append((int(lines[i]), lines[i + 1].strip()))
         except ValueError:
-            raise DxfError("This is not a DXF file: line %d should be a number." % (i + 1))
+            raise DxfError("The DXF file is damaged: line %d should be a number. Export it again." % (i + 1))
     if out[-1] != (0, "EOF"):
         raise DxfError("The DXF file is cut off: its end mark is missing. Export it again.")
     return out

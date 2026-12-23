@@ -154,7 +154,11 @@ def ReadStencil(ui, path, polarity, limits):
         d = dxf_reader.ReadDxf(path, lambda layer: RoleOf(layer) == "ignore")
         with open(path, "rb") as f:
             s.Hash = hashlib.sha256(f.read()).hexdigest()
-    except (dxf_reader.DxfError, OSError) as e:
+    except FileNotFoundError:
+        raise Refused("There is no such file: %s" % path)
+    except OSError as e:
+        raise Refused("%s cannot be read: %s" % (name, e.strerror or e))
+    except dxf_reader.DxfError as e:
         raise Refused("%s: %s" % (name, e))
     ui.Say("%s, %s stencil:" % (name, polarity))
     for kind, n in sorted(d.Skipped.items()):
@@ -187,9 +191,10 @@ def ReadStencil(ui, path, polarity, limits):
         order = ["mm", "inch"]
         if size <= limits["SmallSize"]:                    # small numbers: the largest unit with which it still fits comes first
             order = sorted(units, key=lambda u: (size * units[u] > 2 * limits["RefuseR"], -units[u]))
-        options = [(u, "The numbers are %s: the openings are %.2f mm across" % (u, size * units[u])) for u in order]
+        words = {"mm": "millimeters", "cm": "centimeters", "inch": "inches"}
+        options = [(u, "The drawing is in %s: the openings are %.2f mm across" % (words[u], size * units[u])) for u in order]
         if scale is not None and unit not in order:
-            options.append(("file", "%s, as the file says: %.2f mm across" % (unit, size * scale)))
+            options.append(("file", "The file is right, the unit is %s: the openings are %.2f mm across" % (unit, size * scale)))
         answer = ui.Ask("units", "%s: which unit is it drawn in?%s" % (name, "" if odd else " The file does not say."), options)
         scale = units.get(answer, scale)
         unit = {"file": unit}.get(answer, answer)
@@ -281,31 +286,61 @@ def Title(record):
     return "%s r%d" % (record["Design"], record["Revision"])
 
 
+def NamedPole(path):
+    """The polarity that a file's name ends in, P or N, or ""."""
+    m = PoleEnd.search(os.path.splitext(os.path.basename(path))[0])
+    return m.group(2)[0].upper() if m else ""
+
+
+def Exchange(stencils):
+    for t in stencils:
+        t.Polarity, t.SwapOk, t.MotionOk = OtherPole[t.Polarity], True, False
+
+
+def SettleSwap(ui, known, stencils):
+    """P given as N and the reverse: by the library's shapes, then by the file names."""
+    stop, swap = ("cancel", "Stop, so I can check the files"), ("swap", "Exchange P and N")
+    keep = ("keep", "It is intended: go on as given")
+    new = [s for s in stencils if not known.Exact(s, s.Polarity)]
+    other = {id(s): known.Exact(s, OtherPole[s.Polarity]) for s in new}
+    hits = [s for s in new if other[id(s)]]
+    what = " and ".join("the %s drawing %s has the shapes of %s" % (s.Polarity, os.path.basename(s.Path), Title(other[id(s)][0])) for s in hits)
+    if hits and len(hits) == len(stencils):
+        asks = [(stencils, "WARNING: P and N are swapped: %s." % what, [swap, stop, keep])]
+    else:
+        asks = [([s], "WARNING: the %s drawing %s has the shapes of the library's %s stencil %s. Either P and N are swapped, or the "
+                 "drawing was mirrored on export." % (s.Polarity, os.path.basename(s.Path), OtherPole[s.Polarity], Title(other[id(s)][0])),
+                 [stop, swap, keep]) for s in hits]
+    for which, text, options in asks:
+        answer = ui.Ask("swapped", text, options)
+        if answer == "cancel":
+            raise Cancelled()
+        if answer == "swap":
+            return Exchange(stencils)
+        for s in which:
+            s.SwapOk = True
+
+    # shapes the library knows need no name; for the others the file name is the only hint
+    wrong = [s for s in new if not s.SwapOk and NamedPole(s.Path) == OtherPole[s.Polarity]]
+    if not wrong:
+        return
+    right = [s for s in stencils if s not in new or NamedPole(s.Path) == s.Polarity]
+    answer = ui.Ask("names", "WARNING: the file names do not fit P and N: %s." % " and ".join(
+        "%s was given as %s" % (os.path.basename(s.Path), s.Polarity) for s in wrong),
+        ([stop] if right else [swap, stop]) + [("keep", "The file names are wrong: go on as given")])
+    if answer == "cancel":
+        raise Cancelled()
+    if answer == "swap":
+        Exchange(stencils)
+
+
 def SettleDrawings(ui, known, stencils):
-    """Swapped, moved, turned and mirrored drawings: warn, ask, and put back what was a mistake."""
+    """Swapped, moved, turned and mirrored drawings: warn, ask, and put back what was a mistake. This ends with any answers:
+    the whole set is moved only while none of its drawings is in its place, and every move puts one there."""
+    SettleSwap(ui, known, stencils)
     while True:
         again = False
-        plain = [s for s in stencils if not known.Exact(s, s.Polarity)]
-        for s in plain:
-            other = [] if s.SwapOk else known.Exact(s, OtherPole[s.Polarity])
-            if not other:
-                continue
-            answer = ui.Ask("swapped", "WARNING: the %s drawing %s has the shapes of the library's %s stencil %s. Either P and N are "
-                            "swapped, or the drawings were mirrored on export." % (
-                                s.Polarity, os.path.basename(s.Path), OtherPole[s.Polarity], Title(other[0])),
-                            [("cancel", "Stop, so I can check the files"), ("swap", "P and N are swapped: exchange them"),
-                             ("keep", "It is intended: go on as given")])
-            if answer == "cancel":
-                raise Cancelled()
-            if answer == "swap":
-                for t in stencils:
-                    t.Polarity, t.SwapOk, t.MotionOk = OtherPole[t.Polarity], True, False
-                again = True
-                break
-            s.SwapOk = True
-        if again:
-            continue
-        for s in plain:
+        for s in [s for s in stencils if not known.Exact(s, s.Polarity)]:
             hit = None if s.MotionOk else known.MovedCopy(s)
             if not hit:
                 continue
@@ -317,7 +352,11 @@ def SettleDrawings(ui, known, stencils):
                        ("one", "It is a mistake in this drawing only: put this one back"),
                        ("keep", "It is intended: go on with the drawing as it is"), ("cancel", "Stop, so I can check the files")]
             others = [t for t in stencils if t is not s]
-            if mirrored and not m.Mirror:
+            right = [t for t in others if known.Exact(t, t.Polarity)]
+            if right:                                      # moving the whole set would put these out of their place
+                del options[0]
+                tail = " The %s drawing %s is as in the library.%s" % (right[0].Polarity, os.path.basename(right[0].Path), tail)
+            elif mirrored and not m.Mirror:
                 # the drawing itself cannot tell; the rest of the set may
                 options.insert(1, ("setmirror", "It is a mistake, and the whole set is mirrored: put it back that way"))
                 tail += " It is symmetric, so the tool cannot see from it whether the set was mirrored on export."
@@ -337,15 +376,19 @@ def SettleDrawings(ui, known, stencils):
             for t in [s] if answer == "one" else stencils:
                 t.Move(back)
                 t.MotionOk = False
+            s.MotionOk = True                              # never asked twice, also when rounding leaves it just beside its place
             again = True
             break
         if not again:
             return
 
 
+PoleEnd = re.compile(r"(^|[-_ .]+)(P|N|pos|neg|positive|negative)[0-9]*$", re.I)
+
+
 def BaseName(design):
     """The set's name without the polarity: fin-P, fin_N2 and "fin pos" are all fin, but pin stays pin."""
-    return re.sub(r"(^|[-_ ]+)(P|N|pos|neg|positive|negative)[0-9]*$", "", design, flags=re.I)
+    return PoleEnd.sub("", design)
 
 
 def CleanName(text):
@@ -503,8 +546,12 @@ def SettleShift(ui, library, stencils, limits):
     apart = max([math.hypot(a[0] - b[0], a[1] - b[1]) for a in shifts for b in shifts], default=0.0)
     if not old:
         shift = fresh
-        if math.hypot(*fresh) >= 0.01 and Fits((0.0, 0.0), stencils):
-            reach = [max(G.MaxRadius(o)[0] for s in stencils for o in G.Moved(s.Cuts(), G.Motion(0, False, *m))) for m in (fresh, (0, 0))]
+        reach = [max(G.MaxRadius(o)[0] for s in stencils for o in G.Moved(s.Cuts(), G.Motion(0, False, *m))) for m in (fresh, (0, 0))]
+        if not Fits((0.0, 0.0), stencils):
+            if math.hypot(*fresh) >= 0.01 and Fits(fresh, stencils):
+                ui.Say("Where the set is drawn, the openings reach r %.1f, too far for the mask (at most r %.1f). The tool moved P and N "
+                       "together by (%.2f, %.2f) mm, to the center. They now reach r %.1f." % (reach[1], limits["RefuseR"], *fresh, reach[0]))
+        elif math.hypot(*fresh) >= 0.01:
             if ui.Ask("center", "The set is not centered on the mask. Move P and N together by (%.2f, %.2f) mm? The openings then reach "
                       "r %.1f instead of r %.1f." % (fresh + tuple(reach)), [("center", "Yes, center the set"),
                                                                        ("asdrawn", "No, leave it where it is drawn")]) == "asdrawn":
