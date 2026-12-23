@@ -1,5 +1,10 @@
 ; ============================================
 ; RMR Demo Program
+;
+; DO NOT RUN until the syringe stands at its new place (issue #583) and the
+; press heights below are set again from a taped height (issue #572): the Z
+; column meets the syringe's shelf, and the press goes below the chuck.
+;
 ; Pick-and-place cycle: left filters → spincoater → dispose,
 ;                       right filters → spincoater → dispose
 ;

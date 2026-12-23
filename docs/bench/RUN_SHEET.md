@@ -419,12 +419,32 @@ receive path for **every** command, not only for the spin coater commands.
 sequence: Z, then Y, then B, then X, then A.
 
 **Step 5.2** — Move each axis with `G1`. Make sure that each axis moves the correct distance in
-the correct direction.
+the correct direction. Since issue #568, send `G1 X385 F6000` before you move B down, and keep Y at 0
+while B is more than 20: the firmware refuses other moves near the syringe (`Move refused: syringe guard`).
 
 **Step 5.3** — Send `M119`. Make sure that each end stop reports the correct condition.
 
-**Step 5.4** — Load `DemoProgram.gcode` into the Program Runner. Run it. Make sure that it
-completes with no lost line and no incorrect line.
+**Step 5.4** — Type this program into the Program Runner. Run it. Count the `ok` lines in the console: each
+line of the program must get one. Make sure that no line is lost and no line is incorrect. The head stays at
+the top and at the back.
+
+```gcode
+G90
+G1 Z0 F3000
+G1 B0 F1500
+G1 Y0 F6000
+G1 X385 F6000
+G1 X700 F12000
+G1 X400 F12000
+G1 X650 F12000
+G1 X450 F12000
+G1 X600 F12000
+G1 X500 F12000
+G1 X385 F6000
+M400
+```
+
+Do not use `DemoProgram.gcode` here (rule 14). The results of August below are for that program.
 
 **Step 5.5** — Send many jog commands quickly. Make sure that Marlin does not lose a command.
 
