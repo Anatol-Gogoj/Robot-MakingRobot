@@ -22,6 +22,7 @@ merged on 2026-09-14, so skip the checkout in its Task 3 and use `main`.
 | the stamping mask to print | [`CAD/Filter Cartridge/`](CAD/Filter%20Cartridge/) |
 | the filter cartridge to print | [`CAD/Filter Cartridge/`](CAD/Filter%20Cartridge/) |
 | any other part | [`CAD/README.md`](CAD/README.md), one line per folder |
+| an old CAD file, by its old name | [`CAD/90_superseded/README.md`](CAD/90_superseded/README.md) |
 | to control the machine | [`ui/RMR_Touch.html`](ui/RMR_Touch.html) (operation) or [`ui/RMR_Controller.html`](ui/RMR_Controller.html) (tuning), in Chrome or Edge. See [Using the Machine](#using-the-machine) |
 | the wiring diagram | [`docs/wiring/wiring_schematic_legal.pdf`](docs/wiring/wiring_schematic_legal.pdf). It shows the planned control box. The pins are in [`PIN_MAP.md`](docs/wiring/PIN_MAP.md) |
 | how masks and cartridges will be stored | [`docs/storage/X1_TOWER.md`](docs/storage/X1_TOWER.md) |
@@ -508,4 +509,4 @@ The repository uses three licenses, one per type of content. `REUSE.toml` maps e
 - **Hardware**, CERN-OHL-S-2.0: `CAD/` (except most of Gripper-A, below) and the drawings, wiring sheets, laser files and bills of materials under `docs/`. The scripts that generate them are software.
 - **Documentation**, CC-BY-SA-4.0: the Markdown files, `docs/adr/` included.
 
-The vendored Marlin tree (`firmware/Marlin-2.1.2.7/`) stays under Marlin's GPL-3.0-or-later, and its files with other licenses keep them. Gripper-A's rack-and-pinion gripper (`CAD/14_gripper_a/`, all but the pad overmold `14-20` and `14-21`) was modified from OpenBuilds designs and stays CC-BY-SA-4.0, as their license requires: this design incorporates OpenBuilds, LLC design work(s) shared Open Source under the CC BY-SA 4.0 License. The ODrive pinout photo (`docs/spincoater/SpincoaterPinMap.jfif`) is ODrive Robotics' work and is not licensed by this project.
+The vendored Marlin tree (`firmware/Marlin-2.1.2.7/`) stays under Marlin's GPL-3.0-or-later, and its files with other licenses keep them. Gripper-A's rack-and-pinion gripper (`CAD/14_gripper_a/`, all but the pad overmold `14-20` and `14-21`, and its old versions in `CAD/90_superseded/14_gripper_a/`) was modified from OpenBuilds designs and stays CC-BY-SA-4.0, as their license requires: this design incorporates OpenBuilds, LLC design work(s) shared Open Source under the CC BY-SA 4.0 License. The ODrive pinout photo (`docs/spincoater/SpincoaterPinMap.jfif`) is ODrive Robotics' work and is not licensed by this project.

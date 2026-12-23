@@ -2,7 +2,7 @@
 
 **State:** replaced, kept for reference. **Do not print or use these files.** One folder per group.
 
-A file keeps its part number and its version. Some files got a new name when they moved here. Search this table for the old name.
+Many files kept their name. The parts of the press pad, the filter sandwich and the resin stencil got a new one. Search this table for the old name.
 
 Two files moved to [`20_gripper_b/pad/`](../20_gripper_b/pad/) instead, because they are current: `14-20_Pad_overmold_base_v04_1pcs_N0.6_PET-CF.STEP` is `20-10_Gripper_B_pad_base_v04_1pcs_N0.6_PET-CF.STEP`, and `14-21_Pad_overmold_v08_1pcs_cast_Ecoflex-00-10.STEP` is `20-11_Gripper_B_pad_mold_v08.STEP`.
 
