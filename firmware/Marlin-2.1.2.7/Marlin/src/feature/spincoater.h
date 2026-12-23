@@ -268,7 +268,8 @@ namespace Spincoater {
   enum class ChuckWait : uint8_t {
     Stopped,      // the chuck reads stopped
     Turning,      // still turning at the end of the wait
-    Unreadable,   // no usable speed: see waitForChuckStop()
+    Unreadable,   // no usable speed at the first check
+    Lost,         // seen turning, then no usable speed at the end of the wait
     Aborted       // a Stop (M410) came during the check; only for LidWaiter::M280
   };
 
@@ -280,10 +281,10 @@ namespace Spincoater {
    * for it to stop, polling with idle()/safe_delay(), so M112 still kills. Prints
    * one line when a wait begins, and nothing else. Fills rpm with the last speed read.
    * The two callers differ in two points:
-   *  - G28 ends the wait at the first unreadable speed, and keeps its lid then.
-   *    M280 P1 opens the lid on an unreadable speed, so for it a chuck that was
-   *    seen turning and then stops answering (its ODrive lost power, say) is
-   *    polled on to the end of the wait: it may still coast.
+   *  - G28 ends the wait at the first unreadable speed: it keeps its lid on
+   *    Unreadable and Lost alike. M280 P1 opens the lid on Unreadable but not
+   *    on Lost, so it polls on to the end of the wait: a chuck whose ODrive lost
+   *    power may still coast, and a short glitch must not end the wait.
    *  - A Stop (M410) ends the check for M280 P1 only. The caller must have
    *    cleared abortRequested before; it is cleared again here when reported.
    */

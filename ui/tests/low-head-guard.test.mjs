@@ -66,12 +66,13 @@ const MAX_RPM = def('SPINCOATER_MAX_RPM'), DEF_RPM = def('SPINCOATER_DEFAULT_RPM
 
 // Fake Marlin: the guards' rules on a small machine state.
 // chuck: 'stopped', 'turning' (still turning after the wait), 'coasting' (stops during the wait),
-// 'stop' (an M410 ends the wait) or 'unreadable'. waitMs: how long M280 P1 waits for it (#576).
+// 'stop' (an M410 ends the wait), 'lost' (turning, then no reading) or 'unreadable'. waitMs: how long M280 P1 waits for it (#576).
 const fw = { zHomed: false, z: 0, lid: 93, lamp: false, trail: [], chuck: 'stopped', waitMs: 0 };
 const LID_LINES = {   // as rmr_guards.cpp and spincoater.cpp print them; checked against the source below
   wait:    'echo:Lid: chuck turning at 803.12 RPM; waiting up to 30 s for it to stop before the lid opens',
   turning: 'echo:Lid refused: chuck still turning at 41.50 RPM after 30 s; lid left at ',
   stop:    'echo:Lid refused: stopped while waiting for the chuck (M410); lid left at ',
+  lost:    'echo:Lid refused: chuck speed lost while it was turning; look at the chuck, then send it again; lid left at ',
   unknown: 'echo:SPIN WARN: LID_CHUCK_UNKNOWN: chuck speed unreadable; the lid opens anyway. Look at the chuck',
 };
 function why() {
@@ -212,10 +213,11 @@ console.log('\n2b the lid opens only over a stopped chuck (#576)');
   // Each piece of a line that the firmware prints around its numbers must be in the source.
   const pieces = ['": chuck turning at "', '" RPM; waiting up to "', '" s for it to stop before the lid "', '"opens"', '"echo:Lid"',
     '"Lid refused: chuck still turning at "', '" RPM after "', '" s; lid left at "',
-    '"Lid refused: stopped while waiting for the chuck (M410); lid left at "', '"' + LID_LINES.unknown + '"'];
+    '"Lid refused: stopped while waiting for the chuck (M410); lid left at "', '"' + LID_LINES.lost.slice(5) + '"', '"' + LID_LINES.unknown + '"'];
   ok("the lines of this test are the firmware's", pieces.every(p => src.includes(p)), pieces.filter(p => !src.includes(p)));
 }
-for (const [chuck, re] of [['turning', /chuck still turning at 41\.50 RPM after 30 s/], ['stop', /stopped while waiting for the chuck \(M410\)/]]) {
+for (const [chuck, re] of [['turning', /chuck still turning at 41\.50 RPM after 30 s/], ['stop', /stopped while waiting for the chuck \(M410\)/],
+                          ['lost', /chuck speed lost while it was turning/]]) {
   fresh({ lid: 115, chuck });
   const c = await block('uv');   // its last step reopens the lid
   ok(`${chuck}: the UV block fails on the refused reopening, after a whole cure`, /Error:/.test(status()) && re.test(status()) && c.at(-1).startsWith('M280 P1 S30') && c.includes('M42 P4 S0') && !fw.lamp, [c, status()]);

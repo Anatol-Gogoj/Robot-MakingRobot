@@ -951,7 +951,8 @@ Spincoater::ChuckWait Spincoater::waitForChuckStop(const LidWaiter who, float &r
   rpm = 0;
   ChuckMotion m = readChuckMotion(rpm);
 
-  if (m == ChuckMotion::Turning && !_CHUCK_STOP()) {
+  const bool seenTurning = m == ChuckMotion::Turning;
+  if (seenTurning && !_CHUCK_STOP()) {
     if (forM280) SERIAL_ECHOPGM("echo:Lid"); else SERIAL_ECHOPGM("echo:G28");
     SERIAL_ECHOPGM(": chuck turning at ", rpm, " RPM; waiting up to ",
                    (SPINCOATER_G28_STOP_WAIT_MS) / 1000UL, " s for it to stop before the lid ");
@@ -976,7 +977,7 @@ Spincoater::ChuckWait Spincoater::waitForChuckStop(const LidWaiter who, float &r
   switch (m) {
     case ChuckMotion::Stopped: return ChuckWait::Stopped;
     case ChuckMotion::Turning: return ChuckWait::Turning;
-    default:                   return ChuckWait::Unreadable;
+    default:                   return seenTurning ? ChuckWait::Lost : ChuckWait::Unreadable;
   }
 }
 
@@ -991,6 +992,7 @@ bool Spincoater::lidMayOpenForHoming(const int lidDeg) {
                        " deg. Open it with M280 P1 S30 once the chuck has stopped");
       return false;
     case ChuckWait::Unreadable:
+    case ChuckWait::Lost:
     default:
       // Owner decision (issue #362 PR): unreadable is not proof of a stopped
       // chuck, so the lid stays where it is.

@@ -140,10 +140,16 @@ namespace rmr_guards {
                         (SPINCOATER_G28_STOP_WAIT_MS) / 1000UL, " s; lid left at ", servo[1].read(), " deg");
         return true;
       }
+      if (chuck == Spincoater::ChuckWait::Lost) {
+        // It may still coast (the coast-down has never been measured). Sent again, the command is
+        // judged by its own first read, so the lid can still be opened with the ODrive off.
+        SERIAL_ECHO_MSG("Lid refused: chuck speed lost while it was turning; look at the chuck, then send it again; lid left at ", servo[1].read(), " deg");
+        return true;
+      }
       // The speed check calls idle(), so a motor-power loss or a Z crash can have unhomed Z since the
       // first check(). This one also clears abortRequested, which is why the Stop is read above.
       if (refuseLidFor(check())) return true;
-      // An unreadable speed does not refuse: with the ODrive off, G28 keeps the lid and sends the
+      // A speed that was unreadable from the start does not refuse: with the ODrive off, G28 keeps the lid and sends the
       // operator to this command, so a refusal here would leave no way to open it.
       if (chuck == Spincoater::ChuckWait::Unreadable)
         SERIAL_ECHOLNPGM("echo:SPIN WARN: LID_CHUCK_UNKNOWN: chuck speed unreadable; the lid opens anyway. Look at the chuck");
