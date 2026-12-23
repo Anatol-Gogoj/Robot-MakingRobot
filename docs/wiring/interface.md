@@ -74,7 +74,7 @@ Every cable that leaves the box ends in an inline connector on a pigtail of abou
 | UB | camera USB extension, to the head camera (#240) | none: the USB cable unplugs at its far end and is pushed back through the grommet |
 | LF | Pi 5 V feed, the 5 V supply | inline pair, type open: rate its contacts for the fuse it hangs on |
 | LF | screen 12 V, the DC-DC's plug pigtail | the DC-DC's own plug pigtail, unchanged |
-| LF | E-stop loop, from X2 | GX12 inline pair, keyed apart from the others; unplugged, it opens S2 NC1's loop and K2 drops, as on an E-stop press |
+| LF | E-stop loop, from X2 | GX12 inline pair of 5 pins or more for the 5 cores, which mates with no other pair at this hole; unplugged, it opens both channels, S2 NC1's and NC3's, and K2 and K3 drop, as on an E-stop press |
 | LF | sensor hub USB, to the host (#234, issue #336) | none: the USB cable unplugs at its far end and is pushed back through the grommet |
 | LB | ODrive 24 V feed, F2-8 and 0V-P 2 | inline pair, type open: rate its contacts for the fuse it hangs on |
 | LB | J11, the ODrive's isolated UART, to the spin coater base: 4 conductors and the shield's drain, so a pair with 5 pins | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
@@ -111,7 +111,7 @@ Driver current (`DriverAmps`): the TB6600's DIP setting, on each driver's label 
 
 ## Fuse slots
 
-FB2 is cut by the E-stop (K2); FB1 stays live through it. Both are 12-way modules.
+FB2 is cut by the E-stop (K2 and K3 in series, ADR-0045); FB1 stays live through it. Both are 12-way modules.
 
 | FB1 | Use | Fuse | Reserved |
 |---|---|---|---|
@@ -139,13 +139,13 @@ FB2 is cut by the E-stop (K2); FB1 stays live through it. Both are 12-way module
 | F2-7 | C | 5 A |  |
 | F2-8 | ODrive | 10 A |  |
 | F2-9 | servo | 3 A |  |
-| F2-10 | UV | 2 A |  |
+| F2-10 | UV, KS | 2 A |  |
 | F2-11 | valve | 2 A |  |
 | F2-12 | U | 5 A |  |
 
 | F3 | From | To | Fuse |
 |---|---|---|---|
-| F3-1 | PSU V+ | K2, then FB2 (cut by the E-stop) | 25 A |
+| F3-1 | PSU V+ | K2, K3, then FB2 (cut by the E-stop) | 20 A |
 | F3-2 | PSU V+ | FB1 (always on) | 10 A |
 | F3-3 |  | spare |  |
 

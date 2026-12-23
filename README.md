@@ -137,7 +137,7 @@ Servos deactivate 2 seconds after positioning (`DEACTIVATE_SERVOS_AFTER_MOVE`) t
 
 ### Safety Inputs
 
-- **Motor-power sense (`MOTOR_POWER_SENSE`, enabled):** pin 43 reads the aux contact of the motor contactor (LOW = motors powered). When motor power drops, the firmware stops the planner, clears the queue, marks every axis unhomed, prints `MOTOR POWER LOST`, and refuses `G0`/`G1` moves until a `G28`. It arms only after it first sees motor power, so an unwired pin 43 does not fault at boot.
+- **Motor-power sense (`MOTOR_POWER_SENSE`, enabled):** pin 43 reads the contact of KS, a relay across the motor bus (LOW = motors powered; planned wiring, `docs/adr/0045`). When motor power drops, the firmware stops the planner, clears the queue, marks every axis unhomed, prints `MOTOR POWER LOST`, and refuses `G0`/`G1` moves until a `G28`. It arms only after it first sees motor power, so an unwired pin 43 does not fault at boot.
 - **UV lid interlock (`UV_LID_INTERLOCK`, disabled):** with a lid-closed microswitch on pin 39, the firmware would refuse `M42 P4 S1` while the lid is open and cut the lamp if the lid opens. It was disabled on 2026-09-17 because no switch is fitted, so it refused every UV-on. Re-enable it only once the switch is wired. Either way it is defense in depth; a hardware interlock in series with the lamp supply is the real safety layer.
 
 ### Limit Switches

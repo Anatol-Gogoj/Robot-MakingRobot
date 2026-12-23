@@ -364,7 +364,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="130" y="108.63" font-size="1.3">8 slots 5.5 wide, 25 to 39 from the edges: upper-post bracket screws, M5 x 10 into the brackets' second kit nuts, also in the mid ring. PE stud at (425, 280)</text>
 <text x="130" y="110.48" font-size="1.3">Template: cut this DXF from 1/8 in acrylic; drill, then nibble the slots to it.</text>
 <text x="130" y="112.33" font-size="1.3">DIN rail and duct holes from the final layout (OWED first: see A), Ø5.5: M5 x 12, plain nut and threadlocker below as in A, 15 mm or more from each end</text>
-<text x="130" y="114.18" font-size="1.3">of the run; the tails end 13.6 mm or more over what stands below (HangGaps)</text>
+<text x="130" y="114.18" font-size="1.3">of the run; the tails end 17.5 mm or more over what stands below (HangGaps)</text>
 <text x="130" y="116.03" font-size="1.3">FIELD rail: first screw 21.7 or more from its front end (x 23), so its nut clears the mid ring's corner bracket (RunScrewEnds)</text>
 <text x="130" y="117.88" font-size="1.3">Shield bar (not measured): M5, plain nut, tooth washer, the bar's foot + 8.5 to + 29.2 long (OpenScrews)</text>
 <text x="130" y="119.73" font-size="1.3">DRILL AT ASSEMBLY, Ø3.7 (#26), the bar as the template: GB3 (46, 295) (78, 295); GB4 (425, 125) (425, 157); GB5 (425, 202) (425, 234)</text>

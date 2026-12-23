@@ -51,8 +51,9 @@ ID | title | status | scope
 0041 | The mains inlet is a C14 module with its own 2-pole 15 A breaker and no fuse, and five 7-terminal ground bars replace the 15-terminal ones on the deck plates | Accepted (owner, issue #546); amends 0009 and 0014 | `tools/draw_wiring.py`, `docs/wiring` sheets 1 to 4 and 7, `panel_lower_back_template.*`, `bom_frame.csv`, `interface.md`
 0042 | CAD pictures and animations render off screen: freecadcmd writes meshes (PLY and scene.json), pyvista (VTK) draws them; no FreeCAD window | Proposed (issue #560) | `tools/cad_mesh.py`, `tools/export_meshes.py`, `tools/render_meshes.py`, `tools/x1_tower_animation.py`
 0044 | The control box takes air in at its top and left and blows it out by fans in the right panels; the 24 V supply is a bare board under a printed cover; the mains inlet moves clear of a corner bracket; places are kept for a second contactor, a sense relay, drivers 9 and 10 and motor sockets | Proposed (issue #571); amends 0013, 0018, 0035 and 0041 | `tools/draw_wiring.py`, `tools/box_heat.py`, `docs/wiring` sheets 1 to 7, `panels_acrylic_*.dxf`, `panel_lower_back_template.*`, `bom_frame.csv`, `interface.md`
+0045 | The E-stop cuts the motor bus with two contactors that check each other (K2, K3), and pin 43 reads the bus itself through a relay (KS) | Proposed (issue #570); amends 0019 and 0044 | `tools/draw_wiring.py`, `docs/wiring` sheets 1, 2A to 2E and 3, `bom_frame.csv`, `interface.md`, `PIN_MAP.md`
 
-Numbers: 0007 was skipped, and no ADR carries it. 0043 is reserved for issue #281. The next number is 0045.
+Numbers: 0007 was skipped, and no ADR carries it. 0043 is reserved for issue #281. The next number is 0046.
 
 Paths: the scope column gives each file's path today, so it follows the moves of issue #271 (owner,
 2026-11-29). The ADR texts are dated records and keep the paths of their date.

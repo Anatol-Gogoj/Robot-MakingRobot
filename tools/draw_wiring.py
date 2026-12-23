@@ -1286,7 +1286,8 @@ class DeckWiring:
                 sh.Text(xc + size * 0.36, ym, lab, size=size, anchor="middle", weight="bold", rot=-90)
             else:
                 sh.Text(xc, ym + size * 0.35, lab, size=size, anchor="middle", weight="bold")
-            sh.Text(xc, y0 + 2.1, str(i + 1), size=0.8, anchor="middle", fill="#555")
+            if key != "X2":                        # X2 goes by its labels alone (X2Labels)
+                sh.Text(xc, y0 + 2.1, str(i + 1), size=0.8, anchor="middle", fill="#555")
         for i, j in bridges:
             xa, xb = x0 + w * (i + 0.5), x0 + w * (j + 0.5)
             yb = y1 - 2.2
@@ -2846,7 +2847,7 @@ def BuildNomenclature():
     TitleBlock(sh, 256, 186, 92, 21.5, [
         "RMR control panel: names and terminals",
         "Sheet 2C (2A, 2B: the decks; 2D: the panel). Legal 14 x 8.5 in, 100 %.",
-        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-20 (issue #171), revised 2026-12-23.",
+        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-20 (issue #171), revised 2026-12-23 (#570).",
         "Status: design, not yet built or tested.",
         "Circuits: sheet 1. Positions: sheet 3. Wiring: sheets 2A, 2B.",
     ])
@@ -3267,7 +3268,7 @@ def BuildOperatorPanel():
     TitleBlock(sh, 256, 186, 92, 21.5, [
         "RMR control panel: operator panel",
         "Sheet 2D (2A, 2B: the decks; 2C: names). Legal 14 x 8.5 in, 100 %.",
-        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-20 (#171), rev. 2026-11-12 (#218 to #220).",
+        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-20 (#171), revised 2026-12-23 (#570).",
         "Status: plate and 2020 frame laid out (#219); the arm not chosen.",
         "Circuits: sheet 1. Terminals: sheet 2C.",
     ])
@@ -3414,7 +3415,8 @@ def RailStrip(sh, rail, d, deck, colors, x0, y, title):
             for i, lab in enumerate(labels):
                 BlockChip(sh, x + i * w, y, colors[(deck, label, i + 1)][0], w, H)
                 sh.Text(x + (i + 0.5) * w, y - 0.9, lab, size=1.35, anchor="middle")
-                sh.Text(x + (i + 0.5) * w, y + H + 2.3, str(i + 1), size=1.35, anchor="middle", fill="#444444")
+                if label != "X2":                  # X2 goes by its labels alone (X2Labels)
+                    sh.Text(x + (i + 0.5) * w, y + H + 2.3, str(i + 1), size=1.35, anchor="middle", fill="#444444")
             sh.Wire([(x + 0.3, y - 3.2), (x + 0.3, y - 3.7), (b1 - a0 + x0 - 0.3, y - 3.7),
                      (b1 - a0 + x0 - 0.3, y - 3.2)], "sym")
             sh.Text((x + x0 + b1 - a0) / 2, y - 4.6, label, size=2.0, anchor="middle", weight="bold")
@@ -3521,7 +3523,8 @@ def BuildTerminalColors():
                        % (Fmt(tx), Fmt(yy - 1.75), Fmt(tx + 122.0), Fmt(yy - 1.75)))
             if j == 0:
                 sh.Text(tx, yy, key, size=1.6, weight="bold")
-            sh.Text(tx + cols[1], yy, str(a) if a == b else "%d-%d" % (a, b), size=1.6)
+            no = ", ".join(X2Labels[a - 1:b]) if key == "X2" else str(a) if a == b else "%d-%d" % (a, b)
+            sh.Text(tx + cols[1], yy, no, size=1.6)
             BlockChip(sh, tx + cols[2], yy - 1.75, c, 2.6, 2.0)
             sh.Text(tx + cols[2] + 3.4, yy, c, size=1.6)
             sh.Text(tx + cols[3], yy, role, size=1.6)
@@ -3532,7 +3535,7 @@ def BuildTerminalColors():
     TitleBlock(sh, 256, 186, 92, 21.5, [
         "RMR control panel: terminal block colors",
         "Sheet 2E (2A, 2B: the decks; 2C: terminals). Legal 14 x 8.5 in, 100 %.",
-        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-22 (issue #207).",
+        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-22 (issue #207), revised 2026-12-23 (#570).",
         "Status: design, not yet built.",
         "Colors from the wire lists of sheets 2A and 2B.",
     ])
@@ -9580,11 +9583,11 @@ Buy, LabFirst, Optional, NotBought = "buy", "lab stock first", "optional", "not 
 RollM = 15.24                      # one 50 ft roll of wire
 # The 12 AWG power runs of sheet 2, copper THHN/THWN-2, one 25 ft roll per colour (issue #158): the
 # 12 AWG hookup wire of the 2026-09-14 order is copper-clad aluminum. Colours: US practice for the
-# mains (white is the neutral); red and blue keep the 24 V pair apart from the black line conductor.
+# mains (white is the neutral); red keeps +24 V apart from the black line conductor. The 0 V trunk, blue here until
+# issue #570, is 10 AWG now (BomRows()).
 Thhn12 = [("black", "B0G13JNC44", 18.99, "mains L from the inlet through K1 to the PSU"),
           ("white", "B0G13KR5LS", 16.99, "mains N, the same path"),
-          ("red", "B0G13QR6XF", 16.99, "+24 V: PSU V+ to F3, F3 to K2 and FB1, K2 to FB2"),
-          ("blue", "B0G13KQKBG", 18.99, "0 V power: PSU V- to Star S, Star S to the 0V-P bars, the 0V-P link")]
+          ("red", "B0G13QR6XF", 16.99, "+24 V: PSU V+ to F3, F3 to K2 and FB1, K2 to K3, K3 to FB2")]
 # Copper and aluminum resistivity at 20 C, ohm m: CCA conducts like a copper wire of area A x ratio.
 RhoCu, RhoAl = 1.68e-8, 2.65e-8
 # Cutting the 2020 sticks in house (issue #145): a 10 in miter saw whose maker lists aluminum, a blade
@@ -9957,6 +9960,18 @@ def BomRows():
          "Kimbluth THHN 14 AWG stranded copper, 600 V, nylon over PVC, 50 ft, blue",
          "the 14 AWG runs of sheet 2", "50 ft roll", 1, 23.99, "0 V returns of the same runs",
          "About 28 ft needed, 37 for the NFPA 79 version. " + wread),
+        ("Power wiring", "to choose", NotBought, "10 AWG stranded THHN, blue or white with blue bands", "-",
+         "THHN/THWN-2 10 AWG stranded copper, 600 V", "the 0 V trunk of sheet 2", "roll", 1, None,
+         "0 V power: PSU V- to Star S, Star S to 0V-P 1, the link to 0V-P 2 (issue #570, ADR-0045)",
+         "To buy, no price read. 30 A of fuses return on it (F3-1 20 A, F3-2 10 A): 10 AWG in ADR-0019's 60 C column. Try one "
+         "in a uxcell block and in the 24 V board's terminal first: that they take 10 AWG is ASSUMED. It replaces the blue 12 "
+         "AWG roll that was on this list"),
+        ("Power wiring", "to choose", NotBought, "16 AWG and 18 AWG stranded copper hookup wire, 300 V, red; 18 AWG also blue", "-",
+         "UL 1007 or better", "K2's and K3's control wires of sheet 2", "roll", 3, None,
+         "16 AWG on K2's and K3's contacts 7, 8, 11 and 12; 18 AWG on their coils, A1 and A2 (issue #570)",
+         "To buy, no price read. The contact terminals take 16 AWG or thicker and the coil's 18 to 14 AWG (Finder S22EN, XII-2026, "
+         "p. 9). No thicker insulation: 14 AWG THHN would fill cable slot 3 past %.0f %%. One twin ferrule for two 18 AWG "
+         "at X2 4: try one in the block" % (100 * SlotFillMax)),
         ("Power wiring", Amz, Buy, "18 AWG UL 1015 hookup wire, 600 V, black, 25 ft", "B0DWT4LT96",
          "MECCANIXITY UL 1015 18 AWG stranded tinned copper, PVC, 600 V, 105 C, 25 ft, black", 1, "25 ft roll",
          1, 9.99, "the F0 rung in the box, L side: X0 to F0, F0 to X1 1, X1 2 to K1 A1",
@@ -9967,14 +9982,29 @@ def BomRows():
         ("Power wiring", Amz, Buy, "DIN fuse holder 10 x 38 mm, 3-pole", "B08XNZ4DG3",
          "BAOMAIN RT18-32(X) 3-pole DIN rail fuse holder for 10 x 38 mm fuses, 600 V AC 30 A, UL Recognized "
          "(E495065), 18 to 8 AWG, copper wire only, blown-fuse LEDs", 1, "each", 1, 10.99,
-         "F3, the trunk fuses on the 24 V rail: F3-1 to K2 (FB2), F3-2 to FB1, F3-3 spare",
+         "F3, the trunk fuses on the 24 V rail: F3-1 to K2 and K3 (FB2), F3-2 to FB1, F3-3 spare",
          "The owner's pick, for its reviews (2026-10-22). The 1200 W PSU can drive more than the FB modules' 30 A "
-         "input and 12 AWG's 25 A, so each trunk has its own fuse (NFPA 79 7.2.1.1). AC ratings only: at 24 V "
+         "input and 12 AWG takes, so each trunk has its own fuse (NFPA 79 7.2.1.1). AC ratings only: at 24 V "
          "the DC-rated fuses interrupt, and the LEDs may not light. Not measured: F3 is dashed on sheet 3. "
          + wread),
-        ("Power wiring", Amz, Buy, "Fuse 10 x 38 mm, 25 A, 1000 V DC, 2-pack", "B0B9M66FCC",
-         "ZOOKOTO 10 x 38 mm 1000 V DC photovoltaic fuses, 25 A, 2 pcs", 1, "pack of 2", 1, 9.99,
-         "F3-1, the FB2 trunk; one spare", "25 A: 12 AWG at 75 C, under the FB module's 30 A input. " + wread),
+        ("Power wiring", "to choose", NotBought, "Fuse 10 x 38 mm, %s A, DC rated" % F3Poles[0][1], "-",
+         "10 x 38 mm fuse for 24 V DC or more, for example a gPV type", 1, "each", 2, None,
+         "F3-1, the FB2 trunk; one spare",
+         "To buy, no price read. 20 A: 12 AWG in ADR-0019's 60 C column (issue #570). It replaces the 25 A pack that was on this "
+         "list. The motors' real current is not measured: by calculation about 10.5 A with the drivers set to 1.5 A"),
+        ("E-stop", "to choose", NotBought, "Contactor, 63 A at 24 V DC, mirror contact, coil 24 V AC/DC", "22.64.0.024.4717",
+         "Finder 22.64.0.024.4717: 3 NO and 1 NC mirror contact (EN 60947-4-1), AgSnO2, 53.5 x 90 x 56.7 on TS35, coil 6 W "
+         "(data sheet S22EN, XII-2026)", 2, "each", 2, None,
+         "K2 and K3: one pole of each in series between F3-1 and FB2 (issue #570, ADR-0045)",
+         "To buy, no price read. Torque 3.5 N.m at the contacts, 0.6 at the coil, one wire a terminal. The BMC7-25U on hand "
+         "leaves the chain: no DC rating is on record for it"),
+        ("E-stop", "to choose", NotBought, "Relay module, 6.2 mm, coil 24 V, gold contact", "38.51.7.024.5050",
+         "Finder 38.51.7.024.5050: 1 changeover, AgNi + Au, 6.2 x 87.8 x 72.1 on TS35 (data sheet S38EN, I-2026)", 1, "each", 1, None,
+         "KS, across the motor bus behind F2-10: its contact feeds Mega pin 43 (issue #570)", "To buy, no price read"),
+        ("E-stop", "to choose", NotBought, "Third NC contact block for the E-stop button S2", "-",
+         "the button's own type", 1, "each", 1, None, "NC3, in the 0 V side of K2's and K3's coils (issue #570)",
+         "To buy, no price read. That the button takes three blocks, and the blocks' rating at 24 V DC for the coils' 0.5 A, are "
+         "ASSUMED: read them off the button. If it takes two: a new 22 mm mushroom with 3 NC"),
         ("Power wiring", Amz, Buy, "Fuse 10 x 38 mm, 10 A, 1000 V DC gPV, 10-pack", "B0B7MX355G",
          "Heschen HSPV-30 10 x 38 mm gPV fuses, 10 A, 1000 V DC, 33 kA, 10 pcs", 1, "pack of 10", 1, 13.49,
          "F3-2, the FB1 trunk; spares", "FB1's four loads are fused at 3 A each. " + wread),
@@ -10155,7 +10185,7 @@ def BomRows():
         ("Tools", "shop", NotBought, "4.2 mm, 7/32 in (5.56 mm) and #26 (3.7 mm) drills (the #26 not confirmed)", "-", "", "", "-", 0, None,
          "bond holes (4.2 through, then tap M5); the operator panel's frame holes (5.56); the ground bars' screws (3.7)", ""),
         ("Not in this BoM", "ordered 2026-09-14", NotBought, "Electrical parts", "-",
-         "K1 and K2, two 12-way fuse modules (FB1, FB2), two terminal kits with 8 USLKG 2.5 ground blocks, five "
+         "K1, a contactor BMC7-25U (no longer used, issue #570), two 12-way fuse modules (FB1, FB2), two terminal kits with 8 USLKG 2.5 ground blocks, five "
          "uxcell 1-in 9-out blocks (Star S and 0V-P use 3), SSRs, buttons, E-stop, tower with buzzer, 20 AWG "
          "copper-clad aluminum wire (below), ferrules and crimper", "", "-", 0, None, "", ""),
         ("Not in this BoM", "on hand", NotBought, "Aluminum DIN rails, %s, slotted"
@@ -10258,8 +10288,8 @@ ConnectorOf = {
     "motor": MotorConnector + " inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box",
     "field": "GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin "
              "carries the drain of a shielded cable",
-    "loop": "GX12 inline pair, keyed apart from the others; unplugged, it opens S2 NC1's loop and K2 drops, "
-            "as on an E-stop press",
+    "loop": "GX12 inline pair of 5 pins or more for the 5 cores, which mates with no other pair at this hole; unplugged, it "
+            "opens both channels, S2 NC1's and NC3's, and K2 and K3 drop, as on an E-stop press",
     "power": "inline pair, type open: rate its contacts for the fuse it hangs on",
     "usb": "none: the USB cable unplugs at its far end and is pushed back through the grommet",
     "tube": "none: the tube comes off its fitting in the box and is drawn out through the grommet",
@@ -10684,7 +10714,7 @@ def InterfaceMd():
     A("")
     A("## Fuse slots")
     A("")
-    A("FB2 is cut by the E-stop (K2); FB1 stays live through it. Both are 12-way modules.")
+    A("FB2 is cut by the E-stop (K2 and K3 in series, ADR-0045); FB1 stays live through it. Both are 12-way modules.")
     A("")
     for fb in ("FB1", "FB2"):
         A("| %s | Use | Fuse | Reserved |" % fb)

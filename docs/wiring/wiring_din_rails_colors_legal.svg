@@ -38,8 +38,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="35.4" y="33" width="6.2" height="10" fill="#CC3311" stroke="#000" stroke-width=".2"/>
 <rect x="41.6" y="33" width="6.2" height="10" fill="#CC3311" stroke="#000" stroke-width=".2"/>
 <rect x="47.8" y="33" width="6.2" height="10" fill="#CC3311" stroke="#000" stroke-width=".2"/>
-<rect x="54" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
-<rect x="60.2" y="33" width="6.2" height="10" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
+<rect x="54" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
+<rect x="60.2" y="33" width="6.2" height="10" fill="#0077BB" stroke="#000" stroke-width=".2"/>
 <path class="sym" d="M23.3 29.8 L23.3 29.3 L66.1 29.3 L66.1 29.8"/>
 <rect x="66.4" y="32.4" width="2" height="11.2" fill="#fff" stroke="#000" stroke-width=".2"/>
 <rect x="68.4" y="33" width="42" height="10" fill="#fff" stroke="#000" stroke-width=".2" stroke-dasharray="1 .6"/>
@@ -140,7 +140,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <line x1="128" y1="121" x2="250" y2="121" stroke="#000" stroke-width=".2"/>
 <rect x="151" y="121.85" width="2.6" height="2" fill="#CC3311" stroke="#000" stroke-width=".2"/>
 <rect x="151" y="124.3" width="2.6" height="2" fill="#CC3311" stroke="#000" stroke-width=".2"/>
-<rect x="151" y="126.75" width="2.6" height="2" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
+<rect x="151" y="126.75" width="2.6" height="2" fill="#0077BB" stroke="#000" stroke-width=".2"/>
 <line x1="128" y1="129.2" x2="250" y2="129.2" stroke="#999" stroke-width=".12"/>
 <rect x="151" y="129.2" width="2.6" height="2" fill="#BBBBBB" stroke="#000" stroke-width=".2"/>
 <rect x="151" y="131.65" width="2.6" height="2" fill="#0077BB" stroke="#000" stroke-width=".2"/>
@@ -178,19 +178,12 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="8" y="15.4" font-size="2.1">Sheet 2E: the color of every terminal block, read from the wire lists that draw sheets 2A and 2B, so it follows the terminal plan. Each rail at 1:1 along its length, front of the box at the left.</text>
 <text x="10" y="24.4" font-size="2.2" font-weight="bold">Field rail, upper deck: 347 mm, drawn 328: the rail past the drawn ends, 17 mm at the front end and 2 at the back, is not drawn</text>
 <text x="26.1" y="32.1" font-size="1.35" text-anchor="middle">1</text>
-<text x="26.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">1</text>
 <text x="32.3" y="32.1" font-size="1.35" text-anchor="middle">2</text>
-<text x="32.3" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">2</text>
-<text x="38.5" y="32.1" font-size="1.35" text-anchor="middle">2b</text>
-<text x="38.5" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">3</text>
-<text x="44.7" y="32.1" font-size="1.35" text-anchor="middle">3</text>
-<text x="44.7" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">4</text>
-<text x="50.9" y="32.1" font-size="1.35" text-anchor="middle">3b</text>
-<text x="50.9" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">5</text>
+<text x="38.5" y="32.1" font-size="1.35" text-anchor="middle">3</text>
+<text x="44.7" y="32.1" font-size="1.35" text-anchor="middle">Y</text>
+<text x="50.9" y="32.1" font-size="1.35" text-anchor="middle">Yb</text>
 <text x="57.1" y="32.1" font-size="1.35" text-anchor="middle">4</text>
-<text x="57.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">6</text>
 <text x="63.3" y="32.1" font-size="1.35" text-anchor="middle">5</text>
-<text x="63.3" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">7</text>
 <text x="44.7" y="28.4" font-size="2" text-anchor="middle" font-weight="bold">X2</text>
 <text x="89.4" y="38.6" font-size="1.6" style="fill:#444444" text-anchor="middle">P-UL</text>
 <text x="116.6" y="32.1" font-size="1.35" text-anchor="middle">PE</text>
@@ -330,7 +323,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="8" y="116" font-size="2.2" font-weight="bold">A block takes the color of the wire that lands on it</text>
 <text x="12.2" y="119.8" font-size="1.7">110 VAC line</text>
 <text x="12.2" y="123.2" font-size="1.7">110 VAC neutral (the kits have no white), signals and spares</text>
-<text x="12.2" y="126.6" font-size="1.7">+24 V, always on and behind K2</text>
+<text x="12.2" y="126.6" font-size="1.7">+24 V, always on and cut by the E-stop</text>
 <text x="12.2" y="130" font-size="1.7">every 0 V: 0V-P, 0V-S and the supplies' own (blue wire, white bands)</text>
 <text x="12.2" y="133.4" font-size="1.7">+5.4 V servo supply: its wire is red, the block says it is not 24 V</text>
 <text x="12.2" y="136.8" font-size="1.7">PE: grounding blocks, which bond to their rail</text>
@@ -338,10 +331,10 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="8" y="143.8" font-size="1.6">bond to the rail. What lands on each terminal: sheet 2C.</text>
 <text x="8" y="149" font-size="2.2" font-weight="bold">Blocks needed</text>
 <text x="12.2" y="152.6" font-size="1.7">grey</text>
-<text x="42" y="152.6" font-size="1.7" text-anchor="end">17</text>
+<text x="42" y="152.6" font-size="1.7" text-anchor="end">15</text>
 <text x="45" y="152.6" font-size="1.5">the kits and a 100-pack</text>
 <text x="12.2" y="155.5" font-size="1.7">blue</text>
-<text x="42" y="155.5" font-size="1.7" text-anchor="end">25</text>
+<text x="42" y="155.5" font-size="1.7" text-anchor="end">27</text>
 <text x="45" y="155.5" font-size="1.5">the kits and a 100-pack</text>
 <text x="12.2" y="158.4" font-size="1.7">red</text>
 <text x="42" y="158.4" font-size="1.7" text-anchor="end">11</text>
@@ -369,12 +362,12 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="141" y="123.6" font-size="1.6">1</text>
 <text x="154.4" y="123.6" font-size="1.6">red</text>
 <text x="178" y="123.6" font-size="1.6">+24 V always on (FB1)</text>
-<text x="141" y="126.05" font-size="1.6">2-5</text>
+<text x="141" y="126.05" font-size="1.6">2, 3, Y, Yb</text>
 <text x="154.4" y="126.05" font-size="1.6">red</text>
-<text x="178" y="126.05" font-size="1.6">+24 V behind K2 (FB2)</text>
-<text x="141" y="128.5" font-size="1.6">6-7</text>
-<text x="154.4" y="128.5" font-size="1.6">grey</text>
-<text x="178" y="128.5" font-size="1.6">spare</text>
+<text x="178" y="126.05" font-size="1.6">+24 V cut by the E-stop (FB2)</text>
+<text x="141" y="128.5" font-size="1.6">4, 5</text>
+<text x="154.4" y="128.5" font-size="1.6">blue</text>
+<text x="178" y="128.5" font-size="1.6">0 V power (0V-P)</text>
 <text x="128" y="130.95" font-size="1.6" font-weight="bold">X4</text>
 <text x="141" y="130.95" font-size="1.6">1-5</text>
 <text x="154.4" y="130.95" font-size="1.6">grey</text>
@@ -395,7 +388,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="128" y="143.2" font-size="1.6" font-weight="bold">X6</text>
 <text x="141" y="143.2" font-size="1.6">1</text>
 <text x="154.4" y="143.2" font-size="1.6">red</text>
-<text x="178" y="143.2" font-size="1.6">+24 V behind K2 (FB2)</text>
+<text x="178" y="143.2" font-size="1.6">+24 V cut by the E-stop (FB2)</text>
 <text x="141" y="145.65" font-size="1.6">2</text>
 <text x="154.4" y="145.65" font-size="1.6">blue</text>
 <text x="178" y="145.65" font-size="1.6">0 V power (0V-P)</text>
@@ -407,7 +400,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="178" y="150.55" font-size="1.6">0V-S signal 0 V</text>
 <text x="141" y="153" font-size="1.6">5</text>
 <text x="154.4" y="153" font-size="1.6">red</text>
-<text x="178" y="153" font-size="1.6">+24 V behind K2 (FB2)</text>
+<text x="178" y="153" font-size="1.6">+24 V cut by the E-stop (FB2)</text>
 <text x="141" y="155.45" font-size="1.6">6</text>
 <text x="154.4" y="155.45" font-size="1.6">blue</text>
 <text x="178" y="155.45" font-size="1.6">0 V power (0V-P)</text>
@@ -453,7 +446,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="178" y="182.4" font-size="1.6">PE</text>
 <text x="258" y="190.6" font-size="3" font-weight="bold">RMR control panel: terminal block colors</text>
 <text x="258" y="194.4" font-size="2">Sheet 2E (2A, 2B: the decks; 2C: terminals). Legal 14 x 8.5 in, 100 %.</text>
-<text x="258" y="197.15" font-size="2">Robot-MakingRobot, docs/wiring. Drawn 2026-10-22 (issue #207).</text>
+<text x="258" y="197.15" font-size="2">Robot-MakingRobot, docs/wiring. Drawn 2026-10-22 (issue #207), revised 2026-12-23 (#570).</text>
 <text x="258" y="199.9" font-size="2">Status: design, not yet built.</text>
 <text x="258" y="202.65" font-size="2">Colors from the wire lists of sheets 2A and 2B.</text>
 </svg>
