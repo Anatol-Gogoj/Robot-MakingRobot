@@ -586,9 +586,8 @@ class Session:
     @staticmethod
     def Create(Folder, Setup):
         Folder = Path(Folder).resolve()
-        Repo = Path(__file__).resolve().parents[1]
-        if Folder == Repo or Repo in Folder.parents:
-            raise GaugeError("The session folder is inside the repo, which is public. Pick a folder outside it.")
+        if any((Up / ".git").exists() for Up in (Folder, *Folder.parents)):
+            raise GaugeError("The session folder is inside a git repo, and this one is public. Pick a folder outside.")
         if (Folder / "session.json").exists():
             raise GaugeError("%s already holds a session." % Folder)
         Folder.mkdir(parents=True, exist_ok=True)
@@ -1506,7 +1505,7 @@ def DryRun(Temp, Rng, Check):
     Check("an empty session is NOT RUN on G1 to G9", {V[0] for V in Criteria(Sess)[0].values()} == {"NOT RUN"}
           and len(Criteria(Sess)[0]) == 9)
     Raises("a series before the mark", "no height mark", lambda: Run("glass"))
-    Raises("a session inside the repo", "inside the repo", lambda: Session.Create(Path(__file__).parent / "x", Setup))
+    Raises("a session inside the repo", "inside a git repo", lambda: Session.Create(Path(__file__).parent / "x", Setup))
     for Mode, Text in (("color", "raw"), ("mjpeg", "raw"), ("frozen", "same picture")):
         Device.Mode = Mode
         Raises("a camera that sends %s frames" % Mode, Text, lambda: Run("balance"))
@@ -1594,6 +1593,13 @@ def NumberList(Text):
     return [float(Part) for Part in Text.split(",")]
 
 
+def Numbers(Text):
+    try:
+        return NumberList(Text)
+    except ValueError:
+        raise GaugeError("%r is not a number." % Text) from None
+
+
 def ParseSetup(Key, Text):
     if Key == "top":
         if Text not in ("low", "high"):
@@ -1602,11 +1608,16 @@ def ParseSetup(Key, Text):
     if Key == "roi":
         if Text in ("", "none"):
             return None
-        Box = [int(V) for V in NumberList(Text)]
+        Box = [int(V) for V in Numbers(Text)]
         if len(Box) != 4 or not (0 <= Box[0] < Box[1] <= Width and 0 <= Box[2] < Box[3] <= Height):
             raise GaugeError("roi is first column, end column, first row, end row, for example 200,1100,100,700.")
         return Box
-    return int(Text) if Key.endswith("camera") else float(Text)
+    Value = Numbers(Text)[0]
+    if Key.endswith("camera") and (Value < 0 or Value != int(Value)):
+        raise GaugeError("%s is a whole number." % Key)
+    if Key == "nominal_um" and Value <= 0:
+        raise GaugeError("%s is a positive number." % Key)
+    return int(Value) if Key.endswith("camera") else Value
 
 
 def Main():

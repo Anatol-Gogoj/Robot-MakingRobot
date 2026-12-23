@@ -87,9 +87,7 @@ fix is calibration on the same fixture:
 
 Prior art: US 6111649 (Hitachi Denshi, "Thickness measuring apparatus using light from slit")
 locates one surface with an angled slit image and a camera, and the other surface with a separate
-sensor. US 7148448, which #551 cites for "ripple shifts the spacing", is "Monitored laser shock
-peening" (General Electric) and is not about thickness gauging. That citation is wrong (read on
-Google Patents, 2026-12-17). The ripple effect is computed here instead (section 7).
+sensor (read on Google Patents, 2026-12-17). The effect of surface ripple is computed in section 7.
 
 ## 2. What the camera sees
 - **Which line is which.** The light comes down from the laser's side. The electrode line exits
@@ -440,8 +438,54 @@ to $5k.
 
 ## 12. Desk test procedure
 No gantry, no Mega, no serial port to the machine. The camera talks only to a laptop over USB.
-Software: Python with OpenCV (UVC capture, manual exposure), numpy and scipy, running section 5's
-fit. Writing that capture-and-fit script is an open item (below).
+Software: `tools/thickness_gauge_capture.py` (issue #557; Python with OpenCV, numpy and scipy). It
+saves raw frames without loss, runs section 5's fit on each, writes one CSV per series, and prints
+G1 to G9 as PASS, FAIL or NOT RUN. It names each manual step and waits. It never switches the laser
+and never opens a serial port. Check it first, without a camera (about a minute):
+```
+python tools/thickness_gauge_capture.py --selftest
+```
+Then start a session, in a folder outside the repo and outside OneDrive. N is the gauge camera's
+index; 0 is often a laptop's own webcam. `--top high` is for a camera mounted so that the laser's
+side is at the high pixel rows.
+```
+python tools/thickness_gauge_capture.py new --session DIR --camera N
+```
+Every later command takes the same `--session DIR`; `CAP` below is short for
+`python tools/thickness_gauge_capture.py`.
+
+| Step | Command | What it does |
+|---|---|---|
+| 2, 5, 6 | `CAP live --session DIR` | Prints the top line's row, the line width, both peaks, their ratio and D until Ctrl+C. `--show` adds the picture |
+| 3 | `CAP run linearity --session DIR` | 4 exposures, 5 frames each |
+| 5 | `CAP run balance --session DIR` | G3; asks for the angles |
+| 6 | `CAP run mark --session DIR` | Sets the height mark. Every later series starts by bringing the top line back onto it |
+| 7 | `CAP run glass --session DIR` | K |
+| 8 | `CAP run check --session DIR` | G1 |
+| 9 | `CAP run slab --session DIR` | K1, n, G8 |
+| 10 | `CAP run static`, `placements`, `spots`, `focus-s2`, `focus-n1`, each with `--session DIR` | G2, G4, G9 |
+| 11 | `CAP run s4 --session DIR` | The second and third lines |
+| 12 | `CAP run s1`, `s3`, each with `--session DIR` | G6 |
+| 13 | `CAP run w1 --session DIR` | S on the wet film, then the operator's answers for G7 |
+| 14 | `CAP run thin --session DIR` | G5 |
+| after | `CAP summary --session DIR` | G1 to G9 and the go or no-go |
+| after | `CAP refit --session DIR` | Fits the saved frames again and compares with the live numbers |
+
+`CAP set --session DIR NAME=VALUE` corrects an answer (`c1_um=170.8`) or a camera setting
+(`exposure=-8`).
+
+- **Windows.** OpenCV 5.0.0 needs two of its backends here (read in its source, not tried on a
+  camera). DirectShow hands out YUY2 only as converted color. Media Foundation gives the raw bytes,
+  but reports a control's factory default instead of its present value. The script therefore captures
+  through Media Foundation and reads the controls back through DirectShow, before and after each
+  series. A setting that did not take is printed and stays in the summary. Whether auto exposure is
+  off cannot be read back there; the exposure sweep of step 3 shows it. On Linux, V4L2 does both.
+- **Exposure values.** Windows counts log2 of seconds (-7 is 7.8 ms), Linux units of 0.1 ms.
+- **What the selftest shows** (synthetic frames, 2 mm of line, 70 um). Without speckle, S comes back
+  within 0.01 px in every frame, also with a specular electrode at any interference phase, lines
+  turned by up to 5 deg, and line ratios from 1:20 to 20:1. With speckle at 5:1, S scatters by
+  0.030 px (0.18 um of S, 0.24 um of D, 1 sigma over 120 frames), the same as the calculator's own
+  fit of the same frames.
 
 ### Samples
 - **S1, S2, S3** as in the HG-C1050 top-surface plan (sensors lead):
@@ -466,15 +510,17 @@ fit. Writing that capture-and-fit script is an open item (below).
    side.
 3. **Camera settings and linearity.** 1280 x 800 YUY2, manual exposure, gain at its minimum, gamma
    neutral, sharpness 0. Log every UVC control. On C1, step the exposure over 4 values that keep the
-   brighter line unsaturated and check that the line peaks scale with exposure within 5 %. Keep the
-   settings fixed for each series.
+   brighter line unsaturated and check that the line peaks scale with exposure within 5 %. Use long
+   exposures and little laser power (the script's default is 3.9 to 31 ms). Keep the settings fixed
+   for each series.
 4. **Warm-up.** Laser on for 15 minutes before any reading.
 5. **Brewster and balance, on S2.** Polarizer at p. Tilt the laser arm to the minimum of the top line
    and lock it. Then turn the polarizer toward s until the top line is 1 to 3 times the electrode
-   line. Turn the laser body until the brighter line peaks at 70 to 90 % of full scale. Record both
+   line. G3 can pass only at a ratio of 1.8 or less, since the top line may reach 90 % of full scale
+   and the electrode line needs 50 %. Turn the laser body until the brighter line peaks at 70 to 90 % of full scale. Record both
    angles, the exposure and the line ratio. Do not touch the tilt again in this session.
-6. **Height mark.** On S2, mark the top line's pixel column. Before every series below, turn the
-   three stage screws together until the top line sits on that column within +-2 px, and check
+6. **Height mark.** On S2, mark the top line's pixel row (the lines run along the rows). Before every
+   series below, turn the three stage screws together until the top line sits on that row within +-2 px, and check
    that the line FWHM matches the S2 value within 10 %.
 7. **Glass calibration (route 2 and the instrument check).** C1 across the slide gap, line on the dot.
    Take 20 frames and fit each. The scale K = S_true / S_px, with S_true from the micrometer and
@@ -491,7 +537,8 @@ fit. Writing that capture-and-fit script is an open item (below).
     - 5 spots 2 mm apart, 5 frames each (layer variation);
     - focus sweep: stage +0.2 and -0.2 mm from the mark, 20 frames each; S must not change by more
       than 0.3 um. Repeat the sweep on N1.
-    - Read D both ways: route 1 (K1) and route 2 (K and n).
+    - Read D both ways: route 1 (K1) and route 2 (K and n). Route 2 is a second opinion only with n
+      from a refractometer. With n from N1 it repeats route 1's number exactly.
 11. **S4.** Record the positions of the second and third lines, and confirm that the nearest electrode
     line reads one layer.
 12. **S1 and S3, no electrode.** Record what the gauge finds: the resin-to-glass line, nothing, or the
@@ -552,14 +599,13 @@ fit. Writing that capture-and-fit script is an open item (below).
 ## Open items
 - The cured index of CN9018 7.5 % HDDA, and how far a 1 mm slab's index is from a spun film's: the
   desk test (N1) or a borrowed refractometer.
-- The capture-and-fit script for the desk test (UVC capture with logged controls, section 5's fit,
-  the window rule): a follow-up, not in this PR.
+- The capture-and-fit script (`tools/thickness_gauge_capture.py`, #557) has never seen a camera. Its
+  selftest passes on synthetic frames. The first session with the real camera checks whether the
+  camera delivers raw YUY2, obeys its settings and reports them back (steps 2 and 3).
 - The fixture's FreeCAD generator, if the owner wants it drawn.
 - The CIL251's flange distance and the spacer height: found at the bench.
 - Whether the lab's laser rules need anything for a class 3R module.
 - The mount (head, arm or spin coater): head lead and spin coater lead, after a go.
-- #551's citation of US 7148448 is wrong (that patent is laser shock peening). Correct it on the
-  issue.
 - PET as a calibration sample: biaxially oriented PET sees different indices for s and p light
   (n about 1.64 in plane and 1.49 through the thickness, ASSUMED typical values), which would give
   two electrode lines (script section 10). Use glass, or s light only.
