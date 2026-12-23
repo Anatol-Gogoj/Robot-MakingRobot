@@ -306,6 +306,19 @@ def BoxGap(a, b):
     return max(max(b[k] - a[k + 3], a[k] - b[k + 3]) for k in range(3))
 
 
+def Dist(a, b):
+    """The least distance of two shapes. FreeCAD's search fails on some cut solids; then face by face, which gives the same
+    for shapes that do not hold each other. A face that fails too raises."""
+    try:
+        return a.distToShape(b)[0]
+    except RuntimeError:
+        if not a.Faces:
+            raise
+        if a.common(b).Volume > 1e-6:
+            return 0.0
+        return min(f.distToShape(q)[0] for f in a.Faces for q in b.Faces)
+
+
 def Section(model, side, depth=RuleWall / 2):
     """The openings of one side of the closed cover, found from the solids and not from the list of cuts: the faces that
     hood and terminal cover leave open at that depth in the wall, its middle by default. Returns (faces, inward normal)."""
@@ -387,10 +400,11 @@ def Checks(m, only=None):
         zones = Part.makeCompound([z for _, z in m.film])
         for k, s in m.parts.items():
             bare = s.cut([z for _, z in m.film])
-            least = min(least, (bare.distToShape(live)[0], k))
+            if bare.Faces:
+                least = min(least, (Dist(bare, live), k))
             lined = s.common(zones)
             if lined.Volume > 1e-3:
-                filmLeast = min(filmLeast, (lined.distToShape(live)[0] - B.FilmT, k))
+                filmLeast = min(filmLeast, (Dist(lined, live) - B.FilmT, k))
         Say("air", least[0] >= RuleAir - 1e-4, "bare plastic to live metal: %.2f (%s), %.0f wanted" % (least + (RuleAir,)))
         Say("air", filmLeast[0] >= RuleFilmAir - 1e-4, "film to live metal where the inside is lined (%s): %.2f, %.0f wanted"
             % (", ".join(n for n, _ in m.film), filmLeast[0], RuleFilmAir))
@@ -1263,11 +1277,12 @@ def Sweep():
         s.update(more)
         bad = B.CoverOutside(Room(), s, ScaledCaps(float(L)))["why"]  # a board that is refused is not built
         if not bad:
+            print("checking %d x %d x %d %s" % (L, w, top, more), flush=True)
             m = Model(sizes=s, caps=ScaledCaps(float(L)))
             bad = [t for _, ok, t in Checks(m) if not ok]
         fine = not bad
         allFine = allFine and fine == want
-        label = "%d x %d, tallest %d%s" % (L, w, top, "".join(", %s %.4g" % i for i in more.items()))
+        label = "%d x %d, tallest %d%s" % (L, w, top, "".join(", %s %s" % (k, a if isinstance(a, str) else "%.4g" % a) for k, a in more.items()))
         lines.append("   %-60s %s%s" % (label, "fits" if fine else "refused", "" if fine == want else "   NOT AS EXPECTED"))
         if fine and m.g["ringOff"]:
             lines.append("      the hood only goes in with the mid ring off")
