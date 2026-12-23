@@ -4,6 +4,7 @@ import math
 import os
 import shutil
 import tempfile
+import time
 import unittest
 
 import helpers                                             # first: it sets the import path
@@ -84,6 +85,19 @@ class Reading(Case):
         self.assertEqual((d.UnitCode, d.Hidden, d.Skipped), (1, {"OFF", "ICE"}, {"TEXT": 1}))
         self.assertEqual(self.Read({"0": [W.Box(0, 0, 1, 1)]}, units=None).UnitCode, 0)
 
+    def test_what_is_on_a_layer_that_is_not_cut_does_not_matter(self):
+        arrow = W.Entity("SOLID", "NOTES", (10, 1.0), (20, 1.0))
+        high = W.Entity("LINE", "NOTES", (10, 0.0), (20, 0.0), (30, 5.0), (11, 9.0), (21, 0.0), (31, 5.0))
+        path = os.path.join(self.Dir, "a.dxf")
+        W.Write(path, {"OPENINGS": [W.Box(0, 0, 9, 9)]}, extra=arrow + high)
+        d = R.ReadDxf(path, lambda layer: layer == "NOTES")
+        self.assertEqual((len(d.Layers["OPENINGS"]), d.Skipped["SOLID"]), (4, 1))
+        with self.assertRaisesRegex(R.DxfError, "SOLID"):
+            R.ReadDxf(path)
+        W.Write(path, {"OPENINGS": [W.Box(0, 0, 9, 9)]}, extra=W.Entity("LINE", "OPENINGS", (60, 1), (10, 0.0), (20, 0.0), (11, 9.0), (21, 0.0)))
+        with self.assertRaisesRegex(R.DxfError, "hidden LINE"):
+            R.ReadDxf(path)
+
     def test_refused_by_name(self):
         self.Refuses("3DFACE", extra=E("3DFACE", "0", (10, 0.0)))
         self.Refuses("not flat", extra=E("LINE", "0", (10, 0.0), (20, 0.0), (30, 0.0), (11, 1.0), (21, 0.0), (31, 2.0)))
@@ -119,7 +133,37 @@ class Joining(Case):
         self.assertTrue(G.Join([(0, 0, 5, 0, 0.0), (5, 0.1, 5, 5, 0.0), (5, 5, 0, 0, 0.0)])[1])
 
 
+    def test_curves_of_very_short_lines(self):
+        """A closed outline stays closed, however short its lines are, and keeps its shape."""
+        for r, n in ((0.5, 90), (0.3, 48), (0.1, 16)):
+            with self.subTest(r=r, n=n):
+                a = np.linspace(0, math.pi / 2, n + 1)
+                c = [(r * math.cos(t), r * math.sin(t)) for t in a] + [(-3, r), (-3, -3), (r, -3)]
+                loops, problems = G.Join([p + q + (0.0,) for p, q in zip(c, c[1:] + c[:1])])
+                self.assertEqual((len(loops), problems), (1, []))
+                self.assertLess(G.Deviation(np.array(c, float), G.Flatten(loops[0])), 0.01)
+                self.assertAlmostEqual(abs(G.Area(loops[0])), abs(G.SignedArea(np.array(c, float))), delta=0.01)
+        dot = [(0.5 * math.cos(t), 0.5 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 361)[:-1]]
+        loops, problems = G.Join([p + q + (0.0,) for p, q in zip(dot, dot[1:] + dot[:1])])
+        self.assertEqual((len(loops), problems), (1, []))
+        self.assertAlmostEqual(abs(G.Area(loops[0])), math.pi / 4, places=1)
+
+
 class Motions(unittest.TestCase):
+    def test_symmetric_stencil_has_both(self):
+        o = [np.array(W.Box(-10, -11, 10, 11), float)]
+        plain, mirrored = G.FindMotions(G.Shape(o), G.Shape(G.Moved(o, G.Motion(0, True, 4, 0))))
+        self.assertTrue(plain.OnlyMoves() and mirrored.Mirror)
+
+    def test_many_openings(self):
+        o = [np.array(W.Circle(4.0 * i - 24, 4.0 * j - 24 + 0.3 * (i == j), 1.0)) for i in range(12) for j in range(12)]
+        start = time.time()
+        for m in (G.Motion(20, False, 1, 0), G.Motion(-70, True, 0, 2)):
+            found = G.FindMotion(G.Shape(o), G.Shape(G.Moved(o, m)))
+            self.assertTrue(found and G.Off(G.Shape(G.Moved(o, found)), G.Shape(G.Moved(o, m))) is not None)
+        self.assertEqual(G.FindMotions(G.Shape(o), G.Shape([np.array(W.Circle(q[0][0] * 1.03 + 1.03, q[0][1] * 1.03, 1.0)) for q in o])), (None, None))
+        self.assertLess(time.time() - start, 20)
+
     def test_found_again(self):
         o = [np.array(q, float) for q in (W.Paddle(0, -10, 9, 20, 2.5, 1), W.Paddle(3, 11, 6, 15, 1.5, 1))]
         for m in (G.Motion(0, False, 4, -3), G.Motion(37.3, False, 1, 2), G.Motion(12, True, 0, 5), G.Motion(180), G.Motion(0, True)):

@@ -79,7 +79,7 @@
   "  stacked CNT to lower     1.826",
   "Mask: four tabs, one hole, one slot and four notches added to the mask of tools/build_filter_cartridge.py",
   "  ok   the new mask body is one valid solid",
-  "  ok   added 3182 mm3 between the print bed (z 0) and the frame's top (z 3.534); removed 0.0 mm3",
+  "  ok   added 3185 mm3 between the print bed (z 0) and the frame's top (z 3.534); removed 0.0 mm3",
   "  ok   unchanged: the stencil and the frame's bore, r < 50.7 (2157.721 mm3)",
   "  ok   unchanged: ball at 180 deg (74.533 mm3)",
   "  ok   unchanged: ear magnet and its boss at 180 deg (123.596 mm3)",
@@ -93,5 +93,6 @@
   "  contact with the layer at z 0 outside the stencil: 3334 mm2, out to r 78.75 (today 2303 mm2, r 72.77)",
   "  the mask in the strip: X 257.18..393.48, 136.30 wide",
   "  ok   the mask stays inside the strip's left edge, X 256.99"
- ]
+ ],
+ "Fields": "a006f2655640721f3dbf350a92a89ed7bea1d690c84995312563431618a2ba40"
 }

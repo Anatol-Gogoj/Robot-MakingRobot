@@ -45,15 +45,17 @@ def Letter(ch, x, y, width, height, stroke, z0, z1):
 
 
 def Lines(box, lines):
-    """Lines of text in a box, one above the other: (letter, x, y, width, height) for each letter."""
+    """Lines of text in a box, the first on top: (letter, x, y) for each letter. The letters have a fixed size: a line that
+    does not fit is refused, never made smaller."""
     out, rows = [], len(lines)
-    height = (box["Height"] - (rows - 1) * box["Gap"]) / rows
+    w, h, gx, gy = box["LetterWidth"], box["LetterHeight"], box["GapX"], box["GapY"]
+    if rows * h + (rows - 1) * gy > box["Height"] + 1e-6:
+        raise ValueError("%d lines do not fit in their place on the mask frame" % rows)
     for k, line in enumerate(lines):
-        width = min(0.65 * height, (box["Width"] - (len(line) - 1) * box["Gap"]) / len(line))
-        if width < 3 * box["Stroke"]:
+        if len(line) * w + (len(line) - 1) * gx > box["Width"] + 1e-6:
             raise ValueError("%s is too long for its place on the mask frame" % line)
         for i, ch in enumerate(line):
-            out.append((ch, box["X"] + i * (width + box["Gap"]), box["Y"] + (rows - 1 - k) * (height + box["Gap"]), width, height))
+            out.append((ch, box["X"] + i * (w + gx), box["Y"] + (rows - 1 - k) * (h + gy)))
     return out
 
 
@@ -61,6 +63,6 @@ def MarkSolids(marks, letter, lines, zTop):
     """The solids to cut out of the frame's top: the polarity letter in its place, the design's lines in theirs."""
     out = []
     for box, text in ((marks["Polarity"], [letter]), (marks["Design"], lines)):
-        for ch, x, y, w, h in Lines(box, text):
-            out.append(Letter(ch, x, y, w, h, box["Stroke"], zTop - box["Depth"], zTop + 1.0))
+        for ch, x, y in Lines(box, text):
+            out.append(Letter(ch, x, y, box["LetterWidth"], box["LetterHeight"], box["Stroke"], zTop - box["Depth"], zTop + 1.0))
     return [s for s in out if s]

@@ -2,10 +2,16 @@
 #   python -m unittest test_flow       from this folder
 
 import copy
+import json
 import os
+import shutil
+import sys
+import threading
+import time
 import unittest
 
 from helpers import FlowCase, M, L, MaskId, Script, W
+import mask_frame
 import outline_geometry as G
 
 
@@ -254,6 +260,16 @@ class Rules(FlowCase):
         self.Unchanged(M.Refused, p, p)
         self.Unchanged(M.Refused, [p, self.Draw("P2.dxf", Pads(-1), loose=True)], n)
 
+    def test_unknown_layers_openings_come_first(self):
+        class Enter(Script):
+            def Ask(self, key, question, options):
+                return options[0][0] if key == "layer" else super().Ask(key, question, options)
+        p = W.Write(os.path.join(self.Dir, "P.dxf"), {"Layer1": [Pads(-1)[0]], "Layer2": [Pads(-1)[1]]})
+        ui = Enter(("confirm", "cancel"))
+        with self.assertRaises(M.Cancelled):
+            M.Generate(ui, self.Library, self.Frame, [p], [self.Draw("N.dxf", Pads(1))], "demo")
+        self.assertIn("2 devices:", ui.Text())
+
     def test_unknown_layer_is_asked(self):
         p = W.Write(os.path.join(self.Dir, "P.dxf"), {"OPENINGS": Pads(-1), "ODD": [W.Circle(0, 0, 1)]})
         ui, _ = self.Go(p, self.Draw("N.dxf", Pads(1)), ("layer", "ignore"), ids=2)
@@ -264,7 +280,16 @@ class Rules(FlowCase):
         self.Go(self.Draw("P.dxf", Pads(-1), units=None), n, ("units", "mm"), ids=2)
         small = [[[q[0] / 25.4, q[1] / 25.4, q[2]] for q in o] for o in Pads(-1)]
         ui, _ = self.Go(self.Draw("P.dxf", small, units=4), n, ("units", "inch"), ("existing", "reuse"), ("existing", "reuse"))
-        self.assertIn("In inches", ui.Text("warn"))
+        self.assertIn("only 1.22 mm across", ui.Text("warn"))
+
+    def test_unit_is_judged_by_what_gets_cut(self):
+        """Inch numbers in a file that says mm: a sheet border must not hide that the openings would be tiny. Also cm."""
+        n = self.Draw("N.dxf", Pads(1))
+        for unit, mm in (("inch", 25.4), ("cm", 10.0)):
+            small = [[[q[0] / mm, q[1] / mm, q[2]] for q in o] for o in Pads(-1)]
+            p = W.Write(os.path.join(self.Dir, "P.dxf"), {"OPENINGS": small, "FRAME": [W.Box(-5.5, -4.25, 5.5, 4.25)]}, units=4)
+            ui, _ = self.Unchanged(M.Cancelled, p, n, ("units", unit), ("confirm", "cancel"))
+            self.assertIn("P.dxf: which unit", ui.Asked[0][1])
 
     def test_devices_and_missing_overlap(self):
         ui, _ = self.Go(self.Draw("P.dxf", Pads(-1)), self.Draw("N.dxf", Pads(1)), ids=2)
@@ -282,6 +307,127 @@ class Rules(FlowCase):
     def test_frame_without_a_record_is_refused(self):
         self.Frame = dict(self.Frame, Recorded=None)
         self.Unchanged(M.Refused, self.Draw("P.dxf", Pads(-1)), self.Draw("N.dxf", Pads(1)))
+
+    def test_recording_a_frame(self):
+        """A changed frame needs a new version before it can be recorded, and a frame is not used with an older record."""
+        path = os.path.join(self.Dir, "frame.json")
+        shutil.copy(mask_frame.RepoFrame, path)
+        shutil.copy(mask_frame.RecordPath(mask_frame.RepoFrame), mask_frame.RecordPath(path))
+        with open(mask_frame.RecordPath(path)) as f:
+            was = f.read()
+        data = json.loads(was)
+        data["Fingerprint"]["Volume"] += 5.0
+        for name, fake in (("RunWorker", lambda *a: {"Recorded": data}), ("FindFreeCad", lambda: [])):
+            self.addCleanup(setattr, M, name, getattr(M, name))
+            setattr(M, name, fake)
+        with self.assertRaisesRegex(M.Refused, "version is still 1"):
+            M.RecordFrame(Script(), path)
+        with open(mask_frame.RecordPath(path)) as f:
+            self.assertEqual(f.read(), was)
+        with open(path) as f:
+            text = f.read()
+        with open(path, "w") as f:
+            f.write(text.replace('"Version": "1"', '"Version": "2"'))
+        with self.assertRaisesRegex(mask_frame.FrameError, "recorded for version 1"):
+            mask_frame.LoadFrame(path)
+        data["Version"] = "2"
+        M.RecordFrame(Script(), path)
+        self.assertEqual(mask_frame.LoadFrame(path)["Recorded"]["Version"], "2")
+
+    def test_changed_frame_file_with_the_same_version(self):
+        """Also a change that the shape's numbers cannot show: other marks, other limits, other probes."""
+        for change in (dict(Limits=dict(WarnR=20.0)), dict(Marks=dict(self.Frame["Marks"], MinUnder=2.0))):
+            path = os.path.join(self.Dir, "frame.json")
+            with open(mask_frame.RepoFrame) as f:
+                data = dict(json.load(f), **change)
+            with open(path, "w") as f:
+                json.dump(data, f)
+            shutil.copy(mask_frame.RecordPath(mask_frame.RepoFrame), mask_frame.RecordPath(path))
+            with self.assertRaisesRegex(mask_frame.FrameError, "version is still 1"):
+                mask_frame.LoadFrame(path)
+            os.remove(mask_frame.RecordPath(path))
+
+    def test_the_frame_kept_with_a_mask_can_be_used_again(self):
+        p, n = self.Draw("P.dxf", Pads(-1)), self.Draw("N.dxf", Pads(1))
+        _, made = self.Go(p, n, ids=2)
+        again = mask_frame.LoadFrame(self.Library.Path(made[0]["FrameFile"]))
+        self.assertEqual({k: v for k, v in again.items() if k != "Path"}, M.FrameData(self.Frame))
+
+    def test_two_changed_drawings_find_their_own_design(self):
+        """Two P stencils change together and come in the other order: each stays the revision of its own design."""
+        box, ring = [W.Box(-9, -20, 9, -8)], [W.Circle(0, 14, 7)]
+        n = self.Draw("N.dxf", [W.Box(-4, -22, 4, -6), W.Box(-4, 5, 4, 23)])
+        self.Go([self.Draw("a.dxf", box), self.Draw("b.dxf", ring)], n, ids=3)
+        a, b = self.Draw("a.dxf", [W.Box(-9.5, -20, 9, -8)]), self.Draw("b.dxf", [W.Circle(0, 14, 7.5)])
+        ui, made = self.Go([b, a], n, ("existing", "reuse"), ("samename", "revision"), ("samename", "revision"), ids=2)
+        self.assertEqual([(m["Design"], m["Revision"]) for m in made], [("demo-P2", 2), ("demo-P1", 2)])
+        self.assertIn("P drawing b.dxf", [q for k, q in ui.Asked if k == "samename"][0])
+
+    def test_one_more_stencil_of_a_design(self):
+        n = self.Draw("N.dxf", [W.Box(-4, -22, 4, -6), W.Box(-4, 5, 4, 23)])
+        a, b, c = self.Draw("a.dxf", [W.Box(-9, -20, 9, -8)]), self.Draw("b.dxf", [W.Circle(0, 14, 7)]), self.Draw("c.dxf", [W.Circle(1, 14, 6)])
+        self.Go([a, b], n, ids=3)
+        ui, made = self.Go([a, c], n, ("existing", "reuse"), ("existing", "reuse"), ("samename", "add"), ids=1)
+        self.assertEqual([(m["Design"], m["Revision"]) for m in made], [("demo-P3", 1)])
+
+    def test_mirrored_export_with_a_symmetric_p(self):
+        """The P looks only moved, because it is symmetric; the changed N shows that the export is mirrored."""
+        ell = [[[-6.0, -14.0, 0], [6.0, -14.0, 0], [6.0, -8.0, 0], [0.0, -8.0, 0], [0.0, 14.0, 0], [-6.0, 14.0, 0]]]
+        new = [[[-6.0, -14.0, 0], [6.5, -14.0, 0], [6.5, -8.0, 0], [0.0, -8.0, 0], [0.0, 14.0, 0], [-6.0, 14.0, 0]]]
+        box, turned = [W.Box(-10, -11, 10, 11)], G.Motion(0, True, 4.0, 0)
+        self.Go(self.Draw("P.dxf", box), self.Draw("N.dxf", ell), ids=2)
+        p, n = self.Draw("mP.dxf", box, motion=turned), self.Draw("mN.dxf", new, motion=turned)
+        ui, _ = self.Unchanged(M.Cancelled, p, n, ("moved", "cancel"))
+        self.assertIn("fits demo-P r1 better MIRRORED", ui.Asked[0][1])
+        # put back without the mirror, the next question still says it
+        ui, _ = self.Unchanged(M.Cancelled, p, n, ("moved", "set"), ("existing", "reuse"), ("samename", "cancel"))
+        self.assertIn("TURNED OR MIRRORED", ui.Asked[-1][1])
+        ui, made = self.Go(p, n, ("moved", "setmirror"), ("existing", "reuse"), ("samename", "revision"), ids=1)
+        self.assertNotIn("MIRRORED", ui.Asked[2][1])
+        self.assertTrue(G.Same(G.Shape([G.np.array(o) for o in self.Library.Design("demo-N", 2)["Outlines"]]), G.Shape([G.np.array(o) for o in new])))
+
+    def test_one_design_twice_in_a_set(self):
+        a, n = self.Draw("a.dxf", Lone(-1)), self.Draw("N.dxf", Pads(1))
+        self.Go(a, n, ids=2)
+        b = self.Draw("b.dxf", Lone(-1), motion=G.Motion(0, False, 1.0, 0))
+        _, text = self.Unchanged(M.Refused, [a, b], n, ("moved", "one"), *[("existing", "reuse")] * 3)
+        self.assertIn("a.dxf and b.dxf are both demo-P r1", text)
+
+    def test_a_file_that_is_held_open_at_the_end(self):
+        old, held = L.MaskLibrary.Save, []
+
+        def Save(library, designs, masks, voids):
+            old(library, designs, masks, voids)
+            held.append(open(masks[0]["Files"]["Step"]))
+        L.MaskLibrary.Save = Save
+        self.addCleanup(setattr, L.MaskLibrary, "Save", old)
+        self.Go(self.Draw("P.dxf", Pads(-1)), self.Draw("N.dxf", Pads(1)), ids=2)
+        folder = os.path.dirname(held[0].name)
+        held[0].close()
+        shutil.rmtree(folder, True)
+
+    def test_two_p_over_one_n_is_one_device(self):
+        ui, _ = self.Go([self.Draw("a.dxf", [W.Box(-9, -9, 9, 9)]), self.Draw("b.dxf", [W.Box(-9, -9, 8, 9)])],
+                        self.Draw("N.dxf", [W.Box(-4, -20, 4, 20)]), ids=3)
+        self.assertIn("1 device:", ui.Text())
+        self.assertIn("demo-P2 r1 over demo-N r1", ui.Text())
+
+    def test_stopping_ends_the_builds(self):
+        """A closed window must not leave FreeCAD running for minutes."""
+        self.addCleanup(M.Running.clear)
+        threading.Timer(1.0, M.StopBuilds).start()
+        start = time.time()
+        with self.assertRaises(M.Refused):
+            M.RunWorker([sys.executable, "-c", "import time; time.sleep(60)"], {}, self.Dir, "a")
+        self.assertLess(time.time() - start, 20)
+        with self.assertRaises(M.Cancelled):
+            M.RunWorker([sys.executable, "-c", ""], {}, self.Dir, "b")
+
+    def test_names_with_other_letters_are_asked_again(self):
+        self.assertEqual(M.CleanName("my set 2")[0], "my-set-2")
+        for text in ("Gr\u00f6\u00dfe", "\u03bc-1", "a/b"):
+            self.assertEqual(M.CleanName(text)[0], "")
+            self.assertIn("do not work", M.CleanName(text)[1])
 
     def test_names(self):
         for text, name in (("fin 7", "fin-7"), ("fin_P", "fin"), ("fin-N2", "fin"), ("", ""), ("x" * 30, ""), ("pin", "pin"), ("CON", "CON"), ("P", "")):

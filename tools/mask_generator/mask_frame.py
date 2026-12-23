@@ -3,6 +3,7 @@
 # the fields. The geometry itself comes from tools/build_filter_cartridge.py and tools/x1_tower_model.py; this file only
 # says which mask, with which settings, and what must be true of it. Standard library only.
 
+import hashlib
 import json
 import os
 
@@ -11,15 +12,17 @@ Here = os.path.dirname(os.path.abspath(__file__))
 RepoFrame = os.path.join(Here, "frame_x1_concept.json")
 Bases = ("x1", "lobe", "step")
 NeededFeatures = ("tabs", "pin notches", "fork holes")          # what the storage tower needs on every mask
+MarkFields = ("X", "Y", "Width", "Height", "LetterWidth", "LetterHeight", "GapX", "GapY", "Stroke", "Depth")
 Fields = {"Format", "FormatVersion", "Name", "Version", "About", "NotForPrint", "Base", "File", "Settings", "Storage", "Cuts",
-          "Limits", "StorageFeatures", "Marks", "OlderVersions"}
+          "Limits", "StorageFeatures", "Marks", "OlderVersions", "Recorded"}       # Recorded: only in the copy kept with a mask
 
 
 class FrameError(RuntimeError):
     """Something wrong with the frame file; the text is written for the operator."""
 
 
-def LoadFrame(path):
+def LoadFrame(path, recorded=True):
+    """The frame file's fields, checked. recorded False: do not look at the recorded checks, to make them again."""
     try:
         with open(path, encoding="utf-8") as f:
             d = json.load(f)
@@ -41,8 +44,10 @@ def LoadFrame(path):
     if missing:
         raise FrameError("The mask frame lacks storage features the machine needs: %s." % ", ".join(missing))
     for box in ("Polarity", "Design"):
-        if set(d["Marks"].get(box, {})) != {"X", "Y", "Width", "Height", "Gap", "Stroke", "Depth"}:
-            raise FrameError("The mask frame's Marks need %s with X, Y, Width, Height, Gap, Stroke and Depth." % box)
+        if set(d["Marks"].get(box, {})) != set(MarkFields):
+            raise FrameError("The mask frame's Marks need %s with exactly %s." % (box, ", ".join(MarkFields)))
+    if not all(isinstance(d["Marks"].get(k), (int, float)) for k in ("MinUnder", "MinToEdge")):
+        raise FrameError("The mask frame's Marks need MinUnder and MinToEdge.")
     if not isinstance(d["Version"], str) or not isinstance(d["Name"], str):
         raise FrameError("The mask frame's Name and Version must be text.")
     if d["Base"] == "step":
@@ -54,17 +59,33 @@ def LoadFrame(path):
     if odd:
         raise FrameError("The mask frame file sets limits this tool does not have: %s" % ", ".join(odd))
     d["Path"] = os.path.abspath(path)
-    d["Recorded"] = None
-    if os.path.exists(RecordPath(path)):
+    d["Recorded"] = d.get("Recorded") if recorded else None
+    if recorded and os.path.exists(RecordPath(path)):
         try:
             with open(RecordPath(path), encoding="utf-8") as f:
                 d["Recorded"] = json.load(f)
         except ValueError:
             raise FrameError("The mask frame's recorded checks are damaged: %s" % RecordPath(path))
+    if d["Recorded"]:
         if d["Recorded"].get("Version") != d["Version"]:
             raise FrameError("The mask frame is version %s, but its checks were recorded for version %s. Run: mask_generator "
                              "--record-frame <frame file>" % (d["Version"], d["Recorded"].get("Version")))
+        if d["Recorded"].get("Fields") != FieldsHash(d):
+            raise FrameError("The mask frame file has changed since its checks were recorded, but its version is still %s. "
+                             "Whoever changed it must raise Version and run: mask_generator --record-frame <frame file>" % d["Version"])
     return d
+
+
+def FieldsHash(frame):
+    """One number for everything in the frame file that makes a mask what it is, the frame's STEP file included."""
+    d = {k: v for k, v in frame.items() if k in Fields - {"Recorded", "About", "NotForPrint", "OlderVersions", "File"}}
+    if frame["Base"] == "step":
+        try:
+            with open(frame["File"], "rb") as f:
+                d["File"] = hashlib.sha256(f.read()).hexdigest()
+        except OSError:
+            raise FrameError("The mask frame's STEP file cannot be read: %s" % frame["File"])
+    return hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()
 
 
 def RecordPath(path):

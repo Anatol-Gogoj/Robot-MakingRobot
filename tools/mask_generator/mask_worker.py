@@ -177,6 +177,25 @@ def CheckFeatures(mask, frame):
                     raise Failed("The mask frame lacks a storage feature the machine needs: %s at x %.2f, y %.2f." % (f["What"], x, y))
 
 
+def CheckMarks(mask, solids, marks, top):
+    """Every letter is cut into the flat top, with enough material below it and enough distance to any hole or edge."""
+    edges = Part.makeCompound([e for f in mask.Faces if f.BoundBox.ZLength < 1e-6 and abs(f.BoundBox.ZMin - top) < 1e-6
+                               for e in f.Edges])
+    nearest = math.inf
+    for s in solids:
+        floor = s.BoundBox.ZMin
+        # the letter itself and MinUnder below it must be all material, with nothing above the top
+        foot = min(s.Faces, key=lambda f: f.CenterOfMass.z)
+        block = foot.extrude(V(0, 0, top - floor)).fuse(foot.extrude(V(0, 0, -marks["MinUnder"])))
+        if abs(mask.common(block).Volume - block.Volume) > 1e-3 or mask.common(s).Volume > foot.Area * (top - floor) + 1e-3:
+            raise Failed("The printed letters do not lie on a free, flat part of the frame with %.1f mm below them." % marks["MinUnder"])
+        nearest = min(nearest, s.distToShape(edges)[0])
+    if nearest < marks["MinToEdge"] - 1e-6:
+        raise Failed("The printed letters come within %.2f mm of a hole or an edge of the frame; %.1f is needed." % (
+            nearest, marks["MinToEdge"]))
+    return "marks: at least %.1f mm of material below them, %.2f mm to the nearest hole or edge" % (marks["MinUnder"], nearest)
+
+
 def TodaysChecks(mask, parts, levels, p, gen, x1):
     """The text of the checks that today's mask passes, run on this one."""
     out = io.StringIO()
@@ -203,26 +222,40 @@ def ComparedChecks(lines, recorded):
 
 # ---------------------------------------------------------------- the drawing, read a second time
 def SecondReading(path, own):
-    """FreeCAD's own DXF reader must find the same lengths and the same size as dxf_reader.py."""
+    """FreeCAD's own DXF reader must find the same lines at the same places as dxf_reader.py. own: dxf_reader's lines and arcs
+    of all layers, in the file's units."""
     import Import
-    prefs = FreeCAD.ParamGet("User parameter:BaseApp/Preferences/Mod/Draft")
     doc = FreeCAD.newDocument("SecondReading")
     try:
         Import.readDXF(path, doc.Name)
         shapes = [o.Shape for o in doc.Objects if hasattr(o, "Shape") and o.TypeId == "Part::Feature" and o.Shape.Edges]
-        length = sum(e.Length for s in shapes for e in s.Edges)
         if not shapes:
             raise Failed("FreeCAD's own DXF reader finds nothing in %s. Export the drawing again." % os.path.basename(path))
-        pts = [q for s in shapes for e in s.Edges for q in e.discretize(60)]
+        runs = [O.np.array([[q.x, q.y] for q in e.discretize(2 if isinstance(e.Curve, Part.Line) else 60)])
+                for s in shapes for e in s.Edges if e.Length > 0]
     finally:
         FreeCAD.closeDocument(doc.Name)
-    size = max(max(q.x for q in pts) - min(q.x for q in pts), max(q.y for q in pts) - min(q.y for q in pts))
-    scale = size / own["Size"]              # it scales by the file's unit and by a preference of this PC
-    center = [(max(q.x for q in pts) + min(q.x for q in pts)) / 2 / scale, (max(q.y for q in pts) + min(q.y for q in pts)) / 2 / scale]
-    if abs(length / scale - own["Length"]) > 2e-3 * own["Length"] or max(abs(center[k] - own["Center"][k]) for k in (0, 1)) > 2e-3 * own["Size"]:
-        raise Failed("Two DXF readers disagree about %s: %.2f and %.2f of lines. Export it again with plain lines, arcs and "
-                     "polylines." % (os.path.basename(path), own["Length"], length / scale))
-    return "second reading by FreeCAD agrees: %.2f of lines (scale %.4g)" % (length / scale, scale)
+    mine = [O.np.vstack([O.Flatten([list(s[:2]) + [s[4]], list(s[2:4]) + [0.0]])[:-1] if abs(s[4]) > 1e-9 else [s[:2]], [s[2:4]]])
+            for s in own]
+    def Middle(runs):
+        lo, hi = (f([f(r, axis=0) for r in runs], axis=0) for f in (O.np.min, O.np.max))
+        return (lo + hi) / 2, float(max(hi - lo))
+    size = Middle(mine)[1]
+    scale = Middle(runs)[1] / size          # it scales by the file's unit
+    runs = [r / scale for r in runs]
+
+    def Farthest(a, b):
+        """The largest distance of a line of a from the lines of b."""
+        pts = O.np.vstack([O.np.vstack([r, (r[:-1] + r[1:]) / 2]) for r in a])
+        d = O.ToSegments(pts, O.np.vstack([r[:-1] for r in b]), O.np.vstack([r[1:] for r in b]))[0]
+        k = int(O.np.argmax(d))
+        return float(d[k]), pts[k]
+    off, at = max(Farthest(runs, mine), Farthest(mine, runs), key=lambda x: x[0])
+    if off > 2e-3 * size:
+        raise Failed("Two DXF readers disagree about %s, by %.2f at x %.2f, y %.2f of the drawing. Export it again with plain lines, "
+                     "arcs and polylines." % (os.path.basename(path), off, at[0], at[1]))
+    return "second reading by FreeCAD agrees: %d lines and arcs, at most %.4f apart in the drawing's units (scale %.4g)" % (
+        len(runs), off, scale)
 
 
 # ---------------------------------------------------------------- the job
@@ -231,7 +264,7 @@ def Run():
     outlines = [O.Oriented(o) for o in Job["Outlines"]]
     notes = []
     if Job.get("Dxf"):
-        notes.append(SecondReading(Job["Dxf"], Job["DxfTotals"]))
+        notes.append(SecondReading(Job["Dxf"], Job["DxfLines"]))
     with tempfile.TemporaryDirectory(prefix="rmr_mask_") as tempDir:
         mask, parts, levels, p, gen, x1 = BuildOnFrame(frame, outlines, tempDir)
         CheckFeatures(mask, frame)
@@ -246,10 +279,7 @@ def Run():
         # the marks: only into the flat top, every letter over solid material
         top = levels["FrameTop"]
         solids = mask_marks.MarkSolids(frame["Marks"], Job["Letter"], Job["Lines"], top)
-        for s in solids:
-            below = s.common(Part.makeBox(300, 300, 50, V(-150, -150, top - 50)))
-            if abs(mask.common(below).Volume - below.Volume) > 1e-3 or mask.common(s).Volume > below.Volume + 1e-3:
-                raise Failed("The printed letters do not lie on a free, flat part of the frame.")
+        notes.append(CheckMarks(mask, solids, frame["Marks"], top))
         marked = mask.cut(solids).removeSplitter()
         if len(marked.Solids) != 1:
             raise Failed("The printed letters cut the mask into pieces.")

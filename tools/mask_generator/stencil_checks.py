@@ -25,8 +25,11 @@ Limits = dict(
                                                # its length over its width
     TongueArea=1.0,                            # smaller tongues are not looked at, mm2
     ContactMin=4.0,                            # bare contact area an electrode must keep outside the other polarity, mm2
-    InchSize=3.2,                              # a drawing in mm no larger than this may be in inches (81 mm / 25.4)
+    SmallSize=7.0,                             # openings no farther across than this: ask whether the unit is right
 )
+
+# said in every run until a stamp test with the foam pad has set the radii
+LimitsNote = "The limits for how far openings reach assume the head's foam pad (issue 580), which is not made or measured yet."
 
 
 class Finding:
@@ -83,53 +86,64 @@ def Crossings(flat):
     return out
 
 
-def FacingWidths(flat, inward, step=0.1):
-    """For each place along the outlines: the distance to the boundary that faces it across the opening (inward) or across
-    the material (not inward). Rows of (width, x, y, x on the other side, y, outline, other outline), narrowest first.
-    Faces that meet in a corner are no width: along the same outline the way round must be 5 times the width."""
-    a = np.vstack([G.Edges(f)[0] for f in flat])
-    b = np.vstack([G.Edges(f)[1] for f in flat])
-    owner = np.concatenate([np.full(len(f), i) for i, f in enumerate(flat)])
-    size = np.hypot(*(b - a).T)
-    keep = size > 1e-9
-    starts = np.concatenate([np.concatenate([[0.0], np.cumsum(np.hypot(*(np.roll(f, -1, 0) - f).T))[:-1]]) for f in flat])
-    a, b, owner, size, starts = a[keep], b[keep], owner[keep], size[keep], starts[keep]
-    d = b - a
-    normal = np.column_stack([-d[:, 1], d[:, 0]]) / size[:, None] * (1.0 if inward else -1.0)
-    total = np.array([np.sum(np.hypot(*(np.roll(f, -1, 0) - f).T)) for f in flat])
-    pts, seg, along = [], [], []
-    for i in range(len(a)):
-        n = max(1, int(math.ceil(size[i] / step)))
-        for k in range(n):
-            t = (k + 0.5) / n
-            pts.append(a[i] + t * d[i])
-            seg.append(i)
-            along.append(starts[i] + t * size[i])
-    pts, seg, along = np.array(pts), np.array(seg), np.array(along)
-    l2 = size ** 2
-    rows = []
-    for i in range(0, len(pts), 512):
-        p, s = pts[i:i + 512], seg[i:i + 512]
-        t = np.clip(((p[:, None, 0] - a[None, :, 0]) * d[None, :, 0] + (p[:, None, 1] - a[None, :, 1]) * d[None, :, 1]) / l2, 0, 1)
-        qx, qy = a[None, :, 0] + t * d[None, :, 0] - p[:, None, 0], a[None, :, 1] + t * d[None, :, 1] - p[:, None, 1]
-        w = np.hypot(qx, qy)
-        ahead = qx * normal[s][:, None, 0] + qy * normal[s][:, None, 1]
-        facing = normal[s] @ normal.T < -0.5
-        way = np.abs(starts[None] + t * size[None] - along[i:i + 512][:, None])
-        way = np.minimum(way, total[owner][None] - way)
-        same = owner[s][:, None] == owner[None]
-        w = np.where(facing & (ahead > 0.7 * w) & (w > 1e-9) & (~same | (way > 5 * w)), w, np.inf)
-        k = np.argmin(w, axis=1)
-        r = np.arange(len(p))
-        for j in np.nonzero(np.isfinite(w[r, k]))[0]:
-            rows.append((float(w[j, k[j]]), float(p[j, 0]), float(p[j, 1]), float(p[j, 0] + qx[j, k[j]]),
-                         float(p[j, 1] + qy[j, k[j]]), int(owner[s[j]]), int(owner[k[j]])))
-    rows.sort()
-    if not rows:
-        return rows
-    mid = np.array([[(r[1] + r[3]) / 2, (r[2] + r[4]) / 2] for r in rows])
-    ok = G.Inside(mid, flat) == inward
-    return [r for r, good in zip(rows, ok) if good]
+def Widths(flat, inward, most, step=0.1):
+    """For each place along the outlines: the distance across the opening (inward) or across the material (not inward) to the
+    boundary on the other side, as far as it is no more than most. Rows of (width, x, y, x on the other side, y, outline,
+    other outline), narrowest first. To another outline the plain distance counts. Along the same outline only faces that look
+    at each other and sharp corners count, and the way round must be 5 times the width, so faces that meet in a corner are no
+    width; for openings at least 3 mm, or the tip of any sharp corner would be too narrow."""
+    out = []
+    edges = [G.Edges(f) for f in flat]
+    lo = [f.min(axis=0) - most for f in flat]
+    hi = [f.max(axis=0) + most for f in flat]
+    for i, (a, b) in enumerate(edges):
+        d = b - a
+        size = np.hypot(*d.T)
+        starts = np.concatenate([[0.0], np.cumsum(size)])
+        total = starts[-1]
+        # sample points: along the edges, and the corners
+        pts, seg, along = [], [], []
+        for k in np.nonzero(size > 1e-9)[0]:
+            t = (np.arange(max(1, int(math.ceil(size[k] / step)))) + 0.5) / max(1, int(math.ceil(size[k] / step)))
+            pts.append(a[k] + t[:, None] * d[k])
+            seg.append(np.full(len(t), k))
+            along.append(starts[k] + t * size[k])
+        pts, seg, along = np.vstack(pts), np.concatenate(seg), np.concatenate(along)
+        unit = d / np.maximum(size, 1e-12)[:, None]
+        before = np.roll(unit, 1, axis=0)
+        sharp = np.nonzero(np.abs(np.arctan2(before[:, 0] * unit[:, 1] - before[:, 1] * unit[:, 0], np.sum(before * unit, axis=1))) > 0.25)[0]
+        every = np.vstack([pts, a[sharp]])
+        if not inward:                                                        # to the other outlines
+            other = [k for k in range(len(flat)) if k != i and np.all(lo[i] < flat[k].max(axis=0)) and np.all(hi[i] > flat[k].min(axis=0))]
+            for k in other:
+                w, _, q = G.ToSegments(every, *edges[k])
+                for r in np.nonzero(w <= most)[0]:
+                    out.append((float(w[r]), float(every[r, 0]), float(every[r, 1]), float(q[r, 0]), float(q[r, 1]), i, k))
+        # within the same outline
+        normal = np.column_stack([-unit[:, 1], unit[:, 0]]) * (1.0 if inward else -1.0)
+        l2 = np.maximum(size ** 2, 1e-18)
+        rows = []
+        for corner, p0, s0, at0 in ((False, pts, seg, along), (True, a[sharp], sharp, starts[sharp])):
+            for c in range(0, len(p0), 512):
+                p, s = p0[c:c + 512], s0[c:c + 512]
+                t = np.clip(((p[:, None, 0] - a[None, :, 0]) * d[None, :, 0] + (p[:, None, 1] - a[None, :, 1]) * d[None, :, 1]) / l2, 0, 1)
+                qx, qy = a[None, :, 0] + t * d[None, :, 0] - p[:, None, 0], a[None, :, 1] + t * d[None, :, 1] - p[:, None, 1]
+                w = np.hypot(qx, qy)
+                way = np.abs(starts[None, :-1] + t * size[None] - at0[c:c + 512][:, None])
+                ok = (np.minimum(way, total - way) > np.maximum(5 * w, 3.0 if inward else 0.0)) & (w <= most) & (w > 1e-9) & (size[None] > 1e-9)
+                if not corner:
+                    ahead = qx * normal[s][:, None, 0] + qy * normal[s][:, None, 1]
+                    ok &= (normal[s] @ normal.T < -0.5) & (ahead > 0.7 * w)
+                w = np.where(ok, w, np.inf)
+                k = np.argmin(w, axis=1)
+                for r in np.nonzero(np.isfinite(w[np.arange(len(p)), k]))[0]:
+                    rows.append((float(w[r, k[r]]), float(p[r, 0]), float(p[r, 1]), float(p[r, 0] + qx[r, k[r]]),
+                                 float(p[r, 1] + qy[r, k[r]]), i, i))
+        if rows:
+            near = [flat[k] for k in range(len(flat)) if k == i or (np.all(lo[i] < flat[k].max(axis=0)) and np.all(hi[i] > flat[k].min(axis=0)))]
+            mid = np.array([[(r[1] + r[3]) / 2, (r[2] + r[4]) / 2] for r in rows])
+            out += [r for r, good in zip(rows, G.Inside(mid, near) == inward) if good]
+    return sorted(out)
 
 
 def SmallestSpan(pts):
@@ -198,7 +212,7 @@ def CheckOutlines(outlines, limits, what="opening"):
         return out
 
     spans = [(SmallestSpan(f), i) for i, f in enumerate(flat)]
-    openings = FacingWidths(flat, True)
+    openings = Widths(flat, True, limits["OpeningWarn"])
     w, x, y = min(spans)[0], *G.Centroid(flat[min(spans)[1]])
     if openings and openings[0][0] < w:
         w, x, y = openings[0][:3]
@@ -208,12 +222,21 @@ def CheckOutlines(outlines, limits, what="opening"):
     elif w < limits["OpeningWarn"]:
         out.append(Finding("warn", "An opening is only %.2f mm wide %s. It may print closed." % (w, At(x, y)), x, y))
 
-    bridges = FacingWidths(flat, False)
-    if bridges:
-        w, x, y = bridges[0][:3]
-        run = 0.1 * sum(1 for r in bridges if r[5] == bridges[0][5] and r[6] == bridges[0][6] and r[0] <= 1.25 * w)
-        if bridges[0][5] == bridges[0][6]:
-            run /= 2                                                          # both sides belong to the same outline
+    # every bridge by itself: the narrowest one, and the most slender one if that is another
+    bridges = {}
+    for r in Widths(flat, False, max(limits["BridgeWarn"], 2 * limits["RefuseR"] / limits["BridgeSlender"])):
+        if r[5] <= r[6]:
+            bridges.setdefault((r[5], r[6]), []).append(r)
+    found = []
+    for (i, j), rows in bridges.items():
+        run = 0.1 * sum(1 for r in rows if r[0] <= 1.25 * rows[0][0]) * (0.5 if i == j else 1.0)    # one outline has both sides
+        found.append((rows[0][0], run, rows[0][1], rows[0][2]))
+    told = []
+    for b in (min(found), max(found, key=lambda b: b[1] / b[0])) if found else ():
+        w, run, x, y = b
+        if b in told:
+            continue
+        told.append(b)
         if w < limits["BridgeMin"]:
             out.append(Finding("refuse", "The bridge between two openings is only %.2f mm wide %s. It needs at least %.2f." % (
                 w, At(x, y), limits["BridgeMin"]), x, y))
@@ -247,11 +270,11 @@ def CheckReach(outlines, limits):
     return r, out
 
 
-def Unit(drawing, limits):
+def Unit(drawing, limits, layers=None):
     """(name or "", mm per unit or None, size in the file's numbers, finding or None): what the file says its numbers are,
-    and whether that fits."""
+    and whether that fits the size of what gets cut. layers: the names of the layers that are cut; None for all."""
     import dxf_reader
-    segs = drawing.AllSegments()
+    segs = [s for name, items in drawing.Layers.items() if layers is None or name in layers for s in items] or drawing.AllSegments()
     xy = np.array([[s[0], s[1]] for s in segs] + [[s[2], s[3]] for s in segs])
     size = float(np.max(xy.max(axis=0) - xy.min(axis=0)))
     if drawing.UnitCode == 0:
@@ -261,19 +284,18 @@ def Unit(drawing, limits):
     name, scale = dxf_reader.UnitNames[drawing.UnitCode]
     mm = size * scale
     odd = None
-    if mm <= limits["InchSize"]:
-        odd = Finding("warn", "The file says %s, but the drawing is only %.2f mm across. In inches it would be %.1f mm." % (
-            name, mm, size * 25.4))
+    if mm <= limits["SmallSize"]:
+        odd = Finding("warn", "The file says %s, but then the openings are only %.2f mm across." % (name, mm))
     elif mm > 4 * limits["RefuseR"] and size <= 4 * limits["RefuseR"]:
-        odd = Finding("warn", "The file says %s, but then the drawing is %.0f mm across. In mm it would be %.1f mm." % (
-            name, mm, size))
+        odd = Finding("warn", "The file says %s, but then the openings are %.0f mm across." % (name, mm))
     return name, scale, size, odd
 
 
 def CheckPair(sets, contacts, limits):
     """P over N. sets: {"P": [(name, outlines), ...], "N": ...}; contacts: the same with contact zones that must stay bare.
-    Returns (devices, findings); a device is (P name, N name, P opening, N opening, overlap area, x, y)."""
-    out, devices = [], []
+    Returns (overlaps, findings); an overlap is (device number from 0, P name, N name, overlap area, x, y). Overlaps of
+    different stencils at the same place are one device, as with two P stencils over one N."""
+    out, devices, places = [], [], []
     flat = {p: [(name, [G.Flatten(o) for o in outlines]) for name, outlines in sets[p]] for p in ("P", "N")}
     met = {"P": set(), "N": set()}
     for pn, pf in flat["P"]:
@@ -285,11 +307,14 @@ def CheckPair(sets, contacts, limits):
                     area = G.SharedArea([p], [n])
                     if area > 0.05:
                         lo, hi = np.maximum(p.min(0), n.min(0)), np.minimum(p.max(0), n.max(0))
-                        devices.append((pn, nn, i, j, area) + tuple((lo + hi) / 2))
+                        same = next((d[0] for d, l, h in places if (d[1], d[2]) != (pn, nn) and np.all(np.minimum(h, hi) > np.maximum(l, lo))
+                                     and np.prod(np.minimum(h, hi) - np.maximum(l, lo)) > 0.5 * min(np.prod(h - l), np.prod(hi - lo))), None)
+                        number = same if same is not None else 1 + max([d[0] for d in devices], default=-1)
+                        devices.append((number, pn, nn, area) + tuple((lo + hi) / 2))
+                        places.append((devices[-1], lo, hi))
                         met["P"].add((pn, i))
                         met["N"].add((nn, j))
     for pol, other in (("P", "N"), ("N", "P")):
-        rest = [(name, f) for name, fs in flat[other] for f in fs]
         for name, fs in flat[pol]:
             for i, f in enumerate(fs):
                 c = G.Centroid(f)

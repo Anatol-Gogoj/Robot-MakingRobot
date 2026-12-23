@@ -8,6 +8,7 @@ import os
 import unittest
 
 from helpers import FlowCase, M, MaskId, Script, Tool, W
+import dxf_reader
 import mask_frame
 import mask_library as L
 
@@ -62,9 +63,21 @@ class Refusals(Real):
         marks["Polarity"]["X"] = -10.0
         self.Fails("letters do not lie", Marks=marks)
 
+    def test_letters_keep_their_distance_from_an_edge(self):
+        marks = copy.deepcopy(self.Frame["Marks"])
+        marks["Polarity"]["X"] -= 6.0
+        self.Fails("letters (come within|do not lie)", Marks=marks)
+
+    def test_a_number_that_does_not_fit(self):
+        self.Fails("too long for its place", job=dict(Lines=["123456", "R1"]))
+
     def test_two_readers_that_disagree(self):
-        dxf = self.Draw("a.dxf", [W.Box(0, 0, 9, 9)])
-        self.Fails("Two DXF readers disagree", job=dict(Dxf=dxf, DxfTotals=dict(Length=30.0, Size=9.0, Center=[4.5, 4.5])))
+        """The same length and size, but an arc that bulges the other way."""
+        dxf = self.Draw("a.dxf", [W.Box(0, 0, 9, 9), [[2.0, 4.0, 0.5], [7.0, 4.0, 0.5]]])
+        lines = [[float(v) for v in x] for x in dxf_reader.ReadDxf(dxf).AllSegments()]
+        k = next(i for i, x in enumerate(lines) if abs(x[4]) > 0.1)
+        lines[k][4] *= -1
+        self.Fails("Two DXF readers disagree", job=dict(Dxf=dxf, DxfLines=lines))
 
 
 class FrameFromStep(Real):
@@ -76,7 +89,7 @@ class FrameFromStep(Real):
         # the mask above carries marks on its left tabs; this frame has its own on the right ones
         frame = {k: v for k, v in M.FrameData(self.Frame).items() if k not in ("Recorded", "NotForPrint", "About")}
         frame.update(Name="lab", Version="7", Base="step", File="blank.step", Marks=dict(
-            Polarity=dict(frame["Marks"]["Polarity"], X=55.0), Design=dict(frame["Marks"]["Design"], X=52.6, Width=9.0)))
+            frame["Marks"], Polarity=dict(frame["Marks"]["Polarity"], X=55.5), Design=dict(frame["Marks"]["Design"], X=54.0, Width=8.2)))
         path = os.path.join(self.Dir, "frame.json")
         with open(path, "w") as f:
             json.dump(frame, f)

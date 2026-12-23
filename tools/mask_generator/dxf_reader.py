@@ -14,6 +14,7 @@ UnitNames = {1: ("inch", 25.4), 2: ("feet", 304.8), 4: ("mm", 1.0), 5: ("cm", 10
 # written beside the geometry and never part of it
 Notes = {"TEXT", "MTEXT", "DIMENSION", "ARC_DIMENSION", "LEADER", "MULTILEADER", "MLEADER", "POINT", "ATTDEF", "ATTRIB",
          "VIEWPORT", "HATCH", "TOLERANCE", "ACAD_TABLE", "IMAGE", "WIPEOUT", "XLINE", "RAY"}
+Readable = {"LINE", "CIRCLE", "ARC", "LWPOLYLINE", "POLYLINE", "ELLIPSE", "SPLINE"}
 
 
 class DxfError(ValueError):
@@ -261,7 +262,8 @@ def Flat(body, what, seen):
         raise DxfError("The DXF is not flat: its lines lie at different heights (z).")
 
 
-def Geometry(items, blocks, tol, drawing, place, layer0, depth, heights):
+def Geometry(items, blocks, tol, drawing, place, layer0, depth, heights, loose):
+    """loose(layer): True for a layer that is not cut; what cannot be read there is left out instead of refused."""
     i = 0
     while i < len(items):
         kind, body = items[i]
@@ -276,13 +278,20 @@ def Geometry(items, blocks, tol, drawing, place, layer0, depth, heights):
         if layer == "0" and layer0 is not None:
             layer = layer0                               # layer 0 inside a block takes the layer of the insert
         segs = None
+        free = kind != "INSERT" and loose(layer)
+        if free and kind not in Readable:
+            drawing.Skipped[kind] = drawing.Skipped.get(kind, 0) + 1
+            continue
+        level = set() if free else heights
+        if First(body, 60, "0") == "1" and not free:
+            raise DxfError("The DXF holds a hidden %s on layer %s. Show or delete the hidden objects, and export again." % (kind, layer))
         if kind == "LINE":
-            Flat(body, kind, heights)
+            Flat(body, kind, level)
             segs = [tuple(Value(body, c, kind) for c in (10, 20, 11, 21)) + (0.0,)]
             if math.hypot(segs[0][2] - segs[0][0], segs[0][3] - segs[0][1]) < 1e-9:
                 segs = []
         elif kind in ("CIRCLE", "ARC"):
-            Flat(body, kind, heights)
+            Flat(body, kind, level)
             r = Value(body, 40, kind)
             if r <= 0:
                 raise DxfError("A %s in the DXF has no radius." % kind)
@@ -290,7 +299,7 @@ def Geometry(items, blocks, tol, drawing, place, layer0, depth, heights):
             a1 = math.radians(Value(body, 51, kind)) if kind == "ARC" else 2 * math.pi
             segs = ArcSegments(Value(body, 10, kind), Value(body, 20, kind), r, a0, a1)
         elif kind == "LWPOLYLINE":
-            Flat(body, kind, heights)
+            Flat(body, kind, level)
             pts = []
             for c, v in body:
                 if c == 10:
@@ -308,14 +317,14 @@ def Geometry(items, blocks, tol, drawing, place, layer0, depth, heights):
             while i < len(items) and items[i][0] == "VERTEX":
                 v = items[i][1]
                 if not int(Value(v, 70, "VERTEX", 0.0)) & 16:        # a spline frame's control point is not on the line
-                    Flat(v, "VERTEX", heights)
+                    Flat(v, "VERTEX", level)
                     pts.append((Value(v, 10, "VERTEX"), Value(v, 20, "VERTEX"), Value(v, 42, "VERTEX", 0.0)))
                 i += 1
             if i < len(items) and items[i][0] == "SEQEND":
                 i += 1
             segs = PolySegments(pts, flags & 1)
         elif kind == "ELLIPSE":
-            Flat(body, kind, heights)
+            Flat(body, kind, level)
             segs = EllipseSegments(body, tol)
         elif kind == "SPLINE":
             segs = SplineSegments(body, tol)
@@ -340,7 +349,7 @@ def Geometry(items, blocks, tol, drawing, place, layer0, depth, heights):
                                        Value(body, 10, kind), Value(body, 20, kind)))
                     if back:
                         p = p.Then(Placing(-1, 0, 0, 1))
-                    Geometry(inner, blocks, tol, drawing, p.Then(place), layer, depth + 1, heights)
+                    Geometry(inner, blocks, tol, drawing, p.Then(place), layer, depth + 1, heights, loose)
             continue
         elif kind in Notes or kind in ("SEQEND",):
             drawing.Skipped[kind] = drawing.Skipped.get(kind, 0) + 1
@@ -354,8 +363,8 @@ def Geometry(items, blocks, tol, drawing, place, layer0, depth, heights):
             drawing.Layers.setdefault(layer, []).extend(place.Segment(s) for s in segs)
 
 
-def ReadDxf(path):
-    """The Drawing in the file, in the file's own units."""
+def ReadDxf(path, loose=lambda layer: False):
+    """The Drawing in the file, in the file's own units. loose(layer): True for a layer that is not cut."""
     sections = Sections(Pairs(path))
     if "ENTITIES" not in sections:
         raise DxfError("The DXF holds no drawing (no ENTITIES section).")
@@ -379,7 +388,8 @@ def ReadDxf(path):
             blocks[name][1].append((kind, body))
     # curve tolerance in the file's units
     tol = CurveTol / UnitNames.get(d.UnitCode, ("", 1.0))[1]
-    Geometry(Entities(sections["ENTITIES"]), blocks, tol, d, Placing(), None, 0, set())
+    Geometry(Entities(sections["ENTITIES"]), blocks, tol, d, Placing(), None, 0, set(),
+             lambda layer: layer in d.Hidden or loose(layer))
     if not d.Layers:
         raise DxfError("The DXF holds no lines, arcs or outlines.")
     return d
