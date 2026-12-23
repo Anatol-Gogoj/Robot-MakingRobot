@@ -427,17 +427,21 @@ the base, 198 x 102 mm. The split fixes the camera arm's angle by pin holes 35.8
   5.5 mm of thread in the holder. The sensor's long side is along the laser line. A cap closes the tube behind the
   camera.
 - **Focus.** An M4 screw through the cap moves the sled +-4 mm along the camera's axis, against a spring. One turn is
-  0.7 mm, and the cap has marks every 1/8 turn (0.09 mm). An M4 clamp screw from above locks it. Focus with the cap on
-  and the clamp loose, watching the picture, and end with a clockwise turn. Then tighten the clamp and look again. By
-  design the clamp does not move the sled along the axis, but no print has shown it.
+  0.7 mm, and the cap has marks every 1/8 turn (0.09 mm). **Clockwise pulls the camera away from the sample.
+  Counterclockwise lets the spring push it toward the sample.** The wrong way can lose both lines. An M4 clamp screw
+  from above locks it. Focus with the cap on and the clamp loose, watching the picture, and end with a clockwise turn.
+  Then tighten the clamp and look again. By design the clamp does not move the sled along the axis, but no print has
+  shown it.
 - **Aim of the lens.** Its axis is drawn through the spot. Errors in the prints and the parts, nearly all assumed, can
   put the lines off the axis by about +-0.9 mm as a root sum of squares, and +-2.3 mm at the worst. The lens's axis
   alone is +-0.7 and +-1.7. That is more than the 0.5 mm wanted, so center the lines with the stage height, which
   moves them 1.66 mm per mm, and only then focus. The stage reaches 1.5 mm of line shift one way and 2.7 mm the other
   (1.0 with the slab N1), so not every worst case. This has a price: the film also moves 1.79 mm along the beam per
-  mm, off the waist. At +-0.9 mm the line gets 1.4 times as wide. The shims can bring the waist back only if the
-  lens's own focal length has not used up their range. The middle of the picture is not exactly the lens's axis: a
-  sensor 0.15 mm off behind the lens puts them 0.30 mm apart on the film.
+  mm, off the waist. At +-0.9 mm the line gets 1.4 times as wide. Keep the line under twice its sharp width, which is
+  about 0.9 mm of stage height either way from the waist. If centering needs more, move the waist with the shims, as
+  far as the lens's own focal length has left them range. Or take the lens spacer off, turn it by 180 deg and try
+  again: that may reverse its share of the tilt. The middle of the picture is not exactly the lens's axis: a sensor
+  0.15 mm off behind the lens puts them 0.30 mm apart on the film.
 - **Stage.** Three M4 screws with springs under the stage, reached from above, outside the arms. From the nominal
   height the stage goes 0.9 mm up and 1.6 mm down, so the 1 mm slab N1 on its slide also reaches the film height.
   Slides go in from either end, with the end gate off. Two slides with a 5 mm gap carry a cover glass, and nothing
