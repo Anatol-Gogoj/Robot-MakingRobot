@@ -159,6 +159,6 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="18" y="231.19" font-size="3">+/-0.1). Nibble inside the line and file to it, corners too, then try the inlet. Two M3 countersunk screws with nuts, 0.5 Nm at most. Its breaker end</text>
 <text x="18" y="235.39" font-size="3">goes toward the right wall (u high), its C14 socket toward the gland.</text>
 <text x="18" y="240.59" font-size="3">5. BEFORE CUTTING, measure the F0 fuse holder and one flag connector fitted on a tab: by the drawings 3.2 is left between them (ESTIMATE; under 2</text>
-<text x="18" y="244.79" font-size="3">fails); and one real corner bracket, its leg (3.5 assumed) and its hole's place (10 from the corner assumed): the inlet passes the back right one by</text>
-<text x="18" y="248.99" font-size="3">3.5.</text>
+<text x="18" y="244.79" font-size="3">fails); and one real corner bracket: its width (17 assumed; 20 at most, or the supply's cover meets it at four places), its leg (3.5 assumed) and its</text>
+<text x="18" y="248.99" font-size="3">hole's place (10 from the corner assumed): the inlet passes the back right one by 3.5.</text>
 </svg>
