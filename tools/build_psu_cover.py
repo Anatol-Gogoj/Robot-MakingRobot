@@ -66,7 +66,7 @@ RuleAir, RuleFilmAir, RuleWall, RuleLap, RuleOpen = 10.0, 3.0, 3.0, 10.0, 4.0   
 RuleInsert, RuleGap, RuleLow, RuleUnder = 5.0, 2.0, 30.0, 5.0                      # the control box lead, 2026-12-23
 RuleArea = 2800.0                  # mm2 open on each side (issue 581: 28 cm2)
 RuleHeightSum = 26.6               # 12 standoff + 1.6 board + 10 air + 3 wall (issue 581)
-RuleFanBar = 2.0                   # the bars in front of the fans
+RuleFanBar, RuleFanBarLong = 2.0, 30.0             # the bars in front of the fans, and their free length (the control box lead)
 RuleFanArea = 1000.0               # mm2 of them straight in front of each fan, which stands 1 mm off
 RuleAbove, RuleAround = 4.0, 1.0
 FrontBracket = "mid ring corner, front right"      # the one bracket that comes out for the hood
@@ -280,8 +280,9 @@ class Model:
             b = s["box"]
             out.append((s["label"] or s["key"] or s["block"] + " rail", (b[0], b[1], 0.0, b[2], b[3], s["top"])))
         f, mid, up = W.Frame, W.MidF0 - W.LoDeck, W.UpPlate0 - W.LoDeck
-        for name, z0, z1 in (("bottom ring", 0.0, f), ("mid ring", mid, up)):
-            out += [(name + ", front", (0.0, 0.0, z0, f, W.BoxW, z1)), (name + ", right", (0.0, W.BoxW - f, z0, W.BoxD, W.BoxW, z1))]
+        v = self.g["sizes"]
+        for name, z0, z1, a, b in (("bottom ring", 0.0, f, 0.0, 0.0), ("mid ring", mid, up, v["RingFrontIn"], v["RingRightIn"])):
+            out += [(name + ", front", (a, 0.0, z0, f + a, W.BoxW, z1)), (name + ", right", (0.0, W.BoxW - f - b, z0, W.BoxD, W.BoxW - b, z1))]
         out.append(("post, front right", (0.0, W.BoxW - f, f, f, W.BoxW, mid)))
         out.append(("upper plate", (0.0, 0.0, up, W.BoxD, W.BoxW, up + W.UpPlateT)))
         for name, b in W.CornerBrackets():
@@ -478,8 +479,8 @@ def Checks(m, only=None):
                         least = min(least, (gap, k))
         Say("ribs", least[0] >= RuleWall - 1e-3, "thinnest bar between two openings: %.2f (%s), %.0f wanted" % (least + (RuleWall,)))
         long_ = max([Dims(f)[1] for f in slots["right"]] or [0.0])
-        Say("ribs", fanBar >= RuleFanBar - 1e-3 and long_ <= 65.0, "thinnest bar in front of the fans, behind the panel's guards: %.2f, %.0f "
-            "wanted, %.0f long, 65 at most" % (fanBar, RuleFanBar, long_))
+        Say("ribs", fanBar >= RuleFanBar - 1e-3 and long_ <= RuleFanBarLong, "thinnest bar in front of the fans, behind the panel's guards: %.2f, %.0f "
+            "wanted, %.0f long between uprights, %.0f at most" % (fanBar, RuleFanBar, long_, RuleFanBarLong))
     if Run("wall"):
         # the same openings must show just under the wall's outer face and just under the depth RuleWall: any other
         # difference is a spot where the wall is thinner than RuleWall
@@ -943,6 +944,11 @@ def Report(m, results, final):
               "Room to the walls:", "  front %.1f, back %.1f, left %.1f, right %.1f. Where that is less than 10, turn the film's edge up along the "
               "inside of the wall, and of the tongue: never into the joint between the pieces." % tuple(a)]
     foot = B.LaneTall + B.WayClear
+    most = B.Value("Width")
+    while most < 140.0 and not B.CoverOutside(m.room, dict(v, Width=most, RightGap=None), m.caps, m.d)["ringOff"]:
+        most += 0.1
+    lines += ["", "With what sticks out, a board up to about %.0f wide lets the hood pass the mid ring. For a wider one the ring comes off."
+              % (most - 0.1 + max(0.0, v["PastLeft"]) + max(0.0, v["PastRight"]))]
     lines += ["", "How it goes together:",
               "  1. Cord out, plug in sight, 10 minutes, then measure each large capacitor: under 5 V.",
               "  2. Upper plate off, with all that stands on it. " + ("The mid ring off too: this board leaves the hood no way past it."
@@ -950,6 +956,8 @@ def Report(m, results, final):
               "  3. Film on the base plate, board on its standoffs, its wires on.",
               "  4. Hood: " + ("straight down." if g["ringOff"] else "lower it %.0f to the left of its place until its foot is %.0f over the plate, "
               "just over the wires beside K2 and K3. Move it %.0f right, then down." % (B.PadT, foot, B.PadT)),
+              "     First pull the fans' lead pair at the front right corner aside. If the hood touches the ring, stop: loosen the ring or take it",
+              "     off. Never file or bend the final cover.",
               "  5. Terminal cover: straight down over the wires and the hood's tongue.",
               "  6. Four M3 x 6 from under the base plate.",
               "  7. Bracket and upper plate back, hatch on, then the panel with the fans.",
@@ -1100,6 +1108,11 @@ def SelfTest():
         m.fans[0].translate(P(0, 4.0, 0))
         return m
 
+    def RingIn():
+        m = Model()
+        m.g["sizes"]["RingRightIn"] = 1.0
+        return m
+
     def NearHatch():
         m = Model()
         m.fans[1].translate(P(3.0, 0, 0))
@@ -1119,6 +1132,7 @@ def SelfTest():
         ("a tongue of 8", "joint", lambda: Model(design={"Lap": 8.0})),
         ("a tongue with a notch", "joint", With("hood", cut=Bx(good.xs - 1, y0 + 3.1, 30, good.xs + 20, y0 + 8, 36))),
         ("ribs of 2", "ribs", lambda: Model(design={"Rib": 2.0})),
+        ("no upright across the fans", "ribs", lambda: Model(design={"CrossBar": 0.0})),
         ("bars of 1.5 in front of the fans", "ribs", lambda: Model(design={"RibFan": 1.5})),
         ("walls of 2.4", "wall", lambda: Model(design={"Wall": 2.4})),
         ("a thin spot in the roof", "wall", With("hood", cut=Bx(90, 220, H - 1, 110, 240, H + 1))),
@@ -1132,6 +1146,7 @@ def SelfTest():
         ("one fan 5 off the hood", "fan", FarFan),
         ("the second fan 3 further back, at the hatch", "fan", NearHatch),
         ("the mid ring's front right bracket left in", "way", With(bracketOut=None)),
+        ("a mid ring 1 further in on the right, taken for on", "way", RingIn),
         ("the hatch's pad 10 taller", "way", With("hood", add=Bx(good.pad[0], y1 - 1, good.padZ[1] - 1, good.pad[1], y1 + 5, good.padZ[1] + 10))),
         ("a tongue 1 further in", "way", With("hood", add=Bx(good.xs + 2, y1 - 8.0, 30, good.xs + 10, y1 - 6.0, 50))),
         ("a hatch without its rim", "hatch", lambda: Model(design={"HatchPlug": 0.2})),
