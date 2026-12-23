@@ -81,6 +81,7 @@ class Window:
         self.Waiting = self.Warned = False
         self.Folder = ""
         self.Files = (options.p, options.n, options.name)
+        M.Running.clear()
         self.Start()
         self.Root.after(50, self.Poll)
 
@@ -94,16 +95,19 @@ class Window:
 
     def Work(self, pFiles, nFiles, name):
         ui = WindowUi(self)
-        library, made = None, []
+        library, made, before = None, [], 0
         try:
             library = L.MaskLibrary(M.LibraryFolder(self.Options.library))
+            before = library.Data["Change"]
             made = M.Generate(ui, library, M.OpenFrame(library, self.Options.frame), pFiles, nFiles, name)
         except M.Cancelled:
             ui.Say("Stopped. Nothing was saved, and no ID was used.", "warn")
         except (M.Refused, L.LibraryError, mask_frame.FrameError) as e:
             ui.Say("%s\nNothing was saved." % e, "refuse")
         except Exception:
-            ui.Say("The tool itself failed. Nothing was saved. Please report this text:\n" + traceback.format_exc(), "refuse")
+            saved = library is not None and library.Data["Change"] != before
+            ui.Say("The tool itself failed. %s Please report this text:\n%s" % (
+                "The masks WERE saved in the library, with their IDs." if saved else "Nothing was saved.", traceback.format_exc()), "refuse")
         self.Inbox.put(("done", os.path.dirname(library.Path(made[0]["Step"])) if made else ""))
 
     # ---- the window's side
@@ -226,6 +230,7 @@ class Window:
             self.Write("Still working. Close again to stop anyway.", "warn")
             return
         self.Answers.put(None)
+        M.StopBuilds()
         self.Root.destroy()
 
 

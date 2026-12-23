@@ -3,6 +3,7 @@
 import os
 import shutil
 import tempfile
+import time
 import unittest
 
 import helpers                                             # first: it sets the import path
@@ -60,6 +61,29 @@ class Outlines(unittest.TestCase):
         self.Only([W.Box(0, 0, 10, 5), W.Box(0, 6.5, 10, 11)], "warn", "bridge")
         self.assertEqual(Levels([W.Box(0, 0, 10, 5), W.Box(0, 8, 10, 13)]), [])
 
+    def test_places_that_narrow_to_a_point(self):
+        P = lambda *q: [[x, y, 0.0] for x, y in q]
+        for name, o, what in (
+                ("corner to corner", [W.Box(0, 0, 5, 5), W.Box(5.6, 5.6, 10, 10)], "bridge"),
+                ("checkerboard", [W.Box(5.2 * i, 5.2 * j, 5.2 * i + 5, 5.2 * j + 5) for i in range(3) for j in range(3) if (i + j) % 2 == 0], "bridge"),
+                ("two tips", [P((-5, -3), (-0.1, 0), (-5, 3)), P((5, -3), (5, 3), (0.1, 0))], "bridge"),
+                ("a tip and an edge", [P((-5, -1), (-0.2, 0), (-5, 1)), W.Box(0, -5, 5, 5)], "bridge"),
+                ("pinched", [P((-6, -5), (0, -0.1), (6, -5), (6, 5), (0, 0.1), (-6, 5))], "opening")):
+            with self.subTest(name):
+                self.assertIn(("refuse", True), [(l, what in t) for l, t in Levels(o)])
+        for half in (2.6, 1.76):                             # one sharp corner is not a narrow opening
+            self.assertNotIn("refuse", [l for l, _ in Levels([P((0, 0), (10, -half), (10, half))])])
+
+    def test_slender_bridge_beside_a_narrower_short_one(self):
+        o = [W.Box(-30, 0, 30, 5), W.Box(-30, 7.1, 30, 12), W.Box(-5, 14.05, 5, 20)]
+        self.assertIn(("warn", True), [(l, "2.10 mm wide" in t) for l, t in Levels(o)])
+
+    def test_many_openings_take_seconds(self):
+        o = [np.array(W.Circle(3.6 * i, 3.6 * j, 1.0)) for i in range(12) for j in range(12)]
+        start = time.time()
+        C.CheckOutlines(o, C.Limits)
+        self.assertLess(time.time() - start, 20)
+
     def test_tongue(self):
         self.assertEqual(Levels([Fork(8, 8)]), [])
         self.Only([Fork(5, 17)], "warn", "tongue")
@@ -97,7 +121,7 @@ class Pair(unittest.TestCase):
     def test_overlap_area(self):
         devices, found = self.Check([W.Box(0, 0, 20, 10)], [W.Box(10, 0, 30, 10)])
         self.assertEqual(len(devices), 1)
-        self.assertAlmostEqual(devices[0][4], 100.0, places=2)
+        self.assertAlmostEqual(devices[0][3], 100.0, places=2)
         self.assertEqual(found, [])
 
     def test_no_overlap_and_no_contact(self):

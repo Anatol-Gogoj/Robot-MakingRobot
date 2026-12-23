@@ -111,8 +111,9 @@ class MaskLibrary:
         os.makedirs(self.Folder, exist_ok=True)
         self.File = os.path.join(self.Folder, "library.json")
         self.History = os.path.join(self.Folder, "history.jsonl")
-        self.Data = self._Read()
-        self._MarkUnfinished()
+        with Lock(self.File + ".lock"):
+            self.Data = self._Read()
+            self._MarkUnfinished(self.Data)
 
     # ---- reading
     @staticmethod
@@ -135,30 +136,28 @@ class MaskLibrary:
                 data.get("FormatVersion") if isinstance(data, dict) else "none"))
         return data
 
-    def _MarkUnfinished(self):
-        """A history line above the library's last change was written before a crash: say so in the history. The line that
-        says so has no number of its own, or it would look unfinished itself."""
+    def _MarkUnfinished(self, data):
+        """A history line above the library's last change was written before a crash: say so in the history, before a later
+        change hides it. The line that says so has no number of its own, or it would look unfinished itself."""
         if not os.path.exists(self.History):
             return
-        with Lock(self.File + ".lock"):
-            self.Data = self._Read()
-            with open(self.History, encoding="utf-8", errors="replace") as f:
-                text = f.read()
-            late, marked = set(), set()
-            for line in text.splitlines():
-                try:
-                    h = json.loads(line)
-                    if h.get("What") == "Unfinished":
-                        marked.add((h["Detail"]["Change"], h["Detail"]["Time"]))
-                    elif h["Change"] > self.Data["Change"]:
-                        late.add((h["Change"], h["Time"]))
-                except (ValueError, KeyError, TypeError):
-                    continue                             # a line cut off by the crash itself
-            if text and not text.endswith("\n"):
-                self._Append("\n")
-            for change, at in sorted(late - marked):
-                self._Append(json.dumps({"ChangeId": str(uuid.uuid4()), "Time": Now(), "By": "machine", "What": "Unfinished",
-                                         "Id": None, "Detail": {"Change": change, "Time": at}}) + "\n")
+        with open(self.History, encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        late, marked = set(), set()
+        for line in text.splitlines():
+            try:
+                h = json.loads(line)
+                if h.get("What") == "Unfinished":
+                    marked.add((h["Detail"]["Change"], h["Detail"]["Time"]))
+                elif h["Change"] > data["Change"]:
+                    late.add((h["Change"], h["Time"]))
+            except (ValueError, KeyError, TypeError):
+                continue                             # a line cut off by the crash itself
+        if text and not text.endswith("\n"):
+            self._Append("\n")
+        for change, at in sorted(late - marked):
+            self._Append(json.dumps({"ChangeId": str(uuid.uuid4()), "Time": Now(), "By": "machine", "What": "Unfinished",
+                                     "Id": None, "Detail": {"Change": change, "Time": at}}) + "\n")
 
     def _LastNumber(self, data):
         """The highest change number in the library or its history, so that a number is never used twice."""
@@ -237,6 +236,7 @@ class MaskLibrary:
             made = change(data)
             events = made if events is None else events
             if events:
+                self._MarkUnfinished(data)
                 number = self._LastNumber(data) + 1
                 if not os.path.exists(self.File):        # so that a history never stands alone, unless the library was lost
                     self._Write(self._Empty())
@@ -251,7 +251,7 @@ class MaskLibrary:
         copy: {"Record": ..., "Files": {record field: source path}}. voids: (ID, state, note) for masks this run replaces.
         Entries that are already in the library (same EntryId) are left alone, also in the history."""
         def Enter(data):
-            events = []
+            events, copies = [], []
             known = {r["EntryId"] for r in data["Designs"] + data["Masks"]}
             for item in designs:
                 r = item["Record"]
@@ -269,7 +269,7 @@ class MaskLibrary:
                         d["Number"] != r["Number"] for d in same):
                     raise LibraryError("Design number %d is taken: somebody else saved to the library meanwhile. Start again." %
                                        r["Number"])
-                self._Copy(item, "designs/%s/r%d" % (r["Design"], r["Revision"]))
+                copies.append((item, "designs/%s/r%d" % (r["Design"], r["Revision"])))
                 data["Designs"].append(r)
                 events.append({"What": "design added", "Id": None, "Detail": {"Design": r["Design"], "Revision": r["Revision"]}})
             for item in masks:
@@ -280,12 +280,14 @@ class MaskLibrary:
                     raise LibraryError("ID %s is already used in the library." % r["Id"])
                 if not any(d["Design"] == r["Design"] and d["Revision"] == r["Revision"] for d in data["Designs"]):
                     raise LibraryError("The library has no %s revision %d." % (r["Design"], r["Revision"]))
-                self._Copy(item, "masks/%s" % r["Id"])
+                copies.append((item, "masks/%s" % r["Id"]))
                 data["Masks"].append(r)
                 events.append({"What": "mask added", "Id": r["Id"], "Detail": {"Design": r["Design"], "Revision": r["Revision"]}})
             for maskId, state, note in voids:
                 if self._SetState(data, maskId, state, note):
                     events.append({"What": "mask " + state, "Id": maskId, "Detail": {"Note": note}})
+            for item, folder in copies:                    # only when nothing was refused
+                self._Copy(item, folder)
             return events
 
         self.Change(Enter, None)

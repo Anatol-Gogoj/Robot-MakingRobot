@@ -151,24 +151,36 @@ def Moved(outlines, motion):
 
 # ---------------------------------------------------------------- joining loose segments
 def Join(segments, tol=JoinTol):
-    """(outlines, problems). Order and direction of the segments do not matter. A problem is (text, x, y)."""
-    segs = [s for s in segments if math.hypot(s[2] - s[0], s[3] - s[1]) > tol or abs(s[4]) > 1.0]
-    if not segs:
-        return [], [("nothing but points", 0.0, 0.0)]
-    ends = np.array([[s[0], s[1]] for s in segs] + [[s[2], s[3]] for s in segs])
-    node, where = np.full(len(ends), -1), []
-    cells = {}
+    """(outlines, problems). Order and direction of the segments do not matter. A problem is (text, x, y). Ends that meet
+    exactly are joined first; only ends that are then still open are joined over a gap up to tol, so an outline of very short
+    lines stays as it is."""
+    exact = 1e-4
+    ends = np.array([[s[0], s[1]] for s in segments] + [[s[2], s[3]] for s in segments]).reshape(-1, 2)
+    n, node, where, cells = len(segments), np.full(2 * len(segments), -1), [], {}
     for i, (x, y) in enumerate(ends):
-        kx, ky = int(math.floor(x / tol)), int(math.floor(y / tol))
-        for cx in (kx - 1, kx, kx + 1):
-            for cy in (ky - 1, ky, ky + 1):
-                for j in cells.get((cx, cy), ()):
-                    if node[i] < 0 and math.hypot(where[j][0] - x, where[j][1] - y) <= tol:
-                        node[i] = j
+        kx, ky = int(math.floor(x / exact)), int(math.floor(y / exact))
+        for cell in ((cx, cy) for cx in (kx - 1, kx, kx + 1) for cy in (ky - 1, ky, ky + 1)):
+            for j in cells.get(cell, ()):
+                if node[i] < 0 and math.hypot(where[j][0] - x, where[j][1] - y) <= exact:
+                    node[i] = j
         if node[i] < 0:
             node[i] = len(where)
             where.append((x, y))
             cells.setdefault((kx, ky), []).append(int(node[i]))
+    keep = [i for i in range(n) if node[i] != node[i + n] or abs(segments[i][4]) > 1.0]           # no lines of zero length
+    if not keep:
+        return [], [("nothing but points", 0.0, 0.0)]
+    segs = [segments[i] for i in keep]
+    node = np.array([node[i] for i in keep] + [node[i + n] for i in keep])
+    count = np.bincount(node, minlength=len(where))
+    free = [k for k in range(len(where)) if count[k] == 1]
+    pairs = sorted((math.hypot(where[a][0] - where[b][0], where[a][1] - where[b][1]), a, b)
+                   for k, a in enumerate(free) for b in free[k + 1:] if abs(where[a][0] - where[b][0]) <= tol)
+    met = set()
+    for gap, a, b in pairs:
+        if gap <= tol and a not in met and b not in met:
+            met |= {a, b}
+            node[node == b] = a
     m, problems, seen, at = len(segs), [], {}, {}
     for i, s in enumerate(segs):
         a, b = int(node[i]), int(node[i + m])
@@ -209,8 +221,30 @@ def Join(segments, tol=JoinTol):
         if abs(Area(o)) < tol * tol:
             problems.append(("an outline without any area", o[0][0], o[0][1]))
         else:
-            out.append(Oriented(o))
+            out.append(Oriented(Simpler(o)))
     return out, problems
+
+
+def Simpler(outline, tol=FlatTol):
+    """The outline without corners that lie within tol of the straight line past them (a curve saved as very many lines)."""
+    n = len(outline)
+    straight = np.abs(outline[:, 2]) < 1e-9
+    if n < 16 or np.count_nonzero(straight) < 12:
+        return outline
+    # start at a corner that stays: the farthest one from the center
+    first = int(np.argmax(np.hypot(*(outline[:, :2] - outline[:, :2].mean(axis=0)).T)))
+    o = np.roll(outline, -first, axis=0)
+    straight = np.roll(straight, -first)
+    keep, last = [0], 0
+    for i in range(1, n):
+        a, b = o[last, :2], o[(i + 1) % n, :2]
+        d, between = b - a, o[last + 1:i + 1, :2] - a
+        size = math.hypot(*d)
+        flat = size > 1e-9 and np.all(straight[last:i + 1]) and np.max(np.abs(between[:, 0] * d[1] - between[:, 1] * d[0])) / size <= tol
+        if not flat or i - last > 200:
+            keep.append(i)
+            last = i
+    return o[keep] if len(keep) >= 3 else outline
 
 
 # ---------------------------------------------------------------- distances
@@ -282,6 +316,7 @@ class Shape:
         self.Centers = np.array([Centroid(f) for f in self.Flat])
         self.Center = (self.Areas @ self.Centers) / self.Areas.sum()
         self.Length = np.array([float(np.sum(np.hypot(*(np.roll(f, -1, 0) - f).T))) for f in self.Flat])
+        self.Points = [Samples(f, 0.5)[0] for f in self.Flat]
 
 
 def Centroid(pts):
@@ -295,17 +330,19 @@ def Off(a, b, motion=None, tol=SameTol):
     """Largest deviation of Shape a (after motion) from Shape b, or None when they do not match outline by outline."""
     if len(a.Flat) != len(b.Flat):
         return None
-    flat = [motion.Points(f) if motion else f for f in a.Flat]
-    centers = np.array([motion.Points(c[None])[0] for c in a.Centers]) if motion else a.Centers
+    m = motion or Motion()
+    centers = m.Points(a.Centers)
+    far = np.hypot(centers[:, None, 0] - b.Centers[None, :, 0], centers[:, None, 1] - b.Centers[None, :, 1])
+    near = (far <= 4 * tol + 0.01 * np.sqrt(b.Areas)[None]) & (
+        np.abs(a.Areas[:, None] - b.Areas[None]) <= tol * (a.Length[:, None] + b.Length[None]))
+    if not np.all(near.any(axis=1)) or not np.all(near.any(axis=0)):
+        return None
     left, worst = set(range(len(b.Flat))), 0.0
-    for i in range(len(flat)):
+    for i in range(len(a.Flat)):
         best = None
-        for j in sorted(left, key=lambda j: float(np.hypot(*(centers[i] - b.Centers[j])))):
-            if np.hypot(*(centers[i] - b.Centers[j])) > 4 * tol + 0.01 * math.sqrt(b.Areas[j]):
-                break
-            if abs(a.Areas[i] - b.Areas[j]) > tol * (a.Length[i] + b.Length[j]):
-                continue
-            d = Deviation(flat[i], b.Flat[j])
+        for j in sorted((j for j in np.nonzero(near[i])[0] if j in left), key=lambda j: far[i, j]):
+            d = max(float(np.max(ToSegments(m.Points(a.Points[i]), *Edges(b.Flat[j]))[0])),
+                    float(np.max(ToSegments(b.Points[j], *Edges(m.Points(a.Flat[i])))[0])))
             if d <= tol and (best is None or d < best[0]):
                 best = (d, j)
         if best is None:
@@ -320,17 +357,87 @@ def Same(a, b, tol=SameTol):
 
 
 def FindMotion(a, b, tol=SameTol):
-    """The simplest Motion that lays Shape a on Shape b, or None. A turn or a move is preferred to a mirror, and of several
-    turns that fit (a symmetric stencil) the smallest."""
+    """The simplest Motion that lays Shape a on Shape b, or None. A turn or a move is preferred to a mirror."""
+    plain, mirrored = FindMotions(a, b, tol)
+    return plain or mirrored
+
+
+def FindMotions(a, b, tol=SameTol):
+    """(the simplest Motion without a mirror that lays Shape a on Shape b, the simplest one with a mirror), each None when
+    there is none. A symmetric stencil has both. Of several turns that fit, the smallest."""
     if len(a.Flat) != len(b.Flat) or abs(a.Areas.sum() - b.Areas.sum()) > tol * (a.Length.sum() + b.Length.sum()):
-        return None
+        return None, None
     if np.any(np.abs(np.sort(a.Areas) - np.sort(b.Areas)) > tol * 2 * max(a.Length.max(), b.Length.max())):
-        return None
-    segA = np.vstack([Edges(f)[0] for f in b.Flat]), np.vstack([Edges(f)[1] for f in b.Flat])
+        return None, None
+    if np.any(np.abs(np.sort(a.Length) - np.sort(b.Length)) > 0.05 * b.Length.max()):
+        return None, None
+    reach = np.hypot(*(a.Centers - a.Center).T)
+    guesses = GuessByCenters if len(a.Flat) > 1 and reach.max() > 2.0 else GuessByOutline
+
+    def Plainness(m):
+        turn = min(abs(m.Deg), 180.0 - abs(m.Deg)) if m.Mirror else abs(m.Deg)
+        return round(turn, 1), round(abs(m.Deg), 1), math.hypot(m.Dx, m.Dy)
+
+    out = []
+    for mirror in (False, True):
+        found = [m for m in guesses(a, b, mirror, tol) if Off(a, b, m, tol) is not None]
+        best = min(found, key=Plainness) if found else None
+        # a turn that is zero within the tolerance is reported as a plain move
+        for deg in (0.0, 90.0, 180.0, -90.0) if best else ():
+            if abs((best.Deg - deg + 180.0) % 360.0 - 180.0) < 0.2:
+                m = Placed(a, b, deg, mirror)
+                if Off(a, b, m, tol) is not None:
+                    best = m
+                    break
+        out.append(best)
+    return tuple(out)
+
+
+def Placed(a, b, deg, mirror):
+    """The Motion with this turn that puts the center of Shape a on that of Shape b."""
+    c = Motion(deg, mirror).Points(a.Center[None])[0]
+    return Motion(deg, mirror, *(float(v) for v in b.Center - c))
+
+
+def GuessByCenters(a, b, mirror, tol):
+    """Motions that lay the centers of a's outlines on those of b's: one outline of a can only go to outlines of b with the
+    same area at the same distance from the middle, and that gives the turn."""
+    u, v = a.Centers - a.Center, b.Centers - b.Center
+    ru, rv = np.hypot(*u.T), np.hypot(*v.T)
+    fits = (np.abs(ru[:, None] - rv[None]) < 4 * tol) & (np.abs(a.Areas[:, None] - b.Areas[None]) <= tol * (a.Length[:, None] + b.Length[None]))
+    if not np.all(fits.any(axis=1)):
+        return []
+    far = np.nonzero(ru > 0.5 * ru.max())[0]
+    i = far[np.argmin(fits[far].sum(axis=1))]
+    p = Motion(0.0, mirror).Points(u)
+    out = []
+    for j in np.nonzero(fits[i])[0]:
+        deg = math.degrees(math.atan2(v[j, 1], v[j, 0]) - math.atan2(p[i, 1], p[i, 0]))
+        m = Placed(a, b, deg, mirror)
+        q = m.Points(a.Centers)
+        d = np.hypot(q[:, None, 0] - b.Centers[None, :, 0], q[:, None, 1] - b.Centers[None, :, 1])
+        k = np.argmin(d, axis=1)
+        if d[np.arange(len(k)), k].max() > 10 * tol or len(set(k.tolist())) < len(k):
+            continue
+        # the best turn for all centers together
+        w = b.Centers[k] - b.Center
+        q = q - b.Center
+        more = math.degrees(math.atan2(float(np.sum(q[:, 0] * w[:, 1] - q[:, 1] * w[:, 0])), float(np.sum(q * w))))
+        m = Placed(a, b, m.Deg + more, mirror)
+        if ru.max() < 10.0:                              # close centers give a poor turn: use the outlines themselves
+            pts, seg = np.vstack(a.Points), (np.vstack(b.Flat), np.vstack([Edges(f)[1] for f in b.Flat]))
+            m = Fit(pts[::len(pts) // 400 + 1], seg, m)[0]
+        out.append(m)
+    return out
+
+
+def GuessByOutline(a, b, mirror, tol):
+    """Motions for one outline, or for outlines around one middle: the turns at which their distances from it agree best."""
+    seg = np.vstack(b.Flat), np.vstack([Edges(f)[1] for f in b.Flat])
     step = max(0.25, a.Length.sum() / 1500)
-    ptsA = np.vstack([Samples(f, step)[0] for f in a.Flat])
-    ptsB = np.vstack([Samples(f, step)[0] for f in b.Flat])
+    ptsA, ptsB = (np.vstack([Samples(f, step)[0] for f in s.Flat]) for s in (a, b))
     few = ptsA[::len(ptsA) // 150 + 1]
+    rMax = max(np.max(np.hypot(*(ptsA - a.Center).T)), np.max(np.hypot(*(ptsB - b.Center).T))) + 1e-9
 
     def Spectrum(pts, center):
         d = pts - center
@@ -339,40 +446,21 @@ def FindMotion(a, b, tol=SameTol):
         np.add.at(h, (np.minimum((r / (rMax / 39.0)).astype(int), 39), (t * 2).astype(int) % 720), 1.0)
         return np.fft.rfft(h + np.roll(h, 1, axis=1) + np.roll(h, -1, axis=1), axis=1)
 
-    rMax = max(np.max(np.hypot(*(ptsA - a.Center).T)), np.max(np.hypot(*(ptsB - b.Center).T))) + 1e-9
-    found = []
-    for mirror in (False, True):
-        flip = Motion(0.0, mirror)
-        pts, center = flip.Points(ptsA), flip.Points(a.Center[None])[0]
-        score = np.fft.irfft(np.sum(np.conj(Spectrum(pts, center)) * Spectrum(ptsB, b.Center), axis=0), 720)
-        peaks = [k for k in range(720) if score[k] >= score[k - 1] and score[k] >= score[(k + 1) % 720]]
-        peaks = sorted(peaks, key=lambda k: -score[k])[:24]
-        for deg in [0.0, 90.0, 180.0, -90.0] + [k / 2.0 for k in peaks]:
-            m = Motion(deg, mirror, *(float(v) for v in b.Center - Motion(deg).Points(center[None])[0]))
-            m, rms = Fit(few, segA, m)                                        # with few points first: most guesses end here
-            if rms > 0.5:
-                continue
-            m, _ = Fit(ptsA, segA, m)
-            if Off(a, b, m, tol) is not None:
-                found.append(m)
-        if found:
-            break
-    if not found:
-        return None
+    flip = Motion(0.0, mirror)
+    score = np.fft.irfft(np.sum(np.conj(Spectrum(flip.Points(ptsA), flip.Points(a.Center[None])[0])) * Spectrum(ptsB, b.Center), axis=0), 720)
+    peaks = [k for k in range(720) if score[k] >= score[k - 1] and score[k] >= score[(k + 1) % 720]]
+    out = []
+    for deg in [0.0, 90.0, 180.0, -90.0] + [k / 2.0 for k in sorted(peaks, key=lambda k: -score[k])[:24]]:
+        m, rms = Fit(few, seg, Placed(a, b, deg, mirror))                      # with few points first: most guesses end here
+        if rms <= 0.5:
+            out.append(Fit(ptsA, seg, m)[0])
+    return out
 
-    def Plainness(m):
-        turn = min(abs(m.Deg), 180.0 - abs(m.Deg)) if m.Mirror else abs(m.Deg)
-        return round(turn, 1), round(abs(m.Deg), 1), math.hypot(m.Dx, m.Dy)
 
-    best = min(found, key=Plainness)
-    # a turn that is zero within the tolerance is reported as a plain move
-    for deg in (0.0, 90.0, 180.0, -90.0):
-        if abs((best.Deg - deg + 180.0) % 360.0 - 180.0) < 0.2:
-            c = Motion(deg, best.Mirror).Points(a.Center[None])[0]
-            m = Motion(deg, best.Mirror, *(float(v) for v in b.Center - c))
-            if Off(a, b, m, tol) is not None:
-                return m
-    return best
+def Likeness(p, q):
+    """0 to 1: the area two sets of flattened outlines share, over the area they cover together."""
+    shared = SharedArea(p, q, 0.1)
+    return shared / max(sum(abs(SignedArea(f)) for f in p) + sum(abs(SignedArea(f)) for f in q) - shared, 1e-9)
 
 
 def Fit(pts, seg, m):

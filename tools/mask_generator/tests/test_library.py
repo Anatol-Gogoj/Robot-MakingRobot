@@ -200,6 +200,22 @@ class Library(FlowCase):
         self.assertIn('{"cut\n', text)                     # the torn line is kept, the next entry starts on its own line
         self.assertEqual(text.count('"Unfinished"'), 1)
 
+    def test_crash_while_another_program_is_open(self):
+        """A crashed change is marked before the next change hides it, also when nobody starts the library again."""
+        self.Add()
+        with open(self.Library.History, "a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps({"Change": 2, "Time": "t", "By": "person", "What": "mask retired", "Id": "x", "Detail": {}}) + "\n")
+        self.Add(design="e-P", n=2, number=2)
+        self.assertEqual([(h.get("Change"), h["What"]) for h in self.History()][2:],
+                         [(2, "mask retired"), (None, "Unfinished"), (3, "design added"), (3, "mask added")])
+
+    def test_refused_save_copies_nothing(self):
+        self.Add()
+        d, m = self.Item(design="e-P", n=1, number=2)          # an ID that is there already
+        with self.assertRaises(L.LibraryError):
+            self.Library.Save([d], [m])
+        self.assertFalse(os.path.exists(self.Library.Path("designs/e-P")))
+
     def test_what_another_program_added_is_kept(self):
         self.Add()
         with open(self.Library.File, encoding="utf-8") as f:

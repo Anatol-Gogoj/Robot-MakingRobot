@@ -9,4 +9,4 @@ if not defined FcPython (
   exit /b 2
 )
 "%FcPython%" "%~dp0mask_generator.py" %*
-if errorlevel 2 pause
+if errorlevel 1 pause
