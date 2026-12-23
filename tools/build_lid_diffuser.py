@@ -452,7 +452,7 @@ def BomRows():
         ("PRINT", "FacePart", 1, "ASA, 0.4 mm nozzle", "print", PartFiles["FacePart"], "CHOSEN", "PRINT",
          "prints disc down, no support; drill the face holes through with a %.1f bit" % P["HoleD"]),
         ("PRINT", "Catch basin, no floor argon channel", 1, "PET-CF, 0.6 mm nozzle", "print",
-         "11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP", "CHOSEN", "PRINT",
+         "11-01_Catch_basin_242mm_v02_1pcs_N0.6_PET-CF.STEP", "CHOSEN", "PRINT",
          "written by tools/build_basin_no_argon.py"),
         ("TOOL", "Tap M10 x 1", 1, "-", "shop", "-", "ASSUMED", "STOCK FIRST", "the cup's fitting hole"),
     ]

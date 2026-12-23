@@ -62,7 +62,7 @@ if Here not in sys.path:
 # paths tried in order. The control box and operator panel are in CAD/13_control_box/ since #335.
 InputFiles = dict(
     TipCap=["CAD/10_dispense/10-10_Tip_cap_v03_assembly.step"],
-    Basin=["CAD/11_spin_coater/11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP"],
+    Basin=["CAD/11_spin_coater/11-01_Catch_basin_242mm_v02_1pcs_N0.6_PET-CF.STEP"],
     Diffuser=["CAD/11_spin_coater/11-10_Lid_diffuser_v02_assembly.step"],
     Elevator=["CAD/15_storage_towers/15-10_Belt_elevator_v04_assembly.step"],
     ControlBox=["CAD/13_control_box/13-00_Control_box_blocks_v01.step"],
