@@ -283,11 +283,6 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path d="M125.02 113.37 L125.51 113.09 L125.51 110.39 L125.02 110.68 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
 <path d="M122.61 111.98 L125.02 113.37 L125.02 110.68 L122.61 109.29 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M122.61 111.98 L125.02 113.37 L125.02 110.68 L122.61 109.29 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
-<path d="M52.55 141.17 L57.5 144.03 L91.43 124.43 L86.49 121.58 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M57.5 145.25 L91.43 125.66 L91.43 124.43 L57.5 144.03 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M57.5 145.25 L91.43 125.66 L91.43 124.43 L57.5 144.03 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
-<path d="M52.55 142.39 L57.5 145.25 L57.5 144.03 L52.55 141.17 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M52.55 142.39 L57.5 145.25 L57.5 144.03 L52.55 141.17 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
 <path d="M21.1 94.6 L21.6 94.89 L24.43 93.26 L23.93 92.97 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M21.6 97.66 L24.43 96.03 L24.43 93.26 L21.6 94.89 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M21.6 97.66 L24.43 96.03 L24.43 93.26 L21.6 94.89 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
@@ -897,11 +892,6 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path d="M261.02 100.83 L261.51 100.54 L261.51 97.85 L261.02 98.13 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
 <path d="M258.61 99.44 L261.02 100.83 L261.02 98.13 L258.61 96.75 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M258.61 99.44 L261.02 100.83 L261.02 98.13 L258.61 96.75 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
-<path d="M188.55 128.62 L193.5 131.48 L227.43 111.89 L222.49 109.03 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M193.5 132.71 L227.43 113.11 L227.43 111.89 L193.5 131.48 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M193.5 132.71 L227.43 113.11 L227.43 111.89 L193.5 131.48 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
-<path d="M188.55 129.85 L193.5 132.71 L193.5 131.48 L188.55 128.62 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
-<path d="M188.55 129.85 L193.5 132.71 L193.5 131.48 L188.55 128.62 Z" style="fill:#000;fill-opacity:0.3" stroke="none"/>
 <path d="M154.28 110.55 L197.11 135.28 L199.93 133.65 L157.1 108.92 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M197.11 138.54 L199.93 136.91 L199.93 133.65 L197.11 135.28 Z" style="fill:#DDDDDD;fill-opacity:1" stroke="#000" stroke-width="0.1" stroke-linejoin="round"/>
 <path d="M197.11 138.54 L199.93 136.91 L199.93 133.65 L197.11 135.28 Z" style="fill:#000;fill-opacity:0.14" stroke="none"/>
@@ -1273,7 +1263,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <circle cx="264.66" cy="95.02" r="0.45" fill="#000"/>
 <circle cx="269.3" cy="95.02" r="2.7" fill="#fff" stroke="#000" stroke-width="0.25"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: join the modules, panels (steps 9 and 10)</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-22, issues #408, #350, #527, #546 and #571, from tools/draw_box_assembly.py (numbers: draw_wiring.py, build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-23, issues #408, #350, #527, #546 and #571, from tools/draw_box_assembly.py (numbers: draw_wiring.py, build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 5 of 6</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">9  Upper module onto the lower one</text>
 <text x="10.7" y="135.79" font-size="2.6" text-anchor="middle" font-weight="bold">17</text>
@@ -1303,21 +1293,20 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="269.3" y="77.24" font-size="2.6" text-anchor="middle" font-weight="bold">13</text>
 <text x="269.3" y="95.97" font-size="2.6" text-anchor="middle" font-weight="bold">11</text>
 <text x="144" y="160.5" font-size="2.15">-</text>
-<text x="146" y="160.5" font-size="2.15">M5 roll-in T-nuts first, at the panel holes. Acrylic (8, 9, 10, 12,</text>
-<text x="146" y="163.25" font-size="2.15">13, 14, 15, 16): 36 x M5 x 8; the aluminum lower back (11): 4 x M5 x</text>
-<text x="146" y="166" font-size="2.15">8 with a flat washer. Snug the acrylic by hand.</text>
-<text x="144" y="169.26" font-size="2.15">-</text>
-<text x="146" y="169.26" font-size="2.15">The lower front and back panels start at z 11, over the bottom ring,</text>
-<text x="146" y="172.01" font-size="2.15">with their bottom screws at z 16. The upper side, right's bottom</text>
-<text x="146" y="174.76" font-size="2.15">post holes are 5.5 x 12 slots: those 2 screws go in with the mount</text>
-<text x="146" y="177.51" font-size="2.15">brackets, in the gantry (page 6). The 8 screws beside the right</text>
-<text x="146" y="180.26" font-size="2.15">gantry member are ISO 7380 button heads, never socket heads (page</text>
-<text x="146" y="183.02" font-size="2.15">6).</text>
-<text x="144" y="186.27" font-size="2.15">-</text>
-<text x="146" y="186.27" font-size="2.15">Outlet fan on the upper side, right's inside before that panel goes</text>
-<text x="146" y="189.02" font-size="2.15">on: its guard against the acrylic, 4 x M4 x 40 button heads from</text>
-<text x="146" y="191.77" font-size="2.15">outside, blowing out; F1-8 (ADR-0044).</text>
-<text x="144" y="195.02" font-size="2.15">-</text>
-<text x="146" y="195.02" font-size="2.15">Top (16) last: 8 x M5 x 8 into the lid ring only, so the lid comes</text>
-<text x="146" y="197.78" font-size="2.15">off alone.</text>
+<text x="146" y="160.5" font-size="2.15">M5 roll-in T-nuts first, at the panel holes. Acrylic (8, 9, 10, 12, 13, 14, 15, 16): 36 x M5 x 8; the</text>
+<text x="146" y="163.25" font-size="2.15">aluminum lower back (11): 4 x M5 x 8 with a flat washer. Snug the acrylic by hand.</text>
+<text x="144" y="166.5" font-size="2.15">-</text>
+<text x="146" y="166.5" font-size="2.15">The lower front and back panels start at z 11, over the bottom ring, with their bottom screws at z 16. The</text>
+<text x="146" y="169.26" font-size="2.15">upper side, right's bottom post holes are 5.5 x 12 slots: those 2 screws go in with the mount brackets, in</text>
+<text x="146" y="172.01" font-size="2.15">the gantry (page 6). The 8 screws beside the right gantry member are ISO 7380 button heads, never socket</text>
+<text x="146" y="174.76" font-size="2.15">heads (page 6).</text>
+<text x="144" y="178.01" font-size="2.15">-</text>
+<text x="146" y="178.01" font-size="2.15">Supply fan (60 mm) on the lower side, right's inside, before the outlet fan: 4 x M4 x 30 button heads from</text>
+<text x="146" y="180.76" font-size="2.15">outside, blowing out, no wire guard since the panel's own slots are the guard; F1-6 (ADR-0044). Not for</text>
+<text x="146" y="183.52" font-size="2.15">cutting while the 24 V board's sizes are ASSUMED.</text>
+<text x="144" y="186.77" font-size="2.15">-</text>
+<text x="146" y="186.77" font-size="2.15">Outlet fan on the upper side, right's inside before that panel goes on: its guard against the acrylic, 4 x</text>
+<text x="146" y="189.52" font-size="2.15">M4 x 40 button heads from outside, blowing out; F1-8 (ADR-0044).</text>
+<text x="144" y="192.77" font-size="2.15">-</text>
+<text x="146" y="192.77" font-size="2.15">Top (16) last: 8 x M5 x 8 into the lid ring only, so the lid comes off alone.</text>
 </svg>

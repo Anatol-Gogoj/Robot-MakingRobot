@@ -1093,31 +1093,30 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <text x="256" y="135.5" font-size="2" font-weight="bold">Notes</text>
 <text x="256" y="138.3" font-size="1.2">Seen from above, front at the left, so the left wall is at the top. Each part sits where sheet 3</text>
 <text x="256" y="140.05" font-size="1.2">puts it; ducts and channels are drawn wider than scale so that every wire shows: measure from sheet 3.</text>
-<text x="256" y="141.8" font-size="1.2">Terminals are drawn on the face their wires leave from; read the real order off each part.</text>
-<text x="256" y="143.55" font-size="1.2">Since 2026-10-15 the Pi sits at the operator panel on the 5 V PSU and the Mega runs on the Pi's USB:</text>
-<text x="256" y="145.3" font-size="1.2">F1-1, X8 and X2 4-5 are spare (NC2 and the home button are wired at the panel). The ODrive sits in</text>
-<text x="256" y="147.05" font-size="1.2">the spin coater's base. The screen takes 12 V from the isolated DC-DC on F1-3 (ADR-0020).</text>
-<text x="256" y="148.8" font-size="1.2">Gauges (issue #205): mains, the PSU to F3 and S, F3 to K2 and FB1, K2's pole jumper, K2 to FB2, S to</text>
-<text x="256" y="150.55" font-size="1.2">0V-P and the 0V-P link: 12 AWG copper. F2-1 to F2-8 and F2-12 with their 0 V returns, the servo 5.4 V and Pi 5 V</text>
-<text x="256" y="152.3" font-size="1.2">pairs: 14 AWG copper. The F0 rung: 18 AWG UL 1015, 600 V. The screen's 12 V: the plug's 18 AWG</text>
-<text x="256" y="154.05" font-size="1.2">pigtail. Everything else: the 20 AWG on hand, copper-clad aluminum (about 3 A), on fuses of 3 A or less.</text>
-<text x="256" y="155.8" font-size="1.2">PE home runs of the frame, the DIN rails and the TB6600 cases go to ground bars GB1 to GB5: sheet 2C lists</text>
-<text x="256" y="157.55" font-size="1.2">each terminal (most are not drawn here), sheet 4 the holes. 0 V meets PE only at star S, by its one wire to GB2.</text>
-<text x="256" y="159.3" font-size="1.2">Open: tower common polarity, lid feed, valve coil, servo torque at 5.4 V, J11 logic supply.</text>
-<text x="256" y="161.05" font-size="1.2">The 5 V and servo supplies are DDR-30G-5 converters (ADR-0021); set each one's output on the bench.</text>
-<text x="256" y="162.8" font-size="1.2">Motor cables: each drain wire, spliced to a short 14 AWG green lead (the bar's setscrews take 14 to</text>
-<text x="256" y="164.55" font-size="1.2">4 AWG), to its own terminal of the shield bar (EC2GB152, size assumed). The strip motors A and U</text>
-<text x="256" y="166.3" font-size="1.2">leave by ULM through the back run; the other six by UR, in front of the shield bar (ADR-0031).</text>
-<text x="256" y="168.05" font-size="1.2">Each TB6600: PUL-, DIR- and ENA- jumpered to COM at the driver.</text>
-<text x="256" y="169.8" font-size="1.2">Field cables X4 to X7 leave by UB: along the left wall past the field rail, across A's and U's cables</text>
-<text x="256" y="171.55" font-size="1.2">at ULM at right angles, then behind the back run. P-UL holds the strip's beam cables by UL; only</text>
-<text x="256" y="173.3" font-size="1.2">B1 (pin 15) is wired in; the beams' 24 V (F1-1) and pins 47, 57 and 58 wait on the storage firmware.</text>
-<text x="256" y="175.05" font-size="1.2">Until F1-1 feeds P-UL's 24 V poles, pin 15 stays A's NO switch to 0 V (sheet 1): never fit an NPN</text>
-<text x="256" y="176.8" font-size="1.2">beam there first, or it reads not triggered and A drives past its end on a G28.</text>
-<text x="256" y="178.55" font-size="1.2">1 k from 5V to 43 and 100 nF from 40 to GND on the Mega's screw shield.</text>
+<text x="256" y="141.8" font-size="1.2">Terminals are drawn on the face their wires leave from; read the real order off each part. The Pi sits at the operator</text>
+<text x="256" y="143.55" font-size="1.2">panel on the 5 V PSU and the Mega runs on its USB: F1-1, X8 and X2 4-5 are spare (NC2 and the home button are wired at</text>
+<text x="256" y="145.3" font-size="1.2">the panel). The ODrive sits in the spin coater's base. The screen takes 12 V from the DC-DC on F1-3 (ADR-0020).</text>
+<text x="256" y="147.05" font-size="1.2">Gauges (issue #205): mains, the PSU to F3 and S, F3 to K2 and FB1, K2's pole jumper, K2 to FB2, S to</text>
+<text x="256" y="148.8" font-size="1.2">0V-P and the 0V-P link: 12 AWG copper. F2-1 to F2-8 and F2-12 with their 0 V returns, the servo 5.4 V and Pi 5 V</text>
+<text x="256" y="150.55" font-size="1.2">pairs: 14 AWG copper. The F0 rung: 18 AWG UL 1015, 600 V. The screen's 12 V: the plug's 18 AWG</text>
+<text x="256" y="152.3" font-size="1.2">pigtail. Everything else: the 20 AWG on hand, copper-clad aluminum (about 3 A), on fuses of 3 A or less.</text>
+<text x="256" y="154.05" font-size="1.2">PE home runs of the frame, the DIN rails and the TB6600 cases go to ground bars GB1 to GB5: sheet 2C lists</text>
+<text x="256" y="155.8" font-size="1.2">each terminal (most are not drawn here), sheet 4 the holes. 0 V meets PE only at star S, by its one wire to GB2.</text>
+<text x="256" y="157.55" font-size="1.2">Open: tower common polarity, lid feed, valve coil, servo torque at 5.4 V, J11 logic supply.</text>
+<text x="256" y="159.3" font-size="1.2">The 5 V and servo supplies are DDR-30G-5 converters (ADR-0021); set each one's output on the bench.</text>
+<text x="256" y="161.05" font-size="1.2">Motor cables: each drain wire, spliced to a short 14 AWG green lead (the bar's setscrews take 14 to</text>
+<text x="256" y="162.8" font-size="1.2">4 AWG), to its own terminal of the shield bar (EC2GB152, size assumed). The strip motors A and U</text>
+<text x="256" y="164.55" font-size="1.2">leave by ULM through the back run; the other six by UR, in front of the shield bar (ADR-0031).</text>
+<text x="256" y="166.3" font-size="1.2">Each TB6600: PUL-, DIR- and ENA- jumpered to COM at the driver.</text>
+<text x="256" y="168.05" font-size="1.2">Field cables X4 to X7 leave by UB: along the left wall past the field rail, across A's and U's cables</text>
+<text x="256" y="169.8" font-size="1.2">at ULM at right angles, then behind the back run. P-UL holds the strip's beam cables by UL; only</text>
+<text x="256" y="171.55" font-size="1.2">B1 (pin 15) is wired in; the beams' 24 V (F1-1) and pins 47, 57 and 58 wait on the storage firmware.</text>
+<text x="256" y="173.3" font-size="1.2">Until F1-1 feeds P-UL's 24 V poles, pin 15 stays A's NO switch to 0 V (sheet 1): never fit an NPN</text>
+<text x="256" y="175.05" font-size="1.2">beam there first, or it reads not triggered and A drives past its end on a G28.</text>
+<text x="256" y="176.8" font-size="1.2">1 k from 5V to 43 and 100 nF from 40 to GND on the Mega's screw shield.</text>
 <text x="258" y="190.6" font-size="3" font-weight="bold">RMR control panel: upper deck wiring</text>
 <text x="258" y="194.4" font-size="2">Sheet 2B (2A: lower deck). Legal 14 x 8.5 in, landscape, 100 %.</text>
-<text x="258" y="197.15" font-size="2">Robot-MakingRobot, docs/wiring. Drawn 2026-10-19 (issue #164), revised 2026-12-22 (#571).</text>
+<text x="258" y="197.15" font-size="2">Robot-MakingRobot, docs/wiring. Drawn 2026-10-19 (issue #164), revised 2026-12-23 (#571).</text>
 <text x="258" y="199.9" font-size="2">Status: design, not yet built or tested.</text>
 <text x="258" y="202.65" font-size="2">Circuits: sheet 1. Positions: sheet 3. Frame and PE: sheet 4.</text>
 </svg>

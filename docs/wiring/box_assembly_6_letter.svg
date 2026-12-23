@@ -94,7 +94,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <circle cx="230.07" cy="67" r="0.35" fill="#000"/>
 <rect x="8" y="133.56" width="132" height="32.54" fill="#fff" stroke="#000" stroke-width="0.4"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: fit in the gantry</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-22, issues #408, #350, #527, #546 and #571, from tools/draw_box_assembly.py (numbers: draw_wiring.py, build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-23, issues #408, #350, #527, #546 and #571, from tools/draw_box_assembly.py (numbers: draw_wiring.py, build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 6 of 6</text>
 <text x="8" y="27" font-size="2.9" font-weight="bold">A  From the right side, lower module and the mount (1:4.2)</text>
 <text x="71.06" y="60.75" font-size="2" text-anchor="middle">bottom ring</text>

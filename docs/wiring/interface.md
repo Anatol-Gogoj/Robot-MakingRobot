@@ -104,8 +104,8 @@ Places kept for drivers 9 and 10 (issue #571, ADR-0044), not fitted: each hangs 
 
 | Place | x | y | z | Shares |
 |---|---|---|---|---|
-| driver 9 | 405 to 433 | 104 to 200 | 200 to 268 | F2-5 with A |
-| driver 10 | 405 to 433 | 204 to 300 | 200 to 268 | F2-12 with U |
+| driver 9 | 405 to 433 | 102 to 198 | 200 to 268 | F2-5 with A |
+| driver 10 | 405 to 433 | 202 to 298 | 200 to 268 | F2-12 with U |
 
 Driver current (`DriverAmps`): the TB6600's DIP setting, on each driver's label on sheet 2B. U and A drive the storage towers' worm stages at 0.5 A, the lowest setting of the common TB6600 table (owner, 2026-11-28, #300, ADR-0030); a bench step confirms it on the installed units' printed table. The others are not set on the sheets.
 
@@ -120,7 +120,7 @@ FB2 is cut by the E-stop (K2); FB1 stays live through it. Both are 12-way module
 | F1-3 | 12 V DC-DC | 3 A |  |
 | F1-4 | tower | 3 A |  |
 | F1-5 | latch | 3 A |  |
-| F1-6 | spare |  |  |
+| F1-6 | supply fan | 1 A |  |
 | F1-7 | spare |  |  |
 | F1-8 | fan | 1 A |  |
 | F1-9 | spare |  |  |

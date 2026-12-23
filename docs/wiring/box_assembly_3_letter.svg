@@ -411,7 +411,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="90.93" y="134" width="3.7" height="3.7" fill="#BBBBBB" stroke="#000" stroke-width="0.15"/>
 <rect x="90.93" y="193.8" width="3.7" height="3.7" fill="#BBBBBB" stroke="#000" stroke-width="0.15"/>
 <rect x="14.26" y="147.6" width="59.63" height="2.35" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
-<rect x="59.06" y="169.91" width="2.35" height="23.33" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
+<rect x="59.22" y="169.91" width="2.35" height="23.33" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
 <rect x="72.41" y="152.06" width="2.06" height="13.52" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
 <rect x="61.67" y="169.91" width="13.52" height="2.06" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
 <circle cx="71.11" cy="161.78" r="1.02" fill="#fff" stroke="#000" stroke-width="0.18"/>
@@ -420,7 +420,6 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="15.93" y="155.08" width="47.78" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
 <rect x="74.91" y="155.54" width="7.69" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
 <rect x="82.69" y="155.54" width="7.69" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
-<rect x="14.26" y="178.33" width="44.44" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
 <rect x="61.76" y="178.33" width="28.61" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
 <path class="zl" d="M101 126.5 L213 126.5"/>
 <path class="zl" d="M101 130.19 L213 130.19"/>
@@ -429,10 +428,9 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="sg" d="M101 141.28 L213 141.28"/>
 <path class="sg" d="M101 144.97 L213 144.97"/>
 <path class="sg" d="M101 148.67 L213 148.67"/>
-<path class="sg" d="M101 152.36 L213 152.36"/>
-<path class="zl" d="M101 156.06 L213 156.06"/>
+<path class="zl" d="M101 152.36 L213 152.36"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: lower module (steps 1 to 3)</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-22, issues #408, #350, #527, #546 and #571, from tools/draw_box_assembly.py (numbers: draw_wiring.py, build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-23, issues #408, #350, #527, #546 and #571, from tools/draw_box_assembly.py (numbers: draw_wiring.py, build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 3 of 6</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">1  Bottom ring and lower posts</text>
 <text x="10.7" y="73.95" font-size="2.6" text-anchor="middle" font-weight="bold">4</text>
@@ -479,8 +477,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="39.81" y="159.07" font-size="2.1" text-anchor="middle" font-weight="bold">c  S3 24 V</text>
 <text x="78.75" y="159.53" font-size="2.1" text-anchor="middle" font-weight="bold">d</text>
 <text x="86.53" y="159.53" font-size="2.1" text-anchor="middle" font-weight="bold">e</text>
-<text x="36.48" y="182.32" font-size="2.1" text-anchor="middle" font-weight="bold">f  L4 24 V PSU</text>
-<text x="76.06" y="182.32" font-size="2.1" text-anchor="middle" font-weight="bold">g  L3 110 V</text>
+<text x="76.06" y="182.32" font-size="2.1" text-anchor="middle" font-weight="bold">f  L3 110 V</text>
 <text x="10" y="200.5" font-size="2">front</text>
 <text x="94.63" y="200.5" font-size="2" text-anchor="end">back</text>
 <text x="52.31" y="200.5" font-size="2" text-anchor="middle">left wall at the top</text>
@@ -539,29 +536,23 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="199.2" y="147.42" font-size="2.15" text-anchor="end">133.8</text>
 <text x="212.2" y="147.42" font-size="2.15" text-anchor="end">2</text>
 <text x="101.8" y="151.11" font-size="2.15">f</text>
-<text x="110.8" y="151.11" font-size="2.15">L4</text>
-<text x="121.8" y="151.11" font-size="2.15">24 V PSU</text>
-<text x="150.2" y="151.11" font-size="2.15" text-anchor="end">240</text>
+<text x="110.8" y="151.11" font-size="2.15">L3</text>
+<text x="121.8" y="151.11" font-size="2.15">110 V</text>
+<text x="150.2" y="151.11" font-size="2.15" text-anchor="end">154.5</text>
 <text x="151.8" y="151.11" font-size="2.15">x</text>
-<text x="173.2" y="151.11" font-size="2.15" text-anchor="end">23</text>
-<text x="185.2" y="151.11" font-size="2.15" text-anchor="end">263</text>
+<text x="173.2" y="151.11" font-size="2.15" text-anchor="end">279.5</text>
+<text x="185.2" y="151.11" font-size="2.15" text-anchor="end">434</text>
 <text x="199.2" y="151.11" font-size="2.15" text-anchor="end">256.9</text>
 <text x="212.2" y="151.11" font-size="2.15" text-anchor="end">3</text>
-<text x="101.8" y="154.81" font-size="2.15">g</text>
-<text x="110.8" y="154.81" font-size="2.15">L3</text>
-<text x="121.8" y="154.81" font-size="2.15">110 V</text>
-<text x="150.2" y="154.81" font-size="2.15" text-anchor="end">154.5</text>
-<text x="151.8" y="154.81" font-size="2.15">x</text>
-<text x="173.2" y="154.81" font-size="2.15" text-anchor="end">279.5</text>
-<text x="185.2" y="154.81" font-size="2.15" text-anchor="end">434</text>
-<text x="199.2" y="154.81" font-size="2.15" text-anchor="end">256.9</text>
-<text x="212.2" y="154.81" font-size="2.15" text-anchor="end">3</text>
-<text x="101" y="159.46" font-size="2.15">Piece: the rail's mark on sheet 6, section R. From, To and Centre are deck mm: x from the frame's front face, y from</text>
-<text x="101" y="162.21" font-size="2.15">its left face (the plate's edges). Screws: M5 x 12 down through a Ø5.5 hole, a plain M5 nut under it, no washer, at</text>
-<text x="101" y="164.96" font-size="2.15">least 15 from a rail end (sheet 4); drill the plate at assembly, the holes are not in its DXF. Blue threadlocker on</text>
-<text x="101" y="167.72" font-size="2.15">the threads below the plate just before each nut; let it cure (time on its label) before the module is moved. OWED:</text>
-<text x="101" y="170.47" font-size="2.15">the rails' slot width (an M5 needs 5.2 or more). Dashed: the wire ducts (sheet 2), fitted with the wiring: the same</text>
-<text x="101" y="173.22" font-size="2.15">nuts, screws only snug, threadlocker kept off their plastic base. Under the base plate the nuts and tails stand clear</text>
-<text x="101" y="175.97" font-size="2.15">of the bench on the feet (NutFits, sheet 4). Wire the lower deck (sheet 2A) before step 9, every 110 VAC terminal</text>
-<text x="101" y="178.72" font-size="2.15">finger-safe or covered (ADR-0013); bond each part to PE and measure it (sheet 4).</text>
+<text x="101" y="155.76" font-size="2.15">Piece: the rail's mark on sheet 6, section R. From, To and Centre are deck mm: x from the frame's front face, y from</text>
+<text x="101" y="158.52" font-size="2.15">its left face (the plate's edges). Screws: M5 x 12 down through a Ø5.5 hole, a plain M5 nut under it, no washer, at</text>
+<text x="101" y="161.27" font-size="2.15">least 15 from a rail end (sheet 4); drill the plate at assembly, the holes are not in its DXF. Blue threadlocker on</text>
+<text x="101" y="164.02" font-size="2.15">the threads below the plate just before each nut; let it cure (time on its label) before the module is moved. OWED:</text>
+<text x="101" y="166.77" font-size="2.15">the rails' slot width (an M5 needs 5.2 or more). Dashed: the wire ducts (sheet 2), fitted with the wiring: the same</text>
+<text x="101" y="169.52" font-size="2.15">nuts, screws only snug, threadlocker kept off their plastic base. Under the base plate the nuts and tails stand clear</text>
+<text x="101" y="172.28" font-size="2.15">of the bench on the feet (NutFits, sheet 4). The plate is already drilled for older rail places: sheet 4 says which</text>
+<text x="101" y="175.03" font-size="2.15">old holes to reuse. The 24 V supply has no rail: its board stands on standoffs in front of the mains duct, under its</text>
+<text x="101" y="177.78" font-size="2.15">printed cover, to issue #581's drawing; leave it unpowered until the cover is on. Wire the lower deck (sheet 2A)</text>
+<text x="101" y="180.53" font-size="2.15">before step 9, every 110 VAC terminal finger-safe or covered (ADR-0013); bond each part to PE and measure it (sheet</text>
+<text x="101" y="183.28" font-size="2.15">4).</text>
 </svg>

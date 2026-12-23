@@ -1212,7 +1212,8 @@ def FrameLines():
                     "bom_frame.csv says buy the same model as the seven on hand; the owner chose two EASON TB6600 "
                     "on 2026-12-07 (one for U, one spare or for I), listed in the storage towers section, so this "
                     "line is not bought (tower review #451)")
-            elif pn == "08172":          # ADDED (#571): the outlet fan's guard, no price read yet
+            elif pn in ("08172", "CFM-6020V-245-335-20") or r["Item"].startswith("Printed cover over the 24 V supply"):
+                # ADDED (#571): the outlet fan's guard, the supply's fan and the spool for the supply's cover, no price read yet
                 Add(tier, sub, r["Item"], r["Source"], pn, 1, r["Order unit"], None, "", FrameBomCsv, "to buy", notes)
             elif r["Source"] in ("on hand", "lab stock", "shop", "printed", "spare parts"):
                 Add(tier, sub, r["Item"], "-", pn, q, r["Order unit"], None, "", FrameBomCsv,

@@ -86,14 +86,18 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="va" d="M166 19 L166 26"/>
 <rect class="symf" x="165" y="20.5" width="2" height="4"/>
 <path class="sym" d="M166 20.5 L166 24.5"/>
-<circle class="dot" cx="190" cy="19" r="0.6" fill="#0077BB"/>
-<path class="va" d="M190 19 L190 26"/>
-<rect class="symf" x="189" y="20.5" width="2" height="4"/>
-<path class="sym" d="M190 20.5 L190 24.5"/>
-<circle class="dot" cx="210" cy="19" r="0.6" fill="#0077BB"/>
-<path class="va" d="M210 19 L210 26"/>
-<rect class="symf" x="209" y="20.5" width="2" height="4"/>
-<path class="sym" d="M210 20.5 L210 24.5"/>
+<circle class="dot" cx="183" cy="19" r="0.6" fill="#0077BB"/>
+<path class="va" d="M183 19 L183 26"/>
+<rect class="symf" x="182" y="20.5" width="2" height="4"/>
+<path class="sym" d="M183 20.5 L183 24.5"/>
+<circle class="dot" cx="197" cy="19" r="0.6" fill="#0077BB"/>
+<path class="va" d="M197 19 L197 26"/>
+<rect class="symf" x="196" y="20.5" width="2" height="4"/>
+<path class="sym" d="M197 20.5 L197 24.5"/>
+<circle class="dot" cx="213" cy="19" r="0.6" fill="#0077BB"/>
+<path class="va" d="M213 19 L213 26"/>
+<rect class="symf" x="212" y="20.5" width="2" height="4"/>
+<path class="sym" d="M213 20.5 L213 24.5"/>
 <circle class="dot" cx="230" cy="19" r="0.6" fill="#0077BB"/>
 <path class="va" d="M230 19 L230 26"/>
 <rect class="symf" x="229" y="20.5" width="2" height="4"/>
@@ -108,10 +112,13 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="zp" d="M161 36.5 L161 50"/>
 <path class="lv" d="M171 36.5 L171 41.4"/>
 <rect x="150.46" y="41.7" width="20.54" height="2.6" fill="#fff" stroke="#EE7733" stroke-width=".25"/>
-<path class="va" d="M190 26 L190 28.6"/>
-<rect x="186" y="28.8" width="5.14" height="2.8" fill="#fff" stroke="#0077BB" stroke-width=".25"/>
-<path class="va" d="M210 26 L210 28.6"/>
-<rect x="206" y="28.8" width="5.14" height="2.8" fill="#fff" stroke="#0077BB" stroke-width=".25"/>
+<path class="va" d="M183 26 L183 28.6"/>
+<rect x="179" y="28.8" width="5.14" height="2.8" fill="#fff" stroke="#0077BB" stroke-width=".25"/>
+<path class="va" d="M197 26 L197 28.6"/>
+<rect x="193" y="28.8" width="5.14" height="2.8" fill="#fff" stroke="#0077BB" stroke-width=".25"/>
+<path class="va" d="M213 26 L213 28"/>
+<rect class="bx" x="206" y="28" width="14" height="8.5"/>
+<path class="zp" d="M213 36.5 L213 39"/>
 <path class="va" d="M230 26 L230 28"/>
 <rect class="bx" x="223" y="28" width="14" height="8.5"/>
 <path class="zp" d="M230 36.5 L230 39"/>
@@ -579,7 +586,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="48.9" y="39.6" font-size="1.7" text-anchor="middle">HC1-63</text>
 <text x="67.5" y="30.5" font-size="2" text-anchor="middle">PSU</text>
 <text x="67.5" y="32.94" font-size="2" text-anchor="middle">24 V DC</text>
-<text x="67.5" y="35.38" font-size="2" text-anchor="middle">1200 W</text>
+<text x="67.5" y="35.38" font-size="2" text-anchor="middle">bare board</text>
 <text x="57.6" y="26.4" font-size="1.5">L</text>
 <text x="57.6" y="32.4" font-size="1.5">N</text>
 <text x="57.6" y="40.4" font-size="1.5">FG</text>
@@ -603,10 +610,12 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="143.6" y="24.4" font-size="1.7">3 A</text>
 <text x="167.6" y="22.3" font-size="1.7">F1-3</text>
 <text x="167.6" y="24.4" font-size="1.7">3 A</text>
-<text x="191.6" y="22.3" font-size="1.7">F1-4</text>
-<text x="191.6" y="24.4" font-size="1.7">3 A</text>
-<text x="211.6" y="22.3" font-size="1.7">F1-5</text>
-<text x="211.6" y="24.4" font-size="1.7">3 A</text>
+<text x="184.6" y="22.3" font-size="1.7">F1-4</text>
+<text x="184.6" y="24.4" font-size="1.7">3 A</text>
+<text x="198.6" y="22.3" font-size="1.7">F1-5</text>
+<text x="198.6" y="24.4" font-size="1.7">3 A</text>
+<text x="214.6" y="22.3" font-size="1.7">F1-6</text>
+<text x="214.6" y="24.4" font-size="1.7">1 A</text>
 <text x="231.6" y="22.3" font-size="1.7">F1-8</text>
 <text x="231.6" y="24.4" font-size="1.7">1 A</text>
 <text x="142" y="31.4" font-size="1.9" text-anchor="middle" font-weight="bold">5 V PSU</text>
@@ -617,11 +626,14 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="166" y="34.4" font-size="1.7" text-anchor="middle">DDR-60G-12</text>
 <text x="161.6" y="39" font-size="1.5">IN-</text>
 <text x="160.73" y="43.58" font-size="1.6" text-anchor="middle">12 V to screen (note 6)</text>
-<text x="188.57" y="30.85" font-size="1.8" text-anchor="middle">F1-4</text>
-<text x="184.5" y="34" font-size="1.6">to tower SSRs</text>
-<text x="208.57" y="30.85" font-size="1.8" text-anchor="middle">F1-5</text>
-<text x="204.5" y="34" font-size="1.6">to E-stop latch</text>
-<text x="204.5" y="36" font-size="1.6">(rung B)</text>
+<text x="181.57" y="30.85" font-size="1.8" text-anchor="middle">F1-4</text>
+<text x="177" y="34" font-size="1.6">to tower SSRs</text>
+<text x="195.57" y="30.85" font-size="1.8" text-anchor="middle">F1-5</text>
+<text x="191" y="34" font-size="1.6">to E-stop latch</text>
+<text x="191" y="36" font-size="1.6">(rung B)</text>
+<text x="213" y="31.4" font-size="1.7" text-anchor="middle" font-weight="bold">supply fan</text>
+<text x="213" y="34.4" font-size="1.6" text-anchor="middle">24 V, 60 mm</text>
+<text x="213" y="41.2" font-size="1.6" text-anchor="middle">to 0V-P 2</text>
 <text x="230" y="31.4" font-size="1.7" text-anchor="middle" font-weight="bold">outlet fan</text>
 <text x="230" y="34.4" font-size="1.6" text-anchor="middle">24 V, 80 mm</text>
 <text x="230" y="41.2" font-size="1.6" text-anchor="middle">to 0V-P 2</text>
@@ -633,7 +645,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="151.2" y="58.5" font-size="1.6">0 V to PE bond:</text>
 <text x="151.2" y="60.6" font-size="1.6">the only one</text>
 <text x="126" y="74.5" font-size="1.6" text-anchor="middle">inlet earth</text>
-<text x="136" y="76.6" font-size="1.6" text-anchor="middle">PSU FG</text>
+<text x="136" y="76.6" font-size="1.6" text-anchor="middle">PSU FG, its heatsink</text>
 <text x="166" y="74.5" font-size="1.6" text-anchor="middle">chassis stud</text>
 <text x="178" y="76.6" font-size="1.6" text-anchor="middle">DIN rails</text>
 <text x="192" y="74.5" font-size="1.6" text-anchor="middle">frame</text>
@@ -959,7 +971,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="258" y="183.9" font-size="1.5">Before the first power-on: 24 V supply's selector to 110 V, if any; meter L, N, PE from the plug to X0 (2A).</text>
 <text x="258" y="190.6" font-size="3" font-weight="bold">RMR control panel: wiring schematic</text>
 <text x="258" y="194.4" font-size="2">Sheet 1. Legal 14 x 8.5 in, landscape. Print at 100 %.</text>
-<text x="258" y="197.15" font-size="2">Robot-MakingRobot, docs/wiring. Drawn 2026-10-14, revised 2026-12-22 (#571).</text>
+<text x="258" y="197.15" font-size="2">Robot-MakingRobot, docs/wiring. Drawn 2026-10-14, revised 2026-12-23 (#571).</text>
 <text x="258" y="199.9" font-size="2">Status: design, not yet wired or tested on the machine.</text>
 <text x="258" y="202.65" font-size="2">Sheets 2A and 2B show the same circuits on the two decks.</text>
 </svg>

@@ -53,12 +53,12 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="26" y="41.8" font-size="1.8" style="fill:#000">door 110 V: out to S1 and H1 on the panel</text>
 <text x="73" y="41.8" font-size="1.8" style="fill:#000">110 V rail</text>
 <text x="8" y="44.2" font-size="1.8" style="fill:#000" font-weight="bold">PE</text>
-<text x="26" y="44.2" font-size="1.8" style="fill:#000">4 ground blocks: inlet PE, PSU FG, door plate,</text>
-<text x="26" y="46.6" font-size="1.8" style="fill:#000">GB2</text>
+<text x="26" y="44.2" font-size="1.8" style="fill:#000">4 ground blocks: inlet PE, PSU FG and heatsink,</text>
+<text x="26" y="46.6" font-size="1.8" style="fill:#000">door plate, GB2</text>
 <text x="73" y="44.2" font-size="1.8" style="fill:#000">110 V rail</text>
 <text x="8" y="49" font-size="1.8" style="fill:#000" font-weight="bold">PSU</text>
-<text x="26" y="49" font-size="1.8" style="fill:#000">24 V 1200 W supply, lying flat, fan to the right</text>
-<text x="26" y="51.4" font-size="1.8" style="fill:#000">wall</text>
+<text x="26" y="49" font-size="1.8" style="fill:#000">24 V supply, a bare board under its printed</text>
+<text x="26" y="51.4" font-size="1.8" style="fill:#000">cover (#581)</text>
 <text x="73" y="49" font-size="1.8" style="fill:#000">110 VAC area</text>
 <text x="8" y="53.8" font-size="1.8" style="fill:#000" font-weight="bold">FB1</text>
 <text x="26" y="53.8" font-size="1.8" style="fill:#000">12-way fuse module: +24 V always on</text>
@@ -180,9 +180,9 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="26" y="185.2" font-size="1.8" style="fill:#000">Mean Well DDR-60G-12, isolated: 12 V for the</text>
 <text x="26" y="187.6" font-size="1.8" style="fill:#000">screen, fed by F1-3</text>
 <text x="73" y="185.2" font-size="1.8" style="fill:#000">behind slot 2</text>
-<text x="8" y="190" font-size="1.8" style="fill:#000" font-weight="bold">fan</text>
-<text x="26" y="190" font-size="1.8" style="fill:#000">80 mm 24 V fan, blows out; F1-8, 0V-P 2</text>
-<text x="73" y="190" font-size="1.8" style="fill:#000">right wall</text>
+<text x="8" y="190" font-size="1.8" style="fill:#000" font-weight="bold">fans</text>
+<text x="26" y="190" font-size="1.8" style="fill:#000">80 mm F1-8; for the PSU 60 mm F1-6; 0V-P 2</text>
+<text x="73" y="190" font-size="1.8" style="fill:#000">right walls</text>
 <text x="8" y="193.6" font-size="2.3" font-weight="bold">Outside the box (sheet 1)</text>
 <text x="8" y="196.6" font-size="1.8" style="fill:#000" font-weight="bold">S1, H1</text>
 <text x="26" y="196.6" font-size="1.8" style="fill:#000">panel knob that switches K1 on; H1 its lamp, lit</text>
@@ -541,7 +541,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="182" y="121.6" font-size="2.3" font-weight="bold">PE  (lower deck)</text>
 <text x="182" y="124.6" font-size="1.8" style="fill:#000" font-weight="bold">1</text>
 <text x="187" y="124.6" font-size="1.8" style="fill:#000">PE</text>
-<text x="194.5" y="124.6" font-size="1.8" style="fill:#000">X0 5</text>
+<text x="194.5" y="124.6" font-size="1.8" style="fill:#000">X0 5; PSU HS</text>
 <text x="234" y="124.6" font-size="1.8" style="fill:#000">-</text>
 <text x="182" y="127" font-size="1.8" style="fill:#000" font-weight="bold">2</text>
 <text x="187" y="127" font-size="1.8" style="fill:#000">PE</text>
@@ -564,13 +564,13 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="194.5" y="145.6" font-size="1.8" style="fill:#000">K2 A2; 0V-P 2; driver X 0V (slot 1); driver Y1 0V (slot 1); driver Y2 0V</text>
 <text x="194.5" y="148" font-size="1.8" style="fill:#000">(slot 1); driver Z 0V (slot 1)</text>
 <text x="182" y="150.4" font-size="1.8" style="fill:#000" font-weight="bold">0V-P 2</text>
-<text x="194.5" y="150.4" font-size="1.8" style="fill:#000">fan (slot 2); 0V-P 1; ODrive DC- (LB); X7 5 (slot 2); driver U 0V (slot</text>
-<text x="194.5" y="152.8" font-size="1.8" style="fill:#000">1); X6 2 (slot 2); X6 6 (slot 2)</text>
+<text x="194.5" y="150.4" font-size="1.8" style="fill:#000">out (supply fan); fan (slot 2); 0V-P 1; ODrive DC- (LB); X7 5 (slot 2);</text>
+<text x="194.5" y="152.8" font-size="1.8" style="fill:#000">driver U 0V (slot 1); X6 2 (slot 2); X6 6 (slot 2)</text>
 <text x="182" y="156.4" font-size="2.3" font-weight="bold">Fuses</text>
 <text x="182" y="159.4" font-size="1.8" style="fill:#000" font-weight="bold">FB1</text>
 <text x="189" y="159.4" font-size="1.8" style="fill:#000">F1-1 spare, F1-2 5 V PSU (3 A), F1-3 12 V DC-DC (3 A), F1-4 tower (3 A), F1-5</text>
-<text x="189" y="161.8" font-size="1.8" style="fill:#000">latch (3 A), F1-6 spare, F1-7 spare, F1-8 fan (1 A), F1-9 spare, F1-10 spare,</text>
-<text x="189" y="164.2" font-size="1.8" style="fill:#000">F1-11 spare, F1-12 spare</text>
+<text x="189" y="161.8" font-size="1.8" style="fill:#000">latch (3 A), F1-6 supply fan (1 A), F1-7 spare, F1-8 fan (1 A), F1-9 spare,</text>
+<text x="189" y="164.2" font-size="1.8" style="fill:#000">F1-10 spare, F1-11 spare, F1-12 spare</text>
 <text x="182" y="166.6" font-size="1.8" style="fill:#000" font-weight="bold">FB2</text>
 <text x="189" y="166.6" font-size="1.8" style="fill:#000">F2-1 X (5 A), F2-2 Y1 (5 A), F2-3 Y2 (5 A), F2-4 Z (5 A), F2-5 A (5 A), F2-6 B</text>
 <text x="189" y="169" font-size="1.8" style="fill:#000">(5 A), F2-7 C (5 A), F2-8 ODrive (10 A), F2-9 servo (3 A), F2-10 UV (2 A), F2-11</text>
@@ -644,7 +644,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="280.5" y="84.4" font-size="1.8" style="fill:#000">bottom ring, right; bottom ring, back</text>
 <text x="268" y="86.8" font-size="1.8" style="fill:#000" font-weight="bold"></text>
 <text x="276.5" y="86.8" font-size="1.8" style="fill:#000">6</text>
-<text x="280.5" y="86.8" font-size="1.8" style="fill:#000">24 V PSU rail; 110 V rail</text>
+<text x="280.5" y="86.8" font-size="1.8" style="fill:#000">110 V rail</text>
 <text x="268" y="89.2" font-size="1.8" style="fill:#000" font-weight="bold"></text>
 <text x="276.5" y="89.2" font-size="1.8" style="fill:#000">7</text>
 <text x="280.5" y="89.2" font-size="1.8" style="fill:#000">5 V PSU rail; lower back panel's PE stud</text>
@@ -743,7 +743,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="287" y="179.8" font-size="1.8" style="fill:#000">American wire gauge</text>
 <text x="258" y="190.6" font-size="3" font-weight="bold">RMR control panel: names and terminals</text>
 <text x="258" y="194.4" font-size="2">Sheet 2C (2A, 2B: the decks; 2D: the panel). Legal 14 x 8.5 in, 100 %.</text>
-<text x="258" y="197.15" font-size="2">Robot-MakingRobot, docs/wiring. Drawn 2026-10-20 (issue #171), revised 2026-12-22.</text>
+<text x="258" y="197.15" font-size="2">Robot-MakingRobot, docs/wiring. Drawn 2026-10-20 (issue #171), revised 2026-12-23.</text>
 <text x="258" y="199.9" font-size="2">Status: design, not yet built or tested.</text>
 <text x="258" y="202.65" font-size="2">Circuits: sheet 1. Positions: sheet 3. Wiring: sheets 2A, 2B.</text>
 </svg>
