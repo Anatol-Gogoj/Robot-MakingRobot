@@ -793,3 +793,13 @@ SPDX-License-Identifier = "CC-BY-SA-4.0"
 path = "CAD/R210_redesign/archive/*.xlsx"
 SPDX-FileCopyrightText = "2026 Wonjin Kim"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# Gripper-B's head as one assembly (issue #590), exported by tools/export_gripper_b.py from the head proposal and the
+# resin ring: Wonjin Kim's v33 head with the project lead's ring, feet and press pad.
+[[annotations]]
+path = "CAD/20_gripper_b/20-00_*"
+SPDX-FileCopyrightText = [
+    "2026 Wonjin Kim",
+    "2026 Anatol Gogoj and contributors",
+]
+SPDX-License-Identifier = "CERN-OHL-S-2.0"

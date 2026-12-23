@@ -2,10 +2,43 @@
 
 Associated with https://arxiv.org/abs/2608.00369
 
-A custom 3-axis gantry robot driven by Marlin firmware on an Arduino Mega 2560. It is **not** a 3D printer. It is a pick-and-place and dispensing system with three auxiliary linear actuators (filter feed, syringe height, syringe plunger), two servos, a UV lamp, a solenoid valve and a spin coater. Marlin serves only as the motion controller, because it already provides G-code parsing, trapezoidal motion planning and multi-axis stepper coordination.
+This gantry robot makes multilayer dielectric elastomer actuators (DEAs), which are soft actuators built from many thin rubber layers. For each layer it dispenses liquid elastomer, spins it flat, cures it with UV light and stamps an electrode on it. Some of these steps are still done by hand.
+
+![The machine as scanned in December 2026, as a block model](CAD/18_machine_assembly/18-01_Asbuilt_assembly_v01_asscanned_view_iso.png)
+
+It is **not** a 3D printer. An Arduino Mega 2560 runs Marlin firmware, but only as the motion controller: Marlin already provides G-code parsing, trapezoidal motion planning and multi-axis stepper coordination. The machine has a gantry (X, Y, Z), a syringe on two motors of its own, two servos, a UV lamp, a solenoid valve and a spin coater.
 
 On-site operator: the bench checklist is [`docs/bench/RUN_SHEET.md`](docs/bench/RUN_SHEET.md).
 Start there.
+
+## Find It Fast
+
+| You want | Open |
+|---|---|
+| the head on the machine today (Gripper-A) | [`CAD/14_gripper_a/`](CAD/14_gripper_a/) |
+| the next head (Gripper-B), as one assembly | [`CAD/20_gripper_b/`](CAD/20_gripper_b/) |
+| Gripper-B's press pad, its base and its mold | [`CAD/20_gripper_b/`](CAD/20_gripper_b/) |
+| the stamping mask to print | [`CAD/Filter Cartridge/`](CAD/Filter%20Cartridge/) |
+| the filter cartridge to print | [`CAD/Filter Cartridge/`](CAD/Filter%20Cartridge/) |
+| any other part | [`CAD/README.md`](CAD/README.md), one line per folder |
+| to control the machine | [`ui/RMR_Touch.html`](ui/RMR_Touch.html) (operation) or [`ui/RMR_Controller.html`](ui/RMR_Controller.html) (tuning), in Chrome or Edge. See [Using the Machine](#using-the-machine) |
+| the wiring diagram | [`docs/wiring/wiring_schematic_legal.pdf`](docs/wiring/wiring_schematic_legal.pdf). It shows the planned control box. The pins are in [`PIN_MAP.md`](docs/wiring/PIN_MAP.md) |
+| how masks and cartridges will be stored | [`docs/storage/X1_TOWER.md`](docs/storage/X1_TOWER.md) |
+| to build and flash the firmware | [Building and Uploading](#building-and-uploading) |
+| what to buy | [`docs/BOM_PURCHASE_2026-12-08.xlsx`](docs/BOM_PURCHASE_2026-12-08.xlsx) |
+| any other document | [`docs/README.md`](docs/README.md), one line per document |
+| the script that makes a file | [`tools/README.md`](tools/README.md) |
+
+## What Is Built and What Is Not
+
+| State | Parts |
+|---|---|
+| **On the machine** | gantry, Gripper-A, syringe with its adapter, spin coater, UV lamp, solenoid valve |
+| **Being built or tested** | control box, operator panel, filter cartridge and stamping mask |
+| **Designed, not built** | Gripper-B, new catch basin and lid argon diffuser, syringe tip cap, head camera |
+| **Concept** | X1 forklift tower, which will store the masks |
+| **Paused** | enclosure |
+| **Parked** | the two belt storage towers, the fallback for X1. Do not print or order them |
 
 ## Repository Structure
 
@@ -25,48 +58,38 @@ Robot-MakingRobot/
 │   ├── RUN_LOG_PLAN.md              # Design notes for the Run Log tab
 │   └── tests/                       # Node checks for the two pages (see ui/tests/README.md)
 ├── pi-panel/                     # Raspberry Pi touch-panel bridge, GPIO config, systemd unit, udev rules, README
-├── CAD/                          # CAD sources (FreeCAD, SolidWorks) and STEP exports
-│   ├── 10_dispense/                 # 150 mL syringe adapter, plunger wedge clamp, tip cap
+├── CAD/                          # CAD files, one folder per part of the machine. Start with CAD/README.md
+│   ├── 10_dispense/                 # Syringe adapter, plunger clamp, tip cap
 │   ├── 11_spin_coater/              # Catch basin and the lid argon diffuser
-│   ├── 12_frame/                    # Endstop mounts and bumpers, power switch mount on 2020 extrusion, PSU DIN rail mount
-│   ├── 13_control_box/              # Control box block model, operator panel model and its printed parts
-│   ├── 14_gripper_a/                # Gripper-A assembly and pad overmold (SolidWorks)
-│   ├── 15_storage_towers/           # Mask stowage layout, storage interface, belt elevator (the fallback since ADR-0040)
-│   ├── 16_head_interface/           # Gripper-A and Gripper-B envelopes and the head interface model
-│   ├── 19_x1_tower/                 # X1 forklift storage tower, the planned storage (concept, not built)
-│   ├── Exploratory Masks/           # Early resin and thin mask designs
-│   ├── Filter Cartridge/            # Filter cartridge and mask, print set, latch test, lobe hold, assembly jig
-│   └── Filter Sandwich Subassembly/ # Filter sandwich lower and upper disks
-├── tools/
-│   ├── build_*.py                   # FreeCAD scripts that build or edit the CAD files (never edit their output by hand)
-│   ├── stowage_interface.py         # Storage towers numbers shared by the storage generators
-│   ├── draw_wiring.py               # Control box wiring sheets, cut files and BOMs in docs/wiring/
-│   ├── check_dxf.py, check_nest.py, check_wiring_pins.py  # Checks of the cut files and of the drawn Mega pins
-│   ├── draw_lid_diffuser.py         # Lid diffuser concept sheet in docs/spincoater/
-│   ├── layout_study/                # Control box packing study
-│   ├── x1_check/                    # Checker and BoM library for the X1 tower's detailed design (see its README)
-│   ├── contrast_check.py            # WCAG contrast check of the UI color themes
-│   └── sync_runlog.py               # Copies the shared Run Log module from the Controller to the Touch UI
-├── docs/                         # Docs, one folder per subsystem (plan in docs/layout/README.md)
-│   ├── adr/                         # Architecture decision records (index in docs/adr/README.md)
-│   ├── bench/RUN_SHEET.md           # Bench run sheet (four lanes, Tasks 1 to 15) with dated results
-│   ├── head/DISPENSE_150ML.md       # Constants and derivation for the 150 mL syringe retune
-│   ├── head/INTERFACE.md            # Head interface (Gripper-A and Gripper-B envelopes) in prose
-│   ├── layout/                      # Layout plan (#271); naming rules go to CAD/README.md, then deleted
-│   ├── sensors/                     # USB sensor hub (SENSOR_HUB.md)
-│   ├── spincoater/
-│   │   ├── ODRIVE_CONFIG.md         # ODrive S1 configuration as recorded 2026-08-13
-│   │   ├── SpincoaterPinMap.jfif    # ODrive S1 J11 connector pinout image
-│   │   └── lid_diffuser_sketch.png/.svg  # Earlier lid diffuser concept sheet
-│   ├── storage/                     # Storage: X1_TOWER.md (the plan, concept), INTERFACE.md (belt towers, the fallback), v4-capacity/
-│   └── wiring/                      # Control box drawings, cut files and BOMs (see its README)
-│       └── PIN_MAP.md               # Consolidated pin map + wiring reference (authoritative bench doc)
+│   ├── 12_frame/                    # Endstop, power switch and power supply mounts
+│   ├── 13_control_box/              # Control box and operator panel
+│   ├── 14_gripper_a/                # Gripper-A, the head on the machine today
+│   ├── 15_storage_towers/           # PARKED: belt storage towers, the fallback
+│   ├── 16_head_interface/           # The space each head needs, and the head camera holder
+│   ├── 17_enclosure/                # Acrylic skin and tent around the machine
+│   ├── 18_machine_assembly/         # The whole machine
+│   ├── 19_x1_tower/                 # X1 forklift tower, the plan for storage (concept)
+│   ├── 20_gripper_b/                # Gripper-B, the next head
+│   ├── R210_redesign/               # Gripper-B's source files, by Wonjin Kim
+│   ├── Exploratory Masks/           # The stencil pattern for the masks, and an early resin mask
+│   ├── Filter Cartridge/            # Filter cartridge, stamping mask, jigs, latch test
+│   └── Filter Sandwich Subassembly/ # Old filter holder, replaced by the cartridge
+├── tools/                        # Scripts that make and check the CAD files, drawings and lists. See tools/README.md
+├── docs/                         # Documents, one folder per subject. Start with docs/README.md
+│   ├── adr/                         # Decision records (index in docs/adr/README.md)
+│   ├── bench/RUN_SHEET.md           # Bench checklist with dated results
+│   ├── enclosure/                   # Enclosure interface
+│   ├── head/                        # Head interface, and the 150 mL syringe settings
+│   ├── layout/                      # Plan for the folders of this repository, and the CAD naming rules
+│   ├── sensors/                     # USB sensor hub (not built)
+│   ├── spincoater/                  # ODrive settings and connector pinout
+│   ├── storage/                     # X1 tower (the plan) and the belt towers (parked)
+│   ├── wiring/                      # Wiring diagrams, cut files, parts list, PIN_MAP.md
+│   └── BOM_*                        # Purchase lists
 ├── archive/
 │   ├── e-axis-programs/             # Retired E-axis syringe programs and segment runner (reference only, see its README)
 │   └── spincoater-nano/             # Retired Nano RP2040 spincoater bring-up (reference only, see its README)
-│       ├── SpincoaterStage/             # PlatformIO project: platformio.ini, src/main.cpp (v2.6),
-│       │                                #   SpincoaterDashboard.html, INTEGRATION_PLAN.md (stale, see below)
-│       └── SpincoaterStage.ino          # Original Arduino IDE spincoater sketch
+├── LICENSE, LICENSES/, REUSE.toml  # Which license covers which file
 ├── AI_ATTRIBUTION.md             # AI assistance disclosure
 ├── claude.md                     # Detailed firmware architecture and project docs
 └── README.md                     # This file
@@ -81,48 +104,50 @@ parses them as ramp *times* in seconds. Treat `claude.md` as authoritative.
 
 ## Current State
 
-The spincoater firmware stack that was open all summer (#38, #39, #51, #56, #57 and #58, plus
-#70 for M754 and #76) was merged into `main` on 2026-09-14 as one consolidation, PR #106. The
-September UI work (sequencer homing gate, argon purge, color themes, Touch UI syringe C-axis
-port) followed as PR #107, and the Run Log as #109.
+This repository records one flash of the current firmware line, on 2026-09-17. `main` has changed
+since then: the homing order, the storage tower axes, the lid checks, and what the spin coater does
+after a reset or a power loss. **So the board can run an older firmware than this README describes.**
+Send `M115` to see the build date of the firmware on the board.
 
-The run sheet's spincoater tasks were last run on hardware on 2026-08-19, before the
-consolidation. The merged firmware was first flashed on 2026-09-17, as the build that disabled
-the UV lid interlock after it refused every UV-on; the only firmware change since is a comment.
-No run-sheet task has been repeated on it yet. `RUN_SHEET.md` lists what to repeat. The Spin Coater Subsystem section
-below describes `main`.
+With the firmware of 2026-09-17, a bare `G28` also homes `A` (then the filter feeder) and `C`, and
+homing `C` pulls the syringe plunger all the way back.
+
+The run sheet's spin coater tasks last ran on the machine on 2026-08-19. None of them has been
+repeated since. [`docs/bench/RUN_SHEET.md`](docs/bench/RUN_SHEET.md) lists what to repeat.
 
 Session state is not kept in the repo; the August and September handoffs were moved out in
-issue #129. Durable decisions are in `docs/adr/`, durable bench findings are in `claude.md`, and
-[`docs/bench/RUN_SHEET.md`](docs/bench/RUN_SHEET.md) is the bench checklist.
+issue #129. Durable decisions are in `docs/adr/`, and durable bench findings are in `claude.md`.
 
 ## Hardware Overview
 
 ### Motion System
 
-The gantry has three Cartesian axes (X, Y, Z) plus three auxiliary linear axes. The Filter Feed, Syringe Height and Syringe are Marlin's I, J and K linear axes (G-code letters `A`, `B` and `C`), each with an endstop and homing. There is no extruder (`EXTRUDERS 0`). All stepper drivers are external DM556T units (optoisolated PUL/DIR/ENA inputs) driven directly from Mega GPIO pins. There is no RAMPS shield, though the pin mapping inherits from RAMPS 1.4 for the gantry axes.
+The gantry has three Cartesian axes (X, Y, Z). The firmware also drives four auxiliary linear axes: the syringe height (`B`), the syringe plunger (`C`) and two storage towers (`A` and `U`). There is no extruder (`EXTRUDERS 0`). All stepper drivers are external TB6600 units (optoisolated PUL/DIR/ENA inputs) driven directly from Mega GPIO pins. There is no RAMPS shield, though the pin mapping inherits from RAMPS 1.4 for the gantry axes.
+
+**The two storage towers are not built.** The firmware has their axes ready, for the belt towers that are now parked. It refuses every `A` or `U` move until that tower is homed and its stack is counted (`G28 A`, then `M758 A<n>`; the same for `U`). In older firmware, `A` is the filter feeder that the machine had before.
 
 | Marlin Axis | G-Code | Function       | Drive           | Steps/mm |
 |-------------|--------|----------------|-----------------|----------|
 | X           | X      | Gantry X       | GT2-14 belt     | 57.14    |
 | Y + Y2      | Y      | Gantry Y       | GT2-14 belt (2 motors, 2 drivers, firmware-synchronized via `Y2_DRIVER_TYPE`) | 57.14 |
 | Z           | Z      | Gantry Z       | 5 mm lead screw | 320      |
-| I           | A      | Filter Feed    | 5 mm lead screw | 320      |
-| J           | B      | Syringe Height | 5 mm lead screw | 320      |
-| K           | C      | Syringe        | 1 mm lead screw | 1600     |
+| I           | A      | Cartridge tower (not built) | GT2 belt on a 50:1 worm | 666.667 |
+| J           | B      | Syringe height | 5 mm lead screw | 320      |
+| K           | C      | Syringe plunger | 1 mm lead screw | 1600     |
+| U           | U      | Mask tower (not built) | GT2 belt on a 50:1 worm | 666.667 |
 
-Steps/mm formula: `(motor_steps_per_rev × microstepping) ÷ linear_travel_per_rev`. All drivers are set to 1/8 microstepping (1600 steps/rev with 200-step motors).
+Steps/mm formula: `(motor_steps_per_rev × microstepping) ÷ linear_travel_per_rev`. The drivers are set to 1/8 microstepping (1600 steps/rev with 200-step motors). The two storage towers need 1/4 microstepping (800 steps/rev).
 
 ### Tuned Motion Parameters
 
-| Parameter | X | Y | Z | A (Filter) | B (Syr.Ht) | C (Syringe) |
-|-----------|---|---|---|------------|------------|-------------|
-| Max feedrate (mm/s) | 400 | 333 | 50 | 33 | 50 | 8 |
-| Max feedrate (mm/min) | 24000 | 20000 | 3000 | 2000 | 3000 | 480 |
-| Max acceleration (mm/s²) | 500 | 200 | 100 | 150 | 50 | 500 |
-| Travel limit (mm) | 770 | 200 | 186 | 343 | 295 | 125 |
+| Parameter | X | Y | Z | A | B | C | U |
+|-----------|---|---|---|---|---|---|---|
+| Max feedrate (mm/s) | 400 | 333 | 50 | 20 | 50 | 8 | 20 |
+| Max feedrate (mm/min) | 24000 | 20000 | 3000 | 1200 | 3000 | 480 | 1200 |
+| Max acceleration (mm/s²) | 500 | 200 | 100 | 50 | 50 | 500 | 50 |
+| Travel limit (mm) | 770 | 200 | 186 | 195.242 | 295 | 125 | 225.877 |
 
-> Y travel reaches 200 mm only on the right half (X ≥ 350); on the left half keep Y ≤ 150 mm to clear fixtures. The firmware does not enforce this: its Y limit is 200 mm everywhere.
+> Y travel reaches 200 mm only on the right half (X ≥ 350); on the left half keep Y ≤ 150 mm to clear the syringe tower. The firmware does not enforce this: its Y limit is 200 mm everywhere.
 
 ### End Effectors and Peripherals
 
@@ -142,16 +167,18 @@ Servos deactivate 2 seconds after positioning (`DEACTIVATE_SERVOS_AFTER_MOVE`) t
 
 ### Limit Switches
 
-All six homing axes have endstops:
+Every homing axis has an endstop:
 - X endstop on pin 3 (X_MIN, interrupt-capable)
 - Y endstop on pin 14 (Y_MIN)
 - Z endstop on pin 40 (Z_MIN, moved from pin 18/TX1 because of EMI)
-- I (Filter Feed) endstop on pin 15 (I_MAX, homes to the far end)
-- J (Syringe Height) endstop on pin 23 (J_MIN, moved from pin 17/TX2 to free Serial2 for the ODrive)
-- K (Syringe) endstop on pin 63 / A9 (K_MIN, the fully-open plunger end)
-- K (Syringe) C_MAX switch on pin 64 / A10 (K_MAX, the fully-pushed end; #284). Only `M119` reports it: it is no hard limit on a dispense
+- J (syringe height, `B`) endstop on pin 23 (J_MIN, moved from pin 17/TX2 to free Serial2 for the ODrive)
+- K (syringe plunger, `C`) endstop on pin 63 / A9 (K_MIN, the fully-open plunger end)
+- K (syringe plunger, `C`) C_MAX switch on pin 64 / A10 (K_MAX, the fully-pushed end; #284). Only `M119` reports it: it is no hard limit on a dispense
+- I (cartridge tower, `A`) light beam on pin 15 (I_MAX), and U (mask tower) light beams on pins 57 and 58 (U_MAX, U_MIN). The towers are not built
 
-All switches are normally-open, wired common→GND and NO→signal, with internal pullups enabled. A bare `G28` homes X Y Z A B and not the syringe (#284); `G28 C` homes the syringe, so the pin-63 switch must be wired before you send it, and `INVERT_K_DIR` must be checked on first use (a `G1 C-5` jog must move toward fully open).
+All switches are normally-open, wired common→GND and NO→signal, with internal pullups enabled.
+
+A bare `G28` homes X, Y, Z and B. It does not home the storage towers (#393) or the syringe plunger (#284). `G28 C` homes the plunger, so the pin-63 switch must be wired before you send it, and `INVERT_K_DIR` must be checked on first use (a `G1 C-5` jog must move toward fully open).
 
 ## Firmware Details
 

@@ -1,4 +1,21 @@
-# Gripper-A (CAD group 14)
+# Gripper-A, the first head (CAD group 14)
+
+**State:** on the machine. **Open first:** `14-00_Gripper_A_assembly.SLDASM` (SolidWorks). There is no STEP file of the whole head yet.
+
+| You want | Open |
+|---|---|
+| the whole head | `14-00_Gripper_A_assembly.SLDASM` |
+| the finger | `14-10_Finger_assembly.SLDASM`, with its parts `14-11` to `14-13` |
+| the top plate | the assembly uses `14-02_Top` v16. v18 is the newest file. v14, v15 and v17 are old |
+| bought parts, for reference | `14-90` to `14-92` (stress ball, servo, servo screw adapter) |
+
+**`14-20` and `14-21` belong to Gripper-B**, the [next head](../20_gripper_b/). They are here because Gripper-A's assembly uses them too.
+
+- `14-20_Pad_overmold_base` v04 is the printed base that carries the press pad.
+- `14-21_Pad_overmold` v08 is the printed mold for the pad, not the pad, although its name says `cast_Ecoflex`.
+- The lower version numbers of both are old.
+
+## Origin
 
 Gripper-A's rack-and-pinion gripper (base, top, mount, knuckle, gear rack, fingers, the reference parts and the assemblies) was modified from OpenBuilds designs.
 

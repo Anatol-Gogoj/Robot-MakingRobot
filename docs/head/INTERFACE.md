@@ -296,7 +296,7 @@ Both UIs match `/Move refused: keep-out/` in `homedTrackRx()` (`keepoutRefusedRx
 
 **What the gate does not cover:**
 - **`G2`/`G3`: closed.** `ARC_SUPPORT` is off (owner, 2026-12-02, #285): no sender exists (a grep of both UIs, `pi-panel/`, every `.gcode` file and the tests finds no G2 or G3), and an arc would bypass a gate in `G0_G1.cpp`. G2 and G3 now answer `echo:Unknown command`, and that line is no `Error:`: neither UI's Program Runner or sequencer, nor the bridge's status tower, halts on it, so a program with an arc would skip it and carry on. `keepout.cpp` refuses to build with `ARC_SUPPORT` on. `BEZIER_CURVE_SUPPORT` (G5) was already off.
-- **`G28` travel.** The homing moves are not gated. The bare `G28` order is decided (owner, 2026-11-28, #284): today's order with C dropped, lid, Z, Y, B, gripper, X, A; C homes only on a `G28` that names it. Since #364 (owner, 2026-12-04) Z homes before the lid opens: Z, lid, Y, B, gripper, X, A. The proposed B, Z, Y, X, A was not adopted. The risk stays: Y travels with B wherever it was, so a lowered syringe block can be in the head's path, and raising Z first can drive a head that sits under the block up into it.
+- **`G28` travel.** The homing moves are not gated. The bare `G28` order is decided (owner, 2026-11-28, #284): today's order with C dropped, lid, Z, Y, B, gripper, X, A; C homes only on a `G28` that names it. Since #364 (owner, 2026-12-04) Z homes before the lid opens, and since #393 (owner, 2026-12-05) A and U home only on a `G28` that names them. So a bare `G28` runs Z, lid, Y, B, gripper, X. The proposed B, Z, Y, X, A was not adopted. The risk stays: Y travels with B wherever it was, so a lowered syringe block can be in the head's path, and raising Z first can drive a head that sits under the block up into it.
 - **Servo moves** (`M280`: gripper P0, lid P1, tip cap P2). The lid's sweep is not an obstacle yet (section 6).
 - **The spin coater** (`M750` to `M752` rotate the chuck).
 - **The stacks** (section 6), and anything not in the zone table.
@@ -312,11 +312,11 @@ Both UIs match `/Move refused: keep-out/` in `homedTrackRx()` (`keepoutRefusedRx
 
 ## 9. C homing rule
 
-- A bare `G28` no longer homes C (owner decision, #284). Its order is decided: Z, lid, Y, B, gripper, X, A since #364 (section 8).
-- C homes only when the command names it: `G28 C`, during a syringe swap. A `G28` that names all six axes also homes it.
+- A bare `G28` no longer homes C (owner decision, #284). Since #393 it does not home the storage towers A and U either. Its order: Z, lid, Y, B, gripper, X (section 8).
+- C homes only when the command names it: `G28 C`, during a syringe swap. A `G28` that names every axis also homes it.
 - **Homed flags:**
   - The firmware already keeps a homed and trusted flag per axis.
-  - The UIs' full-home gate (`RMR:HOMED_ALL`, gotcha 28) then means X Y Z A B.
+  - The UIs' full-home gate (`RMR:HOMED_ALL`, gotcha 28) means X Y Z B since #394.
   - C gets its own UI state, three-valued (#284):
     - `homed`: the `ok` of a `G28` that named C, from any sender.
     - `no`: firmware evidence that K is unhomed: the `start` banner (a reset), a Web Serial connect (it resets the board), `echo:MOTOR POWER LOST`, the kill() line, and `Move refused: C not homed`.
@@ -362,7 +362,7 @@ The tip cap rides with B, so its swing is part of the syringe obstacle: 39.2 bel
 
 ### New pins from the control box electronics lead
 
-Source: the control box lead's pin table, issue #276. The control box lead owns `pins_RAMPS_14_RMR.h`, so any later firmware PR that touches it goes to that lead before it merges. A further pin also goes through that lead; only pin 66 (A12) is still free, and 24, 26 and 28 are unverified. I2C and Serial1 are not available, because pins 19, 20 and 21 carry K and J.
+Source: the control box lead's pin table, issue #276. The control box lead owns `pins_RAMPS_14_RMR.h`, so any later firmware PR that touches it goes to that lead before it merges. A further pin also goes through that lead. Pin 66 (A12) is taken by Gripper-B's Z crash switch (#447). The free pins are in [`docs/wiring/interface.md`](../wiring/interface.md). I2C and Serial1 are not available, because pins 19, 20 and 21 carry K and J.
 
 | Signal | Pin | Firmware | Notes |
 | --- | --- | --- | --- |
