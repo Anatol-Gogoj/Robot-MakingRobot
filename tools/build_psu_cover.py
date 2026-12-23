@@ -5,7 +5,7 @@
 # out, and is taken out of the box afterwards.
 #
 # The board's sizes are in tools/psu_board.py and nowhere else. After measuring, edit that one file and run this again.
-# While one size there is ASSUMED, every file name says FIT_ONLY_NOT_FOR_USE and the words are engraved in every part. With
+# While one size there is ASSUMED, or has no value, every part, model and template says FIT_ONLY_NOT_FOR_USE and the words are engraved in every part. With
 # all sizes MEASURED it writes the trial set (still marked, N0.4_PLA) and the final set (N0.4_PC-FR).
 #
 # Run with freecadcmd, never in the GUI:
@@ -63,6 +63,7 @@ RuleAir, RuleFilmAir, RuleWall, RuleLap, RuleOpen = 10.0, 3.0, 3.0, 10.0, 4.0   
 RuleInsert, RuleGap, RuleLow, RuleUnder = 5.0, 2.0, 30.0, 5.0                      # the control box lead, 2026-12-23
 RuleArea = 2800.0                  # mm2 open on each side for one fan (issue 581: 28 cm2)
 RuleHeightSum = 26.6               # 12 standoff + 1.6 board + 10 air + 3 wall (issue 581)
+RuleFanArea = 1000.0               # mm2 of them straight in front of the fan, which stands 1 mm off
 RuleAbove, RuleAround = 4.0, 1.0
 RuleGroups = 10.0                  # between the mains wires' slots and the 24 V wires' slots
 RuleBridge = 15.0                  # the longest flat bridge a print may have without support
@@ -131,8 +132,9 @@ class Model:
         d.update(design or {})
         self.room = Room()
         self.other = bool(sizes)                                    # not the board that draw_wiring draws
-        if max(abs(a - b) for a, b in zip(B.Window, (W.Frame, W.MidF0 - W.LoDeck))) > 0.05:
-            raise ValueError("psu_board.Window %s is not draw_wiring's" % (B.Window,))
+        if abs(B.WindowFrom - W.Frame) > 0.05 or (B.Board["RingUnder"][1] == B.ASSUMED and abs(B.Value("RingUnder") - W.MidF0 + W.LoDeck) > 0.05):
+            raise ValueError("psu_board has the lower panel's opening at %s to %s, draw_wiring at %.1f to %.1f"
+                             % (B.WindowFrom, B.Value("RingUnder"), W.Frame, W.MidF0 - W.LoDeck))
         self.edge = self.room[1] + B.Around                         # nothing of the cover may stand left of this
         self.caps = list(caps or B.CapPoints)
         self.g = g = B.CoverOutside(self.room, sizes, self.caps, design)
@@ -236,7 +238,7 @@ class Model:
         # ---- terminal cover
         xt = xs + slit
         cover = Bx(xt, y0, 0, x1, y1, H).cut(Bx(xt - 1, y0 + t, -1, x1 - t, y1 - t, H - t))
-        zt = max(v["TerminalTop"], W.DuctTall[W.DuctNarrow] + 1.0)  # the wires leave over the mains duct's wall
+        zt = max(v["TerminalTop"], W.DuctTall[W.DuctNarrow] + max(od for _, od in B.Wires24 + B.WiresMains) + 1.5)      # over the duct's wall
         self.exits, shelves, cuts = {}, [], []
         for group, wires, at in (("24 V", B.Wires24, B.Wires24At), ("mains", B.WiresMains, B.WiresMainsAt)):
             yc, pitch = by1 - at, w + rib
@@ -401,7 +403,7 @@ def Checks(m, only=None):
 
     # ---- openings, read from the solids
     faces = {}
-    if any(Run(r) for r in ("openings", "joint", "ribs", "area", "hatch", "exits")):
+    if any(Run(r) for r in ("openings", "joint", "ribs", "area", "fan", "hatch", "exits")):
         for side in ("left", "right", "front", "back", "roof"):
             faces[side] = Section(m, side)
     joint, hatchHole, slots = {}, None, {k: [] for k in faces}
@@ -505,7 +507,11 @@ def Checks(m, only=None):
         gap = min((m.fan.distToShape(s)[0], k) for k, s in m.parts.items())
         hit = min((BoxGap((x[0], b.XMin, b.ZMin, x[1], b.XMax, b.ZMax), box), n) for n, box in m.Neighbors() if "ring," not in n
                   or n.startswith("corner"))
-        Say("fan", gap[0] >= 0.99, "fan to the %s: %.2f, 1 wanted" % (gap[1], gap[0]))
+        Say("fan", 0.99 <= gap[0] <= 2.0, "fan to the %s: %.2f, 1 to 2 wanted" % (gap[1], gap[0]))
+        ring = Part.Face(Part.Wire(Part.makeCircle(B.FanHole / 2, P(f[0], y1 - RuleWall / 2, f[2]), App.Vector(1, 0, 0))))
+        seen = ring.common(slots["right"]).Area if slots["right"] else 0.0
+        Say("fan", seen >= RuleFanArea, "slots straight in front of the fan's %.0f mm opening: %.1f cm2, %.0f wanted (psu_board counts %.1f)"
+            % (B.FanHole, seen / 100, RuleFanArea / 100, m.g["fanArea"] / 100))
         Say("fan", hit[0] >= 1.0, "fan to the nearest part of the box: %.1f (%s), 1 wanted" % hit)
         Say("fan", m.fan.distToShape(live)[0] >= RuleAir, "fan to live metal: %.1f, %.0f wanted" % (m.fan.distToShape(live)[0], RuleAir))
         inFront = max(0.0, min(x[1], m.grille[1]) - max(x[0], m.grille[0]))
@@ -538,6 +544,8 @@ def Checks(m, only=None):
                     least = best
         Say("neighbors", least[0] >= RuleAround - 1e-3, "cover to the nearest part beside it: %.2f (%s), %.0f wanted" % (least + (RuleAround,)))
         Say("neighbors", y0 >= m.edge - 1e-6, "the left wall stands at y %.1f, the wires beside it need up to %.1f" % (y0, m.edge))
+        up = v["RingUnder"] - max(hatch.BoundBox.ZMax, m.padZ[1])
+        Say("neighbors", up >= RuleAbove - 1e-6, "hatch and its pad to the mid ring's right rail above them: %.1f, %.0f wanted" % (up, RuleAbove))
         # the 4 mm rule is for what stands OVER the cover; a bracket beside it in the window keeps RuleAround
         over = [(b[2] - H, n) for n, b in near if n.startswith("corner bracket") and b[2] >= H - 1e-6 and b[0] < x1 and b[3] > x0
                 and b[1] < y1 and b[4] > y0]
@@ -571,6 +579,8 @@ def Checks(m, only=None):
         total = sum(len(g["wires"]) for g in e.values())
         Say("exits", len(slots["back"]) == total and width >= need + 0.2, "%d slots for %d wires in the back wall; %.1f wide for a %.1f wire"
             % (len(slots["back"]), total, width, need))
+        over = max(f.BoundBox.ZMax for f in slots["back"]) - W.DuctTall[W.DuctNarrow] if slots["back"] else 0.0
+        Say("exits", over >= need + 1.0, "a wire goes out over the mains duct's wall: %.1f free for a %.1f wire, 1 more wanted" % (over, need))
         a, b = sorted(g["span"] for g in e.values())
         Say("exits", b[0] - a[1] >= RuleGroups, "mains wires to 24 V wires at the wall: %.1f, %.0f wanted" % (b[0] - a[1], RuleGroups))
         s0, s1 = sorted(g["shelf"] for g in e.values())
@@ -652,8 +662,8 @@ def HatchChecks(m, opening, Say):
                 break
         if best < 3.0:
             far.append("%s (%.1f)" % (name, best))
-    Say("hatch", not far, "a straight 4 mm probe reaches %s" % ("all %d capacitor points through it" % len(m.caps) if not far
-                                                               else "not, 3 clear wanted: " + ", ".join(far)))
+    Say("hatch", not far, "nothing of the cover or the frame is in the way of a straight 4 mm probe to %s (parts on the board are not "
+        "known here: try it on the real one)" % ("all %d capacitor points" % len(m.caps) if not far else "the points, but for: " + ", ".join(far)))
 
 
 # ---------------------------------------------------------------- text, files
@@ -690,7 +700,7 @@ def Engraved(m, fitOnly):
     """The pieces with their words. The final roof stays plain: an engraving would thin its wall."""
     out = {k: s.copy() for k, s in m.parts.items()}
     x0, y0, x1, y1 = m.box
-    warn = ["340 V", "Unplug, wait", "10 minutes,", "measure."]
+    warn = ["340 V", "Unplug, wait", "10 minutes,", "measure."] + ([] if fitOnly else ["V-0 PC ONLY", "FILM INSIDE"])
 
     def Fit(lines, w, h, depth):
         size = 10.0
@@ -760,7 +770,7 @@ def WriteStep(shape, path):
     print("wrote", path)
 
 
-def Template(m, path):
+def Template(m, path, final):
     """A 1:1 paper template of the four holes in the base plate, one Letter page on its side, as a small PDF."""
     k = 72.0 / 25.4
     ox, oy = 14.0, 24.0                                             # the front rail's and the page's corner, mm from the page's corner
@@ -811,7 +821,7 @@ def Template(m, path):
     lx, ly = At(108.0, 262.0)
     Words(lx / k, ly / k, 11, "TAKE THE BOARD OUT BEFORE DRILLING. Cord out, wait 10 minutes, measure.")
     top = 24.0 + ry - m.box[1] + 14.0
-    first = "ASSUMED SIZES: DO NOT DRILL. " if B.Assumed() else ""
+    first = "" if final else "ASSUMED SIZES: DO NOT DRILL. " if B.Assumed() else "TRIAL SET. "
     Words(14, top + 13, 13, first + "24 V board's cover: four %.1f mm holes in the base plate" % B.ScrewHole)
     Words(14, top + 6, 9, "Seen from above, the box's front on the left. "
           "Lay the two thick lines on the inner faces of the front rail and the right rail.")
@@ -834,12 +844,13 @@ def Template(m, path):
     print("wrote", path)
 
 
-def Report(m, results):
+def Report(m, results, final):
     g, v = m.g, m.g["sizes"]
     lines = ["Printed cover for the bare 24 V supply board: checks (tools/build_psu_cover.py, issue 581)", ""]
     assumed = B.Assumed()
-    if assumed:
-        lines += ["FIT ONLY, NOT FOR USE. These sizes are ASSUMED, not measured: " + ", ".join(assumed) + "."]
+    if not final:
+        lines += ["FIT ONLY, NOT FOR USE." + (" These sizes are ASSUMED, not measured: " + ", ".join(assumed) + "." if assumed else
+                  " This is the trial set, for a print in PLA with the cord out.")]
     lines += ["The board stays unpowered until the finished cover, solid, in a V-0 rated material, is screwed on.", "",
               "Sizes used (tools/psu_board.py), mm, heights over the base plate's top:"]
     for k, (_, state, what) in B.Board.items():
@@ -852,6 +863,10 @@ def Report(m, results):
               "  hatch opening    x %.1f to %.1f, z %.1f to %.1f" % (m.hatchOpening[0], m.hatchOpening[2], m.hatchOpening[1], m.hatchOpening[3]),
               "  base plate holes %.1f mm for %s: " % (B.ScrewHole, B.CoverScrew) + "; ".join("(%.1f, %.1f)" % s["at"] for s in m.screws[:4]),
               "  hatch screws     4 x M3 x 8; 8 x M3 inserts 4.0 long, 5.0 across, in 4.2 holes", ""]
+    a = [max(0.0, x) for x in (g["outline"][0] - m.box[0] - 3, m.box[2] - 3 - g["outline"][2], g["outline"][1] - m.box[1] - 3, m.box[3] - 3 - g["outline"][3])]
+    lines += ["Doubled film on the base plate: 10 past the board on every side, under the bosses and the tongue, but not under a wall. "
+              "Room to the walls:", "  front %.1f, back %.1f, left %.1f, right %.1f. Where that is less than 10, turn the film's edge up along the "
+              "inside of the wall." % tuple(a)]
     if m.film:
         lines.append("V-0 film %.2f mm on the inside: " % B.FilmT + "; ".join(n for n, _ in m.film) + ". On the tongue it is one folded piece, "
                      "both sides and the roof, folded round the tongue's end, where the terminal cover holds it. No glue alone.")
@@ -859,13 +874,27 @@ def Report(m, results):
     mass = {k: s.Volume / 1000 * 1.2 for k, s in m.parts.items()}
     lines += ["Plastic at 1.2 g/cm3 (assumed density), solid: " + ", ".join("%s %.0f g" % i for i in mass.items()), "", "Checks:"]
     lines += ["  %s  %-10s %s" % ("PASS" if ok else "FAIL", rule, text) for rule, ok, text in results]
+    lines += ["", "The 10 mm are as drawn. Holes drilled by hand, the print and the tape can take 1 to 2 of them: with the trial cover on, measure",
+              "wall to board on all four sides and the roof before the final print. The slit between the two pieces is open below 1.5, where the",
+              "tongue clears the film; live metal is 10 or more from it, too."]
     lines += ["", "What these checks do not know: where a part really is on the board, whether the heatsink's insulation is sound, how",
               "much air the fan moves through 4 mm slots, and whether the print is solid. They count the board as live from one live",
               "margin to the other and up to its tallest part."]
     return lines
 
 
+def DropFinal():
+    """Removes this script's own final set, so that none outlives the sizes it was built for."""
+    base = os.path.join(OutDir, Assembly)
+    names = [os.path.join(OutDir, n + "_1pcs_N0.4_PC-FR.step") for n in PartNames.values()]
+    for f in names + [base + e for e in (".FCStd", "_assembly.step", "_checks.txt", "_base_plate_holes_template.pdf")]:
+        if os.path.exists(f):
+            os.remove(f)
+            print("removed the old final file", f)
+
+
 def Build():
+    DropFinal()
     why = B.CoverOutside(Room())["why"]
     if why:
         print("the board does not fit, nothing built:\n  " + "\n  ".join(why))
@@ -907,9 +936,9 @@ def Build():
         Import.export([o for o in doc.Objects if o.TypeId == "Part::Feature"], base + "_assembly.step")
         print("wrote", base + ".FCStd and _assembly.step")
         with open(base + "_checks.txt", "w", encoding="ascii", newline="\n") as f:
-            f.write("\n".join(Report(m, results)) + "\n")
+            f.write("\n".join(Report(m, results, final)) + "\n")
         App.closeDocument(doc.Name)
-        Template(m, base + "_base_plate_holes_template.pdf")
+        Template(m, base + "_base_plate_holes_template.pdf", final)
     return True
 
 
@@ -958,6 +987,21 @@ def SelfTest():
         finally:
             B.LeftFrom = keep
 
+    def LowRing():
+        m = Model()
+        m.g["sizes"]["RingUnder"] = m.padZ[1] + 2.0
+        return m
+
+    def HighDuct():
+        m = Model()
+        m.parts["terminal cover"] = Fuse([m.parts["terminal cover"], Bx(x1 - 3, y0 + 9, W.DuctTall[W.DuctNarrow] + 2.0, x1, y1 - 9, H - 1)])
+        return m
+
+    def FarFan():
+        m = Model()
+        m.fan.translate(P(0, 4.0, 0))
+        return m
+
     H = good.H
     cases = [
         ("board 0.5 further left", "air", With(live=Moved(0, -0.5, 0))),
@@ -979,6 +1023,11 @@ def SelfTest():
         ("K2 7.8 wider", "neighbors", NoK),
         ("the wires beside K2 need 0.5 more", "neighbors", With(edge=good.edge + 0.5)),
         ("a heatsink 1.5 from the hood", "gap", With(whole=Fuse([good.whole, Bx(60, ly1, 30, 90, y1 - 4.5, 50)]))),
+        ("the mid ring 5 lower than the hatch knows", "neighbors", LowRing),
+        ("a duct wall 3 higher", "exits", HighDuct),
+        ("the fan 5 off the hood", "fan", FarFan),
+        ("an unearthed heatsink 1 from the board's edge, and the other live parts 6 in", "place",
+         lambda: Model(sizes={"SinkEarthed": "no", "SinkRight": 1.0, "SinkLeft": 1.0, "LiveLeft": 6.0, "LiveRight": 6.0, "Width": 118.0})),
         ("a solder tail of 7", "under", lambda: Model(sizes={"TailLength": 7.0})),
         ("left slots from 23 up", "openings", LowSlots),
         ("two rails of the left grille not cut", "area", With("hood", add=Bx(40, y0, 30, 160, y0 + 3, 60))),
@@ -1012,7 +1061,14 @@ def SelfTest():
     try:
         B.Board = {k: (a, B.MEASURED, c) for k, (a, _, c) in state[0].items()}
         B.CapPointsState = B.WiresState = B.MountHolesState = B.MEASURED
-        fine = Mark not in "".join(FileNames(True).values()) and all(Mark in n for n in FileNames(False).values())
+        try:                                                         # the two gaps are still empty
+            FileNames(True)
+            empty = False
+        except RuntimeError:
+            empty = True
+        print("%s  final files with the board's place still empty" % ("caught" if empty else "MISSED"))
+        B.Board = {k: (1.0 if a is None else a, b, c) for k, (a, b, c) in B.Board.items()}
+        fine = empty and Mark not in "".join(FileNames(True).values()) and all(Mark in n for n in FileNames(False).values())
         for k in list(B.Board):
             keep = B.Board[k]
             B.Board[k] = (keep[0], B.ASSUMED, keep[2])
@@ -1050,7 +1106,7 @@ def ScaledCaps(length):
 
 
 def Sweep():
-    lines = ["Which boards fit the control box with the printed cover (tools/build_psu_cover.py, issue 581)",
+    lines = ["A planning table, not a cover: nothing here is for use before the board is measured.", "", "Which boards fit the control box with the printed cover (tools/build_psu_cover.py, issue 581)",
              "Room as drawn in tools/draw_wiring.py: x %.1f to %.1f, y %.1f to %.1f." % (Room()[0], Room()[2], Room()[1], Room()[3]), "",
              "1. Longest board for each width, between the outermost live parts, if the board may still be moved.", "",
              "   live width   longest live length   with V-0 film on the front wall and no slots there"]
@@ -1071,8 +1127,9 @@ def Sweep():
     # (length, width, tallest, other sizes, expected to pass)
     near = {"LiveLeft": 2.0, "LiveRight": 2.0}
     cases = [(160, 100, 50, {}, True), (200, 105, 56, {}, True), (210, 111, 62, {}, True), (217, 111, 60, {}, True),
-             (217, 118, 60, {}, False), (217, 118, 60, {"LiveRight": 1.0, "LiveRightAtFan": 8.0}, True), (232, 122, 62, {}, False),
-             (210, 114, 62, {}, False), (210, 114, 62, near, True), (210, 111, 72, {}, False), (210, 111, 62, {"PastRight": 6.0}, True),
+             (217, 118, 60, {}, False), (217, 118, 60, {"LiveLeft": 3.5, "LiveRight": 1.0, "LiveRightAtFan": 8.0}, True),
+             (210, 114, 62, {"SinkEarthed": "no", "SinkRight": 1.0, "LiveLeft": 2.0, "LiveRight": 4.0}, True), (190, 95, 58, {}, True), (232, 122, 62, {}, False),
+             (210, 114, 62, {}, False), (210, 114, 62, near, True), (210, 111, 72, {}, False), (210, 111, 62, {"PastRight": 4.0}, True),
              (210, 111, 62, {"FrontGap": 16.0, "RightGap": 14.2}, True)]
     for L, w, top, more, want in cases[Share[0]::Share[1]]:
         s = dict(plain, PartTop=float(top), **Scaled(float(L), float(w)))
