@@ -117,8 +117,9 @@ Open a browser on the Pi at **`http://localhost:8000/RMR_Touch.html`**. The page
 connects to the bridge, and its console shows `Bridge connected`.
 
 Flags: `--port` (default `/dev/rmr-mega`), `--baud` (250000), `--ws-host` (`0.0.0.0`),
-`--ws-port` (8765), `--serve-dir` (off unless given), `--http-port` (8000), and `--io` (path to
-the GPIO config, off unless given).
+`--ws-port` (8765), `--serve-dir` (off unless given), `--http-port` (8000), `--io` (path to
+the GPIO config, off unless given), and `--library-dir` (the mask library's folder, off unless given;
+see [The mask library](#the-mask-library)).
 
 ### 5. Run on boot (systemd)
 ```bash
@@ -129,7 +130,8 @@ sudo systemctl enable --now rmr-bridge.service
 journalctl -u rmr-bridge -f      # watch it
 ```
 The unit passes `--io pi-panel/rmr_io.json`. If that file does not exist, the bridge says so and
-runs without GPIO.
+runs without GPIO. It also passes `--library-dir /home/pi/RMR-mask-library`. Without that folder the bridge
+says so and runs without the mask library.
 
 ### 6. Kiosk browser autostart (no Chromium needed)
 Point a full-screen browser at the UI. Two options:
@@ -253,6 +255,84 @@ A trimmed `rmr_io.json` (see `rmr_io.example.json` for every example button):
 > ODrive motor power, independent of the Pi, and wire its aux contact to the `estop` sense input
 > so the panel reports it.
 
+## The mask library
+
+With `--library-dir <folder>` the bridge also keeps the mask library (issue #564): which masks exist, which slot each one lies
+in, and what may be done with it. The rules are in `mask_service.py`. The records are those of the mask generator, and
+`tools/mask_generator/README.md`, "The library folder", describes them. **No page shows the library yet, and neither the
+camera nor the storage tower is connected to it.**
+
+### Setting it up
+1. Make a folder outside the clone and outside the folder that `--serve-dir` serves, for example `/home/pi/RMR-mask-library`.
+   The service refuses any other place, because real designs must not get into the public repo or out over HTTP.
+2. Copy `mask_library_settings.example.json` into it as `settings.json`. Enter the names of the machine's slots, the mask
+   frames that fit the machine, and the angle at which the camera sees a tag. The values in the example are invented.
+3. Start the bridge with `--library-dir`. Its log says `[library] ...`.
+
+If something is wrong with the folder, the settings or the library file, the bridge runs without the library, says why in its
+log and in its greeting (`library_error`), and leaves the library file as it is.
+
+**Backup**, also while the bridge runs. It writes a dated folder with the records, the history, the drawings and the settings:
+```bash
+python3 pi-panel/mask_service.py --library-dir /home/pi/RMR-mask-library --backup <folder>
+```
+A folder that ends in `.part` is a backup that did not finish. To restore, stop the bridge and copy the files of a backup back.
+
+### What it adds to the records
+
+| Field of a mask | Meaning |
+|---|---|
+| `Place` | `library`, `fork`, `head`, `out` (a person took it out), or null: nobody knows |
+| `Slot` | The slot it lies in. On the fork or the head: the slot it came from |
+| `SeenBy`, `SeenAt` | `camera` or `hand`, and when |
+| `Turned` | It lies turned in its slot, so the machine does not use it |
+| `Stamps`, `LastCleaned`, `ReferencePicture` | Stamps made, the last cleaning, and the picture of the clean stencil (not used yet) |
+
+At the top level of `library.json`, `Slots` holds only what no mask record can: a slot that was seen `empty`, or that holds an
+`unknown` mask, with the reason. A slot in neither place was never looked at, which is not the same as empty. `Relearn` is the last
+scan, and `Received` lists the changes that a PC sent.
+
+### Messages
+A page sends `{"_rmr":"library","op":...,"req":...,"change":...,"confirm":false, ...}`. `req` is any short text and comes back in the
+answer. `change` is the library's change number that the page last saw. Only the sender gets the answer. After every change, every
+page gets `{"_rmr":"library","op":"state","change":...,"state":{...}}` once.
+
+| `op` | Fields | Does |
+|---|---|---|
+| `get` | `full` | Returns the state. With `full: true` also the drawings |
+| `add` | `id` or `design` (and `revision`), `slot` | The mask was put into the slot |
+| `remove` | `id`, `slot` or `design` | It was taken out. With a slot that has no known mask: the slot is empty |
+| `put_back` | `id` or `slot`, or nothing if there is only one | The mask from the fork or the head is back in its slot |
+| `printed`, `void`, `retired` | `id`, `slot` or `design`; `note` | `void` and `retired` are final |
+| `cleaned` | `id`, `slot` or `design` | |
+| `new_mask` | `id`, `design`, `revision`, `polarity`, `frame_name`, `frame_version`; `slot`, `note` | A record for a printed mask that the generator did not make |
+| `add_design` | `record`, `files` (`Dxf`, `Preview`) | A design from the generator. Files are base64 |
+| `add_mask` | `record`, `design_entry`, `files` (`FrameFile`) | A mask from the generator. `design_entry` is its design's `EntryId` |
+
+| Answer | Meaning |
+|---|---|
+| `ok`, `change` | Done. `already`: it was done before, and nothing changed. `not_usable`: why the machine will not use this mask |
+| `confirm` | A question, for example because the slot is occupied. Nothing changed. Send the same request with `confirm: true` |
+| `choose` | The name fits several masks: the list. Send the request again with an `id` |
+| `error` | A sentence for the operator. Nothing changed. `stale` with `state`: the page had an old `change`. `conflict`: both records |
+
+- `change_id` may come with every edit, 8 to 64 letters, digits or hyphens. The library applies each one once, so a PC can send a
+  change again when the answer got lost. A design or a mask with an `EntryId` that is already there is also left alone.
+- The same design and revision, the same mask ID or the same design number with another `EntryId` is refused.
+- The Pi finds only exact copies of a drawing. The generator compares with a tolerance, so it gets the state with `full` first. The
+  `change` number then makes sure that it compared with the newest library.
+- A message above 4 MB gets an error. Above 16 MB the connection is closed.
+
+### For the code that will move the masks
+`MaskService` and `Relearn` in `mask_service.py` are told what happens and keep the records right. They send no G-code. Call them in the
+bridge's library thread.
+- **In a run:** `Pick` before the fork goes, `TagRead`, `AcceptOther` if the operator confirms another mask of the same design, `ToHead`,
+  `Stamped`, `ToFork`, and `Returned` once the mask lies in its slot. `ToHead` refuses a mask whose tag was not read.
+- **Relearn:** `Start` or `Continue`, then `SlotStarted`, `Empty` or `Tag`, and `Back` for each slot. `Stop` finishes the mask on the
+  fork. A camera fault stops the scan and changes no record. The list of what was found is in the state, `Relearn.Report`.
+- After `MotionFault`, or a restart with a mask on the fork or the head, nothing more is recorded until a person says where that mask
+  is: `put_back`, `remove` or `add`.
+
 ## How it works (protocol)
 
 - **Data plane** (line-oriented, 1:1 with serial): the browser sends the bridge a raw command
@@ -265,6 +345,8 @@ A trimmed `rmr_io.json` (see `rmr_io.example.json` for every example button):
   - `estop`: the sense input changed
   - `motorpower`: `MOTOR POWER LOST` or `Motor power restored` was seen (the UIs act on the serial line itself)
   - `error`: a bridge error
+  - `library`: the mask library, both ways, only when the greeting's `caps` lists `library`
+    ([messages](#messages))
   - from a page to the bridge, `{"_rmr":"state","busy":true|false}`: whether that page has a run, a
     program or a Run Log hold open. Pages send it only when the bridge's greeting lists
     `"caps": ["state"]`; the bridge never writes a line that starts with `{` to the serial port.
