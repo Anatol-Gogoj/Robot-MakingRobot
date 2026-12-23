@@ -265,6 +265,8 @@ The gate tests zones, not obstacles. A zone is the set of head positions at whic
 - The rule cannot assume the obstacle is below the head. The syringe block hangs above it, so for a head 5 into the block from below, moving Z down (away from the block) passes and moving Z up is refused (test vectors).
 - Leaving through the far face is refused, because that path crosses the obstacle.
 
+**The syringe guard is separate** (#568, `claude.md` gotcha 34): it covers the X beam and the Z column, which this table does not hold, it is on without `KEEPOUT_GATE`, and `G0_G1.cpp` runs it first. Its way-out and not-homed rules are its own.
+
 **Before homing:** the gate needs X, Y, Z and B both homed (`axis_was_homed()`) and trusted (`axis_is_trusted()`) (owner, 2026-12-02, #285).
 - ADR-0023 chose `axis_was_homed()` alone because `DISABLE_IDLE_X` and `DISABLE_IDLE_Y` (120 s) untrust X and Y whenever their drivers idle off, so a trust-based gate would refuse every plan move after a 480 s UV cure. They now go off with the gate: the `KEEPOUT_GATE` block in `Configuration_adv.h` undefines them, and `keepout.cpp` refuses to build with either on. Z is already never released (its lead screw is not backdrivable), and neither is B.
 - With idle release off, only `M18`/`M84` (the Controller's Disable Motors button) and a stepper release untrust an axis, and they leave its homed bit set. After them the head can be pushed by hand, so the gate treats the axis as not homed until the next `G28`, as the UIs already do (gotcha 28).

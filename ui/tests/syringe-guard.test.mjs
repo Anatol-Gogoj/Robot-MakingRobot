@@ -58,6 +58,7 @@ const errToast = re => toast.some(t => t[0] === 'error' && re.test(t[1]));
 // == 1 ==
 console.log('\n1  the page mirrors Configuration_adv.h');
 const cfg = readFileSync(join(root, 'firmware', 'Marlin-2.1.2.7', 'Marlin', 'Configuration_adv.h'), 'utf8').replace(/\r\n/g, '\n');
+const src = f => readFileSync(join(root, 'firmware', 'Marlin-2.1.2.7', 'Marlin', 'src', f), 'utf8').replace(/\r\n/g, '\n');
 const raw = n => { const m = new RegExp('^[ \\t]*#define[ \\t]+' + n + '[ \\t]+([^\\n]*?)[ \\t]*(?://.*)?$', 'm').exec(cfg); return m ? m[1] : null; };
 const val = n => { const t = raw(n); return t === null ? null : t.replace(/[()]/g, ' ').split('+').reduce((s, w) => s + (/^\s*-?[\d.]+\s*$/.test(w) ? +w : val(w.trim())), 0); };
 const SYR = ev('SYRINGE');
@@ -66,6 +67,14 @@ ok('enabled = RMR_SYRINGE_GUARD, and the firmware ships with it on', SYR.enabled
 ok('place = RMR_SYRINGE_PLACE', !!fwPlace && SYR.place === fwPlace, [SYR.place, raw('RMR_SYRINGE_PLACE')]);
 ok('the four limits', same([SYR.beamY, SYR.columnY, SYR.sideX, SYR.bUp], ['BEAM_Y', 'COLUMN_Y', 'SIDE_X', 'B_UP'].map(n => val('RMR_SYRINGE_' + n))) && SYR.beamY === 50,
    [SYR, ['BEAM_Y', 'COLUMN_Y', 'SIDE_X', 'B_UP'].map(n => val('RMR_SYRINGE_' + n))]);
+ok('the same tolerance as syringe_guard_core.h', new RegExp('constexpr float Tol = ' + ev('SYRINGE_TOL') + 'f;').test(src('feature/syringe_guard_core.h')), ev('SYRINGE_TOL'));
+// Nothing here compiles the two hooks (pio run does), so hold their place and order in the source.
+const inOrder = (text, ...parts) => { let at = -1; return parts.every(p => { at = text.indexOf(p, at + 1); return at >= 0; }); };
+ok('G0_G1.cpp: waits for a free block, then the locks, then the guard before the keep-out gate, then queues; no idle() after the test',
+   inOrder(src('gcode/motion/G0_G1.cpp'), 'while (planner.is_full()) idle();', 'motor_power::needs_rehome()', 'z_crash::locked()', 'get_destination_from_command();', 'if (syringe_guard::refusesMove(destination)) {', 'return;', 'keepout::refuses(destination)', 'prepare_line_to_destination();')
+   && !/idle\(|safe_delay\(|synchronize\(/.test(src('gcode/motion/G0_G1.cpp').split('syringe_guard::refusesMove(destination)')[1].split('prepare_line_to_destination();')[0]));
+ok('G28.cpp: Y and B home, then the X check, then the gripper, then X; a refused X home keeps the motor-power lock',
+   inOrder(src('gcode/calibrate/G28.cpp'), 'homeaxis(J_AXIS)', 'if (doX) xHomeRefused = syringe_guard::refusesXHome()', 'if (doX && !xHomeRefused) {', 'if (!xHomeRefused && (doX', 'homeaxis(X_AXIS)', 'if (!xHomeRefused) motor_power::clear_rehome()'));
 
 // == 2 ==
 console.log('\n2  syringeGate() against the hand-written cases');
@@ -256,7 +265,12 @@ fresh({ lid: 115 });
   const before = ev('stampAltNext'); let e1 = null;
   ev('seqBegin')(); await ev('runStampBlock')().catch(e => { e1 = e.message; }); ev('seqEnd')('');
   ok('Stamp with the lid closed: refused, nothing sent, the alternating side kept', /lid was last commanded closed/.test(e1 || '') && gcode().length === 0 && ev('stampAltNext') === before, [e1, gcode()]);
+  fresh(); rx('echo:SPIN WARN: G28_LID_HELD: chuck speed unreadable; lid left at 93 deg. Open it with M280 P1 S30 once the chuck is seen stopped');
+  e1 = null;
+  ev('seqBegin')(); await ev('runStampBlock')().catch(e => { e1 = e.message; }); ev('seqEnd')('');
+  ok('Stamp after a reset whose G28 held the lid (angle unknown): refused, nothing sent', /where the lid is/.test(e1 || '') && gcode().length === 0 && ev('stampAltNext') === before, [e1, gcode()]);
 }
+if (TOUCH) ok('a held jog button arms its repeat before the first jog, so a refusal can clear it', /jogRepeatTimer = setTimeout\([^\n]*\n  buzz\(15\); jogOnce\(/.test(html.replace(/\r\n/g, '\n')));
 
 // == 6 ==
 console.log('\n6  every built-in sequence, on a firmware with the guard');
@@ -274,7 +288,6 @@ const blocks = {
 for (const place of ['today', 'new']) for (const [from, pos] of Object.entries(starts)) {
   const bad = [];
   for (const [name, fn] of Object.entries(blocks)) {
-    if (/^Stamp/.test(name) && pos.B) continue;   // its own case below
     fresh({ pos, place });
     if (/^Stamp/.test(name)) side(name.slice(6));
     let e1 = null;
@@ -284,12 +297,6 @@ for (const place of ['today', 'new']) for (const [from, pos] of Object.entries(s
     if (e1 || fw.refused.length || !gcode().length || !bAt || fw.dragged.length) bad.push([name, e1, fw.refused, fw.lowered, fw.dragged]);
   }
   ok(`${place}, ${from}: every block runs, B goes down only at X385 Y0 Z0, no sideways move with a low head`, bad.length === 0, bad);
-}
-for (const place of ['today', 'new']) {
-  fresh({ pos: { X: 385, B: 250 }, place }); side('left');
-  let e1 = null;
-  ev('seqBegin')(); await ev('runStampBlock')().catch(e => { e1 = e.message; }); ev('seqEnd')('');
-  ok(`${place}: Stamp with the syringe left down stops before Y goes forward`, /X beam/.test(e1 || '') && fw.pos.Y === 0, [e1, fw.pos]);
 }
 for (const place of ['today', 'new']) {
   fresh({ homed: false, place });

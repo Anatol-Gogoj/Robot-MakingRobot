@@ -67,6 +67,14 @@ extern xyze_pos_t destination;
 void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
   if (!MOTION_CONDITIONS) return;
 
+  #if ENABLED(RMR_SYRINGE_GUARD)
+    // RMR (#568): wait for a free planner block here, not in buffer_line(). A Stop (M410) taken in
+    // that wait moves the start of this line to where the axes stopped, and the line would then run a
+    // path that the checks below never saw. From here to the queueing nothing calls idle(). First of
+    // all the checks, since a motor-power loss or a Z crash can also come during the wait.
+    while (planner.is_full()) idle();
+  #endif
+
   #if ENABLED(MOTOR_POWER_SENSE)
     // Refuse moves after a motor-power loss until the machine is re-homed (position was lost).
     if (motor_power::needs_rehome()) { SERIAL_ECHO_MSG("Move refused: re-home (G28) after motor power loss"); return; }

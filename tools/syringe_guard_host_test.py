@@ -67,9 +67,9 @@ def Cpp(head, place, key, data):
            "  if (out) return false;",
            "  for (int i = 0; i <= 4000; i++) {",
            "    const double t = i / 4000.0, x = a[0] + t * (b[0] - a[0]), y = a[1] + t * (b[1] - a[1]), s = a[2] + t * (b[2] - a[2]);",
-           "    if (y > 50 && s > 20) return true;",
-           "    if (x < 300 && s > 20) return true;",
-           "    if (%s && x < 300 && y > 50) return true;" % ("true" if key == "new" else "false"),
+           "    if (y > 50.01 && s > 20.01) return true;   // Tol of the core",
+           "    if (x < 299.99 && s > 20.01) return true;",
+           "    if (%s && x < 299.99 && y > 50.01) return true;" % ("true" if key == "new" else "false"),
            "  }", "  return false;", "}",
            "int main() {", "  int bad = 0;"]
     for c in data["moves"]:

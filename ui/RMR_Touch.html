@@ -2087,8 +2087,9 @@ document.addEventListener('pointerdown', e => {
   if (!btn) return;
   e.preventDefault();
   const [axis, dir] = btn.dataset.jog.split(',');
-  buzz(15); jogOnce(axis, parseInt(dir));
+  // The timer first: a refused jog clears it (clearJogRepeat, #568).
   jogRepeatTimer = setTimeout(() => { jogRepeatInterval = setInterval(() => { buzz(10); jogOnce(axis, parseInt(dir)); }, 150); }, 400);
+  buzz(15); jogOnce(axis, parseInt(dir));
 });
 function clearJogRepeat() { if (jogRepeatTimer) { clearTimeout(jogRepeatTimer); jogRepeatTimer = null; } if (jogRepeatInterval) { clearInterval(jogRepeatInterval); jogRepeatInterval = null; } }
 document.addEventListener('pointerup', clearJogRepeat);
@@ -3755,6 +3756,7 @@ function keepoutCheck(cmd) {
 // Must match RMR_SYRINGE_GUARD, RMR_SYRINGE_PLACE and the limits in Configuration_adv.h (ui/tests/syringe-guard.test.mjs
 // checks them). place: 'today' or 'new' (#583); the column rule holds only at the new place.
 const SYRINGE = { enabled: true, place: 'today', beamY: 50, columnY: 50, sideX: 300, bUp: 20 };
+const SYRINGE_TOL = 0.01;   // mm: a position shown as exactly on a limit is allowed (Tol in syringe_guard_core.h)
 // Which region a straight move p0 -> p1, each [X, Y, B], enters: 'beam', 'column' or 'head'; 'not homed'; or null.
 // A move that does not lower X, raise Y or raise B is the way out of every region and always allowed.
 function syringeGate(p0, p1, homed) {
@@ -3762,7 +3764,7 @@ function syringeGate(p0, p1, homed) {
   if (p1[0] >= p0[0] - E && p1[1] <= p0[1] + E && p1[2] <= p0[2] + E) return null;
   if (!homed) return 'not homed';
   const enters = (xTop, yLow, bLow) => {
-    const lo = [-Infinity, yLow, bLow], hi = [xTop, Infinity, Infinity];
+    const lo = [-Infinity, yLow + SYRINGE_TOL, bLow + SYRINGE_TOL], hi = [xTop - SYRINGE_TOL, Infinity, Infinity];
     let t0 = 0, t1 = 1;
     for (let k = 0; k < 3; k++) {
       const d = p1[k] - p0[k];
@@ -4275,8 +4277,9 @@ async function runStampBlock() {
   const pressZ = numv('stampForce', 167), approachZ = numv('stApproachZ', 150);
   const liftZ = numv('stampLiftZ', 75);   // post-press clearance: absolute Z that clears the spincoater (smaller Z = higher)
   stampGuard(liftZ, pressZ, approachZ);   // refused before the alternating side is consumed or anything is sent
-  // After a stopped spin the lid is still closed, and the block would lower the head onto it (#568).
-  if (lidState() === 'closed') throw new Error('Stamp refused: the lid was last commanded closed (' + lidLastDeg + ' deg; open is ' + lidOpenMax() + ' deg or less), and the head would come down on it. Open it with the Lid button once the chuck has stopped.');
+  // After a stopped spin the lid is still closed, and the block would lower the head onto it (#568). After a reset its
+  // angle is unknown, also behind a G28 that held it (G28_LID_HELD), so only a lid commanded open will do.
+  if (lidState() !== 'open') throw new Error('Stamp refused: ' + (lidLastDeg === null ? 'nothing has told this page where the lid is' : 'the lid was last commanded closed (' + lidLastDeg + ' deg; open is ' + lidOpenMax() + ' deg or less)') + ', and the head would come down on it. Open it with the Lid button once the chuck has stopped.');
   const side = stampResolveSide();
   const gOpen = Math.round(numv('stGOpen', 170)), gClose = Math.round(numv('stGClose', 90)), safeZ = numv('stSafeZ', 0);
   const xyF = Math.round(numv('stXYF', 24000)), zF = Math.round(numv('stZF', 3000)), pF = Math.round(numv('stPF', 300));
@@ -4292,6 +4295,7 @@ async function runStampBlock() {
   // before X homing to clear the frame).
   await seqCmd('M400');
   await seqCmd('G1 Z' + safeZ + ' F' + zF);
+  await seqCmd('G1 B0 F' + fmtFeed(numv('syrPosFeed', 1500)));   // syringe up: Lower leaves it down, and Y goes forward (#568)
   await seqCmd('G1 X' + pickX + ' F' + xyF);
   await seqCmd('G1 Y' + pickY + ' F' + xyF);
   await seqCmd('M400');                 // M280 acts when parsed, not when the XY moves finish (gotcha #10)

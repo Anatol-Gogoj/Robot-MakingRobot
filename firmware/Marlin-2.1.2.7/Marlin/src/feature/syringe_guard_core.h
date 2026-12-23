@@ -28,6 +28,10 @@ namespace syringe_core {
 
   constexpr float Far = 1e5f;   // mm, beyond every axis
 
+  // A limit is passed only beyond this (mm). 200 jogs of 0.1 add up to 20.00004 in float, and M114
+  // shows two decimals: a position shown as exactly on a limit is allowed.
+  constexpr float Tol = 0.01f;
+
   // The move does not lower X, raise Y or raise B. p is (X, Y, B).
   inline bool wayOut(const float p0[3], const float p1[3]) {
     constexpr float e = keepout_core::CoordEps;
@@ -36,7 +40,7 @@ namespace syringe_core {
 
   // The segment has a stretch with X below xTop, Y above yLow and B above bLow, its start included.
   inline bool enters(const keepout_core::Segment &s, const float xTop, const float yLow, const float bLow) {
-    const float lo[3] = { -Far, yLow, bLow }, hi[3] = { xTop, Far, Far };
+    const float lo[3] = { -Far, yLow + Tol, bLow + Tol }, hi[3] = { xTop - Tol, Far, Far };
     float t;
     return keepout_core::segmentEntry(s, lo, hi, t);
   }
@@ -65,7 +69,7 @@ namespace syringe_core {
     if (!yHomed) return Y_NOT_HOMED;
     if (y > yRear + float(RMR_SYRINGE_REAR_TOL)) return Y_NOT_REAR;
     if (!bHomed) return B_NOT_HOMED;
-    if (b > float(RMR_SYRINGE_B_UP)) return B_DOWN;
+    if (b > float(RMR_SYRINGE_B_UP) + Tol) return B_DOWN;
     return X_MAY_HOME;
   }
 

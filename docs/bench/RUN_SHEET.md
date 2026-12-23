@@ -104,6 +104,15 @@ Read this section before you touch the machine.
     While pin 43 is not wired, the firmware does not see the E-stop. It can then think that a low
     head is at the top. Send `G28` after **every** use of the E-stop.
 11. Since issue #567 the firmware refuses a spin above 1500 RPM (`ERR: SPIN_RPM_MAX`).
+12. **Since issue #568 the firmware refuses a jog that moves X to the left, Y to the front or the
+    syringe (B) down before the first `G28`.** It writes `Move refused: syringe guard, X, Y or B not
+    homed`. Send `G28` first. X right, Y back, B up and all Z moves still operate.
+13. **Look at the head before each `G28`.** `G28` moves the head up first. If the head is below the
+    syringe or its shelf, the head hits it. If X is to the left of about 300, clear the head first: move
+    the syringe up (B to 0), then Y to the back, then X to the right. These moves operate before a `G28`.
+14. **Do not run the Stamp block or `DemoProgram.gcode`** until the syringe is at its new place (issue
+    #583) and the press heights are measured with a tape. The guard of issue #568 does not stop the Z
+    column at the place where the syringe is now.
 
 ---
 
@@ -988,6 +997,71 @@ top (Z0). Send it to the owner. The limit for Gripper-A can then be set to this 
 
 ---
 
+## Task 19 — Test the syringe guard (issue #568)
+
+Added 2026-12-23. Do this task after the firmware of issue #568 is installed. A person must be in the room
+with a hand on the E-stop. Do Step 19.1 first: its result tells if the limit of Y 50 is safe. The steps
+below are for the syringe at the place where it is now (`RMR_SYRINGE_PLACE_TODAY`).
+
+> **WARNING — INJURY TO PERSONS**
+> Send all moves at the speeds that this task gives. If a command that must be refused starts a move, push
+> the E-stop.
+
+**Step 19.1** — Measure the contact with the motors off. Send `G28`. Send `G1 X385 F6000`, then
+`G1 B250 F1200`. Wait until the syringe stops. Send `M84`. Push the gantry to the front by hand, slowly, until the
+X beam touches the syringe or its holder. Measure how far the gantry moved from its rear stop: this is Y at
+the contact. Do this again with X at about 600. Keep X to the right of 385: more to the left, the head can
+touch the syringe. Record the values. The scan of 2026-12-05 gives about 69. **If a value is less than 60, stop this task and tell the owner.** Push the gantry
+back to the rear stop. Then send `G28`. (The position on the page is not correct after a push by hand.)
+
+**Step 19.2** — Move the head to the middle of the machine. Reset the board (disconnect and connect the
+USB). Do not send `G28`. Send these commands one at a time. Each `G28` in this table also
+writes a `G28_LID_HELD` line, because Z is not homed. That is correct.
+
+| Send | The answer must be |
+|---|---|
+| `G91` | `ok` only |
+| `G1 X-5 F600` | `Move refused: syringe guard, X, Y or B not homed (G28; until then no X-, Y+ or B+)`. Nothing moves. |
+| `G1 Y5 F600` | the same line. Nothing moves. |
+| `G1 B5 F600` | the same line. Nothing moves. |
+| `G1 X5 F600` | X moves 5 mm to the right. |
+| `G90` | `ok` only |
+| `G28 X` | `Home refused: X needs Y at its rear stop and B up (Y not homed; look first, then G28 X Y B)`. X does not move. |
+| `G28 X Y` | Y moves to the back. Then the same line with `B not homed`. X does not move. |
+
+**Step 19.3** — Press the `Home XYB` button on the page (`HOME` in the middle of the jog pad of the
+Controller). Y, B and X must home in this sequence, with no refusal. Send `G28`.
+
+**Step 19.4** — Test the regions with the raw G-code field of the page. The page refuses first (`not sent:`), which
+is a pass. Then send the same lines from a serial terminal, so that the firmware answers. Wait for the end of
+each move.
+
+| Send | The answer must be |
+|---|---|
+| `G1 X385 Y0 B0 F3000` | the move operates |
+| `G1 B100 F1200` | the syringe moves down |
+| `G1 Y60 F600` | `Move refused: syringe guard, beam (look first; then B to 0, Y back, X right)` |
+| `G1 X290 F600` | the same line with `head` |
+| `G28 X` | `Home refused: X ... (B down; look first, then G28 X Y B)` |
+| `G1 Y40 F600` | the move operates |
+| `G28 X` | the same line with `Y not at the rear` |
+| `G1 B0 F1200`, then `G1 Y60 F600` | both moves operate |
+| `G1 B30 F600` | the line with `beam` |
+| `G1 Y0 F600` | the move operates |
+
+**Step 19.5** — Do these with an empty syringe or a cup below the tip, and the lid open. From X 600, Y 100,
+Z 20, press `Lower` in the Syringe block. The head must go up, then Y to the back, then X to 385, and only then the
+syringe goes down. Press `Raise`. Do it again with `Purge`. There must be no refusal.
+
+**Step 19.6** — Close the lid (`M280 P1 S115`). Press `Run` in the Stamp block. It must refuse with `Stamp
+refused: the lid was last commanded closed`, and nothing moves. Open the lid. Then connect the page again
+(this resets the board) and press `Run` before a `G28`: it must not start.
+
+**Step 19.7** — Only with a special build that has `RMR_SYRINGE_GUARD_TIMING` on: send ten moves with X, Y and
+B. Record the largest `syringe guard us:` value. The estimate is 500. Then install the normal build again.
+
+---
+
 ## 7. What to send to the owner
 
 Send one report for each task. Put this in each report:
@@ -1022,6 +1096,7 @@ Send an answer to each of these. The owner cannot continue without them.
 | 13 | Which ODrive firmware version did the machine use during production? | 2 |
 | 14 | Does any record of the first ODrive setup exist anywhere? | 2 |
 | 15 | After a motor-power loss and one `M752`, does the chuck mark come back to the frame mark? | 17 |
+| 16 | At which Y does the X beam touch the lowered syringe? | 19 |
 
 ---
 

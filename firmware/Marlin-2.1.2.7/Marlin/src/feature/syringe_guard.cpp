@@ -36,10 +36,9 @@
 
 namespace syringe_guard {
 
-  // Where the next move starts. That is current_position, except after a Stop (M410) or a Z crash
-  // that came while a G0/G1 waited for a free planner block: the G0/G1 then stores its own target as
-  // the current position, and only the planner still knows where the axis stopped. Beyond a rounding
-  // to one step the planner is right, since the next move is planned from there.
+  // Where the next move starts. That is current_position, except where a planner stop (a Z crash, a
+  // motor-power loss) left it at a target that was never reached, or never queued. The next move is
+  // planned from planner.position, so beyond a rounding to one step the planner is right.
   static float startPos(const AxisEnum axis) {
     const float cur = current_position[axis],
                 planned = planner.position[axis] * planner.mm_per_step[axis];

@@ -4,6 +4,10 @@
     { "name": "beam: Y forward with B at 250",              "p0": [385, 0, 250],   "p1": [385, 80, 250],  "homed": true,  "today": "beam", "new": "beam" },
     { "name": "beam: Y forward to exactly 50",              "p0": [385, 0, 250],   "p1": [385, 50, 250],  "homed": true,  "today": null,   "new": null },
     { "name": "beam: Y forward to 50.1",                    "p0": [385, 0, 250],   "p1": [385, 50.1, 250],"homed": true,  "today": "beam", "new": "beam" },
+    { "name": "beam: X run with Y at 50.00015, 100 jogs of 0.1 from 60", "p0": [600, 50.00015, 100], "p1": [500, 50.00015, 100], "homed": true, "today": null, "new": null },
+    { "name": "column: X run with Y at 50.00015",           "p0": [600, 50.00015, 0], "p1": [100, 50.00015, 0], "homed": true, "today": null, "new": null },
+    { "name": "head: X run with B at 20.00004, 200 jogs of 0.1", "p0": [600, 0, 20.00004], "p1": [100, 0, 20.00004], "homed": true, "today": null, "new": null },
+    { "name": "head: X run with B at 20.05",                "p0": [600, 0, 20.05], "p1": [100, 0, 20.05], "homed": true, "today": "head", "new": "head" },
     { "name": "beam: from exactly 50 forward",              "p0": [385, 50, 250],  "p1": [385, 60, 250],  "homed": true,  "today": "beam", "new": "beam" },
     { "name": "beam: B down with Y at 143",                 "p0": [607, 143, 0],   "p1": [607, 143, 100], "homed": true,  "today": "beam", "new": "beam" },
     { "name": "beam: B to exactly 20 with Y at 143",        "p0": [607, 143, 0],   "p1": [607, 143, 20],  "homed": true,  "today": null,   "new": null },
@@ -63,6 +67,7 @@
   "xhome": [
     { "name": "Y at the rear, B up, both homed",   "y": 0,   "yHomed": true,  "b": 0,    "bHomed": true,  "want": null },
     { "name": "Y at 1.0 and B at 20",              "y": 1,   "yHomed": true,  "b": 20,   "bHomed": true,  "want": null },
+    { "name": "B at 20.00004 (200 jogs of 0.1)",   "y": 0,   "yHomed": true,  "b": 20.00004, "bHomed": true, "want": null },
     { "name": "Y not homed",                       "y": 0,   "yHomed": false, "b": 0,    "bHomed": true,  "want": "Y not homed" },
     { "name": "Y at 1.5",                          "y": 1.5, "yHomed": true,  "b": 0,    "bHomed": true,  "want": "Y not at the rear" },
     { "name": "B not homed (G28 X Y after a reset)", "y": 0, "yHomed": true,  "b": 0,    "bHomed": false, "want": "B not homed" },

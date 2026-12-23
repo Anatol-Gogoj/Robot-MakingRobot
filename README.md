@@ -324,6 +324,11 @@ G1 Z10 F600          ; lower Z 10 mm at 10 mm/s
 
 Feedrates are in mm/min. Maximums: X 24000, Y 20000, Z 3000.
 
+The firmware refuses a move that would drive the X beam or the head into the lowered syringe (`Move refused:
+syringe guard, ...`), and before the first `G28` any move that lowers X, raises Y or raises B. To get out: B to 0,
+then Y back, then X right. X homes only with Y at the rear and the syringe up, so use `G28` or `G28 X Y B`. Details
+are in `claude.md`, gotcha 34.
+
 ### Driving Auxiliary Motors
 
 Each auxiliary motor has its own G-code axis letter, so no tool switching is needed:
