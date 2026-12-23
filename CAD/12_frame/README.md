@@ -4,7 +4,7 @@
 
 | Part | What it is |
 |---|---|
-| `12-01`, `12-02` ("motor1") | endstop bumper and mount of the filter feeder. **Old:** the feeder is no longer on the machine |
+| `12-01`, `12-02` ("motor1") | endstop bumper and mount of the filter feeder. **Old:** the feeder is retired, and the firmware no longer drives it |
 | `12-03`, `12-04` ("motor3") | endstop bumper and mount of the syringe height axis |
 | `12-05` | endstop mount of the syringe plunger axis |
 | `12-06` | power switch mount for 2020 extrusion |

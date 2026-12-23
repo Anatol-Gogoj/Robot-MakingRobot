@@ -9,7 +9,8 @@ This gantry robot makes multilayer dielectric elastomer actuators (DEAs), which 
 It is **not** a 3D printer. An Arduino Mega 2560 runs Marlin firmware, but only as the motion controller: Marlin already provides G-code parsing, trapezoidal motion planning and multi-axis stepper coordination. The machine has a gantry (X, Y, Z), a syringe on two motors of its own, two servos, a UV lamp, a solenoid valve and a spin coater.
 
 On-site operator: the bench checklist is [`docs/bench/RUN_SHEET.md`](docs/bench/RUN_SHEET.md).
-Start there.
+Start there. The run sheet still says that the pull requests of August are not installed. They were
+merged on 2026-09-14, so skip the checkout in its Task 3 and use `main`.
 
 ## Find It Fast
 
@@ -108,7 +109,7 @@ parses them as ramp *times* in seconds. Treat `claude.md` as authoritative.
 This repository records one flash of the current firmware line, on 2026-09-17. `main` has changed
 since then: the homing order, the storage tower axes, the lid checks, and what the spin coater does
 after a reset or a power loss. **So the board can run an older firmware than this README describes.**
-Send `M115` to see the build date of the firmware on the board.
+`M115` shows the build date of the firmware on the board, but only a clean build sets that date right.
 
 With the firmware of 2026-09-17, a bare `G28` also homes `A` (then the filter feeder) and `C`, and
 homing `C` pulls the syringe plunger all the way back.
@@ -137,7 +138,7 @@ The gantry has three Cartesian axes (X, Y, Z). The firmware also drives four aux
 | K           | C      | Syringe plunger | 1 mm lead screw | 1600     |
 | U           | U      | Mask tower (not built) | GT2 belt on a 50:1 worm | 666.667 |
 
-Steps/mm formula: `(motor_steps_per_rev × microstepping) ÷ linear_travel_per_rev`. The drivers are set to 1/8 microstepping (1600 steps/rev with 200-step motors). The two storage towers need 1/4 microstepping (800 steps/rev).
+Steps/mm formula: `(motor_steps_per_rev × microstepping) ÷ linear_travel_per_rev`. The drivers must be set to 1/8 microstepping (1600 steps/rev with 200-step motors). The two storage towers need 1/4 microstepping (800 steps/rev).
 
 ### Tuned Motion Parameters
 
@@ -180,6 +181,8 @@ Every homing axis has an endstop:
 All switches (not the light beams) are normally-open, wired common→GND and NO→signal, with internal pullups enabled.
 
 A bare `G28` homes X, Y, Z and B. It does not home the storage towers (#393) or the syringe plunger (#284). `G28 C` homes the plunger, so the pin-63 switch must be wired before you send it, and `INVERT_K_DIR` must be checked on first use (a `G1 C-5` jog must move toward fully open).
+
+> The sections below still describe `A` as the filter feeder in some places, and say that a bare `G28` homes it. The axis table and the homing rule above are right.
 
 ## Firmware Details
 
