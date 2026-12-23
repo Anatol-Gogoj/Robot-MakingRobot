@@ -21,6 +21,7 @@ Meta plane (JSON, always begins with '{' and carries an "_rmr" key):
     {"_rmr":"estop","pressed":true|false}                # E-stop sense input changed
     {"_rmr":"error","msg":...}
     browser -> bridge: {"_rmr":"state","busy":true|false}  # never written to serial
+    {"_rmr":"library","op":...}   # the mask library, both ways, only with --library-dir (issue #564; mask_service.py)
 
 Operator panel buttons (issue #218) carry an "action" instead of, or as well as, a
 "cmd": "stop" goes to every client (each stops its own sequencer run and Program
@@ -53,6 +54,7 @@ Deps:  pip install pyserial websockets     (gpiozero is preinstalled on Pi OS)
 
 import argparse
 import asyncio
+import concurrent.futures
 import functools
 import ipaddress
 import json
@@ -94,6 +96,16 @@ _z_crash = False                # Mega reported a Z crash stop (#447; latched re
 _tower_last = None              # last (color, alarm) applied, to avoid redundant GPIO writes
 
 cfg = None                      # argparse.Namespace, set in main()
+
+# The mask library (issue #564), only with --library-dir. It waits for the disk, so it runs in one thread of its own:
+# one change at a time, and never on the event loop, which also carries the serial lines.
+library = None                  # mask_service.MaskService (or None)
+library_error = None            # why there is no library although one was asked for
+library_pool = None             # its single worker thread
+library_tasks = set()           # requests under way
+LIBRARY_MAX_CHARS = 4 * 1024 * 1024    # longest library message that is handled
+LIBRARY_MAX_WAITING = 32               # more requests than this at once are refused
+WS_MAX_BYTES = 16 * 1024 * 1024        # with a library: above this the connection is closed, below it an error is sent
 
 
 # ─── Broadcast helpers (called from any thread) ──────────────────────────────
@@ -487,6 +499,54 @@ def start_http(directory, port):
     return httpd
 
 
+# ─── Mask library (optional, issue #564) ─────────────────────────────────────
+def setup_library(folder, serve_dir):
+    """In the library's thread. Whatever is wrong with the library must not stop the bridge."""
+    global library, library_error
+    try:
+        import mask_service
+        library = mask_service.MaskService(folder, serve_dir, _library_changed)
+        print("[library] %s (change %d)" % (folder, library.Told))
+    except Exception as e:
+        library_error = str(e) or type(e).__name__
+        print("[library] not available: %s" % library_error)
+
+
+def _library_changed(state):
+    """In the library's thread, once after every change: every client gets the new state."""
+    schedule_broadcast(json.dumps({"_rmr": "library", "op": "state", "change": state["Change"], "state": state}))
+
+
+def start_library_request(ws, m, size):
+    """Event loop thread. Without --library-dir the message is dropped, as before."""
+    if library is None and library_error is None:
+        return
+    task = asyncio.create_task(_library_request(ws, m, size))
+    library_tasks.add(task)
+    task.add_done_callback(library_tasks.discard)
+
+
+async def _library_request(ws, m, size):
+    problem = None
+    if library is None:
+        problem = "The mask library is not available: %s" % library_error
+    elif size > LIBRARY_MAX_CHARS:
+        problem = "This is too large for the library: %.1f MB, and the limit is %.1f MB." % (
+            size / 1048576.0, LIBRARY_MAX_CHARS / 1048576.0)
+    elif len(library_tasks) > LIBRARY_MAX_WAITING:
+        problem = "The library is busy. Try again in a moment."
+    if problem is None:
+        try:
+            answer = await asyncio.get_running_loop().run_in_executor(library_pool, library.Handle, m)
+        except RuntimeError:                      # the bridge is shutting down
+            return
+    else:
+        req = m.get("req")
+        answer = {"_rmr": "library", "op": str(m.get("op"))[:64],
+                  "req": req if isinstance(req, (str, int)) and len(str(req)) <= 64 else None, "error": problem}
+    await _safe_send(ws, json.dumps(answer))
+
+
 def note_client_message(ws, text):
     """True when text is a page's meta message, which never goes to the serial port. G-code never
     starts with '{'; a '{' line that is not one of ours is dropped too, not sent to Marlin."""
@@ -494,10 +554,12 @@ def note_client_message(ws, text):
         return False
     try:
         m = json.loads(text)
-    except ValueError:
+    except (ValueError, RecursionError):
         return True
     if isinstance(m, dict) and m.get("_rmr") == "state":
         client_busy[ws] = bool(m.get("busy"))
+    elif isinstance(m, dict) and m.get("_rmr") == "library":
+        start_library_request(ws, m, len(text))
     return True
 
 
@@ -508,12 +570,17 @@ async def ws_handler(websocket, *args):  # *args: older websockets passes `path`
     print("[ws] client connected (%s); %d total" % (peer, len(clients)))
     # Greet with current serial status
     try:
-        await websocket.send(json.dumps({
+        greeting = {
             "_rmr": "status",
             "serial": "open" if (ser is not None and ser.is_open) else "closed",
             "port": cfg.port,
             "caps": ["state"],   # this bridge reads {"_rmr":"state"} (issue #218)
-        }))
+        }
+        if library is not None:
+            greeting["caps"].append("library")          # and {"_rmr":"library"} (issue #564)
+        elif library_error is not None:
+            greeting["library_error"] = library_error
+        await websocket.send(json.dumps(greeting))
         async for message in websocket:
             cmd = message if isinstance(message, str) else message.decode("utf-8", "replace")
             if note_client_message(websocket, cmd):
@@ -529,7 +596,7 @@ async def ws_handler(websocket, *args):  # *args: older websockets passes `path`
 
 # ─── Main ────────────────────────────────────────────────────────────────────
 async def main():
-    global loop
+    global loop, library_pool
     loop = asyncio.get_running_loop()
 
     # Clean shutdown on SIGINT/SIGTERM
@@ -547,16 +614,25 @@ async def main():
     if tower is not None:
         threading.Thread(target=tower_ticker, daemon=True).start()
 
+    ws_options = {}
+    if cfg.library_dir:
+        library_pool = concurrent.futures.ThreadPoolExecutor(1, "library")
+        await loop.run_in_executor(library_pool, setup_library, cfg.library_dir, cfg.serve_dir)
+        if library is not None:
+            ws_options["max_size"] = WS_MAX_BYTES     # the default, 1 MiB, would cut the connection on a large drawing
+
     if cfg.serve_dir:
         start_http(cfg.serve_dir, cfg.http_port)
 
     print("[ws] listening on ws://%s:%d" % (cfg.ws_host, cfg.ws_port))
-    async with websockets.serve(ws_handler, cfg.ws_host, cfg.ws_port, ping_interval=20):
+    async with websockets.serve(ws_handler, cfg.ws_host, cfg.ws_port, ping_interval=20, **ws_options):
         # Run until stop_event is set (signal handler), polling cooperatively.
         while not stop_event.is_set():
             await asyncio.sleep(0.25)
 
     print("\n[bridge] shutting down")
+    if library_pool is not None:
+        library_pool.shutdown(wait=True)              # a change under way is finished
     with serial_lock:
         try:
             if ser is not None and ser.is_open:
@@ -577,6 +653,8 @@ def parse_args():
     p.add_argument("--http-port", type=int, default=8000, help="static HTTP port (with --serve-dir)")
     p.add_argument("--io", default=None,
                    help="path to a GPIO config JSON (buttons + status tower + e-stop sense)")
+    p.add_argument("--library-dir", default=None,
+                   help="folder of the mask library (off unless given; outside the repo and outside --serve-dir)")
     return p.parse_args()
 
 
