@@ -594,7 +594,7 @@ svg.deck .ac{stroke-width:0.33}svg.deck .sgc{stroke-width:0.3}svg.deck .zp{strok
 <text x="250" y="136.94" font-size="1.1" text-anchor="middle" font-weight="bold" transform="rotate(-90 250 136.94)">M20 gland: door 110 V</text>
 <text x="251.5" y="136.94" font-size="1.1" text-anchor="middle" transform="rotate(-90 251.5 136.94)">X1 1-3 and PE</text>
 <text x="106.46" y="194.3" font-size="1.15" stroke="#fff" stroke-width="0.52" paint-order="stroke" font-weight="bold">two 60 mm fans inside the wall, blow out</text>
-<text x="106.46" y="195.8" font-size="1.15" stroke="#fff" stroke-width="0.52" paint-order="stroke">F1-9, 1 A, always on; - to 0V-P 2</text>
+<text x="106.46" y="195.8" font-size="1.15" stroke="#fff" stroke-width="0.52" paint-order="stroke">F1-9, 1 A, always on; - to 0V-P 2: one pair, joined at the fans</text>
 <text x="46.78" y="57.83" font-size="0.95" transform="rotate(-90 46.78 57.83)">F2-1  X  5 A</text>
 <text x="51.51" y="57.83" font-size="0.95" transform="rotate(-90 51.51 57.83)">F2-2  Y1  5 A</text>
 <text x="56.24" y="57.83" font-size="0.95" transform="rotate(-90 56.24 57.83)">F2-3  Y2  5 A</text>

@@ -1584,13 +1584,13 @@ def LowerWiring(d):
     tabs = [(s[1] + s[4]) / 2 for n, s in InletSolids(False) if n in ("tab 1", "tab 2")]
     d.Exit("inlet", "back", "back", min(tabs) - 12.0, max(tabs))
     d.Exit("gland", "back", "back", DoorGland[0] - 6.0, DoorGland[0] + 6.0)
-    # the supply fan's leads: from the front channel over the bottom ring's front and right rails, under the mid ring and
-    # past the cover's front right corner, to the fans between the two right rails (issue #571); drawn to the front one
+    # the supply fans' one pair of leads: from the front channel over the bottom ring's front and right rails, under the mid ring and
+    # past the cover's front right corner, to the fans between the two right rails, where both fans' own leads join it (issue #571)
     fanX = LowFansAt()[0][0]
     d.AddLane("fan front", (3.0, LowFanLead - 6.0, r24a0, LowFanLead + 6.0), "x")
     d.AddLane("front wall", (3.0, LowFanLead - 6.0, Frame - 2.0, BoxW - 3.0), "y")
     d.AddLane("right wall", (3.0, BoxW - Frame + 2.0, fanX + 8.0, BoxW - 3.0), "x")
-    d.Exit("supply fan", "right wall", "right", fanX - 8.0, fanX + 8.0)
+    d.Exit("supply fans", "right wall", "right", fanX - 8.0, fanX + 8.0)
 
     # parts and terminals
     out12 = [str(i + 1) for i in range(12)]
@@ -1687,8 +1687,8 @@ def LowerWiring(d):
     W("zl", "servo PSU.OUT-", "servo PSU.IN-")   # isolated DDR-30G-5: the servos' 0 V meets 0 V here
     d.Out("ve", "FB2.8", "LB")
     d.Out("zp", "0V-P 2.OD", "LB")
-    d.Out("va", "FB1.%d" % LowFanFuse, "supply fan")
-    d.Out("zp", "0V-P 2.FL", "supply fan")
+    d.Out("va", "FB1.%d" % LowFanFuse, "supply fans")
+    d.Out("zp", "0V-P 2.FL", "supply fans")
     d.Out("lv", "5 V PSU.OUT+", "LF")
     d.Out("zl", "5 V PSU.OUT-", "LF")
     # the sensor hub (issue #336): its sensor cables in by LB on their own side of the hole, their drains to PE-H at
@@ -1972,7 +1972,7 @@ def DeckExits(d, notes):
         marks += [("inlet", "back", MainsCuts[InletName][0][0] - MainsCuts[InletName][1][1] / 2,
                    MainsCuts[InletName][0][0] + MainsCuts[InletName][1][1] / 2),
                   ("gland", "back", DoorGland[0] - DoorGland[1] / 2, DoorGland[0] + DoorGland[1] / 2),
-                  ("supply fan", "right") + LowFanSpan()]
+                  ("supply fans", "right") + LowFanSpan()]
     else:
         marks.append(("fan", "right", FanAt[0] - FanHole / 2, FanAt[0] + FanHole / 2))
     for key, wall, a, b in marks:
@@ -2220,7 +2220,7 @@ ExitNotes = {
     "UF": ["UF, upper front", "to the operator panel: Mega USB, Pi GPIO", "to the tower SSRs, camera USB"],
     "UR": ["UR: the gantry and syringe block motors", "X, Y1, Y2, Z, B, C; the gantry PE trunk"],
     "fan": ["outlet fan, inside the wall over the shield bar", "F1-%d, 1 A, always on; - to 0V-P 2" % FanFuse],
-    "supply fan": ["two 60 mm fans inside the wall, blow out", "F1-%d, 1 A, always on; - to 0V-P 2" % LowFanFuse],
+    "supply fans": ["two 60 mm fans inside the wall, blow out", "F1-%d, 1 A, always on; - to 0V-P 2: one pair, joined at the fans" % LowFanFuse],
     "UB": ["UB, upper back", "X4 to X7: endstops, servos, lid", "and valve, tower; camera"],
 }
 FuseUse = {"FB2": ["X", "Y1", "Y2", "Z", "A", "B", "C", "ODrive", "servo", "UV", "valve", "U"],
@@ -9806,7 +9806,8 @@ def BomRows():
          "2026-12-23)", 2, "each", 2, None,
          "the 24 V supply's outlet, side by side in the lower right panel by its heatsink, both on F1-%d (ADR-0044)" % LowFanFuse,
          "To buy, no price read. No thicker than the %s of the rails it stands between; its guard is cut into the panel. Together the two "
-         "may draw 0.8 A at most, for the 1 A fuse. A tachometer lead stays unused. Measure one before cutting the panel" % Mm(Frame)),
+         "may draw 0.8 A at most, for the 1 A fuse. Both fans' leads join one red and black pair at the fans, soldered under "
+         "heat-shrink and tied on both sides: their own leads do not reach F1-%d, and the 24 V duct has no room to spare. A tachometer lead stays unused. Measure one before cutting the panel" % (Mm(Frame), LowFanFuse)),
         ("Cooling", "lab stock", NotBought, "M4 x %s button head screws, ISO 7380, with nuts" % LowFanScrew, "-",
          "through the panel and the fan's outer flange only, the nut between the flanges", 4 * Psu.FanCount, "each", 0, None,
          "the supply fans",

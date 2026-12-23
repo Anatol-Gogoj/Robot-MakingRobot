@@ -564,7 +564,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="194.5" y="145.6" font-size="1.8" style="fill:#000">K2 A2; 0V-P 2; driver X 0V (slot 1); driver Y1 0V (slot 1); driver Y2 0V</text>
 <text x="194.5" y="148" font-size="1.8" style="fill:#000">(slot 1); driver Z 0V (slot 1)</text>
 <text x="182" y="150.4" font-size="1.8" style="fill:#000" font-weight="bold">0V-P 2</text>
-<text x="194.5" y="150.4" font-size="1.8" style="fill:#000">out (supply fan); fan (slot 2); 0V-P 1; ODrive DC- (LB); X7 5 (slot 2);</text>
+<text x="194.5" y="150.4" font-size="1.8" style="fill:#000">out (supply fans); fan (slot 2); 0V-P 1; ODrive DC- (LB); X7 5 (slot 2);</text>
 <text x="194.5" y="152.8" font-size="1.8" style="fill:#000">driver U 0V (slot 1); X6 2 (slot 2); X6 6 (slot 2)</text>
 <text x="182" y="156.4" font-size="2.3" font-weight="bold">Fuses</text>
 <text x="182" y="159.4" font-size="1.8" style="fill:#000" font-weight="bold">FB1</text>
