@@ -402,6 +402,7 @@ def SectionErrors(P, IDes, SigmaFitS):
     U, _, _ = ThinLens(P["LensF"], P["Mag"])
     HeightUm = 1000.0 * P["ZErrMm"] * HeightSlope(IDes, U, P["AxisErrMm"], P["FocusErrMm"])
     OffsetUm = 1000.0 * P["AxisErrMm"] * P["FocusErrMm"] / U
+    SlabOff = Spacing(P["SlabUm"], IDes, N) - S     # S2's electrode line is on the lens axis, not the slab's
     DeepRel = Nearer(IDes, N) * 1e-3 * (P["SlabUm"] - D) / U
     Tilt = P["TiltErrDeg"]
     Slope = P["RippleSlopeDeg"]
@@ -433,6 +434,8 @@ def SectionErrors(P, IDes, SigmaFitS):
              D * P["FieldScaleRel"], "bias"),
             ("Slab's deep electrode line, %.0f %% of its %.2f %% correction" % (100 * P["DeepErrRel"], 100 * DeepRel),
              D * DeepRel * P["DeepErrRel"], "bias"),
+            ("Slab's line off the axis by %.2f mm, %.2f mm off focus" % (1e-3 * SlabOff, P["FocusErrMm"]),
+             D * P["FocusErrMm"] * SlabOff / Spacing(P["SlabUm"], IDes, N) / U, "bias"),
         ]),
         ("Route 2: calibrate on glass, n from elsewhere (refractometer)", [
             ("Scale from one glass slip %.2f %%" % (100 * P["ScaleErrRel"]), D * P["ScaleErrRel"], "bias"),
@@ -541,7 +544,10 @@ def SectionIndex(P, IDes):
           % (DRef, 100 * Deep))
     print("    %.4f too low. Correct it. What the formula leaves: a Lambertian electrode's lobe dn %.4f, the lens"
           % (Slope * Deep, Slope * Lobe))
-    print("    axis known to %.2f mm dn %.4f." % (P["AxisErrMm"], Slope * Axis))
+    Off = 1.0 - Spacing(P["DNominal"], IDes, N) / Spacing(DRef, IDes, N)
+    print("    axis known to %.2f mm dn %.4f, the focus to %.2f mm dn %.4f (the slab's line lies %.2f mm off the axis)."
+          % (P["AxisErrMm"], Slope * Axis, P["FocusErrMm"], Slope * 1000.0 * P["FocusErrMm"] * Off / U,
+             1e-3 * Off * Spacing(DRef, IDes, N)))
     print("(b) Same film spot and same glass slip on two blocks, each calibrated on the glass. The")
     print("    camera angles and both thicknesses cancel: Q = [tan Tf(I1)/tan Tg(I1)] / [tan Tf(I2)/tan Tg(I2)]")
     NG = P["NGlass"]

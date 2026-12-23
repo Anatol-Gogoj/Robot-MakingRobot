@@ -20,7 +20,7 @@ source or the tag ASSUMED. Change an input there, rerun it, and update this file
   polarizer a few degrees toward s brings the top line up to match any electrode line, so a dim CNT
   electrode is not a dead end.
 - Paper result for one frame of a 70 um layer, calibrated on a slab of the same resin: repeatability
-  0.40 um and accuracy 0.68 um (1 sigma). Both are under the 1 um target, but they rest on ASSUMED
+  0.40 um and accuracy 0.70 um (1 sigma). Both are under the 1 um target, but they rest on ASSUMED
   inputs that the desk test must measure. The largest are the fit floor, the lens axis and focus
   error with a speckled electrode, the film tilt against the
   calibration, the slab-to-film index difference and the electrode's reflectance.
@@ -304,8 +304,9 @@ Route 1: calibrate on slab N1 of the same resin, D = Dref S / S_N1
   Slab against spun film, index 0.003 (cure state)               0.209 um  (bias)
   Scale across the field for the slab's 127 px (0.1 %)           0.070 um  (bias)
   Slab's deep electrode line, 10 % of its 0.94 % correction      0.066 um  (bias)
+  Slab's line off the axis by 0.71 mm, 0.20 mm off focus         0.174 um  (bias)
   Repeatability (RSS of repeat terms): 0.40 um
-  Accuracy (RSS of all terms):         0.68 um
+  Accuracy (RSS of all terms):         0.70 um
 Route 2: calibrate on glass, n from elsewhere (refractometer)
   ...the same first seven terms...
   Scale from one glass slip 0.60 %                               0.423 um  (bias)
@@ -330,7 +331,7 @@ Route 2: calibrate on glass, n from elsewhere (refractometer)
   is the top line's distance from the lens axis (positive on the electrode line's side), f is how much
   nearer to the lens than the focus plane the lit spot sits, and U is 75 mm. The term 0.755 D is
   refraction: the light seems to come from 0.755 D nearer than the film's surface. A 3D ray trace of
-  a Lambertian electrode agrees (calculated, nothing measured). It has three consequences:
+  a Lambertian electrode agrees (calculated, nothing measured). It has four consequences:
   - **Offset.** 0.5 mm off the axis and 0.3 mm out of focus add 2.6 um to S at 70 um. It vanishes when
     either is zero, so step 6 of the desk test sets both. The budget holds what that step may leave,
     0.10 mm and 0.20 mm (ASSUMED).
@@ -338,6 +339,8 @@ Route 2: calibrate on glass, n from elsewhere (refractometer)
     0.07 %. Uncorrected, route 1 would read 70 um as 69.34 um. The capture script corrects it.
   - **Height.** S changes by (0.67 y + 1.66 f) / U per unit of height: 5.3 um per mm with the two
     offsets of the budget.
+  - **Slab off the axis.** Step 6 puts the electrode line of S2 on the lens axis. The slab's then lies
+    0.71 mm off it, so a leftover focus error of 0.20 mm changes route 1 by 0.17 um at 70 um.
 - **Height.** A height change dz moves the lines by 1.66 dz in the object plane and moves the lit spot
   by -0.670 dz along the camera axis. The line shift is also the cure: setting the top line on a
   marked pixel row to +-2 px sets the height to
@@ -358,8 +361,9 @@ Route 1 does not need n. Route 2 and the wet layer do, and the script's section 
 ```
 - **Method (a)** uses the same slab N1 as route 1, read with the glass calibration. With a speckled
   electrode under the slab, n comes out 0.010 too low without section 8's correction. The correction
-  leaves 0.0018 (a Lambertian electrode sends more light to one side of the lens) and 0.0013 (lens axis
-  known to 0.10 mm).
+  leaves 0.0018 (a Lambertian electrode sends more light to one side of the lens), 0.0013 (lens axis
+  known to 0.10 mm) and 0.0025 (focus known to 0.20 mm, because the slab's line lies 0.71 mm off the
+  axis). The script takes the last two from what step 6 measured.
 - **Method (b), two angles, is too weak** (dn 0.013 to 0.014) and is dropped.
 - **Slab thickness.** Measure N1 with the micrometer across two glass slides: slide + slab + cover
   slide, minus the two slides, read at the same spot. Cast the slab over most of the slide, so the
@@ -512,8 +516,9 @@ setting (`exposure=-8`).
   20 % of them stand against a go.
 - **Go** needs more than the six checks. The linearity sweep must have passed, every setting must
   have taken, the alignment of step 6 must be finished (not needed for a sharp electrode line), and
-  every series must be on the height mark and newer than the last step 5 and alignment. Otherwise the
-  summary says NO DECISION YET and names each missing item with its step.
+  every series must be on the height mark and newer than the last step 5 and alignment. A step 5 or 6
+  that was begun again and broken off counts as not done. Otherwise the summary says NO DECISION YET
+  and names each missing item with its step.
 - **Windows.** OpenCV 5.0.0 needs two of its backends here (read in its source, not tried on a
   camera). DirectShow hands out YUY2 only as converted color. Media Foundation gives the raw bytes,
   but reports a control's factory default instead of its present value. The script therefore captures
@@ -568,13 +573,16 @@ setting (`exposure=-8`).
    that can be reached (no, as long as step 6 has not set the focus). Every repeat of this step makes
    the height mark and all later series invalid.
 6. **Lens axis, focus and height mark, on S2.** The alignment is for a speckled electrode line; with a
-   sharp one neither sweep changes S, and it is not needed. Do not touch S2 during it, and do not use
-   the middle of the picture as the lens axis: a sensor 0.15 mm off behind the lens puts the two
-   0.30 mm apart on the film.
+   sharp one neither sweep changes S, and it is not needed. Mark three spots on S2, about 2 mm apart,
+   and move S2 only when the script asks. Do not use the middle of the picture as the lens axis: a
+   sensor 0.15 mm off behind the lens puts the two 0.30 mm apart on the film.
    - **Lens axis.** Turn the camera's focus screw (0.7 mm per turn) a quarter turn each way and watch S.
      S changes by the electrode line's distance from the lens axis over U: 0.3 mm gives 4 um per mm, or
      1.4 um between the ends. Set the stage height so that this is near zero (0.10 mm or less). A full
-     turn would blur the electrode line to 97 um, wider than S.
+     turn would blur the electrode line to 97 um, wider than S. Speckle moves S by about 0.18 um at each
+     end, and differently, because the pattern changes over about 0.26 mm of focus (8 lambda F#^2, F# at
+     the film 7.2). One spot finds the axis to about 0.05 mm (1 sigma), so read three spots at both ends
+     and take the mean. Their scatter goes into G8's uncertainty.
    - **Focus.** With the electrode line on the axis, raise and lower the stage by 0.1 mm. S changes by
      1.66 f / U per unit of height. Turn the focus screw until this is 5 um per mm or less.
    - Do both once more, then clamp the camera sled.
@@ -637,13 +645,13 @@ setting (`exposure=-8`).
 |---|---|
 | G1 Accuracy on glass | C2 reads its micrometer thickness within +-2.5 um after calibrating on C1 (both slips carry the micrometer's error: 1.16 um 1 sigma expected) |
 | G2 Repeatability | On S2, the placement std of D is at most 1.0 um, and the static std at most 0.5 um |
-| G3 Electrode line | On S2, on the mark's frames of step 6 (same light as step 5, focus set), the electrode line one layer down reaches 50 % of full scale at an exposure of 10 ms or less, with the top line unsaturated (at most 2 % of its columns). A miss counts as a fail only at the best light, balance and focus that can be reached |
+| G3 Electrode line | On S2, on the mark's frames of step 6 (same light as step 5, focus set), the electrode line one layer down reaches 50 % of full scale at an exposure of 10 ms or less, with the top line unsaturated (at most 2 % of its columns). A saturated electrode line gives no result: turn the laser down. A miss counts as a fail only at the best light, balance and focus that can be reached |
 | G4 Agreement on the film | S2's route 1 mean D is within (2 um + the reference's own uncertainty) of the profilometer or micrometer |
 | G5 Thinnest layer | The thinnest layer measured reads cleanly at 60 um or less, covering the 70 +- 10 window |
 | G6 No electrode | S1 and S3 never give a reading inside the 0.5 to 1.5 times nominal window that is more than (2 um + the reference's own uncertainty) from their true thickness. Both must show an unsaturated top line in at least half of the frames |
 | G7 No cure | W1 shows no cure at either spot |
 | G8 Index | N1 gives n with an uncertainty of 0.005 or better. It holds N1's thickness, the glass scale K, the scatter of S_N1 and, for a speckled electrode, what section 9's correction leaves, in quadrature |
-| G9 Focus | In the focus sweeps, the slope of S over the height times 0.02 mm is at most 0.3 um on S2 and 0.56 % of S on N1 |
+| G9 Focus | In the focus sweeps, the slope of S over the height times 0.02 mm is at most 0.3 um. On N1 with a speckled electrode, the slope calculated for a good gauge (about -23 um per mm) is taken off first |
 
 **Changed on 2026-12-23, before any measurement:**
 - **G3:** "unsaturated" means the top line only, and a stuck pixel does not count. It is read after the
@@ -654,7 +662,8 @@ setting (`exposure=-8`).
 - **G9** is weaker than before. It asked that S change by 0.3 um or less over +-0.2 mm. A perfect gauge
   fails that with a speckled electrode line: S changes by 0.5 to 0.7 um with the top line on the lens
   axis, and by up to 2.5 um with it 1 mm off. The mark holds the height to +-7.2 um, so the change is
-  now judged for 0.02 mm, about three times that. The 0.56 % for N1 is 0.3 um as a part of S2's S.
+  now judged for 0.02 mm, about three times that. On N1 a good gauge has a slope of its own, because
+  the slab's electrode line is deep and 0.71 mm off the lens axis; only the rest is judged.
 - **Go** also needs the linearity sweep, the settings, the alignment and the height mark (above).
 
 - **Go:** G1, G2, G3, G6, G7 and G9 pass. The gauge is then a #235 candidate, with G4, G5 and G8
