@@ -3,6 +3,13 @@
 **Finished. Do not work from this file.** The open tasks are in [`RUN_SHEET.md`](RUN_SHEET.md).
 
 These are the finished tasks of the run sheet and their results, word for word as they stood on 2026-12-23. The task numbers did not change.
+"Rule 10", "section 5" and Task 1 are in `RUN_SHEET.md`.
+
+What happened after these results were written:
+
+- Task 2: the encoder has an index reference (issue #46, closed). Step 2.6 is not necessary now.
+- Task 11: the merged firmware was installed on 2026-09-17.
+- Tasks 14 and 15: issues #47 and #48 were corrected on 2026-10-20, in both pages.
 
 ---
 
