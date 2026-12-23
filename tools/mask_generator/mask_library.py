@@ -134,6 +134,8 @@ class MaskLibrary:
         if not isinstance(data, dict) or data.get("Format") != Format or data.get("FormatVersion") != FormatVersion:
             raise LibraryError("The library file has a format this tool does not know (version %s). Use the newer tool." % (
                 data.get("FormatVersion") if isinstance(data, dict) else "none"))
+        if type(data.get("Change")) is not int or not all(isinstance(data.get(k), list) for k in ("Designs", "Masks", "Slots")):
+            raise LibraryError("The library file is damaged: %s. Nothing was changed. Restore it from its backup." % self.File)
         return data
 
     def _MarkUnfinished(self, data):
@@ -217,8 +219,13 @@ class MaskLibrary:
                 if k == 19:
                     raise LibraryError("The library file cannot be replaced. Close programs that have it open: %s" % self.File)
                 time.sleep(0.1)
-        if os.name != "nt":                          # on Linux the folder's entry needs its own flush
-            fd = os.open(self.Folder, os.O_RDONLY)
+        self._SyncFolder(self.Folder)
+
+    @staticmethod
+    def _SyncFolder(folder):
+        """On Linux the entries of a folder need their own flush."""
+        if os.name != "nt":
+            fd = os.open(folder, os.O_RDONLY)
             try:
                 os.fsync(fd)
             finally:
@@ -246,10 +253,12 @@ class MaskLibrary:
                 self._Write(data)
             self.Data = data if events else self._Read()
 
-    def Save(self, designs, masks, voids=()):
+    def Save(self, designs, masks, voids=(), by="person", expect=None, more=None):
         """Enter one run in one change. designs and masks are records from NewDesign and NewMask, each with the files to
         copy: {"Record": ..., "Files": {record field: source path}}. voids: (ID, state, note) for masks this run replaces.
-        Entries that are already in the library (same EntryId) are left alone, also in the history."""
+        Entries that are already in the library (same EntryId) are left alone, also in the history. more(data): what else
+        belongs to the same change; it runs on the data with the entries in it, before anything is written, and returns its
+        events. by and expect: see Change."""
         def Enter(data):
             events, copies = [], []
             known = {r["EntryId"] for r in data["Designs"] + data["Masks"]}
@@ -286,11 +295,12 @@ class MaskLibrary:
             for maskId, state, note in voids:
                 if self._SetState(data, maskId, state, note):
                     events.append({"What": "mask " + state, "Id": maskId, "Detail": {"Note": note}})
+            events += (more(data) or []) if more else []
             for item, folder in copies:                    # only when nothing was refused
                 self._Copy(item, folder)
             return events
 
-        self.Change(Enter, None)
+        self.Change(Enter, None, by, expect)
 
     def Update(self, kind, key, fields, what, detail=None, by="person", expect=None):
         """Change fields of one record, as one change with one history line. kind "mask" with key an ID, or "design" with key
@@ -327,8 +337,13 @@ class MaskLibrary:
         os.makedirs(target, exist_ok=True)
         for field, source in item["Files"].items():
             name = item.get("Names", {}).get(field) or os.path.basename(source)
-            shutil.copyfile(source, os.path.join(target, name))
+            with open(source, "rb") as f, open(os.path.join(target, name), "wb") as g:
+                shutil.copyfileobj(f, g)
+                g.flush()
+                os.fsync(g.fileno())                       # on the disk before library.json names it
             item["Record"][field] = folder + "/" + name
+        for path in (target, os.path.dirname(target), os.path.dirname(os.path.dirname(target))):
+            self._SyncFolder(path)
 
     @staticmethod
     def _SetState(data, maskId, state, note):
