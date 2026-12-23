@@ -284,11 +284,12 @@ class Checker:
 def HeadPose(x, frameY, ringH=None):
     """Offset of the head from the drawn pose to put its axis at X, frame Y, and its ring face at ringH (None: Z 0)."""
     dz = 0.0 if ringH is None else ringH - Parts.RingFaceZ0
-    return Shift(x - Parts.Pose["X"], frameY - (Parts.HeadAxisY0 - Parts.Pose["Y"]), dz + Parts.Pose["Z"])
+    return Shift(x + Parts.HeadLeft - Parts.Pose["X"], frameY - (Parts.HeadAxisY0 - Parts.Pose["Y"]), dz + Parts.Pose["Z"])
 
 
 def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
-    """All checks of the planned state; sections: the names to run (static, lid, syringe, gantry, head, storage, enclosure)."""
+    """All checks of the planned state; sections: the names to run (static, lid, syringe, gantry, head, ways, storage,
+    enclosure)."""
     ck = Checker(st, M)
     rep = st.Rep
     G = st.Hd["G"]
@@ -358,14 +359,17 @@ def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
         target = Not(still, lid)
         ck.Motion("Gantry along Y", [i for i in gantryY if i.Group == "GantryY"], [("Y %.0f" % y, Shift(dy=-y)) for y in ys],
                   target, note="beam, end plates and motors; the syringe at B 0")
-        xs = [0.0, Parts.HeadXMin, 40.0, 80.0, cx, 166.1, 210.0, 256.0, 300.0, 330.8, 400.0, 452.0, 560.0, 660.0, 770.0]
+        left = Parts.HeadLeft                             # these X are machine X: the head axis stands this much left of it
+        xs = [0.0, Parts.GantryXMin, 40.0, 80.0, cx + left, cx + 50.1 + left, 210.0, 256.0, 300.0, 340.8, 400.0,
+              462.0, 560.0, 660.0, 770.0]
         poses = [("X %.0f Y %.0f" % (x, y), Shift(x - Parts.Pose["X"], -y)) for x in xs for y in ys
                  if y <= 150.0 or x >= 350.0]
-        ck.Motion("Head at Z 0 over the machine", onX, poses, target, note="Y to 200 from X 350 on, to 150 below it (the "
-                  "firmware's limits); X 0 is today's limit, %.0f the one planned for Gripper-B (issue #545)" % Parts.HeadXMin)
+        ck.Motion("Head at Z 0 over the machine", onX, poses, target, note="X is machine X, the head "
+                  "axis %.0f left of it; Y to 200 from X 350 on, to 150 below it (the firmware's limits); X 0 is today's "
+                  "limit, %.0f the one planned for Gripper-B (issues #542 and #545)" % (Parts.HeadLeft, Parts.GantryXMin))
         ck.Motion("Head at Z 0 over the machine, racks out", racksOut, poses, target)
-        ck.Map("Head at Z 0 near the syringe tower: machine Y down the side, X across", onX, ("Y", Steps(0.0, 150.0, 15.0)),
-               ("X", [0.0, Parts.HeadXMin, 40.0, 60.0, 80.0, cx, 140.0, 166.1, 190.0, 210.0, 230.0, 250.0]),
+        ck.Map("Head at Z 0 near the syringe tower: machine Y down the side, machine X across", onX, ("Y", Steps(0.0, 150.0, 15.0)),
+               ("X", [0.0, Parts.GantryXMin, 40.0, 60.0, 80.0, cx + left, 145.0, cx + 50.1 + left, 190.0, 210.0, 230.0, 250.0]),
                lambda y, x: Shift(x - Parts.Pose["X"], -y), target)
         free = Parts.RingFaceZ0
         low = min(i.Bb.ZMin for i in headAll)
@@ -374,8 +378,7 @@ def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
         # straight down at each working place; the mask or cartridge it takes is left out
         chuckTop = max(i.Bb.ZMax for i in chuckParts)
         press = chuckTop + 3.0 + 3.8                       # ring face with the pad on a 3 mm substrate
-        places = [("press at the chuck's centre", cx, cy, press), ("press at the right front", cx + 50.1, cy - 42.2, press),
-                  ("press at the right rear", cx + 50.1, cy + 14.7, press)]
+        places = [("press at the chuck's centre", cx, cy, press), ("press at the right rear", cx + 50.1, cy + 42.2, press)]
         places = [p + (None,) for p in places] + [tuple(p) + (None,) * (5 - len(p)) for p in st.HeadPlaces]
         for name, x, y, h, first in places:
             poses = [("ring face h %.0f" % (Parts.RingFaceZ0 - k), HeadPose(x, y, Parts.RingFaceZ0 - k))
@@ -386,19 +389,22 @@ def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
             if first:                                      # (group, dz): what the storage tower does before this visit
                 down = ck.Carried(first[0])[0]
                 others = Not(others, down) + [Slid(i, V(0, 0, first[1])) for i in others if i in down]
-            ck.Motion("Head down, %s" % name, headAll, poses, others,
-                      note="axis X %.1f, Y %.1f (machine Y %.1f), ring face down to h %.1f" % (x, y, Parts.HeadAxisY0 - y, h))
+            note = "axis X %.1f, Y %.1f (machine Y %.1f), ring face down to h %.1f" % (x, y, Parts.HeadAxisY0 - y, h)
+            if name.endswith("right rear"):
+                note += "; the basin is drawn round: this press needs the right-rear bay, which is not designed (issue #583)"
+            ck.Motion("Head down, %s" % name, headAll, poses, others, note=note)
             ck.Motion("Head down, %s, racks out" % name, racksOut, poses, others)
     if "ways" in sections:
-        # the ways to the right-front press: from the back at its X, and from the right at its Y
-        px, py = cx + 50.1, cy - 42.2
+        # around the right-rear press: at its X from its place toward the front, and at its Y from the right
+        px, py = cx + 50.1, cy + 42.2
+        mx, my = px + Parts.HeadLeft, Parts.HeadAxisY0 - py
         zs = [0.0, 30.0, 60.0, 90.0, 100.0, 105.0, 110.0, 115.0, 120.0, 130.0, 160.0]
         obst = Not(still, lid, chuckParts) + parked
-        ck.Map("Head at the right-front press's X %.1f: Z down the side, machine Y across" % px, headAll, ("Z", zs),
-               ("Y", Steps(0.0, Parts.HeadAxisY0 - py, 10.0)), lambda z, y: Shift(px - Parts.Pose["X"], -y, -z), obst)
-        ck.Map("Head at the right-front press's machine Y %.1f: Z down the side, X across" % (Parts.HeadAxisY0 - py), headAll,
-               ("Z", zs), ("X", [px, 170.0, 175.0, 180.0, 190.0, 210.0, 240.0, 270.0, 300.0, 330.0]),
-               lambda z, x: Shift(x - Parts.Pose["X"], -(Parts.HeadAxisY0 - py), -z), obst)
+        ck.Map("Head at the right-rear press's machine X %.1f: Z down the side, machine Y across" % mx, headAll, ("Z", zs),
+               ("Y", [my] + Steps(10.0, 80.0, 10.0)), lambda z, y: Shift(mx - Parts.Pose["X"], -y, -z), obst)
+        ck.Map("Head at the right-rear press's machine Y %.1f: Z down the side, machine X across" % my, headAll,
+               ("Z", zs), ("X", [mx, 180.0, 185.0, 190.0, 200.0, 220.0, 250.0, 280.0, 310.0, 340.0]),
+               lambda z, x: Shift(x - Parts.Pose["X"], -my, -z), obst)
     if "storage" in sections:
         store = [i for i in ck.Phys if i.Sub == "Storage"]
         rest = [i for i in still if i.Sub != "Storage"] + parked
@@ -414,10 +420,14 @@ def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
         here = [("drawn", Shift())]
         solid = [i for i in still if i.Sub not in ("Frame",)]
         ck.Outside("Fixed parts", solid + parked, here, freeOutside, tentDeps)
+        top = max(i.Bb.ZMax for i in syr)
+        rep.Info("the syringe tower is drawn upright at the scanned heights; setting the post upright lifts it by about 7 (issue "
+                 "#583), so its top comes to about h %.0f against the tent's limit of %.1f (%.1f less %.1f of air)"
+                 % (top + 7.0, E.TentTopH - E.TentTopClear, E.TentTopH, E.TentTopClear))
         poses = [("Y %.0f" % y, Shift(dy=-y)) for y in (0.0, 100.0, G["YMax"])]
         ck.Outside("Gantry over its Y travel", [i for i in gantryY if i.Group == "GantryY"], poses, freeOutside, tentDeps)
         poses = [("X %.0f Y %.0f" % (x, y), Shift(x - Parts.Pose["X"], -y)) for x, y in ((0.0, 0.0),
-                 (0.0, 150.0), (Parts.HeadXMin, 0.0), (Parts.HeadXMin, 150.0), (770.0, 0.0), (770.0, G["YMax"]))]
+                 (0.0, 150.0), (Parts.GantryXMin, 0.0), (Parts.GantryXMin, 150.0), (770.0, 0.0), (770.0, G["YMax"]))]
         ck.Outside("Head at the ends of its travel", onX, poses, freeOutside, tentDeps)
         pivot = V(Parts.LidPivotX, Parts.LidPivotY, 0)
         poses = [("%.1f deg" % a, FreeCAD.Placement(V(), FreeCAD.Rotation(V(0, 0, 1), -a), pivot))

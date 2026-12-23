@@ -8,9 +8,10 @@
 #     keep-ins (storage, the box and its lift-out, the enclosure's free volume) are checked against the scanned parts.
 #   "planned" (issue 582): the machine as it is meant to stand, drawn with recognizable shapes instead of scan boxes, and
 #     every moving part in its own motion group. It holds the owner's approved moves (Planned below), the control box, the
-#     11-01 basin, the owner's lid on the pivot of issue 540 closed and parked, Gripper-B from CAD/R210_redesign at the
-#     forward place of issue 542, the X1 storage concept (CAD/19_x1_tower), the tip cap and
-#     the enclosure. tools/machine_parts.py builds the parts that have no CAD and holds the motion table;
+#     11-01 basin, the syringe and the spin coater at the place of issue 583 (tip and chuck at X 116, Y 221), the
+#     owner's lid on the pivot of issues 540 and 583 closed and parked, Gripper-B from CAD/R210_redesign 30 forward and
+#     10 left (issue 542), the X1 storage concept (CAD/19_x1_tower), the tip cap and the enclosure. The basin's
+#     right-rear bay is not designed and not drawn. tools/machine_parts.py builds the parts that have no CAD and holds the motion table;
 #     tools/machine_checks.py checks the pose drawn and the motions. It is a model to look at and to find clashes with: the
 #     placement hold of 2026-12-05 still stands, and nothing may be cut or printed from it.
 #
@@ -88,7 +89,7 @@ if not StateKeys or set(StateKeys) - {"scanned", "planned"}:
 
 Stem = "18-01_Asbuilt_assembly_v01"
 DocName = "AsbuiltAssembly"
-Version = "v20261223-B"
+Version = "v20261223-C"
 if Here not in sys.path:
     sys.path.insert(0, Here)
 
@@ -274,17 +275,18 @@ SpinScan = dict(
 
 # ------------------------------------------------------------------------------------------ the approved moves
 Planned = dict(
-    SyringeSlide=20.0,          # toward machine +Y (the front): frame Y -20
-    ShelfTrim=14.0,             # off the shelf's rear overhang, before the slide
+    SyringeSlide=50.0,          # toward machine +Y (the front): the tip from frame Y 271 to 221 (issue #583)
     ChuckX=116.0,
 )
-Extra["Plan.SyringeSlide"] = ("INTERFACE", "owner, 2026-12-06 (#406): everything of the syringe tower from h 700 up "
-                                           "and the syringe slide 20 toward machine +Y (frame Y -20)")
-Extra["Plan.ShelfTrim"] = ("INTERFACE", "owner, 2026-12-05 (#406): the shelf's rear overhang trimmed by 14")
+Extra["Plan.SyringeSlide"] = ("INTERFACE", "owner, 2026-12-23 (#583): the syringe, its plunger drive, clamps and tip cap 50 "
+                                           "toward machine +Y (frame Y -50) and 1.5 left, to X 116.0; the post and "
+                                           "the B axis stay")
+Extra["Plan.ShelfTrim"] = ("INTERFACE", "#583: the shelf rails' rear ends cut to 39.5 behind the syringe's center: about 50 off "
+                                        "by the model, 64 by the scan")
 Extra["Plan.ChuckX"] = ("INTERFACE", "owner and head lead, 2026-12-06 (#406): chuck axis at X 116.0, set by the "
                                      "closed lid's 20 to the library tower")
-Extra["Plan.ChuckUnderTip"] = ("INTERFACE", "owner, 2026-12-05 (#406): the chuck centred under the slid tip in Y "
-                                            "(machine Y 42.7), its top at the scanned hub, h 227.7")
+Extra["Plan.ChuckUnderTip"] = ("INTERFACE", "owner, 2026-12-23 (#583): the chuck centred under the slid tip, frame Y 221.0 "
+                                            "(Gripper-B's axis meets it at machine Y 42.7), its top at the scanned hub, h 227.7")
 Extra["Plan.FrontMiddleRaised"] = ("INTERFACE", "owner, 2026-12-06 (#406): the front middle member raised to h >= 335, "
                                                 "the ADR-0015 place tools/draw_wiring.py GantryMembers draws")
 Extra["Plan.Basin1101"] = ("INTERFACE", "owner, 2026-12-05 (#406): the 11-01 PET-CF basin replaces the scanned one")
@@ -507,8 +509,8 @@ def SweptChecks(st):
 
 def XRunChecks(st):
     """The head's X run at Y_MIN and the scan's Z (the first leg of the press path) against the syringe tower and the
-    spin coater: the gap the shelf trim and the syringe slide open (head lead, 2026-12-05: about 1.2 as scanned and
-    about 29 after them, from the cloud). The scan boxes are coarser than the cloud, so an overlap here is OWED on the
+    spin coater: the gap the shelf trim and the syringe slide open (head lead, 2026-12-05: about 1.2 as scanned,
+    from the cloud). The scan boxes are coarser than the cloud, so an overlap here is OWED on the
     boxes; the least gap is listed for each part."""
     rep = st.Rep
     rep("")
@@ -805,13 +807,13 @@ def BuildPlannedBox(Enc):
 
 def BuildPlanned(st, Enc, Hd):
     """The planned machine with recognizable parts (tools/machine_parts.py), each in its motion group."""
-    tip = (SyringeTip[0], SyringeTip[1] - Planned["SyringeSlide"], SyringeTip[2])
+    tip = (Planned["ChuckX"], SyringeTip[1] - Planned["SyringeSlide"], SyringeTip[2])
     chuck = PlanChuck()
     Parts.BuildFrame(Put, E, FrameScan)
     Parts.BuildGantry(Put, E, Xc, FrameScan)
     if not Parts.BuildHead(Put):
         st.Missing.append(("Head", Parts.HeadFile))
-    Parts.BuildSyringe(Put, tip, M)
+    Parts.BuildSyringe(Put, tip, SyringeTip[0], M)
     path, rel, solids = M["Input"]("TipCap")
     G = Hd["G"]
     rot = -90.0 if (G["USign"] > 0) == bool(G["YZeroAtBack"]) else 90.0
@@ -819,7 +821,7 @@ def BuildPlanned(st, Enc, Hd):
     _, brel, bsolids = M["Input"]("Basin")
     _, drel, dsolids = M["Input"]("Diffuser")
     arm, lean = Parts.BuildSpinCoater(Put, chuck, SpinScan, [(brel, s) for _, s in bsolids],
-                                      [(drel, n, s) for n, s in dsolids], E.MemberBands["back"])
+                                      [(drel, n, s) for n, s in dsolids], E.MemberBands["back"], FrameScan["LeftInnerX"])
     st.Spin = dict(Axis=chuck, Arm=arm, Lean=lean)
     st.Cap = (rel, rot, tip)
     st.Motions = Parts.MotionTable(chuck, tip, G)
@@ -1106,7 +1108,7 @@ def Main():
     tail("Values this assembly rests on beyond tools/enclosure_interface.py's inputs")
     used = {dd for st in states for it in st.Items for dd in it.Deps if dd in Extra}
     for name in sorted(used):
-        tail("  %-34s %-10s %s" % (name, Extra[name][0], Extra[name][1][:160]))
+        tail("  %-34s %-10s %s" % (name, Extra[name][0], Extra[name][1]))
     tail("")
     tail("Owed measurements this assembly adds to the enclosure interface's list")
     tail("  - H: the Gripper-A pad bottom above the bench at Z0 (gives Scan.Zs; every scanned head sweep rests on it)")
@@ -1114,6 +1116,9 @@ def Main():
          "it" % (E.SpinModule["H"], SpinScan["ModuleWallTop"]))
     tail("  - the lid's hinge joint, servo linkage and weight (issue 540); what sticks out under its lower plate (issue 579)")
     tail("  - the Z module by calipers: width, depth, its place against the head axis, its bottom end (issue 542)")
+    tail("  - the gantry's back stop, known to about 5 (the right-rear press leaves 0.5 of rear travel), and the depth and "
+         "overhang of the Z module's lower end plate (issue 583)")
+    tail("  - the right ends of the two bars under the spin coater (issue 583)")
     tail("  - the right Y stepper and the right side 2040's back end (occluded or cluttered in the scan)")
     tail("  - the inner depth by tape at both ends of the box (the scan cannot settle 1 mm: 461.6 raw, 457.4 if Y "
          "reads long as X does)")

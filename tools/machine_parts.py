@@ -29,33 +29,38 @@ ClampFile = "CAD/10_dispense/10-01_Barrel_clamp_v04_1pcs_N0.4_PLA.step"
 WedgeFile = "CAD/10_dispense/10-00_Syringe_adapter_150mL_v06.FCStd"      # assembled; the print STEPs lie as printed
 
 
-# The pose the model is drawn in, in machine coordinates (the firmware's X, Y, Z, B, C); the lid is drawn closed, and
-# parked as a second, hidden set of parts
+# The pose the model is drawn in, in machine coordinates (the firmware's X, Y, Z, B, C); the head axis stands HeadLeft left
+# of machine X. The lid is drawn closed, and parked as a second, hidden set of parts
 Pose = dict(X=560.0, Y=0.0, Z=0.0, B=0.0, C=30.0)
 
 # ------------------------------------------------------------------------------------------ sizes no source gives
 Notes = {
-    "Parts.Adapter": ("PROVISIONAL", "issue #542: the head stands 25 forward of today's axis. The adapter that carries it is "
-                                     "not designed and not drawn"),
-    "Parts.HeadAxisY": ("PROVISIONAL", "head lead, 2026-12-22: the head axis at the back stop, ReachBack 293.69 less the "
-                                       "25 of issue #542"),
+    "Parts.Adapter": ("PROVISIONAL", "issues #542 and #583: the head stands 30 forward and 10 left of today's place. The "
+                                     "adapter that carries it is not designed and not drawn"),
+    "Parts.HeadAxisY": ("PROVISIONAL", "head lead, 2026-12-23: the head axis at the back stop, ReachBack 293.69 less the "
+                                       "30 of issue #542; the back stop itself is known to about 5"),
     "Parts.ZColumn": ("PROVISIONAL", "head lead, 2026-12-23: the scanned Z module 15 higher, its place at Z 0 (+-4): lower "
                                      "end plate h 437 to 451, extrusion to h 755, motor to h 805. The calipers of issue "
                                      "#542 settle it"),
+    "Parts.EndPlate": ("ASSUMED", "head lead, 2026-12-23: the lower end plate 75 deep, from 55.4 to 130.4 behind the head "
+                                  "axis; not measured (issue #583)"),
     "Parts.XBeam": ("PHOTO", "a 2040 beam standing in the scanned box of the X beam (437.9 to 507.9 with its hardware)"),
     "Parts.GantryDetail": ("PHOTO", "plates, wheels, motors and the cable chain: from the photos, inside the scanned "
                                     "boxes"),
     "Parts.SyringeDetail": ("PHOTO", "the syringe tower's posts, plates, rods and motors: from the photos, inside the "
-                                     "scanned boxes"),
+                                     "scanned boxes; the post is drawn upright, but at the scanned heights: "
+                                     "setting it upright lifts the syringe by about 7 (issue #583)"),
     "Parts.SyringeShelfH": ("PHOTO", "the shelf rails 151 above the tip (CAD/10_dispense/10-10_Tip_cap_v03)"),
-    "Parts.LidPivot": ("PROVISIONAL", "issue #540: pivot X 65.9, Y 424, 72.5 deg toward -X; no bracket is designed"),
+    "Parts.LidPivot": ("PROVISIONAL", "issues #540 and #583: pivot X 92.0, Y 399.5, arm 180.1, 72.5 deg toward -X; no "
+                                      "bracket is designed"),
     "Parts.LidHeight": ("PROVISIONAL", "spin coater lead, 2026-12-22: the LED plate's underside 60.3 above the chuck, "
                                        "h 288.0; the lowest point with its wires is not taped"),
     "Parts.LidDetail": ("PHOTO", "standoffs, LED board and arm: from the photos"),
     "Parts.BasinSeat": ("PROVISIONAL", "spin coater lead, 2026-12-22 (issue #579): the basin's floor at the scanned "
                                        "h 191.4, so its rim at h 271.4"),
-    "Parts.ModuleBars": ("PHOTO", "the module stands on two 2020 bars along X (photos); their length and "
-                                  "places are judged by eye"),
+    "Parts.ModuleBars": ("PHOTO", "the module stands on two 2020 bars along X, 155 apart in the scan; the front "
+                                  "bar's left end is on the left member (photo), the rear one is drawn alike; the right "
+                                  "ends, X 230 and 250, are not seen in any photo (issue #583 allows 240 and 250)"),
     "Parts.ChuckDisc": ("PROVISIONAL", "the 220 magnet chuck on the scanned hub; its thickness is not measured"),
     "Parts.StripLeft": ("PROVISIONAL", "the storage strip's left edge at X 256.0, so the control box stands against the "
                                        "right members (E.BoxAtRight); storage revision D, issue #281"),
@@ -66,16 +71,20 @@ Notes = {
                                      "size of the case it came from; the cover is not designed"),
 }
 
-LidPivotX, LidPivotY, LidSwingDeg, LidPlateH = 65.9, 424.0, 72.5, 288.0
+LidPivotX, LidPivotY, LidSwingDeg, LidPlateH = 92.0, 399.5, 72.5, 288.0
 LidR, LidSheetT, LidLedT, LidStack = 120.65, 3.175, 1.5875, 42.8625
-HeadAxisY0 = 268.7                  # frame Y of the head axis at machine Y 0
+HeadAxisY0 = 263.7                  # frame Y of the head axis at machine Y 0
+HeadLeft = 10.0                     # the head axis left of machine X (the carriage), issue #583
 RingFaceZ0 = 394.6                  # h of the head's ring face at Z 0 (pad bottom 390.8 + 3.8)
 HeadTopZ0 = 508.0                   # h of the head's top at Z 0 (owner's tape, 2026-11-16)
-ColumnW, ColumnD, ColumnDx = 42.6, 22.0, 3.0   # the Z extrusion across X, front to back, and its center right of the head axis
+ColumnW, ColumnD, ColumnDx = 42.6, 22.0, 3.0   # the Z extrusion across X, front to back, and its center right of machine X
 ColumnY0 = 323.5                    # its front face at machine Y 0
+EndPlateY = (55.4, 130.4)           # the lower end plate, front and back edge behind the head axis
 ColumnH = (437.0, 451.0, 755.0, 763.0)      # at Z 0: the lower end plate, the extrusion and the top plate; the motor to 805
 HeadZMax = 163.5                    # Z where Gripper-B's pad meets the chuck (head lead); the firmware's 186 is Gripper-A's
-HeadXMin = 16.0                     # the head's left limit with Gripper-B (issue #545)
+HeadXMin = 16.0                     # the head axis's left limit with Gripper-B (issue #545)
+GantryXMin = HeadXMin + HeadLeft     # the same in machine X
+BarGap, BarRight = 155.0, (230.0, 250.0)     # the module's bars: spacing, and the right ends of the front and rear bar
 
 
 # ------------------------------------------------------------------------------------------ shapes
@@ -349,9 +358,12 @@ def BuildGantry(Put, E, Xc, FrameScan):
         a, b = sorted((zx + sx * w, zx + sx * (w - 6.0)))
         body = body.cut(Box(a, b, yc + 8.0, yc + 14.0, c0, c1))
     Z("Z_column", body, "PHOTO", "extrusion of the Z ball-screw module that carries the head")
-    for name, a, b in (("bottom", p0, c0), ("top", c1, p1)):
-        Z("Z_plate_" + name, Box(zx - 30.0, zx + 30.0, 331.0 + dyB, 379.0 + dyB, a, b).cut(Cyl(11.5, zx, screwY, a - 1, b + 1)),
-          "PHOTO", "end plate of the Z module")
+    ay = HeadAxisY0 + dyB
+    Put("Head_Z_plate_bottom", "Head", Box(zx - 30.0, zx + 30.0, ay + EndPlateY[0], ay + EndPlateY[1], p0, c0).cut(
+        Cyl(11.5, zx, screwY, p0 - 1, c0 + 1)), "placeholder", "ASSUMED", ["Scan.Column", "Parts.ZColumn", "Parts.HeadAxisY",
+        "Parts.EndPlate"], "HeadZ", 0, "lower end plate of the Z module, 75 deep (assumed)")
+    Z("Z_plate_top", Box(zx - 30.0, zx + 30.0, 331.0 + dyB, 379.0 + dyB, c1, p1).cut(Cyl(11.5, zx, screwY, c1 - 1, p1 + 1)),
+      "PHOTO", "upper end plate of the Z module")
     Z("Z_screw", Cyl(8.0, zx, screwY, p0 + 2.0, c1 - 26.0), "PHOTO", "ball screw, 5 mm per turn")
     Z("Z_bearing", Box(zx - w, zx + w, yc + ColumnD, 379.0 + dyB, c1 - 39.0, c1 - 27.0).cut(Cyl(8.4, zx, screwY, c0, c1)),
       "PHOTO", "bearing block at the screw's top")
@@ -361,7 +373,7 @@ def BuildGantry(Put, E, Xc, FrameScan):
 
 def BuildHead(Put):
     """Gripper-B from CAD/R210_redesign (v33 head with the lobe hold ring proposal), turned so CAD +x is machine -X."""
-    hx, ay, h0 = Pose["X"], HeadAxisY0 - Pose["Y"], RingFaceZ0 - Pose["Z"]
+    hx, ay, h0 = Pose["X"] - HeadLeft, HeadAxisY0 - Pose["Y"], RingFaceZ0 - Pose["Z"]
     deps = ["Parts.HeadAxisY", "Parts.Adapter", "Head.HeadTopAtZ0"]
     sideA = ("Foot_A", "Carriage_A", "Tube_A", "Rod_A", "Piston_A", "Cap_A", "CapPin_A", "Spring_A", "Spring2_A", "ChordPin_A",
              "Dowel_A")
@@ -386,9 +398,10 @@ def BuildHead(Put):
     return n
 
 
-def BuildSyringe(Put, tip, M):
+def BuildSyringe(Put, tip, postX, M):
     """The syringe tower: the B stage and its post (fixed parts), the parts that B lowers (group SyringeB) and the
-    plunger drive that C pushes (group PlungerC). tip: (X, Y, h) of the tip at B 0."""
+    plunger drive that C pushes (group PlungerC). tip: (X, Y, h) of the tip at B 0; postX: the tip's X in
+    the scan, 3 right of the middle of the B stage and its post, which stay."""
     tx, ty, th = tip
     b, c = -Pose["B"], -Pose["C"]
     D = ["Scan.XScale", "Parts.SyringeDetail"]
@@ -396,8 +409,9 @@ def BuildSyringe(Put, tip, M):
     def P(name, shape, group="", geo="PHOTO", deps=(), look=0, kind="placeholder", note=""):
         Put("Syringe_" + name, "Syringe", shape, kind, geo, D + list(deps), group, look, note)
 
-    # B module: a ball-screw module standing on its motor, screw behind the post. The tower's middle is 3 left of the tip
-    px = tx - 3.0
+    # B module: a ball-screw module standing on its motor, screw behind the post. The post's middle is 3 left of the
+    # scanned tip
+    px = postX - 3.0
     sy = 44.0
     F = ["Scan.Syringe.Base_inner"]
     P("B_motor", Nema(56.4, 44.0, (px, sy, 46.0), (0, 0, 1), 14.0, 4.0), "", "PHOTO", F, note="Motor 3, at the bottom")
@@ -416,58 +430,57 @@ def BuildSyringe(Put, tip, M):
     P("B_steel_plate", Box(px - 25.0, px + 25.0, 58.0, 64.0, 345.0 + b, 475.0 + b), "SyringeB", "PHOTO",
       ["Scan.Syringe.Front_post"], note="steel plate that joins the post to the nut block")
     P("B_switch", Box(px - 38.0, px - 25.5, 8.0, 48.0, 376.0, 396.0), "", "PHOTO", F, note="B limit switch board")
-    # the post, a 2040 with its wide face to the operator, drawn straight (it leans back 2 deg in the scan), and its arms
+    # the post, a 2040 with its wide face to the operator, upright and without the bent strip behind it (issue #583; the scan
+    # has it leaning back 2 deg), and its arms
     P("post_2040", Extrusion(px - 20.0, px + 20.0, 64.0, 84.0, 430.0 + b, 945.0 + b, "Z"), "SyringeB", "PHOTO",
       ["Scan.Syringe.Bpost_lower"], note="slotted post")
-    gus = [V(px - 20.0, 84.0, 380.0 + b), V(px - 20.0, 84.0, 470.0 + b), V(px - 20.0, 90.0, 470.0 + b),
-           V(px - 20.0, 90.0, 410.0 + b)]
-    P("post_gusset", Part.Face(Part.makePolygon(gus + [gus[0]])).extrude(V(40.0, 0, 0)).fuse(
-        Box(px - 20.0, px + 20.0, 64.0, 84.0, 418.0 + b, 430.0 + b)), "SyringeB", "PHOTO", note="gusset under the post")
-    panelY = (141.0, 161.0)
+    panelY = (ty - 110.0, ty - 90.0)                      # the C column rides with the tip
     for k, ax in enumerate((px - 30.0, px + 30.0)):
         P("arm_%d" % k, Extrusion(ax - 10.0, ax + 10.0, 64.0, panelY[0], 890.0 + b, 910.0 + b, "Y"), "SyringeB", "PHOTO",
           ["Scan.Syringe.Upper_column", "Plan.SyringeSlide"], note="short 2020 from the post to the plunger drive's column")
-    P("C_column", Extrusion(px - 40.0, px + 40.0, panelY[0], panelY[1], 779.0 + b, 967.0 + b, "Z"), "SyringeB", "PHOTO",
+    qx = tx - 3.0                                         # the plunger drive's middle moves with the tip
+    P("C_column", Extrusion(qx - 40.0, qx + 40.0, panelY[0], panelY[1], 779.0 + b, 967.0 + b, "Z"), "SyringeB", "PHOTO",
       ["Scan.Syringe.Upper_column", "Plan.SyringeSlide"], note="80 x 20 slotted column behind the plunger drive")
     # plunger drive: acrylic plates, rods, screw, motor
     my = ty - 58.0
     U = ["Scan.Syringe.Top_block", "Plan.SyringeSlide", "Scan.TowerTop"]
     for name, h0, bore, rods in (("plate_motor", 1005.0, 15.5, 0), ("plate_upper", 967.0, 5.3, 1),
                                  ("plate_lower", 769.0, 5.3, 1), ("plate_foot", 739.3, 5.3, 1)):
-        s = RoundPlate(px - 45.0, px + 45.0, panelY[0], my + 30.0, h0 + b, h0 + 10.0 + b, 6.0).cut(
-            Cyl(bore, px, my, h0 + b - 1, h0 + b + 11))
+        s = RoundPlate(qx - 45.0, qx + 45.0, panelY[0], my + 30.0, h0 + b, h0 + 10.0 + b, 6.0).cut(
+            Cyl(bore, qx, my, h0 + b - 1, h0 + b + 11))
         for dx in (-32.0, 32.0) if rods else ():
-            s = s.cut(Cyl(6.0, px + dx, my, h0 + b - 1, h0 + b + 11))
+            s = s.cut(Cyl(6.0, qx + dx, my, h0 + b - 1, h0 + b + 11))
         P(name, s, "SyringeB", "PHOTO", U, 60, note="clear acrylic plate")
     for k, (dx, dy) in enumerate(((-22.0, -22.0), (22.0, -22.0), (-22.0, 22.0), (22.0, 22.0))):
-        P("standoff_%d" % k, Cyl(3.0, px + dx, my + dy, 977.0 + b, 1005.0 + b), "SyringeB", "PHOTO", U)
-    P("C_motor", Nema(42.3, 1079.9 - 1015.0, (px, my, 1015.0 + b), (0, 0, -1), 24.0), "SyringeB", "PHOTO", U,
+        P("standoff_%d" % k, Cyl(3.0, qx + dx, my + dy, 977.0 + b, 1005.0 + b), "SyringeB", "PHOTO", U)
+    P("C_motor", Nema(42.3, 1079.9 - 1015.0, (qx, my, 1015.0 + b), (0, 0, -1), 24.0), "SyringeB", "PHOTO", U,
       note="long NEMA 17 of the plunger drive (Motor 2), its top at the scanned h 1079.9")
-    P("C_screw", Cyl(5.0, px, my, 739.3 + b, 991.0 + b), "SyringeB", "PHOTO", U, note="lead screw, 1 mm per turn")
+    P("C_screw", Cyl(5.0, qx, my, 739.3 + b, 991.0 + b), "SyringeB", "PHOTO", U, note="lead screw, 1 mm per turn")
     for k, dx in enumerate((-32.0, 32.0)):
-        P("C_rod_%d" % k, Cyl(6.0, px + dx, my, 739.3 + b, 977.0 + b), "SyringeB", "PHOTO", U, note="guide rod")
+        P("C_rod_%d" % k, Cyl(6.0, qx + dx, my, 739.3 + b, 977.0 + b), "SyringeB", "PHOTO", U, note="guide rod")
     ch = 905.0 + b + c                                    # underside of the plunger carriage
     car = RoundPlate(tx - 44.0, tx + 44.0, my - 16.0, ty + 34.0, ch, ch + 10.0, 6.0)
     for dx, r in ((-32.0, 10.5), (0.0, 5.3), (32.0, 10.5)):
-        car = car.cut(Cyl(r, px + dx, my, ch - 1, ch + 11))
+        car = car.cut(Cyl(r, qx + dx, my, ch - 1, ch + 11))
     P("C_carriage", car, "PlungerC", "PHOTO", U, 45, note="acrylic plunger carriage")
     for k, dx in enumerate((-32.0, 32.0)):
-        P("C_bearing_%d" % k, Cyl(10.5, px + dx, my, ch, ch + 52.0).fuse(Cyl(21.0, px + dx, my, ch + 10.0, ch + 16.0)).cut(
-            Cyl(6.05, px + dx, my, ch - 1, ch + 60)), "PlungerC", "PHOTO", U, note="flanged linear bearing")
-    P("C_nut", Cyl(10.0, px, my, ch + 10.0, ch + 22.0).cut(Cyl(5.05, px, my, ch, ch + 30)), "PlungerC", "PHOTO", U)
+        P("C_bearing_%d" % k, Cyl(10.5, qx + dx, my, ch, ch + 52.0).fuse(Cyl(21.0, qx + dx, my, ch + 10.0, ch + 16.0)).cut(
+            Cyl(6.05, qx + dx, my, ch - 1, ch + 60)), "PlungerC", "PHOTO", U, note="flanged linear bearing")
+    P("C_nut", Cyl(10.0, qx, my, ch + 10.0, ch + 22.0).cut(Cyl(5.05, qx, my, ch, ch + 30)), "PlungerC", "PHOTO", U)
     for _, label, s in ReadFcstd(WedgeFile):              # z 0 is the carriage's underside; the channel opens to the rear
         if label in ("WedgeFrame", "WedgeSlider"):
             P("clamp_" + label[5:].lower(), Turned(s, tx, ty, ch, -135.0), "PlungerC", "CAD", ["Scan.SyringeTip",
               "Plan.SyringeSlide"], 0, "part", WedgeFile)
-    P("C_switch", Box(px - 56.0, px - 43.5, panelY[1] - 14.0, panelY[1] + 26.0, 925.0 + b, 965.0 + b), "SyringeB", "PHOTO", U,
+    P("C_switch", Box(qx - 56.0, qx - 43.5, panelY[1] - 14.0, panelY[1] + 26.0, 925.0 + b, 965.0 + b), "SyringeB", "PHOTO", U,
       note="C limit switch on its bracket")
     # shelf rails and the barrel clamp
     rail0 = th + 151.0 + b
     for k, x in enumerate((tx + 33.0, tx - 33.0)):
         P("shelf_rail_%d" % k, Extrusion(x - 10.0, x + 10.0, 64.0, ty + 39.5, rail0, rail0 + 20.0, "Y"), "SyringeB", "PHOTO",
-          ["Scan.SyringeTip", "Plan.SyringeSlide", "Plan.ShelfTrim", "Parts.SyringeShelfH"], note="2020 shelf rail")
+          ["Scan.SyringeTip", "Plan.SyringeSlide", "Plan.ShelfTrim", "Parts.SyringeShelfH"],
+          note="2020 shelf rail, its rear end cut to 39.5 behind the syringe's center (issue #583)")
     P("shelf_spacer", Box(px + 20.0, tx + 23.0, 64.0, 84.0, rail0, rail0 + 20.0), "SyringeB", "ASSUMED",
-      ["Parts.SyringeShelfH"], note="spacer between the post and the right rail, a plain block")
+      ["Scan.SyringeTip", "Plan.SyringeSlide", "Parts.SyringeShelfH"], note="spacer between the post and the right rail, a plain block")
     for s in ReadStepSolids(ClampFile):
         # the print is one half: its bore axis at (34, 32.5), its flange slot 2.6 to 5.4 around the barrel's flange
         for k, deg in enumerate((0.0, 180.0)):
@@ -541,8 +554,8 @@ def LidParts(cx, cy, h0, arm):
     return out
 
 
-def BuildSpinCoater(Put, chuck, SpinScan, basin, diffuser, backMembers):
-    """Module, hub, magnet chuck, basin, and the owner's lid on the pivot of issue #540, closed and parked."""
+def BuildSpinCoater(Put, chuck, SpinScan, basin, diffuser, backMembers, leftInner):
+    """Module, hub, magnet chuck, basin, and the owner's lid on the pivot of issues #540 and #583, closed and parked."""
     cx, cy = chuck
     xy = ["Plan.ChuckX", "Plan.ChuckUnderTip", "Scan.SyringeTip", "Plan.SyringeSlide"]
     sp = SpinScan
@@ -554,8 +567,8 @@ def BuildSpinCoater(Put, chuck, SpinScan, basin, diffuser, backMembers):
     drum = Cyl(sp["ModuleD"] / 2.0, cx, cy, 20.0, seat).cut(Cyl(sp["HubD"] / 2.0 + 6.0, cx, cy, seat - 40.0, seat + 1.0))
     P("module", drum, "", "MEAS", ["Scan.ModuleD", "Scan.ModuleWallTop"], 0, note="the module as a drum of the scanned "
       "diameter; the motor and the ODrive inside are not drawn")
-    for k, y in enumerate((cy - 75.0, cy + 55.0)):
-        P("base_bar_%d" % k, Extrusion(cx - 130.0, cx + 130.0, y, y + 20.0, 0.0, 20.0, "X"), "", "PHOTO", ["Parts.ModuleBars"],
+    for k, y in enumerate((cy - BarGap / 2 - 10.0, cy + BarGap / 2 - 10.0)):
+        P("base_bar_%d" % k, Extrusion(leftInner, BarRight[k], y, y + 20.0, 0.0, 20.0, "X"), "", "PHOTO", ["Parts.ModuleBars"],
           note="2020 bar under the module")
     top = sp["HubTop"]
     P("hub", Cyl(sp["HubD"] / 2.0, cx, cy, seat - 39.0, top - 3.0), "Chuck", "MEAS", ["Scan.HubD", "Scan.HubTop"],
@@ -651,17 +664,19 @@ def MotionTable(chuck, tip, G):
     """The machine's motion groups: axis or pivot, travel, home and the drawn value, all in the assembly's frame (mm, deg).
     axis is the direction of a positive firmware move. A group without a parent moves relative to the frame."""
     cx, cy = chuck
-    hx, hy = Pose["X"], HeadAxisY0 - Pose["Y"]
+    hx, hy = Pose["X"] - HeadLeft, HeadAxisY0 - Pose["Y"]
     mm = "mm"
     return {
         "GantryY": dict(kind="linear", axis=[0, -1, 0], range=[0.0, G["YMax"]], home=0.0, drawn=Pose["Y"], unit=mm, parent="",
                         drive="G-code Y (two motors)", what="X beam, end plates, Y motors; +Y goes to the front",
                         source="firmware Y_MAX_POS; 200 only at X >= 350, else 150", tag="MEAS"),
-        "GantryX": dict(kind="linear", axis=[1, 0, 0], range=[HeadXMin, G["XMax"]], home=0.0, drawn=Pose["X"], unit=mm,
-                        parent="GantryY", drive="G-code X", what="X carriage; X is the head axis in machine X",
-                        source="firmware X_MAX_POS; from 16 with Gripper-B (issue #545)", tag="MEAS"),
+        "GantryX": dict(kind="linear", axis=[1, 0, 0], range=[GantryXMin, G["XMax"]], home=0.0, drawn=Pose["X"], unit=mm,
+                        parent="GantryY", drive="G-code X", what="X carriage at machine X; the head axis is "
+                        "%.0f left of it" % HeadLeft,
+                        source="firmware X_MAX_POS; the head axis from X %.0f on with Gripper-B (issue #545)" % HeadXMin,
+                        tag="MEAS"),
         "GantryXChain": dict(kind="follows", parent="GantryY", what="cable chain: re-form it for each X (fixed end at X 120, "
-                             "moving end 40 right of the head axis)", drive="with X"),
+                             "moving end 40 right of machine X)", drive="with X"),
         "HeadZ": dict(kind="linear", axis=[0, 0, -1], range=[0.0, HeadZMax], home=0.0, drawn=Pose["Z"], unit=mm, parent="GantryX",
                       drive="G-code Z", what="Z module and Gripper-B; +Z goes down",
                       source="head lead, 2026-12-23: the pad at the chuck; the firmware's Z_MAX_POS 186 is Gripper-A's limit", tag="PROVISIONAL"),
@@ -692,9 +707,9 @@ def MotionTable(chuck, tip, G):
         "Lid": dict(kind="rotary", axis=[0, 0, -1], pivot=[LidPivotX, LidPivotY], range=[0.0, LidSwingDeg], home=LidSwingDeg,
                     drawn=0.0, unit="deg", parent="", drive="servo 1 (M280 P1): S115 closed, S30 parked",
                     what="lid, arm and shaft; 0 closed over the chuck, %.1f parked toward -X" % LidSwingDeg,
-                    source="issue #540", tag="PROVISIONAL"),
+                    source="issues #540 and #583", tag="PROVISIONAL"),
         "LidParked": dict(kind="copy", parent="", what="the lid drawn a second time, parked: hide it when Lid moves"),
         "Chuck": dict(kind="rotary", axis=[0, 0, 1], pivot=[cx, cy], range=[None, None], home=0.0, drawn=0.0, unit="deg",
                       parent="", drive="M750 (ODrive)", what="hub and magnet chuck; turns without a limit",
-                      source="chuck axis planned, 18-01", tag="INTERFACE"),
+                      source="chuck axis planned, issue #583", tag="INTERFACE"),
     }
