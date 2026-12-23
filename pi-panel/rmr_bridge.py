@@ -521,19 +521,19 @@ def start_library_request(ws, m, size):
     """Event loop thread. Without --library-dir the message is dropped, as before."""
     if library is None and library_error is None:
         return
-    task = asyncio.create_task(_library_request(ws, m, size))
+    task = asyncio.create_task(_library_request(ws, m, size, len(library_tasks) >= LIBRARY_MAX_WAITING))
     library_tasks.add(task)
     task.add_done_callback(library_tasks.discard)
 
 
-async def _library_request(ws, m, size):
+async def _library_request(ws, m, size, busy):
     problem = None
     if library is None:
         problem = "The mask library is not available: %s" % library_error
     elif size > LIBRARY_MAX_CHARS:
         problem = "This is too large for the library: %.1f MB, and the limit is %.1f MB." % (
             size / 1048576.0, LIBRARY_MAX_CHARS / 1048576.0)
-    elif len(library_tasks) > LIBRARY_MAX_WAITING:
+    elif busy:
         problem = "The library is busy. Try again in a moment."
     if problem is None:
         try:
