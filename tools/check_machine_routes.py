@@ -187,7 +187,7 @@ class Body:
         self.Route, self.Inflate, self.Axis, self.Span, self.Rate = route, inflate, axis, span, rate
         self.Make, self.Us, self.Pivot, self.Soft = make, us, pivot, soft
         self.Cache, self.Turned = {}, {}
-        self.Reach, self.Fine = None, False
+        self.Reach, self.Fine = None, 1e9
         # a loop or a chain changes shape only in its own plane: no change along an axis on which all its points agree at all times
         self.InPlane = np.ones(3)
         if make is not None:
@@ -235,15 +235,15 @@ class Body:
             self.Turned[k] = (box, out)
         return self.Turned[k]
 
-    def Refine(self):
+    def Refine(self, over):
         """Cut large solids that do not fill their box into parts with tighter boxes; together they are the same solid. The search
-        asks for it when a pair takes long."""
-        if self.Make is not None or self.Fine:
+        asks for it at once for parts over 300 (the tent's film is one solid), and for all over 60 when a pair takes long."""
+        if self.Make is not None or self.Fine <= over:
             return
-        self.Fine, out = True, []
+        self.Fine, out = over, []
         for q in (q if isinstance(q, Piece) else Piece(q) for q in self.Pieces):
             size = q.Bounds[3:] - q.Bounds[:3]
-            if q.P is not None or q.Lo is not None or size.max() < 60.0:
+            if q.P is not None or q.Lo is not None or size.max() < over:
                 out.append(q)
                 continue
             parts, n = [], [int(min(6, max(1, round(v / 25.0)))) for v in size]
@@ -438,9 +438,10 @@ class Search:
             if Done(low) if names else low >= best:
                 break
             n += 1
-            if n == 100:
-                a.Refine()
-                b.Refine()
+            if n in (1, 100):
+                a.Refine(300.0 if n == 1 else 60.0)
+                b.Refine(300.0 if n == 1 else 60.0)
+                info = Bound(cell)
             if n > MaxEvals:
                 self.Evals += n
                 return best, where, n, False
@@ -964,7 +965,7 @@ def Main():
                 continue
             old = it.Group == "GantryXChain" or it.Name == "Gantry_X_chain_bracket"
             route = getattr(it, "Route", None)
-            key = w.Mesh("p%04d" % k, it.Shape)
+            key = w.Mesh("p%04d" % k, it.Shape.copy())      # a copy: a mesh changes a shape's bounding box
             if key:
                 w.Add(it.Name, key, Mr.Colors[route] if route else color[it.Sub], it.Look, it.Show and not old, not route and it.Look < 80,
                       matrix=cad_mesh.MatrixOf(it.Shape.Placement), props=dict(Subsystem="Route" if route else it.Sub, Class=route or ""))

@@ -466,7 +466,7 @@ class Routes:
                  note="over the left Y plate, in the rear lower slot of the beam, inline connector at its right end",
                  ties=["left Y plate", "beam slot, slot cover"]),
                  [(y2["X"], y2["Y1"] + 5.0, y2["H"]), (y2["X"], y2["Y1"] + 5.0, beam["H1"] + 14.0),
-                  (beam["X0"] + 14.0, y2["Y1"] + 5.0, beam["H1"] + 14.0), (beam["X0"] + 40.0, slotB, beam["H0"] + 10.0),
+                  (beam["X0"] + 14.0, y2["Y1"] + 5.0, beam["H1"] + 14.0), (beam["X0"] + 40.0, beam["Y1"] + 5.0, beam["H0"] + 10.0), (beam["X0"] + 90.0, slotB, beam["H0"] + 10.0),
                   (846.0, slotB, beam["H0"] + 10.0), (862.0, cy + 37.0, beam["H0"] + 4.0), (864.0, cy + 37.0, over3),
                   (motX - 11.0, cy + 37.0, over3), (motX - 11.0, yMovM, over3), (motX - 11.0, yMovM, hMov)], 22.0)
         self.Add(Stretch("Y1 motor lead", "GantryY", "fixed", Motor, 1.5, (r"Gantry_Y_", r"Route_y_arm"),
@@ -542,7 +542,7 @@ class Routes:
         fh = A("Storage_X1_FarTie")["H1"] + 10.0                 # on standoffs, over the storage tower's two front ties
         self.Add(Stretch("Box to syringe, motors", "", "fixed", Motor, 2.0, (frame, boxOn), through=wallR, note="up beside the right front post, in "
                  "over the box, along the top of the front middle member", ties=["right middle member", "front middle member, top"]),
-                 [(rx - 30.0, ry - 15.0, rh), (rise, ry - 15.0, rh), (rise, 50.0, rh + 40.0), (rise, 50.0, fh + 15.0), (rx - 32.0, 50.0, fh + 15.0),
+                 [(rx - 30.0, ry - 15.0, rh), (rise, ry - 15.0, rh), (rise, 50.0, rh + 40.0), (rise, 50.0, fh + 5.0), (rx - 32.0, 50.0, fh + 5.0),
                   (rx - 74.0, -8.0, fh), (15.0, -8.0, fh)],
                  [30.0, 30.0, 34.0, 34.0, 34.0])
         fx, fy = leftIn + 27.0, 14.0
