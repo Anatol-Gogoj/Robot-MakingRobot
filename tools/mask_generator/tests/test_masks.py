@@ -82,9 +82,9 @@ class Refusals(Real):
 
 class LongestMarks(Real):
     def test_every_letter_has_its_place(self):
-        """The widest text the marks allow fits beside the holes of the repo's frame, on an N."""
+        """The widest text the marks allow stays off the holes and off the ring where the ejector feet land, on an N."""
         got = M.RunWorker(M.FindFreeCad(), dict(FrameData=M.FrameData(self.Frame), Outlines=[W.Box(-5, -5, 5, 5)], Letter="N",
-                                                Lines=["88888", "R8888"], Step=os.path.join(self.Dir, "m.step")), self.Dir, "job")
+                                                Lines=["8888", "R88"], Step=os.path.join(self.Dir, "m.step")), self.Dir, "job")
         self.assertIn("to the nearest hole or edge", "\n".join(got["Notes"]))
 
 

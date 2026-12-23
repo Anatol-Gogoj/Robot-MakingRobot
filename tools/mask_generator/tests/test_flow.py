@@ -412,6 +412,13 @@ class Rules(FlowCase):
         self.assertIn("1 device:", ui.Text())
         self.assertIn("demo-P2 r1 over demo-N r1", ui.Text())
 
+    def test_a_number_that_does_not_fit_is_refused_before_building(self):
+        old = L.MaskLibrary.Number
+        self.addCleanup(setattr, L.MaskLibrary, "Number", old)
+        L.MaskLibrary.Number = lambda library, design: 9999
+        _, text = self.Unchanged(M.Refused, self.Draw("P.dxf", Pads(-1)), self.Draw("N.dxf", Pads(1)))
+        self.assertIn("demo-N r1: the mark 10000 is too long", text)       # P gets 9999, which fits
+
     def test_stopping_ends_the_builds(self):
         """A closed window must not leave FreeCAD running for minutes."""
         self.addCleanup(M.Running.clear)

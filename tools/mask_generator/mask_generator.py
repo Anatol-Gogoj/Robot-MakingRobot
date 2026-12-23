@@ -740,6 +740,10 @@ def Generate(ui, library, frame, pFiles=(), nFiles=(), name=""):
     prints = [s for s in stencils if s.Print]
     for s in stencils:
         ui.Say("%s: %s" % (s.Name(), s.Why))
+    for s in prints:
+        problem = mask_frame.TextProblem(frame["Marks"]["Design"], MarkLines(s))
+        if problem:
+            raise Refused("%s: the mark %s." % (s.Name(), problem))
     if not prints:
         ui.Say("Nothing to print: every mask of this set is there already.")
         return []
