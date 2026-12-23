@@ -175,7 +175,7 @@ A custom board `BOARD_RAMPS_14_RMR` (ID **1025**) inherits from stock RAMPS 1.4 
 | `Marlin/src/gcode/gcode.cpp`, `gcode.h` | Dispatch and declarations for M750 to M754 |
 | `Marlin/src/feature/spincoater.h/.cpp` | ODrive S1 Serial2 raw ASCII communication layer |
 | `Marlin/src/feature/uv_interlock.h/.cpp` | UV lid interlock (`UV_LID_INTERLOCK`) |
-| `Marlin/src/feature/rmr_guards.h/.cpp` | Low-head guard for the chuck and the lid, and the UV lamp's time limit (`RMR_GUARDS`) |
+| `Marlin/src/feature/rmr_guards.h/.cpp` | Low-head guard for the chuck and the lid, the chuck check before `M280 P1` opens the lid, and the UV lamp's time limit (`RMR_GUARDS`) |
 | `Marlin/src/feature/motor_power.h/.cpp` | Motor-power sense (`MOTOR_POWER_SENSE`) |
 | `Marlin/src/module/temperature.cpp` | An `M410` also asks a running `M750` to stop the rotor (`Spincoater::requestAbort()`) |
 | `Marlin/src/MarlinCore.cpp` | Spincoater `safeStop()` and `emergencyStop()` in `kill()`, startup safety disarm in `setup()`, UV interlock and motor-power idle tasks |
@@ -222,7 +222,8 @@ S1000 D30 A5 C1 H1. `S` above 1500 is refused (`ERR: SPIN_RPM_MAX`). All four nu
 
 `M750`, `M752` and lid moves (`M280 P1`) are refused until Z is homed and the head is at the top:
 send `G28` after every reset, and raise the head first (`G1 Z0`). The refusals are
-`ERR: SPIN_HEAD_LOW` and `Lid refused: ...`; details are in `claude.md`, gotcha 33.
+`ERR: SPIN_HEAD_LOW` and `Lid refused: ...`. `M280 P1` that opens the lid also waits up to 30 s for a
+turning chuck to stop, then refuses. Details are in `claude.md`, gotcha 33.
 
 The phase order is: boot (first call only), CONNECTING, Vbus read, CALIBRATING/CLOSED_LOOP,
 RAMP_UP, MEASURING, RAMP_DOWN, SETTLING, STOPPED, then the optional index home. The cycle emits

@@ -169,8 +169,8 @@ This is the authoritative pinout.
 **Step 1.2** — Record which pin of the Mega goes to which pin of J11. Take a photograph of the
 connector. Compare the photograph with the table above.
 
-> **NOTE — two files still show the incorrect pins**
-> Wiring sheet 1 and `archive/spincoater-nano/SpincoaterStage/INTEGRATION_PLAN.md` say that the UART is on
+> **NOTE — some files still show the incorrect pins**
+> Wiring sheet 1 and the files in `archive/spincoater-nano/` say that the UART is on
 > J11 pin 3 and J11 pin 4. The pinout image shows CAN on pin 3 and pin 4. The image shows the
 > UART on pin 7 and pin 8. `docs/wiring/PIN_MAP.md`, `claude.md` and `M753` are corrected (issue #596).
 > The serial link operates on the machine today. Thus the wires are probably correct.
@@ -1016,11 +1016,12 @@ top (Z0). Send it to the owner. The limit for Gripper-A can then be set to this 
 
 Steps 18.11 to 18.14 need the firmware of issue #576. Put nothing on the chuck.
 
-**Step 18.11** — Send `G28`, then `M280 P1 S115`. Send `M750 S1000 D20 A3 C3 H0`. While the machine measures,
+**Step 18.11** — Send `G28`, then `M280 P1 S115`. Send `M750 S1000 D20 A20 C3 H0`. (`A20` makes the
+chuck slow down in about 20 seconds after an `M410`, so that you have time.) While the machine measures,
 send `M410`. Start a stopwatch. Send `M280 P1 S30` immediately. This line must come:
 `Lid: chuck turning at <n> RPM; waiting up to 30 s for it to stop before the lid opens`. The lid must stay
-closed until the chuck has stopped, then open. Record the time from `M410` to the start of the lid. This is
-the first measurement of the time that the chuck needs to stop. **If the lid opens while the chuck turns
+closed until the chuck has stopped, then open. Record the time from `M410` to the start of the lid. The
+ODrive controls this slow-down. It is not the time that a free chuck needs to stop. **If the lid opens while the chuck turns
 quickly, push the E-stop and tell the owner.** If the chuck does not stop in 30 seconds, the answer must be
 `Lid refused: chuck still turning at <n> RPM after 30 s; lid left at 115 deg`. That is also a pass.
 
@@ -1032,14 +1033,18 @@ not move.
 must keep their power. If you cannot do this, do not do this step, and write that down. Send `G28`. The lid
 must stay closed, with a `G28_LID_HELD` line. Send `M280 P1 S30`. After about one second the lid must open,
 with `SPIN WARN: LID_CHUCK_UNKNOWN: chuck speed unreadable; the lid opens anyway. Look at the chuck`.
-Then do the second half. Give the ODrive power, wait 30 seconds and do Step 18.11 again, but remove the power
-from the ODrive while the machine waits for the chuck. After 30 seconds the answer must be
+Then do the second half. Give the ODrive power and wait 30 seconds. **Reset the board** (disconnect and connect
+the USB). Without this reset the firmware does not set the speed ramp of the ODrive again, and the chuck can
+start with a jerk. Do Step 18.11 again, but remove the power from the ODrive while the machine waits for the
+chuck. Now the chuck turns freely: measure the time from the power removal to the stop, and send it to the
+owner. After 30 seconds the answer must be
 `Lid refused: chuck speed lost while it was turning; look at the chuck, then send it again; lid left at 115 deg`.
 Look at the chuck. When it has stopped, send `M280 P1 S30` again. The lid must open, with the `LID_CHUCK_UNKNOWN`
-line. If the chuck stops before you can remove the power, write that down. That is not a fault.
+line. If the chuck stops before you can remove the power, write that down. That is not a fault. Give the
+ODrive power, wait 30 seconds, reset the board and send `G28` before you do more steps.
 
 **Step 18.14** — Send `M280 P1 S115`. The lid must close immediately, with no line about the chuck. Do this
-with the ODrive off, and again after you give it power and wait 30 seconds.
+while the chuck turns, too: do Step 18.11 again and send `M280 P1 S115` in place of `M280 P1 S30`.
 
 ---
 
