@@ -5,8 +5,12 @@
 # a search with a bound, not a list of sampled poses: a box of poses is split until its lower bound is over the smallest gap
 # found. The bound comes from two facts: a part cannot come closer than its bounding box, swept over the pose box, allows; and
 # from the exact distance at the box's middle the gap can fall by no more than the parts can move inside the box. The result is
-# the gap to 0.5 and the pose where it happens. Cases with known answers, and cases that must fail, run first; the checks stop
-# when one of them is wrong.
+# the gap to 0.5 and the pose where it happens; a gap that is close to its need is searched on until it is proven to 0.05. Cases
+# with known answers, and cases that must fail, run first; the checks stop when one of them is wrong.
+#
+# Parts that are tied together may touch. A route may sink 1.5 into a frame part it is tied to (soft tie, round drawing), and is
+# free of its own bracket only in the last 40 at each end, where the clamp is. Chains and brackets may touch their carrier but
+# share no volume with it. Stretches that meet are checked against each other from 70 after the place where they meet.
 #
 # Run (headless, about a minute per share):
 #   "C:\Program Files\FreeCAD 1.1\bin\freecadcmd.exe" tools/check_machine_routes.py
@@ -53,6 +57,8 @@ if Here not in sys.path:
 
 Cap = 25.0                      # a gap over this is reported as "over 25"
 Tol = 0.5                       # the search stops within this of the smallest gap
+Proof = 0.05                    # a gap that passes is proven to this
+AtClamp, AtJoint = 40.0, 70.0   # length of a route left out at its clamps, and after a place where two stretches meet
 MaxEvals = 6000
 Letters = dict(GantryX="X", GantryY="Y", HeadZ="Z", SyringeB="B", PlungerC="C", Lid="T", Deck="deck", Fork="fork")
 AxisGroup = {v: k for k, v in Letters.items()}
@@ -231,16 +237,25 @@ class Search:
                 lo, hi = self.M.Range(g)
                 a, b = r.get(g, (None, None))
                 cell[g] = (lo if a is None else max(lo, a), hi if b is None else min(hi, b))
+                if cell[g][0] > cell[g][1]:
+                    raise RuntimeError("the allowed region %s has no %s" % (r["Name"], g))
             if cell not in out:
                 out.append(cell)
         return [c for c in out if not any(o is not c and all(o[g][0] <= c[g][0] and o[g][1] >= c[g][1] for g in names) for o in out)]
 
-    def Run(self, a, b, cap=Cap):
-        """(gap, pose, evaluations, closed): gap is None when it is over cap everywhere."""
+    def Run(self, a, b, cap=Cap, need=None):
+        """(gap, pose, evaluations, closed): gap is None when it is over cap everywhere. The gap may be negative: how far the
+        round of a route sinks into the other part. With need, a gap that passes is proven to Proof."""
         coef, shape, turns, lidIsA = self.Vars(a, b)
         names = sorted(set(coef) | set(shape) | ({"Lid"} if turns else set()))
         best, where, n, tick = cap, None, 0, 0
         heap = []
+        inf = a.Inflate + b.Inflate
+
+        def Done(low):
+            if low < best - Tol:
+                return False
+            return need is None or best < need or low >= need - Proof
 
         def Bound(cell):
             mid = {g: (v[0] + v[1]) / 2 for g, v in cell.items()}
@@ -267,7 +282,7 @@ class Search:
             e = spread + grow + turnGrow
             lo = B[None, :, :3] - (A[:, None, 3:] + shift + e)
             hi = (A[:, None, :3] + shift - e) - B[None, :, 3:]
-            gap = np.linalg.norm(np.maximum(0.0, np.maximum(lo, hi)), axis=2)
+            gap = np.linalg.norm(np.maximum(0.0, np.maximum(lo, hi) + inf), axis=2) - inf   # the boxes hold the round already
             return gap, mid, half, shift, ga, gb, grow + turnGrow + float(np.linalg.norm(spread))
 
         def Exact(info):
@@ -275,10 +290,9 @@ class Search:
             gap, mid, half, shift, ga, gb, radius = info
             e = np.linalg.norm
             lo = np.maximum(gb[0][None, :, :3] - (ga[0][:, None, 3:] + shift), (ga[0][:, None, :3] + shift) - gb[0][None, :, 3:])
-            now = e(np.maximum(0.0, lo), axis=2)
+            now = e(np.maximum(0.0, lo + inf), axis=2) - inf
             order = np.dstack(np.unravel_index(np.argsort(now, axis=None), now.shape))[0]
             least, moved = max(best + radius, cap) + 1e-6, {}
-            inf = a.Inflate + b.Inflate
             for i, j in order:
                 if now[i, j] >= least:
                     break
@@ -301,7 +315,7 @@ class Search:
                 tick += 1
         while heap:
             low, _, cell, info = heapq.heappop(heap)
-            if low >= best - (Tol if names else 0.0):
+            if Done(low) if names else low >= best:
                 break
             n += 1
             if n > MaxEvals:
@@ -309,10 +323,10 @@ class Search:
             d = Exact(info)
             if d < best:
                 best, where = d, info[1]
-                if d <= -(a.Inflate + b.Inflate) + 1e-6:       # the middle lines meet, or solids share volume: no need to go on
+                if d <= -inf + 1e-6:       # the middle lines meet, or solids share volume: no need to go on
                     break
             lower = max(low, d - info[6])
-            if not names or info[6] < 1e-6 or lower >= best - Tol:
+            if not names or info[6] < 1e-6 or Done(lower):
                 continue
             half = info[2]
             # split the variable that moves the parts most
@@ -327,7 +341,7 @@ class Search:
                 c[g] = part
                 i2 = Bound(c)
                 l2 = max(float(i2[0].min()), lower - 0.0)
-                if l2 < best - Tol:
+                if not Done(l2):
                     heapq.heappush(heap, (l2, tick, c, i2))
                     tick += 1
         self.Evals += n
@@ -377,39 +391,54 @@ def RouteBodies(R, Parts, Mr, pivot):
     return out
 
 
-def Ends(s):
-    """The two end points of a stretch, one row per shape at each end of its axis."""
-    shapes = [s.Shape(0.0)] if not s.Axis else [q for u in s.Span for q in ([s.Shape(u)] if s.Kind == "chain" else s.Shape(u))]
-    return [p for q in shapes for p in (q[0], q[-1])]
+def Cut(P, first, last):
+    """A path without its first and last bit of these lengths, or None."""
+    at = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    lo, hi = first, at[-1] - last
+    if hi - lo < 2.0:
+        return None
+    ends = [np.array([np.interp(v, at, P[:, k]) for k in range(3)]) for v in (lo, hi)]
+    return np.vstack([ends[:1], P[(at > lo + 1e-6) & (at < hi - 1e-6)], ends[1:]])
+
+
+def Trimmed(body, first, last):
+    """The body of a fixed stretch or a loop without its ends, or None when nothing is left. A chain stays whole."""
+    s = body.Route
+    if s.Kind == "chain":
+        return body
+    if s.Kind == "loop":
+        make = lambda u: [w for P in s.Table[u] for w in Pieces(Cut(P, first, last))]
+        return Body(s.Key, s.Group, None, s.Need, s.On, s, body.Inflate, s.Axis, s.Span, s.Rate, make, s.Us, body.Pivot)
+    P = Cut(np.array(s.Shape(0.0)), first, last)
+    return None if P is None else Body(s.Key, s.Group, Pieces(P), s.Need, s.On, s, s.R, pivot=body.Pivot)
 
 
 def Joined(R):
-    """Pairs of stretches that share an end, and that end: they meet there by design. {pair: point at the drawn pose}."""
-    out, items = {}, list(R.Stretches.values())
-    for i, a in enumerate(items):
-        for b in items[i + 1:]:
-            hit = [(p + q) / 2 for p in Ends(a) for q in Ends(b) if np.linalg.norm(p - q) < 21.0]
-            if hit:
-                out[frozenset((a.Key, b.Key))] = hit
-    return out
+    """Stretches that meet at one place: {pair of keys: {key: its end, 0 or -1}}. They meet where a cable goes on from one to the
+    other, and at a box entry that they leave together."""
+    home = {}
 
+    def Root(x):
+        while home.setdefault(x, x) != x:
+            x = home[x]
+        return x
 
-def JoinedAway(R, joined, reach=70.0):
-    """Two fixed stretches of one carrier that share an end: their gap further than reach from it, where they are apart again.
-    A bundle that splits runs together for a while, so a gap of 0 is allowed and an overlap over 2 is not."""
-    out = []
-    for pair, points in joined.items():
-        a, b = (R.Stretches[k] for k in sorted(pair))
-        if a.Kind != "fixed" or b.Kind != "fixed" or a.Group != b.Group:
-            continue
-        P, Q = Dense(a.Shape(0.0)), Dense(b.Shape(0.0))
-        for c in points:
-            P = P[np.linalg.norm(P - c, axis=1) > reach]
-            Q = Q[np.linalg.norm(Q - c, axis=1) > reach]
-        if len(P) and len(Q):
-            gap = float(np.sqrt(((P[:, None] - Q[None]) ** 2).sum(2)).min()) - a.R - b.R
-            out.append(dict(a=a.Key, b=b.Key, gap=round(gap, 2), need=-2.0, ok=gap >= -2.0, closed=True, tied=True, pose={}, evals=1,
-                            soft=[]))
+    for run in R.Runs:
+        for a, b in zip(run["Path"], run["Path"][1:]):
+            i, j, _, _ = R.Meet(a, b)
+            home[Root((a, i))] = Root((b, j))
+        if run["From"].startswith("box ") and len(run["Path"]) > 0:
+            home[Root((run["Path"][0], 0))] = Root(run["From"][:6])
+    groups = {}
+    for x in list(home):
+        if not isinstance(x, str):
+            groups.setdefault(Root(x), []).append(x)
+    out = {}
+    for g in groups.values():
+        for i, (a, ea) in enumerate(g):
+            for b, eb in g[i + 1:]:
+                if a != b:
+                    out[frozenset((a, b))] = {a: ea, b: eb}
     return out
 
 
@@ -435,8 +464,6 @@ def PairList(bodies, routes, joined):
                 continue                                       # it passes through this wall or grommet: the report names it
             out.append((a, b, any(re.match(p, b.Name) for p in a.On)))
         for b in routes[i + 1:]:
-            if frozenset((a.Name, b.Name)) in joined:
-                continue
             tied = any(re.match(p, b.Name) for p in a.On) or any(re.match(p, a.Name) for p in b.On)
             first, second = (a, b) if a.Route or not b.Route else (b, a)
             out.append((first, second, tied))
@@ -444,28 +471,60 @@ def PairList(bodies, routes, joined):
     return out
 
 
-def CheckPair(search, a, b, tied, bracketShare):
-    """One row, or None when the pair is clear of its need."""
-    if tied and (b.Name.startswith("Route_") or a.Name.startswith("Route_") or b.Route):
-        return None
-    need = -1.5 if tied else Need(a, b, search)
-    if not a.Route and need >= 0:
-        coef, shape, turns, _ = search.Vars(a, b)
-        if not coef and not shape and not turns:              # a bracket on its own carrier: only shared volume counts
-            need = -0.01
-    if tied and not a.Route:
-        return None
-    gap, pose, n, closed = search.Run(a, b, Cap if a.Route else 10.0)
-    if gap is None:
-        return None
-    if need == -0.01 and gap <= 0.0:                         # touching is fine, sharing volume is not
-        for p in a.At(0.0)[1]:
-            for q in b.At(0.0)[1]:
-                if p.BoundBox.intersect(q.BoundBox) and p.common(q).Volume > 1.0:
-                    gap = -1.0
-    ok = gap >= need - 1e-6 and closed
-    return dict(a=a.Name, b=b.Name, gap=round(float(gap), 2), need=need, ok=bool(ok), closed=bool(closed), tied=bool(tied),
-                pose={Letters.get(g, g): round(float(v), 1) for g, v in pose.items()}, evals=n, soft=b.Soft)
+def Shared(search, a, b):
+    """The volume two bodies share, at 9 places of the one motion between them (they are clamped together at one of them)."""
+    coef, shape, turns, _ = search.Vars(a, b)
+    names = set(coef) | set(shape)
+    if turns or len(names) > 1:
+        raise RuntimeError("%s and %s are tied but have %d motions between them" % (a.Name, b.Name, len(names) + turns))
+    worst = (0.0, {})
+    for g, u in [(g, u) for g in names for u in np.linspace(*search.M.Range(g), 9)] or [("", 0.0)]:
+        shift = V(*map(float, coef[g] * (u - search.M.Drawn[g]))) if g in coef else V(0, 0, 0)
+        for p in a.At(u)[1]:
+            q = p.copy()
+            q.translate(shift)
+            for o in b.At(u)[1]:
+                if q.BoundBox.intersect(o.BoundBox):
+                    v = q.common(o).Volume
+                    if v > worst[0]:
+                        worst = (v, {g: u} if g else {})
+    return worst
+
+
+def CheckPair(search, a, b, tied, joined):
+    """One row, or None when the pair is over the cap."""
+    coef, shape, turns, _ = search.Vars(a, b)
+    still = not coef and not shape and not turns
+    meet = joined.get(frozenset((a.Name, b.Name))) if a.Route and b.Route else None
+    chain = any(q.Route and q.Route.Kind == "chain" for q in (a, b))
+    solid = not a.Route and (still or tied) or tied and chain and not b.Route
+    if solid:
+        if not still and len(set(coef) | set(shape)) + turns > 1:
+            raise RuntimeError("%s and %s are tied over two motions" % (a.Name, b.Name))
+        volume, pose = Shared(search, a, b)
+        gap, need, n, closed = (-1.0 if volume > 1.0 else 0.0), 0.0, 1, True
+    else:
+        need, cap = Need(a, b, search), Cap if a.Route else 10.0
+        if meet:
+            a, b = (Trimmed(q, *((AtJoint, 0.0) if meet[q.Name] == 0 else (0.0, AtJoint))) for q in (a, b))
+            opposite = {a.Route.Class, b.Route.Class} == {"motor", "signal"} if a and b else False
+            need = (1.0 if opposite else -2.0) if still else min(need, 5.0)
+        elif tied and b.Route:
+            if {a.Route.Kind, b.Route.Kind} == {"loop"}:
+                return None                                    # the lid's lamp cable and hose lie in one wrap, side by side
+            need = -2.0
+        elif tied and b.Name.startswith("Route_"):
+            a, need = Trimmed(a, AtClamp, AtClamp), -1.5 if a.Route.Kind == "fixed" else 1.0
+        elif tied:
+            need = -1.5 - (a.Route.GridError if a.Route.Kind == "loop" else 0.0)
+        if a is None or b is None:
+            return None
+        gap, pose, n, closed = search.Run(a, b, cap, need)
+        if gap is None:
+            return None
+    return dict(a=a.Name, b=b.Name, gap=round(float(gap), 2), need=round(need, 2), ok=bool(gap >= need - 1e-6 and closed),
+                closed=bool(closed), tied=bool(tied or meet), pose={Letters.get(g, g): round(float(v), 1) for g, v in pose.items()},
+                evals=n, soft=b.Soft)
 
 
 # ------------------------------------------------------------------------------------------ cases with known answers
@@ -485,8 +544,8 @@ def SelfTest(st, R, Mr, Parts, regions):
     x, y, z = 433.0, 77.0, 31.0
     cube = Part.makeBox(2.0, 2.0, 2.0, V(500.0 - (x - d["GantryX"]), 100.0 + (y - d["GantryY"]), 700.0 + (z - d["HeadZ"])))
     a, b = Body("pin", "", [pin]), Body("cube", "HeadZ", [cube])
-    g, p, n, _ = free.Run(a, b)
-    Say("finds a clash at one pose", g is not None and g <= 0.0 and abs(p["GantryX"] - x) < 2.1 and abs(p["HeadZ"] - z) < 2.1,
+    g, p, n, _ = free.Run(a, b, need=0.1)
+    Say("finds a clash at one pose", g is not None and g < 0.1 and abs(p["GantryX"] - x) < 2.1 and abs(p["HeadZ"] - z) < 2.1,
         "gap %s at %s, %d steps" % (g, {k: round(v, 1) for k, v in p.items()}, n))
     # 2: a grid of 9 x 9 x 9 poses misses it
     miss = min(max(abs(gx - x), abs(gy - y), abs(gz - z)) for gx in np.linspace(*m.Range("GantryX"), 9)
@@ -497,6 +556,19 @@ def SelfTest(st, R, Mr, Parts, regions):
     c7.translate(V(0, 0, 9.0 + (m.Range("HeadZ")[1] - z)))
     g, p, n, _ = free.Run(a, Body("cube7", "HeadZ", [c7]))
     Say("gives a known gap of 7", g is not None and abs(g - 7.0) < 0.6, "gap %s" % g)
+    c2 = cube.copy()
+    c2.translate(V(0, 0, 3.64 + (m.Range("HeadZ")[1] - z)))
+    g, p, n, done = free.Run(a, Body("cube2", "HeadZ", [c2]), need=2.0)
+    Say("a gap of 1.64 fails a need of 2", g is not None and 1.6 < g < 2.0 and done, "gap %s, %d steps" % (g, n))
+    # a tied route: the first piece rests 0.3 in a member, the second runs through it
+    member = Part.makeBox(100.0, 20.0, 20.0, V(0.0, 0.0, 0.0))
+    rest = [Wire(np.array(q, float)) for q in ([(-10, 10, 24.4), (40, 10, 24.4)], [(60, 10, 40), (60, 10, 10)])]
+    g, _, _, _ = free.Run(Body("route", "", rest, inflate=4.7), Body("member", "", [member]), need=-1.5)
+    Say("a tied route through a member fails", g is not None and g < -4.0, "gap %s" % g)
+    v, _ = Shared(free, Body("bracket", "", [Part.makeBox(10, 10, 10)]), Body("plate", "", [Part.makeBox(10, 10, 10, V(9.0, 0, 0))]))
+    Say("two solids that share 100 mm3 are found", abs(v - 100.0) < 0.1, "%.1f mm3" % v)
+    c = Cut(np.array([(0.0, 0, 0), (100.0, 0, 0), (100.0, 100.0, 0)]), 40.0, 70.0)
+    Say("a path is cut at both ends", np.allclose(c, [(40, 0, 0), (100, 0, 0), (100, 30, 0)]), "%s" % c.round(1).tolist())
     # 4: a clash that only a forbidden pose reaches: X 100 with Y 120
     x, y = 100.0, 120.0
     c2 = Part.makeBox(2.0, 2.0, 300.0, V(500.0 - (x - d["GantryX"]), 100.0 + (y - d["GantryY"]), 550.0))
@@ -538,20 +610,44 @@ def SelfTest(st, R, Mr, Parts, regions):
 
 # ------------------------------------------------------------------------------------------ report
 def SideBySide(R):
-    """Fixed and loop stretches of motors and signals on the same carrier: length that runs closer than 30, and the least gap."""
+    """Motors and signals outside the chains that run along each other (within 45 deg) less than 42 apart for more than 20:
+    [(motor, signal, length, least gap, what stands between them or "")]. All are taken in the drawn pose, on every carrier."""
     out = []
     its = [s for s in R.Stretches.values() if s.Kind != "chain" and s.Class in ("motor", "signal")]
     for a in its:
         for b in its:
-            if a.Class != "motor" or b.Class != "signal" or a.Group != b.Group or (a.Axis or b.Axis) and a.Axis != b.Axis:
+            if a.Class != "motor" or b.Class != "signal":
                 continue
             P, Q = (s.Shape(0.0) if s.Kind == "fixed" else s.Shape(s.Us[0])[-1] for s in (a, b))
             P, Q = Dense(P, 6), Dense(Q, 6)
-            d = np.sqrt(((P[:, None] - Q[None]) ** 2).sum(2)).min(1) - a.R - b.R
+            dist = np.sqrt(((P[:, None] - Q[None]) ** 2).sum(2))
+            j, d = dist.argmin(1), dist.min(1) - a.R - b.R
+            p, q = np.gradient(P, axis=0), np.gradient(Q, axis=0)[j]
+            along = np.abs((p * q).sum(1)) > 0.707 * np.linalg.norm(p, axis=1) * np.linalg.norm(q, axis=1)
             step = np.r_[np.linalg.norm(np.diff(P, axis=0), axis=1), 0.0]
-            near = float(step[d < 30.0].sum())
-            if near > 60.0:
-                out.append((a.Key, b.Key, near, float(d.min())))
+            near = (d < 42.0) & along
+            if step[near].sum() > 20.0:
+                out.append((a.Key, b.Key, float(step[near].sum()), float(d[near].min()), R.Screens.get((a.Key, b.Key), "")))
+    return out
+
+
+def InFree(R):
+    """[(free room, stretch, gap)] for the fixed stretches that stand in room that must stay free (R.Free). The 40 of a cable next to
+    the box's own faces are its pigtail, which is unplugged first."""
+    out = []
+    for name, (x0, x1, y0, y1, h0, h1), why in R.Free:
+        lo, hi = np.array([x0, y0, h0]), np.array([x1, y1, h1])
+        for s in R.Stretches.values():
+            if s.Kind != "fixed" or s.Group:
+                continue
+            Q = Dense(s.Shape(0.0), 6)
+            gap = float(np.linalg.norm(np.maximum(0.0, np.maximum(lo - Q, Q - hi)), axis=1).min()) - s.R
+            if gap < 0.0 and not (name == "box lift-out" and any(w.startswith("Box_grommet") for w in s.Through)):
+                out.append((name, s.Key, gap, why))
+        for b in R.Brackets:
+            if not b["Group"] and any(min(x1, q[1]) > max(x0, q[0]) and min(y1, q[3]) > max(y0, q[2]) and min(h1, q[5]) > max(h0, q[4])
+                                      for q in b["Boxes"]):
+                out.append((name, "bracket " + b["Name"], -1.0, why))
     return out
 
 
@@ -613,7 +709,7 @@ def Report(R, Mr, rows, tests, st, seconds, near, regions):
     P("Walls and grommets the routes pass through")
     for s in R.Stretches.values():
         if s.Through:
-            P("  %-24s %s" % (s.Key, ", ".join(t.replace("$", "").replace("(Upper|Lower) (side|front|back)", "wall") for t in s.Through)))
+            P("  %-24s %s" % (s.Key, ", ".join(t.replace("$", "").replace(".*", ", ") for t in s.Through)))
     P("  The notch in the enclosure's right rear corner baffle and the bulkhead P-AR are requests to the enclosure (issue 332)")
     P("")
     P("Pairs that miss their gap: %d" % len(fails))
@@ -621,16 +717,35 @@ def Report(R, Mr, rows, tests, st, seconds, near, regions):
         P("  FAIL %s to %s: %.1f, needs %.1f %s%s" % (r["a"], r["b"], r["gap"], r["need"], Pose(r["pose"]),
           "" if r["closed"] else " (search not finished)"))
     P("")
-    P("Motor and signal bundles outside the chains, closer than 30 for more than 60")
+    P("Motor and signal bundles outside the chains that run along each other less than 42 apart; right-angle crossings are left out")
     side = SideBySide(R)
-    for a, b, length, gap in side:
-        P("  %s along %s: %.0f long, %.1f apart at least" % (a, b, length, gap))
+    for a, b, length, gap, screen in side:
+        P("  %s along %s: %.0f long, %.1f apart at least; between them: %s" % (a, b, length, gap, screen or "NOTHING"))
     if not side:
         P("  none")
     P("  Inside both chains they lie side by side with a divider between them, for the whole chain")
     P("")
+    P("Fill of the box's 50 holes by cable area, 40 % allowed; the cables with no route here are not in it")
+    for name, fill in sorted(R.Holes.items()):
+        P("  %s %2.0f %%: %s" % (name, 100 * fill, ", ".join("%s %.1f" % (r["Name"], r["OD"]) for r in R.Runs if r["From"][:6] == "box " + name)))
+    P("")
+    P("Left out: the tip cap's arm and the head's pinion stand still here; loops do not sway or sag sideways; the lid loop's own")
+    P("weight; the tower's cables. An allowed pose rests on the syringe guard of issue 568, on the lid being parked before the")
+    P("syringe goes down, and on X staying over %.0f (issue 545)" % R.XMin)
+    P("")
+    P("Room that must stay free: %s" % ", ".join(name for name, _, _ in R.Free))
+    taken = InFree(R)
+    for name, key, gap, why in taken:
+        P("  FAIL %s is in the way of the %s: %s" % (key, name, why))
+    if not taken:
+        P("  nothing stands in it")
+    P("")
+    P("Cables of the box with no route here")
+    for name, cable, entry, why in R.NotRouted:
+        P("  %-26s %s, entry %s: %s" % (name, cable, entry, why))
+    P("")
     P("Runs")
-    bad = {r[k] for r in fails for k in ("a", "b")} | {s.Key for s in R.Stretches.values() if s.Bad}
+    bad = {key for _, key, _, _ in taken} | {r[k] for r in fails for k in ("a", "b")} | {s.Key for s in R.Stretches.values() if s.Bad}
     verdicts = {}
     for run in R.Runs:
         hit = [k for k in run["Path"] if k in bad]
@@ -737,11 +852,9 @@ def Main():
         rows, basin = [], []
         for i, (a, b, tied) in enumerate(pairs):
             if i % n == k - 1:
-                r = CheckPair(search, a, b, tied, None)
+                r = CheckPair(search, a, b, tied, joined)
                 if r:
                     rows.append(r)
-        if k == 1:
-            rows += JoinedAway(R, joined)
         for i, a in enumerate(q for q in routes if q.Route and (q.Route.Kind != "fixed" or q.Group)):
             if i % n != k - 1:
                 continue
