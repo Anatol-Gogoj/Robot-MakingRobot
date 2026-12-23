@@ -345,8 +345,8 @@ class Routes:
         self.Bracket("carriage", [(hx - 25.0, hx + 60.0, cy - 0.75, cy + 0.75, turnH - 12.0, up + ha + 4.0),
                                   (hx + 60.0, hx + 78.0, cy - 0.75, cy + 0.75, turnH - 12.0, up - ha - 6.0),
                                   (hx + 118.0, hx + zFix - 12.0, zy - 5.0, zy - 3.5, turnH - 12.0, zBase - 4.0),
-                                  (hx - 45.0, hx + 98.0, pf0, pf1, 536.0, 590.0), (hx + 60.0, hx + 98.0, pf0, pf1, 590.0, 695.0),
-                                  (hx + 60.0, hx + 98.0, pf0, pf1, 695.0, up + ha + 4.0),
+                                  (hx - 45.0, hx + 98.0, pf0, pf1, 536.0, 590.0), (hx + 60.0, hx + 84.0, pf0, pf1, 590.0, 655.0),
+                                  (hx + 60.0, hx + 98.0, pf0, pf1, 655.0, up + ha + 4.0),
                                   (hx + 98.0, hx + zFix + 12.0, pf0, pf1, 655.0, 695.0),
                                   (hx + 60.0, hx + 98.0, pf1, cy + hb, up + ha, up + ha + 4.0),
                                   (hx + zFix - 12.0, hx + zFix + 12.0, zy - hz, pf0, zBase - 4.0, zBase)], "GantryX",
@@ -374,14 +374,14 @@ class Routes:
         s.State = lambda u: ChainState(zBase, zClamp - u, Lz, C["R"])
         self.Add(s)
         self.ZChain = dict(L=Lz, Links=zl, Base=zBase, Clamp=zClamp, Y=zy, Fix=zFix, Mov=zMov)
-        self.Bracket("z_clamp", (hx + zMov - ha - 2.0, hx + zMov + ha, zy - hz, zy + hz, zClamp, zClamp + 4.0), "HeadZ",
+        self.Bracket("z_clamp", (hx + zMov - ha - 2.0, hx + zMov + ha, zy - hz, zy + hz, zClamp - 4.0, zClamp), "HeadZ",
                      "angle at the Z module's top plate for the Z chain's moving end", (r"Head_Z_",))
 
         # ============================================================ frame to beam: two hanging loops at the right side
         # The clamps hang free of each other by 150 or more over the whole travel, so no Y chain is needed
-        motX, sigX = endR["X1"] + 27.4, endR["X1"] + 74.0         # as far out as the enclosure's side panel allows
+        motX, sigX = endR["X1"] + 28.2, endR["X1"] + 72.5         # as far out as the enclosure's side panel allows
         # the motors' loop hangs in front of the right Y motor; the signals' loop hangs outside of it and may go further back
-        yMovM, yMovS = y1["Y0"] - 30.5, beam["Y0"] - 10.0
+        yMovM, yMovS = y1["Y0"] - 32.5, beam["Y0"] - 10.0
         yFix, yFixS = 34.0, 40.0
         hFix, hMov = railR["H1"] - 20.0, railR["H1"] - 20.0
         LyM, LyS = 560.0, 650.0
@@ -394,9 +394,9 @@ class Routes:
         self.Bracket("y_fixed_clamps", [(railR["X1"], sigX + 12.0, yFix - 10.0, yFixS + 10.0, hFix, hFix + 20.0)], "",
                      "2020 on the right rail's outer face, with the loops' fixed clamps", (r"Frame_right_rail",))
         self.Bracket("y_arm", [(850.0, sigX + 12.0, beam["Y0"], beam["Y1"], beam["H1"] + 3.0, beam["H1"] + 23.0),
-                               (motX - 10.0, motX + 10.0, yMovM - 10.0, beam["Y0"], beam["H1"] + 3.0, beam["H1"] + 7.0),
-                               (motX - 10.0, motX + 10.0, yMovM - 10.0, yMovM + 10.0, hMov, beam["H1"] + 3.0),
-                               (sigX - 10.0, sigX + 10.0, yMovS - 10.0, yMovS + 10.0, hMov, beam["H1"] + 7.0)], "GantryY",
+                               (motX - 10.0, motX + 8.0, yMovM + 10.0, beam["Y0"], beam["H1"] + 3.0, beam["H1"] + 7.0),
+                               (motX - 17.0, motX + 8.0, yMovM + 10.0, yMovM + 13.0, hMov, beam["H1"] + 3.0),
+                               (sigX - 10.0, sigX + 10.0, yMovS + 8.5, yMovS + 11.5, hMov, beam["H1"] + 3.0)], "GantryY",
                      "2020 across the beam's right end, on a 3 mm shim that clears the Y plate, with the loops' moving clamps", (r"Gantry_X_beam", r"Gantry_Y_"))
         self.YLoop = dict(Motor=motX, Signal=sigX, Fixed=yFix, MovingM=yMovM, MovingS=yMovS)
 
@@ -414,7 +414,7 @@ class Routes:
         self.Add(Stretch("Box to Y loop, motors", "", "fixed", Motor, 2.0, (frame, boxOn, r"Route_y_fixed"), through=wallR, note="out under "
                  "the right middle member, up its outer face in front of the Y plate's travel",
                  ties=["right middle member", "right top member", "right rail"]),
-                 [(rx - 30.0, ry, rh), (rise, ry, rh), (rise, 87.5, rh + 70.0), (rise, 87.5, apex), (motX, yFix, apex),
+                 [(rx - 30.0, ry + 1.0, rh), (rise, ry + 1.0, rh), (rise, 87.5, rh + 70.0), (rise, 87.5, apex), (motX, yFix, apex),
                   (motX, yFix, hFix)], [30.0, 31.0, 30.0, 30.0])
         # the gantry's ground bar: a bar kit on bare metal on top of the right middle member, close to entry UR (control box lead)
         bar = (midR["X0"], midR["X1"], 106.0, 162.0, midR["H1"], midR["H1"] + 12.0)
@@ -477,8 +477,8 @@ class Routes:
         # ============================================================ on the X carriage
         self.Add(Stretch("X to Z, motors", "GantryX", "fixed", Motor, 4.0, (r"Route_carriage",),
                  note="turns back between the X chain's runs in front of the screen, then forward into the Z chain's foot", ties=["carriage plate"]),
-                 [(hx + xEnd, cy - 13.0, up), (hx - 5.0, cy - 13.0, up), (hx - 5.0, cy - 13.0, turnH), (hx + 70.0, cy - 13.0, turnH),
-                  (hx + 100.0, zy - 16.0, turnH), (hx + zFix, zy - 16.0, turnH), (hx + zFix, zy - 16.0, zBase)], [53.0, 53.0, 30.0, 30.0, 30.0])
+                 [(hx + xEnd, cy - 13.0, up), (hx - 5.0, cy - 13.0, up), (hx - 5.0, cy - 13.0, turnH), (hx + 81.0, cy - 13.0, turnH),
+                  (hx + 111.0, zy - 16.0, turnH), (hx + zFix, zy - 16.0, turnH), (hx + zFix, zy - 16.0, zBase)], [53.0, 53.0, 30.0, 30.0, 30.0])
         self.Add(Stretch("X to Z, signals", "GantryX", "fixed", Signal, 4.0, (r"Route_carriage",),
                  note="the same way behind the screen", ties=["carriage plate"]),
                  [(hx + xEnd, cy + 15.0, up), (hx - 5.0, cy + 15.0, up), (hx - 5.0, cy + 15.0, turnH), (hx + 90.0, cy + 15.0, turnH),
@@ -488,8 +488,8 @@ class Routes:
                  note="left of the back plate, between the plates over the wheels, up inside the Z chain's arch and back into the "
                  "X chain", ties=["back plate", "front plate", "carriage plate"]),
                  [(xMotor["X0"] - 3.0, xMotor["Y1"] - 36.0, xMotor["H"]), (hx + xc, xMotor["Y1"] - 36.0, xMotor["H"]),
-                  (hx + xc, xMotor["Y1"] - 36.0, 512.0), (hx + xc, 414.0, 548.0), (hx + 135.0, 414.0, 548.0),
-                  (hx + 135.0, 349.0, 566.0), (hx + 135.0, 349.0, turnH - 18.5), (hx + 135.0, cy - 26.0, turnH - 18.5),
+                  (hx + xc, xMotor["Y1"] - 36.0, 512.0), (hx + xc, 414.0, 548.0), (hx + 105.0, 414.0, 548.0),
+                  (hx + 105.0, 349.0, 566.0), (hx + 105.0, 349.0, turnH - 18.5), (hx + 105.0, cy - 26.0, turnH - 18.5),
                   (hx - 5.0, cy - 26.0, turnH - 18.5), (hx - 5.0, cy - 26.0, up), (hx + xEnd, cy - 26.0, up)],
                  [30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 54.0, 54.0])
 
@@ -520,10 +520,10 @@ class Routes:
         mastTop = 600.0
         self.Bracket("mast", mast + (420.0, mastTop), "", "2020 mast on the left rail's front end for the syringe's loops",
                      (r"Frame_",))
-        loopF, loopM = -46.0, cSwitch["X0"] + 3.0
+        loopF, loopM = -46.5, cSwitch["X0"] + 2.5
         cMov = post["H1"] - 255.0
         cFix = cMov - bSpan[1] / 2 + 10.0                    # the loop hangs even at both ends of B
-        Lb = 330.0
+        Lb = 327.0
         sY = post["Y"] + 12.5                                # 42 clear between the two loops
         mY = sY + 42.0 + 6.5 + 4.0
         for key, y, cls, r in (("B loop, motor", mY, Motor, None), ("B loop, signals", sY, Signal, None)):
@@ -542,7 +542,7 @@ class Routes:
         fh = A("Storage_X1_FarTie")["H1"] + 10.0                 # on standoffs, over the storage tower's two front ties
         self.Add(Stretch("Box to syringe, motors", "", "fixed", Motor, 2.0, (frame, boxOn), through=wallR, note="up beside the right front post, in "
                  "over the box, along the top of the front middle member", ties=["right middle member", "front middle member, top"]),
-                 [(rx - 30.0, ry, rh), (rise, ry, rh), (rise, 50.0, rh + 40.0), (rise, 50.0, fh + 15.0), (rx - 32.0, 50.0, fh + 15.0),
+                 [(rx - 30.0, ry - 15.0, rh), (rise, ry - 15.0, rh), (rise, 50.0, rh + 40.0), (rise, 50.0, fh + 15.0), (rx - 32.0, 50.0, fh + 15.0),
                   (rx - 74.0, -8.0, fh), (15.0, -8.0, fh)],
                  [30.0, 30.0, 34.0, 34.0, 34.0])
         fx, fy = leftIn + 27.0, 14.0
@@ -626,18 +626,18 @@ class Routes:
         self.Stretches[hose.Key] = self.Loops[hose.Key] = hose
         f = arm(0.0)
         h0, g0 = hose.Table[0.0][0][0], hose.Table[0.0][0][-1]
-        self.Bracket("lid_post", (f[0] - 5.0, f[0] + 10.0, f[1] - 6.0, f[1] + 6.0, A("Spin_lid_arm")["H1"], lh - 4.0),
-                     "Lid", "post on the lid's arm that holds the loop's moving end", (r"Spin_lid_",))
+        self.Bracket("lid_post", (f[0] - 5.0, f[0] + 10.0, f[1] - 6.0, f[1] + 6.0, lidTop, lh - 4.0),
+                     "Lid", "tie pad on the lid's top plate that holds the loop's moving end", (r"Spin_lid_(plate|standoffs)",))
         ux1, uy1 = math.cos(turn), math.sin(turn)
         self.Add(Stretch("Lamp lead", "", "fixed", Signal, 2.0, (frame, r"Argon "), note="from the trunk behind the back center member, forward and down under it to the loop",
                  ties=["back center member, rear face and underside"]),
-                 [(xL, by, bh), (xL - 15.0, by, bh), (xL - 45.0, by, bh - 14.0), (x - 75.0 * ux1, by, bh - 14.0), (x - 22.0 * ux1, y - 22.0 * uy1, lh), (x, y, lh)], [30.0, 30.0, 40.0, 40.0])
+                 [(xL, by, bh), (xL - 15.0, by, bh), (xL - 45.0, by, bh - 14.0), (x - 75.0 * ux1, by, bh - 14.0), (x - 40.0 * ux1, y - 40.0 * uy1, lh + 3.0), (x, y, lh)], [30.0, 30.0, 40.0, 40.0])
         self.Add(Stretch("S5 lead", "", "fixed", Signal, 1.0, (frame, r"Argon ", r"Lamp lead"), note="beside the lamp cable, flat under the "
                  "member", ties=["back center member, rear face and underside"]),
-                 [(xL, by, bh), (xL - 15.0, by, bh), (xL - 45.0, by + 7.0, bh - 14.0), (x - 75.0 * ux1 + 4.0, by + 7.0, bh - 14.0), (x - 38.0 * ux1 - 5.0, y - 38.0 * uy1 + 10.0, lh)], [30.0, 30.0, 30.0])
+                 [(xL, by, bh), (xL - 15.0, by, bh), (xL - 45.0, by + 7.0, bh - 14.0), (x - 75.0 * ux1 + 12.0, by + 7.0, bh - 14.0)], 30.0)
         f0 = f
         self.Add(Stretch("Lamp on the lid", "Lid", "fixed", Signal, 0.5, (r"Spin_lid_", r"Route_lid_", r"Argon hose on"), note="along the arm to the lid's "
-                 "edge; the LED drivers' terminals are not measured", ties=["lid arm"]),
+                 "edge; the LED drivers' terminals are not measured", ties=["lid top plate"]),
                  [(f0[0], f0[1], lh), (f0[0] + 34.0 * math.cos(f0[2]), f0[1] + 34.0 * math.sin(f0[2]), lh), (f0[0] - 45.0, f0[1] - 38.0, lh)], 30.0)
         skin = A("Enc_Skin_L_fixed")["X1"]
         ar = next(p for p in self.E.PassThroughs if p["Name"] == "P-AR")
@@ -646,12 +646,12 @@ class Routes:
                  "P-AR in the left skin over the left lower member, up in the rear chase, a U turn under the back center member",
                  ties=["left lower member", "back lower member", "back center member, rear face and underside"]),
                  [(skin, ar["Y"], ar["H"]), (-55.0, ar["Y"], ar["H"]), (-55.0, back, ar["H"] + 70.0), (-55.0, back, hh),
-                  (h0[0] - 36.0 * ux1, back, hh), (h0[0] - 36.0 * ux1, h0[1] - 36.0 * uy1, lh - 2.0), (h0[0], h0[1], lh)], [32.0, 32.0, 32.0, 32.0, 32.0])
+                  (h0[0] - 36.0 * ux1, back, hh), (h0[0] - 36.0 * ux1, h0[1] - 36.0 * uy1, lh - 3.6), (h0[0], h0[1], lh)], [32.0, 32.0, 32.0, 32.0, 32.0])
         fit = A("Spin_lid_diffuser_FittingPC4M10")
         self.Add(Stretch("Argon hose on the lid", "Lid", "fixed", Hose, 0.5, (r"Spin_lid_", r"Route_lid_"), note="over the lid to the "
-                 "center hole and down into the diffuser's fitting", ties=["lid arm", "lid top plate"]),
+                 "center hole and down into the diffuser's fitting", ties=["lid top plate"]),
                  [(g0[0], g0[1], lh), (g0[0] + 10.0 * math.cos(f0[2]), g0[1] + 10.0 * math.sin(f0[2]), lh),
-                  (fit["X"], fit["Y"], lh + 26.0), (fit["X"], fit["Y"], fit["H1"] - 4.0)], 32.0)
+                  (fit["X"], fit["Y"], lh + 26.0), (fit["X"], fit["Y"], fit["H1"] + 0.6)], 32.0)
 
         # ============================================================ the spin coater module
         module = A("Spin_module")
@@ -674,7 +674,7 @@ class Routes:
         for name in ("UL", "ULM"):
             y, h = ent[name]
             h = 106.0 if name == "UL" else h                 # under the cartridge stack beside the box, which hangs over the entry
-            self.Bracket("storage_connector_" + name, (box["LeftFace"] - 20.0, box["LeftFace"] - 0.5, y - 12.0, y + 12.0, h - 12.0, h + 12.0), "",
+            self.Bracket("storage_connector_" + name, (box["LeftFace"] - 28.5, box["LeftFace"] - 9.0, y - 12.0, y + 12.0, h - 12.0, h + 12.0), "",
                          "place of the storage tower's connector at box entry " + name, (r"Box_",))
         self.DefineRuns()
 
@@ -933,16 +933,20 @@ Colors = {Motor: "#EE7733", Signal: "#0077BB", Hose: "#009988", "mixed": "#AA337
 
 def AddTo(put, M, st, pose=None):
     """Draw the routes into a planned state: one item per stretch and bracket, in its motion group. M: the namespace of
-    tools/build_machine_assembly.py; st: the state whose parts are already built."""
+    tools/build_machine_assembly.py; st: the state whose parts are already built. Their kind is "route": drawn, but not among the
+    parts 18-01 checks, since tools/check_machine_routes.py checks them."""
     M["Extra"].update(Notes)
-    items, E = list(st.Items), M["E"]
+    items, E = list(M["Items"]), M["E"]
+    for it in items:                                        # the routes replace the first X chain's stand-in
+        if it.Group == "GantryXChain" or it.Name == "Gantry_X_chain_bracket":
+            it.Kind, it.Show = "volume", False
     pose = pose or dict(Parts.Pose, T=0.0)
     r = Routes(items, E)
     for s in r.Stretches.values():
-        it = put("Route_" + s.Key, "Frame", r.Solid(s, pose.get(s.Axis, 0.0) if s.Axis else 0.0), "placeholder", "ASSUMED",
+        it = put("Route_" + s.Key, "Frame", r.Solid(s, pose.get(s.Axis, 0.0) if s.Axis else 0.0), "route", "ASSUMED",
                  ["Routes.Path"], s.Group, 0, s.Note)
         it.Route = s.Class
     for b in r.Brackets:
-        it = put(b["Name"], "Frame", r.BracketShape(b), "placeholder", "ASSUMED", ["Routes.Bracket"], b["Group"], 0, b["Note"])
+        it = put(b["Name"], "Frame", r.BracketShape(b), "route", "ASSUMED", ["Routes.Bracket"], b["Group"], 0, b["Note"])
         it.Route = "bracket"
     return r

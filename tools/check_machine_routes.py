@@ -5,7 +5,8 @@
 # a search with a bound, not a list of sampled poses: a box of poses is split until its lower bound is over the smallest gap
 # found. The bound comes from two facts: a part cannot come closer than its bounding box, swept over the pose box, allows; and
 # from the exact distance at the box's middle the gap can fall by no more than the parts can move inside the box. The result is
-# the gap to 0.5 and the pose where it happens; a gap that is close to its need is searched on until it is proven to 0.05. Cases
+# the gap and the pose where it happens. The true gap may be lower by 0.5, or by half of what the gap has to spare over its
+# need, whichever is more: never below the need. A gap that is close to its need is searched on until it is proven to 0.05. Cases
 # with known answers, and cases that must fail, run first; the checks stop when one of them is wrong.
 #
 # Parts that are tied together may touch. A route may sink 1.5 into a frame part it is tied to (soft tie, round drawing), and is
@@ -55,8 +56,8 @@ os.environ["RMR_STATES"], os.environ["RMR_CHECKS"] = "planned", "0"
 if Here not in sys.path:
     sys.path.insert(0, Here)
 
-Cap = 25.0                      # a gap over this is reported as "over 25"
-Tol = 0.5                       # the search stops within this of the smallest gap
+Cap = 20.0                      # gaps over this are not looked for
+Tol, Spare = 0.5, 0.5           # the search stops within Tol of the smallest gap, or within half of what the gap has to spare
 Proof = 0.05                    # a gap that passes is proven to this
 AtClamp, AtJoint = 40.0, 70.0   # length of a route left out at its clamps, and after a place where two stretches meet
 MaxEvals = 6000
@@ -73,11 +74,12 @@ def AllowedPoses(st, Parts):
     and the gantry travels with the head up, and the head comes down only at a working place, over the chuck with the lid parked.
     A new working place has to be added here (or to machine_parts.TowerHeadPlaces) and the check run again."""
     up, syr, lid = (0.0, HeadUp), (0.0, 20.0), (Parts.LidSwingDeg, Parts.LidSwingDeg)
-    out = [dict(Name="head up, syringe up, X 350 and more", GantryX=(350.0, 770.0), GantryY=(0.0, 200.0), SyringeB=syr, HeadZ=up),
-           dict(Name="head up, syringe up, X 300 to 350", GantryX=(300.0, 350.0), GantryY=(0.0, 150.0), SyringeB=syr, HeadZ=up),
-           dict(Name="head up, syringe up, X below 300", GantryX=(None, 300.0), GantryY=(0.0, 50.0), SyringeB=syr, HeadZ=up),
+    hangs = dict(HeadZ=up, RingFloat=(0.0, 0.0))        # with the head up nothing pushes the magnet ring up in its float
+    out = [dict(Name="head up, syringe up, X 350 and more", GantryX=(350.0, 770.0), GantryY=(0.0, 200.0), SyringeB=syr, **hangs),
+           dict(Name="head up, syringe up, X 300 to 350", GantryX=(300.0, 350.0), GantryY=(0.0, 150.0), SyringeB=syr, **hangs),
+           dict(Name="head up, syringe up, X below 300", GantryX=(None, 300.0), GantryY=(0.0, 50.0), SyringeB=syr, **hangs),
            dict(Name="syringe down, head up, lid parked", GantryX=(300.0, 770.0), GantryY=(0.0, 110.0), SyringeB=(20.0, 295.0),
-                HeadZ=up, Lid=lid)]
+                Lid=lid, **hangs)]
     chuck = [i for i in st.Items if i.Name == "Spin_chuck_220"][0].Shape.BoundBox
     cx, cy = chuck.Center.x, chuck.Center.y
 
@@ -94,6 +96,87 @@ def AllowedPoses(st, Parts):
 
 
 # ------------------------------------------------------------------------------------------ bodies
+def PolyBox(P, lo, hi):
+    """The distance from a path to a box square to the axes. Along a segment the distance to a box is convex, so a narrowing
+    search over all segments at once finds it, here to better than 0.001."""
+    a, d = P[:-1], P[1:] - P[:-1]
+    f = lambda t: np.linalg.norm(np.maximum(0.0, np.maximum(lo - (a + t[:, None] * d), a + t[:, None] * d - hi)), axis=1)
+    x, y = np.zeros(len(a)), np.ones(len(a))
+    for _ in range(int(np.ceil(np.log(max(2.0, np.abs(d).max() * 2000.0)) / np.log(1.5)))):
+        p, q = x + (y - x) / 3.0, y - (y - x) / 3.0
+        left = f(p) <= f(q)
+        x, y = np.where(left, x, p), np.where(left, q, y)
+    return float(min(f((x + y) / 2.0).min(), f(np.zeros(len(a))).min(), f(np.ones(len(a))).min()))
+
+
+def PolyPoly(P, Q):
+    """The distance between two paths: every segment of one against every segment of the other, in closed form."""
+    p, d1 = P[:-1, None], (P[1:] - P[:-1])[:, None]
+    q, d2 = Q[None, :-1], (Q[1:] - Q[:-1])[None]
+    r = p - q
+    a, e, f = (d1 * d1).sum(2), (d2 * d2).sum(2), (d2 * r).sum(2)
+    b, c = (d1 * d2).sum(2), (d1 * r).sum(2)
+    a, e = np.maximum(a, 1e-12), np.maximum(e, 1e-12)
+    den = a * e - b * b
+    s = np.where(den > 1e-9 * a * e, np.clip((b * f - c * e) / np.maximum(den, 1e-12), 0.0, 1.0), 0.0)
+    t = (b * s + f) / e
+    s = np.where(t < 0.0, np.clip(-c / a, 0.0, 1.0), np.where(t > 1.0, np.clip((b - c) / a, 0.0, 1.0), s))
+    t = np.clip((b * s + f) / e, 0.0, 1.0)
+    return float(np.linalg.norm(r + s[..., None] * d1 - t[..., None] * d2, axis=2).min())
+
+
+class Piece:
+    """One piece of a body: a path (P: its points), a box square to the axes (Lo, Hi), or any other solid. Gaps of the first two
+    kinds are worked out here, much faster than FreeCAD does it; everything else goes to FreeCAD."""
+
+    def __init__(self, shape=None, P=None):
+        self.P, self.Solid, self.Lo = P, shape, None
+        if P is not None:
+            self.Bounds = np.r_[P.min(0), P.max(0)]
+            return
+        b = shape.BoundBox
+        self.Bounds = np.array([b.XMin, b.YMin, b.ZMin, b.XMax, b.YMax, b.ZMax])
+        size = self.Bounds[3:] - self.Bounds[:3]
+        if len(shape.Solids) == 1 and len(shape.Faces) == 6 and abs(shape.Volume - size.prod()) < 1e-6 * size.prod():
+            self.Lo, self.Hi = self.Bounds[:3], self.Bounds[3:]
+
+    @property
+    def Shape(self):
+        if self.Solid is None:
+            self.Solid = Part.makePolygon([V(*map(float, q)) for q in self.P])
+        return self.Solid
+
+    def Moved(self, shift):
+        """[path], [box] or [solid], moved."""
+        if self.P is not None:
+            return Piece(P=self.P + shift)
+        s = self.Solid.copy()
+        s.translate(V(*map(float, shift)))
+        return Piece(s)
+
+    def Turned(self, pivot, k):
+        if self.P is not None:
+            a = math.radians(-k)
+            q, d = self.P.copy(), self.P[:, :2] - np.array(pivot[:2])
+            q[:, 0] = pivot[0] + math.cos(a) * d[:, 0] - math.sin(a) * d[:, 1]
+            q[:, 1] = pivot[1] + math.sin(a) * d[:, 0] + math.cos(a) * d[:, 1]
+            return Piece(P=q)
+        s = self.Solid.copy()
+        s.rotate(V(pivot[0], pivot[1], 0), V(0, 0, 1), -k)
+        return Piece(s)
+
+    def Gap(self, o):
+        if self.P is not None and o.P is not None:
+            return PolyPoly(self.P, o.P)
+        if self.P is not None and o.Lo is not None:
+            return PolyBox(self.P, o.Lo, o.Hi)
+        if o.P is not None and self.Lo is not None:
+            return PolyBox(o.P, self.Lo, self.Hi)
+        if self.Lo is not None and o.Lo is not None:
+            return float(np.linalg.norm(np.maximum(0.0, np.maximum(self.Lo - o.Hi, o.Lo - self.Hi))))
+        return self.Shape.distToShape(o.Shape)[0]
+
+
 class Body:
     """Something with a shape and a motion group. Chunks(u, t) gives [(bounding box as two corners, shape, inflate)] at the
     drawn pose of its carrier, at shape value u and lid angle t."""
@@ -121,9 +204,8 @@ class Body:
 
     def Prep(self, k):
         if k not in self.Cache:
-            pieces = self.Pieces if self.Make is None else self.Make(k)
-            box = np.array([[s.BoundBox.XMin, s.BoundBox.YMin, s.BoundBox.ZMin, s.BoundBox.XMax, s.BoundBox.YMax, s.BoundBox.ZMax]
-                            for s in pieces])
+            pieces = [q if isinstance(q, Piece) else Piece(q) for q in (self.Pieces if self.Make is None else self.Make(k))]
+            box = np.array([q.Bounds for q in pieces])
             box[:, :3] -= self.Inflate
             box[:, 3:] += self.Inflate
             if len(self.Cache) > 400:
@@ -136,13 +218,8 @@ class Body:
         k = round(t, 3)
         if k not in self.Turned:
             _, pieces = self.At(0.0)
-            out = []
-            for s in pieces:
-                c = s.copy()
-                c.rotate(V(self.Pivot[0], self.Pivot[1], 0), V(0, 0, 1), -k)
-                out.append(c)
-            box = np.array([[s.BoundBox.XMin, s.BoundBox.YMin, s.BoundBox.ZMin, s.BoundBox.XMax, s.BoundBox.YMax, s.BoundBox.ZMax]
-                            for s in out])
+            out = [q.Turned(self.Pivot, k) for q in pieces]
+            box = np.array([q.Bounds for q in out])
             box[:, :3] -= self.Inflate
             box[:, 3:] += self.Inflate
             self.Turned[k] = (box, out)
@@ -162,7 +239,7 @@ def Wire(P):
     for q in P[1:]:
         if np.linalg.norm(q - pts[-1]) > 0.05:
             pts.append(q)
-    return Part.makePolygon([V(*map(float, p)) for p in pts])
+    return Piece(P=np.array(pts, float))
 
 
 def Pieces(P, chunk=45.0):
@@ -253,7 +330,7 @@ class Search:
         inf = a.Inflate + b.Inflate
 
         def Done(low):
-            if low < best - Tol:
+            if low < best - (Tol if need is None else max(Tol, Spare * (best - need))):
                 return False
             return need is None or best < need or low >= need - Proof
 
@@ -283,6 +360,17 @@ class Search:
             lo = B[None, :, :3] - (A[:, None, 3:] + shift + e)
             hi = (A[:, None, :3] + shift - e) - B[None, :, 3:]
             gap = np.linalg.norm(np.maximum(0.0, np.maximum(lo, hi) + inf), axis=2) - inf   # the boxes hold the round already
+            # where a path is involved its own line gives a better bound than the box around it: refine the smallest until it stays
+            known = {}
+            while True:
+                i, j = np.unravel_index(gap.argmin(), gap.shape)
+                if (i, j) in known or gap[i, j] >= best + Tol:
+                    break
+                p, o, move = (ga[1][i].P, B[j], shift) if ga[1][i].P is not None else (gb[1][j].P, A[i], -shift)
+                known[i, j] = True
+                if p is not None:
+                    r = (b if p is ga[1][i].P else a).Inflate - e       # the other part's box without its round, grown by the motion
+                    gap[i, j] = max(gap[i, j], PolyBox(p + move, o[:3] + r, o[3:] - r) - inf)
             return gap, mid, half, shift, ga, gb, grow + turnGrow + float(np.linalg.norm(spread))
 
         def Exact(info):
@@ -297,10 +385,8 @@ class Search:
                 if now[i, j] >= least:
                     break
                 if i not in moved:
-                    s = ga[1][i].copy()
-                    s.translate(V(*map(float, shift)))
-                    moved[i] = s
-                d = moved[i].distToShape(gb[1][j])[0] - inf
+                    moved[i] = ga[1][i].Moved(shift)
+                d = moved[i].Gap(gb[1][j]) - inf
                 if d < least:
                     least = d
                     if d <= -inf + 1e-9:
@@ -319,6 +405,7 @@ class Search:
                 break
             n += 1
             if n > MaxEvals:
+                self.Evals += n
                 return best, where, n, False
             d = Exact(info)
             if d < best:
@@ -328,19 +415,24 @@ class Search:
             lower = max(low, d - info[6])
             if not names or info[6] < 1e-6 or Done(lower):
                 continue
-            half = info[2]
-            # split the variable that moves the parts most
-            def Weight(g):
-                w = float(np.linalg.norm(coef[g])) * half[g] if g in coef else 0.0
-                w += sum(body.Rate * half[g] for body in shape.get(g, ()))
-                return w + ((a if lidIsA else b).FarFromPivot() * math.radians(half[g]) if g == "Lid" and turns else 0.0)
-            g = max(cell, key=Weight)
-            lo, hi = cell[g]
-            for part in ((lo, (lo + hi) / 2), ((lo + hi) / 2, hi)):
-                c = dict(cell)
-                c[g] = part
-                i2 = Bound(c)
-                l2 = max(float(i2[0].min()), lower - 0.0)
+            # split the variable that lifts the bound most: the sum of its two halves' bounds, as far as they are still of use
+            aim, choice = best + Tol, None
+            for g, (lo, hi) in cell.items():
+                if hi - lo < 1e-3:
+                    continue
+                halves = []
+                for part in ((lo, (lo + hi) / 2), ((lo + hi) / 2, hi)):
+                    c = dict(cell)
+                    c[g] = part
+                    i2 = Bound(c)
+                    halves.append((max(float(i2[0].min()), lower), c, i2))
+                spread = (float(np.linalg.norm(coef[g])) if g in coef else 0.0) + sum(q.Rate for q in shape.get(g, ()))
+                if g == "Lid" and turns:
+                    spread += (a if lidIsA else b).FarFromPivot() * math.radians(1.0)
+                worth = (round(sum(min(h[0], aim) for h in halves), 3), spread * (hi - lo))
+                if choice is None or worth > choice[0]:
+                    choice = (worth, halves)
+            for l2, c, i2 in choice[1] if choice else ():
                 if not Done(l2):
                     heapq.heappush(heap, (l2, tick, c, i2))
                     tick += 1
@@ -427,8 +519,10 @@ def Joined(R):
         for a, b in zip(run["Path"], run["Path"][1:]):
             i, j, _, _ = R.Meet(a, b)
             home[Root((a, i))] = Root((b, j))
-        if run["From"].startswith("box ") and len(run["Path"]) > 0:
-            home[Root((run["Path"][0], 0))] = Root(run["From"][:6])
+        home[Root((run["Path"][0], 0))] = Root(run["From"][:6] if run["From"].startswith("box ") else run["From"])
+        if run["To"] in {r["From"] for r in R.Runs}:           # the next run goes on from the same connector or ground bar
+            q, far = run["Path"][-1], [r["Path"][0] for r in R.Runs if r["From"] == run["To"]][0]
+            home[Root((q, R.Meet(q, far)[0]))] = Root(run["To"])
     groups = {}
     for x in list(home):
         if not isinstance(x, str):
@@ -478,14 +572,13 @@ def Shared(search, a, b):
     if turns or len(names) > 1:
         raise RuntimeError("%s and %s are tied but have %d motions between them" % (a.Name, b.Name, len(names) + turns))
     worst = (0.0, {})
-    for g, u in [(g, u) for g in names for u in np.linspace(*search.M.Range(g), 9)] or [("", 0.0)]:
-        shift = V(*map(float, coef[g] * (u - search.M.Drawn[g]))) if g in coef else V(0, 0, 0)
+    for g, u in [(g, u) for g in names for u in np.linspace(*search.M.Range(g), 9).round(1)] or [("", 0.0)]:
+        shift = coef[g] * (u - search.M.Drawn[g]) if g in coef else np.zeros(3)
         for p in a.At(u)[1]:
-            q = p.copy()
-            q.translate(shift)
+            q = p.Moved(shift)
             for o in b.At(u)[1]:
-                if q.BoundBox.intersect(o.BoundBox):
-                    v = q.common(o).Volume
+                if (np.minimum(q.Bounds[3:], o.Bounds[3:]) > np.maximum(q.Bounds[:3], o.Bounds[:3])).all():
+                    v = q.Shape.common(o.Shape).Volume
                     if v > worst[0]:
                         worst = (v, {g: u} if g else {})
     return worst
@@ -522,6 +615,7 @@ def CheckPair(search, a, b, tied, joined):
         gap, pose, n, closed = search.Run(a, b, cap, need)
         if gap is None:
             return None
+        pose = pose or {}
     return dict(a=a.Name, b=b.Name, gap=round(float(gap), 2), need=round(need, 2), ok=bool(gap >= need - 1e-6 and closed),
                 closed=bool(closed), tied=bool(tied or meet), pose={Letters.get(g, g): round(float(v), 1) for g, v in pose.items()},
                 evals=n, soft=b.Soft)
@@ -569,6 +663,16 @@ def SelfTest(st, R, Mr, Parts, regions):
     Say("two solids that share 100 mm3 are found", abs(v - 100.0) < 0.1, "%.1f mm3" % v)
     c = Cut(np.array([(0.0, 0, 0), (100.0, 0, 0), (100.0, 100.0, 0)]), 40.0, 70.0)
     Say("a path is cut at both ends", np.allclose(c, [(40, 0, 0), (100, 0, 0), (100, 30, 0)]), "%s" % c.round(1).tolist())
+    # the fast distances against FreeCAD's own, on paths and boxes that lie in all directions
+    rng, worst = np.random.default_rng(3), 0.0
+    for _ in range(60):
+        P, Q = rng.uniform(-50, 50, (6, 3)), rng.uniform(-50, 50, (5, 3)) + rng.uniform(-60, 60, 3)
+        lo, size = rng.uniform(-40, 40, 3), rng.uniform(1, 60, 3)
+        these = [Piece(P=P), Piece(P=Q), Piece(Part.makeBox(*map(float, size), V(*map(float, lo))))]
+        assert these[2].Lo is not None
+        for i, j in ((0, 1), (0, 2), (2, 1)):
+            worst = max(worst, abs(these[i].Gap(these[j]) - these[i].Shape.distToShape(these[j].Shape)[0]))
+    Say("fast distances agree with FreeCAD's", worst < 0.002, "180 pairs, largest difference %.4f" % worst)
     # 4: a clash that only a forbidden pose reaches: X 100 with Y 120
     x, y = 100.0, 120.0
     c2 = Part.makeBox(2.0, 2.0, 300.0, V(500.0 - (x - d["GantryX"]), 100.0 + (y - d["GantryY"]), 550.0))
@@ -697,13 +801,13 @@ def Report(R, Mr, rows, tests, st, seconds, near, regions):
         w = worst.get(s.Key)
         other = (w["b"] if w["a"] == s.Key else w["a"]) if w else ""
         P("  %-24s D %4.1f  L %6.1f  R %5.1f  %s" % (s.Key, 2 * s.R if s.Kind != "chain" else 2 * s.Half[1], s.Length, s.Least,
-          "over %g everywhere" % Cap if w is None else "%.1f (needs %.1f) to %s %s" % (w["gap"], w["need"], other, Pose(w["pose"]))))
+          "nothing within 15" if w is None else "%.1f (needs %.1f) to %s %s" % (w["gap"], w["need"], other, Pose(w["pose"]))))
         for b in s.Bad:
             P("       FAIL %s" % b)
     P("")
     P("Moving routes against the basin and the lid, smallest gap over all allowed poses")
     for name, a, b, gap, pose in near["rows"]:
-        P("  %-20s to the %-6s %s" % (name, b, "over 150" if gap is None else "%.1f %s %s" % (gap, a, Pose(pose))))
+        P("  %-20s to the %-6s %s" % (name, b, "over 115" if gap is None else "%.1f %s %s" % (gap, a, Pose(pose))))
     P("")
     fails = [r for r in rows if not r["ok"]]
     P("Walls and grommets the routes pass through")
@@ -849,10 +953,12 @@ def Main():
     k, n = (int(v) for v in Share.split("/")) if Share else (1, 1)
     if not shares:
         t1 = time.time()
-        rows, basin = [], []
+        rows, basin, cost = [], [], []
         for i, (a, b, tied) in enumerate(pairs):
             if i % n == k - 1:
+                t2 = time.time()
                 r = CheckPair(search, a, b, tied, joined)
+                cost.append((time.time() - t2, a.Name, b.Name))
                 if r:
                     rows.append(r)
         for i, a in enumerate(q for q in routes if q.Route and (q.Route.Kind != "fixed" or q.Group)):
@@ -863,13 +969,14 @@ def Main():
                 for b in model:
                     if not b.Name.startswith(prefix) or b.Name.startswith("Spin_lid_bracket") or (a.Group == "Lid" and prefix == "Spin_lid_"):
                         continue
-                    gap, pose, _, _ = search.Run(a, b, 150.0 if best is None else best[2])
+                    gap, pose, _, _ = search.Run(a, b, 150.0 if best is None else best[2], 12.0)
                     if gap is not None and (best is None or gap < best[2]):
                         best = (b.Name, word, gap, {Letters.get(g, g): round(float(v), 1) for g, v in pose.items()})
                 basin.append([a.Name] + (list(best) if best else ["", word, None, {}]))
         seconds, evals = time.time() - t1, search.Evals
-        slow = sorted(rows, key=lambda r: -r["evals"])[:5]
-        print("share %d/%d: %.0f s, %d steps; slowest %s" % (k, n, seconds, evals, [(r["a"], r["b"], r["evals"]) for r in slow]))
+        print("share %d/%d: %.0f s, %d steps, pairs %.0f s; slowest:" % (k, n, seconds, evals, sum(c[0] for c in cost)))
+        for c in sorted(cost, reverse=True)[:12]:
+            print("  %.1f s %s, %s" % c)
         if Share:
             os.makedirs(TmpDir, exist_ok=True)
             with open(os.path.join(TmpDir, "share_%d.json" % k), "w") as f:
