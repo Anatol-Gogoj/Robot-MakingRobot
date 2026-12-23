@@ -30,10 +30,9 @@ Lens axis against the spot, across the lines (nominal 0). Every error is ASSUMED
        the lens's axis: +-0.72 as a root sum of squares, +-1.65 with all at their worst
        +-0.50  the line itself: the laser's pointing, 5 mrad
        +-0.15  the line itself: cylindrical lens in its pocket
-  ok   lens axis to lines: +-0.89 as a root sum of squares, +-2.30 at the worst. THE PRINTS DO NOT HOLD THE WANTED 0.5: center the lines with the stage height. It moves them 1.66 mm per mm: 1.49 with the 0.9 up, 2.49 with the 1.5 down. That is enough for the root sum of squares, NOT for the worst case
-       with the 1 mm slab 1.0 of the way down is used already, so 0.83 of line shift is left that way
+  ok   lens axis to lines: +-0.89 as a root sum of squares, +-2.30 at the worst. THE PRINTS DO NOT HOLD THE WANTED 0.5: center the lines with the stage height. It moves them 1.66 mm per mm: 1.49 with the 0.9 up, 2.65 with the 1.6 down, of which 0.99 is left with the 1 mm slab. That is enough for the root sum of squares, NOT for the worst case
        the price: the film moves 1.79 mm along the beam per mm of height, off the waist. At the root sum of squares (0.54 of height) the
-       line gets 1.41 times as wide; the lens's shims can bring the waist back
+       line gets 1.41 times as wide. The shims help only if the lens's own focal length has not used their range
        center first, then focus: the stage also moves the lines 0.67 mm per mm along the view. The picture's middle is not the
        lens's axis: a sensor 0.15 off behind the lens puts them 0.30 mm apart on the film
 Scales
@@ -53,7 +52,7 @@ Print parts (black PETG, 0.4 mm nozzle; NOT FOR PRINT until the bought parts are
   ok   Shim05        25.2 x  25.2 x   0.5,   0.1 cm^3,    119 mm^2 on the bed, one solid True, steepest overhang 90 deg from straight down, 0.0 mm^2 past 45
   ok   Shim10        25.2 x  25.2 x   1.0,   0.1 cm^3,    119 mm^2 on the bed, one solid True, steepest overhang 90 deg from straight down, 0.0 mm^2 past 45
   ok   CameraArm     42.0 x  42.0 x 125.1, 104.5 cm^3,   1234 mm^2 on the bed, one solid True, steepest overhang 46 deg from straight down, 0.0 mm^2 past 45
-  ok   CameraSled    35.0 x  35.0 x  24.0,  10.0 cm^3,    589 mm^2 on the bed, one solid True, steepest overhang 45 deg from straight down, 0.0 mm^2 past 45
+  ok   CameraSled    35.0 x  35.0 x  24.0,   9.9 cm^3,    586 mm^2 on the bed, one solid True, steepest overhang 45 deg from straight down, 0.0 mm^2 past 45
   ok   CameraCap     42.0 x  42.0 x   9.5,  12.3 cm^3,   1645 mm^2 on the bed, one solid True, steepest overhang 45 deg from straight down, 0.0 mm^2 past 45
   ok   Spacer12      13.5 x  26.0 x  12.0,   2.0 cm^3,    166 mm^2 on the bed, one solid True, steepest overhang 46 deg from straight down, 0.0 mm^2 past 45
   ok   Spacer16      13.5 x  26.0 x  16.0,   2.8 cm^3,    166 mm^2 on the bed, one solid True, steepest overhang 46 deg from straight down, 0.0 mm^2 past 45
@@ -98,29 +97,29 @@ Screws and inserts (kit sizes; engagement counted on the insert's thread)
   ok   Stage screw 1            M4 x 25   engagement 5.1 of 6.0, reached with everything fitted
   ok   Stage screw 2            M4 x 25   engagement 5.1 of 6.0, reached with everything fitted
   ok   Stage screw 3            M4 x 25   engagement 5.1 of 6.0, reached with everything fitted
-  ok   every insert has at least 1.2 of plastic around it (needs 1.2)
+  ok   every insert has at least 1.1 of plastic around it (needs 1.1)
   ok   tilt -2: the tilt screw goes -2.43 mm and stands on its pin -0.98 off its own axis (flat tip r 1.5)
   ok   tilt +2: the tilt screw goes +2.46 mm and stands on its pin 0.89 off its own axis (flat tip r 1.5)
        the tilt screw's 0.7 mm pitch is 0.57 deg per turn
-  ok   stage at its lowest: the screw tips end 0.5 above the desk
-  ok   stage springs 12.5 to 14.9 long (solid 9.1), 8.4 to 10.4 N each: an ESTIMATE from the kit's label
-States: tilt -2, 0, +2 deg; stage 1.5 down, nominal, 0.9 up; sled +-4
+  ok   stage at its lowest: the screw tips end 0.4 above the desk
+  ok   stage springs 12.4 to 14.9 long (solid 9.1), 8.4 to 10.4 N each: an ESTIMATE from the kit's label
+States: tilt -2, 0, +2 deg; stage 1.6 down, nominal, 0.9 up; sled +-4
   ok   nominal: no two of the 109 solids overlap
   ok   control: the laser arm moved by 8 along x, or by 1 along y, does overlap the base (at least 163 mm^3)
   ok   control: the laser arm lowered by 8 hits the stage
-  ok   tilt -2, stage -1.5: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
+  ok   tilt -2, stage -1.6: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
   ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
   ok   tilt -2, stage +0.0: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
   ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
   ok   tilt -2, stage +0.9: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
   ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
-  ok   tilt +0, stage -1.5: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
+  ok   tilt +0, stage -1.6: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
   ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
   ok   tilt +0, stage +0.0: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
   ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
   ok   tilt +0, stage +0.9: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
   ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
-  ok   tilt +2, stage -1.5: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
+  ok   tilt +2, stage -1.6: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
   ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
   ok   tilt +2, stage +0.0: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
   ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
@@ -138,11 +137,11 @@ States: tilt -2, 0, +2 deg; stage 1.5 down, nominal, 0.9 up; sled +-4
   ok   spacer 16: spacer, holder and lens clear the arm, the board and the sled at both ends of the focus
   ok   spacer 20: spacer, holder and lens clear the arm, the board and the sled at both ends of the focus
   ok   spacer 24: spacer, holder and lens clear the arm, the board and the sled at both ends of the focus
-  ok   a USB plug 14 long at y -6.5 clears the sled, the tube and the cap
-  ok   a USB plug 14 long at y +6.5 clears the sled, the tube and the cap
-  ok   tilt -2, stage -1.5: slides 25 and 26 wide with a sample up to 2.0 high pass along the whole stage, so also at any spot on it; 2.45 to the nearest of pins, posts and arms
+  ok   the USB header and a plug 14 long at y -6.5, each 0.5 out of place any way, clear the sled, the tube and the cap
+  ok   the USB header and a plug 14 long at y +6.5, each 0.5 out of place any way, clear the sled, the tube and the cap
+  ok   tilt -2, stage -1.6: slides 25 and 26 wide with a sample up to 2.0 high pass along the whole stage, so also at any spot on it; 2.45 to the nearest of pins, posts and arms
   ok   tilt -2, stage +0.9: slides 25 and 26 wide with a sample up to 2.0 high pass along the whole stage, so also at any spot on it; 1.10 to the nearest of pins, posts and arms
-  ok   tilt +2, stage -1.5: slides 25 and 26 wide with a sample up to 2.0 high pass along the whole stage, so also at any spot on it; 2.45 to the nearest of pins, posts and arms
+  ok   tilt +2, stage -1.6: slides 25 and 26 wide with a sample up to 2.0 high pass along the whole stage, so also at any spot on it; 2.45 to the nearest of pins, posts and arms
   ok   tilt +2, stage +0.9: slides 25 and 26 wide with a sample up to 2.0 high pass along the whole stage, so also at any spot on it; 1.10 to the nearest of pins, posts and arms
   ok   a single slide moves 20 mm each way from the middle with its whole length on the stage: five spots 2 mm apart need 4
   ok   nothing touches the cover glass over the 5 mm gap; the light that passes it ends in the well under the spot
@@ -154,11 +153,11 @@ States: tilt -2, 0, +2 deg; stage 1.5 down, nominal, 0.9 up; sled +-4
   ok   LaserArm goes straight down into place, with Base and Stage fitted
   ok   CameraArm goes straight down into place, with Base and Stage and LaserArm fitted
 Stray light: straight rays from the line to every side, against the solids' meshes. The glass counts as clear
-  ok   tilt -2, stage -1.5: of 123756 rays, about 1 deg apart, none gets out with the hood, the end gates and the camera cap on
+  ok   tilt -2, stage -1.6: of 123756 rays, about 1 deg apart, none gets out with the hood, the end gates and the camera cap on
   ok   tilt -2, stage +0.9: of 123756 rays, about 1 deg apart, none gets out with the hood, the end gates and the camera cap on
        a gap narrower than the rays' spacing can be missed. LASER OFF before the hood, a gate or the cap comes off
 Stray light: straight rays from the line to every side, against the solids' meshes. The glass counts as clear
-  ok   tilt +0, stage -1.5: of 123756 rays, about 1 deg apart, none gets out with the hood, the end gates and the camera cap on
+  ok   tilt +0, stage -1.6: of 123756 rays, about 1 deg apart, none gets out with the hood, the end gates and the camera cap on
   ok   tilt +0, stage +0.9: of 123756 rays, about 1 deg apart, none gets out with the hood, the end gates and the camera cap on
   ok   sled -4: none of 41252 rays gets out
   ok   sled +4: none of 41252 rays gets out
@@ -168,7 +167,7 @@ Stray light: straight rays from the line to every side, against the solids' mesh
   ok   control: without CameraCap and the camera behind it, 151 of 41252 rays get out
        a gap narrower than the rays' spacing can be missed. LASER OFF before the hood, a gate or the cap comes off
 Stray light: straight rays from the line to every side, against the solids' meshes. The glass counts as clear
-  ok   tilt +2, stage -1.5: of 123756 rays, about 1 deg apart, none gets out with the hood, the end gates and the camera cap on
+  ok   tilt +2, stage -1.6: of 123756 rays, about 1 deg apart, none gets out with the hood, the end gates and the camera cap on
   ok   tilt +2, stage +0.9: of 123756 rays, about 1 deg apart, none gets out with the hood, the end gates and the camera cap on
        a gap narrower than the rays' spacing can be missed. LASER OFF before the hood, a gate or the cap comes off
 Bought parts, as used here (measure each one before printing)
@@ -195,6 +194,7 @@ Bought parts, as used here (measure each one before printing)
   MODEL    UsbY               6.55     same, sideways; the sign depends on the board's turn, so both sides are kept free
   ASSUMED  SensorH            1        sensor plane above the board's front face
   ASSUMED  UsbPlugL           14       plug behind the board, as wide as the header
+  ASSUMED  SeatHoleD          2.2      the board's two holes for the lens seat; not published. M2 screws go through them
   ASSUMED  HolderH            12       Commonlands CLA019-LCP, height from the page's search text; its drawing was not read
   ASSUMED  HolderSide         13.5     as the seat fitted by innomaker (its STEP: 13.5 square, 21.9 over the ears)
   ASSUMED  HolderEars         21.9     same

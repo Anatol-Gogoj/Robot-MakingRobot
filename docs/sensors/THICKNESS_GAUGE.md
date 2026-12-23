@@ -433,12 +433,13 @@ the base, 198 x 102 mm. The split fixes the camera arm's angle by pin holes 35.8
 - **Aim of the lens.** Its axis is drawn through the spot. Errors in the prints and the parts, nearly all assumed, can
   put the lines off the axis by about +-0.9 mm as a root sum of squares, and +-2.3 mm at the worst. The lens's axis
   alone is +-0.7 and +-1.7. That is more than the 0.5 mm wanted, so center the lines with the stage height, which
-  moves them 1.66 mm per mm, and only then focus. The stage reaches 1.5 mm of line shift one way and 2.5 mm the other
-  (0.8 with the slab N1), so not every worst case. This has a price: the film also moves 1.79 mm along the beam per
-  mm, off the waist, and the shims must bring it back if the line gets too wide. The middle of the picture is not
-  exactly the lens's axis: a sensor 0.15 mm off behind the lens puts them 0.30 mm apart on the film.
+  moves them 1.66 mm per mm, and only then focus. The stage reaches 1.5 mm of line shift one way and 2.7 mm the other
+  (1.0 with the slab N1), so not every worst case. This has a price: the film also moves 1.79 mm along the beam per
+  mm, off the waist. At +-0.9 mm the line gets 1.4 times as wide. The shims can bring the waist back only if the
+  lens's own focal length has not used up their range. The middle of the picture is not exactly the lens's axis: a
+  sensor 0.15 mm off behind the lens puts them 0.30 mm apart on the film.
 - **Stage.** Three M4 screws with springs under the stage, reached from above, outside the arms. From the nominal
-  height the stage goes 0.9 mm up and 1.5 mm down, so the 1 mm slab N1 on its slide also reaches the film height.
+  height the stage goes 0.9 mm up and 1.6 mm down, so the 1 mm slab N1 on its slide also reaches the film height.
   Slides go in from either end, with the end gate off. Two slides with a 5 mm gap carry a cover glass, and nothing
   touches the glass under the spot. The light that passes it ends in a black well. The guides have marks every 2 mm
   for the spot series.
@@ -456,7 +457,8 @@ the base, 198 x 102 mm. The split fixes the camera arm's angle by pin holes 35.8
 - **From the owner's kits** (the kits' lengths are not listed, so check them): M4 socket heads, 9 x 12 mm, 1 x 10, 3 x
   25 and 2 x 30, plus 2 washers; M2 socket heads, 2 x 4 mm, 11 x 6, 3 x 8, 1 x 10 and 1 x 12, plus 4 washers; 15 M4
   and 18 M2 heat-set inserts; seven 4 x 12 dowel pins; four springs 0.7 x 7 x 25. There are no M3 screws. The lens
-  holder's own screw holes are not known: drill them to 2.2 mm if they are smaller.
+  holder's own screw holes are not known: drill them to 2.2 mm if they are smaller. The camera board's two lens seat
+  holes are not published either. Do not drill the board: if M2 does not fit there, change the spacer.
 
 ### Parts list (prices read 2026-12-17)
 | # | Status | Item | Vendor and part | Price | Note |
@@ -602,7 +604,7 @@ fit. Writing that capture-and-fit script is an open item (below).
   the window rule): a follow-up, not in this PR.
 - The fixture is drawn (`tools/build_thickness_gauge_fixture.py`, #558), not printed. Measure the real parts first, above
   all the Commonlands lens and holder, the camera board's corner holes (2.1 mm in the maker's manual, 3.0 mm in its
-  model), the USB plug's height and the owner's M2 inserts. Then correct the generator's `Buy` table and rerun it.
+  model) and its two lens seat holes (not published), the USB plug and the owner's M2 inserts. Then correct the generator's `Buy` table and rerun it.
 - The CIL251's flange distance and the spacer height: found at the bench.
 - Whether the lab's laser rules need anything for a class 3R module.
 - The mount (head, arm or spin coater): head lead and spin coater lead, after a go.
