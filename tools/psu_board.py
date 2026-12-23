@@ -49,6 +49,8 @@ Board = {
     "TerminalTop": (32.0, ASSUMED, "base plate to the top of the terminal block"),
     "LowestAbove": (87.5, ASSUMED, "base plate to the lowest thing over the board (as drawn: the mid ring's bracket)"),
     "RingUnder": (86.0, ASSUMED, "base plate to the underside of the mid ring's right rail: the lower panel's opening ends there"),
+    "RingFrontIn": (0.0, ASSUMED, "how far the mid ring's front rail stands further in, over the board, than the bottom ring's; minus: further out"),
+    "RingRightIn": (0.0, ASSUMED, "the same of the right rails"),
     "BracketLeg": (18.0, ASSUMED, "a frame corner bracket: length of one leg (for the box's drawing, the cover does not use it)"),
     # Along the board, from its front edge; across it, from its left and right edges.
     "SinkFrom": (20.0, ASSUMED, "board's front edge to the heatsink's front end"),
@@ -119,6 +121,7 @@ LaneTall, WayClear = 25.4, 1.0
 DriverRoom = 120.0                                    # free to the right of the hatch for a screwdriver, panel off
 SlotW, Rib, SlotL, AreaRight = 4.0, 3.0, 60.0, 6000.0         # AreaRight: as much as fits, up to this
 RibFan = 2.0                                          # between the slots in front of the fans: a panel guard stands outside them
+CrossBar = 2.0                                        # the upright across the middle of each fan (control box lead)
 AreaLeast = 2800.0                                    # mm2 of slots on each side
 FanLeast = 1000.0                                     # mm2 of them straight in front of each fan's opening
 WindowFrom = 20.0                                     # the bottom ring's top: the lower panel's opening starts there
@@ -163,7 +166,7 @@ def CoverOutside(room, sizes=None, caps=None, design=None):
     sizes overrides values of Board by name, caps the CapPoints, design the slots' and the hatch's numbers."""
     v = {k: row[0] for k, row in Board.items()}
     v.update(sizes or {})
-    d = {"SlotW": SlotW, "Rib": Rib, "RibFan": RibFan, "SlotL": SlotL, "AreaRight": AreaRight, "HatchLap": HatchLap, "HatchZ0": HatchZ0, "Lap": Lap, "Grow": 0.0}
+    d = {"SlotW": SlotW, "Rib": Rib, "RibFan": RibFan, "CrossBar": CrossBar, "SlotL": SlotL, "AreaRight": AreaRight, "HatchLap": HatchLap, "HatchZ0": HatchZ0, "Lap": Lap, "Grow": 0.0}
     d.update({k: x for k, x in (design or {}).items() if k in d})
     x0, y0, x1, y1 = room
     x0, y0, x1, y1 = x0 + Around, y0 + Around, x1 - Around, y1 - Around
@@ -278,7 +281,9 @@ def CoverOutside(room, sizes=None, caps=None, design=None):
     slots = {"left": [], "right": [], "front": []}
     w, rib, long_ = d["SlotW"], d["Rib"], d["SlotL"]
     rows = Rows(WindowFrom + 2.0, min(height - Wall - 1.0, v["RingUnder"] - 1.0), w, rib)
-    fanRows = Rows(WindowFrom + 2.0, min(height - Wall - 1.0, v["RingUnder"] - 1.0), w, min(rib, d["RibFan"]))
+    roof = min(height - Wall - 1.0, v["RingUnder"] - 1.0)
+    fanRows = Rows(WindowFrom + 2.0, roof, w, min(rib, d["RibFan"]))
+    fanRows = [(a + roof - fanRows[-1][1], b + roof - fanRows[-1][1]) for a, b in fanRows]      # as high as they go: the fans reach higher
     span = d["AreaRight"] / (len(fanRows) * w) + 2 * rib
     lim = [box[0] + Wall + 3.0, hx0 - m - PadT - rib]
     if "right" in film:
@@ -290,13 +295,15 @@ def CoverOutside(room, sizes=None, caps=None, design=None):
     a0 = min(max(fanX - span / 2, lim[0]), max(lim[1] - span, lim[0]))
     grille = (a0, min(a0 + span, lim[1]))
     if grille[1] - grille[0] > 5.0:
-        # upright ribs only between the fans' openings and before the first one, none in front of them
-        cut = [fans[0][0] - FanHole / 2 - rib / 2] + [(p[0] + q[0]) / 2 for p, q in zip(fans, fans[1:])]
+        # uprights: one before the first fan's opening, one between the fans, and a thin one across the middle of each fan,
+        # which stiffens the bars between the slots and ties them together while the hood prints standing on its front wall
+        cut = [(fans[0][0] - FanHole / 2 - rib / 2, rib)] + [((p[0] + q[0]) / 2, rib) for p, q in zip(fans, fans[1:])]
+        cut += [(f[0], d["CrossBar"]) for f in fans if d["CrossBar"] > 0]
         a, runs = grille[0], []
-        for c in cut + [grille[1] + rib / 2]:
-            if c - rib / 2 - a > 5.0:
-                runs.append((a, min(c - rib / 2, grille[1])))
-            a = max(a, c + rib / 2)
+        for c, wide_ in sorted(cut) + [(grille[1] + rib / 2, rib)]:
+            if c - wide_ / 2 - a > 5.0:
+                runs.append((a, min(c - wide_ / 2, grille[1])))
+            a = max(a, c + wide_ / 2)
         slots["right"] = [(a, z, b, y) for z, y in fanRows for a, b in runs if b - a > 1.0]
     slots["left"] = [(a, z, b, y) for z, y in Rows(LeftFrom, height - Wall - 1.0, w, rib)
                      for a, b in Segments(box[0] + Wall + 3.0, root - 1.0, long_, rib)]
@@ -323,6 +330,7 @@ def CoverOutside(room, sizes=None, caps=None, design=None):
     if min(each) < FanLeast:
         why.append("right side: only %.1f cm2 of slots straight in front of one fan, %.0f wanted" % (min(each) / 100, FanLeast / 100))
     ringOff = off["right"] - 2 * Wall - Play - PadT < WayClear - 1e-6           # no room to come down PadT further left
+    ringOff = ringOff or max(v["RingFrontIn"], v["RingRightIn"]) > 1e-6         # the real ring stands in the hood's way
     if FanUp + FanSize / 2 + 1.0 > v["RingUnder"] + 1e-6:
         why.append("the fans reach %.0f over the base plate, the mid ring's underside is at %.1f" % (FanUp + FanSize / 2, v["RingUnder"]))
     return {"board": board, "fanArea": sum(each), "fanAreas": each, "fans": fans, "ringOff": ringOff, "outline": out, "lives": lives, "box": box, "height": height, "off": off, "film": film,
