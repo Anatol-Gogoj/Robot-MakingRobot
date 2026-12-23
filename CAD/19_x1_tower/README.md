@@ -14,4 +14,4 @@ The tower stores the masks in two racks. A small fork, like a forklift, brings o
 
 Read [`docs/storage/X1_TOWER.md`](../../docs/storage/X1_TOWER.md) for the design and what is still open. The older belt towers are in [`15_storage_towers/`](../15_storage_towers/). They are parked.
 
-Made by `tools/build_x1_tower.py`, `x1_tower_animation.py`, `check_x1_tower_motion.py` and `x1_tower_stiffness.py`. Do not edit the files by hand.
+The `19-00` files are made by `tools/build_x1_tower.py`, `x1_tower_animation.py`, `check_x1_tower_motion.py` and `x1_tower_stiffness.py`. Do not edit them by hand. No script makes `19-60` yet: the others read it.

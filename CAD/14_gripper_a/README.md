@@ -12,7 +12,7 @@
 **`14-20` and `14-21` belong to Gripper-B**, the [next head](../20_gripper_b/). They are here because Gripper-A's assembly uses them too.
 
 - `14-20_Pad_overmold_base` v04 is the printed base that carries the press pad.
-- `14-21_Pad_overmold` v08 is the printed mold for the pad, not the pad, although its name says `cast_Ecoflex`.
+- `14-21_Pad_overmold` v08 is the printed mold for the pad, not the pad, although its name says `cast_Ecoflex`. `docs/layout/CAD_NAMING.md` still has the two the wrong way round.
 - The lower version numbers of both are old.
 
 ## Origin

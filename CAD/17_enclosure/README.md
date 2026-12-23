@@ -9,7 +9,8 @@
 | `17-10..._nest_sheet1` to `_nest_sheet8` | all panels laid out on eight sheets |
 | `17-11` to `17-26` | the same panels, one file each. Cut the sheets or the single files, not both |
 | `17-30` | the tent: soft film above the skin, with its cut patterns (`_patterns.pdf`) |
-| `17-41` to `17-43` | the tent's printed outlet parts and film panels |
+| `17-41`, `17-42` | the tent's printed air outlet |
+| `17-43` | the tent's film panels. **PVC film: cut it with a knife, never on the laser.** Burning PVC gives off hydrogen chloride |
 
 Panel names say where a panel sits: `F` front, `R` rear, `L` left, `C` center. The second letter is the place along that side, so `FR` is front right. `RL0` and `RL` are both rear left. A panel named `L` or `R` alone is the left or the right side.
 

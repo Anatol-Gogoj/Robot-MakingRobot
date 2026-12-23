@@ -14,7 +14,8 @@ The cartridge holds the filter. The mask holds the cartridge and has the stencil
 | to glue the plate to the body | [`Plate jig/README.md`](Plate%20jig/README.md) | |
 | to put a filter in the cartridge | [`Assembly jig/README.md`](Assembly%20jig/README.md) | |
 
-- Print everything here with the **0.4 mm nozzle**. The material is not decided yet (#326).
+- Print everything here with the **0.4 mm nozzle**. Print the mask with the stencil down and a **first layer of 0.1 mm**, because the stencil is that thin.
+- The material of the mask, the body and the collar is not decided yet (#326). The jigs' READMEs name theirs.
 - A mask made before 2026-12-11 does not fit the head: its frame is the mirror image ([ADR-0039](../../docs/adr/0039-mask-frame-mirrored-to-meet-the-head.md)).
 
 **Do not print these:**

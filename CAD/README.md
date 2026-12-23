@@ -12,7 +12,7 @@ One folder per part of the machine. Each folder's `README.md` names its state an
 | [`Filter Sandwich Subassembly/`](Filter%20Sandwich%20Subassembly/) | the filter holder before the cartridge | replaced, do not print | - |
 | [`10_dispense/`](10_dispense/) | syringe adapter and tip cap | adapter in use, tip cap not built | `10-00_Syringe_adapter_150mL_v06.FCStd` |
 | [`11_spin_coater/`](11_spin_coater/) | catch basin and the lid's argon diffuser | designed, not printed | `11-10_Lid_diffuser_v02_assembly.step` |
-| [`12_frame/`](12_frame/) | endstop, power switch and power supply mounts | in use | the part you need |
+| [`12_frame/`](12_frame/) | endstop, power switch and power supply mounts | partly in use | its README |
 | [`13_control_box/`](13_control_box/) | control box and operator panel | panel built, box in assembly | `13-00_Control_box_blocks_v01.step` |
 | [`15_storage_towers/`](15_storage_towers/) | belt towers for masks and cartridges | **parked**, the fallback | do not print or order |
 | [`19_x1_tower/`](19_x1_tower/) | X1 forklift tower, the plan for storage | concept, do not print or cut | `19-00_X1_tower_v01_cycle.gif` |
@@ -40,15 +40,17 @@ A STEP file opens in any CAD program. An `.FCStd` file needs FreeCAD 1.1. `.SLDP
 |---|---|
 | `N0.4_PLA`, `N0.4_PETG`, `N0.4_ASA` | printed, 0.4 mm nozzle |
 | `N0.6_PET-CF` | printed, 0.6 mm nozzle |
+| `N0.2_PETG`, `N0.2_PLA` | printed, 0.2 mm nozzle (only in `R210_redesign/`) |
 | `N0.4` alone | printed, 0.4 mm nozzle, material not decided yet |
-| `cast_Ecoflex-00-10` | silicone, cast in a mold |
+| `SLA_ClearV5` | resin print, Clear V5 |
+| `cast_Ecoflex-00-10` | silicone, cast in a mold. Exception: `14-21` is the mold itself, not the cast part |
 | `laser` | laser cut |
 | `machined` | needs a mill or a lathe |
-| `stock` | cut and drilled by hand from bought bar or tube |
+| `stock` | cut by hand from bought bar, tube or film |
 
-A name with no `pcs` and no process is not a file to print or cut. It is a source (`.FCStd`, `.SLDPRT`), an `_assembly`, a check report (`_checks.txt`), a picture, or a reference shape (`_ref`).
+A `.dxf` with `nest_sheet` in its name is several laser parts laid out on one sheet. Any other name with no `pcs` and no process is not a file to print or cut. It is a source (`.FCStd`, `.SLDPRT`), an `_assembly`, a check report (`_checks.txt`), a picture, or a reference shape (`_ref`).
 
-`Filter Cartridge/`, `Exploratory Masks/` and `Filter Sandwich Subassembly/` still have their old names. The files in `R210_redesign/` keep the names their designer gave them. The full naming rules are in [`docs/layout/CAD_NAMING.md`](../docs/layout/CAD_NAMING.md).
+`Filter Cartridge/`, `Exploratory Masks/` and `Filter Sandwich Subassembly/` still have their old names. The files in `R210_redesign/` keep the names their designer gave them. The full naming rules are in [`docs/layout/CAD_NAMING.md`](../docs/layout/CAD_NAMING.md). They do not list group 20 (Gripper-B) yet.
 
 ## Old folder names
 

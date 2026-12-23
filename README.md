@@ -25,7 +25,7 @@ Start there.
 | the wiring diagram | [`docs/wiring/wiring_schematic_legal.pdf`](docs/wiring/wiring_schematic_legal.pdf). It shows the planned control box. The pins are in [`PIN_MAP.md`](docs/wiring/PIN_MAP.md) |
 | how masks and cartridges will be stored | [`docs/storage/X1_TOWER.md`](docs/storage/X1_TOWER.md) |
 | to build and flash the firmware | [Building and Uploading](#building-and-uploading) |
-| what to buy | [`docs/BOM_PURCHASE_2026-12-08.xlsx`](docs/BOM_PURCHASE_2026-12-08.xlsx) |
+| what to buy | [`docs/BOM_PURCHASE_2026-12-08.xlsx`](docs/BOM_PURCHASE_2026-12-08.xlsx). Order only the lines with the status `to buy` |
 | any other document | [`docs/README.md`](docs/README.md), one line per document |
 | the script that makes a file | [`tools/README.md`](tools/README.md) |
 
@@ -34,7 +34,8 @@ Start there.
 | State | Parts |
 |---|---|
 | **On the machine** | gantry, Gripper-A, syringe with its adapter, spin coater, UV lamp, solenoid valve |
-| **Being built or tested** | control box, operator panel, filter cartridge and stamping mask |
+| **Built, not in service** | operator panel |
+| **Being built or tested** | control box, filter cartridge and stamping mask |
 | **Designed, not built** | Gripper-B, new catch basin and lid argon diffuser, syringe tip cap, head camera |
 | **Concept** | X1 forklift tower, which will store the masks |
 | **Paused** | enclosure |
@@ -124,7 +125,7 @@ issue #129. Durable decisions are in `docs/adr/`, and durable bench findings are
 
 The gantry has three Cartesian axes (X, Y, Z). The firmware also drives four auxiliary linear axes: the syringe height (`B`), the syringe plunger (`C`) and two storage towers (`A` and `U`). There is no extruder (`EXTRUDERS 0`). All stepper drivers are external TB6600 units (optoisolated PUL/DIR/ENA inputs) driven directly from Mega GPIO pins. There is no RAMPS shield, though the pin mapping inherits from RAMPS 1.4 for the gantry axes.
 
-**The two storage towers are not built.** The firmware has their axes ready, for the belt towers that are now parked. It refuses every `A` or `U` move until that tower is homed and its stack is counted (`G28 A`, then `M758 A<n>`; the same for `U`). In older firmware, `A` is the filter feeder that the machine had before.
+**The two storage towers are not built.** The firmware has their axes ready, for the belt towers that are now parked. It refuses every `A` or `U` move until that tower is homed and its stack is counted (`G28 A`, then `M758 A<n>`; the same for `U`). **Do not send `G28 A` or `G28 U` while no tower is fitted:** the home finds no switch, stops the firmware, and the board needs a reset. In older firmware, `A` is the filter feeder that the machine had before.
 
 | Marlin Axis | G-Code | Function       | Drive           | Steps/mm |
 |-------------|--------|----------------|-----------------|----------|
@@ -176,7 +177,7 @@ Every homing axis has an endstop:
 - K (syringe plunger, `C`) C_MAX switch on pin 64 / A10 (K_MAX, the fully-pushed end; #284). Only `M119` reports it: it is no hard limit on a dispense
 - I (cartridge tower, `A`) light beam on pin 15 (I_MAX), and U (mask tower) light beams on pins 57 and 58 (U_MAX, U_MIN). The towers are not built
 
-All switches are normally-open, wired common→GND and NO→signal, with internal pullups enabled.
+All switches (not the light beams) are normally-open, wired common→GND and NO→signal, with internal pullups enabled.
 
 A bare `G28` homes X, Y, Z and B. It does not home the storage towers (#393) or the syringe plunger (#284). `G28 C` homes the plunger, so the pin-63 switch must be wired before you send it, and `INVERT_K_DIR` must be checked on first use (a `G1 C-5` jog must move toward fully open).
 

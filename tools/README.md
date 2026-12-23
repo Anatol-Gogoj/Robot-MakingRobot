@@ -3,6 +3,7 @@
 Scripts that make the CAD files, the drawings and the lists, and scripts that check them. Files made by a script are never edited by hand: change the script and run it again.
 
 - **FreeCAD scripts** run with FreeCAD's console program, from the root of the repository. FreeCAD 1.1 is the version in use: `"C:\Program Files\FreeCAD 1.1\bin\freecadcmd.exe" tools/build_tip_cap.py`. It can end without an error code when a script fails, so read its output.
+  - `build_box_model.py`, `build_operator_panel.py`, `build_plate_jig.py` and `build_sla_ring.py` do not start this way. Use the command at the top of each script.
 - **Python scripts** run with plain Python 3: `python tools/check_wiring_pins.py`.
 
 The comment at the top of each script says what it reads, what it writes and what else it needs.
