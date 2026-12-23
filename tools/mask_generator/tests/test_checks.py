@@ -68,7 +68,7 @@ class Outlines(unittest.TestCase):
 
 class Place(unittest.TestCase):
     def test_reach(self):
-        for r, level in ((32.4, []), (32.6, ["warn"]), (36.3, ["warn"]), (36.5, ["refuse"])):
+        for r, level in ((33.2, []), (33.4, ["warn"]), (34.4, ["warn"]), (34.6, ["refuse"]), (36.5, ["refuse", "refuse"])):
             got, found = C.CheckReach([np.array(W.Circle(0, 0, r))], C.Limits)
             self.assertAlmostEqual(got, r, places=3)
             self.assertEqual([f.Level for f in found], level, r)
@@ -76,7 +76,7 @@ class Place(unittest.TestCase):
         self.assertAlmostEqual(C.CheckReach([np.array([[30, -10, 0.4], [30, 10, 0], [0, 0, 0]], float)], C.Limits)[0], 34.0, places=3)
 
     def test_limits_come_from_the_frame(self):
-        self.assertEqual([f.Level for f in C.CheckReach([np.array(W.Circle(0, 0, 35))], dict(C.Limits, WarnR=35.5))[1]], [])
+        self.assertEqual([f.Level for f in C.CheckReach([np.array(W.Circle(0, 0, 35))], dict(C.Limits, WarnR=35.5, RefuseR=36.0))[1]], [])
 
     def test_units(self):
         folder = tempfile.mkdtemp(prefix="rmr_mask_test_")

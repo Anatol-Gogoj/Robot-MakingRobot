@@ -32,9 +32,9 @@ class Table(FlowCase):
         self.assertEqual(self.Titles(self.First[1]), [("demo-P", 1), ("demo-N", 1)])
         self.assertEqual(self.Titles(self.Library.Designs()), [("demo-P", 1), ("demo-N", 1)])
         for m in self.First[1]:
-            self.assertTrue(os.path.isfile(self.Library.Path(m["Step"])))
+            self.assertTrue(os.path.isfile(self.Library.Path(m["Step"])) and os.path.isfile(self.Library.Path(m["FrameFile"])))
             d = self.Library.Design(m["Design"], m["Revision"])
-            for field in ("Dxf", "Preview", "FrameFile"):
+            for field in ("Dxf", "Preview"):
                 self.assertTrue(os.path.isfile(self.Library.Path(d[field])))
             self.assertEqual((m["FrameName"], m["FrameVersion"]), (self.Frame["Name"], self.Frame["Version"]))
             self.assertTrue(m["ToolVersion"].startswith(M.Version))
@@ -192,14 +192,33 @@ class Rules(FlowCase):
 
     def test_common_shift(self):
         move = G.Motion(0, False, 3.0, -2.0)
-        ui, made = self.Go(self.Draw("P.dxf", Pads(-1), motion=move), self.Draw("N.dxf", Pads(1), motion=move), ids=2)
-        shifts = [tuple(d["Shift"]) for d in self.Library.Designs()]
-        self.assertEqual(shifts, [(-3.0, 2.0)] * 2)
+        p, n = self.Draw("P.dxf", Pads(-1), motion=move), self.Draw("N.dxf", Pads(1), motion=move)
+        self.Go(p, n, ("center", "center"), ids=2)
+        self.assertEqual([tuple(d["Shift"]) for d in self.Library.Designs()], [(-3.0, 2.0)] * 2)
+
+    def test_not_centered_on_request(self):
+        move = G.Motion(0, False, 3.0, -2.0)
+        p, n = self.Draw("P.dxf", Pads(-1), motion=move), self.Draw("N.dxf", Pads(1), motion=move)
+        self.Go(p, n, ("center", "asdrawn"), ids=2)
+        self.assertEqual([tuple(d["Shift"]) for d in self.Library.Designs()], [(0.0, 0.0)] * 2)
+
+    def test_centered_without_a_question_when_it_does_not_fit_as_drawn(self):
+        move = G.Motion(0, False, 12.0, 0.0)
+        ui = self.Go(self.Draw("P.dxf", Pads(-1), motion=move), self.Draw("N.dxf", Pads(1), motion=move), ids=2)[0]
+        self.assertNotIn("center", [k for k, _ in ui.Asked])
+        self.assertEqual([tuple(d["Shift"]) for d in self.Library.Designs()], [(-12.0, 0.0)] * 2)
+
+    def test_numbers_and_marks(self):
+        self.Go(self.Draw("P.dxf", Pads(-1)), self.Draw("N.dxf", Pads(1)), ids=2)
+        self.Go(self.Draw("P2.dxf", Pads(-1, 8)), self.Draw("N2.dxf", Pads(1, 8)), ("samename", "revision"), ("samename", "rename"),
+                ("name", "other"), ids=2)
+        self.assertEqual([(s.Design, s.Polarity, M.MarkLines(s)) for _, _, _, s in self.Built], [
+            ("demo-P", "P", ["1", "R1"]), ("demo-N", "N", ["2", "R1"]), ("demo-P", "P", ["1", "R2"]), ("other-N", "N", ["3", "R1"])])
 
     def test_a_mask_at_another_place_warns(self):
         """The P that stays was centered with a small N; a new N that needs another place cannot be paired with it."""
         p = self.Draw("P.dxf", [W.Circle(-10, 0, 8)])
-        self.Go(p, self.Draw("N.dxf", [W.Circle(-10, 0, 6), W.Circle(-10, 12, 3)]), ids=2)
+        self.Go(p, self.Draw("N.dxf", [W.Circle(-10, 0, 6), W.Circle(-10, 12, 3)]), ("center", "center"), ids=2)
         wide = self.Draw("N2.dxf", [W.Circle(-10, 0, 6), W.Box(-9, 8, 28, 11)])
         self.Unchanged(M.Cancelled, p, wide, ("existing", "reuse"), ("samename", "revision"), ("recenter", "cancel"))
         ui, made = self.Go(p, wide, ("existing", "reuse"), ("samename", "revision"), ("recenter", "recenter"), ids=2)
@@ -214,7 +233,7 @@ class Rules(FlowCase):
     def test_too_large_is_refused(self):
         big = [W.Box(-30, -30, 30, 30)]
         _, text = self.Unchanged(M.Refused, self.Draw("P.dxf", big), self.Draw("N.dxf", [W.Circle(0, 0, 5)]))
-        self.assertIn("36.4", text)
+        self.assertIn("34.5", text)
 
     def test_wide_warns(self):
         ui, _ = self.Go(self.Draw("P.dxf", [W.Circle(0, 0, 34)]), self.Draw("N.dxf", [W.Circle(0, 0, 5)]), ids=2)

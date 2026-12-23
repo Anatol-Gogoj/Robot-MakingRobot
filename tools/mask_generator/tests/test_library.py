@@ -15,8 +15,8 @@ class Library(FlowCase):
         with open(self.Source, "w") as f:
             f.write("x")
 
-    def Item(self, design="d-P", revision=1, pol="P", n=1):
-        d = L.NewDesign(design, revision, pol, [[[0, 0, 0], [1, 0, 0], [0, 1, 0]]], [], (0, 0), [], "", "t")
+    def Item(self, design="d-P", revision=1, pol="P", n=1, number=0):
+        d = L.NewDesign(design, number or self.Library.Number(design), revision, pol, [[[0, 0, 0], [1, 0, 0], [0, 1, 0]]], [], (0, 0), [], "", "t")
         m = L.NewMask(MaskId("20260105", n), design, revision, pol, "f", "1", "t")
         return dict(Record=d, Files={"Dxf": self.Source}), dict(Record=m, Files={"Step": self.Source})
 
@@ -40,6 +40,8 @@ class Library(FlowCase):
         again = L.MaskLibrary(self.Library.Folder)
         self.assertEqual(again.Data, self.Library.Data)
         self.assertEqual((again.Data["Format"], again.Data["FormatVersion"], again.Data["Change"]), ("rmr-mask-library", 1, 1))
+        self.assertEqual(again.Data["Slots"], [])
+        self.assertEqual(len({h["ChangeId"] for h in self.History()}), 2)
         self.assertEqual([h["What"] for h in self.History()], ["design added", "mask added"])
 
     def test_same_entry_is_entered_once(self):
@@ -65,13 +67,13 @@ class Library(FlowCase):
         """Both opened the library before either saved; the second sees what the first wrote."""
         other = L.MaskLibrary(self.Library.Folder)
         self.Add()
-        self.Add(other, design="e-P", n=2)
+        self.Add(other, design="e-P", n=2, number=2)
         self.assertEqual(len(L.MaskLibrary(self.Library.Folder).Masks()), 2)
         errors = []
 
         def Many(k):
             try:
-                self.Add(L.MaskLibrary(self.Library.Folder), design="t%d-P" % k, n=10 + k)
+                self.Add(L.MaskLibrary(self.Library.Folder), design="t%d-P" % k, n=10 + k, number=10 + k)
             except Exception as e:
                 errors.append(e)
         threads = [threading.Thread(target=Many, args=(k,)) for k in range(6)]
@@ -87,8 +89,9 @@ class Library(FlowCase):
         maskId = m["Record"]["Id"]
         self.Library.Save([], [], [(maskId, "void", "note")])
         self.assertEqual(self.Library.Mask(maskId)["State"], "void")
-        with self.assertRaises(L.LibraryError):
-            self.Library.Save([], [], [(maskId, "in library", "")])
+        for state in ("designed", "in library"):           # void is final, and a place is no state
+            with self.assertRaises(L.LibraryError):
+                self.Library.Save([], [], [(maskId, state, "")])
         with self.assertRaises(L.LibraryError):
             self.Library.Save([], [], [(MaskId("20260105", 99), "void", "")])
 
@@ -101,7 +104,36 @@ class Library(FlowCase):
             self.assertEqual(len(library.Masks()), 1)
         with open(self.Library.History, encoding="utf-8") as f:
             self.assertEqual(f.read().count('"Unfinished"'), 1)
-        self.Add(library, design="e-P", n=2)
+        self.Add(library, design="e-P", n=2, number=2)
+        self.assertEqual(library.Data["Change"], 3)        # 2 was given out before the crash
+        self.assertEqual(len(L.MaskLibrary(self.Library.Folder).Masks()), 2)
+        with open(self.Library.History, encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn('{"cut\n', text)                     # the torn line is kept, the next entry starts on its own line
+        self.assertEqual(text.count('"Unfinished"'), 1)
+
+    def test_what_another_program_added_is_kept(self):
+        self.Add()
+        with open(self.Library.File, encoding="utf-8") as f:
+            data = json.load(f)
+        data["Slots"], data["Other"] = [{"Slot": "B3"}], 5
+        data["Masks"][0].update(Place="library", Slot="B3", Stamps=7)
+        with open(self.Library.File, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        self.Library.Save([], [], [(data["Masks"][0]["Id"], "retired", "")])
+        again = L.MaskLibrary(self.Library.Folder)
+        self.assertEqual((again.Data["Slots"], again.Data["Other"]), ([{"Slot": "B3"}], 5))
+        m = again.Masks()[0]                               # a retired mask can still lie in its slot
+        self.assertEqual((m["State"], m["Place"], m["Slot"], m["Stamps"]), ("retired", "library", "B3", 7))
+
+    def test_design_numbers(self):
+        self.Add()
+        self.Add(design="e-N", pol="N", n=2)
+        self.Add(design="D-p", revision=2, n=3)
+        self.assertEqual([d["Number"] for d in self.Library.Designs()], [1, 2, 1])
+        for k in (dict(design="f-P", number=2), dict(design="d-P", revision=3, number=9), dict(design="f-N")):
+            with self.subTest(k), self.assertRaises(L.LibraryError):
+                self.Add(n=4, **k)
 
     def test_damaged_and_newer_files_are_left_alone(self):
         self.Add()

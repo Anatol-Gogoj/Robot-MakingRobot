@@ -10,12 +10,13 @@ import numpy as np
 import outline_geometry as G
 
 Limits = dict(
-    # From issue 565: the CNT area ends at r 37.5 and the filter can sit up to 1.05 off center (0.5 + 0.25 + 0.3, nominal
-    # gaps added up). How well the CNT area is centered on the filter is not measured and may lower it.
-    RefuseR=36.4,
-    # Gripper-B's present pad is a dome that presses the filter onto the layer only out to about r 32.6 (its CAD model,
-    # rigid parts, not tested). Becomes 35.5 once the planned r 37 pad is cast and measured.
-    WarnR=32.5,
+    # From issue 565, for the head's foam pad (issue 580): its edge can end at about r 34.5 when the smallest allowed disc
+    # sits fully to one side, and r 33.3 is the farthest corner whose pressure was calculated. No stamp has been made yet;
+    # a stamp test with the foam pad sets the final values.
+    RefuseR=34.5, WarnR=33.3,
+    # The CNT area is a second check: it ends at r 37.5, and the filter can sit up to 1.05 off center (0.5 + 0.25 + 0.3,
+    # nominal gaps added up). How well the CNT area is centered on the filter is not measured and may lower it.
+    CntR=36.4,
     # ASSUMED, no print or stamp test behind them: a 0.4 nozzle, so a line of about 0.45, and a stencil 0.1 thick
     OpeningMin=0.4, OpeningWarn=1.0,           # narrowest place of an opening: refuse under Min, warn under Warn
     BridgeMin=0.9, BridgeWarn=2.0,             # material between two openings: two lines wide at least
@@ -233,13 +234,17 @@ def CheckOutlines(outlines, limits, what="opening"):
 def CheckReach(outlines, limits):
     """Findings about the place on the mask, after the shift."""
     r, x, y = max(G.MaxRadius(o) for o in outlines)
+    out = []
     if r > limits["RefuseR"] + 1e-6:
-        return r, [Finding("refuse", "An opening reaches r %.2f %s. Beyond r %.1f the filter may carry no CNT." % (
-            r, At(x, y), limits["RefuseR"]), x, y)]
-    if r > limits["WarnR"] + 1e-6:
-        return r, [Finding("warn", "An opening reaches r %.2f %s. By its CAD model the pad presses only out to about r %.1f, "
-                                   "so the outer part may print weak. Not tested." % (r, At(x, y), limits["WarnR"]), x, y)]
-    return r, []
+        out.append(Finding("refuse", "An opening reaches r %.2f %s. The head's pad may end at r %.1f." % (
+            r, At(x, y), limits["RefuseR"]), x, y))
+    if r > limits["CntR"] + 1e-6:
+        out.append(Finding("refuse", "An opening reaches r %.2f %s. Beyond r %.1f the filter may carry no CNT." % (
+            r, At(x, y), limits["CntR"]), x, y))
+    if not out and r > limits["WarnR"] + 1e-6:
+        out.append(Finding("warn", "An opening reaches r %.2f %s. The pad's pressure was calculated only out to r %.1f, so the "
+                                   "outer part may print weak. Not tested." % (r, At(x, y), limits["WarnR"]), x, y))
+    return r, out
 
 
 def Unit(drawing, limits):

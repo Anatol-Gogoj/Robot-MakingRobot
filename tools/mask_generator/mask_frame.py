@@ -40,6 +40,9 @@ def LoadFrame(path):
     missing = [n for n in NeededFeatures if not any(f.get("What") == n for f in d["StorageFeatures"])]
     if missing:
         raise FrameError("The mask frame lacks storage features the machine needs: %s." % ", ".join(missing))
+    for box in ("Polarity", "Design"):
+        if set(d["Marks"].get(box, {})) != {"X", "Y", "Width", "Height", "Gap", "Stroke", "Depth"}:
+            raise FrameError("The mask frame's Marks need %s with X, Y, Width, Height, Gap, Stroke and Depth." % box)
     if not isinstance(d["Version"], str) or not isinstance(d["Name"], str):
         raise FrameError("The mask frame's Name and Version must be text.")
     if d["Base"] == "step":

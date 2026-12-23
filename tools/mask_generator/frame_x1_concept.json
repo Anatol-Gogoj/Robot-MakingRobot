@@ -13,8 +13,8 @@
   {"What": "tabs", "Z": [0.0, 2.3], "R": 0.4, "Solid": [[-69.262, 16.0], [-69.262, -16.0], [-69.262, 24.0], [-69.262, -24.0]]}
  ],
  "Marks": {
-  "Polarity": {"X": -67.2, "Y": -24.5, "Width": 5.2, "Height": 7.0, "Stroke": 1.2, "Depth": 0.8},
-  "Text": {"RIn": 51.7, "ROut": 54.7, "Width": 2.1, "Stroke": 0.5, "Advance": 2.8, "Depth": 0.4, "CenterDeg": 270.0, "MaxDeg": 110.0}
+  "Polarity": {"X": -63.6, "Y": -24.6, "Width": 6.0, "Height": 7.2, "Gap": 1.0, "Stroke": 1.2, "Depth": 0.4},
+  "Design": {"X": -65.8, "Y": 14.7, "Width": 13.6, "Height": 11.6, "Gap": 1.0, "Stroke": 0.8, "Depth": 0.4}
  },
  "OlderVersions": {}
 }

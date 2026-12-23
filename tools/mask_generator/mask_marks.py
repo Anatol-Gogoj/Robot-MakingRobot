@@ -1,4 +1,4 @@
-# Letters for the marks printed into the mask frame (issue 565): design, revision and polarity, sunk into the frame's top so
+# Letters for the marks printed into the mask frame (issue 565): design number, revision and polarity, sunk into the frame's top so
 # P and N cannot be mixed up. Plain strokes, no font file, so every PC prints the same letters. Runs inside FreeCAD.
 
 import math
@@ -44,20 +44,23 @@ def Letter(ch, x, y, width, height, stroke, z0, z1):
     return solids[0].multiFuse(solids[1:]).removeSplitter() if len(solids) > 1 else solids[0]
 
 
-def MarkSolids(marks, letter, text, zTop):
-    """The solids to cut out of the frame's top for the polarity letter and the design's text."""
-    m, out = marks["Polarity"], []
-    out.append(Letter(letter, m["X"], m["Y"], m["Width"], m["Height"], m["Stroke"], zTop - m["Depth"], zTop + 1.0))
-    t = marks["Text"]
-    r = (t["RIn"] + t["ROut"]) / 2
-    height, step = t["ROut"] - t["RIn"], math.degrees(t["Advance"] / r)
-    if (len(text) - 1) * step > t["MaxDeg"]:
-        raise ValueError("the text %r is too long for the frame: %d characters, room for %d" % (
-            text, len(text), int(t["MaxDeg"] / step) + 1))
-    for i, ch in enumerate(text):
-        s = Letter(ch, -t["Width"] / 2, -r - height / 2, t["Width"], height, t["Stroke"], zTop - t["Depth"], zTop + 1.0)
-        if s:
-            # upright for somebody in front of the mask (270 deg), read from left to right
-            s.rotate(V(0, 0, 0), V(0, 0, 1), t["CenterDeg"] - 270.0 + (i - (len(text) - 1) / 2.0) * step)
-            out.append(s)
+def Lines(box, lines):
+    """Lines of text in a box, one above the other: (letter, x, y, width, height) for each letter."""
+    out, rows = [], len(lines)
+    height = (box["Height"] - (rows - 1) * box["Gap"]) / rows
+    for k, line in enumerate(lines):
+        width = min(0.65 * height, (box["Width"] - (len(line) - 1) * box["Gap"]) / len(line))
+        if width < 3 * box["Stroke"]:
+            raise ValueError("%s is too long for its place on the mask frame" % line)
+        for i, ch in enumerate(line):
+            out.append((ch, box["X"] + i * (width + box["Gap"]), box["Y"] + (rows - 1 - k) * (height + box["Gap"]), width, height))
     return out
+
+
+def MarkSolids(marks, letter, lines, zTop):
+    """The solids to cut out of the frame's top: the polarity letter in its place, the design's lines in theirs."""
+    out = []
+    for box, text in ((marks["Polarity"], [letter]), (marks["Design"], lines)):
+        for ch, x, y, w, h in Lines(box, text):
+            out.append(Letter(ch, x, y, w, h, box["Stroke"], zTop - box["Depth"], zTop + 1.0))
+    return [s for s in out if s]

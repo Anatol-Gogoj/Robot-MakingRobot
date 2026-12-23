@@ -117,7 +117,7 @@ class Stencil:
         self.Scale, self.Layers, self.Motion = 1.0, {}, G.Motion()
         self.Hash, self.Totals = "", {}
         self.SwapOk = self.MotionOk = False
-        self.Design, self.Revision, self.Existing = None, None, None      # Existing: the library's record, if it is used
+        self.Design, self.Number, self.Revision, self.Existing = None, None, None, None      # Existing: the library's record, if it is used
         self.Print, self.Void, self.Why = True, None, ""
 
     def Cuts(self):
@@ -135,8 +135,7 @@ class Stencil:
         self.Motion = G.Motion(math.degrees(math.atan2(first[1], first[0])), mirror, float(t[0]), float(t[1]))
 
     def Name(self):
-        return "%s revision %d" % (self.Design, self.Revision) if self.Design else "%s (%s)" % (
-            os.path.basename(self.Path), self.Polarity)
+        return "%s r%d" % (self.Design, self.Revision)
 
 
 def RoleOf(layer):
@@ -248,7 +247,7 @@ class Known:
 
 
 def Title(record):
-    return "%s revision %d" % (record["Design"], record["Revision"])
+    return "%s r%d" % (record["Design"], record["Revision"])
 
 
 def SettleDrawings(ui, known, stencils):
@@ -280,7 +279,7 @@ def SettleDrawings(ui, known, stencils):
             if not hit:
                 continue
             record, m = hit
-            tail = " Every set is centered on the mask anyway, so a move of the whole set changes nothing." if m.OnlyMoves() else (
+            tail = " The tool offers to center every set, so the whole set need not be moved in the drawing." if m.OnlyMoves() else (
                 " A mirrored copy is often an export mistake." if m.Mirror else "")
             options = [("set", "It is a mistake: put the whole set back the way it is in the library"),
                        ("one", "It is a mistake in this drawing only: put this one back"),
@@ -371,7 +370,9 @@ def SettleNew(ui, library, stencils, s, base):
 
 
 def Where(m):
-    return "%s: %s%s, frame %s/%s" % (m["Id"], m["State"], ", slot %s" % m["Slot"] if m["Slot"] else "", m["FrameName"], m["FrameVersion"])
+    place = {"library": "in the machine's library", "fork": "on the fork", "head": "on the head", "out": "taken out of the machine"}
+    return "%s: %s%s%s, frame %s/%s" % (m["Id"], m["State"], ", " + place[m["Place"]] if m["Place"] else "",
+                                        ", slot %s" % m["Slot"] if m["Slot"] else "", m["FrameName"], m["FrameVersion"])
 
 
 def SettleExisting(ui, library, s, frame):
@@ -425,11 +426,19 @@ def SettleShift(ui, library, stencils, limits):
 
     k = G.EnclosingCircle(np.vstack([G.Flatten(o) for s in stencils for o in s.Cuts()]))
     fresh = (round(-k[0], 3) + 0.0, round(-k[1], 3) + 0.0)
+    if math.hypot(*fresh) < 0.01:
+        fresh = (0.0, 0.0)
     old = [s for s in stencils if s.Existing]
     shifts = sorted({tuple(s.Existing["Shift"]) for s in old})
     apart = max([math.hypot(a[0] - b[0], a[1] - b[1]) for a in shifts for b in shifts], default=0.0)
     if not old:
         shift = fresh
+        if math.hypot(*fresh) >= 0.01 and Fits((0.0, 0.0), stencils):
+            reach = [max(G.MaxRadius(o)[0] for s in stencils for o in G.Moved(s.Cuts(), G.Motion(0, False, *m))) for m in (fresh, (0, 0))]
+            if ui.Ask("center", "The set is not centered on the mask. Move P and N together by (%.2f, %.2f) mm? The openings then reach "
+                      "r %.1f instead of r %.1f." % (fresh + tuple(reach)), [("center", "Yes, center the set"),
+                                                                       ("asdrawn", "No, leave it where it is drawn")]) == "asdrawn":
+                shift = (0.0, 0.0)
     elif apart <= 0.01 and Fits(shifts[0], stencils):
         return shifts[0]
     else:
@@ -507,6 +516,11 @@ def FrameData(frame):
     return {k: v for k, v in frame.items() if k != "Path"}
 
 
+def MarkLines(s):
+    """What the rear left tab says: the design's number, and the revision below it."""
+    return ["%d" % s.Number, "R%d" % s.Revision]
+
+
 def BuildMasks(ui, stencils, frame, shift, folder):
     """One STEP per mask, two at a time: {id(stencil): path}."""
     command = FindFreeCad()
@@ -516,10 +530,9 @@ def BuildMasks(ui, stencils, frame, shift, folder):
         jobs = []
         for s in stencils:
             step = os.path.join(folder, "%s_r%d.step" % (s.Design, s.Revision))
-            text = "%s R%d" % (s.Design, s.Revision)
             jobs.append((s, step, pool.submit(RunWorker, command, dict(
                 FrameData=FrameData(frame), Outlines=[o.tolist() for o in G.Moved(s.Cuts(), G.Motion(0, False, *shift))],
-                Letter=s.Polarity, Text=text, Step=step, Dxf=os.path.abspath(s.Path), DxfTotals=s.Totals), folder,
+                Letter=s.Polarity, Lines=MarkLines(s), Step=step, Dxf=os.path.abspath(s.Path), DxfTotals=s.Totals), folder,
                 "%s_r%d" % (s.Design, s.Revision))))
         for s, step, job in jobs:
             for note in job.result()["Notes"]:
@@ -542,7 +555,7 @@ def RecordFrame(ui, path):
         frame = mask_frame.LoadFrame(path)
         opening = [[-20.0, -10.0, 0.0], [20.0, -10.0, 0.0], [20.0, 10.0, 0.0], [-20.0, 10.0, 0.0]]
         with tempfile.TemporaryDirectory(prefix="rmr_mask_") as folder:
-            data = RunWorker(FindFreeCad(), dict(FrameData=FrameData(frame), Outlines=[opening], Letter="P", Text="FRAME-P R1",
+            data = RunWorker(FindFreeCad(), dict(FrameData=FrameData(frame), Outlines=[opening], Letter="P", Lines=["1", "R1"],
                                                  Record=True), folder, "frame")["Recorded"]
         if old and old["Version"] == now and not NearlyEqual(old["Fingerprint"], data["Fingerprint"]):
             raise Refused("The frame has changed, but its version is still %s. Raise Version in %s first." % (now, os.path.basename(path)))
@@ -592,6 +605,12 @@ def Generate(ui, library, frame, pFiles=(), nFiles=(), name=""):
     SettleDrawings(ui, known, stencils)
     SettleDesigns(ui, library, known, stencils, frame, name)
     shift = SettleShift(ui, library, stencils, limits)
+    for s in stencils:
+        s.Number = library.Number(s.Design)
+    fresh = sorted({s.Design.lower() for s in stencils if not library.Revisions(s.Design)}, key=[s.Design.lower() for s in stencils].index)
+    for s in stencils:
+        if s.Design.lower() in fresh:
+            s.Number += fresh.index(s.Design.lower())                     # new designs of one set get numbers in a row
 
     # ---- what the operator gets, before anything is built
     move = G.Motion(0, False, *shift)
@@ -654,14 +673,14 @@ def Generate(ui, library, frame, pFiles=(), nFiles=(), name=""):
             used.add(maskId)
             step = "%s_%s_r%d%s.step" % (maskId, s.Design, s.Revision, "_NOT_FOR_PRINT" if frame.get("NotForPrint") else "")
             records.append(dict(Record=L.NewMask(maskId, s.Design, s.Revision, s.Polarity, frame["Name"], frame["Version"], tool),
-                                Files={"Step": steps[id(s)]}, Names={"Step": step}))
+                                Files={"Step": steps[id(s)], "FrameFile": framePath}, Names={"Step": step}))
             if not s.Existing:
-                r = L.NewDesign(s.Design, s.Revision, s.Polarity, s.Openings, s.Marks, shift,
+                r = L.NewDesign(s.Design, s.Number, s.Revision, s.Polarity, s.Openings, s.Marks, shift,
                                 [[t.Design, t.Revision] for t in stencils if t is not s], s.Hash, tool)
                 r["Contacts"] = L.Rounded(s.Contacts)
                 r["Drawing"] = dict(Scale=s.Scale, Layers=s.Layers, Deg=round(s.Motion.Deg, 6), Mirror=s.Motion.Mirror,
                                     Move=[round(s.Motion.Dx, 6), round(s.Motion.Dy, 6)])
-                designs.append(dict(Record=r, Files={"Dxf": s.Path, "Preview": picture, "FrameFile": framePath},
+                designs.append(dict(Record=r, Files={"Dxf": s.Path, "Preview": picture},
                                     Names={"Dxf": "drawing.dxf"}))
         library.Save(designs, records, [s.Void for s in prints if s.Void])
 
@@ -674,7 +693,8 @@ def Generate(ui, library, frame, pFiles=(), nFiles=(), name=""):
     k = 1
     for text in [
             "Print with the stencil on the bed, first layer 0.1 mm, no supports.",
-            "Check the letters on the frame: P or N, design and revision.",
+            "Check the marks on the two left tabs: %s." % "; ".join("%s has %s, %s" % (s.Name(), s.Polarity, " ".join(
+                MarkLines(s))) for s in prints),
             "Assemble: 3 steel balls and 3 magnets, glued.",
             "Print the label with each mask's ID and press it into the pocket on the label ear.",
             "Add the mask to the machine's library."]:

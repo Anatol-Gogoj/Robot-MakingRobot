@@ -245,7 +245,7 @@ def Run():
                              "version in the frame file and record it again." % frame["Version"])
         # the marks: only into the flat top, every letter over solid material
         top = levels["FrameTop"]
-        solids = mask_marks.MarkSolids(frame["Marks"], Job["Letter"], Job["Text"], top)
+        solids = mask_marks.MarkSolids(frame["Marks"], Job["Letter"], Job["Lines"], top)
         for s in solids:
             below = s.common(Part.makeBox(300, 300, 50, V(-150, -150, top - 50)))
             if abs(mask.common(below).Volume - below.Volume) > 1e-3 or mask.common(s).Volume > below.Volume + 1e-3:

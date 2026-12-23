@@ -11,7 +11,8 @@ import time
 import uuid
 
 Format, FormatVersion = "rmr-mask-library", 1
-States = ("designed", "printed", "in library", "on fork", "on head", "out", "void", "retired")
+States = ("designed", "printed", "void", "retired")
+Places = (None, "library", "fork", "head", "out")          # where a mask is; only the machine's library (issue 564) sets it
 Gone = ("void", "retired")
 NameRule = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,23}")
 
@@ -115,7 +116,7 @@ class MaskLibrary:
     # ---- reading
     def _Read(self):
         if not os.path.exists(self.File):
-            return {"Format": Format, "FormatVersion": FormatVersion, "Change": 0, "Designs": [], "Masks": []}
+            return {"Format": Format, "FormatVersion": FormatVersion, "Change": 0, "Designs": [], "Masks": [], "Slots": []}
         try:
             with open(self.File, encoding="utf-8") as f:
                 data = json.load(f)
@@ -127,7 +128,8 @@ class MaskLibrary:
         return data
 
     def _MarkUnfinished(self):
-        """A history line above the library's last change was written before a crash: say so in the history."""
+        """A history line above the library's last change was written before a crash: say so in the history. The line that
+        says so has no number of its own, or it would look unfinished itself."""
         if not os.path.exists(self.History):
             return
         with Lock(self.File + ".lock"):
@@ -147,8 +149,20 @@ class MaskLibrary:
             if text and not text.endswith("\n"):
                 self._Append("\n")
             for change, at in sorted(late - marked):
-                self._Append(json.dumps({"Change": self.Data["Change"], "Time": Now(), "By": "machine", "What": "Unfinished",
+                self._Append(json.dumps({"ChangeId": str(uuid.uuid4()), "Time": Now(), "By": "machine", "What": "Unfinished",
                                          "Id": None, "Detail": {"Change": change, "Time": at}}) + "\n")
+
+    def _LastNumber(self, data):
+        """The highest change number in the library or its history, so that a number is never used twice."""
+        last = data["Change"]
+        if os.path.exists(self.History):
+            with open(self.History, encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    try:
+                        last = max(last, int(json.loads(line).get("Change", 0)))
+                    except (ValueError, TypeError, AttributeError):
+                        continue
+        return last
 
     def _Append(self, text):
         with open(self.History, "a", encoding="utf-8", newline="\n") as f:
@@ -161,6 +175,11 @@ class MaskLibrary:
 
     def Revisions(self, design):
         return sorted((d for d in self.Data["Designs"] if d["Design"].lower() == design.lower()), key=lambda d: d["Revision"])
+
+    def Number(self, design):
+        """The design's number, which is short enough to print on the mask: its own, or the next free one."""
+        own = self.Revisions(design)
+        return own[0]["Number"] if own else 1 + max([d["Number"] for d in self.Data["Designs"]], default=0)
 
     def Design(self, design, revision):
         return next((d for d in self.Revisions(design) if d["Revision"] == revision), None)
@@ -181,9 +200,10 @@ class MaskLibrary:
         with Lock(self.File + ".lock"):
             data = self._Read()
             change(data)
-            data["Change"] += 1
+            data["Change"] = self._LastNumber(data) + 1
             at = Now()
-            self._Append("".join(json.dumps(dict({"Change": data["Change"], "Time": at, "By": by}, **e), ensure_ascii=True)
+            self._Append("".join(json.dumps(dict({"Change": data["Change"], "ChangeId": str(uuid.uuid4()), "Time": at,
+                                                  "By": by}, **e), ensure_ascii=True)
                                  + "\n" for e in events))
             temp = self.File + ".new"
             with open(temp, "w", encoding="utf-8", newline="\n") as f:
@@ -198,6 +218,12 @@ class MaskLibrary:
                     if k == 19:
                         raise LibraryError("The library file cannot be replaced. Close programs that have it open: %s" % self.File)
                     time.sleep(0.1)
+            if os.name != "nt":                          # on Linux the folder's entry needs its own flush
+                fd = os.open(self.Folder, os.O_RDONLY)
+                try:
+                    os.fsync(fd)
+                finally:
+                    os.close(fd)
             self.Data = data
 
     def Save(self, designs, masks, voids=()):
@@ -211,11 +237,17 @@ class MaskLibrary:
                 if r["EntryId"] in known:
                     continue
                 same = [d for d in data["Designs"] if d["Design"].lower() == r["Design"].lower()]
+                if not re.search(r"-%s[0-9]*$" % r["Polarity"], r["Design"], re.I):
+                    raise LibraryError("The name %s does not end in its polarity, %s." % (r["Design"], r["Polarity"]))
                 if any(d["Polarity"] != r["Polarity"] for d in same):
                     raise LibraryError("%s is the name of a stencil of the other polarity." % r["Design"])
                 if r["Revision"] != 1 + max([d["Revision"] for d in same], default=0):
                     raise LibraryError("%s revision %d is not the next one: somebody else saved to the library meanwhile. "
                                        "Start again." % (r["Design"], r["Revision"]))
+                if any(d["Number"] == r["Number"] and d["Design"].lower() != r["Design"].lower() for d in data["Designs"]) or any(
+                        d["Number"] != r["Number"] for d in same):
+                    raise LibraryError("Design number %d is taken: somebody else saved to the library meanwhile. Start again." %
+                                       r["Number"])
                 self._Copy(item, "designs/%s/r%d" % (r["Design"], r["Revision"]))
                 data["Designs"].append(r)
             for item in masks:
@@ -255,22 +287,21 @@ class MaskLibrary:
             raise LibraryError("The library has no mask %s." % maskId)
         if m["State"] in Gone and state != m["State"]:
             raise LibraryError("Mask %s is %s and stays so." % (maskId, m["State"]))
-        m["State"] = state
-        if state in Gone:
-            m["Slot"] = None
+        m["State"] = state                                 # Place and Slot stay: a broken mask can still lie in its slot
         if note:
             m["Note"] = note
 
 
-def NewDesign(design, revision, polarity, outlines, marks, shift, madeWith, dxfHash, toolVersion):
-    return {"EntryId": str(uuid.uuid4()), "Design": design, "Revision": revision, "Polarity": polarity,
+def NewDesign(design, number, revision, polarity, outlines, marks, shift, madeWith, dxfHash, toolVersion):
+    return {"EntryId": str(uuid.uuid4()), "Design": design, "Number": number, "Revision": revision, "Polarity": polarity,
             "Outlines": Rounded(outlines), "Marks": Rounded(marks), "Shift": [round(float(v), 4) + 0.0 for v in shift],
             "MadeWith": madeWith, "DxfSha256": dxfHash, "ToolVersion": toolVersion, "Created": Now(), "SentToPi": None}
 
 
 def NewMask(maskId, design, revision, polarity, frameName, frameVersion, toolVersion, note=""):
     return {"EntryId": str(uuid.uuid4()), "Id": maskId, "Design": design, "Revision": revision, "Polarity": polarity,
-            "FrameName": frameName, "FrameVersion": frameVersion, "State": "designed", "Slot": None, "Note": note,
+            "FrameName": frameName, "FrameVersion": frameVersion, "State": "designed", "Place": None, "Slot": None,
+            "Note": note,
             "CarrierId": None, "InsertId": None, "ToolVersion": toolVersion, "Created": Now(), "SentToPi": None}
 
 
