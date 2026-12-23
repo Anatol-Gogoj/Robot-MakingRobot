@@ -1062,13 +1062,13 @@ def CoverSteps(sh, x, y, width):
              "Mid ring's front right corner bracket (%s) out: two M5 screws, from above. The other brackets hold the ring."
              % ItemNo("bracket"),
              "Film, board on its standoffs, its wires on. Pull the fans' lead pair aside at the front right corner.",
-             "Front piece of the cover: down %s to the left of its place until its foot is %s over the plate, %s to the right, "
+             "Front piece of the cover (hood): down %s to the left of its place until its foot is %s over the plate, %s to the right, "
              "then down. If it touches the ring, stop: loosen the ring or take it off." % (W.Mm(left), foot, W.Mm(left)),
-             "Rear piece straight down. Four M3 x 6 from under the base plate.",
+             "Rear piece (terminal cover) straight down. Four M3 x 6 from under the base plate.",
              "Bracket and upper plate back, hatch on, then the panel with the fans."]
     if ringOff:
         steps[1] = "Mid ring off: this board's cover does not pass it."
-        steps[3] = "Front piece of the cover straight down."
+        steps[3] = "Front piece of the cover (hood) straight down."
         steps[5] = "Mid ring and upper plate back, hatch on, then the panel with the fans."
     sh.Text(x, y, "24 V supply's cover, mid ring %s" % ("off" if ringOff else "on"), size=TitleS, weight="bold")
     y += 4.2
@@ -1077,7 +1077,9 @@ def CoverSteps(sh, x, y, width):
         lines = textwrap.wrap(text, width - 2)
         sh.Lines(x + 2.6, y, lines, size=SmallS, lead=SmallS * 1.28)
         y += SmallS * 1.28 * len(lines) + 0.5
-    return y
+    return Para(sh, x, y + 0.6, "Later, to take it off: cord out, 10 minutes, panel and hatch off, each large capacitor under 5 V. "
+                "Unplug the wires between the decks. Then %s, or lift the upper module off, the %d brackets under the mid ring "
+                "first." % ("steps 1 and 2", KitCount("lower post to mid ring")), width, size=SmallS)
 
 
 def BuildLowerSteps():
@@ -1127,10 +1129,10 @@ def BuildLowerSteps():
     Para(sh, tx, y + 3.4, RailNotes + " Under the base plate the nuts and tails stand clear of the bench on "
          "the feet (NutFits, sheet 4). The plate is already drilled for older rail places: sheet 4 says which old holes to "
          "reuse. The 24 V supply has no rail: its board stands on standoffs in front of the mains duct, under its printed "
-         "cover (steps at the right), to issue #581's drawing; leave it unpowered until the cover is on. Wire the lower deck (sheet 2A) before step %d, every 110 VAC terminal "
-         "finger-safe or covered (ADR-0013); bond each part to PE and measure it (sheet 4)." % StepNo["join"], 118,
+         "cover (at the right and step %d), to issue #581's drawing. Leave it unpowered: step %d says until when. Wire the lower deck (sheet 2A) before step %d, every 110 VAC terminal "
+         "finger-safe or covered (ADR-0013); bond each part to PE and measure it (sheet 4)." % ((StepNo["join"],) * 3), 118,
          size=SmallS)
-    CoverSteps(sh, 217.0, 126.5, 44)
+    CoverSteps(sh, 217.0, 123.0, 45)
     return sh
 
 
@@ -1193,6 +1195,7 @@ def BuildUpperSteps():
 
 # ---------------------------------------------------------------- page 5: join and panels
 
+FinalPh = 113.0                    # the pictures of steps 9 and 10, tall
 JoinLift = 80.0                    # step 9 shows the upper module this far up, about to go down
 
 
@@ -1202,13 +1205,20 @@ def BuildFinalSteps():
              "plate_up", "posts_up", "br_up", "din_upper", "ring_lid", "br_lid")
     upper = {g: JoinLift for g in ("ring_mid", "br_mid", "plate_up", "din_upper", "posts_up", "br_up", "ring_lid",
                                    "br_lid")}
-    scale = max(FitScale(StepScene(frame + ("br_joint", "panels_low", "panels_up", "panel_top"), ()), 114.0, 128.0),
-                FitScale(StepScene(frame, ("br_joint",), lift=upper), 114.0, 128.0))
+    scale = max(FitScale(StepScene(frame + ("br_joint", "panels_low", "panels_up", "panel_top"), ()), 114.0, FinalPh),
+                FitScale(StepScene(frame, ("br_joint",), lift=upper), 114.0, FinalPh))
     F = W.Frame
     arrows = [((x, y, W.MidF0 + JoinLift - 4.0), (x, y, W.MidF0 + 6.0))
               for x, y in ((-F / 2, F / 2), (-F / 2, W.BoxW - F / 2), (W.BoxD - F / 2, W.BoxW + F / 2))]
-    IsoCell(sh, Margin, 26.0, 128.0, 128.0, "join", "Upper module onto the lower one", frame, ("br_joint",),
-            ["Lower the upper module straight down onto the %d studs: each passes the mid ring's hole and the plate "
+    IsoCell(sh, Margin, 26.0, 128.0, FinalPh, "join", "Upper module onto the lower one", frame, ("br_joint",),
+            ["Mid ring already on the lower posts (the box as it stands on 2026-12-23): fit the 24 V supply and its cover as "
+             "issue #581's drawing says (page 3), with the upper plate off and the mid ring%s." % (
+                 " off, too: this board's cover does not pass it" if W.SupplyCover()["ringOff"] else "'s front right corner bracket out"),
+             "New build: before this step, with the lower deck wired, fit the 24 V supply: film, board on its standoffs, its "
+             "wires; the hood straight down, the terminal cover straight down over the wires, 4 x M3 x 6 from under the base plate.",
+             "Leave the supply unpowered until the finished cover is screwed on, the box is closed and issue #581's checks are "
+             "done.",
+             "Lower the upper module straight down onto the %d studs: each passes the mid ring's hole and the plate "
              "into its upper post's socket, which lines the decks up." % len(W.PostCentres),
              "Before lowering it: %d kit T-nuts into the mid ring's long rails' bottom slots from their ends (the "
              "studs close them), and %d into the lower posts' inner slots from their tops. The %d for the short "
@@ -1217,11 +1227,11 @@ def BuildFinalSteps():
              "%d brackets (%s) under the mid ring, one along each rail at each post."
              % (KitCount("lower post to mid ring"), ItemNo("bracket")),
              "Plug the inter-deck terminals, clamp the PE link, measure each part to PE (sheet 4)."],
-            scale, width=70, lift=upper, arrows=arrows)
+            scale, width=96, lift=upper, arrows=arrows)
     acr, alu, mount, button = PanelScrewCounts()
     acrItems = sorted(int(ItemNo("panel", n)) for n in PanelNames if W.PanelSpec(n)[4] == "acrylic")
     seated = tuple(g for g in frame if g != "studs")   # inside the posts once seated; they would only tangle the order
-    IsoCell(sh, 144.0, 26.0, 128.0, 128.0, "panels", "Panels", seated + ("br_joint",),
+    IsoCell(sh, 144.0, 26.0, 128.0, FinalPh, "panels", "Panels", seated + ("br_joint",),
             ("panels_low", "panels_up", "panel_top"),
             ["M5 roll-in T-nuts first, at the panel holes. Acrylic (%s): %d x %s; the aluminum lower back (%s): "
              "%d x %s with a flat washer. Snug the acrylic by hand." % (
