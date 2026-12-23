@@ -187,7 +187,17 @@ class Body:
         self.Route, self.Inflate, self.Axis, self.Span, self.Rate = route, inflate, axis, span, rate
         self.Make, self.Us, self.Pivot, self.Soft = make, us, pivot, soft
         self.Cache, self.Turned = {}, {}
-        self.Reach = None
+        self.Reach, self.Fine = None, False
+        # a loop or a chain changes shape only in its own plane: no change along an axis on which all its points agree at all times
+        self.InPlane = np.ones(3)
+        if make is not None:
+            ends = us if us else [span[0] + (span[1] - span[0]) * k / 8.0 for k in range(9)] if span else []
+            box = [np.array([q.Bounds for q in (p if isinstance(p, Piece) else Piece(p) for p in make(u))]) for u in ends]
+            for k in range(3):
+                lo, hi = [b[:, k].min() for b in box], [b[:, k + 3].max() for b in box]
+                if box and max(lo) - min(lo) < 1e-6 and max(hi) - min(hi) < 1e-6 and all(
+                        np.ptp(b[:, k]) < 1e-6 and np.ptp(b[:, k + 3]) < 1e-6 for b in box):
+                    self.InPlane[k] = 0.0
 
     def Grid(self, u):
         """The axis value whose shape stands for u: the nearest of the loop's table, or u to 0.1 for a chain. The error this
@@ -224,6 +234,28 @@ class Body:
             box[:, 3:] += self.Inflate
             self.Turned[k] = (box, out)
         return self.Turned[k]
+
+    def Refine(self):
+        """Cut large solids that do not fill their box into parts with tighter boxes; together they are the same solid. The search
+        asks for it when a pair takes long."""
+        if self.Make is not None or self.Fine:
+            return
+        self.Fine, out = True, []
+        for q in (q if isinstance(q, Piece) else Piece(q) for q in self.Pieces):
+            size = q.Bounds[3:] - q.Bounds[:3]
+            if q.P is not None or q.Lo is not None or size.max() < 60.0:
+                out.append(q)
+                continue
+            parts, n = [], [int(min(6, max(1, round(v / 25.0)))) for v in size]
+            for i, j, k in np.ndindex(*n):
+                step = size / n
+                at = q.Bounds[:3] + step * (i, j, k)
+                part = q.Solid.common(Part.makeBox(*map(float, step), V(*map(float, at))))
+                parts += [Piece(s) for s in part.Solids]
+            whole = sum(p.Solid.Volume for p in parts)
+            out += parts if abs(whole - q.Solid.Volume) < 1e-4 * q.Solid.Volume else [q]
+        self.Pieces = out
+        self.Cache, self.Turned = {}, {}
 
     def FarFromPivot(self):
         if self.Reach is None:
@@ -337,13 +369,15 @@ class Search:
         def Bound(cell):
             mid = {g: (v[0] + v[1]) / 2 for g, v in cell.items()}
             half = {g: (v[1] - v[0]) / 2 for g, v in cell.items()}
-            grow, turnGrow = 0.0, 0.0
+            grow, turnGrow, bend = 0.0, 0.0, np.zeros(3)
             ga = a.At(mid.get(AxisGroup.get(a.Axis), 0.0)) if a.Axis else a.At(0.0)
             gb = b.At(mid.get(AxisGroup.get(b.Axis), 0.0)) if b.Axis else b.At(0.0)
             for body in (a, b):
                 if body.Axis:
                     g = AxisGroup[body.Axis]
-                    grow += body.Spread(mid[g], half[g])
+                    s = body.Spread(mid[g], half[g])
+                    grow += s
+                    bend += s * (np.ones(3) if turns else body.InPlane)
             if turns:
                 lid = a if lidIsA else b
                 turnGrow = lid.FarFromPivot() * math.radians(half["Lid"])
@@ -356,7 +390,7 @@ class Search:
                 shift += c * (mid[g] - self.M.Drawn[g])
                 spread += np.abs(c) * half[g]
             A, B = ga[0], gb[0]
-            e = spread + grow + turnGrow
+            e = spread + bend + turnGrow
             lo = B[None, :, :3] - (A[:, None, 3:] + shift + e)
             hi = (A[:, None, :3] + shift - e) - B[None, :, 3:]
             gap = np.linalg.norm(np.maximum(0.0, np.maximum(lo, hi) + inf), axis=2) - inf   # the boxes hold the round already
@@ -404,6 +438,9 @@ class Search:
             if Done(low) if names else low >= best:
                 break
             n += 1
+            if n == 100:
+                a.Refine()
+                b.Refine()
             if n > MaxEvals:
                 self.Evals += n
                 return best, where, n, False
@@ -575,12 +612,12 @@ def Shared(search, a, b):
     for g, u in [(g, u) for g in names for u in np.linspace(*search.M.Range(g), 9).round(1)] or [("", 0.0)]:
         shift = coef[g] * (u - search.M.Drawn[g]) if g in coef else np.zeros(3)
         for p in a.At(u)[1]:
-            q = p.Moved(shift)
+            q, v = p.Moved(shift), 0.0
             for o in b.At(u)[1]:
                 if (np.minimum(q.Bounds[3:], o.Bounds[3:]) > np.maximum(q.Bounds[:3], o.Bounds[:3])).all():
-                    v = q.Shape.common(o.Shape).Volume
-                    if v > worst[0]:
-                        worst = (v, {g: u} if g else {})
+                    v += q.Shape.common(o.Shape).Volume
+            if v > worst[0]:
+                worst = (v, {g: u} if g else {})
     return worst
 
 
@@ -959,6 +996,9 @@ def Main():
                 t2 = time.time()
                 r = CheckPair(search, a, b, tied, joined)
                 cost.append((time.time() - t2, a.Name, b.Name))
+                if cost[-1][0] > 20.0:
+                    print("  slow: %.0f s %s, %s" % cost[-1])
+                    sys.stdout.flush()
                 if r:
                     rows.append(r)
         for i, a in enumerate(q for q in routes if q.Route and (q.Route.Kind != "fixed" or q.Group)):

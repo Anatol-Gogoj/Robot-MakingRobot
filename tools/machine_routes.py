@@ -379,7 +379,7 @@ class Routes:
 
         # ============================================================ frame to beam: two hanging loops at the right side
         # The clamps hang free of each other by 150 or more over the whole travel, so no Y chain is needed
-        motX, sigX = endR["X1"] + 28.2, endR["X1"] + 72.5         # as far out as the enclosure's side panel allows
+        motX, sigX = endR["X1"] + 28.2, endR["X1"] + 72.0         # as far out as the enclosure's side panel allows
         # the motors' loop hangs in front of the right Y motor; the signals' loop hangs outside of it and may go further back
         yMovM, yMovS = y1["Y0"] - 32.5, beam["Y0"] - 10.0
         yFix, yFixS = 34.0, 40.0
