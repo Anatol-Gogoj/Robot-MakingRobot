@@ -390,9 +390,9 @@ def BuildHead(Put):
             motion = "PusherA"
         elif label.startswith(tuple(k.replace("_A", "_B") for k in sideA)):
             motion = "PusherB"
-        elif label.startswith(("Ring_proposal", "Ball", "LobeMagnet", "Leg_", "Magnet_", "Spacer_hold", "M3_nut_leg",
-                               "M3x30_leg")):
-            motion = "RingFloat" if not label.startswith(("M3x30_leg", "M3_nut_leg")) else "HeadZ"
+        elif label.startswith(("Ring_proposal", "Ball", "LobeMagnet", "Magnet_", "Spacer_hold")):
+            # the legs and the magnets in them are fixed to the head; the ring rests on them and rises
+            motion = "HeadZ" if label.startswith("Magnet_kc1_leg") else "RingFloat"
         Put("Head_GripperB_" + label, "Head", Turned(s, hx, ay, h0, 180.0), "part", "CAD", deps, motion, 0, HeadFile)
         n += 1
     return n
@@ -693,7 +693,8 @@ def MotionTable(chuck, tip, G):
         "PusherB": dict(kind="linear", axis=[0, 0, -1], range=[0.0, 14.25], home=0.0, drawn=0.0, unit=mm, parent="HeadZ",
                         drive="with RackB", what="pusher foot B, as A", source="head lead, from the CAD", tag="CAD"),
         "RingFloat": dict(kind="linear", axis=[0, 0, 1], range=[0.0, 12.2], home=0.0, drawn=0.0, unit=mm, parent="HeadZ",
-                          drive="pushed up at a press", what="magnet ring with its legs; rises when the ring lands",
+                          drive="pushed up at a press",
+                          what="magnet ring with its balls and magnets; rests on the legs and rises when it lands",
                           source="head lead (float 0 to 12.2)", tag="CAD"),
         "SyringeB": dict(kind="linear", axis=[0, 0, -1], range=[0.0, 295.0], home=0.0, drawn=Pose["B"], unit=mm, parent="",
                          drive="G-code B", what="syringe, its shelf and the plunger drive; +B goes down",
