@@ -4,6 +4,8 @@
 
 ![Gripper-B head](20-00_Gripper_B_head_v01_view.png)
 
+In the picture: red is the press pad, light blue the ring that holds the mask, yellow the feet that push the mask off, purple the legs, blue the body, green the parts that move the feet.
+
 Gripper-B picks up a stamping mask with its filter cartridge, presses it on the substrate and puts it back. The head that is on the machine today is Gripper-A, in [`14_gripper_a/`](../14_gripper_a/).
 
 The head is **Wonjin Kim's** RMR 210 design, version 33. This project changed three things: a ring with three lobes that hold the mask, arc-shaped feet that push the mask off, and a cast press pad. Credits are in the [RMR 210 README](../R210_redesign/README.md).
