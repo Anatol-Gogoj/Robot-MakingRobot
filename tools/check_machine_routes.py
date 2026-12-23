@@ -69,14 +69,14 @@ HeadUp = 10.0                   # Z down to here counts as "head up"
 Around = 5.0                    # the head comes down at a working place, and this far around it
 
 
-def AllowedPoses(st, Parts):
+def AllowedPoses(st, Parts, YMax):
     """The poses the machine may take, as boxes; an axis left out has its whole travel. The rules are those of issues #568 and
     #583 (the planned firmware guard), today's firmware limit of Y at X below 350, and the way the machine works: the lid swings
     and the gantry travels with the head up, and the head comes down only at a working place, over the chuck with the lid parked.
-    A new working place has to be added here (or to machine_parts.TowerHeadPlaces) and the check run again."""
+    YMax: the head's own limit of Y. A new working place has to be added here (or to machine_parts.TowerHeadPlaces) and the check run again."""
     up, syr, lid = (0.0, HeadUp), (0.0, 20.0), (Parts.LidSwingDeg, Parts.LidSwingDeg)
     hangs = dict(HeadZ=up, RingFloat=(0.0, 0.0))        # with the head up nothing pushes the magnet ring up in its float
-    out = [dict(Name="head up, syringe up, X 350 and more", GantryX=(350.0, 770.0), GantryY=(0.0, 200.0), SyringeB=syr, **hangs),
+    out = [dict(Name="head up, syringe up, X 350 and more", GantryX=(350.0, 770.0), GantryY=(0.0, YMax), SyringeB=syr, **hangs),
            dict(Name="head up, syringe up, X 300 to 350", GantryX=(300.0, 350.0), GantryY=(0.0, 150.0), SyringeB=syr, **hangs),
            dict(Name="head up, syringe up, X below 300", GantryX=(None, 300.0), GantryY=(0.0, 50.0), SyringeB=syr, **hangs),
            dict(Name="syringe down, head up, lid parked", GantryX=(300.0, 770.0), GantryY=(0.0, 110.0), SyringeB=(20.0, 295.0),
@@ -91,7 +91,7 @@ def AllowedPoses(st, Parts):
                     GantryY=(max(0.0, y1 - Around), y0 + Around), SyringeB=syr, Lid=lid))
     for name, x, y, h, _ in st.HeadPlaces:
         gx, gy = Carriage(x, y)
-        out.append(dict(Name="head down, " + name, GantryX=(gx - Around, gx + Around), GantryY=(max(0.0, gy - Around), gy + Around),
+        out.append(dict(Name="head down, " + name, GantryX=(gx - Around, gx + Around), GantryY=(max(0.0, gy - Around), min(YMax, gy + Around)),
                         HeadZ=(0.0, Parts.RingFaceZ0 - h), SyringeB=syr))
     return out
 
@@ -496,8 +496,17 @@ def Solids(shape):
     return shape.Solids if len(shape.Solids) > 1 else [shape]
 
 
-def ModelBodies(st, pivot):
+def ModelBodies(st, pivot, extras=()):
     out = []
+    for e in extras:
+        h0, h1 = e["H"]
+        if "Disc" in e:
+            x, y, r = e["Disc"]
+            shape = Part.makeCylinder(r, h1 - h0, V(x, y, h0))
+        else:
+            x0, x1, y0, y1 = e["Box"]
+            shape = Part.makeBox(x1 - x0, y1 - y0, h1 - h0, V(x0, y0, h0))
+        out.append(Body(e["Name"], e["Group"], Solids(shape), pivot=pivot))
     for it in st.Items:
         if not it.Physical or it.Group in ("LidParked", "GantryXChain") or it.Name == "Gantry_X_chain_bracket":
             continue
@@ -931,7 +940,7 @@ def Report(R, Mr, rows, tests, st, seconds, near, regions):
         v = "FAIL" if hit else "OPEN" if run["Open"] else "PASS"
         verdicts[run["Name"]] = v
         P("  %-4s %-28s %s, cut %.0f%s" % (v, run["Name"], Mr.Cables[run["Cable"]]["Name"], run["Cut"],
-          (": " + "; ".join(hit)) if hit else (": " + "; ".join(run["Open"])) if run["Open"] else ""))
+          (": " + "; ".join(hit)) if hit else (": " + "; ".join(run["Open"])) if run["Open"] else (": " + run["Limit"]) if run["Limit"] else ""))
     P("")
     usb = sum(R.Stretches[k].Length for r in R.Runs if r["Cable"] == "USB" for k in r["Path"])
     usbCut = sum(r["Cut"] for r in R.Runs if r["Cable"] == "USB")
@@ -1012,7 +1021,7 @@ def Main():
         if os.environ.get("RMR_SCENE_ONLY"):
             return
     pivot = R.Lid["Pivot"]
-    regions = AllowedPoses(st, Parts)
+    regions = AllowedPoses(st, Parts, Mr.HeadYMax)
     tests = SelfTest(st, R, Mr, Parts, regions)
     for name, ok, text in tests:
         print("  %-4s %-55s %s" % ("ok" if ok else "BAD", name, text))
@@ -1020,7 +1029,7 @@ def Main():
         raise SystemExit("a case with a known answer is wrong: no check can be trusted")
     motion = Motion(st.Motions, None)
     search = Search(motion, regions)
-    model, routes = ModelBodies(st, pivot), RouteBodies(R, Parts, Mr, pivot)
+    model, routes = ModelBodies(st, pivot, R.Extras), RouteBodies(R, Parts, Mr, pivot)
     joined = Joined(R)
     pairs = PairList(model, routes, joined)
     key = Key(st, R, pairs, regions)                            # before the search, which cuts large solids into parts

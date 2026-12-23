@@ -29,6 +29,12 @@ try:                                   # the curve solver below also runs in pla
 except ImportError:
     FreeCAD = Part = Parts = V = None
 
+# ------------------------------------------------------------------------------------------ the head's load, from its lead
+HeadYMax = 170.0                       # machine Y at most with Gripper-B (issue 542): its camera meets the front top rail at about 176
+MaskOnRing = (72.5, 5.46)              # a seated mask: radius with its label ear, and how far it reaches below the ring face (CAD)
+CameraFront = (40.0, 88.0, (417.0, 510.0))      # camera and light (issue 346): in front of the head axis from, to; h at Z 0. ASSUMED
+CameraSide = (-20.0, 60.0)             # the same in X from the head axis. ASSUMED: holds the drawn and the corrected place
+
 # ------------------------------------------------------------------------------------------ cables and hoses
 # OD, the smallest bend radius where it moves and where it is fixed, kg/m. Web pages read 2026-12-23
 Cables = {
@@ -498,6 +504,12 @@ class Routes:
         # the head lead's place for the head's connectors (2026-12-23, ASSUMED: the adapter of #542 is a draft): X from the head's
         # axis 43 to 73, 38 to 58 behind it, h 521 to 561 at Z0. Right of the adapter, in front of the column's face
         ax = hx - Parts.HeadLeft
+        # what the head carries and 18-01 does not show: for the search only
+        axis = Parts.Pose["X"] - Parts.HeadLeft
+        self.Extras = [dict(Name="Ref_mask_on_ring", Group="RingFloat", Disc=(axis, Parts.HeadAxisY0, MaskOnRing[0]),
+                            H=(Parts.RingFaceZ0 - MaskOnRing[1], Parts.RingFaceZ0)),
+                       dict(Name="Ref_head_camera_and_light", Group="HeadZ", H=CameraFront[2],
+                            Box=(axis + CameraSide[0], axis + CameraSide[1], Parts.HeadAxisY0 - CameraFront[1], Parts.HeadAxisY0 - CameraFront[0]))]
         place = (ax + 43.0, ax + 73.0, Parts.HeadAxisY0 + 38.0, Parts.HeadAxisY0 + 58.0, 521.0, 561.0)
         self.Add(Stretch("Z chain to head", "HeadZ", "fixed", Signal, 4.0, (r"Route_z_clamp", r"Route_head_connectors"),
                  note="down right of the column and forward to the head's connectors", ties=["Z top plate", "Z bottom plate"]),
@@ -520,24 +532,26 @@ class Routes:
         mastTop = 600.0
         self.Bracket("mast", mast + (420.0, mastTop), "", "2020 mast on the left rail's front end for the syringe's loops",
                      (r"Frame_",))
-        loopF, loopM = -46.5, cSwitch["X0"] + 2.5
+        loopF, loopM = -44.5, cSwitch["X0"]
         cMov = post["H1"] - 255.0
         cFix = cMov - bSpan[1] / 2 + 10.0                    # the loop hangs even at both ends of B
         Lb = 327.0
-        sY = post["Y"] + 12.5                                # 42 clear between the two loops
-        mY = sY + 42.0 + 6.5 + 4.0
+        # the motor loop hangs 12 and its own error in front of the head's camera at Y 50, the furthest Y left of X 300
+        mY = Parts.HeadAxisY0 - 50.0 - CameraFront[1] - 17.2
+        sY = mY - 42.0 - 6.5 - 4.0                           # 42 clear between the two loops
+        legY = mY + 22.0                                     # the signals climb behind the mast's arm, far from the motor cables
         for key, y, cls, r in (("B loop, motor", mY, Motor, None), ("B loop, signals", sY, Signal, None)):
             self.Loop(key, "", cls, lambda a, b, y=y: (a, y, b), lambda u: (loopF, cFix, -math.pi / 2),
                       lambda u: (loopM, cMov - u, math.pi / 2), True, Lb, "B", bSpan, None,
                       (r"Route_mast", r"Route_b_"), "hangs between the mast and the syringe's post, left of the post")
         self.Bracket("mast_screen", [(leftIn + 20.0, leftIn + 42.0, 18.8, 20.0, 385.0, 580.0), (leftIn, leftIn + 42.0, 18.8, 20.0, 225.0, 385.0)],
-                     "", "aluminum strip on the mast and on the left front post, between the motor cables in front of it and the signals "
-                     "behind it", (r"Route_mast", r"Frame_left"))
-        self.Bracket("mast_arm", [(leftIn, leftIn + 20.0, 20.0, mY + 12.0, cFix, cFix + 20.0),
-                                  (leftIn + 20.0, loopF + 8.0, sY - 8.0, mY + 12.0, cFix, cFix + 4.0)], "", "2020 arm on the mast with the "
+                     "", "aluminum strip on the mast and on the left front post, between the motor cables in front of it and the "
+                     "syringe's switch lead and signal loop behind it", (r"Route_mast", r"Frame_left"))
+        self.Bracket("mast_arm", [(leftIn, leftIn + 20.0, 20.0, mY + 8.0, cFix, cFix + 20.0),
+                                  (leftIn + 20.0, loopF + 8.0, sY - 8.0, mY + 8.0, cFix, cFix + 4.0)], "", "2020 arm on the mast with the "
                      "loops' fixed clamps", (r"Route_mast",))
         self.Bracket("b_clamps", [(loopM - 8.0, post["X0"], post["Y0"], post["Y1"], cMov, cMov + 14.0),
-                                  (loopM - 8.0, loopM + 8.0, post["Y1"], mY + 8.0, cMov, cMov + 14.0)], "SyringeB",
+                                  (loopM - 8.0, loopM + 8.0, sY - 8.0, mY + 8.0, cMov, cMov + 14.0)], "SyringeB",
                      "bracket on the syringe's post with the loops' moving clamps", (r"Syringe_",))
         self.BLoop = dict(L=Lb, Width=loopM - loopF)
         fh = A("Storage_X1_FarTie")["H1"] + 10.0                 # on standoffs, over the storage tower's two front ties
@@ -549,13 +563,13 @@ class Routes:
         fx, fy = leftIn + 27.0, 14.0
         over2 = mastTop + 8.0
         self.Add(Stretch("Mast, C motor", "", "fixed", Motor, 1.0, (frame, r"Route_mast"), note="up the mast and over into its loop",
-                 ties=["mast"]), [(15.0, -8.0, fh), (-5.0, -8.0, fh), (fx, fy, fh), (fx, fy, over2), (loopF, mY, over2), (loopF, mY, cFix)], 30.0)
+                 ties=["mast"]), [(15.0, -8.0, fh), (-5.0, -8.0, fh), (fx, fy, fh), (fx, fy, over2 + 22.0), (loopF, mY, over2 + 22.0), (loopF, mY, cFix)], 30.0)
         self.Add(Stretch("B motor lead", "", "fixed", Motor, 1.0, (frame, r"Syringe_B_motor"), note="down the left front post, along the "
                  "front lower member", ties=["left front post", "front lower member"]),
                  [(15.0, -8.0, fh), (-5.0, -8.0, fh), (fx, fy, fh), (fx, fy, 30.0), (bMotor["X0"] - 3.0, fy + 16.0, 30.0)], 30.0)
         self.Add(Stretch("B loop to C motor", "SyringeB", "fixed", Motor, 1.0, (r"Syringe_", r"Route_b_"), note="up left of the post and "
                  "the plunger drive's column", ties=["syringe post", "plunger drive's column"]),
-                 [(loopM, mY, cMov), (loopM, mY, cMov + 30.0), (loopM - 16.0, mY, cMov + 90.0), (loopM - 16.0, mY, cSwitch["H1"] + 60.0),
+                 [(loopM, mY, cMov), (loopM, mY, cMov + 30.0), (loopM - 30.0, mY, cMov + 100.0), (loopM - 30.0, mY, cSwitch["H1"] + 60.0),
                   (cMotor["X"], cMotor["Y0"] - 8.0, cMotor["H"])], 40.0)
         # signals: the left trunk behind the back center member, then forward on the left middle member under the parked lid
         tx, xT, xL = leftIn + 9.5, 40.0, 330.0
@@ -566,7 +580,7 @@ class Routes:
                  "has left", ties=["back center member, rear face"]), [(xL, by, bh), (xT, by, bh)])
         self.Add(Stretch("Left side", "", "fixed", Signal, 2.0, (frame,), note="down to the left middle member and forward on its inner "
                  "face, under the parked lid", ties=["left middle member, inner face"]),
-                 [(xT, by, bh), (tx, by, bh), (tx, by, midL["H"]), (tx, 95.0, midL["H"])], [30.0, 30.0])
+                 [(xT, by, bh), (tx, by, bh), (tx, by, midL["H"]), (tx, legY + 40.0, midL["H"])], [30.0, 30.0])
         railL, postBack = A("Frame_left_rail2040"), A("Frame_post_left_back")
         yx, yy = railL["X0"] - 8.4, postBack["Y0"] + 7.0         # on the left rail's outer face, behind the Y plate's place at Y0
         self.Add(Stretch("Y switch lead", "", "fixed", Signal, 1.0, (frame,), note="down past the corner plate, out between the left rear "
@@ -578,13 +592,13 @@ class Routes:
                  "forward to the gland P-VALVE in the left skin", ties=["back center member, rear face", "left lower member"]),
                  [(xT, by, bh), (xT - 20.0, by, bh), (xT - 50.0, by + 17.0, bh), (-64.0, by + 17.0, bh), (-64.0, by + 17.0, 190.0), (-64.0, gland["Y"], gland["H"] + 4.0),
                   (A("Enc_Skin_L_fixed")["X1"], gland["Y"], gland["H"])], 30.0)
-        self.Add(Stretch("Mast, C signals", "", "fixed", Signal, 1.0, (frame, r"Route_mast"), note="up beside the mast and over into its "
-                 "loop", ties=["left front post", "mast"]),
-                 [(tx, 95.0, midL["H"]), (tx, 26.7, midL["H"]), (tx + 19.0, 26.7, midL["H"] + 40.0), (tx + 19.0, 26.7, over2 - 18.0),
+        self.Add(Stretch("Mast, C signals", "", "fixed", Signal, 1.0, (frame, r"Route_mast"), note="up on the left rail's inner face to the "
+                 "end of the mast's arm and over into its loop", ties=["left rail, inner face", "end of the mast's arm"]),
+                 [(tx, legY + 40.0, midL["H"]), (tx, legY, midL["H"]), (tx, legY, over2 - 18.0),
                   (loopF, sY, over2 - 18.0), (loopF, sY, cFix)], 30.0)
         self.Add(Stretch("B switch lead", "", "fixed", Signal, 1.0, (frame, r"Syringe_B_switch"), note="behind the screen strip to the right of the motor lead, then along the front middle member's "
                  "inner face", ties=["front middle member, inner face"]),
-                 [(tx, 95.0, midL["H"]), (tx, 44.0, midL["H"]), (tx + 40.0, 36.0, midL["H"] + 44.0), (tx + 52.0, 4.0, midF["H"]), (bSwitch["X0"] - 28.0, 4.0, midF["H"]),
+                 [(tx, legY + 40.0, midL["H"]), (tx, 44.0, midL["H"]), (tx + 40.0, 36.0, midL["H"] + 44.0), (tx + 52.0, 4.0, midF["H"]), (bSwitch["X0"] - 28.0, 4.0, midF["H"]),
                   (bSwitch["X0"] - 3.0, bSwitch["Y0"] + 6.0, bSwitch["H"])], 25.0)
         self.Add(Stretch("B loop to C switches", "SyringeB", "fixed", Signal, 1.0, (r"Syringe_", r"Route_b_"), note="up beside the post; "
                  "C_MIN at the top, C_MAX and the tip cap's servo lower down", ties=["syringe post", "plunger drive's column"]),
@@ -689,15 +703,16 @@ class Routes:
         SP = "round 13 mm plug at the head's connector place"
         R = self.Runs.append
 
-        def Run(name, cable, src, dst, path, box="", end="", open_=(), cls=None):
-            R(dict(Name=name, Cable=cable, From=src, To=dst, Path=path, Box=box, End=end, Open=list(open_), Class=cls))
+        def Run(name, cable, src, dst, path, box="", end="", open_=(), cls=None, limit=""):
+            R(dict(Limit=limit, Name=name, Cable=cable, From=src, To=dst, Path=path, Box=box, End=end, Open=list(open_), Class=cls))
 
         Run("X motor", "FLEX5", "box UR", "X motor on the carriage", mot + ["X chain", "X motor lead"], gx, "motor plug",
             ["which way the motor's plug faces (photo)"])
         Run("Y1 motor (right)", "FLEX5", "box UR", "right Y motor", mot[:2] + ["Y1 motor lead"], gx, "motor plug")
         Run("Y2 motor (left), moving part", "FLEX5", "box UR", "inline connector on the Y arm", mot[:2], gx, "GX16-5 inline pair")
         Run("Y2 motor (left), beam part", "SLOT4", "inline connector on the Y arm", "left Y motor", ["Y2 motor lead"],
-            "GX16-5 inline pair, shield on pin 5", "motor plug, shield cut back", [])
+            "GX16-5 inline pair, shield on pin 5", "motor plug, shield cut back", [],
+            limit="24 AWG: at most 2 A peak (ASSUMED), so its driver at 1.5 A before the motor gets power")
         Run("Z motor", "FLEX5", "box UR", "Z motor's lead, right of the column",
             mot + ["X chain", "X to Z, motors", "Z chain", "Z motor lead"], gx, "inline connector",
             ["which way the Z motor's plug faces (photo): the lead passes a gap of 11 beside the motor"])
@@ -752,8 +767,7 @@ class Routes:
                         ("X to Z, motors", "X to Z, signals"): "the carriage's two screens",
                         ("X motor lead", "X to Z, signals"): "the carriage's first screen",
                         ("ODrive feed", "J11 serial link"): "the back lower member; nothing at the box and over the last 100 at the module",
-                        ("Mast, C motor", "Mast, C signals"): "the mast's screen strip",
-                        ("B motor lead", "Mast, C signals"): "the mast's screen strip",
+                        ("Mast, C motor", "B loop, signals"): "the mast's screen strip",
                         ("B motor lead", "B switch lead"): "the mast's screen strip down to h 225"}
         # room that must stay free: (name, box, why). Box places are the box's own, from its faces
         right, left, back = (self.At(n) for n in ("Box_Lower side, right", "Box_Upper side, left", "Box_Upper back"))
