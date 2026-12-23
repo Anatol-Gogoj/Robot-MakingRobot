@@ -11,7 +11,7 @@
 
 This sheet gives the open tasks for the machine. It tells you what to do and in which order.
 
-The tasks of August are complete, and their results are in [`RUN_SHEET_2026-08_results.md`](RUN_SHEET_2026-08_results.md). The spin coater went to its home position
+Most tasks of August are complete. Their results are in [`RUN_SHEET_2026-08_results.md`](RUN_SHEET_2026-08_results.md). Tasks 7, 9 and 10 are open. The spin coater went to its home position
 correctly in the tests of 2026-08-19. The firmware of August was merged on 2026-09-14 and installed on
 2026-09-17.
 
@@ -104,8 +104,15 @@ Read this section before you touch the machine.
     syringe (B) down before the first `G28`.** It writes `Move refused: syringe guard, X, Y or B not
     homed`. Send `G28` first. X right, Y back, B up and all Z moves still operate.
 13. **Look at the head before each `G28`.** `G28` moves the head up first. If the head is below the
-    syringe or its shelf, the head hits it. If X is to the left of about 300, clear the head first: move
-    the syringe up (B to 0), then Y to the back, then X to the right. These moves operate before a `G28`.
+    syringe or its shelf, the head hits it. If X is to the left of about 300, clear the head first:
+    - Send `G28 B`. Only the syringe moves, up to its switch. The lid stays where it is, and a `G28_LID_HELD`
+      line comes. With firmware from before issue #567, do not send `G28 B`: it opens the lid first. Use the
+      jog button of B in small steps, and look at the syringe.
+    - Then move Y to the back and X to the right, with the jog buttons or with relative moves in small steps:
+      `G91`, then `G1 Y-5 F600` again and again, then `G1 X5 F600`, and `G90` at the end. Nothing stops these
+      moves at the end of the axis: look at the machine. Do not use `G28 Y` or `G28 X` here.
+    - After a reset the firmware thinks that X, Y and B are at 0, so `G1 B0` and `G1 Y0` move nothing.
+    - Then send `G28`.
 14. **Do not run the Stamp block or `DemoProgram.gcode`** until the syringe is at its new place (issue
     #583) and the press heights are measured with a tape. The guard of issue #568 does not stop the Z
     column at the place where the syringe is now.
@@ -121,12 +128,12 @@ Three lanes exist. Do them one after the other: they use the same machine.
 | **A — ODrive** | 1 | Start now. |
 | **B — Firmware** | 5, 18, 19, 6 and 8, 7, 9, 10, 16, 17 | Start after Task 1 and "Install the firmware". |
 | **B, later** | 20, 21 | Only when the owner tells you to: Task 20 after pin 43 is wired, Task 21 for Gripper-B. |
-| **D — Shop** | 12, 13 | Start after Task 1. |
+| **D — Shop** | 12, 13 | Start after Task 1 and "Install the firmware". |
 
 Inside Lane B, do the tasks in the sequence of this sheet, which is the sequence of the table. Do not do Tasks 20 and 21 now. Tasks 18 and 19
 come early, because they test the guards that protect the machine in the other tasks.
 
-Tasks 2, 3, 4, 11, 14 and 15 are complete: [`RUN_SHEET_2026-08_results.md`](RUN_SHEET_2026-08_results.md). The task numbers did not change.
+Tasks 2, 3, 4, 11, 14 and 15 are closed: [`RUN_SHEET_2026-08_results.md`](RUN_SHEET_2026-08_results.md). The task numbers did not change.
 Tasks 6 and 8 passed in August. Do them again in a short form, because the firmware changed after that.
 
 ---
@@ -197,10 +204,13 @@ The build date is reliable only if the firmware was built from an empty build fo
 
 | The machine writes | The firmware is |
 |---|---|
-| `Cap:EMERGENCY_PARSER:0` | from before August 2026. Stop and tell the owner. |
+| `Cap:EMERGENCY_PARSER:0` | older than the firmware of 2026-08-12. Stop and tell the owner. |
 | `Cap:EMERGENCY_PARSER:1`, and `echo:Unknown command: "M756"` | older than issue #290 (December 2026). The firmware of 2026-09-17 is one of these. `G28` can also move the A axis and the syringe plunger. |
 | `echo:RMR_HOMEBITS: homed=` and 6 characters | of issue #290 or later. `G28` also moves the A axis. |
 | `echo:RMR_HOMEBITS: homed=` and 7 characters | of issue #393 or later. `G28` moves only Z, the lid, Y, B, the gripper and X. |
+
+The 7 characters do not show that the guards of issues #567, #568 and #576 are in the firmware. The build date
+and the version that Step I.1 recorded show that. Rules 10 to 12 and Tasks 18 and 19 need these guards.
 
 **Step 1.10** — Record the answer. Tell the owner before you start Lane B.
 
@@ -216,10 +226,11 @@ Do Task 1 first. Do this section when the owner tells you to install a newer fir
 > Remove all items from the chuck. Close the lid. The chuck must be stopped. The installation resets the
 > Mega, and the datum is lost.
 
-**Step I.1** — Get the newest `main`.
+**Step I.1** — Get the newest `main`. Record the line that the last command writes: it is the version that you
+install.
 
 ```bash
-git switch main && git pull --ff-only
+git switch main && git pull --ff-only && git log -1 --oneline
 ```
 
 **Step I.2** — Build the firmware. Start in the top folder of the repository. The first command empties the build
@@ -272,7 +283,8 @@ receive path for **every** command, not only for the spin coater commands.
 the lid opens, Y, then B, the gripper closes, then X. A, U and C must not move.
 
 **Step 5.2** — Move X, Y, Z and B with `G1`. Make sure that each axis moves the correct distance in
-the correct direction. Do not move C: it needs `G28 C`, which pulls the plunger fully back. Do not send
+the correct direction. Move Z only at X 385 and Y 0, and not lower than `G1 Z20`. Send `G1 Z0` before you
+move X or Y again. Do not move C: it needs `G28 C`, which pulls the plunger fully back. Do not send
 `G28 A` or `G28 U`. They are for the storage towers, which are not on the machine. The firmware then turns the motor for the full
 length of a tower (195 mm for A, 226 mm for U) before it stops. A mechanism that is still connected to that
 driver hits its end. Since issue #568, send `G1 X385 F6000` before you move B down, and keep Y at 0
@@ -502,11 +514,11 @@ these commands one at a time. Nothing must move and the lamp relay must not clic
 | `M42 P4 S1` | `UV refused: no motor power (...)` |
 | `M42 P4 S0` | `ok` only |
 
-**Step 20.4** — Release the E-stop and apply motor power again. `Motor power restored` must come. Send `G28`. It must
-operate as in Step 5.1.
+**Step 20.4** — Release the E-stop and apply motor power again. `Motor power restored` must come. Wait 30 seconds, so that
+the ODrive is ready. Send `G28`. It must operate as in Step 5.1.
 
 **Step 20.5** — Send `M280 P0 S90`. The board waits approximately 2 seconds in this command. In that time, push the E-stop
-and apply motor power again at once. `MOTOR POWER LOST` must come. Send `G1 X10 F600`: it must be refused. Send `G28`.
+and apply motor power again at once. `MOTOR POWER LOST` must come. Send `G1 X10 F600`: it must be refused. Wait 30 seconds. Send `G28`.
 If you cannot do this in 2 seconds, record that and continue.
 
 **Step 20.6** — Look for a false loss. Send the program of Step 5.4 again and again for 5 minutes. Then move Z and B between 0 and 20 at
@@ -527,6 +539,16 @@ be at the E-stop.
 > **CAUTION — DAMAGE TO EQUIPMENT**
 > With the X switch at its place for Gripper-A, Gripper-B hits the left side of the frame before the switch
 > operates. Do not define `RMR_X_SWITCH_MOVED` before Step 21.3 is complete.
+
+Before you start, make sure that all of these are correct. If one is not, stop and tell the owner.
+- The work of issue #583 is complete: the syringe is at its new place. The firmware for Gripper-B does not build with
+  `RMR_SYRINGE_PLACE_TODAY`.
+- Both pages have the new head and the new place too (`KEEPOUT.head`, `SYRINGE.place`).
+- The Z crash switch of Gripper-B is connected to pin 66 and is closed. If it is open, `G28` stops after Z with
+  `Home refused: Z crash switch open`.
+
+If a Z crash stop or a motor-power loss occurs before Step 21.4, `G28` alone does not permit moves again, because it
+includes X. Send `G28 Y Z B`.
 
 **Step 21.1** — Install the firmware for Gripper-B without `RMR_X_SWITCH_MOVED`. Put the head in the middle of the
 machine by hand. Send `G28`. Z, the lid, Y and B must go to their home positions. X and servo 0 must not move.
@@ -562,7 +584,7 @@ Before each `M750`, send `G28`. When it is complete, send `M280 P1 S115` to clos
 **Step 6.2** — Wait until the chuck has stopped. Disconnect in the UI and connect again. Marlin must start.
 The chuck must stay stopped.
 
-**Step 6.3** — Send `G28`, `M752` and `M751`. `M752` must end with `OK: FRAME_REFERENCED`, and `M751` with
+**Step 6.3** — Send `G28`, `M280 P1 S115`, `M752` and `M751`. `M752` must end with `OK: FRAME_REFERENCED`, and `M751` with
 `OK: HOME_SET`.
 
 **Step 8.1** — Send `M750 S1000 D10 A3 C3 H1`. It must end with `OK: CYCLE_COMPLETE`.
@@ -709,6 +731,9 @@ chuck by hand a few turns. Send `M752`. Make sure that it writes `STATE:HOME_SET
   `ERR: Fallback home failed — manual intervention required` come instead. Record which one, and
   the time from `STATE:INDEX_SEARCH_ACTIVE` to `DATA: HomePos=`.
 - The last line is `ERR: CYCLE_COMPLETE_NO_HOME`.
+
+> **HOLD**
+> Do not do Step 16.5 until the owner tells you to do it. It is the same test as Steps 7.4 to 7.7.
 
 **Step 16.5** — Make a failed search: disconnect the index wire of the encoder. Send `M752`. Make
 sure that it ends with `ERR: INDEX_HOME_FAILED` and that the datum does not change. Send `M751`.

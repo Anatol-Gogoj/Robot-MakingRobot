@@ -203,7 +203,7 @@ Several stock RAMPS pins are reassigned to free GPIOs for the auxiliary motors (
 - All temperature sensors disabled (`TEMP_SENSOR_* 0`): there are no heaters on this machine
 - `EXTRUDE_MINTEMP 0`: moot with `EXTRUDERS 0`, since there is no E axis and no cold-extrusion check
 - `INVERT_Z_DIR`, `INVERT_I_DIR`, `INVERT_J_DIR` and `INVERT_K_DIR` all `true`. Z and J were verified by physical testing. K (syringe) is flipped so that `-C` homes toward the open end, which still needs checking on first use. I was verified only on the retired filter feeder: for the cartridge tower it is not confirmed, and neither is `INVERT_U_DIR false`
-- Custom homing order: Z → lid open (30°) → Y → J (Syr.Ht) → gripper close (90°) → X. The towers U and I and the syringe K follow, each only when the `G28` names it (`U`, `A`, `C`)
+- Custom homing order: Z → lid open (30°) → Y → J (Syr.Ht) → gripper close (90°, Gripper-A only) → X. The towers U and I and the syringe K follow, each only when the `G28` names it (`U`, `A`, `C`)
 - `DEACTIVATE_SERVOS_AFTER_MOVE` with a 2-second hold, to prevent servo jitter
 - `EEPROM_SETTINGS` disabled: runtime tuning is lost on every reset (see Runtime Tuning below)
 
@@ -321,7 +321,7 @@ Connect with the included `RMR_Controller.html` or `RMR_Touch.html` web UI, Pron
 ### Startup Sequence
 
 ```gcode
-G28              ; home X Y Z B: Z → lid open → Y → B → gripper close → X (not the syringe, not A or U)
+G28              ; home X Y Z B: Z → lid open → Y → B → gripper close (Gripper-A) → X (not the syringe, not A or U)
 G28 C            ; home the syringe only: retracts the plunger fully (syringe swap only)
 ```
 
@@ -338,7 +338,9 @@ Feedrates are in mm/min. Maximums: X 24000, Y 20000, Z 3000.
 
 The firmware refuses a move that would drive the X beam or the head into the lowered syringe (`Move refused:
 syringe guard, ...`), and before the first `G28` any move that lowers X, raises Y or raises B. To get out: B to 0,
-then Y back, then X right. X homes only with Y at the rear and the syringe up, so use `G28` or `G28 X Y B`. Details
+then Y back, then X right. Before the first `G28`, raise the syringe with
+`G28 B`, then move Y and X with the jog buttons or relative moves (`G91`): after a reset the firmware takes X, Y and B
+as 0, so `G1 B0` moves nothing. X homes only with Y at the rear and the syringe up, so use `G28` or `G28 X Y B`. Details
 are in `claude.md`, gotcha 34.
 
 ### Driving Auxiliary Motors

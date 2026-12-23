@@ -3495,7 +3495,7 @@ function homeRefusedRx(line) {
   const msg = (xOnly ? 'the firmware did not home X: ' : 'the firmware refused G28: ') + why;
   logErr('Homing: ' + msg);
   showToast((xOnly ? 'X home' : 'G28') + ' refused: ' + why, 'error');
-  seqFault(msg);
+  seqFault(msg, !crash && !xOnly);   // without motor power nothing moved, so a finished layer gets no flag
   if (own && progRunning) { logErr('Program halted: ' + msg); progStop(); }
   return true;
 }
@@ -4072,7 +4072,7 @@ function lidTrackTx(cmd) {
     if (/^M280(?!\d)/.test(u)) {   // Marlin also takes M280P1S115, with no spaces
       const p = u.slice(4).match(/P(\d+)/), s = u.slice(4).match(/S(-?\d+)/);
       if (p && +p[1] === 1 && s && +s[1] >= 0) lidLastDeg = +s[1];   // a negative S detaches the servo (M280.cpp)
-    } else if (/^G28(?!\d)/.test(u) && !/O/.test(u.slice(3))) { lidBeforeG28 = lidLastDeg; lidLastDeg = LID_HOME_DEG; }
+    } else if (/^G28(?!\d)/.test(u)) { lidBeforeG28 = lidLastDeg; if (!/O/.test(u.slice(3))) lidLastDeg = LID_HOME_DEG; }
   });
 }
 // --- Keep-out mirror (ADR-0023, #285) ---

@@ -192,6 +192,9 @@ fresh({ power: false }); el('homeAll').checked = true; if (el('homeSpin')) el('h
 }
 fresh({ power: false });
 ok('a program halts before its next line', haltedAfter(await program('G28', 'M42 P42 S1'), 'G28', /Program halted: .*refused G28: no motor power/), wire);
+fresh({ power: false });
+ev('sendCmd')('G28 O'); await quiet();
+ok("a refused G28 O leaves the tracked lid angle alone", ev('lidLastDeg') === 115, ev('lidLastDeg'));
 other('G28');
 {
   const sent = ev('lidLastDeg');
@@ -281,7 +284,8 @@ console.log('\n8  Run Log: a refusal opens no layer and flags none');
   const before = JSON.stringify(layers()[0].cure);
   fresh({ power: false }); el('seqSpinRPM').value = '100'; await block('spin');
   fresh({ power: false }); await block('uv');
-  ok('a refused spin and a refused lamp leave it as it was', layers().length === 1 && flags().length === 0 && JSON.stringify(layers()[0].cure) === before, [layers(), before]);
+  fresh({ power: false }); el('homeAll').checked = true; await block('homing');
+  ok('a refused spin, lamp and G28 leave it as it was', layers().length === 1 && flags().length === 0 && JSON.stringify(layers()[0].cure) === before, [layers(), before]);
   log.setLogging(false);
 }
 
