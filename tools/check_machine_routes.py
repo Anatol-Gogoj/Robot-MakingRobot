@@ -898,7 +898,9 @@ def Report(R, Mr, rows, tests, st, seconds, near, regions):
           (": " + "; ".join(hit)) if hit else (": " + "; ".join(run["Open"])) if run["Open"] else ""))
     P("")
     usb = sum(R.Stretches[k].Length for r in R.Runs if r["Cable"] == "USB" for k in r["Path"])
-    P("Camera USB: %.0f of its %.0f limit used on the moving part" % (usb, Mr.UsbLimit))
+    usbCut = sum(r["Cut"] for r in R.Runs if r["Cable"] == "USB")
+    P("Camera USB: route %.0f, cut to %.0f; %.0f of its %.0f limit are left for the fixed part to the Pi" % (
+        usb, usbCut, Mr.UsbLimit - usbCut, Mr.UsbLimit))
     n = {v: sum(1 for x in verdicts.values() if x == v) for v in ("PASS", "OPEN", "FAIL")}
     P("%d runs: %d pass, %d open, %d fail. Search time %.0f s over all shares" % (len(R.Runs), n["PASS"], n["OPEN"], n["FAIL"], seconds))
     P("Every length also rests on the tape readings of issue 583")

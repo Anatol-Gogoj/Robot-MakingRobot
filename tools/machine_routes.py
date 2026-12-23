@@ -50,9 +50,9 @@ Cables = {
                  Tag="ASSUMED", Source="docs/BOM_ORDER.md, green silicone jumper along each moving run; OD and radii ASSUMED"),
     "PE12F": dict(Name="12 AWG green THHN wire", OD=3.3, Move=None, Loop=None, Fixed=13.0, Kg=0.04,
                   Tag="ASSUMED", Source="the control box's green 12 AWG THHN; OD 3.3, fixed radius 4 x d ASSUMED"),
-    "SLOT4": dict(Name="4 x 22 AWG motor lead that lies in a 2020 slot", OD=5.5, Move=None, Loop=None, Fixed=22.0, Kg=0.05,
-                  Tag="ASSUMED", Source="no part chosen: at most 5.5 OD, to lie in the beam's 6.2 slot under a slot cover; the closed, grounded "
-                  "slot is its shield"),
+    "SLOT4": dict(Name="4 x 24 AWG, shielded, thin enough for a 2020 slot", OD=5.5, Move=55.0, Loop=44.0, Fixed=27.5, Kg=0.045,
+                  Tag="DATASHEET", Source="igus CF240.02.04 (4 x 0.25), the sheet of SENS4: OD 5.5 at most; 10, 8 and 5 x d; 45 kg/km. An "
+                  "example, not an order. It lies in the beam's 6.2 slot; Belden 8723 is thinner, but its bends of 41 to 44 do not fit here"),
     "FEED14": dict(Name="2 x 14 AWG twisted pair, 24 V", OD=6.0, Move=None, Loop=None, Fixed=24.0, Kg=0.07,
                    Tag="ASSUMED", Source="docs/BOM_ORDER.md, red and blue 14 AWG THHN; OD of the twisted pair ASSUMED"),
     "PTFE": dict(Name="PTFE tube 4 x 2 mm", OD=4.0, Move=32.0, Loop=32.0, Fixed=32.0, Kg=0.02,
@@ -463,12 +463,12 @@ class Routes:
                   (878.0, beam["Y0"] - 14.0, beam["H1"] - 6.0), (888.0, beam["Y0"] - 14.0, overM + 11.0),
                   (sigX - 13.0, beam["Y0"] - 14.0, overM + 11.0), (sigX - 13.0, yMovS, hMov)], [25.0, 25.0, 25.0, 25.0])
         self.Add(Stretch("Y2 motor lead", "GantryY", "fixed", Motor, 1.5, (r"Gantry_X_beam", r"Gantry_Y_", r"Route_y_arm"),
-                 note="over the left Y plate, in the rear lower slot of the beam, inline connector at its right end",
+                 note="behind the left Y plate, in the rear lower slot of the beam up to X 840, then up behind the beam and over the arm",
                  ties=["left Y plate", "beam slot, slot cover"]),
-                 [(y2["X"], y2["Y1"] + 5.0, y2["H"]), (y2["X"], y2["Y1"] + 5.0, beam["H1"] + 14.0),
-                  (beam["X0"] + 14.0, y2["Y1"] + 5.0, beam["H1"] + 14.0), (beam["X0"] + 40.0, beam["Y1"] + 5.0, beam["H0"] + 10.0), (beam["X0"] + 90.0, slotB, beam["H0"] + 10.0),
+                 [(y2["X"], y2["Y1"] + 5.0, y2["H"]), (y2["X"], beam["Y1"] + 43.0, beam["H0"] + 6.0),
+                  (beam["X0"] + 8.0, beam["Y1"] + 43.0, beam["H0"] + 10.0), (beam["X0"] + 60.0, slotB, beam["H0"] + 10.0),
                   (846.0, slotB, beam["H0"] + 10.0), (862.0, cy + 37.0, beam["H0"] + 4.0), (864.0, cy + 37.0, over3),
-                  (motX - 11.0, cy + 37.0, over3), (motX - 11.0, yMovM, over3), (motX - 11.0, yMovM, hMov)], 22.0)
+                  (motX - 11.0, cy + 37.0, over3), (motX - 11.0, yMovM, over3), (motX - 11.0, yMovM, hMov)], 27.5)
         self.Add(Stretch("Y1 motor lead", "GantryY", "fixed", Motor, 1.5, (r"Gantry_Y_", r"Route_y_arm"),
                  note="up behind the right Y motor and over it, under the arm", ties=["Y arm"]),
                  [(motX + 14.0, y1["Y1"] + 5.0, y1["H"]), (motX + 14.0, y1["Y1"] + 5.0, hMov + 34.0), (motX + 14.0, yMovM, hMov + 34.0),
@@ -510,7 +510,7 @@ class Routes:
                  ties=["Z top plate"]), [(zx, zy - 16.0, zClamp), (zx, zy - 16.0, zClamp - 60.0)], 30.0)
         self.Add(Stretch("Z switch lead", "HeadZ", "fixed", Signal, 1.0, (r"Head_Z_", r"Route_z_clamp"),
                  note="to the switch on the column's right face; its height is not measured", ties=["column"]),
-                 [(zx - 12.0, zy + 6.0, zClamp - 6.0), (zx - 12.0, zy + 6.0, 640.0), (column["X1"] + 5.0, column["Y"], 590.0)], 25.0)
+                 [(zx - 12.0, zy + 6.0, zClamp - 6.0), (zx - 12.0, zy + 6.0, 640.0), (column["X1"] + 9.0, column["Y"], 590.0), (column["X1"] + 9.0, column["Y"], 520.0)], 25.0)
 
         # ============================================================ the syringe tower: motors by the front, signals by the left
         bMotor, bSwitch, post = A("Syringe_B_motor"), A("Syringe_B_switch"), A("Syringe_post_2040")
@@ -530,8 +530,9 @@ class Routes:
             self.Loop(key, "", cls, lambda a, b, y=y: (a, y, b), lambda u: (loopF, cFix, -math.pi / 2),
                       lambda u: (loopM, cMov - u, math.pi / 2), True, Lb, "B", bSpan, None,
                       (r"Route_mast", r"Route_b_"), "hangs between the mast and the syringe's post, left of the post")
-        self.Bracket("mast_screen", (leftIn + 20.0, leftIn + 42.0, 18.4, 19.6, 385.0, 580.0), "", "aluminum strip on the mast between the "
-                     "motor cable in front of it and the signals behind it", (r"Route_mast",))
+        self.Bracket("mast_screen", [(leftIn + 20.0, leftIn + 42.0, 18.8, 20.0, 385.0, 580.0), (leftIn, leftIn + 42.0, 18.8, 20.0, 225.0, 385.0)],
+                     "", "aluminum strip on the mast and on the left front post, between the motor cables in front of it and the signals "
+                     "behind it", (r"Route_mast", r"Frame_left"))
         self.Bracket("mast_arm", [(leftIn, leftIn + 20.0, 20.0, mY + 12.0, cFix, cFix + 20.0),
                                   (leftIn + 20.0, loopF + 8.0, sY - 8.0, mY + 12.0, cFix, cFix + 4.0)], "", "2020 arm on the mast with the "
                      "loops' fixed clamps", (r"Route_mast",))
@@ -581,9 +582,9 @@ class Routes:
                  "loop", ties=["left front post", "mast"]),
                  [(tx, 95.0, midL["H"]), (tx, 26.7, midL["H"]), (tx + 19.0, 26.7, midL["H"] + 40.0), (tx + 19.0, 26.7, over2 - 18.0),
                   (loopF, sY, over2 - 18.0), (loopF, sY, cFix)], 30.0)
-        self.Add(Stretch("B switch lead", "", "fixed", Signal, 1.0, (frame, r"Syringe_B_switch"), note="along the front middle member's "
+        self.Add(Stretch("B switch lead", "", "fixed", Signal, 1.0, (frame, r"Syringe_B_switch"), note="behind the screen strip to the right of the motor lead, then along the front middle member's "
                  "inner face", ties=["front middle member, inner face"]),
-                 [(tx, 95.0, midL["H"]), (tx, 34.0, midL["H"]), (tx, 4.0, midL["H"] + 42.0), (tx + 36.0, 4.0, midF["H"]), (bSwitch["X0"] - 28.0, 4.0, midF["H"]),
+                 [(tx, 95.0, midL["H"]), (tx, 44.0, midL["H"]), (tx + 40.0, 36.0, midL["H"] + 44.0), (tx + 52.0, 4.0, midF["H"]), (bSwitch["X0"] - 28.0, 4.0, midF["H"]),
                   (bSwitch["X0"] - 3.0, bSwitch["Y0"] + 6.0, bSwitch["H"])], 25.0)
         self.Add(Stretch("B loop to C switches", "SyringeB", "fixed", Signal, 1.0, (r"Syringe_", r"Route_b_"), note="up beside the post; "
                  "C_MIN at the top, C_MAX and the tip cap's servo lower down", ties=["syringe post", "plunger drive's column"]),
@@ -696,7 +697,7 @@ class Routes:
         Run("Y1 motor (right)", "FLEX5", "box UR", "right Y motor", mot[:2] + ["Y1 motor lead"], gx, "motor plug")
         Run("Y2 motor (left), moving part", "FLEX5", "box UR", "inline connector on the Y arm", mot[:2], gx, "GX16-5 inline pair")
         Run("Y2 motor (left), beam part", "SLOT4", "inline connector on the Y arm", "left Y motor", ["Y2 motor lead"],
-            "GX16-5 inline pair", "motor plug", ["a 4 x 22 AWG lead of at most 5.5 OD is not chosen"])
+            "GX16-5 inline pair, shield on pin 5", "motor plug, shield cut back", [])
         Run("Z motor", "FLEX5", "box UR", "Z motor's lead, right of the column",
             mot + ["X chain", "X to Z, motors", "Z chain", "Z motor lead"], gx, "inline connector",
             ["which way the Z motor's plug faces (photo): the lead passes a gap of 11 beside the motor"])
@@ -712,7 +713,7 @@ class Routes:
             "switch plug", ["the switch's place on the rail (photo, +-4)"])
         Run("Z limit switch", "PAIR1", "box UB", "switch on the column's right face",
             sig + ["X chain", "X to Z, signals", "Z chain", "Z switch lead"], m12, "switch plug",
-            ["the switch's height on the column (issue #542's photo)"])
+            ["the switch's size on the column (photo of issue #583): its board's top is at about h 517 at Z0, and h 480 to 520 is kept free for 20 to the right"])
         for name, cable in (("Gripper servo", "FLEX5"), ("Head light", "SENS4"), ("Crash switch", "PAIR1")):
             Run(name, cable, "box UB", "head connector place", sig + toHead, m12, SP,
                 ["the head's adapter (issue #542) is not designed, so its connector place is ASSUMED"])
@@ -746,12 +747,14 @@ class Routes:
             ["the valve's place outside the left skin and its thread (issue #251)"])
         # motor and signal cables less than 42 apart need a bonded aluminum part between them (control box lead)
         self.Screens = {("Beam lane, motors", "Beam lane, signals"): "the lane shelf", ("Beam lane, motors", "X switch lead"): "the beam's top wall",
-                        ("Y2 motor lead", "X switch lead"): "the beam itself: each in its own covered slot",
-                        ("Y2 motor lead", "Beam lane, signals"): "the beam's covered slot",
+                        ("Y2 motor lead", "X switch lead"): "the beam itself, where each is in its own slot",
+                        ("Y2 motor lead", "Beam lane, signals"): "the beam's slot up to X 840; nothing beyond it, both are shielded",
                         ("X to Z, motors", "X to Z, signals"): "the carriage's two screens",
                         ("X motor lead", "X to Z, signals"): "the carriage's first screen",
                         ("ODrive feed", "J11 serial link"): "the back lower member; nothing at the box and over the last 100 at the module",
-                        ("Mast, C motor", "Mast, C signals"): "the mast's screen strip"}
+                        ("Mast, C motor", "Mast, C signals"): "the mast's screen strip",
+                        ("B motor lead", "Mast, C signals"): "the mast's screen strip",
+                        ("B motor lead", "B switch lead"): "the mast's screen strip down to h 225"}
         # room that must stay free: (name, box, why). Box places are the box's own, from its faces
         right, left, back = (self.At(n) for n in ("Box_Lower side, right", "Box_Upper side, left", "Box_Upper back"))
         x0, y0, h0b = right["X1"], back["Y0"] - 457.0, right["H0"]
