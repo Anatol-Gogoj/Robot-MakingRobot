@@ -1,0 +1,237 @@
+21-00_Thickness_gauge_fixture_v01: desk fixture of the double-reflection thickness gauge (issue 558)
+NOT FOR PRINT: nothing is bought, and the sizes marked ASSUMED or MODEL below are not measured on real parts.
+Incidence 56 deg. Along the laser arm: lens mount 94.48 to 102.78, polarizer wheel from 108.2, laser 120.4 to 178.4, its strain relief to 191.4. Along the camera arm: lens 75.0, sensor 112.5, end 150.1.
+Assembled size 300 x 102 x 146.
+Optics (every design number from tools/thickness_gauge_calc.py; measured on the solids)
+  ok   the base's 2 tilt pin holes are on the line's axis (y, at the film's top surface)
+  ok   the laser arm's tilt pin holes are on the same axis
+  ok   tilt -2 deg: incidence 54.0 deg, the beam's axis meets the film 0.0000 mm from the pins' axis
+  ok   tilt +0 deg: incidence 56.0 deg, the beam's axis meets the film 0.0000 mm from the pins' axis
+  ok   tilt +2 deg: incidence 58.0 deg, the beam's axis meets the film 0.0000 mm from the pins' axis
+  ok   the camera arm's axis is at 56.0 deg and meets the film at the same point
+  ok   its pin holes match the base's (0.0000 mm); 35.8 mm apart, so 0.1 mm of hole error is 0.16 deg
+  ok   the cylindrical lens (f 100) puts the waist 0.000 mm from the film with 1.0 of the 2.0 mm of shims in front
+  ok   the shims move it +-1.0 mm in 0.5 steps. The lens's focal length may be +-1.0 off, and red light focuses 0.33 farther (n 1.5168 at 588 nm, 1.5151 at 635 nm): at most 0.33 is left, against a Rayleigh range of +-0.96
+  ok   the camera lens is 5.5 mm deep in its holder's thread with the 20 mm spacer (needs 4)
+  ok   the spacers of 12, 16, 20, 24 mm suit a lens whose barrel ends 6.5 to 25.5 behind its principal plane (ASSUMED 12; the maker's drawing was not read)
+  ok   sensor at 112.5 from the film: working distance 75.0 + image distance 37.5 at M 0.50; the sled moves it +-4
+  ok   field 7.68 along the line (line 2.9 long) x 4.80 across: the 1 mm slab's lines are 0.76 apart, a 70 um layer's 0.053
+  ok   the laser may point 5 mrad off its body: turning it for power moves the line up to 0.50 mm, inside the field's half height 2.40; set the power before the height mark
+Lens axis against the spot, across the lines (nominal 0). Every error is ASSUMED, but the laser's pointing (its drawing)
+       +-0.35  printed pin holes, 0.10 at each pin
+       +-0.17  play of the camera arm on its pins, 0.05
+       +-0.10  tube wall and sled, 0.10
+       +-0.05  board on its M2 screws, holes 2.1
+       +-0.10  lens holder on the board, 0.10
+       +-0.05  lens in its thread, 0.05
+       +-0.41  lens tilt, the sled's four posts 0.10 out of flat over 28
+       +-0.42  lens tilt, spacer and holder 0.05 out of parallel over 13.5
+       largest shares: lens tilt, spacer and holder 0.05 out of parallel over 13.5; lens tilt, the sled's four posts 0.10 out of flat over 28; printed pin holes, 0.10 at each pin
+       the lens's axis: +-0.72 as a root sum of squares, +-1.65 with all at their worst
+       +-0.50  the line itself: the laser's pointing, 5 mrad
+       +-0.15  the line itself: cylindrical lens in its pocket
+  ok   lens axis to lines: +-0.89 as a root sum of squares, +-2.30 at the worst. THE PRINTS DO NOT HOLD THE WANTED 0.5: center the lines with the stage height. It moves them 1.66 mm per mm: 1.49 with the 0.9 up, 2.49 with the 1.5 down. That is enough for the root sum of squares, NOT for the worst case
+       with the 1 mm slab 1.0 of the way down is used already, so 0.83 of line shift is left that way
+       the price: the film moves 1.79 mm along the beam per mm of height, off the waist. At the root sum of squares (0.54 of height) the
+       line gets 1.41 times as wide; the lens's shims can bring the waist back
+       center first, then focus: the stage also moves the lines 0.67 mm per mm along the view. The picture's middle is not the
+       lens's axis: a sensor 0.15 off behind the lens puts them 0.30 mm apart on the film
+Scales
+  ok   polarizer: marks every 5 deg on the wheel's flat rear face, a vernier of 10 over 45 deg on the tail's flat lip: 0.5 deg per step
+       one step is 0.22 mm where the two scales meet: read it square on, and take the reading as good to about 0.5 deg until a
+       printed wheel has been checked. A direct mark every 0.5 deg would be as close, too fine for a 0.4 mm nozzle
+  ok   the notch shows the wheel's face over +-24 deg, the vernier needs +-22.5; the scale reads +-27.5 deg, the study needs 0 to 10
+  ok   stands by itself: center of mass at x -11 (base printed one third full: x -14) over the plate from -98 to 100
+Print parts (black PETG, 0.4 mm nozzle; NOT FOR PRINT until the bought parts are measured)
+  ok   control: the overhang test flags a flat ledge and a cone leaning 47 deg, and passes one leaning 44
+  ok   Base         198.0 x 102.0 x  92.4, 285.1 cm^3,  20148 mm^2 on the bed, one solid True, steepest overhang 46 deg from straight down, 0.0 mm^2 past 45
+  ok   LaserArm      66.0 x  66.0 x 126.4, 162.2 cm^3,    245 mm^2 on the bed, one solid True, steepest overhang 45 deg from straight down, 0.0 mm^2 past 45
+  ok   LaserTail     66.0 x  66.0 x  53.0,  40.2 cm^3,   3816 mm^2 on the bed, one solid True, steepest overhang 45 deg from straight down, 0.0 mm^2 past 45
+  ok   PolWheel      60.0 x  60.0 x  10.0,  21.5 cm^3,   2609 mm^2 on the bed, one solid True, steepest overhang 90 deg from straight down, 0.0 mm^2 past 45
+  ok   FilmRetainer  30.0 x  52.0 x   3.2,   4.0 cm^3,   1258 mm^2 on the bed, one solid True, steepest overhang 90 deg from straight down, 0.0 mm^2 past 45
+  ok   LaserCollar   34.0 x  34.0 x   8.0,   6.4 cm^3,    809 mm^2 on the bed, one solid True, steepest overhang 90 deg from straight down, 0.0 mm^2 past 45
+  ok   Shim05        25.2 x  25.2 x   0.5,   0.1 cm^3,    119 mm^2 on the bed, one solid True, steepest overhang 90 deg from straight down, 0.0 mm^2 past 45
+  ok   Shim10        25.2 x  25.2 x   1.0,   0.1 cm^3,    119 mm^2 on the bed, one solid True, steepest overhang 90 deg from straight down, 0.0 mm^2 past 45
+  ok   CameraArm     42.0 x  42.0 x 125.1, 104.5 cm^3,   1234 mm^2 on the bed, one solid True, steepest overhang 46 deg from straight down, 0.0 mm^2 past 45
+  ok   CameraSled    35.0 x  35.0 x  24.0,  10.0 cm^3,    589 mm^2 on the bed, one solid True, steepest overhang 45 deg from straight down, 0.0 mm^2 past 45
+  ok   CameraCap     42.0 x  42.0 x   9.5,  12.3 cm^3,   1645 mm^2 on the bed, one solid True, steepest overhang 45 deg from straight down, 0.0 mm^2 past 45
+  ok   Spacer12      13.5 x  26.0 x  12.0,   2.0 cm^3,    166 mm^2 on the bed, one solid True, steepest overhang 46 deg from straight down, 0.0 mm^2 past 45
+  ok   Spacer16      13.5 x  26.0 x  16.0,   2.8 cm^3,    166 mm^2 on the bed, one solid True, steepest overhang 46 deg from straight down, 0.0 mm^2 past 45
+  ok   Spacer20      13.5 x  26.0 x  20.0,   3.5 cm^3,    166 mm^2 on the bed, one solid True, steepest overhang 46 deg from straight down, 0.0 mm^2 past 45
+  ok   Spacer24      13.5 x  26.0 x  24.0,   4.2 cm^3,    166 mm^2 on the bed, one solid True, steepest overhang 46 deg from straight down, 0.0 mm^2 past 45
+  ok   Stage        116.0 x 100.0 x   8.6,  43.9 cm^3,   6782 mm^2 on the bed, one solid True, steepest overhang 90 deg from straight down, 0.0 mm^2 past 45
+  ok   Hood          72.0 x  61.0 x  51.8,  28.5 cm^3,   3384 mm^2 on the bed, one solid True, steepest overhang 90 deg from straight down, 0.0 mm^2 past 45
+  ok   Gate          44.5 x  58.0 x  13.0,   8.6 cm^3,   2561 mm^2 on the bed, one solid True, steepest overhang 90 deg from straight down, 0.0 mm^2 past 45
+  ok   LensClampRing  38.0 x  38.0 x   2.0,   1.5 cm^3,    740 mm^2 on the bed, one solid True, steepest overhang 90 deg from straight down, 0.0 mm^2 past 45
+       LaserArm stands on the ends of its two cheeks: print it with a wide brim
+Screws and inserts (kit sizes; engagement counted on the insert's thread)
+  ok   Lock screw               M4 x 12   engagement 4.8 of 6.0, reached with everything fitted
+  ok   Camera arm screw 1 -y    M4 x 12   engagement 5.8 of 6.0, reached with everything fitted
+  ok   Camera arm screw 2 -y    M4 x 12   engagement 5.8 of 6.0, reached with everything fitted
+  ok   Camera arm screw 1 +y    M4 x 12   engagement 5.8 of 6.0, reached with everything fitted
+  ok   Camera arm screw 2 +y    M4 x 12   engagement 5.8 of 6.0, reached with everything fitted
+  ok   Tilt screw               M4 x 30   engagement 6.0 of 6.0, reached with everything fitted
+  ok   Tail screw 1             M4 x 12   engagement 5.0 of 6.0, reached with everything fitted
+  ok   Tail screw 2             M4 x 12   engagement 5.0 of 6.0, reached with everything fitted
+  ok   Tail screw 3             M4 x 12   engagement 5.0 of 6.0, reached with everything fitted
+  ok   Tail screw 4             M4 x 12   engagement 5.0 of 6.0, reached with everything fitted
+  ok   Lens clamp 1             M2 x 6    engagement 3.0 of 3.0, reached before the next part goes on
+  ok   Lens clamp 2             M2 x 6    engagement 3.0 of 3.0, reached before the next part goes on
+  ok   Lens clamp 3             M2 x 6    engagement 3.0 of 3.0, reached before the next part goes on
+  ok   Film screw -y            M2 x 4    engagement 2.9 of 3.0, reached before the next part goes on
+  ok   Film screw +y            M2 x 4    engagement 2.9 of 3.0, reached before the next part goes on
+  ok   Polarizer lock           M2 x 10   engagement 3.0 of 3.0, reached with everything fitted
+  ok   Laser lock               M2 x 8    engagement 3.0 of 3.0, reached with everything fitted
+  ok   Collar screw             M2 x 12   engagement 3.0 of 3.0, reached with everything fitted
+  ok   Sled clamp               M4 x 10   engagement 5.9 of 6.0, reached with everything fitted
+  ok   Focus screw              M4 x 30   engagement 4.9 of 6.0, reached with everything fitted
+  ok   Board screw 1            M2 x 6    engagement 3.0 of 3.0, reached before the next part goes on
+  ok   Board screw 2            M2 x 6    engagement 3.0 of 3.0, reached before the next part goes on
+  ok   Board screw 3            M2 x 6    engagement 3.0 of 3.0, reached before the next part goes on
+  ok   Board screw 4            M2 x 6    engagement 3.0 of 3.0, reached before the next part goes on
+  ok   Holder screw -y          M2 x 8    engagement 3.0 of 3.0, reached before the next part goes on
+  ok   Spacer screw -y          M2 x 6    engagement 3.0 of 3.0, reached before the next part goes on
+  ok   Cap screw -y             M2 x 6    engagement 2.5 of 3.0, reached with everything fitted
+  ok   Holder screw +y          M2 x 8    engagement 3.0 of 3.0, reached before the next part goes on
+  ok   Spacer screw +y          M2 x 6    engagement 3.0 of 3.0, reached before the next part goes on
+  ok   Cap screw +y             M2 x 6    engagement 2.5 of 3.0, reached with everything fitted
+  ok   Stage screw 1            M4 x 25   engagement 5.1 of 6.0, reached with everything fitted
+  ok   Stage screw 2            M4 x 25   engagement 5.1 of 6.0, reached with everything fitted
+  ok   Stage screw 3            M4 x 25   engagement 5.1 of 6.0, reached with everything fitted
+  ok   every insert has at least 1.2 of plastic around it (needs 1.2)
+  ok   tilt -2: the tilt screw goes -2.43 mm and stands on its pin -0.98 off its own axis (flat tip r 1.5)
+  ok   tilt +2: the tilt screw goes +2.46 mm and stands on its pin 0.89 off its own axis (flat tip r 1.5)
+       the tilt screw's 0.7 mm pitch is 0.57 deg per turn
+  ok   stage at its lowest: the screw tips end 0.5 above the desk
+  ok   stage springs 12.5 to 14.9 long (solid 9.1), 8.4 to 10.4 N each: an ESTIMATE from the kit's label
+States: tilt -2, 0, +2 deg; stage 1.5 down, nominal, 0.9 up; sled +-4
+  ok   nominal: no two of the 109 solids overlap
+  ok   control: the laser arm moved by 8 along x, or by 1 along y, does overlap the base (at least 163 mm^3)
+  ok   control: the laser arm lowered by 8 hits the stage
+  ok   tilt -2, stage -1.5: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
+  ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
+  ok   tilt -2, stage +0.0: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
+  ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
+  ok   tilt -2, stage +0.9: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
+  ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
+  ok   tilt +0, stage -1.5: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
+  ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
+  ok   tilt +0, stage +0.0: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
+  ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
+  ok   tilt +0, stage +0.9: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
+  ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
+  ok   tilt +2, stage -1.5: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
+  ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
+  ok   tilt +2, stage +0.0: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
+  ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
+  ok   tilt +2, stage +0.9: no overlap, least gap between moving parts 0.40 (LaserArm to Base)
+  ok     light path free (beam at 1.5 x its diameter, the camera's full field and aperture)
+  ok   lock at +y: tightening pushes the laser arm down onto its tilt screw, not off it
+  ok   it pulls the arm 0.4 mm along the pins, flat against the +y post and wall: nothing else is touched, and the angle stays
+  ok   focus: the M4 screw in the cap moves the sled 0.7 mm per turn against a spring, so without backlash; the cap has 8 marks around it, 0.09 mm apart in focus. The cap stays on
+  ok   its spring is 12.0 to 20.0 long (solid 9.1) and pushes 4.1 to 10.8 N: an ESTIMATE from the kit's label
+  ok   the clamp pulls the sled across its travel, onto the tube's top wall; it lies there on 24 mm of length, in its drawn place
+  ok   tightening the clamp drags the sled toward the spot at the focus screw, which holds it there. Focus with the clamp loose, end with a clockwise turn, tighten the clamp and look again. By design only; to be tried on the first print
+  ok   sled -4: no overlap, board, holder and lens at least 1.70 from the arm
+  ok   sled +4: no overlap, board, holder and lens at least 1.70 from the arm
+  ok   spacer 12: spacer, holder and lens clear the arm, the board and the sled at both ends of the focus
+  ok   spacer 16: spacer, holder and lens clear the arm, the board and the sled at both ends of the focus
+  ok   spacer 20: spacer, holder and lens clear the arm, the board and the sled at both ends of the focus
+  ok   spacer 24: spacer, holder and lens clear the arm, the board and the sled at both ends of the focus
+  ok   a USB plug 14 long at y -6.5 clears the sled, the tube and the cap
+  ok   a USB plug 14 long at y +6.5 clears the sled, the tube and the cap
+  ok   tilt -2, stage -1.5: slides 25 and 26 wide with a sample up to 2.0 high pass along the whole stage, so also at any spot on it; 2.45 to the nearest of pins, posts and arms
+  ok   tilt -2, stage +0.9: slides 25 and 26 wide with a sample up to 2.0 high pass along the whole stage, so also at any spot on it; 1.10 to the nearest of pins, posts and arms
+  ok   tilt +2, stage -1.5: slides 25 and 26 wide with a sample up to 2.0 high pass along the whole stage, so also at any spot on it; 2.45 to the nearest of pins, posts and arms
+  ok   tilt +2, stage +0.9: slides 25 and 26 wide with a sample up to 2.0 high pass along the whole stage, so also at any spot on it; 1.10 to the nearest of pins, posts and arms
+  ok   a single slide moves 20 mm each way from the middle with its whole length on the stage: five spots 2 mm apart need 4
+  ok   nothing touches the cover glass over the 5 mm gap; the light that passes it ends in the well under the spot
+  ok   the hood lifts straight off
+  ok   tilt +0: GateLeft comes off when lifted 2.9 and slid outward, and its tongue holds it until then
+  ok   tilt +0: GateRight comes off when lifted 2.9 and slid outward, and its tongue holds it until then
+  ok   tilt +2: GateLeft comes off when lifted 2.9 and slid outward, and its tongue holds it until then
+  ok   tilt +2: GateRight comes off when lifted 2.9 and slid outward, and its tongue holds it until then
+  ok   LaserArm goes straight down into place, with Base and Stage fitted
+  ok   CameraArm goes straight down into place, with Base and Stage and LaserArm fitted
+Stray light: straight rays from the line to every side, against the solids' meshes. The glass counts as clear
+  ok   tilt -2, stage -1.5: of 123756 rays, about 1 deg apart, none gets out with the hood, the end gates and the camera cap on
+  ok   tilt -2, stage +0.9: of 123756 rays, about 1 deg apart, none gets out with the hood, the end gates and the camera cap on
+       a gap narrower than the rays' spacing can be missed. LASER OFF before the hood, a gate or the cap comes off
+Stray light: straight rays from the line to every side, against the solids' meshes. The glass counts as clear
+  ok   tilt +0, stage -1.5: of 123756 rays, about 1 deg apart, none gets out with the hood, the end gates and the camera cap on
+  ok   tilt +0, stage +0.9: of 123756 rays, about 1 deg apart, none gets out with the hood, the end gates and the camera cap on
+  ok   sled -4: none of 41252 rays gets out
+  ok   sled +4: none of 41252 rays gets out
+  ok   control: without Hood, 2334 of 41252 rays get out
+  ok   control: without GateLeft, 191 of 41252 rays get out
+  ok   control: without GateRight, 172 of 41252 rays get out
+  ok   control: without CameraCap and the camera behind it, 151 of 41252 rays get out
+       a gap narrower than the rays' spacing can be missed. LASER OFF before the hood, a gate or the cap comes off
+Stray light: straight rays from the line to every side, against the solids' meshes. The glass counts as clear
+  ok   tilt +2, stage -1.5: of 123756 rays, about 1 deg apart, none gets out with the hood, the end gates and the camera cap on
+  ok   tilt +2, stage +0.9: of 123756 rays, about 1 deg apart, none gets out with the hood, the end gates and the camera cap on
+       a gap narrower than the rays' spacing can be missed. LASER OFF before the hood, a gate or the cap comes off
+Bought parts, as used here (measure each one before printing)
+  DRAWING  LaserD             11       Thorlabs QTN010326-E0W rev B (CPS635R); no tolerance given
+  DRAWING  LaserL             58       same, housing without the strain relief
+  MODEL    LaserReliefD       8.8      Thorlabs STEP of QTN010326-E0W
+  MODEL    LaserReliefL       13       same
+  DRAWING  LaserPointingMrad  5        Thorlabs QTN010326-E0W, beam to housing axis, maximum
+  DRAWING  CylMountD          25.4     Thorlabs 20045-E0W rev B (LJ1567RM-A), +0.00 / -0.10; a smooth ring, no thread
+  DRAWING  CylMountT          8.3      same
+  DRAWING  CylClearD          21       same, clear aperture
+  MODEL    CylFlangeBack      4.25     Thorlabs 20045-S03 lens file: f 100 less the back focal length 95.75
+  MODEL    CylFlatRecess      1.27     Thorlabs STEP of 20045-E0W: the flat face inside the mount's flat-side face
+  DRAWING  CylFTol            0.01     Thorlabs 20045-E0W, focal length +-1 %
+  DRAWING  FilmSide           25       Edmund Optics #29-479 page, +0.0 / -0.3
+  DRAWING  FilmT              0.19     same, +-0.03; the protective films may not be counted
+  DRAWING  BoardSide          32       innomaker U20CAM-9281M manual V11, p. 4
+  MODEL    BoardT             1.6      innomaker U20CAM-9281.stp
+  DRAWING  BoardHolePitch     28       innomaker manual V11, p. 4
+  DRAWING  BoardHoleD         2.1      same; the maker's STEP has 3.0, so the M2 screws get washers
+  DRAWING  SeatPitch          18       same
+  MODEL    BoardBackH         4.5      innomaker STEP, the USB header without its plug
+  MODEL    UsbX               12.8     innomaker STEP, header center from the board center toward its lower edge, +-0.5
+  MODEL    UsbY               6.55     same, sideways; the sign depends on the board's turn, so both sides are kept free
+  ASSUMED  SensorH            1        sensor plane above the board's front face
+  ASSUMED  UsbPlugL           14       plug behind the board, as wide as the header
+  ASSUMED  HolderH            12       Commonlands CLA019-LCP, height from the page's search text; its drawing was not read
+  ASSUMED  HolderSide         13.5     as the seat fitted by innomaker (its STEP: 13.5 square, 21.9 over the ears)
+  ASSUMED  HolderEars         21.9     same
+  ASSUMED  HolderEarT         4        same
+  ASSUMED  HolderBore         10       opening under the thread
+  ASSUMED  LensD              17       Commonlands CIL251, largest barrel; its drawing was not read
+  ASSUMED  LensFront          12       same, barrel in front of the lens's principal plane
+  ASSUMED  LensBack           12       same, barrel behind it
+  DRAWING  SlideL             76       Thorlabs TTN139856-E0W (MS10UW2)
+  DRAWING  SlideW             26       same
+  DRAWING  SlideT             1        same; other makes run to about 1.2
+  ASSUMED  SlideTMax          1.2      thickest slide
+  DRAWING  SlipSide           22       Thorlabs TTN139716-E0W and TTN140104-E0W (CG15CH2, CG00C2), +-0.2
+  DRAWING  SlipT              0.17     tools/thickness_gauge_calc.py, GlassUm
+  ASSUMED  InsertM4Hole       5.4      hole for the owner's M4 heat-set insert (owner, 2026-12-18); try one in PETG first
+  ASSUMED  InsertM4L          6        the owner's M4 insert
+  ASSUMED  InsertM2Hole       3.2      common M2 insert, 3.5 outside; not measured
+  ASSUMED  InsertM2L          3        same
+  ASSUMED  SpringOD           7        the owner's spring kit, label 0.7 x 7 x 25, 12 laps (tools/build_tip_cap.py)
+  ASSUMED  SpringWire         0.7      same
+  ASSUMED  SpringFree         25       same
+  ASSUMED  SpringLaps         12       same
+  ASSUMED  SpringG            6.9e+04  MPa, 302/304 spring wire (tools/build_tip_cap.py)
+From the owner's kits
+   2 x M4 x 30 socket head
+   3 x M4 x 25 socket head
+   9 x M4 x 12 socket head
+   1 x M4 x 10 socket head
+   1 x M2 x 12 socket head
+   1 x M2 x 10 socket head
+   3 x M2 x 8 socket head
+  11 x M2 x 6 socket head
+   2 x M2 x 4 socket head
+  15 x M4 heat-set insert
+  18 x M2 heat-set insert
+  2 x M4 washer, 4 x M2 washer
+   7 x dowel pin 4 x 12
+   4 x spring 0.7 x 7 x 25
+       (4 of the M2 inserts are for one lens spacer. The holder's ear holes are not known: drill them to 2.2 if they are smaller)
+Checks failing: 0

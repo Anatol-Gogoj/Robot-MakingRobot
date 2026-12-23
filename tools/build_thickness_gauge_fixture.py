@@ -29,7 +29,9 @@
 
 import math
 import os
+import shutil
 import sys
+import tempfile
 import time
 
 import FreeCAD
@@ -89,7 +91,7 @@ Buy = dict(
     UsbX=(12.8, "MODEL", "innomaker STEP, header center from the board center toward its lower edge, +-0.5"),
     UsbY=(6.55, "MODEL", "same, sideways; the sign depends on the board's turn, so both sides are kept free"),
     SensorH=(1.0, "ASSUMED", "sensor plane above the board's front face"),
-    UsbPlugL=(14.0, "ASSUMED", "plug and cable bend behind the board"),
+    UsbPlugL=(14.0, "ASSUMED", "plug behind the board, as wide as the header"),
     HolderH=(12.0, "ASSUMED", "Commonlands CLA019-LCP, height from the page's search text; its drawing was not read"),
     HolderSide=(13.5, "ASSUMED", "as the seat fitted by innomaker (its STEP: 13.5 square, 21.9 over the ears)"),
     HolderEars=(21.9, "ASSUMED", "same"),
@@ -123,27 +125,27 @@ P = dict(
     TiltDeg=2.0,                    # the laser arm's fine tilt, each way
     StageUp=0.9, StageDown=1.5,     # stage travel from nominal: down for the 1 mm slab N1 on its slide
     SledTravel=4.0,                 # focus, each way
-    SpacerHeights=(6, 8, 10, 12),   # between the board and the lens holder
+    SpacerHeights=(12, 16, 20, 24), SpacerDrawn=20, SpacerEar=(4.0, 13.0), SpacerHole=4.6, MinThread=4.0,   # between the board and the lens holder
     # Laser arm (arm frame)
     ArmHalf=20.8, CheekIn=16.0, CheekLow=6.5, CheekHigh=19.0, CheekEnd=8.0,
     LowZ=5.8,                       # world height of the laser arm's cut underside
     FunnelR=16.5, BeamBore=12.0,
     LockR=80.0, TiltR=70.0, TiltY=13.0, TiltPinGap=2.0, TiltScrewL=30.0,
     ShimTotal=2.0,                  # shims 0.5 + 0.5 + 1.0, split before and behind the lens mount
-    LensPocketPlay=0.2, ClampLand=0.1, HeadRoom=3.0, HeadRoomR=23.0,
+    LensPocketPlay=0.2, ClampLand=0.1, HeadRoom=4.5, HeadRoomR=23.0, ClampRingT=2.0, ClampRingR=19.0, ClampBolt=16.1,
     # Polarizer wheel and tail
     WheelR=30.0, WheelT=10.0, WheelPlay=0.2, FlangeHalf=33.0, NotchY=20.0, NotchX=23.0, FlangeT=7.0, FlangeBolt=27.0,
-    FilmPocket=0.4, RetainerT=3.2, RetainerR=26.0, RetainerHalf=15.0, RetainerScrew=22.0, PolAperture=16.0,
+    FilmPocket=0.2, RetainerT=3.2, RetainerR=26.0, RetainerHalf=15.0, RetainerScrew=22.0, PolAperture=16.0,
     MarkMain=5.0, MarkVernier=4.5, VernierN=10, MarkW=0.8, MarkD=0.6,
     ScaleR=25.1, ScaleSpan=50.0, LipR=24.9, LipT=0.8, LipIn=20.4, LipCutX=18.5, LipMarkD=0.4,
     LaserStop=2.0, LaserAperture=7.0, LaserPlay=0.2, TubeR=10.5, TubeL=46.0, CollarR=17.0, CollarT=8.0,
     # Camera arm (arm frame, X down)
     CamHalf=21.0, CamFront=25.0, CamLowZ=4.0, CamMouth=14.0, CamBore=26.0, CamConeEnd=40.0, CamSquareR=82.0, CamSquare=17.7,
     SledHalf=17.5, SledPost=7.0, SledPostL=10.0, SledRingL=14.0, SledBar=11.0, SledWall=3.5,
-    SledClampY=9.0, FocusX=-12.0, FocusPitch=0.7, FocusL=30.0, FocusMarks=8, FocusPocketR=3.8, FocusPocket=6.0, CapPocket=3.0,
+    SledClampY=9.0, FocusX=-12.0, FocusPitch=0.7, FocusL=30.0, FocusMarks=8, FocusPocketR=3.8, FocusPocket=6.0, CapPlug=6.5, CapPocket=5.5,
     CamPins=((44.0, 8.0), (76.0, -8.0)), CamScrews=((54.0, -6.0), (72.0, 9.0)),        # (r, X)
     # Base (world)
-    BaseTop=-22.0, BaseT=9.0, BaseX=(-94.0, 100.0), BaseY=51.0, WallIn=21.2, WallT=6.0, PostX=9.0, PostTop=45.8,
+    BaseTop=-22.0, BaseT=9.0, BaseX=(-98.0, 100.0), BaseY=51.0, WallIn=21.2, WallT=6.0, PostX=9.0, PostTop=46.2,
     LaserWallR=89.0, CamWallR=82.0, WallStart=32.0, WallN=14.0,
     PinD=4.0, PinPress=3.95, PinSlip=4.1, PinL=12.0, HoleM4=4.5, HoleM2=2.4,
     # Stage (world, at nominal height)
@@ -153,9 +155,9 @@ P = dict(
     # Hood (world)
     HoodIn=28.0, HoodT=2.5, HoodX=36.0, HoodLow=-2.6, RoofX=27.0, RoofT=3.0,
     # End gates (world)
-    GateTop=20.0, GateY=29.0, GateT=3.0, GateLip=10.0, GateLipY=(18.4, 20.9), GateLipTop=-4.5,
+    GateTop=20.0, GateY=29.0, GateT=3.0, GateLip=10.0, GateLipY=(18.4, 20.9), GateLipTop=-4.5, GateTongue=2.5, GateTongueY=25.0,
     # Rules
-    Bed=256.0, OverhangDeg=45.0, SmallHole=6.2, MinMove=0.4, MinEngageM4=4.0, MinEngageM2=2.0,
+    Bed=256.0, OverhangDeg=45.0, SmallHole=6.2, MinMove=0.4, MinWall=1.2, MinEngageM4=4.0, MinEngageM2=2.0,
 )
 
 PartFiles = {
@@ -170,13 +172,14 @@ PartFiles = {
     "CameraArm": "21-19_Camera_arm_v01_not-for-print_1pcs_N0.4_PETG.step",
     "CameraSled": "21-20_Camera_sled_v01_not-for-print_1pcs_N0.4_PETG.step",
     "CameraCap": "21-21_Camera_cap_v01_not-for-print_1pcs_N0.4_PETG.step",
-    "Spacer6": "21-22_Lens_spacer_6mm_v01_not-for-print_1pcs_N0.4_PETG.step",
-    "Spacer8": "21-23_Lens_spacer_8mm_v01_not-for-print_1pcs_N0.4_PETG.step",
-    "Spacer10": "21-24_Lens_spacer_10mm_v01_not-for-print_1pcs_N0.4_PETG.step",
-    "Spacer12": "21-25_Lens_spacer_12mm_v01_not-for-print_1pcs_N0.4_PETG.step",
+    "Spacer12": "21-22_Lens_spacer_12mm_v01_not-for-print_1pcs_N0.4_PETG.step",
+    "Spacer16": "21-23_Lens_spacer_16mm_v01_not-for-print_1pcs_N0.4_PETG.step",
+    "Spacer20": "21-24_Lens_spacer_20mm_v01_not-for-print_1pcs_N0.4_PETG.step",
+    "Spacer24": "21-25_Lens_spacer_24mm_v01_not-for-print_1pcs_N0.4_PETG.step",
     "Stage": "21-26_Sample_stage_v01_not-for-print_1pcs_N0.4_PETG.step",
     "Hood": "21-27_Spot_hood_v01_not-for-print_1pcs_N0.4_PETG.step",
     "Gate": "21-28_End_gate_v01_not-for-print_2pcs_N0.4_PETG.step",
+    "LensClampRing": "21-29_Lens_clamp_ring_v01_not-for-print_1pcs_N0.4_PETG.step",
 }
 Flipped = ("Hood", "CameraSled", "CameraCap", "LaserCollar")       # printed upside down against their own frame
 
@@ -319,7 +322,7 @@ def FlangeBolts():
 
 
 def LensClamps():
-    r = B["CylMountD"] / 2.0 + 2.6
+    r = P["ClampBolt"]
     return [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in (0, 120, 240)]
 
 
@@ -348,7 +351,7 @@ def BuildWheel():
     z1 = z0 + P["WheelT"]
     s = Cyl(P["WheelR"], P["WheelT"], (0, 0, z0))
     retZ = z1 - P["RetainerT"] - 0.2
-    f = (B["FilmSide"] + 0.3) / 2.0
+    f = (B["FilmSide"] + 0.1) / 2.0
     tools = [Cyl(P["PolAperture"] / 2, P["WheelT"] + 2, (0, 0, z0 - 1)), RetainerBar(0.2, retZ, z1 + 1),
              Box(-f, f, -f, f, retZ - P["FilmPocket"], retZ + 1)]
     for sgn in (-1, 1):
@@ -415,6 +418,12 @@ def BuildShim(t):
     return Cyl(B["CylMountD"] / 2 - 0.1, t).cut(Cyl(11.0, 10, (0, 0, -1)))
 
 
+def BuildClampRing():
+    """Holds the lens and its shims down; from its front face, z = 0."""
+    s = Cyl(P["ClampRingR"], P["ClampRingT"])
+    return Cut(s, Cyl(11.0, 10, (0, 0, -1)), *[Cyl(P["HoleM2"] / 2, 10, (x, y, -1)) for x, y in LensClamps()])
+
+
 def BuildCameraArm():
     h, r0 = P["CamHalf"], P["CamFront"]
     xLow = (CosI * r0 - P["CamLowZ"]) / SinI                       # X where the front face meets the height CamLowZ
@@ -431,14 +440,13 @@ def BuildCameraArm():
             tools.append(Cyl(P["PinSlip"] / 2, 7.0, (x, sgn * (h + 1), r), (0, -sgn, 0)))
         for r, x in P["CamScrews"]:
             tools.append(Cyl(B["InsertM4Hole"] / 2, 8.0, (x, sgn * (h + 1), r), (0, -sgn, 0)))
-    for x, y in CapScrews():
-        tools.append(Cyl(B["InsertM2Hole"] / 2, 5.0, (x, y, CamEnd - 4.0)))
+    tools.append(Cyl(P["HoleM2"] / 2, 2 * h + 2, (0, -h - 1, CapScrewR()), (0, 1, 0)))
     return Cut(s, *tools)
 
 
-def CapScrews():
-    k = (P["CamHalf"] + P["CamSquare"]) / 2.0 + 0.1
-    return [(k - 0.4, k - 0.4), (-k + 0.4, -k + 0.4)]
+def CapScrewR():
+    """The cap's two screws go through the tube's side walls into its plug."""
+    return CamEnd - P["CapPlug"] / 2.0
 
 
 def FocusSeat():
@@ -456,7 +464,7 @@ def BuildSled():
     k = P["SledPost"] / 2.0
     posts = [Box(-top if x < 0 else x - k, x + k, y - k, y + k, BoardBack, SledRing1) for x in (-c, c) for y in (-c, c)]
     s = Fuse(s, *posts)
-    u = B["UsbY"] + 4.15 + 1.0                                     # room for the USB header and its plug, either way round
+    u = B["UsbY"] + 4.15 + 0.3                                     # room for the USB header and its plug, either way round
     tools = [Box(0, B["UsbX"] + 1.65 + 1.0, -u, u, BoardBack - 1, SledRing1 + 1), Box(h - 0.2, h + 1, -h - 1, h + 1, BoardBack - 1, SledRing1 + 1)]
     tools += [Cyl(B["InsertM2Hole"] / 2, 5.0, (x, y, BoardBack - 1)) for x in (-c, c) for y in (-c, c)]
     tools += [Cyl(P["HoleM2"] / 2, 8.0, (x, y, BoardBack - 1)) for x in (-c, c) for y in (-c, c)]
@@ -470,12 +478,12 @@ def BuildSled():
 def BuildCap():
     h, q = P["CamHalf"], P["CamSquare"] - 0.2
     top = CamEnd + 3.0
-    s = Fuse(Box(-h, h, -h, h, CamEnd, top), Box(-q, q, -q, q, CamEnd - 4.0, CamEnd))
-    tools = [Box(q - 9.0, h + 1, -3.0, 3.0, CamEnd - 5, CamEnd + 4)]               # cable notch at the lower edge
-    for x, y in CapScrews():
-        tools += [Cyl(P["HoleM2"] / 2, 20, (x, y, CamEnd - 10)), Cyl(3.0, 6.0, (x, y, CamEnd - 6.0))]
+    plug = CamEnd - P["CapPlug"]
+    s = Fuse(Box(-h, h, -h, h, CamEnd, top), Box(-q, q, -q, q, plug, CamEnd))
+    tools = [Box(q - 9.0, h + 1, -3.0, 3.0, plug - 1, top + 1)]                    # cable notch at the lower edge
+    tools += [Cyl(B["InsertM2Hole"] / 2, 6.0, (0, sgn * (q + 1), CapScrewR()), (0, -sgn, 0)) for sgn in (-1, 1)]
     x = P["FocusX"]
-    tools += [Cyl(P["HoleM4"] / 2, 20, (x, 0, CamEnd - 10)), Cyl(P["FocusPocketR"], P["CapPocket"] + 1, (x, 0, CamEnd - 5.0))]
+    tools += [Cyl(P["HoleM4"] / 2, 20, (x, 0, CamEnd - 10)), Cyl(P["FocusPocketR"], P["CapPocket"] + 1, (x, 0, plug - 1))]
     for i in range(P["FocusMarks"]):                               # V grooves around the focus screw: they print face down
         g = PrismX([(-0.6, top + 0.1), (0.6, top + 0.1), (0, top - 0.5)], 4.5, 8.0)
         g.rotate(V(0, 0, 0), V(0, 0, 1), 360.0 * i / P["FocusMarks"])
@@ -484,11 +492,16 @@ def BuildCap():
 
 
 def BuildSpacer(t):
+    """z = 0 on the holder's side. M2 inserts at both ends take the holder's screws and the board's."""
     a = B["HolderSide"] / 2.0
-    s = Fuse(Box(-a, a, -a, a, 0, t), Box(-3.0, 3.0, -B["HolderEars"] / 2, B["HolderEars"] / 2, 0, t))
+    x, y = P["SpacerEar"]
+    s = Fuse(Box(-a, a, -a, a, 0, t), Box(-x, x, -y, y, 0, t))
     k = B["HolderBore"] / 2.0
     tools = [Box(-k, k, -k, k, -1, t + 1)]
-    tools += [Cyl(P["HoleM2"] / 2, t + 2, (0, sgn * B["SeatPitch"] / 2, -1)) for sgn in (-1, 1)]
+    for sgn in (-1, 1):
+        for z in (-1.0, t - P["SpacerHole"]):
+            tools.append(Cyl(B["InsertM2Hole"] / 2, P["SpacerHole"] + 1, (0, sgn * B["SeatPitch"] / 2, z)))
+        tools.append(Cone(B["InsertM2Hole"] / 2, 0, B["InsertM2Hole"] / 2 * 1.02, (0, sgn * B["SeatPitch"] / 2, P["SpacerHole"])))   # prints upward
     return Cut(s, *tools)
 
 
@@ -533,6 +546,10 @@ def BuildBase():
             tools.append(Place(Cyl(P["PinPress"] / 2, P["WallT"] + 2, (x, y, r), (0, 1, 0)), "camera"))
         for r, x in P["CamScrews"]:
             tools.append(Place(Cyl(P["HoleM4"] / 2, P["WallT"] + 2, (x, y, r), (0, 1, 0)), "camera"))
+    left, right = WallEnds()
+    y = P["GateTongueY"] + 0.3
+    for x0 in (right + 0.2, left - 0.2 - P["GateT"]):              # grooves for the end gates
+        tools.append(Box(x0 - 0.2, x0 + P["GateT"] + 0.2, -y, y, top - P["GateTongue"] - 0.4, top + 1))
     for x, y in P["StageScrews"]:
         tools += [Cyl(B["SpringOD"] / 2 + 0.4, 10, (x, y, top - P["SpringPocket"])),
                   Cyl(B["InsertM4Hole"] / 2, 20, (x, y, top - P["SpringPocket"] - 7.0)), Cyl(P["HoleM4"] / 2, 40, (x, y, BaseBottom - 1))]
@@ -563,7 +580,7 @@ def BuildStage():
 
 def BuildHood():
     y0, y1, z0 = P["HoodIn"], P["HoodIn"] + P["HoodT"], P["HoodLow"]
-    top = P["PostTop"] + 0.2
+    top = P["PostTop"]                                             # it stands on the posts
     solids = [Box(-P["RoofX"], P["RoofX"], -y1, y1, top, top + P["RoofT"])]
     for sgn in (-1, 1):
         a, b = sorted((sgn * y0, sgn * y1))
@@ -581,7 +598,9 @@ def BuildGate():
     s = Box(0, P["GateT"], -P["GateY"], P["GateY"], P["BaseTop"], P["GateTop"])
     a, b = P["GateLipY"]
     lips = [Box(-P["GateLip"], 1, y0, y1, P["BaseTop"], P["GateLipTop"]) for y0, y1 in ((a, b), (-b, -a))]
-    return Fuse(s, *lips)
+    # The plate's tongue stands in a groove of the base: the gate cannot tip or slide until it is lifted
+    y = P["GateTongueY"]
+    return Fuse(s, Box(0, P["GateT"], -y, y, P["BaseTop"] - P["GateTongue"], P["BaseTop"] + 1), *lips)
 
 
 def WallEnds():
@@ -615,7 +634,7 @@ def RefHolder(spacer):
     s = Fuse(Box(-a, a, -a, a, top - B["HolderH"], top),
              Box(-3.0, 3.0, -B["HolderEars"] / 2, B["HolderEars"] / 2, top - B["HolderEarT"], top))
     tools = [Cyl(6.0, 40, (0, 0, top - B["HolderH"] - 1))]
-    tools += [Cyl(1.0, 20, (0, sgn * B["SeatPitch"] / 2, top - B["HolderEarT"] - 1)) for sgn in (-1, 1)]
+    tools += [Cyl(1.1, 20, (0, sgn * B["SeatPitch"] / 2, top - B["HolderEarT"] - 1)) for sgn in (-1, 1)]
     return Cut(s, *tools)
 
 
@@ -654,8 +673,8 @@ def Screws():
     for i, (xx, y) in enumerate(FlangeBolts()):
         Add("Tail screw %d" % (i + 1), "laser", 4, 12.0, (xx, y, ArmEnd + P["FlangeT"]), (0, 0, -1), P["FlangeT"])
     for i, (xx, y) in enumerate(LensClamps()):
-        Add("Lens clamp %d" % (i + 1), "laser", 2, 4.0, (xx, y, ClampR + P["ClampLand"] + 0.3), (0, 0, -1),
-            P["ClampLand"] + 0.3, ("LaserArm", "CylLens"), 0.3)
+        Add("Lens clamp %d" % (i + 1), "laser", 2, 6.0, (xx, y, ClampR + P["ClampLand"] + P["ClampRingT"]), (0, 0, -1),
+            P["ClampLand"] + P["ClampRingT"], ("LaserArm", "CylLens", "LensClampRing"))
     zR = RecessR + P["WheelPlay"] / 2.0 + P["WheelT"] - 0.2 - 2.1
     retZ = RecessR + P["WheelPlay"] / 2.0 + P["WheelT"] - P["RetainerT"] - 0.2
     for sgn in (-1, 1):
@@ -674,8 +693,12 @@ def Screws():
     for i, (xx, y) in enumerate([(x, y) for x in (-c, c) for y in (-c, c)]):
         Add("Board screw %d" % (i + 1), "camera", 2, 6.0, (xx, y, BoardFront - 0.3), (0, 0, 1), 0.3 + B["BoardT"],
             ("CameraSled", "CameraBoard", "LensHolder", "LensSpacer"), 0.3)
-    for i, (xx, y) in enumerate(CapScrews()):
-        Add("Cap screw %d" % (i + 1), "camera", 2, 6.0, (xx, y, CamEnd + 3.0), (0, 0, -1), 3.0)
+    ear = BoardFront - P["SpacerDrawn"] - B["HolderEarT"]
+    for sgn in (-1, 1):
+        n, y = "+y" if sgn > 0 else "-y", sgn * B["SeatPitch"] / 2
+        Add("Holder screw " + n, "camera", 2, 8.0, (0, y, ear), (0, 0, 1), B["HolderEarT"], ("LensSpacer", "LensHolder"))
+        Add("Spacer screw " + n, "camera", 2, 6.0, (0, y, BoardBack), (0, 0, -1), B["BoardT"], ("LensSpacer", "LensHolder", "CameraBoard"))
+        Add("Cap screw " + n, "camera", 2, 6.0, (0, sgn * P["CamHalf"], CapScrewR()), (0, -sgn, 0), P["CamHalf"] - P["CamSquare"] + 0.2)
     for i, (xx, y) in enumerate(P["StageScrews"]):
         Add("Stage screw %d" % (i + 1), None, 4, P["StageScrewL"], (xx, y, P["WingTop"]), (0, 0, -1),
             P["WingTop"] - P["BaseTop"] + P["SpringPocket"])
@@ -736,7 +759,7 @@ def Springs(dz=0.0):
 
 
 def FocusSpringL(sled=0.0):
-    return CamEnd - 4.0 + P["CapPocket"] - (SledRing1 - P["FocusPocket"]) - sled
+    return CamEnd - P["CapPlug"] + P["CapPocket"] - (SledRing1 - P["FocusPocket"]) - sled
 
 
 def FocusSpring(sled=0.0):
@@ -767,8 +790,9 @@ def BuildAll():
     a.translate(V(0, 0, PocketR))
     b = BuildShim(0.5).fuse(Moved(BuildShim(0.5), (0, 0, 0.5))).removeSplitter()
     b.translate(V(0, 0, PocketR + half + B["CylMountT"]))
+    m["LensClampRing"] = ("laser", "print", Moved(BuildClampRing(), (0, 0, ClampR + P["ClampLand"])))
     m["ShimFront"], m["ShimBack"] = ("laser", "print", a), ("laser", "print", b)
-    sp = P["SpacerHeights"][-1]
+    sp = P["SpacerDrawn"]
     m["LensSpacer"] = ("camera", "print", Moved(BuildSpacer(sp), (0, 0, BoardFront - sp)))
     m["Laser"] = ("laser", "bought", RefLaser())
     m["CylLens"] = ("laser", "bought", RefCylLens())
@@ -802,7 +826,8 @@ def Moved(s, v):
     return s
 
 
-SledGroup = ("CameraSled", "CameraBoard", "LensHolder", "CameraLens", "LensSpacer", "Board screw", "Sled clamp", "Focus screw insert")
+SledGroup = ("CameraSled", "CameraBoard", "LensHolder", "CameraLens", "LensSpacer", "Board screw", "Holder screw", "Spacer screw", "Sled clamp",
+             "Focus screw insert")
 StageGroup = ("Stage", "SlideLeft", "SlideRight", "CoverGlass")
 
 
@@ -942,12 +967,21 @@ def CheckOptics(m, log):
     log.Say(abs(focus - CylF) < 0.01, "the cylindrical lens (f %.0f) puts the waist %.3f mm from the film with 1.0 of the %.1f mm of shims in front" % (
         CylF, abs(focus - CylF), P["ShimTotal"]))
     tol = B["CylFTol"] * CylF
-    log.Say(P["ShimTotal"] / 2 >= tol - 1e-9 and 0.25 < RayleighMm / 2, "the shims move it +-%.1f mm in 0.5 steps: enough for the "
-            "lens's +-%.1f mm of focal length, with at most 0.25 left against a Rayleigh range of +-%.2f" % (P["ShimTotal"] / 2, tol, RayleighMm))
-    log.Note("       the red shift of this lens's focus (n 1.5168 at 588 nm, 1.5151 at 635 nm) is +%.2f mm; the shims take it" % (
-        CylF * (0.5168 / 0.5151 - 1)))
+    red = CylF * (0.5168 / 0.5151 - 1)
+    left = max(0.25, tol + red - P["ShimTotal"] / 2)               # half a 0.5 step, or what the shims cannot reach
+    log.Say(left <= RayleighMm / 2, "the shims move it +-%.1f mm in 0.5 steps. The lens's focal length may be +-%.1f off, and red light focuses %.2f farther "
+            "(n 1.5168 at 588 nm, 1.5151 at 635 nm): at most %.2f is left, against a Rayleigh range of +-%.2f" % (P["ShimTotal"] / 2, tol, red, left, RayleighMm))
     # camera
     sensor = m["CameraBoard"][2].BoundBox.ZMin - B["SensorH"]
+    lens, holder = m["CameraLens"][2].BoundBox, m["LensHolder"][2].BoundBox
+    reach = lens.ZMax - holder.ZMin
+    log.Say(P["MinThread"] <= reach <= B["HolderH"], "the camera lens is %.1f mm deep in its holder's thread with the %d mm spacer (needs %.0f)" % (
+        reach, P["SpacerDrawn"], P["MinThread"]))
+    lo, hi = [e + SensorRoom() - t for e, t in ((P["MinThread"], P["SpacerHeights"][-1]), (B["HolderH"] - 1, P["SpacerHeights"][0]))]
+    steps = max(b - a for a, b in zip(P["SpacerHeights"], P["SpacerHeights"][1:]))
+    log.Say(lo <= B["LensBack"] - 3 and hi >= B["LensBack"] + 8 and steps <= B["HolderH"] - 1 - P["MinThread"],
+            "the spacers of %s mm suit a lens whose barrel ends %.1f to %.1f behind its principal plane (ASSUMED %.0f; the maker's drawing was not read)" % (
+                ", ".join("%d" % t for t in P["SpacerHeights"]), lo, hi, B["LensBack"]))
     log.Say(abs(sensor - ObjDist - ImgDist) < 1e-6, "sensor at %.1f from the film: working distance %.1f + image distance %.1f at M %.2f; the sled "
             "moves it +-%.0f" % (sensor, ObjDist, ImgDist, I["Mag"], P["SledTravel"]))
     s70 = Calc.Spacing(I["DNominal"], Inc, I["NFilm"]) / 1000.0
@@ -957,6 +991,11 @@ def CheckOptics(m, log):
     drift = B["LaserPointingMrad"] / 1000.0 * CylF
     log.Say(drift < FieldAcross / 2, "the laser may point %.0f mrad off its body: turning it for power moves the line up to %.2f mm, inside the "
             "field's half height %.2f; set the power before the height mark" % (B["LaserPointingMrad"], drift, FieldAcross / 2))
+
+
+def SensorRoom():
+    """Board front to the lens's principal plane, less the holder: the thread is LensBack + spacer - this deep."""
+    return BoardFront - ObjDist - B["HolderH"]
 
 
 def LightPaths(tilt, stage):
@@ -982,8 +1021,8 @@ def CheckStates(m, log):
     w0 = World(m)
     bad = Overlaps(w0)
     log.Say(not bad, "nominal: no two of the %d solids overlap%s" % (len(w0), "" if not bad else ": " + "; ".join(bad)))
-    ctl = Overlap(Moved(w0["LaserArm"], (3, 0, 0)), w0["Base"]) + Overlap(Moved(w0["LaserArm"], (0, 1, 0)), w0["Base"])
-    log.Say(ctl > 1.0, "control: the laser arm moved by 3 along x and by 1 along y does overlap (%.0f mm^3)" % ctl)
+    ctl = min(Overlap(Moved(w0["LaserArm"], v), w0["Base"]) for v in ((8, 0, 0), (0, 1, 0)))
+    log.Say(ctl > 1.0, "control: the laser arm moved by 8 along x, or by 1 along y, does overlap the base (at least %.0f mm^3)" % ctl)
     ctl = Moved(w0["LaserArm"], (0, 0, -8))
     log.Say(min(Overlap(ctl, w0["Stage"]), 1.0) >= 1.0, "control: the laser arm lowered by 8 hits the stage")
 
@@ -1003,11 +1042,11 @@ def CheckMoves(m, tilts, log):
                 bad += Overlaps(w, onStage, fixed)
             worst = (9e9, "")
             for a in ("LaserArm", "LaserTail"):
-                for b in ("CameraArm", "Stage", "SlideLeft", "SlideRight", "CoverGlass", "Hood"):
+                for b in ("Base", "CameraArm", "Stage", "SlideLeft", "SlideRight", "CoverGlass", "Hood"):
                     worst = min(worst, (Gap(w[a], w[b], 3.0), "%s to %s" % (a, b)))
             for b in ("Base", "CameraArm", "Hood"):
                 worst = min(worst, (Gap(w["Stage"], w[b], 3.0), "Stage to %s" % b))
-            log.Say(not bad and worst[0] >= P["MinMove"], "tilt %+.0f, stage %+.1f: no overlap, least gap between moving parts %.2f (%s)%s" % (
+            log.Say(not bad and worst[0] >= P["MinMove"] - 1e-6, "tilt %+.0f, stage %+.1f: no overlap, least gap between moving parts %.2f (%s)%s" % (
                 t, dz, worst[0], worst[1], "" if not bad else "; " + "; ".join(bad)))
             blocked = []
             for i, p in enumerate(LightPaths(t, dz)):
@@ -1032,7 +1071,8 @@ def CheckLock(m, log):
     pulled = {n: Moved(w[n], (0, play - 0.01, 0)) for n in ("LaserArm", "LaserTail")}
     bad = [n for a in pulled for n in w if m[n][0] != "laser" and Overlap(pulled[a], w[n]) > 0.01]
     side = [f for f in w["LaserArm"].Faces if abs(f.BoundBox.YMin - P["ArmHalf"]) < 1e-6 and abs(f.BoundBox.YMax - P["ArmHalf"]) < 1e-6]
-    log.Say(not bad and len(side) >= 1, "it pulls the arm %.1f mm along the pins, flat against the +y post and wall: nothing else is touched, and the angle stays%s" % (
+    meets = Gap(Moved(w["LaserArm"], (0, play, 0)), w["Base"], 1.0) < 1e-4
+    log.Say(not bad and len(side) >= 1 and meets, "it pulls the arm %.1f mm along the pins, flat against the +y post and wall: nothing else is touched, and the angle stays%s" % (
         play, "" if not bad else "; hits " + ", ".join(sorted(set(bad)))))
 
 
@@ -1053,8 +1093,8 @@ def CheckFocus(m, log):
             "the clamp pulls the sled across its travel, onto the tube's top wall; it lies there on %.0f mm of length, in its drawn place" % long)
     c = [q for q in Screws() if q["Name"] == "Sled clamp"][0]
     move = c["D"].cross(V(P["FocusX"], 0, SledClampR) - V(P["FocusX"], c["P"].y, SledClampR))
-    log.Say(move.z < -1.0, "tightening the clamp drags the sled toward the spot at the focus screw, which holds it there: snug the clamp, focus, then "
-            "tighten it while watching the picture. By design only; to be tried on the first print")
+    log.Say(move.z < -1.0, "tightening the clamp drags the sled toward the spot at the focus screw, which holds it there. Focus with the clamp loose, "
+            "end with a clockwise turn, tighten the clamp and look again. By design only; to be tried on the first print")
 
 
 def CheckAim(log):
@@ -1062,27 +1102,39 @@ def CheckAim(log):
     r, x = zip(*P["CamPins"])
     span = math.hypot(r[1] - r[0], x[1] - x[0])
     gain = 1 + 2 * math.hypot(r[0], x[0]) / span                   # both pin places wrong in the worst directions
-    parts = (("printed pin holes, 0.10 at each pin", 0.10 * gain), ("play of the camera arm on its pins, %.2f" % ((P["PinSlip"] - P["PinD"]) / 2),
-              (P["PinSlip"] - P["PinD"]) / 2 * gain),
-             ("tube wall and sled, 0.10", 0.10), ("board on its M2 screws, holes %.1f" % B["BoardHoleD"], (B["BoardHoleD"] - 2.0) / 2),
-             ("lens holder on the board, 0.10", 0.10), ("lens in its thread, 0.05", 0.05),
-             ("lens tilt, the sled's four posts 0.10 out of flat over %.0f" % B["BoardHolePitch"], 0.10 / B["BoardHolePitch"] * ObjDist),
-             ("lens tilt, spacer and holder 0.05 out of parallel over %.1f" % B["HolderSide"], 0.05 / B["HolderSide"] * ObjDist))
-    worst, rss = sum(v for _, v in parts), math.sqrt(sum(v * v for _, v in parts))
-    log.Note("Lens axis against the spot, across the lines (nominal 0; every error here is ASSUMED until parts are measured)")
-    for n, v in parts:
+    play = (P["PinSlip"] - P["PinD"]) / 2
+    camera = (("printed pin holes, 0.10 at each pin", 0.10 * gain), ("play of the camera arm on its pins, %.2f" % play, play * gain),
+              ("tube wall and sled, 0.10", 0.10), ("board on its M2 screws, holes %.1f" % B["BoardHoleD"], (B["BoardHoleD"] - 2.0) / 2),
+              ("lens holder on the board, 0.10", 0.10), ("lens in its thread, 0.05", 0.05),
+              ("lens tilt, the sled's four posts 0.10 out of flat over %.0f" % B["BoardHolePitch"], 0.10 / B["BoardHolePitch"] * BoardFront),
+              ("lens tilt, spacer and holder 0.05 out of parallel over %.1f" % B["HolderSide"], 0.05 / B["HolderSide"] * BoardFront))
+    line = (("the laser's pointing, %.0f mrad" % B["LaserPointingMrad"], B["LaserPointingMrad"] / 1000.0 * CylF),
+            ("cylindrical lens in its pocket", (P["LensPocketPlay"] + 0.1) / 2))
+
+    def Sums(q):
+        return math.sqrt(sum(v * v for _, v in q)), sum(v for _, v in q)
+    log.Note("Lens axis against the spot, across the lines (nominal 0). Every error is ASSUMED, but the laser's pointing (its drawing)")
+    for n, v in camera:
         log.Note("       +-%.2f  %s" % (v, n))
-    reach = 2 * SinI * P["StageUp"]
-    top = sorted(parts, key=lambda q: -q[1])[:3]
-    log.Note("       largest shares: " + "; ".join(n for n, _ in top))
-    log.Say(rss <= reach, "sum of ASSUMED errors: +-%.2f as a root sum of squares, +-%.2f with all at their worst. THE PRINTS DO NOT HOLD THE WANTED 0.5: center the "
-            "lines with the stage height, which moves them %.2f mm per mm (%.2f with the %.1f up, %.2f with the %.1f down): %s the worst case" % (
-                rss, worst, 2 * SinI, reach, P["StageUp"], 2 * SinI * P["StageDown"], P["StageDown"], "enough for" if reach >= worst else "NOT enough for"))
-    log.Note("       the laser's pointing moves the lines by up to %.2f more. Center first, then focus: the stage also moves the lines %.2f mm" % (
-        B["LaserPointingMrad"] / 1000.0 * CylF, abs(CosI ** 2 - SinI ** 2) / CosI))
-    log.Note("       per mm along the view. The picture's middle is not the lens's axis: a sensor 0.15 off behind the lens puts them %.2f mm" % (
-        0.15 * ObjDist / ImgDist))
-    log.Note("       apart on the film")
+    log.Note("       largest shares: " + "; ".join(n for n, _ in sorted(camera, key=lambda q: -q[1])[:3]))
+    log.Note("       the lens's axis: +-%.2f as a root sum of squares, +-%.2f with all at their worst" % Sums(camera))
+    for n, v in line:
+        log.Note("       +-%.2f  the line itself: %s" % (v, n))
+    rss, worst = Sums(camera + line)
+    k = 2 * SinI
+    up, down = k * P["StageUp"], k * P["StageDown"]
+    log.Say(rss <= up, "lens axis to lines: +-%.2f as a root sum of squares, +-%.2f at the worst. THE PRINTS DO NOT HOLD THE WANTED 0.5: center the lines with "
+            "the stage height. It moves them %.2f mm per mm: %.2f with the %.1f up, %.2f with the %.1f down. That is enough for the root sum of squares, "
+            "%s for the worst case" % (rss, worst, k, up, P["StageUp"], down, P["StageDown"], "and" if min(up, down) >= worst else "NOT"))
+    h = rss / k
+    wide = math.sqrt(1 + (h / CosI / RayleighMm) ** 2)
+    log.Note("       with the 1 mm slab %.1f of the way down is used already, so %.2f of line shift is left that way" % (SlabMm, k * (P["StageDown"] - SlabMm)))
+    log.Note("       the price: the film moves %.2f mm along the beam per mm of height, off the waist. At the root sum of squares (%.2f of height) the" % (
+        1 / CosI, h))
+    log.Note("       line gets %.2f times as wide; the lens's shims can bring the waist back" % wide)
+    log.Note("       center first, then focus: the stage also moves the lines %.2f mm per mm along the view. The picture's middle is not the" % (
+        abs(CosI ** 2 - SinI ** 2) / CosI))
+    log.Note("       lens's axis: a sensor 0.15 off behind the lens puts them %.2f mm apart on the film" % (0.15 * ObjDist / ImgDist))
 
 
 def CheckSled(m, log):
@@ -1094,6 +1146,17 @@ def CheckSled(m, log):
         g = min(Gap(w[a], w["CameraArm"], 3.0) for a in ("CameraBoard", "LensHolder", "CameraLens"))
         log.Say(not bad and g >= 1.0, "sled %+.0f: no overlap, board, holder and lens at least %.2f from the arm%s" % (
             d, g, "" if not bad else "; " + "; ".join(bad)))
+    for t in P["SpacerHeights"]:
+        q = {"LensSpacer": Moved(BuildSpacer(float(t)), (0, 0, BoardFront - t)), "LensHolder": RefHolder(t), "CameraLens": RefLens(t)}
+        bad = [n + " / " + o for n, a in q.items() for d in (-P["SledTravel"], P["SledTravel"]) for o, z in (("CameraArm", 0), ("CameraBoard", d), ("CameraSled", d))
+               if Overlap(Moved(a, (0, 0, d)), Moved(m[o][2], (0, 0, z))) > 0.01]
+        log.Say(not bad, "spacer %d: spacer, holder and lens clear the arm, the board and the sled at both ends of the focus%s" % (
+            t, "" if not bad else "; " + ", ".join(bad)))
+    y, w = B["UsbY"], 4.15
+    for sgn in (-1, 1):
+        plug = Box(B["UsbX"] - 1.65, B["UsbX"] + 1.65, sgn * y - w, sgn * y + w, BoardBack + 0.01, BoardBack + B["UsbPlugL"])
+        bad = [n for n in ("CameraSled", "CameraArm", "CameraCap") if Overlap(plug, Moved(m[n][2], (0, 0, 0 if n == "CameraSled" else -P["SledTravel"]))) > 0.01]
+        log.Say(not bad, "a USB plug %.0f long at y %+.1f clears the sled, the tube and the cap%s" % (B["UsbPlugL"], sgn * y, "" if not bad else ": hits " + ", ".join(bad)))
     # samples: slides of either width, from either end, with the end gates off
     top = B["SlideTMax"] - B["SlideT"] + SlabMm + 0.8
     side = max(B["SlideW"] / 2, P["GuideHalf"])                    # a narrow slide may lie against either guide
@@ -1107,23 +1170,63 @@ def CheckSled(m, log):
                     "at any spot on it; %.2f to the nearest of pins, posts and arms%s" % (t, dz, top, near, "" if not hit else ": hits " + ", ".join(hit)))
     span = P["StageL"] - B["SlideL"] / 2
     log.Say(span >= 10.0, "a single slide moves %.0f mm each way from the middle with its whole length on the stage: five spots 2 mm apart need 4" % span)
-    under = Box(-P["SlipGap"] / 2 + 0.01, P["SlipGap"] / 2 - 0.01, -B["SlipSide"] / 2, B["SlipSide"] / 2, P["StageBottom"] + 2.5, -0.01)
     well = Box(-P["SlipGap"] / 2 + 0.01, P["SlipGap"] / 2 - 0.01, -P["WellY"] + 0.1, P["WellY"] - 0.1, P["StageBottom"] + 3, -0.01)
-    log.Say(Overlap(well, w0["Stage"]) < 1e-3 and under.common(w0["CoverGlass"]).Volume < 1e-6,
+    bad = [n for n, q in w0.items() if Overlap(well, q) > 1e-3]
+    log.Say(not bad and Overlap(Moved(well, (4.0, 0, 0)), w0["SlideRight"]) > 1.0,
             "nothing touches the cover glass over the %.0f mm gap; the light that passes it ends in the well under the spot" % P["SlipGap"])
     up = [Moved(w0["Hood"], (0, 0, dz)) for dz in (5, 20, 50)]
     bad = [n for n, s in w0.items() if n != "Hood" and any(Overlap(u, s) > 0.01 for u in up)]
     log.Say(not bad, "the hood lifts straight off%s" % ("" if not bad else ": hits " + ", ".join(bad)))
-    for n, d in (("GateLeft", -1), ("GateRight", 1)):
-        bad = [k for k, s in w0.items() if k != n and any(Overlap(Moved(w0[n], (d * a, 0, 0)), s) > 0.01 for a in (2, 6, 12, 30))]
-        log.Say(not bad, "%s slides off outward%s" % (n, "" if not bad else ": hits " + ", ".join(bad)))
+    up = P["GateTongue"] + 0.4
+    for t in (0.0, P["TiltDeg"]):
+        w = World(m, t)
+        for n, d in (("GateLeft", -1), ("GateRight", 1)):
+            way = [(0, 0, up / 2), (0, 0, up)] + [(d * a, 0, up) for a in (1, 2, 4, 6, 12, 20, 30)]
+            bad = [k for k, q in w.items() if k != n and any(Overlap(Moved(w[n], v), q) > 0.01 for v in way)]
+            held = Overlap(Moved(w[n], (d * 2.0, 0, 0)), w["Base"]) > 0.5
+            log.Say(not bad and held, "tilt %+.0f: %s comes off when lifted %.1f and slid outward, and its tongue holds it until then%s" % (
+                t, n, up, "" if not bad else ": hits " + ", ".join(bad)))
     # assembly order: each arm goes straight down between its walls before its pins, the stage screws and the hood
     kit = {n for n in m if m[n][1] == "kit"}
     for arm, there in (("LaserArm", ("Base", "Stage", "Tilt screw seat pin")), ("CameraArm", ("Base", "Stage", "Tilt screw seat pin", "LaserArm"))):
-        up = [Moved(w0[arm], (0, 0, dz)) for dz in (0, 1, 3, 6, 10, 15, 20, 30, 40, 60, 80)]
+        load = ("LaserArm", "LaserTail", "LaserCollar", "Laser") if arm == "LaserArm" else (arm,)
+        up = [Moved(w0[n], (0, 0, dz)) for n in load for dz in (0, 1, 3, 6, 10, 15, 20, 30, 40, 60, 80)]
         bad = [n for n in there if any(Overlap(u, w0[n]) > 0.01 for u in up)]
         log.Say(not bad, "%s goes straight down into place, with %s fitted%s" % (
             arm, " and ".join(n for n in there if n not in kit), "" if not bad else ": hits " + ", ".join(bad)))
+
+
+def CheckWalls(m, log):
+    """The plastic around every insert, square to it, at three depths and 24 directions."""
+    prints = {}
+    for n, (f, k, q) in m.items():
+        if k == "print":
+            prints.setdefault(f, []).append((n, q))
+    least, bad = (9e9, ""), []
+    for s in Screws():
+        a, b = InsertSpan(s)
+        r = (B["InsertM4Hole"] if s["Size"] == 4 else B["InsertM2Hole"]) / 2.0
+        d = s["D"]
+        e1 = d.cross(V(0, 0, 1) if abs(d.z) < 0.9 else V(1, 0, 0))
+        e1.normalize()
+        e2 = d.cross(e1)
+
+        def Ring(w):
+            for t in (a + 0.5, (a + b) / 2, b - 0.5):
+                for i in range(24):
+                    c, z = math.cos(math.pi * i / 12) * (r + w), math.sin(math.pi * i / 12) * (r + w)
+                    yield s["P"] + V(d.x * t, d.y * t, d.z * t) + V(e1.x * c, e1.y * c, e1.z * c) + V(e2.x * z, e2.y * z, e2.z * z)
+        inside = [(sum(q.isInside(p, 1e-6, True) for p in Ring(0.1)), n, q) for n, q in prints[s["Frame"]]]
+        count, host, solid = max(inside, key=lambda q: q[0])
+        wall = 0.0
+        for w in (0.3, 0.6, 0.9, 1.2, 1.5, 2.0):
+            if count < 72 or not all(solid.isInside(p, 1e-6, True) for p in Ring(w)):
+                break
+            wall = w
+        least = min(least, (wall, "%s in %s" % (s["Name"], host)))
+        if wall < P["MinWall"]:
+            bad.append("%s in %s %.1f" % (s["Name"], host, wall))
+    log.Say(not bad, "every insert has at least %.1f of plastic around it (needs %.1f)%s" % (least[0], P["MinWall"], "" if not bad else ": " + "; ".join(bad)))
 
 
 def CheckScrews(m, log):
@@ -1156,6 +1259,7 @@ def CheckScrews(m, log):
         log.Say(eng >= need and not hits, "%-24s M%d x %-4g engagement %.1f of %.1f, reached %s%s" % (
             s["Name"], s["Size"], s["Length"], eng, b - a, "with everything fitted" if adjust or not s["Parts"] else "before the next part goes on",
             "" if not hits else "; blocked by " + ", ".join(hits)))
+    CheckWalls(m, log)
     for t in (-P["TiltDeg"], P["TiltDeg"]):
         x, wx, wz = TiltContact()
         a = math.radians(Inc + t)
@@ -1311,7 +1415,8 @@ def CheckPrints(parts, log):
     log.Note("Print parts (black PETG, 0.4 mm nozzle; NOT FOR PRINT until the bought parts are measured)")
     ctl = Part.makeBox(4, 4, 6).fuse(Part.makeBox(9, 4, 1, V(0, 0, 3)))
     a = Overhangs(ctl)
-    log.Say(a[1] > 1.0, "control: the overhang test flags a flat ledge (%.1f mm^2)" % a[1])
+    steep, fine = [Overhangs(Cone(4.0, 4.0 + 5.0 * math.tan(math.radians(q)), 5.0))[1] for q in (47.0, 44.0)]
+    log.Say(a[1] > 1.0 and steep > 1.0 and fine == 0.0, "control: the overhang test flags a flat ledge and a cone leaning 47 deg, and passes one leaning 44")
     for n, s in parts.items():
         b = s.optimalBoundingBox()
         worst, area = Overhangs(s)
@@ -1350,7 +1455,7 @@ def CheckScales(log):
         math.radians(step) * P["ScaleR"]))
     log.Note("       printed wheel has been checked. A direct mark every 0.5 deg would be as close, too fine for a 0.4 mm nozzle")
     half = P["VernierN"] * P["MarkVernier"] / 2
-    seen = math.degrees(math.acos(P["NotchX"] / P["WheelR"]))
+    seen = math.degrees(math.acos(P["NotchX"] / P["ScaleR"]))
     log.Say(half <= seen and P["ScaleSpan"] - half >= 15.0, "the notch shows the wheel's face over +-%.0f deg, the vernier needs +-%.1f; the scale reads "
             "+-%.1f deg, the study needs 0 to 10" % (seen, half, P["ScaleSpan"] - half))
 
@@ -1374,7 +1479,7 @@ def Report(log):
     log.Note("  %d x M4 washer, %d x M2 washer" % (wash[4], wash[2]))
     log.Note("  %2d x dowel pin %.0f x %.0f" % (len(Pins()), P["PinD"], P["PinL"]))
     log.Note("  %2d x spring %.1f x %.0f x %.0f" % (len(P["StageScrews"]) + 1, B["SpringWire"], B["SpringOD"], B["SpringFree"]))
-    log.Note("   2 x M2 screw through the board and the lens spacer into the holder: spacer height + about 5 long")
+    log.Note("       (4 of the M2 inserts are for one lens spacer. The holder's ear holes are not known: drill them to 2.2 if they are smaller)")
 
 
 # ---------------------------------------------------------------- output
@@ -1384,9 +1489,9 @@ Tol = {"print": "#4477AA", "bought": "#CCBB44", "kit": "#BBBBBB", "sample": "#66
 
 def Save(m, parts, log):
     import Import
-    os.makedirs(OutDir, exist_ok=True)
+    work = tempfile.mkdtemp(prefix="gauge_")                       # everything is written and read back here first
     for n, s in parts.items():
-        path = os.path.join(OutDir, PartFiles[n])
+        path = os.path.join(work, PartFiles[n])
         s.exportStep(path)
         back = Part.read(path)
         if len(back.Solids) != 1 or abs(back.Volume - s.Volume) > 1e-3 * s.Volume:
@@ -1400,11 +1505,15 @@ def Save(m, parts, log):
         o.addProperty("App::PropertyString", "Kind", "RMR").Kind = m[n][1]
         objs.append(o)
     doc.recompute()
-    Import.export(objs, os.path.join(OutDir, Stem + "_assembly.step"))
-    doc.saveAs(os.path.join(OutDir, Stem + ".FCStd"))
+    Import.export(objs, os.path.join(work, Stem + "_assembly.step"))
+    doc.saveAs(os.path.join(work, Stem + ".FCStd"))
     FreeCAD.closeDocument(doc.Name)
-    with open(os.path.join(OutDir, Stem + "_checks.txt"), "w", encoding="ascii", newline="\n") as f:
+    with open(os.path.join(work, Stem + "_checks.txt"), "w", encoding="ascii", newline="\n") as f:
         f.write("\n".join(log.Lines) + "\n")
+    os.makedirs(OutDir, exist_ok=True)
+    for n in sorted(os.listdir(work)):
+        shutil.copyfile(os.path.join(work, n), os.path.join(OutDir, n))
+    shutil.rmtree(work)
     print("Saved %d print parts, the assembly and the report to %s" % (len(parts), OutDir))
 
 
@@ -1432,7 +1541,11 @@ def Main():
                                                     max(q.ZMax for q in b) - min(q.ZMin for q in b)))
     parts = PrintParts(m)
     only = [n for n in os.environ.get("RMR_GAUGE_ONLY", "").split(",") if n]   # some sections only: writes nothing
-    for name, run in Sections(m, parts, log):
+    sections = Sections(m, parts, log)
+    unknown = set(only) - {n for n, _ in sections}
+    if unknown:
+        raise SystemExit("RMR_GAUGE_ONLY: no section %s" % ", ".join(sorted(unknown)))
+    for name, run in sections:
         if not only or name in only:
             t0 = time.time()
             run()

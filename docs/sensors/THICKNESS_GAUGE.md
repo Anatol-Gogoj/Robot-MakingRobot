@@ -188,9 +188,10 @@ Google Patents, 2026-12-17). The ripple effect is computed here instead (section
 - **Holder extension.** At M = 0.5 the lens sits 12.5 mm further from the sensor than at infinity
   focus (V - f). The tallest Commonlands holder is 12 mm (CLA019-LCP, 18 mm screw spacing to match
   the innomaker seat, $4.50). Neither vendor publishes the CIL251's flange distance, so the extra
-  height is found at the bench: print spacers of 6, 8, 10 and 12 mm between the board and the
-  holder, screwed with longer M2 screws. Print them in black, light-tight. The M12 thread gives the
-  fine focus.
+  height is found at the bench: print spacers of 12, 16, 20 and 24 mm between the board and the
+  holder, with M2 inserts at both ends (#558; the 6 to 12 mm first named here would leave the lens's
+  thread short of the holder on the sizes assumed there). Print them in black, light-tight. The
+  M12 thread sets the lens-to-sensor distance, and the camera arm's focus screw the fine focus.
 - **Exposure** (script section 3). The photon budget assumes QE 0.25 at 635 nm and a 6000 e- full
   well. Neither is published; the OV9281 brief's 38 dB maximum S/N implies about 6300 e- if
   shot-noise limited. The brightest pixel takes 0.333 of a line's power across the line and 0.0033
@@ -388,62 +389,74 @@ The span is over the zone's 175.4 mm diameter even with the spot under the head 
 ### Fixture (drawn, not printed)
 `tools/build_thickness_gauge_fixture.py` (#558) draws the fixture and checks it. It reads every optical number from
 `tools/thickness_gauge_calc.py`. The files are in `CAD/21_thickness_gauge/`: the model and the assembly
-(`21-00_Thickness_gauge_fixture_v01`), the check report (`_checks.txt`) and one STEP per printed part (21-11 to 21-28).
+(`21-00_Thickness_gauge_fixture_v01`), the check report (`_checks.txt`) and one STEP per printed part (21-11 to
+21-29).
 
-**Nothing is printed, and every print file is marked `not-for-print`.** No part is on hand. The report lists each
-size with its source: a maker's drawing, a measurement in a maker's model, or ASSUMED. The two Commonlands parts (lens and
+**Nothing is printed, and every print file is marked `not-for-print`.** No part is on hand. The report lists each size
+with its source: a maker's drawing, a measurement in a maker's model, or ASSUMED. The two Commonlands parts (lens and
 holder) are ASSUMED, because their drawings could not be read. Measure the parts, correct the `Buy` table in the
 generator, run it again, and only then print, in black PETG on the Bambu P1S (256 mm bed).
 
-It is not one block. The laser module stands behind the lens and the polarizer, so the laser arm ends about 190 mm from
-the spot. The assembled fixture is about 300 mm long, and the laser arm must move by itself. The largest print is the
-base, 194 x 102 mm. The split fixes the camera arm's angle by pin holes 35.8 mm apart: 0.1 mm of hole error is 0.16 deg.
-That error stays the same, and the calibration removes it (section 1).
+It is not one block. The laser module stands behind the lens and the polarizer, so the laser arm ends about 191 mm
+from the spot. The assembled fixture is about 300 mm long, and the laser arm must move by itself. The largest print is
+the base, 198 x 102 mm. The split fixes the camera arm's angle by pin holes 35.8 mm apart: 0.1 mm of hole error is
+0.16 deg. That error stays the same, and the calibration removes it (section 1).
 - **Base.** Two posts carry the tilt pins at the height of the film, in line with the laser line. Two walls hold the
   camera arm on four 4 mm dowel pins and four M4 screws. Two more walls stand beside the laser arm.
 - **Laser arm.** Everything loads from the rear. From the spot outward:
   - The beam bore, then the cylindrical lens in its smooth 25.4 mm mount, flat side toward the spot. Its cylinder axis
     is set by eye to two grooves along the laser line. No mark for that axis is published.
-  - Shims of 0.5, 0.5 and 1.0 mm, split before and behind the lens. They move the waist by +-1 mm, which covers the
-    lens's +-1 % of focal length.
-  - The polarizer film in a wheel that turns by hand in a notch on top. Its flat rear face has marks every 5 deg, and a
-    thin flat lip beside it has a 10-part vernier, so one step is 0.5 deg. Direct marks every 0.5 deg would be 0.22 mm
-    apart, too fine to print. Take a reading as good to about 0.5 deg until a printed wheel is checked.
+  - Shims of 0.5, 0.5 and 1.0 mm, split before and behind the lens, under a printed ring with three M2 screws. They
+    move the waist by +-1 mm. The lens's focal length can be +-1 mm off, and red light focuses 0.33 mm farther, so at
+    most 0.33 mm is left, against a Rayleigh range of +-0.96 mm.
+  - The polarizer film, taped at its edges, in a wheel that turns by hand in a notch on top. Its flat rear face has
+    marks every 5 deg, and a thin flat lip beside it has a 10-part vernier, so one step is 0.5 deg. Direct marks every
+    0.5 deg would be 0.22 mm apart, too fine to print. Take a reading as good to about 0.5 deg until a printed wheel
+    is checked.
   - The tail, with the laser in it. A collar with marks every 10 deg clamps on the laser's body and turns with it.
-    Turning the laser sets the power. The laser can point up to 5 mrad off its body (Thorlabs drawing), so turning
-    it also moves the line, by up to 0.5 mm. Set the power before the height mark.
-- **Tilt.** The laser arm turns +-2 deg on its two pins. One M4 screw through the arm stands on a dowel pin in the base
-  and gives 0.57 deg per turn. The arm's weight keeps it down. One M4 screw in a slot locks the arm. It is on the side
-  where tightening presses the arm down onto the tilt screw, so the angle stays. **After any change of the tilt, or after
-  the camera arm has been out, calibrate again** (section 1).
-- **Camera arm.** A closed tube at 56 deg. The board (four M2 screws on 28 mm centers) sits on a sled. The spacers of 6,
-  8, 10 and 12 mm go between the board and the lens holder. The sensor's long side is along the laser line. A cap closes
-  the tube behind the camera.
+    Turning the laser sets the power. The laser can point up to 5 mrad off its body (Thorlabs drawing), so turning it
+    also moves the line, by up to 0.5 mm. Set the power before the height mark. The three small lock screws on the
+    wheel, the laser and the collar are finger-tight only: they push against their own inserts.
+- **Tilt.** The laser arm turns +-2 deg on its two pins. One M4 screw through the arm stands on a dowel pin in the
+  base and gives 0.57 deg per turn. The arm's weight keeps it down. One M4 screw in a slot locks the arm. It is on the
+  side where tightening presses the arm down onto the tilt screw, so the angle stays. **After any change of the tilt,
+  or after the camera arm has been out, calibrate again** (section 1).
+- **Camera arm.** A closed tube at 56 deg. The board (four M2 screws on 28 mm centers) sits on a sled. A spacer of 12,
+  16, 20 or 24 mm goes between the board and the lens holder, with M2 inserts at both ends. The height that fits
+  depends on where the lens's barrel ends, which no document read gives. On the assumed 12 mm, the 20 mm spacer leaves
+  5.5 mm of thread in the holder. The sensor's long side is along the laser line. A cap closes the tube behind the
+  camera.
 - **Focus.** An M4 screw through the cap moves the sled +-4 mm along the camera's axis, against a spring. One turn is
-  0.7 mm, and the cap has marks every 1/8 turn (0.09 mm). An M4 clamp screw from above locks it. Snug the clamp, focus
-  with the cap on while watching the picture, then tighten the clamp and look again. By design the clamp does not move
-  the sled, but no print has shown it.
-- **Aim of the lens.** Its axis is drawn through the spot. Print and part errors (all assumed) can move it across the
-  lines by about +-0.6 mm as a root sum of squares, and +-1.4 mm at the worst. That is more than the 0.5 mm
-  wanted, so center the lines with the stage height (1.66 mm per mm), and only then focus. The middle of the picture is
-  not exactly the lens's axis: a sensor 0.15 mm off behind the lens puts them 0.30 mm apart on the film.
+  0.7 mm, and the cap has marks every 1/8 turn (0.09 mm). An M4 clamp screw from above locks it. Focus with the cap on
+  and the clamp loose, watching the picture, and end with a clockwise turn. Then tighten the clamp and look again. By
+  design the clamp does not move the sled along the axis, but no print has shown it.
+- **Aim of the lens.** Its axis is drawn through the spot. Errors in the prints and the parts, nearly all assumed, can
+  put the lines off the axis by about +-0.9 mm as a root sum of squares, and +-2.3 mm at the worst. The lens's axis
+  alone is +-0.7 and +-1.7. That is more than the 0.5 mm wanted, so center the lines with the stage height, which
+  moves them 1.66 mm per mm, and only then focus. The stage reaches 1.5 mm of line shift one way and 2.5 mm the other
+  (0.8 with the slab N1), so not every worst case. This has a price: the film also moves 1.79 mm along the beam per
+  mm, off the waist, and the shims must bring it back if the line gets too wide. The middle of the picture is not
+  exactly the lens's axis: a sensor 0.15 mm off behind the lens puts them 0.30 mm apart on the film.
 - **Stage.** Three M4 screws with springs under the stage, reached from above, outside the arms. From the nominal
   height the stage goes 0.9 mm up and 1.5 mm down, so the 1 mm slab N1 on its slide also reaches the film height.
   Slides go in from either end, with the end gate off. Two slides with a 5 mm gap carry a cover glass, and nothing
-  touches the glass under the spot. The light that passes it ends in a black well. The guides have marks every 2 mm for
-  the spot series.
-- **Hood and end gates.** The hood lifts off for access to the spot. A gate at each end of the stage slides off outward to
-  load a slide. With the hood, both gates and the camera cap on, no straight ray from the laser line gets out, in any
-  direction and at any tilt or stage height checked (rays about 1 deg apart; a narrower gap could be missed).
-- **Laser safety.** Class 3R. **Laser off before the hood, a gate or the camera cap comes off.** The arms point 34 deg up,
-  so the camera arm without its cap would send the reflected beam up and out. Keep the fixture below eye level.
-- **Order of assembly.** Springs and stage on the base. Lens, shims, polarizer wheel, tail and laser into the laser
-  arm, then the arm between its walls and the two tilt pins from outside. The camera arm and its pins and screws. The
-  sled with the board, holder and lens from the rear, then the cap. The stage screws. The hood and the end gates last.
-- **From the owner's kits** (the kits' lengths are not listed, so check them): M4 socket heads, 8 x 12 mm, 1 x 10,
-  3 x 25 and 1 x 30, plus 3 washers; M2 socket heads, 5 x 4 mm, 6 x 6, 1 x 8, 1 x 10 and 1 x 12, plus 7 washers;
-  two M2 screws through the board and the spacer into the holder; 13 M4 and 14 M2 heat-set inserts; seven 4 x 12 dowel
-  pins; three springs 0.7 x 7 x 25. There are no M3 screws.
+  touches the glass under the spot. The light that passes it ends in a black well. The guides have marks every 2 mm
+  for the spot series.
+- **Hood and end gates.** The hood lifts off for access to the spot. A gate at each end of the stage stands in a
+  groove. Lift it 3 mm and slide it outward to load a slide. With the hood, both gates and the camera cap on, no
+  straight ray from the laser line gets out, in any direction and at any tilt or stage height checked (rays about 1
+  deg apart; a narrower gap could be missed).
+- **Laser safety.** Class 3R. **Laser off before the hood, a gate or the camera cap comes off.** The arms point 34 deg
+  up, so the camera arm without its cap would send the reflected beam up and out. Keep the fixture below eye level.
+- **Order of assembly.** Springs and stage on the base, and the tilt screw's dowel pin in its groove with a drop of
+  glue. Lens, shims, clamp ring, polarizer wheel, tail and laser into the laser arm, then the arm between its walls
+  and the two tilt pins from outside. The camera arm with its pins and screws. Spacer, holder and lens on the board,
+  the board on the sled, the sled into the tube from the rear, then the sled clamp. The focus spring, the cap with its
+  two screws, and the focus screw. The stage screws. The hood and the end gates last.
+- **From the owner's kits** (the kits' lengths are not listed, so check them): M4 socket heads, 9 x 12 mm, 1 x 10, 3 x
+  25 and 2 x 30, plus 2 washers; M2 socket heads, 2 x 4 mm, 11 x 6, 3 x 8, 1 x 10 and 1 x 12, plus 4 washers; 15 M4
+  and 18 M2 heat-set inserts; seven 4 x 12 dowel pins; four springs 0.7 x 7 x 25. There are no M3 screws. The lens
+  holder's own screw holes are not known: drill them to 2.2 mm if they are smaller.
 
 ### Parts list (prices read 2026-12-17)
 | # | Status | Item | Vendor and part | Price | Note |
