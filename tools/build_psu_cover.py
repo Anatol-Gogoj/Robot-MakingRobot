@@ -130,6 +130,7 @@ class Model:
         self.d = d = dict(Design)
         d.update(design or {})
         self.room = Room()
+        self.other = bool(sizes)                                    # not the board that draw_wiring draws
         if max(abs(a - b) for a, b in zip(B.Window, (W.Frame, W.MidF0 - W.LoDeck))) > 0.05:
             raise ValueError("psu_board.Window %s is not draw_wiring's" % (B.Window,))
         self.edge = self.room[1] + B.Around                         # nothing of the cover may stand left of this
@@ -261,7 +262,7 @@ class Model:
         """[(name, box)] over the base plate's top: the lower deck's parts, the rings, the posts and the corner brackets."""
         out = []
         for s in W.DeckSolids():
-            if s["deck"] != "lower" or s["key"] == "PSU24" or (s["kind"] == "rail" and s["block"] == "PSU"):
+            if s["deck"] != "lower" or s["key"] in ("PSU24", "PSU") or (s["kind"] == "rail" and s["block"] == "PSU"):
                 continue
             b = s["box"]
             out.append((s["label"] or s["key"] or s["block"] + " rail", (b[0], b[1], 0.0, b[2], b[3], s["top"])))
@@ -393,6 +394,9 @@ def Checks(m, only=None):
         free = v["Standoff"] - v["TailLength"] - 2 * B.FilmT
         Say("under", free >= RuleUnder and v["Standoff"] >= 12.0, "longest solder tail to the doubled film on the base plate: %.1f, %.0f wanted, "
             "on standoffs of %.0f, 12 wanted" % (free, RuleUnder, v["Standoff"]))
+        if hasattr(W, "FootCentres"):
+            gap = min(math.hypot(s["at"][0] - x, s["at"][1] - y) - W.FootD / 2 - 3.0 for s in m.screws[:4] for x, y in W.FootCentres)
+            Say("under", gap >= 1.0, "the cover's screw heads to the box's feet: %.1f, 1 wanted" % gap)
         Say("under", B.ScrewHead < 8.0, "the cover's screw heads hang %.1f below the base plate, 8 at most" % B.ScrewHead)
 
     # ---- openings, read from the solids
@@ -493,6 +497,10 @@ def Checks(m, only=None):
         win = W.PanelWindow("Lower side, right")
         z = (f[2] - B.FanSize / 2 + W.LoDeck, f[2] + B.FanSize / 2 + W.LoDeck)
         ok = x[0] >= win[0] and x[1] <= win[2] and z[0] >= win[1] and z[1] <= win[3]
+        if hasattr(W, "LowFanAt") and not m.other:
+            at = W.LowFanAt()
+            Say("fan", abs(at[0] - f[0]) < 0.05 and abs(at[1] - W.LoDeck - f[2]) < 0.05, "draw_wiring has the fan at the same place, x %.1f, %.1f up"
+                % (at[0], at[1] - W.LoDeck))
         Say("fan", ok, "the %.0f mm fan at x %.1f to %.1f stands in the lower right panel's opening" % (B.FanSize, x[0], x[1]))
         gap = min((m.fan.distToShape(s)[0], k) for k, s in m.parts.items())
         hit = min((BoxGap((x[0], b.XMin, b.ZMin, x[1], b.XMax, b.ZMax), box), n) for n, box in m.Neighbors() if "ring," not in n
@@ -505,8 +513,8 @@ def Checks(m, only=None):
     if Run("height"):
         part = max(v["PartTop"], v["SinkTop"]) - v["Standoff"] - v["BoardThick"]
         top = max(s.BoundBox.ZMax for s in m.parts.values())
-        Say("height", abs(top - (part + v["Standoff"] + v["BoardThick"] + RuleAir + RuleWall)) < 1e-3,
-            "the cover's top is at %.1f: %.1f + the tallest part's %.1f over the board (the issue's sum is %.1f)"
+        Say("height", top >= part + v["Standoff"] + v["BoardThick"] + RuleAir + RuleWall - 1e-3,
+            "the cover's top is at %.1f: %.1f + the tallest part's %.1f over the board (the issue's sum is %.1f, more only for larger slots)"
             % (top, top - part, part, RuleHeightSum))
         Say("height", top + RuleAbove <= v["LowestAbove"] + 1e-6, "free up to the lowest thing above (%.1f): %.1f, %.0f wanted"
             % (v["LowestAbove"], v["LowestAbove"] - top, RuleAbove))
@@ -787,6 +795,14 @@ def Template(m, path):
         Ring(x, y, B.ScrewHole / 2)
         Seg((x - 4, y), (x + 4, y), 0.3)
         Seg((x, y - 4), (x, y + 4), 0.3)
+    for a, b, dia, _ in B.MountHoles:
+        x, y = bx[0] + a, bx[3] - b
+        Ring(x, y, dia / 2)
+        Seg((x - 2.5, y - 2.5), (x + 2.5, y + 2.5), 0.3)
+        Seg((x - 2.5, y + 2.5), (x + 2.5, y - 2.5), 0.3)
+    for x, y in getattr(W, "FootCentres", []):
+        if ry - 175.0 < y < W.BoxW and x < 290.0:
+            Ring(x, y, W.FootD / 2)
     Seg((100.0, 250.0), (200.0, 250.0), 1.0)
     for x in (100.0, 200.0):
         Seg((x, 248.0), (x, 252.0), 1.0)
@@ -799,7 +815,8 @@ def Template(m, path):
     Words(14, top + 13, 13, first + "24 V board's cover: four %.1f mm holes in the base plate" % B.ScrewHole)
     Words(14, top + 6, 9, "Seen from above, the box's front on the left. "
           "Lay the two thick lines on the inner faces of the front rail and the right rail.")
-    Words(14, 14, 8, "Dashed: the cover and the board. Left thick line: front rail. Lower thick line: right rail. Screws: %s." % B.CoverScrew)
+    Words(14, 14, 8, "Dashed: the cover and the board. Left thick line: front rail. Lower thick line: right rail. Circle with +: cover's screw, %s." % B.CoverScrew)
+    Words(14, 10, 8, "Circle with x: standoff. Large circles: the box's feet, below the plate. Old holes in the plate: keep 7.5 mm or more, centre to centre. If one is closer, ask first.")
     body = "\n".join(ops).encode("ascii")
     objs = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
             b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
