@@ -832,7 +832,7 @@
   </div>
   <div class="qcmd-dropdown" id="qcmdDropdown">
     <button class="quick-btn" onclick="sendCmd('G28');closeQcmd()">Home All</button>
-    <button class="quick-btn" onclick="sendCmd('G28 X Y');closeQcmd()">Home XY</button>
+    <button class="quick-btn" onclick="sendCmd('G28 X Y B');closeQcmd()">Home XYB</button>
     <button class="quick-btn" onclick="sendCmd('G28 Z');closeQcmd()">Home Z</button>
     <button class="quick-btn" onclick="sendCmd('G28 A');closeQcmd()">Home A</button>
     <button class="quick-btn" onclick="sendCmd('G28 B');closeQcmd()">Home B</button>
@@ -1189,7 +1189,7 @@
       <summary>Homing (G28)</summary>
       <div class="config-body">
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="touch-btn" onclick="sendCmd('G28 X Y')">Home XY</button>
+          <button class="touch-btn" onclick="sendCmd('G28 X Y B')">Home XYB</button>
           <button class="touch-btn" onclick="sendCmd('G28 Z')">Home Z</button>
           <button class="touch-btn" onclick="sendCmd('G28 A')">Home A (cart. tower)</button>
           <button class="touch-btn" onclick="sendCmd('G28 B')">Home B</button>
@@ -1246,7 +1246,7 @@
     <details class="seq-block" id="seqBlock-homing" open>
       <summary>Homing <span class="seq-badge on" id="badge-homing">enabled</span></summary>
       <div class="seq-body">
-        <p class="seq-hint">All axes runs a bare <b>G28</b> (X Y Z B) &mdash; this unlocks Syringe / UV / Stamp &mdash; or tick individual axes (e.g. <b>G28 X Z</b>; only X Y Z B together unlock them). The towers (A, U) home only when named.</p>
+        <p class="seq-hint">All axes runs a bare <b>G28</b> (X Y Z B) &mdash; this unlocks Syringe / UV / Stamp &mdash; or tick individual axes (e.g. <b>G28 Y Z</b>; only X Y Z B together unlock them). X homes only with Y at the rear and the syringe up, so tick Y and B with it. The towers (A, U) home only when named.</p>
         <div class="seq-checks" style="margin-top:10px" id="homeChecks">
           <label class="seq-check checked"><input type="checkbox" id="homeAll" checked onchange="homeAllToggle()"> All axes</label>
           <label class="seq-check"><input type="checkbox" class="home-axis" value="X" disabled> X</label>
@@ -2017,6 +2017,8 @@ async function sendCmd(cmd, opts) {
   if (!isConnected) { logErr('Not connected'); return; }
   const keepout = keepoutCheck(cmd);   // the keep-out mirror (#285): a move the firmware would refuse is not sent
   if (keepout) { keepoutRefusedUi(keepout, cmd); return; }
+  const syringe = syringeCheck(cmd);   // the syringe guard's mirror (#568), the same way
+  if (syringe) { syringeRefusedUi(syringe, cmd); return; }
   const tracked = !!(opts && opts.tracked), isHome = !!cmd.match(/^G28/i), progOk = (opts && opts.onOk) || null;
   const onOk = isHome ? () => { clearHomingState(); if (progOk) progOk(); } : progOk;   // the homing indicator clears on this G28's own 'ok'
   let unsent = null;   // ledger entries whose bytes are not out yet
@@ -2061,7 +2063,8 @@ function setHomingState(cmd) {
   if (u.includes('Z')) document.getElementById('jogColZ').classList.add('homing');
   if (u.includes('A') || u.includes('B')) document.getElementById('jogColAux').classList.add('homing');
 }
-function clearHomingState() { ['jogColXY','jogColZ','jogColAux'].forEach(id => document.getElementById(id).classList.remove('homing')); showToast('Homing complete', 'success'); }
+let homeXRefused = false;   // the G28 being answered left X where it was (#568): no 'Homing complete'
+function clearHomingState() { ['jogColXY','jogColZ','jogColAux'].forEach(id => document.getElementById(id).classList.remove('homing')); if (homeXRefused) homeXRefused = false; else showToast('Homing complete', 'success'); }
 
 // ─── Jog Functions ───
 function setStep(size) { stepSize = size; buzz(30); document.querySelectorAll('.step-btn').forEach(b => b.classList.toggle('active', parseFloat(b.textContent) === size)); }
@@ -2923,7 +2926,7 @@ function homedTrackRx(line) {
   if (beamTrackRx(line)) return;     // the storage beam report (M757, #394)
   if (towerStackRx(line)) return;    // a stack count the firmware accepted (M758, #393)
   if (line.indexOf(HOME_MARKER) >= 0) {
-    if (zCrashSkipMarker) { zCrashSkipMarker = false; logInfo('Homing gate: marker ignored, its G28 was refused (Z crash input, #447)'); return; }
+    if (zCrashSkipMarker) { zCrashSkipMarker = false; logInfo('Homing gate: marker ignored, its G28 was refused'); return; }
     seqSetHomed(true, 'full G28 confirmed by the firmware'); return;
   }
   if (line === 'start') { seqSetHomed(false, 'firmware (re)started'); seqSetCHome('no', 'firmware (re)started'); towerSetAll('no', 'firmware (re)started'); relaysOffByFirmware(); lidLastDeg = null; spinHomeForget(); return; }   // lid angle unknown again (#191); the RAM datum is gone (#351)
@@ -2959,6 +2962,8 @@ function homedTrackRx(line) {
     return;
   }
   if (/Move refused: keep-out/.test(line)) { keepoutRefusedRx(line); return; }
+  if (/^echo:Move refused: syringe guard/.test(line)) { syringeRefusedRx(line); return; }   // #568
+  if (/^echo:Home refused: X /.test(line)) { xHomeRefusedRx(line); return; }                // #568
   if (/Move refused: C not homed/.test(line)) { cNotHomedRx(); return; }
   { const t = /Move refused: ([AU]) not referenced/.exec(line); if (t) { towerNotRefRx(t[1]); return; } }   // #393
   if (/^echo:Lid refused: /.test(line)) { lidRefusedRx(line); return; }        // M280 P1, #567
@@ -3117,6 +3122,56 @@ function keepoutRefusedUi(why, cmd) {
   showToast('Move not sent: keep-out ' + why.replace(/^Move refused: keep-out /, ''), 'error');
   seqFault('keep-out: ' + msg);
   if (progRunning) { logErr('Program halted: keep-out: ' + msg); progStop(); }
+}
+// The syringe guard (syringe_guard.cpp, #568; claude.md gotcha 34) refused a G0/G1: "Move refused: syringe guard, <beam|
+// column|head> (...)", or "..., X, Y or B not homed (...)". The line still gets its 'ok', so fail the run and halt the
+// program here, before that 'ok' arrives, if the refused command was this page's (refusedIsOwn). Nothing was unhomed.
+// syringeWhy(): what happened, for the console and the toast. kind is syringeGate()'s answer.
+const SYRINGE_WHY = {
+  beam:   'the X beam would hit the lowered syringe',
+  column: 'the Z column or the head would hit the syringe\'s shelf or post',
+  head:   'the head would hit the lowered syringe',
+};
+function syringeWhy(kind) {
+  return kind === 'not homed'
+    ? 'home first (G28). Until X, Y and B are homed, only X right, Y back and syringe up are allowed'
+    : SYRINGE_WHY[kind] + '. Look first, then raise the syringe (B0), move Y back, then X right';
+}
+function syringeRefusedRx(line) {
+  const m = /syringe guard, (beam|column|head)\b/.exec(line), why = syringeWhy(m ? m[1] : 'not homed');
+  if (!refusedIsOwn()) { refusedOtherRx(why); return; }
+  clearJogRepeat();   // a held jog button would repeat the refusal
+  const msg = 'the firmware refused a move: ' + why;
+  logErr('Syringe guard: ' + msg);
+  showToast('Move refused: ' + why, 'error');
+  seqFault(msg);
+  if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
+}
+// The page's own mirror refused a write before sending it: the same handling, nothing was sent.
+function syringeRefusedUi(kind, cmd) {
+  clearJogRepeat();
+  const why = syringeWhy(kind), msg = 'not sent: "' + String(cmd).trim() + '" would be refused by the firmware: ' + why;
+  logErr('Syringe guard: ' + msg);
+  showToast('Move not sent: ' + why, 'error');
+  seqFault('syringe guard: ' + msg);
+  if (progRunning) { logErr('Program halted: syringe guard: ' + msg); progStop(); }
+}
+// A G28 left X where it was, because Y was not at its rear stop or the syringe was not up (#568). The other axes homed,
+// so the lid and the C and tower states follow the G28 as usual, and the M756 report after its 'ok' says what is homed.
+function xHomeRefusedRx(line) {
+  const why = line.replace(/^echo:Home refused: /, '').trim();
+  zCrashSkipMarker = true;   // no HOMED_ALL marker behind this G28 may unlock the gate
+  if (!refusedIsOwn()) {
+    logInfo("Another client's G28 did not home X: " + why + " (this page's run carries on)");
+    showToast("Another client's X home refused: " + why, 'warn');
+    return;
+  }
+  homeXRefused = true;
+  const msg = 'the firmware did not home X: ' + why;
+  logErr('Homing: ' + msg);
+  showToast('X home refused: ' + why, 'error');
+  seqFault(msg);
+  if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
 }
 // Fail the running sequence immediately (instead of waiting out the 'ok' timeout).
 // nothingRan: the failure left the layer as it was (a refused lid move), so the Run Log does not flag it.
@@ -3330,6 +3385,17 @@ async function runHomingBlock() {
     await seqCmd('M118 ' + HOME_MARKER);   // let every other client on the bridge know, too
   }
 }
+// Head, column and X beam out of the syringe's way before B lowers (#568): Z up, Y to its rear end, then X to the bed's
+// middle (770/2). After a stopped stamp the head can stand low over the chuck, or Y at the picks. The Z and Y ends
+// come from the page's own limits.
+async function syrClearHead() {
+  await seqCmd('G90');
+  await seqCmd('G1 Z' + KEEPOUT.limits.Z[0] + ' F3000');
+  await seqCmd('M400');
+  await seqCmd('G1 Y' + KEEPOUT.limits.Y[0] + ' F24000');
+  await seqCmd('G1 X385 F24000');
+  await seqCmd('M400');
+}
 async function runSyringeBlock() {
   const calMm = numv('calMm', 100), calMl = numv('calMl', 1) || 1;
   const mmPerMl = calMm / calMl;                            // hand-measured (or barrel-derived) mm per mL
@@ -3346,9 +3412,7 @@ async function runSyringeBlock() {
   if (lidMsg) throw new Error(lidMsg);
   await syrGuard(dispMm, pullMm, false);   // dose / retract caps (nothing sent), then the stroke check against a fresh M114 position
   syrIdleCheck();
-  await seqCmd('G90');
-  await seqCmd('G1 X385 F24000');                            // center gantry on X (bed mid = 770/2) before B lowers
-  await seqCmd('M400');
+  await syrClearHead();
   await seqCmd('G1 B' + pos.toFixed(3) + ' F' + posFeed);    // 1) lower to dispense height (B)
   await seqCmd('M400');
   // Plunger is the homeable C (K) axis. Dispense/retract as RELATIVE moves
@@ -3446,9 +3510,7 @@ async function runSyringePurge(auto) {
   if (lidMsg) throw new Error(lidMsg);
   await syrGuard(mm, pullMm, true);
   seqSetStatus('Syringe — purging ' + vol + ' mL…');
-  await seqCmd('G90');
-  await seqCmd('G1 X385 F24000');                            // center gantry on X (bed mid = 770/2) before B lowers
-  await seqCmd('M400');
+  await syrClearHead();
   await seqCmd('G1 B' + pos.toFixed(3) + ' F' + posFeed);
   await seqCmd('M400');
   await syrRelative(async () => {
@@ -3663,10 +3725,10 @@ function kpTrackRx(line) {
   if (kpShift.size || kpHomeOffset || okLedger.some(e => /^(G0*[01]|G28|G92)(?!\d)/i.test(e.cmd))) return;
   kpPos = { X: +m[1], Y: +m[2], Z: +m[3], B: +m[4] };
 }
-// The refusal the firmware would print for this write, or null. Null also wherever the page does not
-// know enough (gate off, axes not all homed, position or G90/G91 unknown, a shifted frame).
-function keepoutCheck(cmd) {
-  if (!KEEPOUT.enabled) return null;
+// Walks a write's G0/G1 lines through the position model and returns the first refusal gate(from, to) gives,
+// or null. from and to are [X, Y, Z, B]. Null also wherever the page does not know enough (axes not all
+// homed, position or G90/G91 unknown, a shifted frame): then the move goes out and the firmware decides.
+function kpWalk(cmd, gate) {
   let pos = kpPos, rel = kpRel;
   for (const raw of String(cmd || '').split(/[\r\n]/)) {
     const u = kpLine(raw);
@@ -3678,11 +3740,46 @@ function keepoutCheck(cmd) {
     if (!KP_AXES.some(a => a in w)) continue;   // a move of only A or C: no zone depends on them
     if (!seqHomed || kpShift.size || kpHomeOffset || kpNoClamp || rel === null || KP_AXES.some(a => pos[a] === null)) return null;
     const to = kpMoveTo(pos, w, rel, true);
-    const r = keepoutGate(KP_AXES.map(a => pos[a]), KP_AXES.map(a => to[a]), KEEPOUT_ZONES[KEEPOUT.head], true);
+    const r = gate(KP_AXES.map(a => pos[a]), KP_AXES.map(a => to[a]));
     if (r) return r;
     pos = to;
   }
   return null;
+}
+// The refusal the firmware's keep-out gate would print for this write, or null.
+function keepoutCheck(cmd) {
+  return KEEPOUT.enabled ? kpWalk(cmd, (a, b) => keepoutGate(a, b, KEEPOUT_ZONES[KEEPOUT.head], true)) : null;
+}
+// --- Syringe guard mirror (#568, claude.md gotcha 34) ---
+// The firmware's guard (syringe_guard.cpp) is the authority; this is the same test on the page's position model.
+// Must match RMR_SYRINGE_GUARD, RMR_SYRINGE_PLACE and the limits in Configuration_adv.h (ui/tests/syringe-guard.test.mjs
+// checks them). place: 'today' or 'new' (#583); the column rule holds only at the new place.
+const SYRINGE = { enabled: true, place: 'today', beamY: 50, columnY: 50, sideX: 300, bUp: 20 };
+// Which region a straight move p0 -> p1, each [X, Y, B], enters: 'beam', 'column' or 'head'; 'not homed'; or null.
+// A move that does not lower X, raise Y or raise B is the way out of every region and always allowed.
+function syringeGate(p0, p1, homed) {
+  const E = KEEPOUT_EPS;
+  if (p1[0] >= p0[0] - E && p1[1] <= p0[1] + E && p1[2] <= p0[2] + E) return null;
+  if (!homed) return 'not homed';
+  const enters = (xTop, yLow, bLow) => {
+    const lo = [-Infinity, yLow, bLow], hi = [xTop, Infinity, Infinity];
+    let t0 = 0, t1 = 1;
+    for (let k = 0; k < 3; k++) {
+      const d = p1[k] - p0[k];
+      if (Math.abs(d) < E) { if (p0[k] <= lo[k] || p0[k] >= hi[k]) return false; continue; }
+      const ta = (lo[k] - p0[k]) / d, tb = (hi[k] - p0[k]) / d;
+      t0 = Math.max(t0, Math.min(ta, tb)); t1 = Math.min(t1, Math.max(ta, tb));
+      if (t1 - t0 <= KEEPOUT_TEPS) return false;
+    }
+    return true;
+  };
+  if (enters(Infinity, SYRINGE.beamY, SYRINGE.bUp)) return 'beam';
+  if (SYRINGE.place === 'new' && enters(SYRINGE.sideX, SYRINGE.columnY, -Infinity)) return 'column';
+  if (enters(SYRINGE.sideX, -Infinity, SYRINGE.bUp)) return 'head';
+  return null;
+}
+function syringeCheck(cmd) {
+  return SYRINGE.enabled ? kpWalk(cmd, (a, b) => syringeGate([a[0], a[1], a[3]], [b[0], b[1], b[3]], true)) : null;
 }
 // The widest angle that still counts as open: the larger of the sequencer's open angle and LID_HOME_DEG.
 // Anything past it is at least partly over the chuck.
@@ -4178,6 +4275,8 @@ async function runStampBlock() {
   const pressZ = numv('stampForce', 167), approachZ = numv('stApproachZ', 150);
   const liftZ = numv('stampLiftZ', 75);   // post-press clearance: absolute Z that clears the spincoater (smaller Z = higher)
   stampGuard(liftZ, pressZ, approachZ);   // refused before the alternating side is consumed or anything is sent
+  // After a stopped spin the lid is still closed, and the block would lower the head onto it (#568).
+  if (lidState() === 'closed') throw new Error('Stamp refused: the lid was last commanded closed (' + lidLastDeg + ' deg; open is ' + lidOpenMax() + ' deg or less), and the head would come down on it. Open it with the Lid button once the chuck has stopped.');
   const side = stampResolveSide();
   const gOpen = Math.round(numv('stGOpen', 170)), gClose = Math.round(numv('stGClose', 90)), safeZ = numv('stSafeZ', 0);
   const xyF = Math.round(numv('stXYF', 24000)), zF = Math.round(numv('stZF', 3000)), pF = Math.round(numv('stPF', 300));
@@ -4245,8 +4344,15 @@ function syrLower() {
   const lidMsg = syrLidBlock('Lower');   // B lowers over the chuck: not into a closed lid (#191)
   if (lidMsg) { logErr(lidMsg); showToast('Open the lid first', 'warn'); return; }
   const pos = numv('syrPos', 0), feed = Math.round(numv('syrPosFeed', 1500));
-  sendCmd('G90');
-  sendCmd('G1 B' + pos.toFixed(3) + ' F' + feed);   // lower to the dispense height
+  // A run of its own, so each move waits for the one before it and Stop ends it (#568).
+  seqBegin(); seqSetStatus('Lowering the syringe…'); logInfo('Syringe: lower to B' + pos.toFixed(3) + ' (head up, Y back, X385 first)');
+  runSyringeLower(pos, feed).then(() => { seqEnd('<b>Syringe</b> lowered.'); },
+                                  e => { seqEnd(seqAbort ? 'Stopped.' : ('Error: ' + e.message)); if (!seqAbort) logErr('Lower failed — ' + e.message); });
+}
+async function runSyringeLower(pos, feed) {
+  await syrClearHead();
+  await seqCmd('G1 B' + pos.toFixed(3) + ' F' + feed);   // to the dispense height
+  await seqCmd('M400');
 }
 function syrRaise() {
   if (!isConnected) { logErr('Not connected'); return; }

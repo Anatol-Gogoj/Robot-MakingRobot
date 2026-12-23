@@ -3683,6 +3683,68 @@
 #define RMR_HEAD RMR_HEAD_GRIPPER_A
 
 /**
+ * Syringe guard (RMR, issue #568)
+ *
+ * G0/G1 refuse a move whose straight path, from where the move starts to the soft-endstop-clamped
+ * destination, enters one of three open regions in X, Y and B. Z may be anything. X is the head's axis,
+ * Y the carriage, B the syringe's height (0 = up). It is on by itself, without KEEPOUT_GATE,
+ * and has no runtime off switch.
+ *   beam     Y above RMR_SYRINGE_BEAM_Y, B above RMR_SYRINGE_B_UP    the X beam against the lowered syringe
+ *   column   X below RMR_SYRINGE_SIDE_X, Y above RMR_SYRINGE_COLUMN_Y  the Z column and the head against the
+ *            syringe's shelf and post, at any B. Only with the syringe at its new place: at today's
+ *            place the column meets the shelf from about Y 12, so no useful limit exists (issue #583).
+ *   head     X below RMR_SYRINGE_SIDE_X, B above RMR_SYRINGE_B_UP    the head under or beside the lowered syringe
+ * A move that does not lower X, raise Y or raise B is always allowed: it can never enter a region or go
+ * deeper into one, so it is the way out of all three. Until X, Y and B have all homed since the reset
+ * (or a motor-power loss) every other move that changes X, Y or B is refused, since all three read 0
+ * wherever they stand. Homed is enough: X and Y lose trust after 120 s of idle.
+ * The lines, each still answered with 'ok':
+ *   echo:Move refused: syringe guard, <beam|column|head> (look first; then B to 0, Y back, X right)
+ *   echo:Move refused: syringe guard, X, Y or B not homed (G28; until then no X-, Y+ or B+)
+ * G28 homes X only with Y homed and within RMR_SYRINGE_REAR_TOL of its rear stop and B homed and at
+ * or below RMR_SYRINGE_B_UP, because the X home never passes the test above. Otherwise X does not
+ * move, the other axes still home, the motor-power lock stays, and it prints
+ *   echo:Home refused: X needs Y at its rear stop and B up (<what is missing>; look first, then G28 X Y B)
+ * A bare G28 always passes: Y and B home before X.
+ *
+ * RMR_SYRINGE_PLACE says where the syringe stands. Set it to the new place only once the work of
+ * issue #583 is done: syringe and spin coater moved, shelf rails cut, the place taped.
+ *
+ * The limits are from the 2026-12-05 scan, good to about 3 mm, and NOT TAPED:
+ *   BEAM_Y 50    contact from Y 69 with B at 250 to 295 at today's place. May go to 110 at the new
+ *                place once the contact there is measured.
+ *   COLUMN_Y 50  the column has 13 mm to the raised shelf at the new place, with its wires tied
+ *                back to within 3 mm of its front face.
+ *   SIDE_X 300   Gripper-B has about 50 mm to the lowered shelf, Gripper-A with open fingers about 30.
+ * The Y limits are positions of the carriage. RMR_HEAD_Y_OFFSET turns them into G-code Y: it is 0
+ * until issue #542 gives Gripper-B its forward offset (+30).
+ * Both pages mirror this block (SYRINGE in ui/); ui/tests/syringe-guard.test.mjs compares them.
+ */
+#define RMR_SYRINGE_PLACE_TODAY 1
+#define RMR_SYRINGE_PLACE_NEW   2   // issue #583
+#define RMR_SYRINGE_PLACE RMR_SYRINGE_PLACE_TODAY
+
+#define RMR_SYRINGE_GUARD
+#if ENABLED(RMR_SYRINGE_GUARD)
+  #if RMR_SYRINGE_PLACE != RMR_SYRINGE_PLACE_TODAY && RMR_SYRINGE_PLACE != RMR_SYRINGE_PLACE_NEW
+    #error "RMR_SYRINGE_PLACE must be RMR_SYRINGE_PLACE_TODAY or RMR_SYRINGE_PLACE_NEW."
+  #endif
+  #if RMR_HEAD == RMR_HEAD_GRIPPER_B && RMR_SYRINGE_PLACE != RMR_SYRINGE_PLACE_NEW
+    #error "RMR_HEAD_GRIPPER_B needs the syringe at its new place (issue #583): set RMR_SYRINGE_PLACE to RMR_SYRINGE_PLACE_NEW once it stands there."
+  #endif
+  #define RMR_HEAD_Y_OFFSET        0.0  // (mm) G-code Y less carriage Y (issue #542)
+  #define RMR_SYRINGE_BEAM_Y     (50.0 + (RMR_HEAD_Y_OFFSET))  // (mm)
+  #define RMR_SYRINGE_COLUMN_Y   (50.0 + (RMR_HEAD_Y_OFFSET))  // (mm)
+  #define RMR_SYRINGE_SIDE_X     300.0  // (mm)
+  #define RMR_SYRINGE_B_UP        20.0  // (mm) the syringe counts as up at or below this
+  #define RMR_SYRINGE_REAR_TOL     1.0  // (mm) Y counts as at its rear stop within this
+  #if RMR_SYRINGE_PLACE == RMR_SYRINGE_PLACE_NEW
+    #define RMR_SYRINGE_COLUMN          // the column rule holds
+  #endif
+  //#define RMR_SYRINGE_GUARD_TIMING    // bench only: print the test's time per G0/G1 (us)
+#endif // RMR_SYRINGE_GUARD
+
+/**
  * Low-head and UV lamp guards (RMR, issue #567)
  *
  * 1. Low head: M750, M752 and M280 P1 (the lid) are refused, and G28 leaves the lid where it is,

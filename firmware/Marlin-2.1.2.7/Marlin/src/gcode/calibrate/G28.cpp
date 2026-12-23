@@ -48,6 +48,10 @@
   #include "../../feature/rmr_guards.h"  // RMR (#567): no lid move into a low head, UV lamp off first
 #endif
 
+#if ENABLED(RMR_SYRINGE_GUARD)
+  #include "../../feature/syringe_guard.h"  // RMR (#568): no X home into the syringe
+#endif
+
 #if ENABLED(RMR_STORAGE_TOWERS)
   #include "../../feature/rmr_towers.h"  // RMR (#393): tower homes (clear run, then one approach)
 #endif
@@ -286,6 +290,10 @@ void GcodeSuite::G28() {
     const uint8_t zcrashTripsBefore = z_crash::tripCount();
     bool zcrashRefused = false;
   #endif
+
+  // RMR (#568): set when the X home is refused. X then stays where it is, and the motor-power lock
+  // is not cleared at the end.
+  bool xHomeRefused = false;
 
   planner.synchronize();          // Wait for planner moves to finish!
 
@@ -576,9 +584,14 @@ void GcodeSuite::G28() {
       if (doJ) homeaxis(J_AXIS);
     #endif
 
+    // RMR (#568): the X home runs X down to its switch and never passes the G0/G1 syringe guard, so
+    // it needs Y at its rear stop and the syringe up. A bare G28 has just homed both. Checked before
+    // the gripper moves, so a refused X home moves nothing.
+    TERN_(RMR_SYRINGE_GUARD, if (doX) xHomeRefused = syringe_guard::refusesXHome());
+
     // RMR: Close gripper (servo 0 → 90°) before X homing to prevent collision
     #if HAS_SERVOS
-      if (doX) {
+      if (doX && !xHomeRefused) {
         TERN_(Z_CRASH_SENSE, z_crash::killIfTrippedSince(zcrashTripsBefore));   // #447: servo moves bypass the stepper hold
         servo[0].move(90);
         safe_delay(300);  // SERVO_DELAY — wait for gripper to close
@@ -586,7 +599,7 @@ void GcodeSuite::G28() {
     #endif
 
     // Home X
-    if (doX || (doY && ENABLED(CODEPENDENT_XY_HOMING) && DISABLED(HOME_Y_BEFORE_X))) {
+    if (!xHomeRefused && (doX || (doY && ENABLED(CODEPENDENT_XY_HOMING) && DISABLED(HOME_Y_BEFORE_X)))) {
 
       #if ENABLED(DUAL_X_CARRIAGE)
 
@@ -772,8 +785,9 @@ void GcodeSuite::G28() {
   #endif
 
   // RMR (#447): a G28 refused for an open crash input homed nothing but Z, so it clears no lock.
+  // RMR (#568): one whose X home was refused keeps the motor-power lock.
   if (TERN1(Z_CRASH_SENSE, !zcrashRefused)) {
-    TERN_(MOTOR_POWER_SENSE, motor_power::clear_rehome());  // homing restored position after a motor-power fault
+    TERN_(MOTOR_POWER_SENSE, if (!xHomeRefused) motor_power::clear_rehome());  // homing restored position after a motor-power fault
     TERN_(Z_CRASH_SENSE, z_crash::homed());                // clears the Z crash lock if Z is homed and the switch is closed (#447)
   }
 

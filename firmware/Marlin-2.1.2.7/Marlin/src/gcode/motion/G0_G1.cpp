@@ -35,6 +35,10 @@
   #include "../../feature/keepout.h"
 #endif
 
+#if ENABLED(RMR_SYRINGE_GUARD)
+  #include "../../feature/syringe_guard.h"
+#endif
+
 #if ENABLED(RMR_STORAGE_TOWERS)
   #include "../../feature/rmr_towers.h"
 #endif
@@ -99,6 +103,9 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
     const feedRate_t keepout_entry_feedrate = feedrate_mm_s;
   #endif
 
+  // RMR (#568): the same for the syringe guard.
+  TERN_(RMR_SYRINGE_GUARD, const feedRate_t syringe_entry_feedrate = feedrate_mm_s);
+
   TERN_(FULL_REPORT_TO_HOST_FEATURE, set_and_report_grblstate(M_RUNNING));
 
   #ifdef G0_FEEDRATE
@@ -127,6 +134,17 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
         SERIAL_ECHO_MSG("Move refused: Z crash input open (lift Z, check the float switch)");
         return;
       }
+    }
+  #endif
+
+  #if ENABLED(RMR_SYRINGE_GUARD)
+    // RMR (#568): refuse a move that drives the X beam, the Z column or the head into the syringe,
+    // or that could before X, Y and B are homed. Refused like the keep-out gate below: the feedrate
+    // goes back to its value at entry and nothing is queued. Marlin still sends 'ok'.
+    if (syringe_guard::refusesMove(destination)) {
+      feedrate_mm_s = syringe_entry_feedrate;
+      TERN_(FULL_REPORT_TO_HOST_FEATURE, report_current_grblstate_moving());
+      return;
     }
   #endif
 

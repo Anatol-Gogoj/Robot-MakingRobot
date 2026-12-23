@@ -1,0 +1,301 @@
+// Issue #568: the syringe guard (syringe_guard.cpp; claude.md gotcha 34) and what both pages do with it.
+//
+//   node ui/tests/syringe-guard.test.mjs ui/RMR_Controller.html ui/RMR_Touch.html
+//
+// 1  Each page's SYRINGE setting equals the block in Configuration_adv.h, and Gripper-B is refused at today's place.
+// 2  syringeGate() gives the hand-written answer for every case of syringe-guard-vectors.json, at both syringe
+//    places. tools/syringe_guard_host_test.py runs the same cases through the firmware's syringe_guard_core.h.
+// 3  A move the guard would refuse is not sent, where the page knows the position; else the firmware decides.
+// 4  The firmware's refusals (a move, and the X home of a G28) fail the sender's step or program before the 'ok',
+//    only warn on another client's page, and say what to do, also for a jog before the first G28.
+// 5  No button sends G28 X Y without B. Lower, dispense and purge clear the head first; Stamp needs the lid open.
+// 6  Every built-in sequence runs on a fake Marlin that has the guard, at both places and from bad starting
+//    points (a stamp stopped at the pick or at the press), without a refusal.
+//
+// Given several pages, it runs itself once per page, each in its own process.
+import { spawn } from 'child_process';
+import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
+import { dirname, join } from 'path';
+import { loadUI } from './harness.mjs';
+
+const FILES = process.argv.slice(2);
+if (FILES.length > 1) {
+  const runs = await Promise.all(FILES.map(f => new Promise(res => {
+    let out = '';
+    const p = spawn(process.execPath, [fileURLToPath(import.meta.url), f]);
+    p.stdout.on('data', d => { out += d; }); p.stderr.on('data', d => { out += d; });
+    p.on('close', code => res({ code, out }));
+  })));
+  runs.forEach(r => process.stdout.write(r.out));
+  process.exit(runs.some(r => r.code !== 0) ? 1 : 0);
+}
+const FILE = FILES[0];
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..', '..');
+const { ev, el } = loadUI(FILE);
+let fails = 0;
+const ok = (n, c, got) => { console.log((c ? '  PASS  ' : '  FAIL  ') + n + (c ? '' : `   [got ${JSON.stringify(got)}]`)); if (!c) fails++; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const waitFor = async (pred, ms = 8000) => { const t0 = Date.now(); while (!pred() && Date.now() - t0 < ms) await sleep(3); return pred(); };
+const TOUCH = /Touch/.test(FILE);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const html = readFileSync(FILE, 'utf8');
+const vectors = JSON.parse(readFileSync(join(here, 'syringe-guard-vectors.json'), 'utf8'));
+
+console.log(`\n=== ${FILE.split(/[\\/]/).pop()} ===`);
+ev('globalThis.WebSocket = { OPEN: 1 }');
+ev('confirm = () => true');
+const toast = ev('globalThis.__toast = []'), wire = ev('globalThis.__wire = []'), msgs = ev('globalThis.__msgs = []');
+ev('showToast = (t, k) => { globalThis.__toast.push([k, String(t)]); }');
+ev(`{ const li = logInfo, le = logErr;
+      logInfo = m => { globalThis.__msgs.push({ m: String(m) }); return li(m); };
+      logErr  = m => { globalThis.__msgs.push({ m: String(m), err: true }); return le(m); }; }`);
+ev('homeQuery = () => {}');   // the M756 follow-ups are home-report.test.mjs's
+const rx = line => ev('processLine')(line);
+const errToast = re => toast.some(t => t[0] === 'error' && re.test(t[1]));
+
+// == 1 ==
+console.log('\n1  the page mirrors Configuration_adv.h');
+const cfg = readFileSync(join(root, 'firmware', 'Marlin-2.1.2.7', 'Marlin', 'Configuration_adv.h'), 'utf8').replace(/\r\n/g, '\n');
+const raw = n => { const m = new RegExp('^[ \\t]*#define[ \\t]+' + n + '[ \\t]+([^\\n]*?)[ \\t]*(?://.*)?$', 'm').exec(cfg); return m ? m[1] : null; };
+const val = n => { const t = raw(n); return t === null ? null : t.replace(/[()]/g, ' ').split('+').reduce((s, w) => s + (/^\s*-?[\d.]+\s*$/.test(w) ? +w : val(w.trim())), 0); };
+const SYR = ev('SYRINGE');
+const fwPlace = { RMR_SYRINGE_PLACE_TODAY: 'today', RMR_SYRINGE_PLACE_NEW: 'new' }[raw('RMR_SYRINGE_PLACE')];
+ok('enabled = RMR_SYRINGE_GUARD, and the firmware ships with it on', SYR.enabled === true && /^#define RMR_SYRINGE_GUARD$/m.test(cfg), SYR.enabled);
+ok('place = RMR_SYRINGE_PLACE', !!fwPlace && SYR.place === fwPlace, [SYR.place, raw('RMR_SYRINGE_PLACE')]);
+ok('the four limits', same([SYR.beamY, SYR.columnY, SYR.sideX, SYR.bUp], ['BEAM_Y', 'COLUMN_Y', 'SIDE_X', 'B_UP'].map(n => val('RMR_SYRINGE_' + n))) && SYR.beamY === 50,
+   [SYR, ['BEAM_Y', 'COLUMN_Y', 'SIDE_X', 'B_UP'].map(n => val('RMR_SYRINGE_' + n))]);
+
+// == 2 ==
+console.log('\n2  syringeGate() against the hand-written cases');
+const setPlace = p => ev(`SYRINGE.place = '${p}'`);
+for (const place of ['today', 'new']) {
+  setPlace(place);
+  const wrong = vectors.moves.filter(v => ev('syringeGate')(v.p0, v.p1, v.homed) !== v[place]).map(v => v.name);
+  ok(`${vectors.moves.length} cases, syringe at ${place === 'today' ? "today's" : 'its new'} place`, wrong.length === 0, wrong);
+}
+setPlace(fwPlace);
+
+// ---- fake Marlin with the guard. Its path test samples the path, so it shares no code with the page. ----
+const REAR = 0, XMAX = 770;
+const fw = {};
+function region(a, b) {
+  if (b[0] >= a[0] && b[1] <= a[1] && b[2] <= a[2]) return null;
+  if (!(fw.homed.X && fw.homed.Y && fw.homed.B)) return 'not homed';
+  for (let i = 0; i <= 2000; i++) {
+    const [x, y, s] = [0, 1, 2].map(k => a[k] + (b[k] - a[k]) * i / 2000);
+    if (y > 50 && s > 20) return 'beam';
+    if (fw.place === 'new' && x < 300 && y > 50) return 'column';
+    if (x < 300 && s > 20) return 'head';
+  }
+  return null;
+}
+function execute(cmd) {
+  let m;
+  if (/^G90\b/.test(cmd)) fw.rel = false;
+  else if (/^G91\b/.test(cmd)) fw.rel = true;
+  else if (/^G[01]\b/.test(cmd)) {
+    const to = { ...fw.pos }, lim = ev('KEEPOUT').limits;
+    for (const w of cmd.slice(2).matchAll(/([XYZBC])\s*(-?[\d.]+)/g)) {
+      to[w[1]] = (fw.rel ? fw.pos[w[1]] : 0) + +w[2];
+      if (fw.homed[w[1]] && lim[w[1]]) to[w[1]] = Math.min(lim[w[1]][1], Math.max(lim[w[1]][0], to[w[1]]));
+    }
+    const r = region([fw.pos.X, fw.pos.Y, fw.pos.B], [to.X, to.Y, to.B]);
+    if (r) {
+      fw.refused.push(cmd);
+      rx(r === 'not homed' ? 'echo:Move refused: syringe guard, X, Y or B not homed (G28; until then no X-, Y+ or B+)'
+                           : 'echo:Move refused: syringe guard, ' + r + ' (look first; then B to 0, Y back, X right)');
+      return;
+    }
+    if (to.B > fw.pos.B) fw.lowered.push({ X: fw.pos.X, Y: fw.pos.Y, Z: fw.pos.Z });
+    if ((to.X !== fw.pos.X || to.Y !== fw.pos.Y) && fw.pos.Z > 80) fw.dragged.push(cmd);   // sideways with a low head (80: above the post-press lift)
+    fw.pos = to;
+  }
+  else if (/^G28(?!\d)/.test(cmd)) {
+    const named = cmd.slice(3).match(/[XYZBC]/g) || ['X', 'Y', 'Z', 'B'];
+    for (const a of ['Z', 'Y', 'B', 'X', 'C']) {
+      if (!named.includes(a)) continue;
+      if (a === 'X') {
+        const why = !fw.homed.Y ? 'Y not homed' : fw.pos.Y > REAR + 1 ? 'Y not at the rear' : !fw.homed.B ? 'B not homed' : fw.pos.B > 20 ? 'B down' : null;
+        if (why) { fw.refused.push(cmd); rx('echo:Home refused: X needs Y at its rear stop and B up (' + why + '; look first, then G28 X Y B)'); continue; }
+      }
+      fw.homed[a] = true; fw.pos[a] = 0;
+    }
+  }
+  else if (cmd === 'M114') rx(`X:${fw.pos.X.toFixed(2)} Y:${fw.pos.Y.toFixed(2)} Z:${fw.pos.Z.toFixed(2)} A:0.00 B:${fw.pos.B.toFixed(2)} C:${fw.pos.C.toFixed(2)} Count X:0 Y:0 Z:0 A:0 B:0 C:0`);
+  else if (cmd === 'M752') ['echo:SPIN STATE:HOMING', 'echo:SPIN OK: INDEX_COMPLETE'].forEach(rx);
+  else if ((m = /^M118 (.*)/.exec(cmd))) rx(m[1]);
+}
+let answered = 0;
+const answer = () => { while (answered < wire.length) { const c = wire[answered++]; if (c[0] !== '{') { c.split('\n').forEach(l => { execute(l); rx('ok'); }); } } };
+let answering = true;
+(async () => { for (;;) { if (answering) answer(); await sleep(1); } })();
+
+// The page's own jog button for an axis
+const jog = (axis, dir) => ev(TOUCH ? 'jogOnce' : axis === 'B' ? 'jogAxis' : 'jog')(axis, dir);
+// know: the page has seen an M114, so its mirror knows where the head is
+function fresh({ pos = {}, homed = true, place = fwPlace, know = true, lid = 30 } = {}) {
+  Object.assign(fw, { place, rel: false, refused: [], lowered: [], dragged: [], pos: { X: 0, Y: 0, Z: 0, B: 0, C: 10, ...pos },
+                      homed: { X: homed, Y: homed, Z: homed, B: homed, C: homed } });
+  wire.length = 0; answered = 0; answering = true;
+  setPlace(place);
+  ev('isConnected = true; useWS = false; ws = null; wsOwnPending = []'); ev('okLedgerReset')();
+  ev(`writer = { write: async b => { globalThis.__wire.push(new TextDecoder().decode(b).trim()); } }`);
+  ev('seqRunning = false; seqAbort = false; seqFaultReason = null; seqWaiter = null'); if (ev('progRunning')) ev('progStop')();
+  rx('start');
+  ev('seqSetHomed')(homed, 'test'); ev('seqSetCHome')(homed ? 'homed' : 'no', 'test');
+  ev('lidLastDeg = ' + lid);
+  if (know) { execute('M114'); }
+  toast.length = msgs.length = 0;
+}
+const gcode = () => wire.filter(c => c[0] !== '{');
+
+// == 3 ==
+console.log('\n3  the mirror before sending');
+fresh({ pos: { X: 385, B: 250 } });
+await ev('sendCmd')('G1 Y80 F3000'); await sleep(5);
+ok('Y forward with the syringe down: not sent', gcode().length === 0, gcode());
+ok('...logged and toasted with the reason and the way out', errToast(/not sent.*X beam would hit the lowered syringe.*raise the syringe \(B0\).*Y back.*X right/i) && msgs.some(x => x.err && /Syringe guard: not sent/.test(x.m)), toast);
+await ev('sendCmd')('G1 X100 F3000'); await sleep(5);
+ok('X left into the head region: not sent', gcode().length === 0 && errToast(/head would hit/), gcode());
+await ev('sendCmd')('G1 B0 F1500'); await ev('sendCmd')('G1 X100 F3000'); await waitFor(() => answered === 2);
+ok('syringe up, then X left: both sent', same(gcode(), ['G1 B0 F1500', 'G1 X100 F3000']) && !fw.refused.length, gcode());
+fresh({ pos: { X: 100, Y: 80, B: 100 }, place: 'new' });
+ev('stepSize = 10'); jog('X', -1); await waitFor(() => answered >= 2); await sleep(5);
+ok('jog X left inside all three regions: only G91 and G90 go out', same(gcode(), ['G91', 'G90']), gcode());
+for (const [axis, dir] of [['X', 1], ['Y', -1], ['B', -1]]) {
+  fresh({ pos: { X: 100, Y: 80, B: 100 }, place: 'new' });
+  jog(axis, dir); await waitFor(() => answered >= 3); await sleep(5);
+  ok(`jog ${axis}${dir > 0 ? '+' : '-'} from the same place is sent and allowed`, gcode().length === 3 && !fw.refused.length, [gcode(), fw.refused]);
+}
+fresh({ pos: { X: 385, B: 250 }, know: false });
+await ev('sendCmd')('G1 Y80 F3000'); await waitFor(() => answered === 1); await sleep(5);
+ok('position unknown: sent, and the firmware refuses it', gcode().length === 1 && fw.refused.length === 1 && errToast(/^Move refused: the X beam/), [gcode(), toast]);
+ok('...the full-home flag stays set', ev('seqHomed') === true);
+fresh({ pos: { X: 600, Y: 80 }, place: 'today' });
+await ev('sendCmd')('G1 X100 F3000'); await waitFor(() => answered === 1); await sleep(5);
+ok("today's place has no column rule", gcode().length === 1 && !fw.refused.length, gcode());
+
+// == 4 ==
+console.log("\n4  the firmware's refusals");
+fresh({ homed: false });
+jog('Y', 1); await waitFor(() => answered >= 3); await sleep(5);
+ok('a jog before the first G28: sent, refused, and the toast says to home first and what may move',
+   gcode().length === 3 && errToast(/home first \(G28\).*only X right, Y back and syringe up/i), toast);
+fresh({ homed: false });
+jog('X', 1); await waitFor(() => answered >= 3); await sleep(5);
+ok('X right before the first G28 passes', !fw.refused.length && toast.length === 0, [fw.refused, toast]);
+
+fresh(); answering = false;
+{
+  let err = null, done = false;
+  ev('seqBegin')();
+  ev('seqCmd')('G1 Y80 F3000').then(() => { done = true; }, e => { err = e.message; });
+  await sleep(5);
+  rx('echo:Move refused: syringe guard, beam (look first; then B to 0, Y back, X right)'); await sleep(5);
+  ok("a sequencer step fails before its 'ok', with the reason", !done && /X beam/.test(err || ''), [done, err]);
+  ev('seqEnd')('');
+}
+fresh(); answering = false;
+ev('progLines = ["G1 X10", "G1 X20"]; progIndex = 1; progRunning = true');
+rx('echo:Move refused: syringe guard, column (look first; then B to 0, Y back, X right)');
+ok('the Program Runner halts', ev('progRunning') === false && msgs.some(x => /Program halted: .*Z column/.test(x.m)), msgs);
+
+// Another client's command, over the bridge
+fresh(); answering = false;
+{
+  let failed = false;
+  ev('seqBegin')(); ev('seqCmd')('G4 P1').catch(() => { failed = true; });
+  await sleep(5);
+  ev('useWS = true; ws = { readyState: 1, send() {} }'); ev('okLedgerReset')(); ev('okLedgerEcho')('G1 Y80', 'button');
+  rx('echo:Move refused: syringe guard, beam (look first; then B to 0, Y back, X right)');
+  rx('echo:Home refused: X needs Y at its rear stop and B up (B down; look first, then G28 X Y B)');
+  await sleep(5);
+  ok("another client's refusals only warn", !failed && toast.length === 2 && toast.every(t => t[0] === 'warn') && ev('seqFaultReason') === null, [failed, toast]);
+  ev('seqEnd')('');
+}
+
+fresh({ homed: false }); ev('sendCmd')('G28 X Y'); await waitFor(() => answered >= 1); await sleep(5);
+ok('G28 X Y after a reset: X home refused, with an error toast that names what is missing', fw.homed.Y && !fw.homed.X && errToast(/^X home refused: .*B not homed.*G28 X Y B/), toast);
+ok('...and does not unlock the sequencer', ev('seqHomed') === false);
+if (TOUCH) {
+  ok("...and shows no 'Homing complete'", !toast.some(t => /Homing complete/.test(t[1])), toast);
+  ev('sendCmd')('G28 X Y B'); await waitFor(() => answered >= 2); await sleep(5);
+  ok("the next G28 that homes X shows it again", toast.some(t => /Homing complete/.test(t[1])), toast);
+}
+fresh({ pos: { X: 200, B: 250 } });
+el('homeAll').checked = false;
+{
+  let e1 = null;
+  ev(`document.querySelectorAll = (q => s => s === '.home-axis:checked' ? [{ value: 'X' }, { value: 'Z' }] : q(s))(document.querySelectorAll)`);
+  ev('seqBegin')(); await ev('runHomingBlock')().catch(e => { e1 = e.message; }); ev('seqEnd')('');
+  ok('the Homing block with X and Z fails when the X home is refused', /did not home X.*B down/.test(e1 || ''), e1);
+}
+el('homeAll').checked = true;
+
+// == 5 ==
+console.log('\n5  the buttons and the blocks');
+ok('no button or function sends G28 X Y without B', !/G28 X Y(?! [ZB])/.test(html.replace(/<!--[\s\S]*?-->|\/\/.*$/gm, '')), html.match(/.*G28 X Y(?! [ZB]).*/g));
+ok('Home XYB sends G28 X Y B', /sendCmd\('G28 X Y B'\)/.test(html));
+const CLEAR = ['G90', 'G1 Z0 F3000', 'M400', 'G1 Y0 F24000', 'G1 X385 F24000', 'M400'];
+const idle = () => waitFor(() => !ev('seqRunning')).then(() => sleep(5));
+el('syrPos').value = '250'; el('syrPosFeed').value = '1500'; el('syrDwell').value = '0';
+fresh(); ev('syrLower')(); await idle();
+ok('Lower after a G28: Z up, Y to the rear, X385, then B', same(gcode(), [...CLEAR, 'G1 B250.000 F1500', 'M400']) && !fw.refused.length, gcode());
+fresh(); ev('syrLower')(); await sleep(0); ev('seqStop')(); await idle();
+ok('Stop during Lower: B is never lowered', !gcode().some(c => /B250/.test(c)) && gcode().includes('M410'), gcode());
+{
+  ev("KEEPOUT.limits.Y[0] = 30");
+  fresh({ pos: { Y: 30 } }); ev('syrLower')(); await idle();
+  ok("the rear end is the page's own Y limit (30 with #542)", gcode().includes('G1 Y30 F24000') && !gcode().includes('G1 Y0 F24000'), gcode());
+  ev("KEEPOUT.limits.Y[0] = 0");
+}
+fresh({ lid: 115 });
+{
+  const before = ev('stampAltNext'); let e1 = null;
+  ev('seqBegin')(); await ev('runStampBlock')().catch(e => { e1 = e.message; }); ev('seqEnd')('');
+  ok('Stamp with the lid closed: refused, nothing sent, the alternating side kept', /lid was last commanded closed/.test(e1 || '') && gcode().length === 0 && ev('stampAltNext') === before, [e1, gcode()]);
+}
+
+// == 6 ==
+console.log('\n6  every built-in sequence, on a firmware with the guard');
+const starts = {
+  'after a G28': {},
+  'after a stamp stopped at the pick': { X: 747, Y: 143, Z: 43 },
+  'after a stamp stopped at the press': { X: 111, Y: 23, Z: 167 },
+  'after a dispense stopped with the syringe down': { X: 385, B: 250 },
+};
+el('stampGrabDelay').value = '0'; el('stampHold').value = '0';
+const side = s => { ev(`document.querySelector('input[name="stampSide"][value="${s}"]').checked = true`); };
+const blocks = {
+  Homing: 'runHomingBlock', Dispense: 'runSyringeBlock', Purge: 'runSyringePurge', Lower: null, 'Stamp left': 'runStampBlock', 'Stamp right': 'runStampBlock',
+};
+for (const place of ['today', 'new']) for (const [from, pos] of Object.entries(starts)) {
+  const bad = [];
+  for (const [name, fn] of Object.entries(blocks)) {
+    if (/^Stamp/.test(name) && pos.B) continue;   // its own case below
+    fresh({ pos, place });
+    if (/^Stamp/.test(name)) side(name.slice(6));
+    let e1 = null;
+    if (fn) { ev('seqBegin')(); await ev(fn)(false).catch(e => { e1 = e.message; }); ev('seqEnd')(''); }
+    else { ev('syrLower')(); await idle(); e1 = msgs.filter(x => x.err).map(x => x.m)[0] || null; }
+    const bAt = fw.lowered.every(p => p.X === 385 && p.Y === 0 && p.Z === 0);
+    if (e1 || fw.refused.length || !gcode().length || !bAt || fw.dragged.length) bad.push([name, e1, fw.refused, fw.lowered, fw.dragged]);
+  }
+  ok(`${place}, ${from}: every block runs, B goes down only at X385 Y0 Z0, no sideways move with a low head`, bad.length === 0, bad);
+}
+for (const place of ['today', 'new']) {
+  fresh({ pos: { X: 385, B: 250 }, place }); side('left');
+  let e1 = null;
+  ev('seqBegin')(); await ev('runStampBlock')().catch(e => { e1 = e.message; }); ev('seqEnd')('');
+  ok(`${place}: Stamp with the syringe left down stops before Y goes forward`, /X beam/.test(e1 || '') && fw.pos.Y === 0, [e1, fw.pos]);
+}
+for (const place of ['today', 'new']) {
+  fresh({ homed: false, place });
+  for (const l of readFileSync(join(root, 'firmware', 'programs', 'DemoProgram.gcode'), 'utf8').split(/\r?\n/)) { const c = l.replace(/;.*/, '').trim(); if (c) execute(c); }
+  ok(`${place}: DemoProgram.gcode meets no refusal (its press depth is another matter, #568)`, fw.refused.length === 0, fw.refused);
+}
+
+console.log(fails ? `\n${fails} FAILED` : '\nall passed');
+process.exit(fails ? 1 : 0);
