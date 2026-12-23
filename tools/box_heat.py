@@ -11,8 +11,9 @@ Limits: 45 C for the air at the TB6600s (DFRobot TB6600 User Guide V1.2: "Temper
 bay, because two Finder 22 series contactors may stand side by side without a gap only up to there (S22EN, XII-2026,
 p. 9).
 
-The fan works against its own slots: its straight-line curve is met with the slots' loss, q = Cd A sqrt(2 dp / rho).
-With the fan stopped, warm air leaves by the high slots and room air enters by the low ones (stack flow), and some heat
+Each fan works against its own openings: its straight-line curve is met with their loss, q = Cd A sqrt(2 dp / rho).
+The upper bay has an 80 mm fan. The lower bay's 60 mm fan draws room air through the left panel, across the bay, through the
+24 V supply's cover from left to right and out through a guard cut into the right panel. With a fan stopped, warm air leaves by the high slots and room air enters by the low ones (stack flow), and some heat
 goes through the walls."""
 import math
 import os
@@ -39,20 +40,28 @@ Supply = 24.0
 # four tower drivers (the two on the rail and the two places kept).
 Gantry, Tower = 6, 4
 Loads = {"nominal": dict(gantry=2.0, tower=1.0, ron=RonTypical, sense=0.1),
-         "heavy": dict(gantry=3.5, tower=1.0, ron=RonMost, sense=0.2)}              # sense resistor ohms ASSUMED
+         "heavy": dict(gantry=3.5, tower=1.0, ron=RonMost, sense=0.2),              # sense resistor ohms ASSUMED
+         "switches at 3.5 A": dict(gantry=4.0, tower=1.0, ron=RonMost, sense=0.2)}  # that step's peak, the case label's 4.0
+Column = {"nominal": 0, "heavy": 1, "switches at 3.5 A": 1}                         # of the (nominal, heavy) pairs below
 # The other parts, W: (nominal, heavy). ASSUMED unless marked DS.
 UpperOthers = {"Mega 2560": (2.0, 2.5), "12 V DC-DC's loss": (3.0, 5.0), "six SSRs": (3.0, 8.0),
                "outlet fan (75 mA at 24 V, DS)": (1.8, 1.8)}
 LowerOthers = {"K1's coil": (3.0, 3.0), "K2's and K3's coils, 6 W each (DS)": (12.0, 12.0),
                "KS's coil, 10.4 mA (DS)": (0.3, 0.3), "K2's and K3's contacts": (0.5, 6.0),
                "two DDR-30G-5's loss": (3.0, 6.0), "fuses, bars, wire": (3.0, 8.0), "sensor hub": (1.0, 1.0)}
-PsuEfficiency, PsuIdle = 0.85, 10.0           # ASSUMED; the supply is a no-name 1200 W unit
-PsuOut = {"nominal": 120.0, "heavy": 500.0}   # W it delivers, ASSUMED
+PsuEfficiency, PsuIdle = 0.85, 10.0           # ASSUMED; the supply is a no-name 1200 W unit, now a bare board
+# What the supply gives at 24 V, A: (name, A, which load of the other parts). From the control box lead's load table (CALC
+# and ASSUMED, 2026-12-23).
+SupplyLoads = [("first runs", 5.0, "nominal"), ("typical", 9.0, "nominal"), ("all at its limit, drivers at 1.5 A", 17.0, "heavy"),
+               ("all at its limit, drivers at 3.5 A", 25.0, "heavy")]
 # Sunon MF80252V1-1000U-A99, an example of an 80 x 80 x 25 fan (distributor's listing, read 2026-12-22): 41 CFM free,
 # 0.18 in of water shut off, 75 mA at 24 V.
 FanFree, FanShut = 41 / 2118.88, 0.18 * 249.09                                      # m3/s, Pa
 FanSpeeds = {"at its catalog curve": 1.0, "at 60 % speed (guard, dust, wires)": 0.6}
-PsuFan = {"10 CFM": 10 / 2118.88, "30 CFM": 30 / 2118.88}                           # ASSUMED: nothing is known of it
+# Same Sky CFM-6020V-245-335-20, an example of a 60 x 60 x 20 fan in plastic (distributor's listing, read 2026-12-23): 25.5 CFM
+# free, 0.27 in of water shut off.
+LowFanFree, LowFanShut = 25.5 / 2118.88, 0.27 * 249.09                              # m3/s, Pa
+CoverIn, CoverOut = (W.SupplyCover()["area"][s] * 1e-6 for s in ("left", "right"))    # m2, tools/psu_board.py; its front slots left out
 WallUpper, WallLower = 2.5, 3.0               # W/(m2 K) through acrylic and through the deck's bare edges, ASSUMED
 
 
@@ -64,15 +73,19 @@ def DriverHeat(peak, ron, sense):
 
 
 def UpperHeat(case):
-    c, k = Loads[case], list(Loads).index(case)
+    c, k = Loads[case], Column[case]
     return (Gantry * DriverHeat(c["gantry"], c["ron"], c["sense"]) + Tower * DriverHeat(c["tower"], c["ron"], c["sense"])
             + sum(v[k] for v in UpperOthers.values()))
 
 
 def LowerHeat(case):
-    """(W of the lower bay's parts, W the supply loses)."""
-    k = list(Loads).index(case)
-    return sum(v[k] for v in LowerOthers.values()), PsuIdle + PsuOut[case] * (1 / PsuEfficiency - 1)
+    """W of the lower bay's parts, the supply left out."""
+    return sum(v[Column[case]] for v in LowerOthers.values())
+
+
+def SupplyHeat(amps):
+    """W the supply loses at this 24 V load."""
+    return PsuIdle + W.SupplyVolts * amps * (1 / PsuEfficiency - 1)
 
 
 def Openings():
@@ -82,14 +95,19 @@ def Openings():
         wires[slot - 1] += math.pi * W.WireOD[cls] ** 2 / 4
     free = [max(0.0, a - w / 0.785) for a, w in zip(cable, wires)]     # round wires laid square fill 78.5 % at most
     out = {"top": W.SlotArea(W.TopVents()), "upper left": W.SlotArea(W.SideVents("Upper side, left")),
-           "lower left": W.SlotArea(W.SideVents("Lower side, left")), "supply": W.SlotArea(W.PsuVent()[1]),
+           "lower left": W.SlotArea(W.SideVents("Lower side, left")), "supply fan's guard": W.SlotArea(W.PsuVent()[1]),
            "fan": math.pi * W.FanHole ** 2 / 4, "cable slots, free": sum(free)}
     return {k: v * 1e-6 for k, v in out.items()}, [w / a for w, a in zip(wires, cable)]
 
 
-def FanFlow(speed, area):
+def Series(*areas):
+    """The one opening that loses as much as these behind one another."""
+    return 1 / math.sqrt(sum(1 / a ** 2 for a in areas))
+
+
+def FanFlow(speed, area, free=FanFree, shut=FanShut):
     """(m3/s, Pa) where the fan's straight-line curve meets the loss of the openings."""
-    q0, p0 = FanFree * speed, FanShut * speed ** 2
+    q0, p0 = free * speed, shut * speed ** 2
     lo, hi = 0.0, q0
     for _ in range(80):
         q = (lo + hi) / 2
@@ -99,7 +117,7 @@ def FanFlow(speed, area):
 
 def StackRise(watts, low, high, rise, wall):
     """K over the room with no fan: air in by the low openings and out by the high ones, rise m apart, wall W/K lost."""
-    area = 1 / math.sqrt(1 / low ** 2 + 1 / high ** 2)
+    area = Series(low, high)
     lo, hi = 0.0, 400.0
     for _ in range(80):
         t = (lo + hi) / 2
@@ -113,10 +131,9 @@ def Report():
     print("Openings, cm2: " + ", ".join("%s %.0f" % (k, v * 1e4) for k, v in a.items()))
     print("Wire copper and insulation in cable slots 1, 2, 3: " + ", ".join("%.0f %%" % (100 * f) for f in fill))
     for case, c in Loads.items():
-        low, psu = LowerHeat(case)
-        print("%s: gantry drivers at %.1f A %.1f W each, tower drivers at %.1f A %.1f W; upper bay %.0f W; lower bay %.0f W "
-              "and the supply's own %.0f W" % (case, c["gantry"], DriverHeat(c["gantry"], c["ron"], c["sense"]), c["tower"],
-                                              DriverHeat(c["tower"], c["ron"], c["sense"]), UpperHeat(case), low, psu))
+        print("%s: gantry drivers at %.1f A peak %.1f W each, tower drivers at %.1f A %.1f W; upper bay %.0f W; lower bay %.0f W "
+              "without the supply" % (case, c["gantry"], DriverHeat(c["gantry"], c["ron"], c["sense"]), c["tower"],
+                                      DriverHeat(c["tower"], c["ron"], c["sense"]), UpperHeat(case), LowerHeat(case)))
     worst = {}
     print("\nUpper bay, fan running (limit %.0f C at the drivers)" % LimitDrivers)
     inlet = a["top"] + a["upper left"] + a["cable slots, free"]
@@ -143,36 +160,44 @@ def Report():
     before = UpperHeat("nominal") - 2 * DriverHeat(1.0, RonTypical, 0.1) - UpperOthers["outlet fan (75 mA at 24 V, DS)"][0]
     print("  before issue #571 (top slots only, eight drivers, %.0f W): +%.0f K"
           % (before, StackRise(before, a["cable slots, free"], old, 0.15, wall)))
-    print("\nLower bay (limit %.0f C); the supply's fan is unknown, so both ways and a stopped one" % LimitLower)
-    hot = 0.0
-    for name, q in PsuFan.items():
-        for case in Loads:
-            low, psu = LowerHeat(case)
-            out, into = low / (Rho * Cp * q), (low + psu) / (Rho * Cp * q)
-            if case == "heavy" and name == "10 CFM":
-                note = "; left out of the worst case below, see the last line"
-                slow = into
-            else:
-                note = ""
-                hot = max(hot, into)
-            print("  %s, %-8s blowing out +%.1f K; blowing in, its own heat with it, +%.1f K%s" % (name, case, out, into, note))
-    low, _ = LowerHeat("nominal")
+    print("\nLower bay (limit %.0f C with K2 and K3 touching). Two bounds for the bay's air: the supply's heat all leaves through "
+          "its cover, or all of it reaches the bay first" % LimitLower)
+    path = Series(a["lower left"], CoverIn, CoverOut, a["supply fan's guard"])
+    print("  openings behind one another, cm2: left panel %.0f, the cover's left %.0f and right %.0f, the guard %.0f: as one "
+          "of %.1f" % (a["lower left"] * 1e4, CoverIn * 1e4, CoverOut * 1e4, a["supply fan's guard"] * 1e4, path * 1e4))
+    base = Rooms[-1]
+
+    def Row(what, least, most):
+        """One case at a 30 C room, in the open and enclosed, with its verdict at the worse bound."""
+        text = []
+        for where, t0 in (("open", base), ("enclosed", base + EnclosedRise)):
+            hi = t0 + most
+            text.append("%s %.1f to %.1f C, %s" % (where, t0 + least, hi, "inside" if hi <= LimitLower else
+                                                   "NOT PROVEN" if t0 + least <= LimitLower else "OVER"))
+        print("    %-46s %s" % (what, "; ".join(text)))
+
+    for name, speed in FanSpeeds.items():
+        q, dp = FanFlow(speed, path, LowFanFree, LowFanShut)
+        g = Rho * Cp * q
+        print("  supply fan %s: %.1f L/s (%.0f CFM) against %.0f Pa, %.1f W/K; in a %.0f C room:" % (
+            name, q * 1e3, q * 2118.88, dp, g, base))
+        for what, amps, case in SupplyLoads:
+            low, own = LowerHeat(case), SupplyHeat(amps)
+            Row("%.0f A, %s (%.0f + %.0f W)" % (amps, what, low, own), low / g, (low + own) / g)
     wall = WallLower * (x * y + 0.12)
     up = FanFlow(min(FanSpeeds.values()), inlet)[0] * a["cable slots, free"] / inlet
-    both = StackRise(low + PsuIdle, a["lower left"] / 2, a["supply"] / 2, 0.03, wall)
-    still = StackRise(low + PsuIdle, a["lower left"] / 2, a["supply"] / 2, 0.03, wall + Rho * Cp * up)
-    hot = max(hot, still)
-    print("  its fan stopped at light load: +%.0f K with the outlet fan drawing %.1f L/s up through the cable slots, +%.0f K "
-          "with that one stopped too" % (still, up * 1e3, both))
-    print("  worst of these with the outlet fan running: +%.0f K, so %s; machine enclosed: %s" % (
-        hot, ", ".join("%.0f C" % (r + hot) for r in Rooms), ", ".join("%.0f C" % (r + EnclosedRise + hot) for r in Rooms)))
-    print("  the last one if the enclosure keeps the outlet's air: %.0f C" % (
-        Rooms[-1] + EnclosedRise + hot + UpperHeat("nominal") / SupplyAir))
-    print("  with the outlet fan stopped too: +%.0f K, so %s; machine enclosed: %s" % (
-        both, ", ".join("%.0f C" % (r + both) for r in Rooms), ", ".join("%.0f C" % (r + EnclosedRise + both) for r in Rooms)))
-    print("  a supply that gives 500 W with a fan of only 10 CFM blowing in: %.0f C in a %.0f C room, %.0f C enclosed, %.0f C if "
-          "the enclosure keeps the outlet's air" % (Rooms[-1] + slow, Rooms[-1], Rooms[-1] + EnclosedRise + slow,
-                                                    Rooms[-1] + EnclosedRise + slow + UpperHeat("heavy") / SupplyAir))
+    print("  supply fan stopped: air by the left slots alone, their lower half in and their upper half out, 30 mm apart, as if the "
+          "stalled fan let nothing through; in a %.0f C room:" % base)
+    for what, extra in (("the upper fan draws %.1f L/s up through the cable slots" % (up * 1e3), Rho * Cp * up),
+                        ("the upper fan stopped too", 0.0)):
+        print("   %s:" % what)
+        for name, amps, case in [("no load, 24 V on", 0.0, "nominal")] + SupplyLoads[:2]:
+            low, own = LowerHeat(case), SupplyHeat(amps)
+            t = StackRise(low + own, a["lower left"] / 2, a["lower left"] / 2, 0.03, wall + extra)
+            Row("%.0f A, %s" % (amps, name), t, t)
+    print("  Enclosed means the enclosure's own +%.1f K; both outlets' air is taken as led out of it. Kept inside, it adds the "
+          "outlets' heat over %.1f W/K: %.0f K more at the typical load" % (EnclosedRise, SupplyAir, (
+              UpperHeat("nominal") + LowerHeat("nominal") + SupplyHeat(9.0)) / SupplyAir))
 
 
 if __name__ == "__main__":

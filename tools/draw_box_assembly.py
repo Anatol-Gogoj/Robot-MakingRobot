@@ -65,7 +65,7 @@ PaperW, PaperH = 279.4, 215.9      # US Letter, landscape
 Margin = 8.0
 Pages = 6
 SheetNo = 7                        # sheets 1 to 6 are draw_wiring.py's
-Drawn = "2026-12-22"
+Drawn = "2026-12-23"
 
 # Paul Tol colors. New parts in a step: Tol light blue; parts already placed: Tol light grey. The
 # exploded view sorts the parts into kinds, each a Tol light (or vibrant grey) fill.
@@ -1094,7 +1094,9 @@ def BuildLowerSteps():
     y = Table(sh, tx, 126.5, [9.0, 11.0, 19.0, 11.0, 11.0, 12.0, 12.0, 14.0, 13.0], rows, size=SmallS,
               aligns=["l", "l", "l", "r", "l", "r", "r", "r", "r"])
     Para(sh, tx, y + 3.4, RailNotes + " Under the base plate the nuts and tails stand clear of the bench on "
-         "the feet (NutFits, sheet 4). Wire the lower deck (sheet 2A) before step %d, every 110 VAC terminal "
+         "the feet (NutFits, sheet 4). The plate is already drilled for older rail places: sheet 4 says which old holes to "
+         "reuse. The 24 V supply has no rail: its board stands on standoffs in front of the mains duct, under its printed "
+         "cover, to issue #581's drawing; leave it unpowered until the cover is on. Wire the lower deck (sheet 2A) before step %d, every 110 VAC terminal "
          "finger-safe or covered (ADR-0013); bond each part to PE and measure it (sheet 4)." % StepNo["join"], 118,
          size=SmallS)
     return sh
@@ -1198,11 +1200,14 @@ def BuildFinalSteps():
              "gantry (page 6). The %d screws beside the right gantry member are ISO 7380 button heads, never "
              "socket heads (page 6)." % (W.Mm(W.LowerTrim), W.Mm(W.LowEndScrewZ), W.MountPanelOf("right").lower(),
                                         W.Mm(W.HoleM5), W.Mm(W.MountSlotL), mount, button),
+             "Supply fan (%s mm) on the %s's inside, before the outlet fan: 4 x M4 x 30 button heads from outside, blowing "
+             "out, no wire guard since the panel's own slots are the guard; F1-%d (ADR-0044). Not for cutting while the 24 V "
+             "board's sizes are ASSUMED." % (W.Mm(W.Psu.FanSize), W.PsuVentPanel.lower(), W.LowFanFuse),
              "Outlet fan on the %s's inside before that panel goes on: its guard against the acrylic, 4 x M4 x 40 button "
              "heads from outside, blowing out; F1-%d (ADR-0044)." % (W.FanPanel.lower(), W.FanFuse),
              "Top (%s) last: %d x %s into the lid ring only, so the lid comes off alone."
              % (ItemNo("panel", W.TopPanel), len(W.PanelScrews(W.TopPanel)), Fits["acrylic panel to the frame"][0])],
-            scale, width=70)
+            scale, width=108)
     return sh
 
 
