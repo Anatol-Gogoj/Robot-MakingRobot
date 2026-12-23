@@ -74,6 +74,15 @@ class Settings:
                 isinstance(f, dict) and IsText(f.get("Name"), 60) and IsText(f.get("Version"), 20) for f in frames):
             raise Wrong("Frames must be a list, each with a Name and a Version, both as text")
         self.Frames = [(f["Name"], f["Version"]) for f in frames]
+        machine = d.get("Machine") if d.get("Machine") is not None else {}
+        if not isinstance(machine, dict):
+            raise Wrong("Machine must be a group of fields")
+        # For the run plan only. None: not known, and the plan says so.
+        self.Machine = {k: machine.get(k) for k in ("StackSize", "StrokeMm")}
+        if self.Machine["StackSize"] is not None and not IsCount(self.Machine["StackSize"]):
+            raise Wrong("Machine.StackSize must be a whole number from 1, or null when it is not known")
+        if self.Machine["StrokeMm"] is not None and not (IsNumber(self.Machine["StrokeMm"]) and self.Machine["StrokeMm"] > 0):
+            raise Wrong("Machine.StrokeMm must be a number above 0, or null when it is not known")
         self.TagAngle, self.TagAngleTolerance = d.get("TagAngle"), d.get("TagAngleTolerance")
         if not IsNumber(self.TagAngle):
             raise Wrong("TagAngle must be a number, in degrees")
@@ -409,6 +418,39 @@ class Several(Exception):
     """The name fits more than one mask. args[0]: their records."""
 
 
+def Answer(kind, message, handle):
+    """The answer to one message: what handle(message) returns, or why it did not. Never raises. kind: the message's "_rmr"."""
+    answer = {"_rmr": kind}
+    for k in ("op", "req"):                                  # given back as they came, so that the sender knows its answer
+        answer[k] = message.get(k) if isinstance(message.get(k), (str, int)) and len(str(message[k])) <= 64 else None
+    try:
+        answer.update(handle(message))
+    except Confirm as e:
+        answer["confirm"] = str(e)
+    except Several as e:
+        answer["choose"] = [{k: m.get(k) for k in ("Id", "Design", "Revision", "State", "Place", "Slot")} for m in e.args[0]]
+    except LibraryError as e:
+        answer["error"] = str(e)
+    except Exception as e:
+        traceback.print_exc()
+        answer["error"] = "The %s could not do this (%s: %s). Look at the newest state before you go on." % (kind, type(e).__name__, e)
+    return answer
+
+
+def ChangeId(message):
+    """The sender's own name for this change, or None."""
+    changeId = message.get("change_id")
+    if changeId is not None and (not isinstance(changeId, str) or not re.fullmatch(r"[0-9A-Za-z-]{8,64}", changeId)):
+        raise LibraryError("The change_id is not valid.")
+    return changeId
+
+
+# ---------------------------------------------------------------- what the machine lacks
+Parts = {"tower": "The storage tower is not connected.", "camera": "The head camera is not connected.",
+         "program": "The program that takes masks to the head does not exist yet."}
+Needs = {"Read": ("tower", "camera"), "Run": ("tower", "camera", "program")}     # Read: the slots. Run: a run with the plan
+
+
 # ---------------------------------------------------------------- the service
 class MaskService:
     def __init__(self, folder, serveDir=None, onChange=None):
@@ -416,7 +458,7 @@ class MaskService:
         CheckFolder(folder, serveDir)
         self.Settings = Settings(os.path.join(folder, SettingsName))
         self.Library = L.MaskLibrary(folder)
-        self.OnChange = onChange
+        self.OnChange, self.Ready = onChange, set()          # Ready: the Parts that work
         data = self.Library.Data
         for field in ("Designs", "Masks", "Slots"):
             if not isinstance(data.get(field), list):
@@ -438,8 +480,18 @@ class MaskService:
         self.Library.Change(change, None, by, expect)
         self._Tell()
 
-    def _Tell(self):
-        if self.Library.Data["Change"] != self.Told:
+    def SetReady(self, part, ready=True):
+        """The only way to clear what the machine lacks (State()["Lacks"]), for the code that will move the masks. It says so
+        after every start and takes it back when the part is gone. No message from a page can do this. Every page hears of it,
+        although the library's change number stays."""
+        if part not in Parts:
+            raise LibraryError("The machine has no part called %s." % Short(part))
+        if ready != (part in self.Ready):
+            (self.Ready.add if ready else self.Ready.discard)(part)
+            self._Tell(True)
+
+    def _Tell(self, anyway=False):
+        if anyway or self.Library.Data["Change"] != self.Told:
             self.Told = self.Library.Data["Change"]
             if self.OnChange:
                 try:
@@ -477,7 +529,8 @@ class MaskService:
                 "Designs": [d if full else {k: v for k, v in d.items() if k not in LargeFields} for d in data["Designs"]],
                 "Masks": [dict(MachineFields, **dict(m, NotUsable=NotUsable(m, self.Settings))) for m in data["Masks"]],
                 "Slots": slots, "InHand": [dict(c, Lost=c["Slot"] in self.Lost) for c in hand], "Blocked": self.Blocked(),
-                "Relearn": scan, "Frames": [list(f) for f in self.Settings.Frames]}
+                "Relearn": scan, "Frames": [list(f) for f in self.Settings.Frames], "Machine": dict(self.Settings.Machine),
+                "Lacks": {job: [Parts[p] for p in needs if p not in self.Ready] for job, needs in Needs.items()}}
 
     def Blocked(self):
         """Why no move may be recorded, or "". Only a person can lift this, with add, remove or put_back."""
@@ -491,21 +544,7 @@ class MaskService:
     # ---- messages
     def Handle(self, message):
         """The answer to one library message from a page or the generator. Never raises."""
-        answer = {"_rmr": "library"}
-        for k in ("op", "req"):                              # given back as they came, so that the sender knows its answer
-            answer[k] = message.get(k) if isinstance(message.get(k), (str, int)) and len(str(message[k])) <= 64 else None
-        try:
-            answer.update(self._Handle(message))
-        except Confirm as e:
-            answer["confirm"] = str(e)
-        except Several as e:
-            answer["choose"] = [{k: m.get(k) for k in ("Id", "Design", "Revision", "State", "Place", "Slot")} for m in e.args[0]]
-        except LibraryError as e:
-            answer["error"] = str(e)
-        except Exception as e:
-            traceback.print_exc()
-            answer["error"] = "The library could not do this (%s: %s). Look at its state before you go on." % (type(e).__name__, e)
-        return answer
+        return Answer("library", message, self._Handle)
 
     def _Handle(self, message):
         op = message.get("op")
@@ -515,12 +554,9 @@ class MaskService:
             return {"ok": True, "change": data["Change"], "state": self.State(message.get("full") is True)}
         if edit is None:
             raise LibraryError("The library does not know the request %s." % Short(op))
-        changeId = message.get("change_id")
-        if changeId is not None:
-            if not isinstance(changeId, str) or not re.fullmatch(r"[0-9A-Za-z-]{8,64}", changeId):
-                raise LibraryError("The change_id is not valid.")
-            if changeId in data.get("Received", []):         # sent again because the answer got lost
-                return {"ok": True, "change": data["Change"], "already": True}
+        changeId = ChangeId(message)
+        if changeId and changeId in data.get("Received", []):    # sent again because the answer got lost
+            return {"ok": True, "change": data["Change"], "already": True}
         given = message.get("record")
         entry = given.get("EntryId") if op in ("add_design", "add_mask") and isinstance(given, dict) else None
         there = next((r for r in data["Designs"] + data["Masks"] if r["EntryId"] == entry), None) if entry else None
@@ -1226,39 +1262,56 @@ def CheckFolder(folder, serveDir=None):
 
 
 def Backup(folder, target):
-    """Copy the library to a new folder inside target, while the bridge may be running. Returns the new folder's path. It has
-    its final name only when it is complete."""
+    """Copy the library and the presets to a new folder inside target, while the bridge may be running. Returns the new folder's
+    path. It has its final name only when it is complete."""
+    import preset_service                                    # here, because that module needs this one
     CheckFolder(folder)
     if Inside(target, folder):
         raise LibraryError("The backup must not lie inside the library folder.")
     repo = L.InGit(target)
     if repo:
         raise LibraryError("The backup folder lies inside a git checkout (%s). Real designs must stay out of the repository." % repo)
-    if not os.path.exists(os.path.join(folder, "library.json")):
-        raise LibraryError("There is no library in %s." % folder)
-    library = L.MaskLibrary(folder)                          # refuses a damaged one: a copy of that is no backup
+    there, damaged = [], []
+    for kind in (L.MaskLibrary, preset_service.PresetFile):
+        try:
+            one = kind(folder)                               # refuses a damaged or a lost file: a copy of that is no backup
+            if os.path.exists(one.File):
+                there.append(one)
+        except LibraryError as e:                            # the other one is still worth a copy
+            damaged.append(str(e))
+    if not there:
+        raise LibraryError(" ".join(damaged) or "There is no library in %s." % folder)
     name = "rmr-mask-library-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     done = os.path.join(target, name)
     part = done + ".part"
     if os.path.exists(done) or os.path.exists(part):
         raise LibraryError("There is already a backup of this second: %s. Try again." % done)
     os.makedirs(part)
-    with L.Lock(library.File + ".lock"):                     # records and history of one and the same change
-        for f in (library.File, library.History, os.path.join(folder, SettingsName), os.path.join(folder, "frame.json")):
-            if os.path.exists(f):
-                shutil.copy2(f, part)
+    for one in there:
+        with L.Lock(one.File + ".lock"):                     # records and history of one and the same change
+            shutil.copy2(one.File, part)
+            if os.path.exists(one.History):
+                shutil.copy2(one.History, part)
+    for name in (SettingsName, "frame.json"):
+        if os.path.exists(os.path.join(folder, name)):
+            shutil.copy2(os.path.join(folder, name), part)
     # Files of designs and masks are written before the change that names them, and never changed after it.
     for sub in ("designs", "masks"):
         if os.path.isdir(os.path.join(folder, sub)):
             shutil.copytree(os.path.join(folder, sub), os.path.join(part, sub))
-    with open(os.path.join(part, "library.json"), encoding="utf-8") as f:
-        data = json.load(f)
-    missing = [p for r in data["Designs"] + data["Masks"] for p in (r.get("Dxf"), r.get("Preview"), r.get("FrameFile"))
+    records = []
+    if os.path.exists(os.path.join(part, "library.json")):
+        with open(os.path.join(part, "library.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        records = data["Designs"] + data["Masks"]
+    missing = [p for r in records for p in (r.get("Dxf"), r.get("Preview"), r.get("FrameFile"))
                if p and not os.path.exists(os.path.join(part, *p.split("/")))]
     for root, _, files in os.walk(part):
         for f in files:
             with open(os.path.join(root, f), "r+b") as g:
                 os.fsync(g.fileno())
+    if damaged:
+        raise LibraryError("The copy in %s is not complete. %s" % (part, " ".join(damaged)))
     if missing:
         raise LibraryError("The library lacks files that its records name, so the copy in %s is not complete: %s" % (part, ", ".join(missing[:5])))
     os.rename(part, done)
@@ -1266,7 +1319,7 @@ def Backup(folder, target):
 
 
 def Main(argv=None):
-    a = argparse.ArgumentParser(description="Back up the mask library.")
+    a = argparse.ArgumentParser(description="Back up the mask library and the device presets.")
     a.add_argument("--library-dir", required=True, help="the library folder that the bridge uses")
     a.add_argument("--backup", required=True, metavar="FOLDER", help="write a dated copy of the library into this folder")
     o = a.parse_args(argv)

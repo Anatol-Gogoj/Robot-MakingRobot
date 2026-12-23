@@ -8,8 +8,8 @@
 # Assumes the repo is at /home/pi/Robot-MakingRobot and a venv at
 # pi-panel/.venv (see README). The bridge serves the UI over HTTP :8000 and
 # the WebSocket on :8765, and reads the GPIO config (buttons + status tower +
-# e-stop sense) if present. The mask library's folder lies outside the repo;
-# without it the bridge runs without the library.
+# e-stop sense) if present. The folder of the mask library and the device
+# presets lies outside the repo; without it the bridge runs without them.
 
 [Unit]
 Description=RMR serial <-> WebSocket bridge (touch panel)
@@ -19,6 +19,10 @@ After=multi-user.target
 Type=simple
 User=pi
 WorkingDirectory=/home/pi/Robot-MakingRobot
+# Without this, journalctl shows the bridge's lines only after it has stopped.
+Environment=PYTHONUNBUFFERED=1
+# New files of the mask library and the presets are readable by this user only.
+UMask=0077
 ExecStart=/home/pi/Robot-MakingRobot/pi-panel/.venv/bin/python \
     /home/pi/Robot-MakingRobot/pi-panel/rmr_bridge.py \
     --port /dev/rmr-mega --baud 250000 \

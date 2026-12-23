@@ -1160,6 +1160,82 @@ class PowerCut(RelearnCase):
         self.assertEqual(self.Every(Work, Finish), 4)
 
 
+class Machine(ServiceCase):
+    """What the settings say about the machine, and what it lacks."""
+
+    def Set(self, **fields):
+        path = os.path.join(self.Folder, S.SettingsName)
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({k: v for k, v in dict(d, **fields).items() if v != "gone"}, f)
+
+    def test_what_it_lacks(self):
+        tower, camera, program = S.Parts["tower"], S.Parts["camera"], S.Parts["program"]
+        self.assertEqual(self.Service.State()["Lacks"], {"Read": [tower, camera], "Run": [tower, camera, program]})
+        self.States.clear()
+        self.Service.SetReady("camera")
+        self.Service.SetReady("camera")                      # said twice, told once
+        self.Service.SetReady("tower")
+        self.assertEqual([s["Lacks"] for s in self.States], [{"Read": [tower], "Run": [tower, program]}, {"Read": [], "Run": [program]}])
+        self.assertEqual({s["Change"] for s in self.States}, {self.Data["Change"]})
+        self.Service.SetReady("program")
+        self.assertEqual(self.Service.State()["Lacks"], {"Read": [], "Run": []})
+        self.Service.SetReady("camera", False)               # unplugged
+        self.assertEqual(self.Service.State()["Lacks"]["Read"], [camera])
+        with self.assertRaisesRegex(S.LibraryError, "no part"):
+            self.Service.SetReady("arm")
+        self.Open()                                          # a restart knows nothing of it
+        self.assertEqual(len(self.Service.State()["Lacks"]["Run"]), 3)
+
+    def test_no_message_clears_it_or_moves_a_mask(self):
+        self.Ok("add", id=MaskId(1), slot="A1")
+        lacks = self.Service.State()["Lacks"]
+        for op in sorted(self.Service.Edits) + ["ready", "set_ready", "SetReady", "relearn", "start", "pick", "Pick", "read", "run"]:
+            for confirm in (False, True):
+                self.Send(op, id=MaskId(1), slot="A1", part="tower", ready=True, state={"Lacks": {}}, confirm=confirm)
+                self.assertEqual(self.Service.State()["Lacks"], lacks, op)
+                self.assertFalse(S.InHand(self.Data), op)
+                self.assertIsNone(self.Data.get("Relearn"), op)
+
+    def test_numbers_for_the_plan(self):
+        unknown = {"StackSize": None, "StrokeMm": None}
+        for given, want in (("gone", unknown), (None, unknown), ({}, unknown), (unknown, unknown), ({"StackSize": 40}, dict(unknown, StackSize=40)),
+                            ({"StackSize": 41, "StrokeMm": 120.5, "About": "x"}, {"StackSize": 41, "StrokeMm": 120.5})):
+            with self.subTest(given=given):
+                self.Set(Machine=given)
+                self.assertEqual(self.Open().State()["Machine"], want)
+        for wrong in ([], "x", 0, False, {"StackSize": 0}, {"StackSize": 40.5}, {"StackSize": True}, {"StackSize": "40"}, {"StrokeMm": 0},
+                      {"StrokeMm": -1}, {"StrokeMm": "120"}, {"StrokeMm": float("inf")}):
+            with self.subTest(wrong=wrong):
+                self.Set(Machine=wrong)
+                with self.assertRaisesRegex(S.LibraryError, "settings file is wrong.*Machine"):
+                    self.Open()
+
+    def test_any_number_of_slots(self):
+        long = "Cassette B (front, lifts out)"
+        for racks in ({"only one": 1}, {"rack A": 8, long: 8, "rack C": 8}, {"rack %d" % r: 20 for r in range(4)}):
+            slots = [{"Name": "%s-%d" % (chr(65 + r), n + 1), "Rack": rack} for r, rack in enumerate(racks) for n in range(racks[rack])]
+            with self.subTest(len(slots)):
+                self.setUp()
+                self.Set(Slots=slots)
+                self.Open()
+                self.Ok("add", id=MaskId(1), slot=slots[-1]["Name"])
+                self.assertEqual([(s["Slot"], s["Rack"]) for s in self.Service.State()["Slots"]], [(s["Name"], s["Rack"]) for s in slots])
+                self.assertEqual(self.Holds(slots[-1]["Name"]), ("mask", MaskId(1)))
+                scan = S.Relearn(self.Service)
+                scan.Start()
+                while scan.Next():
+                    scan.SlotStarted(scan.Next())
+                    if scan.Scan["Now"] == slots[-1]["Name"]:
+                        scan.Tag(Tag(1))
+                        scan.Back()
+                    else:
+                        scan.Empty()
+                report = self.Service.State()["Relearn"]["Report"]
+                self.assertEqual((report["Read"], len(report["Empty"]), report["NotFound"]), (len(slots), len(slots) - 1, []))
+
+
 class Folders(ServiceCase):
     def test_refused_folders(self):
         os.makedirs(os.path.join(self.Dir, "repo", ".git"))
