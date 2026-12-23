@@ -385,32 +385,52 @@ The span is over the zone's 175.4 mm diameter even with the spot under the head 
   #295.
 
 ## 11. Desk prototype
-### Fixture (printed, no CAD in this PR)
-The owner prints it in black PETG on the Bambu P1S (256 mm bed).
-- **Angle block.** One print, laid flat on the bed, in a V shape. Two arms at +-56 deg from the
-  vertical meet over the spot, 15 mm above the base.
-  - **Laser arm.** It holds the CPS635R's 11 mm body in a rotating collar with degree marks; turning
-    it sets the power. Next comes the polarizer film (25 mm square) in a second rotating collar with
-    marks every 0.5 deg near p, which sets the line ratio. Then a seat for the 1 in cylindrical lens
-    mount, 100 mm from the spot, with the cylinder's power axis in the plane of incidence.
-  - **Laser arm tilt.** The arm pivots over +-2 deg about a pin in the block's side plate, coaxial
-    with the laser line on the film, so the line stays on the spot. A fine screw (M4, 0.7 mm per
-    turn) sets and locks it at the film's Brewster angle.
-  - **Camera arm.** It carries the innomaker board (four M2 holes on 28 mm centers, board 32 x 32 mm),
-    with the lens about 75 mm from the spot. The camera slides along the arm in a slot for coarse
-    focus. It is fixed at 56 deg; the aperture tolerates the laser tilt.
-  - Expect a printed angle within about 0.2 deg. The calibration absorbs it (section 1).
-- **Base and stage.** The base plate takes the angle block on two 3 mm dowel pins.
-  - The sample stage is a separate printed platform on three M4 screws in heat-set inserts, with
-    springs under it. The three screws are turned together for height, using the top line's pixel
-    column as the gauge (section 8).
-  - The stage takes glass slides. The cover glass samples lie across a 5 mm gap between two slides,
-    so their top is at the same height as a film on a slide and nothing touches their bottom face.
-  - The stage surface under the spot is black and matte.
-- **Hardware from the owner's kits.** M4 and M2 screws, M2 to M5 heat-set inserts, dowel pins from
-  the 1.5 to 6 mm pin kit, and springs from the spring kit (orders of 2026-12-16). The owner's kits
-  have no M3 screws, so the fixture uses none.
-- A FreeCAD generator for the fixture is a follow-up, if the owner wants it drawn before printing.
+### Fixture (drawn, not printed)
+`tools/build_thickness_gauge_fixture.py` (#558) draws the fixture and checks it. It reads every optical number from
+`tools/thickness_gauge_calc.py`. The files are in `CAD/21_thickness_gauge/`: the model and the assembly
+(`21-00_Thickness_gauge_fixture_v01`), the check report (`_checks.txt`) and one STEP per printed part (21-11 to 21-27).
+
+**Nothing is printed, and every print file is marked `not-for-print`.** No part is on hand. The report lists each
+size with its source: a maker's drawing, a measurement in a maker's model, or ASSUMED. The two Commonlands parts (lens and
+holder) are ASSUMED, because their drawings could not be read. Measure the parts, correct the `Buy` table in the
+generator, run it again, and only then print, in black PETG on the Bambu P1S (256 mm bed).
+
+It is not one block. The laser module stands behind the lens and the polarizer, so the laser arm ends about 190 mm from
+the spot. The assembled fixture is about 300 mm long, and the laser arm must move by itself. The largest print is the
+base, 194 x 102 mm. The split fixes the camera arm's angle by pin holes 35.8 mm apart: 0.1 mm of hole error is 0.16 deg.
+That error stays the same, and the calibration removes it (section 1).
+- **Base.** Two posts carry the tilt pins at the height of the film, in line with the laser line. Two walls hold the
+  camera arm on four 4 mm dowel pins and four M4 screws. Two more walls lock the laser arm.
+- **Laser arm.** Everything loads from the rear. From the spot outward:
+  - The beam bore, then the cylindrical lens in its smooth 25.4 mm mount, flat side toward the spot. Its cylinder axis
+    is set by eye to two grooves along the laser line. No mark for that axis is published.
+  - Shims of 0.5, 0.5 and 1.0 mm, split before and behind the lens. They move the waist by +-1 mm, which covers the
+    lens's +-1 % of focal length.
+  - The polarizer film in a wheel. The rim shows in a notch on top. Marks every 5 deg and a 10-part vernier read
+    0.5 deg. Direct marks every 0.5 deg would be 0.26 mm apart, too fine to print.
+  - The tail, with the laser in it. A collar with marks every 10 deg clamps on the laser's body and turns with it.
+    Turning the laser sets the power. The laser can point up to 5 mrad off its body (Thorlabs drawing), so turning
+    it also moves the line, by up to 0.5 mm. Set the power before the height mark.
+- **Tilt.** The laser arm turns +-2 deg on its two pins. One M4 screw through the arm stands on a dowel pin in the base
+  and gives 0.57 deg per turn. The arm's weight keeps it down. Two M4 screws in slots lock the arm.
+- **Camera arm.** A closed tube at 56 deg. The board (four M2 screws on 28 mm centers) sits on a sled that slides
+  +-5 mm for coarse focus and is clamped by one M4 screw from above. The spacers of 6, 8, 10 and 12 mm go between the
+  board and the lens holder. The sensor's long side is along the laser line. A cap closes the tube behind the camera.
+- **Stage.** Three M4 screws with springs under the stage, reached from above, outside the arms. From the nominal
+  height the stage goes 0.5 mm up and 1.5 mm down, so the 1 mm slab N1 on its slide also reaches the film height.
+  Slides go in from either end. Two slides with a 5 mm gap carry a cover glass, and nothing touches the glass under the
+  spot. The light that passes it ends in a black well. The guides have marks every 2 mm for the spot series.
+- **Hood.** It lifts off for access to the spot. With it on, no ray from the spot gets out more than 10 deg above the
+  horizon. Light can still leave lower than that, at the two open ends of the stage.
+- **Laser safety.** Class 3R. The arms point 34 deg up, so the camera arm without its cap would send the reflected beam
+  up and out. Switch the laser on only with the hood and the cap in place, and keep the fixture below eye level.
+- **Order of assembly.** Springs and stage on the base. Lens, shims, polarizer wheel, tail and laser into the laser
+  arm, then the arm between its walls and the two tilt pins from outside. The camera arm and its pins and screws. The
+  sled with the board, holder and lens from the rear, then the cap. The stage screws. The hood last.
+- **From the owner's kits** (the kits' lengths are not listed, so check them): M4 socket heads, 8 x 12 mm, 1 x 10,
+  3 x 25 and 1 x 30, plus 3 washers; M2 socket heads, 5 x 4 mm, 6 x 6, 1 x 8, 1 x 10 and 1 x 12, plus 7 washers;
+  two M2 screws through the board and the spacer into the holder; 13 M4 and 14 M2 heat-set inserts; seven 4 x 12 dowel
+  pins; three springs 0.7 x 7 x 25. There are no M3 screws.
 
 ### Parts list (prices read 2026-12-17)
 | # | Status | Item | Vendor and part | Price | Note |
@@ -554,7 +574,9 @@ fit. Writing that capture-and-fit script is an open item (below).
   desk test (N1) or a borrowed refractometer.
 - The capture-and-fit script for the desk test (UVC capture with logged controls, section 5's fit,
   the window rule): a follow-up, not in this PR.
-- The fixture's FreeCAD generator, if the owner wants it drawn.
+- The fixture is drawn (`tools/build_thickness_gauge_fixture.py`, #558), not printed. Measure the real parts first, above
+  all the Commonlands lens and holder, the camera board's corner holes (2.1 mm in the maker's manual, 3.0 mm in its
+  model), the USB plug's height and the owner's M2 inserts. Then correct the generator's `Buy` table and rerun it.
 - The CIL251's flange distance and the spacer height: found at the bench.
 - Whether the lab's laser rules need anything for a class 3R module.
 - The mount (head, arm or spin coater): head lead and spin coater lead, after a go.
