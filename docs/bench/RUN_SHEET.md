@@ -169,12 +169,12 @@ This is the authoritative pinout.
 **Step 1.2** — Record which pin of the Mega goes to which pin of J11. Take a photograph of the
 connector. Compare the photograph with the table above.
 
-> **NOTE — a fault in three documents**
-> `docs/wiring/PIN_MAP.md`, `claude.md` and `archive/spincoater-nano/SpincoaterStage/INTEGRATION_PLAN.md` all say that the UART is on
+> **NOTE — two files still show the incorrect pins**
+> Wiring sheet 1 and `archive/spincoater-nano/SpincoaterStage/INTEGRATION_PLAN.md` say that the UART is on
 > J11 pin 3 and J11 pin 4. The pinout image shows CAN on pin 3 and pin 4. The image shows the
-> UART on pin 7 and pin 8.
-> The serial link operates on the machine today. Thus the wires are probably correct and the three
-> documents are probably incorrect. Record what the machine has. Do not change the wires.
+> UART on pin 7 and pin 8. `docs/wiring/PIN_MAP.md`, `claude.md` and `M753` are corrected (issue #596).
+> The serial link operates on the machine today. Thus the wires are probably correct.
+> Record what the machine has. Do not change the wires.
 
 **Step 1.3** — Make sure that the Mega pin 16 (TX2) goes to J11 pin 8 (UART RX).
 
@@ -185,21 +185,20 @@ connector. Compare the photograph with the table above.
 > **NOTE — the isolated block needs external power**
 > The pinout image says this in red text: "ISOLATED IO. Requires external power."
 > Thus the Mega must supply 5 V to `ISOVDD`, and the Mega GND must go to `ISOGND`.
-> `claude.md` and `INTEGRATION_PLAN.md` are correct. `PIN_MAP.md` line 95 says that the ODrive
-> supplies its own 5 V logic. This is incorrect.
 > If the isolator has no power, the serial link is dead. A dead link gives the same symptoms as an
 > encoder fault. Find this before you look for a firmware fault.
 
 **Step 1.6** — Measure the voltage between `ISOVDD` and `ISOGND` with the power on. Record the value.
 The correct value is between 3.3 V and 5 V.
 
-**Step 1.7** — Send the photograph and the measurements to the owner. The owner will then correct
-the four documents.
+**Step 1.7** — Send the photograph and the measurements to the owner. Do not change a wire, also if a pin
+is different from the table.
 
-> **NOTE — the same fault is in the firmware**
-> The command `M753` writes these two lines: "Mega pin 16 (TX2) -> ODrive J11 pin 4 (RX)" and
-> "Mega pin 17 (RX2) -> ODrive J11 pin 3 (TX)". These lines are text only. The firmware does not
-> know the connector. Do not use these lines as proof. `M753.cpp` must also be corrected.
+> **NOTE — the lines of `M753` are not a measurement**
+> When the ODrive does not answer, `M753` writes these two lines: "Mega pin 16 (TX2) -> ODrive J11 pin 8 (RX)"
+> and "Mega pin 17 (RX2) -> ODrive J11 pin 7 (TX)". These lines are text only. The firmware does not
+> know the connector. Do not use these lines as proof. Firmware from before issue #596 writes pin 4 and
+> pin 3 there.
 
 ### Find which firmware is on the Mega
 

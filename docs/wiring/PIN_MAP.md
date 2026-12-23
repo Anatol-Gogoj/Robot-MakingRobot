@@ -102,10 +102,12 @@ Both modules share a dedicated 3.3 V buck converter rail (grounded to the Mega).
 
 | Signal          | Mega Pin | ODrive Pin            | Notes |
 |-----------------|----------|-----------------------|-------|
-| UART TX (Mega → ODrive RX) | 16 (TX2) | J11 pin 4 (GPIO7 / RX) | 115200 baud raw ASCII protocol |
-| UART RX (Mega ← ODrive TX) | 17 (RX2) | J11 pin 3 (GPIO6 / TX) | — |
-| GND             | GND      | J11 GND               | Common ground required |
-| (5 V logic)     | ?        | J11 5V / ISOVDD       | **UNVERIFIED.** This file used to say the ODrive supplies J11's logic side; `claude.md` says the Mega's 5 V feeds ISOVDD. J11 is the isolated connector, so the two wirings exclude each other, and the wrong one leaves the isolator unpowered. Confirm on the bench before wiring. |
+| UART TX (Mega → ODrive RX) | 16 (TX2) | J11 pin 8 (GPIO7 / UART RX) | 115200 baud raw ASCII protocol |
+| UART RX (Mega ← ODrive TX) | 17 (RX2) | J11 pin 7 (GPIO6 / UART TX) | — |
+| GND             | GND      | J11 pin 10 (ISO GND)  | Common ground required |
+| 5 V             | 5 V      | J11 pin 9 (ISO VDD)   | Feeds J11's isolated side, which "requires external power" (pinout picture) |
+
+The J11 pins are from ODrive's pinout picture (issue #596). Pins 3 and 4, named here before, carry CAN. The link works on the machine, so its wires are probably on the right pins already: compare them with this table first (`docs/bench/RUN_SHEET.md` Task 1), and do not move a wire because of it.
 
 Motor: D5312s-330kV BLDC with AMT102 incremental encoder. G-codes: `M750` (spin cycle), `M751` (set home datum), `M752` (index search), `M753` (UART diagnostic). See `docs/spincoater/SpincoaterPinMap.jfif` for the J11 connector pinout image.
 

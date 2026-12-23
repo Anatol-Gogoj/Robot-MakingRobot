@@ -486,8 +486,8 @@ Retired reference: PC (SpincoaterDashboard.html) ──USB──► Nano RP2040 
 > **RETIRED REFERENCE — none of the commands, prefixes or phases in the next four subsections exist in the Marlin firmware.** The machine's spincoater interface is exactly `M750`/`M751`/`M752`/`M753` (`gcode.cpp:972-975`). In particular there is no `STOP` command on this machine — see gotcha #27. For the machine's actual contract see "Marlin/Mega Integration" below.
 
 #### Wiring
-- Nano pin 0 (TX1) → ODrive J11 pin 4 (RX / GPIO7)
-- Nano pin 1 (RX1) → ODrive J11 pin 3 (TX / GPIO6)
+- Nano pin 0 (TX1) → ODrive J11 pin 8 (UART RX / GPIO7)
+- Nano pin 1 (RX1) → ODrive J11 pin 7 (UART TX / GPIO6)
 - ODrive J11 ISOVDD → Nano 3.3V
 - ODrive J11 ISOGND → Nano GND
 
@@ -574,12 +574,12 @@ The spincoater is integrated into the Mega/Marlin firmware; the Nano RP2040 is e
 J endstop moved from pin 17 (TX2) to pin 23. Serial2 (pins 16/17) now connects to the ODrive S1 at 115200 baud.
 
 **Wiring: Mega ↔ ODrive S1 J11:**
-- Mega pin 16 (TX2) → ODrive J11 pin 4 (RX / GPIO7)
-- Mega pin 17 (RX2) → ODrive J11 pin 3 (TX / GPIO6)
-- Mega GND → ODrive J11 ISOGND
-- Mega 5V → ODrive J11 ISOVDD
+- Mega pin 16 (TX2) → ODrive J11 pin 8 (UART RX / GPIO7)
+- Mega pin 17 (RX2) → ODrive J11 pin 7 (UART TX / GPIO6)
+- Mega 5V → ODrive J11 pin 9 (ISO VDD)
+- Mega GND → ODrive J11 pin 10 (ISO GND)
 
-> **UNVERIFIED — the docs disagree on J11 logic power.** This section and `INTEGRATION_PLAN.md:36-37` say the Mega feeds `ISOVDD`/`ISOGND`; `PIN_MAP.md:95` says "ODrive provides its own 5V logic supply". J11 is the *isolated* connector, so these are mutually exclusive wirings, and getting it wrong leaves the isolator unpowered — which presents exactly as the dead-link symptom class in issue #46. **Confirm on the bench before rewiring.** No firmware source can settle a wiring question.
+> **Source and state (issue #596).** The pins are from ODrive's pinout picture, `docs/spincoater/SpincoaterPinMap.jfif`. It marks this block "ISOLATED IO. Requires external power.", so the Mega's side feeds it. Until #596 this file, `PIN_MAP.md` and `M753` named J11 pins 3 and 4, which carry CAN. **Do not move a wire because of this list:** the link works, so the wires are probably on the right pins already. Nobody has compared them with it yet (`docs/bench/RUN_SHEET.md` Task 1). Wiring sheet 1 still names pins 3 and 4.
 
 #### Custom M-Codes: M750, M751, M752, M753, M754
 
@@ -978,7 +978,7 @@ Firmware locations that start with `Marlin/` are relative to `firmware/Marlin-2.
 | MarlinCore.cpp | `Marlin/src/` | Patched — `RmrRelays::allOff()` (`:914`), `Spincoater::safeStop()` (`:916`) then `Spincoater::emergencyStop()` (`:922`) in `kill()`; `RmrRelays::allOff()` again in `minkill()`; `RmrRelays::allOff()` at the top of `setup()` and `Spincoater::startupSafetyDisarm()` later in it (`:1308`); UV-lid, motor-power, Z crash (#447) and UV lamp time limit (#567) idle tasks. Issues #40, #98, #131 |
 | features.ini | `firmware/Marlin-2.1.2.7/ini/` | Build-src-filter registration: `SPINCOATER` (`:255`, spincoater.cpp + M750/M751_M752/M753/M754.cpp), `UV_LID_INTERLOCK` and `MOTOR_POWER_SENSE` (`:256-257`), `Z_CRASH_SENSE` (`:258`, z_crash.cpp), `RMR_GUARDS` (`:259`, rmr_guards.cpp), `RMR_SYRINGE_GUARD` (`:260`, syringe_guard.cpp), `KEEPOUT_GATE` (`:261`, keepout.cpp), `RMR_HOME_REPORT` (`:262`, M756.cpp), `RMR_STORAGE_TOWERS` (`:263`, rmr_towers.cpp, M757.cpp, M758.cpp) |
 | SanityCheck.h | `Marlin/src/inc/` | Patched — DEACTIVATE_SERVOS_AFTER_MOVE check bypassed |
-| PIN_MAP.md | `docs/wiring/` | Consolidated pin map + wiring reference (authoritative bench doc). **Not updated by this stack** — it does not yet reflect the e-stop / homing / bounded-wait / strict-parsing changes, and it contradicts this file on J11 logic power (see the UNVERIFIED note above) |
+| PIN_MAP.md | `docs/wiring/` | Consolidated pin map + wiring reference (authoritative bench doc). **Not updated by this stack** — it does not yet reflect the e-stop / homing / bounded-wait / strict-parsing changes, but its J11 pins and supply agree with this file since #596 |
 | RMR_Controller.html | `ui/` | Unified Web Serial controller (gantry + spincoater) — click-optimized, full control, for debugging/tuning |
 | RMR_Touch.html | `ui/` | Touchscreen-optimized Web Serial UI — for operation. Functionally equivalent (not byte-identical) spincoater parsing to the Controller — patch both files separately. Carries a byte-identical copy of the Run Log module (synced, never hand-edited) |
 | tools/sync_runlog.py | `tools/` | Copies the shared Run Log block from `ui/RMR_Controller.html` into `ui/RMR_Touch.html`; `--check` fails on drift (used by the tests) |
@@ -1092,7 +1092,7 @@ The two open items at the bottom of this list have been re-issued against the Ma
 - [x] ~~**Hardware:** Move J endstop from pin 17 to pin 23~~ — `J_MIN_PIN` updated in pins file
 - [x] ~~**Firmware:** SPINCOATER feature flag, spincoater.h/.cpp, M750/M751/M752/M753~~ — all implemented
 - [x] ~~**Dashboard:** Merge spincoater panel into RMR_Controller.html~~ — RPM gauge, dial, stats, params all integrated
-- [x] ~~**Hardware:** Wire Serial2 (pins 16/17) to ODrive J11~~ — TX2→J11 pin 4, RX2→J11 pin 3, GND, 5V
+- [x] ~~**Hardware:** Wire Serial2 (pins 16/17) to ODrive J11~~ — TX2→J11 pin 8, RX2→J11 pin 7, 5V→pin 9, GND→pin 10 (pins from the pinout picture, #596; the wires are not compared with it yet)
 - [x] ~~**Test:** Flash updated Marlin, verify `G28 B` with J endstop on pin 23~~ — pass
 - [x] ~~**Test:** Verify `M119` shows J endstop correctly on new pin~~ — pass
 - [x] ~~**Test:** M753 UART diagnostic~~ — ODrive responds with Vbus voltage (24.07V), 11 bytes in 4ms
@@ -1126,4 +1126,4 @@ The stack (#38 → #58), #70 and #76 are in `main`. The August bench sessions ve
 - [x] ~~#49 elastomer-dependent dispense volume and UV cure time in the touchscreen GUI — extend `RMR_Touch.html`; **no new GUI**~~ — closed 2026-10-20: the Process Sequencer and the Run Log device presets carry these per material. Note #88's named recipes lived in `RMR_SegmentRunner.html`, now archived in `archive/e-axis-programs/`, so they are not in the two UIs
 - [ ] **Run Log (merged as PR #109, 2026-09-14):** verified only in a browser against a fake Marlin (Controller + Touch) and by `ui/tests/runlog*.test.mjs` — run one real layer with logging armed and check the dispense/spin/cure times against the console; open an exported `.xlsx` in Excel (formulas recalc on load); pick a save folder on the bench laptop (e.g. the Z: share) and confirm the three files update. Pi-bridge persistence (a shared log across screens) is designed in `ui/RUN_LOG_PLAN.md` §4 but not built — the Pi is not in service
 
-**Open questions only the bench or the owner can answer:** is a braking resistor fitted on the S1 (determines whether active braking on e-stop is ever viable)? Which end supplies J11 logic power (this file vs `PIN_MAP.md` disagree)? (Answered since: the datum is in effect a fractional offset from the index mark. `_homePos` is stored in absolute turns, but whole turns are dropped before every settle (gotcha 20), which matches the `DEG` maths, `fmod((pos − _homePos) × 360, 360)`.)
+**Open questions only the bench or the owner can answer:** is a braking resistor fitted on the S1 (determines whether active braking on e-stop is ever viable)? Which J11 pins carry the wires on the machine (`docs/bench/RUN_SHEET.md` Task 1)? (Answered since: the Mega's 5 V feeds J11's isolated side, because the pinout picture says that it needs external power, #596. The datum is in effect a fractional offset from the index mark. `_homePos` is stored in absolute turns, but whole turns are dropped before every settle (gotcha 20), which matches the `DEG` maths, `fmod((pos − _homePos) × 360, 360)`.)
