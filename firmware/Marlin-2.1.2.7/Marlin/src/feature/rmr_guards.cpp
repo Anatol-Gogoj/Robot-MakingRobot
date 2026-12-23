@@ -39,6 +39,9 @@ static_assert((UV_LAMP_MAX_ON_S) > 0, "UV_LAMP_MAX_ON_S must be above 0.");
 #if ENABLED(Z_CRASH_SENSE)
   #include "z_crash.h"
 #endif
+#if ENABLED(RMR_MOTOR_POWER_REQUIRED)
+  #include "motor_power.h"
+#endif
 #if ENABLED(SPINCOATER)
   #include "spincoater.h"
 #endif
@@ -63,6 +66,13 @@ namespace rmr_guards {
     // the command that waits here: one already queued behind it still runs.
     TERN_(RMR_GUARDS_STOP, Spincoater::abortRequested = false);
     planner.synchronize();
+    #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
+      // First: without motor power Z is unhomed too, and "home first" would name the wrong cause (#569).
+      if (!motor_power::ok()) {
+        TERN_(RMR_GUARDS_STOP, Spincoater::abortRequested = false);
+        return Block::NoPower;
+      }
+    #endif
     #if ENABLED(RMR_GUARDS_STOP)
       if (Spincoater::abortRequested) { Spincoater::abortRequested = false; return Block::Stopped; }
     #endif
@@ -88,6 +98,9 @@ namespace rmr_guards {
         SERIAL_ECHO(float(RMR_LID_CLEAR_Z));
         SERIAL_ECHOPGM("), raise it first (G1 Z0)");
         break;
+      #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
+        case Block::NoPower: SERIAL_ECHOPGM(RMR_NO_POWER_WHY); break;
+      #endif
       case Block::None: break;
     }
   }
@@ -100,6 +113,10 @@ namespace rmr_guards {
       SERIAL_ECHOLNPGM("echo:SPIN OK: ABORTED");
       return true;
     }
+    #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
+      if (why == Block::NoPower) SERIAL_ECHOPGM("echo:SPIN ERR: SPIN_NO_POWER -- ");
+      else
+    #endif
     SERIAL_ECHOPGM("echo:SPIN ERR: SPIN_HEAD_LOW -- ");
     printWhy(why);
     SERIAL_EOL();

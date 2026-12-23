@@ -76,6 +76,11 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
     while (planner.is_full()) idle();
   #endif
 
+  #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
+    // RMR (#569): no motor power. Ahead of the re-home refusal, so the operator reads the cause first.
+    if (!motor_power::ok()) { SERIAL_ECHO_MSG("Move refused: " RMR_NO_POWER_WHY); return; }
+  #endif
+
   #if ENABLED(MOTOR_POWER_SENSE)
     // Refuse moves after a motor-power loss until the machine is re-homed (position was lost).
     if (motor_power::needs_rehome()) { SERIAL_ECHO_MSG("Move refused: re-home (G28) after motor power loss"); return; }

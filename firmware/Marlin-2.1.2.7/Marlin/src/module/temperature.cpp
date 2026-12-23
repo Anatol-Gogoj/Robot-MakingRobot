@@ -37,6 +37,9 @@
 #if ENABLED(Z_CRASH_SENSE)
   #include "../feature/z_crash.h"    // RMR: Z crash input, sampled at ~1 kHz below (#447)
 #endif
+#if ENABLED(RMR_MOTOR_POWER_REQUIRED)
+  #include "../feature/motor_power.h" // RMR: motor-power sense, sampled at ~1 kHz below (#569)
+#endif
 #include "endstops.h"
 #include "planner.h"
 #include "printcounter.h"
@@ -4053,6 +4056,9 @@ void Temperature::isr() {
 
   // RMR (#447): the Z crash input, with its own debounce (never the endstop noise filter)
   TERN_(Z_CRASH_SENSE, z_crash::poll());
+
+  // RMR (#569): the motor-power sense, debounced and latched
+  TERN_(RMR_MOTOR_POWER_REQUIRED, motor_power::poll());
 
   // Periodically call the planner timer service routine
   planner.isr();

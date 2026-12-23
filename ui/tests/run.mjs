@@ -55,6 +55,7 @@ const checks = [
   { issue: '#447', name: 'Z crash input lines: both pages', script: 'z-crash.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#567', name: 'low head, speed and lamp guards: both pages', script: 'low-head-guard.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#568', name: 'syringe guard and the head-clearing moves: both pages', script: 'syringe-guard.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#569', name: 'motor power refusals and the Gripper-B X switch: both pages', script: 'motor-power.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
 ];
 
 const verbose = process.argv.includes('-v');

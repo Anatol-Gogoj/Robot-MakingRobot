@@ -1939,16 +1939,17 @@ function processLine(line) {
         // the chuck did not turn, and M750 moved nothing. No terminal marker follows.
         'SPIN_LID_OPEN':          'Spin refused: lid not closed',
         // The #567 guards, also ahead of boot() and with no terminal marker: M750 and M752 with
-        // the head low or Z not homed, and M750 above the speed limit.
+        // the head low or Z not homed, and M750 above the speed limit. #569: both without motor power.
         'SPIN_HEAD_LOW':          'Spin refused: head low or Z not homed',
         'SPIN_RPM_MAX':           'Spin refused: above the speed limit',
+        'SPIN_NO_POWER':          'Spin refused: no motor power',
       };
       const key = Object.keys(errMap).find(k => err.startsWith(k));
       // Catch-all: any ERR: is an error phase, mapped token or not.
       const label = key ? errMap[key] : (err.length > 58 ? err.slice(0, 57) + '…' : err);
       spinSetPhase('error', label);
       if (key === 'SPIN_LID_OPEN') logInfo(spinLidRefusedMsg(err));
-      if (key === 'SPIN_HEAD_LOW' || key === 'SPIN_RPM_MAX') spinGuardRefusedRx(key, err);
+      if (key in SPIN_GUARD_LABEL) spinGuardRefusedRx(key, err);
     }
     else if (spinMsg.startsWith('OK:')) {
       const tok = spinMsg.substring(3).trim();
@@ -3267,17 +3268,7 @@ function homedTrackRx(line) {
     showToast('Z CRASH STOP: motion halted. Lift Z, clear the obstruction, re-home (G28)', 'error');
     return;
   }
-  // G28 refused the rest after Z (the crash switch still open), or refused a G28 that does not home Z
-  // after a trip: Z unhomed, the lid not moved. A manual bare G28's HOMED_ALL marker still follows.
-  if (/^echo:Home refused: Z crash/.test(line)) {
-    const why = line.replace(/^echo:Home refused: /, '').trim();
-    seqSetHomed(false, 'G28 refused: ' + why);
-    lidLastDeg = lidBeforeG28;   // this G28 did not open the lid (#191)
-    zCrashSkipMarker = true;     // the M118 behind it still runs
-    seqFault('the firmware refused G28: ' + why);
-    showToast('G28 refused: ' + why, 'error');
-    return;
-  }
+  if (homeRefusedRx(line)) return;   // #447, #568, #569, #545
   if (/Move refused: Z crash input open/.test(line)) { zCrashOpenRx(line); return; }
   if (/Move refused: re-home/.test(line)) {   // after a motor-power loss or a Z crash stop: the line names which
     seqSetHomed(false, 'the firmware refused a move');
@@ -3286,13 +3277,15 @@ function homedTrackRx(line) {
   }
   if (/Move refused: keep-out/.test(line)) { keepoutRefusedRx(line); return; }
   if (/^echo:Move refused: syringe guard/.test(line)) { syringeRefusedRx(line); return; }   // #568
-  if (/^echo:Home refused: X /.test(line)) { xHomeRefusedRx(line); return; }                // #568
+  if (/^echo:Move refused: no motor power/.test(line)) { noPowerMoveRx(line); return; }      // #569
+  if (/^echo:Motor power not seen/.test(line)) { noPowerBootRx(line); return; }              // #569
   if (/Move refused: C not homed/.test(line)) { cNotHomedRx(); return; }
   { const t = /Move refused: ([AU]) not referenced/.exec(line); if (t) { towerNotRefRx(t[1]); return; } }   // #393
   if (/^echo:Lid refused: /.test(line)) { lidRefusedRx(line); return; }        // M280 P1, #567
   if (/^echo:SPIN WARN: G28_LID_HELD\b/.test(line)) { lidLeftAtRx(line); return; }   // a G28 that kept the lid (#362, #567)
   if (/^echo:UV LAMP OFF: /.test(line)) { uvLampOffRx(line); return; }          // #567
   if (/UV inhibited: lid open/.test(line)) { uvRefusedRx(false); return; }
+  if (/^echo:UV refused: no motor power/.test(line)) { noPowerLampRx(line); return; }        // #569
   if (/UV cut: lid opened/.test(line)) { uvRefusedRx(true); return; }
   if (/^Error:/.test(line) && seqRunning) seqFault(line);
   if (/^Error:Printer halted\. kill\(\) called!/.test(line)) { relaysOffByFirmware(); seqSetCHome('no', 'firmware halted (kill)'); towerSetAll('no', 'firmware halted (kill)'); }   // only a reset recovers
@@ -3365,15 +3358,16 @@ function lidRefusedRx(line) {
   seqFault(msg, true);
   if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
 }
-// M750 or M752 refused before it started (#567): ERR: SPIN_HEAD_LOW or ERR: SPIN_RPM_MAX. `err` is
-// the line after "ERR:". The Spin Coater block and the M752 steps fail through their own verdicts
+// M750 or M752 refused before it started: ERR: SPIN_HEAD_LOW or ERR: SPIN_RPM_MAX (#567), or
+// ERR: SPIN_NO_POWER (#569). `err` is the line after "ERR:". The Spin Coater block and the M752 steps fail through their own verdicts
 // (spinLidRx, uvIndexRx); a program is halted here, since its next lines assume the spin.
+const SPIN_GUARD_LABEL = { SPIN_HEAD_LOW: 'head low or Z not homed', SPIN_RPM_MAX: 'above the speed limit', SPIN_NO_POWER: 'no motor power' };
 function spinGuardRefusedRx(key, err) {
   const msg = 'the firmware refused the spin coater command before it started (ERR: ' + key + '): ' +
               err.replace(/^\w+\s*(--\s*)?/, '') + '. The chuck did not turn';
   const own = refusedIsOwn();
   logInfo('Spin: ' + (own ? '' : "another client's command: ") + msg);
-  const label = key === 'SPIN_RPM_MAX' ? 'above the speed limit' : 'head low or Z not homed';
+  const label = SPIN_GUARD_LABEL[key];
   if (!own) { showToast("Another client's spin refused: " + label, 'warn'); return; }
   showToast('Spin refused: ' + label, 'error');
   if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
@@ -3474,21 +3468,70 @@ function syringeRefusedUi(kind, cmd) {
   seqFault('syringe guard: ' + msg);
   if (progRunning) { logErr('Program halted: syringe guard: ' + msg); progStop(); }
 }
-// A G28 left X where it was, because Y was not at its rear stop or the syringe was not up (#568). The other axes homed,
-// so the lid and the C and tower states follow the G28 as usual, and the M756 report after its 'ok' says what is homed.
-function xHomeRefusedRx(line) {
-  const why = line.replace(/^echo:Home refused: /, '').trim();
-  zCrashSkipMarker = true;   // no HOMED_ALL marker behind this G28 may unlock the gate
-  if (!refusedIsOwn()) {
-    logInfo("Another client's G28 did not home X: " + why + " (this page's run carries on)");
-    showToast("Another client's X home refused: " + why, 'warn');
-    return;
+// The firmware refused a G28, or a part of it: "Home refused: <why>". Its 'ok' still follows, and so does the HOMED_ALL
+// marker behind a manual bare G28, which must not unlock the gate on any page. Three kinds:
+//   Z crash ...         (#447) the crash switch still open, or a G28 without Z after a trip. Refused as a whole: Z is
+//                       unhomed, so the flag drops and every page's run faults, and the lid was not moved.
+//   no motor power ...  (#569) refused as a whole, before anything moved. Only the sender's run faults.
+//   X ...               (#568, #545) X stayed where it was: Y not at its rear stop, the syringe not up, or Gripper-B with
+//                       its X switch not moved yet. The other axes homed, so the lid and the C and tower states follow the
+//                       G28 as usual, and the M756 report after its 'ok' says what is homed. Only the sender's run faults.
+// Returns false for any other line, the storage towers' own refusals (#393) included.
+function homeRefusedRx(line) {
+  const m = /^echo:Home refused: ((Z crash|no motor power|X )[^\r\n]*)/.exec(line);
+  if (!m) return false;
+  const why = m[1].trim(), crash = m[2] === 'Z crash', xOnly = m[2] === 'X ';
+  zCrashSkipMarker = true;
+  if (!xOnly) {
+    seqSetHomed(false, 'G28 refused: ' + why);
+    lidLastDeg = lidBeforeG28;   // this G28 did not open the lid (#191)
   }
-  const msg = 'the firmware did not home X: ' + why;
+  const own = refusedIsOwn();
+  if (!own && !crash) {
+    logInfo("Another client's G28 " + (xOnly ? 'did not home X: ' : 'was refused by the firmware: ') + why + " (this page's run carries on)");
+    showToast("Another client's " + (xOnly ? 'X home' : 'G28') + ' refused: ' + why, 'warn');
+    return true;
+  }
+  const msg = (xOnly ? 'the firmware did not home X: ' : 'the firmware refused G28: ') + why;
   logErr('Homing: ' + msg);
-  showToast('X home refused: ' + why, 'error');
+  showToast((xOnly ? 'X home' : 'G28') + ' refused: ' + why, 'error');
+  seqFault(msg);
+  if (own && progRunning) { logErr('Program halted: ' + msg); progStop(); }
+  return true;
+}
+// No motor power (#569, RMR_MOTOR_POWER_REQUIRED, off until pin 43 is wired; claude.md gotcha 16). While pin 43 shows none
+// the firmware refuses G0/G1, G28 (homeRefusedRx), M750 and M752 (ERR: SPIN_NO_POWER), M280 P1 (lidRefusedRx) and UV lamp
+// on. Each line still gets its 'ok', so the sender's run faults and its program halts here, before that 'ok'.
+const NO_POWER_HINT = 'Check the E-stop, the contactor and the wire to pin 43, then home (G28).';
+function noPowerMoveRx(line) {
+  const why = line.replace(/^echo:Move refused: /, '').trim();
+  if (!refusedIsOwn()) { refusedOtherRx(why); return; }
+  const msg = 'the firmware refused a move: ' + why;
+  logErr('Motor power: ' + msg);
+  showToast('Move refused: ' + why, 'error');
   seqFault(msg);
   if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
+}
+// The lamp stayed dark, on every page: the relay pair goes to OFF. The sender's UV block fails before the 'ok', so it
+// counts no cure in the dark. Nothing was cured, so the Run Log flags no layer (nothingRan).
+function noPowerLampRx(line) {
+  const why = line.replace(/^echo:UV refused: /, '').trim(), msg = 'the firmware refused to turn the UV lamp on: ' + why;
+  relayPinMark('uv', FIRMWARE_RELAY_PIN.uv, 0);
+  if (!refusedIsOwn()) {
+    logInfo("Another client's UV lamp command was refused by the firmware: " + why + " (this page's run carries on)");
+    showToast("Another client's UV lamp refused: " + why, 'warn');
+    return;
+  }
+  progLampLit = false;
+  logErr('UV: ' + msg);
+  showToast('UV lamp refused: ' + why, 'error');
+  seqFault(msg, true);
+  if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
+}
+// Printed once, about 2 s after a boot without motor power. It answers no command, so it faults nothing.
+function noPowerBootRx(line) {
+  logErr(line.replace(/^echo:/, '').trim() + '. ' + NO_POWER_HINT);
+  showToast('No motor power: moves, homing, spins and the UV lamp are refused. ' + NO_POWER_HINT, 'warn');
 }
 // Fail the running sequence immediately (instead of waiting out the 'ok' timeout).
 // nothingRan: the failure left the layer as it was (a refused lid move), so the Run Log does not flag it.
@@ -4216,6 +4259,7 @@ function spinLidRx(spinMsg) {
   else if (/^ERR:\s*SPIN_LID_OPEN\b/.test(spinMsg))          spinLidVerdict = 'lid refused';
   else if (/^ERR:\s*SPIN_HEAD_LOW\b/.test(spinMsg))          spinLidVerdict = 'head low';
   else if (/^ERR:\s*SPIN_RPM_MAX\b/.test(spinMsg))           spinLidVerdict = 'too fast';
+  else if (/^ERR:\s*SPIN_NO_POWER\b/.test(spinMsg))          spinLidVerdict = 'no power';   // #569
   // A later line is this block's M750 starting after an earlier command's marker.
   else spinLidVerdict = '';
 }
@@ -4258,6 +4302,8 @@ async function runSpinBlock() {
   // The #567 guards refused it before it started: nothing turned, and the lid is not reopened.
   if (verdict === 'head low')
     throw new Error('the firmware refused the spin before it started (ERR: SPIN_HEAD_LOW): Z is not homed or the head is low, and the chuck did not turn. Home (G28) or raise the head (G1 Z0) first.');
+  if (verdict === 'no power')
+    throw new Error('the firmware refused the spin before it started (ERR: SPIN_NO_POWER): no motor power, and the chuck did not turn. ' + NO_POWER_HINT);
   if (verdict === 'too fast')
     throw new Error('the firmware refused the spin before it started (ERR: SPIN_RPM_MAX): ' + rpm + ' RPM is above its limit, and the chuck did not turn.');
   // The firmware's lid gate refused the M750 before it started (#192). Checked ahead of the
@@ -4383,6 +4429,7 @@ function uvIndexRx(spinMsg) {
   else if (/^ERR:\s*INDEX_HOME_FAILED\b/.test(spinMsg))  uvIndexVerdict = 'failed';
   else if (/^ERR:\s*ODrive boot failed\b/.test(spinMsg)) uvIndexVerdict = 'boot failed';
   else if (/^ERR:\s*SPIN_HEAD_LOW\b/.test(spinMsg))      uvIndexVerdict = 'head low';   // refused before it started (#567)
+  else if (/^ERR:\s*SPIN_NO_POWER\b/.test(spinMsg))      uvIndexVerdict = 'no power';   // the same, #569
 }
 // Sends M752 as a step that waits for its own 'ok', then passes only on OK: INDEX_COMPLETE or
 // OK: FRAME_REFERENCED (the 'ok' comes on failure too, gotcha 25). `who` heads its console lines;
@@ -4406,6 +4453,7 @@ async function seqIndexHome(who, note) {
   }
   throw new Error(verdict === 'failed'      ? 'spincoater index search failed (ERR: INDEX_HOME_FAILED): the chuck is not at its datum, see the console.' + note
                 : verdict === 'boot failed' ? 'spincoater index search did not run: the ODrive boot failed, check its power and the Serial2 link.' + note
+                : verdict === 'no power'    ? 'the firmware refused the spincoater index search before it started (ERR: SPIN_NO_POWER): no motor power, and the chuck did not turn. ' + NO_POWER_HINT + note
                 : verdict === 'head low'    ? 'the firmware refused the spincoater index search before it started (ERR: SPIN_HEAD_LOW): Z is not homed or the head is low, and the chuck did not turn. Home (G28) or raise the head (G1 Z0) first.' + note
                 :                             'M752 ended without OK: INDEX_COMPLETE, OK: FRAME_REFERENCED or ERR: INDEX_HOME_FAILED, so the chuck may not be at its datum.' + note);
 }
@@ -5572,7 +5620,7 @@ const rmrLog = (function () {
     // The Spin Coater block's failure on a refused spin (block.fail, then run.fail in a Run All)
     // names the refusal: nothing ran, so the open layer, which may be a finished layer the refused
     // spin's own row was removed from, gets no fault flag. Any other failure still flags it.
-    const refused = refusedSpin && /SPIN_LID_OPEN|SPIN_HEAD_LOW|SPIN_RPM_MAX/.test(why);
+    const refused = refusedSpin && /SPIN_LID_OPEN|SPIN_HEAD_LOW|SPIN_RPM_MAX|SPIN_NO_POWER/.test(why);
     if (row && !refused) {
       const cut = row.cure.onAt && !row.cure.offAt;
       if (cut) { setAuto(row, 'cure.offAt', isoLocal()); setAuto(row, 'cure.actualS', Math.round(cureActual(row) * 10) / 10); setAuto(row, 'cure.aborted', true); }
@@ -5633,6 +5681,7 @@ const rmrLog = (function () {
     SPIN_LID_OPEN: 'the lid was not commanded closed',
     SPIN_HEAD_LOW: 'the head was low or Z was not homed',
     SPIN_RPM_MAX:  'the target was above the speed limit',
+    SPIN_NO_POWER: 'there was no motor power',
   };
   let refusedTok = 'SPIN_LID_OPEN';   // which one closed the capture
   function onSpinMarker(m) {

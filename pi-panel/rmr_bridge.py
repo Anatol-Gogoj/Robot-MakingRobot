@@ -389,7 +389,7 @@ def note_serial_line(text):
     elif "z crash input open" in low or "home refused: z crash" in low:
         with io_lock:
             _error_until = time.monotonic() + 5.0   # the input reads open: a move or a G28 was refused
-    elif "motor power lost" in low:                     # Mega motor_power sense: E-stop cut the motors
+    elif "motor power lost" in low or "motor power not seen" in low:   # E-stop cut the motors, or none since the boot (#569)
         with io_lock:
             _motor_lost = True                         # latched red until Marlin reports restore
         schedule_broadcast(json.dumps({"_rmr": "motorpower", "ok": False}))

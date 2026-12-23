@@ -14,13 +14,15 @@
 
 namespace rmr_guards {
 
-  // Why the lid and the chuck may not move, in the order they are tested.
-  enum class Block : uint8_t { None, Stopped, ZCrash, ZNotHomed, HeadLow };
+  // Why the lid and the chuck may not move, in the order they are tested. With
+  // RMR_MOTOR_POWER_REQUIRED (#569) NoPower is tested ahead of them all.
+  enum class Block : uint8_t { None, Stopped, ZCrash, ZNotHomed, HeadLow OPTARG(RMR_MOTOR_POWER_REQUIRED, NoPower) };
 
   Block check();               // waits for the queued moves to end, then tests the state; prints nothing
 
-  bool refusesChuck();         // M750, M752: true = refused, after one "echo:SPIN ERR: SPIN_HEAD_LOW" line,
-                               //   or after STATE:STOPPED and OK: ABORTED if a Stop ended the wait
+  bool refusesChuck();         // M750, M752: true = refused, after one "echo:SPIN ERR: SPIN_HEAD_LOW" line
+                               //   (SPIN_NO_POWER without motor power, #569), or after STATE:STOPPED and
+                               //   OK: ABORTED if a Stop ended the wait
   bool refusesLid(int deg);    // M280 P1: true = refused, after one "echo:Lid refused:" line.
                                //   false = move it; the lamp is off already if deg opens the lid.
                                //   An angle that opens it first waits, up to 30 s, for a turning

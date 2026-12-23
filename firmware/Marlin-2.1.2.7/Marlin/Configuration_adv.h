@@ -3598,6 +3598,41 @@
 #if ENABLED(MOTOR_POWER_SENSE)
   #define MOTOR_POWER_SENSE_PIN   43    // motor-contactor aux contact (free GPIO, AUX-4 header)
   #define MOTOR_POWER_OK_STATE    LOW   // pin level when motor power is present (aux closed to GND)
+
+  /**
+   * Motor power required (RMR, issue #569): refuse everything that needs it while pin 43 shows none.
+   *
+   * LEAVE THIS OFF UNTIL PIN 43 IS WIRED. With it on and nothing on pin 43, the board refuses every
+   * home, move, spin, lid move and the UV lamp. Turn it on once the wire is in and a meter has shown
+   * pin 43 at 0 V with motor power on and open with the E-stop pressed (the commissioning of issue
+   * #570, which feeds the pin from a small relay across the motor bus, so a broken wire also reads
+   * as no power).
+   *
+   * Without it the watcher above arms only after it has seen motor power once, so an open pin at boot
+   * is never reported, and a loss shorter than a blocking servo move (up to 2 s) can be missed.
+   * With it:
+   *   - Pin 43 is sampled in the ~1 kHz temperature ISR with its own asymmetric debounce, as the Z
+   *     crash input is. The state starts as "no motor power". A loss is latched there; the reaction
+   *     (relays off, motion and queue dropped, every axis unhomed) still runs from idle().
+   *   - Refused while there is no motor power, each still answered with 'ok' (gotcha 25):
+   *       echo:Move refused: no motor power (...)                      G0/G1
+   *       echo:Home refused: no motor power (...)                      G28, before anything moves
+   *       echo:SPIN ERR: SPIN_NO_POWER -- no motor power (...)         M750, M752
+   *       echo:Lid refused: no motor power (...); lid left at <n> deg  M280 P1
+   *       echo:UV refused: no motor power (...)                        M42 on the lamp pin, unless it turns it off
+   *     where (...) is (E-stop, contactor or the wire to pin 43).
+   *   - A motor-power loss during a G28 calls kill() at its end at the latest, as a Z crash does.
+   *   - One line about 2 s after boot if motor power has not been seen:
+   *       echo:Motor power not seen on pin 43: moves, G28, spins and the UV lamp are refused until it is
+   * This is software. It replaces no part of the hardware E-stop chain.
+   */
+  //#define RMR_MOTOR_POWER_REQUIRED
+  #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
+    // First values, NOT MEASURED: samples of about 1 ms each, 1..255.
+    #define MOTOR_POWER_LOST_SAMPLES   20   // consecutive open samples that count as a loss (about 20 ms)
+    #define MOTOR_POWER_OK_SAMPLES    100   // consecutive closed samples that count as power (about 0.1 s)
+    #define MOTOR_POWER_BOOT_LINE_MS 2000   // (ms after setup() ends) when the "not seen" line is due
+  #endif
 #endif
 
 /**
@@ -3681,6 +3716,25 @@
 #define RMR_HEAD_GRIPPER_A 1
 #define RMR_HEAD_GRIPPER_B 2
 #define RMR_HEAD RMR_HEAD_GRIPPER_A
+
+/**
+ * X switch position for Gripper-B (RMR, issue #545)
+ *
+ * With Gripper-B, G28 refuses the X home until this is defined: at X0 that head's body reaches the
+ * frame's left members (body to machine X -87.7, members from -81.6), and a home runs to the switch,
+ * so no soft limit stops it. The X switch or its bumper has to move about 26 mm to the right first
+ * (16 for a head in line with today's axis, 10 for the new adapter, issue #542). These numbers are
+ * from CAD and a scan, good to about 3 mm, and NOT TAPED. The other axes still home, X stays
+ * unhomed, no lock clears, and it prints
+ *   echo:Home refused: X switch not moved for Gripper-B (move it about 26 mm right, then set RMR_X_SWITCH_MOVED)
+ * Define it only after the switch has moved and the head, pushed by hand with the motors off, has
+ * been seen to clear the frame when the switch clicks. Not for Gripper-A, whose X positions belong
+ * to the switch where it is today.
+ */
+//#define RMR_X_SWITCH_MOVED
+#if ENABLED(RMR_X_SWITCH_MOVED) && RMR_HEAD != RMR_HEAD_GRIPPER_B
+  #error "RMR_X_SWITCH_MOVED is for RMR_HEAD_GRIPPER_B only (issue #545): Gripper-A's X positions belong to the switch where it is today."
+#endif
 
 /**
  * Syringe guard (RMR, issue #568)
