@@ -21,13 +21,15 @@
 //   purge                   {each, primeMl}. each: 'start' (once per syringe) or 'layer' (before every
 //                           dose). primeMl: total to prime one syringe. A purge is sequencer.syrPurgeVol
 //   margin                  {elastomerPct}: extra elastomer to prepare, in percent
-// A field that is null or absent is "not set": the plan says so and does not guess. A 0 in one of
-// today's own fields also means "not set", as in the Run Log.
+// A field that is null or absent is "not set": the plan says so and does not guess. A 0 also means "not
+// set" where today's presets use it so: targetLayers, dispenseMl, calMl, syrStroke, syrMaxDose,
+// syrMaxRetract, syrIdleLimit, uvTime and seqSpinDur.
 //
 // LIBRARY: the mask library's own record (format 'rmr-mask-library', version 1: Designs, Masks) or the
 // state that its service sends, or null when there is none.
 // MACHINE: {stackSize, strokeMm, frames}: cartridges in a full stack, the barrel's stroke, and the mask
-// frames that fit as [[name, version], ...]. What is absent is not checked, and the plan says so.
+// frames that fit as [[name, version], ...]; the library service's own list counts when frames is absent.
+// What is absent is not checked, and the plan says so.
 // CONFIRMED: {elastomerMl, filters, masks}: what the operator says is ready. The amounts are compared
 // with the plan, so an old answer does not cover a larger run. masks: true is asked for only when the
 // masks could not be checked.
@@ -36,7 +38,7 @@ const rmrPlan = (function () {
   const FORMAT = 'rmr-device-preset', FORMAT_VERSION = 1;
   const LIBRARY_FORMAT = 'rmr-mask-library', LIBRARY_VERSION = 1;
   const MAX_DEVICES = 1000;
-  const EPS_MM = 1e-6;      // rounding of the sum, far below one motor step (1/1600 mm)
+  const PLAY_MM = 0.02;     // kept free at the end of the stroke: the page reads the plunger's place to 0.01 mm
   const NEW_FIELDS = ['electrodeLayers', 'maskOrder', 'devicesPerMask', 'spots', 'filter', 'purge', 'margin'];
 
   // ---- small helpers ----
@@ -69,13 +71,16 @@ const rmrPlan = (function () {
     primeMl: { what: 'The volume to prime one syringe in mL', at: p => part(p.purge).primeMl, min: 0, max: 1000 },
     elastomerPct: { what: 'The elastomer margin in percent', at: p => part(p.margin).elastomerPct, min: 0, max: 1000 },
     specDose: { what: 'The dose per layer in mL (dispenseMl)', at: p => p.dispenseMl, above: 0, max: 1000, zeroUnset: true },
-    seqDose: { what: 'The dispense volume in the sequencer settings (syrVol)', at: p => seq(p).syrVol, above: 0, max: 1000, zeroUnset: true },
+    seqDose: { what: 'The dispense volume in the sequencer settings (syrVol)', at: p => seq(p).syrVol, above: 0, max: 1000 },
     calMm: { what: 'The syringe calibration in mm (calMm)', at: p => seq(p).calMm, above: 0, max: 10000 },
     calMl: { what: 'The syringe calibration in mL (calMl)', at: p => seq(p).calMl, above: 0, max: 10000, zeroUnset: true },
     strokeMm: { what: 'The barrel stroke in the sequencer settings (syrStroke)', at: p => seq(p).syrStroke, above: 0, max: 1000, zeroUnset: true },
     purgeMl: { what: 'The purge volume in the sequencer settings (syrPurgeVol)', at: p => seq(p).syrPurgeVol, min: 0, max: 1000 },
     pressMl: { what: 'The prime volume per press in the sequencer settings (syrPrimeVol)', at: p => seq(p).syrPrimeVol, min: 0, max: 1000 },
     maxDoseMm: { what: 'The largest dose in the sequencer settings (syrMaxDose)', at: p => seq(p).syrMaxDose, above: 0, max: 1000, zeroUnset: true },
+    pullMl: { what: 'The pullback in the sequencer settings (syrPull)', at: p => seq(p).syrPull, min: 0, max: 1000 },
+    maxPullMm: { what: 'The largest retract in the sequencer settings (syrMaxRetract)', at: p => seq(p).syrMaxRetract, above: 0, max: 1000, zeroUnset: true },
+    spinS: { what: 'The spin time in the sequencer settings (seqSpinDur)', at: p => seq(p).seqSpinDur, above: 0, max: 1e6, zeroUnset: true },
     idleS: { what: 'The idle limit in the sequencer settings (syrIdleLimit)', at: p => seq(p).syrIdleLimit, above: 0, max: 1e6, zeroUnset: true },
     cureS: { what: 'The cure time in the sequencer settings (uvTime)', at: p => seq(p).uvTime, above: 0, max: 1e6, zeroUnset: true },
   };
@@ -125,7 +130,9 @@ const rmrPlan = (function () {
   }
   const content = p => { const c = load(p); delete c.revision; return JSON.stringify(sorted(c)); };
   // The preset with these fields changed, as the next revision. A change that changes nothing keeps the revision.
+  // A group such as sequencer is replaced as a whole: pass all of its fields.
   function revise(preset, changes) {
+    if (!isObj(preset)) return null;
     const before = load(preset), after = load(Object.assign({}, before, clone(changes)));
     after.revision = content(before) === content(after) ? before.revision : (toNumber(before.revision) || 0) + 1;
     return after;
@@ -156,6 +163,7 @@ const rmrPlan = (function () {
         if (typeof m.design !== 'string' || !m.design.trim()) out.push(which + ' has no design name.');
         if (typeof m.revision !== 'number' || !(m.revision >= 1) || Math.floor(m.revision) !== m.revision) out.push(which + ' needs a design revision, a whole number from 1, not ' + show(m.revision) + '.');
         if (!unset(m.polarity) && m.polarity !== 'P' && m.polarity !== 'N') out.push(which + ' has the polarity ' + show(m.polarity) + '. It must be P or N.');
+        else if (!unset(m.polarity) && p.maskOrder.slice(0, i).some(o => isObj(o) && !unset(o.polarity) && same(o.design, m.design) && o.polarity !== m.polarity)) out.push(which + ' gives ' + show(m.design) + ' another polarity than an entry before it.');
       });
     }
     if (!unset(p.spots)) {
@@ -173,10 +181,13 @@ const rmrPlan = (function () {
     }
     const each = part(p.purge).each;
     if (!unset(each) && each !== 'start' && each !== 'layer') out.push('The purge must be set to "start" or "layer", not ' + show(each) + '.');
-    if (each === 'layer' && val(p, 'purgeMl') === 0) out.push('The preset asks for a purge before every dose, but the purge volume is 0.');
+    if (each === 'layer' && read(p, 'purgeMl').ok && !val(p, 'purgeMl')) out.push('The preset asks for a purge before every dose, but the purge volume is ' + (read(p, 'purgeMl').set ? '0.' : 'not set.'));
     const s = syringe(p);
     if (s.dose && s.mmPerMl && val(p, 'maxDoseMm') && s.dose * s.mmPerMl > val(p, 'maxDoseMm') + 1e-9) {
       out.push('One dose is ' + fmt(s.dose * s.mmPerMl) + ' mm of plunger. The sequencer refuses more than ' + fmt(val(p, 'maxDoseMm')) + ' mm (syrMaxDose).');
+    }
+    if (s.mmPerMl && val(p, 'maxPullMm') && val(p, 'pullMl') * s.mmPerMl > val(p, 'maxPullMm') + 1e-9) {
+      out.push('The retract is ' + fmt(val(p, 'pullMl') * s.mmPerMl) + ' mm of plunger. The sequencer refuses more than ' + fmt(val(p, 'maxPullMm')) + ' mm (syrMaxRetract).');
     }
     return out;
   }
@@ -209,8 +220,9 @@ const rmrPlan = (function () {
     const r = library.Designs.find(d => isOf(d, m)) || library.Masks.find(k => isOf(k, m));
     return r && (r.Polarity === 'P' || r.Polarity === 'N') ? r.Polarity : null;
   }
-  // Electrode layer k of a preset: {layer, polarity, design, revision}. polarity is null when nothing tells it.
+  // Electrode layer k (from 1) of a preset: {layer, polarity, design, revision}. polarity is null when nothing tells it.
   function electrode(preset, k, library) {
+    if (!isObj(preset) || !(k >= 1) || Math.floor(k) !== k) return null;
     const order = orderOf(preset);
     if (order.length) {
       const m = order[(k - 1) % order.length];
@@ -267,7 +279,7 @@ const rmrPlan = (function () {
     while (done < doses) {
       let n = doses - done;
       if (mmPerMl && strokeMm) {
-        const room = strokeMm + EPS_MM - (start + dose) * mmPerMl;
+        const room = strokeMm - PLAY_MM - (start + dose) * mmPerMl;
         if (room < 0) return null;                                       // not even one dose fits
         n = Math.min(n, 1 + Math.floor(room / ((between + dose) * mmPerMl)));
       }
@@ -301,8 +313,11 @@ const rmrPlan = (function () {
   // ---- masks ----
   // {status, why} of one mask record: 'loaded', 'notLoaded' or 'notUsable'. State, Place and Slot are read apart:
   // a retired mask can still lie in a slot.
-  function maskStatus(m, frames, crowded) {
+  function maskStatus(m, frames, crowded, ids, polarity) {
     const why = [];
+    if (unset(m.Id)) why.push('Its record has no ID.');
+    else if (ids[m.Id] > 1) why.push('The records hold this ID more than once.');
+    if (polarity && !unset(m.Polarity) && m.Polarity !== polarity) why.push('Its record says ' + m.Polarity + ', but the design is ' + polarity + '.');
     if (m.State !== 'printed') why.push(m.State === 'designed' ? 'It is not marked as printed.' : m.State === 'void' ? 'It is void: the print failed.' :
       m.State === 'retired' ? 'It is retired.' : 'Its state is not known.');
     if (frames && !frames.some(f => Array.isArray(f) && f[0] === m.FrameName && f[1] === m.FrameVersion)) why.push('Its frame (' + m.FrameName + ' version ' + m.FrameVersion + ') does not fit this machine.');
@@ -313,12 +328,14 @@ const rmrPlan = (function () {
       m.Place === 'out' ? 'It is out of the machine.' : 'The records do not say where it is.' };
     if (unset(m.Slot)) return { status: 'notLoaded', why: 'Its slot is not recorded.' };
     // the library's service adds what only it can see, such as a slot that the machine does not have
-    if (Array.isArray(m.NotUsable) && m.NotUsable.length) return { status: 'notUsable', why: m.NotUsable.join(' ') };
+    if (Array.isArray(m.NotUsable) ? m.NotUsable.length : m.NotUsable) return { status: 'notUsable', why: [].concat(m.NotUsable).join(' ') };
     return { status: 'loaded', why: '' };
   }
 
-  // What the run needs of each design and revision, and whether it is there. used: the electrode layers' entries.
-  function masks(used, stampsPerLayer, library, machine) {
+  const framesOf = (library, machine) => Array.isArray(machine.frames) ? machine.frames : !libraryFault(library) && Array.isArray(library.Frames) ? library.Frames : null;
+  // What the run needs of each design and revision, and whether it is there. used: the electrode layers' entries, or the
+  // whole mask order (counted false) when the number of electrode layers is not known.
+  function masks(used, counted, stampsPerLayer, library, machine) {
     const needed = [];
     used.forEach(e => {
       if (e.design === null) return;
@@ -326,12 +343,13 @@ const rmrPlan = (function () {
       if (!n) { n = { design: e.design, revision: e.revision, polarity: e.polarity, layers: 0 }; needed.push(n); }
       n.layers++;
     });
-    const fault = libraryFault(library), frames = Array.isArray(machine.frames) ? machine.frames : null, crowded = Object.create(null);
+    const fault = libraryFault(library), frames = framesOf(library, machine), crowded = Object.create(null), ids = Object.create(null);
     if (!fault) library.Masks.forEach(m => { if (isObj(m) && m.Place === 'library' && !unset(m.Slot)) { const k = String(m.Slot).toLowerCase(); crowded[k] = (crowded[k] || 0) + 1; } });
+    if (!fault) library.Masks.forEach(m => { if (isObj(m) && !unset(m.Id)) ids[m.Id] = (ids[m.Id] || 0) + 1; });
     return needed.map(n => {
-      const r = Object.assign(n, { stamps: stampsPerLayer === null ? null : n.layers * stampsPerLayer, status: 'notChecked', id: null, slot: null, spares: [], masks: [], text: '' });
+      const r = Object.assign(n, { layers: counted ? n.layers : null, stamps: !counted || stampsPerLayer === null ? null : n.layers * stampsPerLayer, status: 'notChecked', id: null, slot: null, spares: [], masks: [], text: '' });
       if (fault) { r.text = title(r) + ': not checked. ' + fault; return r; }
-      r.masks = library.Masks.filter(m => isOf(m, r)).map(m => Object.assign({ id: m.Id, slot: unset(m.Slot) ? null : m.Slot, stampsSoFar: toNumber(m.Stamps) || 0 }, maskStatus(m, frames, crowded)));
+      r.masks = library.Masks.filter(m => isOf(m, r)).map(m => Object.assign({ id: unset(m.Id) ? 'A mask without ID' : m.Id, slot: unset(m.Slot) ? null : m.Slot, stampsSoFar: toNumber(m.Stamps) || 0 }, maskStatus(m, frames, crowded, ids, libraryPolarity(r, library))));
       const by = status => r.masks.filter(m => m.status === status).sort((a, b) => a.stampsSoFar - b.stampsSoFar || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
       const loaded = by('loaded'), away = by('notLoaded'), bad = by('notUsable');
       const say = list => list.map(m => m.id + ': ' + m.why).join(' ');
@@ -366,15 +384,17 @@ const rmrPlan = (function () {
 
     // substrates and stamps
     const layers = val(p, 'targetLayers'), electrodeLayers = electrodeCount(p);
-    if (!read(p, 'targetLayers').set) notSet.push('The number of dielectric layers');
+    if (!read(p, 'targetLayers').set) { notSet.push('The number of dielectric layers'); stop('layers', 'The number of dielectric layers is not set, so there is nothing to plan.'); }
     if (!read(p, 'devicesPerMask').set) notSet.push('The number of devices per mask');
     if (unset(p.spots) || (Array.isArray(p.spots) && !p.spots.length)) notSet.push('The stamp spots');
-    const stamps = spread(p, wanted);
+    const stamps = spread(p, wanted), perMask = val(p, 'devicesPerMask');
+    const stampsPerLayer = perMask && wanted ? Math.ceil(wanted / perMask) : null;      // over all substrates; does not need the spots
 
     // electrode order and masks
     const electrodes = [];
     for (let k = 1; k <= (electrodeLayers || 0); k++) electrodes.push(electrode(p, k, library));
     const order = orderOf(p);
+    const entries = electrodeLayers === null ? order.map((o, i) => electrode(p, i + 1, library)) : electrodes;
     if (!order.length) notSet.push('The masks');
     if (electrodeLayers && order.length > electrodeLayers) notices.push('The mask order has ' + order.length + ' entries, but there are only ' + count(electrodeLayers, 'electrode layer') + '. The last ones are not used.');
     const twice = electrodes.find((e, i) => i && e.polarity && e.polarity === electrodes[i - 1].polarity);
@@ -382,8 +402,9 @@ const rmrPlan = (function () {
     if (order.length && electrodes.length && electrodes[0].polarity && (p.firstElectrode === 'P' || p.firstElectrode === 'N') && electrodes[0].polarity !== p.firstElectrode) {
       notices.push('The mask order starts with ' + electrodes[0].polarity + ', but the preset\'s first electrode is ' + p.firstElectrode + '. The mask order counts.');
     }
-    const need = masks(electrodes, stamps && stamps.stampsPerLayerTotal, library, m);
+    const need = masks(entries, electrodeLayers !== null, stampsPerLayer, library, m);
     need.forEach(n => {
+      if (!n.polarity) notSet.push('The polarity of ' + title(n));
       if (n.status !== 'loaded' && n.status !== 'notChecked') stop('mask', n.text);
       if (libraryFault(library)) return;
       const has = libraryPolarity(n, library);
@@ -391,8 +412,14 @@ const rmrPlan = (function () {
       const newest = library.Designs.reduce((a, d) => isObj(d) && same(d.Design, n.design) && d.Revision > a ? d.Revision : a, n.revision);
       if (newest > n.revision) notices.push(n.design + ' has a newer revision, r' + newest + '. This preset keeps r' + n.revision + '.');
     });
-    const unchecked = !need.length ? '' : libraryFault(library) || (Array.isArray(m.frames) ? '' : 'The frames that fit this machine are not known here.');
+    const unchecked = !need.length ? '' : libraryFault(library) || (framesOf(library, m) ? '' : 'The frames that fit this machine are not known here.');
     if (unchecked && yes.masks !== true) stop('masksNotChecked', unchecked + ' Check the masks by hand and confirm them.');
+
+    if (need.length && !libraryFault(library)) {      // the state of the library's service also says when no mask may be moved
+      if (!unset(library.Blocked)) stop('library', String(library.Blocked));
+      const scan = part(library.Relearn).State;
+      if (scan === 'running' || scan === 'stopping') stop('library', 'The machine is reading its masks again. Wait until that has ended.');
+    }
 
     // filters
     const spares = read(p, 'spares'), f = part(p.filter), volumeMl = val(p, 'volumeMl');
@@ -401,23 +428,28 @@ const rmrPlan = (function () {
     if (!read(p, 'volumeMl').set) notSet.push('The volume per filter');
     if (!spares.set) notSet.push('The number of spare filters');
     let filters = null;
-    if (stamps && electrodeLayers !== null) {
-      const used = electrodeLayers * stamps.stampsPerLayerTotal, total = used + (spares.v || 0), size = toNumber(m.stackSize), known = size >= 1;
+    if (stampsPerLayer && electrodeLayers !== null) {
+      const used = electrodeLayers * stampsPerLayer, total = used + (spares.v || 0), size = toNumber(m.stackSize), known = size >= 1;
       const stack = known ? Math.floor(size) : null;
       filters = { used, spares: spares.v || 0, total, cntBlend: unset(f.cntBlend) ? null : f.cntBlend, concentration: unset(f.concentration) ? null : f.concentration,
-                  volumeMl, cntMl: volumeMl ? round(total * volumeMl) : null, stackSize: stack, refills: known ? refills(stamps.stampsPerLayer, electrodeLayers, stack) : null };
-      if (!known) notices.push('The size of the cartridge stack is not known here, so the refills are not worked out.');
-      const most = Math.max.apply(null, stamps.stampsPerLayer);
+                  volumeMl, cntMl: volumeMl ? round(total * volumeMl) : null, stackSize: stack, refills: known && stamps ? refills(stamps.stampsPerLayer, electrodeLayers, stack) : null };
+      if (!filters.refills) notices.push('The refills of the cartridge stack are not worked out: ' + (known ? 'the stamp spots are not set.' : 'its size is not known here.'));
+      const most = stamps ? Math.max.apply(null, stamps.stampsPerLayer) : 0;
       if (known && most > stack) notices.push('One electrode layer needs ' + most + ' filters, more than a full stack of ' + stack + '. The stack is refilled inside a layer.');
     }
-    const ready = toNumber(yes.filters);
-    if (electrodeLayers !== 0 && !(ready > 0 && (!filters || ready >= filters.total))) {
-      stop('filters', filters ? 'Confirm that ' + count(filters.total, 'filter') + (filters.total === 1 ? ' is' : ' are') + ' ready.' : 'The number of filters cannot be worked out. Confirm how many are ready.');
+    // without the devices per mask, one filter per electrode layer is the least that can be right
+    const least = filters ? filters.total : (electrodeLayers || 0) + (spares.v || 0);
+    if (electrodeLayers !== 0 && !(toNumber(yes.filters) >= Math.max(least, 1))) {
+      stop('filters', filters ? 'Confirm that ' + count(filters.total, 'filter') + (filters.total === 1 ? ' is' : ' are') + ' ready.' :
+        'The number of filters cannot be worked out' + (least ? '; it is at least ' + least : '') + '. Confirm how many are ready.');
     }
 
     // elastomer
     const e = elastomer(p, m, stamps && stamps.substrates);
-    if (!syringe(p).dose) notSet.push('The dose per layer');
+    if (!syringe(p).dose) {
+      notSet.push('The dose per layer');
+      if (read(p, 'seqDose').ok && read(p, 'specDose').ok) stop('dose', 'The dose per layer is not set.');
+    }
     if (!syringe(p).mmPerMl) notSet.push('The syringe calibration');
     if (!read(p, 'purgeMl').set) notSet.push('The purge volume');
     if (!read(p, 'primeMl').set) notSet.push('The volume to prime one syringe');
@@ -428,19 +460,22 @@ const rmrPlan = (function () {
       if (e.ways.some(w => !w.fits)) stop('syringe', 'One dose with the prime and the purge does not fit in the syringe (' + fmt(e.strokeMm) + ' mm of travel).');
       else prepareMl = Math.max.apply(null, e.ways.map(w => w.prepareMl));
       if (!e.mmPerMl || !e.strokeMm) notices.push('Whether the elastomer fits in one syringe is not checked: the ' + (e.mmPerMl ? 'barrel stroke' : 'syringe calibration') + ' is not set. The prime and the purge are counted for one syringe.');
+      else if (!(toNumber(m.strokeMm) > 0)) notices.push('The machine\'s own stroke is not known here. The barrel stroke of the preset counts (' + fmt(e.strokeMm) + ' mm).');
+      if (Object.keys(seq(p)).length && !read(p, 'seqDose').set) notices.push('The sequencer settings have no dispense volume. The machine then doses what the page holds, not the preset\'s ' + fmt(e.doseMl) + ' mL.');
       if (e.each === null) {
         notSet.push('When to purge');
         notices.push('The preset does not say when to purge: once per syringe ("start") or before every dose ("layer"). Both volumes are shown. The drain test decides.');
       }
-      if (!read(p, 'primeMl').set) notices.push('The prime is counted as ' + fmt(e.primeMl) + ' mL per syringe, one press of the prime button. More presses need more elastomer.');
+      if (!read(p, 'primeMl').set) notices.push(val(p, 'pressMl') === null ? 'The prime is counted as 0 mL, because its volume is not set.' :
+        'The prime is counted as ' + fmt(e.primeMl) + ' mL per syringe, one press of the prime button. More presses need more elastomer.');
       if (!read(p, 'purgeMl').set) notices.push('The purge is counted as 0 mL, because its volume is not set.');
-      const cureS = val(p, 'cureS'), idleS = val(p, 'idleS');
-      if (e.each !== 'layer' && cureS && idleS && cureS > idleS) notices.push('Every cure (' + fmt(cureS) + ' s) is longer than the idle limit (' + fmt(idleS) + ' s), so the page advises a purge before every dose.');
-      notices.push('The retract after each dose is not counted. The syringe lasts slightly longer than the plan says.');
+      const waitS = (val(p, 'cureS') || 0) + (val(p, 'spinS') || 0), idleS = val(p, 'idleS');
+      if (e.each !== 'layer' && idleS && waitS > idleS) notices.push('Spin and cure take ' + fmt(waitS) + ' s, longer than the idle limit (' + fmt(idleS) + ' s), so the page advises a purge before every dose.');
+      if (val(p, 'pullMl')) notices.push('The retract after each dose is not counted. A syringe lasts longer than the plan says.');
     }
     const have = toNumber(yes.elastomerMl);
     if (!(have > 0 && (prepareMl === null || have >= prepareMl))) {
-      stop('elastomer', prepareMl === null ? 'The elastomer volume cannot be worked out. Confirm how much is ready.' : 'Confirm that ' + fmt(up(prepareMl)) + ' mL of elastomer is ready.');
+      stop('elastomer', prepareMl === null ? 'The elastomer volume cannot be worked out. Confirm how much is ready.' : 'Confirm that ' + fmt(up(prepareMl)) + ' mL of elastomer is ready' + (stamps ? '.' : ' for every substrate. The number of substrates is not known.'));
     }
 
     // the specs beside the sequencer settings: the machine does what the sequencer says
