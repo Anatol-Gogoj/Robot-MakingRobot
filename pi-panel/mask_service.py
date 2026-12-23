@@ -43,6 +43,8 @@ MachineFields = {"Place": None, "Slot": None, "SeenBy": None, "SeenAt": None, "T
 Carried = ("fork", "head")
 LargeFields = ("Outlines", "Marks", "Contacts", "Drawing")      # of a design; left out of the state that every page gets
 
+MaxRecord = 20000                                               # characters of a sent record without those fields
+
 
 # ---------------------------------------------------------------- settings
 class Settings:
@@ -148,6 +150,13 @@ class Read(collections.namedtuple("Read", "Kind Text Angle Typed", defaults=("",
 Decision = collections.namedtuple("Decision", "Go Offer Why Seen")
 
 
+def CheckTyped(read, last):
+    """A person may type the ID only when the last good picture showed no tag, or to correct a typed one. last: what was read
+    before of the same mask, or None. Otherwise typing would overrule a tag that the camera did read."""
+    if read.Typed and not (last and (last.Kind == "no tag" or last.Typed)):
+        raise LibraryError("The ID can be typed only after a good picture in which no tag can be read.")
+
+
 def Decide(expected, read, masks, settings):
     """May the head take the mask on the fork? expected: the record of the mask that should be there. Changes nothing.
     Offer, on a hold: "type" (the operator may type the ID), "confirm" (the operator may confirm that the other mask is
@@ -168,14 +177,18 @@ def Decide(expected, read, masks, settings):
         return Decision(False, "swap", "The tag does not carry a mask's ID: %s." % Short(read.Text), None)
     if seen is None:
         return Decision(False, "swap", "ID %s is not in the records, or is not a mask." % maskId, None)
+    # The head must not take a mask that is broken or does not fit, also when it is the right one: a person may have marked it
+    # after the fork took it.
+    unfit = NotUsable(dict(seen, Place="library", Slot=settings.Names()[0], Turned=False), settings)
     if maskId == expected["Id"]:
-        return Decision(True, None, "", seen)
+        return Decision(False, "swap", "This is %s, the right mask. %s" % (Title(seen), " ".join(unfit)), seen) if unfit else (
+            Decision(True, None, "", seen))
     if (seen["Design"].lower(), seen["Revision"]) != (expected["Design"].lower(), expected["Revision"]):
         return Decision(False, "swap", "This is %s. The run needs %s r%d." % (Title(seen), expected["Design"], expected["Revision"]), seen)
-    # The same stencil, but the head must not take a broken mask or one that does not fit either.
-    if seen["State"] != "printed" or not FrameFits(seen, settings):
-        why = NotUsable(dict(seen, Place="library", Slot=settings.Names()[0], Turned=False), settings)
-        return Decision(False, "swap", "This is %s, another mask of the same design. %s" % (Title(seen), " ".join(why)), seen)
+    if seen.get("Place") in Carried:
+        unfit.append("By the records it is on the %s, so two masks carry its ID." % seen["Place"])
+    if unfit:
+        return Decision(False, "swap", "This is %s, another mask of the same design. %s" % (Title(seen), " ".join(unfit)), seen)
     return Decision(False, "confirm", "This is %s, another mask of the same design." % Title(seen), seen)
 
 
@@ -224,6 +237,15 @@ def InHand(data):
     return out
 
 
+def Moving(what, item):
+    """The question before a person's word replaces what the machine is doing now."""
+    return "The machine is moving %s now. After this, the records show the %s without a mask." % (what, item["Place"])
+
+
+Unidentified = ("When the machine stopped, the fork held a mask from slot %s that nobody has identified. After this, the records "
+                "show the fork as empty. Confirm only if it is.")
+
+
 def EndCarry(data, slot):
     """A person said where the mask from this slot is, so the relearn no longer has it on the fork."""
     scan = data.get("Relearn")
@@ -256,6 +278,8 @@ def Settle(data, slot, read, settings):
     if read is None or read.Kind == "no picture" or (read.Kind == "tag" and not read.Typed and not IsNumber(read.Angle)):
         if recorded is not None:
             recorded["Place"] = "library"                   # how and when it was last seen stays as it was
+        elif (NoteOf(data, slot) or {}).get("Seen") != "unknown":
+            SetNote(data, slot, "unknown", "The fork took a mask from here, but the camera gave no picture of it.", "machine")
         return result
     if read.Kind == "no tag":
         NotRecorded()
@@ -276,7 +300,8 @@ def Settle(data, slot, read, settings):
     before = mask.get("Slot") if mask is not recorded and mask.get("Place") == "library" else None
     readHere = scan and any(d["Slot"] == before and d["Id"] == maskId for d in scan["Done"])
     if (mask is not recorded and mask.get("Place") in Carried) or readHere or (scan and maskId in scan["Twice"]):
-        # Two masks carry one ID. Nobody can say which is the right one, so neither is used.
+        # Two masks carry one ID. Nobody can say which is the right one, so the machine takes neither from a slot. One that the
+        # head already holds stays in use: its own tag was read before.
         NotRecorded()
         result["Found"].append("seen twice")
         where = [before] if before else []
@@ -317,6 +342,9 @@ def CheckRecord(record, kind):
         json.dumps(r, allow_nan=False)
     except (ValueError, RecursionError):
         Need(False, "numbers")
+    small = {k: v for k, v in r.items() if k not in LargeFields} if kind == "design" else r
+    if len(json.dumps(small)) > MaxRecord:                   # it goes to every page after every change
+        raise LibraryError("The %s record that was sent is too large." % kind)
     Need(isinstance(r.get("EntryId"), str) and re.fullmatch(r"[0-9A-Za-z-]{8,64}", r["EntryId"]), "EntryId")
     CheckName(r.get("Design"), r.get("Polarity"))
     Need(IsCount(r.get("Revision")), "Revision")
@@ -495,7 +523,11 @@ class MaskService:
                 return {"ok": True, "change": data["Change"], "already": True}
         given = message.get("record")
         entry = given.get("EntryId") if op in ("add_design", "add_mask") and isinstance(given, dict) else None
-        if entry and any(r["EntryId"] == entry for r in data["Designs" if op == "add_design" else "Masks"]):
+        there = next((r for r in data["Designs"] + data["Masks"] if r["EntryId"] == entry), None) if entry else None
+        if there:
+            sent = dict(given, Id=L.ParseId(given["Id"])[0]) if "Id" in given else given
+            if any(there.get(k) != sent.get(k) for k in ("Id", "Design", "Revision", "Number")):
+                raise LibraryError("The EntryId of this record belongs to another record in the library. Nothing was saved.")
             return {"ok": True, "change": data["Change"], "already": True}
         change = message.get("change")
         if isinstance(change, bool) or change != data["Change"]:
@@ -512,7 +544,12 @@ class MaskService:
         except Confirm:
             self.Asked.add(key)
             raise
-        self.Lost &= {c["Slot"] for c in InHand(self.Library.Data)}
+        hand = InHand(self.Library.Data)
+        self.Lost &= {c["Slot"] for c in hand}
+        if not any(c["Id"] == self.Checked for c in hand):   # a person took it off the fork: it needs a new look
+            self.Checked = None
+        if not any(c["Place"] == "fork" for c in hand):
+            self.Reading = None
         if "error" in more:
             return more
         return dict({"ok": True, "change": self.Library.Data["Change"]}, **more)
@@ -531,6 +568,16 @@ class MaskService:
         """The one mask that the message names by id, slot or design. fits(mask): whether what is asked can apply to it, for a
         name. Raises Several when the name fits more than one."""
         named = [k for k in ("id", "slot", "design") if message.get(k) is not None]
+        slot = self.Settings.Slot(message["slot"]) if "slot" in named else None
+
+        def Agree(mask):
+            """void and retired are final, so names that do not agree must not pick a mask."""
+            if slot and mask.get("Slot") != slot:
+                raise LibraryError("%s is not in slot %s by the records. Nothing was changed." % (Title(mask), slot))
+            if "design" in named and mask["Design"].lower() != str(message["design"]).strip().lower() or (
+                    message.get("revision") not in (None, mask["Revision"])):
+                raise LibraryError("%s is not a mask of the design that was named. Nothing was changed." % Title(mask))
+            return mask
         if "id" in named:
             maskId, problem = L.ParseId(message["id"])
             if problem:
@@ -538,7 +585,7 @@ class MaskService:
             mask = FindMask(data, maskId)
             if mask is None:
                 raise LibraryError("The library has no mask %s." % maskId)
-            return mask
+            return Agree(mask)
         if "design" in named:
             name, revision = str(message["design"]).strip().lower(), message.get("revision")
             all_ = [m for m in data["Masks"] if m["Design"].lower() == name and revision in (None, m["Revision"])]
@@ -548,11 +595,11 @@ class MaskService:
             found = [m for m in all_ if fits(m)]
             if not found:
                 raise LibraryError("No mask of the design %s can be %s." % (all_[0]["Design"], what))
+            found = [m for m in found if slot in (None, m.get("Slot"))] or found[:1]
             if len(found) > 1:
                 raise Several(found)
-            return found[0]
-        if "slot" in named:
-            slot = self.Settings.Slot(message["slot"])
+            return Agree(found[0])
+        if slot:
             mask = InSlot(data, slot) or next((m for m in data["Masks"] if m.get("Place") in Carried and m.get("Slot") == slot), None)
             if mask is None:
                 raise LibraryError("The records have no mask in slot %s." % slot)
@@ -572,8 +619,8 @@ class MaskService:
         away = next((c for c in hand if c["Slot"] == slot and c is not mine), None)
         if away and away["Id"]:
             raise LibraryError("The mask of slot %s, %s, is on the %s. Say first where that one is." % (slot, away["Id"], away["Place"]))
-        if away and slot not in self.Lost:
-            ask.append("The machine is moving the mask of slot %s now." % slot)
+        if away:
+            ask.append(Unidentified % slot if slot in self.Lost else Moving("the mask of slot %s" % slot, away))
         there, note = InSlot(data, slot), NoteOf(data, slot)
         if there is mask and not mask.get("Turned"):
             return []
@@ -585,7 +632,7 @@ class MaskService:
         if mask.get("Place") == "library" and came != slot:
             ask.append("%s is recorded in slot %s. That slot would be recorded as empty." % (Title(mask), came))
         if mine and came not in self.Lost:
-            ask.append("The machine is moving %s now." % Title(mask))
+            ask.append(Moving(Title(mask), mine))
         if mask["State"] in L.Gone:
             ask.append("%s is %s, so the machine will not use it." % (Title(mask), mask["State"]))
         if ask and not confirmed:
@@ -617,15 +664,13 @@ class MaskService:
             away = next((c for c in InHand(data) if c["Slot"] == slot), None)
             if away is None or away["Id"] is None:
                 return self._Empty(data, slot, away, confirmed, changeId)
-        chosen = self._Which(data, message, lambda m: m.get("Place") in ("library",) + Carried and slot in (None, m["Slot"]),
+        chosen = self._Which(data, message, lambda m: m.get("Place") in ("library",) + Carried,
                              "taken out: none is there by the records")
-        if slot and chosen.get("Slot") != slot:
-            raise LibraryError("%s is not in slot %s by the records. Nothing was changed." % (Title(chosen), slot))
         if chosen.get("Place") not in ("library",) + Carried:
             raise LibraryError("%s is not in the machine by the records." % Title(chosen))
         came = chosen["Slot"]
         if chosen["Place"] in Carried and came not in self.Lost and not confirmed:
-            raise Confirm("The machine is moving %s now." % Title(chosen))
+            raise Confirm(Moving(Title(chosen), chosen))
 
         def Out(d):
             mask = FindMask(d, chosen["Id"])
@@ -640,8 +685,8 @@ class MaskService:
     def _Empty(self, data, slot, away, confirmed, changeId):
         """A person says that a slot without a known mask is empty now."""
         note = NoteOf(data, slot)
-        if away and slot not in self.Lost and not confirmed:
-            raise Confirm("The machine is moving the mask of slot %s now." % slot)
+        if away and not confirmed:
+            raise Confirm(Unidentified % slot if slot in self.Lost else Moving("the mask of slot %s" % slot, away))
         if not away and note and note.get("Seen") == "empty":
             raise LibraryError("Slot %s is already recorded as empty." % slot)
 
@@ -664,7 +709,7 @@ class MaskService:
             raise LibraryError("Say which mask is back in its slot." if hand else "That mask is not on the fork or the head by the records.")
         item = hand[0]
         if item["Slot"] not in self.Lost and not confirmed:
-            raise Confirm("The machine is moving this mask now.")
+            raise Confirm(Moving("this mask", item))
 
         def Back(d):
             EndCarry(d, item["Slot"])
@@ -818,6 +863,8 @@ class MaskService:
         mask = FindMask(data, maskId)
         if mask is None or mask.get("Place") != place:
             raise LibraryError("Mask %s is not on the %s by the records." % (Short(maskId), place))
+        if self._Relearning(data) or (data.get("Relearn") or {}).get("Now"):
+            raise LibraryError("The relearn has mask %s, so a run cannot use it." % maskId)
         return mask
 
     def Pick(self, maskId):
@@ -842,7 +889,9 @@ class MaskService:
     def TagRead(self, maskId, read):
         """What the camera, or a person, read of the mask on the fork. Returns the Decision. Only a "go" lets ToHead pass."""
         data = self.Library.Data
-        decision = Decide(self._Held(data, maskId, "fork"), read, data["Masks"], self.Settings)
+        mask = self._Held(data, maskId, "fork")
+        CheckTyped(read, self.Reading)
+        decision = Decide(mask, read, data["Masks"], self.Settings)
         self.Checked = None
         if decision.Offer == "camera":
             return decision
@@ -871,8 +920,6 @@ class MaskService:
             if not decision or decision.Offer != "confirm":
                 raise LibraryError("There is no other mask to confirm.")
             other, slot = decision.Seen, expected["Slot"]
-            if other.get("Place") in Carried:
-                raise LibraryError("%s is on the %s by the records, so two masks carry its ID." % (Title(other), other["Place"]))
             if other.get("Place") == "library":
                 SetNote(data, other["Slot"], "unknown", "%s was recorded here, but it was found in slot %s." % (Title(other), slot), "camera")
             TakeOut(expected)
@@ -885,9 +932,10 @@ class MaskService:
         return found["Id"]
 
     def ToHead(self, maskId):
-        """The head is about to take the mask from the fork."""
+        """The head is about to take the mask from the fork. The caller asks MayStamp before each press."""
         def Do(data):
             mask = self._Held(data, maskId, "fork")
+            self._Fit(mask)
             if self.Checked != maskId:
                 raise LibraryError("The tag of %s was not read, so the head must not take it." % Title(mask))
             if any(c["Place"] == "head" for c in InHand(data)):
@@ -908,6 +956,16 @@ class MaskService:
         self.Checked = maskId
         self.Reading = None                                  # it was read before the head took it, and that stands
 
+    def _Fit(self, mask):
+        why = NotUsable(dict(mask, Place="library", Slot=self.Settings.Names()[0]), self.Settings)
+        if why:
+            raise LibraryError("The machine must not use %s. %s" % (Title(mask), " ".join(why)))
+
+    def MayStamp(self, maskId):
+        """Ask before each press: a person may have marked the mask as retired or void while the head holds it. Raises
+        LibraryError with the reason. Writes nothing."""
+        self._Fit(self._Held(self.Library.Data, maskId, "head"))
+
     def Stamped(self, maskId):
         def Do(data):
             mask = self._Held(data, maskId, "head")
@@ -922,7 +980,6 @@ class MaskService:
 
         def Do(data):
             mask = self._Held(data, maskId, "fork")
-            self._PlacesFree(data)
             found.update(Settle(data, mask["Slot"], self.Reading, self.Settings))
             return [Event("mask returned", maskId, **found)]
         self._Do(Do)
@@ -1009,7 +1066,8 @@ class Relearn:
             scan = data.get("Relearn")
             if not scan or scan["State"] not in ("stopped", "fault"):
                 raise LibraryError("There is no relearn to continue.")
-            if set(scan["Slots"]) - set(self.Service.Settings.Names()):
+            names = set(self.Service.Settings.Names())
+            if set(scan["Slots"]) - names or (scan["All"] and set(scan["Slots"]) != names):
                 raise LibraryError("The machine's slots have changed since this relearn began. Start a new one.")
             scan.update(State="running", Why="")
             return [Event("relearn continued", None, Done=len(scan["Done"]))]
@@ -1038,7 +1096,7 @@ class Relearn:
                 mask["Place"] = "fork"
             return [Event("relearn takes slot", mask["Id"] if mask else None, Slot=slot)]
         self.Service._Do(Do)
-        self.Reading = None
+        self.Reading = self.Service.Checked = self.Service.Reading = None
 
     def _Now(self, data):
         scan = data.get("Relearn")
@@ -1051,6 +1109,7 @@ class Relearn:
         self._Now(self.Service.Library.Data)
         if read.Kind not in ("tag", "no tag", "no picture"):
             raise LibraryError("There is no tag result called %s." % Short(read.Kind))
+        CheckTyped(read, self.Reading)
         if read.Kind == "no picture" or (read.Kind == "tag" and not read.Typed and not IsNumber(read.Angle)):
             why = "Camera fault: %s" % (Short(read.Text) or "no picture")
 
@@ -1058,7 +1117,7 @@ class Relearn:
                 data["Relearn"].update(State="fault", Why=why)
                 return [Event("relearn stopped", None, Why=why)]
             self.Service._Do(Do)
-            self.Reading = None
+            self.Reading = None                             # Back then leaves the record as it is
             return False
         self.Reading = read
         return True
@@ -1099,11 +1158,25 @@ class Relearn:
         if len(scan["Done"]) == len(scan["Slots"]):
             scan.update(State="done", Ended=L.Now(), Why="")
             if scan["All"]:                                   # only a complete scan can say that a mask is nowhere
-                scan["NotFound"] = [{"Id": i, "Slot": s} for i, s in scan["Left"].items() if not FindMask(data, i).get("Place")]
+                scan["NotFound"] = self._NotFound(data, scan)
             events.append(Event("relearn finished", None, **Report(scan)))
         elif scan["State"] == "stopping":
             scan["State"] = "stopped"
         return events
+
+    def _NotFound(self, data, scan):
+        """After a complete scan: every mask that was in the machine once and is in no slot now. A mask that a person took out,
+        or that is void or retired, is not missing, unless this scan had it in its slot by the records."""
+        out = []
+        for m in data["Masks"]:
+            left = scan["Left"].get(m["Id"])
+            if m.get("Place") == "library" and m.get("Slot") not in scan["Slots"]:
+                left = m["Slot"]                              # a slot that the settings no longer have, so nobody looked there
+                TakeOut(m)
+            missing = m.get("Place") is None and (left or (m.get("SeenAt") and m["State"] not in L.Gone))
+            if missing and m["Id"] not in scan["Twice"]:
+                out.append({"Id": m["Id"], "Slot": left})
+        return out
 
     def Stop(self):
         """Finish the mask on the fork, if there is one, and stop."""
@@ -1122,7 +1195,8 @@ class Relearn:
 
 def Report(scan):
     """What a relearn has found so far, for the list at its end. Left: masks that were not in their recorded slot and have not
-    been seen elsewhere yet. NotFound: the same, once a complete scan is over; None before."""
+    been seen elsewhere yet. NotFound: after a complete scan, every mask that should be in the machine and was in no slot (Slot:
+    where it was recorded, if that is known); None before."""
     def Rows(what, *fields):
         return [{k: d.get(k) for k in fields} for d in scan["Done"] if what in d["Found"]]
     return {"Empty": Rows("empty", "Slot", "Recorded"), "Unreadable": Rows("unreadable", "Slot", "Recorded"),

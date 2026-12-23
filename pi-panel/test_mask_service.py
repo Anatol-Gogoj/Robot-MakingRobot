@@ -198,6 +198,20 @@ class HandEdits(ServiceCase):
         self.Load(A1=1, A2=2)
         self.assertEqual(self.Ok("remove", design="d-P", slot="A2")["id"], MaskId(2))
 
+    def test_names_that_do_not_agree(self):
+        """void and retired are final, so they must not take one name and ignore the other."""
+        self.Load(A1=1, B3=3, A2=4)
+        for op in ("void", "retired", "printed", "cleaned", "remove"):
+            with self.subTest(op):
+                self.Refused("not in slot B3", op, id=MaskId(4), slot="B3")
+                if op != "printed":                          # it is printed already
+                    self.Refused("not in slot A1", op, design="d-N", slot="A1")
+                self.Refused("not a mask of the design", op, id=MaskId(4), design="d-N")
+        self.Ok("cleaned", design="d-P", slot="A1")          # two masks of the design: the slot says which
+        self.assertEqual([bool(self.Mask(n)["LastCleaned"]) for n in (1, 2)], [True, False])
+        self.Ok("void", id=MaskId(4), design="E-p", slot="a2")
+        self.assertEqual(self.Mask(4)["State"], "void")
+
     def test_occupied_slot_asks(self):
         self.Load(B3=1)
         self.Asks("B3 holds %s.*out of the machine" % MaskId(1), "add", id=MaskId(3), slot="B3")
@@ -360,6 +374,28 @@ class NewRecords(ServiceCase):
         self.assertTrue(self.Ok("add_mask", change=seen, **m)["already"])
         self.assertEqual(self.Disk(), before)
 
+    def test_entry_id_of_another_record(self):
+        """An answer "ok" for a record that was not saved would lose a mask."""
+        d = self.Design()
+        self.Ok("add_design", **d)
+        m = self.SentMask(d["record"])
+        self.Ok("add_mask", **m)
+        for op, fields in (("add_mask", self.SentMask(d["record"], 10, EntryId=d["record"]["EntryId"])),
+                           ("add_mask", self.SentMask(d["record"], 10, EntryId=m["record"]["EntryId"])),
+                           ("add_design", self.Design("h-P", 5, EntryId=d["record"]["EntryId"])),
+                           ("add_design", self.Design("h-P", 5, EntryId=m["record"]["EntryId"]))):
+            with self.subTest(op):
+                self.Refused("belongs to another record", op, **fields)
+        again = self.SentMask(d["record"], EntryId=m["record"]["EntryId"], Id=MaskId(9).replace("-", ""))
+        self.assertTrue(self.Ok("add_mask", **again)["already"])
+
+    def test_large_unknown_fields(self):
+        """They would go to every page after every change."""
+        self.Refused("design record that was sent is too large", "add_design", **self.Design(Later="x" * 30000))
+        d = self.Design()
+        self.Ok("add_design", **d)
+        self.Refused("mask record that was sent is too large", "add_mask", **self.SentMask(d["record"], Later="x" * 30000))
+
     def test_same_key_from_another_pc(self):
         d = self.Design()
         self.Ok("add_design", **d)
@@ -446,6 +482,22 @@ class TagDecision(ServiceCase):
         self.assertEqual((self.Disk(), json.dumps(self.Data)), before)       # the function changes nothing
         with self.assertRaises(S.LibraryError):
             S.Decide(self.Mask(1), S.Read("something"), self.Data["Masks"], self.Service.Settings)
+
+    def test_the_right_mask_is_not_enough(self):
+        for read in (Tag(1), S.Read("tag", MaskId(1), None, True)):
+            for pattern, change in (("retired", dict(State="retired")), ("void", dict(State="void")), ("printed", dict(State="designed")),
+                                    ("frame", dict(FrameVersion="1"))):
+                with self.subTest(pattern, typed=read.Typed):
+                    mask = dict(self.Mask(1), Place="fork", Slot="A1", **change)
+                    d = S.Decide(mask, read, [mask], self.Service.Settings)
+                    self.assertEqual((d.Go, d.Offer), (False, "swap"))
+                    self.assertRegex(d.Why, pattern)
+
+    def test_another_mask_that_the_head_holds(self):
+        other = dict(self.Mask(2), Place="head", Slot="A2")
+        d = S.Decide(self.Mask(1), Tag(2), [self.Mask(1), other], self.Service.Settings)
+        self.assertEqual((d.Go, d.Offer), (False, "swap"))
+        self.assertRegex(d.Why, "two masks carry its ID")
 
 
 class Usable(ServiceCase):
@@ -581,6 +633,75 @@ class Moves(ServiceCase):
         self.assertTrue(self.Service.TagRead(MaskId(1), S.Read("tag", MaskId(1), None, True)).Go)
         self.assertEqual(self.Mask(1)["SeenBy"], "hand")
         self.Service.ToHead(MaskId(1))
+
+    def test_typing_does_not_overrule_the_camera(self):
+        typed = S.Read("tag", MaskId(1), None, True)
+        for reads in ([], [Tag(1, 30)], [Tag(4)], [Tag(99)], [S.Read("no picture")], [S.Read("no tag"), Tag(1, 30)],
+                      [Tag(4), S.Read("no picture")]):
+            with self.subTest(str(reads)):
+                self.Service.Pick(MaskId(1))
+                for read in reads:
+                    self.assertFalse(self.Service.TagRead(MaskId(1), read).Go)
+                before = self.Disk()
+                with self.assertRaisesRegex(S.LibraryError, "typed only after"):
+                    self.Service.TagRead(MaskId(1), typed)
+                with self.assertRaisesRegex(S.LibraryError, "not read"):
+                    self.Service.ToHead(MaskId(1))
+                self.assertEqual(self.Disk(), before)
+                self.Service.MotionFault("end of this case")
+                self.Send("put_back")
+                self.Send("add", id=MaskId(1), slot="B3")
+        self.Service.Pick(MaskId(1))
+        self.Service.TagRead(MaskId(1), S.Read("no tag"))
+        self.Service.TagRead(MaskId(1), S.Read("no picture"))                 # says nothing, so the offer to type stands
+        self.assertEqual(self.Service.TagRead(MaskId(1), S.Read("tag", MaskId(4), None, True)).Offer, "swap")
+        self.assertTrue(self.Service.TagRead(MaskId(1), typed).Go)              # the person corrects a typed ID
+
+    def test_marked_while_the_machine_has_it(self):
+        s = self.Service
+        for state in ("retired", "void"):
+            for read_first in (True, False):
+                with self.subTest(state, read_first=read_first):
+                    self.setUp()
+                    s = self.Service
+                    s.Pick(MaskId(1))
+                    if read_first:
+                        self.assertTrue(s.TagRead(MaskId(1), Tag(1)).Go)
+                    self.Ok(state, id=MaskId(1))
+                    if not read_first:
+                        self.assertEqual(s.TagRead(MaskId(1), Tag(1)).Offer, "swap")
+                    with self.assertRaisesRegex(S.LibraryError, state):
+                        s.ToHead(MaskId(1))
+                    s.Returned(MaskId(1))
+                    self.assertEqual(self.Where(1), ("library", "B3"))
+        self.setUp()
+        s = self.Service
+        s.Pick(MaskId(1))
+        s.TagRead(MaskId(1), Tag(1))
+        s.ToHead(MaskId(1))
+        s.MayStamp(MaskId(1))
+        self.Ok("retired", id=MaskId(1))
+        with self.assertRaisesRegex(S.LibraryError, "retired"):
+            s.MayStamp(MaskId(1))
+        s.ToFork(MaskId(1))                                  # it can still go back
+        s.Returned(MaskId(1))
+
+    def test_a_read_does_not_outlive_its_mask(self):
+        s = self.Service
+        s.Pick(MaskId(1))
+        self.assertTrue(s.TagRead(MaskId(1), Tag(1)).Go)
+        self.Asks("records show the fork without a mask", "put_back")
+        self.assertEqual((s.Checked, s.Reading), (None, None))
+        scan = S.Relearn(s)
+        scan.Start(["B3"])
+        scan.SlotStarted("B3")
+        for do in (lambda: s.ToHead(MaskId(1)), lambda: s.TagRead(MaskId(1), Tag(1)), lambda: s.Returned(MaskId(1))):
+            with self.assertRaisesRegex(S.LibraryError, "relearn has mask"):
+                do()
+        scan.Tag(S.Read("no picture"))                       # the scan is over, but its mask is still on the fork
+        with self.assertRaisesRegex(S.LibraryError, "relearn has mask"):
+            s.TagRead(MaskId(1), Tag(1))
+        scan.Back()
 
     def test_no_moves_and_no_placing_while_a_relearn_runs(self):
         S.Relearn(self.Service).Start()
@@ -730,6 +851,73 @@ class RelearnScan(RelearnCase):
         world.Run(scan)
         self.assertEqual((self.Report()["Read"], self.Report()["NotFound"]), (6, []))
 
+    def test_camera_gone_at_a_slot_without_a_record(self):
+        """The fork took a mask from a slot that counted as empty. Then the slot is not empty, whoever the mask is."""
+        for empty in (True, False):
+            with self.subTest(empty=empty):
+                self.setUp()
+                if empty:
+                    self.Ok("remove", slot="A1")
+                    self.assertEqual(self.Holds("A1"), ("empty", None))
+                world, scan = World(self, A1=Tag(1)), S.Relearn(self.Service)
+                scan.Start()
+                world.Run(scan, camera="A1")
+                self.assertEqual((self.Holds("A1"), self.Service.Blocked()), (("unknown", None), ""))
+                self.assertIn("confirm", self.Send("add", id=MaskId(2), slot="A1"))
+                scan.Continue()
+                world.Run(scan)
+                self.assertEqual(self.Where(1), ("library", "A1"))
+
+    def test_typing_does_not_overrule_the_camera(self):
+        self.Load(A1=1)
+        scan, typed = S.Relearn(self.Service), S.Read("tag", MaskId(1), None, True)
+        scan.Start(["A1"])
+        scan.SlotStarted("A1")
+        for read in (None, Tag(1, 30)):
+            if read:
+                scan.Tag(read)
+            with self.assertRaisesRegex(S.LibraryError, "typed only after"):
+                scan.Tag(typed)
+        scan.Tag(S.Read("no tag"))
+        scan.Tag(typed)
+        scan.Back()
+        self.assertEqual((self.Where(1), self.Mask(1)["SeenBy"]), (("library", "A1"), "hand"))
+
+    def test_not_found_names_every_missing_mask(self):
+        self.Load(A1=1, A2=2, B3=4, B2=3)
+        self.Ok("remove", id=MaskId(2))                      # taken out by a person: not missing
+        world, scan = World(self, A1=Tag(1)), S.Relearn(self.Service)
+        scan.Start(["B3"])
+        world.Run(scan)
+        path = os.path.join(self.Folder, S.SettingsName)     # slot B2 gets another name while mask 3 is recorded in it
+        settings = json.loads(FileBytes(path))
+        next(s for s in settings["Slots"] if s["Name"] == "B2")["Name"] = "C2"
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(settings, f)
+        self.Open()
+        scan = S.Relearn(self.Service)
+        scan.Start()
+        world.Run(scan)
+        self.assertEqual(self.Report()["NotFound"], [{"Id": MaskId(3), "Slot": "B2"}, {"Id": MaskId(4), "Slot": None}])
+        self.assertEqual([self.Where(n) for n in (1, 2, 3, 4)], [("library", "A1"), ("out", None), (None, None), (None, None)])
+        self.Ok("retired", id=MaskId(4))                     # the operator gives it up
+        scan.Start()
+        world.Run(scan)
+        self.assertEqual([m["Id"] for m in self.Report()["NotFound"]], [MaskId(3)])
+
+    def test_continue_after_the_machine_got_another_slot(self):
+        scan = S.Relearn(self.Service)
+        scan.Start()
+        scan.Stop()
+        path = os.path.join(self.Folder, S.SettingsName)
+        settings = json.loads(FileBytes(path))
+        settings["Slots"].append({"Name": "C1", "Rack": "new"})
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(settings, f)
+        self.Open()
+        with self.assertRaisesRegex(S.LibraryError, "slots have changed"):
+            S.Relearn(self.Service).Continue()               # it would be "complete" without a look at C1
+
     def test_motion_fault(self):
         self.Load(A1=1, A2=2)
         world, scan = World(self, A1=Tag(1), A2=Tag(2)), S.Relearn(self.Service)
@@ -757,7 +945,10 @@ class RelearnScan(RelearnCase):
                 scan.SlotStarted("A1")
                 self.Open()
                 self.assertRegex(self.Service.Blocked(), "from slot A1")
-                self.Ok(op, **fields)
+                if op == "put_back":
+                    self.Ok(op, **fields)
+                else:                                        # the fork may still hold it, so its slot alone says too little
+                    self.Asks("nobody has identified.*Confirm only", op, **fields)
                 self.assertEqual((self.Holds("A1")[0], self.Service.Blocked()), (holds, ""))
                 scan = S.Relearn(self.Service)
                 scan.Continue()
@@ -918,6 +1109,37 @@ class PowerCut(RelearnCase):
             world.Run(scan)
             self.assertEqual((self.Report()["NotFound"], self.Report()["Read"]), ([], 6))
         self.assertGreaterEqual(self.Every(Work, Finish), 2 * 2 * 13)
+
+    def test_in_a_mixed_relearn(self):
+        """The same with a mask that has moved, a turned one, one without a readable tag and a missing one."""
+        for number in range(1, 200):
+            for after in (False, True):
+                self.setUp()
+                world, scan = self.Mixed(), S.Relearn(self.Service)
+                self.Cut(number, after)
+                try:
+                    scan.Start()
+                    world.Run(scan)
+                except Crash:
+                    self.Open()
+                    self.Check()
+                    if world.Fork:
+                        self.assertTrue(self.Service.Blocked(), (number, after))
+                        world.Slots[next(s for s, r in world.Slots.items() if r is None)], world.Fork = world.Fork, None
+                    if self.Service.Blocked():
+                        self.Ok("put_back")
+                    scan = S.Relearn(self.Service)
+                    if scan.Scan is None:
+                        scan.Start()
+                    elif scan.Scan["State"] != "done":
+                        scan.Continue()
+                    world.Run(scan)
+                    self.CheckMixed()
+                else:
+                    self.CheckMixed()
+                    self.assertGreater(number, 2 * 13)
+                    return
+        self.fail("this never ends")
 
     def test_in_a_hand_edit(self):
         def Work(world):

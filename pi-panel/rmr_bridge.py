@@ -105,7 +105,7 @@ library_pool = None             # its single worker thread
 library_tasks = set()           # requests under way
 LIBRARY_MAX_CHARS = 4 * 1024 * 1024    # longest library message that is handled
 LIBRARY_MAX_WAITING = 32               # more requests than this at once are refused
-WS_MAX_BYTES = 16 * 1024 * 1024        # with a library: above this the connection is closed, below it an error is sent
+WS_MAX_BYTES = 6 * 1024 * 1024         # with a library: above this the connection is closed, below it an error is sent
 
 
 # ─── Broadcast helpers (called from any thread) ──────────────────────────────
@@ -500,25 +500,48 @@ def start_http(directory, port):
 
 
 # ─── Mask library (optional, issue #564) ─────────────────────────────────────
+def _say(text):
+    """print(), also for a path that the console cannot show."""
+    print(text.encode("ascii", "backslashreplace").decode())
+
+
+def _dump(message):
+    """json.dumps in the library's thread, record by record. In one piece it would hold up the event loop for as long as the
+    whole library takes, because the JSON code does not let another thread run in between."""
+    state = message.get("state")
+    if not isinstance(state, dict):
+        return json.dumps(message)
+    parts = ["%s: %s" % (json.dumps(k), "[" + ", ".join([json.dumps(x) for x in v]) + "]" if isinstance(v, list) else json.dumps(v))
+             for k, v in state.items()]
+    rest = json.dumps({k: v for k, v in message.items() if k != "state"})
+    return '%s, "state": {%s}}' % (rest[:-1], ", ".join(parts))
+
+
 def setup_library(folder, serve_dir):
     """In the library's thread. Whatever is wrong with the library must not stop the bridge."""
     global library, library_error
     try:
         import mask_service
         library = mask_service.MaskService(folder, serve_dir, _library_changed)
-        print("[library] %s (change %d)" % (folder, library.Told))
+        _say("[library] %s (change %d)" % (folder, library.Told))
     except Exception as e:
         library_error = str(e) or type(e).__name__
-        print("[library] not available: %s" % library_error)
+        _say("[library] not available: %s" % library_error)
 
 
 def _library_changed(state):
     """In the library's thread, once after every change: every client gets the new state."""
-    schedule_broadcast(json.dumps({"_rmr": "library", "op": "state", "change": state["Change"], "state": state}))
+    schedule_broadcast(_dump({"_rmr": "library", "op": "state", "change": state["Change"], "state": state}))
 
 
-def start_library_request(ws, m, size):
-    """Event loop thread. Without --library-dir the message is dropped, as before."""
+def _library_answer(m):
+    """In the library's thread."""
+    return _dump(library.Handle(m))
+
+
+def start_library_request(ws, m, size=0):
+    """Event loop thread. Without --library-dir the message is dropped, as before. size: of a message that was too large to
+    be read, so m is empty."""
     if library is None and library_error is None:
         return
     task = asyncio.create_task(_library_request(ws, m, size, len(library_tasks) >= LIBRARY_MAX_WAITING))
@@ -537,14 +560,14 @@ async def _library_request(ws, m, size, busy):
         problem = "The library is busy. Try again in a moment."
     if problem is None:
         try:
-            answer = await asyncio.get_running_loop().run_in_executor(library_pool, library.Handle, m)
+            answer = await asyncio.get_running_loop().run_in_executor(library_pool, _library_answer, m)
         except RuntimeError:                      # the bridge is shutting down
             return
     else:
         req = m.get("req")
-        answer = {"_rmr": "library", "op": str(m.get("op"))[:64],
-                  "req": req if isinstance(req, (str, int)) and len(str(req)) <= 64 else None, "error": problem}
-    await _safe_send(ws, json.dumps(answer))
+        answer = json.dumps({"_rmr": "library", "op": str(m["op"])[:64] if "op" in m else None,
+                             "req": req if isinstance(req, (str, int)) and len(str(req)) <= 64 else None, "error": problem})
+    await _safe_send(ws, answer)
 
 
 def note_client_message(ws, text):
@@ -552,6 +575,9 @@ def note_client_message(ws, text):
     starts with '{'; a '{' line that is not one of ours is dropped too, not sent to Marlin."""
     if not text.lstrip().startswith("{"):
         return False
+    if len(text) > LIBRARY_MAX_CHARS:             # reading it would hold up the event loop
+        start_library_request(ws, {}, len(text))
+        return True
     try:
         m = json.loads(text)
     except (ValueError, RecursionError):
@@ -559,7 +585,7 @@ def note_client_message(ws, text):
     if isinstance(m, dict) and m.get("_rmr") == "state":
         client_busy[ws] = bool(m.get("busy"))
     elif isinstance(m, dict) and m.get("_rmr") == "library":
-        start_library_request(ws, m, len(text))
+        start_library_request(ws, m)
     return True
 
 

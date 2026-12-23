@@ -358,10 +358,24 @@ class LibraryMessages(unittest.TestCase):
 
     def test_too_large(self):
         with unittest.mock.patch.object(bridge, "LIBRARY_MAX_CHARS", 1000):
-            page, = self.talk([{"op": "add_design", "req": "1", "files": {"Dxf": "x" * 2000}}, {"op": "get", "req": "2"}])
-        self.assertIn("too large", page.answer("1")["error"])
+            with unittest.mock.patch.object(bridge.json, "loads", side_effect=json.loads) as loads:
+                page, = self.talk([{"op": "add_design", "files": {"Dxf": "x" * 2000}}, {"op": "get", "req": "2"}])
+        self.assertEqual(len([c for c in loads.call_args_list if "Dxf" in str(c)]), 0)     # reading it would hold up M112
+        errors = [m for m in page.sent if "too large" in m.get("error", "")]
+        self.assertEqual([(m["op"], m["req"]) for m in errors], [(None, None)])
         self.assertTrue(page.answer("2")["ok"])
-        self.assertLess(bridge.LIBRARY_MAX_CHARS * 2, bridge.WS_MAX_BYTES)    # so that an error can be sent at all
+        self.assertLess(bridge.LIBRARY_MAX_CHARS * 1.4, bridge.WS_MAX_BYTES)  # so that an error can be sent at all
+
+    def test_dump_is_json(self):
+        for message in ({"_rmr": "library", "ok": True}, {"_rmr": "library", "state": {}}, {"op": "a", "state": {
+                "Change": 3, "Masks": [{"Id": "1", "Slot": None}, {}], "Slots": [], "Blocked": "\"x\" \u0142", "Relearn": {"Done": [1]}}}):
+            self.assertEqual(json.loads(bridge._dump(message)), message)
+
+    def test_a_folder_name_that_the_console_cannot_show(self):
+        console = io.TextIOWrapper(io.BytesIO(), "cp1252")
+        with contextlib.redirect_stdout(console):
+            bridge.setup_library(os.path.join(self.dir, "\u0142"), None)
+        self.assertIn("does not exist", bridge.library_error)
 
     def test_too_many_at_once(self):
         gate = threading.Event()

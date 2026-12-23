@@ -316,22 +316,32 @@ page gets `{"_rmr":"library","op":"state","change":...,"state":{...}}` once.
 | `choose` | The name fits several masks: the list. Send the request again with an `id` |
 | `error` | A sentence for the operator. Nothing changed. `stale` with `state`: the page had an old `change`. `conflict`: both records |
 
+- When a request names a mask in more than one way, all names must fit the same mask. Otherwise it is refused.
 - `change_id` may come with every edit, 8 to 64 letters, digits or hyphens. The library applies each one once, so a PC can send a
-  change again when the answer got lost. A design or a mask with an `EntryId` that is already there is also left alone.
+  change again when the answer got lost. A design or a mask with an `EntryId` that is already there is also left alone. If that `EntryId` belongs to another
+  record, the request is refused.
 - The same design and revision, the same mask ID or the same design number with another `EntryId` is refused.
 - The Pi finds only exact copies of a drawing. The generator compares with a tolerance, so it gets the state with `full` first. The
   `change` number then makes sure that it compared with the newest library.
-- A message above 4 MB gets an error. Above 16 MB the connection is closed.
+- A message above 4 MB gets an error, with `op` and `req` null, because the bridge does not read it. Above 6 MB the connection is
+  closed. The bridge does nothing else while it reads a message, so send large drawings when no run is under way.
+- A record that is sent may hold at most 20,000 characters without the drawing, because every page gets it after every change.
 
 ### For the code that will move the masks
 `MaskService` and `Relearn` in `mask_service.py` are told what happens and keep the records right. They send no G-code. Call them in the
 bridge's library thread.
 - **In a run:** `Pick` before the fork goes, `TagRead`, `AcceptOther` if the operator confirms another mask of the same design, `ToHead`,
-  `Stamped`, `ToFork`, and `Returned` once the mask lies in its slot. `ToHead` refuses a mask whose tag was not read.
+  `Stamped`, `ToFork`, and `Returned` once the mask lies in its slot. `ToHead` refuses a mask whose tag was not read, or that a
+  person has marked as retired or void since. Call `MayStamp` before each press, because that can also happen on the head.
+- **A typed ID** (`Typed` in the read) is taken only after a good picture without a tag, or to correct a typed one. So typing cannot
+  overrule a tag that the camera did read.
 - **Relearn:** `Start` or `Continue`, then `SlotStarted`, `Empty` or `Tag`, and `Back` for each slot. `Stop` finishes the mask on the
-  fork. A camera fault stops the scan and changes no record. The list of what was found is in the state, `Relearn.Report`.
+  fork. A camera fault stops the scan and changes no mask's record. A slot without a recorded mask is then marked as `unknown`,
+  because the fork did take a mask from it. The list of what was found is in the state, `Relearn.Report`. After a complete scan its
+  `NotFound` names every mask that was in the machine once and is in no slot now, except those that a person took out, or marked as
+  void or retired before.
 - After `MotionFault`, or a restart with a mask on the fork or the head, nothing more is recorded until a person says where that mask
-  is: `put_back`, `remove` or `add`.
+  is: `put_back`, `remove` or `add`. If nobody had identified that mask, `remove` and `add` first ask whether the fork is empty.
 
 ## How it works (protocol)
 
