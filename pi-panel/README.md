@@ -303,14 +303,17 @@ damaged, the other one still works.
 
 **Who can read the designs and the presets:** anyone who can reach the bridge's WebSocket can read them all, just as they can
 already send G-code. There is no password. So keep the bridge on a network that you trust. Other users of the Pi can read nothing: the
-folder is 700, and `UMask=0077` in the unit file makes new files 600.
+folder is 700, and `UMask=0077` in the unit file makes new files 600. If the folder has files from before that, run
+`chmod -R go= /home/pi/RMR-mask-library` once.
 
 ### The backup
 By hand, also while the bridge runs. It writes a dated folder with the records, the presets, both histories, the drawings and the settings:
 ```bash
 python3 pi-panel/mask_service.py --library-dir /home/pi/RMR-mask-library --backup <folder>
 ```
-A folder that ends in `.part` is not a complete backup: it did not finish, or a damaged file is missing in it. The command then says which one.
+It says what the backup holds: `with masks (change 12) and presets (change 4)`. A folder that ends in `.part` is not a complete backup: it
+did not finish, or the masks or the presets are damaged, lost or cannot be read. The command then copies what is good, says what is
+missing and ends with an error.
 
 **Every night**, onto a drive that stays in the Pi. Making the drive ready erases it: find it with `lsblk -o NAME,SIZE,MODEL,LABEL` and format
 it as ext4 with the label `RMRBACKUP`. Then:
@@ -388,7 +391,8 @@ page gets `{"_rmr":"library","op":"state","change":...,"state":{...}}` once.
 **What the machine lacks.** The state's `Lacks` has two lists of sentences for the operator: `Read` for reading the slots and `Run` for a run
 with the plan. An empty list means that the job can be started. The bridge says this, never the page. Today both lists name the
 storage tower and the head camera, and `Run` also the program that takes masks to the head. No message starts a motion.
-`Machine` holds the two numbers from the settings, or null.
+`Machine` holds the two numbers from the settings, or null. When a part gets ready or is gone, every page gets a new state with the same
+`change` as before, so draw every state that arrives.
 
 ### For the code that will move the masks
 `MaskService` and `Relearn` in `mask_service.py` are told what happens and keep the records right. They send no G-code. Call them in the
@@ -415,8 +419,8 @@ The rules are in `preset_service.py`. **No page uses them yet.** Today's pages k
 
 - **A saved revision never changes, and nothing is deleted.** A changed preset is a new revision: the newest one plus 1. A new name
   starts at 1. `hide` takes a preset off the list, and `show` brings it back.
-- Names that differ only in case are the same. A name has 1 to 80 characters in one line.
-- The Pi checks the format (`rmr-device-preset`, version 1), the name, the revision, plain JSON and the size (200 kB). **What a preset may
+- Names that differ only in case are the same. A name has 1 to 80 characters in one line, without a space at either end.
+- The Pi checks the format (`rmr-device-preset`, version 1), the name, the revision, plain JSON and the size: 200 kB for one preset, 10 MB for the whole file, because it is read and written in one piece. **What a preset may
   say is checked by the page**, with `check` in `ui/src/run_plan.js` (PR #602).
 - Real recipes stay in this folder and never get into the repo.
 
@@ -431,6 +435,7 @@ library's [messages](#messages), with a change number of their own. After every 
 | `hide`, `show` | `name` | |
 
 `get` and `revision` need no `change`. The same revision with the same content, sent again, answers `already`.
+A field with `null` counts as content, so a page always sends a preset as `load` in `run_plan.js` returns it.
 
 ## How it works (protocol)
 

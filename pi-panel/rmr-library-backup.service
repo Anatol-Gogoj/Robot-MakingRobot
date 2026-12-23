@@ -1,6 +1,6 @@
 # systemd unit: one backup of the mask library and the device presets.
-# rmr-library-backup.timer starts it every night. README.md, "The backup every
-# night", has the commands. Adjust the user and the paths to match your Pi.
+# rmr-library-backup.timer starts it every night. README.md, "The backup", has
+# the commands. Adjust the user and the paths to match your Pi.
 
 [Unit]
 Description=Back up the RMR mask library and device presets

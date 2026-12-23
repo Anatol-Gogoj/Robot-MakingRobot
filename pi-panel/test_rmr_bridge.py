@@ -366,6 +366,11 @@ class LibraryMessages(unittest.TestCase):
         self.assertTrue(page.answer("2")["ok"])
         self.assertLess(bridge.LIBRARY_MAX_CHARS * 1.4, bridge.WS_MAX_BYTES)  # so that an error can be sent at all
 
+    def test_too_large_presets(self):
+        with unittest.mock.patch.object(bridge, "LIBRARY_MAX_CHARS", 1000):
+            page, = self.talk([{"_rmr": "presets", "op": "save", "preset": "x" * 2000}])
+        self.assertEqual([(m["_rmr"], "too large" in m["error"]) for m in page.sent if "error" in m], [("presets", True)])
+
     def test_dump_is_json(self):
         for message in ({"_rmr": "library", "ok": True}, {"_rmr": "library", "state": {}}, {"op": "a", "state": {
                 "Change": 3, "Masks": [{"Id": "1", "Slot": None}, {}], "Slots": [], "Blocked": "\"x\" \u0142", "Relearn": {"Done": [1]}}}):

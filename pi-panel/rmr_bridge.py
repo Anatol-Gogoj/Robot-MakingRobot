@@ -588,7 +588,7 @@ def note_client_message(ws, text):
     if not text.lstrip().startswith("{"):
         return False
     if len(text) > LIBRARY_MAX_CHARS:             # reading it would hold up the event loop
-        start_library_request(ws, {}, len(text))
+        start_library_request(ws, {"_rmr": "presets"} if '"presets"' in text[:100] else {}, len(text))
         return True
     try:
         m = json.loads(text)

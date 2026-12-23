@@ -26,16 +26,24 @@ Format, FormatVersion = "rmr-device-presets", 1                 # of the file
 PresetFormat, PresetVersion = "rmr-device-preset", 1            # of one preset, as run_plan.js defines it
 MaxName, MaxPreset = 80, 200000                                 # characters
 MaxDepth = 16                                                   # groups inside groups; a real preset has three
+MaxFile = 10 * 1000 * 1000                                      # bytes of presets.json, which is read and written as a whole
 
 
 def Key(name):
     """Names that differ only in case are the same."""
-    return unicodedata.normalize("NFC", unicodedata.normalize("NFC", name).casefold())
+    return Spelled(Spelled(name).casefold())
+
+
+def Spelled(name):
+    """An accent can be written in two ways that look the same."""
+    return unicodedata.normalize("NFC", name)
 
 
 def CheckName(name):
-    if not isinstance(name, str) or not 0 < len(name) <= MaxName or name != name.strip() or not name.isprintable():
-        raise LibraryError("A preset's name has 1 to %d characters in one line, without a space at either end." % MaxName)
+    if not isinstance(name, str) or not 0 < len(name) <= MaxName or name != name.strip():
+        raise LibraryError("A preset's name has 1 to %d characters, without a space at either end." % MaxName)
+    if not name.isprintable():
+        raise LibraryError("The preset's name has a character that cannot be seen, such as a line break or a special space. Type it again.")
     return name
 
 
@@ -77,14 +85,42 @@ def CheckPreset(preset):
 
 
 class PresetFile(L.MaskLibrary):
-    """The mask library's way to write, with its lock, its order (history first) and its change numbers, on another file."""
+    """The mask library's way to write, with its lock, its order (history first) and its change numbers, on another file. Its
+    methods for masks and designs have no meaning here."""
 
     def __init__(self, folder):
+        S.CheckFolder(folder)
         self.Folder = os.path.abspath(folder)
         self.File, self.History = os.path.join(self.Folder, FileName), os.path.join(self.Folder, HistoryName)
-        with L.Lock(self.File + ".lock"):
-            self.Data = self._Read()
+        with Worded(), L.Lock(self.File + ".lock"):
+            self.Seen, self.Data = self._Stamp(), self._Read()
             self._MarkUnfinished(self.Data)
+
+    def Change(self, change, events, by="person", expect=None):
+        self.Seen = False                                    # after an error, read it again
+        with Worded():
+            super().Change(change, events, by, expect)
+        self.Seen = self._Stamp()
+
+    def _NoMasks(self, *_, **__):
+        raise TypeError("A file of presets holds no masks and no designs.")
+
+    Save = Update = Designs = Revisions = Number = Design = Masks = Mask = _SetState = _Copy = _NoMasks
+
+    def _Stamp(self):
+        try:
+            s = os.stat(self.File)
+            return s.st_mtime_ns, s.st_size, s.st_ino
+        except FileNotFoundError:
+            return None
+
+    def Refresh(self):
+        """Read the file again if it is another one than before: a person may have restored it. Needs no lock, because the file is
+        always replaced in one step."""
+        stamp = self._Stamp()
+        if stamp != self.Seen:
+            self.Data = self._Read()
+            self.Seen = stamp
 
     @staticmethod
     def _Empty():
@@ -110,6 +146,23 @@ class PresetFile(L.MaskLibrary):
         if type(data.get("Change")) is not int or not isinstance(data.get("Presets"), list) or not all(map(IsEntry, data["Presets"])):
             raise damaged
         return data
+
+
+class Worded:
+    """The texts of mask_library.py, in the words for presets."""
+    Words = (("The library has changed", "The presets have changed"), ("The library file", "The file of the presets"),
+             ("the mask library", "the device presets"))
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, error, _):
+        if kind is LibraryError:
+            text = str(error)
+            for old, new in self.Words:
+                text = text.replace(old, new)
+            if text != str(error):
+                raise LibraryError(text) from error
 
 
 def IsEntry(p):
@@ -153,7 +206,7 @@ class PresetService:
 
     def _Handle(self, message):
         op = message.get("op")
-        self.File.Change(lambda data: [], None)              # read it again: a person may have restored it
+        self.File.Refresh()
         self._Tell()
         data = self.File.Data
         if op == "get":
@@ -163,12 +216,11 @@ class PresetService:
         if op not in ("save", "hide", "show"):
             raise LibraryError("The presets do not know the request %s." % Short(op))
         changeId = S.ChangeId(message)
-        if changeId and changeId in data.get("Received", []):    # sent again because the answer got lost
-            return {"ok": True, "change": data["Change"], "already": True}
         preset = CheckPreset(message.get("preset")) if op == "save" else None
         known = Find(data, preset["name"] if preset else message.get("name"))
-        if preset and known and any(Text(r["Preset"]) == Text(preset) for r in known["Revisions"]):
-            return {"ok": True, "change": data["Change"], "already": True, "hidden": known["Hidden"]}
+        if changeId and changeId in data.get("Received", []) or (       # sent again because the answer got lost
+                preset and known and any(Text(r["Preset"]) == Text(preset) for r in known["Revisions"])):
+            return dict({"ok": True, "change": data["Change"], "already": True}, **({"hidden": bool(known and known["Hidden"])} if preset else {}))
         change = message.get("change")
         if isinstance(change, bool) or change != data["Change"]:
             return {"error": "The presets have changed since you last saw them. Look at them again, then repeat what you wanted.",
@@ -203,8 +255,10 @@ class PresetService:
         if revision != newest + 1:
             raise LibraryError("The Pi has %s, so the next one is revision %d." % (
                 "%s up to revision %d" % (known["Name"], newest) if known else "no preset %s" % name, newest + 1))
-        if known and known["Name"] != name:
+        if known and Spelled(known["Name"]) != Spelled(name):
             raise LibraryError("The Pi writes this name %s. Use the same letters." % known["Name"])
+        if self.File.Seen and self.File.Seen[1] + len(Text(preset)) > MaxFile:
+            raise LibraryError("The Pi has no room for more presets: their file may have %d MB. Nothing was saved." % (MaxFile // 10 ** 6))
 
         def Add(d):
             entry = Find(d, name)

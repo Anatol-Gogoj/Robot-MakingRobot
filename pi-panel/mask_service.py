@@ -1271,30 +1271,43 @@ def Backup(folder, target):
     repo = L.InGit(target)
     if repo:
         raise LibraryError("The backup folder lies inside a git checkout (%s). Real designs must stay out of the repository." % repo)
-    there, damaged = [], []
-    for kind in (L.MaskLibrary, preset_service.PresetFile):
+    # Whatever is good is copied, also when the other one is damaged, lost or cannot be read. A copy of a damaged one is no backup.
+    there, wrong = [], []
+    for name, kind in (("library.json", L.MaskLibrary), (preset_service.FileName, preset_service.PresetFile)):
         try:
-            one = kind(folder)                               # refuses a damaged or a lost file: a copy of that is no backup
+            one = kind(folder)
             if os.path.exists(one.File):
                 there.append(one)
-        except LibraryError as e:                            # the other one is still worth a copy
-            damaged.append(str(e))
+            elif kind is L.MaskLibrary and any(os.path.isdir(d) and os.listdir(d) for d in (one.Path("designs"), one.Path("masks"))):
+                wrong.append("The library file is missing, but the files of its masks are there: %s." % one.File)
+        except LibraryError as e:
+            wrong.append(str(e))
+        except (OSError, RecursionError) as e:
+            wrong.append("%s cannot be read (%s)." % (name, e))
     if not there:
-        raise LibraryError(" ".join(damaged) or "There is no library in %s." % folder)
+        raise LibraryError(" ".join(wrong) or "There is no library in %s." % folder)
     name = "rmr-mask-library-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     done = os.path.join(target, name)
     part = done + ".part"
     if os.path.exists(done) or os.path.exists(part):
         raise LibraryError("There is already a backup of this second: %s. Try again." % done)
     os.makedirs(part)
+    os.chmod(part, 0o700)                                    # like the library's own folder, and a restore keeps it
+
+    def Copy(*paths):
+        for f in paths:
+            try:
+                if os.path.exists(f):
+                    shutil.copy2(f, part)
+            except OSError as e:
+                wrong.append("%s cannot be copied (%s)." % (os.path.basename(f), e))
     for one in there:
-        with L.Lock(one.File + ".lock"):                     # records and history of one and the same change
-            shutil.copy2(one.File, part)
-            if os.path.exists(one.History):
-                shutil.copy2(one.History, part)
-    for name in (SettingsName, "frame.json"):
-        if os.path.exists(os.path.join(folder, name)):
-            shutil.copy2(os.path.join(folder, name), part)
+        try:
+            with L.Lock(one.File + ".lock"):                 # records and history of one and the same change
+                Copy(one.File, one.History)
+        except LibraryError as e:
+            wrong.append("%s: %s" % (os.path.basename(one.File), e))
+    Copy(os.path.join(folder, SettingsName), os.path.join(folder, "frame.json"))
     # Files of designs and masks are written before the change that names them, and never changed after it.
     for sub in ("designs", "masks"):
         if os.path.isdir(os.path.join(folder, sub)):
@@ -1310,12 +1323,25 @@ def Backup(folder, target):
         for f in files:
             with open(os.path.join(root, f), "r+b") as g:
                 os.fsync(g.fileno())
-    if damaged:
-        raise LibraryError("The copy in %s is not complete. %s" % (part, " ".join(damaged)))
+    if wrong:
+        raise LibraryError("The copy in %s is not complete. %s" % (part, " ".join(wrong)))
     if missing:
         raise LibraryError("The library lacks files that its records name, so the copy in %s is not complete: %s" % (part, ", ".join(missing[:5])))
     os.rename(part, done)
     return done
+
+
+def Holds(folder):
+    """What a backup holds, so that a person sees when the masks or the presets are not in it."""
+    out = []
+    for name, what in (("library.json", "masks"), ("presets.json", "presets")):
+        path = os.path.join(folder, name)
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                out.append("%s (change %d)" % (what, json.load(f)["Change"]))
+        else:
+            out.append("no " + what)
+    return " and ".join(out)
 
 
 def Main(argv=None):
@@ -1324,7 +1350,8 @@ def Main(argv=None):
     a.add_argument("--backup", required=True, metavar="FOLDER", help="write a dated copy of the library into this folder")
     o = a.parse_args(argv)
     try:
-        print("Backup written: %s" % Backup(o.library_dir, o.backup))
+        done = Backup(o.library_dir, o.backup)
+        print("Backup written: %s, with %s" % (done, Holds(done)))
         return 0
     except (LibraryError, OSError) as e:
         print("PROBLEM: %s" % e)
