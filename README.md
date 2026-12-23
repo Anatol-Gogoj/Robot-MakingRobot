@@ -73,9 +73,9 @@ Robot-MakingRobot/
 │   ├── 19_x1_tower/                 # X1 forklift tower, the plan for storage (concept)
 │   ├── 20_gripper_b/                # Gripper-B, the next head
 │   ├── R210_redesign/               # Gripper-B's source files, by Wonjin Kim
-│   ├── Exploratory Masks/           # The stencil pattern for the masks, and an early resin mask
-│   ├── Filter Cartridge/            # Filter cartridge, stamping mask, jigs, latch test
-│   └── Filter Sandwich Subassembly/ # Old filter holder, replaced by the cartridge
+│   ├── 90_superseded/               # Old versions, do not use
+│   ├── Exploratory Masks/           # The stencil pattern for the masks
+│   └── Filter Cartridge/            # Filter cartridge, stamping mask, jigs, latch test
 ├── tools/                        # Scripts that make and check the CAD files, drawings and lists. See tools/README.md
 ├── docs/                         # Documents, one folder per subject. Start with docs/README.md
 │   ├── adr/                         # Decision records (index in docs/adr/README.md)

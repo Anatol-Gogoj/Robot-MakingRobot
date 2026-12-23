@@ -8,8 +8,7 @@ One folder per part of the machine. Each folder's `README.md` names its state an
 | [`20_gripper_b/`](20_gripper_b/) | Gripper-B, the next head | designed, not on the machine | `20-00_Gripper_B_head_v01_assembly.step` |
 | [`R210_redesign/`](R210_redesign/) | the source files of Gripper-B: print files, cassette, magazine | designed, not on the machine | start in `20_gripper_b/` |
 | [`Filter Cartridge/`](Filter%20Cartridge/) | filter cartridge, stamping mask, glue and assembly jigs, latch test | being printed and tested | its README |
-| [`Exploratory Masks/`](Exploratory%20Masks/) | the stencil pattern that every mask uses (`ThinMask_20261016.STEP`), and an early resin mask | input for a script, not a print | print the mask in `Filter Cartridge/` |
-| [`Filter Sandwich Subassembly/`](Filter%20Sandwich%20Subassembly/) | the filter holder before the cartridge | replaced, do not print | - |
+| [`Exploratory Masks/`](Exploratory%20Masks/) | the stencil pattern that every mask uses (`ThinMask_20261016.STEP`) | input for a script, not a print | print the mask in `Filter Cartridge/` |
 | [`10_dispense/`](10_dispense/) | syringe adapter and tip cap | adapter in use, tip cap not built | its README |
 | [`11_spin_coater/`](11_spin_coater/) | catch basin and the lid's argon diffuser | designed, not printed | `11-10_Lid_diffuser_v02_assembly.step` |
 | [`12_frame/`](12_frame/) | endstop, power switch and power supply mounts | partly in use | its README |
@@ -19,6 +18,7 @@ One folder per part of the machine. Each folder's `README.md` names its state an
 | [`16_head_interface/`](16_head_interface/) | the space each head needs, and the head camera holder | reference | `16-00_Head_interface_v01_assembly.step` |
 | [`17_enclosure/`](17_enclosure/) | acrylic skin and tent around the machine | paused, do not cut | `17-10_Enclosure_skin_v01_assembly.step` |
 | [`18_machine_assembly/`](18_machine_assembly/) | the whole machine | reference | `18-01_Asbuilt_assembly_v01_asscanned_view_iso.png` |
+| [`90_superseded/`](90_superseded/) | old versions of parts from the other folders | do not print or use | - |
 
 A STEP file opens in any CAD program. An `.FCStd` file needs FreeCAD 1.1. `.SLDPRT` and `.SLDASM` files need SolidWorks.
 
@@ -43,14 +43,14 @@ A STEP file opens in any CAD program. An `.FCStd` file needs FreeCAD 1.1. `.SLDP
 | `N0.2_PETG`, `N0.2_PLA` | printed, 0.2 mm nozzle (only in `R210_redesign/`) |
 | `N0.4` alone | printed, 0.4 mm nozzle, material not decided yet |
 | `SLA_ClearV5` | resin print, Clear V5 |
-| `cast_Ecoflex-00-10` | silicone, cast in a mold. Exception: `14-21` is the mold itself, not the cast part |
+| `cast_Ecoflex-00-10` | silicone, cast in a mold |
 | `laser` | laser cut |
 | `machined` | needs a mill or a lathe |
 | `stock` | cut by hand from bought bar, tube or film |
 
 A `.dxf` with `nest_sheet` in its name is several laser parts laid out on one sheet. Any other name with no `pcs` and no process is not a file to print or cut. It is a source (`.FCStd`, `.SLDPRT`), an `_assembly`, a check report (`_checks.txt`), a picture, or a reference shape (`_ref`).
 
-`Filter Cartridge/`, `Exploratory Masks/` and `Filter Sandwich Subassembly/` still have their old names. The files in `R210_redesign/` keep the names their designer gave them. The full naming rules are in [`docs/layout/CAD_NAMING.md`](../docs/layout/CAD_NAMING.md). They do not list group 20 (Gripper-B) yet.
+`Filter Cartridge/` and `Exploratory Masks/` still have their old names. The files in `R210_redesign/` keep the names their designer gave them. The full naming rules are in [`docs/layout/CAD_NAMING.md`](../docs/layout/CAD_NAMING.md). They do not list group 20 (Gripper-B) yet.
 
 ## Old folder names
 
@@ -65,3 +65,4 @@ Older decision records (`docs/adr/`), issues and pull requests use these names:
 | `Gripper-A/` | `14_gripper_a/` |
 | `Belt Elevator/`, `Mask Stowage/`, `Four Stack/` | `15_storage_towers/` |
 | `Head Interface/` | `16_head_interface/` |
+| `Filter Sandwich Subassembly/` | `90_superseded/90_filter_sandwich/` |

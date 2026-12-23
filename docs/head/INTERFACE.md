@@ -103,7 +103,7 @@ The checked envelope covers this profile at every height, in both ring states (c
 | --- | --- | --- | --- |
 | mast | 50.0 | head top to +52.0 | UNMEAS, as for Gripper-B |
 | body | 65.0 | pad top to head top | UNMEAS placeholder. The top plate (`14-02_Top_v18_1pcs_N0.6_PET-CF.STEP`) is r 53.6 about its bore; fingers, knuckles and servo are not modelled. 58.7 is rounded up with an allowance for the open fingers |
-| pad | 58.7 | bottom 51.6 | CAD: `14-21_Pad_overmold_v08_1pcs_cast_Ecoflex-00-10.STEP`, a disc of r 46.6 with tabs to r 58.7, 51.6 tall |
+| pad | 58.7 | bottom 51.6 | CAD: `CAD/20_gripper_b/pad/20-11_Gripper_B_pad_mold_v08.STEP`, a disc of r 46.6 with tabs to r 58.7, 51.6 tall |
 
 Gripper-A's height follows from its measured Z limit. At Z 186 its lowest point reaches the chuck, so it stands 508.0 - 186 - H_chuck = 322.0 - H_chuck tall. That is 182.0 with the placeholder H_chuck = 140.
 

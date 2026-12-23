@@ -10,6 +10,6 @@
 | to see the tip cap | `10-10_Tip_cap_v03_assembly.step` (closed), `10-10_Tip_cap_v03_assembly_open.step` (open) |
 
 - The tip cap closes the syringe between doses. Its prints are `10-11` to `10-17`. **Do not print them yet** (#243).
-- Old, do not print: `10-00` v01 and v03, `10-01` v01 to v03, and `10-02_Plunger_clamp`, which `10-03` and `10-04` replaced.
+- Older versions are in [`90_superseded/10_dispense/`](../90_superseded/10_dispense/), with `10-02_Plunger_clamp`, which `10-03` and `10-04` replaced.
 
 Made by `tools/build_plunger_wedge.py` (`10-00` v06, `10-03`, `10-04`) and `tools/build_tip_cap.py` (`10-10` to `10-17`). The dispense settings are in [`docs/head/DISPENSE_150ML.md`](../../docs/head/DISPENSE_150ML.md).
