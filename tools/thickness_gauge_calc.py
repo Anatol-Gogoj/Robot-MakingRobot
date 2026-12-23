@@ -59,7 +59,13 @@ Inputs = {
     "FitFloorPx": 0.03,     # per-line centroid floor from effects not simulated (pixel response
                             # non-uniformity, defocus asymmetry, aberration): ASSUMED
     "AngleErrDeg": 0.5,     # printed fixture angle error before calibration, 1 sigma: ASSUMED
-    "ZErrMm": 0.1,          # sample height error against the calibration height, 1 sigma: ASSUMED
+    "ZErrMm": 0.02,         # sample height error against the mark, 1 sigma: ASSUMED, about three
+                            # times the +-7 um that the mark holds (doc step 6)
+    "AxisErrMm": 0.10,      # electrode line off the lens axis after doc step 6: ASSUMED
+    "FocusErrMm": 0.20,     # lit spot off the focus plane after doc step 6: ASSUMED
+    "DeepErrRel": 0.10,     # part of the deep electrode correction that may be wrong: ASSUMED
+    "LobeRad": 0.00178,     # rad, mean direction of a Lambertian electrode's light inside the lens
+                            # aperture, off its axis: NA^2 / 4 x tan(56 deg)
     "NErr": 0.004,          # route 2 only: refractometer index corrected to 635 nm and to the
                             # spun film's cure state, 1 sigma: ASSUMED
     "SlabUm": 1000.0,       # um, reference slab N1 of the same resin (route 1)
@@ -168,6 +174,30 @@ def Fresnel(IncDeg, N1, N2):
     Rs = ((N1 * CosI - N2 * CosT) / (N1 * CosI + N2 * CosT)) ** 2
     Rp = ((N2 * CosI - N1 * CosT) / (N2 * CosI + N1 * CosT)) ** 2
     return Rs, Rp, 1.0 - Rs, 1.0 - Rp
+
+
+def Nearer(IncDeg, N):
+    """Where the light of a speckled (diffuse) electrode line under a film seems to come from: this
+    many film thicknesses nearer to the lens than the lit spot on the film (tangential image by
+    refraction at the top surface)."""
+    I, T = Rad(IncDeg), InnerAngle(IncDeg, N)
+    return 2.0 * math.tan(T) * math.sin(I) - math.cos(I) ** 2 / (N * math.cos(T) ** 3)
+
+
+def SpeckleSpacing(D, IncDeg, N, U, Axis=0.0, Focus=0.0):
+    """Spacing seen with a speckled electrode line (all lengths in one unit). The top line is a beam
+    parallel to the lens axis, so the sensor sees it where it crosses the focus plane. The electrode
+    line is a source that fills the lens; Away from the focus plane, it is seen scaled about the lens
+    axis. U is the object distance, Axis the top line's distance from the lens axis (positive on the
+    electrode line's side), Focus how much nearer to the lens than the focus plane the lit spot is."""
+    Away = Focus + Nearer(IncDeg, N) * D
+    return (Axis + Spacing(D, IncDeg, N)) * U / (U - Away) - Axis
+
+
+def HeightSlope(IncDeg, U, Axis, Focus):
+    """dS per unit of stage height with a speckled electrode line, both offsets adding (unsigned)."""
+    I = Rad(IncDeg)
+    return (abs(math.cos(2 * I) / math.cos(I)) * Axis + 2.0 * math.sin(I) * Focus) / U
 
 
 def ThinLens(F, Mag):
@@ -370,7 +400,9 @@ def SectionErrors(P, IDes, SigmaFitS):
     T = InnerAngle(IDes, N)
     PixObj = P["PixelUm"] / P["Mag"]
     U, _, _ = ThinLens(P["LensF"], P["Mag"])
-    DzAxis = P["ZErrMm"] * abs(math.cos(Rad(2 * IDes)) / math.cos(Rad(IDes)))
+    HeightUm = 1000.0 * P["ZErrMm"] * HeightSlope(IDes, U, P["AxisErrMm"], P["FocusErrMm"])
+    OffsetUm = 1000.0 * P["AxisErrMm"] * P["FocusErrMm"] / U
+    DeepRel = Nearer(IDes, N) * 1e-3 * (P["SlabUm"] - D) / U
     Tilt = P["TiltErrDeg"]
     Slope = P["RippleSlopeDeg"]
     DnT = P["DnDt"] * P["DeltaTK"]
@@ -381,8 +413,9 @@ def SectionErrors(P, IDes, SigmaFitS):
         ("Top slope %.2f deg, bottom flat (ray trace)" % Slope,
          max(abs(TraceSpacing(D, IDes, N, Slope, 0.0) / G - D),
              abs(TraceSpacing(D, IDes, N, -Slope, 0.0) / G - D)), "repeat"),
-        ("Height %.2f mm against calibration (axis %.3f mm, scale %.3f %%)"
-         % (P["ZErrMm"], DzAxis, 100 * DzAxis / U), D * DzAxis / U, "bias"),
+        ("Speckled line %.2f mm off axis, %.2f mm off focus" % (P["AxisErrMm"], P["FocusErrMm"]),
+         OffsetUm / G, "bias"),
+        ("Height %.2f mm from the mark, with those two offsets" % P["ZErrMm"], HeightUm / G, "bias"),
         ("Film tilt %.2f deg against calibration (ray trace)" % Tilt,
          max(abs(TraceSpacing(D, IDes, N, Tilt, Tilt) / G - D),
              abs(TraceSpacing(D, IDes, N, -Tilt, -Tilt) / G - D)), "bias"),
@@ -398,6 +431,8 @@ def SectionErrors(P, IDes, SigmaFitS):
             ("Scale across the field for the slab's %.0f px (%.1f %%)"
              % (Spacing(P["SlabUm"], IDes, N) / PixObj, 100 * P["FieldScaleRel"]),
              D * P["FieldScaleRel"], "bias"),
+            ("Slab's deep electrode line, %.0f %% of its %.2f %% correction" % (100 * P["DeepErrRel"], 100 * DeepRel),
+             D * DeepRel * P["DeepErrRel"], "bias"),
         ]),
         ("Route 2: calibrate on glass, n from elsewhere (refractometer)", [
             ("Scale from one glass slip %.2f %%" % (100 * P["ScaleErrRel"]), D * P["ScaleErrRel"], "bias"),
@@ -420,8 +455,18 @@ def SectionErrors(P, IDes, SigmaFitS):
     print("Thermal path gantry to chuck (about 9 um/K for a height scan): absent; both lines move")
     print("together. A height change dz moves the lines by 2 sin(I) dz = %.2f dz in the object plane"
           % (2 * math.sin(Rad(IDes))))
-    print("and changes the camera distance by dz cos(2I)/cos(I) = %.3f dz."
+    print("and moves the lit spot along the camera axis by dz cos(2I)/cos(I) = %.3f dz."
           % (math.cos(Rad(2 * IDes)) / math.cos(Rad(IDes))))
+    print("Specular electrode line: both beams are parallel to the lens axis, so S does not change.")
+    print("Speckled electrode line: it fills the lens and moves by (y + S) x (f + %.3f D) / U, with y the"
+          % Nearer(IDes, N))
+    print("top line's distance from the lens axis and f how much nearer than the focus plane the spot is:")
+    for Y, F in ((0.0, 0.0), (P["AxisErrMm"], P["FocusErrMm"]), (0.5, 0.3)):
+        Seen70, Seen1000 = [1000.0 * SpeckleSpacing(1e-3 * X, IDes, N, U, Y, F) - Spacing(X, IDes, N) for X in (D, P["SlabUm"])]
+        print("  y %.2f mm, f %.2f mm: S %+.2f um at %.0f um, %+.2f um at %.0f um; per mm of height %.1f um"
+              % (Y, F, Seen70, D, Seen1000, P["SlabUm"], 1000.0 * HeightSlope(IDes, U, Y, F)))
+    print("  Route 1 without the correction, y = f = 0: %.0f um reads %.2f um."
+          % (D, P["SlabUm"] * SpeckleSpacing(1e-3 * D, IDes, N, U) / SpeckleSpacing(1e-3 * P["SlabUm"], IDes, N, U)))
     print("So setting the top line on a marked pixel column to +-2 px sets the height to +-%.1f um,"
           % (2 * PixObj / (2 * math.sin(Rad(IDes)))))
     print("which puts every sample at the calibration's height and in the laser waist.")
@@ -487,6 +532,16 @@ def SectionIndex(P, IDes):
         print("    Dref %6.0f +- %.0f um -> dn = %.4f" % (DRef, DErr, N * math.cos(T) ** 2 * DErr / DRef))
     print("    Glass-sandwich micrometer: %.1f to %.1f %% compression would be dn %.4f to %.4f"
           % (0.3, 0.5, N * math.cos(T) ** 2 * 0.003, N * math.cos(T) ** 2 * 0.005))
+    U = 1000.0 * ThinLens(P["LensF"], P["Mag"])[0]
+    DRef, Slope = P["SlabUm"], N * math.cos(T) ** 2
+    Deep = SpeckleSpacing(DRef, IDes, N, U) / Spacing(DRef, IDes, N) - 1.0
+    Lobe = P["LobeRad"] * Nearer(IDes, N) / Gain(IDes, N)
+    Axis = 1000.0 * P["AxisErrMm"] * Nearer(IDes, N) / U / Gain(IDes, N)
+    print("    Speckled electrode under the %.0f um slab (section 8): S reads %.2f %% too large, so n comes out"
+          % (DRef, 100 * Deep))
+    print("    %.4f too low. Correct it. What the formula leaves: a Lambertian electrode's lobe dn %.4f, the lens"
+          % (Slope * Deep, Slope * Lobe))
+    print("    axis known to %.2f mm dn %.4f." % (P["AxisErrMm"], Slope * Axis))
     print("(b) Same film spot and same glass slip on two blocks, each calibrated on the glass. The")
     print("    camera angles and both thicknesses cancel: Q = [tan Tf(I1)/tan Tg(I1)] / [tan Tf(I2)/tan Tg(I2)]")
     NG = P["NGlass"]

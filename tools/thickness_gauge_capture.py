@@ -14,7 +14,7 @@ retyped). Needs OpenCV, numpy and scipy.
                                              # with --use the summary takes the new fit
     python tools/thickness_gauge_capture.py summary --session DIR            # G1 to G9
 
-SERIES, in the order of the doc's section 12: side, linearity, balance, mark, glass, check,
+SERIES, in the order of the doc's section 12: side, linearity, balance, align, mark, glass, check,
 slab, static, placements, spots, focus-s2, focus-n1, s4, s1, s3, w1, thin.
 
 The script names each manual step and waits. It never switches the laser, never opens a serial
@@ -87,10 +87,18 @@ MarkFwhm = 0.10             # and its width matches S2's within this part
 LinearLimit = 0.05          # doc step 3
 SweepMm = 0.2               # doc step 10, focus sweep
 SweepTolMm = 0.05           # how far the measured stage move may be from it
-HeightErrMm = 0.10          # doc section 8: the height error the budget allows
+HeightErrMm = P["ZErrMm"]   # doc section 8: the height error the budget allows
+LensUm = 1000.0 * Calc.ThinLens(P["LensF"], P["Mag"])[0]    # object distance of the camera lens
+FocusTurnMm = 0.7           # the camera's focus screw, per turn (fixture, issue #558)
+FocusStep = 0.25            # turns each way in step 6; a full turn would blur the lines into each other
+AxisTolMm = P["AxisErrMm"]  # step 6: the electrode line is this near to the lens axis
+SlopeLimit = 5.0            # step 6: S may change by this much per mm of stage height, um
+AlignMm = 0.1               # step 6: height sweep, each way
+SpeckleUm = 0.18            # um of S, 1 sigma of one spot's speckle (the selftest prints it)
 FocusTolMm = 0.03           # the script asks for another turn of the screws outside this
 SideMinPx = 5.0             # step 2: the lines have to move at least this far
 PlaceSpread = 0.05          # places of a calibration that differ by more than this are not averaged
+LostPart = 0.2              # a series that lost more of its frames than this stands against a go
 ScaleFar = 0.25             # a scale further than this from nominal gets a warning
 
 Limits = {                  # doc section 12, pass/fail table
@@ -121,20 +129,23 @@ def GaussModel(Par, X):
     return A1 * G1 + A2 * G2 + B, Jac
 
 
-def FitColumns(X, Y, Start):
-    """Levenberg-Marquardt on every column at once. Returns Par, rms residual and converged."""
+def FitColumns(X, Y, Start, Free=(0, 1, 2, 3, 4, 5)):
+    """Levenberg-Marquardt on every column at once, on the parameters in Free. Returns Par, rms
+    residual and converged."""
     Par = np.array(Start, dtype=float)
     N, K = X.shape
     Lam = np.full(N, 1e-3)
     Done = np.zeros(N, bool)
     Model, Jac = GaussModel(Par, X)
     Cost = np.sum((Y - Model) ** 2, axis=1)
-    Eye = np.eye(6)
+    Eye, Free = np.eye(len(Free)), list(Free)
     for _ in range(FitMaxIter):
-        Hess = np.einsum("nki,nkj->nij", Jac, Jac)
-        Grad = np.einsum("nki,nk->ni", Jac, Y - Model)
+        Part = Jac[:, :, Free]
+        Hess = np.einsum("nki,nkj->nij", Part, Part)
+        Grad = np.einsum("nki,nk->ni", Part, Y - Model)
         Diag = np.einsum("nii->ni", Hess) + 1e-12
-        Step = np.linalg.solve(Hess + (Lam[:, None] * Diag)[:, :, None] * Eye, Grad[:, :, None])[:, :, 0]
+        Step = np.zeros_like(Par)
+        Step[:, Free] = np.linalg.solve(Hess + (Lam[:, None] * Diag)[:, :, None] * Eye, Grad[:, :, None])[:, :, 0]
         Try = np.where(Done[:, None], Par, Par + Step)
         Try[:, 4] = np.clip(np.abs(Try[:, 4]), 0.2, 50.0)
         Try[:, [1, 3]] = np.clip(Try[:, [1, 3]], X.min() - 5.0, X.max() + 5.0)
@@ -203,10 +214,34 @@ def ClipLevel(Img, Cols):
     return FullScale
 
 
+def FitTop(Img, Found, Clip):
+    """The top line alone, with the same model as the pair: its row at the picture's middle, height
+    and width. A line too weak for that gets them from the averaged profile."""
+    H, Cols, Slope, Center = Img.shape[0], Found["Cols"], Found["Slope"], Found["Center"]
+    Pred = Found["Peaks"][0] + Slope * (Cols - Center)
+    Reach = int(math.ceil(2.2 * FwhmPx))
+    Rows = np.round(Pred).astype(int)[:, None] + np.arange(-Reach, Reach + 1)
+    Y, X = Img[np.clip(Rows, 0, H - 1), Cols[:, None]].astype(float), Rows.astype(float)
+    Ones = np.ones(len(Cols))
+    Par, Rms, Done = FitColumns(X, Y, np.stack([np.maximum(Y.max(axis=1) - Found["Fill"], 1.0), Pred, 0.0 * Ones, Pred,
+                                                2.0 * FwhmPx / GaussFwhm * Ones, Found["Fill"] * Ones], axis=1), (0, 1, 4, 5))
+    Fwhm = Par[:, 4] * math.sqrt(2.0 * math.log(2.0))
+    Good = (Done & (Y < Clip).all(axis=1) & (Rows.min(axis=1) >= 0) & (Rows.max(axis=1) < H) & (np.abs(Par[:, 1] - Pred) < 2.5)
+            & (Par[:, 0] > np.maximum(MinColumnCounts, 2.0 * Rms)) & (Fwhm > 0.4 * FwhmPx) & (Fwhm < 3.0 * FwhmPx))
+    if Good.sum() < MinGoodPart * len(Cols):
+        Prof = Shear(Img.astype(float) - Found["Fill"], Cols, Center, Slope, 0.0)
+        Peak, Wide = HalfWidth(Prof, int(Found["Peaks"][0]))
+        return {"top_row": float(Found["Peaks"][0]) + Slope * (0.5 * Img.shape[1] - Center), "top_peak": Peak, "fwhm_px": Wide}
+    M, B = np.polyfit(Cols[Good] - 0.5 * Img.shape[1], Par[Good, 1], 1)
+    return {"top_row": float(B), "top_peak": float(np.percentile(Par[Good, 0], 90)),
+            "fwhm_px": float(np.median(Fwhm[Good])) * math.cos(math.atan(M))}
+
+
 def FitFrame(Img, Want, Top="low", Roi=None):
     """Fit one picture (uint8 counts). Lengths in px. s_px is the spacing square to the lines;
     a peak is the 90th percentile over the columns of a line's height above the background. With
-    one line in the picture, top_row, top_peak and fwhm_px are that line's."""
+    one line in the picture, or a pair that cannot be fitted, top_row, top_peak and fwhm_px are the
+    first line's own fit."""
     Out = {"state": "norange", "reason": "", "s_px": NaN, "s_sem_px": NaN, "scatter_px": NaN, "slope_deg": NaN,
            "top_row": NaN, "fwhm_px": NaN, "top_peak": NaN, "electrode_peak": NaN, "ratio": NaN,
            "cols": Want, "cols_good": 0, "cols_saturated": 0, "cols_top_saturated": 0, "cols_failed": Want,
@@ -229,8 +264,7 @@ def FitFrame(Img, Want, Top="low", Roi=None):
     Out["slope_deg"] = math.degrees(math.atan(Slope))
     if len(Peaks) < 2:
         Out["reason"] = "one line"
-        Prof = Shear(Img.astype(float) - Found["Fill"], Cols, Center, Slope, 0.0)
-        Out["top_peak"], Out["fwhm_px"] = HalfWidth(Prof, int(Peaks[0]))
+        Out.update(FitTop(Img, Found, Clip))
         Rows = np.clip(First[:, None] + np.arange(-Reach, Reach + 1), 0, H - 1)
         Out["cols_saturated"] = Out["cols_top_saturated"] = int((Img[Rows, Cols[:, None]] >= Clip).any(axis=1).sum())
         return Out
@@ -284,6 +318,7 @@ def FitFrame(Img, Want, Top="low", Roi=None):
     Out["cols_failed"] = Want - Out["cols_good"] - Out["cols_saturated"]
     if Good.sum() < MinGoodPart * Want or Good.sum() < 10:
         Out["reason"] = "saturated" if Out["cols_saturated"] > 0.5 * Want else "too few good columns"
+        Out.update(FitTop(Img, Found, Clip))
         return Out
     Turn = math.cos(math.atan(M))
     Off = (C2 - C1 - (A2 - A1))[Good] * Turn
@@ -429,10 +464,10 @@ class Camera:
 
     def Read(self):
         """One new raw frame. Sensor noise never repeats, so equal frames mean a frozen stream, and
-        that would pass for perfect repeatability."""
+        that would pass for perfect repeatability. A frame without any light may repeat (laser off)."""
         for _ in range(5):
             Y, Chroma = Luma(self.Grab())
-            if self.Last is None or not np.array_equal(Y, self.Last):
+            if self.Last is None or Y.max() == Y.min() or not np.array_equal(Y, self.Last):
                 self.Last = Y
                 return Y, Chroma
         raise GaugeError("The camera sends the same picture again and again. Is the laser on? Unplug the "
@@ -495,11 +530,12 @@ Questions = {
     "s1_true_err_um": ("Uncertainty of that S1 thickness (um)", "number"),
     "s3_true_um": ("S3 total film thickness by profilometer or micrometer (um)", "number"),
     "s3_true_err_um": ("Uncertainty of that S3 thickness (um)", "number"),
-    "balance_best": ("G3's limit is missed. Is this the best light and balance you can reach (y / n)", "yesno"),
+    "balance_best": ("G3's limit is missed. Is this the best light, balance and focus you can reach? Say n while step 6 "
+                     "has not set the focus (y / n)", "yesno"),
     "tilt_deg": ("Laser arm tilt reading (deg)", "number"),
     "polarizer_deg": ("Polarizer angle from p (deg)", "number"),
     "laser_deg": ("Laser body angle (deg)", "number"),
-    "s2_line": ("Is S2's electrode line sharp or speckled (sharp / speckled)", "text"),
+    "s2_line": ("Is S2's electrode line sharp, or speckled like laser light on paper (sharp / speckled / unclear)", "line"),
     "cure_low_wet": ("W1, 10 min at the step 5 power: is the spot as wet as an unlit one (y / n)", "yesno"),
     "cure_full_wet": ("W1, 10 min at full power: is the spot as wet as an unlit one (y / n)", "yesno"),
     "thin_clean": ("Thinnest layer: does it read cleanly, two separate lines and steady numbers (y / n)", "yesno"),
@@ -533,12 +569,18 @@ def ParseAnswer(Key, Text):
             raise GaugeError("%s: these readings differ by more than 20 %%. Check the typing." % Key)
         return Values
     if Kind == "number":
-        return ParseNumber(Key, Text)
+        Value = ParseNumber(Key, Text)
+        if Key == "film_index" and not 1.3 <= Value <= 1.8:
+            raise GaugeError("film_index should lie between 1.3 and 1.8.")
+        return Value
     if Kind == "yesno":
         if Text.lower() not in ("y", "yes", "n", "no"):
             raise GaugeError("%s needs y or n, not %r." % (Key, Text))
         return Text.lower().startswith("y")
-    return Text.lower()
+    for Known in ("sharp", "speckled", "unclear"):
+        if len(Text) > 1 and Known.startswith(Text.lower()):
+            return Known
+    raise GaugeError("%s needs sharp, speckled or unclear, not %r." % (Key, Text))
 
 
 class Console:
@@ -568,7 +610,7 @@ def Heights(Sample, Spots, Frames):
     Out = []
     for Lift, Word in ((0.0, ""), (SweepMm, "UP"), (-SweepMm, "DOWN")):
         for Spot in range(Spots):
-            Where = " at spot %d of %d" % (Spot + 1, Spots) if Spots > 1 else ""
+            Where = " %s spot %d of %d" % ("to" if Spot else "on", Spot + 1, Spots) if Spots > 1 else " on"
             Text = LaserOff + "%s %s%s, then laser on." % ("Move" if Spot else "Put", Sample, Where)
             if Word and Spots == 1:
                 Text = "Leave %s where it is." % Sample
@@ -597,8 +639,12 @@ Series = {
         "until the top line is 1 to 3 times the electrode line (1.8 or less, or G3 cannot pass), then the laser "
         "body until the brighter line peaks at 70 to 90 % of full scale. 'live' shows all of these.",
         Places=[("", 5, 0.0)]),
+    "align": dict(Step=6, Sample="S2", Mark=False, Ask=(), After=(), Intro=
+        "S2 stays as step 5 left it. This step puts the electrode line on the lens axis and into focus. It takes "
+        "one or two rounds. Nobody touches S2 meanwhile. 'skip' at any question ends it unfinished.",
+        Places=[("", 10, 0.0)]),
     "mark": dict(Step=6, Sample="S2", Mark=False, Ask=(), After=(), Intro=
-        "S2 stays as step 5 left it. This height becomes the mark for every later series.", Places=[("", 5, 0.0)]),
+        "S2 stays as the alignment left it. This height becomes the mark for every later series.", Places=[("", 5, 0.0)]),
     "glass": dict(Step=7, Sample="C1", Mark=True, Ask=("c1_um", "c1_own_err_um"), After=(), Intro=
         "Glass calibration (route 2).",
         Places=Places(5, 20, LaserOff + "Lift C1 and put it back across the slide gap, line on the dot, "
@@ -638,6 +684,7 @@ Series = {
         Places=Places(10, 5, LaserOff + "Lift the sample and put it back on the same spot, then laser on "
                       "(placement %d of %d).")),
 }
+OverElectrode = ("S2", "S4", "N1", "W1", "thin")        # their second line is the CNT electrode's
 MustRead = ("C1", "C2", "S2", "N1", "W1", "thin")       # samples with two lines; a lost place can be taken again
 
 FitKeys = ("state", "reason", "s_px", "s_sem_px", "scatter_px", "slope_deg", "top_row", "fwhm_px", "top_peak",
@@ -712,8 +759,11 @@ def Now():
 
 
 def ReadMeta(Folder):
-    File = Folder / "series.json"
-    return json.loads(File.read_text(encoding="utf-8")) if File.is_file() else None
+    """The series.json of a run, or None for one that is missing or unreadable (an unfinished run)."""
+    try:
+        return json.loads((Folder / "series.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
 
 
 def ReadRows(File):
@@ -738,36 +788,51 @@ def Usable(Row):
 
 
 def PlaceMeans(Rows, Use=Usable):
-    """Per place: the mean S over the frames that Use accepts, px, in the order taken."""
+    """Per place: the mean S over the frames that Use accepts, px, in the order taken. NaN for a lost
+    place: one with fewer than half of its frames accepted."""
     Out = {}
     for Row in Rows:
         Out.setdefault(int(Row["place"]), []).append(Number(Row["s_px"]) if Use(Row) else NaN)
-    return [(float(np.nanmean(V)) if np.isfinite(V).any() else NaN) for V in Out.values()]
+    return [(float(np.nanmean(V)) if np.isfinite(V).sum() >= 0.5 * len(V) else NaN) for V in Out.values()]
+
+
+def StepOf(Name):
+    return "series %s (step %d)" % (Name, Series[Name]["Step"])
+
+
+def Straight(Px, ScaleUm):
+    """Spacing in px without the deep electrode error: a speckled electrode line seems to come from a
+    point nearer to the lens than the film's surface, so it is seen too large (calculator section 8)."""
+    D = np.asarray(Px) * ScaleUm / Calc.Gain(IDes, P["NFilm"])
+    return Px * (1.0 - Calc.Nearer(IDes, P["NFilm"]) * D / LensUm)
 
 
 def CalPlaces(Sess, Name):
     """(mean S of each place of a calibration series, "") or (None, why it cannot be used)."""
     Run = Sess.Latest(Name)
     if not Run:
-        return None, "series " + Name
-    Means = np.array(PlaceMeans(Run[1], IsOk))
+        return None, StepOf(Name)
+    Sample = Series[Name]["Sample"]
+    PerPx, Want = UmPerPx / Calc.Gain(IDes, P["NGlass"] if Sample in GlassSamples else P["NFilm"]), Nominal(Sess, Sample)
+    Means = np.array(PlaceMeans(Run[1], lambda Row: Usable(Row) and InWindow(Number(Row["s_px"]) * PerPx, Want)))
     if not np.isfinite(Means).all():
-        return None, "a reading at every place of series %s (place %d has none)" % (
-            Name, 1 + int(np.argmin(np.isfinite(Means))))
+        return None, "a reading at every place of %s (place %d has none)" % (
+            StepOf(Name), 1 + int(np.argmin(np.isfinite(Means))))
     Spread = float(np.max(np.abs(Means / Means.mean() - 1.0)))
     if Spread > PlaceSpread:
-        return None, "a steady series %s (its places differ by up to %.0f %%)" % (Name, 100 * Spread)
+        return None, "steady places in %s (they differ by up to %.0f %%)" % (StepOf(Name), 100 * Spread)
     return Means, ""
 
 
-def Calibration(Sess):
+def Calibration(Sess, Speckled=None):
     """K (um of S per px, from C1), K1 (um of D per px, from N1) and what they carry. A missing one
-    is absent, and Why says what it needs. Warn holds scales far from the nominal one."""
-    Cal = {"Why": {}, "Warn": []}
+    is absent, and Why says what it needs. Warn holds scales far from the nominal one. Speckled says
+    whether the electrode lines get the deep electrode correction; None takes the operator's answer."""
+    Cal = {"Why": {}, "Warn": [], "Speckled": Sess.Answer("s2_line") != "sharp" if Speckled is None else Speckled}
     Means, Why = CalPlaces(Sess, "glass")
     C1 = Sess.Micrometer("c1")
     if Means is None or C1 is None:
-        Cal["Why"]["K"] = Why or "answer c1_um"
+        Cal["Why"]["K"] = Why or "answer c1_um (step 7)"
     else:
         Ks = Calc.Spacing(C1, IDes, P["NGlass"]) / Means
         Cal["K"], Cal["KStd"] = float(Ks.mean()), float(Ks.std(ddof=1))
@@ -779,8 +844,9 @@ def Calibration(Sess):
     Means, Why = CalPlaces(Sess, "slab")
     N1 = Sess.Micrometer("n1")
     if Means is None or N1 is None:
-        Cal["Why"]["K1"] = Why or "answer n1_um"
+        Cal["Why"]["K1"] = Why or "answer n1_um (step 9)"
     else:
+        Means = Straight(Means, Cal.get("K", UmPerPx)) if Cal["Speckled"] else Means
         Cal["SlabPx"] = float(Means.mean())
         Cal["SlabRel"] = float(Means.std(ddof=1) / math.sqrt(len(Means)) / Cal["SlabPx"])
         Cal["K1"] = N1 / Cal["SlabPx"]
@@ -875,7 +941,10 @@ def FitHere(Sess, Img):
 
 
 def AutoExpose(Sess, Op, Cam):
-    """Halve the exposure until no line is saturated. Balance and linearity never come here."""
+    """Start from the session's exposure and halve it until no line is saturated. Balance and
+    linearity never come here."""
+    if Cam.Exposure != Sess.Data["setup"]["exposure"]:
+        Cam.SetExposure(Sess.Data["setup"]["exposure"])
     while IsCut(FitHere(Sess, Cam.Read()[0])):
         New = Shorter(Sess.Data["setup"]["backend"], Cam.Exposure)
         if New is None or not Cam.SetExposure(New):
@@ -948,15 +1017,142 @@ def NewFolder(Sess, Name):
             time.sleep(0.002)
 
 
+def LastSetup(Sess):
+    """When the light, the focus or the lens axis was last changed on purpose (steps 5 and 6)."""
+    return max([Run[0]["started"] for Run in map(Sess.Latest, ("balance", "align")) if Run], default="")
+
+
 def Ready(Sess, Name):
     """Refuse a series whose preparation is missing or out of date."""
-    Mark, Balance = Sess.Data["mark"], Sess.Latest("balance")
+    Mark, Balance, Aligned = Sess.Data["mark"], Sess.Latest("balance"), Sess.Latest("align")
     if Name == "balance" and not Sess.Data["side"]:
         raise GaugeError("The laser's side of the picture is not known yet. Run 'side' (doc step 2) first.")
+    if Name == "align" and not Balance:
+        raise GaugeError("Run 'balance' (doc step 5) first.")
+    if Name == "mark" and Sess.Answer("s2_line") != "sharp" and (
+            not Aligned or (Balance and Aligned[0]["started"] < Balance[0]["started"])):
+        raise GaugeError("The lens axis and the focus are not set for this balance yet. Run 'align' (doc step 6) first. "
+                         "Only a sharp electrode line (answer s2_line) does not need it.")
     if Series[Name]["Mark"] and not Mark:
         raise GaugeError("There is no height mark yet. Run 'mark' (doc step 6) first.")
-    if Series[Name]["Mark"] and Balance and Mark["set"] < Balance[0]["started"]:
-        raise GaugeError("The height mark is older than the last balance step. Run 'mark' (doc step 6) again.")
+    if Series[Name]["Mark"] and Mark["set"] < max(LastSetup(Sess), Sess.Data["side"] or ""):
+        raise GaugeError("The height mark is older than the last side, balance or align step. Run 'mark' (doc step 6) again.")
+
+
+class Skipped(Exception):
+    """The operator ended the alignment."""
+
+
+def AskSkip(Op, Text, Key):
+    if Op.Ask(Text + " Enter: ", Key).lower() == "skip":
+        raise Skipped
+
+
+def MoveRow(Sess, Op, Cam, Goal, Tol=4.0):
+    """Have the operator bring the top line to a picture row with the stage."""
+    while True:
+        Cam.Drop()
+        Fit = FitHere(Sess, Cam.Read()[0])
+        Off = Fit["top_row"] - Goal
+        if abs(Off) <= Tol:
+            return
+        Lift = LiftUm(Sess.Data["setup"], Goal, Fit["top_row"], Fit["slope_deg"])
+        Where = "no line found" if Off != Off else "it is on row %.0f, so stage %s by %.2f mm" % (
+            Fit["top_row"], "UP" if Lift > 0 else "DOWN", 1e-3 * abs(Lift))
+        AskSkip(Op, "  Turn the three stage screws together until the top line is on row %.0f (%s), then" % (Goal, Where),
+                ("row", Goal))
+
+
+def Align(Sess, Op, Cam, Shoot):
+    """Doc step 6 for a speckled electrode line: first the lens axis, then the focus, then both again.
+
+    With E the electrode line's distance from the lens axis and A how much nearer than the focus plane
+    its light seems to come from, S changes by E / U per mm of the camera's focus screw, and by
+    -(2 sin(I) A + |cos(2I) / cos(I)| E) / U per mm of stage height. Which way the screw goes and where
+    the lens axis is come out of the first test moves. Returns what was reached."""
+    Toward = 1.0 if Sess.Data["setup"]["top"] == "low" else -1.0        # Y counts from the top line to the electrode line
+    LensMm, SideMove = 1e-3 * LensUm, 2.0 * math.sin(Calc.Rad(IDes))
+    AxisMove = abs(math.cos(Calc.Rad(2 * IDes)) / math.cos(Calc.Rad(IDes)))
+    Got = {"ok": False, "axis_row": NaN, "center_mm": NaN, "um_per_mm": NaN, "focus_mm": NaN}
+    Way = 0.0                   # +1 or -1 once known: what one turn the FIRST way does to A
+    Count = 0
+
+    def Measure(Lift):
+        """S in um and the top line's place Y in mm."""
+        nonlocal Count
+        while True:
+            Cam.Drop()
+            AutoExpose(Sess, Op, Cam)
+            Count += 1
+            Good = [Row for Row in Shoot(Count, Lift) if Usable(Row)]
+            if len(Good) >= 2:
+                return (UmPerPx * float(np.mean([Number(Row["s_px"]) for Row in Good])),
+                        1e-3 * UmPerPx * Toward * float(np.median([Number(Row["top_row"]) for Row in Good])))
+            AskSkip(Op, "  The two lines cannot be fitted here. Turn the last screw back a little, then", ("retry", 0))
+
+    def Center():
+        """Put the electrode line on the lens axis. True if it was there at once."""
+        nonlocal Way
+        Old = None
+        for Try in range(8):
+            Turns = FocusStep
+            AskSkip(Op, "  Turn the camera's focus screw by %g turn. The way you turn now is called FIRST below. Then" % Turns
+                    if Old is None and not Way else "  Turn the focus screw by %g turn the FIRST way, then" % Turns, ("focus", Turns))
+            Plus = Measure(0.0)[0]
+            AskSkip(Op, "  Turn it by %g turn the OTHER way (past where it was), then" % (2 * Turns), ("focus", -2 * Turns))
+            Minus, Y = Measure(0.0)
+            AskSkip(Op, "  Turn it by %g turn the FIRST way, back to where it was, then" % Turns, ("focus", Turns))
+            Per = (Plus - Minus) / (2 * Turns * FocusTurnMm)            # um per mm = Way x E / U
+            if Old and abs(Y - Old[0]) > 0.5 * AxisTolMm:
+                Way = math.copysign(1.0, (Per - Old[1]) * (Y - Old[0]))
+            Far = 1e-3 * Per * LensMm                                   # Way x E, mm
+            Op.Say("  S changes by %+.1f um per mm of focus: the electrode line is %.2f mm off the lens axis (goal %.2f)."
+                   % (Per, abs(Far), AxisTolMm))
+            if abs(Far) <= AxisTolMm:
+                Got["center_mm"], Got["axis_row"] = Far * Way, 1e3 * Y * Toward / UmPerPx
+                return Try == 0
+            Goals = [1e3 * (Y - Sign * Far) * Toward / UmPerPx for Sign in ([Way] if Way else [1.0, -1.0])]
+            Goal = min(Goals, key=lambda Row: abs(Row - 0.5 * Height))
+            if not 0.05 * Height < Goal < 0.95 * Height:
+                raise GaugeError("The lens axis would be on picture row %.0f. Move the camera across the lines first." % Goal)
+            Old = (Y, Per)
+            MoveRow(Sess, Op, Cam, Goal)
+        raise GaugeError("The electrode line does not get onto the lens axis. Is S2 fixed, and is its line really speckled?")
+
+    def Focus():
+        """Set the focus. True if it was right at once."""
+        nonlocal Way
+        Old, Turned = None, 0.0
+        for Try in range(8):
+            Ends = []
+            for Lift in (AlignMm, -AlignMm):
+                MoveRow(Sess, Op, Cam, Got["axis_row"] - Toward * 1e3 * SideMove * Lift / UmPerPx)
+                Ends.append(Measure(Lift))
+            MoveRow(Sess, Op, Cam, Got["axis_row"])
+            Per = (Ends[0][0] - Ends[1][0]) * SideMove / (Ends[1][1] - Ends[0][1])      # um per mm of height
+            if Old is not None:
+                Way = math.copysign(1.0, (Old - Per) * Turned)
+            Away = -(1e-3 * Per * LensMm + AxisMove * Got["center_mm"]) / SideMove
+            Got["um_per_mm"], Got["focus_mm"] = Per, Away
+            Op.Say("  S changes by %+.1f um per mm of height (limit %.0f): the focus is %.2f mm off." % (Per, SlopeLimit, abs(Away)))
+            if abs(Per) <= SlopeLimit:
+                return Try == 0
+            Turned = -Away / ((Way or 1.0) * FocusTurnMm)
+            Old = Per
+            AskSkip(Op, "  Turn the camera's focus screw by %.2f turn the %s way, then"
+                    % (abs(Turned), "FIRST" if Turned > 0 else "OTHER"), ("focus", Turned))
+            MoveRow(Sess, Op, Cam, Got["axis_row"])
+        raise GaugeError("The focus does not settle. Is S2 fixed, and is its line really speckled?")
+
+    try:
+        for _ in range(3):
+            if Center() & Focus():
+                break
+        Got["ok"] = abs(Got["center_mm"]) <= AxisTolMm and abs(Got["um_per_mm"]) <= SlopeLimit
+        Op.Say("  Aligned. Clamp the camera sled now, and do not touch the focus screw again.")
+    except Skipped:
+        Op.Say("  Left unfinished. The summary will hold this against a go.")
+    return Got
 
 
 def RunSeries(Sess, Name, Op, Cam, Exposures=None, TimesMs=None, MaxFrames=None):
@@ -992,11 +1188,35 @@ def RunSeries(Sess, Name, Op, Cam, Exposures=None, TimesMs=None, MaxFrames=None)
         with open(Folder / "frames.csv", "w", newline="", encoding="utf-8") as Handle:
             Out = csv.writer(Handle)
             Out.writerow(Columns)
-            for Place, (Prompt, Frames, Lift) in enumerate(Spec["Places"]):
+            def Shoot(Place, Lift, Take=1):
+                """Take, save and fit one place's frames; returns their CSV rows."""
+                Mine, Frames = [], Spec["Places"][0 if Name == "align" else Place - 1][1]
+                for Frame in range(min(Frames, MaxFrames or Frames)):
+                    Img, Chroma = Cam.Read()
+                    Meta["chroma"] = [min(Meta["chroma"][0], Chroma[0]), max(Meta["chroma"][1], Chroma[1])]
+                    File = "p%02d%s_f%02d.png" % (Place, "" if Take == 1 else "_take%d" % Take, Frame + 1)
+                    SavePng(Folder / File, Img)
+                    Fit = Judge(FitHere(Sess, Img), UmPerSPx, Meta["nominal_um"], Meta["ratio"])
+                    Row = dict(Fit, series=Name, sample=Spec["Sample"], step=Spec["Step"], place=Place, lift_mm=Lift,
+                               frame=Frame + 1, file=File, time=Now(), exposure=Cam.Exposure, height_ok=HeightOk,
+                               exposure_ms=float(TimesMs[Place - 1] if Name == "linearity" else
+                                                 ExposureMs(Setup["backend"], Cam.Exposure)))
+                    Mine.append({Key: Cell(Row[Key]) for Key in Columns})
+                Op.Say("  " + PlaceLine(Meta, Mine))
+                return Mine
+
+            def Keep(Mine):
+                Out.writerows([Row[Key] for Key in Columns] for Row in Mine)
+                Handle.flush()
+                return Mine
+
+            if Name == "align":
+                Meta["align"] = Align(Sess, Op, Cam, lambda Place, Lift: Keep(Shoot(Place, Lift)))
+            for Place, (Prompt, Frames, Lift) in enumerate(Spec["Places"] if Name != "align" else (), 1):
                 if Prompt:
-                    Op.Ask(Prompt + " Enter: ", (Name, Place))
-                if Name == "linearity" and Place > 0 and not Cam.SetExposure(Exposures[Place]):
-                    NotTaken.append("EXPOSURE %g was refused by the camera" % Exposures[Place])
+                    Op.Ask(Prompt + " Enter: ", (Name, Place - 1))
+                if Name == "linearity" and Place > 1 and not Cam.SetExposure(Exposures[Place - 1]):
+                    NotTaken.append("EXPOSURE %g was refused by the camera" % Exposures[Place - 1])
                     Op.Say("  WARNING: " + NotTaken[-1])
                 Take = 1
                 while True:
@@ -1004,33 +1224,19 @@ def RunSeries(Sess, Name, Op, Cam, Exposures=None, TimesMs=None, MaxFrames=None)
                         HeightOk = int(Settle(Sess, Op, Cam, Lift))
                     else:
                         Cam.Drop()
-                        if Spec["Mark"] or Name == "side":
+                        if Spec["Mark"] or Name in ("side", "mark"):
                             AutoExpose(Sess, Op, Cam)
-                    Lift0, Mine = Lift, []
-                    for Frame in range(min(Frames, MaxFrames or Frames)):
-                        Img, Chroma = Cam.Read()
-                        Meta["chroma"] = [min(Meta["chroma"][0], Chroma[0]), max(Meta["chroma"][1], Chroma[1])]
-                        File = "p%02d%s_f%02d.png" % (Place + 1, "" if Take == 1 else "_take%d" % Take, Frame + 1)
-                        SavePng(Folder / File, Img)
-                        Fit = Judge(FitHere(Sess, Img), UmPerSPx, Meta["nominal_um"], Meta["ratio"])
-                        Row = dict(Fit, series=Name, sample=Spec["Sample"], step=Spec["Step"], place=Place + 1, lift_mm=Lift,
-                                   frame=Frame + 1, file=File, time=Now(), exposure=Cam.Exposure, height_ok=HeightOk,
-                                   exposure_ms=float(TimesMs[Place] if Name == "linearity" else
-                                                     ExposureMs(Setup["backend"], Cam.Exposure)))
-                        Mine.append({Key: Cell(Row[Key]) for Key in Columns})
-                    Op.Say("  " + PlaceLine(Meta, Mine))
+                    Lift0, Mine = Lift, Shoot(Place, Lift, Take)
                     if Name == "linearity" or Spec["Sample"] not in MustRead or sum(map(Usable, Mine)) >= 0.5 * len(Mine):
                         break
                     Text = Op.Ask("  No reading there. Clean the sample or put it on again (laser off), then 'r' takes "
                                   "this place again. Enter keeps it as lost: ", (Name, "retake"))
                     if Text.lower() != "r":
                         break
-                    Meta["retakes"].append("place %d, take %d: %s" % (Place + 1, Take, Mine[0]["reason"]))
+                    Meta["retakes"].append("place %d, take %d: %s" % (Place, Take, Mine[0]["reason"]))
                     WriteMeta(Folder, Meta)
                     Take += 1
-                for Row in Mine:
-                    Out.writerow([Row[Key] for Key in Columns])
-                Handle.flush()
+                Keep(Mine)
         After = Meta["controls_after"] = Cam.ReadBack()
         Late = [Line for Line in Cam.Check(Cam.Exposure, After) if Line not in NotTaken]
     finally:
@@ -1053,19 +1259,26 @@ def RunSeries(Sess, Name, Op, Cam, Exposures=None, TimesMs=None, MaxFrames=None)
     for Line in SeriesReport(Meta, Rows):
         Op.Say("  " + Line)
     # These answers belong to this run: the ones of an earlier run go
-    for Key in Spec["After"] + (("balance_best",) if Name == "balance" else ()):
+    Missed = Name in ("balance", "mark") and Electrode(Meta, Rows)[0] is False
+    for Key in Spec["After"] + (("balance_best",) if Name == "balance" or Missed else ()):
         Sess.Data["answers"].pop(Key, None)
     Sess.Save()
     AskOpen(Sess, Op, Spec["After"])
-    if Name == "balance" and not Electrode(Meta, Rows)[0]:
+    if Missed:
         Op.Say("  G3's limit is missed: " + Electrode(Meta, Rows)[1])
         AskOpen(Sess, Op, ("balance_best",))
+    Meta["answers"] = {Key: Sess.Answer(Key) for Key in Spec["Ask"] + Spec["After"]}
+    if Name in ("balance", "mark"):
+        Meta["answers"]["balance_best"] = Sess.Answer("balance_best")
+    WriteMeta(Folder, Meta)
     Op.Say("Saved in %s" % Folder)
     return Folder
 
 
 def WriteMeta(Folder, Meta):
-    (Folder / "series.json").write_text(json.dumps(Meta, indent=1), encoding="utf-8")
+    Temp = Folder / "series.tmp"
+    Temp.write_text(json.dumps(Meta, indent=1), encoding="utf-8")
+    os.replace(Temp, Folder / "series.json")
 
 
 def FindSide(Sess, Op, Rows):
@@ -1104,6 +1317,9 @@ def Refit(Sess, Folder, Use=False):
     if Use:
         Meta["setup"].update({Key: Sess.Data["setup"][Key] for Key in ("top", "roi")})
         Meta["ratio"] = ExpectedRatio(Sess, Meta["series"])
+        Meta["nominal_um"] = Nominal(Sess, Meta["sample"])
+        Meta["um_per_s_px"], Meta["route"] = Factor(Sess, Meta["sample"], Calibration(Sess))
+        Meta["mark"] = Sess.Data["mark"] if Series[Meta["series"]]["Mark"] else Meta["mark"]
     for Row in Rows:
         Fit = FitFrame(LoadPng(Folder / Row["file"]), Meta["want_cols"], Meta["setup"]["top"], Meta["setup"]["roi"])
         Fit = Judge(Fit, Meta["um_per_s_px"], Meta["nominal_um"], Meta["ratio"])
@@ -1139,6 +1355,8 @@ class Readings:
         NominalUm = Nominal(Sess, Series[Name]["Sample"])
         self.Place = np.array([int(Row["place"]) for Row in self.Rows])
         self.Px = np.array([Number(Row["s_px"]) if Usable(Row) else NaN for Row in self.Rows])
+        if Cal["Speckled"] and Series[Name]["Sample"] in OverElectrode:
+            self.Px = Straight(self.Px, Cal.get("K", UmPerPx))
         self.D = np.array([X if InWindow(X, NominalUm) else NaN for X in self.Px * self.UmPerSPx])
         self.Groups = [self.D[self.Place == K] for K in sorted(set(self.Place))]
         self.Lost = sum(np.isfinite(G).sum() < 0.5 * len(G) for G in self.Groups)
@@ -1180,14 +1398,14 @@ def PlaceLine(Meta, Mine):
 
 def SeriesReport(Meta, Rows):
     """The lines printed after a series, below the ones of its places."""
-    if Meta["series"] == "side":
+    if Meta["series"] in ("side", "align"):
         return []
     Lines = ["D by %s." % Meta["route"]]
     if Meta["series"] == "linearity":
         Lines.append("Linearity %s: %s" % Linearity(Meta, Rows))
     if Meta["series"].startswith("focus"):
-        Lines.append("Stage by the lines' shift: %s mm from the mark." % ", ".join(
-            "%+.3f" % H[1] for H in FocusHeights(Meta, Rows)))
+        Lines.append("Stage by the lines' shift: %s mm from the first height." % ", ".join(
+            "%+.3f" % Lift for Lift in FocusSpots(Meta, Rows)[1].mean(axis=1)))
     Extra = [Row["other_lines_px"].split()[0] for Row in Rows if Row["other_lines_px"]]
     if Meta["series"] == "s4":
         Near = np.nanmean([Number(Row["s_px"]) for Row in Rows])
@@ -1217,30 +1435,47 @@ def Linearity(Meta, Rows):
 
 
 def Electrode(Meta, Rows):
-    """G3 on the balance series: (whether it is met, the numbers). Only the top line must be
-    unsaturated; a few stuck pixels do not count."""
-    Part = float(np.median([np.nan_to_num(Number(Row["electrode_peak"])) for Row in Rows])) / FullScale
-    Ms = Number(Rows[0]["exposure_ms"])
-    TopCut = sum(IsCut(Row, "cols_top_saturated") for Row in Rows) > 0.5 * len(Rows)
-    return (Part >= Limits["G3Part"] and Ms <= Limits["G3Ms"] and not TopCut,
-            "electrode line at %.0f %% of full scale (limit %.0f) at %.3g ms (limit %.0f), top line %s"
-            % (100 * Part, 100 * Limits["G3Part"], Ms, Limits["G3Ms"], "SATURATED" if TopCut else "not saturated"))
+    """G3 on S2's balance or mark frames: (True, False, or None if saturation hides it, the numbers).
+    Only a pair of lines inside the window counts: another bright line is not the electrode's."""
+    Ms, Half = Number(Rows[0]["exposure_ms"]), 0.5 * len(Rows)
+    TopCut, AnyCut = [sum(IsCut(Row, Key) for Row in Rows) > Half for Key in ("cols_top_saturated", "cols_saturated")]
+    if AnyCut:
+        return None, "the %s line is SATURATED at %.3g ms, so turn the laser down and run balance again" % (
+            "top" if TopCut else "electrode", Ms)
+    Part = float(np.median([Number(Row["electrode_peak"]) if IsOk(Row) else 0.0 for Row in Rows])) / FullScale
+    Text = "electrode line at %.0f %% of full scale (limit %.0f) at %.3g ms (limit %.0f), nothing saturated" % (
+        100 * Part, 100 * Limits["G3Part"], Ms, Limits["G3Ms"])
+    if sum(map(IsOk, Rows)) < Half:
+        Text = "no electrode line one layer down (%s)" % next(Row["reason"] for Row in Rows if not IsOk(Row))
+    return Part >= Limits["G3Part"] and Ms <= Limits["G3Ms"], Text
 
 
-def FocusHeights(Meta, Rows):
-    """For each stage height of a focus sweep: (asked mm, measured mm from the first height, mean S px)."""
-    Row0, Out = None, []
-    for Lift in dict.fromkeys(Row["lift_mm"] for Row in Rows):
+def ElectrodeRun(Sess):
+    """The run G3 is judged on: the height mark's, taken after the focus was set, if it is newer than
+    the balance; else the balance itself. The light is the same, but a line out of focus is dimmer."""
+    Balance, Mark = Sess.Latest("balance"), Sess.Latest("mark")
+    return Mark if Balance and Mark and Mark[0]["started"] > Balance[0]["started"] else Balance
+
+
+def FocusSpots(Meta, Rows):
+    """A focus sweep as arrays of [height, spot]: (heights asked in mm, measured lift of each spot from
+    its first height in mm, S in px). The same spots are read at every height."""
+    Asked = list(dict.fromkeys(Row["lift_mm"] for Row in Rows))
+    Row0, Lifts, S = None, [], []
+    for Lift in Asked:
         Mine = [Row for Row in Rows if Row["lift_mm"] == Lift]
-        RowNow, Slope = [float(np.nanmedian([Number(Row[Key]) for Row in Mine])) for Key in ("top_row", "slope_deg")]
-        Row0 = RowNow if Row0 is None else Row0
-        Out.append((float(Lift), 1e-3 * LiftUm(Meta["setup"], RowNow, Row0, Slope), float(np.mean(PlaceMeans(Mine)))))
-    return Out
+        Spots = [[Row for Row in Mine if Row["place"] == Place] for Place in dict.fromkeys(Row["place"] for Row in Mine)]
+        Tops = [[float(np.median([Number(Row[Key]) for Row in Spot])) for Key in ("top_row", "slope_deg")] for Spot in Spots]
+        Row0 = Row0 or [Top[0] for Top in Tops]
+        Lifts.append([1e-3 * LiftUm(Meta["setup"], Top[0], First, Top[1]) for Top, First in zip(Tops, Row0)])
+        S.append(PlaceMeans(Mine))
+    return np.array([float(Lift) for Lift in Asked]), np.array(Lifts), np.array(S)
 
 
 def SlabIndex(Sess, Cal):
     """(n, its 1 sigma) of slab N1 from the glass scale K (doc section 9 (a)); None if not there.
-    The uncertainty holds the slab's thickness, the glass scale and the spots' scatter."""
+    The uncertainty holds the slab's thickness, the glass scale, the spots' scatter and, for a speckled
+    electrode line, what its correction leaves."""
     N1, Err = Sess.Micrometer("n1"), Sess.MicrometerErr("n1")
     if not (N1 and Err and "SlabPx" in Cal and "KRel" in Cal):
         return None
@@ -1252,7 +1487,9 @@ def SlabIndex(Sess, Cal):
         Mid = 0.5 * (Lo + Hi)
         Lo, Hi = (Mid, Hi) if Calc.Gain(IDes, Mid) > G else (Lo, Mid)
     N = 0.5 * (Lo + Hi)
-    Rel = math.sqrt((Err / N1) ** 2 + Cal["KRel"] ** 2 + Cal["SlabRel"] ** 2)
+    # What the deep electrode correction leaves: the electrode's lobe, and the lens axis from step 6
+    Left = math.hypot(P["LobeRad"], 1e3 * AxisTolMm / LensUm) * Calc.Nearer(IDes, N) / Calc.Gain(IDes, N) if Cal["Speckled"] else 0.0
+    Rel = math.sqrt((Err / N1) ** 2 + Cal["KRel"] ** 2 + Cal["SlabRel"] ** 2 + Left ** 2)
     return N, N * math.cos(Calc.InnerAngle(IDes, N)) ** 2 * Rel
 
 
@@ -1261,13 +1498,13 @@ def Verdict(Good):
 
 
 def Focus(Sess, Cal):
-    """G9: (verdict, numbers). S against the measured lift is a straight line over the three heights;
-    its slope times the budget's height error is the judged change."""
+    """G9: (verdict, numbers). For each spot, S against the measured lift is a straight line over the
+    three heights. The mean slope of the spots times the budget's height error is the judged change."""
     Good, Moved, Text = True, True, []
     for Name in ("focus-s2", "focus-n1"):
-        Heights3 = np.array(FocusHeights(*Sess.Latest(Name)))
-        Asked, Lift, S = Heights3[:, 0], Heights3[:, 1], Heights3[:, 2] * Cal.get("K", UmPerPx)
-        if np.max(np.abs(Lift - Asked)) > SweepTolMm:
+        Asked, Lifts, S = FocusSpots(*Sess.Latest(Name))
+        S, Lift = S * Cal.get("K", UmPerPx), Lifts.mean(axis=1)
+        if not np.max(np.abs(Lift - Asked)) <= SweepTolMm:
             Moved = False
             Text.append("%s: the stage moved %+.2f and %+.2f mm, not +-%.1f" % (Name, Lift[1], Lift[2], SweepMm))
             continue
@@ -1275,41 +1512,97 @@ def Focus(Sess, Cal):
             Good = False
             Text.append(Name + ": a spot gave no two good lines")
             continue
-        Change = abs(float(np.polyfit(Lift, S, 1)[0])) * HeightErrMm
-        Limit = Limits["G9Um"] if Name == "focus-s2" else Limits["G9Part"] * S[0]
+        Slope = float(np.mean([np.polyfit(Lifts[:, K], S[:, K], 1)[0] for K in range(S.shape[1])]))
+        Change = abs(Slope) * HeightErrMm
+        Limit = Limits["G9Um"] if Name == "focus-s2" else Limits["G9Part"] * float(S[0].mean())
         Good = Good and Change <= Limit
-        Text.append("%s: S changes by %.2f um for %.2f mm of height (limit %.2f); at the sweep's ends %+.2f and %+.2f um"
-                    % (Name, Change, HeightErrMm, Limit, S[1] - S[0], S[2] - S[0]))
+        Line = "%s: S changes by %+.1f um per mm of height, %.2f um for %.2f mm (limit %.2f); at the sweep's ends %+.2f and %+.2f um" % (
+            Name, Slope, Change, HeightErrMm, Limit, (S[1] - S[0]).mean(), (S[2] - S[0]).mean())
+        if S.shape[1] > 1:
+            # What is left after each spot's own thickness and each height's mean are taken out
+            Left = S - S.mean(axis=0) - S.mean(axis=1)[:, None] + S.mean()
+            Scatter = math.sqrt(float(np.sum(Left ** 2)) / ((S.shape[0] - 1) * (S.shape[1] - 1)))
+            Line += "; the spots scatter by %.2f um (%.2f expected)" % (Scatter, SpeckleUm)
+            if Scatter > 2.0 * SpeckleUm:
+                Line += ": UNEVEN FILM OR SPECKLE, not focus alone"
+        Text.append(Line)
     return "FAIL" if not Good else "PASS" if Moved else "NOT RUN", "; ".join(Text)
 
 
+def LostFrames(Sess, Part=0.0):
+    """A line for each series on two lines that lost more than this part of its frames."""
+    Out = []
+    for Name in Series:
+        Run = Sess.Latest(Name)
+        if Run and Run[0]["sample"] in MustRead:
+            Lost = sum(not Usable(Row) for Row in Run[1])
+            if Lost > Part * len(Run[1]):
+                Out.append("%s: %d of %d frames gave no two good lines" % (StepOf(Name), Lost, len(Run[1])))
+    return Out
+
+
 def Doubts(Sess):
-    """What stands against a GO although the criteria pass."""
-    Out, Setup, Balance = [], Sess.Data["setup"], Sess.Latest("balance")
+    """What stands against a GO although the criteria pass, each with the step that clears it."""
+    Out, Setup, Mark, Last = LostFrames(Sess, LostPart), Sess.Data["setup"], Sess.Data["mark"], LastSetup(Sess)
     Run = Sess.Latest("linearity")
     if not Run or Linearity(*Run)[0] != "PASS":
-        Out.append("the linearity sweep (step 3) has %s" % ("not passed" if Run else "not run"))
+        Out.append("%s has not %s" % (StepOf("linearity"), "passed" if Run else "run"))
+    if Sess.Answer("s2_line") != "sharp":
+        Run = Sess.Latest("align")
+        if not Run or not Run[0]["align"]["ok"]:
+            Out.append("%s %s" % (StepOf("align"), "was left unfinished" if Run else "has not run"))
     for Name in Series:
         Run = Sess.Latest(Name)
         if not Run:
             continue
         Meta, Rows = Run
-        Out += ["series %s: %s" % (Name, Line) for Line in Meta["not_taken"]]
+        Out += ["%s: %s" % (StepOf(Name), Line) for Line in Meta["not_taken"]]
         if any(Row["height_ok"] == "0" for Row in Rows):
-            Out.append("series %s was taken off the height mark" % Name)
-        if Balance and Series[Name]["Mark"] and Meta["started"] < Balance[0]["started"]:
-            Out.append("series %s is older than the last balance step" % Name)
-        Out += ["series %s was taken with %s %s, now %s" % (Name, Key, Meta["setup"][Key], Setup[Key])
+            Out.append(StepOf(Name) + " was taken off its height")
+        if Series[Name]["Mark"] and Meta["started"] < Last:
+            Out.append(StepOf(Name) + " is older than the last balance or align step")
+        elif Series[Name]["Mark"] and abs(Meta["mark"]["top_row"] - Mark["top_row"]) > MarkPx:
+            Out.append(StepOf(Name) + " was taken on another height mark")
+        Out += ["%s was taken with %s %s, now %s" % (StepOf(Name), Key, Meta["setup"][Key], Setup[Key])
                 for Key in ("gain", "gamma", "sharpness") if Meta["setup"][Key] != Setup[Key]]
         if Name not in ("side", "linearity"):
-            Out += ["series %s was fitted with %s %s, now %s: use 'refit --use'" % (Name, Key, Meta["setup"][Key], Setup[Key])
+            Out += ["%s was fitted with %s %s, now %s: use 'refit --use'" % (StepOf(Name), Key, Meta["setup"][Key], Setup[Key])
                     for Key in ("top", "roi") if Meta["setup"][Key] != Setup[Key]]
     return Out
 
 
+def BalanceTries(Sess):
+    """One line for every finished balance run, so that repeated tries stay visible."""
+    Out = []
+    for Folder in sorted(Sess.Folder.glob("balance_[0-9]*")):
+        Meta = ReadMeta(Folder)
+        if Meta and Meta["complete"]:
+            Rows, Said = ReadRows(Folder / "frames.csv"), Meta["answers"]
+            Good, Text = Electrode(Meta, Rows)
+            Ratios = [Number(Row["ratio"]) for Row in Rows if Usable(Row)]
+            Out.append("balance try %d: %s; %s; ratio %s; tilt %s, polarizer %s, laser %s deg%s" % (
+                len(Out) + 1, {True: "met", False: "missed", None: "open"}[Good], Text, "%.2f" % np.median(Ratios) if Ratios else "none",
+                Said["tilt_deg"], Said["polarizer_deg"], Said["laser_deg"],
+                "" if Good is not False else "; best reachable: %s" % {True: "yes", False: "no", None: "not said"}[Said["balance_best"]]))
+    return Out
+
+
 def Criteria(Sess):
-    """G1 to G9 of the doc as {name: (PASS, FAIL or NOT RUN, why)}, and the calibration."""
-    Cal, Out = Calibration(Sess), {}
+    """G1 to G9 of the doc as {name: (PASS, FAIL or NOT RUN, why)}, and the calibration. While nobody
+    has said whether the electrode lines are sharp or speckled, both are judged, and a result that
+    depends on it is NOT RUN."""
+    Kinds = {"sharp": (False,), "speckled": (True,)}.get(Sess.Answer("s2_line"), (True, False))
+    Out, Cal = CriteriaFor(Sess, Kinds[0])
+    for Name, (State, Text) in (CriteriaFor(Sess, Kinds[1])[0] if len(Kinds) > 1 else {}).items():
+        if State != Out[Name][0]:
+            Out[Name] = ("NOT RUN", "depends on S2's electrode line (answer s2_line, step 5). Speckled: %s, %s. Sharp: %s, %s"
+                         % (Out[Name] + (State, Text)))
+    return Out, Cal
+
+
+def CriteriaFor(Sess, Speckled):
+    """Criteria for one kind of electrode line."""
+    Cal, Out = Calibration(Sess, Speckled), {}
     Has = {Name: Sess.Latest(Name) is not None for Name in Series}
 
     def Need(Name, *Pairs):
@@ -1320,10 +1613,11 @@ def Criteria(Sess):
         return bool(Missing)
 
     def Ran(Name):
-        return Has[Name], "series " + Name
+        return Has[Name], StepOf(Name)
 
     def Said(Key):
-        return Sess.Answer(Key) is not None, "answer " + Key
+        Step = next(Spec["Step"] for Spec in Series.values() if Key in Spec["Ask"] + Spec["After"])
+        return Sess.Answer(Key) is not None, "answer %s (step %d)" % (Key, Step)
 
     def Known(Which):
         """K or K1, with what it still needs."""
@@ -1349,15 +1643,17 @@ def Criteria(Sess):
                          % (A.Std(), Limits["G2PlacementUm"], B.Std(), Limits["G2StaticUm"]))
 
     if not Need("G3", Ran("balance")):
-        Meta, Rows = Sess.Latest("balance")
+        Meta, Rows = ElectrodeRun(Sess)
         Good, Text = Electrode(Meta, Rows)
         Open = [Line for Line in Meta["not_taken"] if "EXPOSURE" in Line or "NOT CHECKED" in Line]
         if Open:
             Out["G3"] = ("NOT RUN", "%s; but %s" % (Text, Open[0]))
+        elif Good is None:
+            Out["G3"] = ("NOT RUN", Text)
         elif Good or Sess.Answer("balance_best"):
             Out["G3"] = (Verdict(Good), Text)
         else:
-            Out["G3"] = ("NOT RUN", Text + "; not the best light and balance yet, so run balance again")
+            Out["G3"] = ("NOT RUN", Text + "; not the best light, balance and focus yet, so run balance or align again")
 
     if not Need("G4", Known("K1"), Ran("placements"), Said("s2_ref_um"),
                 Said("s2_ref_err_um")):
@@ -1408,7 +1704,7 @@ def Criteria(Sess):
 
     if not Need("G8", Known("K"), Known("K1"), *[
             Pair for Which in ("c1", "n1") for Pair in (
-                (len(Sess.Answer(Which + "_um") or ()) != 1, "a second micrometer reading in " + Which + "_um"),
+                (len(Sess.Answer(Which + "_um") or ()) != 1, "a second micrometer reading in %s_um (step %d)" % (Which, 7 if Which == "c1" else 9)),
                 Said(Which + "_own_err_um"))]):
         Index = SlabIndex(Sess, Cal)
         if Index is None or Index[0] != Index[0]:
@@ -1416,6 +1712,9 @@ def Criteria(Sess):
         else:
             Out["G8"] = (Verdict(Index[1] <= Limits["G8Index"]), "N1 gives n = %.4f +- %.4f (limit %.3f)"
                          % (Index[0], Index[1], Limits["G8Index"]))
+            if Speckled:
+                Out["G8"] = (Out["G8"][0], Out["G8"][1] + "; %.4f without the correction for a speckled electrode"
+                             % SlabIndex(Sess, Calibration(Sess, False))[0])
 
     if not Need("G9", Ran("focus-s2"), Ran("focus-n1")):
         Out["G9"] = Focus(Sess, Cal)
@@ -1438,6 +1737,9 @@ def Summary(Sess):
             R = Readings(Sess, "placements", Cal, Route)
             if np.isfinite(R.D).any():
                 Lines.append("S2 placements: %.2f um by %s" % (R.Mean(), R.Route))
+                if Cal["Speckled"]:
+                    Raw = Readings(Sess, "placements", Calibration(Sess, False), Route)
+                    Lines[-1] += "; %.2f um without the correction for a speckled electrode" % Raw.Mean()
         if not Sess.Answer("film_index"):
             Lines.append("Route 2 needs film_index from a refractometer. With N1's index it only repeats route 1's number.")
     Run = Sess.Latest("linearity")
@@ -1446,6 +1748,11 @@ def Summary(Sess):
     for Name in Series:
         Run = Sess.Latest(Name)
         Lines += ["Taken again, series %s: %s" % (Name, Line) for Line in (Run[0]["retakes"] if Run else ())]
+    Lines += LostFrames(Sess)
+    Tries = BalanceTries(Sess)
+    Lines += ["Tries of step 5: %d" % len(Tries)] + ["  " + Line for Line in Tries]
+    if Sess.Answer("s2_line") not in ("sharp", "speckled"):
+        Lines.append("WARNING: it is not known whether S2's electrode line is sharp or speckled (set s2_line=...). Both are judged.")
     Open = Doubts(Sess)
     Lines += ["", *["%s  %-7s  %s" % (Name, Gs[Name][0], Gs[Name][1]) for Name in sorted(Gs)], ""]
     State = {Name: Pair[0] for Name, Pair in Gs.items()}
@@ -1461,7 +1768,7 @@ def Summary(Sess):
                      "speckle: try the LED and slit before deciding.")
     else:
         Lines.append("NO DECISION YET. A go needs G1, G2, G3, G6, G7 and G9 to pass and nothing in doubt.")
-        Lines += ["  %s: %s" % (Name, State[Name]) for Name in GoNeeds if State[Name] != "PASS"]
+        Lines += ["  %s: %s, %s" % (Name, *Gs[Name]) for Name in GoNeeds if State[Name] != "PASS"]
     if Open:
         Lines += ["In doubt, to be cleared before a go:"] + ["  " + Line for Line in Open]
     return Lines
@@ -1577,21 +1884,22 @@ class FakeDevice:
         self.Px = 6.2               # the true um per px, which the script has to find out
         self.Lines, self.Diffuse, self.Lift, self.Power, self.Drift = [(50.0, 1.0)], False, 0.0, 1.0, 0.0
         self.Upside, self.Clip = False, FullScale
+        self.Base, self.Focus, self.AxisRow = 0.0, 0.12, 460.0     # stage zero and focus error in mm, the lens axis
         self.Seen, self.Light = None, None
 
     def Render(self):
-        """Rows as a lens of object distance U sees them. A beam parallel to the axis lands where it
-        crosses the focus plane. A diffuse line that sits Away from that plane is drawn toward the
-        axis (the picture's middle row) by Away / U."""
-        U = 1000.0 * Calc.ThinLens(P["LensF"], P["Mag"])[0]
-        Rise = 1000.0 * self.Lift
-        Top = -2.0 * math.sin(Calc.Rad(IDes)) * Rise + (380.0 - 0.5 * Height) * self.Px
-        Away = -Rise * math.cos(Calc.Rad(2 * IDes)) / math.cos(Calc.Rad(IDes))
+        """Rows as the calculator's SpeckleSpacing() has them: the top line and a specular second line
+        are beams parallel to the lens axis; a speckled electrode line is seen scaled about the axis."""
+        Rise = self.Base + self.Lift
+        Top = (380.0 - self.AxisRow) * self.Px - 2000.0 * math.sin(Calc.Rad(IDes)) * Rise          # from the axis, um
+        Focus = 1000.0 * (self.Focus + Rise * math.cos(Calc.Rad(2 * IDes)) / math.cos(Calc.Rad(IDes)))
         Lines = [(0.0, 1.0)]
         for S, Power in self.Lines:
-            Y = Top + S + self.Drift
-            Lines.append((((Y / (1.0 + Away / U) if self.Diffuse else Y) - Top) * UmPerPx / self.Px, Power))
-        Row = 0.5 * Height + Top / self.Px
+            S += self.Drift
+            if self.Diffuse:
+                S = Calc.SpeckleSpacing(S / Calc.Gain(IDes, 1.476), IDes, 1.476, LensUm, Top, Focus)
+            Lines.append((S * UmPerPx / self.Px, Power))
+        Row = self.AxisRow + Top / self.Px
         Peak = self.Power * 1000.0 * 2.0 ** self.Now["EXPOSURE"] / 7.8125 * 0.8
         if self.Seen != (Lines, Row, Peak):
             self.Seen, self.Light = (Lines, Row, Peak), Scene(Lines, 1.5, Row, 610.0, Peak)
@@ -1654,6 +1962,7 @@ class FakeOperator:
     def __init__(self, Device, Answers):
         self.Device, self.Answers, self.Said, self.Asked, self.Jitter = Device, Answers, [], [], 0.15
         self.Tilt, self.Laser, self.Wander, self.Stuck, self.Hide = 0.0, 0.2, 0.0, False, []
+        self.Sharp, self.Glare = False, None
         G, F = Calc.Gain(IDes, P["NGlass"]), Calc.Gain(IDes, 1.476)
         self.Samples = {"C1": [(171.3 * G, 0.9)], "C2": [(101.2 * G, 0.9)], "N1": [(1003.0 * F, 0.8)], "card": [],
                         "S2": [(69.0 * F, 0.8)], "S4": [(70.5 * F, 0.8), (141.0 * F, 0.3)], "S1": [(71.0 * F, 0.1)],
@@ -1669,6 +1978,14 @@ class FakeOperator:
         if not isinstance(Key, tuple):
             return self.Answers.get(Key, "")
         Name, Place = Key
+        if Name == "focus":                             # the screw's first way happens to pull the focus back
+            D.Focus -= Place * FocusTurnMm
+            return ""
+        if Name == "row":
+            Row = Height - 1 - Place if D.Upside else Place
+            D.Base, D.Lift = (380.0 - Row) * D.Px / (2000.0 * math.sin(Calc.Rad(IDes))), 0.0
+            D.Drift = D.Rng.normal(0.0, SpeckleUm)      # the lines sit on another piece of speckle
+            return ""
         if Name == "height":
             Dark = D.Power < 0.01
             D.Lift = 0.0 if self.Stuck else Place
@@ -1677,12 +1994,14 @@ class FakeOperator:
             Dirty, D.Lines = not D.Lines, self.Samples[Series[Name]["Sample"]]
             return "r" if Dirty else ""         # cleaned; a second try would not help anything else
         Sample, Lift = Series[Name]["Sample"], Series[Name]["Places"][Place][2]
-        D.Lines, D.Diffuse = self.Samples[Sample], Sample not in GlassSamples
+        D.Lines, D.Diffuse = self.Samples[Sample], Sample in OverElectrode and not self.Sharp
         if (Name, Place) in self.Hide:                  # dirt: one line only, until it is taken again
             D.Lines = []
         D.Drift = 0.0 if Name in ("static", "balance", "mark", "side") else D.Rng.normal(0.0, self.Jitter)
         D.Drift += self.Wander * Lift
         D.Power = self.Laser if Name == "linearity" else self.Bright.get(Sample, 1.0)
+        if self.Glare == Place and Name == "placements":
+            D.Power = 3.0
         if Name == "side":
             D.Lift = SweepMm * Place
         elif Name.startswith("focus"):
@@ -1746,6 +2065,13 @@ def FitTests(Check):
     Few.Groups = [Draw.normal(Draw.normal(0.0, 0.8), 0.6, 5) for _ in range(4000)]
     Check("std of one frame: 0.8 between places and 0.6 inside give 1.0", abs(Few.Std() - 1.0) < 0.03, "%.3f" % Few.Std())
 
+    U = LensUm
+    Seen = [Calc.SpeckleSpacing(D, IDes, P["NFilm"], U) / UmPerPx for D in (70.0, 1000.0)]
+    Fixed = [float(Straight(X, UmPerPx)) for X in Seen]
+    Raw, Right = 1000.0 * Seen[0] / Seen[1], 1000.0 * Fixed[0] / Fixed[1]
+    Check("route 1 with a speckled electrode needs the correction", abs(Raw - 69.34) < 0.01 and abs(Right - 70.0) < 0.02,
+          "70 um reads %.2f without it, %.2f with it" % (Raw, Right))
+
     # Without speckle
     Errors("no interference, 1:1", [(SPx, FitFrame(Picture(Rng, [(0, 1), (STrue, 1)]), WantCols)) for _ in range(5)])
     Errors("specular electrode, 16 phases, 1:1", [(SPx, FitFrame(Picture(
@@ -1785,6 +2111,16 @@ def FitTests(Check):
     Img[380, 640] = FullScale
     Fit = FitFrame(Img, WantCols)
     Check("a stuck pixel is not a saturated line", Fit["state"] == "ok" and Fit["cols_saturated"] == 1 and not IsCut(Fit))
+    Wide = []
+    for K in range(6):
+        One, Two = [FitFrame(Picture(Rng, Lines, Turn=0.3 * K, MidRow=380.0 + K / 6), WantCols)["fwhm_px"]
+                    for Lines in ([(0, 1)], [(0, 1), (STrue, 0.8)])]
+        Wide.append(One / Two - 1.0)
+    Check("one line alone gives the same width as in a pair", max(map(abs, Wide)) < 0.03, "within %.1f %%" % (100 * max(map(abs, Wide))))
+    Fit = FitFrame(Picture(Rng, [(0, 1), (STrue, 0.05)], Peak=0.25, Black=5.0, Noise=2.0), WantCols)
+    Check("a top line beside a hopeless second one still has a height and a width", Fit["state"] == "norange" and
+          abs(Fit["top_row"] - 380.0) < 0.1 and abs(Fit["fwhm_px"] / 2.82 - 1.0) < 0.05,
+          "row %.2f, width %.2f px (%s)" % (Fit["top_row"], Fit["fwhm_px"], Fit["reason"]))
     for Um, Index, Text in ((170.0, P["NGlass"], "C1, 170 um of glass"), (1000.0, P["NFilm"], "N1, 1000 um")):
         S = Calc.Spacing(Um, IDes, Index)
         Errors(Text, [(S / UmPerPx, FitFrame(Picture(Rng, [(0, 1), (S, 0.6)], Turn=2.0), WantCols))])
@@ -1857,9 +2193,9 @@ def TurnedOver(Check):
     Setup = dict(DefaultSetup("msmf"), camera=1, readback_camera=1)
     with tempfile.TemporaryDirectory(prefix="rmr_gauge_") as Temp:
         Sess = Session.Create(Path(Temp) / "over", Setup)
-        for Name in ("side", "balance", "mark", "glass", "focus-s2", "focus-n1"):
+        for Name in ("side", "balance", "align", "mark", "glass", "focus-s2", "focus-n1"):
             RunSeries(Sess, Name, Op, Camera(Sess.Data["setup"], lambda _, Api, Params: FakeCap(Device, Api, Params)), None, None, 2)
-        Lifts = [H[1] for H in FocusHeights(*Sess.Latest("focus-s2"))]
+        Lifts = list(FocusSpots(*Sess.Latest("focus-s2"))[1].mean(axis=1))
         Ratio = ExpectedRatio(Sess, "static")
         G9 = Criteria(Sess)[0]["G9"]
         Check("side, balance and focus sweep", Sess.Data["setup"]["top"] == "high" and abs(Ratio - 1.25) < 0.1
@@ -1872,7 +2208,7 @@ def TurnedOver(Check):
             Refit(Sess, next(Sess.Folder.glob(Name + "_*")), True)
         Check("  which swaps the lines and moves the mark", abs(ExpectedRatio(Sess, "static") - 0.8) < 0.06
               and abs(Before - Sess.Data["mark"]["top_row"]) > 5.0
-              and not any("series mark was fitted" in Line for Line in Doubts(Sess)))
+              and not any("series mark (step 6) was fitted" in Line for Line in Doubts(Sess)))
 
 
 FakeAnswers = {
@@ -1934,7 +2270,11 @@ def DryRun(Temp, Check):
           and Meta["not_taken"] == [])
     Check("the height is set by the lines before a series", sum(Key == ("height", 0.0) for Key, _ in Op.Asked) >= 10
           and all(Row["height_ok"] == "1" for Row in Rows))
-    Lifts = [H[1] for H in FocusHeights(*Sess.Latest("focus-s2"))]
+    Got = Sess.Latest("align")[0]["align"]
+    Check("the alignment finds the lens axis and the focus", Got["ok"] and abs(Got["axis_row"] + 69.0 * Calc.Gain(IDes, 1.476) / Device.Px
+          - Device.AxisRow) * Device.Px < 100.0 and abs(Device.Focus + Device.Base * math.cos(Calc.Rad(2 * IDes)) / math.cos(Calc.Rad(IDes))) < 0.25,
+          "electrode line %.2f mm off the axis, S %+.1f um per mm of height" % (Got["center_mm"], Got["um_per_mm"]))
+    Lifts = list(FocusSpots(*Sess.Latest("focus-s2"))[1].mean(axis=1))
     Check("the focus sweep's heights are set by the lines", abs(Lifts[1] - SweepMm) < 0.01 and abs(Lifts[2] + SweepMm) < 0.01,
           "%+.3f and %+.3f mm" % tuple(Lifts[1:]))
     Meta, Rows = Sess.Latest("slab")
@@ -1942,6 +2282,11 @@ def DryRun(Temp, Check):
     Meta, Rows = Sess.Latest("check")
     Check("a lost place is taken again and reported", len(Meta["retakes"]) == 1 and all(map(IsOk, Rows))
           and any("Taken again, series check" in Line for Line in Summary(Sess)), Meta["retakes"][0])
+    Check("N1 gives the film's index only with the correction", abs(SlabIndex(Sess, Cal)[0] - 1.476) < 0.004 and
+          SlabIndex(Sess, Calibration(Sess, False))[0] < 1.470, Gs["G8"][1])
+    One, Raw = Readings(Sess, "placements", Cal, 1), Readings(Sess, "placements", Calibration(Sess, False), 1)
+    Check("route 1 gives S2's thickness, and less without the correction", abs(One.Mean() - 69.0) < 0.4 and
+          0.5 < One.Mean() - Raw.Mean() < 0.8, "%.2f and %.2f um, true 69.00" % (One.Mean(), Raw.Mean()))
     Sess.Data["answers"]["film_index"] = 1.476
     Two = Readings(Sess, "placements", Cal, 2)
     Check("route 2 with the right index gives S2's thickness", abs(Two.Mean() - 69.0) < 0.6, "%.2f um, true 69.00" % Two.Mean())
@@ -1963,6 +2308,14 @@ def DryRun(Temp, Check):
 
     Verdicts("G1", "FAIL", "C2 is 4 um thinner", Set(c2_um=[97.0]))
     Verdicts("G4", "FAIL", "the reference is 5 um off", Set(s2_ref_um=74.5))
+    Edge = 0.5 * (One.Mean() + Raw.Mean()) + 3.0       # passes with the correction and fails without it
+    Verdicts("G4", "NOT RUN", "the kind of electrode line decides, and it is unclear", Set(s2_ref_um=Edge, s2_line="unclear"))
+    Verdicts("G1", "FAIL", "a mistyped C1 value (too large by 15 %)", Set(c1_um=[197.0]))
+    Saved = json.dumps(Sess.Data)
+    Sess.Data["mark"]["top_row"] += 20.0
+    Check("a mark that moved between the series stops the GO", Decision().startswith("NO DECISION") and
+          any("another height mark" in Line for Line in Doubts(Sess)))
+    Sess.Data = json.loads(Saved)
     Verdicts("G5", "FAIL", "not a clean reading", Set(thin_clean=False))
     Verdicts("G6", "FAIL", "S1 reads a wrong layer", Set(s1_true_um=90.0))
     Verdicts("G6", "NOT RUN", "S1's reference has no uncertainty", Set(s1_true_err_um=None))
@@ -1993,7 +2346,10 @@ def DryRun(Temp, Check):
     Op.Wander = 25.0
     Run("focus-s2", 1)
     Check("G9 is FAIL: S moves in the focus sweep", Criteria(Sess)[0]["G9"][0] == "FAIL", Criteria(Sess)[0]["G9"][1])
-    Op.Wander, Op.Stuck = 0.0, True
+    Op.Wander, Op.Jitter = 0.0, 1.0
+    Run("focus-s2", 1)
+    Check("spots that scatter are named in G9", "UNEVEN" in Criteria(Sess)[0]["G9"][1])
+    Op.Jitter, Op.Stuck = 0.15, True
     Run("focus-s2", 1)
     Check("G9 is NOT RUN: the stage did not move", Criteria(Sess)[0]["G9"][0] == "NOT RUN", Criteria(Sess)[0]["G9"][1])
     Op.Stuck = False
@@ -2004,18 +2360,33 @@ def DryRun(Temp, Check):
     Check("G6 is NOT RUN: S1 stayed dark", Criteria(Sess)[0]["G6"][0] == "NOT RUN", Criteria(Sess)[0]["G6"][1])
     Op.Samples["S1"], Op.Bright["S1"] = Dark, 1.0
     Run("s1")
+    Op.Glare = 1
+    Run("placements")
+    Rows = Sess.Latest("placements")[1]
+    Check("glare at one place does not dim the later ones", [float(Row["exposure_ms"]) < 7.0 for Row in Rows[::2]] ==
+          [False, True] + 8 * [False])
     Good = Op.Samples["S2"]
     Op.Samples["S2"] = [(Good[0][0], 0.3)]
     Run("balance")
     Check("G3 is NOT RUN: dim electrode line, better light possible", Criteria(Sess)[0]["G3"][0] == "NOT RUN",
           Criteria(Sess)[0]["G3"][1])
-    Raises("a mark from before the last balance", "older than the last balance", lambda: Run("static"))
-    Check("series from before the last balance are in doubt", "series glass is older than the last balance step" in Doubts(Sess))
+    Raises("a mark from before the last balance", "older than the last side, balance", lambda: Run("static"))
+    Raises("a new mark before a new alignment", "Run 'align'", lambda: Run("mark"))
+    Check("series from before the last balance are in doubt", "series glass (step 7) is older than the last balance or align step" in Doubts(Sess))
     Answers["balance_best"] = "y"
     Run("balance")
     Check("G3 is FAIL: dim electrode line at the best light", Criteria(Sess)[0]["G3"][0] == "FAIL" and Decision().startswith("NO-GO"))
-    Op.Samples["S2"] = Good
+    Op.Samples["S2"] = [(2.0 * Good[0][0], 0.9)]
     Run("balance")
+    Check("  also when the only bright second line is another layer's", Criteria(Sess)[0]["G3"][0] == "FAIL", Criteria(Sess)[0]["G3"][1])
+    Op.Samples["S2"], Op.Bright["S2"] = [(Good[0][0], 3.0)], 1.8
+    Run("balance")
+    Check("G3 is NOT RUN: the electrode line is saturated", Criteria(Sess)[0]["G3"][0] == "NOT RUN" and
+          Sess.Answer("balance_best") is None, Criteria(Sess)[0]["G3"][1])
+    Op.Samples["S2"], Op.Bright["S2"] = Good, 1.0
+    Run("balance")
+    Check("every try of the balance is listed", len(BalanceTries(Sess)) == 6 and "Tries of step 5: 6" in Summary(Sess),
+          BalanceTries(Sess)[1])
     Check("a new balance forgets that answer", Sess.Answer("balance_best") is None and Criteria(Sess)[0]["G3"][0] == "PASS")
     Device.Refuse, Device.Now["EXPOSURE"] = {"EXPOSURE"}, -6.0
     Run("balance")
@@ -2076,6 +2447,8 @@ def ParseSetup(Key, Text):
             raise GaugeError("roi is first column, end column, first row, end row, for example 200,1100,100,700.")
         return Box
     Value = Numbers(Text)[0]
+    if not math.isfinite(Value):
+        raise GaugeError("%s needs a number." % Key)
     if Key.endswith("camera") and (Value < 0 or Value != int(Value)):
         raise GaugeError("%s is a whole number." % Key)
     if Key == "nominal_um" and Value <= 0:
@@ -2137,29 +2510,33 @@ def Main():
         Live(Sess, Op, Camera(Setup), Setup["exposure"] if A.exposure is None else A.exposure, A.show)
     elif A.Command == "run":
         Exposures = A.exposures or LinearDefault(Setup["backend"])
-        if len(Exposures) != 4 or (A.times_ms and len(A.times_ms) != 4):
-            raise GaugeError("The linearity series takes four exposures (and four times).")
+        Times = A.times_ms or [ExposureMs(Setup["backend"], E) for E in Exposures]
+        if not (len(Exposures) == len(Times) == len(set(Exposures)) == 4 and all(0.0 < Ms < 1e4 for Ms in Times)
+                and max(Times) >= 4.0 * min(Times)):
+            raise GaugeError("The linearity series takes four different exposures (and their times) that span at least "
+                             "a factor of 4. Equal ones would show nothing.")
         RunSeries(Sess, A.series, Op, Camera(Setup), Exposures, A.times_ms)
     elif A.Command == "set":
-        for Pair in A.pairs:
+        New = []
+        for Pair in A.pairs:                # all are read before one is stored
             Key, Equal, Text = Pair.partition("=")
             if not Equal:
-                raise GaugeError("Write NAME=VALUE, for example c1_um=170.8")
-            if Key in Setup and Key != "backend":
-                Setup[Key] = ParseSetup(Key, Text)
-                if Key == "top":
-                    Sess.Data["side"] = Now()
-            else:
-                Sess.Data["answers"][Key] = ParseAnswer(Key, Text)
-            Op.Say("%s = %s" % (Key, Setup.get(Key, Sess.Answer(Key))))
+                raise GaugeError("Write NAME=VALUE, for example c1_um=170.8,171.0")
+            Here = Key in Setup and Key != "backend"
+            New.append((Setup if Here else Sess.Data["answers"], Key, ParseSetup(Key, Text) if Here else ParseAnswer(Key, Text)))
+        for Where, Key, Value in New:
+            Where[Key] = Value
+            if Key == "top":
+                Sess.Data["side"] = Now()
+            Op.Say("%s = %s" % (Key, Value))
         Sess.Save()
     elif A.Command == "refit":
         Folders = [F.parent for F in sorted(Sess.Folder.glob((A.series or "*") + "_[0-9]*/series.json"))]
         Folders = [Folder for Folder in Folders if ReadMeta(Folder)["complete"]]
         if not Folders:
             raise GaugeError("No finished series.")
-        # Balance first: the other S2 series are checked against its line ratio
-        for Folder in sorted(Folders, key=lambda Folder: not Folder.name.startswith("balance")):
+        # Balance first (the other S2 series are checked against its line ratio), then the mark
+        for Folder in sorted(Folders, key=lambda Folder: (not Folder.name.startswith("balance"), not Folder.name.startswith("mark"))):
             Op.Say("%s: %d frames, %d differ from %s" % ((Folder.name,) + Refit(Sess, Folder, A.use) + (
                 "before; frames.csv is replaced, frames_live.csv keeps the first fit" if A.use else "frames.csv (see refit.csv)",)))
     elif A.Command == "summary":
