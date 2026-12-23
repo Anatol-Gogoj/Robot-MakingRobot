@@ -31,7 +31,7 @@ The head's cables end at one connector place, right of the head's adapter. From 
 ## Rules
 
 - In both chains, motors and the ground wire go in front of the divider, signals and USB behind it.
-- Keep motor and signal cables 42 mm apart, or put a bonded aluminum part between them, or cross at a right angle. The report lists every place that has none of the three.
+- Keep motor and signal cables 42 mm apart, or put a bonded aluminum part between them, or cross at a right angle. The report lists the places that have none of the three, at the drawn pose and at sampled poses of what moves.
 - Three aluminum screens belong to this plan: the shelf under the X chain, the plates on the carriage, and the strip on the syringe's mast, which goes on down the left front post. Fix each with a screw and a toothed washer on bare metal to the gantry's frame. The beam and the carriage move on wheels, so their two screens also need the gantry's ground wire, which runs with the motors.
 - The left Y motor's lead on the beam is shielded too. Its shield goes to pin 5 of its inline connector, so it still ends at the box only. The covers of the beam's slots only hold the cables in; plastic ones will do.
 - Bench check before the first automatic run: jog every motor and watch the inputs of the Z limit switch and the crash switch. An earlier Z switch wire picked up motor noise (gotcha 9 in `claude.md`).

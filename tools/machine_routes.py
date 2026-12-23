@@ -874,7 +874,7 @@ class Routes:
 # The lid's flat loop: fixed tie (X, Y, tangent in degrees), moving tie (distance from the pivot, offset to the left of the
 # arm), length, whole turn added to the arm's angle. Found by a search over these numbers for the largest bend radius with the
 # loop off the pivot's shaft and under the back center member
-LidLoop = dict(Fixed=(185.0, 464.0, 195.0), Moving=(100.0, 10.0), L=260.0, Turns=360.0)
+LidLoop = dict(Fixed=(185.0, 464.0, 195.0), Moving=(100.0, 10.0), L=248.0, Turns=360.0)
 
 
 def Beside(P, d):

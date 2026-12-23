@@ -29,6 +29,7 @@
 import csv
 import glob
 import heapq
+import itertools
 import json
 import math
 import os
@@ -253,7 +254,7 @@ class Body:
                 part = q.Solid.common(Part.makeBox(*map(float, step), V(*map(float, at))))
                 parts += [Piece(s) for s in part.Solids]
             whole = sum(p.Solid.Volume for p in parts)
-            out += parts if abs(whole - q.Solid.Volume) < 1e-4 * q.Solid.Volume else [q]
+            out += parts if abs(whole - q.Solid.Volume) < 1.0 else [q]       # mm3
         self.Pieces = out
         self.Cache, self.Turned = {}, {}
 
@@ -579,11 +580,11 @@ def Dense(P, n=4):
 
 
 def Need(a, b, search):
-    """The gap a pair needs: a's rule where the two move against each other or a is free, less where both stand still."""
+    """The gap a pair needs: the stricter of two routes' rules where they move against each other, less where both stand still."""
     coef, shape, turns, _ = search.Vars(a, b)
     if not coef and not shape and not turns:
         return min(a.Need, 1.0)
-    return a.Need
+    return max(a.Need, b.Need) if a.Route and b.Route else a.Need
 
 
 def PairList(bodies, routes, joined):
@@ -622,6 +623,9 @@ def Shared(search, a, b):
     return worst
 
 
+NotCompared = []                # pairs clamped or joined over their whole length, which CheckPair leaves out
+
+
 def CheckPair(search, a, b, tied, joined):
     """One row, or None when the pair is over the cap."""
     coef, shape, turns, _ = search.Vars(a, b)
@@ -635,13 +639,14 @@ def CheckPair(search, a, b, tied, joined):
         volume, pose = Shared(search, a, b)
         gap, need, n, closed = (-1.0 if volume > 1.0 else 0.0), 0.0, 1, True
     else:
-        need, cap = Need(a, b, search), Cap if a.Route else 10.0
+        need, cap, both = Need(a, b, search), Cap if a.Route else 10.0, "%s / %s" % (a.Name, b.Name)
         if meet:
             a, b = (Trimmed(q, *((AtJoint, 0.0) if meet[q.Name] == 0 else (0.0, AtJoint))) for q in (a, b))
             opposite = {a.Route.Class, b.Route.Class} == {"motor", "signal"} if a and b else False
             need = (1.0 if opposite else -2.0) if still else min(need, 5.0)
         elif tied and b.Route:
             if {a.Route.Kind, b.Route.Kind} == {"loop"}:
+                NotCompared.append("%s / %s" % (a.Name, b.Name))
                 return None                                    # the lid's lamp cable and hose lie in one wrap, side by side
             need = -2.0
         elif tied and b.Name.startswith("Route_"):
@@ -649,6 +654,7 @@ def CheckPair(search, a, b, tied, joined):
         elif tied:
             need = -1.5 - (a.Route.GridError if a.Route.Kind == "loop" else 0.0)
         if a is None or b is None:
+            NotCompared.append(both)
             return None
         gap, pose, n, closed = search.Run(a, b, cap, need)
         if gap is None:
@@ -692,6 +698,9 @@ def SelfTest(st, R, Mr, Parts, regions):
     c2.translate(V(0, 0, 3.64 + (m.Range("HeadZ")[1] - z)))
     g, p, n, done = free.Run(a, Body("cube2", "HeadZ", [c2]), need=2.0)
     Say("a gap of 1.64 fails a need of 2", g is not None and 1.6 < g < 2.0 and done, "gap %s, %d steps" % (g, n))
+    # the stricter rule of two routes counts, whichever comes first
+    r1, r2 = (Body(n, g, [], need=v, route=True) for n, g, v in (("bundle", "", 2.0), ("loop", "HeadZ", 12.0)))
+    Say("a moving pair takes the stricter rule", Need(r1, r2, free) == Need(r2, r1, free) == 12.0, "%s" % Need(r1, r2, free))
     # a tied route: the first piece rests 0.3 in a member, the second runs through it
     member = Part.makeBox(100.0, 20.0, 20.0, V(0.0, 0.0, 0.0))
     rest = [Wire(np.array(q, float)) for q in ([(-10, 10, 24.4), (40, 10, 24.4)], [(60, 10, 40), (60, 10, 10)])]
@@ -751,25 +760,50 @@ def SelfTest(st, R, Mr, Parts, regions):
 
 
 # ------------------------------------------------------------------------------------------ report
-def SideBySide(R):
+def SideBySide(R, search):
     """Motors and signals outside the chains that run along each other (within 45 deg) less than 42 apart for more than 20:
-    [(motor, signal, length, least gap, what stands between them or "")]. All are taken in the drawn pose, on every carrier."""
-    out = []
+    [(motor, signal, length, least gap, what stands between them or "", pose)]. Bundles that move against each other are taken at
+    sampled allowed poses, 5 on each axis and allowed region: the longest length and the least gap over them."""
+    out, move = [], search.M
     its = [s for s in R.Stretches.values() if s.Kind != "chain" and s.Class in ("motor", "signal")]
+    body = {s.Key: Body(s.Key, s.Group, [], axis=s.Axis) for s in its}
+    pivot, made = np.array(R.Lid["Pivot"][:2]), {}
+
+    def At(s, pose):
+        u = min(s.Us, key=lambda v: abs(v - pose.get(AxisGroup.get(s.Axis), s.Us[0]))) if s.Kind != "fixed" else 0.0
+        if (s.Key, u) not in made:
+            made[s.Key, u] = Dense(np.array(s.Shape(0.0) if s.Kind == "fixed" else s.Table[u][-1], float), 6)
+        P = made[s.Key, u]
+        axes, lid = move.Chain(s.Group)
+        P = P + sum((c * (pose[g] - move.Drawn[g]) for g, c in axes.items() if g in pose), np.zeros(3))
+        return Piece(P=P).Turned(pivot, pose["Lid"]).P if lid and "Lid" in pose else P
+
     for a in its:
         for b in its:
             if a.Class != "motor" or b.Class != "signal":
                 continue
-            P, Q = (s.Shape(0.0) if s.Kind == "fixed" else s.Shape(s.Us[0])[-1] for s in (a, b))
-            P, Q = Dense(P, 6), Dense(Q, 6)
-            dist = np.sqrt(((P[:, None] - Q[None]) ** 2).sum(2))
-            j, d = dist.argmin(1), dist.min(1) - a.R - b.R
-            p, q = np.gradient(P, axis=0), np.gradient(Q, axis=0)[j]
-            along = np.abs((p * q).sum(1)) > 0.707 * np.linalg.norm(p, axis=1) * np.linalg.norm(q, axis=1)
-            step = np.r_[np.linalg.norm(np.diff(P, axis=0), axis=1), 0.0]
-            near = (d < 42.0) & along
-            if step[near].sum() > 20.0:
-                out.append((a.Key, b.Key, float(step[near].sum()), float(d[near].min()), R.Screens.get((a.Key, b.Key), "")))
+            coef, shape, turns, _ = search.Vars(body[a.Key], body[b.Key])
+            names = sorted(set(coef) | set(shape) | ({"Lid"} if turns else set()))
+            poses = {tuple(v) for c in (search.Cells(names) if names else [{}])
+                     for v in itertools.product(*(np.linspace(*c[g], 5).round(1) if c[g][1] > c[g][0] else [c[g][0]] for g in names))}
+            length, least, where = 0.0, 42.0, {}
+            for v in sorted(poses):
+                pose = dict(zip(names, v))
+                P, Q = At(a, pose), At(b, pose)
+                if (np.maximum(P.min(0) - Q.max(0), Q.min(0) - P.max(0)) > 42.0 + a.R + b.R).any():
+                    continue
+                dist = np.sqrt(((P[:, None] - Q[None]) ** 2).sum(2))
+                k, d = dist.argmin(1), dist.min(1) - a.R - b.R
+                p, q = np.gradient(P, axis=0), np.gradient(Q, axis=0)[k]
+                along = np.abs((p * q).sum(1)) > 0.707 * np.linalg.norm(p, axis=1) * np.linalg.norm(q, axis=1)
+                step = np.r_[np.linalg.norm(np.diff(P, axis=0), axis=1), 0.0]
+                near = (d < 42.0) & along
+                if step[near].sum() > 20.0:
+                    length = max(length, float(step[near].sum()))
+                    if d[near].min() < least:
+                        least, where = float(d[near].min()), {Letters.get(g, g): float(u) for g, u in pose.items()}
+            if length:
+                out.append((a.Key, b.Key, length, least, R.Screens.get((a.Key, b.Key), ""), where))
     return out
 
 
@@ -809,7 +843,7 @@ def Report(R, Mr, rows, tests, st, seconds, near, regions):
         P("  %s: %s" % (r["Name"], ", ".join("%s %s to %.4g" % (Letters[g].replace("T", "lid"), "min" if v[0] is None else "%.4g" % v[0],
           v[1]) for g, v in r.items() if g != "Name")))
     P("  Pairs of parts: %d, steps of the search: %d" % tuple(near["count"]))
-    P("  A gap below may be smaller than shown by up to %.1f, or by half of what it has to spare, but not under its need" % Tol)
+    P("  A gap below may be smaller than shown by up to %.1f, or by half of what it has to spare, but not more than %.2f under its need" % (Tol, Proof))
     P("")
     P("Chains")
     P("  %s" % Mr.Chain["Source"])
@@ -840,13 +874,13 @@ def Report(R, Mr, rows, tests, st, seconds, near, regions):
         w = worst.get(s.Key)
         other = (w["b"] if w["a"] == s.Key else w["a"]) if w else ""
         P("  %-24s D %4.1f  L %6.1f  R %5.1f  %s" % (s.Key, 2 * s.R if s.Kind != "chain" else 2 * s.Half[1], s.Length, s.Least,
-          "nothing within 15" if w is None else "%.1f (needs %.1f) to %s %s" % (w["gap"], w["need"], other, Pose(w["pose"]))))
+          "nothing within %.0f" % math.floor(Cap / 2) if w is None or w["gap"] > (Cap + w["need"]) / 2 else "%.1f (needs %.1f) to %s %s" % (w["gap"], w["need"], other, Pose(w["pose"]))))
         for b in s.Bad:
             P("       FAIL %s" % b)
     P("")
     P("Moving routes against the basin and the lid, smallest gap over all allowed poses")
     for name, a, b, gap, pose in near["rows"]:
-        P("  %-20s to the %-6s %s" % (name, b, "over 115" if gap is None else "%.1f %s %s" % (gap, a, Pose(pose))))
+        P("  %-20s to the %-6s %s" % (name, b, "over 80" if gap is None or gap > 80.0 else "%.1f %s %s" % (gap, a, Pose(pose))))
     P("")
     fails = [r for r in rows if not r["ok"]]
     P("Walls and grommets the routes pass through")
@@ -861,9 +895,10 @@ def Report(R, Mr, rows, tests, st, seconds, near, regions):
           "" if r["closed"] else " (search not finished)"))
     P("")
     P("Motor and signal bundles outside the chains that run along each other less than 42 apart; right-angle crossings are left out")
-    side = SideBySide(R)
-    for a, b, length, gap, screen in side:
-        P("  %s along %s: %.0f long, %.1f apart at least; between them: %s" % (a, b, length, gap, screen or "NOTHING"))
+    P("  Where they move against each other: the worst of sampled poses, 5 on each axis in each allowed region")
+    side = SideBySide(R, Search(Motion(st.Motions, None), regions))
+    for a, b, length, gap, screen, pose in side:
+        P("  %s along %s: %.0f long, %.1f apart at least %s; between them: %s" % (a, b, length, gap, Pose(pose), screen or "NOTHING"))
     if not side:
         P("  none")
     P("  Inside both chains they lie side by side with a divider between them, for the whole chain")
@@ -875,6 +910,7 @@ def Report(R, Mr, rows, tests, st, seconds, near, regions):
     P("Left out: the tip cap's arm and the head's pinion stand still here; loops do not sway or sag sideways; the lid loop's own")
     P("weight; the tower's cables. An allowed pose rests on the syringe guard of issue 568, on the lid being parked before the")
     P("syringe goes down, and on X staying over %.0f (issue 545)" % R.XMin)
+    P("Not compared, since they are clamped or joined over their whole length: %s" % ("; ".join(NotCompared) or "none"))
     P("")
     P("Room that must stay free: %s" % ", ".join(name for name, _, _ in R.Free))
     taken = InFree(R)
@@ -987,7 +1023,7 @@ def Main():
     model, routes = ModelBodies(st, pivot), RouteBodies(R, Parts, Mr, pivot)
     joined = Joined(R)
     pairs = PairList(model, routes, joined)
-    key = Key(R, pairs, regions)                            # before the search, which cuts large solids into parts
+    key = Key(st, R, pairs, regions)                            # before the search, which cuts large solids into parts
     def Written():
         return sorted(glob.glob(os.path.join(TmpDir, "share_*.json"))) if TmpDir else []
 
@@ -1025,7 +1061,7 @@ def Main():
         if Share:
             os.makedirs(TmpDir, exist_ok=True)
             with open(os.path.join(TmpDir, "share_%d.json" % k), "w") as f:
-                json.dump(dict(share=k, of=n, key=key, rows=rows, basin=basin, seconds=seconds, evals=evals), f)
+                json.dump(dict(share=k, of=n, key=key, rows=rows, basin=basin, left=NotCompared, seconds=seconds, evals=evals), f)
             for r in sorted((r for r in rows if not r["ok"]), key=lambda r: r["gap"] - r["need"]):
                 print("  FAIL %s to %s: %.1f, needs %.1f %s" % (r["a"], r["b"], r["gap"], r["need"], Pose(r["pose"])))
             done = [json.load(open(p)) for p in Written()]
@@ -1041,6 +1077,7 @@ def Main():
             raise SystemExit("the shares in %s belong to other routes: run them again" % TmpDir)
         rows = [r for d in data for r in d["rows"]]
         basin = [r for d in data for r in d["basin"]]
+        NotCompared[:] = [r for d in data for r in d["left"]]
         seconds, evals = sum(d["seconds"] for d in data), sum(d["evals"] for d in data)
     lines, verdicts, count = Report(R, Mr, rows, tests, st, seconds, dict(count=(len(pairs), evals), rows=basin), regions)
     os.makedirs(OutDir, exist_ok=True)
@@ -1062,14 +1099,20 @@ def Main():
         raise SystemExit(1)
 
 
-def Key(R, pairs, regions):
+def Key(st, R, pairs, regions):
     """What the shares were computed for: a change in any route, bracket or part makes it another key."""
     import hashlib
-    h = hashlib.sha1(repr(regions).encode())
+    h = hashlib.sha1(repr((regions, sorted(st.Motions.items()))).encode())
+    for name in ("check_machine_routes.py", "machine_routes.py", "machine_parts.py", "build_asbuilt_assembly.py"):
+        with open(os.path.join(Here, name), "rb") as f:
+            h.update(f.read())
+    for b in {id(b): b for pair in pairs for b in pair[:2]}.values():
+        h.update(repr((b.Name, b.Group, b.Need, b.Span, round(b.Rate, 6), round(b.Inflate, 6))).encode())
     for s in R.Stretches.values():
         h.update(repr((s.Key, round(s.Length, 3), s.R, s.Need, s.On)).encode())
-        P = s.Shape(s.Span[0]) if s.Axis else s.Shape(0.0)
-        h.update(np.round(np.vstack(P) if isinstance(P, list) else P, 2).tobytes())
+        for u in (s.Us if s.Kind == "loop" else np.linspace(*s.Span, 5) if s.Axis else [0.0]):
+            P = s.Table[u] if s.Kind == "loop" else s.Shape(u)
+            h.update(np.round(np.vstack(P) if isinstance(P, list) else P, 2).tobytes())
     h.update(repr([(b["Name"], b["Boxes"]) for b in R.Brackets]).encode())
     h.update(repr([(a.Name, b.Name, t) for a, b, t in pairs]).encode())
     for b in {id(b): b for _, b, _ in pairs}.values():
