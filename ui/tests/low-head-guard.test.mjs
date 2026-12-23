@@ -1,5 +1,7 @@
 // Issue #567: what the UIs do with the firmware's guards (rmr_guards.cpp, M750.cpp; claude.md gotcha 33).
-//   - echo:Lid refused: <why>; lid left at <n> deg       M280 P1 with the head low or Z not homed
+//   - echo:Lid refused: <why>; lid left at <n> deg       M280 P1 with the head low or Z not homed,
+//                                                        or opening over a turning chuck (#576)
+//   - echo:SPIN WARN: LID_CHUCK_UNKNOWN: ...             M280 P1 opens the lid, chuck speed unreadable (#576)
 //   - echo:SPIN ERR: SPIN_HEAD_LOW -- <why>              M750 and M752, the same rule
 //   - echo:SPIN ERR: SPIN_RPM_MAX -- ...                 M750 above SPINCOATER_MAX_RPM
 //   - echo:SPIN WARN: G28_LID_HELD: ...; lid left at <n> deg   a G28 that kept the lid
@@ -63,14 +65,31 @@ const def = n => { const m = new RegExp('^\\s*#define\\s+' + n + '\\s+([\\d.]+)'
 const MAX_RPM = def('SPINCOATER_MAX_RPM'), DEF_RPM = def('SPINCOATER_DEFAULT_RPM'), LAMP_S = def('UV_LAMP_MAX_ON_S');
 
 // Fake Marlin: the guards' rules on a small machine state.
-const fw = { zHomed: false, z: 0, lid: 93, lamp: false, trail: [] };
+// chuck: 'stopped', 'turning' (still turning after the wait), 'coasting' (stops during the wait),
+// 'stop' (an M410 ends the wait) or 'unreadable'. waitMs: how long M280 P1 waits for it (#576).
+const fw = { zHomed: false, z: 0, lid: 93, lamp: false, trail: [], chuck: 'stopped', waitMs: 0 };
+const LID_LINES = {   // as rmr_guards.cpp and spincoater.cpp print them; checked against the source below
+  wait:    'echo:Lid: chuck turning at 803.12 RPM; waiting up to 30 s for it to stop before the lid opens',
+  turning: 'echo:Lid refused: chuck still turning at 41.50 RPM after 30 s; lid left at ',
+  stop:    'echo:Lid refused: stopped while waiting for the chuck (M410); lid left at ',
+  unknown: 'echo:SPIN WARN: LID_CHUCK_UNKNOWN: chuck speed unreadable; the lid opens anyway. Look at the chuck',
+};
 function why() {
   if (!fw.zHomed) return 'Z not homed, home first (G28)';
   if (fw.z > 0.5) return 'head low (Z ' + fw.z.toFixed(2) + ', limit 0.50), raise it first (G1 Z0)';
   return null;
 }
 function lampOffForLid() { if (fw.lamp) { fw.lamp = false; rx('echo:UV LAMP OFF: lid opening'); } }
-function execute(cmd) {
+async function chuckRefusesLid() {   // waitForChuckStop() and what refusesLid() makes of it (#576)
+  if (fw.chuck === 'stopped') return false;
+  if (fw.chuck === 'unreadable') { rx(LID_LINES.unknown); return false; }
+  rx(LID_LINES.wait);
+  await sleep(fw.waitMs);
+  if (fw.chuck === 'coasting') { fw.chuck = 'stopped'; return false; }
+  rx(LID_LINES[fw.chuck] + fw.lid + ' deg');
+  return true;
+}
+async function execute(cmd) {
   let m;
   if (/^G28(?!\d)/.test(cmd)) {
     const axes = cmd.slice(3).match(/[XYZABCU]/g) || [];
@@ -81,6 +100,7 @@ function execute(cmd) {
   else if ((m = /^G1\b.*\bZ([\d.]+)/.exec(cmd))) fw.z = +m[1];
   else if ((m = /^M280 P1 S(\d+)/.exec(cmd))) {
     if (why()) rx('echo:Lid refused: ' + why() + '; lid left at ' + fw.lid + ' deg');
+    else if (+m[1] < 110 && await chuckRefusesLid()) return;
     else { if (+m[1] < 110) lampOffForLid(); fw.lid = +m[1]; fw.trail.push('lid ' + m[1] + (fw.lamp ? ' lamp on' : '')); }
   }
   else if (/^M750\b/.test(cmd)) {
@@ -101,13 +121,13 @@ function execute(cmd) {
 let answered = 0, answering = true;
 (async () => {
   for (;;) {
-    if (answering && answered < wire.length) { const c = wire[answered++]; if (c[0] !== '{') { execute(c); rx('ok'); } }
+    if (answering && answered < wire.length) { const c = wire[answered++]; if (c[0] !== '{') { await execute(c); rx('ok'); } }
     else await sleep(2);
   }
 })();
 
 function fresh(state = {}) {
-  Object.assign(fw, { zHomed: true, z: 0, lid: 30, lamp: false, trail: [] }, state);
+  Object.assign(fw, { zHomed: true, z: 0, lid: 30, lamp: false, trail: [], chuck: 'stopped', waitMs: 0 }, state);
   wire.length = 0; answered = 0; answering = true;
   ev('isConnected = true; useWS = false; ws = null');
   ev(`writer = { write: async b => { globalThis.__wire.push(new TextDecoder().decode(b).trim()); } }`);
@@ -183,6 +203,68 @@ if (TOUCH) {
   fresh({ z: 75, lid: 30 });
   ev('lidClose')(); await quiet();
   ok('the lid buttons go back to OPEN after a refused CLOSE', lit('fabLidOpen') && !lit('fabLidClose'), [lit('fabLidOpen'), lit('fabLidClose')]);
+}
+
+// == 2b ==
+console.log('\n2b the lid opens only over a stopped chuck (#576)');
+{
+  const src = ['rmr_guards.cpp', 'spincoater.cpp'].map(f => readFileSync(join(here, '..', '..', 'firmware', 'Marlin-2.1.2.7', 'Marlin', 'src', 'feature', f), 'utf8')).join('\n');
+  // Each piece of a line that the firmware prints around its numbers must be in the source.
+  const pieces = ['": chuck turning at "', '" RPM; waiting up to "', '" s for it to stop before the lid "', '"opens"', '"echo:Lid"',
+    '"Lid refused: chuck still turning at "', '" RPM after "', '" s; lid left at "',
+    '"Lid refused: stopped while waiting for the chuck (M410); lid left at "', '"' + LID_LINES.unknown + '"'];
+  ok("the lines of this test are the firmware's", pieces.every(p => src.includes(p)), pieces.filter(p => !src.includes(p)));
+}
+for (const [chuck, re] of [['turning', /chuck still turning at 41\.50 RPM after 30 s/], ['stop', /stopped while waiting for the chuck \(M410\)/]]) {
+  fresh({ lid: 115, chuck });
+  const c = await block('uv');   // its last step reopens the lid
+  ok(`${chuck}: the UV block fails on the refused reopening, after a whole cure`, /Error:/.test(status()) && re.test(status()) && c.at(-1).startsWith('M280 P1 S30') && c.includes('M42 P4 S0') && !fw.lamp, [c, status()]);
+  ok(`${chuck}: the lid is tracked closed again`, ev('lidLastDeg') === 115 && fw.lid === 115, ev('lidLastDeg'));
+  if (TOUCH) {
+    fresh({ lid: 115, chuck }); ev('lidOpen')(); await quiet();
+    ok(`${chuck}: the lid buttons go back to CLOSE after a refused OPEN`, !lit('fabLidOpen') && lit('fabLidClose'), [lit('fabLidOpen'), lit('fabLidClose')]);
+  }
+  fresh({ lid: 115, chuck });
+  el('progWaitOk').checked = true; el('progTextarea').value = 'M280 P1 S30\nG1 B250';
+  ev('progRun')();
+  ok(`${chuck}: a program halts before its next line`, (await quiet()).join() === 'M280 P1 S30' && ev('progRunning') === false && has(re), wire);
+  // Another client's refused opening on the bridge.
+  fresh({ lid: 115 }); answering = false;
+  ev('useWS = true'); ev('ws = { readyState: 1, send: c => { globalThis.__wire.push(String(c)); } }');
+  ev('seqRunning = true; progRunning = true');
+  ev('handleWSMessage')(JSON.stringify({ _rmr: 'tx', cmd: 'M280 P1 S30' }));
+  const tracked = ev('lidLastDeg');
+  rx(LID_LINES.wait); rx(LID_LINES[chuck] + '115 deg');
+  ok(`${chuck}: another client's refusal only warns, and the angle follows`, tracked === 30 && ev('lidLastDeg') === 115 && ev('seqFaultReason') === null && ev('progRunning') === true && toast.some(([k]) => k === 'warn') && !toast.some(([k]) => k === 'error'), [tracked, ev('lidLastDeg'), ev('seqFaultReason'), toast]);
+  ev('seqRunning = false; progRunning = false'); ev('okLedgerReset')();
+}
+fresh({ lid: 115, chuck: 'unreadable' });
+{
+  ev('spinWarnLines = []; spinWarnClosed = false');
+  const c = await block('uv');
+  ok('unreadable: the lid opens, the block completes, nothing is refused', c.at(-1).startsWith('M280 P1 S30') && fw.lid === 30 && ev('lidLastDeg') === 30 && !/Error:/.test(status()) && !has(/refused/), [c, status()]);
+  ok('unreadable: the warning row shows it' + (TOUCH ? ', and a warn toast' : ''), /LID_CHUCK_UNKNOWN: chuck speed unreadable/.test(el('spinWarn').textContent) && (!TOUCH || toast.some(([k, t]) => k === 'warn' && /LID_CHUCK_UNKNOWN/.test(t))) && !toast.some(([k]) => k === 'error'), [el('spinWarn').textContent, toast]);
+  fresh({ lid: 115, chuck: 'unreadable' });
+  el('progWaitOk').checked = true; el('progTextarea').value = 'M280 P1 S30\nG4 S1';
+  ev('progRun')();
+  ok('unreadable: a program runs on', (await quiet()).length === 2 && !has(/Program halted/), wire);
+}
+{ // The wait line alone means nothing to the page.
+  fresh({ lid: 115 }); ev('seqRunning = true; progRunning = true');
+  const before = JSON.stringify([ev('lidLastDeg'), phase.length, toast.length, el('spinWarn').textContent]);
+  rx(LID_LINES.wait);
+  ok('the wait line faults, warns and marks nothing', ev('seqFaultReason') === null && ev('progRunning') === true && JSON.stringify([ev('lidLastDeg'), phase.length, toast.length, el('spinWarn').textContent]) === before, [before, ev('lidLastDeg'), toast]);
+  ev('seqRunning = false; progRunning = false');
+}
+{ // 30 s of waiting and the 2 s servo move must fit the step's 90 s. Long timers run 100 times faster here.
+  ev(`globalThis.__st = setTimeout; setTimeout = (f, ms, ...a) => globalThis.__st(f, ms >= 30000 ? ms / 100 : ms, ...a)`);
+  fresh({ lid: 115, chuck: 'coasting', waitMs: 330 });
+  const c = await block('uv');
+  ok('33 s until the lid is open: the step waits for it', !/Error:/.test(status()) && fw.lid === 30 && c.at(-1).startsWith('M280 P1 S30'), [c, status()]);
+  fresh({ lid: 115, chuck: 'coasting', waitMs: 1200 });
+  await block('uv'); await sleep(400);
+  ok('control: 120 s would time the step out', /no "ok" for "M280 P1 S30/.test(status()), status());
+  ev('setTimeout = globalThis.__st');
 }
 
 // == 3 ==

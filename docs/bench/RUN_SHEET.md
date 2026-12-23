@@ -1015,6 +1015,28 @@ refusal.
 **Step 18.10** — Measure the height of the lowest point of Gripper-A above the bench with the head at the
 top (Z0). Send it to the owner. The limit for Gripper-A can then be set to this height - 338 - 5.
 
+Steps 18.11 to 18.14 need the firmware of issue #576. Put nothing on the chuck.
+
+**Step 18.11** — Send `G28`, then `M280 P1 S115`. Send `M750 S1000 D20 A3 C3 H0`. While the machine measures,
+send `M410`. Start a stopwatch. Send `M280 P1 S30` immediately. This line must come:
+`Lid: chuck turning at <n> RPM; waiting up to 30 s for it to stop before the lid opens`. The lid must stay
+closed until the chuck has stopped, then open. Record the time from `M410` to the start of the lid. This is
+the first measurement of the time that the chuck needs to stop. **If the lid opens while the chuck turns
+quickly, push the E-stop and tell the owner.** If the chuck does not stop in 30 seconds, the answer must be
+`Lid refused: chuck still turning at <n> RPM after 30 s; lid left at 115 deg`. That is also a pass.
+
+**Step 18.12** — Do Step 18.11 again. While the machine waits for the chuck, send `M410` a second time. The
+answer must be `Lid refused: stopped while waiting for the chuck (M410); lid left at 115 deg`. The lid must
+not move.
+
+**Step 18.13** — Wait until the chuck has stopped. Remove the power from the ODrive only. The gantry motors
+must keep their power. If you cannot do this, do not do this step, and write that down. Send `G28`. The lid
+must stay closed, with a `G28_LID_HELD` line. Send `M280 P1 S30`. After about one second the lid must open,
+with `SPIN WARN: LID_CHUCK_UNKNOWN: chuck speed unreadable; the lid opens anyway. Look at the chuck`.
+
+**Step 18.14** — Send `M280 P1 S115`. The lid must close immediately, with no line about the chuck. Do this
+with the ODrive off, and again after you give it power and wait 30 seconds.
+
 ---
 
 ## Task 19 — Test the syringe guard (issue #568)
