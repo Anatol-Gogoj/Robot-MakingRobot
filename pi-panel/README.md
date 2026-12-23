@@ -272,6 +272,9 @@ camera nor the storage tower is connected to it.**
 If something is wrong with the folder, the settings or the library file, the bridge runs without the library, says why in its
 log and in its greeting (`library_error`), and leaves the library file as it is.
 
+**Who can read the designs:** anyone who can reach the bridge's WebSocket can read them all with `get` and `full`, just as they can
+already send G-code. So keep the bridge on a network that you trust.
+
 **Backup**, also while the bridge runs. It writes a dated folder with the records, the history, the drawings and the settings:
 ```bash
 python3 pi-panel/mask_service.py --library-dir /home/pi/RMR-mask-library --backup <folder>
