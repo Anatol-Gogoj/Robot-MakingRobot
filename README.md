@@ -353,7 +353,7 @@ G1 C5 F300       ; dispense a further 5 mm from the current plunger position
 G90              ; back to absolute mode
 ```
 
-`A` and `U` are the storage towers. No tower is built, so do not send `G28 A` or `G28 U`: the home finds no stack and stops the firmware. A move of `A` or `U` is refused until its tower is homed and counted (`G28 A`, then `M758 A<n>`; `G28 U`, then `M758 U<n>`).
+`A` and `U` are the storage towers. No tower is built, so do not send `G28 A` or `G28 U`: the home finds no stack, turns the motor for the full length of a tower (195 mm for `A`, 226 mm for `U`), and then stops the firmware. Anything still connected to that driver would hit its end. A move of `A` or `U` is refused until its tower is homed and counted (`G28 A`, then `M758 A<n>`; `G28 U`, then `M758 U<n>`).
 
 The syringe is a homed absolute axis (Marlin K axis, G-code letter `C`; `C0` = plunger fully open, soft-endstop limit 125 mm). Do **not** use `G92 C0` to re-zero it, because that defeats the soft endstops. For a relative "dispense N mm" nudge, wrap the move in `G91` / `G90` as shown. The old extruder idioms `G1 E…` / `G92 E0` are silently ignored by the current firmware (there is no E axis).
 

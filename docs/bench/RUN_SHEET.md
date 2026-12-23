@@ -119,10 +119,11 @@ Three lanes exist. Do them one after the other: they use the same machine.
 | Lane | Tasks | Start condition |
 |---|---|---|
 | **A — ODrive** | 1 | Start now. |
-| **B — Firmware** | 5, 6 and 8, 7, 9, 10, 16, 17, 18, 19 | Start after Task 1 and "Install the firmware". |
+| **B — Firmware** | 5, 18, 19, 6 and 8, 7, 9, 10, 16, 17 | Start after Task 1 and "Install the firmware". |
 | **D — Shop** | 12, 13 | Start after Task 1. |
 
-Inside Lane B, do the tasks in the sequence of this sheet.
+Inside Lane B, do the tasks in the sequence of this sheet, which is the sequence of the table. Tasks 18 and 19
+come early, because they test the guards that protect the machine in the other tasks.
 
 Tasks 2, 3, 4, 11, 14 and 15 are complete: [`RUN_SHEET_2026-08_results.md`](RUN_SHEET_2026-08_results.md). The task numbers did not change.
 Tasks 6 and 8 passed in August. Do them again in a short form, because the firmware changed after that.
@@ -220,10 +221,11 @@ Do Task 1 first. Do this section when the owner tells you to install a newer fir
 git switch main && git pull --ff-only
 ```
 
-**Step I.2** — Build the firmware. Start in the top folder of the repository.
+**Step I.2** — Build the firmware. Start in the top folder of the repository. The first command empties the build
+folder, so that `M115` shows the correct build date.
 
 ```bash
-cd firmware/Marlin-2.1.2.7 && pio run -e mega2560
+cd firmware/Marlin-2.1.2.7 && pio run -e mega2560 -t clean && pio run -e mega2560
 ```
 
 **Step I.3** — Record the flash percentage and the RAM percentage. On 2026-12-23 they were about 32 % and
@@ -236,8 +238,9 @@ output to the owner.
 pio run -e mega2560 -t upload
 ```
 
-**Step I.5** — Close the page of the UI. Open `ui/RMR_Controller.html` from the same repository in Chrome.
-The page and the firmware must have the same version. Connect at 250000 baud.
+**Step I.5** — Close every open page of the UI, the Touch page and the pages on other computers too. Open
+`ui/RMR_Controller.html` from the same repository in Chrome. The page and the firmware must have the same
+version. An older page can think that a refused move is complete. Connect at 250000 baud.
 
 **Step I.6** — Send `M753`. This command examines the serial link to the ODrive. It does not move anything.
 It must report the bus voltage, about 24 V. If it does not, the serial link is dead. Go back to Task 1. Do
@@ -269,7 +272,9 @@ the lid opens, Y, then B, the gripper closes, then X. A, U and C must not move.
 
 **Step 5.2** — Move X, Y, Z and B with `G1`. Make sure that each axis moves the correct distance in
 the correct direction. Do not move C: it needs `G28 C`, which pulls the plunger fully back. Do not send
-`G28 A` or `G28 U`. They are for the storage towers. With no tower on the machine, the firmware stops. Since issue #568, send `G1 X385 F6000` before you move B down, and keep Y at 0
+`G28 A` or `G28 U`. They are for the storage towers, which are not on the machine. The firmware then turns the motor for the full
+length of a tower (195 mm for A, 226 mm for U) before it stops. A mechanism that is still connected to that
+driver hits its end. Since issue #568, send `G1 X385 F6000` before you move B down, and keep Y at 0
 while B is more than 20: the firmware refuses other moves near the syringe (`Move refused: syringe guard`).
 
 **Step 5.3** — Send `M119`. Make sure that each end stop reports the correct condition.
@@ -306,270 +311,6 @@ Do not use `DemoProgram.gcode` here (rule 14).
 **Step 5.6** — If any part of Task 5 fails, stop Lane B. Tell the owner immediately.
 
 The results of August are in [`RUN_SHEET_2026-08_results.md`](RUN_SHEET_2026-08_results.md).
-
----
-
-## Tasks 6 and 8 — Test the emergency stop and the bounded waits again
-
-Both tasks passed on 2026-08-19, except Step 6.4. The full steps and the results are in
-[`RUN_SHEET_2026-08_results.md`](RUN_SHEET_2026-08_results.md). The firmware changed after that. This is the short form.
-
-> **WARNING — INJURY TO PERSONS**
-> The chuck turns freely after `M112`. It takes time to stop. In Step 8.2 the chuck continues to turn at
-> 1000 RPM until you stop it. Keep the lid closed until the chuck has stopped.
-
-Before each `M750`, send `G28`. When it is complete, send `M280 P1 S115` to close the lid.
-
-**Step 6.1** — Send `M750 S1000 D30 A3 C3 H0`. While the chuck turns, send many `M114` commands. Then send
-`M112`. The chuck must turn freely and then stop.
-
-**Step 6.2** — Wait until the chuck has stopped. Disconnect in the UI and connect again. Marlin must start.
-The chuck must stay stopped.
-
-**Step 6.3** — Send `G28`, `M752` and `M751`. `M752` must end with `OK: FRAME_REFERENCED`, and `M751` with
-`OK: HOME_SET`.
-
-**Step 8.1** — Send `M750 S1000 D10 A3 C3 H1`. It must end with `OK: CYCLE_COMPLETE`.
-
-**Step 8.2** — Send `M750 S1000 D30 A3 C3 H0`. Disconnect the serial cable of the ODrive while the firmware
-measures the speed. `MEASURE_LINK_LOST` must come in about 3 seconds, with no statistics block. The stop command
-cannot go to the ODrive, so the chuck continues to turn. Connect the cable again and send `M112`. If the chuck
-does not slow down, push the E-stop. When the chuck has stopped, disconnect in the UI and connect again.
-
-**Step 8.3** — Send `M750 S1000 D10 A3 C3 H0`. Disconnect the serial cable while the chuck slows down.
-`DECEL_LINK_LOST` must come in about 3 seconds. If the chuck does not stop, connect the cable, send `M112`, and
-use the E-stop if that does not help. Connect the cable again after the test.
-
-Do not do Step 6.4 of August (the USB cable disconnected while the chuck turns). It failed, because `M750`
-does not look for the computer (issue #81). In each spin cycle, keep the main power switch in reach.
-
----
-
-## Task 7 — Test the honest failure exits (pull request #56, issues #41 and #43)
-
-> **NOTE**
-> This change makes some failures loud that were silent before. You will see failures on
-> operations that looked correct before. This is the intended result. Do not report it as a new fault.
-
-> **NOTE — the firmware of issue #45 or later**
-> After each reset there is no datum. Before Step 7.1, send `G28` (rule 10 of section 5), then `M752` (it ends with
-> `OK: FRAME_REFERENCED`), then `M751` (it ends with `OK: HOME_SET`). Without the datum, Step 7.1
-> ends with `ERR: CYCLE_COMPLETE_NO_HOME` and Step 7.2 ends with `OK: FRAME_REFERENCED`.
-
-**Step 7.1** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S1000 D10 A3 C3 H1`. Make sure that it ends with `OK: CYCLE_COMPLETE`.
-
-**Step 7.2** — Send `M752` on a good machine. Make sure that it ends with `OK: INDEX_COMPLETE`.
-If no datum is set, it ends with `OK: FRAME_REFERENCED` (issue #45). That is also correct.
-
-**Step 7.3** — Record the value of `procedure_result` that the firmware writes.
-
-> **QUESTION FOR THE OWNER**
-> If a home operation that looks correct reports a `procedure_result` that is not 0, tell the owner.
-> The firmware treats a non-zero value as a hard failure. That rule must then change.
-
-> **HOLD**
-> Do not do Steps 7.4 to 7.7 until the owner tells you to do them.
-
-**Step 7.4** — Make a failure on purpose. Disconnect the index wire of the encoder.
-
-**Step 7.5** — Send `M752`. Make sure that:
-- The firmware writes `ERR:` lines with `procedure_result`, `active_errors` and `disarm_reason`.
-- The chuck stops.
-- The datum does **not** change. Read the Home value before and after.
-
-**Step 7.6** — Send `M280 P1 S115` to close the lid. Then send `M750 S1000 D10 A3 C3 H1` with the same failure. Make sure that the last line
-is `ERR: CYCLE_COMPLETE_NO_HOME`. Make sure that the datum does not change.
-
-**Step 7.7** — Connect the index wire again.
-
-**Step 7.8** — Remove the power from the machine. Apply the power again. Send `G28`, then `M752`. Make sure
-that a new `WARN:` line comes. The line tells you which type of datum the firmware made.
-With the firmware of issue #45 or later, the firmware makes no datum: the `WARN:` line is
-`Frame referenced, no datum; settle skipped, run M751 to set the zero`, and the last line is
-`OK: FRAME_REFERENCED`.
-
----
-
-## Task 9 — Measure the coast time (a question that the owner needs)
-
-**Step 9.1** — Remove all items from the chuck. Close the lid.
-
-**Step 9.2** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S1500 D30 A5 C1 H0`
-(1500 RPM is the highest speed that the firmware accepts since issue #567).
-
-**Step 9.3** — Use the stopwatch. Measure the time from the start of the slow-down to the stop of
-the chuck. Record the time in seconds.
-
-**Step 9.4** — Make sure that the cycle either completes, or reports `DECEL_STALL` correctly.
-
-**Step 9.5** — Send the measured time to the owner. The time limits in the firmware are estimates
-today. The owner needs a real value.
-
----
-
-## Task 10 — Test the strict parser (pull request #58, issue #44)
-
-**Step 10.1** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S1000 D10 A3 C3 H0`. Then send `M752` immediately after it. This is the
-most important check of this task. `M752` must complete correctly. It must **not** report
-`no consistent position read`.
-
-**Step 10.2** — Send `M280 P1 S115` to close the lid. Then send `M750 S1000 D10 A3 C3 H1`. Make sure that it operates as before.
-
-**Step 10.3** — Send `M751`. Make sure that it operates as before.
-
-**Step 10.4** — Send `M753`. Make sure that it reports the bus voltage.
-
-**Step 10.5** — If any command reports `no consistent position read` on a good machine, record the
-full log. Send the log to the owner.
-
----
-
-## Task 16 — Test the boot without an index search (issue #45, ADR-0026)
-
-Added 2026-12-02. Do this task after the firmware of issue #45 is installed. A person must be in the
-room: the index search turns the chuck. Put nothing on the chuck. The lid can stay open for the
-index searches (ADR-0017). Close the lid before each `M750` (`M280 P1 S115`).
-
-Send `G28` after each reset, each power-on and each time you close the E-stop, before the first `M752`,
-`M750` or `M280 P1` (rule 10 of section 5). The steps below do not repeat this. Send `G28` with the lid
-clear, and close the lid after it.
-
-Make a mark on the chuck and a mark on the frame next to it before you start.
-
-**Step 16.1** — Reset the board (disconnect and connect the USB). Send `M752`. Make sure that:
-- The lines include `STATE:BOOTING`, `STATE:WAITING_ODRIVE`, `DATA: Vbus=` and `OK: READY`, and
-  there is **no** `STATE:INDEX_SEARCH_BOOT` and **no** `STATE:INDEX_SETTLE_BOOT`.
-- The chuck does not turn before `STATE:HOMING`.
-- There is only **one** `STATE:INDEX_SEARCH_ACTIVE` line.
-- The last two lines are `WARN: Frame referenced, no datum; settle skipped, run M751 to set the zero`
-  and `OK: FRAME_REFERENCED`. There is no `STATE:HOME_SETTLE`.
-- The chuck is stopped when `OK: FRAME_REFERENCED` comes. If it still turns, tell the owner: the
-  10-second coast wait was too short.
-Record the time from the `M752` to the last line.
-
-**Step 16.2** — Reset the board again. Send `M751` first. Make sure that the chuck does not turn and
-that the last two lines are `ERR: Frame not referenced; run M752, then M751` and
-`ERR: HOME_SET_FAILED`.
-
-**Step 16.3** — Send `M752`, then `M751`. Make sure that `M751` ends with `OK: HOME_SET`. Turn the
-chuck by hand a few turns. Send `M752`. Make sure that it writes `STATE:HOME_SETTLE` and ends with
-`OK: INDEX_COMPLETE`, and that the chuck mark stops at the frame mark. Record `HomeSettleErr`.
-
-**Step 16.4** — Reset the board. Close the lid. Send `M750 S1000 D10 A3 C3 H1`. Make sure that:
-- The chuck does not turn before `STATE:CONNECTING`.
-- After `STATE:STOPPED` the lines include
-  `WARN: Frame referenced, no datum; settle skipped, run M751 to set the zero` and
-  `WARN: Index search done, no datum; adopting a first datum at the rotor, run M751 to set your intended zero`.
-- Then `DATA: HomePos=`, `OK: HOME_SET` and `WARN: Fallback home set OK` come. The firmware waits
-  up to 10 seconds for the chuck to stop before it sets the datum. If the chuck still turns after
-  that, `ERR: Refusing to set home, axis moving at <n> RPM` and
-  `ERR: Fallback home failed — manual intervention required` come instead. Record which one, and
-  the time from `STATE:INDEX_SEARCH_ACTIVE` to `DATA: HomePos=`.
-- The last line is `ERR: CYCLE_COMPLETE_NO_HOME`.
-
-**Step 16.5** — Make a failed search: disconnect the index wire of the encoder. Send `M752`. Make
-sure that it ends with `ERR: INDEX_HOME_FAILED` and that the datum does not change. Send `M751`.
-Make sure that it ends with `ERR: Frame not referenced; run M752, then M751` and
-`ERR: HOME_SET_FAILED`. Close the lid. Send `M750 S1000 D10 A3 C3 H1`. Make sure that it writes
-`WARN: Index homing failed — datum PRESERVED at <n> turns (not re-datuming)` and ends with
-`ERR: CYCLE_COMPLETE_NO_HOME`. Connect the index wire again.
-
-**Step 16.6** — Do the T3 check of the mark: `M752`, `M751`, a photo of the mark, close the lid,
-`M750 S1000 D10 A3 C3 H0`, `M752`. Do not reset between these commands. The mark must come back
-within 1.08 deg. Record `HomeSettleErr`.
-
-**Step 16.7** — Remove the power from the machine (the Mega and the ODrive). Apply the power again
-and wait 30 seconds. Close the lid. Send `M750 S1000 D10 A3 C3 H0` before any `M752`. Before issue
-#45, `boot()` turned the chuck past the index mark before the first closed loop. Now nothing does.
-Record which lines come after `STATE:CALIBRATING`:
-- `STATE:CLOSED_LOOP` at once, and the spin runs. This is the expected result.
-- `STATE:FULL_CALIBRATION` first (the motor turns and makes a noise), then `STATE:CLOSED_LOOP`.
-- An `ERR:` line, for example `ERR: Axis will not arm after 2 full calibrations`.
-If it is not the first result, stop and tell the owner.
-
----
-
-## Task 17 — Test the frame after a motor-power loss (issue #132, ADR-0026)
-
-Added 2026-12-03. Do this task after the firmware of issue #132 is installed. A person must be in
-the room: the index search turns the chuck, and the E-stop stops the motors. Put nothing on the
-chuck. The lid can stay open for the index searches (ADR-0017). Close the lid before each `M750`
-(`M280 P1 S115`).
-
-Send `G28` after each reset, each power-on and each time you close the E-stop, before the first `M752`,
-`M750` or `M280 P1` (rule 10 of section 5). The steps below do not repeat this. Send `G28` with the lid
-clear, and close the lid after it.
-`G28` reads the chuck speed from the ODrive before it moves the lid: wait the 30 seconds first.
-
-You need the aux contact of the motor contactor wired to pin 43. Without it the firmware never
-sees a motor-power loss, and nothing in this task can pass. To check it, open the E-stop once
-after a reset: the line `MOTOR POWER LOST` must come. If it does not come, stop and tell the
-owner.
-
-After each time you close the E-stop again, wait 30 seconds before the next spin coater command.
-A cold ODrive sends garbage for about 30 seconds. If a command ends with
-`ERR: ODrive not detected (15s timeout)`, wait 30 seconds and send it again.
-
-Make a mark on the chuck and a mark on the frame next to it before you start.
-
-**Step 17.1** — This step tells the owner whether the datum stays correct after a motor-power
-loss. Send `M752`, then `M751`. Turn the chuck by hand until its mark is at the frame mark, and
-send `M751` again. Photograph the marks. Open the E-stop. Make sure that these two lines come, in
-this order, and each one only once:
-- `MOTOR POWER LOST — motion halted; re-home (G28) required`
-- `WARN: Frame invalidated by motor-power loss; run M752 before relying on DEG`
-
-Wait 10 seconds. Close the E-stop and wait 30 seconds. Send `M752`. Make sure that the lines
-include `STATE:BOOTING`, `STATE:WAITING_ODRIVE` and `OK: READY`, then `STATE:HOME_SETTLE`, and
-that the last line is `OK: INDEX_COMPLETE`. Record `HomeSettleErr`. Photograph the marks. Record
-how far the chuck mark is from the frame mark.
-- The chuck mark is at the frame mark (within 1.08 deg, about 2 mm at a radius of 100 mm): the
-  datum survives. Continue.
-- The chuck mark is not at the frame mark: stop and tell the owner. The firmware must then clear
-  the datum on a motor-power loss too.
-
-**Step 17.2** — Close the lid. Send `M750 S1000 D10 A3 C3 H1`. When `STATE:MEASURING` comes, open
-the E-stop. Make sure that:
-- `MOTOR POWER LOST` comes, then
-  `WARN: Frame invalidated by motor-power loss; run M752 before relying on DEG`.
-- About 3 seconds later `ERR: No ODrive telemetry for 3s during measure -- link lost` and
-  `STATE:MEASURE_LINK_LOST` come. There is no `OK: CYCLE_COMPLETE` and no
-  `ERR: CYCLE_COMPLETE_NO_HOME`.
-- The chuck coasts to a stop. Record the time.
-- The board stays alive: send `M115`, and it answers.
-
-**Step 17.3** — Close the E-stop and wait 30 seconds. Send `M751`. Make sure that the chuck does
-not turn and that the lines are `STATE:BOOTING`, `STATE:WAITING_ODRIVE`, `DATA: Vbus=`,
-`OK: READY`, `ERR: Frame not referenced; run M752, then M751` and `ERR: HOME_SET_FAILED`. Send
-`M752`. Make sure that there is no `STATE:BOOTING` this time, and that it ends with
-`OK: INDEX_COMPLETE` and the chuck mark at the frame mark (if step 17.1 passed). Send `M751`.
-Make sure that it ends with `OK: HOME_SET`.
-
-**Step 17.4** — Make sure that the warning comes only when the frame is referenced. Reset the
-board (disconnect and connect the USB). Do not send a spin coater command. Open the E-stop. Make
-sure that `MOTOR POWER LOST` comes and that **no** `WARN: Frame invalidated` line comes. Close the
-E-stop and wait 30 seconds. Send `M752`. Open the E-stop again: the `WARN: Frame invalidated`
-line comes once. Close the E-stop, wait 30 seconds, and open it again with no spin coater command
-between: only `MOTOR POWER LOST` comes. Close the E-stop and wait 30 seconds.
-
-**Step 17.5** — Make sure that `M750 ... H0` warns when the frame is not referenced. Reset the
-board. Close the lid. Send `M750 S100 D5 A2 C2 H0`. Make sure that
-`WARN: Frame not referenced; DEG is unreferenced until M752` comes after the `OK: Cycle` line and
-the `DATA: accel=` line, and that the cycle ends with `OK: CYCLE_COMPLETE`. Send `M752`. Close the
-lid. Send `M750 S100 D5 A2 C2 H0` again. Make sure that the warning does **not** come. Reset the
-board. Close the lid. Send `M750 S100 D5 A2 C2 H1`. Make sure that the warning does **not** come.
-
-**Step 17.6** — Make sure that a motor-power loss during an index search fails the search. Send
-`M752`, then `M751`. Send `M752`. When `STATE:INDEX_SEARCH_ACTIVE` comes, open the E-stop. Make
-sure that `MOTOR POWER LOST` comes and that **no** `WARN: Frame invalidated` line comes (the
-search cleared the frame when it started). Wait until `ERR: INDEX_HOME_FAILED` comes (up to about
-35 seconds; more `ERR:` lines can come before it). Close the E-stop and wait 30 seconds. Send
-`M751`. Make sure that it ends with `ERR: Frame not referenced; run M752, then M751` and
-`ERR: HOME_SET_FAILED`. Send `M752`. Make sure that it ends with `OK: INDEX_COMPLETE`.
-
-Do this step again, but close the E-stop within 5 seconds of opening it, while the search still
-waits. Record the lines. Make sure that the search still ends with `ERR: INDEX_HOME_FAILED`, and
-**never** with `OK: INDEX_COMPLETE` or `OK: FRAME_REFERENCED`.
 
 ---
 
@@ -617,7 +358,8 @@ go to OFF.
 `SPIN ERR: SPIN_RPM_MAX -- target 1501 RPM is above the limit of 1500 RPM`. The chuck must not turn.
 
 **Step 18.8** — Close the lid (`M280 P1 S115`). Start a spin with the Process Sequencer (1000 RPM, 30 s).
-Send `M112`. The chuck must turn freely to a stop, as in Task 6. Reset the board.
+Send `M112`. The chuck must turn freely until it stops. Nothing brakes it, so this takes time. Keep the lid closed
+until the chuck has stopped. Then reset the board.
 
 **Step 18.9** — Do one Run All with an empty chuck and the UV lamp unplugged. Enable the Homing block
 (All axes), the Spin Coater block (1000 RPM, 10 s) and the UV block (10 s). Clear the check boxes of the
@@ -730,6 +472,278 @@ B. Record the largest `syringe guard us:` value. The estimate is 500. Then insta
 
 ---
 
+## Tasks 6 and 8 — Test the emergency stop and the bounded waits again
+
+Both tasks passed on 2026-08-19, except Step 6.4. The full steps and the results are in
+[`RUN_SHEET_2026-08_results.md`](RUN_SHEET_2026-08_results.md). The firmware changed after that. This is the short form.
+
+> **WARNING — INJURY TO PERSONS**
+> The chuck turns freely after `M112`. It takes time to stop. In Step 8.2 the chuck continues to turn at
+> about 110 RPM until you stop it. Keep the lid closed until the chuck has stopped.
+
+Before each `M750`, send `G28`. When it is complete, send `M280 P1 S115` to close the lid.
+
+**Step 6.1** — Send `M750 S1000 D30 A3 C3 H0`. While the chuck turns, send many `M114` commands. Then send
+`M112`. The chuck must turn freely and then stop.
+
+**Step 6.2** — Wait until the chuck has stopped. Disconnect in the UI and connect again. Marlin must start.
+The chuck must stay stopped.
+
+**Step 6.3** — Send `G28`, `M752` and `M751`. `M752` must end with `OK: FRAME_REFERENCED`, and `M751` with
+`OK: HOME_SET`.
+
+**Step 8.1** — Send `M750 S1000 D10 A3 C3 H1`. It must end with `OK: CYCLE_COMPLETE`.
+
+In Steps 8.2 and 8.3 you disconnect the serial link of the ODrive. It is the small plug in the middle of the
+connector J11 (pins 7 to 12). You can also disconnect the wires at the Mega pins 16 and 17. **Do not touch the
+wide plug (pins 13 to 30).** It has the wires of the encoder.
+
+**Step 8.2** — Send `M750 S100 D30 A3 C3 H0`. When `STATE:MEASURING` comes, disconnect the serial link.
+`MEASURE_LINK_LOST` must come in about 3 seconds, with no statistics block. The stop command cannot go to the
+ODrive, so the chuck continues to turn. Connect the link again and send `M112`. If the chuck does not slow down,
+push the E-stop or use the main power switch. When the chuck has stopped, disconnect in the UI and connect again.
+
+**Step 8.3** — Send `M750 S300 D10 A3 C20 H0`. When `STATE:RAMP_DOWN` comes, disconnect the serial link.
+`DECEL_LINK_LOST` must come in about 3 seconds. The chuck must slow down and stop. If it does not, connect the
+link, send `M112`, and use the E-stop or the main power switch if that does not help. Connect the link again
+after the test.
+
+Do not do Step 6.4 of August (the USB cable disconnected while the chuck turns). It failed, because `M750`
+does not look for the computer (issue #81). In each spin cycle, keep the main power switch in reach.
+
+---
+
+## Task 7 — Test the honest failure exits (pull request #56, issues #41 and #43)
+
+> **NOTE**
+> This change makes some failures loud that were silent before. You will see failures on
+> operations that looked correct before. This is the intended result. Do not report it as a new fault.
+
+> **NOTE — the firmware of issue #45 or later**
+> After each reset there is no datum. Before Step 7.1, send `G28` (rule 10 of section 5), then `M752` (it ends with
+> `OK: FRAME_REFERENCED`), then `M751` (it ends with `OK: HOME_SET`). Without the datum, Step 7.1
+> ends with `ERR: CYCLE_COMPLETE_NO_HOME` and Step 7.2 ends with `OK: FRAME_REFERENCED`.
+
+**Step 7.1** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S1000 D10 A3 C3 H1`. Make sure that it ends with `OK: CYCLE_COMPLETE`.
+
+**Step 7.2** — Send `M752` on a good machine. Make sure that it ends with `OK: INDEX_COMPLETE`.
+If no datum is set, it ends with `OK: FRAME_REFERENCED` (issue #45). That is also correct.
+
+**Step 7.3** — Record the value of `procedure_result` that the firmware writes.
+
+> **QUESTION FOR THE OWNER**
+> If a home operation that looks correct reports a `procedure_result` that is not 0, tell the owner.
+> The firmware treats a non-zero value as a hard failure. That rule must then change.
+
+> **HOLD**
+> Do not do Steps 7.4 to 7.7 until the owner tells you to do them.
+
+**Step 7.4** — Make a failure on purpose. Disconnect the index wire of the encoder.
+
+**Step 7.5** — Send `M752`. Make sure that:
+- The firmware writes `ERR:` lines with `procedure_result`, `active_errors` and `disarm_reason`.
+- The chuck stops.
+- The datum does **not** change. Read the Home value before and after.
+
+**Step 7.6** — Send `M280 P1 S115` to close the lid. Then send `M750 S1000 D10 A3 C3 H1` with the same failure. Make sure that the last line
+is `ERR: CYCLE_COMPLETE_NO_HOME`. Make sure that the datum does not change.
+
+**Step 7.7** — Connect the index wire again.
+
+**Step 7.8** — Remove the power from the machine. Apply the power again. Send `G28`, then `M752`. Make sure
+that a new `WARN:` line comes. The line tells you which type of datum the firmware made.
+With the firmware of issue #45 or later, the firmware makes no datum: the `WARN:` line is
+`Frame referenced, no datum; settle skipped, run M751 to set the zero`, and the last line is
+`OK: FRAME_REFERENCED`.
+
+---
+
+## Task 9 — Measure the coast time (a question that the owner needs)
+
+This task measures how long the chuck turns when the drive is off. An E-stop and `M112` stop it in this way.
+
+**Step 9.1** — Remove all items from the chuck. Send `G28`. Send `M280 P1 S115` to close the lid.
+
+**Step 9.2** — Send `M750 S1500 D30 A5 C3 H0`. 1500 RPM is the highest speed that the firmware accepts since
+issue #567.
+
+**Step 9.3** — When `STATE:MEASURING` comes, send `M112` and start the stopwatch. The chuck turns freely. Keep
+the lid closed. Look through the lid. Stop the stopwatch when the chuck stands still. Record the time in seconds.
+
+**Step 9.4** — Disconnect in the UI and connect again. Send `G28`.
+
+**Step 9.5** — Send the measured time to the owner. The time limits in the firmware are estimates
+today. The owner needs a real value.
+
+---
+
+## Task 10 — Test the strict parser (pull request #58, issue #44)
+
+**Step 10.1** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S1000 D10 A3 C3 H0`. Then send `M752` immediately after it. This is the
+most important check of this task. `M752` must complete correctly. It must **not** report
+`no consistent position read`.
+
+**Step 10.2** — Send `M280 P1 S115` to close the lid. Then send `M750 S1000 D10 A3 C3 H1`. Make sure that it operates as before.
+
+**Step 10.3** — Send `M751`. Make sure that it operates as before.
+
+**Step 10.4** — Send `M753`. Make sure that it reports the bus voltage.
+
+**Step 10.5** — If any command reports `no consistent position read` on a good machine, record the
+full log. Send the log to the owner.
+
+---
+
+## Task 16 — Test the boot without an index search (issue #45, ADR-0026)
+
+Added 2026-12-02. Do this task after the firmware of issue #45 is installed. A person must be in the
+room: the index search turns the chuck. Put nothing on the chuck. The lid can stay open for the
+index searches (ADR-0017). Close the lid before each `M750` (`M280 P1 S115`).
+
+Send `G28` after each reset, each power-on and each time you close the E-stop, before the first `M752`,
+`M750` or `M280 P1` (rule 10 of section 5). The steps below do not repeat this. Send `G28` with the lid
+clear, and close the lid after it.
+
+Make a mark on the chuck and a mark on the frame next to it before you start.
+
+**Step 16.1** — Reset the board (disconnect and connect the USB). Send `M752`. Make sure that:
+- The lines include `STATE:BOOTING`, `STATE:WAITING_ODRIVE`, `DATA: Vbus=` and `OK: READY`, and
+  there is **no** `STATE:INDEX_SEARCH_BOOT` and **no** `STATE:INDEX_SETTLE_BOOT`.
+- The chuck does not turn before `STATE:HOMING`.
+- There is only **one** `STATE:INDEX_SEARCH_ACTIVE` line.
+- The last two lines are `WARN: Frame referenced, no datum; settle skipped, run M751 to set the zero`
+  and `OK: FRAME_REFERENCED`. There is no `STATE:HOME_SETTLE`.
+- The chuck is stopped when `OK: FRAME_REFERENCED` comes. If it still turns, tell the owner: the
+  10-second coast wait was too short.
+Record the time from the `M752` to the last line.
+
+**Step 16.2** — Reset the board again. Send `M751` first. Make sure that the chuck does not turn and
+that the last two lines are `ERR: Frame not referenced; run M752, then M751` and
+`ERR: HOME_SET_FAILED`.
+
+**Step 16.3** — Send `M752`, then `M751`. Make sure that `M751` ends with `OK: HOME_SET`. Turn the
+chuck by hand a few turns. Send `M752`. Make sure that it writes `STATE:HOME_SETTLE` and ends with
+`OK: INDEX_COMPLETE`, and that the chuck mark stops at the frame mark. Record `HomeSettleErr`.
+
+**Step 16.4** — Reset the board. Close the lid. Send `M750 S1000 D10 A3 C3 H1`. Make sure that:
+- The chuck does not turn before `STATE:CONNECTING`.
+- After `STATE:STOPPED` the lines include
+  `WARN: Frame referenced, no datum; settle skipped, run M751 to set the zero` and
+  `WARN: Index search done, no datum; adopting a first datum at the rotor, run M751 to set your intended zero`.
+- Then `DATA: HomePos=`, `OK: HOME_SET` and `WARN: Fallback home set OK` come. The firmware waits
+  up to 10 seconds for the chuck to stop before it sets the datum. If the chuck still turns after
+  that, `ERR: Refusing to set home, axis moving at <n> RPM` and
+  `ERR: Fallback home failed — manual intervention required` come instead. Record which one, and
+  the time from `STATE:INDEX_SEARCH_ACTIVE` to `DATA: HomePos=`.
+- The last line is `ERR: CYCLE_COMPLETE_NO_HOME`.
+
+**Step 16.5** — Make a failed search: disconnect the index wire of the encoder. Send `M752`. Make
+sure that it ends with `ERR: INDEX_HOME_FAILED` and that the datum does not change. Send `M751`.
+Make sure that it ends with `ERR: Frame not referenced; run M752, then M751` and
+`ERR: HOME_SET_FAILED`. Close the lid. Send `M750 S1000 D10 A3 C3 H1`. Make sure that it writes
+`WARN: Index homing failed — datum PRESERVED at <n> turns (not re-datuming)` and ends with
+`ERR: CYCLE_COMPLETE_NO_HOME`. Connect the index wire again.
+
+**Step 16.6** — Do the T3 check of the mark: `M752`, `M751`, a photo of the mark, close the lid,
+`M750 S1000 D10 A3 C3 H0`, `M752`. Do not reset between these commands. The mark must come back
+within 1.08 deg. Record `HomeSettleErr`.
+
+**Step 16.7** — Remove the power from the machine (the Mega and the ODrive). Apply the power again
+and wait 30 seconds. Close the lid. Send `M750 S1000 D10 A3 C3 H0` before any `M752`. Before issue
+#45, `boot()` turned the chuck past the index mark before the first closed loop. Now nothing does.
+Record which lines come after `STATE:CALIBRATING`:
+- `STATE:CLOSED_LOOP` at once, and the spin runs. This is the expected result.
+- `STATE:FULL_CALIBRATION` first (the motor turns and makes a noise), then `STATE:CLOSED_LOOP`.
+- An `ERR:` line, for example `ERR: Axis will not arm after 2 full calibrations`.
+If it is not the first result, stop and tell the owner.
+
+---
+
+## Task 17 — Test the frame after a motor-power loss (issue #132, ADR-0026)
+
+Added 2026-12-03. Do this task after the firmware of issue #132 is installed. A person must be in
+the room: the index search turns the chuck, and the E-stop stops the motors. Put nothing on the
+chuck. The lid can stay open for the index searches (ADR-0017). Close the lid before each `M750`
+(`M280 P1 S115`).
+
+Send `G28` after each reset, each power-on and each time you close the E-stop, before the first `M752`,
+`M750` or `M280 P1` (rule 10 of section 5). The steps below do not repeat this. Send `G28` with the lid
+clear, and close the lid after it.
+`G28` reads the chuck speed from the ODrive before it moves the lid: wait the 30 seconds first.
+
+You need the aux contact of the motor contactor wired to pin 43. Without it the firmware never
+sees a motor-power loss, and nothing in this task can pass. **If the contact is not wired, skip this
+task and write that down. That is not a failure.** To check it, open the E-stop once after a reset: the
+line `MOTOR POWER LOST` must come. If the contact is wired and the line does not come, stop and tell the
+owner.
+
+After each time you close the E-stop again, wait 30 seconds before the next spin coater command.
+A cold ODrive sends garbage for about 30 seconds. If a command ends with
+`ERR: ODrive not detected (15s timeout)`, wait 30 seconds and send it again.
+
+Make a mark on the chuck and a mark on the frame next to it before you start.
+
+**Step 17.1** — This step tells the owner whether the datum stays correct after a motor-power
+loss. Send `M752`, then `M751`. Turn the chuck by hand until its mark is at the frame mark, and
+send `M751` again. Photograph the marks. Open the E-stop. Make sure that these two lines come, in
+this order, and each one only once:
+- `MOTOR POWER LOST — motion halted; re-home (G28) required`
+- `WARN: Frame invalidated by motor-power loss; run M752 before relying on DEG`
+
+Wait 10 seconds. Close the E-stop and wait 30 seconds. Send `M752`. Make sure that the lines
+include `STATE:BOOTING`, `STATE:WAITING_ODRIVE` and `OK: READY`, then `STATE:HOME_SETTLE`, and
+that the last line is `OK: INDEX_COMPLETE`. Record `HomeSettleErr`. Photograph the marks. Record
+how far the chuck mark is from the frame mark.
+- The chuck mark is at the frame mark (within 1.08 deg, about 2 mm at a radius of 100 mm): the
+  datum survives. Continue.
+- The chuck mark is not at the frame mark: stop and tell the owner. The firmware must then clear
+  the datum on a motor-power loss too.
+
+**Step 17.2** — Close the lid. Send `M750 S1000 D10 A3 C3 H1`. When `STATE:MEASURING` comes, open
+the E-stop. Make sure that:
+- `MOTOR POWER LOST` comes, then
+  `WARN: Frame invalidated by motor-power loss; run M752 before relying on DEG`.
+- About 3 seconds later `ERR: No ODrive telemetry for 3s during measure -- link lost` and
+  `STATE:MEASURE_LINK_LOST` come. There is no `OK: CYCLE_COMPLETE` and no
+  `ERR: CYCLE_COMPLETE_NO_HOME`.
+- The chuck coasts to a stop. Record the time.
+- The board stays alive: send `M115`, and it answers.
+
+**Step 17.3** — Close the E-stop and wait 30 seconds. Send `M751`. Make sure that the chuck does
+not turn and that the lines are `STATE:BOOTING`, `STATE:WAITING_ODRIVE`, `DATA: Vbus=`,
+`OK: READY`, `ERR: Frame not referenced; run M752, then M751` and `ERR: HOME_SET_FAILED`. Send
+`M752`. Make sure that there is no `STATE:BOOTING` this time, and that it ends with
+`OK: INDEX_COMPLETE` and the chuck mark at the frame mark (if step 17.1 passed). Send `M751`.
+Make sure that it ends with `OK: HOME_SET`.
+
+**Step 17.4** — Make sure that the warning comes only when the frame is referenced. Reset the
+board (disconnect and connect the USB). Do not send a spin coater command. Open the E-stop. Make
+sure that `MOTOR POWER LOST` comes and that **no** `WARN: Frame invalidated` line comes. Close the
+E-stop and wait 30 seconds. Send `M752`. Open the E-stop again: the `WARN: Frame invalidated`
+line comes once. Close the E-stop, wait 30 seconds, and open it again with no spin coater command
+between: only `MOTOR POWER LOST` comes. Close the E-stop and wait 30 seconds.
+
+**Step 17.5** — Make sure that `M750 ... H0` warns when the frame is not referenced. Reset the
+board. Close the lid. Send `M750 S100 D5 A2 C2 H0`. Make sure that
+`WARN: Frame not referenced; DEG is unreferenced until M752` comes after the `OK: Cycle` line and
+the `DATA: accel=` line, and that the cycle ends with `OK: CYCLE_COMPLETE`. Send `M752`. Close the
+lid. Send `M750 S100 D5 A2 C2 H0` again. Make sure that the warning does **not** come. Reset the
+board. Close the lid. Send `M750 S100 D5 A2 C2 H1`. Make sure that the warning does **not** come.
+
+**Step 17.6** — Make sure that a motor-power loss during an index search fails the search. Send
+`M752`, then `M751`. Send `M752`. When `STATE:INDEX_SEARCH_ACTIVE` comes, open the E-stop. Make
+sure that `MOTOR POWER LOST` comes and that **no** `WARN: Frame invalidated` line comes (the
+search cleared the frame when it started). Wait until `ERR: INDEX_HOME_FAILED` comes (up to about
+35 seconds; more `ERR:` lines can come before it). Close the E-stop and wait 30 seconds. Send
+`M751`. Make sure that it ends with `ERR: Frame not referenced; run M752, then M751` and
+`ERR: HOME_SET_FAILED`. Send `M752`. Make sure that it ends with `OK: INDEX_COMPLETE`.
+
+Do this step again, but close the E-stop within 5 seconds of opening it, while the search still
+waits. Record the lines. Make sure that the search still ends with `ERR: INDEX_HOME_FAILED`, and
+**never** with `OK: INDEX_COMPLETE` or `OK: FRAME_REFERENCED`.
+
+---
+
 # LANE D — THE SHOP
 
 ## Task 12 — Test the relays (issue #18)
@@ -779,7 +793,8 @@ voltage while the servo shakes. Record the value.
 **Step 13.4** — Compare the shake when the machine is not moving with the shake when an axis moves
 quickly. If the shake changes with the step rate, the fault is in the firmware timing.
 
-**Step 13.5** — Send `G28`. Then send `M280 P1 S90` to the lid servo with no load. Find if the lid servo shakes in
+**Step 13.5** — Send `G28`, but only if Step 1.9 showed 7 characters. With older firmware `G28` pulls the
+syringe plunger back: ask the owner first. Then send `M280 P1 S90` to the lid servo with no load. Find if the lid servo shakes in
 the same way. This step separates an electrical fault from a mechanical fault.
 
 **Step 13.6** — Install a digital servo in place of the analog servo. Find if the shake stops.
@@ -807,7 +822,7 @@ Send an answer to each of these. The numbers that are not in the table are answe
 
 | No. | Question | Task |
 |---|---|---|
-| 2 | How many seconds does the chuck need to stop from 1500 RPM (the limit since issue #567)? | 9 |
+| 2 | How many seconds does the chuck need to stop from 1500 RPM with the drive off? | 9 |
 | 3 | Does a good `M752` ever report a `procedure_result` that is not 0? | 7 |
 | 4 | Is a brake resistor fitted? What absorbs the regenerated energy? | 12 |
 | 5 | Does normal G-code operate correctly with the installed firmware? | 5 |
