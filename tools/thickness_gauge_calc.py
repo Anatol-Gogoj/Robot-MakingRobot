@@ -548,10 +548,11 @@ def SectionHead(P, IDes):
     print("  folding mirrors: head lead.")
 
 
-def SimulateOnce(Rng, P, IDes, SpacingUm, Coherent, Bottom, TopToBottom, Phase=None, Np=None):
-    """One synthetic frame summed along the line; returns the fitted spacing (um)."""
+def SimulateImage(Rng, P, SpacingUm, Coherent, Bottom, TopToBottom, Phase=None, Np=None, Ny=1024):
+    """One synthetic frame in ADC counts: (Img, Xp, X1, X2, W0). Rows of Img run across the
+    lines at the pixel centers Xp (um), columns run along them; X1 and X2 are the true lines."""
     Dx, Dy = 0.5, 1.0                    # object grid, um
-    Nx, Ny = 512, 1024                   # 256 um across, 1.024 mm along the line
+    Nx = 512                             # 256 um across, Ny um along the line
     X = (Np.arange(Nx) - Nx / 2) * Dx
     W0 = P["LineFwhm"] / math.sqrt(2.0 * math.log(2.0))
     X1 = -0.5 * SpacingUm
@@ -588,9 +589,14 @@ def SimulateOnce(Rng, P, IDes, SpacingUm, Coherent, Bottom, TopToBottom, Phase=N
     Img = Rng.poisson(Img).astype(float) + Rng.normal(0, P["ReadNoiseE"], Img.shape)
     Lsb = P["FullWellE"] / (2 ** P["BitDepth"] - 1)
     Img = Np.clip(Np.round(Img / Lsb), 0, 2 ** P["BitDepth"] - 1)
-    Prof = Img.sum(axis=1)
     Xp = (Np.arange(NxB) + 0.5) * PixObj - Nx * Dx / 2
-    return FitTwo(Xp, Prof, X1, X2, W0)
+    return Img, Xp, X1, X2, W0
+
+
+def SimulateOnce(Rng, P, IDes, SpacingUm, Coherent, Bottom, TopToBottom, Phase=None, Np=None):
+    """One synthetic frame (1.024 mm of line) summed along the line; returns the fitted spacing (um)."""
+    Img, Xp, X1, X2, W0 = SimulateImage(Rng, P, SpacingUm, Coherent, Bottom, TopToBottom, Phase, Np)
+    return FitTwo(Xp, Img.sum(axis=1), X1, X2, W0)
 
 
 def FitTwo(Xp, Prof, X1, X2, W0):
