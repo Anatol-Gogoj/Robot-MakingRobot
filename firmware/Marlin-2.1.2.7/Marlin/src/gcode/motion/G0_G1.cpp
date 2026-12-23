@@ -37,6 +37,7 @@
 
 #if ENABLED(RMR_SYRINGE_GUARD)
   #include "../../feature/syringe_guard.h"
+  #include "../../module/planner.h"
 #endif
 
 #if ENABLED(RMR_STORAGE_TOWERS)
