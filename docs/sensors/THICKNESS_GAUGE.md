@@ -563,7 +563,9 @@ setting (`exposure=-8`).
 - All film samples are on 1 mm slides of one batch; the slips lie across the slide gap (section 11).
 
 ### Steps
-1. **Laser safety.** Class 3R. Beam below eye level, black stage, the laser off when changing samples.
+1. **Laser safety.** Class 3R. Beam below eye level, black stage. The laser is off before the hood, an end
+   gate or the camera cap comes off. That includes every change of a sample, and the slides to the next
+   spot if a gate is opened for them.
 2. **Assemble.** Put a white card on the stage and set the height so that the laser line on the card
    is thinnest in the camera image. Rotate the camera so that the line runs along the sensor's long
    side. Then raise the stage by about 0.2 mm: the line moves toward the laser's side of the picture
@@ -578,8 +580,11 @@ setting (`exposure=-8`).
 5. **Brewster and balance, on S2.** Polarizer at p. Tilt the laser arm to the minimum of the top line
    and lock it. Then turn the polarizer toward s until the top line is 1 to 3 times the electrode
    line. G3 can pass only at a ratio of 1.8 or less, since the top line may reach 90 % of full scale
-   and the electrode line needs 50 %. Turn the laser body until the brighter line peaks at 70 to 90 % of full scale. Record both
-   angles, the exposure and the line ratio. Do not touch the tilt again in this session. If the
+   and the electrode line needs 50 %. Turn the laser body until the brighter line peaks at 70 to 90 % of
+   full scale. This comes before the height mark, because turning the laser also moves the line, by up
+   to 0.5 mm. Record both angles, the exposure and the line ratio. Do not touch the tilt again in this
+   session. After any change of the tilt, or after the camera arm has been out, calibrate again: repeat
+   this step and all that follow. If the
    electrode line stays below 50 %, the script asks whether this is the best light, balance and focus
    that can be reached (no, as long as step 6 has not set the focus). Every repeat of this step makes
    the height mark and all later series invalid.
@@ -588,7 +593,8 @@ setting (`exposure=-8`).
    and move S2 only when the script asks. Do not use the middle of the picture as the lens axis: a
    sensor 0.15 mm off behind the lens puts the two 0.30 mm apart on the film.
    - **Lens axis.** Turn the camera's focus screw (0.7 mm per turn) a quarter turn each way and watch S.
-     The first way is the one that moves the camera toward the sample.
+     The first way is the one that moves the camera toward the sample: counterclockwise on the drawn
+     fixture (#558). Loosen the clamp screw of the camera sled before.
      S changes by the electrode line's distance from the lens axis over U: 0.3 mm gives 4 um per mm, or
      1.4 um between the ends. Set the stage height so that this is near zero (0.10 mm or less). A full
      turn would blur the electrode line to 97 um, wider than S. Speckle moves S by about 0.18 um at each
@@ -599,7 +605,11 @@ setting (`exposure=-8`).
      script says. Without that, a move of 0.3 mm blurs the two lines of S2 into each other.
    - **Focus.** With the electrode line on the axis, raise and lower the stage by 0.1 mm. S changes by
      1.66 f / U per unit of height. Turn the focus screw until this is 5 um per mm or less.
-   - Do both once more, then clamp the camera sled.
+   - Do both once more. End with a clockwise turn, which on the drawn fixture means going slightly past
+     on the counterclockwise side first. Then tighten the clamp and look at the picture again.
+   - **Line width.** Centering by the stage takes the film off the laser's waist, so the lines get wider.
+     The fit works up to about twice the sharp width (16.4 um, 2.7 px). `live` says WIDE above that. If
+     focus does not cure it, move the waist with the lens shims.
    - **Mark.** Mark the top line's pixel row (the lines run along the rows). Before every
    series below, turn the three stage screws together until the top line sits on that row within +-2 px, and check
    that the line FWHM matches the S2 value within 10 %. The slab and the glass slips can be brighter

@@ -606,7 +606,7 @@ class Camera:
 # ---------------------------------------------------------------------------
 # Session: one folder, session.json, one folder per series
 # ---------------------------------------------------------------------------
-LaserOff = "Laser OFF. "
+LaserOff = "Laser OFF before anything is opened. "
 # What the operator is asked: key, question, kind. Empty answers stay open and count as NOT RUN.
 Questions = {
     "c1_um": ("C1 by micrometer: 5 readings, commas between (um)", "numbers"),
@@ -729,11 +729,12 @@ Series = {
         Intro="Step 4: the laser has been on for 15 minutes. " + LaserOff + "Put S2 on, then laser on. "
         "Polarizer at p, tilt the laser arm to the minimum of the top line, lock it. Turn the polarizer toward s "
         "until the top line is 1 to 3 times the electrode line (1.8 or less, or G3 cannot pass), then the laser "
-        "body until the brighter line peaks at 70 to 90 % of full scale. 'live' shows all of these.",
+        "body until the brighter line peaks at 70 to 90 % of full scale. This comes before the height mark, because "
+        "turning the laser also moves the line, by up to 0.5 mm. 'live' shows all of these.",
         Places=[("", 5, 0.0)]),
     "align": dict(Step=6, Sample="S2", Mark=False, Ask=(), After=(), Intro=
         "S2 stays as step 5 left it. This step puts the electrode line on the lens axis and into focus. It takes "
-        "one or two rounds. Mark three spots on S2, about 2 mm apart, and move S2 only when asked. 'skip' at any question ends it unfinished.",
+        "one or two rounds. Mark three spots on S2, about 2 mm apart, and move S2 only when asked. Loosen the clamp screw of the camera sled. 'skip' at any question ends it unfinished.",
         Places=[("", 10, 0.0)]),
     "mark": dict(Step=6, Sample="S2", Mark=False, Ask=(), After=(), Intro=
         "S2 stays as the alignment left it. This height becomes the mark for every later series.", Places=[("", 5, 0.0)]),
@@ -1204,7 +1205,7 @@ def Align(Sess, Op, Cam, Shoot):
         Out = {}
         for Nr, Spot in enumerate(Order):
             if Nr:
-                AskSkip(Op, "  Laser OFF. Slide S2 to spot %d of %d (about 2 mm apart), laser on, then" % (Spot + 1, AxisSpots),
+                AskSkip(Op, "  " + LaserOff + "Slide S2 to spot %d of %d (about 2 mm apart), laser on, then" % (Spot + 1, AxisSpots),
                         ("spot", Spot))
             Out[Spot] = Measure(0.0)
         return np.array([Out[Spot] for Spot in range(AxisSpots)])
@@ -1216,8 +1217,8 @@ def Align(Sess, Op, Cam, Shoot):
         Old = None
         for Try in range(8):
             Turns = FocusStep
-            AskSkip(Op, "  Turn the camera's focus screw by %g turn so that the camera moves TOWARD the sample. This way is "
-                    "called FIRST below. Then" % Turns if Old is None and not Got["axis_row"] > 0 else "  Turn the focus screw by %g turn the FIRST way, then" % Turns, ("focus", Turns))
+            AskSkip(Op, "  Turn the camera's focus screw by %g turn so that the camera moves TOWARD the sample (counterclockwise on "
+                    "the drawn fixture, #558). This way is called FIRST below. Then" % Turns if Old is None and not Got["axis_row"] > 0 else "  Turn the focus screw by %g turn the FIRST way, then" % Turns, ("focus", Turns))
             Plus = Spots(range(AxisSpots))
             AskSkip(Op, "  Turn it by %g turn the OTHER way (past where it was), then" % (2 * Turns), ("focus", -2 * Turns))
             Minus = Spots(range(AxisSpots - 1, -1, -1))
@@ -1278,7 +1279,9 @@ def Align(Sess, Op, Cam, Shoot):
             if Center() & Focus():
                 break
         Got["ok"] = abs(Got["center_mm"]) <= AxisTolMm and abs(Got["um_per_mm"]) <= SlopeLimit
-        Op.Say("  Aligned. Clamp the camera sled now, and do not touch the focus screw again.")
+        Op.Say("  Aligned. The last turn of the focus screw must be clockwise: if it was not, go slightly past and come "
+               "back. Tighten the clamp of the camera sled, look at the picture again ('live'), and do not touch the "
+               "screw after that.")
     except Skipped:
         Op.Say("  Left unfinished. The summary will hold this against a go.")
     return Got
@@ -1976,6 +1979,8 @@ def Live(Sess, Op, Cam, Exposure, Show):
                 Text += " and %.0f %%  ratio %.2f  S %.2f px  D %.1f um" % (
                     100 * Fit["electrode_peak"] / FullScale, Fit["ratio"], Fit["s_px"], Fit["d_um"])
             Text += "  %s" % (Fit["reason"] or "ok") + ("  SATURATED" if IsCut(Fit) else "")
+            if Fit["fwhm_px"] > WideFwhm:
+                Text += "  WIDE: over twice the sharp line. If focus does not cure it, move the laser's waist with the lens shims"
             Op.Say(Text)
             if Show:
                 cv2.imshow("thickness gauge", Img)
@@ -2786,7 +2791,8 @@ def Main():
         if A.exposure is not None:
             Setup["exposure"] = A.exposure
         Sess = Session.Create(A.session, Setup)
-        Op.Say("Session %s. Class 3R laser: beam below eye level, black stage, laser off when changing samples." % Sess.Folder)
+        Op.Say("Session %s. Class 3R laser: beam below eye level, black stage. Laser OFF before the hood, an end "
+               "gate or the camera cap comes off, so at every change of a sample." % Sess.Folder)
         Op.Say("The script never switches the laser. Exposure %.3g ms." % ExposureMs(A.backend, Setup["exposure"]))
         return 0
     Sess = Session(A.session)
