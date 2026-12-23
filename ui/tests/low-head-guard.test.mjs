@@ -251,6 +251,26 @@ fresh({ lid: 115, chuck: 'unreadable' });
   ev('progRun')();
   ok('unreadable: a program runs on', (await quiet()).length === 2 && !has(/Program halted/), wire);
 }
+{ // Speed lost while the chuck turned: refused; the same command again finds no reading at the start and opens.
+  fresh({ lid: 115, chuck: 'lost' });
+  ev('sendCmd')('M280 P1 S30'); await quiet();
+  const first = [fw.lid, ev('lidLastDeg'), has(/chuck speed lost while it was turning/)];
+  fw.chuck = 'unreadable';
+  ev('sendCmd')('M280 P1 S30'); await quiet();
+  ok('lost, then sent again: refused at 115, then open at 30 with the warning', first.join() === '115,115,true' && fw.lid === 30 && ev('lidLastDeg') === 30 && /LID_CHUCK_UNKNOWN/.test(el('spinWarn').textContent), [first, fw.lid, ev('lidLastDeg')]);
+}
+{ // Speed lost and back as stopped, or a normal coast-down: the page sees a wait line and an ok.
+  fresh({ lid: 115, chuck: 'coasting', waitMs: 40 });
+  const c = await block('uv');
+  ok('a chuck that stops during the wait: the block completes with the lid open', !/Error:/.test(status()) && fw.lid === 30 && ev('lidLastDeg') === 30 && c.at(-1).startsWith('M280 P1 S30'), [c, status()]);
+}
+{ // A Stop during the very first read: the refusal comes with no wait line before it.
+  fresh({ lid: 115 }); answering = false;
+  ev('sendCmd')('M280 P1 S30'); await sleep(5);
+  const sent = ev('lidLastDeg');
+  rx(LID_LINES.stop + '115 deg'); rx('ok');
+  ok('a Stop during the first read: tracked closed again', sent === 30 && ev('lidLastDeg') === 115, [sent, ev('lidLastDeg')]);
+}
 { // The wait line alone means nothing to the page.
   fresh({ lid: 115 }); ev('seqRunning = true; progRunning = true');
   const before = JSON.stringify([ev('lidLastDeg'), phase.length, toast.length, el('spinWarn').textContent]);

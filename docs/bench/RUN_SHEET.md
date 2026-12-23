@@ -1032,6 +1032,11 @@ not move.
 must keep their power. If you cannot do this, do not do this step, and write that down. Send `G28`. The lid
 must stay closed, with a `G28_LID_HELD` line. Send `M280 P1 S30`. After about one second the lid must open,
 with `SPIN WARN: LID_CHUCK_UNKNOWN: chuck speed unreadable; the lid opens anyway. Look at the chuck`.
+Then do the second half. Give the ODrive power, wait 30 seconds and do Step 18.11 again, but remove the power
+from the ODrive while the machine waits for the chuck. After 30 seconds the answer must be
+`Lid refused: chuck speed lost while it was turning; look at the chuck, then send it again; lid left at 115 deg`.
+Look at the chuck. When it has stopped, send `M280 P1 S30` again. The lid must open, with the `LID_CHUCK_UNKNOWN`
+line. If the chuck stops before you can remove the power, write that down. That is not a fault.
 
 **Step 18.14** — Send `M280 P1 S115`. The lid must close immediately, with no line about the chuck. Do this
 with the ODrive off, and again after you give it power and wait 30 seconds.
