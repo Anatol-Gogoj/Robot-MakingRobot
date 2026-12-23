@@ -1200,9 +1200,10 @@ def BuildFinalSteps():
              "gantry (page 6). The %d screws beside the right gantry member are ISO 7380 button heads, never "
              "socket heads (page 6)." % (W.Mm(W.LowerTrim), W.Mm(W.LowEndScrewZ), W.MountPanelOf("right").lower(),
                                         W.Mm(W.HoleM5), W.Mm(W.MountSlotL), mount, button),
-             "Supply fan (%s mm) on the %s's inside, before the outlet fan: 4 x M4 x 30 button heads from outside, blowing "
-             "out, no wire guard since the panel's own slots are the guard; F1-%d (ADR-0044). Not for cutting while the 24 V "
-             "board's sizes are ASSUMED." % (W.Mm(W.Psu.FanSize), W.PsuVentPanel.lower(), W.LowFanFuse),
+             "Two supply fans (%s mm) on the %s's inside, before the outlet fan and before that panel goes on, blowing out: %d x "
+             "M4 x %s button heads from outside, each nut on the outer flange, never through both; no tool reaches the nuts later. The panel's slots are the guards; F1-%d (ADR-0044).%s"
+             % (W.Mm(W.Psu.FanSize), W.PsuVentPanel.lower(), 4 * W.Psu.FanCount, W.LowFanScrew, W.LowFanFuse,
+                " Not for cutting while the 24 V board's sizes are ASSUMED." if W.Psu.Assumed() else ""),
              "Outlet fan on the %s's inside before that panel goes on: its guard against the acrylic, 4 x M4 x 40 button "
              "heads from outside, blowing out; F1-%d (ADR-0044)." % (W.FanPanel.lower(), W.FanFuse),
              "Top (%s) last: %d x %s into the lid ring only, so the lid comes off alone."

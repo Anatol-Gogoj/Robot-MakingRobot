@@ -123,7 +123,7 @@ FB2 is cut by the E-stop (K2); FB1 stays live through it. Both are 12-way module
 | F1-6 | spare |  | head camera light, 24 V, 1 A (head and dispense, #373) |
 | F1-7 | spare |  | up camera light, 24 V, 1 A, PROVISIONAL: its plan is not approved yet (head and dispense, #549) |
 | F1-8 | fan | 1 A |  |
-| F1-9 | supply fan | 1 A |  |
+| F1-9 | supply fans | 1 A |  |
 | F1-10 | spare |  |  |
 | F1-11 | spare |  |  |
 | F1-12 | spare |  |  |

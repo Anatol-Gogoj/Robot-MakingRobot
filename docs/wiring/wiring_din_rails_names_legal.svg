@@ -181,7 +181,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="26" y="187.6" font-size="1.8" style="fill:#000">screen, fed by F1-3</text>
 <text x="73" y="185.2" font-size="1.8" style="fill:#000">behind slot 2</text>
 <text x="8" y="190" font-size="1.8" style="fill:#000" font-weight="bold">fans</text>
-<text x="26" y="190" font-size="1.8" style="fill:#000">80 mm F1-8; for the PSU 60 mm F1-9; 0V-P 2</text>
+<text x="26" y="190" font-size="1.8" style="fill:#000">80 mm F1-8; two 60 mm for the PSU F1-9; 0V-P 2</text>
 <text x="73" y="190" font-size="1.8" style="fill:#000">right walls</text>
 <text x="8" y="193.6" font-size="2.3" font-weight="bold">Outside the box (sheet 1)</text>
 <text x="8" y="196.6" font-size="1.8" style="fill:#000" font-weight="bold">S1, H1</text>
@@ -569,7 +569,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="182" y="156.4" font-size="2.3" font-weight="bold">Fuses</text>
 <text x="182" y="159.4" font-size="1.8" style="fill:#000" font-weight="bold">FB1</text>
 <text x="189" y="159.4" font-size="1.8" style="fill:#000">F1-1 spare, F1-2 5 V PSU (3 A), F1-3 12 V DC-DC (3 A), F1-4 tower (3 A), F1-5</text>
-<text x="189" y="161.8" font-size="1.8" style="fill:#000">latch (3 A), F1-6 spare, F1-7 spare, F1-8 fan (1 A), F1-9 supply fan (1 A),</text>
+<text x="189" y="161.8" font-size="1.8" style="fill:#000">latch (3 A), F1-6 spare, F1-7 spare, F1-8 fan (1 A), F1-9 supply fans (1 A),</text>
 <text x="189" y="164.2" font-size="1.8" style="fill:#000">F1-10 spare, F1-11 spare, F1-12 spare</text>
 <text x="182" y="166.6" font-size="1.8" style="fill:#000" font-weight="bold">FB2</text>
 <text x="189" y="166.6" font-size="1.8" style="fill:#000">F2-1 X (5 A), F2-2 Y1 (5 A), F2-3 Y2 (5 A), F2-4 Z (5 A), F2-5 A (5 A), F2-6 B</text>

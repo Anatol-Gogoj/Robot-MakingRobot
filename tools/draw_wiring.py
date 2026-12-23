@@ -563,11 +563,11 @@ def BuildSchematic():
     sh.Text(191.0, 34.0, "to E-stop latch", size=1.6)
     sh.Text(191.0, 36.0, "(rung B)", size=1.6)
     # the two bays' fans (issue #571, ADR-0044): the supply's and the outlet's
-    for x, name, size in ((213, "outlet fan", FanSize[0]), (230, "supply fan", Psu.FanSize)):
+    for x, name, size in ((213, "outlet fan", FanSize[0]), (230, "supply fans", Psu.FanSize)):
         sh.Wire([(x, 26.0), (x, 28.0)], "va")
         sh.Rect(x - 7, 28.0, 14, 8.5, "bx")
         sh.Text(x, 31.4, name, size=1.7, anchor="middle", weight="bold")
-        sh.Text(x, 34.4, "24 V, %s mm" % Mm(size), size=1.6, anchor="middle")
+        sh.Text(x, 34.4, ("24 V, 2 x %s mm" if name.endswith("s") else "24 V, %s mm") % Mm(size), size=1.6, anchor="middle")
         sh.Wire([(x, 36.5), (x, 39.0)], "zp")
         sh.Text(x, 41.2, "to 0V-P 2", size=1.6, anchor="middle")
 
@@ -1585,8 +1585,8 @@ def LowerWiring(d):
     d.Exit("inlet", "back", "back", min(tabs) - 12.0, max(tabs))
     d.Exit("gland", "back", "back", DoorGland[0] - 6.0, DoorGland[0] + 6.0)
     # the supply fan's leads: from the front channel over the bottom ring's front and right rails, under the mid ring and
-    # past the cover's front right corner, to the fan between the two right rails (issue #571)
-    fanX = LowFanAt()[0]
+    # past the cover's front right corner, to the fans between the two right rails (issue #571); drawn to the front one
+    fanX = LowFansAt()[0][0]
     d.AddLane("fan front", (3.0, LowFanLead - 6.0, r24a0, LowFanLead + 6.0), "x")
     d.AddLane("front wall", (3.0, LowFanLead - 6.0, Frame - 2.0, BoxW - 3.0), "y")
     d.AddLane("right wall", (3.0, BoxW - Frame + 2.0, fanX + 8.0, BoxW - 3.0), "x")
@@ -1972,7 +1972,7 @@ def DeckExits(d, notes):
         marks += [("inlet", "back", MainsCuts[InletName][0][0] - MainsCuts[InletName][1][1] / 2,
                    MainsCuts[InletName][0][0] + MainsCuts[InletName][1][1] / 2),
                   ("gland", "back", DoorGland[0] - DoorGland[1] / 2, DoorGland[0] + DoorGland[1] / 2),
-                  ("supply fan", "right", LowFanAt()[0] - LowFanHole / 2, LowFanAt()[0] + LowFanHole / 2)]
+                  ("supply fan", "right") + LowFanSpan()]
     else:
         marks.append(("fan", "right", FanAt[0] - FanHole / 2, FanAt[0] + FanHole / 2))
     for key, wall, a, b in marks:
@@ -2220,11 +2220,11 @@ ExitNotes = {
     "UF": ["UF, upper front", "to the operator panel: Mega USB, Pi GPIO", "to the tower SSRs, camera USB"],
     "UR": ["UR: the gantry and syringe block motors", "X, Y1, Y2, Z, B, C; the gantry PE trunk"],
     "fan": ["outlet fan, inside the wall over the shield bar", "F1-%d, 1 A, always on; - to 0V-P 2" % FanFuse],
-    "supply fan": ["60 mm fan inside the wall, blows out", "F1-%d, 1 A, always on; - to 0V-P 2" % LowFanFuse],
+    "supply fan": ["two 60 mm fans inside the wall, blow out", "F1-%d, 1 A, always on; - to 0V-P 2" % LowFanFuse],
     "UB": ["UB, upper back", "X4 to X7: endstops, servos, lid", "and valve, tower; camera"],
 }
 FuseUse = {"FB2": ["X", "Y1", "Y2", "Z", "A", "B", "C", "ODrive", "servo", "UV", "valve", "U"],
-           "FB1": ["spare", "5 V PSU", "12 V DC-DC", "tower", "latch", "spare", "spare", "fan", "supply fan", "spare", "spare",
+           "FB1": ["spare", "5 V PSU", "12 V DC-DC", "tower", "latch", "spare", "spare", "fan", "supply fans", "spare", "spare",
                    "spare"]}
 FuseAmps = {"FB2": ["5", "5", "5", "5", "5", "5", "5", "10", "3", "2", "2", "5"],
             "FB1": ["", "3", "3", "3", "3", "", "", "1", "1", "", "", ""]}
@@ -2260,7 +2260,7 @@ def WireNotes(deck):
             "terminal finger-safe or covered (ADR-0013). Fuses: F3-1 25 A and F3-2 10 A (10 x 38 mm, DC),",
             "F2-1 to F2-7 and F2-12 5 A, F2-8 10 A, F2-9 3 A, F2-10 and F2-11 2 A; F1-2 to F1-5 3 A, F1-%d and F1-%d 1 A; F0 1 A T." % (FanFuse, LowFanFuse),
             "The PSU is a bare board, terminal order assumed: no mains before its printed cover (#581) is screwed on. Its FG and its",
-            "heatsink have their own earth wires to PE. The %s mm fan (F1-%d) blows out through the lower right panel; its leads go up" % (Mm(Psu.FanSize), LowFanFuse),
+            "heatsink have their own earth wires to PE. The two %s mm fans (F1-%d) blow out through the lower right panel; their leads go up" % (Mm(Psu.FanSize), LowFanFuse),
             "at the front, tied under the mid ring. Tie the wires beside K2 and K3 in a stack %s high at most: none may rest against" % Mm(SupplyStack),
             "the cover's air openings. J11: a shielded 4-core from slot 2 by the 24 V duct to LB (ADR-0031), its drain to GB1 only.",
             "INLET: UNPLUG THE CORD before reaching in: with Q0 off its C14 pins and factory links stay live, and the links",
@@ -2379,7 +2379,7 @@ NameParts = [
         ("GB3", "ground bar, Square D PK7GTA, on the upper plate", "front right corner"),
         ("GB4, GB5", "ground bars, the same", "behind back run"),
         ("12 V DC-DC", "Mean Well DDR-60G-12, isolated: 12 V for the screen, fed by F1-3", "behind slot 2"),
-        ("fans", "80 mm F1-%d; for the PSU %g mm F1-%d; 0V-P 2" % (FanFuse, Psu.FanSize, LowFanFuse), "right walls"),
+        ("fans", "80 mm F1-%d; two %g mm for the PSU F1-%d; 0V-P 2" % (FanFuse, Psu.FanSize, LowFanFuse), "right walls"),
     ]),
     ("Outside the box (sheet 1)", [
         ("S1, H1", "panel knob that switches K1 on; H1 its lamp, lit while K1 is in", "operator panel"),
@@ -3890,7 +3890,7 @@ MainsZoneX, MainsZoneY = MainsX0 - MainsGap, MainsY0 - MainsGap
 # OF IT IS IN tools/psu_board.py and nowhere else: SupplyCover() asks that file for the cover's place in SupplyRoom().
 # Its live parts keep Psu.Air to the cover's inside, so past the cover's outside the MainsGap rule is met by the cover
 # itself. SupplyEdge is where the wire lane beside F3, K2 and K3 ends: nothing of the cover may come nearer to the
-# contactors. Up to nine wires lie in that lane, tied in a stack no higher than SupplyStack, under the cover's air
+# contactors. The wires in that lane are tied in a stack no higher than SupplyStack, under the cover's air
 # openings; SupplyLane() recomputes from sheet 2A's wires what they need, and ClipRoom is what a Finder 22 series
 # contactor's rail clip takes toward the lane when it is pulled out (95.8 over the 90 of its case, S22EN, p. 14).
 SupplyEdge, SupplyStack, ClipRoom = 184.7, 25.4, 5.8
@@ -4500,13 +4500,17 @@ VentW, VentPitch, VentInset = 4.0, 8.0, 4.0
 # Air (issue #571, ADR-0044; the heat calculation is tools/box_heat.py). Wall slots stand in groups of VentGroup
 # with a VentRib of solid acrylic between groups, VentInset in from the frame: SlotGroups().
 VentGroup, VentRib = 9, 12.0
-# The 24 V supply's bare board has no fan of its own (issue #571): a 60 x 60 fan inside the lower right panel, between the
-# bottom and the mid ring's rails, draws the lower bay's air through the board's cover from left to right and blows it
-# out. Its size, its height and its place across from the heatsink are tools/psu_board.py's. Its guard is cut into the
-# panel: slots VentW wide with LowFanWeb between them, clipped to the fan's round opening. No other slot is near it, so
-# its air cannot turn back in. LowFanPitch is the usual screw pattern of a 60 mm frame, ASSUMED until the fan is in hand.
+# The 24 V supply's bare board has no fan of its own (issue #571): two 60 x 60 fans side by side inside the lower right
+# panel, between the bottom and the mid ring's rails, draw the lower bay's air through the board's cover from left to right
+# and blow it out. Two, so that one that stops does not end the cooling (control box lead). Their size, height and places
+# are tools/psu_board.py's: across from the heatsink as far as the front brackets and the cover's hatch allow. Each guard
+# is cut into the panel: slots VentW wide with LowFanWeb between them, inside the fan's round opening, LowFanOpen of it
+# open at least. No other slot is near, so the air cannot turn back in. LowFanPitch and LowFanHole are the usual screws and
+# opening of a 60 mm frame, ASSUMED until a fan is in hand. A screw holds the fan's outer flange only (LowFanScrew long,
+# its nut between the flanges): through both flanges it would end inside the cover.
 PsuVentPanel = "Lower side, right"
-LowFanHole, LowFanPitch, LowFanWeb = 56.0, Psu.FanPitch, 2.5
+LowFanHole, LowFanPitch, LowFanWeb, LowFanOpen = 58.0, Psu.FanPitch, 2.0, 0.60
+LowFanScrew, LowFanFlange, NutM4H = 12, 4.0, 3.2   # M4 screw's length; the flange, ASSUMED; the nut's height, ISO 4032
 LowFanLead = 172.0                 # y where the fan's leads turn from the front channel to the front wall, past LF's ring
 # Air in, in the left side panels: (panel, front edge of the first slot, groups, slot height or None for the whole
 # window). The upper row ends under UL's and ULM's flanges.
@@ -4606,7 +4610,7 @@ GantryTopH = Frame + GantryMeasured["front lower to middle"] + Frame + GantryMea
 # height. The brackets and their spacers set the box's X; its Y is held only by the T-nuts' clamp on the member,
 # within the 457 frame's clearance between the lower members (LowerGapResidual). The joint locates the box; it is
 # not structural. BracketHoleIn is a hole's distance from the bracket's inside corner, assumed until a bracket is
-# measured. The member stands beside the mid ring, clear of the lower right panel's PSU vent (the enclosure lead,
+# measured. The member stands beside the mid ring, clear of the lower right panel's supply fans (the enclosure lead,
 # 2026-12-07): no band in the right face's plane both clears the vent and meets no socket screw head, standing and
 # lifted (MemberRoom()), so the screws whose socket heads would meet it take ISO 7380 button heads (ButtonScrews()),
 # which a member may pass when the head stands ButtonClear or more inside its play at the play's low end (the
@@ -4833,51 +4837,78 @@ def TopVents():
 
 
 def LowFanAt():
-    """(x, z) of the supply fan's centre in box coordinates, from tools/psu_board.py."""
+    """(x, z) of the middle of the supply's two fans in box coordinates, from tools/psu_board.py."""
     x, _, up = SupplyCover()["fan"]
     return x, LoDeck + up
 
 
-def PsuVent():
-    """(panel, slots): the supply fan's guard, upright slots VentW wide and LowFanWeb apart inside its round opening."""
-    (x, z), r, z0 = LowFanAt(), LowFanHole / 2, PanelWall[PsuVentPanel][1]
-    pitch, out = VentW + LowFanWeb, []
-    k = int((r - VentW) // pitch)
+def LowFansAt():
+    """[(x, z)] of the supply fans' centres in box coordinates, front one first."""
+    return sorted((x, LoDeck + up) for x, _, up in SupplyCover()["fans"])
+
+
+def FanGuard(x, z):
+    """One supply fan's guard on its panel's (u, v): upright slots VentW wide with round ends, LowFanWeb apart, each as long
+    as the round opening LowFanHole lets it be."""
+    r, z0, pitch, out = LowFanHole / 2 - VentW / 2, PanelWall[PsuVentPanel][1], VentW + LowFanWeb, []
+    k = int(r // pitch)
     for i in range(-k, k + 1):
-        half = math.sqrt(r ** 2 - (abs(i) * pitch + VentW / 2) ** 2)
+        half = math.sqrt(r ** 2 - (i * pitch) ** 2) + VentW / 2
         out.append((x + i * pitch - VentW / 2, z - z0 - half, x + i * pitch + VentW / 2, z - z0 + half))
-    return PsuVentPanel, out
+    return out
+
+
+def PsuVent():
+    """(panel, slots): the supply fans' guards (FanGuard())."""
+    return PsuVentPanel, [q for x, z in LowFansAt() for q in FanGuard(x, z)]
 
 
 def LowFanGeom():
-    """The supply fan's four screw holes on its panel, (u, v, dia)."""
-    (x, z), h, z0 = LowFanAt(), LowFanPitch / 2, PanelWall[PsuVentPanel][1]
-    return [(x + i * h, z - z0 + j * h, FanScrewD) for i in (-1, 1) for j in (-1, 1)]
+    """The supply fans' screw holes on their panel, four a fan, (u, v, dia)."""
+    h, z0 = LowFanPitch / 2, PanelWall[PsuVentPanel][1]
+    return [(x + i * h, z - z0 + j * h, FanScrewD) for x, z in LowFansAt() for i in (-1, 1) for j in (-1, 1)]
 
 
 def LowFanSpan():
-    """(x0, x1) of the supply fan's frame on the right wall: what the enclosure's collar goes round."""
-    return LowFanAt()[0] - Psu.FanSize / 2, LowFanAt()[0] + Psu.FanSize / 2
+    """(x0, x1) of the supply fans' frames on the right wall: what the enclosure's collar goes round."""
+    xs = [x for x, _ in LowFansAt()]
+    return min(xs) - Psu.FanSize / 2, max(xs) + Psu.FanSize / 2
 
 
 def PsuVentChecks():
-    """{"covered": the fraction of the supply fan's height behind a right gantry member, "slots": their number, "open": the
-    guard's open share of the fan's round opening, "member": the least height from the fan's frame to a member}. Raises if
-    the fan is wider than a wall rail is deep, its frame, guard or screws leave the panel's window by less than WallClear,
-    or a gantry member stands in front of it."""
-    name, slots = PsuVent()
-    (x, z), a, w, z0 = LowFanAt(), Psu.FanSize / 2, PanelWindow(name), PanelWall[name][1]
+    """{"slots": the guards' slots, "open": the least open share of a fan's round opening, "member": the least height from a
+    fan's frame to a gantry member}. Raises if a fan is thicker than a wall rail is deep, its frame leaves the panel's
+    window by less than WallClear, stands in the cover's hatch, in the other fan or behind a gantry member, a guard is less
+    open than LowFanOpen, or a screw reaches the fan's inner flange, past which the cover stands."""
+    name, a = PsuVentPanel, Psu.FanSize / 2
+    w, z0, fans = PanelWindow(name), PanelWall[name][1], LowFansAt()
     if Psu.FanThick > Frame + 1e-9:
-        raise ValueError("the supply fan is %s thick, the rails it stands between %s deep" % (Mm(Psu.FanThick), Mm(Frame)))
-    if min(x - a - w[0], z - a - z0 - w[1], w[2] - x - a, w[3] + z0 - z - a) < WallClear - 1e-9:
-        raise ValueError("the supply fan at x %s, z %s does not stand %s inside its panel's window"
-                         % (Mm(x), Mm(z), Mm(WallClear)))
-    bands = MemberBands(PanelWall[name][0])
-    covered = sum(max(0.0, min(z + a, m1) - max(z - a, m0)) for _, m0, m1 in bands) / (2 * a)
-    if covered > 0:
-        raise ValueError("a right gantry member covers %.0f %% of the supply fan" % (100 * covered))
-    return {"covered": covered, "slots": len(slots), "open": SlotArea(slots) / (math.pi * LowFanHole ** 2 / 4),
-            "member": min(max(m0 - z - a, z - a - m1) for _, m0, m1 in bands)}
+        raise ValueError("a supply fan is %s thick, the rails it stands between %s deep" % (Mm(Psu.FanThick), Mm(Frame)))
+    if any(b[0] - f[0] < 2 * a - 1e-9 for f, b in zip(fans, fans[1:])):
+        raise ValueError("the supply fans' frames overlap")
+    grip = PanelThick(name) + LowFanFlange + NutM4H
+    if not grip <= LowFanScrew <= PanelThick(name) + Psu.FanThick - LowFanFlange:
+        raise ValueError("an M4 x %s screw does not hold a supply fan by its outer flange alone: %.1f to %.1f"
+                         % (LowFanScrew, grip, PanelThick(name) + Psu.FanThick - LowFanFlange))
+    hatch = SupplyCover()["hatch"]
+    hx0, _, hx1, _ = hatch["box"]
+    member = []
+    for x, z in fans:
+        if min(x - a - w[0], z - a - z0 - w[1], w[2] - x - a, w[3] + z0 - z - a) < WallClear - 1e-9:
+            raise ValueError("a supply fan at x %s, z %s does not stand %s inside its panel's window"
+                             % (Mm(x), Mm(z), Mm(WallClear)))
+        if hatch["face"] > BoxW - Psu.FanThick - WallClear and x + a > hx0 - WallClear + 1e-9 \
+                and x - a < hx1 + WallClear - 1e-9:
+            raise ValueError("a supply fan at x %.1f to %.1f stands in the hatch of the supply's cover, x %.1f to %.1f"
+                             % (x - a, x + a, hx0, hx1))
+        for _, m0, m1 in MemberBands(PanelWall[name][0]):
+            member.append(max(m0 - z - a, z - a - m1))
+    if min(member) < 0:
+        raise ValueError("a right gantry member stands in front of a supply fan")
+    share = min(SlotArea(FanGuard(x, z)) for x, z in fans) / (math.pi * LowFanHole ** 2 / 4)
+    if share < LowFanOpen:
+        raise ValueError("a supply fan's guard is %.0f %% open; %.0f wanted" % (100 * share, 100 * LowFanOpen))
+    return {"slots": len(PsuVent()[1]), "open": share, "member": min(member)}
 
 
 def FanGeom():
@@ -4888,13 +4919,13 @@ def FanGeom():
 
 def WallParts():
     """[(name, (x0, y0, z0, x1, y1, z1))]: what the walls carry inside, in box coordinates: the outlet fan with its
-    guard, the supply fan of the lower bay, and the places kept for drivers 9 and 10 and for the motor sockets of issue #390."""
+    guard, the supply's two fans in the lower bay, and the places kept for drivers 9 and 10 and for the motor sockets of issue #390."""
     a, t = FanSize
     (x, z), r = FanAt, SocketHole / 2
-    fx, fz = LowFanAt()
     s = Psu.FanSize / 2
-    return ([("the outlet fan", (x - a / 2, BoxW - FanGuardT - t, z - a / 2, x + a / 2, BoxW, z + a / 2)),
-             ("the supply fan", (fx - s, BoxW - Psu.FanThick, fz - s, fx + s, BoxW, fz + s))]
+    return ([("the outlet fan", (x - a / 2, BoxW - FanGuardT - t, z - a / 2, x + a / 2, BoxW, z + a / 2))]
+            + [("supply fan %d" % (i + 1), (fx - s, BoxW - Psu.FanThick, fz - s, fx + s, BoxW, fz + s))
+               for i, (fx, fz) in enumerate(LowFansAt())]
             + [("driver %s's place" % n, b) for n, b, _, _ in HungDrivers]
             + [("a motor socket's place", (BoxD - SocketDeep, y - r, zz - r, BoxD, y + r, zz + r))
                for y in SocketCols for zz in SocketRows])
@@ -4905,12 +4936,13 @@ def WallPartChecks():
     member, corner bracket, plate, panel and grommet's cables (BondObstacles(), which holds the other wall parts too), its
     own panel aside; HungWireRoom is free under drivers 9 and 10 from their front to the sockets' backs; the sockets' holes keep BundleGap to UB's (motor cables beside signal cables); and the fan's
     opening and screws keep WallClear inside their panel's window."""
-    own = {"the outlet fan": "the right panels", "the supply fan": "the right panels", "a motor socket's place": "the back panels"}
+    own = {"the outlet fan": "the right panels", "supply fan 1": "the right panels", "supply fan 2": "the right panels", "a motor socket's place": "the back panels"}
     out = {}
     for name, a in WallParts():
         for what, b in BondObstacles():
             if what == own.get(name) or b == a or what == name == "a motor socket's place" \
-                    or (name, what) == ("the supply fan", "24 V supply"):      # it draws from the cover, Psu.Around away
+                    or (name.startswith("supply fan") and what.startswith(("24 V supply", "supply fan"))):
+                # the fans draw from the cover, Psu.Around away, and stand Psu.FanGap apart: PsuVentChecks()
                 continue
             gap = max(max(b[k] - a[k + 3], a[k] - b[k + 3]) for k in range(3))
             if gap < WallClear - 1e-9:
@@ -5031,10 +5063,16 @@ def CornerBrackets():
     return out
 
 
+# The four corner brackets beside the supply's cover, the only ones that may come nearer to it than BracketFree (control box
+# lead, 2026-12-23): each lies in the band of a rail or post, and the cover is plastic with Psu.Air to live metal inside it.
+CoverBrackets = ("bottom ring to lower post, front right, long rail", "bottom ring to lower post, front right, short rail",
+                 "lower post to mid ring, front right, long rail", "lower post to mid ring, front right, short rail")
+
+
 def BracketBlocks():
     """[(name, box, band)]: the 32 corner brackets as full blocks, BracketLegL square and BracketW wide. band is None, or for
-    the 16 at the two ends of the lower posts the same block as wide as its rail (Frame): the whole band a bracket can take
-    there while it is no wider than the rail. BracketW is a shop's listing, not a measurement."""
+    the four of CoverBrackets the same block as wide as the rail or post in whose band it lies (Frame): all the room it can
+    take there while it is no wider than that. BracketW is a shop's listing, not a measurement."""
     legs = {}
     for name, b in CornerBrackets():
         what, at = name.split(", ", 1)
@@ -5046,13 +5084,13 @@ def BracketBlocks():
     out = []
     for at, b in legs.items():
         band = None
-        if at.startswith(("bottom ring to lower post", "lower post to mid ring")):
+        if at in CoverBrackets:
             k = 1 if at.endswith("long rail") else 0                       # across the rail
             mid = (b[k] + b[k + 3]) / 2
             band = tuple(mid - Frame / 2 if i == k else mid + Frame / 2 if i == k + 3 else v for i, v in enumerate(b))
         out.append((at, tuple(b), band))
-    if sum(1 for _, _, band in out if band) != 16:
-        raise ValueError("the corner brackets at the lower posts' ends are not 16")
+    if sum(1 for _, _, band in out if band) != len(CoverBrackets):
+        raise ValueError("a bracket of CoverBrackets is not on the frame")
     return out
 
 
@@ -5063,8 +5101,9 @@ BracketFree = 4.0                  # from any part to a corner bracket's full bl
 def BracketChecks():
     """[(gap, part, bracket)], nearest first: every part, rail and duct on the decks (DeckSolids()) and on the walls
     (WallParts()) to every corner bracket's full block. Raises under BracketFree. A pair counts unless the upper plate lies
-    between them. One exemption: the supply's cover keeps only Psu.Around to a bracket at either end of a lower post, whose
-    whole width lies in its ring rail's band, judged as wide as that rail, so BracketW may not pass Frame."""
+    between them. One exemption: the supply's cover keeps only Psu.Around to the four of CoverBrackets, judged as wide
+    as the rail or post they lie in, so BracketW may not pass Frame. The mains inlet is not in the list: InletRoom() holds
+    it to every bracket's legs and screw heads."""
     parts = [(s["label"] or s["key"] or s["kind"], s["deck"], s["key"] == "PSU",
               s["box"][:2] + ((LoDeck if s["deck"] == "lower" else UpDeck),) + s["box"][2:]
               + ((LoDeck if s["deck"] == "lower" else UpDeck) + s["top"],)) for s in DeckSolids()]
@@ -5088,8 +5127,8 @@ def BracketChecks():
 
 
 def CoverBracketGap():
-    """(gap, bracket): the supply's cover to the nearest corner bracket, one at a lower post's end taken as wide as
-    its rail."""
+    """(gap, bracket): the supply's cover to the nearest corner bracket, one of CoverBrackets taken as wide as
+    its rail or post."""
     return min((gap, at) for gap, name, at in BracketChecks() if name == "24 V supply")
 
 
@@ -5167,7 +5206,7 @@ def InletMeasure():
                    "(ESTIMATE; under %s fails)" % (Mm(math.floor(gap * 10) / 10), Mm(InletClear)))
     gap, _ = InletBracketGap()
     if gap < InletWarn:
-        out.append("one real corner bracket: its width (%s assumed, %s at most beside the supply's cover), its leg (%s "
+        out.append("one real corner bracket: its width (%s assumed; %s at most, or the supply's cover meets it at four places), its leg (%s "
                    "assumed) and its hole's place (%s from the corner assumed): the inlet passes the back right one by %s"
                    % (Mm(BracketW), Mm(Frame), Mm(BracketLegT), Mm(BracketHoleIn),
                                                               Mm(math.floor(gap * 10) / 10)))
@@ -5271,8 +5310,8 @@ def PanelOpen():
     out = []
     if Psu.Assumed():
         out.append("NO PANEL IS CUT while tools/psu_board.py holds an ASSUMED size of the 24 V supply's board (%d of them): the "
-                   "supply fan's place in the lower right panel and the room in the lower bay follow from them" % len(Psu.Assumed()))
-    out.append("lower right side panel, before cutting: the supply fan in hand, its screw holes %s apart and its %s opening "
+                   "supply fans' places in the lower right panel and the room in the lower bay follow from them" % len(Psu.Assumed()))
+    out.append("lower right side panel, before cutting: a supply fan in hand, its screw holes %s apart and its %s opening "
                "checked against it" % (Mm(LowFanPitch), Mm(LowFanHole)))
     out.append("upper right side panel, before cutting: the outlet fan and its guard in hand, its screw holes %s apart "
                "and its %s opening checked against them" % (Mm(FanPitch), Mm(FanHole)))
@@ -5664,7 +5703,7 @@ def GantryChecks():
         out["mounts"][wall]["brackets"] += 1
     # Where a member in a face's plane could stand with socket heads all round: the ranges of its bottom face
     # (box z) where no protrusion enters it and every protrusion under it keeps LiftMargin once lifted. The back
-    # has none, which is why no back bracket is drawn; the right one's lie over the PSU vent, which is why the
+    # has none, which is why no back bracket is drawn; the right one's lie over the supply fans, which is why the
     # right member stands beside the mid ring with button heads round it (MeetsMember()).
     out["member bands"] = {w: MemberRoom(w, lift) for w in ("back", "right")}
     # The mount member set anywhere in RightMidTopTol, the box on its feet settled or not: the bracket hole (on the
@@ -7262,8 +7301,9 @@ def BuildPacking():
                stroke=0.3 if nm in ("body", "C14 end") else 0.2)
     iu = MainsCuts[InletName][0][0]
     sh.Text(lo.X(BoxD) + 1.5, lo.Y(iu) + 0.5, "inlet, 15 A breaker", size=1.2, rot=-90, anchor="middle")
-    b = dict(walls)["the supply fan"]
-    lo.Box(b[0], b[1], b[3], b[4], fill="none", dashed=True, stroke=0.3, lines=["supply fan"], size=1.0)
+    for nm, b in walls:
+        if nm.startswith("supply fan"):
+            lo.Box(b[0], b[1], b[3], b[4], fill="none", dashed=True, stroke=0.3, lines=[nm], size=1.0)
     lo.Box(PsuVentSpan[0], BoxW, PsuVentSpan[1], BoxW + 2.0, fill="#fff", dashed=True, stroke=0.2)
     Entries(lo, "lower")
 
@@ -7313,7 +7353,7 @@ def BuildPacking():
     Tag(fr, lower["fuses"]["centre"], LoDeck + 31, ["FB1, FB2"])
     Tag(fr, lower["24 V"]["centre"], LoDeck + 45, ["K2", "24 V rail"])
     cover = SupplyCover()
-    Tag(fr, (cover["box"][1] + cover["box"][3]) / 2, LoDeck + 44, ["24 V supply's cover", "fan at its right"])
+    Tag(fr, (cover["box"][1] + cover["box"][3]) / 2, LoDeck + 44, ["24 V supply's cover", "fans at its right"])
     Tag(fr, upper["field"]["centre"], UpDeck + 21, ["UK 2.5 B", "42 on rail"])
     Tag(fr, upper["logic"]["centre"], UpDeck + 34, ["Mega", "35 + 17.5"])
     Tag(fr, upper["SSR"]["a0"] / 2 + upper["SSR"]["a1"] / 2, UpDeck + 66, ["SSRs behind"], size=1.0)
@@ -7358,8 +7398,8 @@ def BuildPacking():
     Tag(sd, upper["SSR"]["centre"], UpDeck + 60, ["SSRs"])
     Tag(sd, BackRunX, UpDeck + 19, ["back run"], size=1.0, rot=-90)
     for name, b in walls:
-        if name == "the supply fan":
-            sd.Box(b[0], b[2], b[3], b[5], fill="none", dashed=True, stroke=0.3, lines=["supply fan,", "this side"], size=1.0)
+        if name.startswith("supply fan"):
+            sd.Box(b[0], b[2], b[3], b[5], fill="none", dashed=True, stroke=0.3, lines=[name + ",", "this side"], size=1.0)
         elif name != "a motor socket's place":
             sd.Box(b[0], b[2], b[3], b[5], fill="none", dashed=True, stroke=0.3)
     fan = dict(walls)["the outlet fan"]
@@ -7429,7 +7469,7 @@ def BuildPacking():
         ("Heat and cables", [
             "Air (ADR-0044): in by slots in the top and left",
             "panels, out by an 80 mm fan upper right (F1-%d)" % FanFuse,
-            "and a %s mm one lower right (F1-%d). Seven 50 mm" % (Mm(Psu.FanSize), LowFanFuse),
+            "and two %s mm lower right (F1-%d). Seven 50 mm" % (Mm(Psu.FanSize), LowFanFuse),
             "grommets (ADR-0031): upper left x %s (strip" % at["UL"],
             "beams) and %s (A, U), upper front (USB, GPIO)," % at["ULM"],
             "upper right (6 motors), upper back (field), lower",
@@ -7669,7 +7709,7 @@ def BuildFrame():
                      "wires %s, two of one size at most (sheet 2C); GB1 takes its wires from the front, GB2 from the left" % BarTorque,
                      "Before drilling GB1, check on the real bar that its wires clear the PE stud. GB2: no screw or wire tail "
                      "points into the mains duct beside it, and the duct's cover is on",
-                     "The 24 V supply's standoffs and its cover's screws are not in this DXF: #581 gives them once the board is measured",
+                     "The 24 V supply's standoffs and its cover's screws are not in this DXF: #581 gives them" + (" once the board is measured" if Psu.Assumed() else ""),
                      "THE PLATE IS ALREADY DRILLED for older rail places. Lay the rail in place first and reuse an old hole where a slot lands "
                      "on it. Otherwise keep 7.5 or more between hole centres, on another slot if needed. Never open an old hole into a slot "
                      "to make it meet: pick another rail slot. The same goes for GB1 and GB2"]
@@ -8168,7 +8208,7 @@ def BuildGantry():
             % (Mm(mnt["spacer"]), Mm(zs), Mm(HoleM5), Mm(MountSlotL)),
             "%s%s off; the horizontal leg on the right middle member's top face, one M5 into a roll-in T-nut. SET THAT"
             % ("\u00b1", Mm((MountSlotL - HoleM5) / 2)),
-            "MEMBER'S TOP FACE TO %s (the scan read it at about 272), clear of the supply fan. Its %d"
+            "MEMBER'S TOP FACE TO %s (the scan read it at about 272), clear of the supply fans. Its %d"
             % (MidTopText().upper(), len(ButtonScrews())),
             "neighbouring panel screws are BUTTON HEAD, ISO 7380 M5 x %d: a socket head there meets the member (%s inside"
             % ([r for r in JointScrews if r[0].startswith("button")][0][2],
@@ -9763,15 +9803,19 @@ def BomRows():
         ("Cooling", "to choose", NotBought, "Fan %s x %s x %s mm, 24 V DC, plastic frame"
          % (Mm(Psu.FanSize), Mm(Psu.FanSize), Mm(Psu.FanThick)), "CFM-6020V-245-335-20",
          "for example Same Sky CFM-6020V-245-335-20: PBT frame, 25.5 CFM free, 0.27 in H2O shut off (distributor's listing, read "
-         "2026-12-23)", 1, "each", 1, None,
-         "the 24 V supply's outlet, lower right panel, across from its heatsink, on F1-%d (ADR-0044)" % LowFanFuse,
-         "To buy, no price read. No thicker than the %s of the rails it stands between; its guard is cut into the panel. A tachometer "
-         "lead stays unused. Measure it before cutting the panel" % Mm(Frame)),
-        ("Cooling", "lab stock", NotBought, "M4 x 30 button head screws, ISO 7380, with nuts and washers", "-",
-         "through the panel and both of the fan's flanges", 4, "each", 0, None, "the supply fan",
-         "Button heads because the right side slides past the gantry. Snug only. Not confirmed on hand"),
+         "2026-12-23)", 2, "each", 2, None,
+         "the 24 V supply's outlet, side by side in the lower right panel by its heatsink, both on F1-%d (ADR-0044)" % LowFanFuse,
+         "To buy, no price read. No thicker than the %s of the rails it stands between; its guard is cut into the panel. Together the two "
+         "may draw 0.8 A at most, for the 1 A fuse. A tachometer lead stays unused. Measure one before cutting the panel" % Mm(Frame)),
+        ("Cooling", "lab stock", NotBought, "M4 x %s button head screws, ISO 7380, with nuts" % LowFanScrew, "-",
+         "through the panel and the fan's outer flange only, the nut between the flanges", 4 * Psu.FanCount, "each", 0, None,
+         "the supply fans",
+         "Never longer: a screw through both flanges ends inside the 24 V supply's cover. Screw the fans to the panel on the "
+         "bench, before the panel goes on: no tool reaches the nuts afterwards. Button heads because the right side "
+         "slides past the gantry. A fan whose corners are closed tubes takes self-tapping fan screws as short instead. Snug "
+         "only. Not confirmed on hand"),
         ("Cooling", "lab stock", NotBought, "Blade fuse, 1 A, the FB modules' ATO/ATC size", "-",
-         "32 V blade fuse, 1 A", 2, "each", 0, None, "F1-%d and F1-%d, the two fans" % (FanFuse, LowFanFuse), "Not confirmed on hand"),
+         "32 V blade fuse, 1 A", 2, "each", 0, None, "F1-%d, the outlet fan, and F1-%d, the supply's two fans" % (FanFuse, LowFanFuse), "Not confirmed on hand"),
         ("Power supplies", Trc, Buy, "DC-DC converter, DIN rail, 24 to 12 V, 60 W, isolated", "DDR-60G-12",
          "Mean Well DDR-60G-12: 9 to 36 V DC in, 12 V 5 A out (adjustable 9 to 13.2 V), 60 W, 4 kV DC input to "
          "output isolation, 52.5 x 90 x 54.5 mm on TS35", 1, "each", 1, 43.82,
@@ -10605,6 +10649,11 @@ def Main():
         web, where = CheckWebs(f.read())
     print("wrote %s: read back, least web %.2f mm, %s" % (path, web, where))
     print("the supply's cover to the nearest corner bracket, taken as wide as its rail: %.1f mm, %s" % CoverBracketGap())
+    c = SupplyCover()
+    sink = c["board"][0] + (Psu.Value("SinkFrom") + Psu.Value("SinkTo")) / 2
+    print("the supply fans, frames x %.1f to %.1f: their middle stands %.1f %s the heatsink's; guards %.0f %% open"
+          % (LowFanSpan() + (abs(LowFanAt()[0] - sink), "behind" if LowFanAt()[0] > sink else "in front of",
+                             100 * PsuVentChecks()["open"])))
     for item in PanelOpen():
         print("OPEN, not cut yet:", item)
     for item in GantryOpen():

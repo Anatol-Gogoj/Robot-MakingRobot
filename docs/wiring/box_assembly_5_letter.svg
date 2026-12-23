@@ -1301,12 +1301,13 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="146" y="172.01" font-size="2.15">the gantry (page 6). The 8 screws beside the right gantry member are ISO 7380 button heads, never socket</text>
 <text x="146" y="174.76" font-size="2.15">heads (page 6).</text>
 <text x="144" y="178.01" font-size="2.15">-</text>
-<text x="146" y="178.01" font-size="2.15">Supply fan (60 mm) on the lower side, right's inside, before the outlet fan: 4 x M4 x 30 button heads from</text>
-<text x="146" y="180.76" font-size="2.15">outside, blowing out, no wire guard since the panel's own slots are the guard; F1-9 (ADR-0044). Not for</text>
-<text x="146" y="183.52" font-size="2.15">cutting while the 24 V board's sizes are ASSUMED.</text>
-<text x="144" y="186.77" font-size="2.15">-</text>
-<text x="146" y="186.77" font-size="2.15">Outlet fan on the upper side, right's inside before that panel goes on: its guard against the acrylic, 4 x</text>
-<text x="146" y="189.52" font-size="2.15">M4 x 40 button heads from outside, blowing out; F1-8 (ADR-0044).</text>
-<text x="144" y="192.77" font-size="2.15">-</text>
-<text x="146" y="192.77" font-size="2.15">Top (16) last: 8 x M5 x 8 into the lid ring only, so the lid comes off alone.</text>
+<text x="146" y="178.01" font-size="2.15">Two supply fans (60 mm) on the lower side, right's inside, before the outlet fan and before that panel</text>
+<text x="146" y="180.76" font-size="2.15">goes on, blowing out: 8 x M4 x 12 button heads from outside, each nut on the outer flange, never through</text>
+<text x="146" y="183.52" font-size="2.15">both; no tool reaches the nuts later. The panel's slots are the guards; F1-9 (ADR-0044). Not for cutting</text>
+<text x="146" y="186.27" font-size="2.15">while the 24 V board's sizes are ASSUMED.</text>
+<text x="144" y="189.52" font-size="2.15">-</text>
+<text x="146" y="189.52" font-size="2.15">Outlet fan on the upper side, right's inside before that panel goes on: its guard against the acrylic, 4 x</text>
+<text x="146" y="192.27" font-size="2.15">M4 x 40 button heads from outside, blowing out; F1-8 (ADR-0044).</text>
+<text x="144" y="195.52" font-size="2.15">-</text>
+<text x="146" y="195.52" font-size="2.15">Top (16) last: 8 x M5 x 8 into the lid ring only, so the lid comes off alone.</text>
 </svg>

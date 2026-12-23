@@ -634,8 +634,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="213" y="31.4" font-size="1.7" text-anchor="middle" font-weight="bold">outlet fan</text>
 <text x="213" y="34.4" font-size="1.6" text-anchor="middle">24 V, 80 mm</text>
 <text x="213" y="41.2" font-size="1.6" text-anchor="middle">to 0V-P 2</text>
-<text x="230" y="31.4" font-size="1.7" text-anchor="middle" font-weight="bold">supply fan</text>
-<text x="230" y="34.4" font-size="1.6" text-anchor="middle">24 V, 60 mm</text>
+<text x="230" y="31.4" font-size="1.7" text-anchor="middle" font-weight="bold">supply fans</text>
+<text x="230" y="34.4" font-size="1.6" text-anchor="middle">24 V, 2 x 60 mm</text>
 <text x="230" y="41.2" font-size="1.6" text-anchor="middle">to 0V-P 2</text>
 <text x="106.5" y="50.75" font-size="2.2" text-anchor="middle" font-weight="bold">S</text>
 <text x="170" y="49" font-size="1.7">Star S at PSU V-: every 0 V return lands here on its own wire</text>

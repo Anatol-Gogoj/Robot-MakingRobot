@@ -12,8 +12,9 @@ bay, because two Finder 22 series contactors may stand side by side without a ga
 p. 9).
 
 Each fan works against its own openings: its straight-line curve is met with their loss, q = Cd A sqrt(2 dp / rho).
-The upper bay has an 80 mm fan. The lower bay's 60 mm fan draws room air through the left panel, across the bay, through the
-24 V supply's cover from left to right and out through a guard cut into the right panel. With a fan stopped, warm air leaves by the high slots and room air enters by the low ones (stack flow), and some heat
+The upper bay has an 80 mm fan. The lower bay's two 60 mm fans draw room air through the left panel, across the bay,
+through the 24 V supply's cover from left to right and out through guards cut into the right panel. With one of the two
+stopped, the other also draws air back through it. With every fan of a bay stopped, warm air leaves by the high slots and room air enters by the low ones (stack flow), and some heat
 goes through the walls."""
 import math
 import os
@@ -61,7 +62,9 @@ FanSpeeds = {"at its catalog curve": 1.0, "at 60 % speed (guard, dust, wires)": 
 # Same Sky CFM-6020V-245-335-20, an example of a 60 x 60 x 20 fan in plastic (distributor's listing, read 2026-12-23): 25.5 CFM
 # free, 0.27 in of water shut off.
 LowFanFree, LowFanShut = 25.5 / 2118.88, 0.27 * 249.09                              # m3/s, Pa
-CoverIn, CoverOut = (W.SupplyCover()["area"][s] * 1e-6 for s in ("left", "right"))    # m2, tools/psu_board.py; its front slots left out
+# m2, tools/psu_board.py. In: the cover's left slots, its front ones left out. Out: only the slots straight in front of the
+# fans' openings, since the fans stand 1 mm off the cover and the other slots feed them through that gap alone.
+CoverIn, CoverOut = W.SupplyCover()["area"]["left"] * 1e-6, W.SupplyCover()["fanArea"] * 1e-6
 WallUpper, WallLower = 2.5, 3.0               # W/(m2 K) through acrylic and through the deck's bare edges, ASSUMED
 
 
@@ -95,7 +98,7 @@ def Openings():
         wires[slot - 1] += math.pi * W.WireOD[cls] ** 2 / 4
     free = [max(0.0, a - w / 0.785) for a, w in zip(cable, wires)]     # round wires laid square fill 78.5 % at most
     out = {"top": W.SlotArea(W.TopVents()), "upper left": W.SlotArea(W.SideVents("Upper side, left")),
-           "lower left": W.SlotArea(W.SideVents("Lower side, left")), "supply fan's guard": W.SlotArea(W.PsuVent()[1]),
+           "lower left": W.SlotArea(W.SideVents("Lower side, left")), "supply fans' guards": W.SlotArea(W.PsuVent()[1]),
            "fan": math.pi * W.FanHole ** 2 / 4, "cable slots, free": sum(free)}
     return {k: v * 1e-6 for k, v in out.items()}, [w / a for w, a in zip(wires, cable)]
 
@@ -113,6 +116,19 @@ def FanFlow(speed, area, free=FanFree, shut=FanShut):
         q = (lo + hi) / 2
         lo, hi = (q, hi) if p0 * (1 - q / q0) > 0.5 * Rho * (q / (SlotCd * area)) ** 2 else (lo, q)
     return lo, 0.5 * Rho * (lo / (SlotCd * area)) ** 2
+
+
+def LowFans(speed, a, running):
+    """(m3/s through the bay, m3/s back through the stopped fans, Pa across a running fan) with running of the Psu.FanCount
+    supply fans turning. The air inside the cover is one room: it comes in through the left panel and the cover's left
+    slots, and through each stopped fan, taken as wide open behind its guard and its share of the cover's right slots; it
+    leaves through each running fan's own share."""
+    n = W.Psu.FanCount
+    share = Series(CoverOut / n, a["supply fans' guards"] / n)
+    way, back = Series(a["lower left"], CoverIn), (n - running) * share
+    path = Series((way + back) / running, share)                     # of one running fan
+    q, dp = FanFlow(speed, path, LowFanFree, LowFanShut)
+    return running * q * way / (way + back), running * q * back / (way + back), dp
 
 
 def StackRise(watts, low, high, rise, wall):
@@ -162,9 +178,9 @@ def Report():
           % (before, StackRise(before, a["cable slots, free"], old, 0.15, wall)))
     print("\nLower bay (limit %.0f C with K2 and K3 touching). Two bounds for the bay's air: the supply's heat all leaves through "
           "its cover, or all of it reaches the bay first" % LimitLower)
-    path = Series(a["lower left"], CoverIn, CoverOut, a["supply fan's guard"])
-    print("  openings behind one another, cm2: left panel %.0f, the cover's left %.0f and right %.0f, the guard %.0f: as one "
-          "of %.1f" % (a["lower left"] * 1e4, CoverIn * 1e4, CoverOut * 1e4, a["supply fan's guard"] * 1e4, path * 1e4))
+    print("  openings behind one another, cm2: left panel %.0f, the cover's left %.0f and, in front of the fans, %.0f, the two guards %.0f: "
+          "as one of %.1f" % (a["lower left"] * 1e4, CoverIn * 1e4, CoverOut * 1e4, a["supply fans' guards"] * 1e4,
+                             1e4 * Series(a["lower left"], CoverIn, CoverOut, a["supply fans' guards"])))
     base = Rooms[-1]
 
     def Row(what, least, most):
@@ -176,18 +192,20 @@ def Report():
                                                    "NOT PROVEN" if t0 + least <= LimitLower else "OVER"))
         print("    %-46s %s" % (what, "; ".join(text)))
 
-    for name, speed in FanSpeeds.items():
-        q, dp = FanFlow(speed, path, LowFanFree, LowFanShut)
-        g = Rho * Cp * q
-        print("  supply fan %s: %.1f L/s (%.0f CFM) against %.0f Pa, %.1f W/K; in a %.0f C room:" % (
-            name, q * 1e3, q * 2118.88, dp, g, base))
-        for what, amps, case in SupplyLoads:
-            low, own = LowerHeat(case), SupplyHeat(amps)
-            Row("%.0f A, %s (%.0f + %.0f W)" % (amps, what, low, own), low / g, (low + own) / g)
+    for running, what in ((W.Psu.FanCount, "both supply fans"), (1, "one supply fan stopped, the other")):
+        for name, speed in FanSpeeds.items():
+            q, back, dp = LowFans(speed, a, running)
+            g = Rho * Cp * q
+            print("  %s %s: %.1f L/s (%.0f CFM) through the bay%s, %.0f Pa, %.1f W/K; in a %.0f C room:" % (
+                what, name, q * 1e3, q * 2118.88, ", %.1f back through the stopped fan" % (back * 1e3) if back else "", dp, g,
+                base))
+            for load, amps, case in SupplyLoads:
+                low, own = LowerHeat(case), SupplyHeat(amps)
+                Row("%.0f A, %s (%.0f + %.0f W)" % (amps, load, low, own), low / g, (low + own) / g)
     wall = WallLower * (x * y + 0.12)
     up = FanFlow(min(FanSpeeds.values()), inlet)[0] * a["cable slots, free"] / inlet
-    print("  supply fan stopped: air by the left slots alone, their lower half in and their upper half out, 30 mm apart, as if the "
-          "stalled fan let nothing through; in a %.0f C room:" % base)
+    print("  both supply fans stopped: air by the left slots alone, their lower half in and their upper half out, 30 mm apart, as if the "
+          "stalled fans let nothing through; in a %.0f C room:" % base)
     for what, extra in (("the upper fan draws %.1f L/s up through the cable slots" % (up * 1e3), Rho * Cp * up),
                         ("the upper fan stopped too", 0.0)):
         print("   %s:" % what)
