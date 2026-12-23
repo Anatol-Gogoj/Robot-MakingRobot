@@ -11,10 +11,11 @@ retyped). Needs OpenCV, numpy and scipy.
     python tools/thickness_gauge_capture.py run SERIES --session DIR         # one step of the doc
     python tools/thickness_gauge_capture.py set  --session DIR NAME=VALUE    # correct an answer
     python tools/thickness_gauge_capture.py refit --session DIR [SERIES]     # from the saved frames
+                                             # with --use the summary takes the new fit
     python tools/thickness_gauge_capture.py summary --session DIR            # G1 to G9
 
-SERIES, in the order of the doc's section 12: linearity, balance, mark, glass, check, slab,
-static, placements, spots, focus-s2, focus-n1, s4, s1, s3, w1, thin.
+SERIES, in the order of the doc's section 12: side, linearity, balance, mark, glass, check,
+slab, static, placements, spots, focus-s2, focus-n1, s4, s1, s3, w1, thin.
 
 The script names each manual step and waits. It never switches the laser, never opens a serial
 port and never moves anything. A session folder holds one folder per series with the raw frames
@@ -22,8 +23,8 @@ port and never moves anything. A session folder holds one folder per series with
 
 Picture layout: the lines run along the sensor's long side, so along the rows. Each picture
 column is one fit across both lines. "Row" is therefore the position across the lines. The top
-surface's line is the one nearer the laser's side; --top says whether that is the low rows
-(the default) or the high rows of the picture.
+surface's line is the one nearer the laser's side. The series "side" finds out whether that is
+the low or the high rows: the lines move toward the laser's side when the sample is raised.
 """
 
 import argparse
@@ -34,7 +35,7 @@ import os
 import sys
 import tempfile
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
@@ -69,8 +70,13 @@ MinColumnCounts = 1.5       # and this height in a single column's fit, counts
 ClipSigmas = 5.0            # columns further than this off their straight line are failed fits
 MinGoodPart = 0.5           # doc section 5: fewer good columns than this is norange
 Window = (0.5, 1.5)         # doc section 2: accepted range, in nominal thicknesses
+SatPart = 0.02              # a line counts as saturated above this part of its columns (a stuck pixel is one)
+ClipPart = 0.15             # this many columns with one and the same peak count: the camera clips there
+ClipMinCounts = 100         # looked for above this count only
+RatioSpan = 3.0             # a line ratio further than this factor from the expected one is a stray line
+GlassRatio = 1.1            # front to back reflection of a glass slip near Brewster's angle
 
-DropFrames = 5              # thrown away after a settings change or a wait: ASSUMED enough
+DropFrames = 6              # thrown away after a settings change or a wait: ASSUMED enough
 Fps = 10                    # YUY2 at 1280 x 800 (doc section 4)
 GainMin = 0.0               # OpenCV cannot ask a control for its range: ASSUMED minimum
 GammaNeutral = 100.0        # UVC gives gamma in hundredths, so 100 is 1.0: ASSUMED for this camera
@@ -81,11 +87,17 @@ MarkFwhm = 0.10             # and its width matches S2's within this part
 LinearLimit = 0.05          # doc step 3
 SweepMm = 0.2               # doc step 10, focus sweep
 SweepTolMm = 0.05           # how far the measured stage move may be from it
+HeightErrMm = 0.10          # doc section 8: the height error the budget allows
+FocusTolMm = 0.03           # the script asks for another turn of the screws outside this
+SideMinPx = 5.0             # step 2: the lines have to move at least this far
+PlaceSpread = 0.05          # places of a calibration that differ by more than this are not averaged
+ScaleFar = 0.25             # a scale further than this from nominal gets a warning
 
 Limits = {                  # doc section 12, pass/fail table
     "G1Um": 2.5, "G2PlacementUm": 1.0, "G2StaticUm": 0.5, "G3Part": 0.5, "G3Ms": 10.0,
     "G4Um": 2.0, "G5Um": 60.0, "G8Index": 0.005, "G9Um": 0.3,
 }
+GoNeeds = ("G1", "G2", "G3", "G6", "G7", "G9")
 # G9 on the 1 mm slab: the lens is not telecentric, so a 0.2 mm move alone changes S by 0.18 %,
 # which is 1.4 um there. The slab therefore gets S2's limit as a part of S.
 Limits["G9Part"] = Limits["G9Um"] / Calc.Spacing(P["DNominal"], IDes, P["NFilm"])
@@ -181,13 +193,24 @@ def FindLines(Img, Want, Top, Roi=None):
             "Fill": Fill}
 
 
+def ClipLevel(Img, Cols):
+    """The count at which lines are cut off: full scale, or a lower one that many columns share as
+    their peak (a camera that sends video levels stops at 235)."""
+    Peaks = np.sort(Img[:, Cols].max(axis=0))
+    Level = int(Peaks[int(0.99 * (len(Peaks) - 1))])        # above it, only a few hot pixels
+    if Level >= ClipMinCounts and np.mean(Peaks == Level) >= ClipPart:
+        return Level
+    return FullScale
+
+
 def FitFrame(Img, Want, Top="low", Roi=None):
     """Fit one picture (uint8 counts). Lengths in px. s_px is the spacing square to the lines;
     a peak is the 90th percentile over the columns of a line's height above the background. With
     one line in the picture, top_row, top_peak and fwhm_px are that line's."""
     Out = {"state": "norange", "reason": "", "s_px": NaN, "s_sem_px": NaN, "scatter_px": NaN, "slope_deg": NaN,
            "top_row": NaN, "fwhm_px": NaN, "top_peak": NaN, "electrode_peak": NaN, "ratio": NaN,
-           "cols": Want, "cols_good": 0, "cols_saturated": 0, "cols_failed": Want, "max_count": int(Img.max()),
+           "cols": Want, "cols_good": 0, "cols_saturated": 0, "cols_top_saturated": 0, "cols_failed": Want,
+           "max_count": int(Img.max()), "clip_count": FullScale,
            "line_count": 0, "other_lines_px": ""}
     Found = FindLines(Img, Want, Top, Roi)
     if Found is None:
@@ -195,6 +218,11 @@ def FitFrame(Img, Want, Top="low", Roi=None):
         return Out
     Peaks, Cols, Center, Slope = Found["Peaks"], Found["Cols"], Found["Center"], Found["Slope"]
     Out["line_count"] = len(Peaks)
+    Out["clip_count"] = Clip = ClipLevel(Img, Cols)
+    H = Img.shape[0]
+    Reach = int(math.ceil(2.2 * FwhmPx))
+    Pred1 = Peaks[0] + Slope * (Cols - Center)
+    First = np.round(Pred1).astype(int)
     # Rows are given at the picture's middle column, which does not move with the bright stretch
     ToMiddle = 0.5 * Img.shape[1] - Center
     Out["top_row"] = float(Peaks[0]) + Slope * ToMiddle
@@ -203,25 +231,23 @@ def FitFrame(Img, Want, Top="low", Roi=None):
         Out["reason"] = "one line"
         Prof = Shear(Img.astype(float) - Found["Fill"], Cols, Center, Slope, 0.0)
         Out["top_peak"], Out["fwhm_px"] = HalfWidth(Prof, int(Peaks[0]))
+        Rows = np.clip(First[:, None] + np.arange(-Reach, Reach + 1), 0, H - 1)
+        Out["cols_saturated"] = Out["cols_top_saturated"] = int((Img[Rows, Cols[:, None]] >= Clip).any(axis=1).sum())
         return Out
     Turn = math.cos(math.atan(Slope))
     Out["other_lines_px"] = " ".join("%.2f" % (abs(R - Peaks[0]) * Turn) for R in Peaks[2:])
     # Rows used around the two lines, relative to the first one. A third line gets cut off halfway.
-    Reach = int(math.ceil(2.2 * FwhmPx))
     Gap = int(round(Peaks[1] - Peaks[0]))
     Rel = np.union1d(np.arange(-Reach, Reach + 1), Gap + np.arange(-Reach, Reach + 1))
     if len(Peaks) > 2:
         Half = 0.5 * (Peaks[2] + Peaks[1]) - Peaks[0]
         Rel = Rel[Rel < Half] if Gap > 0 else Rel[Rel > Half]
-    H = Img.shape[0]
     Sigma = FwhmPx / GaussFwhm
-    First = np.round(Peaks[0] + Slope * (Cols - Center)).astype(int)
     Rows = First[:, None] + Rel[None, :]
     Inside = (Rows.min(axis=1) >= 0) & (Rows.max(axis=1) < H)
     Raw = Img[np.clip(Rows, 0, H - 1), Cols[:, None]]
     Y = Raw.astype(float)
     X = Rows.astype(float)
-    Pred1 = Peaks[0] + Slope * (Cols - Center)
     Pred2 = Pred1 + (Peaks[1] - Peaks[0])
     Base = np.full(len(Cols), Found["Fill"])
     Near1 = np.abs(X - Pred1[:, None]) < 1.5
@@ -232,11 +258,13 @@ def FitFrame(Img, Want, Top="low", Roi=None):
         [Amp1, Pred1, Amp2, Pred2, np.full(len(Cols), 2.0 * Sigma), Base], axis=1))
     Fwhm = Par[:, 4] * math.sqrt(2.0 * math.log(2.0))
     Limit = np.maximum(MinColumnCounts, 2.0 * Rms)
-    Sat = (Raw >= FullScale).any(axis=1) & Inside
+    Cut = (Raw >= Clip) & Inside[:, None]
+    Sat = Cut.any(axis=1)
+    CutTop = Cut & (np.abs(X - Pred1[:, None]) <= np.abs(X - Pred2[:, None]))
     Good = (Inside & ~Sat & Done & (Par[:, 0] > Limit) & (Par[:, 2] > Limit)
             & (Fwhm > 0.4 * FwhmPx) & (Fwhm < 3.0 * FwhmPx)
             & (np.abs(Par[:, 1] - Pred1) < 2.5) & (np.abs(Par[:, 3] - Pred2) < 2.5))
-    Out["cols_saturated"] = int(Sat.sum())
+    Out["cols_saturated"], Out["cols_top_saturated"] = int(Sat.sum()), int(CutTop.any(axis=1).sum())
     # Two straight lines with one slope; columns far off either line are dropped as failed fits
     Xc = Cols - float(Center)
     C1, C2 = Par[:, 1], Par[:, 3]
@@ -266,6 +294,11 @@ def FitFrame(Img, Want, Top="low", Roi=None):
                electrode_peak=float(np.percentile(Par[Good, 2], 90)),
                ratio=float(Par[Good, 0].sum() / Par[Good, 2].sum()))
     return Out
+
+
+def IsCut(Row, Key="cols_saturated"):
+    """Whether a frame's lines (or, with cols_top_saturated, its top line) are saturated."""
+    return int(Row[Key]) > SatPart * int(Row["cols"])
 
 
 def CommonSlope(X, Y1, Y2):
@@ -306,8 +339,11 @@ StreamNames = ("FRAME_WIDTH", "FRAME_HEIGHT", "FPS", "FOURCC", "CONVERT_RGB", "B
 #   default instead of its present value, so it cannot say whether a setting took.
 # So frames come through MSMF, and the controls are read back through DSHOW while MSMF is closed.
 # On Linux V4L2 does both.
+# ManualExposure is the AUTO_EXPOSURE value to write. MSMF gets none: writing an exposure time makes
+# it manual there, while writing AUTO_EXPOSURE would set the time itself (0, which is one second).
+# Whether auto exposure is off cannot be read back on Windows; the exposure sweep of step 3 shows it.
 Backends = {
-    "msmf": {"ReadBack": "dshow", "ManualExposure": 0.0},
+    "msmf": {"ReadBack": "dshow", "ManualExposure": None},
     "v4l2": {"ReadBack": "v4l2", "ManualExposure": 1.0},
 }
 Apis = {"msmf": cv2.CAP_MSMF, "dshow": cv2.CAP_DSHOW, "v4l2": cv2.CAP_V4L2}
@@ -320,6 +356,12 @@ def Prop(Name):
 def ExposureMs(Backend, Value):
     """Exposure time of a control value: V4L2 counts 0.1 ms, Windows gives log2 of seconds."""
     return 0.1 * Value if Backend == "v4l2" else 1000.0 * 2.0 ** Value
+
+
+def Shorter(Backend, Value):
+    """The control value for half the exposure time, or None at the end of the range."""
+    New = float(int(Value) // 2) if Backend == "v4l2" else Value - 1.0
+    return New if ExposureMs(Backend, New) >= 0.1 else None
 
 
 def Luma(Buffer):
@@ -342,7 +384,7 @@ class Camera:
 
     def __init__(self, Setup, Opener=cv2.VideoCapture):
         self.Setup, self.Opener = Setup, Opener
-        self.Cap, self.Last, self.Refused = None, None, []
+        self.Cap, self.Last, self.Refused, self.Exposure = None, None, [], None
 
     def Open(self, Exposure):
         Name = self.Setup["backend"]
@@ -355,19 +397,24 @@ class Camera:
         if not self.Cap.isOpened():
             self.Cap = None
             raise GaugeError("Camera %s did not open on %s." % (self.Setup["camera"], self.Setup["backend"]))
+        self.Exposure = Exposure
         self.Refused = [Name for Name, Value in self.Wanted(Exposure).items()
                         if not self.Cap.set(Prop(Name), Value)]
         self.Drop()
 
     def Wanted(self, Exposure):
         """Auto exposure goes off first; the exposure value written after it is the one that stays."""
-        return {"AUTO_EXPOSURE": Backends[self.Setup["backend"]]["ManualExposure"], "EXPOSURE": Exposure,
-                "GAIN": self.Setup["gain"], "GAMMA": self.Setup["gamma"], "SHARPNESS": self.Setup["sharpness"]}
+        Manual = Backends[self.Setup["backend"]]["ManualExposure"]
+        return dict({} if Manual is None else {"AUTO_EXPOSURE": Manual}, EXPOSURE=Exposure,
+                    GAIN=self.Setup["gain"], GAMMA=self.Setup["gamma"], SHARPNESS=self.Setup["sharpness"])
 
     def SetExposure(self, Value):
-        if not self.Cap.set(Prop("EXPOSURE"), Value):
-            self.Refused.append("EXPOSURE")
+        """Change the exposure of the running stream. False if the camera refused it."""
+        Took = bool(self.Cap.set(Prop("EXPOSURE"), Value))
+        if Took:
+            self.Exposure = Value
         self.Drop()
+        return Took
 
     def Grab(self):
         Ok, Buffer = self.Cap.read()
@@ -377,7 +424,8 @@ class Camera:
 
     def Drop(self):
         for _ in range(DropFrames):
-            self.Grab()
+            if not self.Cap.grab():
+                raise GaugeError("The camera sent no frame.")
 
     def Read(self):
         """One new raw frame. Sensor noise never repeats, so equal frames mean a frozen stream, and
@@ -416,16 +464,13 @@ class Camera:
                 Cap.release()
 
     def Check(self, Exposure, Values):
-        """Lines that say which wanted settings did not take. Auto exposure has no read-back on DSHOW."""
+        """Lines that say which wanted settings did not take."""
         if "READBACK" in Values:
             return ["settings NOT CHECKED: " + Values["READBACK"]]
         Lines = []
         for Name, Value in self.Wanted(Exposure).items():
             Got = Values[Name]
-            if Name == "AUTO_EXPOSURE" and Backends[self.Setup["backend"]]["ReadBack"] == "dshow":
-                if Name in self.Refused:
-                    Lines.append("AUTO_EXPOSURE did not take: the camera refused it")
-            elif Got != Value:
+            if Got != Value:
                 Lines.append("%s did not take: asked %g, camera reports %g%s"
                              % (Name, Value, Got, " (the camera refused it)" if Name in self.Refused else ""))
         return Lines
@@ -437,16 +482,20 @@ class Camera:
 LaserOff = "Laser OFF. "
 # What the operator is asked: key, question, kind. Empty answers stay open and count as NOT RUN.
 Questions = {
-    "c1_um": ("C1 thickness by micrometer, mean of 5 readings (um)", "number"),
-    "c1_err_um": ("C1's uncertainty, 1 sigma, reading and spread together (um)", "number"),
-    "c2_um": ("C2 thickness by micrometer (um)", "number"),
-    "n1_um": ("Slab N1 thickness by micrometer between glass slides (um)", "number"),
-    "n1_err_um": ("N1's uncertainty, 1 sigma (um)", "number"),
+    "c1_um": ("C1 by micrometer: 5 readings, commas between (um)", "numbers"),
+    "c1_own_err_um": ("The micrometer's own uncertainty at C1, 1 sigma, after its zero check (um)", "number"),
+    "c2_um": ("C2 by micrometer: 5 readings, commas between (um)", "numbers"),
+    "n1_um": ("Slab N1 by micrometer between glass slides: 5 readings, commas between (um)", "numbers"),
+    "n1_own_err_um": ("The micrometer's own uncertainty at N1, 1 sigma, both slides and the press on the slab "
+                      "included (um)", "number"),
     "s2_ref_um": ("S2 film thickness by profilometer or micrometer (um)", "number"),
     "s2_ref_err_um": ("Uncertainty of that S2 thickness (um)", "number"),
     "film_index": ("Film index at 635 nm from a refractometer (Enter if there is none)", "number"),
     "s1_true_um": ("S1 film thickness by profilometer or micrometer (um)", "number"),
+    "s1_true_err_um": ("Uncertainty of that S1 thickness (um)", "number"),
     "s3_true_um": ("S3 total film thickness by profilometer or micrometer (um)", "number"),
+    "s3_true_err_um": ("Uncertainty of that S3 thickness (um)", "number"),
+    "balance_best": ("G3's limit is missed. Is this the best light and balance you can reach (y / n)", "yesno"),
     "tilt_deg": ("Laser arm tilt reading (deg)", "number"),
     "polarizer_deg": ("Polarizer angle from p (deg)", "number"),
     "laser_deg": ("Laser body angle (deg)", "number"),
@@ -459,6 +508,17 @@ Questions = {
 }
 
 
+def ParseNumber(Key, Text):
+    try:
+        Value = float(Text)
+    except ValueError:
+        raise GaugeError("%s needs a number, not %r." % (Key, Text)) from None
+    Signed = Key.endswith("_deg") or Key.endswith("_c")
+    if not math.isfinite(Value) or (Value <= 0 and not Signed):
+        raise GaugeError("%s needs a positive number, not %r." % (Key, Text))
+    return Value
+
+
 def ParseAnswer(Key, Text):
     """An operator's answer as a value; None for an empty one."""
     if Key not in Questions:
@@ -467,15 +527,13 @@ def ParseAnswer(Key, Text):
     Kind = Questions[Key][1]
     if not Text:
         return None
+    if Kind == "numbers":
+        Values = [ParseNumber(Key, Part) for Part in Text.split(",") if Part.strip()]
+        if not Values or max(Values) > 1.2 * min(Values):
+            raise GaugeError("%s: these readings differ by more than 20 %%. Check the typing." % Key)
+        return Values
     if Kind == "number":
-        try:
-            Value = float(Text)
-        except ValueError:
-            raise GaugeError("%s needs a number, not %r." % (Key, Text)) from None
-        Signed = Key.endswith("_deg") or Key.endswith("_c")
-        if not math.isfinite(Value) or (Value <= 0 and not Signed):
-            raise GaugeError("%s needs a positive number, not %r." % (Key, Text))
-        return Value
+        return ParseNumber(Key, Text)
     if Kind == "yesno":
         if Text.lower() not in ("y", "yes", "n", "no"):
             raise GaugeError("%s needs y or n, not %r." % (Key, Text))
@@ -496,72 +554,96 @@ class Console:
             raise GaugeError("No keyboard: this command waits for the operator at each step.") from None
 
 
+class Quiet(Console):
+    def Say(self, Text=""):
+        pass
+
+
 def Places(Count, Frames, Text):
-    return [(Text % (K + 1, Count), Frames) for K in range(Count)]
+    return [(Text % (K + 1, Count), Frames, 0.0) for K in range(Count)]
+
+
+def Heights(Sample, Spots, Frames):
+    """The places of a focus sweep: at the mark, above it and below it, the same spots each time."""
+    Out = []
+    for Lift, Word in ((0.0, ""), (SweepMm, "UP"), (-SweepMm, "DOWN")):
+        for Spot in range(Spots):
+            Where = " at spot %d of %d" % (Spot + 1, Spots) if Spots > 1 else ""
+            Text = LaserOff + "%s %s%s, then laser on." % ("Move" if Spot else "Put", Sample, Where)
+            if Word and Spots == 1:
+                Text = "Leave %s where it is." % Sample
+            if Word and Spot == 0:
+                Text += " Then turn the three stage screws together: stage %s to %.1f mm %s the mark." % (
+                    Word, SweepMm, "above" if Lift > 0 else "below")
+            Out.append((Text, Frames, Lift))
+    return Out
 
 
 # Each series: doc step, sample, whether the height mark is checked first, what to do before,
-# the places (prompt, frames), and what is asked before and after.
+# the places (prompt, frames, stage height against the mark in mm), and what is asked before and after.
 Series = {
+    "side": dict(Step=2, Sample="card", Mark=False, Ask=(), After=(), Intro=
+        "Which side of the picture is the laser's? This decides which line is the top surface's.",
+        Places=[(LaserOff + "Put the white card on the stage, then laser on. One thin line must show.", 5, 0.0),
+                ("Do not touch the card. Turn the three stage screws together: stage UP by about %.1f mm." % SweepMm,
+                 5, 0.0)]),
     "linearity": dict(Step=3, Sample="C1", Mark=False, Ask=("room_start_c",), After=(), Intro=
         LaserOff + "Put C1 across the slide gap, then laser on. The brighter line must stay unsaturated at "
         "the longest exposure; turn the laser body down if it does not.",
-        Places=[("", 5)] * 4),
+        Places=[("", 5, 0.0)] * 4),
     "balance": dict(Step=5, Sample="S2", Mark=False, Ask=(), After=("tilt_deg", "polarizer_deg", "laser_deg", "s2_line"),
         Intro="Step 4: the laser has been on for 15 minutes. " + LaserOff + "Put S2 on, then laser on. "
         "Polarizer at p, tilt the laser arm to the minimum of the top line, lock it. Turn the polarizer toward s "
         "until the top line is 1 to 3 times the electrode line (1.8 or less, or G3 cannot pass), then the laser "
         "body until the brighter line peaks at 70 to 90 % of full scale. 'live' shows all of these.",
-        Places=[("", 5)]),
+        Places=[("", 5, 0.0)]),
     "mark": dict(Step=6, Sample="S2", Mark=False, Ask=(), After=(), Intro=
-        "S2 stays as step 5 left it. This height becomes the mark for every later series.", Places=[("", 5)]),
-    "glass": dict(Step=7, Sample="C1", Mark=True, Ask=("c1_um", "c1_err_um"), After=(), Intro=
+        "S2 stays as step 5 left it. This height becomes the mark for every later series.", Places=[("", 5, 0.0)]),
+    "glass": dict(Step=7, Sample="C1", Mark=True, Ask=("c1_um", "c1_own_err_um"), After=(), Intro=
         "Glass calibration (route 2).",
         Places=Places(5, 20, LaserOff + "Lift C1 and put it back across the slide gap, line on the dot, "
                       "then laser on (placement %d of %d).")),
     "check": dict(Step=8, Sample="C2", Mark=True, Ask=("c2_um",), After=(), Intro="Check on the second glass slip.",
         Places=Places(5, 20, LaserOff + "Lift C2 and put it back, line on the dot, then laser on "
                       "(placement %d of %d).")),
-    "slab": dict(Step=9, Sample="N1", Mark=True, Ask=("n1_um", "n1_err_um"), After=(), Intro=
+    "slab": dict(Step=9, Sample="N1", Mark=True, Ask=("n1_um", "n1_own_err_um"), After=(), Intro=
         "Slab N1 (route 1 and the index).",
         Places=Places(3, 20, LaserOff + "Put N1 on a new spot over the electrode, then laser on (spot %d of %d).")),
     "static": dict(Step=10, Sample="S2", Mark=True, Ask=(), After=(), Intro="S2, static repeatability.",
         Places=[(LaserOff + "Put S2 on, line on the film over the electrode, then laser on. Do not touch "
-                 "anything until this series ends.", 20)]),
+                 "anything until this series ends.", 20, 0.0)]),
     "placements": dict(Step=10, Sample="S2", Mark=True, Ask=("s2_ref_um", "s2_ref_err_um"), After=(), Intro=
         "S2, placements at the same marked spot.",
         Places=Places(10, 5, LaserOff + "Lift S2 and put it back on the same marked spot, then laser on "
                       "(placement %d of %d).")),
     "spots": dict(Step=10, Sample="S2", Mark=True, Ask=(), After=(), Intro="S2, spots 2 mm apart.",
         Places=Places(5, 5, LaserOff + "Move S2 by 2 mm to the next spot, then laser on (spot %d of %d).")),
-    "focus-s2": dict(Step=10, Sample="S2", Mark=True, Ask=(), After=(), Intro="Focus sweep on S2.", Places=None),
-    "focus-n1": dict(Step=10, Sample="N1", Mark=True, Ask=(), After=(), Intro="Focus sweep on N1.", Places=None),
+    "focus-s2": dict(Step=10, Sample="S2", Mark=True, Ask=(), After=(), Intro=
+        "Focus sweep on S2, 5 spots about 2 mm apart at each height, the same spots each time.", Places=Heights("S2", 5, 4)),
+    "focus-n1": dict(Step=10, Sample="N1", Mark=True, Ask=(), After=(), Intro="Focus sweep on N1.",
+        Places=Heights("N1", 1, 20)),
     "s4": dict(Step=11, Sample="S4", Mark=True, Ask=(), After=(), Intro="S4, two layers, each over an electrode.",
-        Places=[(LaserOff + "Put S4 on, then laser on.", 20)]),
-    "s1": dict(Step=12, Sample="S1", Mark=True, Ask=("s1_true_um",), After=(), Intro="S1, one layer, no electrode.",
-        Places=[(LaserOff + "Put S1 on, then laser on.", 20)]),
-    "s3": dict(Step=12, Sample="S3", Mark=True, Ask=("s3_true_um",), After=(), Intro=
-        "S3, several layers, no electrode.", Places=[(LaserOff + "Put S3 on, then laser on.", 20)]),
+        Places=[(LaserOff + "Put S4 on, then laser on.", 20, 0.0)]),
+    "s1": dict(Step=12, Sample="S1", Mark=True, Ask=("s1_true_um", "s1_true_err_um"), After=(), Intro="S1, one layer, no electrode.",
+        Places=[(LaserOff + "Put S1 on, then laser on.", 20, 0.0)]),
+    "s3": dict(Step=12, Sample="S3", Mark=True, Ask=("s3_true_um", "s3_true_err_um"), After=(), Intro=
+        "S3, several layers, no electrode.", Places=[(LaserOff + "Put S3 on, then laser on.", 20, 0.0)]),
     "w1": dict(Step=13, Sample="W1", Mark=True, Ask=(), After=("cure_low_wet", "cure_full_wet"), Intro=
         "W1, no cure. The film is wet: D uses the cured film's index and is only a rough number.",
         Places=[(LaserOff + "Put the freshly made W1 on, then laser on. The frames are taken first; the 10 minutes "
                  "on one spot at this power, the 10 minutes on a second spot at full power, and the touch test with a "
-                 "clean pin come after them.", 20)]),
+                 "clean pin come after them.", 20, 0.0)]),
     "thin": dict(Step=14, Sample="thin", Mark=True, Ask=(), After=("thin_clean", "room_end_c"), Intro=
         "The thinnest layer the owner could spin over an electrode.",
         Places=Places(10, 5, LaserOff + "Lift the sample and put it back on the same spot, then laser on "
                       "(placement %d of %d).")),
 }
-for FocusName in ("focus-s2", "focus-n1"):
-    Series[FocusName]["Places"] = [(LaserOff + "Put %s on, then laser on. The first frames are at the mark."
-                               % Series[FocusName]["Sample"], 20),
-                              ("Turn the three stage screws together: stage UP by %.1f mm from the mark." % SweepMm, 20),
-                              ("Turn the three stage screws together: stage DOWN to %.1f mm below the mark." % SweepMm, 20)]
+MustRead = ("C1", "C2", "S2", "N1", "W1", "thin")       # samples with two lines; a lost place can be taken again
 
 FitKeys = ("state", "reason", "s_px", "s_sem_px", "scatter_px", "slope_deg", "top_row", "fwhm_px", "top_peak",
-           "electrode_peak", "ratio", "cols", "cols_good", "cols_saturated", "cols_failed", "max_count",
-           "line_count", "other_lines_px", "d_um")
-Columns = ("series", "sample", "step", "place", "frame", "file", "time", "exposure", "exposure_ms",
+           "electrode_peak", "ratio", "cols", "cols_good", "cols_saturated", "cols_top_saturated", "cols_failed",
+           "max_count", "clip_count", "line_count", "other_lines_px", "d_um")
+Columns = ("series", "sample", "step", "place", "lift_mm", "frame", "file", "time", "exposure", "exposure_ms",
            "height_ok") + FitKeys
 
 
@@ -592,7 +674,7 @@ class Session:
             raise GaugeError("%s already holds a session." % Folder)
         Folder.mkdir(parents=True, exist_ok=True)
         (Folder / "session.json").write_text(json.dumps(
-            {"created": Now(), "setup": Setup, "answers": {}, "mark": None}, indent=1), encoding="utf-8")
+            {"created": Now(), "setup": Setup, "answers": {}, "side": None, "mark": None}, indent=1), encoding="utf-8")
         return Session(Folder)
 
     def Save(self):
@@ -602,6 +684,19 @@ class Session:
 
     def Answer(self, Key):
         return self.Data["answers"].get(Key)
+
+    def Micrometer(self, Which):
+        """The mean of a sample's micrometer readings, or None."""
+        Got = self.Answer(Which + "_um")
+        return float(np.mean(Got)) if Got else None
+
+    def MicrometerErr(self, Which):
+        """1 sigma of that mean: the readings' spread over sqrt(n), and the micrometer's own error,
+        which more readings do not reduce. None while one of the two is missing."""
+        Got, Own = self.Answer(Which + "_um"), self.Answer(Which + "_own_err_um")
+        if not Got or len(Got) < 2 or Own is None:
+            return None
+        return math.sqrt(np.var(Got, ddof=1) / len(Got) + Own ** 2)
 
     def Latest(self, Name):
         """(meta, rows) of the newest finished run of a series, or None."""
@@ -632,36 +727,67 @@ def ReadRows(File):
 GlassSamples = ("C1", "C2")
 
 
-def PlaceMeans(Rows, Key="s_px"):
-    """Per place: the mean over its frames with two good lines, in the order taken."""
+def IsOk(Row):
+    return Row["state"] == "ok"
+
+
+def Usable(Row):
+    """Two good lines. A frame that missed only the window counts: the window is judged again with
+    the calibration known now."""
+    return Row["state"] == "ok" or Row["reason"].startswith("outside")
+
+
+def PlaceMeans(Rows, Use=Usable):
+    """Per place: the mean S over the frames that Use accepts, px, in the order taken."""
     Out = {}
     for Row in Rows:
-        Out.setdefault(int(Row["place"]), []).append(Number(Row[Key]) if Number(Row["s_px"]) > 0 else NaN)
+        Out.setdefault(int(Row["place"]), []).append(Number(Row["s_px"]) if Use(Row) else NaN)
     return [(float(np.nanmean(V)) if np.isfinite(V).any() else NaN) for V in Out.values()]
 
 
+def CalPlaces(Sess, Name):
+    """(mean S of each place of a calibration series, "") or (None, why it cannot be used)."""
+    Run = Sess.Latest(Name)
+    if not Run:
+        return None, "series " + Name
+    Means = np.array(PlaceMeans(Run[1], IsOk))
+    if not np.isfinite(Means).all():
+        return None, "a reading at every place of series %s (place %d has none)" % (
+            Name, 1 + int(np.argmin(np.isfinite(Means))))
+    Spread = float(np.max(np.abs(Means / Means.mean() - 1.0)))
+    if Spread > PlaceSpread:
+        return None, "a steady series %s (its places differ by up to %.0f %%)" % (Name, 100 * Spread)
+    return Means, ""
+
+
 def Calibration(Sess):
-    """K (um of S per px, from C1), K1 (um of D per px, from N1) and what they carry. Missing ones
-    are absent."""
-    Cal = {}
-    Run, C1 = Sess.Latest("glass"), Sess.Answer("c1_um")
-    if Run and C1:
-        Ks = Calc.Spacing(C1, IDes, P["NGlass"]) / np.array(PlaceMeans(Run[1]))
-        if np.isfinite(Ks).sum() >= 3:
-            Cal["K"] = float(np.nanmean(Ks))
-            Cal["KStd"] = float(np.nanstd(Ks, ddof=1))
-            Err = Sess.Answer("c1_err_um")
-            if Err:
-                T = Calc.InnerAngle(IDes, P["NGlass"])
-                Cal["KRel"] = math.sqrt((Err / C1) ** 2 + Cal["KStd"] ** 2 / np.isfinite(Ks).sum() / Cal["K"] ** 2
-                                        + (P["NGlassErr"] / (P["NGlass"] * math.cos(T) ** 2)) ** 2)
-    Run, N1 = Sess.Latest("slab"), Sess.Answer("n1_um")
-    if Run and N1:
-        Means = np.array(PlaceMeans(Run[1]))
-        if np.isfinite(Means).sum() >= 2:
-            Cal["SlabPx"] = float(np.nanmean(Means))
-            Cal["SlabRel"] = float(np.nanstd(Means, ddof=1) / math.sqrt(np.isfinite(Means).sum()) / Cal["SlabPx"])
-            Cal["K1"] = N1 / Cal["SlabPx"]
+    """K (um of S per px, from C1), K1 (um of D per px, from N1) and what they carry. A missing one
+    is absent, and Why says what it needs. Warn holds scales far from the nominal one."""
+    Cal = {"Why": {}, "Warn": []}
+    Means, Why = CalPlaces(Sess, "glass")
+    C1 = Sess.Micrometer("c1")
+    if Means is None or C1 is None:
+        Cal["Why"]["K"] = Why or "answer c1_um"
+    else:
+        Ks = Calc.Spacing(C1, IDes, P["NGlass"]) / Means
+        Cal["K"], Cal["KStd"] = float(Ks.mean()), float(Ks.std(ddof=1))
+        Err = Sess.MicrometerErr("c1")
+        if Err:
+            T = Calc.InnerAngle(IDes, P["NGlass"])
+            Cal["KRel"] = math.sqrt((Err / C1) ** 2 + Cal["KStd"] ** 2 / len(Ks) / Cal["K"] ** 2
+                                    + (P["NGlassErr"] / (P["NGlass"] * math.cos(T) ** 2)) ** 2)
+    Means, Why = CalPlaces(Sess, "slab")
+    N1 = Sess.Micrometer("n1")
+    if Means is None or N1 is None:
+        Cal["Why"]["K1"] = Why or "answer n1_um"
+    else:
+        Cal["SlabPx"] = float(Means.mean())
+        Cal["SlabRel"] = float(Means.std(ddof=1) / math.sqrt(len(Means)) / Cal["SlabPx"])
+        Cal["K1"] = N1 / Cal["SlabPx"]
+    for Name, Want, Text in (("K", UmPerPx, "K (C1)"), ("K1", UmPerPx / Calc.Gain(IDes, P["NFilm"]), "K1 (N1)")):
+        if Name in Cal and abs(Cal[Name] / Want - 1.0) > ScaleFar:
+            Cal["Warn"].append("%s is %.3f um per px, but %.3f was designed. Check the micrometer value and the lens spacer."
+                               % (Text, Cal[Name], Want))
     return Cal
 
 
@@ -681,15 +807,29 @@ def Factor(Sess, Sample, Cal, Route=None):
 
 def Nominal(Sess, Sample):
     """The thickness the window rule is centered on, um."""
-    Key = {"C1": "c1_um", "C2": "c2_um", "N1": "n1_um"}.get(Sample)
+    Key = {"C1": "c1", "C2": "c2", "N1": "n1"}.get(Sample)
     if Key:
-        return Sess.Answer(Key) or {"C1": P["GlassUm"], "C2": 100.0, "N1": P["SlabUm"]}[Sample]
+        return Sess.Micrometer(Key) or {"C1": P["GlassUm"], "C2": 100.0, "N1": P["SlabUm"]}[Sample]
     return Sess.Data["setup"]["nominal_um"]
 
 
-def Judge(Fit, UmPerSPx, NominalUm):
-    """Add the thickness and apply the window rule (doc section 2) to a fitted frame."""
+def ExpectedRatio(Sess, Name):
+    """The top to electrode ratio a series should show: glass by Fresnel, S2 as step 5 left it.
+    None where nothing is known."""
+    Sample = Series[Name]["Sample"]
+    if Sample in GlassSamples:
+        return GlassRatio
+    Run = Sess.Latest("balance") if Sample == "S2" and Name != "balance" else None
+    Known = [Number(Row["ratio"]) for Row in Run[1] if IsOk(Row)] if Run else []
+    return float(np.median(Known)) if Known else None
+
+
+def Judge(Fit, UmPerSPx, NominalUm, Ratio=None):
+    """Add the thickness and apply the window rule (doc section 2) to a fitted frame. With an
+    expected line ratio, a pair far from it is refused too: one of the two is a stray line."""
     Fit["d_um"] = Fit["s_px"] * UmPerSPx
+    if Fit["state"] == "ok" and Ratio and not 1.0 / RatioSpan <= Fit["ratio"] / Ratio <= RatioSpan:
+        Fit["state"], Fit["reason"] = "norange", "line ratio %.2g but %.2g expected (a stray line?)" % (Fit["ratio"], Ratio)
     if Fit["state"] == "ok" and not InWindow(Fit["d_um"], NominalUm):
         Fit["state"], Fit["reason"] = "norange", "outside %g to %g times nominal" % Window
     return Fit
@@ -711,22 +851,22 @@ def LiftUm(Setup, RowNow, RowMark, SlopeDeg=0.0):
 # Running one series
 # ---------------------------------------------------------------------------
 def AskOpen(Sess, Op, Keys):
-    """Ask what is still open. A saved answer is shown, not asked again ('set' changes it)."""
+    """Ask the operator. A saved answer is shown, and Enter keeps it."""
     for Key in Keys:
-        if Sess.Answer(Key) is not None:
-            Op.Say("  %s: %s" % (Questions[Key][0], Sess.Answer(Key)))
-            continue
+        Old = Sess.Answer(Key)
+        Hint = "" if Old is None else " [Enter keeps %s]" % (
+            ", ".join("%g" % V for V in Old) if isinstance(Old, list) else Old)
         while True:
             try:
-                Value = ParseAnswer(Key, Op.Ask("  %s: " % Questions[Key][0], Key))
+                Value = ParseAnswer(Key, Op.Ask("  %s%s: " % (Questions[Key][0], Hint), Key))
                 break
             except GaugeError as Problem:
                 Op.Say("  %s" % Problem)
-        if Value is None:
-            Op.Say("  Left open.")
-        else:
+        if Value is not None:
             Sess.Data["answers"][Key] = Value
             Sess.Save()
+        elif Old is None:
+            Op.Say("  Left open.")
 
 
 def FitHere(Sess, Img):
@@ -734,26 +874,52 @@ def FitHere(Sess, Img):
     return FitFrame(Img, WantCols, Setup["top"], Setup["roi"])
 
 
-def OnMark(Sess, Op, Cam):
-    """Doc step 6: bring the top line back onto the marked row. True once it is, False if skipped."""
+def AutoExpose(Sess, Op, Cam):
+    """Halve the exposure until no line is saturated. Balance and linearity never come here."""
+    while IsCut(FitHere(Sess, Cam.Read()[0])):
+        New = Shorter(Sess.Data["setup"]["backend"], Cam.Exposure)
+        if New is None or not Cam.SetExposure(New):
+            Op.Say("  WARNING: a line is SATURATED and the exposure does not get shorter.")
+            return
+        Op.Say("  A line is saturated. Exposure is now %.3g ms." % ExposureMs(Sess.Data["setup"]["backend"], New))
+
+
+def Settle(Sess, Op, Cam, LiftMm=0.0):
+    """Bring the stage to a height by the lines: onto the mark (doc step 6), or LiftMm above it for
+    the focus sweep. True once it is there, False if the operator skips it."""
     Mark = Sess.Data["mark"]
     while True:
         Cam.Drop()
+        AutoExpose(Sess, Op, Cam)
         Fits = [FitHere(Sess, Cam.Read()[0]) for _ in range(3)]
-        Row = float(np.median([F["top_row"] for F in Fits]))
-        Fwhm = float(np.median([F["fwhm_px"] for F in Fits]))
-        if Row == Row:
-            Off = Row - Mark["top_row"]
-            Lift = LiftUm(Sess.Data["setup"], Row, Mark["top_row"])
-            Wide = Fwhm / Mark["fwhm_px"] - 1.0
-            Op.Say("  Top line %+.1f px from the mark (sample %.0f um too %s), width %+.0f %% against S2's."
-                   % (Off, abs(Lift), "high" if Lift > 0 else "low", 100.0 * Wide))
-            if abs(Off) <= MarkPx and abs(Wide) <= MarkFwhm:
-                return True
-        else:
+        Row, Fwhm, Slope = [float(np.median([Fit[Key] for Fit in Fits])) for Key in ("top_row", "fwhm_px", "slope_deg")]
+        if Row != Row:
             Op.Say("  No line found.")
-        Text = Op.Ask("  Turn the three stage screws together until it is within %g px, then Enter. "
-                      "'skip' goes on without it: " % MarkPx, "mark")
+        else:
+            Lift = LiftUm(Sess.Data["setup"], Row, Mark["top_row"], Slope)
+            Text = "  Top line %+.1f px from the mark: the sample is %.0f um %s it." % (
+                Row - Mark["top_row"], abs(Lift), "above" if Lift > 0 else "below")
+            if LiftMm:
+                Op.Say(Text)
+                if abs(1e-3 * Lift - LiftMm) <= FocusTolMm:
+                    return True
+                if Lift * LiftMm < 0 and abs(Lift) > 50.0:
+                    Op.Say("  If the stage did move %s, the laser's side is wrong: run 'side' again."
+                           % ("up" if LiftMm > 0 else "down"))
+            else:
+                Wide = Fwhm / Mark["fwhm_px"] - 1.0
+                Op.Say(Text + (" Line width %+.0f %% against S2's." % (100.0 * Wide) if Wide == Wide else ""))
+                RowOk, WideOk = abs(Row - Mark["top_row"]) <= MarkPx, abs(Wide) <= MarkFwhm
+                if RowOk and WideOk:
+                    return True
+                if RowOk:
+                    Op.Say("  The height is right, but %s." % (
+                        "the width is off by more than %.0f %%. Check that the sample lies flat and is clean" % (100 * MarkFwhm)
+                        if Wide == Wide else "the two lines cannot be fitted: " + (Fits[-1]["reason"] or "too few good frames")))
+        Goal = "%.2f to %.2f mm %s the mark" % (abs(LiftMm) - FocusTolMm, abs(LiftMm) + FocusTolMm,
+                                                "above" if LiftMm > 0 else "below") if LiftMm else "within %g px" % MarkPx
+        Text = Op.Ask("  Turn the three stage screws together until it is %s, then Enter. 'skip' goes on without it: "
+                      % Goal, ("height", LiftMm))
         if Text.lower() == "skip":
             return False
 
@@ -782,20 +948,28 @@ def NewFolder(Sess, Name):
             time.sleep(0.002)
 
 
+def Ready(Sess, Name):
+    """Refuse a series whose preparation is missing or out of date."""
+    Mark, Balance = Sess.Data["mark"], Sess.Latest("balance")
+    if Name == "balance" and not Sess.Data["side"]:
+        raise GaugeError("The laser's side of the picture is not known yet. Run 'side' (doc step 2) first.")
+    if Series[Name]["Mark"] and not Mark:
+        raise GaugeError("There is no height mark yet. Run 'mark' (doc step 6) first.")
+    if Series[Name]["Mark"] and Balance and Mark["set"] < Balance[0]["started"]:
+        raise GaugeError("The height mark is older than the last balance step. Run 'mark' (doc step 6) again.")
+
+
 def RunSeries(Sess, Name, Op, Cam, Exposures=None, TimesMs=None, MaxFrames=None):
     """Capture one series: raw frames, one CSV row per frame, and every setting read back."""
     Spec, Setup = Series[Name], Sess.Data["setup"]
     Op.Say("Step %d, series %s, sample %s." % (Spec["Step"], Name, Spec["Sample"]))
-    if Spec["Mark"] and not Sess.Data["mark"]:
-        raise GaugeError("There is no height mark yet. Run 'mark' (doc step 6) first.")
+    Ready(Sess, Name)
     AskOpen(Sess, Op, Spec["Ask"])
     Op.Say(Spec["Intro"])
     if Name != "linearity":
         Exposures, TimesMs = [Setup["exposure"]] * len(Spec["Places"]), None
     TimesMs = TimesMs or [ExposureMs(Setup["backend"], E) for E in Exposures]
-    Cal = Calibration(Sess)
-    UmPerSPx, Route = Factor(Sess, Spec["Sample"], Cal)
-    NominalUm = Nominal(Sess, Spec["Sample"])
+    UmPerSPx, Route = Factor(Sess, Spec["Sample"], Calibration(Sess))
     if not Spec["Places"][0][0]:
         Op.Ask("Press Enter when that is done: ", (Name, 0))
     try:
@@ -808,54 +982,84 @@ def RunSeries(Sess, Name, Op, Cam, Exposures=None, TimesMs=None, MaxFrames=None)
             Cam.Open(Exposures[0])
         Folder = NewFolder(Sess, Name)
         Meta = {"series": Name, "sample": Spec["Sample"], "step": Spec["Step"], "started": Now(), "complete": False,
-                "setup": Setup, "exposures": Exposures, "exposures_ms": TimesMs, "want_cols": WantCols,
-                "um_per_s_px": UmPerSPx, "route": Route, "nominal_um": NominalUm, "mark": Sess.Data["mark"],
-                "controls_before": Before, "controls_after": None, "not_taken": NotTaken, "opencv": cv2.__version__,
+                "setup": dict(Setup), "exposures": Exposures, "exposures_ms": TimesMs, "want_cols": WantCols,
+                "um_per_s_px": UmPerSPx, "route": Route, "nominal_um": Nominal(Sess, Spec["Sample"]),
+                "ratio": ExpectedRatio(Sess, Name), "mark": Sess.Data["mark"], "controls_before": Before,
+                "controls_after": None, "not_taken": NotTaken, "retakes": [], "opencv": cv2.__version__,
                 "chroma": [255, 0]}
         WriteMeta(Folder, Meta)
-        HeightOk = ""
+        HeightOk, Lift0 = "", None
         with open(Folder / "frames.csv", "w", newline="", encoding="utf-8") as Handle:
             Out = csv.writer(Handle)
             Out.writerow(Columns)
-            for Place, (Prompt, Frames) in enumerate(Spec["Places"]):
+            for Place, (Prompt, Frames, Lift) in enumerate(Spec["Places"]):
                 if Prompt:
                     Op.Ask(Prompt + " Enter: ", (Name, Place))
-                    if Place == 0 and Spec["Mark"]:
-                        HeightOk = int(OnMark(Sess, Op, Cam))
-                if Name == "linearity" and Place > 0:
-                    Cam.SetExposure(Exposures[Place])
-                else:
-                    Cam.Drop()
-                for Frame in range(min(Frames, MaxFrames or Frames)):
-                    Img, Chroma = Cam.Read()
-                    Meta["chroma"] = [min(Meta["chroma"][0], Chroma[0]), max(Meta["chroma"][1], Chroma[1])]
-                    File = "p%02d_f%02d.png" % (Place + 1, Frame + 1)
-                    SavePng(Folder / File, Img)
-                    Fit = Judge(FitHere(Sess, Img), UmPerSPx, NominalUm)
-                    Row = dict(Fit, series=Name, sample=Spec["Sample"], step=Spec["Step"], place=Place + 1,
-                               frame=Frame + 1, file=File, time=Now(), exposure=Exposures[Place],
-                               exposure_ms=float(TimesMs[Place]), height_ok=HeightOk)
-                    Out.writerow([Cell(Row[Key]) for Key in Columns])
+                if Name == "linearity" and Place > 0 and not Cam.SetExposure(Exposures[Place]):
+                    NotTaken.append("EXPOSURE %g was refused by the camera" % Exposures[Place])
+                    Op.Say("  WARNING: " + NotTaken[-1])
+                Take = 1
+                while True:
+                    if Spec["Mark"] and (Take > 1 or Lift != Lift0):
+                        HeightOk = int(Settle(Sess, Op, Cam, Lift))
+                    else:
+                        Cam.Drop()
+                        if Spec["Mark"] or Name == "side":
+                            AutoExpose(Sess, Op, Cam)
+                    Lift0, Mine = Lift, []
+                    for Frame in range(min(Frames, MaxFrames or Frames)):
+                        Img, Chroma = Cam.Read()
+                        Meta["chroma"] = [min(Meta["chroma"][0], Chroma[0]), max(Meta["chroma"][1], Chroma[1])]
+                        File = "p%02d%s_f%02d.png" % (Place + 1, "" if Take == 1 else "_take%d" % Take, Frame + 1)
+                        SavePng(Folder / File, Img)
+                        Fit = Judge(FitHere(Sess, Img), UmPerSPx, Meta["nominal_um"], Meta["ratio"])
+                        Row = dict(Fit, series=Name, sample=Spec["Sample"], step=Spec["Step"], place=Place + 1, lift_mm=Lift,
+                                   frame=Frame + 1, file=File, time=Now(), exposure=Cam.Exposure, height_ok=HeightOk,
+                                   exposure_ms=float(TimesMs[Place] if Name == "linearity" else
+                                                     ExposureMs(Setup["backend"], Cam.Exposure)))
+                        Mine.append({Key: Cell(Row[Key]) for Key in Columns})
+                    Op.Say("  " + PlaceLine(Meta, Mine))
+                    if Name == "linearity" or Spec["Sample"] not in MustRead or sum(map(Usable, Mine)) >= 0.5 * len(Mine):
+                        break
+                    Text = Op.Ask("  No reading there. Clean the sample or put it on again (laser off), then 'r' takes "
+                                  "this place again. Enter keeps it as lost: ", (Name, "retake"))
+                    if Text.lower() != "r":
+                        break
+                    Meta["retakes"].append("place %d, take %d: %s" % (Place + 1, Take, Mine[0]["reason"]))
+                    WriteMeta(Folder, Meta)
+                    Take += 1
+                for Row in Mine:
+                    Out.writerow([Row[Key] for Key in Columns])
                 Handle.flush()
-        Meta["controls_after"] = Cam.ReadBack()
+        After = Meta["controls_after"] = Cam.ReadBack()
+        Late = [Line for Line in Cam.Check(Cam.Exposure, After) if Line not in NotTaken]
     finally:
         Cam.Close()
-    Moved = sorted(Key for Key in Before if Before[Key] != Meta["controls_after"].get(Key)
-                   and not (Name == "linearity" and Key == "EXPOSURE"))
-    if Moved:
-        Meta["not_taken"].append("changed during the series: " + ", ".join(
-            "%s %s to %s" % (Key, Before[Key], Meta["controls_after"].get(Key)) for Key in Moved))
-        Op.Say("  WARNING: " + Meta["not_taken"][-1])
+    if "READBACK" not in Before and "READBACK" not in After:
+        Late += ["%s changed from %g to %g" % (Key, Before[Key], After[Key]) for Key in sorted(set(Before) & set(After))
+                 if Before[Key] != After[Key] and Key not in Cam.Wanted(0)]
+    for Line in Late:
+        NotTaken.append("after the series: " + Line)
+        Op.Say("  WARNING: " + NotTaken[-1])
     if Meta["chroma"][1] - Meta["chroma"][0] > 4:
         Op.Say("  WARNING: the picture has color (chroma %d to %d). Is this the mono camera?" % tuple(Meta["chroma"]))
-    Meta["complete"] = True
-    WriteMeta(Folder, Meta)
     Rows = ReadRows(Folder / "frames.csv")
+    if Name == "side":
+        FindSide(Sess, Op, Rows)
     if Name == "mark":
         SetMark(Sess, Op, Rows)
+    Meta["complete"] = True
+    WriteMeta(Folder, Meta)
     for Line in SeriesReport(Meta, Rows):
         Op.Say("  " + Line)
+    # These answers belong to this run: the ones of an earlier run go
+    for Key in Spec["After"] + (("balance_best",) if Name == "balance" else ()):
+        Sess.Data["answers"].pop(Key, None)
+    Sess.Save()
     AskOpen(Sess, Op, Spec["After"])
+    if Name == "balance" and not Electrode(Meta, Rows)[0]:
+        Op.Say("  G3's limit is missed: " + Electrode(Meta, Rows)[1])
+        AskOpen(Sess, Op, ("balance_best",))
     Op.Say("Saved in %s" % Folder)
     return Folder
 
@@ -864,8 +1068,24 @@ def WriteMeta(Folder, Meta):
     (Folder / "series.json").write_text(json.dumps(Meta, indent=1), encoding="utf-8")
 
 
+def FindSide(Sess, Op, Rows):
+    """Step 2: the lines move toward the laser's side when the sample goes up."""
+    Before, After = [[Row for Row in Rows if Row["place"] == Place] for Place in ("1", "2")]
+    if {Row["line_count"] for Row in Rows} != {"1"}:
+        raise GaugeError("The card must show exactly one line in every frame. Use a matte white card, and darken the room.")
+    Shift = np.median([Number(R["top_row"]) for R in After]) - np.median([Number(R["top_row"]) for R in Before])
+    if abs(Shift) < SideMinPx:
+        raise GaugeError("The line moved by %.1f px only. Raise the stage by about %.1f mm (%.0f px) and run 'side' again."
+                         % (Shift, SweepMm, 2e3 * SweepMm * math.sin(Calc.Rad(IDes)) / UmPerPx))
+    Sess.Data["setup"]["top"] = "low" if Shift < 0 else "high"
+    Sess.Data["side"] = Now()
+    Sess.Save()
+    Op.Say("  The line moved by %+.1f px, so the laser's side is at the %s rows. The top line is the one nearer to it."
+           % (Shift, Sess.Data["setup"]["top"]))
+
+
 def SetMark(Sess, Op, Rows):
-    Good = [Row for Row in Rows if Number(Row["s_px"]) > 0]
+    Good = [Row for Row in Rows if Usable(Row)]
     if len(Good) < 0.5 * len(Rows):
         raise GaugeError("No mark set: only %d of %d frames show two good lines." % (len(Good), len(Rows)))
     Sess.Data["mark"] = {"top_row": float(np.median([Number(R["top_row"]) for R in Good])),
@@ -875,21 +1095,35 @@ def SetMark(Sess, Op, Rows):
            % (Sess.Data["mark"]["top_row"], Sess.Data["mark"]["fwhm_px"]))
 
 
-def Refit(Folder):
-    """Fit the saved frames of one series again with the saved setup. Writes refit.csv and returns
-    (frames, frames whose numbers differ from frames.csv)."""
-    Meta, Rows = ReadMeta(Folder), ReadRows(Folder / "frames.csv")
-    Differ = 0
+def Refit(Sess, Folder, Use=False):
+    """Fit the saved frames of one series again and compare with frames.csv. Returns (frames, frames
+    whose numbers differ). Plain: with the setup of that series, into refit.csv. With Use: with the
+    session's present top side, roi and line ratio, and the result replaces frames.csv; the first
+    one stays as frames_live.csv."""
+    Meta, Rows, New = ReadMeta(Folder), ReadRows(Folder / "frames.csv"), []
+    if Use:
+        Meta["setup"].update({Key: Sess.Data["setup"][Key] for Key in ("top", "roi")})
+        Meta["ratio"] = ExpectedRatio(Sess, Meta["series"])
+    for Row in Rows:
+        Fit = FitFrame(LoadPng(Folder / Row["file"]), Meta["want_cols"], Meta["setup"]["top"], Meta["setup"]["roi"])
+        Fit = Judge(Fit, Meta["um_per_s_px"], Meta["nominal_um"], Meta["ratio"])
+        New.append(dict(Row, **{Key: Cell(Fit[Key]) for Key in FitKeys}))
     with open(Folder / "refit.csv", "w", newline="", encoding="utf-8") as Handle:
         Out = csv.writer(Handle)
         Out.writerow(Columns)
-        for Row in Rows:
-            Fit = FitFrame(LoadPng(Folder / Row["file"]), Meta["want_cols"], Meta["setup"]["top"], Meta["setup"]["roi"])
-            Fit = Judge(Fit, Meta["um_per_s_px"], Meta["nominal_um"])
-            New = dict(Row, **{Key: Cell(Fit[Key]) for Key in FitKeys})
-            Differ += New != Row
-            Out.writerow([New[Key] for Key in Columns])
-    return len(Rows), Differ
+        Out.writerows([Row[Key] for Key in Columns] for Row in New)
+    if Use:
+        if not (Folder / "frames_live.csv").exists():
+            os.replace(Folder / "frames.csv", Folder / "frames_live.csv")
+        os.replace(Folder / "refit.csv", Folder / "frames.csv")
+        Meta["refitted"] = Now()
+        WriteMeta(Folder, Meta)
+        if Meta["series"] == "mark" and Sess.Data["mark"] and Sess.Latest("mark")[0]["started"] == Meta["started"]:
+            Set = Sess.Data["mark"]["set"]
+            SetMark(Sess, Quiet(), New)
+            Sess.Data["mark"]["set"] = Set
+            Sess.Save()
+    return len(Rows), sum(A != B for A, B in zip(Rows, New))
 
 
 # ---------------------------------------------------------------------------
@@ -904,7 +1138,7 @@ class Readings:
         self.UmPerSPx, self.Route = Factor(Sess, Series[Name]["Sample"], Cal, Route)
         NominalUm = Nominal(Sess, Series[Name]["Sample"])
         self.Place = np.array([int(Row["place"]) for Row in self.Rows])
-        self.Px = np.array([Number(Row["s_px"]) for Row in self.Rows])
+        self.Px = np.array([Number(Row["s_px"]) if Usable(Row) else NaN for Row in self.Rows])
         self.D = np.array([X if InWindow(X, NominalUm) else NaN for X in self.Px * self.UmPerSPx])
         self.Groups = [self.D[self.Place == K] for K in sorted(set(self.Place))]
         self.Lost = sum(np.isfinite(G).sum() < 0.5 * len(G) for G in self.Groups)
@@ -927,31 +1161,42 @@ class Readings:
         return "%d of %d places gave no reading in the window" % (self.Lost, len(self.Groups))
 
 
+def PlaceLine(Meta, Mine):
+    """One line on one place's frames."""
+    if Meta["series"] == "side":
+        return "place %2d: %s line(s) found, row %.1f" % (int(Mine[0]["place"]), "/".join(sorted({Row["line_count"] for Row in Mine})),
+                                                          np.median([Number(Row["top_row"]) for Row in Mine]))
+    S = np.array([Number(Row["s_px"]) for Row in Mine])
+    Some = S[np.isfinite(S)]
+    Text = "place %2d: %d of %d frames ok" % (int(Mine[0]["place"]), sum(map(IsOk, Mine)), len(Mine))
+    if len(Some):
+        Text += ", S %.3f px" % Some.mean() + (" (std %.3f)" % Some.std(ddof=1) if len(Some) > 1 else "")
+        Text += ", D %.2f um" % (Some.mean() * Meta["um_per_s_px"])
+        Text += ", peaks %.0f and %.0f %% of full scale" % tuple(
+            100.0 * np.nanmedian([Number(Row[Key]) for Row in Mine]) / FullScale for Key in ("top_peak", "electrode_peak"))
+    Bad = sorted({Row["reason"] for Row in Mine if Row["reason"]})
+    return Text + ("; norange: " + ", ".join(Bad) if Bad else "")
+
+
 def SeriesReport(Meta, Rows):
-    """The lines printed after a series, with the calibration it was taken with."""
-    Lines = []
-    for Place in sorted({int(Row["place"]) for Row in Rows}):
-        Mine = [Row for Row in Rows if int(Row["place"]) == Place]
-        S = np.array([Number(Row["s_px"]) for Row in Mine])
-        Some = S[np.isfinite(S)]
-        Text = "place %2d: %d of %d frames ok" % (Place, sum(Row["state"] == "ok" for Row in Mine), len(Mine))
-        if len(Some):
-            Text += ", S %.3f px" % Some.mean() + (" (std %.3f)" % Some.std(ddof=1) if len(Some) > 1 else "")
-            Text += ", D %.2f um" % (Some.mean() * Meta["um_per_s_px"])
-            Text += ", peaks %.0f and %.0f %% of full scale" % tuple(
-                100.0 * np.nanmedian([Number(Row[Key]) for Row in Mine]) / FullScale for Key in ("top_peak", "electrode_peak"))
-        Bad = sorted({Row["reason"] for Row in Mine if Row["reason"]})
-        Lines.append(Text + ("; norange: " + ", ".join(Bad) if Bad else ""))
-    Lines.append("D by %s." % Meta["route"])
+    """The lines printed after a series, below the ones of its places."""
+    if Meta["series"] == "side":
+        return []
+    Lines = ["D by %s." % Meta["route"]]
     if Meta["series"] == "linearity":
         Lines.append("Linearity %s: %s" % Linearity(Meta, Rows))
     if Meta["series"].startswith("focus"):
-        Lines.append("Stage by the lines' shift: %s mm from the mark." % ", ".join("%+.3f" % M for M in StageMoves(Meta, Rows)))
+        Lines.append("Stage by the lines' shift: %s mm from the mark." % ", ".join(
+            "%+.3f" % H[1] for H in FocusHeights(Meta, Rows)))
+    Extra = [Row["other_lines_px"].split()[0] for Row in Rows if Row["other_lines_px"]]
     if Meta["series"] == "s4":
         Near = np.nanmean([Number(Row["s_px"]) for Row in Rows])
-        Far = [float(Row["other_lines_px"].split()[0]) for Row in Rows if Row["other_lines_px"]]
+        Far = [float(X) for X in Extra]
         Lines.append("Third line at %.2f px, %.2f times the second's distance (2 expected for equal layers)."
                      % (np.mean(Far), np.mean(Far) / Near) if Far else "No third line found.")
+    elif Extra and Meta["sample"] not in ("S3", "N1"):
+        Lines.append("WARNING: %d of %d frames show more than two lines (one at %s px). Look for a stray reflection."
+                     % (len(Extra), len(Rows), Extra[0]))
     return Lines
 
 
@@ -960,9 +1205,9 @@ def Linearity(Meta, Rows):
     Rates = []
     for Place, Ms in enumerate(Meta["exposures_ms"], 1):
         Mine = [Row for Row in Rows if int(Row["place"]) == Place]
-        if any(int(Row["cols_saturated"]) for Row in Mine):
+        if any(map(IsCut, Mine)):
             return "FAIL", "saturated at %.3g ms; use shorter exposures or less laser power" % Ms
-        Peaks = [max(Number(Row["top_peak"]), Number(Row["electrode_peak"])) for Row in Mine if Number(Row["s_px"]) > 0]
+        Peaks = [max(Number(Row["top_peak"]), Number(Row["electrode_peak"])) for Row in Mine if Usable(Row)]
         if len(Peaks) < 0.5 * len(Mine):
             return "FAIL", "no two good lines at %.3g ms" % Ms
         Rates.append(float(np.median(Peaks)) / Ms)
@@ -971,23 +1216,32 @@ def Linearity(Meta, Rows):
         ", ".join("%.4g" % R for R in Rates), 100.0 * Off, 100.0 * LinearLimit))
 
 
-def StageMoves(Meta, Rows):
-    """Measured stage height at each place of a focus sweep against the first one, mm, up positive."""
-    Row0 = None
-    Out = []
-    for Place in sorted({int(Row["place"]) for Row in Rows}):
-        Mine = [Row for Row in Rows if int(Row["place"]) == Place]
-        Now_ = float(np.nanmedian([Number(Row["top_row"]) for Row in Mine]))
-        Slope = float(np.nanmedian([Number(Row["slope_deg"]) for Row in Mine]))
-        Row0 = Now_ if Row0 is None else Row0
-        Out.append(1e-3 * LiftUm(Meta["setup"], Now_, Row0, Slope))
+def Electrode(Meta, Rows):
+    """G3 on the balance series: (whether it is met, the numbers). Only the top line must be
+    unsaturated; a few stuck pixels do not count."""
+    Part = float(np.median([np.nan_to_num(Number(Row["electrode_peak"])) for Row in Rows])) / FullScale
+    Ms = Number(Rows[0]["exposure_ms"])
+    TopCut = sum(IsCut(Row, "cols_top_saturated") for Row in Rows) > 0.5 * len(Rows)
+    return (Part >= Limits["G3Part"] and Ms <= Limits["G3Ms"] and not TopCut,
+            "electrode line at %.0f %% of full scale (limit %.0f) at %.3g ms (limit %.0f), top line %s"
+            % (100 * Part, 100 * Limits["G3Part"], Ms, Limits["G3Ms"], "SATURATED" if TopCut else "not saturated"))
+
+
+def FocusHeights(Meta, Rows):
+    """For each stage height of a focus sweep: (asked mm, measured mm from the first height, mean S px)."""
+    Row0, Out = None, []
+    for Lift in dict.fromkeys(Row["lift_mm"] for Row in Rows):
+        Mine = [Row for Row in Rows if Row["lift_mm"] == Lift]
+        RowNow, Slope = [float(np.nanmedian([Number(Row[Key]) for Row in Mine])) for Key in ("top_row", "slope_deg")]
+        Row0 = RowNow if Row0 is None else Row0
+        Out.append((float(Lift), 1e-3 * LiftUm(Meta["setup"], RowNow, Row0, Slope), float(np.mean(PlaceMeans(Mine)))))
     return Out
 
 
 def SlabIndex(Sess, Cal):
     """(n, its 1 sigma) of slab N1 from the glass scale K (doc section 9 (a)); None if not there.
     The uncertainty holds the slab's thickness, the glass scale and the spots' scatter."""
-    N1, Err = Sess.Answer("n1_um"), Sess.Answer("n1_err_um")
+    N1, Err = Sess.Micrometer("n1"), Sess.MicrometerErr("n1")
     if not (N1 and Err and "SlabPx" in Cal and "KRel" in Cal):
         return None
     G = Cal["K"] * Cal["SlabPx"] / N1
@@ -1004,6 +1258,53 @@ def SlabIndex(Sess, Cal):
 
 def Verdict(Good):
     return "PASS" if Good else "FAIL"
+
+
+def Focus(Sess, Cal):
+    """G9: (verdict, numbers). S against the measured lift is a straight line over the three heights;
+    its slope times the budget's height error is the judged change."""
+    Good, Moved, Text = True, True, []
+    for Name in ("focus-s2", "focus-n1"):
+        Heights3 = np.array(FocusHeights(*Sess.Latest(Name)))
+        Asked, Lift, S = Heights3[:, 0], Heights3[:, 1], Heights3[:, 2] * Cal.get("K", UmPerPx)
+        if np.max(np.abs(Lift - Asked)) > SweepTolMm:
+            Moved = False
+            Text.append("%s: the stage moved %+.2f and %+.2f mm, not +-%.1f" % (Name, Lift[1], Lift[2], SweepMm))
+            continue
+        if not np.isfinite(S).all():
+            Good = False
+            Text.append(Name + ": a spot gave no two good lines")
+            continue
+        Change = abs(float(np.polyfit(Lift, S, 1)[0])) * HeightErrMm
+        Limit = Limits["G9Um"] if Name == "focus-s2" else Limits["G9Part"] * S[0]
+        Good = Good and Change <= Limit
+        Text.append("%s: S changes by %.2f um for %.2f mm of height (limit %.2f); at the sweep's ends %+.2f and %+.2f um"
+                    % (Name, Change, HeightErrMm, Limit, S[1] - S[0], S[2] - S[0]))
+    return "FAIL" if not Good else "PASS" if Moved else "NOT RUN", "; ".join(Text)
+
+
+def Doubts(Sess):
+    """What stands against a GO although the criteria pass."""
+    Out, Setup, Balance = [], Sess.Data["setup"], Sess.Latest("balance")
+    Run = Sess.Latest("linearity")
+    if not Run or Linearity(*Run)[0] != "PASS":
+        Out.append("the linearity sweep (step 3) has %s" % ("not passed" if Run else "not run"))
+    for Name in Series:
+        Run = Sess.Latest(Name)
+        if not Run:
+            continue
+        Meta, Rows = Run
+        Out += ["series %s: %s" % (Name, Line) for Line in Meta["not_taken"]]
+        if any(Row["height_ok"] == "0" for Row in Rows):
+            Out.append("series %s was taken off the height mark" % Name)
+        if Balance and Series[Name]["Mark"] and Meta["started"] < Balance[0]["started"]:
+            Out.append("series %s is older than the last balance step" % Name)
+        Out += ["series %s was taken with %s %s, now %s" % (Name, Key, Meta["setup"][Key], Setup[Key])
+                for Key in ("gain", "gamma", "sharpness") if Meta["setup"][Key] != Setup[Key]]
+        if Name not in ("side", "linearity"):
+            Out += ["series %s was fitted with %s %s, now %s: use 'refit --use'" % (Name, Key, Meta["setup"][Key], Setup[Key])
+                    for Key in ("top", "roi") if Meta["setup"][Key] != Setup[Key]]
+    return Out
 
 
 def Criteria(Sess):
@@ -1024,16 +1325,20 @@ def Criteria(Sess):
     def Said(Key):
         return Sess.Answer(Key) is not None, "answer " + Key
 
-    if not Need("G1", ("K" in Cal, "the glass calibration (series glass and answer c1_um)"), Ran("check"), Said("c2_um")):
+    def Known(Which):
+        """K or K1, with what it still needs."""
+        return Which in Cal, Cal["Why"].get(Which, "")
+
+    if not Need("G1", Known("K"), Ran("check"), Said("c2_um")):
         R = Readings(Sess, "check", Cal)
         if R.Lost:
             Out["G1"] = ("FAIL", R.LostText())
         else:
-            Off = R.Mean() - Sess.Answer("c2_um")
+            Off = R.Mean() - Sess.Micrometer("c2")
             Out["G1"] = (Verdict(abs(Off) <= Limits["G1Um"]), "C2 reads %.2f um, %+.2f um from its micrometer value "
                          "(limit %.1f)" % (R.Mean(), Off, Limits["G1Um"]))
 
-    Scaled = ("K1" in Cal or "K" in Cal, "a calibration (series slab with n1_um, or glass with c1_um)")
+    Scaled = ("K1" in Cal or "K" in Cal, "a calibration: %s, or %s" % (Cal["Why"].get("K1"), Cal["Why"].get("K")))
     if not Need("G2", Scaled, Ran("placements"), Ran("static")):
         A, B = Readings(Sess, "placements", Cal), Readings(Sess, "static", Cal)
         if A.Lost or B.Lost:
@@ -1044,16 +1349,17 @@ def Criteria(Sess):
                          % (A.Std(), Limits["G2PlacementUm"], B.Std(), Limits["G2StaticUm"]))
 
     if not Need("G3", Ran("balance")):
-        Rows = Sess.Latest("balance")[1]
-        Part = float(np.median([np.nan_to_num(Number(Row["electrode_peak"])) for Row in Rows])) / FullScale
-        Ms = Number(Rows[0]["exposure_ms"])
-        Sat = any(int(Row["cols_saturated"]) for Row in Rows)
-        Out["G3"] = (Verdict(Part >= Limits["G3Part"] and Ms <= Limits["G3Ms"] and not Sat),
-                     "electrode line at %.0f %% of full scale (limit %.0f) at %.3g ms (limit %.0f), %s"
-                     % (100 * Part, 100 * Limits["G3Part"], Ms, Limits["G3Ms"],
-                        "a line is SATURATED" if Sat else "nothing saturated"))
+        Meta, Rows = Sess.Latest("balance")
+        Good, Text = Electrode(Meta, Rows)
+        Open = [Line for Line in Meta["not_taken"] if "EXPOSURE" in Line or "NOT CHECKED" in Line]
+        if Open:
+            Out["G3"] = ("NOT RUN", "%s; but %s" % (Text, Open[0]))
+        elif Good or Sess.Answer("balance_best"):
+            Out["G3"] = (Verdict(Good), Text)
+        else:
+            Out["G3"] = ("NOT RUN", Text + "; not the best light and balance yet, so run balance again")
 
-    if not Need("G4", ("K1" in Cal, "route 1 (series slab and answer n1_um)"), Ran("placements"), Said("s2_ref_um"),
+    if not Need("G4", Known("K1"), Ran("placements"), Said("s2_ref_um"),
                 Said("s2_ref_err_um")):
         R = Readings(Sess, "placements", Cal, 1)
         if R.Lost:
@@ -1076,17 +1382,22 @@ def Criteria(Sess):
         Wrong, Unknown, Text = 0, [], []
         for Name in ("s1", "s3"):
             R = Readings(Sess, Name, Cal)
-            Found, TrueUm = R.D[np.isfinite(R.D)], Sess.Answer(Name + "_true_um")
+            Found = R.D[np.isfinite(R.D)]
+            TrueUm, Err = Sess.Answer(Name + "_true_um"), Sess.Answer(Name + "_true_err_um")
+            Seen = sum(int(Row["line_count"]) > 0 and not IsCut(Row, "cols_top_saturated") for Row in R.Rows)
             Text.append("%s: %d of %d frames read a layer" % (Name.upper(), len(Found), len(R.D))
                         + (" (%.1f um)" % Found.mean() if len(Found) else ""))
-            if len(Found) and TrueUm is None:
-                Unknown.append(Name + "_true_um")
+            if Seen < 0.5 * len(R.Rows):
+                Unknown.append("a clear top line on %s (%d of %d frames)" % (Name.upper(), Seen, len(R.Rows)))
+            elif len(Found) and (TrueUm is None or Err is None):
+                Unknown.append("answers %s_true_um and %s_true_err_um" % (Name, Name))
             elif len(Found):
-                Wrong += int(np.sum(np.abs(Found - TrueUm) > Limits["G4Um"]))
+                Wrong += int(np.sum(np.abs(Found - TrueUm) > Limits["G4Um"] + Err))
         if Wrong:
-            Out["G6"] = ("FAIL", "; ".join(Text) + "; %d wrong by more than %.0f um" % (Wrong, Limits["G4Um"]))
+            Out["G6"] = ("FAIL", "; ".join(Text) + "; %d wrong by more than %.0f um and the reference's uncertainty"
+                         % (Wrong, Limits["G4Um"]))
         elif Unknown:
-            Out["G6"] = ("NOT RUN", "; ".join(Text) + "; needs answer " + ", ".join(Unknown))
+            Out["G6"] = ("NOT RUN", "; ".join(Text) + "; needs " + ", ".join(Unknown))
         else:
             Out["G6"] = ("PASS", "; ".join(Text) + "; none of them wrong")
 
@@ -1095,7 +1406,10 @@ def Criteria(Sess):
         Out["G7"] = (Verdict(Low and Full), "W1 after 10 minutes: %s at the step 5 power, %s at full power (operator)"
                      % tuple("still wet" if Wet else "NOT as wet" for Wet in (Low, Full)))
 
-    if not Need("G8", ("K" in Cal, "the glass calibration"), Said("c1_err_um"), Ran("slab"), Said("n1_um"), Said("n1_err_um")):
+    if not Need("G8", Known("K"), Known("K1"), *[
+            Pair for Which in ("c1", "n1") for Pair in (
+                (len(Sess.Answer(Which + "_um") or ()) != 1, "a second micrometer reading in " + Which + "_um"),
+                Said(Which + "_own_err_um"))]):
         Index = SlabIndex(Sess, Cal)
         if Index is None or Index[0] != Index[0]:
             Out["G8"] = ("FAIL", "no index between 1.2 and 2.0 fits N1's spacing")
@@ -1104,24 +1418,7 @@ def Criteria(Sess):
                          % (Index[0], Index[1], Limits["G8Index"]))
 
     if not Need("G9", Ran("focus-s2"), Ran("focus-n1")):
-        Good, Bad, Text = True, False, []
-        for Name in ("focus-s2", "focus-n1"):
-            Meta, Rows = Sess.Latest(Name)
-            Moves = StageMoves(Meta, Rows)
-            Means = np.array(PlaceMeans(Rows)) * Cal.get("K", UmPerPx)
-            if abs(Moves[1] - SweepMm) > SweepTolMm or abs(Moves[2] + SweepMm) > SweepTolMm:
-                Bad = True
-                Text.append("%s: the stage moved %+.2f and %+.2f mm, not +-%.1f" % (Name, Moves[1], Moves[2], SweepMm))
-                continue
-            if not np.isfinite(Means).all():
-                Good = False
-                Text.append(Name + ": no two good lines at one of the heights")
-                continue
-            Change = float(np.max(np.abs(Means[1:] - Means[0])))
-            Limit = Limits["G9Um"] if Name == "focus-s2" else Limits["G9Part"] * Means[0]
-            Good = Good and Change <= Limit
-            Text.append("%s: S changes by %.2f um (limit %.2f)" % (Name, Change, Limit))
-        Out["G9"] = ("FAIL" if not Good else "NOT RUN" if Bad else "PASS", "; ".join(Text))
+        Out["G9"] = Focus(Sess, Cal)
     return Out, Cal
 
 
@@ -1129,49 +1426,44 @@ def Summary(Sess):
     """The lines of the summary."""
     Gs, Cal = Criteria(Sess)
     Lines = ["Thickness gauge desk test, session %s" % Sess.Folder.name]
+    ScatterUm = Cal["KStd"] / Cal["K"] * Sess.Micrometer("c1") if "K" in Cal else NaN
     if "K" in Cal:
-        ScatterUm = Cal["KStd"] / Cal["K"] * Sess.Answer("c1_um")
         Lines.append("Glass scale K = %.4f um per px; C1's placements scatter by %.2f um" % (Cal["K"], ScatterUm))
     if "K1" in Cal:
         Lines.append("Route 1: K1 = %.4f um of layer per px" % Cal["K1"])
     if Sess.Latest("placements"):
         for Route in (1, 2):
-            if Route == 1 and "K1" not in Cal:
+            if (Route == 1 and "K1" not in Cal) or (Route == 2 and not Sess.Answer("film_index")):
                 continue
             R = Readings(Sess, "placements", Cal, Route)
             if np.isfinite(R.D).any():
                 Lines.append("S2 placements: %.2f um by %s" % (R.Mean(), R.Route))
+        if not Sess.Answer("film_index"):
+            Lines.append("Route 2 needs film_index from a refractometer. With N1's index it only repeats route 1's number.")
     Run = Sess.Latest("linearity")
     Lines.append("Linearity (step 3): %s" % ("%s, %s" % Linearity(*Run) if Run else "NOT RUN"))
-    Balance = Sess.Latest("balance")
+    Lines += ["WARNING: " + Line for Line in Cal["Warn"]]
     for Name in Series:
         Run = Sess.Latest(Name)
-        if not Run:
-            continue
-        for Line in Run[0]["not_taken"]:
-            Lines.append("WARNING, series %s: %s" % (Name, Line))
-        if any(Row["height_ok"] == "0" for Row in Run[1]):
-            Lines.append("WARNING, series %s: taken off the height mark" % Name)
-        if Balance and Name in ("glass", "slab") and Run[0]["started"] < Balance[0]["started"]:
-            Lines.append("WARNING, series %s is older than the last balance step. If the laser arm's tilt "
-                         "changed, calibrate again." % Name)
-    Lines.append("")
-    Lines += ["%s  %-7s  %s" % (Name, Gs[Name][0], Gs[Name][1]) for Name in sorted(Gs)]
-    Lines.append("")
+        Lines += ["Taken again, series %s: %s" % (Name, Line) for Line in (Run[0]["retakes"] if Run else ())]
+    Open = Doubts(Sess)
+    Lines += ["", *["%s  %-7s  %s" % (Name, Gs[Name][0], Gs[Name][1]) for Name in sorted(Gs)], ""]
     State = {Name: Pair[0] for Name, Pair in Gs.items()}
     Placement = Readings(Sess, "placements", Cal).Std() if State["G2"] == "FAIL" else 0.0
     if State["G3"] == "FAIL":
         Lines.append("NO-GO: G3 fails, so the electrode gives no usable line.")
     elif State["G7"] == "FAIL":
         Lines.append("NO-GO: G7 fails. Change to a longer wavelength before anything else.")
-    elif all(State[Name] == "PASS" for Name in ("G1", "G2", "G3", "G6", "G7", "G9")):
+    elif all(State[Name] == "PASS" for Name in GoNeeds) and not Open:
         Lines.append("GO: G1, G2, G3, G6, G7 and G9 pass.")
-    elif Placement > Limits["G2PlacementUm"] and Sess.Answer("s2_line") == "speckled" and "K" in Cal \
-            and ScatterUm <= Limits["G2PlacementUm"]:
+    elif Placement > Limits["G2PlacementUm"] and Sess.Answer("s2_line") == "speckled" and ScatterUm <= Limits["G2PlacementUm"]:
         Lines.append("FALLBACK: S2's placements scatter, C1's do not, and the electrode line is speckled. That is "
                      "speckle: try the LED and slit before deciding.")
     else:
-        Lines.append("NO DECISION YET: a go needs G1, G2, G3, G6, G7 and G9 to pass.")
+        Lines.append("NO DECISION YET. A go needs G1, G2, G3, G6, G7 and G9 to pass and nothing in doubt.")
+        Lines += ["  %s: %s" % (Name, State[Name]) for Name in GoNeeds if State[Name] != "PASS"]
+    if Open:
+        Lines += ["In doubt, to be cleared before a go:"] + ["  " + Line for Line in Open]
     return Lines
 
 
@@ -1180,6 +1472,8 @@ def Live(Sess, Op, Cam, Exposure, Show):
     Setup, Mark = Sess.Data["setup"], Sess.Data["mark"]
     UmPerSPx, Route = Factor(Sess, "S2", Calibration(Sess))
     Op.Say("Ctrl+C stops. D by %s." % Route)
+    if not Sess.Data["side"]:
+        Op.Say("The laser's side is not known yet (run 'side'), so the two peaks may be swapped.")
     try:
         Cam.Open(Exposure)
         while True:
@@ -1195,7 +1489,7 @@ def Live(Sess, Op, Cam, Exposure, Show):
             if Fit["s_px"] == Fit["s_px"]:
                 Text += " and %.0f %%  ratio %.2f  S %.2f px  D %.1f um" % (
                     100 * Fit["electrode_peak"] / FullScale, Fit["ratio"], Fit["s_px"], Fit["d_um"])
-            Text += "  %s" % (Fit["reason"] or "ok") + ("  SATURATED" if Fit["max_count"] >= FullScale else "")
+            Text += "  %s" % (Fit["reason"] or "ok") + ("  SATURATED" if IsCut(Fit) else "")
             Op.Say(Text)
             if Show:
                 cv2.imshow("thickness gauge", Img)
@@ -1241,16 +1535,22 @@ def Scene(Lines, Turn=0.0, MidRow=380.0, MidCol=640.0, Peak=0.7, Phase=None):
     return R0, Light / Light.max() * Peak * P["FullWellE"]
 
 
-def Expose(Rng, R0, Electrons):
-    """One 8-bit frame of a Scene, with shot noise and read noise as in the calculator."""
+def Expose(Rng, R0, Electrons, Black=0.0, Noise=0.0):
+    """One 8-bit frame of a Scene, with shot noise and read noise as in the calculator. With Noise,
+    Black and Noise add a black level and more noise, both in counts, over the whole picture."""
     Electrons = np.minimum(Rng.poisson(Electrons), P["FullWellE"]) + Rng.normal(0, P["ReadNoiseE"], Electrons.shape)
+    Electrons = Electrons / P["FullWellE"] * FullScale
+    if Noise:
+        Full = Rng.normal(Black, Noise, (Height, Width))
+        Full[R0:R0 + len(Electrons)] += Electrons
+        return np.clip(np.round(Full), 0, FullScale).astype(np.uint8)
     Img = np.zeros((Height, Width), np.uint8)
-    Img[R0:R0 + len(Electrons)] = np.clip(np.round(Electrons / P["FullWellE"] * FullScale), 0, FullScale)
+    Img[R0:R0 + len(Electrons)] = np.clip(np.round(Electrons), 0, FullScale)
     return Img
 
 
-def Picture(Rng, Lines, **Where):
-    return Expose(Rng, *Scene(Lines, **Where))
+def Picture(Rng, Lines, Black=0.0, Noise=0.0, **Where):
+    return Expose(Rng, *Scene(Lines, **Where), Black, Noise)
 
 
 def SpeckleJob(Seed, Frames, Ratio):
@@ -1273,19 +1573,30 @@ class FakeDevice:
 
     def __init__(self, Rng):
         self.Rng, self.Now, self.Stuck, self.Refuse = Rng, dict(self.Defaults), set(), set()
-        self.Mode, self.Streaming = "yuy2", None
+        self.Mode, self.Streaming, self.Blind = "yuy2", None, 0
         self.Px = 6.2               # the true um per px, which the script has to find out
-        self.Lines, self.Lift, self.Power, self.Drift = [(50.0, 1.0)], 0.0, 1.0, 0.0
+        self.Lines, self.Diffuse, self.Lift, self.Power, self.Drift = [(50.0, 1.0)], False, 0.0, 1.0, 0.0
+        self.Upside, self.Clip = False, FullScale
         self.Seen, self.Light = None, None
 
     def Render(self):
-        Swell = 1.0 + self.Lift * abs(math.cos(Calc.Rad(2 * IDes)) / math.cos(Calc.Rad(IDes))) / 75.0
-        Lines = [(0.0, 1.0)] + [((S + self.Drift) * Swell * UmPerPx / self.Px, Power) for S, Power in self.Lines]
-        Row = 380.0 - 2.0 * math.sin(Calc.Rad(IDes)) * self.Lift * 1000.0 / self.Px
+        """Rows as a lens of object distance U sees them. A beam parallel to the axis lands where it
+        crosses the focus plane. A diffuse line that sits Away from that plane is drawn toward the
+        axis (the picture's middle row) by Away / U."""
+        U = 1000.0 * Calc.ThinLens(P["LensF"], P["Mag"])[0]
+        Rise = 1000.0 * self.Lift
+        Top = -2.0 * math.sin(Calc.Rad(IDes)) * Rise + (380.0 - 0.5 * Height) * self.Px
+        Away = -Rise * math.cos(Calc.Rad(2 * IDes)) / math.cos(Calc.Rad(IDes))
+        Lines = [(0.0, 1.0)]
+        for S, Power in self.Lines:
+            Y = Top + S + self.Drift
+            Lines.append((((Y / (1.0 + Away / U) if self.Diffuse else Y) - Top) * UmPerPx / self.Px, Power))
+        Row = 0.5 * Height + Top / self.Px
         Peak = self.Power * 1000.0 * 2.0 ** self.Now["EXPOSURE"] / 7.8125 * 0.8
         if self.Seen != (Lines, Row, Peak):
             self.Seen, self.Light = (Lines, Row, Peak), Scene(Lines, 1.5, Row, 610.0, Peak)
-        return Expose(self.Rng, *self.Light)
+        Img = np.minimum(Expose(self.Rng, *self.Light), self.Clip).astype(np.uint8)
+        return Img[::-1].copy() if self.Upside else Img
 
 
 class FakeCap:
@@ -1293,11 +1604,15 @@ class FakeCap:
 
     def __init__(self, Device, Api, Params):
         self.Device, self.Api, self.Params, self.Img = Device, Api, dict(zip(Params[::2], Params[1::2])), None
+        self.Blind = False
+        if Api == cv2.CAP_DSHOW and Device.Blind:
+            Device.Blind -= 1
+            self.Blind = Device.Blind == 0
         assert Device.Streaming is None, "two streams at once"
         Device.Streaming = self
 
     def isOpened(self):
-        return True
+        return not self.Blind
 
     def release(self):
         self.Device.Streaming = None
@@ -1318,6 +1633,9 @@ class FakeCap:
         Table = self.Device.Defaults if self.Api == cv2.CAP_MSMF else self.Device.Now
         return Table.get(self.Name(Id), -1.0)
 
+    def grab(self):
+        return True
+
     def read(self):
         if self.Device.Mode == "color":
             return True, np.zeros((Height, Width, 3), np.uint8)
@@ -1335,50 +1653,83 @@ class FakeOperator:
 
     def __init__(self, Device, Answers):
         self.Device, self.Answers, self.Said, self.Asked, self.Jitter = Device, Answers, [], [], 0.15
-        self.Blur, self.Laser = 0.0, 0.2
+        self.Tilt, self.Laser, self.Wander, self.Stuck, self.Hide = 0.0, 0.2, 0.0, False, []
         G, F = Calc.Gain(IDes, P["NGlass"]), Calc.Gain(IDes, 1.476)
-        self.Samples = {"C1": [(171.3 * G, 1.0)], "C2": [(101.2 * G, 1.0)], "N1": [(1003.0 * F, 0.8)],
+        self.Samples = {"C1": [(171.3 * G, 0.9)], "C2": [(101.2 * G, 0.9)], "N1": [(1003.0 * F, 0.8)], "card": [],
                         "S2": [(69.0 * F, 0.8)], "S4": [(70.5 * F, 0.8), (141.0 * F, 0.3)], "S1": [(71.0 * F, 0.1)],
                         "S3": [(280.0 * F, 0.1)], "W1": [(80.0 * F, 0.8)], "thin": [(56.0 * F, 0.8)]}
+        self.Bright = {"N1": 1.6}       # the slab's lines are too bright for S2's exposure
 
     def Say(self, Text=""):
         self.Said.append(Text)
 
     def Ask(self, Text, Key=None):
-        self.Asked.append(Text)
-        if Key == "mark":
-            self.Device.Lift = 0.0
-            return ""
-        if isinstance(Key, tuple):
-            Name, Place = Key
-            D = self.Device
-            D.Lines = self.Samples[Series[Name]["Sample"]]
-            if Name in ("static", "balance", "mark"):
-                D.Drift = 0.0
-            elif not Name.startswith("focus") or Place == 0:
-                D.Drift = D.Rng.normal(0.0, self.Jitter)    # a sample lifted and put back
-            else:
-                D.Drift += self.Blur                        # a line that wanders out of focus
-            D.Power = self.Laser if Name == "linearity" else 1.0
-            D.Lift = (0.0, SweepMm, -SweepMm)[Place] if Name.startswith("focus") else 0.05 if Place == 0 and Series[Name]["Mark"] else 0.0
-            return ""
-        return self.Answers.get(Key, "")
+        self.Asked.append((Key, Text))
+        D = self.Device
+        if not isinstance(Key, tuple):
+            return self.Answers.get(Key, "")
+        Name, Place = Key
+        if Name == "height":
+            Dark = D.Power < 0.01
+            D.Lift = 0.0 if self.Stuck else Place
+            return "skip" if self.Stuck or Dark else ""
+        if Place == "retake":
+            Dirty, D.Lines = not D.Lines, self.Samples[Series[Name]["Sample"]]
+            return "r" if Dirty else ""         # cleaned; a second try would not help anything else
+        Sample, Lift = Series[Name]["Sample"], Series[Name]["Places"][Place][2]
+        D.Lines, D.Diffuse = self.Samples[Sample], Sample not in GlassSamples
+        if (Name, Place) in self.Hide:                  # dirt: one line only, until it is taken again
+            D.Lines = []
+        D.Drift = 0.0 if Name in ("static", "balance", "mark", "side") else D.Rng.normal(0.0, self.Jitter)
+        D.Drift += self.Wander * Lift
+        D.Power = self.Laser if Name == "linearity" else self.Bright.get(Sample, 1.0)
+        if Name == "side":
+            D.Lift = SweepMm * Place
+        elif Name.startswith("focus"):
+            D.Lift = D.Lift if Place and Lift == Series[Name]["Places"][Place - 1][2] else 0.8 * Lift
+        else:
+            D.Lift = 0.05 if Place == 0 and Series[Name]["Mark"] else 0.0
+        return ""
 
 
 def SelfTest(Speckle=SpeckleFrames):
-    Failed = []
-    Start = time.time()
+    """Runs its independent parts at the same time, prints them in order, and returns the exit code."""
+    Start, Failed = time.time(), []
+    print("Selftest, no camera. S true %.3f px at D %.0f um, limit %.2f px per frame. About a minute."
+          % (Calc.Spacing(P["DNominal"], IDes, P["NFilm"]) / UmPerPx, P["DNominal"], TestLimitPx), flush=True)
+    with ProcessPoolExecutor(4) as Pool:
+        Day = Pool.submit(Collect, DeskDay)             # the longest one first
+        Noise = [Pool.submit(SpeckleJob, 5570 + K, Speckle // 3, 5.0) for K in range(3)]
+        Parts = [("Fit and refusals", Pool.submit(Collect, FitTests)), ("The whole desk test on a fake camera and a "
+                 "scripted operator", Day), ("The same with the camera turned over", Pool.submit(Collect, TurnedOver))]
+        Pairs = np.array([Pair for Job in Noise for Pair in Job.result()])
+        for Title, Lines in [(Title, Job.result()) for Title, Job in Parts] + [
+                ("Speckle, diffuse electrode, %d frames of 2 mm at 5:1" % Speckle, Collect(SpeckleTests, Pairs))]:
+            print(Title)
+            for Name, Good, Text in Lines:
+                print("  %-4s %s%s" % ("ok" if Good else "FAIL", Name, ": " + Text if Text else ""), flush=True)
+                if not Good:
+                    Failed.append(Name.strip())
+    print("%s after %.0f s." % ("PASS" if not Failed else "FAIL (%d): %s" % (len(Failed), "; ".join(Failed)),
+                                time.time() - Start))
+    return 1 if Failed else 0
+
+
+def Collect(Part, *Args):
+    """Run one part of the selftest; returns its checks as (name, good, text)."""
+    Lines = []
 
     def Check(Name, Good, Text=""):
-        print("  %-4s %s%s" % ("ok" if Good else "FAIL", Name, ": " + Text if Text else ""), flush=True)
-        if not Good:
-            Failed.append(Name)
+        Lines.append((Name, bool(Good), Text))
 
+    Part(Check, *Args)
+    return Lines
+
+
+def FitTests(Check):
     Rng = np.random.default_rng(557)
     STrue = Calc.Spacing(P["DNominal"], IDes, P["NFilm"])
     SPx = STrue / UmPerPx
-    print("Selftest, no camera. S true %.3f px at D %.0f um, limit %.2f px per frame."
-          % (SPx, P["DNominal"], TestLimitPx))
 
     def Errors(Name, Cases):
         """Each case: (true S in px, FitFrame result). All must be ok and inside the limit."""
@@ -1386,10 +1737,16 @@ def SelfTest(Speckle=SpeckleFrames):
         Check(Name, np.max(np.abs(Off)) <= TestLimitPx,
               "worst %.4f px over %d frames" % (np.max(np.abs(Off)), len(Off)))
 
-    Pool = ThreadPoolExecutor(3)
-    Jobs = [Pool.submit(SpeckleJob, 5570 + K, Speckle // 3, 5.0) for K in range(3)]     # section 5 reads them
+    # Formulas and statistics
+    Off = max(abs(Calc.TraceSpacing(D, IDes, N) / Calc.Spacing(D, IDes, N) - 1.0)
+              for D in (50.0, 70.0, 170.0, 1000.0) for N in (1.47, P["NGlass"]))
+    Check("the spacing formula agrees with the calculator's ray trace", Off < 1e-9, "largest difference %.1e" % Off)
+    Few = Readings.__new__(Readings)
+    Draw = np.random.default_rng(1)
+    Few.Groups = [Draw.normal(Draw.normal(0.0, 0.8), 0.6, 5) for _ in range(4000)]
+    Check("std of one frame: 0.8 between places and 0.6 inside give 1.0", abs(Few.Std() - 1.0) < 0.03, "%.3f" % Few.Std())
 
-    print("1. Without speckle")
+    # Without speckle
     Errors("no interference, 1:1", [(SPx, FitFrame(Picture(Rng, [(0, 1), (STrue, 1)]), WantCols)) for _ in range(5)])
     Errors("specular electrode, 16 phases, 1:1", [(SPx, FitFrame(Picture(
         Rng, [(0, 1), (STrue, 1)], Phase=K * math.pi / 8), WantCols)) for K in range(16)])
@@ -1401,7 +1758,7 @@ def SelfTest(Speckle=SpeckleFrames):
         Cases.append((SPx, FitFrame(Img, WantCols)))
     Errors("specular electrode, the calculator's own frames", Cases)
 
-    print("2. Whole pictures")
+    # Whole pictures
     for Turn in (-5.0, -2.0, 1.0, 5.0):
         Errors("turned %+.0f deg" % Turn, [(SPx, FitFrame(Picture(
             Rng, [(0, 1), (STrue, 0.3)], Turn=Turn, Phase=1.0 + K), WantCols)) for K in range(2)])
@@ -1422,6 +1779,12 @@ def SelfTest(Speckle=SpeckleFrames):
         Img[Rng.integers(365, 405, 40), Rng.integers(0, Width, 40)] = FullScale - 1
         Cases.append((SPx, FitFrame(Img, WantCols)))
     Errors("40 hot pixels around the lines", Cases)
+    Errors("black level 16, 2 counts of noise, 3:1", [(SPx, FitFrame(Picture(
+        Rng, [(0, 1), (STrue, 1 / 3)], Black=16.0, Noise=2.0, Phase=K * math.pi / 2), WantCols)) for K in range(4)])
+    Img = Picture(Rng, [(0, 1), (STrue, 0.5)])
+    Img[380, 640] = FullScale
+    Fit = FitFrame(Img, WantCols)
+    Check("a stuck pixel is not a saturated line", Fit["state"] == "ok" and Fit["cols_saturated"] == 1 and not IsCut(Fit))
     for Um, Index, Text in ((170.0, P["NGlass"], "C1, 170 um of glass"), (1000.0, P["NFilm"], "N1, 1000 um")):
         S = Calc.Spacing(Um, IDes, Index)
         Errors(Text, [(S / UmPerPx, FitFrame(Picture(Rng, [(0, 1), (S, 0.6)], Turn=2.0), WantCols))])
@@ -1430,7 +1793,7 @@ def SelfTest(Speckle=SpeckleFrames):
           and abs(Fit["s_px"] - SPx) < TestLimitPx and abs(float(Fit["other_lines_px"]) - 2 * SPx) < 0.6,
           "S %.3f, third line at %s px" % (Fit["s_px"], Fit["other_lines_px"]))
 
-    print("3. Pictures that must not give a reading")
+    # Pictures that must not give a reading
     F = 1.0 / Calc.Gain(IDes, P["NFilm"]) * UmPerPx
 
     def Refused(Name, Img, Reason):
@@ -1441,6 +1804,16 @@ def SelfTest(Speckle=SpeckleFrames):
     Refused("laser off", np.clip(np.round(Rng.normal(0, 0.6, (Height, Width))), 0, 255).astype(np.uint8), "no line")
     Refused("electrode one layer down (2 S)", Picture(Rng, [(0, 1), (2 * STrue, 0.5)]), "outside")
     Refused("saturated", Picture(Rng, [(0, 1), (STrue, 0.5)], Peak=3.0), "saturated")
+    Img = np.minimum(Picture(Rng, [(0, 1), (STrue, 0.5)], Peak=1.2), 235).astype(np.uint8)
+    Refused("cut off at 235 counts", Img, "saturated")
+    Fit = FitFrame(Img, WantCols)
+    Check("  only the top line is", IsCut(Fit, "cols_top_saturated") and Fit["clip_count"] == 235)
+    Fit = FitFrame(Picture(Rng, [(0, 0.4), (STrue, 1)], Peak=1.5), WantCols)
+    Check("  and here only the electrode line", IsCut(Fit) and not IsCut(Fit, "cols_top_saturated"))
+    Fit = FitFrame(Picture(Rng, [(0, 1)], Peak=1.5), WantCols)
+    Check("  one line alone is seen as saturated too", IsCut(Fit, "cols_top_saturated"))
+    Fit = Judge(FitFrame(Picture(Rng, [(0, 1), (STrue, 0.05)]), WantCols), F, P["DNominal"], 1.5)
+    Check("a line ratio far from the expected one", Fit["state"] == "norange" and "stray" in Fit["reason"], Fit["reason"])
     Img = Picture(Rng, [(0, 1), (STrue, 0.5)])
     Hidden = Img.copy()
     Hidden[:, 640 - 100:640 + 101] = 0
@@ -1451,13 +1824,9 @@ def SelfTest(Speckle=SpeckleFrames):
     Check("24 % of the columns dark still reads", Fit["state"] == "ok" and abs(Fit["s_px"] - SPx) < TestLimitPx,
           "%d of %d columns good" % (Fit["cols_good"], Fit["cols"]))
 
-    print("4. The whole desk test on a fake camera and a scripted operator")
-    with tempfile.TemporaryDirectory(prefix="rmr_gauge_") as Temp:
-        DryRun(Path(Temp), Rng, Check)
 
-    print("5. Speckle, diffuse electrode, %d frames of 2 mm at 5:1" % Speckle)
-    Off = np.array([Pair for Job in Jobs for Pair in Job.result()])
-    Pool.shutdown()
+def SpeckleTests(Check, Off):
+    """Off: errors in px of the calculator's fit and of FitFrame, one row per frame."""
     Theirs, Ours = Off.std(axis=0, ddof=1)
     Bias, Count = float(Off[:, 1].mean()), len(Off)
     # Two scatters of the same frames never come out equal. Pitman and Morgan: with equal true
@@ -1470,29 +1839,62 @@ def SelfTest(Speckle=SpeckleFrames):
           "%.4f px against %.4f px, ratio %.3f; the test tells a ratio of %.2f"
           % (Ours, Theirs, Ours / Theirs, 1.0 + Tell))
     Check("no bias beyond chance", abs(Bias) <= 3.0 * Ours / math.sqrt(Count), "%+.4f px" % Bias)
-    print("       One frame, 1 sigma: S %.3f um, D %.3f um. %d of %d frames are off by more than %.2f px."
+    Check("one frame, 1 sigma", True, "S %.3f um, D %.3f um; %d of %d frames are off by more than %.2f px"
           % (Ours * UmPerPx, Ours * UmPerPx / Calc.Gain(IDes, P["NFilm"]),
              int(np.sum(np.abs(Off[:, 1]) > TestLimitPx)), Count, TestLimitPx))
-    print("%s after %.0f s." % ("PASS" if not Failed else "FAIL (%d): %s" % (len(Failed), "; ".join(Failed)),
-                                time.time() - Start))
-    return 1 if Failed else 0
 
 
-def DryRun(Temp, Rng, Check):
-    Device = FakeDevice(Rng)
-    Device.Stuck = {"GAMMA"}
-    Answers = {"c1_um": "171.3", "c1_err_um": "0.45", "c2_um": "101.0", "n1_um": "1003", "n1_err_um": "2",
-               "s2_ref_um": "69.5", "s2_ref_err_um": "1", "s1_true_um": "71", "tilt_deg": "0.3", "polarizer_deg": "1.5",
-               "laser_deg": "40", "s2_line": "speckled", "cure_low_wet": "y", "cure_full_wet": "y", "thin_clean": "y"}
+def DeskDay(Check):
+    with tempfile.TemporaryDirectory(prefix="rmr_gauge_") as Temp:
+        DryRun(Path(Temp), Check)
+
+
+def TurnedOver(Check):
+    """The camera mounted so that the laser's side is at the high rows."""
+    Device = FakeDevice(np.random.default_rng(559))
+    Device.Upside = True
+    Op = FakeOperator(Device, FakeAnswers)
+    Setup = dict(DefaultSetup("msmf"), camera=1, readback_camera=1)
+    with tempfile.TemporaryDirectory(prefix="rmr_gauge_") as Temp:
+        Sess = Session.Create(Path(Temp) / "over", Setup)
+        for Name in ("side", "balance", "mark", "glass", "focus-s2", "focus-n1"):
+            RunSeries(Sess, Name, Op, Camera(Sess.Data["setup"], lambda _, Api, Params: FakeCap(Device, Api, Params)), None, None, 2)
+        Lifts = [H[1] for H in FocusHeights(*Sess.Latest("focus-s2"))]
+        Ratio = ExpectedRatio(Sess, "static")
+        G9 = Criteria(Sess)[0]["G9"]
+        Check("side, balance and focus sweep", Sess.Data["setup"]["top"] == "high" and abs(Ratio - 1.25) < 0.1
+              and Lifts[1] > 0.19 and G9[0] == "PASS",
+              "top %s, ratio %.2f, stage %+.3f mm, %s" % (Sess.Data["setup"]["top"], Ratio, Lifts[1], G9[1]))
+        Before = Sess.Data["mark"]["top_row"]
+        Sess.Data["setup"]["top"] = "low"
+        Check("a changed side is in doubt until 'refit --use'", any("refit --use" in Line for Line in Doubts(Sess)))
+        for Name in ("balance", "mark"):
+            Refit(Sess, next(Sess.Folder.glob(Name + "_*")), True)
+        Check("  which swaps the lines and moves the mark", abs(ExpectedRatio(Sess, "static") - 0.8) < 0.06
+              and abs(Before - Sess.Data["mark"]["top_row"]) > 5.0
+              and not any("series mark was fitted" in Line for Line in Doubts(Sess)))
+
+
+FakeAnswers = {
+    "c1_um": "171.2,171.5,171.3,171.1,171.4", "c1_own_err_um": "0.4", "c2_um": "101.0, 101.0",
+    "n1_um": "1003,1004,1002", "n1_own_err_um": "1.5", "s2_ref_um": "69.5", "s2_ref_err_um": "1",
+    "s1_true_um": "71", "s1_true_err_um": "1", "tilt_deg": "0.3", "polarizer_deg": "1.5", "laser_deg": "40",
+    "s2_line": "speckled", "cure_low_wet": "y", "cure_full_wet": "y", "thin_clean": "y"}
+
+
+def DryRun(Temp, Check):
+    Device = FakeDevice(np.random.default_rng(558))
+    Answers = dict(FakeAnswers)
     Op = FakeOperator(Device, Answers)
     Setup = dict(DefaultSetup("msmf"), camera=1, readback_camera=1)
-    Sess = Session.Create(Temp / "good", Setup)
+    Sess = Session.Create(Temp / "good", dict(Setup))
 
     def Opener(Index, Api, Params):
         return FakeCap(Device, Api, Params)
 
     def Run(Name, Frames=2, Which=None):
-        return RunSeries(Which or Sess, Name, Op, Camera(Setup, Opener), LinearDefault("msmf"), None, Frames)
+        Which = Which or Sess
+        return RunSeries(Which, Name, Op, Camera(Which.Data["setup"], Opener), LinearDefault("msmf"), None, Frames)
 
     def Raises(Name, Text, Job):
         try:
@@ -1502,76 +1904,137 @@ def DryRun(Temp, Rng, Check):
         else:
             Check(Name, False, "nothing was refused")
 
+    def Decision():
+        return next(Line for Line in Summary(Sess) if Line.startswith(("GO", "NO", "FALL")))
+
     Check("an empty session is NOT RUN on G1 to G9", {V[0] for V in Criteria(Sess)[0].values()} == {"NOT RUN"}
-          and len(Criteria(Sess)[0]) == 9)
+          and len(Criteria(Sess)[0]) == 9 and Decision().startswith("NO DECISION"))
     Raises("a series before the mark", "no height mark", lambda: Run("glass"))
+    Raises("the balance before the laser's side is known", "'side'", lambda: Run("balance"))
     Raises("a session inside the repo", "inside a git repo", lambda: Session.Create(Path(__file__).parent / "x", Setup))
     for Mode, Text in (("color", "raw"), ("mjpeg", "raw"), ("frozen", "same picture")):
         Device.Mode = Mode
-        Raises("a camera that sends %s frames" % Mode, Text, lambda: Run("balance"))
+        Raises("a camera that sends %s frames" % Mode, Text, lambda: Run("linearity"))
     Device.Mode = "yuy2"
     Check("the camera is released after an error", Device.Streaming is None)
+    Op.Hide = [("check", 2)]
     for Name in Series:
         Run(Name)
+    Op.Hide = []
     Gs, Cal = Criteria(Sess)
-    Lines = Summary(Sess)
     for Name in sorted(Gs):
         Check("%s passes on a good gauge" % Name, Gs[Name][0] == "PASS", Gs[Name][1])
     Check("the scale is found", abs(Cal["K"] / Device.Px - 1.0) < 0.005, "K %.4f, true %.4f" % (Cal["K"], Device.Px))
-    Check("the summary says GO", Lines[-1].startswith("GO"), Lines[-1])
+    Check("the summary says GO", Decision().startswith("GO"), "; ".join(Doubts(Sess)))
+    Check("G3's question is not asked when it passes", all(Key != "balance_best" for Key, _ in Op.Asked))
     Text = Linearity(*Sess.Latest("linearity"))
     Check("linearity passes", Text[0] == "PASS", Text[1])
-    Meta = Sess.Latest("static")[0]
-    Check("only the setting that did not take is reported", Meta["not_taken"] ==
-          ["GAMMA did not take: asked 100, camera reports 220"], "; ".join(Meta["not_taken"]))
-    Check("every control is saved", set(ControlNames) <= set(Meta["controls_before"]) and set(ControlNames) <= set(Meta["controls_after"]))
-    Check("the height is set by the lines before a series", sum("turn the three" in T.lower() for T in Op.Asked) >= 10
-          and all(Row["height_ok"] == "1" for Row in Sess.Latest("static")[1]))
-    Totals = [Refit(Folder.parent) for Folder in sorted((Temp / "good").glob("*/series.json"))]
+    Meta, Rows = Sess.Latest("static")
+    Check("every control is saved", set(ControlNames) <= set(Meta["controls_before"]) and set(ControlNames) <= set(Meta["controls_after"])
+          and Meta["not_taken"] == [])
+    Check("the height is set by the lines before a series", sum(Key == ("height", 0.0) for Key, _ in Op.Asked) >= 10
+          and all(Row["height_ok"] == "1" for Row in Rows))
+    Lifts = [H[1] for H in FocusHeights(*Sess.Latest("focus-s2"))]
+    Check("the focus sweep's heights are set by the lines", abs(Lifts[1] - SweepMm) < 0.01 and abs(Lifts[2] + SweepMm) < 0.01,
+          "%+.3f and %+.3f mm" % tuple(Lifts[1:]))
+    Meta, Rows = Sess.Latest("slab")
+    Check("a saturated sample shortens the exposure", {Row["exposure_ms"] for Row in Rows} == {"3.906250"} and not any(map(IsCut, Rows)))
+    Meta, Rows = Sess.Latest("check")
+    Check("a lost place is taken again and reported", len(Meta["retakes"]) == 1 and all(map(IsOk, Rows))
+          and any("Taken again, series check" in Line for Line in Summary(Sess)), Meta["retakes"][0])
+    Sess.Data["answers"]["film_index"] = 1.476
+    Two = Readings(Sess, "placements", Cal, 2)
+    Check("route 2 with the right index gives S2's thickness", abs(Two.Mean() - 69.0) < 0.6, "%.2f um, true 69.00" % Two.Mean())
+    del Sess.Data["answers"]["film_index"]
+    Check("route 2 without a refractometer is not printed", not any("um by route 2" in Line for Line in Summary(Sess)))
+    Totals = [Refit(Sess, Folder.parent) for Folder in sorted((Temp / "good").glob("*/series.json"))]
     Check("a refit from the saved frames gives the same numbers", sum(T[1] for T in Totals) == 0,
           "%d series, %d frames, %d differ" % (len(Totals), sum(T[0] for T in Totals), sum(T[1] for T in Totals)))
 
-    def Fails(Name, Text, Change):
+    def Verdicts(Name, Want, Text, Change):
         Saved = json.dumps(Sess.Data)
         Change()
         Got = Criteria(Sess)[0][Name]
-        Check("%s: %s" % (Name, Text), Got[0] == "FAIL", Got[1])
+        Check("%s is %s: %s" % (Name, Want, Text), Got[0] == Want, Got[1])
         Sess.Data = json.loads(Saved)
 
     def Set(**Values):
         return lambda: Sess.Data["answers"].update(Values)
 
-    Fails("G1", "C2 is 4 um thinner", Set(c2_um=97.0))
-    Fails("G4", "the reference is 5 um off", Set(s2_ref_um=74.5))
-    Fails("G5", "not a clean reading", Set(thin_clean=False))
-    Fails("G6", "S1 reads a wrong layer", Set(s1_true_um=90.0))
-    Fails("G7", "a cured spot", Set(cure_full_wet=False))
-    Fails("G8", "a coarse micrometer", Set(n1_err_um=8.0))
+    Verdicts("G1", "FAIL", "C2 is 4 um thinner", Set(c2_um=[97.0]))
+    Verdicts("G4", "FAIL", "the reference is 5 um off", Set(s2_ref_um=74.5))
+    Verdicts("G5", "FAIL", "not a clean reading", Set(thin_clean=False))
+    Verdicts("G6", "FAIL", "S1 reads a wrong layer", Set(s1_true_um=90.0))
+    Verdicts("G6", "NOT RUN", "S1's reference has no uncertainty", Set(s1_true_err_um=None))
+    Verdicts("G7", "FAIL", "a cured spot", Set(cure_full_wet=False))
+    Verdicts("G8", "FAIL", "a coarse micrometer", Set(n1_own_err_um=8.0))
+    Verdicts("G8", "NOT RUN", "one reading of N1 only", Set(n1_um=[1003.0]))
+    Verdicts("G8", "NOT RUN", "the micrometer's own error is not known", Set(c1_own_err_um=None))
+
+    Device.Stuck, Device.Now["GAMMA"] = {"GAMMA"}, 220.0
+    Run("static")
+    Check("a setting that did not take is reported once", Sess.Latest("static")[0]["not_taken"] ==
+          ["GAMMA did not take: asked 100, camera reports 220"])
+    Check("  and there is no GO with it", Decision().startswith("NO DECISION"))
+    Device.Stuck = set()
+    Device.Blind = 2                                # the second read-back of the series finds no camera
+    Run("static")
+    Text = Sess.Latest("static")[0]["not_taken"]
+    Check("a failed read-back after a series is named", len(Text) == 1 and
+          Text[0].startswith("after the series: settings NOT CHECKED"), "; ".join(Text))
+    Run("static")
+    Check("GO again after a clean run", Decision().startswith("GO"), "; ".join(Doubts(Sess)))
     Op.Jitter = 3.0
-    Fails("G2", "placements scatter", lambda: Run("placements"))
-    Check("  and the summary names the fallback", any(Line.startswith("FALLBACK") for Line in Summary(Sess)))
+    Run("placements")
+    Check("G2 is FAIL: placements scatter", Criteria(Sess)[0]["G2"][0] == "FAIL", Criteria(Sess)[0]["G2"][1])
+    Check("  and the summary names the fallback", Decision().startswith("FALLBACK"))
     Op.Jitter = 0.15
     Run("placements")
-    Op.Samples["S2"] = [(Op.Samples["S2"][0][0], 0.3)]
-    Fails("G3", "a dim electrode line", lambda: Run("balance"))
-    Check("  and the summary says NO-GO", any(Line.startswith("NO-GO") for Line in Summary(Sess)))
-    Op.Samples["S2"] = [(Op.Samples["S2"][0][0], 0.8)]
-    Op.Blur = 0.6
-    Fails("G9", "S moves in the focus sweep", lambda: Run("focus-s2"))
-    Op.Blur = 0.0
-    Real, Op.Ask = Op.Ask, lambda Text, Key=None: (Op.__class__.Ask(Op, Text, (Key[0], 0) if isinstance(Key, tuple) else Key))
-    Run("focus-s2")
-    Check("G9 is NOT RUN when the stage did not move", Criteria(Sess)[0]["G9"][0] == "NOT RUN", Criteria(Sess)[0]["G9"][1])
-    Op.Ask = Real
-
+    Op.Wander = 25.0
+    Run("focus-s2", 1)
+    Check("G9 is FAIL: S moves in the focus sweep", Criteria(Sess)[0]["G9"][0] == "FAIL", Criteria(Sess)[0]["G9"][1])
+    Op.Wander, Op.Stuck = 0.0, True
+    Run("focus-s2", 1)
+    Check("G9 is NOT RUN: the stage did not move", Criteria(Sess)[0]["G9"][0] == "NOT RUN", Criteria(Sess)[0]["G9"][1])
+    Op.Stuck = False
+    Run("focus-s2", 1)
+    Dark = Op.Samples["S1"]
+    Op.Samples["S1"], Op.Bright["S1"] = [], 1e-4
+    Run("s1")
+    Check("G6 is NOT RUN: S1 stayed dark", Criteria(Sess)[0]["G6"][0] == "NOT RUN", Criteria(Sess)[0]["G6"][1])
+    Op.Samples["S1"], Op.Bright["S1"] = Dark, 1.0
+    Run("s1")
+    Good = Op.Samples["S2"]
+    Op.Samples["S2"] = [(Good[0][0], 0.3)]
+    Run("balance")
+    Check("G3 is NOT RUN: dim electrode line, better light possible", Criteria(Sess)[0]["G3"][0] == "NOT RUN",
+          Criteria(Sess)[0]["G3"][1])
+    Raises("a mark from before the last balance", "older than the last balance", lambda: Run("static"))
+    Check("series from before the last balance are in doubt", "series glass is older than the last balance step" in Doubts(Sess))
+    Answers["balance_best"] = "y"
+    Run("balance")
+    Check("G3 is FAIL: dim electrode line at the best light", Criteria(Sess)[0]["G3"][0] == "FAIL" and Decision().startswith("NO-GO"))
+    Op.Samples["S2"] = Good
+    Run("balance")
+    Check("a new balance forgets that answer", Sess.Answer("balance_best") is None and Criteria(Sess)[0]["G3"][0] == "PASS")
+    Device.Refuse, Device.Now["EXPOSURE"] = {"EXPOSURE"}, -6.0
+    Run("balance")
+    Check("G3 is NOT RUN: the exposure did not take", Criteria(Sess)[0]["G3"][0] == "NOT RUN", Criteria(Sess)[0]["G3"][1])
+    Device.Refuse = set()
     Op.Laser = 1.0
     Run("linearity")
     Text = Linearity(*Sess.Latest("linearity"))
     Check("linearity fails on a saturated exposure", Text[0] == "FAIL" and "saturated" in Text[1], Text[1])
+    Op.Laser, Device.Stuck = 0.2, {"EXPOSURE"}
+    Run("linearity")
+    Text = Linearity(*Sess.Latest("linearity"))
+    Check("linearity fails when the exposure does not move", Text[0] == "FAIL" and
+          any("EXPOSURE did not take" in Line for Line in Sess.Latest("linearity")[0]["not_taken"]), Text[1])
+    Device.Stuck = set()
 
     File = next(iter(sorted((Temp / "good").glob("static_*/p01_f01.png"))))
     SavePng(File, np.roll(LoadPng(File), 1, axis=0))
-    Check("a changed picture shows in the refit", Refit(File.parent) == (2, 1))
+    Check("a changed picture shows in the refit", Refit(Sess, File.parent) == (2, 1))
 
 
 # ---------------------------------------------------------------------------
@@ -1634,7 +2097,6 @@ def Main():
     New.add_argument("--gain", type=float, default=Default["gain"], help="the camera's minimum gain (default %(default)g)")
     New.add_argument("--gamma", type=float, default=Default["gamma"], help="neutral gamma (default %(default)g, for 1.0)")
     New.add_argument("--sharpness", type=float, default=Default["sharpness"])
-    New.add_argument("--top", choices=("low", "high"), default="low", help="picture rows nearer the laser's side")
     New.add_argument("--nominal", type=float, default=Default["nominal_um"], help="layer thickness aimed at, um")
     LiveArgs = Sub.add_parser("live", help="print the lines' numbers until Ctrl+C (steps 2, 5 and 6)")
     LiveArgs.add_argument("--exposure", type=float)
@@ -1647,6 +2109,8 @@ def Main():
     SetArgs.add_argument("pairs", nargs="+", metavar="NAME=VALUE")
     RefitArgs = Sub.add_parser("refit", help="fit the saved frames again")
     RefitArgs.add_argument("series", nargs="?", choices=list(Series))
+    RefitArgs.add_argument("--use", action="store_true", help="fit with the session's present top and roi, and let the "
+                           "summary use the result (after 'set top=high' or 'set roi=...')")
     SummaryArgs = Sub.add_parser("summary", help="G1 to G9")
     for Parser in (New, LiveArgs, RunArgs, SetArgs, RefitArgs, SummaryArgs):
         Parser.add_argument("--session", required=True, metavar="DIR")
@@ -1659,7 +2123,7 @@ def Main():
     Op = Console()
     if A.Command == "new":
         Setup = dict(DefaultSetup(A.backend), camera=A.camera, gain=A.gain, gamma=A.gamma, sharpness=A.sharpness,
-                     top=A.top, nominal_um=A.nominal,
+                     nominal_um=A.nominal,
                      readback_camera=A.camera if A.readback_camera is None else A.readback_camera)
         if A.exposure is not None:
             Setup["exposure"] = A.exposure
@@ -1683,16 +2147,21 @@ def Main():
                 raise GaugeError("Write NAME=VALUE, for example c1_um=170.8")
             if Key in Setup and Key != "backend":
                 Setup[Key] = ParseSetup(Key, Text)
+                if Key == "top":
+                    Sess.Data["side"] = Now()
             else:
                 Sess.Data["answers"][Key] = ParseAnswer(Key, Text)
             Op.Say("%s = %s" % (Key, Setup.get(Key, Sess.Answer(Key))))
         Sess.Save()
     elif A.Command == "refit":
         Folders = [F.parent for F in sorted(Sess.Folder.glob((A.series or "*") + "_[0-9]*/series.json"))]
-        for Folder in Folders:
-            Op.Say("%s: %d frames, %d differ from the live fit (refit.csv)" % ((Folder.name,) + Refit(Folder)))
+        Folders = [Folder for Folder in Folders if ReadMeta(Folder)["complete"]]
         if not Folders:
-            raise GaugeError("No saved series.")
+            raise GaugeError("No finished series.")
+        # Balance first: the other S2 series are checked against its line ratio
+        for Folder in sorted(Folders, key=lambda Folder: not Folder.name.startswith("balance")):
+            Op.Say("%s: %d frames, %d differ from %s" % ((Folder.name,) + Refit(Sess, Folder, A.use) + (
+                "before; frames.csv is replaced, frames_live.csv keeps the first fit" if A.use else "frames.csv (see refit.csv)",)))
     elif A.Command == "summary":
         Text = "\n".join(Summary(Sess)) + "\n"
         (Sess.Folder / "summary.txt").write_text(Text, encoding="utf-8")

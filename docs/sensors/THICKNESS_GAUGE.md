@@ -446,8 +446,7 @@ and never opens a serial port. Check it first, without a camera (about a minute)
 python tools/thickness_gauge_capture.py --selftest
 ```
 Then start a session, in a folder outside the repo and outside OneDrive. N is the gauge camera's
-index; 0 is often a laptop's own webcam. `--top high` is for a camera mounted so that the laser's
-side is at the high pixel rows.
+index; 0 is often a laptop's own webcam.
 ```
 python tools/thickness_gauge_capture.py new --session DIR --camera N
 ```
@@ -457,6 +456,7 @@ Every later command takes the same `--session DIR`; `CAP` below is short for
 | Step | Command | What it does |
 |---|---|---|
 | 2, 5, 6 | `CAP live --session DIR` | Prints the top line's row, the line width, both peaks, their ratio and D until Ctrl+C. `--show` adds the picture |
+| 2 | `CAP run side --session DIR` | Finds which side of the picture is the laser's, and with it which line is the top one |
 | 3 | `CAP run linearity --session DIR` | 4 exposures, 5 frames each |
 | 5 | `CAP run balance --session DIR` | G3; asks for the angles |
 | 6 | `CAP run mark --session DIR` | Sets the height mark. Every later series starts by bringing the top line back onto it |
@@ -469,21 +469,32 @@ Every later command takes the same `--session DIR`; `CAP` below is short for
 | 13 | `CAP run w1 --session DIR` | S on the wet film, then the operator's answers for G7 |
 | 14 | `CAP run thin --session DIR` | G5 |
 | after | `CAP summary --session DIR` | G1 to G9 and the go or no-go |
-| after | `CAP refit --session DIR` | Fits the saved frames again and compares with the live numbers |
+| after | `CAP refit --session DIR` | Fits the saved frames again and compares with the live numbers. With `--use` it fits with the present `top` and `roi`, and the summary takes the result |
 
-`CAP set --session DIR NAME=VALUE` corrects an answer (`c1_um=170.8`) or a camera setting
-(`exposure=-8`).
+`CAP set --session DIR NAME=VALUE` corrects an answer (`c1_um=170.8,171.2,170.9`) or a camera
+setting (`exposure=-8`).
 
+- **During a series** the script checks the height by the lines, halves the exposure when a line is
+  saturated (never in steps 3 and 5), prints one result line per place, and offers to take a place
+  without a reading again. The summary lists the places that were taken again.
+- **Stray lines.** A frame reads `norange` when the line ratio is more than a factor of 3 from the
+  expected one: about 1.1 on glass, the ratio of step 5 on S2.
+- **Go** needs more than the six checks. The linearity sweep must have passed, every setting must
+  have taken, and every series must be on the height mark and newer than the last step 5. Otherwise
+  the summary says NO DECISION YET and lists what is in doubt.
 - **Windows.** OpenCV 5.0.0 needs two of its backends here (read in its source, not tried on a
   camera). DirectShow hands out YUY2 only as converted color. Media Foundation gives the raw bytes,
   but reports a control's factory default instead of its present value. The script therefore captures
   through Media Foundation and reads the controls back through DirectShow, before and after each
-  series. A setting that did not take is printed and stays in the summary. Whether auto exposure is
-  off cannot be read back there; the exposure sweep of step 3 shows it. On Linux, V4L2 does both.
+  series. A setting that did not take is printed and stays in the summary. Auto exposure is the
+  exception: OpenCV cannot read it back on Windows, and the exposure sweep of step 3 shows whether
+  it is off. On Linux, V4L2 does both.
 - **Exposure values.** Windows counts log2 of seconds (-7 is 7.8 ms), Linux units of 0.1 ms.
 - **What the selftest shows** (synthetic frames, 2 mm of line, 70 um). Without speckle, S comes back
   within 0.01 px in every frame, also with a specular electrode at any interference phase, lines
-  turned by up to 5 deg, and line ratios from 1:20 to 20:1. With speckle at 5:1, S scatters by
+  turned by up to 5 deg, and line ratios from 1:20 to 20:1. These frames have a black level of 0.
+  At a black level of 16 with 2 counts of extra noise the error stays under 0.01 px at 3:1, but
+  reached 0.026 to 0.030 px at 20:1 and 1:20. With speckle at 5:1, S scatters by
   0.030 px (0.18 um of S, 0.24 um of D, 1 sigma over 120 frames), the same as the calculator's own
   fit of the same frames.
 
@@ -507,7 +518,9 @@ Every later command takes the same `--session DIR`; `CAP` below is short for
 1. **Laser safety.** Class 3R. Beam below eye level, black stage, the laser off when changing samples.
 2. **Assemble.** Put a white card on the stage and set the height so that the laser line on the card
    is thinnest in the camera image. Rotate the camera so that the line runs along the sensor's long
-   side.
+   side. Then raise the stage by about 0.2 mm: the line moves toward the laser's side of the picture
+   (about 55 px). The top surface's line is always the one nearer that side. A wrong guess would swap
+   the two lines.
 3. **Camera settings and linearity.** 1280 x 800 YUY2, manual exposure, gain at its minimum, gamma
    neutral, sharpness 0. Log every UVC control. On C1, step the exposure over 4 values that keep the
    brighter line unsaturated and check that the line peaks scale with exposure within 5 %. Use long
@@ -518,18 +531,23 @@ Every later command takes the same `--session DIR`; `CAP` below is short for
    and lock it. Then turn the polarizer toward s until the top line is 1 to 3 times the electrode
    line. G3 can pass only at a ratio of 1.8 or less, since the top line may reach 90 % of full scale
    and the electrode line needs 50 %. Turn the laser body until the brighter line peaks at 70 to 90 % of full scale. Record both
-   angles, the exposure and the line ratio. Do not touch the tilt again in this session.
+   angles, the exposure and the line ratio. Do not touch the tilt again in this session. If the
+   electrode line stays below 50 %, the script asks whether this is the best light and balance that
+   can be reached. Every repeat of this step makes the height mark and all later series invalid.
 6. **Height mark.** On S2, mark the top line's pixel row (the lines run along the rows). Before every
    series below, turn the three stage screws together until the top line sits on that row within +-2 px, and check
-   that the line FWHM matches the S2 value within 10 %.
+   that the line FWHM matches the S2 value within 10 %. The slab and the glass slips can be brighter
+   than S2: shorten the exposure until neither line is saturated (the script does).
 7. **Glass calibration (route 2 and the instrument check).** C1 across the slide gap, line on the dot.
    Take 20 frames and fit each. The scale K = S_true / S_px, with S_true from the micrometer and
-   n 1.5209. Lift and replace C1 5 times, 20 frames each, and record K's scatter.
+   n 1.5209. Lift and replace C1 5 times, 20 frames each, and record K's scatter. The micrometer's
+   uncertainty has two parts: the spread of its 5 readings over sqrt(5), and its own error after a
+   zero check, which more readings do not reduce.
 8. **Check on C2.** Read its thickness with K, 5 placements of 20 frames, and compare with the
    micrometer.
 9. **Slab N1 (route 1 and the index).** Set its height by the mark. Read S_N1 at 3 spots, 20 frames
    each. With the micrometer thickness: K1 = Dref / S_N1 for route 1, and n from the glass scale
-   (section 9 (a)).
+   (section 9 (a)). Its thickness needs the same two uncertainties as C1's.
 10. **S2, the real case.** Line on the film over the electrode.
     - Note whether the electrode line is sharp (specular) or speckled (diffuse).
     - 20 frames without touching anything (static repeatability, photon noise and floor only);
@@ -572,12 +590,12 @@ Every later command takes the same `--session DIR`; `CAP` below is short for
 |---|---|
 | G1 Accuracy on glass | C2 reads its micrometer thickness within +-2.5 um after calibrating on C1 (both slips carry the micrometer's error: 1.16 um 1 sigma expected) |
 | G2 Repeatability | On S2, the placement std of D is at most 1.0 um, and the static std at most 0.5 um |
-| G3 Electrode line | On S2, after step 5, the electrode line reaches 50 % of full scale at an exposure of 10 ms or less, with the top line unsaturated |
+| G3 Electrode line | On S2, after step 5, the electrode line reaches 50 % of full scale at an exposure of 10 ms or less, with the top line unsaturated (at most 2 % of its columns). A miss counts as a fail only at the best light and balance that can be reached |
 | G4 Agreement on the film | S2's route 1 mean D is within (2 um + the reference's own uncertainty) of the profilometer or micrometer |
 | G5 Thinnest layer | The thinnest layer measured reads cleanly at 60 um or less, covering the 70 +- 10 window |
-| G6 No electrode | S1 and S3 never give a reading inside the 0.5 to 1.5 times nominal window that is not their true thickness |
+| G6 No electrode | S1 and S3 never give a reading inside the 0.5 to 1.5 times nominal window that is more than (2 um + the reference's own uncertainty) from their true thickness. Both must show an unsaturated top line in at least half of the frames |
 | G7 No cure | W1 shows no cure at either spot |
-| G8 Index | N1 gives n with an uncertainty of 0.005 or better |
+| G8 Index | N1 gives n with an uncertainty of 0.005 or better. It holds N1's thickness, the glass scale K and the scatter of S_N1, in quadrature |
 | G9 Focus | The S2 and N1 focus sweeps change S by 0.3 um or less |
 
 - **Go:** G1, G2, G3, G6, G7 and G9 pass. The gauge is then a #235 candidate, with G4, G5 and G8
