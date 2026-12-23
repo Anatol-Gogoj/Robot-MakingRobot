@@ -337,8 +337,9 @@ Feedrates are in mm/min. Maximums: X 24000, Y 20000, Z 3000.
 
 The firmware refuses a move that would drive the X beam or the head into the lowered syringe (`Move refused:
 syringe guard, ...`), and before the first `G28` any move that lowers X, raises Y or raises B. To get out: B to 0,
-then Y back, then X right. Before the first `G28` use the jog buttons or relative moves (`G91`) for this: after a
-reset the firmware takes X, Y and B as 0, so `G1 B0` moves nothing. X homes only with Y at the rear and the syringe up, so use `G28` or `G28 X Y B`. Details
+then Y back, then X right. Before the first `G28`, raise the syringe with
+`G28 B`, then move Y and X with the jog buttons or relative moves (`G91`): after a reset the firmware takes X, Y and B
+as 0, so `G1 B0` moves nothing. X homes only with Y at the rear and the syringe up, so use `G28` or `G28 X Y B`. Details
 are in `claude.md`, gotcha 34.
 
 ### Driving Auxiliary Motors

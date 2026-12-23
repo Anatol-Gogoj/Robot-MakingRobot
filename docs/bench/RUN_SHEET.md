@@ -104,12 +104,15 @@ Read this section before you touch the machine.
     syringe (B) down before the first `G28`.** It writes `Move refused: syringe guard, X, Y or B not
     homed`. Send `G28` first. X right, Y back, B up and all Z moves still operate.
 13. **Look at the head before each `G28`.** `G28` moves the head up first. If the head is below the
-    syringe or its shelf, the head hits it. If X is to the left of about 300, clear the head first: move
-    the syringe up, then Y to the back, then X to the right. These moves operate before a `G28`.
-    **Use the jog buttons, or relative moves in small steps:** `G91`, then `G1 B-5 F600` again and again,
-    then `G1 Y-5 F600`, then `G1 X5 F600`, and `G90` at the end. After a reset the firmware thinks that X, Y
-    and B are at 0, so `G1 B0` moves nothing. Nothing stops these moves at the end of the axis: look at the
-    machine, and stop when the axis is near its end.
+    syringe or its shelf, the head hits it. If X is to the left of about 300, clear the head first:
+    - Send `G28 B`. Only the syringe moves, up to its switch. The lid stays where it is, and a `G28_LID_HELD`
+      line comes. (With firmware from before issue #567, `G28 B` opens the lid first. Then use the jog button of
+      B in small steps, and look at the syringe.)
+    - Then move Y to the back and X to the right, with the jog buttons or with relative moves in small steps:
+      `G91`, then `G1 Y-5 F600` again and again, then `G1 X5 F600`, and `G90` at the end. Nothing stops these
+      moves at the end of the axis: look at the machine. Do not use `G28 Y` or `G28 X` here.
+    - After a reset the firmware thinks that X, Y and B are at 0, so `G1 B0` and `G1 Y0` move nothing.
+    - Then send `G28`.
 14. **Do not run the Stamp block or `DemoProgram.gcode`** until the syringe is at its new place (issue
     #583) and the press heights are measured with a tape. The guard of issue #568 does not stop the Z
     column at the place where the syringe is now.
