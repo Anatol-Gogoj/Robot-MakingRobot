@@ -88,54 +88,30 @@ namespace motor_power {
   void clear_rehome() { rehome = false; }
   uint16_t loss_count() { return losses; }
 
-  static void lost() {
-    // Motor power just dropped (E-stop). Steppers are already de-energized; stop the
-    // firmware from stepping into dead drivers and invalidate the now-unknown position.
-    // Drop the UV lamp and valve relays too, so neither stays commanded ON through the
-    // E-stop or relights when the contactor is reset (issue #131).
-    RmrRelays::allOff();
-    planner.quick_stop();
-    queue.clear();
-    set_all_unhomed();
-    rehome = true;
-    armed  = false;
-    ++losses;
-    SERIAL_ECHO_MSG("MOTOR POWER LOST — motion halted; re-home (G28) required");
-    // The ODrive sits behind the motor contactor, so the loss power-cycled
-    // it and its encoder frame restarted unreferenced. Flags and one WARN
-    // line only, printed after the line above (issue #132, docs/adr/0026).
-    TERN_(SPINCOATER, Spincoater::invalidateFrame());
-  }
-
-  #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
-
-    void task() {
+  void task() {
+    #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
       static millis_t bootLineMs = 0;       // when the "not seen" line is due
+      static bool bootLineDue = true,       // motor power not seen since the reset, and not said yet
+                  bootLineSaid = false;     // said: tell the operator when it comes
       if (!ready) { init(); bootLineMs = millis() + MOTOR_POWER_BOOT_LINE_MS; }
 
-      static bool bootLineDue = true,   // motor power not seen since the reset, and not said yet
-                  bootLineSaid = false; // said: tell the operator when it comes
-
-      if (pending) { lost(); pending = false; }   // in this order: ok() stays false until every axis is unhomed
-
-      if (ok()) {
-        if (!armed) {
-          armed = true;
+      const bool present = !pending;        // no loss waits to be handled
+      if (present) {
+        if (ok()) {
+          if (!armed) {
+            armed = true;
+            bootLineDue = false;
+            if (rehome || bootLineSaid) SERIAL_ECHO_MSG("Motor power restored — re-home (G28) before moving");
+            bootLineSaid = false;
+          }
+        }
+        else if (bootLineDue && ELAPSED(millis(), bootLineMs)) {
           bootLineDue = false;
-          if (rehome || bootLineSaid) SERIAL_ECHO_MSG("Motor power restored — re-home (G28) before moving");
-          bootLineSaid = false;
+          bootLineSaid = true;
+          SERIAL_ECHO_MSG("Motor power not seen on pin " STRINGIFY(MOTOR_POWER_SENSE_PIN) ": moves, G28, spins and the UV lamp are refused until it is");
         }
       }
-      else if (bootLineDue && ELAPSED(millis(), bootLineMs)) {
-        bootLineDue = false;
-        bootLineSaid = true;
-        SERIAL_ECHO_MSG("Motor power not seen on pin " STRINGIFY(MOTOR_POWER_SENSE_PIN) ": moves, G28, spins and the UV lamp are refused until it is");
-      }
-    }
-
-  #else // !RMR_MOTOR_POWER_REQUIRED
-
-  void task() {
+    #else
     if (!ready) init();
 
     static millis_t next_ms = 0;
@@ -154,11 +130,28 @@ namespace motor_power {
       }
       return;
     }
+    #endif
 
-    if (!present) lost();
+    if (!present) {
+      // Motor power just dropped (E-stop). Steppers are already de-energized; stop the
+      // firmware from stepping into dead drivers and invalidate the now-unknown position.
+      // Drop the UV lamp and valve relays too, so neither stays commanded ON through the
+      // E-stop or relights when the contactor is reset (issue #131).
+      RmrRelays::allOff();
+      planner.quick_stop();
+      queue.clear();
+      set_all_unhomed();
+      rehome = true;
+      armed  = false;
+      ++losses;
+      SERIAL_ECHO_MSG("MOTOR POWER LOST — motion halted; re-home (G28) required");
+      // The ODrive sits behind the motor contactor, so the loss power-cycled
+      // it and its encoder frame restarted unreferenced. Flags and one WARN
+      // line only, printed after the line above (issue #132, docs/adr/0026).
+      TERN_(SPINCOATER, Spincoater::invalidateFrame());
+      TERN_(RMR_MOTOR_POWER_REQUIRED, pending = false);   // last: ok() stays false until every axis is unhomed
+    }
   }
-
-  #endif // !RMR_MOTOR_POWER_REQUIRED
 
 } // namespace motor_power
 
