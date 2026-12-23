@@ -1,0 +1,20 @@
+{
+ "Format": "rmr-mask-frame",
+ "FormatVersion": 1,
+ "Name": "x1-concept",
+ "Version": "1",
+ "About": "The lobe hold mask of tools/build_filter_cartridge.py with the leg recesses of issue 573, plus the storage tabs, fork hole and slot and pin notches of the X1 tower concept (tools/x1_tower_model.py).",
+ "NotForPrint": "The X1 storage tower is a concept that is not built or measured, so masks on this frame are for trying the tool, not for the machine.",
+ "Base": "x1",
+ "StorageFeatures": [
+  {"What": "tabs", "Z": [0.0, 2.3], "R": 0.4, "Solid": [[-72.3, 16.0], [-72.3, -16.0], [61.8, 16.0], [61.8, -16.0]]},
+  {"What": "pin notches", "Z": [0.0, 3.5], "R": 0.7, "Open": [[-72.3, 24.0], [-72.3, -24.0], [61.8, 24.0], [61.8, -24.0]]},
+  {"What": "fork holes", "Z": [0.0, 3.5], "R": 0.85, "Open": [[-69.262, 20.0], [-69.262, -20.0]]},
+  {"What": "tabs", "Z": [0.0, 2.3], "R": 0.4, "Solid": [[-69.262, 16.0], [-69.262, -16.0], [-69.262, 24.0], [-69.262, -24.0]]}
+ ],
+ "Marks": {
+  "Polarity": {"X": -67.2, "Y": -24.5, "Width": 5.2, "Height": 7.0, "Stroke": 1.2, "Depth": 0.8},
+  "Text": {"RIn": 51.7, "ROut": 54.7, "Width": 2.1, "Stroke": 0.5, "Advance": 2.8, "Depth": 0.4, "CenterDeg": 270.0, "MaxDeg": 110.0}
+ },
+ "OlderVersions": {}
+}
