@@ -10,7 +10,7 @@ One folder per part of the machine. Each folder's `README.md` names its state an
 | [`Filter Cartridge/`](Filter%20Cartridge/) | filter cartridge, stamping mask, glue and assembly jigs, latch test | being printed and tested | its README |
 | [`Exploratory Masks/`](Exploratory%20Masks/) | the stencil pattern that every mask uses (`ThinMask_20261016.STEP`), and an early resin mask | input for a script, not a print | print the mask in `Filter Cartridge/` |
 | [`Filter Sandwich Subassembly/`](Filter%20Sandwich%20Subassembly/) | the filter holder before the cartridge | replaced, do not print | - |
-| [`10_dispense/`](10_dispense/) | syringe adapter and tip cap | adapter in use, tip cap not built | `10-00_Syringe_adapter_150mL_v06.FCStd` |
+| [`10_dispense/`](10_dispense/) | syringe adapter and tip cap | adapter in use, tip cap not built | its README |
 | [`11_spin_coater/`](11_spin_coater/) | catch basin and the lid's argon diffuser | designed, not printed | `11-10_Lid_diffuser_v02_assembly.step` |
 | [`12_frame/`](12_frame/) | endstop, power switch and power supply mounts | partly in use | its README |
 | [`13_control_box/`](13_control_box/) | control box and operator panel | panel built, box in assembly | `13-00_Control_box_blocks_v01.step` |

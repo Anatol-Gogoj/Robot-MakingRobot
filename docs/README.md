@@ -29,7 +29,7 @@ One line per document. For the machine itself, start with the [README](../README
 
 | Document | What it is |
 |---|---|
-| [`BOM_PURCHASE_2026-12-08.xlsx`](BOM_PURCHASE_2026-12-08.xlsx) | the main purchase list, by priority. The `.csv` files beside it hold the same sheets. **Order only the lines with the status `to buy`.** The rest is parked, held, on hand or already ordered |
+| [`BOM_PURCHASE_2026-12-08.xlsx`](BOM_PURCHASE_2026-12-08.xlsx) | the main purchase list, by priority. The `.csv` files beside it hold the same sheets. **Order only the lines with the status `to buy`.** `check first`: buy it only if an earlier order never arrived. `stock first`: look in the lab's bins first. The rest is not to be bought now |
 | [`BOM_ORDER.md`](BOM_ORDER.md) | order list of the tip cap and the argon purge only |
 | [`wiring/bom_frame.csv`](wiring/bom_frame.csv) | parts of the control box and its frame |
 

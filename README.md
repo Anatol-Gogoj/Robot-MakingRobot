@@ -26,7 +26,7 @@ merged on 2026-09-14, so skip the checkout in its Task 3 and use `main`.
 | the wiring diagram | [`docs/wiring/wiring_schematic_legal.pdf`](docs/wiring/wiring_schematic_legal.pdf). It shows the planned control box. The pins are in [`PIN_MAP.md`](docs/wiring/PIN_MAP.md) |
 | how masks and cartridges will be stored | [`docs/storage/X1_TOWER.md`](docs/storage/X1_TOWER.md) |
 | to build and flash the firmware | [Building and Uploading](#building-and-uploading) |
-| what to buy | [`docs/BOM_PURCHASE_2026-12-08.xlsx`](docs/BOM_PURCHASE_2026-12-08.xlsx). Order only the lines with the status `to buy` |
+| what to buy | [`docs/BOM_PURCHASE_2026-12-08.xlsx`](docs/BOM_PURCHASE_2026-12-08.xlsx). Order only the lines with the status `to buy`. [`docs/README.md`](docs/README.md) explains the others |
 | any other document | [`docs/README.md`](docs/README.md), one line per document |
 | the script that makes a file | [`tools/README.md`](tools/README.md) |
 

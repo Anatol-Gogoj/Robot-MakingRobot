@@ -10,7 +10,7 @@ The cartridge holds the filter. The mask holds the cartridge and has the stencil
 | cartridge body | `Print 0.4mm nozzle/FilterCartridge-Body.step` | 3 |
 | cartridge collar | `Print 0.4mm nozzle/FilterCartridge-Collar-Gap-0.10.step` | 3 |
 | cartridge steel plate, laser cut | `FilterCartridge-Plate-G90-0.030in.dxf` | 4 |
-| tool that turns the collar | `Print 0.4mm nozzle/FilterCartridge-CollarSpanner.step` | 1 |
+| hand tool that holds the collar, if you work without the assembly jig | `Print 0.4mm nozzle/FilterCartridge-CollarSpanner.step` | 1 |
 | to glue the plate to the body | [`Plate jig/README.md`](Plate%20jig/README.md) | |
 | to put a filter in the cartridge | [`Assembly jig/README.md`](Assembly%20jig/README.md) | |
 
