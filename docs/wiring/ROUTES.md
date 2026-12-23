@@ -42,6 +42,38 @@ The head's cables end at one connector place, right of the head's adapter. From 
 Route length, plus 5 % of the fixed part, plus 150 mm at each end, rounded up to 50. "OPEN" names what still has to be measured or decided.
 
 <!-- ROUTES-TABLE:BEGIN (written by tools/check_machine_routes.py) -->
+| Run | Cable or hose | Cut, mm | From | To | State |
+|---|---|---|---|---|---|
+| X motor | 5 x 22 AWG, shielded, continuous flex | 3850 | box UR | X motor on the carriage | OPEN: which way the motor's plug faces (photo) |
+| Y1 motor (right) | 5 x 22 AWG, shielded, continuous flex | 1500 | box UR | right Y motor | PASS |
+| Y2 motor (left), moving part | 5 x 22 AWG, shielded, continuous flex | 1350 | box UR | inline connector on the Y arm | PASS |
+| Y2 motor (left), beam part | 4 x 22 AWG motor lead that lies in a 2020 slot | 1900 | inline connector on the Y arm | left Y motor | OPEN: a 4 x 22 AWG lead of at most 5.5 OD is not chosen |
+| Z motor | 5 x 22 AWG, shielded, continuous flex | 4050 | box UR | Z motor's lead, right of the column | OPEN: which way the Z motor's plug faces (photo): the lead passes a gap of 11 beside the motor |
+| Ground trunk | 12 AWG green THHN wire | 500 | box UR, bar GB3 | gantry's ground bar | PASS |
+| Ground wire, gantry | 12 AWG green silicone wire | 3850 | gantry's ground bar | carriage and Z module | OPEN: ring lugs on the beam, the carriage and the Z module: spots to scrape bare |
+| Ground wire, frame | 12 AWG green THHN wire | 350 | gantry's ground bar | right middle member | PASS |
+| X limit switch | 4 x 26 AWG, shielded, continuous flex | 3450 | box UB | switch at the beam's left end | OPEN: the switch's place along the beam (photo, +-4) |
+| Y limit switch | 4 x 26 AWG, shielded, continuous flex | 1400 | box UB | left rail, outer face at the rear | OPEN: the switch's place on the rail (photo, +-4) |
+| Z limit switch | 1 shielded twisted pair, 24 AWG, continuous flex | 4800 | box UB | switch on the column's right face | OPEN: the switch's height on the column (issue #542's photo) |
+| Gripper servo | 5 x 22 AWG, shielded, continuous flex | 4850 | box UB | head connector place | OPEN: the head's adapter (issue #542) is not designed, so its connector place is ASSUMED |
+| Head light | 4 x 26 AWG, shielded, continuous flex | 4850 | box UB | head connector place | OPEN: the head's adapter (issue #542) is not designed, so its connector place is ASSUMED |
+| Crash switch | 1 shielded twisted pair, 24 AWG, continuous flex | 4850 | box UB | head connector place | OPEN: the head's adapter (issue #542) is not designed, so its connector place is ASSUMED |
+| Camera USB, moving part | USB 2.0, continuous flex, A plug to A socket | 3600 | right rail's front end | camera on the head | OPEN: the fixed part to the Pi: the operator panel has no place on the machine yet |
+| B motor (syringe height) | 5 x 22 AWG, shielded, continuous flex | 2100 | box UR | B motor | PASS |
+| C motor (plunger) | 5 x 22 AWG, shielded, continuous flex | 2750 | box UR | C motor | PASS |
+| B limit switch | 4 x 26 AWG, shielded, continuous flex | 1950 | box UB | switch left of the B column | PASS |
+| C_MIN switch | 4 x 26 AWG, shielded, continuous flex | 2750 | box UB | plunger drive | PASS |
+| C_MAX switch | 4 x 26 AWG, shielded, continuous flex | 2750 | box UB | plunger drive | OPEN: the switch is not fitted; drawn to C_MIN's place |
+| Tip cap servo | 5 x 22 AWG, shielded, continuous flex | 2750 | box UB | plunger drive | OPEN: the box has no terminal for it yet; its lead's length down to the cap; drawn to C_MIN's place |
+| Lamp supply | 5 x 22 AWG, shielded, continuous flex | 1250 | box UB | lid | OPEN: the place of lid switch S4, which this cable passes first: drawn at the lid loop's fixed end; where the LED drivers' terminals are on the lid; what carries the loop between the lid's plate and the member: its sag is not checked |
+| Lid servo | 5 x 22 AWG, shielded, continuous flex | 1050 | box UB | back center member at the pivot | OPEN: the lid's servo has no place yet (issue #540): cut length to the left rear corner, longer than to the pivot |
+| Lid switch S5 | 4 x 26 AWG, shielded, continuous flex | 800 | box UB | beside S4, at the lid loop's fixed end | OPEN: the two lid switches (S4 in the lamp's 24 V, S5 to pin 39) are not fitted and have no place |
+| Argon valve | 5 x 22 AWG, shielded, continuous flex | 1600 | box UB | gland P-VALVE in the left skin | OPEN: the valve's place outside the left skin: add the length from the gland to it; the coil's current (its fuse is 2 A) |
+| ODrive feed, 24 V | 2 x 14 AWG twisted pair, 24 V | 1200 | box LB | spin coater module, left rear | OPEN: the module's cable entry (photo): left rear is ASSUMED |
+| ODrive serial link, J11 | 2 shielded twisted pairs, 24 AWG, continuous flex | 1150 | box LB | spin coater module, left rear | OPEN: the module's cable entry (photo): left rear is ASSUMED |
+| Argon hose | PTFE tube 4 x 2 mm | 1550 | bulkhead P-AR in the left skin | diffuser fitting on the lid | OPEN: the valve's place outside the left skin and its thread (issue #251) |
+| X chain | 23 links | 702 | tray on the beam, X 440 | carriage, 60 right of machine X, 746 over the bench | PASS |
+| Z chain | 13 links | 396 | carriage, 197 right of machine X, 680 over the bench | Z module's top plate, 47 right of machine X | PASS |
 <!-- ROUTES-TABLE:END -->
 
 ## Brackets this needs

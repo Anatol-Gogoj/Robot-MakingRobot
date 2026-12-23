@@ -61,7 +61,7 @@ Tol, Spare = 0.5, 0.5           # the search stops within Tol of the smallest ga
 Proof = 0.05                    # a gap that passes is proven to this
 AtClamp, AtJoint = 40.0, 70.0   # length of a route left out at its clamps, and after a place where two stretches meet
 MaxEvals = 6000
-Letters = dict(GantryX="X", GantryY="Y", HeadZ="Z", SyringeB="B", PlungerC="C", Lid="T", Deck="deck", Fork="fork")
+Letters = dict(GantryX="X", GantryY="Y", HeadZ="Z", SyringeB="B", PlungerC="C", Lid="T", Deck="deck", Fork="fork", RingFloat="ring float")
 AxisGroup = {v: k for k, v in Letters.items()}
 
 HeadUp = 10.0                   # Z down to here counts as "head up"
@@ -809,6 +809,7 @@ def Report(R, Mr, rows, tests, st, seconds, near, regions):
         P("  %s: %s" % (r["Name"], ", ".join("%s %s to %.4g" % (Letters[g].replace("T", "lid"), "min" if v[0] is None else "%.4g" % v[0],
           v[1]) for g, v in r.items() if g != "Name")))
     P("  Pairs of parts: %d, steps of the search: %d" % tuple(near["count"]))
+    P("  A gap below may be smaller than shown by up to %.1f, or by half of what it has to spare, but not under its need" % Tol)
     P("")
     P("Chains")
     P("  %s" % Mr.Chain["Source"])
@@ -984,6 +985,7 @@ def Main():
     model, routes = ModelBodies(st, pivot), RouteBodies(R, Parts, Mr, pivot)
     joined = Joined(R)
     pairs = PairList(model, routes, joined)
+    key = Key(R, pairs, regions)                            # before the search, which cuts large solids into parts
     def Written():
         return sorted(glob.glob(os.path.join(TmpDir, "share_*.json"))) if TmpDir else []
 
@@ -1021,11 +1023,11 @@ def Main():
         if Share:
             os.makedirs(TmpDir, exist_ok=True)
             with open(os.path.join(TmpDir, "share_%d.json" % k), "w") as f:
-                json.dump(dict(share=k, of=n, key=Key(R, pairs, regions), rows=rows, basin=basin, seconds=seconds, evals=evals), f)
+                json.dump(dict(share=k, of=n, key=key, rows=rows, basin=basin, seconds=seconds, evals=evals), f)
             for r in sorted((r for r in rows if not r["ok"]), key=lambda r: r["gap"] - r["need"]):
                 print("  FAIL %s to %s: %.1f, needs %.1f %s" % (r["a"], r["b"], r["gap"], r["need"], Pose(r["pose"])))
             done = [json.load(open(p)) for p in Written()]
-            if sorted(d["share"] for d in done if d["of"] == n and d["key"] == Key(R, pairs, regions)) != list(range(1, n + 1)):
+            if sorted(d["share"] for d in done if d["of"] == n and d["key"] == key) != list(range(1, n + 1)):
                 return
             shares = Written()                             # the last share to finish goes on and writes the outputs
     if shares:
@@ -1033,7 +1035,7 @@ def Main():
         want = {d["of"] for d in data}
         if len(want) != 1 or sorted(d["share"] for d in data) != list(range(1, want.pop() + 1)):
             raise SystemExit("the shares in %s are not a whole set" % TmpDir)
-        if {d["key"] for d in data} != {Key(R, pairs, regions)}:
+        if {d["key"] for d in data} != {key}:
             raise SystemExit("the shares in %s belong to other routes: run them again" % TmpDir)
         rows = [r for d in data for r in d["rows"]]
         basin = [r for d in data for r in d["basin"]]
