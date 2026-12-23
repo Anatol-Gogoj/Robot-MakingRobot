@@ -56,7 +56,7 @@ class Refusals(Real):
         self.Fails("lacks a storage feature the machine needs: tabs", Base="lobe")
 
     def test_changed_frame_with_the_same_version(self):
-        self.Fails("has changed, but its version is still 1", Cuts=[dict(X=0.0, Y=48.0, R=1.0, Z0=2.0, Z1=9.0)])
+        self.Fails("has changed, but its version is still 1", Cuts=[dict(X=57.0, Y=20.0, R=1.0, Z0=2.0, Z1=9.0)])
 
     def test_letters_need_a_free_flat_place(self):
         marks = copy.deepcopy(self.Frame["Marks"])
@@ -80,6 +80,14 @@ class Refusals(Real):
         self.Fails("Two DXF readers disagree", job=dict(Dxf=dxf, DxfLines=lines))
 
 
+class LongestMarks(Real):
+    def test_every_letter_has_its_place(self):
+        """The widest text the marks allow fits beside the holes of the repo's frame, on an N."""
+        got = M.RunWorker(M.FindFreeCad(), dict(FrameData=M.FrameData(self.Frame), Outlines=[W.Box(-5, -5, 5, 5)], Letter="N",
+                                                Lines=["88888", "R8888"], Step=os.path.join(self.Dir, "m.step")), self.Dir, "job")
+        self.assertIn("to the nearest hole or edge", "\n".join(got["Notes"]))
+
+
 class FrameFromStep(Real):
     def test_a_frame_file_with_a_step(self):
         """A lab PC's own frame: a frame file outside the repo that names a STEP file. Recorded first, then used."""
@@ -89,7 +97,7 @@ class FrameFromStep(Real):
         # the mask above carries marks on its left tabs; this frame has its own on the right ones
         frame = {k: v for k, v in M.FrameData(self.Frame).items() if k not in ("Recorded", "NotForPrint", "About")}
         frame.update(Name="lab", Version="7", Base="step", File="blank.step", Marks=dict(
-            frame["Marks"], Polarity=dict(frame["Marks"]["Polarity"], X=55.5), Design=dict(frame["Marks"]["Design"], X=54.0, Width=8.2)))
+            frame["Marks"], Polarity=dict(frame["Marks"]["Polarity"], X=53.5), Design=dict(frame["Marks"]["Design"], X=54.0, Width=8.2)))
         path = os.path.join(self.Dir, "frame.json")
         with open(path, "w") as f:
             json.dump(frame, f)
