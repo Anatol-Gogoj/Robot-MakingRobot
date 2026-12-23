@@ -1,0 +1,295 @@
+// Drives ui/src/run_plan.js (issue #566): the preset format, its check and the run plan. The expected
+// numbers are worked out by hand; a slow count, dose by dose and stamp by stamp, checks the rest.
+//
+//   node run-plan.test.mjs <run_plan.js> <RMR_Controller.html> <RMR_Touch.html>
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
+import vm from 'vm';
+import { loadUI } from './harness.mjs';
+
+const [MODULE, ...PAGES] = process.argv.slice(2);
+const here = dirname(fileURLToPath(import.meta.url));
+const source = readFileSync(MODULE, 'utf8');
+let fails = 0;
+const ok = (n, c, got) => { console.log((c ? '  PASS  ' : '  FAIL  ') + n + (c ? '' : `   [got ${JSON.stringify(got)}]`)); if (!c) fails++; };
+const js = JSON.stringify;
+const eq = (n, got, want) => ok(n, js(got) === js(want), got);
+
+// 1 -- a plain script that can be pasted into a page
+{
+  const code = source.split(/\r?\n/).filter(l => !/^\s*\/\//.test(l)).join('\n');
+  ok('ASCII only, and no closing script tag', !/[^\x00-\x7f]/.test(source) && !/<\/script/i.test(source) && !source.includes('<!--'));
+  ok('no import, export, DOM, storage or command', !/^\s*(import|export)\b|\b(document|window|localStorage|require|fetch|sendCmd|seqCmd)\b/m.test(code));
+}
+const box = vm.createContext({});     // nothing in it: the module may use the language only
+vm.runInContext(source + '\n;globalThis.rmrPlan = rmrPlan;', box);
+const R = box.rmrPlan;
+
+const EXAMPLE = JSON.parse(readFileSync(join(here, 'run-plan-example.json'), 'utf8'));
+const copy = o => JSON.parse(js(o));
+// the example with some fields changed; `sequencer`, `filter`, `purge` and `margin` are merged
+function preset(changes) {
+  const p = copy(EXAMPLE);
+  Object.entries(changes || {}).forEach(([k, v]) => { p[k] = v && typeof v === 'object' && !Array.isArray(v) && p[k] ? Object.assign(p[k], v) : v; });
+  return p;
+}
+const FRAMES = [['example-frame', '2']];
+const MACHINE = { stackSize: 41, strokeMm: 120, frames: FRAMES };
+// An invented library in the agreed format (the record of tools/mask_generator, #565, with the fields of #564)
+const design = (Design, Revision, Polarity) => ({ EntryId: 'e-' + Design + Revision, Design, Number: 1, Revision, Polarity, Outlines: null, Marks: [], Contacts: [], Shift: null,
+  MadeWith: [], Drawing: null, Dxf: null, DxfSha256: null, Preview: null, ToolVersion: '1', Created: '2026-11-01T10:00:00-05:00', SentToPi: null });
+const mask = (Id, Design, Polarity, Slot, more) => Object.assign({ EntryId: 'e-' + Id, Id, Design, Revision: 1, Polarity, FrameName: 'example-frame', FrameVersion: '2', State: 'printed',
+  Place: Slot ? 'library' : null, Slot, Note: '', CarrierId: null, InsertId: null, ToolVersion: '1', Created: '2026-11-01T10:00:00-05:00', SentToPi: null, Turned: false, Stamps: 0 }, more);
+const P1 = '20261101-001-0', P2 = '20261101-002-9', P3 = '20261101-003-2', N1 = '20261101-004-1', N2 = '20261101-005-5';
+const library = (masks, designs) => ({ Format: 'rmr-mask-library', FormatVersion: 1, Change: 7, Designs: designs || [design('demo-P', 1, 'P'), design('demo-N', 1, 'N')], Masks: masks, Slots: [] });
+const GOOD = library([mask(P1, 'demo-P', 'P', 'B3'), mask(N1, 'demo-N', 'N', 'B4')]);
+const YES = { elastomerMl: 1000, filters: 1000 };
+const plan = (changes, devices, lib, machine, yes) => R.plan(preset(changes), devices === undefined ? 8 : devices, lib === undefined ? GOOD : lib, Object.assign({}, MACHINE, machine), yes === undefined ? YES : yes);
+const codes = r => r.reasons.map(x => x.code);
+const why = (r, code) => r.reasons.filter(x => x.code === code).map(x => x.text).join(' ');
+const layersOf = list => list.map(c => c.layer);
+
+// 2 -- the numbers of the brief
+console.log('\n=== hand calculation ===');
+{
+  const none = { filter: { spares: 0 }, margin: { elastomerPct: 0 } };
+  const r = plan(none);
+  eq('8 devices: 1 substrate, 4 stamps per layer', [r.stamps.substrates, r.stamps.stampsPerLayer, r.stamps.extraDevices, r.stamps.emptySpots], [1, [4], 0, 0]);
+  eq('120 filters without spares', [r.filters.used, r.filters.total], [120, 120]);
+  eq('126 filters with 6 spares, 1260 mL of suspension', [plan().filters.total, plan().filters.cntMl], [126, 1260]);
+  for (const [stack, want] of [[41, [10, 20]], [40, [10, 20]], [32, [8, 16, 24]], [120, []], [119, [29]]]) {
+    eq(`stack of ${stack}: refill after ${want.join(', ') || 'no layer'}`, layersOf(plan(none, 8, GOOD, { stackSize: stack }).filters.refills), want);
+  }
+  const bare = plan(Object.assign({}, none, { purge: { each: 'start', primeMl: 0 }, sequencer: { syrPurgeVol: 0 } })).elastomer.ways[0];
+  eq('31 x 5 mL: 155 mL, a second syringe after layer 30', [bare.ml, bare.changes], [155, [{ substrate: 1, layer: 30 }]]);
+  ok('which is 123.35 mm of travel', Math.abs(bare.mm - 123.349) < 1e-6, bare.mm);
+  const start = plan(Object.assign({}, none, { purge: { each: 'start' } })).elastomer.ways[0];
+  eq('prime 1 and purge 2 per syringe: 161 mL, change after layer 29', [start.ml, layersOf(start.changes)], [161, [29]]);
+  const each = plan(none).elastomer.ways[0];
+  eq('and 2 mL before every other dose: 219 mL, change after layer 21', [each.ml, layersOf(each.changes), each.syringes.map(s => s.ml)], [219, [21], [148, 71]]);
+  eq('the 10 % margin is prepared, not pushed', [plan().elastomer.ways[0].ml, plan().prepareMl], [219, 240.9]);
+  const seven = plan(none, 7);
+  eq('7 devices: 4 stamps per layer, 1 device more', [seven.stamps.stampsPerLayerTotal, seven.stamps.extraDevices, seven.stamps.emptySpots], [4, 1, 0]);
+  const nine = plan(none, 9);
+  eq('9 devices: 2 substrates, 5 stamps per layer, 150 filters', [nine.stamps.substrates, nine.stamps.stampsPerLayer, nine.stamps.stampsPerLayerTotal, nine.filters.used], [2, [4, 1], 5, 150]);
+  eq('   1 device more, 3 spots empty', [nine.stamps.extraDevices, nine.stamps.emptySpots], [1, 3]);
+  eq('   the stack that made layers 21 to 30 still holds 1; it is refilled once in 30 single stamps', nine.filters.refills,
+    [{ substrate: 1, layer: 10, afterStamp: null }, { substrate: 1, layer: 20, afterStamp: null }, { substrate: 2, layer: 1, afterStamp: null }]);
+  ok('   the elastomer follows the substrates, not the devices', plan(none, 5).prepareMl === plan(none, 8).prepareMl && nine.elastomer.doses === 62, nine.elastomer.doses);
+  eq('a refill between two substrates is named after the last layer of the first', plan(none, 16, GOOD, { stackSize: 120 }).filters.refills, [{ substrate: 1, layer: 30, afterStamp: null }]);
+}
+
+// 3 -- against a slow count
+console.log('\n=== against a count, stamp by stamp and dose by dose ===');
+{
+  let seed = 566, bad = null, inside = 0;
+  const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; };
+  for (let t = 0; t < 1500 && !bad; t++) {
+    const layers = 2 + rnd(40), perMask = 1 + rnd(3), spots = 1 + rnd(6), devices = 1 + rnd(40), stack = 1 + rnd(45);
+    const dose = 1 + rnd(12) / 2, purge = rnd(5) / 2, prime = rnd(4) / 2, way = rnd(2) ? 'layer' : 'start', stroke = 20 + rnd(110);
+    if (way === 'layer' && !purge) continue;
+    const p = preset({ targetLayers: layers, electrodeLayers: null, devicesPerMask: perMask, spots: Array.from({ length: spots }, (_, i) => ({ x: i, y: 0 })), dispenseMl: dose,
+      purge: { each: way, primeMl: prime }, sequencer: { syrVol: dose, syrPurgeVol: purge, syrMaxDose: 0, syrStroke: 0 } });
+    const r = R.plan(p, devices, GOOD, { stackSize: stack, strokeMm: stroke, frames: FRAMES }, YES);
+    // stamps: hand out one mask of devices at a time
+    const per = []; let left = devices;
+    while (left > 0) { let n = 0; while (n < spots && left > 0) { n++; left -= perMask; } per.push(n); }
+    // refills: before a layer that the rest of the stack cannot finish; inside a layer only when a full stack cannot
+    const refills = []; let have = stack, last = null;
+    per.forEach((n, s) => { for (let k = 1; k < layers; k++) {
+      if (n <= stack && have < n) { refills.push([last[0], last[1], null]); have = stack; }
+      for (let i = 0; i < n; i++) { if (!have) { refills.push(i ? [s + 1, k, i] : [last[0], last[1], null]); have = stack; if (i) inside++; } have--; }
+      last = [s + 1, k];
+    } });
+    // elastomer: push dose after dose, new syringe when the next one does not fit
+    const changes = []; let ml = 0, inSyringe = null;
+    for (let s = 1; s <= per.length; s++) for (let k = 1; k <= layers; k++) {
+      let next = dose + (way === 'layer' ? purge : 0);
+      if (inSyringe === null || (inSyringe + next) * 0.7958 > stroke + 1e-7) {
+        if (inSyringe !== null) changes.push(k > 1 ? [s, k - 1] : [s - 1, layers]);
+        inSyringe = 0; next = prime + purge + dose;
+      }
+      inSyringe += next; ml += next;
+    }
+    const w = r.elastomer.ways[0];
+    if (js(r.stamps.stampsPerLayer) !== js(per) || r.filters.used !== per.reduce((a, b) => a + b, 0) * (layers - 1) ||
+        js(r.filters.refills.map(c => [c.substrate, c.layer, c.afterStamp])) !== js(refills) || js(w.changes.map(c => [c.substrate, c.layer])) !== js(changes) || Math.abs(w.ml - ml) > 1e-6) {
+      bad = { t, layers, perMask, spots, devices, stack, dose, purge, prime, way, stroke, got: [r.stamps.stampsPerLayer, r.filters.refills, w], want: [per, refills, changes, ml] };
+    }
+  }
+  ok('1500 random runs agree', !bad, bad);
+  ok('   and refills inside a layer were among them', inside > 100, inside);
+}
+{
+  const r = plan({}, 8, GOOD, { stackSize: 3 });
+  ok('one layer larger than the stack: said, and refilled inside the layer', r.notices.some(n => /needs 4 filters, more than a full stack of 3/.test(n)) && r.filters.refills[0].afterStamp === 3, r.filters.refills[0]);
+}
+
+// 4 -- purge, prime and stroke
+console.log('\n=== purge, prime and stroke ===');
+{
+  const r = plan({ purge: { each: null }, margin: { elastomerPct: 0 } });
+  eq('purge not set: both volumes, no choice made', [r.elastomer.each, r.elastomer.ways.map(w => [w.each, w.ml])], [null, [['start', 161], ['layer', 219]]]);
+  ok('   the plan says so, and names both in its sentences', r.notSet.includes('When to purge') && r.lines.some(l => /once per syringe: prepare 161 mL/.test(l)) && r.lines.some(l => /before every dose: prepare 219 mL/.test(l)), r.lines);
+  ok('   the smaller volume does not confirm it, the larger one does', codes(plan({ purge: { each: null }, margin: { elastomerPct: 0 } }, 8, GOOD, {}, { elastomerMl: 218, filters: 126 })).includes('elastomer') &&
+    plan({ purge: { each: null }, margin: { elastomerPct: 0 } }, 8, GOOD, {}, { elastomerMl: 219, filters: 126 }).canStart);
+  ok('"start" with a cure longer than the idle limit is pointed out', plan({ purge: { each: 'start' } }).notices.some(n => /480 s.*300 s/.test(n)) && !plan().notices.some(n => /idle limit/.test(n)));
+  const press = plan({ purge: { each: 'start', primeMl: null }, margin: { elastomerPct: 0 } });
+  ok('no prime volume: one press is counted, and said', press.elastomer.primeMl === 0.5 && press.notices.some(n => /0.5 mL per syringe, one press/.test(n)) && press.notSet.includes('The volume to prime one syringe'), press.notices);
+  eq('the shorter of the two strokes counts', [plan({}, 8, GOOD, { strokeMm: 100 }).elastomer.strokeMm, plan({}, 8, GOOD, { strokeMm: 200 }).elastomer.strokeMm, plan({}, 8, GOOD, { strokeMm: undefined }).elastomer.strokeMm], [100, 120, 120]);
+  const open = plan({ sequencer: { syrStroke: 0 } }, 8, GOOD, { strokeMm: undefined });
+  ok('no stroke at all: not checked, never "fits"', open.notices.some(n => /not checked: the barrel stroke is not set/.test(n)) && open.lines.some(l => /number of syringes is not known/.test(l)) && !open.lines.some(l => /One syringe is enough/.test(l)), open.lines);
+  ok('the sequencer\'s dose counts, and a different spec is pointed out', plan({ dispenseMl: 4 }).elastomer.doseMl === 5 && plan({ dispenseMl: 4 }).notices.some(n => /dose is 4 mL.*say 5 mL/.test(n)));
+  ok('a calibration over several mL is divided out', plan({ sequencer: { calMm: 7.958, calMl: 10 } }).prepareMl === 240.9 && Math.abs(plan({ sequencer: { calMm: 7.958, calMl: 10 } }).elastomer.mmPerMl - 0.7958) < 1e-12);
+  ok('no purge volume: counted as 0, and said', plan({ sequencer: { syrPurgeVol: null } }).notices.some(n => /purge is counted as 0 mL/.test(n)) && !plan().notices.some(n => /counted as 0 mL/.test(n)));
+  ok('no spots: the elastomer is for one substrate, and said', plan({ spots: null }).elastomer.doses === 31 && plan({ spots: null }).notices.some(n => /for one substrate/.test(n)));
+  ok('input values that are text are read as numbers', plan({ sequencer: { syrVol: '5', calMm: '0.7958', calMl: '1' } }).prepareMl === 240.9);
+}
+
+// 5 -- masks
+console.log('\n=== masks ===');
+{
+  const status = (lib, machine, changes) => { const m = plan(changes, 8, lib, machine).masks[0]; return [m.status, m.id, m.slot]; };
+  eq('loaded, with its slot', plan().masks.map(m => [m.design, m.status, m.id, m.slot, m.stamps]), [['demo-P', 'loaded', P1, 'B3', 60], ['demo-N', 'loaded', N1, 'B4', 60]]);
+  const n = mask(N1, 'demo-N', 'N', 'B4');
+  // the case of the brief: a retired mask still lies in a slot
+  const retired = library([mask(P1, 'demo-P', 'P', 'B3', { State: 'retired' }), mask(P2, 'demo-P', 'P', 'A1', { Stamps: 90 }), n]);
+  eq('a retired mask in slot B3 does not count, the good one in A1 does', status(retired), ['loaded', P2, 'A1']);
+  ok('   and the run can start', plan({}, 8, retired).canStart, plan({}, 8, retired).reasons);
+  const only = plan({}, 8, library([mask(P1, 'demo-P', 'P', 'B3', { State: 'retired' }), n]));
+  ok('only the retired one: not usable, with the reason', only.masks[0].status === 'notUsable' && /It is retired/.test(why(only, 'mask')) && !only.canStart, only.reasons);
+  const two = plan({}, 8, library([mask(P1, 'demo-P', 'P', 'B3', { Stamps: 50 }), mask(P2, 'demo-P', 'P', 'A1', { Stamps: 20 }), n])).masks[0];
+  eq('two good ones: fewer stamps first, the other is the spare', [two.id, two.spares.map(s => s.id)], [P2, [P1]]);
+  ok('   and its sentence names the spare', /mask 20261101-002-9 in slot A1\. Spare: 20261101-001-0 in slot B3/.test(two.text), two.text);
+  for (const [name, more, want, text] of [
+    ['not printed yet', { State: 'designed' }, 'notUsable', /not marked as printed/], ['void', { State: 'void' }, 'notUsable', /print failed/],
+    ['a state that is not known', { State: 'lost' }, 'notUsable', /state is not known/],
+    ['turned', { Turned: true }, 'notUsable', /turned/], ['another frame version', { FrameVersion: '1' }, 'notUsable', /version 1\) does not fit/],
+    ['another frame', { FrameName: 'other' }, 'notUsable', /does not fit/],
+    ['refused by the library\'s service', { NotUsable: ['Its slot, B3, is not in the machine\'s settings.'] }, 'notUsable', /not in the machine/],
+    ['on the fork', { Place: 'fork', Slot: null }, 'notLoaded', /on the fork/], ['on the head', { Place: 'head', Slot: null }, 'notLoaded', /on the head/],
+    ['out of the machine', { Place: 'out', Slot: null }, 'notLoaded', /out of the machine/], ['nowhere in the records', { Place: null, Slot: null }, 'notLoaded', /do not say where/],
+    ['in the library without a slot', { Slot: null }, 'notLoaded', /slot is not recorded/]]) {
+    const r = plan({}, 8, library([mask(P1, 'demo-P', 'P', 'B3', more), n]));
+    ok(`${name}: ${want}, and the run is refused`, r.masks[0].status === want && text.test(why(r, 'mask')) && js(codes(r)) === '["mask"]', [r.masks[0].status, r.reasons]);
+  }
+  const gone = plan({}, 8, library([n]));
+  ok('taken out of the library: not made yet, named, refused', gone.masks[0].status === 'notMade' && /demo-P r1: not made yet\. The design is in the library/.test(why(gone, 'mask')) && !gone.canStart, gone.reasons);
+  ok('an unknown design says so', /does not know this design/.test(why(plan({}, 8, library([n], [design('demo-N', 1, 'N')])), 'mask')));
+  ok('both missing: both named', plan({}, 8, library([])).reasons.filter(x => x.code === 'mask').length === 2);
+  const newer = library([mask(P1, 'demo-P', 'P', 'B3', { Revision: 2 }), n], [design('demo-P', 1, 'P'), design('demo-P', 2, 'P'), design('demo-N', 1, 'N')]);
+  ok('a mask of a newer revision does not count, and the notice names it', plan({}, 8, newer).masks[0].status === 'notMade' && plan({}, 8, newer).notices.some(t => /demo-P has a newer revision, r2/.test(t)), plan({}, 8, newer).notices);
+  const clash = plan({}, 8, library([mask(P1, 'demo-P', 'P', 'B3'), mask(P3, 'demo-P2', 'P', 'b3', { State: 'retired' }), n]));
+  ok('two masks recorded in one slot: neither is trusted', clash.masks[0].status === 'notUsable' && /more than one mask in slot B3/.test(why(clash, 'mask')), clash.reasons);
+  eq('names that differ in case are the same design', status(library([mask(P1, 'Demo-P', 'P', 'B3'), n])), ['loaded', P1, 'B3']);
+  const wrong = plan({ maskOrder: [{ design: 'demo-P', revision: 1, polarity: 'N' }, { design: 'demo-N', revision: 1 }] });
+  ok('the preset has the polarity wrong: refused', js(codes(wrong)) === '["polarity"]' && wrong.electrodes[0].polarity === 'P', wrong.reasons);
+
+  const none = plan({}, 8, null);
+  ok('no library: "not checked", never "missing"', none.masks.every(m => m.status === 'notChecked' && /not checked/.test(m.text)) && !/not made|missing|not loaded/.test(js(none)), none.masks);
+  eq('   the run waits until the operator confirms the masks', [codes(none), plan({}, 8, null, {}, Object.assign({ masks: true }, YES)).canStart], [['masksNotChecked'], true]);
+  ok('a library that cannot be read, or of another version, is not checked either', [{}, [], 'x', Object.assign(copy(GOOD), { FormatVersion: 2 }), Object.assign(copy(GOOD), { Format: 'other' })].every(l => plan({}, 8, l).masks[0].status === 'notChecked' && !plan({}, 8, l).canStart));
+  const state = copy(GOOD); delete state.Format; delete state.FormatVersion;
+  ok('the state that the library\'s service sends has no format line and is read', plan({}, 8, state).canStart);
+  ok('frames that fit not known: the operator confirms', js(codes(plan({}, 8, GOOD, { frames: undefined }))) === '["masksNotChecked"]' && plan({}, 8, GOOD, { frames: undefined }, Object.assign({ masks: true }, YES)).canStart);
+  ok('no frame fits: nothing is loaded', plan({}, 8, GOOD, { frames: [] }).masks.every(m => m.status === 'notUsable'));
+}
+
+// 6 -- the electrode order
+console.log('\n=== electrode order ===');
+{
+  const four = { maskOrder: [['a-P', 'P'], ['a-N', 'N'], ['b-P2', 'P'], ['b-N2', 'N']].map(([d, polarity]) => ({ design: d, revision: 3, polarity })) };
+  const r = plan(four, 8, null);
+  eq('four designs repeat over 30 layers', [r.electrodes.length, r.electrodes.slice(3, 6).map(e => e.design), r.masks.map(m => m.layers)], [30, ['b-N2', 'a-P', 'a-N'], [8, 8, 7, 7]]);
+  eq('without an order: today\'s rule', [1, 2, 3].map(k => R.electrode({}, k).polarity).concat([1, 2].map(k => R.electrode({ firstElectrode: 'N' }, k).polarity)), ['P', 'N', 'P', 'N', 'P']);
+  eq('the polarity comes from the library, else from the preset, else it stays open', [
+    R.electrode({ maskOrder: [{ design: 'demo-N', revision: 1 }] }, 1, GOOD).polarity, R.electrode({ maskOrder: [{ design: 'x', revision: 1, polarity: 'N' }] }, 1, null).polarity,
+    R.electrode({ maskOrder: [{ design: 'demo-N', revision: 1 }] }, 1, null).polarity], ['N', 'N', null]);
+  ok('two of the same polarity in a row are pointed out', plan({ maskOrder: [{ design: 'demo-P', revision: 1 }] }).notices.some(t => /1 and 2 are both P/.test(t)));
+  ok('an order that starts against firstElectrode is pointed out', plan({ firstElectrode: 'N' }).notices.some(t => /starts with P.*first electrode is N/.test(t)));
+  const shortRun = plan({ targetLayers: 2, electrodeLayers: 1 });
+  ok('a design that no layer uses is not asked for', shortRun.masks.length === 1 && shortRun.notices.some(t => /2 entries, but there are only 1 electrode layer\b/.test(t)), shortRun.notices);
+  eq('electrode layers default to one less than the dielectric layers', plan({ electrodeLayers: null }).electrodeLayers, 30);
+}
+
+// 7 -- may the run start
+console.log('\n=== start ===');
+{
+  const all = plan();
+  ok('everything there and confirmed: it can start', all.canStart && all.reasons.length === 0 && all.notSet.length === 0, [all.reasons, all.notSet]);
+  eq('nothing confirmed: elastomer and filters', codes(plan({}, 8, GOOD, {}, null)), ['filters', 'elastomer']);
+  eq('the exact amounts are enough', plan({}, 8, GOOD, {}, { elastomerMl: 240.9, filters: 126 }).canStart, true);
+  eq('an answer for 8 devices does not cover 9', codes(plan({}, 9, GOOD, {}, { elastomerMl: 240.9, filters: 126 })), ['filters', 'elastomer']);
+  eq('"true" is no amount', codes(plan({}, 8, GOOD, {}, { elastomerMl: true, filters: true })), ['filters', 'elastomer']);
+  ok('the confirmation names the amounts', /126 filters are ready/.test(why(plan({}, 8, GOOD, {}, null), 'filters')) && /240.9 mL/.test(why(plan({}, 8, GOOD, {}, null), 'elastomer')));
+  for (const d of [0, -1, 2.5, 'x', '', null, NaN, Infinity, 1001]) ok(`${js(d)} (${String(d)}) devices: refused`, codes(plan({}, d === null ? null : d)).includes('devices'));
+  ok('the number as text from an input is fine', plan({}, '8').canStart);
+  const big = plan({ dispenseMl: 200, sequencer: { syrVol: 200, syrMaxDose: 0 } });
+  ok('a dose larger than the syringe: refused', js(codes(big)) === '["syringe"]' && big.prepareMl === null, big.reasons);
+  const failed = plan({ devicesPerMask: 0 });
+  ok('a preset that fails its check: refused, and no number is made up', codes(failed).includes('check') && failed.stamps === null && failed.filters === null, failed.reasons);
+  ok('three faults at once: three reasons', js(codes(plan({ devicesPerMask: 0 }, 'x', library([mask(N1, 'demo-N', 'N', 'B4')])))) === '["check","devices","mask"]');
+  ok('no preset at all is refused, not a crash', [null, undefined, 5, 'x', []].every(p => !R.plan(p, 8, GOOD, MACHINE, YES).canStart) && !R.plan(preset(), 8).canStart);
+}
+
+// 8 -- the check
+console.log('\n=== check ===');
+{
+  eq('the example preset is fine', R.check(EXAMPLE), []);
+  const bad = R.check(preset({ name: ' ', revision: 0, targetLayers: 2.5, devicesPerMask: 'two', firstElectrode: 'X', maskOrder: [{ design: '', revision: '1' }, 5], spots: [{ x: 1, y: 2 }, { x: 1, y: 2 }, { x: '3', y: 1 }],
+    purge: { each: 'always' }, filter: { spares: -1 }, margin: { elastomerPct: -5 }, sequencer: { calMm: 0 } }));
+  ok('every problem is listed, not only the first', bad.length === 14, bad);
+  for (const [name, change, want] of [
+    ['more electrodes than layers', { electrodeLayers: 32 }, /32 electrode layers but only 31/], ['a purge before every dose of 0 mL', { sequencer: { syrPurgeVol: 0 } }, /purge volume is 0/],
+    ['a dose above the sequencer\'s limit', { sequencer: { syrVol: 6 } }, /4.77 mm of plunger.*4.18/], ['a list where a group belongs', { filter: [1] }, /filter must be a group/],
+    ['a polarity that is not P or N', { maskOrder: [{ design: 'a', revision: 1, polarity: 'p' }] }, /must be P or N/], ['an order that is no list', { maskOrder: 'demo-P' }, /must be a list/],
+    ['spots that are no list', { spots: 4 }, /spots must be a list/], ['a yes where a number belongs', { devicesPerMask: true }, /devices per mask must be a whole number/]]) {
+    const c = R.check(preset(change));
+    ok(name, c.length === 1 && want.test(c[0]), c);
+  }
+  ok('a later format, another format and no preset are refused', /version 2/.test(R.check(preset({ formatVersion: 2 }))[0]) && /not a device preset/.test(R.check(preset({ format: 'x' }))[0]) && /not a device preset/.test(R.check(null)[0]));
+}
+
+// 9 -- revisions and the copy a run keeps
+console.log('\n=== revisions ===');
+{
+  const p = preset(), f = R.freeze(p);
+  p.spots[0].x = 99; p.sequencer.syrVol = 1;
+  ok('the run\'s copy does not follow a later edit', f.spots[0].x === 40 && f.sequencer.syrVol === 5);
+  let threw = false;
+  try { vm.runInContext('"use strict"; (o => { o.spots[0].x = 1; })', box)(f); } catch (e) { threw = true; }
+  ok('   and cannot be changed itself', threw && f.spots[0].x === 40);
+  ok('   it still gives a plan', R.plan(f, 8, GOOD, MACHINE, YES).canStart);
+  const next = R.revise(f, { targetLayers: 21 });
+  eq('a changed preset is the next revision, the old one stays', [next.revision, next.targetLayers, f.revision, f.targetLayers], [2, 21, 1, 31]);
+  eq('a save without a change keeps the revision, whatever the order of its fields', R.revise(f, { purge: { primeMl: 1, each: 'layer' } }).revision, 1);
+  eq('unknown fields are kept', R.load(Object.assign(preset(), { later: { a: 1 } })).later, { a: 1 });
+}
+
+// 10 -- the presets that are in the pages today
+for (const page of PAGES) {
+  console.log(`\n=== today's presets: ${page.split(/[\\/]/).pop()} ===`);
+  const { ev } = loadUI(page);
+  const old = JSON.parse(ev("localStorage.getItem('rmr.runlog.presets')"));
+  const names = Object.keys(old || {});
+  eq('there are two', names.length, 2);
+  for (const name of names) {
+    const p = R.load(old[name], name), r = R.plan(p, 1, null, { stackSize: 41 }, { elastomerMl: 1000, filters: 30 });
+    ok(`${JSON.stringify(name)}: every field keeps its value`, Object.keys(old[name]).every(k => js(p[k]) === js(old[name][k])) && p.name === name && p.revision === 1 && p.maskOrder === null);
+    eq('   passes the check, loaded or as it is stored', [R.check(p), R.check(old[name])], [[], []]);
+    ok('   the plan says "not set" for masks, devices and spots, and makes up no number', ['The masks', 'The number of devices per mask', 'The stamp spots', 'When to purge'].every(t => r.notSet.includes(t)) && r.lines.includes('The masks: not set.') && r.stamps === null && r.filters === null && r.masks.length === 0, r.notSet);
+    ok('   P and N alternate as today', r.electrodes.length === 30 && r.electrodes[0].polarity === 'P' && r.electrodes[1].polarity === 'N');
+    ok('   it can start once elastomer and filters are confirmed, and not before', r.canStart && js(codes(R.plan(p, 1, null, {}, null))) === '["filters","elastomer"]', r.reasons);
+  }
+  // 31 x 5 mL, one press of 0.5 mL and a purge of 2 mL per syringe: 29 doses in the first one, 155 + 2 x 2.5 mL
+  const big = R.plan(R.load(old[names.find(n => /150 mL/.test(n))]), 1, null, {}, null).elastomer.ways;
+  eq('the 150 mL preset: 160 mL and a change after layer 29, or 218 mL and after 21', big.map(w => [w.ml, layersOf(w.changes)]), [[160, [29]], [218, [21]]]);
+  // the sequencer ids that the module reads are inputs of the page
+  const ids = [...source.matchAll(/seq\(p\)\.(\w+)/g)].map(m => m[1]), html = readFileSync(page, 'utf8');
+  ok('every sequencer id the module reads is an input of the page', ids.length > 10 && ids.every(id => html.includes(`id="${id}"`)), ids.filter(id => !html.includes(`id="${id}"`)));
+  ok('the page has no other rmrPlan', !/\b(const|let|var|function)\s+rmrPlan\b/.test(html) || html.includes('RMR-RUNPLAN:BEGIN'));
+}
+
+console.log(fails ? `\n${fails} FAILED` : '\nall passed');
+process.exit(fails ? 1 : 0);
