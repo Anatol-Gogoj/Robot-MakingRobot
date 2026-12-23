@@ -11,15 +11,15 @@
 # tools/thickness_gauge_calc.py; none is typed here. The sizes of the bought parts are in Buy, each with its source.
 #
 # Layout. The laser arm and the camera arm stand at the design angle on either side of the vertical and meet at the spot.
-#   Base         a plate with two posts that carry the tilt pins, two walls that lock the laser arm and two that hold the
-#                camera arm. The tilt pins are in line with the laser line on the film.
+#   Base         a plate with two posts that carry the tilt pins, two walls beside the laser arm, one of them with its lock,
+#                and two that hold the camera arm. The tilt pins are in line with the laser line on the film.
 #   LaserArm     hangs on the tilt pins. From the spot: a funnel, the beam bore, the lens pocket, the polarizer's recess.
-#   LaserTail    closes the recess and holds the laser; its rim carries the polarizer's vernier.
-#   PolWheel     holds the polarizer film between the arm and the tail; its rim carries marks every 5 deg.
+#   LaserTail    closes the recess and holds the laser; a thin lip on it carries the polarizer's vernier.
+#   PolWheel     holds the polarizer film between the arm and the tail; its rear face has marks every 5 deg.
 #   LaserCollar  clamps on the laser's body and shows how far it is turned.
-#   CameraArm    a light-tight tube between its walls, on four dowel pins; the board slides in it on CameraSled.
+#   CameraArm    a light-tight tube between its walls, on four dowel pins; the board slides in it on CameraSled, moved by a fine screw.
 #   Stage        on three M4 screws with springs, reached from above, outside the arms.
-#   Hood         lifts off; it closes the space over and beside the spot.
+#   Hood, Gate   lift off; they close the space over and beside the spot, and the stage's two ends.
 #
 # Frames. World: the spot is the origin, x in the plane of incidence toward the camera, y along the laser line, z up,
 # z = 0 at the film's top surface. Arm frame, for both arms: y as in the world, Z along the arm away from the spot (r),
@@ -121,24 +121,26 @@ B = {k: v[0] for k, v in Buy.items()}
 
 P = dict(
     TiltDeg=2.0,                    # the laser arm's fine tilt, each way
-    StageUp=0.5, StageDown=1.5,     # stage travel from nominal: down for the 1 mm slab N1 on its slide
-    SledTravel=5.0,                 # coarse focus, each way
+    StageUp=0.9, StageDown=1.5,     # stage travel from nominal: down for the 1 mm slab N1 on its slide
+    SledTravel=4.0,                 # focus, each way
     SpacerHeights=(6, 8, 10, 12),   # between the board and the lens holder
     # Laser arm (arm frame)
     ArmHalf=20.8, CheekIn=16.0, CheekLow=6.5, CheekHigh=19.0, CheekEnd=8.0,
-    LowZ=4.0,                       # world height of the laser arm's cut underside
-    FunnelR=14.0, BeamBore=12.0,
+    LowZ=5.8,                       # world height of the laser arm's cut underside
+    FunnelR=16.5, BeamBore=12.0,
     LockR=80.0, TiltR=70.0, TiltY=13.0, TiltPinGap=2.0, TiltScrewL=30.0,
     ShimTotal=2.0,                  # shims 0.5 + 0.5 + 1.0, split before and behind the lens mount
     LensPocketPlay=0.2, ClampLand=0.1, HeadRoom=3.0, HeadRoomR=23.0,
     # Polarizer wheel and tail
     WheelR=30.0, WheelT=10.0, WheelPlay=0.2, FlangeHalf=33.0, NotchY=20.0, NotchX=23.0, FlangeT=7.0, FlangeBolt=27.0,
-    FilmPocket=0.4, RetainerT=3.2, RetainerR=26.0, RetainerScrew=22.0, PolAperture=16.0,
+    FilmPocket=0.4, RetainerT=3.2, RetainerR=26.0, RetainerHalf=15.0, RetainerScrew=22.0, PolAperture=16.0,
     MarkMain=5.0, MarkVernier=4.5, VernierN=10, MarkW=0.8, MarkD=0.6,
+    ScaleR=25.1, ScaleSpan=50.0, LipR=24.9, LipT=0.8, LipIn=20.4, LipCutX=18.5, LipMarkD=0.4,
     LaserStop=2.0, LaserAperture=7.0, LaserPlay=0.2, TubeR=10.5, TubeL=46.0, CollarR=17.0, CollarT=8.0,
     # Camera arm (arm frame, X down)
-    CamHalf=21.0, CamFront=25.0, CamLowZ=3.5, CamMouth=14.0, CamBore=26.0, CamConeEnd=40.0, CamSquareR=82.0, CamSquare=17.7,
-    SledHalf=17.5, SledPost=7.0, SledPostL=10.0, SledRingL=14.0, SledBar=8.5, SledWall=3.5,
+    CamHalf=21.0, CamFront=25.0, CamLowZ=4.0, CamMouth=14.0, CamBore=26.0, CamConeEnd=40.0, CamSquareR=82.0, CamSquare=17.7,
+    SledHalf=17.5, SledPost=7.0, SledPostL=10.0, SledRingL=14.0, SledBar=11.0, SledWall=3.5,
+    SledClampY=9.0, FocusX=-12.0, FocusPitch=0.7, FocusL=30.0, FocusMarks=8, FocusPocketR=3.8, FocusPocket=6.0, CapPocket=3.0,
     CamPins=((44.0, 8.0), (76.0, -8.0)), CamScrews=((54.0, -6.0), (72.0, 9.0)),        # (r, X)
     # Base (world)
     BaseTop=-22.0, BaseT=9.0, BaseX=(-94.0, 100.0), BaseY=51.0, WallIn=21.2, WallT=6.0, PostX=9.0, PostTop=45.8,
@@ -146,12 +148,14 @@ P = dict(
     PinD=4.0, PinPress=3.95, PinSlip=4.1, PinL=12.0, HoleM4=4.5, HoleM2=2.4,
     # Stage (world, at nominal height)
     StageL=58.0, StageHalf=14.9, GuideHalf=13.25, GuideTop=-0.4, StageBottom=-9.0, WingTop=-4.0, WingX=(13.0, 30.5),
-    WingIn=34.0, StageScrews=((22.0, 42.0), (-22.0, 42.0), (0.0, -42.0)), StageScrewL=25.0, SpringPocket=1.0,
+    WingIn=34.0, RidgeY=(31.7, 33.7), RidgeTop=-0.6, RidgeX=41.0, StageScrews=((22.0, 42.0), (-22.0, 42.0), (0.0, -42.0)), StageScrewL=25.0, SpringPocket=1.0,
     SlipGap=5.0, WellX=(-4.0, 10.0), WellY=8.0, WellDepth=6.0,
     # Hood (world)
-    HoodIn=28.0, HoodT=2.5, HoodX=36.0, RoofX=27.0, RoofT=3.0,
+    HoodIn=28.0, HoodT=2.5, HoodX=36.0, HoodLow=-2.6, RoofX=27.0, RoofT=3.0,
+    # End gates (world)
+    GateTop=20.0, GateY=29.0, GateT=3.0, GateLip=10.0, GateLipY=(18.4, 20.9), GateLipTop=-4.5,
     # Rules
-    Bed=256.0, OverhangDeg=45.0, SmallHole=6.2, MinMove=0.4, MinEngageM4=4.0, MinEngageM2=2.0, EscapeDeg=10.0,
+    Bed=256.0, OverhangDeg=45.0, SmallHole=6.2, MinMove=0.4, MinEngageM4=4.0, MinEngageM2=2.0,
 )
 
 PartFiles = {
@@ -172,6 +176,7 @@ PartFiles = {
     "Spacer12": "21-25_Lens_spacer_12mm_v01_not-for-print_1pcs_N0.4_PETG.step",
     "Stage": "21-26_Sample_stage_v01_not-for-print_1pcs_N0.4_PETG.step",
     "Hood": "21-27_Spot_hood_v01_not-for-print_1pcs_N0.4_PETG.step",
+    "Gate": "21-28_End_gate_v01_not-for-print_2pcs_N0.4_PETG.step",
 }
 Flipped = ("Hood", "CameraSled", "CameraCap", "LaserCollar")       # printed upside down against their own frame
 
@@ -238,12 +243,17 @@ def Frustum(h0, h1, z0, z1):
     return Part.makeLoft([Sq(h0, z0), Sq(h1, z1)], True, True)
 
 
+def One(s):
+    """The solid itself where a boolean operation returns it in a compound."""
+    return s.Solids[0] if s.ShapeType != "Solid" and len(s.Solids) == 1 else s
+
+
 def Fuse(first, *rest):
-    return first.fuse(list(rest)).removeSplitter() if rest else first
+    return One(first.fuse(list(rest)).removeSplitter() if rest else first)
 
 
 def Cut(s, *tools):
-    return s.cut(list(tools)).removeSplitter()
+    return One(s.cut(list(tools)).removeSplitter())
 
 
 def Place(shape, arm, tilt=0.0):
@@ -288,8 +298,7 @@ def BuildLaserArm():
              Box(P["NotchX"], g + 1, -P["NotchY"], P["NotchY"], RecessR, ArmEnd + 1)]
     # Tilt pins, lock screws, tilt screw
     tools.append(Cyl(P["PinSlip"] / 2, 2 * h + 2, (0, -h - 1, 0), (0, 1, 0)))
-    for sgn in (-1, 1):
-        tools.append(Cyl(B["InsertM4Hole"] / 2, 7.0 + 1, (0, sgn * (h + 1), P["LockR"]), (0, -sgn, 0)))
+    tools.append(Cyl(B["InsertM4Hole"] / 2, 7.0 + 1, (0, h + 1, P["LockR"]), (0, -1, 0)))
     y, r = P["TiltY"], P["TiltR"]
     tools += [Cyl(P["HoleM4"] / 2, 2 * h + 2, (-h - 1, y, r), (1, 0, 0)),
               Cyl(B["InsertM4Hole"] / 2, 7.0 + 1, (-h - 1, y, r), (1, 0, 0)), TearX(4.2, y, r, 1.5, h + 1)]
@@ -316,12 +325,22 @@ def LensClamps():
 
 def RimMarks(r, z0, z1, angles, depth):
     """Grooves along the axis in a rim of radius r. Angle 0 is +X (up), positive toward +y."""
+    return FaceMarks(r - depth, r + 1, z0, z1, angles)
+
+
+def FaceMarks(r0, r1, z0, z1, angles):
+    """Radial grooves from r0 to r1, cut from z0 to z1."""
     out = []
     for a in angles:
-        g = Box(r - depth, r + 1, -P["MarkW"] / 2, P["MarkW"] / 2, z0, z1)
+        g = Box(r0, r1, -P["MarkW"] / 2, P["MarkW"] / 2, z0, z1)
         g.rotate(V(0, 0, 0), V(0, 0, 1), a)
         out.append(g)
     return out
+
+
+def RetainerBar(play, z0, z1):
+    h = P["RetainerHalf"] + play
+    return Cyl(P["RetainerR"] + play, z1 - z0, (0, 0, z0)).common(Box(-h, h, -40, 40, z0, z1))
 
 
 def BuildWheel():
@@ -330,22 +349,21 @@ def BuildWheel():
     s = Cyl(P["WheelR"], P["WheelT"], (0, 0, z0))
     retZ = z1 - P["RetainerT"] - 0.2
     f = (B["FilmSide"] + 0.3) / 2.0
-    tools = [Cyl(P["PolAperture"] / 2, P["WheelT"] + 2, (0, 0, z0 - 1)), Cyl(P["RetainerR"] + 0.2, 10, (0, 0, retZ)),
+    tools = [Cyl(P["PolAperture"] / 2, P["WheelT"] + 2, (0, 0, z0 - 1)), RetainerBar(0.2, retZ, z1 + 1),
              Box(-f, f, -f, f, retZ - P["FilmPocket"], retZ + 1)]
     for sgn in (-1, 1):
         tools.append(Cyl(B["InsertM2Hole"] / 2, 4.5, (0, sgn * P["RetainerScrew"], retZ - 4.0)))
-    n = int(round(360.0 / P["MarkMain"]))
-    ang = [k * P["MarkMain"] for k in range(n)]
-    tools += RimMarks(P["WheelR"], z1 - 4.0, z1 + 1, [a for a in ang if a % 15], P["MarkD"])
-    tools += RimMarks(P["WheelR"], z1 - 6.5, z1 + 1, [a for a in ang if a % 15 == 0 and a], P["MarkD"])
-    tools += RimMarks(P["WheelR"], z0 - 1, z1 + 1, [0.0], 2 * P["MarkD"])
+    n = int(round(P["ScaleSpan"] / P["MarkMain"]))                 # the scale, on the rear face; its zero is longer
+    tools += FaceMarks(P["ScaleR"], P["WheelR"] + 1, z1 - P["MarkD"], z1 + 1, [k * P["MarkMain"] for k in range(-n, n + 1) if k])
+    tools += FaceMarks(P["LipIn"], P["WheelR"] + 1, z1 - P["MarkD"], z1 + 1, [0.0])
+    tools += RimMarks(P["WheelR"], z0 - 1, z1 + 1, range(0, 360, 10), P["MarkD"])        # grip
     return Cut(s, *tools)
 
 
 def BuildRetainer():
     z1 = RecessR + P["WheelPlay"] / 2.0 + P["WheelT"] - 0.2
     z0 = z1 - P["RetainerT"]
-    s = Cyl(P["RetainerR"], P["RetainerT"], (0, 0, z0))
+    s = RetainerBar(0.0, z0, z1)
     tools = [Cyl(P["PolAperture"] / 2, 20, (0, 0, z0 - 5))]
     for sgn in (-1, 1):
         y = sgn * P["RetainerScrew"]
@@ -355,13 +373,11 @@ def BuildRetainer():
 
 def BuildTail():
     g, z0, z1 = P["FlangeHalf"], ArmEnd, ArmEnd + P["FlangeT"]
-    s = Cut(Box(-g, g, -g, g, z0, z1), Box(P["NotchX"], g + 1, -P["NotchY"], P["NotchY"], z0 - 1, z1 + 1))
-    # The vernier's arch: a piece of rim with the wheel's radius
-    half = P["VernierN"] * P["MarkVernier"] / 2.0 + 3.0
-    k = math.tan(math.radians(half))
-    wedge = Part.Face(Part.makePolygon([V(0, 0, z0), V(60, -60 * k, z0), V(60, 60 * k, z0), V(0, 0, z0)])).extrude(
-        V(0, 0, P["FlangeT"]))
-    s = Fuse(s, Cyl(P["WheelR"], P["FlangeT"], (0, 0, z0)).common(wedge), Cyl(P["TubeR"], TubeEnd - z0, (0, 0, z0)),
+    n = P["NotchY"]
+    s = Cut(Box(-g, g, -g, g, z0, z1), Box(P["LipCutX"], g + 1, -n, n, z0 - 1, z1 + 1))
+    # The vernier's lip: thin, so that its marks lie close behind the wheel's
+    lip = Cyl(P["LipR"], P["LipT"], (0, 0, z0)).common(Box(P["LipCutX"] - 1, g, -n, n, z0, z0 + P["LipT"]))
+    s = Fuse(s, lip, Cyl(P["TubeR"], TubeEnd - z0, (0, 0, z0)),
              Cone(P["TubeR"], P["CollarR"], P["CollarR"] - P["TubeR"], (0, 0, TubeEnd - 3.0 - P["CollarR"] + P["TubeR"])),
              Cyl(P["CollarR"], 3.0, (0, 0, TubeEnd - 3.0)))
     tools = [Cyl(P["LaserAperture"] / 2, 10, (0, 0, z0 - 1)),
@@ -373,8 +389,10 @@ def BuildTail():
     tools += [Cyl(B["InsertM2Hole"] / 2, 4.0, (P["TubeR"] - 3.4, 0, LaserLockR()), (1, 0, 0)),
               Cyl(P["HoleM2"] / 2, 12.0, (0, 0, LaserLockR()), (1, 0, 0))]
     v0 = -P["VernierN"] * P["MarkVernier"] / 2.0
-    tools += RimMarks(P["WheelR"], z0 - 1, z1 + 1, [v0 + i * P["MarkVernier"] for i in range(1, P["VernierN"] + 1)], P["MarkD"])
-    tools += RimMarks(P["WheelR"], z0 - 1, z1 + 1, [v0], 2 * P["MarkD"])
+    lipZ = z0 + P["LipT"]
+    tools += FaceMarks(P["LipIn"] + 1.5, P["LipR"] + 1, lipZ - P["LipMarkD"], lipZ + 1,
+                       [v0 + i * P["MarkVernier"] for i in range(1, P["VernierN"] + 1)])
+    tools += FaceMarks(P["LipIn"], P["LipR"] + 1, lipZ - P["LipMarkD"], lipZ + 1, [v0])
     tools += RimMarks(P["CollarR"], TubeEnd - 4, TubeEnd + 1, [90.0], P["MarkD"])
     return Cut(s, *tools)
 
@@ -406,7 +424,8 @@ def BuildCameraArm():
              Cyl(P["CamBore"] / 2, sq - P["CamConeEnd"] + 1, (0, 0, P["CamConeEnd"])), Box(-q, q, -q, q, sq, CamEnd + 1)]
     w, t = P["HoleM4"] / 2, P["SledTravel"]
     a, b = SledClampR - t - w, SledClampR + t
-    tools.append(PrismX([(-w, a), (w, a), (w, b), (0, b + w * 1.5), (-w, b)], -h - 1, -q + 1))
+    b, y = b + w, P["SledClampY"]
+    tools.append(PrismX([(y - w, a), (y + w, a), (y + w, b), (y, b + w * 1.02), (y - w, b)], -h - 1, -q + 1))
     for sgn in (-1, 1):
         for r, x in P["CamPins"]:
             tools.append(Cyl(P["PinSlip"] / 2, 7.0, (x, sgn * (h + 1), r), (0, -sgn, 0)))
@@ -422,28 +441,45 @@ def CapScrews():
     return [(k - 0.4, k - 0.4), (-k + 0.4, -k + 0.4)]
 
 
+def FocusSeat():
+    """r of the inner end of the focus spring's pocket in the sled, with its 45 deg cone; the screw's insert follows."""
+    return SledRing1 - P["FocusPocket"] - (P["FocusPocketR"] - B["InsertM4Hole"] / 2)
+
+
 def BuildSled():
-    h, w = P["SledHalf"], P["SledWall"]
-    s = Box(-h, h, -h, h, SledRing0, SledRing1)
-    s = s.cut(Box(-h + P["SledBar"], h - w, -h + w, h - w, SledRing0 - 1, SledRing1 + 1))
+    """Its top face lies on the tube's top wall, where the clamp pulls it: that is its place in the drawing. The play is
+    all at the bottom and the sides."""
+    h, w, top = P["SledHalf"], P["SledWall"], P["CamSquare"]
+    s = Box(-top, h, -h, h, SledRing0, SledRing1)
+    s = s.cut(Box(-top + P["SledBar"], h - w, -h + w, h - w, SledRing0 - 1, SledRing1 + 1))
     c = B["BoardHolePitch"] / 2.0
     k = P["SledPost"] / 2.0
-    posts = [Box(x - k, x + k, y - k, y + k, BoardBack, SledRing1) for x in (-c, c) for y in (-c, c)]
+    posts = [Box(-top if x < 0 else x - k, x + k, y - k, y + k, BoardBack, SledRing1) for x in (-c, c) for y in (-c, c)]
     s = Fuse(s, *posts)
     u = B["UsbY"] + 4.15 + 1.0                                     # room for the USB header and its plug, either way round
-    tools = [Box(0, B["UsbX"] + 1.65 + 1.0, -u, u, BoardBack - 1, SledRing1 + 1)]
+    tools = [Box(0, B["UsbX"] + 1.65 + 1.0, -u, u, BoardBack - 1, SledRing1 + 1), Box(h - 0.2, h + 1, -h - 1, h + 1, BoardBack - 1, SledRing1 + 1)]
     tools += [Cyl(B["InsertM2Hole"] / 2, 5.0, (x, y, BoardBack - 1)) for x in (-c, c) for y in (-c, c)]
     tools += [Cyl(P["HoleM2"] / 2, 8.0, (x, y, BoardBack - 1)) for x in (-c, c) for y in (-c, c)]
-    tools.append(Cyl(B["InsertM4Hole"] / 2, 8.0, (-h - 1, 0, SledClampR), (1, 0, 0)))
+    tools.append(Cyl(B["InsertM4Hole"] / 2, 8.0, (-top - 1, P["SledClampY"], SledClampR), (1, 0, 0)))
+    r, ri, x, seat = P["FocusPocketR"], B["InsertM4Hole"] / 2, P["FocusX"], FocusSeat()
+    tools += [Cyl(r, P["FocusPocket"] + 1, (x, 0, SledRing1 - P["FocusPocket"])), Cone(ri, r, r - ri, (x, 0, seat)),
+              Cyl(ri, 40, (x, 0, SledRing0 - 1)).common(Box(-30, 30, -30, 30, SledRing0 - 1, seat + 0.01))]
     return Cut(s, *tools)
 
 
 def BuildCap():
     h, q = P["CamHalf"], P["CamSquare"] - 0.2
-    s = Fuse(Box(-h, h, -h, h, CamEnd, CamEnd + 3.0), Box(-q, q, -q, q, CamEnd - 4.0, CamEnd))
+    top = CamEnd + 3.0
+    s = Fuse(Box(-h, h, -h, h, CamEnd, top), Box(-q, q, -q, q, CamEnd - 4.0, CamEnd))
     tools = [Box(q - 9.0, h + 1, -3.0, 3.0, CamEnd - 5, CamEnd + 4)]               # cable notch at the lower edge
     for x, y in CapScrews():
         tools += [Cyl(P["HoleM2"] / 2, 20, (x, y, CamEnd - 10)), Cyl(3.0, 6.0, (x, y, CamEnd - 6.0))]
+    x = P["FocusX"]
+    tools += [Cyl(P["HoleM4"] / 2, 20, (x, 0, CamEnd - 10)), Cyl(P["FocusPocketR"], P["CapPocket"] + 1, (x, 0, CamEnd - 5.0))]
+    for i in range(P["FocusMarks"]):                               # V grooves around the focus screw: they print face down
+        g = PrismX([(-0.6, top + 0.1), (0.6, top + 0.1), (0, top - 0.5)], 4.5, 8.0)
+        g.rotate(V(0, 0, 0), V(0, 0, 1), 360.0 * i / P["FocusMarks"])
+        tools.append(Moved(g, (x, 0, 0)))
     return Cut(s, *tools)
 
 
@@ -469,11 +505,11 @@ def BuildBase():
     r, n, x0 = P["LaserWallR"], P["WallN"], P["WallStart"]
     a, b = ArmPoint("laser", n, r), ArmPoint("laser", -P["ArmHalf"], r)
     topAt = (x0 * CosI + n) / SinI                                 # the line X = n above the arm's axis, at |x| = WallStart
-    xEnd = -(r - CosI * 26.0) / SinI                               # the end line's x at z = 26
+    xEnd = WallEnds()[0]                                           # the end line's x at z = 26
     laser = [(-x0, top - 1), (xEnd, top - 1), (xEnd, 26.0), b, a, (-x0, topAt)]
     r = P["CamWallR"]
     a, b = ArmPoint("camera", -n, r), ArmPoint("camera", P["CamHalf"], r)
-    cam = [(x0, top - 1), (b[0] + 4, top - 1), (b[0] + 4, b[1] - 4 * SinI / CosI * 0 - 6), b, a, (x0, topAt)]
+    cam = [(x0, top - 1), (b[0] + 4, top - 1), (b[0] + 4, b[1] - 6), b, a, (x0, topAt)]
     solids = []
     for y0, y1 in ((w0, w1), (-w1, -w0)):
         solids += [PrismY(laser, y0, y1), PrismY(cam, y0, y1), Box(-P["PostX"], P["PostX"], y0, y1, top - 1, P["PostTop"])]
@@ -481,17 +517,18 @@ def BuildBase():
     _, px, pz = TiltContact()
     ct = pz - 0.3
     y0 = P["TiltY"] - 6.6
-    solids.append(PrismX([(y0, ct), (w0 + 1, ct), (w0 + 1, ct - 3 - (w0 + 1 - y0) * 1.02), (y0, ct - 3)], px - 9, px + 9))
+    solids.append(PrismX([(y0, ct), (w0 + 1, ct), (w0 + 1, ct - 3 - (w0 + 1 - y0) * 1.02), (y0, ct - 3)], px - 9, px + 5))         # short toward the spot, where the arm comes down
     s = Fuse(s, *solids)
     tools = [Cyl(P["PinPress"] / 2, 2 * w1 + 4, (0, -w1 - 2, 0), (0, 1, 0)),
              Cyl(P["PinPress"] / 2, P["PinL"] + 0.4, (px, y0 + 0.4, pz), (0, 1, 0)),
              Box(px - P["PinPress"] / 2, px + P["PinPress"] / 2, y0 + 0.4, y0 + 0.8 + P["PinL"], pz, ct + 1)]
-    # Lock slots, square to the arm at LockR
+    # Lock slot, square to the arm at LockR
     e = P["LockR"] * math.radians(P["TiltDeg"]) + 0.8
     for y in (-w1 - 1, w0 - 1):
         slot = Box(-e, e, y, y + P["WallT"] + 2, P["LockR"] - P["HoleM4"] / 2, P["LockR"] + P["HoleM4"] / 2)
         slot = slot.fuse([Cyl(P["HoleM4"] / 2, P["WallT"] + 2, (x, y, P["LockR"]), (0, 1, 0)) for x in (-e, e)])
-        tools.append(Place(slot, "laser"))
+        if y > 0:                                                  # one lock, at +y (CheckLock says why)
+            tools.append(Place(slot, "laser"))
         for r, x in P["CamPins"]:
             tools.append(Place(Cyl(P["PinPress"] / 2, P["WallT"] + 2, (x, y, r), (0, 1, 0)), "camera"))
         for r, x in P["CamScrews"]:
@@ -511,6 +548,8 @@ def BuildStage():
     out = P["BaseY"] - 1.0
     wings = [Box(x0, x1, -out, out, b, P["WingTop"]), Box(-x1, -x0, -out, out, b, P["WingTop"]),
              Box(-x1, x1, P["WingIn"], out, b, P["WingTop"]), Box(-x1, x1, -out, -P["WingIn"], b, P["WingTop"])]
+    r0, r1 = P["RidgeY"]                                           # ridges outside the hood's foot: they stop light under it
+    wings += [Box(xa, xb, ya, yb, b, P["RidgeTop"]) for xa, xb in ((x0, P["RidgeX"]), (-P["RidgeX"], -x0)) for ya, yb in ((r0, r1), (-r1, -r0))]
     s = Fuse(s, *wings)
     # The channel between the guides goes through the wings
     tools = [Box(-P["StageL"] - 1, P["StageL"] + 1, -P["GuideHalf"], P["GuideHalf"], seat, 5),
@@ -523,7 +562,7 @@ def BuildStage():
 
 
 def BuildHood():
-    y0, y1, z0 = P["HoodIn"], P["HoodIn"] + P["HoodT"], 0.0
+    y0, y1, z0 = P["HoodIn"], P["HoodIn"] + P["HoodT"], P["HoodLow"]
     top = P["PostTop"] + 0.2
     solids = [Box(-P["RoofX"], P["RoofX"], -y1, y1, top, top + P["RoofT"])]
     for sgn in (-1, 1):
@@ -534,7 +573,20 @@ def BuildHood():
             c, d = sorted((sgn * (y0 - 3.0), sgn * (y0 + 0.5)))
             solids.append(Box(u0, u1, c, d, 6.0, top + 0.5))
     s = Fuse(*solids)
-    return Cut(s, Box(-3.0, 3.0, -y1 - 1, y1 + 1, -1.0, 3.0))      # clear of the tilt pins' ends
+    return Cut(s, Box(-3.0, 3.0, -y1 - 1, y1 + 1, z0 - 1, 3.0))      # clear of the tilt pins' ends
+
+
+def BuildGate():
+    """An end gate as it stands at the camera's end, its plate from x = 0 outward."""
+    s = Box(0, P["GateT"], -P["GateY"], P["GateY"], P["BaseTop"], P["GateTop"])
+    a, b = P["GateLipY"]
+    lips = [Box(-P["GateLip"], 1, y0, y1, P["BaseTop"], P["GateLipTop"]) for y0, y1 in ((a, b), (-b, -a))]
+    return Fuse(s, *lips)
+
+
+def WallEnds():
+    """x of the walls' outer ends near the base: the laser's side and the camera's side."""
+    return -(P["LaserWallR"] - CosI * 26.0) / SinI, ArmPoint("camera", P["CamHalf"], P["CamWallR"])[0] + 4.0
 
 
 # ---------------------------------------------------------------- bought parts as reference solids
@@ -590,9 +642,9 @@ def Screws():
         out.append(dict(Name=name, Frame=frame, Size=size, Length=length, P=V(*p), D=V(*d), InsertAt=insertAt,
                         Parts=parts, Washer=washer))
     h, w1 = P["ArmHalf"], WallOut
+    Add("Lock screw", "laser", 4, 12.0, (0, w1 + 0.8, P["LockR"]), (0, -1, 0), w1 + 0.8 - h, None, 0.8)
     for sgn in (-1, 1):
         s = "+y" if sgn > 0 else "-y"
-        Add("Lock screw " + s, "laser", 4, 12.0, (0, sgn * (w1 + 0.8), P["LockR"]), (0, -sgn, 0), w1 + 0.8 - h, None, 0.8)
         for i, (r, x) in enumerate(P["CamScrews"]):
             Add("Camera arm screw %d %s" % (i + 1, s), "camera", 4, 12.0, (x, sgn * w1, r), (0, -sgn, 0), w1 - P["CamHalf"])
     x, _, _ = TiltContact()
@@ -615,8 +667,9 @@ def Screws():
     rL = B["LaserD"] / 2.0
     Add("Laser lock", "laser", 2, 8.0, (rL + 8.0, 0, LaserLockR()), (-1, 0, 0), rL + 8.0 - (P["TubeR"] - 0.4))
     Add("Collar screw", "laser", 2, 12.0, (rL + 12.0, 0, CollarR0 + P["CollarT"] / 2), (-1, 0, 0), rL + 12.0 - P["CollarR"])
-    Add("Sled clamp", "camera", 4, 10.0, (-P["CamHalf"] - 0.8, 0, SledClampR), (1, 0, 0),
-        P["CamHalf"] + 0.8 - P["SledHalf"], None, 0.8)
+    Add("Sled clamp", "camera", 4, 10.0, (-P["CamHalf"] - 0.8, P["SledClampY"], SledClampR), (1, 0, 0),
+        P["CamHalf"] + 0.8 - P["CamSquare"], None, 0.8)
+    Add("Focus screw", "camera", 4, P["FocusL"], (P["FocusX"], 0, CamEnd + 3.0), (0, 0, -1), CamEnd + 3.0 - FocusSeat())
     c = B["BoardHolePitch"] / 2.0
     for i, (xx, y) in enumerate([(x, y) for x in (-c, c) for y in (-c, c)]):
         Add("Board screw %d" % (i + 1), "camera", 2, 6.0, (xx, y, BoardFront - 0.3), (0, 0, 1), 0.3 + B["BoardT"],
@@ -629,7 +682,7 @@ def Screws():
     return out
 
 
-Adjusters = ("Lock screw", "Tilt screw", "Polarizer lock", "Laser lock", "Collar screw", "Sled clamp", "Stage screw")
+Adjusters = ("Lock screw", "Tilt screw", "Polarizer lock", "Laser lock", "Collar screw", "Sled clamp", "Focus screw", "Stage screw")
 
 
 def ScrewSolid(s):
@@ -682,6 +735,16 @@ def Springs(dz=0.0):
     return out
 
 
+def FocusSpringL(sled=0.0):
+    return CamEnd - 4.0 + P["CapPocket"] - (SledRing1 - P["FocusPocket"]) - sled
+
+
+def FocusSpring(sled=0.0):
+    L, r = FocusSpringL(sled), B["SpringOD"] / 2
+    p = (P["FocusX"], 0, SledRing1 - P["FocusPocket"] + sled)
+    return Cyl(r, L, p).cut(Cyl(r - B["SpringWire"], L, p))
+
+
 # ---------------------------------------------------------------- the model
 
 def BuildAll():
@@ -693,6 +756,12 @@ def BuildAll():
                     ("CameraSled", "camera", BuildSled()), ("CameraCap", "camera", BuildCap()), ("Stage", None, BuildStage()),
                     ("Hood", None, BuildHood())):
         m[n] = (f, "print", s)
+    left, right = WallEnds()
+    g = BuildGate()
+    m["GateRight"] = (None, "print", Moved(g, (right + 0.2, 0, 0)))
+    g = g.copy()
+    g.rotate(V(0, 0, 0), V(0, 0, 1), 180)
+    m["GateLeft"] = (None, "print", Moved(g, (left - 0.2, 0, 0)))
     half = P["ShimTotal"] / 2.0
     a = BuildShim(1.0)
     a.translate(V(0, 0, PocketR))
@@ -723,7 +792,8 @@ def BuildAll():
         m[n] = (fr, "kit", s)
     for n, s in Springs():
         m[n] = (None, "kit", s)
-    return m
+    m["Focus spring"] = ("camera", "kit", FocusSpring())
+    return {n: (f, k, One(s)) for n, (f, k, s) in m.items()}
 
 
 def Moved(s, v):
@@ -732,7 +802,7 @@ def Moved(s, v):
     return s
 
 
-SledGroup = ("CameraSled", "CameraBoard", "LensHolder", "CameraLens", "LensSpacer", "Board screw", "Sled clamp")
+SledGroup = ("CameraSled", "CameraBoard", "LensHolder", "CameraLens", "LensSpacer", "Board screw", "Sled clamp", "Focus screw insert")
 StageGroup = ("Stage", "SlideLeft", "SlideRight", "CoverGlass")
 
 
@@ -752,6 +822,8 @@ def World(m, tilt=0.0, stage=0.0, sled=0.0):
         out[n] = w
     if stage:
         out.update(dict(Springs(stage)))
+    if sled:
+        out["Focus spring"] = Place(FocusSpring(sled), "camera")
     if tilt:                                                       # the tilt screw turns to stay on its pin
         s = [q for q in Screws() if q["Name"] == "Tilt screw"][0]
         s = dict(s, P=s["P"] + V(TiltScrewMove(tilt), 0, 0))
@@ -912,8 +984,8 @@ def CheckStates(m, log):
     log.Say(not bad, "nominal: no two of the %d solids overlap%s" % (len(w0), "" if not bad else ": " + "; ".join(bad)))
     ctl = Overlap(Moved(w0["LaserArm"], (3, 0, 0)), w0["Base"]) + Overlap(Moved(w0["LaserArm"], (0, 1, 0)), w0["Base"])
     log.Say(ctl > 1.0, "control: the laser arm moved by 3 along x and by 1 along y does overlap (%.0f mm^3)" % ctl)
-    ctl = Moved(w0["LaserArm"], (0, 0, -4))
-    log.Say(min(Overlap(ctl, w0["Stage"]), 1.0) >= 1.0, "control: the laser arm lowered by 4 hits the stage")
+    ctl = Moved(w0["LaserArm"], (0, 0, -8))
+    log.Say(min(Overlap(ctl, w0["Stage"]), 1.0) >= 1.0, "control: the laser arm lowered by 8 hits the stage")
 
 
 def CheckMoves(m, tilts, log):
@@ -948,6 +1020,71 @@ def CheckMoves(m, tilts, log):
                 "" if not blocked else ": " + ", ".join(blocked)))
 
 
+def CheckLock(m, log):
+    """Tightening the lock must not turn the arm. A right-hand screw drags its insert, and so the arm, about the drive
+    direction. At +y that turns the arm down onto the tilt screw, which stops it; a lock at -y would lift the arm."""
+    w = World(m)
+    s = [q for q in Screws() if q["Name"] == "Lock screw"][0]
+    u = V(-SinI, 0, CosI)
+    move = s["D"].cross(u)                                         # how the arm's far end moves
+    log.Say(move.z < -0.1, "lock at %sy: tightening pushes the laser arm down onto its tilt screw, not off it" % ("+" if s["P"].y > 0 else "-"))
+    play = P["WallIn"] - P["ArmHalf"]
+    pulled = {n: Moved(w[n], (0, play - 0.01, 0)) for n in ("LaserArm", "LaserTail")}
+    bad = [n for a in pulled for n in w if m[n][0] != "laser" and Overlap(pulled[a], w[n]) > 0.01]
+    side = [f for f in w["LaserArm"].Faces if abs(f.BoundBox.YMin - P["ArmHalf"]) < 1e-6 and abs(f.BoundBox.YMax - P["ArmHalf"]) < 1e-6]
+    log.Say(not bad and len(side) >= 1, "it pulls the arm %.1f mm along the pins, flat against the +y post and wall: nothing else is touched, and the angle stays%s" % (
+        play, "" if not bad else "; hits " + ", ".join(sorted(set(bad)))))
+
+
+def CheckFocus(m, log):
+    step = P["FocusPitch"] / P["FocusMarks"]
+    log.Say(step <= 0.1, "focus: the M4 screw in the cap moves the sled %.1f mm per turn against a spring, so without backlash; the cap has %d marks "
+            "around it, %.2f mm apart in focus. The cap stays on" % (P["FocusPitch"], P["FocusMarks"], step))
+    L = [FocusSpringL(d) for d in (-P["SledTravel"], P["SledTravel"])]
+    solid = (B["SpringLaps"] + 1) * B["SpringWire"]
+    k = B["SpringG"] * B["SpringWire"] ** 4 / (8 * (B["SpringOD"] - B["SpringWire"]) ** 3 * (B["SpringLaps"] - 2))
+    f = [k * (B["SpringFree"] - x) for x in L]
+    log.Say(L[1] > solid + 1.0 and f[0] > 2.0, "its spring is %.1f to %.1f long (solid %.1f) and pushes %.1f to %.1f N: an ESTIMATE from the kit's label" % (
+        L[1], L[0], solid, f[0], f[1]))
+    sled, arm = m["CameraSled"][2], m["CameraArm"][2]
+    faces = [q for q in sled.Faces if abs(q.BoundBox.XMin + P["CamSquare"]) < 1e-6 and abs(q.BoundBox.XMax + P["CamSquare"]) < 1e-6]
+    long = max(q.BoundBox.ZMax for q in faces) - min(q.BoundBox.ZMin for q in faces)
+    log.Say(long >= 20.0 and Overlap(sled, arm) < 0.01 and Gap(sled, arm, 1.0) < 1e-6,
+            "the clamp pulls the sled across its travel, onto the tube's top wall; it lies there on %.0f mm of length, in its drawn place" % long)
+    c = [q for q in Screws() if q["Name"] == "Sled clamp"][0]
+    move = c["D"].cross(V(P["FocusX"], 0, SledClampR) - V(P["FocusX"], c["P"].y, SledClampR))
+    log.Say(move.z < -1.0, "tightening the clamp drags the sled toward the spot at the focus screw, which holds it there: snug the clamp, focus, then "
+            "tighten it while watching the picture. By design only; to be tried on the first print")
+
+
+def CheckAim(log):
+    """How far the lens's axis can pass from the pins' axis, across the lines and square to the view."""
+    r, x = zip(*P["CamPins"])
+    span = math.hypot(r[1] - r[0], x[1] - x[0])
+    gain = 1 + 2 * math.hypot(r[0], x[0]) / span                   # both pin places wrong in the worst directions
+    parts = (("printed pin holes, 0.10 at each pin", 0.10 * gain), ("play of the camera arm on its pins, %.2f" % ((P["PinSlip"] - P["PinD"]) / 2),
+              (P["PinSlip"] - P["PinD"]) / 2 * gain),
+             ("tube wall and sled, 0.10", 0.10), ("board on its M2 screws, holes %.1f" % B["BoardHoleD"], (B["BoardHoleD"] - 2.0) / 2),
+             ("lens holder on the board, 0.10", 0.10), ("lens in its thread, 0.05", 0.05),
+             ("lens tilt, the sled's four posts 0.10 out of flat over %.0f" % B["BoardHolePitch"], 0.10 / B["BoardHolePitch"] * ObjDist),
+             ("lens tilt, spacer and holder 0.05 out of parallel over %.1f" % B["HolderSide"], 0.05 / B["HolderSide"] * ObjDist))
+    worst, rss = sum(v for _, v in parts), math.sqrt(sum(v * v for _, v in parts))
+    log.Note("Lens axis against the spot, across the lines (nominal 0; every error here is ASSUMED until parts are measured)")
+    for n, v in parts:
+        log.Note("       +-%.2f  %s" % (v, n))
+    reach = 2 * SinI * P["StageUp"]
+    top = sorted(parts, key=lambda q: -q[1])[:3]
+    log.Note("       largest shares: " + "; ".join(n for n, _ in top))
+    log.Say(rss <= reach, "sum of ASSUMED errors: +-%.2f as a root sum of squares, +-%.2f with all at their worst. THE PRINTS DO NOT HOLD THE WANTED 0.5: center the "
+            "lines with the stage height, which moves them %.2f mm per mm (%.2f with the %.1f up, %.2f with the %.1f down): %s the worst case" % (
+                rss, worst, 2 * SinI, reach, P["StageUp"], 2 * SinI * P["StageDown"], P["StageDown"], "enough for" if reach >= worst else "NOT enough for"))
+    log.Note("       the laser's pointing moves the lines by up to %.2f more. Center first, then focus: the stage also moves the lines %.2f mm" % (
+        B["LaserPointingMrad"] / 1000.0 * CylF, abs(CosI ** 2 - SinI ** 2) / CosI))
+    log.Note("       per mm along the view. The picture's middle is not the lens's axis: a sensor 0.15 off behind the lens puts them %.2f mm" % (
+        0.15 * ObjDist / ImgDist))
+    log.Note("       apart on the film")
+
+
 def CheckSled(m, log):
     w0 = World(m)
     sled = {n for n in m if InGroup(n, SledGroup)}
@@ -957,11 +1094,19 @@ def CheckSled(m, log):
         g = min(Gap(w[a], w["CameraArm"], 3.0) for a in ("CameraBoard", "LensHolder", "CameraLens"))
         log.Say(not bad and g >= 1.0, "sled %+.0f: no overlap, board, holder and lens at least %.2f from the arm%s" % (
             d, g, "" if not bad else "; " + "; ".join(bad)))
-    # samples slide in from either end
-    path = Box(-260, 260, -B["SlideW"] / 2 - 0.2, B["SlideW"] / 2 + 0.2, 0.05, B["SlideTMax"] - B["SlideT"] + SlabMm + 0.8)
-    hit = [n for n, s in w0.items() if m[n][1] != "sample" and Overlap(path, s) > 1e-3]
-    log.Say(not hit, "a slide with a sample up to %.1f high slides in along x from either end under both arms%s" % (
-        SlabMm + 0.8, "" if not hit else ": hits " + ", ".join(hit)))
+    # samples: slides of either width, from either end, with the end gates off
+    top = B["SlideTMax"] - B["SlideT"] + SlabMm + 0.8
+    side = max(B["SlideW"] / 2, P["GuideHalf"])                    # a narrow slide may lie against either guide
+    for t in (-P["TiltDeg"], P["TiltDeg"]):
+        for dz in (-P["StageDown"], P["StageUp"]):
+            w = World(m, t, dz)
+            path = Box(-260, 260, -side, side, -B["SlideT"] + 0.05 + dz, top + dz)
+            hit = [n for n, s in w.items() if m[n][1] != "sample" and not n.startswith("Gate") and Overlap(path, s) > 1e-3]
+            near = min(Gap(path, w[n], 9.0) for n in ("LaserArm", "Tilt pin +y", "Tilt pin -y", "Base", "CameraArm"))
+            log.Say(not hit and near >= 1.0, "tilt %+.0f, stage %+.1f: slides 25 and 26 wide with a sample up to %.1f high pass along the whole stage, so also "
+                    "at any spot on it; %.2f to the nearest of pins, posts and arms%s" % (t, dz, top, near, "" if not hit else ": hits " + ", ".join(hit)))
+    span = P["StageL"] - B["SlideL"] / 2
+    log.Say(span >= 10.0, "a single slide moves %.0f mm each way from the middle with its whole length on the stage: five spots 2 mm apart need 4" % span)
     under = Box(-P["SlipGap"] / 2 + 0.01, P["SlipGap"] / 2 - 0.01, -B["SlipSide"] / 2, B["SlipSide"] / 2, P["StageBottom"] + 2.5, -0.01)
     well = Box(-P["SlipGap"] / 2 + 0.01, P["SlipGap"] / 2 - 0.01, -P["WellY"] + 0.1, P["WellY"] - 0.1, P["StageBottom"] + 3, -0.01)
     log.Say(Overlap(well, w0["Stage"]) < 1e-3 and under.common(w0["CoverGlass"]).Volume < 1e-6,
@@ -969,6 +1114,9 @@ def CheckSled(m, log):
     up = [Moved(w0["Hood"], (0, 0, dz)) for dz in (5, 20, 50)]
     bad = [n for n, s in w0.items() if n != "Hood" and any(Overlap(u, s) > 0.01 for u in up)]
     log.Say(not bad, "the hood lifts straight off%s" % ("" if not bad else ": hits " + ", ".join(bad)))
+    for n, d in (("GateLeft", -1), ("GateRight", 1)):
+        bad = [k for k, s in w0.items() if k != n and any(Overlap(Moved(w0[n], (d * a, 0, 0)), s) > 0.01 for a in (2, 6, 12, 30))]
+        log.Say(not bad, "%s slides off outward%s" % (n, "" if not bad else ": hits " + ", ".join(bad)))
     # assembly order: each arm goes straight down between its walls before its pins, the stage screws and the hood
     kit = {n for n in m if m[n][1] == "kit"}
     for arm, there in (("LaserArm", ("Base", "Stage", "Tilt screw seat pin")), ("CameraArm", ("Base", "Stage", "Tilt screw seat pin", "LaserArm"))):
@@ -990,6 +1138,8 @@ def CheckScrews(m, log):
         elif s["Name"].startswith("Stage screw"):
             moves = [P["StageUp"], -P["StageDown"]]                # up: the head rises with the stage
         eng = min(min(b, s["Length"] - mv) - max(a, -mv) for mv in moves)
+        if s["Name"] == "Focus screw":                             # here the insert moves, with the sled
+            eng = min(min(b - d, s["Length"]) - (a - d) for d in (-P["SledTravel"], P["SledTravel"]))
         # the head and its key come straight in along the axis
         hd, hh = HeadM[s["Size"]]
         d = V(-s["D"].x, -s["D"].y, -s["D"].z)
@@ -1033,56 +1183,84 @@ def Triangles(shape, tol):
 
 
 def Escapes(tris, origin, dirs):
-    """Indices of the rays from origin that hit no triangle (Moller and Trumbore)."""
+    """Indices of the rays from origin that hit no triangle (Moller and Trumbore). Rays go in bundles; each bundle meets
+    only the triangles whose bounding sphere, seen from the origin, comes near it."""
     import numpy as np
-    v0, e1, e2 = tris[:, 0], tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
-    s = np.array(origin) - v0
-    q = np.cross(s, e1)
-    t2 = (e2 * q).sum(1)
+    o = np.array(origin)
+    c = tris.mean(1) - o
+    rad = np.linalg.norm(tris - tris.mean(1)[:, None], axis=2).max(1)
+    dist = np.linalg.norm(c, axis=1)
+    half = np.where(dist > rad, np.arcsin(np.clip(rad / np.maximum(dist, 1e-9), 0, 1)), math.pi)
+    unit = c / np.maximum(dist, 1e-9)[:, None]
+    el = np.degrees(np.arcsin(np.clip(dirs[:, 2], -1, 1)))
+    az = np.degrees(np.arctan2(dirs[:, 1], dirs[:, 0]))
+    keys = {}
+    for i, k in enumerate(zip((el // 10).astype(int), (az // 10).astype(int))):
+        keys.setdefault(k, []).append(i)
     out = []
-    for i, d in enumerate(dirs):
-        h = np.cross(d, e2)
-        det = (e1 * h).sum(1)
+    for idx in keys.values():
+        d = dirs[idx]
+        mid = d.mean(0)
+        mid = mid / np.linalg.norm(mid)
+        cone = np.arccos(np.clip(d @ mid, -1, 1)).max() + 1e-6
+        t = tris[np.arccos(np.clip(unit @ mid, -1, 1)) <= half + cone]
+        v0, e1, e2 = t[:, 0], t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]
+        s = o - v0
+        q = np.cross(s, e1)
+        h = np.cross(d[:, None, :], e2[None, :, :])                # rays x triangles x 3
+        det = (e1[None] * h).sum(2)
         ok = np.abs(det) > 1e-12
         inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
-        u = inv * (s * h).sum(1)
-        v = inv * (q @ d)
-        t = inv * t2
-        if not np.any(ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-3)):
-            out.append(i)
-    return out
+        u = inv * (s[None] * h).sum(2)
+        v = inv * (d @ q.T)
+        r = inv * (e2 * q).sum(1)[None]
+        hit = (ok & (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9) & (r > 1e-3)).any(1)
+        out += [i for i, x in zip(idx, hit) if not x]
+    return sorted(out)
+
+
+def Sphere(step, seed):
+    """Directions over the whole sphere, about step degrees apart, each moved at random inside its cell."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    out = []
+    for e in np.arange(-90.0 + step / 2, 90.0, step):
+        n = max(3, int(round(360.0 * math.cos(math.radians(e)) / step)))
+        ee = np.radians(e + step * (rng.random(n) - 0.5))
+        aa = 2 * math.pi * (np.arange(n) + rng.random(n)) / n
+        out.append(np.stack([np.cos(ee) * np.cos(aa), np.cos(ee) * np.sin(aa), np.sin(ee)], 1))
+    return np.concatenate(out)
 
 
 def CheckLight(m, tilts, log):
     import numpy as np
-    log.Note("Stray light (rays from the spot to every side, against the solids' meshes)")
-    dirs, elev = [], []
-    for e in np.arange(1.0, 90.0, 2.0):
-        n = max(8, int(round(150 * math.cos(math.radians(e)))))
-        for k in range(n):
-            a = 2 * math.pi * (k + 0.5 * (int(e) // 2 % 2)) / n
-            dirs.append((math.cos(math.radians(e)) * math.cos(a), math.cos(math.radians(e)) * math.sin(a), math.sin(math.radians(e))))
-            elev.append(e)
-    dirs = np.array(dirs)
+    log.Note("Stray light: straight rays from the line to every side, against the solids' meshes. The glass counts as clear")
+    dirs = Sphere(1.0, 558)
+
+    def Mesh(w, without=()):
+        return np.concatenate([Triangles(s, 0.2) for n, s in w.items() if m[n][1] != "sample" and n not in without])
+
+    def Where(i):
+        d = dirs[i]
+        return "elevation %.0f azimuth %.0f" % (math.degrees(math.asin(d[2])), math.degrees(math.atan2(d[1], d[0])))
     for t in tilts:
-        w = World(m, t)
-        tris = np.concatenate([Triangles(s, 0.2) for n, s in w.items() if m[n][1] != "sample"])
-        worst, count = 0.0, 0
-        where = set()
-        for y in (-BeamD / 2, 0.0, BeamD / 2):
-            for i in Escapes(tris, (0.0, y, 0.3), dirs):
-                count += 1
-                worst = max(worst, elev[i])
-                if elev[i] > P["EscapeDeg"]:
-                    where.add((int(elev[i]), int(math.degrees(math.atan2(dirs[i][1], dirs[i][0])))))
-        log.Say(worst <= P["EscapeDeg"], "tilt %+.0f: of %d rays above the horizon, %d get out, none above %.0f deg of elevation (highest %.0f)%s" % (
-            t, 3 * len(dirs), count, P["EscapeDeg"], worst, "" if not where else "; " + str(sorted(where)[:12])))
+        for dz in (-P["StageDown"], P["StageUp"]):
+            tris = Mesh(World(m, t, dz))
+            out = []
+            for y in (-BeamD / 2, 0.0, BeamD / 2):
+                out += Escapes(tris, (0.0, y, 0.02), dirs)
+            log.Say(not out, "tilt %+.0f, stage %+.1f: of %d rays, about 1 deg apart, none gets out with the hood, the end gates and the camera cap on%s" % (
+                t, dz, 3 * len(dirs), "" if not out else ": %d do, at %s" % (len(out), "; ".join(Where(i) for i in out[::max(1, len(out) // 12)]))))
         if t == 0:
-            noHood = np.concatenate([Triangles(s, 0.2) for n, s in w.items() if m[n][1] != "sample" and n != "Hood"])
-            c = [elev[i] for i in Escapes(noHood, (0.0, 0.0, 0.3), dirs)]
-            log.Say(bool(c) and max(c) > 60, "control: without the hood %d of %d rays get out, up to %.0f deg" % (len(c), len(dirs), max(c or [0])))
-    log.Note("       light below %.0f deg can leave at the stage's two open ends, where the slides go in: keep the fixture below eye" % P["EscapeDeg"])
-    log.Note("       level, and never switch the laser on without the hood and the camera arm's cap")
+            for d in (-P["SledTravel"], P["SledTravel"]):
+                out = Escapes(Mesh(World(m, sled=d)), (0.0, 0.0, 0.02), dirs)
+                log.Say(not out, "sled %+.0f: none of %d rays gets out%s" % (d, len(dirs), "" if not out else ": %d do, at %s" % (
+                    len(out), "; ".join(Where(i) for i in out[::max(1, len(out) // 12)]))))
+            w = World(m)
+            for off in (("Hood",), ("GateLeft",), ("GateRight",), ("CameraCap", "CameraBoard", "CameraSled", "LensHolder", "CameraLens", "LensSpacer")):
+                n = len(Escapes(Mesh(w, off), (0.0, 0.0, 0.02), dirs))
+                log.Say(n > 0, "control: without %s, %d of %d rays get out" % (off[0] + (" and the camera behind it" if len(off) > 1 else ""), n, len(dirs)))
+    log.Note("       a gap narrower than the rays' spacing can be missed. LASER OFF before the hood, a gate or the cap comes off")
 
 
 def Overhangs(shape):
@@ -1114,7 +1292,7 @@ def Overhangs(shape):
 def PrintPose(shape, flip):
     s = shape.copy()
     if flip:
-        s.rotate(V(0, 0, 0), V(1, 0, 0), 180)
+        s.rotate(V(0, 0, 0), V(1, 0, 0), 180) if flip is True else s.rotate(V(0, 0, 0), V(0, 1, 0), flip)
     b = s.optimalBoundingBox()
     s.translate(V(-b.Center.x, -b.Center.y, -b.ZMin))
     return s
@@ -1125,7 +1303,8 @@ def PrintParts(m):
     out["Shim05"], out["Shim10"] = BuildShim(0.5), BuildShim(1.0)
     for t in P["SpacerHeights"]:
         out["Spacer%d" % t] = BuildSpacer(float(t))
-    return {n: PrintPose(out[n], n in Flipped) for n in PartFiles}
+    out["Gate"] = BuildGate()
+    return {n: PrintPose(out[n], 90.0 if n == "Gate" else n in Flipped) for n in PartFiles}
 
 
 def CheckPrints(parts, log):
@@ -1149,9 +1328,10 @@ def CheckStanding(m, log):
     w = World(m)
     mass, x = 0.0, 0.0
     for n, s in w.items():
-        g = s.Volume / 1000 * dens[m[n][1]]
-        mass += g
-        x += g * s.CenterOfMass.x
+        for q in s.Solids:
+            g = q.Volume / 1000 * dens[m[n][1]]
+            mass += g
+            x += g * q.CenterOfMass.x
     # worst case: hollow base, so count its mass at a third
     b = w["Base"].Volume / 1000 * dens["print"]
     x2, m2 = x - b * w["Base"].CenterOfMass.x * 2 / 3, mass - b * 2 / 3
@@ -1164,12 +1344,15 @@ def CheckScales(log):
     log.Note("Scales")
     step = P["MarkMain"] - P["MarkVernier"]
     log.Say(abs(step - 0.5) < 1e-9 and abs(P["VernierN"] * P["MarkVernier"] - (P["VernierN"] - 1) * P["MarkMain"]) < 1e-9,
-            "polarizer: marks every %.0f deg (%.1f mm at the rim), vernier of %d over %.0f deg reads %.1f deg" % (
-                P["MarkMain"], math.radians(P["MarkMain"]) * P["WheelR"], P["VernierN"], P["VernierN"] * P["MarkVernier"], step))
+            "polarizer: marks every %.0f deg on the wheel's flat rear face, a vernier of %d over %.0f deg on the tail's flat lip: %.1f deg per step" % (
+                P["MarkMain"], P["VernierN"], P["VernierN"] * P["MarkVernier"], step))
+    log.Note("       one step is %.2f mm where the two scales meet: read it square on, and take the reading as good to about 0.5 deg until a" % (
+        math.radians(step) * P["ScaleR"]))
+    log.Note("       printed wheel has been checked. A direct mark every 0.5 deg would be as close, too fine for a 0.4 mm nozzle")
+    half = P["VernierN"] * P["MarkVernier"] / 2
     seen = math.degrees(math.acos(P["NotchX"] / P["WheelR"]))
-    log.Say(P["VernierN"] * P["MarkVernier"] / 2 + 3 <= seen, "the notch shows the rim over +-%.0f deg, the vernier needs +-%.1f" % (
-        seen, P["VernierN"] * P["MarkVernier"] / 2))
-    log.Note("       a direct mark every 0.5 deg would be %.2f mm apart at the rim, too fine for a 0.4 mm nozzle" % (math.radians(0.5) * P["WheelR"]))
+    log.Say(half <= seen and P["ScaleSpan"] - half >= 15.0, "the notch shows the wheel's face over +-%.0f deg, the vernier needs +-%.1f; the scale reads "
+            "+-%.1f deg, the study needs 0 to 10" % (seen, half, P["ScaleSpan"] - half))
 
 
 def Report(log):
@@ -1190,7 +1373,7 @@ def Report(log):
             wash[s["Size"]] = wash.get(s["Size"], 0) + 1
     log.Note("  %d x M4 washer, %d x M2 washer" % (wash[4], wash[2]))
     log.Note("  %2d x dowel pin %.0f x %.0f" % (len(Pins()), P["PinD"], P["PinL"]))
-    log.Note("  %2d x spring %.1f x %.0f x %.0f" % (len(P["StageScrews"]), B["SpringWire"], B["SpringOD"], B["SpringFree"]))
+    log.Note("  %2d x spring %.1f x %.0f x %.0f" % (len(P["StageScrews"]) + 1, B["SpringWire"], B["SpringOD"], B["SpringFree"]))
     log.Note("   2 x M2 screw through the board and the lens spacer into the holder: spacer height + about 5 long")
 
 
@@ -1227,11 +1410,12 @@ def Save(m, parts, log):
 
 def Sections(m, parts, log):
     tilts = (-P["TiltDeg"], 0.0, P["TiltDeg"])
-    out = [("optics", lambda: (CheckOptics(m, log), CheckScales(log), CheckStanding(m, log))),
+    out = [("optics", lambda: (CheckOptics(m, log), CheckAim(log), CheckScales(log), CheckStanding(m, log))),
            ("prints", lambda: CheckPrints(parts, log)), ("screws", lambda: CheckScrews(m, log)),
            ("nominal", lambda: CheckStates(m, log))]
     out += [("tilt%d" % i, lambda t=t: CheckMoves(m, (t,), log)) for i, t in enumerate(tilts)]
-    out += [("sled", lambda: CheckSled(m, log)), ("light", lambda: CheckLight(m, tilts, log))]
+    out += [("sled", lambda: (CheckLock(m, log), CheckFocus(m, log), CheckSled(m, log)))]
+    out += [("light%d" % i, lambda t=t: CheckLight(m, (t,), log)) for i, t in enumerate(tilts)]
     return out
 
 
