@@ -94,8 +94,8 @@ def SupplyHeat(amps):
 def Openings():
     """{name: m2} from the generator."""
     cable, wires = [(x1 - x0) * (y1 - y0) for x0, y0, x1, y1 in W.CableSlots], [0.0] * len(W.CableSlots)
-    for slot, cls, _, _, _ in W.SlotWires():
-        wires[slot - 1] += math.pi * W.WireOD[cls] ** 2 / 4
+    for slot, cls, a, b, _ in W.SlotWires():
+        wires[slot - 1] += math.pi * W.WireDia(cls, a, b, slot) ** 2 / 4
     free = [max(0.0, a - w / 0.785) for a, w in zip(cable, wires)]     # round wires laid square fill 78.5 % at most
     out = {"top": W.SlotArea(W.TopVents()), "upper left": W.SlotArea(W.SideVents("Upper side, left")),
            "lower left": W.SlotArea(W.SideVents("Lower side, left")), "supply fans' guards": W.SlotArea(W.PsuVent()[1]),
