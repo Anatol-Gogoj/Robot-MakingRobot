@@ -5,8 +5,9 @@
 # out, and is taken out of the box afterwards.
 #
 # The board's sizes are in tools/psu_board.py and nowhere else. After measuring, edit that one file and run this again.
-# While one size there is ASSUMED, or has no value, every part, model and template says FIT_ONLY_NOT_FOR_USE and the words are engraved in every part. With
-# all sizes MEASURED it writes the trial set (still marked, N0.4_PLA) and the final set (N0.4_PC-FR).
+# While one size there is ASSUMED, or has no value, every part, model and template says FIT_ONLY_NOT_FOR_USE in its name and
+# the parts have the words engraved. With all sizes MEASURED it writes the trial set (still marked, N0.4_PLA) and the final
+# set (N0.4_PC-FR). A run first removes its older files, so a refused board leaves none behind.
 #
 # Run with freecadcmd, never in the GUI:
 #   freecadcmd tools/build_psu_cover.py
@@ -25,8 +26,10 @@
 #                   wires apart from the 24 V wires, and a shelf over each group to tie it to.
 #   hatch           a plate on the hood's right side, four screws from outside, for the capacitor check. It is reached
 #                   through the lower right panel's opening.
-# Order, cord out: the lower module out of the box and the upper one off; V-0 film into the hood; hood down; wires on, FG
-# longer than L and N inside the cover, so that it pulls out last; terminal cover down over the wires; four screws from below.
+# Order, cord out: upper plate off, the mid ring's front right corner bracket out; board in, FG longer than L and N inside
+# the cover, so that it pulls out last; V-0 film into the hood; hood in, terminal cover down over the wires, four screws from
+# below, bracket back. The hatch's pad stands out further than the gap beside the mid ring, so the hood comes down 5 further
+# left (WayIn). The report gives the steps, and the rule "way" measures the gaps on the whole way.
 #
 # Axes. draw_wiring's x runs from the box's front to its back and its y from left to right, z up: that set is left-handed.
 # FreeCAD's is right-handed, so as in tools/build_box_model.py the model's X is that y and its Y is that x. Every helper here
@@ -61,10 +64,12 @@ Fonts = ("C:/Windows/Fonts/arialbd.ttf", "/usr/share/fonts/truetype/dejavu/DejaV
 # wrong number there cannot excuse itself.
 RuleAir, RuleFilmAir, RuleWall, RuleLap, RuleOpen = 10.0, 3.0, 3.0, 10.0, 4.0     # issue 581
 RuleInsert, RuleGap, RuleLow, RuleUnder = 5.0, 2.0, 30.0, 5.0                      # the control box lead, 2026-12-23
-RuleArea = 2800.0                  # mm2 open on each side for one fan (issue 581: 28 cm2)
+RuleArea = 2800.0                  # mm2 open on each side (issue 581: 28 cm2)
 RuleHeightSum = 26.6               # 12 standoff + 1.6 board + 10 air + 3 wall (issue 581)
-RuleFanArea = 1000.0               # mm2 of them straight in front of the fan, which stands 1 mm off
+RuleFanBar = 2.0                   # the bars in front of the fans
+RuleFanArea = 1000.0               # mm2 of them straight in front of each fan, which stands 1 mm off
 RuleAbove, RuleAround = 4.0, 1.0
+FrontBracket = "mid ring corner, front right"      # the one bracket that comes out for the hood
 RuleGroups = 10.0                  # between the mains wires' slots and the 24 V wires' slots
 RuleBridge = 15.0                  # the longest flat bridge a print may have without support
 RuleOverhang = 45.0
@@ -78,7 +83,7 @@ Design = {
     "Wall": B.Wall,
     "FilmLift": 1.5,                                  # plastic over the board's insulating film stands this far off the plate
     "PostH": 8.0, "InsertDeep": 6.0, "HatchInsertDeep": 5.0,
-    "ShelfOut": 9.0, "ShelfT": 3.0, "TieW": 5.5, "TieT": 2.5,
+    "HatchPlug": B.HatchPlug, "ShelfOut": 9.0, "ShelfT": 3.0, "TieW": 5.5, "TieT": 2.5,
 }
 
 
@@ -132,8 +137,8 @@ class Model:
         d.update(design or {})
         self.room = Room()
         self.other = bool(sizes)                                    # not the board that draw_wiring draws
-        if abs(B.WindowFrom - W.Frame) > 0.05 or (B.Board["RingUnder"][1] == B.ASSUMED and abs(B.Value("RingUnder") - W.MidF0 + W.LoDeck) > 0.05):
-            raise ValueError("psu_board has the lower panel's opening at %s to %s, draw_wiring at %.1f to %.1f"
+        if abs(B.WindowFrom - W.Frame) > 0.05 or abs(B.Value("RingUnder") - W.MidF0 + W.LoDeck) > 0.5:
+            raise ValueError("psu_board has the lower panel's opening at %s to %s, draw_wiring at %.1f to %.1f: the drawing must show the real box first"
                              % (B.WindowFrom, B.Value("RingUnder"), W.Frame, W.MidF0 - W.LoDeck))
         self.edge = self.room[1] + B.Around                         # nothing of the cover may stand left of this
         self.caps = list(caps or B.CapPoints)
@@ -206,17 +211,23 @@ class Model:
         (p0, hz0, p1, hz1), (hx0, zo0, hx1, zo1) = g["hatch"]["box"], g["hatch"]["opening"]
         pad = (p0, p1)
         self.hatchOpening = (hx0, zo0, hx1, zo1)
-        self.fan = Bx(*(g["fan"][0] - B.FanSize / 2, g["fan"][1] - B.FanThick / 2, g["fan"][2] - B.FanSize / 2,
-                        g["fan"][0] + B.FanSize / 2, g["fan"][1] + B.FanThick / 2, g["fan"][2] + B.FanSize / 2))
+        a, b = B.FanSize / 2, B.FanThick / 2
+        self.fans = [Bx(f[0] - a, f[1] - b, f[2] - a, f[0] + a, f[1] + b, f[2] + a) for f in g["fans"]]
+        self.bracketOut = FrontBracket
         yo = y1 + B.PadT
         padShape = Prism([(pad[0] - B.PadT, y1 - 0.5, hz0), (pad[0] - B.PadT, y1, hz0), (pad[0], yo, hz0), (pad[1], yo, hz0),
                           (pad[1], y1 - 0.5, hz0)], (0, 0, hz1 - hz0))
         ch = max(0.0, (zo1 - zo0 - RuleBridge + 0.5) / 2)
-        hole = Prism([(hx0, y1 - t - 1, zo0), (hx1 - ch, y1 - t - 1, zo0), (hx1, y1 - t - 1, zo0 + ch), (hx1, y1 - t - 1, zo1 - ch),
-                      (hx1 - ch, y1 - t - 1, zo1), (hx0, y1 - t - 1, zo1)], (0, t + B.PadT + 2, 0))
+
+        def Opening(y, deep, k):
+            """The hatch opening's outline, k smaller all round, from y on over deep."""
+            a, b, e, f, c = hx0 + k, hx1 - k, zo0 + k, zo1 - k, ch + 0.4142 * k - k if ch else 0.0
+            q = [(a, e), (b - c, e), (b, e + c), (b, f - c), (b - c, f), (a, f)] if c > 0 else [(a, e), (b, e), (b, f), (a, f)]
+            return Prism([(p[0], y, p[1]) for p in q], (0, deep, 0))
+        hole = Opening(y1 - t - 1, t + B.PadT + 2, 0.0)
         s = B.HatchScrewIn
         self.hatchScrews = [(px, pz) for px in (pad[0] + s, pad[1] - s) for pz in (hz0 + s, hz1 - s)]
-        hatch = Bx(pad[0], yo, hz0, pad[1], yo + B.HatchT, hz1)
+        hatch = Fuse([Bx(pad[0], yo, hz0, pad[1], yo + B.HatchT, hz1), Opening(yo - d["HatchPlug"], d["HatchPlug"] + 0.5, B.HatchPlay)])
         padHoles = []
         for px, pz in self.hatchScrews:
             hatch = hatch.cut(CylY(px, yo - 1, yo + B.HatchT + 1, pz, 3.4))
@@ -279,9 +290,9 @@ class Model:
         return out
 
     def PrintPose(self, name, shape=None):
-        """A piece as it goes on the bed: the hood on its front wall, the terminal cover on its roof, the hatch on its inside."""
+        """A piece as it goes on the bed: the hood on its front wall, the terminal cover on its roof, the hatch on its outside."""
         s = (shape or self.parts[name]).copy()
-        axis, ang = {"hood": ((1, 0, 0), 90), "terminal cover": ((1, 0, 0), 180), "hatch": ((0, 1, 0), -90)}[name]
+        axis, ang = {"hood": ((1, 0, 0), 90), "terminal cover": ((1, 0, 0), 180), "hatch": ((0, 1, 0), 90)}[name]
         s.rotate(App.Vector(0, 0, 0), App.Vector(*axis), ang)
         b = s.BoundBox
         s.translate(App.Vector(-(b.XMin + b.XMax) / 2, -(b.YMin + b.YMax) / 2, -b.ZMin))
@@ -453,7 +464,7 @@ def Checks(m, only=None):
         Say("joint", ok, "the tongue runs %.1f behind the slit between the pieces, %.0f wanted, open past it: %.2f mm2"
             % (lap, RuleLap, leak))
     if Run("ribs"):
-        least = (1e9, "")
+        least, fanBar = (1e9, ""), 1e9
         for k in slots:
             fs = slots[k]
             for i, a in enumerate(fs):
@@ -461,8 +472,14 @@ def Checks(m, only=None):
                     ba, bb = a.BoundBox, b.BoundBox
                     gap = max(ba.XMin - bb.XMax, bb.XMin - ba.XMax, ba.YMin - bb.YMax, bb.YMin - ba.YMax, ba.ZMin - bb.ZMax,
                               bb.ZMin - ba.ZMax)
-                    least = min(least, (gap, k))
+                    if k == "right":
+                        fanBar = min(fanBar, gap)
+                    else:
+                        least = min(least, (gap, k))
         Say("ribs", least[0] >= RuleWall - 1e-3, "thinnest bar between two openings: %.2f (%s), %.0f wanted" % (least + (RuleWall,)))
+        long_ = max([Dims(f)[1] for f in slots["right"]] or [0.0])
+        Say("ribs", fanBar >= RuleFanBar - 1e-3 and long_ <= 65.0, "thinnest bar in front of the fans, behind the panel's guards: %.2f, %.0f "
+            "wanted, %.0f long, 65 at most" % (fanBar, RuleFanBar, long_))
     if Run("wall"):
         # the same openings must show just under the wall's outer face and just under the depth RuleWall: any other
         # difference is a spot where the wall is thinner than RuleWall
@@ -493,29 +510,34 @@ def Checks(m, only=None):
         off = max(abs(sum(f.Area for f in slots[k]) - m.g["area"][k]) for k in m.g["area"])
         Say("area", off < 1.0, "the areas psu_board gives to the heat calculation are the solids' own, within %.2f mm2" % off)
     if Run("fan"):
-        b = m.fan.BoundBox
+        boxes = [s.BoundBox for s in m.fans]
         f = m.g["fan"]
-        x = (f[0] - B.FanSize / 2, f[0] + B.FanSize / 2)
+        x = (min(b.YMin for b in boxes), max(b.YMax for b in boxes))
         win = W.PanelWindow("Lower side, right")
-        z = (f[2] - B.FanSize / 2 + W.LoDeck, f[2] + B.FanSize / 2 + W.LoDeck)
-        ok = x[0] >= win[0] and x[1] <= win[2] and z[0] >= win[1] and z[1] <= win[3]
+        ok = all(b.YMin >= win[0] and b.YMax <= win[2] and b.ZMin + W.LoDeck >= win[1] and b.ZMax + W.LoDeck <= win[3] for b in boxes)
+        Say("fan", x[0] >= W.Frame + B.FanFromRing - 1e-6 and all(q.YMin - p.YMax >= B.FanGap - 1e-6 for p, q in zip(boxes, boxes[1:])),
+            "%d fans side by side, %.1f apart, the first %.1f behind the front rail" % (len(boxes), B.FanGap, x[0] - W.Frame))
         if hasattr(W, "LowFanAt") and not m.other:
             at = W.LowFanAt()
-            Say("fan", abs(at[0] - f[0]) < 0.05 and abs(at[1] - W.LoDeck - f[2]) < 0.05, "draw_wiring has the fan at the same place, x %.1f, %.1f up"
+            Say("fan", abs(at[0] - f[0]) < 0.05 and abs(at[1] - W.LoDeck - f[2]) < 0.05, "draw_wiring has the fans' middle at the same place, x %.1f, %.1f up"
                 % (at[0], at[1] - W.LoDeck))
-        Say("fan", ok, "the %.0f mm fan at x %.1f to %.1f stands in the lower right panel's opening" % (B.FanSize, x[0], x[1]))
-        gap = min((m.fan.distToShape(s)[0], k) for k, s in m.parts.items())
-        hit = min((BoxGap((x[0], b.XMin, b.ZMin, x[1], b.XMax, b.ZMax), box), n) for n, box in m.Neighbors() if "ring," not in n
-                  or n.startswith("corner"))
-        Say("fan", 0.99 <= gap[0] <= 2.0, "fan to the %s: %.2f, 1 to 2 wanted" % (gap[1], gap[0]))
-        ring = Part.Face(Part.Wire(Part.makeCircle(B.FanHole / 2, P(f[0], y1 - RuleWall / 2, f[2]), App.Vector(1, 0, 0))))
-        seen = ring.common(slots["right"]).Area if slots["right"] else 0.0
-        Say("fan", seen >= RuleFanArea, "slots straight in front of the fan's %.0f mm opening: %.1f cm2, %.0f wanted (psu_board counts %.1f)"
-            % (B.FanHole, seen / 100, RuleFanArea / 100, m.g["fanArea"] / 100))
+        Say("fan", ok, "the %.0f mm fans at x %.1f to %.1f stand in the lower right panel's opening" % (B.FanSize, x[0], x[1]))
+        gaps = [min((q.distToShape(s)[0], k) for k, s in m.parts.items()) for q in m.fans]
+        hit = min((BoxGap((b.YMin, b.XMin, b.ZMin, b.YMax, b.XMax, b.ZMax), box), n) for b in boxes for n, box in m.Neighbors()
+                  if "ring," not in n or n.startswith("corner"))
+        Say("fan", all(0.99 <= q[0] <= 2.0 for q in gaps), "fans to the cover: %s, 1 to 2 wanted" % ", ".join("%.2f (%s)" % q for q in gaps))
+        seen = []
+        for c in m.g["fans"]:
+            ring = Part.Face(Part.Wire(Part.makeCircle(B.FanHole / 2, P(c[0], y1 - RuleWall / 2, c[2]), App.Vector(1, 0, 0))))
+            seen.append(ring.common(slots["right"]).Area if slots["right"] else 0.0)
+        Say("fan", min(seen) >= RuleFanArea and abs(sum(seen) - m.g["fanArea"]) < 20.0, "slots straight in front of each fan's %.0f mm opening: "
+            "%s cm2, %.0f wanted (psu_board counts %.1f in all)" % (B.FanHole, " and ".join("%.1f" % (a / 100) for a in seen), RuleFanArea / 100,
+                                                                    m.g["fanArea"] / 100))
         Say("fan", hit[0] >= 1.0, "fan to the nearest part of the box: %.1f (%s), 1 wanted" % hit)
-        Say("fan", m.fan.distToShape(live)[0] >= RuleAir, "fan to live metal: %.1f, %.0f wanted" % (m.fan.distToShape(live)[0], RuleAir))
-        inFront = max(0.0, min(x[1], m.grille[1]) - max(x[0], m.grille[0]))
-        Say("fan", inFront >= 45.0, "slots in front of %.0f of the fan's %.0f mm width, 45 wanted" % (inFront, B.FanSize))
+        air = min(q.distToShape(live)[0] for q in m.fans)
+        Say("fan", air >= RuleAir, "fans to live metal: %.1f, %.0f wanted" % (air, RuleAir))
+        inFront = min(max(0.0, min(b.YMax, m.grille[1]) - max(b.YMin, m.grille[0])) for b in boxes)
+        Say("fan", inFront >= 45.0, "slots in front of %.0f or more of each fan's %.0f mm width, 45 wanted" % (inFront, B.FanSize))
     if Run("height"):
         part = max(v["PartTop"], v["SinkTop"]) - v["Standoff"] - v["BoardThick"]
         top = max(s.BoundBox.ZMax for s in m.parts.values())
@@ -552,22 +574,10 @@ def Checks(m, only=None):
         Say("neighbors", brk[0] >= RuleAround - 1e-3, "cover to the nearest corner bracket: %.2f (%s), %.0f wanted" % (brk + (RuleAround,)))
         Say("neighbors", not over or min(over)[0] >= RuleAbove, "drawn bracket over the cover: %s, %.0f wanted"
             % ("%.1f higher" % min(over)[0] if over else "none", RuleAbove))
-        # it goes in from above, with the upper module off: hood first, then the terminal cover
-        k9 = 0.9 * RuleAround                                        # the parts grown by that much must stay free
-        lows = Part.makeCompound([Bx(b[0] - k9, b[1] - k9, b[2] - k9, b[3] + k9, b[4] + k9, b[5] + k9) for n, b in near
-                                  if "mid ring" not in n and "upper" not in n])
-        hit = []
-        for dz in (4.0, 12.0, 30.0, 60.0):
-            for k in ("hood", "terminal cover"):
-                p = m.parts[k].copy()
-                p.translate(App.Vector(0, 0, dz))
-                if p.common(lows).Volume > 1e-3:
-                    hit.append("%s at %.0f up" % (k, dz))
-                if k == "terminal cover" and p.common(hood).Volume > 1e-3:
-                    hit.append("terminal cover on the hood at %.0f up" % dz)
-        Say("neighbors", not hit, "hood, then terminal cover, go straight down with the upper module off%s" % (": " + ", ".join(hit) if hit else ""))
+    if Run("way"):
+        WayChecks(m, Say)
     if Run("overlap"):
-        named = list(m.parts.items()) + [("fan", m.fan), ("board", live)]
+        named = list(m.parts.items()) + [("fan %d" % (i + 1), q) for i, q in enumerate(m.fans)] + [("board", live)]
         bad = ["%s and %s" % (a, b) for i, (a, s) in enumerate(named) for b, q in named[i + 1:] if s.common(q).Volume > 1e-3]
         Say("overlap", not bad, "no two solids share volume" if not bad else "sharing volume: " + ", ".join(bad))
     if Run("hatch"):
@@ -622,6 +632,63 @@ def FreeArea(m, slots):
     return out
 
 
+def WayIn(m, name):
+    """The moves that bring a piece to its place, each ((dy, dz) from, (dy, dz) to), off its place."""
+    if name != "hood" or m.g["ringOff"]:
+        return [((0.0, 150.0), (0.0, 0.0))]
+    side, foot = -B.PadT, B.LaneTall + B.WayClear
+    return [((side, 150.0), (side, foot)), ((side, foot), (0.0, foot)), ((0.0, foot), (0.0, 0.0))]
+
+
+def WayChecks(m, Say):
+    """Each piece on its way in, in fitting order, with the upper plate off and the mid ring on. Along one straight move a box
+    that stands still sweeps, seen from the piece, a longer box: the least gap to that box is the least gap on the way."""
+    around = []
+    for n, b in m.Neighbors():
+        if "upper" in n or "lid ring" in n or (m.g["ringOff"] and "mid ring" in n):
+            continue
+        around.append((n, b))
+    ks = [b for n, b in around if n in ("K2", "K3")]
+    tall = getattr(W, "SupplyStack", B.LaneTall)
+    lane = (min(b[0] for b in ks), max(b[4] for b in ks), 0.0, max(b[3] for b in ks), m.edge, tall)
+    q = m.whole.BoundBox
+    board = (q.YMin, q.XMin, q.ZMin, q.YMax, q.XMax, q.ZMax)
+    for name in ("hood", "terminal cover"):
+        piece = m.parts[name]
+        e = piece.BoundBox
+        own = (e.YMin, e.XMin, e.ZMin, e.YMax, e.XMax, e.ZMax)
+        least, wires = (1e9, "", 0), 1e9
+        for step, (p0, p1) in enumerate(WayIn(m, name)):
+            for n, b in around + [("the board and its parts", board), ("lane", lane)]:
+                if name == "hood" and m.bracketOut and n.endswith(m.bracketOut):
+                    continue
+                s = (b[0], b[1] - max(p0[0], p1[0]), b[2] - max(p0[1], p1[1]), b[3], b[4] - min(p0[0], p1[0]), b[5] - min(p0[1], p1[1]))
+                if BoxGap(own, s) >= (wires if n == "lane" else least[0]):
+                    continue
+                gap = piece.distToShape(Bx(*s))[0]
+                if n == "lane":
+                    wires = min(wires, gap)
+                elif gap < least[0]:
+                    least = (gap, n, step + 1)
+        how = ("straight down" if len(WayIn(m, name)) == 1 else "down %.0f further left, right by %.0f with its foot %.1f over the plate, "
+               "then down" % (B.PadT, B.PadT, B.LaneTall + B.WayClear))
+        ring = "OFF, the hood does not pass it" if m.g["ringOff"] else "on" + (
+            ", its front right corner bracket out" if name == "hood" and m.bracketOut else "")
+        Say("way", least[0] >= RuleAround - 1e-3, "the %s goes in %s, mid ring %s: least gap %.2f, to: %s, on move %d; %.0f wanted"
+            % ((name, how, ring) + least + (RuleAround,)))
+        cut = piece.common(Bx(*lane)).Volume
+        Say("way", cut < 1e-3 and (name != "hood" or wires < 1e8), "the %s and the wires beside K2 and K3: %s" % (name,
+            "never in them, touching at most in its place" if cut < 1e-3 else "in its place it stands in them"))
+    hood, cover = m.parts["hood"], m.parts["terminal cover"]
+    hit = []
+    for dz in (4.0, 12.0, 30.0, 60.0):
+        p = cover.copy()
+        p.translate(App.Vector(0, 0, dz))
+        if p.common(hood).Volume > 1e-3:
+            hit.append("%.0f" % dz)
+    Say("way", not hit, "the terminal cover passes the hood on its way down%s" % ("" if not hit else ", but not at %s up" % ", ".join(hit)))
+
+
 def HatchChecks(m, opening, Say):
     hatch = m.parts["hatch"]
     b = hatch.BoundBox
@@ -630,18 +697,24 @@ def HatchChecks(m, opening, Say):
         return
     o = opening.BoundBox
     lap = min(o.YMin - b.YMin, b.YMax - o.YMax, o.ZMin - b.ZMin, b.ZMax - o.ZMax)
-    Say("hatch", lap >= RuleLap - 1e-3, "the hatch laps its %.0f x %.0f opening by %.1f all round, %.0f wanted"
-        % (o.YLength, o.ZLength, lap, RuleLap))
+    rim = m.hatchFace - B.HatchT - b.XMin                            # how far its rim stands in the opening, and how tightly
+    way = opening.copy()
+    way.translate(App.Vector(m.hatchFace - B.HatchT - rim / 2 - o.XMin, 0, 0))
+    slit = way.cut(hatch).Area / (2 * (o.YLength + o.ZLength)) if rim > 0.1 else 9.9
+    if slit > 0.4:
+        rim = 0.0
+    Say("hatch", lap + rim >= RuleLap - 1e-3 and lap >= 6.0, "the hatch laps its %.0f x %.0f opening by %.1f all round and its rim stands %.1f "
+        "in it: %.1f along the seam, %.0f wanted" % (o.YLength, o.ZLength, lap, rim, lap + rim, RuleLap))
     win = W.PanelWindow("Lower side, right")
     wz = (win[1] - W.LoDeck, win[3] - W.LoDeck)
     Say("hatch", b.YMin >= win[0] and b.YMax <= win[2] and b.ZMin >= wz[0] + 0.5 and b.ZMax <= wz[1] - 0.5,
         "the hatch (z %.1f to %.1f) stands inside the lower right panel's opening (z %.1f to %.1f)" % (b.ZMin, b.ZMax, wz[0], wz[1]))
-    # panel off (the fan comes with it): the hatch, its screws and a driver come straight out to the right
+    # panel off (the fans come with it), upper plate and mid ring on: the hatch, its screws and a driver come straight out to the right
     around = [(n, Bx(*q)) for n, q in m.Neighbors() if q[4] > m.box[3] - 1.0]
-    way = [("the hatch", Bx(b.YMin, b.XMax, b.ZMin, b.YMax, b.XMax + 60.0, b.ZMax))]
+    way = [("the hatch", Bx(b.YMin, m.hatchFace - B.HatchT, b.ZMin, b.YMax, b.XMax + 60.0, b.ZMax))]
     way += [("a screwdriver", CylY(x, m.hatchFace, m.hatchFace + 120.0, z, 7.0)) for x, z in m.hatchScrews]
     hit = ["%s meets the %s" % (k, n) for k, s in way for n, q in around if s.common(q).Volume > 1e-3]
-    Say("hatch", not hit, "hatch and screwdriver come straight out to the right with the panel off%s" % (": " + hit[0] if hit else ""))
+    Say("hatch", not hit, "hatch and screwdriver come straight out to the right with the panel off and the upper plate on%s" % (": " + hit[0] if hit else ""))
     # a straight 4 mm probe from outside to each capacitor point, 1 clear of the cover and the frame
     bx0, _, _, by1 = m.g["board"]
     far = []
@@ -742,7 +815,8 @@ def StandIns(m):
             d = min(d, abs(cx - x0 - (m.caps[0][1] + m.caps[1][1]) / 2) - 1)
         out.append(("Capacitor%d" % (i // 2 + 1), CylZ(cx, cy, z1, v["PartTop"], max(6.0, d)), "#4477AA", 0))
     out.append(("Terminals", Bx(x1 - v["TerminalLength"], y0 + 12, z1, x1, y1 - 12, v["TerminalTop"]), "#333333", 0))
-    out.append(("Fan_60x60x20", m.fan.cut(CylY(g["fan"][0], g["fan"][1] - 20, g["fan"][1] + 20, g["fan"][2], 56.0)), "#CCBB44", 0))
+    for i, (c, s) in enumerate(zip(g["fans"], m.fans)):
+        out.append(("Fan%d_60x60x20" % (i + 1), s.cut(CylY(c[0], c[1] - 20, c[1] + 20, c[2], B.FanHole)), "#CCBB44", 0))
     clip = (0.0, 160.0, -5.0, 282.0, W.BoxW, 200.0)
     for name, b in [("Base_plate", (0.0, 0.0, -W.BasePlateT, W.BoxD, W.BoxW, 0.0))] + m.Neighbors():
         c = tuple(max(b[i], clip[i]) for i in range(3)) + tuple(min(b[i], clip[i]) for i in range(3, 6))
@@ -819,14 +893,15 @@ def Template(m, path, final):
     lx, ly = At(108.0, 246.0)
     Words(lx / k, ly / k, 9, "This line is 100 mm. If not, print again at 100 %.")
     lx, ly = At(108.0, 262.0)
-    Words(lx / k, ly / k, 11, "TAKE THE BOARD OUT BEFORE DRILLING. Cord out, wait 10 minutes, measure.")
+    Words(45, ly / k, 11, "Cord out, wait 10 minutes, measure. TAKE THE BOARD OUT BEFORE DRILLING.")
     top = 24.0 + ry - m.box[1] + 14.0
     first = "" if final else "ASSUMED SIZES: DO NOT DRILL. " if B.Assumed() else "TRIAL SET. "
     Words(14, top + 13, 13, first + "24 V board's cover: four %.1f mm holes in the base plate" % B.ScrewHole)
     Words(14, top + 6, 9, "Seen from above, the box's front on the left. "
           "Lay the two thick lines on the inner faces of the front rail and the right rail.")
-    Words(14, 14, 8, "Dashed: the cover and the board. Left thick line: front rail. Lower thick line: right rail. Circle with +: cover's screw, %s." % B.CoverScrew)
-    Words(14, 10, 8, "Circle with x: standoff. Large circles: the box's feet, below the plate. Old holes in the plate: keep 7.5 mm or more, centre to centre. If one is closer, ask first.")
+    Words(75, 19, 8, "Dashed: the cover and the board. Left thick line: front rail. Lower thick line: right rail.")
+    Words(75, 14.5, 8, "Circle with +: cover's screw, %s. Circle with x: standoff. Large circle: a foot of the box, below the plate." % B.CoverScrew)
+    Words(75, 10, 8, "Old holes in the plate: keep 7.5 mm or more, center to center. If one is closer, ask first.")
     body = "\n".join(ops).encode("ascii")
     objs = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
             b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
@@ -859,14 +934,27 @@ def Report(m, results, final):
               "  board            x %.1f to %.1f, y %.1f to %.1f" % (g["board"][0], g["board"][2], g["board"][1], g["board"][3]),
               "  cover            x %.1f to %.1f, y %.1f to %.1f, top at %.1f" % (m.box[0], m.box[2], m.box[1], m.box[3], m.H),
               "  joint            x %.1f" % m.xs,
-              "  60 mm fan        centre x %.1f, %.1f over the base plate" % (g["fan"][0], g["fan"][2]),
+              "  60 mm fans       centres x %s, %.1f over the base plate" % (" and ".join("%.1f" % c[0] for c in g["fans"]), g["fan"][2]),
               "  hatch opening    x %.1f to %.1f, z %.1f to %.1f" % (m.hatchOpening[0], m.hatchOpening[2], m.hatchOpening[1], m.hatchOpening[3]),
               "  base plate holes %.1f mm for %s: " % (B.ScrewHole, B.CoverScrew) + "; ".join("(%.1f, %.1f)" % s["at"] for s in m.screws[:4]),
               "  hatch screws     4 x M3 x 8; 8 x M3 inserts 4.0 long, 5.0 across, in 4.2 holes", ""]
     a = [max(0.0, x) for x in (g["outline"][0] - m.box[0] - 3, m.box[2] - 3 - g["outline"][2], g["outline"][1] - m.box[1] - 3, m.box[3] - 3 - g["outline"][3])]
     lines += ["Doubled film on the base plate: 10 past the board on every side, under the bosses and the tongue, but not under a wall. "
               "Room to the walls:", "  front %.1f, back %.1f, left %.1f, right %.1f. Where that is less than 10, turn the film's edge up along the "
-              "inside of the wall." % tuple(a)]
+              "inside of the wall, and of the tongue: never into the joint between the pieces." % tuple(a)]
+    foot = B.LaneTall + B.WayClear
+    lines += ["", "How it goes together:",
+              "  1. Cord out, plug in sight, 10 minutes, then measure each large capacitor: under 5 V.",
+              "  2. Upper plate off, with all that stands on it. " + ("The mid ring off too: this board leaves the hood no way past it."
+              if g["ringOff"] else "Mid ring's front right corner bracket out: two M5 screws, from above. The other brackets hold the ring."),
+              "  3. Film on the base plate, board on its standoffs, its wires on.",
+              "  4. Hood: " + ("straight down." if g["ringOff"] else "lower it %.0f to the left of its place until its foot is %.0f over the plate, "
+              "just over the wires beside K2 and K3. Move it %.0f right, then down." % (B.PadT, foot, B.PadT)),
+              "  5. Terminal cover: straight down over the wires and the hood's tongue.",
+              "  6. Four M3 x 6 from under the base plate.",
+              "  7. Bracket and upper plate back, hatch on, then the panel with the fans.",
+              "Later: only the hatch comes off with the upper plate on, through the lower right panel's opening. The terminal cover is %.0f tall and"
+              % m.H, "that opening %.0f high, so it only comes out upward, with the upper plate off." % (v["RingUnder"] - B.WindowFrom), ""]
     if m.film:
         lines.append("V-0 film %.2f mm on the inside: " % B.FilmT + "; ".join(n for n, _ in m.film) + ". On the tongue it is one folded piece, "
                      "both sides and the roof, folded round the tongue's end, where the terminal cover holds it. No glue alone.")
@@ -874,27 +962,37 @@ def Report(m, results, final):
     mass = {k: s.Volume / 1000 * 1.2 for k, s in m.parts.items()}
     lines += ["Plastic at 1.2 g/cm3 (assumed density), solid: " + ", ".join("%s %.0f g" % i for i in mass.items()), "", "Checks:"]
     lines += ["  %s  %-10s %s" % ("PASS" if ok else "FAIL", rule, text) for rule, ok, text in results]
-    lines += ["", "The 10 mm are as drawn. Holes drilled by hand, the print and the tape can take 1 to 2 of them: with the trial cover on, measure",
-              "wall to board on all four sides and the roof before the final print. The slit between the two pieces is open below 1.5, where the",
-              "tongue clears the film; live metal is 10 or more from it, too."]
+    lines += ["", "The 10 mm are as drawn. Holes drilled by hand, the print and the tape can take 1 to 2 of them. So measure, with the trial cover",
+              "screwed on and again with the final one, before any power: with a depth gauge through the slots (at the back through the wire",
+              "slots), from the cover's outside to the board's edge. Less than this on any side: stop, do not use it."]
+    for s in B.Sides:
+        inn = v["Live" + s.capitalize()]
+        lined = s in g["film"]
+        lines.append("  %-6s %.1f as drawn, %.1f the least%s" % (s, abs(m.box[{"front": 0, "left": 1, "back": 2, "right": 3}[s]]
+                     - g["board"][{"front": 0, "left": 1, "back": 2, "right": 3}[s]]), RuleWall + (RuleFilmAir + B.FilmT if lined else RuleAir) - inn,
+                     ", with its film" if lined else ""))
+    lines += ["  roof   the cover's inside is %.1f over the base plate; the tallest part, measured with the cover off, may reach %.1f"
+              % (m.H - RuleWall, m.H - RuleWall - RuleAir),
+              "Write FINAL, V-0 PC on the inside of the final hood and terminal cover after the print: only the hatch has room for the words.",
+              "The slit between the two pieces is open below 1.5, where the tongue clears the film; live metal is 10 or more from it, too."]
     lines += ["", "What these checks do not know: where a part really is on the board, whether the heatsink's insulation is sound, how",
               "much air the fan moves through 4 mm slots, and whether the print is solid. They count the board as live from one live",
               "margin to the other and up to its tallest part."]
     return lines
 
 
-def DropFinal():
-    """Removes this script's own final set, so that none outlives the sizes it was built for."""
-    base = os.path.join(OutDir, Assembly)
-    names = [os.path.join(OutDir, n + "_1pcs_N0.4_PC-FR.step") for n in PartNames.values()]
-    for f in names + [base + e for e in (".FCStd", "_assembly.step", "_checks.txt", "_base_plate_holes_template.pdf")]:
-        if os.path.exists(f):
-            os.remove(f)
-            print("removed the old final file", f)
+def DropOld():
+    """Removes this script's own files of both sets, so that no part or template outlives the sizes it was built for."""
+    for mark, tail in (("", "PC-FR"), ("_" + Mark, "PLA")):
+        base = os.path.join(OutDir, Assembly + mark)
+        names = [os.path.join(OutDir, n + mark + "_1pcs_N0.4_" + tail + ".step") for n in PartNames.values()]
+        for f in names + [base + e for e in (".FCStd", "_assembly.step", "_checks.txt", "_base_plate_holes_template.pdf")]:
+            if os.path.exists(f):
+                os.remove(f)
 
 
 def Build():
-    DropFinal()
+    DropOld()
     why = B.CoverOutside(Room())["why"]
     if why:
         print("the board does not fit, nothing built:\n  " + "\n  ".join(why))
@@ -973,7 +1071,7 @@ def SelfTest():
 
     def Screwed():
         m = Model()
-        m.screws[0]["insert"].translate(P(1.5, 1.5, 0))
+        m.screws[2]["insert"].translate(P(-3.0, 3.0, 0))
         return m
 
     class NoK(Model):
@@ -999,7 +1097,12 @@ def SelfTest():
 
     def FarFan():
         m = Model()
-        m.fan.translate(P(0, 4.0, 0))
+        m.fans[0].translate(P(0, 4.0, 0))
+        return m
+
+    def NearHatch():
+        m = Model()
+        m.fans[1].translate(P(3.0, 0, 0))
         return m
 
     H = good.H
@@ -1008,7 +1111,7 @@ def SelfTest():
         ("board 0.5 higher", "air", With(live=Moved(0, 0, 0.5))),
         ("a rib inside the hood without film", "air", With("hood", add=Bx(60, y0 + 2, 30, 64, y0 + 5, 40))),
         ("no film on the tongue", "air", With(film=[])),
-        ("an insert 1.5 further in", "insert", Screwed),
+        ("an insert 3 further in", "insert", Screwed),
         ("slots 5 wide", "openings", lambda: Model(design={"SlotW": 5.0})),
         ("a 3 mm hole in the roof", "openings", With("hood", cut=CylZ(100, 240, H - 5, H + 1, 3.0))),
         ("a finger hole in the left wall", "openings", With("hood", cut=CylY(xMid(good), y0 - 1, y0 + 4, 40, 12.0))),
@@ -1016,6 +1119,7 @@ def SelfTest():
         ("a tongue of 8", "joint", lambda: Model(design={"Lap": 8.0})),
         ("a tongue with a notch", "joint", With("hood", cut=Bx(good.xs - 1, y0 + 3.1, 30, good.xs + 20, y0 + 8, 36))),
         ("ribs of 2", "ribs", lambda: Model(design={"Rib": 2.0})),
+        ("bars of 1.5 in front of the fans", "ribs", lambda: Model(design={"RibFan": 1.5})),
         ("walls of 2.4", "wall", lambda: Model(design={"Wall": 2.4})),
         ("a thin spot in the roof", "wall", With("hood", cut=Bx(90, 220, H - 1, 110, 240, H + 1))),
         ("half the slots' area", "area", lambda: Model(design={"AreaRight": 1400.0})),
@@ -1025,17 +1129,24 @@ def SelfTest():
         ("a heatsink 1.5 from the hood", "gap", With(whole=Fuse([good.whole, Bx(60, ly1, 30, 90, y1 - 4.5, 50)]))),
         ("the mid ring 5 lower than the hatch knows", "neighbors", LowRing),
         ("a duct wall 3 higher", "exits", HighDuct),
-        ("the fan 5 off the hood", "fan", FarFan),
+        ("one fan 5 off the hood", "fan", FarFan),
+        ("the second fan 3 further back, at the hatch", "fan", NearHatch),
+        ("the mid ring's front right bracket left in", "way", With(bracketOut=None)),
+        ("the hatch's pad 10 taller", "way", With("hood", add=Bx(good.pad[0], y1 - 1, good.padZ[1] - 1, good.pad[1], y1 + 5, good.padZ[1] + 10))),
+        ("a tongue 1 further in", "way", With("hood", add=Bx(good.xs + 2, y1 - 8.0, 30, good.xs + 10, y1 - 6.0, 50))),
+        ("a hatch without its rim", "hatch", lambda: Model(design={"HatchPlug": 0.2})),
         ("an unearthed heatsink 1 from the board's edge, and the other live parts 6 in", "place",
-         lambda: Model(sizes={"SinkEarthed": "no", "SinkRight": 1.0, "SinkLeft": 1.0, "LiveLeft": 6.0, "LiveRight": 6.0, "Width": 118.0})),
+         lambda: Model(sizes={"SinkEarthed": "no", "SinkRight": 1.0, "SinkLeft": 1.0, "LiveLeft": 6.0, "LiveRight": 6.0, "LiveRightAtFan": 6.0, "Width": 118.0})),
+        ("a smaller margin beside the fans than on the whole edge", "place", lambda: Model(sizes={"LiveRight": 3.0, "LiveRightAtFan": 1.0})),
+        ("the mid ring at 82, above the fans' 83", "place", lambda: Model(sizes={"RingUnder": 82.0})),
         ("a solder tail of 7", "under", lambda: Model(sizes={"TailLength": 7.0})),
         ("left slots from 23 up", "openings", LowSlots),
         ("two rails of the left grille not cut", "area", With("hood", add=Bx(40, y0, 30, 160, y0 + 3, 60))),
-        ("a lug on the left wall", "neighbors", With("hood", add=Bx(120, y0 - 1.5, 30, 130, y0 + 1, 40))),
-        ("a shelf inside the terminal cover's way down", "neighbors", With("terminal cover", add=Bx(good.xs + 1, y0 + 2, 40, good.xs + 8, y0 + 6, 45))),
+        ("a lug on the left wall", "neighbors", With("hood", add=Bx(120, y0 - 8.0, 30, 130, y0 + 1, 40))),
+        ("a shelf inside the terminal cover's way down", "way", With("terminal cover", add=Bx(good.xs + 1, y0 + 2, 40, good.xs + 8, y0 + 6, 45))),
         ("the hatch down to 18", "hatch", lambda: Model(design={"HatchZ0": 18.0})),
-        ("the hatch laps 8", "hatch", lambda: Model(design={"HatchLap": 8.0})),
-        ("a capacitor at the far side", "hatch", lambda: Model(caps=[("far", 150.0, 105.0, 15.0)])),
+        ("the hatch laps 6.5", "hatch", lambda: Model(design={"HatchLap": 6.5})),
+        ("a capacitor point low behind the wall", "hatch", lambda: Model(caps=[("low", 155.0, 1.0, 2.0)])),
         ("a wire of 4.2", "exits", With(exits=dict(good.exits, mains=dict(good.exits["mains"], wires=[("L", 4.2)] * 4)))),
         ("the wire groups 5 apart", "exits", With(exits=dict(good.exits, mains=dict(good.exits["mains"], span=(good.exits["24 V"]["span"][1] + 5, y1 - 20))))),
         ("a piece 260 long", "print", With("terminal cover", add=Bx(x1 - 1, 240, 60, x1 + 220, 250, 70))),
@@ -1125,10 +1236,10 @@ def Sweep():
               "3. Full model and all checks, board placed where it fits best. Live margins are 0 unless given.", ""]
     allFine = True
     # (length, width, tallest, other sizes, expected to pass)
-    near = {"LiveLeft": 2.0, "LiveRight": 2.0}
+    near = {"LiveLeft": 2.0, "LiveRight": 2.0, "LiveRightAtFan": 2.0}
     cases = [(160, 100, 50, {}, True), (200, 105, 56, {}, True), (210, 111, 62, {}, True), (217, 111, 60, {}, True),
              (217, 118, 60, {}, False), (217, 118, 60, {"LiveLeft": 3.5, "LiveRight": 1.0, "LiveRightAtFan": 8.0}, True),
-             (210, 114, 62, {"SinkEarthed": "no", "SinkRight": 1.0, "LiveLeft": 2.0, "LiveRight": 4.0}, True), (190, 95, 58, {}, True), (232, 122, 62, {}, False),
+             (210, 114, 62, {"SinkEarthed": "no", "SinkRight": 1.0, "LiveLeft": 2.0, "LiveRight": 4.0, "LiveRightAtFan": 4.0}, True), (190, 95, 58, {}, True), (232, 122, 62, {}, False),
              (210, 114, 62, {}, False), (210, 114, 62, near, True), (210, 111, 72, {}, False), (210, 111, 62, {"PastRight": 4.0}, True),
              (210, 111, 62, {"FrontGap": 16.0, "RightGap": 14.2}, True)]
     for L, w, top, more, want in cases[Share[0]::Share[1]]:
@@ -1143,6 +1254,8 @@ def Sweep():
         allFine = allFine and fine == want
         label = "%d x %d, tallest %d%s" % (L, w, top, "".join(", %s %.4g" % i for i in more.items()))
         lines.append("   %-60s %s%s" % (label, "fits" if fine else "refused", "" if fine == want else "   NOT AS EXPECTED"))
+        if fine and m.g["ringOff"]:
+            lines.append("      the hood only goes in with the mid ring off")
         if fine and m.film:
             lines.append("      with V-0 film: " + "; ".join(n for n, _ in m.film))
         for t in bad:
@@ -1164,6 +1277,8 @@ def Main():
         traceback.print_exc()
         sys.stdout.write(traceback.format_exc())
         ok = False
+    if mode == "build" and ok and B.Assumed():
+        mode = "build, trial set only, not for use"
     print("RESULT: %s (%s)" % ("PASS" if ok else "FAIL", mode))
     sys.stdout.flush()
 
