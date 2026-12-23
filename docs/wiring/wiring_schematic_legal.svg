@@ -375,7 +375,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="sg" d="M223 122 L223 150"/>
 <path class="zs" d="M230 122 L230 140"/>
 <circle class="dot" cx="230" cy="140" r="0.6" fill="#33BBEE"/>
-<path class="lv" d="M238 122 L238 131" stroke-dasharray="1.1 .8"/>
+<path class="lv" d="M238 122 L238 150"/>
 <rect class="bx" x="10" y="150" width="238" height="10"/>
 <circle class="dot" cx="264" cy="84" r="0.6" fill="#EE3377"/>
 <path class="ve" d="M264 84 L264 90"/>
@@ -614,9 +614,9 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="184.6" y="24.4" font-size="1.7">3 A</text>
 <text x="198.6" y="22.3" font-size="1.7">F1-5</text>
 <text x="198.6" y="24.4" font-size="1.7">3 A</text>
-<text x="214.6" y="22.3" font-size="1.7">F1-6</text>
+<text x="214.6" y="22.3" font-size="1.7">F1-8</text>
 <text x="214.6" y="24.4" font-size="1.7">1 A</text>
-<text x="231.6" y="22.3" font-size="1.7">F1-8</text>
+<text x="231.6" y="22.3" font-size="1.7">F1-9</text>
 <text x="231.6" y="24.4" font-size="1.7">1 A</text>
 <text x="142" y="31.4" font-size="1.9" text-anchor="middle" font-weight="bold">5 V PSU</text>
 <text x="142" y="34.4" font-size="1.7" text-anchor="middle">DDR-30G-5, Pi</text>
@@ -631,11 +631,11 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="195.57" y="30.85" font-size="1.8" text-anchor="middle">F1-5</text>
 <text x="191" y="34" font-size="1.6">to E-stop latch</text>
 <text x="191" y="36" font-size="1.6">(rung B)</text>
-<text x="213" y="31.4" font-size="1.7" text-anchor="middle" font-weight="bold">supply fan</text>
-<text x="213" y="34.4" font-size="1.6" text-anchor="middle">24 V, 60 mm</text>
+<text x="213" y="31.4" font-size="1.7" text-anchor="middle" font-weight="bold">outlet fan</text>
+<text x="213" y="34.4" font-size="1.6" text-anchor="middle">24 V, 80 mm</text>
 <text x="213" y="41.2" font-size="1.6" text-anchor="middle">to 0V-P 2</text>
-<text x="230" y="31.4" font-size="1.7" text-anchor="middle" font-weight="bold">outlet fan</text>
-<text x="230" y="34.4" font-size="1.6" text-anchor="middle">24 V, 80 mm</text>
+<text x="230" y="31.4" font-size="1.7" text-anchor="middle" font-weight="bold">supply fan</text>
+<text x="230" y="34.4" font-size="1.6" text-anchor="middle">24 V, 60 mm</text>
 <text x="230" y="41.2" font-size="1.6" text-anchor="middle">to 0V-P 2</text>
 <text x="106.5" y="50.75" font-size="2.2" text-anchor="middle" font-weight="bold">S</text>
 <text x="170" y="49" font-size="1.7">Star S at PSU V-: every 0 V return lands here on its own wire</text>
@@ -772,16 +772,15 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="229" y="111" font-size="2.4" text-anchor="middle" font-weight="bold">ODrive S1</text>
 <text x="229" y="114" font-size="1.6" text-anchor="middle">spin coater, D5312s</text>
 <text x="229" y="117" font-size="1.5" text-anchor="middle">J11, isolated UART</text>
-<text x="216" y="123.9" font-size="1.3" text-anchor="middle">J11-3 TX</text>
+<text x="216" y="123.9" font-size="1.3" text-anchor="middle">J11-7 TX</text>
 <text x="216" y="152.6" font-size="1.7" text-anchor="middle" font-weight="bold">17</text>
-<text x="223" y="123.9" font-size="1.3" text-anchor="middle">J11-4 RX</text>
+<text x="223" y="123.9" font-size="1.3" text-anchor="middle">J11-8 RX</text>
 <text x="223" y="152.6" font-size="1.7" text-anchor="middle" font-weight="bold">16</text>
 <text x="216" y="154.6" font-size="1.3" text-anchor="middle">RX2</text>
 <text x="223" y="154.6" font-size="1.3" text-anchor="middle">TX2</text>
-<text x="230" y="123.9" font-size="1.3" text-anchor="middle">GND</text>
-<text x="238" y="123.9" font-size="1.3" text-anchor="middle">5V</text>
-<text x="238" y="133.6" font-size="1.4" text-anchor="middle">J11 logic 5 V:</text>
-<text x="238" y="135.5" font-size="1.4" text-anchor="middle">which side? (note 3)</text>
+<text x="230" y="123.9" font-size="1.3" text-anchor="middle">J11-10</text>
+<text x="238" y="123.9" font-size="1.3" text-anchor="middle">J11-9</text>
+<text x="238" y="152.6" font-size="1.7" text-anchor="middle" font-weight="bold">5V</text>
 <text x="129" y="156.6" font-size="2" text-anchor="middle" font-weight="bold">Arduino Mega 2560 on a screw-terminal breakout   |   Marlin, BOARD_RAMPS_14_RMR (1025)   |   pins by board label</text>
 <text x="247.4" y="152.35" font-size="1.5" text-anchor="end" font-weight="bold">5</text>
 <text x="247.4" y="154.35" font-size="1.5" text-anchor="end" font-weight="bold">6</text>
@@ -946,8 +945,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="247" y="58.7" font-size="1.65">E-stop: NC1 drops K2, so FB2 loses every actuator (drivers, ODrive, servos,</text>
 <text x="247" y="61" font-size="1.65">UV, valve). FB1 keeps Mega, Pi, screen and tower alive to report it.</text>
 <text x="244" y="63.8" font-size="1.65" font-weight="bold">3</text>
-<text x="247" y="63.8" font-size="1.65">Read off the parts before wiring: tower common polarity, lid feed voltage,</text>
-<text x="247" y="66.1" font-size="1.65">valve coil, servo torque at 5.4 V, and which side powers ODrive J11 logic.</text>
+<text x="247" y="63.8" font-size="1.65">Read off the parts first: tower common polarity, lid feed voltage, valve coil, servo torque at</text>
+<text x="247" y="66.1" font-size="1.65">5.4 V. The J11 link works today: compare its wires with this sheet before changing any.</text>
 <text x="244" y="68.9" font-size="1.65" font-weight="bold">4</text>
 <text x="247" y="68.9" font-size="1.65">Isolated DDR-30G-5 (ADR-0021): the Pi's set so the Pi 5 reads 5.1 V at 5 A, -Vo untied; the</text>
 <text x="247" y="71.2" font-size="1.65">servos' at 5.4 V, -Vo to -Vin. 0V-S meets S on its own wire, so the servo PWM has a 0 V.</text>

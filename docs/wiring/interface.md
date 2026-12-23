@@ -77,7 +77,7 @@ Every cable that leaves the box ends in an inline connector on a pigtail of abou
 | LF | E-stop loop, from X2 | GX12 inline pair, keyed apart from the others; unplugged, it opens S2 NC1's loop and K2 drops, as on an E-stop press |
 | LF | sensor hub USB, to the host (#234, issue #336) | none: the USB cable unplugs at its far end and is pushed back through the grommet |
 | LB | ODrive 24 V feed, F2-8 and 0V-P 2 | inline pair, type open: rate its contacts for the fuse it hangs on |
-| LB | J11, the ODrive UART, to the spin coater base | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
+| LB | J11, the ODrive's isolated UART, to the spin coater base: 4 conductors and the shield's drain, so a pair with 5 pins | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
 | LB | the sensor hub's 5 shielded sensor cables, on the hub's side of the hole (#234, issue #336) | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
 | LB | the SDP810's two tubes, to the FFU plenum and the work area (#333) | none: the tube comes off its fitting in the box and is drawn out through the grommet |
 | gland | 110 VAC panel cable: X1 1-3 and PE | unchanged, no pigtail |
@@ -120,10 +120,10 @@ FB2 is cut by the E-stop (K2); FB1 stays live through it. Both are 12-way module
 | F1-3 | 12 V DC-DC | 3 A |  |
 | F1-4 | tower | 3 A |  |
 | F1-5 | latch | 3 A |  |
-| F1-6 | supply fan | 1 A |  |
-| F1-7 | spare |  |  |
+| F1-6 | spare |  | head camera light, 24 V, 1 A (head and dispense, #373) |
+| F1-7 | spare |  | up camera light, 24 V, 1 A, PROVISIONAL: its plan is not approved yet (head and dispense, #549) |
 | F1-8 | fan | 1 A |  |
-| F1-9 | spare |  |  |
+| F1-9 | supply fan | 1 A |  |
 | F1-10 | spare |  |  |
 | F1-11 | spare |  |  |
 | F1-12 | spare |  |  |
@@ -263,6 +263,9 @@ Mega I2C is not available (20 is K ENABLE, 21 is J STEP), and neither is Serial1
 | 17 | software E-stop button (M112) | the example config only | `rmr_io.example.json` only |
 | 23 | UV off button | the example config only | `rmr_io.example.json` only |
 | 24 | valve shut button | the example config only | `rmr_io.example.json` only |
+| 12 | head camera light | SSR input +, issue #373 | reserved, not drawn |
+| 27 | frame lights | issue #372, parked | reserved, not drawn |
+| 21 | up camera light | issue #549, its plan not approved yet; the fallback is GPIO 19 | PROVISIONAL, not drawn |
 
 The camera (#240) is a USB device on the Pi, mounted on the gantry head; it uses no GPIO.
 

@@ -176,7 +176,8 @@ NoAnalogWrite = {"4": ("OC0B", "Timer0, millis() and the temperature ISR (compar
                  "11": ("OC1A", "Timer1, the stepper ISR")}
 MegaPins = 70                      # D0 to D69 (A0 = D54 ... A15 = D69)
 # Pi GPIO (BCM). "drawn" pins are on sheet 1 and in the operator panel's wiring list; "example" pins are
-# only in pi-panel/rmr_io.example.json. (BCM, use, wiring, state); tools/check_wiring_pins.py compares
+# only in pi-panel/rmr_io.example.json; "reserved" and "provisional" pins are kept for another issue and drawn nowhere
+# (PiStates). (BCM, use, wiring, state); tools/check_wiring_pins.py compares
 # the table with rmr_io.example.json.
 PiGpio = [("5", "status tower red", "SSR tower R input +", "drawn"),
           ("6", "status tower amber", "SSR tower A input +", "drawn"),
@@ -188,7 +189,12 @@ PiGpio = [("5", "status tower red", "SSR tower R input +", "drawn"),
           ("25", "S7 Stop (M410)", "NO to GND", "drawn"),
           ("17", "software E-stop button (M112)", "the example config only", "example"),
           ("23", "UV off button", "the example config only", "example"),
-          ("24", "valve shut button", "the example config only", "example")]
+          ("24", "valve shut button", "the example config only", "example"),
+          ("12", "head camera light", "SSR input +, issue #373", "reserved"),
+          ("27", "frame lights", "issue #372, parked", "reserved"),
+          ("21", "up camera light", "issue #549, its plan not approved yet; the fallback is GPIO 19", "provisional")]
+PiStates = {"drawn": "drawn (sheet 1)", "example": "`rmr_io.example.json` only", "reserved": "reserved, not drawn",
+            "provisional": "PROVISIONAL, not drawn"}
 
 
 def Gpio(use):
@@ -522,7 +528,7 @@ def BuildSchematic():
     # ------------------------------------------------ FB1 and its loads
     fb1Drops = [(118, "F1-1", ""), (142, "F1-2", "3 A"), (166, "F1-3", "3 A"),
                 (183, "F1-4", "3 A"), (197, "F1-5", "3 A")] + [
-        (x, "F1-%d" % n, "%s A" % FuseAmps["FB1"][n - 1]) for x, n in ((213, LowFanFuse), (230, FanFuse))]
+        (x, "F1-%d" % n, "%s A" % FuseAmps["FB1"][n - 1]) for x, n in ((213, FanFuse), (230, LowFanFuse))]
     sh.Text(104, 23.3, "FB1", size=2.4, weight="bold", fill=TolBlue)
     sh.Text(104, 25.6, "12-way", size=1.6)
     for x, name, amp in fb1Drops:
@@ -557,7 +563,7 @@ def BuildSchematic():
     sh.Text(191.0, 34.0, "to E-stop latch", size=1.6)
     sh.Text(191.0, 36.0, "(rung B)", size=1.6)
     # the two bays' fans (issue #571, ADR-0044): the supply's and the outlet's
-    for x, name, size in ((213, "supply fan", Psu.FanSize), (230, "outlet fan", FanSize[0])):
+    for x, name, size in ((213, "outlet fan", FanSize[0]), (230, "supply fan", Psu.FanSize)):
         sh.Wire([(x, 26.0), (x, 28.0)], "va")
         sh.Rect(x - 7, 28.0, 14, 8.5, "bx")
         sh.Text(x, 31.4, name, size=1.7, anchor="middle", weight="bold")
@@ -754,8 +760,9 @@ def BuildSchematic():
     sh.Text(ox0 + 17, dTop + 5.0, "ODrive S1", size=2.4, anchor="middle", weight="bold")
     sh.Text(ox0 + 17, dTop + 8.0, "spin coater, D5312s", size=1.6, anchor="middle")
     sh.Text(ox0 + 17, dTop + 11.0, "J11, isolated UART", size=1.5, anchor="middle")
-    # J11 lines
-    jl = [(ox0 + 4, "J11-3 TX", "17", "sg"), (ox0 + 11, "J11-4 RX", "16", "sg")]
+    # J11 lines: pins 7 to 10 are its isolated part, which takes its supply from outside, pins 3 and 4 are CAN
+    # (docs/spincoater/SpincoaterPinMap.jfif, issue #596)
+    jl = [(ox0 + 4, "J11-7 TX", "17", "sg"), (ox0 + 11, "J11-8 RX", "16", "sg")]
     for x, lab, mp, cls in jl:
         sh.Wire([(x, dBot), (x, megaY0)], cls)
         sh.Text(x, dBot + 1.9, lab, size=1.3, anchor="middle")
@@ -764,11 +771,10 @@ def BuildSchematic():
     sh.Text(ox0 + 11, megaY0 + 4.6, "TX2", size=1.3, anchor="middle")
     sh.Wire([(ox0 + 18, dBot), (ox0 + 18, zsY)], "zs")
     sh.Dot(ox0 + 18, zsY, "zs")
-    sh.Text(ox0 + 18, dBot + 1.9, "GND", size=1.3, anchor="middle")
-    sh.Wire([(ox0 + 26, dBot), (ox0 + 26, 131.0)], "lv", ' stroke-dasharray="1.1 .8"')
-    sh.Text(ox0 + 26, dBot + 1.9, "5V", size=1.3, anchor="middle")
-    sh.Text(ox0 + 26, 133.6, "J11 logic 5 V:", size=1.4, anchor="middle")
-    sh.Text(ox0 + 26, 135.5, "which side? (note 3)", size=1.4, anchor="middle")
+    sh.Text(ox0 + 18, dBot + 1.9, "J11-10", size=1.3, anchor="middle")
+    sh.Wire([(ox0 + 26, dBot), (ox0 + 26, megaY0)], "lv")
+    sh.Text(ox0 + 26, dBot + 1.9, "J11-9", size=1.3, anchor="middle")
+    sh.Text(ox0 + 26, megaY0 + 2.6, "5V", size=1.7, anchor="middle", weight="bold")
 
     # ------------------------------------------------ Mega
     sh.Rect(10, megaY0, 238, megaY1 - megaY0, "bx")
@@ -1024,8 +1030,8 @@ def BuildSchematic():
                "(pin 43 MOTOR_POWER_SENSE on; pin 39 UV_LID_INTERLOCK off)."]),
         ("2", ["E-stop: NC1 drops K2, so FB2 loses every actuator (drivers, ODrive, servos,",
                "UV, valve). FB1 keeps Mega, Pi, screen and tower alive to report it."]),
-        ("3", ["Read off the parts before wiring: tower common polarity, lid feed voltage,",
-               "valve coil, servo torque at 5.4 V, and which side powers ODrive J11 logic."]),
+        ("3", ["Read off the parts first: tower common polarity, lid feed voltage, valve coil, servo torque at",
+               "5.4 V. The J11 link works today: compare its wires with this sheet before changing any."]),
         ("4", ["Isolated DDR-30G-5 (ADR-0021): the Pi's set so the Pi 5 reads 5.1 V at 5 A, -Vo untied; the",
                "servos' at 5.4 V, -Vo to -Vin. 0V-S meets S on its own wire, so the servo PWM has a 0 V."]),
         ("5", ["Firmware (issue #131): setup(), kill() and a motor-power loss drive pins 4 and 42 to",
@@ -1509,9 +1515,10 @@ def SlotWires():
             (2, "zp", "0V-P 2.FN", "fan", "0V-P 2 to the outlet fan -"),
             (2, "lv", "LF", "12 V DC-DC.+Vo", "screen +12 V: the plug's pigtail, via the lower front grommet"),
             (2, "zl", "LF", "12 V DC-DC.-Vo", "screen 12 V return, isolated: the same pigtail"),
-            (2, "sg", "LB", "MEGA.17", "J11: Mega 17 (RX2) from the ODrive's TX, via the lower back grommet"),
-            (2, "sg", "LB", "MEGA.16", "J11: Mega 16 (TX2) to the ODrive's RX"),
-            (2, "zs", "LB", "0V-S.9b", "J11: 0V-S to the ODrive's J11 GND"),
+            (2, "sg", "LB", "MEGA.17", "J11: Mega 17 (RX2) from the ODrive's TX, pin 7, via the lower back grommet"),
+            (2, "sg", "LB", "MEGA.16", "J11: Mega 16 (TX2) to the ODrive's RX, pin 8"),
+            (2, "zs", "LB", "0V-S.9b", "J11: 0V-S to the ODrive's ISO GND, pin 10"),
+            (2, "lv", "LB", "MEGA.5V", "J11: Mega 5 V to the ODrive's ISO VDD, pin 9"),
             (3, "va", "FB1.5", "X2.1b", "F1-5 to X2 1 (E-stop latch)"),
             (3, "ve", "K2.5", "X2.3b", "K2 5 to X2 2b (seal-in, node X)"),
             (3, "ve", "K2.6", "X2.4b", "K2 6 to X2 3 (node Y)"),
@@ -1757,7 +1764,7 @@ def UpperWiring(d):
               ("X5", ["V+", "V+", "0V", "0V", "P0", "P1"], [(0, 1), (2, 3)], "servos"),
               ("X6", ["UV+", "UV-", "S5", "S5c", "V+", "V-"], [], "lid, valve"),
               ("X7", ["R", "A", "G", "Bz", "C"], [], "tower"),
-              ("X8", ["-", "-", "-", "-"], [], "spare")]
+              ("X8", ["L+", "L-", "0V", "A12"], [], "reserved")]
     for key, labels, bridges, note in blocks:
         d.Block(key, B[key], labels, "left wall", "field duct", bridges=bridges, title=key, note=note)
     # P-UL: the storage strip's beam cables on pluggable blocks, one per cable (issue #277), and the field rail's
@@ -1770,7 +1777,7 @@ def UpperWiring(d):
     # logic rail
     d.Part("MEGA", B["Mega 2560"], ["Arduino Mega 2560", "screw-terminal shield", "on a DIN carrier",
                                            "USB from the Pi"], size=1.6, at=(0.5, 0.47))
-    top = [p for _, p in EndstopPins] + ["GND", "5", "6", "39", "43", "4", "42"]
+    top = [p for _, p in EndstopPins] + ["GND", "5V", "5", "6", "39", "43", "4", "42"]
     d.Face("MEGA", "y0", "field duct", top)
     d.Face("MEGA", "y1", "signal duct", ["g" + ax for ax in DriveAxes] + ["16", "17"],
            [""] * len(DriveAxes) + ["16 TX2", "17 RX2"], pad=0.04)
@@ -2200,7 +2207,7 @@ def MainsWireChecks(d):
 
 
 FanFuse = 8                        # the outlet fan's slot on FB1: always on, so it goes on cooling after an E-stop
-LowFanFuse = 6                     # the supply fan's, on FB1 for the same reason, and never on the board's own fan output
+LowFanFuse = 9                     # the supply fan's, on FB1 for the same reason, and never on the board's own fan output
 ExitNotes = {
     "LF": ["LF, lower front", "to the operator panel: Pi 5 V, screen 12 V,", "the E-stop loop (door cable from X2),",
            "sensor hub USB"],
@@ -2217,13 +2224,16 @@ ExitNotes = {
     "UB": ["UB, upper back", "X4 to X7: endstops, servos, lid", "and valve, tower; camera"],
 }
 FuseUse = {"FB2": ["X", "Y1", "Y2", "Z", "A", "B", "C", "ODrive", "servo", "UV", "valve", "U"],
-           "FB1": ["spare", "5 V PSU", "12 V DC-DC", "tower", "latch", "supply fan", "spare", "fan", "spare", "spare", "spare",
+           "FB1": ["spare", "5 V PSU", "12 V DC-DC", "tower", "latch", "spare", "spare", "fan", "supply fan", "spare", "spare",
                    "spare"]}
 FuseAmps = {"FB2": ["5", "5", "5", "5", "5", "5", "5", "10", "3", "2", "2", "5"],
-            "FB1": ["", "3", "3", "3", "3", "1", "", "1", "", "", "", ""]}
+            "FB1": ["", "3", "3", "3", "3", "", "", "1", "1", "", "", ""]}
 # Spare fuse slots granted to another subsystem, not drawn yet: {(module, slot): (use, lead, issue)}. Each
 # must be a "spare" in FuseUse (InterfaceChecks()). FB1 stays live through the E-stop (K2 drops only FB2).
-ReservedFuses = {("FB1", 1): ("library beam supply, 24 V: NPN open-collector beams", "mask library", "#275")}
+ReservedFuses = {("FB1", 1): ("library beam supply, 24 V: NPN open-collector beams", "mask library", "#275"),
+                 ("FB1", 6): ("head camera light, 24 V, 1 A", "head and dispense", "#373"),
+                 ("FB1", 7): ("up camera light, 24 V, 1 A, PROVISIONAL: its plan is not approved yet", "head and dispense",
+                              "#549")}
 # F3, the 3-pole trunk fuse holder (issue #205): (pole, amps, from, to), as sheet 1 and sheet 2C draw it.
 F3Poles = [("F3-1", "25", "PSU V+", "K2, then FB2 (cut by the E-stop)"), ("F3-2", "10", "PSU V+", "FB1 (always on)"),
            ("F3-3", "", "", "spare")]
@@ -2234,25 +2244,25 @@ def WireNotes(deck):
         "Seen from above, front at the left, so the left wall is at the top. Each part sits where sheet 3",
         "puts it; ducts and channels are drawn wider than scale so that every wire shows: measure from sheet 3.",
         "Terminals are drawn on the face their wires leave from; read the real order off each part. The Pi sits at the operator",
-        "panel on the 5 V PSU and the Mega runs on its USB: F1-1, X8 and X2 4-5 are spare (NC2 and the home button are wired at",
-        "the panel). The ODrive sits in the spin coater's base. The screen takes 12 V from the DC-DC on F1-3 (ADR-0020).",
+        "panel on the 5 V PSU and the Mega runs on its USB: F1-1 and X2 4-5 are spare (NC2 and the home button are wired at",
+        "the panel), X8 is reserved: head light, crash switch. The ODrive sits in the spin coater's base; F1-3 feeds the screen.",
         "Gauges (issue #205): mains, the PSU to F3 and S, F3 to K2 and FB1, K2's pole jumper, K2 to FB2, S to",
         "0V-P and the 0V-P link: 12 AWG copper. F2-1 to F2-8 and F2-12 with their 0 V returns, the servo 5.4 V and Pi 5 V",
         "pairs: 14 AWG copper. The F0 rung: 18 AWG UL 1015, 600 V. The screen's 12 V: the plug's 18 AWG",
         "pigtail. Everything else: the 20 AWG on hand, copper-clad aluminum (about 3 A), on fuses of 3 A or less.",
         "PE home runs of the frame, the DIN rails and the TB6600 cases go to ground bars GB1 to GB5: sheet 2C lists",
         "each terminal (most are not drawn here), sheet 4 the holes. 0 V meets PE only at star S, by its one wire to GB2.",
-        "Open: tower common polarity, lid feed, valve coil, servo torque at 5.4 V, J11 logic supply.",
+        "Open: tower common polarity, lid feed, valve coil, servo torque at 5.4 V. The J11 link works today: compare its wires first (sheet 1).",
         "The 5 V and servo supplies are DDR-30G-5 converters (ADR-0021); set each one's output on the bench."]
     if deck == "lower":
         return common + [
             "Mains duct: a separator between the 110 VAC wires and the PSU's DC and PE leads. Every 110 VAC",
             "terminal finger-safe or covered (ADR-0013). Fuses: F3-1 25 A and F3-2 10 A (10 x 38 mm, DC),",
-            "F2-1 to F2-7 and F2-12 5 A, F2-8 10 A, F2-9 3 A, F2-10 and F2-11 2 A; F1-2 to F1-5 3 A, F1-%d and F1-%d 1 A; F0 1 A T." % (LowFanFuse, FanFuse),
+            "F2-1 to F2-7 and F2-12 5 A, F2-8 10 A, F2-9 3 A, F2-10 and F2-11 2 A; F1-2 to F1-5 3 A, F1-%d and F1-%d 1 A; F0 1 A T." % (FanFuse, LowFanFuse),
             "The PSU is a bare board, terminal order assumed: no mains before its printed cover (#581) is screwed on. Its FG and its",
             "heatsink have their own earth wires to PE. The %s mm fan (F1-%d) blows out through the lower right panel; its leads go up" % (Mm(Psu.FanSize), LowFanFuse),
             "at the front, tied under the mid ring. Tie the wires beside K2 and K3 in a stack %s high at most: none may rest against" % Mm(SupplyStack),
-            "the cover's air openings. J11: a shielded 3-core from slot 2 by the 24 V duct to LB (ADR-0031), its drain to GB1 only.",
+            "the cover's air openings. J11: a shielded 4-core from slot 2 by the 24 V duct to LB (ADR-0031), its drain to GB1 only.",
             "INLET: UNPLUG THE CORD before reaching in: with Q0 off its C14 pins and factory links stay live, and the links",
             "(taken as bare) stand %s over X0. Fit the insulating cover before power. Land X0's wires with a loop before the"
             % Mm(math.floor(InletRoom()["X0"])),
@@ -2353,7 +2363,7 @@ NameParts = [
         ("X5", "servos: V+ (5.4 V), 0 V and signal for the gripper and lid", "field rail"),
         ("X6", "lid (UV array, switch S5) and the argon valve", "field rail"),
         ("X7", "status tower: red, amber, green, buzzer, common", "field rail"),
-        ("X8", "spare", "field rail"),
+        ("X8", "reserved: head light, crash switch", "field rail"),
         ("Mega", "Arduino Mega 2560 on a screw shield; runs on the Pi's USB", "logic rail"),
         ("0V-S", "signal 0 V bus, 10 linked: driver COMs, Mega GND, endstops", "logic rail"),
         ("0V-S2", "second 0V-S group: SSR input returns, S5 return", "logic rail"),
@@ -2430,11 +2440,14 @@ FieldUse.update({
     ("X6", 4): "S5's other side", ("X6", 5): "argon valve + (D1 across)", ("X6", 6): "argon valve -",
     ("X7", 1): "tower red", ("X7", 2): "tower amber", ("X7", 3): "tower green", ("X7", 4): "tower buzzer",
     ("X7", 5): "tower common",
+    # X8's poles are kept for the head, in this order: its light (issue #373) and the crash switch (issue #447)
+    ("X8", 1): "head light LED+ (reserved)", ("X8", 2): "head light LED- (reserved)",
+    ("X8", 3): "crash switch 0V-S (reserved)", ("X8", 4): "crash switch A12 (reserved)",
     ("X2", 1): "+24 V to S2 NC1", ("X2", 2): "NC1 out, S3 in (node X)", ("X2", 4): "S3 out (node Y)",
     ("X2", 6): "spare: NC2 is wired at the panel", ("X2", 7): "spare",
     ("X0", 1): "L from the inlet", ("X0", 3): "N from the inlet", ("X0", 5): "PE from the inlet",
     ("X1", 1): "to S1", ("X1", 2): "from S1: K1 coil, H1", ("X1", 3): "N to H1",
-    ("PE", 3): "door plate PE", ("0V-S", 9): "ODrive J11 GND", ("0V-P 2", "OD"): "ODrive DC-",
+    ("PE", 3): "door plate PE", ("0V-S", 9): "ODrive J11-10, ISO GND", ("0V-P 2", "OD"): "ODrive DC-",
 })
 
 
@@ -3882,7 +3895,8 @@ MainsZoneX, MainsZoneY = MainsX0 - MainsGap, MainsY0 - MainsGap
 # contactor's rail clip takes toward the lane when it is pulled out (95.8 over the 90 of its case, S22EN, p. 14).
 SupplyEdge, SupplyStack, ClipRoom = 184.7, 25.4, 5.8
 SupplyVolts = 24.0
-MainsDuctGap = 1.0                 # from the mains duct to the 110 V rail's front end
+MainsDuctGap = 1.9                 # from the mains duct to the 110 V rail's front end: the duct stays over the holes its
+                                   # base is screwed through, which the base plate already has
 InletU = (MainsY0 + MainsY1) / 2       # the packing study's INLET exit, in line with the 110 V rail. The inlet bought
                                    # (issue #546) stands 17.1 to the right of it (MainsCuts), clear of the door
                                    # cable's gland: about 50 conductor-mm on its 3 wires, so the study is not rescored
@@ -5018,9 +5032,9 @@ def CornerBrackets():
 
 
 def BracketBlocks():
-    """[(name, box, inBand)]: the 32 corner brackets as full blocks, BracketLegL square and BracketW wide; inBand is
-    True for one that stands on a ring rail within that rail's own Frame-wide band, so that the rail's face, not the
-    bracket, is what a part inside the ring meets first."""
+    """[(name, box, band)]: the 32 corner brackets as full blocks, BracketLegL square and BracketW wide. band is None, or for
+    the 16 at the two ends of the lower posts the same block as wide as its rail (Frame): the whole band a bracket can take
+    there while it is no wider than the rail. BracketW is a shop's listing, not a measurement."""
     legs = {}
     for name, b in CornerBrackets():
         what, at = name.split(", ", 1)
@@ -5029,7 +5043,17 @@ def BracketBlocks():
             legs[at] = [min(q[k], b[k]) for k in range(3)] + [max(q[k + 3], b[k + 3]) for k in range(3)]
     if len(legs) != 32:
         raise ValueError("%d corner brackets, not 32" % len(legs))
-    return [(at, tuple(b), "rail" in at) for at, b in legs.items()]
+    out = []
+    for at, b in legs.items():
+        band = None
+        if at.startswith(("bottom ring to lower post", "lower post to mid ring")):
+            k = 1 if at.endswith("long rail") else 0                       # across the rail
+            mid = (b[k] + b[k + 3]) / 2
+            band = tuple(mid - Frame / 2 if i == k else mid + Frame / 2 if i == k + 3 else v for i, v in enumerate(b))
+        out.append((at, tuple(b), band))
+    if sum(1 for _, _, band in out if band) != 16:
+        raise ValueError("the corner brackets at the lower posts' ends are not 16")
+    return out
 
 
 BracketFree = 4.0                  # from any part to a corner bracket's full block, until one is measured (issue #571):
@@ -5039,22 +5063,34 @@ BracketFree = 4.0                  # from any part to a corner bracket's full bl
 def BracketChecks():
     """[(gap, part, bracket)], nearest first: every part, rail and duct on the decks (DeckSolids()) and on the walls
     (WallParts()) to every corner bracket's full block. Raises under BracketFree. A pair counts unless the upper plate lies
-    between them. The supply's cover alone is not held to a bracket inside a ring rail's own band: it keeps Psu.Around to
-    that rail, which stands nearer."""
+    between them. One exemption: the supply's cover keeps only Psu.Around to a bracket at either end of a lower post, whose
+    whole width lies in its ring rail's band, judged as wide as that rail, so BracketW may not pass Frame."""
     parts = [(s["label"] or s["key"] or s["kind"], s["deck"], s["key"] == "PSU",
               s["box"][:2] + ((LoDeck if s["deck"] == "lower" else UpDeck),) + s["box"][2:]
               + ((LoDeck if s["deck"] == "lower" else UpDeck) + s["top"],)) for s in DeckSolids()]
     parts += [(n, "lower" if b[5] <= UpPlate0 else "upper", False, b) for n, b in WallParts()]
     out = []
     for name, deck, cover, a in parts:
-        for at, b, inBand in BracketBlocks():
-            if (b[5] <= UpPlate0 + 1e-6) != (deck == "lower") or (cover and inBand):
+        for at, b, band in BracketBlocks():
+            if (b[5] <= UpPlate0 + 1e-6) != (deck == "lower"):
                 continue
+            want = BracketFree
+            if cover and band:
+                if BracketW > Frame + 1e-6:
+                    raise ValueError("a corner bracket %s wide stands out of its %s rail toward the supply's cover"
+                                     % (Mm(BracketW), Mm(Frame)))
+                b, want = band, Psu.Around
             gap = max(max(b[k] - a[k + 3], a[k] - b[k + 3]) for k in range(3))
-            if gap < BracketFree - 1e-6:
-                raise ValueError("%s comes %.1f from the corner bracket at %s; %s wanted" % (name, gap, at, Mm(BracketFree)))
+            if gap < want - 1e-6:
+                raise ValueError("%s comes %.1f from the corner bracket at %s; %s wanted" % (name, gap, at, Mm(want)))
             out.append((gap, name, at))
     return sorted(out)
+
+
+def CoverBracketGap():
+    """(gap, bracket): the supply's cover to the nearest corner bracket, one at a lower post's end taken as wide as
+    its rail."""
+    return min((gap, at) for gap, name, at in BracketChecks() if name == "24 V supply")
 
 
 def InletRoom(flag=True):
@@ -5131,8 +5167,9 @@ def InletMeasure():
                    "(ESTIMATE; under %s fails)" % (Mm(math.floor(gap * 10) / 10), Mm(InletClear)))
     gap, _ = InletBracketGap()
     if gap < InletWarn:
-        out.append("one real corner bracket, its leg (%s assumed) and its hole's place (%s from the corner assumed): the "
-                   "inlet passes the back right one by %s" % (Mm(BracketLegT), Mm(BracketHoleIn),
+        out.append("one real corner bracket: its width (%s assumed, %s at most beside the supply's cover), its leg (%s "
+                   "assumed) and its hole's place (%s from the corner assumed): the inlet passes the back right one by %s"
+                   % (Mm(BracketW), Mm(Frame), Mm(BracketLegT), Mm(BracketHoleIn),
                                                               Mm(math.floor(gap * 10) / 10)))
     return "measure " + "; and ".join(out) if out else None
 
@@ -6471,7 +6508,7 @@ def DinRun(alongX, centre, runEnd, block, fill, ext=5.0):
 def FieldRun():
     """The field rail's items from its front end (issue #277, ADR-0031): X2 by cable slot 3, then P-UL, the
     storage strip's pluggable beam blocks, and the rail's own USLKG 5 ground block, which takes the beam
-    cables' drains, by UL; then the gantry's terminals X4 to X7 and the spare X8 toward the rail's back end,
+    cables' drains, by UL; then the gantry's terminals X4 to X7 and X8, reserved for the head, toward the rail's back end,
     by UB."""
     items = [("Stop", "")]
     for i, (label, n) in enumerate(FieldGroups):
@@ -6644,7 +6681,7 @@ def Ducts():
     feedX = FeedX()
     back0, back1 = BackRunX - BackRunW / 2, BackRunX + BackRunW / 2
     lowY = (lo["fuses"]["centre"] + PartSize["FB2"][1] / 2 + lo["24 V"]["centre"] - PartSize["K2"][1] / 2) / 2
-    mainsX = lo["110 V"]["a0"] - MainsDuctGap - n        # as far back as it goes: the room in front is the supply's
+    mainsX = lo["110 V"]["a0"] - MainsDuctGap - n        # the room in front of it is the supply's
     return [
         ("upper", (FieldRail0, fd[0], back0, fd[1]), DuctNarrow, "duct 1/2 x 1 in: field signals, SSR outputs",
          False),
@@ -6795,10 +6832,11 @@ def StudyMatch(tol=1.0):
 
 # The cable-entry nets of the study (issue #277, ADR-0031), in the form of layout_study.Nets: the study's own list
 # keeps the old entries (UL, UR, LL, UF), so StudyNets() swaps every net that ends at an entry for these. The
-# conductor counts are the old ones moved with their cables: the ODrive feed (2) and J11 (3 of LOGIC-UF's 4) to LB;
+# conductor counts are the old ones moved with their cables: the ODrive feed (2) and J11 (3 of LOGIC-UF's 4,
+# and since issue #596 its 5 V) to LB;
 # the Pi feed (2), the screen's 12 V (2) and FIELD-LL's 5 to LF; the motor cables by their drivers, 4 conductors
 # each (UlmAxes to ULM, UrAxes to UR); X4 to X7 to UB at their terminals' count; P-UL's poles to UL.
-EntryNets = ([("RFB", "LB", 2), ("LOGIC", "LB", 3), ("LOGIC", "UF", 1), ("PS5", "LF", 2), ("PS12", "LF", 2),
+EntryNets = ([("RFB", "LB", 2), ("LOGIC", "LB", 4), ("LOGIC", "UF", 1), ("PS5", "LF", 2), ("PS12", "LF", 2),
               ("FIELD", "LF", 5), ("SHIELD", "ULM", 4 * len(UlmAxes)), ("SHIELD", "UR", 4 * len(UrAxes)),
               ("FIELD", "UB", 2 * len(GantryEndstops) + 6 + 6 + 5), ("FIELD", "UL", len(PulPoles))])
 
@@ -9733,7 +9771,7 @@ def BomRows():
          "through the panel and both of the fan's flanges", 4, "each", 0, None, "the supply fan",
          "Button heads because the right side slides past the gantry. Snug only. Not confirmed on hand"),
         ("Cooling", "lab stock", NotBought, "Blade fuse, 1 A, the FB modules' ATO/ATC size", "-",
-         "32 V blade fuse, 1 A", 2, "each", 0, None, "F1-%d and F1-%d, the two fans" % (LowFanFuse, FanFuse), "Not confirmed on hand"),
+         "32 V blade fuse, 1 A", 2, "each", 0, None, "F1-%d and F1-%d, the two fans" % (FanFuse, LowFanFuse), "Not confirmed on hand"),
         ("Power supplies", Trc, Buy, "DC-DC converter, DIN rail, 24 to 12 V, 60 W, isolated", "DDR-60G-12",
          "Mean Well DDR-60G-12: 9 to 36 V DC in, 12 V 5 A out (adjustable 9 to 13.2 V), 60 W, 4 kV DC input to "
          "output isolation, 52.5 x 90 x 54.5 mm on TS35", 1, "each", 1, 43.82,
@@ -9983,7 +10021,8 @@ EntryCables = {
     "LF": [("Pi 5 V feed, the 5 V supply", "power"), ("screen 12 V, the DC-DC's plug pigtail", "plug"),
            ("E-stop loop, from X2", "loop"), ("sensor hub USB, to the host (#234, issue #336)", "usb")],
     "LB": [("ODrive 24 V feed, %s and 0V-P 2" % OdriveFuse, "power"),
-           ("J11, the ODrive UART, to the spin coater base", "field"),
+           ("J11, the ODrive's isolated UART, to the spin coater base: 4 conductors and the shield's drain, so a pair with "
+            "5 pins", "field"),
            ("the sensor hub's %d shielded sensor cables, on the hub's side of the hole (#234, issue #336)" % HubCables,
             "field"),
            ("the SDP810's two tubes, to the FFU plenum and the work area (#333)", "tube")],
@@ -10504,8 +10543,7 @@ def InterfaceMd():
     A("| GPIO | Use | Wiring | State |")
     A("|---|---|---|---|")
     for gp, use, wiring, state in PiGpio:
-        A("| %s | %s | %s | %s |" % (gp, use, wiring, {"drawn": "drawn (sheet 1)",
-                                                        "example": "`rmr_io.example.json` only"}[state]))
+        A("| %s | %s | %s | %s |" % (gp, use, wiring, PiStates[state]))
     A("")
     A("The camera (#240) is a USB device on the Pi, mounted on the gantry head; it uses no GPIO.")
     A("")
@@ -10566,6 +10604,7 @@ def Main():
     with open(path, encoding="ascii") as f:
         web, where = CheckWebs(f.read())
     print("wrote %s: read back, least web %.2f mm, %s" % (path, web, where))
+    print("the supply's cover to the nearest corner bracket, taken as wide as its rail: %.1f mm, %s" % CoverBracketGap())
     for item in PanelOpen():
         print("OPEN, not cut yet:", item)
     for item in GantryOpen():

@@ -252,13 +252,13 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="295.1" y="32.1" font-size="1.35" text-anchor="middle">C</text>
 <text x="295.1" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">5</text>
 <text x="282.7" y="28.4" font-size="2" text-anchor="middle" font-weight="bold">X7</text>
-<text x="303.3" y="32.1" font-size="1.35" text-anchor="middle">-</text>
+<text x="303.3" y="32.1" font-size="1.35" text-anchor="middle">L+</text>
 <text x="303.3" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">1</text>
-<text x="309.5" y="32.1" font-size="1.35" text-anchor="middle">-</text>
+<text x="309.5" y="32.1" font-size="1.35" text-anchor="middle">L-</text>
 <text x="309.5" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">2</text>
-<text x="315.7" y="32.1" font-size="1.35" text-anchor="middle">-</text>
+<text x="315.7" y="32.1" font-size="1.35" text-anchor="middle">0V</text>
 <text x="315.7" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">3</text>
-<text x="321.9" y="32.1" font-size="1.35" text-anchor="middle">-</text>
+<text x="321.9" y="32.1" font-size="1.35" text-anchor="middle">A12</text>
 <text x="321.9" y="45.3" font-size="1.35" style="fill:#444444" text-anchor="middle">4</text>
 <text x="312.6" y="28.4" font-size="2" text-anchor="middle" font-weight="bold">X8</text>
 <text x="10" y="54.4" font-size="2.2" font-weight="bold">Logic rail, upper deck: 217.8 mm</text>
