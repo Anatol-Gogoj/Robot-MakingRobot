@@ -106,8 +106,8 @@ Read this section before you touch the machine.
 13. **Look at the head before each `G28`.** `G28` moves the head up first. If the head is below the
     syringe or its shelf, the head hits it. If X is to the left of about 300, clear the head first:
     - Send `G28 B`. Only the syringe moves, up to its switch. The lid stays where it is, and a `G28_LID_HELD`
-      line comes. (With firmware from before issue #567, `G28 B` opens the lid first. Then use the jog button of
-      B in small steps, and look at the syringe.)
+      line comes. With firmware from before issue #567, do not send `G28 B`: it opens the lid first. Use the
+      jog button of B in small steps, and look at the syringe.
     - Then move Y to the back and X to the right, with the jog buttons or with relative moves in small steps:
       `G91`, then `G1 Y-5 F600` again and again, then `G1 X5 F600`, and `G90` at the end. Nothing stops these
       moves at the end of the axis: look at the machine. Do not use `G28 Y` or `G28 X` here.
