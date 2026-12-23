@@ -21,6 +21,7 @@ Every FFF print is on the 0.4 mm nozzle except PET-CF, which is printed on the 0
 | Token | Use |
 | --- | --- |
 | `N0.4_PLA`, `N0.4_PETG`, `N0.4_ASA` | FFF prints on the 0.4 mm nozzle |
+| `N0.4_PC-FR` | flame-retardant polycarbonate, rated UL 94 V-0, on the 0.4 mm nozzle (the 24 V supply's cover, #581) |
 | `N0.6_PET-CF` | PET-CF prints |
 | `N0.4` alone | FFF on the 0.4 mm nozzle, material open |
 | `cast_Ecoflex-00-10` | silicone cast in a printed mold (the Gripper-B pad, group 14) |
@@ -165,6 +166,7 @@ Process: owner, 2026-11-28. No text refs except the PSU mount.
 | `Operator Panel/OperatorPanel` (.FCStd, .step) | `13-10_Operator_panel_v01` | model | claude.md, build_operator_panel.py, draw_wiring.py |
 | `OperatorPanel_Bracket` | `13-11_Operator_panel_bracket_v01_1pcs_N0.4_PLA` | owner, 2026-11-28; to become PETG later (`build_operator_panel.py:445` says "all PETG") | claude.md |
 | `OperatorPanel_CradleLeft` / `_CradleRight` | `13-12_Operator_panel_cradle_left` / `13-13_..._right`, `_v01_1pcs_N0.4_PLA` | same | claude.md |
+| new (#581) | `13-20_PSU_cover_v01` (assembly), `13-21_PSU_cover_hood_v01`, `13-22_PSU_cover_terminals_v01`, `13-23_PSU_cover_hatch_v01`; the prints `..._1pcs_N0.4_PC-FR`. While a size of the board is assumed, `_FIT_ONLY_NOT_FOR_USE` follows the version and the prints are `N0.4_PLA` | build_psu_cover.py, #581 | claude.md |
 
 ### 14 Gripper-A (done in #323)
 
