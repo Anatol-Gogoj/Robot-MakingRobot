@@ -148,10 +148,11 @@ def CoverOutside(room, sizes=None, caps=None, design=None):
     film], screws [(x, y, film, insert to live metal)], fan (x, y, z) of its centre, joint (x), root (x),
     hatch {box: x0, z0, x1, z1 of the plate; opening: the same of the hole; face: y of its outside}, grille (x0, x1),
     slots {side: [(a0, z0, a1, z1)]}, area {side: mm2}, why [plain reasons why it does not fit; empty if it does], sizes.
+    A cover over low parts grows, while there is room above it, until its slots are large enough.
     sizes overrides values of Board by name, caps the CapPoints, design the slots' and the hatch's numbers."""
     v = {k: row[0] for k, row in Board.items()}
     v.update(sizes or {})
-    d = {"SlotW": SlotW, "Rib": Rib, "SlotL": SlotL, "AreaRight": AreaRight, "HatchLap": HatchLap, "HatchZ0": HatchZ0, "Lap": Lap}
+    d = {"SlotW": SlotW, "Rib": Rib, "SlotL": SlotL, "AreaRight": AreaRight, "HatchLap": HatchLap, "HatchZ0": HatchZ0, "Lap": Lap, "Grow": 0.0}
     d.update({k: x for k, x in (design or {}).items() if k in d})
     x0, y0, x1, y1 = room
     x0, y0, x1, y1 = x0 + Around, y0 + Around, x1 - Around, y1 - Around
@@ -221,7 +222,7 @@ def CoverOutside(room, sizes=None, caps=None, design=None):
                 why.append("%s %s screw: no room for its boss beside the board's corner" % (sx, sy))
             screws.append((cx, cy, toLive < ScrewClean - 1e-6, toLive - InsertD / 2))
     top = max(v["PartTop"], v["SinkTop"])
-    height = top + Air + Wall
+    height = top + Air + Wall + d["Grow"]
     if height + Above > v["LowestAbove"] + 1e-6:
         why.append("height: the cover's top is at %.1f and wants %.0f free over it, the lowest thing above is at %.1f"
                    % (height, Above, v["LowestAbove"]))
@@ -271,6 +272,10 @@ def CoverOutside(room, sizes=None, caps=None, design=None):
     if "front" not in film:
         slots["front"] = [(a, z, b, y) for z, y in rows for a, b in Segments(box[1] + Wall + 3.0, box[3] - Wall - 3.0, long_, rib)]
     area = {s: sum((q[2] - q[0]) * (q[3] - q[1]) for q in slots[s]) for s in slots}
+    if min(area["left"], area["right"]) < AreaLeast and height + 1.0 + Above <= v["LowestAbove"] and height < Window[1] + 2.0:
+        taller = CoverOutside(room, sizes, caps, dict(design or {}, Grow=d["Grow"] + 1.0))
+        if len(taller["why"]) <= len(why):
+            return taller
     for s in ("left", "right"):
         if area[s] < AreaLeast:
             why.append("%s side: only %.1f cm2 of slots fit, %.0f wanted" % (s, area[s] / 100, AreaLeast / 100))
