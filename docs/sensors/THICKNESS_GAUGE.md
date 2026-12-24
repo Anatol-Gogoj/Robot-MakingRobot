@@ -13,19 +13,21 @@ source or the tag ASSUMED. Change an input there, rerun it, and update this file
   parallel lines S = 2 D tan(T) cos(I) apart, with sin(T) = sin(I) / n. For D = 70 um and n = 1.47,
   S = 53.5 um.
 - Both lines are in one picture, so the reading is absolute. A change in height, a gantry warm-up or
-  a chuck datum moves both lines together and leaves S alone. Height enters only through the image
-  scale, and the top line's position in the image measures the height to +-7.2 um, so every sample
-  can be set to the calibration's height.
+  a chuck datum moves both lines together and leaves S alone when both are mirror reflections. With a
+  speckled electrode line, height enters through the camera lens (section 8). The top line's position
+  in the image measures the height to +-7.2 um, so every sample can be set to the same height.
 - At Brewster's angle the film's top surface reflects almost no p-polarized light. Turning a
   polarizer a few degrees toward s brings the top line up to match any electrode line, so a dim CNT
   electrode is not a dead end.
 - Paper result for one frame of a 70 um layer, calibrated on a slab of the same resin: repeatability
-  0.40 um and accuracy 0.57 um (1 sigma). Both are under the 1 um target, but they rest on ASSUMED
-  inputs that the desk test must measure. The largest are the fit floor, the film tilt against the
+  0.40 um and accuracy 0.70 um (1 sigma). Both are under the 1 um target, but they rest on ASSUMED
+  inputs that the desk test must measure. The largest are the fit floor, the lens axis and focus
+  error with a speckled electrode, the film tilt against the
   calibration, the slab-to-film index difference and the electrode's reflectance.
 - Desk set: one innomaker U20CAM-9281M camera (the head camera's model), a 25 mm M12 lens with no
   IR-cut filter, a Thorlabs CPS635R laser with a 100 mm cylindrical lens, a polarizer film and cover
-  glass. The parts marked CHOSEN cost $455.85 (read 2026-12-17). The fixture is printed.
+  glass. The parts marked CHOSEN cost $455.85 (read 2026-12-17). The fixture is
+  3D-printed; it is drawn, not made yet (section 11).
 - Limits:
   - It needs an index step under the layer, such as an electrode. Film on film of the same resin
     gives no second line.
@@ -48,11 +50,14 @@ over an electrode or any other index step.
 
    S = 2 D tan(T) cos(I),   so   D = S / (2 tan(T) cos(I)).
 
-A camera that looks back along the reflected beams images the top surface. It sees two lines whose
-spacing in its object plane is S, whatever its focus, because both beams are parallel to its axis.
+A camera that looks back along the reflected beams images the top surface. With a specular electrode
+it sees two lines whose spacing in its object plane is S, whatever its focus, because both beams are
+parallel to its axis.
 The two lines do not blur alike, though. The top line keeps the laser beam's own small aperture
 (NA 0.0145), while a diffuse electrode line fills the lens aperture (NA 0.0694), so it blurs faster
-out of focus. Its center stays put to first order; the desk test checks this with a focus sweep.
+out of focus. Its center moves too, when it is off the lens axis and out of focus at the same time.
+Under a thick film its light also seems to come from nearer to the lens. Section 8 has both effects.
+The desk test aligns the lens for the first, corrects the second, and checks with a focus sweep.
 Moving the sample up or down moves both lines together, so S carries no height, thermal or datum
 error.
 
@@ -87,9 +92,7 @@ fix is calibration on the same fixture:
 
 Prior art: US 6111649 (Hitachi Denshi, "Thickness measuring apparatus using light from slit")
 locates one surface with an angled slit image and a camera, and the other surface with a separate
-sensor. US 7148448, which #551 cites for "ripple shifts the spacing", is "Monitored laser shock
-peening" (General Electric) and is not about thickness gauging. That citation is wrong (read on
-Google Patents, 2026-12-17). The ripple effect is computed here instead (section 7).
+sensor (read on Google Patents, 2026-12-17). The effect of surface ripple is computed in section 7.
 
 ## 2. What the camera sees
 - **Which line is which.** The light comes down from the laser's side. The electrode line exits
@@ -212,6 +215,16 @@ Per frame:
 3. S is the distance between the two fitted lines, square to them, times the calibrated scale in um
    per pixel.
 
+**Slab N1 with a speckled electrode needs another fit.** At perfect focus its electrode line is blurred
+to about 105 um (17 px), because its light seems to come from 0.76 mm nearer (section 8), and a single
+column holds little but speckle. The capture script finds such a line by its width. It averages the
+picture along the top line and fits the two lines separately in that profile. The electrode line gets its
+own width and window, with the shape of a line seen through a round aperture out of focus. Nine
+stretches of the line, fitted one by one, give the scatter. The selftest checks it on synthetic speckled
+pictures from -0.2 to +0.33 mm of focus error, the worst case of the focus sweep (0.20 mm left by step 6
+and 0.13 mm from the stage). It reads every frame. One frame scatters by 0.02 to 0.05 px, and the mean
+is right within 0.02 px. The fit above lost every frame at +0.2 mm and scattered by up to 0.8 px elsewhere.
+
 The script's `FitTwo` is step 1 on a summed profile. Pixel columns with a saturated sample or a failed
 fit are dropped. A frame with fewer than half its columns good is reported as `state=norange`.
 
@@ -295,33 +308,54 @@ Route 1: calibrate on slab N1 of the same resin, D = Dref S / S_N1
   Line fit with laser speckle, 5:1 (section 5)                   0.216 um  (repeat)
   Unmodelled fit floor 0.03 px per line                          0.333 um  (repeat)
   Top slope 0.10 deg, bottom flat (ray trace)                    0.044 um  (repeat)
-  Height 0.10 mm against calibration (axis 0.067 mm, scale 0.089 %)   0.063 um  (bias)
+  Speckled line 0.10 mm off axis, 0.20 mm off focus              0.349 um  (bias)
+  Height 0.02 mm from the mark, with those two offsets           0.139 um  (bias)
   Film tilt 0.10 deg against calibration (ray trace)             0.302 um  (bias)
   Index drift 5 K x -1e-04/K                                     0.035 um  (bias)
   Slab thickness 1000 +- 2 um                                    0.140 um  (bias)
   Slab against spun film, index 0.003 (cure state)               0.209 um  (bias)
   Scale across the field for the slab's 127 px (0.1 %)           0.070 um  (bias)
+  Slab's deep electrode line, 10 % of its 0.94 % correction      0.066 um  (bias)
+  Slab's line off the axis by 0.71 mm, 0.20 mm off focus         0.174 um  (bias)
   Repeatability (RSS of repeat terms): 0.40 um
-  Accuracy (RSS of all terms):         0.57 um
+  Accuracy (RSS of all terms):         0.70 um
 Route 2: calibrate on glass, n from elsewhere (refractometer)
-  ...the same first six terms...
+  ...the same first seven terms...
   Scale from one glass slip 0.60 %                               0.423 um  (bias)
   Laser angle 0.5 deg after glass calibration                    0.018 um  (bias)
   Index 0.004                                                    0.279 um  (bias)
   Repeatability (RSS of repeat terms): 0.40 um
-  Accuracy (RSS of all terms):         0.72 um
+  Accuracy (RSS of all terms):         0.81 um
 ```
 - **Route 1 is the plan.** A slab of the same resin, cured over an electrode, is the reference:
-  D = Dref x S / S_N1. Scale, angle and index all cancel. What is left is the slab's thickness, how
+  D = Dref x S / S_N1. Scale, angle and index all cancel. The slab's deep electrode line does not
+  when it is speckled, and is corrected (below). What is left is the slab's thickness, how
   far the slab's index is from a spun film's (cure dose, oxygen inhibition; 0.003 ASSUMED), and the
   scale across the 127 px the slab's lines span (0.1 % ASSUMED).
 - **Route 2** needs the index from elsewhere. Its scale term assumes one #1.5H cover glass slip
   measured with the micrometer to 1 um (0.59 %), and the glass index at 635 nm. That index is 1.5209,
   from a Cauchy fit through Schott's nd 1.5231 and ne 1.5255, with Schott's +-0.0015 on ne. A stage
   micrometer (Thorlabs R1L3S2P, $202.10, line spacing +-1 um) would cut the scale term; it is OPEN.
-- **Height.** A height change dz moves the lines by 1.66 dz in the object plane and changes the
-  camera distance by -0.670 dz. The lens is not telecentric, so that changes the scale. The line
-  shift is also the cure: setting the top line on a marked pixel column to +-2 px sets the height to
+- **Specular electrode line.** Both beams are parallel to the lens axis, and the sensor sees each where
+  it crosses the focus plane. Height and focus do not change S.
+- **Speckled electrode line.** It is a source that fills the lens, so out of focus it is scaled about
+  the lens axis, and the top line is not. S reads too large by about (y + S)(f + 0.755 D) / U. Here y
+  is the top line's distance from the lens axis (positive on the electrode line's side), f is how much
+  nearer to the lens than the focus plane the lit spot sits, and U is 75 mm. The term 0.755 D is
+  refraction: the light seems to come from 0.755 D nearer than the film's surface. A 3D ray trace of
+  a Lambertian electrode agrees (calculated, nothing measured). It has four consequences:
+  - **Offset.** 0.5 mm off the axis and 0.3 mm out of focus add 2.6 um to S at 70 um. It vanishes when
+    either is zero, so step 6 of the desk test sets both. The budget holds what that step may leave,
+    0.10 mm and 0.20 mm (ASSUMED).
+  - **Deep electrode.** At y = f = 0, S of the 1 mm slab reads 1.02 % too large, and a 70 um layer
+    0.07 %. Uncorrected, route 1 would read 70 um as 69.34 um. The capture script corrects it.
+  - **Height.** S changes by (0.67 y + 1.66 f) / U per unit of height: 5.3 um per mm with the two
+    offsets of the budget.
+  - **Slab off the axis.** Step 6 puts the electrode line of S2 on the lens axis. The slab's then lies
+    0.71 mm off it, so a leftover focus error of 0.20 mm changes route 1 by 0.17 um at 70 um.
+- **Height.** A height change dz moves the lines by 1.66 dz in the object plane and moves the lit spot
+  by -0.670 dz along the camera axis. The line shift is also the cure: setting the top line on a
+  marked pixel row to +-2 px sets the height to
   +-7.2 um. Every sample is set this way, which also puts its top surface in the laser waist.
 - **Thermal.** The gantry-to-chuck thermal loop (about 9 um/K for a height scan, sensors lead's
   estimate) does not appear.
@@ -337,7 +371,11 @@ Route 1 does not need n. Route 2 and the wet layer do, and the script's section 
 (b) Same film spot and same glass slip on two blocks, each calibrated on the glass.
     I 30/60, 1 mm slab, sigma S 0.3 um, sigma laser I 0.05 deg: dn = 0.0144
 ```
-- **Method (a)** uses the same slab N1 as route 1, read with the glass calibration.
+- **Method (a)** uses the same slab N1 as route 1, read with the glass calibration. With a speckled
+  electrode under the slab, n comes out 0.010 too low without section 8's correction. The correction
+  leaves 0.0018 (a Lambertian electrode sends more light to one side of the lens), 0.0013 (lens axis
+  known to 0.10 mm) and 0.0025 (focus known to 0.20 mm, because the slab's line lies 0.71 mm off the
+  axis). The script takes the last two from what step 6 measured.
 - **Method (b), two angles, is too weak** (dn 0.013 to 0.014) and is dropped.
 - **Slab thickness.** Measure N1 with the micrometer across two glass slides: slide + slab + cover
   slide, minus the two slides, read at the same spot. Cast the slab over most of the slide, so the
@@ -418,9 +456,10 @@ the base, 198 x 102 mm. The split fixes the camera arm's angle by pin holes 35.8
     also moves the line, by up to 0.5 mm. Set the power before the height mark. The three small lock screws on the
     wheel, the laser and the collar are finger-tight only: they push against their own inserts.
 - **Tilt.** The laser arm turns +-2 deg on its two pins. One M4 screw through the arm stands on a dowel pin in the
-  base and gives 0.57 deg per turn. The arm's weight keeps it down. One M4 screw in a slot locks the arm. It is on the
-  side where tightening presses the arm down onto the tilt screw, so the angle stays. **After any change of the tilt,
-  or after the camera arm has been out, calibrate again** (section 1).
+  base and gives 0.57 deg per turn. The arm has no tilt scale: for the tilt that the script asks for in step 5, count
+  the screw's turns from its start position. The arm's weight keeps it down. One M4 screw in a slot locks the arm. It
+  is on the side where tightening presses the arm down onto the tilt screw, so the angle stays. **After any change of
+  the tilt, or after the camera arm has been out, calibrate again** (section 1).
 - **Camera arm.** A closed tube at 56 deg. The board (four M2 screws on 28 mm centers) sits on a sled. A spacer of 12,
   16, 20 or 24 mm goes between the board and the lens holder, with M2 inserts at both ends. The height that fits
   depends on where the lens's barrel ends, which no document read gives. On the assumed 12 mm, the 20 mm spacer leaves
@@ -434,14 +473,15 @@ the base, 198 x 102 mm. The split fixes the camera arm's angle by pin holes 35.8
   shown it.
 - **Aim of the lens.** Its axis is drawn through the spot. Errors in the prints and the parts, nearly all assumed, can
   put the lines off the axis by about +-0.9 mm as a root sum of squares, and +-2.3 mm at the worst. The lens's axis
-  alone is +-0.7 and +-1.7. That is more than the 0.5 mm wanted, so center the lines with the stage height, which
-  moves them 1.66 mm per mm, and only then focus. The stage reaches 1.5 mm of line shift one way and 2.7 mm the other
-  (1.0 with the slab N1), so not every worst case. This has a price: the film also moves 1.79 mm along the beam per
-  mm, off the waist. At +-0.9 mm the line gets 1.4 times as wide. Keep the line under twice its sharp width, which is
-  about 0.9 mm of stage height either way from the waist. If centering needs more, move the waist with the shims, as
-  far as the lens's own focal length has left them range. Or take the lens spacer off, turn it by 180 deg and try
-  again: that may reverse its share of the tilt. The middle of the picture is not exactly the lens's axis: a sensor
-  0.15 mm off behind the lens puts them 0.30 mm apart on the film.
+  alone is +-0.7 and +-1.7. The desk test needs 0.10 mm or less (step 6 of section 12), and no print holds that. So
+  center the electrode line with the stage height, which moves it 1.66 mm per mm, and only then focus. The stage
+  reaches 1.5 mm of line shift one way and 2.7 mm the other (1.0 with the slab N1), so not every worst case. This has
+  a price: the film also moves 1.79 mm along the beam per mm, off the waist. At +-0.9 mm the line gets 1.4 times as
+  wide. Keep the line under twice its sharp width, which is about 0.9 mm of stage height either way from the waist. If
+  centering needs more, move the waist with the shims, as far as the lens's own focal length has left them range. Or
+  take the lens spacer off, turn it by 180 deg and try again: that may reverse its share of the tilt. The middle of
+  the picture is not exactly the lens's axis: a sensor 0.15 mm off behind the lens puts them 0.30 mm apart on the
+  film.
 - **Stage.** Three M4 screws with springs under the stage, reached from above, outside the arms. From the nominal
   height the stage goes 0.9 mm up and 1.6 mm down, so the 1 mm slab N1 on its slide also reaches the film height.
   Slides go in from either end, with the end gate off. Two slides with a 5 mm gap carry a cover glass, and nothing
@@ -492,8 +532,73 @@ to $5k.
 
 ## 12. Desk test procedure
 No gantry, no Mega, no serial port to the machine. The camera talks only to a laptop over USB.
-Software: Python with OpenCV (UVC capture, manual exposure), numpy and scipy, running section 5's
-fit. Writing that capture-and-fit script is an open item (below).
+Software: `tools/thickness_gauge_capture.py` (issue #557; Python with OpenCV, numpy and scipy). It
+saves raw frames without loss, runs section 5's fit on each, writes one CSV per series, and prints
+G1 to G9 as PASS, FAIL or NOT RUN. It names each manual step and waits. It never switches the laser
+and never opens a serial port. Check it first, without a camera (about a minute):
+```
+python tools/thickness_gauge_capture.py --selftest
+```
+Then start a session, in a folder outside the repo and outside OneDrive. N is the gauge camera's
+index; 0 is often a laptop's own webcam.
+```
+python tools/thickness_gauge_capture.py new --session DIR --camera N
+```
+Every later command takes the same `--session DIR`; `CAP` below is short for
+`python tools/thickness_gauge_capture.py`.
+
+| Step | Command | What it does |
+|---|---|---|
+| 2, 5, 6 | `CAP live --session DIR` | Prints the top line's row, the line width, both peaks, their ratio and D until Ctrl+C. `--show` adds the picture |
+| 2 | `CAP run side --session DIR` | Finds which side of the picture is the laser's, and with it which line is the top one |
+| 3 | `CAP run linearity --session DIR` | 4 exposures, 5 frames each |
+| 5 | `CAP run balance --session DIR` | G3; asks for the angles |
+| 6 | `CAP run align --session DIR` | Guides the lens axis and focus alignment, and says which way to turn |
+| 6 | `CAP run mark --session DIR` | Sets the height mark. Every later series starts by bringing the top line back onto it |
+| 7 | `CAP run glass --session DIR` | K |
+| 8 | `CAP run check --session DIR` | G1 |
+| 9 | `CAP run slab --session DIR` | K1, n, G8 |
+| 10 | `CAP run static`, `placements`, `spots`, `focus-s2`, `focus-n1`, each with `--session DIR` | G2, G4, G9 |
+| 11 | `CAP run s4 --session DIR` | The second and third lines |
+| 12 | `CAP run s1`, `s3`, each with `--session DIR` | G6 |
+| 13 | `CAP run w1 --session DIR` | S on the wet film, then the operator's answers for G7 |
+| 14 | `CAP run thin --session DIR` | G5 |
+| after | `CAP summary --session DIR` | G1 to G9 and the go or no-go |
+| after | `CAP refit --session DIR` | Fits the saved frames again and compares with the live numbers. With `--use` it fits with the present `top` and `roi`, and the summary takes the result |
+
+`CAP set --session DIR NAME=VALUE` corrects an answer (`c1_um=170.8,171.2,170.9`) or a camera
+setting (`exposure=-8`).
+
+- **During a series** the script checks the height by the lines, halves the exposure when a line is
+  saturated (never in steps 3 and 5), prints one result line per place, and offers to take a place
+  without a reading again. The summary lists the places that were taken again and every try of step 5.
+- **Sharp or speckled.** The script asks this in step 5. For a speckled line it corrects the deep
+  electrode (section 8) and prints D and n with and without the correction. For an unclear one it
+  judges G1 to G9 both ways, and a check whose result depends on it is NOT RUN.
+- **Stray lines.** A frame reads `norange` when the line ratio is more than a factor of 3 from the
+  expected one: about 1.1 on glass, the ratio of step 5 on S2.
+- **Lost frames.** The summary lists every series with frames that gave no two good lines. More than
+  20 % of them stand against a go.
+- **Go** needs more than the six checks. The linearity sweep must have passed, every setting must
+  have taken, the alignment of step 6 must be finished (not needed for a sharp electrode line), and
+  every series must be on the height mark and newer than the last step 5 and alignment. A step 5 or 6
+  that was begun again and broken off counts as not done. Otherwise the summary says NO DECISION YET
+  and names each missing item with its step.
+- **Windows.** OpenCV 5.0.0 needs two of its backends here (read in its source, not tried on a
+  camera). DirectShow hands out YUY2 only as converted color. Media Foundation gives the raw bytes,
+  but reports a control's factory default instead of its present value. The script therefore captures
+  through Media Foundation and reads the controls back through DirectShow, before and after each
+  series. A setting that did not take is printed and stays in the summary. Auto exposure is the
+  exception: OpenCV cannot read it back on Windows, and the exposure sweep of step 3 shows whether
+  it is off. On Linux, V4L2 does both.
+- **Exposure values.** Windows counts log2 of seconds (-7 is 7.8 ms), Linux units of 0.1 ms.
+- **What the selftest shows** (synthetic frames, 2 mm of line, 70 um). Without speckle, S comes back
+  within 0.01 px in every frame, also with a specular electrode at any interference phase, lines
+  turned by up to 5 deg, and line ratios from 1:20 to 20:1. These frames have a black level of 0.
+  At a black level of 16 with 2 counts of extra noise the error stays under 0.01 px at 3:1, but
+  reached 0.026 to 0.030 px at 20:1 and 1:20. With speckle at 5:1, S scatters by
+  0.030 px (0.18 um of S, 0.24 um of D, 1 sigma over 120 frames), the same as the calculator's own
+  fit of the same frames.
 
 ### Samples
 - **S1, S2, S3** as in the HG-C1050 top-surface plan (sensors lead):
@@ -506,44 +611,86 @@ fit. Writing that capture-and-fit script is an open item (below).
 - **C2:** one #0 cover glass slip, measured the same way.
 - **N1:** a cured slab of about 1 mm of the same resin over an electrode, cast over most of a glass
   slide. The route 1 reference and the index sample (section 9).
+  At least 0.4 mm thick: below that its two lines are too close for the fit of a blurred line (section 5).
 - **W1:** a wet, uncured film of the resin on a slide, made just before step 13.
 - **Reference thickness for S2:** a stylus profilometer at the film's edge step, if one can be used.
   Otherwise use the micrometer across two glass slides, as for N1. Record which.
 - All film samples are on 1 mm slides of one batch; the slips lie across the slide gap (section 11).
 
 ### Steps
-1. **Laser safety.** Class 3R. Beam below eye level, black stage, the laser off when changing samples.
+1. **Laser safety.** Class 3R. Beam below eye level, black stage. The laser is off before the hood, an end
+   gate or the camera cap comes off. That includes every change of a sample, and the slides to the next
+   spot if a gate is opened for them.
 2. **Assemble.** Put a white card on the stage and set the height so that the laser line on the card
    is thinnest in the camera image. Rotate the camera so that the line runs along the sensor's long
-   side.
+   side. Then raise the stage by about 0.2 mm: the line moves toward the laser's side of the picture
+   (about 55 px). The top surface's line is always the one nearer that side. A wrong guess would swap
+   the two lines.
 3. **Camera settings and linearity.** 1280 x 800 YUY2, manual exposure, gain at its minimum, gamma
    neutral, sharpness 0. Log every UVC control. On C1, step the exposure over 4 values that keep the
-   brighter line unsaturated and check that the line peaks scale with exposure within 5 %. Keep the
-   settings fixed for each series.
+   brighter line unsaturated and check that the line peaks scale with exposure within 5 %. Use long
+   exposures and little laser power (the script's default is 3.9 to 31 ms). Keep the settings fixed
+   for each series.
 4. **Warm-up.** Laser on for 15 minutes before any reading.
 5. **Brewster and balance, on S2.** Polarizer at p. Tilt the laser arm to the minimum of the top line
    and lock it. Then turn the polarizer toward s until the top line is 1 to 3 times the electrode
-   line. Turn the laser body until the brighter line peaks at 70 to 90 % of full scale. Record both
-   angles, the exposure and the line ratio. Do not touch the tilt again in this session.
-6. **Height mark.** On S2, mark the top line's pixel column. Before every series below, turn the
-   three stage screws together until the top line sits on that column within +-2 px, and check
-   that the line FWHM matches the S2 value within 10 %.
+   line. G3 can pass only at a ratio of 1.8 or less, since the top line may reach 90 % of full scale
+   and the electrode line needs 50 %. Turn the laser body until the brighter line peaks at 70 to 90 % of
+   full scale. This comes before the height mark, because turning the laser also moves the line, by up
+   to 0.5 mm. Record both angles, the exposure and the line ratio. Do not touch the tilt again in this
+   session. After any change of the tilt, or after the camera arm has been out, calibrate again: repeat
+   this step and all that follow. If the
+   electrode line stays below 50 %, the script asks whether this is the best light, balance and focus
+   that can be reached (no, as long as step 6 has not set the focus). Every repeat of this step makes
+   the height mark and all later series invalid.
+6. **Lens axis, focus and height mark, on S2.** The alignment is for a speckled electrode line; with a
+   sharp one neither sweep changes S, and it is not needed. Mark three spots on S2, about 2 mm apart,
+   and move S2 only when the script asks. Do not use the middle of the picture as the lens axis: a
+   sensor 0.15 mm off behind the lens puts the two 0.30 mm apart on the film.
+   - **Lens axis.** Turn the camera's focus screw (0.7 mm per turn) a quarter turn each way and watch S.
+     The first way is the one that moves the camera toward the sample: counterclockwise on the drawn
+     fixture (#558). Loosen the clamp screw of the camera sled before.
+     S changes by the electrode line's distance from the lens axis over U: 0.3 mm gives 4 um per mm, or
+     1.4 um between the ends. Set the stage height so that this is near zero (0.10 mm or less). A full
+     turn would blur the electrode line to 97 um, wider than S. Speckle moves S by about 0.18 um at each
+     end, and differently, because the pattern changes over about 0.26 mm of focus (8 lambda F#^2, F# at
+     the film 7.2). One spot finds the axis to about 0.055 mm (1 sigma), and the budget holds 0.10. Read
+     three spots at both ends and take the mean, which gives 0.03 mm. Their scatter goes into G8's uncertainty.
+     The stage move changes the focus by 0.67 mm per mm, so turn the screw back by as much, as the
+     script says. Without that, a move of 0.3 mm blurs the two lines of S2 into each other.
+   - **Focus.** With the electrode line on the axis, raise and lower the stage by 0.1 mm. S changes by
+     1.66 f / U per unit of height. Turn the focus screw until this is 5 um per mm or less.
+   - Do both once more. End with a clockwise turn, which on the drawn fixture means going slightly past
+     on the counterclockwise side first. Then tighten the clamp and look at the picture again.
+   - **Line width.** Centering by the stage takes the film off the laser's waist, so the lines get wider.
+     The fit works up to about twice the sharp width (16.4 um, 2.7 px). `live` says WIDE above that. If
+     focus does not cure it, move the waist with the lens shims.
+   - **Mark.** Mark the top line's pixel row (the lines run along the rows). Before every
+   series below, turn the three stage screws together until the top line sits on that row within +-2 px, and check
+   that the line FWHM matches the S2 value within 10 %. The slab and the glass slips can be brighter
+   than S2: shorten the exposure until neither line is saturated (the script does).
 7. **Glass calibration (route 2 and the instrument check).** C1 across the slide gap, line on the dot.
    Take 20 frames and fit each. The scale K = S_true / S_px, with S_true from the micrometer and
-   n 1.5209. Lift and replace C1 5 times, 20 frames each, and record K's scatter.
+   n 1.5209. Lift and replace C1 5 times, 20 frames each, and record K's scatter. The micrometer's
+   uncertainty has two parts: the spread of its 5 readings over sqrt(5), and its own error after a
+   zero check, which more readings do not reduce.
 8. **Check on C2.** Read its thickness with K, 5 placements of 20 frames, and compare with the
    micrometer.
 9. **Slab N1 (route 1 and the index).** Set its height by the mark. Read S_N1 at 3 spots, 20 frames
    each. With the micrometer thickness: K1 = Dref / S_N1 for route 1, and n from the glass scale
-   (section 9 (a)).
+   (section 9 (a)). Its thickness needs the same two uncertainties as C1's.
 10. **S2, the real case.** Line on the film over the electrode.
     - Note whether the electrode line is sharp (specular) or speckled (diffuse).
     - 20 frames without touching anything (static repeatability, photon noise and floor only);
     - 10 placements at the same marked spot, 5 frames each (speckle and placement);
     - 5 spots 2 mm apart, 5 frames each (layer variation);
-    - focus sweep: stage +0.2 and -0.2 mm from the mark, 20 frames each; S must not change by more
-      than 0.3 um. Repeat the sweep on N1.
-    - Read D both ways: route 1 (K1) and route 2 (K and n).
+    - focus sweep: at the mark and at +0.2 and -0.2 mm from it, the same 5 marked spots each time,
+      4 frames per spot. Fit S against the height measured by the lines, spot by spot. The mean slope
+      times 0.02 mm is G9's number. A lift moves the line along the film, so each height sees new
+      speckle: one spot scatters by about 0.18 um of S. Much more than that means an uneven film or
+      strong speckle, not focus alone. Repeat the sweep on N1, one spot, 20 frames per height.
+    - Read D both ways: route 1 (K1) and route 2 (K and n). Route 2 is a second opinion only with n
+      from a refractometer. With n from N1 it repeats route 1's number exactly.
 11. **S4.** Record the positions of the second and third lines, and confirm that the nearest electrode
     line reads one layer.
 12. **S1 and S3, no electrode.** Record what the gauge finds: the resin-to-glass line, nothing, or the
@@ -577,13 +724,26 @@ fit. Writing that capture-and-fit script is an open item (below).
 |---|---|
 | G1 Accuracy on glass | C2 reads its micrometer thickness within +-2.5 um after calibrating on C1 (both slips carry the micrometer's error: 1.16 um 1 sigma expected) |
 | G2 Repeatability | On S2, the placement std of D is at most 1.0 um, and the static std at most 0.5 um |
-| G3 Electrode line | On S2, after step 5, the electrode line reaches 50 % of full scale at an exposure of 10 ms or less, with the top line unsaturated |
+| G3 Electrode line | On S2, on the mark's frames of step 6 (same light as step 5, focus set), the electrode line one layer down reaches 50 % of full scale at an exposure of 10 ms or less, with the top line unsaturated (at most 2 % of its columns). A saturated electrode line gives no result: turn the laser down. A miss counts as a fail only at the best light, balance and focus that can be reached |
 | G4 Agreement on the film | S2's route 1 mean D is within (2 um + the reference's own uncertainty) of the profilometer or micrometer |
 | G5 Thinnest layer | The thinnest layer measured reads cleanly at 60 um or less, covering the 70 +- 10 window |
-| G6 No electrode | S1 and S3 never give a reading inside the 0.5 to 1.5 times nominal window that is not their true thickness |
+| G6 No electrode | S1 and S3 never give a reading inside the 0.5 to 1.5 times nominal window that is more than (2 um + the reference's own uncertainty) from their true thickness. Both must show an unsaturated top line in at least half of the frames |
 | G7 No cure | W1 shows no cure at either spot |
-| G8 Index | N1 gives n with an uncertainty of 0.005 or better |
-| G9 Focus | The S2 and N1 focus sweeps change S by 0.3 um or less |
+| G8 Index | N1 gives n with an uncertainty of 0.005 or better. It holds N1's thickness, the glass scale K, the scatter of S_N1 and, for a speckled electrode, what section 9's correction leaves, in quadrature |
+| G9 Focus | In the focus sweeps, the slope of S over the height times 0.02 mm is at most 0.3 um. On N1 with a speckled electrode, the slope calculated for a good gauge (about -23 um per mm) is taken off first |
+
+**Changed on 2026-12-23, before any measurement:**
+- **G3:** "unsaturated" means the top line only, and a stuck pixel does not count. It is read after the
+  focus is set, since a line out of focus is dimmer. G3's fail ends the method, so a poor light setting
+  must not cause it. Every try is listed in the summary.
+- **G6:** the reference's own uncertainty is allowed, as in G4. A dark sample no longer passes.
+- **G8:** the first version held only the slab's thickness. The other errors are as large.
+- **G9** is weaker than before. It asked that S change by 0.3 um or less over +-0.2 mm. A perfect gauge
+  fails that with a speckled electrode line: S changes by 0.5 to 0.7 um with the top line on the lens
+  axis, and by up to 2.5 um with it 1 mm off. The mark holds the height to +-7.2 um, so the change is
+  now judged for 0.02 mm, about three times that. On N1 a good gauge has a slope of its own, because
+  the slab's electrode line is deep and 0.71 mm off the lens axis; only the rest is judged.
+- **Go** also needs the linearity sweep, the settings, the alignment and the height mark (above).
 
 - **Go:** G1, G2, G3, G6, G7 and G9 pass. The gauge is then a #235 candidate, with G4, G5 and G8
   telling how good it is. The next step is the mount question (section 10).
@@ -604,16 +764,16 @@ fit. Writing that capture-and-fit script is an open item (below).
 ## Open items
 - The cured index of CN9018 7.5 % HDDA, and how far a 1 mm slab's index is from a spun film's: the
   desk test (N1) or a borrowed refractometer.
-- The capture-and-fit script for the desk test (UVC capture with logged controls, section 5's fit,
-  the window rule): a follow-up, not in this PR.
-- The fixture is drawn (`tools/build_thickness_gauge_fixture.py`, #558), not printed. Measure the real parts first, above
-  all the Commonlands lens and holder, the camera board's corner holes (2.1 mm in the maker's manual, 3.0 mm in its
-  model) and its two lens seat holes (not published), the USB plug and the owner's M2 inserts. Then correct the generator's `Buy` table and rerun it.
+- The capture-and-fit script (`tools/thickness_gauge_capture.py`, #557) has never seen a camera. Its
+  selftest passes on synthetic frames. The first session with the real camera checks whether the
+  camera delivers raw YUY2, obeys its settings and reports them back (steps 2 and 3).
+- The fixture is drawn (`tools/build_thickness_gauge_fixture.py`, #558), not printed. Measure the real
+  parts first, above all the Commonlands lens and holder, the camera board's corner holes (2.1 mm in
+  the maker's manual, 3.0 mm in its model) and its two lens seat holes (not published), the USB plug
+  and the owner's M2 inserts. Then correct the generator's `Buy` table and rerun it.
 - The CIL251's flange distance and the spacer height: found at the bench.
 - Whether the lab's laser rules need anything for a class 3R module.
 - The mount (head, arm or spin coater): head lead and spin coater lead, after a go.
-- #551's citation of US 7148448 is wrong (that patent is laser shock peening). Correct it on the
-  issue.
 - PET as a calibration sample: biaxially oriented PET sees different indices for s and p light
   (n about 1.64 in plane and 1.49 through the thickness, ASSUMED typical values), which would give
   two electrode lines (script section 10). Use glass, or s light only.

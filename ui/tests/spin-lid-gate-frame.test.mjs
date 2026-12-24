@@ -24,7 +24,7 @@ import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { readFileSync } from 'fs';
 import { dirname, join } from 'path';
-import { loadUI } from './harness.mjs';
+import { loadUI, insideHold } from './harness.mjs';
 
 const FILES = process.argv.slice(2);
 if (FILES.length > 1) {
@@ -85,7 +85,7 @@ function marlin({ m750 = null, m752 = INDEX_OK, lidAtBoot = 93 } = {}) {
         if (p) lid = +p[1];
         if (/^M750\b/.test(cmd)) {
           const s = /S(\d+)/.exec(cmd.slice(4));
-          const rpm = s ? +s[1] : 5000;
+          const rpm = s ? +s[1] : 1000;
           if (m750) m750.forEach(rx);
           else if (rpm > 120 && lid < 110) rx(refusal(lid));
         }
@@ -109,7 +109,7 @@ async function runBlock(id, opts) {
   await waitFor(() => !ev('seqRunning'), 10000);
   await sleep(20);
   stopMarlin();
-  return [...wire];
+  return insideHold([...wire]);
 }
 async function runManual(fn, opts) {
   reset();
@@ -122,12 +122,13 @@ async function runManual(fn, opts) {
 }
 
 // == 0: the threshold is the firmware's ==
-console.log('\n0  LID_CLOSED_MIN_DEG equals LID_CLOSED_MIN_ANGLE in M750.cpp');
+console.log('\n0  LID_CLOSED_MIN_DEG equals LID_CLOSED_MIN_ANGLE in Configuration_adv.h');
 {
   const here = dirname(fileURLToPath(import.meta.url));
   const src = readFileSync(join(here, '..', '..', 'firmware', 'Marlin-2.1.2.7', 'Marlin', 'src', 'gcode', 'control', 'M750.cpp'), 'utf8');
-  const m = /#define\s+LID_CLOSED_MIN_ANGLE\s+(\d+)/.exec(src);
-  ok('M750.cpp defines LID_CLOSED_MIN_ANGLE', !!m, null);
+  const cfg = readFileSync(join(here, '..', '..', 'firmware', 'Marlin-2.1.2.7', 'Marlin', 'Configuration_adv.h'), 'utf8');   // since #567
+  const m = /#define\s+LID_CLOSED_MIN_ANGLE\s+(\d+)/.exec(cfg);
+  ok('Configuration_adv.h defines LID_CLOSED_MIN_ANGLE', !!m, null);
   ok('the page uses the same angle', m && ev('LID_CLOSED_MIN_DEG') === +m[1], [m && m[1], ev('LID_CLOSED_MIN_DEG')]);
   const g = /#define\s+SPINCOATER_LID_MAX_OPEN_RPM\s+(\d+)/.exec(src);
   ok('and the same RPM threshold', g && ev('SPIN_LID_RPM') === +g[1], [g && g[1], ev('SPIN_LID_RPM')]);
@@ -162,7 +163,7 @@ el('uvLidClose').value = '100';
   const cmds = await runBlock('spin');
   ok('M400, M280 P1 S100 T800, then the M750', cmds.length === 3 && cmds[0] === 'M400' && cmds[1] === 'M280 P1 S100 T800' && /^M750 S1000\b/.test(cmds[2]), cmds);
   ok('the lid is not reopened after the refusal', !cmds.slice(2).some(c => /^M280 P1/.test(c)), cmds);
-  ok('the low angle was warned before anything was sent', msgs.some(x => x.err && x.at === 0 && /below the firmware's closed threshold of 110 deg/.test(x.m)), msgs);
+  ok('the low angle was warned before anything but the X and Y hold was sent', msgs.some(x => x.err && x.at === 1 && /below the firmware's closed threshold of 110 deg/.test(x.m)), msgs);
   ok('the block failed', ev('seqRunning') === false && /Error:/.test(status()), status());
   ok('it says the spin was refused before it started and the chuck did not turn',
      /refused the spin before it started \(ERR: SPIN_LID_OPEN\)/.test(status()) && /chuck did not turn/.test(status()), status());

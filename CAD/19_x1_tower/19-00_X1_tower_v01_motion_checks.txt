@@ -136,7 +136,7 @@ Movements
   ok   blades to everything fixed, mask on seat B                     needs 2.00: more than 3.00 everywhere
   ok   blades to everything fixed, mask on seat A                     needs 2.00: more than 3.00 everywhere
  the head coming down 40 on the presented mask (its lobe beside the fork cut back, as in the position checks)
-  ok   head's low parts to the tabs (a fit)                           needs 1.00: least found 1.253 (Legs to Tabs at 100 %), nowhere under 1.253
+  ok   head's low parts to the tabs (a fit)                           needs 1.00: least found 3.002 (Legs to Tabs at 100 %), nowhere under 2.173
   ok   head's low parts to the blades, seat B                         needs 2.00: least found 2.973 (Finger0 to LobeBlade at 100 %), nowhere under 2.199
   ok   head's low parts to the blades, seat A                         needs 2.00: least found 2.973 (Finger0 to LobeBlade at 100 %), nowhere under 2.199
   ok   head's low parts to the deck and everything fixed              needs 2.00: more than 3.00 everywhere
@@ -148,7 +148,7 @@ Movements
   ok   fresh magazine up off its own legs (it stands on them)         needs 0.00: least found 0.000 (LiftFSleevePrint to LiftFLeg0 at 0 %), nowhere under 0.000
   ok   fresh magazine to both lifts' other parts                      needs 0.90: least found 2.022 (LiftFSleevePrint to CarriageFFollower at 0 %), nowhere under 1.349
   ok   fresh magazine to the spent one in its place                   needs 1.00: least found 3.055 (LiftFSleevePrint to LiftSSleevePrint at 2 %), nowhere under 1.089
-  ok   fresh magazine to the racks, elevator, deck and front members  needs 2.00: least found 2.320 (LiftFSleevePrint to MaskB22 at 69 %), nowhere under 1.969
+  ok   fresh magazine to the racks, elevator, deck and front members  needs 2.00: least found 2.320 (LiftFSleevePrint to MaskB22 at 66 %), nowhere under 1.969
   ok   spent magazine up off its own legs (it stands on them)         needs 0.00: least found 0.000 (LiftSSleevePrint to LiftSLeg0 at 0 %), nowhere under 0.000
   ok   spent magazine to both lifts' other parts                      needs 0.90: least found 0.971 (LiftSSleevePrint to CarriageSFollower at 1 %), nowhere under 0.852
   ok   spent magazine to the fresh one in its place                   needs 1.00: least found 1.353 (LiftSSleevePrint to LiftFSleevePrint at 64 %), nowhere under 1.051

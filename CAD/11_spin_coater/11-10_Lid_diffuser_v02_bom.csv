@@ -15,5 +15,5 @@ REGULATOR,Regulator outlet to valve inlet: fittings and a jumper,1,-,-,-,OPEN,AF
 OPEN,Argon flow measurement (#250),1,-,-,-,OPEN,LATER,dosing by volume needs a flow measurement that is not designed: #250 proposes a choked orifice after the valve and a 0.5 to 4.5 V pressure transducer on A3; nothing chosen
 PRINT,Cup,1,"ASA, 0.4 mm nozzle",print,11-11_Lid_diffuser_cup_v02_1pcs_N0.4_ASA.step,CHOSEN,PRINT,"prints top face down, no support; tap M10 x 1 for the fitting"
 PRINT,FacePart,1,"ASA, 0.4 mm nozzle",print,11-12_Lid_diffuser_face_v02_1pcs_N0.4_ASA.step,CHOSEN,PRINT,"prints disc down, no support; drill the face holes through with a 1.0 bit"
-PRINT,"Catch basin, no floor argon channel",1,"PET-CF, 0.6 mm nozzle",print,11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP,CHOSEN,PRINT,written by tools/build_basin_no_argon.py
+PRINT,"Catch basin, no floor argon channel",1,"PET-CF, 0.6 mm nozzle",print,11-01_Catch_basin_242mm_v02_1pcs_N0.6_PET-CF.STEP,CHOSEN,PRINT,written by tools/build_basin_no_argon.py
 TOOL,Tap M10 x 1,1,-,shop,-,ASSUMED,STOCK FIRST,the cup's fitting hole

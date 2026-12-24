@@ -1,5 +1,7 @@
 # Storage towers: in-house cost study, 2026-12-07
 
+**Parked (owner, 2026-12-11): the belt towers are the fallback to the X1 forklift tower (#534). Do not order or print any belt tower part.**
+
 For each bought or outsourced part of the storage towers (design v4, revision `v20261128-E`), this compares buying or outsourcing it as designed against three in-house options: printing on the Bambu P1S (256 mm bed; PETG, ASA or PET-CF), cutting it on the lab's laser (18 x 32 in bed), or building it from 2020 aluminum extrusion. The prices are in [`ORDER_2026-12-07.md`](ORDER_2026-12-07.md). Issue #407.
 
 No tower geometry changes here. A swap that needs a generator change has its own issue: #409 (PET-CF carriages) and #410 (stock thicknesses for the flat #326 parts).

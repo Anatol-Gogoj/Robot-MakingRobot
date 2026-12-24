@@ -87,4 +87,4 @@ The solenoid valve's outlet thread and the regulator's outlet are owed measureme
 | StrutEye | 1 | ASA, 0.4 mm nozzle | 10-17_Strut_eye_v03_1pcs_N0.4_ASA.step | tip cap (#243) | print pose as written; Bambu P1S |
 | Cup | 1 | ASA, 0.4 mm nozzle | 11-11_Lid_diffuser_cup_v02_1pcs_N0.4_ASA.step | argon purge (#251) | prints top face down, no support; tap M10 x 1 for the fitting |
 | FacePart | 1 | ASA, 0.4 mm nozzle | 11-12_Lid_diffuser_face_v02_1pcs_N0.4_ASA.step | argon purge (#251) | prints disc down, no support; drill the face holes through with a 1.0 bit |
-| Catch basin, no floor argon channel | 1 | PET-CF, 0.6 mm nozzle | 11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP | argon purge (#251) | written by tools/build_basin_no_argon.py |
+| Catch basin, no floor argon channel | 1 | PET-CF, 0.6 mm nozzle | 11-01_Catch_basin_242mm_v02_1pcs_N0.6_PET-CF.STEP | argon purge (#251) | written by tools/build_basin_no_argon.py |
