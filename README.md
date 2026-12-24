@@ -196,8 +196,8 @@ A custom board `BOARD_RAMPS_14_RMR` (ID **1025**) inherits from stock RAMPS 1.4 
 | `Marlin/src/pins/ramps/pins_RAMPS_14_RMR.h` | Custom pin map, conflict resolution, J endstop on pin 23, K (syringe) pins and endstop on pin 63, U pins and the storage beams |
 | `Marlin/src/core/boards.h` | Board ID `1025` registration (`boards.h:50`) |
 | `Marlin/src/pins/pins.h` | Routing `MB(RAMPS_14_RMR)` → pins file |
-| `Marlin/src/gcode/calibrate/G28.cpp` | Custom homing order: Z, lid open, Y, J, gripper close (Gripper-A only), X. Then U, I and K, each only when the `G28` names it (`U`, `A`, `C`). With Gripper-B, X homes only once its switch has moved (`RMR_X_SWITCH_MOVED`). A completed `G28` also clears the motor-power move lock. Keeps the lid while the head is low or Z is not homed, and turns the UV lamp off before it opens |
-| `Marlin/src/gcode/motion/G0_G1.cpp` | Refuses moves after a motor-power loss until re-homed (`Move refused: re-home (G28) after motor power loss`), and any move with a C word until C is homed (`Move refused: C not homed (G28 C)`), and any move with a U or A word until that storage tower is homed and counted (`Move refused: U not referenced (G28 U, then M758 U<n>)`). Calls the syringe guard, and the keep-out gate and the Z crash check in the builds that have them |
+| `Marlin/src/gcode/calibrate/G28.cpp` | Custom homing order: Z, lid open, Y, J, gripper close (Gripper-A only), X. Then U, I and K, each only when the `G28` names it (`U`, `A`, `C`). With Gripper-B, X homes only once its switch has moved (`RMR_X_SWITCH_MOVED`). A `G28` that leaves X, Y, Z and B homed also clears the motor-power move lock; the lid moves only in such a `G28`. Refuses X and Y while the head is low. Keeps the lid while the head is low or Z is not homed, and turns the UV lamp off before it opens |
+| `Marlin/src/gcode/motion/G0_G1.cpp` | Refuses moves after a motor-power loss until re-homed (`Move refused: re-home (G28) after motor power loss`), but for X right, Y back and B up once the power is back and B has homed again, and any move with a C word until C is homed (`Move refused: C not homed (G28 C)`), and any move with a U or A word until that storage tower is homed and counted (`Move refused: U not referenced (G28 U, then M758 U<n>)`). Calls the syringe guard, and the keep-out gate and the Z crash check in the builds that have them |
 | `Marlin/src/gcode/control/M42.cpp` | Added a `pin_status <= 1` early return so digital-only writes skip `hal.set_pwm_duty()` on AVR (prevents Timer0/Timer1 conflicts); UV lid interlock hook |
 | `Marlin/src/gcode/control/M280.cpp` | Servo clamp removed (soft limits in the HTML only). POLARGRAPH gate on the T parameter removed, so `M280 Px S<angle> T<ms>` does timed linear interpolation on any servo |
 | `Marlin/src/gcode/control/M750.cpp` | Spincoater spin cycle handler |
@@ -207,7 +207,8 @@ A custom board `BOARD_RAMPS_14_RMR` (ID **1025**) inherits from stock RAMPS 1.4 
 | `Marlin/src/gcode/control/M756.cpp` | Homed-state report for the web pages (`RMR_HOME_REPORT`, read-only) |
 | `Marlin/src/gcode/control/M757.cpp` | Storage beam report (`RMR_STORAGE_TOWERS`, read-only) |
 | `Marlin/src/gcode/control/M758.cpp` | Sets a storage tower's position from its stack count, after `G28 U` or `G28 A` |
-| `Marlin/src/gcode/gcode.cpp`, `gcode.h` | Dispatch and declarations for M750 to M754 and M756 to M758 |
+| `Marlin/src/gcode/gcode.cpp`, `gcode.h` | Dispatch and declarations for M750 to M754 and M756 to M758. Skips what was sent before a Stop (`M410`): moves, homes, spins, servo moves, dwells, relays on |
+| `Marlin/src/feature/rmr_stop_core.h`, `e_parser.h/.cpp`, `Marlin/src/gcode/queue.cpp` | The counter behind that: `M410` lines seen by the serial interrupt against those that left the queue |
 | `Marlin/src/feature/spincoater.h/.cpp` | ODrive S1 Serial2 raw ASCII communication layer |
 | `Marlin/src/feature/uv_interlock.h/.cpp` | UV lid interlock (`UV_LID_INTERLOCK`) |
 | `Marlin/src/feature/rmr_guards.h/.cpp` | Low-head guard for the chuck and the lid, the chuck check before `M280 P1` opens the lid, and the UV lamp's time limit (`RMR_GUARDS`) |
@@ -371,7 +372,7 @@ The firmware refuses a move that would drive the X beam or the head into the low
 syringe guard, ...`), and before the first `G28` any move that lowers X, raises Y or raises B. To get out: B to 0,
 then Y back, then X right. Before the first `G28`, raise the syringe with
 `G28 B`, then move Y and X with the jog buttons or relative moves (`G91`): after a reset the firmware takes X, Y and B
-as 0, so `G1 B0` moves nothing. X homes only with Y at the rear and the syringe up, so use `G28` or `G28 X Y B`. Details
+as 0, so `G1 B0` moves nothing. X and Y home only with the head up, and X only with Y at the rear and the syringe up, so use a bare `G28`. Details
 are in `claude.md`, gotcha 34.
 
 ### Driving Auxiliary Motors
