@@ -34,6 +34,7 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `x1_tower_animation.py` | the X1 tower's animations | `CAD/19_x1_tower/` |
 | `export_gripper_b.py` | Gripper-B's assembly STEP | `CAD/20_gripper_b/` |
 | `build_sla_ring.py` | Gripper-B's ring for resin printing | `CAD/R210_redesign/09_head_proposal/sla_ring/` |
+| `build_foam_pad.py` | Gripper-B's foam press pad with its gluing jig, and the pusher foot with its step at r 56.2 | `CAD/R210_redesign/09_head_proposal/foam_pad/` and `foot_r56.2/` |
 
 ## 2. Interfaces: numbers that several parts share
 
