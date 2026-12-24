@@ -47,6 +47,7 @@ ok('no once-per-pair feed counter (stampAltPick)', ev('typeof stampAltPick') ===
 ok("the Run Log's sequencer ids hold no retired input", !/'stampStack'|'stAF'/.test(html));
 
 // 1 -- defaults
+ok('the field says that it serves both directions, and the block names #583 and #572', /Z for the Y move under the syringe, in and out/.test(html) && /Do not run this block on the machine until[^<]*#583[^<]*#572/.test(html));
 ok('defaults: press Z167, approach Z150, lift Z75, alternating',
    el('stampForce').value == 167 && el('stApproachZ').value == 150 && el('stampLiftZ').value == 75 && document.querySelector('input[name="stampSide"]:checked').value === 'alt',
    [el('stampForce').value, el('stApproachZ').value, el('stampLiftZ').value]);
@@ -58,11 +59,11 @@ setSide('left');
   ok('left-only run completed', r.done && !r.err, r.err && r.err.message);
   const head = ['M756', 'G90', 'M114', 'G1 Z0 F3000', 'M400', 'G1 B0 F' + el('syrPosFeed').value, 'G1 X607 F24000', 'G1 Y143 F24000', 'M400', 'M280 P0 S170',
                 'M400', 'G1 Z41 F3000', 'M400', 'M280 P0 S90',
-                'G1 Z0 F3000', 'G1 Y0 F24000', 'G1 X111 F24000', 'G1 Y23 F24000', 'G1 Z150 F3000', 'G1 Z167 F300', 'M400',
+                'G1 Z0 F3000', 'G1 Y0 F24000', 'G1 X111 F24000', 'G1 Z75.000 F3000', 'G1 Y23 F24000', 'G1 Z150 F3000', 'G1 Z167 F300', 'M400',
                 'G90', 'G1 Z75.000 F3000', 'G1 Y0 F24000', 'G1 Z0 F3000'];
-  ok('exact order through the retreat: travel · M400 · open · descend · grab · transit · press · 3-step retreat',
+  ok('exact order through the retreat: travel · M400 · open · descend · grab · to X with Y at the rear · down to Z75 · Y in · press · the same way out',
      JSON.stringify(r.cmds.slice(0, head.length)) === JSON.stringify(head), r.cmds);
-  const tail = r.cmds.slice(head.length).filter(c => c !== 'G1 Y0 F24000');   // the Controller repeats a Y0 the retreat already made true
+  const tail = r.cmds.slice(head.length);
   ok('dispose tail: X to the bin · down · M400 · open · up',
      JSON.stringify(tail) === JSON.stringify(['G1 X674 F24000', 'G1 Z15 F3000', 'M400', 'M280 P0 S170', 'G1 Z0 F3000']), tail);
   ok('no A word and no relative mode in the cycle', aWords(r.cmds).length === 0 && !r.cmds.includes('G91'), r.cmds);
@@ -78,6 +79,18 @@ setSide('right');
   ok('right-only picks at the right stack, no A move',
      r.done && !r.err && r.cmds.includes('G1 X747 F24000') && r.cmds.includes('G1 Z43 F3000') && aWords(r.cmds).length === 0,
      r.err ? r.err.message : r.cmds.slice(0, 12));
+  const chuck = ['G1 Z0 F3000', 'G1 Y0 F24000', 'G1 X111 F24000', 'G1 Z75.000 F3000', 'G1 Y23 F24000', 'G1 Z150 F3000', 'G1 Z167 F300', 'M400',
+                 'G90', 'G1 Z75.000 F3000', 'G1 Y0 F24000', 'G1 Z0 F3000', 'G1 X674 F24000'];
+  const at = r.cmds.indexOf('M280 P0 S90') + 1;
+  ok('...and goes to the chuck and back under the syringe by the same path (#539)', JSON.stringify(r.cmds.slice(at, at + chuck.length)) === JSON.stringify(chuck), r.cmds.slice(at));
+}
+// the rear end is the page's own Y limit (30 with #542), and a changed Z serves both directions
+{
+  ev('KEEPOUT.limits.Y[0] = 30'); el('stampLiftZ').value = '80';
+  const r = await drive('runStampBlock');
+  ev('KEEPOUT.limits.Y[0] = 0'); el('stampLiftZ').value = '75';
+  const ys = r.cmds.filter(c => /^G1 (Y|Z80)/.test(c));
+  ok('rear end Y30 and Z80: used on the way in and out, no fixed Y0', JSON.stringify(ys) === JSON.stringify(['G1 Y143 F24000', 'G1 Y30 F24000', 'G1 Z80.000 F3000', 'G1 Y23 F24000', 'G1 Z80.000 F3000', 'G1 Y30 F24000']), ys);
 }
 
 // 4 -- alternating: L, R, L, R, and never an A move
@@ -99,7 +112,7 @@ const altBefore = ev('stampAltNext');
 el('stampLiftZ').value = '175';   // a typo for 75: at or below the press it would drive Z deeper at the fast feed
 {
   const r = await drive('runStampBlock');
-  ok('lift Z below the press is refused with nothing sent', r.err && /lift Z/.test(r.err.message) && r.cmds.length === 0, [r.err && r.err.message, r.cmds]);
+  ok('lift Z below the press is refused with nothing sent, and the message names both directions', r.err && /Z for the Y move under the syringe.*press Z.*in to the chuck and out again/.test(r.err.message) && r.cmds.length === 0, [r.err && r.err.message, r.cmds]);
   ok('a refused run does not consume the alternating side', ev('stampAltNext') === altBefore, ev('stampAltNext'));
 }
 el('stampLiftZ').value = '167';   // equal to the press depth

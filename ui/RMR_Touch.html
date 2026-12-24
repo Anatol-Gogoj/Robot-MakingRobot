@@ -1446,7 +1446,8 @@
           <div class="seq-field"><label>Grab &rarr; move delay (s)</label><input type="number" id="stampGrabDelay" value="1" min="0" step="0.1"><span class="seq-hint">dwell after grip, before transit</span></div>
           <div class="seq-field"><label>Press hold time (s)</label><input type="number" id="stampHold" value="2" min="0" step="0.1"><span class="seq-hint">held against elastomer</span></div>
           <div class="seq-field"><label>Press force &mdash; Z depth (mm)</label><input type="number" id="stampForce" value="167" min="0" max="186" step="0.5"><span class="seq-hint">deeper = more force</span></div>
-          <div class="seq-field"><label>Post-press lift Z &mdash; abs (mm)</label><input type="number" id="stampLiftZ" value="75" min="0" max="186" step="1"><span class="seq-hint">raise to this absolute Z after press, then Y homes to the limit switch (clears the spincoater, stays below the stowed lid)</span></div>
+          <div class="seq-field"><label>Z for the Y move under the syringe, in and out (mm)</label><input type="number" id="stampLiftZ" value="75" min="0" max="186" step="1"><span class="seq-hint">the head goes down to this Z before Y carries it to the chuck, and back up to it before Y takes it out again: below the raised syringe, above the spin coater</span></div>
+          <div class="seq-field full"><span class="seq-hint">Do not run this block on the machine until the syringe has moved to its new place (#583) and the press height is set (#572).</span></div>
           <div class="seq-field full">
             <label>Pick side (left / right stack)</label>
             <div class="seq-radio-row" id="stampSideRow">
@@ -4363,12 +4364,13 @@ function stampResolveSide() {
   if (mode === 'left' || mode === 'right') return mode;
   const s = stampAltNext; stampAltNext = (s === 'left') ? 'right' : 'left'; updateStampNext(); return s;
 }
-// UI-side stamp guard, mirroring syrGuard: numv() ignores the input's max, and the post-press lift is a
-// FAST absolute Z move (zF). Smaller Z is higher, so a lift Z at or below the press / approach depth
-// (e.g. 175 typed for 75) would drive the filter deeper into the elastomer at full speed instead of lifting off.
+// UI-side stamp guard, mirroring syrGuard: numv() ignores the input's max, and the Z for the Y move is reached at the
+// FAST feed (zF) both ways. Smaller Z is higher, so one at or below the press / approach depth (175 typed for 75) would
+// carry the filter into the spin coater on the way in, and drive it deeper into the elastomer on the way out.
 function stampGuard(liftZ, pressZ, approachZ) {
-  if (!(liftZ < pressZ)) throw new Error('post-press lift Z ' + liftZ + ' mm is not above the press Z (' + pressZ + ' mm) — smaller Z is higher; the lift must be less than the press depth');
-  if (!(liftZ < approachZ)) throw new Error('post-press lift Z ' + liftZ + ' mm is not above the approach Z (' + approachZ + ' mm) — smaller Z is higher; the lift must be less than the approach');
+  const why = ' mm) — smaller Z is higher. Y carries the head in to the chuck and out again at this Z, so it must be less than the ';
+  if (!(liftZ < pressZ)) throw new Error('Z for the Y move under the syringe, ' + liftZ + ' mm, is not above the press Z (' + pressZ + why + 'press depth');
+  if (!(liftZ < approachZ)) throw new Error('Z for the Y move under the syringe, ' + liftZ + ' mm, is not above the approach Z (' + approachZ + why + 'approach');
 }
 // X or Y homed but no longer trusted was released since its home (the idle timer between two runs, M18 / M84), and can
 // stand up to 0.56 mm off (#575). A warning only: the operator decides. Firmware without M756 is not checked.
@@ -4384,7 +4386,8 @@ async function stampReleasedCheck() {
 }
 async function runStampBlock() {
   const pressZ = numv('stampForce', 167), approachZ = numv('stApproachZ', 150);
-  const liftZ = numv('stampLiftZ', 75);   // post-press clearance: absolute Z that clears the spincoater (smaller Z = higher)
+  const liftZ = numv('stampLiftZ', 75);   // the Z for the Y move under the raised syringe, in and out (smaller Z = higher)
+  const rearY = KEEPOUT.limits.Y[0];      // Y's rear end, the page's own limit
   stampGuard(liftZ, pressZ, approachZ);   // refused before the alternating side is consumed or anything is sent
   // After a stopped spin the lid is still closed, and the block would lower the head onto it (#568). After a reset its
   // angle is unknown, also behind a G28 that held it (G28_LID_HELD), so only a lid commanded open will do.
@@ -4416,23 +4419,23 @@ async function runStampBlock() {
   await seqCmd('M280 P0 S' + gClose);
   rlEvent('stamp.pick', { side: side === 'left' ? 'L' : 'R' });
   if (grabDelay > 0) { seqSetStatus('Stamp — grab delay ' + grabDelay + ' s'); await seqSleep(grabDelay * 1000); }
+  // The raised syringe hangs over the Y path to the chuck (#539): cross to X with Y at its rear end, go down to the Z for
+  // the Y move there, and only then take Y forward under the syringe.
   await seqCmd('G1 Z' + safeZ + ' F' + zF);
-  await seqCmd('G1 Y0 F' + xyF);
+  await seqCmd('G1 Y' + rearY + ' F' + xyF);
   await seqCmd('G1 X' + spinX + ' F' + xyF);
+  await seqCmd('G1 Z' + liftZ.toFixed(3) + ' F' + zF);
   await seqCmd('G1 Y' + spinY + ' F' + xyF);
   await seqCmd('G1 Z' + approachZ + ' F' + zF);
   await seqCmd('G1 Z' + pressZ + ' F' + pF);
   await seqCmd('M400');
   rlEvent('stamp.press', { side: side === 'left' ? 'L' : 'R', holdS: hold, pressZ });   // filter is on the elastomer
   if (hold > 0) { seqSetStatus('Stamp — pressing ' + hold + ' s'); await seqSleep(hold * 1000); }
-  // Post-press clearance, three guarded absolute moves so nothing collides on the way out:
-  //  1) up to an absolute Z that clears the spincoater but stays below the stowed lid,
-  //  2) Y all the way back to the min limit switch (Y0) to clear the syringe,
-  //  3) only then go fully up to the safe Z, which clears the stowed spincoater lid.
+  // The same way out, absolute moves in this order so nothing collides:
   await seqCmd('G90');
-  await seqCmd('G1 Z' + liftZ.toFixed(3) + ' F' + zF);     // 1) abs Z clear of the spincoater (Z=75 default)
-  await seqCmd('G1 Y0 F' + xyF);                           // 2) Y home to the min limit switch: clears the syringe
-  await seqCmd('G1 Z' + safeZ + ' F' + zF);                // 3) fully up to safe Z: clears the stowed spincoater lid
+  await seqCmd('G1 Z' + liftZ.toFixed(3) + ' F' + zF);     // 1) up, clear of the spin coater and still below the raised syringe
+  await seqCmd('G1 Y' + rearY + ' F' + xyF);               // 2) Y to its rear end, out from under the syringe
+  await seqCmd('G1 Z' + safeZ + ' F' + zF);                // 3) only then fully up to the safe Z
   await seqCmd('G1 X' + disX + ' F' + xyF);
   await seqCmd('G1 Z' + disZ + ' F' + zF);
   await seqCmd('M400');

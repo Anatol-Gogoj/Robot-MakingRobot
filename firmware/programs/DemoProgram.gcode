@@ -5,6 +5,10 @@
 ; press heights below are set again from a taped height (issue #572): the Z
 ; column meets the syringe's shelf, and the press goes below the chuck.
 ;
+; The syringe hangs over the chuck, so Y goes in and out under it at Z75 and Z
+; rises to 0 only with Y at the rear (#539), as in the Stamp block of the pages.
+; G28 homes the syringe up (B0) and nothing here lowers it.
+;
 ; Pick-and-place cycle: left filters → spincoater → dispose,
 ;                       right filters → spincoater → dispose
 ;
@@ -34,11 +38,11 @@ M280 P0 S90               ; gripper close
 G1 Z0 F3000
 G1 Y0 F24000
 
-; --- Hover over spincoater ---
+; --- Go to the spincoater, under the raised syringe ---
 G1 Y0 F24000
 G1 X117 F24000
+G1 Z75 F3000              ; below the raised syringe, above the spincoater
 G1 Y24 F24000
-G1 Z0 F3000
 
 ; --- Press filter onto spincoater ---
 G1 Z150 F3000             ; fast approach
@@ -47,8 +51,9 @@ M400                      ; wait for press to complete
 G4 P2000                  ; hold 2s for filter to adhere
 
 ; --- Release & dispose used filter ---
-G1 Z0 F3000               ; raise to safe height
-G1 Y0 F24000              ; move gantry out of way
+G1 Z75 F3000              ; up, still below the raised syringe
+G1 Y0 F24000              ; out from under the syringe
+G1 Z0 F3000               ; only now up to the safe height
 G1 X674 F24000
 G1 Z15 F3000
 M400                      ; wait for Z to settle
@@ -72,11 +77,11 @@ M280 P0 S90               ; gripper close
 G1 Z0 F3000
 G1 Y0 F24000
 
-; --- Hover over spincoater ---
+; --- Go to the spincoater, under the raised syringe ---
 G1 Y0 F24000
 G1 X117 F24000
+G1 Z75 F3000              ; below the raised syringe, above the spincoater
 G1 Y24 F24000
-G1 Z0 F3000
 
 ; --- Press filter onto spincoater ---
 G1 Z150 F3000             ; fast approach
@@ -85,8 +90,9 @@ M400                      ; wait for press to complete
 G4 P2000                  ; hold 2s for filter to adhere
 
 ; --- Release & dispose used filter ---
-G1 Z0 F3000               ; raise to safe height
-G1 Y0 F24000              ; move gantry out of way
+G1 Z75 F3000              ; up, still below the raised syringe
+G1 Y0 F24000              ; out from under the syringe
+G1 Z0 F3000               ; only now up to the safe height
 G1 X674 F24000
 G1 Z15 F3000
 M400                      ; wait for Z to settle

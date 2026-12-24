@@ -120,6 +120,8 @@ function execute(cmd) {
     if (to.B > fw.pos.B) fw.lowered.push({ X: fw.pos.X, Y: fw.pos.Y, Z: fw.pos.Z });
     // Under the raised syringe (#539): no rise past the Stamp block's lift height, and never down to it
     if (fw.pos.X < 300 && fw.pos.Y > REAR + 1 && to.Z !== fw.pos.Z && (to.Z < 75 || to.Z > fw.pos.Z)) fw.under.push(cmd);
+    // Any move under it with the head higher than that (the stamp's way in and out, #539)
+    if (Math.min(fw.pos.X, to.X) < 300 && Math.max(fw.pos.Y, to.Y) > REAR + 1 && Math.min(fw.pos.Z, to.Z) < 75 && !same(to, fw.pos)) fw.high.push(cmd);
     if ((to.X !== fw.pos.X || to.Y !== fw.pos.Y) && fw.pos.Z > 80) fw.dragged.push(cmd);   // sideways with a low head (80: above the post-press lift)
     fw.pos = to;
   }
@@ -147,7 +149,7 @@ let answering = true;
 const jog = (axis, dir) => ev(TOUCH ? 'jogOnce' : axis === 'B' ? 'jogAxis' : 'jog')(axis, dir);
 // know: the page has seen an M114, so its mirror knows where the head is
 function fresh({ pos = {}, homed = true, place = fwPlace, know = true, lid = 30 } = {}) {
-  Object.assign(fw, { place, rel: false, refused: [], lowered: [], dragged: [], under: [], noPos: false, pos: { X: 0, Y: 0, Z: 0, B: 0, C: 10, ...pos },
+  Object.assign(fw, { place, rel: false, refused: [], lowered: [], dragged: [], under: [], high: [], noPos: false, pos: { X: 0, Y: 0, Z: 0, B: 0, C: 10, ...pos },
                       homed: { X: homed, Y: homed, Z: homed, B: homed, C: homed } });
   wire.length = 0; answered = 0; answering = true;
   setPlace(place);
@@ -300,14 +302,15 @@ for (const place of ['today', 'new']) for (const [from, pos] of Object.entries(s
     const g = gcode().filter(c => /^G1 /.test(c)), low = pos.X < 300, first = !low || !pos.Y ? /^G1 Z0 / : pos.Z > 75 ? /^G1 Z75\.000 / : /^G1 Y0 /;
     const order = name === 'Homing' || !low && !pos.Z || first.test(g[0]) && (!low || !pos.Y || g.findIndex(c => /^G1 Y0 /.test(c)) < g.findIndex(c => /^G1 Z0 /.test(c)));
     const bAt = fw.lowered.every(p => p.X === 385 && p.Y === 0 && p.Z === 0);
-    if (e1 || fw.refused.length || !gcode().length || !bAt || fw.dragged.length || !order || (!/^Stamp/.test(name) && fw.under.length)) bad.push([name, e1, fw.refused, fw.lowered, fw.dragged, fw.under, g]);
+    if (e1 || fw.refused.length || !gcode().length || !bAt || fw.dragged.length || !order || (!/^Stamp/.test(name) && fw.under.length) || (/^Stamp/.test(name) && !same(fw.high, pos.Z === 40 ? ['G1 Y0 F24000'] : [])))   // from Z40 under the syringe, headUp()'s way out is the one move higher than 75
+      bad.push([name, e1, fw.refused, fw.lowered, fw.dragged, fw.under, fw.high, g]);
   }
-  ok(`${place}, ${from}: every block runs, B goes down only at X385 Y0 Z0, no sideways move with a low head, no rise under the syringe`, bad.length === 0, bad);
+  ok(`${place}, ${from}: every block runs, B goes down only at X385 Y0 Z0, no sideways move with a low head, no rise under the syringe, and the stamp passes under it at Z75 or lower, in and out`, bad.length === 0, bad);
 }
 for (const place of ['today', 'new']) {
   fresh({ homed: false, place });
   for (const l of readFileSync(join(root, 'firmware', 'programs', 'DemoProgram.gcode'), 'utf8').split(/\r?\n/)) { const c = l.replace(/;.*/, '').trim(); if (c) execute(c); }
-  ok(`${place}: DemoProgram.gcode meets no refusal (its press depth is another matter, #568)`, fw.refused.length === 0, fw.refused);
+  ok(`${place}: DemoProgram.gcode meets no refusal and passes under the syringe at Z75 or lower, in and out (its press depth is another matter, #572)`, fw.refused.length === 0 && fw.high.length === 0, [fw.refused, fw.high]);
 }
 
 for (const [name, fn] of Object.entries(blocks)) {
