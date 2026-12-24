@@ -16,6 +16,7 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `build_cartridge_jig.py` | jig and knob to assemble a cartridge | `CAD/Filter Cartridge/Assembly jig/` |
 | `build_plate_jig.py` | jig to glue the steel plates | `CAD/Filter Cartridge/Plate jig/` |
 | `build_latch_test.py` | test masks and test pile | `CAD/Filter Cartridge/Latch test/` |
+| `mask_generator/` | masks from the P and N drawings of a device. A program with its own window. See its [README](mask_generator/README.md) | your mask library, outside this repository |
 | `build_plunger_wedge.py` | syringe adapter v06 and its plunger clamp | `CAD/10_dispense/` |
 | `build_tip_cap.py` | syringe tip cap | `CAD/10_dispense/` |
 | `build_basin_no_argon.py` | catch basin without the argon channel | `CAD/11_spin_coater/` |
@@ -65,6 +66,8 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `check_nest.py` | laser files with several parts on one sheet. Pass the files as arguments, or it checks nothing |
 | `check_tower_constants.py` | the firmware's storage tower numbers against `stowage_interface.py` |
 | `keepout_host_test.py` | the firmware's keep-out test, on a PC. Needs a C++ compiler |
+| `syringe_guard_host_test.py` | the firmware's syringe guard, on a PC. Needs a C++ compiler |
+| `lid_chuck_host_test.py` | that the firmware opens the lid only over a stopped chuck, on a PC. Needs a C++ compiler |
 | `check_x1_tower_motion.py` | gaps of the X1 tower along its movements (FreeCAD) |
 | `x1_tower_stiffness.py` | sag and tilt of the X1 tower's deck |
 | `x1_check/` | checker and parts list for the X1 tower's detailed design. See its [README](x1_check/README.md) |

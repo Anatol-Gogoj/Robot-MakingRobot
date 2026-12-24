@@ -79,8 +79,8 @@ void GcodeSuite::M753() {
   if (byteCount == 0) {
     SERIAL_ECHOLNPGM("echo:SPIN DIAG: >>> NO RESPONSE <<<");
     SERIAL_ECHOLNPGM("echo:SPIN DIAG: Check: TX/RX swap, ISOVDD+ISOGND connected, ODrive power, baud rate");
-    SERIAL_ECHOLNPGM("echo:SPIN DIAG: Mega pin 16 (TX2) -> ODrive J11 pin 4 (RX)");
-    SERIAL_ECHOLNPGM("echo:SPIN DIAG: Mega pin 17 (RX2) -> ODrive J11 pin 3 (TX)");
+    SERIAL_ECHOLNPGM("echo:SPIN DIAG: Mega pin 16 (TX2) -> ODrive J11 pin 8 (RX)");
+    SERIAL_ECHOLNPGM("echo:SPIN DIAG: Mega pin 17 (RX2) -> ODrive J11 pin 7 (TX)");
   }
 
   SERIAL_ECHOLNPGM("echo:SPIN DIAG: === END DIAGNOSTIC ===");

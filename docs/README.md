@@ -6,7 +6,8 @@ One line per document. For the machine itself, start with the [README](../README
 
 | Document | What it is |
 |---|---|
-| [`bench/RUN_SHEET.md`](bench/RUN_SHEET.md) | the bench checklist, with safety rules, tasks and dated results |
+| [`bench/RUN_SHEET.md`](bench/RUN_SHEET.md) | the bench checklist: safety rules and the open tasks |
+| [`bench/RUN_SHEET_2026-08_results.md`](bench/RUN_SHEET_2026-08_results.md) | results of the finished bench tasks, August and September 2026. Do not work from it |
 | [`head/DISPENSE_150ML.md`](head/DISPENSE_150ML.md) | settings for the 150 mL syringe, and where they come from |
 | [`spincoater/ODRIVE_CONFIG.md`](spincoater/ODRIVE_CONFIG.md) | the settings of the spin coater's motor controller (ODrive S1) |
 | [`spincoater/SpincoaterPinMap.jfif`](spincoater/SpincoaterPinMap.jfif) | the pins of the ODrive's connector J11 |
@@ -43,6 +44,7 @@ These say how much space, travel and which signals each part may use. Read them 
 | [`storage/README.md`](storage/README.md) | mask and cartridge storage |
 | [`enclosure/INTERFACE.md`](enclosure/INTERFACE.md) | the enclosure |
 | [`sensors/SENSOR_HUB.md`](sensors/SENSOR_HUB.md) | the USB sensor hub (nothing is built yet) |
+| [`sensors/HEAD_CAMERA.md`](sensors/HEAD_CAMERA.md) | the program that reads mask tags and checks stencils with the head camera (the camera is not bought yet) |
 
 ## Decisions and rules
 

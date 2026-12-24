@@ -5,7 +5,7 @@
 // going, the same lines change nothing.
 //
 //   node ui/tests/seq-fault-on-reset.test.mjs ui/RMR_Controller.html ui/RMR_Touch.html
-import { loadUI } from './harness.mjs';
+import { loadUI, HOLD, RELEASE } from './harness.mjs';
 
 let fails = 0;
 const ok = (n, c, got) => { console.log((c ? '  PASS  ' : '  FAIL  ') + n + (c ? '' : `   [got ${JSON.stringify(got)}]`)); if (!c) fails++; };
@@ -66,7 +66,11 @@ for (const FILE of process.argv.slice(2)) {
     ev('seqSetHomed')(true, 'test');
     ev('seqRunBlock')('uv');
     await flush();
-    ok(tag + ': argon open sent first', last() === 'M42 P42 S1', last());
+    ok(tag + ': X and Y are held first (#575)', last() === HOLD, last());
+    answer(HOLD); await flush();
+    ok(tag + ': the lamp is turned off first (#567)', last() === 'M42 P4 S0', last());
+    answer('M42 P4 S0'); await until(() => last() === 'M42 P42 S1');
+    ok(tag + ': argon open sent next', last() === 'M42 P42 S1', last());
     answer('M42 P42 S1'); await flush();
     ok(tag + ': lamp on sent', last() === 'M42 P4 S1', last());
     answer('M42 P4 S1'); await flush();
@@ -102,10 +106,12 @@ for (const FILE of process.argv.slice(2)) {
     el('homeAll').checked = true; el('homeSpin').checked = false;   // homeSpin: Controller only, no M752 after the home
     ev('seqRunBlock')('homing');
     await flush();
+    webOk(); await flush();   // <- the hold's (#575)
     ok('a run started afterwards sends its G28', last() === 'G28' && ev('seqRunning') === true, last());
     webOk(); await flush();
     webOk(); await flush();   // <- the M118 marker's
     ok('...and completes', ev('seqRunning') === false && /complete/.test(seqStatus()), seqStatus());
+    webOk(); await flush();   // <- the release's
   }
 
   // == B: a firmware restart during the cure (Web Serial) ==
@@ -114,7 +120,7 @@ for (const FILE of process.argv.slice(2)) {
     const n = await startCure(webOk, 'start');
     rx('start');
     await expectCutCure('start', /Error: firmware restarted during the run/);
-    ok('start: lamp off, then argon closed, sent to the rebooted board', wire.slice(n).join(' | ') === 'M42 P4 S0 | M42 P42 S0', wire.slice(n));
+    ok('start: lamp off, then argon closed, then the release, sent to the rebooted board', wire.slice(n).join(' | ') === 'M42 P4 S0 | M42 P42 S0 | ' + RELEASE, wire.slice(n));
     ok('start: the message claims no lamp state of its own', /#131 firmware turns the UV lamp and valve relays off at boot/.test(seqStatus()), seqStatus());
     ev('okLedgerReset')();
   }
@@ -129,7 +135,7 @@ for (const FILE of process.argv.slice(2)) {
     const n = await startCure(bridgeOk, tag);
     act();
     await expectCutCure(tag, re);
-    ok(tag + ': lamp off, then argon closed, handed to the bridge', wire.slice(n).join(' | ') === 'M42 P4 S0 | M42 P42 S0', wire.slice(n));
+    ok(tag + ': lamp off, then argon closed, then the release, handed to the bridge', wire.slice(n).join(' | ') === 'M42 P4 S0 | M42 P42 S0 | ' + RELEASE, wire.slice(n));
     ev('wsOwnPending = []'); ev('okLedgerReset')();
   }
   useBridge(false);
@@ -172,6 +178,7 @@ for (const FILE of process.argv.slice(2)) {
     log.setLogging(armed);
     ev('seqRunBlock')('homing');
     await flush();
+    webOk(); await flush();             // <- the X and Y hold's (#575)
     log.requestHold('hold', 'test');   // queued while running; applies after the block ('single')
     webOk(); await flush();             // <- G28's own
     webOk(); await flush();             // <- the marker's own; the hold begins
@@ -194,6 +201,7 @@ for (const FILE of process.argv.slice(2)) {
     await fresh();
     ev('seqRunBlock')('homing');
     await flush();
+    webOk(); await flush();   // <- the hold's (#575)
     ok('G28 in flight', last() === 'G28' && ev('seqWaiter') !== null, last());
     rx('start');
     await flush();
