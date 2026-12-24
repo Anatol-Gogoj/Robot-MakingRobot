@@ -3366,8 +3366,9 @@ function lidLeftAtRx(line) {
   if (okLedger.slice(1).some(e => /^\s*(G28(?!\d)|M280\s*P1(?!\d))/i.test(e.cmd))) return;
   lidLastDeg = +m[1] === LID_RESET_DEG ? null : +m[1];
 }
-// The firmware refused an M280 P1 because the head is low, Z is not homed or a Z crash is latched
-// (#567). The line still gets its 'ok', so a sequencer step or a program line would carry on with
+// The firmware refused an M280 P1: the head is low, Z is not homed or a Z crash is latched (#567), there is no motor power
+// (#569), or, for an opening, the chuck still turns after 30 s, a Stop came during that wait, or the chuck's speed was lost
+// while it turned (#576). The line still gets its 'ok', so a sequencer step or a program line would carry on with
 // the lid somewhere else: fail the run and halt the program here, before that 'ok' arrives, if the
 // refused command was this page's (refusedIsOwn), as for a refused move.
 let lidRefusals = 0;   // this page's own refused lid moves; spinStart() compares it across its lid move
@@ -3896,6 +3897,7 @@ async function runSyringeBlock() {
   await syrGuard(dispMm, pullMm, false);   // dose / retract caps (nothing sent), then the stroke check against a fresh M114 position
   syrIdleCheck();
   await syrClearHead();
+  syrLidRecheck('Dispense');
   await seqCmd('G1 B' + pos.toFixed(3) + ' F' + posFeed);    // 1) lower to dispense height (B)
   await seqCmd('M400');
   // Plunger is the homeable C (K) axis. Dispense/retract as RELATIVE moves
@@ -3994,6 +3996,7 @@ async function runSyringePurge(auto) {
   await syrGuard(mm, pullMm, true);
   seqSetStatus('Syringe — purging ' + vol + ' mL…');
   await syrClearHead();
+  syrLidRecheck('Purge');
   await seqCmd('G1 B' + pos.toFixed(3) + ' F' + posFeed);
   await seqCmd('M400');
   await syrRelative(async () => {
@@ -4281,6 +4284,13 @@ function lidState() {
 function syrLidBlock(what) {
   if (lidState() !== 'closed') return null;
   return what + ' refused: the lid was last commanded closed (' + lidLastDeg + ' deg; open is ' + lidOpenMax() + ' deg or less), and the syringe would lower into it. Open it with the Lid button once the chuck has stopped.';
+}
+// The same check right before B goes down. The page counts a lid opening as done when it is sent, and the firmware may
+// refuse it up to 30 s later (a turning chuck, #576); that refusal is answered before this run's own steps, so by now the
+// page has read it, whoever sent the lid move.
+function syrLidRecheck(what) {
+  const msg = syrLidBlock(what);
+  if (msg) throw new Error(msg);
 }
 // The RPM an M750 asks for: its S, or the firmware default when S is missing or has no number.
 function spinCmdRpm(cmd) {
@@ -4822,15 +4832,21 @@ async function stampReleasedCheck() {
   logErr('Stamp: ' + msg);
   showToast(msg, 'warn');
 }
+// After a stopped spin the lid is still closed, and the block would lower the head onto it (#568). After a reset its
+// angle is unknown, also behind a G28 that held it (G28_LID_HELD), so only a lid commanded open will do.
+// Checked at the start, again with the head up, and a last time before the head goes down at the chuck: the page counts
+// a lid move as done when it is sent, and the firmware may refuse it up to 30 s later (a turning chuck, #576), or
+// another page may close the lid during the pick.
+function stampLidCheck(what) {
+  if (lidState() !== 'open') throw new Error('Stamp ' + what + ': ' + (lidLastDeg === null ? 'nothing has told this page where the lid is' : 'the lid was last commanded closed (' + lidLastDeg + ' deg; open is ' + lidOpenMax() + ' deg or less)') + ', and the head would come down on it. Open it with the Lid button once the chuck has stopped.');
+}
 async function runStampBlock() {
   const pressZ = numv('stampForce', 167);
   const approachZ = numv('stApproachZ', 150);
   const liftZ = numv('stampLiftZ', 75);   // the Z for the Y move under the raised syringe, in and out (smaller Z = higher)
   const rearY = KEEPOUT.limits.Y[0];      // Y's rear end, the page's own limit
   stampGuard(liftZ, pressZ, approachZ);   // refused before the alternating side is consumed or anything is sent
-  // After a stopped spin the lid is still closed, and the block would lower the head onto it (#568). After a reset its
-  // angle is unknown, also behind a G28 that held it (G28_LID_HELD), so only a lid commanded open will do.
-  if (lidState() !== 'open') throw new Error('Stamp refused: ' + (lidLastDeg === null ? 'nothing has told this page where the lid is' : 'the lid was last commanded closed (' + lidLastDeg + ' deg; open is ' + lidOpenMax() + ' deg or less)') + ', and the head would come down on it. Open it with the Lid button once the chuck has stopped.');
+  stampLidCheck('refused');
   const gOpen  = Math.round(numv('stGOpen', 170));
   const gClose = Math.round(numv('stGClose', 90));
   const safeZ  = numv('stSafeZ', 0);
@@ -4843,6 +4859,7 @@ async function runStampBlock() {
   const disX = numv('stDX', 674), disZ = numv('stDZ', 15);
   await stampReleasedCheck();
   await headUp(safeZ, zF);   // before the alternating side is consumed: no position in the M114 reply refuses the run
+  stampLidCheck('stopped');
   const side = stampResolveSide();
   const pickX = side === 'left' ? numv('stLX', 607) : numv('stRX', 747);
   const pickY = side === 'left' ? numv('stLY', 143) : numv('stRY', 143);
@@ -4870,6 +4887,7 @@ async function runStampBlock() {
   await seqCmd('G1 Z' + safeZ + ' F' + zF);
   await seqCmd('G1 Y' + rearY + ' F' + xyF);
   await seqCmd('G1 X' + spinX + ' F' + xyF);
+  stampLidCheck('stopped');   // the head is up and Y at the rear; from here it goes down over the chuck
   await seqCmd('G1 Z' + liftZ.toFixed(3) + ' F' + zF);
   await seqCmd('G1 Y' + spinY + ' F' + xyF);
   // Press onto elastomer (fast approach, slow press)
@@ -4918,6 +4936,7 @@ function syrLower() {
 }
 async function runSyringeLower(pos, feed) {
   await syrClearHead();
+  syrLidRecheck('Lower');
   await seqCmd('G1 B' + pos.toFixed(3) + ' F' + feed);   // to the dispense height
   await seqCmd('M400');
 }

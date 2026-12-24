@@ -49,7 +49,7 @@ to feed a line in. That is all of it: no browser, no headless Chrome, no mock fr
 
 ## Expected result
 
-**`node ui/tests/run.mjs` reports 39 passed, 0 failed, 0 skipped** (measured 2026-12-23). A change that
+**`node ui/tests/run.mjs` reports 40 passed, 0 failed, 0 skipped** (measured 2026-12-23). A change that
 adds a check raises this number here. Any failure, or any other change in the count, is a regression.
 
 A check whose target file is not on the branch is **skipped**. A section covering a feature the
@@ -89,6 +89,7 @@ branch predates is skipped too.
 | `xy-hold.test.mjs` | #575 | Both pages from one row. Two copies of the page share a fake board (idle timer, homed and trusted bits, `M756`) through a fake bridge, on a fake clock, so a 150 s cure takes no real time. A Run All of a cure and a stamp sends one `M84 S0` first and one `M84 S120` last, X and Y are never released in between, and the stamp warns of nothing; without the hold the same run releases them and the stamp warns. A Stop, a fault and a Stop before the hold's own `ok` put the timer back too; a lost link sends nothing. `M84` with a number after `S` locks neither page, a plain `M84`, `M84 X` and a bare `S` lock both. The released-axis warning, and no check on firmware without `M756`. `STEPPER_IDLE_S` equals `DEFAULT_STEPPER_TIMEOUT_SEC`. In the other files, `insideHold()` (`harness.mjs`) takes the pair off a run's command list, and only if it is there exactly |
 | `override-defaults.test.mjs` | #398 | Both pages from one row. Every max feedrate and acceleration default in the markup (fields, sliders and the number beside each slider) equals `Configuration.h`; no steps/mm field has a default. An `M92`, `M203` or `M201` report fills the fields, with and without the `echo:` that `M503` prints; Apply M92 sends only the filled fields, and nothing when all are empty |
 | `argon-lead.test.mjs` | #595 | Both pages from one row. The default lead is 120 s and equals the page's own numbers (3.2 L, 5 L/min, 3 fillings); argon starts unticked. A lead below 40 s with argon ticked warns under the field and in the console, on the tick, after a preset and at the start of the block, and the cure still runs; unticked, or at 40 s and above, it says nothing. A lead outside -600 to 600 s is refused with nothing sent, by the block and by Run All; -600 and 600 are accepted, and a negative lead opens the valve after the lamp |
+| `lid-recheck.test.mjs` | #576 | Both pages from one row, over a fake bridge. Another page's lid opening is echoed, this page starts Dispense, Purge, Lower or Stamp, and `Lid refused:` arrives after the block's first lid check: nothing goes down over the chuck, the block stops with the head up and sends nothing more. With the lid really opened each block runs to its end. A lid closed by another page during the stamp's pick stops the stamp before it goes down |
 
 ## What they do not cover
 
