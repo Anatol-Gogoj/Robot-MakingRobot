@@ -26,10 +26,10 @@ try:
     import cv2
     import numpy as np
     import zxingcpp
+    import head_camera as H
+    Missing = ""
 except ImportError as e:
-    raise unittest.SkipTest("pi-panel/requirements-camera.txt is not installed: %s" % e)
-
-import head_camera as H  # noqa: E402
+    Missing = "pi-panel/requirements-camera.txt is not installed: %s" % e
 
 with open(os.path.join(Here, "head_camera_settings.example.json"), encoding="utf-8") as f:
     Example = json.load(f)
@@ -42,6 +42,11 @@ RightOpening = [[2, -10, 0], [20, -10, math.tan(math.pi / 8)], [24, -6, 0], [24,
 Design = [LeftOpening, RightOpening]
 Shift = [0.5, -1.0]
 Centers = [(-11.0, 0.0), (11.0, 0.0)]                   # where on the mask the two pictures look
+
+
+def setUpModule():
+    if Missing:
+        raise unittest.SkipTest(Missing)
 
 
 def MakeSettings(**changes):
@@ -95,9 +100,13 @@ def TagScene(text=Id, up=90.0, dark=30.0, light=190.0, cell=Cell, form=None):
     return scene
 
 
-def TagPhoto(s, scene, at=(0.0, -65.25), look=(4.0, -8.0), **how):
-    head = HeadFor((at[0] + look[0], at[1] - look[1]), s)
+def TagPhoto(s, scene, at=(0.0, -65.25), look=(4.0, 8.0), **how):
+    """A picture of the tag at at. look: where the lens axis is, seen from the tag, to the right and to the back."""
+    head = HeadFor((at[0] + look[0], at[1] + look[1]), s)
     return Photo(scene, s, head, center=at, **how), head
+
+
+TagPixel = (640 - 4 / 0.038, 400 + 8 / 0.038)           # where the tag's center then is in the picture
 
 
 def Off(a, b):
@@ -141,7 +150,7 @@ class Tag(unittest.TestCase):
             if i % 3 == 1:                                          # low contrast
                 picture = np.clip(120 + (picture - 120.0) * rng.uniform(0.05, 0.5), 0, 255).astype(np.uint8)
             if i % 3 == 2:                                          # a glare spot on or near the tag
-                u, v = 640 - 4 / 0.038 + rng.uniform(-150, 150), 400 - 8 / 0.038 + rng.uniform(-150, 150)
+                u, v = np.array(TagPixel) + rng.uniform(-150, 150, 2)
                 y, x = np.mgrid[0:800, 0:1280]
                 spot = 400 * np.exp(-((x - u) ** 2 + (y - v) ** 2) / (2 * rng.uniform(20, 120) ** 2))
                 picture = np.clip(picture + spot, 0, 255).astype(np.uint8)
@@ -157,7 +166,7 @@ class Tag(unittest.TestCase):
     def test_glare_right_on_the_code_is_not_readable(self):
         picture, _ = TagPhoto(self.S, TagScene())
         y, x = np.mgrid[0:800, 0:1280]
-        picture[np.hypot(x - 640 + 4 / 0.038, y - 400 + 8 / 0.038) < 100] = 255
+        picture[np.hypot(x - TagPixel[0], y - TagPixel[1]) < 100] = 255
         self.assertEqual(H.FindTag(picture, self.S).Kind, "no tag")
 
     def test_a_good_picture_without_a_tag(self):

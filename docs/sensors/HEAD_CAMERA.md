@@ -109,7 +109,7 @@ Raspberry Pi OS with Python 3.11; none was run on a Pi.
 | Package | License | Used for |
 |---|---|---|
 | `zxing-cpp` | Apache-2.0 | Reads the Data Matrix code |
-| `opencv-python-headless` | Apache-2.0; its build also carries FFmpeg under LGPL-2.1 | Picture arithmetic and the USB camera |
+| `opencv-python-headless` | Apache-2.0; its build also carries FFmpeg under the LGPL | Picture arithmetic and the USB camera |
 | `numpy` | BSD-3-Clause | Arithmetic |
 
 ## Trying it
