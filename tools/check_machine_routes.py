@@ -1,5 +1,5 @@
-# Checks the cable and hose routes of the planned machine (issue #585, tools/machine_routes.py) over the whole travel of
-# X, Y, Z, B, C and the lid, and writes their table, their report and their CAD reference.
+# Checks the cable and hose routes of the planned machine (issue #585, tools/machine_routes.py) over all allowed poses of
+# X, Y, Z, B, C and the lid (AllowedPoses below), and writes their table, their report and their CAD reference.
 #
 # For every route part and every part of the planned model (18-01) it looks for the smallest gap over all allowed poses. That is
 # a search with a bound, not a list of sampled poses: a box of poses is split until its lower bound is over the smallest gap
@@ -48,7 +48,7 @@ V = FreeCAD.Vector
 Here = os.path.dirname(os.path.abspath(__file__))
 Root = os.path.dirname(Here)
 Stem = "18-02_Cable_routes_v01"
-Version = "v20261223-A"
+Version = "v20261224-A"
 OutDir = os.environ.get("RMR_ROUTES_OUT", os.path.join(Root, "CAD", "18_machine_assembly"))
 TmpDir = os.environ.get("RMR_ROUTES_TMP", "")
 Share = os.environ.get("RMR_SHARE", "")
@@ -69,15 +69,15 @@ HeadUp = 10.0                   # Z down to here counts as "head up"
 Around = 5.0                    # the head comes down at a working place, and this far around it
 
 
-def AllowedPoses(st, Parts, YMax):
-    """The poses the machine may take, as boxes; an axis left out has its whole travel. The rules are those of issues #568 and
-    #583 (the planned firmware guard), today's firmware limit of Y at X below 350, and the way the machine works: the lid swings
-    and the gantry travels with the head up, and the head comes down only at a working place, over the chuck with the lid parked.
-    YMax: the head's own limit of Y. A new working place has to be added here (or to machine_parts.TowerHeadPlaces) and the check run again."""
+def AllowedPoses(st, Parts):
+    """The poses the machine may take, as boxes; an axis left out has its whole travel. They hold every X, Y and B that
+    the firmware's syringe guard allows with the syringe at its new place (issues #568 and #583), up to Y 110 with the syringe down.
+    Y is the carriage's, and its limits are Gripper-B's (issue #542). The rest is the way the machine works: the lid swings and
+    the gantry travels with the head up, and the head comes down only at a working place, over the chuck with the lid parked.
+    A new working place has to be added here (or to machine_parts.TowerHeadPlaces) and the check run again."""
     up, syr, lid = (0.0, HeadUp), (0.0, 20.0), (Parts.LidSwingDeg, Parts.LidSwingDeg)
     hangs = dict(HeadZ=up, RingFloat=(0.0, 0.0))        # with the head up nothing pushes the magnet ring up in its float
-    out = [dict(Name="head up, syringe up, X 350 and more", GantryX=(350.0, 770.0), GantryY=(0.0, YMax), SyringeB=syr, **hangs),
-           dict(Name="head up, syringe up, X 300 to 350", GantryX=(300.0, 350.0), GantryY=(0.0, 150.0), SyringeB=syr, **hangs),
+    out = [dict(Name="head up, syringe up, X 300 and more", GantryX=(300.0, 770.0), GantryY=(0.0, Parts.HeadYMax), SyringeB=syr, **hangs),
            dict(Name="head up, syringe up, X below 300", GantryX=(None, 300.0), GantryY=(0.0, 50.0), SyringeB=syr, **hangs),
            dict(Name="syringe down, head up, lid parked", GantryX=(300.0, 770.0), GantryY=(0.0, 110.0), SyringeB=(20.0, 295.0),
                 Lid=lid, **hangs)]
@@ -91,7 +91,7 @@ def AllowedPoses(st, Parts, YMax):
                     GantryY=(max(0.0, y1 - Around), y0 + Around), SyringeB=syr, Lid=lid))
     for name, x, y, h, _ in st.HeadPlaces:
         gx, gy = Carriage(x, y)
-        out.append(dict(Name="head down, " + name, GantryX=(gx - Around, gx + Around), GantryY=(max(0.0, gy - Around), min(YMax, gy + Around)),
+        out.append(dict(Name="head down, " + name, GantryX=(gx - Around, gx + Around), GantryY=(max(0.0, gy - Around), min(Parts.HeadYMax, gy + Around)),
                         HeadZ=(0.0, Parts.RingFaceZ0 - h), SyringeB=syr))
     return out
 
@@ -500,12 +500,8 @@ def ModelBodies(st, pivot, extras=()):
     out = []
     for e in extras:
         h0, h1 = e["H"]
-        if "Disc" in e:
-            x, y, r = e["Disc"]
-            shape = Part.makeCylinder(r, h1 - h0, V(x, y, h0))
-        else:
-            x0, x1, y0, y1 = e["Box"]
-            shape = Part.makeBox(x1 - x0, y1 - y0, h1 - h0, V(x0, y0, h0))
+        x0, x1, y0, y1 = e["Box"]
+        shape = Part.makeBox(x1 - x0, y1 - y0, h1 - h0, V(x0, y0, h0))
         out.append(Body(e["Name"], e["Group"], Solids(shape), pivot=pivot))
     for it in st.Items:
         if not it.Physical or it.Group in ("LidParked", "GantryXChain") or it.Name == "Gantry_X_chain_bracket":
@@ -687,6 +683,7 @@ def SelfTest(st, R, Mr, Parts, regions):
     def Say(name, ok, text):
         out.append((name, bool(ok), text))
 
+    # a search without a need stops within Tol: a case that must find a clash states one, as every real pair does
     # 1: a 2 mm pin meets a small cube of the head at one pose only (X 433, Y 77, Z 31)
     x, y, z = 433.0, 77.0, 31.0
     cube = Part.makeBox(2.0, 2.0, 2.0, V(500.0 - (x - d["GantryX"]), 100.0 + (y - d["GantryY"]), 700.0 + (z - d["HeadZ"])))
@@ -696,7 +693,7 @@ def SelfTest(st, R, Mr, Parts, regions):
         "gap %s at %s, %d steps" % (g, {k: round(v, 1) for k, v in p.items()}, n))
     # 2: a grid of 9 x 9 x 9 poses misses it
     miss = min(max(abs(gx - x), abs(gy - y), abs(gz - z)) for gx in np.linspace(*m.Range("GantryX"), 9)
-               for gy in np.linspace(0, 200, 9) for gz in np.linspace(*m.Range("HeadZ"), 9))
+               for gy in np.linspace(*m.Range("GantryY"), 9) for gz in np.linspace(*m.Range("HeadZ"), 9))
     Say("the same clash is missed by 9 x 9 x 9 sampled poses", miss > 2.0, "nearest sampled pose is %.1f away" % miss)
     # 3: a known smallest gap: the same cube passes 7 over the pin
     c7 = cube.copy()
@@ -733,16 +730,16 @@ def SelfTest(st, R, Mr, Parts, regions):
     x, y = 100.0, 120.0
     c2 = Part.makeBox(2.0, 2.0, 300.0, V(500.0 - (x - d["GantryX"]), 100.0 + (y - d["GantryY"]), 550.0))
     e = Body("bar", "GantryX", [c2])
-    g1, _, _, _ = free.Run(a, e)
-    g2, _, _, _ = ruled.Run(a, e)
-    Say("keeps to the allowed poses", g1 is not None and g1 <= 0.0 and g2 is None, "free %s, with the rules %s" % (g1, g2))
+    g1, _, _, _ = free.Run(a, e, need=0.1)
+    g2, _, _, _ = ruled.Run(a, e, need=0.1)
+    Say("keeps to the allowed poses", g1 is not None and g1 < 0.1 and g2 is None, "free %s, with the rules %s" % (g1, g2))
     # 5: a pin the lid's edge passes at half its swing
     piv = R.Lid["Pivot"]
     arm = Part.makeBox(2.0, 2.0, 2.0, V(piv[0] - 1.0, piv[1] - 201.0, 300.0))
     t = math.radians(-90.0 - 36.0)
     post = Part.makeCylinder(1.0, 20.0, V(piv[0] + 200.0 * math.cos(t), piv[1] + 200.0 * math.sin(t), 290.0))
-    g, p, n, _ = free.Run(Body("post", "", [post]), Body("tip", "Lid", [arm], pivot=piv))
-    Say("finds a clash in mid swing of the lid", g is not None and g <= 0.0 and abs(p["Lid"] - 36.0) < 1.5, "gap %s at %s" % (g, p))
+    g, p, n, _ = free.Run(Body("post", "", [post]), Body("tip", "Lid", [arm], pivot=piv), need=0.1)
+    Say("finds a clash in mid swing of the lid", g is not None and g < 0.1 and abs(p["Lid"] - 36.0) < 1.5, "gap %s at %s" % (g, p))
     # 6: a pin inside the Z chain's arch that the arch reaches only near one Z
     s = R.Stretches["Z chain"]
     body = [q for q in RouteBodies(R, Parts, Mr, piv) if q.Name == "Z chain"][0]
@@ -750,8 +747,8 @@ def SelfTest(st, R, Mr, Parts, regions):
     mid = Parts.Pose["X"] + (R.ZChain["Mov"] + R.ZChain["Fix"]) / 2
     top = c + Mr.Chain["R"] + Mr.Chain["Ha"] / 2
     pin2 = Part.makeCylinder(0.5, 10.0, V(mid, R.ZChain["Y"], top - 1.0))
-    g, p, n, _ = free.Run(body, Body("pin in the arch", "GantryX", [pin2]))
-    Say("finds a chain's bend against a pin", g is not None and g <= 0.0, "gap %s at %s" % (g, p))
+    g, p, n, _ = free.Run(body, Body("pin in the arch", "GantryX", [pin2]), need=0.1)
+    Say("finds a chain's bend against a pin", g is not None and g < 0.1, "gap %s at %s" % (g, p))
     # 7: must fail: a chain too short, a bend too tight, a loop too short, a chain overfull
     short = Mr.ChainState(R.XChain["Fix"], Parts.GantryXMin + R.XChain["End"], 500.0, Mr.Chain["R"])
     Say("a chain of 500 is too short", min(short[1:]) < 0.0, "straight ends %.1f and %.1f" % short[1:])
@@ -916,6 +913,10 @@ def Report(R, Mr, rows, tests, st, seconds, near, regions):
     for name, fill in sorted(R.Holes.items()):
         P("  %s %2.0f %%: %s" % (name, 100 * fill, ", ".join("%s %.1f" % (r["Name"], r["OD"]) for r in R.Runs if r["From"][:6] == "box " + name)))
     P("")
+    P("The head carries a mask on its ring, and the camera with its light as 16-10 draws them. Ref_camera_room is the room that")
+    P("also holds the camera's corrected place (issue 346), which is not drawn yet: X %.0f to %.0f from the head's axis, %.0f to %.0f in" % (
+        *Mr.CameraSide, *Mr.CameraFront[:2]))
+    P("front of it, h %.0f to %.0f at Z 0. ASSUMED" % Mr.CameraFront[2])
     P("Left out: the tip cap's arm and the head's pinion stand still here; loops do not sway or sag sideways; the lid loop's own")
     P("weight; the tower's cables. An allowed pose rests on the syringe guard of issue 568, on the lid being parked before the")
     P("syringe goes down, and on X staying over %.0f (issue 545)" % R.XMin)
@@ -1021,7 +1022,7 @@ def Main():
         if os.environ.get("RMR_SCENE_ONLY"):
             return
     pivot = R.Lid["Pivot"]
-    regions = AllowedPoses(st, Parts, Mr.HeadYMax)
+    regions = AllowedPoses(st, Parts)
     tests = SelfTest(st, R, Mr, Parts, regions)
     for name, ok, text in tests:
         print("  %-4s %-55s %s" % ("ok" if ok else "BAD", name, text))

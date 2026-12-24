@@ -29,11 +29,12 @@ try:                                   # the curve solver below also runs in pla
 except ImportError:
     FreeCAD = Part = Parts = V = None
 
-# ------------------------------------------------------------------------------------------ the head's load, from its lead
-HeadYMax = 170.0                       # machine Y at most with Gripper-B (issue 542): its camera meets the front top rail at about 176
-MaskOnRing = (72.5, 5.46)              # a seated mask: radius with its label ear, and how far it reaches below the ring face (CAD)
-CameraFront = (40.0, 88.0, (417.0, 510.0))      # camera and light (issue 346): in front of the head axis from, to; h at Z 0. ASSUMED
-CameraSide = (-20.0, 60.0)             # the same in X from the head axis. ASSUMED: holds the drawn and the corrected place
+# ------------------------------------------------------------------------------------------ room for the head camera
+# 18-01 draws the camera and its light where 16-10 has them, and that place will change (issue 346). This room holds the place
+# drawn, up to the top of its light's cable, and the head lead's corrected one, further left. The routes keep clear of the room
+# and of the parts drawn. ASSUMED
+CameraFront = (40.0, 88.0, (417.0, 550.0))      # in front of the head axis from, to; h at Z 0
+CameraSide = (-20.0, 60.0)             # in X from the head axis
 
 # ------------------------------------------------------------------------------------------ cables and hoses
 # OD, the smallest bend radius where it moves and where it is fixed, kg/m. Web pages read 2026-12-23
@@ -504,11 +505,9 @@ class Routes:
         # the head lead's place for the head's connectors (2026-12-23, ASSUMED: the adapter of #542 is a draft): X from the head's
         # axis 43 to 73, 38 to 58 behind it, h 521 to 561 at Z0. Right of the adapter, in front of the column's face
         ax = hx - Parts.HeadLeft
-        # what the head carries and 18-01 does not show: for the search only
+        # the camera's room: for the search only, not drawn
         axis = Parts.Pose["X"] - Parts.HeadLeft
-        self.Extras = [dict(Name="Ref_mask_on_ring", Group="RingFloat", Disc=(axis, Parts.HeadAxisY0, MaskOnRing[0]),
-                            H=(Parts.RingFaceZ0 - MaskOnRing[1], Parts.RingFaceZ0)),
-                       dict(Name="Ref_head_camera_and_light", Group="HeadZ", H=CameraFront[2],
+        self.Extras = [dict(Name="Ref_camera_room", Group="HeadZ", H=CameraFront[2],
                             Box=(axis + CameraSide[0], axis + CameraSide[1], Parts.HeadAxisY0 - CameraFront[1], Parts.HeadAxisY0 - CameraFront[0]))]
         place = (ax + 43.0, ax + 73.0, Parts.HeadAxisY0 + 38.0, Parts.HeadAxisY0 + 58.0, 521.0, 561.0)
         self.Add(Stretch("Z chain to head", "HeadZ", "fixed", Signal, 4.0, (r"Route_z_clamp", r"Route_head_connectors"),
@@ -536,7 +535,7 @@ class Routes:
         cMov = post["H1"] - 255.0
         cFix = cMov - bSpan[1] / 2 + 10.0                    # the loop hangs even at both ends of B
         Lb = 327.0
-        # the motor loop hangs 12 and its own error in front of the head's camera at Y 50, the furthest Y left of X 300
+        # the motor loop hangs 12 and its own error in front of the camera's room at Y 50, the furthest Y left of X 300
         mY = Parts.HeadAxisY0 - 50.0 - CameraFront[1] - 17.2
         sY = mY - 42.0 - 6.5 - 4.0                           # 42 clear between the two loops
         legY = mY + 22.0                                     # the signals climb behind the mast's arm, far from the motor cables
@@ -778,7 +777,7 @@ class Routes:
                       "the box rises 25 and slides out to the front")]
         # cables that leave the box and have no route: (name, cable, entry, why)
         self.NotRouted = [("Status tower", "5 cores, 22 AWG", "UB", "its place on the machine is OPEN"),
-                          ("Sensor hub's 5 cables", "not chosen", "LB", "issue #336"),
+                          ("Sensor hub's cables, up to 6", "not chosen", "LB", "docs/sensors/SENSOR_HUB.md"),
                           ("SDP810 tubes, 2", "tube", "LB", "issue #333"),
                           ("Storage tower's cables", "docs/storage/INTERFACE.md", "UL and ULM", "one connector place each, no route"),
                           ("Operator panel's cables", "docs/wiring/interface.md", "LF and UF", "the panel has no place on the machine")]
