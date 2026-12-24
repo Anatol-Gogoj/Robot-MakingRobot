@@ -3510,11 +3510,21 @@
  * See pins_RAMPS_14_RMR.h and INTEGRATION_PLAN.md for wiring details.
  */
 #define SPINCOATER
+
+// Lid servo (servo 1): an angle at or past this counts as commanded closed (the lid closes at
+// 115 deg and opens at 30 deg). Used by M750's lid gate (#192, gotcha 26) and by the UV lamp
+// rule in M280 P1 (#567). Both pages mirror it (LID_CLOSED_MIN_DEG).
+#define LID_CLOSED_MIN_ANGLE  110
+
 #if ENABLED(SPINCOATER)
   #define SPINCOATER_SERIAL     Serial2
   #define SPINCOATER_BAUD       115200
   // Default spin parameters (overridable via M750 S/D/A/C/H params)
-  #define SPINCOATER_DEFAULT_RPM        5000
+  #define SPINCOATER_DEFAULT_RPM        1000    // target when S is omitted (5000 until #567)
+  // Highest target S that M750 accepts (#567, owner 2026-12-22). A higher one is refused before
+  // boot() with "echo:SPIN ERR: SPIN_RPM_MAX". The chuck holds S + 10 RPM. The ODrive's own
+  // velocity limit is set on the drive, never from here (docs/adr/0004). Both pages mirror it.
+  #define SPINCOATER_MAX_RPM            1500
   #define SPINCOATER_DEFAULT_DURATION   30      // seconds
   #define SPINCOATER_DEFAULT_RISE       5.0f    // ramp-up time (seconds)
   #define SPINCOATER_DEFAULT_SINK       1.0f    // ramp-down time (seconds)
@@ -3588,6 +3598,41 @@
 #if ENABLED(MOTOR_POWER_SENSE)
   #define MOTOR_POWER_SENSE_PIN   43    // motor-contactor aux contact (free GPIO, AUX-4 header)
   #define MOTOR_POWER_OK_STATE    LOW   // pin level when motor power is present (aux closed to GND)
+
+  /**
+   * Motor power required (RMR, issue #569): refuse everything that needs it while pin 43 shows none.
+   *
+   * LEAVE THIS OFF UNTIL PIN 43 IS WIRED. With it on and nothing on pin 43, the board refuses every
+   * home, move, spin, lid move and the UV lamp. Turn it on once the wire is in and a meter has shown
+   * pin 43 at 0 V with motor power on and open with the E-stop pressed (the commissioning of issue
+   * #570, which feeds the pin from a small relay across the motor bus, so a broken wire also reads
+   * as no power).
+   *
+   * Without it the watcher above arms only after it has seen motor power once, so an open pin at boot
+   * is never reported, and a loss shorter than a blocking servo move (up to 2 s) can be missed.
+   * With it:
+   *   - Pin 43 is sampled in the ~1 kHz temperature ISR with its own asymmetric debounce, as the Z
+   *     crash input is. The state starts as "no motor power". A loss is latched there; the reaction
+   *     (relays off, motion and queue dropped, every axis unhomed) still runs from idle().
+   *   - Refused while there is no motor power, each still answered with 'ok' (gotcha 25):
+   *       echo:Move refused: no motor power (...)                      G0/G1
+   *       echo:Home refused: no motor power (...)                      G28, before anything moves
+   *       echo:SPIN ERR: SPIN_NO_POWER -- no motor power (...)         M750, M752
+   *       echo:Lid refused: no motor power (...); lid left at <n> deg  M280 P1
+   *       echo:UV refused: no motor power (...)                        M42 on the lamp pin, unless it turns it off
+   *     where (...) is (E-stop, contactor or the wire to pin 43).
+   *   - A motor-power loss during a G28 calls kill() at its end at the latest, as a Z crash does.
+   *   - One line about 2 s after boot if motor power has not been seen:
+   *       echo:Motor power not seen on pin 43: moves, G28, spins and the UV lamp are refused until it is
+   * This is software. It replaces no part of the hardware E-stop chain.
+   */
+  //#define RMR_MOTOR_POWER_REQUIRED
+  #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
+    // First values, NOT MEASURED: samples of about 1 ms each, 1..255.
+    #define MOTOR_POWER_LOST_SAMPLES   20   // consecutive open samples that count as a loss (about 20 ms)
+    #define MOTOR_POWER_OK_SAMPLES    100   // consecutive closed samples that count as power (about 0.1 s)
+    #define MOTOR_POWER_BOOT_LINE_MS 2000   // (ms after setup() ends) when the "not seen" line is due
+  #endif
 #endif
 
 /**
@@ -3671,6 +3716,140 @@
 #define RMR_HEAD_GRIPPER_A 1
 #define RMR_HEAD_GRIPPER_B 2
 #define RMR_HEAD RMR_HEAD_GRIPPER_A
+
+/**
+ * X switch position for Gripper-B (RMR, issue #545)
+ *
+ * With Gripper-B, G28 refuses the X home until this is defined: at X0 that head's body reaches the
+ * frame's left members (body to machine X -87.7, members from -81.6), and a home runs to the switch,
+ * so no soft limit stops it. The X switch or its bumper has to move about 26 mm to the right first
+ * (16 for a head in line with today's axis, 10 for the new adapter, issue #542). These numbers are
+ * from CAD and a scan, good to about 3 mm, and NOT TAPED. The other axes still home, X stays
+ * unhomed, no lock clears, and it prints
+ *   echo:Home refused: X switch not moved for Gripper-B (move it about 26 mm right, then set RMR_X_SWITCH_MOVED)
+ * Define it only after the switch has moved and the head, pushed by hand with the motors off, has
+ * been seen to clear the frame when the switch clicks. Not for Gripper-A, whose X positions belong
+ * to the switch where it is today.
+ */
+//#define RMR_X_SWITCH_MOVED
+#if ENABLED(RMR_X_SWITCH_MOVED) && RMR_HEAD != RMR_HEAD_GRIPPER_B
+  #error "RMR_X_SWITCH_MOVED is for RMR_HEAD_GRIPPER_B only (issue #545): Gripper-A's X positions belong to the switch where it is today."
+#endif
+
+/**
+ * Syringe guard (RMR, issue #568)
+ *
+ * G0/G1 refuse a move whose straight path, from where the move starts to the soft-endstop-clamped
+ * destination, enters one of three open regions in X, Y and B. Z may be anything. X is the head's axis,
+ * Y the carriage, B the syringe's height (0 = up). It is on by itself, without KEEPOUT_GATE,
+ * and has no runtime off switch.
+ *   beam     Y above RMR_SYRINGE_BEAM_Y, B above RMR_SYRINGE_B_UP    the X beam against the lowered syringe
+ *   column   X below RMR_SYRINGE_SIDE_X, Y above RMR_SYRINGE_COLUMN_Y  the Z column and the head against the
+ *            syringe's shelf and post, at any B. Only with the syringe at its new place: at today's
+ *            place the column meets the shelf from about Y 12, so no useful limit exists (issue #583).
+ *   head     X below RMR_SYRINGE_SIDE_X, B above RMR_SYRINGE_B_UP    the head under or beside the lowered syringe
+ * A move that does not lower X, raise Y or raise B is always allowed: it can never enter a region or go
+ * deeper into one, so it is the way out of all three. Until X, Y and B have all homed since the reset
+ * (or a motor-power loss) every other move that changes X, Y or B is refused, since all three read 0
+ * wherever they stand. Homed is enough: X and Y lose trust after 120 s of idle.
+ * The lines, each still answered with 'ok':
+ *   echo:Move refused: syringe guard, <beam|column|head> (look first; then B to 0, Y back, X right)
+ *   echo:Move refused: syringe guard, X, Y or B not homed (G28; until then no X-, Y+ or B+)
+ * G28 homes X only with Y homed and within RMR_SYRINGE_REAR_TOL of its rear stop and B homed and at
+ * or below RMR_SYRINGE_B_UP, because the X home never passes the test above. Otherwise X does not
+ * move, the other axes still home, the motor-power lock stays, and it prints
+ *   echo:Home refused: X needs Y at its rear stop and B up (<what is missing>; look first, then G28 X Y B)
+ * A bare G28 always passes: Y and B home before X.
+ *
+ * RMR_SYRINGE_PLACE says where the syringe stands. Set it to the new place only once the work of
+ * issue #583 is done: syringe and spin coater moved, shelf rails cut, the place taped.
+ *
+ * The limits are from the 2026-12-05 scan, good to about 3 mm, and NOT TAPED:
+ *   BEAM_Y 50    contact from Y 69 with B at 250 to 295 at today's place. May go to 110 at the new
+ *                place once the contact there is measured.
+ *   COLUMN_Y 50  the column has 13 mm to the raised shelf at the new place, with its wires tied
+ *                back to within 3 mm of its front face.
+ *   SIDE_X 300   Gripper-B has about 50 mm to the lowered shelf, Gripper-A with open fingers about 30.
+ * The Y limits are positions of the carriage. RMR_HEAD_Y_OFFSET turns them into G-code Y: it is 0
+ * until issue #542 gives Gripper-B its forward offset (+30).
+ * Both pages mirror this block (SYRINGE in ui/); ui/tests/syringe-guard.test.mjs compares them.
+ */
+#define RMR_SYRINGE_PLACE_TODAY 1
+#define RMR_SYRINGE_PLACE_NEW   2   // issue #583
+#define RMR_SYRINGE_PLACE RMR_SYRINGE_PLACE_TODAY
+
+#define RMR_SYRINGE_GUARD
+#if ENABLED(RMR_SYRINGE_GUARD)
+  #if RMR_SYRINGE_PLACE != RMR_SYRINGE_PLACE_TODAY && RMR_SYRINGE_PLACE != RMR_SYRINGE_PLACE_NEW
+    #error "RMR_SYRINGE_PLACE must be RMR_SYRINGE_PLACE_TODAY or RMR_SYRINGE_PLACE_NEW."
+  #endif
+  #if RMR_HEAD == RMR_HEAD_GRIPPER_B && RMR_SYRINGE_PLACE != RMR_SYRINGE_PLACE_NEW
+    #error "RMR_HEAD_GRIPPER_B needs the syringe at its new place (issue #583): set RMR_SYRINGE_PLACE to RMR_SYRINGE_PLACE_NEW once it stands there."
+  #endif
+  #define RMR_HEAD_Y_OFFSET        0.0  // (mm) G-code Y less carriage Y (issue #542)
+  #define RMR_SYRINGE_BEAM_Y     (50.0 + (RMR_HEAD_Y_OFFSET))  // (mm)
+  #define RMR_SYRINGE_COLUMN_Y   (50.0 + (RMR_HEAD_Y_OFFSET))  // (mm)
+  #define RMR_SYRINGE_SIDE_X     300.0  // (mm)
+  #define RMR_SYRINGE_B_UP        20.0  // (mm) the syringe counts as up at or below this
+  #define RMR_SYRINGE_REAR_TOL     1.0  // (mm) Y counts as at its rear stop within this
+  #if RMR_SYRINGE_PLACE == RMR_SYRINGE_PLACE_NEW
+    #define RMR_SYRINGE_COLUMN          // the column rule holds
+  #endif
+  //#define RMR_SYRINGE_GUARD_TIMING    // bench only: print the test's time per G0/G1 (us)
+#endif // RMR_SYRINGE_GUARD
+
+/**
+ * Low-head, chuck and UV lamp guards (RMR, issues #567 and #576)
+ *
+ * 1. Low head: M750, M752 and M280 P1 (the lid) are refused, and G28 leaves the lid where it is,
+ *    unless Z is homed and trusted, no Z crash is latched, and the head is at Z <= RMR_LID_CLEAR_Z
+ *    (+Z is down, so "high" is a small number). The check first waits for the queued moves to
+ *    end, then reads the native Z, which G92 does not shift. The lines (all still answer 'ok'):
+ *      echo:SPIN ERR: SPIN_HEAD_LOW -- <why>              M750, M752
+ *      echo:Lid refused: <why>; lid left at <n> deg       M280 P1 S<n>
+ *      echo:SPIN WARN: G28_LID_HELD: <why>; lid left ...  G28; the other axes still home
+ * 2. UV lamp: turned off before M280 P1 to an angle below LID_CLOSED_MIN_ANGLE and before G28
+ *    opens the lid, and after UV_LAMP_MAX_ON_S on, whatever turned it on. The lines, printed only
+ *    if the lamp was on:
+ *      echo:UV LAMP OFF: lid opening
+ *      echo:UV LAMP OFF: time limit (600 s)
+ *    The limit runs from idle(), so a servo move (up to 2 s, a T ramp up to 10 s) can delay it.
+ *    It reads the pin, so it covers every sender and needs no UV_LID_INTERLOCK.
+ * 3. Turning chuck (issue #576, needs SPINCOATER): M280 P1 to an angle below LID_CLOSED_MIN_ANGLE
+ *    reads the chuck speed first. At or below SPINCOATER_STOPPED_RPM (6) the lid opens. Above it
+ *    the command waits up to SPINCOATER_G28_STOP_WAIT_MS (30 s), as G28 does, then refuses; a Stop
+ *    (M410) ends the wait and refuses. Check 1 runs again after it. A speed that cannot be read at
+ *    the first check opens the lid with a warning, so the lid can be opened with the ODrive off. A
+ *    chuck seen turning that then stops answering refuses after the 30 s: it may still coast.
+ *    Closing the lid is not checked. The lines:
+ *      echo:Lid: chuck turning at <rpm> RPM; waiting up to 30 s for it to stop before the lid opens
+ *      echo:Lid refused: chuck still turning at <rpm> RPM after 30 s; lid left at <n> deg
+ *      echo:Lid refused: stopped while waiting for the chuck (M410); lid left at <n> deg
+ *      echo:Lid refused: chuck speed lost while it was turning; look at the chuck, then send it again; lid left at <n> deg
+ *      echo:SPIN WARN: LID_CHUCK_UNKNOWN: chuck speed unreadable; the lid opens anyway. Look at the chuck
+ * M280 P1 also refuses S above 180: from 544 up the servo library reads it as microseconds.
+ * Without RMR_GUARDS none of this runs: M280 P1 then opens the lid over a turning chuck too.
+ * This is software. It replaces no hardware interlock on the lamp or the lid.
+ *
+ * RMR_LID_CLEAR_Z, one value per head. The lid sweeps flat, its top at h 338 above the bench:
+ * chuck top 235.0 (MEASURED, tape) + 60.3 to the lid's bottom (MEASURED) + a 42.9 mm stack, of
+ * which 3.2 mm of top plate is ASSUMED. Whether anything stands on the lid is not measured.
+ *   Gripper-B: 46. The pad's bottom is at h 390.8 - Z (head top 508.0 MEASURED, less 117.2 from
+ *     CAD) and a held mask reaches 1.7 lower, so h 343.1 at Z 46: 5 mm over the lid.
+ *   Gripper-A: 0.5, the top of travel. Its lowest point at Z 0 is NOT MEASURED. The 2026-12-05
+ *     scan gives h 332 or more for the pad's bottom, which does not prove that it clears the lid
+ *     at any Z, so the guard allows only the highest place there is. The 0.5 covers rounding.
+ *     Tape the pad's bottom at Z 0 (h), then set this to h - 338 - 5.
+ */
+#define RMR_GUARDS
+#if ENABLED(RMR_GUARDS)
+  #if RMR_HEAD == RMR_HEAD_GRIPPER_B
+    #define RMR_LID_CLEAR_Z     46.0    // (mm) the lid and the chuck may move with the head at or above this
+  #else
+    #define RMR_LID_CLEAR_Z      0.5    // (mm) Gripper-A: the top of travel only, see above
+  #endif
+  #define UV_LAMP_MAX_ON_S       600    // (s) longest time the UV lamp may stay on; both pages mirror it
+#endif
 
 /**
  * Z crash input (RMR, issue #447, the firmware half of #446)

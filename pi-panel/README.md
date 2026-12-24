@@ -218,7 +218,7 @@ the bridge infers from the serial stream and the connection:
 |---|---|---|
 | `green` | steady | connected and idle |
 | `amber` | steady | active: a command was sent in the last 1.5 s |
-| `red` + buzzer | red steady, buzzer beeping | E-stop sense asserted; a Marlin error (an `Error:` or `!!` line, `kill()`, "emergency"), held 5 s after the last one; or `MOTOR POWER LOST`, latched until `Motor power restored` or a firmware restart |
+| `red` + buzzer | red steady, buzzer beeping | E-stop sense asserted; a Marlin error (an `Error:` or `!!` line, `kill()`, "emergency"), held 5 s after the last one; or `MOTOR POWER LOST` or `Motor power not seen` (a build with `RMR_MOTOR_POWER_REQUIRED`), latched until `Motor power restored` or a firmware restart |
 | `red` | steady | serial link down (Mega unplugged or not responding) |
 
 Omit any channel you don't have, and use `"active_high": false` for active-LOW relay or driver
@@ -263,7 +263,7 @@ A trimmed `rmr_io.json` (see `rmr_io.example.json` for every example button):
   - `tx`: every write, echoed to all clients with its source (`ws`, `button:NAME` or `estop`)
   - `button`: a physical button fired; with `action` (`start` or `stop`) the page is asked to act on it
   - `estop`: the sense input changed
-  - `motorpower`: `MOTOR POWER LOST` or `Motor power restored` was seen (the UIs act on the serial line itself)
+  - `motorpower`: `MOTOR POWER LOST`, `Motor power not seen` or `Motor power restored` was seen (the UIs act on the serial line itself)
   - `error`: a bridge error
   - from a page to the bridge, `{"_rmr":"state","busy":true|false}`: whether that page has a run, a
     program or a Run Log hold open. Pages send it only when the bridge's greeting lists

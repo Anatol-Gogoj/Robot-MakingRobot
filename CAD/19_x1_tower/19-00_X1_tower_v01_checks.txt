@@ -20,7 +20,7 @@ Numbers shared with the rest of the repo
 
 Mask: four tabs, one hole, one slot and four notches added to the mask of tools/build_filter_cartridge.py
   ok   the new mask body is one valid solid
-  ok   added 3285 mm3 between the print bed (z 0) and the frame's top (z 3.534); removed 0.0 mm3
+  ok   added 3199 mm3 between the print bed (z 0) and the frame's top (z 3.534); removed 0.0 mm3
   ok   unchanged: the stencil and the frame's bore, r < 50.7 (2067.721 mm3)
   ok   unchanged: ball at 180 deg (74.533 mm3)
   ok   unchanged: ear magnet and its boss at 180 deg (123.596 mm3)
@@ -28,7 +28,8 @@ Mask: four tabs, one hole, one slot and four notches added to the mask of tools/
   ok   unchanged: ear magnet and its boss at 60 deg (123.596 mm3)
   ok   unchanged: ball at 300 deg (74.533 mm3)
   ok   unchanged: ear magnet and its boss at 300 deg (123.596 mm3)
-  ok   unchanged: the face the ejector feet land on, r 55.0 to 58.3 (574.290 mm3)
+  ok   unchanged: the face the ejector feet land on, r 55.0 to 58.3, less the recesses under the legs (483.095 mm3)
+  ok   the head's legs first touch it at 4.58 of ring lift; recess floor 2.33, flange edge there 0.43
   ok   no face among the tabs, holes and notches needs a support (0 found)
   contact with the layer at z 0 outside the stencil: 3334 mm2, out to r 78.75 (today 2303 mm2, r 72.77)
   the mask in the strip: X 257.18..393.48, 136.30 wide
@@ -154,7 +155,7 @@ Head's low parts over the presented mask, nominal and at the worst of +-1 mm and
   They count on one change to the head proposal: on the lobe beside the fork, the fingers and the saddle are cut back to r 66 from 1.5 under the ring face down
   ok   finger  to the mask's tabs          nominal  4.600, worst  1.304
   ok   saddle  to the mask's tabs          nominal  4.600, worst  1.299
-  ok   legs    to the mask's tabs          nominal  1.253, worst  1.253
+  ok   legs    to the mask's tabs          nominal  2.453, worst  1.253
   ok   feet    to the mask's tabs          nominal  3.712, worst  2.430
   ok   ring    to the mask's tabs          nominal  3.400, worst  2.288
   ok   finger  to the deck                 nominal  5.157, worst  4.623
@@ -244,4 +245,4 @@ Head at its presses: outer X 166.1, y 208.8 and from there to y 293.7, center X 
   ok   center press: head to the cartridge lifts and full stacks                192.204, needs 2.00
   the front middle member's top face may stand at h 330.9 to 358.8 for this tie (now 355.0)
 
-195 checks, 0 FAIL, 1 OPEN
+196 checks, 0 FAIL, 1 OPEN
