@@ -10,10 +10,11 @@
 #     every moving part in its own motion group. It holds the owner's approved moves (Planned below), the control box, the
 #     11-01 basin, the syringe and the spin coater at the place of issue 583 (tip and chuck at X 116, Y 221), the
 #     owner's lid on the pivot of issues 540 and 583 closed and parked, Gripper-B from CAD/R210_redesign 30 forward and
-#     10 left (issue 542), the X1 storage concept (CAD/19_x1_tower), the tip cap and the enclosure. The basin's
-#     right-rear bay is not designed and not drawn. tools/machine_parts.py builds the parts that have no CAD and holds the motion table;
-#     tools/machine_checks.py checks the pose drawn and the motions. It is a model to look at and to find clashes with: the
-#     placement hold of 2026-12-05 still stands, and nothing may be cut or printed from it.
+#     10 left (issue 542) with a mask on its ring and the head camera with its light (issue 346), the X1 storage concept
+#     (CAD/19_x1_tower), the tip cap and the enclosure. The control box is 13-00 as it is in the repo (BoxNotes). The
+#     basin's right-rear bay is not designed and not drawn. tools/machine_parts.py builds the parts that have no CAD and
+#     holds the motion table; tools/machine_checks.py checks the pose drawn and the motions. It is a model to look at and
+#     to find clashes with: the placement hold of 2026-12-05 still stands, and nothing may be cut or printed from it.
 #
 # Sources and rules:
 #   - Scan values come from the scan report and its registered cloud, both in the main checkout's git-excluded
@@ -89,7 +90,7 @@ if not StateKeys or set(StateKeys) - {"scanned", "planned"}:
 
 Stem = "18-01_Asbuilt_assembly_v01"
 DocName = "AsbuiltAssembly"
-Version = "v20261223-C"
+Version = "v20261224-A"
 if Here not in sys.path:
     sys.path.insert(0, Here)
 
@@ -781,6 +782,14 @@ def BuildTowerParts(st):
     return Parts.TowerMotions()
 
 
+def BoxNotes():
+    """Which control box this is, and what a later rebuild changes."""
+    return ["control box: %s as it is in the repo. It does not show the air path, the fans, the moved mains inlet and the bare "
+            "24 V board of issue 571 (PR #578); the box's own model follows in issue 548" % M["InputFiles"]["ControlBox"][0],
+            "a rebuild follows after PR #578 is merged (it also narrows the enclosure's collar at the box's right side) and "
+            "after the readings of issue 583 are in"]
+
+
 def BuildPlannedBox(Enc):
     """The control box against the right members, its zone volumes left out, the bare 24 V board as a block."""
     before = len(M["Items"])
@@ -827,6 +836,7 @@ def BuildPlanned(st, Enc, Hd):
     st.Motions = Parts.MotionTable(chuck, tip, G)
     st.Motions.update(BuildTowerParts(st))
     st.Box = BuildPlannedBox(Enc)
+    st.Notes += BoxNotes()
     before = len(M["Items"])
     M["BuildEnclosure"](Enc)
     for it in M["Items"][before:]:
@@ -1065,7 +1075,9 @@ def Main():
     head("")
     M["Sources"](head, ["tools/enclosure_interface.py", "tools/build_enclosure_interface.py",
                         "tools/stowage_interface.py", "tools/build_head_interface.py", "tools/build_mask_stowage.py",
-                        "tools/draw_wiring.py", "tools/build_machine_assembly.py", "tools/build_asbuilt_assembly.py"] +
+                        "tools/draw_wiring.py", "tools/build_machine_assembly.py", "tools/build_asbuilt_assembly.py",
+                        "tools/machine_parts.py", "tools/machine_checks.py", Parts.HeadFile, Parts.CameraFile,
+                        Parts.TowerFile, Parts.ClampFile, Parts.WedgeFile] +
               [r for k in M["InputFiles"] for r in M["InputFiles"][k]
                if os.path.exists(os.path.join(Root, *r.split("/")))])
     DiffTable(head, Hd)

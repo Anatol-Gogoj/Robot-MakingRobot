@@ -36,7 +36,8 @@ ByDesign = (
 )
 # What a part belongs to, for the report's lines: (name prefix, words), first match wins
 Assemblies = (
-    ("Head_GripperB_", "Gripper-B"), ("Head_Z_", "the Z module"),
+    ("Head_GripperB_", "Gripper-B"), ("Head_Camera_", "the head camera or its light"), ("Head_Mask_", "the mask on the ring"),
+    ("Head_Z_", "the Z module"),
     ("Gantry_X_", "the X carriage or its chain"), ("Gantry_", "the X beam's ends"), ("Syringe_cap_", "the tip cap"),
     ("Syringe_shelf", "the syringe's shelf"), ("Syringe_barrel_clamp", "the syringe's shelf"),
     ("Syringe_B_", "the syringe tower's post"), ("Syringe_post", "the syringe tower's post"),
@@ -46,7 +47,7 @@ Assemblies = (
     ("Storage_", "the storage tower"), ("Frame_", "the frame"), ("Box_", "the control box"), ("Enc_", "the enclosure"),
 )
 # Assemblies that another generator or study checks inside itself
-Inside = ("Head_GripperB_", "Syringe_cap_", "Syringe_clamp_", "Storage_", "Box_", "Enc_")
+Inside = ("Head_GripperB_", "Head_Camera_", "Syringe_cap_", "Syringe_clamp_", "Storage_", "Box_", "Enc_")
 
 
 def Depth(shared):
@@ -287,6 +288,24 @@ def HeadPose(x, frameY, ringH=None):
     return Shift(x + Parts.HeadLeft - Parts.Pose["X"], frameY - (Parts.HeadAxisY0 - Parts.Pose["Y"]), dz + Parts.Pose["Z"])
 
 
+def FrontLimit(ck, onX, headAll, mask, firmwareMax):
+    """Where the head and its camera first meet the frame's front members beyond Parts.HeadYMax, at any height."""
+    rail = [i for i in ck.Phys if i.Name.startswith("Frame_front_")]
+    camera = [i for i in onX if i.Name.startswith("Head_Camera_")]
+    rest = [i for i in headAll if i not in camera and i not in mask]
+    found = {}
+    for name, items in (("the head camera", camera), ("the bare head", rest), ("the mask on the ring", mask)):
+        for y in Steps(Parts.HeadYMax, firmwareMax, 1.0):
+            poses = [Shift(dy=-y, dz=-z) for z in Steps(0.0, 120.0, 10.0)]
+            if any(it.Bb.transformed(p.toMatrix()).intersect(r.Bb) and Shared(Moved(it, p), r.Shape, it.Name + " / " + r.Name)
+                   for it in items for p in poses for r in rail):
+                found[name] = y
+                break
+    ck.Rep.Info("front limit %.0f (issue #542): beyond it the first to meet a front member, at some height, is %s"
+                % (Parts.HeadYMax, "; ".join("%s at machine Y %.0f" % (n, y) for n, y in found.items()) or "nothing up to Y %.0f"
+                   % firmwareMax))
+
+
 def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
     """All checks of the planned state; sections: the names to run (static, lid, syringe, gantry, head, ways, storage,
     enclosure)."""
@@ -308,7 +327,8 @@ def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
 
     racksOut = [Slid(i, V(*st.Motions[g]["axis"]) * st.Motions[g]["range"][1]) for g in ("RackA", "RackB")
                 for i in ck.Group(g)]
-    ys = Steps(0.0, G["YMax"], 20.0)
+    mask = ck.Group("RingMask")                           # what the ring holds: not there when the head takes one
+    ys = Steps(0.0, Parts.HeadYMax - 10.0, 20.0) + [Parts.HeadYMax]
     if "static" in sections:
         ck.Pose()
     if "lid" in sections:
@@ -322,7 +342,7 @@ def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
             poses = [("Y %.0f" % y, Shift(dy=-y)) for y in ys]
             ck.Motion("Gantry over the %s lid" % name, [i for i in gantryY if i.Group == "GantryY"], poses, group)
             poses = [("X %.0f Y %.0f" % (x, y), Shift(x - Parts.Pose["X"], -y)) for x in Steps(0.0, 320.0, 40.0)
-                     for y in ys if y <= 150.0]
+                     for y in ys if y <= Parts.HeadYLeft]
             ck.Motion("Head at Z 0 over the %s lid" % name, onX, poses, group)
     if "syringe" in sections:
         poses = [("B %.0f" % b, Shift(dz=-b)) for b in Steps(0.0, 295.0, 15.0)]
@@ -338,7 +358,7 @@ def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
         # the beam against the lowered syringe: at which Y they meet
         beam = [i for i in gantryY if i.Group == "GantryY"]
         low = []
-        for y in Steps(0.0, G["YMax"], 10.0):
+        for y in Steps(0.0, Parts.HeadYMax, 10.0):
             for b in Steps(0.0, 295.0, 15.0):
                 for i in syr:
                     q = i.Bb.transformed(Shift(dz=-b).toMatrix())
@@ -363,17 +383,19 @@ def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
         xs = [0.0, Parts.GantryXMin, 40.0, 80.0, cx + left, cx + 50.1 + left, 210.0, 256.0, 300.0, 340.8, 400.0,
               462.0, 560.0, 660.0, 770.0]
         poses = [("X %.0f Y %.0f" % (x, y), Shift(x - Parts.Pose["X"], -y)) for x in xs for y in ys
-                 if y <= 150.0 or x >= 350.0]
+                 if y <= Parts.HeadYLeft or x >= 350.0]
         ck.Motion("Head at Z 0 over the machine", onX, poses, target, note="X is machine X, the head "
-                  "axis %.0f left of it; Y to 200 from X 350 on, to 150 below it (the firmware's limits); X 0 is today's "
-                  "limit, %.0f the one planned for Gripper-B (issues #542 and #545)" % (Parts.HeadLeft, Parts.GantryXMin))
+                  "axis %.0f left of it; Y to %.0f from X 350 on, to %.0f below it (issue #542); X 0 is today's "
+                  "limit, %.0f the one planned for Gripper-B (issues #542 and #545)"
+                  % (Parts.HeadLeft, Parts.HeadYMax, Parts.HeadYLeft, Parts.GantryXMin))
         ck.Motion("Head at Z 0 over the machine, racks out", racksOut, poses, target)
         ck.Map("Head at Z 0 near the syringe tower: machine Y down the side, machine X across", onX, ("Y", Steps(0.0, 150.0, 15.0)),
                ("X", [0.0, Parts.GantryXMin, 40.0, 60.0, 80.0, cx + left, 145.0, cx + 50.1 + left, 190.0, 210.0, 230.0, 250.0]),
                lambda y, x: Shift(x - Parts.Pose["X"], -y), target)
         free = Parts.RingFaceZ0
         low = min(i.Bb.ZMin for i in headAll)
-        rep.Info("lowest point of the head at Z 0: h %.1f (ring face %.1f)" % (low, free))
+        rep.Info("lowest point of the head with a mask at Z 0: h %.1f (ring face %.1f)" % (low, free))
+        FrontLimit(ck, onX, headAll, mask, G["YMax"])
     if "head" in sections:
         # straight down at each working place; the mask or cartridge it takes is left out
         chuckTop = max(i.Bb.ZMax for i in chuckParts)
@@ -392,7 +414,14 @@ def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
             note = "axis X %.1f, Y %.1f (machine Y %.1f), ring face down to h %.1f" % (x, y, Parts.HeadAxisY0 - y, h)
             if name.endswith("right rear"):
                 note += "; the basin is drawn round: this press needs the right-rear bay, which is not designed (issue #583)"
-            ck.Motion("Head down, %s" % name, headAll, poses, others, note=note)
+            ck.Motion("Head down, %s" % name, Not(headAll, mask), poses, others, note=note)
+            if name.startswith("press"):                  # the held mask lands on the substrate; then the ring floats
+                seat = Parts.RingFaceZ0 - min(i.Bb.ZMin for i in mask) - Parts.Pose["Z"]
+                land = chuckTop + 3.0 + seat
+                ck.Motion("Head down, %s, the mask it holds" % name, mask,
+                          [("ring face h %.0f" % (Parts.RingFaceZ0 - k), HeadPose(x, y, Parts.RingFaceZ0 - k))
+                           for k in Steps(0.0, Parts.RingFaceZ0 - land, 6.0)], others,
+                          note="down to its landing on a 3 mm substrate, ring face h %.1f" % land)
             ck.Motion("Head down, %s, racks out" % name, racksOut, poses, others)
     if "ways" in sections:
         # around the right-rear press: at its X from its place toward the front, and at its Y from the right
@@ -424,10 +453,11 @@ def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
         rep.Info("the syringe tower is drawn upright at the scanned heights; setting the post upright lifts it by about 7 (issue "
                  "#583), so its top comes to about h %.0f against the tent's limit of %.1f (%.1f less %.1f of air)"
                  % (top + 7.0, E.TentTopH - E.TentTopClear, E.TentTopH, E.TentTopClear))
-        poses = [("Y %.0f" % y, Shift(dy=-y)) for y in (0.0, 100.0, G["YMax"])]
+        poses = [("Y %.0f" % y, Shift(dy=-y)) for y in (0.0, 100.0, Parts.HeadYMax)]
         ck.Outside("Gantry over its Y travel", [i for i in gantryY if i.Group == "GantryY"], poses, freeOutside, tentDeps)
         poses = [("X %.0f Y %.0f" % (x, y), Shift(x - Parts.Pose["X"], -y)) for x, y in ((0.0, 0.0),
-                 (0.0, 150.0), (Parts.GantryXMin, 0.0), (Parts.GantryXMin, 150.0), (770.0, 0.0), (770.0, G["YMax"]))]
+                 (0.0, Parts.HeadYLeft), (Parts.GantryXMin, 0.0), (Parts.GantryXMin, Parts.HeadYLeft), (770.0, 0.0),
+                 (770.0, Parts.HeadYMax))]
         ck.Outside("Head at the ends of its travel", onX, poses, freeOutside, tentDeps)
         pivot = V(Parts.LidPivotX, Parts.LidPivotY, 0)
         poses = [("%.1f deg" % a, FreeCAD.Placement(V(), FreeCAD.Rotation(V(0, 0, 1), -a), pivot))

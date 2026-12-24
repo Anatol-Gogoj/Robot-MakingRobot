@@ -25,6 +25,7 @@ Root = os.path.dirname(Here)
 
 HeadFile = "CAD/R210_redesign/09_head_proposal/HeadProposal_LobeHold.FCStd"
 TowerFile = "CAD/19_x1_tower/19-00_X1_tower_v01.FCStd"
+CameraFile = "CAD/16_head_interface/16-10_Camera_holder_v01.FCStd"
 ClampFile = "CAD/10_dispense/10-01_Barrel_clamp_v04_1pcs_N0.4_PLA.step"
 WedgeFile = "CAD/10_dispense/10-00_Syringe_adapter_150mL_v06.FCStd"      # assembled; the print STEPs lie as printed
 
@@ -44,6 +45,8 @@ Notes = {
                                      "#542 settle it"),
     "Parts.EndPlate": ("ASSUMED", "head lead, 2026-12-23: the lower end plate 75 deep, from 55.4 to 130.4 behind the head "
                                   "axis; not measured (issue #583)"),
+    "Parts.Camera": ("PROVISIONAL", "the head camera, its holder and its light as CAD/16_head_interface/16-10 draws them (issue "
+                                    "#346): designed, not built. Its place on the head and the holder's upper end will change"),
     "Parts.XBeam": ("PHOTO", "a 2040 beam standing in the scanned box of the X beam (437.9 to 507.9 with its hardware)"),
     "Parts.GantryDetail": ("PHOTO", "plates, wheels, motors and the cable chain: from the photos, inside the scanned "
                                     "boxes"),
@@ -84,6 +87,8 @@ ColumnH = (437.0, 451.0, 755.0, 763.0)      # at Z 0: the lower end plate, the e
 HeadZMax = 163.5                    # Z where Gripper-B's pad meets the chuck (head lead); the firmware's 186 is Gripper-A's
 HeadXMin = 16.0                     # the head axis's left limit with Gripper-B (issue #545)
 GantryXMin = HeadXMin + HeadLeft     # the same in machine X
+HeadYLeft = 150.0                   # the same left of X 350 (the firmware's limit beside the syringe tower)
+HeadYMax = 170.0                    # machine Y at most with Gripper-B (issue #542); the firmware's 200 is Gripper-A's
 BarGap, BarRight = 155.0, (230.0, 250.0)     # the module's bars: spacing, and the right ends of the front and rear bar
 
 
@@ -205,8 +210,17 @@ def ReadStepSolids(rel):
     return s.Solids
 
 
+_FcstdCache = {}
+
+
 def ReadFcstd(rel):
-    """[(group label, label, shape in the document's frame)] of an FCStd's solid-bearing features, read headless."""
+    """[(group label, label, shape in the document's frame)] of an FCStd's solid-bearing features, read headless, once."""
+    if rel not in _FcstdCache:
+        _FcstdCache[rel] = _ReadFcstd(rel)
+    return [(group, label, s.copy()) for group, label, s in _FcstdCache[rel]]
+
+
+def _ReadFcstd(rel):
     doc = FreeCAD.openDocument(os.path.join(Root, *rel.split("/")), True)
     out = []
     try:
@@ -377,8 +391,10 @@ def BuildHead(Put):
     deps = ["Parts.HeadAxisY", "Parts.Adapter", "Head.HeadTopAtZ0"]
     sideA = ("Foot_A", "Carriage_A", "Tube_A", "Rod_A", "Piston_A", "Cap_A", "CapPin_A", "Spring_A", "Spring2_A", "ChordPin_A",
              "Dowel_A")
-    n = 0
+    n, seat = 0, None
     for group, label, s in ReadFcstd(HeadFile):
+        if label == "RMR_Mask":                           # how far a held mask reaches below the ring's face
+            seat = -s.optimalBoundingBox().ZMin
         if not group.endswith(("ring_and_feet", "_v33_head", "_v33_pusher_drive")):
             continue                                      # the original ring, the ball transfers and the drawn mask
         motion = "HeadZ"
@@ -395,6 +411,16 @@ def BuildHead(Put):
             motion = "HeadZ" if label.startswith("Magnet_kc1_leg") else "RingFloat"
         Put("Head_GripperB_" + label, "Head", Turned(s, hx, ay, h0, 180.0), "part", "CAD", deps, motion, 0, HeadFile)
         n += 1
+    # the head camera with its holder and light, in 16-10's frame: the head axis at 0, z 0 at the head's top
+    for _, label, s in ReadFcstd(CameraFile):
+        if not label.startswith("GripperB_envelope"):
+            Put("Head_Camera_" + label, "Head", Turned(s, hx, ay, HeadTopZ0 - Pose["Z"], 180.0), "part", "CAD",
+                deps + ["Parts.Camera"], "HeadZ", 0, CameraFile + " (issue #346, not built)")
+    # a mask held by the ring, its label ear to the front, without a cartridge
+    for _, label, s in ReadFcstd(TowerFile):
+        if label == "MaskShape":
+            Put("Head_Mask_on_ring", "Head", Turned(s, hx, ay, h0 - seat, 0.0), "part", "CAD", deps, "RingMask", 0,
+                "a mask of %s, %.2f below the ring's face as %s seats it" % (TowerFile, seat, HeadFile))
     return n
 
 
@@ -667,9 +693,10 @@ def MotionTable(chuck, tip, G):
     hx, hy = Pose["X"] - HeadLeft, HeadAxisY0 - Pose["Y"]
     mm = "mm"
     return {
-        "GantryY": dict(kind="linear", axis=[0, -1, 0], range=[0.0, G["YMax"]], home=0.0, drawn=Pose["Y"], unit=mm, parent="",
+        "GantryY": dict(kind="linear", axis=[0, -1, 0], range=[0.0, HeadYMax], home=0.0, drawn=Pose["Y"], unit=mm, parent="",
                         drive="G-code Y (two motors)", what="X beam, end plates, Y motors; +Y goes to the front",
-                        source="firmware Y_MAX_POS; 200 only at X >= 350, else 150", tag="MEAS"),
+                        source="issue #542: %.0f with Gripper-B, %.0f left of X 350; the firmware has %.0f until then"
+                        % (HeadYMax, HeadYLeft, G["YMax"]), tag="PROVISIONAL"),
         "GantryX": dict(kind="linear", axis=[1, 0, 0], range=[GantryXMin, G["XMax"]], home=0.0, drawn=Pose["X"], unit=mm,
                         parent="GantryY", drive="G-code X", what="X carriage at machine X; the head axis is "
                         "%.0f left of it" % HeadLeft,
@@ -696,6 +723,7 @@ def MotionTable(chuck, tip, G):
                           drive="pushed up at a press",
                           what="magnet ring with its balls and magnets; rests on the legs and rises when it lands",
                           source="head lead (float 0 to 12.2)", tag="CAD"),
+        "RingMask": dict(kind="carried", parent="RingFloat", what="a mask on the ring; hide it while the head holds none"),
         "SyringeB": dict(kind="linear", axis=[0, 0, -1], range=[0.0, 295.0], home=0.0, drawn=Pose["B"], unit=mm, parent="",
                          drive="G-code B", what="syringe, its shelf and the plunger drive; +B goes down",
                          source="firmware J_MAX_POS", tag="MEAS"),
