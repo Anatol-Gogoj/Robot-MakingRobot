@@ -788,8 +788,9 @@ def BuildTowerParts(st):
 
 def BoxNotes():
     """Which control box this is, and what a later rebuild changes."""
-    return ["control box: %s as it is in the repo. It does not show the air path, the fans, the moved mains inlet and the bare "
-            "24 V board of issue 571 (PR #578); the box's own model follows in issue 548" % M["InputFiles"]["ControlBox"][0],
+    return ["control box: %s without its zone volumes. A block of the old supply's size stands for the bare 24 V board and its "
+            "cover (issue 581). The air path and the fans of issue 571 (PR #578) and the mains inlet are not drawn; the box's "
+            "own model follows in issue 548" % M["InputFiles"]["ControlBox"][0],
             "a rebuild follows after PR #578 is merged (it also narrows the enclosure's collar at the box's right side) and "
             "after the readings of issue 583 are in"]
 

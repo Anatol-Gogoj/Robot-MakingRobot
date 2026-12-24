@@ -807,3 +807,16 @@ SPDX-FileCopyrightText = [
     "2026 Anatol Gogoj and contributors",
 ]
 SPDX-License-Identifier = "CERN-OHL-S-2.0"
+
+# The planned machine (18-01, issue #582), made by tools/build_asbuilt_assembly.py: it holds a copy of Gripper-B's head from
+# CAD/R210_redesign/09_head_proposal/. The Markdown of the folder stays documentation.
+[[annotations]]
+path = [
+    "CAD/18_machine_assembly/18-01_Asbuilt_assembly_v01.FCStd",
+    "CAD/18_machine_assembly/18-01_Asbuilt_assembly_v01_planned_*",
+]
+SPDX-FileCopyrightText = [
+    "2026 Anatol Gogoj and contributors",
+    "2026 Wonjin Kim",
+]
+SPDX-License-Identifier = "CERN-OHL-S-2.0"

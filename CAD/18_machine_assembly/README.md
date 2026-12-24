@@ -14,8 +14,10 @@
 
 ## What will change
 
-- **Control box:** the planned machine shows `13-00_Control_box_blocks_v01.step` as it is in this repository. It does not show the new air path, the fans, the moved mains inlet and the bare 24 V board of [#571](https://github.com/Anatol-Gogoj/Robot-MakingRobot/issues/571). The box model itself follows in [#548](https://github.com/Anatol-Gogoj/Robot-MakingRobot/issues/548).
+- **Control box:** the planned machine shows the box of `13-00_Control_box_blocks_v01.step`. A block of the old power supply's size stands for the bare 24 V board and its cover. The new air path and the fans of [#571](https://github.com/Anatol-Gogoj/Robot-MakingRobot/issues/571) and the mains inlet are not drawn. The box model itself follows in [#548](https://github.com/Anatol-Gogoj/Robot-MakingRobot/issues/548).
 - **Rebuild:** `18-01` is made again after PR [#578](https://github.com/Anatol-Gogoj/Robot-MakingRobot/pull/578) is merged and after the readings of [#583](https://github.com/Anatol-Gogoj/Robot-MakingRobot/issues/583) are in. Until then the places of the head, the syringe, the spin coater and the lid are planned or taken from the scan and photos. The report marks such values PROVISIONAL, PHOTO or ASSUMED, and a clash that rests on one reads OWED.
 - **Not drawn, because not designed:** the head's adapter, the lid's servo (its hinge is a plain block), the basin's opening at the right rear, cables and hoses.
 
 Made by `tools/build_asbuilt_assembly.py` (`18-01`) and `tools/build_machine_assembly.py` (`18-00`). Do not edit the files by hand.
+
+The planned machine holds a copy of the head Gripper-B. Credits and licenses are in [its README](../20_gripper_b/README.md) and in `REUSE.toml` at the root of the repository.

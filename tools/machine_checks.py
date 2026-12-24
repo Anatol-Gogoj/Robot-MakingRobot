@@ -2,8 +2,7 @@
 
 Drawn pose: every pair of parts of two subsystems, and the pairs inside one subsystem that this assembly draws itself.
 Motions: Y, X with the head, Z at the working places, B, C, the lid and the storage tower's groups, each at sampled positions
-against everything it does not carry; the racks are checked in and out. Not checked as motions: the pinion, the pusher feet,
-the ring's float, the tip cap's arm and the chuck.
+against what NotChecked below does not name; the racks are checked in and out.
 Each clash gives its depth: the thinnest side of the shared solid's box, the largest over the positions. That is an estimate
 of how far one part has to give way, not an exact penetration. A motion is sampled, not proven: a thin part can pass between
 two positions; the number of positions is printed with each motion.
@@ -24,6 +23,14 @@ VolTol = 0.5                       # mm3: a smaller shared volume is a touch
 Soft = ("PHOTO", "PROVISIONAL", "ASSUMED")      # shape tags that keep a clash OWED (Shape.<tag> in machine_parts.py)
 Skip = {"LidParked", "GantryXChain"}   # the second drawing of the lid; the chain re-forms as X moves
 
+NotChecked = (
+    "the pinion, the pusher feet, the ring's float, the tip cap's arm and the chuck as motions",
+    "the X cable chain in any motion: it re-forms as X moves",
+    "a storage motion against the storage tower's own parts: that is the tower's own check (CAD/19_x1_tower)",
+    "a cartridge held by the head: none is drawn. The storage visits are checked with a bare head, and the way up with a mask "
+    "on its own",
+    "cables, hoses, and every part named as not drawn",
+)
 # Pairs that overlap by design: (regex-free name prefixes, prefix, reason)
 ByDesign = (
     ("Syringe_cap_", "Syringe_150mL_barrel", "the stopper sits on the tip"),
@@ -229,6 +236,25 @@ class Checker:
             rep("  sum   %s meets %s: %d pair(s), worst %.1f deep (%s / %s, %s)" % (x, y, n, d, a, b, at))
             self.Teams.append(dict(where=title, a=x, b=y, pairs=n, depth=round(d, 2), worst=[a, b], at=box, pose=at))
 
+    def Near(self, title, moving, placement, against, gapList=3.0):
+        """Lists what stands closer than gapList to the moving items at one position, without a clash."""
+        found = []
+        for it in moving:
+            wide = it.Bb.transformed(placement.toMatrix())
+            wide.enlarge(gapList)
+            close = [b for b in against if wide.intersect(b.Bb)]
+            s = Moved(it, placement) if close else None
+            for b in close:
+                gap = s.distToShape(b.Shape)[0]
+                if gap < gapList and not Shared(s, b.Shape, it.Name + " / " + b.Name):
+                    found.append((gap, it.Name, b.Name))
+        self.Rep("")
+        self.Rep("%s, closer than %.0f without a clash (0.00 is a touch)" % (title, gapList))
+        for gap, a, b in sorted(found) or []:
+            self.Rep("  %6.2f  %s / %s" % (gap, a, b))
+        if not found:
+            self.Rep("  none")
+
     def Map(self, title, moving, rows, cols, place, against):
         """A grid of positions with what each one hits: rows and cols are (letter, values), place(r, c) a placement."""
         rep = self.Rep
@@ -289,7 +315,8 @@ def HeadPose(x, frameY, ringH=None):
 
 
 def FrontLimit(ck, onX, headAll, mask, firmwareMax):
-    """Where the head and its camera first meet the frame's front members beyond Parts.HeadYMax, at any height."""
+    """Where the head, its camera and a held mask first meet the frame's front members beyond Parts.HeadYMax, with the head at
+    the drawn X and Z 0 to 120 in steps of 10, which covers both members it can reach."""
     rail = [i for i in ck.Phys if i.Name.startswith("Frame_front_")]
     camera = [i for i in onX if i.Name.startswith("Head_Camera_")]
     rest = [i for i in headAll if i not in camera and i not in mask]
@@ -301,8 +328,9 @@ def FrontLimit(ck, onX, headAll, mask, firmwareMax):
                    for it in items for p in poses for r in rail):
                 found[name] = y
                 break
-    ck.Rep.Info("front limit %.0f (issue #542): beyond it the first to meet a front member, at some height, is %s"
-                % (Parts.HeadYMax, "; ".join("%s at machine Y %.0f" % (n, y) for n, y in found.items()) or "nothing up to Y %.0f"
+    ck.Rep.Info("front limit: carriage Y %.0f (issue #542, whose firmware will call it %.0f). Beyond it, with Z between 0 and "
+                "120, a front member is first met by %s"
+                % (Parts.HeadYMax, Parts.HeadYMax + Parts.HeadForward, "; ".join("%s at carriage Y %.0f" % (n, y) for n, y in found.items()) or "nothing up to Y %.0f"
                    % firmwareMax))
 
 
@@ -329,6 +357,10 @@ def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
                 for i in ck.Group(g)]
     mask = ck.Group("RingMask")                           # what the ring holds: not there when the head takes one
     ys = Steps(0.0, Parts.HeadYMax - 10.0, 20.0) + [Parts.HeadYMax]
+    rep("")
+    rep("Not checked here:")
+    for text in NotChecked:
+        rep("  - " + text)
     if "static" in sections:
         ck.Pose()
     if "lid" in sections:
@@ -380,12 +412,12 @@ def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
         ck.Motion("Gantry along Y", [i for i in gantryY if i.Group == "GantryY"], [("Y %.0f" % y, Shift(dy=-y)) for y in ys],
                   target, note="beam, end plates and motors; the syringe at B 0")
         left = Parts.HeadLeft                             # these X are machine X: the head axis stands this much left of it
-        xs = [0.0, Parts.GantryXMin, 40.0, 80.0, cx + left, cx + 50.1 + left, 210.0, 256.0, 300.0, 340.8, 400.0,
+        xs = [0.0, Parts.GantryXMin, 40.0, 80.0, cx + left, cx + 50.1 + left, 210.0, 256.0, 300.0, 340.8, 350.0, 400.0,
               462.0, 560.0, 660.0, 770.0]
         poses = [("X %.0f Y %.0f" % (x, y), Shift(x - Parts.Pose["X"], -y)) for x in xs for y in ys
                  if y <= Parts.HeadYLeft or x >= 350.0]
         ck.Motion("Head at Z 0 over the machine", onX, poses, target, note="X is machine X, the head "
-                  "axis %.0f left of it; Y to %.0f from X 350 on, to %.0f below it (issue #542); X 0 is today's "
+                  "axis %.0f left of it; carriage Y to %.0f from X 350 on (issue #542), to %.0f below it; X 0 is today's "
                   "limit, %.0f the one planned for Gripper-B (issues #542 and #545)"
                   % (Parts.HeadLeft, Parts.HeadYMax, Parts.HeadYLeft, Parts.GantryXMin))
         ck.Motion("Head at Z 0 over the machine, racks out", racksOut, poses, target)
@@ -397,7 +429,7 @@ def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
         rep.Info("lowest point of the head with a mask at Z 0: h %.1f (ring face %.1f)" % (low, free))
         FrontLimit(ck, onX, headAll, mask, G["YMax"])
     if "head" in sections:
-        # straight down at each working place; the mask or cartridge it takes is left out
+        # straight down at each working place
         chuckTop = max(i.Bb.ZMax for i in chuckParts)
         press = chuckTop + 3.0 + 3.8                       # ring face with the pad on a 3 mm substrate
         places = [("press at the chuck's centre", cx, cy, press), ("press at the right rear", cx + 50.1, cy + 42.2, press)]
@@ -405,7 +437,7 @@ def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
         for name, x, y, h, first in places:
             poses = [("ring face h %.0f" % (Parts.RingFaceZ0 - k), HeadPose(x, y, Parts.RingFaceZ0 - k))
                      for k in Steps(0.0, Parts.RingFaceZ0 - h, 6.0)]
-            others = [i for i in Not(still, lid, chuckParts) if st.Motions.get(i.Group, {}).get("kind") != "carried"]
+            others = Not(still, lid, chuckParts)
             if name.startswith("press"):
                 others += parked
             if first:                                      # (group, dz): what the storage tower does before this visit
@@ -415,8 +447,16 @@ def Run(st, M, E, chuck, freeOutside, tentDeps, sections):
             if name.endswith("right rear"):
                 note += "; the basin is drawn round: this press needs the right-rear bay, which is not designed (issue #583)"
             ck.Motion("Head down, %s" % name, Not(headAll, mask), poses, others, note=note)
+            seat = Parts.RingFaceZ0 - min(i.Bb.ZMin for i in mask) - Parts.Pose["Z"]
+            if not name.startswith("press"):
+                ck.Near("Head down, %s: closest parts at the lowest point" % name, Not(headAll, mask), poses[-1][1], others)
+            held = [i for i in others if i.Name.endswith("CarriedMask")]
+            if name.startswith("take the mask") and held:
+                up = held[0].Bb.ZMin + seat               # the ring face with the mask on it, still at the fork
+                ck.Motion("Head up from the presentation, the mask it took", mask,
+                          [("ring face h %.0f" % k, HeadPose(x, y, k)) for k in Steps(up, Parts.RingFaceZ0, 6.0)],
+                          Not(others, held), note="from ring face h %.1f" % up)
             if name.startswith("press"):                  # the held mask lands on the substrate; then the ring floats
-                seat = Parts.RingFaceZ0 - min(i.Bb.ZMin for i in mask) - Parts.Pose["Z"]
                 land = chuckTop + 3.0 + seat
                 ck.Motion("Head down, %s, the mask it holds" % name, mask,
                           [("ring face h %.0f" % (Parts.RingFaceZ0 - k), HeadPose(x, y, Parts.RingFaceZ0 - k))

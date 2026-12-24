@@ -87,8 +87,11 @@ ColumnH = (437.0, 451.0, 755.0, 763.0)      # at Z 0: the lower end plate, the e
 HeadZMax = 163.5                    # Z where Gripper-B's pad meets the chuck (head lead); the firmware's 186 is Gripper-A's
 HeadXMin = 16.0                     # the head axis's left limit with Gripper-B (issue #545)
 GantryXMin = HeadXMin + HeadLeft     # the same in machine X
-HeadYLeft = 150.0                   # the same left of X 350 (the firmware's limit beside the syringe tower)
-HeadYMax = 170.0                    # machine Y at most with Gripper-B (issue #542); the firmware's 200 is Gripper-A's
+HeadForward = 30.0                  # the head axis's place in front of today's (issue #542)
+# Machine Y is the carriage's here, as in today's firmware. Issue #542's firmware will count Y at the head axis: 30 more
+HeadYMax = 170.0                    # the largest with Gripper-B (issue #542, there Y 200); today's firmware allows 200
+HeadYLeft = 150.0                   # the largest left of X 350, today's firmware limit beside the syringe tower
+ChainFixedX, ChainEndDx = 110.0, 35.0        # the X chain's fixed end, and its moving end right of machine X (photos)
 BarGap, BarRight = 155.0, (230.0, 250.0)     # the module's bars: spacing, and the right ends of the front and rear bar
 
 
@@ -329,9 +332,9 @@ def BuildGantry(Put, E, Xc, FrameScan):
         G("Y_motor_" + side, Nema(42.3, 42.0, (xp + out * 12.0, 409.0 + dyB, 395.0), (-out, 0.0, 0.0), 10.0), "GantryY",
           "PHOTO", ["Scan.Gantry.Ystepper_" + side, "Parts.GantryDetail"], "NEMA 17 outboard of the end plate")
     # X chain behind the beam: it lies on its side and loops to the back; fixed end at the left, moving end on the carriage
-    cx = hx + 35.0
-    loop = (cx + 110.0) / 2.0 + 373.0
-    path = [(110.0, 546.0 + dyB), (loop, 546.0 + dyB)] + Arc(loop, 496.0 + dyB, 50.0, 90.0, -90.0) + [(cx, 446.0 + dyB)]
+    cx = hx + ChainEndDx
+    loop = (cx + ChainFixedX) / 2.0 + 373.0
+    path = [(ChainFixedX, 546.0 + dyB), (loop, 546.0 + dyB)] + Arc(loop, 496.0 + dyB, 50.0, 90.0, -90.0) + [(cx, 446.0 + dyB)]
     G("X_chain", FlatChain(path, 20.0, 15.0, 476.0), "GantryXChain", "PHOTO", ["Scan.Gantry.Xchain"] + y,
       "cable chain, its links as blocks; it lies on its side, loops toward the back and re-forms as X moves")
     G("X_chain_bracket", Box(96.0, 126.0, by1, 558.0 + dyB, 472.0, 476.0), "GantryY", "PHOTO", y, "bracket at the chain's "
@@ -695,15 +698,17 @@ def MotionTable(chuck, tip, G):
     return {
         "GantryY": dict(kind="linear", axis=[0, -1, 0], range=[0.0, HeadYMax], home=0.0, drawn=Pose["Y"], unit=mm, parent="",
                         drive="G-code Y (two motors)", what="X beam, end plates, Y motors; +Y goes to the front",
-                        source="issue #542: %.0f with Gripper-B, %.0f left of X 350; the firmware has %.0f until then"
-                        % (HeadYMax, HeadYLeft, G["YMax"]), tag="PROVISIONAL"),
-        "GantryX": dict(kind="linear", axis=[1, 0, 0], range=[GantryXMin, G["XMax"]], home=0.0, drawn=Pose["X"], unit=mm,
+                        source="carriage Y: %.0f with Gripper-B (issue #542, whose firmware will call it %.0f), %.0f left of X "
+                        "350; today's firmware allows %.0f" % (HeadYMax, HeadYMax + HeadForward, HeadYLeft, G["YMax"]),
+                        tag="PROVISIONAL"),
+        "GantryX": dict(kind="linear", axis=[1, 0, 0], range=[GantryXMin, G["XMax"]], home=GantryXMin, drawn=Pose["X"], unit=mm,
                         parent="GantryY", drive="G-code X", what="X carriage at machine X; the head axis is "
                         "%.0f left of it" % HeadLeft,
-                        source="firmware X_MAX_POS; the head axis from X %.0f on with Gripper-B (issue #545)" % HeadXMin,
+                        source="firmware X_MAX_POS; the head axis from X %.0f on with Gripper-B (issue #545); today's home "
+                        "is machine X 0" % HeadXMin,
                         tag="MEAS"),
-        "GantryXChain": dict(kind="follows", parent="GantryY", what="cable chain: re-form it for each X (fixed end at X 120, "
-                             "moving end 40 right of machine X)", drive="with X"),
+        "GantryXChain": dict(kind="follows", parent="GantryY", what="cable chain: re-form it for each X (fixed end at X %.0f, "
+                             "moving end %.0f right of machine X)" % (ChainFixedX, ChainEndDx), drive="with X"),
         "HeadZ": dict(kind="linear", axis=[0, 0, -1], range=[0.0, HeadZMax], home=0.0, drawn=Pose["Z"], unit=mm, parent="GantryX",
                       drive="G-code Z", what="Z module and Gripper-B; +Z goes down",
                       source="head lead, 2026-12-23: the pad at the chuck; the firmware's Z_MAX_POS 186 is Gripper-A's limit", tag="PROVISIONAL"),
