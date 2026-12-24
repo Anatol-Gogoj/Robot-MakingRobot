@@ -1,7 +1,8 @@
-11-01_Catch_basin_242mm_v01: argon channel removed (issue 251); profile from the half-plane at 225 deg, revolved 360 deg, 4 pockets 10 x 2.5 at r 65 cut again
+11-01_Catch_basin_242mm_v02: argon channel removed (issue 251); profile from the half-plane at 225 deg, revolved 360 deg, 4 pockets 10 x 2.5 at r 65 cut again
+The first part checks the channel's removal at the source's full height; the height part follows it.
 Source: CAD/Spincoater/242mmCatchBasinSpincoater.STEP at 4fa124f446
   1 solid(s), 1 shell(s), 124 faces, volume 530530.3 mm^3, box x -130.97..130.97 y -130.97..130.97 z -5.00..95.00
-Result: 1 solid(s), 1 shell(s), 25 faces, volume 516352.1 mm^3, box x -130.97..130.97 y -130.97..130.97 z -5.00..95.00
+Result before the height cut: 1 solid(s), 1 shell(s), 25 faces, volume 516352.1 mm^3, box x -130.97..130.97 y -130.97..130.97 z -5.00..95.00
 Checks
   [ok] one valid closed solid
   [ok] one shell, so no internal void anywhere
@@ -33,4 +34,18 @@ Line probes, start + length of each material span along the line (source | resul
   [ok] outlet boss axis, horizontal at z 18.4: result matches the source turned 180 deg (no material on this line in either)
   wall at the stub, horizontal at z 35.98: 2.25+6.25 | 13.09+5.35 | 13.09+5.35
   [ok] wall at the stub, horizontal at z 35.98: result matches the source turned 180 deg (same spans)
-STEP round trip: 1 solid, volume 516352.1 mm^3
+Height (issue 579): 85.0, underside to rim, cut flat at z 80.00
+Shortened: 1 solid(s), 1 shell(s), 25 faces, volume 458154.1 mm^3, tight box x -126.00..126.00 y -126.00..126.00 z -5.00..80.00
+  [ok] source: 100.00 tall from its underside at z -5.00 to its rim at z 95.00 (the 100 is not measured from the floor at z 0)
+  [ok] result: 85.00 tall from the same underside at z -5.00 to its rim at z 80.00
+  [ok] one valid closed solid with one shell
+  source rim at z 95.00: 1 flat face(s), edge radii [121.0, 126.0], meets upright cylinders only of radii [121.0, 126.0]
+  result rim at z 80.00: 1 flat face(s), edge radii [121.0, 126.0], meets upright cylinders only of radii [121.0, 126.0]
+  [ok] the new rim has the source's edge: one flat ring r 121.0 to 126.0, two sharp edges
+  [ok] wall thickness 5.000 to 5.000 at 72 points: every 15 deg, at 0.01, 5 and 20 below the rim
+  replaced print file: 11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP at bbea2a0cbc, tight box z -5.00..95.00, volume 516352.1 mm^3
+  [ok] nothing added to it (0 solid(s), 0 sliver(s))
+  [ok] removed from it: 1 solid(s), 0 sliver(s), lowest point z 80.000, so everything below the cut is unchanged
+  [ok] removed volume 58198.0 mm^3 is the plain ring r 121.0 to 126.0 x 15.0 (58198.0); 516352.1 - 58198.0 = 458154.1, result 458154.1
+  [ok] fits the 256 mm print bed: 252.0 x 252.0 x 85.0, 2.0 to spare on each side when centred
+STEP round trip: 1 solid, volume 458154.1 mm^3, 85.00 tall

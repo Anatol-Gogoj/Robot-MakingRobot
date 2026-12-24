@@ -288,7 +288,9 @@ magnets on its plate, as before.
 apart, so the load is spread along the flange instead of at a point. Each foot's lower step lands on the
 mask's push flange,
 which runs round the frame top out to r 58.8 (cut away around +Y for the seat's slide scale; its underside
-rises at 45 deg from 0.3 mm above the stencil face, so it never touches the layer), and pushes the mask down. The upper step then reaches the cartridge plate and pushes the cartridge off. The
+rises at 45 deg from 0.3 mm above the stencil face, so it never touches the layer; three recesses 1.2 mm deep in the
+mask's top, at -12.5 to 12.5, 107.5 to 132.5 and 228.0 to 252.5 deg, leave room for the head's three legs), and
+pushes the mask down. The upper step then reaches the cartridge plate and pushes the cartridge off. The
 mask always leaves first, by the step, so the mask's hold and the cartridge's hold no longer have to be
 balanced against each other.
 
