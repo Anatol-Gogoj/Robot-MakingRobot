@@ -9,21 +9,22 @@ This file holds what you must know before you touch anything. Details are one li
 1. **Never move the machine, or open its serial port, without the owner's word and a person in the room.** Opening the port resets the Mega and loses the spin coater's zero.
 2. **`ok` does not mean success.** Refused moves, homes, lid moves and spins also answer `ok` (gotchas 1, 25, 30 to 34).
 3. **`M112` is final.** Only a board reset recovers it, never `M999` (6). The spin panel's Stop button sends `M112` (27).
-4. **The software guards are not the safety layer.** The hardware E-stop is. The lid switch is not fitted, and pin 43 is not wired yet, so the firmware does not see an E-stop. After every one, look where the head is, then send `G28` (15, 16, 33).
-5. **Homing moves more than the axes.** `G28` opens the lid and, with Gripper-A, closes the gripper. `G28 C` retracts the plunger fully: syringe swap only (1, 2, 3). `M752` turns the chuck, and so does the index search after a spin (`H1`, the default) (26).
-6. **After a reset, look at the head, then home.** `G28` lifts the head first. Left of about X 300 it can hit the syringe or its shelf, so clear it first: rule 13 in section 5 of the [run sheet](docs/bench/RUN_SHEET.md). Until a `G28`, X moves only to the right, Y only to the rear and the syringe only up (X+, Y-, B-), and every spin, index search and lid move is refused (33, 34).
-7. **Do not run the Stamp block or `DemoProgram.gcode`.** At the syringe's place today the Z column hits it, and the press heights go below the chuck (34, issues #572 and #583).
-8. **Do not edit generated files.** Most of `CAD/`, `docs/wiring/interface.md`, `keepout_zones.h` and the RMR-KEEPOUT blocks come from scripts in `tools/`.
-9. **This repository is public.** No hosts, addresses, credentials, order numbers or names of lab people.
-10. **No session state in the repo**: no handoffs, session logs or status banners.
+4. **The software guards are not the safety layer.** The hardware E-stop is. The lid switch is not fitted, and pin 43 is not wired yet, so the firmware does not see an E-stop: it leaves the UV lamp and the gas valve as they were. After every one send `M42 P4 S0` and `M42 P42 S0`, treat the position as lost and do as in 7 (15, 16, 33).
+5. **Homing moves more than the axes.** `G28` opens the lid and, with Gripper-A, closes the gripper. `G28 C` retracts the plunger fully: syringe swap only (1, 2, 3). After a reset in the middle of a device, ask the owner before you send it. `M752` turns the chuck, and so does the index search after a spin (`H1`, the default) (26).
+6. **The board may run older firmware than this file describes.** Find out first: Steps 1.8 to 1.10 of the [run sheet](docs/bench/RUN_SHEET.md). The last recorded flash is of 2026-09-17. That firmware has none of the guards 31 to 34. Its bare `G28` opens the lid first and pulls the syringe plunger fully back, `M750` without `S` runs at 5000 RPM, and the lamp has no time limit.
+7. **After a reset, look at the head, then home.** A bare `G28` lifts the head first. Left of about X 300 it can hit the syringe or its shelf, so clear it first: rule 13 in section 5 of the run sheet. Until a bare `G28`, X moves only to the right, Y only to the rear and the syringe only up (X+, Y-, B-), and every spin, index search and lid move is refused. Z moves both ways, and no limit stops it (32, 33, 34).
+8. **Do not run the Stamp block or `DemoProgram.gcode`.** At the syringe's place today the Z column hits it, and the press heights are not measured (34, issues #572 and #583).
+9. **Do not edit generated files.** Most of `CAD/`, everything in `docs/wiring/` except `README.md` and `PIN_MAP.md`, `docs/BOM_PURCHASE_*`, `keepout_zones.h`, `ui/tests/keepout-vectors.json`, the RMR-KEEPOUT blocks and the Touch page's Run Log block come from scripts in `tools/`.
+10. **This repository is public.** No hosts, addresses, credentials, order numbers or names of lab people, except the author credits that are there.
+11. **No session state in the repo**: no handoffs, session logs or status banners.
 
 ## Axes
 
 | Marlin | G-code | What it moves | Steps/mm | Travel (mm) | Max feed (mm/min) | Homes to |
 |---|---|---|---|---|---|---|
 | X | X | gantry | 57.14 | 770 | 24000 | min |
-| Y, Y2 | Y | gantry, two motors in step | 57.14 | 200, but 150 left of X 350, and less near the syringe (34) | 20000 | min |
-| Z | Z | head; **+Z is down**, 0 is the top | 320 | 186 | 3000 | min (top) |
+| Y, Y2 | Y | gantry, two motors in step | 57.14 | 200; keep to 150 left of X 350, and to about 10 beside the syringe. The firmware does not stop you at either (34) | 20000 | min |
+| Z | Z | head; **+Z is down**, 0 is the top | 320 | 186; how deep is safe over the chuck is not measured | 3000 | min (top) |
 | I | A | cartridge tower | 666.667 | 195.242 | 1200 | max, only `G28 A` |
 | J | B | syringe height; 0 is up | 320 | 295 | 3000 | min |
 | K | C | syringe; **+C dispenses**, 0 is open | 1600 | 125 | 480 | min, only `G28 C` |
@@ -31,9 +32,9 @@ This file holds what you must know before you touch anything. Details are one li
 
 X 0 is at the left and Y 0 at the rear, seen from the operator.
 
-A bare `G28` homes Z, opens the lid, homes Y and B, closes the gripper, then homes X. `A` and `U` move only after `G28 A` and `M758 A<n>` (`G28 U` and `M758 U<n>`). They are for the belt towers, which are parked and not on the machine. `E` words are ignored without an error.
+A bare `G28` homes Z, opens the lid, homes Y and B, closes the gripper, then homes X. `A` and `U` are for the belt towers, which are parked and not on the machine. **Do not send `G28 A` or `G28 U` without a tower:** the home finds no beam, the firmware stops, and the board needs a reset. With a tower they move only after `G28 A` and `M758 A<n>` (`G28 U` and `M758 U<n>`). `E` words are ignored without an error.
 
-UV lamp: `M42 P4 S1` on, `S0` off, and off by itself after 600 s. Gas valve: `M42 P42 S1` open, `S0` closed. Gripper-A: `M280 P0 S90` closed, `S170` open. Lid: `M280 P1 S115` closed, `S30` open. Send `M400` before every `M280` (10). Spin: `M750 S<rpm> D<s>`, 1000 RPM without `S`, 1500 at most.
+UV lamp: `M42 P4 S1` on, `S0` off, and off by itself after 600 s. It also lights with the lid open, and UV hurts eyes and skin: close the lid and wear UV eye protection. Gas valve: `M42 P42 S1` open, `S0` closed. Gripper-A: `M280 P0 S90` closed, `S170` open. Lid: `M280 P1 S115` closed, `S30` open. Send `M400` before every `M280` (10). Spin: `M750 S<rpm> D<s>`, 1000 RPM without `S`, 1500 at most.
 
 ## Where to look
 
@@ -59,7 +60,7 @@ UV lamp: `M42 P4 S1` on, `S0` off, and off by itself after 600 s. Gas valve: `M4
 ## Build and test
 
 ```bash
-cd firmware/Marlin-2.1.2.7 && pio run -e mega2560
+pio run -d firmware/Marlin-2.1.2.7 -e mega2560
 node ui/tests/run.mjs
 python tools/check_wiring_pins.py
 python tools/check_tower_constants.py
@@ -96,7 +97,7 @@ The full text is in [docs/firmware/GOTCHAS.md](docs/firmware/GOTCHAS.md). Number
 5. Servos go limp 2 s after a move, on purpose.
 6. After `M112`, reset the board. `M999` does not help.
 7. Serial2 (pins 16, 17) belongs to the ODrive.
-8. The axis letters in G-code are X, Y, Z, A, B, C, U. Marlin's names `I`, `J` and `K` are not valid axis letters in any command.
+8. The axis letters in G-code are X, Y, Z, A, B, C, U. Marlin's names `I`, `J` and `K` are not valid axis letters. `G28 I`, `G28 J` and `G28 K` run a full `G28`, because the letter is ignored.
 9. The Z endstop is on pin 40 because pin 18 picked up motor noise. Keep it off TX and RX pins.
 10. `M280` runs at once, not after queued moves. Send `M400` first.
 11. ODrive commands must end in `\n` alone. Never use `println()` for them.
@@ -113,13 +114,13 @@ The full text is in [docs/firmware/GOTCHAS.md](docs/firmware/GOTCHAS.md). Number
 22. The ODrive never acknowledges a write. Check the effect.
 23. `clearErrors()` erases the fault. Call `reportFault()` first.
 24. An unreadable ODrive reply is a failed read, never zero.
-25. A spin command that failed still answers `ok`. Only `OK: CYCLE_COMPLETE` (M750), `OK: HOME_SET` (M751), and `OK: INDEX_COMPLETE` or `OK: FRAME_REFERENCED` (M752) mean success. Some failures print no closing line at all.
-26. `M752` and `M750 H1` turn the chuck. Above 120 RPM the lid must have been commanded closed.
-27. Stop in the spin panel sends `M112`. The soft stop is the Process Sequencer's Stop (`M410`).
+25. A spin command that failed still answers `ok`. Only `OK: CYCLE_COMPLETE` (M750), `OK: HOME_SET` (M751), and `OK: INDEX_COMPLETE` or `OK: FRAME_REFERENCED` (M752, no zero is set yet) mean success. Some failures print no closing line at all.
+26. `M752` and `M750 H1` turn the chuck: take everything off it first. Above 120 RPM the lid must have been commanded closed.
+27. Stop in the spin panel sends `M112`. The soft stop is the Process Sequencer's Stop (`M410`). It has never been tried on the machine, and it does not interrupt `M752`.
 28. How the pages know what is homed: `M118 RMR:HOMED_ALL` and `M756`. A full home is X, Y, Z and B. X and Y let go after 120 s without a move, except during a sequencer run (`M84 S0`).
 29. The Run Log block is shared. Edit the Controller's copy, then run `tools/sync_runlog.py`.
 30. The keep-out gate is written but off (`KEEPOUT_GATE`), until its zones come from the measured machine. The zones are generated.
 31. Storage towers: read `M757` before a tower home, and give the count with `M758` after it.
-32. The Z crash input exists only in a Gripper-B build. With the input open, only a Z-only move up and the Z home pass. After a crash stop, send `G28`.
-33. A spin, an index search or a lid move needs Z homed and the head up. `M750` refuses more than 1500 RPM. The lamp goes off before the lid opens and after 600 s. Before it opens the lid, `M280 P1` waits up to 30 s for a turning chuck. If it cannot read the speed at all, it opens: look at the chuck first.
-34. Syringe guard: moves that would drive the X beam or the head into the syringe are refused. The Z column is covered only once the syringe stands at its new place (#583), so today it is not.
+32. The Z crash input exists only in a Gripper-B build. Open means a crash or a broken wire: then only a Z-only move up and the Z home pass. After a crash stop every move is refused until a `G28` that homes Z. It lifts the head straight up, so look above the head first.
+33. A spin, an index search or a lid move needs Z homed, with no plain `M18` or `M84` since, and the head up (Gripper-A: Z 0). `M750` refuses more than 1500 RPM. The lamp goes off before the lid opens and after 600 s. Before it opens the lid, `M280 P1` waits up to 30 s for a turning chuck. If it cannot read the speed at all, it opens: look at the chuck first.
+34. Syringe guard: moves that would drive the X beam or the head into the syringe are refused. The Z column is not covered today. It is only once the syringe stands at its new place (#583) and `RMR_SYRINGE_PLACE` and both pages are changed to it.

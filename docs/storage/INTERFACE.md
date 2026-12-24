@@ -111,7 +111,7 @@ it on 2026-12-05 (geometry, keep-ins and B2), with the reader, seek-bound and re
 | CB2 | 47 | 60, 84 | 195, 84 | 346.1 | 32.15 | a second stack-top beam at CB1's height on its own chord (no firmware endstop); the host reads CB1 and CB2 after every short raise and stops on any disagreement |
 
 The beams stop nothing by themselves outside a home: Marlin's endstops act only while homing
-(`ENDSTOPS_ALWAYS_ON_DEFAULT` is off, `claude.md` gotcha 1), so the pick program reads them between short moves. On
+(`ENDSTOPS_ALWAYS_ON_DEFAULT` is off, `docs/firmware/REFERENCE.md`, Limit Switches), so the pick program reads them between short moves. On
 main every beam has a reader since #393: `M757` prints `echo:RMR_BEAMS: A=<0|1> B=<0|1> C1=<0|1> C2=<0|1>` from
 pins 57, 58, 15 and 47 (1 = broken), and `M119` reports the three endstops (U_MAX, U_MIN, I_MAX).
 `G28 U` homes on LibraryA (+U raises A) and `G28 A` on CB1 (+A raises C: the firmware homes I to I_MAX, so a move

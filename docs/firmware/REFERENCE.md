@@ -2,7 +2,7 @@
 
 Hardware, pins, configuration, patched files, G-code and build.
 
-Until #590 this text was part of `claude.md`.
+Until #590 this text was part of `claude.md`. Gotchas are in [`GOTCHAS.md`](GOTCHAS.md). Paths that start with `src/` are relative to `firmware/Marlin-2.1.2.7/Marlin/`.
 
 ## Hardware
 
