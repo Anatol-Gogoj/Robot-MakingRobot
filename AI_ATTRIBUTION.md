@@ -26,14 +26,14 @@ This project used **Claude** (Anthropic) as its main AI development tool. The pr
 ## What AI Was NOT Used For
 
 - The project author made the hardware, mechanical design and physical wiring decisions.
-- DM556T driver DIP switch settings and motor selection are based on the author's hardware choices.
+- TB6600 driver DIP switch settings and motor selection are based on the author's hardware choices.
 - Bench testing was done by the project author on the physical machine.
 
 ## Verification
 
 The project author reviewed all AI-assisted code and configuration before it was merged. Claude's outputs were treated as drafts subject to human review, not as authoritative engineering decisions.
 
-Review is not the same as hardware validation. Some merged changes have not yet run on the machine. Examples at the time of writing are the M410 cooperative spin abort, the Run Log against real hardware, and a re-flash of `main` since the September consolidation. RUN_SHEET.md and the "What's Left To Do" section of claude.md record what has and has not been bench-verified.
+Review is not the same as hardware validation. Some merged changes have not yet run on the machine. Examples at the time of writing are the M410 cooperative spin abort, the Run Log against real hardware, and the firmware changes since the last recorded flash of 2026-09-17. RUN_SHEET.md and the "What's Left To Do" section of claude.md record what has and has not been bench-verified.
 
 ## Models
 
