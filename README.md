@@ -52,12 +52,13 @@ Robot-MakingRobot/
 │   │   └── Marlin/
 │   │       ├── Configuration.h          # Main firmware config (heavily customized)
 │   │       ├── Configuration_adv.h      # Advanced config: SPINCOATER, relays, UV_LID_INTERLOCK, MOTOR_POWER_SENSE
-│   │       └── src/                     # Patched Marlin files and the RMR features (list in claude.md)
+│   │       └── src/                     # Patched Marlin files and the RMR features (list in docs/firmware/REFERENCE.md)
 │   │           └── pins/ramps/pins_RAMPS_14_RMR.h  # RMR pin map (board ID 1025)
 │   └── programs/DemoProgram.gcode   # Demo pick-and-place cycle
 ├── ui/                           # The machine's two browser pages (see the note below)
 │   ├── RMR_Controller.html          # Web controller (click-optimized, for debugging and tuning)
 │   ├── RMR_Touch.html               # Touchscreen web UI (for operation)
+│   ├── UI_REFERENCE.md              # The two pages in detail
 │   ├── RUN_LOG_PLAN.md              # Design notes for the Run Log tab
 │   ├── src/run_plan.js              # Device presets and the run plan, not in the pages yet
 │   └── tests/                       # Node checks for the two pages (see ui/tests/README.md)
@@ -83,10 +84,11 @@ Robot-MakingRobot/
 │   ├── adr/                         # Decision records (index in docs/adr/README.md)
 │   ├── bench/                       # Bench checklist (RUN_SHEET.md) and the results of August
 │   ├── enclosure/                   # Enclosure interface
+│   ├── firmware/                    # Firmware reference, gotchas, bench findings
 │   ├── head/                        # Head interface, and the 150 mL syringe settings
 │   ├── layout/                      # Plan for the folders of this repository, and the CAD naming rules
 │   ├── sensors/                     # USB sensor hub and head camera (not built)
-│   ├── spincoater/                  # ODrive settings and connector pinout
+│   ├── spincoater/                  # Spin coater contract, ODrive settings, connector pinout
 │   ├── storage/                     # X1 tower (the plan) and the belt towers (parked)
 │   ├── wiring/                      # Wiring diagrams, cut files, parts list, PIN_MAP.md
 │   └── BOM_*                        # Purchase lists
@@ -95,7 +97,7 @@ Robot-MakingRobot/
 │   └── spincoater-nano/             # Retired Nano RP2040 spincoater bring-up (reference only, see its README)
 ├── LICENSE, LICENSES/, REUSE.toml  # Which license covers which file
 ├── AI_ATTRIBUTION.md             # AI assistance disclosure
-├── claude.md                     # Detailed firmware architecture and project docs
+├── claude.md                     # Short rules for work on this repository, and where the details are
 └── README.md                     # This file
 ```
 
@@ -104,7 +106,7 @@ debugging and tuning, the Touch UI for operation. Do not start a third one.
 
 `archive/spincoater-nano/SpincoaterStage/INTEGRATION_PLAN.md` is a historical design record, not a plan. Its M750
 parameter table is wrong: it documents `A`/`C` as accelerations in rev/s², but the firmware
-parses them as ramp *times* in seconds. Treat `claude.md` as authoritative.
+parses them as ramp *times* in seconds. Treat [`docs/spincoater/CONTRACT.md`](docs/spincoater/CONTRACT.md) as authoritative.
 
 ## Current State
 
@@ -120,7 +122,8 @@ The run sheet's spin coater tasks last ran on the machine on 2026-08-19. None of
 repeated since. [`docs/bench/RUN_SHEET.md`](docs/bench/RUN_SHEET.md) lists what to repeat.
 
 Session state is not kept in the repo; the August and September handoffs were moved out in
-issue #129. Durable decisions are in `docs/adr/`, and durable bench findings are in `claude.md`.
+issue #129. Durable decisions are in `docs/adr/`, and durable bench findings are in
+[`docs/firmware/BENCH_FINDINGS.md`](docs/firmware/BENCH_FINDINGS.md).
 
 ## Hardware Overview
 
@@ -167,7 +170,7 @@ Servos deactivate 2 seconds after positioning (`DEACTIVATE_SERVOS_AFTER_MOVE`) t
 ### Safety Inputs
 
 - **Motor-power sense (`MOTOR_POWER_SENSE`, enabled):** pin 43 reads the aux contact of the motor contactor (LOW = motors powered). When motor power drops, the firmware stops the planner, clears the queue, marks every axis unhomed, prints `MOTOR POWER LOST`, and refuses `G0`/`G1` moves until a `G28`. It arms only after it first sees motor power, so an unwired pin 43 does not fault at boot.
-- **Motor power required (`RMR_MOTOR_POWER_REQUIRED`, disabled):** the firmware would refuse moves, `G28`, spins, lid moves and the UV lamp while pin 43 shows no motor power, from the boot on. **Leave it off until pin 43 is wired and checked with a meter:** with nothing on the pin the board refuses all homing. Details are in `claude.md`, gotcha 16.
+- **Motor power required (`RMR_MOTOR_POWER_REQUIRED`, disabled):** the firmware would refuse moves, `G28`, spins, lid moves and the UV lamp while pin 43 shows no motor power, from the boot on. **Leave it off until pin 43 is wired and checked with a meter:** with nothing on the pin the board refuses all homing. Details are in [`docs/firmware/GOTCHAS.md`](docs/firmware/GOTCHAS.md), gotcha 16.
 - **UV lid interlock (`UV_LID_INTERLOCK`, disabled):** with a lid-closed microswitch on pin 39, the firmware would refuse `M42 P4 S1` while the lid is open and cut the lamp if the lid opens. It was disabled on 2026-09-17 because no switch is fitted, so it refused every UV-on. Re-enable it only once the switch is wired. Either way it is defense in depth; a hardware interlock in series with the lamp supply is the real safety layer.
 
 ### Limit Switches
@@ -265,7 +268,8 @@ S1000 D30 A5 C1 H1. `S` above 1500 is refused (`ERR: SPIN_RPM_MAX`). All four nu
 `M750`, `M752` and lid moves (`M280 P1`) are refused until Z is homed and the head is at the top:
 send `G28` after every reset, and raise the head first (`G1 Z0`). The refusals are
 `ERR: SPIN_HEAD_LOW` and `Lid refused: ...`. `M280 P1` that opens the lid also waits up to 30 s for a
-turning chuck to stop, then refuses. Details are in `claude.md`, gotcha 33.
+turning chuck to stop, then refuses. Details are in
+[`docs/firmware/GOTCHAS.md`](docs/firmware/GOTCHAS.md), gotcha 33.
 
 The phase order is: boot (first call only), CONNECTING, Vbus read, CALIBRATING/CLOSED_LOOP,
 RAMP_UP, MEASURING, RAMP_DOWN, SETTLING, STOPPED, then the optional index home. The cycle emits
@@ -372,7 +376,7 @@ syringe guard, ...`), and before the first `G28` any move that lowers X, raises 
 then Y back, then X right. Before the first `G28`, raise the syringe with
 `G28 B`, then move Y and X with the jog buttons or relative moves (`G91`): after a reset the firmware takes X, Y and B
 as 0, so `G1 B0` moves nothing. X homes only with Y at the rear and the syringe up, so use `G28` or `G28 X Y B`. Details
-are in `claude.md`, gotcha 34.
+are in [`docs/firmware/GOTCHAS.md`](docs/firmware/GOTCHAS.md), gotcha 34.
 
 ### Driving Auxiliary Motors
 

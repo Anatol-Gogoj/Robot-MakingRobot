@@ -164,7 +164,7 @@ connector. Compare the photograph with the table above.
 > **NOTE — some files still show the incorrect pins**
 > Wiring sheet 1 and the files in `archive/spincoater-nano/` say that the UART is on
 > J11 pin 3 and J11 pin 4. The pinout image shows CAN on pin 3 and pin 4. The image shows the
-> UART on pin 7 and pin 8. `docs/wiring/PIN_MAP.md`, `claude.md` and `M753` are corrected (issue #596).
+> UART on pin 7 and pin 8. `docs/wiring/PIN_MAP.md`, `docs/spincoater/CONTRACT.md` and `M753` are corrected (issue #596).
 > The serial link operates on the machine today. Thus the wires are probably correct.
 > Record what the machine has. Do not change the wires.
 

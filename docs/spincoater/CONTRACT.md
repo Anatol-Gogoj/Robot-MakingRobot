@@ -2,7 +2,7 @@
 
 M750 to M754, the datum rules, every printed line and every timeout.
 
-Moved word for word out of `claude.md` (#590). "This file" in the text means `claude.md` as it was.
+Until #590 this text was part of `claude.md`. Paths that start with `Marlin/` are relative to `firmware/Marlin-2.1.2.7/`. Gotchas are in [`docs/firmware/GOTCHAS.md`](../firmware/GOTCHAS.md).
 
 ## Spin Coater Subsystem
 
@@ -58,7 +58,7 @@ J endstop moved from pin 17 (TX2) to pin 23. Serial2 (pins 16/17) now connects t
 - Mega 5V → ODrive J11 pin 9 (ISO VDD)
 - Mega GND → ODrive J11 pin 10 (ISO GND)
 
-> **Source and state (issue #596).** The pins are from ODrive's pinout picture, `docs/spincoater/SpincoaterPinMap.jfif`. It marks this block "ISOLATED IO. Requires external power.", so the Mega's side feeds it. Until #596 this file, `PIN_MAP.md` and `M753` named J11 pins 3 and 4, which carry CAN. **Do not move a wire because of this list:** the link works, so the wires are probably on the right pins already. Nobody has compared them with it yet (`docs/bench/RUN_SHEET.md` Task 1). Wiring sheet 1 still names pins 3 and 4.
+> **Source and state (issue #596).** The pins are from ODrive's pinout picture, `docs/spincoater/SpincoaterPinMap.jfif`. It marks this block "ISOLATED IO. Requires external power.", so the Mega's side feeds it. Until #596 `claude.md`, `PIN_MAP.md` and `M753` named J11 pins 3 and 4, which carry CAN. **Do not move a wire because of this list:** the link works, so the wires are probably on the right pins already. Nobody has compared them with it yet (`docs/bench/RUN_SHEET.md` Task 1). Wiring sheet 1 still names pins 3 and 4.
 
 #### Custom M-Codes: M750, M751, M752, M753, M754
 
@@ -411,7 +411,7 @@ Both UIs carry functionally equivalent — not byte-identical — spincoater par
 | H | `ERR:` lines route to `logRx()`, not `logErr()` | **Fixed** 2026-10-20: a spincoater `ERR:` line goes through `logErr()`; `STATE:`, `OK:` and `WARN:` lines stay on `logRx()` |
 | I | Stat cards go stale rather than clearing on an aborted measure | **Fixed** 2026-10-20: `STATE:CONNECTING`, which M750 emits once per cycle after the returns that run no cycle and before the measure, blanks the six RPM cards. Vbus and the Home card are left alone |
 | J | `procedure_result`, `active_errors`, `disarm_reason`, `HomeSettleErr`, `accel` parse but hit no branch | **Open** — console log only; `CFG:` (M754) likewise |
-| K | Both Program Runners advance on any bare `ok` | **Fixed 2026-10-20 (#48)**: an `ok` ledger in both pages gives each `ok` to the command that earned it, from any source including other bridge clients and buttons, and the runner advances only on its own line's (see the Program Runner bullet). It is no success check: gotcha #25 still applies. Since #180 the Process Sequencer does the same: each step waits for its own `ok` (see its Engine bullet) |
+| K | Both Program Runners advance on any bare `ok` | **Fixed 2026-10-20 (#48)**: an `ok` ledger in both pages gives each `ok` to the command that earned it, from any source including other bridge clients and buttons, and the runner advances only on its own line's (see the Program Runner bullet in [`ui/UI_REFERENCE.md`](../../ui/UI_REFERENCE.md)). It is no success check: gotcha #25 still applies. Since #180 the Process Sequencer does the same: each step waits for its own `ok` (see its Engine bullet there) |
 | L | After M112 the firmware never sends another `ok` | **Fixed** 2026-10-20 (#48, PR #179): the firmware itself still never answers again after `M112`, but neither UI waits for it. The E-STOP button faults a running Process Sequencer (`seqFault`) and halts a running program with "Program halted: emergency stop (M112)" (`okLedgerLost`); an `M112` sent any other way halts it as "Program halted: M112 sent" |
 | M | `STATE:STOPPED` / `OK: ABORTED` (the M410 cooperative abort, new 2026-09-14) are unmapped | **Fixed** 2026-10-20: `OK: ABORTED` has its own warn phase, "Aborted by operator" (the Touch UI also toasts it). It arrives after `STATE:STOPPED`, so it replaces the "Motor stopped" label. The Run Log still uses it to close its spin window |
 | N | `ERR: SPIN_LID_OPEN` (#192, new 2026-11-28) shows only as the catch-all error phase, cut at 57 characters, and the Spin Coater block blamed a missing `CYCLE_COMPLETE` marker ("nothing shows the chuck stopped") although the chuck never started | **Fixed** 2026-11-28 (#286): `errMap` maps it to "Spin refused: lid not closed" (the Touch UI toasts it), a console line says the spin was refused before it started, and the Spin Coater block fails with that, without reopening the lid. A `uvLidClose` below 110 deg is warned under the field and before a spin above 120 RPM |

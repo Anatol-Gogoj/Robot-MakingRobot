@@ -2,7 +2,9 @@
 
 `ui/RMR_Controller.html`, `ui/RMR_Touch.html` and the Raspberry Pi panel.
 
-Moved word for word out of `claude.md` (#590). "This file" in the text means `claude.md` as it was.
+Until #590 this text was part of `claude.md`. Gotchas are in [`docs/firmware/GOTCHAS.md`](../docs/firmware/GOTCHAS.md), and the spin coater's lines in [`docs/spincoater/CONTRACT.md`](../docs/spincoater/CONTRACT.md).
+
+`src/run_plan.js` holds the device presets and the run plan (#566). No page uses it yet.
 
 ## Web Controller (RMR_Controller.html)
 
@@ -101,4 +103,4 @@ A Pi + generic 10″ HDMI/USB-touch screen builds the web UI into the machine (s
 ### Touch UI file
 The touchscreen variant is `RMR_Touch.html` in `ui/`. Its spincoater parsing is **functionally equivalent but not byte-identical** to `RMR_Controller.html` (`Controller` ~`:1826-1925` vs `Touch` ~`:1730-1815`): the same `stateMap` keys with longest-key matching, the same message-class `OK:`/`ERR:` dispatch, the same DATA regex and card mapping, and the same Program Runner ok-advance rule, but reflowed onto fewer lines with different local identifiers (`rpmM`/`degM`/`dataM` vs `rpmMatch`/`degMatch`/`dataMatch`). The Touch UI also toasts every `ERR:` and `WARN:` line, fires `showToast('Spin cycle complete','success')` on `OK: CYCLE_COMPLETE` and a warn toast on `OK: ABORTED`, where the Controller does none of these. **Patch each file separately**: pasting one over the other silently deletes the Touch UI's toasts. Every serial-contract defect in gotchas #17 and #25 applies to both. `RMR_Controller.html` and `RMR_Touch.html` **are** the machine's UI; never start a new one.
 
-> The single authoritative file list is the **File Inventory** near the end of this document. (A second, stale copy used to live here; it was a strict subset and has been removed.)
+> The files are listed in the README of their folder: [`tools/`](../tools/README.md), [`docs/`](../docs/README.md), [`CAD/`](../CAD/README.md), [`pi-panel/`](../pi-panel/README.md) and [`ui/tests/`](tests/README.md). The firmware's files are at the end of [`docs/firmware/REFERENCE.md`](../docs/firmware/REFERENCE.md).

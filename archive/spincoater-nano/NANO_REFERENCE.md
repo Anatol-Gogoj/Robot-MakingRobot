@@ -2,11 +2,11 @@
 
 None of this exists in the Marlin firmware.
 
-Moved word for word out of `claude.md` (#590). "This file" in the text means `claude.md` as it was.
+Until #590 this text was part of `claude.md`. What the machine uses today is in [`docs/spincoater/CONTRACT.md`](../../docs/spincoater/CONTRACT.md), and gotchas are in [`docs/firmware/GOTCHAS.md`](../../docs/firmware/GOTCHAS.md).
 
 ### Benchtop Test Setup (Nano RP2040 Connect) — RETIRED REFERENCE
 
-> **RETIRED REFERENCE — none of the commands, prefixes or phases in the next four subsections exist in the Marlin firmware.** The machine's spincoater interface is exactly `M750`/`M751`/`M752`/`M753` (`gcode.cpp:972-975`). In particular there is no `STOP` command on this machine — see gotcha #27. For the machine's actual contract see "Marlin/Mega Integration" below.
+> **RETIRED REFERENCE — none of the commands, prefixes or phases in the next four subsections exist in the Marlin firmware.** The machine's spincoater interface is exactly `M750`/`M751`/`M752`/`M753` (`gcode.cpp:972-975`). In particular there is no `STOP` command on this machine — see gotcha #27. For the machine's actual contract see "Marlin/Mega Integration" in [`docs/spincoater/CONTRACT.md`](../../docs/spincoater/CONTRACT.md).
 
 #### Wiring
 - Nano pin 0 (TX1) → ODrive J11 pin 8 (UART RX / GPIO7)
@@ -46,7 +46,7 @@ The Nano RP2040 uses UF2 drag-and-drop: double-tap the reset button, a `RPI-RP2`
 
 #### Output Prefixes (Nano)
 
-The Nano prefixes output as `OK:` / `ERR:` / `STATE:` / `DATA:` / `TELEM:` with no envelope. **On this machine every line is wrapped as `echo:SPIN <PREFIX>` and there are two additional prefixes (`WARN:`, `DIAG:`)** — see "Serial Protocol Reference" below, which is the authoritative contract.
+The Nano prefixes output as `OK:` / `ERR:` / `STATE:` / `DATA:` / `TELEM:` with no envelope. **On this machine every line is wrapped as `echo:SPIN <PREFIX>` and there are two additional prefixes (`WARN:`, `DIAG:`)** — see "Serial Protocol Reference" in [`docs/spincoater/CONTRACT.md`](../../docs/spincoater/CONTRACT.md), which is the authoritative contract.
 
 #### Telemetry (Nano)
 
@@ -62,11 +62,11 @@ The Marlin form is identical apart from the `echo:SPIN ` envelope.
 
 #### Spin Cycle Phases (Nano)
 
-The Nano's seven phases were CONNECTING → CALIBRATING → RAMP_UP → MEASURING → RAMP_DOWN → SETTLING → HOMING. **The Marlin phase list is longer and includes five failure states the Nano never had** — see "Spin Cycle Phases (Marlin)" below. Do not use this list to write a UI.
+The Nano's seven phases were CONNECTING → CALIBRATING → RAMP_UP → MEASURING → RAMP_DOWN → SETTLING → HOMING. **The Marlin phase list is longer and includes five failure states the Nano never had** — see "Spin Cycle Phases (Marlin)" in [`docs/spincoater/CONTRACT.md`](../../docs/spincoater/CONTRACT.md). Do not use this list to write a UI.
 
 #### Homing vs Set Home (Nano)
 
-On the Nano, `HOME` ran a bare index search and `SETHOME` captured the datum. **The Marlin semantics are materially different — M752 physically moves the chuck back to the saved datum and can fail in nine distinct ways.** See "Datum Model" and "M752" below. Do not carry the Nano's "HOME does not overwrite the datum, full stop" model over; the Marlin rule is conditional on `_datumSet`.
+On the Nano, `HOME` ran a bare index search and `SETHOME` captured the datum. **The Marlin semantics are materially different — M752 physically moves the chuck back to the saved datum and can fail in nine distinct ways.** See "Datum Model" and "M752" in [`docs/spincoater/CONTRACT.md`](../../docs/spincoater/CONTRACT.md). Do not carry the Nano's "HOME does not overwrite the datum, full stop" model over; the Marlin rule is conditional on `_datumSet`.
 
 #### Key Implementation Details
 - **E-stop works mid-cycle:** `checkStop()` polls USB serial for STOP commands inside every blocking loop (ramp-up, measure, ramp-down, settling, calibration). Previously STOP was ignored until cycle completion.

@@ -470,3 +470,19 @@ A field with `null` counts as content, so a page always sends a preset as `load`
   log shows `[gpio] status tower …`, `[gpio] E-stop sense …` and a `[gpio] … -> …` line per button.
 - **Spincoater tuning:** connect `odrivetool` to `/dev/rmr-odrive` (USB). The Mega's Serial2 link
   is separate and can stay connected.
+
+## Files in this folder
+
+| File | What it is |
+|---|---|
+| `rmr_bridge.py` | the bridge between the serial port and the pages, with the buttons, the status tower and the E-stop sense |
+| `mask_service.py`, `preset_service.py` | the [mask library](#the-mask-library) and the [device presets](#the-device-presets) behind the bridge |
+| `head_camera.py` | reads a mask's tag and checks its stencil in pictures from the head camera. It was never tried with a real camera. Guide: [`docs/sensors/HEAD_CAMERA.md`](../docs/sensors/HEAD_CAMERA.md) |
+| `rmr_io.example.json` | example of the buttons, the tower and the E-stop sense. Copy it to `rmr_io.json` |
+| `mask_library_settings.example.json` | invented example of the mask library's `settings.json` |
+| `head_camera_settings.example.json` | example of the camera reader's settings. Every value is assumed |
+| `requirements.txt`, `requirements-camera.txt` | Python packages of the bridge, and of the camera reader, which the bridge does not need |
+| `99-rmr-serial.rules` | stable device names for the Mega, the ODrive and the sensor hub |
+| `rmr-bridge.service` | starts the bridge at boot |
+| `rmr-library-backup.service`, `rmr-library-backup.timer` | nightly backup of the mask library and the presets |
+| `test_rmr_bridge.py`, `test_mask_service.py`, `test_preset_service.py`, `test_head_camera.py` | tests: `python -m unittest pi-panel/test_rmr_bridge.py`, and the same for the others. The camera's tests are skipped without `requirements-camera.txt` |

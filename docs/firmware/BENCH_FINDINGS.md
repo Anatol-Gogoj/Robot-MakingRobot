@@ -2,7 +2,7 @@
 
 What was measured on the machine or read from the code, so that nobody derives it twice.
 
-Moved word for word out of `claude.md` (#590). "This file" in the text means `claude.md` as it was.
+Until #590 this text was part of `claude.md`. Paths that start with `Marlin/` are relative to `firmware/Marlin-2.1.2.7/`. Gotchas are in [`GOTCHAS.md`](GOTCHAS.md).
 
 ### Bench findings
 

@@ -863,14 +863,14 @@ is the highest item. The generator checks it against the head's lowest point on 
 What the single plane costs:
 
 - Each descent or ascent at A or B grows from 354.0 - 344.328 = 9.672 mm to 15.672 mm.
-- A triangular Z move of d takes 2 sqrt(d / a). At Z's 100 mm/s^2 (claude.md, Configuration.h) that is 0.622 s
+- A triangular Z move of d takes 2 sqrt(d / a). At Z's 100 mm/s^2 (docs/firmware/REFERENCE.md, Configuration.h) that is 0.622 s
   against 0.792 s one way. The peak is 39.6 mm/s, under Z's 50.
 - That is 0.340 s more per descent and ascent. A pile move is a pick at one column and a place at the other, so it
   costs 0.679 s more.
 - The #233 search planner gives at most 31 pile moves per layer and, for its worst recipe, a mean of 10.9.
 - So a layer takes 21.1 s more at worst and 7.4 s more on the mean, against a 475 s window.
 - The window comes from the 2026-11-20 storage study brief, section 2 (storage lead). `idle()` does not read serial
-  commands during `M750` (claude.md, Bench findings), so nothing moves during the spin. That leaves the 480 s cure,
+  commands during `M750` (docs/firmware/BENCH_FINDINGS.md), so nothing moves during the spin. That leaves the 480 s cure,
   less 5 s for the step in flight at UV-off.
 - `build_mask_stowage.py`'s `SpinCureSeconds` (530, spin plus cure) is wrong for this purpose.
 
@@ -890,7 +890,7 @@ Gripper-B's own Z limit is still #222's. The tower floor zones are #274's. `Head
 - each descent from the transit plane to a work face, with the latch slide;
 - the crossing plane over the reach band (head axis x 0 to 345) from 360 up.
 
-West of x 0 (machine X under 350), Y reaches only 150 (claude.md), and that route is the head lead's.
+West of x 0 (machine X under 350), Y reaches only 150 (docs/firmware/REFERENCE.md), and that route is the head lead's.
 
 ## State rules
 

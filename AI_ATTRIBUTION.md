@@ -4,7 +4,7 @@ This project used **Claude** (Anthropic) as its main AI development tool. The pr
 
 ## What Claude Was Used For
 
-- **Documentation**: README.md, claude.md (project reference), docs/wiring/PIN_MAP.md (wiring reference), RUN_SHEET.md, ui/RUN_LOG_PLAN.md, DISPENSE_150ML.md and the decision records under `docs/adr/` were drafted and/or edited with Claude's assistance.
+- **Documentation**: README.md, claude.md (project reference) and the topic files split from it, docs/wiring/PIN_MAP.md (wiring reference), RUN_SHEET.md, ui/RUN_LOG_PLAN.md, DISPENSE_150ML.md and the decision records under `docs/adr/` were drafted and/or edited with Claude's assistance.
 - **Firmware configuration**: Configuration.h and Configuration_adv.h values (steps/mm, feedrates, acceleration, travel limits) were reviewed and updated in collaboration with Claude. Claude translated known hardware parameters into Marlin configuration values. It did not choose the hardware.
 - **Custom pin mapping**: pins_RAMPS_14_RMR.h conflict resolution and pin assignments were developed with Claude's assistance.
 - **Firmware features and patches**: the conversion of the syringe from the E0 extruder to the homeable K (`C`) axis, the UV lid interlock and motor-power sense features, the M280 timed servo ramp, and the August spincoater fixes (e-stop disarm, bounded waits, strict ODrive reply parsing, datum preservation) were written with Claude.
@@ -33,7 +33,7 @@ This project used **Claude** (Anthropic) as its main AI development tool. The pr
 
 The project author reviewed all AI-assisted code and configuration before it was merged. Claude's outputs were treated as drafts subject to human review, not as authoritative engineering decisions.
 
-Review is not the same as hardware validation. Some merged changes have not yet run on the machine. Examples at the time of writing are the M410 cooperative spin abort, the Run Log against real hardware, and the firmware changes since the last recorded flash of 2026-09-17. RUN_SHEET.md and the "What's Left To Do" section of claude.md record what has and has not been bench-verified.
+Review is not the same as hardware validation. Some merged changes have not yet run on the machine. Examples at the time of writing are the M410 cooperative spin abort, the Run Log against real hardware, and the firmware changes since the last recorded flash of 2026-09-17. RUN_SHEET.md and issue #617 record what has and has not been bench-verified.
 
 ## Models
 
