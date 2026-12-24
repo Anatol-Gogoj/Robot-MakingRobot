@@ -49,8 +49,12 @@
 #
 # Outputs, in CAD/18_machine_assembly/: 18-01_Asbuilt_assembly_v01.FCStd (both states), _assembly.step (as scanned),
 # _planned_assembly.step, _planned_motions.json (the motion table), _planned_clashes.json, _checks.txt and, in the GUI,
-# _asscanned_view_{iso,front,top,right}.png and _planned_view_{iso,front,top,right}.png. Pictures without the GUI: set
-# RMR_SCENE and draw them with tools/render_meshes.py shots.
+# _asscanned_view_{iso,front,top,right}.png and _planned_view_{iso,front,top,right}.png.
+# The planned pictures are drawn without the GUI from the list _planned_shots.json, which is written by hand:
+#   RMR_STATES=planned RMR_CHECKS=0 RMR_SCENE=<folder outside the repo> freecadcmd tools/build_asbuilt_assembly.py
+#   python tools/render_meshes.py shots <that folder>/scene.json \
+#       CAD/18_machine_assembly/18-01_Asbuilt_assembly_v01_planned_shots.json \
+#       --out CAD/18_machine_assembly/18-01_Asbuilt_assembly_v01_planned
 
 import json
 import math

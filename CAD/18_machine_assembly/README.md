@@ -1,13 +1,21 @@
 # The whole machine (CAD group 18)
 
-**State:** reference, to look at and to check for clashes. Nothing is made from these files. **Open first:** `18-01_Asbuilt_assembly_v01_asscanned_view_iso.png`.
+**State:** reference, to look at and to check for clashes. Nothing is cut or printed from these files. **Open first:** `18-01_Asbuilt_assembly_v01_planned_view_iso.png` for the plan, `18-01_Asbuilt_assembly_v01_asscanned_view_iso.png` for the machine as it was.
 
-![The machine as scanned](18-01_Asbuilt_assembly_v01_asscanned_view_iso.png)
+![The planned machine](18-01_Asbuilt_assembly_v01_planned_view_iso.png)
 
 | Files | What they show |
 |---|---|
 | `18-01_Asbuilt_assembly_v01_assembly.step`, `..._asscanned_view_*.png` | the machine as it was scanned on 2026-12-05, as simple blocks |
-| `18-01_Asbuilt_assembly_v01_planned_assembly.step`, `..._planned_view_*.png` | the same machine after the planned moves, with the planned parts. It shows the belt storage towers, which are parked, and not the X1 tower |
-| `18-00_Machine_assembly_v01...` | every design in its planned place, from before the scan, also with the belt towers. Use `18-01` |
+| `18-01_Asbuilt_assembly_v01_planned_assembly.step`, `..._planned_view_*.png` | the machine as planned: the new head Gripper-B with a mask and its camera, the syringe and the spin coater at their new place, the 85 mm basin, the X1 storage tower (a concept), the control box and the enclosure |
+| `18-01_Asbuilt_assembly_v01_checks.txt` | the clashes, and what each one rests on |
+| `..._planned_clashes.json`, `..._planned_motions.json` | the planned machine's clashes as data, and every moving part with its axis, travel and home |
+| `18-00_Machine_assembly_v01...` | every design in its planned place, from before the scan, with the belt towers, which are parked. Use `18-01` |
 
-The `_checks.txt` files list the clashes. Made by `tools/build_asbuilt_assembly.py` (`18-01`) and `tools/build_machine_assembly.py` (`18-00`). Do not edit the files by hand.
+## What will change
+
+- **Control box:** the planned machine shows `13-00_Control_box_blocks_v01.step` as it is in this repository. It does not show the new air path, the fans, the moved mains inlet and the bare 24 V board of [#571](https://github.com/Anatol-Gogoj/Robot-MakingRobot/issues/571). The box model itself follows in [#548](https://github.com/Anatol-Gogoj/Robot-MakingRobot/issues/548).
+- **Rebuild:** `18-01` is made again after PR [#578](https://github.com/Anatol-Gogoj/Robot-MakingRobot/pull/578) is merged and after the readings of [#583](https://github.com/Anatol-Gogoj/Robot-MakingRobot/issues/583) are in. Until then the places of the head, the syringe, the spin coater and the lid are planned or taken from the scan and photos. The report marks such values PROVISIONAL, PHOTO or ASSUMED, and a clash that rests on one reads OWED.
+- **Not drawn, because not designed:** the head's adapter, the lid's servo (its hinge is a plain block), the basin's opening at the right rear, cables and hoses.
+
+Made by `tools/build_asbuilt_assembly.py` (`18-01`) and `tools/build_machine_assembly.py` (`18-00`). Do not edit the files by hand.
