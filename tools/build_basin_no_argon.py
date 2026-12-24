@@ -1,4 +1,5 @@
-# Removes the floor-fed argon channel from the spin coater's catch basin (issue 251) and writes the edited STEP.
+# Removes the floor-fed argon channel from the spin coater's catch basin (issue 251), shortens the basin at the top to
+# BasinHeight (issue 579), and writes the edited STEP.
 #
 # The basin (11-01_Catch_basin_242mm_v01.SLDPRT in OutDir, a SolidWorks part) is a body of revolution about z, plus four
 # 10 mm x 2.5 mm blind pockets on its underside at r 65, plus the argon path: a 14 mm rib with a 5 mm bore that runs on
@@ -10,15 +11,22 @@
 # reach, revolve that profile 360 deg, and cut the four pockets again. Wall, floor and funnel thickness where the rib
 # was are then those of the rest of the basin, and the inner surface is the bowl's own surface of revolution.
 #
+# Height (issue 579): the source is 100 mm tall, measured from the flat underside (z -5, the face the basin stands on;
+# the floor is 5 thick) to the flat top of the rim (z 95). It is not measured from the bowl's floor at z 0, over which
+# the rim stands 95. BasinHeight is measured the same way, so 85 puts the rim at z 80. The wall is a straight cylinder,
+# r 121.0 to 126.0, from z 36.5 up, and the source's rim is a flat face with two sharp edges. One flat cut across that
+# wall therefore gives the new rim the same face, edges and 5.0 thickness. Nothing below the cut changes.
+# Why 85: the rim of the 100 mm basin could touch the closed UV lid.
+#
 # The source is the STEP as committed in SOURCE_COMMIT, read through git, so a rerun gives the same result whatever is
-# in the working tree. The SLDPRT is not touched and still carries the channel.
+# in the working tree. The SLDPRT is not touched: it stays at v01, 100 mm tall, and still carries the channel.
 #
 # Run with FreeCAD's console:  freecadcmd tools/build_basin_no_argon.py
 # If that prints nothing (seen with FreeCAD 1.1 on Windows, where the file is imported and its errors are swallowed):
-#   freecadcmd -c "import runpy; runpy.run_path(r'<full path>	oolsuild_basin_no_argon.py', run_name='__main__')"
-# Writes CAD/11_spin_coater/11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP (overwrites it), and _checks.txt and
-# _sections.png (stem 11-01_Catch_basin_242mm_v01) beside it. It
-# refuses to write anything when a check fails.
+#   freecadcmd -c "import runpy; runpy.run_path(r'<full path>\tools\build_basin_no_argon.py', run_name='__main__')"
+# (with -c FreeCAD stays open at a prompt afterwards: redirect its stdin from an empty file or the null device)
+# Writes CAD/11_spin_coater/11-01_Catch_basin_242mm_v02_1pcs_N0.6_PET-CF.STEP (overwrites it), and _checks.txt and
+# _sections.png (stem 11-01_Catch_basin_242mm_v02) beside it. It refuses to write anything when a check fails.
 #
 # Units mm, frame as in the source STEP: z up, z 0 at the bowl's flat floor, the basin's axis on z.
 
@@ -34,10 +42,18 @@ V = FreeCAD.Vector
 Here = os.path.dirname(os.path.abspath(__file__))
 Root = os.path.dirname(Here)
 OutDir = os.path.join(Root, "CAD", "11_spin_coater")
-Stem = "11-01_Catch_basin_242mm_v01"
+Stem = "11-01_Catch_basin_242mm_v02"
 StepName = Stem + "_1pcs_N0.6_PET-CF.STEP"
 SourceCommit = "4fa124f44656ea344c2ba78a3b81843e2efe2ff3"   # the commit that added the basin
 SourcePath = "CAD/Spincoater/242mmCatchBasinSpincoater.STEP"   # its path at SourceCommit, so it keeps the old folder
+# The print file that this one replaces (v01: channel removed, 100 mm tall), for the check that only the top changed
+PrevCommit = "bbea2a0cbcfb5e42e6cf9352cac876b3c2935e70"
+PrevPath = "CAD/11_spin_coater/11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP"
+
+BasinHeight = 85.0               # underside (z -5) to the top of the rim
+SourceHeight = 100.0             # the source, measured the same way
+WallIn, WallOut = 121.0, 126.0   # the straight wall's radii in the source, 5.0 thick
+PrintBed = 256.0                 # Bambu P1S build volume, each way (as OpPrintBed in tools/build_operator_panel.py)
 
 ProfileAngleDeg = 225.0          # half-plane for the profile: clear of the argon path (13..90 deg) and the pockets
 CheckAnglesDeg = (135.0, 200.0, 250.0, 315.0)   # further clear half-planes; their sections must match the profile
@@ -58,8 +74,8 @@ def Say(Text):
     print(Text)
 
 
-def ReadSource():
-    Blob = subprocess.run(["git", "show", "%s:%s" % (SourceCommit, SourcePath)], cwd=Root,
+def ReadCommitted(Commit, Path):
+    Blob = subprocess.run(["git", "show", "%s:%s" % (Commit, Path)], cwd=Root,
                           capture_output=True, check=True).stdout
     Fd, TmpPath = tempfile.mkstemp(suffix=".step")
     with os.fdopen(Fd, "wb") as F:
@@ -101,6 +117,14 @@ def Rebuild(Source):
         Pockets.append(Part.makeCylinder(PocketR, PocketDepth, Base, V(0, 0, 1)))
     New = Body.cut(Part.makeCompound(Pockets)).removeSplitter()
     return Prof, New
+
+
+def Shorten(Full):
+    # One flat cut across the straight wall; the tool is wider than the basin and higher than its rim.
+    ZMin = Full.optimalBoundingBox().ZMin
+    RimZ = ZMin + BasinHeight
+    Tool = Part.makeCylinder(2.0 * WallOut, 2.0 * SourceHeight, V(0, 0, RimZ), V(0, 0, 1))
+    return RimZ, Full.cut(Tool)
 
 
 def BoreCentreline(Source):
@@ -182,7 +206,8 @@ def Check(Source, Prof, New):
     Say("  %d solid(s), %d shell(s), %d faces, volume %.1f mm^3, box x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f" % (
         len(Source.Solids), len(Source.Shells), len(Source.Faces), Source.Volume, Source.BoundBox.XMin,
         Source.BoundBox.XMax, Source.BoundBox.YMin, Source.BoundBox.YMax, Source.BoundBox.ZMin, Source.BoundBox.ZMax))
-    Say("Result: %d solid(s), %d shell(s), %d faces, volume %.1f mm^3, box x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f" % (
+    Say("Result before the height cut: %d solid(s), %d shell(s), %d faces, volume %.1f mm^3, "
+        "box x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f" % (
         len(New.Solids), len(New.Shells), len(New.Faces), New.Volume, New.BoundBox.XMin, New.BoundBox.XMax,
         New.BoundBox.YMin, New.BoundBox.YMax, New.BoundBox.ZMin, New.BoundBox.ZMax))
     Say("Checks")
@@ -263,7 +288,81 @@ def Check(Source, Prof, New):
     return Bad, Removed, Added
 
 
-def Sections(Source, New, Removed, Added, Path):
+def RimFace(Solid):
+    # The flat face at the top of the solid, and the faces that share an edge with it.
+    ZMax = Solid.optimalBoundingBox().ZMax
+    Tops = [F for F in Solid.Faces if type(F.Surface).__name__ == "Plane"
+            and abs(F.optimalBoundingBox().ZMin - ZMax) < 1e-6]
+    Sides = [F for F in Solid.Faces if Tops and not F.isSame(Tops[0])
+             and any(E.isSame(T) for E in F.Edges for T in Tops[0].Edges)]
+    return ZMax, Tops, Sides
+
+
+def CheckHeight(Source, Prev, New, RimZ):
+    Bad = []
+
+    def Judge(Ok, Text):
+        Say("  [%s] %s" % ("ok" if Ok else "FAIL", Text))
+        if not Ok:
+            Bad.append(Text)
+
+    Say("Height (issue 579): %.1f, underside to rim, cut flat at z %.2f" % (BasinHeight, RimZ))
+    Bs, Bp, Bn = (S.optimalBoundingBox() for S in (Source, Prev, New))
+    Say("Shortened: %d solid(s), %d shell(s), %d faces, volume %.1f mm^3, tight box x %.2f..%.2f y %.2f..%.2f "
+        "z %.2f..%.2f" % (len(New.Solids), len(New.Shells), len(New.Faces), New.Volume, Bn.XMin, Bn.XMax, Bn.YMin,
+                          Bn.YMax, Bn.ZMin, Bn.ZMax))
+    Judge(abs(Bs.ZLength - SourceHeight) < 1e-4 and abs(Bs.ZMin + 5.0) < 1e-4, "source: %.2f tall from its underside at "
+          "z %.2f to its rim at z %.2f (the %.0f is not measured from the floor at z 0)" % (
+              Bs.ZLength, Bs.ZMin, Bs.ZMax, SourceHeight))
+    Judge(abs(Bn.ZLength - BasinHeight) < 1e-4 and abs(Bn.ZMin - Bs.ZMin) < 1e-4,
+          "result: %.2f tall from the same underside at z %.2f to its rim at z %.2f" % (Bn.ZLength, Bn.ZMin, Bn.ZMax))
+    Judge(len(New.Solids) == 1 and len(New.Shells) == 1 and New.isValid() and New.Solids[0].isClosed(),
+          "one valid closed solid with one shell")
+
+    # The rim: one flat ring with the source's radii, between two upright cylinders, so both edges are sharp as before.
+    Rims = []
+    for Name, S in (("source", Source), ("result", New)):
+        ZMax, Tops, Sides = RimFace(S)
+        Radii = sorted(set(round(E.Curve.Radius, 4) for T in Tops for E in T.Edges if hasattr(E.Curve, "Radius")))
+        Walls = sorted(set(round(F.Surface.Radius, 4) for F in Sides if type(F.Surface).__name__ == "Cylinder"
+                           and abs(abs(F.Surface.Axis.z) - 1.0) < 1e-6))
+        Upright = all(type(F.Surface).__name__ == "Cylinder" for F in Sides)
+        Rims.append((len(Tops), Radii, Walls, Upright))
+        Say("  %s rim at z %.2f: %d flat face(s), edge radii %s, meets %s of radii %s" % (
+            Name, ZMax, len(Tops), Radii, "upright cylinders only" if Upright else "OTHER FACES", Walls))
+    Judge(Rims[0] == Rims[1] == (1, [WallIn, WallOut], [WallIn, WallOut], True),
+          "the new rim has the source's edge: one flat ring r %.1f to %.1f, two sharp edges" % (WallIn, WallOut))
+    Thick = []
+    for A in range(0, 360, 15):
+        D = V(math.cos(math.radians(A)), math.sin(math.radians(A)), 0)
+        for Z in (RimZ - 0.01, RimZ - 5.0, RimZ - 20.0):
+            Up = V(0, 0, Z)
+            Spans = New.common(Part.makeLine(D * 50.0 + Up, D * 200.0 + Up)).Edges
+            Thick.append(sum(E.Length for E in Spans) if len(Spans) == 1 else -1.0)
+    Judge(min(Thick) > WallOut - WallIn - 1e-4 and max(Thick) < WallOut - WallIn + 1e-4, "wall thickness %.3f to %.3f "
+          "at %d points: every 15 deg, at 0.01, 5 and 20 below the rim" % (min(Thick), max(Thick), len(Thick)))
+
+    # Against the print file that this one replaces: the only difference is the ring above the cut.
+    Say("  replaced print file: %s at %s, tight box z %.2f..%.2f, volume %.1f mm^3" % (
+        os.path.basename(PrevPath), PrevCommit[:10], Bp.ZMin, Bp.ZMax, Prev.Volume))
+    Gone, GoneSliv = Diff(Prev, New)
+    More, MoreSliv = Diff(New, Prev)
+    Ring = math.pi * (WallOut ** 2 - WallIn ** 2) * (Bp.ZMax - RimZ)
+    GoneVol = sum(S.Volume for S in Gone)
+    Judge(not More and not MoreSliv, "nothing added to it (%d solid(s), %d sliver(s))" % (len(More), len(MoreSliv)))
+    Judge(len(Gone) == 1 and not GoneSliv and Gone[0].optimalBoundingBox().ZMin > RimZ - 1e-4,
+          "removed from it: %d solid(s), %d sliver(s), lowest point z %.3f, so everything below the cut is unchanged" % (
+              len(Gone), len(GoneSliv), min(S.optimalBoundingBox().ZMin for S in Gone) if Gone else float("nan")))
+    Judge(abs(GoneVol - Ring) < 1e-4 * Ring and abs(Prev.Volume - GoneVol - New.Volume) < 1e-4 * New.Volume,
+          "removed volume %.1f mm^3 is the plain ring r %.1f to %.1f x %.1f (%.1f); %.1f - %.1f = %.1f, result %.1f" % (
+              GoneVol, WallIn, WallOut, Bp.ZMax - RimZ, Ring, Prev.Volume, GoneVol, Prev.Volume - GoneVol, New.Volume))
+    Judge(max(Bn.XLength, Bn.YLength, Bn.ZLength) <= PrintBed, "fits the %.0f mm print bed: %.1f x %.1f x %.1f, %.1f to "
+          "spare on each side when centred" % (PrintBed, Bn.XLength, Bn.YLength, Bn.ZLength,
+                                              (PrintBed - max(Bn.XLength, Bn.YLength)) / 2.0))
+    return Bad
+
+
+def Sections(Source, New, RimZ, Removed, Added, Path):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -282,12 +381,21 @@ def Sections(Source, New, Removed, Added, Path):
     Fig, Axes = plt.subplots(2, 2, figsize=(20, 9.5))
     RemC, AddC = Part.makeCompound(Removed), Part.makeCompound(Added)
     for Row, Y in enumerate((0.0, 43.0)):
-        for Col, (Title, Shape) in enumerate((("source (argon channel)", Source), ("result (no channel)", New))):
+        for Col, (Title, Shape) in enumerate((
+                ("source (argon channel, %.0f tall)" % SourceHeight, Source),
+                ("result (no channel, %.0f tall)" % BasinHeight, New))):
             Ax = Axes[Row][Col]
             Draw(Ax, Shape, Y, Mat, Edge)
             if Col == 1:
                 Draw(Ax, AddC, Y, Add, Add, Lw=0.6)
                 Draw(Ax, RemC, Y, Rem, Rem, Lw=1.0, Ls="--", Fill=False)
+            if Row == 0:
+                Top = RimZ if Col == 1 else RimZ - BasinHeight + SourceHeight
+                Bottom = RimZ - BasinHeight
+                Ax.annotate("", (0, Top), (0, Bottom), arrowprops=dict(arrowstyle="<->", color=Edge, lw=1.0))
+                Ax.plot([-121, 121], [Top, Top], color=Edge, lw=0.6, ls=":")
+                Ax.plot([-58, 58], [Bottom, Bottom], color=Edge, lw=0.6, ls=":")
+                Ax.text(3, 55, "%.0f" % (Top - Bottom), fontsize=12, color=Edge)
             Ax.set_xlim(-133, 133)
             Ax.set_ylim(-10, 100)
             Ax.set_aspect("equal")
@@ -295,23 +403,28 @@ def Sections(Source, New, Removed, Added, Path):
             Ax.set_xlabel("x (mm)")
             Ax.set_ylabel("z (mm)")
             Ax.set_title("%s, section y = %.0f" % (Title, Y), fontsize=10)
-    Fig.suptitle("%s (issue 251): blue material; in the result, green = filled bore, red dashed = removed rib, boss "
-                 "and stub" % Stem, fontsize=11)
+    Fig.suptitle("%s (issues 251, 579): blue material; in the result, green = filled bore, red dashed = removed rib, "
+                 "boss, stub and the top %.0f of the wall" % (Stem, SourceHeight - BasinHeight), fontsize=11)
     Fig.tight_layout()
     Fig.savefig(Path, dpi=150)
     plt.close(Fig)
 
 
 def Main():
-    Source = ReadSource()
+    Source = ReadCommitted(SourceCommit, SourcePath)
+    Prev = ReadCommitted(PrevCommit, PrevPath).Solids[0]
     if len(Source.Solids) != 1:
         raise SystemExit("source has %d solids, expected 1" % len(Source.Solids))
     Source = Source.Solids[0]
-    Prof, New = Rebuild(Source)
+    Prof, Full = Rebuild(Source)
+    RimZ, New = Shorten(Full)
+    New = New.Solids[0] if len(New.Solids) == 1 else New
     Say("%s: argon channel removed (issue 251); profile from the half-plane at %.0f deg, revolved 360 deg, "
         "%d pockets %.0f x %.1f at r %.0f cut again" % (Stem, ProfileAngleDeg, len(PocketAnglesDeg), 2 * PocketR,
                                                         PocketDepth, PocketRingR))
-    Bad, Removed, Added = Check(Source, Prof, New)
+    Say("The first part checks the channel's removal at the source's full height; the height part follows it.")
+    Bad, Removed, Added = Check(Source, Prof, Full)
+    Bad += CheckHeight(Source, Prev, New, RimZ)
     if Bad:
         raise SystemExit("basin checks failed: %s" % "; ".join(Bad))
     StepPath = os.path.join(OutDir, StepName)
@@ -325,12 +438,13 @@ def Main():
     Import.export([Obj], TmpStep)
     FreeCAD.closeDocument(Doc.Name)
     Back = Part.read(TmpStep)
-    if len(Back.Solids) != 1 or not Back.isValid() or abs(Back.Volume - New.Volume) > 1e-4 * New.Volume:
+    if len(Back.Solids) != 1 or not Back.isValid() or abs(Back.Volume - New.Volume) > 1e-4 * New.Volume \
+            or abs(Back.optimalBoundingBox().ZLength - BasinHeight) > 1e-4:
         os.remove(TmpStep)
         raise SystemExit("the STEP round trip changed the solid; nothing written")
     os.replace(TmpStep, StepPath)
-    Say("STEP round trip: 1 solid, volume %.1f mm^3" % Back.Volume)
-    Sections(Source, New, Removed, Added, os.path.join(OutDir, Stem + "_sections.png"))
+    Say("STEP round trip: 1 solid, volume %.1f mm^3, %.2f tall" % (Back.Volume, Back.optimalBoundingBox().ZLength))
+    Sections(Source, New, RimZ, Removed + Diff(Full, New)[0], Added, os.path.join(OutDir, Stem + "_sections.png"))
     with open(os.path.join(OutDir, Stem + "_checks.txt"), "w", newline="\n") as F:
         F.write("\n".join(Log) + "\n")
     print("Saved to", OutDir)
