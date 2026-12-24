@@ -81,6 +81,19 @@ static bool     _frameValid  = false;
 // polls at 20 Hz, so even a chattering contact cannot wrap it back to the
 // snapshot within one search (under 45 s, 900 polls, 450 losses).
 static uint16_t _frameLossCount = 0;
+// The chuck speed of the last good reading, whoever asked for it, and whether it
+// was above SPINCOATER_STOPPED_RPM. If the link is lost while it turns, the chuck
+// may still coast although no speed can be read, so M280 P1 then waits and
+// refuses once (issue #598). Written only by noteChuckSpeed() and by that
+// refusal: a failed reading and a motor-power loss (invalidateFrame()) leave it
+// alone, since neither stops the chuck.
+static float    _lastRpm     = 0.0f;
+static bool     _lastTurning = false;
+
+static void noteChuckSpeed(const float vel) {
+  _lastRpm = vel * 60.0f;
+  _lastTurning = fabs(_lastRpm) > SPINCOATER_STOPPED_RPM;
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  Strict numeric parsing  (issue #44)
@@ -240,6 +253,7 @@ void Spincoater::invalidateFrame() {
     _frameValid = false;
     SERIAL_ECHOLNPGM("echo:SPIN WARN: Frame invalidated by motor-power loss; run M752 before relying on DEG");
   }
+  // The last chuck speed is kept too: the chuck coasts on without power (#598).
   // _homePos and _datumSet are kept: whether the datum's fraction of a turn
   // survives an ODrive power cycle is #132's bench step 1. Only if it does
   // not does a loss clear the datum too (the second WARN in the ADR).
@@ -318,6 +332,7 @@ bool Spincoater::feedback(float &pos, float &vel) {
 
   pos = p;
   vel = v;
+  noteChuckSpeed(v);
   return true;
 }
 
@@ -951,10 +966,16 @@ Spincoater::ChuckWait Spincoater::waitForChuckStop(const LidWaiter who, float &r
   rpm = 0;
   ChuckMotion m = readChuckMotion(rpm);
 
-  const bool seenTurning = m == ChuckMotion::Turning;
+  // Unreadable, but the last good reading was a turning chuck (#598): the link
+  // was lost before this command, and the chuck may still coast. M280 P1 treats
+  // it as a speed lost during its own wait.
+  const bool lostBefore = forM280 && m == ChuckMotion::Unreadable && _lastTurning,
+             seenTurning = m == ChuckMotion::Turning || lostBefore;
   if (seenTurning && !_CHUCK_STOP()) {
     if (forM280) SERIAL_ECHOPGM("echo:Lid"); else SERIAL_ECHOPGM("echo:G28");
-    SERIAL_ECHOPGM(": chuck turning at ", rpm, " RPM; waiting up to ",
+    if (lostBefore) SERIAL_ECHOPGM(": chuck speed lost, last read ", _lastRpm, " RPM");
+    else            SERIAL_ECHOPGM(": chuck turning at ", rpm, " RPM");
+    SERIAL_ECHOPGM("; waiting up to ",
                    (SPINCOATER_G28_STOP_WAIT_MS) / 1000UL, " s for it to stop before the lid ");
     if (forM280) SERIAL_ECHOLNPGM("opens"); else SERIAL_ECHOLNPGM("moves");
     const millis_t start = millis();
@@ -977,7 +998,12 @@ Spincoater::ChuckWait Spincoater::waitForChuckStop(const LidWaiter who, float &r
   switch (m) {
     case ChuckMotion::Stopped: return ChuckWait::Stopped;
     case ChuckMotion::Turning: return ChuckWait::Turning;
-    default:                   return seenTurning ? ChuckWait::Lost : ChuckWait::Unreadable;
+    default:
+      if (!seenTurning) return ChuckWait::Unreadable;
+      // Refused once. Sent again, M280 P1 opens the lid with its warning, so it can always be opened
+      // with the ODrive off (#598). G28 opens nothing on Lost and leaves the next M280 P1 its wait.
+      if (forM280) _lastTurning = false;
+      return ChuckWait::Lost;
   }
 }
 

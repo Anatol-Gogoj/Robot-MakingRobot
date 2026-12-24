@@ -3820,9 +3820,11 @@
  *    the command waits up to SPINCOATER_G28_STOP_WAIT_MS (30 s), as G28 does, then refuses; a Stop
  *    (M410) ends the wait and refuses. Check 1 runs again after it. A speed that cannot be read at
  *    the first check opens the lid with a warning, so the lid can be opened with the ODrive off. A
- *    chuck seen turning that then stops answering refuses after the 30 s: it may still coast.
+ *    chuck seen turning that then stops answering refuses after the 30 s: it may still coast. So does,
+ *    once, a chuck that the last good reading before the command showed turning (issue #598).
  *    Closing the lid is not checked. The lines:
  *      echo:Lid: chuck turning at <rpm> RPM; waiting up to 30 s for it to stop before the lid opens
+ *      echo:Lid: chuck speed lost, last read <rpm> RPM; waiting up to 30 s for it to stop before the lid opens
  *      echo:Lid refused: chuck still turning at <rpm> RPM after 30 s; lid left at <n> deg
  *      echo:Lid refused: stopped while waiting for the chuck (M410); lid left at <n> deg
  *      echo:Lid refused: chuck speed lost while it was turning; look at the chuck, then send it again; lid left at <n> deg

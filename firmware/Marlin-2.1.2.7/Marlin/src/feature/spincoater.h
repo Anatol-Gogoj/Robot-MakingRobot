@@ -269,7 +269,8 @@ namespace Spincoater {
     Stopped,      // the chuck reads stopped
     Turning,      // still turning at the end of the wait
     Unreadable,   // no usable speed at the first check
-    Lost,         // seen turning, then no usable speed at the end of the wait
+    Lost,         // seen turning, here or in the last good reading before (M280 P1, #598), then
+                  // no usable speed at the end of the wait
     Aborted       // a Stop (M410) came during the check; only for LidWaiter::M280
   };
 
@@ -280,11 +281,15 @@ namespace Spincoater {
    * Read the chuck speed, and while it turns wait up to SPINCOATER_G28_STOP_WAIT_MS
    * for it to stop, polling with idle()/safe_delay(), so M112 still kills. Prints
    * one line when a wait begins, and nothing else. Fills rpm with the last speed read.
-   * The two callers differ in two points:
+   * The two callers differ in three points:
    *  - G28 ends the wait at the first unreadable speed: it keeps its lid on
    *    Unreadable and Lost alike. M280 P1 opens the lid on Unreadable but not
    *    on Lost, so it polls on to the end of the wait: a chuck whose ODrive lost
    *    power may still coast, and a short glitch must not end the wait.
+   *  - A speed that is unreadable at the first check counts for M280 P1 as lost while
+   *    turning if the last good reading, from any command, was above
+   *    SPINCOATER_STOPPED_RPM (issue #598). Lost clears that memory, so the same
+   *    command sent again gets Unreadable. A Stop during the wait keeps it.
    *  - A Stop (M410) ends the check for M280 P1 only. The caller must have
    *    cleared abortRequested before; it is cleared again here when reported.
    */

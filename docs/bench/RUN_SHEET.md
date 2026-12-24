@@ -397,7 +397,8 @@ quickly, push the E-stop and tell the owner.** If the chuck does not stop in 30 
 answer must be `Lid refused: stopped while waiting for the chuck (M410); lid left at 115 deg`. The lid must
 not move.
 
-**Step 18.13** — Wait until the chuck has stopped. Remove the power from the ODrive only. The gantry motors
+**Step 18.13** — Wait until the chuck has stopped. Send `M280 P1 S30`, then `M280 P1 S115`. The firmware must read the
+stopped chuck one time: since issue #598 it remembers the last speed. Remove the power from the ODrive only. The gantry motors
 must keep their power. If you cannot do this, do not do this step, and write that down. Send `G28`. The lid
 must stay closed, with a `G28_LID_HELD` line. Send `M280 P1 S30`. After about one second the lid must open,
 with `SPIN WARN: LID_CHUCK_UNKNOWN: chuck speed unreadable; the lid opens anyway. Look at the chuck`.
