@@ -15,7 +15,7 @@ on its own lift.
 | Capacity | 39 masks at a pitch of 11.7: cassette B 22 (front, lifts out), rack A 17 (rear); 41 cartridges per stack at the drawn pitch of 4.762 (section 8) |
 | Mask | one print without supports: today's mask plus four tabs, one hole, one slot and four notches |
 | Presentation to the head | mask axis X 330.78, y 208.6; mask bottom at h 343.05 |
-| Checks | 195 at fixed positions and 124 movements, 0 FAIL; one gap at the fresh cartridge pick is OPEN (section 6) |
+| Checks | 196 at fixed positions and 124 movements, 0 FAIL; one gap at the fresh cartridge pick is OPEN (section 6) |
 | Cost | ESTIMATE: about $2,080 as designed, about $1,370 with cheaper parts (section 7) |
 
 Lengths are in mm. X is machine X, y runs from the inner face of the gantry's front lower member toward the rear, and h is
@@ -51,15 +51,20 @@ to the rack whose seat it lies on. The pick from rack A is in
 
 ![The mask](../../CAD/19_x1_tower/19-00_X1_tower_v01_mask.png)
 
+The picture is older than the recesses under the head's legs (#573).
+
 - **Tabs.** Four tabs run from z 0 to the frame's top at 3.534. They stand on the print bed as the ears do, so they need no
   supports. On the left they leave room for the lead-in fingers of the head's ring.
+- **Under the head's legs.** Three recesses 1.2 deep in the mask's top, from r 56 outward, give the head's three legs room
+  when a crash pushes the ring and the mask up (#573). One of them reaches into both right tabs, whose top is at 2.334 there. How strong a tab is
+  under a leg is not checked.
 - **On the fork.** The tabs lie on the flat tops of both blades. The hole in the left front tab sets x and y, and the slot
   in the left rear tab sets the rotation. Each has 0.15 of clearance per side. Only the left blade has nubs.
 - **In the rack.** The notches stand over pins 0.4 tall, with a play of 0.4 in y and 0.3 in x to each side.
 - **Finding the nubs.** The chamfered hole and slot catch a mask that is up to 0.65 off in x and 0.85 in y. The expected
   error is about 0.49 and 0.56 (root sum of squares), but the worst case is about 1.2. A test print must confirm it.
 - **What does not change,** checked by volume: the stencil, the balls, the magnets and their bosses, and the face that the
-  head's ejector feet land on.
+  head's ejector feet land on, less the recesses under the legs (one foot keeps 58 of its 63 mm2).
 - **Contact with the film.** The tabs touch the layer at z 0 out to r 78.75 at four corners; today the label ear reaches
   r 72.77. The contact outside the stencil grows from 2303 to 3334 mm2. The owner accepted this on 2026-12-11.
 - **Hand.** X1 needs the mirrored mask frame of [ADR-0039](../adr/0039-mask-frame-mirrored-to-meet-the-head.md), whose ears
@@ -139,7 +144,7 @@ tie has to become thinner or lower.
 | Gap | By the drawing | With the head 1 mm and 2 deg off |
 |---|---|---|
 | Ring's fingers and saddles to the tabs (a fit) | 4.60 | 1.30 |
-| Head's legs to the tabs (a fit, the smallest gap at the head) | 1.25 | 1.25 |
+| Head's legs to the tabs (a fit, the smallest gap at the head once it is off) | 2.45 | 1.25 |
 | Ring's fingers and saddles to the left blade | 2.97 | 1.90 |
 | Head's low parts to a full spent stack | 8.84 | 8.84 |
 | Mask to the strip's left edge | 0.19 | |

@@ -25,6 +25,7 @@ Root = os.path.dirname(Here)
 
 HeadFile = "CAD/R210_redesign/09_head_proposal/HeadProposal_LobeHold.FCStd"
 TowerFile = "CAD/19_x1_tower/19-00_X1_tower_v01.FCStd"
+CameraFile = "CAD/16_head_interface/16-10_Camera_holder_v01.FCStd"
 ClampFile = "CAD/10_dispense/10-01_Barrel_clamp_v04_1pcs_N0.4_PLA.step"
 WedgeFile = "CAD/10_dispense/10-00_Syringe_adapter_150mL_v06.FCStd"      # assembled; the print STEPs lie as printed
 
@@ -44,6 +45,8 @@ Notes = {
                                      "#542 settle it"),
     "Parts.EndPlate": ("ASSUMED", "head lead, 2026-12-23: the lower end plate 75 deep, from 55.4 to 130.4 behind the head "
                                   "axis; not measured (issue #583)"),
+    "Parts.Camera": ("PROVISIONAL", "the head camera, its holder and its light as CAD/16_head_interface/16-10 draws them (issue "
+                                    "#346): designed, not built. Its place on the head and the holder's upper end will change"),
     "Parts.XBeam": ("PHOTO", "a 2040 beam standing in the scanned box of the X beam (437.9 to 507.9 with its hardware)"),
     "Parts.GantryDetail": ("PHOTO", "plates, wheels, motors and the cable chain: from the photos, inside the scanned "
                                     "boxes"),
@@ -84,6 +87,11 @@ ColumnH = (437.0, 451.0, 755.0, 763.0)      # at Z 0: the lower end plate, the e
 HeadZMax = 163.5                    # Z where Gripper-B's pad meets the chuck (head lead); the firmware's 186 is Gripper-A's
 HeadXMin = 16.0                     # the head axis's left limit with Gripper-B (issue #545)
 GantryXMin = HeadXMin + HeadLeft     # the same in machine X
+HeadForward = 30.0                  # the head axis's place in front of today's (issue #542)
+# Machine Y is the carriage's here, as in today's firmware. Issue #542's firmware will count Y at the head axis: 30 more
+HeadYMax = 170.0                    # the largest with Gripper-B (issue #542, there Y 200); today's firmware allows 200
+HeadYLeft = 150.0                   # the largest left of X 350, today's firmware limit beside the syringe tower
+ChainFixedX, ChainEndDx = 110.0, 35.0        # the X chain's fixed end, and its moving end right of machine X (photos)
 BarGap, BarRight = 155.0, (230.0, 250.0)     # the module's bars: spacing, and the right ends of the front and rear bar
 
 
@@ -205,8 +213,17 @@ def ReadStepSolids(rel):
     return s.Solids
 
 
+_FcstdCache = {}
+
+
 def ReadFcstd(rel):
-    """[(group label, label, shape in the document's frame)] of an FCStd's solid-bearing features, read headless."""
+    """[(group label, label, shape in the document's frame)] of an FCStd's solid-bearing features, read headless, once."""
+    if rel not in _FcstdCache:
+        _FcstdCache[rel] = _ReadFcstd(rel)
+    return [(group, label, s.copy()) for group, label, s in _FcstdCache[rel]]
+
+
+def _ReadFcstd(rel):
     doc = FreeCAD.openDocument(os.path.join(Root, *rel.split("/")), True)
     out = []
     try:
@@ -315,9 +332,9 @@ def BuildGantry(Put, E, Xc, FrameScan):
         G("Y_motor_" + side, Nema(42.3, 42.0, (xp + out * 12.0, 409.0 + dyB, 395.0), (-out, 0.0, 0.0), 10.0), "GantryY",
           "PHOTO", ["Scan.Gantry.Ystepper_" + side, "Parts.GantryDetail"], "NEMA 17 outboard of the end plate")
     # X chain behind the beam: it lies on its side and loops to the back; fixed end at the left, moving end on the carriage
-    cx = hx + 35.0
-    loop = (cx + 110.0) / 2.0 + 373.0
-    path = [(110.0, 546.0 + dyB), (loop, 546.0 + dyB)] + Arc(loop, 496.0 + dyB, 50.0, 90.0, -90.0) + [(cx, 446.0 + dyB)]
+    cx = hx + ChainEndDx
+    loop = (cx + ChainFixedX) / 2.0 + 373.0
+    path = [(ChainFixedX, 546.0 + dyB), (loop, 546.0 + dyB)] + Arc(loop, 496.0 + dyB, 50.0, 90.0, -90.0) + [(cx, 446.0 + dyB)]
     G("X_chain", FlatChain(path, 20.0, 15.0, 476.0), "GantryXChain", "PHOTO", ["Scan.Gantry.Xchain"] + y,
       "cable chain, its links as blocks; it lies on its side, loops toward the back and re-forms as X moves")
     G("X_chain_bracket", Box(96.0, 126.0, by1, 558.0 + dyB, 472.0, 476.0), "GantryY", "PHOTO", y, "bracket at the chain's "
@@ -377,8 +394,10 @@ def BuildHead(Put):
     deps = ["Parts.HeadAxisY", "Parts.Adapter", "Head.HeadTopAtZ0"]
     sideA = ("Foot_A", "Carriage_A", "Tube_A", "Rod_A", "Piston_A", "Cap_A", "CapPin_A", "Spring_A", "Spring2_A", "ChordPin_A",
              "Dowel_A")
-    n = 0
+    n, seat = 0, None
     for group, label, s in ReadFcstd(HeadFile):
+        if label == "RMR_Mask":                           # how far a held mask reaches below the ring's face
+            seat = -s.optimalBoundingBox().ZMin
         if not group.endswith(("ring_and_feet", "_v33_head", "_v33_pusher_drive")):
             continue                                      # the original ring, the ball transfers and the drawn mask
         motion = "HeadZ"
@@ -390,11 +409,21 @@ def BuildHead(Put):
             motion = "PusherA"
         elif label.startswith(tuple(k.replace("_A", "_B") for k in sideA)):
             motion = "PusherB"
-        elif label.startswith(("Ring_proposal", "Ball", "LobeMagnet", "Leg_", "Magnet_", "Spacer_hold", "M3_nut_leg",
-                               "M3x30_leg")):
-            motion = "RingFloat" if not label.startswith(("M3x30_leg", "M3_nut_leg")) else "HeadZ"
+        elif label.startswith(("Ring_proposal", "Ball", "LobeMagnet", "Magnet_", "Spacer_hold")):
+            # the legs and the magnets in them are fixed to the head; the ring rests on them and rises
+            motion = "HeadZ" if label.startswith("Magnet_kc1_leg") else "RingFloat"
         Put("Head_GripperB_" + label, "Head", Turned(s, hx, ay, h0, 180.0), "part", "CAD", deps, motion, 0, HeadFile)
         n += 1
+    # the head camera with its holder and light, in 16-10's frame: the head axis at 0, z 0 at the head's top
+    for _, label, s in ReadFcstd(CameraFile):
+        if not label.startswith("GripperB_envelope"):
+            Put("Head_Camera_" + label, "Head", Turned(s, hx, ay, HeadTopZ0 - Pose["Z"], 180.0), "part", "CAD",
+                deps + ["Parts.Camera"], "HeadZ", 0, CameraFile + " (issue #346, not built)")
+    # a mask held by the ring, its label ear to the front, without a cartridge
+    for _, label, s in ReadFcstd(TowerFile):
+        if label == "MaskShape":
+            Put("Head_Mask_on_ring", "Head", Turned(s, hx, ay, h0 - seat, 0.0), "part", "CAD", deps, "RingMask", 0,
+                "a mask of %s, %.2f below the ring's face as %s seats it" % (TowerFile, seat, HeadFile))
     return n
 
 
@@ -667,16 +696,19 @@ def MotionTable(chuck, tip, G):
     hx, hy = Pose["X"] - HeadLeft, HeadAxisY0 - Pose["Y"]
     mm = "mm"
     return {
-        "GantryY": dict(kind="linear", axis=[0, -1, 0], range=[0.0, G["YMax"]], home=0.0, drawn=Pose["Y"], unit=mm, parent="",
+        "GantryY": dict(kind="linear", axis=[0, -1, 0], range=[0.0, HeadYMax], home=0.0, drawn=Pose["Y"], unit=mm, parent="",
                         drive="G-code Y (two motors)", what="X beam, end plates, Y motors; +Y goes to the front",
-                        source="firmware Y_MAX_POS; 200 only at X >= 350, else 150", tag="MEAS"),
-        "GantryX": dict(kind="linear", axis=[1, 0, 0], range=[GantryXMin, G["XMax"]], home=0.0, drawn=Pose["X"], unit=mm,
+                        source="carriage Y: %.0f with Gripper-B (issue #542, whose firmware will call it %.0f), %.0f left of X "
+                        "350; today's firmware allows %.0f" % (HeadYMax, HeadYMax + HeadForward, HeadYLeft, G["YMax"]),
+                        tag="PROVISIONAL"),
+        "GantryX": dict(kind="linear", axis=[1, 0, 0], range=[GantryXMin, G["XMax"]], home=GantryXMin, drawn=Pose["X"], unit=mm,
                         parent="GantryY", drive="G-code X", what="X carriage at machine X; the head axis is "
                         "%.0f left of it" % HeadLeft,
-                        source="firmware X_MAX_POS; the head axis from X %.0f on with Gripper-B (issue #545)" % HeadXMin,
+                        source="firmware X_MAX_POS; the head axis from X %.0f on with Gripper-B (issue #545); today's home "
+                        "is machine X 0" % HeadXMin,
                         tag="MEAS"),
-        "GantryXChain": dict(kind="follows", parent="GantryY", what="cable chain: re-form it for each X (fixed end at X 120, "
-                             "moving end 40 right of machine X)", drive="with X"),
+        "GantryXChain": dict(kind="follows", parent="GantryY", what="cable chain: re-form it for each X (fixed end at X %.0f, "
+                             "moving end %.0f right of machine X)" % (ChainFixedX, ChainEndDx), drive="with X"),
         "HeadZ": dict(kind="linear", axis=[0, 0, -1], range=[0.0, HeadZMax], home=0.0, drawn=Pose["Z"], unit=mm, parent="GantryX",
                       drive="G-code Z", what="Z module and Gripper-B; +Z goes down",
                       source="head lead, 2026-12-23: the pad at the chuck; the firmware's Z_MAX_POS 186 is Gripper-A's limit", tag="PROVISIONAL"),
@@ -693,8 +725,10 @@ def MotionTable(chuck, tip, G):
         "PusherB": dict(kind="linear", axis=[0, 0, -1], range=[0.0, 14.25], home=0.0, drawn=0.0, unit=mm, parent="HeadZ",
                         drive="with RackB", what="pusher foot B, as A", source="head lead, from the CAD", tag="CAD"),
         "RingFloat": dict(kind="linear", axis=[0, 0, 1], range=[0.0, 12.2], home=0.0, drawn=0.0, unit=mm, parent="HeadZ",
-                          drive="pushed up at a press", what="magnet ring with its legs; rises when the ring lands",
+                          drive="pushed up at a press",
+                          what="magnet ring with its balls and magnets; rests on the legs and rises when it lands",
                           source="head lead (float 0 to 12.2)", tag="CAD"),
+        "RingMask": dict(kind="carried", parent="RingFloat", what="a mask on the ring; hide it while the head holds none"),
         "SyringeB": dict(kind="linear", axis=[0, 0, -1], range=[0.0, 295.0], home=0.0, drawn=Pose["B"], unit=mm, parent="",
                          drive="G-code B", what="syringe, its shelf and the plunger drive; +B goes down",
                          source="firmware J_MAX_POS", tag="MEAS"),

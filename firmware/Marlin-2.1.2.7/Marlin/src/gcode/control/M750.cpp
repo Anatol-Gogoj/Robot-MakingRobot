@@ -28,6 +28,9 @@
 #include "../gcode.h"
 #include "../../feature/spincoater.h"
 #include "../../MarlinCore.h"  // idle()
+#if ENABLED(RMR_GUARDS)
+  #include "../../feature/rmr_guards.h"  // low-head guard (#567)
+#endif
 #include <math.h>
 
 // ── Lid gate (issue #192, docs/adr/0017) ──
@@ -49,9 +52,7 @@
 #ifndef SPINCOATER_LID_MAX_OPEN_RPM
   #define SPINCOATER_LID_MAX_OPEN_RPM 120   // highest target S allowed with the lid not commanded closed
 #endif
-#ifndef LID_CLOSED_MIN_ANGLE
-  #define LID_CLOSED_MIN_ANGLE 110          // deg; servo 1 at or past this counts as commanded closed
-#endif
+// LID_CLOSED_MIN_ANGLE (Configuration_adv.h) is the closed threshold, shared with M280 since #567.
 
 // The gate needs a lid servo. With fewer than two servos there is no servo 1
 // to read, so the build has no gate (and no lid to close).
@@ -206,16 +207,36 @@ static MeasureResult measureSpeed(const int dur_s) {
 void GcodeSuite::M750() {
 
   // ── Parse parameters ──
-  const int   rpm    = parser.intval('S', SPINCOATER_DEFAULT_RPM);
+  // S is read as a long and checked against the limit first: an int is 16 bits here, so S66000
+  // would wrap to 464 and pass (#567).
+  const int32_t rpmAsked = parser.longval('S', SPINCOATER_DEFAULT_RPM);
   const int   dur_s  = parser.intval('D', SPINCOATER_DEFAULT_DURATION);
   const float rise_s = parser.floatval('A', SPINCOATER_DEFAULT_RISE);
   const float sink_s = parser.floatval('C', SPINCOATER_DEFAULT_SINK);
   const bool  home   = parser.boolval('H', SPINCOATER_DEFAULT_HOME);
 
-  if (rpm <= 0 || dur_s <= 0 || rise_s <= 0 || sink_s <= 0) {
+  if (rpmAsked <= 0 || dur_s <= 0 || rise_s <= 0 || sink_s <= 0) {
     SERIAL_ECHOLNPGM("echo:SPIN ERR: All values must be > 0");
     return;
   }
+
+  // ── Speed limit (issue #567) ──
+  if (rpmAsked > SPINCOATER_MAX_RPM) {
+    SERIAL_ECHOPGM("echo:SPIN ERR: SPIN_RPM_MAX -- target ");
+    SERIAL_ECHO(rpmAsked);
+    SERIAL_ECHOLNPGM(" RPM is above the limit of ", SPINCOATER_MAX_RPM, " RPM");
+    return;
+  }
+  const int rpm = int(rpmAsked);
+
+  // Clear a stale abort request. The guard below also does, then honours a Stop (M410) that comes
+  // while it waits for queued moves.
+  TERN_(EMERGENCY_PARSER, Spincoater::abortRequested = false);
+
+  // ── Low-head guard (issue #567): waits for queued moves, then reads Z ──
+  #if ENABLED(RMR_GUARDS)
+    if (rmr_guards::refusesChuck()) return;
+  #endif
 
   // ── Lid gate (issue #192): before any boot(), ODrive traffic or motion ──
   // rpm is the target S, or SPINCOATER_DEFAULT_RPM when S is omitted.
@@ -230,8 +251,6 @@ void GcodeSuite::M750() {
       }
     }
   #endif
-
-  TERN_(EMERGENCY_PARSER, Spincoater::abortRequested = false);  // RMR: clear any stale abort request
 
   // ── Boot ODrive on first call ──
   if (!Spincoater::isReady()) {

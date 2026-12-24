@@ -166,7 +166,7 @@ def MaskViews(model, camera, OutPath, TmpPath):
     model.Proto.ViewObject.Visibility = True
     camera.Cut()
     tiles = []
-    for name, up, caption in (("above", 0.9, "From above: tab tops flush with the frame"),
+    for name, up, caption in (("above", 0.9, "From above: tab tops flush with the frame, lower under the head's legs"),
                               ("below", -0.9, "From below: the tabs stand on the print bed")):
         camera.Look((0.6, -0.9, up), (0, 0, 2), 170.0)
         tiles.append((camera.Save(TmpPath("mask_" + name), 1400, 1100), caption))

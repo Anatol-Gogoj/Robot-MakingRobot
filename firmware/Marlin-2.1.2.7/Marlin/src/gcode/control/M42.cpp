@@ -34,6 +34,10 @@
   #include "../../feature/uv_interlock.h"
 #endif
 
+#if ENABLED(RMR_MOTOR_POWER_REQUIRED)
+  #include "../../feature/motor_power.h"
+#endif
+
 #ifdef MAPLE_STM32F1
   // these are enums on the F1...
   #define INPUT_PULLDOWN INPUT_PULLDOWN
@@ -67,6 +71,19 @@ void GcodeSuite::M42() {
   const pin_t pin = GET_PIN_MAP_PIN(pin_index);
 
   if (!parser.boolval('I') && pin_is_protected(pin)) return protected_pin_err();
+
+  #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
+    // RMR (#569): without motor power the lamp pin takes only its OFF level. S2..254 are a PWM duty and
+    // light the lamp, and so can T2 (the pull-up on a floating relay input), so ahead of the T switch.
+    if (pin == UV_LAMP_PIN && !motor_power::ok()) {
+      const bool level = parser.seenval('S'), off = level && parser.value_byte() == UV_LAMP_OFF_LEVEL,
+                 mode = parser.seenval('T'), output = !mode || parser.value_byte() == 1;
+      if ((level || mode) && !(off && output)) {
+        SERIAL_ECHO_MSG("UV refused: " RMR_NO_POWER_WHY);
+        return;
+      }
+    }
+  #endif
 
   bool avoidWrite = false;
   if (parser.seenval('T')) {

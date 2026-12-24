@@ -35,6 +35,11 @@
   #include "../../feature/keepout.h"
 #endif
 
+#if ENABLED(RMR_SYRINGE_GUARD)
+  #include "../../feature/syringe_guard.h"
+  #include "../../module/planner.h"
+#endif
+
 #if ENABLED(RMR_STORAGE_TOWERS)
   #include "../../feature/rmr_towers.h"
 #endif
@@ -62,6 +67,19 @@ extern xyze_pos_t destination;
  */
 void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
   if (!MOTION_CONDITIONS) return;
+
+  #if ENABLED(RMR_SYRINGE_GUARD)
+    // RMR (#568): wait for a free planner block here, not in buffer_line(). A Stop (M410) taken in
+    // that wait moves the start of this line to where the axes stopped, and the line would then run a
+    // path that the checks below never saw. From here to the queueing nothing calls idle(). First of
+    // all the checks, since a motor-power loss or a Z crash can also come during the wait.
+    while (planner.is_full()) idle();
+  #endif
+
+  #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
+    // RMR (#569): no motor power. Ahead of the re-home refusal, so the operator reads the cause first.
+    if (!motor_power::ok()) { SERIAL_ECHO_MSG("Move refused: " RMR_NO_POWER_WHY); return; }
+  #endif
 
   #if ENABLED(MOTOR_POWER_SENSE)
     // Refuse moves after a motor-power loss until the machine is re-homed (position was lost).
@@ -99,6 +117,9 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
     const feedRate_t keepout_entry_feedrate = feedrate_mm_s;
   #endif
 
+  // RMR (#568): the same for the syringe guard.
+  TERN_(RMR_SYRINGE_GUARD, const feedRate_t syringe_entry_feedrate = feedrate_mm_s);
+
   TERN_(FULL_REPORT_TO_HOST_FEATURE, set_and_report_grblstate(M_RUNNING));
 
   #ifdef G0_FEEDRATE
@@ -127,6 +148,17 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
         SERIAL_ECHO_MSG("Move refused: Z crash input open (lift Z, check the float switch)");
         return;
       }
+    }
+  #endif
+
+  #if ENABLED(RMR_SYRINGE_GUARD)
+    // RMR (#568): refuse a move that drives the X beam, the Z column or the head into the syringe,
+    // or that could before X, Y and B are homed. Refused like the keep-out gate below: the feedrate
+    // goes back to its value at entry and nothing is queued. Marlin still sends 'ok'.
+    if (syringe_guard::refusesMove(destination)) {
+      feedrate_mm_s = syringe_entry_feedrate;
+      TERN_(FULL_REPORT_TO_HOST_FEATURE, report_current_grblstate_moving());
+      return;
     }
   #endif
 

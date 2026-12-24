@@ -123,7 +123,11 @@ def CheckMask(rep):
     g0, g1 = M.LandingGap
     wedge = Part.makeCylinder(70, 6, V(0, 0, 2), V(0, 0, 1), g1 - g0)
     wedge.rotate(V(0, 0, 0), V(0, 0, 1), g0)
-    Same("the face the ejector feet land on, r %.1f to %.1f" % M.LandingR, ring.cut(wedge))
+    Same("the face the ejector feet land on, r %.1f to %.1f, less the recesses under the legs" % M.LandingR, ring.cut(wedge))
+    room, wrong = M.LegRoom()
+    rep.Check(not wrong, "the head's legs first touch it at %s of ring lift; recess floor %.2f, flange edge there %.2f%s" % (
+        "%.2f" % room["First"] if room["First"] else "more than 6", room["Floor"], room["Edge"],
+        "".join("; " + w for w in wrong)))
 
     # every face that looks down must stand on the bed or rise at 45 deg or steeper
     free = [f for f in new.Faces if f.BoundBox.ZMax > 1e-3 and f.BoundBox.YLength < 25 and
