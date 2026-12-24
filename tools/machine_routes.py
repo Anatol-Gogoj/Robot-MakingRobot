@@ -699,7 +699,7 @@ class Routes:
         sig = ["Box to Y loop, signals", "Y loop, signals", "Beam lane, signals"]
         mot = ["Box to Y loop, motors", "Y loop, motors", "Beam lane, motors"]
         trunk = ["Left trunk", "Left trunk, end", "Left side"]
-        SP = "round 13 mm plug at the head's connector place"
+        SP = "round 13 mm plug at the head's connector place; must not fit the other two head plugs (pin count or key)"
         R = self.Runs.append
 
         def Run(name, cable, src, dst, path, box="", end="", open_=(), cls=None, limit=""):

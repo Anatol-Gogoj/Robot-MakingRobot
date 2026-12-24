@@ -34,15 +34,18 @@ The head's cables end at one connector place, right of the head's adapter. From 
 - Keep motor and signal cables 42 mm apart, or put a bonded aluminum part between them, or cross at a right angle. The report lists the places that have none of the three, at the drawn pose and at sampled poses of what moves.
 - Three aluminum screens belong to this plan: the shelf under the X chain, the plates on the carriage, and the strip on the syringe's mast, which goes on down the left front post. Fix each with a screw and a toothed washer on bare metal to the gantry's frame. The beam and the carriage move on wheels, so their two screens also need the gantry's ground wire, which runs with the motors.
 - The left Y motor's lead on the beam is shielded too. Its shield goes to pin 5 of its inline connector, so it still ends at the box only. The covers of the beam's slots only hold the cables in; plastic ones will do.
-- Bench check before the first automatic run: jog every motor and watch the inputs of the Z limit switch, the crash switch, and the limit switches of B and C. An earlier Z switch wire picked up motor noise.
-- The left Y motor's lead on the beam is 24 AWG. Set that motor's driver to 1.5 A, and never above 2 A peak, before the motor gets power. The 2 A is ASSUMED: check it for the cable that is bought.
+- At the box and at the head, plugs with 24 V (lamp, argon valve, head light), servo plugs, and plugs of Mega inputs must not fit each other: use different pin counts or keys. Several of them are the same plug family, and 24 V on a Mega input destroys it.
+- Bench check before the first automatic run: turn every motor and watch every limit switch and the crash switch. An earlier Z switch wire picked up motor noise.
+  - Send `M119` repeatedly while each motor turns. It shows only the moment it is asked, so a short pulse can be missed.
+  - The crash switch is not in `M119`. A false trip stops the machine with `Z CRASH STOP`.
+- The left Y motor's lead on the beam is 24 AWG. Set that motor's driver to 1.5 A, and never above 2 A peak, before the motor gets power. The 2 A is ASSUMED: check it for the cable that is bought. Set every driver by its motor's label before motor power, not only this one.
 - The check holds only while the machine keeps to these limits. Y is the carriage's place, as in today's firmware; Gripper-B's firmware will count 30 more (issue #542).
   - **Syringe.** Y is 50 or less left of X 300. The syringe goes down only right of X 300, with Y 110 or less and the lid parked. The firmware's syringe guard (issue #568) enforces the X, Y and syringe limits once it is set to the syringe's new place (issue #583). The lid is up to the operator and the programs.
   - **Head up.** The head is up (Z 0 to 10) except at its working places: over the chuck, at the mask, and at the two cartridge stacks. No firmware rule enforces this, so every program has to.
   - **Y at most 170 with Gripper-B.** Today's firmware allows 200. Its limit comes with issue #542.
 - The head's camera is not built yet, and its place on the head will change (issue #346). The check keeps a room free for it that holds the drawn place and the corrected one. The syringe's motor loop clears this room by only about 0.5 mm more than it needs. When the camera's holder is final, or after the readings of issue #583, run the check again.
 - Shields connect to the box only ([`interface.md`](interface.md)).
-- To lift the box out, unplug every pair and take the ground wire off the ground bar. Nothing here hangs in the box's way out.
+- To lift the box out, unplug the mains cord first. Then unplug every pair. Take the ground wire off the ground bar last. The full order is in [`interface.md`](interface.md). Going back: ground wire first, mains cord last. Nothing here hangs in the box's way out.
 - The storage tower gets one connector place each at entries UL and ULM. Its cables are not routed.
 
 ## Cut lengths

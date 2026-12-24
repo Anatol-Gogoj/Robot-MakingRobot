@@ -248,5 +248,5 @@ Runs
   OPEN Argon hose                   PTFE tube 4 x 2 mm, cut 1550: the valve's place outside the left skin and its thread (issue #251)
 
 Camera USB: route 3206, cut to 3600; 1400 of its 5000 limit are left for the fixed part to the Pi
-28 runs: 9 pass, 19 open, 0 fail. Search time 382 s over all shares
+28 runs: 9 pass, 19 open, 0 fail. Search time 368 s over all shares
 Every length also rests on the tape readings of issue 583
