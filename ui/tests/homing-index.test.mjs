@@ -19,7 +19,7 @@
 // takes 0.9 s here and still overruns the old 40 s bound (0.4 s).
 //
 //   node ui/tests/homing-index.test.mjs ui/RMR_Controller.html
-import { loadUI } from './harness.mjs';
+import { loadUI, insideHold } from './harness.mjs';
 
 const FILE = process.argv[2];
 const { ev, el } = loadUI(FILE);
@@ -97,7 +97,7 @@ async function runHoming(opts, start = () => ev('seqRunBlock')('homing')) {
   for (let i = 0; i < 3000 && ev('seqRunning'); i++) await sleep(5);
   stopMarlin();
   await sleep(10);
-  return [...wire];
+  return insideHold([...wire]);
 }
 el('homeAll').checked = true;
 
@@ -112,7 +112,7 @@ el('homeSpin').checked = true;
   ok('it is the shared bound, SPIN_INDEX_TIMEOUT_MS', w && bound() !== undefined && w.ms === bound(), [w, bound()]);
   ok('the block completed', ev('seqRunning') === false && /Homing<\/b> complete/.test(status()), status());
   const lid = log.find(l => /M752/.test(l.m) && /lid open/.test(l.m));
-  ok('a console line before the M752 says it runs with the lid open', lid && lid.at === cmds.indexOf('M752'), log);
+  ok('a console line before the M752 says it runs with the lid open', lid && lid.at === wire.indexOf('M752'), log);
   ok('the pass is logged from the marker', log.some(l => /^Homing: spincoater at its datum \(OK: INDEX_COMPLETE\)/.test(l.m)), log);
   ok('no verdict watch left armed', watch() === null, watch());
 }

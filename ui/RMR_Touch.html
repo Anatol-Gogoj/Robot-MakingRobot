@@ -1968,7 +1968,7 @@ function okLedgerOk() {   // an 'ok' belongs to the oldest unanswered command
   const e = okLedger.shift();
   if (e && isCHomeCmd(e.cmd)) seqSetCHome('homed', e.cmd + ' complete');   // G28 answers only once homing is done
   if (e) towerHomeAxes(e.cmd).forEach(a => towerSet(a, 'homed', e.cmd + ' complete'));   // a stack count (M758) is owed (#393)
-  if (e && /^(G28|M18|M84)(?!\d)/i.test(e.cmd)) homeQuery(null, towerHomeAxes(e.cmd).length > 0);   // the firmware's own bits now (#290); the beams after a tower home (#394)
+  if (e && homeEventCmd(e.cmd)) homeQuery(null, towerHomeAxes(e.cmd).length > 0);   // the firmware's own bits now (#290); the beams after a tower home (#394)
   if (e && e.onOk) e.onOk();
 }
 // Bridge mode: the echo of a write the bridge made. A write it could not make is followed by an
@@ -2851,7 +2851,13 @@ const HOME_REPORT_CMD = 'M756';
 const HOME_REPORT_AXES = ['X', 'Y', 'Z', 'A', 'B', 'C', 'U'];
 // Commands whose effect on homing a report written before them does not show yet.
 const HOME_EVENT_RE = /^(G28|M18|M84)(?!\d)/i;   // M112 earns no 'ok', so it is never in the ledger
+// M18 / M84 with a number after S only sets the idle timer and releases no motor, whatever axes it names
+// (M17_M18_M84.cpp), so it is no homing event (#575). A bare S, or a small s (the parser skips it), releases. A write of
+// several lines never counts as the timer form, because a later line may release.
+function idleTimerCmd(cmd) { return /^\s*[Mm](18|84)(?!\d)[^;\n]*S *[-+]?\.?\d[^\n]*$/.test(String(cmd || '')); }
+function homeEventCmd(cmd) { return HOME_EVENT_RE.test(cmd) && !idleTimerCmd(cmd); }
 let homeReport = 'unknown';     // does the firmware answer M756? 'unknown' | 'yes' | 'no'
+let homeReportLast = null, homeReportSeq = 0;   // the last report read, and how many
 let homeReportGreet = false;    // a bridge connect: query once its greeting says the port is open
 // The bits of a report line, or null if the line is not one. Every field has seven characters
 // (X Y Z A B C U) or every field six (firmware without U): then U's bits are null (unknown).
@@ -2884,10 +2890,11 @@ function homeQueryRx(line) {
 function homeReportRx(rep) {
   if (homeReport !== 'yes') logInfo('Homing gate: the firmware reports its homed state (' + HOME_REPORT_CMD + '); the flags follow it from now on.');
   homeReport = 'yes';
+  homeReportLast = rep; homeReportSeq++;   // for stampReleasedCheck() (#575)
   // Marlin answers in order, so the M756 that printed this is the oldest M756 still owed an 'ok'. A
   // homing command behind it ran after the report: its own report follows, and this one is stale.
   const i = okLedger.findIndex(e => /^M756(?!\d)/i.test(e.cmd));
-  if (okLedger.slice(i + 1).some(e => HOME_EVENT_RE.test(e.cmd))) return;
+  if (okLedger.slice(i + 1).some(e => homeEventCmd(e.cmd))) return;
   const lost = FULL_HOME_AXES.filter(a => !rep.homed[a]);
   const released = FULL_HOME_AXES.filter(a => rep.homed[a] && !rep.trusted[a]);
   const loose = released.filter(a => !rep.idle[a]), idled = released.filter(a => rep.idle[a]);
@@ -2912,7 +2919,7 @@ function homedTrackTx(cmd) {
   if (/^G28(?!\d)/.test(u)) zCrashSkipMarker = false;
   if (/^M112\b/.test(u)) { seqSetHomed(false, 'emergency stop'); seqSetCHome('unknown', 'M112 sent'); towerSetAll('unknown', 'M112 sent'); }   // the kill line may never arrive
   else if (/^M999\b/.test(u)) { if (homeReport !== 'yes') seqSetHomed(false, 'firmware reset'); }   // the firmware keeps its homing through M999 (#290)
-  else if (/^M(18|84)\b/.test(u)) seqSetHomed(false, 'steppers disabled — the axes may have moved');
+  else if (/^M(18|84)\b/.test(u) && !idleTimerCmd(cmd)) seqSetHomed(false, 'steppers disabled — the axes may have moved');
 }
 // Firmware lines that confirm / invalidate homing, or that should fail a running sequence fast.
 // The firmware's own 'start', MOTOR POWER LOST and kill() lines also mean it has dropped both
@@ -3247,6 +3254,24 @@ function restoreBadge(id) {
 }
 function seqEnableToggle(cb) { const id = cb.dataset.block; seqBlockEl(id).classList.toggle('disabled', !cb.checked); restoreBadge(id); }
 
+// X and Y stay powered for a whole run (#575). The firmware releases them after DEFAULT_STEPPER_TIMEOUT_SEC without a
+// move (DISABLE_IDLE_X / _Y), which falls inside every long UV cure, and a motor nudged while it is off can settle one
+// electrical cycle away: 4 full steps, 0.56 mm. M84 S0 switches that timer off and M84 S<n> sets it back; neither moves
+// or releases a motor. Keep the constant equal to DEFAULT_STEPPER_TIMEOUT_SEC (Configuration_adv.h).
+const STEPPER_IDLE_S = 120;
+let seqIdleHeld = false;        // this page's run sent M84 S0 and has not set the timer back
+async function seqHoldXY() {
+  seqIdleHeld = true;           // before the send: a Stop can land between the write and its 'ok'
+  await seqCmd('M84 S0', true, 240000);   // the run's first step, so its wait also covers a manual G28 still running
+}
+// Fire-and-forget from seqEnd(), after a Stop's M410 and the UV block's lamp-off.
+function seqReleaseXY() {
+  if (!seqIdleHeld) return;
+  seqIdleHeld = false;
+  if (isConnected) sendCmd('M84 S' + STEPPER_IDLE_S);
+  else logInfo('Sequencer: the link is gone, so the X and Y idle release stays off until the next run ends or the board resets');
+}
+
 function seqBegin() {
   seqRunning = true; seqAbort = false; seqFaultReason = null; seqNothingRan = false;
   document.getElementById('seqRunAllBtn').disabled = true;
@@ -3267,6 +3292,7 @@ function seqEnd(statusHtml) {
   // The poll the run paused comes back only while connected, and never on top of one already running (#188); setConnected(true) restores it after a reconnect.
   if (seqAutoReportWasOn && isConnected && !autoReportInterval && document.getElementById('autoReport').checked) autoReportInterval = setInterval(autoReportTick, 1000);
   if (statusHtml) seqSetStatus(statusHtml);
+  seqReleaseXY();
 }
 // quickstopSent: the panel's Stop button, whose M410 the bridge already wrote (#218).
 function seqStop(quickstopSent) {
@@ -3341,6 +3367,7 @@ async function seqRunBlock(id) {
   if (id === 'syringe') rlEvent('warn.incomplete', { what: 'running Syringe' });
   rlEvent('block.begin', { block: id, mode: 'single' });
   try {
+    await seqHoldXY();
     await blk.run();
     rlEvent('block.end', { block: id, mode: 'single' });
     await rlHoldPoint('single', { blocks: [id] });   // a requested Hold / Break takes effect here
@@ -3383,6 +3410,7 @@ async function seqRunAll() {
   rlEvent('warn.incomplete', { what: 'Run All' });
   rlEvent('run.begin', { cycles: infinite ? 0 : cycles, blocks: blockIds });
   try {
+    await seqHoldXY();
     let cycle = 0, prev = null;   // prev: the block that just finished (a Hold / Break may apply after it)
     while (!seqAbort && (infinite || cycle < cycles)) {
       cycle++;
@@ -4342,6 +4370,18 @@ function stampGuard(liftZ, pressZ, approachZ) {
   if (!(liftZ < pressZ)) throw new Error('post-press lift Z ' + liftZ + ' mm is not above the press Z (' + pressZ + ' mm) — smaller Z is higher; the lift must be less than the press depth');
   if (!(liftZ < approachZ)) throw new Error('post-press lift Z ' + liftZ + ' mm is not above the approach Z (' + approachZ + ' mm) — smaller Z is higher; the lift must be less than the approach');
 }
+// X or Y homed but no longer trusted was released since its home (the idle timer between two runs, M18 / M84), and can
+// stand up to 0.56 mm off (#575). A warning only: the operator decides. Firmware without M756 is not checked.
+async function stampReleasedCheck() {
+  if (homeReport === 'no') return;
+  const seq = homeReportSeq;
+  await seqCmd(HOME_REPORT_CMD);
+  if (homeReportSeq === seq) return;
+  if (!['X', 'Y'].some(a => homeReportLast.homed[a] && !homeReportLast.trusted[a])) return;
+  const msg = 'X or Y was released since the last home; the electrode can land up to 0.56 mm off. Send G28 first if registration matters.';
+  logErr('Stamp: ' + msg);
+  showToast(msg, 'warn');
+}
 async function runStampBlock() {
   const pressZ = numv('stampForce', 167), approachZ = numv('stApproachZ', 150);
   const liftZ = numv('stampLiftZ', 75);   // post-press clearance: absolute Z that clears the spincoater (smaller Z = higher)
@@ -4353,6 +4393,7 @@ async function runStampBlock() {
   const xyF = Math.round(numv('stXYF', 24000)), zF = Math.round(numv('stZF', 3000)), pF = Math.round(numv('stPF', 300));
   const grabDelay = numv('stampGrabDelay', 0), hold = numv('stampHold', 0);
   const spinX = numv('stSX', 111), spinY = numv('stSY', 23), disX = numv('stDX', 674), disZ = numv('stDZ', 15);
+  await stampReleasedCheck();
   await headUp(safeZ, zF);   // before the alternating side is consumed: no position in the M114 reply refuses the run
   const side = stampResolveSide();
   const pickX = side === 'left' ? numv('stLX', 607) : numv('stRX', 747);

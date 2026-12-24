@@ -18,7 +18,7 @@
 // timers), so one row in ui/tests/run.mjs covers both.
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { loadUI } from './harness.mjs';
+import { loadUI, insideHold } from './harness.mjs';
 
 const FILES = process.argv.slice(2);
 if (FILES.length > 1) {
@@ -136,7 +136,7 @@ async function runBlock(id, opts, during, after = 20) {
   await waitFor(() => !ev('seqRunning'), 10000);
   await sleep(after);                    // let the fake answer what is still owed
   stopMarlin();
-  return [...wire];
+  return insideHold([...wire]);
 }
 // Run a manual function (Start Spin) against the fake Marlin until the wire is quiet.
 async function runManual(fn, opts) {
@@ -379,7 +379,7 @@ async function runAll(blocks, opts, lidBefore) {
   await waitFor(() => !ev('seqRunning'), 20000);
   await sleep(20);
   stopMarlin();
-  return [...wire];
+  return insideHold([...wire]);
 }
 for (const [blocks, lidBefore] of [[['syringe', 'spin', 'uv', 'stamp'], OPEN], [['syringe', 'spin', 'uv', 'stamp'], null],
                                    [['homing', 'syringe', 'spin', 'uv', 'stamp'], CLOSE], [['syringe', 'spin', 'stamp'], OPEN]]) {

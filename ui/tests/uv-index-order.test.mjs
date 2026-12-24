@@ -19,7 +19,7 @@
 // timers), so one row in ui/tests/run.mjs covers both.
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { loadUI } from './harness.mjs';
+import { loadUI, insideHold } from './harness.mjs';
 
 const FILES = process.argv.slice(2);
 if (FILES.length > 1) {
@@ -106,7 +106,7 @@ async function runUv(opts, during) {
   for (let i = 0; i < 1500 && ev('seqRunning'); i++) await sleep(5);
   stopMarlin();
   await sleep(10);
-  return [...wire];
+  return insideHold([...wire]);
 }
 const waitFor = async (pred, ms = 3000) => { for (let i = 0; i < ms / 5 && !pred(); i++) await sleep(5); return pred(); };
 
@@ -129,7 +129,7 @@ setUp({ index: true, argon: true });
   ok('nothing was sent while the M752 ran (the lid waits for its ok)', heldQuiet === true, wire);
   const on = rl.find(e => e.k === 'uv.on'), off = rl.find(e => e.k === 'uv.off');
   ok("Run Log: uv.on after the lamp-on's ok, uv.off after the lamp-off's ok and before the M752 went out",
-     on && off && on.at === cmds.indexOf(LAMP_ON) + 1 && off.at === cmds.lastIndexOf(LAMP_OFF) + 1 && off.at <= cmds.indexOf('M752') && !off.d.aborted,
+     on && off && on.at === wire.indexOf(LAMP_ON) + 1 && off.at === wire.lastIndexOf(LAMP_OFF) + 1 && off.at <= wire.indexOf('M752') && !off.d.aborted,
      rl.filter(e => /^uv\./.test(e.k)));
   const w = waits.find(x => x.label === 'M752');
   ok('the M752 step allows at least the ~95 s worst case (first-use boot + index search, #80 included)', w && w.ms >= 95000, w);

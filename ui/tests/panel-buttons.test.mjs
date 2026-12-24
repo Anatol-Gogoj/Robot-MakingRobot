@@ -6,7 +6,7 @@
 // (pi-panel/test_rmr_bridge.py); this test covers what a page does with it.
 //
 //   node ui/tests/panel-buttons.test.mjs ui/RMR_Controller.html ui/RMR_Touch.html
-import { loadUI } from './harness.mjs';
+import { loadUI, HOLD, RELEASE } from './harness.mjs';
 
 let fails = 0;
 const ok = (n, c, got) => { console.log((c ? '  PASS  ' : '  FAIL  ') + n + (c ? '' : `   [got ${JSON.stringify(got)}]`)); if (!c) fails++; };
@@ -63,6 +63,8 @@ for (const FILE of process.argv.slice(2)) {
     ev('seqSetHomed')(true, 'test');
     ev('seqRunBlock')('uv');
     await flush();
+    ok('setup: X and Y are held first (#575)', wire.at(-1) === HOLD, wire.at(-1));
+    rx('ok'); await flush();
     ok('setup: the lamp is turned off first (#567)', wire.at(-1) === 'M42 P4 S0', wire.at(-1));
     rx('ok'); await until(() => wire.at(-1) === 'M42 P4 S1');
     const n = wire.length;

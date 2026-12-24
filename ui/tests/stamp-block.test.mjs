@@ -56,7 +56,7 @@ setSide('left');
 {
   const r = await drive('runStampBlock');
   ok('left-only run completed', r.done && !r.err, r.err && r.err.message);
-  const head = ['G90', 'M114', 'G1 Z0 F3000', 'M400', 'G1 B0 F' + el('syrPosFeed').value, 'G1 X607 F24000', 'G1 Y143 F24000', 'M400', 'M280 P0 S170',
+  const head = ['M756', 'G90', 'M114', 'G1 Z0 F3000', 'M400', 'G1 B0 F' + el('syrPosFeed').value, 'G1 X607 F24000', 'G1 Y143 F24000', 'M400', 'M280 P0 S170',
                 'M400', 'G1 Z41 F3000', 'M400', 'M280 P0 S90',
                 'G1 Z0 F3000', 'G1 Y0 F24000', 'G1 X111 F24000', 'G1 Y23 F24000', 'G1 Z150 F3000', 'G1 Z167 F300', 'M400',
                 'G90', 'G1 Z75.000 F3000', 'G1 Y0 F24000', 'G1 Z0 F3000'];

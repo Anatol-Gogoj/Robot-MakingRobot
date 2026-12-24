@@ -19,7 +19,7 @@ import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { readFileSync } from 'fs';
 import { dirname, join } from 'path';
-import { loadUI } from './harness.mjs';
+import { loadUI, insideHold } from './harness.mjs';
 
 const FILES = process.argv.slice(2);
 if (FILES.length > 1) {
@@ -147,7 +147,7 @@ async function block(id, during) {
   if (during) await during();
   await waitFor(() => !ev('seqRunning'), 10000);
   await sleep(20);
-  return [...wire];
+  return insideHold([...wire]);
 }
 async function quiet() { let n = -1; for (let i = 0; i < 100 && n !== wire.length; i++) { n = wire.length; await sleep(30); } return [...wire]; }
 
@@ -353,7 +353,7 @@ ev('relayCmd')('uv', 1); await quiet(); wire.length = 0; answered = 0;
   el('uvLid').checked = false;
   const c = await block('uv');
   clearInterval(seen);
-  ok('a lamp left on by hand: turned off first, dark for 200 ms, then the cure', c.join(' | ') === 'M42 P4 S0 | M42 P4 S1 | M42 P4 S0' && at[1] - at[0] >= 180, [c, at]);
+  ok('a lamp left on by hand: turned off first, dark for 200 ms, then the cure', c.join(' | ') === 'M42 P4 S0 | M42 P4 S1 | M42 P4 S0' && at[2] - at[1] >= 180   /* wire index 0 is the X and Y hold */, [c, at]);
   ok('and the ON button does not stay highlighted', !lit(UV_ON) && lit(UV_OFF), [lit(UV_ON), lit(UV_OFF)]);
 }
 // An ON that waits behind the command that turned the lamp off lights it again.
@@ -495,7 +495,7 @@ for (const [id, v, re] of [['seqSpinRPM', '3000', /limit of 1500 RPM/], ['uvTime
 fresh({ zHomed: false, lid: 93 }); ev('seqSetHomed')(false, 'test');
 if (el('homeSpin')) el('homeSpin').checked = false;
 await ev('seqRunAll')();
-ok('after a reset, a Run All that starts with the Homing block completes', !/Error:/.test(status()) && wire[0] === 'G28' && !has(/refused/), [status(), msgs.filter(x => x.err)]);
+ok('after a reset, a Run All that starts with the Homing block completes', !/Error:/.test(status()) && insideHold([...wire])[0] === 'G28' && !has(/refused/), [status(), msgs.filter(x => x.err)]);
 ok('it spun and cured under a closed lid, and never opened the lid over a lit lamp',
    fw.trail.join(', ') === Array(3).fill('lid 115, spin 1000, lid 30, lamp 0, lid 115, lamp 1, lamp 0, lid 30').join(', '), fw.trail);   // the device above has 3 layers
 ok('the head ends at the top, so the next cycle is not refused', fw.z <= 0.5, fw.z);

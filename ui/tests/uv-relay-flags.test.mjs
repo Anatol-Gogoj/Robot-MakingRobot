@@ -19,7 +19,7 @@
 // timers), so one row in ui/tests/run.mjs covers both.
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { loadUI } from './harness.mjs';
+import { loadUI, HOLD, RELEASE } from './harness.mjs';
 
 const FILES = process.argv.slice(2);
 if (FILES.length > 1) {
@@ -114,8 +114,8 @@ async function fresh({ argon, cure = 30, shortM42 = false }) {
   ev('seqRunBlock')('uv');
   // The block first turns the lamp off (#567), so every cure starts from a dark lamp. Answer that
   // step and take it off the wire: the cases below are about the ONs that follow it.
-  const d = await pumpTo(LAMP_OFF);
-  if (d !== 0 || wire.length !== 1) ok('the block starts with the lamp-off alone', false, wire);
+  const d = await pumpTo(LAMP_OFF);   // answers the X and Y hold ahead of it (#575)
+  if (d !== 1 || wire.length !== 2 || wire[0] !== HOLD) ok('the run starts with the hold, then the lamp-off', false, wire);
   answer(d);
   wire.length = 0; answered = 0; echoed.clear();
 }
@@ -133,12 +133,12 @@ for (const [tag, bridgeOn, echoFirst] of PATHS) {
   if (echoFirst) echo(i);
   ev('seqStop')();
   await until(() => !ev('seqRunning'));
-  ok(tag + ': Stop sent M410, then the lamp-off', same(wire.slice(i + 1), ['M410', LAMP_OFF]), wire.slice(i + 1));
+  ok(tag + ': Stop sent M410, then the lamp-off, then the release', same(wire.slice(i + 1), ['M410', LAMP_OFF, RELEASE]), wire.slice(i + 1));
   ok(tag + ': the run reads Stopped', ev('seqRunning') === false && /Stopped/.test(status()), status());
   await drainLate();   // the lamp-on's 'ok' comes after all, then the others'
   ok(tag + ": the Run Log has no uv.on or uv.off, even once the lamp-on's late 'ok' came", uvEvents().length === 0, uvEvents());
   ok(tag + ': no layer row holds a cure', layers().every(r => !r.cure.onAt), layers().map(r => r.cure));
-  ok(tag + ': nothing more was sent after the late answers', same(wire.slice(i + 1), ['M410', LAMP_OFF]), wire.slice(i + 1));
+  ok(tag + ': nothing more was sent after the late answers', same(wire.slice(i + 1), ['M410', LAMP_OFF, RELEASE]), wire.slice(i + 1));
 }
 
 // == 2: a Stop between the argon-open write and its 'ok' ==
@@ -151,7 +151,7 @@ for (const [tag, bridgeOn, echoFirst] of PATHS) {
   if (echoFirst) echo(i);
   ev('seqStop')();
   await until(() => !ev('seqRunning'));
-  ok(tag + ': Stop sent M410, then the argon-close', same(wire.slice(i + 1), ['M410', AR_CLOSE]), wire.slice(i + 1));
+  ok(tag + ': Stop sent M410, then the argon-close, then the release', same(wire.slice(i + 1), ['M410', AR_CLOSE, RELEASE]), wire.slice(i + 1));
   ok(tag + ': no lamp command went out', !wire.includes(LAMP_ON) && !wire.includes(LAMP_OFF), wire);
   await drainLate();
   ok(tag + ': the Run Log has no uv.on or uv.off', uvEvents().length === 0, uvEvents());
@@ -164,8 +164,8 @@ for (const [tag, bridgeOn] of PATHS.slice(0, 2)) {
   useBridge(bridgeOn);
   await fresh({ argon: true, cure: 0.1 });
   await pumpAll();
-  ok(path + ': order: argon open, lamp on, lamp off, argon close; nothing after',
-     same([...wire], [AR_OPEN, LAMP_ON, LAMP_OFF, AR_CLOSE]), wire);
+  ok(path + ': order: argon open, lamp on, lamp off, argon close, release; nothing after',
+     same([...wire], [AR_OPEN, LAMP_ON, LAMP_OFF, AR_CLOSE, RELEASE]), wire);
   ok(path + ': exactly one lamp-off and one argon-close',
      wire.filter(c => c === LAMP_OFF).length === 1 && wire.filter(c => c === AR_CLOSE).length === 1, wire);
   ok(path + ': the block completed', ev('seqRunning') === false && /UV<\/b> complete/.test(status()), status());
@@ -204,7 +204,7 @@ for (const [tag, bridgeOn] of PATHS.slice(0, 2)) {
   echo(i);   // the write reached the board; its 'ok' is lost
   await until(() => !ev('seqRunning'));
   ok(path + ': the run failed on the timeout', ev('seqRunning') === false && /no "ok" for "M42 P4 S1"/.test(status()), status());
-  ok(path + ': the lamp-off went out after the timeout', same(wire.slice(i + 1), [LAMP_OFF]), wire.slice(i + 1));
+  ok(path + ': the lamp-off went out after the timeout', same(wire.slice(i + 1), [LAMP_OFF, RELEASE]), wire.slice(i + 1));
   ok(path + ': the Run Log records no cure', uvEvents().length === 0, uvEvents());
 }
 
@@ -219,7 +219,7 @@ for (const [tag, bridgeOn] of PATHS.slice(0, 2)) {
   rx('echo:MOTOR POWER LOST');   // the firmware cleared its queue: the lamp-on's 'ok' will not come
   await until(() => !ev('seqRunning'));
   ok(path + ': MOTOR POWER LOST: the run failed', ev('seqRunning') === false && /MOTOR POWER LOST/.test(status()), status());
-  ok(path + ': MOTOR POWER LOST: the lamp-off went out', same(wire.slice(i + 1), [LAMP_OFF]), wire.slice(i + 1));
+  ok(path + ': MOTOR POWER LOST: the lamp-off went out', same(wire.slice(i + 1), [LAMP_OFF, RELEASE]), wire.slice(i + 1));
   ok(path + ': MOTOR POWER LOST: the Run Log records no cure', uvEvents().length === 0, uvEvents());
 
   await fresh({ argon: false });
@@ -227,7 +227,7 @@ for (const [tag, bridgeOn] of PATHS.slice(0, 2)) {
   answer(answered++, 'echo:UV inhibited: lid open (interlock)');   // refused, then its 'ok'
   await until(() => !ev('seqRunning'));
   ok(path + ': interlock refusal: the run failed with the refusal', ev('seqRunning') === false && /lid interlock refused UV/.test(status()), status());
-  ok(path + ': interlock refusal: a lamp-off still went out', same(wire.slice(j + 1), [LAMP_OFF]), wire.slice(j + 1));
+  ok(path + ': interlock refusal: a lamp-off still went out', same(wire.slice(j + 1), [LAMP_OFF, RELEASE]), wire.slice(j + 1));
   ok(path + ': interlock refusal: the Run Log records no cure', uvEvents().length === 0, uvEvents());
 }
 
@@ -243,7 +243,7 @@ for (const [tag, bridgeOn, echoFirst] of PATHS) {
   if (echoFirst) echo(i);
   ev('seqStop')();
   await until(() => !ev('seqRunning'));
-  ok(tag + ': Stop sent M410, the lamp-off again, then the argon-close', same(wire.slice(i + 1), ['M410', LAMP_OFF, AR_CLOSE]), wire.slice(i + 1));
+  ok(tag + ': Stop sent M410, the lamp-off again, the argon-close, then the release', same(wire.slice(i + 1), ['M410', LAMP_OFF, AR_CLOSE, RELEASE]), wire.slice(i + 1));
   await drainLate();
   ok(tag + ': the Run Log has the uv.on and one uv.off, aborted',
      same(uvEvents().map(e => e.k), ['uv.on', 'uv.off']) && uvEvents()[1].d.aborted === true, uvEvents());

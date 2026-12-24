@@ -317,7 +317,7 @@ for (const [name, fn] of Object.entries(blocks)) {
   let e1 = null;
   if (fn) { ev('seqBegin')(); await ev(fn)(false).catch(e => { e1 = e.message; }); ev('seqEnd')(''); }
   else { ev('syrLower')(); await idle(); e1 = msgs.filter(x => x.err).map(x => x.m)[0] || null; }
-  ok(`${name}: no position in the M114 reply, nothing moves`, /no X, Y and Z position/.test(e1 || '') && same(gcode(), ['G90', 'M114']) && ev('stampAltNext') === before, [e1, gcode()]);
+  ok(`${name}: no position in the M114 reply, nothing moves`, /no X, Y and Z position/.test(e1 || '') && same(gcode(), /^Stamp/.test(name) ? ['M756', 'G90', 'M114'] : ['G90', 'M114']) && ev('stampAltNext') === before, [e1, gcode()]);
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');

@@ -19,7 +19,7 @@ import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { readFileSync } from 'fs';
 import { dirname, join } from 'path';
-import { loadUI } from './harness.mjs';
+import { loadUI, insideHold } from './harness.mjs';
 
 const FILES = process.argv.slice(2);
 if (FILES.length > 1) {
@@ -127,7 +127,7 @@ const onlyWarned = re => fault() === '' && ev('progRunning') === true && toast.s
 async function block(id) {
   ev('seqRunBlock')(id);
   await waitFor(() => !ev('seqRunning'), 10000); await sleep(20);
-  return [...wire];
+  return insideHold([...wire]);
 }
 async function quiet() { let n = -1; for (let i = 0; i < 100 && n !== wire.length; i++) { n = wire.length; await sleep(30); } return [...wire]; }
 async function program(...lines) { el('progTextarea').value = lines.join('\n'); ev('progRun')(); return quiet(); }

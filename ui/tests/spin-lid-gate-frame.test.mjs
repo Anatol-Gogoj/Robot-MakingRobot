@@ -24,7 +24,7 @@ import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { readFileSync } from 'fs';
 import { dirname, join } from 'path';
-import { loadUI } from './harness.mjs';
+import { loadUI, insideHold } from './harness.mjs';
 
 const FILES = process.argv.slice(2);
 if (FILES.length > 1) {
@@ -109,7 +109,7 @@ async function runBlock(id, opts) {
   await waitFor(() => !ev('seqRunning'), 10000);
   await sleep(20);
   stopMarlin();
-  return [...wire];
+  return insideHold([...wire]);
 }
 async function runManual(fn, opts) {
   reset();
@@ -163,7 +163,7 @@ el('uvLidClose').value = '100';
   const cmds = await runBlock('spin');
   ok('M400, M280 P1 S100 T800, then the M750', cmds.length === 3 && cmds[0] === 'M400' && cmds[1] === 'M280 P1 S100 T800' && /^M750 S1000\b/.test(cmds[2]), cmds);
   ok('the lid is not reopened after the refusal', !cmds.slice(2).some(c => /^M280 P1/.test(c)), cmds);
-  ok('the low angle was warned before anything was sent', msgs.some(x => x.err && x.at === 0 && /below the firmware's closed threshold of 110 deg/.test(x.m)), msgs);
+  ok('the low angle was warned before anything but the X and Y hold was sent', msgs.some(x => x.err && x.at === 1 && /below the firmware's closed threshold of 110 deg/.test(x.m)), msgs);
   ok('the block failed', ev('seqRunning') === false && /Error:/.test(status()), status());
   ok('it says the spin was refused before it started and the chuck did not turn',
      /refused the spin before it started \(ERR: SPIN_LID_OPEN\)/.test(status()) && /chuck did not turn/.test(status()), status());

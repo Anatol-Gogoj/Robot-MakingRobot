@@ -19,7 +19,7 @@
 //     answers every M756, so the query's own 'ok' advances nothing.
 //
 //   node ui/tests/home-report.test.mjs ui/RMR_Controller.html ui/RMR_Touch.html
-import { loadUI } from './harness.mjs';
+import { loadUI, HOLD, RELEASE } from './harness.mjs';
 
 let fails = 0;
 const ok = (n, c, got) => { console.log((c ? '  PASS  ' : '  FAIL  ') + n + (c ? '' : `   [got ${JSON.stringify(got)}]`)); if (!c) fails++; };
@@ -246,9 +246,9 @@ for (const FILE of process.argv.slice(2)) {
     const stop = fakeMarlin({ h: new Set(), t: new Set() });
     ev('seqRunBlock')('homing');
     for (let i = 0; i < 2000 && ev('seqRunning'); i++) await sleep(2);
-    stop(); await sleep(5);
+    await sleep(5); stop(); await sleep(5);   // the RELEASE goes out as the run ends
     const g = wire.filter(w => w[0] !== '{');
-    ok('Homing block: G28, then the query, then the marker', JSON.stringify(g) === JSON.stringify(['G28', 'M756', 'M118 RMR:HOMED_ALL']), g);
+    ok('Homing block: G28, then the query, then the marker', JSON.stringify(g) === JSON.stringify([HOLD, 'G28', 'M756', 'M118 RMR:HOMED_ALL', RELEASE]), g);
     ok('Homing block: completed, homed, C not homed, nothing owed', ev('seqRunning') === false && /Homing<\/b> complete/.test(String(el('seqStatus').innerHTML)) &&
        homed() === true && cState() === 'no' && ledger().length === 0, [String(el('seqStatus').innerHTML), homed(), cState(), ledger()]);
   }
