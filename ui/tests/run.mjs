@@ -18,6 +18,7 @@ const f = name => join(root, name);
 
 const CONTROLLER = f('RMR_Controller.html');
 const TOUCH = f('RMR_Touch.html');
+const RUN_PLAN = f('src/run_plan.js');
 
 const checks = [
   { issue: '—',   name: 'syntax: RMR_Controller.html',  script: 'syntax-check.mjs',                 args: [CONTROLLER], needs: [CONTROLLER] },
@@ -30,6 +31,7 @@ const checks = [
   { issue: '—',   name: 'run log: Controller',          script: 'runlog.test.mjs',                  args: [CONTROLLER], needs: [CONTROLLER] },
   { issue: '—',   name: 'run log: Touch',               script: 'runlog.test.mjs',                  args: [TOUCH],      needs: [TOUCH] },
   { issue: '—',   name: 'run log: shared block in sync', script: 'runlog-sync.test.mjs',             args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#566', name: 'device presets and run plan', script: 'run-plan.test.mjs',                   args: [RUN_PLAN, CONTROLLER, TOUCH], needs: [RUN_PLAN, CONTROLLER, TOUCH] },
   { issue: '—',   name: 'syringe dose: Controller',      script: 'syringe-dose.test.mjs',            args: [CONTROLLER], needs: [CONTROLLER] },
   { issue: '—',   name: 'syringe dose: Touch',           script: 'syringe-dose.test.mjs',            args: [TOUCH],      needs: [TOUCH] },
   { issue: '—',   name: 'stamp block: Controller',       script: 'stamp-block.test.mjs',             args: [CONTROLLER], needs: [CONTROLLER] },
