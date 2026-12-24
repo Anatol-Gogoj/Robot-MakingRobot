@@ -1726,6 +1726,7 @@ function handleWSMessage(data) {
         lidTrackTx(m.cmd);     // the lid angle it commanded, whoever sent it (#191)
         if (!ownEcho) kpTrackTx(m.cmd);   // another sender's write, for the keep-out mirror; this page's own went in at sending (#285)
         if (!ownEcho) seqHoldAgain(m.cmd);   // another page's run ended during this one (#575)
+        if (!ownEcho) stopTrackTx(m.cmd);    // another sender's Stop (#594)
       } else if (m._rmr === 'status') {
         bridgeCaps = Array.isArray(m.caps) ? m.caps : [];   // what this bridge reads from a page (#218)
         panelStateSync(true);
@@ -2087,8 +2088,8 @@ function okLedgerAdd(cmd, onOk, own = true) {
 // An 'ok' off the wire: it belongs to the oldest unanswered command.
 function okLedgerOk() {
   const e = okLedger.shift();
-  if (e && isCHomeCmd(e.cmd)) seqSetCHome('homed', e.cmd + ' complete');   // G28 answers only once homing is done
-  if (e) towerHomeAxes(e.cmd).forEach(a => towerSet(a, 'homed', e.cmd + ' complete'));   // a stack count (M758) is owed (#393)
+  if (e && !e.skipped && isCHomeCmd(e.cmd)) seqSetCHome('homed', e.cmd + ' complete');   // G28 answers only once homing is done
+  if (e && !e.skipped) towerHomeAxes(e.cmd).forEach(a => towerSet(a, 'homed', e.cmd + ' complete'));   // a stack count (M758) is owed (#393)
   if (e && homeEventCmd(e.cmd)) homeQuery(null, towerHomeAxes(e.cmd).length > 0);   // the firmware's own bits now (#290); the beams after a tower home (#394)
   if (e && e.onOk) e.onOk();
 }
@@ -2150,6 +2151,7 @@ async function sendCmd(cmd, opts) {
   if (syringe) { syringeRefusedUi(syringe, cmd); return; }
   const tracked = !!(opts && opts.tracked);
   const onOk = (opts && opts.onOk) || null;
+  stopTrackTx(cmd);   // an M410 typed here cuts this page's own run short too (#594)
   let unsent = null;   // ledger entries whose bytes are not out yet
   try {
     if (useWS) {
@@ -2671,10 +2673,11 @@ async function spinStart() {
     const low = lidCloseLowMsg();
     if (low) logErr('Spin: ' + low);
     logInfo('Spin: closing the lid first (' + spinCmdRpm(cmd) + ' RPM is above ' + SPIN_LID_RPM + '); Start Spin does not reopen it');
-    const refusals = lidRefusals;
+    const refusals = lidRefusals, stops = stopsSeen;
     sendCmd('M400');
     await new Promise(resolve => sendCmd('M280 P1 S' + lid.closed + ' T' + lid.ms, { onOk: resolve }));
     if (lidRefusals !== refusals) { logErr('Spin: not started, the firmware refused the lid move (#567)'); return; }
+    if (stopsSeen !== stops) { logErr('Spin: not started, a Stop (M410) came while the lid closed'); return; }   // #594
   }
   spinTargetRPM = parseInt(rpm);
   sendCmd(cmd);
@@ -3271,6 +3274,7 @@ function homedTrackTx(cmd) {
 // 'Unknown command' echo or a plain M118 do not clear a relay highlight.
 function homedTrackRx(line) {
   kpTrackRx(line);   // the keep-out mirror's position model (#285)
+  if (/^echo:Skipped after Stop: /.test(line)) { skippedAfterStopRx(line); return; }   // first: it quotes a command (#594)
   const rep = homeReportParse(line);
   if (rep) { homeReportRx(rep); return; }
   if (/^echo:Unknown command: "M756(?!\d)/.test(line)) {   // older firmware: keep the inferred rules (#290)
@@ -3368,6 +3372,29 @@ function lidLeftAtRx(line) {
   if (!m) return;
   if (okLedger.slice(1).some(e => /^\s*(G28(?!\d)|M280\s*P1(?!\d))/i.test(e.cmd))) return;
   lidLastDeg = +m[1] === LID_RESET_DEG ? null : +m[1];
+}
+// A Stop (M410) came after this command was sent and before it ran, so the firmware skipped it (gcode.cpp, #594; claude.md
+// gotcha 27): "Skipped after Stop: <command>", for a G28 and a lid command with "; lid left at <n> deg". Its 'ok' still
+// comes. The oldest ledger entry is the skipped command: it homed no C and no tower, whoever sent it. Its sender's step or
+// program fails here, before that 'ok'; other pages only warn.
+function skippedAfterStopRx(line) {
+  const cmd = line.replace(/^echo:Skipped after Stop: /, '').replace(/; lid left at -?\d+ deg$/, '').trim();
+  lidLeftAtRx(line);
+  if (okLedger.length) okLedger[0].skipped = true;
+  if (isFullHomeCmd(cmd)) zCrashSkipMarker = true;   // the marker behind it still prints and must not unlock
+  const what = '"' + cmd + '" was sent before a Stop (M410), so the firmware skipped it';
+  if (!refusedIsOwn()) {
+    logInfo("Another client's command: " + what);
+    showToast("Another client's command skipped after a Stop: " + cmd, 'warn');
+    return;
+  }
+  // This page's relay button marked a lamp or valve ON that never ran. What it was before is not known: mark neither.
+  const pin = /^M42(?!\d).*P *(\d+)/.exec(cmd);
+  if (pin) ['uv', 'sol'].forEach(r => { if (+pin[1] === FIRMWARE_RELAY_PIN[r] && !okLedger.slice(1).some(e => /^\s*M42(?!\d)/.test(e.cmd) && new RegExp('P *' + pin[1] + '(?!\\d)').test(e.cmd))) relayPinMark(r, +pin[1], null); });
+  logErr('Stop: ' + what);
+  showToast('Skipped after the Stop: ' + cmd, 'warn');
+  if (!seqAbort) seqFault(what, true);
+  if (progRunning) { logErr('Program halted: ' + what); progStop(); }
 }
 // The firmware refused an M280 P1: the head is low, Z is not homed or a Z crash is latched (#567), there is no motor power
 // (#569), or, for an opening, the chuck still turns after 30 s, a Stop came during that wait, or the chuck's speed was lost
@@ -3669,15 +3696,31 @@ function seqEnd(statusHtml) {
   seqReleaseXY();
 }
 
-// quickstopSent: the panel's Stop button, whose M410 the bridge already wrote (#218).
+// quickstopSent: an M410 is on the port already, from the panel's Stop button (#218) or another sender (#594).
 function seqStop(quickstopSent) {
   if (!seqRunning) return;
   seqAbort = true;
   rlEvent('seq.stop', {});
   if (seqWaiter) { const w = seqWaiter; seqWaiter = null; w.reject(new Error('aborted')); }
   if (quickstopSent !== true) sendCmd('M410');   // real-time quickstop: aborts in-progress moves AND a running spincoater spin
-  logInfo('Sequencer: STOP — ' + (quickstopSent === true ? 'the panel button sent' : 'sent') + ' M410 (quickstop). Use E-STOP (M112) for a full halt.');
+  logInfo('Sequencer: STOP — ' + (quickstopSent === true ? 'another sender sent' : 'sent') + ' M410 (quickstop). Use E-STOP (M112) for a full halt.');
   seqSetStatus('<b>Stopping…</b>');
+}
+
+// An M410 written to the port by anything but this page's own Stop: another page, a panel button, a console. It cut this
+// page's move short too, so the next step would start from the wrong place: stop the run and the program, and send no second
+// M410 (#594). Called for other senders at the bridge's echo and for this page's writes in sendCmd(); seqStop() has set
+// seqAbort before its own M410, so that one changes nothing here.
+let stopsSeen = 0;   // spinStart() compares it across its lid move
+function stopTrackTx(cmd) {
+  if (!String(cmd || '').split(/[\r\n]/).some(l => /^\s*(N\d+\s*)?M410(?!\d)/.test(l))) return;
+  stopsSeen++;
+  const was = [];
+  if (seqRunning && !seqAbort) { seqStop(true); was.push('the sequencer'); }
+  if (progRunning) { progStop(); was.push('the program'); }
+  if (!was.length) return;
+  logInfo('Stop (M410) seen on the port: stopped ' + was.join(' and '));
+  showToast('Stopped: an M410 was sent to the machine', 'warn');
 }
 
 // Operator panel buttons (#218), forwarded by the Pi bridge. Stop reaches every page: each stops
@@ -3692,9 +3735,9 @@ function rlHoldOpen() {
 function panelButton(action, cmd) {
   if (action === 'stop') {
     const was = [];
-    if (seqRunning) { seqStop(cmd === 'M410'); was.push('the sequencer'); }
+    if (seqRunning && !seqAbort) { seqStop(cmd === 'M410'); was.push('the sequencer'); }   // the M410's own echo may have done it already (#594)
     if (progRunning) { progStop(); was.push('the program'); }
-    logInfo('Panel Stop: ' + (was.length ? 'stopped ' + was.join(' and ') : 'nothing was running') + (cmd ? ' (the button sent ' + cmd + ')' : ''));
+    logInfo('Panel Stop: ' + (was.length ? 'stopped ' + was.join(' and ') : 'nothing was running any more') + (cmd ? ' (the button sent ' + cmd + ')' : ''));
     if (was.length) showToast('Stopped by the panel button', 'warn');
     return;
   }
@@ -4220,7 +4263,7 @@ function kpTrackRx(line) {
   if (line === 'start') {   // Marlin boots in G90, with no shift, no home offset and the soft endstops on
     kpForget(); kpRel = false; kpShift.clear(); kpHomeOffset = false; kpNoClamp = false; return;
   }
-  if (/MOTOR POWER LOST|Z CRASH STOP|Move refused|Home refused|^Error:/.test(line)) { kpForget(); return; }
+  if (/MOTOR POWER LOST|Z CRASH STOP|Move refused|Home refused|^echo:Skipped after Stop|^Error:/.test(line)) { kpForget(); return; }
   const m = line.match(/^X:(-?[\d.]+)\s+Y:(-?[\d.]+)\s+Z:(-?[\d.]+)\s+A:-?[\d.]+\s+B:(-?[\d.]+)/);
   if (!m) return;
   // A move or home written after the M114 is still owed its 'ok', and the report predates it.

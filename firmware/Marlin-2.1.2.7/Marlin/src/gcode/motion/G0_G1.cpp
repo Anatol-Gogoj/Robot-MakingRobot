@@ -76,6 +76,9 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
     while (planner.is_full()) idle();
   #endif
 
+  // RMR (#594): a Stop (M410) came during that wait, so this line was sent before it.
+  if (skippedAfterStop()) return;
+
   #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
     // RMR (#569): no motor power. Ahead of the re-home refusal, so the operator reads the cause first.
     if (!motor_power::ok()) { SERIAL_ECHO_MSG("Move refused: " RMR_NO_POWER_WHY); return; }

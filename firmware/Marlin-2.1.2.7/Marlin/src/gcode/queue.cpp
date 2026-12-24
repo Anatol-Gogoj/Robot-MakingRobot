@@ -37,6 +37,10 @@ GCodeQueue queue;
 #include "../MarlinCore.h"
 #include "../core/bug_on.h"
 
+#if ENABLED(EMERGENCY_PARSER)
+  #include "../feature/e_parser.h"  // RMR (#594)
+#endif
+
 #if ENABLED(BINARY_FILE_TRANSFER)
   #include "../feature/binary_stream.h"
 #endif
@@ -645,6 +649,15 @@ void GCodeQueue::advance() {
 
   // Return if the G-code buffer is empty
   if (ring_buffer.empty()) {
+    #if ENABLED(EMERGENCY_PARSER)
+      // RMR (#594): no command waits or runs. If no byte and no half line waits either, an M410 line that
+      // has not come up by now is lost, and must not hold back what is sent from here on.
+      emergency_parser.stops.forgetLost([]{
+        for (uint8_t p = 0; p < NUM_SERIAL; ++p)
+          if (serial_data_available(p) || serial_state[p].count) return false;
+        return true;
+      });
+    #endif
     #if ENABLED(BUFFER_MONITORING)
       if (!command_buffer_empty) {
         command_buffer_empty = true;

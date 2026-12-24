@@ -61,6 +61,7 @@ const checks = [
   { issue: '#575', name: 'X and Y held during a run: both pages', script: 'xy-hold.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#398', name: 'override fields match the firmware: both pages', script: 'override-defaults.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#595', name: 'argon lead before the lamp: both pages', script: 'argon-lead.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#594', name: 'commands skipped after a Stop: both pages', script: 'after-stop.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#576', name: 'second lid check before going down: both pages', script: 'lid-recheck.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
 ];
 

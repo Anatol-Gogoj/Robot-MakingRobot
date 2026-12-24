@@ -211,7 +211,7 @@ console.log('\n2b the lid opens only over a stopped chuck (#576)');
 {
   const src = ['rmr_guards.cpp', 'spincoater.cpp'].map(f => readFileSync(join(here, '..', '..', 'firmware', 'Marlin-2.1.2.7', 'Marlin', 'src', 'feature', f), 'utf8')).join('\n');
   // Each piece of a line that the firmware prints around its numbers must be in the source.
-  const pieces = ['": chuck turning at "', '" RPM; waiting up to "', '" s for it to stop before the lid "', '"opens"', '"echo:Lid"',
+  const pieces = ['": chuck turning at "', '": chuck speed lost, last read "', '" RPM"', '"; waiting up to "', '" s for it to stop before the lid "', '"opens"', '"echo:Lid"',
     '"Lid refused: chuck still turning at "', '" RPM after "', '" s; lid left at "',
     '"Lid refused: stopped while waiting for the chuck (M410); lid left at "', '"' + LID_LINES.lost.slice(5) + '"', '"' + LID_LINES.unknown + '"'];
   ok("the lines of this test are the firmware's", pieces.every(p => src.includes(p)), pieces.filter(p => !src.includes(p)));

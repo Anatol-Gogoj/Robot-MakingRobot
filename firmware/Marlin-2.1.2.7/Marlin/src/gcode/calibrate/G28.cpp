@@ -323,6 +323,12 @@ void GcodeSuite::G28() {
     }
   #endif
 
+  // RMR (#594): a Stop (M410) came while this G28 waited for the queued moves. Nothing has moved yet.
+  if (skippedAfterStop()) {
+    TERN_(FULL_REPORT_TO_HOST_FEATURE, set_and_report_grblstate(old_grblstate));
+    return;
+  }
+
   SET_SOFT_ENDSTOP_LOOSE(false);  // Reset a leftover 'loose' motion state
 
   // Disable the leveling matrix before homing
