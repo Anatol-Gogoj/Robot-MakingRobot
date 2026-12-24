@@ -19,7 +19,7 @@ namespace motor_power {
   void task();           // periodic (idle): detect a motor-power drop
   bool ok();             // true = motor power present (the pin itself; debounced and latched with RMR_MOTOR_POWER_REQUIRED)
   bool needs_rehome();   // true = a loss occurred; re-home (G28) required before moving
-  void clear_rehome();   // cleared by G28 once homing restores position
+  void clear_rehome();   // cleared by G28 once X, Y, Z and B are all homed (#404)
   uint16_t loss_count(); // losses seen since reset; G28 compares it across its lid check (#362)
   #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
     void poll();         // ~1 kHz, from Temperature::isr(): sample, debounce, latch a loss

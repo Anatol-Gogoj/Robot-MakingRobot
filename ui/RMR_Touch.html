@@ -832,7 +832,6 @@
   </div>
   <div class="qcmd-dropdown" id="qcmdDropdown">
     <button class="quick-btn" onclick="sendCmd('G28');closeQcmd()">Home All</button>
-    <button class="quick-btn" onclick="sendCmd('G28 X Y B');closeQcmd()">Home XYB</button>
     <button class="quick-btn" onclick="sendCmd('G28 Z');closeQcmd()">Home Z</button>
     <button class="quick-btn" onclick="sendCmd('G28 A');closeQcmd()">Home A</button>
     <button class="quick-btn" onclick="sendCmd('G28 B');closeQcmd()">Home B</button>
@@ -1190,7 +1189,7 @@
       <summary>Homing (G28)</summary>
       <div class="config-body">
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="touch-btn" onclick="sendCmd('G28 X Y B')">Home XYB</button>
+          <button class="touch-btn" onclick="sendCmd('G28')">Home All</button>
           <button class="touch-btn" onclick="sendCmd('G28 Z')">Home Z</button>
           <button class="touch-btn" onclick="sendCmd('G28 A')">Home A (cart. tower)</button>
           <button class="touch-btn" onclick="sendCmd('G28 B')">Home B</button>
@@ -1247,7 +1246,7 @@
     <details class="seq-block" id="seqBlock-homing" open>
       <summary>Homing <span class="seq-badge on" id="badge-homing">enabled</span></summary>
       <div class="seq-body">
-        <p class="seq-hint">All axes runs a bare <b>G28</b> (X Y Z B) &mdash; this unlocks Syringe / UV / Stamp &mdash; or tick individual axes (e.g. <b>G28 Y Z</b>; only X Y Z B together unlock them). X homes only with Y at the rear and the syringe up, so tick Y and B with it. The towers (A, U) home only when named.</p>
+        <p class="seq-hint">All axes runs a bare <b>G28</b> (X Y Z B) &mdash; this unlocks Syringe / UV / Stamp &mdash; or tick individual axes (e.g. <b>G28 Y Z</b>; only X Y Z B together unlock them). X and Y home only with the head up, so tick Z with them, and X only with Y at the rear and the syringe up, so tick Y and B with it. The lid opens only when X Y Z B are all homed. The towers (A, U) home only when named.</p>
         <div class="seq-checks" style="margin-top:10px" id="homeChecks">
           <label class="seq-check checked"><input type="checkbox" id="homeAll" checked onchange="homeAllToggle()"> All axes</label>
           <label class="seq-check"><input type="checkbox" class="home-axis" value="X" disabled> X</label>
@@ -2967,6 +2966,7 @@ function homedTrackRx(line) {
   { const t = /Move refused: ([AU]) not referenced/.exec(line); if (t) { towerNotRefRx(t[1]); return; } }   // #393
   if (/^echo:Lid refused: /.test(line)) { lidRefusedRx(line); return; }        // M280 P1, #567
   if (/^echo:SPIN WARN: G28_LID_HELD\b/.test(line)) { lidLeftAtRx(line); return; }   // a G28 that kept the lid (#362, #567)
+  if (/^echo:G28: lid left at /.test(line)) { lidLeftAtRx(line); return; }   // so did one that leaves X, Y, Z or B unhomed (#404)
   if (/^echo:UV LAMP OFF: /.test(line)) { uvLampOffRx(line); return; }          // #567
   if (/UV inhibited: lid open/.test(line)) { uvRefusedRx(false); return; }
   if (/^echo:UV refused: no motor power/.test(line)) { noPowerLampRx(line); return; }        // #569
@@ -3189,8 +3189,8 @@ function syringeRefusedUi(kind, cmd) {
 //   Z crash ...         (#447) the crash switch still open, or a G28 without Z after a trip. Refused as a whole: Z is
 //                       unhomed, so the flag drops and every page's run faults, and the lid was not moved.
 //   no motor power ...  (#569) refused as a whole, before anything moved. Only the sender's run faults.
-//   X ...               (#568, #545) X stayed where it was: Y not at its rear stop, the syringe not up, or Gripper-B with
-//                       its X switch not moved yet. The other axes homed, so the lid and the C and tower states follow the
+//   X ...               (#568, #545, #593) X stayed where it was: Y not at its rear stop, the syringe not up, or Gripper-B
+//                       with its X switch not moved yet; "X and Y need the head up" means that Y stayed too. The other axes homed, so the lid and the C and tower states follow the
 //                       G28 as usual, and the M756 report after its 'ok' says what is homed. Only the sender's run faults.
 // Returns false for any other line, the storage towers' own refusals (#393) included.
 function homeRefusedRx(line) {

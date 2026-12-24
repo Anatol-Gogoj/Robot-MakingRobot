@@ -62,6 +62,7 @@ const checks = [
   { issue: '#398', name: 'override fields match the firmware: both pages', script: 'override-defaults.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#595', name: 'argon lead before the lamp: both pages', script: 'argon-lead.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#594', name: 'commands skipped after a Stop: both pages', script: 'after-stop.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#593', name: 'G28 with a low head, and the lid it leaves: both pages', script: 'g28-rules.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#576', name: 'second lid check before going down: both pages', script: 'lid-recheck.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
 ];
 

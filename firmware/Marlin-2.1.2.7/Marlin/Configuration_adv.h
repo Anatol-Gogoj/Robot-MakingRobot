@@ -3808,6 +3808,8 @@
  *      echo:SPIN ERR: SPIN_HEAD_LOW -- <why>              M750, M752
  *      echo:Lid refused: <why>; lid left at <n> deg       M280 P1 S<n>
  *      echo:SPIN WARN: G28_LID_HELD: <why>; lid left ...  G28; the other axes still home
+ *    A G28 that homes X or Y asks the same check first (issue #593): X and Y stay where they are, with
+ *      echo:Home refused: X and Y need the head up: <why>
  * 2. UV lamp: turned off before M280 P1 to an angle below LID_CLOSED_MIN_ANGLE and before G28
  *    opens the lid, and after UV_LAMP_MAX_ON_S on, whatever turned it on. The lines, printed only
  *    if the lamp was on:

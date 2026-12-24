@@ -1,0 +1,303 @@
+# Host test of what a G28 may do (issues 404 and 593): compiles, cut out of the firmware as they stand, the head, lid, Y, B
+# and X part of GcodeSuite::G28() with its lock clearing at the end (G28.cpp), the motor-power lock of G0/G1 with its way
+# out (G0_G1.cpp), check(), refusesXYHome() and lidMayOpenForHoming() (rmr_guards.cpp) and the whole guard of
+# syringe_guard.cpp, with a host C++ compiler, for Gripper-A and for Gripper-B without and with its X switch moved.
+#
+#   python tools/g28_rules_host_test.py [--cxx g++] [-v]
+#
+# Each case is a short session on a simulated machine: which axes homed, where the lid stands, what was printed. The stubs
+# stand in for homeaxis(), the servos, the planner and the chuck check, so this proves the rules and the lines, not the
+# motion. Exits non-zero on a failure or without a compiler.
+
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+Here = os.path.dirname(os.path.abspath(__file__))
+Marlin = os.path.join(os.path.dirname(Here), "firmware", "Marlin-2.1.2.7", "Marlin")
+Builds = {   # name: head, X switch moved, syringe place
+    "Gripper-A": (1, 0, 1), "Gripper-A, syringe at its new place": (1, 0, 2),
+    "Gripper-B": (2, 0, 2), "Gripper-B, X switch moved": (2, 1, 2),
+}
+Rehome = "echo:Move refused: re-home (G28) after motor power loss"
+Left = "echo:G28: lid left at 115 deg"
+HeadUp = "echo:Home refused: X and Y need the head up: "
+NoZ, Low = "Z not homed, home first (G28)", "head low (Z 100.00, limit %s), raise it first (G1 Z0)"
+Held = "echo:SPIN WARN: G28_LID_HELD: "
+Switch = "echo:Home refused: X switch not moved for Gripper-B (move it about 26 mm right, then set RMR_X_SWITCH_MOVED)"
+NeedsYB = "echo:Home refused: X needs Y at its rear stop and B up (%s; look first, then G28 X Y B)"
+
+# name, builds (None = all, else a letter for the head and X for the moved switch), [(command, what the machine does and prints)].
+# Commands besides G-code: RESET, LOSS (motor power lost, then back), OFF and ON (the pin), AT x y z b (where the axes stand),
+# HOMED <axes> (these and no others).
+# "home Z" = homeaxis(Z), "move X5" = queued. The first command of every case is a RESET with the lid at 115.
+Full = ["home Z", "lid 30", "home Y", "home B"]
+Cases = [
+    ("a bare G28 after a reset", None, [("G28", {"A": Full + ["gripper 90", "home X"], "BX": Full + ["home X"], "B": Full + [Switch]})]),
+    ("G28 X Y Z B is the same", None, [("G28 X Y Z B", {"A": Full + ["gripper 90", "home X"], "BX": Full + ["home X"], "B": Full + [Switch]})]),
+    ("a syringe or a tower alone, after a reset: the lid stays, nothing else is said", None,
+     [("G28 C", [Left]), ("G28 U", [Left]), ("G28 A C U", [Left])]),
+    ("the same with everything homed: the lid still stays", "A,BX", [("G28", ...), ("LID 115", []), ("G28 C", [Left])]),
+    ("one axis after a reset", None,
+     [("G28 X", [HeadUp + NoZ, Left]), ("G28 Y", [HeadUp + NoZ, Left]), ("G28 X Y B", [HeadUp + NoZ, Left, "home B"]),
+      ("G28 B", [Left, "home B"]), ("G28 Z", ["home Z", Left])]),
+    ("head low, all homed: X and Y stay, B homes, one line each for the homes and the lid", "A,BX",
+     [("G28", ...), ("LID 115", []), ("AT 400 30 100 0", []),
+      ("G28 X Y B", [HeadUp + Low, Held + Low + "; lid left at 115 deg", "home B"]), ("G28", ...), ("STATE", ["homed XYZB"])]),
+    ("head up, all homed: Y alone homes and the lid opens", "A,BX", [("G28", ...), ("LID 115", []), ("G28 Y", ["lid 30", "home Y"])]),
+    ("the last axis of the four opens the lid", "A,BX",
+     [("G28 Z", ["home Z", Left]), ("G28 Y", [Left, "home Y"]), ("G28 X", {"A": [Left, NeedsYB % "B not homed"], "BX": [Left, NeedsYB % "B not homed"]}),
+      ("G28 X B", {"A": ["lid 30", "home B", "gripper 90", "home X"], "BX": ["lid 30", "home B", "home X"]})]),
+    ("the last of three without an X home", "B", [("G28 Z Y", ["home Z", Left, "home Y"]), ("G28 B", ["lid 30", "home B"]), ("STATE", ["homed YZB"])]),
+    ("the syringe down and Y forward: the X home is refused by its own check", "A,BX",
+     [("G28", ...), ("AT 400 0 0 100", []), ("G28 X", ["lid 30", NeedsYB % "B down"]), ("AT 400 30 0 0", []),
+      ("G28 X", ["lid 30", NeedsYB % "Y not at the rear"])]),
+    ("the lock after a power loss: only all four homed clear it", "A,BX",
+     [("G28", ...), ("LID 115", []), ("LOSS", []), ("G1 X500", ["move X500"]), ("G1 X10", [Rehome]), ("G28 C", [Left]), ("G1 X10", [Rehome]),
+      ("G28 B", [Left, "home B"]), ("G1 X10", [Rehome]), ("G28 Z", ["home Z", Left]), ("G28 Y", [Left, "home Y"]), ("G1 X10", [Rehome]),
+      ("G28 X", ...), ("G1 X10", ["move X10"])]),
+    ("one axis missing, whichever it is: the lock stays and the lid too", "A,BX",
+     [("LOSS", []), ("HOMED YZB", []), ("G28 B", [Left, "home B"]), ("G1 Z1", [Rehome]), ("HOMED XZB", []), ("G28 B", [Left, "home B"]), ("G1 Z1", [Rehome]),
+      ("HOMED XYB", []), ("G28 B", [Left, "home B"]), ("G1 Z1", [Rehome]), ("HOMED XYZ", []), ("G28 C", [Left]), ("G1 Z1", [Rehome])]),
+    ("X or Y is the last one missing, and the head is low: refused, and the lid stays for that reason", "A,BX",
+     [("AT 400 0 100 0", []), ("HOMED YZB", []), ("G28 X", [HeadUp + Low, Left]), ("HOMED XZB", []), ("G28 Y", [HeadUp + Low, Left])]),
+    ("one bare G28 clears it", "A,BX", [("G28", ...), ("LOSS", []), ("G28", ...), ("G1 X50 Y10 Z20", ["move X50 Y10 Z20"])]),
+    ("without an X home, G28 Y Z B clears it and a bare G28 does not", "B",
+     [("LOSS", []), ("G28", Full + [Switch]), ("G1 Z5", [Rehome]), ("G28 Y Z B", ["home Z", "lid 30", "home Y", "home B"]), ("G1 Z5", ["move Z5"])]),
+    ("the way out behind the lock: B up, Y back, X right, and nothing else", None,
+     [("AT 100 60 150 200", []), ("LOSS", []), ("G28 B", [Left, "home B"]), ("G91", []),
+      ("G1 Y-5", ["move Y55"]), ("G1 X5", ["move X105"]), ("G1 X5 Y-5", ["move X110 Y50"]), ("G1 F600", ["feed 600"]),
+      ("G1 X-5", [Rehome]), ("G1 Y5", [Rehome]), ("G1 B5", [Rehome]), ("G1 X5 Y5", [Rehome]), ("G1 Z-1", [Rehome]), ("G1 Z1", [Rehome]),
+      ("G1 X5 Z1", [Rehome]), ("G1 X5 Z0", [Rehome]), ("G1 X5 A0", [Rehome]), ("G1 X5 C0", [Rehome]), ("G1 X5 U0", [Rehome]), ("G1 A1", [Rehome]), ("G1 U1", [Rehome]), ("G1 C1", [Rehome]), ("G1 X-5 F99", [Rehome]),
+      ("FEED", ["feed 600"])]),
+    ("B lowered by a move is a way out too, before it is homed", None, [("AT 100 0 0 200", []), ("LOSS", []), ("G1 B0", ["move B0"])]),
+    ("without motor power the way out is closed", None,
+     [("AT 100 60 0 0", []), ("OFF", []), ("G1 X200", [Rehome]), ("ON", []), ("G1 X200", ["move X200"])]),
+    ("an axis whose planned place is not where the firmware counts it would move too: refused", None,
+     [("AT 100 60 0 0", []), ("LOSS", []), ("STALE Z 7", []), ("G1 X200", [Rehome]), ("STALE Z 0", []), ("G1 X200", ["move X200"])]),
+    ("before the first home there is no lock: Z moves, and the guard keeps its own words", None,
+     [("G1 Z1", ["move Z1"]), ("G1 X-1", ["echo:Move refused: syringe guard, X, Y or B not homed (G28; until then no X-, Y+ or B+)"])]),
+]
+
+Head = r"""
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <sstream>
+#include <string>
+#include <vector>
+#define _CAT(a, ...) a##__VA_ARGS__
+#define _P_ ~, 1
+#define _P_1 ~, 1
+#define _E3(a, b, ...) b
+#define _E2(...) _E3(__VA_ARGS__)
+#define _E1(v) _E2(_CAT(_P_, v), 0, 0)
+#define ENABLED(v) _E1(v)
+#define DISABLED(v) !ENABLED(v)
+#define BOTH(a, b) (ENABLED(a) && ENABLED(b))
+#define ANY(...) 0
+#define _T3(a, b, ...) b
+#define _T2(...) _T3(__VA_ARGS__)
+#define _T_ ~, 1
+#define _T_1 ~, 1
+#define TERN0(v, ...) (ENABLED(v) ? (__VA_ARGS__) : false)
+#define TERN1(v, ...) (ENABLED(v) ? (__VA_ARGS__) : true)
+#define TERN_(v, ...) _CAT(TERN_, v)(__VA_ARGS__)
+#define TERN_1(...) __VA_ARGS__
+#define TERN_RMR_GUARDS_STOP(...)
+#define TERN_Z_CRASH_SENSE(...)
+#define TERN_FULL_REPORT_TO_HOST_FEATURE(...)
+#define RMR_GUARDS 1
+#define RMR_SYRINGE_GUARD 1
+#define MOTOR_POWER_SENSE 1
+#define HOME_Y_BEFORE_X 1
+#define HOME_Z_FIRST 1
+#define HAS_SERVOS 1
+#define NUM_SERVOS 2
+#define HAS_J_AXIS 1
+#define HAS_Y_AXIS 1
+#define X_HOME_DIR -1
+#define Y_HOME_DIR -1
+#define J_HOME_DIR -1
+#define SAVED_POSITIONS 0
+#define AXIS4_NAME 'A'
+#define AXIS5_NAME 'B'
+#define AXIS6_NAME 'C'
+#define AXIS7_NAME 'U'
+#define RMR_HEAD_GRIPPER_A 1
+#define RMR_HEAD_GRIPPER_B 2
+#define RMR_SYRINGE_PLACE_TODAY 1
+#define RMR_SYRINGE_PLACE_NEW 2
+@CONFIG@
+#define _MAX(a, b) std::max<float>(a, b)
+#define ABS(x) std::fabs(x)
+enum AxisEnum { X_AXIS, Y_AXIS, Z_AXIS, I_AXIS, J_AXIS, K_AXIS, U_AXIS, NUM_AXES };
+#define LOOP_NUM_AXES(V) for (uint8_t V = 0; V < NUM_AXES; ++V)
+struct xyz_pos_t { union { float v[7]; struct { float x, y, z, i, j, k, u; }; }; float &operator[](int n) { return v[n]; } float operator[](int n) const { return v[n]; } };
+typedef xyz_pos_t xyze_pos_t; typedef float feedRate_t;
+static xyz_pos_t current_position, destination, Stale; static float feedrate_mm_s; static bool Homed[7], Rel, Lock, Power = true;
+static std::string Out;
+template<class T> void Say(T v) { std::ostringstream o; o << v; Out += o.str(); }
+static void Say(float v) { char b[20]; snprintf(b, 20, "%.2f", v); Out += b; }
+static void Says() {}
+template<class T, class... A> void Says(T v, A... r) { Say(v); Says(r...); }
+#define SERIAL_ECHO_START() Says("echo:")
+#define SERIAL_ECHOPGM(...) Says(__VA_ARGS__)
+#define SERIAL_ECHO(x) Says(x)
+#define SERIAL_ECHOLNPGM(...) Says(__VA_ARGS__, "\n")
+#define SERIAL_ECHO_MSG(...) Says("echo:", __VA_ARGS__, "\n")
+#define SERIAL_EOL() Says("\n")
+static bool axis_was_homed(AxisEnum a) { return Homed[a]; }
+static bool axis_is_trusted(AxisEnum a) { return Homed[a]; }
+static float base_home_pos(AxisEnum) { return 0; }
+static void apply_motion_limits(xyz_pos_t &t) { static const float hi[7] = { 770, 200, 186, 195, 295, 125, 225 }; for (int a = 0; a < 7; a++) if (Homed[a]) t[a] = std::min(hi[a], std::max(0.f, t[a])); }
+static struct Planner {   // where the next move starts: the counted place, but for the case STALE
+  struct { float operator[](int a) const { return current_position[a] + Stale[a]; } } position; struct { float operator[](int) const { return 1; } } mm_per_step;
+  void synchronize() {} float get_axis_position_mm(AxisEnum a) { return current_position[a]; }
+} planner;
+static struct Servo { int n, deg; int read() { return deg; } void move(int d) { deg = d; if (n) Says("lid ", d, "\n"); else Says("gripper ", d, "\n"); } } servo[2] = { { 0, 90 }, { 1, 115 } };
+static void safe_delay(int) {}
+static void homeaxis(AxisEnum a) { Says("home ", "XYZABCU"[a], "\n"); current_position[a] = 0; Stale[a] = 0; Homed[a] = true; }
+namespace motor_power { static bool ok() { return Power; } static bool needs_rehome() { return Lock; } static void clear_rehome() { Lock = false; } }
+static const char *Line;
+static struct { bool seen_test(char c) { return strchr(Line + 2, c); } } parser;
+#include "syringe_guard_core.h"
+"""
+
+Tail = r"""
+static void G28() {
+  // as GcodeSuite::G28() works them out: a tower or the syringe homes only when named
+  const bool homeX = parser.seen_test('X'), homeY = parser.seen_test('Y'), homeZ = parser.seen_test('Z'), homeI = parser.seen_test('A'), homeJ = parser.seen_test('B'),
+             homeK = parser.seen_test('C'), homeU = parser.seen_test('U'), all = homeY == homeX && homeZ == homeX && homeI == homeX && homeJ == homeX && homeK == homeX && homeU == homeX,
+             doX = all || homeX, doY = all || homeY, doZ = all || homeZ, doJ = all || homeJ;
+@DEFINES@
+  bool xHomeRefused = false; const bool zcrashRefused = false;
+  if (doZ) homeaxis(Z_AXIS);
+@HOMES@
+@LOCK@
+}
+static void G1() {
+  destination = current_position; float feed = feedrate_mm_s; static const char names[] = "XYZABCU";
+@REHOME@
+  const feedRate_t syringe_entry_feedrate = feedrate_mm_s;
+  for (int a = 0; a < 7; a++) if (const char *p = strchr(Line + 2, names[a])) destination[a] = (Rel ? current_position[a] : 0) + atof(p + 1);
+  if (const char *p = strchr(Line, 'F')) feedrate_mm_s = atof(p + 1);
+@WAYOUT@
+  if (syringe_guard::refusesMove(destination)) { feedrate_mm_s = syringe_entry_feedrate; return; }
+  std::string m; apply_motion_limits(destination);
+  for (int a = 0; a < 7; a++) if (destination[a] != current_position[a]) { std::ostringstream o; o << " " << names[a] << destination[a]; m += o.str(); }
+  if (m.size()) Says("move", m, "\n"); else if (feedrate_mm_s != feed) Says("feed ", int(feedrate_mm_s), "\n");
+  current_position = destination;
+}
+static void Do(const char *c) {
+  Line = c; Out.clear(); float x, y, z, b; char a; int d;
+  if (!strcmp(c, "RESET")) { memset(&current_position, 0, sizeof current_position); Stale = current_position; std::fill(Homed, Homed + 7, false); Rel = Lock = false; Power = true; feedrate_mm_s = 0; servo[1].deg = 115; }
+  else if (!strcmp(c, "LOSS")) { std::fill(Homed, Homed + 7, false); Lock = true; }
+  else if (!strcmp(c, "OFF")) { std::fill(Homed, Homed + 7, false); Lock = true; Power = false; }
+  else if (!strcmp(c, "ON")) Power = true;
+  else if (!strcmp(c, "FEED")) Says("feed ", int(feedrate_mm_s), "\n");
+  else if (!strcmp(c, "STATE")) { Says("homed "); for (int i : { 0, 1, 2, 4 }) if (Homed[i]) Says("XYZABCU"[i]); Says("\n"); }
+  else if (!strncmp(c, "HOMED ", 6)) for (int i = 0; i < 7; i++) Homed[i] = strchr(c + 6, "XYZABCU"[i]);
+  else if (sscanf(c, "LID %d", &d) == 1) servo[1].deg = d;
+  else if (sscanf(c, "AT %f %f %f %f", &x, &y, &z, &b) == 4) { current_position.x = x; current_position.y = y; current_position.z = z; current_position.j = b; }
+  else if (sscanf(c, "STALE %c %f", &a, &x) == 2) Stale[Z_AXIS] = x;
+  else if (!strcmp(c, "G91")) Rel = true;
+  else if (!strncmp(c, "G28", 3)) { std::string l = std::string("  ") + (c + 3); Line = l.c_str(); G28(); }
+  else G1();
+}
+int main(int argc, char **) {
+  int bad = 0, n = 0; bool good = true;
+  auto Step = [&](const char *c, const char *want) { const std::string lid = std::to_string(servo[1].deg); Do(c); if (want && Out != want) { good = false; printf("    %s\n      got:\n%s      want:\n%s", c, Out.c_str(), want); } };
+  auto End = [&](const char *name) { n++; if (!good) { bad++; printf("  FAIL  %s\n", name); } else if (argc > 1) printf("  PASS  %s\n", name); good = true; };
+@CASES@
+  printf("%d of %d cases passed\n", n - bad, n);
+  return bad != 0;
+}
+"""
+
+
+def Read(*path):
+    with open(os.path.join(Marlin, *path), encoding="utf-8") as f:
+        return f.read()
+
+
+def Cut(text, start, end, after=""):
+    if text.count(start) != 1:
+        sys.exit("%r is in the source %d times, not once" % (start, text.count(start)))
+    a = text.index(start)
+    b = text.index(after, a) if after else a
+    return text[a:text.index(end, b) + len(end)]
+
+
+def Lit(s):
+    return '"%s"' % s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+
+def Program(build):
+    head, switch, place = Builds[build]
+    g28, g1, guards, guard, adv = (Read(*p) for p in (("src", "gcode", "calibrate", "G28.cpp"), ("src", "gcode", "motion", "G0_G1.cpp"),
+                                                    ("src", "feature", "rmr_guards.cpp"), ("src", "feature", "syringe_guard.cpp"), ("Configuration_adv.h",)))
+    config = "#define RMR_HEAD %d\n#define RMR_SYRINGE_PLACE %d\n" % (head, place) + ("#define RMR_X_SWITCH_MOVED 1\n" if switch else "")
+    names = ("RMR_SYRINGE_BEAM_Y", "RMR_SYRINGE_B_UP", "RMR_SYRINGE_SIDE_X", "RMR_SYRINGE_COLUMN_Y", "RMR_SYRINGE_REAR_TOL", "RMR_HEAD_Y_OFFSET")
+    config += "".join(line + "\n" for line in adv.splitlines() if line.strip().startswith("#define ") and line.split()[1] in names)
+    config += "#define RMR_SYRINGE_COLUMN\n" if place == 2 else ""
+    limits = re.findall(r"^ *#define RMR_LID_CLEAR_Z +([\d.]+)", adv, re.M)   # Gripper-B's, then Gripper-A's
+    out = Head.replace("@CONFIG@", config + "#define RMR_LID_CLEAR_Z %s\n" % limits[head == 1])
+    out += "namespace syringe_guard {" + guard.split("namespace syringe_guard {")[1].split("#endif // RMR_SYRINGE_GUARD")[0]
+    out += "namespace rmr_guards {\nenum class Block : uint8_t { None, Stopped, ZCrash, ZNotHomed, HeadLow };\n"
+    for f in ("  static float headZ(", "  Block check(", "  static void printWhy(", "  bool lidMayOpenForHoming(", "  bool refusesXYHome("):
+        out += Cut(guards, f, "\n  }\n")
+    out += "static void lampOffForLid() {}\n}\n"
+    homes = Cut(g28, "    // RMR (#593): X and Y do not home", "    // 'R' to specify a specific raise")
+    homes += Cut(g28, "      // Home Y (before X)", "        homeaxis(X_AXIS);\n\n      #endif\n    }\n").replace("#endif", "", 1)
+    lock = Cut(g28, "  if (TERN1(Z_CRASH_SENSE, !zcrashRefused)", "\n  }\n")
+    tail = Tail.replace("@DEFINES@", Cut(g28, "  #define G28_NO_X_HOME ", "\n") + Cut(g28, "  #define G28_HAS_HOMED(", "\n")).replace("@HOMES@", homes)
+    tail = tail.replace("@LOCK@", lock)
+    tail = tail.replace("@REHOME@", Cut(g1, "    #define REHOME_WHY ", "return; }\n"))
+    tail = tail.replace("@WAYOUT@", Cut(g1, "    if (rehomeLock && !syringe_guard::isWayOut(destination)) {", "\n    }\n"))
+    kind = ("B" if head == 2 else "A") + ("X" if switch else "")
+    low = Low % ("%.2f" % float(limits[head == 1]))
+    cases = []
+    for name, builds, steps in Cases:
+        if builds and kind not in builds.split(","):
+            continue
+        cases.append('  Do("RESET");\n')
+        for cmd, want in steps:
+            if isinstance(want, dict):
+                want = want[kind]
+            cases.append("  Step(%s, %s);\n" % (Lit(cmd), "nullptr" if want is ... else Lit("".join(w + "\n" for w in want).replace(Low, low))))
+        cases.append("  End(%s);\n" % Lit(name))
+    return out + tail.replace("@CASES@", "".join(cases))
+
+
+def Run():
+    p = argparse.ArgumentParser()
+    p.add_argument("--cxx", default=None)
+    p.add_argument("-v", action="store_true", help="print every case")
+    a = p.parse_args()
+    cxx = a.cxx or next((c for c in ("g++", "clang++") if shutil.which(c)), None)
+    if not cxx:
+        sys.exit("no host C++ compiler found (g++ or clang++); pass --cxx")
+    bad = 0
+    with tempfile.TemporaryDirectory() as d:
+        for i, build in enumerate(Builds):
+            src, exe = os.path.join(d, "g28_%d.cpp" % i), os.path.join(d, "g28_%d.exe" % i)
+            with open(src, "w", encoding="utf-8") as f:
+                f.write(Program(build))
+            r = subprocess.run([cxx, "-std=c++17", "-I", os.path.join(Marlin, "src", "feature"), "-o", exe, src], capture_output=True, text=True)
+            if r.returncode:
+                sys.exit("the cut firmware code does not compile:\n" + r.stderr[:6000])
+            r = subprocess.run([exe] + (["-v"] if a.v else []), capture_output=True, text=True, timeout=30)
+            print("%s: %s" % (build, r.stdout.strip()))
+            bad += r.returncode != 0
+    sys.exit(bad != 0)
+
+
+if __name__ == "__main__":
+    Run()

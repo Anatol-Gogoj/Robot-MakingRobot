@@ -8,7 +8,7 @@
 // 3  A move the guard would refuse is not sent, where the page knows the position; else the firmware decides.
 // 4  The firmware's refusals (a move, and the X home of a G28) fail the sender's step or program before the 'ok',
 //    only warn on another client's page, and say what to do, also for a jog before the first G28.
-// 5  No button sends G28 X Y without B. Lower, dispense and purge clear the head first; Stamp needs the lid open.
+// 5  No button homes X or Y with the head left low: the home buttons send a bare G28 (#593). Lower, dispense and purge clear the head first; Stamp needs the lid open.
 // 6  Every built-in sequence runs on a fake Marlin that has the guard, at both places and from bad starting
 //    points (a stamp stopped at the pick or at the press), without a refusal.
 //
@@ -73,8 +73,8 @@ const inOrder = (text, ...parts) => { let at = -1; return parts.every(p => { at 
 ok('G0_G1.cpp: waits for a free block, then the locks, then the guard before the keep-out gate, then queues; no idle() after the test',
    inOrder(src('gcode/motion/G0_G1.cpp'), 'while (planner.is_full()) idle();', 'motor_power::needs_rehome()', 'z_crash::locked()', 'get_destination_from_command();', 'if (syringe_guard::refusesMove(destination)) {', 'return;', 'keepout::refuses(destination)', 'prepare_line_to_destination();')
    && !/idle\(|safe_delay\(|synchronize\(/.test(src('gcode/motion/G0_G1.cpp').split('syringe_guard::refusesMove(destination)')[1].split('prepare_line_to_destination();')[0]));
-ok('G28.cpp: Y and B home, then the X check, then the gripper, then X; a refused X home keeps the motor-power lock',
-   inOrder(src('gcode/calibrate/G28.cpp'), 'homeaxis(J_AXIS)', 'if (doX) xHomeRefused = syringe_guard::refusesXHome()', 'if (doX && !xHomeRefused) {', 'if (!xHomeRefused && (doX', 'homeaxis(X_AXIS)', 'if (!xHomeRefused) motor_power::clear_rehome()'));
+ok('G28.cpp: Y and B home, then the X check, then the gripper, then X, then the lock (tools/g28_rules_host_test.py has the rules)',
+   inOrder(src('gcode/calibrate/G28.cpp'), 'homeaxis(J_AXIS)', 'if (doX && !xyHomeRefused) xHomeRefused = syringe_guard::refusesXHome()', 'if (doX && !xyHomeRefused && !xHomeRefused) {', 'if (!xyHomeRefused && !xHomeRefused && (doX', 'homeaxis(X_AXIS)', 'motor_power::clear_rehome()'));
 
 // == 2 ==
 console.log('\n2  syringeGate() against the hand-written cases');
@@ -126,7 +126,11 @@ function execute(cmd) {
     fw.pos = to;
   }
   else if (/^G28(?!\d)/.test(cmd)) {
-    const named = cmd.slice(3).match(/[XYZBC]/g) || ['X', 'Y', 'Z', 'B'];
+    let named = cmd.slice(3).match(/[XYZBC]/g) || ['X', 'Y', 'Z', 'B'];
+    if (!named.includes('Z') && (!fw.homed.Z || fw.pos.Z > 0.5) && /[XY]/.test(named.join(''))) {   // #593
+      fw.refused.push(cmd); named = named.filter(a => a !== 'X' && a !== 'Y');
+      rx('echo:Home refused: X and Y need the head up: ' + (fw.homed.Z ? 'head low (Z ' + fw.pos.Z.toFixed(2) + ', limit 0.50), raise it first (G1 Z0)' : 'Z not homed, home first (G28)'));
+    }
     for (const a of ['Z', 'Y', 'B', 'X', 'C']) {
       if (!named.includes(a)) continue;
       if (a === 'X') {
@@ -229,8 +233,8 @@ fresh(); answering = false;
   ev('seqEnd')('');
 }
 
-fresh({ homed: false }); ev('sendCmd')('G28 X Y'); await waitFor(() => answered >= 1); await sleep(5);
-ok('G28 X Y after a reset: X home refused, with an error toast that names what is missing', fw.homed.Y && !fw.homed.X && errToast(/^X home refused: .*B not homed.*G28 X Y B/), toast);
+fresh({ homed: false }); ev('sendCmd')('G28 X Y Z'); await waitFor(() => answered >= 1); await sleep(5);
+ok('G28 X Y Z after a reset: X home refused, with an error toast that names what is missing', fw.homed.Y && !fw.homed.X && errToast(/^X home refused: .*B not homed.*G28 X Y B/), toast);
 ok('...and does not unlock the sequencer', ev('seqHomed') === false);
 if (TOUCH) {
   ok("...and shows no 'Homing complete'", !toast.some(t => /Homing complete/.test(t[1])), toast);
@@ -249,8 +253,11 @@ el('homeAll').checked = true;
 
 // == 5 ==
 console.log('\n5  the buttons and the blocks');
-ok('no button or function sends G28 X Y without B', !/G28 X Y(?! [ZB])/.test(html.replace(/<!--[\s\S]*?-->|\/\/.*$/gm, '')), html.match(/.*G28 X Y(?! [ZB]).*/g));
-ok('Home XYB sends G28 X Y B', /sendCmd\('G28 X Y B'\)/.test(html));
+{
+  const sent = [...html.matchAll(/sendCmd\('(G28[^']*)'/g)].map(m => m[1]);
+  ok('no button or function sends a G28 with X or Y in it', sent.length > 3 && !sent.some(c => /[XY]/.test(c)), sent);
+  ok('two buttons at least send a bare G28', sent.filter(c => c === 'G28').length >= 2 && !/homeXY/.test(html), sent);
+}
 const CLEAR = ['G90', 'M114', 'G1 Z0 F3000', 'M400', 'G1 Y0 F24000', 'G1 X385 F24000', 'M400'];
 const idle = () => waitFor(() => !ev('seqRunning')).then(() => sleep(5));
 el('syrPos').value = '250'; el('syrPosFeed').value = '1500'; el('syrDwell').value = '0';

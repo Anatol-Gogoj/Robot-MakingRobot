@@ -16,6 +16,8 @@ namespace syringe_guard {
 
   bool refusesMove(const xyze_pos_t &dest);  // G0/G1, after get_destination_from_command(): true = do not
                                              //   queue it, after one "echo:Move refused: syringe guard" line
+  bool isWayOut(const xyze_pos_t &dest);     // the same dest: the move only raises X, lowers Y or lowers B, and no other
+                                             //   axis moves. For the lock after a motor-power loss (#404)
   bool refusesXHome();                       // G28, just before the X home: true = leave X alone, after one
                                              //   "echo:Home refused: X" line
 }

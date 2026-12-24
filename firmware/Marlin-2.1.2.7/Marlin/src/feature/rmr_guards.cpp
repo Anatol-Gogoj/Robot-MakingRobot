@@ -187,6 +187,16 @@ namespace rmr_guards {
     return false;
   }
 
+  bool refusesXYHome() {
+    const Block why = check();
+    if (why == Block::None) return false;
+    SERIAL_ECHO_START();
+    SERIAL_ECHOPGM("Home refused: X and Y need the head up: ");   // the pages match "Home refused: X "
+    printWhy(why);
+    SERIAL_EOL();
+    return true;
+  }
+
   // ---- UV lamp ----
 
   static bool     lampOn     = false;   // seen on, time limit running
