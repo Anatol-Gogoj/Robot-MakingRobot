@@ -30,7 +30,7 @@ Lens axis against the spot, across the lines (nominal 0). Every error is ASSUMED
        the lens's axis: +-0.72 as a root sum of squares, +-1.65 with all at their worst
        +-0.50  the line itself: the laser's pointing, 5 mrad
        +-0.15  the line itself: cylindrical lens in its pocket
-  ok   lens axis to lines: +-0.89 as a root sum of squares, +-2.30 at the worst. THE PRINTS DO NOT HOLD THE WANTED 0.5: center the lines with the stage height. It moves them 1.66 mm per mm: 1.49 with the 0.9 up, 2.65 with the 1.6 down, of which 0.99 is left with the 1 mm slab. That is enough for the root sum of squares, NOT for the worst case
+  ok   lens axis to lines: +-0.89 as a root sum of squares, +-2.30 at the worst. THE PRINTS DO NOT HOLD THE WANTED 0.10: center the lines with the stage height. It moves them 1.66 mm per mm: 1.49 with the 0.9 up, 2.65 with the 1.6 down, of which 0.99 is left with the 1 mm slab. That is enough for the root sum of squares, NOT for the worst case
        the price: the film moves 1.79 mm along the beam per mm of height, off the waist. At the root sum of squares (0.54 of height) the
        line gets 1.41 times as wide. The shims help only if the lens's own focal length has not used their range
        center first, then focus: the stage also moves the lines 0.67 mm per mm along the view. The picture's middle is not the

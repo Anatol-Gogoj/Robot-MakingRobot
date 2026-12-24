@@ -1125,7 +1125,7 @@ def CheckAim(log):
     k = 2 * SinI
     up, down = k * P["StageUp"], k * P["StageDown"]
     slab = k * (P["StageDown"] - SlabMm)
-    log.Say(rss <= min(up, slab), "lens axis to lines: +-%.2f as a root sum of squares, +-%.2f at the worst. THE PRINTS DO NOT HOLD THE WANTED 0.5: center the lines with "
+    log.Say(rss <= min(up, slab), "lens axis to lines: +-%.2f as a root sum of squares, +-%.2f at the worst. THE PRINTS DO NOT HOLD THE WANTED 0.10: center the lines with "
             "the stage height. It moves them %.2f mm per mm: %.2f with the %.1f up, %.2f with the %.1f down, of which %.2f is left with the 1 mm slab. That is enough for the root sum of squares, "
             "%s for the worst case" % (rss, worst, k, up, P["StageUp"], down, P["StageDown"], slab, "and" if min(up, down) >= worst else "NOT"))
     h = rss / k

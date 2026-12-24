@@ -624,7 +624,8 @@ Questions = {
     "s3_true_err_um": ("Uncertainty of that S3 thickness (um)", "number"),
     "balance_best": ("G3's limit is missed. Is this the best light, balance and focus you can reach? Say n while step 6 "
                      "has not set the focus (y / n)", "yesno"),
-    "tilt_deg": ("Laser arm tilt reading (deg)", "number"),
+    "tilt_deg": ("Laser arm tilt from its start position (deg). The drawn fixture has no scale: turns of the tilt "
+                 "screw x 0.57, clockwise is minus", "number"),
     "polarizer_deg": ("Polarizer angle from p (deg)", "number"),
     "laser_deg": ("Laser body angle (deg)", "number"),
     "s2_line": ("Is S2's electrode line sharp, or speckled like laser light on paper (sharp / speckled / unclear)", "line"),

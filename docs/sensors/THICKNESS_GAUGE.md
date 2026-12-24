@@ -456,10 +456,13 @@ the base, 198 x 102 mm. The split fixes the camera arm's angle by pin holes 35.8
     also moves the line, by up to 0.5 mm. Set the power before the height mark. The three small lock screws on the
     wheel, the laser and the collar are finger-tight only: they push against their own inserts.
 - **Tilt.** The laser arm turns +-2 deg on its two pins. One M4 screw through the arm stands on a dowel pin in the
-  base and gives 0.57 deg per turn. The arm has no tilt scale: for the tilt that the script asks for in step 5, count
-  the screw's turns from its start position. The arm's weight keeps it down. One M4 screw in a slot locks the arm. It
-  is on the side where tightening presses the arm down onto the tilt screw, so the angle stays. **After any change of
-  the tilt, or after the camera arm has been out, calibrate again** (section 1).
+  base and gives 0.57 deg per turn. The arm's weight keeps it down. Start with the lock screw in the middle of its
+  slot: the arm is then at 56 deg as drawn. From there the screw may turn 3.5 turns either way. The slot lets it go a
+  little farther, but that was not checked. The arm has no tilt scale. For the tilt that the script asks for in step
+  5, count the turns from the start position, multiply by 0.57 and type degrees. Clockwise is minus: it lifts the arm
+  and makes the angle smaller. One M4 screw in a slot locks the arm. It is on the side where tightening presses the
+  arm down onto the tilt screw, so the angle stays. **After any change of the tilt, or after the camera arm has been
+  out, calibrate again** (section 1).
 - **Camera arm.** A closed tube at 56 deg. The board (four M2 screws on 28 mm centers) sits on a sled. A spacer of 12,
   16, 20 or 24 mm goes between the board and the lens holder, with M2 inserts at both ends. The height that fits
   depends on where the lens's barrel ends, which no document read gives. On the assumed 12 mm, the 20 mm spacer leaves
