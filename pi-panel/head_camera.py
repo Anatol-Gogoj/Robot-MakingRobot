@@ -31,10 +31,10 @@ CodeVersion = "16x16"           # the lab's tag
 Grid = 0.04                     # mm, one cell of the map in the mask's axes on which pictures are compared
 Step = 0.1                      # mm between two measured points on an opening's edge
 Search = 0.8                    # mm to each side in which an edge is looked for, once the picture is lined up
-CornerSkip = 0.3                # mm next to a corner where an edge cannot be measured across
+CornerSkip = 0.3                # mm next to a corner where an edge cannot be measured across, on a short edge a quarter of it
 Coarse = 4                      # the first lining up uses a picture this many times smaller
 SamePose = 1.0                  # mm between the head's places for two pictures to show the same view
-NarrowEdge = 1.0                # mm; the pictures are compared at a shorter edge, but its place is not measured
+NarrowEdge = 0.2                # mm that must be measured of an edge. At a shorter one only the pictures are compared
 Loose = 0.5                     # 1/mm, how well the other edges must fix the mask's place to judge one edge by them
 
 
@@ -52,8 +52,8 @@ Read = collections.namedtuple("Read", "Kind Text Angle Typed Place", defaults=("
 # be compared: nobody has checked it) or "no picture" (says nothing about the mask). Text: one or two sentences for the
 # operator. Findings: a list of {"What": "debris" or "edge", "Level": "hold" or "log", "Size" in mm, "At": [x, y] on the mask,
 # "Against": "reference" or "design"}. Checked: the part of the stencil that was checked, 0 to 1. NotChecked: a list of
-# {"What": "area" (outside the pictures, or no clean picture of the same view) or "edge as a whole", "Box": [x0, y0, x1, y1]}. Shift and Turn: how the mask lay, in mm and
-# degrees on the mask's axes.
+# {"What": "area" (outside the pictures, or no clean picture of the same view) or "edge as a whole",
+# "Box": [x0, y0, x1, y1]}. Shift and Turn: how the mask lay, in mm and degrees on the mask's axes.
 Stencil = collections.namedtuple("Stencil", "Kind Text Findings Checked NotChecked Shift Turn", defaults=([], 0.0, [], None, None))
 
 Shot = collections.namedtuple("Shot", "Picture Head")           # Head: [X, Y] of the head axis on the machine, in mm
@@ -157,11 +157,16 @@ def CheckPicture(picture, settings):
     width, height = settings.PictureSize
     if not isinstance(picture, np.ndarray) or picture.dtype != np.uint8 or picture.shape != (height, width):
         raise NoPicture("The camera gave something else than a gray picture of %d x %d." % (width, height))
-    dark, bright = np.percentile(picture[::4, ::4], (2, 98))
-    if bright < settings.MinBright:
+    if np.percentile(picture[::4, ::4], 98) < settings.MinBright:
         raise NoPicture("The picture is black. Is the light on?")
     if (picture >= 250).mean() > settings.MaxOverexposed:
         raise NoPicture("The picture is overexposed.")
+    if (picture.min(axis=1) == picture.max(axis=1)).mean() > 0.02:      # a real row always has some noise
+        raise NoPicture("A part of the picture is missing.")
+    small = cv2.resize(picture, None, fx=1 / 8, fy=1 / 8, interpolation=cv2.INTER_AREA).astype(np.float32)
+    y, x = (n.ravel() for n in np.mgrid[:small.shape[0], :small.shape[1]])
+    light = SurfaceAt(Surface(x, y, small.ravel(), small.shape), x, y, small.shape)     # noise and uneven light show nothing
+    dark, bright = np.percentile(small.ravel() - light, (0.2, 99.8))
     if bright - dark < settings.MinSpread:
         raise NoPicture("The picture is one even gray. Is something in front of the lens?")
     return picture
@@ -194,9 +199,10 @@ def FindTag(picture, settings, head=None):
                 found.append((code.text, corners))
     if not found:
         return Read("no tag", wrong or "No tag can be read in the picture.")
-    if len({text for text, _ in found}) > 1:
-        return Read("no tag", "The picture shows different tags: %s." % ", ".join(sorted({t for t, _ in found})))
     text, corners = found[0]
+    # Two tags, or one that reads in two ways: nobody may pick one of them, and no later picture may either.
+    if any(t != text or np.abs(c - corners).max() * settings.MmPerPixel > 1.0 for t, c in found):
+        return Read("no picture", "The picture shows more than one tag: %s." % ", ".join(sorted({t for t, _ in found})))
     up = PictureAxes(settings) @ ((corners[0] + corners[1]) - (corners[3] + corners[2]))
     angle = (math.degrees(math.atan2(up[1], up[0])) + settings.CodeToEar) % 360.0
     place = None if head is None else [round(float(v), 2) for v in Apply(ToMask(head, settings), corners.mean(axis=0))]
@@ -271,11 +277,11 @@ class HeadCamera:
                 self.Camera.Open()
                 if self.Light and not late.is_set():
                     self.Light(True)
-                for _ in range(self.Settings.DropFrames):       # from before the light, or from the camera's buffer
-                    if late.is_set():
+                for _ in range(self.Settings.DropFrames + 1):   # the first ones are from before the light, or from a buffer
+                    if late.is_set():                           # the light may have come on after the time was up
                         return
-                    self.Camera.Frame()
-                out["Picture"] = self.Camera.Frame()
+                    picture = self.Camera.Frame()
+                out["Picture"] = picture
             finally:
                 try:
                     self._LightOff()
@@ -283,15 +289,17 @@ class HeadCamera:
                     self.Camera.Close()
         except NoPicture as e:
             out["Why"] = str(e)
-        except Exception as e:  # noqa: BLE001  whatever a driver raises, it means that there is no picture
+        except BaseException as e:  # noqa: BLE001  whatever a driver raises, it means that there is no picture
             out["Why"] = "The camera failed: %s" % (e or type(e).__name__)
 
     def _LightOff(self):
-        try:
-            if self.Light:
+        if self.Light:
+            self.LightFault = "The camera's light has not answered since it was switched off."
+            try:
                 self.Light(False)
-        except Exception as e:  # noqa: BLE001  a lamp that stays on spoils no picture
-            self.LightFault = "The camera's light did not switch off: %s" % (e or type(e).__name__)
+                self.LightFault = ""
+            except Exception as e:  # noqa: BLE001  a lamp that stays on spoils no picture
+                self.LightFault = "The camera's light did not switch off: %s" % (e or type(e).__name__)
 
     def ReadTag(self, head=None):
         """Read the tag, with up to TagPictures pictures. "no tag" only if every one of them was a good picture."""
@@ -312,8 +320,8 @@ class Drawing:
     """The openings of a design as they lie on the mask, and points on their edges."""
 
     def __init__(self, outlines, shift):
-        self.Polygons, points, normals, edges, owners, corners = [], [], [], [], [], []
-        edge = -1
+        self.Polygons, points, normals, edges, owners, starts, ends = [], [], [], [], [], [], []
+        edge = 0
         for owner, outline in enumerate(outlines):
             poly = Flat(outline) + np.array(shift, float)
             x, y = poly[:, 0], poly[:, 1]
@@ -321,30 +329,38 @@ class Drawing:
                 poly = poly[::-1]
             self.Polygons.append(poly)
             along = np.roll(poly, -1, axis=0) - poly
-            length = np.linalg.norm(along, axis=1)
-            unit = along / length[:, None]
-            first, sharp = None, []
-            for i in range(len(poly)):
-                sharp.append(float(unit[i - 1] @ unit[i]) < math.cos(math.radians(20)))
+            unit = along / np.linalg.norm(along, axis=1)[:, None]
+            sharp = [float(unit[i - 1] @ unit[i]) < math.cos(math.radians(20)) for i in range(len(poly))]
             start = next((i for i, s in enumerate(sharp) if s), 0)      # begin at a corner, so no edge is cut in two
+            chains = []
             for i in [(start + k) % len(poly) for k in range(len(poly))]:
                 # A new edge starts at a corner, and on a curve after every 30 degrees.
-                if first is None or sharp[i] or float(unit[first] @ unit[i]) < math.cos(math.radians(30)):
-                    edge, first = edge + 1, i
-                a = CornerSkip if sharp[i] else 0.0
-                b = length[i] - (CornerSkip if sharp[(i + 1) % len(poly)] else 0.0)
-                n = int(max(0.0, b - a) / Step + 0.5)
-                if n:
-                    t = a + (np.arange(n) + 0.5) * (b - a) / n
-                    points.append(poly[i] + t[:, None] * unit[i])
-                    normals.append(np.tile([unit[i][1], -unit[i][0]], (n, 1)))      # from the opening into the stencil
-                    edges += [edge] * n
-                    owners += [owner] * n
-                    corners += [(k == 0 and sharp[i]) or (k == n - 1 and sharp[(i + 1) % len(poly)]) for k in range(n)]
-        if not points:
-            raise ValueError("The design has no edge that can be measured.")
+                if not chains or sharp[i] or float(unit[chains[-1][0]] @ unit[i]) < math.cos(math.radians(30)):
+                    chains.append([])
+                chains[-1].append(i)
+            for chain in chains:
+                last = (chain[-1] + 1) % len(poly)
+                corners = poly[chain + [last]]
+                way = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(corners, axis=0), axis=1))])
+
+                def At(t):
+                    return np.column_stack([np.interp(t, way, corners[:, 0]), np.interp(t, way, corners[:, 1])])
+                skip = min(CornerSkip, way[-1] / 4)
+                a, b = skip * sharp[chain[0]], way[-1] - skip * sharp[last]
+                n = max(1, round((b - a) / Step))
+                t = a + (np.arange(n) + 0.5) * (b - a) / n
+                forward = At(np.minimum(t + Step / 2, way[-1])) - At(np.maximum(t - Step / 2, 0))
+                forward /= np.linalg.norm(forward, axis=1)[:, None]
+                points.append(At(t))
+                normals.append(np.column_stack([forward[:, 1], -forward[:, 0]]))        # from the opening into the stencil
+                edges += [edge] * n
+                owners += [owner] * n
+                starts += [sharp[chain[0]] and k == 0 for k in range(n)]
+                ends += [sharp[last] and k == n - 1 for k in range(n)]
+                edge += 1
         self.Points, self.Normals = np.vstack(points), np.vstack(normals)
-        self.Edges, self.Owners, self.AtCorner = np.array(edges), np.array(owners), np.array(corners)
+        self.Edges, self.Owners = np.array(edges), np.array(owners)
+        self.AtStart, self.AtEnd = np.array(starts), np.array(ends)     # the first and the last point beside a corner
 
     def Draw(self, matrix, shape, scale=8):
         """The openings as 1 and the stencil as 0 on a raster. matrix: from the mask to the raster's pixels."""
@@ -360,7 +376,7 @@ def Flat(outline):
     out = []
     pts = [tuple(float(v) for v in p) for p in outline]
     for (x0, y0, bulge), (x1, y1, _) in zip(pts, pts[1:] + pts[:1]):
-        if math.hypot(x1 - x0, y1 - y0) < 1e-6:
+        if math.hypot(x1 - x0, y1 - y0) < 1e-4:
             continue
         out.append((x0, y0))
         if abs(bulge) > 1e-6:
@@ -370,9 +386,10 @@ def Flat(outline):
             n = max(1, math.ceil(abs(math.degrees(sweep)) / 5))
             for i in range(1, n):
                 out.append(tuple(Turning(math.degrees(sweep) * i / n) @ (x0 - cx, y0 - cy) + (cx, cy)))
-    if len(out) < 3:
-        raise ValueError("The design has an outline without an area.")
-    return np.array(out)
+    out = np.array(out).reshape(-1, 2)
+    if len(out) < 3 or abs(np.sum(out[:, 0] * np.roll(out[:, 1], -1) - np.roll(out[:, 0], -1) * out[:, 1])) < 1e-3:
+        raise ValueError("an outline has no area")
+    return out
 
 
 # ---------------------------------------------------------------- lining the pictures up on the mask
@@ -384,21 +401,23 @@ class View:
         self.Nominal = [ToMask(s.Head, settings) for s in shots]
         self.Raw = [cv2.GaussianBlur(s.Picture, (3, 3), 0).astype(np.float32) for s in shots]
         self.Motion = np.array([0.0, 0.0, 0.0])         # how the mask lies: x, y in mm and turn in radians
-        self.Why = self._Find()
-        for reach in () if self.Why else (1.2, Search, Search):
-            self.Even = self._Levels()
-            if not any(e is not None for e in self.Even):
-                self.Why = "The openings and the stencil look alike in the pictures."
+        self._Find()
+        self.Why = "The openings and the stencil look alike in the pictures."
+        for reach in (1.2, Search, Search):
+            self._Levels()
+            if all(e is None for e in self.Even):
                 return
             self.Offsets = self._Measure(reach)
             seen = np.isfinite(self.Offsets)
             step = Fitted(drawing.Points[seen], drawing.Normals[seen], self.Offsets[seen], damp=1e-3)
             self.Motion += step
-        if not self.Why:
-            self.Even = self._Levels()
-            self.Offsets = self._Measure(Search)
-            if math.hypot(*self.Motion[:2]) > settings.MaxShift or abs(math.degrees(self.Motion[2])) > settings.MaxTurn:
-                self.Why = "The mask lies too far from its place."
+        self._Levels()
+        self.Offsets = self._Measure(Search)
+        self.Why = ""
+        if self.Likeness < settings.MinLikeness:
+            self.Why = "The pictures do not show this stencil in its place."
+        elif math.hypot(*self.Motion[:2]) > settings.MaxShift or abs(math.degrees(self.Motion[2])) > settings.MaxTurn:
+            self.Why = "The mask lies too far from its place."
 
     def Matrix(self, i):
         """From a pixel of picture i to the drawing, with the mask where it was found."""
@@ -410,12 +429,13 @@ class View:
         """The first lining up: try every shift and turn that the settings allow, for all pictures at once."""
         s = self.Settings
         reach = math.ceil(s.MaxShift / (s.MmPerPixel * Coarse)) + 1
-        small, energy = [], 0.0
+        small = []
         for raw in self.Raw:
             p = cv2.resize(raw, None, fx=1 / Coarse, fy=1 / Coarse, interpolation=cv2.INTER_AREA)
-            p = (p - p.mean()) * (-1 if s.OpeningsDark else 1)
-            small.append(p)
-            energy += float((p * p).sum())
+            y, x = (n.ravel() for n in np.mgrid[:p.shape[0], :p.shape[1]])
+            side = 1 if s.OpeningsDark else -1
+            p = p - SurfaceAt(Surface(x, y, p.ravel(), p.shape, side), x, y, p.shape).reshape(p.shape).astype(np.float32)
+            small.append((p.mean() - p) * side)
         side = 2 * reach + 1
         # Among places that fit alike, the one nearest to where the mask should lie wins.
         off = np.arange(side) - reach
@@ -439,43 +459,60 @@ class View:
             if total[row, col] > best[0]:
                 best = (total[row, col], (turn, row - reach, col - reach))
         turn, row, col = best[1]
-        if energy <= 0 or best[0] < s.MinLikeness * energy:
-            return "The pictures do not show this stencil."
         # The picture fits the drawing moved by (col, row) small pixels: the mask lies the other way.
         moved = self.Nominal[0][:, :2] @ (-np.array([col, row], float) * Coarse)
         self.Motion = np.array([moved[0], moved[1], math.radians(turn)])
-        return ""
 
     def _Levels(self):
-        """Each picture with even light: 0 is an opening and 1 the stencil. None if it cannot be told. The light falls off toward
-        the picture's edge. So the stencil's gray is a smooth surface, and an opening's gray is a fixed part of it."""
-        inner = 2 * int(0.25 / self.Settings.MmPerPixel) + 1
-        kernel = np.ones((inner, inner), np.uint8)
-        parts, solids = [], []
-        for i, raw in enumerate(self.Raw):
-            drawn = self.Drawing.Draw(cv2.invertAffineTransform(self.Matrix(i)), raw.shape)
-            ys, xs = np.nonzero(cv2.dilate(drawn, kernel, borderValue=0)[4::8, 4::8] == 0)
+        """Even out the light of each picture. It falls off toward the picture's edge, so the stencil's gray is a smooth surface,
+        and an opening's gray is a fixed part of it. Sets
+        Ratio: the picture divided by that surface, or None if it cannot be told
+        Part: the openings' part of the stencil's gray
+        Even: 0 for an opening and 1 for the stencil, or None
+        Likeness: how much better the drawing explains the pictures than a stencil without openings does, at most 1."""
+        raws = self.Raw
+        drawings = [self.Drawing.Draw(cv2.invertAffineTransform(self.Matrix(i)), raw.shape) for i, raw in enumerate(raws)]
+        self.Ratio, self.Part, self.Even = [], [], []
+        solids = []
+        for raw, drawn in zip(raws, drawings):
+            ys, xs = np.nonzero(cv2.dilate(drawn, self._Square(0.25), borderValue=0)[4::8, 4::8] == 0)
             solid = None
             if len(xs) > 200:
                 f = Surface(xs * 8 + 4, ys * 8 + 4, raw[4::8, 4::8][ys, xs], raw.shape)
                 few = np.meshgrid(np.arange(3.5, raw.shape[1], 8), np.arange(3.5, raw.shape[0], 8))      # it is smooth
                 solid = cv2.resize(np.maximum(SurfaceAt(f, *few, raw.shape), 1.0).astype(np.float32), raw.shape[::-1])
-            hole = cv2.erode(drawn, kernel, borderValue=1) > 0
             solids.append(solid)
-            parts.append(float(np.median(raw[hole] / solid[hole])) if solid is not None and hole.sum() > 500 else None)
+            part = None
+            for margin in (0.25, 0.1) if solid is not None else ():             # the smaller one is for narrow slots
+                hole = cv2.erode(drawn, self._Square(margin), borderValue=1) > 0
+                if hole.sum() > 300:
+                    part = float(np.median(raw[hole] / solid[hole]))
+                    break
+            self.Part.append(part)
         # A picture that shows only the one or the other takes what is missing from its neighbors.
-        known = [p for p in parts if p is not None]
+        known = [p for p in self.Part if p is not None]
         levels = [float(np.median(f)) for f in solids if f is not None]
-        out = []
-        for raw, solid, part in zip(self.Raw, solids, parts):
-            solid = solid if solid is not None or not levels else np.full_like(raw, np.median(levels))
-            part = part if part is not None or not known else float(np.median(known))
-            contrast = None if solid is None or part is None else solid * (1 - part)
+        left = blank = 0.0
+        for i, (raw, solid, drawn) in enumerate(zip(raws, solids, drawings)):
+            if solid is None and levels:
+                solid = np.full_like(raw, np.median(levels))
+            if self.Part[i] is None and known:
+                self.Part[i] = float(np.median(known))
+            contrast = None if solid is None or self.Part[i] is None else solid * (1 - self.Part[i])
             if contrast is None or np.percentile(contrast if self.Settings.OpeningsDark else -contrast, 5) < self.Settings.MinLevels:
-                out.append(None)
-            else:
-                out.append(((raw - solid * part) / contrast).astype(np.float32))
-        return out
+                self.Ratio.append(None)
+                self.Even.append(None)
+                continue
+            self.Ratio.append(raw / solid)
+            self.Even.append(((self.Ratio[i] - self.Part[i]) / (1 - self.Part[i])).astype(np.float32))
+            e = np.clip(self.Even[i][::4, ::4], -0.5, 1.5)
+            left += float(((e - 1 + drawn[::4, ::4]) ** 2).sum())
+            blank += float(((e - 1) ** 2).sum())
+        self.Likeness = 1 - left / blank if blank > 0 else 0.0
+
+    def _Square(self, margin):
+        side = 2 * int(margin / self.Settings.MmPerPixel) + 1
+        return np.ones((side, side), np.uint8)
 
     def _Measure(self, reach):
         """For each point on the drawing's edges: how far the picture's edge lies outside of it, in mm. inf: the point is in
@@ -515,15 +552,16 @@ def Centered(xs, ys, shape):
     return np.asarray(xs) / shape[1] - 0.5, np.asarray(ys) / shape[0] - 0.5
 
 
-def Surface(xs, ys, values, shape):
-    """A smooth surface of second order through the values. Spots that do not fit it are left out."""
+def Surface(xs, ys, values, shape, side=0):
+    """A smooth surface of second order through the values. Spots that do not fit it are left out: with side 1 only those
+    below it and with side -1 only those above it, so that it settles on the brighter or the darker of two grays."""
     x, y = Centered(xs, ys, shape)
     a = np.column_stack([np.ones_like(x), x, y, x * x, x * y, y * y])
     keep, fit = np.ones(len(values), bool), None
-    for _ in range(4):
+    for _ in range(12 if side else 4):
         fit = np.linalg.lstsq(a[keep], values[keep], rcond=1e-3)[0]
-        miss = np.abs(values - a @ fit)
-        keep = miss <= max(4.0, 3 * np.median(miss))
+        miss = values - a @ fit
+        keep = miss * side >= -10.0 if side else np.abs(miss) <= max(4.0, 3 * np.median(np.abs(miss)))
     return fit
 
 
@@ -566,9 +604,7 @@ def Moved(drawing, offsets):
             mine, rest = known & (groups == g), known & (groups != g)
             if rest.sum() < 10:
                 continue
-            n = a[rest].T @ a[rest] * Step
-            if np.linalg.cond(n) > 1e9:
-                continue
+            n = a[rest].T @ a[rest] * Step + 1e-6 * np.eye(3)       # what nothing fixes comes out as a huge spread below
             spread = np.einsum("ij,jk,ik->i", a[mine], np.linalg.inv(n), a[mine])
             if spread.max() > Loose:
                 continue
@@ -588,17 +624,18 @@ def Smooth(values, count):
 
 
 def Straight(offsets):
-    """The offsets along one edge as a straight line: the edge has moved or tilted as a whole. A bump on the edge is no part of
-    it, so it stays visible as debris. None if the edge was found on less than half of its length."""
+    """The offsets along one edge as a straight line, if the edge has moved or tilted as a whole, else None. A bump on the edge
+    is then no part of the line, so it stays visible as debris. So does the whole difference if there is no such line."""
     x, known = np.linspace(-1, 1, len(offsets)), np.isfinite(offsets)
-    if known.mean() < 0.5:
+    if known.sum() < 2:
         return None
     a, v = np.column_stack([np.ones(known.sum()), x[known]]), offsets[known]
     line = np.array([np.median(v), 0.0])
     for _ in range(12):
         w = 1 / (1 + ((v - a @ line) / 0.05) ** 2)
         line = np.linalg.lstsq((a * w[:, None]).T @ a, (a * w[:, None]).T @ v, rcond=1e-9)[0]
-    return line[0] + line[1] * x
+    fits = np.abs(v - a @ line) <= 0.08
+    return line[0] + line[1] * x if fits.sum() >= 0.8 * len(offsets) else None
 
 
 def CheckStencil(shots, outlines, shift, settings, reference=None):
@@ -619,7 +656,10 @@ def CheckStencil(shots, outlines, shift, settings, reference=None):
             except NoPicture as e:
                 kind = "not compared" if name else "no picture"
                 return Stencil(kind, "Picture %d%s cannot be used. %s" % (i + 1, name, e))
-    drawing = Drawing(outlines, shift)
+    try:
+        drawing = Drawing(outlines, shift)
+    except ValueError as e:
+        return Stencil("not compared", "The stencil was not checked. Its design's drawing cannot be used: %s." % e)
     now = View(shots, drawing, settings)
     if now.Why:
         return Stencil("not compared", "The stencil was not checked. %s" % now.Why)
@@ -652,7 +692,8 @@ def Sentence(findings, checked, loose, hasReference, settings):
             parts.append("%s: %d place%s, the largest %.1f mm at x %.1f, y %.1f." % (
                 name[0].upper() + name[1:], len(mine), "" if len(mine) == 1 else "s", most["Size"], *most["At"]))
         elif what == "debris":
-            parts.append("No debris of %g mm or more seen from above." % settings.DebrisLog)
+            parts.append("No debris of %g mm or more seen from above%s." % (
+                settings.DebrisLog, ", apart from what the clean picture shows too" if hasReference else ""))
         else:
             parts.append("No edge has moved by %g mm or more." % settings.EdgeLog)
     if checked < 0.995:
@@ -683,7 +724,9 @@ def CheckEdges(now, then, board, settings):
             k = np.nonzero((d.Edges == e) & np.isfinite(moved))[0]
             if len(k) * Step < NarrowEdge:
                 continue
-            run = Smooth(moved[k], count)
+            run, line = Smooth(moved[k], count), Straight(moved[k])
+            if line is not None:                                        # a tilted edge has moved most at its ends
+                run = np.where(np.abs(line) > np.abs(run), line, run)
             if name == against[0][0]:
                 board.Explain(d, k, Straight(then.Offsets[k]) if then else np.zeros(len(k)), Straight(now.Offsets[k]))
             i = int(np.argmax(np.abs(run)))
@@ -719,20 +762,20 @@ class Board:
         self.Holes = drawing.Draw(self.FromMask, self.Shape)
         self.Zone = cv2.dilate(self.Holes, Disc(settings.EdgeBand / Grid)) > 0
         self.Seen = np.zeros(self.Shape, bool)
-        self.Clear, self.Any = np.zeros(self.Shape, bool), np.zeros(self.Shape, bool)       # surely different, and different
+        self.Clear, self.Any = np.zeros(self.Shape, bool), np.zeros(self.Shape, bool)       # surely different, and all of it
         self.Explained = np.zeros(self.Shape, np.uint8)
 
     def Explain(self, d, k, before, after):
         """The strip that an edge has crossed, from where it was to where it is, belongs to the edge and is no debris."""
-        if before is None or after is None:
+        if before is None or after is None or np.abs(after - before).max() <= 0.06:      # Compare allows for that much
             return
         for part in np.split(np.arange(len(k)), np.nonzero(np.diff(k) != 1)[0] + 1):
             p, n = d.Points[k[part]], d.Normals[k[part]]
             # At a corner the strip goes on, because no point is measured there.
             along = np.column_stack([-n[:, 1], n[:, 0]])
             more = CornerSkip + max(abs(before[part]).max(), abs(after[part]).max()) + Step
-            for at, sign in ((0, -1), (-1, 1)):
-                if d.AtCorner[k[part[at]]]:
+            for at, sign, corner in ((0, -1, d.AtStart), (-1, 1, d.AtEnd)):
+                if corner[k[part[at]]]:
                     p = np.insert(p, 0 if at == 0 else len(p), p[at] + sign * more * along[at], axis=0)
                     n = np.insert(n, 0 if at == 0 else len(n), n[at], axis=0)
                     part = np.insert(part, 0 if at == 0 else len(part), part[at])
@@ -741,45 +784,58 @@ class Board:
             cv2.fillPoly(self.Explained, [strip], 1, shift=4)
             cv2.polylines(self.Explained, [strip], True, 1, thickness=3, shift=4)
 
-    def Flat(self, view, i):
-        """Picture i on the map, and the cells that it covers."""
+    def Flat(self, view, i, part):
+        """Picture i on the map, 0 where it is as dark as this part of the stencil's gray and 1 for the stencil, and the cells
+        that it covers."""
         m = Chain(self.FromMask, view.Matrix(i))
-        even = view.Even[i]
-        flat = cv2.warpAffine(even, m, self.Shape[::-1], flags=cv2.INTER_LINEAR, borderValue=0)
+        flat = cv2.warpAffine((view.Ratio[i] - part) / (1 - part), m, self.Shape[::-1], flags=cv2.INTER_LINEAR, borderValue=0)
         edge = math.ceil(Search / view.Settings.MmPerPixel) + 2
-        cover = np.zeros(even.shape, np.uint8)
+        cover = np.zeros(view.Ratio[i].shape, np.uint8)
         cover[edge:-edge, edge:-edge] = 1
         return flat, cv2.warpAffine(cover, m, self.Shape[::-1], flags=cv2.INTER_NEAREST) > 0
 
     def Compare(self, now, then):
         """Cells that differ from the clean picture taken from the same place, or from the design if there is none."""
         ring = Disc(2)
-        drawn = cv2.GaussianBlur(1 - self.Holes.astype(np.float32), (0, 0), 1.0)
+        # The drawing does not say how sharp the picture is. Both a sharp and a soft one agree with it.
+        sharp, soft = (cv2.GaussianBlur(1 - self.Holes.astype(np.float32), (0, 0), blur / Grid) for blur in (0.04, 0.12))
+        drawn = np.minimum(sharp, soft), np.maximum(sharp, soft)
+        # A film across a whole opening changes nothing but its gray. So the gray of an opening comes from the clean picture, or
+        # from the opening that differs most from the stencil. The picture's own would hide the film.
+        parts = [p for p, e in zip(now.Part, now.Even) if e is not None]
+        usual = (min if self.Settings.OpeningsDark else max)(parts, default=0)
         for i, shot in enumerate(now.Shots):
             if now.Even[i] is None:
                 continue
-            flat, cover = self.Flat(now, i)
-            clean = drawn
+            (low, high), part = drawn, usual
             if then:
                 far = [math.dist(shot.Head, s.Head) for s in then.Shots]
                 j = int(np.argmin(far))
                 if far[j] > SamePose or then.Even[j] is None:
                     continue
-                clean, also = self.Flat(then, j)
+                part = then.Part[j]
+                low, also = self.Flat(then, j, part)
+                high = low
+            flat, cover = self.Flat(now, i, part)
+            if then:
                 cover &= also
             least = self.Settings.MinContrast
             # An edge may sit a cell or two beside its place in the clean picture. Only what no neighbor explains is sure.
-            sure = (flat > cv2.dilate(clean, ring) + least) | (flat < cv2.erode(clean, ring) - least)
+            sure = (flat > cv2.dilate(high, ring) + least) | (flat < cv2.erode(low, ring) - least)
             self.Clear |= sure & cover
-            self.Any |= (np.abs(flat - clean) > least) & cover
+            # The rim of debris is blurred. It ends where the difference falls to half of its peak close by.
+            differ = np.maximum(np.maximum(flat - high, low - flat), 0)
+            self.Any |= (differ > np.maximum(least / 2, 0.5 * cv2.dilate(differ, Disc(4)))) & cover
             self.Seen |= cover
 
     def Debris(self, against):
         s = self.Settings
         free = self.Zone & (self.Explained == 0)
         seeds = (self.Clear & free).astype(np.uint8)
-        spots = (cv2.dilate(seeds, Disc(2)) > 0) & (self.Any | self.Clear) & free
-        n, names, stats, centers = cv2.connectedComponentsWithStats(spots.astype(np.uint8), connectivity=8)
+        spots = ((cv2.dilate(seeds, Disc(2)) > 0) & self.Any & free).astype(np.uint8)
+        # Where debris crosses an edge it has the edge's own gray for a few cells. Spots so near to each other are one.
+        spots = cv2.morphologyEx(spots, cv2.MORPH_CLOSE, Disc(4))
+        n, names, stats, centers = cv2.connectedComponentsWithStats(spots, connectivity=8)
         out = []
         for i in range(1, n):
             x, y, w, h, area = stats[i]

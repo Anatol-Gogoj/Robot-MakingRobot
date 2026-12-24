@@ -184,13 +184,27 @@ class Tag(unittest.TestCase):
                 self.assertEqual((read.Kind, read.Angle), ("no picture", None))
                 self.assertTrue(read.Text)
 
+    def test_a_covered_lens_and_a_torn_frame(self):
+        y, x = np.mgrid[-1:1:800j, -1:1:1280j]
+        for falloff, noise in ((0.3, 2), (0.0, 3)):
+            gray = 150 * (1 - falloff * (x * x + y * y) / 2) + np.random.default_rng(1).normal(0, noise, x.shape)
+            self.assertEqual(H.FindTag(gray.astype(np.uint8), self.S).Kind, "no picture")
+        torn, _ = TagPhoto(self.S, TagScene())
+        torn[400:] = 0
+        self.assertEqual(H.FindTag(torn, self.S).Kind, "no picture")
+
     def test_two_different_tags_are_not_one(self):
         a, _ = TagPhoto(self.S, TagScene(), look=(12.0, 0.0))
         b, _ = TagPhoto(self.S, TagScene(OtherId), look=(-12.0, 0.0))
         self.assertEqual(H.FindTag(a, self.S).Text, Id)
         self.assertEqual(H.FindTag(b, self.S).Text, OtherId)
-        read = H.FindTag(np.hstack([a[:, :640], b[:, 640:]]), self.S)
-        self.assertEqual(read.Kind, "no tag")
+        both = np.hstack([a[:, :640], b[:, 640:]])
+        read = H.FindTag(both, self.S)
+        self.assertEqual(read.Kind, "no picture")                   # and not "no tag", after which a person may type an ID
+        twice = np.hstack([a[:, :640], TagPhoto(self.S, TagScene(up=0), look=(-12.0, 0.0))[0][:, 640:]])
+        self.assertEqual(H.FindTag(twice, self.S).Kind, "no picture")
+        camera = FakeCamera(both, a)                                # a later picture does not settle it
+        self.assertEqual(H.HeadCamera(camera, MakeSettings(DropFrames=0)).ReadTag().Kind, "no picture")
         self.assertIn(OtherId, read.Text)
 
     def test_two_readings_of_one_code_that_differ_are_not_one(self):
@@ -200,7 +214,7 @@ class Tag(unittest.TestCase):
         half = cv2.resize(other, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
         with unittest.mock.patch.object(H.zxingcpp, "read_barcodes",
                                         lambda p, **k: real(half if p.shape == half.shape else p, **k)):
-            self.assertEqual(H.FindTag(picture, self.S).Kind, "no tag")
+            self.assertEqual(H.FindTag(picture, self.S).Kind, "no picture")
 
     def test_a_code_of_another_size_or_form_is_not_the_tag(self):
         s = MakeSettings(MmPerPixel=0.03)                           # the picture shows it, seemingly, as 7.1 mm
@@ -310,6 +324,33 @@ class Camera(unittest.TestCase):
         self.assertEqual(head.ReadTag().Kind, "tag")
         self.assertIn("pin busy", head.LightFault)
 
+    def test_a_light_that_does_not_answer_when_it_goes_off(self):
+        wake = threading.Event()
+        head = H.HeadCamera(FakeCamera(self.Good), self.S, lambda on: on or wake.wait(20))
+        head.ReadTag()
+        self.assertIn("has not answered", head.LightFault)
+        wake.set()
+
+    def test_a_light_that_comes_on_after_the_time_was_up(self):
+        wake, c = threading.Event(), FakeCamera(self.Good)
+
+        def Slow(on):
+            if on:
+                wake.wait(20)
+            c.Light(on)
+        head = H.HeadCamera(c, self.S, Slow)
+        self.assertEqual(head.ReadTag().Kind, "no picture")
+        wake.set()
+        head._Worker.join(5)
+        self.assertFalse(c.Lit)
+        self.assertNotIn("lit", c.Log)                              # and no picture is taken any more
+
+    def test_a_driver_that_ends_its_thread(self):
+        c = FakeCamera(self.Good)
+        c.Frame = unittest.mock.Mock(side_effect=SystemExit(3))
+        self.assertEqual(H.HeadCamera(c, self.S, c.Light).ReadTag().Kind, "no picture")
+        self.assertFalse(c.Lit)
+
     def test_no_tag_needs_every_picture_to_be_good(self):
         s = MakeSettings(DropFrames=0, Timeout=2, TagPictures=3)
         self.assertEqual(H.HeadCamera(FakeCamera(self.Plain), s).ReadTag().Kind, "no tag")
@@ -375,6 +416,17 @@ def StencilScene(outlines, spots=(), hole=35.0, solid=170.0, shift=Shift):
     return big
 
 
+def Box(x0, y0, x1, y1):
+    return [[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]]
+
+
+def Circle(x, y, r):
+    return [[x - r, y, 1], [x + r, y, 1]]
+
+
+Sides = [Box(-20, -12, -6, 12), Box(16, -12, 22, 12)]   # two large openings, with a small one between them
+
+
 def Shots(scene, s, centers=None, seed=1, **how):
     return [(Photo(scene, s, HeadFor(c, s), seed=seed + i, **how), HeadFor(c, s)) for i, c in enumerate(centers or Centers)]
 
@@ -400,6 +452,7 @@ class StencilCheck(unittest.TestCase):
             self.assertEqual(result.NotChecked, [])
             self.assertIn("No debris of 0.2 mm or more seen from above", result.Text)
             self.assertNotRegex(result.Text, r"(is|mask) clean")
+            self.assertNothing(self.Check(self.CleanScene, reference, blur=0.12, noise=5, maskAt=(-1.1, 0.8), turn=1.8))
         json.dumps(result._asdict())
 
     def test_a_clean_mask_that_lies_beside_its_place(self):
@@ -507,9 +560,9 @@ class StencilCheck(unittest.TestCase):
 
     def test_another_stencil_is_not_compared(self):
         other = [[[-20, -30, 0], [-8, -30, 0], [-8, 30, 0], [-20, 30, 0]], [[5, -30, 0], [9, -30, 0], [9, 30, 0], [5, 30, 0]]]
-        for scene in (StencilScene(other), StencilScene([])):
+        for scene, kind in ((StencilScene(other), "not compared"), (StencilScene([]), "no picture")):
             result = self.Check(scene)
-            self.assertEqual((result.Kind, result.Findings), ("not compared", []), result)
+            self.assertEqual((result.Kind, result.Findings), (kind, []), result)
         self.assertEqual(self.Check(self.CleanScene, Shots(StencilScene(other), self.S)).Kind, "not compared")
 
     def test_a_mask_far_from_its_place(self):
@@ -517,6 +570,82 @@ class StencilCheck(unittest.TestCase):
 
     def test_too_little_contrast(self):
         self.assertEqual(self.Check(StencilScene(Design, hole=158)).Kind, "not compared")
+
+    def Both(self, design, now, kinds, references=(True, None), **how):
+        """Check another design, with a clean picture and without. Returns the findings of each."""
+        clean, out = Shots(StencilScene(design), self.S, seed=70), []
+        for reference in references:
+            with self.subTest(reference=bool(reference)):
+                result = self.Check(now, clean if reference else None, outlines=design, **how)
+                self.assertIn(result.Kind, kinds, result)
+                self.assertEqual(result.Checked, 1.0)
+                out.append(result.Findings)
+        return out
+
+    def test_a_film_over_whole_openings(self):
+        """It changes only the gray of the opening, and no edge moves."""
+        self.assertEqual(self.Check(StencilScene(Design, hole=100)).Kind, "hold")
+        left = StencilScene(Design)
+        part = left[:, :left.shape[1] // 2]
+        part[part < 60] = 100
+        for found in self.Both(Design, left, ["hold"]):
+            self.assertGreater(found[0]["Size"], 15)
+            self.assertLess(found[0]["At"][0], 0)
+
+    def test_debris_that_lies_half_on_an_edge(self):
+        """Where it crosses the edge it has the edge's own gray."""
+        edge = 4 + Shift[1]
+        for width in (0.3, 0.12):
+            for found in self.Both(Design, StencilScene(Design, [(-7, edge, width, 0.9, 100)]), ["hold"]):
+                self.assertAlmostEqual(found[0]["Size"], 0.9, delta=0.12)
+
+    def test_debris_on_a_short_edge(self):
+        design = Sides + [Box(4, -2, 5.8, -0.2)]
+        for size in (0.6, 0.8):
+            spot = (4.9 + Shift[0], -2 + Shift[1], size, None, 165)
+            for found in self.Both(design, StencilScene(design, [spot]), ["hold"]):
+                self.assertAlmostEqual(found[0]["Size"], size, delta=0.1)
+
+    def test_debris_that_is_almost_as_dark_as_the_opening(self):
+        for gray in (75, 80):
+            [found] = self.Check(StencilScene(Design, [(-15, -3, 0.55, None, gray)])).Findings
+            self.assertAlmostEqual(found["Size"], 0.55, delta=0.06)
+
+    def test_a_tilted_edge_and_a_moved_corner(self):
+        for low in ([[4, -2, 0], [12, -2.4, 0]], [[4, -2.5, 0], [12, -1.5, 0]]):
+            now = StencilScene(Sides + [low + [[12, 0, 0], [4, 0, 0]]])
+            for found in self.Both(Sides + [Box(4, -2, 12, 0)], now, ["hold"]):
+                self.assertEqual({f["What"] for f in found}, {"edge"})
+
+    def test_the_end_of_a_narrow_slot(self):
+        for found in self.Both(Sides + [Box(4, -8, 4.4, 8)], StencilScene(Sides + [Box(4, -8, 4.4, 7.6)]), ["hold"]):
+            self.assertAlmostEqual(found[0]["Size"], 0.4, delta=0.05)
+
+    def test_small_openings(self):
+        """A tenth of a millimeter is no finding, also where the opening is small. A clean one is none at all."""
+        for design, now in (([Circle(-8, 0, 0.5), Circle(0, 3, 0.5), Circle(8, -2, 0.5)], None),
+                            ([Box(-10, -8, -9.6, 8), Box(3, -8, 3.4, 8)], None),
+                            (Sides + [Box(4, -2, 5.5, -0.5)], Sides + [Box(4.1, -2, 5.5, -0.5)]),
+                            (Sides + [Circle(8, 0, 1.5)], Sides + [Circle(8, 0, 1.4)])):
+            self.assertEqual(self.Both(design, StencilScene(now or design), ["nothing seen"]), [[], []])
+
+    def test_a_curve_drawn_with_many_short_lines(self):
+        a = np.linspace(0, 2 * math.pi, 1200, endpoint=False)
+        design = Sides[:1] + [[[8 + 8 * math.cos(t), 8 * math.sin(t), 0] for t in a]]
+        now = Sides[:1] + [[[x + 0.2, y, 0] for x, y, _ in design[1]]]
+        for found in self.Both(design, StencilScene(now), ["log"]):
+            self.assertEqual({f["What"] for f in found}, {"edge"})
+        self.Both(design, StencilScene(design), ["nothing seen"], (None,))
+
+    def test_two_parallel_edges_judge_each_other(self):
+        design = [Box(-30, 8, 30, 12)]
+        result = self.Check(StencilScene([Box(-30, 8, 30, 12.5)]), None, outlines=design, centers=[(0, 0)])
+        self.assertEqual((result.Kind, result.Findings[0]["What"]), ("hold", "edge"), result)
+
+    def test_a_design_whose_drawing_makes_no_sense(self):
+        for bad in ([[0, 0, 0]], [[0, 0, 0], [1, 0, 0]], [[0, 0, 0]] * 4):
+            result = self.Check(self.CleanScene, None, outlines=Design + [bad])
+            self.assertEqual((result.Kind, result.Checked), ("not compared", 0), result)
 
     def test_a_design_without_a_drawing(self):
         for outlines, shift in ((None, None), ([], [0, 0]), (Design, None)):
