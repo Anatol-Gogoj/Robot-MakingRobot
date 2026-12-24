@@ -167,6 +167,32 @@ for (const FILE of process.argv.slice(2)) {
     ok("an M410 typed on this page stops its run, once", ev('seqAbort') === true && count('M410') === 1, [ev('seqAbort'), wire]);
     ev('seqEnd')('');
   }
+  for (const program of [false, true]) {   // a jog behind an index search, a Stop, a new run, and only then the skip line of the jog
+    fresh();
+    ev('sendCmd')('M752'); ev('sendCmd')('G1 X50 F3000'); ev('sendCmd')('M410'); await sleep(2);
+    let s = null;
+    if (program) { ev('progLines = ["G4 S1", "G4 S1"]; progIndex = 1; progRunning = true'); ev('okLedgerAdd')('G4 S1', null); }
+    else s = step('G4 P1');
+    await sleep(2);
+    rx('ok'); rx('echo:Skipped after Stop: G1 X50 F3000'); rx('ok'); await sleep(2);
+    ok('an old skip line leaves a new ' + (program ? 'program' : 'run') + ' alone', program ? ev('progRunning') === true : !s.err && ev('seqFaultReason') === null, [s, msgs]);
+    ev(program ? 'progStop' : 'seqEnd')('');
+  }
+  for (const [cmd, again] of [['M750 S1000 D50', 1], ['G1 X50 F3000', 1], ['M42 P4 S1', 1], ['M42 P4 S0', 0], ['M114', 0], ['G90', 0]]) {
+    fresh(true); step(cmd).err; await sleep(2);   // sent, but the bridge has written another sender's M410 before it
+    echo('M410', 'button:stop'); await sleep(2);
+    ok(`a ${cmd} on its way behind another sender's Stop: ${again ? 'one more M410 follows it' : 'no second M410'}`, count('M410') === again && (!again || wire.indexOf('M410') > wire.indexOf(cmd)), wire);
+    ev('seqEnd')('');
+  }
+  if (TOUCH) {
+    const cls = id => el(id).classList.contains('on');
+    fresh(true); ev('jogRepeatInterval = 1; clearInterval = () => {}');
+    echo('M410', 'button:stop'); ok('a held jog button ends at a Stop', ev('jogRepeatInterval') === null, ev('jogRepeatInterval'));
+    fresh(); ev('gripClose')(); await sleep(2); rx('ok'); ev('gripOpen')(); await sleep(2);
+    rx('echo:Skipped after Stop: M280 P0 S170'); ok('a skipped gripper move: neither button stays marked', !cls('fabGripOpen') && !cls('fabGripClose'));
+    rx('ok'); ev('gripOpen')(); ev('gripClose')(); await sleep(2);
+    rx('echo:Skipped after Stop: M280 P0 S170'); ok('...unless a later gripper move waits', !cls('fabGripOpen') && cls('fabGripClose'));
+  }
   {   // Start Spin closes the lid first; a Stop in that time must not be followed by the M750
     fresh(true); el('spinRPM').value = '1000';
     ev('spinStart')(); await sleep(2);

@@ -74,7 +74,7 @@ ok('G0_G1.cpp: waits for a free block, then the locks, then the guard before the
    inOrder(src('gcode/motion/G0_G1.cpp'), 'while (planner.is_full()) idle();', 'motor_power::needs_rehome()', 'z_crash::locked()', 'get_destination_from_command();', 'if (syringe_guard::refusesMove(destination)) {', 'return;', 'keepout::refuses(destination)', 'prepare_line_to_destination();')
    && !/idle\(|safe_delay\(|synchronize\(/.test(src('gcode/motion/G0_G1.cpp').split('syringe_guard::refusesMove(destination)')[1].split('prepare_line_to_destination();')[0]));
 ok('G28.cpp: Y and B home, then the X check, then the gripper, then X, then the lock (tools/g28_rules_host_test.py has the rules)',
-   inOrder(src('gcode/calibrate/G28.cpp'), 'homeaxis(J_AXIS)', 'if (doX && !xyHomeRefused) xHomeRefused = syringe_guard::refusesXHome()', 'if (doX && !xyHomeRefused && !xHomeRefused) {', 'if (!xyHomeRefused && !xHomeRefused && (doX', 'homeaxis(X_AXIS)', 'motor_power::clear_rehome()'));
+   inOrder(src('gcode/calibrate/G28.cpp'), 'homeaxis(J_AXIS)', 'if (doX && !xyHomeRefused && !stopped()) xHomeRefused = syringe_guard::refusesXHome()', 'if (doX && !xyHomeRefused && !xHomeRefused && !stopped()) {', 'if (!xyHomeRefused && !xHomeRefused && (doX', 'homeaxis(X_AXIS)', 'motor_power::clear_rehome()'));
 
 // == 2 ==
 console.log('\n2  syringeGate() against the hand-written cases');
@@ -254,7 +254,7 @@ el('homeAll').checked = true;
 // == 5 ==
 console.log('\n5  the buttons and the blocks');
 {
-  const sent = [...html.matchAll(/sendCmd\('(G28[^']*)'/g)].map(m => m[1]);
+  const sent = [...html.matchAll(/sendCmd\(\s*['"`](G28[^'"`]*)['"`]/g)].map(m => m[1]);
   ok('no button or function sends a G28 with X or Y in it', sent.length > 3 && !sent.some(c => /[XY]/.test(c)), sent);
   ok('two buttons at least send a bare G28', sent.filter(c => c === 'G28').length >= 2 && !/homeXY/.test(html), sent);
 }

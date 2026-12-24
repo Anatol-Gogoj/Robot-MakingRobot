@@ -1725,7 +1725,7 @@ function handleWSMessage(data) {
         lidTrackTx(m.cmd);     // the lid angle it commanded, whoever sent it (#191)
         if (!ownEcho) kpTrackTx(m.cmd);   // another sender's write, for the keep-out mirror; this page's own went in at sending (#285)
         if (!ownEcho) seqHoldAgain(m.cmd);   // another page's run ended during this one (#575)
-        if (!ownEcho) stopTrackTx(m.cmd);    // another sender's Stop (#594)
+        if (!ownEcho) stopTrackTx(m.cmd, true);   // another sender's Stop (#594)
       } else if (m._rmr === 'status') {
         bridgeCaps = Array.isArray(m.caps) ? m.caps : [];   // what this bridge reads from a page (#218)
         panelStateSync(true);
@@ -2069,10 +2069,10 @@ function earnsOk(line) {
 // Record the commands one write carries and return their entries. A bridge button may write
 // several lines at once (rmr_bridge.py writes cmd + '\n' as it is), so every line that earns
 // an 'ok' gets an entry; onOk goes on the last one.
-function okLedgerAdd(cmd, onOk, own = true) {
+function okLedgerAdd(cmd, onOk, own = true, stops = stopsSeen) {
   const lines = String(cmd).split(/[\r\n]/);
   if (lines.some(l => /^\s*M112\b/i.test(l.replace(/;.*$/, '')))) okLedgerLost('M112 sent', true);
-  const added = lines.filter(earnsOk).map(l => ({ cmd: l.trim(), onOk: null, own }));   // own: this page sent it
+  const added = lines.filter(earnsOk).map(l => ({ cmd: l.trim(), onOk: null, own, stops }));   // own: this page sent it; stops: the Stops seen before it was sent (#594)
   if (added.length) added[added.length - 1].onOk = onOk || null;
   okLedger.push(...added);
   if (okLedger.length > OK_LEDGER_MAX) {
@@ -2097,7 +2097,7 @@ function okLedgerOk() {
 // an {_rmr:'error'} message, which clears the ledger (handleWSMessage).
 function okLedgerEcho(cmd, source) {
   const own = (source === 'ws' && wsOwnPending.length && wsOwnPending[0].cmd === cmd) ? wsOwnPending.shift() : null;
-  okLedgerAdd(cmd, own && own.onOk, !!own);
+  okLedgerAdd(cmd, own && own.onOk, !!own, own ? own.stops : stopsSeen);
   return !!own;
 }
 
@@ -2158,7 +2158,7 @@ async function sendCmd(cmd, opts) {
       kpTrackTx(cmd);   // the keep-out model takes this page's write now, not at its echo (#285)
       ws.send(cmd);
       // The ledger entry is added from the bridge's echo (okLedgerEcho), not here.
-      if (String(cmd).trim()) wsOwnPending.push({ cmd: String(cmd).trim(), onOk });
+      if (String(cmd).trim()) wsOwnPending.push({ cmd: String(cmd).trim(), onOk, stops: stopsSeen });
       // TX is logged when the bridge echoes it back ({_rmr:'tx'}), so every UI
       // and every physical-button press stays visible in all consoles.
     } else {
@@ -3383,11 +3383,15 @@ function skippedAfterStopRx(line) {
     showToast("Another client's command skipped after a Stop: " + cmd, 'warn');
     return;
   }
+  const later = okLedger.slice(1).concat(wsOwnPending);   // what this page sent behind it decides instead
   // This page's relay button marked a lamp or valve ON that never ran. What it was before is not known: mark neither.
   const pin = /^M42(?!\d).*P *(\d+)/.exec(cmd);
-  if (pin) ['uv', 'sol'].forEach(r => { if (+pin[1] === FIRMWARE_RELAY_PIN[r] && !okLedger.slice(1).some(e => /^\s*M42(?!\d)/.test(e.cmd) && new RegExp('P *' + pin[1] + '(?!\\d)').test(e.cmd))) relayPinMark(r, +pin[1], null); });
+  if (pin) ['uv', 'sol'].forEach(r => { if (+pin[1] === FIRMWARE_RELAY_PIN[r] && !later.some(e => /^\s*M42(?!\d)/.test(e.cmd) && new RegExp('P *' + pin[1] + '(?!\\d)').test(e.cmd))) relayPinMark(r, +pin[1], null); });
   logErr('Stop: ' + what);
   showToast('Skipped after the Stop: ' + cmd, 'warn');
+  // The Stop that skipped it has stopped every run of its time already (stopTrackTx), so a run or program that goes on
+  // now started after that Stop, and the line is not its own.
+  if (okLedger.length && okLedger[0].stops !== stopsSeen) return;
   if (!seqAbort) seqFault(what, true);
   if (progRunning) { logErr('Program halted: ' + what); progStop(); }
 }
@@ -3703,16 +3707,20 @@ function seqStop(quickstopSent) {
 }
 
 // An M410 written to the port by anything but this page's own Stop: another page, a panel button, a console. It cut this
-// page's move short too, so the next step would start from the wrong place: stop the run and the program, and send no second
-// M410 (#594). Called for other senders at the bridge's echo and for this page's writes in sendCmd(); seqStop() has set
+// page's move short too, so the next step would start from the wrong place: stop the run and the program (#594). A
+// second M410 goes out in one case only: a command of this page that starts something was sent already but is not echoed yet. The
+// bridge writes it behind that M410, so the firmware would run it. Called for other senders at the bridge's echo and for this page's writes in sendCmd(); seqStop() has set
 // seqAbort before its own M410, so that one changes nothing here.
 let stopsSeen = 0;   // spinStart() compares it across its lid move
-function stopTrackTx(cmd) {
+const STARTS_SOMETHING = /^\s*(G0*[01]|G28|M75[02]|M280|M42(?!.*S *0))(?!\d)/im;
+function stopTrackTx(cmd, foreign = false) {
   if (!String(cmd || '').split(/[\r\n]/).some(l => /^\s*(N\d+\s*)?M410(?!\d)/.test(l))) return;
   stopsSeen++;
+  const late = foreign && wsOwnPending.some(e => STARTS_SOMETHING.test(e.cmd));
   const was = [];
   if (seqRunning && !seqAbort) { seqStop(true); was.push('the sequencer'); }
   if (progRunning) { progStop(); was.push('the program'); }
+  if (late) { logInfo('A command of this page was on its way behind that Stop: sending M410 again'); sendCmd('M410'); }
   if (!was.length) return;
   logInfo('Stop (M410) seen on the port: stopped ' + was.join(' and '));
   showToast('Stopped: an M410 was sent to the machine', 'warn');
