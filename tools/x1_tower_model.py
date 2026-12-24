@@ -143,7 +143,15 @@ def BuildMask():
         body = body.fuse(MirrorX(t))
     for c in MaskCuts():
         body = body.cut(MirrorX(c))
-    return body.removeSplitter()
+    # the generator cut the recesses under the head's legs before the tabs were there: cut them into the tabs too (issue
+    # 573). They are placed by the head's legs, so they are not mirrored
+    recess = _Gen["LegRecess"](_P, Levels["FrameTop"])
+    return (body.cut(recess) if recess else body).removeSplitter()
+
+
+def LegRoom():
+    """The generator's check of the room under the head's legs, on the mask with its tabs."""
+    return _Gen["LegRoom"](MaskBody, Levels, _P)
 
 
 MaskBody = BuildMask()

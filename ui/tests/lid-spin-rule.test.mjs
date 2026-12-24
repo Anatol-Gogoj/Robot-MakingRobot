@@ -18,7 +18,7 @@
 // timers), so one row in ui/tests/run.mjs covers both.
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { loadUI } from './harness.mjs';
+import { loadUI, insideHold } from './harness.mjs';
 
 const FILES = process.argv.slice(2);
 if (FILES.length > 1) {
@@ -136,7 +136,7 @@ async function runBlock(id, opts, during, after = 20) {
   await waitFor(() => !ev('seqRunning'), 10000);
   await sleep(after);                    // let the fake answer what is still owed
   stopMarlin();
-  return [...wire];
+  return insideHold([...wire]);
 }
 // Run a manual function (Start Spin) against the fake Marlin until the wire is quiet.
 async function runManual(fn, opts) {
@@ -158,19 +158,19 @@ el('uvLidClose').value = '115'; el('uvLidOpen').value = '30';
 
 // == 1: the threshold ==
 console.log('\n1  the threshold: above 120 RPM the lid closes first, at or below it nothing changes');
-ok('the threshold is a named 120 RPM, and a missing S means the firmware default, 5000 RPM',
-   ev('SPIN_LID_RPM') === 120 && ev('SPIN_DEFAULT_RPM') === 5000, [ev('SPIN_LID_RPM'), ev('SPIN_DEFAULT_RPM')]);
+ok('the threshold is a named 120 RPM, and a missing S means the firmware default, 1000 RPM',
+   ev('SPIN_LID_RPM') === 120 && ev('SPIN_DEFAULT_RPM') === 1000, [ev('SPIN_LID_RPM'), ev('SPIN_DEFAULT_RPM')]);
 {
   const r = ev('spinCmdRpm');
-  const cases = [['M750', 5000], ['M750 D30 A5 C1 H1', 5000], ['M750 S D30', 5000], ['M750 S121 D30', 121], ['M750 S120', 120], ['M750 S1000.7', 1000]];
-  ok('spinCmdRpm reads S as Marlin does (intval), and S missing or empty as 5000', cases.every(([c, w]) => r(c) === w), cases.map(([c]) => r(c)));
+  const cases = [['M750', 1000], ['M750 D30 A5 C1 H1', 1000], ['M750 S D30', 1000], ['M750 S121 D30', 121], ['M750 S120', 120], ['M750 S1000.7', 1000]];
+  ok('spinCmdRpm reads S as Marlin does (intval), and S missing or empty as 1000', cases.every(([c, w]) => r(c) === w), cases.map(([c]) => r(c)));
 }
 await commandLid(OPEN);
-el('seqSpinRPM').value = '5000';
+el('seqSpinRPM').value = '1000';
 {
   const cmds = await runBlock('spin');
-  ok('Spin Coater block at 5000 RPM: M400, close the lid (T ramp), M750, then reopen',
-     cmds.length === 4 && cmds[0] === 'M400' && cmds[1] === CLOSE && /^M750 S5000\b/.test(cmds[2]) && cmds[3] === OPEN, cmds);
+  ok('Spin Coater block at 1000 RPM: M400, close the lid (T ramp), M750, then reopen',
+     cmds.length === 4 && cmds[0] === 'M400' && cmds[1] === CLOSE && /^M750 S1000\b/.test(cmds[2]) && cmds[3] === OPEN, cmds);
   ok('the block completed', /complete/.test(status()), status());
 }
 for (const [rpm, closes] of [[121, true], [120, false], [100, false]]) {
@@ -179,12 +179,12 @@ for (const [rpm, closes] of [[121, true], [120, false], [100, false]]) {
   ok(`Spin Coater block at ${rpm} RPM ${closes ? 'closes and reopens the lid' : 'sends the M750 alone, as before'}`,
      closes ? (cmds[1] === CLOSE && isM750(cmds[2]) && cmds[3] === OPEN) : (cmds.length === 1 && cmds[0].startsWith('M750 S' + rpm + ' ')), cmds);
 }
-el('seqSpinRPM').value = '5000';
+el('seqSpinRPM').value = '1000';
 
 // == 2: Start Spin ==
 console.log('\n2  Start Spin closes the lid above 120 RPM, sends the M750 only on the lid move\'s own ok, and never reopens');
 {
-  el('spinRPM').value = '5000';
+  el('spinRPM').value = '1000';
   reset();
   ev('spinStart')();
   await waitFor(() => wire.length >= 2);
@@ -196,7 +196,7 @@ console.log('\n2  Start Spin closes the lid above 120 RPM, sends the M750 only o
   ok('still no M750 on the M400\'s ok', wire.length === 2, [...wire]);
   rx('ok');                              // the lid close's
   await waitFor(() => wire.length >= 3);
-  ok('the M750 follows the lid close\'s own ok', wire.length === 3 && /^M750 S5000\b/.test(wire[2]), [...wire]);
+  ok('the M750 follows the lid close\'s own ok', wire.length === 3 && /^M750 S1000\b/.test(wire[2]), [...wire]);
   M750_OK.forEach(rx); rx('ok');
   await sleep(30);
   ok('no reopen after OK: CYCLE_COMPLETE: Start Spin leaves the lid to the operator', wire.length === 3 && lidState() === 'closed', [[...wire], lidState()]);
@@ -207,9 +207,9 @@ console.log('\n2  Start Spin closes the lid above 120 RPM, sends the M750 only o
   ok('Start Spin at 120 RPM sends the M750 alone', cmds.length === 1 && cmds[0].startsWith('M750 S120 '), cmds);
   el('spinRPM').value = '';
   const cmds2 = await runManual('spinStart');
-  ok('Start Spin with an empty RPM field (M750 S with no number: the 5000 RPM default) closes the lid first',
+  ok('Start Spin with an empty RPM field (M750 S with no number: the 1000 RPM default) closes the lid first',
      cmds2.length === 3 && cmds2[0] === 'M400' && cmds2[1] === CLOSE && /^M750 S D/.test(cmds2[2]), cmds2);
-  el('spinRPM').value = '5000';
+  el('spinRPM').value = '1000';
 }
 
 // == 3: the reopen ==
@@ -271,7 +271,7 @@ for (const [name, lines] of ABNORMAL) {
   const cmds = await runBlock('spin', { m750: ABNORMAL[1][1] });
   ok('at or below 120 RPM an abnormal ending is unchanged: no lid move, the block passes on the ok (gotcha 25)',
      cmds.length === 1 && /complete/.test(status()) && lidState() === 'open', [cmds, status()]);
-  el('seqSpinRPM').value = '5000';
+  el('seqSpinRPM').value = '1000';
 }
 
 // == 5: the syringe guard ==
@@ -379,7 +379,7 @@ async function runAll(blocks, opts, lidBefore) {
   await waitFor(() => !ev('seqRunning'), 20000);
   await sleep(20);
   stopMarlin();
-  return [...wire];
+  return insideHold([...wire]);
 }
 for (const [blocks, lidBefore] of [[['syringe', 'spin', 'uv', 'stamp'], OPEN], [['syringe', 'spin', 'uv', 'stamp'], null],
                                    [['homing', 'syringe', 'spin', 'uv', 'stamp'], CLOSE], [['syringe', 'spin', 'stamp'], OPEN]]) {

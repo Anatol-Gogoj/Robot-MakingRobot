@@ -1,0 +1,39 @@
+{
+ "Format": "rmr-head-camera-settings",
+ "FormatVersion": 1,
+ "About": "An example. Copy it, and enter what was measured with the real camera on the machine. Every value is ASSUMED, and MaskCenter is invented. docs/sensors/HEAD_CAMERA.md says what each one means.",
+
+ "PictureSize": [1280, 800],
+ "MmPerPixel": 0.038,
+ "OpticalCenter": [639.5, 399.5],
+ "PictureTurn": 0,
+ "CameraOffset": [4.8, 69.3],
+
+ "MaskCenter": [300, 100],
+ "MaskAngle": 270,
+ "CodeToEar": 180,
+ "CodeSize": 9.03,
+ "CodeSizeTolerance": 0.15,
+ "TagPictures": 3,
+
+ "Exposure": 300,
+ "Gain": 0,
+ "DropFrames": 5,
+ "Timeout": 5,
+ "MinBright": 40,
+ "MinSpread": 12,
+ "MaxOverexposed": 0.3,
+
+ "OpeningsDark": true,
+ "MaxShift": 3,
+ "MaxTurn": 3,
+ "DebrisLog": 0.2,
+ "DebrisHold": 0.5,
+ "EdgeLog": 0.2,
+ "EdgeHold": 0.3,
+ "EdgeRun": 2,
+ "EdgeBand": 0.5,
+ "MinContrast": 0.25,
+ "MinLikeness": 0.4,
+ "MinLevels": 20
+}

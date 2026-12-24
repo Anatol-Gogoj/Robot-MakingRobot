@@ -712,7 +712,6 @@ setting (`exposure=-8`).
 - The capture-and-fit script (`tools/thickness_gauge_capture.py`, #557) has never seen a camera. Its
   selftest passes on synthetic frames. The first session with the real camera checks whether the
   camera delivers raw YUY2, obeys its settings and reports them back (steps 2 and 3).
-- The fixture's FreeCAD generator, if the owner wants it drawn.
 - The CIL251's flange distance and the spacer height: found at the bench.
 - Whether the lab's laser rules need anything for a class 3R module.
 - The mount (head, arm or spin coater): head lead and spin coater lead, after a go.

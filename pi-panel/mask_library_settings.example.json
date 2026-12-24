@@ -1,0 +1,19 @@
+{
+ "Format": "rmr-mask-library-settings",
+ "FormatVersion": 1,
+ "About": "An invented example. Copy it as settings.json into the library folder on the Pi, outside the repository, and enter the slots of the real racks, the frames that fit the machine, and the tag's angle in the camera's picture. Every value here is ASSUMED. Machine is for the run plan: StackSize is the number of cartridges in a full stack and StrokeMm the stroke of the syringe's plunger in mm; null means not known, and the plan then says so.",
+ "Slots": [
+  {"Name": "A1", "Rack": "rack A"},
+  {"Name": "A2", "Rack": "rack A"},
+  {"Name": "A3", "Rack": "rack A"},
+  {"Name": "B1", "Rack": "cassette B"},
+  {"Name": "B2", "Rack": "cassette B"},
+  {"Name": "B3", "Rack": "cassette B"}
+ ],
+ "Frames": [
+  {"Name": "example-frame", "Version": "2"}
+ ],
+ "Machine": {"StackSize": null, "StrokeMm": null},
+ "TagAngle": 270,
+ "TagAngleTolerance": 10
+}
