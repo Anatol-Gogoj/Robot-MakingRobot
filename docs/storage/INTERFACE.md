@@ -1150,7 +1150,7 @@ box lead sized the member for it. The stand itself is not sized for 1530 N, whic
 either it survives the load, or it is a sacrificial part whose failure does not damage the lid.
 
 Mass per tower, an upper bound: the stand is 224 g if printed solid in PETG (1.27 g/cm3, ASSUMED: foot 73, post 2,
-seat 90 cm3), with a 16 g G90 ring. An armed mask is about 46 g (its printed parts as PETG; its balls, magnets and
+seat 90 cm3), with a 16 g G90 ring. An armed mask is about 45 g (its printed parts as PETG; its balls, magnets and
 plate as steel). That is 0.27 kg static per tower.
 
 ## Operating rules

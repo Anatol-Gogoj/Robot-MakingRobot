@@ -18,6 +18,7 @@ const f = name => join(root, name);
 
 const CONTROLLER = f('RMR_Controller.html');
 const TOUCH = f('RMR_Touch.html');
+const RUN_PLAN = f('src/run_plan.js');
 
 const checks = [
   { issue: '—',   name: 'syntax: RMR_Controller.html',  script: 'syntax-check.mjs',                 args: [CONTROLLER], needs: [CONTROLLER] },
@@ -30,6 +31,7 @@ const checks = [
   { issue: '—',   name: 'run log: Controller',          script: 'runlog.test.mjs',                  args: [CONTROLLER], needs: [CONTROLLER] },
   { issue: '—',   name: 'run log: Touch',               script: 'runlog.test.mjs',                  args: [TOUCH],      needs: [TOUCH] },
   { issue: '—',   name: 'run log: shared block in sync', script: 'runlog-sync.test.mjs',             args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#566', name: 'device presets and run plan', script: 'run-plan.test.mjs',                   args: [RUN_PLAN, CONTROLLER, TOUCH], needs: [RUN_PLAN, CONTROLLER, TOUCH] },
   { issue: '—',   name: 'syringe dose: Controller',      script: 'syringe-dose.test.mjs',            args: [CONTROLLER], needs: [CONTROLLER] },
   { issue: '—',   name: 'syringe dose: Touch',           script: 'syringe-dose.test.mjs',            args: [TOUCH],      needs: [TOUCH] },
   { issue: '—',   name: 'stamp block: Controller',       script: 'stamp-block.test.mjs',             args: [CONTROLLER], needs: [CONTROLLER] },
@@ -53,6 +55,13 @@ const checks = [
   { issue: '#290', name: 'firmware homed-state report: both pages', script: 'home-report.test.mjs',     args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#394', name: 'storage towers, full home X Y Z B, beams: both pages', script: 'storage-towers.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#447', name: 'Z crash input lines: both pages', script: 'z-crash.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#567', name: 'low head, speed and lamp guards: both pages', script: 'low-head-guard.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#568', name: 'syringe guard and the head-clearing moves: both pages', script: 'syringe-guard.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#569', name: 'motor power refusals and the Gripper-B X switch: both pages', script: 'motor-power.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#575', name: 'X and Y held during a run: both pages', script: 'xy-hold.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#398', name: 'override fields match the firmware: both pages', script: 'override-defaults.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#595', name: 'argon lead before the lamp: both pages', script: 'argon-lead.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#576', name: 'second lid check before going down: both pages', script: 'lid-recheck.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
 ];
 
 const verbose = process.argv.includes('-v');

@@ -18,6 +18,16 @@ import vm from 'vm';
 // Proxy covers the whole 2D API without having to list each method by hand.
 const CANVAS_CTX = new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => {}), set: () => true });
 
+// What every sequencer run (a block's Run button, Run All) puts around its own commands since #575: the X and Y
+// idle release off first, back on last.
+export const HOLD = 'M84 S0', RELEASE = 'M84 S120';
+// The commands of one run without that pair. Strict: HOLD must be first and RELEASE last, once each. Anything else comes
+// back unchanged, so an exact comparison then fails on it.
+export function insideHold(cmds) {
+  const once = c => cmds.filter(x => x === c).length === 1;
+  return cmds[0] === HOLD && cmds.at(-1) === RELEASE && once(HOLD) && once(RELEASE) ? cmds.slice(1, -1) : cmds;
+}
+
 export function loadUI(file) {
   const html = readFileSync(file, 'utf8');
   const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);

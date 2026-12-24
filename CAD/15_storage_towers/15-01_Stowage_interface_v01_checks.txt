@@ -229,7 +229,7 @@ Storage towers interface v20261211-T: checks (tools/build_stowage_interface.py f
   ULM on the box's upper left wall opens into the strip at y 368.2..418.2, z 159.3..209.3: allowed  ok
   P-UL: inside the box, no strip volume (#276): the beam cables plug into terminal blocks behind UL
   motor park x 160.00..257.52 y 380.00..440.00 z 215.00..245.00: farthest corner 129 mm from ULM's center (pigtail 300), inside its keep-in True  ok
-  tower stand mass, solid PETG upper bound: 224 g (foot 73, post 2, seat 90 cm^3; G90 ring 16 g); armed mask 46 g (printed parts as PETG, balls, magnets and plate as steel); 0.27 kg static per tower
+  tower stand mass, solid PETG upper bound: 224 g (foot 73, post 2, seat 90 cm^3; G90 ring 16 g); armed mask 45 g (printed parts as PETG, balls, magnets and plate as steel); 0.27 kg static per tower
   tower design load: normal 3 N down; fault 1530 N down, PROVISIONAL (3 N m, eta 0.4, 5 mm lead); 980 N at 1.9 N m; 1900 to 2450 N for a multi-start trapezoidal screw and about 3400 N for a ball screw at 3 N m; up: the latch-magnet pull only (#226): a flat seat cannot be hooked; path: down through the foot onto the top panel over the member's 20 mm top face; the thumb screws carry none of it; #276: the 2040 carries 1530 N at about 68 MPa; limit loads 2480 N at yield and 1650 N with a 1.5 factor (A6063-T5), 4620 and 3080 N (A6N01-T5); lateral: about 100 N per thumb screw before the tower slides along the slot (UNMEASURED)
   open owner measurements for the tower fault load: Z motor's nameplate holding torque; Z driver current; Z screw's type, diameter and starts, WARNING
   T1 foot x 290.0..400.0, y 228.69..338.69 bears on the lid member's top (x 335.0..355.0); thumb screws at (345.0, 243.69), (345.0, 323.69)  ok

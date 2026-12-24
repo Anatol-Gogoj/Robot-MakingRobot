@@ -70,6 +70,10 @@
 #if ENABLED(Z_CRASH_SENSE)
   #include "feature/z_crash.h"
 #endif
+
+#if ENABLED(RMR_GUARDS)
+  #include "feature/rmr_guards.h"
+#endif
 #include "sd/cardreader.h"
 
 #include "lcd/marlinui.h"
@@ -835,6 +839,9 @@ void idle(const bool no_stepper_sleep/*=false*/) {
 
   // RMR (#447): Z crash input, the main-context half of a trip (queue, planner, Z unhomed, one line)
   TERN_(Z_CRASH_SENSE, z_crash::task());
+
+  // RMR (#567): UV lamp time limit
+  TERN_(RMR_GUARDS, rmr_guards::task());
 
   // Run HAL idle tasks
   hal.idletask();

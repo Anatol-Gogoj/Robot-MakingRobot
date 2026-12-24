@@ -802,7 +802,7 @@ def DiffTable(rep, Hd):
                                               "MemberBands.left/right (%s)" % TagOf("MemberBands.left/right")))
         table.append((label, "%.1f..%.1f" % scan, "none", "present", "MemberBands.left/right",
                       TagOf("MemberBands.left/right")))
-    rep.Info("the scanned basin is not the 11-01 part (the report: inner rim d %.1f, the 11-01 STEP is 262 x 100); the "
+    rep.Info("the scanned basin is not the 11-01 part (the report: inner rim d %.1f, the 11-01 STEP is 252 x 85); the "
              "planned state draws 11-01" % sp["BasinInD"])
     rep.Info("the X beam (top h %.1f) and the X chain (up to h %.1f) stay under GantryTallTop %.0f (ASSUMED)"
              % (GantryScan[0][3][1], GantryScan[2][3][1], E.GantryTallTop))
