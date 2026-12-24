@@ -58,6 +58,7 @@ const checks = [
   { issue: '#569', name: 'motor power refusals and the Gripper-B X switch: both pages', script: 'motor-power.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#575', name: 'X and Y held during a run: both pages', script: 'xy-hold.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#398', name: 'override fields match the firmware: both pages', script: 'override-defaults.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#595', name: 'argon lead before the lamp: both pages', script: 'argon-lead.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
 ];
 
 const verbose = process.argv.includes('-v');

@@ -1507,7 +1507,7 @@
             <label class="seq-enable-lbl" style="text-transform:none; letter-spacing:0" title="Open the argon solenoid around the cure for an inert atmosphere"><input type="checkbox" id="uvArgon" onchange="uvArgonToggle()"> Argon purge &mdash; open the solenoid around the cure (inert atmosphere)</label>
           </div>
           <div class="uv-argon-fields off" id="uvArgonFields">
-            <div class="seq-field"><label>Open before UV on (s)</label><input type="number" id="uvArgonLead" value="5" step="0.5" oninput="uvArgonPreview()" disabled><span class="seq-hint">negative = open <i>after</i> UV turns on</span></div>
+            <div class="seq-field"><label>Open before UV on (s)</label><input type="number" id="uvArgonLead" value="120" min="-600" max="600" step="0.5" oninput="uvArgonPreview()" disabled><span class="seq-hint">About three fillings of the bowl: 120 s at 5 L/min, 300 s at 2 L/min. Negative = open after UV turns on.</span><span class="seq-hint bad" id="uvArgonLeadWarn" role="status" hidden></span></div>
             <div class="seq-field"><label>Close after UV off (s)</label><input type="number" id="uvArgonLag" value="3" step="0.5" oninput="uvArgonPreview()" disabled><span class="seq-hint">negative = close <i>before</i> UV turns off</span></div>
             <div class="seq-field"><label>Argon solenoid pin</label><input type="number" id="uvArgonPin" value="42" min="0" max="70" disabled><span class="seq-hint"><b>M42 P&lt;pin&gt; S1</b> = open, <b>S0</b> = closed</span></div>
             <div class="seq-field"><label>Timeline</label><span class="seq-hint" id="uvArgonPreview" style="font-size:12px; line-height:1.5">&mdash;</span></div>
@@ -3769,7 +3769,7 @@ async function seqRunAll() {
   if (enabled.some(b => b.id === 'syringe') && !syrCGateUi('Run All')) return;
   // Limits the Spin Coater and UV blocks would refuse (#567), checked before the run wastes a dose.
   const overLimit = (enabled.some(b => b.id === 'spin') && spinRpmBlock(Math.round(numv('seqSpinRPM', SPIN_DEFAULT_RPM)))) ||
-                    (enabled.some(b => b.id === 'uv') && uvCureBlock(uvArgonPlan().t));
+                    (enabled.some(b => b.id === 'uv') && (uvCureBlock(uvArgonPlan().t) || uvArgonLeadBlock(uvArgonPlan())));
   if (overLimit) { logErr('Run All blocked: ' + overLimit); showToast('Run All not started: ' + overLimit, 'error'); return; }
 
   const repeat = document.getElementById('seqRepeat').checked;
@@ -4386,6 +4386,23 @@ function uvCureBlock(t) {
   if (!(t > UV_CURE_MAX_S)) return null;
   return 'UV cure time ' + t + ' s is above the longest cure of ' + UV_CURE_MAX_S + ' s: the firmware turns the lamp off after ' + UV_LAMP_MAX_ON_S + ' s';
 }
+// How long argon must flow before the lamp comes on (#595). The lid diffuser fills the whole bowl under the lid, and the
+// air leaves only as it is pushed out, so the default is three fillings. Provisional until an oxygen reading at the film
+// (#251): the bowl's volume up to the rim is calculated (#251) and the flow is not measured yet (#250).
+const ARGON_BOWL_L = 3.2, ARGON_FLOW_LPM = 5, ARGON_FILLS = 3;
+const ARGON_FILL_S = Math.ceil(ARGON_BOWL_L / ARGON_FLOW_LPM * 60 / 10) * 10;   // one filling: 38.4 s, rounded up to 40
+const ARGON_LEAD_S = ARGON_FILLS * ARGON_FILL_S;                                // the field's default, 120
+const ARGON_LEAD_MAX_S = 600;                                                   // either way; the field's min and max
+// Why this argon lead must not start, or null: numv() ignores the input's min and max.
+function uvArgonLeadBlock(p) {
+  if (!p.arOn || Math.abs(p.lead) <= ARGON_LEAD_MAX_S) return null;
+  return 'argon lead ' + p.lead + ' s is outside -' + ARGON_LEAD_MAX_S + ' to ' + ARGON_LEAD_MAX_S + ' s';
+}
+// A lead too short to fill the bowl once, or null. A warning only: the run goes on.
+function uvArgonLeadShort(p) {
+  if (!p.arOn || p.lead >= ARGON_FILL_S) return null;
+  return 'Argon lead ' + p.lead + ' s is less than one filling of the bowl (about ' + ARGON_FILL_S + ' s at ' + ARGON_FLOW_LPM + ' L/min): the film cures partly in air.';
+}
 function uvArgonPlan() {
   const t = Math.max(0, numv('uvTime', 60));
   const arEl = document.getElementById('uvArgon');
@@ -4404,13 +4421,15 @@ function uvArgonToggle() {
   wrap.classList.toggle('off', !cb.checked);
   wrap.querySelectorAll('input').forEach(i => i.disabled = !cb.checked);
   uvArgonPreview();
+  const short = uvArgonLeadShort(uvArgonPlan());   // on the tick and after a preset, which may carry the old 5 s (#595)
+  if (short) logErr('UV: ' + short);
 }
 const fmtSignedS = (s) => (s < 0 ? '−' : (s > 0 ? '+' : '')) + Math.abs(s).toFixed(1) + ' s';
 function uvArgonPreview() {
   const p = uvArgonPlan();
   const el = document.getElementById('uvArgonPreview');
   if (el) {
-    const tooLong = uvCureBlock(p.t);
+    const tooLong = uvCureBlock(p.t) || uvArgonLeadBlock(p);
     el.classList.toggle('bad', !p.valid || !!tooLong);
     if (tooLong) el.textContent = tooLong + '.';
     else if (!p.arOn) el.innerHTML = 'Argon off — UV on at <b>0.0 s</b>, off at <b>' + p.t.toFixed(1) + ' s</b>.';
@@ -4422,6 +4441,8 @@ function uvArgonPreview() {
                      ' &nbsp;&middot;&nbsp; Ar open ' + (p.closeAt - p.openAt).toFixed(1) + ' s, whole step ' + p.total.toFixed(1) + ' s';
     }
   }
+  const warn = document.getElementById('uvArgonLeadWarn'), short = uvArgonLeadShort(p);
+  if (warn) { warn.textContent = short || ''; warn.hidden = !short; }
   uvResetReadout();
 }
 function uvResetReadout() {
@@ -4519,9 +4540,11 @@ async function uvIndexHome(manageLid) {
 async function runUvBlock() {
   const p = uvArgonPlan();
   if (!(p.t > 0)) throw new Error('UV cure time must be greater than 0 s');
-  const tooLong = uvCureBlock(p.t);
+  const tooLong = uvCureBlock(p.t) || uvArgonLeadBlock(p);
   if (tooLong) throw seqNothingRanError(tooLong);
   if (!p.valid) throw new Error('argon timing is invalid — the solenoid would close before it opens (check the lead / lag values)');
+  const shortLead = uvArgonLeadShort(p);
+  if (shortLead) logErr('UV: ' + shortLead);   // the run goes on (#595)
   const manageLid = document.getElementById('uvLid').checked;
   const lidClose = Math.round(numv('uvLidClose', 115));
   const lidOpen  = Math.round(numv('uvLidOpen', 30));
