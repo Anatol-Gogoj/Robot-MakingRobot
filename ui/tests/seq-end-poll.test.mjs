@@ -5,7 +5,7 @@
 // guard on seqEnd() does not leave the box ticked with no poll behind it.
 //
 //   node ui/tests/seq-end-poll.test.mjs ui/RMR_Controller.html ui/RMR_Touch.html
-import { loadUI } from './harness.mjs';
+import { loadUI, HOLD, RELEASE } from './harness.mjs';
 
 let fails = 0;
 const ok = (n, c, got) => { console.log((c ? '  PASS  ' : '  FAIL  ') + n + (c ? '' : `   [got ${JSON.stringify(got)}]`)); if (!c) fails++; };
@@ -58,10 +58,14 @@ for (const FILE of process.argv.slice(2)) {
     el('homeAll').checked = true; el('homeSpin').checked = false;   // homeSpin: Controller only, no M752 after the home
     ev('seqRunBlock')('homing');
     await flush();
+    ok('the run holds X and Y first (#575)', last() === HOLD, last());
+    webOk(); await flush();
   }
   async function finishHoming() {
     webOk(); await flush();   // <- G28's
     webOk(); await flush();   // <- the M118 marker's
+    ok('the run ends with the release', last() === RELEASE, last());
+    webOk(); await flush();
   }
   // A disconnect two ways: the page's own button (it clears the poll itself), and a drop under
   // the page (a lost device, a closed bridge socket), which clears nothing.
@@ -176,6 +180,8 @@ for (const FILE of process.argv.slice(2)) {
     ev('seqSetHomed')(true, 'test');
     ev('seqRunBlock')('uv');
     await flush();
+    webOk(); await flush();   // the hold's (#575)
+    webOk(); await until(() => last() === 'M42 P4 S1');   // the lamp-off the block starts with (#567)
     ok('the UV block lit the lamp', last() === 'M42 P4 S1', last());
     webOk(); await flush();
     ok('the run sits in its cure with the poll paused', ev('seqRunning') === true && ev('seqWaiter') === null && polls.size === 0, [ev('seqRunning'), polls.size]);

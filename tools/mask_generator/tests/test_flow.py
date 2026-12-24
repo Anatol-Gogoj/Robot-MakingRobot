@@ -1,9 +1,11 @@
 # Every row of issue 565's table "What the tool asks", and the rules around it, without FreeCAD:
 #   python -m unittest test_flow       from this folder
 
+import contextlib
 import copy
 import json
 import os
+import random
 import shutil
 import sys
 import threading
@@ -22,6 +24,27 @@ def Pads(side, r=9.0):
 def Lone(side, r=9.0):
     """A shape without any symmetry, so a turned or mirrored copy cannot pass for the original."""
     return [W.Paddle(0.0, -10.0, r, 20.0, 2.5, side), W.Paddle(3.0, 11.0, 6.0, 15.0, 1.5, side)]
+
+
+class First(Script):
+    """Takes answer 1 to every question that has no answer in the list; with a seed, any answer but Stop."""
+
+    def __init__(self, *answers, seed=0):
+        super().__init__(*answers)
+        self.Random = random.Random(seed) if seed else None
+
+    def Ask(self, key, question, options):
+        if self.Answers and self.Answers[0][0] == key:
+            return super().Ask(key, question, options)
+        self.Asked.append((key, question))
+        self.Offered[key] = options
+        if len(self.Asked) > 40:
+            raise AssertionError("the questions do not end: %s" % [k for k, _ in self.Asked])
+        return self.Random.choice([v for v, _ in options if v != "cancel"]) if self.Random else options[0][0]
+
+    def AskText(self, key, question, default, check):
+        self.Asked.append((key, question))
+        return check("other")[0]
 
 
 class Table(FlowCase):
@@ -129,14 +152,71 @@ class Table(FlowCase):
         n = self.Draw("m_N.dxf", Lone(1), W.Marks, G.Motion(0, False, 1.5, 0))
         self.Go(self.P, n, ("moved", "one"), ("existing", "reuse"), ("existing", "reuse"))
 
+    def test_row6_only_one_drawing_mirrored(self):
+        """The whole set must not be offered: it would put the right drawing out of its place, and ask without end."""
+        n = self.Draw("m_N.dxf", Lone(1), W.Marks, G.Motion(0, True))
+        ui = First()
+        self.assertEqual(M.Generate(ui, self.Library, self.Frame, [self.P], [n], "demo"), [])      # both are there: nothing to print
+        self.assertEqual([k for k, _ in ui.Asked], ["moved", "existing", "existing"])
+        self.assertEqual([v for v, _ in ui.Offered["moved"]], ["one", "keep", "cancel"])
+        self.assertIn("The P drawing a_P.dxf is as in the library.", ui.Asked[0][1])
+
+    def test_row6_any_answers_come_to_an_end(self):
+        motions = [None, G.Motion(0, True), G.Motion(90), G.Motion(180, True, 1, 0), G.Motion(0, False, 2, 1)]
+        example = [[o.tolist() for o in M.ReadStencil(Script(), os.path.join(M.Here, "example", f), pol, mask_frame.LimitsOf(self.Frame)).Openings]
+                   for f, pol in (("example_P.dxf", "P"), ("example_N.dxf", "N"))]
+        self.Go(self.Draw("e_P.dxf", example[0]), self.Draw("e_N.dxf", example[1]), ids=2, name="example")
+        for kind, shapes in (("lone", (Lone(-1) + list(W.Marks), Lone(1) + list(W.Marks))), ("symmetric", example)):
+            for i, a in enumerate(motions):
+                for j, b in enumerate(motions):
+                    p, n = self.Draw("x_P.dxf", shapes[0], motion=a), self.Draw("x_N.dxf", shapes[1], motion=b)
+                    for seed in (0, 1 + 5 * i + j):                            # 0 always takes answer 1, the others any but Stop
+                        with self.subTest(p=i, n=j, seed=seed, kind=kind):
+                            ui = First(("confirm", "cancel"), seed=seed)
+                            with contextlib.suppress(M.Cancelled, M.Refused):
+                                M.Generate(ui, self.Library, self.Frame, [p], [n], "demo")
+                            self.assertLess(len(ui.Asked), 15)
+
     def test_row7_swapped_warns_and_asks(self):
         ui, _ = self.Unchanged(M.Cancelled, self.N, self.P, ("swapped", "cancel"))
-        self.assertTrue(ui.Asked[0][1].startswith("WARNING"))
+        self.assertTrue(ui.Asked[0][1].startswith("WARNING: P and N are swapped: the P drawing a_N.dxf has the shapes of demo-N r1 and"))
+        self.assertNotIn("mirrored", ui.Asked[0][1])
+        self.assertEqual(ui.Offered["swapped"][0][0], "swap")
         self.Go(self.N, self.P, ("swapped", "swap"), ("existing", "reuse"), ("existing", "reuse"))
 
     def test_row7_intended(self):
-        _, made = self.Go(self.N, self.P, ("swapped", "keep"), ("swapped", "keep"), ids=2, name="inverse")
+        _, made = self.Go(self.N, self.P, ("swapped", "keep"), ids=2, name="inverse")
         self.assertEqual(self.Titles(made), [("inverse-P", 1), ("inverse-N", 1)])
+
+    def test_row7_only_one_drawing_matches_the_other_polarity(self):
+        new = self.Draw("c.dxf", Lone(-1, 7.5), W.Marks)
+        ui, _ = self.Unchanged(M.Cancelled, self.N, new, ("swapped", "cancel"))
+        self.assertIn("or the drawing was mirrored on export", ui.Asked[0][1])
+        self.assertEqual(ui.Offered["swapped"][0][0], "cancel")
+
+    def test_row7_swapped_file_names_of_a_new_design(self):
+        """Nothing in the library is like it: the file names are the only hint."""
+        p, n = self.Draw("new_P.dxf", Lone(-1, 7.5), W.Marks), self.Draw("new_N.dxf", Lone(1, 7.5), W.Marks)
+        ui, _ = self.Unchanged(M.Cancelled, n, p, ("names", "cancel"), name="new")
+        self.assertIn("new_N.dxf was given as P and new_P.dxf was given as N", ui.Asked[0][1])
+        self.assertEqual(ui.Offered["names"][0][0], "swap")
+        self.Go(n, p, ("names", "swap"), ids=2, name="new")
+        self.assertEqual({s.Design: os.path.basename(s.Path) for _, _, _, s in self.Built[-2:]}, {"new-P": "new_P.dxf", "new-N": "new_N.dxf"})
+        # shapes that the library knows as they were given raise no question, whatever the file is called
+        q = self.Draw("odd_N.dxf", Lone(-1), W.Marks)
+        self.Go(q, self.N, ("existing", "reuse"), ("existing", "reuse"))
+
+    def test_row7_one_wrong_file_name(self):
+        """Both files end in _P: exchanging them would not help."""
+        p, n = self.Draw("new_P.dxf", Lone(-1, 7.5), W.Marks), self.Draw("other_P.dxf", Lone(1, 7.5), W.Marks)
+        ui, _ = self.Unchanged(M.Cancelled, p, n, ("names", "cancel"), name="new")
+        self.assertEqual([v for v, _ in ui.Offered["names"]], ["cancel", "keep"])
+        self.Go(p, n, ("names", "keep"), ids=2, name="new")
+
+    def test_row7_what_counts_as_a_polarity_in_a_file_name(self):
+        for name, pole in (("fin_P", "P"), ("fin-n", "N"), ("fin P2", "P"), ("fin.neg", "N"), ("fin_positive", "P"), ("P", "P"),
+                           ("pin", ""), ("fin", ""), ("P_fin", ""), ("example_N_wider", "")):
+            self.assertEqual(M.NamedPole("C:/some_N/%s.dxf" % name), pole, name)
 
     def test_row8_only_n_changed(self):
         n = self.Draw("b_N.dxf", Lone(1, 8.5), W.Marks)
@@ -212,7 +292,19 @@ class Rules(FlowCase):
         move = G.Motion(0, False, 12.0, 0.0)
         ui = self.Go(self.Draw("P.dxf", Pads(-1), motion=move), self.Draw("N.dxf", Pads(1), motion=move), ids=2)[0]
         self.assertNotIn("center", [k for k, _ in ui.Asked])
+        self.assertRegex(ui.Text(), r"Where the set is drawn, the openings reach r [0-9.]+, too far .* moved P and N together by \(-12.00, 0.00\) mm")
         self.assertEqual([tuple(d["Shift"]) for d in self.Library.Designs()], [(-12.0, 0.0)] * 2)
+
+    def test_files_that_are_no_drawings(self):
+        n = self.Draw("N.dxf", Pads(1))
+        _, text = self.Unchanged(M.Refused, os.path.join(self.Dir, "gone.dxf"), n)
+        self.assertTrue(text.startswith("There is no such file: ") and text.endswith("gone.dxf"), text)
+        step = os.path.join(self.Dir, "part.step")
+        for lines in (2, 3):                                              # an even and an odd number of lines
+            with open(step, "w") as f:
+                f.write("ISO-10303-21;\nHEADER;\n" * lines + "END-ISO-10303-21;\n" * (lines % 2))
+            _, text = self.Unchanged(M.Refused, step, n)
+            self.assertEqual(text, "part.step: This is not a DXF drawing. Export the sketch as DXF.")
 
     def test_numbers_and_marks(self):
         self.Go(self.Draw("P.dxf", Pads(-1)), self.Draw("N.dxf", Pads(1)), ids=2)
@@ -281,6 +373,7 @@ class Rules(FlowCase):
         small = [[[q[0] / 25.4, q[1] / 25.4, q[2]] for q in o] for o in Pads(-1)]
         ui, _ = self.Go(self.Draw("P.dxf", small, units=4), n, ("units", "inch"), ("existing", "reuse"), ("existing", "reuse"))
         self.assertIn("only 1.22 mm across", ui.Text("warn"))
+        self.assertIn(("inch", "The drawing is in inches: the openings are 31.00 mm across"), ui.Offered["units"])
 
     def test_unit_is_judged_by_what_gets_cut(self):
         """Inch numbers in a file that says mm: a sheet border must not hide that the openings would be tiny. Also cm."""
@@ -411,6 +504,13 @@ class Rules(FlowCase):
                         self.Draw("N.dxf", [W.Box(-4, -20, 4, 20)]), ids=3)
         self.assertIn("1 device:", ui.Text())
         self.assertIn("demo-P2 r1 over demo-N r1", ui.Text())
+
+    def test_a_number_that_does_not_fit_is_refused_before_building(self):
+        old = L.MaskLibrary.Number
+        self.addCleanup(setattr, L.MaskLibrary, "Number", old)
+        L.MaskLibrary.Number = lambda library, design: 9999
+        _, text = self.Unchanged(M.Refused, self.Draw("P.dxf", Pads(-1)), self.Draw("N.dxf", Pads(1)))
+        self.assertIn("demo-N r1: the mark 10000 is too long", text)       # P gets 9999, which fits
 
     def test_stopping_ends_the_builds(self):
         """A closed window must not leave FreeCAD running for minutes."""

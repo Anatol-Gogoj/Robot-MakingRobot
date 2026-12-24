@@ -122,7 +122,12 @@ class Reading(Case):
 class Joining(Case):
     def test_open_and_branching_outlines(self):
         box = [(0, 0, 5, 0, 0.0), (5, 0, 5, 5, 0.0), (5, 5, 0, 5, 0.0)]
-        self.assertTrue(G.Join(box)[1])
+        problems = G.Join(box)[1]                                       # one missing line is one problem, with both its ends
+        self.assertEqual(len(problems), 1)
+        self.assertEqual("%s at x %.2f, y %.2f" % problems[0],
+                         "a line is missing or too short: one open end at x 0.00, y 0.00 and the other at x 0.00, y 5.00")
+        two = G.Join(box + [(20 + a, b, 20 + c, d, e) for a, b, c, d, e in box])[1]
+        self.assertEqual(sorted(x for _, x, _ in two), [0.0, 20.0])
         closed = box + [(0, 5, 0, 0, 0.0)]
         self.assertEqual(G.Join(closed)[1], [])
         self.assertTrue(G.Join(closed + [(0, 0, -3, -3, 0.0)])[1])

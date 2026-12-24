@@ -14,7 +14,7 @@
  ],
  "Marks": {
   "Polarity": {"X": -63.0, "Y": -24.5, "Width": 5.0, "Height": 7.0, "LetterWidth": 5.0, "LetterHeight": 7.0, "GapX": 0.0, "GapY": 0.0, "Stroke": 1.2, "Depth": 0.4},
-  "Design": {"X": -66.0, "Y": 14.7, "Width": 14.0, "Height": 11.6, "LetterWidth": 2.2, "LetterHeight": 5.2, "GapX": 0.75, "GapY": 1.2, "Stroke": 0.6, "Depth": 0.4},
+  "Design": {"X": -66.0, "Y": 14.7, "Width": 11.1, "Height": 11.6, "LetterWidth": 2.2, "LetterHeight": 5.2, "GapX": 0.75, "GapY": 1.2, "Stroke": 0.6, "Depth": 0.4},
   "MinUnder": 2.5,
   "MinToEdge": 1.0
  },

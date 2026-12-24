@@ -1,0 +1,5 @@
+# The head camera's reader (head_camera.py). The bridge does not need these.
+# All three have ready builds for a 64-bit Raspberry Pi OS.
+zxing-cpp>=3.2
+opencv-python-headless>=4.10
+numpy>=1.26

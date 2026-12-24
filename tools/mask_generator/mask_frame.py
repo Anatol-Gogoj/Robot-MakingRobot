@@ -98,6 +98,15 @@ def LimitsOf(frame):
     return dict(stencil_checks.Limits, **frame.get("Limits", {}))
 
 
+def TextProblem(box, lines):
+    """Why lines of text do not fit in a box of the frame's Marks, or "". The letters have one size and are never made smaller."""
+    rows, w, h = len(lines), box["LetterWidth"], box["LetterHeight"]
+    if rows * h + (rows - 1) * box["GapY"] > box["Height"] + 1e-6:
+        return "%d lines do not fit in their place on the mask frame" % rows
+    long = [t for t in lines if len(t) * w + (len(t) - 1) * box["GapX"] > box["Width"] + 1e-6]
+    return "%s is too long for its place on the mask frame" % long[0] if long else ""
+
+
 def StillFits(frame, name, version):
     """(True, False or None for not known, why) for a mask made on another frame version."""
     if (name, version) == (frame["Name"], frame["Version"]):

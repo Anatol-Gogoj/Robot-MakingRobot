@@ -1,5 +1,5 @@
 // Drives the shipped ok-attribution code (issue #48) in both UIs.
-import { loadUI } from './harness.mjs';
+import { loadUI, HOLD, RELEASE } from './harness.mjs';
 
 const FILE = process.argv[2];
 const { ev, el } = loadUI(FILE);
@@ -240,7 +240,15 @@ if (ev('typeof showToast') === 'function') ev('showToast = () => {}');
 el('homeAll').checked = true;
 el('homeSpin').checked = false;   // Controller only: no M752 after the home
 const seqStatus = () => String(el('seqStatus').innerHTML);
-const seqHome = () => { ev('seqRunBlock')('homing'); return flush(); };
+// Starts the Homing block and answers its first step, the X and Y hold (#575). `behind` is sent while the hold is in
+// flight, so its 'ok' is owed ahead of the G28's.
+const seqHome = async (behind) => {
+  ev('seqRunBlock')('homing'); await flush();
+  ok('the run starts with the hold', last() === HOLD);
+  if (behind) { ev('sendCmd')(behind); await flush(); }
+  if (ev('useWS')) bridge({ _rmr: 'tx', cmd: HOLD, source: 'ws' });
+  rx('ok'); await flush();
+};
 const MARK = 'M118 RMR:HOMED_ALL';
 // Each case starts idle with nothing owed, so a failure on an unfixed page stays in its own case.
 const seqFresh = async () => { if (ev('seqRunning')) { ev('seqStop')(); await flush(); } ev('okLedgerReset')(); };
@@ -248,9 +256,7 @@ const seqFresh = async () => { if (ev('seqRunning')) { ev('seqStop')(); await fl
 // == T15: Web Serial: an earlier command's ok does not advance a step ==
 console.log('\nT15 sequencer, Web Serial: only a step\'s own ok advances it');
 await seqFresh();
-ev('sendCmd')('G4 S2');                              // a console command, still unanswered
-await flush();
-await seqHome();
+await seqHome('G4 S2');                              // a console command, still unanswered when the G28 goes out
 ok('the Homing block sent G28', last() === 'G28' && ev('seqRunning') === true);
 rx('ok');                                            // <- the G4's
 await flush();
@@ -263,7 +269,8 @@ await flush();
 rx('ok');                                            // <- the marker's own (it was sent first)
 await flush();
 ok("the marker's own ok completed the block", ev('seqRunning') === false && /complete/.test(seqStatus()));
-rx('ok');                                            // <- the M114's, after the run
+ok('the run ended with the release', last() === RELEASE);
+rx('ok'); rx('ok');                                  // <- the M114's and the release's, after the run
 await flush();
 ok('nothing left owed', ev('okLedger').length === 0);
 
@@ -300,12 +307,16 @@ await seqFresh();
 await seqHome();
 ev('seqStop')();                                     // G28 still running on the machine
 await flush();
-ok('Stop ended the run and sent M410', ev('seqRunning') === false && last() === 'M410');
-await seqHome();
-ok('the next run sent its G28', last() === 'G28' && ev('seqRunning') === true);
-rx('ok'); rx('ok');                                  // <- the stopped G28's and the M410's
+ok('Stop ended the run and sent M410, then the release', ev('seqRunning') === false && wire.slice(-2).join(' | ') === 'M410 | ' + RELEASE);
+ev('seqRunBlock')('homing');
 await flush();
-ok("the old run's oks did not advance the new one", last() === 'G28' && ev('seqRunning') === true);
+ok('the next run sent its first step, the hold', last() === HOLD && ev('seqRunning') === true);
+rx('ok'); rx('ok'); rx('ok');                        // <- the stopped G28's, the M410's and the release's
+await flush();
+ok("the old run's oks did not advance the new one", last() === HOLD && ev('seqRunning') === true);
+rx('ok');                                            // <- the hold's own
+await flush();
+ok("the hold's own ok advanced it to the G28", last() === 'G28');
 rx('ok');                                            // <- the new G28's own
 await flush();
 ok("the new step's own ok advanced it", last() === MARK);
@@ -339,6 +350,11 @@ ev('seqSetHomed')(true, 'test');
 el('uvTime').value = '0.05'; el('uvLid').checked = false; el('uvArgon').checked = false; el('uvSpinHome').checked = true;
 ev('seqRunBlock')('uv');
 await flush();
+rx('ok');                                            // <- the hold's (#575)
+await flush();
+ok('the lamp is turned off first (#567)', last() === 'M42 P4 S0');
+rx('ok');
+for (let i = 0; i < 100 && last() !== 'M42 P4 S1'; i++) await new Promise(r => setTimeout(r, 10));
 ok('lamp on sent', last() === 'M42 P4 S1');
 rx('ok');                                            // <- the lamp-on's own
 for (let i = 0; i < 100 && last() !== 'M42 P4 S0'; i++) await new Promise(r => setTimeout(r, 10));
@@ -354,6 +370,7 @@ rx('echo:SPIN OK: INDEX_COMPLETE');
 rx('ok');                                            // <- the M752's own
 await flush();
 ok('the UV block completed', ev('seqRunning') === false && /complete/.test(seqStatus()));
+rx('ok');                                            // <- the release's
 ok('nothing left owed', ev('okLedger').length === 0);
 
 if (ev('autoReportInterval')) clearInterval(ev('autoReportInterval'));

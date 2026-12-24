@@ -29,6 +29,7 @@ class Script:
 
     def __init__(self, *answers):
         self.Answers, self.Asked, self.Said, self.Scenes = list(answers), [], [], []
+        self.Offered = {}                                     # the options of the last question with each key
 
     def _Next(self, key, question):
         self.Asked.append((key, question))
@@ -42,6 +43,7 @@ class Script:
         self.Said.append((level, text))
 
     def Ask(self, key, question, options):
+        self.Offered[key] = options
         answer = self._Next(key, question)
         if answer not in [v for v, _ in options]:
             raise AssertionError("%s is not offered: %s\n%s" % (answer, options, question))

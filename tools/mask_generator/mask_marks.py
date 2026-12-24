@@ -6,6 +6,8 @@ import math
 import FreeCAD
 import Part
 
+import mask_frame
+
 V = FreeCAD.Vector
 
 # strokes on a grid 4 wide and 6 high, as lines through grid points
@@ -49,11 +51,10 @@ def Lines(box, lines):
     does not fit is refused, never made smaller."""
     out, rows = [], len(lines)
     w, h, gx, gy = box["LetterWidth"], box["LetterHeight"], box["GapX"], box["GapY"]
-    if rows * h + (rows - 1) * gy > box["Height"] + 1e-6:
-        raise ValueError("%d lines do not fit in their place on the mask frame" % rows)
+    problem = mask_frame.TextProblem(box, lines)
+    if problem:
+        raise ValueError(problem)
     for k, line in enumerate(lines):
-        if len(line) * w + (len(line) - 1) * gx > box["Width"] + 1e-6:
-            raise ValueError("%s is too long for its place on the mask frame" % line)
         for i, ch in enumerate(line):
             out.append((ch, box["X"] + i * (w + gx), box["Y"] + (rows - 1 - k) * (h + gy)))
     return out
