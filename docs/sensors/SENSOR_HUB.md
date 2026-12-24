@@ -35,8 +35,10 @@ The rule (ADR-0027):
   `docs/wiring/interface.md` holds every position and limit: the rail, the room for the carrier
   along, across and above it, the PE terminals, the cable lanes. This file repeats none of its
   numbers. What a carrier designer needs besides that section:
-  - One vertical carrier board on a DIN clip holds the Pico and the ADC. A Pico does not fit flat
-    in the band.
+  - One vertical carrier board on a DIN clip holds the Pico and the ADC. The band is too small for
+    a Pico board lying flat on the rail.
+  - The field terminals sit on the carrier's bottom edge. Their entries face across the rail, toward
+    the lane to LB.
   - The ADC breakout stands with its 28 mm side vertical.
   - Leave room for #333's filter pressure sensor: it sits on the carrier, on I2C0, with two tubes.
   - The USB cable goes down the carrier's side toward LF, not over the top.
@@ -51,9 +53,9 @@ The rule (ADR-0027):
   (ADR-0015). `docs/enclosure/INTERFACE.md` (section 11) and issues #302 and #333 were written
   before the hub had this place; where they send a hub cable or tube to UB, it goes to LB.
 - **Cable count:** six cables are named here, one each for `uv`, `tenc` with `rh`, `tsyr`, `tchk`,
-  the electrode probes and `par`. #333 adds more. Compare the count with the one in
-  `docs/wiring/interface.md` before the carrier is laid out; more cables than that section plans
-  for go to the control box's owner first.
+  the electrode probes and `par`. #333 adds more. On 2026-12-23 that is already more
+  than `docs/wiring/interface.md` plans for: agree the count with the control box's owner before the
+  carrier is laid out.
 - **Host link:** USB. Today the bench laptop opens the hub as a second Web Serial port, beside
   the Mega's. Later the Pi's bridge opens it as `/dev/rmr-sens`.
 - **Ground and shields:** the hub's ground is the host's USB ground, which the Mega already
@@ -92,9 +94,13 @@ against both. If it is a UART part, note that #333 reserves both hardware UARTs,
 UART. The Pico's own ADC inputs (GP26 to GP28) are not used: every analog channel goes through the
 external ADC.
 
-Open for the hub firmware issue: how the hub tells the two 1-Wire probes apart. Either both share
-GP22 and the hub stores which ROM code is which probe, or `tchk` gets a GPIO of its own. A probe the
-hub cannot assign prints `-`, never the other probe's value.
+Two points are open. Settle both before the carrier is laid out, since each can add a pin and a
+terminal:
+- How the hub tells the two 1-Wire probes apart. Either both share GP22 and the hub stores which ROM
+  code is which probe, or `tchk` gets a GPIO of its own. A probe the hub cannot assign prints `-`,
+  never the other probe's value.
+- The pins of #333's room T/RH sensor. One of its options is an extender on I2C1, which has no pins
+  assigned here; GP6 and GP7, one of the I2C1 pairs, are taken.
 
 ## Hub protocol (protocol version 1)
 - USB CDC, ASCII, one line per message, terminated by `\n`. A host must also accept `\r\n`.
@@ -179,15 +185,15 @@ that takes the picture runs there. None of them is built.
 |---|---|---|---|
 | 12 | head camera light, amber | #373 | approved by the owner, 2026-12-04 |
 | 27 | frame lights | #372 | reserved; parked with the fixed cameras |
-| 21 | up-looking camera's light | #549 | PROVISIONAL: the owner has not approved #549's plan |
+| 21 | up-looking camera's light | #549 | PROVISIONAL: the owner chose the camera (2026-12-17), but has not approved #549's plan yet |
 
 The control box's owner assigns Pi pins. Check a pin against the Pi GPIO table in
 `docs/wiring/interface.md` before wiring it.
 
 **Cameras.** They are USB devices on the host, read by a camera service of its own on the Pi, not
 inside `rmr_bridge.py`. The service waits for the Pi (#91). It takes the pictures for the mask tag
-and the stencil (#240) and, if #549's plan is approved, the up-looking camera's. How the mask ID
-reaches the Run Log is still to be defined with the mask library.
+and the stencil (#240) and, once #549's plan is approved and built, the up-looking camera's. How the
+mask ID reaches the Run Log is still to be defined with the mask library.
 
 ## Run Log (per layer)
 The fields below go into the shared Run Log module (the Controller's copy is canonical and is
