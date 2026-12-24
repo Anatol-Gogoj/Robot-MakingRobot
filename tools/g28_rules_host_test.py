@@ -28,12 +28,14 @@ Left = "echo:G28: lid left at 115 deg"
 HeadUp = "echo:Home refused: X and Y need the head up: "
 NoZ, Low = "Z not homed, home first (G28)", "head low (Z 100.00, limit %s), raise it first (G1 Z0)"
 Held = "echo:SPIN WARN: G28_LID_HELD: "
+Skipped = "echo:Skipped after Stop; lid left at %d deg"
 Switch = "echo:Home refused: X switch not moved for Gripper-B (move it about 26 mm right, then set RMR_X_SWITCH_MOVED)"
 NeedsYB = "echo:Home refused: X needs Y at its rear stop and B up (%s; look first, then G28 X Y B)"
 
 # name, builds (None = all, else a letter for the head and X for the moved switch), [(command, what the machine does and prints)].
 # Commands besides G-code: RESET, LOSS (motor power lost, then back), OFF and ON (the pin), AT x y z b (where the axes stand),
 # HOMED <axes> (these and no others).
+# STOP <event>: an M410 comes during that event, chuck = the chuck check, which is printed then. GO: it has been handled.
 # "home Z" = homeaxis(Z), "move X5" = queued. The first command of every case is a RESET with the lid at 115.
 Full = ["home Z", "lid 30", "home Y", "home B"]
 Cases = [
@@ -57,7 +59,7 @@ Cases = [
      [("G28", ...), ("AT 400 0 0 100", []), ("G28 X", ["lid 30", NeedsYB % "B down"]), ("AT 400 30 0 0", []),
       ("G28 X", ["lid 30", NeedsYB % "Y not at the rear"])]),
     ("the lock after a power loss: only all four homed clear it", "A,BX",
-     [("G28", ...), ("LID 115", []), ("LOSS", []), ("G1 X500", ["move X500"]), ("G1 X10", [Rehome]), ("G28 C", [Left]), ("G1 X10", [Rehome]),
+     [("G28", ...), ("LID 115", []), ("LOSS", []), ("AT 500 0 0 0", []), ("G1 X510", [Rehome]), ("G28 C", [Left]), ("G1 X10", [Rehome]),
       ("G28 B", [Left, "home B"]), ("G1 X10", [Rehome]), ("G28 Z", ["home Z", Left]), ("G28 Y", [Left, "home Y"]), ("G1 X10", [Rehome]),
       ("G28 X", ...), ("G1 X10", ["move X10"])]),
     ("one axis missing, whichever it is: the lock stays and the lid too", "A,BX",
@@ -74,11 +76,23 @@ Cases = [
       ("G1 X-5", [Rehome]), ("G1 Y5", [Rehome]), ("G1 B5", [Rehome]), ("G1 X5 Y5", [Rehome]), ("G1 Z-1", [Rehome]), ("G1 Z1", [Rehome]),
       ("G1 X5 Z1", [Rehome]), ("G1 X5 Z0", [Rehome]), ("G1 X5 A0", [Rehome]), ("G1 X5 C0", [Rehome]), ("G1 X5 U0", [Rehome]), ("G1 A1", [Rehome]), ("G1 U1", [Rehome]), ("G1 C1", [Rehome]), ("G1 X-5 F99", [Rehome]),
       ("FEED", ["feed 600"])]),
-    ("B lowered by a move is a way out too, before it is homed", None, [("AT 100 0 0 200", []), ("LOSS", []), ("G1 B0", ["move B0"])]),
+    ("before G28 B the way out is closed, so a line from before the E-stop cannot run", None,
+     [("AT 100 60 0 200", []), ("LOSS", []), ("G1 X200", [Rehome]), ("G1 Y0", [Rehome]), ("G1 B0", [Rehome]), ("G28 B", [Left, "home B"]), ("G1 X200", ["move X200"])]),
+    ("a Stop in the chuck wait: nothing else homes, the lid stays", "A,BX",
+     [("STOP chuck", []), ("G28", ["home Z", "chuck", Skipped % 115]), ("STATE", ["homed Z"]), ("GO", []), ("G28", ...), ("LID 115", []),
+      ("STOP chuck", []), ("G28 Z", ["home Z", "chuck", Skipped % 115])]),
+    ("a Stop while the lid opens", None, [("STOP lid 30", []), ("G28", ["home Z", "lid 30", Skipped % 30]), ("STATE", ["homed Z"])]),
+    ("a Stop as Y, or as B, has homed", None,
+     [("STOP home Y", []), ("G28", ["home Z", "lid 30", "home Y", Skipped % 30]), ("GO", []), ("STOP home B", []), ("G28", Full + [Skipped % 30]),
+      ("STATE", ["homed YZB"])]),
+    ("a Stop as Z has homed: neither the lid line nor a refusal follows", None, [("STOP home Z", []), ("G28 Z X", ["home Z", Skipped % 115])]),
+    ("a Stop while the gripper closes", "A", [("STOP gripper 90", []), ("G28", Full + ["gripper 90", Skipped % 30]), ("STATE", ["homed YZB"])]),
+    ("a Stop as X has homed, with nothing left: no line", "A,BX", [("STOP home X", []), ("G28", ...), ("STATE", ["homed XYZB"])]),
+    ("a stopped G28 keeps the lock", "A,BX", [("LOSS", []), ("STOP home B", []), ("G28", Full + [Skipped % 30]), ("GO", []), ("G1 Z1", [Rehome])]),
     ("without motor power the way out is closed", None,
-     [("AT 100 60 0 0", []), ("OFF", []), ("G1 X200", [Rehome]), ("ON", []), ("G1 X200", ["move X200"])]),
+     [("AT 100 60 0 0", []), ("OFF", []), ("HOMED B", []), ("G1 X200", [Rehome]), ("ON", []), ("G1 X200", ["move X200"])]),
     ("an axis whose planned place is not where the firmware counts it would move too: refused", None,
-     [("AT 100 60 0 0", []), ("LOSS", []), ("STALE Z 7", []), ("G1 X200", [Rehome]), ("STALE Z 0", []), ("G1 X200", ["move X200"])]),
+     [("AT 100 60 0 0", []), ("LOSS", []), ("HOMED B", []), ("STALE Z 7", []), ("G1 X200", [Rehome]), ("STALE Z 0", []), ("G1 X200", ["move X200"])]),
     ("before the first home there is no lock: Z moves, and the guard keeps its own words", None,
      [("G1 Z1", ["move Z1"]), ("G1 X-1", ["echo:Move refused: syringe guard, X, Y or B not homed (G28; until then no X-, Y+ or B+)"])]),
 ]
@@ -114,6 +128,7 @@ Head = r"""
 #define TERN_Z_CRASH_SENSE(...)
 #define TERN_FULL_REPORT_TO_HOST_FEATURE(...)
 #define RMR_GUARDS 1
+#define SPINCOATER 1
 #define RMR_SYRINGE_GUARD 1
 #define MOTOR_POWER_SENSE 1
 #define HOME_Y_BEFORE_X 1
@@ -161,10 +176,16 @@ static struct Planner {   // where the next move starts: the counted place, but 
   struct { float operator[](int a) const { return current_position[a] + Stale[a]; } } position; struct { float operator[](int) const { return 1; } } mm_per_step;
   void synchronize() {} float get_axis_position_mm(AxisEnum a) { return current_position[a]; }
 } planner;
-static struct Servo { int n, deg; int read() { return deg; } void move(int d) { deg = d; if (n) Says("lid ", d, "\n"); else Says("gripper ", d, "\n"); } } servo[2] = { { 0, 90 }, { 1, 115 } };
+static std::string StopOn; static bool StopNow;
+static void Event(const std::string &e) { Says(e, "\n"); if (e == StopOn) StopNow = true; }
+static struct Servo { int n, deg; int read() { return deg; } void move(int d) { deg = d; Event((n ? "lid " : "gripper ") + std::to_string(d)); } } servo[2] = { { 0, 90 }, { 1, 115 } };
 static void safe_delay(int) {}
-static void homeaxis(AxisEnum a) { Says("home ", "XYZABCU"[a], "\n"); current_position[a] = 0; Stale[a] = 0; Homed[a] = true; }
-namespace motor_power { static bool ok() { return Power; } static bool needs_rehome() { return Lock; } static void clear_rehome() { Lock = false; } }
+static void homeaxis(AxisEnum a) { Event(std::string("home ") + "XYZABCU"[a]); current_position[a] = 0; Stale[a] = 0; Homed[a] = true; }
+static bool skippedAfterStop() { if (StopNow) Says("echo:Skipped after Stop; lid left at ", servo[1].deg, " deg\n"); return StopNow; }
+namespace Spincoater { static bool lidMayOpenForHoming(int) { if (StopOn == "chuck") Event("chuck"); return !StopNow; } }
+#define GET_TEXT_F(x) x
+#define kill(x) Says("kill\n")
+namespace motor_power { static int loss_count() { return 0; } static bool ok() { return Power; } static bool needs_rehome() { return Lock; } static void clear_rehome() { Lock = false; } }
 static const char *Line;
 static struct { bool seen_test(char c) { return strchr(Line + 2, c); } } parser;
 #include "syringe_guard_core.h"
@@ -197,7 +218,9 @@ static void G1() {
 }
 static void Do(const char *c) {
   Line = c; Out.clear(); float x, y, z, b; char a; int d;
-  if (!strcmp(c, "RESET")) { memset(&current_position, 0, sizeof current_position); Stale = current_position; std::fill(Homed, Homed + 7, false); Rel = Lock = false; Power = true; feedrate_mm_s = 0; servo[1].deg = 115; }
+  if (!strcmp(c, "RESET")) { memset(&current_position, 0, sizeof current_position); Stale = current_position; std::fill(Homed, Homed + 7, false); Rel = Lock = false; Power = true; feedrate_mm_s = 0; servo[1].deg = 115; StopOn.clear(); StopNow = false; }
+  else if (!strncmp(c, "STOP ", 5)) StopOn = c + 5;
+  else if (!strcmp(c, "GO")) { StopOn.clear(); StopNow = false; }
   else if (!strcmp(c, "LOSS")) { std::fill(Homed, Homed + 7, false); Lock = true; }
   else if (!strcmp(c, "OFF")) { std::fill(Homed, Homed + 7, false); Lock = true; Power = false; }
   else if (!strcmp(c, "ON")) Power = true;
@@ -254,7 +277,7 @@ def Program(build):
     for f in ("  static float headZ(", "  Block check(", "  static void printWhy(", "  bool lidMayOpenForHoming(", "  bool refusesXYHome("):
         out += Cut(guards, f, "\n  }\n")
     out += "static void lampOffForLid() {}\n}\n"
-    homes = Cut(g28, "    // RMR (#593): X and Y do not home", "    // 'R' to specify a specific raise")
+    homes = Cut(g28, "    // RMR (#594): a Stop (M410) while no axis homes", "    // 'R' to specify a specific raise")
     homes += Cut(g28, "      // Home Y (before X)", "        homeaxis(X_AXIS);\n\n      #endif\n    }\n").replace("#endif", "", 1)
     lock = Cut(g28, "  if (TERN1(Z_CRASH_SENSE, !zcrashRefused)", "\n  }\n")
     tail = Tail.replace("@DEFINES@", Cut(g28, "  #define G28_NO_X_HOME ", "\n") + Cut(g28, "  #define G28_HAS_HOMED(", "\n")).replace("@HOMES@", homes)

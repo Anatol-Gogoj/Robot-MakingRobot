@@ -79,6 +79,9 @@ namespace syringe_guard {
   }
 
   bool isWayOut(const xyze_pos_t &dest) {
+    // The syringe goes up to its switch first (G28 B). That is also what tells an operator who looked from
+    // a line sent before the E-stop: the serial buffer keeps up to 127 bytes across a power loss.
+    if (!axis_was_homed(J_AXIS)) return false;
     xyz_pos_t target = dest;
     apply_motion_limits(target);
     LOOP_NUM_AXES(i)

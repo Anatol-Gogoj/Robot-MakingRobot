@@ -35,6 +35,10 @@ Cases = [
      ["run " + Spin, "aborted", "run M410", "run M42 P4 S0", "run M42 P42 S0", "run M84 S120", "run G90"], 1100),
     ("a running dwell ends, and the lamp-off behind it runs",
      [(0, "G4 S60\nM42 P4 S0\n"), (1000, "M410\n")], ["run G4 S60", "run M42 P4 S0", "run M410"], 1100),
+    ("an M0 that waits for M108 ends too, and the lamp-off behind it runs",
+     [(0, "M0\nM42 P4 S0\nG1 X1\n"), (1000, "M410\n")], ["run M0", "run M42 P4 S0", Skip + "G1 X1", "run M410"], 1100),
+    ("an M0 behind a dwell is skipped, so the lamp-off is not kept waiting", [(0, "G4 S60\nM0\nM42 P4 S0\n"), (1000, "M410\n")],
+     ["run G4 S60", Skip + "M0", "run M42 P4 S0", "run M410"], 1100),
     ("a dwell that waits is skipped", [(0, Spin + "\n"), (500, "G4 S480\nM42 P4 S0\n"), (1000, "M410\n")],
      ["run " + Spin, "aborted", Skip + "G4 S480", "run M42 P4 S0", "run M410"], 1100),
     ("a move that waits for a planner block", [(0, "PLAN 16\nG1 X9\nG1 X10\n"), (1000, "M410\n"), (1500, "G1 X11\n")],
@@ -70,7 +74,7 @@ Cases = [
 # Which commands start something: line, skipped.
 Table = [
     ("G0 X1", 1), ("G1 Z5", 1), ("G28", 1), ("G28 C", 1), ("G4 S1", 1), ("G92 X0", 1), ("G90", 0), ("G91", 0), ("G21", 0),
-    ("M750", 1), ("M751", 1), ("M752", 1), ("M753", 0), ("M754", 0), ("M756", 0), ("M757", 0), ("M758 U3", 1),
+    ("M0", 1), ("M1 S5", 1), ("M226 P5", 1), ("M428", 1), ("M750", 1), ("M751", 1), ("M752", 1), ("M753", 0), ("M754", 0), ("M756", 0), ("M757", 0), ("M758 U3", 1),
     ("M280 P1 S30", 1), ("M280 P0 S0", 1), ("M280 P0 S-1", 0), ("M280 P0", 0), ("M280 P1 S115 T800", 1),
     ("M42 P4 S1", 1), ("M42 P4 S0", 0), ("M42 P4 S128", 1), ("M42 P4 T2", 1), ("M42 P4 T2 S0", 1), ("M42 P4 T1 S0", 0),
     ("M42 P4 T1", 1), ("M42 P42 S1", 1), ("M42 P42 S0", 0), ("M42 P7 S1", 1), ("M42 P7 S0", 0), ("M42 P7 T0", 1),
@@ -192,6 +196,14 @@ struct GcodeSuite {
 """
 
 Tail = r"""
+#define KEEPALIVE_STATE(x)
+#define UNUSED(x) (void)x
+#define ELAPSED(now, when) (!PENDING(now, when))
+#define idle(...) idle()
+static struct { bool button_pressed() { return false; } } ui; static void safe_delay(int) {}
+void wait_for_user_response(millis_t ms = 0, const bool no_sleep = false) {
+@USERWAIT@
+#undef idle
 void GcodeSuite::G0_G1() {
 @G1WAIT@
   ++planner.blocks;
@@ -201,6 +213,7 @@ void GcodeSuite::process_parsed_command() {
   if (parser.command_letter == 'G' && parser.codenum <= 1) G0_G1();
   else if (parser.is_command('G', 4)) dwell(parser.seenval('S') ? millis_t(parser.value_int()) * 1000 : 0);
   else if (parser.is_command('M', 750)) { Abort = false; for (int i = 0; i < 26000 && !Abort; i++) idle(); if (Abort) Echo("aborted\n"); }
+  else if (parser.is_command('M', 0)) wait_for_user_response();
   else if (parser.is_command('M', 752)) for (int i = 0; i < 3000; i++) idle();
   else if (!strncmp(parser.command_ptr, "PLAN", 4)) planner.blocks = 15;
   else if (!strcmp(parser.command_ptr, "CLEAR")) { for (int i = 0; i < 5; i++) idle(); Taken -= queue.ring_buffer.length - 1; queue.ring_buffer.clear(); }
@@ -279,6 +292,7 @@ def Program():
     out += Cut(gcode, "void GcodeSuite::dwell(", "\n}\n") + Cut(gcode, "bool GcodeSuite::skippedAfterStop(", "\n}\n")
     out += Cut(gcode, "  static bool startsSomething(", "\n  }\n") + Cut(gcode, "void GcodeSuite::process_next_command(", "\n}\n")
     wait = Cut(g1, "    while (planner.is_full()) idle();", "if (skippedAfterStop()) return;").replace("#endif", "")
+    userwait = Cut(Read("MarlinCore.cpp"), "    UNUSED(no_sleep);\n    KEEPALIVE_STATE(PAUSED_FOR_USER);", "\n  }\n")
     forget = Cut(queue, "      emergency_parser.stops.forgetLost(", "});")
     cases = []
     for name, script, want, last in Cases:
@@ -287,7 +301,7 @@ def Program():
     for line, skipped in Table:
         cases.append('  Check(%s, Starts(%s) == %s, "    want %s\\n", v);\n'
                      % (Lit(line), Lit(line), ("false", "true")[skipped], ("runs", "skipped")[skipped]))
-    return out + Tail.replace("@G1WAIT@", wait).replace("@FORGET@", forget).replace("@CASES@", "".join(cases))
+    return out + Tail.replace("@G1WAIT@", wait).replace("@USERWAIT@", userwait).replace("@FORGET@", forget).replace("@CASES@", "".join(cases))
 
 
 def Run():

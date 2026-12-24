@@ -532,6 +532,12 @@ void GcodeSuite::G28() {
       if (!zcrashRefused) {   // RMR (#447): closed just before sync_plan_position() below
     #endif
 
+    // RMR (#594): a Stop (M410) while no axis homes, in the chuck wait or a servo move, skips the rest of
+    // this G28 with one "Skipped after Stop" line. A Stop during a homing move kills, as in stock Marlin.
+    // The locks below read the homed flags, so a part of a G28 clears none it should not.
+    bool stopSeen = false;
+    const auto stopped = [&stopSeen]() { return stopSeen || (stopSeen = skippedAfterStop()); };
+
     // RMR (#593): X and Y do not home under a low head: it would drag sideways through the basin or a
     // stack. Only a G28 that does not home Z can meet that. The other named axes still home. The head
     // is not raised here: under the raised syringe it must not rise (#568).
@@ -566,7 +572,8 @@ void GcodeSuite::G28() {
       bool lidMayOpen = (doX || doY || doZ || doJ)
         && (G28_NO_X_HOME || G28_HAS_HOMED(X, doX && !xyHomeRefused)) && G28_HAS_HOMED(Y, doY && !xyHomeRefused)
         && G28_HAS_HOMED(Z, doZ) && G28_HAS_HOMED(J, doJ);
-      if (!lidMayOpen) SERIAL_ECHO_MSG("G28: lid left at ", servo[1].read(), " deg");
+      if (stopped()) lidMayOpen = false;
+      else if (!lidMayOpen) SERIAL_ECHO_MSG("G28: lid left at ", servo[1].read(), " deg");
       if (lidMayOpen) lidMayOpen = TERN1(RMR_GUARDS, rmr_guards::lidMayOpenForHoming());
       #if ENABLED(SPINCOATER)
         if (lidMayOpen) lidMayOpen = Spincoater::lidMayOpenForHoming(servo[1].read());
@@ -574,7 +581,8 @@ void GcodeSuite::G28() {
           if (motor_power::loss_count() != lossesBefore) kill(GET_TEXT_F(MSG_KILL_HOMING_FAILED));
         #endif
       #endif
-      if (lidMayOpen) {
+      // stopped() first: its line gives the pages the lid's angle, also when nothing is left to home
+      if (!stopped() && lidMayOpen) {
         TERN_(Z_CRASH_SENSE, z_crash::killIfTrippedSince(zcrashTripsBefore));   // #447: servo moves bypass the stepper hold
         TERN_(RMR_GUARDS, rmr_guards::lampOffForLid());
         servo[1].move(30);
@@ -617,13 +625,13 @@ void GcodeSuite::G28() {
 
     #if HAS_Y_AXIS
       // Home Y (before X)
-      if (ENABLED(HOME_Y_BEFORE_X) && !xyHomeRefused && (doY || TERN0(CODEPENDENT_XY_HOMING, doX)))
+      if (ENABLED(HOME_Y_BEFORE_X) && !xyHomeRefused && (doY || TERN0(CODEPENDENT_XY_HOMING, doX)) && !stopped())
         homeaxis(Y_AXIS);
     #endif
 
     // Home J (Syringe Height) — after Y, before X
     #if HAS_J_AXIS
-      if (doJ) homeaxis(J_AXIS);
+      if (doJ && !stopped()) homeaxis(J_AXIS);
     #endif
 
     // RMR (#568): the X home runs X down to its switch and never passes the G0/G1 syringe guard, so
@@ -632,12 +640,12 @@ void GcodeSuite::G28() {
     // RMR (#545): the X switch first, since homing again does not cure it. The head would reach the
     // frame's left members before the switch (RMR_X_SWITCH_MOVED, Configuration_adv.h).
     #if G28_NO_X_HOME
-      if (doX && !xyHomeRefused) {
+      if (doX && !xyHomeRefused && !stopped()) {
         xHomeRefused = true;
         SERIAL_ECHO_MSG("Home refused: X switch not moved for Gripper-B (move it about 26 mm right, then set RMR_X_SWITCH_MOVED)");
       }
     #else
-    TERN_(RMR_SYRINGE_GUARD, if (doX && !xyHomeRefused) xHomeRefused = syringe_guard::refusesXHome());
+    TERN_(RMR_SYRINGE_GUARD, if (doX && !xyHomeRefused && !stopped()) xHomeRefused = syringe_guard::refusesXHome());
     #endif
 
     // RMR: Close gripper (servo 0 → 90°) before X homing to prevent collision
@@ -645,7 +653,7 @@ void GcodeSuite::G28() {
     // or a cartridge, and a G28 must not push one off the head. Their retracted angle is not known
     // yet; until it is, G28 leaves the servo alone.
     #if HAS_SERVOS && RMR_HEAD == RMR_HEAD_GRIPPER_A
-      if (doX && !xyHomeRefused && !xHomeRefused) {
+      if (doX && !xyHomeRefused && !xHomeRefused && !stopped()) {
         TERN_(Z_CRASH_SENSE, z_crash::killIfTrippedSince(zcrashTripsBefore));   // #447: servo moves bypass the stepper hold
         servo[0].move(90);
         safe_delay(300);  // SERVO_DELAY — wait for gripper to close
@@ -653,7 +661,7 @@ void GcodeSuite::G28() {
     #endif
 
     // Home X
-    if (!xyHomeRefused && !xHomeRefused && (doX || (doY && ENABLED(CODEPENDENT_XY_HOMING) && DISABLED(HOME_Y_BEFORE_X)))) {
+    if (!xyHomeRefused && !xHomeRefused && (doX || (doY && ENABLED(CODEPENDENT_XY_HOMING) && DISABLED(HOME_Y_BEFORE_X))) && !stopped()) {
 
       #if ENABLED(DUAL_X_CARRIAGE)
 
@@ -681,8 +689,8 @@ void GcodeSuite::G28() {
     // Home U (library tower), then I (letter A, cartridge tower): after X, only when named (#393).
     // Each lowers to a clear run of its stack-top beam, then makes one approach (rmr_towers.cpp).
     #if ENABLED(RMR_STORAGE_TOWERS)
-      if (doU) rmr_towers::home(U_AXIS);
-      if (doI) rmr_towers::home(I_AXIS);
+      if (doU && !stopped()) rmr_towers::home(U_AXIS);
+      if (doI && !stopped()) rmr_towers::home(I_AXIS);
     #elif HAS_I_AXIS
       if (doI) homeaxis(I_AXIS);
     #endif
@@ -720,7 +728,7 @@ void GcodeSuite::G28() {
       SECONDARY_AXIS_CODE(
         NOOP, /* I — already homed */
         NOOP, /* J — already homed */
-        if (doK) homeaxis(K_AXIS),   // only when the G28 named C (see doK above)
+        if (doK && !stopped()) homeaxis(K_AXIS),   // only when the G28 named C (see doK above)
         if (TERN1(RMR_STORAGE_TOWERS, false) && doU) homeaxis(U_AXIS),   // U homed above (#393)
         if (doV) homeaxis(V_AXIS),
         if (doW) homeaxis(W_AXIS)

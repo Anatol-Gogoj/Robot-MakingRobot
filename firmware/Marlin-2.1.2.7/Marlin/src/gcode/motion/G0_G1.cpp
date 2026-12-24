@@ -163,7 +163,8 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
   #endif
 
   #if BOTH(MOTOR_POWER_SENSE, RMR_SYRINGE_GUARD)
-    // RMR (#404): the rest of the lock above: only a move that raises X, lowers Y or lowers B.
+    // RMR (#404): the rest of the lock above: once G28 B has raised the syringe, only a move that raises X,
+    // lowers Y or lowers B.
     if (rehomeLock && !syringe_guard::isWayOut(destination)) {
       feedrate_mm_s = syringe_entry_feedrate;
       SERIAL_ECHO_MSG(REHOME_WHY);

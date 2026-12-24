@@ -962,7 +962,9 @@ Spincoater::ChuckMotion Spincoater::readChuckMotion(float &rpm) {
 
 Spincoater::ChuckWait Spincoater::waitForChuckStop(const LidWaiter who, float &rpm) {
   const bool forM280 = who == LidWaiter::M280;
-  #define _CHUCK_STOP() (forM280 && abortRequested)
+  // A Stop (M410) ends the wait. For M280 P1 it is the flag that rmr_guards::refusesLid() cleared before.
+  // G28 clears no flag, so it asks whether a Stop is newer than itself (#594), and G28.cpp skips the rest.
+  #define _CHUCK_STOP() (forM280 ? abortRequested : TERN0(EMERGENCY_PARSER, emergency_parser.stops.pending()))
   rpm = 0;
   ChuckMotion m = readChuckMotion(rpm);
 
@@ -979,7 +981,7 @@ Spincoater::ChuckWait Spincoater::waitForChuckStop(const LidWaiter who, float &r
                    (SPINCOATER_G28_STOP_WAIT_MS) / 1000UL, " s for it to stop before the lid ");
     if (forM280) SERIAL_ECHOLNPGM("opens"); else SERIAL_ECHOLNPGM("moves");
     const millis_t start = millis();
-    // Ends on Stopped, at the bound, on a Stop (M280 P1), and for G28 on
+    // Ends on Stopped, at the bound, on a Stop, and for G28 on
     // Unreadable (feedbackStable() has already retried three times, and an
     // unreadable speed keeps G28's lid, so waiting on gains nothing).
     // safe_delay() runs thermalManager.task() every 50 ms, which dispatches an
@@ -993,7 +995,7 @@ Spincoater::ChuckWait Spincoater::waitForChuckStop(const LidWaiter who, float &r
     }
   }
 
-  if (_CHUCK_STOP()) { abortRequested = false; return ChuckWait::Aborted; }
+  if (_CHUCK_STOP()) { if (forM280) abortRequested = false; return ChuckWait::Aborted; }
   #undef _CHUCK_STOP
   switch (m) {
     case ChuckMotion::Stopped: return ChuckWait::Stopped;
@@ -1017,6 +1019,8 @@ bool Spincoater::lidMayOpenForHoming(const int lidDeg) {
                        (SPINCOATER_G28_STOP_WAIT_MS) / 1000UL, " s; lid left at ", lidDeg,
                        " deg. Open it with M280 P1 S30 once the chuck has stopped");
       return false;
+    case ChuckWait::Aborted:
+      return false;   // G28 says it, with its "Skipped after Stop" line
     case ChuckWait::Unreadable:
     case ChuckWait::Lost:
     default:

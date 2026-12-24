@@ -49,8 +49,8 @@ Cases = [
      (1, 12, 13.5, [Wait % 800, Lamp]), (0, 3, 4.5, [G28Wait % 800, G28Unread])),
     ("speed lost at the end of the wait", "t < 29.6 ? 500 : NAN", -1, -1,
      (0, 30, 31, [Wait % 500, Lost]), (0, 29, 31, [G28Wait % 500, G28Unread])),
-    ("Stop at 4 s", "Coast(t)", 4, -1, (0, 4, 4.5, [Wait % 800, Stop]), (1, 9.9, 10.5, [G28Wait % 800])),
-    ("Stop during the first read", "NAN", .5, -1, (0, .7, .8, [Stop]), (0, .7, .8, [G28Unread])),
+    ("Stop at 4 s", "Coast(t)", 4, -1, (0, 4, 4.5, [Wait % 800, Stop]), (0, 4, 4.5, [G28Wait % 800])),
+    ("Stop during the first read", "NAN", .5, -1, (0, .7, .8, [Stop]), (0, .7, .8, [])),
     ("Stop during the first read, chuck turning", "800", .001, -1, (0, 0, .1, [Stop]), None),
     ("Z lost during the first read", "NAN", -1, .5, (0, .7, .8, [NotHomed]), None),
     ("Z lost in the wait", "Coast(t)", -1, 4, (0, 9.9, 10.5, [Wait % 800, NotHomed]), None),
@@ -89,6 +89,8 @@ Head = r"""
 #define ENABLED(x) 1   // only SPINCOATER is asked in the cut code
 #define fabs std::fabs
 typedef uint32_t millis_t;
+#define TERN0(v, a) (a)
+static struct { struct { bool sent; bool pending() { return sent; } } stops; } emergency_parser;
 static std::string Out; static uint32_t Start, Now;
 static millis_t millis() { return Now; }
 inline void Echo() {}
@@ -113,7 +115,7 @@ static float (*Speed)(float); static float StopAt, LostAt; static bool StopSent,
 static float T() { return (Now - Start) * 0.001f; }
 static void Tick(uint32_t ms) {
   Now += ms;
-  if (!StopSent && StopAt >= 0 && T() >= StopAt) { StopSent = true; Spincoater::abortRequested = true; }
+  if (!StopSent && StopAt >= 0 && T() >= StopAt) { StopSent = true; Spincoater::abortRequested = emergency_parser.stops.sent = true; }
   if (LostAt >= 0 && T() >= LostAt) ZHomed = false;
 }
 static void safe_delay(uint32_t ms) { Tick(ms); }
@@ -140,11 +142,11 @@ Main = r"""
 static int Bad, Runs; static bool Verbose;
 static void Reset(uint32_t base, float (*speed)(float), float stopAt, float lostAt) {
   Start = Now = base; Speed = speed; StopAt = stopAt; LostAt = lostAt; StopSent = false; ZHomed = true;
-  Spincoater::abortRequested = false; Out = "";
+  Spincoater::abortRequested = emergency_parser.stops.sent = false; Out = "";
   _lastTurning = false; _lastRpm = 0;   // as after a reset
 }
 // The command comes now: the clock of the script and of the test starts.
-static void From(float (*speed)(float), float stopAt) { Start = Now; Speed = speed; StopAt = stopAt; StopSent = false; Out = ""; }
+static void From(float (*speed)(float), float stopAt) { Start = Now; Speed = speed; StopAt = stopAt; StopSent = emergency_parser.stops.sent = false; Out = ""; }
 static void Want(const char *who, const char *name, bool got, bool want, float lo, float hi, const char *lines) {
   const bool ok = got == want && T() >= lo && T() <= hi && Out == lines && !Spincoater::abortRequested;
   Runs++; if (!ok) Bad++;
@@ -164,6 +166,10 @@ int main(int argc, char **) {
     Reset(base, [](float) { return NAN; }, -1, -1); Read(800); From([](float) { return NAN; }, -1);
     const bool homes = Spincoater::lidMayOpenForHoming(115);
     Want("G28", "link lost, last read 800 RPM", homes, false, 0.7, 0.8, "@G28@");
+    // The flag of a Stop that came long before the G28 does not end the G28's wait (issue 594).
+    Reset(base, [](float t) { return Coast(t); }, -1, -1); Spincoater::abortRequested = true;
+    const bool stale = Spincoater::lidMayOpenForHoming(115); Spincoater::abortRequested = false;
+    Want("G28", "an old Stop flag", stale, true, 9.9, 10.5, "@G28WAIT@");
     // Speed lost, refused; the same command again is judged by its own first read.
     Reset(base, [](float t) { return t < 3 ? 800.0f : NAN; }, -1, -1);
     rmr_guards::refusesLid(30); Start = Now - 40000; Out = "";
@@ -229,7 +235,7 @@ def Program():
                 cases.append("    From([](float t) -> float { (void)t; return %s; }, %g);\n" % (sp, st)
                              + '    { const bool r = !rmr_guards::refusesLid(30); Want("%s", "%s", r, %d, %g, %g, "%s"); }\n'
                              % (who, name, w[0], w[1], w[2], Lit(w[3])))
-    return out + Main.replace("@CASES@", "".join(cases)).replace("@AGAIN@", Lit([Unknown, Lamp])).replace("@G28@", Lit([G28Unread]))
+    return out + Main.replace("@CASES@", "".join(cases)).replace("@AGAIN@", Lit([Unknown, Lamp])).replace("@G28@", Lit([G28Unread])).replace("@G28WAIT@", Lit([G28Wait % 800]))
 
 
 def Run():

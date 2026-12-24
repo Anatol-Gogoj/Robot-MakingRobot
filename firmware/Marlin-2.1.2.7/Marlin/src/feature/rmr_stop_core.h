@@ -62,6 +62,8 @@ namespace rmr_stop_core {
       default: return false;
     }
     if (l.letter == 'M') switch (l.code) {
+      case 0: case 1: case 226:     // waits, as G4: for M108, for a pin
+      case 428:                     // records a position
       case 750: case 752:           // the chuck turns
       case 751: case 758:           // record a position
         return true;
