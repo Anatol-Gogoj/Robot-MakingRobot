@@ -1113,12 +1113,13 @@
     <details class="config-section">
       <summary>Steps/mm (M92)</summary>
       <div class="config-body">
-        <div class="setting-row"><label>X:</label><input type="number" id="stepsX" value="57.1425"></div>
-        <div class="setting-row"><label>Y:</label><input type="number" id="stepsY" value="57.1425"></div>
-        <div class="setting-row"><label>Z:</label><input type="number" id="stepsZ" value="1280"></div>
+        <p style="font-size:11px;color:var(--text-dim);margin:0 0 6px 0">Press Steps/mm (Console tab) to fill these fields from the firmware. Apply M92 leaves an empty field alone.</p>
+        <div class="setting-row"><label>X:</label><input type="number" id="stepsX" value="" placeholder="firmware"></div>
+        <div class="setting-row"><label>Y:</label><input type="number" id="stepsY" value="" placeholder="firmware"></div>
+        <div class="setting-row"><label>Z:</label><input type="number" id="stepsZ" value="" placeholder="firmware"></div>
         <div class="setting-row"><label>A (Cart. tower):</label><input type="number" id="stepsA" value="" placeholder="firmware"></div>
-        <div class="setting-row"><label>C (Syringe):</label><input type="number" id="stepsE" value="1600"></div>
-        <div class="setting-row"><label>B (Syr.Ht):</label><input type="number" id="stepsB" value="320"></div>
+        <div class="setting-row"><label>C (Syringe):</label><input type="number" id="stepsE" value="" placeholder="firmware"></div>
+        <div class="setting-row"><label>B (Syr.Ht):</label><input type="number" id="stepsB" value="" placeholder="firmware"></div>
         <button class="touch-btn" onclick="applySteps()" style="margin-top:6px">Apply M92</button>
       </div>
     </details>
@@ -1141,7 +1142,7 @@
         <div class="accel-row"><label>X:</label><input type="range" id="accelX" min="50" max="5000" value="500" step="50" oninput="document.getElementById('accelXVal').textContent=this.value"><span class="accel-val" id="accelXVal">500</span><button class="touch-btn" onclick="sendCmd('M201 X'+document.getElementById('accelX').value)">Set</button></div>
         <div class="accel-row"><label>Y:</label><input type="range" id="accelY" min="50" max="5000" value="200" step="50" oninput="document.getElementById('accelYVal').textContent=this.value"><span class="accel-val" id="accelYVal">200</span><button class="touch-btn" onclick="sendCmd('M201 Y'+document.getElementById('accelY').value)">Set</button></div>
         <div class="accel-row"><label>Z:</label><input type="range" id="accelZ" min="50" max="2000" value="100" step="50" oninput="document.getElementById('accelZVal').textContent=this.value"><span class="accel-val" id="accelZVal">100</span><button class="touch-btn" onclick="sendCmd('M201 Z'+document.getElementById('accelZ').value)">Set</button></div>
-        <div class="accel-row"><label>A (Cart. tower):</label><input type="range" id="accelA" min="50" max="5000" value="150" step="50" oninput="document.getElementById('accelAVal').textContent=this.value"><span class="accel-val" id="accelAVal">150</span><button class="touch-btn" onclick="sendCmd('M201 A'+document.getElementById('accelA').value)">Set</button></div>
+        <div class="accel-row"><label>A (Cart. tower):</label><input type="range" id="accelA" min="50" max="5000" value="50" step="50" oninput="document.getElementById('accelAVal').textContent=this.value"><span class="accel-val" id="accelAVal">50</span><button class="touch-btn" onclick="sendCmd('M201 A'+document.getElementById('accelA').value)">Set</button></div>
         <div class="accel-row"><label>B (Syr.Ht):</label><input type="range" id="accelB" min="50" max="5000" value="50" step="50" oninput="document.getElementById('accelBVal').textContent=this.value"><span class="accel-val" id="accelBVal">50</span><button class="touch-btn" onclick="sendCmd('M201 B'+document.getElementById('accelB').value)">Set</button></div>
         <div class="accel-row"><label>C (Syringe):</label><input type="range" id="accelE" min="50" max="5000" value="500" step="50" oninput="document.getElementById('accelEVal').textContent=this.value"><span class="accel-val" id="accelEVal">500</span><button class="touch-btn" onclick="sendCmd('M201 C'+document.getElementById('accelE').value)">Set</button></div>
         <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
@@ -1890,9 +1891,7 @@ function processLine(line) {
     if (bM) document.getElementById('posB').textContent=parseFloat(bM[1]).toFixed(1);
     if (cM) { reportedC = parseFloat(cM[1]); reportedCSeq++; document.getElementById('posE').textContent=reportedC.toFixed(1); }  // Syringe = C (K) axis; also feeds the stroke guard (syrReadC)
   }
-  if (line.match(/echo:\s*M92/)) parseM503(line, 'M92');
-  if (line.match(/echo:\s*M203/)) parseM503(line, 'M203');
-  if (line.match(/echo:\s*M201/)) parseM503(line, 'M201');
+  parseM503(line);
   if (line==='ok' || (line.startsWith('ok') && line.length<5)) {
     okLedgerOk();   // to the command that earned it: a program line's, a sequencer step's or a G28's own 'ok' only (#48, #180)
     if (!verbose) return;
@@ -1901,26 +1900,17 @@ function processLine(line) {
   logRx(line);
 }
 
-function parseM503(line, type) {
-  const ex = (l) => { const m = line.match(new RegExp(l + '([\\d.]+)')); return m ? parseFloat(m[1]) : null; };
-  if (type === 'M92') {
-    const x=ex('X'),y=ex('Y'),z=ex('Z'),a=ex('A'),e=ex('C'),b=ex('B');
-    if(x!==null) document.getElementById('stepsX').value=x; if(y!==null) document.getElementById('stepsY').value=y;
-    if(z!==null) document.getElementById('stepsZ').value=z; if(a!==null) document.getElementById('stepsA').value=a;
-    if(e!==null) document.getElementById('stepsE').value=e; if(b!==null) document.getElementById('stepsB').value=b;
-  } else if (type === 'M203') {
-    const x=ex('X'),y=ex('Y'),z=ex('Z'),a=ex('A'),e=ex('C'),b=ex('B');
-    if(x!==null) document.getElementById('frX').value=x; if(y!==null) document.getElementById('frY').value=y;
-    if(z!==null) document.getElementById('frZ').value=z; if(a!==null) document.getElementById('frA').value=a;
-    if(e!==null) document.getElementById('frE').value=e; if(b!==null) document.getElementById('frB').value=b;
-  } else if (type === 'M201') {
-    const x=ex('X'),y=ex('Y'),z=ex('Z'),a=ex('A'),e=ex('C'),b=ex('B');
-    if(x!==null){document.getElementById('accelX').value=x;document.getElementById('accelXVal').textContent=x;}
-    if(y!==null){document.getElementById('accelY').value=y;document.getElementById('accelYVal').textContent=y;}
-    if(z!==null){document.getElementById('accelZ').value=z;document.getElementById('accelZVal').textContent=z;}
-    if(a!==null){document.getElementById('accelA').value=a;document.getElementById('accelAVal').textContent=a;}
-    if(e!==null){document.getElementById('accelE').value=e;document.getElementById('accelEVal').textContent=e;}
-    if(b!==null){document.getElementById('accelB').value=b;document.getElementById('accelBVal').textContent=b;}
+// The firmware's own values, from an M92, M203 or M201 report line, into the fields and sliders that hold them (#398).
+// A bare M92 prints '  M92 X57.14 Y57.14 Z320.00 A666.67 B320.00 C1600.00 U666.67', M503 the same with 'echo:' in front
+// (M92.cpp, forReplay), and until #398 only the second form was read, so the Steps/mm button filled nothing. U has no field.
+const SETTING_FIELDS = { M92: 'steps', M203: 'fr', M201: 'accel' };
+function parseM503(line) {
+  const m = /^(?:echo:)?\s*(M92|M203|M201)((?: [A-Z][\d.]+)+)\s*$/.exec(line);
+  if (!m) return;
+  for (const [, axis, num] of m[2].matchAll(/ ([XYZABC])([\d.]+)/g)) {
+    const v = parseFloat(num), id = SETTING_FIELDS[m[1]] + (axis === 'C' ? 'E' : axis);   // the C (syringe) fields keep the old E ids
+    document.getElementById(id).value = v;
+    if (m[1] === 'M201') document.getElementById(id + 'Val').textContent = v;
   }
 }
 
@@ -2212,9 +2202,11 @@ function autoReportTick() { if (!okLedger.length) sendCmd('M114'); }
 // ─── Settings Apply ───
 function applySteps() {
   const ids = ['stepsX','stepsY','stepsZ','stepsA','stepsE','stepsB'], axes = ['X','Y','Z','A','C','B'];
-  // An empty field is left out, so the firmware keeps its own value: A (the cartridge tower, #394) has no
-  // default here, because the retired filter feeder's 320 would make every tower move short. M503 fills it.
-  sendCmd('M92 ' + axes.map((a,i) => [a, String(document.getElementById(ids[i]).value).trim()]).filter(([, v]) => v !== '').map(([a, v]) => a + v).join(' '));
+  // An empty field is left out, so the firmware keeps its own value. No field has a default here: a stale one makes every
+  // move of its axis the wrong length (Z was 1280 against the firmware's 320, #398). An M92 or M503 report fills them.
+  const words = axes.map((a,i) => [a, String(document.getElementById(ids[i]).value).trim()]).filter(([, v]) => v !== '').map(([a, v]) => a + v);
+  if (!words.length) { logErr('Apply M92: every field is empty, so nothing was sent. Press Steps/mm first.'); showToast('Nothing sent: every field is empty. Press Steps/mm (Console tab) first.', 'warn'); return; }
+  sendCmd('M92 ' + words.join(' '));
   showToast('Steps/mm updated. RAM only, lost on reset.', 'info');
 }
 function applyFeedrates() {

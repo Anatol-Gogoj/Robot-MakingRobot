@@ -57,6 +57,7 @@ const checks = [
   { issue: '#568', name: 'syringe guard and the head-clearing moves: both pages', script: 'syringe-guard.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#569', name: 'motor power refusals and the Gripper-B X switch: both pages', script: 'motor-power.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#575', name: 'X and Y held during a run: both pages', script: 'xy-hold.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#398', name: 'override fields match the firmware: both pages', script: 'override-defaults.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
 ];
 
 const verbose = process.argv.includes('-v');

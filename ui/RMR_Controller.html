@@ -985,9 +985,9 @@
       <button class="toggle-btn" onclick="sendCmd('M201 Z'+document.getElementById('accelZ').value)">Set</button>
 
       <label>A - Cartridge tower</label>
-      <input type="range" id="accelA" min="50" max="5000" value="150" step="50"
+      <input type="range" id="accelA" min="50" max="5000" value="50" step="50"
              oninput="document.getElementById('accelAVal').textContent=this.value">
-      <span class="feed-val" id="accelAVal">150</span>
+      <span class="feed-val" id="accelAVal">50</span>
       <button class="toggle-btn" onclick="sendCmd('M201 A'+document.getElementById('accelA').value)">Set</button>
 
       <label>B - Syr. Height</label>
@@ -1222,15 +1222,16 @@
       </div>
 
       <h2 style="margin-top:10px">Steps/mm Override (M92)</h2>
+      <p style="font-size:11px;color:var(--text-dim);margin:0 0 6px 0">Press Steps/mm to fill these fields from the firmware. Apply M92 leaves an empty field alone.</p>
       <div class="setting-row">
-        <label>X steps/mm:</label><input type="number" id="stepsX" value="57.1425">
-        <label>Y:</label><input type="number" id="stepsY" value="57.1425">
-        <label>Z:</label><input type="number" id="stepsZ" value="1280">
+        <label>X steps/mm:</label><input type="number" id="stepsX" value="" placeholder="firmware">
+        <label>Y:</label><input type="number" id="stepsY" value="" placeholder="firmware">
+        <label>Z:</label><input type="number" id="stepsZ" value="" placeholder="firmware">
       </div>
       <div class="setting-row">
         <label>A(CartTwr):</label><input type="number" id="stepsA" value="" placeholder="firmware" title="The cartridge tower's steps/mm (#393). Empty: Apply M92 leaves A at the firmware's value.">
-        <label>C(Syringe):</label><input type="number" id="stepsE" value="1600">
-        <label>B(SyrHt):</label><input type="number" id="stepsB" value="320">
+        <label>C(Syringe):</label><input type="number" id="stepsE" value="" placeholder="firmware">
+        <label>B(SyrHt):</label><input type="number" id="stepsB" value="" placeholder="firmware">
         <button onclick="applySteps()">Apply M92</button>
       </div>
 
@@ -1254,7 +1255,7 @@
         <label>Z:</label><input type="number" id="accZ" value="100">
       </div>
       <div class="setting-row">
-        <label>A:</label><input type="number" id="accA" value="150">
+        <label>A:</label><input type="number" id="accA" value="50">
         <label>C:</label><input type="number" id="accE" value="500">
         <label>B:</label><input type="number" id="accB" value="50">
         <button onclick="applyAccel()">Apply M201</button>
@@ -2013,6 +2014,8 @@ function processLine(line) {
     if (cMatch) { reportedC = parseFloat(cMatch[1]); reportedCSeq++; document.getElementById('posE').textContent = reportedC.toFixed(1); }   // also feeds the syringe stroke guard (syrReadC)
   }
 
+  parseM503(line);   // an M92 / M203 / M201 report fills the override fields (#398)
+
   // Detect 'ok' for program runner + sequencer sequencing. okLedgerOk() gives it to the
   // command that earned it, so only a program line's own 'ok' advances the Program Runner,
   // and only a sequencer step's own 'ok' advances the Process Sequencer (#180).
@@ -2349,6 +2352,21 @@ function toggleAdvanced() {
   document.getElementById('advPanel').classList.toggle('show');
 }
 
+// The firmware's own values, from an M92, M203 or M201 report line, into the fields and sliders that hold them (#398):
+// '  M92 X57.14 Y57.14 Z320.00 A666.67 B320.00 C1600.00 U666.67'. A bare M92 prints it like that, M503 with 'echo:' in
+// front (M92.cpp, forReplay). U has no field here.
+const SETTING_FIELDS = { M92: ['steps'], M203: ['fr'], M201: ['acc', 'accel'] };
+function parseM503(line) {
+  const m = /^(?:echo:)?\s*(M92|M203|M201)((?: [A-Z][\d.]+)+)\s*$/.exec(line);
+  if (!m) return;
+  for (const [, axis, num] of m[2].matchAll(/ ([XYZABC])([\d.]+)/g)) {
+    const v = parseFloat(num), id = axis === 'C' ? 'E' : axis;   // the C (syringe) fields keep the old E ids
+    for (const kind of SETTING_FIELDS[m[1]]) {
+      document.getElementById(kind + id).value = v;
+      if (kind === 'accel') document.getElementById('accel' + id + 'Val').textContent = v;
+    }
+  }
+}
 function applySteps() {
   const x = document.getElementById('stepsX').value;
   const y = document.getElementById('stepsY').value;
@@ -2356,9 +2374,11 @@ function applySteps() {
   const a = document.getElementById('stepsA').value;
   const e = document.getElementById('stepsE').value;
   const b = document.getElementById('stepsB').value;
-  // An empty field is left out, so the firmware keeps its own value: A (the cartridge tower, #394)
-  // has no default here, because the retired filter feeder's 320 would make every tower move short.
-  sendCmd('M92 ' + [['X', x], ['Y', y], ['Z', z], ['A', a], ['B', b], ['C', e]].filter(([, v]) => String(v).trim() !== '').map(([k, v]) => k + v).join(' '));
+  // An empty field is left out, so the firmware keeps its own value. No field has a default here: a stale one makes every
+  // move of its axis the wrong length (Z was 1280 against the firmware's 320, #398). An M92 report fills them.
+  const words = [['X', x], ['Y', y], ['Z', z], ['A', a], ['B', b], ['C', e]].filter(([, v]) => String(v).trim() !== '').map(([k, v]) => k + v);
+  if (!words.length) { logErr('Apply M92: every field is empty, so nothing was sent. Press Steps/mm first; the firmware\'s values then fill the fields.'); return; }
+  sendCmd('M92 ' + words.join(' '));
   logInfo('Steps/mm updated. RAM only: lost on every controller reset, including the reset on connect (EEPROM disabled).');
 }
 
