@@ -212,11 +212,21 @@ synced to Touch, `claude.md` gotcha 29).
   `thkWetN` after the spin; `thkCure`, `thkCureSd` um and `thkCureN` after the cure. Per-point
   values go in the Log sheet as `r<mm>@<deg>:<um>`, separated by `;`.
 - **Layer row, thickness scan pairs** (#235), when a thickness comes from the difference between two
-  scans, one before the layer and one after it: `tChkPre` and `tChkPost` (degC) are `tchk` at the
-  start of the first and of the second scan, by the same 5 s rule. They are logged because the
-  chuck's stack grows with temperature. A pair counts only when no firmware `start` line (the Mega's
-  boot banner, not the hub's `READY`) came between its two scans: a reset loses the chuck's datum, so
-  the second scan may not measure the same points. Otherwise the thickness stays blank with "reset between scans".
+  scans. There are up to three scans per layer: before the layer goes on, after the spin and after
+  the cure. `tChkPre`, `tChkWet` and `tChkPost` (degC) are `tchk` at the start of each, by the same
+  5 s rule. They are logged because the chuck's stack grows with temperature; a blank one does not
+  blank the thickness. `thkWet` uses the first and the second scan, `thkCure` the first and the
+  third. Each of the two is judged by itself: it counts only if the chuck's zero stayed the same
+  between its two scans, because otherwise the second scan may not measure the same points. If it
+  does not count, it stays blank with a reason, the first one seen:
+  - "reset between scans": the firmware's `start` line came (the Mega's boot banner, not the hub's
+    `READY`).
+  - "motor power lost between scans": `MOTOR POWER LOST` came. It power-cycles the ODrive, and
+    whether the angle survives is not tested (#132, `docs/bench/RUN_SHEET.md` step 17.1). This case
+    may be dropped after that test. The firmware prints the line only when the contactor's contact
+    is wired to pin 43; without it the loss is not seen.
+  - "zero moved between scans": `OK: HOME_SET` came.
+  - "link lost between scans": the page was not connected to the Mega or the bridge the whole time.
 - **Layer row, enclosure air** (reserved, #333), over the wet window (`dispense` to `uv.off`):
   `dpFiltWetMin` and `dpFiltWetMean` Pa, and the means `nc05inWet`, `nc25inWet`, `nc05outWet` and
   `nc25outWet` #/cm3. A window with no samples leaves the cells blank.
@@ -239,7 +249,7 @@ synced to Touch, `claude.md` gotcha 29).
 | `filt low` (reserved, #333) | `dpfilt` below `dpFiltMin` for 30 s in a row inside the wet window | flag and warn toast only |
 | `filt high` (reserved, #333) | `dpfilt` above `dpFiltMax` for 30 s in a row inside the wet window | flag and warn toast only |
 
-A blank thickness ("reset between scans") is not checked by `thk out`.
+A thickness left blank for one of the reasons above is not checked by `thk out`.
 
 Nothing here adds an interlock or touches the firmware relay off-drive (#131) or the lid rule
 (ADR-0017).
