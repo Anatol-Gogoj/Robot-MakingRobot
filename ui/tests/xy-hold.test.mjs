@@ -134,6 +134,9 @@ for (const FILE of process.argv.slice(2)) {
   ok('both pages still count the machine as homed', homedOn(a) && homedOn(b), [homedOn(a), homedOn(b)]);
   const endAt = now;
   ok('the timer is back: X and Y let go 120 s after the run', fw.timer === 120 && (add(() => {}, 200000), await until(() => fw.releasedAt.length > 0)) && Math.abs(fw.releasedAt[0] - endAt - 120000) <= 1000, [fw.releasedAt, endAt]);
+  await fresh(); enable('uv'); $('seqRepeat').checked = true; $('seqCycles').value = '2';
+  start('seqRunAll'); await done(); $('seqRepeat').checked = false;
+  ok('two cycles: still one M84 S0 and one M84 S120 around the whole run', count(HOLD) === 1 && count(RELEASE) === 1 && wire[0] === HOLD && wire.at(-1) === RELEASE && count('M42 P4 S1') === 2 && fw.releasedAt.length === 0, wire);
   {
     // The same board without the hold, to show that the test can see the fault
     await fresh(); enable('uv', 'stamp');
@@ -199,7 +202,7 @@ for (const FILE of process.argv.slice(2)) {
   ok('Z alone: no such warning', !a.errs.some(e => RELEASED.test(e)), a.errs);
   await fresh({ report: 'no' }); fw.trusted.X = false; runBlock('stamp'); await done();
   ok('firmware without M756: no question and no warning', count('M756') === 0 && !a.errs.some(e => RELEASED.test(e)) && /complete/.test($('seqStatus').innerHTML), [wire, a.errs]);
-  await fresh({ report: 'no' }); a.ev("homeReport = 'unknown'"); fw.trusted.X = false; runBlock('stamp'); await done();
+  await fresh({ report: 'no' }); a.ev("homeReport = 'unknown'; homeReportLast = null"); fw.trusted.X = false; runBlock('stamp'); await done();
   ok('not known yet, and the board answers Unknown command: the stamp still runs', count('M756') === 1 && !a.errs.some(e => RELEASED.test(e)) && /complete/.test($('seqStatus').innerHTML), [wire, a.errs]);
 }
 

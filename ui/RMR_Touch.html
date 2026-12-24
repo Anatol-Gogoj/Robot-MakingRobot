@@ -2604,7 +2604,7 @@ function numv(id, def) { const el = document.getElementById(id); if (!el) return
 //           button, console) is followed by `M118 RMR:HOMED_ALL`, which Marlin prints back
 //           only AFTER the G28 has finished — and, on the Pi bridge, every client sees it.
 //   clear → anything that can invalidate the position: connect/disconnect, M112, M999 (only on firmware without M756),
-//           M18/M84 (steppers off), a firmware restart ('start'), a physical E-stop, and
+//           M18/M84 without a number after S (steppers off, #575), a firmware restart ('start'), a physical E-stop, and
 //           the firmware's own MOTOR POWER LOST fault.
 let seqHomed = false;
 let seqCHome = 'unknown';      // C (syringe plunger): 'homed' | 'no' | 'unknown' (#284, see above)
@@ -2822,14 +2822,14 @@ function seqHomeAllNow() {
 // Firmware without the library tower (U) prints six characters, X Y Z A B C; U is then unknown (#394).
 // The page sends M756 where its inferred flags may be wrong or stale: a bridge connect (the board
 // is not reset, so the page cannot know), the firmware's 'start' (which also tells whether the
-// firmware has M756), and the 'ok' of any G28, M18 or M84, from any sender. Every page applies
+// firmware has M756), and the 'ok' of any G28, M18 or M84 but the timer form M84 S<n>, from any sender. Every page applies
 // every report it sees, whoever asked. M999 changes no homing bit in the firmware, so with the
 // report it no longer clears the full-home flag (homedTrackTx). It is not followed by a query:
 // it prints 'Resend:' and then two 'ok's that answer nothing the ledger holds, and an M756 sent
 // on 'Resend:' would take one of them, leaving its own 'ok' to a later command.
 //   full home  = X Y Z B each homed, and trusted unless the firmware releases it when idle (#394). M18/M84
 //                untrust every axis, so they lock. The idle release of X and Y (120 s with no move
-//                planned) falls in every UV cure longer than that, and does not: a report asked for
+//                planned) falls in every wait longer than that outside a sequencer run (#575), and does not: a report asked for
 //                by an unrelated event (a second page joining, a G28 C) must not fail a run that
 //                today's inference lets go on. Gap: after M18 X or M18 Y alone the report unlocks
 //                again. With KEEPOUT_GATE the idle release is off (idle=------) and the rule is the

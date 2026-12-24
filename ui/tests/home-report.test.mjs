@@ -274,6 +274,13 @@ for (const FILE of process.argv.slice(2)) {
   await ev('sendCmd')('M756'); await answer(REPORT('XYZABC', '------'));
   ok('mid-run report after an M84: locked (the next gated block refuses)', homed() === false && cState() === 'homed', [homed(), cState()]);
   ev('seqRunning = false');
+  // The hold's own command behind a report's (#575): it unhomes nothing, so the report still counts
+  fresh();
+  await ev('sendCmd')('M756'); await ev('sendCmd')('M84 S0'); await answer(ALL);
+  ok('an M84 S0 queued behind the query does not make the report stale', homed() === true, homed());
+  fresh();
+  await ev('sendCmd')('M756'); await ev('sendCmd')('M84'); await answer(ALL);
+  ok('...a plain M84 does', homed() === false, homed());
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');
