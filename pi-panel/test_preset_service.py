@@ -231,6 +231,8 @@ class Files(PresetCase):
                                        ("does not exist", os.path.join(self.Dir, "none"), None)):
             with self.subTest(pattern), self.assertRaisesRegex(S.LibraryError, pattern):
                 Q.PresetService(folder, serve)
+        with self.assertRaisesRegex(S.LibraryError, "git checkout"):
+            Q.PresetFile(os.path.join(self.Dir, "repo"))         # also without the service
         self.assertEqual(os.listdir(os.path.join(self.Dir, "repo")), [".git"])
 
     def test_a_damaged_file_is_left_alone(self):
