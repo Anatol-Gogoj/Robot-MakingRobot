@@ -313,6 +313,12 @@ for (const place of ['today', 'new']) {
   ok(`${place}: DemoProgram.gcode meets no refusal and passes under the syringe at Z75 or lower, in and out (its press depth is another matter, #572)`, fw.refused.length === 0 && fw.high.length === 0, [fw.refused, fw.high]);
 }
 
+{
+  fresh({ pos: { X: 111, Y: 23, Z: 167 } }); el('stampLiftZ').value = '0';
+  ev('syrLower')(); await idle();
+  ok('Lower with the head under the raised syringe and a Z of 0 for the Y move there: nothing moves', same(gcode(), ['G90', 'M114']) && msgs.some(x => x.err && /cannot leave it safely/.test(x.m)), [gcode(), msgs]);
+  el('stampLiftZ').value = '75';
+}
 for (const [name, fn] of Object.entries(blocks)) {
   if (name === 'Homing') continue;
   fresh({ pos: { X: 111, Y: 23, Z: 167 } }); fw.noPos = true; el('syrStroke').value = '0';   // no stroke guard, so its own M114 cannot stop the run first

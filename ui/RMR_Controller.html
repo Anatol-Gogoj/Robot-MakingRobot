@@ -1725,6 +1725,7 @@ function handleWSMessage(data) {
         homedTrackTx(m.cmd);   // another client / a physical button may have un-homed the machine
         lidTrackTx(m.cmd);     // the lid angle it commanded, whoever sent it (#191)
         if (!ownEcho) kpTrackTx(m.cmd);   // another sender's write, for the keep-out mirror; this page's own went in at sending (#285)
+        if (!ownEcho) seqHoldAgain(m.cmd);   // another page's run ended during this one (#575)
       } else if (m._rmr === 'status') {
         bridgeCaps = Array.isArray(m.caps) ? m.caps : [];   // what this bridge reads from a page (#218)
         panelStateSync(true);
@@ -1734,6 +1735,7 @@ function handleWSMessage(data) {
         okLedgerLost('bridge: serial ' + m.serial, m.serial !== 'open',
           m.serial === 'open' ? null : 'the bridge lost the serial port during the run: ' + SEQ_RELAYS_UNKNOWN);
         if (homeReportGreet) { homeReportGreet = false; if (m.serial === 'open') homeQuery('bridge connect', true); }   // a later open resets the board: its 'start' asks (#290)
+        if (m.serial === 'open' && !seqRunning) seqReleaseXY();   // a run that lost the link left the X and Y hold on (#575)
       } else if (m._rmr === 'button') {
         logInfo('Physical button: ' + m.name + (m.cmd ? ' → ' + m.cmd : ''));
         if (m.action) panelButton(m.action, m.cmd);   // operator panel Start / Stop (#218)
@@ -3194,9 +3196,9 @@ const HOME_REPORT_AXES = ['X', 'Y', 'Z', 'A', 'B', 'C', 'U'];
 // Commands whose effect on homing a report written before them does not show yet.
 const HOME_EVENT_RE = /^(G28|M18|M84)(?!\d)/i;   // M112 earns no 'ok', so it is never in the ledger
 // M18 / M84 with a number after S only sets the idle timer and releases no motor, whatever axes it names
-// (M17_M18_M84.cpp), so it is no homing event (#575). A bare S, or a small s (the parser skips it), releases. A write of
-// several lines never counts as the timer form, because a later line may release.
-function idleTimerCmd(cmd) { return /^\s*[Mm](18|84)(?!\d)[^;\n]*S *[-+]?\.?\d[^\n]*$/.test(String(cmd || '')); }
+// (M17_M18_M84.cpp), so it is no homing event (#575). A bare S, also behind a good one, or a small s (the parser skips
+// it), releases. A write of several lines never counts as the timer form, because a later line may release.
+function idleTimerCmd(cmd) { return /^\s*[Mm](18|84)(?!\d)[^*\n]*S *[-+]?\.?\d[^S*\n]*$/.test(String(cmd || '').replace(/;[^\n]*$/, '')); }
 function homeEventCmd(cmd) { return HOME_EVENT_RE.test(cmd) && !idleTimerCmd(cmd); }
 let homeReport = 'unknown';     // does the firmware answer M756? 'unknown' | 'yes' | 'no'
 let homeReportLast = null, homeReportSeq = 0;   // the last report read, and how many
@@ -3261,7 +3263,7 @@ function homedTrackTx(cmd) {
   if (/^G28(?!\d)/.test(u)) zCrashSkipMarker = false;
   if (/^M112\b/.test(u)) { seqSetHomed(false, 'emergency stop'); seqSetCHome('unknown', 'M112 sent'); towerSetAll('unknown', 'M112 sent'); }   // the kill line may never arrive
   else if (/^M999\b/.test(u)) { if (homeReport !== 'yes') seqSetHomed(false, 'firmware reset'); }   // the firmware keeps its homing through M999 (#290)
-  else if (/^M(18|84)\b/.test(u) && !idleTimerCmd(cmd)) seqSetHomed(false, 'steppers disabled — the axes may have moved');
+  else if (String(cmd).split('\n').some(l => /^\s*M(18|84)(?!\d)/i.test(l) && !idleTimerCmd(l))) seqSetHomed(false, 'steppers disabled — the axes may have moved');
 }
 // Firmware lines that confirm / invalidate homing, or that should fail a running sequence fast.
 // The firmware's own 'start', MOTOR POWER LOST and kill() lines also mean it has dropped both
@@ -3281,7 +3283,8 @@ function homedTrackRx(line) {
     if (zCrashSkipMarker) { zCrashSkipMarker = false; logInfo('Homing gate: marker ignored, its G28 was refused'); return; }
     seqSetHomed(true, 'full G28 confirmed by the firmware'); return;
   }
-  if (line === 'start') { seqSetHomed(false, 'firmware (re)started'); seqSetCHome('no', 'firmware (re)started'); towerSetAll('no', 'firmware (re)started'); relaysOffByFirmware(); lidLastDeg = null; spinHomeForget(); return; }   // lid angle unknown again (#191); the RAM datum is gone (#351)
+  if (line === 'start') { if (!seqRunning) seqIdleHeld = false;   // a reset board has its idle timer back (#575)
+    seqSetHomed(false, 'firmware (re)started'); seqSetCHome('no', 'firmware (re)started'); towerSetAll('no', 'firmware (re)started'); relaysOffByFirmware(); lidLastDeg = null; spinHomeForget(); return; }   // lid angle unknown again (#191); the RAM datum is gone (#351)
   if (/MOTOR POWER LOST/.test(line)) {
     seqSetHomed(false, 'motor power lost'); seqFault('MOTOR POWER LOST — the firmware halted motion; re-home (G28)');
     if (/^echo:MOTOR POWER LOST/.test(line)) { relaysOffByFirmware(); seqSetCHome('no', 'motor power lost'); towerSetAll('no', 'motor power lost'); }   // the firmware unhomed every axis
@@ -3616,12 +3619,21 @@ async function seqHoldXY() {
   seqIdleHeld = true;           // before the send: a Stop can land between the write and its 'ok'
   await seqCmd('M84 S0', true, 240000);   // the run's first step, so its wait also covers a manual G28 still running
 }
-// Fire-and-forget from seqEnd(), after a Stop's M410 and the UV block's lamp-off.
+// Fire-and-forget from seqEnd(), after a Stop's M410 and the UV block's lamp-off, and from the bridge's greeting when the
+// run lost the link: the bridge keeps the port open, so the board was not reset and still holds.
 function seqReleaseXY() {
   if (!seqIdleHeld) return;
+  if (!isConnected) { logInfo('Sequencer: the link is gone, so X and Y stay powered until this page is connected again, the next run ends or the board resets'); return; }
   seqIdleHeld = false;
-  if (isConnected) sendCmd('M84 S' + STEPPER_IDLE_S);
-  else logInfo('Sequencer: the link is gone, so the X and Y idle release stays off until the next run ends or the board resets');
+  sendCmd('M84 S' + STEPPER_IDLE_S);
+}
+// Another page's run on the bridge ends with M84 S120, also one refused before it moved anything. That would release X and
+// Y inside this page's cure, so a running page sets its hold again. Only a timer above 0 is answered, so two pages cannot
+// answer each other.
+function seqHoldAgain(cmd) {
+  if (!seqRunning || !seqIdleHeld || !idleTimerCmd(cmd) || !(parseFloat(/S *([-+]?[\d.]+)/.exec(cmd)[1]) > 0)) return;
+  logInfo('Sequencer: another client switched the X and Y idle release back on during this run; holding again');
+  sendCmd('M84 S0');
 }
 
 function seqBegin() {
@@ -3865,6 +3877,7 @@ async function headUp(top, zF) {
   await seqCmd('G90');
   const [x, y, z] = await headRead(), lift = numv('stampLiftZ', 75), rear = KEEPOUT.limits.Y[0];
   if (x < SYRINGE.sideX && y > rear + 1) {
+    if (!(lift > top)) throw new Error('the head stands under the raised syringe, and the Stamp block\'s Z for the Y move there (' + lift + ' mm) is not below the safe Z (' + top + ' mm), so the head cannot leave it safely. The default is 75');
     if (z > lift) { await seqCmd('G1 Z' + lift.toFixed(3) + ' F' + zF); await seqCmd('M400'); }
     await seqCmd('G1 Y' + rear + ' F24000');
     await seqCmd('M400');
@@ -4814,7 +4827,8 @@ function stampResolveSide() {
 // UI-side stamp guard, mirroring syrGuard: numv() ignores the input's max, and the Z for the Y move is reached at the
 // FAST feed (zF) both ways. Smaller Z is higher, so one at or below the press / approach depth (175 typed for 75) would
 // carry the filter into the spin coater on the way in, and drive it deeper into the elastomer on the way out.
-function stampGuard(liftZ, pressZ, approachZ) {
+function stampGuard(liftZ, pressZ, approachZ, safeZ) {
+  if (!(liftZ > safeZ)) throw new Error('Z for the Y move under the syringe, ' + liftZ + ' mm, is not below the safe Z (' + safeZ + ' mm): the head would pass at the height of the raised syringe. The default is 75');
   const why = ' mm) — smaller Z is higher. Y carries the head in to the chuck and out again at this Z, so it must be less than the ';
   if (!(liftZ < pressZ)) throw new Error('Z for the Y move under the syringe, ' + liftZ + ' mm, is not above the press Z (' + pressZ + why + 'press depth');
   if (!(liftZ < approachZ)) throw new Error('Z for the Y move under the syringe, ' + liftZ + ' mm, is not above the approach Z (' + approachZ + why + 'approach');
@@ -4845,7 +4859,7 @@ async function runStampBlock() {
   const approachZ = numv('stApproachZ', 150);
   const liftZ = numv('stampLiftZ', 75);   // the Z for the Y move under the raised syringe, in and out (smaller Z = higher)
   const rearY = KEEPOUT.limits.Y[0];      // Y's rear end, the page's own limit
-  stampGuard(liftZ, pressZ, approachZ);   // refused before the alternating side is consumed or anything is sent
+  stampGuard(liftZ, pressZ, approachZ, numv('stSafeZ', 0));   // refused before the alternating side is consumed or anything is sent
   stampLidCheck('refused');
   const gOpen  = Math.round(numv('stGOpen', 170));
   const gClose = Math.round(numv('stGClose', 90));

@@ -75,7 +75,7 @@ for (const FILE of process.argv.slice(2)) {
     for (;;) {
       await realTurn();
       if (pred()) return true;
-      if (net.length) { const cmd = net.shift(); queue.push(cmd); tell({ _rmr: 'tx', cmd, source: 'ws' }); continue; }
+      if (net.length) { const cmd = net.shift(); queue.push(...cmd.split('\n')); tell({ _rmr: 'tx', cmd, source: 'ws' }); continue; }
       if (queue.length) { execute(queue.shift()); continue; }
       const t = timers.reduce((a, b) => (!a || b.at < a.at ? b : a), null);
       if (!t || t.at > end) return false;
@@ -119,8 +119,8 @@ for (const FILE of process.argv.slice(2)) {
   const def = /^[ \t]*#define[ \t]+DEFAULT_STEPPER_TIMEOUT_SEC[ \t]+(\d+)/m.exec(adv);
   ok('STEPPER_IDLE_S is DEFAULT_STEPPER_TIMEOUT_SEC', !!def && a.ev('STEPPER_IDLE_S') === +def[1], [def && def[1], a.ev('STEPPER_IDLE_S')]);
   const timer = a.ev('idleTimerCmd');
-  for (const c of ['M84 S0', 'M84 S120', 'M18 S60', 'm84 S0', 'M84 X S30', 'M84S0', 'M84 S.5', 'M84 S0 ; hold']) ok(`'${c}' only sets the timer`, timer(c) === true);
-  for (const c of ['M84', 'M18', 'M84 X', 'M84 X Y', 'M84 S', 'M84 s0', 'M84 ; S0', 'M840 S0', 'M84\nM84 S0', 'M84 S0\nM84', 'G28']) ok(`${JSON.stringify(c)} does not count as the timer form`, timer(c) === false);
+  for (const c of ['M84 S0', 'M84 S120', 'M18 S60', 'm84 S0', 'M84 X S30', 'M84S0', 'M84 S.5', 'M84 S0 ; Stay on']) ok(`'${c}' only sets the timer`, timer(c) === true);
+  for (const c of ['M84 S5 S', 'M84 *S5', 'M84', 'M18', 'M84 X', 'M84 X Y', 'M84 S', 'M84 s0', 'M84 ; S0', 'M840 S0', 'M84\nM84 S0', 'M84 S0\nM84', 'G28']) ok(`${JSON.stringify(c)} does not count as the timer form`, timer(c) === false);
 
   // == 2 ==
   console.log('\n2  a 150 s cure, then a stamp');
@@ -160,19 +160,32 @@ for (const FILE of process.argv.slice(2)) {
   await fresh(); runBlock('uv');
   await until(() => wire.includes('M42 P4 S1'));
   { const n = wire.length; a.ev('isConnected = false'); a.ev('okLedgerLost')('test', true, 'link lost'); await until(() => !a.ev('seqRunning'), 5); a.ev('isConnected = true');
-    ok('link lost: nothing is sent, and the page forgets the hold', !wire.slice(n).includes(RELEASE) && a.ev('seqIdleHeld') === false, wire.slice(n)); }
+    ok('link lost: nothing is sent, and the page remembers the hold', !wire.slice(n).includes(RELEASE) && a.ev('seqIdleHeld') === true && fw.timer === 0, wire.slice(n));
+    a.ev('handleWSMessage')(JSON.stringify({ _rmr: 'status', serial: 'open' })); await settle();
+    ok('...the bridge is back, its board was not reset: the timer is put back, once', wire.slice(n).filter(c => c === RELEASE).length === 1 && fw.timer === 120 && a.ev('seqIdleHeld') === false, wire.slice(n));
+    a.ev('seqIdleHeld = true'); tell('start'); await settle();
+    ok("...and after the firmware's 'start' there is nothing to put back", a.ev('seqIdleHeld') === false); }
+  await fresh(); runBlock('uv');
+  await until(() => wire.includes('M42 P4 S1'));
+  { const n = wire.length;
+    b.ev('lidLastDeg = 115'); b.ev('seqRunBlock')('syringe'); await until(() => !b.ev('seqRunning')); await settle();
+    ok("a run on the second page, refused before it moved anything, ends with its own release; this page holds again", JSON.stringify(wire.slice(n)) === JSON.stringify([HOLD, RELEASE, HOLD]) && fw.timer === 0, wire.slice(n));
+    await done();
+    ok('...so the cure ends with X and Y never released, and the timer back', fw.releasedAt.length === 0 && fw.timer === 120 && wire.at(-1) === RELEASE && /complete/.test($('seqStatus').innerHTML), [fw.releasedAt, wire]); }
+  await fresh(); toBoard(RELEASE); await settle();
+  ok('with no run going, nobody answers a timer command', wire.length === 1, wire);
   await fresh(); enable();
   start('seqRunAll'); await settle();
   ok('a Run All that is refused sends neither', wire.length === 0, wire);
 
   // == 4 ==
   console.log('\n4  the homing gate');
-  for (const [cmd, locks] of [['M84 S0', false], ['M84 S120', false], ['M18 S30', false], ['M84', true], ['M84 X', true], ['M84 S', true], ['M18', true]]) {
+  for (const [cmd, locks] of [['M84 S0', false], ['M84 S120', false], ['M18 S30', false], ['M84', true], ['M84 X', true], ['M84 S', true], ['M18', true], ['M84 S0\nM118 hi', false], ['G4 P1\nM84', true]]) {
     await fresh({ report: 'no' });   // the page's own rule, with no M756 to correct it
     toBoard(cmd); await settle();
-    ok(`${cmd} from another sender ${locks ? 'locks' : 'does not lock'} both pages`, homedOn(a) === !locks && homedOn(b) === !locks, [homedOn(a), homedOn(b)]);
+    ok(`${JSON.stringify(cmd)} from another sender ${locks ? 'locks' : 'does not lock'} both pages`, homedOn(a) === !locks && homedOn(b) === !locks, [homedOn(a), homedOn(b)]);
     await fresh(); toBoard(cmd); await settle();
-    ok(`${cmd}: ${locks ? 'the pages ask for the firmware report' : 'no report is asked for'}`, (count('M756') > 0) === locks, wire);
+    ok(`${JSON.stringify(cmd)}: ${locks ? 'the pages ask for the firmware report' : 'no report is asked for'}`, (count('M756') > 0) === locks, wire);
   }
 
   // == 5 ==

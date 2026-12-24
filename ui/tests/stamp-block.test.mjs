@@ -119,6 +119,11 @@ el('stampLiftZ').value = '167';   // equal to the press depth
 { const r = await drive('runStampBlock'); ok('lift Z equal to the press is refused', r.err && /press Z/.test(r.err.message) && r.cmds.length === 0, r.err && r.err.message); }
 el('stampLiftZ').value = '150';   // equal to the approach
 { const r = await drive('runStampBlock'); ok('lift Z equal to the approach is refused', r.err && /approach Z/.test(r.err.message) && r.cmds.length === 0, r.err && r.err.message); }
+for (const v of ['0', '-5']) {   // at or above the safe Z: Y would go forward at the height of the raised syringe
+  el('stampLiftZ').value = v;
+  const r = await drive('runStampBlock');
+  ok(`Z ${v} for the Y move is refused with nothing sent`, r.err && /is not below the safe Z/.test(r.err.message) && r.cmds.length === 0, [r.err && r.err.message, r.cmds]);
+}
 el('stampLiftZ').value = '149';
 setSide('left');
 { const r = await drive('runStampBlock'); ok('lift Z just above the approach runs and lifts to it', r.done && !r.err && r.cmds.includes('G1 Z149.000 F3000'), r.err ? r.err.message : r.cmds); }
