@@ -52,20 +52,20 @@ The rule (ADR-0027):
   cable ends in a GX12 inline connector on a pigtail (ADR-0029), so the box lifts out by unplugging
   (ADR-0015). `docs/enclosure/INTERFACE.md` (section 11) and issues #302 and #333 were written
   before the hub had this place; where they send a hub cable or tube to UB, it goes to LB.
-- **Cable count:** six cables are named here, one each for `uv`, `tenc` with `rh`, `tsyr`, `tchk`,
-  the electrode probes and `par`. #333 adds more. On 2026-12-23 that is already more
-  than `docs/wiring/interface.md` plans for: agree the count with the control box's owner before the
-  carrier is laid out.
+- **Cable count:** six cables at most. Four are planned: `uv`, `tenc` with `rh`, `tsyr` and `tchk`.
+  Two places are reserved with no cable planned: `par` (#250) and the electrode probes (#238).
+  `docs/wiring/interface.md` is to be raised from five to six. #333 must stay within six by sharing
+  cables; its shared cables need more cores and a larger plug, so their fit is checked when #333
+  resumes.
 - **Host link:** USB. Today the bench laptop opens the hub as a second Web Serial port, beside
   the Mega's. Later the Pi's bridge opens it as `/dev/rmr-sens`.
 - **Ground and shields:** the hub's ground is the host's USB ground, which the Mega already
   shares. Analog sensor cables are shielded twisted pair, the shield drained at the box end only,
   to PE-H, the PE terminals at the hub's own rail end (never 0V-S, never the #269 shield bar).
 - **Local buses:**
-  - I2C0 at 100 kHz, for sensors within 0.5 m of the hub (or behind a differential I2C
-    extender). The enclosure T/RH sensor (`tenc`, `rh`) is not one of them: its cable is about
-    1.9 m long (`docs/enclosure/INTERFACE.md`, section 11), too far for plain I2C0. It needs a
-    UART or 1-Wire part, or a differential I2C extender. The part is not chosen (#239).
+  - I2C0 at 100 kHz, for sensors within 0.5 m of the hub. The enclosure T/RH sensor (`tenc`,
+    `rh`) is not one of them: its cable is about 1.9 m long (`docs/enclosure/INTERFACE.md`,
+    section 11), too far for I2C0. It needs a UART or 1-Wire part. The part is not chosen (#239).
   - 1-Wire, for remote temperature probes: `tsyr` and `tchk`.
   - An external 16-bit ADC (ADS1115-class, on I2C0) for the analog channels, 0 to 3.0 V full
     scale.
@@ -89,18 +89,18 @@ and no Pi GPIO. Pin numbers are the Raspberry Pi Pico's header (GPn = RP2040/RP2
 | - | GP25 | on-board LED, hub status | on a Pico; on the wireless boards the LED is not on GP25 |
 
 I2C0 addresses: the ADC at 0x48 (ADDR to GND); 0x25 is reserved for #333's filter pressure sensor.
-If the enclosure T/RH sensor (#239) comes in on I2C0 through an extender, its address is checked
-against both. If it is a UART part, note that #333 reserves both hardware UARTs, so it needs a PIO
-UART. The Pico's own ADC inputs (GP26 to GP28) are not used: every analog channel goes through the
-external ADC.
+If the enclosure T/RH sensor (#239) is a UART part, note that #333 reserves both hardware UARTs, so
+it needs a PIO UART. The Pico's own ADC inputs (GP26 to GP28) are not used: every analog channel
+goes through the external ADC.
 
 Two points are open. Settle both before the carrier is laid out, since each can add a pin and a
 terminal:
 - How the hub tells the two 1-Wire probes apart. Either both share GP22 and the hub stores which ROM
   code is which probe, or `tchk` gets a GPIO of its own. A probe the hub cannot assign prints `-`,
   never the other probe's value.
-- The pins of #333's room T/RH sensor. One of its options is an extender on I2C1, which has no pins
-  assigned here; GP6 and GP7, one of the I2C1 pairs, are taken.
+- The pins of #333's room T/RH sensor. It shares a cable with the outside particle sensor, which
+  leaves no cores for the I2C extender that #333 lists, so it is a UART or 1-Wire part too. No pin is
+  assigned to it here.
 
 ## Hub protocol (protocol version 1)
 - USB CDC, ASCII, one line per message, terminated by `\n`. A host must also accept `\r\n`.
@@ -129,7 +129,7 @@ terminal:
 | key | quantity | unit | resolution | sensor (issue) |
 |---|---|---|---|---|
 | uv | irradiance at the substrate plane (after `uv_k`) | mW/cm2 | 0.01 | UV photodiode + TIA, analog (#236) |
-| tenc | enclosure air temperature | degC | 0.1 | T/RH sensor, part not chosen; not on plain I2C0 (#239) |
+| tenc | enclosure air temperature | degC | 0.1 | T/RH sensor, UART or 1-Wire, part not chosen (#239) |
 | rh | enclosure relative humidity | %RH | 0.1 | same (#239) |
 | tsyr | resin temperature at the syringe barrel | degC | 0.1 | 1-Wire probe (#239) |
 | tchk | chuck housing temperature, near the bearing | degC | 0.1 | 1-Wire probe (#235, mount in #302) |
