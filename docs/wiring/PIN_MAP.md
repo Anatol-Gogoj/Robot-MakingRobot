@@ -216,6 +216,6 @@ Used since this table was first written: 37, 41 and 49 (U axis), 47, 57 and 58 (
 - Main config: `firmware/Marlin-2.1.2.7/Marlin/Configuration.h`
 - Advanced config (SPINCOATER, DIRECT_PIN_CONTROL): `firmware/Marlin-2.1.2.7/Marlin/Configuration_adv.h`
 - Control box interface table (pins, Pi GPIO, entries, slots): `docs/wiring/interface.md`
-- Gotchas and bring-up notes: `claude.md`
+- Gotchas and bring-up notes: `docs/firmware/GOTCHAS.md` and `docs/firmware/BENCH_FINDINGS.md`
 - User-facing usage: the root `README.md`
 - ODrive J11 connector pinout image: `docs/spincoater/SpincoaterPinMap.jfif`

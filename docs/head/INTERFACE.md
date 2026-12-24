@@ -211,7 +211,7 @@ Every work face is at Z 88.7 or less, so storage needs nothing from #222. The ge
 - A floor bounds the depth only with the axis inside the footprint. Beside a stack, the head's clearance is the pick program's job, as before.
 - Test vectors: at T1, a descent to 1 below the work face passes and 3 below is refused (`floor/T1`).
 
-**Tower load: UNMEASURED.** The fault bound is the Z axis's stall thrust, F = 2 pi eta T / p, with lead p = 5 mm (claude.md axis map) and T the Z motor's holding torque.
+**Tower load: UNMEASURED.** The fault bound is the Z axis's stall thrust, F = 2 pi eta T / p, with lead p = 5 mm (docs/firmware/REFERENCE.md, axis map) and T the Z motor's holding torque.
 - The owner confirmed on 2026-11-28 that the Z motor is a NEMA 23. Its holding torque is not known, and neither is the screw's efficiency eta.
 - With eta = 0.4: F = 2 pi x 0.4 x 1.9 N m / 0.005 m = 955 N at 1.9 N m, and 1508 N at 3 N m.
 - Even a ball screw (eta at most about 0.9) gives no more than 1131 N for each N m of holding torque.
