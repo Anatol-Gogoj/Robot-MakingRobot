@@ -21,6 +21,8 @@ Meta plane (JSON, always begins with '{' and carries an "_rmr" key):
     {"_rmr":"estop","pressed":true|false}                # E-stop sense input changed
     {"_rmr":"error","msg":...}
     browser -> bridge: {"_rmr":"state","busy":true|false}  # never written to serial
+    {"_rmr":"library","op":...}   # the mask library, both ways, only with --library-dir (issue #564; mask_service.py)
+    {"_rmr":"presets","op":...}   # the device presets, the same way (issue #566; preset_service.py)
 
 Operator panel buttons (issue #218) carry an "action" instead of, or as well as, a
 "cmd": "stop" goes to every client (each stops its own sequencer run and Program
@@ -53,6 +55,7 @@ Deps:  pip install pyserial websockets     (gpiozero is preinstalled on Pi OS)
 
 import argparse
 import asyncio
+import concurrent.futures
 import functools
 import ipaddress
 import json
@@ -94,6 +97,18 @@ _z_crash = False                # Mega reported a Z crash stop (#447; latched re
 _tower_last = None              # last (color, alarm) applied, to avoid redundant GPIO writes
 
 cfg = None                      # argparse.Namespace, set in main()
+
+# The mask library (issue #564), only with --library-dir. It waits for the disk, so it runs in one thread of its own:
+# one change at a time, and never on the event loop, which also carries the serial lines.
+library = None                  # mask_service.MaskService (or None)
+library_error = None            # why there is no library although one was asked for
+presets = None                  # preset_service.PresetService (or None), in the same folder and thread (issue #566)
+presets_error = None            # why there are no presets although the folder was given
+library_pool = None             # the single worker thread of both
+library_tasks = set()           # requests under way
+LIBRARY_MAX_CHARS = 4 * 1024 * 1024    # longest library message that is handled
+LIBRARY_MAX_WAITING = 32               # more requests than this at once are refused
+WS_MAX_BYTES = 6 * 1024 * 1024         # with a library: above this the connection is closed, below it an error is sent
 
 
 # ─── Broadcast helpers (called from any thread) ──────────────────────────────
@@ -487,17 +502,102 @@ def start_http(directory, port):
     return httpd
 
 
+# ─── Mask library (optional, issue #564) ─────────────────────────────────────
+def _say(text):
+    """print(), also for a path that the console cannot show."""
+    print(text.encode("ascii", "backslashreplace").decode())
+
+
+def _dump(message):
+    """json.dumps in the library's thread, record by record. In one piece it would hold up the event loop for as long as the
+    whole library takes, because the JSON code does not let another thread run in between."""
+    state = message.get("state")
+    if not isinstance(state, dict):
+        return json.dumps(message)
+    parts = ["%s: %s" % (json.dumps(k), "[" + ", ".join([json.dumps(x) for x in v]) + "]" if isinstance(v, list) else json.dumps(v))
+             for k, v in state.items()]
+    rest = json.dumps({k: v for k, v in message.items() if k != "state"})
+    return '%s, "state": {%s}}' % (rest[:-1], ", ".join(parts))
+
+
+def setup_library(folder, serve_dir):
+    """In the library's thread. Whatever is wrong with the library or the presets must stop neither the other nor the bridge."""
+    global library, library_error, presets, presets_error
+    try:
+        import mask_service
+        library = mask_service.MaskService(folder, serve_dir, _library_changed)
+        _say("[library] %s (change %d)" % (folder, library.Told))
+    except Exception as e:
+        library_error = str(e) or type(e).__name__
+        _say("[library] not available: %s" % library_error)
+    try:
+        import preset_service
+        presets = preset_service.PresetService(folder, serve_dir, functools.partial(_library_changed, kind="presets"))
+        _say("[presets] %s (change %d)" % (folder, presets.Told))
+    except Exception as e:
+        presets_error = str(e) or type(e).__name__
+        _say("[presets] not available: %s" % presets_error)
+
+
+def _library_changed(state, kind="library"):
+    """In the library's thread, once after every change: every client gets the new state."""
+    schedule_broadcast(_dump({"_rmr": kind, "op": "state", "change": state["Change"], "state": state}))
+
+
+def _library_answer(service, m):
+    """In the library's thread."""
+    return _dump(service.Handle(m))
+
+
+def start_library_request(ws, m, size=0):
+    """Event loop thread, for the library and the presets. Without --library-dir the message is dropped, as before. size: of a
+    message that was too large to be read, so m is empty."""
+    if all(v is None for v in (library, library_error, presets, presets_error)):
+        return
+    task = asyncio.create_task(_library_request(ws, m, size, len(library_tasks) >= LIBRARY_MAX_WAITING))
+    library_tasks.add(task)
+    task.add_done_callback(library_tasks.discard)
+
+
+async def _library_request(ws, m, size, busy):
+    kind, problem = "presets" if m.get("_rmr") == "presets" else "library", None
+    service = presets if kind == "presets" else library
+    if size > LIBRARY_MAX_CHARS:
+        problem = "This is too large for the library: %.1f MB, and the limit is %.1f MB." % (
+            size / 1048576.0, LIBRARY_MAX_CHARS / 1048576.0)
+    elif service is None:
+        problem = ("The device presets are not available: %s" % presets_error if kind == "presets" else
+                   "The mask library is not available: %s" % library_error)
+    elif busy:
+        problem = "The library is busy. Try again in a moment."
+    if problem is None:
+        try:
+            answer = await asyncio.get_running_loop().run_in_executor(library_pool, _library_answer, service, m)
+        except RuntimeError:                      # the bridge is shutting down
+            return
+    else:
+        req = m.get("req")
+        answer = json.dumps({"_rmr": kind, "op": str(m["op"])[:64] if "op" in m else None,
+                             "req": req if isinstance(req, (str, int)) and len(str(req)) <= 64 else None, "error": problem})
+    await _safe_send(ws, answer)
+
+
 def note_client_message(ws, text):
     """True when text is a page's meta message, which never goes to the serial port. G-code never
     starts with '{'; a '{' line that is not one of ours is dropped too, not sent to Marlin."""
     if not text.lstrip().startswith("{"):
         return False
+    if len(text) > LIBRARY_MAX_CHARS:             # reading it would hold up the event loop
+        start_library_request(ws, {"_rmr": "presets"} if '"presets"' in text[:100] else {}, len(text))
+        return True
     try:
         m = json.loads(text)
-    except ValueError:
+    except (ValueError, RecursionError):
         return True
     if isinstance(m, dict) and m.get("_rmr") == "state":
         client_busy[ws] = bool(m.get("busy"))
+    elif isinstance(m, dict) and m.get("_rmr") in ("library", "presets"):
+        start_library_request(ws, m)
     return True
 
 
@@ -508,12 +608,21 @@ async def ws_handler(websocket, *args):  # *args: older websockets passes `path`
     print("[ws] client connected (%s); %d total" % (peer, len(clients)))
     # Greet with current serial status
     try:
-        await websocket.send(json.dumps({
+        greeting = {
             "_rmr": "status",
             "serial": "open" if (ser is not None and ser.is_open) else "closed",
             "port": cfg.port,
             "caps": ["state"],   # this bridge reads {"_rmr":"state"} (issue #218)
-        }))
+        }
+        if library is not None:
+            greeting["caps"].append("library")          # and {"_rmr":"library"} (issue #564)
+        elif library_error is not None:
+            greeting["library_error"] = library_error
+        if presets is not None:
+            greeting["caps"].append("presets")          # and {"_rmr":"presets"} (issue #566)
+        elif presets_error is not None:
+            greeting["presets_error"] = presets_error
+        await websocket.send(json.dumps(greeting))
         async for message in websocket:
             cmd = message if isinstance(message, str) else message.decode("utf-8", "replace")
             if note_client_message(websocket, cmd):
@@ -529,7 +638,7 @@ async def ws_handler(websocket, *args):  # *args: older websockets passes `path`
 
 # ─── Main ────────────────────────────────────────────────────────────────────
 async def main():
-    global loop
+    global loop, library_pool
     loop = asyncio.get_running_loop()
 
     # Clean shutdown on SIGINT/SIGTERM
@@ -547,16 +656,25 @@ async def main():
     if tower is not None:
         threading.Thread(target=tower_ticker, daemon=True).start()
 
+    ws_options = {}
+    if cfg.library_dir:
+        library_pool = concurrent.futures.ThreadPoolExecutor(1, "library")
+        await loop.run_in_executor(library_pool, setup_library, cfg.library_dir, cfg.serve_dir)
+        if library is not None or presets is not None:
+            ws_options["max_size"] = WS_MAX_BYTES     # the default, 1 MiB, would cut the connection on a large drawing
+
     if cfg.serve_dir:
         start_http(cfg.serve_dir, cfg.http_port)
 
     print("[ws] listening on ws://%s:%d" % (cfg.ws_host, cfg.ws_port))
-    async with websockets.serve(ws_handler, cfg.ws_host, cfg.ws_port, ping_interval=20):
+    async with websockets.serve(ws_handler, cfg.ws_host, cfg.ws_port, ping_interval=20, **ws_options):
         # Run until stop_event is set (signal handler), polling cooperatively.
         while not stop_event.is_set():
             await asyncio.sleep(0.25)
 
     print("\n[bridge] shutting down")
+    if library_pool is not None:
+        library_pool.shutdown(wait=True)              # a change under way is finished
     with serial_lock:
         try:
             if ser is not None and ser.is_open:
@@ -577,6 +695,8 @@ def parse_args():
     p.add_argument("--http-port", type=int, default=8000, help="static HTTP port (with --serve-dir)")
     p.add_argument("--io", default=None,
                    help="path to a GPIO config JSON (buttons + status tower + e-stop sense)")
+    p.add_argument("--library-dir", default=None,
+                   help="folder of the mask library and the device presets (off unless given; outside the repo and outside --serve-dir)")
     return p.parse_args()
 
 

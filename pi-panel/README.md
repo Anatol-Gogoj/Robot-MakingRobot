@@ -117,8 +117,9 @@ Open a browser on the Pi at **`http://localhost:8000/RMR_Touch.html`**. The page
 connects to the bridge, and its console shows `Bridge connected`.
 
 Flags: `--port` (default `/dev/rmr-mega`), `--baud` (250000), `--ws-host` (`0.0.0.0`),
-`--ws-port` (8765), `--serve-dir` (off unless given), `--http-port` (8000), and `--io` (path to
-the GPIO config, off unless given).
+`--ws-port` (8765), `--serve-dir` (off unless given), `--http-port` (8000), `--io` (path to
+the GPIO config, off unless given), and `--library-dir` (the folder of the mask library and the device
+presets, off unless given; see [The mask library](#the-mask-library)).
 
 ### 5. Run on boot (systemd)
 ```bash
@@ -129,7 +130,8 @@ sudo systemctl enable --now rmr-bridge.service
 journalctl -u rmr-bridge -f      # watch it
 ```
 The unit passes `--io pi-panel/rmr_io.json`. If that file does not exist, the bridge says so and
-runs without GPIO.
+runs without GPIO. It also passes `--library-dir /home/pi/RMR-mask-library`. Without that folder the bridge
+says so and runs without the mask library and the device presets. After an update of the clone, copy the unit file again if it changed.
 
 ### 6. Kiosk browser autostart (no Chromium needed)
 Point a full-screen browser at the UI. Two options:
@@ -253,6 +255,188 @@ A trimmed `rmr_io.json` (see `rmr_io.example.json` for every example button):
 > ODrive motor power, independent of the Pi, and wire its aux contact to the `estop` sense input
 > so the panel reports it.
 
+## The mask library
+
+With `--library-dir <folder>` the bridge also keeps the mask library (issue #564): which masks exist, which slot each one lies
+in, and what may be done with it. The rules are in `mask_service.py`. The records are those of the mask generator, and
+`tools/mask_generator/README.md`, "The library folder", describes them. **No page shows the library yet, and neither the
+camera nor the storage tower is connected to it.**
+
+### Setting it up
+Tried on Debian 13 on a PC, not on a Pi yet. The user is `pi` and the clone is `/home/pi/Robot-MakingRobot`, as in the unit files. With
+other names, change them here and in the unit files.
+
+1. **The clock.** The library writes the time of every change. `timedatectl` must show the right time and time zone. A Pi without a
+   battery for its clock has a wrong time after a power cut until it reaches the network. The order of the changes stays right, because
+   every change has a number.
+2. **The folder**, outside the clone and outside the folder that `--serve-dir` serves. The service refuses any other place, because real
+   designs must not get into the public repo or out over HTTP. The device presets lie in it too.
+   ```bash
+   install -d -m 700 /home/pi/RMR-mask-library
+   install -m 600 pi-panel/mask_library_settings.example.json /home/pi/RMR-mask-library/settings.json
+   ```
+3. **The machine's own data**, in that `settings.json`. The values in the example are invented.
+
+   | Field | What to enter |
+   |---|---|
+   | `Slots` | Every slot, in the order in which the pages show them. `Name`: up to 16 characters. `Rack`: free text for the operator, up to 40 characters, such as `Cassette B (front, lifts out)` |
+   | `Frames` | Name and version of the mask frames that fit the head, both as text |
+   | `TagAngle`, `TagAngleTolerance` | The angle at which the head camera sees a tag, in degrees |
+   | `Machine` | Optional, for the run plan: `StackSize`, the cartridges in a full stack, and `StrokeMm`, the stroke of the syringe's plunger. Without a number, or with `null`, the plan says that it is not known |
+
+   The slots are listed here and nowhere else. **Restart the bridge after every change of this file**; it reads it only at its start.
+   Before a slot gets another name, take its mask out on the page: a mask in a slot that no longer exists cannot be used.
+4. **Start the bridge** with `--library-dir`, as the unit file does. A restart resets the Mega, so the axes must be homed again, and the
+   spin coater's zero is lost. The log (`journalctl -u rmr-bridge -n 20`) then says `[library] ...` and `[presets] ...`.
+
+If something is wrong with the folder, the settings or a file, the bridge runs on, says why in its log and in its greeting
+(`library_error`, `presets_error`), and leaves the file as it is. The masks and the presets do not need each other: when one file is
+damaged, the other one still works.
+
+| Sign | Cause |
+|---|---|
+| no settings file, or it is wrong | steps 2 and 3. The presets work without it |
+| `Permission denied` | the folder belongs to another user: `sudo chown -R pi:pi /home/pi/RMR-mask-library` |
+| a file is damaged or missing | restore it from the backup |
+| neither `library` nor `library_error` in the greeting | the bridge was started without `--library-dir`: the installed unit file is an old one |
+| the log is empty until the bridge stops | the same: `PYTHONUNBUFFERED=1` is missing |
+
+**Who can read the designs and the presets:** anyone who can reach the bridge's WebSocket can read them all, just as they can
+already send G-code. There is no password. So keep the bridge on a network that you trust. Other users of the Pi can read nothing: the
+folder is 700, and `UMask=0077` in the unit file makes new files 600. If the folder has files from before that, run
+`chmod -R go= /home/pi/RMR-mask-library` once.
+
+### The backup
+By hand, also while the bridge runs. It writes a dated folder with the records, the presets, both histories, the drawings and the settings:
+```bash
+python3 pi-panel/mask_service.py --library-dir /home/pi/RMR-mask-library --backup <folder>
+```
+It says what the backup holds: `with masks (change 12) and presets (change 4)`. A folder that ends in `.part` is not a complete backup: it
+did not finish, or the masks or the presets are damaged, lost or cannot be read. The command then copies what is good, says what is
+missing and ends with an error.
+
+**Every night**, onto a drive that stays in the Pi. Making the drive ready erases it: find it with `lsblk -o NAME,SIZE,MODEL,LABEL` and format
+it as ext4 with the label `RMRBACKUP`. Then:
+```bash
+sudo mkdir -p /mnt/rmr-backup
+echo 'LABEL=RMRBACKUP /mnt/rmr-backup ext4 defaults,noatime,nofail 0 2' | sudo tee -a /etc/fstab
+sudo systemctl daemon-reload && sudo mount /mnt/rmr-backup
+sudo chown pi:pi /mnt/rmr-backup && sudo chmod 700 /mnt/rmr-backup
+sudo cp pi-panel/rmr-library-backup.service pi-panel/rmr-library-backup.timer /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now rmr-library-backup.timer
+sudo systemctl start rmr-library-backup && ls /mnt/rmr-backup      # try it at once
+```
+- While there is no mask and no preset yet, it stops with "There is no library in ...". That is right: a file appears with the first change.
+- Without the drive it fails on purpose. The backup command alone would make the missing folder and fill the Pi's own card.
+- **Nobody is told when it fails**, and `systemctl --failed` does not show a missing drive. So look at the date of the newest folder once a
+  month, and copy that folder to a second place, away from the machine. `systemctl status rmr-library-backup` says why a night is missing.
+- The drive is not encrypted, so whoever takes it has the designs. Old backups are never deleted by themselves.
+
+**Restore**, with the name of a complete backup:
+```bash
+sudo systemctl stop rmr-bridge && mv /home/pi/RMR-mask-library /home/pi/RMR-mask-library.old
+cp -a /mnt/rmr-backup/rmr-mask-library-<date>-<time> /home/pi/RMR-mask-library && sudo systemctl start rmr-bridge
+```
+Then compare the list with the masks in the machine: whatever changed after the backup is missing. Keep the `.old` folder until that is done.
+
+### What it adds to the records
+
+| Field of a mask | Meaning |
+|---|---|
+| `Place` | `library`, `fork`, `head`, `out` (a person took it out), or null: nobody knows |
+| `Slot` | The slot it lies in. On the fork or the head: the slot it came from |
+| `SeenBy`, `SeenAt` | `camera` or `hand`, and when |
+| `Turned` | It lies turned in its slot, so the machine does not use it |
+| `Stamps`, `LastCleaned`, `ReferencePicture` | Stamps made, the last cleaning, and the picture of the clean stencil (not used yet) |
+
+At the top level of `library.json`, `Slots` holds only what no mask record can: a slot that was seen `empty`, or that holds an
+`unknown` mask, with the reason. A slot in neither place was never looked at, which is not the same as empty. `Relearn` is the last
+scan, and `Received` lists the changes that a PC sent.
+
+### Messages
+A page sends `{"_rmr":"library","op":...,"req":...,"change":...,"confirm":false, ...}`. `req` is any short text and comes back in the
+answer. `change` is the library's change number that the page last saw. Only the sender gets the answer. After every change, every
+page gets `{"_rmr":"library","op":"state","change":...,"state":{...}}` once.
+
+| `op` | Fields | Does |
+|---|---|---|
+| `get` | `full` | Returns the state. With `full: true` also the drawings |
+| `add` | `id` or `design` (and `revision`), `slot` | The mask was put into the slot |
+| `remove` | `id`, `slot` or `design` | It was taken out. With a slot that has no known mask: the slot is empty |
+| `put_back` | `id` or `slot`, or nothing if there is only one | The mask from the fork or the head is back in its slot |
+| `printed`, `void`, `retired` | `id`, `slot` or `design`; `note` | `void` and `retired` are final |
+| `cleaned` | `id`, `slot` or `design` | |
+| `new_mask` | `id`, `design`, `revision`, `polarity`, `frame_name`, `frame_version`; `slot`, `note` | A record for a printed mask that the generator did not make |
+| `add_design` | `record`, `files` (`Dxf`, `Preview`) | A design from the generator. Files are base64 |
+| `add_mask` | `record`, `design_entry`, `files` (`FrameFile`) | A mask from the generator. `design_entry` is its design's `EntryId` |
+
+| Answer | Meaning |
+|---|---|
+| `ok`, `change` | Done. `already`: it was done before, and nothing changed. `not_usable`: why the machine will not use this mask |
+| `confirm` | A question, for example because the slot is occupied. Nothing changed. Send the same request with `confirm: true` |
+| `choose` | The name fits several masks: the list. Send the request again with an `id` |
+| `error` | A sentence for the operator. Nothing changed. `stale` with `state`: the page had an old `change`. `conflict`: both records |
+
+- When a request names a mask in more than one way, all names must fit the same mask. Otherwise it is refused.
+- `change_id` may come with every edit, 8 to 64 letters, digits or hyphens. The library applies each one once, so a PC can send a
+  change again when the answer got lost. A design or a mask with an `EntryId` that is already there is also left alone. If that `EntryId` belongs to another
+  record, the request is refused.
+- The same design and revision, the same mask ID or the same design number with another `EntryId` is refused.
+- The Pi finds only exact copies of a drawing. The generator compares with a tolerance, so it gets the state with `full` first. The
+  `change` number then makes sure that it compared with the newest library.
+- A message above 4 MB gets an error, with `op` and `req` null, because the bridge does not read it. Above 6 MB the connection is
+  closed. The bridge does nothing else while it reads a message, so send large drawings when no run is under way.
+- A record that is sent may hold at most 20,000 characters without the drawing, because every page gets it after every change.
+
+**What the machine lacks.** The state's `Lacks` has two lists of sentences for the operator: `Read` for reading the slots and `Run` for a run
+with the plan. An empty list means that the job can be started. The bridge says this, never the page. Today both lists name the
+storage tower and the head camera, and `Run` also the program that takes masks to the head. No message starts a motion.
+`Machine` holds the two numbers from the settings, or null. When a part gets ready or is gone, every page gets a new state with the same
+`change` as before, so draw every state that arrives.
+
+### For the code that will move the masks
+`MaskService` and `Relearn` in `mask_service.py` are told what happens and keep the records right. They send no G-code. Call them in the
+bridge's library thread.
+- **`SetReady`** with `tower`, `camera` or `program` is the only way to clear `Lacks`. Call it after every start, once the part really
+  works, and with `False` when it is gone.
+- **In a run:** `Pick` before the fork goes, `TagRead`, `AcceptOther` if the operator confirms another mask of the same design, `ToHead`,
+  `Stamped`, `ToFork`, and `Returned` once the mask lies in its slot. `ToHead` refuses a mask whose tag was not read, or that a
+  person has marked as retired or void since. Call `MayStamp` before each press, because that can also happen on the head.
+- **A typed ID** (`Typed` in the read) is taken only after a good picture without a tag, or to correct a typed one. So typing cannot
+  overrule a tag that the camera did read.
+- **Relearn:** `Start` or `Continue`, then `SlotStarted`, `Empty` or `Tag`, and `Back` for each slot. `Stop` finishes the mask on the
+  fork. A camera fault stops the scan and changes no mask's record. A slot without a recorded mask is then marked as `unknown`,
+  because the fork did take a mask from it. The list of what was found is in the state, `Relearn.Report`. After a complete scan its
+  `NotFound` names every mask that was in the machine once and is in no slot now, except those that a person took out, or marked as
+  void or retired before.
+- After `MotionFault`, or a restart with a mask on the fork or the head, nothing more is recorded until a person says where that mask
+  is: `put_back`, `remove` or `add`. If nobody had identified that mask, `remove` and `add` first ask whether the fork is empty.
+
+## The device presets
+
+They are in the same folder, in `presets.json` and `presets-history.jsonl` (issue #566), so that every screen has the same presets.
+The rules are in `preset_service.py`. **No page uses them yet.** Today's pages keep their own presets in the browser.
+
+- **A saved revision never changes, and nothing is deleted.** A changed preset is a new revision: the newest one plus 1. A new name
+  starts at 1. `hide` takes a preset off the list, and `show` brings it back.
+- Names that differ only in case are the same. A name has 1 to 80 characters in one line, without a space at either end.
+- The Pi checks the format (`rmr-device-preset`, version 1), the name, the revision, plain JSON and the size: 200 kB for one preset, 10 MB for the whole file, because it is read and written in one piece. **What a preset may
+  say is checked by the page**, with `check` in `ui/src/run_plan.js` (PR #602).
+- Real recipes stay in this folder and never get into the repo.
+
+A page sends `{"_rmr":"presets","op":...,"req":...,"change":...}`. `req`, `change`, `change_id`, `ok`, `already`, `error` and `stale` work as in the
+library's [messages](#messages), with a change number of their own. After every change, every page gets `{"_rmr":"presets","op":"state","change":...,"state":{...}}` once.
+
+| `op` | Fields | Does |
+|---|---|---|
+| `get` | | Returns the state: `Change` and `Presets`, each with `Name`, `Hidden`, the newest `Revision`, when it was `Saved`, and the `Preset` itself |
+| `revision` | `name`, `revision` | Returns one revision, also an old one, in `revision`, with the same fields |
+| `save` | `preset` | Saves a new revision. `hidden` in the answer: this preset is off the list and stays so |
+| `hide`, `show` | `name` | |
+
+`get` and `revision` need no `change`. The same revision with the same content, sent again, answers `already`.
+A field with `null` counts as content, so a page always sends a preset as `load` in `run_plan.js` returns it.
+
 ## How it works (protocol)
 
 - **Data plane** (line-oriented, 1:1 with serial): the browser sends the bridge a raw command
@@ -265,6 +449,9 @@ A trimmed `rmr_io.json` (see `rmr_io.example.json` for every example button):
   - `estop`: the sense input changed
   - `motorpower`: `MOTOR POWER LOST`, `Motor power not seen` or `Motor power restored` was seen (the UIs act on the serial line itself)
   - `error`: a bridge error
+  - `library`: the mask library, both ways, only when the greeting's `caps` lists `library`
+    ([messages](#messages))
+  - `presets`: the device presets, the same way ([The device presets](#the-device-presets))
   - from a page to the bridge, `{"_rmr":"state","busy":true|false}`: whether that page has a run, a
     program or a Run Log hold open. Pages send it only when the bridge's greeting lists
     `"caps": ["state"]`; the bridge never writes a line that starts with `{` to the serial port.
