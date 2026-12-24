@@ -248,6 +248,15 @@ class ZCrashTower(unittest.TestCase):
         self.assertTrue(bridge._motor_lost)
         self.assertFalse(bridge._z_crash)
 
+    def test_no_motor_power_since_boot_latches_until_restored(self):
+        line = "echo:Motor power not seen on pin 43: moves, G28, spins and the UV lamp are refused until it is"
+        for clear in ("echo:Motor power restored \u2014 re-home (G28) before moving", "start"):
+            bridge.note_serial_line(line)
+            self.assertEqual(bridge._tower_state(), ("red", True))
+            bridge.note_serial_line(clear)
+            self.assertFalse(bridge._motor_lost)
+            self.assertEqual(bridge._tower_state(), ("green", False))
+
     def test_homebits_parser(self):
         self.assertIsNone(bridge._homebits_z_homed("X:0.00 Y:0.00 Z:0.00"))
         self.assertTrue(bridge._homebits_z_homed("echo:RMR_HOMEBITS: homed=--Z---- trusted=------- idle=-------"))

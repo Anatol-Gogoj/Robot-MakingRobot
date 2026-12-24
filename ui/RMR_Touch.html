@@ -832,7 +832,7 @@
   </div>
   <div class="qcmd-dropdown" id="qcmdDropdown">
     <button class="quick-btn" onclick="sendCmd('G28');closeQcmd()">Home All</button>
-    <button class="quick-btn" onclick="sendCmd('G28 X Y');closeQcmd()">Home XY</button>
+    <button class="quick-btn" onclick="sendCmd('G28 X Y B');closeQcmd()">Home XYB</button>
     <button class="quick-btn" onclick="sendCmd('G28 Z');closeQcmd()">Home Z</button>
     <button class="quick-btn" onclick="sendCmd('G28 A');closeQcmd()">Home A</button>
     <button class="quick-btn" onclick="sendCmd('G28 B');closeQcmd()">Home B</button>
@@ -993,7 +993,7 @@
       <div class="spin-2col" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div>
           <div class="spin-param-grid">
-            <div class="spin-param-item"><label>Target Speed</label><input type="number" id="spinRPM" value="5000" min="100" max="10000" step="100"><div class="spin-param-unit">RPM</div></div>
+            <div class="spin-param-item"><label>Target Speed</label><input type="number" id="spinRPM" value="1000" min="100" max="1500" step="100"><div class="spin-param-unit">RPM</div></div>
             <div class="spin-param-item"><label>Duration</label><input type="number" id="spinDUR" value="30" min="1" max="300" step="1"><div class="spin-param-unit">seconds</div></div>
             <div class="spin-param-item"><label>Rise Time</label><input type="number" id="spinRISE" value="5" min="0.1" max="60" step="0.1"><div class="spin-param-unit">seconds</div></div>
             <div class="spin-param-item"><label>Sink Time</label><input type="number" id="spinSINK" value="1" min="0.1" max="60" step="0.1"><div class="spin-param-unit">seconds</div></div>
@@ -1113,12 +1113,13 @@
     <details class="config-section">
       <summary>Steps/mm (M92)</summary>
       <div class="config-body">
-        <div class="setting-row"><label>X:</label><input type="number" id="stepsX" value="57.1425"></div>
-        <div class="setting-row"><label>Y:</label><input type="number" id="stepsY" value="57.1425"></div>
-        <div class="setting-row"><label>Z:</label><input type="number" id="stepsZ" value="1280"></div>
+        <p style="font-size:11px;color:var(--text-dim);margin:0 0 6px 0">Press Steps/mm (Console tab) to fill these fields from the firmware. Apply M92 leaves an empty field alone.</p>
+        <div class="setting-row"><label>X:</label><input type="number" id="stepsX" value="" placeholder="firmware"></div>
+        <div class="setting-row"><label>Y:</label><input type="number" id="stepsY" value="" placeholder="firmware"></div>
+        <div class="setting-row"><label>Z:</label><input type="number" id="stepsZ" value="" placeholder="firmware"></div>
         <div class="setting-row"><label>A (Cart. tower):</label><input type="number" id="stepsA" value="" placeholder="firmware"></div>
-        <div class="setting-row"><label>C (Syringe):</label><input type="number" id="stepsE" value="1600"></div>
-        <div class="setting-row"><label>B (Syr.Ht):</label><input type="number" id="stepsB" value="320"></div>
+        <div class="setting-row"><label>C (Syringe):</label><input type="number" id="stepsE" value="" placeholder="firmware"></div>
+        <div class="setting-row"><label>B (Syr.Ht):</label><input type="number" id="stepsB" value="" placeholder="firmware"></div>
         <button class="touch-btn" onclick="applySteps()" style="margin-top:6px">Apply M92</button>
       </div>
     </details>
@@ -1141,7 +1142,7 @@
         <div class="accel-row"><label>X:</label><input type="range" id="accelX" min="50" max="5000" value="500" step="50" oninput="document.getElementById('accelXVal').textContent=this.value"><span class="accel-val" id="accelXVal">500</span><button class="touch-btn" onclick="sendCmd('M201 X'+document.getElementById('accelX').value)">Set</button></div>
         <div class="accel-row"><label>Y:</label><input type="range" id="accelY" min="50" max="5000" value="200" step="50" oninput="document.getElementById('accelYVal').textContent=this.value"><span class="accel-val" id="accelYVal">200</span><button class="touch-btn" onclick="sendCmd('M201 Y'+document.getElementById('accelY').value)">Set</button></div>
         <div class="accel-row"><label>Z:</label><input type="range" id="accelZ" min="50" max="2000" value="100" step="50" oninput="document.getElementById('accelZVal').textContent=this.value"><span class="accel-val" id="accelZVal">100</span><button class="touch-btn" onclick="sendCmd('M201 Z'+document.getElementById('accelZ').value)">Set</button></div>
-        <div class="accel-row"><label>A (Cart. tower):</label><input type="range" id="accelA" min="50" max="5000" value="150" step="50" oninput="document.getElementById('accelAVal').textContent=this.value"><span class="accel-val" id="accelAVal">150</span><button class="touch-btn" onclick="sendCmd('M201 A'+document.getElementById('accelA').value)">Set</button></div>
+        <div class="accel-row"><label>A (Cart. tower):</label><input type="range" id="accelA" min="50" max="5000" value="50" step="50" oninput="document.getElementById('accelAVal').textContent=this.value"><span class="accel-val" id="accelAVal">50</span><button class="touch-btn" onclick="sendCmd('M201 A'+document.getElementById('accelA').value)">Set</button></div>
         <div class="accel-row"><label>B (Syr.Ht):</label><input type="range" id="accelB" min="50" max="5000" value="50" step="50" oninput="document.getElementById('accelBVal').textContent=this.value"><span class="accel-val" id="accelBVal">50</span><button class="touch-btn" onclick="sendCmd('M201 B'+document.getElementById('accelB').value)">Set</button></div>
         <div class="accel-row"><label>C (Syringe):</label><input type="range" id="accelE" min="50" max="5000" value="500" step="50" oninput="document.getElementById('accelEVal').textContent=this.value"><span class="accel-val" id="accelEVal">500</span><button class="touch-btn" onclick="sendCmd('M201 C'+document.getElementById('accelE').value)">Set</button></div>
         <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
@@ -1189,7 +1190,7 @@
       <summary>Homing (G28)</summary>
       <div class="config-body">
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="touch-btn" onclick="sendCmd('G28 X Y')">Home XY</button>
+          <button class="touch-btn" onclick="sendCmd('G28 X Y B')">Home XYB</button>
           <button class="touch-btn" onclick="sendCmd('G28 Z')">Home Z</button>
           <button class="touch-btn" onclick="sendCmd('G28 A')">Home A (cart. tower)</button>
           <button class="touch-btn" onclick="sendCmd('G28 B')">Home B</button>
@@ -1246,7 +1247,7 @@
     <details class="seq-block" id="seqBlock-homing" open>
       <summary>Homing <span class="seq-badge on" id="badge-homing">enabled</span></summary>
       <div class="seq-body">
-        <p class="seq-hint">All axes runs a bare <b>G28</b> (X Y Z B) &mdash; this unlocks Syringe / UV / Stamp &mdash; or tick individual axes (e.g. <b>G28 X Z</b>; only X Y Z B together unlock them). The towers (A, U) home only when named.</p>
+        <p class="seq-hint">All axes runs a bare <b>G28</b> (X Y Z B) &mdash; this unlocks Syringe / UV / Stamp &mdash; or tick individual axes (e.g. <b>G28 Y Z</b>; only X Y Z B together unlock them). X homes only with Y at the rear and the syringe up, so tick Y and B with it. The towers (A, U) home only when named.</p>
         <div class="seq-checks" style="margin-top:10px" id="homeChecks">
           <label class="seq-check checked"><input type="checkbox" id="homeAll" checked onchange="homeAllToggle()"> All axes</label>
           <label class="seq-check"><input type="checkbox" class="home-axis" value="X" disabled> X</label>
@@ -1379,7 +1380,7 @@
       <summary>Spin Coater <span class="seq-badge on" id="badge-spin">enabled</span></summary>
       <div class="seq-body">
         <div class="seq-grid">
-          <div class="seq-field"><label>Spin rate (RPM)</label><input type="number" id="seqSpinRPM" value="5000" min="100" max="10000" step="100" oninput="spinPreview()"></div>
+          <div class="seq-field"><label>Spin rate (RPM)</label><input type="number" id="seqSpinRPM" value="1000" min="100" max="1500" step="100" oninput="spinPreview()"></div>
           <div class="seq-field"><label>Spin time (s)</label><input type="number" id="seqSpinDur" value="30" min="1" max="600" step="1" oninput="spinPreview()"></div>
           <div class="seq-field"><label>Rise time (s)</label><input type="number" id="seqSpinRise" value="5" min="0.1" max="60" step="0.1" oninput="spinPreview()"></div>
           <div class="seq-field"><label>Sink time (s)</label><input type="number" id="seqSpinSink" value="1" min="0.1" max="60" step="0.1" oninput="spinPreview()"></div>
@@ -1397,7 +1398,7 @@
             <label class="seq-enable-lbl" style="text-transform:none"><input type="checkbox" id="seqSpinHome" checked onchange="spinPreview()"> Encoder-home after spin (H1)</label>
           </div>
         </div>
-        <p class="seq-hint" style="margin-top:8px">Sends <b id="seqSpinPreview">M750 S5000 D30 A5 C1 H1</b> &mdash; blocks until done.</p>
+        <p class="seq-hint" style="margin-top:8px">Sends <b id="seqSpinPreview">M750 S1000 D30 A5 C1 H1</b> &mdash; blocks until done.</p>
         <div class="seq-footer">
           <label class="seq-enable-lbl"><input type="checkbox" class="seq-enable" data-block="spin" checked onchange="seqEnableToggle(this)"> Enabled</label>
           <button class="seq-run-btn" onclick="seqRunBlock('spin')">Run</button>
@@ -1410,7 +1411,7 @@
       <summary>UV &middot; Lid &amp; Light <span class="seq-badge on" id="badge-uv">enabled</span></summary>
       <div class="seq-body">
         <div class="seq-grid">
-          <div class="seq-field"><label>UV cure time (s)</label><input type="number" id="uvTime" value="60" min="1" max="3600" step="1" oninput="uvArgonPreview()"></div>
+          <div class="seq-field"><label>UV cure time (s)</label><input type="number" id="uvTime" value="60" min="1" max="590" step="1" oninput="uvArgonPreview()"></div>
           <div class="seq-field"><label>UV relay pin</label><input type="number" id="uvSeqPin" value="4" min="0" max="70"></div>
           <div class="seq-field full">
             <label class="seq-enable-lbl" style="text-transform:none"><input type="checkbox" id="uvLid" checked> Close lid during cure, reopen after</label>
@@ -1421,7 +1422,7 @@
             <label class="seq-enable-lbl" style="text-transform:none" title="Open the argon solenoid around the cure for an inert atmosphere"><input type="checkbox" id="uvArgon" onchange="uvArgonToggle()"> Argon purge (solenoid open around the cure)</label>
           </div>
           <div class="uv-argon-fields off" id="uvArgonFields">
-            <div class="seq-field"><label>Open before UV on (s)</label><input type="number" id="uvArgonLead" value="5" step="0.5" oninput="uvArgonPreview()" disabled><span class="seq-hint">negative = open <i>after</i> UV on</span></div>
+            <div class="seq-field"><label>Open before UV on (s)</label><input type="number" id="uvArgonLead" value="120" min="-600" max="600" step="0.5" oninput="uvArgonPreview()" disabled><span class="seq-hint">About three fillings of the bowl: 120 s at 5 L/min, 300 s at 2 L/min. Negative = open after UV turns on.</span><span class="seq-hint bad" id="uvArgonLeadWarn" role="status" hidden></span></div>
             <div class="seq-field"><label>Close after UV off (s)</label><input type="number" id="uvArgonLag" value="3" step="0.5" oninput="uvArgonPreview()" disabled><span class="seq-hint">negative = close <i>before</i> UV off</span></div>
             <div class="seq-field"><label>Argon solenoid pin</label><input type="number" id="uvArgonPin" value="42" min="0" max="70" disabled><span class="seq-hint"><b>M42 P&lt;pin&gt; S1</b> open, <b>S0</b> closed</span></div>
             <div class="seq-field"><label>Timeline</label><span class="seq-hint" id="uvArgonPreview" style="font-size:13px; line-height:1.5">&mdash;</span></div>
@@ -1446,7 +1447,8 @@
           <div class="seq-field"><label>Grab &rarr; move delay (s)</label><input type="number" id="stampGrabDelay" value="1" min="0" step="0.1"><span class="seq-hint">dwell after grip, before transit</span></div>
           <div class="seq-field"><label>Press hold time (s)</label><input type="number" id="stampHold" value="2" min="0" step="0.1"><span class="seq-hint">held against elastomer</span></div>
           <div class="seq-field"><label>Press force &mdash; Z depth (mm)</label><input type="number" id="stampForce" value="167" min="0" max="186" step="0.5"><span class="seq-hint">deeper = more force</span></div>
-          <div class="seq-field"><label>Post-press lift Z &mdash; abs (mm)</label><input type="number" id="stampLiftZ" value="75" min="0" max="186" step="1"><span class="seq-hint">raise to this absolute Z after press, then Y homes to the limit switch (clears the spincoater, stays below the stowed lid)</span></div>
+          <div class="seq-field"><label>Z for the Y move under the syringe, in and out (mm)</label><input type="number" id="stampLiftZ" value="75" min="0" max="186" step="1"><span class="seq-hint">the head goes down to this Z before Y carries it to the chuck, and back up to it before Y takes it out again: below the raised syringe, above the spin coater</span></div>
+          <div class="seq-field full"><span class="seq-hint">Do not run this block on the machine until the syringe has moved to its new place (#583) and the press height is set (#572).</span></div>
           <div class="seq-field full">
             <label>Pick side (left / right stack)</label>
             <div class="seq-radio-row" id="stampSideRow">
@@ -1646,13 +1648,14 @@ function handleWSMessage(data) {
   if (s.length && s[0] === '{') {
     let m = null; try { m = JSON.parse(s); } catch (e) { m = null; }
     if (m && m._rmr) {
-      if (m._rmr === 'tx') { const ownEcho = okLedgerEcho(m.cmd, m.source); logTx(m.cmd + (m.source && m.source !== 'ws' ? '   [' + m.source + ']' : '')); homedTrackTx(m.cmd); lidTrackTx(m.cmd); if (!ownEcho) kpTrackTx(m.cmd); }   // the write reached the port: it is owed an 'ok' (#48), and records the lid angle it commanded (#191)
+      if (m._rmr === 'tx') { const ownEcho = okLedgerEcho(m.cmd, m.source); logTx(m.cmd + (m.source && m.source !== 'ws' ? '   [' + m.source + ']' : '')); homedTrackTx(m.cmd); lidTrackTx(m.cmd); if (!ownEcho) { kpTrackTx(m.cmd); seqHoldAgain(m.cmd); } }   // the write reached the port: it is owed an 'ok' (#48), and records the lid angle it commanded (#191)
       else if (m._rmr === 'status') {   // the Mega resets on open: nothing outstanding is answered. A close also fails a running sequence (#182); an open follows a close, or greets a new connection.
         logInfo('Bridge: serial ' + m.serial + (m.port ? ' (' + m.port + ')' : ''));
         bridgeCaps = Array.isArray(m.caps) ? m.caps : [];   // what this bridge reads from a page (#218)
         panelStateSync(true);
         okLedgerLost('bridge: serial ' + m.serial, m.serial !== 'open', m.serial === 'open' ? null : 'the bridge lost the serial port during the run: ' + SEQ_RELAYS_UNKNOWN);
         if (homeReportGreet) { homeReportGreet = false; if (m.serial === 'open') homeQuery('bridge connect', true); }   // a later open resets the board: its 'start' asks (#290)
+        if (m.serial === 'open' && !seqRunning) seqReleaseXY();   // a run that lost the link left the X and Y hold on (#575)
       }
       else if (m._rmr === 'button') { logInfo('Physical button: ' + m.name + (m.cmd ? ' → ' + m.cmd : '')); if (m.action) panelButton(m.action, m.cmd); }   // operator panel Start / Stop (#218)
       else if (m._rmr === 'estop') { if (m.pressed) { logErr('*** PHYSICAL E-STOP PRESSED ***'); showToast('PHYSICAL E-STOP', 'error'); seqSetHomed(false, 'physical E-stop'); seqSetCHome('unknown', 'physical E-stop'); towerSetAll('unknown', 'physical E-stop'); seqFault('physical E-stop pressed'); } else logInfo('Physical E-stop released'); }
@@ -1824,13 +1827,20 @@ function processLine(line) {
         // M750's lid gate (#192): printed before boot() and before any ODrive traffic, so
         // the chuck did not turn, and M750 moved nothing. No terminal marker follows.
         'SPIN_LID_OPEN':          'Spin refused: lid not closed',
+        // The #567 guards, also ahead of boot() and with no terminal marker: M750 and M752 with
+        // the head low or Z not homed, and M750 above the speed limit. #569: both without motor power.
+        'SPIN_HEAD_LOW':          'Spin refused: head low or Z not homed',
+        'SPIN_RPM_MAX':           'Spin refused: above the speed limit',
+        'SPIN_NO_POWER':          'Spin refused: no motor power',
       };
       const key = Object.keys(errMap).find(k => err.startsWith(k));
       // Catch-all: any ERR: is an error phase, mapped token or not.
       const label = key ? errMap[key] : (err.length > 58 ? err.slice(0, 57) + '…' : err);
       spinSetPhase('error', label);
-      showToast(label, 'error');
+      const guard = key in SPIN_GUARD_LABEL;   // spinGuardRefusedRx toasts these by sender
+      if (!guard) showToast(label, 'error');
       if (key === 'SPIN_LID_OPEN') logInfo(spinLidRefusedMsg(err));
+      if (guard) spinGuardRefusedRx(key, err);
     }
     else if (spinMsg.startsWith('OK:')) {
       const tok = spinMsg.substring(3).trim();
@@ -1873,6 +1883,7 @@ function processLine(line) {
   }
   const posMatch = line.match(/X:([\d.-]+)\s+Y:([\d.-]+)\s+Z:([\d.-]+)/);
   if (posMatch) {
+    reportedXYZ = posMatch.slice(1, 4).map(Number); reportedXYZSeq++;   // for headRead() (#568)
     document.getElementById('posX').textContent=parseFloat(posMatch[1]).toFixed(1);
     document.getElementById('posY').textContent=parseFloat(posMatch[2]).toFixed(1);
     document.getElementById('posZ').textContent=parseFloat(posMatch[3]).toFixed(1);
@@ -1881,9 +1892,7 @@ function processLine(line) {
     if (bM) document.getElementById('posB').textContent=parseFloat(bM[1]).toFixed(1);
     if (cM) { reportedC = parseFloat(cM[1]); reportedCSeq++; document.getElementById('posE').textContent=reportedC.toFixed(1); }  // Syringe = C (K) axis; also feeds the stroke guard (syrReadC)
   }
-  if (line.match(/echo:\s*M92/)) parseM503(line, 'M92');
-  if (line.match(/echo:\s*M203/)) parseM503(line, 'M203');
-  if (line.match(/echo:\s*M201/)) parseM503(line, 'M201');
+  parseM503(line);
   if (line==='ok' || (line.startsWith('ok') && line.length<5)) {
     okLedgerOk();   // to the command that earned it: a program line's, a sequencer step's or a G28's own 'ok' only (#48, #180)
     if (!verbose) return;
@@ -1892,26 +1901,17 @@ function processLine(line) {
   logRx(line);
 }
 
-function parseM503(line, type) {
-  const ex = (l) => { const m = line.match(new RegExp(l + '([\\d.]+)')); return m ? parseFloat(m[1]) : null; };
-  if (type === 'M92') {
-    const x=ex('X'),y=ex('Y'),z=ex('Z'),a=ex('A'),e=ex('C'),b=ex('B');
-    if(x!==null) document.getElementById('stepsX').value=x; if(y!==null) document.getElementById('stepsY').value=y;
-    if(z!==null) document.getElementById('stepsZ').value=z; if(a!==null) document.getElementById('stepsA').value=a;
-    if(e!==null) document.getElementById('stepsE').value=e; if(b!==null) document.getElementById('stepsB').value=b;
-  } else if (type === 'M203') {
-    const x=ex('X'),y=ex('Y'),z=ex('Z'),a=ex('A'),e=ex('C'),b=ex('B');
-    if(x!==null) document.getElementById('frX').value=x; if(y!==null) document.getElementById('frY').value=y;
-    if(z!==null) document.getElementById('frZ').value=z; if(a!==null) document.getElementById('frA').value=a;
-    if(e!==null) document.getElementById('frE').value=e; if(b!==null) document.getElementById('frB').value=b;
-  } else if (type === 'M201') {
-    const x=ex('X'),y=ex('Y'),z=ex('Z'),a=ex('A'),e=ex('C'),b=ex('B');
-    if(x!==null){document.getElementById('accelX').value=x;document.getElementById('accelXVal').textContent=x;}
-    if(y!==null){document.getElementById('accelY').value=y;document.getElementById('accelYVal').textContent=y;}
-    if(z!==null){document.getElementById('accelZ').value=z;document.getElementById('accelZVal').textContent=z;}
-    if(a!==null){document.getElementById('accelA').value=a;document.getElementById('accelAVal').textContent=a;}
-    if(e!==null){document.getElementById('accelE').value=e;document.getElementById('accelEVal').textContent=e;}
-    if(b!==null){document.getElementById('accelB').value=b;document.getElementById('accelBVal').textContent=b;}
+// The firmware's own values, from an M92, M203 or M201 report line, into the fields and sliders that hold them (#398).
+// A bare M92 prints '  M92 X57.14 Y57.14 Z320.00 A666.67 B320.00 C1600.00 U666.67', M503 the same with 'echo:' in front
+// (M92.cpp, forReplay), and until #398 only the second form was read, so the Steps/mm button filled nothing. U has no field.
+const SETTING_FIELDS = { M92: 'steps', M203: 'fr', M201: 'accel' };
+function parseM503(line) {
+  const m = /^(?:echo:)?\s*(M92|M203|M201)((?: [A-Z][\d.]+)+)\s*$/.exec(line);
+  if (!m) return;
+  for (const [, axis, num] of m[2].matchAll(/ ([XYZABC])([\d.]+)/g)) {
+    const v = parseFloat(num), id = SETTING_FIELDS[m[1]] + (axis === 'C' ? 'E' : axis);   // the C (syringe) fields keep the old E ids
+    document.getElementById(id).value = v;
+    if (m[1] === 'M201') document.getElementById(id + 'Val').textContent = v;
   }
 }
 
@@ -1960,7 +1960,7 @@ function okLedgerOk() {   // an 'ok' belongs to the oldest unanswered command
   const e = okLedger.shift();
   if (e && isCHomeCmd(e.cmd)) seqSetCHome('homed', e.cmd + ' complete');   // G28 answers only once homing is done
   if (e) towerHomeAxes(e.cmd).forEach(a => towerSet(a, 'homed', e.cmd + ' complete'));   // a stack count (M758) is owed (#393)
-  if (e && /^(G28|M18|M84)(?!\d)/i.test(e.cmd)) homeQuery(null, towerHomeAxes(e.cmd).length > 0);   // the firmware's own bits now (#290); the beams after a tower home (#394)
+  if (e && homeEventCmd(e.cmd)) homeQuery(null, towerHomeAxes(e.cmd).length > 0);   // the firmware's own bits now (#290); the beams after a tower home (#394)
   if (e && e.onOk) e.onOk();
 }
 // Bridge mode: the echo of a write the bridge made. A write it could not make is followed by an
@@ -2011,6 +2011,8 @@ async function sendCmd(cmd, opts) {
   if (!isConnected) { logErr('Not connected'); return; }
   const keepout = keepoutCheck(cmd);   // the keep-out mirror (#285): a move the firmware would refuse is not sent
   if (keepout) { keepoutRefusedUi(keepout, cmd); return; }
+  const syringe = syringeCheck(cmd);   // the syringe guard's mirror (#568), the same way
+  if (syringe) { syringeRefusedUi(syringe, cmd); return; }
   const tracked = !!(opts && opts.tracked), isHome = !!cmd.match(/^G28/i), progOk = (opts && opts.onOk) || null;
   const onOk = isHome ? () => { clearHomingState(); if (progOk) progOk(); } : progOk;   // the homing indicator clears on this G28's own 'ok'
   let unsent = null;   // ledger entries whose bytes are not out yet
@@ -2055,7 +2057,8 @@ function setHomingState(cmd) {
   if (u.includes('Z')) document.getElementById('jogColZ').classList.add('homing');
   if (u.includes('A') || u.includes('B')) document.getElementById('jogColAux').classList.add('homing');
 }
-function clearHomingState() { ['jogColXY','jogColZ','jogColAux'].forEach(id => document.getElementById(id).classList.remove('homing')); showToast('Homing complete', 'success'); }
+let homeXRefused = false;   // the G28 being answered was refused, or left X where it was (homeRefusedRx): no 'Homing complete'
+function clearHomingState() { ['jogColXY','jogColZ','jogColAux'].forEach(id => document.getElementById(id).classList.remove('homing')); if (homeXRefused) homeXRefused = false; else showToast('Homing complete', 'success'); }
 
 // ─── Jog Functions ───
 function setStep(size) { stepSize = size; buzz(30); document.querySelectorAll('.step-btn').forEach(b => b.classList.toggle('active', parseFloat(b.textContent) === size)); }
@@ -2078,8 +2081,9 @@ document.addEventListener('pointerdown', e => {
   if (!btn) return;
   e.preventDefault();
   const [axis, dir] = btn.dataset.jog.split(',');
-  buzz(15); jogOnce(axis, parseInt(dir));
+  // The timer first: a refused jog clears it (clearJogRepeat, #568).
   jogRepeatTimer = setTimeout(() => { jogRepeatInterval = setInterval(() => { buzz(10); jogOnce(axis, parseInt(dir)); }, 150); }, 400);
+  buzz(15); jogOnce(axis, parseInt(dir));
 });
 function clearJogRepeat() { if (jogRepeatTimer) { clearTimeout(jogRepeatTimer); jogRepeatTimer = null; } if (jogRepeatInterval) { clearInterval(jogRepeatInterval); jogRepeatInterval = null; } }
 document.addEventListener('pointerup', clearJogRepeat);
@@ -2146,11 +2150,13 @@ function relayMark(relay, sVal) {
 // energized through M112 and a motor-power loss.
 var FIRMWARE_RELAY_PIN = { uv: 4, sol: 42 };
 function relaysOffByFirmware() {
-  ['uv', 'sol'].forEach(function (relay) {
-    var pin = relaySentPin[relay] !== null ? relaySentPin[relay]
+  ['uv', 'sol'].forEach(function (relay) { relayPinMark(relay, FIRMWARE_RELAY_PIN[relay], 0); });
+}
+// Mark a pair's level, if its highlight refers to this pin.
+function relayPinMark(relay, pin, level) {
+  var shown = relaySentPin[relay] !== null ? relaySentPin[relay]
             : document.getElementById(relay === 'sol' ? 'solPin' : 'uvPin').value;
-    if (parseInt(pin, 10) === FIRMWARE_RELAY_PIN[relay]) relayMark(relay, 0);
-  });
+  if (parseInt(shown, 10) === pin) relayMark(relay, level);
 }
 
 // Servo sheet (long-press via context menu)
@@ -2197,9 +2203,11 @@ function autoReportTick() { if (!okLedger.length) sendCmd('M114'); }
 // ─── Settings Apply ───
 function applySteps() {
   const ids = ['stepsX','stepsY','stepsZ','stepsA','stepsE','stepsB'], axes = ['X','Y','Z','A','C','B'];
-  // An empty field is left out, so the firmware keeps its own value: A (the cartridge tower, #394) has no
-  // default here, because the retired filter feeder's 320 would make every tower move short. M503 fills it.
-  sendCmd('M92 ' + axes.map((a,i) => [a, String(document.getElementById(ids[i]).value).trim()]).filter(([, v]) => v !== '').map(([a, v]) => a + v).join(' '));
+  // An empty field is left out, so the firmware keeps its own value. No field has a default here: a stale one makes every
+  // move of its axis the wrong length (Z was 1280 against the firmware's 320, #398). An M92 or M503 report fills them.
+  const words = axes.map((a,i) => [a, String(document.getElementById(ids[i]).value).trim()]).filter(([, v]) => v !== '').map(([a, v]) => a + v);
+  if (!words.length) { logErr('Apply M92: every field is empty, so nothing was sent. Press Steps/mm first.'); showToast('Nothing sent: every field is empty. Press Steps/mm (Console tab) first.', 'warn'); return; }
+  sendCmd('M92 ' + words.join(' '));
   showToast('Steps/mm updated. RAM only, lost on reset.', 'info');
 }
 function applyFeedrates() {
@@ -2260,7 +2268,7 @@ function progUpdateDisplay() {
 }
 function progRun() {
   if (progPaused) { progResume(); return; }
-  progParseLines(); progBuildDisplay(); progIndex = 0; progRunning = true; progPaused = false; progWaitingOk = false; progStartTime = Date.now();
+  progParseLines(); progBuildDisplay(); progIndex = 0; progLampLit = false; progRunning = true; progPaused = false; progWaitingOk = false; progStartTime = Date.now();
   progAutoReportWasOn = !!autoReportInterval; if (autoReportInterval) { clearInterval(autoReportInterval); autoReportInterval = null; }   // poll suspended for the run (#48), restored at its end
   document.getElementById('progRunBtn').disabled = true; document.getElementById('progPauseBtn').disabled = false; document.getElementById('progStopBtn').disabled = false;
   document.getElementById('progTextarea').style.display = 'none'; document.getElementById('progDisplay').style.display = 'block';
@@ -2297,6 +2305,8 @@ function progSendNext() {
   if (!progRunning || progPaused) return;
   while (progIndex < progLines.length && progLines[progIndex].length === 0) progIndex++;
   if (progIndex >= progLines.length) { progComplete(); return; }
+  const lamp = lampLevel(progLines[progIndex]);
+  if (lamp !== null) progLampLit = lamp === 1;   // uvLampOffRx halts a program whose cure the firmware cut
   const cmd = progLines[progIndex], cmdCount = progLines.slice(0, progIndex+1).filter(l=>l.length>0).length;
   document.getElementById('progLineNum').textContent = cmdCount;
   document.getElementById('progCurrentCmd').textContent = cmd;
@@ -2333,7 +2343,7 @@ function progClear() {
 }
 
 // ─── Spincoater ───
-let spinTargetRPM = 5000, spinTelemStaleTimer = null, spinDialAngle = 0;
+let spinTargetRPM = 1000, spinTelemStaleTimer = null, spinDialAngle = 0;
 (function initSpinDial() {
   const ticks = document.getElementById('spinDialTicks'); if (!ticks) return;
   for (let d = 0; d < 360; d += 30) {
@@ -2350,6 +2360,8 @@ async function spinStart() {
   const rpm=document.getElementById('spinRPM').value, dur=document.getElementById('spinDUR').value;
   const rise=document.getElementById('spinRISE').value, sink=document.getElementById('spinSINK').value;
   const cmd = 'M750 S'+rpm+' D'+dur+' A'+rise+' C'+sink+' H'+(document.getElementById('spinHOME').checked?1:0);
+  const tooFast = spinRpmBlock(spinCmdRpm(cmd));
+  if (tooFast) { logErr('Spin: ' + tooFast); showToast('Spin not started: the limit is ' + SPIN_MAX_RPM + ' RPM', 'error'); return; }
   // Above SPIN_LID_RPM the lid closes first (#191), and the M750 goes out only on the lid move's own 'ok',
   // which Marlin sends once the T ramp has finished. Start Spin never reopens the lid: open it with the Lid button once the chuck has stopped.
   if (spinCmdRpm(cmd) > SPIN_LID_RPM) {
@@ -2357,8 +2369,10 @@ async function spinStart() {
     const low = lidCloseLowMsg();
     if (low) logErr('Spin: ' + low);
     logInfo('Spin: closing the lid first (' + spinCmdRpm(cmd) + ' RPM is above ' + SPIN_LID_RPM + '); Start Spin does not reopen it');
+    const refusals = lidRefusals;
     sendCmd('M400');
     await new Promise(resolve => sendCmd('M280 P1 S' + lid.closed + ' T' + lid.ms, { onOk: resolve }));
+    if (lidRefusals !== refusals) { logErr('Spin: not started, the firmware refused the lid move (#567)'); return; }
   }
   spinTargetRPM = parseInt(rpm);
   sendCmd(cmd);
@@ -2367,7 +2381,7 @@ function spinSetHome() { sendCmd('M751'); }
 function spinIndexHome() { sendCmd('M752'); }
 function spinUpdateGaugeRPM(rpm) {
   document.getElementById('spinLiveRPM').textContent = Math.round(rpm);
-  document.getElementById('spinRpmBar').style.width = Math.min(100, Math.max(0, (Math.abs(rpm)/(spinTargetRPM||5000))*100))+'%';
+  document.getElementById('spinRpmBar').style.width = Math.min(100, Math.max(0, (Math.abs(rpm)/(spinTargetRPM||SPIN_DEFAULT_RPM))*100))+'%';
   document.getElementById('spinGaugeRPM').classList.remove('gauge-stale');
   const needle = document.getElementById('spinDialNeedle');
   if (Math.abs(rpm)>60) { needle.setAttribute('stroke','#555'); needle.setAttribute('stroke-width','1'); }
@@ -2590,12 +2604,15 @@ function numv(id, def) { const el = document.getElementById(id); if (!el) return
 //           button, console) is followed by `M118 RMR:HOMED_ALL`, which Marlin prints back
 //           only AFTER the G28 has finished — and, on the Pi bridge, every client sees it.
 //   clear → anything that can invalidate the position: connect/disconnect, M112, M999 (only on firmware without M756),
-//           M18/M84 (steppers off), a firmware restart ('start'), a physical E-stop, and
+//           M18/M84 without a number after S (steppers off, #575), a firmware restart ('start'), a physical E-stop, and
 //           the firmware's own MOTOR POWER LOST fault.
 let seqHomed = false;
 let seqCHome = 'unknown';      // C (syringe plunger): 'homed' | 'no' | 'unknown' (#284, see above)
 let seqFaultReason = null;      // set by a firmware line that must fail the running sequence at once
+let seqNothingRan = false;      // the run's failure touched no layer: refused before anything was sent or moved (#567)
+function seqNothingRanError(msg) { seqNothingRan = true; return new Error(msg); }
 let uvInterlockMsg = null;      // set when the firmware's UV lid interlock refuses / cuts the lamp
+let uvCureLit = false;          // this page's UV block has the lamp on, on the pin the firmware watches (#567)
 const SEQ_NEEDS_HOME = { syringe: true, uv: true, stamp: true };
 const HOME_MARKER = 'RMR:HOMED_ALL';
 
@@ -2805,14 +2822,14 @@ function seqHomeAllNow() {
 // Firmware without the library tower (U) prints six characters, X Y Z A B C; U is then unknown (#394).
 // The page sends M756 where its inferred flags may be wrong or stale: a bridge connect (the board
 // is not reset, so the page cannot know), the firmware's 'start' (which also tells whether the
-// firmware has M756), and the 'ok' of any G28, M18 or M84, from any sender. Every page applies
+// firmware has M756), and the 'ok' of any G28, M18 or M84 but the timer form M84 S<n>, from any sender. Every page applies
 // every report it sees, whoever asked. M999 changes no homing bit in the firmware, so with the
 // report it no longer clears the full-home flag (homedTrackTx). It is not followed by a query:
 // it prints 'Resend:' and then two 'ok's that answer nothing the ledger holds, and an M756 sent
 // on 'Resend:' would take one of them, leaving its own 'ok' to a later command.
 //   full home  = X Y Z B each homed, and trusted unless the firmware releases it when idle (#394). M18/M84
 //                untrust every axis, so they lock. The idle release of X and Y (120 s with no move
-//                planned) falls in every UV cure longer than that, and does not: a report asked for
+//                planned) falls in every wait longer than that outside a sequencer run (#575), and does not: a report asked for
 //                by an unrelated event (a second page joining, a G28 C) must not fail a run that
 //                today's inference lets go on. Gap: after M18 X or M18 Y alone the report unlocks
 //                again. With KEEPOUT_GATE the idle release is off (idle=------) and the rule is the
@@ -2828,7 +2845,13 @@ const HOME_REPORT_CMD = 'M756';
 const HOME_REPORT_AXES = ['X', 'Y', 'Z', 'A', 'B', 'C', 'U'];
 // Commands whose effect on homing a report written before them does not show yet.
 const HOME_EVENT_RE = /^(G28|M18|M84)(?!\d)/i;   // M112 earns no 'ok', so it is never in the ledger
+// M18 / M84 with a number after S only sets the idle timer and releases no motor, whatever axes it names
+// (M17_M18_M84.cpp), so it is no homing event (#575). A bare S, also behind a good one, or a small s (the parser skips
+// it), releases. A write of several lines never counts as the timer form, because a later line may release.
+function idleTimerCmd(cmd) { return /^\s*[Mm](18|84)(?!\d)[^*\n]*S *[-+]?\.?\d[^S*\n]*$/.test(String(cmd || '').replace(/;[^\n]*$/, '')); }
+function homeEventCmd(cmd) { return HOME_EVENT_RE.test(cmd) && !idleTimerCmd(cmd); }
 let homeReport = 'unknown';     // does the firmware answer M756? 'unknown' | 'yes' | 'no'
+let homeReportLast = null, homeReportSeq = 0;   // the last report read, and how many
 let homeReportGreet = false;    // a bridge connect: query once its greeting says the port is open
 // The bits of a report line, or null if the line is not one. Every field has seven characters
 // (X Y Z A B C U) or every field six (firmware without U): then U's bits are null (unknown).
@@ -2861,10 +2884,11 @@ function homeQueryRx(line) {
 function homeReportRx(rep) {
   if (homeReport !== 'yes') logInfo('Homing gate: the firmware reports its homed state (' + HOME_REPORT_CMD + '); the flags follow it from now on.');
   homeReport = 'yes';
+  homeReportLast = rep; homeReportSeq++;   // for stampReleasedCheck() (#575)
   // Marlin answers in order, so the M756 that printed this is the oldest M756 still owed an 'ok'. A
   // homing command behind it ran after the report: its own report follows, and this one is stale.
   const i = okLedger.findIndex(e => /^M756(?!\d)/i.test(e.cmd));
-  if (okLedger.slice(i + 1).some(e => HOME_EVENT_RE.test(e.cmd))) return;
+  if (okLedger.slice(i + 1).some(e => homeEventCmd(e.cmd))) return;
   const lost = FULL_HOME_AXES.filter(a => !rep.homed[a]);
   const released = FULL_HOME_AXES.filter(a => rep.homed[a] && !rep.trusted[a]);
   const loose = released.filter(a => !rep.idle[a]), idled = released.filter(a => rep.idle[a]);
@@ -2889,7 +2913,7 @@ function homedTrackTx(cmd) {
   if (/^G28(?!\d)/.test(u)) zCrashSkipMarker = false;
   if (/^M112\b/.test(u)) { seqSetHomed(false, 'emergency stop'); seqSetCHome('unknown', 'M112 sent'); towerSetAll('unknown', 'M112 sent'); }   // the kill line may never arrive
   else if (/^M999\b/.test(u)) { if (homeReport !== 'yes') seqSetHomed(false, 'firmware reset'); }   // the firmware keeps its homing through M999 (#290)
-  else if (/^M(18|84)\b/.test(u)) seqSetHomed(false, 'steppers disabled — the axes may have moved');
+  else if (String(cmd).split('\n').some(l => /^\s*M(18|84)(?!\d)/i.test(l) && !idleTimerCmd(l))) seqSetHomed(false, 'steppers disabled — the axes may have moved');
 }
 // Firmware lines that confirm / invalidate homing, or that should fail a running sequence fast.
 // The firmware's own 'start', MOTOR POWER LOST and kill() lines also mean it has dropped both
@@ -2906,10 +2930,11 @@ function homedTrackRx(line) {
   if (beamTrackRx(line)) return;     // the storage beam report (M757, #394)
   if (towerStackRx(line)) return;    // a stack count the firmware accepted (M758, #393)
   if (line.indexOf(HOME_MARKER) >= 0) {
-    if (zCrashSkipMarker) { zCrashSkipMarker = false; logInfo('Homing gate: marker ignored, its G28 was refused (Z crash input, #447)'); return; }
+    if (zCrashSkipMarker) { zCrashSkipMarker = false; logInfo('Homing gate: marker ignored, its G28 was refused'); return; }
     seqSetHomed(true, 'full G28 confirmed by the firmware'); return;
   }
-  if (line === 'start') { seqSetHomed(false, 'firmware (re)started'); seqSetCHome('no', 'firmware (re)started'); towerSetAll('no', 'firmware (re)started'); relaysOffByFirmware(); lidLastDeg = null; spinHomeForget(); return; }   // lid angle unknown again (#191); the RAM datum is gone (#351)
+  if (line === 'start') { if (!seqRunning) seqIdleHeld = false;   // a reset board has its idle timer back (#575)
+    seqSetHomed(false, 'firmware (re)started'); seqSetCHome('no', 'firmware (re)started'); towerSetAll('no', 'firmware (re)started'); relaysOffByFirmware(); lidLastDeg = null; spinHomeForget(); return; }   // lid angle unknown again (#191); the RAM datum is gone (#351)
   if (/MOTOR POWER LOST/.test(line)) {
     seqSetHomed(false, 'motor power lost'); seqFault('MOTOR POWER LOST — the firmware halted motion; re-home (G28)');
     if (/^echo:MOTOR POWER LOST/.test(line)) { relaysOffByFirmware(); seqSetCHome('no', 'motor power lost'); towerSetAll('no', 'motor power lost'); }   // the firmware unhomed every axis
@@ -2924,17 +2949,7 @@ function homedTrackRx(line) {
     showToast('Z CRASH STOP: motion halted. Lift Z, clear the obstruction, re-home (G28)', 'error');
     return;
   }
-  // G28 refused the rest after Z (the crash switch still open), or refused a G28 that does not home Z
-  // after a trip: Z unhomed, the lid not moved. A manual bare G28's HOMED_ALL marker still follows.
-  if (/^echo:Home refused: Z crash/.test(line)) {
-    const why = line.replace(/^echo:Home refused: /, '').trim();
-    seqSetHomed(false, 'G28 refused: ' + why);
-    lidLastDeg = lidBeforeG28;   // this G28 did not open the lid (#191)
-    zCrashSkipMarker = true;     // the M118 behind it still runs
-    seqFault('the firmware refused G28: ' + why);
-    showToast('G28 refused: ' + why, 'error');
-    return;
-  }
+  if (homeRefusedRx(line)) return;   // #447, #568, #569, #545
   if (/Move refused: Z crash input open/.test(line)) { zCrashOpenRx(line); return; }
   if (/Move refused: re-home/.test(line)) {   // after a motor-power loss or a Z crash stop: the line names which
     seqSetHomed(false, 'the firmware refused a move');
@@ -2942,9 +2957,16 @@ function homedTrackRx(line) {
     return;
   }
   if (/Move refused: keep-out/.test(line)) { keepoutRefusedRx(line); return; }
+  if (/^echo:Move refused: syringe guard/.test(line)) { syringeRefusedRx(line); return; }   // #568
+  if (/^echo:Move refused: no motor power/.test(line)) { noPowerMoveRx(line); return; }      // #569
+  if (/^echo:Motor power not seen/.test(line)) { noPowerBootRx(line); return; }              // #569
   if (/Move refused: C not homed/.test(line)) { cNotHomedRx(); return; }
   { const t = /Move refused: ([AU]) not referenced/.exec(line); if (t) { towerNotRefRx(t[1]); return; } }   // #393
+  if (/^echo:Lid refused: /.test(line)) { lidRefusedRx(line); return; }        // M280 P1, #567
+  if (/^echo:SPIN WARN: G28_LID_HELD\b/.test(line)) { lidLeftAtRx(line); return; }   // a G28 that kept the lid (#362, #567)
+  if (/^echo:UV LAMP OFF: /.test(line)) { uvLampOffRx(line); return; }          // #567
   if (/UV inhibited: lid open/.test(line)) { uvRefusedRx(false); return; }
+  if (/^echo:UV refused: no motor power/.test(line)) { noPowerLampRx(line); return; }        // #569
   if (/UV cut: lid opened/.test(line)) { uvRefusedRx(true); return; }
   if (/^Error:/.test(line) && seqRunning) seqFault(line);
   if (/^Error:Printer halted\. kill\(\) called!/.test(line)) { relaysOffByFirmware(); seqSetCHome('no', 'firmware halted (kill)'); towerSetAll('no', 'firmware halted (kill)'); }   // only a reset recovers
@@ -2961,6 +2983,79 @@ function uvRefusedRx(cut) {
   logErr('UV: ' + uvInterlockMsg);
   showToast(cut ? 'UV CUT: the lid opened during the cure' : 'UV refused: the firmware lid interlock reads the lid as open', 'error');
   if (cut) seqFault(uvInterlockMsg);
+}
+// The firmware turned a lit UV lamp off by itself (rmr_guards.cpp, #567): "UV LAMP OFF: time limit
+// (600 s)", or "UV LAMP OFF: lid opening" ahead of an M280 P1 or a G28 that opens the lid. It prints
+// the line only if the lamp was on, so a cure that ended normally never causes it. The lamp is off
+// on every page, unless an M42 for its pin is still waiting behind the command that printed the line:
+// that one then decides what the lamp does, so it decides the highlight too. (Neither line is ever
+// printed from inside an M42, so the oldest ledger entry counts as waiting.) The page whose UV block
+// or program had the lamp on fails that cure, which was cut short.
+function lampLevel(cmd) {   // the level an M42 for the firmware's lamp pin sets, or null for any other line
+  if (!/^\s*M42(?!\d)/i.test(cmd)) return null;
+  const p = /P\s*(\d+)/i.exec(cmd), s = /S\s*(\d+)/i.exec(cmd);
+  return p && s && +p[1] === FIRMWARE_RELAY_PIN.uv ? (+s[1] ? 1 : 0) : null;
+}
+let progLampLit = false;       // the running program's last M42 for the lamp turned it on
+function uvLampOffRx(line) {
+  const why = line.replace(/^echo:UV LAMP OFF: /, '').trim();
+  const waiting = okLedger.concat(wsOwnPending).map(e => lampLevel(e.cmd)).filter(l => l !== null);
+  relayPinMark('uv', FIRMWARE_RELAY_PIN.uv, waiting.length ? waiting[waiting.length - 1] : 0);
+  const msg = 'the firmware turned the UV lamp off: ' + why;
+  const progCure = progRunning && progLampLit;
+  logErr('UV: ' + msg);
+  showToast('UV lamp turned off by the firmware: ' + why, uvCureLit || progCure ? 'error' : 'warn');
+  if (uvCureLit) seqFault(msg + '. The cure was cut short');
+  if (progCure) { progLampLit = false; logErr('Program halted: ' + msg + '. Its cure was cut short'); progStop(); }
+}
+// The angle a "lid left at <n> deg" line reports replaces the one tracked when the refused or held
+// command was sent (lidTrackTx). 93 deg is what the servo object reads after a reset, before any
+// lid command, so it means unknown (gotcha 26). If a later lid command is already on its way, that
+// one decides and this line is out of date.
+const LID_RESET_DEG = 93;
+function lidLeftAtRx(line) {
+  const m = /lid left at (-?\d+) deg/.exec(line);
+  if (!m) return;
+  if (okLedger.slice(1).some(e => /^\s*(G28(?!\d)|M280\s*P1(?!\d))/i.test(e.cmd))) return;
+  lidLastDeg = +m[1] === LID_RESET_DEG ? null : +m[1];
+}
+// The firmware refused an M280 P1: the head is low, Z is not homed or a Z crash is latched (#567), there is no motor power
+// (#569), or, for an opening, the chuck still turns after 30 s, a Stop came during that wait, or the chuck's speed was lost
+// while it turned (#576). The line still gets its 'ok', so a sequencer step or a program line would carry on with
+// the lid somewhere else: fail the run and halt the program here, before that 'ok' arrives, if the
+// refused command was this page's (refusedIsOwn), as for a refused move.
+let lidRefusals = 0;   // this page's own refused lid moves; spinStart() compares it across its lid move
+function lidRefusedRx(line) {
+  lidLeftAtRx(line);
+  const why = line.replace(/^echo:Lid refused: /, '').trim();
+  if (!refusedIsOwn()) {
+    logInfo("Another client's lid move was refused by the firmware: " + why + " (this page's run carries on)");
+    showToast("Another client's lid move refused: " + why, 'warn');
+    return;
+  }
+  lidRefusals++;
+  // The page's lid buttons marked the refused move; the lid is where the line says.
+  document.getElementById('fabLidOpen').classList.toggle('on', lidState() === 'open');
+  document.getElementById('fabLidClose').classList.toggle('on', lidState() === 'closed');
+  const msg = 'the firmware refused a lid move: ' + why;
+  logErr('Lid: ' + msg);
+  showToast('Lid move refused: ' + why, 'error');
+  seqFault(msg, true);
+  if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
+}
+// M750 or M752 refused before it started: ERR: SPIN_HEAD_LOW or ERR: SPIN_RPM_MAX (#567), or
+// ERR: SPIN_NO_POWER (#569). `err` is the line after "ERR:". The Spin Coater block and the M752 steps fail through their own verdicts
+// (spinLidRx, uvIndexRx); a program is halted here, since its next lines assume the spin.
+const SPIN_GUARD_LABEL = { SPIN_HEAD_LOW: 'head low or Z not homed', SPIN_RPM_MAX: 'above the speed limit', SPIN_NO_POWER: 'no motor power' };
+function spinGuardRefusedRx(key, err) {
+  const msg = 'the firmware refused the spin coater command before it started (ERR: ' + key + '): ' +
+              err.replace(/^\w+\s*(--\s*)?/, '') + '. The chuck did not turn';
+  const own = refusedIsOwn();
+  logInfo('Spin: ' + (own ? '' : "another client's command: ") + msg);
+  const label = SPIN_GUARD_LABEL[key];
+  if (!own) { showToast("Another client's spin refused: " + label, 'warn'); return; }
+  showToast('Spin refused: ' + label, 'error');
+  if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
 }
 // Was the command the firmware just refused this page's own? A refusal line comes before that
 // command's 'ok', and Marlin answers in order, so the refused command is the oldest unanswered
@@ -3027,12 +3122,113 @@ function keepoutRefusedUi(why, cmd) {
   seqFault('keep-out: ' + msg);
   if (progRunning) { logErr('Program halted: keep-out: ' + msg); progStop(); }
 }
+// The syringe guard (syringe_guard.cpp, #568; claude.md gotcha 34) refused a G0/G1: "Move refused: syringe guard, <beam|
+// column|head> (...)", or "..., X, Y or B not homed (...)". The line still gets its 'ok', so fail the run and halt the
+// program here, before that 'ok' arrives, if the refused command was this page's (refusedIsOwn). Nothing was unhomed.
+// syringeWhy(): what happened, for the console and the toast. kind is syringeGate()'s answer.
+const SYRINGE_WHY = {
+  beam:   'the X beam would hit the lowered syringe',
+  column: 'the Z column or the head would hit the syringe\'s shelf or post',
+  head:   'the head would hit the lowered syringe',
+};
+function syringeWhy(kind) {
+  return kind === 'not homed'
+    ? 'home first (G28). Until X, Y and B are homed, only X right, Y back and syringe up are allowed'
+    : SYRINGE_WHY[kind] + '. Look first, then raise the syringe (B0), move Y back, then X right';
+}
+function syringeRefusedRx(line) {
+  const m = /syringe guard, (beam|column|head)\b/.exec(line), why = syringeWhy(m ? m[1] : 'not homed');
+  if (!refusedIsOwn()) { refusedOtherRx(why); return; }
+  clearJogRepeat();   // a held jog button would repeat the refusal
+  const msg = 'the firmware refused a move: ' + why;
+  logErr('Syringe guard: ' + msg);
+  showToast('Move refused: ' + why, 'error');
+  seqFault(msg);
+  if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
+}
+// The page's own mirror refused a write before sending it: the same handling, nothing was sent.
+function syringeRefusedUi(kind, cmd) {
+  clearJogRepeat();
+  const why = syringeWhy(kind), msg = 'not sent: "' + String(cmd).trim() + '" would be refused by the firmware: ' + why;
+  logErr('Syringe guard: ' + msg);
+  showToast('Move not sent: ' + why, 'error');
+  seqFault('syringe guard: ' + msg);
+  if (progRunning) { logErr('Program halted: syringe guard: ' + msg); progStop(); }
+}
+// The firmware refused a G28, or a part of it: "Home refused: <why>". Its 'ok' still follows, and so does the HOMED_ALL
+// marker behind a manual bare G28, which must not unlock the gate on any page. Three kinds:
+//   Z crash ...         (#447) the crash switch still open, or a G28 without Z after a trip. Refused as a whole: Z is
+//                       unhomed, so the flag drops and every page's run faults, and the lid was not moved.
+//   no motor power ...  (#569) refused as a whole, before anything moved. Only the sender's run faults.
+//   X ...               (#568, #545) X stayed where it was: Y not at its rear stop, the syringe not up, or Gripper-B with
+//                       its X switch not moved yet. The other axes homed, so the lid and the C and tower states follow the
+//                       G28 as usual, and the M756 report after its 'ok' says what is homed. Only the sender's run faults.
+// Returns false for any other line, the storage towers' own refusals (#393) included.
+function homeRefusedRx(line) {
+  const m = /^echo:Home refused: ((Z crash|no motor power|X )[^\r\n]*)/.exec(line);
+  if (!m) return false;
+  const why = m[1].trim(), crash = m[2] === 'Z crash', xOnly = m[2] === 'X ';
+  zCrashSkipMarker = true;
+  if (!xOnly) {
+    seqSetHomed(false, 'G28 refused: ' + why);
+    lidLastDeg = lidBeforeG28;   // this G28 did not open the lid (#191)
+  }
+  const own = refusedIsOwn();
+  if (!own && !crash) {
+    logInfo("Another client's G28 " + (xOnly ? 'did not home X: ' : 'was refused by the firmware: ') + why + " (this page's run carries on)");
+    showToast("Another client's " + (xOnly ? 'X home' : 'G28') + ' refused: ' + why, 'warn');
+    return true;
+  }
+  if (own && okLedger.length && /^G28(?!\d)/i.test(okLedger[0].cmd)) homeXRefused = true;   // no 'Homing complete' on this G28's 'ok'
+  const msg = (xOnly ? 'the firmware did not home X: ' : 'the firmware refused G28: ') + why;
+  logErr('Homing: ' + msg);
+  showToast((xOnly ? 'X home' : 'G28') + ' refused: ' + why, 'error');
+  seqFault(msg, !crash && !xOnly);   // without motor power nothing moved, so a finished layer gets no flag
+  if (own && progRunning) { logErr('Program halted: ' + msg); progStop(); }
+  return true;
+}
+// No motor power (#569, RMR_MOTOR_POWER_REQUIRED, off until pin 43 is wired; claude.md gotcha 16). While pin 43 shows none
+// the firmware refuses G0/G1, G28 (homeRefusedRx), M750 and M752 (ERR: SPIN_NO_POWER), M280 P1 (lidRefusedRx) and UV lamp
+// on. Each line still gets its 'ok', so the sender's run faults and its program halts here, before that 'ok'.
+const NO_POWER_HINT = 'Check the E-stop, the contactor and the wire to pin 43, then home (G28).';
+function noPowerMoveRx(line) {
+  const why = line.replace(/^echo:Move refused: /, '').trim();
+  if (!refusedIsOwn()) { refusedOtherRx(why); return; }
+  const msg = 'the firmware refused a move: ' + why;
+  logErr('Motor power: ' + msg);
+  showToast('Move refused: ' + why, 'error');
+  seqFault(msg);
+  if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
+}
+// The lamp stayed dark, on every page: the relay pair goes to OFF. The sender's UV block fails before the 'ok', so it
+// counts no cure in the dark. Nothing was cured, so the Run Log flags no layer (nothingRan).
+function noPowerLampRx(line) {
+  const why = line.replace(/^echo:UV refused: /, '').trim(), msg = 'the firmware refused to turn the UV lamp on: ' + why;
+  relayPinMark('uv', FIRMWARE_RELAY_PIN.uv, 0);
+  if (!refusedIsOwn()) {
+    logInfo("Another client's UV lamp command was refused by the firmware: " + why + " (this page's run carries on)");
+    showToast("Another client's UV lamp refused: " + why, 'warn');
+    return;
+  }
+  progLampLit = false;
+  logErr('UV: ' + msg);
+  showToast('UV lamp refused: ' + why, 'error');
+  seqFault(msg, true);
+  if (progRunning) { logErr('Program halted: ' + msg); progStop(); }
+}
+// Printed once, about 2 s after a boot without motor power. It answers no command, so it faults nothing.
+function noPowerBootRx(line) {
+  logErr(line.replace(/^echo:/, '').trim() + '. ' + NO_POWER_HINT);
+  showToast('No motor power: moves, homing, spins and the UV lamp are refused. ' + NO_POWER_HINT, 'warn');
+}
 // Fail the running sequence immediately (instead of waiting out the 'ok' timeout).
-function seqFault(reason) {
+// nothingRan: the failure left the layer as it was (a refused lid move), so the Run Log does not flag it.
+function seqFault(reason, nothingRan = false) {
   if (!seqRunning || seqFaultReason) return;
   seqFaultReason = reason;
+  seqNothingRan = nothingRan;
   logErr('Sequencer: FAULT — ' + reason);
-  rlEvent('seq.fault', { reason });
+  rlEvent('seq.fault', { reason, nothingRan });
   if (seqWaiter) { const w = seqWaiter; seqWaiter = null; w.reject(new Error(reason)); }
 }
 
@@ -3054,8 +3250,35 @@ function restoreBadge(id) {
 }
 function seqEnableToggle(cb) { const id = cb.dataset.block; seqBlockEl(id).classList.toggle('disabled', !cb.checked); restoreBadge(id); }
 
+// X and Y stay powered for a whole run (#575). The firmware releases them after DEFAULT_STEPPER_TIMEOUT_SEC without a
+// move (DISABLE_IDLE_X / _Y), which falls inside every long UV cure, and a motor nudged while it is off can settle one
+// electrical cycle away: 4 full steps, 0.56 mm. M84 S0 switches that timer off and M84 S<n> sets it back; neither moves
+// or releases a motor. Keep the constant equal to DEFAULT_STEPPER_TIMEOUT_SEC (Configuration_adv.h).
+const STEPPER_IDLE_S = 120;
+let seqIdleHeld = false;        // this page's run sent M84 S0 and has not set the timer back
+async function seqHoldXY() {
+  seqIdleHeld = true;           // before the send: a Stop can land between the write and its 'ok'
+  await seqCmd('M84 S0', true, 240000);   // the run's first step, so its wait also covers a manual G28 still running
+}
+// Fire-and-forget from seqEnd(), after a Stop's M410 and the UV block's lamp-off, and from the bridge's greeting when the
+// run lost the link: the bridge keeps the port open, so the board was not reset and still holds.
+function seqReleaseXY() {
+  if (!seqIdleHeld) return;
+  if (!isConnected) { logInfo('Sequencer: the link is gone, so X and Y stay powered until this page is connected again, the next run ends or the board resets'); return; }
+  seqIdleHeld = false;
+  sendCmd('M84 S' + STEPPER_IDLE_S);
+}
+// Another page's run on the bridge ends with M84 S120, also one refused before it moved anything. That would release X and
+// Y inside this page's cure, so a running page sets its hold again. Only a timer above 0 is answered, so two pages cannot
+// answer each other.
+function seqHoldAgain(cmd) {
+  if (!seqRunning || !seqIdleHeld || !idleTimerCmd(cmd) || !(parseFloat(/S *([-+]?[\d.]+)/.exec(cmd)[1]) > 0)) return;
+  logInfo('Sequencer: another client switched the X and Y idle release back on during this run; holding again');
+  sendCmd('M84 S0');
+}
+
 function seqBegin() {
-  seqRunning = true; seqAbort = false; seqFaultReason = null;
+  seqRunning = true; seqAbort = false; seqFaultReason = null; seqNothingRan = false;
   document.getElementById('seqRunAllBtn').disabled = true;
   document.getElementById('seqStopBtn').disabled = false;
   document.querySelectorAll('.seq-run-btn').forEach(b => b.disabled = true);
@@ -3074,6 +3297,7 @@ function seqEnd(statusHtml) {
   // The poll the run paused comes back only while connected, and never on top of one already running (#188); setConnected(true) restores it after a reconnect.
   if (seqAutoReportWasOn && isConnected && !autoReportInterval && document.getElementById('autoReport').checked) autoReportInterval = setInterval(autoReportTick, 1000);
   if (statusHtml) seqSetStatus(statusHtml);
+  seqReleaseXY();
 }
 // quickstopSent: the panel's Stop button, whose M410 the bridge already wrote (#218).
 function seqStop(quickstopSent) {
@@ -3148,13 +3372,14 @@ async function seqRunBlock(id) {
   if (id === 'syringe') rlEvent('warn.incomplete', { what: 'running Syringe' });
   rlEvent('block.begin', { block: id, mode: 'single' });
   try {
+    await seqHoldXY();
     await blk.run();
     rlEvent('block.end', { block: id, mode: 'single' });
     await rlHoldPoint('single', { blocks: [id] });   // a requested Hold / Break takes effect here
     el.classList.remove('running'); el.classList.add('done');
     seqEnd('<b>' + blk.name + '</b> complete.'); logInfo('Sequencer: ' + blk.name + ' complete');
   } catch (e) {
-    rlEvent('block.fail', { block: id, reason: e.message, aborted: seqAbort });
+    rlEvent('block.fail', { block: id, reason: e.message, aborted: seqAbort, nothingRan: seqNothingRan });
     el.classList.remove('running'); seqEnd(seqAbort ? 'Stopped.' : ('Error: ' + e.message));
     if (!seqAbort) logErr('Sequencer: ' + blk.name + ' failed — ' + e.message);
   }
@@ -3175,6 +3400,10 @@ async function seqRunAll() {
   }
   // No block homes C (a bare G28 skips it, #284), so the Syringe block needs it homed already.
   if (enabled.some(b => b.id === 'syringe') && !syrCGateUi('Run All')) return;
+  // Limits the Spin Coater and UV blocks would refuse (#567), checked before the run wastes a dose.
+  const overLimit = (enabled.some(b => b.id === 'spin') && spinRpmBlock(Math.round(numv('seqSpinRPM', SPIN_DEFAULT_RPM)))) ||
+                    (enabled.some(b => b.id === 'uv') && (uvCureBlock(uvArgonPlan().t) || uvArgonLeadBlock(uvArgonPlan())));
+  if (overLimit) { logErr('Run All blocked: ' + overLimit); showToast('Run All not started: ' + overLimit, 'error'); return; }
   const repeat = document.getElementById('seqRepeat').checked;
   let cycles = parseInt(document.getElementById('seqCycles').value, 10);
   if (!repeat) cycles = 1;
@@ -3186,6 +3415,7 @@ async function seqRunAll() {
   rlEvent('warn.incomplete', { what: 'Run All' });
   rlEvent('run.begin', { cycles: infinite ? 0 : cycles, blocks: blockIds });
   try {
+    await seqHoldXY();
     let cycle = 0, prev = null;   // prev: the block that just finished (a Hold / Break may apply after it)
     while (!seqAbort && (infinite || cycle < cycles)) {
       cycle++;
@@ -3217,7 +3447,7 @@ async function seqRunAll() {
     logInfo('Sequencer: Run All ' + (seqAbort ? 'stopped' : 'complete'));
     if (!seqAbort) showToast('Run All complete', 'success');
   } catch (e) {
-    rlEvent('run.fail', { reason: e.message, aborted: seqAbort });
+    rlEvent('run.fail', { reason: e.message, aborted: seqAbort, nothingRan: seqNothingRan });
     seqEnd(seqAbort ? 'Stopped.' : ('Error: ' + e.message));
     if (!seqAbort) logErr('Sequencer: Run All failed — ' + e.message);
   }
@@ -3232,6 +3462,38 @@ async function runHomingBlock() {
     seqSetHomed(true, 'G28 complete');
     await seqCmd('M118 ' + HOME_MARKER);   // let every other client on the bridge know, too
   }
+}
+// Where the head is, from a fresh M114 through seqCmd() as in syrReadC(): refuses, rather than guessing, without one.
+let reportedXYZ = null, reportedXYZSeq = 0;
+async function headRead() {
+  const seq = reportedXYZSeq;
+  await seqCmd('M114');
+  if (reportedXYZSeq === seq || !reportedXYZ || reportedXYZ.some(isNaN)) throw new Error('no X, Y and Z position in the M114 reply, so the head cannot be raised safely');
+  return reportedXYZ;
+}
+// Raises the head to Z top (#568). Left of the syringe guard's X limit with Y off its rear end, as after a stamp stopped at
+// the press, the head stands under the raised syringe and must not rise straight into it (#539): there it first rises only
+// to the Stamp block's lift height, and never goes down to it, then Y goes back. At the picks straight up is right, since
+// Y back first would drag the head through the stack.
+async function headUp(top, zF) {
+  await seqCmd('G90');
+  const [x, y, z] = await headRead(), lift = numv('stampLiftZ', 75), rear = KEEPOUT.limits.Y[0];
+  if (x < SYRINGE.sideX && y > rear + 1) {
+    if (!(lift > top)) throw new Error('the head stands under the raised syringe, and the Stamp block\'s Z for the Y move there (' + lift + ' mm) is not below the safe Z (' + top + ' mm), so the head cannot leave it safely. The default is 75');
+    if (z > lift) { await seqCmd('G1 Z' + lift.toFixed(3) + ' F' + zF); await seqCmd('M400'); }
+    await seqCmd('G1 Y' + rear + ' F24000');
+    await seqCmd('M400');
+  }
+  await seqCmd('G1 Z' + top + ' F' + zF);
+  await seqCmd('M400');
+}
+// Head, column and X beam out of the syringe's way before B lowers (#568): head up, Y to its rear end, then X to the bed's
+// middle (770/2). The Z and Y ends come from the page's own limits.
+async function syrClearHead() {
+  await headUp(KEEPOUT.limits.Z[0], 3000);
+  await seqCmd('G1 Y' + KEEPOUT.limits.Y[0] + ' F24000');
+  await seqCmd('G1 X385 F24000');
+  await seqCmd('M400');
 }
 async function runSyringeBlock() {
   const calMm = numv('calMm', 100), calMl = numv('calMl', 1) || 1;
@@ -3249,9 +3511,8 @@ async function runSyringeBlock() {
   if (lidMsg) throw new Error(lidMsg);
   await syrGuard(dispMm, pullMm, false);   // dose / retract caps (nothing sent), then the stroke check against a fresh M114 position
   syrIdleCheck();
-  await seqCmd('G90');
-  await seqCmd('G1 X385 F24000');                            // center gantry on X (bed mid = 770/2) before B lowers
-  await seqCmd('M400');
+  await syrClearHead();
+  syrLidRecheck('Dispense');
   await seqCmd('G1 B' + pos.toFixed(3) + ' F' + posFeed);    // 1) lower to dispense height (B)
   await seqCmd('M400');
   // Plunger is the homeable C (K) axis. Dispense/retract as RELATIVE moves
@@ -3349,9 +3610,8 @@ async function runSyringePurge(auto) {
   if (lidMsg) throw new Error(lidMsg);
   await syrGuard(mm, pullMm, true);
   seqSetStatus('Syringe — purging ' + vol + ' mL…');
-  await seqCmd('G90');
-  await seqCmd('G1 X385 F24000');                            // center gantry on X (bed mid = 770/2) before B lowers
-  await seqCmd('M400');
+  await syrClearHead();
+  syrLidRecheck('Purge');
   await seqCmd('G1 B' + pos.toFixed(3) + ' F' + posFeed);
   await seqCmd('M400');
   await syrRelative(async () => {
@@ -3422,10 +3682,12 @@ function syrCalFromBarrel() {
 // Start Spin close the lid before such an M750, the block reopens it only once the firmware has shown the chuck
 // stopped, and the Syringe block refuses to lower B into a lid last commanded closed.
 const SPIN_LID_RPM = 120;
-const SPIN_DEFAULT_RPM = 5000;   // an M750 without S spins at SPINCOATER_DEFAULT_RPM (Configuration_adv.h)
+const SPIN_DEFAULT_RPM = 1000;   // an M750 without S spins at SPINCOATER_DEFAULT_RPM (Configuration_adv.h)
+// M750 refuses a target above SPINCOATER_MAX_RPM (#567, ERR: SPIN_RPM_MAX). Keep this equal to it.
+const SPIN_MAX_RPM = 1500;
 // The firmware's own gate (#192): M750 refuses a target above SPINCOATER_LID_MAX_OPEN_RPM (120, the same as
 // SPIN_LID_RPM) with ERR: SPIN_LID_OPEN unless servo 1 was last commanded to LID_CLOSED_MIN_ANGLE or past it
-// (M750.cpp). Keep this equal to LID_CLOSED_MIN_ANGLE.
+// (Configuration_adv.h). Keep this equal to LID_CLOSED_MIN_ANGLE.
 const LID_CLOSED_MIN_DEG = 110;
 // G28.cpp moves the lid to 30 deg before any axis on every G28, bare or partial; only a G28 O with nothing to
 // home returns before that. The lid OPEN button uses 30 deg too (servoConfig).
@@ -3474,7 +3736,7 @@ function lidTrackTx(cmd) {
     if (/^M280(?!\d)/.test(u)) {   // Marlin also takes M280P1S115, with no spaces
       const p = u.slice(4).match(/P(\d+)/), s = u.slice(4).match(/S(-?\d+)/);
       if (p && +p[1] === 1 && s && +s[1] >= 0) lidLastDeg = +s[1];   // a negative S detaches the servo (M280.cpp)
-    } else if (/^G28(?!\d)/.test(u) && !/O/.test(u.slice(3))) { lidBeforeG28 = lidLastDeg; lidLastDeg = LID_HOME_DEG; }
+    } else if (/^G28(?!\d)/.test(u)) { lidBeforeG28 = lidLastDeg; if (!/O/.test(u.slice(3))) lidLastDeg = LID_HOME_DEG; }
   });
 }
 // --- Keep-out mirror (ADR-0023, #285) ---
@@ -3564,10 +3826,10 @@ function kpTrackRx(line) {
   if (kpShift.size || kpHomeOffset || okLedger.some(e => /^(G0*[01]|G28|G92)(?!\d)/i.test(e.cmd))) return;
   kpPos = { X: +m[1], Y: +m[2], Z: +m[3], B: +m[4] };
 }
-// The refusal the firmware would print for this write, or null. Null also wherever the page does not
-// know enough (gate off, axes not all homed, position or G90/G91 unknown, a shifted frame).
-function keepoutCheck(cmd) {
-  if (!KEEPOUT.enabled) return null;
+// Walks a write's G0/G1 lines through the position model and returns the first refusal gate(from, to) gives,
+// or null. from and to are [X, Y, Z, B]. Null also wherever the page does not know enough (axes not all
+// homed, position or G90/G91 unknown, a shifted frame): then the move goes out and the firmware decides.
+function kpWalk(cmd, gate) {
   let pos = kpPos, rel = kpRel;
   for (const raw of String(cmd || '').split(/[\r\n]/)) {
     const u = kpLine(raw);
@@ -3579,11 +3841,47 @@ function keepoutCheck(cmd) {
     if (!KP_AXES.some(a => a in w)) continue;   // a move of only A or C: no zone depends on them
     if (!seqHomed || kpShift.size || kpHomeOffset || kpNoClamp || rel === null || KP_AXES.some(a => pos[a] === null)) return null;
     const to = kpMoveTo(pos, w, rel, true);
-    const r = keepoutGate(KP_AXES.map(a => pos[a]), KP_AXES.map(a => to[a]), KEEPOUT_ZONES[KEEPOUT.head], true);
+    const r = gate(KP_AXES.map(a => pos[a]), KP_AXES.map(a => to[a]));
     if (r) return r;
     pos = to;
   }
   return null;
+}
+// The refusal the firmware's keep-out gate would print for this write, or null.
+function keepoutCheck(cmd) {
+  return KEEPOUT.enabled ? kpWalk(cmd, (a, b) => keepoutGate(a, b, KEEPOUT_ZONES[KEEPOUT.head], true)) : null;
+}
+// --- Syringe guard mirror (#568, claude.md gotcha 34) ---
+// The firmware's guard (syringe_guard.cpp) is the authority; this is the same test on the page's position model.
+// Must match RMR_SYRINGE_GUARD, RMR_SYRINGE_PLACE and the limits in Configuration_adv.h (ui/tests/syringe-guard.test.mjs
+// checks them). place: 'today' or 'new' (#583); the column rule holds only at the new place.
+const SYRINGE = { enabled: true, place: 'today', beamY: 50, columnY: 50, sideX: 300, bUp: 20 };
+const SYRINGE_TOL = 0.01;   // mm: a position shown as exactly on a limit is allowed (Tol in syringe_guard_core.h)
+// Which region a straight move p0 -> p1, each [X, Y, B], enters: 'beam', 'column' or 'head'; 'not homed'; or null.
+// A move that does not lower X, raise Y or raise B is the way out of every region and always allowed.
+function syringeGate(p0, p1, homed) {
+  const E = KEEPOUT_EPS;
+  if (p1[0] >= p0[0] - E && p1[1] <= p0[1] + E && p1[2] <= p0[2] + E) return null;
+  if (!homed) return 'not homed';
+  const enters = (xTop, yLow, bLow) => {
+    const lo = [-Infinity, yLow + SYRINGE_TOL, bLow + SYRINGE_TOL], hi = [xTop - SYRINGE_TOL, Infinity, Infinity];
+    let t0 = 0, t1 = 1;
+    for (let k = 0; k < 3; k++) {
+      const d = p1[k] - p0[k];
+      if (Math.abs(d) < E) { if (p0[k] <= lo[k] || p0[k] >= hi[k]) return false; continue; }
+      const ta = (lo[k] - p0[k]) / d, tb = (hi[k] - p0[k]) / d;
+      t0 = Math.max(t0, Math.min(ta, tb)); t1 = Math.min(t1, Math.max(ta, tb));
+      if (t1 - t0 <= KEEPOUT_TEPS) return false;
+    }
+    return true;
+  };
+  if (enters(Infinity, SYRINGE.beamY, SYRINGE.bUp)) return 'beam';
+  if (SYRINGE.place === 'new' && enters(SYRINGE.sideX, SYRINGE.columnY, -Infinity)) return 'column';
+  if (enters(SYRINGE.sideX, -Infinity, SYRINGE.bUp)) return 'head';
+  return null;
+}
+function syringeCheck(cmd) {
+  return SYRINGE.enabled ? kpWalk(cmd, (a, b) => syringeGate([a[0], a[1], a[3]], [b[0], b[1], b[3]], true)) : null;
 }
 // The widest angle that still counts as open: the larger of the sequencer's open angle and LID_HOME_DEG.
 // Anything past it is at least partly over the chuck.
@@ -3598,6 +3896,13 @@ function syrLidBlock(what) {
   if (lidState() !== 'closed') return null;
   return what + ' refused: the lid was last commanded closed (' + lidLastDeg + ' deg; open is ' + lidOpenMax() + ' deg or less), and the syringe would lower into it. Open it with the Lid button once the chuck has stopped.';
 }
+// The same check right before B goes down. The page counts a lid opening as done when it is sent, and the firmware may
+// refuse it up to 30 s later (a turning chuck, #576); that refusal is answered before this run's own steps, so by now the
+// page has read it, whoever sent the lid move.
+function syrLidRecheck(what) {
+  const msg = syrLidBlock(what);
+  if (msg) throw new Error(msg);
+}
 // The RPM an M750 asks for: its S, or the firmware default when S is missing or has no number.
 function spinCmdRpm(cmd) {
   const m = String(cmd).replace(/;.*$/, '').toUpperCase().replace(/^\s*M750/, '').match(/S(-?\d+)/);
@@ -3609,18 +3914,29 @@ function spinCmdRpm(cmd) {
 // setVelocity(0) at once, with the chuck still turning. '' while the Spin Coater block's M750 runs, 'complete'
 // or 'no home' once one of the two markers came, 'lid refused' after the firmware's lid gate refused it
 // (ERR: SPIN_LID_OPEN, #192: printed before boot(), and the last line that M750 prints), null otherwise.
+// The #567 refusals ('head low', 'too fast') are read the same way.
 let spinLidVerdict = null;
+// Why a target speed must not be sent, or null: M750 would refuse it (#567).
+function spinRpmBlock(rpm) {
+  if (!(rpm > SPIN_MAX_RPM)) return null;
+  return rpm + ' RPM is above the firmware\'s limit of ' + SPIN_MAX_RPM + ' RPM (ERR: SPIN_RPM_MAX); nothing was sent';
+}
 function spinLidRx(spinMsg) {
   if (spinLidVerdict === null) return;
   if (/^OK:\s*CYCLE_COMPLETE\b/.test(spinMsg))               spinLidVerdict = 'complete';
   else if (/^ERR:\s*CYCLE_COMPLETE_NO_HOME\b/.test(spinMsg)) spinLidVerdict = 'no home';
   else if (/^ERR:\s*SPIN_LID_OPEN\b/.test(spinMsg))          spinLidVerdict = 'lid refused';
+  else if (/^ERR:\s*SPIN_HEAD_LOW\b/.test(spinMsg))          spinLidVerdict = 'head low';
+  else if (/^ERR:\s*SPIN_RPM_MAX\b/.test(spinMsg))           spinLidVerdict = 'too fast';
+  else if (/^ERR:\s*SPIN_NO_POWER\b/.test(spinMsg))          spinLidVerdict = 'no power';   // #569
   else spinLidVerdict = '';   // a later line is this block's M750 starting after an earlier command's marker
 }
 async function runSpinBlock() {
-  const rpm = Math.round(numv('seqSpinRPM', 5000)), dur = numv('seqSpinDur', 30), rise = numv('seqSpinRise', 5), sink = numv('seqSpinSink', 1);
+  const rpm = Math.round(numv('seqSpinRPM', SPIN_DEFAULT_RPM)), dur = numv('seqSpinDur', 30), rise = numv('seqSpinRise', 5), sink = numv('seqSpinSink', 1);
   const home = document.getElementById('seqSpinHome').checked ? 1 : 0;
   const cmd = 'M750 S' + rpm + ' D' + dur + ' A' + rise + ' C' + sink + ' H' + home;
+  const tooFast = spinRpmBlock(rpm);
+  if (tooFast) throw seqNothingRanError(tooFast);
   const lid = spinCmdRpm(cmd) > SPIN_LID_RPM ? lidAngles() : null;
   if (lid) {
     const low = lidCloseLowMsg();
@@ -3642,6 +3958,13 @@ async function runSpinBlock() {
     throw e;
   }
   finally { spinLidVerdict = null; rlEvent('spin.done', { aborted: seqAbort, fault: seqFaultReason }); }
+  // The #567 guards refused it before it started: nothing turned, and the lid is not reopened.
+  if (verdict === 'head low')
+    throw new Error('the firmware refused the spin before it started (ERR: SPIN_HEAD_LOW): Z is not homed or the head is low, and the chuck did not turn. Home (G28) or raise the head (G1 Z0) first.');
+  if (verdict === 'no power')
+    throw new Error('the firmware refused the spin before it started (ERR: SPIN_NO_POWER): no motor power, and the chuck did not turn. ' + NO_POWER_HINT);
+  if (verdict === 'too fast')
+    throw new Error('the firmware refused the spin before it started (ERR: SPIN_RPM_MAX): ' + rpm + ' RPM is above its limit, and the chuck did not turn.');
   // The firmware's lid gate refused the M750 before it started (#192). Checked ahead of the lid test below:
   // the gate is the firmware's, whatever this page thought of the lid.
   if (verdict === 'lid refused')
@@ -3661,6 +3984,34 @@ async function runSpinBlock() {
 // One clock, UV-on = 0 s:  argon opens at −lead · UV on at 0 · UV off at T · argon closes at T+lag.
 // lead / lag may be NEGATIVE (open after UV-on / close before UV-off). Whatever happens —
 // Stop, a fault, an error — the lamp always ends OFF and the solenoid always ends CLOSED.
+// The firmware turns the UV lamp off after UV_LAMP_MAX_ON_S (Configuration_adv.h, #567); keep the
+// first constant equal to it. The page times a cure itself, so the longest cure it starts ends
+// 10 s earlier: its own lamp-off must reach the board before the firmware's limit does.
+const UV_LAMP_MAX_ON_S = 600;
+const UV_CURE_MAX_S = UV_LAMP_MAX_ON_S - 10;
+// Why this cure must not start, or null. Nothing has been sent.
+const UV_LAMP_DARK_MS = 200;    // lamp off this long before a cure, see runUvBlock
+function uvCureBlock(t) {
+  if (!(t > UV_CURE_MAX_S)) return null;
+  return 'UV cure time ' + t + ' s is above the longest cure of ' + UV_CURE_MAX_S + ' s: the firmware turns the lamp off after ' + UV_LAMP_MAX_ON_S + ' s';
+}
+// How long argon must flow before the lamp comes on (#595). The lid diffuser fills the whole bowl under the lid, and the
+// air leaves only as it is pushed out, so the default is three fillings. Provisional until an oxygen reading at the film
+// (#251): the bowl's volume up to the rim is calculated (#251) and the flow is not measured yet (#250).
+const ARGON_BOWL_L = 3.2, ARGON_FLOW_LPM = 5, ARGON_FILLS = 3;
+const ARGON_FILL_S = Math.ceil(ARGON_BOWL_L / ARGON_FLOW_LPM * 60 / 10) * 10;   // one filling: 38.4 s, rounded up to 40
+const ARGON_LEAD_S = ARGON_FILLS * ARGON_FILL_S;                                // the field's default, 120
+const ARGON_LEAD_MAX_S = 600;                                                   // either way; the field's min and max
+// Why this argon lead must not start, or null: numv() ignores the input's min and max.
+function uvArgonLeadBlock(p) {
+  if (!p.arOn || Math.abs(p.lead) <= ARGON_LEAD_MAX_S) return null;
+  return 'argon lead ' + p.lead + ' s is outside -' + ARGON_LEAD_MAX_S + ' to ' + ARGON_LEAD_MAX_S + ' s';
+}
+// A lead too short to fill the bowl once, or null. A warning only: the run goes on.
+function uvArgonLeadShort(p) {
+  if (!p.arOn || p.lead >= ARGON_FILL_S) return null;
+  return 'Argon lead ' + p.lead + ' s is less than one filling of the bowl (about ' + ARGON_FILL_S + ' s at ' + ARGON_FLOW_LPM + ' L/min): the film cures partly in air.';
+}
 function uvArgonPlan() {
   const t = Math.max(0, numv('uvTime', 60));
   const arEl = document.getElementById('uvArgon');
@@ -3679,14 +4030,18 @@ function uvArgonToggle() {
   wrap.classList.toggle('off', !cb.checked);
   wrap.querySelectorAll('input').forEach(i => i.disabled = !cb.checked);
   uvArgonPreview();
+  const short = uvArgonLeadShort(uvArgonPlan());   // on the tick and after a preset, which may carry the old 5 s (#595)
+  if (short) logErr('UV: ' + short);
 }
 const fmtSignedS = (s) => (s < 0 ? '−' : (s > 0 ? '+' : '')) + Math.abs(s).toFixed(1) + ' s';
 function uvArgonPreview() {
   const p = uvArgonPlan();
   const el = document.getElementById('uvArgonPreview');
   if (el) {
-    el.classList.toggle('bad', !p.valid);
-    if (!p.arOn) el.innerHTML = 'Argon off — UV on at <b>0.0 s</b>, off at <b>' + p.t.toFixed(1) + ' s</b>.';
+    const tooLong = uvCureBlock(p.t) || uvArgonLeadBlock(p);
+    el.classList.toggle('bad', !p.valid || !!tooLong);
+    if (tooLong) el.textContent = tooLong + '.';
+    else if (!p.arOn) el.innerHTML = 'Argon off — UV on at <b>0.0 s</b>, off at <b>' + p.t.toFixed(1) + ' s</b>.';
     else if (!p.valid) el.innerHTML = 'Invalid: the solenoid would close (' + fmtSignedS(p.closeAt) + ') before it opens (' + fmtSignedS(p.openAt) + '). Increase the lead or the lag.';
     else {
       // list the four events in the order they will actually happen (lead / lag may be negative)
@@ -3695,6 +4050,8 @@ function uvArgonPreview() {
                      ' &nbsp;&middot;&nbsp; Ar open ' + (p.closeAt - p.openAt).toFixed(1) + ' s, whole step ' + p.total.toFixed(1) + ' s';
     }
   }
+  const warn = document.getElementById('uvArgonLeadWarn'), short = uvArgonLeadShort(p);
+  if (warn) { warn.textContent = short || ''; warn.hidden = !short; }
   uvResetReadout();
 }
 function uvResetReadout() {
@@ -3709,6 +4066,8 @@ function uvProgressRender(p, tNow, uvOn, arOpen, mode) {
   if (tot) tot.textContent = '/ ' + p.t.toFixed(1) + ' s';
   let phase = 'ready';
   if (mode === 'done') phase = 'done';
+  else if (mode === 'cut') phase = 'cure cut short, lamp off';
+  else if (mode === 'stopped') phase = 'stopped';
   else if (mode === 'run') {
     if (tNow < 0) phase = (arOpen ? 'argon pre-purge · ' : '') + 'UV on in ' + (-tNow).toFixed(1) + ' s';
     else if (tNow < p.t) phase = 'curing' + (arOpen ? ' · argon open' : '');
@@ -3716,7 +4075,7 @@ function uvProgressRender(p, tNow, uvOn, arOpen, mode) {
   } else if (!p.valid) phase = 'invalid argon timing';
   if (ph) ph.textContent = phase;
   const frac = mode === 'done' ? 1 : (p.total > 0 ? Math.max(0, Math.min(1, (tNow - p.t0) / p.total)) : 0);
-  uvCanvas.draw({ frac, plan: p, uvOn, arOpen, done: mode === 'done', idle: mode === 'idle' });
+  uvCanvas.draw({ frac, plan: p, uvOn, arOpen, done: mode === 'done', idle: mode !== 'run' && mode !== 'done' });
   const wrap = document.getElementById('uvProgress');
   if (wrap) wrap.setAttribute('aria-valuenow', String(Math.round(frac * 100)));
 }
@@ -3748,6 +4107,8 @@ function uvIndexRx(spinMsg) {
   else if (/^OK:\s*FRAME_REFERENCED\b/.test(spinMsg))    uvIndexVerdict = 'referenced';
   else if (/^ERR:\s*INDEX_HOME_FAILED\b/.test(spinMsg))  uvIndexVerdict = 'failed';
   else if (/^ERR:\s*ODrive boot failed\b/.test(spinMsg)) uvIndexVerdict = 'boot failed';
+  else if (/^ERR:\s*SPIN_HEAD_LOW\b/.test(spinMsg))      uvIndexVerdict = 'head low';   // refused before it started (#567)
+  else if (/^ERR:\s*SPIN_NO_POWER\b/.test(spinMsg))      uvIndexVerdict = 'no power';   // the same, #569
 }
 // Sends M752 as a step that waits for its own 'ok', then passes only on OK: INDEX_COMPLETE or
 // OK: FRAME_REFERENCED (the 'ok' comes on failure too, gotcha 25). `who` heads its console lines;
@@ -3770,6 +4131,8 @@ async function seqIndexHome(who, note) {
   }
   throw new Error(verdict === 'failed'      ? 'spincoater index search failed (ERR: INDEX_HOME_FAILED): the chuck is not at its datum, see the console.' + note
                 : verdict === 'boot failed' ? 'spincoater index search did not run: the ODrive boot failed, check its power and the Serial2 link.' + note
+                : verdict === 'no power'    ? 'the firmware refused the spincoater index search before it started (ERR: SPIN_NO_POWER): no motor power, and the chuck did not turn. ' + NO_POWER_HINT + note
+                : verdict === 'head low'    ? 'the firmware refused the spincoater index search before it started (ERR: SPIN_HEAD_LOW): Z is not homed or the head is low, and the chuck did not turn. Home (G28) or raise the head (G1 Z0) first.' + note
                 :                             'M752 ended without OK: INDEX_COMPLETE, OK: FRAME_REFERENCED or ERR: INDEX_HOME_FAILED, so the chuck may not be at its datum.' + note);
 }
 // Optional spincoater index search (M752), run AFTER the cure (#183). M752 blocks Marlin's
@@ -3786,7 +4149,11 @@ async function uvIndexHome(manageLid) {
 async function runUvBlock() {
   const p = uvArgonPlan();
   if (!(p.t > 0)) throw new Error('UV cure time must be greater than 0 s');
+  const tooLong = uvCureBlock(p.t) || uvArgonLeadBlock(p);
+  if (tooLong) throw seqNothingRanError(tooLong);
   if (!p.valid) throw new Error('argon timing is invalid — the solenoid would close before it opens (check the lead / lag values)');
+  const shortLead = uvArgonLeadShort(p);
+  if (shortLead) logErr('UV: ' + shortLead);   // the run goes on (#595)
   const manageLid = document.getElementById('uvLid').checked;
   const lidClose = Math.round(numv('uvLidClose', 115));
   const lidOpen  = Math.round(numv('uvLidOpen', 30));
@@ -3810,14 +4177,24 @@ async function runUvBlock() {
   // fault or the step timeout can land between the write and its 'ok', and the finally must still
   // turn the relay off. An S0 to a relay that never turned on is harmless.
   let uvIsOn = false, arIsOpen = false, uvMayBeOn = false, arMayBeOpen = false;
+  // Start from a dark lamp (#567). The firmware's time limit runs from the moment the lamp came on,
+  // so one still lit by hand, or relit within a round trip of the last cure, would be cut early. The
+  // pause lets the firmware see it off (UV_LAMP_OFF_MS, 100 ms, in rmr_guards.cpp).
+  await seqCmd('M42 P' + p.pin + ' S0');
+  relayPinMark('uv', p.pin, 0);
+  await seqSleep(UV_LAMP_DARK_MS);
   if (manageLid) {
     await seqCmd('M400');
     await seqCmd('M280 P1 S' + lidClose + ' T' + lidMs);   // close lid (T ramp is blocking)
+    // Never light the lamp on trust: a refusal or another sender's lid command leaves another angle.
+    if (lidLastDeg !== lidClose)
+      throw seqNothingRanError('the lid is not known to be closed (last known angle: ' + (lidLastDeg === null ? 'unknown' : lidLastDeg + ' deg') + '); the UV lamp was not turned on');
   }
   logInfo('UV: cure ' + p.t + ' s on pin ' + p.pin + (p.arOn ? (' · argon on pin ' + p.arPin + ': open ' + fmtSignedS(p.openAt) + ' → close ' + fmtSignedS(p.closeAt)) : ' · no argon'));
   const T0 = performance.now();
   const nowS = () => p.t0 + (performance.now() - T0) / 1000;          // current timeline time (s)
   const draw = () => uvProgressRender(p, nowS(), uvIsOn, arIsOpen, 'run');
+  let finished = false;
   try {
     for (const ev of events) {
       const waitMs = (ev.at - nowS()) * 1000;
@@ -3825,17 +4202,20 @@ async function runUvBlock() {
       if (ev.name === 'argon-open')  { arMayBeOpen = true; await seqCmd('M42 P' + p.arPin + ' S1'); arIsOpen = true;  logInfo('UV: argon solenoid OPEN'); }
       if (ev.name === 'argon-close') { await seqCmd('M42 P' + p.arPin + ' S0'); arIsOpen = arMayBeOpen = false; logInfo('UV: argon solenoid CLOSED'); }
       if (ev.name === 'uv-on') {
-        uvMayBeOn = true;
+        uvMayBeOn = true; uvCureLit = p.pin === FIRMWARE_RELAY_PIN.uv;
         await seqCmd('M42 P' + p.pin + ' S1');
         if (uvInterlockMsg) throw new Error(uvInterlockMsg);          // firmware refused: lid not closed
         uvIsOn = true;
         rlEvent('uv.on', { pin: p.pin, setS: p.t, argon: p.arOn, lid: manageLid });
       }
-      if (ev.name === 'uv-off') { await seqCmd('M42 P' + p.pin + ' S0'); uvIsOn = uvMayBeOn = false; rlEvent('uv.off', {}); }
+      if (ev.name === 'uv-off') { await seqCmd('M42 P' + p.pin + ' S0'); uvIsOn = uvMayBeOn = uvCureLit = false; rlEvent('uv.off', {}); }
       draw();
     }
     uvProgressRender(p, p.tEnd, false, false, 'done');
+    finished = true;
   } finally {
+    if (!finished) uvProgressRender(p, nowS(), false, false, uvMayBeOn ? 'cut' : 'stopped');   // never left reading "curing"
+    uvCureLit = false;
     // Safe state no matter how we got here (Stop / fault / error): lamp OFF, argon CLOSED.
     // Nothing this block sent is still blocking the Mega here (the M752 comes later), so these go out at once.
     // The Run Log gets uv.off only for a uv.on it has: its uv.off handler would otherwise rewrite
@@ -4021,32 +4401,57 @@ function stampResolveSide() {
   if (mode === 'left' || mode === 'right') return mode;
   const s = stampAltNext; stampAltNext = (s === 'left') ? 'right' : 'left'; updateStampNext(); return s;
 }
-// UI-side stamp guard, mirroring syrGuard: numv() ignores the input's max, and the post-press lift is a
-// FAST absolute Z move (zF). Smaller Z is higher, so a lift Z at or below the press / approach depth
-// (e.g. 175 typed for 75) would drive the filter deeper into the elastomer at full speed instead of lifting off.
-function stampGuard(liftZ, pressZ, approachZ) {
-  if (!(liftZ < pressZ)) throw new Error('post-press lift Z ' + liftZ + ' mm is not above the press Z (' + pressZ + ' mm) — smaller Z is higher; the lift must be less than the press depth');
-  if (!(liftZ < approachZ)) throw new Error('post-press lift Z ' + liftZ + ' mm is not above the approach Z (' + approachZ + ' mm) — smaller Z is higher; the lift must be less than the approach');
+// UI-side stamp guard, mirroring syrGuard: numv() ignores the input's max, and the Z for the Y move is reached at the
+// FAST feed (zF) both ways. Smaller Z is higher, so one at or below the press / approach depth (175 typed for 75) would
+// carry the filter into the spin coater on the way in, and drive it deeper into the elastomer on the way out.
+function stampGuard(liftZ, pressZ, approachZ, safeZ) {
+  if (!(liftZ > safeZ)) throw new Error('Z for the Y move under the syringe, ' + liftZ + ' mm, is not below the safe Z (' + safeZ + ' mm): the head would pass at the height of the raised syringe. The default is 75');
+  const why = ' mm) — smaller Z is higher. Y carries the head in to the chuck and out again at this Z, so it must be less than the ';
+  if (!(liftZ < pressZ)) throw new Error('Z for the Y move under the syringe, ' + liftZ + ' mm, is not above the press Z (' + pressZ + why + 'press depth');
+  if (!(liftZ < approachZ)) throw new Error('Z for the Y move under the syringe, ' + liftZ + ' mm, is not above the approach Z (' + approachZ + why + 'approach');
+}
+// X or Y homed but no longer trusted was released since its home (the idle timer between two runs, M18 / M84), and can
+// stand up to 0.56 mm off (#575). A warning only: the operator decides. Firmware without M756 is not checked.
+async function stampReleasedCheck() {
+  if (homeReport === 'no') return;
+  const seq = homeReportSeq;
+  await seqCmd(HOME_REPORT_CMD);
+  if (homeReportSeq === seq) return;
+  if (!['X', 'Y'].some(a => homeReportLast.homed[a] && !homeReportLast.trusted[a])) return;
+  const msg = 'X or Y was released since the last home; the electrode can land up to 0.56 mm off. Send G28 first if registration matters.';
+  logErr('Stamp: ' + msg);
+  showToast(msg, 'warn');
+}
+// After a stopped spin the lid is still closed, and the block would lower the head onto it (#568). After a reset its
+// angle is unknown, also behind a G28 that held it (G28_LID_HELD), so only a lid commanded open will do.
+// Checked at the start, again with the head up, and a last time before the head goes down at the chuck: the page counts
+// a lid move as done when it is sent, and the firmware may refuse it up to 30 s later (a turning chuck, #576), or
+// another page may close the lid during the pick.
+function stampLidCheck(what) {
+  if (lidState() !== 'open') throw new Error('Stamp ' + what + ': ' + (lidLastDeg === null ? 'nothing has told this page where the lid is' : 'the lid was last commanded closed (' + lidLastDeg + ' deg; open is ' + lidOpenMax() + ' deg or less)') + ', and the head would come down on it. Open it with the Lid button once the chuck has stopped.');
 }
 async function runStampBlock() {
   const pressZ = numv('stampForce', 167), approachZ = numv('stApproachZ', 150);
-  const liftZ = numv('stampLiftZ', 75);   // post-press clearance: absolute Z that clears the spincoater (smaller Z = higher)
-  stampGuard(liftZ, pressZ, approachZ);   // refused before the alternating side is consumed or anything is sent
-  const side = stampResolveSide();
+  const liftZ = numv('stampLiftZ', 75);   // the Z for the Y move under the raised syringe, in and out (smaller Z = higher)
+  const rearY = KEEPOUT.limits.Y[0];      // Y's rear end, the page's own limit
+  stampGuard(liftZ, pressZ, approachZ, numv('stSafeZ', 0));   // refused before the alternating side is consumed or anything is sent
+  stampLidCheck('refused');
   const gOpen = Math.round(numv('stGOpen', 170)), gClose = Math.round(numv('stGClose', 90)), safeZ = numv('stSafeZ', 0);
   const xyF = Math.round(numv('stXYF', 24000)), zF = Math.round(numv('stZF', 3000)), pF = Math.round(numv('stPF', 300));
   const grabDelay = numv('stampGrabDelay', 0), hold = numv('stampHold', 0);
   const spinX = numv('stSX', 111), spinY = numv('stSY', 23), disX = numv('stDX', 674), disZ = numv('stDZ', 15);
+  await stampReleasedCheck();
+  await headUp(safeZ, zF);   // before the alternating side is consumed: no position in the M114 reply refuses the run
+  stampLidCheck('stopped');
+  const side = stampResolveSide();
   const pickX = side === 'left' ? numv('stLX', 607) : numv('stRX', 747);
   const pickY = side === 'left' ? numv('stLY', 143) : numv('stRY', 143);
   const grabZ = side === 'left' ? numv('stLZ', 41) : numv('stRZ', 43);
   logInfo('Stamp: picking from ' + side.toUpperCase() + ' feeder');
-  await seqCmd('G90');
   // Move the arm over the pick position FIRST, then open the gripper (not before moving) — the same
   // order as RMR_Controller.html, so the gripper never travels open (cf. gotcha #3: it is closed
   // before X homing to clear the frame).
-  await seqCmd('M400');
-  await seqCmd('G1 Z' + safeZ + ' F' + zF);
+  await seqCmd('G1 B0 F' + fmtFeed(numv('syrPosFeed', 1500)));   // syringe up: Lower leaves it down, and Y goes forward (#568)
   await seqCmd('G1 X' + pickX + ' F' + xyF);
   await seqCmd('G1 Y' + pickY + ' F' + xyF);
   await seqCmd('M400');                 // M280 acts when parsed, not when the XY moves finish (gotcha #10)
@@ -4059,23 +4464,24 @@ async function runStampBlock() {
   await seqCmd('M280 P0 S' + gClose);
   rlEvent('stamp.pick', { side: side === 'left' ? 'L' : 'R' });
   if (grabDelay > 0) { seqSetStatus('Stamp — grab delay ' + grabDelay + ' s'); await seqSleep(grabDelay * 1000); }
+  // The raised syringe hangs over the Y path to the chuck (#539): cross to X with Y at its rear end, go down to the Z for
+  // the Y move there, and only then take Y forward under the syringe.
   await seqCmd('G1 Z' + safeZ + ' F' + zF);
-  await seqCmd('G1 Y0 F' + xyF);
+  await seqCmd('G1 Y' + rearY + ' F' + xyF);
   await seqCmd('G1 X' + spinX + ' F' + xyF);
+  stampLidCheck('stopped');   // the head is up and Y at the rear; from here it goes down over the chuck
+  await seqCmd('G1 Z' + liftZ.toFixed(3) + ' F' + zF);
   await seqCmd('G1 Y' + spinY + ' F' + xyF);
   await seqCmd('G1 Z' + approachZ + ' F' + zF);
   await seqCmd('G1 Z' + pressZ + ' F' + pF);
   await seqCmd('M400');
   rlEvent('stamp.press', { side: side === 'left' ? 'L' : 'R', holdS: hold, pressZ });   // filter is on the elastomer
   if (hold > 0) { seqSetStatus('Stamp — pressing ' + hold + ' s'); await seqSleep(hold * 1000); }
-  // Post-press clearance, three guarded absolute moves so nothing collides on the way out:
-  //  1) up to an absolute Z that clears the spincoater but stays below the stowed lid,
-  //  2) Y all the way back to the min limit switch (Y0) to clear the syringe,
-  //  3) only then go fully up to the safe Z, which clears the stowed spincoater lid.
+  // The same way out, absolute moves in this order so nothing collides:
   await seqCmd('G90');
-  await seqCmd('G1 Z' + liftZ.toFixed(3) + ' F' + zF);     // 1) abs Z clear of the spincoater (Z=75 default)
-  await seqCmd('G1 Y0 F' + xyF);                           // 2) Y home to the min limit switch: clears the syringe
-  await seqCmd('G1 Z' + safeZ + ' F' + zF);                // 3) fully up to safe Z: clears the stowed spincoater lid
+  await seqCmd('G1 Z' + liftZ.toFixed(3) + ' F' + zF);     // 1) up, clear of the spin coater and still below the raised syringe
+  await seqCmd('G1 Y' + rearY + ' F' + xyF);               // 2) Y to its rear end, out from under the syringe
+  await seqCmd('G1 Z' + safeZ + ' F' + zF);                // 3) only then fully up to the safe Z
   await seqCmd('G1 X' + disX + ' F' + xyF);
   await seqCmd('G1 Z' + disZ + ' F' + zF);
   await seqCmd('M400');
@@ -4099,8 +4505,16 @@ function syrLower() {
   const lidMsg = syrLidBlock('Lower');   // B lowers over the chuck: not into a closed lid (#191)
   if (lidMsg) { logErr(lidMsg); showToast('Open the lid first', 'warn'); return; }
   const pos = numv('syrPos', 0), feed = Math.round(numv('syrPosFeed', 1500));
-  sendCmd('G90');
-  sendCmd('G1 B' + pos.toFixed(3) + ' F' + feed);   // lower to the dispense height
+  // A run of its own, so each move waits for the one before it and Stop ends it (#568).
+  seqBegin(); seqSetStatus('Lowering the syringe…'); logInfo('Syringe: lower to B' + pos.toFixed(3) + ' (head up, Y back, X385 first)');
+  runSyringeLower(pos, feed).then(() => { seqEnd('<b>Syringe</b> lowered.'); },
+                                  e => { seqEnd(seqAbort ? 'Stopped.' : ('Error: ' + e.message)); if (!seqAbort) logErr('Lower failed — ' + e.message); });
+}
+async function runSyringeLower(pos, feed) {
+  await syrClearHead();
+  syrLidRecheck('Lower');
+  await seqCmd('G1 B' + pos.toFixed(3) + ' F' + feed);   // to the dispense height
+  await seqCmd('M400');
 }
 function syrRaise() {
   if (!isConnected) { logErr('Not connected'); return; }
@@ -4132,9 +4546,10 @@ function syrCalc() {
   if (fh) fh.innerHTML = (feed > 0 && dispMm > 0) ? 'dose takes <b>' + (dispMm / feed * 60).toFixed(1) + ' s</b> (' + Math.round(feed / 60 * 1600) + ' steps/s)' : '&mdash;';
 }
 function spinPreview() {
-  const rpm = Math.round(numv('seqSpinRPM', 5000)), dur = numv('seqSpinDur', 30), rise = numv('seqSpinRise', 5), sink = numv('seqSpinSink', 1);
+  const rpm = Math.round(numv('seqSpinRPM', SPIN_DEFAULT_RPM)), dur = numv('seqSpinDur', 30), rise = numv('seqSpinRise', 5), sink = numv('seqSpinSink', 1);
   const home = document.getElementById('seqSpinHome').checked ? 1 : 0;
-  document.getElementById('seqSpinPreview').textContent = 'M750 S' + rpm + ' D' + dur + ' A' + rise + ' C' + sink + ' H' + home;
+  document.getElementById('seqSpinPreview').textContent = 'M750 S' + rpm + ' D' + dur + ' A' + rise + ' C' + sink + ' H' + home +
+    (rpm > SPIN_MAX_RPM ? '  (above the ' + SPIN_MAX_RPM + ' RPM limit, will be refused)' : '');
 }
 const SPIN_PRESETS_KEY = 'rmr.spinPresets';
 function spinPresetsGet() { try { return JSON.parse(localStorage.getItem(SPIN_PRESETS_KEY) || '{}'); } catch (e) { return {}; } }
@@ -4147,7 +4562,7 @@ function spinPresetSave() {
   let name = (document.getElementById('seqSpinPresetName').value || '').trim() || document.getElementById('seqSpinPreset').value;
   if (!name) { logErr('Enter a preset name'); showToast('Enter a preset name', 'warn'); return; }
   const p = spinPresetsGet();
-  p[name] = { rpm: numv('seqSpinRPM', 5000), dur: numv('seqSpinDur', 30), rise: numv('seqSpinRise', 5), sink: numv('seqSpinSink', 1), home: document.getElementById('seqSpinHome').checked };
+  p[name] = { rpm: numv('seqSpinRPM', SPIN_DEFAULT_RPM), dur: numv('seqSpinDur', 30), rise: numv('seqSpinRise', 5), sink: numv('seqSpinSink', 1), home: document.getElementById('seqSpinHome').checked };
   spinPresetsPut(p); spinPresetsRefresh();
   document.getElementById('seqSpinPreset').value = name; document.getElementById('seqSpinPresetName').value = '';
   logInfo('Spin preset saved: ' + name); showToast('Preset saved', 'success');
@@ -4532,7 +4947,7 @@ const rmrLog = (function () {
 
   let host = null, idx = null, prefs = null, dev = null, presets = null;
   let cap = null;             // open spin capture: {rowId, data, markers, states, at, implicit, undo}
-  let refusedSpin = false;    // the last sequencer spin was refused by the firmware's lid gate (#286); cleared by spin.start
+  let refusedSpin = false;    // the last sequencer spin was refused by the firmware before it started (#286, #567); cleared by spin.start
   let holdWaiter = null;      // {resolve, reject} while a running sequence is held
   let tickTimer = null, folderTimer = null;
   let folder = { handle: null, name: '', state: 'none', err: null, last: null };  // none | prompt | granted | error
@@ -4745,7 +5160,7 @@ const rmrLog = (function () {
     switch (kind) {
       case 'run.begin': journal('Run All started: ' + (d.blocks || []).map(b => BLOCK_NAMES[b] || b).join(' → ') + (d.cycles ? ' × ' + d.cycles : ' (until Stop)')); break;
       case 'run.end': journal('Run All complete'); break;
-      case 'run.fail': journal('run ended: ' + (d.aborted ? 'stopped by operator' : (d.reason || 'error')), d.aborted ? 'warn' : 'err'); abortOpen(d.aborted ? 'aborted' : ('fault: ' + (d.reason || 'error'))); break;
+      case 'run.fail': journal('run ended: ' + (d.aborted ? 'stopped by operator' : (d.reason || 'error')), d.aborted ? 'warn' : 'err'); abortOpen(d.aborted ? 'aborted' : ('fault: ' + (d.reason || 'error')), d.nothingRan); break;
       case 'cycle.begin':
         journal('cycle ' + d.cycle + (d.cycles ? ' / ' + d.cycles : '') + ' begins');
         row = openLayerRow();
@@ -4754,7 +5169,7 @@ const rmrLog = (function () {
       case 'cycle.end': journal('cycle ' + d.cycle + ' ends'); break;
       case 'block.begin': journal((d.mode === 'single' ? 'block run: ' : 'block: ') + (BLOCK_NAMES[d.block] || d.block)); break;
       case 'block.end': break;
-      case 'block.fail': journal((BLOCK_NAMES[d.block] || d.block) + ' failed: ' + (d.aborted ? 'stopped' : d.reason), 'err'); abortOpen(d.aborted ? ('aborted at ' + (BLOCK_NAMES[d.block] || d.block)) : ('fault: ' + (d.reason || 'error'))); break;
+      case 'block.fail': journal((BLOCK_NAMES[d.block] || d.block) + ' failed: ' + (d.aborted ? 'stopped' : d.reason), 'err'); abortOpen(d.aborted ? ('aborted at ' + (BLOCK_NAMES[d.block] || d.block)) : ('fault: ' + (d.reason || 'error')), d.nothingRan); break;
       case 'dispense':
         row = layerFor('dispense', d.manual);
         if (row.dispense.at) { addFlag(row, 're-dispensed'); journal('layer ' + row.layer + ' re-dispensed', 'warn'); }
@@ -4819,23 +5234,26 @@ const rmrLog = (function () {
       case 'purge': journal('syringe purged ' + num(d.mL, 2) + ' mL' + (d.mm != null ? ' (' + num(d.mm, 3) + ' mm of plunger)' : '') + (d.auto ? ' before the first dose' : '')); break;
       case 'warn.idle': journal('syringe idle ' + d.idleS + ' s (limit ' + d.limitS + ' s) — the tip may have drained or taken in air; purge advised', 'warn'); break;
       case 'seq.stop': journal('Stop pressed (M410)', 'warn'); abortOpen('aborted' + (curPhase ? ' at ' + (BLOCK_NAMES[curPhase] || curPhase) : '')); break;
-      case 'seq.fault': journal('FAULT: ' + (d.reason || ''), 'err'); abortOpen('fault: ' + (d.reason || 'error')); break;
+      case 'seq.fault': journal('FAULT: ' + (d.reason || ''), 'err'); abortOpen('fault: ' + (d.reason || 'error'), d.nothingRan); break;
       case 'estop': journal('E-STOP (M112)', 'err'); abortOpen('fault: E-STOP'); break;
       default: journal(kind + (Object.keys(d).length ? ' ' + JSON.stringify(d) : '')); break;
     }
     save(); render();
   }
   // whatever is open (a spin capture, a cure) ends now
-  function abortOpen(why) {
+  // nothingRan (#567): refused before anything was sent or moved, so a finished layer gets no flag; a
+  // cure that was running is cut all the same, and is flagged
+  function abortOpen(why, nothingRan) {
     if (cap) closeCapture(why.startsWith('aborted') ? 'aborted' : 'fault');
     const row = openLayerRow();
     // The Spin Coater block's failure on a refused spin (block.fail, then run.fail in a Run All)
     // names the refusal: nothing ran, so the open layer, which may be a finished layer the refused
     // spin's own row was removed from, gets no fault flag. Any other failure still flags it.
-    const refused = refusedSpin && /SPIN_LID_OPEN/.test(why);
+    const refused = refusedSpin && /SPIN_LID_OPEN|SPIN_HEAD_LOW|SPIN_RPM_MAX|SPIN_NO_POWER/.test(why);
     if (row && !refused) {
-      if (row.cure.onAt && !row.cure.offAt) { setAuto(row, 'cure.offAt', isoLocal()); setAuto(row, 'cure.actualS', Math.round(cureActual(row) * 10) / 10); setAuto(row, 'cure.aborted', true); }
-      if (row.dispense.at || row.spin.at || row.cure.onAt) addFlag(row, why);
+      const cut = row.cure.onAt && !row.cure.offAt;
+      if (cut) { setAuto(row, 'cure.offAt', isoLocal()); setAuto(row, 'cure.actualS', Math.round(cureActual(row) * 10) / 10); setAuto(row, 'cure.aborted', true); }
+      if ((cut || !nothingRan) && (row.dispense.at || row.spin.at || row.cure.onAt)) addFlag(row, why);
     }
     if (holdWaiter) { const w = holdWaiter; holdWaiter = null; endHold(why); w.reject(abortError(why)); }
   }
@@ -4888,16 +5306,24 @@ const rmrLog = (function () {
     setAuto(row, 'spin.' + SPIN_KEYS[key], v);
     if (key === 'MeanRPM' || key === 'HomeSettleErr') { save(); render(); }
   }
+  const SPIN_REFUSALS = {     // M750 refused before it started -> why, for the journal
+    SPIN_LID_OPEN: 'the lid was not commanded closed',
+    SPIN_HEAD_LOW: 'the head was low or Z was not homed',
+    SPIN_RPM_MAX:  'the target was above the speed limit',
+    SPIN_NO_POWER: 'there was no motor power',
+  };
+  let refusedTok = 'SPIN_LID_OPEN';   // which one closed the capture
   function onSpinMarker(m) {
     if (!cap) { if (/^ERR:/.test(m)) { journal('spincoater: ' + m, 'err'); save(); } return; }
     const tok = m.replace(/^(OK|ERR):\s*/, '').split(/\s/)[0];
     cap.markers.push(m.startsWith('OK:') ? 'OK:' + tok : 'ERR:' + tok);
     if (/^ERR:/.test(m)) journal('spincoater: ' + m, 'err');
     if (tok.startsWith('CYCLE_COMPLETE') || tok === 'ABORTED') closeCapture(null);
-    // M750's lid gate (#192) refuses before boot() and any motion, and it is the last line M750 prints.
+    // M750's lid gate (#192) and the #567 guards (head low, speed limit) refuse before boot() and any
+    // motion, and the refusal is the last line M750 prints.
     // Only a sequencer capture (spin.start) can be taken back; an implicit one opens on CONNECTING or
     // RAMP_UP, which a refused M750 never prints, so it belongs to an earlier spin and closes as usual.
-    else if (tok === 'SPIN_LID_OPEN') closeCapture(cap.undo ? 'refused' : null);
+    else if (tok in SPIN_REFUSALS) { refusedTok = tok; closeCapture(cap.undo ? 'refused' : null); }
   }
   function closeCapture(why) {
     if (!cap) return;
@@ -4920,7 +5346,7 @@ const rmrLog = (function () {
         Object.assign(row.edits, c.undo.spinEdits);
       }
       refusedSpin = true;
-      journal('layer ' + row.layer + ' spin refused by the firmware before it started (ERR: SPIN_LID_OPEN: the lid was not commanded closed); the chuck did not turn, nothing recorded' +
+      journal('layer ' + row.layer + ' spin refused by the firmware before it started (ERR: ' + refusedTok + ': ' + SPIN_REFUSALS[refusedTok] + '); the chuck did not turn, nothing recorded' +
               (c.undo.newRow ? ', and the layer row it opened is removed' : ''), 'warn');
     } else if (row) {
       let result;

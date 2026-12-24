@@ -1,6 +1,7 @@
 # Run Sheet — Debug and Repair of the Gantry Machine
 
 **Issue date:** 2026-08-12
+**Revised:** 2026-12-23
 **Language:** ASD-STE100 Simplified Technical English.
 **For:** the on-site colleagues at the bench. The owner is remote.
 
@@ -8,15 +9,15 @@
 
 ## 1. What this sheet is
 
-This sheet gives the tasks in sequence. It tells you what to do, in which order, to find and
-correct the faults in the machine.
+This sheet gives the open tasks for the machine. It tells you what to do and in which order.
 
-The machine has one primary fault: **the spin coater does not go to the home position correctly.**
+Most tasks of August are complete. Their results are in [`RUN_SHEET_2026-08_results.md`](RUN_SHEET_2026-08_results.md). Tasks 7, 9 and 10 are open. The spin coater went to its home position
+correctly in the tests of 2026-08-19. The firmware of August was merged on 2026-09-14 and installed on
+2026-09-17.
 
-Nine changes to the firmware are written. Six pull requests hold them. All of them build. All of
-them had a review. **No one installed them on the machine.** No one tested them on hardware.
-
-Your work makes these changes true or false. Until you test them, they are only text.
+The firmware in this repository is newer than that. **The machine can still have the older firmware.**
+Task 1 tells you which one it has. "Install the firmware", at the start of Lane B, tells you how to install
+the newer one. No one has tested the newer firmware on the machine. Your work shows if it operates correctly.
 
 ---
 
@@ -24,13 +25,11 @@ Your work makes these changes true or false. Until you test them, they are only 
 
 | Word | Meaning in this sheet |
 |---|---|
-| Stack | The six pull requests. They are in sequence. Each one contains the changes of the one before it. |
-| Tip | The last branch in the stack: `fix/44-feedback-numeric-validation`. It contains all nine changes. |
 | Datum | The 0-degree reference position of the chuck. The command `M751` sets it. |
 | Index search | A movement of the motor to find the index pulse of the encoder. |
 | Index reference | The condition where the position count of the encoder starts at the index pulse. |
 | Marker | The last line that a spin command writes. It starts with `OK:` or with `ERR:`. |
-| Lane | A group of tasks. Four lanes can run at the same time. |
+| Lane | A group of tasks. |
 
 ---
 
@@ -43,7 +42,7 @@ Read this section before you touch the machine.
 > Put on UV eye protection before you energize the lamp.
 
 > **WARNING — INJURY TO PERSONS**
-> Keep your hands away from the chuck. The chuck turns at 5000 RPM.
+> Keep your hands away from the chuck. The chuck can turn at 1500 RPM.
 > Close the lid before each spin cycle.
 
 > **WARNING — INJURY TO PERSONS**
@@ -62,7 +61,7 @@ Read this section before you touch the machine.
 > **NOTE**
 > After `M112`, the board is dead. The command `M999` does not start it again on this machine.
 > To recover, disconnect the USB cable and connect it again, or remove the power and apply it again.
-> A recovery of this type erases the datum. Send `M751` again after each recovery.
+> A recovery of this type erases the datum. After each recovery send `G28`, then `M752`, then `M751`.
 
 ---
 
@@ -70,14 +69,12 @@ Read this section before you touch the machine.
 
 | Item | Used for |
 |---|---|
-| Ubuntu laptop with PlatformIO | Tasks 3 to 11 |
-| USB cable to the Mega 2560 | Tasks 3 to 11 |
-| USB cable to the native USB port of the ODrive | Task 2 |
-| `odrivetool` on the laptop | Task 2 |
+| Ubuntu laptop with PlatformIO | "Install the firmware" |
+| USB cable to the Mega 2560 | All tasks |
 | Chrome browser or Edge browser | All tasks that use the UI |
 | Oscilloscope | Task 13 |
-| Multimeter | Tasks 1, 12 and 13 |
-| Stopwatch | Task 9 |
+| Multimeter | Tasks 1, 12, 13, 18 and 20 |
+| Stopwatch | Tasks 9, 16, 17 and 18 |
 
 ---
 
@@ -87,8 +84,7 @@ Read this section before you touch the machine.
 2. Do one step at a time.
 3. Record the result of each step. Record the full text of each `ERR:` line and each `WARN:` line.
 4. If a step fails, stop that lane. Tell the owner. Do not go to the next step of that lane.
-5. Do not judge a spin cycle by the phase indicator of the UI. The phase indicator is not correct.
-   Read the marker line.
+5. Do not judge a spin cycle only by the phase indicator of the UI. Read the marker line.
 6. The word `ok` from Marlin does not mean that the command was a success. Read the marker line.
 7. The success markers are `OK: CYCLE_COMPLETE`, `OK: INDEX_COMPLETE` and `OK: HOME_SET`. Since
    issue #45, `OK: FRAME_REFERENCED` is also a success marker of `M752`: the index search is done,
@@ -96,36 +92,49 @@ Read this section before you touch the machine.
 8. The failure markers are `ERR: CYCLE_COMPLETE_NO_HOME`, `ERR: INDEX_HOME_FAILED`,
    `ERR: HOME_SET_FAILED` and `ERR: INDEX_INCOMPLETE`.
 9. Some failures write no marker. If no marker comes, this is also a failure. Record it.
+10. **Send `G28` before the first `M750`, `M752` or `M280 P1` after each reset, each power-on and
+    each motor-power loss.** Keep the head at the top (`G1 Z0`). Since issue #567 the firmware
+    refuses these commands while Z is not at its home or the head is low. It then writes
+    `ERR: SPIN_HEAD_LOW` or `Lid refused:`. `G28` moves all four axes: a person must be in the room,
+    and the area must be clear. `G28` also opens the lid, so close the lid after it.
+    While pin 43 is not wired, the firmware does not see the E-stop. It can then think that a low
+    head is at the top. Send `G28` after **every** use of the E-stop.
+11. Since issue #567 the firmware refuses a spin above 1500 RPM (`ERR: SPIN_RPM_MAX`).
+12. **Since issue #568 the firmware refuses a jog that moves X to the left, Y to the front or the
+    syringe (B) down before the first `G28`.** It writes `Move refused: syringe guard, X, Y or B not
+    homed`. Send `G28` first. X right, Y back, B up and all Z moves still operate.
+13. **Look at the head before each `G28`.** `G28` moves the head up first. If the head is below the
+    syringe or its shelf, the head hits it. If X is to the left of about 300, clear the head first:
+    - Send `G28 B`. Only the syringe moves, up to its switch. The lid stays where it is, and a `G28_LID_HELD`
+      line comes. With firmware from before issue #567, do not send `G28 B`: it opens the lid first. Use the
+      jog button of B in small steps, and look at the syringe.
+    - Then move Y to the back and X to the right, with the jog buttons or with relative moves in small steps:
+      `G91`, then `G1 Y-5 F600` again and again, then `G1 X5 F600`, and `G90` at the end. Nothing stops these
+      moves at the end of the axis: look at the machine. Do not use `G28 Y` or `G28 X` here.
+    - After a reset the firmware thinks that X, Y and B are at 0, so `G1 B0` and `G1 Y0` move nothing.
+    - Then send `G28`.
+14. **Do not run the Stamp block or `DemoProgram.gcode`** until the syringe is at its new place (issue
+    #583) and the press heights are measured with a tape. The guard of issue #568 does not stop the Z
+    column at the place where the syringe is now.
 
 ---
 
-## 6. The four lanes and their sequence
+## 6. The lanes and their sequence
 
-Four lanes exist. The lanes do not share files. Different persons can do different lanes at the
-same time.
+Three lanes exist. Do them one after the other: they use the same machine.
 
 | Lane | Tasks | Start condition |
 |---|---|---|
-| **A — ODrive** | 1, 2 | Start now. This lane has the highest value. |
-| **B — Firmware** | 3 to 11 | Start after Task 1. |
-| **D — Shop** | 12, 13 | Start now. Task 12 needs the firmware of Task 4. |
-| **C — User interface** | 14, 15 | Start now. This lane needs no hardware. |
+| **A — ODrive** | 1 | Start now. |
+| **B — Firmware** | 5, 18, 19, 6 and 8, 7, 9, 10, 16, 17 | Start after Task 1 and "Install the firmware". |
+| **B, later** | 20, 21 | Only when the owner tells you to: Task 20 after pin 43 is wired, Task 21 for Gripper-B. |
+| **D — Shop** | 12, 13 | Start after Task 1 and "Install the firmware". |
 
-**Do Lane A first if you have only one person.** Task 2 gives an answer that four other tasks need.
+Inside Lane B, do the tasks in the sequence of this sheet, which is the sequence of the table. Do not do Tasks 20 and 21 now. Tasks 18 and 19
+come early, because they test the guards that protect the machine in the other tasks.
 
-Inside Lane B, the sequence is fixed. Do not change it.
-
-```
-Task 1  (baseline)
-   |
-   +--> Lane A:  Task 2  ------------------> (result gates the future design work)
-   |
-   +--> Lane B:  Task 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 10 -> 11
-   |
-   +--> Lane D:  Task 12, Task 13  (no sequence between these two)
-   |
-   +--> Lane C:  Task 14 -> Task 15
-```
+Tasks 2, 3, 4, 11, 14 and 15 are closed: [`RUN_SHEET_2026-08_results.md`](RUN_SHEET_2026-08_results.md). The task numbers did not change.
+Tasks 6 and 8 passed in August. Do them again in a short form, because the firmware changed after that.
 
 ---
 
@@ -152,12 +161,12 @@ This is the authoritative pinout.
 **Step 1.2** — Record which pin of the Mega goes to which pin of J11. Take a photograph of the
 connector. Compare the photograph with the table above.
 
-> **NOTE — a fault in three documents**
-> `docs/wiring/PIN_MAP.md`, `claude.md` and `archive/spincoater-nano/SpincoaterStage/INTEGRATION_PLAN.md` all say that the UART is on
+> **NOTE — some files still show the incorrect pins**
+> Wiring sheet 1 and the files in `archive/spincoater-nano/` say that the UART is on
 > J11 pin 3 and J11 pin 4. The pinout image shows CAN on pin 3 and pin 4. The image shows the
-> UART on pin 7 and pin 8.
-> The serial link operates on the machine today. Thus the wires are probably correct and the three
-> documents are probably incorrect. Record what the machine has. Do not change the wires.
+> UART on pin 7 and pin 8. `docs/wiring/PIN_MAP.md`, `claude.md` and `M753` are corrected (issue #596).
+> The serial link operates on the machine today. Thus the wires are probably correct.
+> Record what the machine has. Do not change the wires.
 
 **Step 1.3** — Make sure that the Mega pin 16 (TX2) goes to J11 pin 8 (UART RX).
 
@@ -168,291 +177,90 @@ connector. Compare the photograph with the table above.
 > **NOTE — the isolated block needs external power**
 > The pinout image says this in red text: "ISOLATED IO. Requires external power."
 > Thus the Mega must supply 5 V to `ISOVDD`, and the Mega GND must go to `ISOGND`.
-> `claude.md` and `INTEGRATION_PLAN.md` are correct. `PIN_MAP.md` line 95 says that the ODrive
-> supplies its own 5 V logic. This is incorrect.
 > If the isolator has no power, the serial link is dead. A dead link gives the same symptoms as an
 > encoder fault. Find this before you look for a firmware fault.
 
 **Step 1.6** — Measure the voltage between `ISOVDD` and `ISOGND` with the power on. Record the value.
 The correct value is between 3.3 V and 5 V.
 
-**Step 1.7** — Send the photograph and the measurements to the owner. The owner will then correct
-the four documents.
+**Step 1.7** — Send the photograph and the measurements to the owner. Do not change a wire, also if a pin
+is different from the table.
 
-> **NOTE — the same fault is in the firmware**
-> The command `M753` writes these two lines: "Mega pin 16 (TX2) -> ODrive J11 pin 4 (RX)" and
-> "Mega pin 17 (RX2) -> ODrive J11 pin 3 (TX)". These lines are text only. The firmware does not
-> know the connector. Do not use these lines as proof. `M753.cpp` must also be corrected.
+> **NOTE — the lines of `M753` are not a measurement**
+> When the ODrive does not answer, `M753` writes these two lines: "Mega pin 16 (TX2) -> ODrive J11 pin 8 (RX)"
+> and "Mega pin 17 (RX2) -> ODrive J11 pin 7 (TX)". These lines are text only. The firmware does not
+> know the connector. Do not use these lines as proof. Firmware from before issue #596 writes pin 4 and
+> pin 3 there.
 
 ### Find which firmware is on the Mega
 
-Do these steps after the wiring inspection. Apply the power.
+Do these steps after the wiring inspection. Apply the power. **Do not send `G28` before Step 1.10.** With
+older firmware, `G28` also pulls the syringe plunger fully back.
 
-**Step 1.8** — Connect to the machine. Send `M752`.
+**Step 1.8** — Connect to the machine. Send `M115`. Record the build date and the line `Cap:EMERGENCY_PARSER`.
+The build date is reliable only if the firmware was built from an empty build folder.
 
-**Step 1.9** — Look at the `STATE:` lines. Use this table to find the firmware:
+**Step 1.9** — Send `M756`. This command only reads. Use this table to find the firmware:
 
 | The machine writes | The firmware is |
 |---|---|
-| `STATE:INDEX_SETTLE` | the production firmware (April 2026). This is expected. |
-| `STATE:HOME_SETTLE` | the new stack tip. Tell the owner immediately. |
-| no `STATE:INDEX_SEARCH_BOOT`, and `OK: FRAME_REFERENCED` at the end | the firmware of issue #45 (December 2026) or later. The first `M752` after a reset has no datum, so it writes no `SETTLE` line. Send `M751`, then `M752` again: the second `M752` writes `STATE:HOME_SETTLE`. |
+| `Cap:EMERGENCY_PARSER:0` | older than the firmware of 2026-08-12. Stop and tell the owner. |
+| `Cap:EMERGENCY_PARSER:1`, and `echo:Unknown command: "M756"` | older than issue #290 (December 2026). The firmware of 2026-09-17 is one of these. `G28` can also move the A axis and the syringe plunger. |
+| `echo:RMR_HOMEBITS: homed=` and 6 characters | of issue #290 or later. `G28` also moves the A axis. |
+| `echo:RMR_HOMEBITS: homed=` and 7 characters | of issue #393 or later. `G28` moves only Z, the lid, Y, B, the gripper and X. |
+
+The 7 characters do not show that the guards of issues #567, #568 and #576 are in the firmware. The build date
+and the version that Step I.1 recorded show that. Rules 10 to 12 and Tasks 18 and 19 need these guards.
 
 **Step 1.10** — Record the answer. Tell the owner before you start Lane B.
-
-> **NOTE**
-> The two firmware builds write different words for the same phase. This is the quickest way to
-> find which firmware is on the board. The owner expects the production firmware.
-
----
-
-## Task 2 — Check the index reference of the encoder
-
-This task has the highest value in this sheet. Four other tasks wait for its result.
-
-This task uses only the ODrive and the laptop. Marlin is not part of this task.
-
-> **NOTE**
-> A script with the name `odrive_report.py` is not in the repository. Do the steps by hand.
-
-> **IMPORTANT — the Mega is not the cause**
-> Two compiled firmware files were examined: the production firmware (April 2026) and the new
-> stack tip (August 2026). **Neither one writes any index configuration to the ODrive.**
-> Neither file contains `pos_vel_mapper`, `commutation_mapper`, `use_index_gpio`, `index_offset`,
-> `gpio10`, `inc_encoder` or `save_configuration`.
-> Both files only request an index search (`w axis0.requested_state 6`) and then command an
-> absolute position (`t 0 <value>`).
-> Thus the index configuration exists only in the memory of the ODrive. The Mega never writes it.
-> The Mega never reads it back.
-> The machine made good parts before. The Mega firmware did not change. Therefore look for a
-> change in the ODrive, not in the Mega. Steps 2.10 to 2.12 examine this.
-
-**Step 2.1** — Remove power from the Mega, or disconnect the Mega from the ODrive.
-
-**Step 2.2** — Connect the native USB port of the ODrive to the laptop.
-
-**Step 2.3** — Start `odrivetool`.
-
-**Step 2.4** — Record the firmware version of the ODrive. All the steps that follow are correct
-only for version 0.6.x.
-
-**Step 2.5** — Read and record these values:
-
-| Property | Correct value |
-|---|---|
-| `odrv0.config.gpio10_mode` | `0` (DIGITAL). The value `17` (AUTO) is not correct. |
-| `axis0.commutation_mapper.config.use_index_gpio` | `True` |
-| `axis0.commutation_mapper.config.index_gpio` | `10` |
-| `axis0.pos_vel_mapper.config.use_index_gpio` | `True` |
-| `axis0.pos_vel_mapper.config.index_gpio` | `10` |
-| `axis0.pos_vel_mapper.config.index_offset` | A value is set |
-| `axis0.pos_vel_mapper.config.index_offset_valid` | `True` |
-| `axis0.config.startup_encoder_index_search` | Record the value |
-| `inc_encoder0.config.cpr` | 4 multiplied by the PPR of the AMT102 |
-
-> **WARNING — INJURY TO PERSONS**
-> Step 2.6 turns the motor. An encoder index search rotates the shaft.
-> Steps 2.1 to 2.5 only read data and move nothing. You can do them alone.
-> **Do step 2.6 only when a person is in the room.** Remove all items from the chuck.
-> Close the lid.
-
-**Step 2.6** — Do the empirical test. This test is the most important part of the task.
-
-> **NOTE — you must move the shaft first**
-> The encoder counts from 0 when the ODrive gets power. If nobody turned the chuck,
-> `pos_estimate` is already near 0. Then a result of near 0 after the index search tells you
-> nothing: you cannot see the difference between "the encoder found the index mark" and "the
-> chuck never moved". Move the chuck first, so the value is clearly not 0.
-
-1. Send `M754`. Read `axis0.current_state`. It must be `1` (IDLE). The motor is then free.
-2. Turn the chuck by hand. Two or three full turns.
-3. Send `M754`. Read `axis0.pos_estimate`. Record it. Call it **P1**.
-   P1 must now be near 2 or 3, not near 0. If P1 is still near 0, the encoder does not count.
-   Stop and tell the owner.
-4. Do an index search. Send `M752`, or use `odrivetool`.
-5. Send `M754`. Read `axis0.pos_estimate`. Record it. Call it **P2**.
-
-**Step 2.7** — Read the result:
-
-- If **P2** is near 0, the encoder **has** an index reference. The design of the firmware is correct.
-- If **P2** is the same as **P1**, the encoder **does not have** an index reference. The design of
-  the firmware is built on an incorrect assumption.
-
-**Step 2.8** — Send **P1**, **P2** and all the values of Step 2.5 to the owner.
-
-**Step 2.9** — If you change a property, send `odrv0.save_configuration()`.
-
-### Find what changed in the ODrive
-
-The Mega firmware did not change between good production and the fault. Thus something in the
-ODrive changed. These three steps look for it.
-
-**Step 2.10** — Record the exact firmware version of the ODrive. Ask the owner which version the
-machine used during production. A version change can erase the configuration, or can move the
-property to a new name.
-
-**Step 2.11** — Read `odrv0.axis0.config.startup_encoder_index_search` and
-`odrv0.config.gpio10_mode`. If both hold their default values, the configuration was probably
-erased. An erase can happen after a firmware update, after `erase_configuration()`, or after a
-`save_configuration()` that did not complete.
-
-**Step 2.12** — Look for a record of the first ODrive setup. Look for a script, a text file, or a
-log of an `odrivetool` session. This record is the recipe to build the configuration again.
-Nothing in this repository holds it. Ask each colleague.
-
-> **NOTE**
-> The AMT102 is an incremental encoder. It loses its position at each power-off. The index pulse
-> is the only absolute reference. If `gpio10_mode` is not `0` (DIGITAL), the ODrive never reads
-> the index pulse. The command `t 0 <value>` then moves to a position that has no meaning.
-> This agrees with the fault that you see.
-
-> **STOP CONDITION**
-> If the encoder does not have an index reference, tell the owner and stop. Four future tasks
-> (issues #45, #52, #54 and #55) are built on the opposite assumption. The owner must plan again.
-> Lane B does not stop. Continue with Task 3.
-
-### Results — 2026-08-13, steps 2.1 to 2.5
-
-**The encoder HAS an index reference. The stop condition above did not occur.**
-
-ODrive firmware v0.6.11, read with `odrivetool` on the native USB port.
-
-| Property | Value | Correct? |
-|---|---|---|
-| `config.gpio10_mode` | `0` (DIGITAL) | Yes |
-| `axis0.commutation_mapper.config.use_index_gpio` | `True` | Yes |
-| `axis0.commutation_mapper.config.index_gpio` | `10` | Yes |
-| `axis0.commutation_mapper.config.index_offset` | `3.5765047` | Set |
-| `axis0.pos_vel_mapper.config.use_index_gpio` | `True` | Yes |
-| `axis0.pos_vel_mapper.config.index_gpio` | `10` | Yes |
-| `axis0.pos_vel_mapper.config.index_offset` | `0.0` | Set |
-| `axis0.pos_vel_mapper.config.index_offset_valid` | `True` | Yes |
-| `axis0.config.startup_encoder_index_search` | `False` | See the note |
-| `inc_encoder0.config.cpr` | `8192` | Yes (2048 PPR × 4) |
-
-Step 2.6 is not done. It turns the motor and needs a person in the room.
-
-> **NOTE — the ODrive does not search for the index when it starts**
-> `startup_encoder_index_search` is `False`. Thus the ODrive does not know its absolute position
-> after each power cycle. It knows where the index mark is, but not where the motor is, until
-> something crosses the index mark. The firmware does this search only when you send `M752` or
-> `M750 ... H1`. Since issue #45 it does not do it in `boot()`.
-
-> **CAUTION — this configuration is in the ODrive only**
-> These values are in the memory of the ODrive. They are not in the repository. If somebody does a
-> factory reset, installs new ODrive firmware, or replaces the board, the values are lost. Nothing
-> puts them back. Record them before you do any of these three things.
 
 ---
 
 # LANE B — THE FIRMWARE
 
-## Task 3 — Build the firmware
+## Install the firmware
 
-**Step 3.1** — Get the branch `fix/44-feedback-numeric-validation`. This branch is the tip. It
-contains all nine changes.
-
-```bash
-git fetch origin && git checkout fix/44-feedback-numeric-validation
-```
-
-**Step 3.2** — Build the firmware.
-
-```bash
-cd Marlin-2.1.2.7 && pio run -e mega2560
-```
-
-**Step 3.3** — Record the flash percentage and the RAM percentage. The expected values are
-flash 29.7 % and RAM 42.7 %. If your values are very different, stop and tell the owner.
-
-**Step 3.4** — If the build fails, stop. Send the full output of the build to the owner.
-
----
-
-## Task 4 — Install the firmware and do the first test
+Do Task 1 first. Do this section when the owner tells you to install a newer firmware.
 
 > **CAUTION — DAMAGE TO EQUIPMENT**
-> Remove all items from the chuck before this task. Close the lid.
+> Remove all items from the chuck. Close the lid. The chuck must be stopped. The installation resets the
+> Mega, and the datum is lost.
 
-**Step 4.1** — Install the firmware on the Mega.
+**Step I.1** — Get the newest `main`. Record the line that the last command writes: it is the version that you
+install.
+
+```bash
+git switch main && git pull --ff-only && git log -1 --oneline
+```
+
+**Step I.2** — Build the firmware. Start in the top folder of the repository. The first command empties the build
+folder, so that `M115` shows the correct build date.
+
+```bash
+cd firmware/Marlin-2.1.2.7 && pio run -e mega2560 -t clean && pio run -e mega2560
+```
+
+**Step I.3** — Record the flash percentage and the RAM percentage. On 2026-12-23 they were about 32 % and
+46 %. If your values are very different, stop and tell the owner. If the build fails, stop. Send the full
+output to the owner.
+
+**Step I.4** — Disconnect the UI from the machine. Install the firmware.
 
 ```bash
 pio run -e mega2560 -t upload
 ```
 
-**Step 4.2** — Open `RMR_Controller.html` in Chrome. Connect at 250000 baud.
+**Step I.5** — Close every open page of the UI, the Touch page and the pages on other computers too. Open
+`ui/RMR_Controller.html` from the same repository in Chrome. The page and the firmware must have the same
+version. An older page can think that a refused move is complete. Connect at 250000 baud.
 
-**Step 4.3** — Send `M753`. This command examines the serial link to the ODrive. It does not move
-anything. It is the correct first command on a cold machine.
+**Step I.6** — Send `M753`. This command examines the serial link to the ODrive. It does not move anything.
+It must report the bus voltage, about 24 V. If it does not, the serial link is dead. Go back to Task 1. Do
+not continue in this lane.
 
-**Step 4.4** — Make sure that `M753` reports the bus voltage. The expected value is about 24 V.
+**Step I.7** — Do Steps 1.8 to 1.10 of Task 1 again.
 
-**Step 4.5** — If `M753` gives no reply, the serial link is dead. Go back to Task 1. Do not
-continue in this lane.
-
----
-
-## Task 5 — Test the normal G-code (the most important test)
-
-This test has the highest consequence in Lane B. The change `EMERGENCY_PARSER` alters the serial
-receive path for **every** command, not only for the spin coater commands.
-
-**Step 5.1** — Send `G28`. Make sure that all the axes go to the home position in the correct
-sequence: Z, then Y, then B, then X, then A.
-
-**Step 5.2** — Move each axis with `G1`. Make sure that each axis moves the correct distance in
-the correct direction.
-
-**Step 5.3** — Send `M119`. Make sure that each end stop reports the correct condition.
-
-**Step 5.4** — Load `DemoProgram.gcode` into the Program Runner. Run it. Make sure that it
-completes with no lost line and no incorrect line.
-
-**Step 5.5** — Send many jog commands quickly. Make sure that Marlin does not lose a command.
-
-> **NOTE**
-> The change `EMERGENCY_PARSER` also compiles the commands `M0` and `M1` into the firmware.
-> Before this change, `M0` gave the reply "Unknown command". Now `M0` stops the program until an
-> `M108` command comes. The files `fullcode.gcode` and `DemoProgram.gcode` contain no `M0` and no
-> `M1`. If you use a different G-code file, look for `M0` and `M1` in it first.
-
-**Step 5.6** — If any part of Task 5 fails, stop Lane B. Tell the owner immediately.
-
-### Results — 2026-08-13, partial
-
-The new firmware is on the Mega. `M115` reports the build date `Aug 12 2026 16:21:55` and
-`Cap:EMERGENCY_PARSER:1`. Before this, the board had firmware from `Aug 6 2026` with
-`Cap:EMERGENCY_PARSER:0`.
-
-> **NOTE — how to know which firmware is on the board**
-> Send `M115`. Read the two values below. If they are not correct, the board has the old firmware
-> and the test result is not valid.
-> `Cap:EMERGENCY_PARSER:1` and a build date of the day you installed it.
-
-| Step | Result | Note |
-|---|---|---|
-| 5.1 `G28` | **PASS** | Homing operated correctly in the full sequence. |
-| 5.2 `G1` each axis | **PASS** | All axes moved and reported correctly. |
-| 5.3 `M119` | **PASS** | All five end stops reported `open` when clear of the limits. |
-| 5.4 `DemoProgram.gcode` | **PART** | The program ran. Nobody counted the lines for losses. |
-| 5.5 Many jog commands | **NOT DONE** | — |
-
-Also correct at 250000 baud with the new firmware: `M115`, `M503`, `M114`. The serial link does not
-lose data.
-
-**`EMERGENCY_PARSER` did not break the gantry.** Homing, motion and the serial path all operate. This
-was the largest risk in the stack.
-
-The first `M119` reported `y_min: TRIGGERED`. This was correct: the gantry was parked at the Y
-minimum. When the axis was moved off the limit, the end stop reported `open`. There is no fault.
-
-`M114` reported `A:343.00`. This is correct. The A axis homes to MAX, so Marlin uses the maximum
-travel as its start position.
-
-`M115` also reported `Cap:EEPROM:0`. This is issue #59. EEPROM is off, so neither UI has a Save or Load
-EEPROM button. Every reset erases `M201`, `M203` and `M92` changes. Do not send `M500` or `M501`.
-
-> **NOTE — the serial port stops after you install firmware**
+> **NOTE — the serial port can stop after you install firmware**
 > The Mega gets a new device number when the new firmware starts. The browser keeps the old one.
 > The UI then cannot connect, and the name `/dev/rmr-mega` can be absent.
 > You do not have to remove the USB cable. Do this on the laptop instead:
@@ -466,39 +274,347 @@ EEPROM button. Every reset erases `M201`, `M203` and `M92` changes. Do not send 
 
 ---
 
-## Task 6 — Test the emergency stop (pull request #51, issue #40)
+## Task 5 — Test the normal G-code (the most important test)
+
+This test has the highest consequence in Lane B. The change `EMERGENCY_PARSER` alters the serial
+receive path for **every** command, not only for the spin coater commands.
+
+**Step 5.1** — Send `G28`. Make sure that this occurs in the correct sequence: Z goes to its home position,
+the lid opens, Y, then B, the gripper closes, then X. A, U and C must not move.
+
+**Step 5.2** — Move X, Y, Z and B with `G1`. Make sure that each axis moves the correct distance in
+the correct direction. Move Z only at X 385 and Y 0, and not lower than `G1 Z20`. Send `G1 Z0` before you
+move X or Y again. Do not move C: it needs `G28 C`, which pulls the plunger fully back. Do not send
+`G28 A` or `G28 U`. They are for the storage towers, which are not on the machine. The firmware then turns the motor for the full
+length of a tower (195 mm for A, 226 mm for U) before it stops. A mechanism that is still connected to that
+driver hits its end. Since issue #568, send `G1 X385 F6000` before you move B down, and keep Y at 0
+while B is more than 20: the firmware refuses other moves near the syringe (`Move refused: syringe guard`).
+
+**Step 5.3** — Send `M119`. Make sure that each end stop reports the correct condition.
+
+**Step 5.4** — Type this program into the Program Runner. Run it. Count the `ok` lines in the console: each
+line of the program must get one. Make sure that no line is lost and no line is incorrect. The head stays at
+the top and at the back.
+
+```gcode
+G90
+G1 Z0 F3000
+G1 B0 F1500
+G1 Y0 F6000
+G1 X385 F6000
+G1 X700 F12000
+G1 X400 F12000
+G1 X650 F12000
+G1 X450 F12000
+G1 X600 F12000
+G1 X500 F12000
+G1 X385 F6000
+M400
+```
+
+Do not use `DemoProgram.gcode` here (rule 14).
+
+**Step 5.5** — Send many jog commands quickly. Make sure that Marlin does not lose a command.
+
+> **NOTE**
+> The change `EMERGENCY_PARSER` also compiles the commands `M0` and `M1` into the firmware.
+> Before this change, `M0` gave the reply "Unknown command". Now `M0` stops the program until an
+> `M108` command comes. Look for `M0` and `M1` in each G-code file before you run it.
+
+**Step 5.6** — If any part of Task 5 fails, stop Lane B. Tell the owner immediately.
+
+The results of August are in [`RUN_SHEET_2026-08_results.md`](RUN_SHEET_2026-08_results.md).
+
+---
+
+## Task 18 — Test the guards for the head, the lid, the lamp and the speed (issue #567)
+
+Added 2026-12-22. Do this task after the firmware of issue #567 is installed. A person must be in the
+room with a hand on the E-stop: axes, the lid and the chuck move. Put nothing on the chuck.
 
 > **WARNING — INJURY TO PERSONS**
-> Close the lid. The chuck turns freely after `M112`. It takes time to stop.
+> Unplug the UV lamp from its relay before Step 18.5. Listen to the relay, or measure its contact.
 
-**Step 6.1** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S1000 D30 A3 C3 H0`.
+**Step 18.1** — Reset the board (disconnect and connect the USB). Do not send `G28`. Send these commands
+one at a time. Nothing must move.
 
-**Step 6.2** — Send `M112` while the chuck turns. The chuck must turn freely and then stop.
-Marlin stops. This is correct.
+| Send | The answer must be |
+|---|---|
+| `M280 P1 S115` | `Lid refused: Z not homed, home first (G28); lid left at 93 deg` |
+| `M752` | `SPIN ERR: SPIN_HEAD_LOW -- Z not homed, home first (G28)`, and no `STATE:BOOTING` |
+| `M750 S100 D5 A2 C2 H0` | the same `SPIN_HEAD_LOW` line |
+| `M753` | the usual bytes from the ODrive. This command must still operate. |
 
-**Step 6.3** — Disconnect the USB cable. Connect it again. Marlin must start. The chuck must stay
-stopped.
+**Step 18.2** — Send `G28`. Make sure that Z goes up first, then the lid opens. Send `M280 P1 S115`. The
+lid closes. Send `M750 S1000 D10 A3 C3 H0`. It must end with `OK: CYCLE_COMPLETE`.
 
-**Step 6.4** — Start a spin cycle again. Disconnect the USB cable while the chuck turns. Do not
-send `M112`. Connect the cable again. The chuck must stop in a few seconds.
+**Step 18.3** — Send `M280 P1 S30`. Move the head to a place away from the spin coater and the lid.
+Send `G1 Z20 F600`. Send `M280 P1 S115`. With Gripper-A the answer must be
+`Lid refused: head low (Z 20.00, limit 0.50), raise it first (G1 Z0); lid left at 30 deg`. The lid must
+not move. Send `M750 S100 D5 A2 C2 H0` and `M752`: each one gives a `SPIN_HEAD_LOW` line and the chuck
+does not turn. Send `G1 Z0 F600` and `M280 P1 S115` together. The lid must move only after Z is at the
+top.
 
-**Step 6.5** — Start a spin cycle again. Send many jog commands. Then send `M112`. The chuck must
-stop.
+**Step 18.4** — Send `M84`. Send `M280 P1 S30`. The answer must be `Lid refused: Z not homed, ...`. Send
+`G28`.
 
-**Step 6.6** — Send `M750`, `M751` and `M752` in the usual way. Make sure that they operate as before.
+**Step 18.5** — Unplug the UV lamp. Send `M280 P1 S115`, then `M42 P4 S1`. The relay closes. Send
+`M280 P1 S30`. Make sure that the relay opens **before** the lid moves and that
+`UV LAMP OFF: lid opening` comes. Do this again with `G28` in place of `M280 P1 S30`.
 
-**Step 6.7** — Record all the results.
+**Step 18.6** — Send `M280 P1 S115`, then `M42 P4 S1`. Start a stopwatch. Send no more commands. The
+relay must open after 600 seconds with `UV LAMP OFF: time limit (600 s)`. The UV button of the page must
+go to OFF.
 
-### Results — 2026-08-19
+**Step 18.7** — Send `M280 P1 S900`. The answer must be `Lid refused: angle above 180 deg; lid left at
+<n> deg`, and the lid must not move. Send `M750 S1501`. The answer must be
+`SPIN ERR: SPIN_RPM_MAX -- target 1501 RPM is above the limit of 1500 RPM`. The chuck must not turn.
 
-Steps 6.2, 6.3, 6.5 and 6.6 pass. Step 6.5 fills the command buffer before `M112`, which is the
-claim that `EMERGENCY_PARSER` makes. Pull request #51 is validated. After `M112`, a GUI disconnect
-and reconnect is enough to recover the board. A USB replug is not necessary.
+**Step 18.8** — Close the lid (`M280 P1 S115`). Start a spin with the Process Sequencer (1000 RPM, 30 s).
+Send `M112`. The chuck must turn freely until it stops. Nothing brakes it, so this takes time. Keep the lid closed
+until the chuck has stopped. Then reset the board.
 
-Step 6.4 fails. The chuck did not stop when the USB cable was disconnected: the cycle ran to the end
-and homed. `M750` does not check for the host, so the firmware did what its code specifies. The
-cable was connected again only after the cycle had finished, so the reset path was not tested.
-Issue #81.
+**Step 18.9** — Do one Run All with an empty chuck and the UV lamp unplugged. Enable the Homing block
+(All axes), the Spin Coater block (1000 RPM, 10 s) and the UV block (10 s). Clear the check boxes of the
+Syringe block and the Stamp block, so that nothing is dispensed or pressed. It must complete with no
+refusal.
+
+**Step 18.10** — Measure the height of the lowest point of Gripper-A above the bench with the head at the
+top (Z0). Send it to the owner. The limit for Gripper-A can then be set to this height - 338 - 5.
+
+Steps 18.11 to 18.14 need the firmware of issue #576. Put nothing on the chuck.
+
+**Step 18.11** — Send `G28`, then `M280 P1 S115`. Send `M750 S1000 D20 A20 C3 H0`. (`A20` makes the
+chuck slow down in about 20 seconds after an `M410`, so that you have time.) While the machine measures,
+send `M410`. Start a stopwatch. Send `M280 P1 S30` immediately. This line must come:
+`Lid: chuck turning at <n> RPM; waiting up to 30 s for it to stop before the lid opens`. The lid must stay
+closed until the chuck has stopped, then open. Record the time from `M410` to the start of the lid. The
+ODrive controls this slow-down. It is not the time that a free chuck needs to stop. **If the lid opens while the chuck turns
+quickly, push the E-stop and tell the owner.** If the chuck does not stop in 30 seconds, the answer must be
+`Lid refused: chuck still turning at <n> RPM after 30 s; lid left at 115 deg`. That is also a pass.
+
+**Step 18.12** — Do Step 18.11 again. While the machine waits for the chuck, send `M410` a second time. The
+answer must be `Lid refused: stopped while waiting for the chuck (M410); lid left at 115 deg`. The lid must
+not move.
+
+**Step 18.13** — Wait until the chuck has stopped. Remove the power from the ODrive only. The gantry motors
+must keep their power. If you cannot do this, do not do this step, and write that down. Send `G28`. The lid
+must stay closed, with a `G28_LID_HELD` line. Send `M280 P1 S30`. After about one second the lid must open,
+with `SPIN WARN: LID_CHUCK_UNKNOWN: chuck speed unreadable; the lid opens anyway. Look at the chuck`.
+Then do the second half. Give the ODrive power and wait 30 seconds. **Reset the board** (disconnect and connect
+the USB). Without this reset the firmware does not set the speed ramp of the ODrive again, and the chuck can
+start with a jerk. Do Step 18.11 again, but remove the power from the ODrive while the machine waits for the
+chuck. Now the chuck turns freely: measure the time from the power removal to the stop, and send it to the
+owner. After 30 seconds the answer must be
+`Lid refused: chuck speed lost while it was turning; look at the chuck, then send it again; lid left at 115 deg`.
+Look at the chuck. When it has stopped, send `M280 P1 S30` again. The lid must open, with the `LID_CHUCK_UNKNOWN`
+line. If the chuck stops before you can remove the power, write that down. That is not a fault. Give the
+ODrive power, wait 30 seconds, reset the board and send `G28` before you do more steps.
+
+**Step 18.14** — Send `M280 P1 S115`. The lid must close immediately, with no line about the chuck. Do this
+while the chuck turns, too: do Step 18.11 again and send `M280 P1 S115` in place of `M280 P1 S30`.
+
+---
+
+## Task 19 — Test the syringe guard (issue #568)
+
+Added 2026-12-23. Do this task after the firmware of issue #568 is installed. A person must be in the room
+with a hand on the E-stop. Do Step 19.1 first: its result tells if the limit of Y 50 is safe. The steps
+below are for the syringe at the place where it is now (`RMR_SYRINGE_PLACE_TODAY`).
+
+> **WARNING — INJURY TO PERSONS**
+> Send all moves at the speeds that this task gives. If a command that must be refused starts a move, push
+> the E-stop.
+
+**Step 19.1** — Measure the contact with the motors off. Send `G28`. Send `G1 X385 F6000`, then
+`G1 B250 F1200`. Wait until the syringe stops. Send `M84`. Push the gantry to the front by hand, slowly, until the
+X beam touches the syringe or its holder. Measure how far the gantry moved from its rear stop: this is Y at
+the contact. Do this again with X at about 600. Keep X to the right of 385: more to the left, the head can
+touch the syringe. Record the values. The scan of 2026-12-05 gives about 69. **If a value is less than 60, stop this task and tell the owner.** Push the gantry
+back to the rear stop. Then send `G28`. (The position on the page is not correct after a push by hand.)
+
+**Step 19.2** — Move the head to the middle of the machine. Reset the board (disconnect and connect the
+USB). Do not send `G28`. Send these commands one at a time. Each `G28` in this table also
+writes a `G28_LID_HELD` line, because Z is not homed. That is correct.
+
+| Send | The answer must be |
+|---|---|
+| `G91` | `ok` only |
+| `G1 X-5 F600` | `Move refused: syringe guard, X, Y or B not homed (G28; until then no X-, Y+ or B+)`. Nothing moves. |
+| `G1 Y5 F600` | the same line. Nothing moves. |
+| `G1 B5 F600` | the same line. Nothing moves. |
+| `G1 X5 F600` | X moves 5 mm to the right. |
+| `G90` | `ok` only |
+| `G28 X` | `Home refused: X needs Y at its rear stop and B up (Y not homed; look first, then G28 X Y B)`. X does not move. |
+| `G28 X Y` | Y moves to the back. Then the same line with `B not homed`. X does not move. |
+
+**Step 19.3** — Press the `Home XYB` button on the page (`HOME` in the middle of the jog pad of the
+Controller). Y, B and X must home in this sequence, with no refusal. Send `G28`.
+
+**Step 19.4** — Test the regions with the raw G-code field of the page. The page refuses first (`not sent:`), which
+is a pass. Then send the same lines from a serial terminal, so that the firmware answers. Wait for the end of
+each move.
+
+| Send | The answer must be |
+|---|---|
+| `G1 X385 Y0 B0 F3000` | the move operates |
+| `G1 B100 F1200` | the syringe moves down |
+| `G1 Y60 F600` | `Move refused: syringe guard, beam (look first; then B to 0, Y back, X right)` |
+| `G1 X290 F600` | the same line with `head` |
+| `G28 X` | `Home refused: X ... (B down; look first, then G28 X Y B)` |
+| `G1 Y40 F600` | the move operates |
+| `G28 X` | the same line with `Y not at the rear` |
+| `G1 B0 F1200`, then `G1 Y60 F600` | both moves operate |
+| `G1 B30 F600` | the line with `beam` |
+| `G1 Y0 F600` | the move operates |
+
+**Step 19.5** — Do these with an empty syringe or a cup below the tip, and the lid open. From X 600, Y 100,
+Z 20, press `Lower` in the Syringe block. The head must go up, then Y to the back, then X to 385, and only then the
+syringe goes down. Press `Raise`. Do it again with `Purge`. There must be no refusal.
+
+Do not test the start from the press position (X 111, Y 23) at the place where the syringe is now: the Z
+column can touch the shelf there. After the work of issue #583, start `Lower` once from X 111, Y 23, Z 100, with nothing
+on the chuck. The head must go up only to Z 75, then Y to the back, then the head to the top, then X to 385.
+
+**Step 19.6** — Close the lid (`M280 P1 S115`). Press `Run` in the Stamp block. It must refuse with `Stamp
+refused: the lid was last commanded closed`, and nothing moves. Open the lid. Then connect the page again
+(this resets the board) and press `Run` before a `G28`: it must not start.
+
+**Step 19.7** — Only with a special build that has `RMR_SYRINGE_GUARD_TIMING` on: send ten moves with X, Y and
+B. Record the largest `syringe guard us:` value. The estimate is 500. Then install the normal build again.
+
+---
+
+## Task 20 — Test the refusals without motor power (issue #569)
+
+Added 2026-12-23. **Do this task only when pin 43 is wired and the owner tells you to.** The function is off in the
+usual firmware. If pin 43 is not wired, the firmware with this function refuses each home, each move, each spin
+and the UV lamp.
+
+> **WARNING — INJURY TO PERSONS**
+> Disconnect the UV lamp from its relay for this task. A person must be in the room with a hand on the E-stop.
+> Put nothing on the chuck.
+
+**Step 20.1** — Do this before you install the firmware. Disconnect the wire of pin 43 from the Mega. Set the multimeter to
+resistance. Measure between this wire and the 0 V of the Mega. With motor power on, the value must be near 0 ohm. With the E-stop pushed, the circuit must be open. If not, stop and tell the owner.
+
+**Step 20.2** — Connect the wire again. Do Step I.1 of "Install the firmware" first. Then, in
+`firmware/Marlin-2.1.2.7/Marlin/Configuration_adv.h`, remove the `//` before `#define RMR_MOTOR_POWER_REQUIRED`. Then
+continue at Step I.2. Do not do Step I.1 again after the edit: `git` can refuse, or it can change the version.
+
+**Step 20.3** — Push the E-stop. Reset the board (disconnect and connect the USB). Wait 5 seconds. This line must come
+one time: `Motor power not seen on pin 43: moves, G28, spins and the UV lamp are refused until it is`. Then send
+these commands one at a time. Nothing must move and the lamp relay must not click.
+
+| Send | The answer must be |
+|---|---|
+| `G28` | `Home refused: no motor power (E-stop, contactor or the wire to pin 43)` |
+| `G1 X10 F600` | `Move refused: no motor power (...)` |
+| `M752` | `ERR: SPIN_NO_POWER -- no motor power (...)` |
+| `M280 P1 S30` | `Lid refused: no motor power (...); lid left at 93 deg` |
+| `M42 P4 S1` | `UV refused: no motor power (...)` |
+| `M42 P4 S0` | `ok` only |
+
+**Step 20.4** — Release the E-stop and apply motor power again. `Motor power restored` must come. Wait 30 seconds, so that
+the ODrive is ready. Send `G28`. It must operate as in Step 5.1.
+
+**Step 20.5** — Send `M280 P0 S90`. The board waits approximately 2 seconds in this command. In that time, push the E-stop
+and apply motor power again at once. `MOTOR POWER LOST` must come. Send `G1 X10 F600`: it must be refused. Wait 30 seconds. Send `G28`.
+If you cannot do this in 2 seconds, record that and continue.
+
+**Step 20.6** — Look for a false loss. Send the program of Step 5.4 again and again for 5 minutes. Then move Z and B between 0 and 20 at
+`F3000`, with X at 385 and Y at 0, for 2 minutes. `MOTOR POWER LOST` must not come.
+
+**Step 20.7** — With no axis in motion, disconnect the wire of pin 43 at its terminal. `MOTOR POWER LOST` must come. Connect it
+again and send `G28`.
+
+If a step fails, put the `//` back, install the usual firmware again from Step I.2 and tell the owner.
+
+At the end of this task, tell the owner that `Configuration_adv.h` has an edit that is not committed. The owner decides
+what to do with it.
+
+---
+
+## Task 21 — Test `G28` with Gripper-B (issue #545)
+
+Added 2026-12-23. **Do this task only for the first firmware for Gripper-B, when the owner tells you to.** A person must
+be at the E-stop.
+
+> **CAUTION — DAMAGE TO EQUIPMENT**
+> With the X switch at its place for Gripper-A, Gripper-B hits the left side of the frame before the switch
+> operates. Do not define `RMR_X_SWITCH_MOVED` before Step 21.3 is complete.
+
+Before you start, make sure that all of these are correct. If one is not, stop and tell the owner.
+- The work of issue #583 is complete: the syringe is at its new place. The firmware for Gripper-B does not build with
+  `RMR_SYRINGE_PLACE_TODAY`.
+- Both pages have the new head and the new place too (`KEEPOUT.head`, `SYRINGE.place`).
+- The Z crash switch of Gripper-B is connected to pin 66 and is closed. If it is open, `G28` stops after Z with
+  `Home refused: Z crash switch open`.
+
+If a Z crash stop or a motor-power loss occurs before Step 21.4, `G28` alone does not permit moves again, because it
+includes X. Send `G28 Y Z B`.
+
+**Step 21.1** — Do Step I.1 of "Install the firmware" first. Then, in
+`firmware/Marlin-2.1.2.7/Marlin/Configuration_adv.h`, make the edits for Gripper-B that the owner gives you. Do not define
+`RMR_X_SWITCH_MOVED`. Then continue at Step I.2. Do not do Step I.1 again after the edit. When the firmware is installed, put the head in the middle of the
+machine by hand. Send `G28`. Z, the lid, Y and B must go to their home positions. X and servo 0 must not move.
+This line must come: `Home refused: X switch not moved for Gripper-B (move it about 26 mm right, then set
+RMR_X_SWITCH_MOVED)`.
+
+**Step 21.2** — Send `G91`, then `G1 X10 F600`. X must move 10 mm to the right. Send `G1 B30 F600`: it must be refused with
+`Move refused: syringe guard, X, Y or B not homed (...)`. Send `G90`.
+
+**Step 21.3** — Send `G28` again, so that the head is up, Y is at the back and the syringe is up. Move the X switch or its
+bumper to the right (about 26 mm, the owner gives the value). Remove the motor power. Push the head slowly to the left by hand until the switch clicks. The head must not touch the frame. Measure the smallest
+gap between the head and the left side of the frame at the click. Record it. If there is no gap, stop and tell the owner.
+
+**Step 21.4** — Tell the owner the value. When the owner agrees, remove the `//` before
+`#define RMR_X_SWITCH_MOVED` in the same file. Build and install from Step I.2, not from Step I.1. Send `G28` with a hand on
+the E-stop. X must stop at the switch with the same gap.
+
+At the end of this task, tell the owner that `Configuration_adv.h` has edits that are not committed. The owner decides
+what to do with them.
+
+---
+
+## Tasks 6 and 8 — Test the emergency stop and the bounded waits again
+
+Both tasks passed on 2026-08-19, except Step 6.4. The full steps and the results are in
+[`RUN_SHEET_2026-08_results.md`](RUN_SHEET_2026-08_results.md). The firmware changed after that. This is the short form.
+
+> **WARNING — INJURY TO PERSONS**
+> The chuck turns freely after `M112`. It takes time to stop. In Step 8.2 the chuck continues to turn at
+> about 110 RPM until you stop it. Keep the lid closed until the chuck has stopped.
+
+Before each `M750`, send `G28`. When it is complete, send `M280 P1 S115` to close the lid.
+
+**Step 6.1** — Send `M750 S1000 D30 A3 C3 H0`. While the chuck turns, send many `M114` commands. Then send
+`M112`. The chuck must turn freely and then stop.
+
+**Step 6.2** — Wait until the chuck has stopped. Disconnect in the UI and connect again. Marlin must start.
+The chuck must stay stopped.
+
+**Step 6.3** — Send `G28`, `M280 P1 S115`, `M752` and `M751`. `M752` must end with `OK: FRAME_REFERENCED`, and `M751` with
+`OK: HOME_SET`.
+
+**Step 8.1** — Send `M750 S1000 D10 A3 C3 H1`. It must end with `OK: CYCLE_COMPLETE`.
+
+In Steps 8.2 and 8.3 you disconnect the serial link of the ODrive. It is the small plug in the middle of the
+connector J11 (pins 7 to 12). You can also disconnect the wires at the Mega pins 16 and 17. **Do not touch the
+wide plug (pins 13 to 30).** It has the wires of the encoder.
+
+**Step 8.2** — Send `M750 S100 D30 A3 C3 H0`. When `STATE:MEASURING` comes, disconnect the serial link.
+`MEASURE_LINK_LOST` must come in about 3 seconds, with no statistics block. The stop command cannot go to the
+ODrive, so the chuck continues to turn. Connect the link again and send `M112`. If the chuck does not slow down,
+push the E-stop or use the main power switch. When the chuck has stopped, disconnect in the UI and connect again.
+
+**Step 8.3** — Send `M750 S300 D10 A3 C20 H0`. When `STATE:RAMP_DOWN` comes, disconnect the serial link.
+`DECEL_LINK_LOST` must come in about 3 seconds. The chuck must slow down and stop. If it does not, connect the
+link, send `M112`, and use the E-stop or the main power switch if that does not help. Connect the link again
+after the test.
+
+Do not do Step 6.4 of August (the USB cable disconnected while the chuck turns). It failed, because `M750`
+does not look for the computer (issue #81). In each spin cycle, keep the main power switch in reach.
 
 ---
 
@@ -509,7 +625,7 @@ Issue #81.
 > operations that looked correct before. This is the intended result. Do not report it as a new fault.
 
 > **NOTE — the firmware of issue #45 or later**
-> After each reset there is no datum. Before Step 7.1, send `M752` (it ends with
+> After each reset there is no datum. Before Step 7.1, send `G28` (rule 10 of section 5), then `M752` (it ends with
 > `OK: FRAME_REFERENCED`), then `M751` (it ends with `OK: HOME_SET`). Without the datum, Step 7.1
 > ends with `ERR: CYCLE_COMPLETE_NO_HOME` and Step 7.2 ends with `OK: FRAME_REFERENCED`.
 
@@ -524,6 +640,9 @@ If no datum is set, it ends with `OK: FRAME_REFERENCED` (issue #45). That is als
 > If a home operation that looks correct reports a `procedure_result` that is not 0, tell the owner.
 > The firmware treats a non-zero value as a hard failure. That rule must then change.
 
+> **HOLD**
+> Do not do Steps 7.4 to 7.7 until the owner tells you to do them.
+
 **Step 7.4** — Make a failure on purpose. Disconnect the index wire of the encoder.
 
 **Step 7.5** — Send `M752`. Make sure that:
@@ -536,7 +655,7 @@ is `ERR: CYCLE_COMPLETE_NO_HOME`. Make sure that the datum does not change.
 
 **Step 7.7** — Connect the index wire again.
 
-**Step 7.8** — Remove the power from the machine. Apply the power again. Send `M752`. Make sure
+**Step 7.8** — Remove the power from the machine. Apply the power again. Send `G28`, then `M752`. Make sure
 that a new `WARN:` line comes. The line tells you which type of datum the firmware made.
 With the firmware of issue #45 or later, the firmware makes no datum: the `WARN:` line is
 `Frame referenced, no datum; settle skipped, run M751 to set the zero`, and the last line is
@@ -544,45 +663,19 @@ With the firmware of issue #45 or later, the firmware makes no datum: the `WARN:
 
 ---
 
-## Task 8 — Test the bounded waits (pull request #57, issue #42)
-
-**Step 8.1** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S1000 D10 A3 C3 H1`. Make sure that it operates as before. This is the
-most important check of this task.
-
-**Step 8.2** — Disconnect the serial cable of the ODrive while the firmware measures the speed.
-Make sure that `MEASURE_LINK_LOST` comes in about 3 seconds. Make sure that **no** statistics
-block comes. A value of `MinRPM=1000000000` is a fault.
-
-**Step 8.3** — Connect the cable again. Send `M280 P1 S115` to close the lid. Then send `M750 S1000 D10 A3 C3 H0`. Disconnect the cable
-while the chuck slows down. Make sure that `DECEL_LINK_LOST` comes in about 3 seconds. Marlin
-must not stop for a long time.
-
-**Step 8.4** — Make sure that `M750` never stops the machine for more than 2 minutes in any of
-the tests above.
-
-### Results — 2026-08-19
-
-All four steps pass. Pull request #57 is validated.
-
-- Step 8.1 was the first clean cycle on this machine. `M750 S1000 D10 A3 C3 H1` ended with
-  `OK: INDEX_COMPLETE` and then `OK: CYCLE_COMPLETE`: `Samples=100`, `MeanRPM=1010.02`,
-  `StdDevRPM=4.54`, `DatumNormalised turns=-442`, `HomeSettleErr=0.88 deg`.
-- Step 8.2 passed two times. `MEASURE_LINK_LOST` came within 3 seconds, and no statistics block
-  came.
-- Step 8.3 passed. `DECEL_LINK_LOST` came, last seen at 58.59 RPM.
-
----
-
 ## Task 9 — Measure the coast time (a question that the owner needs)
 
-**Step 9.1** — Remove all items from the chuck. Close the lid.
+This task measures how long the chuck turns when the drive is off. An E-stop and `M112` stop it in this way.
 
-**Step 9.2** — Send `M280 P1 S115` to close the lid (115 deg is closed; the firmware refuses a spin above 120 RPM until the lid is commanded closed, #192). Then send `M750 S5000 D30 A5 C1 H0`.
+**Step 9.1** — Remove all items from the chuck. Send `G28`. Send `M280 P1 S115` to close the lid.
 
-**Step 9.3** — Use the stopwatch. Measure the time from the start of the slow-down to the stop of
-the chuck. Record the time in seconds.
+**Step 9.2** — Send `M750 S1500 D30 A5 C3 H0`. 1500 RPM is the highest speed that the firmware accepts since
+issue #567.
 
-**Step 9.4** — Make sure that the cycle either completes, or reports `DECEL_STALL` correctly.
+**Step 9.3** — When `STATE:MEASURING` comes, send `M112` and start the stopwatch. The chuck turns freely. Keep
+the lid closed. Look through the lid. Stop the stopwatch when the chuck stands still. Record the time in seconds.
+
+**Step 9.4** — Disconnect in the UI and connect again. Send `G28`.
 
 **Step 9.5** — Send the measured time to the owner. The time limits in the firmware are estimates
 today. The owner needs a real value.
@@ -606,178 +699,15 @@ full log. Send the log to the owner.
 
 ---
 
-## Task 11 — Merge the stack
-
-Do this task only after Tasks 4 to 10 pass.
-
-> **CAUTION — DAMAGE TO THE RECORD**
-> The six pull requests are in sequence. Each one uses the one before it as its base. Merge them
-> in this sequence only. Do not change the base of a pull request to `main`. Do not put the six
-> into one.
-
-**Step 11.1** — Merge in this sequence:
-
-```
-#38  ->  #39  ->  #51  ->  #56  ->  #57  ->  #58
-```
-
-**Step 11.2** — After each merge, change the base of the next pull request to the branch that you
-just merged into.
-
-**Step 11.3** — Tell the owner after the last merge.
-
-### Results — 2026-09-14
-
-Done, but not in this sequence. The owner merged the whole stack, with #70 and #76, at once as one
-consolidation pull request, #106, after the August bench work (the Task 6 and Task 8 results are above; Step 6.4 failed).
-Tasks 9 and 10, and 7.4 to 7.7 (T5), are still open. The six pull requests remain open on GitHub and
-can be closed; their content is in `main`. The merged firmware compiles and has not been installed on
-the machine — repeat Tasks 5, 6 and 8 after the first install (the merge changed the measure-phase
-result and the order of the two spincoater calls in `kill()`).
-
-> **QUESTION FOR THE OWNER**
-> Ask the owner to choose: merge all six after all the tests pass, or merge each one as its own
-> tests pass.
-
----
-
-# LANE D — THE SHOP
-
-## Task 12 — Test the relays (issue #18)
-
-Someone replaced the relay modules. The new modules are active-HIGH. The old modules were
-active-LOW. Each load is on the contact `NO`.
-
-> **WARNING — INJURY TO PERSONS**
-> Put on UV eye protection before Step 12.3.
-
-**Step 12.1** — Connect the gas supply to the solenoid valve.
-
-**Step 12.2** — Send `M42 P42 S1`. The valve must open. Send `M42 P42 S0`. The valve must close.
-
-**Step 12.3** — Send `M42 P4 S1`. The UV lamp must come on. Send `M42 P4 S0`. The lamp must go off.
-
-**Step 12.4** — Remove the power from the machine. Apply the power again. Make sure that both
-relays stay de-energized at power-on. This is a safety condition.
-
-**Step 12.5** — Send each command 20 times. Make sure that the relay operates every time. A relay
-that operates one time and then stops is the fault of gotcha 12.
-
-**Step 12.6** — Find if a brake resistor is fitted to the ODrive. Look at the terminals `AUX`.
-Record the answer. Find what absorbs the regenerated energy on this power supply.
-
-**Step 12.7** — Send the answer of Step 12.6 to the owner. This answer controls a future decision
-about the emergency stop.
-
----
-
-## Task 13 — Diagnose the gripper servo (issue #53)
-
-The gripper servo shakes while it holds a position. Do the steps in this sequence. The cheapest
-step is first.
-
-**Step 13.1** — Connect the oscilloscope to the signal wire of Servo 0 at the connector.
-
-**Step 13.2** — Send `M280 P0 S120`. Look at the pulse while the servo holds the position.
-Measure the change in the pulse width. Record the value.
-
-- A large and irregular change shows a firmware timing fault.
-- A clean and stable pulse shows a fault in the servo or in the mechanism.
-
-**Step 13.3** — Connect the oscilloscope to the 5 V supply at the servo connector. Look at the
-voltage while the servo shakes. Record the value.
-
-**Step 13.4** — Compare the shake when the machine is not moving with the shake when an axis moves
-quickly. If the shake changes with the step rate, the fault is in the firmware timing.
-
-**Step 13.5** — Send `M280 P1 S90` to the lid servo with no load. Find if the lid servo shakes in
-the same way. This step separates an electrical fault from a mechanical fault.
-
-**Step 13.6** — Install a digital servo in place of the analog servo. Find if the shake stops.
-
-**Step 13.7** — Send all the measurements to the owner.
-
----
-
-# LANE C — THE USER INTERFACE
-
-These two tasks need no hardware. A person with a laptop can do them at the same time as the
-other lanes.
-
-## Task 14 — Correct the serial contract of the two UI files (issue #47)
-
-Both UI files find the tokens of the firmware with `String.includes()`. The first match wins. Some
-failure tokens contain a success token inside them. The operator then sees a green success for a
-red failure.
-
-| The firmware writes | The UI finds | The operator sees |
-|---|---|---|
-| `ERR: CYCLE_COMPLETE_NO_HOME` | `CYCLE_COMPLETE` | "Cycle complete", in green |
-| `ERR: HOME_SET_FAILED` | `HOME_SET` | "Home datum set" |
-| `STATE:HOME_SETTLE` | `HOME_SET` | "Home datum set", while the chuck still moves |
-
-**Step 14.1** — Change the two files to find the exact token. Do not use `includes()`.
-
-**Step 14.2** — Add the tokens that are absent: `HOME_SETTLE`, `MEASURE_LINK_LOST`,
-`DECEL_LINK_LOST` and `DECEL_STALL`.
-
-**Step 14.3** — Remove the token `INDEX_SETTLE`. The firmware does not write it now.
-
-**Step 14.4** — Show the `ERR:` lines and the `WARN:` lines to the operator.
-
-> **NOTE**
-> To add a new entry to the map is not a correction. The map is in the sequence of insertion and
-> the first match wins. You must change the method of comparison.
-
-**Step 14.5** — Do this work against the tokens of the stack tip, not the tokens of `main`.
-
-**Step 14.6** — Do not make a new UI file. `RMR_Controller.html` and `RMR_Touch.html` are the UI
-of the machine.
-
-### Results — 2026-09-14
-
-14.1 done — merged with #106 (the commit from pull request #84). The two UI files now branch on the
-message class (`ERR:` / `OK:`) and any `ERR:` line sets the error phase; the Touch UI also shows a
-toast. 14.2 not done — the four tokens are still absent from the map, but each of those paths also
-writes an `ERR:` line, so nothing is stuck green any more. 14.3 not done — `INDEX_SETTLE` is still
-in the map. 14.4 half done — `ERR:` lines reach the operator, `WARN:` lines do not. New since this
-sheet was written: a Stop from the Process Sequencer sends `M410` and the firmware answers
-`STATE:STOPPED` and `OK: ABORTED`; neither UI maps them.
-
----
-
-## Task 15 — Correct the Program Runner (issue #48)
-
-The Program Runner waits for `ok` before it sends the next line. The automatic position report
-(`M114`, one time each second) also writes `ok`. The runner counts those. It then sends many lines
-quickly after a long `M750` command.
-
-**Step 15.1** — Correct this in `RMR_Controller.html` **and** in `RMR_Touch.html`. The issue names
-only the first file. The same fault is in both.
-
-> **QUESTION FOR THE OWNER**
-> Ask the owner to choose one method:
-> 1. Stop the automatic `M114` report while a program runs. This is simple. The operator loses the
->    live position during a run.
-> 2. Use line numbers to match each `ok` to its command. This is more work. The operator keeps the
->    live position.
-
-### Results — 2026-09-14
-
-Not done. Pull request #83 (method 2, a ledger that attributes each `ok` to its command) was written
-in August but could not be merged: the September UI work rebuilt the connection code around the
-Raspberry Pi bridge and the Process Sequencer, and #83 rebuilds the same code differently. The
-question for the owner is still open. Whichever method is chosen must be written again on the current
-files. The Process Sequencer does not have this fault — it keeps one command in flight and stops the
-automatic `M114` report while it runs.
-
----
-
 ## Task 16 — Test the boot without an index search (issue #45, ADR-0026)
 
 Added 2026-12-02. Do this task after the firmware of issue #45 is installed. A person must be in the
 room: the index search turns the chuck. Put nothing on the chuck. The lid can stay open for the
 index searches (ADR-0017). Close the lid before each `M750` (`M280 P1 S115`).
+
+Send `G28` after each reset, each power-on and each time you close the E-stop, before the first `M752`,
+`M750` or `M280 P1` (rule 10 of section 5). The steps below do not repeat this. Send `G28` with the lid
+clear, and close the lid after it.
 
 Make a mark on the chuck and a mark on the frame next to it before you start.
 
@@ -812,6 +742,9 @@ chuck by hand a few turns. Send `M752`. Make sure that it writes `STATE:HOME_SET
   the time from `STATE:INDEX_SEARCH_ACTIVE` to `DATA: HomePos=`.
 - The last line is `ERR: CYCLE_COMPLETE_NO_HOME`.
 
+> **HOLD**
+> Do not do Step 16.5 until the owner tells you to do it. It is the same test as Steps 7.4 to 7.7.
+
 **Step 16.5** — Make a failed search: disconnect the index wire of the encoder. Send `M752`. Make
 sure that it ends with `ERR: INDEX_HOME_FAILED` and that the datum does not change. Send `M751`.
 Make sure that it ends with `ERR: Frame not referenced; run M752, then M751` and
@@ -841,9 +774,15 @@ the room: the index search turns the chuck, and the E-stop stops the motors. Put
 chuck. The lid can stay open for the index searches (ADR-0017). Close the lid before each `M750`
 (`M280 P1 S115`).
 
+Send `G28` after each reset, each power-on and each time you close the E-stop, before the first `M752`,
+`M750` or `M280 P1` (rule 10 of section 5). The steps below do not repeat this. Send `G28` with the lid
+clear, and close the lid after it.
+`G28` reads the chuck speed from the ODrive before it moves the lid: wait the 30 seconds first.
+
 You need the aux contact of the motor contactor wired to pin 43. Without it the firmware never
-sees a motor-power loss, and nothing in this task can pass. To check it, open the E-stop once
-after a reset: the line `MOTOR POWER LOST` must come. If it does not come, stop and tell the
+sees a motor-power loss, and nothing in this task can pass. **If the contact is not wired, skip this
+task and write that down. That is not a failure.** To check it, open the E-stop once after a reset: the
+line `MOTOR POWER LOST` must come. If the contact is wired and the line does not come, stop and tell the
 owner.
 
 After each time you close the E-stop again, wait 30 seconds before the next spin coater command.
@@ -913,6 +852,65 @@ waits. Record the lines. Make sure that the search still ends with `ERR: INDEX_H
 
 ---
 
+# LANE D — THE SHOP
+
+## Task 12 — Test the relays (issue #18)
+
+Someone replaced the relay modules. The new modules are active-HIGH. The old modules were
+active-LOW. Each load is on the contact `NO`.
+
+> **WARNING — INJURY TO PERSONS**
+> Put on UV eye protection before Step 12.3.
+
+**Step 12.1** — Connect the gas supply to the solenoid valve.
+
+**Step 12.2** — Send `M42 P42 S1`. The valve must open. Send `M42 P42 S0`. The valve must close.
+
+**Step 12.3** — Send `M42 P4 S1`. The UV lamp must come on. Send `M42 P4 S0`. The lamp must go off.
+
+**Step 12.4** — Remove the power from the machine. Apply the power again. Make sure that both
+relays stay de-energized at power-on. This is a safety condition.
+
+**Step 12.5** — Send each command 20 times. Make sure that the relay operates every time. A relay
+that operates one time and then stops is the fault of gotcha 12.
+
+**Step 12.6** — Find if a brake resistor is fitted to the ODrive. Look at the terminals `AUX`.
+Record the answer. Find what absorbs the regenerated energy on this power supply.
+
+**Step 12.7** — Send the answer of Step 12.6 to the owner. This answer controls a future decision
+about the emergency stop.
+
+---
+
+## Task 13 — Diagnose the gripper servo (issue #53)
+
+The gripper servo shakes while it holds a position. Do the steps in this sequence. The cheapest
+step is first.
+
+**Step 13.1** — Connect the oscilloscope to the signal wire of Servo 0 at the connector.
+
+**Step 13.2** — Send `M280 P0 S120`. Look at the pulse while the servo holds the position.
+Measure the change in the pulse width. Record the value.
+
+- A large and irregular change shows a firmware timing fault.
+- A clean and stable pulse shows a fault in the servo or in the mechanism.
+
+**Step 13.3** — Connect the oscilloscope to the 5 V supply at the servo connector. Look at the
+voltage while the servo shakes. Record the value.
+
+**Step 13.4** — Compare the shake when the machine is not moving with the shake when an axis moves
+quickly. If the shake changes with the step rate, the fault is in the firmware timing.
+
+**Step 13.5** — Send `G28`, but only if Step 1.9 showed 7 characters. With older firmware `G28` pulls the
+syringe plunger back: ask the owner first. Then send `M280 P1 S90` to the lid servo with no load. Find if the lid servo shakes in
+the same way. This step separates an electrical fault from a mechanical fault.
+
+**Step 13.6** — Install a digital servo in place of the analog servo. Find if the shake stops.
+
+**Step 13.7** — Send all the measurements to the owner.
+
+---
+
 ## 7. What to send to the owner
 
 Send one report for each task. Put this in each report:
@@ -928,25 +926,24 @@ Send one report for each task. Put this in each report:
 
 ## 8. The questions that only the bench can answer
 
-Send an answer to each of these. The owner cannot continue without them.
+Send an answer to each of these. The numbers that are not in the table are answered or not necessary now.
 
 | No. | Question | Task |
 |---|---|---|
-| 1 | After an index search, does `pos_estimate` go to near 0, or hold its value? | 2 |
-| 2 | How many seconds does the chuck need to stop from 5000 RPM? | 9 |
+| 2 | How many seconds does the chuck need to stop from 1500 RPM with the drive off? | 9 |
 | 3 | Does a good `M752` ever report a `procedure_result` that is not 0? | 7 |
 | 4 | Is a brake resistor fitted? What absorbs the regenerated energy? | 12 |
-| 5 | Does normal G-code still operate correctly at 250000 baud? **Part answered 2026-08-13: the serial link is correct. Motion is not tested.** | 5 |
-| 6 | Does `M112` stop the chuck? Does the board start correctly after it? | 6 |
+| 5 | Does normal G-code operate correctly with the installed firmware? | 5 |
 | 7 | Does `M752` operate correctly immediately after `M750`? | 10 |
 | 8 | Does the lid servo shake in the same way as the gripper servo? | 13 |
 | 9 | Do both relays operate correctly, and stay off at power-on? | 12 |
 | 10 | Does the Mega supply 5 V to `ISOVDD` on J11 pin 9? | 1 |
 | 11 | Is the UART on J11 pin 7 and pin 8, and not on pin 3 and pin 4? | 1 |
-| 12 | Which firmware is on the Mega — `INDEX_SETTLE` or `HOME_SETTLE`? | 1 |
-| 13 | Which ODrive firmware version did the machine use during production? | 2 |
-| 14 | Does any record of the first ODrive setup exist anywhere? | 2 |
+| 12 | Which firmware is on the Mega? | 1 |
 | 15 | After a motor-power loss and one `M752`, does the chuck mark come back to the frame mark? | 17 |
+| 16 | At which Y does the X beam touch the lowered syringe? | 19 |
+| 17 | Does the motor power input give a false loss while the axes move? | 20 |
+| 18 | How large is the gap between Gripper-B and the frame when the moved X switch clicks? | 21 |
 
 ---
 
@@ -955,12 +952,10 @@ Send an answer to each of these. The owner cannot continue without them.
 Stop and tell the owner if one of these happens:
 
 1. Task 5 fails. Normal G-code has a new fault.
-2. Task 2 shows that the encoder has no index reference. Lane B continues, but no new firmware
-   design work can start.
-3. A good machine reports `no consistent position read`.
-4. A good `M752` reports a `procedure_result` that is not 0.
-5. The build gives a flash percentage of more than 90 %.
-6. A relay stays energized at power-on.
+2. A good machine reports `no consistent position read`.
+3. A good `M752` reports a `procedure_result` that is not 0.
+4. The build gives a flash percentage of more than 90 %.
+5. A relay stays energized at power-on.
 
 ---
 

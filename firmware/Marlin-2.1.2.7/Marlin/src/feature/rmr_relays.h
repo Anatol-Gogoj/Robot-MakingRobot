@@ -22,18 +22,23 @@ namespace RmrRelays {
   // then direction: a pin that is still an input goes straight to the OFF level without
   // passing through the ON level. No serial, no delay, and no interrupts needed, so it is
   // safe before the HAL is up and after minkill()'s cli().
-  inline void allOff() {
+  // The lamp alone (rmr_guards, #567).
+  inline void lampOff() {
     #if PIN_EXISTS(UV_LAMP)
       extDigitalWrite(UV_LAMP_PIN, UV_LAMP_OFF_LEVEL);
       pinMode(UV_LAMP_PIN, OUTPUT);
     #endif
+    // The lamp is off now, so the lid interlock has no cure left to cut (and no
+    // "lid opened" line to print) if the lid opens afterwards.
+    TERN_(UV_LID_INTERLOCK, uv_interlock::note_uv(false));
+  }
+
+  inline void allOff() {
+    lampOff();
     #if PIN_EXISTS(SOLENOID_VALVE)
       extDigitalWrite(SOLENOID_VALVE_PIN, SOLENOID_VALVE_OFF_LEVEL);
       pinMode(SOLENOID_VALVE_PIN, OUTPUT);
     #endif
-    // The lamp is off now, so the lid interlock has no cure left to cut (and no
-    // "lid opened" line to print) if the lid opens afterwards.
-    TERN_(UV_LID_INTERLOCK, uv_interlock::note_uv(false));
   }
 
 }
