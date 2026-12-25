@@ -97,14 +97,20 @@ Read this section before you touch the machine.
     refuses these commands while Z is not at its home or the head is low. It then writes
     `ERR: SPIN_HEAD_LOW` or `Lid refused:`. `G28` moves all four axes: a person must be in the room,
     and the area must be clear. `G28` also opens the lid, so close the lid after it.
-    While pin 43 is not wired, the firmware does not see the E-stop. It can then think that a low
-    head is at the top. Send `G28` after **every** use of the E-stop.
+    While pin 43 is not wired, the firmware does not see the E-stop. It continues to count moves and can
+    think that a low head is at the top. After **every** use of the E-stop:
+    - Keep the E-stop pressed. Send `M42 P4 S0` and `M42 P42 S0`.
+    - Reset the board. Make sure that the UV lamp and the gas valve are off.
+    - Release the E-stop. Then do rule 13.
+    - Tell the owner before you send `G28 C`. The reset also deletes the zero of the spin coater.
 11. Since issue #567 the firmware refuses a spin above 1500 RPM (`ERR: SPIN_RPM_MAX`).
 12. **Since issue #568 the firmware refuses a jog that moves X to the left, Y to the front or the
     syringe (B) down before the first `G28`.** It writes `Move refused: syringe guard, X, Y or B not
     homed`. Send `G28` first. X right, Y back, B up and all Z moves still operate.
 13. **Look at the head before each `G28`.** `G28` moves the head up first. If the head is below the
     syringe or its shelf, the head hits it. If X is to the left of about 300, clear the head first:
+    - If someone used the E-stop, reset the board first (rule 10). Without the reset, `G28 B` can open the lid
+      into a low head.
     - Send `G28 B`. Only the syringe moves, up to its switch. The lid stays where it is, and a `G28_LID_HELD`
       line comes. With firmware from before issue #567, do not send `G28 B`: it opens the lid first. Use the
       jog button of B in small steps, and look at the syringe.
@@ -164,7 +170,7 @@ connector. Compare the photograph with the table above.
 > **NOTE — some files still show the incorrect pins**
 > Wiring sheet 1 and the files in `archive/spincoater-nano/` say that the UART is on
 > J11 pin 3 and J11 pin 4. The pinout image shows CAN on pin 3 and pin 4. The image shows the
-> UART on pin 7 and pin 8. `docs/wiring/PIN_MAP.md`, `claude.md` and `M753` are corrected (issue #596).
+> UART on pin 7 and pin 8. `docs/wiring/PIN_MAP.md`, `docs/spincoater/CONTRACT.md` and `M753` are corrected (issue #596).
 > The serial link operates on the machine today. Thus the wires are probably correct.
 > Record what the machine has. Do not change the wires.
 

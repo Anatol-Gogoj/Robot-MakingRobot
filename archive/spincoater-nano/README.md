@@ -27,8 +27,8 @@ gotcha 27).
 
 The Marlin spin coater M-codes: `M750` (spin cycle), `M751` (set the datum), `M752` (index
 search and return to the datum), `M753` (UART diagnostic) and `M754` (read-only ODrive
-configuration dump). Their serial contract and every failure path are in `claude.md`, section
-"Spin Coater Subsystem". The spin coater panel in `RMR_Controller.html` and `RMR_Touch.html`
+configuration dump). Their serial contract and every failure path are in
+[`docs/spincoater/CONTRACT.md`](../../docs/spincoater/CONTRACT.md). The spin coater panel in `RMR_Controller.html` and `RMR_Touch.html`
 replaced the dashboard.
 
 The files moved here from the repo root in #307, step 1a of the repository relayout (#271).

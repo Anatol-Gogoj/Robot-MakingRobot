@@ -54,4 +54,14 @@ These say how much space, travel and which signals each part may use. Read them 
 | [`adr/README.md`](adr/README.md) | why things are the way they are: one short record per decision |
 | [`layout/CAD_NAMING.md`](layout/CAD_NAMING.md) | naming rules for CAD files |
 | [`layout/README.md`](layout/README.md) | the plan for the folders of this repository. It is not about the machine's layout |
-| [`../claude.md`](../claude.md) | the firmware in detail |
+| [`../claude.md`](../claude.md) | rules for work on this repository, one line per gotcha, and where the details are |
+
+## Firmware and control pages
+
+| Document | What it is |
+|---|---|
+| [`firmware/REFERENCE.md`](firmware/REFERENCE.md) | axes, pins, settings, G-code, build, and the list of changed Marlin files |
+| [`firmware/GOTCHAS.md`](firmware/GOTCHAS.md) | the numbered traps, in full |
+| [`firmware/BENCH_FINDINGS.md`](firmware/BENCH_FINDINGS.md) | what was measured on the machine or read from the code |
+| [`spincoater/CONTRACT.md`](spincoater/CONTRACT.md) | the spin coater's commands `M750` to `M754`: every printed line, failure and time limit |
+| [`../ui/UI_REFERENCE.md`](../ui/UI_REFERENCE.md) | the two control pages in detail |
