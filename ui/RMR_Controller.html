@@ -1750,6 +1750,7 @@ async function connectSerial() {
   try {
     await serialStep(async () => {
       await closeSerial();
+      if (useWS) throw new Error('the page was switched to the Pi bridge');   // while this waited: that link stays
       if (isConnected) setConnected(false);   // connected meanwhile: that link is closed now, and its run is over
       await openSerial(picked);
     });

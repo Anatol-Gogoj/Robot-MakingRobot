@@ -211,6 +211,12 @@ async function page(file) {
     p = await fresh(); p.ev('connectWS = () => { useWS = true; }'); a = new FakePort(); a.openDelay = 30; p.chooser = a;
     const slow = p.click(); await sleep(10); p.el('transportSel').value = 'ws'; p.ev('connect')(); await slow;
     ok('switched to the bridge while the USB port was opening: that port is closed again', a.state === 'closed' && !p.on(), [a.state, p.on()]);
+    p = await fresh(); p.ev(`globalThis.WebSocket = { OPEN: 1 }; connectWS = () => { useWS = true; ws = { readyState: 1, send() {}, close() {} }; setConnected(true); }`);
+    a = new FakePort(); b = new FakePort(); await p.start(a); a.hangsClosing = true;
+    a.readError(); await until(() => !p.on());   // the page says disconnected at once, the port is still closing
+    p.chooser = b; const waiting = p.click(); await sleep(5);
+    p.el('transportSel').value = 'ws'; p.states.length = 0; await p.click(); await waiting;
+    ok('switched to the bridge while a USB Connect still waited for a close: the bridge link stays, the USB port is not opened', p.on() && p.states.join() === 'true' && b.opens === 0, [p.on(), p.states, b.opens]);
   }
 
   console.log('\n9  the Pi bridge without a board');
