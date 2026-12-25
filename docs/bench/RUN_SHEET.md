@@ -953,8 +953,8 @@ Thus use the photographs and `DEG` to compare the ten angles, and not `<n>`.
 - `WARN: Chuck not at rest yet` or `WARN: Angle at rest not readable`: record how often it comes, and tell the owner.
 
 If you have time: after the tenth photograph, make sure that the last line has come and the disk does not move. Push the disk
-down by hand near its rim, as a stamp does. Remove your hand and take one more photograph. It shows if a press turns the chuck
-(issue #340). Do not count it with the ten.
+down gently by hand, about 60 mm from its center, as a stamp does. Stop if the disk tips. Remove your hand and take one more
+photograph. It shows if a press turns the chuck (issue #340). Do not count it with the ten.
 
 **Step 23.3** — Send `M752` five times, without a spin between them. Make sure that each one ends with
 `OK: INDEX_COMPLETE`. Record the time from `STATE:HOME_SETTLE` to the last line. The firmware needs less than 1 second more
