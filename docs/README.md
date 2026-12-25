@@ -22,6 +22,7 @@ One line per document. For the machine itself, start with the [README](../README
 | [`wiring/wiring_schematic_legal.pdf`](wiring/wiring_schematic_legal.pdf) | sheet 1, every circuit on one page |
 | [`wiring/wiring_din_rails_legal.pdf`](wiring/wiring_din_rails_legal.pdf) | sheets 2A to 2E, the same circuits as they lie in the box |
 | [`wiring/PIN_MAP.md`](wiring/PIN_MAP.md) | every Arduino Mega pin and how to wire it |
+| [`wiring/ROUTES.md`](wiring/ROUTES.md) | where each cable and hose runs on the planned machine, and how long to cut it. Do not cut from it yet |
 | [`wiring/interface.md`](wiring/interface.md) | every pin, fuse and cable place, also the reserved and the free ones |
 | [`wiring/box_assembly_letter.pdf`](wiring/box_assembly_letter.pdf) | how the control box goes together |
 | [`wiring/operator_panel_assembly_letter.pdf`](wiring/operator_panel_assembly_letter.pdf) | how the operator panel goes together |
@@ -45,6 +46,7 @@ These say how much space, travel and which signals each part may use. Read them 
 | [`enclosure/INTERFACE.md`](enclosure/INTERFACE.md) | the enclosure |
 | [`sensors/SENSOR_HUB.md`](sensors/SENSOR_HUB.md) | the USB sensor hub (nothing is built yet) |
 | [`sensors/HEAD_CAMERA.md`](sensors/HEAD_CAMERA.md) | the program that reads mask tags and checks stencils with the head camera (the camera is not bought yet) |
+| [`sensors/THICKNESS_GAUGE.md`](sensors/THICKNESS_GAUGE.md) | an optical gauge for the thickness of one layer: study and desk test (nothing is bought or built yet) |
 
 ## Decisions and rules
 
