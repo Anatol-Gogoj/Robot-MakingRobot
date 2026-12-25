@@ -19,6 +19,8 @@ The head is **Wonjin Kim's** RMR 210 design, version 33. This project changed th
 | the feet, resin print | `2-11P_Foot...step` in [`09_head_proposal/`](../R210_redesign/09_head_proposal/) |
 | the press pad's printed base | `pad/20-10_Gripper_B_pad_base_v04_1pcs_N0.6_PET-CF.STEP` |
 | the printed mold for the press pad | `pad/20-11_Gripper_B_pad_mold_v08.STEP`. Print it. How the first one was printed is not recorded, so its name has no process. The pad itself is cast in it, in silicone (Ecoflex 00-10) |
+| the planned foam press pad, not made or tested yet | [`foam_pad/`](../R210_redesign/09_head_proposal/foam_pad/): a pad cut from silicone foam, to replace the cast one, with its own printed base, gluing jig and guide |
+| the planned feet, not made or tested yet | [`foot_r56.2/`](../R210_redesign/09_head_proposal/foot_r56.2/): the same feet with the lower step moved out, so they never land on a cartridge plate |
 | the space the head needs | [`docs/head/INTERFACE.md`](../../docs/head/INTERFACE.md) |
 | the mask and the cartridge | [`Filter Cartridge/`](../Filter%20Cartridge/) |
 
