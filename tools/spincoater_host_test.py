@@ -292,6 +292,9 @@ static void Want(const char *name, float home, double lossAt, double (*on)(doubl
     if (passes && wait < SPINCOATER_STILL_MAX_MS * 1e-3 && IdleT < 7.99 && fabs(SpeedAtIdle) > 0.002) why += "motor off while the chuck turns; ";
     // The readings after forceIdle() end within 1 s (and one lost reading). A failed home takes one reading, as before.
     if (Now - RestMs > (passes ? SPINCOATER_REST_MAX_MS + 300u : 300u)) why += "too long after IDLE; ";
+    // Once the chuck stands, they end without waiting for that limit. The slowest case stands 0.3 s after IDLE.
+    const std::string all = lines;
+    if (all.find("HomeSettleErr=") != std::string::npos && all.find("not at rest yet") == std::string::npos && Now - RestMs > 800) why += "reads on after the chuck stands; ";
     char got[160]; snprintf(got, sizeof got, "IDLE %.2f s after the pass, at %.2f deg and %.2f deg/s", wait, ErrAtIdle * 360, SpeedAtIdle * 360);
     Check(why.empty(), name, passes ? got : "no pass");
     if (!why.empty()) printf("        %s\n%s        want:\n%s", why.c_str(), Out.c_str(), lines);
